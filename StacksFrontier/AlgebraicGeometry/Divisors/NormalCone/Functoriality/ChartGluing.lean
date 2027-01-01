@@ -33,41 +33,41 @@ private theorem chartConormalMap_nested
     (i : Z ⟶ X) (i' : Z' ⟶ X') (f : Z ⟶ Z') (g : X ⟶ X')
     [IsImmersion i] [IsImmersion i'] (comm : f ≫ i' = i ≫ g)
     (U V : X.affineOpens) (U' V' : X'.affineOpens)
-    (hVU : V.val ≤ U.val) (hV'U' : V'.val ≤ U'.val)
-    (hGU : U.val ≤ g ⁻¹ᵁ U'.val) (hGV : V.val ≤ g ⁻¹ᵁ V'.val)
-    (hZU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl))
-    (hZV : IsClosedImmersion (i.resLE V.val (i ⁻¹ᵁ V.val) le_rfl))
-    (hZ'U' : IsClosedImmersion (i'.resLE U'.val (i' ⁻¹ᵁ U'.val) le_rfl))
-    (hZ'V' : IsClosedImmersion (i'.resLE V'.val (i' ⁻¹ᵁ V'.val) le_rfl))
+    (hVU : V.1 ≤ U.1) (hV'U' : V'.1 ≤ U'.1)
+    (hGU : U.1 ≤ g ⁻¹ᵁ U'.1) (hGV : V.1 ≤ g ⁻¹ᵁ V'.1)
+    (hZU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl))
+    (hZV : IsClosedImmersion (i.resLE V.1 (i ⁻¹ᵁ V.1) le_rfl))
+    (hZ'U' : IsClosedImmersion (i'.resLE U'.1 (i' ⁻¹ᵁ U'.1) le_rfl))
+    (hZ'V' : IsClosedImmersion (i'.resLE V'.1 (i' ⁻¹ᵁ V'.1) le_rfl))
     (n : ℕ)
     (x : ((Stacks.Conormal.conormalAlgebra i').algebra.piece (n : ℤ)).val.obj
-      (op (i' ⁻¹ᵁ U'.val))) :
+      (op (i' ⁻¹ᵁ U'.1))) :
     ((Stacks.Conormal.conormalAlgebra i).algebra.piece (n : ℤ)).val.map
-        (homOfLE (show i ⁻¹ᵁ V.val ≤ i ⁻¹ᵁ U.val from fun _ hz => hVU hz)).op
+        (homOfLE (show i ⁻¹ᵁ V.1 ≤ i ⁻¹ᵁ U.1 from fun _ hz => hVU hz)).op
         (chartConormalMap i i' f g comm U U' hGU hZU hZ'U'
-          (square_chart_preimage_le i i' f g comm U.val U'.val hGU) n x) =
+          (square_chart_preimage_le i i' f g comm U.1 U'.1 hGU) n x) =
       chartConormalMap i i' f g comm V V' hGV hZV hZ'V'
-        (square_chart_preimage_le i i' f g comm V.val V'.val hGV) n
+        (square_chart_preimage_le i i' f g comm V.1 V'.1 hGV) n
         (((Stacks.Conormal.conormalAlgebra i').algebra.piece (n : ℤ)).val.map
-          (homOfLE (show i' ⁻¹ᵁ V'.val ≤ i' ⁻¹ᵁ U'.val from fun _ hz => hV'U' hz)).op x) := by
+          (homOfLE (show i' ⁻¹ᵁ V'.1 ≤ i' ⁻¹ᵁ U'.1 from fun _ hz => hV'U' hz)).op x) := by
   exact chartConormalMap_restrict_both i i' f g comm U V U' V' hVU hV'U'
     hGU hGV hZU hZV hZ'U' hZ'V'
-    (square_chart_preimage_le i i' f g comm U.val U'.val hGU)
-    (square_chart_preimage_le i i' f g comm V.val V'.val hGV) n x
+    (square_chart_preimage_le i i' f g comm U.1 U'.1 hGU)
+    (square_chart_preimage_le i i' f g comm V.1 V'.1 hGV) n x
 
 noncomputable def gluingAddMonoidHom
     {T : TopCat.{u}} (G : TopCat.Sheaf Ab.{u} T) (V : TopologicalSpace.Opens T)
     {ι : Type u} (U : ι → TopologicalSpace.Opens T) (iUV : ∀ i, U i ⟶ V)
     (hcover : V ≤ ⨆ i, U i) {A : Type u} [AddCommGroup A]
-    (φ : ∀ i, A →+ G.obj.obj (op (U i)))
-    (hcompat : ∀ a, TopCat.Presheaf.IsCompatible G.obj U (fun i => φ i a)) :
-    A →+ G.obj.obj (op V) := by
+    (φ : ∀ i, A →+ G.1.obj (op (U i)))
+    (hcompat : ∀ a, TopCat.Presheaf.IsCompatible G.1 U (fun i => φ i a)) :
+    A →+ G.1.obj (op V) := by
   classical
   let hexists (a : A) := (G.existsUnique_gluing' U V iUV hcover
     (fun i => φ i a) (hcompat a)).exists
-  let glue (a : A) : G.obj.obj (op V) :=
+  let glue (a : A) : G.1.obj (op V) :=
     Classical.choose (hexists a)
-  have hglue (a : A) (i : ι) : G.obj.map (iUV i).op (glue a) = φ i a :=
+  have hglue (a : A) (i : ι) : G.1.map (iUV i).op (glue a) = φ i a :=
     Classical.choose_spec (hexists a) i
   refine { toFun := glue, map_zero' := ?_, map_add' := ?_ }
   · obtain ⟨s, _, huniq⟩ := G.existsUnique_gluing' U V iUV hcover
@@ -75,8 +75,8 @@ noncomputable def gluingAddMonoidHom
     have h₁ : glue 0 = s := huniq (glue 0) (hglue 0)
     have h₂ : 0 = s := huniq 0 (by
       intro i
-      change (ConcreteCategory.hom (G.obj.map (iUV i).op)) 0 = _
-      rw [(ConcreteCategory.hom (G.obj.map (iUV i).op)).map_zero, (φ i).map_zero])
+      change (ConcreteCategory.hom (G.1.map (iUV i).op)) 0 = _
+      rw [(ConcreteCategory.hom (G.1.map (iUV i).op)).map_zero, (φ i).map_zero])
     exact h₁.trans h₂.symm
   · intro a b
     obtain ⟨s, _, huniq⟩ := G.existsUnique_gluing' U V iUV hcover
@@ -84,9 +84,9 @@ noncomputable def gluingAddMonoidHom
     have h₁ : glue (a + b) = s := huniq (glue (a + b)) (hglue (a + b))
     have h₂ : glue a + glue b = s := huniq (glue a + glue b) (by
       intro i
-      change (ConcreteCategory.hom (G.obj.map (iUV i).op))
+      change (ConcreteCategory.hom (G.1.map (iUV i).op))
           (glue a + glue b) = _
-      rw [(ConcreteCategory.hom (G.obj.map (iUV i).op)).map_add,
+      rw [(ConcreteCategory.hom (G.1.map (iUV i).op)).map_add,
         hglue, hglue, (φ i).map_add])
     exact h₁.trans h₂.symm
 
@@ -94,17 +94,17 @@ theorem gluingAddMonoidHom_map
     {T : TopCat.{u}} (G : TopCat.Sheaf Ab.{u} T) (V : TopologicalSpace.Opens T)
     {ι : Type u} (U : ι → TopologicalSpace.Opens T) (iUV : ∀ i, U i ⟶ V)
     (hcover : V ≤ ⨆ i, U i) {A : Type u} [AddCommGroup A]
-    (φ : ∀ i, A →+ G.obj.obj (op (U i)))
-    (hcompat : ∀ a, TopCat.Presheaf.IsCompatible G.obj U (fun i => φ i a))
+    (φ : ∀ i, A →+ G.1.obj (op (U i)))
+    (hcompat : ∀ a, TopCat.Presheaf.IsCompatible G.1 U (fun i => φ i a))
     (i : ι) (a : A) :
-    G.obj.map (iUV i).op (gluingAddMonoidHom G V U iUV hcover φ hcompat a) = φ i a := by
+    G.1.map (iUV i).op (gluingAddMonoidHom G V U iUV hcover φ hcompat a) = φ i a := by
   classical
   let hexists (a : A) := (G.existsUnique_gluing' U V iUV hcover
     (fun i => φ i a) (hcompat a)).exists
-  let glue (a : A) : G.obj.obj (op V) := Classical.choose (hexists a)
-  have hglue (a : A) (i : ι) : G.obj.map (iUV i).op (glue a) = φ i a :=
+  let glue (a : A) : G.1.obj (op V) := Classical.choose (hexists a)
+  have hglue (a : A) (i : ι) : G.1.map (iUV i).op (glue a) = φ i a :=
     Classical.choose_spec (hexists a) i
-  change G.obj.map (iUV i).op (glue a) = φ i a
+  show G.1.map (iUV i).op (glue a) = φ i a
   exact hglue a i
 
 theorem presheaf_map_comp_apply
@@ -140,9 +140,9 @@ noncomputable def conormalChartHom
     ((Stacks.Conormal.conormalAlgebra i').algebra.piece (n : ℤ)).val.obj (op W) →+
       ((Stacks.Conormal.conormalAlgebra i).algebra.piece (n : ℤ)).val.obj
         (op (conormalChartOpen j)) := by
-  let hZU := isClosedImmersion_resLE_of_le_coborderRange i j.U.val j.source_coborder
-  let hZ'U' := isClosedImmersion_resLE_of_le_coborderRange i' j.U'.val j.target_coborder
-  let hFU := square_chart_preimage_le i i' f g comm j.U.val j.U'.val
+  let hZU := isClosedImmersion_resLE_of_le_coborderRange i j.U.1 j.source_coborder
+  let hZ'U' := isClosedImmersion_resLE_of_le_coborderRange i' j.U'.1 j.target_coborder
+  let hFU := square_chart_preimage_le i i' f g comm j.U.1 j.U'.1
     j.ambient_compatible
   let targetRestrict := ConcreteCategory.hom
     (((Stacks.Conormal.conormalAlgebra i').algebra.piece (n : ℤ)).val.map
@@ -159,9 +159,9 @@ theorem conormalChartHom_apply
     (a : ((Stacks.Conormal.conormalAlgebra i').algebra.piece (n : ℤ)).val.obj (op W)) :
     conormalChartHom i i' f g comm V W hVW n j a =
       chartConormalMap i i' f g comm j.U j.U' j.ambient_compatible
-        (isClosedImmersion_resLE_of_le_coborderRange i j.U.val j.source_coborder)
-        (isClosedImmersion_resLE_of_le_coborderRange i' j.U'.val j.target_coborder)
-        (square_chart_preimage_le i i' f g comm j.U.val j.U'.val
+        (isClosedImmersion_resLE_of_le_coborderRange i j.U.1 j.source_coborder)
+        (isClosedImmersion_resLE_of_le_coborderRange i' j.U'.1 j.target_coborder)
+        (square_chart_preimage_le i i' f g comm j.U.1 j.U'.1
           j.ambient_compatible) n
         (ConcreteCategory.hom
           (((Stacks.Conormal.conormalAlgebra i').algebra.piece (n : ℤ)).val.map
@@ -183,26 +183,26 @@ theorem conormalChartHom_compatible
   intro j k
   -- The two chart descriptions agree after refining their common domain.
   let T := conormalChartOpen j ⊓ conormalChartOpen k
-  let A : X.Opens := j.U.val ⊓ k.U.val
-  let A' : X'.Opens := j.U'.val ⊓ k.U'.val
+  let A : X.Opens := j.U.1 ⊓ k.U.1
+  let A' : X'.Opens := j.U'.1 ⊓ k.U'.1
   let W₀ : Z'.Opens := i' ⁻¹ᵁ A'
   have hTA : T ≤ i ⁻¹ᵁ A := by
     intro z hz
-    change i z ∈ j.U.val ∧ i z ∈ k.U.val
+    show i z ∈ j.U.1 ∧ i z ∈ k.U.1
     exact ⟨hz.1, hz.2⟩
   have hWA' : W₀ ≤ i' ⁻¹ᵁ A' := le_rfl
   have hW₀W : W₀ ≤ W := by
     intro z hz
     apply j.target_subset
-    change i' z ∈ j.U'.val
+    show i' z ∈ j.U'.1
     exact hz.1
   have hTW : T ≤ f ⁻¹ᵁ W₀ := by
     intro z hz
-    change i' (f z) ∈ A'
+    show i' (f z) ∈ A'
     refine ⟨?_, ?_⟩
-    · exact square_chart_preimage_le i i' f g comm j.U.val j.U'.val
+    · exact square_chart_preimage_le i i' f g comm j.U.1 j.U'.1
         j.ambient_compatible hz.1
-    · exact square_chart_preimage_le i i' f g comm k.U.val k.U'.val
+    · exact square_chart_preimage_le i i' f g comm k.U.1 k.U'.1
         k.ambient_compatible hz.2
   let L := ConormalChartRefinement i i' f g T W₀ A A'
   have hcover : T ≤ ⨆ l : L, conormalChartRefinementOpen l :=
@@ -223,44 +223,44 @@ theorem conormalChartHom_compatible
   have hlocal : ∀ l : L,
       GP.map (homOfLE (show conormalChartRefinementOpen l ≤ T from
         fun z hz => by
-          change i z ∈ l.U.val at hz
+          change i z ∈ l.U.1 at hz
           exact ⟨(l.source_refines hz).1, (l.source_refines hz).2⟩)).op rj =
       GP.map (homOfLE (show conormalChartRefinementOpen l ≤ T from
         fun z hz => by
-          change i z ∈ l.U.val at hz
+          change i z ∈ l.U.1 at hz
           exact ⟨(l.source_refines hz).1, (l.source_refines hz).2⟩)).op rk := by
     intro l
-    let hj : l.U.val ≤ j.U.val := fun _ hz => (l.source_refines hz).1
-    let hk : l.U.val ≤ k.U.val := fun _ hz => (l.source_refines hz).2
-    let hj' : l.U'.val ≤ j.U'.val := fun _ hz => (l.target_refines hz).1
-    let hk' : l.U'.val ≤ k.U'.val := fun _ hz => (l.target_refines hz).2
-    let hjZ' : i' ⁻¹ᵁ l.U'.val ≤ i' ⁻¹ᵁ j.U'.val := fun _ hz => hj' hz
-    let hkZ' : i' ⁻¹ᵁ l.U'.val ≤ i' ⁻¹ᵁ k.U'.val := fun _ hz => hk' hz
-    have hgj : l.U.val ≤ g ⁻¹ᵁ j.U'.val := fun _ hz => j.ambient_compatible (hj hz)
-    have hgk : l.U.val ≤ g ⁻¹ᵁ k.U'.val := fun _ hz => k.ambient_compatible (hk hz)
-    have hZUj : IsClosedImmersion (i.resLE j.U.val (i ⁻¹ᵁ j.U.val) le_rfl) :=
-      isClosedImmersion_resLE_of_le_coborderRange i j.U.val j.source_coborder
-    have hZUk : IsClosedImmersion (i.resLE k.U.val (i ⁻¹ᵁ k.U.val) le_rfl) :=
-      isClosedImmersion_resLE_of_le_coborderRange i k.U.val k.source_coborder
-    have hZUl : IsClosedImmersion (i.resLE l.U (i ⁻¹ᵁ l.U.val) le_rfl) :=
-      isClosedImmersion_resLE_of_le_coborderRange i l.U.val l.source_coborder
-    have hZ'j : IsClosedImmersion (i'.resLE j.U'.val (i' ⁻¹ᵁ j.U'.val) le_rfl) :=
-      isClosedImmersion_resLE_of_le_coborderRange i' j.U'.val j.target_coborder
-    have hZ'k : IsClosedImmersion (i'.resLE k.U'.val (i' ⁻¹ᵁ k.U'.val) le_rfl) :=
-      isClosedImmersion_resLE_of_le_coborderRange i' k.U'.val k.target_coborder
-    have hZ'l : IsClosedImmersion (i'.resLE l.U'.val (i' ⁻¹ᵁ l.U'.val) le_rfl) :=
-      isClosedImmersion_resLE_of_le_coborderRange i' l.U'.val l.target_coborder
-    let hFlj := square_chart_preimage_le i i' f g comm j.U.val j.U'.val
+    let hj : l.U.1 ≤ j.U.1 := fun _ hz => (l.source_refines hz).1
+    let hk : l.U.1 ≤ k.U.1 := fun _ hz => (l.source_refines hz).2
+    let hj' : l.U'.1 ≤ j.U'.1 := fun _ hz => (l.target_refines hz).1
+    let hk' : l.U'.1 ≤ k.U'.1 := fun _ hz => (l.target_refines hz).2
+    let hjZ' : i' ⁻¹ᵁ l.U'.1 ≤ i' ⁻¹ᵁ j.U'.1 := fun _ hz => hj' hz
+    let hkZ' : i' ⁻¹ᵁ l.U'.1 ≤ i' ⁻¹ᵁ k.U'.1 := fun _ hz => hk' hz
+    have hgj : l.U.1 ≤ g ⁻¹ᵁ j.U'.1 := fun _ hz => j.ambient_compatible (hj hz)
+    have hgk : l.U.1 ≤ g ⁻¹ᵁ k.U'.1 := fun _ hz => k.ambient_compatible (hk hz)
+    have hZUj : IsClosedImmersion (i.resLE j.U.1 (i ⁻¹ᵁ j.U.1) le_rfl) :=
+      isClosedImmersion_resLE_of_le_coborderRange i j.U.1 j.source_coborder
+    have hZUk : IsClosedImmersion (i.resLE k.U.1 (i ⁻¹ᵁ k.U.1) le_rfl) :=
+      isClosedImmersion_resLE_of_le_coborderRange i k.U.1 k.source_coborder
+    have hZUl : IsClosedImmersion (i.resLE l.U (i ⁻¹ᵁ l.U.1) le_rfl) :=
+      isClosedImmersion_resLE_of_le_coborderRange i l.U.1 l.source_coborder
+    have hZ'j : IsClosedImmersion (i'.resLE j.U'.1 (i' ⁻¹ᵁ j.U'.1) le_rfl) :=
+      isClosedImmersion_resLE_of_le_coborderRange i' j.U'.1 j.target_coborder
+    have hZ'k : IsClosedImmersion (i'.resLE k.U'.1 (i' ⁻¹ᵁ k.U'.1) le_rfl) :=
+      isClosedImmersion_resLE_of_le_coborderRange i' k.U'.1 k.target_coborder
+    have hZ'l : IsClosedImmersion (i'.resLE l.U'.1 (i' ⁻¹ᵁ l.U'.1) le_rfl) :=
+      isClosedImmersion_resLE_of_le_coborderRange i' l.U'.1 l.target_coborder
+    let hFlj := square_chart_preimage_le i i' f g comm j.U.1 j.U'.1
       j.ambient_compatible
-    let hFlk := square_chart_preimage_le i i' f g comm k.U.val k.U'.val
+    let hFlk := square_chart_preimage_le i i' f g comm k.U.1 k.U'.1
       k.ambient_compatible
-    let hFll := square_chart_preimage_le i i' f g comm l.U.val l.U'.val
+    let hFll := square_chart_preimage_le i i' f g comm l.U.1 l.U'.1
       l.ambient_compatible
     let mapL := chartConormalMap i i' f g comm l.U l.U' l.ambient_compatible
       hZUl hZ'l hFll n
-    let xj : ToType (G'P.obj (op (i' ⁻¹ᵁ j.U'.val))) := ConcreteCategory.hom
+    let xj : ToType (G'P.obj (op (i' ⁻¹ᵁ j.U'.1))) := ConcreteCategory.hom
       (G'P.map (homOfLE j.target_subset).op) a
-    let xk : ToType (G'P.obj (op (i' ⁻¹ᵁ k.U'.val))) := ConcreteCategory.hom
+    let xk : ToType (G'P.obj (op (i' ⁻¹ᵁ k.U'.1))) := ConcreteCategory.hom
       (G'P.map (homOfLE k.target_subset).op) a
     have hxjInput : xj = (G'.val.map (homOfLE j.target_subset).op).hom a := by
       dsimp [xj, G'P]
@@ -268,21 +268,21 @@ theorem conormalChartHom_compatible
     have hxkInput : xk = (G'.val.map (homOfLE k.target_subset).op).hom a := by
       dsimp [xk, G'P]
       exact moduleMap_underlying_apply G'.val (homOfLE k.target_subset).op a
-    have hlW : i' ⁻¹ᵁ l.U'.val ≤ W := le_trans l.target_subset hW₀W
-    let xl : ToType (G'P.obj (op (i' ⁻¹ᵁ l.U'.val))) := ConcreteCategory.hom
+    have hlW : i' ⁻¹ᵁ l.U'.1 ≤ W := le_trans l.target_subset hW₀W
+    let xl : ToType (G'P.obj (op (i' ⁻¹ᵁ l.U'.1))) := ConcreteCategory.hom
       (G'P.map (homOfLE hlW).op) a
     have hxj : xl = ConcreteCategory.hom
         (G'P.map (homOfLE hjZ').op) xj := by
       have hcomp : (homOfLE j.target_subset).op ≫ (homOfLE hjZ').op =
           (homOfLE hlW).op := by apply Subsingleton.elim
-      change (G'P.map (homOfLE hlW).op).hom a = _
+      show (G'P.map (homOfLE hlW).op).hom a = _
       rw [← hcomp, G'P.map_comp]
       rfl
     have hxk : xl = ConcreteCategory.hom
         (G'P.map (homOfLE hkZ').op) xk := by
       have hcomp : (homOfLE k.target_subset).op ≫ (homOfLE hkZ').op =
           (homOfLE hlW).op := by apply Subsingleton.elim
-      change (G'P.map (homOfLE hlW).op).hom a = _
+      show (G'P.map (homOfLE hlW).op).hom a = _
       rw [← hcomp, G'P.map_comp]
       rfl
     have hjl := chartConormalMap_nested i i' f g comm j.U l.U j.U' l.U'
@@ -294,24 +294,24 @@ theorem conormalChartHom_compatible
     -- Convert the defining chart restrictions to those in `hlocal`.
     have hPT : conormalChartRefinementOpen l ≤ T := by
       intro z hz
-      change i z ∈ l.U.val at hz
+      change i z ∈ l.U.1 at hz
       have hA : i z ∈ A := l.source_refines hz
-      change i z ∈ j.U.val ∧ i z ∈ k.U.val at hA
+      change i z ∈ j.U.1 ∧ i z ∈ k.U.1 at hA
       exact hA
     let hjT : conormalChartRefinementOpen l ≤ conormalChartOpen j := by
       intro z hz
-      change i z ∈ l.U.val at hz
+      change i z ∈ l.U.1 at hz
       exact (l.source_refines hz).1
     let hkT : conormalChartRefinementOpen l ≤ conormalChartOpen k := by
       intro z hz
-      change i z ∈ l.U.val at hz
+      change i z ∈ l.U.1 at hz
       exact (l.source_refines hz).2
     have hJmap :
-        (homOfLE (show i ⁻¹ᵁ l.U.val ≤ i ⁻¹ᵁ j.U.val from fun _ hz => hj hz)).op =
+        (homOfLE (show i ⁻¹ᵁ l.U.1 ≤ i ⁻¹ᵁ j.U.1 from fun _ hz => hj hz)).op =
           (homOfLE hjT).op := by
       apply Subsingleton.elim
     have hKmap :
-        (homOfLE (show i ⁻¹ᵁ l.U.val ≤ i ⁻¹ᵁ k.U.val from fun _ hz => hk hz)).op =
+        (homOfLE (show i ⁻¹ᵁ l.U.1 ≤ i ⁻¹ᵁ k.U.1 from fun _ hz => hk hz)).op =
           (homOfLE hkT).op := by
       apply Subsingleton.elim
     have hrestrictJ : GP.map (homOfLE hPT).op rj =
@@ -352,14 +352,14 @@ theorem conormalChartHom_compatible
   -- The sheaf uniqueness property detects equality on the refining cover.
   let P := fun l : L => conormalChartRefinementOpen l
   let inc : ∀ l, P l ⟶ T := fun l => homOfLE (show P l ≤ T from fun z hz => by
-    change i z ∈ l.U.val at hz
+    change i z ∈ l.U.1 at hz
     have hsrc := l.source_refines hz
-    change i z ∈ j.U.val ⊓ k.U.val at hsrc
+    change i z ∈ j.U.1 ⊓ k.U.1 at hsrc
     exact hsrc)
   let ψ : ∀ l, GP.obj (op (P l)) := fun l => GP.map (inc l).op rj
   have hψ : TopCat.Presheaf.IsCompatible GP P ψ := by
     intro l m
-    change GP.map (infLELeft (P l) (P m)).op (GP.map (inc l).op rj) =
+    show GP.map (infLELeft (P l) (P m)).op (GP.map (inc l).op rj) =
       GP.map (infLERight (P l) (P m)).op (GP.map (inc m).op rj)
     have hcomp : (inc l).op ≫ (infLELeft (P l) (P m)).op =
         (inc m).op ≫ (infLERight (P l) (P m)).op := by

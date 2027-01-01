@@ -83,7 +83,6 @@ private theorem compactSpace_and_quasiSeparatedSpace_of_isProper {Z : Scheme.{u}
     CompactSpace Z ∧ QuasiSeparatedSpace Z :=
   ⟨QuasiCompact.compactSpace_of_compactSpace f, quasiSeparatedSpace_of_quasiSeparated f⟩
 
-omit [IsSepClosed k] in
 /-- A proper scheme over a field is Noetherian. -/
 theorem isNoetherian_of_isProper {X : Scheme.{u}} (π : X ⟶ Spec (.of k)) [IsProper π] :
     IsNoetherian X := by
@@ -168,7 +167,7 @@ theorem surjective_etaleCohomologyRestrictionMap_of_constant_near_genericPoints
     (genericPoints.finite TopologicalSpace.NoetherianSpace.finite_irreducibleComponents).to_subtype
   let σ := (Finite.equivFin (genericPoints X)).symm
   choose V h hh hV hηV M hMfin hMℓ he using fun a : Fin (Nat.card (genericPoints X)) =>
-    hloc (σ a).val (σ a).property
+    hloc (σ a).1 (σ a).2
   let W : X.Opens := ⟨⋃ a, Set.range (h a).base,
     isOpen_iUnion fun a => (isOpenMap_of_etale (h a) (hh a)).isOpen_range⟩
   have hW : genericPoints X ⊆ W := fun η hη => by
@@ -204,7 +203,7 @@ theorem surjective_etaleCohomologyRestrictionMap_of_constant_near_genericPoints
   cases o with
   | none =>
     have : IsFinite i := inferInstance
-    change Function.Surjective (etaleCohomologyRestrictionMap.{u, 0, u + 1} _
+    show Function.Surjective (etaleCohomologyRestrictionMap.{u, 0, u + 1} _
       ((etaleAbelianDirectImage.{u, 0} i).obj ((etaleAbelianInverseImage.{u, 0} i).obj G)) q)
     rw [etaleCohomologyRestrictionMap_surjective_directImage_iff_of_isFinite.{u, u + 1} i _ _ _
       (isPullback_scalarExtension_closed k k' π i)]

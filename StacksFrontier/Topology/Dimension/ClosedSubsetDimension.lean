@@ -33,7 +33,7 @@ theorem isIrreducible_preimage_subtypeVal {T Z : Set X} (hZ : IsIrreducible Z) (
   rintro U V hU hV ⟨a, haZ, haU⟩ ⟨b, hbZ, hbV⟩
   obtain ⟨U', hU', rfl⟩ := isOpen_induced_iff.1 hU
   obtain ⟨V', hV', rfl⟩ := isOpen_induced_iff.1 hV
-  obtain ⟨c, hcZ, hcU, hcV⟩ := hZ.2 U' V' hU' hV' ⟨a.val, haZ, haU⟩ ⟨b.val, hbZ, hbV⟩
+  obtain ⟨c, hcZ, hcU, hcV⟩ := hZ.2 U' V' hU' hV' ⟨a.1, haZ, haU⟩ ⟨b.1, hbZ, hbV⟩
   exact ⟨⟨c, hZT hcZ⟩, hcZ, hcU, hcV⟩
 
 omit [TopologicalSpace X] in

@@ -339,8 +339,8 @@ there is a map `F → F''` of coherent `𝒪_X`-modules satisfying conditions (1
 source along `Z`, and it is unique up to a unique isomorphism under `F`.
 
 The disjointness is not one of the source's hypotheses, and the existence clause of
-[Stacks, Tag 0DX5] is false without it; see the implementation notes of the module
-`StacksFrontier.AlgebraicGeometry.LocalCohomology.ImprovingCoherentModules.ImprovementExistence`.
+[Stacks, Tag 0DX5] is false without it; see the implementation notes of
+`StacksFrontier/AlgebraicGeometry/LocalCohomology/ImprovingCoherentModules/ImprovementExistence.lean`.
 It is exactly the right hypothesis:
 `AlgebraicGeometry.disjoint_closure_lowDepthNotReached_of_open` shows it also follows from the
 existence of an open as in `AlgebraicGeometry.isImprovement_toDepthOneQuotient_comp_unit`.
@@ -460,8 +460,7 @@ public theorem existsUnique_improvement_of_isClosed_notReachedFromOutside
     ∃ (G : X.Modules) (φ : F ⟶ G), IsImprovement Z φ ∧
       ∀ (H : X.Modules) (ψ : F ⟶ H), IsImprovement Z ψ → ∃! e : G ≅ H, φ ≫ e.hom = ψ :=
   existsUnique_improvement_of_disjoint_closure_lowDepthNotReached X Z hZ F hX hFibres
-    (Set.disjoint_left.mpr fun _ hx hr =>
-      (closure_minimal (fun y (hy : y ∈ LowDepthNotReached Z _ F) => hy.1) hclosed hx).2 hr)
+    (Set.disjoint_left.mpr fun _ hx hr => (closure_minimal (fun _ hy => hy.1) hclosed hx).2 hr)
 
 end AlgebraicGeometry
 

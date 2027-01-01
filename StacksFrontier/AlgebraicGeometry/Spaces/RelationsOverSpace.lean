@@ -4,7 +4,6 @@ public import Mathlib.CategoryTheory.EquivalenceRelation
 public import Mathlib.CategoryTheory.Limits.Constructions.Over.Basic
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Spaces.Basic
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Relations and equivalence relations on an algebraic space over an algebraic space
@@ -103,13 +102,13 @@ abbrev TestPoint (T : BigFppfOver B S hS) (b : yoneda.obj T ⟶ Z) (X : Over Z) 
 /-- Push a test point forward along a morphism over the base. -/
 def mapTestPoint {T : BigFppfOver B S hS} {b : yoneda.obj T ⟶ Z} {X Y : Over Z}
     (f : X ⟶ Y) (x : TestPoint T b X) : TestPoint T b Y :=
-  ⟨x.val ≫ f.left, by rw [Category.assoc, Over.w f, x.property]⟩
+  ⟨x.1 ≫ f.left, by rw [Category.assoc, Over.w f, x.2]⟩
 
 /-- A test point of `X` over `b`, read as a morphism over `Z` out of the object `b`
 of the slice. -/
 private def testPointArrow {T : BigFppfOver B S hS} {b : yoneda.obj T ⟶ Z} {X : Over Z}
     (x : TestPoint T b X) : (Over.mk b : Over Z) ⟶ X :=
-  Over.homMk x.val x.property
+  Over.homMk x.1 x.2
 
 /-! ### Pre-relations -/
 
@@ -157,7 +156,7 @@ over the base: two points are related when they are the target and the source of
 `R`-valued point of `T`. -/
 abbrev Rel {T : BigFppfOver B S hS} (b : yoneda.obj T ⟶ Z)
     (x y : TestPoint T b U) : Prop :=
-  ∃ r : TestPoint T b R, (r.val ≫ j.target.left = x.val) ∧ (r.val ≫ j.source.left = y.val)
+  ∃ r : TestPoint T b R, (r.1 ≫ j.target.left = x.1) ∧ (r.1 ≫ j.source.left = y.1)
 
 /-- The target and the source of a test point of `R` are related. -/
 theorem rel_target_source {T : BigFppfOver B S hS} {b : yoneda.obj T ⟶ Z}
@@ -169,9 +168,8 @@ theorem rel_target_source {T : BigFppfOver B S hS} {b : yoneda.obj T ⟶ Z}
 related pair of test points of `U` is unique. -/
 theorem testPoint_eq_of_mono [Mono j] {T : BigFppfOver B S hS} {b : yoneda.obj T ⟶ Z}
     {x y : TestPoint T b U} {r s : TestPoint T b R}
-    (hr₁ : r.val ≫ j.target.left = x.val) (hr₂ : r.val ≫ j.source.left = y.val)
-    (hs₁ : s.val ≫ j.target.left = x.val) (hs₂ : s.val ≫ j.source.left =
-        y.val) : r.val = s.val := by
+    (hr₁ : r.1 ≫ j.target.left = x.1) (hr₂ : r.1 ≫ j.source.left = y.1)
+    (hs₁ : s.1 ≫ j.target.left = x.1) (hs₂ : s.1 ≫ j.source.left = y.1) : r.1 = s.1 := by
   have hcomp : testPointArrow r ≫ j = testPointArrow s ≫ j := by
     apply prod.hom_ext
     · apply CategoryTheory.Over.OverMorphism.ext
@@ -213,20 +211,20 @@ private noncomputable def liftPointwiseRelation {X R U : Over Z}
     (j : PreRelation R U) (p q : X ⟶ U)
     (h : ∀ (T : BigFppfOver B S hS) (b : yoneda.obj T ⟶ Z) (x : TestPoint T b X),
       ∃ r : TestPoint T b R,
-        r.val ≫ j.target.left = x.val ≫ p.left ∧ r.val ≫ j.source.left = x.val ≫ q.left)
+        r.1 ≫ j.target.left = x.1 ≫ p.left ∧ r.1 ≫ j.source.left = x.1 ≫ q.left)
     [Mono j] : { r : X ⟶ R // r ≫ j.target = p ∧ r ≫ j.source = q } := by
   let chooseWitness (T : BigFppfOver B S hS) (a : X.left.obj (op T)) :
       TestPoint T ((yonedaEquiv.symm a) ≫ X.hom) R :=
     Classical.choose (h T ((yonedaEquiv.symm a) ≫ X.hom) ⟨yonedaEquiv.symm a, rfl⟩)
   have hw (T : BigFppfOver B S hS) (a : X.left.obj (op T)) :
-      (chooseWitness T a).val ≫ j.target.left = yonedaEquiv.symm a ≫ p.left ∧
-        (chooseWitness T a).val ≫ j.source.left = yonedaEquiv.symm a ≫ q.left := by
+      (chooseWitness T a).1 ≫ j.target.left = yonedaEquiv.symm a ≫ p.left ∧
+        (chooseWitness T a).1 ≫ j.source.left = yonedaEquiv.symm a ≫ q.left := by
     simpa [PreRelation.target, PreRelation.source] using
       Classical.choose_spec (h T ((yonedaEquiv.symm a) ≫ X.hom) ⟨yonedaEquiv.symm a, rfl⟩)
   let α : X.left ⟶ R.left :=
     { app := fun Y ↦ TypeCat.ofHom fun (a : X.left.obj Y) ↦ by
         have a' : X.left.obj (op Y.unop) := by simpa using a
-        simpa using yonedaEquiv (chooseWitness Y.unop a').val
+        simpa using yonedaEquiv (chooseWitness Y.unop a').1
       naturality := by
         intro Y Y' f
         ext a
@@ -240,30 +238,30 @@ private noncomputable def liftPointwiseRelation {X R U : Over Z}
           apply yonedaEquiv.injective
           simpa [a₁, g] using (yonedaEquiv_naturality (yonedaEquiv.symm a) g)
         let w₀' : TestPoint T₁ ((yonedaEquiv.symm a₁) ≫ X.hom) R :=
-          ⟨yoneda.map g ≫ w₀.val, by simp only [Category.assoc, w₀.property, hx]⟩
+          ⟨yoneda.map g ≫ w₀.1, by simp only [Category.assoc, w₀.2, hx]⟩
         let x₁ : TestPoint T₁ ((yonedaEquiv.symm a₁) ≫ X.hom) U :=
           ⟨yonedaEquiv.symm a₁ ≫ p.left, by
             rw [Category.assoc, Over.w p]⟩
         let y₁ : TestPoint T₁ ((yonedaEquiv.symm a₁) ≫ X.hom) U :=
           ⟨yonedaEquiv.symm a₁ ≫ q.left, by
             rw [Category.assoc, Over.w q]⟩
-        obtain ⟨hw₀t, hw₀s⟩ : w₀.val ≫ j.target.left = yonedaEquiv.symm a ≫ p.left ∧
-            w₀.val ≫ j.source.left = yonedaEquiv.symm a ≫ q.left := hw T₀ _
-        have h₁ : w₀'.val ≫ j.target.left = x₁.val := by
+        obtain ⟨hw₀t, hw₀s⟩ : w₀.1 ≫ j.target.left = yonedaEquiv.symm a ≫ p.left ∧
+            w₀.1 ≫ j.source.left = yonedaEquiv.symm a ≫ q.left := hw T₀ _
+        have h₁ : w₀'.1 ≫ j.target.left = x₁.1 := by
           simp only [w₀', x₁, Category.assoc, hw₀t, hx]
-        have h₂ : w₀'.val ≫ j.source.left = y₁.val := by
+        have h₂ : w₀'.1 ≫ j.source.left = y₁.1 := by
           simp only [w₀', y₁, Category.assoc, hw₀s, hx]
-        have huniq : w₀'.val = w₁.val :=
+        have huniq : w₀'.1 = w₁.1 :=
           PreRelation.testPoint_eq_of_mono j (x := x₁) (y := y₁) h₁ h₂ (hw T₁ a₁).1 (hw T₁ a₁).2
         calc
-          yonedaEquiv w₁.val = yonedaEquiv (yoneda.map g ≫ w₀.val) :=
+          yonedaEquiv w₁.1 = yonedaEquiv (yoneda.map g ≫ w₀.1) :=
             congrArg yonedaEquiv huniq.symm
-          _ = R.left.map f (yonedaEquiv w₀.val) := by
+          _ = R.left.map f (yonedaEquiv w₀.1) := by
             symm
-            simpa [g] using (yonedaEquiv_naturality w₀.val g) }
+            simpa [g] using (yonedaEquiv_naturality w₀.1 g) }
   let r : X ⟶ R := Over.homMk α (by
     ext T a
-    exact app_yonedaEquiv_eq_of_comp_eq _ a R.hom X.hom (chooseWitness T.unop a).property)
+    exact app_yonedaEquiv_eq_of_comp_eq _ a R.hom X.hom (chooseWitness T.unop a).2)
   refine ⟨r, ?_, ?_⟩
   · exact Over.OverMorphism.ext (by
       ext T a
@@ -295,22 +293,22 @@ theorem isEquivalenceRelation_iff_mono_and_isPreEquivalenceRelation
     · intro T b
       constructor
       · intro x
-        refine ⟨⟨x.val ≫ e.r.left, ?_⟩, ?_, ?_⟩
-        · rw [Category.assoc, Over.w e.r, x.property]
+        refine ⟨⟨x.1 ≫ e.r.left, ?_⟩, ?_, ?_⟩
+        · rw [Category.assoc, Over.w e.r, x.2]
         · rw [Category.assoc, ← Over.comp_left, e.reflexivity₁]; simp
         · rw [Category.assoc, ← Over.comp_left, e.reflexivity₂]; simp
       · intro x y hxy
         rcases hxy with ⟨r, hr₁, hr₂⟩
-        refine ⟨⟨r.val ≫ e.s.left, ?_⟩, ?_, ?_⟩
-        · rw [Category.assoc, Over.w e.s, r.property]
+        refine ⟨⟨r.1 ≫ e.s.left, ?_⟩, ?_, ?_⟩
+        · rw [Category.assoc, Over.w e.s, r.2]
         · rw [Category.assoc, ← Over.comp_left, e.symmetry₁]; exact hr₂
         · rw [Category.assoc, ← Over.comp_left, e.symmetry₂]; exact hr₁
       · intro x y z hxy hyz
         rcases hxy with ⟨r, hr₁, hr₂⟩
         rcases hyz with ⟨r', hr₁', hr₂'⟩
         let T' : Over Z := Over.mk b
-        let r'₁ : T' ⟶ R := Over.homMk r.val r.property
-        let r'₂ : T' ⟶ R := Over.homMk r'.val r'.property
+        let r'₁ : T' ⟶ R := Over.homMk r.1 r.2
+        let r'₂ : T' ⟶ R := Over.homMk r'.1 r'.2
         have hmatch : r'₁ ≫ j.source = r'₂ ≫ j.target :=
           CategoryTheory.Over.OverMorphism.ext (hr₂.trans hr₁'.symm)
         let l := PullbackCone.IsLimit.lift e.isLimit r'₁ r'₂ hmatch
@@ -360,9 +358,9 @@ theorem isEquivalenceRelation_iff_mono_and_isPreEquivalenceRelation
       let xt := mapTestPoint j.target r₁
       let ym := mapTestPoint j.source r₁
       let zt := mapTestPoint j.source r₂
-      have hmid : ym.val = (mapTestPoint j.target r₂).val := by
-        change x.val ≫ c.fst.left ≫ j.source.left = x.val ≫ c.snd.left ≫ j.target.left
-        simpa [Category.assoc] using congrArg (fun k ↦ x.val ≫ k.left) c.condition
+      have hmid : ym.1 = (mapTestPoint j.target r₂).1 := by
+        show x.1 ≫ c.fst.left ≫ j.source.left = x.1 ≫ c.snd.left ≫ j.target.left
+        simpa [Category.assoc] using congrArg (fun k ↦ x.1 ≫ k.left) c.condition
       have hrel₁ : j.Rel b xt ym := ⟨r₁, rfl, rfl⟩
       have hrel₂ : j.Rel b ym zt := ⟨r₂, hmid.symm, rfl⟩
       rcases (he T b).trans hrel₁ hrel₂ with ⟨r, hr₁, hr₂⟩

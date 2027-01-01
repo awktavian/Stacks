@@ -173,7 +173,7 @@ theorem permIso_smul (p : ℕ) (i : Fin (p + 1) → I) (σ : Equiv.Perm (Fin (p 
     CechCochains.permIso U F.presheaf i σ ((baseRingHom f (CechCochains.inter U i)).hom a • x) =
       (baseRingHom f (CechCochains.inter U (i ∘ σ))).hom a •
         CechCochains.permIso U F.presheaf i σ x := by
-  change (F.presheaf.map _).hom _ = _
+  show (F.presheaf.map _).hom _ = _
   rw [Scheme.Modules.map_smul, map_baseRingHom_apply]
   rfl
 
@@ -186,7 +186,7 @@ theorem cechD_smul (p : ℕ) (a : A) (s : CechCochains.Cochain U F.presheaf p) :
   let := cochainModule f U F (p + 1)
   funext i
   rw [cochain_smul_apply]
-  change (∑ j : Fin (p + 2), ((-1 : ℤ) ^ (j : ℕ)) •
+  show (∑ j : Fin (p + 2), ((-1 : ℤ) ^ (j : ℕ)) •
         CechCochains.restr F.presheaf (CechCochains.inter_le_omit U i j)
           ((a • s) (i ∘ j.succAbove))) =
       _ • ∑ j : Fin (p + 2), ((-1 : ℤ) ^ (j : ℕ)) •
@@ -194,7 +194,7 @@ theorem cechD_smul (p : ℕ) (a : A) (s : CechCochains.Cochain U F.presheaf p) :
   rw [Finset.smul_sum]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [cochain_smul_apply]
-  change ((-1 : ℤ) ^ (j : ℕ)) • F.presheaf.map _ (_ • s (i ∘ j.succAbove)) = _
+  show ((-1 : ℤ) ^ (j : ℕ)) • F.presheaf.map _ (_ • s (i ∘ j.succAbove)) = _
   rw [Scheme.Modules.map_smul, map_baseRingHom_apply]
   exact (smul_comm _ _ _).symm
 
@@ -275,7 +275,7 @@ theorem cechModuleDiff_comp (p : ℕ) :
 theorem alternatingCechModuleDiff_comp (p : ℕ) :
     alternatingCechModuleDiff f U F p ≫ alternatingCechModuleDiff f U F (p + 1) = 0 := by
   ext s
-  exact Subtype.ext (CechCochains.cechD_cechD U F.presheaf p s.val)
+  exact Subtype.ext (CechCochains.cechD_cechD U F.presheaf p s.1)
 
 /-- The usual Čech complex of a sheaf of modules, as a complex of `A`-modules. -/
 def cechModuleComplex : CochainComplex (ModuleCat.{u} A) ℕ :=
@@ -373,9 +373,9 @@ theorem alternatingCechModuleComplex_inclusion_f (p : ℕ) :
 cochain, and the scalar action on it is again the action through the structural map. -/
 theorem alternatingCechModuleComplex_smul_eval (p : ℕ) (a : A)
     (s : (alternatingCechModuleComplex f U F).X p) (i : Fin (p + 1) → I) :
-    (((alternatingCechModuleComplex_forget f U F).hom.f p).hom (a • s)).val i =
+    (((alternatingCechModuleComplex_forget f U F).hom.f p).hom (a • s)).1 i =
       (f.appLE ⊤ (CechCochains.inter U i) (by simp)).hom ((toSpecΓ (CommRingCat.of A)).hom a) •
-        (((alternatingCechModuleComplex_forget f U F).hom.f p).hom s).val i :=
+        (((alternatingCechModuleComplex_forget f U F).hom.f p).hom s).1 i :=
   rfl
 
 /-- Forgetting the module structures, the `A`-linear comparison is the canonical inclusion of
@@ -403,7 +403,7 @@ theorem subsingleton_alternatingSubmodule [Fintype I] {m : ℕ} (hm : Fintype.ca
     have := Fintype.card_le_of_injective i hi
     simp only [Fintype.card_fin] at this
     omega
-  exact ⟨fun s t => Subtype.ext ((hzero _ s.property).trans (hzero _ t.property).symm)⟩
+  exact ⟨fun s t => Subtype.ext ((hzero _ s.2).trans (hzero _ t.2).symm)⟩
 
 /-- **A finite family of opens gives an alternating Čech complex that vanishes in high
 degrees.** It is zero in every degree at least the cardinality of the index type. -/

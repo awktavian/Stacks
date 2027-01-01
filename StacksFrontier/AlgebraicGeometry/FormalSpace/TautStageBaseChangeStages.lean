@@ -39,23 +39,23 @@ variable {R : Type u} [CommRing R] [TopologicalSpace R]
 ideal of definition is topologically nilpotent, hence nilpotent modulo the smaller one. -/
 theorem quotientSystem_transition_isThickening' {B : BigFppfSite.{u}} {S : Scheme.{u}}
     {hS : B.Contains S} (D : QuotientSystem B S hS R)
-    {J L : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I }} (h : J.val ≤ L.val) :
+    {J L : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I }} (h : J.1 ≤ L.1) :
     Stacks.Thickenings.IsThickening
       ((BigAffineFppf.toScheme B S hS).map (D.transition h)) := by
-  change Stacks.Thickenings.IsThickening
+  show Stacks.Thickenings.IsThickening
     (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h)))
   have hsur := Ideal.Quotient.factor_surjective h
   refine ⟨_root_.AlgebraicGeometry.IsClosedImmersion.spec_of_surjective _ hsur, ?_⟩
   intro P
-  change P ∈ Set.range (PrimeSpectrum.comap (Ideal.Quotient.factor h))
+  show P ∈ Set.range (PrimeSpectrum.comap (Ideal.Quotient.factor h))
   rw [range_comap_of_surjective _ _ hsur]
   intro x hx
   obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective x
-  have hr : r ∈ L.val := Ideal.Quotient.eq_zero_iff_mem.mp hx
+  have hr : r ∈ L.1 := Ideal.Quotient.eq_zero_iff_mem.mp hx
   obtain ⟨n, hn⟩ := (L.property.2 r hr).exists_pow_mem_of_mem_nhds
-    (J.property.1.mem_nhds J.val.zero_mem)
+    (J.property.1.mem_nhds J.1.zero_mem)
   apply P.isPrime.mem_of_pow_mem (n := n)
-  have hz : (Ideal.Quotient.mk J.val r) ^ n = 0 := by
+  have hz : (Ideal.Quotient.mk J.1 r) ^ n = 0 := by
     rw [← map_pow]
     exact Ideal.Quotient.eq_zero_iff_mem.mpr hn
   rw [hz]
@@ -77,7 +77,7 @@ theorem mono_formalSpectrumDiagram_map' (D : QuotientSystem B S hS R)
     (g : I ⟶ J) : Mono ((formalSpectrumDiagram D).map g) := by
   apply Sheaf.mono_sheafifiedYoneda_map_of_mono_underlying
     (BigFppfOver.topology B S hS) (BigFppfOver.toScheme B S hS)
-  change Mono (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor (leOfHom g))))
+  show Mono (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor (leOfHom g))))
   let : IsClosedImmersion
       (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor (leOfHom g)))) :=
     IsClosedImmersion.spec_of_surjective _ (Ideal.Quotient.factor_surjective (leOfHom g))
@@ -112,7 +112,7 @@ theorem formalSpectrumInclusion_isThickening'
       (OrderDual { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I })) (· ≤ ·) :=
     ⟨fun I K => by
       obtain ⟨L, hI, hK⟩ :=
-        (TopologicalRing.isDirected_weakIdealOfDefinitionIndex R).directed I.down K.down
+        (TopologicalRing.isDirected_weakIdealOfDefinitionIndex R).1 I.down K.down
       exact ⟨ULift.up L, hI, hK⟩⟩
   let hc := (colimit.isColimit F).whiskerEquivalence e₀.equivalence
   let e : colimit (H ⋙ F) ≅ formalSpectrum D :=

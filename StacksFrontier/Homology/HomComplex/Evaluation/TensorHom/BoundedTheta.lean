@@ -45,6 +45,7 @@ attribute [local instance] HasDerivedCategory.standard
 universe u v w w'
 
 set_option maxRecDepth 4096
+set_option synthInstance.maxHeartbeats 200000
 
 namespace Stacks.DerivedTensorHomDiagonal
 
@@ -74,6 +75,7 @@ private theorem isIso_app_of_retract
   · rw [Category.assoc, Category.assoc, τ.naturality, IsIso.inv_hom_id_assoc,
       ← G.map_comp, r.retract, G.map_id]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- A morphism of triangulated functors which is invertible on a family of objects is
 invertible throughout its saturated triangulated envelope. -/
 private theorem isIso_app_of_mem_triangEnvelope
@@ -93,7 +95,7 @@ private theorem isIso_app_of_mem_triangEnvelope
     exact isIso_app_of_retract τ r⟩
   have : Q.IsStableUnderShift ℤ := ⟨fun n ↦ .mk (fun Y hY ↦ by
     have : IsIso (τ.app _) := hY
-    change IsIso (τ.app (Y⟦n⟧))
+    show IsIso (τ.app (Y⟦n⟧))
     rw [NatTrans.app_shift]
     infer_instance)⟩
   have : Q.IsTriangulatedClosed₂ := .mk' (fun T hT h₁ h₃ ↦ by
@@ -104,12 +106,12 @@ private theorem isIso_app_of_mem_triangEnvelope
         comm₁ := τ.naturality T.mor₁
         comm₂ := τ.naturality T.mor₂
         comm₃ := by
-          change (F.map T.mor₃ ≫ _) ≫ _ = _ ≫ G.map T.mor₃ ≫ _
+          show (F.map T.mor₃ ≫ _) ≫ _ = _ ≫ G.map T.mor₃ ≫ _
           rw [Category.assoc, NatTrans.shift_app_comm, τ.naturality_assoc] }
     exact isIso₂_of_isIso₁₃ f (F.map_distinguished T hT)
       (G.map_distinguished T hT) h₁ h₃)
   have : Q.ContainsZero := ⟨0, isZero_zero C, by
-    change IsIso (τ.app (0 : C))
+    show IsIso (τ.app (0 : C))
     exact IsZero.isIso (Functor.map_isZero F (isZero_zero C))
       (Functor.map_isZero G (isZero_zero C)) _⟩
   have : Q.IsTriangulated := {}
@@ -122,6 +124,7 @@ private noncomputable def tensorHomStrength {M : C} {H : C ⥤ C} (a : tensorRig
     K ⊗ H.obj L ⟶ H.obj (K ⊗ L) :=
   a.homEquiv _ _ ((α_ K (H.obj L) M).hom ≫ K ◁ a.counit.app L)
 
+set_option backward.isDefEq.respectTransparency false in
 private theorem isIso_tensorHomStrength_of_source_dual {M N : C} [ExactPairing M N] {H : C ⥤ C}
     (a : tensorRight M ⊣ H) (K L : C) : IsIso (tensorHomStrength a K L) := by
   let b := tensorRightAdjunction M N
@@ -134,11 +137,11 @@ private theorem isIso_tensorHomStrength_of_source_dual {M N : C} [ExactPairing M
     rw [a.homEquiv_naturality_left_symm, a.homEquiv_naturality_left_symm]
     simp only [tensorHomStrength, Equiv.symm_apply_apply]
     rw [a.homEquiv_symm_apply]
-    change (K ◁ e.hom.app L) ▷ M ≫ (α_ K (H.obj L) M).hom ≫ K ◁ a.counit.app L =
+    show (K ◁ e.hom.app L) ▷ M ≫ (α_ K (H.obj L) M).hom ≫ K ◁ a.counit.app L =
       (α_ K L N).inv ▷ M ≫ e.hom.app (K ⊗ L) ▷ M ≫ a.counit.app (K ⊗ L)
     rw [associator_naturality_middle_assoc, ← whiskerLeft_comp, he, he]
     have hc (X : C) : b.counit.app X = (α_ X N M).hom ≫ X ◁ ε_ M N ≫ (ρ_ X).hom := by
-      change (𝟙 (X ⊗ N)) ▷ M ≫ _ = _
+      show (𝟙 (X ⊗ N)) ▷ M ≫ _ = _
       simp
     rw [hc, hc]
     monoidal
@@ -147,6 +150,7 @@ private theorem isIso_tensorHomStrength_of_source_dual {M N : C} [ExactPairing M
     infer_instance
   exact IsIso.of_isIso_comp_left (K ◁ e.hom.app L) _
 
+set_option backward.isDefEq.respectTransparency false in
 private theorem isIso_tensorHomStrength_of_tensor_dual {K N : C} [ExactPairing K N] {M : C}
     {H : C ⥤ C} (a : tensorRight M ⊣ H) (L : C) : IsIso (tensorHomStrength a K L) := by
   let e (X : C) : (X ⟶ K ⊗ H.obj L) ≃ (X ⟶ H.obj (K ⊗ L)) :=
@@ -159,7 +163,7 @@ private theorem isIso_tensorHomStrength_of_tensor_dual {K N : C} [ExactPairing K
     apply (tensorLeftHomEquiv (X ⊗ M) K N L).symm.injective
     dsimp [e]
     simp only [Equiv.symm_apply_apply, Iso.homCongr_apply, Iso.refl_hom, Category.comp_id]
-    change _ = (tensorLeftHomEquiv (X ⊗ M) K N L).symm
+    show _ = (tensorLeftHomEquiv (X ⊗ M) K N L).symm
       ((a.homEquiv X (K ⊗ L)).symm (f ≫ a.homEquiv _ _
         ((α_ K (H.obj L) M).hom ≫ K ◁ a.counit.app L)))
     rw [a.homEquiv_naturality_left_symm f]
@@ -169,13 +173,13 @@ private theorem isIso_tensorHomStrength_of_tensor_dual {K N : C} [ExactPairing K
           (tensorLeftHomEquiv (X ⊗ M) K N A).symm g ≫ h := by
       apply (tensorLeftHomEquiv (X ⊗ M) K N B).injective
       rw [Equiv.apply_symm_apply, tensorLeftHomEquiv_naturality, Equiv.apply_symm_apply]
-    change _ = (tensorLeftHomEquiv (X ⊗ M) K N L).symm
+    show _ = (tensorLeftHomEquiv (X ⊗ M) K N L).symm
       (f ▷ M ≫ (α_ K (H.obj L) M).hom ≫ K ◁ a.counit.app L)
     rw [← Category.assoc, hn]
     have ht := tensorLeftHomEquiv_tensor (Y' := N) f (𝟙 M)
     simp only [tensorHom_id] at ht
     rw [ht]
-    change (α_ N X M).inv ≫
+    show (α_ N X M).inv ≫
       ((tensorLeftHomEquiv X K N (H.obj L)).symm f) ▷ M ≫ a.counit.app L = _
     simp only [Category.assoc]
   exact (isIso_iff_yoneda_map_bijective _).mpr fun X => by
@@ -342,8 +346,6 @@ private noncomputable abbrev tensorIsoOfKFlatLeft
     (DerivedInternalHom.Model.adjunction R).tensorIso L K hK ≪≫
     DerivedCategory.Q.mapIso (β_ L K)
 
-set_option synthInstance.maxHeartbeats 200000 in
--- kept from the file-level setting this replaces
 set_option backward.isDefEq.respectTransparency false in
 /-- The comparison for a K-flat left factor is natural in both complex variables. -/
 private theorem tensorIsoOfKFlatLeft_naturality
@@ -402,6 +404,7 @@ public theorem isIso_diagonal_of_quasiIso_theta
 
 open CochainComplex HomComplex HomologicalComplex TensorProduct
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Projection onto a homogeneous tensor summand. -/
 private noncomputable def tensorDegreeProjection
     (K L : CochainComplex (ModuleCat.{u} R) ℤ) (n p q : ℤ) (hpq : p + q = n) :
@@ -414,19 +417,21 @@ private noncomputable def tensorDegreeProjection
         have hj : j = q := by omega
         exact congrArg (fun t ↦ MonoidalCategory.tensorObj (K.X p) (L.X t)) hj) else 0)
 
+set_option backward.isDefEq.respectTransparency false in
 private theorem tensorDegreeProjection_self
     (K L : CochainComplex (ModuleCat.{u} R) ℤ) (n p q : ℤ) (h : p + q = n) :
     ιTensorObj K L p q n h ≫ tensorDegreeProjection K L n p q h = 𝟙 _ := by
   obtain rfl : q = n - p := by omega
-  change GradedObject.Monoidal.ιTensorObj K.X L.X p (n - p) n _ ≫ _ = _
+  show GradedObject.Monoidal.ιTensorObj K.X L.X p (n - p) n _ ≫ _ = _
   simp [tensorDegreeProjection, GradedObject.Monoidal.ι_tensorObjDesc]
 
+set_option backward.isDefEq.respectTransparency false in
 private theorem tensorDegreeProjection_ne
     (K L : CochainComplex (ModuleCat.{u} R) ℤ) (n p q i j : ℤ)
     (h : p + q = n) (hij : i + j = n) (hi : i ≠ p) :
     ιTensorObj K L i j n hij ≫ tensorDegreeProjection K L n p q h = 0 := by
   obtain rfl : q = n - p := by omega
-  change GradedObject.Monoidal.ιTensorObj K.X L.X i j n hij ≫ _ = _
+  show GradedObject.Monoidal.ιTensorObj K.X L.X i j n hij ≫ _ = _
   simp [tensorDegreeProjection, GradedObject.Monoidal.ι_tensorObjDesc, hi]
 
 /-- A tensor summand vanishes if either factor vanishes. -/
@@ -440,6 +445,7 @@ private theorem tensor_eq_zero_of_isZero
     have : Subsingleton (A ⊗[R] B) := inferInstance
     exact Subsingleton.elim _ _
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Finitely supported tensor degrees are reconstructed from their homogeneous projections. -/
 private theorem sum_tensorDegreeProjection
     (K L : CochainComplex (ModuleCat.{u} R) ℤ) (n : ℤ) (S : Finset ℤ)
@@ -452,11 +458,11 @@ private theorem sum_tensorDegreeProjection
   intro i j hij
   have hj : j = n - i := by change i + j = n at hij; omega
   subst j
-  change ιTensorObj K L i (n - i) n (by omega) ≫ _ = _
+  show ιTensorObj K L i (n - i) n (by omega) ≫ _ = _
   simp only [Preadditive.comp_sum, ← Category.assoc]
   by_cases hi : i ∈ S
   · rw [Finset.sum_eq_single i, tensorDegreeProjection_self K L n i (n - i) (by omega)]
-    · change (𝟙 (K.X i ⊗ L.X (n - i)) ≫ ιTensorObj K L i (n - i) n (by omega)) =
+    · show (𝟙 (K.X i ⊗ L.X (n - i)) ≫ ιTensorObj K L i (n - i) n (by omega)) =
         ιTensorObj K L i (n - i) n (by omega) ≫ 𝟙 _
       simp only [Category.id_comp, Category.comp_id]
     · intro p hp hpi
@@ -496,6 +502,8 @@ private theorem tensorCochainEvaluationEquiv_tmul
     cochainEvaluationLinearEquiv_apply]
 
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency false in
 /-- Changing the displayed right-hand degree does not change vanishing of a projection. -/
 private theorem tensorDegreeProjection_eq_zero_iff
     (K L : CochainComplex (ModuleCat.{u} R) ℤ) (n p q q' : ℤ)
@@ -506,6 +514,7 @@ private theorem tensorDegreeProjection_eq_zero_iff
   subst q'
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 private theorem tensorDegreeProjection_cochain_ι
     (K L M : CochainComplex (ModuleCat.{u} R) ℤ) (n p q q' a t : ℤ)
     (h : p + q = n) (h' : p + q' = n) (ha : a + t = q) (ha' : a + t = q')
@@ -593,6 +602,7 @@ private theorem tensorCochain_eq_zero
   ext i m
   exact apply_eq_zero_of_isZero_or K L M n p i (h i (i + n) rfl) _ m
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The homogeneous tensor projections detect cochains under finite support bounds. -/
 private theorem restrictTheta_injective
     (K L M : CochainComplex (ModuleCat.{u} R) ℤ) (d b n : ℤ)
@@ -601,7 +611,7 @@ private theorem restrictTheta_injective
       IsZero (K.X p) ∨ IsZero (M.X i) ∨ IsZero (L.X (j - p))) :
     Function.Injective (fun z : Cochain M (K ⊗ L) n ↦
       fun p ↦ restrictTheta K L M d b n p z) := by
-  change Function.Injective (LinearMap.pi fun p ↦ restrictTheta K L M d b n p)
+  show Function.Injective (LinearMap.pi fun p ↦ restrictTheta K L M d b n p)
   refine LinearMap.ker_eq_bot.mp (LinearMap.ker_eq_bot'.mpr fun z hz ↦ ?_)
   apply Cochain.ext
   intro i j hij
@@ -632,7 +642,7 @@ private theorem restrictTheta_injective
   change (∑ p ∈ S, (ιTensorObj K L p (i + n - p) (i + n) (by omega))
     ((tensorDegreeProjection K L (i + n) p (i + n - p) (by omega))
       (z.v i (i + n) rfl m))) = z.v i (i + n) rfl m at hh
-  change z.v i (i + n) rfl m = 0
+  show z.v i (i + n) rfl m = 0
   rw [← hh]
   exact Finset.sum_eq_zero fun p hpS ↦ by rw [hp p, map_zero]
 
@@ -652,17 +662,19 @@ private theorem thetaDeg_bijective_of_support
   let I p := (ιTensorObj K (HomComplexR R M L) p (n - p) n (by omega)).hom
   let P p := (E p).symm.toLinearMap.comp (restrictTheta K L M d b n p)
   have hself (p : ℤ) (x : K.X p ⊗[R] Cochain M L (n - p)) : P p (F (I p x)) = x := by
-    induction x using TensorProduct.inductionOn with
+    induction x using TensorProduct.induction_on with
+    | zero => simp only [map_zero]
     | tmul x φ =>
-      change (E p).symm (restrictTheta K L M d b n p (F (I p (x ⊗ₜ[R] φ)))) = _
+      show (E p).symm (restrictTheta K L M d b n p (F (I p (x ⊗ₜ[R] φ)))) = _
       rw [restrictTheta_tmul_self]
       exact (E p).symm_apply_apply _
     | add x y hx hy => simp only [map_add, hx, hy]
   have hne (p r : ℤ) (hr : r ≠ p) (x : K.X r ⊗[R] Cochain M L (n - r)) :
       P p (F (I r x)) = 0 := by
-    induction x using TensorProduct.inductionOn with
+    induction x using TensorProduct.induction_on with
+    | zero => simp only [map_zero]
     | tmul x φ =>
-      change (E p).symm (restrictTheta K L M d b n p (F (I r (x ⊗ₜ[R] φ)))) = 0
+      show (E p).symm (restrictTheta K L M d b n p (F (I r (x ⊗ₜ[R] φ)))) = 0
       rw [restrictTheta_tmul_ne K L M d b n p r hr, map_zero]
     | add x y hx hy => simp only [map_add, hx, hy, add_zero]
   let G := ∑ p ∈ S, (I p).comp (P p)
@@ -679,7 +691,7 @@ private theorem thetaDeg_bijective_of_support
       change p + q = n at hpq
       omega
     refine ModuleCat.hom_ext (TensorProduct.ext (LinearMap.ext fun x ↦ LinearMap.ext fun φ ↦ ?_))
-    change G (F (I p (x ⊗ₜ[R] φ))) = I p (x ⊗ₜ[R] φ)
+    show G (F (I p (x ⊗ₜ[R] φ))) = I p (x ⊗ₜ[R] φ)
     by_cases hp : p ∈ S
     · rw [hG, Finset.sum_eq_single p, hself]
       · intro r hr hrp
@@ -691,7 +703,7 @@ private theorem thetaDeg_bijective_of_support
     apply restrictTheta_injective K L M d b n S hS
     funext p
     apply (E p).symm.injective
-    change P p (F (G z)) = P p z
+    show P p (F (G z)) = P p z
     rw [hG, map_sum, map_sum]
     by_cases hp : p ∈ S
     · rw [Finset.sum_eq_single p, hself]
@@ -699,7 +711,7 @@ private theorem thetaDeg_bijective_of_support
         exact hne p r hrp _
       · exact fun h ↦ (h hp).elim
     · rw [Finset.sum_eq_zero (fun r hr ↦ hne p r (fun he ↦ hp (he ▸ hr)) _)]
-      change 0 = (E p).symm (restrictTheta K L M d b n p z)
+      show 0 = (E p).symm (restrictTheta K L M d b n p z)
       rw [restrictTheta_eq_zero K L M d b n p (hS p hp), map_zero]
   exact ⟨Function.LeftInverse.injective (LinearMap.congr_fun hGF),
     Function.RightInverse.surjective hFG⟩

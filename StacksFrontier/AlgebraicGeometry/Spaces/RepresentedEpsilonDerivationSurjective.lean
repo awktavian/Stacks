@@ -67,7 +67,7 @@ theorem leibnizHom_comp_eq_zero_of_formallyUnramified {R A Bb : CommRingCat.{u}}
   let : Module A M := Module.compHom M k.hom
   refine leibnizHom_eq_zero_of_formallyUnramified q hq (δ.comp k.hom.toAddMonoidHom)
     (fun x y => ?_) hvanish a
-  change δ (k (x * y)) = k x • δ (k y) + k y • δ (k x)
+  show δ (k (x * y)) = k x • δ (k y) + k y • δ (k x)
   rw [map_mul]
   exact hmul _ _
 
@@ -82,8 +82,7 @@ attribute [local instance] isContinuous_representedToZariskiRingedToposSiteHom_u
 
 variable (T : SheafOfModules.{u + 1} (Stacks.SheafOfModules.Tensor.ringSheaf
     (smallEtaleRingedTopos B S hS (representedAlgebraicSpace B S hS U)).O))
-  (D₀ : PresheafOfModulesOfCommRing.Derivation'
-    ((representedEpsilonModulePushforward B S hS U).obj T).val
+  (D₀ : ((representedEpsilonModulePushforward B S hS U).obj T).val.Derivation'
     (representedZariskiSchemeHom B S hS φ).fSharpInverseImage.hom)
 
 /-- Two sections of `T` agreeing over a covering sieve are equal. -/
@@ -181,7 +180,7 @@ theorem representedEpsilonGlueValue_eq_seed (Z : ((BigFppfOver.toScheme B S hS).
       (op ((representedEpsilonFunctor B S hS U).obj Z)))) :
     representedEpsilonGlueValue B S hS φ T D₀ ((representedEpsilonFunctor B S hS U).obj Z) x =
       representedEpsilonDerivationSeed B S hS φ T D₀ Z x := by
-  refine representedEpsilonSheaf_ext B S hS T (generate_affineChart_le_mem B S hS (𝟙 _)) _ _ ?_
+  refine representedEpsilonSheaf_ext B S hS T (generate_affineChart_le_mem B S hS φ (𝟙 _)) _ _ ?_
   rintro Y g ⟨Y', h, g', ⟨hY', Z₂, hZ₂, hle, ⟨j₂⟩⟩, rfl⟩
   have hw : g' = j₂ ≫ (representedEpsilonFunctor B S hS U).map (homOfLE hle) :=
     Subsingleton.elim _ _
@@ -241,8 +240,8 @@ structure morphisms to `X₀`. -/
 theorem toScheme_map_toOver_map_comp_yonedaEquiv {A₁ A₂ : SmallEtale B S hS (yoneda.obj U)}
     (h : A₁ ⟶ A₂) :
     (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS (yoneda.obj U)).map h) ≫
-        (BigFppfOver.toScheme B S hS).map (yonedaEquiv A₂.obj.hom) =
-      (BigFppfOver.toScheme B S hS).map (yonedaEquiv A₁.obj.hom) := by
+        (BigFppfOver.toScheme B S hS).map (yonedaEquiv A₂.1.hom) =
+      (BigFppfOver.toScheme B S hS).map (yonedaEquiv A₁.1.hom) := by
   rw [← Functor.map_comp]
   congr 1
   apply yoneda.map_injective
@@ -251,11 +250,11 @@ theorem toScheme_map_toOver_map_comp_yonedaEquiv {A₁ A₂ : SmallEtale B S hS 
 
 /-- The vertical morphism of a diagram of charts over `h_φ` lies over `f₀`. -/
 theorem toScheme_map_chartDiagram_g_comp_yonedaEquiv
-    (d : ChartDiagram B S hS (representedAlgebraicSpace B S hS U).obj
-      (representedAlgebraicSpace B S hS V).obj (representedSpaceMap B S hS φ).hom) :
+    (d : ChartDiagram B S hS (representedAlgebraicSpace B S hS U).1
+      (representedAlgebraicSpace B S hS V).1 (representedSpaceMap B S hS φ).hom) :
     (BigFppfOver.toScheme B S hS).map d.g ≫
-        (BigFppfOver.toScheme B S hS).map (yonedaEquiv d.V.obj.hom) =
-      (BigFppfOver.toScheme B S hS).map (yonedaEquiv d.U.obj.hom) ≫
+        (BigFppfOver.toScheme B S hS).map (yonedaEquiv d.V.1.hom) =
+      (BigFppfOver.toScheme B S hS).map (yonedaEquiv d.U.1.hom) ≫
         (BigFppfOver.toScheme B S hS).map φ := by
   rw [← Functor.map_comp, ← Functor.map_comp]
   congr 1
@@ -267,7 +266,7 @@ theorem toScheme_map_chartDiagram_g_comp_yonedaEquiv
 the chart `ε(Z)`, by the image-open adjunction. -/
 theorem nonempty_hom_representedEpsilonFunctor_obj_of_range {A : SmallEtale B S hS (yoneda.obj U)}
     {Z : ((BigFppfOver.toScheme B S hS).obj U).Opens}
-    (h : Set.range ((BigFppfOver.toScheme B S hS).map (yonedaEquiv A.obj.hom)) ⊆ (Z : Set _)) :
+    (h : Set.range ((BigFppfOver.toScheme B S hS).map (yonedaEquiv A.1.hom)) ⊆ (Z : Set _)) :
     Nonempty (A ⟶ (representedEpsilonFunctor B S hS U).obj Z) :=
   ⟨(representedImageOpenEpsilonAdjunction B S hS U).homEquiv A Z (homOfLE h)⟩
 
@@ -285,7 +284,7 @@ theorem representedEpsilonLocalDerivation_pullback_eq_zero
     (b : C ⟶ (BigFppfOver.toScheme B S hS).obj V)
     [Etale b] (hOW : O ≤ b ⁻¹ᵁ W) (j : A ⟶ (representedEpsilonFunctor B S hS U).obj Z)
     (k : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS _).obj A) ⟶ O.toScheme)
-    (hk : k ≫ O.ι ≫ b = (BigFppfOver.toScheme B S hS).map (yonedaEquiv A.obj.hom) ≫
+    (hk : k ≫ O.ι ≫ b = (BigFppfOver.toScheme B S hS).map (yonedaEquiv A.1.hom) ≫
       (BigFppfOver.toScheme B S hS).map φ)
     (x : Γ(C, ⊤)) :
     representedEpsilonLocalDerivation B S hS φ T D₀ j hZ hA
@@ -341,8 +340,8 @@ theorem representedEpsilonGlueValue_chartPullback (V' : SmallEtale B S hS (yoned
       (chartPullback B S hS (representedSpaceMap B S hS φ) V' j g) = 0 := by
   have hk : (BigFppfOver.toScheme B S hS).map
         (chartBaseChangeMap B S hS (representedSpaceMap B S hS φ) V' j) ≫
-        (BigFppfOver.toScheme B S hS).map (yonedaEquiv V'.obj.hom) =
-      (BigFppfOver.toScheme B S hS).map (yonedaEquiv j.right.unop.obj.hom) ≫
+        (BigFppfOver.toScheme B S hS).map (yonedaEquiv V'.1.hom) =
+      (BigFppfOver.toScheme B S hS).map (yonedaEquiv j.right.unop.1.hom) ≫
         (BigFppfOver.toScheme B S hS).map φ := by
     have hc := chartBaseChangeMap_comm B S hS (representedSpaceMap B S hS φ) j.right.unop V'
       j.hom.unop
@@ -358,7 +357,7 @@ theorem representedEpsilonGlueValue_chartPullback (V' : SmallEtale B S hS (yoned
         (O : ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS _).obj V')).Opens),
         IsAffineOpen Z₂ ∧ IsAffineOpen W ∧ IsAffineOpen O ∧
         Z₂ ≤ (BigFppfOver.toScheme B S hS).map φ ⁻¹ᵁ W ∧
-        O ≤ (BigFppfOver.toScheme B S hS).map (yonedaEquiv V'.obj.hom) ⁻¹ᵁ W ∧
+        O ≤ (BigFppfOver.toScheme B S hS).map (yonedaEquiv V'.1.hom) ⁻¹ᵁ W ∧
         Nonempty (Y ⟶ (representedEpsilonFunctor B S hS U).obj Z₂) ∧
         ∃ k : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS _).obj Y) ⟶ O.toScheme,
           k ≫ O.ι = (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS _).map h) ≫
@@ -368,7 +367,7 @@ theorem representedEpsilonGlueValue_chartPullback (V' : SmallEtale B S hS (yoned
     intro x
     obtain ⟨_, ⟨W, hW, rfl⟩, hpW, -⟩ :=
       ((BigFppfOver.toScheme B S hS).obj V).isBasis_affineOpens.exists_subset_of_mem_open
-        (show (BigFppfOver.toScheme B S hS).map (yonedaEquiv V'.obj.hom)
+        (show (BigFppfOver.toScheme B S hS).map (yonedaEquiv V'.1.hom)
           ((BigFppfOver.toScheme B S hS).map
             (chartBaseChangeMap B S hS (representedSpaceMap B S hS φ) V' j) x) ∈
             (⊤ : Set _) from trivial) isOpen_univ
@@ -376,25 +375,25 @@ theorem representedEpsilonGlueValue_chartPullback (V' : SmallEtale B S hS (yoned
       (Scheme.isBasis_affineOpens _).exists_subset_of_mem_open
         (show (BigFppfOver.toScheme B S hS).map
             (chartBaseChangeMap B S hS (representedSpaceMap B S hS φ) V' j) x ∈
-          (BigFppfOver.toScheme B S hS).map (yonedaEquiv V'.obj.hom) ⁻¹ᵁ W from hpW)
-        ((BigFppfOver.toScheme B S hS).map (yonedaEquiv V'.obj.hom) ⁻¹ᵁ W).isOpen
+          (BigFppfOver.toScheme B S hS).map (yonedaEquiv V'.1.hom) ⁻¹ᵁ W from hpW)
+        ((BigFppfOver.toScheme B S hS).map (yonedaEquiv V'.1.hom) ⁻¹ᵁ W).isOpen
     have hx₀ : (BigFppfOver.toScheme B S hS).map φ
-        ((BigFppfOver.toScheme B S hS).map (yonedaEquiv j.right.unop.obj.hom) x) ∈ W := by
+        ((BigFppfOver.toScheme B S hS).map (yonedaEquiv j.right.unop.1.hom) x) ∈ W := by
       rwa [← Scheme.Hom.comp_apply, ← hk, Scheme.Hom.comp_apply]
     obtain ⟨_, ⟨Z₂, hZ₂, rfl⟩, hxZ, hZle⟩ :=
       (Scheme.isBasis_affineOpens _).exists_subset_of_mem_open
-        (show (BigFppfOver.toScheme B S hS).map (yonedaEquiv j.right.unop.obj.hom) x ∈
+        (show (BigFppfOver.toScheme B S hS).map (yonedaEquiv j.right.unop.1.hom) x ∈
           (BigFppfOver.toScheme B S hS).map φ ⁻¹ᵁ W from hx₀)
         ((BigFppfOver.toScheme B S hS).map φ ⁻¹ᵁ W).isOpen
     obtain ⟨_, ⟨N, hN, rfl⟩, hxN, hNle⟩ :=
       (Scheme.isBasis_affineOpens _).exists_subset_of_mem_open
         (show x ∈ (BigFppfOver.toScheme B S hS).map
             (chartBaseChangeMap B S hS (representedSpaceMap B S hS φ) V' j) ⁻¹ᵁ O ⊓
-            (BigFppfOver.toScheme B S hS).map (yonedaEquiv j.right.unop.obj.hom) ⁻¹ᵁ Z₂ from
+            (BigFppfOver.toScheme B S hS).map (yonedaEquiv j.right.unop.1.hom) ⁻¹ᵁ Z₂ from
           ⟨hyO, hxZ⟩)
         (((BigFppfOver.toScheme B S hS).map
             (chartBaseChangeMap B S hS (representedSpaceMap B S hS φ) V' j) ⁻¹ᵁ O ⊓
-            (BigFppfOver.toScheme B S hS).map (yonedaEquiv j.right.unop.obj.hom) ⁻¹ᵁ Z₂).isOpen)
+            (BigFppfOver.toScheme B S hS).map (yonedaEquiv j.right.unop.1.hom) ⁻¹ᵁ Z₂).isOpen)
     have hι := toScheme_map_toOver_map_openChartInclusion B S hS _ j.right.unop N
     have hπ := toScheme_map_toOver_map_comp_yonedaEquiv B S hS
       (openChartInclusion B S hS _ j.right.unop N)
@@ -418,10 +417,10 @@ theorem representedEpsilonGlueValue_chartPullback (V' : SmallEtale B S hS (yoned
       exact ⟨⟨x, hxN⟩, rfl⟩
   · rintro Y h ⟨Y', h', g', ⟨hY', Z₂, W, O, hZ₂, hW, hO, hZW, hOW, ⟨j₂⟩, k, hkc⟩, rfl⟩
     have hY : representedEpsilonAffineChart B S hS U Y' := ⟨hY', Z₂, hZ₂, ⟨j₂⟩⟩
-    have : Etale ((BigFppfOver.toScheme B S hS).map (yonedaEquiv V'.obj.hom)) :=
+    have : Etale ((BigFppfOver.toScheme B S hS).map (yonedaEquiv V'.1.hom)) :=
       etale_toScheme_representedChartBase B S hS V V'
-    have hk' : k ≫ O.ι ≫ (BigFppfOver.toScheme B S hS).map (yonedaEquiv V'.obj.hom) =
-        (BigFppfOver.toScheme B S hS).map (yonedaEquiv Y'.obj.hom) ≫
+    have hk' : k ≫ O.ι ≫ (BigFppfOver.toScheme B S hS).map (yonedaEquiv V'.1.hom) =
+        (BigFppfOver.toScheme B S hS).map (yonedaEquiv Y'.1.hom) ≫
           (BigFppfOver.toScheme B S hS).map φ := by
       rw [← Category.assoc, hkc, Category.assoc, hk, ← Category.assoc,
         toScheme_map_toOver_map_comp_yonedaEquiv]
@@ -465,7 +464,7 @@ theorem representedEpsilonGlueValue_fSharpInverseImage
 affine charts mapping to charts of affine opens glue to an `f♯`-derivation of `𝒪_X` with values
 in `T`. -/
 def representedEpsilonGluedDerivation :
-    PresheafOfModulesOfCommRing.Derivation' T.val
+    T.val.Derivation'
       (smallEtaleRingedToposHom B S hS (representedSpaceMap B S hS φ)).fSharpInverseImage.hom :=
   Stacks.SheafOfModules.glueDerivationOfCover (representedEpsilonAffineChart B S hS U)
     (generate_representedEpsilonAffineChart_mem B S hS U φ)

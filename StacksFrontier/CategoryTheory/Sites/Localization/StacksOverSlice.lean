@@ -180,10 +180,10 @@ lemma locallyClosed_liesOverSlice (p : 𝒮 ⥤ Over U) {J : GrothendieckTopolog
   refine section_eq_of_locally_eq_ofArrows hU Aᵢ fᵢ hcov ?_
   intro i
   set φ := Functor.IsPreFibered.pullbackMap
-    (⟨X, rfl⟩ : (slicePush p).Fiber _).property (fᵢ i)
+    (⟨X, rfl⟩ : (slicePush p).Fiber _).2 (fᵢ i)
   -- `(pullbackFiber …).1` is the chosen pullback object, which is the source of `φ`.
   have hYP : LiesOverSlice p
-      (Functor.IsPreFibered.pullbackObj (⟨X, rfl⟩ : (slicePush p).Fiber _).property (fᵢ i)) :=
+      (Functor.IsPreFibered.pullbackObj (⟨X, rfl⟩ : (slicePush p).Fiber _).2 (fᵢ i)) :=
     liesOverSlice_of_isoOverId p (hpull i)
   have star : φ.base.left ≫ sliceSec p X = φ.base.left ≫ X.base.hom := by
     rw [sliceSec_comp p φ, (liesOverSlice_iff p _).1 hYP, Over.w φ.base]

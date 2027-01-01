@@ -66,7 +66,7 @@ the source's and the conclusion is the source's. The two inputs the source's pro
 not prove here, Lemmas 0BJ6 and 07C3, are
 `Stacks.Smoothing.exists_finite_affineNeronBlowup_smoothAt` and
 `CommRingCat.ind_under_iff_exists_factorization`; Lemma 07ND is
-`Algebra.isSmoothAt_bot_iff_isTranscendentalSeparable`. Nothing in this file is assumed.
+`Algebra.isSmoothAt_bot_iff_isSeparableExtension`. Nothing in this file is assumed.
 
 ## References
 
@@ -86,13 +86,13 @@ open CategoryTheory CategoryTheory.Limits
 
 /-- Separability of a field extension passes to a subextension: if `L/k` is separable and `K`
 embeds into `L` over `k`, then `K/k` is separable. -/
-private lemma isTranscendentalSeparable_of_algHom {k K L : Type*} [Field k] [Field K] [Field L]
-    [Algebra k K] [Algebra k L] (f : K →ₐ[k] L) [Algebra.IsTranscendentalSeparable k L] :
-    Algebra.IsTranscendentalSeparable k K := by
+private lemma isSeparableExtension_of_algHom {k K L : Type*} [Field k] [Field K] [Field L]
+    [Algebra k K] [Algebra k L] (f : K →ₐ[k] L) [Algebra.IsSeparableExtension k L] :
+    Algebra.IsSeparableExtension k K := by
   have : Algebra.IsGeometricallyReduced k L :=
-    ((Algebra.isTranscendentalSeparable_tfae k L (ringExpChar k)).out 1 4).mp
-      (show Algebra.IsTranscendentalSeparable k L from inferInstance)
-  exact ((Algebra.isTranscendentalSeparable_tfae k K (ringExpChar k)).out 4 1).mp
+    ((Algebra.isSeparableExtension_tfae k L (ringExpChar k)).out 1 4).mp
+      (show Algebra.IsSeparableExtension k L from inferInstance)
+  exact ((Algebra.isSeparableExtension_tfae k K (ringExpChar k)).out 4 1).mp
     (Algebra.IsGeometricallyReduced.of_injective f f.injective)
 
 /-- A chain of affine Néron blowups from the stage `X` to the stage `Y` induces an `R`-algebra map
@@ -113,7 +113,7 @@ theorem NeronStage.exists_algHom_of_reflTransGen
           commutes' := fun r => e.commutes r }
       have hg : (algebraMap c.A S.Λ).comp g = algebraMap b.A S.Λ := by
         ext y
-        change algebraMap c.A S.Λ (e (algebraMap b.A B y)) = _
+        show algebraMap c.A S.Λ (e (algebraMap b.A B y)) = _
         rw [he₂]
         exact DFunLike.congr_fun he₁ y
       refine ⟨g.comp f, ?_⟩
@@ -134,12 +134,11 @@ private theorem flat_subalgebra_of_injective {R Λ : Type*} [CommRing R] [IsDoma
 
 /-- A finite-type subalgebra `C` of `Λ`, with `R → Λ` injective and the fraction field of `Λ`
 separable over that of `R`, is smooth over `R` at the generic prime `(0)`. -/
-private theorem isSmoothAt_bot_subalgebra_of_isTranscendentalSeparable {R Λ K L : Type*}
-    [CommRing R] [IsDomain R] [CommRing Λ] [IsDomain Λ] [Algebra R Λ] [Field K] [Field L]
-    [Algebra R K] [IsFractionRing R K] [Algebra Λ L] [IsFractionRing Λ L] [Algebra R L]
-    [Algebra K L] [IsScalarTower R Λ L] [IsScalarTower R K L]
-    [Algebra.IsTranscendentalSeparable K L] (hinj : Function.Injective (algebraMap R Λ))
-    (C : Subalgebra R Λ) [Algebra.FiniteType R C] :
+private theorem isSmoothAt_bot_subalgebra_of_isSeparableExtension {R Λ K L : Type*} [CommRing R]
+    [IsDomain R] [CommRing Λ] [IsDomain Λ] [Algebra R Λ] [Field K] [Field L] [Algebra R K]
+    [IsFractionRing R K] [Algebra Λ L] [IsFractionRing Λ L] [Algebra R L] [Algebra K L]
+    [IsScalarTower R Λ L] [IsScalarTower R K L] [Algebra.IsSeparableExtension K L]
+    (hinj : Function.Injective (algebraMap R Λ)) (C : Subalgebra R Λ) [Algebra.FiniteType R C] :
     Algebra.IsSmoothAt R (⊥ : Ideal C) := by
   have hRC : Function.Injective (algebraMap R C) :=
     Function.Injective.of_comp (f := Subtype.val) hinj
@@ -157,18 +156,18 @@ private theorem isSmoothAt_bot_subalgebra_of_isTranscendentalSeparable {R Λ K L
   have : IsScalarTower R K LC := IsScalarTower.of_algebraMap_eq fun r => (hKLC r).symm
   have hcomp : (algebraMap LC L).comp (algebraMap K LC) = algebraMap K L := by
     refine IsFractionRing.ringHom_ext (A := R) fun r => ?_
-    change fCL (algebraMap K LC (algebraMap R K r)) = _
+    show fCL (algebraMap K LC (algebraMap R K r)) = _
     rw [hKLC r, IsScalarTower.algebraMap_apply R C LC r]
-    change fCL (algebraMap C LC (algebraMap R C r)) = _
+    show fCL (algebraMap C LC (algebraMap R C r)) = _
     rw [IsFractionRing.lift_algebraMap (A := C) (K := LC) (L := L) hCL (algebraMap R C r),
       ← IsScalarTower.algebraMap_apply R K L r]
-    change (algebraMap Λ L) (algebraMap C Λ (algebraMap R C r)) = _
+    show (algebraMap Λ L) (algebraMap C Λ (algebraMap R C r)) = _
     rw [← IsScalarTower.algebraMap_apply R C Λ r, ← IsScalarTower.algebraMap_apply R Λ L r]
   let fFrac : LC →ₐ[K] L :=
     { toRingHom := fCL
       commutes' := fun x => RingHom.congr_fun hcomp x }
-  have : Algebra.IsTranscendentalSeparable K LC := isTranscendentalSeparable_of_algHom fFrac
-  exact (Algebra.isSmoothAt_bot_iff_isTranscendentalSeparable R C K LC).2 inferInstance
+  have : Algebra.IsSeparableExtension K LC := isSeparableExtension_of_algHom fFrac
+  exact (Algebra.isSmoothAt_bot_iff_isSeparableExtension R C K LC).2 inferInstance
 
 section Factorization
 
@@ -187,9 +186,9 @@ theorem exists_smooth_factorization_of_ramificationIdx_one
     (hram : Stacks.DiscreteValuationRing.Ramification.ramificationIdx R Λ = 1)
     (hres : letI := Ideal.residueFieldAlgebra (IsLocalRing.maximalIdeal R)
                 (IsLocalRing.maximalIdeal Λ)
-      Algebra.IsTranscendentalSeparable (IsLocalRing.maximalIdeal R).ResidueField
+      Algebra.IsSeparableExtension (IsLocalRing.maximalIdeal R).ResidueField
         (IsLocalRing.maximalIdeal Λ).ResidueField)
-    [Algebra.IsTranscendentalSeparable K L]
+    [Algebra.IsSeparableExtension K L]
     (A : Type w) [CommRing A] [Algebra R A] [Algebra.FiniteType R A] (φ : A →ₐ[R] Λ) :
     ∃ (B : Type v) (_ : CommRing B) (_ : Algebra R B) (_ : Algebra.Smooth R B)
       (g : A →ₐ[R] B) (ψ : B →ₐ[R] Λ), ψ.comp g = φ := by
@@ -210,7 +209,7 @@ theorem exists_smooth_factorization_of_ramificationIdx_one
   -- Hence `R → C` is smooth at the generic prime `(0)` (Lemma 07ND).
   have : Algebra.FinitePresentation R C := Algebra.FinitePresentation.of_finiteType.mp inferInstance
   have : Algebra.IsSmoothAt R (⊥ : Ideal C) :=
-    isSmoothAt_bot_subalgebra_of_isTranscendentalSeparable (K := K) (L := L) hinj C
+    isSmoothAt_bot_subalgebra_of_isSeparableExtension (K := K) (L := L) hinj C
   obtain ⟨a, ha, hasmooth⟩ := Algebra.IsSmoothAt.exists_notMem_smooth R (⊥ : Ideal C)
   have hker : S.kernelIdeal = (⊥ : Ideal C) := eq_bot_iff.mpr fun x hx => Subtype.ext hx
   have : S.kernelIdeal.IsPrime := NeronSituation.isPrime_kernelIdeal S
@@ -263,9 +262,9 @@ theorem ind_underSmooth_of_ramificationIdx_one
     (hram : Stacks.DiscreteValuationRing.Ramification.ramificationIdx R Λ = 1)
     (hres : letI := Ideal.residueFieldAlgebra (IsLocalRing.maximalIdeal R)
                 (IsLocalRing.maximalIdeal Λ)
-      Algebra.IsTranscendentalSeparable (IsLocalRing.maximalIdeal R).ResidueField
+      Algebra.IsSeparableExtension (IsLocalRing.maximalIdeal R).ResidueField
         (IsLocalRing.maximalIdeal Λ).ResidueField)
-    [Algebra.IsTranscendentalSeparable K L] :
+    [Algebra.IsSeparableExtension K L] :
     ObjectProperty.ind.{u} (UnderSmooth (CommRingCat.of R))
       (Under.mk (CommRingCat.ofHom (algebraMap R Λ))) := by
   have hE : (UnderSmooth (CommRingCat.of R) : ObjectProperty (Under (CommRingCat.of R))) ≤
@@ -273,7 +272,7 @@ theorem ind_underSmooth_of_ramificationIdx_one
     intro X hX
     let : Algebra R X.right := X.hom.hom.toAlgebra
     change Algebra.Smooth R X.right at hX
-    change Algebra.FinitePresentation R X.right
+    show Algebra.FinitePresentation R X.right
     exact hX.finitePresentation
   refine (CommRingCat.ind_under_iff_exists_factorization
     (Under.mk (CommRingCat.ofHom (algebraMap R Λ))) hE).2 ?_

@@ -93,36 +93,36 @@ theorem isOpenImmersion_selfFibreDiagonal (f : X ⟶ Y) (het : IsEtale B S hS f.
 /-- The cartesian projection `V ×_{X ×_Y X} X ⟶ V` of the diagonal at an étale chart `V` of
 `X ×_Y X`, as a morphism of the big fppf site. -/
 noncomputable abbrev diagonalChartProj (f : X ⟶ Y) (hsep : IsSeparated B S hS f.hom)
-    (V : SmallEtale B S hS (selfFibreSquare B S hS f).obj) :
-    (relativelyRepresentable_selfFibreDiagonal B S hS f hsep).pullback V.obj.hom ⟶ V.obj.left :=
-  (relativelyRepresentable_selfFibreDiagonal B S hS f hsep).snd V.obj.hom
+    (V : SmallEtale B S hS (selfFibreSquare B S hS f).1) :
+    (relativelyRepresentable_selfFibreDiagonal B S hS f hsep).pullback V.1.hom ⟶ V.1.left :=
+  (relativelyRepresentable_selfFibreDiagonal B S hS f hsep).snd V.1.hom
 
 /-- For a separated morphism, the cartesian projection of the diagonal at a chart is a closed
 immersion of schemes. -/
 theorem isClosedImmersion_diagonalChartProj (f : X ⟶ Y) (hsep : IsSeparated B S hS f.hom)
-    (V : SmallEtale B S hS (selfFibreSquare B S hS f).obj) :
+    (V : SmallEtale B S hS (selfFibreSquare B S hS f).1) :
     _root_.AlgebraicGeometry.IsClosedImmersion
       ((BigFppfOver.toScheme B S hS).map (diagonalChartProj B S hS f hsep V)) :=
-  hsep.property_snd V.obj.hom
+  hsep.property_snd V.1.hom
 
 /-- For an étale morphism, the cartesian projection of the diagonal at a chart is an open immersion
 of schemes. -/
 theorem isOpenImmersion_diagonalChartProj (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     (hsep : IsSeparated B S hS f.hom)
-    (V : SmallEtale B S hS (selfFibreSquare B S hS f).obj) :
+    (V : SmallEtale B S hS (selfFibreSquare B S hS f).1) :
     _root_.AlgebraicGeometry.IsOpenImmersion
       ((BigFppfOver.toScheme B S hS).map (diagonalChartProj B S hS f hsep V)) :=
-  (isOpenImmersion_selfFibreDiagonal B S hS f het).property_snd V.obj.hom
+  (isOpenImmersion_selfFibreDiagonal B S hS f het).property_snd V.1.hom
 
 /-- The image of the cartesian projection of the diagonal in the scheme underlying a chart. -/
 noncomputable abbrev diagonalChartRange (f : X ⟶ Y) (hsep : IsSeparated B S hS f.hom)
-    (V : SmallEtale B S hS (selfFibreSquare B S hS f).obj) : Set (chartScheme V) :=
+    (V : SmallEtale B S hS (selfFibreSquare B S hS f).1) : Set (chartScheme V) :=
   Set.range ((BigFppfOver.toScheme B S hS).map (diagonalChartProj B S hS f hsep V))
 
 /-- The image of the diagonal in a chart is open and closed. -/
 theorem isClopen_diagonalChartRange (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     (hsep : IsSeparated B S hS f.hom)
-    (V : SmallEtale B S hS (selfFibreSquare B S hS f).obj) :
+    (V : SmallEtale B S hS (selfFibreSquare B S hS f).1) :
     IsClopen (diagonalChartRange B S hS f hsep V) := by
   have := isClosedImmersion_diagonalChartProj B S hS f hsep V
   have := isOpenImmersion_diagonalChartProj B S hS f het hsep V
@@ -137,8 +137,8 @@ theorem isClopen_diagonalChartRange (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
 image under the postcomposition functor of the base change of `V` along the diagonal. -/
 noncomputable abbrev diagonalChart (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     (hsep : IsSeparated B S hS f.hom)
-    (V : SmallEtale B S hS (selfFibreSquare B S hS f).obj) :
-    SmallEtale B S hS (selfFibreSquare B S hS f).obj :=
+    (V : SmallEtale B S hS (selfFibreSquare B S hS f).1) :
+    SmallEtale B S hS (selfFibreSquare B S hS f).1 :=
   (smallEtalePostcomp B S hS (selfFibreDiagonal B S hS f)
       (isEtale_selfFibreDiagonal B S hS f het)).obj
     ((smallBaseChange B S hS (selfFibreDiagonal B S hS f)
@@ -148,7 +148,7 @@ noncomputable abbrev diagonalChart (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
 adjunction between postcomposition and base change of charts. -/
 noncomputable abbrev diagonalChartHom (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     (hsep : IsSeparated B S hS f.hom)
-    (V : SmallEtale B S hS (selfFibreSquare B S hS f).obj) :
+    (V : SmallEtale B S hS (selfFibreSquare B S hS f).1) :
     diagonalChart B S hS f het hsep V ⟶ V :=
   (smallEtalePostcompBaseChangeAdjunction B S hS (selfFibreDiagonal B S hS f)
     (isEtale_selfFibreDiagonal B S hS f het)
@@ -158,8 +158,8 @@ noncomputable abbrev diagonalChartHom (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
 the cartesian projection. -/
 theorem toOver_map_diagonalChartHom (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     (hsep : IsSeparated B S hS f.hom)
-    (V : SmallEtale B S hS (selfFibreSquare B S hS f).obj) :
-    (SmallEtale.toOver B S hS (selfFibreSquare B S hS f).obj).map
+    (V : SmallEtale B S hS (selfFibreSquare B S hS f).1) :
+    (SmallEtale.toOver B S hS (selfFibreSquare B S hS f).1).map
         (diagonalChartHom B S hS f het hsep V) =
       diagonalChartProj B S hS f hsep V :=
   smallEtalePostcompBaseChangeAdjunction_counit_left B S hS (selfFibreDiagonal B S hS f)
@@ -170,7 +170,7 @@ theorem toOver_map_diagonalChartHom (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
 chart. -/
 noncomputable def diagonalChartComplementOpens (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     (hsep : IsSeparated B S hS f.hom)
-    (V : SmallEtale B S hS (selfFibreSquare B S hS f).obj) : (chartScheme V).Opens :=
+    (V : SmallEtale B S hS (selfFibreSquare B S hS f).1) : (chartScheme V).Opens :=
   ⟨(diagonalChartRange B S hS f hsep V)ᶜ,
     (isClopen_diagonalChartRange B S hS f het hsep V).1.isOpen_compl⟩
 
@@ -178,37 +178,37 @@ noncomputable def diagonalChartComplementOpens (f : X ⟶ Y) (het : IsEtale B S 
 underlying `V`, read as an étale chart of `X ×_Y X` over `V`. -/
 noncomputable def diagonalChartComplement (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     (hsep : IsSeparated B S hS f.hom)
-    (V : SmallEtale B S hS (selfFibreSquare B S hS f).obj) :
-    SmallEtale B S hS (selfFibreSquare B S hS f).obj :=
-  openChart B S hS (selfFibreSquare B S hS f).obj V
+    (V : SmallEtale B S hS (selfFibreSquare B S hS f).1) :
+    SmallEtale B S hS (selfFibreSquare B S hS f).1 :=
+  openChart B S hS (selfFibreSquare B S hS f).1 V
     (diagonalChartComplementOpens B S hS f het hsep V)
 
 /-- The inclusion of `AlgebraicGeometry.Space.diagonalChartComplement` into `V`. -/
 noncomputable def diagonalChartComplementHom (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     (hsep : IsSeparated B S hS f.hom)
-    (V : SmallEtale B S hS (selfFibreSquare B S hS f).obj) :
+    (V : SmallEtale B S hS (selfFibreSquare B S hS f).1) :
     diagonalChartComplement B S hS f het hsep V ⟶ V :=
-  openChartInclusion B S hS (selfFibreSquare B S hS f).obj V
+  openChartInclusion B S hS (selfFibreSquare B S hS f).1 V
     (diagonalChartComplementOpens B S hS f het hsep V)
 
 /-- The underlying morphism of schemes of the inclusion of the complement is the inclusion of the
 open subscheme. -/
 theorem toScheme_toOver_map_diagonalChartComplementHom (f : X ⟶ Y)
     (het : IsEtale B S hS f.hom) (hsep : IsSeparated B S hS f.hom)
-    (V : SmallEtale B S hS (selfFibreSquare B S hS f).obj) :
+    (V : SmallEtale B S hS (selfFibreSquare B S hS f).1) :
     (BigFppfOver.toScheme B S hS).map
-        ((SmallEtale.toOver B S hS (selfFibreSquare B S hS f).obj).map
+        ((SmallEtale.toOver B S hS (selfFibreSquare B S hS f).1).map
           (diagonalChartComplementHom B S hS f het hsep V)) =
       (diagonalChartComplementOpens B S hS f het hsep V).ι :=
-  toScheme_map_toOver_map_openChartInclusion B S hS (selfFibreSquare B S hS f).obj V _
+  toScheme_map_toOver_map_openChartInclusion B S hS (selfFibreSquare B S hS f).1 V _
 
 /-- The image of the inclusion of the complementary chart is the complement of the image of the
 diagonal. -/
 theorem range_toScheme_toOver_map_diagonalChartComplementHom (f : X ⟶ Y)
     (het : IsEtale B S hS f.hom) (hsep : IsSeparated B S hS f.hom)
-    (V : SmallEtale B S hS (selfFibreSquare B S hS f).obj) :
+    (V : SmallEtale B S hS (selfFibreSquare B S hS f).1) :
     Set.range ((BigFppfOver.toScheme B S hS).map
-        ((SmallEtale.toOver B S hS (selfFibreSquare B S hS f).obj).map
+        ((SmallEtale.toOver B S hS (selfFibreSquare B S hS f).1).map
           (diagonalChartComplementHom B S hS f het hsep V))) =
       (diagonalChartRange B S hS f hsep V)ᶜ := by
   rw [toScheme_toOver_map_diagonalChartComplementHom]
@@ -219,7 +219,7 @@ theorem range_toScheme_toOver_map_diagonalChartComplementHom (f : X ⟶ Y)
 /-- The inclusion of the base-changed chart is a monomorphism. -/
 theorem mono_diagonalChartHom (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     (hsep : IsSeparated B S hS f.hom)
-    (V : SmallEtale B S hS (selfFibreSquare B S hS f).obj) :
+    (V : SmallEtale B S hS (selfFibreSquare B S hS f).1) :
     Mono (diagonalChartHom B S hS f het hsep V) := by
   refine SmallEtale.mono_of_mono_toOver_map B S hS ?_
   rw [toOver_map_diagonalChartHom]
@@ -229,11 +229,11 @@ theorem mono_diagonalChartHom (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
 /-- The inclusion of the complementary chart is a monomorphism. -/
 theorem mono_diagonalChartComplementHom (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     (hsep : IsSeparated B S hS f.hom)
-    (V : SmallEtale B S hS (selfFibreSquare B S hS f).obj) :
+    (V : SmallEtale B S hS (selfFibreSquare B S hS f).1) :
     Mono (diagonalChartComplementHom B S hS f het hsep V) := by
   refine SmallEtale.mono_of_mono_toOver_map B S hS
     (inverseImage_isOpenImmersion_le_monomorphisms _ ?_)
-  change _root_.AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map _)
+  show _root_.AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map _)
   rw [toScheme_toOver_map_diagonalChartComplementHom]
   exact inferInstanceAs (_root_.AlgebraicGeometry.IsOpenImmersion
     (diagonalChartComplementOpens B S hS f het hsep V).ι)
@@ -241,9 +241,9 @@ theorem mono_diagonalChartComplementHom (f : X ⟶ Y) (het : IsEtale B S hS f.ho
 /-- The image of the structure morphism of the base-changed chart is the image of the diagonal. -/
 private theorem range_toScheme_toOver_map_diagonalChartHom (f : X ⟶ Y)
     (het : IsEtale B S hS f.hom) (hsep : IsSeparated B S hS f.hom)
-    (V : SmallEtale B S hS (selfFibreSquare B S hS f).obj) :
+    (V : SmallEtale B S hS (selfFibreSquare B S hS f).1) :
     Set.range ((BigFppfOver.toScheme B S hS).map
-        ((SmallEtale.toOver B S hS (selfFibreSquare B S hS f).obj).map
+        ((SmallEtale.toOver B S hS (selfFibreSquare B S hS f).1).map
           (diagonalChartHom B S hS f het hsep V))) =
       diagonalChartRange B S hS f hsep V := by
   rw [toOver_map_diagonalChartHom]
@@ -252,22 +252,22 @@ private theorem range_toScheme_toOver_map_diagonalChartHom (f : X ⟶ Y)
 /-- The two pieces of a chart `V` generate a covering sieve of `V` in the small étale topology. -/
 theorem ofArrows_diagonalChartPair_mem_topology (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     (hsep : IsSeparated B S hS f.hom)
-    (V : SmallEtale B S hS (selfFibreSquare B S hS f).obj) :
+    (V : SmallEtale B S hS (selfFibreSquare B S hS f).1) :
     Sieve.ofArrows
         (pairFamily (diagonalChart B S hS f het hsep V)
           (diagonalChartComplement B S hS f het hsep V))
         (pairHom (diagonalChartHom B S hS f het hsep V)
           (diagonalChartComplementHom B S hS f het hsep V)) ∈
-      SmallEtale.topology B S hS (selfFibreSquare B S hS f).obj V := by
-  refine SmallEtale.ofArrows_mem_topology B S hS (selfFibreSquare B S hS f).obj _ _ ?_
+      SmallEtale.topology B S hS (selfFibreSquare B S hS f).1 V := by
+  refine SmallEtale.ofArrows_mem_topology B S hS (selfFibreSquare B S hS f).1 _ _ ?_
   rw [Scheme.ofArrows_mem_etalePrecoverage_iff]
   refine ⟨fun x ↦ ?_, fun i ↦ etale_toScheme_toOver_map B S hS
-    (selfFibreSquare B S hS f).obj _⟩
+    (selfFibreSquare B S hS f).1 _⟩
   by_cases hx : x ∈ diagonalChartRange B S hS f hsep V
   · exact ⟨true, (range_toScheme_toOver_map_diagonalChartHom B S hS f het hsep V).ge hx⟩
   · refine ⟨false, ?_⟩
-    change x ∈ Set.range ((BigFppfOver.toScheme B S hS).map
-      ((SmallEtale.toOver B S hS (selfFibreSquare B S hS f).obj).map
+    show x ∈ Set.range ((BigFppfOver.toScheme B S hS).map
+      ((SmallEtale.toOver B S hS (selfFibreSquare B S hS f).1).map
         (diagonalChartComplementHom B S hS f het hsep V)))
     rwa [range_toScheme_toOver_map_diagonalChartComplementHom]
 
@@ -275,20 +275,20 @@ theorem ofArrows_diagonalChartPair_mem_topology (f : X ⟶ Y) (het : IsEtale B S
 over `V` is covered by the empty sieve. -/
 theorem bot_mem_topology_of_diagonalChartPair (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     (hsep : IsSeparated B S hS f.hom)
-    (V : SmallEtale B S hS (selfFibreSquare B S hS f).obj)
-    {Z : SmallEtale B S hS (selfFibreSquare B S hS f).obj}
+    (V : SmallEtale B S hS (selfFibreSquare B S hS f).1)
+    {Z : SmallEtale B S hS (selfFibreSquare B S hS f).1}
     (g : Z ⟶ diagonalChart B S hS f het hsep V)
     (g' : Z ⟶ diagonalChartComplement B S hS f het hsep V)
     (hg : g ≫ diagonalChartHom B S hS f het hsep V =
       g' ≫ diagonalChartComplementHom B S hS f het hsep V) :
-    (⊥ : Sieve Z) ∈ SmallEtale.topology B S hS (selfFibreSquare B S hS f).obj Z := by
-  refine SmallEtale.bot_mem_topology B S hS (selfFibreSquare B S hS f).obj Z ⟨fun z ↦ ?_⟩
+    (⊥ : Sieve Z) ∈ SmallEtale.topology B S hS (selfFibreSquare B S hS f).1 Z := by
+  refine SmallEtale.bot_mem_topology B S hS (selfFibreSquare B S hS f).1 Z ⟨fun z ↦ ?_⟩
   have hz := congrArg (fun k : Z ⟶ V ↦ ((BigFppfOver.toScheme B S hS).map
-    ((SmallEtale.toOver B S hS (selfFibreSquare B S hS f).obj).map k)) z) hg
+    ((SmallEtale.toOver B S hS (selfFibreSquare B S hS f).1).map k)) z) hg
   simp only [Functor.map_comp, Scheme.Hom.comp_apply] at hz
   have hmem := (range_toScheme_toOver_map_diagonalChartHom B S hS f het hsep V).le
     ⟨((BigFppfOver.toScheme B S hS).map
-      ((SmallEtale.toOver B S hS (selfFibreSquare B S hS f).obj).map g)) z, rfl⟩
+      ((SmallEtale.toOver B S hS (selfFibreSquare B S hS f).1).map g)) z, rfl⟩
   rw [hz] at hmem
   exact (range_toScheme_toOver_map_diagonalChartComplementHom B S hS f het hsep V).le
     ⟨_, rfl⟩ hmem
@@ -299,9 +299,9 @@ theorem bot_mem_topology_of_diagonalChartPair (f : X ⟶ Y) (het : IsEtale B S h
 sections over the two clopen pieces the diagonal cuts `V` into. -/
 theorem existsUnique_section_of_diagonalChartPair (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     (hsep : IsSeparated B S hS f.hom)
-    {P : (SmallEtale B S hS (selfFibreSquare B S hS f).obj)ᵒᵖ ⥤ Type w}
-    (hP : Presieve.IsSheaf (SmallEtale.topology B S hS (selfFibreSquare B S hS f).obj) P)
-    (V : SmallEtale B S hS (selfFibreSquare B S hS f).obj)
+    {P : (SmallEtale B S hS (selfFibreSquare B S hS f).1)ᵒᵖ ⥤ Type w}
+    (hP : Presieve.IsSheaf (SmallEtale.topology B S hS (selfFibreSquare B S hS f).1) P)
+    (V : SmallEtale B S hS (selfFibreSquare B S hS f).1)
     (s : P.obj (op (diagonalChart B S hS f het hsep V)))
     (t : P.obj (op (diagonalChartComplement B S hS f het hsep V))) :
     ∃! x : P.obj (op V),

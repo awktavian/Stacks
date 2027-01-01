@@ -197,7 +197,7 @@ private theorem exists_artinSchreierSplitting_fin (p : ℕ) (hp : 1 < p) :
   induction n with
   | zero =>
     intro K _ _ ξ
-    exact ⟨K, inferInstance, inferInstance, inferInstance, inferInstance, fun i => absurd i.isLt
+    exact ⟨K, inferInstance, inferInstance, inferInstance, inferInstance, fun i => absurd i.2
       (by omega)⟩
   | succ n ih =>
     intro K _ _ ξ
@@ -433,7 +433,7 @@ theorem isWeakSolution_of_split_constant_artinSchreier_parameter
     intro x y h
     apply Subtype.ext
     apply ι.injective
-    change ι (x : E) = ι (y : E)
+    show ι (x : E) = ι (y : E)
     rw [← hsquare x, ← hsquare y, h]
   let _ : FaithfulSMul R Q := (faithfulSMul_iff_algebraMap_injective R Q).mpr hinj
   let _ : IsLocalHom (algebraMap B Q) := by
@@ -441,12 +441,12 @@ theorem isWeakSolution_of_split_constant_artinSchreier_parameter
     infer_instance
   have hcontr : (IsLocalRing.maximalIdeal Q).under R = IsLocalRing.maximalIdeal R := by
     apply IsLocalRing.eq_maximalIdeal
-    apply Ideal.IsIntegral.isMaximal_of_isMaximal_under (R := B)
-    change ((IsLocalRing.maximalIdeal Q).under R |>.under B).IsMaximal
+    apply Ideal.IsIntegral.isMaximal_of_isMaximal_comap (R := B)
+    show ((IsLocalRing.maximalIdeal Q).under R |>.under B).IsMaximal
     rw [Ideal.under_under, Ideal.under_def, IsLocalRing.maximalIdeal_comap]
     infer_instance
   let _ : IsLocalHom (algebraMap R Q) :=
-    ((IsLocalRing.local_hom_tfae (algebraMap R Q)).out 5 1).mp hcontr
+    ((IsLocalRing.local_hom_TFAE (algebraMap R Q)).out 5 1).mp hcontr
   let _ : IsExtension R Q := {}
   -- the translated generator and its integral parameter
   have hgv : Algebra.adjoin E {algebraMap M F z - algebraMap E F w} = ⊤ := by

@@ -18,8 +18,8 @@ public import StacksFrontier.AlgebraicGeometry.QcohLimits.Basic
 On a nonempty quasi-compact quasi-separated scheme `X` with affine stratification number `n` the
 cohomology `Hᵖ(X, F)` of a quasi-coherent `𝒪_X`-module vanishes for `p > n`. This file carries
 out the cohomological dévissage of the source's induction, so that the two conditions the
-induction was assembled from in the module
-`StacksFrontier.AlgebraicGeometry.MoreMorphisms.AffineStratification.CohomologyVanishingDevissage`
+induction was assembled from in
+`StacksFrontier/AlgebraicGeometry/MoreMorphisms/AffineStratification/CohomologyVanishingDevissage.lean`
 are discharged and the vanishing holds outright.
 
 ## Main results
@@ -116,9 +116,6 @@ theorem supp_kernel_cokernel_restrictAdjunction_unit {X : Scheme.{u}} (F : X.Mod
     AlgebraicGeometry.Modules.preservesFiniteLimits_restrictFunctor U.ι
   set φ := (Scheme.Modules.restrictFunctor U.ι).map
     ((Scheme.Modules.restrictAdjunction U.ι).unit.app F) with hφ
-  have _ : IsIso ((Scheme.Modules.restrictAdjunction U.ι).counit.app
-      ((Scheme.Modules.restrictFunctor U.ι).obj F)) :=
-    NatIso.isIso_app_of_isIso _ _
   have he : φ = inv ((Scheme.Modules.restrictAdjunction U.ι).counit.app
         ((Scheme.Modules.restrictFunctor U.ι).obj F)) :=
     (cancel_mono ((Scheme.Modules.restrictAdjunction U.ι).counit.app

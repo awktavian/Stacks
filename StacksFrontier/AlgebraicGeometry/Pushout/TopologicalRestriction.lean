@@ -489,7 +489,7 @@ mapped into one another.  The objects are spelled with
 def restrictOpens {A B : TopCat.{u}} (f : A ⟶ B) (S : Opens A) (T : Opens B)
     (hST : ∀ x : A, x ∈ S → f x ∈ T) :
     (Opens.toTopCat A).obj S ⟶ (Opens.toTopCat B).obj T :=
-  TopCat.ofHom ⟨fun x ↦ ⟨f x.val, hST x.val x.property⟩,
+  TopCat.ofHom ⟨fun x ↦ ⟨f x.1, hST x.1 x.2⟩,
     Continuous.subtype_mk (f.hom.continuous.comp continuous_subtype_val) _⟩
 
 /-- **The restriction of a pushout square of topological spaces to the subspaces cut out by an
@@ -541,8 +541,7 @@ theorem exists_opens_preimage_eq_of_isPushout_base {Z X Y P : Scheme.{u}}
       a ⁻¹ᵁ W = U ∧ b ⁻¹ᵁ W = V := by
   have hUV' : i.base ⁻¹' (U : Set X) = j.base ⁻¹' (V : Set Y) :=
     congrArg (fun O : Z.Opens ↦ (O : Set Z)) hUV
-  refine ⟨⟨_,
-      isOpen_inl_image_union_inr_image i.base j.base hi hbase hUV' U.is_open' V.is_open'⟩, rfl,
+  refine ⟨⟨_, isOpen_inl_image_union_inr_image i.base j.base hi hbase hUV' U.2 V.2⟩, rfl,
     TopologicalSpace.Opens.ext ?_, TopologicalSpace.Opens.ext ?_⟩
   · exact preimage_inl_image_union_inr_image i.base j.base hi hbase hUV'
   · exact preimage_inr_image_union_inr_image i.base j.base hi hbase hUV'

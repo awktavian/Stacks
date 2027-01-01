@@ -43,10 +43,6 @@ gives that the kernel of `Q` is exactly the parasitic modules of `LQCoh^fbc(𝒪
 * [Stacks Project, Tag 076S](https://stacks.math.columbia.edu/tag/076S)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.QuasicoherentModule.forget_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -61,11 +57,10 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 section Coherator
 
 /-- The forgetful functor from quasi-coherent modules on the groupoid `P.G` is faithful. -/
-theorem faithful_space_quasicoherentModule : (Space.QuasicoherentModule.forget P.G).Faithful where
+instance : (Space.QuasicoherentModule.forget P.G).Faithful where
   map_injective h := Space.QuasicoherentModule.Hom.ext h
 
-attribute [local instance]
-  AlgebraicGeometry.Stack.FlatGroupoidPresentation.faithful_space_quasicoherentModule
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance] FlatFppf.hasSheafify_fppf_addCommGrpCat
   FlatFppf.wEqualsLocallyBijective_fppf_addCommGrpCat
@@ -126,11 +121,10 @@ theorem isZero_of_isZero_chartRestriction_obj
 
 end Coherator
 
-attribute [local instance]
-  AlgebraicGeometry.Stack.FlatGroupoidPresentation.faithful_space_quasicoherentModule
-
 
 section Exact
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance] FlatFppf.hasSheafify_fppf_addCommGrpCat
   FlatFppf.wEqualsLocallyBijective_fppf_addCommGrpCat

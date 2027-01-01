@@ -103,7 +103,7 @@ theorem smul_mk_eq_zero_iff (S : Submonoid R) (hS : AllNonZeroDivisorsOn S M)
     (m : M) (s : S) (r : R) :
     r • LocalizedModule.mk m s = (0 : LocalizedModule S M) ↔ r • m = 0 := by
   rw [LocalizedModule.smul'_mk, ← LocalizedModule.zero_mk s, LocalizedModule.mk_eq]
-  refine ⟨fun ⟨u, hu⟩ ↦ hS s s.property (hS u u.property ?_), fun h ↦ ⟨1, by simp [h]⟩⟩
+  refine ⟨fun ⟨u, hu⟩ ↦ hS s s.2 (hS u u.2 ?_), fun h ↦ ⟨1, by simp [h]⟩⟩
   simpa only [Submonoid.smul_def, smul_zero] using hu
 
 /-- The annihilator of `mk m s` equals the annihilator of `m`. -/

@@ -34,8 +34,8 @@ theorem coeff_list_sum_map_of [BEq X] [LawfulBEq X] (x : X) (l : List X) :
   induction l with
   | nil => simp
   | cons y l ih =>
-    rw [List.map_cons, List.sum_cons, map_add, ih, List.count_cons, coeff_of]
-    simp [eq_comm (a := x), add_comm]
+    rw [List.map_cons, List.sum_cons, map_add, ih, List.count_cons]
+    simp [coeff, Finsupp.single_apply, add_comm]
 
 /-- Two lists have the same sum of generators in `FreeAbelianGroup X` if and only if one is a
 permutation of the other. -/

@@ -75,11 +75,6 @@ proved first. Both cover each of the five topologies `Zar`, `étale`, `smooth`, 
 * [Stacks Project, Tag 07AG](https://stacks.math.columbia.edu/tag/07AG)
 -/
 
-attribute [local instance] Stacks.Adequate.BigSite.hasSheafify_addCommGrpCat
-attribute [local instance] Stacks.Adequate.BigSite.hasSheafify_addCommGrpCat_self
-attribute [local instance] Stacks.Adequate.BigSite.wEqualsLocallyBijective_addCommGrpCat
-attribute [local instance] Stacks.Adequate.BigSite.wEqualsLocallyBijective_addCommGrpCat_self
-
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite
@@ -140,7 +135,7 @@ public theorem isZero_evaluation_rightDerived_sectionsAlong_baseChangeFamily
       | zero =>
         refine IsZero.of_iso ?_ (E.mapIso ((Functor.rightDerivedZeroIsoSelf _).app F))
         refine (ModuleCat.isZero_iff_subsingleton).2 (hpar _ ?_)
-        change Flat ((openFamilyOpen C (baseChangeFamily B C Φ A a) (baseChangeBase B C Φ A a hA)
+        show Flat ((openFamilyOpen C (baseChangeFamily B C Φ A a) (baseChangeBase B C Φ A a hA)
           (baseChangeFamilyπ B C Φ A a hA) U (baseAlgebraOp B A hA)).ι ≫
             (C.toOver.obj ((baseChangeFamily B C Φ A a).obj (baseAlgebraOp B A hA))).hom)
         exact MorphismProperty.comp_mem @Flat _ _ inferInstance hT
@@ -251,10 +246,10 @@ public theorem isParasitic_higherDirectImage
   isParasitic_of_isAffine_cover B _ (isAdequate_higherDirectImage B C f Φ ν F hF hqc hqs hbc q)
     (fun U : S.affineOpens => B.opensToBig.obj U)
     (fun U => by
-      have : IsAffine (B.opensToBig.obj U).left.obj := U.property
+      have : IsAffine (B.opensToBig.obj U).left.obj := U.2
       have hι : IsOpenImmersion (B.toOver.obj (B.opensToBig.obj U)).hom :=
         inferInstanceAs (IsOpenImmersion (U : S.Opens).ι)
-      exact ⟨hι, U.property, subsingleton_higherDirectImage_obj_of_isAffine hbc hqc hqs F hF hpar _
+      exact ⟨hι, U.2, subsingleton_higherDirectImage_obj_of_isAffine hbc hqc hqs F hF hpar _
         inferInstance q⟩)
     (iUnion_range_opensToBig_eq_univ B _ (iSup_affineOpens_eq_top S))
 

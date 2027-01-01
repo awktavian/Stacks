@@ -59,9 +59,9 @@ theorem Ideal.iInf_sup_pow_eq_of_eq_sup_pow {R : Type*} [CommRing R] {m : Ideal 
   choose nxt hnxt hsub using step
   let seq : (k : ℕ) → { a : R // a ∈ J (n + k) } := fun k =>
     Nat.rec (motive := fun k => { a : R // a ∈ J (n + k) }) ⟨x, hx⟩
-      (fun k a => ⟨nxt k a.val a.property, hnxt k a.val a.property⟩) k
-  let g : ℕ → R := fun k => (seq k).val
-  have hg : ∀ k, g k ∈ J (n + k) := fun k => (seq k).property
+      (fun k a => ⟨nxt k a.1 a.2, hnxt k a.1 a.2⟩) k
+  let g : ℕ → R := fun k => (seq k).1
+  have hg : ∀ k, g k ∈ J (n + k) := fun k => (seq k).2
   have hg0 : g 0 = x := rfl
   have hgsucc : ∀ k, g k - g (k + 1) ∈ m ^ (n + k + 1) := fun k =>
     hsub k (g k) (hg k)
@@ -207,7 +207,7 @@ theorem formalObjectIdealStage_eq_sup (n : ℕ) :
   set σ := ((BigFppfOver.toScheme B S hS).map (truncationOverSucc B S hS A hA n)).appTop.hom
   have hψ : ψ = σ.comp ψ' := by
     ext a
-    change chartRing (truncationToChart hS A hA n) a =
+    show chartRing (truncationToChart hS A hA n) a =
       chartRing (truncationOverSucc B S hS A hA n ≫ truncationToChart hS A hA (n + 1)) a
     rw [truncationOverSucc_comp_truncationToChart]
   have hK : truncationReductionIdeal hred A hA w n =
@@ -216,7 +216,7 @@ theorem formalObjectIdealStage_eq_sup (n : ℕ) :
     have := (isReductionIdeal_truncationReductionIdeal hred A hA w (n + 1)).map
       (truncationOverSucc B S hS A hA n)
     rwa [hw n] at this
-  change Ideal.comap ψ (truncationReductionIdeal hred A hA w n) = _
+  show Ideal.comap ψ (truncationReductionIdeal hred A hA w n) = _
   rw [hK, truncationReductionIdeal_eq_map_stage hred A hA w (n + 1), Ideal.map_map, ← hψ,
     Ideal.comap_map_of_surjective' _ (surjective_chartRing_truncationToChart hS A hA n),
     ker_chartRing_truncationToChart]
@@ -248,19 +248,19 @@ theorem formalObjectIdeal_le_maximalIdeal :
     formalObjectIdeal hred A hA w ≤ maximalIdeal A.R := by
   refine (iInf_le _ 0).trans ?_
   have hred0 : IsReduced ((BigFppfOver.toScheme B S hS).obj (truncationOver B S hS A hA 0)) := by
-    change IsReduced (Spec (.of (A.R ⧸ maximalIdeal A.R ^ (0 + 1))))
+    show IsReduced (Spec (.of (A.R ⧸ maximalIdeal A.R ^ (0 + 1))))
     have : _root_.IsReduced (A.R ⧸ maximalIdeal A.R ^ (0 + 1)) :=
       (Ideal.isRadical_iff_quotient_reduced _).mp
         (by simpa using (maximalIdeal.isMaximal A.R).isPrime.isRadical)
     infer_instance
   obtain ⟨r, hr⟩ := (hred.bijective_app _ hred0).2 (w 0)
   have hK := (isReductionIdeal_truncationReductionIdeal hred A hA w 0 _ (𝟙 _)).1
-    ⟨r, by rw [hr, op_id, Functor.map_id_apply]⟩
+    ⟨r, by rw [hr, op_id, FunctorToTypes.map_id_apply]⟩
   have hK0 : truncationReductionIdeal hred A hA w 0 = ⊥ := by
     rw [eq_bot_iff]
     refine hK.trans fun ξ hξ => ?_
     simpa using hξ
-  change Ideal.comap _ (truncationReductionIdeal hred A hA w 0) ≤ _
+  show Ideal.comap _ (truncationReductionIdeal hred A hA w 0) ≤ _
   rw [hK0, ← RingHom.ker_eq_comap_bot, ker_chartRing_truncationToChart, zero_add, pow_one]
 
 end AlgebraicGeometry.FormalSpace

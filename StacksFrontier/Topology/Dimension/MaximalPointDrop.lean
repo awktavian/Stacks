@@ -95,7 +95,7 @@ private theorem succ_le_topologicalKrullDim_of_not_subset {C F : Set T} (hC : Is
     have hle : (G p.last : Set ↥C) ⊆ {q : ↥C | (q : T) ∈ F} := by
       refine (IsClosed.closure_subset_iff hFset).mpr ?_
       rintro _ ⟨w, -, rfl⟩
-      exact w.property.2
+      exact w.2.2
     exact hcF (hle hc)
   have hq := Order.LTSeries.length_le_krullDim ((p.map G hG).snoc top hlt)
   have hlen : ((p.map G hG).snoc top hlt).length = p.length + 1 := by
@@ -146,7 +146,7 @@ public theorem exists_isOpen_inter_subset_closure_singleton [QuasiSober T] {W : 
   have hAsub : ∀ Y : Set ↥(W ∩ N), A Y ⊆ W := by
     intro Y
     exact hW.closure_subset_iff.mpr
-      (Set.image_subset_iff.mpr fun q _ => (q.property : (q : T) ∈ W ∩ N).1)
+      (Set.image_subset_iff.mpr fun q _ => (q.2 : (q : T) ∈ W ∩ N).1)
   have hkey : ∀ Y ∈ S, x ∈ A Y → A Y ⊆ closure {x} := by
     intro Y hY hxA
     have hirr : IsIrreducible (Subtype.val '' Y) :=
@@ -215,7 +215,7 @@ public theorem exists_le_topologicalKrullDimAt_of_specializes [QuasiSober T] {W 
       (Set.inclusion (Set.inter_subset_right : C ∩ W ⊆ W)) := by
     refine ⟨Topology.IsEmbedding.inclusion _, ?_⟩
     rw [Set.range_inclusion, show {q : ↥W | (q : T) ∈ C ∩ W} = Subtype.val ⁻¹' V from
-      Set.ext fun q => ⟨fun h => hCV h.1, fun h => ⟨hWVC ⟨q.property, h⟩, q.property⟩⟩]
+      Set.ext fun q => ⟨fun h => hCV h.1, fun h => ⟨hWVC ⟨q.2, h⟩, q.2⟩⟩]
     exact hVopen.preimage continuous_subtype_val
   have hxCW : x ∈ C ∩ W := ⟨hxC, hxW⟩
   calc topologicalKrullDimAt ↥W ⟨x, hxW⟩
@@ -274,7 +274,7 @@ public theorem exists_specializes_forall_specializes_imp_eq [QuasiSober T] [T0Sp
     isIrreducible_irreducibleComponent
   have hζZ : closure {hZirr.genericPoint} = irreducibleComponent (⟨y, hy⟩ : ↥W) :=
     hZirr.closure_genericPoint isClosed_irreducibleComponent
-  refine ⟨(hZirr.genericPoint : T), hZirr.genericPoint.property, ?_, ?_⟩
+  refine ⟨(hZirr.genericPoint : T), hZirr.genericPoint.2, ?_, ?_⟩
   · exact (specializes_iff_mem_closure.mpr
       (hζZ ▸ mem_irreducibleComponent)).map continuous_subtype_val
   · intro w hw hwζ

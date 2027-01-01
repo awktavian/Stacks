@@ -71,10 +71,10 @@ abbrev spacesEtaleTerminalSheaf : (SpacesEtale B S hS X)ᵒᵖ ⥤ Type :=
 /-- An open subspace of `X`, read as an object of the spaces-étale site: an open immersion is
 étale. -/
 noncomputable def openSubspaceObject
-    (W : {W : Subfunctor X.obj // IsOpenSubspace B S hS W}) :
+    (W : {W : Subfunctor X.1 // IsOpenSubspace B S hS W}) :
     SpacesEtale B S hS X := by
-  let Y : AlgebraicSpaces B S hS := ⟨W.val.toFunctor, W.property.1⟩
-  let i : Y ⟶ X := ObjectProperty.homMk W.val.ι
+  let Y : AlgebraicSpaces B S hS := ⟨W.1.toFunctor, W.2.1⟩
+  let i : Y ⟶ X := ObjectProperty.homMk W.1.ι
   have hi : IsEtale B S hS i.hom := by
     have hprop : (@AlgebraicGeometry.IsOpenImmersion.{u} : MorphismProperty Scheme.{u}) ≤
         (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u}) :=
@@ -87,26 +87,26 @@ noncomputable def openSubspaceObject
             (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
             (BigFppfOver.toScheme B S hS) := fun _ _ g hg ↦ hprop _ hg
     exact isEtale_of_presheaf_etale B S hS
-      (MorphismProperty.relative_monotone hprop' _ W.property.2)
+      (MorphismProperty.relative_monotone hprop' _ W.2.2)
   exact ⟨Over.mk i, hi⟩
 
 /-- The set of points of `X` over which a subterminal sheaf is supported: those lying in the
 image of an étale space over which the sheaf has a section. -/
 noncomputable def supportedPoints (F : Subfunctor (spacesEtaleTerminalSheaf B S hS X)) :
-    Set (points B S hS X.obj) :=
+    Set (points B S hS X.1) :=
   {x | ∃ (U : SpacesEtale B S hS X) (_s : F.obj (op U))
-      (y : points B S hS ((SpacesEtale.toSpaces B S hS X).obj U).obj),
-      pointsMap B S hS ((SpacesEtale.toSpaces B S hS X).obj U).obj U.obj.hom.hom y = x}
+      (y : points B S hS ((SpacesEtale.toSpaces B S hS X).obj U).1),
+      pointsMap B S hS ((SpacesEtale.toSpaces B S hS X).obj U).1 U.1.hom.hom y = x}
 
 /-- The support of a subterminal sheaf is open: it is a union of images of étale morphisms,
 each open by Stacks 03IR. -/
 theorem isOpen_supportedPoints (F : Subfunctor (spacesEtaleTerminalSheaf B S hS X)) :
-    @IsOpen _ (pointTopology B S hS X.obj) (supportedPoints B S hS X F) := by
-  let _ : TopologicalSpace (points B S hS X.obj) := pointTopology B S hS X.obj
+    @IsOpen _ (pointTopology B S hS X.1) (supportedPoints B S hS X F) := by
+  let _ : TopologicalSpace (points B S hS X.1) := pointTopology B S hS X.1
   have hunion : supportedPoints B S hS X F =
       ⋃ U : SpacesEtale B S hS X, ⋃ _s : F.obj (op U),
-        Set.range (pointsMap B S hS ((SpacesEtale.toSpaces B S hS X).obj U).obj
-          U.obj.hom.hom) := by
+        Set.range (pointsMap B S hS ((SpacesEtale.toSpaces B S hS X).obj U).1
+          U.1.hom.hom) := by
     ext x
     simp only [supportedPoints, Set.mem_ofPred_eq, Set.mem_iUnion, Set.mem_range]
   rw [hunion]
@@ -114,53 +114,53 @@ theorem isOpen_supportedPoints (F : Subfunctor (spacesEtaleTerminalSheaf B S hS 
   let _ : TopologicalSpace (points B S hS U.obj.left.obj) :=
     pointTopology B S hS U.obj.left.obj
   refine isOpen_iUnion fun _s ↦ ?_
-  exact (isOpenMap_pointsMap_of_isEtale B S hS U.obj.hom.hom
-    ((SpacesEtale.toSpaces B S hS X).obj U).property X.property U.property).isOpen_range
+  exact (isOpenMap_pointsMap_of_isEtale B S hS U.1.hom.hom
+    ((SpacesEtale.toSpaces B S hS X).obj U).property X.property U.2).isOpen_range
 
 /-- A factorization of the structure morphism of an étale space through an open subspace, read
 as a morphism of the spaces-étale site. -/
-noncomputable def siteArrowOfFactor (W : {W : Subfunctor X.obj // IsOpenSubspace B S hS W})
-    (U : SpacesEtale B S hS X) (g : U.obj.left.obj ⟶ W.val.toFunctor)
-    (hg : g ≫ W.val.ι = U.obj.hom.hom) :
+noncomputable def siteArrowOfFactor (W : {W : Subfunctor X.1 // IsOpenSubspace B S hS W})
+    (U : SpacesEtale B S hS X) (g : U.1.left.1 ⟶ W.1.toFunctor)
+    (hg : g ≫ W.1.ι = U.1.hom.hom) :
     U ⟶ openSubspaceObject B S hS X W :=
   ObjectProperty.homMk (Over.homMk (ObjectProperty.homMk g)
     (ObjectProperty.hom_ext _ hg))
 
 /-- The open subspace of `X` cut out by the support of a subterminal sheaf. -/
 noncomputable def supportedOpenSubspace (F : Subfunctor (spacesEtaleTerminalSheaf B S hS X)) :
-    {W : Subfunctor X.obj // IsOpenSubspace B S hS W} :=
-  let _ : TopologicalSpace (points B S hS X.obj) := pointTopology B S hS X.obj
-  (openSubspacesOrderIso B S hS X.obj X.property).symm
+    {W : Subfunctor X.1 // IsOpenSubspace B S hS W} :=
+  let _ : TopologicalSpace (points B S hS X.1) := pointTopology B S hS X.1
+  (openSubspacesOrderIso B S hS X.1 X.property).symm
     ⟨supportedPoints B S hS X F, isOpen_supportedPoints B S hS X F⟩
 
 /-- The points of the open subspace cut out by a subterminal sheaf are its support. -/
 theorem supportedOpenSubspace_points (F : Subfunctor (spacesEtaleTerminalSheaf B S hS X)) :
-    Set.range (pointsMap B S hS (supportedOpenSubspace B S hS X F).val.toFunctor
-      (supportedOpenSubspace B S hS X F).val.ι) = supportedPoints B S hS X F := by
-  let _ : TopologicalSpace (points B S hS X.obj) := pointTopology B S hS X.obj
-  rw [← openSubspacesOrderIso_apply B S hS X.obj X.property
+    Set.range (pointsMap B S hS (supportedOpenSubspace B S hS X F).1.toFunctor
+      (supportedOpenSubspace B S hS X F).1.ι) = supportedPoints B S hS X F := by
+  let _ : TopologicalSpace (points B S hS X.1) := pointTopology B S hS X.1
+  rw [← openSubspacesOrderIso_apply B S hS X.1 X.property
     (supportedOpenSubspace B S hS X F)]
   simp [supportedOpenSubspace]
 
 /-- An étale space over which a subterminal sheaf has a section maps into any open subspace
 whose points are the support of that sheaf. -/
 theorem supportedObject_factors (F : Subfunctor (spacesEtaleTerminalSheaf B S hS X))
-    (W : {W : Subfunctor X.obj // IsOpenSubspace B S hS W})
-    (hWpoints : Set.range (pointsMap B S hS W.val.toFunctor W.val.ι) =
+    (W : {W : Subfunctor X.1 // IsOpenSubspace B S hS W})
+    (hWpoints : Set.range (pointsMap B S hS W.1.toFunctor W.1.ι) =
       supportedPoints B S hS X F)
     (U : SpacesEtale B S hS X) (s : F.obj (op U)) :
-    ∃ g : U.obj.left.obj ⟶ W.val.toFunctor, g ≫ W.val.ι = U.obj.hom.hom := by
+    ∃ g : U.1.left.1 ⟶ W.1.toFunctor, g ≫ W.1.ι = U.1.hom.hom := by
   refine (factorsThrough_openSubspace_iff_points B S hS X.property
-    ((SpacesEtale.toSpaces B S hS X).obj U).property W.val W.property U.obj.hom.hom).2 ?_
+    ((SpacesEtale.toSpaces B S hS X).obj U).property W.1 W.2 U.1.hom.hom).2 ?_
   rintro x ⟨y, rfl⟩
   rw [hWpoints]
   exact ⟨U, s, y, rfl⟩
 
 /-- The subterminal sheaf attached to an open subspace of `X`: it has a section over an étale
 space exactly when the structure morphism of that space factors through the subspace. -/
-noncomputable def openSubspaceSheaf (W : {W : Subfunctor X.obj // IsOpenSubspace B S hS W}) :
+noncomputable def openSubspaceSheaf (W : {W : Subfunctor X.1 // IsOpenSubspace B S hS W}) :
     Subfunctor (spacesEtaleTerminalSheaf B S hS X) where
-  obj U := {_x | ∃ g : U.unop.obj.left.obj ⟶ W.val.toFunctor, g ≫ W.val.ι = U.unop.obj.hom.hom}
+  obj U := {_x | ∃ g : U.unop.1.left.1 ⟶ W.1.toFunctor, g ≫ W.1.ι = U.unop.1.hom.hom}
   map {_ _} f := by
     rintro x ⟨g, hg⟩
     refine ⟨f.unop.hom.left.hom ≫ g, ?_⟩
@@ -170,8 +170,8 @@ noncomputable def openSubspaceSheaf (W : {W : Subfunctor X.obj // IsOpenSubspace
 /-- A subterminal sheaf has a section over the open subspace cut out by its support: the étale
 spaces over which it has a section cover that subspace, and it is a sheaf. -/
 theorem supportedOpenSubspace_has_section (F : Subfunctor (spacesEtaleTerminalSheaf B S hS X))
-    (W : {W : Subfunctor X.obj // IsOpenSubspace B S hS W})
-    (hWpoints : Set.range (pointsMap B S hS W.val.toFunctor W.val.ι) =
+    (W : {W : Subfunctor X.1 // IsOpenSubspace B S hS W})
+    (hWpoints : Set.range (pointsMap B S hS W.1.toFunctor W.1.ι) =
       supportedPoints B S hS X F)
     (hF : Presheaf.IsSheaf (SpacesEtale.topology B S hS X) F.toFunctor) :
     Nonempty (F.obj (op (openSubspaceObject B S hS X W))) := by
@@ -180,25 +180,25 @@ theorem supportedOpenSubspace_has_section (F : Subfunctor (spacesEtaleTerminalSh
     supportedObject_factors B S hS X F W hWpoints U s
   let Wsite := openSubspaceObject B S hS X W
   let I := Σ U : SpacesEtale B S hS X, Σ _s : F.obj (op U),
-    points B S hS ((SpacesEtale.toSpaces B S hS X).obj U).obj
+    points B S hS ((SpacesEtale.toSpaces B S hS X).obj U).1
   let Y : I → SpacesEtale B S hS X := fun i ↦ i.1
   let f : (i : I) → Y i ⟶ Wsite := fun i ↦
     siteArrowOfFactor B S hS X W i.1 (g i.1 i.2.1) (hg i.1 i.2.1)
   let E : PreZeroHypercover.{u + 1} Wsite := ⟨I, Y, f⟩
   have hcov : SpacesEtale.IsCovering B S hS X ⟨Wsite, E⟩ := by
     intro x
-    have hx : pointsMap B S hS W.val.toFunctor W.val.ι x ∈ supportedPoints B S hS X F := by
+    have hx : pointsMap B S hS W.1.toFunctor W.1.ι x ∈ supportedPoints B S hS X F := by
       rw [← hWpoints]
       exact ⟨x, rfl⟩
     obtain ⟨U, s, y, hxy⟩ := hx
     refine ⟨⟨U, s, y⟩, y, ?_⟩
     dsimp [Wsite, openSubspaceObject, SpacesEtale.toSpaces] at x hxy ⊢
-    apply pointsMap_injective_of_mono B S hS W.val.ι
-    change pointsMap B S hS W.val.toFunctor W.val.ι
-        (pointsMap B S hS U.obj.left.obj (g U s) y) =
-      pointsMap B S hS W.val.toFunctor W.val.ι x
+    apply pointsMap_injective_of_mono B S hS W.1.ι
+    show pointsMap B S hS W.1.toFunctor W.1.ι
+        (pointsMap B S hS U.1.left.1 (g U s) y) =
+      pointsMap B S hS W.1.toFunctor W.1.ι x
     simpa only [pointsMap_comp, Function.comp_apply] using
-      (congrArg (fun k ↦ pointsMap B S hS U.obj.left.obj k y) (hg U s)).trans hxy
+      (congrArg (fun k ↦ pointsMap B S hS U.1.left.1 k y) (hg U s)).trans hxy
   have hsf : Presieve.IsSheafFor F.toFunctor E.presieve₀ :=
     (Presieve.isSheafFor_iff_generate E.presieve₀).2 <|
       (isSheaf_iff_isSheaf_of_type (SpacesEtale.topology B S hS X) F.toFunctor).1 hF
@@ -222,16 +222,16 @@ theorem supportedOpenSubspace_has_section (F : Subfunctor (spacesEtaleTerminalSh
 support. -/
 theorem supportedPoints_eq_range_of_representation
     (F : Subfunctor (spacesEtaleTerminalSheaf B S hS X))
-    (W : {W : Subfunctor X.obj // IsOpenSubspace B S hS W})
+    (W : {W : Subfunctor X.1 // IsOpenSubspace B S hS W})
     (hFW : F = openSubspaceSheaf B S hS X W) :
     supportedPoints B S hS X F =
-      Set.range (pointsMap B S hS W.val.toFunctor W.val.ι) := by
+      Set.range (pointsMap B S hS W.1.toFunctor W.1.ι) := by
   subst hFW
   ext x
   constructor
   · rintro ⟨U, s, y, rfl⟩
-    obtain ⟨g, hg⟩ := s.property
-    refine ⟨pointsMap B S hS ((SpacesEtale.toSpaces B S hS X).obj U).obj g y, ?_⟩
+    obtain ⟨g, hg⟩ := s.2
+    refine ⟨pointsMap B S hS ((SpacesEtale.toSpaces B S hS X).obj U).1 g y, ?_⟩
     rw [← hg, pointsMap_comp, Function.comp_apply]
   · rintro ⟨y, rfl⟩
     let U := openSubspaceObject B S hS X W
@@ -245,7 +245,7 @@ algebraic space is the sheaf of a unique open subspace. -/
 theorem existsUnique_openSubspace_of_subterminalSheaf
     (F : Subfunctor (spacesEtaleTerminalSheaf B S hS X))
     (hF : Presheaf.IsSheaf (SpacesEtale.topology B S hS X) F.toFunctor) :
-    ∃! W : {W : Subfunctor X.obj // IsOpenSubspace B S hS W},
+    ∃! W : {W : Subfunctor X.1 // IsOpenSubspace B S hS W},
       F = openSubspaceSheaf B S hS X W := by
   let W := supportedOpenSubspace B S hS X F
   have hWpoints := supportedOpenSubspace_points B S hS X F
@@ -259,13 +259,13 @@ theorem existsUnique_openSubspace_of_subterminalSheaf
       exact (F.toFunctor.map (siteArrowOfFactor B S hS X W U.unop g hg).op
         (Classical.choice (supportedOpenSubspace_has_section B S hS X F W hWpoints hF))).property
   refine ⟨W, hrep, fun V hFV ↦ ?_⟩
-  let _ : TopologicalSpace (points B S hS X.obj) := pointTopology B S hS X.obj
-  refine (openSubspacesOrderIso B S hS X.obj X.property).injective ?_
+  let _ : TopologicalSpace (points B S hS X.1) := pointTopology B S hS X.1
+  refine (openSubspacesOrderIso B S hS X.1 X.property).injective ?_
   ext x
-  change x ∈ (openSubspacesOrderIso B S hS X.obj X.property V).carrier ↔
-    x ∈ (openSubspacesOrderIso B S hS X.obj X.property W).carrier
-  rw [openSubspacesOrderIso_apply B S hS X.obj X.property V,
-    openSubspacesOrderIso_apply B S hS X.obj X.property W,
+  show x ∈ (openSubspacesOrderIso B S hS X.1 X.property V).1 ↔
+    x ∈ (openSubspacesOrderIso B S hS X.1 X.property W).1
+  rw [openSubspacesOrderIso_apply B S hS X.1 X.property V,
+    openSubspacesOrderIso_apply B S hS X.1 X.property W,
     ← supportedPoints_eq_range_of_representation B S hS X F V hFV,
     ← supportedOpenSubspace_points B S hS X F]
 

@@ -177,7 +177,7 @@ def flatPullbackIntegralCycle (W : IntegralClosedSubspace D.site D.base D.base_m
 integral closed subspace `W ⊆ Y`, that is the coefficient of `T` in `f^*[W]`. -/
 def flatPullbackMult (W : IntegralClosedSubspace D.site D.base D.base_mem Y)
     (T : IntegralClosedSubspace D.site D.base D.base_mem X) : ℤ :=
-  (flatPullbackIntegralCycle D sX hX sY hY f hbase r hflat hr W).val T
+  (flatPullbackIntegralCycle D sX hX sY hY f hbase r hflat hr W).1 T
 
 /-- An integral closed subspace of `X` occurring in `f^*[W]` has δ-dimension `r` more than `W`. -/
 theorem deltaDimension_eq_of_flatPullbackMult_ne_zero
@@ -185,7 +185,7 @@ theorem deltaDimension_eq_of_flatPullbackMult_ne_zero
     (T : IntegralClosedSubspace D.site D.base D.base_mem X)
     (hT : flatPullbackMult D sX hX sY hY f hbase r hflat hr W T ≠ 0) :
     deltaDimension D sX T = deltaDimension D sY W + (r : ℤ) :=
-  (flatPullbackIntegralCycle D sX hX sY hY f hbase r hflat hr W).property.2 T hT
+  (flatPullbackIntegralCycle D sX hX sY hY f hbase r hflat hr W).2.2 T hT
 
 /-- An integral closed subspace of `X` occurring in `f^*[W]` is carried by the inverse image of
 `|W|`. -/
@@ -233,24 +233,24 @@ subspace `T ⊆ X` it is `∑_W α_W · m_{T, f^{-1}(W)}`. -/
 def flatPullbackCoeff (m : ℤ) (α : CycleGroup D sY m)
     (T : IntegralClosedSubspace D.site D.base D.base_mem X) : ℤ :=
   ∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem Y,
-    α.val W * flatPullbackMult D sX hX sY hY f hbase r hflat hr W T
+    α.1 W * flatPullbackMult D sX hX sY hY f hbase r hflat hr W T
 
 /-- A nonzero coefficient of `f^*α` comes from a nonzero term of the defining sum. -/
 theorem exists_ne_zero_of_flatPullbackCoeff_ne_zero (m : ℤ) (α : CycleGroup D sY m)
     (T : IntegralClosedSubspace D.site D.base D.base_mem X)
     (hT : flatPullbackCoeff D sX hX sY hY f hbase r hflat hr m α T ≠ 0) :
     ∃ W : IntegralClosedSubspace D.site D.base D.base_mem Y,
-      α.val W ≠ 0 ∧ flatPullbackMult D sX hX sY hY f hbase r hflat hr W T ≠ 0 := by
+      α.1 W ≠ 0 ∧ flatPullbackMult D sX hX sY hY f hbase r hflat hr W T ≠ 0 := by
   by_contra hall
   refine hT ?_
   have hzero : (fun W : IntegralClosedSubspace D.site D.base D.base_mem Y ↦
-      α.val W * flatPullbackMult D sX hX sY hY f hbase r hflat hr W T) = fun _ ↦ (0 : ℤ) := by
+      α.1 W * flatPullbackMult D sX hX sY hY f hbase r hflat hr W T) = fun _ ↦ (0 : ℤ) := by
     funext W
     rcases not_and_or.1 (not_exists.1 hall W) with h | h
     · rw [not_not.1 h, zero_mul]
     · rw [not_not.1 h, mul_zero]
-  change (∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem Y,
-    α.val W * flatPullbackMult D sX hX sY hY f hbase r hflat hr W T) = 0
+  show (∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem Y,
+    α.1 W * flatPullbackMult D sX hX sY hY f hbase r hflat hr W T) = 0
   rw [hzero, finsum_zero]
 
 /-- At a fixed integral closed subspace of `X` only finitely many terms of the defining sum of
@@ -258,13 +258,13 @@ theorem exists_ne_zero_of_flatPullbackCoeff_ne_zero (m : ℤ) (α : CycleGroup D
 theorem finite_support_flatPullbackTerm (m : ℤ) (α : CycleGroup D sY m)
     (T : IntegralClosedSubspace D.site D.base D.base_mem X) :
     (Function.support fun W : IntegralClosedSubspace D.site D.base D.base_mem Y =>
-      α.val W * flatPullbackMult D sX hX sY hY f hbase r hflat hr W T).Finite := by
+      α.1 W * flatPullbackMult D sX hX sY hY f hbase r hflat hr W T).Finite := by
   set ξ : points D.site D.base D.base_mem Y :=
     pointsMap D.site D.base D.base_mem X f
       (T.ambientGenericPoint D.site D.base D.base_mem) with hξ
-  obtain ⟨V, hV, hVfin⟩ := α.property.1 ξ
+  obtain ⟨V, hV, hVfin⟩ := α.2.1 ξ
   refine hVfin.subset fun W hW ↦ ?_
-  have hterm : α.val W * flatPullbackMult D sX hX sY hY f hbase r hflat hr W T ≠ 0 := hW
+  have hterm : α.1 W * flatPullbackMult D sX hX sY hY f hbase r hflat hr W T ≠ 0 := hW
   refine ⟨ξ, ?_, mem_of_mem_nhds hV⟩
   simp only [Set.mem_ite_empty_left]
   exact ⟨left_ne_zero_of_mul hterm, mem_subspacePointSet_of_flatPullbackMult_ne_zero D sX hX sY hY
@@ -280,15 +280,15 @@ theorem locallyFinite_flatPullbackCoeff (m : ℤ) (α : CycleGroup D sY m) :
   classical
   have hpre := locallyFinite_preimage_pointsMap D.site D.base D.base_mem hX.1 hY.1 f
     (fun W : IntegralClosedSubspace D.site D.base D.base_mem Y ↦
-      if α.val W = 0 then (∅ : Set (points D.site D.base D.base_mem Y))
-        else subspacePointSet D.site D.base D.base_mem Y W.subspace) α.property.1
+      if α.1 W = 0 then (∅ : Set (points D.site D.base D.base_mem Y))
+        else subspacePointSet D.site D.base D.base_mem Y W.subspace) α.2.1
   intro p
   obtain ⟨V, hV, hVfin⟩ := hpre p
   choose U hU hUfin using fun W : IntegralClosedSubspace D.site D.base D.base_mem Y ↦
-    (flatPullbackIntegralCycle D sX hX sY hY f hbase r hflat hr W).property.1 p
+    (flatPullbackIntegralCycle D sX hX sY hY f hbase r hflat hr W).2.1 p
   set F : Set (IntegralClosedSubspace D.site D.base D.base_mem Y) :=
     {W | ((pointsMap D.site D.base D.base_mem X f ⁻¹'
-      (if α.val W = 0 then (∅ : Set (points D.site D.base D.base_mem Y))
+      (if α.1 W = 0 then (∅ : Set (points D.site D.base D.base_mem Y))
         else subspacePointSet D.site D.base D.base_mem Y W.subspace)) ∩ V).Nonempty} with hF
   refine ⟨V ∩ (⋂ W ∈ F, U W),
     Filter.inter_mem hV ((Filter.biInter_mem hVfin).2 fun W _ ↦ hU W), ?_⟩
@@ -316,7 +316,7 @@ theorem flatPullbackCoeff_mem_cyclesOfDimension (m n : ℤ) (hmn : m + (r : ℤ)
   · obtain ⟨W, hαW, hmult⟩ := exists_ne_zero_of_flatPullbackCoeff_ne_zero D sX hX sY hY f hbase r
       hflat hr m α T hT
     rw [deltaDimension_eq_of_flatPullbackMult_ne_zero D sX hX sY hY f hbase r hflat hr W T
-      hmult, α.property.2 W hαW, hmn]
+      hmult, α.2.2 W hαW, hmn]
 
 /-- The flat pullback of cycles along a morphism `f : X ⟶ Y` of good algebraic spaces over the base
 which is flat of relative dimension `r`, as a homomorphism `f^* : Z_m(Y) →+ Z_n(X)` for
@@ -335,11 +335,11 @@ def flatPullbackMap (m n : ℤ) (hmn : m + (r : ℤ) = n) :
   map_add' α β := by
     refine Subtype.ext (funext fun T ↦ ?_)
     change (∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem Y,
-        (α.val W + β.val W) * flatPullbackMult D sX hX sY hY f hbase r hflat hr W T) =
+        (α.1 W + β.1 W) * flatPullbackMult D sX hX sY hY f hbase r hflat hr W T) =
       (∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem Y,
-          α.val W * flatPullbackMult D sX hX sY hY f hbase r hflat hr W T) +
+          α.1 W * flatPullbackMult D sX hX sY hY f hbase r hflat hr W T) +
         ∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem Y,
-          β.val W * flatPullbackMult D sX hX sY hY f hbase r hflat hr W T
+          β.1 W * flatPullbackMult D sX hX sY hY f hbase r hflat hr W T
     rw [← finsum_add_distrib
       (finite_support_flatPullbackTerm D sX hX sY hY f hbase r hflat hr m α T)
       (finite_support_flatPullbackTerm D sX hX sY hY f hbase r hflat hr m β T)]
@@ -349,9 +349,9 @@ def flatPullbackMap (m n : ℤ) (hmn : m + (r : ℤ) = n) :
 @[simp]
 theorem flatPullbackMap_apply (m n : ℤ) (hmn : m + (r : ℤ) = n) (α : CycleGroup D sY m)
     (T : IntegralClosedSubspace D.site D.base D.base_mem X) :
-    (flatPullbackMap D sX hX sY hY f hbase r hflat hr m n hmn α).val T =
+    (flatPullbackMap D sX hX sY hY f hbase r hflat hr m n hmn α).1 T =
       ∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem Y,
-        α.val W * flatPullbackMult D sX hX sY hY f hbase r hflat hr W T :=
+        α.1 W * flatPullbackMult D sX hX sY hY f hbase r hflat hr W T :=
   rfl
 
 end Cycle
@@ -390,7 +390,7 @@ theorem flatCyclePullback_mult (sX : X ⟶ D.space) (hX : D.IsGood sX) (sY : Y �
     (W : IntegralClosedSubspace D.site D.base D.base_mem Y)
     (T : IntegralClosedSubspace D.site D.base D.base_mem X) :
     (flatCyclePullback D sX hX sY hY f hbase r hflat hr).mult W T =
-      (flatPullbackIntegralCycle D sX hX sY hY f hbase r hflat hr W).val T :=
+      (flatPullbackIntegralCycle D sX hX sY hY f hbase r hflat hr W).1 T :=
   rfl
 
 /-- The flat pullback of the cycle of a single integral closed subspace `W ⊆ Y` of δ-dimension `m`
@@ -404,7 +404,7 @@ theorem flatPullbackMap_integralCycle (sX : X ⟶ D.space) (hX : D.IsGood sX) (s
     (hW : deltaDimension D sY W = m)
     (T : IntegralClosedSubspace D.site D.base D.base_mem X) :
     (flatPullbackMap D sX hX sY hY f hbase r hflat hr m n hmn
-        (integralCycle D sY m W hW)).val T =
+        (integralCycle D sY m W hW)).1 T =
       flatPullbackMult D sX hX sY hY f hbase r hflat hr W T :=
   (flatCyclePullback D sX hX sY hY f hbase r hflat hr).apply_integralCycle m n hmn W hW T
 

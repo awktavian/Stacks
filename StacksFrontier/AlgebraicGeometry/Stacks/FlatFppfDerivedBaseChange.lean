@@ -37,10 +37,6 @@ the second is its conjugate under the derived adjunctions `Lg_! ⊣ g⁻¹`, `L(
 * [Stacks Project, Tag 07AK](https://stacks.math.columbia.edu/tag/07AK)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

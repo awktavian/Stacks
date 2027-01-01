@@ -85,7 +85,7 @@ private theorem h1Regular_of_ringEquiv {R S : Type u} [CommRing R] [CommRing S] 
 homology. -/
 private theorem h1Regular_of_jid_eq_top {R : Type*} [CommRing R] {r : ℕ} (f : Fin r → R)
     (h : Jid f = ⊤) : Koszul.IsH1Regular f := by
-  change IsZero ((Koszul.seqComplex f).homology 1)
+  show IsZero ((Koszul.seqComplex f).homology 1)
   refine ModuleCat.isZero_iff_subsingleton.mpr ?_
   refine (Module.annihilator_eq_top_iff (R := R)).mp ?_
   exact top_unique (h ▸ (Koszul.koszulSeq_smul_nullHomotopic_and_span_le_annihilator f).2 1)
@@ -229,9 +229,9 @@ private theorem exists_h1Regular_generators_of_basis_local {W : LocallyRingedSpa
     (hK : IsKoszulSequenceExactOn W.toRingedSpace V g fun k => k = 1)
     (hgen : IsGeneratedByOn W.toRingedSpace J V g) :
     ∃ (U : Opens W) (hxU : x ∈ U) (fU : Fin r → J.obj (op U)),
-      (∀ i, W.presheaf.germ U x hxU (fU i).val = (f i).val) ∧
-        IsKoszulSequenceExactOn W.toRingedSpace U (fun i => (fU i).val) (fun k => k = 1) ∧
-        IsGeneratedByOn W.toRingedSpace J U fun i => (fU i).val := by
+      (∀ i, W.presheaf.germ U x hxU (fU i).1 = (f i).1) ∧
+        IsKoszulSequenceExactOn W.toRingedSpace U (fun i => (fU i).1) (fun k => k = 1) ∧
+        IsGeneratedByOn W.toRingedSpace J U fun i => (fU i).1 := by
   classical
   have hH1germ :=
     (isKoszulSequenceExactOn_iff_forall_germ_isH1Regular W.toRingedSpace V g).mp hK
@@ -245,11 +245,11 @@ private theorem exists_h1Regular_generators_of_basis_local {W : LocallyRingedSpa
   subst hrs
   simp only [Fin.cast_refl, id_eq] at hchange
   have hUV : U ≤ V := leOfHom iUV
-  have hchange' : ∀ i, (fU i).val = ∑ j, A i j * W.presheaf.map (homOfLE hUV).op (g j) := by
+  have hchange' : ∀ i, (fU i).1 = ∑ j, A i j * W.presheaf.map (homOfLE hUV).op (g j) := by
     intro i
     simpa only [show iUV = homOfLE hUV from Subsingleton.elim _ _] using hchange i
   have hspan : ∀ (y : W) (hy : y ∈ U),
-      Jid (germFamily W.toRingedSpace U (fun i => (fU i).val) y hy) =
+      Jid (germFamily W.toRingedSpace U (fun i => (fU i).1) y hy) =
         Jid (germFamily W.toRingedSpace V g y (hUV hy)) := by
     intro y hy
     refine jid_eq_of_isUnit_matrix _ _ ((W.presheaf.germ U y hy).hom.mapMatrix A)
@@ -261,7 +261,7 @@ private theorem exists_h1Regular_generators_of_basis_local {W : LocallyRingedSpa
   · refine (isKoszulSequenceExactOn_iff_forall_germ_isH1Regular W.toRingedSpace U _).mpr
       fun y hy => ?_
     exact (Koszul.regularity_of_generators_of_eq_span_range
-      (Jid (germFamily W.toRingedSpace U (fun i => (fU i).val) y hy)) _ rfl).2.1
+      (Jid (germFamily W.toRingedSpace U (fun i => (fU i).1) y hy)) _ rfl).2.1
       ⟨germFamily W.toRingedSpace V g y (hUV hy), (hspan y hy).symm, hH1germ y (hUV hy)⟩
   · refine isGeneratedByOn_of_forall_stalkIdeal_eq J _ fun y hy => ?_
     rw [hspan y hy]
@@ -373,7 +373,7 @@ private theorem exists_h1Regular_tail_near_image (i : Z ⟶ Y) (j : Y ⟶ X) [Is
         (fun b => ⟨X.presheaf.germ U (j (i z)) hxU (g b), hgJ b⟩) (finSumFinEquiv.symm k))
       (bJ.reindex (finSumFinEquiv (m := n) (n := m))) hbJ'
       (stalkIdeal_definingIdealOfHom_ne_top (i ≫ j) z) Vc hxVc qc hKc hgenc
-  refine exists_h1Regular_tail_of_families i j z U Vt hxU hxVt f (fun k => (t k).val) ?_ hgenI
+  refine exists_h1Regular_tail_of_families i j z U Vt hxU hxVt f (fun k => (t k).1) ?_ hgenI
     hKt hgent
   intro a
   have h := ht (Fin.castAdd m a)
@@ -396,7 +396,7 @@ private theorem isH1RegularImmersion_of_forall_exists_generators (i : Z ⟶ Y) [
   · obtain ⟨z, rfl⟩ := hrange
     obtain ⟨T, hyT, m, tail, hK, hgen⟩ := h z
     have hxO : i.liftCoborder z ∈ i.coborderRange.ι ⁻¹ᵁ T := by
-      change i.coborderRange.ι (i.liftCoborder z) ∈ T
+      show i.coborderRange.ι (i.liftCoborder z) ∈ T
       rwa [← Scheme.Hom.comp_apply, i.liftCoborder_ι]
     have hgenO := isGeneratedByOn_restriction i.coborderRange.ι (definingIdealOfHom i) T tail hgen
     rw [idealRestriction_coborderRange_definingIdealOfHom i] at hgenO
@@ -449,9 +449,9 @@ private theorem exists_h1Regular_generators_of_isH1RegularImmersion (g : Z ⟶ X
     (hf : ∀ a, b a = Submodule.Quotient.mk (f a)) :
     ∃ (U : X.Opens) (hxU : x ∈ U)
       (fU : Fin r → (definingIdealOfHom g).obj (op U)),
-      (∀ a, X.toLocallyRingedSpace.presheaf.germ U x hxU (fU a).val = (f a).val) ∧
-        IsKoszulSequenceExactOn X.toRingedSpace U (fun a => (fU a).val) (fun k => k = 1) ∧
-          IsGeneratedByOn X.toRingedSpace (definingIdealOfHom g) U fun a => (fU a).val := by
+      (∀ a, X.toLocallyRingedSpace.presheaf.germ U x hxU (fU a).1 = (f a).1) ∧
+        IsKoszulSequenceExactOn X.toRingedSpace U (fun a => (fU a).1) (fun k => k = 1) ∧
+          IsGeneratedByOn X.toRingedSpace (definingIdealOfHom g) U fun a => (fU a).1 := by
   subst hx
   obtain ⟨V, hxV, n, q, hK, hgen⟩ := exists_h1Regular_generators_near_image g hg z
   exact exists_h1Regular_generators_of_basis_local (definingIdealOfHom g) (g z) f b hf
@@ -492,7 +492,7 @@ private theorem exists_h1Regular_tail_of_retraction (i : Z ⟶ Y) (j : Y ⟶ X)
     exists_h1Regular_generators_of_isH1RegularImmersion (i ≫ j) hij z
       (x := j (i z)) rfl c bJ hbJ
   refine exists_h1Regular_tail_of_families i j z Vf Vt hxVf hxVt
-    (fun a => (fU a).val) (fun k => (t k).val) (fun a => ?_) hgenf hKt hgent
+    (fun a => (fU a).1) (fun k => (t k).1) (fun a => ?_) hgenf hKt hgent
   rw [hfU a, ht (Fin.castAdd m a), hcv a]
 
 /-- **`H₁`-regularity of the first of two immersions with the second retracted.** Let

@@ -108,7 +108,7 @@ theorem totalSiteMap_homOfToScheme (bm : y.base ⟶ y'.base)
     totalSiteMap hy' hy (homOfToScheme hy hy' bm g hg) = integerSiteHom g := by
   apply yoneda.map_injective
   rw [yoneda_map_totalSiteMap]
-  change (totalSiteIso hy).hom ≫ ((totalSiteIso hy).inv ≫ yoneda.map (integerSiteHom g) ≫
+  show (totalSiteIso hy).hom ≫ ((totalSiteIso hy).inv ≫ yoneda.map (integerSiteHom g) ≫
     (totalSiteIso hy').hom) ≫ (totalSiteIso hy').inv = _
   simp
 
@@ -122,7 +122,7 @@ theorem hom_ext_of_toScheme {f g : y ⟶ y'} (hb : f.baseMap = g.baseMap)
   have hyo := congrArg yoneda.map hsite
   rw [yoneda_map_totalSiteMap, yoneda_map_totalSiteMap] at hyo
   refine Hom.ext hb (ObjectProperty.hom_ext _ ?_)
-  simpa only [Iso.cancel_iso_hom_left, Iso.cancel_iso_inv_right] using hyo
+  simpa using hyo
 
 end CurveFamily
 
@@ -136,12 +136,12 @@ theorem isThickening_specMap_of_surjective_of_ker_le_nilradical {R K : Type u} [
   intro (q : PrimeSpectrum R)
   obtain ⟨t⟩ : Nonempty (PrimeSpectrum K) := inferInstance
   refine ⟨t, ?_⟩
-  change PrimeSpectrum.comap f t = q
+  show PrimeSpectrum.comap f t = q
   ext1
   have h1 : (PrimeSpectrum.comap f t).asIdeal = RingHom.ker f := by
     have := t.isPrime
     have ht : t.asIdeal = ⊥ := Ideal.eq_bot_of_prime t.asIdeal
-    change Ideal.comap f t.asIdeal = _
+    show Ideal.comap f t.asIdeal = _
     rw [ht]
     rfl
   have := q.isPrime
@@ -181,9 +181,9 @@ theorem isThickening_toScheme_squareZeroArrow (M : SiteModule k B) :
   have h0 : a.fst = 0 := ha
   rw [pow_two]
   refine TrivSqZeroExt.ext ?_ ?_
-  · change (a * a).fst = 0
+  · show (a * a).fst = 0
     rw [TrivSqZeroExt.fst_mul, h0, zero_mul]
-  · change (a * a).snd = 0
+  · show (a * a).snd = 0
     rw [TrivSqZeroExt.snd_mul, h0]
     simp
 
@@ -200,10 +200,10 @@ theorem isThickening_map_eqToHom_comp_comp {U V W Y : BigFppfOver B integerBase 
 /-- The morphism of base schemes from `x` to a lift of `x` to `Spec k[M]` is a thickening. -/
 theorem isThickening_lift_hom {M : SiteModule k B} (t : Lift x hx M) :
     Stacks.Thickenings.IsThickening
-      ((BigFppfOver.toScheme B integerBase hZ).map t.val.hom.baseMap) := by
+      ((BigFppfOver.toScheme B integerBase hZ).map t.1.hom.baseMap) := by
   have := liftAlong_isHomLift (curvesProjectionOver B hZ) x (arrow x hx M) t
-  have h := IsHomLift.fac' (curvesProjectionOver B hZ) (arrow x hx M) t.val.hom
-  change t.val.hom.baseMap = _ at h
+  have h := IsHomLift.fac' (curvesProjectionOver B hZ) (arrow x hx M) t.1.hom
+  change t.1.hom.baseMap = _ at h
   rw [h]
   simp only [arrow, Category.assoc, eqToHom_trans_assoc]
   exact isThickening_map_eqToHom_comp_comp _ _ _
@@ -211,8 +211,8 @@ theorem isThickening_lift_hom {M : SiteModule k B} (t : Lift x hx M) :
 
 /-- The total space of a lift of `x` to `Spec k[M]` is representable. -/
 theorem isRepresentable_total_lift {M : SiteModule k B} (t : Lift x hx M) :
-    t.val.right.total.obj.IsRepresentable :=
-  CurveFamily.isRepresentable_total_of_hom t.val.hom (isThickening_lift_hom x hx t)
+    t.1.right.total.obj.IsRepresentable :=
+  CurveFamily.isRepresentable_total_of_hom t.1.hom (isThickening_lift_hom x hx t)
     (isRepresentable_total x hx)
 
 omit [Field k] in
@@ -275,7 +275,7 @@ theorem isPullback_squareZeroRingMap :
   apply (Types.isPullback_iff _ _ _ _).2
   refine ⟨?_, ?_, ?_⟩
   · ext z
-    change (TrivSqZeroExt.map (LinearMap.fst k M.obj N.obj) z).fst =
+    show (TrivSqZeroExt.map (LinearMap.fst k M.obj N.obj) z).fst =
       (TrivSqZeroExt.map (LinearMap.snd k M.obj N.obj) z).fst
     exact (TrivSqZeroExt.fst_map _ z).trans (TrivSqZeroExt.fst_map _ z).symm
   · intro a b hab
@@ -296,9 +296,9 @@ theorem isPullback_squareZeroRingMap :
   · intro a b hab
     change a.fst = b.fst at hab
     refine ⟨⟨a.fst, (a.snd, b.snd)⟩, ?_, ?_⟩
-    · change TrivSqZeroExt.map (LinearMap.fst k M.obj N.obj) _ = a
+    · show TrivSqZeroExt.map (LinearMap.fst k M.obj N.obj) _ = a
       exact TrivSqZeroExt.ext (TrivSqZeroExt.fst_map _ _) (TrivSqZeroExt.snd_map _ _)
-    · change TrivSqZeroExt.map (LinearMap.snd k M.obj N.obj) _ = b
+    · show TrivSqZeroExt.map (LinearMap.snd k M.obj N.obj) _ = b
       exact TrivSqZeroExt.ext ((TrivSqZeroExt.fst_map _ _).trans hab)
         (TrivSqZeroExt.snd_map _ _)
 
@@ -322,23 +322,23 @@ variable {M N}
 
 /-- The base of a lift of `x` to `Spec k[L]` is `Spec k[L]`. -/
 private theorem lift_right_base {L : SiteModule k B} (b : Lift x hx L) :
-    b.val.right.base = squareZeroOver k B integerBase hZ toS L :=
+    b.1.right.base = squareZeroOver k B integerBase hZ toS L :=
   liftAlong_base_obj (curvesProjectionOver B hZ) x (arrow x hx L) b
 
 /-- The morphism of base schemes from `x` to a lift of `x` to `Spec k[L]` is the square-zero
 immersion `Spec k ⟶ Spec k[L]`, up to identification of the bases. -/
 theorem baseMap_lift_hom {L : SiteModule k B} (t : Lift x hx L) :
-    t.val.hom.baseMap = eqToHom hx ≫ squareZeroArrow k B integerBase hZ toS hk L ≫
+    t.1.hom.baseMap = eqToHom hx ≫ squareZeroArrow k B integerBase hZ toS hk L ≫
       eqToHom (liftAlong_base_obj (curvesProjectionOver B hZ) x (arrow x hx L) t).symm := by
   have := liftAlong_isHomLift (curvesProjectionOver B hZ) x (arrow x hx L) t
-  refine (IsHomLift.fac' (curvesProjectionOver B hZ) (arrow x hx L) t.val.hom).trans ?_
+  refine (IsHomLift.fac' (curvesProjectionOver B hZ) (arrow x hx L) t.1.hom).trans ?_
   simp
 
 /-- A morphism of lifts lying over a morphism of arrows `β` has morphism of base schemes
 `β.right`, up to identification of the bases. -/
 theorem baseMap_right_of_isHomLift {L L' : SiteModule k B} {b : Lift x hx L} {c : Lift x hx L'}
     {β : (Under.mk (arrow x hx L) : Under ((curvesProjectionOver B hZ).obj x)) ⟶
-      Under.mk (arrow x hx L')} {φ : b.val ⟶ c.val}
+      Under.mk (arrow x hx L')} {φ : b.1 ⟶ c.1}
     (hφ : (Under.post (curvesProjectionOver B hZ)).IsHomLift β φ) :
     φ.right.baseMap =
       eqToHom (liftAlong_base_obj (curvesProjectionOver B hZ) x (arrow x hx L) b) ≫ β.right ≫
@@ -349,10 +349,10 @@ theorem baseMap_right_of_isHomLift {L L' : SiteModule k B} {b : Lift x hx L} {c 
 /-- The morphism of base schemes of a morphism of lifts over `baseFst` is `squareZeroOverMap` of
 `siteModuleFst`, up to identification of the bases. -/
 private theorem baseMap_right_fst {c : Lift x hx (siteModuleProd k B hk M N)}
-    {b : Lift x hx M} {φ : b.val ⟶ c.val}
+    {b : Lift x hx M} {φ : b.1 ⟶ c.1}
     (hφ : (Under.post (curvesProjectionOver B hZ)).IsHomLift (baseFst x hx M N) φ)
-    (e : b.val.right.base = squareZeroOver k B integerBase hZ toS M)
-    (e' : c.val.right.base = squareZeroOver k B integerBase hZ toS (siteModuleProd k B hk M N)) :
+    (e : b.1.right.base = squareZeroOver k B integerBase hZ toS M)
+    (e' : c.1.right.base = squareZeroOver k B integerBase hZ toS (siteModuleProd k B hk M N)) :
     φ.right.baseMap = eqToHom e ≫
       squareZeroOverMap k B integerBase hZ toS (siteModuleFst k B hk M N) ≫ eqToHom e'.symm := by
   have h := baseMap_right_of_isHomLift (L := M) (L' := siteModuleProd k B hk M N) (b := b)
@@ -362,10 +362,10 @@ private theorem baseMap_right_fst {c : Lift x hx (siteModuleProd k B hk M N)}
 /-- The morphism of base schemes of a morphism of lifts over `baseSnd` is `squareZeroOverMap` of
 `siteModuleSnd`, up to identification of the bases. -/
 private theorem baseMap_right_snd {c : Lift x hx (siteModuleProd k B hk M N)}
-    {b : Lift x hx N} {φ : b.val ⟶ c.val}
+    {b : Lift x hx N} {φ : b.1 ⟶ c.1}
     (hφ : (Under.post (curvesProjectionOver B hZ)).IsHomLift (baseSnd x hx M N) φ)
-    (e : b.val.right.base = squareZeroOver k B integerBase hZ toS N)
-    (e' : c.val.right.base = squareZeroOver k B integerBase hZ toS (siteModuleProd k B hk M N)) :
+    (e : b.1.right.base = squareZeroOver k B integerBase hZ toS N)
+    (e' : c.1.right.base = squareZeroOver k B integerBase hZ toS (siteModuleProd k B hk M N)) :
     φ.right.baseMap = eqToHom e ≫
       squareZeroOverMap k B integerBase hZ toS (siteModuleSnd k B hk M N) ≫ eqToHom e'.symm := by
   have h := baseMap_right_of_isHomLift (L := N) (L' := siteModuleProd k B hk M N) (b := b)
@@ -374,14 +374,14 @@ private theorem baseMap_right_snd {c : Lift x hx (siteModuleProd k B hk M N)}
 
 /-- **A lift over `k[M × N]` is glued from its two restrictions.** -/
 theorem isPushout_lift {c : Lift x hx (siteModuleProd k B hk M N)} {b₁ : Lift x hx M}
-    {b₂ : Lift x hx N} {φ₁ : b₁.val ⟶ c.val}
+    {b₂ : Lift x hx N} {φ₁ : b₁.1 ⟶ c.1}
     (hφ₁ : (Under.post (curvesProjectionOver B hZ)).IsHomLift (baseFst x hx M N) φ₁)
-    {φ₂ : b₂.val ⟶ c.val}
+    {φ₂ : b₂.1 ⟶ c.1}
     (hφ₂ : (Under.post (curvesProjectionOver B hZ)).IsHomLift (baseSnd x hx M N) φ₂) :
     IsPushout ((BigFppfOver.toScheme B integerBase hZ).map (CurveFamily.totalSiteMap
-        (isRepresentable_total_lift x hx b₂) (isRepresentable_total x hx) b₂.val.hom))
+        (isRepresentable_total_lift x hx b₂) (isRepresentable_total x hx) b₂.1.hom))
       ((BigFppfOver.toScheme B integerBase hZ).map (CurveFamily.totalSiteMap
-        (isRepresentable_total_lift x hx b₁) (isRepresentable_total x hx) b₁.val.hom))
+        (isRepresentable_total_lift x hx b₁) (isRepresentable_total x hx) b₁.1.hom))
       ((BigFppfOver.toScheme B integerBase hZ).map (CurveFamily.totalSiteMap
         (isRepresentable_total_lift x hx c) (isRepresentable_total_lift x hx b₂) φ₂.right))
       ((BigFppfOver.toScheme B integerBase hZ).map (CurveFamily.totalSiteMap
@@ -396,7 +396,7 @@ theorem isPushout_lift {c : Lift x hx (siteModuleProd k B hk M N)} {b₁ : Lift 
   have hh := baseMap_right_fst x hx hφ₁ e₁ e₃
   have hpo := isPushout_map_of_eqToHom_conj hx e₁ e₂ e₃ (isPushout_toScheme_squareZero M N)
     hi hf hg hh
-  exact CurveFamily.isPushout_toScheme_totalSiteMap _ _ _ _ b₁.val.hom b₂.val.hom φ₁.right φ₂.right
+  exact CurveFamily.isPushout_toScheme_totalSiteMap _ _ _ _ b₁.1.hom b₂.1.hom φ₁.right φ₂.right
     ((Under.w φ₁).trans (Under.w φ₂).symm) (isThickening_lift_hom x hx b₂) hpo
 
 omit [Field k] in
@@ -430,29 +430,29 @@ theorem toScheme_map_totalSiteMap_toBase {y y' : CurveFamily B hZ}
 /-- A morphism of lifts of `x` to `Spec k[L]` induces the identity on base schemes, up to
 identification of the bases. -/
 theorem baseMap_of_fiber_hom {L : SiteModule k B} {b b' : Lift x hx L} (θ : b ⟶ b') :
-    θ.val.right.baseMap =
+    θ.1.right.baseMap =
       eqToHom (liftAlong_base_obj (curvesProjectionOver B hZ) x (arrow x hx L) b) ≫
         eqToHom (liftAlong_base_obj (curvesProjectionOver B hZ) x (arrow x hx L) b').symm := by
   have := liftAlong_morphism_isHomLift (curvesProjectionOver B hZ) x (arrow x hx L) θ
   refine (IsHomLift.fac' (curvesProjectionOver B hZ)
-    (𝟙 (squareZeroOver k B integerBase hZ toS L)) θ.val.right).trans ?_
+    (𝟙 (squareZeroOver k B integerBase hZ toS L)) θ.1.right).trans ?_
   simp
 
 section HomExtension
 
 variable {c c' : Lift x hx (siteModuleProd k B hk M N)} {b₁ b₁' : Lift x hx M}
-  {b₂ b₂' : Lift x hx N} {φ₁ : b₁.val ⟶ c.val}
+  {b₂ b₂' : Lift x hx N} {φ₁ : b₁.1 ⟶ c.1}
   (hφ₁ : (Under.post (curvesProjectionOver B hZ)).IsHomLift (baseFst x hx M N) φ₁)
-  {φ₂ : b₂.val ⟶ c.val}
+  {φ₂ : b₂.1 ⟶ c.1}
   (hφ₂ : (Under.post (curvesProjectionOver B hZ)).IsHomLift (baseSnd x hx M N) φ₂)
-  {φ₁' : b₁'.val ⟶ c'.val}
+  {φ₁' : b₁'.1 ⟶ c'.1}
   (hφ₁' : (Under.post (curvesProjectionOver B hZ)).IsHomLift (baseFst x hx M N) φ₁')
-  {φ₂' : b₂'.val ⟶ c'.val}
+  {φ₂' : b₂'.1 ⟶ c'.1}
   (hφ₂' : (Under.post (curvesProjectionOver B hZ)).IsHomLift (baseSnd x hx M N) φ₂')
 
 include hφ₁ hφ₂ in
 /-- The morphism of total schemes glued from morphisms of the two restrictions. -/
-def glueTotal (θ₁ : b₁.val ⟶ b₁'.val) (θ₂ : b₂.val ⟶ b₂'.val) :
+def glueTotal (θ₁ : b₁.1 ⟶ b₁'.1) (θ₂ : b₂.1 ⟶ b₂'.1) :
     (BigFppfOver.toScheme B integerBase hZ).obj (CurveFamily.totalSite
         (isRepresentable_total_lift x hx c)) ⟶
       (BigFppfOver.toScheme B integerBase hZ).obj (CurveFamily.totalSite
@@ -477,7 +477,7 @@ def glueTotal (θ₁ : b₁.val ⟶ b₁'.val) (θ₂ : b₂.val ⟶ b₂'.val) 
       Under.w φ₁'])
 
 /-- `glueTotal` restricts on the total scheme of `b₂` to the morphism induced by `θ₂`. -/
-theorem inl_glueTotal (θ₁ : b₁.val ⟶ b₁'.val) (θ₂ : b₂.val ⟶ b₂'.val) :
+theorem inl_glueTotal (θ₁ : b₁.1 ⟶ b₁'.1) (θ₂ : b₂.1 ⟶ b₂'.1) :
     (BigFppfOver.toScheme B integerBase hZ).map (CurveFamily.totalSiteMap
         (isRepresentable_total_lift x hx c) (isRepresentable_total_lift x hx b₂)
         φ₂.right) ≫ glueTotal x hx hφ₁ hφ₂ (φ₁' := φ₁') (φ₂' := φ₂') θ₁ θ₂ =
@@ -490,7 +490,7 @@ theorem inl_glueTotal (θ₁ : b₁.val ⟶ b₁'.val) (θ₂ : b₂.val ⟶ b�
   (isPushout_lift x hx hφ₁ hφ₂).inl_desc _ _ _
 
 /-- `glueTotal` restricts on the total scheme of `b₁` to the morphism induced by `θ₁`. -/
-theorem inr_glueTotal (θ₁ : b₁.val ⟶ b₁'.val) (θ₂ : b₂.val ⟶ b₂'.val) :
+theorem inr_glueTotal (θ₁ : b₁.1 ⟶ b₁'.1) (θ₂ : b₂.1 ⟶ b₂'.1) :
     (BigFppfOver.toScheme B integerBase hZ).map (CurveFamily.totalSiteMap
         (isRepresentable_total_lift x hx c) (isRepresentable_total_lift x hx b₁)
         φ₁.right) ≫ glueTotal x hx hφ₁ hφ₂ (φ₁' := φ₁') (φ₂' := φ₂') θ₁ θ₂ =
@@ -504,7 +504,7 @@ theorem inr_glueTotal (θ₁ : b₁.val ⟶ b₁'.val) (θ₂ : b₂.val ⟶ b�
 
 /-- The morphism of total schemes glued from `inv θ₁` and `inv θ₂` is a right inverse of the one
 glued from `θ₁` and `θ₂`. -/
-theorem glueTotal_comp_glueTotal_inv (θ₁ : b₁.val ⟶ b₁'.val) (θ₂ : b₂.val ⟶ b₂'.val) [IsIso θ₁]
+theorem glueTotal_comp_glueTotal_inv (θ₁ : b₁.1 ⟶ b₁'.1) (θ₂ : b₂.1 ⟶ b₂'.1) [IsIso θ₁]
     [IsIso θ₂] :
     glueTotal x hx hφ₁ hφ₂ (φ₁' := φ₁') (φ₂' := φ₂') θ₁ θ₂ ≫
       glueTotal x hx hφ₁' hφ₂' (φ₁' := φ₁) (φ₂' := φ₂) (inv θ₁) (inv θ₂) = 𝟙 _ := by
@@ -523,7 +523,7 @@ theorem glueTotal_comp_glueTotal_inv (θ₁ : b₁.val ⟶ b₁'.val) (θ₂ : b
 include hφ₁' hφ₂' in
 /-- The morphism of total schemes glued from isomorphisms of the two restrictions is an
 isomorphism. -/
-theorem isIso_glueTotal (θ₁ : b₁.val ⟶ b₁'.val) (θ₂ : b₂.val ⟶ b₂'.val) [IsIso θ₁] [IsIso θ₂] :
+theorem isIso_glueTotal (θ₁ : b₁.1 ⟶ b₁'.1) (θ₂ : b₂.1 ⟶ b₂'.1) [IsIso θ₁] [IsIso θ₂] :
     IsIso (glueTotal x hx hφ₁ hφ₂ (φ₁' := φ₁') (φ₂' := φ₂') θ₁ θ₂) :=
   ⟨glueTotal x hx hφ₁' hφ₂' (φ₁' := φ₁) (φ₂' := φ₂) (inv θ₁) (inv θ₂),
     glueTotal_comp_glueTotal_inv x hx hφ₁ hφ₂ hφ₁' hφ₂' θ₁ θ₂,
@@ -534,38 +534,39 @@ omit [Field k] in
 morphism of families of curves lies over the morphism of targets. -/
 theorem underPost_isHomLift_of_isHomLift_right {U V : Under ((curvesProjectionOver B hZ).obj x)}
     {s : (Under.post (curvesProjectionOver B hZ)).Fiber U}
-    {t : (Under.post (curvesProjectionOver B hZ)).Fiber V} (g : U ⟶ V) (m : s.val ⟶ t.val)
+    {t : (Under.post (curvesProjectionOver B hZ)).Fiber V} (g : U ⟶ V) (m : s.1 ⟶ t.1)
     (hm : (curvesProjectionOver B hZ).IsHomLift g.right m.right) :
     (Under.post (curvesProjectionOver B hZ)).IsHomLift g m := by
-  refine IsHomLift.of_fac' (Under.post (curvesProjectionOver B hZ)) _ _ s.property t.property ?_
+  refine IsHomLift.of_fac' (Under.post (curvesProjectionOver B hZ)) _ _ s.2 t.2 ?_
   apply Under.UnderMorphism.ext
   have := hm
   simp only [Under.comp_right, Under.eqToHom_right, Under.post_map, Under.homMk_right]
   rw [IsHomLift.fac' (curvesProjectionOver B hZ) g.right m.right]
+  rfl
 
 include hφ₁ hφ₂ hφ₁' hφ₂' in
 /-- **Morphisms of lifts over `k[M × N]` are glued from their two restrictions.** -/
 theorem existsUnique_fiberHom (θ₁ : b₁ ⟶ b₁') (θ₂ : b₂ ⟶ b₂') :
-    ∃! θ : c ⟶ c', θ₁.val ≫ φ₁' = φ₁ ≫ θ.val ∧ θ₂.val ≫ φ₂' = φ₂ ≫ θ.val := by
+    ∃! θ : c ⟶ c', θ₁.1 ≫ φ₁' = φ₁ ≫ θ.1 ∧ θ₂.1 ≫ φ₂' = φ₂ ≫ θ.1 := by
   have hq := underPost_isFiberedInGroupoids (curvesProjectionOver B hZ)
     CurveDeformation.curvesProjectionOver_isFiberedInGroupoids x
-  have : IsIso θ₁.val := isIso_of_isHomLift_id_fibered _ hq θ₁.val θ₁.property
-  have : IsIso θ₂.val := isIso_of_isHomLift_id_fibered _ hq θ₂.val θ₂.property
-  set g := glueTotal x hx hφ₁ hφ₂ (φ₁' := φ₁') (φ₂' := φ₂') θ₁.val θ₂.val with hgdef
-  have : IsIso g := isIso_glueTotal x hx hφ₁ hφ₂ hφ₁' hφ₂' θ₁.val θ₂.val
+  have : IsIso θ₁.1 := isIso_of_isHomLift_id_fibered _ hq θ₁.1 θ₁.2
+  have : IsIso θ₂.1 := isIso_of_isHomLift_id_fibered _ hq θ₂.1 θ₂.2
+  set g := glueTotal x hx hφ₁ hφ₂ (φ₁' := φ₁') (φ₂' := φ₂') θ₁.1 θ₂.1 with hgdef
+  have : IsIso g := isIso_glueTotal x hx hφ₁ hφ₂ hφ₁' hφ₂' θ₁.1 θ₂.1
   have e₂ := lift_right_base x hx b₂
   have e₂' := lift_right_base x hx b₂'
   have e₁ := lift_right_base x hx b₁
   have e₁' := lift_right_base x hx b₁'
   have e₃ := lift_right_base x hx c
   have e₃' := lift_right_base x hx c'
-  have hθ₁b : θ₁.val.right.baseMap = eqToHom e₁ ≫ eqToHom e₁'.symm := baseMap_of_fiber_hom x hx θ₁
-  have hθ₂b : θ₂.val.right.baseMap = eqToHom e₂ ≫ eqToHom e₂'.symm := baseMap_of_fiber_hom x hx θ₂
+  have hθ₁b : θ₁.1.right.baseMap = eqToHom e₁ ≫ eqToHom e₁'.symm := baseMap_of_fiber_hom x hx θ₁
+  have hθ₂b : θ₂.1.right.baseMap = eqToHom e₂ ≫ eqToHom e₂'.symm := baseMap_of_fiber_hom x hx θ₂
   have hφ₁b := baseMap_right_fst x hx hφ₁ e₁ e₃
   have hφ₂b := baseMap_right_snd x hx hφ₂ e₂ e₃
   have hφ₁'b := baseMap_right_fst x hx hφ₁' e₁' e₃'
   have hφ₂'b := baseMap_right_snd x hx hφ₂' e₂' e₃'
-  let bm : c.val.right.base ⟶ c'.val.right.base := eqToHom (e₃.trans e₃'.symm)
+  let bm : c.1.right.base ⟶ c'.1.right.base := eqToHom (e₃.trans e₃'.symm)
   have hcomm : g ≫ (BigFppfOver.toScheme B integerBase hZ).map
       (CurveFamily.totalSiteToBase (isRepresentable_total_lift x hx c')) =
       (BigFppfOver.toScheme B integerBase hZ).map
@@ -595,53 +596,53 @@ theorem existsUnique_fiberHom (θ₁ : b₁ ⟶ b₁') (θ₂ : b₂ ⟶ b₂') 
   have hxr := isRepresentable_total x hx
   have hcr := isRepresentable_total_lift x hx c
   have hcr' := isRepresentable_total_lift x hx c'
-  let Θ : c.val.right ⟶ c'.val.right := CurveFamily.homOfToScheme hcr hcr' bm g hpb
+  let Θ : c.1.right ⟶ c'.1.right := CurveFamily.homOfToScheme hcr hcr' bm g hpb
   have hΘt : (BigFppfOver.toScheme B integerBase hZ).map
       (CurveFamily.totalSiteMap hcr' hcr Θ) = g := by
     rw [CurveFamily.totalSiteMap_homOfToScheme]
     rfl
   have hc₁ := Under.w φ₁
   have hc₁' := Under.w φ₁'
-  have hcb : c.val.hom.baseMap = eqToHom hx ≫ squareZeroArrow k B integerBase hZ toS hk _ ≫
+  have hcb : c.1.hom.baseMap = eqToHom hx ≫ squareZeroArrow k B integerBase hZ toS hk _ ≫
       eqToHom e₃.symm := baseMap_lift_hom x hx c
-  have hcb' : c'.val.hom.baseMap = eqToHom hx ≫ squareZeroArrow k B integerBase hZ toS hk _ ≫
+  have hcb' : c'.1.hom.baseMap = eqToHom hx ≫ squareZeroArrow k B integerBase hZ toS hk _ ≫
       eqToHom e₃'.symm := baseMap_lift_hom x hx c'
-  have hw : c.val.hom ≫ Θ = c'.val.hom := by
+  have hw : c.1.hom ≫ Θ = c'.1.hom := by
     apply CurveFamily.hom_ext_of_toScheme hxr hcr'
-    · change c.val.hom.baseMap ≫ bm = c'.val.hom.baseMap
+    · show c.1.hom.baseMap ≫ bm = c'.1.hom.baseMap
       rw [hcb, hcb']
-      change (eqToHom hx ≫ squareZeroArrow k B integerBase hZ toS hk _ ≫ eqToHom e₃.symm) ≫
+      show (eqToHom hx ≫ squareZeroArrow k B integerBase hZ toS hk _ ≫ eqToHom e₃.symm) ≫
         eqToHom (e₃.trans e₃'.symm) = _
       rw [Category.assoc, Category.assoc, eqToHom_trans]
     · rw [← toScheme_map_totalSiteMap_comp hxr hcr hcr', hΘt, ← hc₁,
         ← toScheme_map_totalSiteMap_comp hxr (isRepresentable_total_lift x hx b₁) hcr,
-        Category.assoc, hgdef, inr_glueTotal, ← hc₁', ← Under.w θ₁.val,
+        Category.assoc, hgdef, inr_glueTotal, ← hc₁', ← Under.w θ₁.1,
         toScheme_map_totalSiteMap_comp, toScheme_map_totalSiteMap_comp, Category.assoc]
   have hΘlift : (curvesProjectionOver B hZ).IsHomLift
       (Under.Hom.right (𝟙 (Under.mk (arrow x hx (siteModuleProd k B hk M N))))) Θ := by
     refine IsHomLift.of_fac' (curvesProjectionOver B hZ) _ Θ e₃ e₃' ?_
-    change eqToHom (e₃.trans e₃'.symm) = eqToHom e₃ ≫ 𝟙 _ ≫ eqToHom e₃'.symm
+    show eqToHom (e₃.trans e₃'.symm) = eqToHom e₃ ≫ 𝟙 _ ≫ eqToHom e₃'.symm
     simp
   let θ : c ⟶ c' := ⟨Under.homMk Θ hw, underPost_isHomLift_of_isHomLift_right x _ _ hΘlift⟩
-  have key₁ : θ₁.val ≫ φ₁' = φ₁ ≫ θ.val := by
+  have key₁ : θ₁.1 ≫ φ₁' = φ₁ ≫ θ.1 := by
     apply Under.UnderMorphism.ext
     apply CurveFamily.hom_ext_of_toScheme (isRepresentable_total_lift x hx b₁) hcr'
-    · change θ₁.val.right.baseMap ≫ φ₁'.right.baseMap = φ₁.right.baseMap ≫ bm
+    · show θ₁.1.right.baseMap ≫ φ₁'.right.baseMap = φ₁.right.baseMap ≫ bm
       rw [hθ₁b, hφ₁'b, hφ₁b]
       simp [bm]
-    · change (BigFppfOver.toScheme B integerBase hZ).map
-        (CurveFamily.totalSiteMap _ _ (θ₁.val.right ≫ φ₁'.right)) =
+    · show (BigFppfOver.toScheme B integerBase hZ).map
+        (CurveFamily.totalSiteMap _ _ (θ₁.1.right ≫ φ₁'.right)) =
         (BigFppfOver.toScheme B integerBase hZ).map (CurveFamily.totalSiteMap _ _ (φ₁.right ≫ Θ))
       rw [← toScheme_map_totalSiteMap_comp _ (isRepresentable_total_lift x hx b₁') hcr',
         ← toScheme_map_totalSiteMap_comp _ hcr hcr', hΘt, hgdef, inr_glueTotal]
-  have key₂ : θ₂.val ≫ φ₂' = φ₂ ≫ θ.val := by
+  have key₂ : θ₂.1 ≫ φ₂' = φ₂ ≫ θ.1 := by
     apply Under.UnderMorphism.ext
     apply CurveFamily.hom_ext_of_toScheme (isRepresentable_total_lift x hx b₂) hcr'
-    · change θ₂.val.right.baseMap ≫ φ₂'.right.baseMap = φ₂.right.baseMap ≫ bm
+    · show θ₂.1.right.baseMap ≫ φ₂'.right.baseMap = φ₂.right.baseMap ≫ bm
       rw [hθ₂b, hφ₂'b, hφ₂b]
       simp [bm]
-    · change (BigFppfOver.toScheme B integerBase hZ).map
-        (CurveFamily.totalSiteMap _ _ (θ₂.val.right ≫ φ₂'.right)) =
+    · show (BigFppfOver.toScheme B integerBase hZ).map
+        (CurveFamily.totalSiteMap _ _ (θ₂.1.right ≫ φ₂'.right)) =
         (BigFppfOver.toScheme B integerBase hZ).map (CurveFamily.totalSiteMap _ _ (φ₂.right ≫ Θ))
       rw [← toScheme_map_totalSiteMap_comp _ (isRepresentable_total_lift x hx b₂') hcr',
         ← toScheme_map_totalSiteMap_comp _ hcr hcr', hΘt, hgdef, inl_glueTotal]
@@ -650,8 +651,8 @@ theorem existsUnique_fiberHom (θ₁ : b₁ ⟶ b₁') (θ₂ : b₂ ⟶ b₂') 
   apply Under.UnderMorphism.ext
   apply CurveFamily.hom_ext_of_toScheme hcr hcr'
   · exact (baseMap_of_fiber_hom x hx θ').trans (eqToHom_trans _ _)
-  · change (BigFppfOver.toScheme B integerBase hZ).map
-      (CurveFamily.totalSiteMap hcr' hcr θ'.val.right) =
+  · show (BigFppfOver.toScheme B integerBase hZ).map
+      (CurveFamily.totalSiteMap hcr' hcr θ'.1.right) =
       (BigFppfOver.toScheme B integerBase hZ).map (CurveFamily.totalSiteMap hcr' hcr Θ)
     rw [hΘt]
     apply (isPushout_lift x hx hφ₁ hφ₂).hom_ext
@@ -664,9 +665,9 @@ end HomExtension
 
 /-- **Restriction of endomorphisms of a lift over `k[M × N]` to the two factors is bijective.** -/
 theorem fiberEndRestrict_pair_bijective {c : Lift x hx (siteModuleProd k B hk M N)}
-    {b₁ : Lift x hx M} {b₂ : Lift x hx N} {φ₁ : b₁.val ⟶ c.val}
+    {b₁ : Lift x hx M} {b₂ : Lift x hx N} {φ₁ : b₁.1 ⟶ c.1}
     (hφ₁ : (Under.post (curvesProjectionOver B hZ)).IsHomLift (baseFst x hx M N) φ₁)
-    {φ₂ : b₂.val ⟶ c.val}
+    {φ₂ : b₂.1 ⟶ c.1}
     (hφ₂ : (Under.post (curvesProjectionOver B hZ)).IsHomLift (baseSnd x hx M N) φ₂) :
     let hq := underPost_isFiberedInGroupoids (curvesProjectionOver B hZ)
       CurveDeformation.curvesProjectionOver_isFiberedInGroupoids x

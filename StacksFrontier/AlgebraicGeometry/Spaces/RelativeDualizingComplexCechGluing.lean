@@ -33,22 +33,18 @@ of the proof of Stacks 0E61.
   the restriction `ω|_{U_0} ≅ ω_0` is compatible with the descent isomorphism.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.additive_shiftFunctor_spaceDerivedCategory
-attribute [local instance] AlgebraicGeometry.Space.additive_toSpacesEtaleModules_2
-attribute [local instance]
-  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleRingedToposHom
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteColimits_toSpacesEtaleModules_2
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_toSpacesEtaleModules_2
-attribute [local instance] AlgebraicGeometry.Space.pretriangulated_spaceDerivedCategory
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Simplicial
 
 universe u
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+-- The universe-polymorphic sheafification instances of the cotangent complex (imported through
+-- the small-étale duality files) leave universe constraints of the spaces-étale sites stuck.
+attribute [-instance] CategoryTheory.Sheaf.hasSheafifyAddCommGrpCat
+  CategoryTheory.Sheaf.wEqualsLocallyBijectiveAddCommGrpCat
 
 namespace CategoryTheory.Functor
 
@@ -83,6 +79,7 @@ end CategoryTheory
 
 namespace AlgebraicGeometry.BigFppfSpaceSite
 
+attribute [local instance 5000] SheafOfModules.instAbelian
 -- No global `HasDerivedCategory` instance applies to modules on the small étale sites; at low
 -- priority the standard model chooses nothing where a global one exists.
 attribute [local instance low] HasDerivedCategory.standard
@@ -147,7 +144,7 @@ theorem exists_iso_smallEtaleDerivedModulePullback_cechOverPullback
           (op ⦋0⦌)))).obj K ≅
       (Space.toSpacesEtaleDerivedModules T.schemeSite S T.scheme_mem
         ((cechOverPullback b₀ f ⋙ Over.forget X).obj (op ⦋0⦌))).obj D₀.ω) :
-    ∃ ω : DerivedCategory (Space.Modules.{u, u} T.schemeSite S T.scheme_mem X.obj X.property),
+    ∃ ω : DerivedCategory (Space.Modules.{u, u} T.schemeSite S T.scheme_mem X.1 X.2),
       Space.QcohDerived T.schemeSite S T.scheme_mem X ω ∧
       ∃ (eω : (Space.toSpacesEtaleDerivedModules T.schemeSite S T.scheme_mem X).obj ω ≅ K)
         (ε : (Space.smallEtaleDerivedModulePullback T.schemeSite S T.scheme_mem
@@ -256,7 +253,7 @@ def cechOverSmallEtaleTransitionIso (i : Fin 2) :
 /-- `ι` turns the transition of the Čech nerve of `b₀` on the small étale sites into that of
 Stacks 0DLA/0DL9 on the spaces-étale sites, through `N_g : ι(Lg^*K) ≅ Lg^*(ιK)`. -/
 theorem cechOverSmallEtaleTransitionIso_comparison (hb₀ : etaleRepresentable T b₀) (i : Fin 2)
-    (M : DerivedCategory (Space.Modules.{u, u} T.schemeSite S T.scheme_mem Y.obj Y.property)) :
+    (M : DerivedCategory (Space.Modules.{u, u} T.schemeSite S T.scheme_mem Y.1 Y.2)) :
     letI := Space.spacesEtaleHasDerivedCategory T.schemeSite S T.scheme_mem Y
     letI := Space.spacesEtaleHasDerivedCategory T.schemeSite S T.scheme_mem
       ((cechOver b₀ ⋙ Over.forget Y).obj (op ⦋0⦌))
@@ -297,7 +294,7 @@ theorem cechOverSmallEtaleTransitionIso_comparison (hb₀ : etaleRepresentable T
 `ιM ⟶ ιN` (the conclusion of Stacks 0DL9 for the hypercovering `V ⟶ Y`). Then every
 `φ₀ : L b_0^* M ⟶ L b_0^* N` whose two pullbacks to `V_1` agree is `L b_0^* φ`. -/
 theorem exists_hom_smallEtaleDerivedModulePullback_cechOver_eq (hb₀ : etaleRepresentable T b₀)
-    (M N : DerivedCategory (Space.Modules.{u, u} T.schemeSite S T.scheme_mem Y.obj Y.property))
+    (M N : DerivedCategory (Space.Modules.{u, u} T.schemeSite S T.scheme_mem Y.1 Y.2))
     (hN : Space.QcohDerived T.schemeSite S T.scheme_mem Y N)
     (hdesc : ∀ ψ : (derivedPullback (X := Space.spacesEtaleRingedTopos T.schemeSite S T.scheme_mem
           ((cechOver b₀ ⋙ Over.forget Y).obj (op ⦋0⦌)))
@@ -391,7 +388,7 @@ theorem isLE_smallEtaleDerivedModulePullback_derivedModulePushforward_cechOver
     (D₀ : Space.RelativeDualizingComplex hZ (cechOverPullbackFst b₀ f (op ⦋0⦌))
       (isProper_cechOverPullbackFst b₀ f hf _) (isFlat_cechOverPullbackFst b₀ f hfl _)
       (isFinitePresentation_cechOverPullbackFst b₀ f hfp _))
-    (ω : DerivedCategory (Space.Modules.{u, u} T.schemeSite S T.scheme_mem X.obj X.property))
+    (ω : DerivedCategory (Space.Modules.{u, u} T.schemeSite S T.scheme_mem X.1 X.2))
     (hω : Space.QcohDerived T.schemeSite S T.scheme_mem X ω)
     (ε : (Space.smallEtaleDerivedModulePullback T.schemeSite S T.scheme_mem
       ((overAugmentation (cechOverPullback b₀ f)).app (op ⦋0⦌))).obj ω ≅ D₀.ω)
@@ -429,7 +426,7 @@ theorem hom_shift_eq_zero_derivedPullback_cechOver (hZ : T.schemeSite.Contains (
     (D₀ : Space.RelativeDualizingComplex hZ (cechOverPullbackFst b₀ f (op ⦋0⦌))
       (isProper_cechOverPullbackFst b₀ f hf _) (isFlat_cechOverPullbackFst b₀ f hfl _)
       (isFinitePresentation_cechOverPullbackFst b₀ f hfp _))
-    (ω : DerivedCategory (Space.Modules.{u, u} T.schemeSite S T.scheme_mem X.obj X.property))
+    (ω : DerivedCategory (Space.Modules.{u, u} T.schemeSite S T.scheme_mem X.1 X.2))
     (hω : Space.QcohDerived T.schemeSite S T.scheme_mem X ω)
     (ε : (Space.smallEtaleDerivedModulePullback T.schemeSite S T.scheme_mem
       ((overAugmentation (cechOverPullback b₀ f)).app (op ⦋0⦌))).obj ω ≅ D₀.ω)
@@ -445,7 +442,7 @@ theorem hom_shift_eq_zero_derivedPullback_cechOver (hZ : T.schemeSite.Contains (
         (Y := Space.spacesEtaleRingedTopos T.schemeSite S T.scheme_mem Y)
         (spacesEtaleRingedToposHom ((overAugmentation (cechOver b₀)).app (op n)))).obj
           ((Space.toSpacesEtaleDerivedModules T.schemeSite S T.scheme_mem Y).obj
-            (Space.derivedStructureSheaf T.schemeSite S T.scheme_mem Y.obj Y.property).obj))⟦i⟧) :
+            (Space.derivedStructureSheaf T.schemeSite S T.scheme_mem Y.1 Y.2).obj))⟦i⟧) :
     g = 0 := by
   let := Space.spacesEtaleHasDerivedCategory T.schemeSite S T.scheme_mem
     ((cechOver b₀ ⋙ Over.forget Y).obj (op n))
@@ -454,8 +451,7 @@ theorem hom_shift_eq_zero_derivedPullback_cechOver (hZ : T.schemeSite.Contains (
       ((overAugmentation (cechOver b₀)).app (op n))).obj
         ((Space.derivedModulePushforward T.schemeSite S T.scheme_mem f).obj ω)
   let B := (Space.derivedStructureSheaf T.schemeSite S T.scheme_mem
-    ((cechOver b₀ ⋙ Over.forget Y).obj (op n)).obj
-    ((cechOver b₀ ⋙ Over.forget Y).obj (op n)).property).obj
+    ((cechOver b₀ ⋙ Over.forget Y).obj (op n)).1 ((cechOver b₀ ⋙ Over.forget Y).obj (op n)).2).obj
   have : A.IsLE (1 - 1) :=
     isLE_smallEtaleDerivedModulePullback_derivedModulePushforward_cechOver b₀ f hZ hf hfl hfp D₀ ω
       hω ε n
@@ -469,11 +465,11 @@ theorem hom_shift_eq_zero_derivedPullback_cechOver (hZ : T.schemeSite.Contains (
       (B := T.schemeSite) (S := S) (hS := T.scheme_mem)
       ((overAugmentation (cechOver b₀)).app (op n))).symm ≪≫
     (smallEtaleDerivedModulePullbackCompToSpacesEtaleDerivedModulesIso T _ hbn.1).app
-      (Space.derivedStructureSheaf T.schemeSite S T.scheme_mem Y.obj Y.property).obj
+      (Space.derivedStructureSheaf T.schemeSite S T.scheme_mem Y.1 Y.2).obj
   exact ιn.eq_zero_of_hom_shift_eq_zero_of_surjective eA eB i
     (Space.bijective_toSpacesEtaleDerivedModules_map T.schemeSite S T.scheme_mem _ A (B⟦i⟧)
       (Space.qcohDerived_shift B i
-        (Space.derivedStructureSheaf T.schemeSite S T.scheme_mem _ _).property)).2
+        (Space.derivedStructureSheaf T.schemeSite S T.scheme_mem _ _).2)).2
     hA g
 /-- The augmentation `U_1 ⟶ X` of `n ↦ V_n ×_Y X` is étale and relatively representable when
 `b₀` is. -/
@@ -499,8 +495,7 @@ def cechOverPullbackSmallEtaleTransitionIso (i : Fin 2) :
 /-- `ι` turns the transitions of `n ↦ V_n ×_Y X` on the small étale sites into those of
 Stacks 0DLA on the spaces-étale sites, through `N_g : ι(Lg^*K) ≅ Lg^*(ιK)`. -/
 theorem cechOverPullbackSmallEtaleTransitionIso_comparison (hb₀ : etaleRepresentable T b₀)
-    (i : Fin 2) (M : DerivedCategory
-        (Space.Modules.{u, u} T.schemeSite S T.scheme_mem X.obj X.property)) :
+    (i : Fin 2) (M : DerivedCategory (Space.Modules.{u, u} T.schemeSite S T.scheme_mem X.1 X.2)) :
     letI := Space.spacesEtaleHasDerivedCategory T.schemeSite S T.scheme_mem X
     letI := Space.spacesEtaleHasDerivedCategory T.schemeSite S T.scheme_mem
       ((cechOverPullback b₀ f ⋙ Over.forget X).obj (op ⦋0⦌))
@@ -576,7 +571,7 @@ theorem cechOverPullbackSmallEtaleTransitionIso_inv_comp_map_comp
           (SimplexCategory.δ (0 : Fin 2))).inv.app K) ≫
         (derivedPullback (spacesEtaleRingedToposHom ((cechOverPullback b₀ f ⋙ Over.forget X).map
           (SimplexCategory.δ (0 : Fin 2)).op))).map e.hom)
-    (ω : DerivedCategory (Space.Modules.{u, u} T.schemeSite S T.scheme_mem X.obj X.property))
+    (ω : DerivedCategory (Space.Modules.{u, u} T.schemeSite S T.scheme_mem X.1 X.2))
     (eω : (Space.toSpacesEtaleDerivedModules T.schemeSite S T.scheme_mem X).obj ω ≅ K)
     (ε : (Space.smallEtaleDerivedModulePullback T.schemeSite S T.scheme_mem
       ((overAugmentation (cechOverPullback b₀ f)).app (op ⦋0⦌))).obj ω ≅ D₀.ω)

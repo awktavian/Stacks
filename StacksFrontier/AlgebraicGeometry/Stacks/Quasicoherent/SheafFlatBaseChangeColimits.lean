@@ -97,16 +97,16 @@ theorem isIso_sheafComparison_app_iff
       (etaleTopology_le_topology B))) :
     IsIso ((sheafComparison B E h S hS p hp φ).app F) ↔
       Presheaf.IsLocallyInjective
-          (SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x))
+          (SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x))
           ((PresheafOfModules.toPresheaf _).map
             (restrictModulePullbackComparisonUnivLE B E h S hS p hp φ (etaleTopology B)
               (etaleTopology_le_topology B) F.val)) ∧
         Presheaf.IsLocallySurjective
-          (SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x))
+          (SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x))
           ((PresheafOfModules.toPresheaf _).map
             (restrictModulePullbackComparisonUnivLE B E h S hS p hp φ (etaleTopology B)
               (etaleTopology_le_topology B) F.val)) := by
-  have : (SmallEtale.topology E (p.obj x).left.obj
+  have : (SmallEtale.topology E (p.obj x).left.1
       (contains_base B E h S hS p x)).WEqualsLocallyBijective AddCommGrpCat.{u} :=
     GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall _
   rw [← GrothendieckTopology.W_iff_isLocallyBijective, GrothendieckTopology.W_iff,
@@ -227,7 +227,7 @@ def isColimitMapCoconeFppfToEtaleModules {K : Type u} [Category.{u} K]
                 ((congrArg SheafOfModules.Hom.val (colimit.w (D ⋙ R) f)).trans
                   (Category.comp_id _).symm) } }
   have hc' : IsColimit (R.mapCocone c') := colimit.isColimit (D ⋙ R)
-  exact hc'.ofIsoColimit ((Cocone.functoriality D R).mapIso
+  exact hc'.ofIsoColimit ((Cocones.functoriality D R).mapIso
     (hc.uniqueUpToIso (isColimitOfReflects R hc'))).symm
 
 /-- **The fppf half of Stacks 0771, part (5).**  `LQCoh^fbc(𝒪_𝒳)` is closed under small colimits in

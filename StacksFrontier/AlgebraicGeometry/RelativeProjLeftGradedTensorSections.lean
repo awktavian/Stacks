@@ -136,7 +136,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 sections.** This is the canonical balanced family read at one index and one object of the
 site. -/
 noncomputable abbrev tmulAddHom (n : ℤ) (p : TensorIndex n) (X : Cᵒᵖ) :
-    (P.piece p.val.1).val.obj X →+ (N.piece p.val.2).val.obj X →+ (gradedTensor P N n).val.obj X :=
+    (P.piece p.1.1).val.obj X →+ (N.piece p.1.2).val.obj X →+ (gradedTensor P N n).val.obj X :=
   ((tmulBalanced P N n).app p).app X
 
 /-- **Local sections `x ⊗ y` of the relative tensor product with the same tensor index agree
@@ -145,9 +145,9 @@ determined by the index, so the conclusion is an equality once the degrees are s
 neither degree can be substituted before the indices are destructured, which is why the
 statement is heterogeneous. -/
 theorem tmul_heq_congr {n n' : ℤ} (p : TensorIndex n) (p' : TensorIndex n') (X : Cᵒᵖ)
-    {x : (P.piece p.val.1).val.obj X} {x' : (P.piece p'.val.1).val.obj X}
-    {y : (N.piece p.val.2).val.obj X} {y' : (N.piece p'.val.2).val.obj X}
-    (h₁ : p.val.1 = p'.val.1) (h₂ : p.val.2 = p'.val.2) (hx : x ≍ x') (hy : y ≍ y') :
+    {x : (P.piece p.1.1).val.obj X} {x' : (P.piece p'.1.1).val.obj X}
+    {y : (N.piece p.1.2).val.obj X} {y' : (N.piece p'.1.2).val.obj X}
+    (h₁ : p.1.1 = p'.1.1) (h₂ : p.1.2 = p'.1.2) (hx : x ≍ x') (hy : y ≍ y') :
     tmul P N n p X x y ≍ tmul P N n' p' X x' y' := by
   obtain ⟨⟨a, b⟩, hab⟩ := p
   obtain ⟨⟨a', b'⟩, hab'⟩ := p'
@@ -462,7 +462,8 @@ noncomputable def restrictTensorₛₗ (h : V ≤ W) :
   map_add' := map_add _
   map_smul' := by
     intro r z
-    induction z using TensorProduct.inductionOn with
+    induction z using TensorProduct.induction_on with
+    | zero => simp
     | tmul a b =>
         rw [TensorProduct.smul_tmul']
         change TensorProduct.liftAddHom _ _ ((r • a) ⊗ₜ[s.sectionRing W] b) = _
@@ -501,7 +502,8 @@ theorem sectionModuleRestrict_sectionTensorMap (h : V ≤ W)
     (z : sectionModule ℳ W ⊗[s.sectionRing W] sectionModule 𝒩 W) :
     sectionTensorMap ℳ 𝒩 V (restrictTensorₛₗ ℳ 𝒩 h z)
       = sectionModuleRestrict (s.leftGradedTensor ℳ 𝒩) h (sectionTensorMap ℳ 𝒩 W z) := by
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => simp
   | tmul a b => rw [restrictTensorₛₗ_tmul, sectionTensorMap_restrict]
   | add z z' hz hz' => rw [map_add, map_add, hz, hz', ← map_add, ← map_add]
 
@@ -553,29 +555,29 @@ by `Stacks.RelativeProj.Situation.sectionTensorMap`. -/
 @[ega "II 8.14.2" "special case"]
 noncomputable def moduleChartTensorMap (W : s.base.affineOpens) :
     letI := Stacks.AlgebraicGeometry.ProjSheafFunctoriality.tensorGrading_decomposition
-      (S := s.sectionRing W.val) (s.sectionRingGrading W.val)
-      (sectionModuleGrading ℳ W.val) (sectionModuleGrading 𝒩 W.val)
+      (S := s.sectionRing W.1) (s.sectionRingGrading W.1)
+      (sectionModuleGrading ℳ W.1) (sectionModuleGrading 𝒩 W.1)
     letI := Stacks.AlgebraicGeometry.ProjSheafFunctoriality.tensorGrading_gradedSMul
-      (S := s.sectionRing W.val) (s.sectionRingGrading W.val)
-      (sectionModuleGrading ℳ W.val) (sectionModuleGrading 𝒩 W.val)
+      (S := s.sectionRing W.1) (s.sectionRingGrading W.1)
+      (sectionModuleGrading ℳ W.1) (sectionModuleGrading 𝒩 W.1)
     (((Stacks.SheafOfModules.Tensor.sheafTensor
-        ⟨(((AlgebraicGeometry.Proj (s.sectionRingGrading W.val)).toRingedSpace)).presheaf,
-          (((AlgebraicGeometry.Proj (s.sectionRingGrading W.val)).toRingedSpace)).IsSheaf⟩).obj
+        ⟨(((AlgebraicGeometry.Proj (s.sectionRingGrading W.1)).toRingedSpace)).presheaf,
+          (((AlgebraicGeometry.Proj (s.sectionRingGrading W.1)).toRingedSpace)).IsSheaf⟩).obj
         ((moduleChart ℳ W))).obj ((moduleChart 𝒩 W))) ⟶
       moduleChart (s.leftGradedTensor ℳ 𝒩) W :=
   letI := Stacks.AlgebraicGeometry.ProjSheafFunctoriality.tensorGrading_decomposition
-    (S := s.sectionRing W.val) (s.sectionRingGrading W.val)
-    (sectionModuleGrading ℳ W.val) (sectionModuleGrading 𝒩 W.val)
+    (S := s.sectionRing W.1) (s.sectionRingGrading W.1)
+    (sectionModuleGrading ℳ W.1) (sectionModuleGrading 𝒩 W.1)
   letI := Stacks.AlgebraicGeometry.ProjSheafFunctoriality.tensorGrading_gradedSMul
-    (S := s.sectionRing W.val) (s.sectionRingGrading W.val)
-    (sectionModuleGrading ℳ W.val) (sectionModuleGrading 𝒩 W.val)
+    (S := s.sectionRing W.1) (s.sectionRingGrading W.1)
+    (sectionModuleGrading ℳ W.1) (sectionModuleGrading 𝒩 W.1)
   Stacks.AlgebraicGeometry.ProjSheafFunctoriality.associatedModuleSheafTensorMap
-      (s.sectionRingGrading W.val) (sectionModuleGrading ℳ W.val) (sectionModuleGrading 𝒩 W.val) ≫
+      (s.sectionRingGrading W.1) (sectionModuleGrading ℳ W.1) (sectionModuleGrading 𝒩 W.1) ≫
     Stacks.AlgebraicGeometry.ProjSheafFunctoriality.associatedModuleSheafMap
-      (s.sectionRingGrading W.val)
-      (tensorGrading (sectionModuleGrading ℳ W.val) (sectionModuleGrading 𝒩 W.val))
-      (sectionModuleGrading (s.leftGradedTensor ℳ 𝒩) W.val)
-      (sectionTensorMap ℳ 𝒩 W.val) (sectionTensorMap_mem_grading ℳ 𝒩 W.val)
+      (s.sectionRingGrading W.1)
+      (tensorGrading (sectionModuleGrading ℳ W.1) (sectionModuleGrading 𝒩 W.1))
+      (sectionModuleGrading (s.leftGradedTensor ℳ 𝒩) W.1)
+      (sectionTensorMap ℳ 𝒩 W.1) (sectionTensorMap_mem_grading ℳ 𝒩 W.1)
 
 /-! ### The comparison restricted to a chart
 

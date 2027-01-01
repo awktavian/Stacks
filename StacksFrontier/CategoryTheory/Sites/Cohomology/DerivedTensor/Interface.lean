@@ -20,8 +20,8 @@ does not import the existence proof.
 
 ## Main definitions
 
-* `AlgebraicGeometry.RingedSite.DerivedModules`: the unbounded derived category of the sheaves of
-  modules `AlgebraicGeometry.RingedSite.Modules` on a ringed site.
+* `AlgebraicGeometry.RingedSite.Modules`: the sheaves of modules on a ringed site.
+* `AlgebraicGeometry.RingedSite.DerivedModules`: their unbounded derived category.
 * `Stacks.SheafOfModules.DerivedTensorProduct`: a derived tensor bifunctor on
   `D(O)`, packaged with its two one-sided K-flat comparison isomorphisms, its canonical
   map to the ordinary total tensor product, the naturality of all three, and exactness in
@@ -77,7 +77,7 @@ on `Mod(O)`, the latter being the only thing in sight that needs `w = max u v`.
 `Stacks.DerivedTensor.RingedSite.DerivedTensorProduct` of
 `StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.OnARingedSite` has the same
 sixteen fields in the same order, at a *small* site with all four universes tied to one `u`
-and with K-flatness spelled `Stacks.SheafOfModules.KFlat` rather than
+and with K-flatness spelled `Stacks.SheafOfModules.KFlat.KFlat` rather than
 `Stacks.SheafOfModules.IsKFlat`. The structure here is the more general statement; the other is
 not a redundant copy of it, because the narrowing there is what makes K-flat resolutions exist
 (`Stacks.SheafOfModules.KFlatResolution.exists_kFlatResolution`, which needs the ring universe
@@ -86,6 +86,12 @@ constructible at all. The two are distinct Lean types parameterised differently 
 `RingedSite` here, a bare sheaf of commutative rings there — so collapsing them rewrites the
 statement of every declaration mentioning either, over a hundred modules for this one and about
 thirty for the other. Recorded, not merged.
+
+The `HasMapBifunctor` hypothesis and the total complexes of maps in the fields are spelled with
+`HomologicalComplex.HasMapBifunctorReg` and `HomologicalComplex.mapBifunctorMapReg`, the copies
+of Mathlib's `abbrev`s with regular kernel reducibility hints, as `tensorComplex` and
+`Stacks.SheafOfModules.IsKFlat` are. The kernel then compares the differently spelled total
+complexes in the field types argument by argument instead of evaluating `sheafTensor`.
 
 ## References
 
@@ -100,6 +106,10 @@ open CategoryTheory CategoryTheory.Limits
 universe u v w d
 
 namespace AlgebraicGeometry.RingedSite
+
+/-- The category of sheaves of modules over the structure sheaf of a ringed site. -/
+abbrev Modules (X : RingedSite.{u, v, w}) :=
+  SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, w} X.O)
 
 /-- The unbounded derived category of sheaves of modules on a ringed site. -/
 abbrev DerivedModules (X : RingedSite.{u, v, w})
@@ -122,13 +132,13 @@ variable
   [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} X.O).Additive]
   [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} X.O).obj M).Additive]
   [∀ (K L : CochainComplex (Modules.{u, v, w} X) ℤ),
-    HomologicalComplex.HasMapBifunctor K L (Stacks.SheafOfModules.Tensor.sheafTensor X.O)
+    HomologicalComplex.HasMapBifunctorReg K L (Stacks.SheafOfModules.Tensor.sheafTensor X.O)
       (ComplexShape.up ℤ)]
 
 -- The four naturality fields are the whole elaboration cost of this structure (the
 -- `commShift`/`exact` block is negligible): each forces the type of
--- `Q.map (mapBifunctorMap f g (sheafTensor X.O) _)` to be unified with the codomain of
--- `toTensor`, i.e. `mapBifunctor K L (sheafTensor X.O) _` with
+-- `Q.map (mapBifunctorMapReg f g (sheafTensor X.O) _)` to be unified with the codomain of
+-- `toTensor`, i.e. `mapBifunctorReg K L (sheafTensor X.O) _` with
 -- `((tensorComplex X.O).obj K).obj L`, which descends through `sheafTensor` into
 -- `SheafOfModules.forget` and the sectionwise tensor product. Keeping `sheafTensor`
 -- opaque does not help: it makes the unification fail outright rather than cost less, so
@@ -159,7 +169,7 @@ structure DerivedTensorProduct where
         (comparison K' L' hK' hL').hom =
       (comparison K L hK hL).hom ≫
         DerivedCategory.Q.map
-          (HomologicalComplex.mapBifunctorMap f g
+          (HomologicalComplex.mapBifunctorMapReg f g
             (Stacks.SheafOfModules.Tensor.sheafTensor X.O) (ComplexShape.up ℤ))
   /-- A K-flat right factor computes the tensor product with any left complex. -/
   comparisonRight (K L : CochainComplex (Modules.{u, v, w} X) ℤ)
@@ -176,7 +186,7 @@ structure DerivedTensorProduct where
         (comparisonRight K' L' hL').hom =
       (comparisonRight K L hL).hom ≫
         DerivedCategory.Q.map
-          (HomologicalComplex.mapBifunctorMap f g
+          (HomologicalComplex.mapBifunctorMapReg f g
             (Stacks.SheafOfModules.Tensor.sheafTensor X.O) (ComplexShape.up ℤ))
   /-- On two K-flat complexes the right comparison is the existing comparison. -/
   comparisonRight_eq_comparison
@@ -198,7 +208,7 @@ structure DerivedTensorProduct where
         (comparisonLeft K' L' hK').hom =
       (comparisonLeft K L hK).hom ≫
         DerivedCategory.Q.map
-          (HomologicalComplex.mapBifunctorMap f g
+          (HomologicalComplex.mapBifunctorMapReg f g
             (Stacks.SheafOfModules.Tensor.sheafTensor X.O) (ComplexShape.up ℤ))
   /-- On two K-flat complexes the left comparison is the existing comparison. -/
   comparisonLeft_eq_comparison
@@ -220,7 +230,7 @@ structure DerivedTensorProduct where
         toTensor K' L' =
       toTensor K L ≫
         DerivedCategory.Q.map
-          (HomologicalComplex.mapBifunctorMap f g
+          (HomologicalComplex.mapBifunctorMapReg f g
             (Stacks.SheafOfModules.Tensor.sheafTensor X.O) (ComplexShape.up ℤ))
   /-- If the right factor is K-flat, the canonical map is the right K-flat
   comparison isomorphism. -/
@@ -304,7 +314,7 @@ theorem toTensor_comp_augmentations
         T.toTensor K L =
       (T.comparison P Q hP hQ).hom ≫
         DerivedCategory.Q.map
-          (HomologicalComplex.mapBifunctorMap p q
+          (HomologicalComplex.mapBifunctorMapReg p q
             (Stacks.SheafOfModules.Tensor.sheafTensor X.O) (ComplexShape.up ℤ)) := by
   rw [T.toTensor_naturality p q, T.toTensor_eq_comparison P Q hP hQ]
 
@@ -319,7 +329,7 @@ theorem toTensor_eq_of_resolutions
         inv ((T.tensor.map (DerivedCategory.Q.map p)).app (DerivedCategory.Q.obj Q)) ≫
         (T.comparison P Q hP hQ).hom ≫
         DerivedCategory.Q.map
-          (HomologicalComplex.mapBifunctorMap p q
+          (HomologicalComplex.mapBifunctorMapReg p q
             (Stacks.SheafOfModules.Tensor.sheafTensor X.O) (ComplexShape.up ℤ)) :=
   (IsIso.eq_inv_comp _).2 ((IsIso.eq_inv_comp _).2 (T.toTensor_comp_augmentations p q hP hQ))
 
@@ -333,7 +343,7 @@ theorem comparisonRight_comp_augmentation
         (T.comparisonRight K L hL).hom =
       (T.comparison P L hP hL).hom ≫
         DerivedCategory.Q.map
-          (HomologicalComplex.mapBifunctorMap p (𝟙 L)
+          (HomologicalComplex.mapBifunctorMapReg p (𝟙 L)
             (Stacks.SheafOfModules.Tensor.sheafTensor X.O) (ComplexShape.up ℤ)) := by
   simpa only [(DerivedCategory.Q (C := Modules.{u, v, w} X)).map_id L,
     (T.tensor.obj (DerivedCategory.Q.obj K)).map_id (DerivedCategory.Q.obj L),
@@ -350,7 +360,7 @@ theorem comparisonLeft_comp_augmentation
         (T.comparisonLeft K L hK).hom =
       (T.comparison K P hK hP).hom ≫
         DerivedCategory.Q.map
-          (HomologicalComplex.mapBifunctorMap (𝟙 K) p
+          (HomologicalComplex.mapBifunctorMapReg (𝟙 K) p
             (Stacks.SheafOfModules.Tensor.sheafTensor X.O) (ComplexShape.up ℤ)) := by
   simpa only [(DerivedCategory.Q (C := Modules.{u, v, w} X)).map_id K,
     T.tensor.map_id (DerivedCategory.Q.obj K), NatTrans.id_app, Category.id_comp,
@@ -367,7 +377,7 @@ theorem comparisonRight_eq_of_resolution
       inv ((T.tensor.map (DerivedCategory.Q.map p)).app (DerivedCategory.Q.obj L)) ≫
         (T.comparison P L hP hL).hom ≫
         DerivedCategory.Q.map
-          (HomologicalComplex.mapBifunctorMap p (𝟙 L)
+          (HomologicalComplex.mapBifunctorMapReg p (𝟙 L)
             (Stacks.SheafOfModules.Tensor.sheafTensor X.O) (ComplexShape.up ℤ)) :=
   (IsIso.eq_inv_comp _).2 (T.comparisonRight_comp_augmentation p hP hL)
 
@@ -381,7 +391,7 @@ theorem comparisonLeft_eq_of_resolution
       inv ((T.tensor.obj (DerivedCategory.Q.obj K)).map (DerivedCategory.Q.map p)) ≫
         (T.comparison K P hK hP).hom ≫
         DerivedCategory.Q.map
-          (HomologicalComplex.mapBifunctorMap (𝟙 K) p
+          (HomologicalComplex.mapBifunctorMapReg (𝟙 K) p
             (Stacks.SheafOfModules.Tensor.sheafTensor X.O) (ComplexShape.up ℤ)) :=
   (IsIso.eq_inv_comp _).2 (T.comparisonLeft_comp_augmentation p hK hP)
 
@@ -394,7 +404,7 @@ variable {Y : AlgebraicGeometry.RingedSite.{u, v, w}}
   [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} Y.O).Additive]
   [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} Y.O).obj M).Additive]
   [∀ (K L : CochainComplex (Modules.{u, v, w} Y) ℤ),
-    HomologicalComplex.HasMapBifunctor K L (Stacks.SheafOfModules.Tensor.sheafTensor Y.O)
+    HomologicalComplex.HasMapBifunctorReg K L (Stacks.SheafOfModules.Tensor.sheafTensor Y.O)
       (ComplexShape.up ℤ)]
 
 /-- **The structure sheaf in degree zero is a unit for the derived tensor product**:

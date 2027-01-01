@@ -92,7 +92,7 @@ theorem quotIncl_comp_systemMap {E : SheafOfModules.{u} X.ringCatSheaf} [E.IsQua
   refine (pushforwardAlgebraMap_comp (symQuotientOverMap E E g J J' h)
     (quotIncl E J)).symm.trans (congrArg (fun t => pushforwardAlgebraMap t) ?_)
   refine Over.OverMorphism.ext ?_
-  change (symQuotientOverMap E E g J J' h).left ≫ J.subschemeι = J'.subschemeι
+  show (symQuotientOverMap E E g J J' h).left ≫ J.subschemeι = J'.subschemeι
   refine (symQuotientOverMap_left_subschemeι E E g J J' h).trans ?_
   subst hg
   rw [Scheme.Modules.vectorBundleMap_id, Over.id_left]
@@ -105,16 +105,6 @@ theorem injective_iso_right_app {A B : X.QuasicoherentAlgebra} (e : A ≅ B) (U 
   injective_of_comp_eq_id _ (e.inv.right.hom.app (op U))
     (congrArg (fun k : A ⟶ A => k.right.hom.app (op U)) e.hom_inv_id)
 
-/-- A morphism `c = g ≫ h` of algebra sheaves after `f`, read on the sections over an open `U`
-at an element `z`: when `f ≫ g = p`, it is `h` after `p`. -/
-theorem comp_app_apply_eq_of_eq_comp {A B C D : Stacks.RelativeSpec.AlgebraSheaf X} {f : A ⟶ B}
-    {c : B ⟶ C} {g : B ⟶ D} {h : D ⟶ C} {p : A ⟶ D} (hc : c = g ≫ h) (hp : f ≫ g = p)
-    (U : X.Opens) (z : A.right.obj.obj (op U)) :
-    (c.right.hom.app (op U)).hom ((f.right.hom.app (op U)).hom z) =
-      (h.right.hom.app (op U)).hom ((p.right.hom.app (op U)).hom z) := by
-  subst hc hp
-  rfl
-
 /-! ### Eventual injectivity -/
 
 variable (𝒜 : X.QuasicoherentAlgebra) [Stacks.RelativeSpec.AlgebraSheaf.IsQuasicoherent 𝒜]
@@ -122,15 +112,6 @@ variable (𝒜 : X.QuasicoherentAlgebra) [Stacks.RelativeSpec.AlgebraSheaf.IsQua
   [∀ i, (D.obj i).IsQuasicoherent]
   (φ : D ⟶ (Functor.const I).obj
     (Scheme.QuasicoherentAlgebra.underlyingModule 𝒜 : SheafOfModules.{u} X.ringCatSheaf))
-
-/-- The component of the cocone at an index, for the projections `pᵢ` and the identification
-`relativeSpecOverIso 𝒜`, unfolded: the factorisation of `pᵢ` through `𝐙(ℐ)` followed by that
-identification. -/
-theorem coconeApp_proj (a : Index (proj 𝒜 φ)) :
-    coconeApp (proj 𝒜 φ) 𝒜 (relativeSpecOverIso 𝒜) a =
-      quotientAlgebraLift (D.obj a.idx) a.ideal (proj 𝒜 φ a.idx) a.le_ker ≫
-        (relativeSpecOverIso 𝒜).hom :=
-  rfl
 
 /-- The two lifts of two sections of a quotient with the same image in `𝒜` have the same image
 under the projection to the vector bundle. -/
@@ -146,8 +127,17 @@ theorem pushforwardAlgebraMap_proj_eq (U : X.Opens) (a : Index (proj 𝒜 φ))
       (quotIncl (D.obj a.idx) a.ideal)).right.hom.app (op U)).hom y' = y) :
     ((pushforwardAlgebraMap (proj 𝒜 φ a.idx)).right.hom.app (op U)).hom x' =
       ((pushforwardAlgebraMap (proj 𝒜 φ a.idx)).right.hom.app (op U)).hom y' := by
-  have hev := comp_app_apply_eq_of_eq_comp (coconeApp_proj 𝒜 φ a)
-    (quotIncl_comp_quotientAlgebraLift (D.obj a.idx) a.ideal (proj 𝒜 φ a.idx) a.le_ker) U
+  have hmor : pushforwardAlgebraMap (quotIncl (D.obj a.idx) a.ideal) ≫
+      coconeApp (proj 𝒜 φ) 𝒜 (relativeSpecOverIso 𝒜) a =
+      pushforwardAlgebraMap (proj 𝒜 φ a.idx) ≫ (relativeSpecOverIso 𝒜).hom :=
+    (Category.assoc _ _ _).symm.trans
+      (congrArg (fun t => t ≫ (relativeSpecOverIso 𝒜).hom)
+        (quotIncl_comp_quotientAlgebraLift (D.obj a.idx) a.ideal (proj 𝒜 φ a.idx) a.le_ker))
+  have hev : ∀ z, ((coconeApp (proj 𝒜 φ) 𝒜 (relativeSpecOverIso 𝒜) a).right.hom.app (op U)).hom
+        (((pushforwardAlgebraMap (quotIncl (D.obj a.idx) a.ideal)).right.hom.app (op U)).hom z) =
+      ((relativeSpecOverIso 𝒜).hom.right.hom.app (op U)).hom
+        (((pushforwardAlgebraMap (proj 𝒜 φ a.idx)).right.hom.app (op U)).hom z) :=
+    fun z => congrArg (fun k => (k.right.hom.app (op U)).hom z) hmor
   refine injective_iso_right_app (relativeSpecOverIso 𝒜) U ?_
   refine (hev x').symm.trans (Eq.trans ?_ (hev y'))
   exact (congrArg (fun z =>

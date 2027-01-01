@@ -89,19 +89,19 @@ section Diagonal
 `(U(1), T(1), δ(1))` as a product of `(U, T, δ)` with itself, the morphism
 `(U, T, δ) ⟶ (U(1), T(1), δ(1))` whose composites with the two projections are the identity. -/
 def selfProductDiagonal (h : IsLimit (BinaryFan.mk p₀ p₁)) : A ⟶ P :=
-  (BinaryFan.IsLimit.lift' h (𝟙 A) (𝟙 A)).val
+  (BinaryFan.IsLimit.lift' h (𝟙 A) (𝟙 A)).1
 
 /-- The diagonal followed by the first projection is the identity. -/
 @[simp]
 theorem selfProductDiagonal_fst (h : IsLimit (BinaryFan.mk p₀ p₁)) :
     selfProductDiagonal h ≫ p₀ = 𝟙 A :=
-  (BinaryFan.IsLimit.lift' h (𝟙 A) (𝟙 A)).property.1
+  (BinaryFan.IsLimit.lift' h (𝟙 A) (𝟙 A)).2.1
 
 /-- The diagonal followed by the second projection is the identity. -/
 @[simp]
 theorem selfProductDiagonal_snd (h : IsLimit (BinaryFan.mk p₀ p₁)) :
     selfProductDiagonal h ≫ p₁ = 𝟙 A :=
-  (BinaryFan.IsLimit.lift' h (𝟙 A) (𝟙 A)).property.2
+  (BinaryFan.IsLimit.lift' h (𝟙 A) (𝟙 A)).2.2
 
 /-- The ambient component `Δ : T ⟶ T(1)` of the diagonal of a self-product, as a morphism of
 divided power schemes. -/
@@ -161,13 +161,13 @@ theorem selfProductDiagonal_comp_sourceHom [IsOpenImmersion A.toX]
     refine hL.hom_ext ?_
     rintro ⟨j⟩
     cases j
-    · change (forget S).map (p₀ ≫ selfProductDiagonal h) ≫ (forget S).map p₀ = _
+    · show (forget S).map (p₀ ≫ selfProductDiagonal h) ≫ (forget S).map p₀ = _
       rw [← Functor.map_comp, Category.assoc, selfProductDiagonal_fst, Category.comp_id]
-      change _ = (forget S).map (𝟙 P) ≫ (forget S).map p₀
+      show _ = (forget S).map (𝟙 P) ≫ (forget S).map p₀
       rw [← Functor.map_comp, Category.id_comp]
-    · change (forget S).map (p₀ ≫ selfProductDiagonal h) ≫ (forget S).map p₁ = _
+    · show (forget S).map (p₀ ≫ selfProductDiagonal h) ≫ (forget S).map p₁ = _
       rw [← Functor.map_comp, Category.assoc, selfProductDiagonal_snd, Category.comp_id]
-      change _ = (forget S).map (𝟙 P) ≫ (forget S).map p₁
+      show _ = (forget S).map (𝟙 P) ≫ (forget S).map p₁
       rw [← Functor.map_comp, Category.id_comp]
       exact forget_map_eq_of_isOpenImmersion p₀ p₁
   simpa using congrArg (fun k => k.left) key
@@ -250,19 +250,19 @@ theorem ZariskiOpen.hom_ext {Y Z : ZariskiOpen S} (f g : Y ⟶ Z) : f = g := by
 fan presenting `(U(1), T(1), δ(1))` as a product of `(U, T, δ)` with itself, the morphism
 `(U, T, δ) ⟶ (U(1), T(1), δ(1))` whose composites with the two projections are the identity. -/
 def smallSelfProductDiagonal (h : IsLimit (BinaryFan.mk pr₀ pr₁)) : B ⟶ D :=
-  (BinaryFan.IsLimit.lift' h (𝟙 B) (𝟙 B)).val
+  (BinaryFan.IsLimit.lift' h (𝟙 B) (𝟙 B)).1
 
 /-- The diagonal followed by the first projection is the identity, in `Cris(X/S)`. -/
 @[simp]
 theorem smallSelfProductDiagonal_fst (h : IsLimit (BinaryFan.mk pr₀ pr₁)) :
     smallSelfProductDiagonal h ≫ pr₀ = 𝟙 B :=
-  (BinaryFan.IsLimit.lift' h (𝟙 B) (𝟙 B)).property.1
+  (BinaryFan.IsLimit.lift' h (𝟙 B) (𝟙 B)).2.1
 
 /-- The diagonal followed by the second projection is the identity, in `Cris(X/S)`. -/
 @[simp]
 theorem smallSelfProductDiagonal_snd (h : IsLimit (BinaryFan.mk pr₀ pr₁)) :
     smallSelfProductDiagonal h ≫ pr₁ = 𝟙 B :=
-  (BinaryFan.IsLimit.lift' h (𝟙 B) (𝟙 B)).property.2
+  (BinaryFan.IsLimit.lift' h (𝟙 B) (𝟙 B)).2.2
 
 /-- **`U(1) = U` for a self-product taken in the small crystalline site**: the component of the
 diagonal on thickened schemes is an isomorphism. -/

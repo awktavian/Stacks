@@ -2,7 +2,6 @@ module
 
 public import StacksFrontier.CategoryTheory.Sites.GlobalSections.ModuleCohomologyComparisonDef
 import all StacksFrontier.CategoryTheory.Sites.GlobalSections.ModuleCohomologyComparison
-public import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 
 /-!
 # Stacks 03FD for global sections at independent site, ring and coefficient universes
@@ -60,7 +59,8 @@ public def tensorPresheafRestrict (F : Dᵒᵖ ⥤ Ab.{max u t}) {X Y : Dᵒᵖ}
     (F.map f).hom.toIntLinearMap
   map_add' := map_add _
   map_smul' r x := by
-    induction x using TensorProduct.inductionOn with
+    induction x using TensorProduct.induction_on with
+    | zero => simp
     | add x y hx hy => simp only [smul_add, map_add, hx, hy]
     | tmul a x => simp [TensorProduct.smul_tmul', smul_eq_mul]
 
@@ -150,7 +150,7 @@ public lemma tensorPresheafUnit_comp_lift {F : Dᵒᵖ ⥤ Ab.{max u t}}
     tensorPresheafUnit R F ≫ (PresheafOfModules.toPresheaf R).map
       (tensorPresheafLift R f) = f := by
   ext X x
-  change (tensorPresheafLift R f).app X (1 ⊗ₜ[ℤ] x) = f.app X x
+  show (tensorPresheafLift R f).app X (1 ⊗ₜ[ℤ] x) = f.app X x
   rw [tensorPresheafLift_app_tmul, one_smul]
 
 /-- The canonical map into extension of scalars is natural in the abelian presheaf. -/
@@ -252,18 +252,6 @@ local instance toSheaf_preservesFiniteColimits (R : Sheaf J RingCat.{r}) :
 
 end SiteGeneral
 
-universe s
-
-/-- The functor of sections over `U` on abelian sheaves is additive. -/
-local instance {C : Type u} [Category.{v} C] (J : GrothendieckTopology C) (U : C) :
-    ((sheafSections J Ab.{s}).obj (op U)).Additive where
-  map_add := by intros; rfl
-
-/-- The functor of sections over `U` on abelian sheaves preserves finite limits. -/
-local instance {C : Type u} [Category.{v} C] (J : GrothendieckTopology C) (U : C) :
-    PreservesFiniteLimits ((sheafSections J Ab.{s}).obj (op U)) :=
-  preservesFiniteLimits_of_natIso (sheafSectionsNatIsoEvaluation J Ab.{s}).symm
-
 section SiteTensor
 
 variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
@@ -327,6 +315,15 @@ public lemma ext_eq_zero_of_isTorsionFree
     ∀ U, Module.IsTorsionFree ℤ (F.obj.obj U)) (fun f _ hG ↦ isTorsionFree_of_mono J f hG)
     (exists_isTorsionFree_epi J) ((SheafOfModules.toSheaf R).obj I)
     (ext_one_eq_zero_of_extension _ _ (exists_extension_of_isTorsionFree.{m} J R I)) n X hX e
+
+/-- The functor of sections over `U` on abelian sheaves is additive. -/
+local instance (U : C) : ((sheafSections J Ab.{max u r m}).obj (op U)).Additive where
+  map_add := by intros; rfl
+
+/-- The functor of sections over `U` on abelian sheaves preserves finite limits. -/
+local instance (U : C) :
+    PreservesFiniteLimits ((sheafSections J Ab.{max u r m}).obj (op U)) :=
+  preservesFiniteLimits_of_natIso (sheafSectionsNatIsoEvaluation J Ab.{max u r m}).symm
 
 omit [HasExt.{max u r m} (Sheaf J Ab.{max u r m})]
   [HasInjectiveResolutions (Sheaf J Ab.{max u r m})] in
@@ -399,7 +396,7 @@ public lemma tensorSheafHomIso_naturality (R : Sheaf J RingCat.{r})
   ext element
   change ((PresheafOfModules.sheafification (𝟙 R.obj)).obj (tensorPresheaf R.obj P') ⟶ M)
     at element
-  change ((sheafificationAdjunction J Ab.{max u r m}).homEquiv P
+  show ((sheafificationAdjunction J Ab.{max u r m}).homEquiv P
         ((SheafOfModules.toSheaf R).obj M)).symm
         ((tensorPresheafHomAddEquiv R.obj P
           ((SheafOfModules.forget R ⋙ PresheafOfModules.restrictScalars (𝟙 R.obj)).obj M))
@@ -448,31 +445,25 @@ private theorem represented_succ_comparison (R : Sheaf J RingCat.{r})
   exact ext_eq_zero_of_isTorsionFree.{m} J R injectiveObject _
     (isTorsionFree_sheafify J P hP) index extension
 
-end SiteTensor
-
-section Representation
-
-variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C) [HasSheafify J Ab.{max u m}]
-
 /-- Global sections of abelian sheaves are corepresented by the constant sheaf on `ℤ`. -/
 public def globalSectionsRepresentation :
-    Sheaf.Γ J Ab.{max u m} ≅ preadditiveCoyoneda.obj
-      (op ((constantSheaf J Ab.{max u m}).obj (AddCommGrpCat.of (ULift.{max u m} ℤ)))) := by
+    Sheaf.Γ J Ab.{max u r m} ≅ preadditiveCoyoneda.obj
+      (op ((constantSheaf J Ab.{max u r m}).obj (AddCommGrpCat.of (ULift.{max u r m} ℤ)))) := by
   refine (NatIso.ofComponents (fun F ↦
-    (((constantSheafΓAdj J Ab.{max u m}).homAddEquiv
-      (AddCommGrpCat.of (ULift.{max u m} ℤ)) F).trans
+    (((constantSheafΓAdj J Ab.{max u r m}).homAddEquiv
+      (AddCommGrpCat.of (ULift.{max u r m} ℤ)) F).trans
       (AddCommGrpCat.uliftZMultiplesAddEquiv _)).toAddCommGrpIso) ?_).symm
   intro F G map
   ext element
-  change ((constantSheaf J Ab.{max u m}).obj (AddCommGrpCat.of (ULift.{max u m} ℤ)) ⟶ F)
+  change ((constantSheaf J Ab.{max u r m}).obj (AddCommGrpCat.of (ULift.{max u r m} ℤ)) ⟶ F)
     at element
-  change ((constantSheafΓAdj J Ab.{max u m}).homEquiv _ G (element ≫ map)) (ULift.up (1 : ℤ)) =
-    ((Sheaf.Γ J Ab.{max u m}).map map)
-      (((constantSheafΓAdj J Ab.{max u m}).homEquiv _ F element) (ULift.up (1 : ℤ)))
+  change ((constantSheafΓAdj J Ab.{max u r m}).homEquiv _ G (element ≫ map)) (ULift.up (1 : ℤ)) =
+    ((Sheaf.Γ J Ab.{max u r m}).map map)
+      (((constantSheafΓAdj J Ab.{max u r m}).homEquiv _ F element) (ULift.up (1 : ℤ)))
   rw [Adjunction.homEquiv_naturality_right]
   rfl
 
-end Representation
+end SiteTensor
 
 section SiteGlobal
 
@@ -492,7 +483,7 @@ def globalSectionsComparisonIso (n : ℕ) :
     (SheafOfModules.toSheaf.{max u r m} R ⋙ Sheaf.Γ J Ab.{max u r m}).rightDerived n ≅
       SheafOfModules.toSheaf.{max u r m} R ⋙ (Sheaf.Γ J Ab.{max u r m}).rightDerived n :=
   comparisonIso (SheafOfModules.toSheaf.{max u r m} R) (Sheaf.Γ J Ab.{max u r m}) _
-    (globalSectionsRepresentation.{max m r, u, v} J)
+    (globalSectionsRepresentation.{m, r, u, v} J)
     ((PresheafOfModules.sheafification (𝟙 R.obj)).obj
       (tensorPresheaf.{max u m} R.obj
         ((Functor.const Cᵒᵖ).obj (AddCommGrpCat.of (ULift.{max u r m} ℤ)))))

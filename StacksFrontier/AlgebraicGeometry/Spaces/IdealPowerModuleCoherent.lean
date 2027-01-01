@@ -102,7 +102,7 @@ theorem sum_comb_mul {Rr : Type*} [Semiring Rr] (hcomm : ∀ a b : Rr, a * b = b
 section General
 
 variable {C : Type u₁} [Category.{v₁} C] {J : GrothendieckTopology C}
-  {O : Sheaf J CommRingCat.{u}}
+  [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] {O : Sheaf J CommRingCat.{u}}
 
 /-! ### Sections of a submodule -/
 
@@ -126,6 +126,7 @@ variable {M : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf O)}
 
 /-! ### The largest submodule -/
 
+omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
 /-- **The largest submodule of a module of finite type is of finite type.** -/
 theorem isFiniteType_top (h : PresheafOfModules.IsFiniteType J M.val) :
     PresheafOfModules.IsFiniteType J (⊤ : M.Submodule).toPresheafOfModules := by
@@ -137,6 +138,7 @@ theorem isFiniteType_top (h : PresheafOfModules.IsFiniteType J M.val) :
 
 /-! ### The product of a sheaf of ideals with a submodule -/
 
+omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
 /-- **A section of the objectwise product `I(Y) · K(Y)` is, locally, a combination of the
 products of a generating family of `I` with a generating family of `K`.** -/
 theorem exists_comb_of_mem_ringSectionIdeal_smul (I : IdealSubsheaf O) (K : M.Submodule)
@@ -215,10 +217,10 @@ theorem isFiniteType_idealSmul (I : IdealSubsheaf O) (K : M.Submodule)
         submoduleVal K.toSubmodule (op W) (K.toPresheafOfModules.restrictₛₗ β.op
             (z₀ (finProdFinEquiv.symm x).2)),
         smul_mem_idealSmul I
-          (I.toPresheafOfModules.restrictₛₗ α.op (a₀ (finProdFinEquiv.symm x).1)).property
-          (K.toPresheafOfModules.restrictₛₗ β.op (z₀ (finProdFinEquiv.symm x).2)).property⟩, ?_⟩
+          (I.toPresheafOfModules.restrictₛₗ α.op (a₀ (finProdFinEquiv.symm x).1)).2
+          (K.toPresheafOfModules.restrictₛₗ β.op (z₀ (finProdFinEquiv.symm x).2)).2⟩, ?_⟩
     refine Stacks.SheafOfModules.generates_submodule _ _ fun V f t => ?_
-    obtain ⟨S₀, hS₀, ht⟩ := Stacks.SheafOfModules.exists_sieve_of_mem_sheafifySubmodule t.property
+    obtain ⟨S₀, hS₀, ht⟩ := Stacks.SheafOfModules.exists_sieve_of_mem_sheafifySubmodule t.2
     refine Stacks.SheafOfModules.exists_cover_comb_of_bind _ f t.val hS₀ ?_
     intro Y g hg
     have hy : M.val.map g.op t.val ∈ ringSectionIdeal I (op Y) • K.obj (op Y) :=

@@ -41,6 +41,8 @@ the trivialisation of `ℒ^{⊗ -1} ⊗ ℒ` to that of `(x^*ℒ)^{⊗ -1} ⊗ x
 
 @[expose] public noncomputable section
 
+attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
 open AlgebraicGeometry.SheafOfModules (IsInvertible)
@@ -119,8 +121,8 @@ end Naturality
 
 section Point
 
-variable (X : AlgebraicSpaces B S hS) (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj)
-  (L : Modules.{u, u} B S hS X.obj X.property)
+variable (X : AlgebraicSpaces B S hS) (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1)
+  (L : Modules.{u, u} B S hS X.1 X.2)
   [hL : IsInvertible (structureCommRings B S hS X) (structureRingSheaf B S hS X).property L]
 
 /-- The successor comparison of Stacks 01CU in degree `-1` is carried by the inverse image of

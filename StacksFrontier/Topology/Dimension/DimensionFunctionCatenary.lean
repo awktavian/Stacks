@@ -150,7 +150,7 @@ lemma exists_maximalIrreducibleClosedChain_preimage_val
   obtain ⟨t, ht⟩ := hT_irr.nonempty
   have hg0_spec_t : g0 ⤳ (t : X) := by
     rw [specializes_iff_mem_closure, hg0_closure, hcX0]; exact subset_closure ⟨t, ht, rfl⟩
-  have hg0_in_V : g0 ∈ V := hg0_spec_t.mem_open hV t.property
+  have hg0_in_V : g0 ∈ V := hg0_spec_t.mem_open hV t.2
   have hgi_in_V : ∀ i : Fin (n + 1), ∃ gi : X, IsGenericPoint gi (cX i) ∧ gi ∈ V := by
     intro i
     obtain ⟨gi, hgi⟩ := QuasiSober.sober (hcX_irrcl i).1 (hcX_irrcl i).2
@@ -217,7 +217,7 @@ lemma isMaximalIrreducibleClosedChain_closure_image_val
     have hclosure_g : closure ({g} : Set X) = Z := isGenericPoint_def.mp hg
     obtain ⟨v, hv⟩ := (hc_irrcl i.castSucc).1.nonempty
     have hg_in_V : g ∈ V :=
-      (hg.specializes_iff_mem.mpr (hZ_lo (subset_closure ⟨v, hv, rfl⟩))).mem_open hV v.property
+      (hg.specializes_iff_mem.mpr (hZ_lo (subset_closure ⟨v, hv, rfl⟩))).mem_open hV v.2
     set ZV : Set V := (Subtype.val : V → X) ⁻¹' Z with hZV_def
     have hZ_cl_V : IsClosed ZV := hZ_cl.preimage continuous_subtype_val
     have hZ_irr_V : IsIrreducible ZV := by
@@ -472,7 +472,7 @@ lemma isImmediateSpecialization_val_of_isOpen {X : Type*} [TopologicalSpace X]
   obtain ⟨hspec, hne, himm_no_between⟩ := himm
   refine ⟨(subtype_specializes_iff p q).mp hspec, fun h => hne (Subtype.val_injective h),
     fun z hpz hzq => ?_⟩
-  have hz_mem : z ∈ U := hzq.mem_open hU q.property
+  have hz_mem : z ∈ U := hzq.mem_open hU q.2
   exact (himm_no_between ⟨z, hz_mem⟩ ((subtype_specializes_iff p _).mpr hpz)
     ((subtype_specializes_iff _ q).mpr hzq)).imp (congrArg Subtype.val) (congrArg Subtype.val)
 
@@ -640,7 +640,7 @@ lemma nonempty_dimensionFunction_of_overlap_controlled
     Nonempty (DimensionFunction W) := by
   classical
   have choose_comp : ∀ (p : W), ∃ C : Set X, C ∈ irreducibleComponents X ∧ x ∈ C ∧ (p : X) ∈ C :=
-    fun p => hW_covered p p.property
+    fun p => hW_covered p p.2
   let C_of : W → Set X := fun p => (choose_comp p).choose
   have hC_of_spec : ∀ p : W, C_of p ∈ irreducibleComponents X ∧ x ∈ C_of p ∧ (p : X) ∈ C_of p :=
     fun p => (choose_comp p).choose_spec
@@ -671,7 +671,7 @@ lemma nonempty_dimensionFunction_of_overlap_controlled
         (isClosed_of_mem_irreducibleComponents _ hCm)) : ℤ) := by
     intro p C hCm hxC hpC
     obtain ⟨D, hD_irr, hD_cl, hD_Cp, hD_C, hxD, hpD⟩ :=
-      hW_overlap (C_of p) C (hC_of_mem p) hCm (hC_of_x p) hxC (p : X) p.property (hC_of_p p) hpC
+      hW_overlap (C_of p) C (hC_of_mem p) hCm (hC_of_x p) hxC (p : X) p.2 (hC_of_p p) hpC
     have h := codim_sub_codim_eq_of_common_subset hCat x (C_of p) C
       (hC_irr p) (hC_cl p) hCm.1 (isClosed_of_mem_irreducibleComponents _ hCm)
       (hC_of_x p) hxC (p : X) (hC_of_p p) hpC D hD_irr hD_cl hD_Cp hD_C hxD hpD
@@ -731,7 +731,7 @@ lemma nonempty_dimensionFunction_image_val {X : Type*} [TopologicalSpace X]
     Nonempty (DimensionFunction (Subtype.val '' W : Set X)) := by
   obtain ⟨δ⟩ := hW
   let fwd : W → (Subtype.val '' W : Set X) :=
-    fun w => ⟨(w : V).val, w, w.property, rfl⟩
+    fun w => ⟨(w : V).val, w, w.2, rfl⟩
   have hfwd_val : ∀ w, (fwd w : X) = ((w : V) : X) := fun _ => rfl
   have hfwd_inj : Function.Injective fwd := fun a b h => by
     have heq : ((a : V) : X) = ((b : V) : X) :=

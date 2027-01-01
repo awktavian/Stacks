@@ -62,10 +62,6 @@ notes that `y, sy - f` is a regular sequence there; here the chart ring is the s
 * [Stacks Project, Tag 0GUE](https://stacks.math.columbia.edu/tag/0GUE)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
@@ -98,18 +94,18 @@ theorem exists_affineOpen_ker_eq_span_of_kerGeneratedBy_pullback
     {Z X : Scheme.{u}} (j : Z ⟶ X) [IsClosedImmersion j] (O : X.Opens)
     (hO : KerGeneratedBy Seq (pullback.snd j O.ι)) {x : X} (hxO : x ∈ O)
     (hx : x ∈ Set.range j.base) :
-    ∃ (U : X.affineOpens) (_ : x ∈ (U : Set X)) (r : ℕ) (f : Fin r → Γ(X, U.val)),
-      RingHom.ker (j.app U.val).hom = Ideal.span (Set.range f) ∧ Seq f := by
+    ∃ (U : X.affineOpens) (_ : x ∈ (U : Set X)) (r : ℕ) (f : Fin r → Γ(X, U.1)),
+      RingHom.ker (j.app U.1).hom = Ideal.span (Set.range f) ∧ Seq f := by
   have hx' : (⟨x, hxO⟩ : O) ∈ closure (Set.range (pullback.snd j O.ι).base) :=
     subset_closure (by rw [Scheme.Pullback.range_snd]; exact hx)
   obtain ⟨V, hxV, r, f, hker, hseq⟩ := hO ⟨x, hxO⟩ hx'
-  let e := (O.ι.appIso V.val).symm.commRingCatIsoToRingEquiv
-  refine ⟨⟨O.ι ''ᵁ V.val, V.property.image_of_isOpenImmersion O.ι⟩, ⟨⟨x, hxO⟩, hxV, rfl⟩, r,
+  let e := (O.ι.appIso V.1).symm.commRingCatIsoToRingEquiv
+  refine ⟨⟨O.ι ''ᵁ V.1, V.2.image_of_isOpenImmersion O.ι⟩, ⟨⟨x, hxO⟩, hxV, rfl⟩, r,
     fun a => e (f a), ?_, seq_of_ringEquiv hSeq e f hseq⟩
   have hk := Scheme.ker_ideal_of_isPullback_of_isOpenImmersion j (pullback.snd j O.ι)
     (pullback.fst j O.ι) O.ι (IsPullback.of_hasPullback j O.ι).flip V
   rw [Scheme.Hom.ker_apply, Scheme.Hom.ker_apply, hker,
-    show ((O.ι.appIso V.val).inv).hom = e.toRingHom from rfl] at hk
+    show ((O.ι.appIso V.1).inv).hom = e.toRingHom from rfl] at hk
   have hh := congrArg (Ideal.map e.toRingHom) hk.symm
   rwa [Ideal.map_span, ← Set.range_comp,
     Ideal.map_comap_of_surjective e.toRingHom e.surjective] at hh
@@ -158,7 +154,7 @@ at infinity over `U`. -/
 private theorem lineToBlowupAtInfinity_mem_range_chartS_iff (U : X.affineOpens)
     (p : relativeProjectiveLine ℐ.subscheme) :
     lineToBlowupAtInfinity ℐ p ∈ Set.range (blowupAtInfinityChartS ℐ U) ↔
-      projectiveLineBaseChange ℐ.subschemeι p ∈ (infinityChartAffineOpen U).val := by
+      projectiveLineBaseChange ℐ.subschemeι p ∈ (infinityChartAffineOpen U).1 := by
   have hbp := blowupAtInfinityToLine_lineToBlowupAtInfinity_apply ℐ p
   exact ⟨fun hw => hbp ▸ blowupAtInfinityToLine_mem_of_mem_range_chartS ℐ U hw,
     fun hq => (mem_range_blowupAtInfinityChartS_iff_notMem ℐ U _ (hbp ▸ hq)).mpr
@@ -169,9 +165,9 @@ theorem preimage_opensRange_infinityChartOver_eq (U : X.affineOpens) :
     projectiveLineBaseChange ℐ.subschemeι ⁻¹ᵁ (infinityChartOver U).opensRange =
       lineToBlowupAtInfinity ℐ ⁻¹ᵁ (blowupAtInfinityChartS ℐ U).opensRange := by
   ext p
-  have hmem : ∀ q, q ∈ (infinityChartOver U).opensRange ↔ q ∈ (infinityChartAffineOpen U).val :=
+  have hmem : ∀ q, q ∈ (infinityChartOver U).opensRange ↔ q ∈ (infinityChartAffineOpen U).1 :=
     fun q => ⟨fun ⟨a, ha⟩ => ⟨a, trivial, ha⟩, fun ⟨a, _, ha⟩ => ⟨a, ha⟩⟩
-  change projectiveLineBaseChange ℐ.subschemeι p ∈ (infinityChartOver U).opensRange ↔
+  show projectiveLineBaseChange ℐ.subschemeι p ∈ (infinityChartOver U).opensRange ↔
     lineToBlowupAtInfinity ℐ p ∈ Set.range (blowupAtInfinityChartS ℐ U)
   rw [hmem, lineToBlowupAtInfinity_mem_range_chartS_iff]
 
@@ -182,7 +178,7 @@ theorem isPullback_lineToBlowupAtInfinity_chartS (U : X.affineOpens) :
     IsPullback
       (pullback.snd (lineToBlowupAtInfinity ℐ) (blowupAtInfinityChartS ℐ U) ≫
         Spec.map (CommRingCat.ofHom
-          (algebraMap (Polynomial Γ(X, U.val)) (infinityChartAlgebra (ℐ.ideal U)))))
+          (algebraMap (Polynomial Γ(X, U.1)) (infinityChartAlgebra (ℐ.ideal U)))))
       (pullback.fst (lineToBlowupAtInfinity ℐ) (blowupAtInfinityChartS ℐ U))
       (infinityChartOver U) (projectiveLineBaseChange ℐ.subschemeι) := by
   refine IsOpenImmersion.isPullback _ _ _ _ ?_ ?_
@@ -190,7 +186,7 @@ theorem isPullback_lineToBlowupAtInfinity_chartS (U : X.affineOpens) :
       (X_mem_infinityChartIdeal _), ← pullback.condition_assoc, lineToBlowupAtInfinity_comp]
   · rw [preimage_opensRange_infinityChartOver_eq]
     ext p
-    change _ ↔ p ∈ Set.range (pullback.fst (lineToBlowupAtInfinity ℐ)
+    show _ ↔ p ∈ Set.range (pullback.fst (lineToBlowupAtInfinity ℐ)
       (blowupAtInfinityChartS ℐ U)).base
     rw [Scheme.Pullback.range_fst]
     rfl
@@ -200,7 +196,7 @@ instance (U : X.affineOpens) :
     IsClosedImmersion
       (pullback.snd (lineToBlowupAtInfinity ℐ) (blowupAtInfinityChartS ℐ U) ≫
         Spec.map (CommRingCat.ofHom
-          (algebraMap (Polynomial Γ(X, U.val)) (infinityChartAlgebra (ℐ.ideal U))))) :=
+          (algebraMap (Polynomial Γ(X, U.1)) (infinityChartAlgebra (ℐ.ideal U))))) :=
   MorphismProperty.of_isPullback (isPullback_lineToBlowupAtInfinity_chartS ℐ U).flip
     inferInstance
 
@@ -208,20 +204,20 @@ instance (U : X.affineOpens) :
 theorem ker_appTop_lineToBlowupAtInfinity_chartS (U : X.affineOpens) :
     RingHom.ker (pullback.snd (lineToBlowupAtInfinity ℐ) (blowupAtInfinityChartS ℐ U) ≫
         Spec.map (CommRingCat.ofHom
-          (algebraMap (Polynomial Γ(X, U.val)) (infinityChartAlgebra (ℐ.ideal U))))).appTop.hom =
-      ((ℐ.ideal U).map (Polynomial.C : Γ(X, U.val) →+* Polynomial Γ(X, U.val))).map
-        (Scheme.ΓSpecIso (CommRingCat.of (Polynomial Γ(X, U.val)))).inv.hom := by
+          (algebraMap (Polynomial Γ(X, U.1)) (infinityChartAlgebra (ℐ.ideal U))))).appTop.hom =
+      ((ℐ.ideal U).map (Polynomial.C : Γ(X, U.1) →+* Polynomial Γ(X, U.1))).map
+        (Scheme.ΓSpecIso (CommRingCat.of (Polynomial Γ(X, U.1)))).inv.hom := by
   have hker : (pullback.snd (lineToBlowupAtInfinity ℐ) (blowupAtInfinityChartS ℐ U) ≫
         Spec.map (CommRingCat.ofHom
-          (algebraMap (Polynomial Γ(X, U.val)) (infinityChartAlgebra (ℐ.ideal U))))).ker =
+          (algebraMap (Polynomial Γ(X, U.1)) (infinityChartAlgebra (ℐ.ideal U))))).ker =
       ℐ.comap (Spec.map (CommRingCat.ofHom
-        (Polynomial.C : Γ(X, U.val) →+* Polynomial Γ(X, U.val))) ≫ U.property.fromSpec) := by
+        (Polynomial.C : Γ(X, U.1) →+* Polynomial Γ(X, U.1))) ≫ U.2.fromSpec) := by
     rw [ker_eq_comap_ker_of_isPullback (isPullback_lineToBlowupAtInfinity_chartS ℐ U),
       ker_eq_comap_ker_of_isPullback (isPullback_projectiveLineBaseChange ℐ.subschemeι).flip,
       Scheme.IdealSheafData.ker_subschemeι, ← Scheme.IdealSheafData.comap_comp,
       infinityChartOver_comp]
   have h := ideal_comap_SpecMap_fromSpec_top ℐ U
-    (CommRingCat.ofHom (Polynomial.C : Γ(X, U.val) →+* Polynomial Γ(X, U.val)))
+    (CommRingCat.ofHom (Polynomial.C : Γ(X, U.1) →+* Polynomial Γ(X, U.1)))
   rwa [← hker, Scheme.Hom.ker_apply] at h
 
 /-- Global sections of `a ≫ Spec.map φ`, read through `Γ(Spec R) ≅ R`, are those of `a` after
@@ -280,7 +276,7 @@ theorem ker_app_image_top_eq_map {T W : Scheme.{u}} (i : T ⟶ W) [IsClosedImmer
   have hk2 : RingHom.ker ((pullback.snd i χ).appTop.hom.comp (Scheme.ΓSpecIso R).inv.hom) =
       (RingHom.ker (i.app (χ ''ᵁ ⊤)).hom).comap e.toRingHom := by
     rw [← RingHom.comap_ker]
-    change Ideal.comap _ (RingHom.ker ((pullback.snd i χ).app ⊤).hom) = _
+    show Ideal.comap _ (RingHom.ker ((pullback.snd i χ).app ⊤).hom) = _
     rw [hk1, Ideal.comap_comap, he]
     rfl
   rw [hk2, Ideal.map_comap_of_surjective e.toRingHom e.surjective]
@@ -310,8 +306,8 @@ If `ℐ(U)` is generated by a regular sequence `f₁, …, f_r`, the kernel of `
 sections over `D₊(S)` is generated by the images of the ratios `fᵢ/s`, which form a regular
 sequence. -/
 theorem exists_ker_lineToBlowupAtInfinity_app_chartS (U : X.affineOpens) {r : ℕ}
-    (f : Fin r → Γ(X, U.val)) (hf : ℐ.ideal U = Ideal.span (Set.range f))
-    (hreg : RingTheory.Sequence.IsWeaklyRegular Γ(X, U.val) (List.ofFn f)) :
+    (f : Fin r → Γ(X, U.1)) (hf : ℐ.ideal U = Ideal.span (Set.range f))
+    (hreg : RingTheory.Sequence.IsWeaklyRegular Γ(X, U.1) (List.ofFn f)) :
     ∃ g : Fin r → Γ(blowupAtInfinity ℐ, blowupAtInfinityChartS ℐ U ''ᵁ ⊤),
       RingHom.ker ((lineToBlowupAtInfinity ℐ).app (blowupAtInfinityChartS ℐ U ''ᵁ ⊤)).hom =
         Ideal.span (Set.range g) ∧
@@ -353,18 +349,18 @@ theorem isRegularClosedImmersionOfCodim_lineToBlowupAtInfinity_of_subschemeι {c
   · have hinf : projectiveLineBaseChange ℐ.subschemeι p ∈ Set.range (lineInfinitySection X) := by
       rw [← compl_range_affineChart]; exact hq
     obtain ⟨x₀, hx₀⟩ := hinf
-    have hx₀U : x₀ ∈ U.val := by
+    have hx₀U : x₀ ∈ U.1 := by
       have : (relativeProjectiveLine X ↘ X) (lineInfinitySection X x₀) = x₀ := by
         rw [← Scheme.Hom.comp_apply, lineInfinitySection_comp]; rfl
       rwa [← this, hx₀, hqz]
-    obtain ⟨y, hy⟩ := (IsAffineOpen.range_fromSpec (U.property : IsAffineOpen U.val)).ge hx₀U
-    have hqU : projectiveLineBaseChange ℐ.subschemeι p ∈ (infinityChartAffineOpen U).val := by
-      refine ⟨Spec.map (CommRingCat.ofHom (Polynomial.evalRingHom (0 : Γ(X, U.val)))) y,
+    obtain ⟨y, hy⟩ := (IsAffineOpen.range_fromSpec (U.2 : IsAffineOpen U.1)).ge hx₀U
+    have hqU : projectiveLineBaseChange ℐ.subschemeι p ∈ (infinityChartAffineOpen U).1 := by
+      refine ⟨Spec.map (CommRingCat.ofHom (Polynomial.evalRingHom (0 : Γ(X, U.1)))) y,
         trivial, ?_⟩
       have := congrArg (fun φ => φ y) (congrArg (fun g => (g.base : _ → _))
         (specMap_evalZero_infinityChartOver U))
       simp only [Scheme.Hom.comp_base, TopCat.coe_comp, Function.comp_apply] at this
-      change (infinityChartOver U) _ = _
+      show (infinityChartOver U) _ = _
       rw [this, hy, hx₀]
     have hw := (lineToBlowupAtInfinity_mem_range_chartS_iff ℐ U p).mpr hqU
     have hI : ℐ.ideal U = Ideal.span (Set.range f) := by
@@ -395,7 +391,7 @@ theorem perfect_lineToBlowupAtInfinity {Z : Scheme.{u}} (i : Z ⟶ X) [IsClosedI
 `i' : 𝐏¹_Z ⟶ W` the closed immersion of Stacks 0FE9 and `Z ⟶ X` regular. -/
 theorem isPerfect_pushforward_lineToBlowupAtInfinity {Z : Scheme.{u}} (i : Z ⟶ X)
     [IsClosedImmersion i] {r : ℕ} (hreg : IsRegularClosedImmersionOfCodim i r) :
-    RingedSpace.IsPerfect.{u}
+    RingedSpace.IsPerfect
       ((DerivedCategory.singleFunctor (blowupAtInfinity i.ker).Modules 0).obj
         ((Scheme.Modules.pushforward (lineToBlowupAtInfinity i.ker)).obj
           (SheafOfModules.unit _))) :=

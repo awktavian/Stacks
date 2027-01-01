@@ -164,14 +164,14 @@ theorem firstChernClassCapOnChow_finsum
     (hDim : ∀ j, schemeDeltaDimension C ((W j).subschemeι ≫ p) = ((k + 1 : ℤ) : EInt))
     (hLocal : LocallyFinite fun j ↦ ((W j).support : Set X)) (n : J → ℤ)
     (α : CycleGroup C p (k + 1))
-    (hα : ∀ x : X, α.val x = ∑ᶠ j : J, n j *
-      (cycleAssociatedToClosedSubscheme C p (W j).subschemeι (k + 1)).val x) :
+    (hα : ∀ x : X, α.1 x = ∑ᶠ j : J, n j *
+      (cycleAssociatedToClosedSubscheme C p (W j).subschemeι (k + 1)).1 x) :
     ∃ β : CycleGroup C p k,
       firstChernClassCapOnChow C p k chern h
           (QuotientAddGroup.mk' (rationalEquivalences C p (k + 1)) α) =
         QuotientAddGroup.mk β ∧
-      ∀ x : X, β.val x = ∑ᶠ j : J, n j *
-        (firstChernComponentCycle C p k chern (W j) (hW j) (hDim j)).val x := by
+      ∀ x : X, β.1 x = ∑ᶠ j : J, n j *
+        (firstChernComponentCycle C p k chern (W j) (hW j) (hDim j)).1 x := by
   obtain ⟨β, hβ, hcoeff⟩ := firstChernClassCap_finsum C p k chern W hW hDim hLocal n α hα
   exact ⟨β, by rw [firstChernClassCapOnChow_mk, hβ], hcoeff⟩
 

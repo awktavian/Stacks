@@ -28,10 +28,6 @@ equivalence, with quasi-inverse `(N i)_i ↦ ∏ i, (j i)_* N i`.
   restrictions to the summands identify `Mod(𝒪_Z)` with `∏ i, Mod(𝒪_{X i})`.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.instIsRightAdjointEtaleModulePullback
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -40,21 +36,26 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
+attribute [local instance 5000] SheafOfModules.instAbelian
+
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- Every module on an algebraic space all of whose étale charts have empty underlying scheme is
 zero. -/
 theorem isZero_modules_of_forall_isEmpty {T : AlgebraicSpaces B S hS}
-    (h : ∀ V : SmallEtale B S hS T.obj,
-      IsEmpty ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T.obj).obj V)))
-    (M : Modules.{u, u} B S hS T.obj T.property) : IsZero M := by
-  have hM : Presieve.IsSheaf (SmallEtale.topology B S hS T.obj)
+    (h : ∀ V : SmallEtale B S hS T.1,
+      IsEmpty ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T.1).obj V)))
+    (M : Modules.{u, u} B S hS T.1 T.2) : IsZero M := by
+  have hM : Presieve.IsSheaf (SmallEtale.topology B S hS T.1)
       (M.val.presheaf ⋙ CategoryTheory.forget AddCommGrpCat) :=
     (isSheaf_iff_isSheaf_of_type _ _).mp (Presheaf.isSheaf_comp_of_isSheaf _ _ _ M.isSheaf)
-  have hsub : ∀ (V : SmallEtale B S hS T.obj) (x y : M.val.obj (op V)), x = y := by
+  have hsub : ∀ (V : SmallEtale B S hS T.1) (x y : M.val.obj (op V)), x = y := by
     intro V x y
-    have hbot : (⊥ : Sieve V) ∈ SmallEtale.topology B S hS T.obj V :=
-      (SmallEtale.mem_topology_iff_exists_mem_range B S hS T.obj ⊥).2 fun z => (h V).elim z
+    have hbot : (⊥ : Sieve V) ∈ SmallEtale.topology B S hS T.1 V :=
+      (SmallEtale.mem_topology_iff_exists_mem_range B S hS T.1 ⊥).2 fun z => (h V).elim z
     exact (hM.isSeparated _ hbot).ext fun _ _ hf => hf.elim
   refine (IsZero.iff_id_eq_zero M).2
     (SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun V => ?_))
@@ -70,11 +71,11 @@ theorem isEmpty_of_comp_eq_of_ne
     (hc : IsColimit (Cofan.mk ((algebraicSpacesToSheaf B S hS).obj Z)
       fun i => (algebraicSpacesToSheaf B S hS).map (j i)))
     {k i : ι} (hki : k ≠ i) {T : AlgebraicSpaces B S hS} (a : T ⟶ X k) (b : T ⟶ X i)
-    (w : a ≫ j k = b ≫ j i) (V : SmallEtale B S hS T.obj) :
-    IsEmpty ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T.obj).obj V)) := by
-  let v : T.obj.obj (op V.obj.left) := yonedaEquiv V.obj.hom
+    (w : a ≫ j k = b ≫ j i) (V : SmallEtale B S hS T.1) :
+    IsEmpty ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T.1).obj V)) := by
+  let v : T.1.obj (op V.1.left) := yonedaEquiv V.1.hom
   refine Sheaf.isEmpty_toScheme_of_eq_of_ne _ hc hki (a.hom.app _ v) (b.hom.app _ v) ?_
-  exact congrArg (fun φ : T ⟶ Z => φ.hom.app (op V.obj.left) v) w
+  exact congrArg (fun φ : T ⟶ Z => φ.hom.app (op V.1.left) v) w
 
 section Equivalence
 
@@ -84,7 +85,7 @@ variable (hc : IsColimit (Cofan.mk ((algebraicSpacesToSheaf B S hS).obj Z)
 /-- The restriction to the summand `k` of the direct image from another summand `i ≠ k` is
 zero. -/
 theorem isZero_etaleModulePullback_modulePushforward_of_ne {k i : ι} (hki : k ≠ i)
-    (N : Modules.{u, u} B S hS (X i).obj (X i).property) :
+    (N : Modules.{u, u} B S hS (X i).1 (X i).2) :
     IsZero ((etaleModulePullback.{u, u} B S hS (j k) (isEtale_cofanInj_of_isColimit hc k)).obj
       ((modulePushforward B S hS (j i)).obj N)) := by
   have sq := IsPullback.of_hasPullback (j i) (j k)
@@ -97,7 +98,7 @@ theorem isZero_etaleModulePullback_modulePushforward_of_ne {k i : ι} (hki : k �
       (isEmpty_of_comp_eq_of_ne hc hki _ _ pullback.condition.symm) _)
 
 /-- Restriction to the summands of a disjoint union is faithful. -/
-theorem eq_of_forall_etaleModulePullback_map_eq {M N : Modules.{u, u} B S hS Z.obj Z.property}
+theorem eq_of_forall_etaleModulePullback_map_eq {M N : Modules.{u, u} B S hS Z.1 Z.2}
     (φ ψ : M ⟶ N) (h : ∀ i,
       (etaleModulePullback.{u, u} B S hS (j i) (isEtale_cofanInj_of_isColimit hc i)).map φ =
         (etaleModulePullback.{u, u} B S hS (j i) (isEtale_cofanInj_of_isColimit hc i)).map ψ) :
@@ -105,7 +106,7 @@ theorem eq_of_forall_etaleModulePullback_map_eq {M N : Modules.{u, u} B S hS Z.o
   refine QuasiCoherentDescent.modulePullback_map_injective_of_isEtaleCovering B S hS X j
     (isEtaleCovering_cofanInj_of_isColimit hc) φ ψ fun i => ?_
   let e := modulePullbackIsoEtaleModulePullback B S hS (j i) (isEtale_cofanInj_of_isColimit hc i)
-  exact (Iso.cancel_iso_hom_right _ _ (e.app N)).1 ((e.hom.naturality φ).trans
+  exact (cancel_mono (e.hom.app N)).1 ((e.hom.naturality φ).trans
     ((congrArg (e.hom.app M ≫ ·) (h i)).trans (e.hom.naturality ψ).symm))
 
 /-- Restriction to all the summands of a disjoint union, as a functor to the product, is
@@ -118,7 +119,7 @@ theorem faithful_pi'_etaleModulePullback :
 /-- The counit `j i^* (j i)_* ⟶ 𝟭` is invertible for the injection of a summand, an open
 immersion. -/
 theorem isIso_etaleModulePullbackAdjunction_counit_of_isColimit_cofan (i : ι)
-    (N : Modules.{u, u} B S hS (X i).obj (X i).property) :
+    (N : Modules.{u, u} B S hS (X i).1 (X i).2) :
     IsIso ((etaleModulePullbackAdjunction B S hS (j i)
       (isEtale_cofanInj_of_isColimit hc i)).counit.app N) :=
   isIso_etaleModulePullbackAdjunction_counit B S hS (j i)

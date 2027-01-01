@@ -43,25 +43,22 @@ condition is assembled (`CategoryTheory.comp_inv_app_eq_of_comparison`): instant
 compatibilities in one declaration exceeds the kernel's budget.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.additive_shiftFunctor_spaceDerivedCategory
-attribute [local instance] AlgebraicGeometry.Space.additive_toSpacesEtaleModules_2
-attribute [local instance]
-  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleRingedToposHom
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteColimits_toSpacesEtaleModules_2
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_toSpacesEtaleModules_2
-attribute [local instance] AlgebraicGeometry.Space.pretriangulated_spaceDerivedCategory
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Simplicial
 
 universe u
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+-- The universe-polymorphic sheafification instances of the cotangent complex (imported through
+-- the small-étale duality files) leave universe constraints of the spaces-étale sites stuck.
+attribute [-instance] CategoryTheory.Sheaf.hasSheafifyAddCommGrpCat
+  CategoryTheory.Sheaf.wEqualsLocallyBijectiveAddCommGrpCat
+
 namespace AlgebraicGeometry.BigFppfSpaceSite
 
+attribute [local instance 5000] SheafOfModules.instAbelian
 -- No global `HasDerivedCategory` instance applies to modules on the small étale sites; at low
 -- priority the standard model chooses nothing where a global one exists.
 attribute [local instance low] HasDerivedCategory.standard
@@ -100,7 +97,7 @@ theorem smallEtaleDerivedModulePullbackCompToSpacesEtaleDerivedModulesIso_comp
     {X Y Z : T.Spaces} (g : Z ⟶ Y) (f : Y ⟶ X)
     (hf : etaleRepresentable T f) (hg : etaleRepresentable T g)
     (hgf : etaleRepresentable T (g ≫ f))
-    (K : DerivedCategory (Space.Modules.{u, u} T.schemeSite S T.scheme_mem X.obj X.property)) :
+    (K : DerivedCategory (Space.Modules.{u, u} T.schemeSite S T.scheme_mem X.1 X.2)) :
     letI := Space.spacesEtaleHasDerivedCategory T.schemeSite S T.scheme_mem X
     letI := Space.spacesEtaleHasDerivedCategory T.schemeSite S T.scheme_mem Y
     letI := Space.spacesEtaleHasDerivedCategory T.schemeSite S T.scheme_mem Z
@@ -117,7 +114,7 @@ theorem smallEtaleDerivedModulePullbackCompToSpacesEtaleDerivedModulesIso_comp
       (Space.spacesEtaleDerivedPullbackCompIsoSpacesEtaleRingedToposHomComp g f).hom.app
         ((Space.toSpacesEtaleDerivedModules T.schemeSite S T.scheme_mem X).obj K) :=
   BigEtaleSpaceSite.smallEtaleDerivedModulePullbackCompToSpacesEtaleDerivedModulesIso_comp
-    T.bigEtaleSpaceSite f g hf.1 hg.1 hgf.1 K
+    T.bigEtaleSpaceSite f g hf.1 hg.1 hgf.1 hf.2 hg.2 hgf.2 K
 
 /-- **`ι(Lg^*K) ≅ Lg^*(ιK)` is compatible with composition, read at a factorization.** For étale,
 relatively representable `g : Z ⟶ Y`, `f : Y ⟶ X` and `k = g ≫ f`, `ι` of the compositor
@@ -126,7 +123,7 @@ relatively representable `g : Z ⟶ Y`, `f : Y ⟶ X` and `k = g ≫ f`, `ι` of
 theorem smallEtaleDerivedModulePullbackCompToSpacesEtaleDerivedModulesIso_comp_congr
     {X Y Z : T.Spaces} (g : Z ⟶ Y) (f : Y ⟶ X) (k : Z ⟶ X) (hk : g ≫ f = k)
     (hf : etaleRepresentable T f) (hg : etaleRepresentable T g) (hk' : etaleRepresentable T k)
-    (K : DerivedCategory (Space.Modules.{u, u} T.schemeSite S T.scheme_mem X.obj X.property)) :
+    (K : DerivedCategory (Space.Modules.{u, u} T.schemeSite S T.scheme_mem X.1 X.2)) :
     letI := Space.spacesEtaleHasDerivedCategory T.schemeSite S T.scheme_mem X
     letI := Space.spacesEtaleHasDerivedCategory T.schemeSite S T.scheme_mem Y
     letI := Space.spacesEtaleHasDerivedCategory T.schemeSite S T.scheme_mem Z
@@ -159,8 +156,8 @@ theorem smallEtaleDerivedModulePullbackCompToSpacesEtaleDerivedModulesIso_pasteI
     (U : SimplicialObject T.Spaces) {l m n : SimplexCategory} (ψ : l ⟶ m) (φ : m ⟶ n)
     (v : l ⟶ n) (h : ψ ≫ φ = v) (hψ : etaleRepresentable T (U.map ψ.op))
     (hφ : etaleRepresentable T (U.map φ.op)) (hv : etaleRepresentable T (U.map v.op))
-    (K : DerivedCategory (Space.Modules.{u, u} T.schemeSite S T.scheme_mem (U.obj (op l)).obj
-      (U.obj (op l)).property)) :
+    (K : DerivedCategory (Space.Modules.{u, u} T.schemeSite S T.scheme_mem (U.obj (op l)).1
+      (U.obj (op l)).2)) :
     letI := Space.spacesEtaleHasDerivedCategory T.schemeSite S T.scheme_mem (U.obj (op l))
     letI := Space.spacesEtaleHasDerivedCategory T.schemeSite S T.scheme_mem (U.obj (op m))
     letI := Space.spacesEtaleHasDerivedCategory T.schemeSite S T.scheme_mem (U.obj (op n))
@@ -197,8 +194,8 @@ theorem etaleRepresentable_map_op_of_comp_eq (U : SimplicialObject T.Spaces) {l 
 private theorem paste_iso_of_comp_eq (U : SimplicialObject T.Spaces) {l m n : SimplexCategory}
     (ψ : l ⟶ m) (φ : m ⟶ n) (v : l ⟶ n) (h : ψ ≫ φ = v) (hψ : etaleRepresentable T (U.map ψ.op))
     (hφ : etaleRepresentable T (U.map φ.op))
-    (K : DerivedCategory (Space.Modules.{u, u} T.schemeSite S T.scheme_mem (U.obj (op l)).obj
-      (U.obj (op l)).property)) :
+    (K : DerivedCategory (Space.Modules.{u, u} T.schemeSite S T.scheme_mem (U.obj (op l)).1
+      (U.obj (op l)).2)) :
     type_of% (smallEtaleDerivedModulePullbackCompToSpacesEtaleDerivedModulesIso_pasteIso U ψ φ v
       h hψ hφ (etaleRepresentable_map_op_of_comp_eq U ψ φ v h hψ hφ) K) :=
   smallEtaleDerivedModulePullbackCompToSpacesEtaleDerivedModulesIso_pasteIso U ψ φ v h hψ hφ
@@ -207,8 +204,8 @@ private theorem paste_iso_of_comp_eq (U : SimplicialObject T.Spaces) {l m n : Si
 /-- The compositors to the vertex `0` of `U_2`, read through `ι`: `Q_{11} ≫ Q_{12}⁻¹` at `ι ω`. -/
 theorem spacesEtaleDerivedPasteIso_comp_inv_app_vertex_zero (U : SimplicialObject T.Spaces)
     (hU : ∀ (n : ℕ) (i : Fin (n + 2)), etaleRepresentable T (U.map (SimplexCategory.δ i).op))
-    (ω : DerivedCategory (Space.Modules.{u, u} T.schemeSite S T.scheme_mem (U.obj (op ⦋0⦌)).obj
-      (U.obj (op ⦋0⦌)).property)) :
+    (ω : DerivedCategory (Space.Modules.{u, u} T.schemeSite S T.scheme_mem (U.obj (op ⦋0⦌)).1
+      (U.obj (op ⦋0⦌)).2)) :
     type_of% (CategoryTheory.comp_inv_app_eq_of_comparison
       (smallEtaleDerivedModulePullbackCompToSpacesEtaleDerivedModulesIso_pasteIso U
         (SimplexCategory.δ (1 : Fin 2)) (SimplexCategory.δ (1 : Fin 3)) _
@@ -231,8 +228,8 @@ theorem spacesEtaleDerivedPasteIso_comp_inv_app_vertex_zero (U : SimplicialObjec
 /-- The compositors to the vertex `1` of `U_2`, read through `ι`: `Q_{02} ≫ Q_{10}⁻¹` at `ι ω`. -/
 theorem spacesEtaleDerivedPasteIso_comp_inv_app_vertex_one (U : SimplicialObject T.Spaces)
     (hU : ∀ (n : ℕ) (i : Fin (n + 2)), etaleRepresentable T (U.map (SimplexCategory.δ i).op))
-    (ω : DerivedCategory (Space.Modules.{u, u} T.schemeSite S T.scheme_mem (U.obj (op ⦋0⦌)).obj
-      (U.obj (op ⦋0⦌)).property)) :
+    (ω : DerivedCategory (Space.Modules.{u, u} T.schemeSite S T.scheme_mem (U.obj (op ⦋0⦌)).1
+      (U.obj (op ⦋0⦌)).2)) :
     type_of% (CategoryTheory.comp_inv_app_eq_of_comparison
       (smallEtaleDerivedModulePullbackCompToSpacesEtaleDerivedModulesIso_pasteIso U
         (SimplexCategory.δ (0 : Fin 2)) (SimplexCategory.δ (2 : Fin 3)) _
@@ -255,8 +252,8 @@ theorem spacesEtaleDerivedPasteIso_comp_inv_app_vertex_one (U : SimplicialObject
 /-- The compositors to the vertex `2` of `U_2`, read through `ι`: `Q_{00} ≫ Q_{01}⁻¹` at `ι ω`. -/
 theorem spacesEtaleDerivedPasteIso_comp_inv_app_vertex_two (U : SimplicialObject T.Spaces)
     (hU : ∀ (n : ℕ) (i : Fin (n + 2)), etaleRepresentable T (U.map (SimplexCategory.δ i).op))
-    (ω : DerivedCategory (Space.Modules.{u, u} T.schemeSite S T.scheme_mem (U.obj (op ⦋0⦌)).obj
-      (U.obj (op ⦋0⦌)).property)) :
+    (ω : DerivedCategory (Space.Modules.{u, u} T.schemeSite S T.scheme_mem (U.obj (op ⦋0⦌)).1
+      (U.obj (op ⦋0⦌)).2)) :
     type_of% (CategoryTheory.comp_inv_app_eq_of_comparison
       (smallEtaleDerivedModulePullbackCompToSpacesEtaleDerivedModulesIso_pasteIso U
         (SimplexCategory.δ (0 : Fin 2)) (SimplexCategory.δ (0 : Fin 3)) _
@@ -283,8 +280,8 @@ a simplicial algebraic space whose face maps are étale and relatively represent
 on the spaces-étale sites. -/
 theorem spacesEtaleDerivedCocycle_toSpacesEtaleDerivedModules (U : SimplicialObject T.Spaces)
     (hU : ∀ (n : ℕ) (i : Fin (n + 2)), etaleRepresentable T (U.map (SimplexCategory.δ i).op))
-    (ω : DerivedCategory (Space.Modules.{u, u} T.schemeSite S T.scheme_mem (U.obj (op ⦋0⦌)).obj
-      (U.obj (op ⦋0⦌)).property))
+    (ω : DerivedCategory (Space.Modules.{u, u} T.schemeSite S T.scheme_mem (U.obj (op ⦋0⦌)).1
+      (U.obj (op ⦋0⦌)).2))
     (α : (Space.smallEtaleDerivedModulePullback T.schemeSite S T.scheme_mem
           (U.map (SimplexCategory.δ (1 : Fin 2)).op)).obj ω ≅
         (Space.smallEtaleDerivedModulePullback T.schemeSite S T.scheme_mem
@@ -428,8 +425,8 @@ theorem hom_shift_eq_zero_cechOverPullback
   let D := D₀.baseChange (isPullback_cechOverPullback_map b₀ f
     (SimplexCategory.const ⦋0⦌ ⦋n⦌ (Fin.last n)).op)
   let A : DerivedCategory (Space.Modules.{u, u} T.schemeSite S T.scheme_mem
-      ((cechOverPullback b₀ f ⋙ Over.forget X).obj (op ⦋n⦌)).obj
-      ((cechOverPullback b₀ f ⋙ Over.forget X).obj (op ⦋n⦌)).property) :=
+      ((cechOverPullback b₀ f ⋙ Over.forget X).obj (op ⦋n⦌)).1
+      ((cechOverPullback b₀ f ⋙ Over.forget X).obj (op ⦋n⦌)).2) :=
     (Space.smallEtaleDerivedModulePullback T.schemeSite S T.scheme_mem
       ((cechOverPullback b₀ f ⋙ Over.forget X).map
         (SimplexCategory.const ⦋0⦌ ⦋n⦌ (Fin.last n)).op)).obj D₀.ω

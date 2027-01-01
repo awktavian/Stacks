@@ -3,7 +3,8 @@ module
 public import StacksFrontier.AlgebraicGeometry.F6Rank89.ExtendRationalMap
 public import
   StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.QuadraticTransformations.DominateRationalMap
-public import StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.QuadraticTransformations.PointBlowupChainDominating
+public import
+  StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.QuadraticTransformations.PointBlowupChainDominating
 public import StacksCore.Tactic.StacksAttribute
 import all
   StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.QuadraticTransformations.DominateRationalMap
@@ -82,7 +83,7 @@ whose local rings have Krull dimension two. -/
 private theorem exists_extension_finite_compl {S X Y : Scheme.{u}} [X.Over S] [Y.Over S]
     [AlgebraicGeometry.IsNoetherian X] [IsProper (Y ↘ S)]
     (hreg : ∀ x : X, IsRegularLocalRing (X.presheaf.stalk x))
-    (hdim : topologicalKrullDim X = 2) (f : X.PartialMap Y) [f.IsOver (X ↘ S) (Y ↘ S)] :
+    (hdim : topologicalKrullDim X = 2) (f : X.PartialMap Y) [f.IsOver S] :
     ∃ (g : X.PartialMap Y) (hfg : f.domain ≤ g.domain),
       g.hom ≫ (Y ↘ S) = g.domain.ι ≫ (X ↘ S) ∧
       X.homOfLE hfg ≫ g.hom = f.hom ∧
@@ -91,12 +92,12 @@ private theorem exists_extension_finite_compl {S X Y : Scheme.{u}} [X.Over S] [Y
       (∀ x : X, x ∉ (g.domain : Set X) → ringKrullDim (X.presheaf.stalk x) = 2) := by
   classical
   have hfbase : f.hom ≫ (Y ↘ S) = f.domain.ι ≫ (X ↘ S) :=
-    Scheme.PartialMap.isOver_iff.mp ‹f.IsOver (X ↘ S) (Y ↘ S)›
-  have hCclosed : IsClosed ((f.domain : Set X)ᶜ) := f.domain.is_open'.isClosed_compl
+    Scheme.PartialMap.isOver_iff.mp ‹f.IsOver S›
+  have hCclosed : IsClosed ((f.domain : Set X)ᶜ) := f.domain.2.isClosed_compl
   obtain ⟨T, hTfin, hTclosed, hTirr, hTC⟩ :=
     TopologicalSpace.NoetherianSpace.exists_finite_set_isClosed_irreducible hCclosed
   let _ : Finite {D : Set X // D ∈ T} := hTfin.to_subtype
-  let η : {D : Set X // D ∈ T} → X := fun D => (hTirr D.val D.property).genericPoint
+  let η : {D : Set X // D ∈ T} → X := fun D => (hTirr D.1 D.2).genericPoint
   have hFfinite : {x : X | x ∈ Set.range η ∧ ringKrullDim (X.presheaf.stalk x) = 1}.Finite :=
     (Set.finite_range η).subset fun _ hx => hx.1
   obtain ⟨f₁, hff₁, hf₁base, hfrestrict, hFdomain⟩ :=
@@ -130,7 +131,7 @@ private theorem exists_extension_finite_compl {S X Y : Scheme.{u}} [X.Over S] [Y
   have hptclosed : ∀ x : X, x ∉ (f₁.domain : Set X) → IsClosed ({x} : Set X) :=
     fun x hx => isClosed_singleton_of_coheight_two hdim.le (hco2 x hx)
   refine ⟨f₁, hff₁, hf₁base, hfrestrict,
-    finite_of_forall_isClosed_singleton f₁.domain.is_open'.isClosed_compl hptclosed, hptclosed,
+    finite_of_forall_isClosed_singleton f₁.domain.2.isClosed_compl hptclosed, hptclosed,
     fun x hx => ?_⟩
   rw [ringKrullDim_stalk_eq_coheight, hco2 x hx]
   norm_num
@@ -144,7 +145,7 @@ with the rational map over `f.domain`. -/
 public theorem exists_pointBlowupChain_resolving_partialMap_of_dim_two
     {S X Y : Scheme.{u}} [X.Over S] [Y.Over S] [AlgebraicGeometry.IsNoetherian X]
     [IsProper (Y ↘ S)] (hreg : ∀ x : X, IsRegularLocalRing (X.presheaf.stalk x))
-    (hdim : topologicalKrullDim X = 2) (f : X.PartialMap Y) [f.IsOver (X ↘ S) (Y ↘ S)] :
+    (hdim : topologicalKrullDim X = 2) (f : X.PartialMap Y) [f.IsOver S] :
     ∃ (Z : Scheme.{u}) (p : Z ⟶ X) (h : Z ⟶ Y),
       PointBlowupChain X ((f.domain : Set X)ᶜ) Z p ∧
         h ≫ (Y ↘ S) = p ≫ (X ↘ S) ∧
@@ -152,7 +153,7 @@ public theorem exists_pointBlowupChain_resolving_partialMap_of_dim_two
   classical
   obtain ⟨f₁, hle, hgS, hgf, hfin, hTclosed, hTdim⟩ :=
     exists_extension_finite_compl (S := S) hreg hdim f
-  have : f₁.IsOver (X ↘ S) (Y ↘ S) := ⟨hgS⟩
+  have : f₁.IsOver S := ⟨hgS⟩
   -- The complement of the enlarged domain, as a finite set of closed points.
   have hVT : (f₁.domain : Set X) = (hfin.toFinset : Set X)ᶜ := by
     rw [Set.Finite.coe_toFinset, compl_compl]
@@ -162,7 +163,7 @@ public theorem exists_pointBlowupChain_resolving_partialMap_of_dim_two
     fun x hx => hTdim x (hfin.mem_toFinset.mp hx)
   -- The graph modification of the rational map displayed on the enlarged domain.
   obtain ⟨X', p, f₂, hpproper, hf₂S, hpiso, hpagree⟩ :=
-    Stacks.Divisors.exists_proper_modification_resolving_partialMap (X ↘ S) (Y ↘ S) f₁
+    Stacks.Divisors.exists_proper_modification_resolving_partialMap (S := S) f₁
   have hpiso' : IsIso (pullback.snd p f₁.domain.ι) := hpiso
   have hpagree' : pullback.fst p f₁.domain.ι ≫ f₂ = pullback.snd p f₁.domain.ι ≫ f₁.hom :=
     hpagree

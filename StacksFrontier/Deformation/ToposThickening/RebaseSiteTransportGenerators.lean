@@ -32,7 +32,7 @@ instance never compares sections of modules over different sheaves of rings.
 @[expose] public noncomputable section
 
 open CategoryTheory
-open AlgebraicGeometry (RingedSite RingedToposHom)
+open AlgebraicGeometry (RingedTopos RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (inverseImageCommRingFunctor)
 open Stacks.SheafOfModules.ChangeOfRings (unitToRestrictScalarsUnit
   unitToRestrictScalarsUnit_val_app_one)
@@ -84,8 +84,8 @@ namespace RingedToposExtensionProblem
 
 section Rebase
 
-variable {X : RingedSite.{u, v, w}} {B₁ : RingedSite.{u₁, v₁, w₁}}
-  {B₂ : RingedSite.{u₂, v₂, w₂}}
+variable {X : RingedTopos.{v, u, w}} {B₁ : RingedTopos.{v₁, u₁, w₁}}
+  {B₂ : RingedTopos.{v₂, u₂, w₂}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [B₁.J.HasSheafCompose (forget RingCat.{w₁})]
   [B₂.J.HasSheafCompose (forget RingCat.{w₂})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -160,7 +160,7 @@ end RingedToposExtensionProblem
 
 section SiteTransport
 
-variable {X : RingedSite.{v₁, w₁, u}} {B₁ : RingedSite.{u', v', u}}
+variable {X : RingedTopos.{w₁, v₁, u}} {B₁ : RingedTopos.{v', u', u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [B₁.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [B₁.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]

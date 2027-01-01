@@ -169,7 +169,7 @@ lemma extendXMapIso_comm (K : HomologicalComplex A c) (o p : Option ι) :
       rw [HomologicalComplex.extend.d_none_eq_zero' _ _ _ rfl,
         HomologicalComplex.extend.d_none_eq_zero' _ _ _ rfl, F.map_zero, zero_comp, comp_zero]
   | some a, some b =>
-      change F.map (K.d a b) ≫ 𝟙 _ = 𝟙 _ ≫ F.map (K.d a b)
+      show F.map (K.d a b) ≫ 𝟙 _ = 𝟙 _ ≫ F.map (K.d a b)
       rw [Category.comp_id, Category.id_comp]
 
 /-- **An additive functor commutes with extension of complexes along an embedding of complex
@@ -344,10 +344,9 @@ source asserts, see `CommAlgCat.derivedCotangentComplexBaseChangeFunctorialityIs
 -- an isomorphism between the two objects, with no claim about which morphism realizes it.
 -- Tag 08QQ is carried by `CommAlgCat.derivedCotangentComplexBaseChangeFunctorialityIso` and
 -- `CommAlgCat.derivedCotangentComplexBaseChangeFunctorialityIso_hom` below, which state the
--- lemma with the source's own arrow, and in
--- `StacksFrontier.Cotangent.BaseChangeQuasiIsoUnconditional`
--- by `CommAlgCat.quasiIso_cotangentExtendScalarsComplexMap_unconditional` and
--- `CommAlgCat.cotangentBaseChangeIsoUnconditional`.
+-- lemma with the source's own arrow, and in `StacksFrontier.Cotangent.BaseChangeQuasiIso` by
+-- `CommAlgCat.quasiIso_cotangentExtendScalarsComplexMap` and
+-- `CommAlgCat.cotangentBaseChangeIso`.
 def derivedCotangentComplexBaseChangeIso
     (hTor : RingTheory.TorIndependence.TorIndependent A A' (B : Type u))
     (hφ : Function.Bijective (baseChangeUnit b)) :

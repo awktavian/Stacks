@@ -168,7 +168,7 @@ lemma relationMap_freeMap (x : T →₀ P.Ring) :
 /-- The map `Rel → Rel'` induced by `F → F'`. -/
 def relationsMap : relations P →ₛₗ[f.ringHom] relations P' :=
   (f.freeMap.domRestrict (relations P)).codRestrict (relations P') fun r ↦ by
-    have hr : relationMap P (r : T →₀ P.Ring) = 0 := LinearMap.mem_ker.1 r.property
+    have hr : relationMap P (r : T →₀ P.Ring) = 0 := LinearMap.mem_ker.1 r.2
     refine LinearMap.mem_ker.2 ?_
     change relationMap P' (f.freeMap (r : T →₀ P.Ring)) = 0
     rw [f.relationMap_freeMap, hr, map_zero]

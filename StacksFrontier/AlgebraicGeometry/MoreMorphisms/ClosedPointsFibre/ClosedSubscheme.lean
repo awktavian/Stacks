@@ -71,10 +71,10 @@ theorem exists_closedSubscheme_quasiFiniteAt_meeting_open
     {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFiniteType f]
     [IsLocallyNoetherian S] (x : X) (U : X.Opens)
     (hx : IsClosed ({f.asFiber x} : Set (f.fiber (f x))))
-    (hU : ∃ x' : X, x' ∈ U.carrier ∧ x' ⤳ x ∧ f x' ≠ f x) :
+    (hU : ∃ x' : X, x' ∈ U.1 ∧ x' ⤳ x ∧ f x' ≠ f x) :
     ∃ (Z : Scheme.{u}) (i : Z ⟶ X), IsClosedImmersion i ∧
       ∃ xZ : Z, i xZ = x ∧ quasiFiniteAt (i ≫ f) xZ ∧
-        ∃ zZ : Z, i zZ ∈ U.carrier ∧ zZ ⤳ xZ ∧ f (i zZ) ≠ f x := by
+        ∃ zZ : Z, i zZ ∈ U.1 ∧ zZ ⤳ xZ ∧ f (i zZ) ≠ f x := by
   classical
   let A := S.presheaf.stalk (f x)
   let B := X.presheaf.stalk x
@@ -85,7 +85,7 @@ theorem exists_closedSubscheme_quasiFiniteAt_meeting_open
     rw [← RingHom.essFiniteType_algebraMap, RingHom.algebraMap_toAlgebra]
     exact LocallyOfFiniteType.stalkMap f x
   have hess : IsEssentiallyOfFiniteType A B φ := by
-    change IsEssentiallyOfFiniteType A B (algebraMap A B)
+    show IsEssentiallyOfFiniteType A B (algebraMap A B)
     rcases (Algebra.essFiniteType_iff_exists_subalgebra A B).mp inferInstance with
       ⟨T, M, hT, hLoc⟩
     exact ⟨T, inferInstance, (algebraMap A T).toAlgebra, hT, M,
@@ -101,12 +101,12 @@ theorem exists_closedSubscheme_quasiFiniteAt_meeting_open
     let : Algebra (S.residueField (f x)) (X.residueField x) :=
       (f.residueFieldMap x).hom.toAlgebra
     exact (isClosed_asFiber_iff_finite_residueField f x).mp hx
-  let V : Set (PrimeSpectrum B) := (X.fromSpecStalk x).base ⁻¹' U.carrier
-  have hV : IsOpen V := U.is_open'.preimage (X.fromSpecStalk x).continuous
+  let V : Set (PrimeSpectrum B) := (X.fromSpecStalk x).base ⁻¹' U.1
+  have hV : IsOpen V := U.2.preimage (X.fromSpecStalk x).continuous
   obtain ⟨x', hx'U, hspec, hfx'⟩ := hU
   obtain ⟨p, hp⟩ : x' ∈ Set.range (X.fromSpecStalk x) := by rwa [Scheme.range_fromSpecStalk]
   have hpV : p ∈ V := by
-    change X.fromSpecStalk x p ∈ U.carrier
+    change X.fromSpecStalk x p ∈ U.1
     simpa [hp] using hx'U
   have hpnot : p.asIdeal.comap φ ≠ IsLocalRing.maximalIdeal A := by
     intro heq
@@ -133,7 +133,7 @@ theorem exists_closedSubscheme_quasiFiniteAt_meeting_open
   have hspecXZ : zZ ⤳ xZ := by
     apply i.isEmbedding.isInducing.specializes_iff.mp
     simpa [hzZ, hxZ] using hzx
-  have hzU : i zZ ∈ U.carrier := by
+  have hzU : i zZ ∈ U.1 := by
     rw [hzZ]
     exact hqV
   have hfxneq : f (i zZ) ≠ f x := by
@@ -227,7 +227,7 @@ theorem exists_closedSubscheme_quasiFiniteAt_meeting_open
         exact fun b hb => hqle (Ideal.Quotient.eq_zero_iff_mem.mp hb)
       let : IsLocalHom ψ := RingHom.isLocalHom_comp π φ
       have hrunder : Ideal.under A r = Ideal.under A (IsLocalRing.maximalIdeal D) := by
-        change r.comap ψ = (IsLocalRing.maximalIdeal D).comap ψ
+        show r.comap ψ = (IsLocalRing.maximalIdeal D).comap ψ
         calc
           r.comap ψ = (r.comap π).comap φ := by simp [ψ, Ideal.comap_comap]
           _ = IsLocalRing.maximalIdeal A := by rw [hrpre, hpc]
@@ -260,11 +260,11 @@ theorem exists_closedSubscheme_quasiFiniteAt_meeting_open_of_mem_closure
     {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFiniteType f]
     [IsLocallyNoetherian S] (x : X) (U : X.Opens)
     (hx : IsClosed ({f.asFiber x} : Set (f.fiber (f x))))
-    (hU : ∀ y : X, y ∈ U.carrier → f y ≠ f x)
-    (hclosure : x ∈ closure (U.carrier : Set X)) :
+    (hU : ∀ y : X, y ∈ U.1 → f y ≠ f x)
+    (hclosure : x ∈ closure (U.1 : Set X)) :
     ∃ (Z : Scheme.{u}) (i : Z ⟶ X), IsClosedImmersion i ∧
       ∃ xZ : Z, i xZ = x ∧ quasiFiniteAt (i ≫ f) xZ ∧
-        ∃ zZ : Z, i zZ ∈ U.carrier ∧ zZ ⤳ xZ ∧ f (i zZ) ≠ f x := by
+        ∃ zZ : Z, i zZ ∈ U.1 ∧ zZ ⤳ xZ ∧ f (i zZ) ≠ f x := by
   classical
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
   let g : U.toScheme ⟶ X := U.ι
@@ -274,10 +274,10 @@ theorem exists_closedSubscheme_quasiFiniteAt_meeting_open_of_mem_closure
     exact ⟨g.toImage y', congrArg (fun k : U.toScheme ⟶ X => k y') g.toImage_imageι⟩
   obtain ⟨z, hz⟩ : x ∈ Set.range g.imageι.base := by
     apply (g.imageι.isClosedEmbedding.isClosed_range.closure_subset_iff.mpr hrange)
-    simpa [show Set.range g = (U.carrier : Set X) from U.range_ι] using hclosure
+    simpa [show Set.range g = (U.1 : Set X) from U.range_ι] using hclosure
   obtain ⟨y, hspec⟩ := exists_specializes_of_image_point g z
   exact exists_closedSubscheme_quasiFiniteAt_meeting_open f x U hx
-    ⟨g y, y.property, by simpa [hz] using hspec, hU (g y) y.property⟩
+    ⟨g y, y.2, by simpa [hz] using hspec, hU (g y) y.2⟩
 
 end Stacks.ClosedPointsFibre
 

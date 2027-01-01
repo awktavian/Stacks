@@ -40,8 +40,8 @@ There are no new definitions.
   case of Tag 0BEM, with the conclusion in the shape the tagged statement gives it.
 * `SheafOfModules.isZero_of_supp_eq_empty` of
   `StacksFrontier.AlgebraicGeometry.DevissageNoetherian.EmptySupportVanishing`, imported here and
-  stated for an arbitrary sheaf of rings on a topological space: a sheaf of modules with empty
-  support is a zero object.
+  stated for an arbitrary sheaf of rings on a topological space: a sheaf of modules with empty support
+  is a zero object.
 * `AlgebraicGeometry.isZero_twistedSheaf_of_isZero`: every twist of a zero object is a zero
   object.
 * `CategoryTheory.Equivalence.isZero_functor_obj` and
@@ -137,20 +137,18 @@ which is the class the twists of
 is stated with `Stacks.SheafOfModules.IsInvertible`, so the witness is carried across once by
 `Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry` and nothing is restated. -/
 theorem isZero_tensorSheaf_of_isZero {X : AlgebraicGeometry.Scheme.{u}} (M A : X.Modules)
-    [hA : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property A]
+    [hA : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 A]
     (hM : IsZero M) :
-    IsZero ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf,
-      Presheaf.isSheaf_of_isSheaf_comp _ (X.presheaf) (forget₂ CommRingCat RingCat)
-        (X.ringCatSheaf.property)⟩).obj (M)).obj (A)))
+    IsZero ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ (X.presheaf) (forget₂ CommRingCat RingCat) (X.ringCatSheaf.2)⟩).obj (M)).obj (A)))
       :=
   let T := (Stacks.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf,
     Presheaf.isSheaf_of_isSheaf_comp _ (X.presheaf) (forget₂ CommRingCat RingCat)
-      (X.ringCatSheaf.property)⟩).obj A
+      (X.ringCatSheaf.2)⟩).obj A
   have : T.IsEquivalence :=
-    (isInvertible_iff_tensorLeftFunctor_isEquivalence X.presheaf X.ringCatSheaf.property A).mp
-      ((isInvertible_iff_algebraicGeometry X.presheaf X.ringCatSheaf.property A).mpr hA)
+    (isInvertible_iff_tensorLeftFunctor_isEquivalence X.presheaf X.ringCatSheaf.2 A).mp
+      ((isInvertible_iff_algebraicGeometry X.presheaf X.ringCatSheaf.2 A).mpr hA)
   IsZero.of_iso (T.asEquivalence.isZero_functor_obj hM)
-    (tensorSheafBraiding X.presheaf X.ringCatSheaf.property M A)
+    (tensorSheafBraiding X.presheaf X.ringCatSheaf.2 M A)
 
 end Stacks.SheafOfModules
 
@@ -201,7 +199,7 @@ theorem topologicalKrullDim_supp_eq_bot_iff {X : Scheme.{u}} (F : X.Modules) :
 section Twists
 
 variable {X : Scheme.{u}} {r : ℕ} (L : Fin r → X.Modules)
-  [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L i)]
+  [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L i)]
 
 /-- **Every fold of tensor products with invertible sheaves fixes a zero object.** -/
 theorem isZero_twistList_of_isZero (e : Fin r → ℤ) :
@@ -212,7 +210,7 @@ theorem isZero_twistList_of_isZero (e : Fin r → ℤ) :
   | cons i t ih =>
     refine fun M hM => ih _ ?_
     have := Stacks.SheafOfModules.Invertible.tensorPower_isInvertible X.presheaf
-      X.ringCatSheaf.property (L i) (e i)
+      X.ringCatSheaf.2 (L i) (e i)
     exact Stacks.SheafOfModules.isZero_tensorSheaf_of_isZero M _ hM
 
 /-- **Every twist of a zero object is a zero object.** -/
@@ -235,7 +233,7 @@ that theorem's geometric inputs. A sheaf with empty support is a zero object, so
 of it, and the Euler characteristic of a zero object is `0`. -/
 theorem exists_eulerPolynomial_twistedSheaf_of_supp_eq_empty (k : Type u) [Field k]
     {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f] {r : ℕ} (L : Fin r → X.Modules)
-    [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L i)] (F : X.Modules)
+    [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L i)] (F : X.Modules)
     (hF : SheafOfModules.IsCoherent F) (hsupp : SheafOfModules.supp F = ∅) :
     ∃ P : MvPolynomial (Fin r) ℚ,
       (P = 0 ∨ (P.totalDegree : WithBot ℕ∞) ≤

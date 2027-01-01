@@ -163,25 +163,23 @@ of `c⁻¹V`, which holds because preimages of disjoint sets are disjoint.  Affi
 `AlgebraicGeometry.Space.isAffineHom_strictTransformSpaceToBlowUp`, the source's "the strict
 transform of an affine morphism is affine". -/
 theorem isAdmissibleBlowup_strictTransform_preimage {A A₁ Y : AlgebraicSpaces B S hS}
-    (c : A₁ ⟶ A) (hc : IsAffineHom B S hS c.hom) (V : OpenSubspaces B S hS A.obj) (b : Y ⟶ A)
+    (c : A₁ ⟶ A) (hc : IsAffineHom B S hS c.hom) (V : OpenSubspaces B S hS A.1) (b : Y ⟶ A)
     (hb : IsAdmissibleBlowup B S hS V b) :
     ∃ (Y₁ : AlgebraicSpaces B S hS) (b₁ : Y₁ ⟶ A₁) (q : Y₁ ⟶ Y),
       IsAdmissibleBlowup B S hS
-          ⟨V.val.preimage c.hom,
-              isOpenSubspace_preimage B S hS c.hom V.val A.property A₁.property V.property⟩ b₁ ∧
+          ⟨V.1.preimage c.hom, isOpenSubspace_preimage B S hS c.hom V.1 A.2 A₁.2 V.2⟩ b₁ ∧
         IsAffineHom B S hS q.hom := by
   obtain ⟨Z, hZfp, hZdisj, hZbl⟩ := hb
-  refine ⟨strictTransformSpace B S hS c b (preimageClosedSubspace b Z).val,
-    strictTransformSpaceι B S hS c b (preimageClosedSubspace b Z).val ≫
+  refine ⟨strictTransformSpace B S hS c b (preimageClosedSubspace b Z).1,
+    strictTransformSpaceι B S hS c b (preimageClosedSubspace b Z).1 ≫
       strictTransformPullbackToSource B S hS c b,
-    strictTransformSpaceToBlowUp B S hS c b (preimageClosedSubspace b Z).val,
+    strictTransformSpaceToBlowUp B S hS c b (preimageClosedSubspace b Z).1,
     ⟨preimageClosedSubspace c Z, ?_, ?_, isBlowupAlong_strictTransform B S hS c b Z hZbl⟩,
     isAffineHom_strictTransformSpaceToBlowUp B S hS c b hc _⟩
-  · exact isFinitePresentation_of_isPullback B S hS (preimageClosedSubspace c
-      Z).property.1 Z.property.1 A₁.property
-      A.property (Subfunctor.isPullback_preimage c.hom Z.val) hZfp
-  · rw [subspacePointSet_preimage B S hS c.hom V.val]
-    exact (hZdisj.preimage _).mono_right (subspacePointSet_preimage B S hS c.hom Z.val).le
+  · exact isFinitePresentation_of_isPullback B S hS (preimageClosedSubspace c Z).2.1 Z.2.1 A₁.2
+      A.2 (Subfunctor.isPullback_preimage c.hom Z.1) hZfp
+  · rw [subspacePointSet_preimage B S hS c.hom V.1]
+    exact (hZdisj.preimage _).mono_right (subspacePointSet_preimage B S hS c.hom Z.1).le
 
 /-! ### Step 1's pullback of the whole chain -/
 
@@ -205,23 +203,23 @@ the module documentation for where `ha`, `hX₀qc` and `hX₀qs` are used, all t
 for the `X₀` that absolute Noetherian approximation supplies. -/
 theorem IsResolutionBlowupStratified.pullback_of_isAffineHom {X X₀ : AlgebraicSpaces B S hS}
     (a : X ⟶ X₀) (ha : IsAffineHom B S hS a.hom)
-    (hX₀qc : IsQuasiCompactSpace B S hS X₀.obj)
-    (hX₀qs : IsAbsolutelyQuasiSeparated B S hS hZ X₀.obj)
+    (hX₀qc : IsQuasiCompactSpace B S hS X₀.1)
+    (hX₀qs : IsAbsolutelyQuasiSeparated B S hS hZ X₀.1)
     (h : IsResolutionBlowupStratified B S hS X₀ ⊤) :
     IsResolutionBlowupStratified B S hS X ⊤ := by
   obtain ⟨t, Z, hZcl, hZfp, hZmono, -, hZ₀pts, hZt, hstep⟩ := h
   -- the pulled-back strata, and their three base-change properties
   have hWcl : ∀ i, IsClosedSubspace B S hS ((Z i).preimage a.hom) := fun i =>
-    isClosedSubspace_preimage B S hS a.hom (Z i) X₀.property X.property (hZcl i)
-  have hWpts : ∀ i, subspacePointSet B S hS X.obj ((Z i).preimage a.hom) =
-      pointsMap B S hS X.obj a.hom ⁻¹' subspacePointSet B S hS X₀.obj (Z i) := fun i =>
+    isClosedSubspace_preimage B S hS a.hom (Z i) X₀.2 X.2 (hZcl i)
+  have hWpts : ∀ i, subspacePointSet B S hS X.1 ((Z i).preimage a.hom) =
+      pointsMap B S hS X.1 a.hom ⁻¹' subspacePointSet B S hS X₀.1 (Z i) := fun i =>
     subspacePointSet_preimage B S hS a.hom (Z i)
   have htop : ∀ F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u,
       subspacePointSet B S hS F (⊤ : Subfunctor F) = Set.univ := fun F =>
     Set.range_eq_univ.2 (pointsMap_surjective_of_isIso B S hS (⊤ : Subfunctor F).ι)
   refine ⟨t, fun i => (Z i).preimage a.hom, hWcl, fun i => ?_, fun i => ?_, le_top, ?_, ?_,
     fun i hi => ?_⟩
-  · exact isFinitePresentation_of_isPullback B S hS (hWcl i).1 (hZcl i).1 X.property X₀.property
+  · exact isFinitePresentation_of_isPullback B S hS (hWcl i).1 (hZcl i).1 X.2 X₀.2
       (Subfunctor.isPullback_preimage a.hom (Z i)) (hZfp i)
   · exact fun n x hx => hZmono i n hx
   · rw [hWpts 0, hZ₀pts, htop, htop, Set.preimage_univ]
@@ -233,10 +231,10 @@ theorem IsResolutionBlowupStratified.pullback_of_isAffineHom {X X₀ : Algebraic
   have hAiqs : IsAbsolutelyQuasiSeparated B S hS hZ (Z i).toFunctor :=
     isAbsolutelyQuasiSeparated_of_mono B S hS hZ (hZcl i).1 (Z i).ι inferInstance hX₀qs
   have hproper : IsProper B S hS f.hom := hadm.isProper B S hS
-  have hYqc : IsQuasiCompactSpace B S hS Y.obj :=
+  have hYqc : IsQuasiCompactSpace B S hS Y.1 :=
     isQuasiCompactSpace_source_of_isQuasiCompact B S hS (hZcl i).1 hAiqc hproper.2.1.2
-  have hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj :=
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ Y.property hAiqs
+  have hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1 :=
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ Y.2 hAiqs
       (isQuasiSeparated_of_isSeparated B S hS hproper.1)
   have hc : IsAffineHom B S hS
       (ObjectProperty.homMk ((Z i).fromPreimage a.hom) :
@@ -245,11 +243,11 @@ theorem IsResolutionBlowupStratified.pullback_of_isAffineHom {X X₀ : Algebraic
     IsAffineHom.of_isPullback (Subfunctor.isPullback_preimage a.hom (Z i)).flip ha
   obtain ⟨Y₁, b₁, q, hb₁, hq⟩ :=
     isAdmissibleBlowup_strictTransform_preimage B S hS _ hc U f hadm
-  refine ⟨⟨U.val.preimage ((Z i).fromPreimage a.hom),
-    isOpenSubspace_preimage B S hS _ U.val (hZcl i).1 (hWcl i).1 U.property⟩, Y₁, b₁, ?_, hb₁,
+  refine ⟨⟨U.1.preimage ((Z i).fromPreimage a.hom),
+    isOpenSubspace_preimage B S hS _ U.1 (hZcl i).1 (hWcl i).1 U.2⟩, Y₁, b₁, ?_, hb₁,
     hasResolutionProperty_source_of_isAffineHom hZ q hq hYqc hYqs hres⟩
-  rw [range_pointsMap_preimage_fromPreimage_ι_comp B S hS X₀.property a.hom (hZcl i) U.val, hUpts,
-    hWpts i, hWpts (i + 1), Set.preimage_sdiff]
+  rw [range_pointsMap_preimage_fromPreimage_ι_comp B S hS X₀.2 a.hom (hZcl i) U.1, hUpts,
+    hWpts i, hWpts (i + 1), Set.preimage_diff]
 
 end AlgebraicGeometry.Space
 

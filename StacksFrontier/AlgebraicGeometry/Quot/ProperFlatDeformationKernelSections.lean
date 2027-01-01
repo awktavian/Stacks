@@ -38,7 +38,7 @@ section Range
 
 /-- The identification of the modules of two equal ideals keeps the underlying elements. -/
 theorem ModuleCat.eqToHom_ideal_val {R : Type u} [CommRing R] {I J : Ideal R} (h : I = J) (c : I) :
-    ((eqToHom (congrArg (fun I : Ideal R => ModuleCat.of R I) h)).hom c : J).val = c.val := by
+    ((eqToHom (congrArg (fun I : Ideal R => ModuleCat.of R I) h)).hom c : J).1 = c.1 := by
   subst h
   rfl
 
@@ -54,9 +54,8 @@ theorem rangeConormalBaseModuleIso_hom_unit
       (rangeConormalBaseModuleIso B S hS j hj hψ hsq).hom.hom
         (((ModuleCat.extendRestrictScalarsAdj.{u, u, u}
           (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map j).op).hom).unit.app
-          (ModuleCat.of _ (closedSubspaceBaseIdeal B S hS (rangeSubspace B S hS j hj)))).hom
-              c)).val =
-      c.val := by
+          (ModuleCat.of _ (closedSubspaceBaseIdeal B S hS (rangeSubspace B S hS j hj)))).hom c)).1 =
+      c.1 := by
   have : Fact (Function.Surjective
       (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map j).op).hom) := ⟨hψ⟩
   let adj := ModuleCat.extendRestrictScalarsAdj.{u, u, u}
@@ -68,13 +67,13 @@ theorem rangeConormalBaseModuleIso_hom_unit
   have ht := congrArg (fun k => k.hom (g.hom c)) (adj.right_triangle_components
     (RingHom.squareZeroKer _ hψ hsq))
   dsimp only at hn ht
-  change (show RingHom.ker _ from (adj.counit.app _).hom
-    (((ModuleCat.extendScalars.{u, u, u} _).map g).hom ((adj.unit.app _).hom c))).val = c.val
+  show (show RingHom.ker _ from (adj.counit.app _).hom
+    (((ModuleCat.extendScalars.{u, u, u} _).map g).hom ((adj.unit.app _).hom c))).1 = c.1
   refine (congrArg (fun z => (show RingHom.ker
     (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map j).op).hom from
-      (adj.counit.app (RingHom.squareZeroKer _ hψ hsq)).hom z).val) hn.symm).trans ?_
+      (adj.counit.app (RingHom.squareZeroKer _ hψ hsq)).hom z).1) hn.symm).trans ?_
   refine (congrArg (fun z => (show RingHom.ker
-    (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map j).op).hom from z).val) ht).trans ?_
+    (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map j).op).hom from z).1) ht).trans ?_
   exact ModuleCat.eqToHom_ideal_val (closedSubspaceBaseIdeal_rangeSubspace B S hS j hj) c
 
 /-- `I ≅ R ⊗_{R'} I` sends `c` to `1 ⊗ c`. -/
@@ -83,14 +82,14 @@ theorem rangeConormalBaseModuleIso_inv_apply (b : RingHom.squareZeroKer _ hψ hs
       ((ModuleCat.extendRestrictScalarsAdj.{u, u, u}
           (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map j).op).hom).unit.app
           (ModuleCat.of _ (closedSubspaceBaseIdeal B S hS (rangeSubspace B S hS j hj)))).hom
-        ⟨(b : RingHom.ker (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map j).op).hom).val,
-          by rw [closedSubspaceBaseIdeal_rangeSubspace]; exact b.property⟩ := by
+        ⟨(b : RingHom.ker (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map j).op).hom).1,
+          by rw [closedSubspaceBaseIdeal_rangeSubspace]; exact b.2⟩ := by
   have h : (rangeConormalBaseModuleIso B S hS j hj hψ hsq).hom.hom
       (((ModuleCat.extendRestrictScalarsAdj.{u, u, u}
           (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map j).op).hom).unit.app
           (ModuleCat.of _ (closedSubspaceBaseIdeal B S hS (rangeSubspace B S hS j hj)))).hom
-        ⟨(b : RingHom.ker (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map j).op).hom).val,
-          by rw [closedSubspaceBaseIdeal_rangeSubspace]; exact b.property⟩) = b :=
+        ⟨(b : RingHom.ker (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map j).op).hom).1,
+          by rw [closedSubspaceBaseIdeal_rangeSubspace]; exact b.2⟩) = b :=
     Subtype.ext (rangeConormalBaseModuleIso_hom_unit B S hS j hj hψ hsq _)
   exact (congrArg (rangeConormalBaseModuleIso B S hS j hj hψ hsq).inv.hom h.symm).trans
     ((rangeConormalBaseModuleIso B S hS j hj hψ hsq).hom_inv_id_apply _)

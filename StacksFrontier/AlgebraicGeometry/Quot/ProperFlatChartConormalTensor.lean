@@ -128,7 +128,7 @@ variable (X : AlgebraicSpaces B S hS) {R : Type u} [CommRing R]
 /-- **The counit of the Comparison Lemma at `𝒪_X ⊗_R M`**: the restriction to the model of the
 base-ring tensor module of `X` is the base-ring tensor module of the model. -/
 def modelBaseRingTensorCounitIso (M : ModuleCat.{u} R) :
-    (Deformation.AlgebraExtension.moduleRes (smallEtaleModelTopology B S hS X.obj)
+    (Deformation.AlgebraExtension.moduleRes (smallEtaleModelTopology B S hS X.1)
         (smallEtaleModelEquiv B S hS X).inverse (smallEtaleRingedTopos B S hS X).O).obj
         ((baseRingTensorModule B S hS X φ).obj M) ≅
       (modelTensorFunctor φ).obj M :=
@@ -142,16 +142,16 @@ def chartModelPulledBackConormalIso (hT' : IsAffine ((BigFppfOver.toScheme B S h
     (e : (ModuleCat.restrictScalars.{u} (chartThickeningRingHom i)).obj N ≅
       ModuleCat.of (baseRing B S hS T')
         (closedSubspaceBaseIdeal B S hS (rangeSubspace B S hS i hi.1))) :
-    (Deformation.AlgebraExtension.moduleRes (smallEtaleModelTopology B S hS x.obj.obj.left.obj)
+    (Deformation.AlgebraExtension.moduleRes (smallEtaleModelTopology B S hS x.obj.obj.left.1)
         (smallEtaleModelEquiv B S hS x.obj.obj.left).inverse
         (smallEtaleRingedTopos B S hS x.obj.obj.left).O).obj
         (FlatThickeningDeformation.pulledBackConormal (Z := baseSubspace i hi)
           (specialMap i hi x hx)) ≅
-      (Deformation.AlgebraExtension.moduleRes (smallEtaleModelTopology B S hS x.obj.obj.left.obj)
+      (Deformation.AlgebraExtension.moduleRes (smallEtaleModelTopology B S hS x.obj.obj.left.1)
         (smallEtaleModelEquiv B S hS x.obj.obj.left).inverse
         (smallEtaleRingedTopos B S hS x.obj.obj.left).O).obj
         ((baseRingTensorModule B S hS x.obj.obj.left (chartBaseRingHom x hx)).obj N) :=
-  (Deformation.AlgebraExtension.moduleRes (smallEtaleModelTopology B S hS x.obj.obj.left.obj)
+  (Deformation.AlgebraExtension.moduleRes (smallEtaleModelTopology B S hS x.obj.obj.left.1)
         (smallEtaleModelEquiv B S hS x.obj.obj.left).inverse
         (smallEtaleRingedTopos B S hS x.obj.obj.left).O).mapIso
       (chartPulledBackConormalIso x hx i hi hT' N e)
@@ -166,7 +166,7 @@ def chartModelConormalIso (hT' : IsAffine ((BigFppfOver.toScheme B S hS).obj T')
     (e : (ModuleCat.restrictScalars.{u} (chartThickeningRingHom i)).obj N ≅
       ModuleCat.of (baseRing B S hS T')
         (closedSubspaceBaseIdeal B S hS (rangeSubspace B S hS i hi.1))) :
-    (Deformation.AlgebraExtension.moduleRes (smallEtaleModelTopology B S hS x.obj.obj.left.obj)
+    (Deformation.AlgebraExtension.moduleRes (smallEtaleModelTopology B S hS x.obj.obj.left.1)
         (smallEtaleModelEquiv B S hS x.obj.obj.left).inverse
         (smallEtaleRingedTopos B S hS x.obj.obj.left).O).obj
         (FlatThickeningDeformation.pulledBackConormal (Z := baseSubspace i hi)
@@ -200,7 +200,7 @@ theorem chartThickeningRingHom_arrow :
   have h := Scheme.ΓSpecIso_naturality (CommRingCat.ofHom D.q)
   refine RingHom.ext fun r => ?_
   have hr := ConcreteCategory.congr_hom h r
-  change (Scheme.ΓSpecIso (CommRingCat.of A)).hom.hom
+  show (Scheme.ΓSpecIso (CommRingCat.of A)).hom.hom
       ((Scheme.Γ.map (B.inclusion.map D.arrow.left).op).hom r) = _
   rw [D.arrow_spec]
   exact hr
@@ -226,20 +226,19 @@ theorem ΓSpecIso_hom_mem_ker (r : baseRing B S hS (Over.mk D.toS'))
 
 /-- `Γ(Spec A') ≅ A'` carries `Ker(q)` back into the ideal of `Spec A ⊂ Spec A'`. -/
 theorem ΓSpecIso_inv_mem_closedSubspaceBaseIdeal (k : RingHom.ker D.q) :
-    (Scheme.ΓSpecIso (CommRingCat.of A')).inv.hom k.val ∈ closedSubspaceBaseIdeal B S hS
+    (Scheme.ΓSpecIso (CommRingCat.of A')).inv.hom k.1 ∈ closedSubspaceBaseIdeal B S hS
       (rangeSubspace B S hS D.arrow (isSquareZeroClosedImmersion_arrow D).1) :=
   (mem_closedSubspaceBaseIdeal_arrow_iff D _).2 <|
     (RingHom.congr_fun (chartThickeningRingHom_arrow D) _).trans
       ((congrArg D.q (ConcreteCategory.congr_hom
-        (Scheme.ΓSpecIso (CommRingCat.of A')).inv_hom_id k.val)).trans
-            (RingHom.mem_ker.1 k.property))
+        (Scheme.ΓSpecIso (CommRingCat.of A')).inv_hom_id k.1)).trans (RingHom.mem_ker.1 k.2))
 
 /-- `Γ(Spec A') ≅ A'` is compatible with the action of `Γ(Spec A')` on `Ker(q)` through `q`. -/
 theorem thickeningKernel_smul_aux (r : Γ(Spec (CommRingCat.of A'), ⊤)) (k : RingHom.ker D.q) :
     letI := Stacks.Smooth.kerModule D.squareZeroSurjection.1 D.squareZeroSurjection.2
     (Scheme.ΓSpecIso (CommRingCat.of A')).inv.hom
         ((D.q ((Scheme.ΓSpecIso (CommRingCat.of A')).hom.hom r) • k : RingHom.ker D.q) : A') =
-      r * (Scheme.ΓSpecIso (CommRingCat.of A')).inv.hom k.val := by
+      r * (Scheme.ΓSpecIso (CommRingCat.of A')).inv.hom k.1 := by
   let := Stacks.Smooth.kerModule D.squareZeroSurjection.1 D.squareZeroSurjection.2
   rw [Stacks.Smooth.kerModule_smul, Submodule.coe_smul, smul_eq_mul, map_mul]
   exact congrArg (· * _) (ConcreteCategory.congr_hom
@@ -253,10 +252,9 @@ def thickeningKernelIdealLinearEquiv :
         (rangeSubspace B S hS D.arrow (isSquareZeroClosedImmersion_arrow D).1) :=
   letI := Stacks.Smooth.kerModule D.squareZeroSurjection.1 D.squareZeroSurjection.2
   { toFun := fun k => ⟨(Scheme.ΓSpecIso (CommRingCat.of A')).inv.hom
-        (show RingHom.ker D.q from k).val, ΓSpecIso_inv_mem_closedSubspaceBaseIdeal D _⟩
+        (show RingHom.ker D.q from k).1, ΓSpecIso_inv_mem_closedSubspaceBaseIdeal D _⟩
     invFun := fun r => (show RingHom.ker D.q from
-        ⟨(Scheme.ΓSpecIso (CommRingCat.of A')).hom.hom r.val,
-            ΓSpecIso_hom_mem_ker D r.val r.property⟩)
+        ⟨(Scheme.ΓSpecIso (CommRingCat.of A')).hom.hom r.1, ΓSpecIso_hom_mem_ker D r.1 r.2⟩)
     map_add' := fun _ _ => Subtype.ext (map_add _ _ _)
     map_smul' := fun r k => Subtype.ext
       (((congrArg (fun a : A => ((Scheme.ΓSpecIso (CommRingCat.of A')).inv.hom
@@ -264,9 +262,9 @@ def thickeningKernelIdealLinearEquiv :
           (RingHom.congr_fun (chartThickeningRingHom_arrow D) r)).trans
         (thickeningKernel_smul_aux D r _)))
     left_inv := fun k => Subtype.ext (ConcreteCategory.congr_hom
-      (Scheme.ΓSpecIso (CommRingCat.of A')).inv_hom_id (show RingHom.ker D.q from k).val)
+      (Scheme.ΓSpecIso (CommRingCat.of A')).inv_hom_id (show RingHom.ker D.q from k).1)
     right_inv := fun r => Subtype.ext (ConcreteCategory.congr_hom
-      (Scheme.ΓSpecIso (CommRingCat.of A')).hom_inv_id r.val) }
+      (Scheme.ΓSpecIso (CommRingCat.of A')).hom_inv_id r.1) }
 
 /-- **The kernel of a square-zero thickening is the ideal of `Spec A ⊂ Spec A'`**: restricted to
 `Γ(Spec A')` along `Γ(Spec A') → A`, the `A`-module `Ker(q)` is the ideal of `Spec A` in
@@ -284,7 +282,7 @@ Situation 07YX is `𝒪_X ⊗_A I`**: for `x = (X → Spec A)` and a square-zero
 extension problem of [Stacks, Section 08V3], restricted to the model of the small étale site of
 `X`, is `modelTensorFunctor (chartBaseRingHom x hx)` applied to `I`. -/
 def thickeningModelConormalIso :
-    (Deformation.AlgebraExtension.moduleRes (smallEtaleModelTopology B S hS x.obj.obj.left.obj)
+    (Deformation.AlgebraExtension.moduleRes (smallEtaleModelTopology B S hS x.obj.obj.left.1)
         (smallEtaleModelEquiv B S hS x.obj.obj.left).inverse
         (smallEtaleRingedTopos B S hS x.obj.obj.left).O).obj
         (FlatThickeningDeformation.pulledBackConormal (Z := baseSubspace D.arrow

@@ -60,12 +60,12 @@ variable (P : AlgebraExtension a M)
 
 /-- The section of `ℳ` corresponding to a section of the kernel of the reduction. -/
 noncomputable def kernelPreimage {U : Cᵒᵖ} (x : kernelIdeal P.reduction.hom U) : M.val.obj U :=
-  (P.exists_incl (x : P.extension.obj.obj U) x.property).choose
+  (P.exists_incl (x : P.extension.obj.obj U) x.2).choose
 
 /-- The inclusion `ℳ ⟶ 𝒪'_P` sends `kernelPreimage x` to `x`. -/
 theorem incl_kernelPreimage {U : Cᵒᵖ} (x : kernelIdeal P.reduction.hom U) :
     P.incl (P.kernelPreimage x) = (x : P.extension.obj.obj U) :=
-  (P.exists_incl (x : P.extension.obj.obj U) x.property).choose_spec
+  (P.exists_incl (x : P.extension.obj.obj U) x.2).choose_spec
 
 /-- `kernelPreimage x` is the unique section of `ℳ` whose image in `𝒪'_P` is `x`. -/
 theorem kernelPreimage_eq {U : Cᵒᵖ} (x : kernelIdeal P.reduction.hom U) (m : M.val.obj U)
@@ -89,11 +89,12 @@ section OfLift
 
 variable (P : AlgebraExtension a M) {R : Sheaf J CommRingCat.{u}} (ℓ : R ⟶ P.extension)
   (base : A ⟶ R) (hbase : base ≫ ℓ = P.algebraMap)
+  [hℓ : Presheaf.IsLocallySurjective J (ℓ ≫ P.reduction).hom]
 
 /-- A local relation of the presentation `R ⟶ 𝒪` is carried by `ℓ` into the square-zero ideal. -/
 theorem lift_mem_kernelIdeal (U : Cᵒᵖ) (g : kernelIdeal (ℓ ≫ P.reduction).hom U) :
     ((ℓ.hom.app U).hom (g : R.obj.obj U)) ∈ kernelIdeal P.reduction.hom U :=
-  g.property
+  g.2
 
 /-- The restriction `ℓ|_ℐ : ℐ ⟶ ℳ` of a presentation of `P` to the kernel of `R ⟶ 𝒪`. -/
 noncomputable def liftKernel (U : Cᵒᵖ) (g : kernelIdeal (ℓ ≫ P.reduction).hom U) :
@@ -104,8 +105,6 @@ noncomputable def liftKernel (U : Cᵒᵖ) (g : kernelIdeal (ℓ ≫ P.reduction
 theorem incl_liftKernel (U : Cᵒᵖ) (g : kernelIdeal (ℓ ≫ P.reduction).hom U) :
     P.incl (P.liftKernel ℓ U g) = ℓ.hom.app U (g : R.obj.obj U) :=
   P.incl_kernelPreimage _
-
-variable [hℓ : Presheaf.IsLocallySurjective J (ℓ ≫ P.reduction).hom]
 
 include hbase in
 /-- **The pushout data of a presentation of `P`**: `R ⟶ 𝒪` with the restriction `ℓ|_ℐ`. -/
@@ -129,7 +128,7 @@ noncomputable def ofLift : PresentationPushout a M where
             (NatTrans.naturality_apply ℓ.hom f (g : R.obj.obj U)).symm))
       smul_eq_zero := fun U g m => by
         have h : (show (underlyingRingSheaf O).obj.obj U from
-            (ℓ ≫ P.reduction).hom.app U (g : R.obj.obj U)) = 0 := RingHom.mem_ker.1 g.property
+            (ℓ ≫ P.reduction).hom.app U (g : R.obj.obj U)) = 0 := RingHom.mem_ker.1 g.2
         have h2 : (show (underlyingRingSheaf O).obj.obj U from
               (ℓ ≫ P.reduction).hom.app U (g : R.obj.obj U)) •
             (show M.val.obj U from m) = 0 := by
@@ -201,7 +200,7 @@ theorem lift_mapAlongOfLift_hom {Q : AlgebraExtension a N} (φ : M ⟶ N)
   have := P.isIso_ofLiftComparison ℓ base hbase
   have hc : (P.ofLift ℓ base hbase).lift ≫ (P.ofLiftComparison ℓ base hbase).hom = ℓ :=
     (P.ofLift ℓ base hbase).lift_desc (𝟙 M) ℓ rfl hbase _
-  change ℓ ≫ inv (P.ofLiftComparison ℓ base hbase).hom ≫
+  show ℓ ≫ inv (P.ofLiftComparison ℓ base hbase).hom ≫
     ((P.ofLift ℓ base hbase).desc φ q hq hqb hψ).hom = q
   refine (congrArg (· ≫ inv (P.ofLiftComparison ℓ base hbase).hom ≫
     ((P.ofLift ℓ base hbase).desc φ q hq hqb hψ).hom) hc.symm).trans ?_

@@ -169,7 +169,8 @@ ringed-space spelling.  The K-flat resolutions are an instance,
 `R : Sheaf J CommRingCat`; but `Z.sheaf` is a `TopCat.Sheaf`, which instance search does not
 unfold to that type, so it does not take `Z.sheaf` for `R`, and
 `Stacks.DerivedTensor.RingedSite.kFlatQ_isLocalization` is applied by name here. -/
-theorem kFlatQOn_isLocalization :
+@[instance_reducible]
+def kFlatQOn_isLocalization :
     (CochainComplex.KFlatBifunctor.kFlatQ (tensorOn Z)).IsLocalization
       (CochainComplex.KFlatBifunctor.kFlatQuasiIso (tensorOn Z)) :=
   Stacks.DerivedTensor.RingedSite.kFlatQ_isLocalization Z.sheaf
@@ -177,7 +178,8 @@ theorem kFlatQOn_isLocalization :
 /-- The mirror of `kFlatQOn_isLocalization` for the *left* K-flat objects, which is the
 localization `CochainComplex.KFlatBifunctor.derivedBifunctor` descends along in its first
 variable. -/
-theorem kFlatQLeftOn_isLocalization :
+@[instance_reducible]
+def kFlatQLeftOn_isLocalization :
     (CochainComplex.KFlatBifunctor.kFlatQLeft (tensorOn Z)).IsLocalization
       (CochainComplex.KFlatBifunctor.kFlatQuasiIsoLeft (tensorOn Z)) :=
   Stacks.DerivedTensor.RingedSite.kFlatQLeft_isLocalization Z.sheaf
@@ -289,7 +291,7 @@ abbrev kFlatToLeftOn :
       (CochainComplex.KFlatBifunctor.kFlatComplexesLeft (tensorOn Z)).FullSubcategory :=
   (CochainComplex.KFlatBifunctor.kFlatComplexesLeft (tensorOn Z)).lift
     (kFlatComplexesOn Z).ι
-    (fun P ↦ Stacks.DerivedTensor.RingedSite.kFlatLeft_of_kFlat Z.sheaf P.property)
+    (fun P ↦ Stacks.DerivedTensor.RingedSite.kFlatLeft_of_kFlat Z.sheaf P.2)
 
 /-- **The inclusion of the K-flat complexes into the left K-flat ones commutes with the shift**, by
 `CategoryTheory.Functor.CommShift.ofComp` through the fully faithful inclusion of the left K-flat
@@ -299,7 +301,7 @@ def kFlatToLeftOn_commShift : (kFlatToLeftOn Z).CommShift ℤ :=
   Functor.CommShift.ofComp
     ((CochainComplex.KFlatBifunctor.kFlatComplexesLeft (tensorOn Z)).liftCompιIso
       (kFlatComplexesOn Z).ι
-      (fun P ↦ Stacks.DerivedTensor.RingedSite.kFlatLeft_of_kFlat Z.sheaf P.property)) ℤ
+      (fun P ↦ Stacks.DerivedTensor.RingedSite.kFlatLeft_of_kFlat Z.sheaf P.2)) ℤ
 
 attribute [local instance] kFlatToLeftOn_commShift
 
@@ -310,7 +312,7 @@ theorem kFlatToLeftOnCompι_commShift :
     NatTrans.CommShift
       ((CochainComplex.KFlatBifunctor.kFlatComplexesLeft (tensorOn Z)).liftCompιIso
         (kFlatComplexesOn Z).ι
-        (fun P ↦ Stacks.DerivedTensor.RingedSite.kFlatLeft_of_kFlat Z.sheaf P.property)).hom ℤ :=
+        (fun P ↦ Stacks.DerivedTensor.RingedSite.kFlatLeft_of_kFlat Z.sheaf P.2)).hom ℤ :=
   Functor.CommShift.ofComp_compatibility _ _
 
 /-- The inverse of that identification is shift-compatible too. -/
@@ -318,7 +320,7 @@ theorem kFlatToLeftOnCompι_inv_commShift :
     NatTrans.CommShift
       ((CochainComplex.KFlatBifunctor.kFlatComplexesLeft (tensorOn Z)).liftCompιIso
         (kFlatComplexesOn Z).ι
-        (fun P ↦ Stacks.DerivedTensor.RingedSite.kFlatLeft_of_kFlat Z.sheaf P.property)).inv ℤ := by
+        (fun P ↦ Stacks.DerivedTensor.RingedSite.kFlatLeft_of_kFlat Z.sheaf P.2)).inv ℤ := by
   have := kFlatToLeftOnCompι_commShift Z
   infer_instance
 
@@ -368,7 +370,7 @@ def thetaSecond :
           (DerivedCategory.Q.obj ((kFlatComplexesOn Z).ι.obj P))).inv ≫
       (CochainComplex.KFlatBifunctor.comparisonSecond (tensorOn Z)
         ((kFlatComplexesOn Z).ι.obj P)
-        (Stacks.DerivedTensor.RingedSite.kFlatLeft_of_kFlat Z.sheaf P.property)).hom
+        (Stacks.DerivedTensor.RingedSite.kFlatLeft_of_kFlat Z.sheaf P.2)).hom
 
 /-- The first factor of `thetaSecond` is shift-compatible. -/
 theorem secondAssoc_commShift :
@@ -396,7 +398,7 @@ theorem thetaSecond_commShift : NatTrans.CommShift (thetaSecond Z P) ℤ := by
     (CategoryTheory.NatTrans.commShift_comp_of_eq_data _ _ (secondConj_commShift Z P)
       (CochainComplex.KFlatBifunctor.comparisonSecond_commShift (tensorOn Z)
         ((kFlatComplexesOn Z).ι.obj P)
-        (Stacks.DerivedTensor.RingedSite.kFlatLeft_of_kFlat Z.sheaf P.property)))
+        (Stacks.DerivedTensor.RingedSite.kFlatLeft_of_kFlat Z.sheaf P.2)))
 
 /-- The component of the transformation the first condition is about. -/
 theorem whiskerLeft_curry_app (L : (kFlatComplexesOn Z).FullSubcategory) :
@@ -420,7 +422,7 @@ theorem thetaSecond_eq :
   NatTrans.ext (funext fun L ↦
     ((whiskerLeft_curry_app Z P L).trans
         (derivedToTensorNatTrans_app_eq_comparison Z ((kFlatComplexesOn Z).ι.obj P)
-          ((kFlatComplexesOn Z).ι.obj L) P.property L.property)).trans
+          ((kFlatComplexesOn Z).ι.obj L) P.2 L.2)).trans
       (((Category.id_comp _).trans ((Category.comp_id _).trans (Category.id_comp _))).trans
           (congrArg
             (fun t ↦ ((((derivedTensorIsoOn Z).app
@@ -428,7 +430,7 @@ theorem thetaSecond_eq :
                   (DerivedCategory.Q.obj ((kFlatComplexesOn Z).ι.obj L))) ≫ t))
             (CochainComplex.KFlatBifunctor.comparisonSecond_hom_app (tensorOn Z)
               ((kFlatComplexesOn Z).ι.obj P)
-              (Stacks.DerivedTensor.RingedSite.kFlatLeft_of_kFlat Z.sheaf P.property) L))).symm)
+              (Stacks.DerivedTensor.RingedSite.kFlatLeft_of_kFlat Z.sheaf P.2) L))).symm)
 
 /-- **The first of the two conditions of `DerivedToTensorCommShiftOnKFlat`**: at a fixed K-flat
 complex in the first variable, the canonical map of [Stacks, Tag 06YU] restricted to the K-flat
@@ -514,7 +516,7 @@ def thetaFirstLegOne :
         Functor.whiskerRight
           ((CochainComplex.KFlatBifunctor.kFlatComplexesLeft (tensorOn Z)).liftCompιIso
             (kFlatComplexesOn Z).ι
-            (fun P ↦ Stacks.DerivedTensor.RingedSite.kFlatLeft_of_kFlat Z.sheaf P.property)).inv
+            (fun P ↦ Stacks.DerivedTensor.RingedSite.kFlatLeft_of_kFlat Z.sheaf P.2)).inv
           (DerivedCategory.Q ⋙
             (CochainComplex.KFlatBifunctor.derivedBifunctor (tensorOn Z)).flip.obj
               (DerivedCategory.Q.obj ((kFlatComplexesOn Z).ι.obj P)))
@@ -548,7 +550,7 @@ theorem firstIncl_commShift :
     NatTrans.CommShift (Functor.whiskerRight
       ((CochainComplex.KFlatBifunctor.kFlatComplexesLeft (tensorOn Z)).liftCompιIso
         (kFlatComplexesOn Z).ι
-        (fun P ↦ Stacks.DerivedTensor.RingedSite.kFlatLeft_of_kFlat Z.sheaf P.property)).inv
+        (fun P ↦ Stacks.DerivedTensor.RingedSite.kFlatLeft_of_kFlat Z.sheaf P.2)).inv
       (DerivedCategory.Q ⋙
         (CochainComplex.KFlatBifunctor.derivedBifunctor (tensorOn Z)).flip.obj
           (DerivedCategory.Q.obj ((kFlatComplexesOn Z).ι.obj P)))) ℤ := by
@@ -586,7 +588,7 @@ def thetaFirstLegTwo :
             (DerivedCategory.Q.obj ((kFlatComplexesOn Z).ι.obj P)))).inv ≫
       Functor.whiskerLeft (kFlatToLeftOn Z)
           (CochainComplex.KFlatBifunctor.comparisonFirst (tensorOn Z)
-            ((kFlatComplexesOn Z).ι.obj P) P.property).hom ≫
+            ((kFlatComplexesOn Z).ι.obj P) P.2).hom ≫
         (Functor.associator (kFlatToLeftOn Z)
             (CochainComplex.KFlatBifunctor.kFlatComplexesLeft (tensorOn Z)).ι
             ((CochainComplex.KFlatBifunctor.totalBifunctor (tensorOn Z)).flip.obj
@@ -594,7 +596,7 @@ def thetaFirstLegTwo :
           Functor.whiskerRight
             ((CochainComplex.KFlatBifunctor.kFlatComplexesLeft (tensorOn Z)).liftCompιIso
               (kFlatComplexesOn Z).ι
-              (fun P ↦ Stacks.DerivedTensor.RingedSite.kFlatLeft_of_kFlat Z.sheaf P.property)).hom
+              (fun P ↦ Stacks.DerivedTensor.RingedSite.kFlatLeft_of_kFlat Z.sheaf P.2)).hom
             ((CochainComplex.KFlatBifunctor.totalBifunctor (tensorOn Z)).flip.obj
               ((kFlatComplexesOn Z).ι.obj P) ⋙ DerivedCategory.Q)
 
@@ -621,9 +623,9 @@ theorem firstAssocFour_commShift :
 theorem firstComparison_commShift :
     NatTrans.CommShift (Functor.whiskerLeft (kFlatToLeftOn Z)
       (CochainComplex.KFlatBifunctor.comparisonFirst (tensorOn Z)
-        ((kFlatComplexesOn Z).ι.obj P) P.property).hom) ℤ := by
+        ((kFlatComplexesOn Z).ι.obj P) P.2).hom) ℤ := by
   have := CochainComplex.KFlatBifunctor.comparisonFirst_commShift (tensorOn Z)
-    ((kFlatComplexesOn Z).ι.obj P) P.property
+    ((kFlatComplexesOn Z).ι.obj P) P.2
   infer_instance
 
 /-- The fourth factor of `thetaFirstLegTwo` is shift-compatible. -/
@@ -639,7 +641,7 @@ theorem firstInclBack_commShift :
     NatTrans.CommShift (Functor.whiskerRight
       ((CochainComplex.KFlatBifunctor.kFlatComplexesLeft (tensorOn Z)).liftCompιIso
         (kFlatComplexesOn Z).ι
-        (fun P ↦ Stacks.DerivedTensor.RingedSite.kFlatLeft_of_kFlat Z.sheaf P.property)).hom
+        (fun P ↦ Stacks.DerivedTensor.RingedSite.kFlatLeft_of_kFlat Z.sheaf P.2)).hom
       ((CochainComplex.KFlatBifunctor.totalBifunctor (tensorOn Z)).flip.obj
         ((kFlatComplexesOn Z).ι.obj P) ⋙ DerivedCategory.Q)) ℤ := by
   have := kFlatToLeftOnCompι_commShift Z
@@ -698,20 +700,19 @@ theorem thetaFirstLegOne_app_factors (K : (kFlatComplexesOn Z).FullSubcategory) 
               (((CochainComplex.KFlatBifunctor.kFlatComplexesLeft (tensorOn Z)).liftCompιIso
                 (kFlatComplexesOn Z).ι
                 (fun P ↦
-                  Stacks.DerivedTensor.RingedSite.kFlatLeft_of_kFlat Z.sheaf
-                    P.property)).inv.app K) :=
+                  Stacks.DerivedTensor.RingedSite.kFlatLeft_of_kFlat Z.sheaf P.2)).inv.app K) :=
   rfl
 
 /-- The component of `thetaFirstLegTwo`, factor by factor. -/
 theorem thetaFirstLegTwo_app_factors (K : (kFlatComplexesOn Z).FullSubcategory) :
     (thetaFirstLegTwo Z P).app K =
       𝟙 _ ≫ 𝟙 _ ≫ (CochainComplex.KFlatBifunctor.comparisonFirst (tensorOn Z)
-            ((kFlatComplexesOn Z).ι.obj P) P.property).hom.app ((kFlatToLeftOn Z).obj K) ≫
+            ((kFlatComplexesOn Z).ι.obj P) P.2).hom.app ((kFlatToLeftOn Z).obj K) ≫
         𝟙 _ ≫ ((CochainComplex.KFlatBifunctor.totalBifunctor (tensorOn Z)).flip.obj
             ((kFlatComplexesOn Z).ι.obj P) ⋙ DerivedCategory.Q).map
           (((CochainComplex.KFlatBifunctor.kFlatComplexesLeft (tensorOn Z)).liftCompιIso
             (kFlatComplexesOn Z).ι
-            (fun P ↦ Stacks.DerivedTensor.RingedSite.kFlatLeft_of_kFlat Z.sheaf P.property)).hom.app
+            (fun P ↦ Stacks.DerivedTensor.RingedSite.kFlatLeft_of_kFlat Z.sheaf P.2)).hom.app
               K) := rfl
 
 /-- The component of the second leg: `comparisonFirst` at the image of `K` in the left K-flat
@@ -722,19 +723,19 @@ statement identify `(kFlatComplexesLeft (tensorOn Z)).ι.obj ((kFlatToLeftOn Z).
 `(kFlatComplexesOn Z).ι.obj K` inside the total complex of the target, and that is a kernel
 deterministic timeout: the total complexes' existence instance
 `AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.hasMapBifunctor_sheafTensor` is stated with
-`HomologicalComplex.HasMapBifunctor`, whose regular kernel hint makes the kernel compare the two
+`HomologicalComplex.HasMapBifunctorReg`, whose regular kernel hint makes the kernel compare the two
 complexes themselves, which is the crossing the note at the end of this file finds unaffordable.
 `chainFourLiftCompEq` in `PullbackTensorCommShiftFlipApp.lean` cancels the factor at the abstract
 level instead. -/
 theorem thetaFirstLegTwo_app (K : (kFlatComplexesOn Z).FullSubcategory) :
     (thetaFirstLegTwo Z P).app K =
       (CochainComplex.KFlatBifunctor.comparisonFirst (tensorOn Z)
-          ((kFlatComplexesOn Z).ι.obj P) P.property).hom.app ((kFlatToLeftOn Z).obj K) ≫
+          ((kFlatComplexesOn Z).ι.obj P) P.2).hom.app ((kFlatToLeftOn Z).obj K) ≫
         ((CochainComplex.KFlatBifunctor.totalBifunctor (tensorOn Z)).flip.obj
             ((kFlatComplexesOn Z).ι.obj P) ⋙ DerivedCategory.Q).map
           (((CochainComplex.KFlatBifunctor.kFlatComplexesLeft (tensorOn Z)).liftCompιIso
             (kFlatComplexesOn Z).ι
-            (fun P ↦ Stacks.DerivedTensor.RingedSite.kFlatLeft_of_kFlat Z.sheaf P.property)).hom.app
+            (fun P ↦ Stacks.DerivedTensor.RingedSite.kFlatLeft_of_kFlat Z.sheaf P.2)).hom.app
               K) :=
   (thetaFirstLegTwo_app_factors Z P K).trans (chainFive _ _)
 
@@ -793,11 +794,10 @@ help.  Instead:
 So the cost is that `rfl` at this file's concrete instantiation, whatever is or is not applied
 to it, and the cure is to state every identification as an all-variables lemma and apply it by
 name, the standing device of this chapter; a split of the cancellation that still asks for the
-crossing by `rfl` does not reach it.  The second leg's mirror crossing is handled the same way. The
-total complexes' existence instance
+crossing by `rfl` does not reach it.  The second leg's mirror crossing is handled the same way. The total complexes' existence instance
 `AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.hasMapBifunctor_sheafTensor` is stated with
-`HomologicalComplex.HasMapBifunctor`, so `thetaFirstLegTwo_app` cannot cancel it in place, and
-`chainFourLiftCompEq` cancels it together with the first leg's.
+`HomologicalComplex.HasMapBifunctorReg`, so `thetaFirstLegTwo_app` cannot cancel it in
+place, and `chainFourLiftCompEq` cancels it together with the first leg's.
 
 Four further formulations confirm that no reformulation of the *proof* along the direct route
 closes this:

@@ -58,22 +58,22 @@ variable {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y} (E : SquareZeroExtension B
 
 /-- Restricting to the chart cut out by the whole of `V` after `g : V ⟶ U` is restricting along
 `g` the chart cut out by the whole of `U`. -/
-theorem chartOpensRestrict_top_comp_chartOpensTopHom {U V : SmallEtale B S hS X.obj} (g : V ⟶ U) :
+theorem chartOpensRestrict_top_comp_chartOpensTopHom {U V : SmallEtale B S hS X.1} (g : V ⟶ U) :
     chartOpensRestrict B S hS g ⊤ ≫ chartOpensTopHom B S hS X U = chartOpensTopHom B S hS X V ≫ g :=
   hom_ext_of_toScheme_map_eq B S hS (morphismRestrict_ι (chartSchemeMap g) ⊤)
 
 /-- **`𝒜(W) ≅ Γ(W', ⊤)` is natural in the chart.** -/
-theorem chartRealizedSchemeΓIso_naturality {U V : SmallEtale B S hS X.obj} (g : V ⟶ U) :
+theorem chartRealizedSchemeΓIso_naturality {U V : SmallEtale B S hS X.1} (g : V ⟶ U) :
     E.A.obj.map g.op ≫ (E.chartRealizedSchemeΓIso V).hom =
       (E.chartRealizedSchemeΓIso U).hom ≫ (E.chartRealizedSchemeMap g).appTop := by
-  change E.A.obj.map g.op ≫ E.A.obj.map (chartOpensTopHom B S hS X V).op =
+  show E.A.obj.map g.op ≫ E.A.obj.map (chartOpensTopHom B S hS X V).op =
     E.A.obj.map (chartOpensTopHom B S hS X U).op ≫ E.A.obj.map (chartOpensRestrict B S hS g ⊤).op
   rw [← Functor.map_comp, ← Functor.map_comp, ← op_comp, ← op_comp,
     chartOpensRestrict_top_comp_chartOpensTopHom]
   rfl
 
 /-- The inverse `Γ(W', ⊤) ≅ 𝒜(W)` is natural in the chart. -/
-theorem chartRealizedSchemeΓIso_inv_naturality {U V : SmallEtale B S hS X.obj} (g : V ⟶ U) :
+theorem chartRealizedSchemeΓIso_inv_naturality {U V : SmallEtale B S hS X.1} (g : V ⟶ U) :
     (E.chartRealizedSchemeMap g).appTop ≫ (E.chartRealizedSchemeΓIso V).inv =
       (E.chartRealizedSchemeΓIso U).inv ≫ E.A.obj.map g.op := by
   rw [Iso.comp_inv_eq, Category.assoc, chartRealizedSchemeΓIso_naturality, Iso.inv_hom_id_assoc]
@@ -84,7 +84,7 @@ variable (P : Presentation B S hS X.obj X.property)
 
 /-- **`(i_*𝒜)(W') ≃+* 𝒜(W)` is natural in `W`.** -/
 theorem thickenedChartRingEquiv_naturality
-    (A : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}) {W₁ W₂ : OverPresentation P}
+    (A : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}) {W₁ W₂ : OverPresentation P}
     (g : W₁ ⟶ W₂)
     (x : (ringDirectImageRan B S hS (E.thickeningImmersion P hU hR) A).obj.obj
         (op ((E.thickenedChartFunctor P hU hR).obj W₂))) :
@@ -92,7 +92,7 @@ theorem thickenedChartRingEquiv_naturality
         ((ringDirectImageRan B S hS (E.thickeningImmersion P hU hR) A).obj.map
           ((E.thickenedChartFunctor P hU hR).map g).op x) =
       A.obj.map g.hom.op (E.thickenedChartRingEquiv P hU hR A W₂ x) := by
-  let Q := (sheafCompose (SmallEtale.topology B S hS X.obj) (forget RingCat.{u})).obj
+  let Q := (sheafCompose (SmallEtale.topology B S hS X.1) (forget RingCat.{u})).obj
     (ringSheafOf B S hS A)
   have e : ∀ (W : OverPresentation P)
       (y : (ringDirectImageRan B S hS (E.thickeningImmersion P hU hR) A).obj.obj
@@ -137,7 +137,7 @@ noncomputable def thickenedChartStructureIso :
 
 /-- Base change of étale scheme charts along `i : X ⟶ X'`. -/
 noncomputable abbrev quotientChartBaseChange :
-    SmallEtale B S hS (E.thickeningQuotient hS P hU hR).obj ⥤ SmallEtale B S hS X.obj :=
+    SmallEtale B S hS (E.thickeningQuotient hS P hU hR).1 ⥤ SmallEtale B S hS X.1 :=
   smallBaseChange B S hS (E.thickeningImmersion P hU hR)
     (E.isClosedImmersion_thickeningImmersion P hU hR).rep
 
@@ -165,11 +165,11 @@ theorem faithful_quotientChartBaseChange : (E.quotientChartBaseChange P hU hR).F
 pullbacks of the same cospan (`isPullback_thickenedChartDiagram`). -/
 noncomputable def thickenedChartBaseChangeSchemeIso (W : OverPresentation P) :
     W.obj.obj.left ≅ (E.isClosedImmersion_thickeningImmersion P hU hR).rep.pullback
-      ((E.thickenedChartFunctor P hU hR).obj W).obj.hom :=
+      ((E.thickenedChartFunctor P hU hR).obj W).1.hom :=
   (Yoneda.fullyFaithful (C := BigFppfOver B S hS)).preimageIso
     ((E.isPullback_thickenedChartDiagram P hU hR W).isoIsPullback _ _
       ((E.isClosedImmersion_thickeningImmersion P hU hR).rep.isPullback
-        ((E.thickenedChartFunctor P hU hR).obj W).obj.hom))
+        ((E.thickenedChartFunctor P hU hR).obj W).1.hom))
 
 /-- The image under the Yoneda embedding of `W ⟶ X ×_{X'} W'` is the comparison isomorphism of
 the two pullbacks. -/
@@ -177,7 +177,7 @@ theorem yoneda_map_thickenedChartBaseChangeSchemeIso_hom (W : OverPresentation P
     yoneda.map (E.thickenedChartBaseChangeSchemeIso P hU hR W).hom =
       ((E.isPullback_thickenedChartDiagram P hU hR W).isoIsPullback _ _
         ((E.isClosedImmersion_thickeningImmersion P hU hR).rep.isPullback
-          ((E.thickenedChartFunctor P hU hR).obj W).obj.hom)).hom :=
+          ((E.thickenedChartFunctor P hU hR).obj W).1.hom)).hom :=
   (Yoneda.fullyFaithful (C := BigFppfOver B S hS)).map_preimage _
 
 /-- The isomorphism `W ≅ X ×_{X'} W'` followed by the first projection is the structure map
@@ -185,10 +185,10 @@ theorem yoneda_map_thickenedChartBaseChangeSchemeIso_hom (W : OverPresentation P
 theorem thickenedChartBaseChangeSchemeIso_hom_fst (W : OverPresentation P) :
     yoneda.map (E.thickenedChartBaseChangeSchemeIso P hU hR W).hom ≫
         (E.isClosedImmersion_thickeningImmersion P hU hR).rep.fst
-          ((E.thickenedChartFunctor P hU hR).obj W).obj.hom =
+          ((E.thickenedChartFunctor P hU hR).obj W).1.hom =
       W.obj.obj.hom :=
   (congrArg (· ≫ (E.isClosedImmersion_thickeningImmersion P hU hR).rep.fst
-      ((E.thickenedChartFunctor P hU hR).obj W).obj.hom)
+      ((E.thickenedChartFunctor P hU hR).obj W).1.hom)
     (E.yoneda_map_thickenedChartBaseChangeSchemeIso_hom P hU hR W)).trans
     (IsPullback.isoIsPullback_hom_fst _ _ _ _)
 
@@ -196,11 +196,11 @@ theorem thickenedChartBaseChangeSchemeIso_hom_fst (W : OverPresentation P) :
 theorem thickenedChartBaseChangeSchemeIso_hom_snd (W : OverPresentation P) :
     (E.thickenedChartBaseChangeSchemeIso P hU hR W).hom ≫
         (E.isClosedImmersion_thickeningImmersion P hU hR).rep.snd
-          ((E.thickenedChartFunctor P hU hR).obj W).obj.hom =
+          ((E.thickenedChartFunctor P hU hR).obj W).1.hom =
       (E.thickenedChartDiagram P hU hR W).g :=
   yoneda.map_injective ((yoneda.map_comp _ _).trans
     ((congrArg (· ≫ yoneda.map ((E.isClosedImmersion_thickeningImmersion P hU hR).rep.snd
-        ((E.thickenedChartFunctor P hU hR).obj W).obj.hom))
+        ((E.thickenedChartFunctor P hU hR).obj W).1.hom))
       (E.yoneda_map_thickenedChartBaseChangeSchemeIso_hom P hU hR W)).trans
       (IsPullback.isoIsPullback_hom_snd _ _ _ _)))
 
@@ -215,7 +215,7 @@ noncomputable def thickenedChartBaseChangeIso (W : OverPresentation P) :
 theorem thickenedChartBaseChangeIso_hom_snd (W : OverPresentation P) :
     (E.thickenedChartBaseChangeIso P hU hR W).hom.hom.left ≫
         (E.isClosedImmersion_thickeningImmersion P hU hR).rep.snd
-          ((E.thickenedChartFunctor P hU hR).obj W).obj.hom =
+          ((E.thickenedChartFunctor P hU hR).obj W).1.hom =
       (E.thickenedChartDiagram P hU hR W).g :=
   E.thickenedChartBaseChangeSchemeIso_hom_snd P hU hR W
 
@@ -254,7 +254,7 @@ theorem full_thickenedChartFunctor : (E.thickenedChartFunctor P hU hR).Full := b
   apply (E.quotientChartBaseChange P hU hR).map_injective
   rw [← cancel_epi (E.thickenedChartBaseChangeIso P hU hR W₁).hom,
     thickenedChartBaseChangeIso_naturality]
-  change ((E.thickenedChartBaseChangeIso P hU hR W₁).hom ≫
+  show ((E.thickenedChartBaseChangeIso P hU hR W₁).hom ≫
     (E.quotientChartBaseChange P hU hR).map h ≫
       (E.thickenedChartBaseChangeIso P hU hR W₂).inv) ≫
         (E.thickenedChartBaseChangeIso P hU hR W₂).hom = _
@@ -267,17 +267,17 @@ sieve of maps factoring through some `W'` contains every map from a chart `W` of
 `W` being `X ×_{X'} W'`, by fullness of base change (Stacks 05ZH). -/
 instance isCoverDense_thickenedChartFunctor :
     (E.thickenedChartFunctor P hU hR).IsCoverDense
-      (SmallEtale.topology B S hS (E.thickeningQuotient hS P hU hR).obj) where
+      (SmallEtale.topology B S hS (E.thickeningQuotient hS P hU hR).1) where
   is_cover Z := by
     have := E.full_quotientChartBaseChange P hU hR
     have := smallBaseChange_isDenseSubsite_of_surjective B S hS (E.thickeningImmersion P hU hR)
       (E.isClosedImmersion_thickeningImmersion P hU hR)
       (E.isThickeningHom_thickeningImmersion P hU hR).surjective
     rw [← Functor.functorPushforward_mem_iff
-      (SmallEtale.topology B S hS (E.thickeningQuotient hS P hU hR).obj)
-      (SmallEtale.topology B S hS X.obj) (G := E.quotientChartBaseChange P hU hR)]
-    refine (SmallEtale.topology B S hS X.obj).superset_covering ?_
-      ((overPresentationChart P).ι.is_cover_of_isCoverDense (SmallEtale.topology B S hS X.obj)
+      (SmallEtale.topology B S hS (E.thickeningQuotient hS P hU hR).1)
+      (SmallEtale.topology B S hS X.1) (G := E.quotientChartBaseChange P hU hR)]
+    refine (SmallEtale.topology B S hS X.1).superset_covering ?_
+      ((overPresentationChart P).ι.is_cover_of_isCoverDense (SmallEtale.topology B S hS X.1)
         ((E.quotientChartBaseChange P hU hR).obj Z))
     rintro V v ⟨⟨W, l, m, hlm⟩⟩
     refine ⟨(E.thickenedChartFunctor P hU hR).obj W,
@@ -291,7 +291,7 @@ instance isCoverDense_thickenedChartFunctor :
 /-- The functor `W ↦ W'` is locally full for the small étale topology of `X'`. -/
 instance isLocallyFull_thickenedChartFunctor :
     (E.thickenedChartFunctor P hU hR).IsLocallyFull
-      (SmallEtale.topology B S hS (E.thickeningQuotient hS P hU hR).obj) :=
+      (SmallEtale.topology B S hS (E.thickeningQuotient hS P hU hR).1) :=
   have := E.full_thickenedChartFunctor P hU hR
   inferInstance
 
@@ -338,7 +338,7 @@ noncomputable def quotientSheafIso :
   MorphismOfTopoi.ringAdjunctionIsoOfIso _ (E.structureIsoPushforward P hU hR)
 
 /-- **Maps out of `i⁻¹𝒪_{X'}` are determined by their chart components on the charts `W ⟶ W'`.** -/
-theorem inverseImageHom_ext {A : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}}
+theorem inverseImageHom_ext {A : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}}
     {φ₁ φ₂ : (smallEtaleRingedToposHom B S hS
       (E.thickeningImmersion P hU hR)).toToposHom.inverseImageRing.obj
         (smallEtaleRingedTopos B S hS (E.thickeningQuotient hS P hU hR)).O ⟶ A}
@@ -352,8 +352,7 @@ theorem inverseImageHom_ext {A : Sheaf (SmallEtale.topology B S hS X.obj) CommRi
     φ₁ = φ₂ := by
   let t := (smallEtaleRingedToposHom B S hS (E.thickeningImmersion P hU hR)).toToposHom
   apply (t.ringAdjunction.homEquiv _ _).injective
-  rw [← Iso.cancel_iso_hom_right _ _
-    (pushforwardRingIsoRan B S hS (E.thickeningImmersion P hU hR) A)]
+  rw [← cancel_mono (pushforwardRingIsoRan B S hS (E.thickeningImmersion P hU hR) A).hom]
   apply Sheaf.hom_ext
   refine (Functor.IsCoverDense.restrictHomEquivHom
     (G := E.thickenedChartFunctor P hU hR)).symm.injective ?_
@@ -369,7 +368,7 @@ theorem _root_.AlgebraicGeometry.Scheme.presheaf_map_map_top {Z : Scheme.{u}} {O
     CategoryTheory.Functor.map_id, ConcreteCategory.id_apply]
 
 /-- The map `Γ(W', ⊤) = 𝒜(W) ⟶ 𝒪_X(W)` is pullback along `W ⟶ W'`. -/
-theorem chartInclusion_appTop_chartRealizedSchemeΓIso (W : SmallEtale B S hS X.obj)
+theorem chartInclusion_appTop_chartRealizedSchemeΓIso (W : SmallEtale B S hS X.1)
     (a : E.A.obj.obj (op W)) :
     (E.chartInclusion W).appTop ((E.chartRealizedSchemeΓIso W).hom a) = E.π.hom.app (op W) a := by
   have hn : E.π.hom.app (op ((chartOpens B S hS W).obj ⊤))
@@ -378,12 +377,12 @@ theorem chartInclusion_appTop_chartRealizedSchemeΓIso (W : SmallEtale B S hS X.
           (E.π.hom.app (op W) a) :=
     ConcreteCategory.congr_hom (E.π.hom.naturality (chartOpensTopHom B S hS X W).op) a
   refine (congrArg (chartΓEquiv W (op ⊤)) hn).trans ?_
-  change (chartScheme W).presheaf.map _ ((chartScheme W).presheaf.map _ _) = _
+  show (chartScheme W).presheaf.map _ ((chartScheme W).presheaf.map _ _) = _
   exact Scheme.presheaf_map_map_top _ _ _
 
 /-- The map `Γ(W', ⊤) ⟶ 𝒪_X(W)` sends `x` to the image under `π` of the section of `𝒜(W)`
 corresponding to `x`. -/
-theorem chartInclusion_appTop_eq (W : SmallEtale B S hS X.obj)
+theorem chartInclusion_appTop_eq (W : SmallEtale B S hS X.1)
     (x : Γ(E.chartRealizedScheme W, ⊤)) :
     (E.chartInclusion W).appTop x = E.π.hom.app (op W) ((E.chartRealizedSchemeΓIso W).inv x) := by
   have h := E.chartInclusion_appTop_chartRealizedSchemeΓIso W ((E.chartRealizedSchemeΓIso W).inv x)
@@ -405,12 +404,12 @@ theorem quotientSheafIso_hom_comp_π :
     have he : t.ringAdjunction.homEquiv _ _ (E.quotientSheafIso P hU hR).hom ≫
         (pushforwardRingIsoRan B S hS (E.thickeningImmersion P hU hR) E.A).hom =
           (E.structureIsoRingDirectImageRan P hU hR).hom := by
-      change t.ringAdjunction.homEquiv _ _ ((t.ringAdjunction.homEquiv _ _).symm
+      show t.ringAdjunction.homEquiv _ _ ((t.ringAdjunction.homEquiv _ _).symm
         (E.structureIsoPushforward P hU hR).hom) ≫ _ = _
       rw [Equiv.apply_symm_apply]
       exact (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) (Iso.inv_hom_id _)).trans
         (Category.comp_id _))
-    change ringDirectImageRanChartProjection B S hS _ E.A _ _
+    show ringDirectImageRanChartProjection B S hS _ E.A _ _
       ((t.ringAdjunction.homEquiv _ _ (E.quotientSheafIso P hU hR).hom ≫
         (pushforwardRingIsoRan B S hS (E.thickeningImmersion P hU hR) E.A).hom).hom.app _ x) = _
     rw [he]

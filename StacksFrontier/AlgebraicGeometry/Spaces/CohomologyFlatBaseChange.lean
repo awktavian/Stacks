@@ -66,7 +66,7 @@ square, assembled below from the composition law for direct images of **Stacks 0
 ### Why the instance arguments are given explicitly
 
 The functors below are formed at the small étale ringed topoi of algebraic spaces, which are
-`AlgebraicGeometry.RingedSite.{u + 1, u, u}`: the site has objects in `Type (u + 1)` and
+`AlgebraicGeometry.RingedTopos.{u, u + 1, u}`: the site has objects in `Type (u + 1)` and
 morphisms and sections in `Type u`.  Elaboration does not recover those three universes from
 the ambient data on its own, so the source and target ringed topoi of every direct and inverse
 image below are supplied as named arguments.  For the same reason the two additivity instances
@@ -86,8 +86,6 @@ applied degreewise to complexes and hence right derived.
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.toposModules_enoughInjectives
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -105,28 +103,23 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 morphism of small étale ringed topoi of **Stacks 03G8**, is additive.  This is the general
 additivity of the direct image of
 **Stacks 03D6**, part (1), restated at the seating of the small étale ringed topoi. -/
-theorem additive_pushforwardModules_smallEtaleRingedToposHom
+instance additive_pushforwardModules_smallEtaleRingedToposHom
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
     (pushforwardModules
       (smallEtaleRingedToposHom B S hS f).toRingedToposModulesHom).Additive :=
   Stacks.Sheaves.RingedToposModules.additive_pushforwardModules
     (X := smallEtaleRingedTopos B S hS X) (Y := smallEtaleRingedTopos B S hS Y) _
 
-attribute [local instance]
-  AlgebraicGeometry.Space.additive_pushforwardModules_smallEtaleRingedToposHom
-
 /-- The inverse image of `𝒪`-modules along a morphism of algebraic spaces, read through the
 morphism of small étale ringed topoi of **Stacks 03G8**, is additive.  This is the general
 additivity of the inverse image of
 **Stacks 03D6**, part (2) — a left adjoint by **Stacks 03D7** — restated at the seating of the
 small étale ringed topoi. -/
-theorem additive_pullbackModules_smallEtaleRingedToposHom
+instance additive_pullbackModules_smallEtaleRingedToposHom
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
     ((smallEtaleRingedToposHom B S hS f).toRingedToposModulesHom.pullbackModules).Additive :=
   Stacks.Sheaves.DerivedPullback.pullbackModules_additive
     (X := smallEtaleRingedTopos B S hS X) (Y := smallEtaleRingedTopos B S hS Y) _
-
-attribute [local instance] AlgebraicGeometry.Space.additive_pullbackModules_smallEtaleRingedToposHom
 
 variable {B S hS}
 
@@ -230,8 +223,7 @@ theorem baseChangeMap_fac (hg : IsFlat B S hS D.g.hom) :
     Functor.whiskerRight
         (pushforwardModules (X := smallEtaleRingedTopos B S hS D.X)
           (Y := smallEtaleRingedTopos B S hS D.Y)
-          (smallEtaleRingedToposHom B S hS
-            D.f).toRingedToposModulesHom).rightDerivedFunctorPlusUnith
+          (smallEtaleRingedToposHom B S hS D.f).toRingedToposModulesHom).rightDerivedFunctorPlusUnit
         (D.flatPullbackBase hg) ≫
       (Functor.associator _ _ _).hom ≫
       Functor.whiskerLeft DerivedCategory.Plus.Qh (D.baseChangeMap hg) =

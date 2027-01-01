@@ -107,7 +107,7 @@ factorization, and this morphism reads off the factorization. -/
 def viewStructureMap {C : Type v} [Category.{u} C] {S T : C} (g : T ⟶ S)
     (F : (Over T)ᵒᵖ ⥤ Type u) :
     (relocalizePresheafFunctor g).obj F ⟶ yoneda.obj (Over.mk g) where
-  app A := ↾fun s => Over.homMk s.val.1 s.property
+  app A := ↾fun s => Over.homMk s.1.1 s.2
   naturality {A A'} a := by
     ext s
     rfl
@@ -119,10 +119,10 @@ def viewBaseChangeMap {C : Type v} [Category.{u} C] {S T T' : C} (g : T ⟶ S) (
     (F : (Over T)ᵒᵖ ⥤ Type u) :
     (relocalizePresheafFunctor (h ≫ g)).obj ((relocalizeRestrict h).obj F) ⟶
       (relocalizePresheafFunctor g).obj F where
-  app A := ↾fun s => ⟨⟨s.val.1 ≫ h, s.val.2⟩, (Category.assoc _ _ _).trans s.property⟩
+  app A := ↾fun s => ⟨⟨s.1.1 ≫ h, s.1.2⟩, (Category.assoc _ _ _).trans s.2⟩
   naturality {A A'} a := by
     ext s
-    exact Subtype.ext (sigmaMk_eq F s.val.2 _ _ rfl)
+    exact Subtype.ext (sigmaMk_eq F s.1.2 _ _ rfl)
 
 /-- **Base change of the lower-shriek extension.** The lower-shriek extension along `h ≫ g`
 of the restriction of `F` along `h` is the fibre product of the lower-shriek extension of `F`
@@ -187,8 +187,8 @@ def relocalizedSectionEquiv (B : BigFppfSite.{u}) (S S' : Scheme.{u}) (hS : B.Co
     OverShriek.fiber, OverShriek.presheafToYoneda, Functor.toOver,
     Functor.toCostructuredArrow]
   exact {
-    toFun := fun x => ⟨x.val, by simpa using x.property⟩
-    invFun := fun x => ⟨x.val, by simpa using x.property⟩
+    toFun := fun x => ⟨x.1, by simpa using x.2⟩
+    invFun := fun x => ⟨x.1, by simpa using x.2⟩
     left_inv _ := rfl
     right_inv _ := rfl }
 
@@ -217,9 +217,9 @@ noncomputable def originalFieldPoint (g : B.obj hS ⟶ B.obj hZ)
   classical
   let z := relocalizedSectionEquiv B S Z hS hZ g F p.siteObject p.value
   refine { carrier := p.carrier, field := p.field, contained := p.contained
-           toBase := B.inclusion.map z.val.1, value := ?_ }
-  change F.obj (op (Over.mk z.val.1))
-  exact z.val.2
+           toBase := B.inclusion.map z.1.1, value := ?_ }
+  change F.obj (op (Over.mk z.1.1))
+  exact z.1.2
 
 /-- Reading a field-valued point of `F` as one of the lower-shriek extension preserves
 domination. -/
@@ -231,7 +231,7 @@ theorem dominates_relocalizedFieldPoint (g : B.obj hS ⟶ B.obj hZ)
   obtain ⟨a, ha⟩ := h
   refine ⟨(Over.map g).map a, ?_⟩
   apply Subtype.ext
-  change (⟨_, F.map (Over.homMk a.left rfl :
+  show (⟨_, F.map (Over.homMk a.left rfl :
       Over.mk (a.left ≫ q.siteObject.hom) ⟶ q.siteObject).op q.value⟩ :
     Σ t : (B.obj p.contained) ⟶ B.obj hS, F.obj (op (Over.mk t))) =
     ⟨p.siteObject.hom, p.value⟩
@@ -247,12 +247,12 @@ theorem dominates_originalFieldPoint (g : B.obj hS ⟶ B.obj hZ)
     (originalFieldPoint B S Z hS hZ g F p).Dominates B S hS F
       (originalFieldPoint B S Z hS hZ g F q) := by
   obtain ⟨a, ha⟩ := h
-  have hi : a.left ≫ q.value.val.1 = p.value.val.1 := congrArg (fun z => z.val.1) ha
+  have hi : a.left ≫ q.value.1.1 = p.value.1.1 := congrArg (fun z => z.1.1) ha
   let b : (originalFieldPoint B S Z hS hZ g F p).siteObject ⟶
       (originalFieldPoint B S Z hS hZ g F q).siteObject := Over.homMk a.left hi
   refine ⟨b, ?_⟩
-  have ht := OverShriek.sigmaMk_eq F q.value.val.2
-    (Over.homMk a.left rfl : Over.mk (a.left ≫ q.value.val.1) ⟶ Over.mk q.value.val.1) b rfl
+  have ht := OverShriek.sigmaMk_eq F q.value.1.2
+    (Over.homMk a.left rfl : Over.mk (a.left ≫ q.value.1.1) ⟶ Over.mk q.value.1.1) b rfl
   exact OverShriek.eq_of_sigma_mk_eq F (ht.symm.trans (congrArg Subtype.val ha))
 
 /-- The map on point sets induced by reading a presheaf on the big fppf site of `S` as one on
@@ -291,10 +291,10 @@ theorem relocalizedPointsMap_surjective (g : B.obj hS ⟶ B.obj hZ)
   refine ⟨r, FieldValuedPoint.dominates_refl _ _ _ _ r, ?_⟩
   let a : r.siteObject ⟶ p.siteObject := Over.homMk (𝟙 _) (by
     apply ObjectProperty.hom_ext
-    change (𝟙 _) ≫ p.toBase = _
+    show (𝟙 _) ≫ p.toBase = _
     simp only [Category.id_comp]
     exact congrArg (fun t => B.inclusion.map t)
-      (relocalizedSectionEquiv B S Z hS hZ g F p.siteObject p.value).property.symm)
+      (relocalizedSectionEquiv B S Z hS hZ g F p.siteObject p.value).2.symm)
   exact ⟨a, Subtype.ext (OverShriek.sigmaMk_eq_self F _ _ rfl)⟩
 
 /-- Reading a point of `F` as a point of the lower-shriek extension is injective:
@@ -333,15 +333,15 @@ theorem exists_relocalized_yoneda_factorization (g : B.obj hS ⟶ B.obj hZ)
       a = yoneda.map e.hom ≫ (relocalizedYonedaIso B (B.obj hS) (B.obj hZ) g U).inv ≫
         (OverShriek.relocalizePresheafFunctor g).map b := by
   let x := yonedaEquiv a
-  let U : BigFppfOver B S hS := Over.mk x.val.1
-  let e : W ≅ (Over.map g).obj U := Over.isoMk (Iso.refl _) x.property
-  refine ⟨U, e, yonedaEquiv.symm x.val.2, ?_⟩
+  let U : BigFppfOver B S hS := Over.mk x.1.1
+  let e : W ≅ (Over.map g).obj U := Over.isoMk (Iso.refl _) x.2
+  refine ⟨U, e, yonedaEquiv.symm x.1.2, ?_⟩
   apply yonedaEquiv.injective
-  change x = _
+  show x = _
   apply Subtype.ext
-  change x.val = ⟨_, F.map
-    (Over.homMk (𝟙 W.left) rfl : Over.mk ((𝟙 W.left) ≫ x.val.1) ⟶ U).op x.val.2⟩
-  exact (OverShriek.sigmaMk_eq_self F x.val.2 _ rfl).symm
+  show x.1 = ⟨_, F.map
+    (Over.homMk (𝟙 W.left) rfl : Over.mk ((𝟙 W.left) ≫ x.1.1) ⟶ U).op x.1.2⟩
+  exact (OverShriek.sigmaMk_eq_self F x.1.2 _ rfl).symm
 
 /-- A relative property of morphisms of presheaves survives the lower-shriek extension, as
 long as the property of scheme morphisms respects isomorphisms: a morphism out of a
@@ -376,7 +376,7 @@ theorem presheaf_relocalized (g : B.obj hS ⟶ B.obj hZ) (P : MorphismProperty S
         Iso.hom_inv_id, Category.comp_id]
     · simp [R]
     · simp [iU, R, Category.assoc]
-  · change P ((BigFppfOver.toScheme B Z hZ).map ((Over.map g).map v ≫ e.inv))
+  · show P ((BigFppfOver.toScheme B Z hZ).map ((Over.map g).map v ≫ e.inv))
     rw [Functor.map_comp]
     exact MorphismProperty.RespectsIso.postcomp P
       ((BigFppfOver.toScheme B Z hZ).map e.inv) _ (ha.property_snd b')

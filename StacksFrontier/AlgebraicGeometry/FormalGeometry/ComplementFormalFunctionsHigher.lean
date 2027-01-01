@@ -320,7 +320,7 @@ def toTowerSections (i : ℤ) :
 /-- The `n`-th component of the comparison map is the reduction map to `H^i(U, (M/fⁿM)̃)`. -/
 @[simp]
 theorem toTowerSections_apply_coe (i : ℤ) (x : (complementCohomologyFunctor fam i).obj M)
-    (n : ℕ) : (toTowerSections fam f M i x).val n = quotientReduction fam f M i n x := rfl
+    (n : ℕ) : (toTowerSections fam f M i x).1 n = quotientReduction fam f M i n x := rfl
 
 /-- The comparison map factors through the `f`-adic tower of `H^i(U, M̃)`. -/
 theorem toTowerSections_eq (i : ℤ) (x : (complementCohomologyFunctor fam i).obj M) :

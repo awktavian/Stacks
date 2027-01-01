@@ -66,12 +66,12 @@ variable {X Y : AlgebraicSpaces B S hS}
 /-- **Stacks 03H6 in the index category of Stacks 03G4.** For a quasi-compact morphism `f` and
 an affine étale scheme chart `V` of `Y` there is an étale scheme chart of `X` above `X ×_Y V`
 whose underlying scheme is affine and whose morphism to `X ×_Y V` is surjective on points. -/
-theorem exists_isAffine_isSurjective_index (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
-    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V)))
+theorem exists_isAffine_isSurjective_index (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
+    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V)))
     (hf : IsQuasiCompact B S hS f.hom) :
     ∃ j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op,
       IsAffine ((BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS X.obj).obj j.right.unop))
+          ((SmallEtale.toOver B S hS X.1).obj j.right.unop))
         ∧ IsSurjective B S hS ((SpacesEtale.toSpaces B S hS X).map j.hom.unop).hom := by
   obtain ⟨W, p, hWaff, hpsurj, hpEtale⟩ :=
     exists_affine_etale_surjective_chart_chartBaseChange B S hS f V hV hf
@@ -80,12 +80,12 @@ theorem exists_isAffine_isSurjective_index (f : X ⟶ Y) (V : SmallEtale B S hS 
     isEtale_comp B S hS hpEtale (chartBaseChange B S hS f V).property
   have hsurj : IsSurjective B S hS p :=
     (presheafSurjective_iff_isSurjective_yoneda B S hS
-      ((SpacesEtale.toSpaces B S hS X).obj (chartBaseChange B S hS f V)).obj
+      ((SpacesEtale.toSpaces B S hS X).obj (chartBaseChange B S hS f V)).1
       ((SpacesEtale.toSpaces B S hS X).obj (chartBaseChange B S hS f V)).property W p).1 hpsurj
   refine ⟨StructuredArrow.mk
       (Y := op (⟨CostructuredArrow.mk (p ≫
           (((SpacesEtale.inclusion B S hS X).obj (chartBaseChange B S hS f V)).hom.hom)),
-        presheaf_etale_of_isEtale B S hS hbEtale⟩ : SmallEtale B S hS X.obj))
+        presheaf_etale_of_isEtale B S hS hbEtale⟩ : SmallEtale B S hS X.1))
       (ObjectProperty.homMk (Over.homMk (ObjectProperty.homMk p) rfl)).op, hWaff, ?_⟩
   exact hsurj
 
@@ -93,7 +93,7 @@ theorem exists_isAffine_isSurjective_index (f : X ⟶ Y) (V : SmallEtale B S hS 
 
 section Pullback
 
-variable (f : X ⟶ Y) {U : SmallEtale B S hS Y.obj}
+variable (f : X ⟶ Y) {U : SmallEtale B S hS Y.1}
   (j₀ : StructuredArrow (op (chartBaseChange B S hS f U)) (comparisonFunctor B S hS X).op)
 
 /-- **The cartesian square over `X ×_Y U`.** Let `m : d.V ⟶ U` be a morphism of étale scheme
@@ -101,11 +101,11 @@ charts of `Y`, let `j₀` be an étale scheme chart of `X` above `X ×_Y U` and 
 diagram over `d.V` whose chart of `X` lies over that of `j₀` by `ρ`. If the resulting square of
 Yoneda presheaves is cartesian, then so is the square of algebraic spaces formed by the index
 objects over `d.V` and over `U` and the base-changed charts `X ×_Y d.V` and `X ×_Y U`. -/
-theorem isPullback_chartLift_of_isPullback (d : ChartDiagram B S hS X.obj Y.obj f.hom) (m : d.V ⟶ U)
+theorem isPullback_chartLift_of_isPullback (d : ChartDiagram B S hS X.1 Y.1 f.hom) (m : d.V ⟶ U)
     (ρ : d.U ⟶ j₀.right.unop)
     (hpb : IsPullback (yoneda.map d.g)
-      (yoneda.map ((SmallEtale.toOver B S hS X.obj).map ρ))
-      (yoneda.map ((SmallEtale.toOver B S hS Y.obj).map m))
+      (yoneda.map ((SmallEtale.toOver B S hS X.1).map ρ))
+      (yoneda.map ((SmallEtale.toOver B S hS Y.1).map m))
       (yoneda.map (chartBaseChangeMap B S hS f U j₀))) :
     IsPullback
       ((SpacesEtale.toSpaces B S hS X).map (indexOfChartDiagram B S hS f d).hom.unop)
@@ -116,12 +116,12 @@ theorem isPullback_chartLift_of_isPullback (d : ChartDiagram B S hS X.obj Y.obj 
   have hstrU : (SpacesEtale.toSpaces B S hS X).map
         ((spacesBaseChange B S hS f).functor.map ((comparisonFunctor B S hS Y).map m)) ≫
       ((spacesBaseChange B S hS f).functor.obj
-        ((comparisonFunctor B S hS Y).obj U)).obj.hom =
+        ((comparisonFunctor B S hS Y).obj U)).1.hom =
       ((spacesBaseChange B S hS f).functor.obj
-        ((comparisonFunctor B S hS Y).obj d.V)).obj.hom := Over.w _
+        ((comparisonFunctor B S hS Y).obj d.V)).1.hom := Over.w _
   have hstrV : (SpacesEtale.toSpaces B S hS Y).map ((comparisonFunctor B S hS Y).map m) ≫
-      ((comparisonFunctor B S hS Y).obj U).obj.hom =
-      ((comparisonFunctor B S hS Y).obj d.V).obj.hom := Over.w _
+      ((comparisonFunctor B S hS Y).obj U).1.hom =
+      ((comparisonFunctor B S hS Y).obj d.V).1.hom := Over.w _
   have hnat : (SpacesEtale.toSpaces B S hS X).map
         ((spacesBaseChange B S hS f).functor.map ((comparisonFunctor B S hS Y).map m)) ≫
       (spacesBaseChange B S hS f).projection.app ((comparisonFunctor B S hS Y).obj U) =
@@ -143,7 +143,7 @@ theorem isPullback_chartLift_of_isPullback (d : ChartDiagram B S hS X.obj Y.obj 
       ((SpacesEtale.toSpaces B S hS Y).map ((comparisonFunctor B S hS Y).map m))
       (chartDiagramSpaceMap B S hS f (chartDiagramOfIndex B S hS f U j₀)) := by
     refine IsPullback.of_map_of_faithful (ObjectProperty.ι _) ?_
-    change IsPullback (yoneda.map d.g)
+    show IsPullback (yoneda.map d.g)
       ((SpacesEtale.toSpaces B S hS X).map ((comparisonFunctor B S hS X).map ρ)).hom
       ((SpacesEtale.toSpaces B S hS Y).map ((comparisonFunctor B S hS Y).map m)).hom
       (yoneda.map (chartBaseChangeMap B S hS f U j₀))
@@ -159,15 +159,15 @@ theorem isPullback_chartLift_of_isPullback (d : ChartDiagram B S hS X.obj Y.obj 
   have hTover : (SpacesEtale.toSpaces B S hS X).map
         (indexOfChartDiagram B S hS f d).hom.unop ≫
       ((spacesBaseChange B S hS f).functor.obj
-        ((comparisonFunctor B S hS Y).obj d.V)).obj.hom =
-      ((comparisonFunctor B S hS X).obj d.U).obj.hom := Over.w _
+        ((comparisonFunctor B S hS Y).obj d.V)).1.hom =
+      ((comparisonFunctor B S hS X).obj d.U).1.hom := Over.w _
   have hGover : (SpacesEtale.toSpaces B S hS X).map j₀.hom.unop ≫
       ((spacesBaseChange B S hS f).functor.obj
-        ((comparisonFunctor B S hS Y).obj U)).obj.hom =
-      ((comparisonFunctor B S hS X).obj j₀.right.unop).obj.hom := Over.w _
+        ((comparisonFunctor B S hS Y).obj U)).1.hom =
+      ((comparisonFunctor B S hS X).obj j₀.right.unop).1.hom := Over.w _
   have hRover : (SpacesEtale.toSpaces B S hS X).map ((comparisonFunctor B S hS X).map ρ) ≫
-      ((comparisonFunctor B S hS X).obj j₀.right.unop).obj.hom =
-      ((comparisonFunctor B S hS X).obj d.U).obj.hom := Over.w _
+      ((comparisonFunctor B S hS X).obj j₀.right.unop).1.hom =
+      ((comparisonFunctor B S hS X).obj d.U).1.hom := Over.w _
   have hp : (SpacesEtale.toSpaces B S hS X).map (indexOfChartDiagram B S hS f d).hom.unop ≫
       (SpacesEtale.toSpaces B S hS X).map
         ((spacesBaseChange B S hS f).functor.map ((comparisonFunctor B S hS Y).map m)) =
@@ -183,12 +183,12 @@ theorem isPullback_chartLift_of_isPullback (d : ChartDiagram B S hS X.obj Y.obj 
   refine IsPullback.of_right ?_ hp hbase
   rwa [hT, hG]
 
-variable {V : SmallEtale B S hS Y.obj} (m : V ⟶ U)
+variable {V : SmallEtale B S hS Y.1} (m : V ⟶ U)
 
 /-- The underlying morphism of schemes of a morphism of étale scheme charts of `Y` is étale,
 by part (2) of Stacks 03EC. -/
 theorem etale_toOver_map_of_smallEtale :
-    Etale ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS Y.obj).map m)) :=
+    Etale ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS Y.1).map m)) :=
   etale_of_comp_etale_chart B S hS V.property U.property (CostructuredArrow.w m.hom)
 
 /-- The cartesian square of schemes exhibiting the fibre product of the chart of an index
@@ -197,31 +197,31 @@ theorem isPullback_pullbackIndexChart :
     IsPullback
       ((BigFppfOver.toScheme B S hS).map
         (pullback.snd (chartBaseChangeMap B S hS f U j₀)
-          ((SmallEtale.toOver B S hS Y.obj).map m)))
+          ((SmallEtale.toOver B S hS Y.1).map m)))
       ((BigFppfOver.toScheme B S hS).map
         (pullback.fst (chartBaseChangeMap B S hS f U j₀)
-          ((SmallEtale.toOver B S hS Y.obj).map m)))
-      ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS Y.obj).map m))
+          ((SmallEtale.toOver B S hS Y.1).map m)))
+      ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS Y.1).map m))
       ((BigFppfOver.toScheme B S hS).map (chartBaseChangeMap B S hS f U j₀)) := by
   have : PreservesLimitsOfShape WalkingCospan (BigFppfOver.toScheme B S hS) :=
     comp_preservesLimitsOfShape _ _
   exact ((IsPullback.of_hasPullback (chartBaseChangeMap B S hS f U j₀)
-    ((SmallEtale.toOver B S hS Y.obj).map m)).map (BigFppfOver.toScheme B S hS)).flip
+    ((SmallEtale.toOver B S hS Y.1).map m)).map (BigFppfOver.toScheme B S hS)).flip
 
 /-- The projection of the fibre product to the chart of the given index object is étale. -/
 theorem etale_pullback_fst_chartBaseChangeMap :
     Etale ((BigFppfOver.toScheme B S hS).map
       (pullback.fst (chartBaseChangeMap B S hS f U j₀)
-        ((SmallEtale.toOver B S hS Y.obj).map m))) :=
+        ((SmallEtale.toOver B S hS Y.1).map m))) :=
   MorphismProperty.IsStableUnderBaseChange.of_isPullback
     (isPullback_pullbackIndexChart B S hS f j₀ m)
     (etale_toOver_map_of_smallEtale B S hS m)
 
 /-- The étale scheme chart of `X` underlying the fibre product of the chart of an index object
 over `U` with a chart `V` of `Y` over `U`. -/
-noncomputable def pullbackIndexChart : SmallEtale B S hS X.obj :=
+noncomputable def pullbackIndexChart : SmallEtale B S hS X.1 :=
   ⟨CostructuredArrow.mk (yoneda.map (pullback.fst (chartBaseChangeMap B S hS f U j₀)
-      ((SmallEtale.toOver B S hS Y.obj).map m)) ≫ j₀.right.unop.obj.hom),
+      ((SmallEtale.toOver B S hS Y.1).map m)) ≫ j₀.right.unop.1.hom),
     etale_comp_of_scheme B S hS _ _
       (etale_pullback_fst_chartBaseChangeMap B S hS f j₀ m) j₀.right.unop.property⟩
 
@@ -231,26 +231,26 @@ noncomputable def pullbackIndexChartHom :
     pullbackIndexChart B S hS f j₀ m ⟶ j₀.right.unop :=
   ObjectProperty.homMk (CostructuredArrow.homMk
     (pullback.fst (chartBaseChangeMap B S hS f U j₀)
-      ((SmallEtale.toOver B S hS Y.obj).map m)) rfl)
+      ((SmallEtale.toOver B S hS Y.1).map m)) rfl)
 
 /-- **Stacks 03G3 for the base-changed chart.** The chart diagram over `V` presenting
 `AlgebraicGeometry.Space.pullbackIndexChart` as an étale scheme chart of `X` above
 `X ×_Y V`. -/
-noncomputable def pullbackChartDiagram : ChartDiagram B S hS X.obj Y.obj f.hom where
+noncomputable def pullbackChartDiagram : ChartDiagram B S hS X.1 Y.1 f.hom where
   U := pullbackIndexChart B S hS f j₀ m
   V := V
   g := pullback.snd (chartBaseChangeMap B S hS f U j₀)
-    ((SmallEtale.toOver B S hS Y.obj).map m)
+    ((SmallEtale.toOver B S hS Y.1).map m)
   comm := by
-    have hd₀ : j₀.right.unop.obj.hom ≫ f.hom =
-        yoneda.map (chartBaseChangeMap B S hS f U j₀) ≫ U.obj.hom :=
+    have hd₀ : j₀.right.unop.1.hom ≫ f.hom =
+        yoneda.map (chartBaseChangeMap B S hS f U j₀) ≫ U.1.hom :=
       (chartDiagramOfIndex B S hS f U j₀).comm
-    have hmw : yoneda.map ((SmallEtale.toOver B S hS Y.obj).map m) ≫ U.obj.hom = V.obj.hom :=
+    have hmw : yoneda.map ((SmallEtale.toOver B S hS Y.1).map m) ≫ U.1.hom = V.1.hom :=
       CostructuredArrow.w m.hom
     change (yoneda.map (pullback.fst (chartBaseChangeMap B S hS f U j₀)
-          ((SmallEtale.toOver B S hS Y.obj).map m)) ≫ j₀.right.unop.obj.hom) ≫ f.hom =
+          ((SmallEtale.toOver B S hS Y.1).map m)) ≫ j₀.right.unop.1.hom) ≫ f.hom =
       yoneda.map (pullback.snd (chartBaseChangeMap B S hS f U j₀)
-        ((SmallEtale.toOver B S hS Y.obj).map m)) ≫ V.obj.hom
+        ((SmallEtale.toOver B S hS Y.1).map m)) ≫ V.1.hom
     rw [Category.assoc, hd₀, ← hmw, ← Category.assoc, ← Functor.map_comp, ← Category.assoc,
       ← Functor.map_comp, pullback.condition]
 
@@ -266,7 +266,7 @@ fibre product. -/
 theorem chartBaseChangeMap_pullbackIndex :
     chartBaseChangeMap B S hS f V (pullbackIndex B S hS f j₀ m) =
       pullback.snd (chartBaseChangeMap B S hS f U j₀)
-        ((SmallEtale.toOver B S hS Y.obj).map m) :=
+        ((SmallEtale.toOver B S hS Y.1).map m) :=
   chartBaseChangeMap_indexOfChartDiagram B S hS f (pullbackChartDiagram B S hS f j₀ m)
 
 end Pullback
@@ -277,40 +277,40 @@ target.** Let `m : V ⟶ U` be a morphism of affine étale scheme charts of `Y` 
 surjective onto `X ×_Y U`. Then the fibre product of the chart of `j₀` with `V` over `U` is an
 étale scheme chart of `X` above `X ×_Y V` with the same two properties, and the square of
 schemes identifying it as that fibre product is cartesian. -/
-theorem exists_isAffine_isSurjective_index_pullback (f : X ⟶ Y) {U V : SmallEtale B S hS Y.obj}
+theorem exists_isAffine_isSurjective_index_pullback (f : X ⟶ Y) {U V : SmallEtale B S hS Y.1}
     (m : V ⟶ U)
-    (hU : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj U)))
-    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V)))
+    (hU : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj U)))
+    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V)))
     (j₀ : StructuredArrow (op (chartBaseChange B S hS f U)) (comparisonFunctor B S hS X).op)
     (hj₀aff : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS X.obj).obj j₀.right.unop)))
+      ((SmallEtale.toOver B S hS X.1).obj j₀.right.unop)))
     (hj₀ : IsSurjective B S hS ((SpacesEtale.toSpaces B S hS X).map j₀.hom.unop).hom) :
     ∃ (j₁ : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
-      (r : (SmallEtale.toOver B S hS X.obj).obj j₁.right.unop ⟶
-            (SmallEtale.toOver B S hS X.obj).obj j₀.right.unop),
+      (r : (SmallEtale.toOver B S hS X.1).obj j₁.right.unop ⟶
+            (SmallEtale.toOver B S hS X.1).obj j₀.right.unop),
       IsAffine ((BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS X.obj).obj j₁.right.unop))
+          ((SmallEtale.toOver B S hS X.1).obj j₁.right.unop))
         ∧ IsSurjective B S hS ((SpacesEtale.toSpaces B S hS X).map j₁.hom.unop).hom
         ∧ IsPullback
             ((BigFppfOver.toScheme B S hS).map (chartBaseChangeMap B S hS f V j₁))
             ((BigFppfOver.toScheme B S hS).map r)
-            ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS Y.obj).map m))
+            ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS Y.1).map m))
             ((BigFppfOver.toScheme B S hS).map (chartBaseChangeMap B S hS f U j₀)) := by
   have : PreservesLimitsOfShape WalkingCospan (BigFppfOver.toScheme B S hS) :=
     comp_preservesLimitsOfShape _ _
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj
-    ((SmallEtale.toOver B S hS Y.obj).obj U)) := hU
+    ((SmallEtale.toOver B S hS Y.1).obj U)) := hU
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj
-    ((SmallEtale.toOver B S hS Y.obj).obj V)) := hV
+    ((SmallEtale.toOver B S hS Y.1).obj V)) := hV
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj
-    ((SmallEtale.toOver B S hS X.obj).obj j₀.right.unop)) := hj₀aff
+    ((SmallEtale.toOver B S hS X.1).obj j₀.right.unop)) := hj₀aff
   refine ⟨pullbackIndex B S hS f j₀ m,
-    pullback.fst (chartBaseChangeMap B S hS f U j₀) ((SmallEtale.toOver B S hS Y.obj).map m),
+    pullback.fst (chartBaseChangeMap B S hS f U j₀) ((SmallEtale.toOver B S hS Y.1).map m),
     IsAffine.of_isPullback (isPullback_pullbackIndexChart B S hS f j₀ m), ?_, ?_⟩
   · have hsq := isPullback_chartLift_of_isPullback B S hS f j₀
       (pullbackChartDiagram B S hS f j₀ m) m (pullbackIndexChartHom B S hS f j₀ m)
       (((IsPullback.of_hasPullback (chartBaseChangeMap B S hS f U j₀)
-        ((SmallEtale.toOver B S hS Y.obj).map m)).map yoneda).flip)
+        ((SmallEtale.toOver B S hS Y.1).map m)).map yoneda).flip)
     exact isSurjective_of_isPullback B S hS hsq.flip hj₀
   · rw [chartBaseChangeMap_pullbackIndex B S hS f j₀ m]
     exact isPullback_pullbackIndexChart B S hS f j₀ m

@@ -50,26 +50,26 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- The projection `V ×_{X_k} X_n ⟶ V ×_{X_k} X_m` from the realization of `u_φ(y)` to that of
 `y`, a morphism over `X(φ)`. -/
 abbrev StrictObj.transitionProj {m n : SimplexCategory} (φ : m ⟶ n) (y : StrictObj X m) :
-    pullback y.obj.obj.hom (X.map (y.simplex ≫ φ).op) ⟶
-      pullback y.obj.obj.hom (X.map y.simplex.op) :=
+    pullback y.obj.1.hom (X.map (y.simplex ≫ φ).op) ⟶
+      pullback y.obj.1.hom (X.map y.simplex.op) :=
   StrictObj.transitionRealizeHom φ y ≫
-    pullback.fst (pullback.snd y.obj.obj.hom (X.map y.simplex.op)) (X.map φ.op)
+    pullback.fst (pullback.snd y.obj.1.hom (X.map y.simplex.op)) (X.map φ.op)
 
 /-- The projection of `u_φ(y)` to `y` commutes with the first projections to `V`. -/
 theorem StrictObj.transitionProj_fst {m n : SimplexCategory} (φ : m ⟶ n) (y : StrictObj X m) :
-    StrictObj.transitionProj φ y ≫ pullback.fst y.obj.obj.hom (X.map y.simplex.op) =
-      pullback.fst y.obj.obj.hom (X.map (y.simplex ≫ φ).op) :=
+    StrictObj.transitionProj φ y ≫ pullback.fst y.obj.1.hom (X.map y.simplex.op) =
+      pullback.fst y.obj.1.hom (X.map (y.simplex ≫ φ).op) :=
   ((StrictObj.transitionRealizeHom_fst φ y) =≫ _).trans (pullback.lift_fst _ _ _)
 
 /-- The projection of `u_φ(y)` to `y` lies over `X(φ) : X_n ⟶ X_m`. -/
 theorem StrictObj.transitionProj_snd {m n : SimplexCategory} (φ : m ⟶ n) (y : StrictObj X m) :
-    StrictObj.transitionProj φ y ≫ pullback.snd y.obj.obj.hom (X.map y.simplex.op) =
-      pullback.snd y.obj.obj.hom (X.map (y.simplex ≫ φ).op) ≫ X.map φ.op :=
+    StrictObj.transitionProj φ y ≫ pullback.snd y.obj.1.hom (X.map y.simplex.op) =
+      pullback.snd y.obj.1.hom (X.map (y.simplex ≫ φ).op) ≫ X.map φ.op :=
   ((StrictObj.transitionRealizeHom_fst φ y) =≫ _).trans (pullback.lift_snd _ _ _)
 
 /-- The projection of `u_𝟙(y) = y` to `y` is the identity. -/
 theorem StrictObj.transitionProj_id {n : SimplexCategory} (y : StrictObj X n) :
-    StrictObj.transitionProj (𝟙 n) y = 𝟙 (pullback y.obj.obj.hom (X.map y.simplex.op)) :=
+    StrictObj.transitionProj (𝟙 n) y = 𝟙 (pullback y.obj.1.hom (X.map y.simplex.op)) :=
   StrictObj.transitionRealizeHom_id_fst y
 
 /-- The projections compose: `u_{φ ≫ φ'}(y) ⟶ u_φ(y) ⟶ y`. -/
@@ -98,8 +98,7 @@ theorem StrictObj.transitionProj_natural {m n : SimplexCategory} (φ : m ⟶ n)
 /-- An `eqToHom` of strict components realizes to an `eqToHom`. -/
 theorem StrictObj.eqToHom_hom_left {n : SimplexCategory} {x x' : StrictComponent X n}
     (p : x = x') :
-    (eqToHom p).hom.hom.left = eqToHom (congrArg
-        (fun z : StrictObj X n ↦ z.realize.obj.left) p) := by
+    (eqToHom p).hom.hom.left = eqToHom (congrArg (fun z : StrictObj X n ↦ z.realize.1.left) p) := by
   subst p
   rfl
 
@@ -252,11 +251,11 @@ product `V ×_{X_k} X_n`. -/
 def strictTotalComparison_preimageFiber {a b : StrictTotal X}
     (t : (strictTotalComparison X).obj a ⟶ (strictTotalComparison X).obj b) :
     a.obj ⟶ (b.obj.transition t.base : StrictComponent X a.base.unop) :=
-  have hw : t.hom ≫ pullback.snd b.obj.obj.obj.hom (X.map b.obj.simplex.op) =
-      pullback.snd a.obj.obj.obj.hom (X.map a.obj.simplex.op) ≫ X.map t.base.op := t.w
+  have hw : t.hom ≫ pullback.snd b.obj.obj.1.hom (X.map b.obj.simplex.op) =
+      pullback.snd a.obj.obj.1.hom (X.map a.obj.simplex.op) ≫ X.map t.base.op := t.w
   InducedCategory.homMk (ObjectProperty.homMk (Over.homMk
-    (pullback.lift (t.hom ≫ pullback.fst b.obj.obj.obj.hom (X.map b.obj.simplex.op))
-      (pullback.snd a.obj.obj.obj.hom (X.map a.obj.simplex.op))
+    (pullback.lift (t.hom ≫ pullback.fst b.obj.obj.1.hom (X.map b.obj.simplex.op))
+      (pullback.snd a.obj.obj.1.hom (X.map a.obj.simplex.op))
       ((Category.assoc _ _ _).trans ((congrArg (t.hom ≫ ·) pullback.condition).trans
         ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ X.map b.obj.simplex.op) hw).trans
           ((Category.assoc _ _ _).trans (congrArg (_ ≫ ·)
@@ -269,8 +268,8 @@ followed by the first projection. -/
 theorem strictTotalComparison_preimageFiber_fst {a b : StrictTotal X}
     (t : (strictTotalComparison X).obj a ⟶ (strictTotalComparison X).obj b) :
     (strictTotalComparison_preimageFiber t).hom.hom.left ≫
-        pullback.fst b.obj.obj.obj.hom (X.map (b.obj.simplex ≫ t.base).op) =
-      t.hom ≫ pullback.fst b.obj.obj.obj.hom (X.map b.obj.simplex.op) :=
+        pullback.fst b.obj.obj.1.hom (X.map (b.obj.simplex ≫ t.base).op) =
+      t.hom ≫ pullback.fst b.obj.obj.1.hom (X.map b.obj.simplex.op) :=
   pullback.lift_fst _ _ _
 
 /-- The lift `strictTotalComparison_preimageFiber t` followed by the second projection is the
@@ -278,15 +277,15 @@ structure map of `x`. -/
 theorem strictTotalComparison_preimageFiber_snd {a b : StrictTotal X}
     (t : (strictTotalComparison X).obj a ⟶ (strictTotalComparison X).obj b) :
     (strictTotalComparison_preimageFiber t).hom.hom.left ≫
-        pullback.snd b.obj.obj.obj.hom (X.map (b.obj.simplex ≫ t.base).op) =
-      pullback.snd a.obj.obj.obj.hom (X.map a.obj.simplex.op) :=
+        pullback.snd b.obj.obj.1.hom (X.map (b.obj.simplex ≫ t.base).op) =
+      pullback.snd a.obj.obj.1.hom (X.map a.obj.simplex.op) :=
   pullback.lift_snd _ _ _
 
 /-- The comparison functor is full. -/
 instance strictTotalComparison_full : (strictTotalComparison X).Full where
   map_surjective {a b} t := by
-    have hw : t.hom ≫ pullback.snd b.obj.obj.obj.hom (X.map b.obj.simplex.op) =
-        pullback.snd a.obj.obj.obj.hom (X.map a.obj.simplex.op) ≫ X.map t.base.op := t.w
+    have hw : t.hom ≫ pullback.snd b.obj.obj.1.hom (X.map b.obj.simplex.op) =
+        pullback.snd a.obj.obj.1.hom (X.map a.obj.simplex.op) ≫ X.map t.base.op := t.w
     refine ⟨⟨t.base.op, strictTotalComparison_preimageFiber t⟩,
       Hom.ext rfl ((strictTotalComparison_map_hom _).trans (pullback.hom_ext ?_ ?_))⟩
     · exact (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·)
@@ -360,7 +359,7 @@ theorem functorPushforward_functorPullback_ι_eq {U : StrictTotal X} (R : Sieve 
             ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) hτ.symm).trans
               (Functor.map_comp _ _ _).symm)))))
     refine ⟨W', g', e.inv, ?_, ?_⟩
-    · change R ((CoGrothendieck.ι _ U.base).map g')
+    · show R ((CoGrothendieck.ι _ U.base).map g')
       rw [hι]
       exact R.downward_closed hs τ
     · rw [hg', Iso.inv_hom_id_assoc]

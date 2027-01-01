@@ -86,7 +86,7 @@ namespace Stacks.AlgebraicGeometry.ProjRepresentsF1
 structure-sheaf spelling the Laurent algebra of Section 01NS uses and with the hypothesis at the
 spelling a scheme's sheaves of modules carry. -/
 instance isEquivalence_tensorRightFunctor_scheme (X : Scheme.{u}) (M : X.Modules)
-    [hM : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M] :
+    [hM : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M] :
     (((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, _, u, u}
           ⟨X.toRingedSpace.presheaf,
             Presheaf.isSheaf_of_isSheaf_comp _ X.toRingedSpace.presheaf
@@ -103,7 +103,7 @@ instance isEquivalence_tensorRightFunctor_scheme (X : Scheme.{u}) (M : X.Modules
 section DegreeOne
 
 variable {T T' : Scheme.{u}} (g : T' ⟶ T) (L : T.Modules)
-  [Stacks.SheafOfModules.IsInvertible T.presheaf T.ringCatSheaf.property L]
+  [Stacks.SheafOfModules.IsInvertible T.presheaf T.ringCatSheaf.2 L]
 
 /-- **The degree-one generator of the Laurent algebra commutes with pullback.** The generator is
 the inverse of the identification `L^{⊗ 1} = L` of Tag 01CU
@@ -121,7 +121,7 @@ public theorem laurentGenerator_pullback :
       (Scheme.Modules.pullback g).map (laurentGenerator L) ≫ laurentPullback g L 1 := by
   have hone := laurentPullback_tensorPowerOneIso g L
   conv_lhs => unfold laurentGenerator Stacks.LineBundle.Situation.laurentGen laurentSituation
-  change (Stacks.SheafOfModules.TensorPower.tensorPowerOneIso
+  show (Stacks.SheafOfModules.TensorPower.tensorPowerOneIso
     T'.toRingedSpace.presheaf (isSheafStruct T') ((Scheme.Modules.pullback g).obj L)).inv = _
   refine ((Iso.comp_hom_eq_id (Stacks.SheafOfModules.TensorPower.tensorPowerOneIso
     T'.toRingedSpace.presheaf (isSheafStruct T')
@@ -238,7 +238,7 @@ end Abstract
 section Successor
 
 variable {T : Scheme.{u}} (TA : TensorAlgebras.{u}) (L : T.Modules)
-  [Stacks.SheafOfModules.IsInvertible T.presheaf T.ringCatSheaf.property L]
+  [Stacks.SheafOfModules.IsInvertible T.presheaf T.ringCatSheaf.2 L]
 
 /-- **The left-handed successor law for `tensorPowerToLaurent`.** The `(m+2)`-fold tensor power
 of `L` is `L` tensored with the `(m+1)`-fold one, and under that presentation the comparison of

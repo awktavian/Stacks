@@ -179,15 +179,15 @@ noncomputable def fibreObjectStackMapCompIso
         schemeStack.{u, w} B S hS V ⟶ 𝒴) ≫ f ≅
       schemeStackMap.{u, w} B S hS b ≫ a := by
   set ξ := stackMapFibreObject B S hS T a.hom
-  have h₁ : 𝒳.val.val.p.IsHomLift (𝟙 V) (Functor.Fiber.fiberInclusion.map e.hom) := e.hom.property
-  have h₂ : 𝒳.val.val.p.IsHomLift b (Functor.IsPreFibered.pullbackMap ξ.property b) :=
-    (Functor.IsPreFibered.pullbackMap.IsCartesian ξ.property b).toIsHomLift
+  have h₁ : 𝒳.val.val.p.IsHomLift (𝟙 V) (Functor.Fiber.fiberInclusion.map e.hom) := e.hom.2
+  have h₂ : 𝒳.val.val.p.IsHomLift b (Functor.IsPreFibered.pullbackMap ξ.2 b) :=
+    (Functor.IsPreFibered.pullbackMap.IsCartesian ξ.2 b).toIsHomLift
   have hψ : 𝒳.val.val.p.IsHomLift b
       (Functor.Fiber.fiberInclusion.map e.hom ≫
-        Functor.IsPreFibered.pullbackMap ξ.property b) :=
+        Functor.IsPreFibered.pullbackMap ξ.2 b) :=
     @CategoryTheory.IsHomLift.comp_lift_id_left' _ _ _ _ 𝒳.val.val.p _ _ _ V
       (Functor.Fiber.fiberInclusion.map e.hom) h₁ _ _ b
-      (Functor.IsPreFibered.pullbackMap ξ.property b) h₂
+      (Functor.IsPreFibered.pullbackMap ξ.2 b) h₂
   exact Bicategory.InducedBicategory.isoMk
     (fibreObjectStackMapFactorIso B S hS f.hom b z ξ _ hψ ≪≫
       Bicategory.whiskerLeftIso (schemeFibredCategoryMap B S hS b)
@@ -263,7 +263,7 @@ theorem exists_single_cover_section_factorisation_of_isGerbeOver
   let θ := fibreObjectStackMapCompIso B S hS x a b z e
   refine ⟨V, Bicategory.InducedBicategory.mkHom (X := schemeStack.{u, w} B S hS V) (Y := 𝒰)
     (fibreObjectFibredMap B S hS 𝒰.val V z), ?_, ?_, ?_⟩
-  · change Function.Surjective (AlgebraicStacks.pointsMap B S hS
+  · show Function.Surjective (AlgebraicStacks.pointsMap B S hS
       (Bicategory.InducedBicategory.mkHom (X := schemeStack.{u, w} B S hS V) (Y := 𝒰)
         (fibreObjectFibredMap B S hS 𝒰.val V z) ≫ x))
     rw [AlgebraicStacks.pointsMap_eq_of_hom₂ B S hS θ.hom]

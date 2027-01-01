@@ -91,22 +91,11 @@ Internal steps:
   `AlgebraicGeometry.Space.RelativelyPerfectPushforwardBaseChange` of the proof of Stacks 0DKY.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.isRightDerivedFunctor_derivedModulePushforward
-attribute [local instance] AlgebraicGeometry.Space.isRightDerivedFunctor_spaceDerivedPushforward
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -137,6 +126,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 section Models
 
+attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 attribute [local instance] isGrothendieckAbelian_modules
@@ -151,8 +141,7 @@ def derivedModulePushforwardIsoSpaceDerivedPushforward :
     derivedModulePushforward B S hS f ≅ spaceDerivedPushforward B S hS f :=
   Functor.rightDerivedNatIso _ _ (derivedModulePushforwardUnit B S hS f)
     (spaceDerivedPushforwardUnit B S hS f)
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property)
-        (ComplexShape.up ℤ)) (Iso.refl _)
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)) (Iso.refl _)
 
 /-- The derived direct image of the morphism of small étale ringed topoi and the total right
 derived functor `Stacks.DerivedFunctor.totalRightDerived` of the direct image of modules, the
@@ -164,9 +153,8 @@ def derivedModulePushforwardTotalRightDerivedIso :
   Functor.rightDerivedNatIso _ _ (derivedModulePushforwardUnit B S hS f)
     (Functor.totalRightDerivedUnit (Stacks.DerivedFunctor.homotopyMap (modulePushforward B S hS f))
       DerivedCategory.Qh
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ)))
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property)
-        (ComplexShape.up ℤ)) (Iso.refl _)
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)))
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)) (Iso.refl _)
 
 end Models
 
@@ -174,6 +162,7 @@ end Models
 
 section Held
 
+attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 attribute [local instance] isGrothendieckAbelian_modules
@@ -201,17 +190,17 @@ sheaves have support proper over `Y` and which has finite Tor dimension over `f�
 def ProperSupportPerfectDirectImage : Prop :=
   ∀ (hTop : B.Contains (⊤_ Scheme.{u})) {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hf : IsLocallyOfFiniteType B S hS f.hom), IsQuasiSeparated B S hS f.hom →
-    IsNoetherian B S hS hTop Y.obj →
-    ∀ E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property),
-      DerivedCategoryB.derivedCategoryBBounded (isCoherent.{u, u} B S hS X.obj X.property) E →
-      (∀ i : ℤ, HasProperSupport B S hS X.property Y.property f.hom hf
+    IsNoetherian B S hS hTop Y.1 →
+    ∀ E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2),
+      DerivedCategoryB.derivedCategoryBBounded (isCoherent.{u, u} B S hS X.1 X.2) E →
+      (∀ i : ℤ, HasProperSupport B S hS X.2 Y.2 f.hom hf
         ((SheafOfModules.toSheaf _).obj
-          ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) i).obj E))) →
+          ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj E))) →
       ∀ T : Stacks.SheafOfModules.DerivedTensorProduct.{u + 1, u, u, u + 1}
         (inverseImageRingedSite B S hS f),
       Stacks.SheafOfModules.DerivedTensorProduct.HasFiniteTorDimension.{u + 1, u, u, u + 1} T
         ((derivedScalarRestriction B S hS f).obj E) →
-      (smallEtaleRingedSite B S hS Y.obj Y.property).IsPerfect
+      (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect
         ((Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).obj E)
 
 end Held
@@ -237,13 +226,12 @@ below and gives finite Tor dimension, and every closed subset of `X` is proper o
 def NoetherianStageHypotheses : Prop :=
   ∀ (hTop : B.Contains (⊤_ Scheme.{u})) {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y),
     IsProper B S hS f.hom → ∀ (hflat : IsFlat B S hS f.hom)
-    (hfp : IsFinitePresentation B S hS f.hom), IsNoetherian B S hS hTop Y.obj →
+    (hfp : IsFinitePresentation B S hS f.hom), IsNoetherian B S hS hTop Y.1 →
     ∀ E : derivedModules B S hS X, IsPerfectRelativeToCanonical B S hS f hflat hfp.1 E →
-      DerivedCategoryB.derivedCategoryBBounded (isCoherent.{u, u} B S hS X.obj X.property) E ∧
-        (∀ (hf : IsLocallyOfFiniteType B S hS f.hom) (i : ℤ),
-            HasProperSupport B S hS X.property Y.property
+      DerivedCategoryB.derivedCategoryBBounded (isCoherent.{u, u} B S hS X.1 X.2) E ∧
+        (∀ (hf : IsLocallyOfFiniteType B S hS f.hom) (i : ℤ), HasProperSupport B S hS X.2 Y.2
           f.hom hf ((SheafOfModules.toSheaf _).obj
-            ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) i).obj E))) ∧
+            ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj E))) ∧
         Stacks.SheafOfModules.DerivedTensorProduct.HasFiniteTorDimension.{u + 1, u, u, u + 1}
           (Stacks.SheafOfModules.canonicalDerivedTensorProduct (inverseImageRingedSite B S hS f))
           ((derivedScalarRestriction B S hS f).obj E)
@@ -274,14 +262,13 @@ def PerfectnessReducesToNoetherianDescent : Prop :=
         (D : RelativeDescentSituation B (⊤_ Scheme.{u}) B.contains_terminal B.contains_terminal I),
         D.IsSchemeLimit →
         (∀ i : D.LaterIndex,
-          IsNoetherian B _ B.contains_terminal B.contains_terminal (D.stageTarget i).obj) →
+          IsNoetherian B _ B.contains_terminal B.contains_terminal (D.stageTarget i).1) →
         (∀ i : D.LaterIndex, IsProper B _ B.contains_terminal (D.stageStructure i).hom) →
         ∀ E' : derivedModules B _ B.contains_terminal D.limitSource, D.IsLimitPerfect E' →
-          (smallEtaleRingedSite B _ B.contains_terminal D.limitTarget.obj
-            D.limitTarget.property).IsPerfect
+          (smallEtaleRingedSite B _ B.contains_terminal D.limitTarget.1
+            D.limitTarget.2).IsPerfect
             ((derivedModulePushforward B _ B.contains_terminal D.limitStructure).obj E')) →
-      (smallEtaleRingedSite B S hS Y.obj
-          Y.property).IsPerfect ((derivedModulePushforward B S hS f).obj E)
+      (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect ((derivedModulePushforward B S hS f).obj E)
 
 attribute [local instance] pointTopology in
 /-- **The hypotheses of Stacks 08IS at a Noetherian stage.** For a proper, flat, finitely
@@ -298,31 +285,30 @@ many members of a covering of it carry one Tor interval, and Tor amplitude in a 
 descends along that covering family of the final object (Stacks 08FZ). -/
 theorem noetherianStageHypotheses : NoetherianStageHypotheses B S hS := by
   intro hTop X Y f hprop hflat hfp hY E hE
-  have hXN : IsNoetherian B S hS hTop X.obj :=
-    isNoetherian_of_isFinitePresentation B S hS hTop f.hom X.property Y.property hfp hY
+  have hXN : IsNoetherian B S hS hTop X.1 :=
+    isNoetherian_of_isFinitePresentation B S hS hTop f.hom X.2 Y.2 hfp hY
   have hbd : DerivedCategoryB.IsBounded E :=
     isBounded_of_isPerfectRelativeTo B S hS f hXN.1 hflat hfp.1 _ E hE
   have hcoh := (isCoherentOnSite_homology_and_isBoundedAbove_of_isPseudoCoherent_of_isNoetherian
-    B S hS X.obj X.property hTop hXN E hE.1).2
-  have hqc := derivedCategoryB_of_isPseudoCoherent_unconditional B S hS X.obj X.property E hE.1
+    B S hS X.1 X.2 hTop hXN E hE.1).2
+  have hqc := derivedCategoryB_of_isPseudoCoherent_unconditional B S hS X.1 X.2 E hE.1
   refine ⟨⟨hbd, fun i => ?_⟩, fun hf i => ?_, ?_⟩
   · have := hqc i
     have := hcoh i
     exact IsCoherent.mk
   · have := hcoh i
     have := isFiniteTypeOnSite_of_isCoherentOnSite B S hS X
-      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) i).obj E)
-    exact hasProperSupport_toSheaf_of_isProper B S hS X.property Y.property f.hom hf hprop _
-  · obtain ⟨U, hUaff, hcov⟩ :=
-      SmallEtale.exists_affineObject_coversTop B S hS X.obj X.property hXN.1
+      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj E)
+    exact hasProperSupport_toSheaf_of_isProper B S hS X.2 Y.2 f.hom hf hprop _
+  · obtain ⟨U, hUaff, hcov⟩ := SmallEtale.exists_affineObject_coversTop B S hS X.1 X.2 hXN.1
     open Stacks.SheafOfModules.DerivedTensorProduct in
     obtain ⟨ι, -, V, g, a, b, hg, hamp⟩ :=
       exists_finite_covering_hasTorAmplitude_of_locallyHasFiniteTorDimension
-        _ _ hE.2 U (isQuasiCompactObject_of_isAffine B S hS X.obj U hUaff)
+        _ _ hE.2 U (isQuasiCompactObject_of_isAffine B S hS X.1 U hUaff)
     have hV : (inverseImageRingedSite B S hS f).J.CoversTop
         (fun p : (_ : PUnit.{u + 2}) × ι => V p.2) :=
       Stacks.Sites.coversTop_bind hcov (fun _ => g) fun _ => hg
-    have := smallEtaleRingedSite_essentiallySmall B S hS X.obj X.property
+    have := smallEtaleRingedSite_essentiallySmall B S hS X.1 X.2
     exact ⟨a, b, Stacks.SheafOfModules.DerivedTensorProduct.hasTorAmplitude_of_coversTop
       (inverseImageRingedSite B S hS f) _ (canonicalSliceDerivedTensorProduct B S hS f) hV _ a b
       fun p => hamp p.2⟩
@@ -331,6 +317,7 @@ theorem noetherianStageHypotheses : NoetherianStageHypotheses B S hS := by
 
 section BaseChange
 
+attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 /-- **Stacks 0DKX, base change** (unregistered: from Stacks 0A1K, not yet proved here). For a
@@ -347,10 +334,9 @@ theorem isIso_smallEtaleDerivedModuleBaseChangeMap_of_isPerfectRelativeTo
     (hflat : IsFlat B S hS f.hom) (hfp : IsFinitePresentation B S hS f.hom)
     (E : derivedModules B S hS X) (hE : IsPerfectRelativeToCanonical B S hS f hflat hfp.1 E) :
     IsIso (smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' sq.w E) :=
-  h0A1K sq (isQuasiCompact_of_universallyClosed B S hS X.property Y.property f.hom
-      hproper.universallyClosed)
+  h0A1K sq (isQuasiCompact_of_universallyClosed B S hS X.2 Y.2 f.hom hproper.universallyClosed)
     (isQuasiSeparated_of_isSeparated B S hS hproper.isSeparated) hflat E
-    (derivedCategoryB_of_isPseudoCoherent_unconditional B S hS X.obj X.property E hE.1)
+    (derivedCategoryB_of_isPseudoCoherent_unconditional B S hS X.1 X.2 E hE.1)
 
 end BaseChange
 
@@ -366,11 +352,11 @@ theorem isFinitePresentation_stageStructure (i : D.LaterIndex)
     (hp : IsProper B S hS (D.stageStructure i).hom) :
     IsFinitePresentation B S hS (D.stageStructure i).hom :=
   ⟨D.isLocallyOfFinitePresentation_stageStructure i,
-    isQuasiCompact_of_universallyClosed B S hS (D.stageSource i).property
-        (D.stageTarget i).property _
+    isQuasiCompact_of_universallyClosed B S hS (D.stageSource i).2 (D.stageTarget i).2 _
       hp.universallyClosed,
     isQuasiSeparated_of_isSeparated B S hS hp.isSeparated⟩
 
+attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 attribute [local instance] isGrothendieckAbelian_modules
@@ -389,10 +375,10 @@ pullback to `Y` is perfect (Stacks 08H6) and is `Rf_*E` by the base change asser
 theorem isPerfect_limitPushforward_of (h0A1K : FlatDerivedBaseChange B S hS)
     (h08IS : ProperSupportPerfectDirectImage B S hS) (h0DKW : D.RelativelyPerfectColimit)
     (hD : D.IsSchemeLimit) (hstage : NoetherianStageHypotheses B S hS)
-    (hnoeth : ∀ i : D.LaterIndex, IsNoetherian B S hS hZ (D.stageTarget i).obj)
+    (hnoeth : ∀ i : D.LaterIndex, IsNoetherian B S hS hZ (D.stageTarget i).1)
     (hprop : ∀ i : D.LaterIndex, IsProper B S hS (D.stageStructure i).hom)
     (E : derivedModules B S hS D.limitSource) (hE : D.IsLimitPerfect E) :
-    (smallEtaleRingedSite B S hS D.limitTarget.obj D.limitTarget.property).IsPerfect
+    (smallEtaleRingedSite B S hS D.limitTarget.1 D.limitTarget.2).IsPerfect
       ((derivedModulePushforward B S hS D.limitStructure).obj E) := by
   obtain ⟨i, Eᵢ, hEᵢ, ⟨e⟩⟩ := (h0DKW hD).2.2.1 E hE
   have hfp := D.isFinitePresentation_stageStructure i (hprop i)
@@ -420,10 +406,10 @@ theorem isPerfect_limitPushforward_of (h0A1K : FlatDerivedBaseChange B S hS)
 theorem isPerfect_limitPushforward_of_isNoetherian (h0A1K : FlatDerivedBaseChange B S hS)
     (h08IS : ProperSupportPerfectDirectImage B S hS) (h0DKW : D.RelativelyPerfectColimit)
     (hD : D.IsSchemeLimit)
-    (hnoeth : ∀ i : D.LaterIndex, IsNoetherian B S hS hZ (D.stageTarget i).obj)
+    (hnoeth : ∀ i : D.LaterIndex, IsNoetherian B S hS hZ (D.stageTarget i).1)
     (hprop : ∀ i : D.LaterIndex, IsProper B S hS (D.stageStructure i).hom)
     (E : derivedModules B S hS D.limitSource) (hE : D.IsLimitPerfect E) :
-    (smallEtaleRingedSite B S hS D.limitTarget.obj D.limitTarget.property).IsPerfect
+    (smallEtaleRingedSite B S hS D.limitTarget.1 D.limitTarget.2).IsPerfect
       ((derivedModulePushforward B S hS D.limitStructure).obj E) :=
   D.isPerfect_limitPushforward_of h0A1K h08IS h0DKW hD (noetherianStageHypotheses B S hS) hnoeth
     hprop E hE
@@ -434,6 +420,7 @@ end RelativeDescentSituation
 
 section Perfectness
 
+attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 /-- **Stacks 0DKX, perfectness** (unregistered). For a flat, proper, finitely presented
@@ -454,8 +441,7 @@ theorem isPerfect_derivedModulePushforward_of_isPerfectRelativeTo
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hproper : IsProper B S hS f.hom)
     (hflat : IsFlat B S hS f.hom) (hfp : IsFinitePresentation B S hS f.hom)
     (E : derivedModules B S hS X) (hE : IsPerfectRelativeToCanonical B S hS f hflat hfp.1 E) :
-    (smallEtaleRingedSite B S hS Y.obj
-        Y.property).IsPerfect ((derivedModulePushforward B S hS f).obj E) :=
+    (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect ((derivedModulePushforward B S hS f).obj E) :=
   hred f hproper hflat hfp E hE fun I _ _ D hD hnoeth hprop E' hE' =>
     D.isPerfect_limitPushforward_of (h0A1K _) (h08IS _)
       (h0DKW _ B.contains_terminal I D) hD (hstage _) hnoeth hprop E' hE'
@@ -473,8 +459,7 @@ theorem isPerfect_spaceDerivedPushforward_of_isPerfectRelativeTo
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hproper : IsProper B S hS f.hom)
     (hflat : IsFlat B S hS f.hom) (hfp : IsFinitePresentation B S hS f.hom)
     (E : derivedModules B S hS X) (hE : IsPerfectRelativeToCanonical B S hS f hflat hfp.1 E) :
-    (smallEtaleRingedSite B S hS Y.obj
-        Y.property).IsPerfect ((spaceDerivedPushforward B S hS f).obj E) :=
+    (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect ((spaceDerivedPushforward B S hS f).obj E) :=
   RingedSite.isPerfect_of_iso _
     (isPerfect_derivedModulePushforward_of_isPerfectRelativeTo B S hS h0A1K h08IS h0DKW hstage
       hred f hproper hflat hfp E hE)
@@ -502,8 +487,7 @@ theorem isPerfect_and_isIso_baseChange_of_isPerfectRelativeTo
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hproper : IsProper B S hS f.hom)
     (hflat : IsFlat B S hS f.hom) (hfp : IsFinitePresentation B S hS f.hom)
     (E : derivedModules B S hS X) (hE : IsPerfectRelativeToCanonical B S hS f hflat hfp.1 E) :
-    (smallEtaleRingedSite B S hS Y.obj
-        Y.property).IsPerfect ((spaceDerivedPushforward B S hS f).obj E) ∧
+    (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect ((spaceDerivedPushforward B S hS f).obj E) ∧
       ∀ {X' Y' : AlgebraicSpaces B S hS} (g' : X' ⟶ X) (f' : X' ⟶ Y') (g : Y' ⟶ Y)
         (hpb : IsPullback g' f' f g),
         IsIso (smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' hpb.w E) :=
@@ -543,8 +527,7 @@ theorem isPerfect_and_isIso_baseChange_of_isPerfectRelativeTo_of_reduction
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hproper : IsProper B S hS f.hom)
     (hflat : IsFlat B S hS f.hom) (hfp : IsFinitePresentation B S hS f.hom)
     (E : derivedModules B S hS X) (hE : IsPerfectRelativeToCanonical B S hS f hflat hfp.1 E) :
-    (smallEtaleRingedSite B S hS Y.obj
-        Y.property).IsPerfect ((spaceDerivedPushforward B S hS f).obj E) ∧
+    (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect ((spaceDerivedPushforward B S hS f).obj E) ∧
       ∀ {X' Y' : AlgebraicSpaces B S hS} (g' : X' ⟶ X) (f' : X' ⟶ Y') (g : Y' ⟶ Y)
         (hpb : IsPullback g' f' f g),
         IsIso (smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' hpb.w E) :=

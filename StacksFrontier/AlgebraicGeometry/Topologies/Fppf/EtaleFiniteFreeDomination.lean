@@ -80,10 +80,10 @@ theorem etaleFiniteLocallyFreeDominates_of_hasLocallyQuasiFiniteRefinement {S : 
   classical
   obtain ⟨𝒵, ⟨r⟩, hprops⟩ := h𝒰
   have hmap (k : 𝒵.I₀) : Flat (𝒵.f k) ∧ LocallyOfFinitePresentation (𝒵.f k) := by
-    change (@Flat ⊓ @LocallyOfFinitePresentation) (𝒵.f k)
+    show (@Flat ⊓ @LocallyOfFinitePresentation) (𝒵.f k)
     exact 𝒵.map_prop k
   have : Scheme.JointlySurjective Scheme.fppfPrecoverage := by
-    change Scheme.JointlySurjective (Scheme.precoverage (@Flat ⊓ @LocallyOfFinitePresentation))
+    show Scheme.JointlySurjective (Scheme.precoverage (@Flat ⊓ @LocallyOfFinitePresentation))
     infer_instance
   have hcover (s : S) : ∃ k, s ∈ Set.range (𝒵.f k) := by
     obtain ⟨k, x, hx⟩ := 𝒵.exists_eq s
@@ -129,7 +129,7 @@ theorem etaleFiniteLocallyFreeDominates_of_hasLocallyQuasiFiniteRefinement {S : 
   have hgsurj (a : I) : Surjective (g a) := by
     rw [AlgebraicGeometry.surjective_iff]
     intro y
-    obtain ⟨x, hx⟩ : (j a).base y ∈ Set.range (p a).base := y.property
+    obtain ⟨x, hx⟩ : (j a).base y ∈ Set.range (p a).base := y.2
     obtain ⟨z, -, hz⟩ :=
       Scheme.exists_preimage_of_isPullback (IsPullback.of_hasPullback (p a) (j a)) x y hx
     exact ⟨z, hz⟩

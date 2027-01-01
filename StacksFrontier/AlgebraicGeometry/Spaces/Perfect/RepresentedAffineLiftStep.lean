@@ -35,19 +35,6 @@ supported over `Z`, an isomorphism `c : P ⊕ P[1] ≅ Q|_O` and a morphism `b :
 * [Stacks Project, Tag 08EH](https://stacks.math.columbia.edu/tag/08EH)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.additive_representedAssociatedModule
-attribute [local instance]
-  AlgebraicGeometry.Space.additive_representedSmallEtaleModuleEquivalence_functor
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance]
-  AlgebraicGeometry.Space.preservesFiniteColimits_representedAssociatedModule
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAssociatedModule
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -96,6 +83,8 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+
 attribute [local instance 10000] HasDerivedCategory.standard
 
 /-- The derived category of sheaves of modules on a scheme has binary biproducts. -/
@@ -111,21 +100,16 @@ attribute [local instance 10000] SmallEtale.hasSheafify_smallEtale
   smallEtaleRingedSite_wEqualsLocallyBijective_over
 
 /-- `ε^*` on a represented algebraic space is additive. -/
-theorem additive_representedDerivedAssociatedModule (T : BigFppfOver B S hS) :
+instance additive_representedDerivedAssociatedModule (T : BigFppfOver B S hS) :
     (representedDerivedAssociatedModule B S hS T).Additive :=
   inferInstanceAs ((representedAssociatedModule B S hS T
     (isAlgebraicSpace_yoneda B S hS T)).mapDerivedCategory).Additive
 
-attribute [local instance] AlgebraicGeometry.Space.additive_representedDerivedAssociatedModule
-
 /-- `ε^*` on a represented algebraic space commutes with the shift. -/
-@[instance_reducible]
-noncomputable def commShift_representedDerivedAssociatedModule (T : BigFppfOver B S hS) :
+noncomputable instance commShift_representedDerivedAssociatedModule (T : BigFppfOver B S hS) :
     (representedDerivedAssociatedModule B S hS T).CommShift ℤ :=
   inferInstanceAs (((representedAssociatedModule B S hS T
     (isAlgebraicSpace_yoneda B S hS T)).mapDerivedCategory).CommShift ℤ)
-
-attribute [local instance] AlgebraicGeometry.Space.commShift_representedDerivedAssociatedModule
 
 section Full
 
@@ -184,10 +168,10 @@ theorem exists_representedDerivedAssociatedModule_map_eq
   have hnat := c.hom.naturality g.hom
   rw [← Iso.cancel_iso_hom_left (c.app ω)]
   refine (hnat.symm.trans ?_)
-  change (representedDerivedModuleEquivalence B S hS T).functor.map
+  show (representedDerivedModuleEquivalence B S hS T).functor.map
     (A.mapDerivedCategory.map g.hom) ≫ c.hom.app ω' = c.hom.app ω ≫ f'
   rw [h₂, h₁]
-  change (c.hom.app ω ≫ f' ≫ c.inv.app ω') ≫ c.hom.app ω' = c.hom.app ω ≫ f'
+  show (c.hom.app ω ≫ f' ≫ c.inv.app ω') ≫ c.hom.app ω' = c.hom.app ω ≫ f'
   calc (c.hom.app ω ≫ f' ≫ c.inv.app ω') ≫ c.hom.app ω'
       = c.hom.app ω ≫ f' ≫ c.inv.app ω' ≫ c.hom.app ω' := by simp only [Category.assoc]
     _ = c.hom.app ω ≫ f' := by rw [Iso.inv_hom_id_app, Category.comp_id]
@@ -312,7 +296,7 @@ theorem exists_represented_supported_lift_biprod_shift_hom
     have := hPZ i ((supportOfSheaf_eq_of_iso B S hS
       ⟨yoneda.obj (openObj B S hS V₀ O), isAlgebraicSpace_yoneda B S hS _⟩
       ((DerivedCategory.homologyFunctor _ i).mapIso eP)).le hp)
-    change (BigFppfOver.toScheme B S hS).map (openIncl B S hS V₀ O)
+    show (BigFppfOver.toScheme B S hS).map (openIncl B S hS V₀ O)
       (pointsEquivScheme B S hS _ p) ∈ Z
     rwa [← pointsEquivScheme_pointsMap_yoneda_map]
   let ε := representedDerivedAssociatedModule B S hS V₀

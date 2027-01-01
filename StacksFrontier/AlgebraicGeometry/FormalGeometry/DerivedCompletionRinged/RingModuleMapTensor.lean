@@ -84,14 +84,11 @@ def ringModuleMap :
       (fun V r m =>
         map_mul (((sheafCompose X.J (forget₂ CommRingCat RingCat)).map φ).hom.app V).hom r m)⟩
 
-omit [HasWeakSheafify X.J CommRingCat] [HasSheafify X.J AddCommGrpCat]
-  [X.J.WEqualsLocallyBijective AddCommGrpCat] in
 /-- On sections over `V`, `ringModuleMap X φ` sends `r` to `φ(r)`. -/
 theorem ringModuleMap_val_app (V : X.Cᵒᵖ)
     (r : (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.obj V) :
     (ringModuleMap X φ).val.app V r = (φ.hom.app V).hom r := rfl
 
-omit [HasWeakSheafify X.J CommRingCat] in
 /-- **`x ↦ x ⊗ 1` is the inverse unit constraint followed by `F ⊗ η`.** For a sheaf of
 `𝒪`-modules `F`, the composite `F ≅ F ⊗_𝒪 𝒪 ⟶ F ⊗_𝒪 𝒪'` of the inverse right unit constraint
 with `F ⊗ η` is the canonical map `Stacks.Sheaves.FlatNeighbourhood.tensorUnitMap`. -/
@@ -107,20 +104,20 @@ theorem inv_comp_map_ringModuleMap
   have h1 := Stacks.SheafOfModules.tensorSheafUnitRightIso_inv_app X.O.obj
           (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property F V x
   rw [← SheafOfModules.rightUnitor_sheafTensor_eq_iso] at h1
-  have h2 := Stacks.SheafOfModules.Tensor.unit_naturality_apply (R := X.O)
+  have h2 := Stacks.SheafOfModules.sheafify_map_toSheafify_apply X.O.obj
+          (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property
           (F.val ◁ (ringModuleMap X φ).val) V (x ⊗ₜ (1 : X.O.obj.obj V))
   refine (congrArg (fun z =>
     (((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj F).map
     (ringModuleMap X φ)).val.app V z) h1).trans ?_
   refine h2.trans ?_
-  refine Eq.trans ?_ ((tensorUnitMap φ F).property V x).symm
+  refine Eq.trans ?_ ((tensorUnitMap φ F).2 V x).symm
   dsimp only [Stacks.Sheaves.FlatNeighbourhood.tensorUnitSection]
   congr 1
   rw [show Stacks.Sheaves.FlatNeighbourhood.restrictedOne φ V = (φ.hom.app V).hom 1 from
     (map_one (φ.hom.app V).hom).symm]
   rfl
 
-omit [HasWeakSheafify X.J CommRingCat] in
 /-- **Degreewise, `K ⊗ η` is `x ↦ x ⊗ 1`.** The termwise complex `p ↦ K^p ⊗_𝒪 η` is the
 identification `p ↦ K^p ⊗_𝒪 𝒪 ≅ K` followed by the degreewise extension of scalars. -/
 theorem rowComplexMapRight_ringModuleMap

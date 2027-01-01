@@ -71,10 +71,11 @@ namespace Stacks.AlgebraicGeometry.ProjSerreCorrespondence
 universe u
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local implicit_reducible] AlgebraicGeometry.Proj
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {S : Type u} {σ : Type u} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
-  (𝒮 : ℕ → σ) [GradedRing 𝒮]
+  (𝒮 : ℕ → σ) [GradedRing 𝒮] [IsNoetherianRing S]
 
 section Bare
 
@@ -172,8 +173,7 @@ public theorem grade_shiftedTruncatedSectionsObj (k : ℤ) :
 
 /-- **Part (1) of Stacks 0B5R at this spelling of the truncation**: `N'` is a finite
 `A`-module. -/
-public theorem moduleFinite_shiftedTruncatedSectionsObj [IsNoetherianRing S] [Module.Finite S M]
-    (k : ℤ) :
+public theorem moduleFinite_shiftedTruncatedSectionsObj [Module.Finite S M] (k : ℤ) :
     Module.Finite S (shiftedTruncatedSectionsObj 𝒮 𝒨 k).carrier := by
   let := (globalSectionsModuleMap 𝒮 𝒨).moduleInst
   let := (globalSectionsModuleMap 𝒮 𝒨).gradedSMul
@@ -256,7 +256,7 @@ public theorem exists_truncatedTwistedToShiftedMor_eq (k : ℤ) {n : ℤ} (hkn :
   refine ⟨(⟨_, hmem⟩ :
     ↥(truncationAbove 𝒮 (twistedGlobalSectionsGrading 𝒮 (associatedModuleSheaf 𝒮 𝒨)) k)),
     Subtype.ext ?_⟩
-  change twistedToShiftedSections 𝒮 𝒨
+  show twistedToShiftedSections 𝒮 𝒨
       (DirectSum.of
         (fun j : ℤ => twistedSectionsComponent 𝒮 (associatedModuleSheaf 𝒮 𝒨) j) n t) = yv
   rw [twistedToShiftedSections_of, hts, hs]
@@ -329,9 +329,9 @@ public theorem exists_moduleToShiftedTruncation_eq
   refine ⟨(m : X.carrier), Subtype.ext ?_⟩
   have hof : (globalSectionsModuleMap 𝒮 X.grade).hom (m : X.carrier) =
       DirectSum.of (fun j : ℤ => shiftedSectionsComponent 𝒮 X.grade j) n
-        (degreeNToGlobalSections 𝒮 X.grade n ⟨(m : X.carrier), m.property⟩) :=
-    globalSectionsModuleMap_hom_of_mem 𝒮 X.grade n (m : X.carrier) m.property
-  change (globalSectionsModuleMap 𝒮 X.grade).hom (m : X.carrier) = yv
+        (degreeNToGlobalSections 𝒮 X.grade n ⟨(m : X.carrier), m.2⟩) :=
+    globalSectionsModuleMap_hom_of_mem 𝒮 X.grade n (m : X.carrier) m.2
+  show (globalSectionsModuleMap 𝒮 X.grade).hom (m : X.carrier) = yv
   rw [hof, hs]
   exact congrArg (DirectSum.of (fun j : ℤ => shiftedSectionsComponent 𝒮 X.grade j) n) hms
 

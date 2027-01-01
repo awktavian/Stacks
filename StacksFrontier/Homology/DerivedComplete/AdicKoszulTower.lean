@@ -85,7 +85,7 @@ private lemma tensorComplex_map_smul_id (P Q : CochainComplex (ModuleCat.{u} A) 
   have hs : ((moduleTensor A).obj (P.X i)).map (a • 𝟙 (Q.X j)) =
       a • 𝟙 (((moduleTensor A).obj (P.X i)).obj (Q.X j)) := by
     apply ModuleCat.hom_ext
-    change LinearMap.lTensor (P.X i) (a • (LinearMap.id : (Q.X j) →ₗ[A] (Q.X j))) =
+    show LinearMap.lTensor (P.X i) (a • (LinearMap.id : (Q.X j) →ₗ[A] (Q.X j))) =
       a • LinearMap.id
     rw [LinearMap.lTensor_smul, LinearMap.lTensor_id]
   rw [hs, Linear.smul_comp, Category.id_comp]
@@ -118,7 +118,7 @@ lemma tensor_map_smul_id (T : DerivedTensorProductGeneral.{u, u} A)
       a • 𝟙 ((T.tensor.obj (DerivedCategory.Q.obj P)).obj L) := by
     let F := T.tensor.obj (DerivedCategory.Q.obj P)
     apply (cancel_mono (F.map eQ.inv)).mp
-    change F.map (a • 𝟙 L) ≫ F.map eQ.inv = (a • 𝟙 (F.obj L)) ≫ F.map eQ.inv
+    show F.map (a • 𝟙 L) ≫ F.map eQ.inv = (a • 𝟙 (F.obj L)) ≫ F.map eQ.inv
     rw [← F.map_comp]
     rw [smul_id_comp_comm eQ.inv a, F.map_comp, tensor_map_smul_id_representatives T P Q hP hQ]
     exact (smul_id_comp_comm (F.map eQ.inv) a).symm
@@ -204,7 +204,7 @@ private lemma koszulPower_generator_smul_id_eq_zero {r n : ℕ} (f : Fin r → A
     · exact ((Koszul.seqComplex (fun i ↦ f i ^ (n + 1))).isZero_extend_X
         ComplexShape.embeddingDownNat j (fun k hk ↦ hj ⟨k, hk⟩)).eq_of_src _ _
   rw [← DerivedCategory.Q.map_id, ← DerivedCategory.Q.map_smul]
-  change DerivedCategory.Q.map
+  show DerivedCategory.Q.map
     (f i ^ (n + 1) • 𝟙 ((Koszul.seqComplex (fun i ↦ f i ^ (n + 1))).extend
       ComplexShape.embeddingDownNat)) = 0
   rw [← hs]
@@ -220,15 +220,9 @@ lemma koszulPower_smul_id_nilpotent {r n : ℕ} (f : Fin r → A)
     ∃ e : ℕ, a ^ e • 𝟙 ((koszulPowerSystem f τ).obj ⟨n⟩) = 0 := by
   let X := (koszulPowerSystem f τ).obj ⟨n⟩
   let J : Ideal A := RingHom.ker (algebraMap A (End X))
-  have hJ : ∀ c : A, c ∈ J ↔ c • 𝟙 X = 0 := by
-    intro c
+  have hJ : ∀ b : A, b ∈ J ↔ b • 𝟙 X = 0 := fun b => by
     rw [RingHom.mem_ker, Algebra.algebraMap_eq_smul_one]
-    constructor
-    · intro h
-      simpa [End.smul_asHom, End.one_asHom] using congr($(h).asHom)
-    · intro h
-      ext
-      simpa [End.smul_asHom, End.one_asHom] using h
+    exact End.ext_iff
   have hspan : Ideal.span (Set.range f) ≤ J.radical := by
     rw [Ideal.span_le]
     rintro _ ⟨i, rfl⟩

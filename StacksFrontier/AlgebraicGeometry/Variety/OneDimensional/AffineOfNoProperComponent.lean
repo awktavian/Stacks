@@ -102,11 +102,11 @@ variable {X : Scheme.{u}}
 /-- The reduced induced closed subscheme structure on an irreducible component. -/
 noncomputable def componentIdealSheafData (Z : irreducibleComponents X) : X.IdealSheafData :=
   Scheme.IdealSheafData.vanishingIdeal
-    (⟨Z.val, isClosed_of_mem_irreducibleComponents Z.val Z.property⟩ : Closeds X)
+    (⟨Z.1, isClosed_of_mem_irreducibleComponents Z.1 Z.2⟩ : Closeds X)
 
 /-- The underlying set of the subscheme of an irreducible component is the component. -/
 theorem range_subschemeι_componentIdealSheafData (Z : irreducibleComponents X) :
-    Set.range (componentIdealSheafData Z).subschemeι.base = Z.val := by
+    Set.range (componentIdealSheafData Z).subschemeι.base = Z.1 := by
   rw [Scheme.IdealSheafData.range_subschemeι]
   simp [componentIdealSheafData, Scheme.IdealSheafData.coe_support_vanishingIdeal]
 
@@ -114,7 +114,7 @@ theorem range_subschemeι_componentIdealSheafData (Z : irreducibleComponents X) 
 theorem isIntegral_componentIdealSheafData (Z : irreducibleComponents X) :
     IsIntegral (componentIdealSheafData Z).subscheme :=
   (isIntegral_iff_irreducibleSpace_and_isReduced _).2
-    ⟨Subtype.irreducibleSpace Z.property.1,
+    ⟨Subtype.irreducibleSpace Z.2.1,
       Scheme.IdealSheafData.isReduced_subscheme_vanishingIdeal _⟩
 
 /-- The dimension of an irreducible component is at most that of the ambient scheme. -/
@@ -145,7 +145,7 @@ theorem isAffine_componentIdealSheafData (k : Type u) [Field k]
     · exact absurd (isProper_of_isProjectiveMorphism (r ≫ f) h) (hprop hdim1)
   · have hzero : topologicalKrullDim C = 0 := by
       refine le_antisymm (dimension_le_zero_of_lt_one hdim0) ?_
-      have _ : IrreducibleSpace C := Subtype.irreducibleSpace Z.property.1
+      have _ : IrreducibleSpace C := Subtype.irreducibleSpace Z.2.1
       obtain ⟨x⟩ := (inferInstance : Nonempty C)
       have _ : Nonempty (IrreducibleCloseds C) :=
         ⟨⟨closure {x}, isIrreducible_singleton.closure, isClosed_closure⟩⟩
@@ -179,7 +179,7 @@ theorem isAffine_of_topologicalKrullDim_le_one_of_forall_not_isProper (k : Type 
     have hx : x ∈ ⋃₀ irreducibleComponents X := by simp [sUnion_irreducibleComponents]
     obtain ⟨Z, hZ, hxZ⟩ := Set.mem_sUnion.mp hx
     refine Set.mem_iUnion.mpr ⟨e ⟨Z, hZ⟩, ?_⟩
-    change x ∈ Set.range (componentIdealSheafData (e.symm (e ⟨Z, hZ⟩))).subschemeι.base
+    show x ∈ Set.range (componentIdealSheafData (e.symm (e ⟨Z, hZ⟩))).subschemeι.base
     rw [e.symm_apply_apply, range_subschemeι_componentIdealSheafData]
     exact hxZ
   set q : (∐ Y) ⟶ X := Limits.Sigma.desc r with hq
@@ -209,11 +209,9 @@ theorem isAffine_of_topologicalKrullDim_le_one_of_forall_component_not_isProper
     (hdim : topologicalKrullDim X ≤ 1)
     (hcomponent : ∀ Z : irreducibleComponents X,
       topologicalKrullDim (Scheme.IdealSheafData.vanishingIdeal
-          (⟨Z.val, isClosed_of_mem_irreducibleComponents Z.val Z.property⟩ : Closeds
-              X)).subscheme = 1 →
+          (⟨Z.1, isClosed_of_mem_irreducibleComponents Z.1 Z.2⟩ : Closeds X)).subscheme = 1 →
         ¬ IsProper ((Scheme.IdealSheafData.vanishingIdeal
-          (⟨Z.val, isClosed_of_mem_irreducibleComponents Z.val Z.property⟩ : Closeds
-              X)).subschemeι ≫ f)) :
+          (⟨Z.1, isClosed_of_mem_irreducibleComponents Z.1 Z.2⟩ : Closeds X)).subschemeι ≫ f)) :
     IsAffine X :=
   Stacks.AffineNoProperComponent.isAffine_of_topologicalKrullDim_le_one_of_forall_not_isProper
     k f hdim hcomponent

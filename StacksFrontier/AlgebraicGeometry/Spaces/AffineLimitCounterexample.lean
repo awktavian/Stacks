@@ -74,8 +74,7 @@ of `X`, with the inclusions of polynomial rings induced by the inclusions of fin
 noncomputable def ring : Finset X ⥤ CommRingCat.{u} where
   obj s := .of (MvPolynomial s R)
   map h := CommRingCat.ofHom
-    (MvPolynomial.rename
-        (fun j : (_ : Finset X) ↦ (⟨j.val, h.le j.property⟩ : (_ : Finset X)))).toRingHom
+    (MvPolynomial.rename (fun j : (_ : Finset X) ↦ (⟨j.1, h.le j.2⟩ : (_ : Finset X)))).toRingHom
   map_id s := by
     ext : 1
     refine MvPolynomial.ringHom_ext (fun r ↦ ?_) (fun j ↦ ?_) <;> simp
@@ -143,7 +142,7 @@ variable {R X}
 
 /-- Evaluation `R[x_j : j ∈ s] → R` at the point with coordinates `p j ∈ {0, 1}`. -/
 noncomputable def evalAt (p : X → Bool) (s : Finset X) : (ring R X).obj s ⟶ CommRingCat.of R :=
-  CommRingCat.ofHom (MvPolynomial.eval fun j : s ↦ if p j.val then (1 : R) else 0)
+  CommRingCat.ofHom (MvPolynomial.eval fun j : s ↦ if p j.1 then (1 : R) else 0)
 
 /-- Evaluation at `p` is compatible with the transition maps: for `s ⊆ t`, restricting evaluation
 on `R[x_j : j ∈ t]` to `R[x_j : j ∈ s]` is evaluation on `R[x_j : j ∈ s]`. -/

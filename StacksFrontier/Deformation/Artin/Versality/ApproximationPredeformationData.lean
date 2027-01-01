@@ -59,6 +59,7 @@ namespace Deformation.Artin
 universe u v w
 
 attribute [local implicit_reducible] CategoryTheory.BasedCategory.ofFunctor
+attribute [local implicit_reducible] CategoryTheory.Functor.Elements
 attribute [local implicit_reducible] Deformation.Artin.baseOver
 attribute [local implicit_reducible] Deformation.Artin.truncationOver
 
@@ -82,7 +83,7 @@ variable (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contai
         (AlgebraicGeometry.Scheme.completedLocalRing U.left u₀))) ≫
     U.left.fromSpecStalk u₀)
   (hbase : ξ.base.toS = g ≫ U.hom)
-  (r : xR.obj.obj ⟶ x)
+  (r : xR.obj.1 ⟶ x)
   (hrbase : HEq
     ((eqToHom (Deformation.Artin.chosenBase_eq B S hS p xR.obj).symm ≫
       p.map r).left.hom ≫ eqToHom (congrArg Over.left hx)) g)
@@ -299,7 +300,7 @@ public theorem approximationPoints_injective
     rwa [hgid]
   refine Deformation.Artin.completeLocalAlg_points_injective_of_eq hη1 g
     (fun A' a b hab => ?_) A α β he'
-  exact Deformation.CompleteLocalAlgCat.Hom.ext (AlgHom.toRingHom_injective
+  exact Deformation.CompleteLocalAlgCat.Hom.ext (AlgHom.coe_ringHom_injective
     (@pointMaps_injective A' _ _ _ a.hom.toRingHom b.hom.toRingHom a.isLocal b.isLocal hab))
 
 end ApproximationPackage

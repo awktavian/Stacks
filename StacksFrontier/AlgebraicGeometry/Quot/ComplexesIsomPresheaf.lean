@@ -63,11 +63,11 @@ negative self-extensions of `E` on every fibre of `X_T ⟶ T` in the form
 * [Stacks Project, Tag 02ZB](https://stacks.math.columbia.edu/tag/02ZB)
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -156,16 +156,12 @@ theorem _root_.CategoryTheory.Functor.subsingleton_shift_of_fullyFaithful {C : T
     (@Subsingleton.elim _ h _ _))⟩
 
 /-- The derived pullback along a morphism of algebraic spaces commutes with the shifts. -/
-@[instance_reducible]
-def smallEtaleDerivedPullbackData_pull_commShift {X X' : AlgebraicSpaces B S hS}
+instance smallEtaleDerivedPullbackData_pull_commShift {X X' : AlgebraicSpaces B S hS}
     (f : X ⟶ X') : ((smallEtaleDerivedPullbackData B S hS).pull f).CommShift ℤ := by
   rw [smallEtaleDerivedPullbackData_pull]
   haveI := hasDerivedModulePullbacks B S hS f
   exact Stacks.Cohomology.DerivedPullbackOfToposHom.derivedPullback_commShift
     (smallEtaleRingedToposHom B S hS f)
-
-attribute [local instance]
-  AlgebraicGeometry.Space.ComplexesSituation.smallEtaleDerivedPullbackData_pull_commShift
 
 /-- A test scheme over the algebraic space `T` is the image of an object of `(Sch/T)`. -/
 theorem exists_overSchemeTest_obj_eq
@@ -248,20 +244,20 @@ theorem isomHom_fibre (g : Over A.T.left)
 morphism of test schemes of `g` as its base map. -/
 theorem homOver_base (g : Over A.T.left)
     (φ : (overTestLiftSystem A).homOver (sameTest A E' h₁ h₂) g) :
-    (φ.val : ComplexesHom _ _).base = overTestHom A.T g := by
-  have h : g.hom = (complexesFunctor D).map φ.val :=
+    (φ.1 : ComplexesHom _ _).base = overTestHom A.T g := by
+  have h : g.hom = (complexesFunctor D).map φ.1 :=
     @IsHomLift.eq_of_isHomLift _ _ _ _ (complexesFunctor D) (overTestObject A g)
-      (sameTest A E' h₁ h₂) g.hom φ.val φ.property
+      (sameTest A E' h₁ h₂) g.hom φ.1 φ.2
   exact CostructuredArrow.hom_ext _ _ h.symm
 
 /-- Distinct isomorphisms `L(X_g)^*E' ⟶ L(X_g)^*E` give distinct morphisms over `g`. -/
 theorem isomToHomOver_injective (g : Over A.T.left) :
     Function.Injective (fun α : ((smallEtaleDerivedPullbackData B S hS).relIsoFunctor
         (overTestCone A.T) (smallEtaleDerivedPullbackData_isCoherent B S hS) E' A.E).obj
-          (op g) => isomToHomOver A E' h₁ h₂ g α.val α.property) := by
+          (op g) => isomToHomOver A E' h₁ h₂ g α.1 α.2) := by
   intro α β hαβ
-  have h : (isomHom A E' h₁ h₂ g α.val α.property : ComplexesHom _ _) =
-      (isomHom A E' h₁ h₂ g β.val β.property : ComplexesHom _ _) := congrArg Subtype.val hαβ
+  have h : (isomHom A E' h₁ h₂ g α.1 α.2 : ComplexesHom _ _) =
+      (isomHom A E' h₁ h₂ g β.1 β.2 : ComplexesHom _ _) := congrArg Subtype.val hαβ
   injection h with _ h2
   exact Subtype.ext h2
 
@@ -270,7 +266,7 @@ an isomorphism `L(X_g)^*E' ⟶ L(X_g)^*E`. -/
 theorem isomToHomOver_surjective (g : Over A.T.left) :
     Function.Surjective (fun α : ((smallEtaleDerivedPullbackData B S hS).relIsoFunctor
         (overTestCone A.T) (smallEtaleDerivedPullbackData_isCoherent B S hS) E' A.E).obj
-          (op g) => isomToHomOver A E' h₁ h₂ g α.val α.property) := by
+          (op g) => isomToHomOver A E' h₁ h₂ g α.1 α.2) := by
   intro φ
   have hb := homOver_base A E' h₁ h₂ g φ
   obtain ⟨⟨b, f, hf⟩, hφ⟩ := φ
@@ -304,22 +300,22 @@ theorem isomToHomOver_relHomMap {g₁ g₂ : Over A.T.left} (h : g₁ ⟶ g₂)
       (smallEtaleDerivedPullbackData_isCoherent B S hS) E' A.E).obj (op g₂)) :
     (isomEquivHomOver A E' h₁ h₂ g₁ (((smallEtaleDerivedPullbackData B S hS).relIsoFunctor
         (overTestCone A.T) (smallEtaleDerivedPullbackData_isCoherent B S hS) E' A.E).map
-          h.op q)).val =
-      (overTestLiftSystem A).trans h ≫ (isomEquivHomOver A E' h₁ h₂ g₂ q).val := by
-  change isomHom A E' h₁ h₂ g₁ _ _ =
-    ComplexesHom.comp (overTestTrans A h) (isomHom A E' h₁ h₂ g₂ q.val q.property)
+          h.op q)).1 =
+      (overTestLiftSystem A).trans h ≫ (isomEquivHomOver A E' h₁ h₂ g₂ q).1 := by
+  show isomHom A E' h₁ h₂ g₁ _ _ =
+    ComplexesHom.comp (overTestTrans A h) (isomHom A E' h₁ h₂ g₂ q.1 q.2)
   have key := fillIn_comp_eq_of_heq A E' h₁ h₂ (y := overTestObject A g₂)
     (z := overTestObject A g₁) (overTestObjectHom A g₂) ((overTest A.T).map h)
     (overTestTrans_eq A h) inferInstance rfl (heq_of_eq (overTestObjectHom_fibre A g₂))
-    _ (isomHom A E' h₁ h₂ g₂ q.val q.property) rfl HEq.rfl
+    _ (isomHom A E' h₁ h₂ g₂ q.1 q.2) rfl HEq.rfl
     (overTest_map_comp_overTestHom A.T h)
     ((smallEtaleDerivedPullbackData B S hS).triangle ((overTestCone A.T).w h))
     (compComparison_overTestCone A h) rfl
     (isomHom A E' h₁ h₂ g₁ (((smallEtaleDerivedPullbackData B S hS).relIsoFunctor
         (overTestCone A.T) (smallEtaleDerivedPullbackData_isCoherent B S hS) E' A.E).map
-          h.op q).val (((smallEtaleDerivedPullbackData B S hS).relIsoFunctor
+          h.op q).1 (((smallEtaleDerivedPullbackData B S hS).relIsoFunctor
         (overTestCone A.T) (smallEtaleDerivedPullbackData_isCoherent B S hS) E' A.E).map
-          h.op q).property) rfl HEq.rfl
+          h.op q).2) rfl HEq.rfl
   exact key.symm
 
 /-- **`Mor((T, E), (T, E'))` is the relative derived Isom functor of `E'` and `E`** along the

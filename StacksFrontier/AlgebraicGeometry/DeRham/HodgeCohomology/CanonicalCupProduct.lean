@@ -67,7 +67,8 @@ open scoped TensorProduct Stacks.Topology.SheafTensorAdditiveOnOpens
 
 universe u
 
-attribute [local implicit_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
+  Stacks.SheafOfModules.Tensor.ringSheaf
 
 namespace AlgebraicGeometry.SheafOfModules
 
@@ -126,7 +127,9 @@ theorem multiplicationValue_singleMultiplication
     (x : ((singleNat F).X 0).val.obj U) (y : ((singleNat G).X 0).val.obj U) :
     multiplicationValue (singleMultiplication m) 0 0 U x y =
       (HomologicalComplex.singleObjXSelf (up ℕ) 0 H).inv.val.app U
-        (m.val.app U (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction A).unit.app
+        (m.val.app U (((PresheafOfModules.sheafificationAdjunction
+          (R := Stacks.SheafOfModules.Tensor.ringSheaf A)
+          (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf A).obj)).unit.app
           (PresheafOfModules.tensorObj F.val G.val)).app U
             ((HomologicalComplex.singleObjXSelf (up ℕ) 0 F).hom.val.app U x ⊗ₜ[A.obj.obj U]
               (HomologicalComplex.singleObjXSelf (up ℕ) 0 G).hom.val.app U y))) := by
@@ -164,28 +167,6 @@ theorem heq_of_singleNat_X
   have := subsingleton_singleNat_X F hi U
   exact heq_of_eq (Subsingleton.elim x y)
 
-/-- The value of a morphism `m : F ⊗_A G ⟶ H` of sheaves of `A`-modules on the local pure tensor
-`x ⊗ y` of sections over `U`. For multiplications of differential forms it is
-`AlgebraicGeometry.SheafOfModules.multValue`. -/
-def tmulValue
-    {F G H : _root_.SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} A)}
-    (m : ((sheafTensor.{u, u, u, u, u} A).obj F).obj G ⟶ H) (U : (Opens X.carrier)ᵒᵖ)
-    (x : F.val.obj U) (y : G.val.obj U) : H.val.obj U :=
-  m.val.app U (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction A).unit.app
-    (PresheafOfModules.tensorObj F.val G.val)).app U (x ⊗ₜ[A.obj.obj U] y))
-
-/-- `multiplicationValue_singleMultiplication`, with the value of the underlying morphism read
-through `tmulValue`. -/
-theorem multiplicationValue_singleMultiplication_eq_tmulValue
-    {F G H : _root_.SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} A)}
-    (m : ((sheafTensor.{u, u, u, u, u} A).obj F).obj G ⟶ H) (U : (Opens X.carrier)ᵒᵖ)
-    (x : ((singleNat F).X 0).val.obj U) (y : ((singleNat G).X 0).val.obj U) :
-    multiplicationValue (singleMultiplication m) 0 0 U x y =
-      (HomologicalComplex.singleObjXSelf (up ℕ) 0 H).inv.val.app U
-        (tmulValue m U ((HomologicalComplex.singleObjXSelf (up ℕ) 0 F).hom.val.app U x)
-          ((HomologicalComplex.singleObjXSelf (up ℕ) 0 G).hom.val.app U y)) :=
-  multiplicationValue_singleMultiplication m U x y
-
 /-- **Associativity on local pure tensors of the multiplications of complexes concentrated in
 degree `0`**, from the associativity of the underlying morphisms of sheaves. -/
 theorem singleMultiplication_assoc_value
@@ -196,7 +177,23 @@ theorem singleMultiplication_assoc_value
     (m₃ : ((sheafTensor.{u, u, u, u, u} A).obj G).obj H ⟶ Q)
     (m₄ : ((sheafTensor.{u, u, u, u, u} A).obj F).obj Q ⟶ N)
     (hm : ∀ (U : (Opens X.carrier)ᵒᵖ) (x : F.val.obj U) (y : G.val.obj U) (z : H.val.obj U),
-      tmulValue m₂ U (tmulValue m₁ U x y) z = tmulValue m₄ U x (tmulValue m₃ U y z)) :
+      m₂.val.app U (((PresheafOfModules.sheafificationAdjunction
+          (R := Stacks.SheafOfModules.Tensor.ringSheaf A)
+          (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf A).obj)).unit.app
+          (PresheafOfModules.tensorObj P.val H.val)).app U
+            (m₁.val.app U (((PresheafOfModules.sheafificationAdjunction
+              (R := Stacks.SheafOfModules.Tensor.ringSheaf A)
+              (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf A).obj)).unit.app
+              (PresheafOfModules.tensorObj F.val G.val)).app U (x ⊗ₜ[A.obj.obj U] y))
+              ⊗ₜ[A.obj.obj U] z)) =
+        m₄.val.app U (((PresheafOfModules.sheafificationAdjunction
+          (R := Stacks.SheafOfModules.Tensor.ringSheaf A)
+          (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf A).obj)).unit.app
+          (PresheafOfModules.tensorObj F.val Q.val)).app U
+            (x ⊗ₜ[A.obj.obj U] m₃.val.app U (((PresheafOfModules.sheafificationAdjunction
+              (R := Stacks.SheafOfModules.Tensor.ringSheaf A)
+              (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf A).obj)).unit.app
+              (PresheafOfModules.tensorObj G.val H.val)).app U (y ⊗ₜ[A.obj.obj U] z))))) :
     ∀ (a b c : ℕ) (U : (Opens X.carrier)ᵒᵖ) (x : ((singleNat F).X a).val.obj U)
       (y : ((singleNat G).X b).val.obj U) (z : ((singleNat H).X c).val.obj U),
       HEq (multiplicationValue (singleMultiplication m₂) (a + b) c U
@@ -211,10 +208,8 @@ theorem singleMultiplication_assoc_value
         (multiplicationValue (singleMultiplication m₁) 0 0 U x y) z =
       multiplicationValue (singleMultiplication m₄) 0 0 U x
         (multiplicationValue (singleMultiplication m₃) 0 0 U y z)
-    rw [multiplicationValue_singleMultiplication_eq_tmulValue,
-      multiplicationValue_singleMultiplication_eq_tmulValue,
-      multiplicationValue_singleMultiplication_eq_tmulValue,
-      multiplicationValue_singleMultiplication_eq_tmulValue,
+    rw [multiplicationValue_singleMultiplication, multiplicationValue_singleMultiplication,
+      multiplicationValue_singleMultiplication, multiplicationValue_singleMultiplication,
       Stacks.SheafOfModules.hom_val_app_inv_val_app,
       Stacks.SheafOfModules.hom_val_app_inv_val_app, hm]
   · exact heq_of_singleNat_X N (Nat.add_assoc a b c) (by omega) _ _
@@ -226,9 +221,13 @@ theorem singleMultiplication_comm_value
     (m : ((sheafTensor.{u, u, u, u, u} A).obj F).obj G ⟶ H)
     (m' : ((sheafTensor.{u, u, u, u, u} A).obj G).obj F ⟶ H)
     (hm : ∀ (U : (Opens X.carrier)ᵒᵖ) (x : F.val.obj U) (y : G.val.obj U),
-      m.val.app U (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction A).unit.app
+      m.val.app U (((PresheafOfModules.sheafificationAdjunction
+          (R := Stacks.SheafOfModules.Tensor.ringSheaf A)
+          (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf A).obj)).unit.app
           (PresheafOfModules.tensorObj F.val G.val)).app U (x ⊗ₜ[A.obj.obj U] y)) =
-        m'.val.app U (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction A).unit.app
+        m'.val.app U (((PresheafOfModules.sheafificationAdjunction
+          (R := Stacks.SheafOfModules.Tensor.ringSheaf A)
+          (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf A).obj)).unit.app
           (PresheafOfModules.tensorObj G.val F.val)).app U (y ⊗ₜ[A.obj.obj U] x))) :
     ∀ (a b : ℕ) (U : (Opens X.carrier)ᵒᵖ) (x : ((singleNat F).X a).val.obj U)
       (y : ((singleNat G).X b).val.obj U),
@@ -339,7 +338,24 @@ theorem isAssociativeTriple_tmul {p p' p'' r s t : ℕ} {m₁ : FormsMultiplicat
     {m₄ : FormsMultiplication B p t s} (h : IsAssociativeTriple B m₁ m₂ m₃ m₄)
     (U : (Opens X.carrier)ᵒᵖ) (x : (deRhamTerm B p).val.obj U) (y : (deRhamTerm B p').val.obj U)
     (z : (deRhamTerm B p'').val.obj U) :
-    tmulValue m₂ U (tmulValue m₁ U x y) z = tmulValue m₄ U x (tmulValue m₃ U y z) :=
+    m₂.val.app U (((PresheafOfModules.sheafificationAdjunction
+        (R := Stacks.SheafOfModules.Tensor.ringSheaf A)
+        (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf A).obj)).unit.app
+        (PresheafOfModules.tensorObj (deRhamTerm B r).val (deRhamTerm B p'').val)).app U
+          (m₁.val.app U (((PresheafOfModules.sheafificationAdjunction
+            (R := Stacks.SheafOfModules.Tensor.ringSheaf A)
+            (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf A).obj)).unit.app
+            (PresheafOfModules.tensorObj (deRhamTerm B p).val (deRhamTerm B p').val)).app U
+              (x ⊗ₜ[A.obj.obj U] y)) ⊗ₜ[A.obj.obj U] z)) =
+      m₄.val.app U (((PresheafOfModules.sheafificationAdjunction
+        (R := Stacks.SheafOfModules.Tensor.ringSheaf A)
+        (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf A).obj)).unit.app
+        (PresheafOfModules.tensorObj (deRhamTerm B p).val (deRhamTerm B t).val)).app U
+          (x ⊗ₜ[A.obj.obj U] m₃.val.app U (((PresheafOfModules.sheafificationAdjunction
+            (R := Stacks.SheafOfModules.Tensor.ringSheaf A)
+            (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf A).obj)).unit.app
+            (PresheafOfModules.tensorObj (deRhamTerm B p').val (deRhamTerm B p'').val)).app U
+              (y ⊗ₜ[A.obj.obj U] z)))) :=
   eq_of_heq (h U x y z)
 
 /-- A multiplication of forms which is `k` times the transpose of another, in a common target
@@ -349,10 +365,14 @@ theorem isScaledTranspose_tmul {p p' r : ℕ} {m : FormsMultiplication B p p' r}
     {m' : FormsMultiplication B p' p r} {k : ℤ} (h : IsScaledTranspose B m m' k)
     (U : (Opens X.carrier)ᵒᵖ) (x : (deRhamTerm B p).val.obj U)
     (y : (deRhamTerm B p').val.obj U) :
-    m.val.app U (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction A).unit.app
+    m.val.app U (((PresheafOfModules.sheafificationAdjunction
+        (R := Stacks.SheafOfModules.Tensor.ringSheaf A)
+        (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf A).obj)).unit.app
         (PresheafOfModules.tensorObj (deRhamTerm B p).val (deRhamTerm B p').val)).app U
           (x ⊗ₜ[A.obj.obj U] y)) =
-      (k • m').val.app U (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction A).unit.app
+      (k • m').val.app U (((PresheafOfModules.sheafificationAdjunction
+        (R := Stacks.SheafOfModules.Tensor.ringSheaf A)
+        (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf A).obj)).unit.app
         (PresheafOfModules.tensorObj (deRhamTerm B p').val (deRhamTerm B p).val)).app U
           (y ⊗ₜ[A.obj.obj U] x)) :=
   (eq_of_heq (h U x y)).trans (_root_.SheafOfModules.zsmul_val_app k m' U _).symm

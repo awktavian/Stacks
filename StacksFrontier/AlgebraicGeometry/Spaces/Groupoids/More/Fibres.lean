@@ -2,7 +2,6 @@ module
 
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.More.Diagrams
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Comparing the source fibres of a groupoid in algebraic spaces

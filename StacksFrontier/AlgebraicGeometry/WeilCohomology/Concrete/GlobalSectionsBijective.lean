@@ -141,7 +141,8 @@ theorem decompose_kunnethMap_zero {X Y : (SmoothProjectiveScheme k).FullSubcateg
     (hY : ∀ e : W.H Y, e ∈ W.grade Y 0) (t : W.H X ⊗[F] W.H Y) :
     (DirectSum.decompose (W.grade (prod X Y)) (W.kunnethMap X Y t) 0 : W.H (prod X Y)) =
       W.kunnethMap X Y (LinearMap.rTensor _ (_root_.GradedAlgebra.proj (W.grade X) 0) t) := by
-  induction t using TensorProduct.inductionOn with
+  induction t using TensorProduct.induction_on with
+  | zero => simp
   | tmul a e =>
     rw [kunnethMap_tmul, LinearMap.rTensor_tmul, kunnethMap_tmul, _root_.GradedAlgebra.proj_apply,
       DirectSum.coe_decompose_mul_of_right_mem_zero _ (W.pull_grade _ 0 e (hY e)), pull_decompose]
@@ -164,7 +165,8 @@ omit [Field k] in
 theorem eq_sum_tmul_basis {M N : Type*} [AddCommGroup M] [Module F M] [AddCommGroup N]
     [Module F N] {ι : Type*} [Fintype ι] (b : Module.Basis ι F N) (t : M ⊗[F] N) :
     t = ∑ β, TensorProduct.rid F M (LinearMap.lTensor M (b.coord β) t) ⊗ₜ b β := by
-  induction t using TensorProduct.inductionOn with
+  induction t using TensorProduct.induction_on with
+  | zero => simp
   | tmul m n =>
     simp only [LinearMap.lTensor_tmul, TensorProduct.rid_tmul, TensorProduct.smul_tmul,
       ← TensorProduct.tmul_sum]
@@ -192,7 +194,8 @@ theorem rid_lTensor_rTensor {M M' N : Type*} [AddCommGroup M] [Module F M] [AddC
     (t : M ⊗[F] N) :
     TensorProduct.rid F M' (LinearMap.lTensor M' l (LinearMap.rTensor N f t)) =
       f (TensorProduct.rid F M (LinearMap.lTensor M l t)) := by
-  induction t using TensorProduct.inductionOn with
+  induction t using TensorProduct.induction_on with
+  | zero => simp
   | tmul m n => simp
   | add t t' ht ht' => simp only [map_add, ht, ht']
 
@@ -251,7 +254,7 @@ theorem eq_zero_of_pull_pointsBaseChange_eq_zero [CharZero F] (hA : W.PoincareDu
     p0 (TensorProduct.rid F _ (LinearMap.lTensor _ (bas.coord β) t))
   have ha0 : ∀ β, a β ∈ W.grade X 0 := fun β ↦ by
     simp only [a, p0, _root_.GradedAlgebra.proj_apply]
-    exact (DirectSum.decompose (W.grade X) _ 0).property
+    exact (DirectSum.decompose (W.grade X) _ 0).2
   have ht : LinearMap.rTensor _ p0 t = ∑ β, a β ⊗ₜ bas β := by
     conv_lhs => rw [eq_sum_tmul_basis bas t]
     simp only [map_sum, LinearMap.rTensor_tmul, a]
@@ -290,7 +293,7 @@ theorem injective_pullDeg_closedPointSpec {X : (SmoothProjectiveScheme k).FullSu
     rw [← AlgHom.comp_apply, ← W.pull_comp, ← Category.assoc, closedPointSpecInv_comp,
       Category.id_comp]
   apply Subtype.ext
-  change W.pull _ a.val = W.pull _ a'.val
+  change W.pull _ a.1 = W.pull _ a'.1
   rw [← key, ← key]
   exact congrArg _ (congrArg Subtype.val (congrFun haa i))
 
@@ -306,7 +309,8 @@ factor along `X ⟶ Spec(k')`. -/
 theorem pull_baseChangeMap_kunnethMap (u : W.H (specGlobalSections X) ⊗[F] W.H (spec k E)) :
     W.pull (baseChangeMap X E) (W.kunnethMap _ _ u) =
       W.kunnethMap X _ (LinearMap.rTensor _ (W.pull (toSpecGlobalSections X)).toLinearMap u) := by
-  induction u using TensorProduct.inductionOn with
+  induction u using TensorProduct.induction_on with
+  | zero => simp
   | tmul s e =>
     rw [pull_kunnethMap_tmul_comp, SmoothProjectiveScheme.baseChangeMap_fst,
       SmoothProjectiveScheme.baseChangeMap_snd, LinearMap.rTensor_tmul, kunnethMap_tmul,
@@ -337,7 +341,7 @@ theorem pull_eq_of_baseChangeMap_eq [CharZero F] (hA : W.PoincareDuality) (hB : 
     {b : W.H (prod X (spec k E))} (hb : b ∈ W.grade _ 0) : W.pull P b = W.pull P' b := by
   obtain ⟨y, hy, rfl⟩ := exists_pieceSection X E hsplit σ P hP
   obtain ⟨y', hy', rfl⟩ := exists_pieceSection X E hsplit σ P' hP'
-  have := congrArg (fun f ↦ (f ⟨W.pull (pieceHom X E hsplit σ) b, W.pull_grade _ 0 _ hb⟩).val)
+  have := congrArg (fun f ↦ (f ⟨W.pull (pieceHom X E hsplit σ) b, W.pull_grade _ 0 _ hb⟩).1)
     (W.pullHom_pieceSection_eq X hsplit hA hB hC σ y y' hy hy')
   simpa only [W.pull_comp, AlgHom.comp_apply, H0.coe_pullHom] using this
 
@@ -451,7 +455,7 @@ theorem bijective_of_separablePointsDetectH0 [CharZero F] (hA : W.PoincareDualit
     (fun i ↦ closedPointSpecHom (hx i) (hs i) ≫ closedPointHom (hx i) (hs i))
     (injective_pullDeg_closedPointSpec hx hs hinj)
     (fun i ↦ splits_minpoly_globalSections_closedPointSpec (hx i) (hs i) (ψ ⟨Sum.inl i⟩))
-    (b := W.pull (fst X (spec k E)) a.val) (W.pull_grade _ 0 _ a.property)
+    (b := W.pull (fst X (spec k E)) a.1) (W.pull_grade _ 0 _ a.2)
   obtain ⟨a', ha'⟩ := exists_pull_toSpecGlobalSections_eq X hA hB hC hc
   exact ⟨⟨a', mem_grade_zero_of_dimension_zero hA hB hC
     (topologicalKrullDim_specGlobalSections X) a'⟩, Subtype.ext ha'⟩

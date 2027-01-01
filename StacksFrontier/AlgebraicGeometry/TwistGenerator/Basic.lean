@@ -91,6 +91,7 @@ universe u
 
 namespace Stacks.AlgebraicGeometry.TwistGenerator
 
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable {S : Scheme.{u}} (L : S.Modules)
   [Stacks.SheafOfModules.IsInvertible S.sheaf.obj S.ringCatSheaf.property L]

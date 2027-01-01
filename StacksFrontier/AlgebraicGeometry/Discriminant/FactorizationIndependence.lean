@@ -4,7 +4,6 @@ public import Mathlib.Algebra.Category.Ring.Constructions
 public import Mathlib.Algebra.Category.Ring.Epi
 public import Mathlib.AlgebraicGeometry.OpenImmersion
 public import StacksFrontier.AlgebraicGeometry.Discriminant.DualizingModuleComparison
-public import Mathlib.CategoryTheory.Limits.Shapes.Countable
 
 /-!
 # The relative dualizing module does not depend on the factorization
@@ -82,7 +81,7 @@ theorem finiteOpenFactorization_epi
   have hEpi : Epi (CommRingCat.ofHom fU) := by
     apply (op_mono_iff _).mp
     apply (Functor.mono_map_iff_mono AlgebraicGeometry.Scheme.Spec _).mp
-    change Mono (AlgebraicGeometry.Scheme.Spec.map (CommRingCat.ofHom fU).op)
+    show Mono (AlgebraicGeometry.Scheme.Spec.map (CommRingCat.ofHom fU).op)
     rw [AlgebraicGeometry.Scheme.Spec_map]
     exact inferInstanceAs (Mono (AlgebraicGeometry.Spec.map (CommRingCat.ofHom fU)))
   let : Algebra (ULift.{max v w} F.middle) (ULift.{max v w} B) :=

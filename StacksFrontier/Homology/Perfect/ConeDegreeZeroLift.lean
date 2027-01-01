@@ -127,13 +127,13 @@ theorem bcMap_id (M : ModuleCat.{u} R) : bcMap ρ (𝟙 M) = 𝟙 _ := by
 /-- A scalar `a` with `ρ a = 1` acts as the identity on a base change along `ρ`. -/
 theorem smul_bcObj_eq_self {M : ModuleCat.{u} R} {a : R} (ha : ρ a = 1) (t : bcObj ρ M) :
     a • t = t := by
-  change ρ a • (t : (ModuleCat.extendScalars.{u, u, u} ρ).obj M) = t
+  show ρ a • (t : (ModuleCat.extendScalars.{u, u, u} ρ).obj M) = t
   rw [ha, one_smul]
 
 /-- A scalar `a` with `ρ a = 0` acts as zero on a base change along `ρ`. -/
 theorem smul_bcObj_eq_zero {M : ModuleCat.{u} R} {a : R} (ha : ρ a = 0) (t : bcObj ρ M) :
     a • t = 0 := by
-  change ρ a • (t : (ModuleCat.extendScalars.{u, u, u} ρ).obj M) = 0
+  show ρ a • (t : (ModuleCat.extendScalars.{u, u, u} ρ).obj M) = 0
   rw [ha, zero_smul]
 
 /-- In a finite free module, an element killed by the base-change unit lies in `(ker ρ) • ⊤`. -/
@@ -170,9 +170,9 @@ theorem exists_cocycle_lift {C D : CochainComplex (ModuleCat.{u} R) ℤ} (Φ : C
   let inl0 : C.X 0 ⟶ (mappingCone Φ).X (-1) := (mappingCone.inl Φ).v 0 (-1) (by omega)
   let inl1 : C.X 1 ⟶ (mappingCone Φ).X 0 := (mappingCone.inl Φ).v 1 0 (by omega)
   let inr0 : D.X 0 ⟶ (mappingCone Φ).X 0 := (mappingCone.inr Φ).f 0
-  let fst0 : (mappingCone Φ).X 0 ⟶ C.X 1 := (mappingCone.fst Φ).val.v 0 1 (by omega)
-  let fst1 : (mappingCone Φ).X 1 ⟶ C.X 2 := (mappingCone.fst Φ).val.v 1 2 (by omega)
-  let fstm : (mappingCone Φ).X (-1) ⟶ C.X 0 := (mappingCone.fst Φ).val.v (-1) 0 (by omega)
+  let fst0 : (mappingCone Φ).X 0 ⟶ C.X 1 := (mappingCone.fst Φ).1.v 0 1 (by omega)
+  let fst1 : (mappingCone Φ).X 1 ⟶ C.X 2 := (mappingCone.fst Φ).1.v 1 2 (by omega)
+  let fstm : (mappingCone Φ).X (-1) ⟶ C.X 0 := (mappingCone.fst Φ).1.v (-1) 0 (by omega)
   let snd0 : (mappingCone Φ).X 0 ⟶ D.X 0 := (mappingCone.snd Φ).v 0 0 (add_zero _)
   let snd1 : (mappingCone Φ).X 1 ⟶ D.X 1 := (mappingCone.snd Φ).v 1 1 (add_zero _)
   let sndm : (mappingCone Φ).X (-1) ⟶ D.X (-1) := (mappingCone.snd Φ).v (-1) (-1) (add_zero _)

@@ -64,13 +64,6 @@ Tor amplitude on each slice is measured against the canonical derived tensor pro
 * [Stacks Project, Tag 0DKD](https://stacks.math.columbia.edu/tag/0DKD)
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -79,6 +72,8 @@ open StacksDraft.TorAmplitude
 namespace AlgebraicGeometry.Space
 
 universe u v
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
@@ -97,20 +92,18 @@ amplitude in `[a, b]`, then so does the derived stalk at `x̄'` of `L(g')^*E` re
 `D(f'⁻¹𝒪_{Y'})`. -/
 theorem hasTorAmplitudeCanonical_derivedModuleFiber_pullback_of_cartesian
     (hpb : IsPullback g' f' f g) (hg : IsFlat B S hS g.hom)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (x' : GeometricPoint B S
-        hS X'.obj)
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (x' : GeometricPoint B S hS X'.1)
     (a b : ℤ)
     (h : HasTorAmplitudeCanonical
-      (((etaleSitePoint B S hS X.obj (geometricPointMap g'.hom x') X.property).presheafFiber
+      (((etaleSitePoint B S hS X.1 (geometricPointMap g'.hom x') X.2).presheafFiber
         (A := CommRingCat.{u})).obj (inverseImageRingedSite B S hS f).O.obj)
-      ((Stacks.derivedModuleFiber
-          (etaleSitePoint B S hS X.obj (geometricPointMap g'.hom x') X.property)
+      ((Stacks.derivedModuleFiber (etaleSitePoint B S hS X.1 (geometricPointMap g'.hom x') X.2)
         (inverseImageRingedSite B S hS f).O).obj ((derivedScalarRestriction B S hS f).obj E))
       a b) :
     HasTorAmplitudeCanonical
-      (((etaleSitePoint B S hS X'.obj x' X'.property).presheafFiber (A := CommRingCat.{u})).obj
+      (((etaleSitePoint B S hS X'.1 x' X'.2).presheafFiber (A := CommRingCat.{u})).obj
         (inverseImageRingedSite B S hS f').O.obj)
-      ((Stacks.derivedModuleFiber (etaleSitePoint B S hS X'.obj x' X'.property)
+      ((Stacks.derivedModuleFiber (etaleSitePoint B S hS X'.1 x' X'.2)
         (inverseImageRingedSite B S hS f').O).obj ((derivedScalarRestriction B S hS f').obj
           ((smallEtaleDerivedModulePullback B S hS g').obj E))) a b := by
   have hg' : IsFlat B S hS g'.hom :=
@@ -118,8 +111,7 @@ theorem hasTorAmplitudeCanonical_derivedModuleFiber_pullback_of_cartesian
   let K := DerivedCategory.Q.objPreimage E
   let e : DerivedCategory.Q.obj K ≅ E := DerivedCategory.Q.objObjPreimageIso E
   have h₀ := AlgebraicGeometry.BaseChangeTorAmplitude.hasTorAmplitudeCanonical_of_iso
-    ((Stacks.derivedModuleFiber
-        (etaleSitePoint B S hS X.obj (geometricPointMap g'.hom x') X.property)
+    ((Stacks.derivedModuleFiber (etaleSitePoint B S hS X.1 (geometricPointMap g'.hom x') X.2)
       (inverseImageRingedSite B S hS f).O).mapIso
       ((derivedScalarRestriction B S hS f).mapIso e.symm)) a b h
   have h₁ := (hasTorAmplitudeCanonical_derivedModuleFiber_scalarRestriction_pullback_iff B S hS
@@ -128,7 +120,7 @@ theorem hasTorAmplitudeCanonical_derivedModuleFiber_pullback_of_cartesian
       ((hasTorAmplitudeCanonical_derivedModuleFiber_scalarRestriction_iff B S hS f
         (geometricPointMap g'.hom x') K a b).1 h₀))
   exact AlgebraicGeometry.BaseChangeTorAmplitude.hasTorAmplitudeCanonical_of_iso
-    ((Stacks.derivedModuleFiber (etaleSitePoint B S hS X'.obj x' X'.property)
+    ((Stacks.derivedModuleFiber (etaleSitePoint B S hS X'.1 x' X'.2)
       (inverseImageRingedSite B S hS f').O).mapIso
       ((derivedScalarRestriction B S hS f').mapIso
         ((smallEtaleDerivedModulePullback B S hS g').mapIso e))) a b h₁
@@ -139,20 +131,18 @@ cartesian square with flat lower edge `g`, if the derived stalk at `x̄'` of `L(
 read in `D(f⁻¹𝒪_Y)`. -/
 theorem hasTorAmplitudeCanonical_derivedModuleFiber_of_pullback_of_cartesian
     (hpb : IsPullback g' f' f g) (hg : IsFlat B S hS g.hom)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (x' : GeometricPoint B S
-        hS X'.obj)
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (x' : GeometricPoint B S hS X'.1)
     (a b : ℤ)
     (h : HasTorAmplitudeCanonical
-      (((etaleSitePoint B S hS X'.obj x' X'.property).presheafFiber (A := CommRingCat.{u})).obj
+      (((etaleSitePoint B S hS X'.1 x' X'.2).presheafFiber (A := CommRingCat.{u})).obj
         (inverseImageRingedSite B S hS f').O.obj)
-      ((Stacks.derivedModuleFiber (etaleSitePoint B S hS X'.obj x' X'.property)
+      ((Stacks.derivedModuleFiber (etaleSitePoint B S hS X'.1 x' X'.2)
         (inverseImageRingedSite B S hS f').O).obj ((derivedScalarRestriction B S hS f').obj
           ((smallEtaleDerivedModulePullback B S hS g').obj E))) a b) :
     HasTorAmplitudeCanonical
-      (((etaleSitePoint B S hS X.obj (geometricPointMap g'.hom x') X.property).presheafFiber
+      (((etaleSitePoint B S hS X.1 (geometricPointMap g'.hom x') X.2).presheafFiber
         (A := CommRingCat.{u})).obj (inverseImageRingedSite B S hS f).O.obj)
-      ((Stacks.derivedModuleFiber
-          (etaleSitePoint B S hS X.obj (geometricPointMap g'.hom x') X.property)
+      ((Stacks.derivedModuleFiber (etaleSitePoint B S hS X.1 (geometricPointMap g'.hom x') X.2)
         (inverseImageRingedSite B S hS f).O).obj ((derivedScalarRestriction B S hS f).obj E))
       a b := by
   have hg' : IsFlat B S hS g'.hom :=
@@ -160,7 +150,7 @@ theorem hasTorAmplitudeCanonical_derivedModuleFiber_of_pullback_of_cartesian
   let K := DerivedCategory.Q.objPreimage E
   let e : DerivedCategory.Q.obj K ≅ E := DerivedCategory.Q.objObjPreimageIso E
   have h₀ := AlgebraicGeometry.BaseChangeTorAmplitude.hasTorAmplitudeCanonical_of_iso
-    ((Stacks.derivedModuleFiber (etaleSitePoint B S hS X'.obj x' X'.property)
+    ((Stacks.derivedModuleFiber (etaleSitePoint B S hS X'.1 x' X'.2)
       (inverseImageRingedSite B S hS f').O).mapIso
       ((derivedScalarRestriction B S hS f').mapIso
         ((smallEtaleDerivedModulePullback B S hS g').mapIso e.symm))) a b h
@@ -170,8 +160,7 @@ theorem hasTorAmplitudeCanonical_derivedModuleFiber_of_pullback_of_cartesian
       ((hasTorAmplitudeCanonical_derivedModuleFiber_scalarRestriction_pullback_iff B S hS
         g' hg' f' x' K a b).1 h₀))
   exact AlgebraicGeometry.BaseChangeTorAmplitude.hasTorAmplitudeCanonical_of_iso
-    ((Stacks.derivedModuleFiber
-        (etaleSitePoint B S hS X.obj (geometricPointMap g'.hom x') X.property)
+    ((Stacks.derivedModuleFiber (etaleSitePoint B S hS X.1 (geometricPointMap g'.hom x') X.2)
       (inverseImageRingedSite B S hS f).O).mapIso
       ((derivedScalarRestriction B S hS f).mapIso e)) a b h₁
 
@@ -199,7 +188,7 @@ apply to a site whose objects lie one universe above its morphisms. -/
 @[local instance high]
 theorem inverseImageSlice_hasSheafify (V : (inverseImageRingedSite B S hS f).C) :
     HasSheafify ((inverseImageRingedSite B S hS f).over V).J AddCommGrpCat.{u} :=
-  smallEtaleRingedSite_hasSheafify_over_addCommGrpCat B S hS X.obj X.property V
+  smallEtaleRingedSite_hasSheafify_over_addCommGrpCat B S hS X.1 X.2 V
 
 /-- The sheafification adjunction on a slice of `(X_étale, f⁻¹𝒪_Y)`, read off
 `inverseImageSlice_hasSheafify`. -/
@@ -207,48 +196,42 @@ theorem inverseImageSlice_hasSheafify (V : (inverseImageRingedSite B S hS f).C) 
 theorem inverseImageSlice_isRightAdjoint (V : (inverseImageRingedSite B S hS f).C) :
     (sheafToPresheaf ((inverseImageRingedSite B S hS f).over V).J
       AddCommGrpCat.{u}).IsRightAdjoint :=
-  (smallEtaleRingedSite_hasSheafify_over_addCommGrpCat B S hS X.obj X.property V).isRightAdjoint
+  (smallEtaleRingedSite_hasSheafify_over_addCommGrpCat B S hS X.1 X.2 V).isRightAdjoint
 
 /-- On a slice `V` of `(X_étale, f⁻¹𝒪_Y)`, a Tor-amplitude bound on `E|_V` bounds the derived stalk
 of `E` at every geometric point of `X` lifting to `V` (Stacks 0DJJ (1) on the slice, and
 Stacks 04H2). -/
 theorem hasTorAmplitudeCanonical_derivedModuleFiber_of_derivedRestriction
-    (E : DerivedCategory
-        (Modules.{u, u} B S hS X.obj X.property)) (V : (inverseImageRingedSite B S hS f).C)
-    (x : GeometricPoint B S hS X.obj) (p : (etaleSitePoint B S hS X.obj x X.property).fiber.obj
-        V) (a b : ℤ)
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (V : (inverseImageRingedSite B S hS f).C)
+    (x : GeometricPoint B S hS X.1) (p : (etaleSitePoint B S hS X.1 x X.2).fiber.obj V) (a b : ℤ)
     (h : Stacks.SheafOfModules.DerivedTensorProduct.HasTorAmplitude.{u + 1, u, u, u + 1}
       (Stacks.SheafOfModules.canonicalDerivedTensorProduct.{u + 1, u, u + 1}
         ((inverseImageRingedSite B S hS f).over V))
       ((RingedSite.derivedRestriction (inverseImageRingedSite B S hS f) V).obj
         ((derivedScalarRestriction B S hS f).obj E)) a b) :
     HasTorAmplitudeCanonical
-      (((etaleSitePoint B S hS X.obj x X.property).presheafFiber (A := CommRingCat.{u})).obj
+      (((etaleSitePoint B S hS X.1 x X.2).presheafFiber (A := CommRingCat.{u})).obj
         (inverseImageRingedSite B S hS f).O.obj)
-      ((Stacks.derivedModuleFiber (etaleSitePoint B S hS X.obj x X.property)
+      ((Stacks.derivedModuleFiber (etaleSitePoint B S hS X.1 x X.2)
         (inverseImageRingedSite B S hS f).O).obj ((derivedScalarRestriction B S hS f).obj E))
       a b :=
   (RingedSite.hasTorAmplitudeCanonical_derivedModuleFiber_over_iff
     (Z := inverseImageRingedSite B S hS f)
-    (etaleSitePoint B S hS X.obj x X.property : (inverseImageRingedSite B S hS f).J.Point.{u})
-        p _ a b).1
+    (etaleSitePoint B S hS X.1 x X.2 : (inverseImageRingedSite B S hS f).J.Point.{u}) p _ a b).1
     (hasTorAmplitudeCanonical_derivedModuleFiber.{u + 1, u, u, u + 1} _ _ a b h
-      ((etaleSitePoint B S hS X.obj x
-          X.property : (inverseImageRingedSite B S hS f).J.Point.{u}).over p))
+      ((etaleSitePoint B S hS X.1 x X.2 : (inverseImageRingedSite B S hS f).J.Point.{u}).over p))
 
 /-- On a slice `V` of `(X_étale, f⁻¹𝒪_Y)`, if the derived stalk of `E` at every geometric point of
 `X` lifting to `V` has Tor amplitude in `[a, b]`, then so does `E|_V` (Stacks 0DJJ (2) on the
 slice, tested on the lifts of the geometric points, and Stacks 04H2). -/
 theorem hasTorAmplitude_derivedRestriction_of_forall_derivedModuleFiber
-    (E : DerivedCategory
-        (Modules.{u, u} B S hS X.obj X.property)) (V : (inverseImageRingedSite B S hS f).C)
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (V : (inverseImageRingedSite B S hS f).C)
     (a b : ℤ)
-    (h : ∀ (x : GeometricPoint B S hS X.obj)
-        (_ : (etaleSitePoint B S hS X.obj x X.property).fiber.obj V),
+    (h : ∀ (x : GeometricPoint B S hS X.1) (_ : (etaleSitePoint B S hS X.1 x X.2).fiber.obj V),
       HasTorAmplitudeCanonical
-        (((etaleSitePoint B S hS X.obj x X.property).presheafFiber (A := CommRingCat.{u})).obj
+        (((etaleSitePoint B S hS X.1 x X.2).presheafFiber (A := CommRingCat.{u})).obj
           (inverseImageRingedSite B S hS f).O.obj)
-        ((Stacks.derivedModuleFiber (etaleSitePoint B S hS X.obj x X.property)
+        ((Stacks.derivedModuleFiber (etaleSitePoint B S hS X.1 x X.2)
           (inverseImageRingedSite B S hS f).O).obj ((derivedScalarRestriction B S hS f).obj E))
         a b) :
     Stacks.SheafOfModules.DerivedTensorProduct.HasTorAmplitude.{u + 1, u, u, u + 1}
@@ -257,34 +240,29 @@ theorem hasTorAmplitude_derivedRestriction_of_forall_derivedModuleFiber
       ((RingedSite.derivedRestriction (inverseImageRingedSite B S hS f) V).obj
         ((derivedScalarRestriction B S hS f).obj E)) a b :=
   hasTorAmplitude_of_forall_derivedModuleFiber_family.{u + 1, u, u, u + 1} _ _ a b
-    (fun ψ : Σ x : GeometricPoint B S hS X.obj,
-        (etaleSitePoint B S hS X.obj x X.property).fiber.obj V =>
-      ((etaleSitePoint B S hS X.obj ψ.1
-          X.property : (inverseImageRingedSite B S hS f).J.Point.{u}).over
+    (fun ψ : Σ x : GeometricPoint B S hS X.1, (etaleSitePoint B S hS X.1 x X.2).fiber.obj V =>
+      ((etaleSitePoint B S hS X.1 ψ.1 X.2 : (inverseImageRingedSite B S hS f).J.Point.{u}).over
         ψ.2 : ((inverseImageRingedSite B S hS f).over V).J.Point.{u}))
-    (isConservativeFamilyOfPoints_etaleSitePointOver B S hS X.property V)
+    (isConservativeFamilyOfPoints_etaleSitePointOver B S hS X.2 V)
     (fun ψ => (RingedSite.hasTorAmplitudeCanonical_derivedModuleFiber_over_iff
       (Z := inverseImageRingedSite B S hS f)
-      (etaleSitePoint B S hS X.obj ψ.1
-          X.property : (inverseImageRingedSite B S hS f).J.Point.{u}) ψ.2
+      (etaleSitePoint B S hS X.1 ψ.1 X.2 : (inverseImageRingedSite B S hS f).J.Point.{u}) ψ.2
         _ a b).2 (h ψ.1 ψ.2))
 
 /-- On a slice `V` of `(X_étale, f⁻¹𝒪_Y)`, a Tor-amplitude bound on the derived stalks of `E` at a
 family of geometric points with lifts to `V` covering the points of `V` bounds `E|_V` (Stacks 0DJJ
 (2) on the slice, tested on a conservative family, and Stacks 04H2). -/
 theorem hasTorAmplitude_derivedRestriction_of_derivedModuleFiber_family
-    (E : DerivedCategory
-        (Modules.{u, u} B S hS X.obj X.property)) (V : (inverseImageRingedSite B S hS f).C)
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (V : (inverseImageRingedSite B S hS f).C)
     (a b : ℤ) {t : Type*}
-    (ψ : t → Σ x : GeometricPoint B S hS X.obj,
-        (etaleSitePoint B S hS X.obj x X.property).fiber.obj V)
+    (ψ : t → Σ x : GeometricPoint B S hS X.1, (etaleSitePoint B S hS X.1 x X.2).fiber.obj V)
     (hψ : ∀ v : (BigFppfOver.toScheme B S hS).obj V.obj.left, ∃ k,
       ∃ ζ : (BigFppfOver.toScheme B S hS).obj (ψ k).1.val.siteObject,
-        (BigFppfOver.toScheme B S hS).map (ψ k).2.val ζ = v)
+        (BigFppfOver.toScheme B S hS).map (ψ k).2.1 ζ = v)
     (h : ∀ k, HasTorAmplitudeCanonical
-      (((etaleSitePoint B S hS X.obj (ψ k).1 X.property).presheafFiber (A := CommRingCat.{u})).obj
+      (((etaleSitePoint B S hS X.1 (ψ k).1 X.2).presheafFiber (A := CommRingCat.{u})).obj
         (inverseImageRingedSite B S hS f).O.obj)
-      ((Stacks.derivedModuleFiber (etaleSitePoint B S hS X.obj (ψ k).1 X.property)
+      ((Stacks.derivedModuleFiber (etaleSitePoint B S hS X.1 (ψ k).1 X.2)
         (inverseImageRingedSite B S hS f).O).obj ((derivedScalarRestriction B S hS f).obj E)) a b) :
     Stacks.SheafOfModules.DerivedTensorProduct.HasTorAmplitude.{u + 1, u, u, u + 1}
       (Stacks.SheafOfModules.canonicalDerivedTensorProduct.{u + 1, u, u + 1}
@@ -292,51 +270,50 @@ theorem hasTorAmplitude_derivedRestriction_of_derivedModuleFiber_family
       ((RingedSite.derivedRestriction (inverseImageRingedSite B S hS f) V).obj
         ((derivedScalarRestriction B S hS f).obj E)) a b :=
   hasTorAmplitude_of_forall_derivedModuleFiber_family.{u + 1, u, u, u + 1} _ _ a b
-    (fun k => ((etaleSitePoint B S hS X.obj (ψ k).1 X.property :
+    (fun k => ((etaleSitePoint B S hS X.1 (ψ k).1 X.2 :
       (inverseImageRingedSite B S hS f).J.Point.{u}).over (ψ k).2 :
         ((inverseImageRingedSite B S hS f).over V).J.Point.{u}))
-    (isConservativeFamilyOfPoints_etaleSitePointOver_of_family B S hS X.property V ψ hψ)
+    (isConservativeFamilyOfPoints_etaleSitePointOver_of_family B S hS X.2 V ψ hψ)
     (fun k => (RingedSite.hasTorAmplitudeCanonical_derivedModuleFiber_over_iff
       (Z := inverseImageRingedSite B S hS f)
-      (etaleSitePoint B S hS X.obj (ψ k).1
-          X.property : (inverseImageRingedSite B S hS f).J.Point.{u})
+      (etaleSitePoint B S hS X.1 (ψ k).1 X.2 : (inverseImageRingedSite B S hS f).J.Point.{u})
         (ψ k).2 _ a b).2 (h k))
 
 /-- If `E` locally has finite Tor dimension over `f⁻¹𝒪_Y`, every geometric point `x` of `X` lifts to
 a slice `V` on which `E|_V` has some Tor amplitude bound `[a, b]`. -/
 private theorem exists_lift_hasTorAmplitude_derivedRestriction
-    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
     (hE : LocallyHasFiniteTorDimension.{u + 1, u, u, u + 1}
       (fun U => Stacks.SheafOfModules.canonicalDerivedTensorProduct.{u + 1, u, u + 1}
         ((inverseImageRingedSite B S hS f).over U))
       ((derivedScalarRestriction B S hS f).obj E))
-    (x : GeometricPoint B S hS X.obj) :
-    ∃ (V : (inverseImageRingedSite B S hS f).C) (_ : GeometricFiber B S hS X.obj x V) (a b : ℤ),
+    (x : GeometricPoint B S hS X.1) :
+    ∃ (V : (inverseImageRingedSite B S hS f).C) (_ : GeometricFiber B S hS X.1 x V) (a b : ℤ),
       Stacks.SheafOfModules.DerivedTensorProduct.HasTorAmplitude.{u + 1, u, u, u + 1}
         (Stacks.SheafOfModules.canonicalDerivedTensorProduct.{u + 1, u, u + 1}
           ((inverseImageRingedSite B S hS f).over V))
         ((RingedSite.derivedRestriction (inverseImageRingedSite B S hS f) V).obj
           ((derivedScalarRestriction B S hS f).obj E)) a b := by
-  have := isCofiltered_smallEtaleNeighborhood B S hS X.obj X.property x
+  have := isCofiltered_smallEtaleNeighborhood B S hS X.1 X.2 x
   obtain ⟨N⟩ : Nonempty (SmallEtaleNeighborhood x) := IsCofiltered.nonempty
   obtain ⟨S₀, hS₀, htor⟩ := hE N.chart
-  obtain ⟨V₁, k₁, hk₁, y₁, -⟩ := (etaleSitePoint B S hS X.obj x X.property).jointly_surjective _ hS₀
-    (⟨N.point, N.point_comp⟩ : GeometricFiber B S hS X.obj x N.chart)
+  obtain ⟨V₁, k₁, hk₁, y₁, -⟩ := (etaleSitePoint B S hS X.1 x X.2).jointly_surjective _ hS₀
+    (⟨N.point, N.point_comp⟩ : GeometricFiber B S hS X.1 x N.chart)
   obtain ⟨V₂, p₁, k₂, hk₂, -⟩ := hk₁
   obtain ⟨a, b, hab⟩ := htor k₂ hk₂
-  exact ⟨V₂, (etaleSitePoint B S hS X.obj x X.property).fiber.map p₁ y₁, a, b, hab⟩
+  exact ⟨V₂, (etaleSitePoint B S hS X.1 x X.2).fiber.map p₁ y₁, a, b, hab⟩
 
 end Slices
 
 section Charts
 
-variable {X' X : AlgebraicSpaces B S hS} (m : X'.obj ⟶ X.obj) (V : SmallEtale B S hS X'.obj)
-  (V' : SmallEtale B S hS X.obj)
+variable {X' X : AlgebraicSpaces B S hS} (m : X'.1 ⟶ X.1) (V : SmallEtale B S hS X'.1)
+  (V' : SmallEtale B S hS X.1)
 
 /-- The étale chart `V ×_X V'` of `X'`, for an étale chart `V` of `X'`, an étale chart `V'` of `X`
 and a morphism `m : X' ⟶ X`: the base change of `V' ⟶ X` along `V ⟶ X' ⟶ X`, mapping to `X'`
 through `V`. -/
-noncomputable def chartFiberProduct : SmallEtale B S hS X'.obj :=
+noncomputable def chartFiberProduct : SmallEtale B S hS X'.1 :=
   ⟨CostructuredArrow.mk (yoneda.map ((V'.property.rep).snd (V.obj.hom ≫ m)) ≫ V.obj.hom),
     have := isMultiplicative_presheaf_etale B S hS
     MorphismProperty.comp_mem _ _ _
@@ -349,41 +326,39 @@ noncomputable def chartFiberProductFst : chartFiberProduct B S hS m V V' ⟶ V :
 
 /-- A lift of a geometric point `y'` of `X'` to `V ×_X V'` gives a lift of its image `m(y')` to
 `V'`. -/
-noncomputable def chartFiberProductLiftSnd (y' : GeometricPoint B S hS X'.obj)
-    (r : GeometricFiber B S hS X'.obj y' (chartFiberProduct B S hS m V V')) :
-    GeometricFiber B S hS X.obj (geometricPointMap m y') V' := by
-  refine ⟨r.val ≫ (V'.property.rep).fst' (V.obj.hom ≫ m), ?_⟩
+noncomputable def chartFiberProductLiftSnd (y' : GeometricPoint B S hS X'.1)
+    (r : GeometricFiber B S hS X'.1 y' (chartFiberProduct B S hS m V V')) :
+    GeometricFiber B S hS X.1 (geometricPointMap m y') V' := by
+  refine ⟨r.1 ≫ (V'.property.rep).fst' (V.obj.hom ≫ m), ?_⟩
   have hw := congrFun (congrArg (fun η => η.app (Opposite.op y'.val.siteObject))
-    ((V'.property.rep).w (V.obj.hom ≫ m))) r.val
+    ((V'.property.rep).w (V.obj.hom ≫ m))) r.1
   rw [← (V'.property.rep).map_fst'] at hw
-  exact hw.trans (congrArg (m.app (Opposite.op y'.val.siteObject)) r.property)
+  exact hw.trans (congrArg (m.app (Opposite.op y'.val.siteObject)) r.2)
 
 /-- The compatibility condition for lifting a pair of lifts to `V ×_X V'`. -/
-theorem chartFiberProductLift_cond (x' : GeometricPoint B S hS X'.obj)
-    (q : GeometricFiber B S hS X'.obj x' V)
-    (y : GeometricFiber B S hS X.obj (geometricPointMap m x') V') :
-    yoneda.map y.val ≫ V'.obj.hom = yoneda.map q.val ≫ (V.obj.hom ≫ m) :=
-  yonedaEquiv.injective <| y.property.trans (congrArg (m.app (Opposite.op x'.val.siteObject))
-      q.property.symm)
+theorem chartFiberProductLift_cond (x' : GeometricPoint B S hS X'.1)
+    (q : GeometricFiber B S hS X'.1 x' V)
+    (y : GeometricFiber B S hS X.1 (geometricPointMap m x') V') :
+    yoneda.map y.1 ≫ V'.obj.hom = yoneda.map q.1 ≫ (V.obj.hom ≫ m) :=
+  yonedaEquiv.injective <| y.2.trans (congrArg (m.app (Opposite.op x'.val.siteObject)) q.2.symm)
 
 /-- Compatible lifts of a geometric point `x'` of `X'` to `V` and of `m(x')` to `V'` give a lift of
 `x'` to `V ×_X V'`. -/
-noncomputable def chartFiberProductLift (x' : GeometricPoint B S hS X'.obj)
-    (q : GeometricFiber B S hS X'.obj x' V)
-    (y : GeometricFiber B S hS X.obj (geometricPointMap m x') V') :
-    GeometricFiber B S hS X'.obj x' (chartFiberProduct B S hS m V V') :=
-  ⟨(V'.property.rep).lift' y.val q.val (chartFiberProductLift_cond B S hS m V V' x' q y),
+noncomputable def chartFiberProductLift (x' : GeometricPoint B S hS X'.1)
+    (q : GeometricFiber B S hS X'.1 x' V)
+    (y : GeometricFiber B S hS X.1 (geometricPointMap m x') V') :
+    GeometricFiber B S hS X'.1 x' (chartFiberProduct B S hS m V V') :=
+  ⟨(V'.property.rep).lift' y.1 q.1 (chartFiberProductLift_cond B S hS m V V' x' q y),
     (congrArg (V.obj.hom.app (Opposite.op x'.val.siteObject))
-      ((V'.property.rep).lift'_snd y.val q.val
-          (chartFiberProductLift_cond B S hS m V V' x' q y))).trans
-      q.property⟩
+      ((V'.property.rep).lift'_snd y.1 q.1 (chartFiberProductLift_cond B S hS m V V' x' q y))).trans
+      q.2⟩
 
 /-- The lift of `chartFiberProductLift` lies over the given lift to `V`. -/
-theorem chartFiberProductLift_comp_snd (x' : GeometricPoint B S hS X'.obj)
-    (q : GeometricFiber B S hS X'.obj x' V)
-    (y : GeometricFiber B S hS X.obj (geometricPointMap m x') V') :
-    (chartFiberProductLift B S hS m V V' x' q y).val ≫
-      (V'.property.rep).snd (V.obj.hom ≫ m) = q.val :=
+theorem chartFiberProductLift_comp_snd (x' : GeometricPoint B S hS X'.1)
+    (q : GeometricFiber B S hS X'.1 x' V)
+    (y : GeometricFiber B S hS X.1 (geometricPointMap m x') V') :
+    (chartFiberProductLift B S hS m V V' x' q y).1 ≫
+      (V'.property.rep).snd (V.obj.hom ≫ m) = q.1 :=
   (V'.property.rep).lift'_snd _ _ _
 
 end Charts
@@ -411,7 +386,7 @@ flat lower edge `g`, if `E` locally has finite Tor dimension as an object of `D(
 `L(g')^*E` locally has finite Tor dimension as an object of `D(f'⁻¹𝒪_{Y'})`. -/
 theorem locallyHasFiniteTorDimension_derivedScalarRestriction_pullback_of_cartesian
     (hpb : IsPullback g' f' f g) (hg : IsFlat B S hS g.hom)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
     (hE : LocallyHasFiniteTorDimension.{u + 1, u, u, u + 1}
       (fun U => Stacks.SheafOfModules.canonicalDerivedTensorProduct.{u + 1, u, u + 1}
         ((inverseImageRingedSite B S hS f).over U))
@@ -429,9 +404,9 @@ theorem locallyHasFiniteTorDimension_derivedScalarRestriction_pullback_of_cartes
       ((RingedSite.derivedRestriction (inverseImageRingedSite B S hS f') W).obj
         ((derivedScalarRestriction B S hS f').obj
           ((smallEtaleDerivedModulePullback B S hS g').obj E))), ?_, fun W _ hW => hW⟩
-  apply smallEtale_sieve_of_pointwise_covering B S hS X'.obj V
+  apply smallEtale_sieve_of_pointwise_covering B S hS X'.1 V
   intro z
-  obtain ⟨x', q, z', hz⟩ := exists_geo_lift_at_chart_point B S hS X'.obj V z
+  obtain ⟨x', q, z', hz⟩ := exists_geo_lift_at_chart_point B S hS X'.1 V z
   obtain ⟨V₂, y, a, b, hab⟩ :=
     exists_lift_hasTorAmplitude_derivedRestriction B S hS f E hE (geometricPointMap g'.hom x')
   refine ⟨chartFiberProduct B S hS g'.hom V V₂, chartFiberProductFst B S hS g'.hom V V₂,
@@ -442,10 +417,9 @@ theorem locallyHasFiniteTorDimension_derivedScalarRestriction_pullback_of_cartes
           f E V₂ (geometricPointMap g'.hom y') (chartFiberProductLiftSnd B S hS g'.hom V V₂ y' r)
           a b hab)⟩
   · refine ⟨(BigFppfOver.toScheme B S hS).map
-      (chartFiberProductLift B S hS g'.hom V V₂ x' q y).val z', ?_⟩
+      (chartFiberProductLift B S hS g'.hom V V₂ x' q y).1 z', ?_⟩
     rw [← Scheme.Hom.comp_apply, ← Functor.map_comp]
-    change (BigFppfOver.toScheme B S
-        hS).map ((chartFiberProductLift B S hS g'.hom V V₂ x' q y).val ≫
+    show (BigFppfOver.toScheme B S hS).map ((chartFiberProductLift B S hS g'.hom V V₂ x' q y).1 ≫
       (V₂.property.rep).snd (V.obj.hom ≫ g'.hom)) z' = z
     exact (congrArg (fun t => (BigFppfOver.toScheme B S hS).map t z')
       (chartFiberProductLift_comp_snd B S hS g'.hom V V₂ x' q y)).trans hz
@@ -483,7 +457,7 @@ private theorem hasTorAmplitudeCanonical_mono_sum {ι : Type*} {s : Finset ι} {
 section Bounds
 
 variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-  (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+  (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
 
 /-- **Locally finite Tor dimension bounds the derived stalks near a point.**  If `E` locally has
 finite Tor dimension over `f⁻¹𝒪_Y`, then for every morphism `β : T ⟶ X` from an object of the big
@@ -496,16 +470,16 @@ theorem exists_isOpen_forall_hasTorAmplitudeCanonical_derivedModuleFiber
       (fun U => Stacks.SheafOfModules.canonicalDerivedTensorProduct.{u + 1, u, u + 1}
         ((inverseImageRingedSite B S hS f).over U))
       ((derivedScalarRestriction B S hS f).obj E))
-    (T : BigFppfOver B S hS) (β : yoneda.obj T ⟶ X.obj) (t : (BigFppfOver.toScheme B S hS).obj T) :
+    (T : BigFppfOver B S hS) (β : yoneda.obj T ⟶ X.1) (t : (BigFppfOver.toScheme B S hS).obj T) :
     ∃ (a b : ℤ) (O : Set ((BigFppfOver.toScheme B S hS).obj T)), IsOpen O ∧ t ∈ O ∧
-      ∀ t' ∈ O, ∃ (x : GeometricPoint B S hS X.obj) (ξ : x.val.siteObject ⟶ T),
+      ∀ t' ∈ O, ∃ (x : GeometricPoint B S hS X.1) (ξ : x.val.siteObject ⟶ T),
         β.app (Opposite.op x.val.siteObject) ξ = x.val.value ∧
           (∃ ζ : (BigFppfOver.toScheme B S hS).obj x.val.siteObject,
             (BigFppfOver.toScheme B S hS).map ξ ζ = t') ∧
           HasTorAmplitudeCanonical
-      (((etaleSitePoint B S hS X.obj x X.property).presheafFiber (A := CommRingCat.{u})).obj
+      (((etaleSitePoint B S hS X.1 x X.2).presheafFiber (A := CommRingCat.{u})).obj
         (inverseImageRingedSite B S hS f).O.obj)
-      ((Stacks.derivedModuleFiber (etaleSitePoint B S hS X.obj x X.property)
+      ((Stacks.derivedModuleFiber (etaleSitePoint B S hS X.1 x X.2)
         (inverseImageRingedSite B S hS f).O).obj ((derivedScalarRestriction B S hS f).obj E))
           a b := by
   obtain ⟨x, ξ, hξ, z', hz'⟩ := exists_geometricPoint_hom_of_point B S hS T β t
@@ -519,11 +493,11 @@ theorem exists_isOpen_forall_hasTorAmplitudeCanonical_derivedModuleFiber
     exact ((BigFppfOver.toScheme B S hS).map (hr.snd β)).isOpenMap
   refine ⟨a, b, Set.range ((BigFppfOver.toScheme B S hS).map (hr.snd β)).base,
     hopen.isOpen_range, ?_, ?_⟩
-  · have hcompat : yoneda.map y.val ≫ V₂.obj.hom = yoneda.map ξ ≫ β :=
-      yonedaEquiv.injective (y.property.trans hξ.symm)
-    refine ⟨(BigFppfOver.toScheme B S hS).map (hr.lift (yoneda.map y.val) ξ hcompat) z', ?_⟩
+  · have hcompat : yoneda.map y.1 ≫ V₂.obj.hom = yoneda.map ξ ≫ β :=
+      yonedaEquiv.injective (y.2.trans hξ.symm)
+    refine ⟨(BigFppfOver.toScheme B S hS).map (hr.lift (yoneda.map y.1) ξ hcompat) z', ?_⟩
     show ((BigFppfOver.toScheme B S hS).map (hr.snd β))
-      ((BigFppfOver.toScheme B S hS).map (hr.lift (yoneda.map y.val) ξ hcompat) z') = t
+      ((BigFppfOver.toScheme B S hS).map (hr.lift (yoneda.map y.1) ξ hcompat) z') = t
     rw [← Scheme.Hom.comp_apply, ← Functor.map_comp, hr.lift_snd]
     exact hz'
   · rintro t' ⟨c, rfl⟩
@@ -548,17 +522,17 @@ theorem exists_forall_hasTorAmplitudeCanonical_derivedModuleFiber_of_compactSpac
       (fun U => Stacks.SheafOfModules.canonicalDerivedTensorProduct.{u + 1, u, u + 1}
         ((inverseImageRingedSite B S hS f).over U))
       ((derivedScalarRestriction B S hS f).obj E))
-    (T : BigFppfOver B S hS) (β : yoneda.obj T ⟶ X.obj)
+    (T : BigFppfOver B S hS) (β : yoneda.obj T ⟶ X.1)
     [CompactSpace ((BigFppfOver.toScheme B S hS).obj T)] :
     ∃ a b : ℤ, ∀ t : (BigFppfOver.toScheme B S hS).obj T,
-      ∃ (x : GeometricPoint B S hS X.obj) (ξ : x.val.siteObject ⟶ T),
+      ∃ (x : GeometricPoint B S hS X.1) (ξ : x.val.siteObject ⟶ T),
         β.app (Opposite.op x.val.siteObject) ξ = x.val.value ∧
           (∃ ζ : (BigFppfOver.toScheme B S hS).obj x.val.siteObject,
             (BigFppfOver.toScheme B S hS).map ξ ζ = t) ∧
           HasTorAmplitudeCanonical
-      (((etaleSitePoint B S hS X.obj x X.property).presheafFiber (A := CommRingCat.{u})).obj
+      (((etaleSitePoint B S hS X.1 x X.2).presheafFiber (A := CommRingCat.{u})).obj
         (inverseImageRingedSite B S hS f).O.obj)
-      ((Stacks.derivedModuleFiber (etaleSitePoint B S hS X.obj x X.property)
+      ((Stacks.derivedModuleFiber (etaleSitePoint B S hS X.1 x X.2)
         (inverseImageRingedSite B S hS f).O).obj ((derivedScalarRestriction B S hS f).obj E))
           a b := by
   classical
@@ -587,7 +561,7 @@ quasi-compact, so carries a single bound on the derived stalks of `L(g'_{i_j})^*
 descend to the derived stalks of `E` at the image geometric points, which meet every point of
 `U`. -/
 theorem exists_hasTorAmplitude_derivedRestriction_of_isAffine
-    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
     (hE : ∀ i, LocallyHasFiniteTorDimension.{u + 1, u, u, u + 1}
       (fun U => Stacks.SheafOfModules.canonicalDerivedTensorProduct.{u + 1, u, u + 1}
         ((inverseImageRingedSite B S hS (f' i)).over U))
@@ -616,22 +590,22 @@ theorem exists_hasTorAmplitude_derivedRestriction_of_isAffine
       ((BigAffineFppf.inclusion B S hS).obj (𝒰.X j)) (α j)
   have := Fintype.ofFinite 𝒰.I₀
   refine ⟨-(∑ j, |a j|), ∑ j, |b j|, ?_⟩
-  let ψ : (Σ j : 𝒰.I₀, Σ x : GeometricPoint B S hS (Xi (i j)).obj,
+  let ψ : (Σ j : 𝒰.I₀, Σ x : GeometricPoint B S hS (Xi (i j)).1,
       {ξ : x.val.siteObject ⟶ (BigAffineFppf.inclusion B S hS).obj (𝒰.X j) //
         (α j).app (Opposite.op x.val.siteObject) ξ = x.val.value ∧
           HasTorAmplitudeCanonical
-          (((etaleSitePoint B S hS (Xi (i j)).obj x (Xi (i j)).property).presheafFiber
+          (((etaleSitePoint B S hS (Xi (i j)).1 x (Xi (i j)).2).presheafFiber
             (A := CommRingCat.{u})).obj
             (inverseImageRingedSite B S hS (f' (i j))).O.obj)
-          ((Stacks.derivedModuleFiber (etaleSitePoint B S hS (Xi (i j)).obj x (Xi (i j)).property)
+          ((Stacks.derivedModuleFiber (etaleSitePoint B S hS (Xi (i j)).1 x (Xi (i j)).2)
             (inverseImageRingedSite B S hS (f' (i j))).O).obj
               ((derivedScalarRestriction B S hS (f' (i j))).obj
                 ((smallEtaleDerivedModulePullback B S hS (g' (i j))).obj E))) (a j) (b j)}) →
-      Σ x : GeometricPoint B S hS X.obj, (etaleSitePoint B S hS X.obj x X.property).fiber.obj U :=
+      Σ x : GeometricPoint B S hS X.1, (etaleSitePoint B S hS X.1 x X.2).fiber.obj U :=
     fun k => ⟨geometricPointMap (g' (i k.1)).hom k.2.1,
-      ⟨k.2.2.val ≫ (BigAffineFppf.inclusion B S hS).map (𝒰.f k.1),
+      ⟨k.2.2.1 ≫ (BigAffineFppf.inclusion B S hS).map (𝒰.f k.1),
         (congrFun (congrArg (fun η => η.app (Opposite.op k.2.1.val.siteObject)) (hα k.1))
-          k.2.2.val).symm.trans (congrArg ((g' (i k.1)).hom.app _) k.2.2.property.1)⟩⟩
+          k.2.2.1).symm.trans (congrArg ((g' (i k.1)).hom.app _) k.2.2.2.1)⟩⟩
   refine hasTorAmplitude_derivedRestriction_of_derivedModuleFiber_family B S hS f E U _ _ ψ
     ?_ ?_
   · intro v
@@ -647,7 +621,7 @@ theorem exists_hasTorAmplitude_derivedRestriction_of_isAffine
     obtain ⟨j, w, hw⟩ := ((Scheme.ofArrows_mem_precoverage_iff _).1 hfpqc.2).1 v
     obtain ⟨x, ξ, hξ, ⟨ζ, hζ⟩, hP⟩ := hgood j w
     refine ⟨⟨j, x, ξ, hξ, hP⟩, ζ, ?_⟩
-    change (BigFppfOver.toScheme B S hS).map
+    show (BigFppfOver.toScheme B S hS).map
       (ξ ≫ (BigAffineFppf.inclusion B S hS).map (𝒰.f j)) ζ = v
     rwa [Functor.map_comp, Scheme.Hom.comp_apply, hζ]
   · rintro ⟨j, x, ξ, hξ, hP⟩
@@ -661,7 +635,7 @@ locally has finite Tor dimension over `f_i⁻¹𝒪_{Y_i}`, then `E` locally has
 over `f⁻¹𝒪_Y`: every étale chart of `X` is covered by charts with affine underlying scheme, on
 which `exists_hasTorAmplitude_derivedRestriction_of_isAffine` applies. -/
 theorem locallyHasFiniteTorDimension_derivedScalarRestriction_of_forall_pullback
-    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
     (hE : ∀ i, LocallyHasFiniteTorDimension.{u + 1, u, u, u + 1}
       (fun U => Stacks.SheafOfModules.canonicalDerivedTensorProduct.{u + 1, u, u + 1}
         ((inverseImageRingedSite B S hS (f' i)).over U))
@@ -672,7 +646,7 @@ theorem locallyHasFiniteTorDimension_derivedScalarRestriction_of_forall_pullback
         ((inverseImageRingedSite B S hS f).over U))
       ((derivedScalarRestriction B S hS f).obj E) := by
   intro U
-  obtain ⟨J, Yj, aj, haff, hcov, -⟩ := SmallEtale.exists_affine_etale_ofArrows B S hS X.obj U
+  obtain ⟨J, Yj, aj, haff, hcov, -⟩ := SmallEtale.exists_affine_etale_ofArrows B S hS X.1 U
   refine ⟨Presieve.ofArrows Yj aj, hcov, ?_⟩
   rintro V _ ⟨j⟩
   exact exists_hasTorAmplitude_derivedRestriction_of_isAffine B S hS g hg f f' g' hpb E hE (Yj j)
@@ -682,7 +656,7 @@ include hg hpb in
 /-- **Stacks 0DL2**, locally finite Tor dimension. -/
 @[stacks 0DL2 "locally finite tor dimension"]
 theorem locallyHasFiniteTorDimension_derivedScalarRestriction_iff_forall_of_isFpqcCovering
-    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) :
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :
     LocallyHasFiniteTorDimension.{u + 1, u, u, u + 1}
       (fun U => Stacks.SheafOfModules.canonicalDerivedTensorProduct.{u + 1, u, u + 1}
         ((inverseImageRingedSite B S hS f).over U))

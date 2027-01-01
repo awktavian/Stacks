@@ -120,20 +120,20 @@ theorem fittingIdeal_eq_minorIdeal_of_presentation {R : Type*} [CommRing R]
 
 private def relationMatrix {R : Type*} [CommRing R] {M : Type*} [AddCommGroup M]
     [Module R M] {n : ℕ} (f : (Fin n → R) →ₗ[R] M) :
-    Matrix (Fin n) (LinearMap.ker f) R := fun i j => j.val i
+    Matrix (Fin n) (LinearMap.ker f) R := fun i j => j.1 i
 
 private lemma relationMatrix_column_mem_ker {R : Type*} [CommRing R] {M : Type*}
     [AddCommGroup M] [Module R M] {n : ℕ}
     (f : (Fin n → R) →ₗ[R] M) (j : LinearMap.ker f) :
     (fun i => (relationMatrix f) i j) ∈ LinearMap.ker f :=
-  j.property
+  j.2
 
 private lemma relationMatrix_span {R : Type*} [CommRing R] {M : Type*}
     [AddCommGroup M] [Module R M] {n : ℕ}
     (f : (Fin n → R) →ₗ[R] M) :
     Submodule.span R (Set.range fun j : LinearMap.ker f =>
       fun i => (relationMatrix f) i j) = LinearMap.ker f :=
-  le_antisymm (Submodule.span_le.2 <| Set.range_subset_iff.2 fun j => j.property)
+  le_antisymm (Submodule.span_le.2 <| Set.range_subset_iff.2 fun j => j.2)
     fun v hv => Submodule.subset_span (R := R) ⟨⟨v, hv⟩, rfl⟩
 
 /-- The Fitting ideal is computed by the minors of any matrix whose columns span the kernel of a
@@ -176,9 +176,9 @@ private theorem fittingIdeal_mono_of_surjective {R : Type*} [CommRing R]
   let := Module.Finite.of_surjective f hf
   obtain ⟨n, g, hg⟩ := Module.Finite.exists_fin' R M
   let h : LinearMap.ker g → LinearMap.ker (f.comp g) := fun j =>
-    ⟨j.val, by
-      change f (g j.val) = 0
-      rw [LinearMap.mem_ker.mp j.property, map_zero]⟩
+    ⟨j.1, by
+      change f (g j.1) = 0
+      rw [LinearMap.mem_ker.mp j.2, map_zero]⟩
   calc
     fittingIdeal (R := R) (M := M) (k : ℤ) =
         minorIdeal (relationMatrix g) (n - k) :=
@@ -211,7 +211,7 @@ private theorem fittingIdeal_fg_of_finitePresentation {R : Type*} [CommRing R]
   obtain ⟨S, hS, hspan⟩ := Submodule.fg_def.mp
     (Module.FinitePresentation.fg_ker f hf)
   let : Finite S := hS.to_subtype
-  let A : Matrix (Fin n) S R := fun i j => j.val i
+  let A : Matrix (Fin n) S R := fun i j => j.1 i
   have hA : Submodule.span R (Set.range fun j : S =>
       fun i => A i j) = LinearMap.ker f := by
     have hs : Set.range (fun j : S => fun i => A i j) = S := Subtype.range_coe
@@ -255,12 +255,12 @@ private theorem fittingIdeal_zero_quotient {R : Type*} [CommRing R]
   apply le_antisymm
   · rw [Ideal.span_le]
     rintro x ⟨j, rfl⟩
-    have hj := LinearMap.mem_ker.mp j.property
-    change (Submodule.mkQ I) (e j.val) = 0 at hj
+    have hj := LinearMap.mem_ker.mp j.2
+    change (Submodule.mkQ I) (e j.1) = 0 at hj
     rw [he] at hj
-    have hh : j.val 0 ∈ LinearMap.ker (Submodule.mkQ I) :=
+    have hh : j.1 0 ∈ LinearMap.ker (Submodule.mkQ I) :=
       LinearMap.mem_ker.mpr hj
-    change j.val 0 ∈ I
+    change j.1 0 ∈ I
     simpa [Submodule.ker_mkQ] using hh
   · intro x hx
     apply Ideal.subset_span
@@ -279,12 +279,12 @@ private theorem squareRelation_mulVec_mem_ker {R : Type*} [CommRing R]
     ((relationMatrix f).submatrix id g).mulVec v ∈ LinearMap.ker f := by
   classical
   have h : ((relationMatrix f).submatrix id g).mulVec v =
-      ∑ j : Fin n, v j • (g j).val := by
+      ∑ j : Fin n, v j • (g j).1 := by
     ext i
     simp [Matrix.mulVec, dotProduct, Finset.sum_apply, Pi.smul_apply,
       smul_eq_mul, mul_comm, relationMatrix]
   rw [h]
-  exact Submodule.sum_mem _ fun j _ => (LinearMap.ker f).smul_mem _ (g j).property
+  exact Submodule.sum_mem _ fun j _ => (LinearMap.ker f).smul_mem _ (g j).2
 
 private theorem squareRelation_det_smul_mem_ker {R : Type*} [CommRing R]
     {M : Type*} [AddCommGroup M] [Module R M] {n : ℕ}
@@ -498,8 +498,8 @@ private theorem productRelationMatrix_span {R : Type*} [CommRing R]
   have hcol : ∀ j : LinearMap.ker f ⊕ LinearMap.ker g,
       e (fun i => B i j) =
         match j with
-        | Sum.inl a => (a.val, 0)
-        | Sum.inr b => (0, b.val) := by
+        | Sum.inl a => (a.1, 0)
+        | Sum.inr b => (0, b.1) := by
     intro j
     cases j with
     | inl a =>
@@ -521,8 +521,8 @@ private theorem productRelationMatrix_span {R : Type*} [CommRing R]
     change (f.prodMap g) (e (fun i => B i j)) = 0
     rw [hcol]
     cases j with
-    | inl a => simp [LinearMap.prodMap_apply, LinearMap.mem_ker.mp a.property]
-    | inr b => simp [LinearMap.prodMap_apply, LinearMap.mem_ker.mp b.property]
+    | inl a => simp [LinearMap.prodMap_apply, LinearMap.mem_ker.mp a.2]
+    | inr b => simp [LinearMap.prodMap_apply, LinearMap.mem_ker.mp b.2]
   · intro x hx
     have hxy : (f.prodMap g) (e x) = 0 := LinearMap.mem_ker.mp hx
     have hx1 : (e x).1 ∈ LinearMap.ker f :=
@@ -613,7 +613,7 @@ private theorem baseChange_relationMatrix_span {R : Type*} [CommRing R]
     have hj : (f.baseChange S) (((LinearMap.ker f).subtype.baseChange S)
         (1 ⊗ₜ[R] j)) = 0 := by
       rw [LinearMap.baseChange_tmul, LinearMap.baseChange_tmul]
-      simp [LinearMap.mem_ker.mp j.property]
+      simp [LinearMap.mem_ker.mp j.2]
     have hc := hcol 1 j
     simp only [one_smul] at hc
     rw [← hc, e.symm_apply_apply]

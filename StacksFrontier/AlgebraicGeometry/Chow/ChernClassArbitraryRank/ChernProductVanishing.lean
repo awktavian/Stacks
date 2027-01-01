@@ -138,30 +138,30 @@ theorem exists_mem_genericPoints_mem_closure (x : Y) :
     ∃ η ∈ genericPoints Y, x ∈ closure {η} := by
   let c : irreducibleComponents Y :=
     ⟨irreducibleComponent x, irreducibleComponent_mem_irreducibleComponents x⟩
-  refine ⟨(genericPoints.ofComponent c).val, (genericPoints.ofComponent c).property, ?_⟩
+  refine ⟨(genericPoints.ofComponent c).1, (genericPoints.ofComponent c).2, ?_⟩
   rw [(genericPoints.isGenericPoint_ofComponent c).def]
   exact mem_irreducibleComponent
 
 /-- Shrinking opens around the generic points of a Noetherian scheme to pairwise disjoint ones. -/
 private theorem exists_disjoint_opens_mem_genericPoints [NoetherianSpace Y]
-    (V : genericPoints Y → Y.Opens) (hV : ∀ η, η.val ∈ V η) :
-    ∃ W : genericPoints Y → Y.Opens, (∀ η, ∀ x ∈ W η, x ∈ V η) ∧ (∀ η, η.val ∈ W η) ∧
+    (V : genericPoints Y → Y.Opens) (hV : ∀ η, η.1 ∈ V η) :
+    ∃ W : genericPoints Y → Y.Opens, (∀ η, ∀ x ∈ W η, x ∈ V η) ∧ (∀ η, η.1 ∈ W η) ∧
       ∀ η η', η ≠ η' → Disjoint (W η) (W η') := by
   have hGfin : Finite (genericPoints Y) :=
     (genericPoints.finite NoetherianSpace.finite_irreducibleComponents).to_subtype
   let W : genericPoints Y → Y.Opens := fun η ↦ V η ⊓
-    ⟨⋂ η' : {η' : genericPoints Y // η' ≠ η}, (closure {η'.val.val})ᶜ,
+    ⟨⋂ η' : {η' : genericPoints Y // η' ≠ η}, (closure {η'.1.1})ᶜ,
       isOpen_iInter_of_finite fun _ ↦ isClosed_closure.isOpen_compl⟩
   have hmemW : ∀ (η : genericPoints Y) (x : Y), x ∈ W η ↔
-      x ∈ V η ∧ ∀ η' : genericPoints Y, η' ≠ η → x ∉ closure {η'.val} := fun η x ↦ by
-    change x ∈ (V η : Set Y) ∩ ⋂ η' : {η' : genericPoints Y // η' ≠ η}, (closure {η'.val.val})ᶜ ↔ _
+      x ∈ V η ∧ ∀ η' : genericPoints Y, η' ≠ η → x ∉ closure {η'.1} := fun η x ↦ by
+    show x ∈ (V η : Set Y) ∩ ⋂ η' : {η' : genericPoints Y // η' ≠ η}, (closure {η'.1.1})ᶜ ↔ _
     simp only [Set.mem_inter_iff, Set.mem_iInter, Set.mem_compl_iff, SetLike.mem_coe,
       Subtype.forall]
   have hWη : ∀ (η : genericPoints Y) (x : Y), x ∈ W η →
-      ∀ η' : genericPoints Y, x ∈ closure {η'.val} → η' = η :=
+      ∀ η' : genericPoints Y, x ∈ closure {η'.1} → η' = η :=
     fun η x hx η' hx' ↦ by_contra fun hne ↦ ((hmemW η x).1 hx).2 η' hne hx'
-  refine ⟨W, fun η x hx ↦ ((hmemW η x).1 hx).1, fun η ↦ (hmemW η η.val).2 ⟨hV η, fun η' hne ↦
-    notMem_closure_of_mem_genericPoints η.property η'.property (fun h ↦ hne (Subtype.ext h))⟩,
+  refine ⟨W, fun η x hx ↦ ((hmemW η x).1 hx).1, fun η ↦ (hmemW η η.1).2 ⟨hV η, fun η' hne ↦
+    notMem_closure_of_mem_genericPoints η.2 η'.2 (fun h ↦ hne (Subtype.ext h))⟩,
     fun η η' hne ↦ disjoint_iff_inf_le.2 fun x hx ↦ ?_⟩
   obtain ⟨ζ, hζ, hxζ⟩ := exists_mem_genericPoints_mem_closure x
   exact absurd ((hWη η x hx.1 ⟨ζ, hζ⟩ hxζ).symm.trans (hWη η' x hx.2 ⟨ζ, hζ⟩ hxζ)) hne
@@ -187,10 +187,10 @@ theorem exists_opens_res_totalChern_eq_one :
       TotalChowClass.res U.ι rfl (totalChern C sY E r) = 1 := by
   classical
   -- a neighbourhood of each generic point on which `ℰ` is free
-  have hV : ∀ η : genericPoints Y, ∃ V : Y.Opens, η.val ∈ V ∧
+  have hV : ∀ η : genericPoints Y, ∃ V : Y.Opens, η.1 ∈ V ∧
       Nonempty (E.restrict V.ι ≅ Scheme.Modules.free V (ULift.{u} (Fin r))) := fun η ↦ by
     obtain ⟨V, -, hx, -, he⟩ :=
-      Stacks.Chow.SectionZeroScheme.exists_frame E r (W := ⊤) (x := η.val) trivial
+      Stacks.Chow.SectionZeroScheme.exists_frame E r (W := ⊤) (x := η.1) trivial
     exact ⟨V, hx, he⟩
   choose V hηV hVe using hV
   -- shrink it to meet no other component
@@ -203,14 +203,14 @@ theorem exists_opens_res_totalChern_eq_one :
     refine ⟨fun η η' hne ↦ ?_, ?_⟩
     · exact disjoint_iff_inf_le.2 fun x hx ↦ (hdisj η η' hne).le_bot ⟨hx.1, hx.2⟩
     · refine eq_top_iff.2 fun x _ ↦ ?_
-      obtain ⟨η, hη⟩ := Opens.mem_iSup.1 x.property
+      obtain ⟨η, hη⟩ := Opens.mem_iSup.1 x.2
       exact Opens.mem_iSup.2 ⟨η, hη⟩
   refine TotalChowClass.eq_of_res_eq hP fun η ↦ ?_
   rw [map_one, TotalChowClass.res_res]
   have hle : Set.range ((P η).ι ≫ U.ι) ⊆ Set.range (V η).ι := by
     rintro _ ⟨x, rfl⟩
     rw [Scheme.Opens.range_ι]
-    exact hWV η _ (by exact x.property)
+    exact hWV η _ (by exact x.2)
   set h := IsOpenImmersion.lift (V η).ι ((P η).ι ≫ U.ι) hle
   have hh : h ≫ (V η).ι = (P η).ι ≫ U.ι := IsOpenImmersion.lift_fac _ _ _
   have : LocallyOfFiniteType h := by
@@ -299,7 +299,7 @@ theorem list_prod_homComponent_totalChern_eq_zero (m : ℕ) :
       refine Eq.trans ?_ hIH
       congr 1
       refine List.ofFn_inj.2 (funext fun j ↦ ?_)
-      change TotalChowClass.res ι rfl (TotalChowClass.homComponent _ _) = _
+      show TotalChowClass.res ι rfl (TotalChowClass.homComponent _ _) = _
       have := pullbackPreservesRank_of_isFiniteLocallyFreeOfRank E r ι
       rw [TotalChowClass.res_homComponent, TotalChowClass.res_totalChern]
     · rw [TotalChowClass.res_homComponent, hU, TotalChowClass.homComponent_one,

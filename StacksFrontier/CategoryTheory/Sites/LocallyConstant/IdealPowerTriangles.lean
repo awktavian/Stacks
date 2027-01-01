@@ -170,7 +170,7 @@ def idealPowShortComplex : ShortComplex (ModuleCat.{s} Λ) where
   zero := by
     ext x
     obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-    exact (Submodule.Quotient.mk_eq_zero _).2 y.property
+    exact (Submodule.Quotient.mk_eq_zero _).2 y.2
 
 /-- **The sequence `0 ⟶ Iⁿ/Iⁿ⁺¹ ⟶ Λ/Iⁿ⁺¹ ⟶ Λ/Iⁿ ⟶ 0` is short exact.** The first map is
 injective because its kernel is exactly the submodule divided out of `Iⁿ`, the second is
@@ -179,17 +179,17 @@ second are both the image of `Iⁿ` in `Λ/Iⁿ⁺¹`. -/
 theorem shortExact_idealPowShortComplex : (idealPowShortComplex Λ I n).ShortExact := by
   refine ShortComplex.ShortExact.mk' ?_ ?_ ?_
   · rw [ShortComplex.moduleCat_exact_iff_range_eq_ker]
-    change LinearMap.range (idealPowSuccQuotInclHom Λ I n)
+    show LinearMap.range (idealPowSuccQuotInclHom Λ I n)
       = LinearMap.ker (quotIdealPowSuccProjHom Λ I n)
     rw [range_idealPowSuccQuotInclHom, ker_quotIdealPowSuccProjHom]
-  · change Mono (idealPowSuccQuotIncl Λ I n)
+  · show Mono (idealPowSuccQuotIncl Λ I n)
     rw [ModuleCat.mono_iff_injective]
-    change Function.Injective (idealPowSuccQuotInclHom Λ I n)
+    show Function.Injective (idealPowSuccQuotInclHom Λ I n)
     rw [← LinearMap.ker_eq_bot]
     exact ker_idealPowSuccQuotInclHom Λ I n
-  · change Epi (quotIdealPowSuccProj Λ I n)
+  · show Epi (quotIdealPowSuccProj Λ I n)
     rw [ModuleCat.epi_iff_surjective]
-    change Function.Surjective (quotIdealPowSuccProjHom Λ I n)
+    show Function.Surjective (quotIdealPowSuccProjHom Λ I n)
     rw [← LinearMap.range_eq_top]
     exact range_quotIdealPowSuccProjHom Λ I n
 

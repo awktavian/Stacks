@@ -97,7 +97,7 @@ instance : SMul Rᵐᵒᵖ (OpCochain ρ G n) where
 instance : Module Rᵐᵒᵖ (OpCochain ρ G n) where
   one_smul z := by
     change (Cochain.ofHom (ρ 1).asHom).comp (toCochain z) (zero_add n) = toCochain z
-    rw [map_one, End.one_asHom]
+    rw [map_one]
     exact Cochain.id_comp _
   mul_smul r s z := by
     change (Cochain.ofHom (ρ (s.unop * r.unop)).asHom).comp (toCochain z) (zero_add n) =
@@ -179,7 +179,7 @@ lemma opModuleHomComplexPostcomp_comp {G G' G'' : CochainComplex 𝒜 ℤ} (h : 
     opModuleHomComplexPostcomp ρ (h ≫ h') =
       opModuleHomComplexPostcomp ρ h ≫ opModuleHomComplexPostcomp ρ h' := by
   refine HomologicalComplex.hom_ext _ _ fun n => ModuleCat.hom_ext <| LinearMap.ext fun z => ?_
-  change (toCochain z).comp (Cochain.ofHom (h ≫ h')) (add_zero n)
+  show (toCochain z).comp (Cochain.ofHom (h ≫ h')) (add_zero n)
       = ((toCochain z).comp (Cochain.ofHom h) (add_zero n)).comp (Cochain.ofHom h') (add_zero n)
   rw [Cochain.ofHom_comp]
   exact (Cochain.comp_assoc _ (Cochain.ofHom h) (Cochain.ofHom h') (add_zero n) (zero_add 0)
@@ -213,12 +213,12 @@ lemma opModuleHomComplexPrecomp_f_apply {F' : CochainComplex 𝒜 ℤ} (ρ' : R 
 
 /-- Pre- and postcomposition commute. -/
 lemma opModuleHomComplexPrecomp_postcomp {F' : CochainComplex 𝒜 ℤ} (ρ' : R →+* End F')
-    (g : F' ⟶ F) (hg : ∀ r : R, (ρ' r).asHom ≫ g = g ≫ (ρ r).asHom) {G' : CochainComplex 𝒜 ℤ}
-    (h : G ⟶ G') :
+    (g : F' ⟶ F) (hg : ∀ r : R, (ρ' r).asHom ≫ g = g ≫ (ρ r).asHom)
+    {G' : CochainComplex 𝒜 ℤ} (h : G ⟶ G') :
     opModuleHomComplexPrecomp ρ G ρ' g hg ≫ opModuleHomComplexPostcomp ρ' h =
       opModuleHomComplexPostcomp ρ h ≫ opModuleHomComplexPrecomp ρ G' ρ' g hg := by
   refine HomologicalComplex.hom_ext _ _ fun n => ModuleCat.hom_ext <| LinearMap.ext fun z => ?_
-  change ((Cochain.ofHom g).comp (toCochain z) (zero_add n)).comp (Cochain.ofHom h) (add_zero n) =
+  show ((Cochain.ofHom g).comp (toCochain z) (zero_add n)).comp (Cochain.ofHom h) (add_zero n) =
     (Cochain.ofHom g).comp ((toCochain z).comp (Cochain.ofHom h) (add_zero n)) (zero_add n)
   exact Cochain.comp_assoc _ _ _ (zero_add n) (add_zero n) (by omega)
 
@@ -387,20 +387,17 @@ variable {ℬ : Type*} [Category.{v} ℬ] [Preadditive ℬ] (Φ : 𝒜 ⥤ ℬ) 
 /-- The action of `R` on `Φ F` transported along an additive functor `Φ`. -/
 def mapAction : R →+* End ((Φ.mapHomologicalComplex _).obj F) where
   toFun r := .of ((Φ.mapHomologicalComplex _).map (ρ r).asHom)
-  map_one' := by
-    rw [map_one]; exact congrArg End.of ((Φ.mapHomologicalComplex _).map_id F)
+  map_one' := by rw [map_one]; exact End.ext ((Φ.mapHomologicalComplex _).map_id F)
   map_mul' r s := by
     rw [map_mul]
-    exact congrArg End.of ((Φ.mapHomologicalComplex _).map_comp _ _)
-  map_zero' := by
-    rw [map_zero]; exact congrArg End.of ((Φ.mapHomologicalComplex _).map_zero F F)
-  map_add' r s := by
-    rw [map_add]; exact congrArg End.of (Φ.mapHomologicalComplex _).map_add
+    exact End.ext ((Φ.mapHomologicalComplex _).map_comp _ _)
+  map_zero' := by rw [map_zero]; exact End.ext ((Φ.mapHomologicalComplex _).map_zero F F)
+  map_add' r s := by rw [map_add]; exact End.ext (Φ.mapHomologicalComplex _).map_add
 
 /-- `mapAction ρ Φ r` is the image of `ρ r` under `Φ`. -/
 @[simp]
 lemma mapAction_apply (r : R) :
-    mapAction ρ Φ r = .of ((Φ.mapHomologicalComplex _).map (ρ r).asHom) := rfl
+    (mapAction ρ Φ r).asHom = (Φ.mapHomologicalComplex _).map (ρ r).asHom := rfl
 
 /-- **The map of Hom complexes induced by an additive functor** `Φ`,
 `Hom^•(F, G) ⟶ Hom^•(Φ F, Φ G)`, `z ↦ Φ z`; it is `Rᵐᵒᵖ`-linear for the transported action. -/
@@ -430,7 +427,7 @@ lemma opModuleHomComplexMap_postcomp {G' : CochainComplex 𝒜 ℤ} (h : G ⟶ G
         opModuleHomComplexPostcomp (mapAction ρ Φ) ((Φ.mapHomologicalComplex _).map h) =
       opModuleHomComplexPostcomp ρ h ≫ opModuleHomComplexMap ρ G' Φ := by
   refine HomologicalComplex.hom_ext _ _ fun n => ModuleCat.hom_ext <| LinearMap.ext fun z => ?_
-  change ((toCochain (ρ := ρ) (G := G) z).map Φ).comp
+  show ((toCochain (ρ := ρ) (G := G) z).map Φ).comp
       (Cochain.ofHom ((Φ.mapHomologicalComplex _).map h)) (add_zero n) =
     ((toCochain (ρ := ρ) (G := G) z).comp (Cochain.ofHom h) (add_zero n)).map Φ
   rw [Cochain.map_comp, Cochain.map_ofHom]

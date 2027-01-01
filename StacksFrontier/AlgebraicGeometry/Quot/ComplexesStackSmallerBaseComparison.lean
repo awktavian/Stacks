@@ -12,10 +12,10 @@ the data and facts about the derived categories over a smaller base which the ch
 Stacks 0DIQ uses. This file fills it: the equivalence and the pseudo-coherence from
 `StacksFrontier/AlgebraicGeometry/Spaces/SmallerBaseDerived.lean`, the commutation with derived
 pullback and its compatibility with composition from
-`StacksFrontier/AlgebraicGeometry/Spaces/SmallerBaseDerivedCoherence.lean`, and the identification
-of the composition comparison from
-`StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleDerivedPullbackDataCompIso.lean`. The two forms
-of Stacks 0DLM with Stacks 0DIQ then no longer take the structure as a hypothesis.
+`StacksFrontier/AlgebraicGeometry/Spaces/SmallerBaseDerivedCoherence.lean`, and the identification of
+the composition comparison from
+`StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleDerivedPullbackDataCompIso.lean`. The two forms of
+Stacks 0DLM with Stacks 0DIQ then no longer take the structure as a hypothesis.
 
 ## Main definitions
 
@@ -34,24 +34,20 @@ In `AlgebraicGeometry.Space.ComplexesSituation`:
 Nothing here is registered: the remaining hypotheses carry Stacks results not yet proved here.
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory
 
 universe u
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+  Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) {W S : Scheme.{u}} {hW : B.Contains W} {hS : B.Contains S}
   (h : B.obj hW ⟶ B.obj hS) {Z : AlgebraicSpaces B W hW} {Y : AlgebraicSpaces B S hS}
-  (ε : (OverShriek.relocalizePresheafFunctor h).obj Z.obj ≅ Y.obj)
+  (ε : (OverShriek.relocalizePresheafFunctor h).obj Z.1 ≅ Y.1)
 
 /-- `AlgebraicGeometry.Space.smallerBaseDerivedEquivalence` in the ringed-topos spelling of the
 derived categories: the equivalence induced on derived categories by
@@ -81,9 +77,9 @@ def smallerBaseDerivedComparison : SmallerBaseDerivedComparison B S hS where
       hg'' K =>
     smallerBaseToposDerivedPullbackIso_comp B h ε₁ ε₂ ε₃ hfg hf hg hfg' hf' hg' hfg'' hf'' hg'' K
   isPseudoCoherent_iff := fun {W} {hW} h {Z} {Y} ε K =>
-    letI : HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS Y.obj Y.property) :=
+    letI : HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS Y.1 Y.2) :=
       HasDerivedCategory.standard _
-    letI : HasDerivedCategory.{u + 1} (Modules.{u, u} B W hW Z.obj Z.property) :=
+    letI : HasDerivedCategory.{u + 1} (Modules.{u, u} B W hW Z.1 Z.2) :=
       HasDerivedCategory.standard _
     isPseudoCoherent_smallerBaseDerivedEquivalence_iff B h ε K
   compIso_eq := fun {_ _ _} f g => smallEtaleDerivedPullbackData_compIso_eq B S hS f g
@@ -117,7 +113,8 @@ theorem isEffective_formalObject_of_derivedExistence_and_negativeExtLocus
         (letI : HasDerivedCategory.{u + 1} (DS.toposModules DS.X.left) :=
             HasDerivedCategory.standard _;
           RingedSite.IsPseudoCoherent.{u + 1, u, u, u, u + 1}
-            ((smallEtaleRingedTopos DS.B (limitBase DS.system) DS.containsLimitBase DS.X.left))
+            (RingedTopos.toRingedSite
+              (smallEtaleRingedTopos DS.B (limitBase DS.system) DS.containsLimitBase DS.X.left))
             K) ∧
         ∀ n : ℕ, (ψ n).hom = (DS.stageDerivedPullbackCompIso n).inv.app K ≫
           (transitionDerivedPullback DS.system DS.B DS.containsLimitBase DS.containsBaseAt DS.X
@@ -143,7 +140,8 @@ theorem isStronglyFormallyEffective_complexes_of_derivedExistence_and_negativeEx
         (letI : HasDerivedCategory.{u + 1} (DS.toposModules DS.X.left) :=
             HasDerivedCategory.standard _;
           RingedSite.IsPseudoCoherent.{u + 1, u, u, u, u + 1}
-            ((smallEtaleRingedTopos DS.B (limitBase DS.system) DS.containsLimitBase DS.X.left))
+            (RingedTopos.toRingedSite
+              (smallEtaleRingedTopos DS.B (limitBase DS.system) DS.containsLimitBase DS.X.left))
             K) ∧
         ∀ n : ℕ, (ψ n).hom = (DS.stageDerivedPullbackCompIso n).inv.app K ≫
           (transitionDerivedPullback DS.system DS.B DS.containsLimitBase DS.containsBaseAt DS.X

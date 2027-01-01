@@ -6,8 +6,7 @@ public import StacksFrontier.Topology.Sheaves.Cohomology.HigherDirectImage.Abeli
 # The pasting law for the derived base change map, with its six categories named
 
 `Stacks.Cohomology.BaseChange.derived_eq_derivedPaste_app`
-(module
-`StacksFrontier.Topology.Sheaves.Cohomology.HigherDirectImage.AbelianDerivedBaseChangePasting`)
+(`StacksFrontier/Topology/Sheaves/Cohomology/HigherDirectImage/AbelianDerivedBaseChangePasting.lean`)
 is the pasting law for the derived base change map, evaluated at an object.  Its six categories
 are implicit there.  This file restates it with them explicit and their `Category`, `Abelian`
 and `EnoughInjectives` structures named, so that a concrete application can pin them.
@@ -34,8 +33,7 @@ is typed at `SheafOfModules (structureRingSheaf (smallEtaleRingedTopos …))`, w
 image at that seating is typed at `AlgebraicGeometry.Space.Modules`.  The two are one category by
 definition and not one term, so with a bare direct image supplied the engine seats the whole law
 — `hτ` included — in the ringed-topoi vocabulary, and comparing that `hτ` against the
-degree-zero law is a `(deterministic) timeout at whnf`, even at `maxHeartbeats 4000000`.  The cure
-is a direct image whose *declared type* is
+degree-zero law is a `(deterministic) timeout at whnf`, even at `maxHeartbeats 4000000`.  The cure is a direct image whose *declared type* is
 already at `Modules` — `AlgebraicGeometry.Space.toposModulePushforward` — supplied here and used
 in the degree-zero law, in the square comparison and in the adjunction of **Stacks 03D7** it is
 proved from.  Then every category position on the two sides is the same term, and `hτ` is
@@ -123,12 +121,12 @@ theorem derived_eq_derivedPaste_app_named
     (hτ : ∀ X, τ.app X = cU.inv.app (P₀.obj X) ≫ U₂.map (τ₁.app X) ≫
       τ₂.app (V₁.obj X) ≫ P₂.map (cV.hom.app X))
     (M : DerivedCategory.Plus A₀) :
-    (derived P₀ P₂ U V τ (asIso U.rightDerivedFunctorPlusUnith)).app M =
+    (derived P₀ P₂ U V τ (asIso U.rightDerivedFunctorPlusUnit)).app M =
       (Functor.rightDerivedFunctorPlusCompIsoOfExact U₁ U₂ U cU).inv.app
           (P₀.rightDerivedFunctorPlus.obj M) ≫
         U₂.rightDerivedFunctorPlus.map
-            ((derived P₀ P₁ U₁ V₁ τ₁ (asIso U₁.rightDerivedFunctorPlusUnith)).app M) ≫
-          (derived P₁ P₂ U₂ V₂ τ₂ (asIso U₂.rightDerivedFunctorPlusUnith)).app
+            ((derived P₀ P₁ U₁ V₁ τ₁ (asIso U₁.rightDerivedFunctorPlusUnit)).app M) ≫
+          (derived P₁ P₂ U₂ V₂ τ₂ (asIso U₂.rightDerivedFunctorPlusUnit)).app
               (V₁.rightDerivedFunctorPlus.obj M) ≫
             P₂.rightDerivedFunctorPlus.map
               ((Functor.rightDerivedFunctorPlusCompIsoOfExact V₁ V₂ V cV).hom.app M) :=

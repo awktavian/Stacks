@@ -63,14 +63,12 @@ transparency, so `rw` reports "did not find an occurrence" on a pattern that is 
 with Lean's own note that the goal is not type-correct at the `implicit` level. `congrArg` and
 `Eq.trans` do the same work and type-check at default transparency.
 
-`Stacks.SheafOfModules.tensorSheafHomEquivPresheafTensorHom` is defined as the hom-set
-bijection of `Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction`, the adjunction of the
-sealed sheafification which ends `Stacks.SheafOfModules.Tensor.sheafTensor`, with the plain
-forgetful functor as right adjoint. This lets
-`CategoryTheory.Adjunction.homEquiv_naturality_right_symm` and `..._left_symm` be applied to it
-directly, and the inverse bijection is the direction the chain of Tag 03EL traverses.
-Accordingly, naturality in the two source modules is stated with
-`(Stacks.SheafOfModules.Tensor.sheafification _).map (PresheafOfModules.tensorHom s.val u.val)`.
+For the same reason `Stacks.SheafOfModules.tensorSheafHomEquivPresheafTensorHom` is defined as
+the hom-set bijection of `PresheafOfModules.sheafificationAdjunction` rather than as
+`PresheafOfModules.sheafificationHomEquiv`: the two are definitionally equal, but only the
+former lets `CategoryTheory.Adjunction.homEquiv_naturality_right_symm` and
+`..._left_symm` be applied to it directly, and the inverse bijection is the direction the chain
+of Tag 03EL traverses.
 
 ## References
 
@@ -265,9 +263,8 @@ def tensorSheafHomEquivPresheafTensorHom :
       ⟨A, Presheaf.isSheaf_of_isSheaf_comp _ A (forget₂ CommRingCat RingCat) hA⟩).obj F).obj G ⟶
         N) ≃
       (_root_.PresheafOfModules.tensorObj F.val G.val ⟶ N.val) :=
-  (Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
-    ⟨A, Presheaf.isSheaf_of_isSheaf_comp _ A (forget₂ CommRingCat RingCat) hA⟩).homEquiv
-      (_root_.PresheafOfModules.tensorObj F.val G.val) N
+  (PresheafOfModules.sheafificationAdjunction
+    (R := commRingSheaf J A hA) (𝟙 _)).homEquiv (_root_.PresheafOfModules.tensorObj F.val G.val) N
 
 /-- **The tensor product sheaf represents bilinear pairings**, for a presheaf of commutative
 rings whose underlying presheaf of rings is a sheaf. This is
@@ -292,9 +289,8 @@ lemma tensorSheafHomEquivPresheafTensorHom_symm_naturality
     (t : _root_.PresheafOfModules.tensorObj F.val G.val ⟶ N.val) (k : N ⟶ N') :
     (tensorSheafHomEquivPresheafTensorHom (hA := hA)).symm (t ≫ k.val) =
       (tensorSheafHomEquivPresheafTensorHom (hA := hA) (F := F) (G := G)).symm t ≫ k :=
-  Adjunction.homEquiv_naturality_right_symm
-    (Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
-      ⟨A, Presheaf.isSheaf_of_isSheaf_comp _ A (forget₂ CommRingCat RingCat) hA⟩) t k
+  (PresheafOfModules.sheafificationAdjunction
+    (R := commRingSheaf J A hA) (𝟙 _)).homEquiv_naturality_right_symm t k
 
 omit [J.HasSheafCompose (forget RingCat.{w})] [J.HasSheafCompose (forget AddCommGrpCat.{w})] in
 /-- The inverse of `Stacks.SheafOfModules.tensorSheafHomEquivPresheafTensorHom` is natural in
@@ -303,14 +299,12 @@ lemma tensorSheafHomEquivPresheafTensorHom_symm_precomp
     (t : _root_.PresheafOfModules.tensorObj F'.val G'.val ⟶ N.val) (s : F ⟶ F') (u : G ⟶ G') :
     (tensorSheafHomEquivPresheafTensorHom (hA := hA)).symm
         ((_root_.PresheafOfModules.tensorHom s.val u.val) ≫ t) =
-      (Stacks.SheafOfModules.Tensor.sheafification
-          ⟨A, Presheaf.isSheaf_of_isSheaf_comp _ A (forget₂ CommRingCat RingCat) hA⟩).map
+      (PresheafOfModules.sheafification (R := commRingSheaf J A hA) (𝟙 _)).map
           (_root_.PresheafOfModules.tensorHom s.val u.val) ≫
         (tensorSheafHomEquivPresheafTensorHom (hA := hA) (F := F') (G := G') (N := N)).symm t :=
-  Adjunction.homEquiv_naturality_left_symm
-    (Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
-      ⟨A, Presheaf.isSheaf_of_isSheaf_comp _ A (forget₂ CommRingCat RingCat) hA⟩)
-    (_root_.PresheafOfModules.tensorHom s.val u.val) t
+  (PresheafOfModules.sheafificationAdjunction
+    (R := commRingSheaf J A hA) (𝟙 _)).homEquiv_naturality_left_symm
+      (_root_.PresheafOfModules.tensorHom s.val u.val) t
 
 /-- **The universal property of the tensor product sheaf is natural in the sheaf of values.** -/
 lemma bilinearEquivTensorSheafHom_naturality
@@ -318,11 +312,11 @@ lemma bilinearEquivTensorSheafHom_naturality
         moduleSheaf (commRingSheaf J A hA) N //
       IsBilinearPairing (commRingSheaf J A hA) q }) (k : N ⟶ N') :
     bilinearEquivTensorSheafHom (hA := hA)
-        ⟨q.val ≫ (moduleSheafFunctor (commRingSheaf J A hA)).map k, q.property.comp k⟩ =
+        ⟨q.1 ≫ (moduleSheafFunctor (commRingSheaf J A hA)).map k, q.2.comp k⟩ =
       bilinearEquivTensorSheafHom (hA := hA) q ≫ k :=
   (congrArg (fun t ↦ (tensorSheafHomEquivPresheafTensorHom (hA := hA) (F := F) (G := G) (N :=
       N')).symm t)
-      (tensorHomOfPairing_comp (hO := hA) q.property k)).trans
+      (tensorHomOfPairing_comp (hO := hA) q.2 k)).trans
     (tensorSheafHomEquivPresheafTensorHom_symm_naturality (hA := hA) _ k)
 
 /-- **The universal property of the tensor product sheaf is natural in the two source
@@ -333,14 +327,13 @@ lemma bilinearEquivTensorSheafHom_precomp
       IsBilinearPairing (commRingSheaf J A hA) q }) (s : F ⟶ F') (u : G ⟶ G') :
     bilinearEquivTensorSheafHom (hA := hA)
         ⟨prod.map ((moduleSheafFunctor (commRingSheaf J A hA)).map s)
-          ((moduleSheafFunctor (commRingSheaf J A hA)).map u) ≫ q.val, q.property.precomp s u⟩ =
-      (Stacks.SheafOfModules.Tensor.sheafification
-          ⟨A, Presheaf.isSheaf_of_isSheaf_comp _ A (forget₂ CommRingCat RingCat) hA⟩).map
+          ((moduleSheafFunctor (commRingSheaf J A hA)).map u) ≫ q.1, q.2.precomp s u⟩ =
+      (PresheafOfModules.sheafification (R := commRingSheaf J A hA) (𝟙 _)).map
           (_root_.PresheafOfModules.tensorHom s.val u.val) ≫
         bilinearEquivTensorSheafHom (hA := hA) q :=
   (congrArg (fun t ↦ (tensorSheafHomEquivPresheafTensorHom (hA := hA) (F := F) (G := G) (N :=
       N)).symm t)
-      (tensorHomOfPairing_precomp q.property s u)).trans
+      (tensorHomOfPairing_precomp q.2 s u)).trans
     (tensorSheafHomEquivPresheafTensorHom_symm_precomp (hA := hA) _ s u)
 
 /-- The inverse of `Stacks.SheafOfModules.bilinearEquivTensorSheafHom` is natural in the sheaf of
@@ -351,10 +344,9 @@ lemma bilinearEquivTensorSheafHom_symm_naturality
       ⟨A, Presheaf.isSheaf_of_isSheaf_comp _ A (forget₂ CommRingCat RingCat) hA⟩).obj F).obj G ⟶ N)
     (k : N ⟶ N') :
     (bilinearEquivTensorSheafHom (hA := hA) (F := F) (G := G) (N := N')).symm (t ≫ k) =
-      ⟨((bilinearEquivTensorSheafHom (hA := hA) (F := F) (G := G) (N := N)).symm t).val ≫
+      ⟨((bilinearEquivTensorSheafHom (hA := hA) (F := F) (G := G) (N := N)).symm t).1 ≫
           (moduleSheafFunctor (commRingSheaf J A hA)).map k,
-        ((bilinearEquivTensorSheafHom (hA := hA) (F := F) (G := G) (N := N)).symm
-            t).property.comp k⟩ := by
+        ((bilinearEquivTensorSheafHom (hA := hA) (F := F) (G := G) (N := N)).symm t).2.comp k⟩ := by
   refine (bilinearEquivTensorSheafHom (hA := hA) (F := F) (G := G) (N := N')).symm_apply_eq.2 ?_
   simpa using (bilinearEquivTensorSheafHom_naturality (hA := hA)
     ((bilinearEquivTensorSheafHom (hA := hA) (F := F) (G := G) (N := N)).symm t) k).symm
@@ -367,14 +359,12 @@ lemma bilinearEquivTensorSheafHom_symm_precomp
         N)
     (s : F ⟶ F') (u : G ⟶ G') :
     (bilinearEquivTensorSheafHom (hA := hA) (F := F) (G := G) (N := N)).symm
-        ((Stacks.SheafOfModules.Tensor.sheafification
-          ⟨A, Presheaf.isSheaf_of_isSheaf_comp _ A (forget₂ CommRingCat RingCat) hA⟩).map
+        ((PresheafOfModules.sheafification (R := commRingSheaf J A hA) (𝟙 _)).map
           (_root_.PresheafOfModules.tensorHom s.val u.val) ≫ t) =
       ⟨prod.map ((moduleSheafFunctor (commRingSheaf J A hA)).map s)
             ((moduleSheafFunctor (commRingSheaf J A hA)).map u) ≫
-          ((bilinearEquivTensorSheafHom (hA := hA) (F := F') (G := G') (N := N)).symm t).val,
-        ((bilinearEquivTensorSheafHom (hA := hA) (F := F') (G := G') (N := N)).symm
-            t).property.precomp s
+          ((bilinearEquivTensorSheafHom (hA := hA) (F := F') (G := G') (N := N)).symm t).1,
+        ((bilinearEquivTensorSheafHom (hA := hA) (F := F') (G := G') (N := N)).symm t).2.precomp s
             u⟩ := by
   refine (bilinearEquivTensorSheafHom (hA := hA) (F := F) (G := G) (N := N)).symm_apply_eq.2 ?_
   have h := bilinearEquivTensorSheafHom_precomp (hA := hA)
@@ -442,11 +432,11 @@ lemma inverseImageBilinearEquiv_precomp (u : F ⟶ F') (v : G ⟶ G')
           ⟨prod.map ((moduleSheafFunctor (inverseImageRingSheaf f O)).map
               ((inverseImageModules f O).map u))
             ((moduleSheafFunctor (inverseImageRingSheaf f O)).map
-              ((inverseImageModules f O).map v)) ≫ q.val,
-            q.property.precomp _ _⟩).val =
+              ((inverseImageModules f O).map v)) ≫ q.1,
+            q.2.precomp _ _⟩).1 =
       prod.map ((moduleSheafFunctor O).map u) ((moduleSheafFunctor O).map v) ≫
-        (inverseImageBilinearEquiv f O F' G' N q).val :=
-  inverseImagePairingEquiv_precomp f O N u v q.val
+        (inverseImageBilinearEquiv f O F' G' N q).1 :=
+  inverseImagePairingEquiv_precomp f O N u v q.1
 
 /-- The inverse of `Stacks.SheafOfModules.inverseImageBilinearEquiv` is natural in the sheaf of
 values. -/
@@ -456,11 +446,11 @@ lemma inverseImageBilinearEquiv_symm_naturality
         moduleSheaf O ((directImageModules f O).obj N) // IsBilinearPairing O p })
     (k : N ⟶ N') :
     (inverseImageBilinearEquiv f O F G N').symm
-        ⟨p.val ≫ (moduleSheafFunctor O).map ((directImageModules f O).map k),
-          p.property.comp ((directImageModules f O).map k)⟩ =
-      ⟨((inverseImageBilinearEquiv f O F G N).symm p).val ≫
+        ⟨p.1 ≫ (moduleSheafFunctor O).map ((directImageModules f O).map k),
+          p.2.comp ((directImageModules f O).map k)⟩ =
+      ⟨((inverseImageBilinearEquiv f O F G N).symm p).1 ≫
           (moduleSheafFunctor (inverseImageRingSheaf f O)).map k,
-        ((inverseImageBilinearEquiv f O F G N).symm p).property.comp k⟩ := by
+        ((inverseImageBilinearEquiv f O F G N).symm p).2.comp k⟩ := by
   refine (inverseImageBilinearEquiv f O F G N').symm_apply_eq.2 (Subtype.ext ?_)
   simpa using (inverseImageBilinearEquiv_naturality f O F G
     ((inverseImageBilinearEquiv f O F G N).symm p) k).symm
@@ -472,14 +462,14 @@ lemma inverseImageBilinearEquiv_symm_precomp {N : SheafOfModules.{w} (inverseIma
     (p : { p : moduleSheaf O F' ⨯ moduleSheaf O G' ⟶
         moduleSheaf O ((directImageModules f O).obj N) // IsBilinearPairing O p }) :
     (inverseImageBilinearEquiv f O F G N).symm
-        ⟨prod.map ((moduleSheafFunctor O).map u) ((moduleSheafFunctor O).map v) ≫ p.val,
-          p.property.precomp u v⟩ =
+        ⟨prod.map ((moduleSheafFunctor O).map u) ((moduleSheafFunctor O).map v) ≫ p.1,
+          p.2.precomp u v⟩ =
       ⟨prod.map ((moduleSheafFunctor (inverseImageRingSheaf f O)).map
               ((inverseImageModules f O).map u))
             ((moduleSheafFunctor (inverseImageRingSheaf f O)).map
               ((inverseImageModules f O).map v)) ≫
-          ((inverseImageBilinearEquiv f O F' G' N).symm p).val,
-        ((inverseImageBilinearEquiv f O F' G' N).symm p).property.precomp _ _⟩ := by
+          ((inverseImageBilinearEquiv f O F' G' N).symm p).1,
+        ((inverseImageBilinearEquiv f O F' G' N).symm p).2.precomp _ _⟩ := by
   refine (inverseImageBilinearEquiv f O F G N).symm_apply_eq.2 (Subtype.ext ?_)
   simpa using (inverseImageBilinearEquiv_precomp f O N u v
     ((inverseImageBilinearEquiv f O F' G' N).symm p)).symm

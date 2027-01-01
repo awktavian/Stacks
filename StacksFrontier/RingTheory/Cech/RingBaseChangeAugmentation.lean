@@ -51,9 +51,9 @@ theorem extendedCechAugmentation_f_zero_comp_singleObjXSelf (f : Fin r → R)
 /-- `Stacks.LocalCohomology.cechTermZeroEquiv_lof` with the module universe pinned to the
 ring's. -/
 theorem cechTermZeroEquiv_lof' (f : Fin r → R) (M : ModuleCat.{u} R)
-    (x : Cech.cechMod f M (default : ExtendedAlternatingCech.Idx r 0).val) :
+    (x : Cech.cechMod f M (default : ExtendedAlternatingCech.Idx r 0).1) :
     cechTermZeroEquiv f M (DirectSum.lof R (ExtendedAlternatingCech.Idx r 0)
-        (fun s => Cech.cechMod f M s.val) default x) =
+        (fun s => Cech.cechMod f M s.1) default x) =
       Stacks.CechBaseChange.cechModEmptyEquiv f M x :=
   cechTermZeroEquiv_lof f x
 
@@ -133,12 +133,12 @@ theorem cechTermZeroEquiv_termMap (φ : A →+* B) (f : Fin r → A) (x : Cech.c
       (ofRingHom φ).comp (cechTermZeroEquiv f (ModuleCat.of A A)).toLinearMap := by
     refine DirectSum.linearMap_ext A fun s => LinearMap.ext fun y => ?_
     obtain rfl : s = default := Subsingleton.elim _ _
-    change cechTermZeroEquiv (mapFamily φ f) (ModuleCat.of B B)
+    show cechTermZeroEquiv (mapFamily φ f) (ModuleCat.of B B)
         (termMap φ f 0 (DirectSum.lof A (ExtendedAlternatingCech.Idx r 0)
-          (fun t ↦ Cech.cechMod f (ModuleCat.of A A) t.val) default y)) =
+          (fun t ↦ Cech.cechMod f (ModuleCat.of A A) t.1) default y)) =
       φ (cechTermZeroEquiv f (ModuleCat.of A A)
         (DirectSum.lof A (ExtendedAlternatingCech.Idx r 0)
-          (fun t ↦ Cech.cechMod f (ModuleCat.of A A) t.val) default y))
+          (fun t ↦ Cech.cechMod f (ModuleCat.of A A) t.1) default y))
     refine Eq.trans (congrArg (cechTermZeroEquiv (mapFamily φ f) (ModuleCat.of B B))
       (termMap_lof φ f 0 default y)) ?_
     refine Eq.trans (cechTermZeroEquiv_lof' (mapFamily φ f) (ModuleCat.of B B) _) ?_
@@ -167,7 +167,7 @@ theorem extendedComplexMap_f_zero_comp_extendedCechXZeroIso (φ : A →+* B) (f 
     HomologicalComplex.extendMap_mapHomologicalComplexExtendIso_f _ _ (complexMap φ f)
       ComplexShape.embeddingUpNat ComplexShape.embeddingUpNat_f_zero
   rw [hzero, extendedCechXZeroIso_hom, extendedCechXZeroIso_hom, Functor.map_comp]
-  simp only [Category.assoc, Iso.inv_hom_id_map_assoc]
+  simp only [Category.assoc, Iso.map_inv_hom_id_assoc]
   rw [complexMap_f_zero_comp_cechZeroIso]
 
 /-! ### Condition (a) -/

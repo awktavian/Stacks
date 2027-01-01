@@ -43,65 +43,6 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- Every fppf covering `{Tᵢ ⟶ T}` of an affine scheme `T` is refined by a finite fppf covering
-`{Uⱼ ⟶ T}_{j < m}` in which every `Uⱼ` is an affine open subscheme of some `T_{i(j)}`, the map
-`Uⱼ ⟶ T` being the inclusion `Uⱼ ⟶ T_{i(j)}` followed by `T_{i(j)} ⟶ T`; in particular the
-refinement is a standard fppf covering. -/
-@[stacks 021P "finite fppf refinement by affine opens of the members"]
-theorem exists_affineOpens_isStandardFppfCovering {T : Scheme.{u}} [IsAffine T]
-    (𝒰 : T.Cover Scheme.fppfPrecoverage) :
-    ∃ (m : ℕ) (i : Fin m → 𝒰.I₀) (U : ∀ j, (𝒰.X (i j)).affineOpens),
-      Presieve.ofArrows (fun j ↦ (U j : (𝒰.X (i j)).Opens).toScheme)
-          (fun j ↦ (U j : (𝒰.X (i j)).Opens).ι ≫ 𝒰.f (i j)) ∈
-        Scheme.fppfPrecoverage T ∧
-      AlgebraicGeometry.IsStandardFppfCovering
-        (fun j ↦ (U j : (𝒰.X (i j)).Opens).toScheme)
-        (fun j ↦ (U j : (𝒰.X (i j)).Opens).ι ≫ 𝒰.f (i j)) := by
-  classical
-  have h𝒰 := (Scheme.presieve₀_mem_precoverage_iff 𝒰.toPreZeroHypercover).mp 𝒰.mem₀
-  have hP (k : 𝒰.I₀) : Flat (𝒰.f k) ∧ LocallyOfFinitePresentation (𝒰.f k) := h𝒰.2 k
-  choose i y hy using h𝒰.1
-  have hV (x : T) : ∃ V : (𝒰.X (i x)).Opens, IsAffineOpen V ∧ y x ∈ V := by
-    obtain ⟨_, ⟨V : (𝒰.X (i x)).Opens, hV, rfl⟩, hyV, -⟩ :=
-      (𝒰.X (i x)).isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (y x)) isOpen_univ
-    exact ⟨V, hV, hyV⟩
-  choose V hVaff hyV using hV
-  have hopen (x : T) : IsOpen (𝒰.f (i x) '' (V x : Set (𝒰.X (i x)))) := by
-    obtain ⟨_, _⟩ := hP (i x)
-    exact (𝒰.f (i x)).isOpenMap _ (V x).isOpen
-  have : CompactSpace T := (TopCat.homeoOfIso (asIso T.isoSpec.inv.base)).compactSpace
-  obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover
-    (fun x ↦ 𝒰.f (i x) '' (V x : Set (𝒰.X (i x)))) hopen
-    (fun x _ ↦ Set.mem_iUnion.mpr ⟨x, y x, hyV x, hy x⟩)
-  let e : Fin t.card ≃ t := t.equivFin.symm
-  let ι : Fin t.card → 𝒰.I₀ := fun j ↦ i (e j)
-  let U : ∀ j, (𝒰.X (ι j)).affineOpens := fun j ↦ ⟨V (e j), hVaff (e j)⟩
-  have hsurj (z : T) : ∃ j, ∃ w : (U j : (𝒰.X (ι j)).Opens).toScheme,
-      ((U j : (𝒰.X (ι j)).Opens).ι ≫ 𝒰.f (ι j)) w = z := by
-    obtain ⟨x, hxt, hzx⟩ := Set.mem_iUnion₂.mp (ht (Set.mem_univ z))
-    obtain ⟨v, hv, rfl⟩ := hzx
-    obtain ⟨j, hj⟩ := e.surjective ⟨x, hxt⟩
-    have hx : (e j : T) = x := by rw [hj]
-    subst hx
-    exact ⟨j, ⟨v, hv⟩, rfl⟩
-  have hstd : AlgebraicGeometry.IsStandardFppfCovering
-      (fun j ↦ (U j : (𝒰.X (ι j)).Opens).toScheme)
-      (fun j ↦ (U j : (𝒰.X (ι j)).Opens).ι ≫ 𝒰.f (ι j)) := by
-    refine ⟨inferInstance, inferInstance, fun j ↦ (U j).property, fun j ↦ ?_, fun j ↦ ?_, ?_⟩
-    · obtain ⟨_, _⟩ := hP (ι j)
-      infer_instance
-    · obtain ⟨_, _⟩ := hP (ι j)
-      have : IsAffine (U j : (𝒰.X (ι j)).Opens).toScheme := (U j).property
-      exact ⟨inferInstance, inferInstance, inferInstance⟩
-    · refine Set.eq_univ_iff_forall.mpr fun z ↦ ?_
-      obtain ⟨j, w, hw⟩ := hsurj z
-      exact Set.mem_iUnion.mpr ⟨j, w, hw⟩
-  refine ⟨t.card, ι, U, ?_, hstd⟩
-  exact (Scheme.presieve₀_mem_precoverage_iff
-    (PreZeroHypercover.mk (Fin t.card) (fun j ↦ (U j : (𝒰.X (ι j)).Opens).toScheme)
-      (fun j ↦ (U j : (𝒰.X (ι j)).Opens).ι ≫ 𝒰.f (ι j)))).mpr
-    ⟨hsurj, fun j ↦ ⟨hstd.flat j, (hstd.finite_presentation j).1⟩⟩
-
 /-- Every covering sieve of an affine object of a big fppf site is refined by a chosen covering
 family which is a standard fppf covering, that is, by a finite family of flat morphisms of finite
 presentation, jointly surjective, whose sources are affine over the affine target. -/
@@ -128,7 +69,7 @@ theorem exists_standardFppf_refinement
     ⟨E.map B.inclusion, hEfp'⟩
   have hUfp := (Scheme.presieve₀_mem_precoverage_iff U.toPreZeroHypercover).mp U.mem₀
   have : Scheme.JointlySurjective Scheme.fppfPrecoverage := by
-    change Scheme.JointlySurjective
+    show Scheme.JointlySurjective
       (Scheme.precoverage (@Flat ⊓ @LocallyOfFinitePresentation))
     infer_instance
   have : MorphismProperty.IsStableUnderComposition
@@ -146,7 +87,7 @@ theorem exists_standardFppf_refinement
     obtain ⟨_, _⟩ := hUfp.2 i
     exact (U.f i).isOpenMap
   have : IsAffine T₀ := by
-    change IsAffine (B.inclusion.obj T)
+    show IsAffine (B.inclusion.obj T)
     infer_instance
   have : CompactSpace T₀ := (TopCat.homeoOfIso (asIso T₀.isoSpec.inv.base)).compactSpace
   obtain ⟨V, φ, hVfinite, hφopen⟩ := QuasiCompactCover.exists_hom U
@@ -179,15 +120,15 @@ theorem exists_standardFppf_refinement
     simpa [β', PreZeroHypercover.map] using hβ i
   let I := Set.range α'
   have : Finite I := Finite.of_surjective (fun i : P.I₀ ↦
-      (⟨α' i, ⟨i, rfl⟩⟩ : I)) fun i => ⟨i.property.choose, Subtype.ext i.property.choose_spec⟩
+      (⟨α' i, ⟨i, rfl⟩⟩ : I)) fun i => ⟨i.2.choose, Subtype.ext i.2.choose_spec⟩
   let Q : PreZeroHypercover T :=
     { I₀ := I
-      X := fun i ↦ W.X i.val
-      f := fun i ↦ W.f i.val }
+      X := fun i ↦ W.X i.1
+      f := fun i ↦ W.f i.1 }
   have hQaff : ∀ i, IsAffine (B.inclusion.obj (Q.X i)) := by
     intro i
-    obtain ⟨e, _⟩ := hβ' i.val
-    have := hPaff (β' i.val)
+    obtain ⟨e, _⟩ := hβ' i.1
+    have := hPaff (β' i.1)
     exact IsAffine.of_isIso e.hom
   have hWprops := (Scheme.presieve₀_mem_precoverage_iff
       (W.map B.inclusion)).mp (by
@@ -197,17 +138,17 @@ theorem exists_standardFppf_refinement
       (fun i ↦ B.inclusion.obj (Q.X i)) (fun i ↦ B.inclusion.map (Q.f i)) := by
     refine AlgebraicGeometry.IsStandardFppfCovering.mk inferInstance inferInstance
       hQaff ?_ ?_ ?_
-    · exact fun i => (hWprops.2 i.val).1
+    · exact fun i => (hWprops.2 i.1).1
     · intro i
       have := hQaff i
-      exact ⟨(hWprops.2 i.val).2, inferInstance, inferInstance⟩
+      exact ⟨(hWprops.2 i.1).2, inferInstance, inferInstance⟩
     · refine Set.eq_univ_iff_forall.mpr fun x => ?_
       obtain ⟨i, y, hy⟩ :=
         ((Scheme.presieve₀_mem_precoverage_iff P).mp V.cover.mem₀).1 x
       obtain ⟨e, he⟩ := hα' i
       let j : I := ⟨α' i, ⟨i, rfl⟩⟩
       refine Set.mem_iUnion.mpr ⟨j, Set.mem_range.mpr ⟨e.hom y, ?_⟩⟩
-      change (B.inclusion.map (W.f j.val)) (e.hom y) = x
+      show (B.inclusion.map (W.f j.1)) (e.hom y) = x
       rwa [← Scheme.Hom.comp_apply, he]
   have hQfp : AlgebraicGeometry.IsFppfCovering ⟨T, Q⟩ := by
     simpa [AlgebraicGeometry.IsFppfCovering, Scheme.fppfPrecoverage,
@@ -221,14 +162,14 @@ theorem exists_standardFppf_refinement
           exact Set.mem_iUnion.mp hx,
           fun i ↦ ⟨hQstandard.flat i, (hQstandard.finite_presentation i).1⟩⟩
   have hQcard : Cardinal.mk Q.I₀ ≤ B.coveringBound :=
-    (Cardinal.mk_le_of_injective (f := fun i : Q.I₀ => (i.val : W.I₀))
+    (Cardinal.mk_le_of_injective (f := fun i : Q.I₀ => (i.1 : W.I₀))
       Subtype.val_injective).trans hW.2
   have hQcover : B.IsCovering ⟨T, Q⟩ := ⟨hQfp, hQcard⟩
   have hQle : Q.presieve₀ ≤ R := by
     rw [Presieve.ofArrows_le_iff]
     intro i
-    obtain ⟨e, he⟩ := hβ' i.val
-    let k := β' i.val
+    obtain ⟨e, he⟩ := hβ' i.1
+    let k := β' i.1
     let gB : Q.X i ⟶ E.X (φ.s₀ k) :=
       B.inclusion.preimage (e.hom ≫ φ.h₀ k)
     have hmapg : B.inclusion.map gB = e.hom ≫ φ.h₀ k := B.inclusion.map_preimage _
@@ -281,7 +222,7 @@ private theorem bigAffineFppfInclusion_isCoverDense
       AlgebraicGeometry.BigFppfOver.topology B S hS X := by
     rw [AlgebraicGeometry.BigFppfOver.topology, GrothendieckTopology.mem_over_iff,
       Sieve.overEquiv_ofArrows]
-    change Sieve.ofArrows W.X W.f ∈ B.topology T
+    show Sieve.ofArrows W.X W.f ∈ B.topology T
     simpa [PreZeroHypercover.presieve₀] using
       Precoverage.generate_mem_toGrothendieck (⟨W, rfl, hW⟩ : W.presieve₀ ∈ B.precoverage T)
   refine (AlgebraicGeometry.BigFppfOver.topology B S hS).superset_covering ?_ hBcover

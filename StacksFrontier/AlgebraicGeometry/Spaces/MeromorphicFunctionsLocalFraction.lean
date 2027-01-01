@@ -70,8 +70,6 @@ forgetful functor of `CommRingCat`; that instance is available on this site.
 * [Stacks Project, Tag 0EN8](https://stacks.math.columbia.edu/tag/0EN8)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_commRingCat
-
 @[expose] public section
 
 open CategoryTheory Opposite
@@ -146,7 +144,7 @@ theorem isLocallyInjective_toMeromorphicFunctionSheaf :
     Presheaf.IsLocallyInjective (SmallEtale.topology B S hS F)
       (toMeromorphicFunctionSheaf B S hS F hF).hom := by
   have : (smallEtaleRingedSite B S hS F hF).J.WEqualsLocallyBijective CommRingCat.{u} := by
-    change (SmallEtale.topology B S hS F).WEqualsLocallyBijective CommRingCat.{u}
+    show (SmallEtale.topology B S hS F).WEqualsLocallyBijective CommRingCat.{u}
     infer_instance
   have : Presheaf.IsLocallyInjective (SmallEtale.topology B S hS F)
       (toSheafify (smallEtaleRingedSite B S hS F hF).J
@@ -191,7 +189,7 @@ theorem isRegularSection_of_injective_mul_toMeromorphicFunctionSheaf (U : SmallE
   refine isRegularSection_of_isRegularSectionOnSlice B S hS F U c ?_
   apply PresheafOfModules.mono_of_injective
   intro V
-  change Function.Injective fun r : (structurePresheaf B S hS F).obj (op V.unop.left) ↦
+  show Function.Injective fun r : (structurePresheaf B S hS F).obj (op V.unop.left) ↦
     r * (structurePresheaf B S hS F).map V.unop.hom.op c
   intro x y hxy
   have hmul : ∀ z : (structurePresheaf B S hS F).obj (op V.unop.left),
@@ -224,13 +222,13 @@ sections of the structure sheaves, and this turns it into invertibility in the s
 meromorphic functions. -/
 theorem isUnit_chartMeromorphicFunctionPullback {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hf : PullbacksMeromorphicSections B S hS f.hom)
-    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
-    (b : (structurePresheaf B S hS Y.obj).obj (op d.V))
-    (hb : IsRegularSection B S hS Y.obj d.V b) :
+    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+    (b : (structurePresheaf B S hS Y.1).obj (op d.V))
+    (hb : IsRegularSection B S hS Y.1 d.V b) :
     IsUnit (chartMeromorphicFunctionPullback B S hS f hf d
-      (((toMeromorphicFunctionSheaf B S hS Y.obj Y.property).hom.app (op d.V)).hom b)) := by
+      (((toMeromorphicFunctionSheaf B S hS Y.1 Y.2).hom.app (op d.V)).hom b)) := by
   rw [chartMeromorphicFunctionPullback_toMeromorphicFunctionSheaf]
-  exact isUnit_toMeromorphicFunctionSheaf B S hS X.obj X.property d.U _ (hf d b hb)
+  exact isUnit_toMeromorphicFunctionSheaf B S hS X.1 X.2 d.U _ (hf d b hb)
 
 end AlgebraicGeometry.Space
 

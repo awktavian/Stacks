@@ -306,15 +306,12 @@ abbrev pushforwardForgetBeta :
 
 /-- The derived direct image followed by forgetting the module structure is a right derived
 functor of degreewise direct image followed by forgetting, along `pushforwardForgetBeta`. -/
-theorem isRightDerivedFunctor_pushforwardForgetBeta :
+instance isRightDerivedFunctor_pushforwardForgetBeta :
     (derivedPushforward.{u} f.toRingedToposSiteHom ⋙
         underlyingDerivedSheaf Y).IsRightDerivedFunctor (pushforwardForgetBeta f)
       (HomotopyCategory.quasiIso (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
         (ComplexShape.up ℤ)) :=
   UnboundedComplexes.isRightDerivedFunctor_comp _ _ _ _ _
-
-attribute [local instance]
-  Stacks.Cohomology.ForgetModule.isRightDerivedFunctor_pushforwardForgetBeta
 
 /-- **The canonical map `Rf_*K ⟶ Rf_*(K_ab)`**, induced by `pushforwardForgetUnit` through the
 universal property of the right derived functor of degreewise direct image. -/
@@ -376,16 +373,13 @@ theorem pushforwardForgetUnit_isIso_app_of_isKInjective
 /-- Forgetting the module structure and then deriving the abelian direct image is a right
 derived functor of degreewise direct image followed by forgetting, because the unit comparison
 is invertible on K-injective complexes of `O_C`-modules. -/
-theorem pushforwardForgetTarget_isRightDerivedFunctor :
+instance pushforwardForgetTarget_isRightDerivedFunctor :
     (underlyingDerivedSheaf X ⋙
         derivedAbelianPushforward X.J Y.J f.u).IsRightDerivedFunctor (pushforwardForgetUnit f)
       (HomotopyCategory.quasiIso (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
         (ComplexShape.up ℤ)) :=
   Localization.rightDerived_of_kInjectives _ _ _ fun I _ =>
     pushforwardForgetUnit_isIso_app_of_isKInjective f I
-
-attribute [local instance]
-  Stacks.Cohomology.ForgetModule.pushforwardForgetTarget_isRightDerivedFunctor
 
 /-- **Stacks 0D6J, part (3).** Let `f : (C, O_C) ⟶ (D, O_D)` be a morphism of ringed sites. For
 `K` in the unbounded derived category `D(O_C)` the canonical map `Rf_*K ⟶ Rf_*(K_ab)` from the

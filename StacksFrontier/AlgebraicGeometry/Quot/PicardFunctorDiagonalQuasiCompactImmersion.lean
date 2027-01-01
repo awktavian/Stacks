@@ -64,9 +64,9 @@ theorem isImmersion_and_isQuasiCompact_diagonal_of_iso_picardFunctor
     IsImmersion B S hS (pullback.diagonal p.hom) ∧
       IsQuasiCompact B S hS (pullback.diagonal p.hom) := by
   let e : ∀ T : s.SchemesOver, s.picardFunctor.obj (op T) ≃
-      {x : H.obj.obj (op T.left) //
+      {x : H.1.obj (op T.left) //
         p.hom.app (op T.left) x =
-          yonedaEquiv (show yoneda.obj T.left ⟶ s.base.obj from T.hom.hom)} := fun T =>
+          yonedaEquiv (show yoneda.obj T.left ⟶ s.base.1 from T.hom.hom)} := fun T =>
     { toFun := fun ξ => (c.inv.app (op T) ξ).down
       invFun := fun x => c.hom.app (op T) (ULift.up x)
       left_inv := fun ξ => (c.app (op T)).inv_hom_id_apply ξ
@@ -75,12 +75,12 @@ theorem isImmersion_and_isQuasiCompact_diagonal_of_iso_picardFunctor
           (show (spacePointsOver p ⋙ uliftFunctor.{u + 1, u}).obj (op T) from ULift.up x)
         exact congrArg ULift.down hx }
   have he : ∀ (T U : s.SchemesOver) (g : T ⟶ U) (ξ : s.picardFunctor.obj (op U)),
-      (e T (s.picardFunctor.map g.op ξ)).val = H.obj.map g.left.op (e U ξ).val := by
+      (e T (s.picardFunctor.map g.op ξ)).val = H.1.map g.left.op (e U ξ).val := by
     intro T U g ξ
-    change (c.inv.app (op T) (s.picardFunctor.map g.op ξ)).down.val = _
+    show (c.inv.app (op T) (s.picardFunctor.map g.op ξ)).down.1 = _
     rw [NatTrans.naturality_apply]
     rfl
-  exact ⟨(s.isImmersion_picardEqualizer_and_isLocallySeparated hflat hfp hproper h).2 H.obj p.hom e
+  exact ⟨(s.isImmersion_picardEqualizer_and_isLocallySeparated hflat hfp hproper h).2 H.1 p.hom e
       he, isQuasiSeparated_of_represents_picardFunctor c hflat hfp hproper⟩
 
 end AlgebraicGeometry.Space.PicardSituation

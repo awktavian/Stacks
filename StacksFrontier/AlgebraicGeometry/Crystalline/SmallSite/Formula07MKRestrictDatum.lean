@@ -49,8 +49,8 @@ open immersions **named at the types they have**: `restrictOpenTargetι`, `restr
 `pullbackSourceRestrictSnd` and `pullbackSituationRestrictToClosedFiber`.  The passage to the
 types of the two situations is left to elaboration, in
 `pullbackSituationRestrict_changeBase_condition`.  Compare `...restrictXι` and `...restrictSι` of
-`StacksFrontier/AlgebraicGeometry/Crystalline/SmallSite/SituationRestrict.lean`, which solve the
-same problem for the restriction of a situation.
+`StacksFrontier/AlgebraicGeometry/Crystalline/SmallSite/SituationRestrict.lean`, which solve the same
+problem for the restriction of a situation.
 
 ## Main definitions
 
@@ -81,13 +81,6 @@ the two global sections functors identified across the equivalence — is
 `Crystalline.GlobalCrystallineSituation.SmallSite.pullbackSituationRestrictGlobalSectionsIso` of
 `StacksFrontier/AlgebraicGeometry/Crystalline/SmallSite/Formula07MKRestrictSections.lean`.
 -/
-
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
 
 @[expose] public section
 

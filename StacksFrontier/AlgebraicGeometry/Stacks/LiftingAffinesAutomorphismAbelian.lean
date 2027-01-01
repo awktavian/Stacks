@@ -94,11 +94,11 @@ universe u₀
 /-- **The action `θ · c` depends only on its data**, with the edge `e₀` allowed to change along an
 equality, the datum `θ` along a heterogeneous equality. -/
 theorem derivationMove_congr_edge (B : BigFppfSite.{u₀}) (S : Scheme.{u₀}) (hS : B.Contains S)
-    {X W T : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
-    (W₀ : ClosedSubspaces B S hS W.obj)
-    {e₀ e₀' : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS)} (he : e₀ = e₀')
-    (q : W ⟶ T) (hZ : IsFirstOrderThickening B S hS X Z.val) {c c' : X ⟶ W} (hcc : c = c')
+    {X W T : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
+    (W₀ : ClosedSubspaces B S hS W.1)
+    {e₀ e₀' : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS)} (he : e₀ = e₀')
+    (q : W ⟶ T) (hZ : IsFirstOrderThickening B S hS X Z.1) {c c' : X ⟶ W} (hcc : c = c')
     (hc : subspaceInclusion B S hS X Z ≫ c = e₀ ≫ subspaceInclusion B S hS W W₀)
     (hc' : subspaceInclusion B S hS X Z ≫ c' = e₀' ≫ subspaceInclusion B S hS W W₀)
     {θ : (modulePullback B S hS e₀).obj
@@ -154,14 +154,14 @@ theorem isThickening_range_inclusion :
 
 include hι₁ in
 /-- The closed subspace `U ⊂ U'`, the base thickening of the deformation problem. -/
-abbrev baseSubspace : Space.ClosedSubspaces B S hS ξ.ambient.obj :=
+abbrev baseSubspace : Space.ClosedSubspaces B S hS ξ.ambient.1 :=
   ⟨Subfunctor.range ξ.inclusion.hom, (isThickening_range_inclusion hι₁ ξ).1⟩
 
 include hι₁ in
 /-- The thickening `I = U ×_{U'} I' ⊂ I'`, the inverse image of `U` along `p'`. -/
 theorem isFirstOrderThickening_preimage_fst :
     Space.IsFirstOrderThickening B S hS ξ.selfIntersection.pt
-      (Space.preimageSubspace B S hS ξ.selfIntersection.fst (baseSubspace hι₁ ξ)).val :=
+      (Space.preimageSubspace B S hS ξ.selfIntersection.fst (baseSubspace hι₁ ξ)).1 :=
   Space.isFirstOrderThickening_preimage B S hS _ ξ.selfIntersection.fst
     (isFirstOrderThickening_range_inclusion hι₁ ξ)
 
@@ -184,21 +184,19 @@ include hι₁ in
 /-- The restriction `Δ : U ⟶ I` of the diagonal to the thickenings. -/
 def diagonalRestriction :=
   ObjectProperty.homMk
-    (X := (⟨(baseSubspace hι₁ ξ).val.toFunctor,
-        (baseSubspace hι₁ ξ).property.1⟩ : AlgebraicSpaces B S hS))
-    (Y := (⟨(Space.preimageSubspace B S hS ξ.selfIntersection.fst
-        (baseSubspace hι₁ ξ)).val.toFunctor,
-      (Space.preimageSubspace B S hS ξ.selfIntersection.fst (baseSubspace hι₁ ξ)).property.1⟩ :
+    (X := (⟨(baseSubspace hι₁ ξ).1.toFunctor, (baseSubspace hι₁ ξ).2.1⟩ : AlgebraicSpaces B S hS))
+    (Y := (⟨(Space.preimageSubspace B S hS ξ.selfIntersection.fst (baseSubspace hι₁ ξ)).1.toFunctor,
+      (Space.preimageSubspace B S hS ξ.selfIntersection.fst (baseSubspace hι₁ ξ)).2.1⟩ :
         AlgebraicSpaces B S hS))
     (Subfunctor.lift
-    (G := (Space.preimageSubspace B S hS ξ.selfIntersection.fst (baseSubspace hι₁ ξ)).val)
+    (G := (Space.preimageSubspace B S hS ξ.selfIntersection.fst (baseSubspace hι₁ ξ)).1)
     ((Subfunctor.range ξ.inclusion.hom).ι ≫ ξ.diagonal.hom)
     (by
       rintro V _ ⟨g, rfl⟩
-      change (ξ.diagonal ≫ ξ.selfIntersection.fst).hom.app V g.val ∈
+      change (ξ.diagonal ≫ ξ.selfIntersection.fst).hom.app V g.1 ∈
         (Subfunctor.range ξ.inclusion.hom).obj V
       rw [diagonal_fst]
-      exact g.property))
+      exact g.2))
 
 /-- On `U ⊂ U'` the diagonal `Δ'` restricts to `Δ : U ⟶ I`, followed by `I ⊂ I'`. -/
 theorem inclusion_comp_diagonal :
@@ -248,8 +246,7 @@ theorem isCartesianConormalCompatible_diagonalConormalMap :
 /-- The image `G` of `i : U ⟶ U'` is reached from `U`: its inclusion factors through `i`, as `i` is
 a thickening, so an isomorphism onto its image. -/
 theorem exists_subspaceInclusion_eq_comp :
-    ∃ v : (⟨(baseSubspace hι₁ ξ).val.toFunctor, (baseSubspace hι₁ ξ).property.1⟩ : AlgebraicSpaces
-        B S hS) ⟶
+    ∃ v : (⟨(baseSubspace hι₁ ξ).1.toFunctor, (baseSubspace hι₁ ξ).2.1⟩ : AlgebraicSpaces B S hS) ⟶
         ξ.base.obj.left,
       Space.subspaceInclusion B S hS ξ.ambient (baseSubspace hι₁ ξ) = v ≫ ξ.inclusion := by
   have : IsIso (Subfunctor.toRange ξ.inclusion.hom) :=
@@ -257,7 +254,7 @@ theorem exists_subspaceInclusion_eq_comp :
       (isThickening_inclusion.{u, w, u} ξ)).1
   refine ⟨ObjectProperty.homMk (CategoryTheory.inv (Subfunctor.toRange ξ.inclusion.hom)), ?_⟩
   apply ObjectProperty.hom_ext
-  change (Subfunctor.range ξ.inclusion.hom).ι =
+  show (Subfunctor.range ξ.inclusion.hom).ι =
     CategoryTheory.inv (Subfunctor.toRange ξ.inclusion.hom) ≫ ξ.inclusion.hom
   rw [eq_comm, IsIso.inv_comp_eq]
   exact (Subfunctor.toRange_ι _).symm
@@ -266,7 +263,7 @@ theorem exists_subspaceInclusion_eq_comp :
 projection lies in `U`.** -/
 theorem comp_rightTranslation_of_fst_eq (τ : Hom ξ ξ) (hτ : τ.base = 𝟙 ξ.base)
     {T : AlgebraicSpaces B S hS} (z : T ⟶ ξ.selfIntersection.pt)
-    (w : T ⟶ (⟨(baseSubspace hι₁ ξ).val.toFunctor, (baseSubspace hι₁ ξ).property.1⟩ :
+    (w : T ⟶ (⟨(baseSubspace hι₁ ξ).1.toFunctor, (baseSubspace hι₁ ξ).2.1⟩ :
       AlgebraicSpaces B S hS))
     (hz : z ≫ ξ.selfIntersection.fst = w ≫ Space.subspaceInclusion B S hS ξ.ambient
       (baseSubspace hι₁ ξ)) :
@@ -351,15 +348,15 @@ def liftsAction : AddAction (LiftsActingGroup hι₁ ξ) (Lifts hι₁ ξ) :=
 /-- The closed subspace `U ⊂ U'` read on the final object of the spaces-étale site of `U'`. -/
 abbrev liftsZ : Space.ClosedSubspaces B S hS
     ((Space.SpacesEtale.toSpaces B S hS ξ.ambient).obj
-      (Space.SpacesEtale.final B S hS ξ.ambient)).obj :=
+      (Space.SpacesEtale.final B S hS ξ.ambient)).1 :=
   Space.preimageSubspace B S hS
     ((Space.SpacesEtale.inclusion B S hS ξ.ambient).obj
       (Space.SpacesEtale.final B S hS ξ.ambient)).hom
     ⟨Subfunctor.range ξ.inclusion.hom, (isThickening_range_inclusion hι₁ ξ).1⟩
 
 /-- The closed subspace `I ⊂ I'`. -/
-abbrev liftsW₀ : Space.ClosedSubspaces B S hS ξ.selfIntersection.pt.obj :=
-  ⟨(Space.preimageSubspace B S hS ξ.selfIntersection.fst (baseSubspace hι₁ ξ)).val,
+abbrev liftsW₀ : Space.ClosedSubspaces B S hS ξ.selfIntersection.pt.1 :=
+  ⟨(Space.preimageSubspace B S hS ξ.selfIntersection.fst (baseSubspace hι₁ ξ)).1,
     (isFirstOrderThickening_preimage_fst hι₁ ξ).1.1⟩
 
 /-- The restriction `U ⟶ I` of the diagonal, read on the final object. -/
@@ -373,13 +370,13 @@ abbrev liftsEdge :=
 /-- The action of `θ` on a lift `s` of the diagonal is the move of `s` by the derivation `θ`. -/
 theorem coe_lifts_vadd (θ : LiftsActingGroup hι₁ ξ) (s : Lifts hι₁ ξ) :
     letI := liftsAction hι₁ ξ
-    (θ +ᵥ s).val = Space.derivationMove B S hS (liftsZ hι₁ ξ) (liftsW₀ hι₁ ξ) (liftsEdge hι₁ ξ)
+    (θ +ᵥ s).1 = Space.derivationMove B S hS (liftsZ hι₁ ξ) (liftsW₀ hι₁ ξ) (liftsEdge hι₁ ξ)
       ξ.selfIntersection.fst
       (Space.isFirstOrderThickening_preimage B S hS _ _
         (isFirstOrderThickening_range_inclusion hι₁ ξ))
-      s.val s.property.2.square θ
+      s.1 s.2.2.square θ
       (((Space.SpacesEtale.inclusion B S hS ξ.ambient).obj
-        (Space.SpacesEtale.final B S hS ξ.ambient)).hom ≫ 𝟙 _) s.property.1.1 :=
+        (Space.SpacesEtale.final B S hS ξ.ambient)).hom ≫ 𝟙 _) s.2.1.1 :=
   rfl
 
 /-- The composite `I ⊂ I' ⟶ U'` commutes with the identities of `I` and `U'`. -/
@@ -408,8 +405,8 @@ of `U'`, `(θ · Δ') ≫ R_τ = θ'' · (Δ' ≫ R_τ) = θ'' · δ_τ`. -/
 theorem vadd_diagonal_comp_rightTranslation (τ : Hom ξ ξ) (hτ : τ.base = 𝟙 ξ.base)
     (θ : LiftsActingGroup hι₁ ξ) :
     letI := liftsAction hι₁ ξ
-    (θ +ᵥ autLiftLift hι₁ ξ (Hom.id ξ) rfl).val ≫ ξ.rightTranslation τ =
-      (liftsTranslationDatum hι₁ ξ θ +ᵥ autLiftLift hι₁ ξ τ hτ).val := by
+    (θ +ᵥ autLiftLift hι₁ ξ (Hom.id ξ) rfl).1 ≫ ξ.rightTranslation τ =
+      (liftsTranslationDatum hι₁ ξ θ +ᵥ autLiftLift hι₁ ξ τ hτ).1 := by
   let := liftsAction hι₁ ξ
   have hcc := diagonal_comp_rightTranslation ξ τ
   refine (congrArg (· ≫ ξ.rightTranslation τ) (coe_lifts_vadd hι₁ ξ θ _)).trans ?_
@@ -441,23 +438,23 @@ theorem comp_comm_of_base_eq_id (σ τ : Hom ξ ξ) (hσ : σ.base = 𝟙 ξ.bas
     (isFirstOrderThickening_range_inclusion hι₁ ξ) (isFirstOrderThickening_preimage_fst hι₁ ξ)
     (Space.SpacesEtale.final B S hS ξ.ambient) (autLiftLift hι₁ ξ (Hom.id ξ) rfl)
   let M := {m : Hom ξ ξ // m.base = 𝟙 ξ.base}
-  let xx : M → Lifts hι₁ ξ := fun m => autLiftLift hι₁ ξ m.val m.property
-  let mul : M → M → M := fun m n => ⟨m.val.comp n.val, by
-    change m.val.base ≫ n.val.base = _
-    rw [m.property, n.property, Category.comp_id]⟩
+  let xx : M → Lifts hι₁ ξ := fun m => autLiftLift hι₁ ξ m.1 m.2
+  let mul : M → M → M := fun m n => ⟨m.1.comp n.1, by
+    show m.1.base ≫ n.1.base = _
+    rw [m.2, n.2, Category.comp_id]⟩
   have key := AddAction.eq_of_translation (autLiftLift hι₁ ξ (Hom.id ξ) rfl)
     (fun θ₁ θ₂ h => hbij.1 h) xx (fun m => (hbij.2 (xx m)).choose)
     (fun m => (hbij.2 (xx m)).choose_spec) (liftsTranslationDatum hι₁ ξ) mul
-    (fun m n => Subtype.ext ((autLift_comp ξ m.val n.val).trans
-      ((congrArg (· ≫ ξ.rightTranslation n.val)
+    (fun m n => Subtype.ext ((autLift_comp ξ m.1 n.1).trans
+      ((congrArg (· ≫ ξ.rightTranslation n.1)
         (congrArg Subtype.val (hbij.2 (xx m)).choose_spec).symm).trans
-        (vadd_diagonal_comp_rightTranslation hι₁ ξ n.val n.property _))))
+        (vadd_diagonal_comp_rightTranslation hι₁ ξ n.1 n.2 _))))
     ⟨Hom.id ξ, rfl⟩ rfl
     (fun m => Subtype.ext (congrArg ξ.autLift
-      (Category.comp_id (obj := EtaleSmoothLift B S hS ι hι W x hx) (X := ξ) (Y := ξ) m.val)))
+      (Category.comp_id (obj := EtaleSmoothLift B S hS ι hι W x hx) (X := ξ) (Y := ξ) m.1)))
     ⟨σ, hσ⟩ ⟨τ, hτ⟩
   refine ξ.autLift_injective (congrArg Subtype.val key) ?_
-  change σ.base ≫ τ.base = τ.base ≫ σ.base
+  show σ.base ≫ τ.base = τ.base ≫ σ.base
   rw [hσ, hτ]
 
 end Setup
@@ -469,7 +466,7 @@ theorem base_eq_id_of_fiber {U : Space.SpacesEtale B S hS W}
     Hom.base (Functor.Fiber.fiberInclusion.map α) = 𝟙 _ := by
   have h := IsHomLift.fac' (p := (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _)) (𝟙 U)
     (Functor.Fiber.fiberInclusion.map α)
-  change (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _).map _ = _
+  show (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _).map _ = _
   rw [h]
   simp
   rfl
@@ -488,7 +485,7 @@ theorem fiber_endomorphisms_comm (hι₁ : AlgebraicStacks.IsFirstOrderThickenin
     α ≫ β = β ≫ α := by
   apply Functor.Fiber.fiberInclusion.map_injective
   rw [Functor.map_comp, Functor.map_comp]
-  exact comp_comm_of_base_eq_id hι₁ ζ.val _ _ (base_eq_id_of_fiber α) (base_eq_id_of_fiber β)
+  exact comp_comm_of_base_eq_id hι₁ ζ.1 _ _ (base_eq_id_of_fiber α) (base_eq_id_of_fiber β)
 
 end AlgebraicGeometry.Stack.EtaleSmoothLift
 

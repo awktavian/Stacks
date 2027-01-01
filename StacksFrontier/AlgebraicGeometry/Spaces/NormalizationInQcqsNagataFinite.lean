@@ -49,12 +49,12 @@ quasi-compactness that the normalization of Stacks 0822 requires of `f` is the s
 `f` being of finite type. -/
 @[stacks 0BB0]
 theorem isFinite_normalizationInQcqsHom_of_isNagata {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hXnagata : HasEtaleLocalProperty B S hS X.obj fun Z : Scheme.{u} => IsNagataScheme Z)
-    (hYred : HasEtaleLocalProperty B S hS Y.obj fun Z : Scheme.{u} => IsReduced Z)
+    (hXnagata : HasEtaleLocalProperty B S hS X.1 fun Z : Scheme.{u} => IsNagataScheme Z)
+    (hYred : HasEtaleLocalProperty B S hS Y.1 fun Z : Scheme.{u} => IsReduced Z)
     (hft : IsFiniteType B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom) :
     IsFinite B S hS (normalizationInQcqsHom B S hS f hft.2 hfqs).hom :=
   (isRelativeNormalization_normalizationInQcqs f hft.2 hfqs).isFinite_of_isNagata_of_isReduced
-    X.property Y.property (normalizationInQcqs B S hS f hft.2 hfqs).property hXnagata hYred hft hfqs
+    X.2 Y.2 (normalizationInQcqs B S hS f hft.2 hfqs).2 hXnagata hYred hft hfqs
 
 end AlgebraicGeometry.Space
 

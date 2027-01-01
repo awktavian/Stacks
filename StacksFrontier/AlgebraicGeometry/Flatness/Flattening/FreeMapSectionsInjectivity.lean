@@ -217,7 +217,7 @@ private theorem injective_localizedModuleMap_of_injective_under
     obtain ⟨v, hv⟩ := (localizedModule_mk_eq_zero_iff' ((t : S) • a)
       (1 : (q.under R).primeCompl)).mp (injective_iff_map_eq_zero _ |>.mp h _ hzero)
     refine (localizedModule_mk_eq_zero_iff' a s).mpr ⟨⟨algebraMap R S (v : R) * (t : S),
-      mul_mem (fun hmem => v.property (Ideal.mem_comap.mpr hmem)) t.property⟩, ?_⟩
+      mul_mem (fun hmem => v.2 (Ideal.mem_comap.mpr hmem)) t.2⟩, ?_⟩
     calc (algebraMap R S (v : R) * (t : S)) • a
         = algebraMap R S (v : R) • ((t : S) • a) := mul_smul _ _ _
       _ = (v : R) • ((t : S) • a) := algebraMap_smul S _ _
@@ -349,7 +349,7 @@ private theorem fromSpec_mem_of_surjective_on_base
   have hle := hy ((isAffineOpen_top X).primeIdealOf ⟨W.ι w, hmem⟩) (hcomap.trans hbase)
   refine (specializes_fromSpec_of_le (isAffineOpen_top X) hle).mem_open W.isOpen ?_
   rw [IsAffineOpen.fromSpec_primeIdealOf]
-  exact w.property
+  exact w.2
 
 
 /-- **Flatness of the localized sections at a point, from flatness over the base there.**  The
@@ -460,7 +460,7 @@ private theorem bijective_rTensor_of_isIso_pullback_tilde
       ((ModuleCat.extendScalars (CommRingCat.ofHom f).hom).map g)).mpr h3
   rw [ConcreteCategory.isIso_iff_bijective] at h2
   change Function.Bijective (LinearMap.baseChange K g.hom) at h2
-  rw [LinearMap.baseChange_eq_lTensor] at h2
+  rw [LinearMap.baseChange_eq_ltensor] at h2
   exact (LinearMap.lTensor_bij_iff_rTensor_bij K g.hom).1 h2
 
 
@@ -513,7 +513,7 @@ private theorem bijective_rTensor_residueField_of_isIso_on_open
       ((Spec Γ(X, U)).fromSpecResidueField x ≫ hU.fromSpec)).map α) := by
     refine isIso_pullback_map_of_range_le α W hαW _ ?_
     rintro _ ⟨y, rfl⟩
-    change hU.fromSpec (((Spec Γ(X, U)).fromSpecResidueField x) y) ∈ W
+    show hU.fromSpec (((Spec Γ(X, U)).fromSpecResidueField x) y) ∈ W
     rw [Scheme.fromSpecResidueField_apply]
     exact hpW
   have h2 : IsIso ((Scheme.Modules.pullback

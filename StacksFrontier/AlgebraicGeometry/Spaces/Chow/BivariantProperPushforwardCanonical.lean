@@ -90,7 +90,7 @@ In the Gysin axiom the section on `Z' ×_Z X` is pulled back from `Z'` in one st
 0ER5 along `f' : Z' ×_Z X ⟶ Z' ×_Z Y` pulls it back in two steps, through `Z' ×_Z Y`.  The two
 vanishing loci agree and the two refined Gysin maps agree in `CH_k`, by the comparison
 `a^*(b^*ℒ) ≅ (a ≫ b)^*ℒ` of
-`Space.isCanonicallyRationallyEquivalentToZeroWithin_closedPushforward_sectionGysinRule_comp_sub`;
+`AlgebraicGeometry.Space.isCanonicallyRationallyEquivalentToZeroWithin_cycleGroupClosedPushforward_gysinCycleMap_sectionGysinRule_comp_sub`;
 that is
 `AlgebraicGeometry.Space.chowClassCanonical_gysinCycleMap_properCyclePushforward_of_comp_eq`.
 
@@ -143,8 +143,8 @@ theorem isGood_pullback_fst {X Z Z' : D.Ambient} {sX : X ⟶ D.space} (hX : D.Is
 inclusions. -/
 theorem eqToIso_hom_ι_closedSubspaces {X : D.Ambient}
     {E F : ClosedSubspaces D.site D.base D.base_mem X} (h : E = F) :
-    (eqToIso (congrArg (fun E : ClosedSubspaces D.site D.base D.base_mem X => E.val.toFunctor)
-      h)).hom ≫ F.val.ι = E.val.ι := by
+    (eqToIso (congrArg (fun E : ClosedSubspaces D.site D.base D.base_mem X => E.1.toFunctor)
+      h)).hom ≫ F.1.ι = E.1.ι := by
   subst h
   simp
 
@@ -152,8 +152,8 @@ theorem eqToIso_hom_ι_closedSubspaces {X : D.Ambient}
 the inverse direction. -/
 theorem eqToIso_inv_ι_closedSubspaces {X : D.Ambient}
     {E F : ClosedSubspaces D.site D.base D.base_mem X} (h : E = F) :
-    (eqToIso (congrArg (fun E : ClosedSubspaces D.site D.base D.base_mem X => E.val.toFunctor)
-      h)).inv ≫ E.val.ι = F.val.ι := by
+    (eqToIso (congrArg (fun E : ClosedSubspaces D.site D.base D.base_mem X => E.1.toFunctor)
+      h)).inv ≫ E.1.ι = F.1.ι := by
   subst h
   simp
 
@@ -168,13 +168,13 @@ variable {X Y Y' : D.Ambient} (sX : X ⟶ D.space) (sY : Y ⟶ D.space) (f : X �
 invertible `ℒ'` on `Y'` with a section `s'` vanishing along `D' ⊆ Y'`, the base change
 `D' ×_Y X` is the vanishing locus `E' ⊆ Y' ×_Y X` of the pulled-back section. -/
 def bivariantPullbackVanishingLocusIso :
-    pullback f ((vanishingLocus D (g ≫ sY) hY' L t).val.ι ≫ g) ≅
-      (bivariantPullbackVanishingLocus D sX sY f g hY' hX' L t).val.toFunctor :=
-  (isPullback_bivariantBaseChangeMap D f g (vanishingLocus D (g ≫ sY) hY' L t).val.ι).isoIsPullback
+    pullback f ((vanishingLocus D (g ≫ sY) hY' L t).1.ι ≫ g) ≅
+      (bivariantPullbackVanishingLocus D sX sY f g hY' hX' L t).1.toFunctor :=
+  (isPullback_bivariantBaseChangeMap D f g (vanishingLocus D (g ≫ sY) hY' L t).1.ι).isoIsPullback
       _ _ (pullbackDivisor_isPullback D (g ≫ sY) hY' (pullback.fst f g ≫ sX) hX'
         (bivariantTestProjection D sX sY f g hY' hX') L t) ≪≫
     eqToIso (congrArg
-      (fun E : ClosedSubspaces D.site D.base D.base_mem (pullback f g) => E.val.toFunctor)
+      (fun E : ClosedSubspaces D.site D.base D.base_mem (pullback f g) => E.1.toFunctor)
       (pullbackDivisor_eq_vanishingLocus D (g ≫ sY) hY' (pullback.fst f g ≫ sX) hX'
         (bivariantTestProjection D sX sY f g hY' hX') L t hL))
 
@@ -182,8 +182,8 @@ def bivariantPullbackVanishingLocusIso :
 @[reassoc (attr := simp)]
 theorem bivariantPullbackVanishingLocusIso_hom_ι :
     (bivariantPullbackVanishingLocusIso D sX sY f g hY' hX' L t hL).hom ≫
-        (bivariantPullbackVanishingLocus D sX sY f g hY' hX' L t).val.ι =
-      bivariantBaseChangeMap D f g (vanishingLocus D (g ≫ sY) hY' L t).val.ι := by
+        (bivariantPullbackVanishingLocus D sX sY f g hY' hX' L t).1.ι =
+      bivariantBaseChangeMap D f g (vanishingLocus D (g ≫ sY) hY' L t).1.ι := by
   rw [bivariantPullbackVanishingLocusIso, Iso.trans_hom, Category.assoc,
     eqToIso_hom_ι_closedSubspaces, IsPullback.isoIsPullback_hom_snd]
   exact pullbackDivisor_eq_vanishingLocus D _ _ _ _ _ L t hL
@@ -202,40 +202,37 @@ variable {X' X'' : D.Ambient} {p' : X' ⟶ D.space} (hp' : D.IsGood p') {p'' : X
 of `X'`, with morphisms `g : E'' ⟶ E'` and `m : E ⟶ E'` over `a`.  Pushing a cycle on `E` forward
 to `E''` and then along `g` is pushing it forward along `m`. -/
 theorem properCyclePushforward_cycleGroupClosedPushforward_homOfLe
-    {E E'' : ClosedSubspaces D.site D.base D.base_mem X''} (hle : E.val ≤ E''.val)
+    {E E'' : ClosedSubspaces D.site D.base D.base_mem X''} (hle : E.1 ≤ E''.1)
     {E' : ClosedSubspaces D.site D.base D.base_mem X'}
-    {gE : E''.val.toFunctor ⟶ E'.val.toFunctor} (hgE : gE ≫ E'.val.ι = E''.val.ι ≫ a)
-    {m : E.val.toFunctor ⟶ E'.val.toFunctor} (hm : m ≫ E'.val.ι = E.val.ι ≫ a) (k : ℤ)
-    (y : CycleGroup D (E.val.ι ≫ p'') k) :
-    properCyclePushforward D (E''.val.ι ≫ p'') (isGood_closedSubspace D p'' hp'' E'')
-        (E'.val.ι ≫ p') (isGood_closedSubspace D p' hp' E')
+    {gE : E''.1.toFunctor ⟶ E'.1.toFunctor} (hgE : gE ≫ E'.1.ι = E''.1.ι ≫ a)
+    {m : E.1.toFunctor ⟶ E'.1.toFunctor} (hm : m ≫ E'.1.ι = E.1.ι ≫ a) (k : ℤ)
+    (y : CycleGroup D (E.1.ι ≫ p'') k) :
+    properCyclePushforward D (E''.1.ι ≫ p'') (isGood_closedSubspace D p'' hp'' E'')
+        (E'.1.ι ≫ p') (isGood_closedSubspace D p' hp' E')
         (comp_structure_of_comp_ι_eq_comp_ι D hab hgE)
         (isQuasiCompact_of_comp_ι_eq_comp_ι D hp' hp'' ha.2.1.2 hgE) k
-        (cycleGroupClosedPushforward D E''.property.1 E.property.1
+        (cycleGroupClosedPushforward D E''.2.1 E.2.1
           (D.isDecentSpace_of_isGood _ (isGood_closedSubspace D p'' hp'' E''))
-          (isClosedImmersion_homOfLe' D.site D.base D.base_mem E.property.2 hle) _
+          (isClosedImmersion_homOfLe' D.site D.base D.base_mem E.2.2 hle) _
           (isGood_closedSubspace D p'' hp'' E'').2.2 _
           (by rw [← Category.assoc, Subfunctor.homOfLe_ι]) k y) =
-      properCyclePushforward D (E.val.ι ≫ p'') (isGood_closedSubspace D p'' hp'' E)
-        (E'.val.ι ≫ p') (isGood_closedSubspace D p' hp' E')
+      properCyclePushforward D (E.1.ι ≫ p'') (isGood_closedSubspace D p'' hp'' E)
+        (E'.1.ι ≫ p') (isGood_closedSubspace D p' hp' E')
         (comp_structure_of_comp_ι_eq_comp_ι D hab hm)
         (isQuasiCompact_of_comp_ι_eq_comp_ι D hp' hp'' ha.2.1.2 hm) k y := by
-  apply injective_cycleGroupClosedPushforward D hp'.1 E'.property.1
-    (D.isDecentSpace_of_isGood p' hp')
-    E'.property.2 p' hp'.2.2 (E'.val.ι ≫ p') rfl k
+  apply injective_cycleGroupClosedPushforward D hp'.1 E'.2.1 (D.isDecentSpace_of_isGood p' hp')
+    E'.2.2 p' hp'.2.2 (E'.1.ι ≫ p') rfl k
   rw [← properCyclePushforward_cycleGroupClosedPushforward_of_comp_eq D hp'' hp'
-      (isGood_closedSubspace D p'' hp'' E'') (isGood_closedSubspace D p' hp' E') E''.property.2 rfl
-      E'.property.2 rfl hgE hab ha.2.1.2,
-    cycleGroupClosedPushforward_cycleGroupClosedPushforward D hp''.1 E''.property.1 E.property.1
+      (isGood_closedSubspace D p'' hp'' E'') (isGood_closedSubspace D p' hp' E') E''.2.2 rfl
+      E'.2.2 rfl hgE hab ha.2.1.2,
+    cycleGroupClosedPushforward_cycleGroupClosedPushforward D hp''.1 E''.2.1 E.2.1
       (D.isDecentSpace_of_isGood p'' hp'')
       (D.isDecentSpace_of_isGood _ (isGood_closedSubspace D p'' hp'' E''))
-      (Subfunctor.homOfLe_ι hle)
-          (isClosedImmersion_homOfLe' D.site D.base D.base_mem E.property.2 hle)
-      E''.property.2 E.property.2 p'' hp''.2.2 _ (isGood_closedSubspace D p'' hp'' E'').2.2 _
-          rfl _ rfl,
+      (Subfunctor.homOfLe_ι hle) (isClosedImmersion_homOfLe' D.site D.base D.base_mem E.2.2 hle)
+      E''.2.2 E.2.2 p'' hp''.2.2 _ (isGood_closedSubspace D p'' hp'' E'').2.2 _ rfl _ rfl,
     properCyclePushforward_cycleGroupClosedPushforward_of_comp_eq D hp'' hp'
-      (isGood_closedSubspace D p'' hp'' E) (isGood_closedSubspace D p' hp' E') E.property.2 rfl
-      E'.property.2 rfl hm hab ha.2.1.2]
+      (isGood_closedSubspace D p'' hp'' E) (isGood_closedSubspace D p' hp' E') E.2.2 rfl
+      E'.2.2 rfl hm hab ha.2.1.2]
 
 end ClosedSubspacePushforward
 
@@ -287,17 +284,17 @@ the refined Gysin maps being those of Stacks 0ER1 for `(b^*ℒ, b^*s)` on `X'` a
 theorem chowClassCanonical_gysinCycleMap_properCyclePushforward_of_comp_eq
     (habc : a ≫ b = c) (hab : a.hom ≫ p' = p'') (ha : IsProper D.site D.base D.base_mem a.hom)
     {m : (vanishingLocus D p'' hp'' (pullbackSheaf D p hp p'' hp'' c L)
-        (pullbackGlobalSection D p hp p'' hp'' c L s)).val.toFunctor ⟶
+        (pullbackGlobalSection D p hp p'' hp'' c L s)).1.toFunctor ⟶
       (vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp' b L)
-        (pullbackGlobalSection D p hp p' hp' b L s)).val.toFunctor}
+        (pullbackGlobalSection D p hp p' hp' b L s)).1.toFunctor}
     (hm : m ≫ (vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp' b L)
-        (pullbackGlobalSection D p hp p' hp' b L s)).val.ι =
+        (pullbackGlobalSection D p hp p' hp' b L s)).1.ι =
       (vanishingLocus D p'' hp'' (pullbackSheaf D p hp p'' hp'' c L)
-        (pullbackGlobalSection D p hp p'' hp'' c L s)).val.ι ≫ a.hom)
+        (pullbackGlobalSection D p hp p'' hp'' c L s)).1.ι ≫ a.hom)
     (k : ℤ) (β : CycleGroup D p'' (k + 1)) :
     chowClassCanonical.{max (u + 1) v} D
         ((vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp' b L)
-          (pullbackGlobalSection D p hp p' hp' b L s)).val.ι ≫ p')
+          (pullbackGlobalSection D p hp p' hp' b L s)).1.ι ≫ p')
         (isGood_vanishingLocus D p' hp' _ _) k
         (gysinCycleMap D p' (vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp' b L)
             (pullbackGlobalSection D p hp p' hp' b L s))
@@ -308,14 +305,14 @@ theorem chowClassCanonical_gysinCycleMap_properCyclePushforward_of_comp_eq
           (properCyclePushforward D p'' hp'' p' hp' hab ha.2.1.2 (k + 1) β)) =
       chowClassCanonical.{max (u + 1) v} D
         ((vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp' b L)
-          (pullbackGlobalSection D p hp p' hp' b L s)).val.ι ≫ p')
+          (pullbackGlobalSection D p hp p' hp' b L s)).1.ι ≫ p')
         (isGood_vanishingLocus D p' hp' _ _) k
         (properCyclePushforward D
           ((vanishingLocus D p'' hp'' (pullbackSheaf D p hp p'' hp'' c L)
-            (pullbackGlobalSection D p hp p'' hp'' c L s)).val.ι ≫ p'')
+            (pullbackGlobalSection D p hp p'' hp'' c L s)).1.ι ≫ p'')
           (isGood_vanishingLocus D p'' hp'' _ _)
           ((vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp' b L)
-            (pullbackGlobalSection D p hp p' hp' b L s)).val.ι ≫ p')
+            (pullbackGlobalSection D p hp p' hp' b L s)).1.ι ≫ p')
           (isGood_vanishingLocus D p' hp' _ _) (comp_structure_of_comp_ι_eq_comp_ι D hab hm)
           (isQuasiCompact_of_comp_ι_eq_comp_ι D hp' hp'' ha.2.1.2 hm) k
           (gysinCycleMap D p'' (vanishingLocus D p'' hp'' (pullbackSheaf D p hp p'' hp'' c L)
@@ -331,7 +328,7 @@ theorem chowClassCanonical_gysinCycleMap_properCyclePushforward_of_comp_eq
   have hgEP := isProper_pullbackVanishingLocusProjection D p' hp' p'' hp'' a
     (pullbackSheaf D p hp p' hp' b L) (pullbackGlobalSection D p hp p' hp' b L s) hbL ha
   have R2 :=
-    isCanonicallyRationallyEquivalentToZeroWithin_closedPushforward_sectionGysinRule_comp_sub.{v}
+    isCanonicallyRationallyEquivalentToZeroWithin_cycleGroupClosedPushforward_gysinCycleMap_sectionGysinRule_comp_sub.{v}
       D p hp p' hp' p'' hp'' a b L s k hL β
   rw [chowClassCanonical_eq_uliftIndex D
       (chowClassCanonical_sectionGysin_properPushforward_eq D p' hp' p'' hp'' a hab ha
@@ -353,28 +350,28 @@ theorem chowClassCanonical_properCyclePushforward_eq_gysinCycleMap_properCyclePu
     {Q Q' : D.Ambient} {q : Q ⟶ D.space} (hq : D.IsGood q) {q' : Q' ⟶ D.space} (hq' : D.IsGood q')
     {φ : Q ⟶ Q'} (hφB : φ ≫ q' = q) (hφ : IsProper D.site D.base D.base_mem φ)
     (eX : Q ≅ (vanishingLocus D p'' hp'' (pullbackSheaf D p hp p'' hp'' c L)
-        (pullbackGlobalSection D p hp p'' hp'' c L s)).val.toFunctor)
+        (pullbackGlobalSection D p hp p'' hp'' c L s)).1.toFunctor)
     (heXB : eX.hom ≫ ((vanishingLocus D p'' hp'' (pullbackSheaf D p hp p'' hp'' c L)
-        (pullbackGlobalSection D p hp p'' hp'' c L s)).val.ι ≫ p'') = q)
+        (pullbackGlobalSection D p hp p'' hp'' c L s)).1.ι ≫ p'') = q)
     {eY : Q' ⟶ (vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp' b L)
-        (pullbackGlobalSection D p hp p' hp' b L s)).val.toFunctor}
+        (pullbackGlobalSection D p hp p' hp' b L s)).1.toFunctor}
     (heYB : eY ≫ ((vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp' b L)
-        (pullbackGlobalSection D p hp p' hp' b L s)).val.ι ≫ p') = q')
+        (pullbackGlobalSection D p hp p' hp' b L s)).1.ι ≫ p') = q')
     (heY : IsProper D.site D.base D.base_mem eY)
     (hsq : eX.hom ≫ (vanishingLocus D p'' hp'' (pullbackSheaf D p hp p'' hp'' c L)
-        (pullbackGlobalSection D p hp p'' hp'' c L s)).val.ι ≫ a.hom =
+        (pullbackGlobalSection D p hp p'' hp'' c L s)).1.ι ≫ a.hom =
       φ ≫ eY ≫ (vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp' b L)
-        (pullbackGlobalSection D p hp p' hp' b L s)).val.ι)
+        (pullbackGlobalSection D p hp p' hp' b L s)).1.ι)
     (k : ℤ) (β : CycleGroup D p'' (k + 1)) (γ : CycleGroup D q k)
     (e : chowClassCanonical.{max (u + 1) v} D
         ((vanishingLocus D p'' hp'' (pullbackSheaf D p hp p'' hp'' c L)
-          (pullbackGlobalSection D p hp p'' hp'' c L s)).val.ι ≫ p'')
+          (pullbackGlobalSection D p hp p'' hp'' c L s)).1.ι ≫ p'')
         (isGood_vanishingLocus D p'' hp'' _ _) k
         (properCyclePushforward D q hq _ (isGood_vanishingLocus D p'' hp'' _ _) heXB
           (isProper_of_isIso D.site D.base D.base_mem eX.hom).2.1.2 k γ) =
       chowClassCanonical.{max (u + 1) v} D
         ((vanishingLocus D p'' hp'' (pullbackSheaf D p hp p'' hp'' c L)
-          (pullbackGlobalSection D p hp p'' hp'' c L s)).val.ι ≫ p'')
+          (pullbackGlobalSection D p hp p'' hp'' c L s)).1.ι ≫ p'')
         (isGood_vanishingLocus D p'' hp'' _ _) k
         (gysinCycleMap D p'' (vanishingLocus D p'' hp'' (pullbackSheaf D p hp p'' hp'' c L)
             (pullbackGlobalSection D p hp p'' hp'' c L s))
@@ -384,13 +381,13 @@ theorem chowClassCanonical_properCyclePushforward_eq_gysinCycleMap_properCyclePu
             (isInvertibleSheaf_pullbackSheaf D p hp p'' hp'' c L hL)) β)) :
     chowClassCanonical.{max (u + 1) v} D
         ((vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp' b L)
-          (pullbackGlobalSection D p hp p' hp' b L s)).val.ι ≫ p')
+          (pullbackGlobalSection D p hp p' hp' b L s)).1.ι ≫ p')
         (isGood_vanishingLocus D p' hp' _ _) k
         (properCyclePushforward D q' hq' _ (isGood_vanishingLocus D p' hp' _ _) heYB heY.2.1.2 k
           (properCyclePushforward D q hq q' hq' hφB hφ.2.1.2 k γ)) =
       chowClassCanonical.{max (u + 1) v} D
         ((vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp' b L)
-          (pullbackGlobalSection D p hp p' hp' b L s)).val.ι ≫ p')
+          (pullbackGlobalSection D p hp p' hp' b L s)).1.ι ≫ p')
         (isGood_vanishingLocus D p' hp' _ _) k
         (gysinCycleMap D p' (vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp' b L)
             (pullbackGlobalSection D p hp p' hp' b L s))
@@ -404,9 +401,9 @@ theorem chowClassCanonical_properCyclePushforward_eq_gysinCycleMap_properCyclePu
   have hE' := isGood_vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp' b L)
     (pullbackGlobalSection D p hp p' hp' b L s)
   have hm : (eX.inv ≫ φ ≫ eY) ≫ (vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp' b L)
-        (pullbackGlobalSection D p hp p' hp' b L s)).val.ι =
+        (pullbackGlobalSection D p hp p' hp' b L s)).1.ι =
       (vanishingLocus D p'' hp'' (pullbackSheaf D p hp p'' hp'' c L)
-        (pullbackGlobalSection D p hp p'' hp'' c L s)).val.ι ≫ a.hom := by
+        (pullbackGlobalSection D p hp p'' hp'' c L s)).1.ι ≫ a.hom := by
     rw [Category.assoc, Category.assoc, ← hsq, Iso.inv_hom_id_assoc]
   have hmP : IsProper D.site D.base D.base_mem (eX.inv ≫ φ ≫ eY) :=
     isProper_comp D.site D.base D.base_mem hE.1 hq.1 hE'.1 _ _
@@ -632,51 +629,51 @@ theorem BivariantClassCanonical.properPushforwardCap_gysin_naturality {Z' : D.Am
     (z : Z' ⟶ Z) (hZ' : D.IsGood (z ≫ sZ)) (hY' : D.IsGood (pullback.fst g z ≫ sY))
     (L : Modules.{u, u} D.site D.base D.base_mem Z' hZ'.1) (t : L.sections)
     (hL : IsInvertibleSheaf D (z ≫ sZ) hZ' L)
-    (hYd : D.IsGood (pullback.fst g ((vanishingLocus D (z ≫ sZ) hZ' L t).val.ι ≫ z) ≫ sY))
-    (isoY : pullback g ((vanishingLocus D (z ≫ sZ) hZ' L t).val.ι ≫ z) ≅
-      (bivariantPullbackVanishingLocus D sY sZ g z hZ' hY' L t).val.toFunctor)
-    (hisoY : isoY.hom ≫ (bivariantPullbackVanishingLocus D sY sZ g z hZ' hY' L t).val.ι =
-      bivariantBaseChangeMap D g z (vanishingLocus D (z ≫ sZ) hZ' L t).val.ι)
-    (hbaseY : isoY.hom ≫ ((bivariantPullbackVanishingLocus D sY sZ g z hZ' hY' L t).val.ι ≫
+    (hYd : D.IsGood (pullback.fst g ((vanishingLocus D (z ≫ sZ) hZ' L t).1.ι ≫ z) ≫ sY))
+    (isoY : pullback g ((vanishingLocus D (z ≫ sZ) hZ' L t).1.ι ≫ z) ≅
+      (bivariantPullbackVanishingLocus D sY sZ g z hZ' hY' L t).1.toFunctor)
+    (hisoY : isoY.hom ≫ (bivariantPullbackVanishingLocus D sY sZ g z hZ' hY' L t).1.ι =
+      bivariantBaseChangeMap D g z (vanishingLocus D (z ≫ sZ) hZ' L t).1.ι)
+    (hbaseY : isoY.hom ≫ ((bivariantPullbackVanishingLocus D sY sZ g z hZ' hY' L t).1.ι ≫
         pullback.fst g z ≫ sY) =
-      pullback.fst g ((vanishingLocus D (z ≫ sZ) hZ' L t).val.ι ≫ z) ≫ sY)
+      pullback.fst g ((vanishingLocus D (z ≫ sZ) hZ' L t).1.ι ≫ z) ≫ sY)
     (hisoYP : IsProper D.site D.base D.base_mem isoY.hom) (k : ℤ)
     (α : CycleGroup D (z ≫ sZ) (k + 1)) :
     ∃ (β : CycleGroup D (pullback.fst g z ≫ sY) (k - p + 1))
-      (γ : CycleGroup D (pullback.fst g ((vanishingLocus D (z ≫ sZ) hZ' L t).val.ι ≫ z) ≫ sY)
+      (γ : CycleGroup D (pullback.fst g ((vanishingLocus D (z ≫ sZ) hZ' L t).1.ι ≫ z) ≫ sY)
         (k - p)),
       BivariantClassCanonical.properPushforwardCap D hY hf hg hfP c z hZ' hY' (k + 1)
             (chowClassCanonical.{max (u + 1) v} D (z ≫ sZ) hZ' (k + 1) α) =
           chowClassCanonical.{max (u + 1) v} D (pullback.fst g z ≫ sY) hY' (k + 1 - p)
             (cycleGroupDegreeCongr D (pullback.fst g z ≫ sY) (by omega) β) ∧
         BivariantClassCanonical.properPushforwardCap D hY hf hg hfP c
-              ((vanishingLocus D (z ≫ sZ) hZ' L t).val.ι ≫ z)
+              ((vanishingLocus D (z ≫ sZ) hZ' L t).1.ι ≫ z)
               (isGood_vanishingLocus D (z ≫ sZ) hZ' L t) hYd k
               (chowClassCanonical.{max (u + 1) v} D
-                ((vanishingLocus D (z ≫ sZ) hZ' L t).val.ι ≫ z ≫ sZ)
+                ((vanishingLocus D (z ≫ sZ) hZ' L t).1.ι ≫ z ≫ sZ)
                 (isGood_vanishingLocus D (z ≫ sZ) hZ' L t) k
                 (gysinCycleMap D (z ≫ sZ) (vanishingLocus D (z ≫ sZ) hZ' L t)
                   (isGood_vanishingLocus D (z ≫ sZ) hZ' L t) k
                   (sectionGysinRule D (z ≫ sZ) hZ' L t k hL) α)) =
             chowClassCanonical.{max (u + 1) v} D
-              (pullback.fst g ((vanishingLocus D (z ≫ sZ) hZ' L t).val.ι ≫ z) ≫ sY) hYd (k - p)
+              (pullback.fst g ((vanishingLocus D (z ≫ sZ) hZ' L t).1.ι ≫ z) ≫ sY) hYd (k - p)
               γ ∧
           chowClassCanonical.{max (u + 1) v} D
-              ((bivariantPullbackVanishingLocus D sY sZ g z hZ' hY' L t).val.ι ≫
+              ((bivariantPullbackVanishingLocus D sY sZ g z hZ' hY' L t).1.ι ≫
                 pullback.fst g z ≫ sY)
               (isGood_vanishingLocus D (pullback.fst g z ≫ sY) hY'
                 (bivariantPullbackSheaf D sY sZ g z hZ' hY' L)
                 (bivariantPullbackSection D sY sZ g z hZ' hY' L t)) (k - p)
               (properCyclePushforward D
-                (pullback.fst g ((vanishingLocus D (z ≫ sZ) hZ' L t).val.ι ≫ z) ≫ sY) hYd
-                ((bivariantPullbackVanishingLocus D sY sZ g z hZ' hY' L t).val.ι ≫
+                (pullback.fst g ((vanishingLocus D (z ≫ sZ) hZ' L t).1.ι ≫ z) ≫ sY) hYd
+                ((bivariantPullbackVanishingLocus D sY sZ g z hZ' hY' L t).1.ι ≫
                   pullback.fst g z ≫ sY)
                 (isGood_vanishingLocus D (pullback.fst g z ≫ sY) hY'
                   (bivariantPullbackSheaf D sY sZ g z hZ' hY' L)
                   (bivariantPullbackSection D sY sZ g z hZ' hY' L t)) hbaseY
                 hisoYP.2.1.2 (k - p) γ) =
             chowClassCanonical.{max (u + 1) v} D
-              ((bivariantPullbackVanishingLocus D sY sZ g z hZ' hY' L t).val.ι ≫
+              ((bivariantPullbackVanishingLocus D sY sZ g z hZ' hY' L t).1.ι ≫
                 pullback.fst g z ≫ sY)
               (isGood_vanishingLocus D (pullback.fst g z ≫ sY) hY'
                 (bivariantPullbackSheaf D sY sZ g z hZ' hY' L)
@@ -692,15 +689,15 @@ theorem BivariantClassCanonical.properPushforwardCap_gysin_naturality {Z' : D.Am
                   (isInvertibleSheaf_bivariantPullbackSheaf D sY sZ g z hZ' hY' L hL)) β) := by
   have hXz := isGood_pullback_fst D hX hZ (f ≫ g) z hZ'
   have hXd := isGood_pullback_fst D hX hZ (f ≫ g)
-    ((vanishingLocus D (z ≫ sZ) hZ' L t).val.ι ≫ z) (isGood_vanishingLocus D (z ≫ sZ) hZ' L t)
+    ((vanishingLocus D (z ≫ sZ) hZ' L t).1.ι ≫ z) (isGood_vanishingLocus D (z ≫ sZ) hZ' L t)
   have hfz := isProper_bivariantPushforwardBaseChange D f g z hX.1 hY.1 hXz.1 hY'.1 hfP
   have hfd := isProper_bivariantPushforwardBaseChange D f g
-    ((vanishingLocus D (z ≫ sZ) hZ' L t).val.ι ≫ z) hX.1 hY.1 hXd.1 hYd.1 hfP
+    ((vanishingLocus D (z ≫ sZ) hZ' L t).1.ι ≫ z) hX.1 hY.1 hXd.1 hYd.1 hfP
   have hisoX := bivariantPullbackVanishingLocusIso_hom_ι D sX sZ (f ≫ g) z hZ' hXz L t hL
   have hbaseX : (bivariantPullbackVanishingLocusIso D sX sZ (f ≫ g) z hZ' hXz L t hL).hom ≫
-      ((bivariantPullbackVanishingLocus D sX sZ (f ≫ g) z hZ' hXz L t).val.ι ≫
+      ((bivariantPullbackVanishingLocus D sX sZ (f ≫ g) z hZ' hXz L t).1.ι ≫
         pullback.fst (f ≫ g) z ≫ sX) =
-      pullback.fst (f ≫ g) ((vanishingLocus D (z ≫ sZ) hZ' L t).val.ι ≫ z) ≫ sX := by
+      pullback.fst (f ≫ g) ((vanishingLocus D (z ≫ sZ) hZ' L t).1.ι ≫ z) ≫ sX := by
     rw [reassoc_of% hisoX]
     simp [bivariantBaseChangeMap]
   obtain ⟨β, γ, e1, e2, e3⟩ := c.gysin_naturality z hZ' hXz L t hL hXd

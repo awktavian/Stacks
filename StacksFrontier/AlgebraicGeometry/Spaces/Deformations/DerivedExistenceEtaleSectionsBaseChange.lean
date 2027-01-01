@@ -28,9 +28,6 @@ with `U` quasi-compact and quasi-separated, and let `Uₙ = U ×_X Xₙ`. Then
 * [Stacks Project, Tag 0DIP](https://stacks.math.columbia.edu/tag/0DIP)
 -/
 
-attribute [local instance]
-  AlgebraicGeometry.Space.quasicoherentSheaves_isWeakSerreClass_schemeUniverse
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -39,6 +36,9 @@ open AlgebraicGeometry.GrothendieckExistence (limitBase baseAt)
 universe u
 
 namespace AlgebraicGeometry.Space
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+  Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance] HasDerivedCategory.standard
 
@@ -62,9 +62,7 @@ theorem isQuasiCompact_spaceProjection (n : ℕ) :
     IsQuasiCompact D.B (limitBase D.system) D.containsLimitBase
       (spaceProjection D.system D.B D.containsLimitBase D.containsBaseAt D.X n).hom :=
   isQuasiCompact_of_isClosedImmersion D.B (limitBase D.system) D.containsLimitBase _
-    (D.stage n).property D.X.left.property
-    (isClosedImmersion_spaceProjection D.system D.B D.containsLimitBase D.containsBaseAt D.X
-      D.transition_surjective n)
+    (D.stage n).2 D.X.left.2 (D.toDerivedExistenceSituation.closedSpaceProjection n)
 
 /-- `Xₙ ⟶ X` is quasi-separated, being a closed immersion. -/
 theorem isQuasiSeparated_spaceProjection (n : ℕ) :
@@ -100,10 +98,10 @@ theorem isQuasicoherent_cone_coheratorLimitPullbackMap (n : ℕ)
       (ringedSiteAt D.system D.B D.containsLimitBase D.containsBaseAt D.X n).O))
   have hP : WeakSerre.IsWeakSerre P :=
     @WeakSerre.isWeakSerre_of_isWeakSerreClass _ _
-      (modulesAbelianSmallEtale D.B (limitBase D.system) D.containsLimitBase (D.stage n).obj
-        (D.stage n).property) _
+      (modulesAbelianSmallEtale D.B (limitBase D.system) D.containsLimitBase (D.stage n).1
+        (D.stage n).2) _
       (quasicoherentSheaves_isWeakSerreClass_schemeUniverse D.B (limitBase D.system)
-        D.containsLimitBase (D.stage n).obj (D.stage n).property)
+        D.containsLimitBase (D.stage n).1 (D.stage n).2)
   have : (DerivedCategoryB.derivedCategoryB P).IsTriangulated :=
     DerivedCategoryB.derivedCategoryB_isTriangulated P hP
   have : (DerivedCategoryB.derivedCategoryB P).IsClosedUnderIsomorphisms :=

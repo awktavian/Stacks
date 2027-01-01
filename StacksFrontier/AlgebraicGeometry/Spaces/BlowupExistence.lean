@@ -111,15 +111,15 @@ and finite generation of that kernel over the affine opens of the chart is the f
 of Tag 084Q, `AlgebraicGeometry.Space.fg_ideal_ker_rep_snd_of_isFinitePresentation`. -/
 @[sga "3 XI 6.4" "partial"]
 theorem fg_ideal_idealSheafDataOfChart_definingIdealSheaf (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.obj) (hZ : IsFinitePresentation B S hS Z.val.ι)
-    (A : SmallEtale B S hS X.obj)
-    (V : ((BigFppfOver.toScheme B S hS).obj A.obj.left).affineOpens) :
+    (Z : ClosedSubspaces B S hS X.1) (hZ : IsFinitePresentation B S hS Z.1.ι)
+    (A : SmallEtale B S hS X.1)
+    (V : ((BigFppfOver.toScheme B S hS).obj A.1.left).affineOpens) :
     ((idealSheafDataOfChart B S hS X (definingIdealSheaf B S hS X Z)
       (definingIdealSheaf_isCartesianOnAffineCharts B S hS X Z) A).ideal V).FG := by
   rw [← ker_rep_snd_eq_idealSheafDataOfChart B S hS X Z A]
   exact fg_ideal_ker_rep_snd_of_isFinitePresentation B S hS
-    (Z := (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS)) (X := X)
-    (ObjectProperty.homMk Z.val.ι) Z.property.2 hZ A.property V
+    (Z := (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS)) (X := X)
+    (ObjectProperty.homMk Z.1.ι) Z.2.2 hZ A.2 V
 
 /-! ### The relative Proj of a Rees algebra as an object of the site -/
 
@@ -143,7 +143,7 @@ theorem contains_relativeProj_reesSituation (T : BigFppfOver B S hS)
     Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact
       (_root_.AlgebraicGeometry.blowUpToBase I)
       (BigFppfOver.contains_objScheme B S hS T)
-  change (Stacks.Blowup.reesSituation I).relativeProj.size < B.cutoff
+  show (Stacks.Blowup.reesSituation I).relativeProj.size < B.cutoff
   rw [Scheme.size_congr (Stacks.Blowup.reesSituationBlowUpIso I)]
   exact hb
 
@@ -153,8 +153,8 @@ variable {X : AlgebraicSpaces B S hS}
 
 /-- **The relative `Proj` on the presenting scheme of a presentation is an object of the site**,
 for a centre whose closed immersion is of finite presentation. -/
-theorem contains_reesChartSituation_centreIdeal (Z : ClosedSubspaces B S hS X.obj)
-    (hZ : IsFinitePresentation B S hS Z.val.ι)
+theorem contains_reesChartSituation_centreIdeal (Z : ClosedSubspaces B S hS X.1)
+    (hZ : IsFinitePresentation B S hS Z.1.ι)
     (P : Presentation B S hS X.obj X.property) :
     B.Contains (reesChartSituation (centreIdeal Z)
       (isCartesianOnAffineCharts_centreIdeal Z) P).relativeProj :=
@@ -163,8 +163,8 @@ theorem contains_reesChartSituation_centreIdeal (Z : ClosedSubspaces B S hS X.ob
 
 /-- **The relative `Proj` on the relation scheme of a presentation is an object of the site**,
 for a centre whose closed immersion is of finite presentation. -/
-theorem contains_reesRelationSituation_centreIdeal (Z : ClosedSubspaces B S hS X.obj)
-    (hZ : IsFinitePresentation B S hS Z.val.ι)
+theorem contains_reesRelationSituation_centreIdeal (Z : ClosedSubspaces B S hS X.1)
+    (hZ : IsFinitePresentation B S hS Z.1.ι)
     (P : Presentation B S hS X.obj X.property) :
     B.Contains (reesRelationSituation (centreIdeal Z)
       (isCartesianOnAffineCharts_centreIdeal Z) P).relativeProj :=
@@ -173,8 +173,8 @@ theorem contains_reesRelationSituation_centreIdeal (Z : ClosedSubspaces B S hS X
 
 /-- **The relative `Proj` on the scheme of composable pairs of a presentation is an object of the
 site**, for a centre whose closed immersion is of finite presentation. -/
-theorem contains_reesDoubleSituation_centreIdeal (Z : ClosedSubspaces B S hS X.obj)
-    (hZ : IsFinitePresentation B S hS Z.val.ι)
+theorem contains_reesDoubleSituation_centreIdeal (Z : ClosedSubspaces B S hS X.1)
+    (hZ : IsFinitePresentation B S hS Z.1.ι)
     (P : Presentation B S hS X.obj X.property) :
     B.Contains (reesDoubleSituation (centreIdeal Z)
       (isCartesianOnAffineCharts_centreIdeal Z) P).relativeProj :=
@@ -193,8 +193,8 @@ presentation the construction of Tag 085Q needs comes from
 `AlgebraicGeometry.hasSheafify_bigFppfOver`, and the three smallness conditions from the three
 `contains_rees…_centreIdeal` results above; being the blowup is then Tag 085U,
 `AlgebraicGeometry.Space.isBlowupAlong_blowUpAlongHom'`. -/
-theorem exists_isBlowupAlong_of_isFinitePresentation (Z : ClosedSubspaces B S hS X.obj)
-    (hZ : IsFinitePresentation B S hS Z.val.ι) :
+theorem exists_isBlowupAlong_of_isFinitePresentation (Z : ClosedSubspaces B S hS X.1)
+    (hZ : IsFinitePresentation B S hS Z.1.ι) :
     ∃ (X' : AlgebraicSpaces B S hS) (f : X' ⟶ X), IsBlowupAlong B S hS Z f := by
   let : HasSheafify (BigFppfOver.topology B S hS) (Type u) :=
     AlgebraicGeometry.hasSheafify_bigFppfOver B S hS

@@ -136,23 +136,23 @@ variable (B : BigFppfSite.{u}) (E : BigEtaleSite.{u}) (h : E.cutoff = B.cutoff)
 /-- The restriction functor of **Stacks 06W1** is continuous. -/
 theorem isContinuous_smallEtaleRestrictionSiteFunctor (x : 𝒳) :
     (smallEtaleRestrictionSiteFunctor B E h S hS p hp x).IsContinuous
-      (SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x))
+      (SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x))
       (associatedTopology B S hS p (etaleTopology B)) :=
   (isContinuous_and_isCocontinuous_restrictToSmallEtale B E h S hS p hp x).1
 
 /-- The restriction functor of **Stacks 06W1** is cocontinuous. -/
 theorem isCocontinuous_smallEtaleRestrictionSiteFunctor (x : 𝒳) :
     (smallEtaleRestrictionSiteFunctor B E h S hS p hp x).IsCocontinuous
-      (SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x))
+      (SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x))
       (associatedTopology B S hS p (etaleTopology B)) :=
   (isContinuous_and_isCocontinuous_restrictToSmallEtale B E h S hS p hp x).2
 
 /-- The comparison of structure sheaves below the restriction functor. -/
 def smallEtaleStructureRestrictionHom (x : 𝒳) :
     letI := isContinuous_smallEtaleRestrictionSiteFunctor B E h S hS p hp x
-    SmallEtale.structureSheaf E (p.obj x).left.obj (contains_base B E h S hS p x) ⟶
+    SmallEtale.structureSheaf E (p.obj x).left.1 (contains_base B E h S hS p x) ⟶
       ((smallEtaleRestrictionSiteFunctor B E h S hS p hp x).sheafPushforwardContinuous
-          RingCat.{u} (SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x))
+          RingCat.{u} (SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x))
           (associatedTopology B S hS p (etaleTopology B))).obj
         (ringStructureSheafCore B S hS p hp (etaleTopology B) (etaleTopology_le_topology B)) :=
   letI := isContinuous_smallEtaleRestrictionSiteFunctor B E h S hS p hp x
@@ -164,7 +164,7 @@ def restrictModuleToSmallEtaleSheafFunctor (x : 𝒳) :
     SheafOfModules.{u}
         (ringStructureSheafCore B S hS p hp (etaleTopology B) (etaleTopology_le_topology B)) ⥤
       SheafOfModules.{u}
-        (SmallEtale.structureSheaf E (p.obj x).left.obj (contains_base B E h S hS p x)) :=
+        (SmallEtale.structureSheaf E (p.obj x).left.1 (contains_base B E h S hS p x)) :=
   letI := isContinuous_smallEtaleRestrictionSiteFunctor B E h S hS p hp x
   SheafOfModules.pushforward.{u} (smallEtaleStructureRestrictionHom B E h S hS p hp x)
 
@@ -254,13 +254,6 @@ theorem isLocallyQuasicoherent_of_isZero
     SheafOfModules.IsQuasicoherentOnSite.of_isZero
       ((restrictModuleToSmallEtaleSheafFunctor B E h S hS p hp x).map_isZero hM)
 
-/-- The category `LQCoh(𝒪_𝒳)` of **Stacks 06WJ** is the full subcategory cut out by the object
-property `AlgebraicGeometry.Stack.locallyQuasicoherent`. -/
-theorem locallyQuasicoherentModules_eq :
-    locallyQuasicoherentModules.{u, v, w, u} B E h S hS p hp =
-      (locallyQuasicoherent B E h S hS p hp).FullSubcategory :=
-  rfl
-
 section WeakSerre
 
 variable [HasSheafify (associatedTopology B S hS p (etaleTopology B)) AddCommGrpCat.{u}]
@@ -286,7 +279,7 @@ instance isClosedUnderKernels_locallyQuasicoherent :
   kernels_le := by
     rintro _ ⟨f, k, hk, hM, hN⟩
     refine (isLocallyQuasicoherent_iff_restrictModule B E h S hS p hp _).2 fun x => ?_
-    have := preservesFiniteLimits_restrictModuleToSmallEtaleSheafFunctor B E h S hS p hp x
+    haveI := preservesFiniteLimits_restrictModuleToSmallEtaleSheafFunctor B E h S hS p hp x
     exact (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u} _).prop_of_isLimit_kernelFork
       (k.mapIsLimit hk (restrictModuleToSmallEtaleSheafFunctor B E h S hS p hp x))
       ((isLocallyQuasicoherent_iff_restrictModule B E h S hS p hp _).1 hM x)
@@ -304,7 +297,7 @@ instance isClosedUnderCokernels_locallyQuasicoherent :
   cokernels_le := by
     rintro _ ⟨f, k, hk, hM, hN⟩
     refine (isLocallyQuasicoherent_iff_restrictModule B E h S hS p hp _).2 fun x => ?_
-    have := preservesFiniteColimits_restrictModuleToSmallEtaleSheafFunctor B E h S hS p hp x
+    haveI := preservesFiniteColimits_restrictModuleToSmallEtaleSheafFunctor B E h S hS p hp x
     exact (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u} _)
       |>.prop_of_isColimit_cokernelCofork
       (k.mapIsColimit hk (restrictModuleToSmallEtaleSheafFunctor B E h S hS p hp x))
@@ -321,10 +314,10 @@ instance isClosedUnderExtensions_locallyQuasicoherent :
     (locallyQuasicoherent B E h S hS p hp).IsClosedUnderExtensions where
   prop_X₂_of_shortExact {T} hT h₁ h₃ := by
     refine (isLocallyQuasicoherent_iff_restrictModule B E h S hS p hp _).2 fun x => ?_
-    have := preservesFiniteLimits_restrictModuleToSmallEtaleSheafFunctor B E h S hS p hp x
-    have := preservesFiniteColimits_restrictModuleToSmallEtaleSheafFunctor B E h S hS p hp x
-    have := hT.mono_f
-    have := hT.epi_g
+    haveI := preservesFiniteLimits_restrictModuleToSmallEtaleSheafFunctor B E h S hS p hp x
+    haveI := preservesFiniteColimits_restrictModuleToSmallEtaleSheafFunctor B E h S hS p hp x
+    haveI := hT.mono_f
+    haveI := hT.epi_g
     exact (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u} _).prop_X₂_of_shortExact
       (hT.map (restrictModuleToSmallEtaleSheafFunctor B E h S hS p hp x))
       ((isLocallyQuasicoherent_iff_restrictModule B E h S hS p hp _).1 h₁ x)
@@ -336,6 +329,13 @@ instance isWeakSerreClass_locallyQuasicoherent :
     (locallyQuasicoherent B E h S hS p hp).IsWeakSerreClass where
 
 /-! ### Stacks 06WM, parts (2) and (3) -/
+
+/-- The category `LQCoh(𝒪_𝒳)` of **Stacks 06WJ** is the full subcategory cut out by the object
+property `AlgebraicGeometry.Stack.locallyQuasicoherent`. -/
+theorem locallyQuasicoherentModules_eq :
+    locallyQuasicoherentModules.{u, v, w, u} B E h S hS p hp =
+      (locallyQuasicoherent B E h S hS p hp).FullSubcategory :=
+  rfl
 
 /-- `LQCoh(𝒪_𝒳)` is abelian with exact inclusion.  The category `LQCoh(𝒪_𝒳)` of locally
 quasi-coherent sheaves of modules is abelian, and its inclusion into `Mod(𝒳_ét, 𝒪_𝒳)` is exact;

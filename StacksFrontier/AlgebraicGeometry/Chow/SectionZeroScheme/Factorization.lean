@@ -133,7 +133,7 @@ theorem pullbackGlobalSections_local_frame_iff {X Y : Scheme.{u}} (f : Y ⟶ X) 
   refine Iff.trans (pullbackGlobalSections_eq_zero_iff_frame g (F.restrict U.ι) e
     (F.presheaf.map (homOfLE le_top).op s)) ?_
   refine forall_congr' fun i => ?_
-  change g.app ⊤ ((e.hom ≫ freeProj i).app ⊤ (F.presheaf.map (homOfLE le_top).op s)) = 0 ↔
+  show g.app ⊤ ((e.hom ≫ freeProj i).app ⊤ (F.presheaf.map (homOfLE le_top).op s)) = 0 ↔
     f.app (U.ι ''ᵁ ⊤) ((e.hom ≫ freeProj i).app ⊤ (F.presheaf.map (homOfLE le_top).op s)) = 0
   dsimp only [g]
   rw [morphismRestrict_app]
@@ -146,21 +146,21 @@ when the ideal of the zero scheme on `U` is carried to zero by `f`. -/
 theorem pullbackGlobalSections_local_ideal_iff {X Y : Scheme.{u}} (f : Y ⟶ X) (F : X.Modules)
     [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} F]
     (s : Γ(F, ⊤)) (U : X.affineOpens) {r : ℕ}
-    (e : F.restrict U.val.ι ≅ SheafOfModules.free.{u} (ULift.{u} (Fin r))) :
+    (e : F.restrict U.1.ι ≅ SheafOfModules.free.{u} (ULift.{u} (Fin r))) :
     ((Scheme.Modules.pullback f).obj F).presheaf.map
-        (homOfLE (show f ⁻¹ᵁ U.val ≤ ⊤ from le_top)).op
+        (homOfLE (show f ⁻¹ᵁ U.1 ≤ ⊤ from le_top)).op
         (pullbackGlobalSections f F s) = 0 ↔
-      (zeroSchemeOfSection X F s).ideal U ≤ RingHom.ker (f.app U.val).hom := by
-  let W : X.affineOpens := ⟨U.val.ι ''ᵁ ⊤, isAffineOpen_image_top U.property⟩
+      (zeroSchemeOfSection X F s).ideal U ≤ RingHom.ker (f.app U.1).hom := by
+  let W : X.affineOpens := ⟨U.1.ι ''ᵁ ⊤, isAffineOpen_image_top U.2⟩
   have hW : W = U := Subtype.ext (by simp [W])
-  have h := pullbackGlobalSections_local_frame_iff f F s U.val e
-  have hspan : (zeroSchemeOfSection X F s).ideal W ≤ RingHom.ker (f.app W.val).hom ↔
-      ∀ i, f.app W.val (frameCoord F U.val e i (F.presheaf.map (homOfLE le_top).op s)) = 0 := by
-    rw [zeroSchemeOfSection_ideal_frame F U.val e s W.property, Ideal.span_le, Set.range_subset_iff]
+  have h := pullbackGlobalSections_local_frame_iff f F s U.1 e
+  have hspan : (zeroSchemeOfSection X F s).ideal W ≤ RingHom.ker (f.app W.1).hom ↔
+      ∀ i, f.app W.1 (frameCoord F U.1 e i (F.presheaf.map (homOfLE le_top).op s)) = 0 := by
+    rw [zeroSchemeOfSection_ideal_frame F U.1 e s W.2, Ideal.span_le, Set.range_subset_iff]
     simp only [SetLike.mem_coe, RingHom.mem_ker]
   rw [← hspan, hW] at h
   exact (restriction_eq_zero_congr ((Scheme.Modules.pullback f).obj F)
-    (Scheme.Opens.ι_image_top (f ⁻¹ᵁ U.val)).symm (pullbackGlobalSections f F s)).trans h
+    (Scheme.Opens.ι_image_top (f ⁻¹ᵁ U.1)).symm (pullbackGlobalSections f F s)).trans h
 
 /-- **The universal property of the zero scheme, [Stacks, Tag 02OR] for a module of any rank.**
 A global section `s` of a finite locally free module `ℰ` on `X` vanishes after pullback along
@@ -178,7 +178,7 @@ theorem pullbackGlobalSections_eq_zero_iff_factorsThrough {X : Scheme.{u}} (F : 
   refine ⟨fun hs => ?_, fun hI => ?_⟩
   · apply ideal_le_ker_of_locally f (zeroSchemeOfSection X F s)
     intro W x hx
-    obtain ⟨U, hU, hxU, hUW, ⟨e⟩⟩ := exists_frame F r (W := W.val) hx
+    obtain ⟨U, hU, hxU, hUW, ⟨e⟩⟩ := exists_frame F r (W := W.1) hx
     refine ⟨⟨U, hU⟩, hxU, hUW, ?_⟩
     apply (pullbackGlobalSections_local_ideal_iff f F s ⟨U, hU⟩ e).mp
     simp [hs]

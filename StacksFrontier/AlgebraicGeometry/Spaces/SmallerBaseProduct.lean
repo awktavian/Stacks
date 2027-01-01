@@ -79,7 +79,7 @@ theorem isAlgebraicSpace_restrict_iff_product
           rfl }
     let δ : K ⟶ RH :=
       { app W := ↾fun γ => Over.homMk γ.left (by
-          change γ.left ≫ f = W.unop.hom ≫ f
+          show γ.left ≫ f = W.unop.hom ≫ f
           exact congrArg (· ≫ f) (Over.w γ))
         naturality := by
           intro W W' g
@@ -93,20 +93,20 @@ theorem isAlgebraicSpace_restrict_iff_product
         pullbackObjIso p δ W ≪≫ Types.pullbackIsoPullback (p.app W) (δ.app W)
       let fiberEquiv (W : (BigFppfOver B S hS)ᵒᵖ) :
           Types.PullbackObj (p.app W) (δ.app W) ≃ RF.obj W :=
-        Equiv.mk (fun z => z.val.1.2)
+        Equiv.mk (fun z => z.1.1.2)
           (fun s =>
             let x : RP.obj W := by
-              change H.obj (R.obj W) × F'.obj (R.obj W)
+              show H.obj (R.obj W) × F'.obj (R.obj W)
               exact (αBase W, s)
             ⟨(x, αW W), by
-              change x.1 = δ.app W (αW W)
+              show x.1 = δ.app W (αW W)
               rfl⟩)
           (by
             intro z
             apply Subtype.ext
-            have hγ : z.val.2 = αW W :=
-              Over.OverMorphism.ext (by simpa using Over.w z.val.2 : z.val.2.left = W.unop.hom)
-            have hα : z.val.1.1 = αBase W := z.property.trans (congrArg (δ.app W) hγ)
+            have hγ : z.1.2 = αW W :=
+              Over.OverMorphism.ext (by simpa using Over.w z.1.2 : z.1.2.left = W.unop.hom)
+            have hα : z.1.1.1 = αBase W := z.2.trans (congrArg (δ.app W) hγ)
             exact Prod.ext (Prod.ext hα.symm rfl) hγ.symm)
           fun _ => rfl
       refine NatIso.ofComponents (fun W => compIso W ≪≫ (fiberEquiv W).toIso) ?_
@@ -115,13 +115,13 @@ theorem isAlgebraicSpace_restrict_iff_product
       dsimp [compIso, fiberEquiv, RF, R]
       change
         ((Types.pullbackIsoPullback (p.app W') (δ.app W')).hom
-          ((pullbackObjIso p δ W').hom ((pullback p δ).map g s))).val.1.2 =
+          ((pullbackObjIso p δ W').hom ((pullback p δ).map g s))).1.1.2 =
         F'.map ((Over.map f).map g.unop).op
           ((Types.pullbackIsoPullback (p.app W) (δ.app W)).hom
-            ((pullbackObjIso p δ W).hom s)).val.1.2
+            ((pullbackObjIso p δ W).hom s)).1.1.2
       have hproj (V : (BigFppfOver B S hS)ᵒᵖ) (t : (pullback p δ).obj V) :
           ((Types.pullbackIsoPullback (p.app V) (δ.app V)).hom
-            ((pullbackObjIso p δ V).hom t)).val.1.2 = ((pullback.fst p δ).app V t).2 := by
+            ((pullbackObjIso p δ V).hom t)).1.1.2 = ((pullback.fst p δ).app V t).2 := by
         have h₁ := congrArg Prod.snd
           (Types.pullbackIsoPullback_hom_fst (p.app V) (δ.app V)
             ((pullbackObjIso p δ V).hom t))

@@ -69,7 +69,7 @@ theorem exists_quasicoherent_representative_locallySmall (X : Scheme.{u}) [Compa
   let e : F.obj M ≅ G := F.objObjPreimageIso G
   let K₀ := (DerivedCategory.Q (C := P.FullSubcategory)).objPreimage M
   let e₀ : DerivedCategory.Q.obj K₀ ≅ M := (DerivedCategory.Q).objObjPreimageIso M
-  refine ⟨(P.ι.mapHomologicalComplex (ComplexShape.up ℤ)).obj K₀, fun i => (K₀.X i).property, ⟨?_⟩⟩
+  refine ⟨(P.ι.mapHomologicalComplex (ComplexShape.up ℤ)).obj K₀, fun i => (K₀.X i).2, ⟨?_⟩⟩
   exact (P.ι.mapDerivedCategoryFactors.app K₀).symm ≪≫ P.ι.mapDerivedCategory.mapIso e₀ ≪≫
     (DerivedCategoryB.derivedCategoryB P).ι.mapIso e
 
@@ -127,7 +127,6 @@ theorem exists_finiteTypeQuasicoherentSubobject_epi_comp_of_qcqs {X : Scheme.{u}
     {G F : X.Modules} [G.IsQuasicoherent] (hF : F.IsFiniteType) (f : G ⟶ F) [Epi f] :
     ∃ S : FiniteTypeQuasicoherentSubobject G, Epi (S.obj.arrow ≫ f) := by
   classical
-  have : HasEqualizers X.Modules := inferInstance
   let J := FiniteTypeQuasicoherentSubobject G
   have : IsFiltered J := inferInstance
   have : Nonempty J := IsFiltered.nonempty
@@ -152,7 +151,7 @@ theorem exists_finiteTypeQuasicoherentSubobject_epi_comp_of_qcqs {X : Scheme.{u}
   let fromSmallObj : K → I := e.symm.functor.obj
   let unitHom : ∀ i : I, i ⟶ fromSmallObj (toSmallObj i) := fun i => (e.unitIso.app i).hom
   let : Preorder K :=
-    { le A B := (fromSmallObj A).val ≤ (fromSmallObj B).val
+    { le A B := (fromSmallObj A).1 ≤ (fromSmallObj B).1
       le_refl _ := le_rfl
       le_trans _ _ _ h₁ h₂ := le_trans h₁ h₂ }
   let : Category K := Preorder.smallCategory K
@@ -161,23 +160,23 @@ theorem exists_finiteTypeQuasicoherentSubobject_epi_comp_of_qcqs {X : Scheme.{u}
     { directed A B := by
         obtain ⟨C, hAC, hBC⟩ := exists_ge_ge (fromSmallObj A) (fromSmallObj B)
         refine ⟨toSmallObj C, ?_, ?_⟩
-        · change (fromSmallObj A).val ≤ (fromSmallObj (toSmallObj C)).val
+        · show (fromSmallObj A).1 ≤ (fromSmallObj (toSmallObj C)).1
           exact le_trans hAC (leOfHom (unitHom C))
-        · change (fromSmallObj B).val ≤ (fromSmallObj (toSmallObj C)).val
+        · show (fromSmallObj B).1 ≤ (fromSmallObj (toSmallObj C)).1
           exact le_trans hBC (leOfHom (unitHom C)) }
   have : IsFiltered K := inferInstance
   let toI : K ⥤ I :=
     { obj := fromSmallObj
       map := fun {A B} h => by
         have hle : A ≤ B := leOfHom h
-        change (fromSmallObj A).val ≤ (fromSmallObj B).val at hle
+        change (fromSmallObj A).1 ≤ (fromSmallObj B).1 at hle
         exact homOfLE hle
       map_id := by intro A; apply Subsingleton.elim
       map_comp := by intro A B C f g; apply Subsingleton.elim }
-  let imgK : K → Subobject F := fun A => (toI.obj A).val
+  let imgK : K → Subobject F := fun A => (toI.obj A).1
   let Msup : Subobject F := ⨆ A : K, imgK A
   have hle : ∀ S : J, img S ≤ Msup := fun S =>
-    (show (⟨img S, ⟨S, rfl⟩⟩ : I).val ≤ _ from leOfHom (unitHom _)).trans
+    (show (⟨img S, ⟨S, rfl⟩⟩ : I).1 ≤ _ from leOfHom (unitHom _)).trans
       (le_iSup imgK (toSmallObj ⟨img S, ⟨S, rfl⟩⟩))
   have harrow : ∀ S : J, factorThruImageSubobject (S.obj.arrow ≫ f) ≫
       Subobject.ofLE (img S) Msup (hle S) ≫ Msup.arrow = S.obj.arrow ≫ f := by
@@ -203,7 +202,7 @@ theorem exists_finiteTypeQuasicoherentSubobject_epi_comp_of_qcqs {X : Scheme.{u}
       refine hc.hom_ext fun S => ?_
       rw [← Category.assoc, hc.fac d S]
       exact ht S
-    have : Epi (hc.desc d ≫ Msup.arrow) := by rwa [hgf]
+    have : Epi (hc.desc d ≫ Msup.arrow) := by rw [hgf]; assumption
     have : Epi Msup.arrow := epi_of_epi (hc.desc d) Msup.arrow
     have : IsIso Msup.arrow := isIso_of_mono_of_epi Msup.arrow
     simpa [Msup] using (Subobject.isIso_iff_mk_eq_top Msup.arrow).mp inferInstance
@@ -228,7 +227,7 @@ theorem exists_finiteTypeQuasicoherentSubobject_epi_comp_of_qcqs {X : Scheme.{u}
   have hsup' : Subobject.mk cOver.pt.hom = ⨆ A : K, Subobject.mk (Fmono.obj A).arrow := by
     calc
       Subobject.mk cOver.pt.hom = ⊤ := by
-        change Subobject.mk (𝟙 F) = ⊤
+        show Subobject.mk (𝟙 F) = ⊤
         exact (Subobject.top_eq_id F).symm
       _ = ⨆ A : K, imgK A := hsupK.symm
       _ = ⨆ A : K, Subobject.mk (Fmono.obj A).arrow := by
@@ -259,11 +258,9 @@ theorem exists_finiteTypeQuasicoherentSubobject_epi_comp_of_qcqs {X : Scheme.{u}
   have hIso : IsIso (imageSubobject (S.obj.arrow ≫ f)).arrow :=
     (Subobject.isIso_iff_mk_eq_top (imageSubobject (S.obj.arrow ≫ f)).arrow).2 (by
       simpa [img] using hTopImage)
-  have hepi₁ : Epi (factorThruImageSubobject (S.obj.arrow ≫ f)) :=
-    inferInstance
   have hepi : Epi (factorThruImageSubobject (S.obj.arrow ≫ f) ≫
-      (imageSubobject (S.obj.arrow ≫ f)).arrow) := epi_comp' hepi₁ (IsIso.epi_of_iso _)
-  rwa [imageSubobject_arrow_comp] at hepi
+      (imageSubobject (S.obj.arrow ≫ f)).arrow) := inferInstance
+  simpa [imageSubobject_arrow_comp] using hepi
 
 end AlgebraicGeometry
 

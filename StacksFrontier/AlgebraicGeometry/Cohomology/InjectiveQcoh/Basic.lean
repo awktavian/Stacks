@@ -92,10 +92,10 @@ unit ideal: the zero locus of its ideal of sections there is empty. -/
 public lemma ideal_eq_top_of_le_compl_support (I : X.IdealSheafData) (V : X.affineOpens)
     (hV : (V : Set X) ⊆ ((I.support : Set X))ᶜ) : I.ideal V = ⊤ := by
   refine PrimeSpectrum.zeroLocus_empty_iff_eq_top.mp (Set.eq_empty_of_forall_notMem fun p hp => ?_)
-  have himg : V.property.fromSpec p ∈
+  have himg : V.2.fromSpec p ∈
       X.zeroLocus ((I.ideal V : Ideal Γ(X, V)) : Set Γ(X, V)) ∩ (V : Set X) :=
-    (V.property.fromSpec_image_zeroLocus _) ▸ ⟨p, hp, rfl⟩
-  have hsupp : V.property.fromSpec p ∈ (I.support : Set X) ∩ (V : Set X) :=
+    (V.2.fromSpec_image_zeroLocus _) ▸ ⟨p, hp, rfl⟩
+  have hsupp : V.2.fromSpec p ∈ (I.support : Set X) ∩ (V : Set X) :=
     (I.coe_support_inter V) ▸ himg
   exact hV hsupp.2 hsupp.1
 
@@ -117,7 +117,7 @@ public lemma one_mem_idealPowerMultiple_unit_of_subset_compl_support (I : X.Idea
   rw [Opens.mem_grothendieckTopology]
   intro x hx
   obtain ⟨_, ⟨W, hWaff, rfl⟩, hxW, hWU⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hx U.is_open'
+    X.isBasis_affineOpens.exists_subset_of_mem_open hx U.2
   let Wa : X.affineOpens := ⟨W, hWaff⟩
   replace hWU : (Wa : X.Opens) ≤ U := hWU
   have hWS : ((Wa : X.Opens) : Set X) ⊆ ((I.support : Set X))ᶜ := fun y hy => hU (hWU hy)
@@ -126,10 +126,10 @@ public lemma one_mem_idealPowerMultiple_unit_of_subset_compl_support (I : X.Idea
     (Ideal.eq_top_iff_one _).mp (by
       rw [ideal_eq_top_of_le_compl_support I Wa hWS, Ideal.top_pow])
   have hle := le_idealPowerMultiple_obj I n (SheafOfModules.unit X.ringCatSheaf) Wa
-  rw [ideal_smul_top_unit Wa.val (I.ideal Wa ^ n)] at hle
-  change ((SheafOfModules.unit X.ringCatSheaf).val.map (homOfLE hWU).op).hom
+  rw [ideal_smul_top_unit Wa.1 (I.ideal Wa ^ n)] at hle
+  show ((SheafOfModules.unit X.ringCatSheaf).val.map (homOfLE hWU).op).hom
       (1 : Γ(X, U)) ∈
-    (idealPowerMultiple I n (SheafOfModules.unit X.ringCatSheaf)).toSubmodule.obj (op Wa.val)
+    (idealPowerMultiple I n (SheafOfModules.unit X.ringCatSheaf)).toSubmodule.obj (op Wa.1)
   rw [unit_map_one_of_le hWU]
   exact hle hmemJ
 
@@ -151,7 +151,7 @@ public lemma subset_compl_support_openComplementIdeal (U : X.Opens) :
 public lemma idealComplement_openComplementIdeal (U : X.Opens) :
     Stacks.LocalCohomology.idealComplement (Scheme.IdealSheafData.complementIdeal U) = U := by
   refine TopologicalSpace.Opens.ext ?_
-  change (((Scheme.IdealSheafData.complementIdeal U).support : Set X))ᶜ = (U : Set X)
+  show (((Scheme.IdealSheafData.complementIdeal U).support : Set X))ᶜ = (U : Set X)
   rw [coe_support_openComplementIdeal, compl_compl]
 
 /-- The section `1` of the subsheaf `I ^ n • 𝒪_X` over an open `U` disjoint from the support of
@@ -193,7 +193,7 @@ public theorem exists_sectionOverTop_of_quasicoherentIdealHom
   let incl : A ⟶ O := ObjectProperty.homMk K.ι
   have hmono : Mono incl := by
     refine (ObjectProperty.ι _).mono_of_mono_map (f := incl) ?_
-    change Mono K.ι
+    show Mono K.ι
     infer_instance
   let φA : A ⟶ J := ObjectProperty.homMk φ
   let ex := Injective.factorThru φA incl
@@ -229,7 +229,7 @@ public theorem isFlasque_of_injective_quasicoherent_of_forall_exists_idealHom
     refine ⟨(J.obj.val.map (homOfLE (le_top : V.unop ≤ ⊤)).op).hom t, ?_⟩
     have hcomp : (homOfLE (le_top : W.unop ≤ ⊤)).op =
         (homOfLE (le_top : V.unop ≤ ⊤)).op ≫ i.unop.op := Subsingleton.elim _ _
-    change (J.obj.val.map i.unop.op).hom
+    show (J.obj.val.map i.unop.op).hom
       ((J.obj.val.map (homOfLE (le_top : V.unop ≤ ⊤)).op).hom t) = s
     rw [← PresheafOfModules.map_comp_apply J.obj.val
       (homOfLE (le_top : V.unop ≤ ⊤)).op i.unop.op t, ← hcomp, ht, hs]

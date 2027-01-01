@@ -58,8 +58,8 @@ that base change, and a sheaf has exactly one section over an object covered by 
 The converse is Étale Cohomology 04CA. Membership of the essential image of a fully faithful
 right adjoint is invertibility of the unit `F ⟶ i_*i^{-1}F`, and invertibility is tested on the
 fibres at the geometric points of `X`, which are a conservative family
-(`AlgebraicGeometry.Space.isConservativeFamilyOfPoints_etaleSitePoint`). At a geometric point
-lying on `Z` the point comes from a geometric point of `Z`
+(`AlgebraicGeometry.Space.isConservativeFamily_etaleSitePoint`). At a geometric point lying on
+`Z` the point comes from a geometric point of `Z`
 (`AlgebraicGeometry.Space.exists_geometricPoint_map_eq_of_mem_range`), where the inverse image
 carries the unit to an isomorphism because the direct image is fully faithful, and the fibre of
 an inverse image is the fibre at the image point, which is Stacks 04K2, part (4) at `Type u`
@@ -76,9 +76,9 @@ blocked, because the comparison `AlgebraicGeometry.Space.etaleSitePointStalkIso`
 fibre of the point of the site and the colimit quotient `AlgebraicGeometry.Space.stalkSet` does
 not typecheck at `Type u`. That comparison is not needed: `smallEtaleInverseImageFiberIso` states
 04K2, part (4) for the fibre of the point of the site itself, and
-`isConservativeFamilyOfPoints_etaleSitePoint` states conservativity for the same fibres. Both
-sides of the argument therefore speak of `CategoryTheory.GrothendieckTopology.Point.sheafFiber`
-and the colimit quotient never appears.
+`isConservativeFamily_etaleSitePoint` states conservativity for the same fibres. Both sides of
+the argument therefore speak of `CategoryTheory.GrothendieckTopology.Point.sheafFiber` and the
+colimit quotient never appears.
 
 **Passing from sections to fibres.** The fibre of a presheaf at the point of the site is a
 filtered colimit over the elements of the geometric fibre functor, and two of its elements can
@@ -126,14 +126,14 @@ geometric point, so `AlgebraicGeometry.Space.exists_neighborhood_imageInOpen` re
 neighbourhood into its open complement; a chart mapping into that complement has empty
 preimage. -/
 theorem exists_hom_chartPreimage_eq_empty (i : Z ⟶ X)
-    (hi : IsClosedImmersion B S hS i.hom) {x : GeometricPoint B S hS X.obj}
-    (hx : x.image ∉ Set.range (pointsMap B S hS Z.obj i.hom))
+    (hi : IsClosedImmersion B S hS i.hom) {x : GeometricPoint B S hS X.1}
+    (hx : x.image ∉ Set.range (pointsMap B S hS Z.1 i.hom))
     (N : SmallEtaleNeighborhood x) :
     ∃ (M : SmallEtaleNeighborhood x) (_ : M ⟶ N), chartPreimage B S hS i M.chart = ∅ := by
-  obtain ⟨M, f, hf⟩ := exists_neighborhood_imageInOpen B S hS X.obj N
+  obtain ⟨M, f, hf⟩ := exists_neighborhood_imageInOpen B S hS X.1 N
     ((chartPreimage B S hS i N.chart)ᶜ)
     (isClosed_chartPreimage B S hS i hi N.chart).isOpen_compl fun hmem ↦ hx (by
-      rwa [chartPreimage, Set.mem_preimage, neighborhoodPoint_image B S hS X.obj N] at hmem)
+      rwa [chartPreimage, Set.mem_preimage, neighborhoodPoint_image B S hS X.1 N] at hmem)
   exact ⟨M, f, Set.eq_empty_iff_forall_notMem.2 fun y hy ↦
     hf y (chartPreimage_subset_preimage B S hS i f.hom hy)⟩
 
@@ -147,40 +147,40 @@ carrying a lift of the geometric point. By
 and then so does every chart over it, so the hypothesis applies to a whole cofinal system and
 every two elements of the colimit become equal there. -/
 theorem nonempty_isTerminal_presheafFiber_of_chartPreimage_eq_empty (i : Z ⟶ X)
-    (hi : IsClosedImmersion B S hS i.hom) (x : GeometricPoint B S hS X.obj)
-    (hx : x.image ∉ Set.range (pointsMap B S hS Z.obj i.hom))
-    (P : (SmallEtale B S hS X.obj)ᵒᵖ ⥤ Type u)
-    (hP : ∀ V : SmallEtale B S hS X.obj, chartPreimage B S hS i V = ∅ →
+    (hi : IsClosedImmersion B S hS i.hom) (x : GeometricPoint B S hS X.1)
+    (hx : x.image ∉ Set.range (pointsMap B S hS Z.1 i.hom))
+    (P : (SmallEtale B S hS X.1)ᵒᵖ ⥤ Type u)
+    (hP : ∀ V : SmallEtale B S hS X.1, chartPreimage B S hS i V = ∅ →
       Nonempty (IsTerminal (P.obj (op V)))) :
     Nonempty (IsTerminal
-      (((etaleSitePoint B S hS X.obj x X.property).presheafFiber (A := Type u)).obj P)) := by
+      (((etaleSitePoint B S hS X.1 x X.2).presheafFiber (A := Type u)).obj P)) := by
   classical
-  set Φ := etaleSitePoint B S hS X.obj x X.property
+  set Φ := etaleSitePoint B S hS X.1 x X.2
   obtain ⟨N₀⟩ : Nonempty Φ.fiber.Elements := IsCofiltered.nonempty
   obtain ⟨M, -, hM⟩ := exists_hom_chartPreimage_eq_empty B S hS i hi hx
-    (⟨N₀.obj, N₀.val.val, N₀.val.property⟩ : SmallEtaleNeighborhood x)
-  have hN : ∀ V : SmallEtale B S hS X.obj, (V ⟶ M.chart) →
+    (⟨N₀.1, N₀.2.1, N₀.2.2⟩ : SmallEtaleNeighborhood x)
+  have hN : ∀ V : SmallEtale B S hS X.1, (V ⟶ M.chart) →
       Nonempty (IsTerminal (P.obj (op V))) := fun V g ↦
     hP V (Set.eq_empty_iff_forall_notMem.2 fun y hy ↦ by
       simpa [hM] using chartPreimage_subset_preimage B S hS i g hy)
   obtain ⟨hterm⟩ := hN M.chart (𝟙 _)
-  let Nel : Φ.fiber.Elements := Φ.fiber.elementsMk M.chart ⟨M.point, M.point_comp⟩
+  let Nel : Φ.fiber.Elements := ⟨M.chart, ⟨M.point, M.point_comp⟩⟩
   let d := (Types.isTerminalEquivUnique _ hterm).default
   refine ⟨(Types.isTerminalEquivUnique _).symm
-    ⟨⟨Φ.toPresheafFiber Nel.obj Nel.val P d⟩, fun a ↦ ?_⟩⟩
+    ⟨⟨Φ.toPresheafFiber Nel.1 Nel.2 P d⟩, fun a ↦ ?_⟩⟩
   obtain ⟨V, t, y, z, hy, hz⟩ := Φ.toPresheafFiber_jointly_surjective₂ (P := P) a
-    (Φ.toPresheafFiber Nel.obj Nel.val P d)
-  let T : Φ.fiber.Elements := Φ.fiber.elementsMk V t
+    (Φ.toPresheafFiber Nel.1 Nel.2 P d)
+  let T : Φ.fiber.Elements := ⟨V, t⟩
   let W := IsCofiltered.min (C := Φ.fiber.Elements) T Nel
   let l : W ⟶ T := IsCofiltered.minToLeft T Nel
   let r : W ⟶ Nel := IsCofiltered.minToRight T Nel
-  obtain ⟨hterm2⟩ := hN W.obj r.hom
-  have heq : P.map l.hom.op y = P.map l.hom.op z :=
+  obtain ⟨hterm2⟩ := hN W.1 r.1
+  have heq : P.map l.1.op y = P.map l.1.op z :=
     ((Types.isTerminalEquivUnique _ hterm2).uniq _).trans
       ((Types.isTerminalEquivUnique _ hterm2).uniq _).symm
   rw [← hy, ← hz]
-  simpa only [GrothendieckTopology.Point.toPresheafFiber_w_apply, l.map_val] using
-    congrArg (Φ.toPresheafFiber W.obj W.val P) heq
+  simpa only [GrothendieckTopology.Point.toPresheafFiber_w_apply, l.2] using
+    congrArg (Φ.toPresheafFiber W.1 W.2 P) heq
 
 /-! ### The direct image away from the closed subspace -/
 
@@ -194,15 +194,15 @@ that base change, and a sheaf has exactly one section over an object covered by 
 sieve. -/
 theorem nonempty_isTerminal_smallEtaleDirectImage_obj_of_chartPreimage_eq_empty (i : Z ⟶ X)
     (hi : yoneda.relativelyRepresentable i.hom)
-    (G : Sheaf (SmallEtale.topology B S hS Z.obj) (Type u)) (V : SmallEtale B S hS X.obj)
+    (G : Sheaf (SmallEtale.topology B S hS Z.1) (Type u)) (V : SmallEtale B S hS X.1)
     (hV : chartPreimage B S hS i V = ∅) :
     Nonempty (IsTerminal (((smallEtaleDirectImage B S hS i).obj G).obj.obj (op V))) := by
   have hbot : (⊥ : Sieve ((smallBaseChange B S hS i hi).obj V)) ∈
-      SmallEtale.topology B S hS Z.obj ((smallBaseChange B S hS i hi).obj V) :=
-    SmallEtale.bot_mem_topology B S hS Z.obj _
+      SmallEtale.topology B S hS Z.1 ((smallBaseChange B S hS i hi).obj V) :=
+    SmallEtale.bot_mem_topology B S hS Z.1 _
       (isEmpty_smallBaseChange_of_disjoint_range B S hS i hi V hV)
   exact ⟨(G.isTerminalOfBotCover _ hbot).ofIso
-    ((Sheaf.sectionsFunctor (SmallEtale.topology B S hS X.obj) (op V)).mapIso
+    ((Sheaf.sectionsFunctor (SmallEtale.topology B S hS X.1) (op V)).mapIso
       ((smallEtaleDirectImageIsoSheafPushforward B S hS i hi).app G)).symm⟩
 
 /-! ### The essential-image clause of Stacks 04E5, part (1) -/
@@ -223,9 +223,9 @@ image. -/
 @[stacks 04E5 "part (1): the essential image"]
 theorem smallEtalePushforward_essImage_iff_of_isClosedImmersion (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom)
-    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) :
+    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) :
     (smallToposMorphismTypeU B S hS i).pushforward.essImage F ↔
-      ∀ V : SmallEtale B S hS X.obj, chartPreimage B S hS i V = ∅ →
+      ∀ V : SmallEtale B S hS X.1, chartPreimage B S hS i V = ∅ →
         Nonempty (IsTerminal (F.obj.obj (op V))) := by
   have hff := fullyFaithfulSmallEtalePushforwardOfIsClosedImmersion B S hS i hi
   have := hff.full
@@ -234,19 +234,18 @@ theorem smallEtalePushforward_essImage_iff_of_isClosedImmersion (i : Z ⟶ X)
   · rintro ⟨G, ⟨e⟩⟩ V hV
     exact ⟨((nonempty_isTerminal_smallEtaleDirectImage_obj_of_chartPreimage_eq_empty
       B S hS i hi.rep G V hV).some).ofIso
-        ((Sheaf.sectionsFunctor (SmallEtale.topology B S hS X.obj) (op V)).mapIso e)⟩
+        ((Sheaf.sectionsFunctor (SmallEtale.topology B S hS X.1) (op V)).mapIso e)⟩
   · intro h
     have hiso : IsIso ((smallToposMorphismTypeU B S hS i).adj.unit.app F) := by
-      refine (GrothendieckTopology.isConservativeFamilyOfPoints_ofObj_iff _).1
-        (isConservativeFamilyOfPoints_etaleSitePoint B S hS X.obj X.property) _ fun x ↦ ?_
-      by_cases hx : x.image ∈ Set.range (pointsMap B S hS Z.obj i.hom)
+      refine isConservativeFamily_etaleSitePoint B S hS X.1 X.property _ fun x ↦ ?_
+      by_cases hx : x.image ∈ Set.range (pointsMap B S hS Z.1 i.hom)
       · obtain ⟨z, rfl⟩ := exists_geometricPoint_map_eq_of_mem_range B S hS i hi x hx
         refine (NatIso.isIso_map_iff (smallEtaleInverseImageFiberIso B S hS i z) _).mpr ?_
         rw [smallEtaleRingedToposHom_toToposHom, Functor.comp_map]
         infer_instance
       · exact isIso_of_isTerminal
           ((nonempty_isTerminal_presheafFiber_of_chartPreimage_eq_empty
-            B S hS i hi x hx F.obj h).some)
+            B S hS i hi x hx F.val h).some)
           ((nonempty_isTerminal_presheafFiber_of_chartPreimage_eq_empty
             B S hS i hi x hx _ fun V hV ↦
               nonempty_isTerminal_smallEtaleDirectImage_obj_of_chartPreimage_eq_empty

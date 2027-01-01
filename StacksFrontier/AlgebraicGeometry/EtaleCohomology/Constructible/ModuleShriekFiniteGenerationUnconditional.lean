@@ -20,8 +20,7 @@ import StacksCore.Tactic.StacksAttribute
 # ModuleShriekFiniteGenerationUnconditional
 
 Stronger forms of declarations of
-`StacksFrontier.AlgebraicGeometry.EtaleCohomology.Constructible.ModuleShriekFiniteGeneration`,
-stated
+`StacksFrontier.AlgebraicGeometry.EtaleCohomology.Constructible.ModuleShriekFiniteGeneration`, stated
 as separate declarations beside the ones there: over more general coefficient universes, or with
 inputs that are carried there as hypotheses discharged, together with the new results built on
 them.
@@ -53,7 +52,7 @@ attribute [local instance] hasProductsModuleMax hasLimitsOfSizeModuleMax
 
 variable [IsNoetherianRing Λ]
 
-variable [CompactSpace X.obj] [QuasiSeparatedSpace X.obj]
+variable [CompactSpace X.1] [QuasiSeparatedSpace X.1]
 
 attribute [local instance] smallEtaleHasSheafifyModuleMax
 
@@ -62,7 +61,7 @@ end GeneralRing
 section SelfRing
 
 variable (B : BigEtaleSite.{u}) (X : B.Scheme) (Λ : Type (u + 1)) [CommRing Λ]
-  [IsNoetherianRing Λ] [CompactSpace X.obj] [QuasiSeparatedSpace X.obj]
+  [IsNoetherianRing Λ] [CompactSpace X.1] [QuasiSeparatedSpace X.1]
 
 attribute [local instance] smallEtaleHasSheafifyModuleMax
 

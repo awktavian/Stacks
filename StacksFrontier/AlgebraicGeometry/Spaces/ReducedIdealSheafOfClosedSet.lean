@@ -71,21 +71,21 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The reduced closed subspace on a closed set of points of an algebraic space, as an element
 of the type of closed subspaces. -/
 noncomputable def reducedClosedSubspaces (X : AlgebraicSpaces B S hS)
-    (T : Set (points B S hS X.obj)) (hT : IsClosed T) : ClosedSubspaces B S hS X.obj :=
-  ⟨reducedClosedSubspace B S hS X.obj X.property T hT,
-    isClosedSubspace_reducedClosedSubspace B S hS X.obj X.property T hT⟩
+    (T : Set (points B S hS X.1)) (hT : IsClosed T) : ClosedSubspaces B S hS X.1 :=
+  ⟨reducedClosedSubspace B S hS X.1 X.2 T hT,
+    isClosedSubspace_reducedClosedSubspace B S hS X.1 X.2 T hT⟩
 
 /-- The sheaf of ideals cutting out a closed set of points of an algebraic space: the defining
 ideal sheaf of the reduced closed subspace supported on that set. -/
 noncomputable def reducedIdealSheaf (X : AlgebraicSpaces B S hS)
-    (T : Set (points B S hS X.obj)) (hT : IsClosed T) :
+    (T : Set (points B S hS X.1)) (hT : IsClosed T) :
     (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule :=
   definingIdealSheaf B S hS X (reducedClosedSubspaces B S hS X T hT)
 
 /-- **The sheaf of ideals cutting out a closed set of points is quasi-coherent.**  It is the
 defining ideal sheaf of a closed subspace, and those are quasi-coherent by Stacks 03MB. -/
 theorem isQuasicoherentOnSite_reducedIdealSheaf (X : AlgebraicSpaces B S hS)
-    (T : Set (points B S hS X.obj)) (hT : IsClosed T) :
+    (T : Set (points B S hS X.1)) (hT : IsClosed T) :
     (reducedIdealSheaf B S hS X T hT).toSheafOfModules.IsQuasicoherentOnSite :=
   isQuasicoherentOnSite_definingIdealSheaf B S hS X (reducedClosedSubspaces B S hS X T hT)
 
@@ -93,17 +93,17 @@ theorem isQuasicoherentOnSite_reducedIdealSheaf (X : AlgebraicSpaces B S hS)
 The point set of a closed subspace is the zero locus of its defining ideal sheaf, and the point
 set of the reduced closed subspace on `T` is `T`. -/
 theorem idealZeroLocus_reducedIdealSheaf (X : AlgebraicSpaces B S hS)
-    (T : Set (points B S hS X.obj)) (hT : IsClosed T) :
+    (T : Set (points B S hS X.1)) (hT : IsClosed T) :
     idealZeroLocus B S hS X (reducedIdealSheaf B S hS X T hT) = T :=
   (range_pointsMap_ι_eq_idealZeroLocus B S hS X
     (reducedClosedSubspaces B S hS X T hT)).symm.trans
-      (range_pointsMap_ι_reducedClosedSubspace B S hS X.obj X.property T hT)
+      (range_pointsMap_ι_reducedClosedSubspace B S hS X.1 X.2 T hT)
 
 /-- **Every closed set of points of an algebraic space is the zero locus of a quasi-coherent
 sheaf of ideals.** -/
 @[stacks 03IP "a section, not a lemma: a closed set is cut out by a quasi-coherent sheaf of ideals"]
 theorem exists_isQuasicoherentOnSite_idealZeroLocus_eq (X : AlgebraicSpaces B S hS)
-    (T : Set (points B S hS X.obj)) (hT : IsClosed T) :
+    (T : Set (points B S hS X.1)) (hT : IsClosed T) :
     ∃ I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule,
       I.toSheafOfModules.IsQuasicoherentOnSite ∧ idealZeroLocus B S hS X I = T :=
   ⟨reducedIdealSheaf B S hS X T hT, isQuasicoherentOnSite_reducedIdealSheaf B S hS X T hT,

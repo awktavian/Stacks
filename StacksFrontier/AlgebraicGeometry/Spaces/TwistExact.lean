@@ -47,9 +47,6 @@ vanishes in large degrees.
 * [Stacks Project, Tag 0DN4](https://stacks.math.columbia.edu/tag/0DN4)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory Limits
@@ -80,7 +77,7 @@ theorem twistFunctor_obj (L : Modules.{u, u} B S hS F hF)
   rfl
 
 /-- Tensoring with an integer power of an invertible module is an autoequivalence. -/
-theorem isEquivalence_twistFunctor (L : Modules.{u, u} B S hS F hF)
+instance isEquivalence_twistFunctor (L : Modules.{u, u} B S hS F hF)
     [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS F)
       ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O)).property L]
     (m : ℤ) : (twistFunctor B S hS F hF L m).IsEquivalence :=
@@ -90,8 +87,6 @@ theorem isEquivalence_twistFunctor (L : Modules.{u, u} B S hS F hF)
     ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O)).property _ _
     (invertibleTensorPower B S hS F hF L m)
     (isInvertible_invertibleTensorPower B S hS F hF L m)
-
-attribute [local instance] AlgebraicGeometry.Space.isEquivalence_twistFunctor
 
 /-- Twisting by a finite family of integer powers of invertible modules, as a functor: the
 composite of the twisting functors, in the order of `Fin d`. -/
@@ -149,7 +144,7 @@ def twistedModuleUliftFunctor {d : ℕ} (L : Fin d → Modules.{u, u} B S hS F h
     SheafOfModules.uliftForPresentationFunctor.{u + 1, u, u, u, max (u + 1) w}
 
 /-- Twisting followed by the universe lift preserves zero morphisms. -/
-theorem preservesZeroMorphisms_twistedModuleUliftFunctor {d : ℕ}
+instance preservesZeroMorphisms_twistedModuleUliftFunctor {d : ℕ}
     (L : Fin d → Modules.{u, u} B S hS F hF)
     [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS F)
       (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O).property (L j)]
@@ -157,8 +152,6 @@ theorem preservesZeroMorphisms_twistedModuleUliftFunctor {d : ℕ}
   have : (twistedModuleFunctor B S hS F hF L n).PreservesZeroMorphisms :=
     Functor.preservesZeroMorphisms_of_isLeftAdjoint _
   Functor.preservesZeroMorphisms_comp _ _
-
-attribute [local instance] AlgebraicGeometry.Space.preservesZeroMorphisms_twistedModuleUliftFunctor
 
 /-- The value of `AlgebraicGeometry.Space.twistedModuleUliftFunctor` is
 `AlgebraicGeometry.Space.twistedModuleUlift`. -/
@@ -168,7 +161,7 @@ theorem twistedModuleUliftFunctor_obj {d : ℕ} (L : Fin d → Modules.{u, u} B 
     (n : Fin d → ℤ) (M : Modules.{u, u} B S hS F hF) :
     (twistedModuleUliftFunctor.{u, w} B S hS F hF L n).obj M =
       twistedModuleUlift.{u, w} B S hS F hF M L n := by
-  change SheafOfModules.uliftForPresentation _ = SheafOfModules.uliftForPresentation _
+  show SheafOfModules.uliftForPresentation _ = SheafOfModules.uliftForPresentation _
   rw [twistedModuleFunctor_obj]
 
 /-- **Twisting by invertible modules followed by the universe lift is exact.** -/
@@ -200,10 +193,6 @@ theorem shortExact_map_twistedModuleUliftFunctor {d : ℕ}
 
 end Twist
 
-attribute [local instance] AlgebraicGeometry.Space.isEquivalence_twistFunctor
-
-attribute [local instance] AlgebraicGeometry.Space.preservesZeroMorphisms_twistedModuleUliftFunctor
-
 section Euler
 
 variable (k : Type u) [Field k] (B : BigFppfSite.{u}) (hk : B.Contains (Spec (.of k)))
@@ -217,61 +206,60 @@ for every integral tuple `n`
 
 `χ(X, F₂ ⊗ L^{⊗ n}) = χ(X, F₁ ⊗ L^{⊗ n}) + χ(X, F₃ ⊗ L^{⊗ n})`. -/
 theorem hasAdditiveTwistedEuler_of_shortExact {r : ℕ}
-    (f : X.obj ⟶ yoneda.obj (baseObject k B hk)) (hf : IsProper B (Spec (.of k)) hk f)
-    {Sc : ShortComplex (Modules.{u, u} B (Spec (.of k)) hk X.obj X.property)} (hSc : Sc.ShortExact)
-    (L : Fin r → Modules.{u, u} B (Spec (.of k)) hk X.obj X.property)
-    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B (Spec (.of k)) hk X.obj)
+    (f : X.1 ⟶ yoneda.obj (baseObject k B hk)) (hf : IsProper B (Spec (.of k)) hk f)
+    {Sc : ShortComplex (Modules.{u, u} B (Spec (.of k)) hk X.1 X.2)} (hSc : Sc.ShortExact)
+    (L : Fin r → Modules.{u, u} B (Spec (.of k)) hk X.1 X.2)
+    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B (Spec (.of k)) hk X.1)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B (Spec (.of k)) hk X.obj X.property).O)).property (L j)]
-    [h₁ : ∀ n : Fin r → ℤ, IsCoherent B (Spec (.of k)) hk X.obj X.property
-      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property Sc.X₁ L n)]
-    [h₂ : ∀ n : Fin r → ℤ, IsCoherent B (Spec (.of k)) hk X.obj X.property
-      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property Sc.X₂ L n)]
-    [h₃ : ∀ n : Fin r → ℤ, IsCoherent B (Spec (.of k)) hk X.obj X.property
-      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property Sc.X₃ L n)]
+        (smallEtaleRingedSite B (Spec (.of k)) hk X.1 X.2).O)).property (L j)]
+    [h₁ : ∀ n : Fin r → ℤ, IsCoherent B (Spec (.of k)) hk X.1 X.2
+      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2 Sc.X₁ L n)]
+    [h₂ : ∀ n : Fin r → ℤ, IsCoherent B (Spec (.of k)) hk X.1 X.2
+      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2 Sc.X₂ L n)]
+    [h₃ : ∀ n : Fin r → ℤ, IsCoherent B (Spec (.of k)) hk X.1 X.2
+      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2 Sc.X₃ L n)]
     (N : (Fin r → ℤ) → ℕ)
-    (hfin₁ : ∀ n, ∀ i < N n, FiniteDimensional k (cohomologyOverBase.{u, w} k B hk X.obj X.property
-      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property Sc.X₁ L n) i))
-    (hfin₃ : ∀ n, ∀ i < N n, FiniteDimensional k (cohomologyOverBase.{u, w} k B hk X.obj X.property
-      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property Sc.X₃ L n) i))
-    (hvan₁ : ∀ n, ∀ i, N n ≤ i → IsZero (cohomologyOverBase.{u, w} k B hk X.obj X.property
-      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property Sc.X₁ L n) i))
-    (hvan₃ : ∀ n, ∀ i, N n ≤ i → IsZero (cohomologyOverBase.{u, w} k B hk X.obj X.property
-      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property Sc.X₃ L n) i)) :
+    (hfin₁ : ∀ n, ∀ i < N n, FiniteDimensional k (cohomologyOverBase.{u, w} k B hk X.1 X.2
+      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2 Sc.X₁ L n) i))
+    (hfin₃ : ∀ n, ∀ i < N n, FiniteDimensional k (cohomologyOverBase.{u, w} k B hk X.1 X.2
+      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2 Sc.X₃ L n) i))
+    (hvan₁ : ∀ n, ∀ i, N n ≤ i → IsZero (cohomologyOverBase.{u, w} k B hk X.1 X.2
+      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2 Sc.X₁ L n) i))
+    (hvan₃ : ∀ n, ∀ i, N n ≤ i → IsZero (cohomologyOverBase.{u, w} k B hk X.1 X.2
+      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2 Sc.X₃ L n) i)) :
     HasAdditiveTwistedEuler.{u, w} k B hk X f hf Sc.X₁ Sc.X₂ Sc.X₃ L := by
   intro n
-  set G := twistedModuleUliftFunctor.{u, w} B (Spec (.of k)) hk X.obj X.property L n
-  have e : ∀ M, G.obj M = twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property M L n :=
-    twistedModuleUliftFunctor_obj.{u, w} B (Spec (.of k)) hk X.obj X.property L n
-  have hS' :=
-    shortExact_map_twistedModuleUliftFunctor.{u, w} B (Spec (.of k)) hk X.obj X.property L n hSc
-  have c₁ : IsCoherent B (Spec (.of k)) hk X.obj X.property (Sc.map G).X₁ :=
-    isCoherent_of_iso B (Spec (.of k)) hk X.property (eqToIso (e Sc.X₁)).symm (h₁ n)
-  have c₂ : IsCoherent B (Spec (.of k)) hk X.obj X.property (Sc.map G).X₂ :=
-    isCoherent_of_iso B (Spec (.of k)) hk X.property (eqToIso (e Sc.X₂)).symm (h₂ n)
-  have c₃ : IsCoherent B (Spec (.of k)) hk X.obj X.property (Sc.map G).X₃ :=
-    isCoherent_of_iso B (Spec (.of k)) hk X.property (eqToIso (e Sc.X₃)).symm (h₃ n)
-  have I := fun M i => cohomologyOverBaseIso.{u, w} k B hk X.obj X.property (eqToIso (e M)) i
-  have key : eulerCharacteristic.{u, w} k B hk X.obj X.property f hf (Sc.map G).X₂ =
-      eulerCharacteristic.{u, w} k B hk X.obj X.property f hf (Sc.map G).X₁ +
-        eulerCharacteristic.{u, w} k B hk X.obj X.property f hf (Sc.map G).X₃ := by
+  set G := twistedModuleUliftFunctor.{u, w} B (Spec (.of k)) hk X.1 X.2 L n
+  have e : ∀ M, G.obj M = twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2 M L n :=
+    twistedModuleUliftFunctor_obj.{u, w} B (Spec (.of k)) hk X.1 X.2 L n
+  have hS' := shortExact_map_twistedModuleUliftFunctor.{u, w} B (Spec (.of k)) hk X.1 X.2 L n hSc
+  have c₁ : IsCoherent B (Spec (.of k)) hk X.1 X.2 (Sc.map G).X₁ :=
+    isCoherent_of_iso B (Spec (.of k)) hk X.2 (eqToIso (e Sc.X₁)).symm (h₁ n)
+  have c₂ : IsCoherent B (Spec (.of k)) hk X.1 X.2 (Sc.map G).X₂ :=
+    isCoherent_of_iso B (Spec (.of k)) hk X.2 (eqToIso (e Sc.X₂)).symm (h₂ n)
+  have c₃ : IsCoherent B (Spec (.of k)) hk X.1 X.2 (Sc.map G).X₃ :=
+    isCoherent_of_iso B (Spec (.of k)) hk X.2 (eqToIso (e Sc.X₃)).symm (h₃ n)
+  have I := fun M i => cohomologyOverBaseIso.{u, w} k B hk X.1 X.2 (eqToIso (e M)) i
+  have key : eulerCharacteristic.{u, w} k B hk X.1 X.2 f hf (Sc.map G).X₂ =
+      eulerCharacteristic.{u, w} k B hk X.1 X.2 f hf (Sc.map G).X₁ +
+        eulerCharacteristic.{u, w} k B hk X.1 X.2 f hf (Sc.map G).X₃ := by
     rw [eulerCharacteristic_eq_finsum, eulerCharacteristic_eq_finsum,
       eulerCharacteristic_eq_finsum]
     exact finsum_alternating_finrank_cohomologyOverBase_add_of_shortExact_of_outer.{u, w} k B hk
-      X.obj X.property hS' (N n)
+      X.1 X.2 hS' (N n)
       (fun i hi => have := hfin₁ n i hi
         (I Sc.X₁ i).toLinearEquiv.symm.finiteDimensional)
       (fun i hi => have := hfin₃ n i hi
         (I Sc.X₃ i).toLinearEquiv.symm.finiteDimensional)
       (fun i hi => (hvan₁ n i hi).of_iso (I Sc.X₁ i))
       (fun i hi => (hvan₃ n i hi).of_iso (I Sc.X₃ i))
-  have t : ∀ M (_ : IsCoherent B (Spec (.of k)) hk X.obj X.property (G.obj M))
-      [IsCoherent B (Spec (.of k)) hk X.obj X.property
-        (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property M L n)],
-      eulerCharacteristic.{u, w} k B hk X.obj X.property f hf (G.obj M) =
-        eulerCharacteristic.{u, w} k B hk X.obj X.property f hf
-          (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property M L n) :=
-    fun M _ _ => eulerCharacteristic_congr.{u, w} k B hk X.obj X.property f hf (eqToIso (e M))
+  have t : ∀ M (_ : IsCoherent B (Spec (.of k)) hk X.1 X.2 (G.obj M))
+      [IsCoherent B (Spec (.of k)) hk X.1 X.2
+        (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2 M L n)],
+      eulerCharacteristic.{u, w} k B hk X.1 X.2 f hf (G.obj M) =
+        eulerCharacteristic.{u, w} k B hk X.1 X.2 f hf
+          (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2 M L n) :=
+    fun M _ _ => eulerCharacteristic_congr.{u, w} k B hk X.1 X.2 f hf (eqToIso (e M))
   rwa [← t Sc.X₁ c₁, ← t Sc.X₂ c₂, ← t Sc.X₃ c₃]
 
 end Euler

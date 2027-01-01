@@ -42,7 +42,7 @@ namespace AlgebraicGeometry
 private lemma affineSectionsIso_germ_eq_zero_iff {X : Scheme.{u}}
     (F : X.Modules) {U : X.Opens} (hU : IsAffineOpen U)
     (t : Γ(F.restrict hU.fromSpec, ⊤)) (x : Spec Γ(X, U)) :
-    F.presheaf.germ U (hU.fromSpec x) (hU.isoSpec.inv x).property
+    F.presheaf.germ U (hU.fromSpec x) (hU.isoSpec.inv x).2
       ((affineSectionsIso F hU).hom t) = 0 ↔
     (F.restrict hU.fromSpec).presheaf.germ ⊤ x trivial t = 0 := by
   have he : hU.fromSpec ''ᵁ (⊤ : (Spec Γ(X, U)).Opens) = U := by
@@ -51,13 +51,13 @@ private lemma affineSectionsIso_germ_eq_zero_iff {X : Scheme.{u}}
       F.presheaf.map (eqToHom he.symm).op t := rfl
   have hg' := ConcreteCategory.congr_hom
     (Scheme.Modules.germ_restrictStalkNatIso_hom_app hU.fromSpec x F (U := ⊤) trivial) t
-  have hkey : F.presheaf.germ U (hU.fromSpec x) (hU.isoSpec.inv x).property
+  have hkey : F.presheaf.germ U (hU.fromSpec x) (hU.isoSpec.inv x).2
         ((affineSectionsIso F hU).hom t) =
       (Scheme.Modules.restrictStalkNatIso hU.fromSpec x).hom.app F
         ((F.restrict hU.fromSpec).presheaf.germ ⊤ x trivial t) := by
     rw [hbridge]
     exact (F.presheaf.germ_res_apply (eqToHom he.symm) (hU.fromSpec x)
-      (hU.isoSpec.inv x).property t).trans hg'.symm
+      (hU.isoSpec.inv x).2 t).trans hg'.symm
   rw [hkey]
   exact map_eq_zero_iff _ (ConcreteCategory.bijective_of_isIso
     ((Scheme.Modules.restrictStalkNatIso hU.fromSpec x).hom.app F)).injective
@@ -118,7 +118,7 @@ private lemma generic_germ_zero_torsion_at
     apply (affineSectionsIso_germ_eq_zero_iff F hV t
       (genericPoint (Spec Γ(X, V)))).mp
     simpa [t] using (germ_eq_zero_iff_of_point_eq F sV hfgeneric.symm
-      hηV ((hV.isoSpec.inv (genericPoint (Spec Γ(X, V)))).property)).mp hsVη
+      hηV ((hV.isoSpec.inv (genericPoint (Spec Γ(X, V)))).2)).mp hsVη
   obtain ⟨r, hr, hrs⟩ :=
     spec_generic_germ_zero_annihilator (CommRingCat.of Γ(X, V))
       (F.restrict hV.fromSpec) t htη
@@ -136,9 +136,9 @@ private lemma generic_germ_zero_torsion_at
       _ = 0 := by rw [hkillV]; simp
   refine ⟨X.presheaf.germ V x hxV r, hscalar, ?_⟩
   have hres : F.presheaf.germ V x hxV sV = F.presheaf.germ U x hx s := by
-    change F.presheaf.germ V x hxV (F.presheaf.map (homOfLE hVUle).op s) = _
+    show F.presheaf.germ V x hxV (F.presheaf.map (homOfLE hVUle).op s) = _
     rw [F.presheaf.germ_res_apply]
-  convert hkillx using 1; simp [hres]
+  convert hkillx using 1; simp [hres]; rfl
 
 private def torsionAtStalk (X : Scheme.{u}) (F : X.Modules) (U : X.Opens)
     (s : Γ(F, U)) (x : X) (hx : x ∈ U) : Prop :=

@@ -78,7 +78,8 @@ theorem residueHom_surjective : Function.Surjective (residueHom l V) := fun x =>
 /-- The first projection of `k[V] ⊗_k l` is `w ↦ 1 ⊗ residueHom l V w`. -/
 theorem tensorFst_eq (w : TrivSqZeroExt k V ⊗[k] l) :
     Deformation.tensorFst l V w = 1 ⊗ₜ residueHom l V w := by
-  induction w using TensorProduct.inductionOn with
+  induction w using TensorProduct.induction_on with
+  | zero => simp
   | add a b ha hb => rw [map_add, map_add, ha, hb, TensorProduct.tmul_add]
   | tmul a x =>
     rw [residueHom_tmul, LinearMap.rTensor_tmul, TensorProduct.tmul_smul,
@@ -165,7 +166,7 @@ variable {iΛ T₀ e₀}
 /-- The underlying scheme of a test datum is contained in the site. -/
 theorem TestDatum.contains {V : FGModuleCat.{u} k} (d : TestDatum iΛ T₀ e₀ V) :
     B.Contains (Spec (.of (TrivSqZeroExt k V))) :=
-  d.eS ▸ d.T.left.property
+  d.eS ▸ d.T.left.2
 
 /-- The inclusion `k[V] ⟶ k[V] ⊗_k l`. -/
 abbrev includeHom (V : FGModuleCat.{u} k) :
@@ -306,7 +307,8 @@ theorem closedPointMap_baseChangeMorph {V V' : FGModuleCat.{u} k} (f : V ⟶ V')
   apply CommRingCat.hom_ext
   apply RingHom.ext
   intro w
-  induction w using TensorProduct.inductionOn with
+  induction w using TensorProduct.induction_on with
+  | zero => simp
   | add a b ha hb => rw [map_add, map_add, ha, hb]
   | tmul a x =>
     change residueHom l V' (TrivSqZeroExt.map f.hom.hom a ⊗ₜ x) = residueHom l V (a ⊗ₜ x)
@@ -354,13 +356,13 @@ theorem subsingleton_spec_squareZero (V : FGModuleCat.{u} k) :
     intro p
     have hmax : (RingHom.ker (TrivSqZeroExt.fstHom k k V).toRingHom).IsMaximal :=
       RingHom.ker_isMaximal_of_surjective _ TrivSqZeroExt.fst_surjective
-    refine (hmax.eq_of_le p.isPrime.ne_top fun x hx => ?_).symm
+    refine (hmax.eq_of_le p.2.ne_top fun x hx => ?_).symm
     have hx0 : x = TrivSqZeroExt.inr x.snd := by
       ext
       · exact hx
       · rfl
     have hsq : x * x = 0 := by rw [hx0, TrivSqZeroExt.inr_mul_inr]
-    exact (p.isPrime.mem_or_mem (hsq ▸ p.asIdeal.zero_mem)).elim id id
+    exact (p.2.mem_or_mem (hsq ▸ p.asIdeal.zero_mem)).elim id id
   exact ⟨fun p q => PrimeSpectrum.ext ((key p).trans (key q).symm)⟩
 
 variable {iΛ T₀ e₀}

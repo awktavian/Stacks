@@ -174,24 +174,24 @@ def pushKoszulCoeff (m : ℕ) (S : Scheme.{u}) (a j : ℤ) (s : koszulIndex (m +
 /-- **The matrix entry of the pushed Koszul differential at a pair of index sets differing by one
 coordinate** is the Koszul sign of that coordinate times multiplication by it. -/
 theorem pushKoszulCoeff_eq (m : ℕ) (S : Scheme.{u}) (a j : ℤ) (s : koszulIndex (m + 1 + 1) j)
-    (u : koszulIndex (m + 1 + 1) (j + 1)) {i : Fin (m + 1 + 1)} (hi : i ∉ s.val)
-    (hu : u.val = insert i s.val) (hr : (1 : ℤ) + (a + j) = a + (j + 1)) :
+    (u : koszulIndex (m + 1 + 1) (j + 1)) {i : Fin (m + 1 + 1)} (hi : i ∉ s.1)
+    (hu : u.1 = insert i s.1) (hr : (1 : ℤ) + (a + j) = a + (j + 1)) :
     pushKoszulCoeff m S a j s u =
-      koszulSign i s.val • (push m S (m + 1)).map
+      koszulSign i s.1 • (push m S (m + 1)).map
         (twistOverMulMonomial (m + 1) S (coordIndex.{u} i) (a + j) (a + (j + 1)) hr) := by
-  change (pullPush m S (m + 1)).map (koszulCoeff (ULift.{u} ℤ) (m + 1) a j s u) = _
+  show (pullPush m S (m + 1)).map (koszulCoeff (ULift.{u} ℤ) (m + 1) a j s u) = _
   rw [koszulCoeff_eq (ULift.{u} ℤ) (m + 1) a j s u hi hu]
   exact (Functor.map_zsmul (pullPush m S (m + 1))).trans
-    (congrArg (fun z => koszulSign i s.val • (push m S (m + 1)).map z)
+    (congrArg (fun z => koszulSign i s.1 • (push m S (m + 1)).map z)
       (pullback_twistMulX (m + 1) S i (a + j) (a + (j + 1)) hr))
 
 /-- **The matrix entry of the pushed Koszul differential vanishes** at a pair of index sets not
 differing by a single new coordinate. -/
 theorem pushKoszulCoeff_eq_zero (m : ℕ) (S : Scheme.{u}) (a j : ℤ)
     (s : koszulIndex (m + 1 + 1) j) (u : koszulIndex (m + 1 + 1) (j + 1))
-    (h : ∀ i : Fin (m + 1 + 1), i ∉ s.val → u.val ≠ insert i s.val) :
+    (h : ∀ i : Fin (m + 1 + 1), i ∉ s.1 → u.1 ≠ insert i s.1) :
     pushKoszulCoeff m S a j s u = 0 := by
-  change (pullPush m S (m + 1)).map (koszulCoeff (ULift.{u} ℤ) (m + 1) a j s u) = _
+  show (pullPush m S (m + 1)).map (koszulCoeff (ULift.{u} ℤ) (m + 1) a j s u) = _
   rw [koszulCoeff_eq_zero (ULift.{u} ℤ) (m + 1) a j s u h]
   exact Functor.map_zero (pullPush m S (m + 1)) _ _
 
@@ -210,11 +210,11 @@ theorem koszulCoeff_comp_pairing (m : ℕ) (S : Scheme.{u}) (a j tj tj' : ℤ)
     pushKoszulCoeff m S a j s u ≫ pairing m S (a + (j + 1)) tj' htj' =
       pairing m S (a + j) tj htj ≫ dualCoeff m S j (j + 1) hjj s u := by
   have hr : (1 : ℤ) + (a + j) = a + (j + 1) := by ring
-  by_cases hex : ∃ i : Fin (m + 1 + 1), i ∉ s.val ∧ u.val = insert i s.val
+  by_cases hex : ∃ i : Fin (m + 1 + 1), i ∉ s.1 ∧ u.1 = insert i s.1
   · obtain ⟨i, hi, hu⟩ := hex
     rw [pushKoszulCoeff_eq m S a j s u hi hu hr, dualCoeff_eq m S j (j + 1) hjj s u hi hu,
       Preadditive.zsmul_comp, Preadditive.comp_zsmul]
-    exact congrArg (fun z => koszulSign i s.val • z)
+    exact congrArg (fun z => koszulSign i s.1 • z)
       (pairing_comp_monomialSumMul m S i (a + j) (a + (j + 1)) tj tj' hr hjj htj htj')
   · rw [pushKoszulCoeff_eq_zero m S a j s u fun i hi hu => hex ⟨i, hi, hu⟩,
       dualCoeff_eq_zero m S j (j + 1) hjj s u fun i hi hu => hex ⟨i, hi, hu⟩,
@@ -261,7 +261,7 @@ theorem pushKoszulIso_inv_d_hom (m : ℕ) (S : Scheme.{u}) (a j : ℤ) :
     (pushKoszulIso m S a j).inv ≫ (pushKoszul m S a).d j (j + 1) ≫
         (pushKoszulIso m S a (j + 1)).hom =
       biproduct.matrix (pushKoszulCoeff m S a j) := by
-  change (Functor.mapBiproduct (pullPush m S (m + 1)) (koszulFamilyOver.{u} m a j)).inv ≫
+  show (Functor.mapBiproduct (pullPush m S (m + 1)) (koszulFamilyOver.{u} m a j)).inv ≫
     (push m S (m + 1)).map ((koszulOver (m + 1) S a).d j (j + 1)) ≫
       (Functor.mapBiproduct (pullPush m S (m + 1)) (koszulFamilyOver.{u} m a (j + 1))).hom = _
   rw [koszulOver_d]
@@ -341,7 +341,7 @@ def isLimit_pushKoszul (m : ℕ) (S : Scheme.{u}) (a : ℤ)
 /-- **There is only one multidegree of total degree zero**, the zero one. -/
 instance uniqueMonomialIndexZero (n : ℕ) : Unique (MonomialIndex.{u} n 0) where
   default := ⟨0, by rw [map_zero]; rfl⟩
-  uniq b := Subtype.ext ((Finsupp.degree_eq_zero_iff b.val).1 (by exact_mod_cast b.property))
+  uniq b := Subtype.ext ((Finsupp.degree_eq_zero_iff b.1).1 (by exact_mod_cast b.2))
 
 /-- **The duality pairing is an isomorphism in a negative complementary degree**, both of its
 sides being the zero sheaf there. -/

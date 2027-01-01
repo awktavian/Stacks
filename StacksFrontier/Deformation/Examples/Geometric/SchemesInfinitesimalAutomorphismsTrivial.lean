@@ -75,7 +75,7 @@ theorem isCanonicalDualNumberPair_dualNumbersInclusion :
   refine ⟨residueFieldCoordinates.{u, v, w}, dualNumbersEquiv.{u, v, w}, ?_, ?_, ?_⟩
   · ext c
     · exact dualNumbersEquiv_fst.{u, v, w} _
-    · change TrivSqZeroExt.snd (dualNumbersEquiv.{u, v, w} (Λ := Λ)
+    · show TrivSqZeroExt.snd (dualNumbersEquiv.{u, v, w} (Λ := Λ)
         (dualNumbersUp.{u, v, w} (Λ := Λ) (TrivSqZeroExt.inl (ULift.down c)))) = 0
       rw [show dualNumbersEquiv.{u, v, w} (Λ := Λ)
           (dualNumbersUp.{u, v, w} (Λ := Λ) (TrivSqZeroExt.inl (ULift.down c))) =
@@ -83,7 +83,7 @@ theorem isCanonicalDualNumberPair_dualNumbersInclusion :
         (AlgEquiv.ofBijective _ dualNumbersUp_bijective.{u, v, w}).symm_apply_apply _]
       rfl
   · ext z
-    change aug.{u, v, w} _ z = TrivSqZeroExt.fst (dualNumbersEquiv.{u, v, w} z)
+    show aug.{u, v, w} _ z = TrivSqZeroExt.fst (dualNumbersEquiv.{u, v, w} z)
     rw [aug_dualNumbers, dualNumbersEquiv_fst]
   · exact (eq_residueMorphism _).trans (eq_residueMorphism _).symm
 
@@ -114,7 +114,7 @@ abbrev dualNumbersTrivialFiberObj (X : Over (Spec (CommRingCat.of k))) :
 to the dual numbers, whose component on total spaces is the projection
 `X ×_{Spec k} Spec k[ε] → X`. -/
 def dualNumbersTrivialDeformationHom (X : Over (Spec (CommRingCat.of k))) :
-    (residueTrivialFiberObj (Λ := Λ) X).val ⟶ (dualNumbersTrivialFiberObj X).val :=
+    (residueTrivialFiberObj (Λ := Λ) X).1 ⟶ (dualNumbersTrivialFiberObj X).1 :=
   baseChangeDeformationHom (residueTrivialDeformation X) dualNumbersInclusion.{u, u, u}
 
 /-- The pushforward `x₀ → x'₀` lies over the constant inclusion `k → k[ε]`. -/

@@ -67,8 +67,8 @@ discharge it, and it is carried because that clause is not available in this rep
 * the source proves item (2) by a different route — representability by algebraic spaces
   (**Stacks 0CJ9**), descent along a smooth chart (**Stacks 04XD**), and then the
   algebraic-spaces isomorphism clause, which is item (3) of **Stacks 0CGX**. That clause is
-  itself not formalized: `StacksFrontier.AlgebraicGeometry.Spaces.Deformations.FlatDeformation`
-  proves items (2), (9), (12), (15), (16), (17) and (18) of 0CGX and no isomorphism item.
+  itself not formalized: `StacksFrontier.AlgebraicGeometry.Spaces.Deformations.FlatDeformation` proves
+  items (2), (9), (12), (15), (16), (17) and (18) of 0CGX and no isomorphism item.
 
 The companion file `StacksFrontier.AlgebraicGeometry.Stacks.LiftingAffinesEtaleMorphism` carries the
 étale clause of the same lemma for the same reason.
@@ -427,7 +427,7 @@ theorem fiber_isGroupoid
         (Functor.Fiber.fiberInclusion
           (p := (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _)) (S := U)).obj b :=
       Functor.Fiber.fiberInclusion.map f with hφ
-    have hb : IsIso (Hom.base φ) := isIso_base_of_isHomLift φ f.property
+    have hb : IsIso (Hom.base φ) := isIso_base_of_isHomLift φ f.2
     have ha : IsIso (Hom.ambient φ) := hiso _ _ φ hb
     have hf : IsIso φ := isIso_of_isIso_components φ
     have hinv : (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _).IsHomLift (𝟙 U) (inv φ) := by
@@ -437,10 +437,9 @@ theorem fiber_isGroupoid
     · exact IsIso.hom_inv_id φ
     · exact IsIso.inv_hom_id φ
 
-/-- **Fibred in groupoids, from the two hypotheses `hiso` and `hfib`.** The category of smooth
-lifts of the étale opens of `W` along the thickening `ι`, projected to the spaces-étale site of
-`W`, is fibred in groupoids. The fibre categories are groupoids by
-`AlgebraicGeometry.Stack.EtaleSmoothLift.fiber_isGroupoid`, and that together with
+/-- **Stacks 0CJT.** The category of smooth lifts of the étale opens of `W` along the thickening
+`ι`, projected to the spaces-étale site of `W`, is fibred in groupoids. The fibre categories are
+groupoids by `AlgebraicGeometry.Stack.EtaleSmoothLift.fiber_isGroupoid`, and that together with
 the fibred-category half gives the conclusion by **Stacks 003V**.
 
 Two hypotheses are carried. The first, `hiso`, is the isomorphism clause of **Stacks 0CJC** for

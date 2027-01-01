@@ -324,7 +324,7 @@ theorem isPrincipal_of_linearMap_eq_one {R : Type*} [CommRing R] (I : Ideal R)
     rw [hcomm, map_smul, smul_eq_mul] at h1
     exact Ideal.mem_span_singleton'.mpr ⟨f ⟨b, hb⟩, (mul_comm _ _).trans h1⟩
   · rw [Ideal.span_le, Set.singleton_subset_iff]
-    exact a.property
+    exact a.2
 
 /-! ### The maximal ideal of a regular local ring of dimension at least two -/
 
@@ -382,7 +382,7 @@ theorem depth_maximalIdeal_eq_one {R : Type u} [CommRing R] [IsNoetherianRing R]
   refine le_antisymm ?_ ?_
   · rcases min_le_iff.mp h2 with hc | hc
     · exact absurd (h.trans hc) (by simp)
-    · exact tsub_eq_zero_iff_le.mp (nonpos_iff_eq_zero.mp hc)
+    · exact tsub_eq_zero_iff_le.mp (le_zero_iff.mp hc)
   · refine le_trans ?_ h3
     rw [zero_add, le_min_iff]
     exact ⟨h, le_rfl⟩
@@ -513,7 +513,7 @@ theorem epi_stalkFunctor_map_of_specializes {X : Scheme.{u}} {F G : X.Modules}
     obtain ⟨m', hm'⟩ := hx m
     have hsu : IsUnit ((X.presheaf.stalkSpecializes h).hom (s : X.presheaf.stalk x)) := by
       rw [← notMem_maximalIdeal]
-      exact s.property
+      exact s.2
     obtain ⟨v, hv⟩ := hsu
     have hnat : ψy (stalkSpecializesₗ F h m') = stalkSpecializesₗ G h (ψx m') :=
       ConcreteCategory.congr_hom
@@ -683,7 +683,7 @@ theorem height_span_image_X_le [IsDomain K] [IsNoetherianRing (MvPolynomial σ K
       (Ideal.span (X '' (s : Set σ) : Set (MvPolynomial σ K))).minimalPrimes := by
     rw [Ideal.minimalPrimes_eq_subsingleton_self]
     exact rfl
-  have h := Ideal.height_le_ncard_of_mem_minimalPrimes_span
+  have h := Ideal.height_le_card_of_mem_minimalPrimes_span
     ((s : Set σ).toFinite.image _) hmem
   rwa [Set.ncard_image_of_injective _ MvPolynomial.X_injective,
     Set.ncard_coe_finset] at h
@@ -839,7 +839,7 @@ theorem isAssociatedPoint_cexSheaf_iff (x : PrimeSpectrum (MvPolynomial (Fin 3) 
     associatedPrimes_prod_quotient_eq hI _
   rw [Stacks.LocalCohomology.isAssociatedPoint_tilde_iff,
     Stacks.Depth.isAssociatedPrimeStacks_iff_mem_associatedPrimes]
-  change x.asIdeal ∈ associatedPrimes (MvPolynomial (Fin 3) k)
+  show x.asIdeal ∈ associatedPrimes (MvPolynomial (Fin 3) k)
     (↥(varPrime k {0, 1}).asIdeal × (MvPolynomial (Fin 3) k ⧸ (varPrime k {0, 2}).asIdeal)) ↔ _
   rw [hass]
   exact Iff.rfl
@@ -986,10 +986,10 @@ theorem isLocalizedModule_comp_fst {R A B N : Type*} [CommRing R] [AddCommGroup 
     have hB₂ : ∀ z : B, ((c : R) * t₁ * t₂) • z = ((c : R) * t₁) • ((t₂ : R) • z) := fun z => by
       rw [← mul_smul]
     refine ⟨c * t₁ * t₂, Prod.ext_iff.mpr ⟨?_, ?_⟩⟩
-    · change ((c * t₁ * t₂ : T) : R) • x.1 = ((c * t₁ * t₂ : T) : R) • y.1
+    · show ((c * t₁ * t₂ : T) : R) • x.1 = ((c * t₁ * t₂ : T) : R) • y.1
       push_cast
       rw [hA, hA, hc']
-    · change ((c * t₁ * t₂ : T) : R) • x.2 = ((c * t₁ * t₂ : T) : R) • y.2
+    · show ((c * t₁ * t₂ : T) : R) • x.2 = ((c * t₁ * t₂ : T) : R) • y.2
       push_cast
       rw [hB₁ x.2, ht₁, smul_zero, hB₂ y.2, ht₂, smul_zero]
 

@@ -192,7 +192,7 @@ their coefficient families, since containment of closed subschemes reverses the 
 their sheaves of ideals. -/
 theorem prod_pow_le_prod_pow_of_le {a b : ι → ℕ} (h : ∀ i ∈ s, a i ≤ b i) :
     ∏ i ∈ s, C i ^ b i ≤ ∏ i ∈ s, C i ^ a i :=
-  Finset.prod_le_prod₀ (fun _ _ => bot_le) (fun i hi => pow_le_pow_right_of_le (C i) (h i hi))
+  Finset.prod_le_prod (fun _ _ => bot_le) (fun i hi => pow_le_pow_right_of_le (C i) (h i hi))
 
 /-- Increasing one coefficient by one adds the corresponding component:
 `Σ a'ⱼ Cⱼ = Σ aⱼ Cⱼ + Cᵢ` when `a'ᵢ = aᵢ + 1` and `a'` agrees with `a` elsewhere. -/
@@ -431,8 +431,8 @@ private theorem mul_ne_self_of_isEffectiveCartierDivisor [IsIntegral X] {D Q : X
     rw [← IdealSheafData.stalk_mul, hQeq]
   have hmax : IdealSheafData.stalk D x ≤ IsLocalRing.maximalIdeal (X.presheaf.stalk x) :=
     (IdealSheafData.stalk_le_maximalIdeal_iff_mem_support D x).2 hx
-  have hjac : IsLocalRing.maximalIdeal (X.presheaf.stalk x) ≤ Ring.jacobson (X.presheaf.stalk x) :=
-    (IsLocalRing.ringJacobson_eq_maximalIdeal _).ge
+  have hjac : IsLocalRing.maximalIdeal (X.presheaf.stalk x) ≤ Ideal.jacobson ⊥ := by
+    rw [IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top]
   have hsmul : IdealSheafData.stalk Q x ≤
       IsLocalRing.maximalIdeal (X.presheaf.stalk x) • IdealSheafData.stalk Q x := by
     rw [Ideal.smul_eq_mul]
@@ -441,7 +441,7 @@ private theorem mul_ne_self_of_isEffectiveCartierDivisor [IsIntegral X] {D Q : X
     rw [hspan]
     exact ⟨{f}, by simp⟩
   exact stalk_ne_bot_of_isEffectiveCartierDivisor hQ x
-    (Submodule.eq_bot_of_le_smul_of_le_jacobson _ _ hfg hsmul hjac)
+    (Submodule.eq_bot_of_le_smul_of_le_jacobson_bot _ _ hfg hsmul hjac)
 
 /-- **Distinct components of a decomposition of the special fibre into integral divisors are
 incomparable.**  If `X_k` has reduced structure `Σ Cᵢ`, with every `Cᵢ` an integral effective
@@ -522,11 +522,11 @@ theorem supportSet_nonempty_of_isIntegral_subscheme (D : X.IdealSheafData)
 /-- **The greatest common divisor of a family over a finite set, read on the subtype of that
 set**; the two divide each other. -/
 theorem gcd_coe_sort {ι : Type*} (s : Finset ι) (m : ι → ℕ) :
-    Finset.univ.gcd (fun x : {x // x ∈ s} => m x.val) = s.gcd m :=
+    Finset.univ.gcd (fun x : {x // x ∈ s} => m x.1) = s.gcd m :=
   Nat.dvd_antisymm
     (Finset.dvd_gcd fun i hi =>
-      Finset.gcd_dvd (f := fun x : {x // x ∈ s} => m x.val) (Finset.mem_univ ⟨i, hi⟩))
-    (Finset.dvd_gcd fun x _ => Finset.gcd_dvd x.property)
+      Finset.gcd_dvd (f := fun x : {x // x ∈ s} => m x.1) (Finset.mem_univ ⟨i, hi⟩))
+    (Finset.dvd_gcd fun x _ => Finset.gcd_dvd x.2)
 
 end Radical
 
@@ -588,7 +588,7 @@ theorem fibreSubschemeToSpec_comapCommIso (Z Z' : S.X.IdealSheafData)
     exact comapCommIso_compat Z Z'
   have h4 : p ≫ fibreSubschemeι S Z h = q ≫ fibreSubschemeι S Z' h' :=
     (cancel_mono S.specialFiberι).mp h3
-  change q ≫ (fibreSubschemeι S Z' h' ≫ S.specialFiberToSpec) =
+  show q ≫ (fibreSubschemeι S Z' h' ≫ S.specialFiberToSpec) =
     p ≫ (fibreSubschemeι S Z h ≫ S.specialFiberToSpec)
   rw [← Category.assoc, ← Category.assoc, h4]
 
@@ -975,11 +975,12 @@ the whole space is left exact, so the restriction `Γ(D + C, 𝒪) ⟶ Γ(D, �
 @[sga "7 X 1.13" "partial"]
 theorem injective_inclusion_appTop_of_forall_eq_zero {X : Scheme.{u}}
     (D C : X.IdealSheafData) (hD : IsEffectiveCartierDivisor D)
+    (hDC : IsEffectiveCartierDivisor (D * C)) (hC : IsEffectiveCartierDivisor C)
     (hvanish : ∀ y : Γ((Scheme.Modules.pushforward C.subschemeι).obj
       ((Scheme.Modules.pullback C.subschemeι).obj (negativeTwist D)), ⊤), y = 0)
     (hle : D * C ≤ D) :
     Function.Injective (Scheme.IdealSheafData.inclusion hle).appTop.hom := by
-  obtain ⟨f, hzero, hSE⟩ := addEffectiveCartierDivisor_shortExact D (D * C) C hD hle rfl
+  obtain ⟨f, hzero, hSE⟩ := addEffectiveCartierDivisor_shortExact D (D * C) C hD hDC hC hle rfl
   have hinj : Function.Injective
       ((Scheme.IdealSheafData.closedSubschemeRestriction hle).app ⊤) := by
     intro u v huv
@@ -1048,13 +1049,14 @@ private theorem isFieldFinite_of_le {D E : S.X.IdealSheafData} (hle : E ≤ D)
 /-- Adding a component `B` to an effective Cartier divisor `D`, when `𝒪_X(-D)|_B` has no nonzero
 global section, preserves `IsFieldFinite`. -/
 private theorem isFieldFinite_mul_of_forall_eq_zero {D B : S.X.IdealSheafData}
-    (hD : IsEffectiveCartierDivisor D)
+    (hD : IsEffectiveCartierDivisor D) (hDB : IsEffectiveCartierDivisor (D * B))
+    (hB : IsEffectiveCartierDivisor B)
     (hvanish : ∀ y : Γ((Scheme.Modules.pushforward B.subschemeι).obj
       ((Scheme.Modules.pullback B.subschemeι).obj (negativeTwist D)), ⊤), y = 0)
     (hsfi : S.specialFiberIdeal ≤ D * B) (hff : IsFieldFinite S D) :
     IsFieldFinite S (D * B) :=
   isFieldFinite_of_le S (mul_le_left _ _) hsfi
-    (injective_inclusion_appTop_of_forall_eq_zero D B hD hvanish _) hff
+    (injective_inclusion_appTop_of_forall_eq_zero D B hD hDB hB hvanish _) hff
 
 /-- **The induction behind [Stacks, Tag 0C68]**, at the one geometric input it needs: that at
 every stage short of `Σ (mᵢ/d)Cᵢ` some component `Cᵢ` still to be added carries no nonzero global
@@ -1088,7 +1090,7 @@ private theorem exists_chain_aux
   intro n
   induction n with
   | zero =>
-    rintro a - ha2 hn hff
+    intro a _ ha2 hn hff
     have hfull : ∀ i ∈ s, a i = m i / s.gcd m := fun i hi =>
       le_antisymm (ha2 i hi) (Nat.le_of_sub_eq_zero (Finset.sum_eq_zero_iff.mp hn i hi))
     have heq : (∏ j ∈ s, C j ^ a j) = reducedSpecialFibre s C m :=
@@ -1108,11 +1110,14 @@ private theorem exists_chain_aux
     have hprod : (∏ j ∈ s, C j ^ a' j) = (∏ j ∈ s, C j ^ a j) * C i :=
       prod_pow_succ_at s C hi ha'i fun j _ hj => ha'ne j hj
     have hle : (∏ j ∈ s, C j ^ a j) * C i ≤ ∏ j ∈ s, C j ^ a j := mul_le_left _ _
+    have hcart' : IsEffectiveCartierDivisor ((∏ j ∈ s, C j ^ a j) * C i) :=
+      hprod ▸ hcart a'
     have hsfi' : S.specialFiberIdeal ≤ (∏ j ∈ s, C j ^ a j) * C i :=
       hprod ▸ hsfi_le a' ha2'
     have hff' : IsFieldFinite S (∏ j ∈ s, C j ^ a' j) := by
       rw [hprod]
-      exact isFieldFinite_mul_of_forall_eq_zero S (hcart a) hzero hsfi' hff
+      exact isFieldFinite_mul_of_forall_eq_zero S (hcart a) hcart'
+        (hC i hi) hzero hsfi' hff
     obtain ⟨M, Z, hZ0, hZM, hsteps, hprops⟩ := ih a' ha1' ha2' hsum hff'
     let Z' : ℕ → S.X.IdealSheafData := fun
       | 0 => ∏ j ∈ s, C j ^ a j
@@ -1148,28 +1153,26 @@ private theorem exists_lt_forall_eq_zero_of_radical_eq_prod
   have hdist : ∀ i ∈ s, ∀ j ∈ s, i ≠ j → ¬ (C i).supportSet ⊆ (C j).supportSet :=
     fun _ hi _ hj hij => not_supportSet_subset_of_radical_eq_prod s C S.specialFiberIdeal hC
       (fun l _ => hint l) hred hi hj hij
-  have hgcd : Finset.univ.gcd (fun x : {x // x ∈ s} => m x.val) = s.gcd m := gcd_coe_sort s m
-  have hdec' : S.specialFiberIdeal = ∏ x : {x // x ∈ s}, C x.val ^ m x.val :=
+  have hgcd : Finset.univ.gcd (fun x : {x // x ∈ s} => m x.1) = s.gcd m := gcd_coe_sort s m
+  have hdec' : S.specialFiberIdeal = ∏ x : {x // x ∈ s}, C x.1 ^ m x.1 :=
     hdec.trans (Finset.prod_coe_sort s fun i => C i ^ m i).symm
-  have hred' : S.specialFiberIdeal.radical = ∏ x : {x // x ∈ s}, C x.val :=
+  have hred' : S.specialFiberIdeal.radical = ∏ x : {x // x ∈ s}, C x.1 :=
     hred.trans (Finset.prod_coe_sort s C).symm
   obtain ⟨i₀, hi₀, hi₀lt⟩ := hexists
   obtain ⟨x, hxlt, hxdeg⟩ := exists_componentDegree_negativeTwist_neg S
-    (fun x : {x // x ∈ s} => C x.val) (fun x => hsfi x.val x.property) (fun x =>
-        hC x.val x.property)
-    (fun x => hdim x.val) (fun x => m x.val) (fun x => hm x.val x.property) (fun x => hint x.val)
-    (fun x y hxy => hdist x.val x.property y.val y.property fun e => hxy (Subtype.ext e))
-    hdec' hred' (fun x => a x.val) (fun x => ha1 x.val x.property)
-    (fun x => by simpa only [hgcd] using ha2 x.val x.property)
+    (fun x : {x // x ∈ s} => C x.1) (fun x => hsfi x.1 x.2) (fun x => hC x.1 x.2)
+    (fun x => hdim x.1) (fun x => m x.1) (fun x => hm x.1 x.2) (fun x => hint x.1)
+    (fun x y hxy => hdist x.1 x.2 y.1 y.2 fun e => hxy (Subtype.ext e))
+    hdec' hred' (fun x => a x.1) (fun x => ha1 x.1 x.2)
+    (fun x => by simpa only [hgcd] using ha2 x.1 x.2)
     ⟨⟨i₀, hi₀⟩, by simpa only [hgcd] using hi₀lt⟩
     (∏ j ∈ s, C j ^ a j) (isEffectiveCartierDivisor_prod s C a hC)
     (Finset.prod_coe_sort s fun j => C j ^ a j).symm
   rw [hgcd] at hxlt
-  exact ⟨x.val, x.property, hxlt,
-      forall_eq_zero_of_componentDegree_neg S.k (∏ j ∈ s, C j ^ a j) (C x.val)
+  exact ⟨x.1, x.2, hxlt, forall_eq_zero_of_componentDegree_neg S.k (∏ j ∈ s, C j ^ a j) (C x.1)
     (isEffectiveCartierDivisor_prod s C a hC)
-    (fibreSubschemeToSpec S (C x.val) (hsfi x.val x.property))
-    (isProper_fibreSubschemeToSpec S (C x.val) (hsfi x.val x.property)) (hdim x.val) (hint x.val)
+    (fibreSubschemeToSpec S (C x.1) (hsfi x.1 x.2))
+    (isProper_fibreSubschemeToSpec S (C x.1) (hsfi x.1 x.2)) (hdim x.1) (hint x.1)
     hxdeg⟩
 
 /-- **Stacks Project, Tag 0C68** [Artin–Winters, Lemma 2.6].  In Situation

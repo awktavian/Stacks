@@ -129,14 +129,14 @@ public def baseHom (U : s.base.Opens) :
 /-- The canonical map to the graded section ring lands in degree zero. -/
 public theorem sectionRingBaseMap_mem (U : s.base.Opens) (r : Γ(s.base, U)) :
     s.sectionRingBaseMap U r ∈ s.sectionRingGrading U 0 := by
-  change (sectionRingStructure s).baseMap U r ∈ _
+  show (sectionRingStructure s).baseMap U r ∈ _
   rw [(sectionRingStructure s).baseMap_apply U r]
   exact ⟨_, rfl⟩
 
 /-- The degree-zero identification is the canonical map, read inside the section ring. -/
 public theorem baseHom_apply_coe (U : s.base.Opens) (r : Γ(s.base, U)) :
     ((s.baseHom U) r : s.sectionRing U) = s.sectionRingBaseMap U r := by
-  change (GradedRing.projZeroRingHom' (s.sectionRingGrading U)
+  show (GradedRing.projZeroRingHom' (s.sectionRingGrading U)
     (s.sectionRingBaseMap U r) : s.sectionRing U) = _
   rw [GradedRing.projZeroRingHom'_apply_coe _
     (⟨s.sectionRingBaseMap U r, s.sectionRingBaseMap_mem U r⟩ : s.sectionRingGrading U 0)]
@@ -148,7 +148,7 @@ public theorem baseHom_gradedRestrict {U V : s.base.Opens} (h : U ≤ V) :
   refine CommRingCat.hom_ext (RingHom.ext fun r ↦ Subtype.ext ?_)
   rw [CommRingCat.comp_apply, CommRingCat.comp_apply, baseHom_apply_coe,
     CommRingCat.ofHom_apply]
-  change _ = s.gradedRestrict h ((s.baseHom V) r : s.sectionRing V)
+  show _ = s.gradedRestrict h ((s.baseHom V) r : s.sectionRing V)
   rw [gradedRestrict_apply, baseHom_apply_coe]
   exact ((sectionRingStructure s).restrict_baseMap U V h r).symm
 
@@ -156,15 +156,15 @@ public theorem baseHom_gradedRestrict {U V : s.base.Opens} (h : U ≤ V) :
 
 /-- The family of graded rings of a situation, indexed by the affine opens of the base: the
 grading of `Stacks.RelativeProj.Situation.sectionRing` by its homogeneous summands. -/
-public abbrev chartGrading (U : s.base.affineOpens) : ℕ → AddSubgroup (s.sectionRing U.val) :=
-  s.sectionRingGrading U.val
+public abbrev chartGrading (U : s.base.affineOpens) : ℕ → AddSubgroup (s.sectionRing U.1) :=
+  s.sectionRingGrading U.1
 
 /-- The comparison morphism of charts over affine opens `U ≤ V` commutes with the chart
 morphisms to the base opens and the inclusion `U ⟶ V`. -/
 public theorem map_chartToOpen {U V : s.base.affineOpens} (h : U ≤ V)
     (hirr : (s.chartGrading U)₊ ≤ ((s.chartGrading V)₊).map (s.gradedRestrict h)) :
-    Proj.map (s.gradedRestrict h) hirr ≫ chartToOpen (s.chartGrading) V (s.baseHom V.val) =
-      chartToOpen (s.chartGrading) U (s.baseHom U.val) ≫ s.base.homOfLE h := by
+    Proj.map (s.gradedRestrict h) hirr ≫ chartToOpen (s.chartGrading) V (s.baseHom V.1) =
+      chartToOpen (s.chartGrading) U (s.baseHom U.1) ≫ s.base.homOfLE h := by
   rw [chartToOpen, chartToOpen, Proj.map_toSpecZero_assoc, Category.assoc, Category.assoc,
     isoSpec_inv_homOfLE (isAffineOpen U) (isAffineOpen V) h, ← Spec.map_comp_assoc,
     ← Spec.map_comp_assoc]
@@ -184,16 +184,16 @@ public structure ChartsCartesian : Prop where
     IsOpenImmersion (Proj.map (s.gradedRestrict h) (irrelevant_le h))
   /-- Its image is the preimage of `U`. -/
   opensRange_map : ∀ {U V : s.base.affineOpens} (h : U ≤ V),
-    chartToOpen (s.chartGrading) V (s.baseHom V.val) ⁻¹ᵁ (s.base.homOfLE h).opensRange =
+    chartToOpen (s.chartGrading) V (s.baseHom V.1) ⁻¹ᵁ (s.base.homOfLE h).opensRange =
       (Proj.map (s.gradedRestrict h) (irrelevant_le h)).opensRange
 
 /-- The relative `Proj` gluing datum of a situation satisfying
 `Stacks.RelativeProj.Situation.ChartsCartesian`. -/
 public def data (hs : s.ChartsCartesian) : Data (s.chartGrading) where
-  base U := s.baseHom U.val
+  base U := s.baseHom U.1
   restrict h := s.gradedRestrict h
   irrelevant_le h := hs.irrelevant_le h
-  restrict_id U := s.gradedRestrict_id U.val
+  restrict_id U := s.gradedRestrict_id U.1
   restrict_comp hUV hVW := s.gradedRestrict_comp hUV hVW
   base_restrict h := s.baseHom_gradedRestrict h
   isOpenImmersion_map h := hs.isOpenImmersion_map h
@@ -205,15 +205,15 @@ variable {s} (hs : s.ChartsCartesian)
 `U` is the base change of the chart over `V` along the inclusion `U ⟶ V`. -/
 public theorem ChartsCartesian.isPullback {U V : s.base.affineOpens} (h : U ≤ V) :
     IsPullback (Proj.map (s.gradedRestrict h) (hs.irrelevant_le h))
-      (chartToOpen (s.chartGrading) U (s.baseHom U.val))
-      (chartToOpen (s.chartGrading) V (s.baseHom V.val)) (s.base.homOfLE h) :=
+      (chartToOpen (s.chartGrading) U (s.baseHom U.1))
+      (chartToOpen (s.chartGrading) V (s.baseHom V.1)) (s.base.homOfLE h) :=
   (s.data hs).isPullback h
 
 /-- For every affine open `U` of the base, the chart
 `Proj 𝒜(U)` is the preimage of `U` in the relative `Proj`. -/
 public theorem data_relativeProj_isPullback (U : s.base.affineOpens) :
-    IsPullback (chartToOpen (s.chartGrading) U (s.baseHom U.val))
-      ((s.data hs).chartι U) U.val.ι (s.data hs).toBase :=
+    IsPullback (chartToOpen (s.chartGrading) U (s.baseHom U.1))
+      ((s.data hs).chartι U) U.1.ι (s.data hs).toBase :=
   (s.data hs).isPullback_chartι U
 
 /-- For affine opens `U ≤ V` of the base, the comparison morphism `Proj 𝒜(U) ⟶ Proj 𝒜(V)`

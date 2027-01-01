@@ -198,6 +198,8 @@ universe ringLevel moduleLevel
 
 namespace ModuleInverseLimit
 
+set_option backward.isDefEq.respectTransparency false
+
 private instance prefixComponentModule
     (rings : ℕᵒᵖ ⥤ RingCat.{ringLevel}) (system : PresheafOfModules.{moduleLevel} rings)
     (stage : ℕ) (index : Fin (stage + 1)) :
@@ -311,7 +313,7 @@ private theorem prefixSystem_map_surjective
   refine ⟨fun index => if bound : index.val < target.unop + 1 then
     values ⟨index.val, bound⟩ else 0, ?_⟩
   funext index
-  change (if bound : index.val < target.unop + 1 then values ⟨index.val, bound⟩ else 0) = values
+  show (if bound : index.val < target.unop + 1 then values ⟨index.val, bound⟩ else 0) = values
     index
   simp [index.isLt]
 
@@ -332,7 +334,7 @@ private theorem surjectiveImage_map_surjective
   obtain ⟨representative, represented⟩ := PresheafOfModules.surjective_of_epi quotient target value
   obtain ⟨lift, lifted⟩ := surjective representative
   refine ⟨quotient.app source lift, ?_⟩
-  change targetSystem.map transition (quotient.app source lift) = value
+  show targetSystem.map transition (quotient.app source lift) = value
   rw [← PresheafOfModules.naturality_apply quotient transition lift]
   exact (congrArg (quotient.app target) lifted).trans represented
 

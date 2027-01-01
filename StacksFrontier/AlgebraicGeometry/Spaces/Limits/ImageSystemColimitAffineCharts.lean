@@ -26,9 +26,6 @@ maps whose colimit is the image of `𝒩` in `ℳ`.
 * [Stacks Project, Tag 0GV1](https://stacks.math.columbia.edu/tag/0GV1)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -39,6 +36,8 @@ namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {hF : IsAlgebraicSpace B S hS F}
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 /-- **A cocone of quasi-coherent subobjects of a filtered colimit, whose legs are epimorphisms
 onto a subobject of the colimit, is a colimit.**  Let `c` be a colimit cocone of a filtered
@@ -144,7 +143,7 @@ theorem exists_imageSystem_isColimit {K : Type u} [SmallCategory K] [IsFiltered 
         { app := fun k => image.map (sqc k)
           naturality := fun k l f => by
             rw [← cancel_epi (factorThruImage (β.app k))]
-            change factorThruImage (β.app k) ≫
+            show factorThruImage (β.app k) ≫
                 image.map (imageSq _ _ (Φ.map f) (imageSystem_comm β f)) ≫
                 image.map (sqc l) = factorThruImage (β.app k) ≫ image.map (sqc k) ≫ 𝟙 _
             rw [Category.comp_id, ← Category.assoc, factorThruImage_imageSq]

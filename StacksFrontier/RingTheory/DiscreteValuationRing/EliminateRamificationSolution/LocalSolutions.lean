@@ -120,27 +120,6 @@ theorem exists_isLocalization_fractionRing_atPrime_integralClosure
   have : IsScalarTower C T F := IsScalarTower.of_algebraMap_eq fun c => (f.commutes c).symm
   exact ⟨inferInstance, fun x => f.commutes x, IsLocalization.commutes T Cq F M q.primeCompl⟩
 
-/-- The integral closure of `Base` in the fraction field `Ambient` of a one-dimensional Noetherian
-domain `D` integral over `Base` is a Dedekind domain: it is the integral closure of `D`, a
-Dedekind domain by Krull–Akizuki. -/
-private theorem integralClosure_isDedekind_of_isFractionRing
-    (Base D Ambient : Type*) [CommRing Base] [CommRing D] [IsDomain D] [IsNoetherianRing D]
-    [Ring.DimensionLEOne D] [Field Ambient] [Algebra Base D] [Algebra D Ambient]
-    [Algebra Base Ambient] [IsScalarTower Base D Ambient] [Algebra.IsIntegral Base D]
-    [IsFractionRing D Ambient] :
-    IsDedekindDomain (integralClosure Base Ambient) := by
-  have : IsDedekindDomain (integralClosure D Ambient) :=
-    (IsIntegralClosure.isDedekindDomain_and_comap_surjective_and_quasiFinite
-      D Ambient Ambient (integralClosure D Ambient)).1
-  have closuresEqual : (integralClosure Base Ambient).toSubring =
-      (integralClosure D Ambient).toSubring := by
-    ext element
-    exact ⟨fun integral => integral.tower_top,
-      fun integral => isIntegral_trans (R := Base) element integral⟩
-  change IsDedekindDomain ↥(integralClosure Base Ambient).toSubring
-  rw [closuresEqual]
-  infer_instance
-
 /-- The integral closure of `Base` in a field which is the fraction field of the image of a
 Noetherian integral `Base`-algebra of dimension at most one is a Dedekind domain. -/
 private theorem integralClosure_isDedekind_of_fractionRing_range
@@ -165,7 +144,17 @@ private theorem integralClosure_isDedekind_of_fractionRing_range
     ⟨fun nonzero prime => prime.isMaximal_of_ne_bot nonzero⟩
   have : Algebra.IsIntegral Base image :=
     Algebra.IsIntegral.of_surjective comparison.rangeRestrict comparison.rangeRestrict_surjective
-  exact integralClosure_isDedekind_of_isFractionRing Base image Ambient
+  have dedekind := IsIntegralClosure.isDedekindDomain_and_comap_surjective_and_quasiFinite
+    image Ambient Ambient (integralClosure image Ambient)
+  have : IsDedekindDomain (integralClosure image Ambient) := dedekind.1
+  have closuresEqual : (integralClosure Base Ambient).toSubring =
+      (integralClosure image Ambient).toSubring := by
+    ext element
+    exact ⟨fun integral => integral.tower_top,
+      fun integral => isIntegral_trans (R := Base) element integral⟩
+  show IsDedekindDomain ↥(integralClosure Base Ambient).toSubring
+  rw [closuresEqual]
+  infer_instance
 
 /-- An element of a finite product is integral iff each component is integral. -/
 private theorem integral_pi_iff_of_finite
@@ -182,7 +171,7 @@ private theorem integral_pi_iff_of_finite
     refine ⟨polynomial, monic, ?_⟩
     have equality := congrFun vanishing index
     change (polynomial.aeval element) index = 0 at equality
-    change polynomial.aeval (element index) = 0
+    show polynomial.aeval (element index) = 0
     simpa only [Polynomial.aeval_pi_apply₂] using equality
   · intro integral
     choose polynomial monic vanishing using integral
@@ -190,7 +179,7 @@ private theorem integral_pi_iff_of_finite
       Polynomial.monic_prod_of_monic _ _ (fun index _ => monic index), ?_⟩
     apply funext
     intro index
-    change ((∏ component, polynomial component).aeval element) index = 0
+    show ((∏ component, polynomial component).aeval element) index = 0
     rw [Polynomial.aeval_pi_apply₂]
     simp only [map_prod]
     exact Finset.prod_eq_zero (Finset.mem_univ index) (vanishing index)
@@ -288,11 +277,11 @@ private theorem ne_bot_of_isMaximal_of_isIntegral_dvr
     [CommRing S] [Algebra R S] [Algebra.IsIntegral R S] [FaithfulSMul R S]
     (q : Ideal S) [q.IsMaximal] : q ≠ ⊥ := by
   have hc : q.comap (algebraMap R S) = maximalIdeal R :=
-    IsLocalRing.eq_maximalIdeal (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := R) q)
+    IsLocalRing.eq_maximalIdeal (Ideal.isMaximal_comap_of_isIntegral_of_isMaximal q)
   intro hq
   apply IsDiscreteValuationRing.not_a_field R
   rw [← hc, hq]
-  change RingHom.ker (algebraMap R S) = ⊥
+  show RingHom.ker (algebraMap R S) = ⊥
   exact (RingHom.injective_iff_ker_eq_bot _).mp (FaithfulSMul.algebraMap_injective R S)
 
 /-- Every maximal localization of a Noetherian integral closure of a discrete valuation ring is a
@@ -359,7 +348,7 @@ theorem isDiscreteValuationRing_integralClosure_localization
   let e₁ := Localization.localRingEquiv q (r.asIdeal.comap (Pi.evalRingHom C m)) e (by
     rw [heq]
     ext x
-    change x ∈ q ↔ e.symm (e x) ∈ q
+    show x ∈ q ↔ e.symm (e x) ∈ q
     rw [e.symm_apply_apply])
   let e₂ := RingEquiv.ofBijective (Localization.AtPrime.mapPiEvalRingHom r.asIdeal)
     (Localization.AtPrime.mapPiEvalRingHom_bijective r.asIdeal)
@@ -380,7 +369,7 @@ theorem comap_eq_maximalIdeal_of_integral_tower
     (q : Ideal C) [q.IsMaximal] :
     q.comap (algebraMap R C) = maximalIdeal R := by
   have hB : q.comap (algebraMap B C) = maximalIdeal B :=
-    IsLocalRing.eq_maximalIdeal (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := B) q)
+    IsLocalRing.eq_maximalIdeal (Ideal.isMaximal_comap_of_isIntegral_of_isMaximal q)
   have hA : q.comap (algebraMap A C) = maximalIdeal A := by
     rw [IsScalarTower.algebraMap_eq A B C, ← Ideal.comap_comap, hB,
       IsLocalRing.maximalIdeal_comap]
@@ -399,9 +388,9 @@ theorem isLocalHom_localization_of_comap_eq_maximalIdeal
     (q : Ideal C) [q.IsPrime]
     (hq : q.comap (algebraMap R C) = maximalIdeal R) :
     IsLocalHom (algebraMap R (Localization.AtPrime q)) := by
-  apply ((IsLocalRing.local_hom_tfae _).out 5 1).mp
+  apply ((IsLocalRing.local_hom_TFAE _).out 5 1).mp
   rw [IsScalarTower.algebraMap_eq R C (Localization.AtPrime q), ← Ideal.comap_comap]
-  change (Ideal.under C (maximalIdeal (Localization.AtPrime q))).comap (algebraMap R C) = _
+  show (Ideal.under C (maximalIdeal (Localization.AtPrime q))).comap (algebraMap R C) = _
   rw [IsLocalization.AtPrime.under_maximalIdeal (Localization.AtPrime q) q, hq]
 
 /-- The base acts faithfully on every prime localization of its integral closure in a field
@@ -430,10 +419,8 @@ theorem faithfulSMul_of_isIntegral_tower
     [Algebra R S] [IsScalarTower A R S] : FaithfulSMul R S := by
   apply (faithfulSMul_iff_algebraMap_injective R S).mpr
   apply (RingHom.injective_iff_ker_eq_bot _).mpr
-  apply Ideal.eq_bot_of_under_eq_bot (R := A)
-  rw [RingHom.ker_eq_comap_bot]
-  change Ideal.comap _ (Ideal.comap _ ⊥) = ⊥
-  rw [Ideal.comap_comap, ← IsScalarTower.algebraMap_eq A R S]
+  apply Ideal.eq_bot_of_comap_eq_bot (R := A)
+  rw [RingHom.ker_eq_comap_bot, Ideal.comap_comap, ← IsScalarTower.algebraMap_eq A R S]
   exact Ideal.comap_bot_of_injective _ (FaithfulSMul.algebraMap_injective A S)
 
 /-- Finite generation of a residue map is invariant under equality of the source prime. -/
@@ -464,13 +451,13 @@ theorem essFiniteType_residueField_of_localization
   apply RingHom.ext
   intro x
   obtain ⟨a, rfl⟩ := residue_surjective (R := R) x
-  change (ResidueField.map (algebraMap R (Localization.AtPrime q))) (residue R a) =
+  show (ResidueField.map (algebraMap R (Localization.AtPrime q))) (residue R a) =
     g (algebraMap (ResidueField R) (maximalIdeal R).ResidueField (residue R a))
   rw [ResidueField.map_residue]
-  change residue (Localization.AtPrime q) (algebraMap R (Localization.AtPrime q) a) =
+  show residue (Localization.AtPrime q) (algebraMap R (Localization.AtPrime q) a) =
     g (algebraMap R (maximalIdeal R).ResidueField a)
   rw [Ideal.ResidueField.map_algebraMap]
-  change residue (Localization.AtPrime q) (algebraMap R (Localization.AtPrime q) a) =
+  show residue (Localization.AtPrime q) (algebraMap R (Localization.AtPrime q) a) =
     residue (Localization.AtPrime q)
       (algebraMap S (Localization.AtPrime q) (algebraMap R S a))
   rw [IsScalarTower.algebraMap_apply R S (Localization.AtPrime q)]
@@ -532,7 +519,7 @@ private theorem exists_finite_common_solution
   have : IsScalarTower K (F i) E :=
     IsScalarTower.of_algebraMap_eq' (emb i).comp_algebraMap.symm
   have : IsScalarTower A (F i) E := IsScalarTower.of_algebraMap_eq fun a => by
-    change algebraMap K E (algebraMap A K a) = emb i (algebraMap A (F i) a)
+    show algebraMap K E (algebraMap A K a) = emb i (algebraMap A (F i) a)
     rw [IsScalarTower.algebraMap_apply A K (F i), AlgHom.commutes]
   have : Module.Finite (F i) E := Module.Finite.of_restrictScalars_finite K (F i) E
   exact IsDiscreteValuationRing.exists_isSolution_of_tower A (B i) K (L i) (F i) E (hsol i)

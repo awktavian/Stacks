@@ -82,13 +82,11 @@ not use that `f` is separated.
 * [Stacks Project, Tag 03EL](https://stacks.math.columbia.edu/tag/03EL)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -115,24 +113,24 @@ def isoOfIsColimitCofanFinOne {C : Type*} [Category C] {X Y : C} (ι : Fin 1 →
 /-- **An invertible module on an algebraic space is locally trivial on the small étale site**:
 it is finite locally free of rank one (Stacks 0B8Q). -/
 theorem isLocallyTrivialOnSite_of_isInvertible (Z : AlgebraicSpaces B S hS)
-    (N : Modules.{u, u} B S hS Z.obj Z.property)
+    (N : Modules.{u, u} B S hS Z.1 Z.2)
     (hN : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS Z)
       (structureRingSheaf B S hS Z).property N) :
     Stacks.SheafOfModules.TensorLocalProperties.IsLocallyTrivialOnSite
-      (structureSheaf B S hS Z.obj Z.property) N := by
+      (structureSheaf B S hS Z.1 Z.2) N := by
   intro U
   obtain ⟨I, V, f, hf, hV⟩ := isFiniteLocallyFreeOfRank_one_of_isInvertible B S hS Z N hN U
   exact ⟨I, V, f, hf, fun i ↦ ⟨(isoOfIsColimitCofanFinOne _ (hV i).choose_spec.some).symm⟩⟩
 
 namespace QuotSituation
 
-variable (D : QuotSituation B S hS) (L : Modules.{u, u} B S hS D.X.obj D.X.property)
-  [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.obj)
+variable (D : QuotSituation B S hS) (L : Modules.{u, u} B S hS D.X.1 D.X.2)
+  [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.1)
     ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).property L]
+      (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).property L]
 
 /-- The module `F ⊗ L` of the twisted situation. -/
-abbrev tensorInvertibleModule : Modules.{u, u} B S hS D.X.obj D.X.property :=
+abbrev tensorInvertibleModule : Modules.{u, u} B S hS D.X.1 D.X.2 :=
   ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
     (smallEtaleRingedTopos B S hS D.X).O).obj D.F).obj L
 
@@ -142,7 +140,7 @@ theorem isQuasicoherentOnSite_tensorInvertibleModule :
     (D.tensorInvertibleModule L).IsQuasicoherentOnSite :=
   open Stacks.SheafOfModules.TensorLocalProperties in
   (isQuasicoherentOnSite_tensor_iff_of_isLocallyTrivialOnSite
-    (structureSheaf B S hS D.X.obj D.X.property) D.F L
+    (structureSheaf B S hS D.X.1 D.X.2) D.F L
     (isLocallyTrivialOnSite_of_isInvertible D.X L
       (Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ _ hL))).2 D.quasicoherent
 
@@ -158,7 +156,7 @@ def tensorInvertible : QuotSituation B S hS where
 
 /-- The pullback `L_T` of `L` to `X_T`. -/
 abbrev baseChangeInvertible (T : SchemesOver D.Y) :
-    Modules.{u, u} B S hS (D.space T).obj (D.space T).property :=
+    Modules.{u, u} B S hS (D.space T).1 (D.space T).2 :=
   (modulePullback B S hS (D.sourceProjection T)).obj L
 
 /-- Tensoring by `L_T` on the modules of `X_T`. -/
@@ -174,9 +172,9 @@ abbrev tensorComparison (T : SchemesOver D.Y) :=
 include hL in
 /-- The pullback `L_T` is invertible. -/
 theorem isInvertible_baseChangeInvertible (T : SchemesOver D.Y) :
-    Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS (D.space T).obj)
+    Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS (D.space T).1)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS (D.space T).obj (D.space T).property).O)).property
+        (smallEtaleRingedSite B S hS (D.space T).1 (D.space T).2).O)).property
       (D.baseChangeInvertible L T) :=
   isInvertible_modulePullback B S hS (D.sourceProjection T) L
 
@@ -185,15 +183,14 @@ include hL in
 theorem isEquivalence_tensorBaseChange (T : SchemesOver D.Y) :
     (D.tensorBaseChange L T).IsEquivalence :=
   @Stacks.SheafOfModules.isEquivalence_tensorRightFunctor_of_stacksIsInvertible.{u, u + 1, u}
-    (smallEtaleRingedSite B S hS (D.space T).obj (D.space T).property).C _
-    (smallEtaleRingedSite B S hS (D.space T).obj (D.space T).property).J
-    (structurePresheaf B S hS (D.space T).obj)
+    (smallEtaleRingedSite B S hS (D.space T).1 (D.space T).2).C _
+    (smallEtaleRingedSite B S hS (D.space T).1 (D.space T).2).J
+    (structurePresheaf B S hS (D.space T).1)
     ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS (D.space T).obj (D.space T).property).O)).property
-    (inferInstanceAs ((SmallEtale.topology B S hS (D.space T).obj).WEqualsLocallyBijective
+      (smallEtaleRingedSite B S hS (D.space T).1 (D.space T).2).O)).property
+    (inferInstanceAs ((SmallEtale.topology B S hS (D.space T).1).WEqualsLocallyBijective
       AddCommGrpCat.{u}))
-    (inferInstanceAs
-        (HasWeakSheafify (SmallEtale.topology B S hS (D.space T).obj) AddCommGrpCat.{u}))
+    (inferInstanceAs (HasWeakSheafify (SmallEtale.topology B S hS (D.space T).1) AddCommGrpCat.{u}))
     (D.baseChangeInvertible L T) (D.isInvertible_baseChangeInvertible L T)
 
 include hL in
@@ -222,7 +219,7 @@ theorem baseChangeComparison_eq_pullbackModulesCompIso {T' T : SchemesOver D.Y} 
           (smallEtaleCompPushforwardIso B S hS (D.relativeMap h) (D.sourceProjection T))
           (fSharpSetComp_smallEtaleCompPushforwardIso B S hS (D.relativeMap h)
             (D.sourceProjection T)) := by
-  change modulePullbackTriangle B S hS (baseChangeMap_comp_projection D.f h) = _
+  show modulePullbackTriangle B S hS (baseChangeMap_comp_projection D.f h) = _
   rw [modulePullbackTriangle_eq, modulePullbackCompIso_eq_pullbackModulesCompIso]
   rfl
 
@@ -243,7 +240,7 @@ theorem tensorQuotient_quotientPullback {T' T : SchemesOver D.Y} (h : T' ⟶ T)
     (fSharpSetComp_smallEtaleCompPushforwardIso B S hS (D.relativeMap h) (D.sourceProjection T))
     D.F L K (D.preservesEpimorphisms_tensorBaseChange L T)
     (modulePullback_preservesEpimorphisms (D.relativeMap h))
-  change Functor.conjSubobject (D.baseChangeComparison h) (D.tensorQuotient L T K) =
+  show Functor.conjSubobject (D.baseChangeComparison h) (D.tensorQuotient L T K) =
     Functor.conjSubobject (D.tensorComparison L T')
       (Functor.conjSubobject (D.baseChangeComparison h) K)
   rw [baseChangeComparison_eq_pullbackModulesCompIso]
@@ -262,20 +259,20 @@ include hL in
 on `X_T` and a module `Q'` isomorphic to `Q ⊗ L_T`: `Q'` is quasi-coherent, flat over `T`, of
 finite presentation and with support proper over `T` exactly when `Q` is. -/
 theorem conditions_tensorBaseChange_iff (T : SchemesOver D.Y)
-    (Q Q' : Modules.{u, u} B S hS (D.space T).obj (D.space T).property)
+    (Q Q' : Modules.{u, u} B S hS (D.space T).1 (D.space T).2)
     (e : Q' ≅ (D.tensorBaseChange L T).obj Q) :
-    ((Q'.IsQuasicoherentOnSite ∧ IsFlatOver B S hS (D.space T).property (D.projection T).hom Q') ∧
+    ((Q'.IsQuasicoherentOnSite ∧ IsFlatOver B S hS (D.space T).2 (D.projection T).hom Q') ∧
         Q'.IsFinitePresentationOnSite) ∧ D.IsProperlySupportedOver T Q' ↔
-      ((Q.IsQuasicoherentOnSite ∧ IsFlatOver B S hS (D.space T).property (D.projection T).hom Q) ∧
+      ((Q.IsQuasicoherentOnSite ∧ IsFlatOver B S hS (D.space T).2 (D.projection T).hom Q) ∧
         Q.IsFinitePresentationOnSite) ∧ D.IsProperlySupportedOver T Q := by
   have hN := isLocallyTrivialOnSite_of_isInvertible (D.space T) (D.baseChangeInvertible L T)
     (D.isInvertible_baseChangeInvertible' L T)
   open Stacks.SheafOfModules.TensorLocalProperties in
   have hqcT := isQuasicoherentOnSite_tensor_iff_of_isLocallyTrivialOnSite
-    (structureSheaf B S hS (D.space T).obj (D.space T).property) Q _ hN
+    (structureSheaf B S hS (D.space T).1 (D.space T).2) Q _ hN
   open Stacks.SheafOfModules.TensorLocalProperties in
   have hfpT := isFinitePresentationOnSite_tensor_iff_of_isLocallyTrivialOnSite
-    (structureSheaf B S hS (D.space T).obj (D.space T).property) Q _ hN
+    (structureSheaf B S hS (D.space T).1 (D.space T).2) Q _ hN
   have hqc : Q'.IsQuasicoherentOnSite ↔ Q.IsQuasicoherentOnSite :=
     ⟨fun h ↦ hqcT.1 (SheafOfModules.IsQuasicoherentOnSite.of_iso e h),
       fun h ↦ SheafOfModules.IsQuasicoherentOnSite.of_iso e.symm (hqcT.2 h)⟩
@@ -285,14 +282,14 @@ theorem conditions_tensorBaseChange_iff (T : SchemesOver D.Y)
   have hsupp := supportOfSheaf_tensor_invertible B S hS (D.space T) Q (D.baseChangeInvertible L T)
     (D.isInvertible_baseChangeInvertible L T)
   have hsupp' : D.IsProperlySupportedOver T Q' ↔ D.IsProperlySupportedOver T Q :=
-    ⟨fun h ↦ hasProperSupport_congr_support (D.space T).property _ _ _ hsupp
+    ⟨fun h ↦ hasProperSupport_congr_support (D.space T).2 _ _ _ hsupp
         (D.isProperlySupportedOver_of_iso e h),
       fun h ↦ D.isProperlySupportedOver_of_iso e.symm
-        (hasProperSupport_congr_support (D.space T).property _ _ _ hsupp.symm h)⟩
+        (hasProperSupport_congr_support (D.space T).2 _ _ _ hsupp.symm h)⟩
   have hflat (h : Q.IsQuasicoherentOnSite) :
-      IsFlatOver B S hS (D.space T).property (D.projection T).hom Q' ↔
-        IsFlatOver B S hS (D.space T).property (D.projection T).hom Q :=
-    (isFlatOver_iff_of_iso B S hS (D.space T).property (D.projection T).hom e).trans
+      IsFlatOver B S hS (D.space T).2 (D.projection T).hom Q' ↔
+        IsFlatOver B S hS (D.space T).2 (D.projection T).hom Q :=
+    (isFlatOver_iff_of_iso B S hS (D.space T).2 (D.projection T).hom e).trans
       (isFlatOver_tensor_invertible_iff B S hS (D.space T) (D.projection T) Q
         (D.baseChangeInvertible L T) (D.isInvertible_baseChangeInvertible L T) h (hqcT.2 h))
   constructor
@@ -332,7 +329,7 @@ theorem tensorQuotient_bijective (T : SchemesOver D.Y) :
 `Quot_{F/X/B}(T) ⟶ Quot_{F ⊗ L/X/B}(T)`. -/
 def tensorQuotFunctorObj (T : SchemesOver D.Y) (K : D.properlySupportedQuotients T) :
     (D.tensorInvertible L).properlySupportedQuotients T :=
-  ⟨D.tensorQuotient L T K.val, (D.tensorQuotient_mem_iff L T K.val).2 K.property⟩
+  ⟨D.tensorQuotient L T K.1, (D.tensorQuotient_mem_iff L T K.1).2 K.2⟩
 
 include hL in
 /-- Twisting is a bijection `Quot_{F/X/B}(T) ⟶ Quot_{F ⊗ L/X/B}(T)`. -/
@@ -340,8 +337,8 @@ theorem tensorQuotFunctorObj_bijective (T : SchemesOver D.Y) :
     Function.Bijective (D.tensorQuotFunctorObj L T) := by
   refine ⟨fun K₁ K₂ h ↦
     Subtype.ext ((D.tensorQuotient_bijective L T).1 (congrArg Subtype.val h)), fun K' ↦ ?_⟩
-  obtain ⟨K, hK⟩ := (D.tensorQuotient_bijective L T).2 K'.val
-  exact ⟨⟨K, (D.tensorQuotient_mem_iff L T K).1 (hK ▸ K'.property)⟩, Subtype.ext hK⟩
+  obtain ⟨K, hK⟩ := (D.tensorQuotient_bijective L T).2 K'.1
+  exact ⟨⟨K, (D.tensorQuotient_mem_iff L T K).1 (hK ▸ K'.2)⟩, Subtype.ext hK⟩
 
 /-- **Stacks 0DP7, the isomorphism.**  Tensoring with an invertible module `L` is an isomorphism
 of Quot functors `Quot_{F/X/B} ≅ Quot_{F ⊗ L/X/B}`: a quotient `F_T ⟶ Q` goes to
@@ -352,14 +349,13 @@ def quotFunctorTensorInvertibleIso : D.quotFunctor ≅ (D.tensorInvertible L).qu
     (fun {T T'} g ↦ by
       apply ConcreteCategory.hom_ext
       intro x
-      exact Subtype.ext (D.tensorQuotient_quotientPullback L g.unop x.val).symm)
+      exact Subtype.ext (D.tensorQuotient_quotientPullback L g.unop x.1).symm)
 
 /-- The twisting isomorphism of Quot functors sends a quotient to its twisted quotient. -/
 @[simp]
 theorem quotFunctorTensorInvertibleIso_hom_app_coe (T : SchemesOver D.Y)
     (K : D.quotFunctor.obj (Opposite.op T)) :
-    ((D.quotFunctorTensorInvertibleIso L).hom.app (Opposite.op T)
-        K).val = D.tensorQuotient L T K.val :=
+    ((D.quotFunctorTensorInvertibleIso L).hom.app (Opposite.op T) K).1 = D.tensorQuotient L T K.1 :=
   rfl
 
 /-- The twisting operation on quotients over a scheme of the site. -/
@@ -466,16 +462,16 @@ theorem twistedEuler_tensorQuotient {T : SchemesOver D.Y} (K : Subobject (D.base
     (hK : K ∈ D.properlySupportedQuotients T)
     (t : (D.cohObject T K hK).testScheme) (n : ℤ) :
     letI : Stacks.SheafOfModules.IsInvertible
-        (structurePresheaf B S hS D.toCoherentSituation.X.obj)
+        (structurePresheaf B S hS D.toCoherentSituation.X.1)
         ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-          D.toCoherentSituation.X.obj D.toCoherentSituation.X.property).O)).property L := hL
+          D.toCoherentSituation.X.1 D.toCoherentSituation.X.2).O)).property L := hL
     CoherentObject.twistedEuler L
         (D.tensorCohObject L (D.tensorQuotient L T K) ((D.tensorQuotient_mem_iff L T K).2 hK)) t n =
       CoherentObject.twistedEuler L (D.cohObject T K hK) t (n + 1) :=
   let : Stacks.SheafOfModules.IsInvertible
-      (structurePresheaf B S hS D.toCoherentSituation.X.obj)
+      (structurePresheaf B S hS D.toCoherentSituation.X.1)
       ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-        D.toCoherentSituation.X.obj D.toCoherentSituation.X.property).O)).property L := hL
+        D.toCoherentSituation.X.1 D.toCoherentSituation.X.2).O)).property L := hL
   CoherentObject.twistedEuler_mk_tensor (D := D.toCoherentSituation) L T
     (D.quotientModule T K) ((D.tensorInvertible L).quotientModule T (D.tensorQuotient L T K))
     _ _ _ _ _ _ _ _ (D.tensorQuotientModuleIso L T K) t n
@@ -488,9 +484,9 @@ has Hilbert polynomial `P`. -/
 theorem hasHilbertPolynomial_tensorCohObject_iff (P : ℤ → ℤ) {T : SchemesOver D.Y}
     (K : Subobject (D.baseChangeModule T)) (hK : K ∈ D.properlySupportedQuotients T) :
     letI : Stacks.SheafOfModules.IsInvertible
-        (structurePresheaf B S hS D.toCoherentSituation.X.obj)
+        (structurePresheaf B S hS D.toCoherentSituation.X.1)
         ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-          D.toCoherentSituation.X.obj D.toCoherentSituation.X.property).O)).property L := hL
+          D.toCoherentSituation.X.1 D.toCoherentSituation.X.2).O)).property L := hL
     CoherentObject.HasHilbertPolynomial L (fun n ↦ P (n + 1))
         (D.tensorCohObject L (D.tensorQuotient L T K) ((D.tensorQuotient_mem_iff L T K).2 hK)) ↔
       CoherentObject.HasHilbertPolynomial L P (D.cohObject T K hK) :=
@@ -507,14 +503,14 @@ that of `x` has Hilbert polynomial `P`.  So the isomorphism carries `Quot^P_{F/X
 theorem hasHilbertPolynomial_quotSitePresheafTensorInvertibleIso_iff (P : ℤ → ℤ)
     {T : (BigFppfOver B S hS)ᵒᵖ} (x : D.quotSitePresheaf.obj T) :
     letI : Stacks.SheafOfModules.IsInvertible
-        (structurePresheaf B S hS (D.tensorInvertible L).toCoherentSituation.X.obj)
+        (structurePresheaf B S hS (D.tensorInvertible L).toCoherentSituation.X.1)
         ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-          (D.tensorInvertible L).toCoherentSituation.X.obj
-          (D.tensorInvertible L).toCoherentSituation.X.property).O)).property L := hL
+          (D.tensorInvertible L).toCoherentSituation.X.1
+          (D.tensorInvertible L).toCoherentSituation.X.2).O)).property L := hL
     letI : Stacks.SheafOfModules.IsInvertible
-        (structurePresheaf B S hS D.toCoherentSituation.X.obj)
+        (structurePresheaf B S hS D.toCoherentSituation.X.1)
         ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-          D.toCoherentSituation.X.obj D.toCoherentSituation.X.property).O)).property L := hL
+          D.toCoherentSituation.X.1 D.toCoherentSituation.X.2).O)).property L := hL
     ((D.quotSitePresheafTensorInvertibleIso L).hom.app T x).cohObject.HasHilbertPolynomial L
         (fun n ↦ P (n + 1)) ↔
       x.cohObject.HasHilbertPolynomial L P :=
@@ -564,14 +560,14 @@ theorem quotSitePresheafTensorInvertibleIso_spec :
             (D.baseChangeInvertible L _))) ∧
       ∀ (P : ℤ → ℤ) {T : (BigFppfOver B S hS)ᵒᵖ} (x : D.quotSitePresheaf.obj T),
         letI : Stacks.SheafOfModules.IsInvertible
-            (structurePresheaf B S hS (D.tensorInvertible L).toCoherentSituation.X.obj)
+            (structurePresheaf B S hS (D.tensorInvertible L).toCoherentSituation.X.1)
             ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-              (D.tensorInvertible L).toCoherentSituation.X.obj
-              (D.tensorInvertible L).toCoherentSituation.X.property).O)).property L := hL
+              (D.tensorInvertible L).toCoherentSituation.X.1
+              (D.tensorInvertible L).toCoherentSituation.X.2).O)).property L := hL
         letI : Stacks.SheafOfModules.IsInvertible
-            (structurePresheaf B S hS D.toCoherentSituation.X.obj)
+            (structurePresheaf B S hS D.toCoherentSituation.X.1)
             ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-              D.toCoherentSituation.X.obj D.toCoherentSituation.X.property).O)).property L := hL
+              D.toCoherentSituation.X.1 D.toCoherentSituation.X.2).O)).property L := hL
         (((D.quotSitePresheafTensorInvertibleIso L).hom.app T x).cohObject.HasHilbertPolynomial L
             (fun n ↦ P (n + 1)) ↔
           x.cohObject.HasHilbertPolynomial L P) :=

@@ -53,13 +53,10 @@ to the chart `V ×_W W' ⊆ X ×_S S'` is `S'`-perfect. -/
 theorem isPerfectRelativeTo_pullbackAffineChart
     (K : DerivedCategory (OXMod.{u, u} X.toRingedSpace))
     (hK : (f.resLE W V hVW).IsPerfectRelativeTo
-      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
-        (RingedSpace.inverseImage W.toScheme.toRingedSpace (f.resLE W V hVW).base))
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
       ((derivedPullback V.ι.toLRSHom.toShHom).obj K)) :
     (pullbackAffineChart f g hVW hW'W ≫ pullback.snd f g).IsPerfectRelativeTo
-      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
-        (RingedSpace.inverseImage S'.toRingedSpace
-          (pullbackAffineChart f g hVW hW'W ≫ pullback.snd f g).base))
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
       ((derivedPullback (pullbackAffineChart f g hVW hW'W).toLRSHom.toShHom).obj
         ((derivedPullback (pullback.fst f g).toLRSHom.toShHom).obj K)) := by
   have : IsAffine W.toScheme := hW
@@ -75,6 +72,7 @@ theorem isPerfectRelativeTo_pullbackAffineChart
       (pullback.lift_fst _ _ _)).app K).symm
 
 omit [Flat f] [LocallyOfFinitePresentation f] in
+include hW hV hW' in
 /-- The chart `V ×_W W' ⟶ X ×_S S'` contains every point lying over `V` and `W'`. -/
 theorem mem_range_pullbackAffineChart (x : ↥(pullback f g)) (hx₁ : pullback.fst f g x ∈ V)
     (hx₂ : pullback.snd f g x ∈ W') :
@@ -91,14 +89,14 @@ theorem exists_mem_range_pullbackAffineChart (x : ↥(pullback f g)) :
   obtain ⟨-, ⟨W, hW, rfl⟩, hxW, -⟩ := (Scheme.isBasis_affineOpens S).exists_subset_of_mem_open
     (Set.mem_univ (f (pullback.fst f g x))) isOpen_univ
   obtain ⟨-, ⟨V, hV, rfl⟩, hxV, hVW⟩ := (Scheme.isBasis_affineOpens X).exists_subset_of_mem_open
-    (show pullback.fst f g x ∈ (f ⁻¹ᵁ W : X.Opens) from hxW) (f ⁻¹ᵁ W).is_open'
+    (show pullback.fst f g x ∈ (f ⁻¹ᵁ W : X.Opens) from hxW) (f ⁻¹ᵁ W).2
   have hgx : g (pullback.snd f g x) ∈ W := by
     rwa [← Scheme.Hom.comp_apply, ← pullback.condition, Scheme.Hom.comp_apply]
   obtain ⟨-, ⟨W', hW', rfl⟩, hxW', hW'W⟩ :=
     (Scheme.isBasis_affineOpens S').exists_subset_of_mem_open
-      (show pullback.snd f g x ∈ (g ⁻¹ᵁ W : S'.Opens) from hgx) (g ⁻¹ᵁ W).is_open'
+      (show pullback.snd f g x ∈ (g ⁻¹ᵁ W : S'.Opens) from hgx) (g ⁻¹ᵁ W).2
   exact ⟨W, hW, V, hV, hVW, W', hW', hW'W,
-    mem_range_pullbackAffineChart f g hVW hW'W x hxV hxW'⟩
+    mem_range_pullbackAffineChart f g hW hV hVW hW' hW'W x hxV hxW'⟩
 
 end Local
 
@@ -113,11 +111,9 @@ the affine charts `V ×_W W'`, where the statement is Stacks 0DHW. -/
 theorem isPerfectRelativeTo_derivedPullback_pullbackFst {X S S' : Scheme.{u}} (f : X ⟶ S)
     (g : S' ⟶ S) [Flat f] [LocallyOfFinitePresentation f]
     (K : DerivedCategory (OXMod.{u, u} X.toRingedSpace))
-    (hK : f.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
-        (RingedSpace.inverseImage S.toRingedSpace f.base)) K) :
+    (hK : f.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) K) :
     (pullback.snd f g).IsPerfectRelativeTo
-      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
-        (RingedSpace.inverseImage S'.toRingedSpace (pullback.snd f g).base))
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
       ((derivedPullback (pullback.fst f g).toLRSHom.toShHom).obj K) := by
   choose W hW V hV hVW W' hW' hW'W hx using exists_mem_range_pullbackAffineChart f g
   refine isPerfectRelativeTo_of_openImmersion_cover (pullback.snd f g)
@@ -135,7 +131,7 @@ namespace AlgebraicGeometry.RelativeDescentSituation
 variable {I : Type u} [Preorder I] [IsDirected I (· ≤ ·)] (D : RelativeDescentSituation.{u, u} I)
 
 /-- The stage `Xⱼ` is the base change of the stage `Xᵢ` along `Sⱼ ⟶ Sᵢ`. -/
-def schemeAtIsoPullback {i j : D.LaterIndex} (h : i.val ≤ j.val) :
+def schemeAtIsoPullback {i j : D.LaterIndex} (h : i.1 ≤ j.1) :
     pullback (D.structureMapAt i) (D.descent.system.map (homOfLE h).op) ≅ D.schemeAt j :=
   pullbackLeftPullbackSndIso D.X₀.hom (D.baseMap i) (D.descent.system.map (homOfLE h).op) ≪≫
     pullback.congrHom rfl (by
@@ -144,7 +140,7 @@ def schemeAtIsoPullback {i j : D.LaterIndex} (h : i.val ≤ j.val) :
 
 /-- Under `schemeAtIsoPullback`, the structure morphism `Xⱼ ⟶ Sⱼ` corresponds to the second
 projection of the pullback of `Xᵢ ⟶ Sᵢ` along `Sⱼ ⟶ Sᵢ`. -/
-theorem schemeAtIsoPullback_hom_structureMapAt {i j : D.LaterIndex} (h : i.val ≤ j.val) :
+theorem schemeAtIsoPullback_hom_structureMapAt {i j : D.LaterIndex} (h : i.1 ≤ j.1) :
     (D.schemeAtIsoPullback h).hom ≫ D.structureMapAt j =
       pullback.snd (D.structureMapAt i) (D.descent.system.map (homOfLE h).op) := by
   dsimp only [schemeAtIsoPullback, Iso.trans_hom, pullback.congrHom, asIso_hom, structureMapAt]
@@ -152,7 +148,7 @@ theorem schemeAtIsoPullback_hom_structureMapAt {i j : D.LaterIndex} (h : i.val �
 
 /-- Under `schemeAtIsoPullback`, the transition morphism `Xⱼ ⟶ Xᵢ` corresponds to the first
 projection of the pullback of `Xᵢ ⟶ Sᵢ` along `Sⱼ ⟶ Sᵢ`. -/
-theorem schemeAtIsoPullback_hom_transition {i j : D.LaterIndex} (h : i.val ≤ j.val) :
+theorem schemeAtIsoPullback_hom_transition {i j : D.LaterIndex} (h : i.1 ≤ j.1) :
     (D.schemeAtIsoPullback h).hom ≫ D.transition h =
       pullback.fst (D.structureMapAt i) (D.descent.system.map (homOfLE h).op) := by
   dsimp only [schemeAtIsoPullback, Iso.trans_hom, pullback.congrHom, asIso_hom, transition,
@@ -165,7 +161,7 @@ theorem schemeAtIsoPullback_hom_transition {i j : D.LaterIndex} (h : i.val ≤ j
     exact pullback.condition.symm
 
 /-- The structure morphism of the stage `Xⱼ`, as the base change of that of `Xᵢ`. -/
-def structureMapAtArrowIso {i j : D.LaterIndex} (h : i.val ≤ j.val) :
+def structureMapAtArrowIso {i j : D.LaterIndex} (h : i.1 ≤ j.1) :
     Scheme.Hom.ringedArrow
         (pullback.snd (D.structureMapAt i) (D.descent.system.map (homOfLE h).op)) ≅
       Scheme.Hom.ringedArrow (D.structureMapAt j) :=
@@ -177,7 +173,7 @@ def structureMapAtArrowIso {i j : D.LaterIndex} (h : i.val ≤ j.val) :
 /-- **The transition maps of a relative descent situation preserve relative perfectness.** For
 `i ≤ j` and an object `E` of `D(𝒪_{Xᵢ})` perfect relative to `Sᵢ`, the derived pullback of `E`
 along `Xⱼ ⟶ Xᵢ` is perfect relative to `Sⱼ`. -/
-theorem isPerfectRelativeTo_transition {i j : D.LaterIndex} (h : i.val ≤ j.val)
+theorem isPerfectRelativeTo_transition {i j : D.LaterIndex} (h : i.1 ≤ j.1)
     (E : DerivedCategory (OXMod.{u, u} (D.schemeAt i).toRingedSpace))
     (hE : letI : Flat D.X₀.hom := D.flat
       letI : LocallyOfFinitePresentation D.X₀.hom :=
@@ -192,7 +188,7 @@ theorem isPerfectRelativeTo_transition {i j : D.LaterIndex} (h : i.val ≤ j.val
   let : LocallyOfFinitePresentation D.X₀.hom :=
     D.finitePresentation.locallyOfFinitePresentation
   have : QuasiCompact D.X₀.hom := D.finitePresentation.quasiCompact
-  have : CompactSpace (D.descent.system.obj (op j.val)) := D.descent.quasiCompact j.val
+  have : CompactSpace (D.descent.system.obj (op j.1)) := D.descent.quasiCompact j.1
   have : CompactSpace
       (pullback (D.structureMapAt i) (D.descent.system.map (homOfLE h).op)).carrier :=
     QuasiCompact.compactSpace_of_compactSpace

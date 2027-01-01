@@ -77,7 +77,7 @@ theorem extensionByZero_sections_eq_zero_of_not_isProper [IsIntegral U.obj.left.
     exact AddSubgroup.mem_top s
   have hbot := compactlySupportedSections_eq_bot_of_not_isProper (X := U.obj.left.obj) k
     (B.inclusion.map U.obj.hom ≫ fbar) B U.obj.left.property F hf
-  have hmem : (e.symm ⟨s, hs⟩).val ∈ (⊥ : AddSubgroup _) := hbot ▸ (e.symm ⟨s, hs⟩).property
+  have hmem : (e.symm ⟨s, hs⟩).1 ∈ (⊥ : AddSubgroup _) := hbot ▸ (e.symm ⟨s, hs⟩).2
   have h0 : e.symm ⟨s, hs⟩ = 0 := Subtype.ext (AddSubgroup.mem_bot.1 hmem)
   simpa using congrArg Subtype.val (e.symm_apply_eq.1 h0)
 
@@ -170,8 +170,8 @@ section EtaleSite
 attribute [local instance] moduleCat_hasLimitsOfSize
 
 variable (Λ : Type r) [Ring Λ] [Finite Λ] (B : BigEtaleSite.{u}) (Y : B.Scheme)
-  [ConnectedSpace Y.obj] (y : GeometricPoint Y.obj) {Xbar : Scheme.{u}} (hXbar : B.Contains Xbar)
-  (j : Y.obj ⟶ Xbar) [IsOpenImmersion j]
+  [ConnectedSpace Y.1] (y : GeometricPoint Y.1) {Xbar : Scheme.{u}} (hXbar : B.Contains Xbar)
+  (j : Y.1 ⟶ Xbar) [IsOpenImmersion j]
 
 /-- An open immersion out of an object of a big étale site into a scheme the site contains, as
 an object of the small étale site of Stacks 021B of the target. -/
@@ -191,23 +191,22 @@ local instance hasSheafify_smallEtale_moduleCat_max (S : Scheme.{u}) (hS : B.Con
 object `Y` of the big étale site. -/
 local instance isContinuous_smallEtalePostcompose_openImmersion :
     (smallEtalePostcompose B Xbar hXbar (openImmersionSmallEtale B Y hXbar j)).IsContinuous
-      (SmallEtale.topology B Y.obj Y.property) (SmallEtale.topology B Xbar hXbar) :=
+      (SmallEtale.topology B Y.1 Y.2) (SmallEtale.topology B Xbar hXbar) :=
   smallEtalePostcompose_isContinuous B Xbar hXbar (openImmersionSmallEtale B Y hXbar j)
 
 /-- Extension by zero of sheaves of `Λ`-modules with lifted coefficients on the small étale site
 of Stacks 021B. -/
 abbrev moduleExtensionByZeroMax :
-    Sheaf (SmallEtale.topology B Y.obj Y.property) (ModuleCat.{max (u + 1) r} Λ) ⥤
+    Sheaf (SmallEtale.topology B Y.1 Y.2) (ModuleCat.{max (u + 1) r} Λ) ⥤
       Sheaf (SmallEtale.topology B Xbar hXbar) (ModuleCat.{max (u + 1) r} Λ) :=
   Functor.sheafPullbackConstruction.sheafPullback
     (smallEtalePostcompose B Xbar hXbar (openImmersionSmallEtale B Y hXbar j))
-    (ModuleCat.{max (u + 1) r} Λ) (SmallEtale.topology B Y.obj Y.property) (SmallEtale.topology B
-        Xbar hXbar)
+    (ModuleCat.{max (u + 1) r} Λ) (SmallEtale.topology B Y.1 Y.2) (SmallEtale.topology B Xbar hXbar)
 
 /-- **Extension by zero on Mathlib's site is extension by zero on the site of Stacks 021B**, for
 sheaves of `Λ`-modules with lifted coefficients. -/
 def etaleModuleExtensionByZeroSheafEquivIso :
-    (SmallEtale.sheafEquiv B Y.obj Y.property (ModuleCat.{max (u + 1) r} Λ)).functor ⋙
+    (SmallEtale.sheafEquiv B Y.1 Y.2 (ModuleCat.{max (u + 1) r} Λ)).functor ⋙
         etaleModuleExtensionByZero.{u, r} Λ j ≅
       moduleExtensionByZeroMax Λ B Y hXbar j ⋙
         (SmallEtale.sheafEquiv B Xbar hXbar (ModuleCat.{max (u + 1) r} Λ)).functor :=
@@ -217,7 +216,7 @@ def etaleModuleExtensionByZeroSheafEquivIso :
 
 /-- **Extension by zero on the site of Stacks 021B commutes with raising the module universe.** -/
 def moduleExtensionByZeroUliftIso :
-    sheafCompose (SmallEtale.topology B Y.obj Y.property) (ModuleCat.uliftFunctor.{r, u + 1} Λ) ⋙
+    sheafCompose (SmallEtale.topology B Y.1 Y.2) (ModuleCat.uliftFunctor.{r, u + 1} Λ) ⋙
         moduleExtensionByZeroMax Λ B Y hXbar j ≅
       moduleExtensionByZero Λ B ⟨Xbar, hXbar⟩ (openImmersionSmallEtale B Y hXbar j) ⋙
         sheafCompose (SmallEtale.topology B Xbar hXbar) (ModuleCat.uliftFunctor.{r, u + 1} Λ) :=
@@ -250,25 +249,24 @@ which is not proper into a proper scheme vanish**, for a sheaf of `Λ`-modules o
 étale site which comes, with lifted coefficients, from a finite type locally constant sheaf on
 the site of Stacks 021B. -/
 theorem subsingleton_globalSections_extensionByZero_sheafEquiv (k : Type u) [Field k]
-    (fbar : Xbar ⟶ Spec (.of k)) [IsProper fbar] [IsIntegral Y.obj] (hf : ¬ IsProper (j ≫ fbar))
-    (G : Sheaf (SmallEtale.topology B Y.obj Y.property) (ModuleCat.{u + 1} Λ))
-    (hG : Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ
-        (SmallEtale.topology B Y.obj Y.property) G) :
+    (fbar : Xbar ⟶ Spec (.of k)) [IsProper fbar] [IsIntegral Y.1] (hf : ¬ IsProper (j ≫ fbar))
+    (G : Sheaf (SmallEtale.topology B Y.1 Y.2) (ModuleCat.{u + 1} Λ))
+    (hG : Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ (SmallEtale.topology B Y.1 Y.2) G) :
     Subsingleton ((etaleModuleGlobalSections.{u, r} Λ Xbar).obj
       ((etaleModuleExtensionByZero.{u, r} Λ j).obj
-        ((SmallEtale.sheafEquiv B Y.obj Y.property (ModuleCat.{max (u + 1) r} Λ)).functor.obj
-          ((sheafCompose (SmallEtale.topology B Y.obj Y.property)
+        ((SmallEtale.sheafEquiv B Y.1 Y.2 (ModuleCat.{max (u + 1) r} Λ)).functor.obj
+          ((sheafCompose (SmallEtale.topology B Y.1 Y.2)
             (ModuleCat.uliftFunctor.{r, u + 1} Λ)).obj G)))) := by
   set U := openImmersionSmallEtale B Y hXbar j
   have : IsProper (show (⟨Xbar, hXbar⟩ : B.Scheme).obj ⟶ Spec (.of k) from fbar) := ‹_›
   have : IsOpenImmersion (B.inclusion.map U.obj.hom) := ‹IsOpenImmersion j›
-  have : IsIntegral U.obj.left.obj := ‹IsIntegral Y.obj›
-  have : ConnectedSpace U.obj.left.obj := ‹ConnectedSpace Y.obj›
+  have : IsIntegral U.obj.left.obj := ‹IsIntegral Y.1›
+  have : ConnectedSpace U.obj.left.obj := ‹ConnectedSpace Y.1›
   have h0 := subsingleton_moduleExtensionByZero_sections Λ B ⟨Xbar, hXbar⟩ U k fbar hf G hG
   set H := (sheafCompose (SmallEtale.topology B Xbar hXbar)
       (ModuleCat.uliftFunctor.{r, u + 1} Λ)).obj ((moduleExtensionByZero Λ B ⟨Xbar, hXbar⟩ U).obj G)
   have e1 := (etaleModuleExtensionByZeroSheafEquivIso Λ B Y hXbar j).app
-      ((sheafCompose (SmallEtale.topology B Y.obj Y.property)
+      ((sheafCompose (SmallEtale.topology B Y.1 Y.2)
         (ModuleCat.uliftFunctor.{r, u + 1} Λ)).obj G) ≪≫
     (SmallEtale.sheafEquiv B Xbar hXbar (ModuleCat.{max (u + 1) r} Λ)).functor.mapIso
       ((moduleExtensionByZeroUliftIso Λ B Y hXbar j).app G)
@@ -278,13 +276,13 @@ theorem subsingleton_globalSections_extensionByZero_sheafEquiv (k : Type u) [Fie
   have e3 := (Sheaf.ΓNatIsoSheafSections Xbar.smallEtaleTopology (ModuleCat.{max (u + 1) r} Λ)
     (SmallEtale.isTerminal_toEtaleSite_final B Xbar hXbar)).app
       ((etaleModuleExtensionByZero.{u, r} Λ j).obj
-        ((SmallEtale.sheafEquiv B Y.obj Y.property (ModuleCat.{max (u + 1) r} Λ)).functor.obj
-          ((sheafCompose (SmallEtale.topology B Y.obj Y.property)
+        ((SmallEtale.sheafEquiv B Y.1 Y.2 (ModuleCat.{max (u + 1) r} Λ)).functor.obj
+          ((sheafCompose (SmallEtale.topology B Y.1 Y.2)
             (ModuleCat.uliftFunctor.{r, u + 1} Λ)).obj G)))
   have e4 := ((sheafToPresheaf _ _).mapIso e1).app
     (op ((SmallEtale.toEtaleSite B Xbar hXbar).obj (SmallEtale.final B Xbar hXbar)))
   have s1 : Subsingleton (H.obj.obj (op (SmallEtale.final B Xbar hXbar))) :=
-    ⟨fun a b ↦ ULift.ext (h0.elim a.down b.down)⟩
+    ⟨fun a b ↦ ULift.ext _ _ (h0.elim a.down b.down)⟩
   exact subsingleton_of_moduleIso Λ e3.symm
     (subsingleton_of_moduleIso Λ e4.symm (subsingleton_of_moduleIso Λ e2 s1))
 
@@ -294,9 +292,9 @@ integral scheme which is not proper into a proper scheme vanish.** For `j : Y �
 immersion over a field `k` with `X̄` proper over `k` and `Y` integral but not proper over `k`,
 `H⁰(X̄, j_!ℱ_ρ) = 0`. -/
 theorem subsingleton_globalSections_extensionByZero_representationSheaf (k : Type u) [Field k]
-    (fbar : Xbar ⟶ Spec (.of k)) [IsProper fbar] [IsIntegral Y.obj] (hf : ¬ IsProper (j ≫ fbar))
+    (fbar : Xbar ⟶ Spec (.of k)) [IsProper fbar] [IsIntegral Y.1] (hf : ¬ IsProper (j ≫ fbar))
     (M : Stacks.GroupCohomology.FiniteTypeContinuousModule.{r, u + 1, u + 1} Λ
-      (EtaleFundamentalGroup Y.obj y)) :
+      (EtaleFundamentalGroup Y.1 y)) :
     Subsingleton ((etaleModuleGlobalSections.{u, r} Λ Xbar).obj
       ((etaleModuleExtensionByZero.{u, r} Λ j).obj ((representationSheaf B Y y Λ).obj M))) :=
   subsingleton_globalSections_extensionByZero_sheafEquiv Λ B Y hXbar j k fbar hf _
@@ -336,8 +334,8 @@ theorem subsingleton_globalSections_extensionByZero_uliftFunctor (k : Type u) [F
   have hY : B'.Contains Y := BigEtaleSite.contains_ofSet _ (by simp)
   have hX : B'.Contains Xbar := BigEtaleSite.contains_ofSet _ (by simp)
   let YB : B'.Scheme := ⟨Y, hY⟩
-  have : ConnectedSpace YB.obj := ‹ConnectedSpace Y›
-  have : IsIntegral YB.obj := ‹IsIntegral Y›
+  have : ConnectedSpace YB.1 := ‹ConnectedSpace Y›
+  have : IsIntegral YB.1 := ‹IsIntegral Y›
   set G := (SmallEtale.sheafEquiv B' Y hY (ModuleCat.{u + 1} Λ)).inverse.obj H
   have hG := (SmallEtale.isFiniteTypeLocallyConstant_sheafEquiv_inverse_iff B' YB Λ H).2 hH
   have h := subsingleton_globalSections_extensionByZero_sheafEquiv Λ B' YB hX j k fbar hf G hG

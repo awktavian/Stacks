@@ -62,8 +62,9 @@ open Stacks.AlgebraicGeometry.ModuleNatTransGlue (restrictIsoOfLE)
 instance search, which works at `reducible` transparency, sees through neither.  The same list
 is declared in `StacksFrontier/AlgebraicGeometry/QuasiCoherent/AffineReconstruction.lean`. -/
 attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
-  AlgebraicGeometry.Scheme.Modules AlgebraicGeometry.Scheme.Modules.Hom
-  AlgebraicGeometry.Scheme.Modules.instCategory
+  AlgebraicGeometry.SheafedSpace.sheaf AlgebraicGeometry.Scheme.Modules
+  AlgebraicGeometry.Scheme.Modules.Hom AlgebraicGeometry.Scheme.Modules.instCategory
+  CategoryTheory.sheafCompose TopCat.Sheaf
 
 /-! ### An affine open of `Y` as a reconstruction chart -/
 
@@ -97,7 +98,7 @@ theorem restrictIsoOfLE_eq_of_app_unit {X Y : Scheme.{u}} [CompactSpace X]
     [QuasiSeparatedSpace X] (g : Y ≅ X)
     {E : (SheafOfModules.isQuasicoherent X.ringCatSheaf).FullSubcategory ⥤
       (SheafOfModules.isQuasicoherent Y.ringCatSheaf).FullSubcategory}
-    (hM : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property
+    (hM : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2
       (E.obj (quasicoherentUnit X)).obj)
     {V₁ V₂ W : Y.Opens} (hW : IsAffineOpen W) (h₁ : W ≤ V₁) (h₂ : W ≤ V₂)
     (Θ₁ : (E ⋙ ObjectProperty.ι (SheafOfModules.isQuasicoherent Y.ringCatSheaf)) ⋙
@@ -141,7 +142,7 @@ theorem exists_natIso_of_chartComparison {X Y : Scheme.{u}} [CompactSpace X]
     [QuasiSeparatedSpace X] (g : Y ≅ X)
     {E : (SheafOfModules.isQuasicoherent X.ringCatSheaf).FullSubcategory ⥤
       (SheafOfModules.isQuasicoherent Y.ringCatSheaf).FullSubcategory}
-    (hM : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property
+    (hM : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2
       (E.obj (quasicoherentUnit X)).obj)
     {κ : Type u} {V : κ → Y.Opens} (hVcover : IsOpenCover V)
     (Θ : ∀ i, (E ⋙ ObjectProperty.ι (SheafOfModules.isQuasicoherent Y.ringCatSheaf)) ⋙
@@ -157,7 +158,7 @@ theorem exists_natIso_of_chartComparison {X Y : Scheme.{u}} [CompactSpace X]
   intro A i j W h₁ h₂
   refine Stacks.AlgebraicGeometry.ModuleNatTransGlue.ofRestrict_app_eq_of_restrictIsoOfLE
     h₁ h₂ (Θ i) (Θ j) A ?_
-  rw [restrictIsoOfLE_eq_of_app_unit g hM W.property h₁ h₂ (Θ i) (Θ j) (hn i) (hn j)]
+  rw [restrictIsoOfLE_eq_of_app_unit g hM W.2 h₁ h₂ (Θ i) (Θ j) (hn i) (hn j)]
 
 end AlgebraicGeometry
 

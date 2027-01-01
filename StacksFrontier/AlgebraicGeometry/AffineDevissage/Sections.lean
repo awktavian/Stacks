@@ -88,7 +88,7 @@ public theorem exists_sectionOfHom_eq_of_finite [IsNoetherianRing A] [Module.Fin
     obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hf
     exact basicOpen_le_liftedComplement A I _ (hmemJ a ha)
   -- one exponent and exact cross relations
-  obtain ⟨n, Y, hY, hYcross⟩ := exists_uniform_fractions t.val t.property
+  obtain ⟨n, Y, hY, hYcross⟩ := exists_uniform_fractions t.1 t.2
     (s.image (ULift.up : A → ULift.{v} A)) hGW
   have hcross : ∀ a ∈ s, ∀ b ∈ s,
       b ^ n • (Y (ULift.up a)).down = a ^ n • (Y (ULift.up b)).down := fun a ha b hb =>
@@ -109,7 +109,7 @@ public theorem exists_sectionOfHom_eq_of_finite [IsNoetherianRing A] [Module.Fin
       congrArg _ (hcross f hf f' hf')
     rw [smul_smul, smul_smul] at h
     refine Subtype.ext ?_
-    change f' ^ (n + m) • ((yN f : M)) = f ^ (n + m) • ((yN f' : M))
+    show f' ^ (n + m) • ((yN f : M)) = f ^ (n + m) • ((yN f' : M))
     rw [hyN f hf, hyN f' hf', smul_smul, smul_smul,
       show f' ^ (n + m) * f ^ m = f ^ m * f' ^ m * f' ^ n by ring,
       show f ^ (n + m) * f' ^ m = f ^ m * f' ^ m * f ^ n by ring]
@@ -133,22 +133,22 @@ public theorem exists_sectionOfHom_eq_of_finite [IsNoetherianRing A] [Module.Fin
     (I ^ m • (⊤ : Submodule A M)).subtype ∘ₗ ψ ∘ₗ Submodule.inclusion hIN,
     Subtype.ext (funext fun x => ?_)⟩
   -- pointwise comparison, at a generator avoiding the prime
-  obtain ⟨a, ha, hax⟩ := exists_generator_notMem A I hs x.val x.property
+  obtain ⟨a, ha, hax⟩ := exists_generator_notMem A I hs x.1 x.2
   -- `t` as a fraction with denominator `a ^ (n + m)` and numerator inside `I ^ m • M`
-  have hshift : t.val x = LocalizedModule.mk
+  have hshift : t.1 x = LocalizedModule.mk
       (((ULift.up a : ULift.{v} A) ^ m) • Y (ULift.up a))
       ⟨(ULift.up a : ULift.{v} A) ^ (n + m), Submonoid.pow_mem _ hax (n + m)⟩ := by
     have hcan := mk_pow_cancel_le (N := ULift.{u} M) hax (Nat.le_add_right n m)
       (Y (ULift.up a))
     rw [Nat.add_sub_cancel_left] at hcan
-    exact (hY _ (Finset.mem_image_of_mem _ ha) x.val hax x.property).trans hcan.symm
+    exact (hY _ (Finset.mem_image_of_mem _ ha) x.1 hax x.2).trans hcan.symm
   refine Eq.trans (fractionSectionFun_apply
     (liftedNumerator_cross A I M (N₀ + (n + m))
       ((I ^ m • (⊤ : Submodule A M)).subtype ∘ₗ ψ ∘ₗ Submodule.inclusion hIN)) x
     ⟨ULift.up a, hmemJ a ha⟩ hax) ?_
   refine Eq.trans (LocalizedModule.mk_eq.mpr ⟨1, ?_⟩) hshift.symm
-  refine congrArg (fun z => (1 : (x.val : PrimeSpectrum (ULift.{v} A)).asIdeal.primeCompl) • z)
-    (ULift.ext ?_)
+  refine congrArg (fun z => (1 : (x.1 : PrimeSpectrum (ULift.{v} A)).asIdeal.primeCompl) • z)
+    (ULift.ext _ _ ?_)
   exact hψ' ⟨a ^ (N₀ + (n + m)),
     hIN (Ideal.pow_mem_pow (haI a ha) (N₀ + (n + m)))⟩ a ha
 

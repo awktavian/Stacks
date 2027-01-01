@@ -151,7 +151,7 @@ the category of elements to `(T, a_T(s))`, and
 `AlgebraicGeometry.Stack.presheafMapOfBasedFunctor` reads off the section of the image. -/
 theorem presheafMapOfBasedFunctor_associatedMap
     {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (a : F ⟶ G) :
-    presheafMapOfBasedFunctor ((associatedMap B S hS a).val.hom) = a := by
+    presheafMapOfBasedFunctor ((associatedMap B S hS a).1.hom) = a := by
   have key : ∀ x : (presheafOfCategories (G ⋙ typeToCat)).obj,
       elementSection G x x.base rfl = x.fiber.as := by
     intro x
@@ -177,7 +177,7 @@ theorem spacePointMap_algebraicSpaceStackMap
         (spacePointMap B S hS T (fibredCategory B S hS T)
           (BasedFunctor.id (fibredCategory B S hS T).val) p) := by
   have h := spacePointMap_presheafMapOfBasedFunctor B S hS
-    ((associatedMap B S hS g).val.hom) p
+    ((associatedMap B S hS g).1.hom) p
   rwa [presheafMapOfBasedFunctor_associatedMap B S hS g] at h
 
 /-! ### The chart of the fibre by a representing algebraic space -/
@@ -375,7 +375,7 @@ theorem mem_range_pointsMap_openSubspaceFibreMap
   refine Eq.trans (congrFun (AlgebraicStacks.pointsMap_comp B S hS
     (algebraicSpaceStackMap.{u, w} B S hS hWsp hFsp W.ι)
     (fibreSpaceChart.{u, w} B S hS 𝒳 U hU k hk toBase f g Fsp hFsp eF)) _) ?_
-  change AlgebraicStacks.pointsMap B S hS
+  show AlgebraicStacks.pointsMap B S hS
       (fibreSpaceChart.{u, w} B S hS 𝒳 U hU k hk toBase f g Fsp hFsp eF)
       (AlgebraicStacks.pointsMap B S hS
         (algebraicSpaceStackMap.{u, w} B S hS hWsp hFsp W.ι) _) = _

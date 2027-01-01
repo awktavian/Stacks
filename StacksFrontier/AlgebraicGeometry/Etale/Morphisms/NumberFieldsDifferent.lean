@@ -132,8 +132,7 @@ theorem stalkwiseUnramifiedAt_ringOfIntegersSpecMap_iff_isUnramifiedAt
     let : PerfectField p.ResidueField := inferInstance
     let : Algebra (Localization.AtPrime p) (Localization.AtPrime q.asIdeal) :=
       Localization.AtPrime.algebraOfLiesOver p q.asIdeal
-    let : IsScalarTower (𝓞 K) (Localization.AtPrime p) (Localization.AtPrime q.asIdeal) :=
-      inferInstance
+    let : Localization.AtPrime.IsLiesOverAlgebra p q.asIdeal := inferInstance
     exact ⟨fun h => (Ideal.ramificationIdx_eq_one_iff (q := q.asIdeal)).1 (h hq).1,
       fun h _ => ⟨(Ideal.ramificationIdx_eq_one_iff (q := q.asIdeal)).2 h, inferInstance⟩⟩
 
@@ -323,22 +322,22 @@ theorem stalkwiseUnramified_flat_and_etale_differentOpen :
   have hetale : Etale ((differentOpen K L).ι ≫ ringOfIntegersSpecMap K L) := by
     rw [etale_iff_forall_isEtaleAt]
     intro x
-    have hx : (x.val : PrimeSpectrum (𝓞 L)) ∉
-        zeroLocus (differentIdeal (𝓞 K) (𝓞 L) : Set (𝓞 L)) := x.property
-    have h := isEtaleAt_of_notMem_zeroLocus_differentIdeal K L x.val hx
+    have hx : (x.1 : PrimeSpectrum (𝓞 L)) ∉
+        zeroLocus (differentIdeal (𝓞 K) (𝓞 L) : Set (𝓞 L)) := x.2
+    have h := isEtaleAt_of_notMem_zeroLocus_differentIdeal K L x.1 hx
     have hiso : IsIso ((differentOpen K L).ι.stalkMap x) := inferInstance
-    change (((differentOpen K L).ι ≫ ringOfIntegersSpecMap K L).stalkMap x).hom.Flat ∧
+    show (((differentOpen K L).ι ≫ ringOfIntegersSpecMap K L).stalkMap x).hom.Flat ∧
       (((differentOpen K L).ι ≫ ringOfIntegersSpecMap K L).stalkMap x).hom.FormallyUnramified ∧
       (((differentOpen K L).ι ≫ ringOfIntegersSpecMap K L).stalkMap x).hom.EssFiniteType
     rw [Scheme.Hom.stalkMap_comp]
     exact ⟨(@RingHom.RespectsIso.cancel_right_isIso _ RingHom.Flat.respectsIso _ _ _
-        (ringOfIntegersSpecMap K L |>.stalkMap x.val) ((differentOpen K L).ι.stalkMap x)
+        (ringOfIntegersSpecMap K L |>.stalkMap x.1) ((differentOpen K L).ι.stalkMap x)
         hiso).mpr h.1,
       (@RingHom.RespectsIso.cancel_right_isIso _ RingHom.FormallyUnramified.respectsIso _ _ _
-        (ringOfIntegersSpecMap K L |>.stalkMap x.val) ((differentOpen K L).ι.stalkMap x)
+        (ringOfIntegersSpecMap K L |>.stalkMap x.1) ((differentOpen K L).ι.stalkMap x)
         hiso).mpr h.2.1,
       (@RingHom.RespectsIso.cancel_right_isIso _ RingHom.EssFiniteType.respectsIso _ _ _
-        (ringOfIntegersSpecMap K L |>.stalkMap x.val) ((differentOpen K L).ι.stalkMap x)
+        (ringOfIntegersSpecMap K L |>.stalkMap x.1) ((differentOpen K L).ι.stalkMap x)
         hiso).mpr h.2.2⟩
   exact ⟨⟨fun x ↦ ((etale_iff_forall_isEtaleAt _).mp hetale x).2.1⟩,
     (Etale.iff_flat_and_formallyUnramified.mp hetale).1, hetale⟩
@@ -410,10 +409,10 @@ theorem etale_morphismRestrict_discriminantOpen [IsGalois K L] :
     Etale (ringOfIntegersSpecMap K L ∣_ discriminantOpen K L) := by
   rw [etale_iff_forall_isEtaleAt]
   intro x
-  have hx : (x.val : PrimeSpectrum (𝓞 L)) ∈ differentOpen K L := by
+  have hx : (x.1 : PrimeSpectrum (𝓞 L)) ∈ differentOpen K L := by
     rw [← preimage_discriminantOpen_of_isGalois K L]
-    exact x.property
-  have h := isEtaleAt_of_notMem_zeroLocus_differentIdeal K L x.val hx
+    exact x.2
+  have h := isEtaleAt_of_notMem_zeroLocus_differentIdeal K L x.1 hx
   have e := morphismRestrictStalkMap (ringOfIntegersSpecMap K L) (discriminantOpen K L) x
   exact ⟨(RingHom.Flat.respectsIso.arrow_mk_iso_iff e).mpr h.1,
     (RingHom.FormallyUnramified.respectsIso.arrow_mk_iso_iff e).mpr h.2.1,
@@ -425,8 +424,8 @@ theorem surjective_ringOfIntegersSpecMap : Surjective (ringOfIntegersSpecMap K L
   rw [surjective_iff]
   intro (p : PrimeSpectrum (𝓞 K))
   obtain ⟨Q, -, hQ, hQp⟩ := Ideal.exists_ideal_over_prime_of_isIntegral (S := 𝓞 L) p.asIdeal ⊥
-    ((Ideal.comap_bot_of_injective _ (FaithfulSMul.algebraMap_injective (𝓞 K) (𝓞 L))).le.trans
-      bot_le)
+    (by rw [Ideal.comap_bot_of_injective _ (FaithfulSMul.algebraMap_injective (𝓞 K) (𝓞 L))]
+        exact bot_le)
   exact ⟨⟨Q, hQ⟩, PrimeSpectrum.ext hQp⟩
 
 /-- The restriction of a surjective morphism over an open of its target is surjective. -/

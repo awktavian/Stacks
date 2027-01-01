@@ -321,14 +321,14 @@ public theorem finrank_adjoin_x_le : Module.finrank (ZMod 2)⟮x⟯ K ≤ 2 := b
   exact this.trans (Finset.card_le_two)
 
 /-- A place containing `x` contains `y`. -/
-public theorem y_mem_of_x_mem {v : Place K} (hx : x ∈ v.val) : y ∈ v.val := by
+public theorem y_mem_of_x_mem {v : Place K} (hx : x ∈ v.1) : y ∈ v.1 := by
   by_contra hy
-  have hinv : y⁻¹ ∈ v.val := (v.val.mem_or_inv_mem y).resolve_left hy
-  have hy0 : y ≠ 0 := fun h => hy (h ▸ v.val.zero_mem)
-  have hc : y ^ 2 + y ∈ v.val := by
-    rw [y_sq_add_y]; exact add_mem (add_mem (pow_mem hx 3) hx) v.val.one_mem
+  have hinv : y⁻¹ ∈ v.1 := (v.1.mem_or_inv_mem y).resolve_left hy
+  have hy0 : y ≠ 0 := fun h => hy (h ▸ v.1.zero_mem)
+  have hc : y ^ 2 + y ∈ v.1 := by
+    rw [y_sq_add_y]; exact add_mem (add_mem (pow_mem hx 3) hx) v.1.one_mem
   have e : y = (y ^ 2 + y) * y⁻¹ - 1 := by field_simp; ring
-  exact hy (e ▸ sub_mem (mul_mem hc hinv) v.val.one_mem)
+  exact hy (e ▸ sub_mem (mul_mem hc hinv) v.1.one_mem)
 
 /-- A field with two elements has only `0` and `1`. -/
 public theorem eq_zero_or_eq_one_of_card_eq_two {R : Type*} [Field R] (h : Nat.card R = 2)
@@ -345,16 +345,16 @@ public theorem eq_zero_or_eq_one_of_card_eq_two {R : Type*} [Field R] (h : Nat.c
   omega
 
 /-- No place containing `x` has residue field `𝔽₂`: the curve has no affine `𝔽₂`-point. -/
-public theorem resCard_ne_two_of_x_mem {v : Place K} (hx : x ∈ v.val) : v.resCard ≠ 2 := by
+public theorem resCard_ne_two_of_x_mem {v : Place K} (hx : x ∈ v.1) : v.resCard ≠ 2 := by
   intro h2
   have hy := y_mem_of_x_mem hx
-  set R := IsLocalRing.ResidueField v.val
-  set X' : R := IsLocalRing.residue v.val ⟨x, hx⟩
-  set Y' : R := IsLocalRing.residue v.val ⟨y, hy⟩
+  set R := IsLocalRing.ResidueField v.1
+  set X' : R := IsLocalRing.residue v.1 ⟨x, hx⟩
+  set Y' : R := IsLocalRing.residue v.1 ⟨y, hy⟩
   have hrel : Y' ^ 2 + Y' = X' ^ 3 + X' + 1 := by
-    have e : (⟨y, hy⟩ : v.val) ^ 2 + ⟨y, hy⟩ = ⟨x, hx⟩ ^ 3 + ⟨x, hx⟩ + 1 :=
+    have e : (⟨y, hy⟩ : v.1) ^ 2 + ⟨y, hy⟩ = ⟨x, hx⟩ ^ 3 + ⟨x, hx⟩ + 1 :=
       Subtype.ext (by simpa using y_sq_add_y)
-    have := congrArg (IsLocalRing.residue v.val) e
+    have := congrArg (IsLocalRing.residue v.1) e
     rw [map_add, map_pow, map_add, map_add, map_pow, map_one] at this
     exact this
   have h01 := eq_zero_or_eq_one_of_card_eq_two (R := R) h2
@@ -377,7 +377,7 @@ public theorem ord_add_eq_of_lt {v : Place K} {a b : K} (ha : a ≠ 0) (hb : b �
   rw [Place.ord, Valuation.map_add_eq_of_lt_left _ hlt, Place.ord]
 
 /-- At a place not containing `x`, `x` has a pole. -/
-public theorem ord_x_neg {v : Place K} (hx : x ∉ v.val) : v.ord x < 0 :=
+public theorem ord_x_neg {v : Place K} (hx : x ∉ v.1) : v.ord x < 0 :=
   ord_gen_neg_of_notMem (ZMod 2) hx
 
 /-- `x ≠ 0`. -/
@@ -409,11 +409,11 @@ public theorem x_add_one_ne_zero : x + 1 ≠ 0 := fun h =>
 public theorem cub_ne_zero : x ^ 3 + x + 1 ≠ 0 := cub_ne_zero_aux
 
 /-- At a place not containing `x`, `ord (x + 1) = ord x`. -/
-public theorem ord_x_add_one {v : Place K} (hx : x ∉ v.val) : v.ord (x + 1) = v.ord x :=
+public theorem ord_x_add_one {v : Place K} (hx : x ∉ v.1) : v.ord (x + 1) = v.ord x :=
   ord_add_eq_of_lt x_ne_zero one_ne_zero (by rw [ord_one]; exact ord_x_neg hx)
 
 /-- At a place not containing `x`, `ord (x³ + x + 1) = 3 ord x`. -/
-public theorem ord_cub {v : Place K} (hx : x ∉ v.val) : v.ord (x ^ 3 + x + 1) = 3 * v.ord x := by
+public theorem ord_cub {v : Place K} (hx : x ∉ v.1) : v.ord (x ^ 3 + x + 1) = 3 * v.ord x := by
   rw [add_assoc, ord_add_eq_of_lt (pow_ne_zero 3 x_ne_zero) x_add_one_ne_zero, Place.ord_pow]
   · rfl
   · rw [Place.ord_pow, ord_x_add_one hx]
@@ -422,9 +422,9 @@ public theorem ord_cub {v : Place K} (hx : x ∉ v.val) : v.ord (x ^ 3 + x + 1) 
     omega
 
 /-- A place not containing `x` does not contain `y`. -/
-public theorem y_notMem_of_x_notMem {v : Place K} (hx : x ∉ v.val) : y ∉ v.val := by
+public theorem y_notMem_of_x_notMem {v : Place K} (hx : x ∉ v.1) : y ∉ v.1 := by
   intro hy
-  have hmem : x ^ 3 + x + 1 ∈ v.val := by
+  have hmem : x ^ 3 + x + 1 ∈ v.1 := by
     rw [← y_sq_add_y]; exact add_mem (pow_mem hy 2) hy
   have := (Place.ord_nonneg_iff (isDiscrete (ZMod 2) v) cub_ne_zero).2 hmem
   rw [ord_cub hx] at this
@@ -432,7 +432,7 @@ public theorem y_notMem_of_x_notMem {v : Place K} (hx : x ∉ v.val) : y ∉ v.v
   omega
 
 /-- At a place not containing `x`, `2 ord y = 3 ord x`. -/
-public theorem two_mul_ord_y {v : Place K} (hx : x ∉ v.val) : 2 * v.ord y = 3 * v.ord x := by
+public theorem two_mul_ord_y {v : Place K} (hx : x ∉ v.1) : 2 * v.ord y = 3 * v.ord x := by
   have hy : v.ord y < 0 := by
     by_contra h
     push Not at h
@@ -444,7 +444,7 @@ public theorem two_mul_ord_y {v : Place K} (hx : x ∉ v.val) : 2 * v.ord y = 3 
   rw [← e, y_sq_add_y, ord_cub hx]
 
 /-- Some place of `K` does not contain `x`. -/
-public theorem x_notMem_some : ∃ v : Place K, x ∉ v.val := by
+public theorem x_notMem_some : ∃ v : Place K, x ∉ v.1 := by
   by_contra h
   push Not at h
   have hfin := finite_setOf_forall_mem (ZMod 2) (K := K)
@@ -454,17 +454,16 @@ public theorem x_notMem_some : ∃ v : Place K, x ∉ v.val := by
     refine aeval_x_ne_zero (f := X ^ n - X ^ m) (fun h0 => hne ?_) (by simp [hnm])
     rw [sub_eq_zero] at h0
     simpa using congrArg natDegree h0
-  exact (Set.infinite_of_injective_forall_mem (s := {z : K | ∀ v : Place K, z ∈ v.val}) hinj
+  exact (Set.infinite_of_injective_forall_mem (s := {z : K | ∀ v : Place K, z ∈ v.1}) hinj
     (fun n v => pow_mem (h v) n)) hfin
 
 /-- **The place at infinity.** There is exactly one place `∞` of `K` not containing `x`; it has
 residue field `𝔽₂` and `ord_∞ x = -2`. -/
 public theorem exists_unique_infinitePlace :
-    ∃ w : Place K, x ∉ w.val ∧ (∀ v : Place K,
-        x ∉ v.val → v = w) ∧ w.resCard = 2 ∧ w.ord x = -2 := by
+    ∃ w : Place K, x ∉ w.1 ∧ (∀ v : Place K, x ∉ v.1 → v = w) ∧ w.resCard = 2 ∧ w.ord x = -2 := by
   classical
   set T := (finite_setOf_gen_notMem (ZMod 2) (K := K)).toFinset
-  have hT : ∀ v ∈ T, (gen (ZMod 2) K)⁻¹ ∈ v.val := fun v hv =>
+  have hT : ∀ v ∈ T, (gen (ZMod 2) K)⁻¹ ∈ v.1 := fun v hv =>
     ((gen_notMem_iff (ZMod 2) v).1 (by simpa [T, x_eq_gen] using hv)).1
   have key := prod_resCard_pow_ord_le (ZMod 2) (gen (ZMod 2) K)⁻¹
     (gen_inv_transcendental (ZMod 2) K) (f := X) X_ne_zero T hT
@@ -475,7 +474,7 @@ public theorem exists_unique_infinitePlace :
   have hfac : ∀ v ∈ T,
       4 ≤ v.resCard ^ (v.ord (aeval (gen (ZMod 2) K)⁻¹ (X : (ZMod 2)[X]))).toNat := by
     intro v hv
-    have hx : x ∉ v.val := by simpa [T, x_eq_gen] using hv
+    have hx : x ∉ v.1 := by simpa [T, x_eq_gen] using hv
     have he := two_mul_ord_y hx
     have hneg := ord_x_neg hx
     rw [aeval_X, ord_gen_inv, ← x_eq_gen]
@@ -485,7 +484,7 @@ public theorem exists_unique_infinitePlace :
         Nat.pow_le_pow_right (one_pos.trans (one_lt_resCard (ZMod 2) v)) (by omega)
   obtain ⟨w, hw⟩ := x_notMem_some
   have hwT : w ∈ T := by simpa [T, x_eq_gen] using hw
-  have huniq : ∀ v : Place K, x ∉ v.val → v = w := by
+  have huniq : ∀ v : Place K, x ∉ v.1 → v = w := by
     intro v hv
     by_contra hne
     have hvT : v ∈ T := by simpa [T, x_eq_gen] using hv
@@ -500,7 +499,7 @@ public theorem exists_unique_infinitePlace :
     have hle : ∏ u ∈ ({v, w} : Finset (Place K)),
         u.resCard ^ (u.ord (aeval (gen (ZMod 2) K)⁻¹ (X : (ZMod 2)[X]))).toNat ≤
         ∏ u ∈ T, u.resCard ^ (u.ord (aeval (gen (ZMod 2) K)⁻¹ (X : (ZMod 2)[X]))).toNat :=
-      Finset.prod_le_prod_of_subset_of_one_le hsub (fun u _ _ =>
+      Finset.prod_le_prod_of_subset_of_one_le' hsub (fun u _ _ =>
         Nat.one_le_iff_ne_zero.2 (pow_ne_zero _ (by have := one_lt_resCard (ZMod 2) u; omega)))
     omega
   have hTw : T = {w} := by
@@ -527,7 +526,7 @@ public theorem exists_unique_infinitePlace :
 
 /-- Over every prime `f ∈ 𝔽₂[x]` lies a place of `K`. -/
 public theorem exists_place_of_prime {f : (ZMod 2)[X]} (hf : Prime f) :
-    ∃ v : Place K, x ∈ v.val ∧ v.val.valuation (aeval x f) < 1 := by
+    ∃ v : Place K, x ∈ v.1 ∧ v.1.valuation (aeval x f) < 1 := by
   set t := gen (ZMod 2) K
   have hx := gen_transcendental (ZMod 2) K
   set a : polySubalg (ZMod 2) t := polySubalgMap (k := ZMod 2) t f
@@ -546,8 +545,7 @@ public theorem exists_place_of_prime {f : (ZMod 2)[X]} (hf : Prime f) :
   have hQ0 : Q ≠ ⊥ := by
     rintro rfl
     refine haprime.ne_zero (Ideal.span_singleton_eq_bot.1 ?_)
-    rw [← hQ, Ideal.under_def, ← RingHom.ker_eq_comap_bot,
-      (RingHom.injective_iff_ker_eq_bot _).1 hinj]
+    rw [← hQ, ← RingHom.ker_eq_comap_bot, (RingHom.injective_iff_ker_eq_bot _).1 hinj]
   let P : IsDedekindDomain.HeightOneSpectrum (intClosure (ZMod 2) t) := ⟨Q, hQmax.isPrime, hQ0⟩
   refine ⟨Place.ofHeightOneSpectrum (K := K) P, ?_, ?_⟩
   · have htmem : t ∈ intClosure (ZMod 2) t :=
@@ -555,7 +553,7 @@ public theorem exists_place_of_prime {f : (ZMod 2)[X]} (hf : Prime f) :
         (x := ⟨t, Algebra.self_mem_adjoin_singleton (ZMod 2) t⟩))
     exact (Valuation.mem_valuationSubring_iff _ _).2 (P.valuation_le_one (K := K) ⟨t, htmem⟩)
   · have hbQ : algebraMap (polySubalg (ZMod 2) t) (intClosure (ZMod 2) t) a ∈ Q := by
-      rw [← Ideal.mem_comap, ← Ideal.under_def, hQ]
+      rw [← Ideal.mem_comap, hQ]
       exact Ideal.subset_span rfl
     have hlt := (P.valuation_lt_one_iff_mem (K := K) _).2 hbQ
     change (P.valuation K) (aeval x f) < 1 at hlt
@@ -563,7 +561,7 @@ public theorem exists_place_of_prime {f : (ZMod 2)[X]} (hf : Prime f) :
 
 /-- An element of `𝔽₂(x)` integral at every place containing `x` is a polynomial in `x`. -/
 public theorem exists_poly_of_forall_mem (r : RatFunc (ZMod 2))
-    (h : ∀ v : Place K, x ∈ v.val → ofR r ∈ v.val) :
+    (h : ∀ v : Place K, x ∈ v.1 → ofR r ∈ v.1) :
     ∃ f : (ZMod 2)[X], r = algebraMap (ZMod 2)[X] (RatFunc (ZMod 2)) f := by
   by_cases hd : IsUnit r.denom
   · refine ⟨r.num, ?_⟩
@@ -575,18 +573,18 @@ public theorem exists_poly_of_forall_mem (r : RatFunc (ZMod 2))
   obtain ⟨v, hxv, hlt⟩ := exists_place_of_prime hp.prime
   exfalso
   obtain ⟨q, hq⟩ := hpd
-  have hpoly := aeval_x_mem_of_mem (S := v.val.toSubring) (algebraMap_mem_place v) hxv
-  have hle : ∀ g : (ZMod 2)[X], v.val.valuation (aeval x g) ≤ 1 := fun g =>
+  have hpoly := aeval_x_mem_of_mem (S := v.1.toSubring) (algebraMap_mem_place v) hxv
+  have hle : ∀ g : (ZMod 2)[X], v.1.valuation (aeval x g) ≤ 1 := fun g =>
     (ValuationSubring.valuation_le_one_iff _ _).2 (hpoly g)
-  have hden : v.val.valuation (aeval x r.denom) < 1 := by
+  have hden : v.1.valuation (aeval x r.denom) < 1 := by
     rw [hq, map_mul, map_mul]
     exact mul_lt_one_of_lt_of_le hlt (hle q)
-  have hnum : v.val.valuation (aeval x r.num) = 1 := by
+  have hnum : v.1.valuation (aeval x r.num) = 1 := by
     refine le_antisymm (hle _) (not_lt.1 fun hlt' => ?_)
     obtain ⟨u, w, huw⟩ := (RatFunc.isCoprime_num_denom r).of_isCoprime_of_dvd_right ⟨q, hq⟩
     have e := congrArg (aeval x) huw
     rw [map_add, map_mul, map_mul, map_one] at e
-    have h1 : v.val.valuation (aeval x u * aeval x r.num + aeval x w * aeval x p) < 1 :=
+    have h1 : v.1.valuation (aeval x u * aeval x r.num + aeval x w * aeval x p) < 1 :=
       lt_of_le_of_lt (Valuation.map_add _ _ _) (max_lt
         (by rw [map_mul]; exact lt_of_le_of_lt (mul_le_of_le_one_left' (hle u)) hlt')
         (by rw [map_mul]; exact lt_of_le_of_lt (mul_le_of_le_one_left' (hle w)) hlt))
@@ -596,20 +594,19 @@ public theorem exists_poly_of_forall_mem (r : RatFunc (ZMod 2))
   rw [← RatFunc.num_div_denom r, map_div₀, ofR_algebraMap, ofR_algebraMap] at hr
   have hval := (ValuationSubring.valuation_le_one_iff _ _).2 hr
   have hd0 := aeval_x_ne_zero (RatFunc.monic_denom r).ne_zero
-  rw [map_div₀, hnum, div_le_one₀ (pos_iff_ne_zero.2 ((Valuation.ne_zero_iff _).2 hd0))] at hval
+  rw [map_div₀, hnum, div_le_one₀ (zero_lt_iff.2 ((Valuation.ne_zero_iff _).2 hd0))] at hval
   exact absurd hden (not_lt.2 hval)
 
 /-- If a place contains `x`, so does its pullback along `ι`. -/
-public theorem placeComap_iota_mem_x {w : Place K} (hw : x ∈
-    w.val) : x ∈ (placeComap iota w).val := by
+public theorem placeComap_iota_mem_x {w : Place K} (hw : x ∈ w.1) : x ∈ (placeComap iota w).1 := by
   rwa [mem_placeComap, iota_x]
 
 /-- **Elements integral at the finite places.** An element of `K` lying in every place containing
 `x` is `a(x) + b(x) y` with polynomials `a, b`. -/
-public theorem exists_poly_add_mul_y (z : K) (h : ∀ v : Place K, x ∈ v.val → z ∈ v.val) :
+public theorem exists_poly_add_mul_y (z : K) (h : ∀ v : Place K, x ∈ v.1 → z ∈ v.1) :
     ∃ a b : (ZMod 2)[X], z = aeval x a + aeval x b * y := by
   obtain ⟨a, b, rfl⟩ := exists_eq_add_mul_y z
-  have hι : ∀ v : Place K, x ∈ v.val → iota (ofR a + ofR b * y) ∈ v.val := fun v hv =>
+  have hι : ∀ v : Place K, x ∈ v.1 → iota (ofR a + ofR b * y) ∈ v.1 := fun v hv =>
     (mem_placeComap iota).1 (h _ (placeComap_iota_mem_x hv))
   obtain ⟨b', rfl⟩ := exists_poly_of_forall_mem b fun v hv => by
     rw [← add_iota]; exact add_mem (h v hv) (hι v hv)
@@ -635,10 +632,10 @@ section Infinity
 public def infPlace : Place K := exists_unique_infinitePlace.choose
 
 /-- The place at infinity does not contain `x`. -/
-public theorem x_notMem_infPlace : x ∉ infPlace.val := exists_unique_infinitePlace.choose_spec.1
+public theorem x_notMem_infPlace : x ∉ infPlace.1 := exists_unique_infinitePlace.choose_spec.1
 
 /-- The place at infinity is the only place not containing `x`. -/
-public theorem eq_infPlace {v : Place K} (hv : x ∉ v.val) : v = infPlace :=
+public theorem eq_infPlace {v : Place K} (hv : x ∉ v.1) : v = infPlace :=
   exists_unique_infinitePlace.choose_spec.2.1 v hv
 
 /-- The residue field at infinity has two elements. -/
@@ -688,7 +685,7 @@ public theorem ord_infPlace_le {a b : (ZMod 2)[X]} (hb : b ≠ 0) :
 
 /-- **`L(2∞) = 𝔽₂ + 𝔽₂ x`.** An element of `K` integral at every place containing `x` and with a
 pole of order at most `2` at infinity is `c + d x` with `c, d ∈ 𝔽₂`. -/
-public theorem eq_add_mul_x_of_mem (z : K) (h : ∀ v : Place K, x ∈ v.val → z ∈ v.val)
+public theorem eq_add_mul_x_of_mem (z : K) (h : ∀ v : Place K, x ∈ v.1 → z ∈ v.1)
     (hinf : z ≠ 0 → -2 ≤ infPlace.ord z) :
     ∃ c d : ZMod 2, z = algebraMap (ZMod 2) K c + algebraMap (ZMod 2) K d * x := by
   obtain ⟨a, b, rfl⟩ := exists_poly_add_mul_y z h
@@ -728,9 +725,9 @@ public theorem ord_add_ge {v : Place K} {a b : K} (ha : a ≠ 0) (hb : b ≠ 0) 
     omega
 
 /-- A place containing `x` contains `a(x) + b(x) y` for all polynomials `a`, `b`. -/
-public theorem mem_of_x_mem_poly {v : Place K} (hv : x ∈ v.val) (a b : (ZMod 2)[X]) :
-    aeval x a + aeval x b * y ∈ v.val := by
-  have hpoly := aeval_x_mem_of_mem (S := v.val.toSubring) (algebraMap_mem_place v) hv
+public theorem mem_of_x_mem_poly {v : Place K} (hv : x ∈ v.1) (a b : (ZMod 2)[X]) :
+    aeval x a + aeval x b * y ∈ v.1 := by
+  have hpoly := aeval_x_mem_of_mem (S := v.1.toSubring) (algebraMap_mem_place v) hv
   exact add_mem (hpoly a) (mul_mem (hpoly b) (y_mem_of_x_mem hv))
 
 open scoped Classical in
@@ -749,8 +746,8 @@ public theorem pow_le_ell (m : ℕ) (hm : 1 ≤ m) :
       by_cases hv : v = infPlace
       · subst hv
         simp only [D, Finsupp.single_eq_same]
-        have ha := p.1.property
-        have hb := p.2.property
+        have ha := p.1.2
+        have hb := p.2.2
         rw [mem_degreeLT] at ha hb
         have hA : (aeval x (p.1 : (ZMod 2)[X])) ≠ 0 → -(2 * m : ℤ) ≤
             infPlace.ord (aeval x (p.1 : (ZMod 2)[X])) := by
@@ -778,7 +775,7 @@ public theorem pow_le_ell (m : ℕ) (hm : 1 ≤ m) :
         · rw [h2, add_zero] at hz ⊢; exact hA hz
         exact le_trans (le_min (hA h1) (hB h2)) (ord_add_ge h1 h2 hz)
       · simp only [D, Finsupp.single_apply, Ne.symm hv, ite_false, neg_zero]
-        have hx : x ∈ v.val := by
+        have hx : x ∈ v.1 := by
           by_contra h; exact hv (eq_infPlace h)
         exact (Place.ord_nonneg_iff (isDiscrete (ZMod 2) v) hz).2 (mem_of_x_mem_poly hx _ _)⟩
   have hφ : Function.Injective φ := by
@@ -863,7 +860,7 @@ public theorem exists_principalDivisor_eq {D : Place K →₀ ℤ} (hD : divNorm
       · simp only [Finsupp.single_apply, Ne.symm hu, ite_false]; exact hF u
     have := divNorm_mono (ZMod 2) h1
     rw [divNorm_single, hNF, zpow_one] at this
-    have hx : x ∈ v.val := by by_contra h; exact hv (eq_infPlace h)
+    have hx : x ∈ v.1 := by by_contra h; exact hv (eq_infPlace h)
     have hq := resCard_ne_two_of_x_mem hx
     have hq1 := one_lt_resCard (ZMod 2) v
     have : v.resCard ≤ 2 := by exact_mod_cast this

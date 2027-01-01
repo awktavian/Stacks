@@ -54,12 +54,6 @@ Abelian sheaves are taken with sections in `Type (u + 1)`, the universe of the o
 * [Stacks Project, Tag 08VL](https://stacks.math.columbia.edu/tag/08VL)
 -/
 
-open Stacks.Sites.FibredCategory.FibredCategorySituation in
-attribute [local instance] hasPointwiseLeftDerivedFunctor_abelianLowerShriekOnHomotopy
-attribute [local instance]
-  Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyBaseTopology
-attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyTopology
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -232,12 +226,9 @@ theorem exists_homotopyEquivalences_standardResolutionChart
 
 /-- The small étale site of `X` has fibre products, read on the base of the fibred category
 situation. -/
-theorem hasPullbacks_fibredCategorySituation_base :
+instance hasPullbacks_fibredCategorySituation_base :
     HasPullbacks (fibredCategorySituation Λ B hS X hX).base.C :=
   inferInstanceAs (HasPullbacks (SmallEtale B (Spec (CommRingCat.of Λ)) hS X))
-
-attribute [local instance]
-  AlgebraicGeometry.Space.PolynomialChart.hasPullbacks_fibredCategorySituation_base
 
 section Remark
 

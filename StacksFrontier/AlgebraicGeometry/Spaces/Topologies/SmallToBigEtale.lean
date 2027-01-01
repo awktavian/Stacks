@@ -106,22 +106,22 @@ theorem smallEtale_lifts_covering_sieve
     let G := Space.SpacesEtale.toSpaces T.fppfSite S T.fppf_mem Y
     obtain ⟨E, hQE, hE⟩ := T.mem_precoverage_iff.mp hQ
     obtain ⟨P, p₁, p₂, hpb, hP⟩ := T.isSite.2.2 ⟨W, E⟩ hE (G.obj A) g
-    have hsurj (x : Space.points T.fppfSite S T.fppf_mem (G.obj A).obj) :
-        ∃ z : Σ i, Space.points T.fppfSite S T.fppf_mem (P i).obj,
-          Space.pointsMap T.fppfSite S T.fppf_mem (P z.1).obj (p₂ z.1).hom z.2 = x := by
+    have hsurj (x : Space.points T.fppfSite S T.fppf_mem (G.obj A).1) :
+        ∃ z : Σ i, Space.points T.fppfSite S T.fppf_mem (P i).1,
+          Space.pointsMap T.fppfSite S T.fppf_mem (P z.1).1 (p₂ z.1).hom z.2 = x := by
       have hx : x ∈ ⋃ i, Set.range
-          (Space.pointsMap T.fppfSite S T.fppf_mem (P i).obj (p₂ i).hom) := by
+          (Space.pointsMap T.fppfSite S T.fppf_mem (P i).1 (p₂ i).hom) := by
         rw [hP.1.jointly_surjective]; exact Set.mem_univ x
       obtain ⟨i, hx⟩ := Set.mem_iUnion.mp hx
       obtain ⟨y, hy⟩ := Set.mem_range.mp hx
       exact ⟨⟨i, y⟩, hy⟩
-    let lift (x : Space.points T.fppfSite S T.fppf_mem (G.obj A).obj) :=
+    let lift (x : Space.points T.fppfSite S T.fppf_mem (G.obj A).1) :=
       Classical.choose (hsurj x)
-    have hlift (x : Space.points T.fppfSite S T.fppf_mem (G.obj A).obj) :=
+    have hlift (x : Space.points T.fppfSite S T.fppf_mem (G.obj A).1) :=
       Classical.choose_spec (hsurj x)
     let F : PreZeroHypercover.{u + 1} A :=
-      ⟨Space.points T.fppfSite S T.fppf_mem (G.obj A).obj,
-        fun x ↦ ⟨Over.mk (p₂ (lift x).1 ≫ A.obj.hom),
+      ⟨Space.points T.fppfSite S T.fppf_mem (G.obj A).1,
+        fun x ↦ ⟨Over.mk (p₂ (lift x).1 ≫ A.1.hom),
           Space.isEtale_comp T.fppfSite S T.fppf_mem (hP.1.etale (lift x).1) A.property⟩,
         fun x ↦ ObjectProperty.homMk (Over.homMk (p₂ (lift x).1) (by simp))⟩
     have hF : Space.SpacesEtale.IsCovering T.fppfSite S T.fppf_mem Y ⟨A, F⟩ :=
@@ -134,7 +134,7 @@ theorem smallEtale_lifts_covering_sieve
     rw [Sieve.generate_le_iff]
     intro Z a ha
     obtain ⟨i⟩ := ha
-    change (Sieve.generate Q) (p₂ (lift i).1 ≫ g)
+    show (Sieve.generate Q) (p₂ (lift i).1 ≫ g)
     rw [(hpb (lift i).1).w.symm]
     exact (Sieve.generate Q).downward_closed
       (Sieve.le_generate Q (E.X (lift i).1) (E.f (lift i).1)
@@ -175,7 +175,7 @@ theorem smallEtale_generator_sieve_covering
     refine ⟨(G.obj A).property, fun i ↦ (G.obj (F.X i.down)).property, fun i ↦ ?_, ?_⟩
     · exact Space.isEtale_of_isEtale_over T.fppfSite S T.fppf_mem
         (G.obj (F.X i.down)).property (G.obj A).property Y.property
-        (G.map (F.f i.down)).hom ((F.X i.down).obj.hom).hom A.obj.hom.hom
+        (G.map (F.f i.down)).hom ((F.X i.down).1.hom).hom A.1.hom.hom
         (F.X i.down).property A.property
         (congrArg (fun k ↦ k.hom) (Over.w (F.f i.down).hom))
     · ext x
@@ -210,15 +210,15 @@ instance spacesEtale_inclusion_isCocontinuous :
   rw [GrothendieckTopology.mem_over_iff] at hR
   let G := Space.SpacesEtale.toSpaces T.fppfSite S T.fppf_mem Y
   let I := Space.SpacesEtale.inclusion T.fppfSite S T.fppf_mem Y
-  let R' := Sieve.overEquiv A.obj R
+  let R' := Sieve.overEquiv A.1 R
   have hle : R'.functorPullback G ≤ R.functorPullback I := by
     intro C a ha
     change R' (G.map a) at ha
     change R (I.map a)
     have h := (Sieve.overEquiv_iff R (G.map a)).mp ha
-    let g : Over.mk (G.map a ≫ A.obj.hom) ⟶ A.obj := Over.homMk (G.map a)
-    let hk : C.obj ⟶ Over.mk (G.map a ≫ A.obj.hom) :=
-      Over.homMk (𝟙 C.obj.left) (by
+    let g : Over.mk (G.map a ≫ A.1.hom) ⟶ A.1 := Over.homMk (G.map a)
+    let hk : C.1 ⟶ Over.mk (G.map a ≫ A.1.hom) :=
+      Over.homMk (𝟙 C.1.left) (by
         simp only [Category.id_comp]
         exact Over.w a.hom)
     have hmap : hk ≫ g = I.map a := by
@@ -272,16 +272,16 @@ instance inclusionFunctor_isContinuous :
     refine ⟨⟨ι, P, p₁⟩, rfl, ?_⟩
     intro x
     obtain ⟨j, y, hy⟩ := hE (Space.pointsMap T.fppfSite S T.fppf_mem
-      (G.obj V).obj (G.map g).hom x)
+      (G.obj V).1 (G.map g).hom x)
     obtain ⟨i, hobj, hfac⟩ := Presieve.ofArrows_surj f (E.f j) (by
       rw [hRE]; exact E.presieve₀_f j)
     have hcompat : Space.pointsMap T.fppfSite S T.fppf_mem
-          (G.obj (Z i)).obj ((G.map (f i)).hom)
-          (Space.pointsMap T.fppfSite S T.fppf_mem (G.obj (E.X j)).obj
+          (G.obj (Z i)).1 ((G.map (f i)).hom)
+          (Space.pointsMap T.fppfSite S T.fppf_mem (G.obj (E.X j)).1
             ((G.map (eqToHom hobj.symm)).hom) y) =
-        Space.pointsMap T.fppfSite S T.fppf_mem (G.obj V).obj (G.map g).hom x := by
-      change (Space.pointsMap T.fppfSite S T.fppf_mem (G.obj (Z i)).obj ((G.map (f i)).hom) ∘
-        Space.pointsMap T.fppfSite S T.fppf_mem (G.obj (E.X j)).obj
+        Space.pointsMap T.fppfSite S T.fppf_mem (G.obj V).1 (G.map g).hom x := by
+      change (Space.pointsMap T.fppfSite S T.fppf_mem (G.obj (Z i)).1 ((G.map (f i)).hom) ∘
+        Space.pointsMap T.fppfSite S T.fppf_mem (G.obj (E.X j)).1
           ((G.map (eqToHom hobj.symm)).hom)) y = _
       rw [← Space.pointsMap_comp]
       have hmapcomp : (G.map (eqToHom hobj.symm)).hom ≫ (G.map (f i)).hom =
@@ -311,7 +311,7 @@ instance inclusionFunctor_isContinuous :
     (F := inclusionFunctor T f) (J := J) (K := K) hle
   have hK : K.toGrothendieck ≤ T.bigEtaleTopology X :=
     GrothendieckTopology.toGrothendieck_toPrecoverage_le _
-  exact ⟨fun G ↦ hcont.op_comp_isSheaf_of_types ⟨G.obj, Presheaf.IsSheaf.of_le hK G.property⟩⟩
+  exact ⟨fun G ↦ hcont.op_comp_isSheaf_of_types ⟨G.1, Presheaf.IsSheaf.of_le hK G.2⟩⟩
 
 /-! ### The morphism of topoi -/
 

@@ -70,11 +70,11 @@ theorem specializationMapOnStalks_comp_etaleStalkIsoSmallEtaleStalkAb_hom
       (etaleStalkIsoSmallEtaleStalkAb B hS s F).hom ≫
         (smallEtaleSpecializationStalkAb B S hS s t).app F := by
   refine colimit.hom_ext fun e => ?_
-  obtain ⟨@⟨U, x⟩⟩ := e
+  obtain ⟨⟨U, x⟩⟩ := e
   let σ := GeometricSpecialization.ofPoint B S hS s t
   refine (Category.assoc _ _ _).symm.trans ?_
   refine (congrArg (fun k => k ≫ (etaleStalkIsoSmallEtaleStalkAb B hS σ.target F).hom)
-    (ι_comp_specializationMapOnStalks σ _ ⟨x⟩)).trans ?_
+    (ι_comp_specializationMapOnStalks σ _ ⟨U, x⟩)).trans ?_
   refine (ι_etaleStalkIsoSmallEtaleStalkAb_hom B hS σ.target F U
     ((specializationFiberHom σ).app U x)).trans ?_
   refine Eq.trans ?_ (Category.assoc _ _ _)
@@ -83,9 +83,9 @@ theorem specializationMapOnStalks_comp_etaleStalkIsoSmallEtaleStalkAb_hom
   refine Eq.trans ?_ (smallEtaleSpecializationStalkAb_toPresheafFiber B S hS s t F _ _).symm
   have hfac : strictHenselizationEtaleFactor B S hS s U x =
       strictHenselizationNeighborhoodLift B S hS s ((SmallEtale.toEtaleSite B S hS).obj U)
-        (Over.homMk x.val x.property) :=
+        (Over.homMk x.1 x.2) :=
     strictHenselizationNeighborhoodLift_eq B S hS s ((SmallEtale.toEtaleSite B S hS).obj U)
-      (Over.homMk x.val x.property) _ (strictHenselizationEtaleFactor_comp B S hS s U x)
+      (Over.homMk x.1 x.2) _ (strictHenselizationEtaleFactor_comp B S hS s U x)
       (geometricPointToStrictHenselization_comp_strictHenselizationEtaleFactor B S hS s U x)
   exact congrArg (fun w => (Scheme.pointSmallEtale (t.hom ≫
     strictHenselizationToBase B S hS s)).toPresheafFiber ((SmallEtale.toEtaleSite B S hS).obj U)
@@ -125,33 +125,33 @@ theorem forget₂_map_specializationMapOnStalks_comp_etaleStalkForgetIso
   let Φ := forget₂ (ModuleCat.{u + 1} Λ) AddCommGrpCat.{u + 1}
   let M' := (sheafCompose S.smallEtaleTopology Φ).obj M
   refine (isColimitOfPreserves Φ (colimit.isColimit
-    ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙ P))).hom_ext fun e => ?_
-  obtain ⟨@⟨U, x⟩⟩ := e
-  change Φ.map (colimit.ι _ _) ≫ _ = Φ.map (colimit.ι _ _) ≫ _
+    ((CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙ P))).hom_ext fun e => ?_
+  obtain ⟨⟨U, x⟩⟩ := e
+  show Φ.map (colimit.ι _ _) ≫ _ = Φ.map (colimit.ι _ _) ≫ _
   refine (Category.assoc _ _ _).symm.trans ?_
   refine (congrArg (fun k => k ≫ (etaleStalkForgetIsoSmallEtaleStalkAb Λ B hS σ.target M).hom)
     ((Φ.map_comp _ _).symm.trans (congrArg Φ.map
-      (ι_comp_specializationMapOnStalks σ P ⟨x⟩)))).trans ?_
+      (ι_comp_specializationMapOnStalks σ P ⟨U, x⟩)))).trans ?_
   refine (Category.assoc _ _ _).symm.trans ?_
   refine (congrArg (fun k => k ≫ (etaleStalkIsoSmallEtaleStalkAb B hS σ.target M').hom)
     (ι_preservesColimitIso_hom Φ
-      ((Functor.Elements.π (geometricPointFiber B S hS σ.target)).op ⋙ P)
-      (op ((NatTrans.mapElements (specializationFiberHom σ)).obj ⟨x⟩)))).trans ?_
+      ((CategoryOfElements.π (geometricPointFiber B S hS σ.target)).op ⋙ P)
+      (op ((CategoryOfElements.map (specializationFiberHom σ)).obj ⟨U, x⟩)))).trans ?_
   refine Eq.trans ?_ (Category.assoc _ _ _)
   refine Eq.trans ?_ (congrArg (fun k => k ≫ (smallEtaleSpecializationStalkAb B S hS s t).app M')
     ((Category.assoc _ _ _).symm.trans (congrArg (fun k => k ≫
       (etaleStalkIsoSmallEtaleStalkAb B hS s M').hom)
       (ι_preservesColimitIso_hom Φ
-        ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙ P) (op ⟨x⟩)))).symm)
-  have h := congrArg (fun k => colimit.ι ((Functor.Elements.π
+        ((CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙ P) (op ⟨U, x⟩)))).symm)
+  have h := congrArg (fun k => colimit.ι ((CategoryOfElements.π
     (geometricPointFiber B S hS s)).op ⋙
       (((SmallEtale.toEtaleSite B S hS).sheafPushforwardContinuous
       AddCommGrpCat.{u + 1} (SmallEtale.topology B S hS) S.smallEtaleTopology).obj M').obj)
-      (op ⟨x⟩) ≫ k)
+      (op ⟨U, x⟩) ≫ k)
     (specializationMapOnStalks_comp_etaleStalkIsoSmallEtaleStalkAb_hom B hS s t M')
   refine Eq.trans ?_ ((Category.assoc _ _ _).symm.trans (h.trans (Category.assoc _ _ _).symm))
   refine Eq.trans ?_ (congrArg (fun k => k ≫ (etaleStalkIsoSmallEtaleStalkAb B hS σ.target M').hom)
-    (ι_comp_specializationMapOnStalks σ _ ⟨x⟩).symm)
+    (ι_comp_specializationMapOnStalks σ _ ⟨U, x⟩).symm)
   rfl
 
 /-- The specialization map of the transport of `M` at the geometric specialization attached to

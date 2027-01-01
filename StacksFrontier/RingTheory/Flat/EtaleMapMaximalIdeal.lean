@@ -14,10 +14,13 @@ of `R`.  Then the local ring `R'_{p'}` is generated over `R_p` by nothing:  the 
 an unramified map has discrete fibres, and it is the computation [Stacks, Tag 00UW] /
 [Stacks, Tag 02FM] in the shape Mathlib's `Algebra.FormallyUnramified.map_maximalIdeal` provides.
 
-Since a localization is formally étale, `R → R'_{p'}` is formally unramified, that is, `R'` is
-unramified over `R` at `p'` (`Algebra.IsUnramifiedAt`), and the statement is Mathlib's
-`Algebra.IsUnramifiedAt.map_eq` for the map of local rings `R_p → R'_{p'}` induced by `R → R'`
-(`Localization.AtPrime.algebraOfLiesOver`).
+The proof transports that lemma along `R_p → R'_{p'}`, the map of local rings induced by `R → R'`
+(`Localization.AtPrime.algebraOfLiesOver`).  Its hypotheses hold because a localization is
+formally étale, so `R → R'_{p'}` is formally unramified and hence so is `R_p → R'_{p'}` after
+restricting scalars, while `R_p → R'_{p'}` is essentially of finite type because `R → R'_{p'}` is
+and is local because it is a `Localization.localRingHom`.  Rewriting
+`IsLocalization.AtPrime.map_eq_maximalIdeal` then replaces the maximal ideal of `R_p` by the image
+of `p`, and the scalar tower collapses the two maps into `algebraMap R (Localization.AtPrime p')`.
 
 The companion statement needs no hypothesis on `R → R'` at all:  contracting the maximal ideal of
 `R'_{p'}` along `R → R'_{p'}` always returns `p`, because it contracts to `p'` in `R'` and `p'`
@@ -56,8 +59,19 @@ theorem Algebra.map_eq_maximalIdeal_localizationAtPrime_of_formallyUnramified
     Ideal.map (algebraMap R (Localization.AtPrime p')) p
       = IsLocalRing.maximalIdeal (Localization.AtPrime p') := by
   let := Localization.AtPrime.algebraOfLiesOver p p'
-  have : Algebra.IsUnramifiedAt R p' := Algebra.FormallyUnramified.comp R R' _
-  exact Algebra.IsUnramifiedAt.map_eq R p p'
+  have : Algebra.EssFiniteType (Localization.AtPrime p) (Localization.AtPrime p') :=
+    .of_comp R _ _
+  have : Algebra.FormallyUnramified R (Localization.AtPrime p') :=
+    .comp R R' (Localization.AtPrime p')
+  have : Algebra.FormallyUnramified (Localization.AtPrime p) (Localization.AtPrime p') :=
+    .of_restrictScalars R _ _
+  have : IsLocalHom (algebraMap (Localization.AtPrime p) (Localization.AtPrime p')) := by
+    rw [Localization.AtPrime.algebraMap_eq]
+    exact Localization.isLocalHom_localRingHom p p' (algebraMap R R') Ideal.LiesOver.over
+  have h := Algebra.FormallyUnramified.map_maximalIdeal
+    (R := Localization.AtPrime p) (S := Localization.AtPrime p')
+  rwa [← IsLocalization.AtPrime.map_eq_maximalIdeal p (Localization.AtPrime p), Ideal.map_map,
+    ← IsScalarTower.algebraMap_eq] at h
 
 /-- The maximal ideal of `R'_{p'}` contracts to `p` in `R`, for any prime `p'` of `R'` lying over
 a prime `p` of `R`:  it contracts to `p'` in `R'`, and `p'` lies over `p`. -/

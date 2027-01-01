@@ -108,8 +108,8 @@ theorem isRepresentable_of_isClosedSubspace {F : (BigFppfOver B S hS)ᵒᵖ ⥤ 
 This is the elementary direction: it uses only that the inclusion of a thickening is a closed
 immersion, hence relatively representable, and not that it is surjective on points. The other
 direction is Stacks 05ZR, which is not proved here. -/
-theorem isRepresentable_of_isThickening {X : AlgebraicSpaces B S hS} {G : Subfunctor X.obj}
-    (hG : IsThickening B S hS X G) (hX : X.obj.IsRepresentable) :
+theorem isRepresentable_of_isThickening {X : AlgebraicSpaces B S hS} {G : Subfunctor X.1}
+    (hG : IsThickening B S hS X G) (hX : X.1.IsRepresentable) :
     G.toFunctor.IsRepresentable :=
   isRepresentable_of_isClosedSubspace B S hS hG.1 hX
 

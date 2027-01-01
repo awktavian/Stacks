@@ -74,6 +74,8 @@ namespace Stacks.AlgebraicGeometry.ProjSheafFunctoriality
 universe u w t t'
 
 attribute [local instance] ProjectiveSpectrum.isPrime
+attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable {S : Type u} {M N : Type u} {σ : Type w} {τ : Type t} {υ : Type t'}
   [CommRing S] [AddCommGroup M] [Module S M] [AddCommGroup N] [Module S N]
@@ -97,13 +99,13 @@ private theorem associatedModuleSheafMap_eq_zero (φ : M →ₗ[S] N)
   ext a
   apply Subtype.ext
   funext x
-  have key : ∀ z : ProjectiveSpectrum.Proj.ModuleFiber (M := M) 𝒮 x.val,
-      LocalizedModule.map x.val.asHomogeneousIdeal.toIdeal.primeCompl φ z = 0 := by
+  have key : ∀ z : ProjectiveSpectrum.Proj.ModuleFiber (M := M) 𝒮 x.1,
+      LocalizedModule.map x.1.asHomogeneousIdeal.toIdeal.primeCompl φ z = 0 := by
     intro z
     induction z using LocalizedModule.induction_on with
     | _ m s => simp [h0 m]
-  change LocalizedModule.map x.val.asHomogeneousIdeal.toIdeal.primeCompl φ
-    ((a : ↥(ProjectiveSpectrum.Proj.moduleSections 𝒮 𝒨 (unop U))).val x) = 0
+  show LocalizedModule.map x.1.asHomogeneousIdeal.toIdeal.primeCompl φ
+    ((a : ↥(ProjectiveSpectrum.Proj.moduleSections 𝒮 𝒨 (unop U))).1 x) = 0
   exact key _
 
 variable {𝒮}

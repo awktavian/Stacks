@@ -144,28 +144,18 @@ section Simplicial
 variable {C : Type u} [SmallCategory C] (J : GrothendieckTopology C)
 
 /-- Sheafification of abelian-group-valued presheaves exists for the topology on `Δ × C`
-inherited along the projection to `C`.
-
-Not an instance: instance search finds this through Mathlib's plus construction
-(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
-the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
-elaborated form; use it by name only where a term is wanted. -/
-theorem simplicialProductTopology_hasSheafify :
+inherited along the projection to `C`. -/
+instance simplicialProductTopology_hasSheafify :
     HasSheafify (projectionTopology C J) AddCommGrpCat.{u} :=
   GrothendieckTopology.hasSheafify_addCommGrpCat_of_essentiallySmall.{u, u, u}
     (projectionTopology C J)
 
 /-- For the topology on `Δ × C` inherited along the projection to `C`, a morphism of
 abelian-group-valued presheaves becomes an isomorphism after sheafification exactly when it is
-locally bijective.
-
-Not an instance: instance search finds this through Mathlib's plus construction
-(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
-the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
-elaborated form; use it by name only where a term is wanted. -/
-theorem simplicialProductTopology_wEqualsLocallyBijective :
+locally bijective. -/
+instance simplicialProductTopology_wEqualsLocallyBijective :
     (projectionTopology C J).WEqualsLocallyBijective AddCommGrpCat.{u} := by
-  let : ((equivSmallModel.{u} (SimplexCategory × C)).inverse.inducedTopology
+  letI : ((equivSmallModel.{u} (SimplexCategory × C)).inverse.inducedTopology
       (projectionTopology C J)).WEqualsLocallyBijective AddCommGrpCat.{u} :=
     inferInstance
   exact GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall.{u, _, u, _, u}

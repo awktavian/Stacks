@@ -14,8 +14,7 @@ Let `φ : U ⟶ X` be a relatively representable surjective étale morphism of a
 `(t, s)`, is the inverse image of a unique morphism `M ⟶ N`.
 
 Descent along `φ` asks for the compatibility at every pair of morphisms into `U` with equal
-composites to `X`
-(`AlgebraicGeometry.Space.QuasiCoherentDescent.exists_modulePullback_map_eq_of_dominated`);
+composites to `X` (`AlgebraicGeometry.Space.QuasiCoherentDescent.exists_modulePullback_map_eq_of_dominated`);
 every such pair factors through `R`, and the canonical comparison along a factored pair is the
 reindexing of the comparison at `(t, s)`
 (`AlgebraicGeometry.Space.QuasiCoherentDescent.canonicalComparison_hom_eq_modulePullbackReindex`),
@@ -47,7 +46,7 @@ variable {X U R : AlgebraicSpaces B S hS}
 /-- **The canonical comparison along a pair factored through a pair `(t, s)` is the reindexing of
 the canonical comparison at `(t, s)`.** -/
 theorem canonicalComparison_hom_eq_modulePullbackReindex (t s : R ⟶ U) (φ : U ⟶ X)
-    (hw : t ≫ φ = s ≫ φ) (M : Modules.{u, u} B S hS X.obj X.property) {P : AlgebraicSpaces B S hS}
+    (hw : t ≫ φ = s ≫ φ) (M : Modules.{u, u} B S hS X.1 X.2) {P : AlgebraicSpaces B S hS}
     (v : P ⟶ R) (h' : (v ≫ t) ≫ φ = (v ≫ s) ≫ φ) :
     (canonicalComparison (v ≫ t) (v ≫ s) φ φ h' M).hom =
       modulePullbackReindex v (canonicalComparison t s φ φ hw M).hom := by
@@ -62,8 +61,7 @@ theorem canonicalComparison_hom_eq_modulePullbackReindex (t s : R ⟶ U) (φ : U
     (modulePullbackUnflatten_flatten φ _)
 
 /-- Reindexing preserves a commutative square with the inverse images of a morphism. -/
-theorem map_comp_modulePullbackReindex {a b : U ⟶ X}
-    {M' N' : Modules.{u, u} B S hS X.obj X.property}
+theorem map_comp_modulePullbackReindex {a b : U ⟶ X} {M' N' : Modules.{u, u} B S hS X.1 X.2}
     (ψ : M' ⟶ N') (αM : (modulePullback B S hS a).obj M' ⟶ (modulePullback B S hS b).obj M')
     (αN : (modulePullback B S hS a).obj N' ⟶ (modulePullback B S hS b).obj N')
     (h : (modulePullback B S hS a).map ψ ≫ αN = αM ≫ (modulePullback B S hS b).map ψ)
@@ -78,7 +76,7 @@ theorem map_comp_modulePullbackReindex {a b : U ⟶ X}
 
 /-- **Compatibility on the relation gives compatibility at every factored pair.** -/
 theorem map_comp_canonicalComparison_of_relation (t s : R ⟶ U) (φ : U ⟶ X)
-    (hw : t ≫ φ = s ≫ φ) {M N : Modules.{u, u} B S hS X.obj X.property}
+    (hw : t ≫ φ = s ≫ φ) {M N : Modules.{u, u} B S hS X.1 X.2}
     (ψ : (modulePullback B S hS φ).obj M ⟶ (modulePullback B S hS φ).obj N)
     (hψ : (modulePullback B S hS t).map ψ ≫ (canonicalComparison t s φ φ hw N).hom =
       (canonicalComparison t s φ φ hw M).hom ≫ (modulePullback B S hS s).map ψ)
@@ -97,9 +95,9 @@ representable surjective étale `φ : U ⟶ X` with `R = U ×_X U` along `t, s`,
 a unique morphism `M ⟶ N`. -/
 theorem existsUnique_modulePullback_map_eq_of_relation (φ : U ⟶ X) (hφ : IsEtale B S hS φ.hom)
     (hrep : yoneda.relativelyRepresentable φ.hom)
-    (hcov : IsEtaleCovering B S hS (fun _ : Unit => U.obj) (fun _ => φ.hom)) (t s : R ⟶ U)
+    (hcov : IsEtaleCovering B S hS (fun _ : Unit => U.1) (fun _ => φ.hom)) (t s : R ⟶ U)
     (hpb : IsPullback t.hom s.hom φ.hom φ.hom) (hw : t ≫ φ = s ≫ φ)
-    {M N : Modules.{u, u} B S hS X.obj X.property}
+    {M N : Modules.{u, u} B S hS X.1 X.2}
     (ψ : (modulePullback B S hS φ).obj M ⟶ (modulePullback B S hS φ).obj N)
     (hψ : (modulePullback B S hS t).map ψ ≫ (canonicalComparison t s φ φ hw N).hom =
       (canonicalComparison t s φ φ hw M).hom ≫ (modulePullback B S hS s).map ψ) :
@@ -120,7 +118,7 @@ end AlgebraicGeometry.Space.QuasiCoherentDescent
 namespace AlgebraicGeometry.Space.Presentation
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-  (P : Presentation B S hS X.obj X.property)
+  (P : Presentation B S hS X.1 X.2)
 
 /-- The target projection of a presentation, as a morphism of algebraic spaces. -/
 abbrev relationTarget : schemeSpace P.R ⟶ schemeSpace P.U := schemeSpaceMap P.target
@@ -135,7 +133,7 @@ theorem relationTarget_comp_atlas : P.relationTarget ≫ P.atlas = P.relationSou
 a morphism `ψ : φ^*M ⟶ φ^*N` of the inverse images along the atlas `φ : U ⟶ X` which is
 compatible on `R` with the canonical comparison of Stacks 04W5 is the inverse image of a unique
 morphism `M ⟶ N`. -/
-theorem existsUnique_modulePullback_atlas_map_eq {M N : Modules.{u, u} B S hS X.obj X.property}
+theorem existsUnique_modulePullback_atlas_map_eq {M N : Modules.{u, u} B S hS X.1 X.2}
     (ψ : (modulePullback B S hS P.atlas).obj M ⟶ (modulePullback B S hS P.atlas).obj N)
     (hψ : (modulePullback B S hS P.relationTarget).map ψ ≫
         (QuasiCoherentDescent.canonicalComparison P.relationTarget P.relationSource P.atlas
@@ -147,7 +145,7 @@ theorem existsUnique_modulePullback_atlas_map_eq {M N : Modules.{u, u} B S hS X.
   QuasiCoherentDescent.existsUnique_modulePullback_map_eq_of_relation B S hS P.atlas
     P.isEtale_atlas
     (relativelyRepresentable_of_representableSource B S hS P.atlas P.U (Iso.refl _))
-    (isEtaleCovering_atlas B S hS X.property P.surjective P.etale) P.relationTarget P.relationSource
+    (isEtaleCovering_atlas B S hS X.2 P.surjective P.etale) P.relationTarget P.relationSource
     P.isPullback P.relationTarget_comp_atlas ψ hψ
 
 end AlgebraicGeometry.Space.Presentation

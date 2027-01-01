@@ -133,7 +133,7 @@ theorem gamma_injective_of_etale_surjection
 theorem gamma_map_comp {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) (s : Γ(Z, ⊤)) :
     (Scheme.Γ.map f.op).hom ((Scheme.Γ.map g.op).hom s) =
       (Scheme.Γ.map (f ≫ g).op).hom s := by
-  change (Scheme.Γ.map g.op ≫ Scheme.Γ.map f.op).hom s = _
+  show (Scheme.Γ.map g.op ≫ Scheme.Γ.map f.op).hom s = _
   rw [← Functor.map_comp, ← op_comp]
 
 variable (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
@@ -206,7 +206,7 @@ theorem chartFunctionsToSmall_injective (hF : IsAlgebraicSpace B S hS F) :
   let jW : CostructuredArrow yoneda F := j.unop
   let gAP : jP ⟶ jA := CostructuredArrow.homMk pHom (by simp [jP, jA])
   let gPW : jP ⟶ jW := CostructuredArrow.homMk α (by
-    change yoneda.map α ≫ jW.hom = yoneda.map pHom ≫ q
+    show yoneda.map α ≫ jW.hom = yoneda.map pHom ≫ q
     rw [hpHom]
     exact hpb.w.symm)
   have hA : s.val (Opposite.op jA) = t.val (Opposite.op jA) :=
@@ -251,7 +251,7 @@ theorem atlasPullback_sections_match
   have hrHom : yoneda.map rHom = r := Yoneda.fullyFaithful.map_preimage r
   let gR₁ : RChart ⟶ AChart := ObjectProperty.homMk <|
     CostructuredArrow.homMk rHom (by
-      change yoneda.map rHom ≫ q = r ≫ q
+      show yoneda.map rHom ≫ q = r ≫ q
       rw [hrHom])
   let gR₂ : RChart ⟶ AChart := ObjectProperty.homMk <| CostructuredArrow.homMk β hR.w.symm
   have hsR₁ : (Scheme.Γ.map (Tscheme.map rHom).op).hom
@@ -303,13 +303,13 @@ structure AtlasExtensionAt
   /-- Its projection to `j`, a surjective étale morphism. -/
   α : P ⟶ j.left
   /-- Its projection to the atlas, as a map of presheaves. -/
-  p : yoneda.obj P ⟶ yoneda.obj c.obj.left
+  p : yoneda.obj P ⟶ yoneda.obj c.1.left
   /-- Its projection to the atlas, as a morphism of the site. -/
-  pHom : P ⟶ c.obj.left
+  pHom : P ⟶ c.1.left
   /-- The two readings of the projection to the atlas agree. -/
   hpHom : yoneda.map pHom = p
   /-- The defining pullback square. -/
-  hpb : IsPullback p (yoneda.map α) c.obj.hom j.hom
+  hpb : IsPullback p (yoneda.map α) c.1.hom j.hom
   /-- The projection to `j` is étale. -/
   hαEtale : Etale ((BigFppfOver.toScheme B S hS).map α)
   /-- The projection to `j` is surjective. -/
@@ -430,12 +430,12 @@ theorem atlas_extension_restrict_small
     (hqEtale : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf q)
     (s : globalFunctions' B S hS F) (c : SmallEtale B S hS F) :
-    (atlasExtensionAt B S hS F A q hqSurj hqEtale s c.obj).value = s.val (Opposite.op c) := by
+    (atlasExtensionAt B S hS F A q hqSurj hqEtale s c.1).value = s.val (Opposite.op c) := by
   classical
   let Tscheme := BigFppfOver.toScheme B S hS
-  let ext := atlasExtensionAt B S hS F A q hqSurj hqEtale s c.obj
+  let ext := atlasExtensionAt B S hS F A q hqSurj hqEtale s c.1
   let AChart : SmallEtale B S hS F := ⟨CostructuredArrow.mk q, hqEtale⟩
-  have hpb' : IsPullback (yoneda.map ext.pHom) (yoneda.map ext.α) q c.obj.hom := by
+  have hpb' : IsPullback (yoneda.map ext.pHom) (yoneda.map ext.α) q c.1.hom := by
     rw [ext.hpHom]; exact ext.hpb
   have hpEtale : Etale (Tscheme.map ext.pHom) :=
     c.property.2 q (yoneda.map ext.α) ext.pHom hpb'.flip
@@ -446,7 +446,7 @@ theorem atlas_extension_restrict_small
     ⟨CostructuredArrow.mk (yoneda.map ext.pHom ≫ q), hPChart'⟩
   let hα : PChart ⟶ c := ObjectProperty.homMk <|
     CostructuredArrow.homMk ext.α (by
-      change yoneda.map ext.α ≫ c.obj.hom = yoneda.map ext.pHom ≫ q
+      show yoneda.map ext.α ≫ c.1.hom = yoneda.map ext.pHom ≫ q
       rw [ext.hpHom]; exact ext.hpb.w.symm)
   let hp : PChart ⟶ AChart := ObjectProperty.homMk <| CostructuredArrow.homMk ext.pHom rfl
   have hsα : (Scheme.Γ.map (Tscheme.map ext.α).op).hom (s.val (Opposite.op c)) =
@@ -502,29 +502,29 @@ theorem chartFunctionsToSmall_bijective (hF : IsAlgebraicSpace B S hS F) :
 families of regular functions on all of its scheme charts, together with the fact that it is
 inverse to restriction. -/
 noncomputable def globalFunctionsChartEquiv (U : AlgebraicSpaces B S hS) :
-    {e : globalFunctions' B S hS U.obj ≃+* chartFunctions B S hS U.obj //
-      ∀ s, chartFunctionsToSmall B S hS U.obj (e s) = s} :=
-  ⟨(RingEquiv.ofBijective _ (chartFunctionsToSmall_bijective B S hS U.obj U.property)).symm,
+    {e : globalFunctions' B S hS U.1 ≃+* chartFunctions B S hS U.1 //
+      ∀ s, chartFunctionsToSmall B S hS U.1 (e s) = s} :=
+  ⟨(RingEquiv.ofBijective _ (chartFunctionsToSmall_bijective B S hS U.1 U.property)).symm,
     fun s => (RingEquiv.ofBijective _
-      (chartFunctionsToSmall_bijective B S hS U.obj U.property)).apply_symm_apply s⟩
+      (chartFunctionsToSmall_bijective B S hS U.1 U.property)).apply_symm_apply s⟩
 
 /-- Pullback of global regular functions along a morphism of algebraic spaces: on all scheme
 charts it is precomposition. -/
 noncomputable def globalFunctionsMap {U V : AlgebraicSpaces B S hS} (f : V ⟶ U) :
-    globalFunctions' B S hS U.obj →+* globalFunctions' B S hS V.obj :=
+    globalFunctions' B S hS U.1 →+* globalFunctions' B S hS V.1 :=
   (globalFunctionsChartEquiv B S hS V).val.symm.toRingHom.comp
     ((chartFunctionsMap B S hS f.hom).comp (globalFunctionsChartEquiv B S hS U).val.toRingHom)
 
 /-- Pullback of global functions is characterised by precomposition on all scheme charts. -/
 theorem globalFunctionsMap_chart {U V : AlgebraicSpaces B S hS} (f : V ⟶ U)
-    (s : globalFunctions' B S hS U.obj) :
+    (s : globalFunctions' B S hS U.1) :
     (globalFunctionsChartEquiv B S hS V).val (globalFunctionsMap B S hS f s) =
       chartFunctionsMap B S hS f.hom ((globalFunctionsChartEquiv B S hS U).val s) :=
   (globalFunctionsChartEquiv B S hS V).val.apply_symm_apply _
 
 /-- Pullback of global regular functions along the identity is the identity. -/
 @[simp] theorem globalFunctionsMap_id (U : AlgebraicSpaces B S hS) :
-    globalFunctionsMap B S hS (𝟙 U) = RingHom.id (globalFunctions' B S hS U.obj) := by
+    globalFunctionsMap B S hS (𝟙 U) = RingHom.id (globalFunctions' B S hS U.1) := by
   refine RingHom.ext fun s => ?_
   refine (globalFunctionsChartEquiv B S hS U).val.injective ?_
   rw [globalFunctionsMap_chart]
@@ -545,7 +545,7 @@ theorem globalFunctionsMap_comp {U V W : AlgebraicSpaces B S hS} (f : W ⟶ V) (
 /-- The presheaf of global regular functions on algebraic spaces over `S`. -/
 noncomputable def globalFunctionsPresheaf :
     (AlgebraicSpaces B S hS)ᵒᵖ ⥤ CommRingCat.{u + 1} where
-  obj U := CommRingCat.of (globalFunctions' B S hS U.unop.obj)
+  obj U := CommRingCat.of (globalFunctions' B S hS U.unop.1)
   map f := CommRingCat.ofHom (globalFunctionsMap B S hS f.unop)
   map_id U := CommRingCat.hom_ext (globalFunctionsMap_id B S hS U.unop)
   map_comp f g := CommRingCat.hom_ext (globalFunctionsMap_comp B S hS g.unop f.unop)

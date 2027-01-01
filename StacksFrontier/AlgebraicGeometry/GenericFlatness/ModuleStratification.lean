@@ -75,7 +75,7 @@ private theorem exists_strict_closed_remainder
     ∃ D : TopologicalSpace.Closeds S,
       D < C ∧ ∀ x : T, x ∈ U ↔ i x ∉ (D : Set S) := by
   let D : TopologicalSpace.Closeds S :=
-    ⟨i '' (U : Set T)ᶜ, hclosed _ U.is_open'.isClosed_compl⟩
+    ⟨i '' (U : Set T)ᶜ, hclosed _ U.2.isClosed_compl⟩
   have hD : ∀ x : T, x ∈ U ↔ i x ∉ (D : Set S) := fun x => by
     refine ⟨?_, fun hxD => ?_⟩
     · rintro hxU ⟨y, hy, hxy⟩
@@ -86,7 +86,7 @@ private theorem exists_strict_closed_remainder
   · rintro _ ⟨x, -, rfl⟩
     exact (hrange ▸ Set.mem_range_self x : i x ∈ (C : Set S))
   · obtain ⟨y, hy⟩ : (C : Set S).Nonempty :=
-      Set.ne_empty_iff_nonempty.1 fun h => hC (SetLike.ext' h)
+      Set.nonempty_iff_ne_empty.2 fun h => hC (SetLike.ext' h)
     obtain ⟨x, rfl⟩ : y ∈ Set.range i := by rwa [hrange]
     obtain ⟨xU, hxU⟩ := hU.nonempty_iff.mpr ⟨x⟩
     have hixU : i xU ∈ (C : Set S) := hrange ▸ Set.mem_range_self xU
@@ -125,7 +125,7 @@ private lemma ideal_isFiniteType_of_isLocallyNoetherian
     (S : Scheme.{u}) [IsLocallyNoetherian S] (I : S.IdealSheafData) :
     Scheme.IdealSheafData.IsFiniteType I := by
   intro U
-  have : IsNoetherianRing Γ(S, U.val) := IsLocallyNoetherian.component_noetherian U
+  have : IsNoetherianRing Γ(S, U.1) := IsLocallyNoetherian.component_noetherian U
   exact Ideal.fg_of_isNoetherianRing _
 
 private lemma flatOver_of_schemeIsoPullback {X X' S : Scheme.{u}}
@@ -175,13 +175,13 @@ private lemma flatStratum_to_directFlatStratum
   let e : T ≅ W := α.symm ≪≫ β
   have he : e.hom ≫ qW = qT := by
     apply (cancel_mono U.ι).1
-    change α.inv ≫ β.hom ≫ (p.resLE U W le_rfl) ≫ U.ι = qT ≫ U.ι
+    show α.inv ≫ β.hom ≫ (p.resLE U W le_rfl) ≫ U.ι = qT ≫ U.ι
     rw [Scheme.Hom.resLE_comp_ι, pullbackRestrictIsoRestrict_hom_ι_assoc]
     exact pullbackLeftPullbackSndIso_inv_fst_snd f j U.ι
   let p₁ := pullback.fst f j
   let r₁ := pullback.fst f (U.ι ≫ j)
   have heX : e.hom ≫ W.ι ≫ p₁ = r₁ := by
-    change α.inv ≫ β.hom ≫ W.ι ≫ p₁ = r₁
+    show α.inv ≫ β.hom ≫ W.ι ≫ p₁ = r₁
     rw [pullbackRestrictIsoRestrict_hom_ι_assoc]
     exact pullbackLeftPullbackSndIso_inv_fst f j U.ι
   let M := (Scheme.Modules.pullback p₁).obj F
@@ -240,7 +240,7 @@ private theorem exists_noetherian_flat_strata
       · exact (Scheme.IdealSheafData.vanishingIdeal_antimono hDC.le).trans hI0.ge
       · simpa [I'] using hIle j
     · refine Fin.cases ?_ (fun j => ?_) k
-      · change flatStratum f F (Scheme.IdealSheafData.vanishingIdeal C) (I 0)
+      · show flatStratum f F (Scheme.IdealSheafData.vanishingIdeal C) (I 0)
         rw [hI0]
         exact hflat
       · simpa [I'] using hIflat j

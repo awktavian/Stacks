@@ -85,23 +85,16 @@ abbrev RepresentableComparison : Type (u + 1) :=
   (SmallEtale.topology B Y.obj Y.property).yoneda ⋙ g.toToposHom.inverseImage ≅
     smallEtaleBaseChange B f ⋙ (SmallEtale.topology B X.obj X.property).yoneda
 
-/-- Small étale base change is continuous for the topologies of the two small étale ringed sites,
-with the functor spelled `(smallEtaleRingedSiteHom B f).u`, which is how it appears in the direct
-image of `(f_small, f_small^♯)`. Instance search finds this by neither of the two routes.
-`AlgebraicGeometry.smallEtaleRingedSiteHom` is a definition, so the projection is not reduced to
-`AlgebraicGeometry.smallEtaleBaseChange B f`, whose continuity is an instance. The generic
-`AlgebraicGeometry.RingedSite.HomGeneral.isContinuous` states continuity for the topology fields
-of variable ringed sites, which stay projections in its discrimination-tree key, while the
-topology of `AlgebraicGeometry.smallEtaleRingedSite`, an abbreviation, reduces to
-`AlgebraicGeometry.SmallEtale.topology` in the key of the goal. -/
-theorem smallEtaleRingedSiteHom_u_isContinuous :
+/-- Small étale base change is continuous for the two topologies spelled as those of the ringed
+topoi of the small étale ringed sites, which is how they appear in the direct image of
+`(f_small, f_small^♯)`.  The two spellings are the same topology, but instance search does not
+see through `AlgebraicGeometry.RingedSite.toRingedTopos`. -/
+instance smallEtaleRingedSiteHom_u_isContinuous :
     (smallEtaleRingedSiteHom B f).u.IsContinuous
       (RingedSite.toRingedTopos (smallEtaleRingedSite B Y.obj Y.property)).J
       (RingedSite.toRingedTopos (smallEtaleRingedSite B X.obj X.property)).J :=
   inferInstanceAs ((smallEtaleBaseChange B f).IsContinuous
     (SmallEtale.topology B Y.obj Y.property) (SmallEtale.topology B X.obj X.property))
-
-attribute [local instance] AlgebraicGeometry.smallEtaleRingedSiteHom_u_isContinuous
 
 /-- **The isomorphism of direct images produced by the comparison of representables.**  If
 `g⁻¹h_V ≅ h_{X ×_Y V}` naturally in the étale chart `V`, then `g_* ≅ f_{small,*}`.
@@ -183,8 +176,7 @@ needs no hypothesis.  What the hypotheses buy is existence.
 
 This is not a proof of Stacks 04I6: `α` and `hcomm` are hypotheses here.  For an affine `Y` and
 locally ringed `(g, g^♯)` both are constructed, at the affine charts, in
-`StacksFrontier/AlgebraicGeometry/EtaleCohomology/RecoveringMorphisms/AffineExistence.lean`, which
-is
+`StacksFrontier/AlgebraicGeometry/EtaleCohomology/RecoveringMorphisms/AffineExistence.lean`, which is
 where the tag is proved. -/
 theorem existsUnique_schemeHom_twoIso_of_representableComparison
     (α : RepresentableComparison B g f)

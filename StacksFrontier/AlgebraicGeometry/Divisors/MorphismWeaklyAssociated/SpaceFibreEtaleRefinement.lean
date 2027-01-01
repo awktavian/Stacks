@@ -64,18 +64,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Pullbacks of presheaves on the big fppf site over `S`, given directly: instance search for
-them times out under Lean v4.35.0. These are `local` (not `private`) instances, with names unique
-to this file, because public statements below use them. -/
-local instance (priority := high) hasPullbacks_presheaf_spaceFibreEtaleRefinement :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-local instance (priority := high) hasPullback_presheaf_spaceFibreEtaleRefinement
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  (hasPullbacks_presheaf_spaceFibreEtaleRefinement B S hS).has_limit _
-
 /-! ### The field extension underlying a refinement -/
 
 section Refinement
@@ -137,9 +125,9 @@ noncomputable abbrev fieldValuedPointSpace {F : (BigFppfOver B S hS)ᵒᵖ ⥤ T
 /-- The structure morphism of the fibre of `f` over a field-valued point `p` of the target to
 the spectrum of the field of `p`. -/
 noncomputable abbrev fibreAtFieldValuedPointStructure (f : X ⟶ Y)
-    (p : FieldValuedPoint B S hS Y.obj) :
+    (p : FieldValuedPoint B S hS Y.1) :
     fibreAtFieldValuedPoint B S hS f p ⟶ fieldValuedPointSpace B S hS p :=
-  ObjectProperty.homMk (pullback.snd f.hom (fieldMorphism B S hS Y.obj p))
+  ObjectProperty.homMk (pullback.snd f.hom (fieldMorphism B S hS Y.1 p))
 
 /-- The morphism of algebraic spaces presented by a morphism of the objects of the site two
 field-valued points are defined on. -/
@@ -161,19 +149,19 @@ there. -/
 @[stacks 0CUS "at a refinement of field-valued points of the target, read on the comparison of \
 the two fibres"]
 theorem isWeaklyAssociatedPoint_fibre_of_refines (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite)
-    {p q : FieldValuedPoint B S hS Y.obj} (κ : q.siteObject ⟶ p.siteObject)
+    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite)
+    {p q : FieldValuedPoint B S hS Y.1} (κ : q.siteObject ⟶ p.siteObject)
     {π : fibreAtFieldValuedPoint B S hS f q ⟶ fibreAtFieldValuedPoint B S hS f p}
     (hπ : π ≫ fibreAtFieldValuedPointProjection B S hS f p =
       fibreAtFieldValuedPointProjection B S hS f q)
-    (sq : IsPullback π.hom (pullback.snd f.hom (fieldMorphism B S hS Y.obj q))
-      (pullback.snd f.hom (fieldMorphism B S hS Y.obj p)) (yoneda.map κ))
-    {ζ : points B S hS (fibreAtFieldValuedPoint B S hS f q).obj}
+    (sq : IsPullback π.hom (pullback.snd f.hom (fieldMorphism B S hS Y.1 q))
+      (pullback.snd f.hom (fieldMorphism B S hS Y.1 p)) (yoneda.map κ))
+    {ζ : points B S hS (fibreAtFieldValuedPoint B S hS f q).1}
     (h : IsWeaklyAssociatedPoint B S hS (fibreAtFieldValuedPoint B S hS f q)
       ((modulePullback B S hS (fibreAtFieldValuedPointProjection B S hS f q)).obj F) ζ) :
     IsWeaklyAssociatedPoint B S hS (fibreAtFieldValuedPoint B S hS f p)
       ((modulePullback B S hS (fibreAtFieldValuedPointProjection B S hS f p)).obj F)
-      (pointsMap B S hS (fibreAtFieldValuedPoint B S hS f q).obj π.hom ζ) := by
+      (pointsMap B S hS (fibreAtFieldValuedPoint B S hS f q).1 π.hom ζ) := by
   let := refinementAlgebra B S hS κ
   have hFp : ((modulePullback B S hS
       (fibreAtFieldValuedPointProjection B S hS f p)).obj F).IsQuasicoherentOnSite :=
@@ -187,7 +175,7 @@ theorem isWeaklyAssociatedPoint_fibre_of_refines (f : X ⟶ Y)
     p.siteObject q.siteObject κ (fibreAtFieldValuedPointStructure B S hS f p)
     (fibreAtFieldValuedPointStructure B S hS f q) (fieldValuedPointSpaceMap B S hS κ) π sq'
     (Iso.refl _) (Iso.refl _) ?_ (Iso.refl _) (Iso.refl _) (by simp) _ ζ ?_
-  · simp only [Iso.refl_hom, Iso.refl_inv, Category.id_comp]
+  · simp only [Iso.refl_hom, Iso.refl_inv, Category.id_comp, Category.comp_id]
     exact (specMap_algebraMap_refinementAlgebra B S hS κ).symm
   · exact (isWeaklyAssociatedPoint_congr B S hS
       ((modulePullbackCompIso B S hS π
@@ -204,20 +192,20 @@ in the fibre over `p` is. -/
 @[stacks 0CUU "at an etale refinement of field-valued points of the target, read on the \
 comparison of the two fibres"]
 theorem isWeaklyAssociatedPoint_fibre_refines_iff_of_isEtale (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.obj X.property)
-    {p q : FieldValuedPoint B S hS Y.obj} (κ : q.siteObject ⟶ p.siteObject)
+    (F : Modules.{u, u} B S hS X.1 X.2)
+    {p q : FieldValuedPoint B S hS Y.1} (κ : q.siteObject ⟶ p.siteObject)
     (hκ : IsEtale B S hS (yoneda.map κ))
     {π : fibreAtFieldValuedPoint B S hS f q ⟶ fibreAtFieldValuedPoint B S hS f p}
     (hπ : π ≫ fibreAtFieldValuedPointProjection B S hS f p =
       fibreAtFieldValuedPointProjection B S hS f q)
-    (sq : IsPullback π.hom (pullback.snd f.hom (fieldMorphism B S hS Y.obj q))
-      (pullback.snd f.hom (fieldMorphism B S hS Y.obj p)) (yoneda.map κ))
-    (ζ : points B S hS (fibreAtFieldValuedPoint B S hS f q).obj) :
+    (sq : IsPullback π.hom (pullback.snd f.hom (fieldMorphism B S hS Y.1 q))
+      (pullback.snd f.hom (fieldMorphism B S hS Y.1 p)) (yoneda.map κ))
+    (ζ : points B S hS (fibreAtFieldValuedPoint B S hS f q).1) :
     IsWeaklyAssociatedPoint B S hS (fibreAtFieldValuedPoint B S hS f q)
         ((modulePullback B S hS (fibreAtFieldValuedPointProjection B S hS f q)).obj F) ζ ↔
       IsWeaklyAssociatedPoint B S hS (fibreAtFieldValuedPoint B S hS f p)
         ((modulePullback B S hS (fibreAtFieldValuedPointProjection B S hS f p)).obj F)
-        (pointsMap B S hS (fibreAtFieldValuedPoint B S hS f q).obj π.hom ζ) := by
+        (pointsMap B S hS (fibreAtFieldValuedPoint B S hS f q).1 π.hom ζ) := by
   have sq' : IsPullback π (fibreAtFieldValuedPointStructure B S hS f q)
       (fibreAtFieldValuedPointStructure B S hS f p)
       (fieldValuedPointSpaceMap B S hS κ) :=
@@ -243,37 +231,37 @@ Then `η` has a field-valued representative whose field is, over the field of `p
 field of a point of a scheme étale over its spectrum: the morphism of field spectra from the
 representative to `p` is étale. -/
 theorem exists_fieldValuedPoint_fibre_isEtale_siteHom (g : Y' ⟶ Y)
-    (hg : IsEtale B S hS g.hom) (p : FieldValuedPoint B S hS Y.obj)
-    (η : points B S hS (fibreAtFieldValuedPoint B S hS g p).obj) :
-    ∃ n : FieldValuedPoint B S hS (fibreAtFieldValuedPoint B S hS g p).obj,
-      n.class B S hS (fibreAtFieldValuedPoint B S hS g p).obj = η ∧
+    (hg : IsEtale B S hS g.hom) (p : FieldValuedPoint B S hS Y.1)
+    (η : points B S hS (fibreAtFieldValuedPoint B S hS g p).1) :
+    ∃ n : FieldValuedPoint B S hS (fibreAtFieldValuedPoint B S hS g p).1,
+      n.class B S hS (fibreAtFieldValuedPoint B S hS g p).1 = η ∧
         IsEtale B S hS (yoneda.map (FieldValuedPoint.map B S hS
-          (fibreAtFieldValuedPoint B S hS g p).obj
-          (pullback.snd g.hom (fieldMorphism B S hS Y.obj p)) n).siteHom) := by
-  have hsn : IsEtale B S hS (pullback.snd g.hom (fieldMorphism B S hS Y.obj p)) :=
+          (fibreAtFieldValuedPoint B S hS g p).1
+          (pullback.snd g.hom (fieldMorphism B S hS Y.1 p)) n).siteHom) := by
+  have hsn : IsEtale B S hS (pullback.snd g.hom (fieldMorphism B S hS Y.1 p)) :=
     isEtale_of_isPullback B S hS (fibreAtFieldValuedPointProjection B S hS g p)
       (fibreAtFieldValuedPointStructure B S hS g p) g
-      (ObjectProperty.homMk (fieldMorphism B S hS Y.obj p) :
+      (ObjectProperty.homMk (fieldMorphism B S hS Y.1 p) :
         fieldValuedPointSpace B S hS p ⟶ Y)
       (IsPullback.of_map_of_faithful (ObjectProperty.ι fun G ↦ IsAlgebraicSpace B S hS G)
-        (IsPullback.of_hasPullback g.hom (fieldMorphism B S hS Y.obj p))) hg
+        (IsPullback.of_hasPullback g.hom (fieldMorphism B S hS Y.1 p))) hg
   obtain ⟨U, α, ω, hα, hαω, -, -⟩ := exists_etale_scheme_chart_through_point B S hS
-    (fibreAtFieldValuedPoint B S hS g p).property (𝟙 (fibreAtFieldValuedPoint B S hS g p).obj)
-    (isEtale_id B S hS (fibreAtFieldValuedPoint B S hS g p).obj) η
+    (fibreAtFieldValuedPoint B S hS g p).2 (𝟙 (fibreAtFieldValuedPoint B S hS g p).1)
+    (isEtale_id B S hS (fibreAtFieldValuedPoint B S hS g p).1) η
   set ρ := schemePointRepresentative B S hS U (pointsToScheme B S hS U ω) with hρ
   refine ⟨FieldValuedPoint.map B S hS (yoneda.obj U) α ρ, ?_, ?_⟩
   · rwa [← pointsMap_class, hρ, class_schemePointRepresentative_pointsToScheme]
-  set β := yoneda.preimage (α ≫ pullback.snd g.hom (fieldMorphism B S hS Y.obj p)) with hβ
-  have hβmap : yoneda.map β = α ≫ pullback.snd g.hom (fieldMorphism B S hS Y.obj p) :=
+  set β := yoneda.preimage (α ≫ pullback.snd g.hom (fieldMorphism B S hS Y.1 p)) with hβ
+  have hβmap : yoneda.map β = α ≫ pullback.snd g.hom (fieldMorphism B S hS Y.1 p) :=
     yoneda.map_preimage _
   have hβetale : AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map β) :=
     (presheaf_yoneda_map_etale_iff B S hS β).1
       ((isEtale_iff_presheaf_of_yoneda B S hS (yoneda.map β)).1
         (hβmap ▸ isEtale_comp B S hS hα hsn))
-  have hκ : (FieldValuedPoint.map B S hS (fibreAtFieldValuedPoint B S hS g p).obj
-      (pullback.snd g.hom (fieldMorphism B S hS Y.obj p))
+  have hκ : (FieldValuedPoint.map B S hS (fibreAtFieldValuedPoint B S hS g p).1
+      (pullback.snd g.hom (fieldMorphism B S hS Y.1 p))
       (FieldValuedPoint.map B S hS (yoneda.obj U) α ρ)).siteHom = ρ.siteHom ≫ β := by
-    change (α ≫ pullback.snd g.hom (fieldMorphism B S hS Y.obj p)).app
+    show (α ≫ pullback.snd g.hom (fieldMorphism B S hS Y.1 p)).app
       (Opposite.op ρ.siteObject) ρ.value = ρ.siteHom ≫ β
     rw [← hβmap]
     rfl

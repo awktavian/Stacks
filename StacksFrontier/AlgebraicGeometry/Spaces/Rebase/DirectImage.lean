@@ -34,12 +34,6 @@ the two restrictions of modules are isomorphic.
 * [Stacks Project, Tag 03I5](https://stacks.math.columbia.edu/tag/03I5)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.additive_modulePushforward_rebaseHom
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.relocalizeModulesEquivalenceSE_functor_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -63,8 +57,6 @@ def SmallEtale.relocalizeFunctorIso (F : (BigFppfOver B W hW)ᵒᵖ ⥤ Type u)
         yonedaEquiv.symm (OverShriek.relocalizeChartSection h F V.obj)
       rw [relocalizeChart_eq, OverShriek.relocalizeChart_hom]
       congr 1
-      have : Mono ((OverShriek.relocalizeYonedaIso h).hom.app V.obj.left) :=
-        IsIso.mono_of_iso _
       rw [← cancel_mono ((OverShriek.relocalizeYonedaIso h).hom.app V.obj.left), Iso.inv_hom_id_app,
         OverShriek.relocalizeYonedaIso_hom]
       refine Eq.trans ?_
@@ -77,23 +69,18 @@ def SmallEtale.relocalizeFunctorIso (F : (BigFppfOver B W hW)ᵒᵖ ⥤ Type u)
 sites, are isomorphic. -/
 def rebaseRestrictionIsoRelocalize (X : AlgebraicSpaces B W hW) :
     rebaseRestriction B W S hW hS h X ≅
-      (relocalizeModulesEquivalence B hW hS h X.obj X.property).inverse :=
-  SheafOfModules.pushforwardNatIso _ (SmallEtale.relocalizeFunctorIso B W S hW hS h X.obj
-      X.property) ≪≫
+      (relocalizeModulesEquivalence B hW hS h X.1 X.2).inverse :=
+  SheafOfModules.pushforwardNatIso _ (SmallEtale.relocalizeFunctorIso B W S hW hS h X.1 X.2) ≪≫
     SheafOfModules.pushforwardCongr (by
       ext U x
-      have e : (relocalizeRingSheafSE B W S hW hS h
-            (relocalizeSpaceSE B W S hW hS h X).property).obj.map
-          ((SmallEtale.relocalizeFunctorIso B W S hW hS h X.obj X.property).hom.app
-            U.unop).op = 𝟙 _ := by
+      have e : (relocalizeRingSheafSE B W S hW hS h (relocalizeSpaceSE B W S hW hS h X).2).obj.map
+          ((SmallEtale.relocalizeFunctorIso B W S hW hS h X.1 X.2).hom.app U.unop).op = 𝟙 _ := by
         have e0 : (SmallEtale.toOver B S hS _ ⋙ BigFppfOver.toScheme B S hS).map
-            ((SmallEtale.relocalizeFunctorIso B W S hW hS h X.obj X.property).hom.app
-              U.unop) = 𝟙 _ :=
+            ((SmallEtale.relocalizeFunctorIso B W S hW hS h X.1 X.2).hom.app U.unop) = 𝟙 _ :=
           rfl
         change (forget₂ CommRingCat RingCat).map (Scheme.Γ.map
           ((SmallEtale.toOver B S hS _ ⋙ BigFppfOver.toScheme B S hS).map
-            ((SmallEtale.relocalizeFunctorIso B W S hW hS h X.obj X.property).hom.app
-              U.unop)).op) = 𝟙 _
+            ((SmallEtale.relocalizeFunctorIso B W S hW hS h X.1 X.2).hom.app U.unop)).op) = 𝟙 _
         rw [e0]
         exact (congrArg (forget₂ CommRingCat RingCat).map (Scheme.Γ.map_id _)).trans
           (CategoryTheory.Functor.map_id _ _)
@@ -112,6 +99,7 @@ def rebaseModuleDirectImageIso :
 
 section Derived
 
+attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 attribute [local instance] isGrothendieckAbelian_modules
 
@@ -119,36 +107,36 @@ attribute [local instance] isGrothendieckAbelian_modules
 morphism `φ : X ⟶ Y` of algebraic spaces over `W`: `R(Λ_h φ)_* ⋙ Ψ ≅ Ψ ⋙ Rφ_*`. -/
 def rebaseDerivedDirectImageIso :
     letI := HasDerivedCategory.standard
-      (Modules.{u, u} B S hS _ (relocalizeSpaceSE B W S hW hS h X).property)
+      (Modules.{u, u} B S hS _ (relocalizeSpaceSE B W S hW hS h X).2)
     letI := HasDerivedCategory.standard
-      (Modules.{u, u} B S hS _ (relocalizeSpaceSE B W S hW hS h Y).property)
-    letI := HasDerivedCategory.standard (Modules.{u, u} B W hW X.obj X.property)
-    letI := HasDerivedCategory.standard (Modules.{u, u} B W hW Y.obj Y.property)
+      (Modules.{u, u} B S hS _ (relocalizeSpaceSE B W S hW hS h Y).2)
+    letI := HasDerivedCategory.standard (Modules.{u, u} B W hW X.1 X.2)
+    letI := HasDerivedCategory.standard (Modules.{u, u} B W hW Y.1 Y.2)
     (Stacks.DerivedFunctor.totalRightDerived
         (modulePushforward B S hS (relocalizeHomSE B W S hW hS h φ)) :
-        DerivedCategory (Modules.{u, u} B S hS _ (relocalizeSpaceSE B W S hW hS h X).property) ⥤
-          DerivedCategory (Modules.{u, u} B S hS _ (relocalizeSpaceSE B W S hW hS h Y).property)) ⋙
+        DerivedCategory (Modules.{u, u} B S hS _ (relocalizeSpaceSE B W S hW hS h X).2) ⥤
+          DerivedCategory (Modules.{u, u} B S hS _ (relocalizeSpaceSE B W S hW hS h Y).2)) ⋙
         (rebaseRestriction B W S hW hS h Y).mapDerivedCategory ≅
       (rebaseRestriction B W S hW hS h X).mapDerivedCategory ⋙
         (Stacks.DerivedFunctor.totalRightDerived (modulePushforward B W hW φ) :
-          DerivedCategory (Modules.{u, u} B W hW X.obj X.property) ⥤
-            DerivedCategory (Modules.{u, u} B W hW Y.obj Y.property)) :=
+          DerivedCategory (Modules.{u, u} B W hW X.1 X.2) ⥤
+            DerivedCategory (Modules.{u, u} B W hW Y.1 Y.2)) :=
   letI := HasDerivedCategory.standard
-    (Modules.{u, u} B S hS _ (relocalizeSpaceSE B W S hW hS h X).property)
+    (Modules.{u, u} B S hS _ (relocalizeSpaceSE B W S hW hS h X).2)
   letI := HasDerivedCategory.standard
-    (Modules.{u, u} B S hS _ (relocalizeSpaceSE B W S hW hS h Y).property)
-  letI := HasDerivedCategory.standard (Modules.{u, u} B W hW X.obj X.property)
-  letI := HasDerivedCategory.standard (Modules.{u, u} B W hW Y.obj Y.property)
+    (Modules.{u, u} B S hS _ (relocalizeSpaceSE B W S hW hS h Y).2)
+  letI := HasDerivedCategory.standard (Modules.{u, u} B W hW X.1 X.2)
+  letI := HasDerivedCategory.standard (Modules.{u, u} B W hW Y.1 Y.2)
   haveI : (modulePushforward B S hS (relocalizeHomSE B W S hW hS h φ)).Additive :=
     ⟨fun {_ _ _ _} => Functor.map_add _⟩
   haveI : (modulePushforward B W hW φ).Additive := ⟨fun {_ _ _ _} => Functor.map_add _⟩
   Functor.totalRightDerivedMapHomotopyCompIsoOfEquivalence
     (hP₁ := modulePushforward_additive B S hS (relocalizeHomSE B W S hW hS h φ))
     (hP₂ := modulePushforward_additive B W hW φ)
-    (hG := relocalizeModulesEquivalenceSE_inverse_additive B W S hW hS h X.property
-      (relocalizeSpaceSE B W S hW hS h X).property)
-    (hH := relocalizeModulesEquivalenceSE_inverse_additive B W S hW hS h Y.property
-      (relocalizeSpaceSE B W S hW hS h Y).property)
+    (hG := relocalizeModulesEquivalenceSE_inverse_additive B W S hW hS h X.2
+      (relocalizeSpaceSE B W S hW hS h X).2)
+    (hH := relocalizeModulesEquivalenceSE_inverse_additive B W S hW hS h Y.2
+      (relocalizeSpaceSE B W S hW hS h Y).2)
     (rebaseRestriction B W S hW hS h X)
     (modulePushforward B S hS (relocalizeHomSE B W S hW hS h φ)) (modulePushforward B W hW φ)
     (rebaseRestriction B W S hW hS h Y)

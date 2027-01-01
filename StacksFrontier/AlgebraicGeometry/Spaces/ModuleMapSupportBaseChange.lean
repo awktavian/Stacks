@@ -56,7 +56,7 @@ variable (D : ModuleMapSituation.{u, u} B S hS)
 
 /-- The base change to `X ×_Y T` of an `𝒪_X`-module of finite type is again of finite type, the
 inverse image of Stacks 03LU preserving finite type by Stacks 03DO. -/
-theorem isFiniteTypeOnSite_baseChange (M : Modules.{u, u} B S hS D.X.obj D.X.property)
+theorem isFiniteTypeOnSite_baseChange (M : Modules.{u, u} B S hS D.X.1 D.X.2)
     (hft : SheafOfModules.IsFiniteTypeOnSite M) (T : D.SchemesOver) :
     SheafOfModules.IsFiniteTypeOnSite
       ((modulePullback B S hS (D.baseChangeProjection T)).obj M) :=
@@ -72,15 +72,15 @@ applied to the cartesian square `X' ×_Y T = X' ×_X (X ×_Y T)`. -/
 theorem supportOfSheaf_baseChange_subset_range {X' : AlgebraicSpaces B S hS} (g : X' ⟶ D.X)
     (hF : ((modulePullback B S hS g).obj D.F).IsQuasicoherentOnSite)
     (hG : ((modulePullback B S hS g).obj D.G).IsQuasicoherentOnSite)
-    (M : Modules.{u, u} B S hS D.X.obj D.X.property) (hqc : M.IsQuasicoherentOnSite)
+    (M : Modules.{u, u} B S hS D.X.1 D.X.2) (hqc : M.IsQuasicoherentOnSite)
     (hft : SheafOfModules.IsFiniteTypeOnSite M)
-    (hsupp : supportOfSheaf B S hS D.X.obj ((SheafOfModules.toSheaf _).obj M) ⊆
-      Set.range (pointsMap B S hS X'.obj g.hom))
+    (hsupp : supportOfSheaf B S hS D.X.1 ((SheafOfModules.toSheaf _).obj M) ⊆
+      Set.range (pointsMap B S hS X'.1 g.hom))
     (T : D.SchemesOver) :
-    supportOfSheaf B S hS (D.baseChangeSpace T).obj
+    supportOfSheaf B S hS (D.baseChangeSpace T).1
         ((SheafOfModules.toSheaf _).obj
           ((modulePullback B S hS (D.baseChangeProjection T)).obj M)) ⊆
-      Set.range (pointsMap B S hS ((D.pullbackSituation g hF hG).baseChangeSpace T).obj
+      Set.range (pointsMap B S hS ((D.pullbackSituation g hF hG).baseChangeSpace T).1
         (D.pullbackBaseChangeMap g hF hG T).hom) := by
   intro x hx
   obtain ⟨x', hx'⟩ := hsupp

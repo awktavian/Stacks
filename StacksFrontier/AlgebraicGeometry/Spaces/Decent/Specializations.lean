@@ -8,7 +8,6 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.EtaleCharts
 public import StacksFrontier.AlgebraicGeometry.Spaces.PointTopologyEtaleOpen
 public import StacksFrontier.AlgebraicGeometry.Spaces.PointsRepresented
 public import StacksFrontier.AlgebraicGeometry.Spaces.SurjectiveOnPoints
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Specializations in the fibres of an étale chart
@@ -155,7 +154,7 @@ theorem eq_of_specializes_of_pointsMap_yonedaMap_eq {V U : BigFppfOver B S hS} (
   have hfib := hsub.map (f.fiberHomeo (f (e a))).symm.continuous
   have heq := specializes_iff_eq.1 hfib
   have hval : e b = e a := by
-    have := congrArg (fun z ↦ ((f.fiberHomeo (f (e a))) z).val) heq
+    have := congrArg (fun z ↦ ((f.fiberHomeo (f (e a))) z).1) heq
     simpa using this
   exact (e.injective hval).symm
 
@@ -285,11 +284,10 @@ theorem eq_of_specializes_of_pointsMap_eq {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Ty
       ∃ r' : {r : points B S hS (yoneda.obj R) //
         pointsMap B S hS (yoneda.obj R) (yoneda.map s) r ⤳
           pointsMap B S hS (yoneda.obj R) (yoneda.map t) r},
-      pointsMap B S hS (yoneda.obj R) (yoneda.map t) r'.val =
-        pointsMap B S hS (yoneda.obj R) (yoneda.map s) r.val ∧ r'.val ⤳ r.val := by
+      pointsMap B S hS (yoneda.obj R) (yoneda.map t) r'.1 =
+        pointsMap B S hS (yoneda.obj R) (yoneda.map s) r.1 ∧ r'.1 ⤳ r.1 := by
     intro r
-    obtain ⟨r', hr'r, hr't⟩ :=
-      exists_specializes_pointsMap_yonedaMap_eq B S hS t htFlat r.val rfl r.property
+    obtain ⟨r', hr'r, hr't⟩ := exists_specializes_pointsMap_yonedaMap_eq B S hS t htFlat r.1 rfl r.2
     refine ⟨⟨r', ?_⟩, hr't, hr'r⟩
     have hmap := hr'r.map (continuous_pointsMap B S hS (yoneda.map s))
     rw [hr't]
@@ -307,12 +305,12 @@ theorem eq_of_specializes_of_pointsMap_eq {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Ty
     refine ⟨fun n ↦ (Nat.rec ⟨r₀, hP₀⟩ (fun _ r ↦ (hstep r).choose) n :
       {r : points B S hS (yoneda.obj R) //
         pointsMap B S hS (yoneda.obj R) (yoneda.map s) r ⤳
-          pointsMap B S hS (yoneda.obj R) (yoneda.map t) r}).val, rfl,
+          pointsMap B S hS (yoneda.obj R) (yoneda.map t) r}).1, rfl,
       fun n ↦ (hstep _).choose_spec.1, fun n ↦ (hstep _).choose_spec.2,
       fun n ↦ (Nat.rec ⟨r₀, hP₀⟩ (fun _ r ↦ (hstep r).choose) n :
       {r : points B S hS (yoneda.obj R) //
         pointsMap B S hS (yoneda.obj R) (yoneda.map s) r ⤳
-          pointsMap B S hS (yoneda.obj R) (yoneda.map t) r}).property⟩
+          pointsMap B S hS (yoneda.obj R) (yoneda.map t) r}).2⟩
   obtain ⟨w, hwdef⟩ : ∃ w : ℕ → points B S hS (yoneda.obj U),
       ∀ n, w n = pointsMap B S hS (yoneda.obj R) (yoneda.map t) (rs n) :=
     ⟨_, fun _ ↦ rfl⟩

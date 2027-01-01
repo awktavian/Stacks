@@ -73,7 +73,7 @@ theorem exists_stage_of_isLimit
   have hzm : zm.baseChange (c.π.app m.left) = ⟨_, K, hK⟩ := by
     refine (QuotSituation.quotFamily_eq_baseChange_of D (c.π.app m.left) ⟨_, K, hK⟩ zm ?_
       ((D.toCoherentSituation.stageTestCone E cE g).π.app m) rfl hpull.symm).symm
-    change (schemeSpaceFunctor B S hS).map (c.π.app i) ≫ g =
+    show (schemeSpaceFunctor B S hS).map (c.π.app i) ≫ g =
       (schemeSpaceFunctor B S hS).map (c.π.app m.left) ≫
         (schemeSpaceFunctor B S hS).map (Dg.map m.hom) ≫ g
     rw [← Functor.map_comp_assoc, c.w]
@@ -91,7 +91,7 @@ presentation, over a base with exactly one point over every scheme of the site. 
 theorem limitPreserving
     (ι : ∀ T : BigFppfOver B S hS, (schemeSpaceFunctor B S hS).obj T ⟶ D.Y)
     [∀ T : BigFppfOver B S hS, Subsingleton ((schemeSpaceFunctor B S hS).obj T ⟶ D.Y)]
-    (hY : ∀ a : BigFppfOver B S hS, Subsingleton (D.Y.obj.obj (op a)))
+    (hY : ∀ a : BigFppfOver B S hS, Subsingleton (D.Y.1.obj (op a)))
     (hF : D.F.IsFinitePresentationOnSite) :
     AlgebraicGeometry.LimitPreserving.{u, u, u, u} (BigFppfOver.toScheme B S hS) M.presheaf := by
   have := hF
@@ -103,7 +103,7 @@ end QuotSitePresheafModel
 section OverBase
 
 variable (X : AlgebraicSpaces B S hS) (f : X ⟶ schemeSpace (BigFppfOver.terminalObj B S hS))
-  (hf : IsFinitePresentation B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
+  (hf : IsFinitePresentation B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
   (hF : F.IsQuasicoherentOnSite)
 
 /-- **Stacks 0CZW, axiom [1].** In the situation of the remark (`F` of finite presentation),

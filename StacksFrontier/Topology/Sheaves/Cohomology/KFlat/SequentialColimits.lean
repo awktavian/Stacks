@@ -33,6 +33,7 @@ complexes is again K-flat.
 
 @[expose] public section
 
+attribute [local implicit_reducible] CategoryTheory.sheafCompose
 
 open CategoryTheory CategoryTheory.Limits
 
@@ -56,6 +57,7 @@ noncomputable local instance (X : Cᵒᵖ) :
     CommRing ((Stacks.SheafOfModules.Tensor.ringSheaf R).obj.obj X) :=
   inferInstanceAs (CommRing (R.obj.obj X))
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Presheaves of modules over `Stacks.SheafOfModules.Tensor.ringSheaf R` have `w`-small
 colimits. -/
 noncomputable local instance :
@@ -63,12 +65,14 @@ noncomputable local instance :
       (PresheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf R).obj) :=
   ⟨fun K _ => PresheafOfModules.hasColimitsOfShape _ K⟩
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Coproducts of presheaves of modules over `Stacks.SheafOfModules.Tensor.ringSheaf R`. -/
 noncomputable local instance (K : Type w) :
     HasColimitsOfShape (Discrete K)
       (PresheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf R).obj) :=
   PresheafOfModules.hasColimitsOfShape _ _
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Coproducts of sheaves of modules over `Stacks.SheafOfModules.Tensor.ringSheaf R`. -/
 noncomputable local instance (K : Type w) :
     HasColimitsOfShape (Discrete K)

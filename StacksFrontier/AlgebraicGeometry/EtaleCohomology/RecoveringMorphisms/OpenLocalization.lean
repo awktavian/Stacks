@@ -54,10 +54,10 @@ localization tower of `StacksFrontier/CategoryTheory/Sites/Modules/Localization/
 independent universe for the objects of the site.  The small étale ringed site of a scheme is a
 `AlgebraicGeometry.RingedSite.{u + 1, u, u}` — its objects are of `Type (u + 1)` while its
 morphisms and the sections of its structure sheaf are of `Type u` — so its ringed topos is a
-`AlgebraicGeometry.RingedSite.{u + 1, u, u}`, whereas
-`AlgebraicGeometry.RingedToposHom.localized` was stated for `RingedSite.{u, u, u}`.  It is now
-stated for `X Y : RingedSite.{u, v, v}` with `[EssentiallySmall.{v} X.C]` and
-`[EssentiallySmall.{v} Y.C]`, the localizations landing in `RingedSite.{max u v, v, v}`; that
+`AlgebraicGeometry.RingedTopos.{u, u + 1, u}`, whereas
+`AlgebraicGeometry.RingedToposHom.localized` was stated for `RingedTopos.{u, u, u}`.  It is now
+stated for `X Y : RingedTopos.{v, u, v}` with `[EssentiallySmall.{v} X.C]` and
+`[EssentiallySmall.{v} Y.C]`, the localizations landing in `RingedTopos.{v, max u v, v}`; that
 hypothesis is what buys the direct image of a localization whose site of elements lies above
 its sections, and for the small étale site it is discharged by the instance
 `AlgebraicGeometry.SmallEtale.essentiallySmall`.  So the definition below carries no hypothesis
@@ -69,8 +69,8 @@ the identification sought here are
 the small étale site of `S` is the slice `(S_étale)/U` — and Stacks 00Y1,
 `CategoryTheory.OverShriek.sheafEquivalence`, which carries the topos of a slice site to the
 slice of the topos at the represented sheaf; the third step, from the slice of the topos to the
-localization at the sheaf, is `AlgebraicGeometry.RingedSite.localizationEquivalence`, already
-stated at `RingedSite.{u, v, v}`.  All three have the universe of the site objects free, so
+localization at the sheaf, is `AlgebraicGeometry.RingedTopos.localizationEquivalence`, already
+stated at `RingedTopos.{v, u, v}`.  All three have the universe of the site objects free, so
 `localizedToposEquivalence` is formed at the sections universe `u` of the small étale ringed
 topos directly.  The two conditions Stacks 00Y1 asks of the site at that universe are the
 instances `AlgebraicGeometry.SmallEtale.hasSheafify_type'` and
@@ -123,7 +123,7 @@ site does not — its topology is subcanonical, so a section of `h_U` over `T` i
 `StacksFrontier/AlgebraicGeometry/EtaleCohomology/RecoveringMorphisms/SmallEtaleElementSite.lean`,
 where the comparison is then the cheap presheaf identity and an *equality*; and moving the result
 between the two spellings of the sheaf, again as a morphism of ringed topoi, is
-`AlgebraicGeometry.RingedSite.localizedRingedToposHomOfIso`, built the same way.
+`AlgebraicGeometry.RingedTopos.localizedRingedToposHomOfIso`, built the same way.
 
 What this does *not* close is the rest of Stacks 04I7's existence clause.  Inputs (2) and (3) of
 the gluing — the existence clause of Stacks 04I6 over affine charts of the two opens, which is
@@ -171,7 +171,7 @@ not carried here, so this is not yet that gluing's input in full. -/
   open subscheme `V` of the target, for the small étale ringed topoi of two schemes: the
   morphism of ringed topoi from the localization of the source at the inverse image of that
   sheaf to the localization of the target at it, with the structure map of 04IF.  This is the
-  instance of 04IF at `RingedSite.{u + 1, u, u}`, the universes of the small étale ringed
+  instance of 04IF at `RingedTopos.{u, u + 1, u}`, the universes of the small étale ringed
   topos, which is what the Zariski gluing of 04I7 restricts along; it is *not* a morphism
   between the small étale ringed topoi of two open subschemes, that identification being 04IE
   for the étale site, which is not carried"]
@@ -204,7 +204,7 @@ It carries no hypothesis beyond `g` and `V`. The isomorphism
 `AlgebraicGeometry.isSubterminal_openRepresentableSheaf`) and
 `CategoryTheory.IsSubterminal` asserting exactly that any two morphisms into the object are
 equal; so choosing it is not a choice, and no hypothesis has to be carried to get hold of it.
-The transport itself is `AlgebraicGeometry.RingedSite.localizedToposEquivalenceOfIso`.
+The transport itself is `AlgebraicGeometry.RingedTopos.localizedToposEquivalenceOfIso`.
 
 This is the source half of input (1) of the Zariski gluing of Stacks 04I7. Joining it to
 `AlgebraicGeometry.SmallEtale.openLocalizedToposEquivalence`, and so to the small étale topos of
@@ -222,7 +222,7 @@ def inverseImageOpenLocalizedToposEquivalence (X Y : B.Scheme)
         ((presheafToSheaf (SmallEtale.topology B X.obj X.property) (Type u)).obj
           (openRepresentable'.{u, u} B X.obj X.property
             (inverseImageOpen B X Y g V)))).Topos :=
-  RingedSite.localizedToposEquivalenceOfIso _
+  RingedTopos.localizedToposEquivalenceOfIso _
     (nonempty_iso_inverseImageOpen B X Y g V).some
 
 /-! ### Stacks 04IE for the small étale site -/
@@ -273,14 +273,14 @@ noncomputable def localizationSheafEquivalence :
 /-- **Stacks 04IE for the small étale site: the small étale topos of an object `U` of the small
 étale site of `S` is the localization of the small étale topos of `S` at the sheaf `h_U^#`.**
 
-The three steps of the identification are each proved elsewhere and none of them is rebuilt here.
-The small étale site of the scheme of `U` is the slice `(S_étale)/U`, so their topoi agree
+The three steps of the identification are each proved elsewhere and none of them is rebuilt here. The
+small étale site of the scheme of `U` is the slice `(S_étale)/U`, so their topoi agree
 (`AlgebraicGeometry.SmallEtale.localizationSheafEquivalence`, which is
 `AlgebraicGeometry.SmallEtale.localizationEquivalence` read on sheaves); the topos of a slice
 site is the slice of the topos at the represented sheaf, which is Stacks 00Y1
 (`CategoryTheory.OverShriek.sheafEquivalence`); and the slice of a topos at a sheaf is the
 localization of the ringed topos at that sheaf, which is Stacks 04IE in the generality it is
-formalized in (`AlgebraicGeometry.RingedSite.localizationEquivalence`).
+formalized in (`AlgebraicGeometry.RingedTopos.localizationEquivalence`).
 
 What this is *not*: an identification of **ringed** topoi. It identifies the two topoi only.
 Upgrading it needs the comparison of the two structure sheaves — the structure sheaf of the
@@ -298,12 +298,12 @@ of global functions — and that comparison is not carried here. -/
   localization at a sheaf with the slice of the topos"]
 noncomputable def localizedToposEquivalence :
     Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) (Type u) ≌
-      (RingedSite.localizedRingedTopos
+      (RingedTopos.localizedRingedTopos
         (RingedSite.toRingedTopos (smallEtaleRingedSite B S hS))
         ((presheafToSheaf (SmallEtale.topology B S hS) (Type u)).obj (yoneda.obj U))).Topos :=
   (localizationSheafEquivalence B S hS U).trans
     ((CategoryTheory.OverShriek.sheafEquivalence (U := U) (SmallEtale.topology B S hS)).trans
-      (RingedSite.localizationEquivalence
+      (RingedTopos.localizationEquivalence
         (RingedSite.toRingedTopos (smallEtaleRingedSite B S hS))
         ((presheafToSheaf (SmallEtale.topology B S hS) (Type u)).obj (yoneda.obj U))).symm)
 
@@ -333,7 +333,7 @@ comparison and is not carried. -/
 noncomputable def openLocalizedToposEquivalence (V : S.Opens) :
     Sheaf (SmallEtale.topology B V.toScheme
         (Scheme.size_lt_of_isOpenImmersion V.ι hS)) (Type u) ≌
-      (RingedSite.localizedRingedTopos
+      (RingedTopos.localizedRingedTopos
         (RingedSite.toRingedTopos (smallEtaleRingedSite B S hS))
         ((presheafToSheaf (SmallEtale.topology B S hS) (Type u)).obj
           (yoneda.obj ((opensToBoundedEtale B S hS).obj V)))).Topos :=
@@ -370,7 +370,7 @@ spelling of the sheaf it localizes at.**
 
 This is `AlgebraicGeometry.SmallEtale.openLocalizedToposEquivalence` moved along
 `AlgebraicGeometry.SmallEtale.openRepresentableSheafIsoYoneda` by
-`AlgebraicGeometry.RingedSite.localizedToposEquivalenceOfIso`, and it is the form in which
+`AlgebraicGeometry.RingedTopos.localizedToposEquivalenceOfIso`, and it is the form in which
 Stacks 04IE meets Stacks 04IF: the target of `AlgebraicGeometry.localizedOverOpen` and the
 source `AlgebraicGeometry.inverseImageOpenLocalizedToposEquivalence` produces are both
 localizations at the sheafification of `AlgebraicGeometry.openRepresentable'`.
@@ -389,12 +389,12 @@ needs. -/
 noncomputable def openRepresentableLocalizedToposEquivalence (V : S.Opens) :
     Sheaf (SmallEtale.topology B V.toScheme
         (Scheme.size_lt_of_isOpenImmersion V.ι hS)) (Type u) ≌
-      (RingedSite.localizedRingedTopos
+      (RingedTopos.localizedRingedTopos
         (RingedSite.toRingedTopos (smallEtaleRingedSite B S hS))
         ((presheafToSheaf (SmallEtale.topology B S hS) (Type u)).obj
           (openRepresentable'.{u, u} B S hS V))).Topos :=
   (openLocalizedToposEquivalence B S hS V).trans
-    (RingedSite.localizedToposEquivalenceOfIso _
+    (RingedTopos.localizedToposEquivalenceOfIso _
       (openRepresentableSheafIsoYoneda B S hS V).symm)
 
 /-! ### Stacks 04IE for an open subscheme, as a morphism of ringed topoi -/
@@ -406,7 +406,7 @@ spellings.** `AlgebraicGeometry.SmallEtale.representableSheaf` at
 and `AlgebraicGeometry.SmallEtale.openRepresentableSheafIsoYoneda` identifies the two presheaves
 after sheafification.
 
-It exists to feed `AlgebraicGeometry.RingedSite.localizedRingedToposHomOfIso`, which moves a
+It exists to feed `AlgebraicGeometry.RingedTopos.localizedRingedToposHomOfIso`, which moves a
 localization between two spellings of its sheaf as a morphism of *ringed* topoi. -/
 def openRepresentableSheafIso (V : S.Opens) :
     representableSheaf B S hS ((opensToBoundedEtale B S hS).obj V) ≅
@@ -424,7 +424,7 @@ subscheme `V` of `S` is the localization of the small étale ringed topos of `S`
 
 It is `AlgebraicGeometry.SmallEtale.localizedRingedToposHom`, which is Stacks 04IE at the
 representable spelling, followed by
-`AlgebraicGeometry.RingedSite.localizedRingedToposHomOfIso` along
+`AlgebraicGeometry.RingedTopos.localizedRingedToposHomOfIso` along
 `AlgebraicGeometry.SmallEtale.openRepresentableSheafIso`.  With it, the target of
 `AlgebraicGeometry.localizedOverOpen` and the source
 `AlgebraicGeometry.inverseImageOpenLocalizedToposEquivalence` produces are both identified with
@@ -443,18 +443,18 @@ it with its type written out, and `by exact` all come too late. -/
   (`AlgebraicGeometry.SmallEtale.localizedRingedToposHom`, whose identification of the topoi is a
   restriction along a functor of sites, which is what makes the structure sheaves comparable)
   followed by the transport of a localization along an isomorphism of sheaves
-  (`AlgebraicGeometry.RingedSite.localizedRingedToposHomOfIso`).  This is the spelling Stacks
+  (`AlgebraicGeometry.RingedTopos.localizedRingedToposHomOfIso`).  This is the spelling Stacks
   04IF's half of input (1) of the Zariski gluing of 04I7 localizes at, so with it that input is
   closed"]
 def openLocalizedRingedToposHom (V : S.Opens) :
     RingedToposHom (RingedSite.toRingedTopos (smallEtaleRingedSite B V.toScheme
         (Scheme.size_lt_of_isOpenImmersion V.ι hS)))
-      (RingedSite.localizedRingedTopos.{u, u + 1}
+      (RingedTopos.localizedRingedTopos.{u, u + 1}
         (RingedSite.toRingedTopos (smallEtaleRingedSite B S hS))
         ((presheafToSheaf (SmallEtale.topology B S hS) (Type u)).obj
           (openRepresentable'.{u, u} B S hS V))) :=
   RingedToposHom.comp.{u, u + 1, u, u, max (u + 1) u, u, u, max (u + 1) u, u}
-    (RingedSite.localizedRingedToposHomOfIso.{u, u + 1} _ (openRepresentableSheafIso B S hS V))
+    (RingedTopos.localizedRingedToposHomOfIso.{u, u + 1} _ (openRepresentableSheafIso B S hS V))
     (SmallEtale.localizedRingedToposHom B S hS ((opensToBoundedEtale B S hS).obj V))
 
 end SmallEtale

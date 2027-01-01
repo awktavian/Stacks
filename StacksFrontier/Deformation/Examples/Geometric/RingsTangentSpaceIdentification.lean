@@ -280,7 +280,7 @@ public def firstOrderExtension [Module.Flat (TrivSqZeroExt k V) Q]
           (congrArg Subtype.val h),
         fun y ↦ by
           obtain ⟨x, hx⟩ := exists_firstOrderConormalHom_eq π hπa hπ hker
-            (RingHom.mem_ker.1 y.property)
+            (RingHom.mem_ker.1 y.2)
           exact ⟨x, Subtype.ext hx⟩⟩
   dsimp only [algebraExtensionProblem]
   exact
@@ -292,7 +292,7 @@ public def firstOrderExtension [Module.Flat (TrivSqZeroExt k V) Q]
       kernelEquiv := e
       map_I := by
         intro i
-        have h : i = 0 := Subtype.ext i.property
+        have h : i = 0 := Subtype.ext i.2
         rw [h]
         simp only [map_zero, Submodule.coe_zero] }
 
@@ -343,6 +343,7 @@ public theorem tensorRightMap_tmul (P : Type w) [CommRing P] [Algebra k P] (f : 
 public theorem tensorRightMap_id (P : Type w) [CommRing P] [Algebra k P]
     (x : P ⊗[k] V) : tensorRightMap P (LinearMap.id : V →ₗ[k] V) x = x := by
   induction x with
+  | zero => exact map_zero _
   | tmul p v => rfl
   | add x y hx hy => rw [map_add, hx, hy]
 
@@ -370,6 +371,7 @@ public theorem map_firstOrderConormalHom
     h (firstOrderConormalHom π hπ x)
       = firstOrderConormalHom π' hπ' (tensorRightMap P f x) := by
   induction x with
+  | zero => simp only [map_zero]
   | tmul p v =>
     have hlift : π' (h (reductionSection π hπ p)) = p := by
       rw [hcomm, apply_reductionSection]

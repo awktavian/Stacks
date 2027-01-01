@@ -3,7 +3,8 @@ module
 public import StacksFrontier.AlgebraicGeometry.Chow.ChangeBaseScheme.FiniteFieldExtensionDivisibility
 public import StacksFrontier.AlgebraicGeometry.Variety.Bertini.ProjectiveDivisorReduction
 public import StacksFrontier.AlgebraicGeometry.GroupScheme.AbelianVariety.AlgClosedDivisiblePoints
-public import StacksFrontier.AlgebraicGeometry.WeilCohomology.FurtherProperties.RationalPointsSeparableDivisibility
+public import
+  StacksFrontier.AlgebraicGeometry.WeilCohomology.FurtherProperties.RationalPointsSeparableDivisibility
 
 /-!
 # Stacks Tag 0FH7 through an algebraic closure
@@ -187,9 +188,9 @@ theorem exists_rationalPointChowClass_sub_eq_zsmul_of_isSepClosed (F : Type u) [
     QuasiCompact.compactSpace_of_compactSpace (Over.mk f).hom
   obtain ⟨E, δ, hδ⟩ := exists_finiteSubextension_baseChangeChowPullback_eq_zsmul F K (Over.mk f)
     0 n (rationalPointChowClass F f x hx - rationalPointChowClass F f x' hx') γ (hbc.trans hγ)
-  have : FiniteDimensional F E.val := E.property
-  exact exists_eq_zsmul_of_baseChangeChowPullbackOfIsPullback_eq_zsmul_of_isCoprime F E.val f 0 n
-    (isCoprime_finrank_of_isSepClosed F E.val n hn) _ δ hδ
+  have : FiniteDimensional F E.1 := E.2
+  exact exists_eq_zsmul_of_baseChangeChowPullbackOfIsPullback_eq_zsmul_of_isCoprime F E.1 f 0 n
+    (isCoprime_finrank_of_isSepClosed F E.1 n hn) _ δ hδ
 
 /-- **The conclusion of [Stacks, Tag 0FH7], from the curve case.** Let `k` be a field, let `X` be
 H-projective, smooth and geometrically irreducible over `k`, let `x, x'` be `k`-rational points

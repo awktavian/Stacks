@@ -192,14 +192,14 @@ theorem finite_projective_etaComplex_X (C : AffineChart S)
 /-- The isomorphism of ringed spaces `Spec Γ(X, U) ≅ U` underlying an affine chart. -/
 def specIso (C : AffineChart S) :
     (Spec Γ(S.X, C.U)).toRingedSpace ≅
-      S.X.toRingedSpace.restrict C.U.val.isOpenEmbedding :=
+      S.X.toRingedSpace.restrict C.U.1.isOpenEmbedding :=
   (Scheme.forgetToLocallyRingedSpace ⋙
-    LocallyRingedSpace.forgetToSheafedSpace).mapIso C.U.property.isoSpec.symm
+    LocallyRingedSpace.forgetToSheafedSpace).mapIso C.U.2.isoSpec.symm
 
 /-- The complex of `𝒪_U`-modules associated with the algebraic décalage of an affine chart:
 sheafify `η_f M^•` on `Spec Γ(X, U)` and transport along `Spec Γ(X, U) ≅ U`. -/
 def specEtaComplex (C : AffineChart S) :
-    CochainComplex (OXMod.{u, u} (S.X.toRingedSpace.restrict C.U.val.isOpenEmbedding)) ℤ :=
+    CochainComplex (OXMod.{u, u} (S.X.toRingedSpace.restrict C.U.1.isOpenEmbedding)) ℤ :=
   Stacks.AffineTilde.transportTildeComplex C.specIso C.etaComplex
 
 /-- **The translation of [Stacks, Tag 0F7W] to sheaves on an affine chart.** If the
@@ -239,7 +239,7 @@ structure ChartDecalage (S : ComplexAndDivisorSituation.{u, d})
   roof : ∀ C : AffineChart S, (∀ i : ℤ, (C.determinantalIdeal i).IsPrincipal) →
     ∃ K : CochainComplex (OXMod.{u, u} S.X.toRingedSpace) ℤ,
       Nonempty ((@DerivedCategory.Q _ _ _ S.hasDerivedCategory).obj K ≅ E.functor.obj S.M) ∧
-        CochainComplex.QuasiIsoRoof C.specEtaComplex (RingedSpace.restrictComplex K C.U.val)
+        CochainComplex.QuasiIsoRoof C.specEtaComplex (RingedSpace.restrictComplex K C.U.1)
 
 /-- Some complex of `𝒪_X`-modules represents `Lη_I M` in the derived category of the triple. -/
 private theorem exists_obj_iso_derivedEta (S : ComplexAndDivisorSituation.{u, d})
@@ -257,14 +257,14 @@ the restriction of `Lη_I M` to the chart is isomorphic to the complex of the al
 in some model of `D(𝒪_U)`, then any representative of `Lη_I M` restricts to a complex joined to
 it by a roof of quasi-isomorphisms (`CochainComplex.quasiIsoRoof_iff_nonempty_iso`). -/
 theorem roof_of_iso (C : AffineChart S)
-    [HasDerivedCategory.{w} (OXMod.{u, u} (S.X.toRingedSpace.restrict C.U.val.isOpenEmbedding))]
+    [HasDerivedCategory.{w} (OXMod.{u, u} (S.X.toRingedSpace.restrict C.U.1.isOpenEmbedding))]
     (e : (RingedSpace.PseudoCoherence.restrictModules S.X.toRingedSpace
-        C.U.val).mapDerivedCategory.obj (E.functor.obj S.M) ≅
+        C.U.1).mapDerivedCategory.obj (E.functor.obj S.M) ≅
       DerivedCategory.Q.obj C.specEtaComplex) :
     ∃ K : CochainComplex (OXMod.{u, u} S.X.toRingedSpace) ℤ,
       Nonempty ((@DerivedCategory.Q _ _ _ S.hasDerivedCategory).obj K ≅ E.functor.obj S.M) ∧
-        CochainComplex.QuasiIsoRoof C.specEtaComplex (RingedSpace.restrictComplex K C.U.val) := by
-  let R := RingedSpace.PseudoCoherence.restrictModules S.X.toRingedSpace C.U.val
+        CochainComplex.QuasiIsoRoof C.specEtaComplex (RingedSpace.restrictComplex K C.U.1) := by
+  let R := RingedSpace.PseudoCoherence.restrictModules S.X.toRingedSpace C.U.1
   obtain ⟨K, ⟨eK⟩⟩ := exists_obj_iso_derivedEta S E
   exact ⟨K, ⟨eK⟩, (CochainComplex.quasiIsoRoof_iff_nonempty_iso _ _).2
     ⟨e.symm ≪≫ R.mapDerivedCategory.mapIso eK.symm ≪≫ R.mapDerivedCategoryFactors.app K⟩⟩
@@ -274,13 +274,13 @@ of `Lη_I M` to a chart with principal determinantal ideals is isomorphic to the
 `𝒪_U`-modules of the algebraic décalage of the chart. -/
 theorem nonempty_iso (h : ChartDecalage S E) (C : AffineChart S)
     (hC : ∀ i : ℤ, (C.determinantalIdeal i).IsPrincipal)
-    [HasDerivedCategory.{w} (OXMod.{u, u} (S.X.toRingedSpace.restrict C.U.val.isOpenEmbedding))] :
+    [HasDerivedCategory.{w} (OXMod.{u, u} (S.X.toRingedSpace.restrict C.U.1.isOpenEmbedding))] :
     Nonempty ((RingedSpace.PseudoCoherence.restrictModules S.X.toRingedSpace
-        C.U.val).mapDerivedCategory.obj (E.functor.obj S.M) ≅
+        C.U.1).mapDerivedCategory.obj (E.functor.obj S.M) ≅
       DerivedCategory.Q.obj C.specEtaComplex) := by
   obtain ⟨K, ⟨eK⟩, hr⟩ := h.roof C hC
   obtain ⟨e⟩ := (CochainComplex.quasiIsoRoof_iff_nonempty_iso _ _).1 hr
-  let R := RingedSpace.PseudoCoherence.restrictModules S.X.toRingedSpace C.U.val
+  let R := RingedSpace.PseudoCoherence.restrictModules S.X.toRingedSpace C.U.1
   exact ⟨R.mapDerivedCategory.mapIso eK.symm ≪≫ R.mapDerivedCategoryFactors.app K ≪≫ e.symm⟩
 
 end ChartDecalage
@@ -318,9 +318,9 @@ theorem isPerfect_derivedEta_obj (S : ComplexAndDivisorSituation.{u, d})
     · exact hS x hx
     · exact hoff x hx
   obtain ⟨K, ⟨eK⟩, hr⟩ := hcomp.roof C hI
-  refine ⟨C.U.val, hxC, (RingedSpace.isPerfectComplex_iff_of_quasiIsoRoof
+  refine ⟨C.U.1, hxC, (RingedSpace.isPerfectComplex_iff_of_quasiIsoRoof
     (((CochainComplex.quasiIsoRoof_iff_nonempty_iso K K₀).2 ⟨eK ≪≫ e₀.symm⟩).restrict
-      C.U.val)).1 ?_⟩
+      C.U.1)).1 ?_⟩
   exact (RingedSpace.isPerfectComplex_iff_of_quasiIsoRoof hr).1
     (RingedSpace.isPerfectComplex_of_isStrictlyPerfect (C.isStrictlyPerfect_specEtaComplex hI))
 

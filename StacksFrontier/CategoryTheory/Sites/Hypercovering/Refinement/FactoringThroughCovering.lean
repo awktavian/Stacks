@@ -71,7 +71,7 @@ private theorem constPowerMap_matching_prop_pos
   let PZ : SimplicialObject D := ((SimplicialObject.const D).obj Z).power U
   let PY : SimplicialObject D := ((SimplicialObject.const D).obj Y).power U
   let b : PZ ⟶ PY := constPowerMap u U
-  change P
+  show P
       (pullback.lift
         (f := (((SimplicialObject.coskAdj n).unit.app PY).app
           (Opposite.op (SimplexCategory.mk (n + 1)))))
@@ -100,7 +100,7 @@ private theorem constPowerMap_matching_prop_pos
   let : HasProduct (fun _ : γ => Y) := inferInstance
   let : HasProduct (fun _ : β => Z) := inferInstance
   let : HasProduct (fun _ : γ => Z) := inferInstance
-  have hRestr (W : E) : Pi.map' (fun s : β => s.val) (fun _ => 𝟙 W) =
+  have hRestr (W : E) : Pi.map' (fun s : β => s.1) (fun _ => 𝟙 W) =
       (piSplitIso eSum (fun _ : α => W)).hom ≫ prod.fst := by
     apply Pi.hom_ext
     intro s
@@ -240,7 +240,7 @@ theorem isHypercovering_refinementByCovering (J : Pretopology C)
     constSimplexPowerMap.{w} u k
   let zero := Opposite.op (SimplexCategory.mk 0)
   let : Unique ((simplexPowerIndex.{w} k).obj (SimplexCategory.mk 0)) := by
-    change Unique (ULift (SimplexCategory.mk k ⟶ SimplexCategory.mk 0))
+    show Unique (ULift (SimplexCategory.mk k ⟶ SimplexCategory.mk 0))
     infer_instance
   let eZ : (∏ᶜ fun _ : (simplexPowerIndex.{w} k).obj (SimplexCategory.mk 0) => Z) ≅ Z :=
     CategoryTheory.Limits.productUniqueIso _
@@ -252,7 +252,7 @@ theorem isHypercovering_refinementByCovering (J : Pretopology C)
   let eYfull : (constSimplexPower.{w} (K.obj (Opposite.op (SimplexCategory.mk k))) k).obj zero ≅
       K.obj (Opposite.op (SimplexCategory.mk k)) := eY
   have hpow0 : b.app zero ≫ eYfull.hom = eZfull.hom ≫ u := by
-    change CategoryTheory.Limits.Pi.map (fun _ => u) ≫ eY.hom = eZ.hom ≫ u
+    show CategoryTheory.Limits.Pi.map (fun _ => u) ≫ eY.hom = eZ.hom ≫ u
     exact piMap_comp_productUniqueIso_hom u
   have hb0 : IsCoveringOver J (b.app zero) := by
     rw [← isCoveringOver_comp_iso_iff J (b.app zero) eYfull, hpow0]

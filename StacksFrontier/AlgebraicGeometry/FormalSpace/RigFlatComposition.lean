@@ -112,11 +112,11 @@ theorem exists_isWeakIdealOfDefinition_le_comap
     (hw : TopologicalRing.IsWeaklyPreAdmissible A₂) (φ : A₂ →+* A₁) (hφ : Continuous φ)
     (K : { I : Ideal A₁ // TopologicalRing.IsWeakIdealOfDefinition I }) :
     ∃ J : { I : Ideal A₂ // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.val ≤ Ideal.comap φ K.val := by
+      J.1 ≤ Ideal.comap φ K.1 := by
   obtain ⟨I, hI⟩ := hw
-  exact ⟨⟨I ⊓ Ideal.comap φ K.val,
+  exact ⟨⟨I ⊓ Ideal.comap φ K.1,
     TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right hI
-      (K.property.1.preimage hφ)⟩, inf_le_right⟩
+      (K.2.1.preimage hφ)⟩, inf_le_right⟩
 
 section Comp
 
@@ -137,35 +137,34 @@ def ContinuousHom.comp (hw₂ : TopologicalRing.IsWeaklyAdmissible A₂)
     obtain ⟨J₃, hJ₃⟩ :=
       exists_isWeakIdealOfDefinition_le_comap hw₃.1 r.toRingHom r.continuous J₂
     let M : { I : Ideal A₃ // TopologicalRing.IsWeakIdealOfDefinition I } :=
-      ⟨J.val ⊓ J₃.val,
-          TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right J.property J₃.property.1⟩
-    have hMJ : M.val ≤ J.val := inf_le_left
-    have hMJ₂ : M.val ≤ Ideal.comap r.toRingHom J₂.val := inf_le_right.trans hJ₃
-    have he : (Ideal.quotientMap K.val (q.toRingHom.comp r.toRingHom) h).comp
+      ⟨J.1 ⊓ J₃.1, TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right J.2 J₃.2.1⟩
+    have hMJ : M.1 ≤ J.1 := inf_le_left
+    have hMJ₂ : M.1 ≤ Ideal.comap r.toRingHom J₂.1 := inf_le_right.trans hJ₃
+    have he : (Ideal.quotientMap K.1 (q.toRingHom.comp r.toRingHom) h).comp
           (Ideal.Quotient.factor hMJ) =
-        (Ideal.quotientMap K.val q.toRingHom hJ₂).comp
-          (Ideal.quotientMap J₂.val r.toRingHom hMJ₂) := by
+        (Ideal.quotientMap K.1 q.toRingHom hJ₂).comp
+          (Ideal.quotientMap J₂.1 r.toRingHom hMJ₂) := by
       refine Ideal.Quotient.ringHom_ext ?_
       ext a
       rfl
     calc Spec.map (CommRingCat.ofHom
-          (Ideal.quotientMap K.val (q.toRingHom.comp r.toRingHom) h)) ≫ D₃.overS J
+          (Ideal.quotientMap K.1 (q.toRingHom.comp r.toRingHom) h)) ≫ D₃.overS J
         = Spec.map (CommRingCat.ofHom
-              (Ideal.quotientMap K.val (q.toRingHom.comp r.toRingHom) h)) ≫
+              (Ideal.quotientMap K.1 (q.toRingHom.comp r.toRingHom) h)) ≫
             Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor hMJ)) ≫ D₃.overS M := by
           rw [D₃.compatible M J hMJ]
       _ = Spec.map (CommRingCat.ofHom
-              ((Ideal.quotientMap K.val (q.toRingHom.comp r.toRingHom) h).comp
+              ((Ideal.quotientMap K.1 (q.toRingHom.comp r.toRingHom) h).comp
                 (Ideal.Quotient.factor hMJ))) ≫ D₃.overS M := by
           rw [← Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp]
-      _ = Spec.map (CommRingCat.ofHom ((Ideal.quotientMap K.val q.toRingHom hJ₂).comp
-              (Ideal.quotientMap J₂.val r.toRingHom hMJ₂))) ≫ D₃.overS M := by
+      _ = Spec.map (CommRingCat.ofHom ((Ideal.quotientMap K.1 q.toRingHom hJ₂).comp
+              (Ideal.quotientMap J₂.1 r.toRingHom hMJ₂))) ≫ D₃.overS M := by
           rw [he]
-      _ = Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.val q.toRingHom hJ₂)) ≫
+      _ = Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1 q.toRingHom hJ₂)) ≫
             Spec.map (CommRingCat.ofHom
-              (Ideal.quotientMap J₂.val r.toRingHom hMJ₂)) ≫ D₃.overS M := by
+              (Ideal.quotientMap J₂.1 r.toRingHom hMJ₂)) ≫ D₃.overS M := by
           rw [← Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp]
-      _ = Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.val q.toRingHom hJ₂)) ≫
+      _ = Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1 q.toRingHom hJ₂)) ≫
             D₂.overS J₂ := by rw [r.overS M J₂ hMJ₂]
       _ = D₁.overS K := q.overS J₂ K hJ₂
 

@@ -54,7 +54,7 @@ structure ArcBlowupSequence (A R : Type u) [CommRing A] [CommRing R]
         step i
 
 /-- The underlying open of an element of `AlgebraicGeometry.Scheme.affineOpens` is affine. -/
-theorem isAffineOpen_coe {X : Scheme.{u}} (U : X.affineOpens) : IsAffineOpen U.val := U.property
+theorem isAffineOpen_coe {X : Scheme.{u}} (U : X.affineOpens) : IsAffineOpen U.1 := U.2
 
 /-- Regularity of a scheme stalk transfers along an isomorphism of schemes. -/
 theorem regular_stalk_of_iso {X Y : Scheme.{u}} (e : X ≅ Y) (x : X)
@@ -78,7 +78,7 @@ private theorem map_genericPoint_eq_ker {A R : Type u} [CommRing A] [CommRing R]
     Spec.map (CommRingCat.ofHom f) (genericPoint (Spec (.of R))) =
       ⟨RingHom.ker f, RingHom.ker_isPrime f⟩ := by
   apply PrimeSpectrum.ext
-  change (PrimeSpectrum.comap f (genericPoint (Spec (.of R)))).asIdeal = RingHom.ker f
+  show (PrimeSpectrum.comap f (genericPoint (Spec (.of R)))).asIdeal = RingHom.ker f
   rw [genericPoint_eq_bot_of_affine]
   rfl
 
@@ -227,9 +227,9 @@ private theorem exists_span_singleton_eq_of_isPrincipal
     apply Ideal.mul_mem_mul (hmem i)
     rw [hz, hb]
     exact Ideal.subset_span rfl
-  exact (hbot (Submodule.eq_bot_of_le_smul_of_le_jacobson
+  exact (hbot (Submodule.eq_bot_of_le_smul_of_le_jacobson_bot
     (maximalIdeal S) I (hb ▸ Submodule.fg_span_singleton b) hle
-      (ringJacobson_eq_maximalIdeal S).ge)).elim
+      (maximalIdeal_le_jacobson ⊥))).elim
 
 /-- A generating family of the arc kernel contains a generator at the generic
 point, where the kernel ideal is principal. -/
@@ -338,7 +338,7 @@ private theorem exists_power_relation_from_generic_generator
     ∃ (n : ℕ) (a : A), x₁ ^ n * xᵢ - a * x₂ ∈ p ^ 2 := by
   obtain ⟨s, a, hs⟩ := exists_denominator_relation_of_localized_generator p xᵢ x₂ hxi hgen
   obtain ⟨n, u, hden⟩ :=
-    denominator_eq_unit_mul_uniformizer_power_mod_kernel f hf p hp x₁ (s : A) s.property hπ
+    denominator_eq_unit_mul_uniformizer_power_mod_kernel f hf p hp x₁ (s : A) s.2 hπ
   have hrel : (s : A) * xᵢ - a * x₂ ∈ p ^ 2 := by
     rw [hs]
     simp
@@ -376,7 +376,7 @@ principalizing their images in the quotient discrete valuation ring. -/
 theorem exists_balanced_power_relations
     {A R ι : Type u} [CommRing A] [IsDomain A] [IsLocalRing A]
     [CommRing R] [IsDomain R] [IsDiscreteValuationRing R]
-    [Finite ι] [Nonempty ι]
+    [Fintype ι] [Nonempty ι]
     (f : A →+* R) (hf : Function.Surjective f) (p : Ideal A) [p.IsPrime]
     (hp : RingHom.ker f = p) (a : A)
     (hπ : maximalIdeal R = Ideal.span {f a})
@@ -386,7 +386,6 @@ theorem exists_balanced_power_relations
     ∃ (N : ℕ) (k : ι) (c : ι → A),
       ∀ i, a ^ N * x i - c i * a ^ N * x k ∈ p ^ 2 := by
   classical
-  have := Fintype.ofFinite ι
   have hr (i : ι) : ∃ (n : ℕ) (b : A), a ^ n * x i - b * x k₀ ∈ p ^ 2 :=
     exists_power_relation_from_generic_generator f hf p hp a (x i) (x k₀)
       (hx i) hgen hπ
@@ -403,7 +402,7 @@ theorem exists_balanced_power_relations
         rw [← pow_add, Nat.sub_add_cancel (hn i)]
       convert h using 1
       dsimp [d]
-      rw [ite_eq_right hi, mul_sub, ← mul_assoc, he]
+      rw [if_neg hi, mul_sub, ← mul_assoc, he]
       ring
   let J : Ideal R := Ideal.span (Set.range fun i => f (d i))
   obtain ⟨k, hk⟩ := exists_span_singleton_eq_of_isPrincipal

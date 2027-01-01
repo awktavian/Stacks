@@ -67,6 +67,12 @@ namespace Stacks.Chow
 
 variable (R : Type u) [CommRing R] [IsDomain R] [IsDiscreteValuationRing R]
 
+/-- The maximal ideal of a discrete valuation ring is nonzero: a discrete valuation ring is not
+a field. -/
+theorem maximalIdeal_ne_bot_of_isDiscreteValuationRing :
+    IsLocalRing.maximalIdeal R ≠ ⊥ :=
+  IsDiscreteValuationRing.not_a_field R
+
 /-- **The one nontrivial specialization of the spectrum of a discrete valuation ring.** If `x`
 specializes to `y` and the two points are distinct, then `x` is the zero ideal and `y` is not:
 a nonzero prime of a discrete valuation ring is maximal, so it admits no strictly larger
@@ -76,8 +82,8 @@ theorem asIdeal_eq_bot_of_specializes_of_ne {x y : ↥(Spec (.of R))} (hxy : x �
     (x : PrimeSpectrum R).asIdeal = ⊥ ∧ (y : PrimeSpectrum R).asIdeal ≠ ⊥ := by
   have hle : (x : PrimeSpectrum R).asIdeal ≤ (y : PrimeSpectrum R).asIdeal :=
     (PrimeSpectrum.le_iff_specializes x y).mpr hxy
-  have hxp : ((x : PrimeSpectrum R).asIdeal).IsPrime := (x : PrimeSpectrum R).isPrime
-  have hyp : ((y : PrimeSpectrum R).asIdeal).IsPrime := (y : PrimeSpectrum R).isPrime
+  have hxp : ((x : PrimeSpectrum R).asIdeal).IsPrime := (x : PrimeSpectrum R).2
+  have hyp : ((y : PrimeSpectrum R).asIdeal).IsPrime := (y : PrimeSpectrum R).2
   have hxbot : (x : PrimeSpectrum R).asIdeal = ⊥ := by
     by_contra hx
     have hxmax : ((x : PrimeSpectrum R).asIdeal).IsMaximal :=
@@ -117,8 +123,8 @@ abbrev dvrChowSituation : ChowSituation.{u} where
 @[simp]
 theorem dvrChowSituation_dimensionFunction_closedPoint :
     (dvrChowSituation R).dimensionFunction (IsLocalRing.closedPoint R) = 0 := by
-  change (if (IsLocalRing.maximalIdeal R) = ⊥ then (1 : ℤ) else 0) = 0
-  simp [IsDiscreteValuationRing.not_a_field R]
+  show (if (IsLocalRing.maximalIdeal R) = ⊥ then (1 : ℤ) else 0) = 0
+  simp [maximalIdeal_ne_bot_of_isDiscreteValuationRing R]
 
 /-- The generic point of the spectrum of a domain is the zero ideal: the generic point
 specializes to the zero ideal, so its prime is contained in the zero ideal. -/
@@ -132,7 +138,7 @@ theorem asIdeal_genericPoint_spec :
 @[simp]
 theorem dvrChowSituation_dimensionFunction_genericPoint :
     (dvrChowSituation R).dimensionFunction (genericPoint (Spec (.of R))) = 1 := by
-  change (if (genericPoint (Spec (.of R)) : PrimeSpectrum R).asIdeal = ⊥ then (1 : ℤ) else 0) = 1
+  show (if (genericPoint (Spec (.of R)) : PrimeSpectrum R).asIdeal = ⊥ then (1 : ℤ) else 0) = 1
   simp
 
 /-- The base scheme of `Stacks.Chow.dvrChowSituation` is the spectrum of `R`. -/

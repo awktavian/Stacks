@@ -23,10 +23,10 @@ geometrically reduced `k`-algebra `S` is reduced, and so is `K ⊗[k] S` for a r
   geometrically reduced.
 * `Stacks.GeometricallyReduced.Separability.isGeometricallyReduced_of_isSeparablyGenerated`: a
   separably generated field extension is geometrically reduced.
-* `Algebra.isReduced_tensorProduct_of_isTranscendentalSeparable_or_isSeparablyGenerated`: for a
-  reduced `k`-algebra `S` and a separable, or separably generated, field extension `K/k`, the ring
+* `Algebra.isReduced_tensorProduct_of_isSeparableExtension_or_isSeparablyGenerated`: for a reduced
+  `k`-algebra `S` and a separable, or separably generated, field extension `K/k`, the ring
   `K ⊗[k] S` is reduced.
-* `isField_tensorProduct_of_isTranscendentalSeparable_of_isPurelyInseparable` (in the namespace
+* `isField_tensorProduct_of_isSeparableExtension_of_isPurelyInseparable` (in the namespace
   `Stacks.GeometricallyReduced.Separability`): the base change of a separable extension to a
   purely inseparable one is a field.
 
@@ -70,8 +70,7 @@ private theorem isReduced_tensorProduct_of_isNoetherianRing (k : Type u) [Field 
   classical
   obtain ⟨φ, hφ⟩ := exists_injective_pi_fractionRing_quotient_minimalPrimes k R
   have : Fintype (minimalPrimes R) := (minimalPrimes.finite_of_isNoetherianRing R).fintype
-  have hp : ∀ p : minimalPrimes R, (p : Ideal R).IsPrime :=
-    fun p ↦ IsMinimalPrime.isPrime p.property
+  have hp : ∀ p : minimalPrimes R, (p : Ideal R).IsPrime := fun p ↦ IsMinimalPrime.isPrime p.2
   have hfactors : ∀ p : minimalPrimes R, IsReduced (S ⊗[k] FractionRing (R ⧸ (p : Ideal R))) :=
     fun p ↦ isReduced_tensorProduct_comm.mp (hS _)
   have : IsReduced (S ⊗[k] ∀ p : minimalPrimes R, FractionRing (R ⧸ (p : Ideal R))) :=
@@ -155,7 +154,7 @@ public theorem isGeometricallyReduced_of_isSeparablyGenerated (k : Type u) (K : 
     [Field K] [Algebra k K] [Algebra.IsSeparablyGenerated k K] :
     Algebra.IsGeometricallyReduced k K := by
   obtain ⟨s, hs, hsep⟩ :=
-    Algebra.IsSeparablyGenerated.isSeparable (k := k) (K := K)
+    Algebra.IsSeparablyGenerated.exists_isTranscendenceBasis_and_isSeparable (k := k) (K := K)
   have := Algebra.IsGeometricallyReduced.of_isSeparable (IntermediateField.adjoin k s) K
   have := Stacks.GeometricallyReduced.TestFields.isReduced_tensorProduct_fractionRing_mvPolynomial
     k (s : Type v) (AlgebraicClosure k)
@@ -171,11 +170,11 @@ public theorem isGeometricallyReduced_of_isSeparablyGenerated (k : Type u) (K : 
 separably generated, the ring `K ⊗[k] S` is reduced. -/
 public theorem solution
     {k K S : Type*} [Field k] [Field K] [Algebra k K] [CommRing S] [Algebra k S] [IsReduced S]
-    (hK : Algebra.IsTranscendentalSeparable k K ∨ Algebra.IsSeparablyGenerated k K) :
+    (hK : Algebra.IsSeparableExtension k K ∨ Algebra.IsSeparablyGenerated k K) :
     IsReduced (K ⊗[k] S) :=
   have : Algebra.IsGeometricallyReduced k K := hK.elim
     (fun h => have := h;
-      Stacks.FormallySmooth.SeparableTFAE.isGeometricallyReduced_of_isTranscendentalSeparable k K)
+      Stacks.FormallySmooth.SeparableTFAE.isGeometricallyReduced_of_isSeparableExtension k K)
     (fun h => have := h; isGeometricallyReduced_of_isSeparablyGenerated k K)
   isReduced_tensorProduct_comm.mp inferInstance
 
@@ -192,9 +191,9 @@ is either separable or separably generated. Then `K ⊗[k] S` is reduced. -/
   ega "0 23.1.7" "partial",
   ega "IV 4.3.5" "more general",
   ega "IV 4.3.6" "special case"]
-public theorem Algebra.isReduced_tensorProduct_of_isTranscendentalSeparable_or_isSeparablyGenerated
+public theorem Algebra.isReduced_tensorProduct_of_isSeparableExtension_or_isSeparablyGenerated
     {k K S : Type*} [Field k] [Field K] [Algebra k K] [CommRing S] [Algebra k S] [IsReduced S]
-    (hK : Algebra.IsTranscendentalSeparable k K ∨ Algebra.IsSeparablyGenerated k K) :
+    (hK : Algebra.IsSeparableExtension k K ∨ Algebra.IsSeparablyGenerated k K) :
     IsReduced (K ⊗[k] S) := Stacks.GeometricallyReduced.Separability.solution hK
 
 namespace Stacks.GeometricallyReduced.Separability
@@ -202,12 +201,12 @@ namespace Stacks.GeometricallyReduced.Separability
 /-- **The base change of a separable extension to a purely inseparable one is a field.** For `K/k`
 separable and `k'/k` purely inseparable, `k' ⊗[k] K` is a field. -/
 @[ega "IV 4.3.5" "special case"]
-public theorem isField_tensorProduct_of_isTranscendentalSeparable_of_isPurelyInseparable
+public theorem isField_tensorProduct_of_isSeparableExtension_of_isPurelyInseparable
     (k K k' : Type*) [Field k] [Field K] [Field k'] [Algebra k K] [Algebra k k']
-    [Algebra.IsTranscendentalSeparable k K] [IsPurelyInseparable k k'] : IsField (k' ⊗[k] K) := by
+    [Algebra.IsSeparableExtension k K] [IsPurelyInseparable k k'] : IsField (k' ⊗[k] K) := by
   have : IsReduced (K ⊗[k] k') :=
-    Algebra.isReduced_tensorProduct_of_isTranscendentalSeparable_or_isSeparablyGenerated
-      (Or.inl ‹Algebra.IsTranscendentalSeparable k K›)
+    Algebra.isReduced_tensorProduct_of_isSeparableExtension_or_isSeparablyGenerated
+      (Or.inl ‹Algebra.IsSeparableExtension k K›)
   have hsub : Subsingleton (PrimeSpectrum (K ⊗[k] k')) :=
     ⟨fun _ _ => (PrimeSpectrum.isHomeomorph_comap_of_isPurelyInseparable k k' K).injective
       (Subsingleton.elim _ _)⟩

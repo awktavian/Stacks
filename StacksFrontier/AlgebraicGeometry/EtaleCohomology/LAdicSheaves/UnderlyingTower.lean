@@ -69,7 +69,7 @@ public theorem subobjectFunctorMap_mk
     (F : C ⥤ D) [F.PreservesMonomorphisms] {P Q : C} (i : Q ⟶ P) [Mono i] :
     subobjectFunctorMap F P (Subobject.mk i) = Subobject.mk (F.map i) := by
   apply Subobject.mk_eq_mk_of_comm _ _ (F.mapIso (Subobject.underlyingIso i))
-  change F.map (Subobject.underlyingIso i).hom ≫ F.map i = _
+  show F.map (Subobject.underlyingIso i).hom ≫ F.map i = _
   rw [← Functor.map_comp]
   exact F.congr_map (Subobject.underlyingIso_hom_comp_eq_mk i)
 
@@ -87,7 +87,7 @@ public theorem noetherian_of_full_subobject_lift
   have he : Function.Surjective e := fun S ↦ by
     obtain ⟨Q, i, hi, a, ha⟩ := hlift S
     refine ⟨Subobject.mk i, ?_⟩
-    change subobjectFunctorMap F P (Subobject.mk i) = S
+    show subobjectFunctorMap F P (Subobject.mk i) = S
     rw [subobjectFunctorMap_mk]
     exact Subobject.mk_eq_of_comm _ a ha
   let e' := OrderIso.ofSurjective e he
@@ -108,7 +108,7 @@ public theorem abelianSheaf_nsmul_app
     {P Q : Sheaf J AddCommGrpCat.{u₂}}
     (f : P ⟶ Q) (r : ℕ) (U : Cᵒᵖ) (x : P.obj.obj U) :
     ((r • f).hom.app U).hom x = r • (f.hom.app U).hom x := by
-  change ((((sheafToPresheaf J AddCommGrpCat).map (r • f)).app U).hom x) = _
+  show ((((sheafToPresheaf J AddCommGrpCat).map (r • f)).app U).hom x) = _
   rw [Functor.map_nsmul]
   rfl
 
@@ -157,7 +157,7 @@ public theorem zmodSheaf_subobject_annihilated
       (forget₂ (ModuleCat.{max u₁ v₁ u₂} (ZMod n)) AddCommGrpCat)).obj P)) = 0 := by
     ext U x
     rw [abelianSheaf_nsmul_app]
-    change n • (x : P.obj.obj U) = 0
+    show n • (x : P.obj.obj U) = 0
     exact ZModModule.char_nsmul_eq_zero n (show P.obj.obj U from x)
   have hs : n • (𝟙 S) = 0 := by
     apply (cancel_mono i).1
@@ -185,37 +185,37 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
 variable [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
   ((smallEtaleBaseChange B f).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.obj S.property)
-    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+    (SmallEtale.topology B S.1 S.property)
+    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 variable [∀ n : ℕ, HasWeakSheafify
-  (SmallEtale.topology B X.obj X.property)
+  (SmallEtale.topology B X.1 X.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 
 /-- Forgetting the module structure of a finite level, as a functor into sheaves of abelian
 groups. -/
 public abbrev underlyingLevelFunctor (n : ℕ) :=
-  sheafCompose (SmallEtale.topology B X.obj X.property)
+  sheafCompose (SmallEtale.topology B X.1 X.property)
     (forget₂ (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1)))) AddCommGrpCat.{u + 1})
 
 omit [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))] in
 /-- The forgetful functor on a finite level is additive. -/
 public theorem underlyingLevelFunctor_additive (n : ℕ) :
     (underlyingLevelFunctor B X ℓ n).Additive := by
-  let I := sheafToPresheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1}
+  let I := sheafToPresheaf (SmallEtale.topology B X.1 X.property) AddCommGrpCat.{u + 1}
   have : (underlyingLevelFunctor B X ℓ n ⋙ I).Additive := by
-    change (sheafToPresheaf _ (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1)))) ⋙
+    show (sheafToPresheaf _ (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1)))) ⋙
       (Functor.whiskeringRight _ _ _).obj
         (forget₂ (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1)))) AddCommGrpCat)).Additive
     infer_instance
@@ -226,17 +226,17 @@ attribute [local instance] underlyingLevelFunctor_additive
 omit [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))] in
 /-- The forgetful functor on a finite level preserves monomorphisms. -/
 public theorem underlyingLevelFunctor_preservesMonomorphisms (n : ℕ) :
     (underlyingLevelFunctor B X ℓ n).PreservesMonomorphisms := by
-  let I := sheafToPresheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1}
+  let I := sheafToPresheaf (SmallEtale.topology B X.1 X.property) AddCommGrpCat.{u + 1}
   have : (underlyingLevelFunctor B X ℓ n ⋙ I).PreservesMonomorphisms := by
-    change (sheafToPresheaf _ (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1)))) ⋙
+    show (sheafToPresheaf _ (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1)))) ⋙
       (Functor.whiskeringRight _ _ _).obj
         (forget₂ (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1)))) AddCommGrpCat)).PreservesMonomorphisms
     infer_instance
@@ -247,18 +247,18 @@ attribute [local instance] underlyingLevelFunctor_preservesMonomorphisms
 omit [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))] in
 /-- The forgetful functor on a finite level is a left adjoint. -/
 public theorem underlyingLevelFunctor_isLeftAdjoint (n : ℕ) :
     (underlyingLevelFunctor B X ℓ n).IsLeftAdjoint := by
   have : (forget₂ (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1)))) AddCommGrpCat).IsLeftAdjoint := by
-    change (ModuleCat.restrictScalars (Int.castRingHom (ZMod (ℓ ^ (n + 1)))) ⋙
+    show (ModuleCat.restrictScalars (Int.castRingHom (ZMod (ℓ ^ (n + 1)))) ⋙
       forget₂ (ModuleCat ℤ) AddCommGrpCat).IsLeftAdjoint
     infer_instance
   exact sheafCompose_isLeftAdjoint _ _
@@ -268,19 +268,19 @@ attribute [local instance] underlyingLevelFunctor_isLeftAdjoint
 omit [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))] in
 /-- The forgetful functor on a finite level preserves kernels. -/
 public theorem underlyingLevelFunctor_preservesKernels (n : ℕ) :
     PreservesLimitsOfShape WalkingParallelPair (underlyingLevelFunctor B X ℓ n) := by
-  let I := sheafToPresheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1}
+  let I := sheafToPresheaf (SmallEtale.topology B X.1 X.property) AddCommGrpCat.{u + 1}
   have : PreservesLimitsOfShape WalkingParallelPair
       (underlyingLevelFunctor B X ℓ n ⋙ I) := by
-    change PreservesLimitsOfShape WalkingParallelPair
-      (sheafToPresheaf (SmallEtale.topology B X.obj X.property)
+    show PreservesLimitsOfShape WalkingParallelPair
+      (sheafToPresheaf (SmallEtale.topology B X.1 X.property)
           (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1)))) ⋙
         (Functor.whiskeringRight _ _ _).obj
           (forget₂ (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1)))) AddCommGrpCat.{u + 1}))
@@ -292,12 +292,12 @@ attribute [local instance] underlyingLevelFunctor_preservesKernels
 omit [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))] in
 /-- The forgetful functor on a finite level is full: an additive map of sheaves annihilated by
 `ℓⁿ⁺¹` is linear. -/
@@ -311,12 +311,12 @@ attribute [local instance] underlyingLevelFunctor_full
 omit [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))] in
 /-- Restriction of scalars is invisible to the forgetful functor. -/
 public theorem underlyingLevelFunctor_restrict_map (n : ℕ)
@@ -324,7 +324,7 @@ public theorem underlyingLevelFunctor_restrict_map (n : ℕ)
     (underlyingLevelFunctor B X ℓ (n + 1)).map ((restrictScalarsFunctor B X ℓ n).map f) =
       (underlyingLevelFunctor B X ℓ n).map f := rfl
 
-variable [Fact ℓ.Prime] [IsNoetherian X.obj]
+variable [Fact ℓ.Prime] [IsNoetherian X.1]
 
 namespace LAdicSheaf
 
@@ -364,7 +364,7 @@ public theorem underlyingLAdicVerschiebung_transition (F : LAdicSheaf.{u, u + 1}
 
 /-- The inverse system of underlying sheaves of abelian groups of an ℓ-adic sheaf. -/
 public def underlyingLAdicTower (F : LAdicSheaf.{u, u + 1} B X ℓ) :
-    ℕᵒᵖ ⥤ Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1} :=
+    ℕᵒᵖ ⥤ Sheaf (SmallEtale.topology B X.1 X.property) AddCommGrpCat.{u + 1} :=
   Functor.ofOpSequence (underlyingLAdicTransition B X ℓ F)
 
 /-- The map of underlying towers induced by a morphism of ℓ-adic sheaves. -/
@@ -383,7 +383,7 @@ public def underlyingLAdicTowerMap {F G : LAdicSheaf.{u, u + 1} B X ℓ} (f : F 
 /-- Passing to the underlying tower of abelian sheaves, as a functor. -/
 public def underlyingLAdicFunctor :
     LAdicSheaf.{u, u + 1} B X ℓ ⥤
-      (ℕᵒᵖ ⥤ Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1}) where
+      (ℕᵒᵖ ⥤ Sheaf (SmallEtale.topology B X.1 X.property) AddCommGrpCat.{u + 1}) where
   obj := underlyingLAdicTower B X ℓ
   map := underlyingLAdicTowerMap B X ℓ
   map_id F := NatTrans.ext <| funext fun n =>
@@ -425,14 +425,14 @@ public theorem underlyingLAdicLevel_noetherian (F : LAdicSheaf.{u, u + 1} B X �
   refine noetherian_of_full_subobject_lift (underlyingLevelFunctor B X ℓ n) (F.level n) ?_
   intro S
   let hS := zmodSheaf_subobject_annihilated.{u + 1, u + 1, u}
-    (SmallEtale.topology B X.obj X.property) (ℓ ^ (n + 1))
+    (SmallEtale.topology B X.1 X.property) (ℓ ^ (n + 1))
     (F.level n) (Subobject.underlying.obj S) S.arrow
   let Q := zmodSheafOfAnnihilated.{u + 1, u + 1, u}
-    (SmallEtale.topology B X.obj X.property) (ℓ ^ (n + 1))
+    (SmallEtale.topology B X.1 X.property) (ℓ ^ (n + 1))
     (Subobject.underlying.obj S) hS
   let e : (underlyingLevelFunctor B X ℓ n).obj Q ≅ Subobject.underlying.obj S :=
     zmodSheafOfAnnihilatedIso.{u + 1, u + 1, u}
-      (SmallEtale.topology B X.obj X.property) (ℓ ^ (n + 1))
+      (SmallEtale.topology B X.1 X.property) (ℓ ^ (n + 1))
       (Subobject.underlying.obj S) hS
   let i : Q ⟶ F.level n := (underlyingLevelFunctor B X ℓ n).preimage (e.hom ≫ S.arrow)
   have hi : (underlyingLevelFunctor B X ℓ n).map i = e.hom ≫ S.arrow :=

@@ -57,14 +57,13 @@ def relativeTraceSectionData {X Y : Scheme.{u}} {f : Y ⟶ X} [IsLocallyNoetheri
     RelativeTraceSection D where
   sect := relativeTraceSection D
   isTraceElement_localEquiv U V hVU := by
-    let : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U V hVU).hom.toAlgebra
-    let : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
-    let : IsNoetherianRing Γ(Y, V.val) := IsLocallyNoetherian.component_noetherian V
-    let : Module.Flat Γ(X, U.val) Γ(Y, V.val) :=
-      RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.property V.property hVU)
-    let : Algebra.QuasiFinite Γ(X, U.val) Γ(Y, V.val) :=
-      RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.property
-          V.property hVU)
+    let : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U V hVU).hom.toAlgebra
+    let : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
+    let : IsNoetherianRing Γ(Y, V.1) := IsLocallyNoetherian.component_noetherian V
+    let : Module.Flat Γ(X, U.1) Γ(Y, V.1) :=
+      RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.2 V.2 hVU)
+    let : Algebra.QuasiFinite Γ(X, U.1) Γ(Y, V.1) :=
+      RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.2 V.2 hVU)
     exact fun F => (isTraceElement_iff_eq_traceCandidate F _).2
       (localEquiv_relativeTraceSection D U V hVU F)
 

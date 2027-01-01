@@ -107,7 +107,8 @@ theorem degreeEquivOfIso_presentationBaseChangeCompIso (P : TwoTermPresentation 
   let : Algebra R B := (ψ.comp φ).toAlgebra
   have : IsScalarTower R A B := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
   refine LinearEquiv.symm_bijective.injective (LinearEquiv.ext fun t ↦ ?_)
-  induction t using TensorProduct.inductionOn with
+  induction t using TensorProduct.induction_on with
+  | zero => exact (map_zero _).trans (map_zero _).symm
   | add t₁ t₂ ht₁ ht₂ =>
       have hsum : (degreeEquivOfIso (presentationBaseChangeCompIso φ ψ P) i).symm t₁ +
             (degreeEquivOfIso (presentationBaseChangeCompIso φ ψ P) i).symm t₂ =
@@ -446,7 +447,8 @@ theorem detBaseChangeIso_trans (φ : R →+* A) (ψ : A →+* B) (χ : R →+* B
       PerfectTwoTermComplex.baseChangeCompIso φ ψ K ≪≫ e''.symm :=
     Iso.ext ((Iso.eq_comp_inv e'').mpr hkey)
   refine LinearMap.ext fun t ↦ ?_
-  induction t using TensorProduct.inductionOn with
+  induction t using TensorProduct.induction_on with
+  | zero => simp only [map_zero]
   | add t₁ t₂ h₁ h₂ => simp only [map_add, h₁, h₂]
   | tmul b x =>
       rw [TensorProduct.tmul_eq_smul_one_tmul b x, map_smul, map_smul]
@@ -497,9 +499,9 @@ smaller chart with the derived extension of scalars of the chart complex of the 
 theorem chartDetModuleIso_eq (L : PerfectTwoTermAmplitude X) {V W : X.affineOpens} (h : V ≤ W) :
     chartDetModuleIso L h =
       TwoTermDeterminant.detBaseChangeIso (affineRestriction X h).hom
-        (V.property.moduleFlat_presheaf_map W.property (AffineOpensGlue.coe_le_coe h))
+        (V.2.moduleFlat_presheaf_map W.2 (AffineOpensGlue.coe_le_coe h))
         (chartComplex L W) (chartComplex L V)
-        (sourceComplexRestrictionIso V.property W.property (AffineOpensGlue.coe_le_coe h) L) :=
+        (sourceComplexRestrictionIso V.2 W.2 (AffineOpensGlue.coe_le_coe h) L) :=
   rfl
 
 end AlgebraicGeometry.DeterminantTwoTerm

@@ -32,9 +32,6 @@ This module is a helper and carries no `@[stacks]` attribute.
 * [Stacks Project, Tag 0CYF](https://stacks.math.columbia.edu/tag/0CYF)
 -/
 
-attribute [local instance 10000]
-  AlgebraicGeometry.Space.QuotientSituation.relBaseBottom_hasWeakSheafify
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -43,6 +40,7 @@ open Deformation.ToposThickening
 
 attribute [local instance 2000] CategoryTheory.instHasWeakSheafifyOfHasSheafify
 attribute [local instance 6000] IsIso.epi_of_iso IsIso.mono_of_iso
+attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] Abelian.has_kernels Abelian.has_cokernels
 
 universe e e' u
@@ -125,7 +123,7 @@ theorem relBaseTop_hasSheafCompose_forget_ringCat :
     (relBaseTop (smallEtaleRingedToposHom B S hS
       (D.relativeSquareSituation.projection T'))).J.HasSheafCompose (forget RingCat.{u}) :=
   inferInstanceAs
-    ((SmallEtale.topology B S hS (D.relativeSquareSituation.space T').obj).HasSheafCompose
+    ((SmallEtale.topology B S hS (D.relativeSquareSituation.space T').1).HasSheafCompose
       (forget RingCat.{u}))
 
 /-- The topology of `relBaseTop` for the projection `X_{T'} ⟶ T'` has sheaf composition along the
@@ -135,7 +133,7 @@ theorem relBaseTop_hasSheafCompose_forget₂_commRingCat :
       (D.relativeSquareSituation.projection T'))).J.HasSheafCompose
         (forget₂ CommRingCat.{u} RingCat.{u}) :=
   inferInstanceAs
-    ((SmallEtale.topology B S hS (D.relativeSquareSituation.space T').obj).HasSheafCompose
+    ((SmallEtale.topology B S hS (D.relativeSquareSituation.space T').1).HasSheafCompose
       (forget₂ CommRingCat.{u} RingCat.{u}))
 
 /-- The topology of `relBaseTop` for the projection `X_{T'} ⟶ T'` has sheaf composition along the
@@ -144,7 +142,7 @@ theorem relBaseTop_hasSheafCompose_forget_addCommGrpCat :
     (relBaseTop (smallEtaleRingedToposHom B S hS
       (D.relativeSquareSituation.projection T'))).J.HasSheafCompose (forget AddCommGrpCat.{u}) :=
   inferInstanceAs
-    ((SmallEtale.topology B S hS (D.relativeSquareSituation.space T').obj).HasSheafCompose
+    ((SmallEtale.topology B S hS (D.relativeSquareSituation.space T').1).HasSheafCompose
       (forget AddCommGrpCat.{u}))
 
 /-- The topology of `relBaseBottom` for `h` and the projection `X_{T'} ⟶ T'`, the small étale
@@ -154,7 +152,7 @@ theorem relBaseBottom_hasSheafCompose_forget_ringCat :
       (smallEtaleRingedToposHom B S hS (D.relativeSquareSituation.projection T'))).J.HasSheafCompose
         (forget RingCat.{u}) :=
   inferInstanceAs
-    ((SmallEtale.topology B S hS (D.relativeSquareSituation.space T').obj).HasSheafCompose
+    ((SmallEtale.topology B S hS (D.relativeSquareSituation.space T').1).HasSheafCompose
       (forget RingCat.{u}))
 
 /-- The topology of `relBaseBottom` for `h` and the projection `X_{T'} ⟶ T'` has sheaf composition
@@ -164,7 +162,7 @@ theorem relBaseBottom_hasSheafCompose_forget₂_commRingCat :
       (smallEtaleRingedToposHom B S hS (D.relativeSquareSituation.projection T'))).J.HasSheafCompose
         (forget₂ CommRingCat.{u} RingCat.{u}) :=
   inferInstanceAs
-    ((SmallEtale.topology B S hS (D.relativeSquareSituation.space T').obj).HasSheafCompose
+    ((SmallEtale.topology B S hS (D.relativeSquareSituation.space T').1).HasSheafCompose
       (forget₂ CommRingCat.{u} RingCat.{u}))
 
 end Instances
@@ -345,7 +343,7 @@ theorem isFirstOrderThickening_thickeningTestSchemeMap
     rw [← f.overBase, RingHom.comp_apply, ha, map_zero]
   have hsq : RingHom.ker (CommRingCat.ofHom f.ringHom).hom ^ 2 = ⊥ :=
     le_bot_iff.1 ((pow_le_pow_left' hle 2).trans T₁.squareZeroSurjection.2.le)
-  change Stacks.Thickenings.IsFirstOrderThickening
+  show Stacks.Thickenings.IsFirstOrderThickening
     (B.inclusion.map (thickeningOverMap f).left)
   exact Stacks.Smooth.isFirstOrderThickening_specMap (CommRingCat.ofHom f.ringHom) hf hsq
 

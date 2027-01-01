@@ -5,6 +5,7 @@ public import Mathlib.Algebra.Category.ModuleCat.EnoughInjectives
 public import Mathlib.Algebra.Category.ModuleCat.Subobject
 public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Colim
 public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.ColimCoyoneda
+public import Mathlib.CategoryTheory.Comma.LocallySmall
 public import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
 public import Mathlib.CategoryTheory.SmallObject.TransfiniteIteration
 public import Mathlib.CategoryTheory.Subobject.HasCardinalLT
@@ -88,7 +89,7 @@ private theorem iic_top_isSuccLimit (α : Ordinal.{u}) (hα : Order.IsSuccLimit 
   have h0 : (0 : Ordinal) < α := hα.bot_lt
   refine ⟨fun hmin => ?_, fun b hb => ?_⟩
   · exact not_lt_of_ge (hmin (show (⟨0, h0.le⟩ : Set.Iic α) ≤ ⊤ by simp)) h0
-  · exact hα.isSuccPrelimit b.val ⟨hb.1, fun c hbc hca => hb.2 (c := ⟨c, hca.le⟩) hbc hca⟩
+  · exact hα.isSuccPrelimit b.1 ⟨hb.1, fun c hbc hca => hb.2 (c := ⟨c, hca.le⟩) hbc hca⟩
 
 /-- The one-step Baer construction, as an endofunctor of the category of
 `R`-modules. -/
@@ -142,9 +143,9 @@ private theorem baerSucc_toSucc_mono (R : Type u) [CommRing R]
     (G : ModuleCat.{u} R ⥤ ModuleCat.{u} R) : Mono ((baerSucc R).toSucc G) := by
   rw [NatTrans.mono_iff_mono_app]
   intro M
-  change Mono ((baerEmbedding R).app (G.obj M))
+  show Mono ((baerEmbedding R).app (G.obj M))
   rw [ModuleCat.mono_iff_injective]
-  change Function.Injective (baerUMap R (G.obj M))
+  show Function.Injective (baerUMap R (G.obj M))
   exact baer_uMap_injective R (G.obj M)
 
 private theorem mono_ι_app_of_iio {R : Type u} [CommRing R] {α : Ordinal.{u}} {j : Set.Iic α}
@@ -163,14 +164,14 @@ private theorem mono_ι_app_of_iio {R : Type u} [CommRing R] {α : Ordinal.{u}} 
           obtain rfl : f = g := Subsingleton.elim _ _
           obtain rfl : xh = yh := Subsingleton.elim _ _
           rfl)
-  have : LocallySmall.{u} (Under j₀) := ⟨fun X Y =>
-    small_of_injective (f := fun _ : X ⟶ Y => PUnit.unit)
-      fun _ _ _ => Under.UnderMorphism.ext (Subsingleton.elim _ _)⟩
   have : EssentiallySmall.{u} (Under j₀) := inferInstance
   let : HasColimitsOfSize.{u, u} (ModuleCat.{u} R) := inferInstance
   let : HasColimitsOfShape (Under j₀) (ModuleCat.{u} R) :=
     hasColimitsOfShape_of_essentiallySmall _ _
   have : IsFiltered (Under j₀) := inferInstance
+  have : LocallySmall.{u} (Under j₀) := ⟨fun X Y =>
+    small_of_injective (f := fun _ : X ⟶ Y => PUnit.unit)
+      fun _ _ _ => Under.UnderMorphism.ext (Subsingleton.elim _ _)⟩
   let e : Under j₀ ≌ SmallModel (Under j₀) := equivSmallModel.{u} (Under j₀)
   have : IsFiltered (SmallModel (Under j₀)) :=
     IsFiltered.of_equivalence e
@@ -224,9 +225,9 @@ private theorem baerIterationMap_mono (R : Type u) [CommRing R]
         have hmaps : ∀ (k k' : Set.Iio j) (f : k ⟶ k'),
             Mono (((Set.principalSegIio j).monotone.functor ⋙ F ⋙ E).map f) := by
           intro k k' f
-          have hkk' : k.val ≤ k'.val := leOfHom f
-          change Mono (((F.map (homOfLE hkk')).app M))
-          exact ih k'.val k'.property k.val hkk' M
+          have hkk' : k.1 ≤ k'.1 := leOfHom f
+          show Mono (((F.map (homOfLE hkk')).app M))
+          exact ih k'.1 k'.2 k.1 hkk' M
         have hm := mono_ι_app_of_iio ((Set.principalSegIio j).monotone.functor ⋙ F ⋙ E) hmaps
           (isColimitOfPreserves E (F.isColimitOfIsWellOrderContinuous j hj)) ⟨i, hij'⟩
         change Mono ((F.map (homOfLE (le_of_lt hij'))).app M) at hm
@@ -234,8 +235,8 @@ private theorem baerIterationMap_mono (R : Type u) [CommRing R]
 
 private def iioTopOrderIso (α : Ordinal.{u}) :
     Set.Iio (⊤ : Set.Iic α) ≃o Set.Iio α where
-  toFun i := ⟨i.val.val, i.property⟩
-  invFun i := ⟨⟨i.val, Set.mem_Iic.mpr i.property.le⟩, i.property⟩
+  toFun i := ⟨i.1.1, i.2⟩
+  invFun i := ⟨⟨i.1, Set.mem_Iic.mpr i.2.le⟩, i.2⟩
   left_inv _ := rfl
   right_inv _ := rfl
   map_rel_iff' := Iff.rfl
@@ -277,7 +278,7 @@ private theorem baerIterate_factor_through_stage
       (ideal_subobject_cardinal_lt R a α hα)
   have hmaps : ∀ (i j : α.ToType) (f : i ⟶ j), Mono (D.map f) := by
     intro i j f
-    change Mono ((F.map (S.map (homOfLE (eOrder.monotone (leOfHom f))))).app M)
+    show Mono ((F.map (S.map (homOfLE (eOrder.monotone (leOfHom f))))).app M)
     exact baerIterationMap_mono R α (S.obj (eOrder j)) (S.obj (eOrder i))
       (eOrder.monotone (leOfHom f)) M
   let cBase := (Set.principalSegIio (⊤ : Set.Iic α)).cocone F
@@ -289,7 +290,7 @@ private theorem baerIterate_factor_through_stage
   obtain ⟨i, g, hg⟩ := Concrete.isColimit_exists_rep (D ⋙ H) hcH f
   have hι : cD.ι.app i =
       (F.map (homOfLE (show S.obj (eOrder i) ≤ ⊤ from le_top))).app M := by
-    change E.map (cBase.ι.app (eOrder i)) = _
+    show E.map (cBase.ι.app (eOrder i)) = _
     dsimp [E, cBase]
   refine ⟨i, g, ?_⟩
   rw [← hι]
@@ -305,7 +306,7 @@ private theorem baerIterate_extend_of_not_isMax (R : Type u) [CommRing R] (α : 
   let eSucc := (baerSucc R).iterationFunctorObjSuccIso k hk
   obtain ⟨ψ, hψ⟩ := baer_extension (R := R) (M := (F.obj k).obj M) a g.hom
   let ψCat : ModuleCat.of R R ⟶ ((baerSucc R).succ (F.obj k)).obj M := by
-    change ModuleCat.of R R ⟶ ModuleCat.of R (BaerM R ((F.obj k).obj M))
+    show ModuleCat.of R R ⟶ ModuleCat.of R (BaerM R ((F.obj k).obj M))
     exact ModuleCat.ofHom ψ
   refine ⟨ψCat ≫ (eSucc.app M).inv ≫
     (F.map (homOfLE (show Order.succ k ≤ ⊤ from le_top))).app M, ?_⟩
@@ -319,7 +320,7 @@ private theorem baerIterate_extend_of_not_isMax (R : Type u) [CommRing R] (α : 
     rw [← NatTrans.comp_app, ← F.map_comp, homOfLE_comp]
   have hextSucc : ModuleCat.ofHom (a.subtype) ≫ ψCat =
       g ≫ ((baerSucc R).toSucc (F.obj k)).app M := by
-    change ModuleCat.ofHom (a.subtype) ≫ ModuleCat.ofHom ψ =
+    show ModuleCat.ofHom (a.subtype) ≫ ModuleCat.ofHom ψ =
       g ≫ ModuleCat.ofHom (baerUMap R ((F.obj k).obj M))
     exact ModuleCat.hom_ext hψ
   rw [hcomp, hsuccMap, reassoc_of% hextSucc]
@@ -333,7 +334,7 @@ theorem baerIterate_injective_of_cofinality
     (hα : Cardinal.mk (Ideal R) < α.cof) (M : ModuleCat.{u} R) :
     Injective ((baerIterateFunctor R α).obj M) := by
   let F := (baerSucc R).iterationFunctor (Set.Iic α)
-  change Injective ((F.obj ⊤).obj M)
+  show Injective ((F.obj ⊤).obj M)
   let T := (F.obj ⊤).obj M
   apply (Module.injective_iff_injective_object R (T : Type u)).mp
   apply Module.Baer.injective
@@ -341,11 +342,11 @@ theorem baerIterate_injective_of_cofinality
   obtain ⟨i, g, hfactor⟩ := baerIterate_factor_through_stage R α hα M a
     (ModuleCat.ofHom φ)
   let k := (Set.principalSegIio (⊤ : Set.Iic α)).monotone.functor.obj (ordinalToIioTop α i)
-  let β := (Ordinal.ToType.mk.symm i).val
+  let β := (Ordinal.ToType.mk.symm i).1
   have hβ : β + 1 < α :=
-    (ordinal_limit_of_ideal_cofinality R α hα).succ_lt (Ordinal.ToType.mk.symm i).property
+    (ordinal_limit_of_ideal_cofinality R α hα).succ_lt (Ordinal.ToType.mk.symm i).2
   have hkl : k < ⟨β + 1, hβ.le⟩ := by
-    change β < β + 1
+    show β < β + 1
     exact Order.lt_succ β
   obtain ⟨ψ, hψ⟩ := baerIterate_extend_of_not_isMax R α M a k
     (fun hk => lt_irrefl k (hkl.trans_le (hk hkl.le))) g
@@ -363,7 +364,7 @@ theorem mono_baerIterateEmbedding
   let F := (baerSucc R).iterationFunctor (Set.Iic α)
   have : Mono ((F.map (homOfLE (show (⊥ : Set.Iic α) ≤ ⊤ from le_top))).app M) :=
     baerIterationMap_mono R α ⊤ ⊥ bot_le M
-  change Mono (((baerSucc R).iterationFunctorObjBotIso (Set.Iic α)).inv.app M ≫
+  show Mono (((baerSucc R).iterationFunctorObjBotIso (Set.Iic α)).inv.app M ≫
     (F.map (homOfLE (show (⊥ : Set.Iic α) ≤ ⊤ from le_top))).app M)
   infer_instance
 

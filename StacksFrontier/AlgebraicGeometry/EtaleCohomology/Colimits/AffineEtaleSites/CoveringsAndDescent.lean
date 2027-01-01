@@ -65,7 +65,7 @@ private lemma chosen_baseChange_map_isPullback
     IsPullback (G.map g).left (p.app A) (p.app B) (F.map g).left := by
   apply IsPullback.of_right (t := (hp B).flip)
     (p := p.naturality g)
-  change IsPullback ((G.map g).left ≫ (G.obj B).hom) (p.app A) f
+  show IsPullback ((G.map g).left ≫ (G.obj B).hom) (p.app A) f
     ((F.map g).left ≫ (F.obj B).hom)
   rw [Over.w, Over.w]
   exact (hp A).flip
@@ -126,7 +126,7 @@ private lemma exists_stage_range_subset {J : Type u} [Category.{u} J] [IsCofilte
     obtain ⟨p, y, hp, hy⟩ := hn j.left j.hom
     obtain ⟨z, hz⟩ := ht ▸ (show y ∈ Eᶜ from hy)
     have hpz : F.map j.hom p = q' z := by
-      change F.map j.hom p = q (t z)
+      show F.map j.hom p = q (t z)
       rw [hz]
       exact hp
     obtain ⟨w, _, _⟩ := Scheme.Pullback.exists_preimage_pullback p z hpz
@@ -215,7 +215,7 @@ public lemma mem_smallAffineEtale_precoverage_iff
     let E := R.preZeroHypercover
     have : Finite E.I₀ := Set.Finite.to_subtype hfin
     have he : AlgebraicGeometry.IsEtaleCovering ⟨F.obj X, E.map F⟩ := by
-      change (E.map (F ⋙ B.inclusion)).presieve₀ ∈ Scheme.etalePrecoverage _
+      show (E.map (F ⋙ B.inclusion)).presieve₀ ∈ Scheme.etalePrecoverage _
       rw [PreZeroHypercover.presieve₀_map, Presieve.presieve₀_preZeroHypercover]
       exact hcov
     obtain ⟨⟨T, Q⟩, hQ, hcomb⟩ := B.exists_covering_rep ⟨F.obj X, E.map F⟩ he
@@ -223,8 +223,8 @@ public lemma mem_smallAffineEtale_precoverage_iff
     cases ht
     have hinj := affineEtaleToBigScheme_arrow_injective B S hS X
     let m : (deduplicateFamily E).I₀ → (deduplicateFamily (E.map F)).I₀ := fun z =>
-      ⟨⟨F.obj z.val.1, F.map z.val.2⟩, by
-        obtain ⟨k, hk⟩ := z.property
+      ⟨⟨F.obj z.1.1, F.map z.1.2⟩, by
+        obtain ⟨k, hk⟩ := z.2
         exact ⟨k, congrArg (fun p : Σ Y, Y ⟶ X =>
           (⟨F.obj p.1, F.map p.2⟩ : Σ Y, Y ⟶ F.obj X)) hk⟩⟩
     have hm : Function.Injective m := fun _ _ hz => Subtype.ext (hinj (congrArg Subtype.val hz))
@@ -234,7 +234,7 @@ public lemma mem_smallAffineEtale_precoverage_iff
     refine ⟨deduplicateFamily E, ?_, ?_, deduplicateFamily_finite E⟩
     · rw [deduplicateFamily_presieve₀, Presieve.presieve₀_preZeroHypercover]
     · refine ⟨?_, hbound⟩
-      change ((deduplicateFamily E).map (F ⋙ B.inclusion)).presieve₀ ∈ Scheme.etalePrecoverage _
+      show ((deduplicateFamily E).map (F ⋙ B.inclusion)).presieve₀ ∈ Scheme.etalePrecoverage _
       rw [PreZeroHypercover.presieve₀_map, deduplicateFamily_presieve₀,
         Presieve.presieve₀_preZeroHypercover]
       exact hcov
@@ -296,7 +296,7 @@ private lemma affineEtale_hom_etale
   let q := B.inclusion.map Y.obj.obj.hom
   have : Etale q := Y.obj.property
   have : Etale ((AlgebraicGeometry.SmallAffineEtale.toScheme B S hS).map f ≫ q) := by
-    change Etale (B.inclusion.map f.hom.hom.left ≫ B.inclusion.map Y.obj.obj.hom)
+    show Etale (B.inclusion.map f.hom.hom.left ≫ B.inclusion.map Y.obj.obj.hom)
     have hw := congrArg B.inclusion.map (Over.w f.hom.hom)
     rw [Functor.map_comp] at hw
     rw [hw]
@@ -441,7 +441,7 @@ private lemma exists_etale_baseChange_of_finite_cover {J : Type*} [Category* J]
   intro l
   have hsq := (IsPullback.of_hasPullback (pullback.fst A.hom (F.map b))
     (𝒰.f l)).flip.paste_vert (IsPullback.of_hasPullback A.hom (F.map b))
-  change Etale (pullback.fst (pullback.fst A.hom (F.map b)) (𝒰.f l) ≫
+  show Etale (pullback.fst (pullback.fst A.hom (F.map b)) (𝒰.f l) ≫
     pullback.snd A.hom (F.map b))
   rw [← hsq.isoPullback_hom_snd]
   let := he l
@@ -485,10 +485,10 @@ private lemma exists_etale_baseChange_chart {J : Type u} [Category.{u} J] [IsCof
     show IsAffineHom (pullback.snd (F.map i₀.hom) q) from inferInstance
   let W₀ := (Over.pullback p₀).obj W
   have : IsAffine W₀.left := by
-    change IsAffine (pullback W.hom p₀)
+    show IsAffine (pullback W.hom p₀)
     exact isAffine_of_isAffineHom (pullback.fst W.hom p₀)
   have : LocallyOfFinitePresentation W₀.hom := by
-    change LocallyOfFinitePresentation (pullback.snd W.hom p₀)
+    show LocallyOfFinitePresentation (pullback.snd W.hom p₀)
     infer_instance
   have hlim : Etale ((Over.pullback e.pt.hom).obj W).hom :=
     (etale_pullback_factor_iff (d.π.app i) q W).mp inferInstance
@@ -529,7 +529,7 @@ private lemma exists_etale_baseChange_of_compact_source {J : Type u} [Category.{
     [Etale ((Over.pullback (d.π.app i)).obj A).hom] :
     ∃ j : Over i, Etale ((Over.pullback (F.map j.hom)).obj A).hom := by
   have hcharts (x : A.left) : ∃ (U : A.left.affineOpens) (V : (F.obj i).affineOpens),
-      x ∈ U.val ∧ U.val ≤ A.hom ⁻¹ᵁ V.val := by
+      x ∈ U.1 ∧ U.1 ≤ A.hom ⁻¹ᵁ V.1 := by
     obtain ⟨V, hV, hxV, _⟩ := exists_isAffineOpen_mem_and_subset
       (X := F.obj i) (x := A.hom.base x) (U := ⊤) trivial
     obtain ⟨U, hU, hxU, hUV⟩ := exists_isAffineOpen_mem_and_subset
@@ -538,30 +538,30 @@ private lemma exists_etale_baseChange_of_compact_source {J : Type u} [Category.{
   choose U V hxU hUV using hcharts
   let 𝒰 : A.left.OpenCover := {
     I₀ := A.left
-    X := fun x => (U x).val
-    f := fun x => (U x).val.ι
+    X := fun x => (U x).1
+    f := fun x => (U x).1.ι
     mem₀ := by
       rw [Scheme.presieve₀_mem_precoverage_iff]
       exact ⟨fun x => ⟨x, ⟨x, hxU x⟩, rfl⟩, inferInstance⟩ }
   obtain ⟨j, a, ha⟩ := exists_etale_baseChange_of_finite_cover F i A 𝒰.finiteSubcover (by
     intro k
     let l := 𝒰.idx k.val
-    let W : Over (V l).val.toScheme := Over.mk (A.hom.resLE (V l).val (U l).val (hUV l))
-    have : IsAffine (V l).val.toScheme := (V l).property
-    have : IsAffine W.left := (U l).property
+    let W : Over (V l).1.toScheme := Over.mk (A.hom.resLE (V l).1 (U l).1 (hUV l))
+    have : IsAffine (V l).1.toScheme := (V l).2
+    have : IsAffine W.left := (U l).2
     have : LocallyOfFinitePresentation W.hom :=
       IsZariskiLocalAtSource.resLE (P := @LocallyOfFinitePresentation)
         (hUV l) (show LocallyOfFinitePresentation A.hom from inferInstance)
-    have hw : W.hom ≫ (V l).val.ι = (U l).val.ι ≫ A.hom :=
+    have hw : W.hom ≫ (V l).1.ι = (U l).1.ι ≫ A.hom :=
       Scheme.Hom.resLE_comp_ι A.hom (hUV l)
     have : Etale (pullback.snd A.hom (d.π.app i)) :=
       ‹Etale ((Over.pullback (d.π.app i)).obj A).hom›
-    have : Etale (pullback.snd (W.hom ≫ (V l).val.ι) (d.π.app i)) := by
+    have : Etale (pullback.snd (W.hom ≫ (V l).1.ι) (d.π.app i)) := by
       rw [hw]
-      exact etale_baseChange_precomp (d.π.app i) A.hom (U l).val.ι
-    obtain ⟨j, hj⟩ := exists_etale_baseChange_chart F d hd i (V l).val.ι W
+      exact etale_baseChange_precomp (d.π.app i) A.hom (U l).1.ι
+    obtain ⟨j, hj⟩ := exists_etale_baseChange_chart F d hd i (V l).1.ι W
     refine ⟨j.left, j.hom, ?_⟩
-    change Etale (pullback.snd ((U l).val.ι ≫ A.hom) (F.map j.hom))
+    show Etale (pullback.snd ((U l).1.ι ≫ A.hom) (F.map j.hom))
     rwa [hw] at hj)
   exact ⟨Over.mk a, ha⟩
 

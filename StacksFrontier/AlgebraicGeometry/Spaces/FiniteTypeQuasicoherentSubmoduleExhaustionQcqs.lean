@@ -44,9 +44,6 @@ distinguished square `(Uo ⊆ W, f : V ⟶ W)` with `V` affine, let `x̄` be a g
 * [Stacks Project, Tag 08GP](https://stacks.math.columbia.edu/tag/08GP)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -60,7 +57,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 section Helpers
 
 variable {X Y : AlgebraicSpaces B S hS} (g : Y ⟶ X) (hg : IsEtale B S hS g.hom)
-  {M : Modules.{u, u} B S hS X.obj X.property}
+  {M : Modules.{u, u} B S hS X.1 X.2}
 
 /-- **Exhaustion of the restriction, read at a lift.**  If `Y` has
 `AlgebraicGeometry.Space.FiniteTypeGermExhaustion`, then every germ of a local section of a
@@ -68,17 +65,17 @@ quasi-coherent `ℱ` at a geometric point of `X` lifting to `Y` lies in the germ
 of a quasi-coherent submodule of `ℱ|_Y` of finite type. -/
 theorem exists_mem_etaleGermSet_of_finiteTypeGermExhaustion
     (hY : FiniteTypeGermExhaustion B S hS Y) (hM : M.IsQuasicoherentOnSite)
-    {x : GeometricPoint B S hS X.obj} (t : GeometricPointLift B S hS g.hom x)
-    (V : SmallEtale B S hS X.obj) (p : (etaleSitePoint B S hS X.obj x X.property).fiber.obj V)
+    {x : GeometricPoint B S hS X.1} (t : GeometricPointLift B S hS g.hom x)
+    (V : SmallEtale B S hS X.1) (p : (etaleSitePoint B S hS X.1 x X.2).fiber.obj V)
     (s : M.val.obj (op V)) :
     ∃ N : ((etaleModulePullback.{u, u} B S hS g hg).obj M).Submodule,
       N.toSheafOfModules.IsQuasicoherentOnSite ∧ N.toSheafOfModules.IsFiniteType ∧
-        (etaleSitePoint B S hS X.obj x X.property).toPresheafFiber V p
+        (etaleSitePoint B S hS X.1 x X.2).toPresheafFiber V p
           (etaleModuleSectionsPresheaf B S hS M) s ∈ etaleGermSet B S hS g hg N t := by
   let ι := (restrictionPresheafFiberIso (A := Type u) B S hS g hg t).app
     (etaleModuleSectionsPresheaf B S hS M)
   obtain ⟨e', he'⟩ := (ConcreteCategory.bijective_of_isIso ι.hom).2
-    ((etaleSitePoint B S hS X.obj x X.property).toPresheafFiber V p
+    ((etaleSitePoint B S hS X.1 x X.2).toPresheafFiber V p
       (etaleModuleSectionsPresheaf B S hS M) s)
   obtain ⟨V', w', n, rfl⟩ := (liftSitePoint B S hS g t).toPresheafFiber_jointly_surjective
     (P := (smallEtalePostcomp B S hS g hg).op ⋙ etaleModuleSectionsPresheaf B S hS M) e'
@@ -95,7 +92,7 @@ section Transport
 /-- Quasi-coherence and finite type survive restricting a submodule along `k₁`, transporting it
 along `k₁ ≫ g₁ = k₂ ≫ g₂` and reading it over `k₂`. -/
 theorem isQuasicoherentOnSite_isFiniteType_etaleSubmoduleCompToIter_congr
-    {X Y Z₁ Z₂ : AlgebraicSpaces B S hS} {M : Modules.{u, u} B S hS X.obj X.property}
+    {X Y Z₁ Z₂ : AlgebraicSpaces B S hS} {M : Modules.{u, u} B S hS X.1 X.2}
     (k₁ : Y ⟶ Z₁) (hk₁ : IsEtale B S hS k₁.hom) (g₁ : Z₁ ⟶ X) (hg₁ : IsEtale B S hS g₁.hom)
     (k₂ : Y ⟶ Z₂) (hk₂ : IsEtale B S hS k₂.hom) (g₂ : Z₂ ⟶ X) (hg₂ : IsEtale B S hS g₂.hom)
     (e : k₁ ≫ g₁ = k₂ ≫ g₂) (h₁ : IsEtale B S hS (k₁ ≫ g₁).hom)
@@ -117,7 +114,7 @@ theorem isQuasicoherentOnSite_isFiniteType_etaleSubmoduleCompToIter_congr
 /-- Germ sets of two submodules whose restrictions to a common `Y` agree, read at lifts with a
 common lift to `Y`, agree. -/
 theorem etaleGermSet_eq_of_etaleSubmoduleAlong_eq {X Y Z₁ Z₂ : AlgebraicSpaces B S hS}
-    {M : Modules.{u, u} B S hS X.obj X.property}
+    {M : Modules.{u, u} B S hS X.1 X.2}
     (k₁ : Y ⟶ Z₁) (hk₁ : IsEtale B S hS k₁.hom) (g₁ : Z₁ ⟶ X) (hg₁ : IsEtale B S hS g₁.hom)
     (k₂ : Y ⟶ Z₂) (hk₂ : IsEtale B S hS k₂.hom) (g₂ : Z₂ ⟶ X) (hg₂ : IsEtale B S hS g₂.hom)
     (e : k₂ ≫ g₂ = k₁ ≫ g₁) (h₁ : IsEtale B S hS (k₁ ≫ g₁).hom)
@@ -126,12 +123,12 @@ theorem etaleGermSet_eq_of_etaleSubmoduleAlong_eq {X Y Z₁ Z₂ : AlgebraicSpac
     {N₂ : ((etaleModulePullback.{u, u} B S hS g₂ hg₂).obj M).Submodule}
     (h : etaleSubmoduleAlong B S hS k₁ hk₁ g₁ hg₁ h₁ N₁ =
       etaleSubmoduleCongr B S hS e h₂ h₁ (etaleSubmoduleAlong B S hS k₂ hk₂ g₂ hg₂ h₂ N₂))
-    {x : GeometricPoint B S hS X.obj} (t₁ : GeometricPointLift B S hS g₁.hom x)
+    {x : GeometricPoint B S hS X.1} (t₁ : GeometricPointLift B S hS g₁.hom x)
     (t₂ : GeometricPointLift B S hS g₂.hom x)
     (s₁ : GeometricPointLift B S hS k₁.hom (liftGeometricPoint B S hS g₁ t₁))
     (s₂ : GeometricPointLift B S hS k₂.hom (liftGeometricPoint B S hS g₂ t₂))
-    (hs : (GeometricPointLift.comp B S hS g₁ k₁ t₁ s₁).val =
-      (GeometricPointLift.comp B S hS g₂ k₂ t₂ s₂).val) :
+    (hs : (GeometricPointLift.comp B S hS g₁ k₁ t₁ s₁).1 =
+      (GeometricPointLift.comp B S hS g₂ k₂ t₂ s₂).1) :
     etaleGermSet B S hS g₁ hg₁ N₁ t₁ = etaleGermSet B S hS g₂ hg₂ N₂ t₂ := by
   rw [← etaleGermSet_along B S hS g₁ hg₁ k₁ hk₁ h₁ N₁ t₁ s₁, h,
     etaleGermSet_etaleSubmoduleCongr B S hS e h₂ h₁ _ _ _ hs.symm,
@@ -140,7 +137,7 @@ theorem etaleGermSet_eq_of_etaleSubmoduleAlong_eq {X Y Z₁ Z₂ : AlgebraicSpac
 /-- Germ sets of two submodules whose restrictions to a common `Y` are contained in one another,
 read at lifts with a common lift to `Y`, are contained in one another. -/
 theorem etaleGermSet_subset_of_etaleSubmoduleCongr_le {X Y Z₁ Z₂ : AlgebraicSpaces B S hS}
-    {M : Modules.{u, u} B S hS X.obj X.property}
+    {M : Modules.{u, u} B S hS X.1 X.2}
     (k₁ : Y ⟶ Z₁) (hk₁ : IsEtale B S hS k₁.hom) (g₁ : Z₁ ⟶ X) (hg₁ : IsEtale B S hS g₁.hom)
     (k₂ : Y ⟶ Z₂) (hk₂ : IsEtale B S hS k₂.hom) (g₂ : Z₂ ⟶ X) (hg₂ : IsEtale B S hS g₂.hom)
     (e : k₁ ≫ g₁ = k₂ ≫ g₂) (h₁ : IsEtale B S hS (k₁ ≫ g₁).hom)
@@ -149,12 +146,12 @@ theorem etaleGermSet_subset_of_etaleSubmoduleCongr_le {X Y Z₁ Z₂ : Algebraic
     {N₂ : ((etaleModulePullback.{u, u} B S hS g₂ hg₂).obj M).Submodule}
     (h : etaleSubmoduleCongr B S hS e h₁ h₂ (etaleSubmoduleAlong B S hS k₁ hk₁ g₁ hg₁ h₁ N₁) ≤
       etaleSubmoduleAlong B S hS k₂ hk₂ g₂ hg₂ h₂ N₂)
-    {x : GeometricPoint B S hS X.obj} (t₁ : GeometricPointLift B S hS g₁.hom x)
+    {x : GeometricPoint B S hS X.1} (t₁ : GeometricPointLift B S hS g₁.hom x)
     (t₂ : GeometricPointLift B S hS g₂.hom x)
     (s₁ : GeometricPointLift B S hS k₁.hom (liftGeometricPoint B S hS g₁ t₁))
     (s₂ : GeometricPointLift B S hS k₂.hom (liftGeometricPoint B S hS g₂ t₂))
-    (hs : (GeometricPointLift.comp B S hS g₁ k₁ t₁ s₁).val =
-      (GeometricPointLift.comp B S hS g₂ k₂ t₂ s₂).val) :
+    (hs : (GeometricPointLift.comp B S hS g₁ k₁ t₁ s₁).1 =
+      (GeometricPointLift.comp B S hS g₂ k₂ t₂ s₂).1) :
     etaleGermSet B S hS g₁ hg₁ N₁ t₁ ⊆ etaleGermSet B S hS g₂ hg₂ N₂ t₂ := by
   rw [← etaleGermSet_along B S hS g₁ hg₁ k₁ hk₁ h₁ N₁ t₁ s₁,
     ← etaleGermSet_along B S hS g₂ hg₂ k₂ hk₂ h₂ N₂ t₂ s₂,
@@ -164,8 +161,8 @@ theorem etaleGermSet_subset_of_etaleSubmoduleCongr_le {X Y Z₁ Z₂ : Algebraic
 /-- A lift along `g` and a lift along an open `Uo` of the same geometric point have a common lift
 to the preimage `g⁻¹(Uo)`. -/
 theorem exists_geometricPointLift_preimage {X Y : AlgebraicSpaces B S hS} (g : Y ⟶ X)
-    {Uo : Subfunctor X.obj} (hUo : IsOpenSubspace B S hS Uo)
-    (hV₀ : IsOpenSubspace B S hS (Uo.preimage g.hom)) {x : GeometricPoint B S hS X.obj}
+    {Uo : Subfunctor X.1} (hUo : IsOpenSubspace B S hS Uo)
+    (hV₀ : IsOpenSubspace B S hS (Uo.preimage g.hom)) {x : GeometricPoint B S hS X.1}
     (t : GeometricPointLift B S hS g.hom x)
     (u : GeometricPointLift B S hS (openSubspaceHom B S hS Uo hUo).hom x) :
     ∃ (t₁ : GeometricPointLift B S hS (openSubspaceHom B S hS (Uo.preimage g.hom) hV₀).hom
@@ -175,15 +172,15 @@ theorem exists_geometricPointLift_preimage {X Y : AlgebraicSpaces B S hS} (g : Y
           openSubspaceSpace B S hS (Uo.preimage g.hom) hV₀ ⟶
             openSubspaceSpace B S hS Uo hUo).hom
         (liftGeometricPoint B S hS (openSubspaceHom B S hS Uo hUo) u)),
-      (GeometricPointLift.comp B S hS g _ t t₁).val =
-        (GeometricPointLift.comp B S hS (openSubspaceHom B S hS Uo hUo) _ u p₁).val := by
-  have hmem : t.val ∈ (Uo.preimage g.hom).obj (op (x.val.siteObject B S hS X.obj)) := by
-    have h := t.property
-    change g.hom.app _ t.val = x.val.value at h
-    change g.hom.app _ t.val ∈ Uo.obj _
+      (GeometricPointLift.comp B S hS g _ t t₁).1 =
+        (GeometricPointLift.comp B S hS (openSubspaceHom B S hS Uo hUo) _ u p₁).1 := by
+  have hmem : t.1 ∈ (Uo.preimage g.hom).obj (op (x.val.siteObject B S hS X.1)) := by
+    have h := t.2
+    change g.hom.app _ t.1 = x.val.value at h
+    show g.hom.app _ t.1 ∈ Uo.obj _
     rw [h]
     exact value_mem_of_geometricPointLift B S hS Uo hUo u
-  exact ⟨⟨⟨t.val, hmem⟩, rfl⟩, ⟨⟨t.val, hmem⟩, Subtype.ext (t.property.trans u.property.symm)⟩, rfl⟩
+  exact ⟨⟨⟨t.1, hmem⟩, rfl⟩, ⟨⟨t.1, hmem⟩, Subtype.ext (t.2.trans u.2.symm)⟩, rfl⟩
 
 end Transport
 
@@ -195,18 +192,18 @@ variable {B S hS}
 lying in a quasi-compact open subspace `Uo` with the exhaustion property is a germ of a
 quasi-coherent submodule of finite type: it is so on `Uo`, and Stacks 0853 extends. -/
 theorem exists_mem_submoduleGermSet_of_lift_openSubspace (hZ : B.Contains (⊤_ Scheme.{u}))
-    {W : AlgebraicSpaces B S hS} (hWqc : IsQuasiCompactSpace B S hS W.obj)
-    (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W.obj) {Uo : Subfunctor W.obj}
+    {W : AlgebraicSpaces B S hS} (hWqc : IsQuasiCompactSpace B S hS W.1)
+    (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W.1) {Uo : Subfunctor W.1}
     (hUo : IsOpenSubspace B S hS Uo) (hUoqc : IsQuasiCompactSpace B S hS Uo.toFunctor)
     (hPU : FiniteTypeGermExhaustion B S hS (openSubspaceSpace B S hS Uo hUo))
-    {F : Modules.{u, u} B S hS W.obj W.property} (hF : F.IsQuasicoherentOnSite)
-    {x : GeometricPoint B S hS W.obj}
+    {F : Modules.{u, u} B S hS W.1 W.2} (hF : F.IsQuasicoherentOnSite)
+    {x : GeometricPoint B S hS W.1}
     (u : GeometricPointLift B S hS (openSubspaceHom B S hS Uo hUo).hom x)
-    (V : SmallEtale B S hS W.obj) (p : (etaleSitePoint B S hS W.obj x W.property).fiber.obj V)
+    (V : SmallEtale B S hS W.1) (p : (etaleSitePoint B S hS W.1 x W.2).fiber.obj V)
     (s : F.val.obj (op V)) :
     ∃ K : F.Submodule, K.toSheafOfModules.IsQuasicoherentOnSite ∧
       K.toSheafOfModules.IsFiniteType ∧
-      (etaleSitePoint B S hS W.obj x W.property).toPresheafFiber V p
+      (etaleSitePoint B S hS W.1 x W.2).toPresheafFiber V p
         (etaleModuleSectionsPresheaf B S hS F) s ∈ submoduleGermSet B S hS K x := by
   obtain ⟨A, hAq, hAf, hA⟩ := exists_mem_etaleGermSet_of_finiteTypeGermExhaustion B S hS
     (openSubspaceHom B S hS Uo hUo) (isEtale_openSubspaceHom B S hS Uo hUo) hPU hF u V p s
@@ -220,16 +217,15 @@ theorem exists_mem_submoduleGermSet_of_lift_openSubspace (hZ : B.Contains (⊤_ 
 `ℱ|_{Uo}` and `ℱ|_V` whose germ sets agree glue to one of `ℱ`, whose germ sets contain theirs. -/
 theorem exists_mem_submoduleGermSet_of_edsGermAgree
     {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
-    (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo
-        fV) {F : Modules.{u, u} B S hS W.obj W.property}
+    {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
+    (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV) {F : Modules.{u, u} B S hS W.1 W.2}
     {A : ((etaleModulePullback.{u, u} B S hS (openSubspaceHom B S hS Uo hsq.isOpenSubspace)
       (isEtale_openSubspaceHom B S hS Uo hsq.isOpenSubspace)).obj F).Submodule}
     {N : ((etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
       (isEtale_edsEtaleHom B S hS hsq)).obj F).Submodule}
     (hA : A.toSheafOfModules.IsQuasicoherentOnSite ∧ A.toSheafOfModules.IsFiniteType)
     (hN : N.toSheafOfModules.IsQuasicoherentOnSite ∧ N.toSheafOfModules.IsFiniteType)
-    (h : EdsGermAgree B S hS hsq Uo hsq.isOpenSubspace A N) {x : GeometricPoint B S hS W.obj}
+    (h : EdsGermAgree B S hS hsq Uo hsq.isOpenSubspace A N) {x : GeometricPoint B S hS W.1}
     (t : GeometricPointLift B S hS (edsEtaleHom B S hS hsq).hom x) {z}
     (hz : z ∈ etaleGermSet B S hS _ (isEtale_edsEtaleHom B S hS hsq) N t) :
     ∃ K : F.Submodule, K.toSheafOfModules.IsQuasicoherentOnSite ∧
@@ -252,20 +248,20 @@ A germ of `ℬ ⊆ ℱ|_V` at the lift is given; `ℬ|_{V₀}` lies in `𝒜|_{V
 the extension `𝒞` of `𝒜|_{V₀}` to `V` makes `𝒞 ⊔ ℬ` agree with `𝒜` over `V₀`, and the two glue. -/
 theorem exists_mem_submoduleGermSet_of_lift_edsEtale (hZ : B.Contains (⊤_ Scheme.{u}))
     {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
-    (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
-    (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W.obj)
+    {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
+    (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
+    (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W.1)
     (hUoqc : IsQuasiCompactSpace B S hS Uo.toFunctor) (hVa : IsAffineSpace B S hS V)
     (hPU : FiniteTypeGermExhaustion B S hS (openSubspaceSpace B S hS Uo hsq.isOpenSubspace))
     (hPV : FiniteTypeGermExhaustion B S hS (edsEtale B S hS hsq))
-    {F : Modules.{u, u} B S hS W.obj W.property} (hF : F.IsQuasicoherentOnSite)
-    {x : GeometricPoint B S hS W.obj}
+    {F : Modules.{u, u} B S hS W.1 W.2} (hF : F.IsQuasicoherentOnSite)
+    {x : GeometricPoint B S hS W.1}
     (t : GeometricPointLift B S hS (edsEtaleHom B S hS hsq).hom x)
-    (Vc : SmallEtale B S hS W.obj) (p : (etaleSitePoint B S hS W.obj x W.property).fiber.obj Vc)
+    (Vc : SmallEtale B S hS W.1) (p : (etaleSitePoint B S hS W.1 x W.2).fiber.obj Vc)
     (s : F.val.obj (op Vc)) :
     ∃ K : F.Submodule, K.toSheafOfModules.IsQuasicoherentOnSite ∧
       K.toSheafOfModules.IsFiniteType ∧
-      (etaleSitePoint B S hS W.obj x W.property).toPresheafFiber Vc p
+      (etaleSitePoint B S hS W.1 x W.2).toPresheafFiber Vc p
         (etaleModuleSectionsPresheaf B S hS F) s ∈ submoduleGermSet B S hS K x := by
   have hUo := hsq.isOpenSubspace
   let j := openSubspaceHom B S hS Uo hUo
@@ -276,12 +272,12 @@ theorem exists_mem_submoduleGermSet_of_lift_edsEtale (hZ : B.Contains (⊤_ Sche
   have hFf := isQuasicoherentOnSite_etaleModulePullback B S hS f hf F hF
   obtain ⟨Bm, hBq, hBf, hBx⟩ := exists_mem_etaleGermSet_of_finiteTypeGermExhaustion B S hS f hf
     hPV hF t Vc p s
-  let V₀ : Subfunctor Vs.obj := Uo.preimage fV
+  let V₀ : Subfunctor Vs.1 := Uo.preimage fV
   have hV₀ : IsOpenSubspace B S hS V₀ :=
-    isOpenSubspace_preimage B S hS fV Uo W.property hsq.isAlgebraicSpace hUo
+    isOpenSubspace_preimage B S hS fV Uo W.2 hsq.isAlgebraicSpace hUo
   have hV₀qc : IsQuasiCompactSpace B S hS V₀.toFunctor :=
-    isQuasiCompactSpace_preimage_of_isQuasiCompact B S hS W.property hsq.isAlgebraicSpace fV
-      (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ W.property hWqs
+    isQuasiCompactSpace_preimage_of_isQuasiCompact B S hS W.2 hsq.isAlgebraicSpace fV
+      (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ W.2 hWqs
         (IsAffineSpace.isQuasiCompactSpace hVa) fV) hUo hUoqc
   let ι₀ := openSubspaceHom B S hS (W := Vs) V₀ hV₀
   have hι₀ : IsEtale B S hS ι₀.hom := isEtale_openSubspaceHom B S hS (W := Vs) V₀ hV₀
@@ -327,9 +323,9 @@ have the exhaustion property, so does `W`: a geometric point of `W` lies in `Uo`
 theorem finiteTypeGermExhaustion_of_isElementaryDistinguishedSquare
     (hZ : B.Contains (⊤_ Scheme.{u}))
     {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
-    (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
-    (hWqc : IsQuasiCompactSpace B S hS W.obj) (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W.obj)
+    {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
+    (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
+    (hWqc : IsQuasiCompactSpace B S hS W.1) (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W.1)
     (hUoqc : IsQuasiCompactSpace B S hS Uo.toFunctor) (hVa : IsAffineSpace B S hS V)
     (hPU : FiniteTypeGermExhaustion B S hS (openSubspaceSpace B S hS Uo hsq.isOpenSubspace))
     (hPV : FiniteTypeGermExhaustion B S hS (edsEtale B S hS hsq)) :
@@ -340,10 +336,9 @@ theorem finiteTypeGermExhaustion_of_isElementaryDistinguishedSquare
   · exact exists_mem_submoduleGermSet_of_lift_openSubspace hZ hWqc hWqs hsq.isOpenSubspace hUoqc
       hPU hF hx.some Vc p s
   · have hxo : x.image ∉ Set.range (pointsMap B S hS Uo.toFunctor Uo.ι) := fun h =>
-      hx ((nonempty_geometricPointLift_ι_iff_mem_range_pointsMap B S hS W.property Uo
+      hx ((nonempty_geometricPointLift_ι_iff_mem_range_pointsMap B S hS W.2 Uo
         hsq.isOpenSubspace x).2 h)
-    obtain ⟨t⟩ :=
-      nonempty_geometricPointLift_of_notMem_range_pointsMap B S hS W.property Uo fV hsq x hxo
+    obtain ⟨t⟩ := nonempty_geometricPointLift_of_notMem_range_pointsMap B S hS W.2 Uo fV hsq x hxo
     exact exists_mem_submoduleGermSet_of_lift_edsEtale hZ hsq hWqs hUoqc hVa hPU hPV hF t Vc p s
 
 end Step
@@ -352,15 +347,15 @@ end Step
 the induction principle of Stacks 08GP: every germ of a quasi-coherent module at a geometric
 point is a germ of one of its quasi-coherent submodules of finite type. -/
 theorem finiteTypeGermExhaustion_of_isQuasiCompactSpace (hZ : B.Contains (⊤_ Scheme.{u}))
-    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.obj)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj) :
+    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.1)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
     FiniteTypeGermExhaustion B S hS X :=
   qcqs_induction_on_self B S hS hZ X hXqc hXqs
     (fun Y _ => ∀ hY : IsAlgebraicSpace B S hS Y, FiniteTypeGermExhaustion B S hS ⟨Y, hY⟩)
-    (fun V hVa hY => finiteTypeGermExhaustion_of_isAffineSpace (X := ⟨V.obj.left.obj, hY⟩) hVa)
+    (fun V hVa hY => finiteTypeGermExhaustion_of_isAffineSpace (X := ⟨V.1.left.1, hY⟩) hVa)
     (fun W _ _ _ _ hsq hWqc hWqs hUqc hVa hPU hPV _ hY =>
-      finiteTypeGermExhaustion_of_isElementaryDistinguishedSquare hZ (W := ⟨W.obj.left.obj, hY⟩)
-        hsq hWqc hWqs hUqc hVa (hPU _) (hPV _)) X.property
+      finiteTypeGermExhaustion_of_isElementaryDistinguishedSquare hZ (W := ⟨W.1.left.1, hY⟩)
+        hsq hWqc hWqs hUqc hVa (hPU _) (hPV _)) X.2
 
 /-- **A finite type submodule of the restriction to a quasi-compact étale space lies in the
 restriction of a finite type quasi-coherent submodule.**  Let `X` be a quasi-compact and
@@ -371,11 +366,11 @@ submodule `𝒦 ⊆ ℱ` of finite type with `𝒢 ⊆ 𝒦|_Y`.
 This is the step of the proof of Stacks 085M which the source takes from the colimit assertion of
 Stacks 0829; it is proved here without Stacks 07V9. -/
 theorem exists_finiteType_le_etaleSubmoduleRestrict (hZ : B.Contains (⊤_ Scheme.{u}))
-    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.obj)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
-    {F : Modules.{u, u} B S hS X.obj X.property} (hF : F.IsQuasicoherentOnSite)
+    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.1)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    {F : Modules.{u, u} B S hS X.1 X.2} (hF : F.IsQuasicoherentOnSite)
     {Y : AlgebraicSpaces B S hS} (g : Y ⟶ X) (hg : IsEtale B S hS g.hom)
-    (hYqc : IsQuasiCompactSpace B S hS Y.obj)
+    (hYqc : IsQuasiCompactSpace B S hS Y.1)
     (G : ((etaleModulePullback.{u, u} B S hS g hg).obj F).Submodule)
     (hGf : G.toSheafOfModules.IsFiniteType) :
     ∃ K : F.Submodule, K.toSheafOfModules.IsQuasicoherentOnSite ∧

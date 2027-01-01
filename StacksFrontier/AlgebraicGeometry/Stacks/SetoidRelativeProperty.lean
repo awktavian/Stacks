@@ -80,7 +80,7 @@ theorem isoClassMap_holdsOnEverySchemePoint_iff
       (CatFiberedInSetoids.inclusion.obj 𝒳) (CatFiberedInSetoids.inclusion.obj 𝒴)
       (fibredCategory B S hS 𝒳.val.p.isoClassPresheaf)
       (fibredCategory B S hS 𝒴.val.p.isoClassPresheaf) P _ _
-      (CatFiberedInSetoids.inclusion.map f) (associatedMap B S hS a).val
+      (CatFiberedInSetoids.inclusion.map f) (associatedMap B S hS a).1
       (isoClassBasedFunctor B S hS 𝒳) (isoClassBasedFunctor B S hS 𝒴)
       (isoClassComparisonIso B S hS f a ha) hX hY
       ((isRepresentableByAlgebraicSpaces_iff_associatedMap B S hS a).mp harep) hf)

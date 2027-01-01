@@ -65,9 +65,9 @@ private theorem finGenSubalgebraIndex_isFiltered
     (K : Type u) [CommRing K] : IsFiltered (FinGenSubalgebraIndex K) where
   cocone_objs := by
     intro A B
-    let C : FinGenSubalgebraIndex K := ⟨A.val ⊔ B.val, Subalgebra.FG.sup A.property B.property⟩
-    refine ⟨C, homOfLE (show A ≤ C from by change A.val ≤ C.val; exact le_sup_left),
-      homOfLE (show B ≤ C from by change B.val ≤ C.val; exact le_sup_right), trivial⟩
+    let C : FinGenSubalgebraIndex K := ⟨A.1 ⊔ B.1, Subalgebra.FG.sup A.2 B.2⟩
+    refine ⟨C, homOfLE (show A ≤ C from by change A.1 ≤ C.1; exact le_sup_left),
+      homOfLE (show B ≤ C from by change B.1 ≤ C.1; exact le_sup_right), trivial⟩
   cocone_maps := fun A B f g => ⟨B, 𝟙 B, Subsingleton.elim _ _⟩
   nonempty := ⟨⟨⊥, Subalgebra.fg_bot⟩⟩
 
@@ -75,7 +75,7 @@ private theorem finGenSubalgebraIndex_isFiltered
 between them. -/
 private noncomputable def finGenSubalgebraDiagram (K : Type u) [CommRing K] :
     FinGenSubalgebraIndex K ⥤ CommRingCat where
-  obj A := CommRingCat.of A.val
+  obj A := CommRingCat.of A.1
   map f := CommRingCat.ofHom (Subalgebra.inclusion (leOfHom f)).toRingHom
   map_id _ := by ext x; rfl
   map_comp _ _ := by ext x; rfl
@@ -86,7 +86,7 @@ private noncomputable def finGenSubalgebraCocone (K : Type u) [CommRing K] :
     Cocone (finGenSubalgebraDiagram K) where
   pt := CommRingCat.of K
   ι := {
-    app A := CommRingCat.ofHom A.val.val.toRingHom
+    app A := CommRingCat.ofHom A.1.val.toRingHom
     naturality _ _ _ := by ext x; rfl
   }
 
@@ -113,7 +113,7 @@ private noncomputable def finGenSubalgebraCocone_isColimit (K : Type u) [CommRin
   let D := finGenSubalgebraDiagram K
   have : Nonempty I := ⟨⟨⊥, Subalgebra.fg_bot⟩⟩
   have : IsFiltered I := finGenSubalgebraIndex_isFiltered K
-  let A : I → Subalgebra ℤ K := fun i => i.val
+  let A : I → Subalgebra ℤ K := fun i => i.1
   have dir : Directed (· ≤ ·) A := by
     intro i j
     change ∃ l : I, i ≤ l ∧ j ≤ l
@@ -148,8 +148,8 @@ private noncomputable def finGenSubalgebraCocone_isColimit (K : Type u) [CommRin
   · intro c i
     apply CommRingCat.hom_ext
     ext x
-    change liftTop c (Subalgebra.topEquiv.symm x.val) = f c i x
-    have htopI : Subalgebra.topEquiv.symm x.val =
+    change liftTop c (Subalgebra.topEquiv.symm x.1) = f c i x
+    have htopI : Subalgebra.topEquiv.symm x.1 =
         Subalgebra.inclusion (show A i ≤ ⊤ from le_top) x :=
       Subtype.ext rfl
     rw [htopI]
@@ -186,11 +186,11 @@ private theorem finitePresentation_overPullback {X Y : Scheme.{u}}
   have : QuasiCompact A.hom := hA.2.1
   have : QuasiSeparated A.hom := hA.2.2
   refine ⟨?_, ?_, ?_⟩
-  · change LocallyOfFinitePresentation (Limits.pullback.snd A.hom f)
+  · show LocallyOfFinitePresentation (Limits.pullback.snd A.hom f)
     infer_instance
-  · change QuasiCompact (Limits.pullback.snd A.hom f)
+  · show QuasiCompact (Limits.pullback.snd A.hom f)
     infer_instance
-  · change QuasiSeparated (Limits.pullback.snd A.hom f)
+  · show QuasiSeparated (Limits.pullback.snd A.hom f)
     infer_instance
 
 /-- Two schemes of finite presentation over the limit of a cofiltered system of quasi-compact,
@@ -319,11 +319,11 @@ private theorem exists_stage_fiber_iso
   let t : D' ⟶ (Functor.const _).obj (D.obj i) := {
     app j := D.map j.hom
     naturality j k f := by
-      change D.map f.left ≫ D.map k.hom = D.map j.hom ≫ 𝟙 _
+      show D.map f.left ≫ D.map k.hom = D.map j.hom ≫ 𝟙 _
       rw [← D.map_comp, f.w, Category.comp_id] }
   have : ∀ {j k} (f : j ⟶ k), IsAffineHom (D'.map f) := by
     intro j k f
-    change IsAffineHom (D.map f.left)
+    show IsAffineHom (D.map f.left)
     infer_instance
   have : ∀ j, CompactSpace (D'.obj j) := fun j => inferInstanceAs
     (CompactSpace (D.obj j.left))
@@ -359,11 +359,11 @@ private noncomputable def pullbackSquareIso
 private theorem finiteType_finGenSubalgebra_map {K : Type u} [CommRing K]
     {i j : FinGenSubalgebraIndex K} (f : i ⟶ j) :
     ((finGenSubalgebraDiagram K).map f).hom.FiniteType := by
-  have : Algebra.FiniteType ℤ j.val := (Subalgebra.fg_iff_finiteType j.val).mp j.property
-  change (Subalgebra.inclusion (leOfHom f)).toRingHom.FiniteType
-  apply RingHom.FiniteType.of_comp_finiteType (f := algebraMap ℤ i.val)
-  have he : (Subalgebra.inclusion (leOfHom f)).toRingHom.comp (algebraMap ℤ i.val) =
-      algebraMap ℤ j.val := RingHom.ext_int _ _
+  have : Algebra.FiniteType ℤ j.1 := (Subalgebra.fg_iff_finiteType j.1).mp j.2
+  show (Subalgebra.inclusion (leOfHom f)).toRingHom.FiniteType
+  apply RingHom.FiniteType.of_comp_finiteType (f := algebraMap ℤ i.1)
+  have he : (Subalgebra.inclusion (leOfHom f)).toRingHom.comp (algebraMap ℤ i.1) =
+      algebraMap ℤ j.1 := RingHom.ext_int _ _
   rw [he]
   exact RingHom.finiteType_algebraMap.mpr inferInstance
 
@@ -405,7 +405,7 @@ public theorem exists_countable_finiteType_isomorphism_families
     infer_instance
   have : ∀ i : Jᵒᵖ, CompactSpace (D.obj i) := by
     intro i
-    change CompactSpace (Spec (CommRingCat.of (↑i.unop.val)))
+    show CompactSpace (Spec (CommRingCat.of (↑i.unop.1)))
     infer_instance
   have : ∀ i : Jᵒᵖ, QuasiSeparatedSpace (D.obj i) := fun _ => inferInstance
   have hSfp := AlgebraicGeometry.finitePresentation_of_finiteType S.hom
@@ -424,14 +424,14 @@ public theorem exists_countable_finiteType_isomorphism_families
   have : QuasiCompact S₀.hom := hS₀.2.1
   have : QuasiSeparated S₀.hom := hS₀.2.2
   have : ∀ i, CompactSpace (D'.obj i) := fun i => by
-    change CompactSpace (pullback (D.map i.hom) S₀.hom : Scheme)
+    show CompactSpace (pullback (D.map i.hom) S₀.hom : Scheme)
     exact QuasiCompact.compactSpace_of_compactSpace (pullback.fst _ _)
   have : ∀ i, QuasiSeparatedSpace (D'.obj i) := fun i => by
-    change QuasiSeparatedSpace (pullback (D.map i.hom) S₀.hom : Scheme)
+    show QuasiSeparatedSpace (pullback (D.map i.hom) S₀.hom : Scheme)
     exact quasiSeparatedSpace_of_quasiSeparated (pullback.fst _ _)
   have : ∀ {i j} (f : i ⟶ j), IsAffineHom (D'.map f) := by
     intro i j f
-    change IsAffineHom ((Over.pullback S₀.hom).map ((Over.post D).map f)).left
+    show IsAffineHom ((Over.pullback S₀.hom).map ((Over.post D).map f)).left
     exact MorphismProperty.overPullbackMap (P := @IsAffineHom) _ _
       (inferInstanceAs (IsAffineHom (D.map f.left)))
   have : IsLocallyNoetherian S.left := LocallyOfFiniteType.isLocallyNoetherian S.hom
@@ -439,7 +439,7 @@ public theorem exists_countable_finiteType_isomorphism_families
       AlgebraicGeometry.FinitePresentation ((Over.map e.hom).obj Z).hom := by
     have := (AlgebraicGeometry.finitePresentation_of_finiteType Z.hom).1
     have := (AlgebraicGeometry.finitePresentation_of_finiteType Z.hom).2.2
-    change AlgebraicGeometry.FinitePresentation (Z.hom ≫ e.hom)
+    show AlgebraicGeometry.FinitePresentation (Z.hom ≫ e.hom)
     exact ⟨inferInstance, inferInstance, inferInstance⟩
   obtain ⟨j, XoverS, YoverS, hX₂, hY₂, ⟨eX⟩, ⟨eY⟩⟩ :=
     exists_common_models D' c' hc' ((Over.map e.hom).obj X)
@@ -452,24 +452,24 @@ public theorem exists_countable_finiteType_isomorphism_families
       ((Over.pullbackComp e.hom (c'.π.app j)).app Z₀).symm
   let ex := hmodel eX
   let ey := hmodel eY
-  let A := j.left.unop.val
-  have : Countable (↑A : Type u) := countable_fg_subalgebra A j.left.unop.property
+  let A := j.left.unop.1
+  have : Countable (↑A : Type u) := countable_fg_subalgebra A j.left.unop.2
   have : Algebra.FiniteType ℤ (↑A) :=
-    (Subalgebra.fg_iff_finiteType A).mp j.left.unop.property
+    (Subalgebra.fg_iff_finiteType A).mp j.left.unop.2
   have : IsNoetherianRing (↑A) := Algebra.FiniteType.isNoetherianRing ℤ (↑A)
   let Sbase : Over (Spec (.of (↑A))) :=
     Over.mk (pullback.fst (D.map j.hom) S₀.hom)
   have hS₂X : AlgebraicGeometry.FinitePresentation Sbase.hom := by
     have : LocallyOfFinitePresentation S₀.hom := hS₀.1
-    change AlgebraicGeometry.FinitePresentation (pullback.fst (D.map j.hom) S₀.hom)
+    show AlgebraicGeometry.FinitePresentation (pullback.fst (D.map j.hom) S₀.hom)
     exact ⟨inferInstance, inferInstance, inferInstance⟩
   have ha : a ≫ Sbase.hom = S.hom ≫ c.π.app j.left := by
     have hπ : c'.π.app j ≫ Sbase.hom =
         pullback.fst (c.π.app iS) S₀.hom ≫ c.π.app j.left := by
-      change pullback.lift _ _ _ ≫ pullback.fst _ _ = _
+      show pullback.lift _ _ _ ≫ pullback.fst _ _ = _
       exact pullback.lift_fst _ _ _
     have he : e.hom ≫ pullback.fst (c.π.app iS) S₀.hom = S.hom := by
-      change (eS.hom.left ≫ (pullbackSymmetry _ _).hom) ≫ _ = _
+      show (eS.hom.left ≫ (pullbackSymmetry _ _).hom) ≫ _ = _
       rw [Category.assoc, pullbackSymmetry_hom_comp_fst]
       exact eS.hom.w
     have h₁ : a ≫ Sbase.hom = e.hom ≫ c'.π.app j ≫ Sbase.hom := Category.assoc _ _ _
@@ -505,11 +505,11 @@ public theorem exists_countable_finiteType_isomorphism_families
     Nonempty ((Over.pullback m.2.left).obj XoverS ≅
       (Over.pullback m.2.left).obj YoverS)
   let I := {m : M // Good m}
-  let Tbase (i : I) : Over Sbase.left := Over.mk i.val.2.left
+  let Tbase (i : I) : Over Sbase.left := Over.mk i.1.2.left
   have hTbase (i : I) :
       LocallyOfFiniteType (Tbase i).hom ∧ QuasiCompact (Tbase i).hom := by
-    let q := i.val.1
-    let f := i.val.2
+    let q := i.1.1
+    let f := i.1.2
     have : LocallyOfFiniteType (rep q).obj.hom := (rep q).property.1
     have : QuasiCompact (rep q).obj.hom := (rep q).property.2
     have hcomp : LocallyOfFiniteType (f.left ≫ Sbase.hom) := by
@@ -526,7 +526,7 @@ public theorem exists_countable_finiteType_isomorphism_families
       by change QuasiCompact f.left; infer_instance⟩
   let T (i : I) : Over S.left := (Over.pullback a).obj (Tbase i)
   have hT (i : I) : LocallyOfFiniteType (T i).hom ∧ QuasiCompact (T i).hom := by
-    change LocallyOfFiniteType (pullback.snd (Tbase i).hom a) ∧
+    show LocallyOfFiniteType (pullback.snd (Tbase i).hom a) ∧
       QuasiCompact (pullback.snd (Tbase i).hom a)
     exact ⟨locallyOfFiniteType_isStableUnderBaseChange.of_isPullback
       (IsPullback.of_hasPullback (Tbase i).hom a) (hTbase i).1,
@@ -537,7 +537,7 @@ public theorem exists_countable_finiteType_isomorphism_families
     (Over.pullback (T i).hom).mapIso ex ≪≫
     pullbackSquareIso (T i).hom (pullback.fst (Tbase i).hom a) a (Tbase i).hom
       pullback.condition.symm XoverS ≪≫
-    (Over.pullback (pullback.fst (Tbase i).hom a)).mapIso (Classical.choice i.property) ≪≫
+    (Over.pullback (pullback.fst (Tbase i).hom a)).mapIso (Classical.choice i.2) ≪≫
     (pullbackSquareIso (T i).hom (pullback.fst (Tbase i).hom a) a (Tbase i).hom
       pullback.condition.symm YoverS).symm ≪≫
     (Over.pullback (T i).hom).mapIso ey.symm
@@ -561,7 +561,7 @@ public theorem exists_countable_finiteType_isomorphism_families
         (congrArg (fun t => t ≫ c.π.app j.left) (Over.w s)).trans (Category.id_comp _)
       exact k₁.trans (k₂.trans (k₃.trans k₄))) hs'
   have hkft : LocallyOfFiniteType (D.map f) := by
-    change LocallyOfFiniteType (Spec.map ((finGenSubalgebraDiagram K).map f.unop))
+    show LocallyOfFiniteType (Spec.map ((finGenSubalgebraDiagram K).map f.unop))
     exact HasRingHomProperty.Spec_iff.mpr (finiteType_finGenSubalgebra_map f.unop)
   have hkqc : QuasiCompact (D.map f) := inferInstance
   let Z : C := ⟨Over.mk (D.map f), hkft, hkqc⟩
@@ -573,7 +573,7 @@ public theorem exists_countable_finiteType_isomorphism_families
     (nonempty_iso_pullback_comp_iff _ _ XoverS YoverS).mpr ⟨(Over.pullback eq.hom.left).mapIso eh⟩
   let i : I := ⟨m, hm⟩
   have ht : (c.π.app k ≫ eq.inv.left) ≫ (Tbase i).hom = s.left ≫ a := by
-    change (c.π.app k ≫ eq.inv.left) ≫ (eq.hom.left ≫ b) = _
+    show (c.π.app k ≫ eq.inv.left) ≫ (eq.hom.left ≫ b) = _
     have heq : eq.inv.left ≫ eq.hom.left = 𝟙 _ :=
       congrArg Over.Hom.left eq.inv_hom_id
     have m₁ : (c.π.app k ≫ eq.inv.left) ≫ (eq.hom.left ≫ b)

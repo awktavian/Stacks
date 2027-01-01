@@ -5,7 +5,8 @@ public import
 public import StacksFrontier.AlgebraicGeometry.Duality.RightAdjointLemmas.TensorHomTorAmplitude
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.DerivedSymmetryAndUnit
 public import StacksFrontier.Topology.Sheaves.Cohomology.DerivedPushforward.ProjectionFormula
-public import StacksFrontier.Topology.Sheaves.Cohomology.DerivedPushforward.ClosedEmbeddingProjectionFormulaDerived
+public import
+  StacksFrontier.Topology.Sheaves.Cohomology.DerivedPushforward.ClosedEmbeddingProjectionFormulaDerived
 
 /-!
 # The canonical map `Li^*K ⊗^L R ℰom(𝒪_Z, 𝒪_X) ⟶ R ℰom(𝒪_Z, K)`
@@ -54,15 +55,8 @@ All names below live in the namespace
 
 **Scope.** The tag asserts that the displayed map exists, is canonical, is functorial in `K` and
 is compatible with distinguished triangles. The declarations below give the map together with
-the adjunction equation that pins it down and its uniqueness subject to that equation. Its
-naturality in `K` is `derivedPullbackTensorSheafHomMap_natural`
-(`StacksFrontier.AlgebraicGeometry.Duality.RightAdjointLemmas.TensorHomTorAmplitudeComparison`), and
-the morphism of functors it forms, its commutation with the shift and the morphisms of triangles
-it induces are in
-`ExactSupportDerivedTensorHomMapTriangles` of
-`StacksFrontier.AlgebraicGeometry.Duality.RightAdjointLemmas`
-(`derivedPullbackTensorSheafHomNatTrans`, `commShift_derivedPullbackTensorSheafHomNatTrans`,
-`derivedPullbackTensorSheafHomTriangleHom`).
+the adjunction equation that pins it down and its uniqueness subject to that equation;
+functoriality in `K` and compatibility with distinguished triangles are not formalized here.
 
 **[Stacks, Tag 0B55].** The construction needs the projection-formula map of
 [Stacks, Tag 0B53] at `R ℰom(𝒪_Z, 𝒪_X)` and `K` to be invertible. That is [Stacks, Tag 0B55],

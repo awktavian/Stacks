@@ -64,8 +64,8 @@ private lemma regularLocus_Spec (R : Type u) [CommRing R] :
     regularLocus (Spec (.of R)) =
       {p : PrimeSpectrum R | IsRegularLocalRing (Localization.AtPrime p.asIdeal)} := by
   ext p
-  let : p.asIdeal.IsPrime := p.isPrime
-  change IsRegularLocalRing ((Spec (.of R)).presheaf.stalk p) ↔
+  let : p.asIdeal.IsPrime := p.2
+  show IsRegularLocalRing ((Spec (.of R)).presheaf.stalk p) ↔
     IsRegularLocalRing (Localization.AtPrime p.asIdeal)
   exact isRegularLocalRing_iff_of_ringEquiv (Spec.stalkIso (.of R) p).commRingCatIsoToRingEquiv
 
@@ -74,38 +74,38 @@ locus. -/
 private lemma preimage_regularLocus {S T : Scheme.{u}} (f : S ⟶ T) [IsOpenImmersion f] :
     f.base ⁻¹' regularLocus T = regularLocus S := by
   ext x
-  change IsRegularLocalRing (T.presheaf.stalk (f x)) ↔ IsRegularLocalRing (S.presheaf.stalk x)
+  show IsRegularLocalRing (T.presheaf.stalk (f x)) ↔ IsRegularLocalRing (S.presheaf.stalk x)
   have : IsIso (f.stalkMap x) := (IsOpenImmersion.iff_isIso_stalkMap.mp inferInstance).2 x
   exact isRegularLocalRing_iff_of_ringEquiv (asIso (f.stalkMap x)).commRingCatIsoToRingEquiv
 
 /-- Openness of the regular locus of an affine open is the J-1 condition on its section ring. -/
 private theorem isOpen_regularLocus_affineOpen_iff {X : Scheme.{u}} (U : X.affineOpens) :
-    IsOpen (regularLocus U.val.toScheme) ↔ _root_.IsJ1 Γ(X, U.val) := by
-  let e := U.property.isoSpec
+    IsOpen (regularLocus U.1.toScheme) ↔ _root_.IsJ1 Γ(X, U.1) := by
+  let e := U.2.isoSpec
   have hsurj : Function.Surjective e.hom.base :=
     (ConcreteCategory.bijective_of_isIso (C := TopCat) _).surjective
   calc
-    IsOpen (regularLocus U.val.toScheme) ↔
-        IsOpen (e.hom.base ⁻¹' regularLocus (Spec (.of Γ(X, U.val)))) :=
+    IsOpen (regularLocus U.1.toScheme) ↔
+        IsOpen (e.hom.base ⁻¹' regularLocus (Spec (.of Γ(X, U.1)))) :=
       Iff.of_eq (congrArg IsOpen (preimage_regularLocus e.hom).symm)
-    _ ↔ IsOpen (regularLocus (Spec (.of Γ(X, U.val)))) :=
+    _ ↔ IsOpen (regularLocus (Spec (.of Γ(X, U.1)))) :=
       ((TopCat.homeoOfIso (asIso e.hom.base)).isOpenEmbedding.isOpen_iff_preimage_isOpen
         fun y _ => Set.mem_range.mpr (hsurj y)).symm
-    _ ↔ _root_.IsJ1 Γ(X, U.val) := isOpen_regularLocus_spec_iff _
+    _ ↔ _root_.IsJ1 Γ(X, U.1) := isOpen_regularLocus_spec_iff _
 
 /-- If an affine open is J-2 as a scheme, its section ring is J-2. -/
 private theorem isJ2_sectionRing_of_isJ2_affineOpen_noetherianOpen {X : Scheme.{u}}
-    (U : X.affineOpens) [IsLocallyNoetherian U.val.toScheme] (hU : IsJ2 U.val.toScheme) :
-    _root_.IsJ2 Γ(X, U.val) := by
+    (U : X.affineOpens) [IsLocallyNoetherian U.1.toScheme] (hU : IsJ2 U.1.toScheme) :
+    _root_.IsJ2 Γ(X, U.1) := by
   intro A _ _ _
-  let φ : CommRingCat.of Γ(X, U.val) ⟶ CommRingCat.of A :=
-    CommRingCat.ofHom (algebraMap Γ(X, U.val) A)
+  let φ : CommRingCat.of Γ(X, U.1) ⟶ CommRingCat.of A :=
+    CommRingCat.ofHom (algebraMap Γ(X, U.1) A)
   have : LocallyOfFiniteType (Spec.map φ) := by
     rw [HasRingHomProperty.Spec_iff (P := @LocallyOfFiniteType)]
     exact RingHom.finiteType_algebraMap.mpr inferInstance
-  have : LocallyOfFiniteType (Spec.map φ ≫ U.property.isoSpec.inv) := locallyOfFiniteType_comp _ _
+  have : LocallyOfFiniteType (Spec.map φ ≫ U.2.isoSpec.inv) := locallyOfFiniteType_comp _ _
   exact (isOpen_regularLocus_spec_iff A).mp
-    (hU.isOpen_regularLocus (Spec.map φ ≫ U.property.isoSpec.inv))
+    (hU.isOpen_regularLocus (Spec.map φ ≫ U.2.isoSpec.inv))
 
 /-- The preimages of the members of an open covering form an open covering. -/
 private lemma isOpenCover_preimage {X Y : Scheme.{u}} (f : Y ⟶ X) {ι : Type u} {U : ι → X.Opens}
@@ -119,12 +119,12 @@ open covering. -/
 private lemma isOpenCover_affineOpens_le {X : Scheme.{u}} {ι : Type u} {U : ι → X.Opens}
     (hU : IsOpenCover U) :
     IsOpenCover fun j : Σ i, {V : X.affineOpens // (V : X.Opens) ≤ U i} =>
-      (j.2.val : X.Opens) := by
+      (j.2.1 : X.Opens) := by
   refine Opens.ext (Set.eq_univ_of_forall fun x => ?_)
   simp only [Opens.coe_iSup, Set.mem_iUnion]
   obtain ⟨i, hi⟩ := hU.exists_mem x
   obtain ⟨_, ⟨W, hW, rfl⟩, hxW, hWU⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hi (U i).is_open'
+    X.isBasis_affineOpens.exists_subset_of_mem_open hi (U i).2
   exact ⟨⟨i, ⟨⟨W, hW⟩, hWU⟩⟩, hxW⟩
 
 /-- If the section rings of an affine open covering are J-2, the regular locus of every scheme
@@ -137,12 +137,12 @@ private theorem isOpen_regularLocus_of_isJ2_affineCover {X Y : Scheme.{u}} {ι :
   have hV := isOpenCover_affineOpens_le (isOpenCover_preimage f (IsOpenCover.mk hU))
   rw [hV.isOpen_iff_coe_preimage]
   intro j
-  let : Algebra Γ(X, (U j.1 : X.Opens)) Γ(Y, (j.2.val.val : Y.Opens)) :=
-    (f.appLE (U j.1).val j.2.val.val j.2.property).hom.toAlgebra
-  have : Algebra.FiniteType Γ(X, (U j.1 : X.Opens)) Γ(Y, (j.2.val.val : Y.Opens)) :=
-    f.finiteType_appLE (U j.1).property j.2.val.property j.2.property
-  exact preimage_regularLocus (Scheme.Opens.ι j.2.val.val) ▸
-    (isOpen_regularLocus_affineOpen_iff j.2.val).2 (hJ2 j.1 Γ(Y, (j.2.val.val : Y.Opens)))
+  let : Algebra Γ(X, (U j.1 : X.Opens)) Γ(Y, (j.2.1.1 : Y.Opens)) :=
+    (f.appLE (U j.1).1 j.2.1.1 j.2.2).hom.toAlgebra
+  have : Algebra.FiniteType Γ(X, (U j.1 : X.Opens)) Γ(Y, (j.2.1.1 : Y.Opens)) :=
+    f.finiteType_appLE (U j.1).2 j.2.1.2 j.2.2
+  exact preimage_regularLocus (Scheme.Opens.ι j.2.1.1) ▸
+    (isOpen_regularLocus_affineOpen_iff j.2.1).2 (hJ2 j.1 Γ(Y, (j.2.1.1 : Y.Opens)))
 
 /-- The ring-theoretic J-2 condition transports along a ring isomorphism: an isomorphism is of
 finite type, so the two rings have the same finite type algebras. -/

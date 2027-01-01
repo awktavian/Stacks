@@ -2,7 +2,8 @@ module
 
 public import StacksFrontier.AlgebraicGeometry.CoherentFinite.Basic
 public import StacksFrontier.AlgebraicGeometry.CoherentTFAE.Basic
-public import StacksFrontier.AlgebraicGeometry.LocalCohomology.ImprovingCoherentModules.ImprovementExistenceClosed
+public import
+  StacksFrontier.AlgebraicGeometry.LocalCohomology.ImprovingCoherentModules.ImprovementExistenceClosed
 public import StacksFrontier.AlgebraicGeometry.LocalCohomology.ImprovingCoherentModules.ImprovementExistenceCounterexample
 public import
   StacksFrontier.AlgebraicGeometry.LocalCohomology.ImprovingCoherentModules.LowDepthLocusClosure
@@ -185,13 +186,13 @@ public theorem closure_subset_specializations_of_lowDepth {X : Scheme.{u}}
   obtain ⟨V, hV, hwV, -⟩ :=
     (Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens) (show w ∈ (⊤ : X.Opens) from trivial)
   let U : X.affineOpens := ⟨V, hV⟩
-  have : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
-  have : Module.Finite Γ(X, U.val) Γ(G, U.val) :=
-    Stacks.AlgebraicGeometry.CoherentFinite.finite_sections G U.property
+  have : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
+  have : Module.Finite Γ(X, U.1) Γ(G, U.1) :=
+    Stacks.AlgebraicGeometry.CoherentFinite.finite_sections G U.2
   obtain ⟨f, hfemb, hfe, hfd⟩ :
-      ∃ f : PrimeSpectrum Γ(X, U.val) → X, Topology.IsOpenEmbedding f ∧
-        (∀ y : U.val, f (U.property.primeIdealOf y) = (y : X)) ∧
-        (∀ p : PrimeSpectrum Γ(X, U.val),
+      ∃ f : PrimeSpectrum Γ(X, U.1) → X, Topology.IsOpenEmbedding f ∧
+        (∀ y : U.1, f (U.2.primeIdealOf y) = (y : X)) ∧
+        (∀ p : PrimeSpectrum Γ(X, U.1),
           let : Module (X.presheaf.stalk (f p))
               (TopCat.Presheaf.stalk (C := Ab.{u}) G.val.presheaf (f p)) :=
             PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
@@ -201,22 +202,22 @@ public theorem closure_subset_specializations_of_lowDepth {X : Scheme.{u}}
               (TopCat.Presheaf.stalk (C := Ab.{u}) G.val.presheaf (f p)) =
             Module.depth (Localization.AtPrime p.asIdeal)
               (IsLocalRing.maximalIdeal (Localization.AtPrime p.asIdeal))
-              (LocalizedModule p.asIdeal.primeCompl Γ(G, U.val))) := by
-    refine ⟨fun p => Subtype.val (U.property.isoSpec.hom.homeomorph.symm p),
-      U.val.isOpen.isOpenEmbedding_subtypeVal.comp
-        U.property.isoSpec.hom.homeomorph.symm.isOpenEmbedding,
-      fun y => congrArg Subtype.val (U.property.isoSpec.hom.homeomorph.symm_apply_apply y),
+              (LocalizedModule p.asIdeal.primeCompl Γ(G, U.1))) := by
+    refine ⟨fun p => Subtype.val (U.2.isoSpec.hom.homeomorph.symm p),
+      U.1.isOpen.isOpenEmbedding_subtypeVal.comp
+        U.2.isoSpec.hom.homeomorph.symm.isOpenEmbedding,
+      fun y => congrArg Subtype.val (U.2.isoSpec.hom.homeomorph.symm_apply_apply y),
       fun p => ?_⟩
-    have hb : U.property.primeIdealOf (U.property.isoSpec.hom.homeomorph.symm p) = p :=
-      U.property.isoSpec.hom.homeomorph.apply_symm_apply p
-    have h := Stacks.ModuleStalkSpecialization.depth_stalk_eq_depth_localizedModule G U.property
-        (U.property.isoSpec.hom.homeomorph.symm p)
+    have hb : U.2.primeIdealOf (U.2.isoSpec.hom.homeomorph.symm p) = p :=
+      U.2.isoSpec.hom.homeomorph.apply_symm_apply p
+    have h := Stacks.ModuleStalkSpecialization.depth_stalk_eq_depth_localizedModule G U.2
+        (U.2.isoSpec.hom.homeomorph.symm p)
     rwa [hb] at h
-  have hy : U.property.primeIdealOf ⟨w, hwV⟩ ∈ f ⁻¹' closure B := by
+  have hy : U.2.primeIdealOf ⟨w, hwV⟩ ∈ f ⁻¹' closure B := by
     rwa [Set.mem_preimage, hfe ⟨w, hwV⟩]
   rw [hfemb.isOpenMap.preimage_closure_eq_closure_preimage hfemb.continuous] at hy
   obtain ⟨p, hpB, hpw⟩ := Stacks.Algebraization.closure_lowDepth_subset_specializations
-    (M := Γ(G, U.val)) (f ⁻¹' Z) (hZ.preimage hfemb.continuous)
+    (M := Γ(G, U.1)) (f ⁻¹' Z) (hZ.preimage hfemb.continuous)
     (fun p hp => (hfd p).symm ▸ hdepth (f p) hp) (f ⁻¹' B) (Set.preimage_mono hBZ)
     (fun p hp => (hfd p).symm ▸ hB (f p) hp) hy
   refine ⟨f p, hpB, ?_⟩

@@ -61,7 +61,7 @@ def liftSieve {T : C} (y : Y.obj (op T)) : Sieve T where
   downward_closed := by
     rintro V W k ⟨i, z, hz⟩ g
     refine ⟨i, (Yi i).map g.op z, ?_⟩
-    rw [NatTrans.naturality_apply, hz, ← Functor.map_comp_apply, ← op_comp]
+    rw [NatTrans.naturality_apply, hz, ← FunctorToTypes.map_comp_apply, ← op_comp]
 
 /-- A family of morphisms of presheaves `b i : Yi i ⟶ Y` **lifts sections locally** for `J` when
 every section of `Y` is, along the arrows of a covering sieve, the image of a section of some
@@ -101,11 +101,11 @@ include hψ in
 theorem localFamily_compatible {T : C} (y : Y.obj (op T)) :
     (localFamily (b := b) ψ y).Compatible := by
   intro Y₁ Y₂ Z g₁ g₂ f₁ f₂ h₁ h₂ hcomm
-  change E.map g₁.op ((ψ _).app _ _) = E.map g₂.op ((ψ _).app _ _)
+  show E.map g₁.op ((ψ _).app _ _) = E.map g₂.op ((ψ _).app _ _)
   rw [← NatTrans.naturality_apply, ← NatTrans.naturality_apply]
   apply hψ
   rw [NatTrans.naturality_apply, NatTrans.naturality_apply, h₁.choose_spec.choose_spec,
-    h₂.choose_spec.choose_spec, ← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    h₂.choose_spec.choose_spec, ← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
     ← op_comp, ← op_comp, hcomm]
 
 variable (hb : LiftsSectionsLocally b J) (hE : Presieve.IsSheaf J E)
@@ -129,18 +129,18 @@ noncomputable def glueSections : Y ⟶ E where
     refine (hE _ (hb T'.unop (Y.map h y))).isSeparatedFor.ext fun V k hk => ?_
     obtain ⟨i, z, hz⟩ := hk
     have hk' : (liftSieve b y).arrows (k ≫ h.unop) :=
-      ⟨i, z, by rw [hz, op_comp, Functor.map_comp_apply]; rfl⟩
+      ⟨i, z, by rw [hz, op_comp, FunctorToTypes.map_comp_apply]; rfl⟩
     refine (map_glueSectionsAt ψ hψ hb hE _ ⟨i, z, hz⟩).trans
       ((localFamily_eq ψ hψ ⟨i, z, hz⟩ i z hz).trans ?_)
-    rw [← Functor.map_comp_apply, show h ≫ k.op = (k ≫ h.unop).op from rfl,
+    rw [← FunctorToTypes.map_comp_apply, show h ≫ k.op = (k ≫ h.unop).op from rfl,
       map_glueSectionsAt ψ hψ hb hE _ hk']
     exact (localFamily_eq ψ hψ hk' i z
-      (by rw [hz, op_comp, Functor.map_comp_apply]; rfl)).symm
+      (by rw [hz, op_comp, FunctorToTypes.map_comp_apply]; rfl)).symm
 
 /-- The glued morphism restricts to `ψ i` along `b i`. -/
 theorem comp_glueSections (i : ι) : b i ≫ glueSections ψ hψ hb hE = ψ i := by
   refine NatTrans.ext (funext fun T => ConcreteCategory.hom_ext _ _ fun z => ?_)
-  change glueSectionsAt ψ hψ hb hE ((b i).app T z) = (ψ i).app T z
+  show glueSectionsAt ψ hψ hb hE ((b i).app T z) = (ψ i).app T z
   refine (hE _ (hb T.unop ((b i).app T z))).isSeparatedFor.ext fun V k hk => ?_
   refine (map_glueSectionsAt ψ hψ hb hE _ hk).trans ?_
   refine (localFamily_eq ψ hψ hk i ((Yi i).map k.op z) (NatTrans.naturality_apply _ _ _)).trans ?_
@@ -198,7 +198,7 @@ theorem liftsLocally_twoFibreProductSquare_snd
     {Yi : ι → (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {b : ∀ i, Yi i ⟶ Y}
     (hb : LiftsSectionsLocally b (BigFppfOver.topology B S hS)) :
     LiftsLocally (fun i => (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
-      (associatedMap B S hS (b i)).val F).snd) := by
+      (associatedMap B S hS (b i)).1 F).snd) := by
   intro x
   have hb₀ : (F.hom.obj x).base = 𝒴.val.p.obj x := Functor.congr_obj F.hom.w x
   refine ⟨liftSieve b (PresheafOfCategories.elementOf Y hb₀), hb _ _, fun V k hk => ?_⟩
@@ -209,15 +209,15 @@ theorem liftsLocally_twoFibreProductSquare_snd
   have hFa₁ : (fibredCategory B S hS Y).val.p.IsHomLift k (F.hom.map a₁) :=
     Functor.isHomLift_map_of_comp_eq F.hom.w k a₁
   let zV : (fibredCategory B S hS (Yi i)).val.obj := ⟨V, Discrete.mk z⟩
-  have hbz : ((associatedMap B S hS (b i)).val.hom.obj zV).base = V := by
+  have hbz : ((associatedMap B S hS (b i)).1.hom.obj zV).base = V := by
     rw [associatedMap_obj]
-  have e₁ : (associatedMap B S hS (b i)).val.hom.obj zV = F.hom.obj x₁ := by
+  have e₁ : (associatedMap B S hS (b i)).1.hom.obj zV = F.hom.obj x₁ := by
     rw [associatedMap_obj]
     refine PresheafOfCategories.obj_eq_of_elementOf_eq (P := Y) rfl hFx₁ ?_
     rw [ChartBaseChange.fibredCategory_elementOf_eq_map hFx₁ hb₀ k (F.hom.map a₁) hFa₁, ← hz]
     rfl
   let w : (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
-      (associatedMap B S hS (b i)).val F).pt.val.obj :=
+      (associatedMap B S hS (b i)).1 F).pt.val.obj :=
     { base := V, x := zV, y := x₁, hx := rfl, hy := hx₁, iso := eqToIso e₁
       vertical := IsHomLift.eqToHom_domain_lift_id e₁ hbz }
   exact ⟨i, w, a₁, ha₁⟩
@@ -227,7 +227,7 @@ section Pieces
 variable {𝒳 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS)}
   {M : AlgebraicSpaces B S hS} (f : 𝒳 ⟶ fibredCategory B S hS M.obj)
   {ι : Type*} {Mi : ι → AlgebraicSpaces B S hS} (m : ∀ i, Mi i ⟶ M)
-  (Q : ∀ i, Bicategory.TwoCommSq (associatedMap B S hS (m i).hom).val f)
+  (Q : ∀ i, Bicategory.TwoCommSq (associatedMap B S hS (m i).hom).1 f)
   (hQ : ∀ i, Bicategory.IsTwoFibreProduct (Q i))
   (hQu : ∀ i, IsUniformCategoricalModuliSpace B S hS (Mi i) (Q i).fst)
 
@@ -237,14 +237,14 @@ moduli space.** -/
 theorem isCategoricalModuliSpace_fst_of_comp_piece (i : ι) {Z : AlgebraicSpaces B S hS}
     (c : Z ⟶ Mi i) (hc : Space.IsFlat B S hS c.hom)
     {z : fibredCategory B S hS Z.obj ⟶ fibredCategory B S hS M.obj}
-    (hz : z = (associatedMap B S hS c.hom).val ≫ (associatedMap B S hS (m i).hom).val)
+    (hz : z = (associatedMap B S hS c.hom).1 ≫ (associatedMap B S hS (m i).hom).1)
     (R : Bicategory.TwoCommSq z f) (hR : Bicategory.IsTwoFibreProduct R) :
     IsCategoricalModuliSpace B S hS Z R.fst := by
   subst hz
   let T := CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
-    (associatedMap B S hS c.hom).val (Q i).fst
+    (associatedMap B S hS c.hom).1 (Q i).fst
   have hT := CatFiberedInGroupoids.isTwoFibreProduct_twoFibreProductSquare.{u, u, u + 1, u + 1}
-    (associatedMap B S hS c.hom).val (Q i).fst
+    (associatedMap B S hS c.hom).1 (Q i).fst
   exact isCategoricalModuliSpace_of_isTwoFibreProduct B S hS hR
     (Bicategory.isTwoFibreProduct_pasteFst (Q i) (hQ i) T hT) (hQu i Z c hc T hT)
 
@@ -273,18 +273,18 @@ theorem isUniformCategoricalModuliSpace_of_pieces (hm : ∀ i, Space.IsFlat B S 
       Y'.property M.property ha
   have hbl : LiftsSectionsLocally (fun i => (b i).hom) (BigFppfOver.topology B S hS) :=
     liftsSectionsLocally_pullback_fst hlift a.hom
-  let D : ∀ i, Bicategory.TwoCommSq (associatedMap B S hS (b i).hom).val P.fst := fun i =>
+  let D : ∀ i, Bicategory.TwoCommSq (associatedMap B S hS (b i).hom).1 P.fst := fun i =>
     CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} _ _
   have hD : ∀ i, Bicategory.IsTwoFibreProduct (D i) := fun i =>
     CatFiberedInGroupoids.isTwoFibreProduct_twoFibreProductSquare.{u, u, u + 1, u + 1} _ _
-  have eD : ∀ i, (D i).fst ≫ (associatedMap B S hS (b i).hom).val = (D i).snd ≫ P.fst := fun i =>
+  have eD : ∀ i, (D i).fst ≫ (associatedMap B S hS (b i).hom).1 = (D i).snd ≫ P.fst := fun i =>
     hom_eq_of_hom₂ B S hS (D i).iso.hom
   have hDc : ∀ i, IsCategoricalModuliSpace B S hS (Yi i) (D i).fst := fun i =>
     isCategoricalModuliSpace_fst_of_comp_piece f m Q hQ hQu i (c i) (hcflat i)
       (by rw [← associatedMap_comp, ← associatedMap_comp, hbc]) _
       (Bicategory.isTwoFibreProduct_pasteFst P hP (D i) (hD i))
   have hψex : ∀ i, ∃ ψ : Yi i ⟶ W,
-      (D i).fst ≫ (associatedMap B S hS ψ.hom).val = (D i).snd ≫ θ := fun i => by
+      (D i).fst ≫ (associatedMap B S hS ψ.hom).1 = (D i).snd ≫ θ := fun i => by
     obtain ⟨ψ, ⟨η⟩, -⟩ := hDc i W ((D i).snd ≫ θ)
     exact ⟨ψ, hom_eq_of_hom₂ B S hS η.hom⟩
   choose ψ hψ using hψex
@@ -299,39 +299,38 @@ theorem isUniformCategoricalModuliSpace_of_pieces (hm : ∀ i, Space.IsFlat B S 
       Space.isFlat_of_isPullback_of_isAlgebraicSpace B S hS (IsPullback.of_hasPullback _ _)
         (Yi j).property Y'.property (hbflat j)
     let Dij := CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
-      (associatedMap B S hS p₁.hom).val (D i).fst
+      (associatedMap B S hS p₁.hom).1 (D i).fst
     have hDij := CatFiberedInGroupoids.isTwoFibreProduct_twoFibreProductSquare.{u, u, u + 1, u + 1}
-      (associatedMap B S hS p₁.hom).val (D i).fst
+      (associatedMap B S hS p₁.hom).1 (D i).fst
     have hcat : IsCategoricalModuliSpace B S hS Yij Dij.fst :=
       isCategoricalModuliSpace_fst_of_comp_piece f m Q hQ hQu i (p₁ ≫ c i)
         (Space.isFlat_comp B S hS Yij.property (Yi i).property (Mi i).property _ _ hp₁
           (hcflat i))
         (by
-          change _ = (associatedMap B S hS (p₁.hom ≫ (c i).hom)).val ≫ _
+          show _ = (associatedMap B S hS (p₁.hom ≫ (c i).hom)).1 ≫ _
           rw [← associatedMap_comp, ← associatedMap_comp, ← associatedMap_comp, Category.assoc,
             hbc, Category.assoc]) _
         (Bicategory.isTwoFibreProduct_pasteFst P hP _
           (Bicategory.isTwoFibreProduct_pasteFst (D i) (hD i) Dij hDij))
-    have e₁ : Dij.fst ≫ (associatedMap B S hS p₁.hom).val = Dij.snd ≫ (D i).fst :=
+    have e₁ : Dij.fst ≫ (associatedMap B S hS p₁.hom).1 = Dij.snd ≫ (D i).fst :=
       hom_eq_of_hom₂ B S hS Dij.iso.hom
-    have hsq : (Dij.fst ≫ (associatedMap B S hS p₂.hom).val) ≫
-        (associatedMap B S hS (b j).hom).val =
+    have hsq : (Dij.fst ≫ (associatedMap B S hS p₂.hom).1) ≫ (associatedMap B S hS (b j).hom).1 =
         (Dij.snd ≫ (D i).snd) ≫ P.fst := by
       rw [discrete_assoc, ← associatedMap_comp,
         show p₂.hom ≫ (b j).hom = p₁.hom ≫ (b i).hom from pullback.condition.symm,
         associatedMap_comp, ← discrete_assoc, e₁, discrete_assoc, eD i, discrete_assoc]
     let w := Bicategory.twoFibreProductPreHom (hD j)
-      ⟨Dij.pt, Dij.fst ≫ (associatedMap B S hS p₂.hom).val, Dij.snd ≫ (D i).snd, eqToIso hsq⟩
-    have w₁ : Dij.fst ≫ (associatedMap B S hS p₂.hom).val = w.hom ≫ (D j).fst :=
+      ⟨Dij.pt, Dij.fst ≫ (associatedMap B S hS p₂.hom).1, Dij.snd ≫ (D i).snd, eqToIso hsq⟩
+    have w₁ : Dij.fst ≫ (associatedMap B S hS p₂.hom).1 = w.hom ≫ (D j).fst :=
       hom_eq_of_hom₂ B S hS w.isoFst.hom
     have w₂ : (Dij.snd ≫ (D i).snd) ≫ θ = (w.hom ≫ (D j).snd) ≫ θ :=
       discrete_whisker w.isoSnd.hom θ
     have key := eq_of_isCategoricalModuliSpace B S hS hcat ((Dij.snd ≫ (D i).snd) ≫ θ)
       (p₁ ≫ ψ i) (p₂ ≫ ψ j) ⟨eqToIso (by
-        change Dij.fst ≫ (associatedMap B S hS (p₁.hom ≫ (ψ i).hom)).val = _
+        show Dij.fst ≫ (associatedMap B S hS (p₁.hom ≫ (ψ i).hom)).1 = _
         rw [associatedMap_comp, ← discrete_assoc, e₁, discrete_assoc, hψ i, discrete_assoc])⟩
       ⟨eqToIso (by
-        change Dij.fst ≫ (associatedMap B S hS (p₂.hom ≫ (ψ j).hom)).val = _
+        show Dij.fst ≫ (associatedMap B S hS (p₂.hom ≫ (ψ j).hom)).1 = _
         rw [associatedMap_comp, ← discrete_assoc, w₁, discrete_assoc, hψ j]
         exact (discrete_assoc _ _ _).symm.trans w₂.symm)⟩
     exact congrArg (·.hom) key
@@ -346,16 +345,16 @@ theorem isUniformCategoricalModuliSpace_of_pieces (hm : ∀ i, Space.IsFlat B S 
   refine ⟨ObjectProperty.homMk ψg, ⟨eqToIso ?_⟩, ?_⟩
   · refine hom_ext_of_liftsLocally hE (liftsLocally_twoFibreProductSquare_snd P.fst hbl)
       fun i => ?_
-    change (D i).snd ≫ (P.fst ≫ (associatedMap B S hS ψg).val) = (D i).snd ≫ θ
+    show (D i).snd ≫ (P.fst ≫ (associatedMap B S hS ψg).1) = (D i).snd ≫ θ
     rw [← discrete_assoc, ← eD i, discrete_assoc, ← associatedMap_comp, hglue i, hψ i]
   · rintro ψ' ⟨η⟩
-    have h' : P.fst ≫ (associatedMap B S hS ψ'.hom).val = θ := hom_eq_of_hom₂ B S hS η.hom
+    have h' : P.fst ≫ (associatedMap B S hS ψ'.hom).1 = θ := hom_eq_of_hom₂ B S hS η.hom
     refine ObjectProperty.hom_ext _ (hom_ext_of_liftsSectionsLocally hbl hE fun i => ?_)
-    change (b i).hom ≫ ψ'.hom = (b i).hom ≫ ψg
+    show (b i).hom ≫ ψ'.hom = (b i).hom ≫ ψg
     rw [hglue i]
     have key := eq_of_isCategoricalModuliSpace B S hS (hDc i) ((D i).snd ≫ θ) (b i ≫ ψ') (ψ i)
       ⟨eqToIso (by
-        change (D i).fst ≫ (associatedMap B S hS ((b i).hom ≫ ψ'.hom)).val = _
+        show (D i).fst ≫ (associatedMap B S hS ((b i).hom ≫ ψ'.hom)).1 = _
         rw [associatedMap_comp, ← discrete_assoc, eD i, discrete_assoc, h'])⟩ ⟨eqToIso (hψ i)⟩
     exact congrArg (·.hom) key
 

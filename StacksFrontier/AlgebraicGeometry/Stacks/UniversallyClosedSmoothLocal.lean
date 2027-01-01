@@ -310,7 +310,7 @@ private theorem isClosed_of_isClosed_smooth_cover
     fun i => Stack.twoFibreProductSquareAlgebraicStacks B S hS (g i) f
   let _ := Stack.pointTopology B S hS 𝒳.val
   let _ := Stack.pointTopology B S hS 𝒴.val
-  change IsClosedMap
+  show IsClosedMap
     (Stack.pointsMap B S hS 𝒳.val.val 𝒳.val.property 𝒴.val.property f.hom.hom)
   refine @isClosedMap_of_isClosedMap_family _ _ _ _ _ _ _
     (fun i => Stack.pointTopology B S hS (P i).pt.val)
@@ -341,24 +341,24 @@ variable {B S hS}
 /-- An affine open of a scheme of the site, as an object of the site over that scheme. -/
 private noncomputable def affineChart (U : BigFppfOver B S hS)
     (i : ((BigFppfOver.toScheme B S hS).obj U).affineOpens) : BigFppfOver B S hS :=
-  Over.mk (⟨i.val.ι ≫ B.inclusion.map U.hom⟩ :
-    B.obj (Scheme.size_lt_of_isOpenImmersion i.val.ι U.left.property) ⟶ B.obj hS)
+  Over.mk (⟨i.1.ι ≫ B.inclusion.map U.hom⟩ :
+    B.obj (Scheme.size_lt_of_isOpenImmersion i.1.ι U.left.property) ⟶ B.obj hS)
 
 /-- The inclusion of an affine open of a scheme of the site, as a morphism of the site. -/
 private noncomputable def affineChartHom (U : BigFppfOver B S hS)
     (i : ((BigFppfOver.toScheme B S hS).obj U).affineOpens) : affineChart U i ⟶ U :=
-  Over.homMk ⟨i.val.ι⟩ (by rfl)
+  Over.homMk ⟨i.1.ι⟩ (by rfl)
 
 /-- The morphism of schemes underlying the inclusion of an affine open chart is the inclusion of
 that open subscheme. -/
 private theorem affineChartHom_toScheme (U : BigFppfOver B S hS)
     (i : ((BigFppfOver.toScheme B S hS).obj U).affineOpens) :
-    (BigFppfOver.toScheme B S hS).map (affineChartHom U i) = i.val.ι := rfl
+    (BigFppfOver.toScheme B S hS).map (affineChartHom U i) = i.1.ι := rfl
 
 /-- An affine open chart of a scheme of the site is affine. -/
 private theorem isAffine_affineChart (U : BigFppfOver B S hS)
     (i : ((BigFppfOver.toScheme B S hS).obj U).affineOpens) :
-    IsAffine ((BigFppfOver.toScheme B S hS).obj (affineChart U i)) := i.property
+    IsAffine ((BigFppfOver.toScheme B S hS).obj (affineChart U i)) := i.2
 
 /-- The inclusion of an affine open chart is smooth, being an open immersion. -/
 private theorem smooth_affineChartHom (U : BigFppfOver B S hS)
@@ -674,10 +674,7 @@ theorem exists_chart_forall_isClosed_baseChange_affineSpaceChart_of_isClosed_aff
       (Stack.schemeStackMap.{u, w} B S hS (affineSpaceChartHom B S hS V n)) := by
     refine isLocallyOfFinitePresentation_schemeStackMap B S hS _ ?_
     rw [affineSpaceChartHom_toScheme]
-    have : Finite (ULift.{u, 0} (Fin n)) := Finite.of_equiv _ Equiv.ulift.symm
-    have hsm : Smooth (𝔸(ULift.{u, 0} (Fin n); (BigFppfOver.toScheme B S hS).obj V) ↘
-        (BigFppfOver.toScheme B S hS).obj V) := inferInstance
-    exact AlgebraicGeometry.instLocallyOfFinitePresentationOfSmooth (hf := hsm)
+    exact AffineSpace.instLocallyOfFinitePresentationOverSchemeInferInstanceOverClassOfFinite _
   refine isClosed_baseChange_of_forall_affineChart B S hS f (affineSpaceChart B S hS V n) _
     fun i => ?_
   refine h (affineChart (affineSpaceChart B S hS V n) i)

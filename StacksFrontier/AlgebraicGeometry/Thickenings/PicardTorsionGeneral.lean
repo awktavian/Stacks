@@ -50,8 +50,7 @@ with the Picard group being natural in the scheme.
 
 **[Stacks, Tag 0C6S] is false as originally printed, and `Stacks.Thickenings.GlobalUnitsPowerLift`
 is the correction: it is proved here to be exactly equivalent to the tag's conclusion, and a
-thickening violating it is exhibited in
-`StacksFrontier/Examples/Scheme/TwistedDoubledLineUnits.lean`.
+thickening violating it is exhibited in `StacksFrontier/Examples/Scheme/TwistedDoubledLineUnits.lean`.
 The tag is registered on the corrected statement, which assumes the
 condition.**  The original statement asserts the bijection with
 no hypothesis beyond invertibility of `n`,
@@ -111,14 +110,6 @@ stated.
 * [Stacks Project, Tag 0CAP](https://stacks.math.columbia.edu/tag/0CAP)
 -/
 
-/- Mathlib's `CategoryTheory.Sheaf.H` is elaborated with `sheafIsAbelian`. Since `TopCat.Sheaf`
-became an abbrev (Mathlib #34094), the wrappers `TopCat.Sheaf.instAbelian` and
-`TopCat.Sheaf.instIsGrothendieckAbelian` of `Mathlib.Topology.Sheaves.Abelian` also answer
-`Abelian (Sheaf (Opens.grothendieckTopology X) _)`, and the kernel then compares both abelian
-structures at every `Sheaf.H` in this file. Mathlib removes the wrappers in mathlib4#46591
-(merged 2026-11-27): delete this line at the bump that brings it. -/
-attribute [-instance] TopCat.Sheaf.instAbelian TopCat.Sheaf.instIsGrothendieckAbelian
-
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
@@ -135,6 +126,10 @@ open Stacks.Picard.FirstCohomology (h1UnitsRightDerived h1UnitsAddEquivPicard
   h1UnitsAddEquivPicard_naturality)
 open Stacks.GlueSquishUnits (unitsPushforwardMap unitsPushforwardMap_app)
 open Stacks.Picard (zsmulTorsion ofScheme schemePullbackClass schemePullbackClassHom)
+
+attribute [local implicit_reducible] TopCat.Sheaf
+
+attribute [local instance] hasExtAbelianSheaf
 
 /-! ### Transporting torsion statements along isomorphisms -/
 
@@ -158,7 +153,7 @@ private theorem bijOn_zsmulTorsion_conjugate (f : A → B) (g : A' → B') (eA :
   refine ⟨?_, ?_, ?_⟩
   · intro x hx
     obtain ⟨x, rfl⟩ := eA.surjective x
-    change n • g (eA x) = 0
+    show n • g (eA x) = 0
     rw [h, heB]
     exact hf.1 ((heA x).mp hx)
   · intro x hx y hy hxy
@@ -224,13 +219,13 @@ therefore invertible. -/
 private def oneAddIdealEquivNearOneUnits (I : Ideal R) (hI : ∀ x ∈ I, IsNilpotent x) :
     Stacks.NilpotentIdeal.PowerMap.OneAddIdeal I ≃ {u : Rˣ // (u : R) - 1 ∈ I} := by
   classical
-  have hy (y : Stacks.NilpotentIdeal.PowerMap.OneAddIdeal I) : IsUnit y.val := by
-    have h : y.val = 1 + (y.val - 1) := by ring
+  have hy (y : Stacks.NilpotentIdeal.PowerMap.OneAddIdeal I) : IsUnit y.1 := by
+    have h : y.1 = 1 + (y.1 - 1) := by ring
     rw [h]
-    exact (hI _ y.property).isUnit_one_add
+    exact (hI _ y.2).isUnit_one_add
   refine
-    { toFun := fun y => ⟨(hy y).unit, by simpa [IsUnit.unit_spec (hy y)] using y.property⟩
-      invFun := fun u => ⟨u.val, u.property⟩
+    { toFun := fun y => ⟨(hy y).unit, by simpa [IsUnit.unit_spec (hy y)] using y.2⟩
+      invFun := fun u => ⟨u.1, u.2⟩
       left_inv := ?_
       right_inv := ?_ }
   · intro y
@@ -243,9 +238,9 @@ private def oneAddIdealEquivNearOneUnits (I : Ideal R) (hI : ∀ x ∈ I, IsNilp
 /-- The `n`th power map on the units congruent to `1` modulo an ideal. -/
 private def nearOneUnitsPow (I : Ideal R) (n : ℕ) (u : {u : Rˣ // (u : R) - 1 ∈ I}) :
     {u : Rˣ // (u : R) - 1 ∈ I} :=
-  ⟨u.val ^ n, by
+  ⟨u.1 ^ n, by
     simpa only [Units.val_pow_eq_pow_val] using
-      (Stacks.NilpotentIdeal.PowerMap.pow_sub_one_mem I u.property n)⟩
+      (Stacks.NilpotentIdeal.PowerMap.pow_sub_one_mem I u.2 n)⟩
 
 /-- **Stacks Project, Tag 0CAP (1)** for the units congruent to `1`: for a locally nilpotent
 ideal `I` and `n ≥ 1` invertible in `R ⧸ I`, raising to the `n`th power is a bijection of the
@@ -273,7 +268,7 @@ private theorem surjective_unitsMap_of_nil_ker (f : R →+* S) (hf : Function.Su
   obtain ⟨x, hx⟩ := hf u.val
   obtain ⟨y, hy⟩ := hf u.inv
   have hnil : IsNilpotent (x * y - 1) := hker _ (by
-    change f (x * y - 1) = 0
+    show f (x * y - 1) = 0
     simp [hx, hy])
   have hxunit : IsUnit x := isUnit_of_mul_isUnit_left (by
     simpa using hnil.isUnit_add_one : IsUnit (x * y))
@@ -320,7 +315,7 @@ private theorem bijective_nsmul_unitsMap_ker (f : R →+* S) (hf : Function.Surj
   · intro y
     obtain ⟨x, hx⟩ := hpow.2 (e.symm y)
     refine ⟨e x, ?_⟩
-    change n • e x = y
+    show n • e x = y
     rw [← he, hx, e.apply_symm_apply]
 
 /-- Multiplication by an integer invertible in the target is bijective on the kernel of the map
@@ -443,7 +438,7 @@ theorem unitsKernelShortComplex_shortExact (i : X ⟶ X') (hi : IsThickening i) 
   let S := ShortComplex.mk (kernel.ι g) g (kernel.condition g)
   have hmono : Mono S.f := inferInstanceAs (Mono (kernel.ι g))
   have hepi : Epi S.g := unitsRestrictionSheafHom_epi_of_isThickening i hi
-  change S.ShortExact
+  show S.ShortExact
   exact { exact := S.exact_of_f_is_kernel (kernelIsKernel _) }
 
 end Sheaves
@@ -619,23 +614,8 @@ theorem saturated_range_unitsKernelBoundary (i : X ⟶ X') (hi : IsThickening i)
     (cohomology_exact_quotient (unitsKernelShortComplex_shortExact i hi) 0 _).mpr ⟨w, rfl⟩
   have hiso := isIso_zsmul_kernel_unitsRestrictionSheafHom i hi n hn
   refine ⟨z, ((bijective_zsmul_cohomology_of_isIso _ n 1 hiso).1 ?_).symm⟩
-  change n • a = n • unitsKernelBoundary i hi z
+  show n • a = n • unitsKernelBoundary i hi z
   rw [← hy, hzw, map_add, hw, add_zero, map_zsmul]
-
-/-- **Saturation of a connecting image gives `n`-th roots up to the image of the previous map**,
-for abelian groups: let `r : A →+ B` and `δ : B →+ C` be exact at `B`, and let multiplication by
-`n` be bijective on `C`. If the image of `δ` contains every element whose `n`-th multiple it
-contains, every element of `B` is `n` times an element plus an element of the image of `r`. -/
-private theorem exists_zsmul_add_of_saturated_range {A B C : Type*} [AddCommGroup A]
-    [AddCommGroup B] [AddCommGroup C] (r : A →+ B) (δ : B →+ C) (hex : Function.Exact r δ)
-    {n : ℤ} (hn : Function.Bijective fun c : C => n • c)
-    (hsat : ∀ c : C, n • c ∈ Set.range δ → c ∈ Set.range δ) (y : B) :
-    ∃ z, ∃ w, y = n • z + r w := by
-  obtain ⟨a, ha⟩ := hn.2 (δ y)
-  have ha' : n • a = δ y := ha
-  obtain ⟨z, hz⟩ := hsat a ⟨y, ha'.symm⟩
-  obtain ⟨w, hw⟩ := (hex (y - n • z)).mp (by rw [map_sub, map_zsmul, hz, ha', sub_self])
-  exact ⟨z, w, by rw [hw]; abel⟩
 
 /-- Conversely, saturation of the image of `H⁰(X, 𝒪_X^*)` in `H¹(X', 𝒦)` forces
 `Stacks.Thickenings.GlobalUnitsPowerLift`: the connecting map of an invertible global function on
@@ -646,12 +626,22 @@ theorem globalUnitsPowerLift_of_saturated_range_unitsKernelBoundary (i : X ⟶ X
     (hsat : ∀ a : CategoryTheory.Sheaf.H.{u} (kernel (unitsRestrictionSheafHom i)) 1,
       n • a ∈ Set.range (unitsKernelBoundary i hi) →
         a ∈ Set.range (unitsKernelBoundary i hi)) :
-    GlobalUnitsPowerLift i n :=
-  globalUnitsPowerLift_of_zsmul_add_range i
-    (exists_zsmul_add_of_saturated_range (unitsToSubCohomology i 0) (unitsKernelBoundary i hi)
-      (cohomology_exact_quotient (unitsKernelShortComplex_shortExact i hi) 0)
-      (bijective_zsmul_cohomology_of_isIso _ n 1
-        (isIso_zsmul_kernel_unitsRestrictionSheafHom i hi n hn)) hsat)
+    GlobalUnitsPowerLift i n := by
+  have hiso := isIso_zsmul_kernel_unitsRestrictionSheafHom i hi n hn
+  refine globalUnitsPowerLift_of_zsmul_add_range i fun y => ?_
+  obtain ⟨a, ha⟩ := (bijective_zsmul_cohomology_of_isIso _ n 1 hiso).2
+    (unitsKernelBoundary i hi y)
+  have ha' : n • a = unitsKernelBoundary i hi y := ha
+  obtain ⟨z, hz⟩ := hsat a ⟨y, ha'.symm⟩
+  have h1 : unitsKernelBoundary i hi y = n • unitsKernelBoundary i hi z := by
+    rw [hz]
+    exact ha'.symm
+  have hδ : unitsKernelBoundary i hi (y - n • z) = 0 := by
+    rw [map_sub, map_zsmul, h1, sub_self]
+  obtain ⟨w, hw⟩ := (cohomology_exact_quotient
+    (unitsKernelShortComplex_shortExact i hi) 0 (y - n • z)).mp hδ
+  have hw' : unitsToSubCohomology i 0 w = y - n • z := hw
+  exact ⟨z, w, by rw [hw']; abel⟩
 
 /-- The surjectivity half of [Stacks, Tag 0C6S] in the cohomological spelling, with no
 hypothesis beyond the source's: restriction of units carries the `n`-torsion of

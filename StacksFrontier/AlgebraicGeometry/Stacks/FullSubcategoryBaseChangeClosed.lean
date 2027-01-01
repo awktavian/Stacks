@@ -58,29 +58,29 @@ the inclusion of the subfunctor, and the lower-shriek extension carries a repres
 with a property to one with that property by
 `CategoryTheory.OverShriek.presheaf_map_relocalize`. -/
 theorem isClosedImmersion_algebraicSpaceMap_of_isClosedSubspace (U : BigFppfOver B S hS)
-    (G : Subfunctor (yoneda.obj (Over.mk (𝟙 (B.obj U.left.property))) :
-      (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u))
-    (hG : Space.IsClosedSubspace B U.left.obj U.left.property G) :
+    (G : Subfunctor (yoneda.obj (Over.mk (𝟙 (B.obj U.left.2))) :
+      (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u))
+    (hG : Space.IsClosedSubspace B U.left.1 U.left.2 G) :
     Space.IsClosedImmersion B S hS
       (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj
           ⟨G.toFunctor, hG.1⟩)).hom := by
   have : (Space.closedImmersionProperty B S hS).RespectsIso :=
     MorphismProperty.IsStableUnderBaseChange.respectsIso
   refine (prop_algebraicSpaceMap_iff B S hS (Space.closedImmersionProperty B S hS) U
     G.toFunctor hG.1).mpr ?_
-  change Space.IsClosedImmersion B S hS (OverShriek.relocalizeToYoneda U.hom G.toFunctor)
-  have _ := isIso_relocalizeToYoneda_yonedaId B U.left.obj S U.left.property hS U.hom
+  show Space.IsClosedImmersion B S hS (OverShriek.relocalizeToYoneda U.hom G.toFunctor)
+  have _ := isIso_relocalizeToYoneda_yonedaId B U.left.1 S U.left.2 hS U.hom
   have : MorphismProperty.RespectsIso
       (@AlgebraicGeometry.IsClosedImmersion.{u} : MorphismProperty Scheme.{u}) :=
     MorphismProperty.IsStableUnderBaseChange.respectsIso
   have : MorphismProperty.RespectsIso (MorphismProperty.inverseImage
       (@AlgebraicGeometry.IsClosedImmersion.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)) := MorphismProperty.RespectsIso.inverseImage _ _
-  rw [← relocalizeToYoneda_eq_map_toYonedaId B U.left.obj S U.left.property hS U.hom G.toFunctor]
+  rw [← relocalizeToYoneda_eq_map_toYonedaId B U.left.1 S U.left.2 hS U.hom G.toFunctor]
   refine (MorphismProperty.cancel_right_of_respectsIso _ _ _).mpr ?_
   refine OverShriek.presheaf_map_relocalize U.hom (fun _ hm => hm) ?_
-  rw [← subfunctor_ι_eq_toYonedaId B U.left.obj U.left.property G]
+  rw [← subfunctor_ι_eq_toYonedaId B U.left.1 U.left.2 G]
   exact hG.2
 
 variable {B S hS} (𝒳 : AlgebraicStacks.{u, w} B S hS) {P : ObjectProperty 𝒳.val.val.obj}
@@ -94,10 +94,9 @@ values in `V` the subfunctor `AlgebraicGeometry.Stack.fullSubcategoryBaseChangeS
 (**Stacks 04YM**, part (2)). -/
 theorem isClosedSubstack_of_isClosedSubspace
     (hclosed : ∀ (V : BigFppfOver B S hS)
-      (z : BigFppfOver B V.left.obj V.left.property ⥤ 𝒳.val.val.obj)
+      (z : BigFppfOver B V.left.1 V.left.2 ⥤ 𝒳.val.val.obj)
       (_hz : z ⋙ 𝒳.val.val.p = Over.map V.hom),
-      Space.IsClosedSubspace B V.left.obj V.left.property
-          (fullSubcategoryBaseChangeSubfunctor 𝒳 hP z)) :
+      Space.IsClosedSubspace B V.left.1 V.left.2 (fullSubcategoryBaseChangeSubfunctor 𝒳 hP z)) :
     IsClosedSubstack 𝒳 P := by
   have hrep : IsRepresentableByAlgebraicSpaces B S hS (fullSubcategoryBasedInclusion 𝒳 P) :=
     isRepresentableByAlgebraicSpaces_fullSubcategoryBasedInclusion 𝒳 hP

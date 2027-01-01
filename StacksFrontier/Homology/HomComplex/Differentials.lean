@@ -249,7 +249,8 @@ theorem tensorHomComplex_differential_component
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro x
-  induction x using TensorProduct.inductionOn with
+  induction x using TensorProduct.induction_on with
+  | zero => simp
   | tmul f k =>
       change (HomologicalComplex.ιTensorObj (HomComplexR R L M) K
             (p + q + 1) r (p + q + r + 1) (by omega)).hom
@@ -342,6 +343,8 @@ private lemma unitTensorElement (K : CochainComplex (ModuleCat.{u} R) ℤ)
         (singleObjXSelf (ComplexShape.up ℤ) 0 (𝟙_ (ModuleCat.{u} R))).inv) 1 ⊗ₜ[R] x := by
   simp
 
+set_option backward.defeqAttrib.useBackward true in
+set_option backward.isDefEq.respectTransparency false in
 /-- The composite of the tensor–Hom map of Stacks 0A62 with the left unitor sends the generator
 of the tensor unit to the identity cochain of `M`. -/
 private lemma identityCochain (M : CochainComplex (ModuleCat.{u} R) ℤ) :
@@ -373,6 +376,8 @@ private lemma identityCochain (M : CochainComplex (ModuleCat.{u} R) ℤ) :
   rw [← hu_assoc, ← HomologicalComplex.comp_f]
   simp
 
+set_option backward.defeqAttrib.useBackward true in
+set_option backward.isDefEq.respectTransparency false in
 /-- The first two factors of `evaluationToDoubleHom` insert `x ∈ K^n` as the pure tensor of the
 identity cochain of `M` with `x`. -/
 private lemma identityCochainTensor_apply
@@ -448,6 +453,8 @@ private lemma chainEvaluation_tmul'
     ChainEvaluation.chainEvaluation_tmul K L M t r (t + r) (a - r) (a + t) a
       rfl (by omega) (by omega) (by omega) φ k ψ
 
+set_option backward.defeqAttrib.useBackward true in
+set_option backward.isDefEq.respectTransparency false in
 /-- Evaluating the morphism of Stacks 0A60 at the identity cochain gives evaluation with the
 Koszul sign `(-1)^(nm)`. -/
 private lemma evaluation_identityCochain_apply
@@ -485,6 +492,8 @@ private lemma evaluation_identityCochain_apply
   rw [show n + -(m + n) * n - n * m = -(n * (n - 1)) + 2 * (-(n * m)) by ring]
   exact (Int.even_mul_pred_self n).neg.add (even_two_mul _)
 
+set_option backward.defeqAttrib.useBackward true in
+set_option backward.isDefEq.respectTransparency false in
 /-- **Stacks 0FNM.** The canonical evaluation into the double Hom complex sends homogeneous
 `x ∈ K^n` and `f ∈ Hom^m(K, M)` to `(-1)^(nm) f(x)`. It is natural in `K` and dinatural in the
 coefficient complex `M`. -/

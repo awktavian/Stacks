@@ -41,10 +41,6 @@ through `degreewiseSquare_app_tail` and `degreewiseSquare_app_head`.
 * [Stacks Project, Lemma 20.34.9 (Tag 0G87)](https://stacks.math.columbia.edu/tag/0G87)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
@@ -283,7 +279,7 @@ theorem isIso_localCohomologyEndoForgetComparison (hT : IsClosed T) (n : ℕ) :
   have : IsIso (forgetComparison T RH aH RHab aHab) :=
     Stacks.Cohomology.AbelianSupportedCounitForget.isIso_abelianSupportedEndoForgetComparison
       X.toRingedSpace T RHab aHab RH aH hT
-  change IsIso (Stacks.DerivedIndexing.degreewiseForgetComparison
+  show IsIso (Stacks.DerivedIndexing.degreewiseForgetComparison
     (supportedSectionsFunctor X.toRingedSpace T) (abelianSupportedSections T)
     (_root_.SheafOfModules.toSheaf (structureSheafRing X.toRingedSpace)) RH aH RHab aHab
     (forgetComparison T RH aH RHab aHab) Stacks.Cohomology.Localization.enoughKInjectives
@@ -331,10 +327,10 @@ abbrev pairDerivedCrossing :
           (structureSheafRing U.toScheme.toRingedSpace)).mapDerivedCategory ≅
       (_root_.SheafOfModules.toSheaf (structureSheafRing X.toRingedSpace)).mapDerivedCategory ⋙
         (restrictAbelian U).mapDerivedCategory :=
-  Functor.mapDerivedCategoryCompIsoOfCompIso
+  Functor.mapDerivedCategoryCompIso
       (Iso.refl (restrictModules U ⋙
         _root_.SheafOfModules.toSheaf (structureSheafRing U.toScheme.toRingedSpace))) ≪≫
-    (Functor.mapDerivedCategoryCompIsoOfCompIso (restrictForgetIso U).symm).symm
+    (Functor.mapDerivedCategoryCompIso (restrictForgetIso U).symm).symm
 
 /-- `pairDerivedCrossing` is the library's derived crossing. -/
 theorem pairDerivedCrossing_eq : pairDerivedCrossing U = derivedRestrictCompToSheafIso U := rfl

@@ -34,9 +34,6 @@ at `C`.
 * [Stacks Project, Tag 04M0](https://stacks.math.columbia.edu/tag/04M0)
 -/
 
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleModelModulesEquivalence_functor_additive
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -321,91 +318,86 @@ attribute [local instance] chartModelSliceTail_functor_isContinuous
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
 
 /-- The object of the model of the small étale site of `X` attached to a chart `A`. -/
-abbrev chartModelObj (A : SmallEtale B S hS X.obj) : SmallEtaleModel B S hS X.obj :=
-  (smallEtaleModelEquivalence B S hS X.obj).inverse.obj A
+abbrev chartModelObj (A : SmallEtale B S hS X.1) : SmallEtaleModel B S hS X.1 :=
+  (smallEtaleModelEquivalence B S hS X.1).inverse.obj A
 
 /-- The functor of `chartModelSliceTail` from the small étale site of a chart to the slice of
 the model at that chart is continuous. -/
-theorem chartModelSliceTail_functor_isContinuous' (A : SmallEtale B S hS X.obj) :
+instance chartModelSliceTail_functor_isContinuous' (A : SmallEtale B S hS X.1) :
     (chartModelSliceTail B S hS X A).functor.IsContinuous
-      (SmallEtale.topology B S hS (chartSpace B S hS X A).obj)
-      ((smallEtaleModelRingedSite B S hS X.obj X.property).over (chartModelObj B S hS X A)).J :=
+      (SmallEtale.topology B S hS (chartSpace B S hS X A).1)
+      ((smallEtaleModelRingedSite B S hS X.1 X.2).over (chartModelObj B S hS X A)).J :=
   chartModelSliceTail_functor_isContinuous B S hS X A
-
-attribute [local instance] AlgebraicGeometry.Space.chartModelSliceTail_functor_isContinuous'
 
 /-- The functor of `chartModelSliceTail` is continuous for the topology of the small étale
 ringed site of the chart. -/
-theorem chartModelSliceTail_functor_isContinuous'' (A : SmallEtale B S hS X.obj) :
+instance chartModelSliceTail_functor_isContinuous'' (A : SmallEtale B S hS X.1) :
     (chartModelSliceTail B S hS X A).functor.IsContinuous
-      (smallEtaleRingedSite B S hS (chartSpace B S hS X A).obj (chartSpace B S hS X A).property).J
-      ((smallEtaleModelRingedSite B S hS X.obj X.property).over (chartModelObj B S hS X A)).J :=
+      (smallEtaleRingedSite B S hS (chartSpace B S hS X A).1 (chartSpace B S hS X A).2).J
+      ((smallEtaleModelRingedSite B S hS X.1 X.2).over (chartModelObj B S hS X A)).J :=
   chartModelSliceTail_functor_isContinuous B S hS X A
-
-attribute [local instance] AlgebraicGeometry.Space.chartModelSliceTail_functor_isContinuous''
 
 /-- The comparison of Stacks 04M0 into the slice of the model, followed by the slice projection
 and the model equivalence, is postcomposition with the chart. -/
-def chartModelSliceTailForgetIso (A : SmallEtale B S hS X.obj) :
+def chartModelSliceTailForgetIso (A : SmallEtale B S hS X.1) :
     (chartModelSliceTail B S hS X A).functor ⋙ Over.forget (chartModelObj B S hS X A) ⋙
-        (smallEtaleModelEquivalence B S hS X.obj).functor ≅
+        (smallEtaleModelEquivalence B S hS X.1).functor ≅
       smallEtalePostcomp B S hS (chartToSpace B S hS X A) (isEtale_chartToSpace B S hS X A) :=
   Functor.isoWhiskerLeft
       (smallEtalePostcomp B S hS (chartToSpace B S hS X A) (isEtale_chartToSpace B S hS X A))
-      (smallEtaleModelEquivalence B S hS X.obj).counitIso ≪≫ Functor.rightUnitor _
+      (smallEtaleModelEquivalence B S hS X.1).counitIso ≪≫ Functor.rightUnitor _
 
 /-- The functor of `chartModelSliceTail`, followed by the slice projection and the model
 equivalence, is continuous. -/
-instance chartModelSliceTailForget_isContinuous (A : SmallEtale B S hS X.obj) :
+instance chartModelSliceTailForget_isContinuous (A : SmallEtale B S hS X.1) :
     ((chartModelSliceTail B S hS X A).functor ⋙ Over.forget (chartModelObj B S hS X A) ⋙
-        (smallEtaleModelEquivalence B S hS X.obj).functor).IsContinuous
-      (SmallEtale.topology B S hS (chartSpace B S hS X A).obj) (SmallEtale.topology B S hS X.obj) :=
+        (smallEtaleModelEquivalence B S hS X.1).functor).IsContinuous
+      (SmallEtale.topology B S hS (chartSpace B S hS X A).1) (SmallEtale.topology B S hS X.1) :=
   @Functor.isContinuous_comp _ _ _ _ _ _ _ _
-    (SmallEtale.topology B S hS (chartSpace B S hS X A).obj)
-    ((smallEtaleModelTopology B S hS X.obj).over (chartModelObj B S hS X A))
-    (SmallEtale.topology B S hS X.obj) inferInstance
-    (@Functor.isContinuous_comp _ _ _ _ _ _ _ _ _ (smallEtaleModelTopology B S hS X.obj) _
+    (SmallEtale.topology B S hS (chartSpace B S hS X A).1)
+    ((smallEtaleModelTopology B S hS X.1).over (chartModelObj B S hS X A))
+    (SmallEtale.topology B S hS X.1) inferInstance
+    (@Functor.isContinuous_comp _ _ _ _ _ _ _ _ _ (smallEtaleModelTopology B S hS X.1) _
       inferInstance (smallEtaleModelEquivalence_functor_isContinuous B S hS _))
 
 /-- Modules on the slice of the model of `X` at a chart, read on the small étale site of the
 chart. -/
-abbrev chartModelSliceTransport (A : SmallEtale B S hS X.obj) :
+abbrev chartModelSliceTransport (A : SmallEtale B S hS X.1) :
     SheafOfModules.{u}
         (Stacks.SheafOfModules.Tensor.ringSheaf
-          ((smallEtaleModelRingedSite B S hS X.obj X.property).over (chartModelObj B S hS X A)).O) ⥤
+          ((smallEtaleModelRingedSite B S hS X.1 X.2).over (chartModelObj B S hS X A)).O) ⥤
       SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS (chartSpace B S hS X A)) :=
   Stacks.SheafOfModules.ChartSliceTransport.transport
-    (JA := SmallEtale.topology B S hS (chartSpace B S hS X A).obj)
-    (KX := SmallEtale.topology B S hS X.obj)
-    (JM := smallEtaleModelTopology B S hS X.obj)
+    (JA := SmallEtale.topology B S hS (chartSpace B S hS X A).1)
+    (KX := SmallEtale.topology B S hS X.1)
+    (JM := smallEtaleModelTopology B S hS X.1)
     (hX := smallEtaleModelEquivalence_functor_isContinuous B S hS _)
     (hpA := smallEtalePostcomp_isContinuous B S hS _ _)
     (hGA := chartModelSliceTail_functor_isContinuous B S hS X A)
-    (smallEtaleModelEquivalence B S hS X.obj)
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
+    (smallEtaleModelEquivalence B S hS X.1)
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
     (smallEtalePostcomp B S hS (chartToSpace B S hS X A) (isEtale_chartToSpace B S hS X A))
     (chartModelObj B S hS X A) (chartModelSliceTail B S hS X A).functor
     (chartModelSliceTailForgetIso B S hS X A)
 
 /-- **Restriction of `𝒪_X`-modules to the slice of the model at a chart, read on the chart, is
 restriction to the chart.** -/
-def chartModelSliceTransportIso (A : SmallEtale B S hS X.obj) :
+def chartModelSliceTransportIso (A : SmallEtale B S hS X.1) :
     (smallEtaleModelModulesEquivalence B S hS X).functor ⋙
         SheafOfModules.overFunctor.{u}
-          (Stacks.SheafOfModules.Tensor.ringSheaf
-              (smallEtaleModelRingedSite B S hS X.obj X.property).O)
+          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleModelRingedSite B S hS X.1 X.2).O)
           (chartModelObj B S hS X A) ⋙ chartModelSliceTransport B S hS X A ≅
       chartModules B S hS X A :=
   Stacks.SheafOfModules.ChartSliceTransport.moduleIso
-    (JA := SmallEtale.topology B S hS (chartSpace B S hS X A).obj)
-    (KX := SmallEtale.topology B S hS X.obj)
-    (JM := smallEtaleModelTopology B S hS X.obj)
+    (JA := SmallEtale.topology B S hS (chartSpace B S hS X A).1)
+    (KX := SmallEtale.topology B S hS X.1)
+    (JM := smallEtaleModelTopology B S hS X.1)
     (hX := smallEtaleModelEquivalence_functor_isContinuous B S hS _)
     (hX' := smallEtaleModelEquivalence_inverse_isContinuous B S hS _)
     (hpA := smallEtalePostcomp_isContinuous B S hS _ _)
     (hGA := chartModelSliceTail_functor_isContinuous B S hS X A)
-    (smallEtaleModelEquivalence B S hS X.obj)
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
+    (smallEtaleModelEquivalence B S hS X.1)
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
     (smallEtalePostcomp B S hS (chartToSpace B S hS X A) (isEtale_chartToSpace B S hS X A))
     (chartModelObj B S hS X A) (chartModelSliceTail B S hS X A).functor
     (chartModelSliceTailForgetIso B S hS X A)
@@ -413,7 +405,7 @@ def chartModelSliceTransportIso (A : SmallEtale B S hS X.obj) :
 variable {X} in
 /-- Postcomposition with a morphism of charts `c : C ⟶ A`, followed by postcomposition with the
 chart `A`, is postcomposition with the chart `C`. -/
-def chartPostcompIso {C A : SmallEtale B S hS X.obj} (c : C ⟶ A) :
+def chartPostcompIso {C A : SmallEtale B S hS X.1} (c : C ⟶ A) :
     smallEtalePostcomp B S hS (chartMap B S hS X c) (isEtale_chartMap B S hS X c) ⋙
         smallEtalePostcomp B S hS (chartToSpace B S hS X A) (isEtale_chartToSpace B S hS X A) ≅
       smallEtalePostcomp B S hS (chartToSpace B S hS X C) (isEtale_chartToSpace B S hS X C) :=
@@ -424,40 +416,40 @@ variable {X} in
 /-- The comparisons of Stacks 04M0 into the slices of the model at two charts `C ⟶ A` turn
 postcomposition with the morphism of charts into `Over.map` along the corresponding morphism of
 the model. -/
-def chartModelSliceTailMapIso {C A : SmallEtale B S hS X.obj} (c : C ⟶ A) :
+def chartModelSliceTailMapIso {C A : SmallEtale B S hS X.1} (c : C ⟶ A) :
     (chartModelSliceTail B S hS X C).functor ⋙
-        Over.map ((smallEtaleModelEquivalence B S hS X.obj).inverse.map c) ≅
+        Over.map ((smallEtaleModelEquivalence B S hS X.1).inverse.map c) ≅
       smallEtalePostcomp B S hS (chartMap B S hS X c) (isEtale_chartMap B S hS X c) ⋙
         (chartModelSliceTail B S hS X A).functor :=
   NatIso.ofComponents
-    (fun W => Over.isoMk ((smallEtaleModelEquivalence B S hS X.obj).inverse.mapIso
+    (fun W => Over.isoMk ((smallEtaleModelEquivalence B S hS X.1).inverse.mapIso
       ((Over.forget A).mapIso ((chartLocalizationPostcompIso B S hS X c).app W)).symm)
-      (((smallEtaleModelEquivalence B S hS X.obj).inverse.map_comp _ _).symm.trans
-        ((congrArg (smallEtaleModelEquivalence B S hS X.obj).inverse.map
+      (((smallEtaleModelEquivalence B S hS X.1).inverse.map_comp _ _).symm.trans
+        ((congrArg (smallEtaleModelEquivalence B S hS X.1).inverse.map
           (Over.w ((chartLocalizationPostcompIso B S hS X c).inv.app W))).trans
-          ((smallEtaleModelEquivalence B S hS X.obj).inverse.map_comp _ _))))
+          ((smallEtaleModelEquivalence B S hS X.1).inverse.map_comp _ _))))
     (fun {_W _W'} g => Over.OverMorphism.ext
-      (((smallEtaleModelEquivalence B S hS X.obj).inverse.map_comp _ _).symm.trans
-        ((congrArg (smallEtaleModelEquivalence B S hS X.obj).inverse.map
+      (((smallEtaleModelEquivalence B S hS X.1).inverse.map_comp _ _).symm.trans
+        ((congrArg (smallEtaleModelEquivalence B S hS X.1).inverse.map
           (congrArg CommaMorphism.left
             ((chartLocalizationPostcompIso B S hS X c).inv.naturality g))).trans
-          ((smallEtaleModelEquivalence B S hS X.obj).inverse.map_comp _ _))))
+          ((smallEtaleModelEquivalence B S hS X.1).inverse.map_comp _ _))))
 
 variable {X} in
 /-- The underlying morphism of a component of `chartModelSliceTailMapIso` is the image under the
 inverse of the model equivalence of the corresponding component of the inverse of
 `chartLocalizationPostcompIso`. -/
-theorem chartModelSliceTailMapIso_hom_app_left {C A : SmallEtale B S hS X.obj} (c : C ⟶ A)
-    (W : SmallEtale B S hS (chartSpace B S hS X C).obj) :
+theorem chartModelSliceTailMapIso_hom_app_left {C A : SmallEtale B S hS X.1} (c : C ⟶ A)
+    (W : SmallEtale B S hS (chartSpace B S hS X C).1) :
     ((chartModelSliceTailMapIso B S hS c).hom.app W).left =
-      (smallEtaleModelEquivalence B S hS X.obj).inverse.map
+      (smallEtaleModelEquivalence B S hS X.1).inverse.map
         ((chartLocalizationPostcompIso B S hS X c).inv.app W).left := rfl
 
 variable {X} in
 /-- The 2-cell between the readings of the slices of the model at two charts `C ⟶ A`. -/
-theorem chartModelSliceTailMapIso_compat {C A : SmallEtale B S hS X.obj} (c : C ⟶ A)
-    (W : SmallEtale B S hS (chartSpace B S hS X C).obj) :
-    (smallEtaleModelEquivalence B S hS X.obj).functor.map
+theorem chartModelSliceTailMapIso_compat {C A : SmallEtale B S hS X.1} (c : C ⟶ A)
+    (W : SmallEtale B S hS (chartSpace B S hS X C).1) :
+    (smallEtaleModelEquivalence B S hS X.1).functor.map
         ((chartModelSliceTailMapIso B S hS c).hom.app W).left ≫
       (chartModelSliceTailForgetIso B S hS X A).hom.app
         ((smallEtalePostcomp B S hS (chartMap B S hS X c) (isEtale_chartMap B S hS X c)).obj W) ≫
@@ -468,20 +460,20 @@ theorem chartModelSliceTailMapIso_compat {C A : SmallEtale B S hS X.obj} (c : C 
     rw [← Over.comp_left, Iso.inv_hom_id_app]
     rfl
   exact Stacks.SheafOfModules.ChartSliceTransport.equivalence_counit_compat
-    (smallEtaleModelEquivalence B S hS X.obj) _ _ h2
+    (smallEtaleModelEquivalence B S hS X.1) _ _ h2
 
 variable {X} in
 /-- Restriction of modules along a morphism of charts `c : C ⟶ A`: the direct image along
 postcomposition with `c`, read through `AlgebraicGeometry.Space.chartPostcompIso`. -/
-abbrev chartRestrictModules {C A : SmallEtale B S hS X.obj} (c : C ⟶ A) :
+abbrev chartRestrictModules {C A : SmallEtale B S hS X.1} (c : C ⟶ A) :
     SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS (chartSpace B S hS X A)) ⥤
       SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS (chartSpace B S hS X C)) :=
   Stacks.SheafOfModules.ChartSliceTransport.restrict
-    (JA := SmallEtale.topology B S hS (chartSpace B S hS X A).obj)
-    (JC := SmallEtale.topology B S hS (chartSpace B S hS X C).obj)
-    (KX := SmallEtale.topology B S hS X.obj)
+    (JA := SmallEtale.topology B S hS (chartSpace B S hS X A).1)
+    (JC := SmallEtale.topology B S hS (chartSpace B S hS X C).1)
+    (KX := SmallEtale.topology B S hS X.1)
     (hpc := smallEtalePostcomp_isContinuous B S hS _ _)
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
     (smallEtalePostcomp B S hS (chartToSpace B S hS X A) (isEtale_chartToSpace B S hS X A))
     (smallEtalePostcomp B S hS (chartToSpace B S hS X C) (isEtale_chartToSpace B S hS X C))
     (smallEtalePostcomp B S hS (chartMap B S hS X c) (isEtale_chartMap B S hS X c))
@@ -489,16 +481,16 @@ abbrev chartRestrictModules {C A : SmallEtale B S hS X.obj} (c : C ⟶ A) :
 
 variable {X} in
 /-- Restricting to the chart `A` and then along `c : C ⟶ A` is restricting to the chart `C`. -/
-def chartRestrictModulesIso {C A : SmallEtale B S hS X.obj} (c : C ⟶ A) :
+def chartRestrictModulesIso {C A : SmallEtale B S hS X.1} (c : C ⟶ A) :
     chartModules B S hS X A ⋙ chartRestrictModules B S hS c ≅ chartModules B S hS X C :=
   Stacks.SheafOfModules.ChartSliceTransport.restrictIso
-    (JA := SmallEtale.topology B S hS (chartSpace B S hS X A).obj)
-    (JC := SmallEtale.topology B S hS (chartSpace B S hS X C).obj)
-    (KX := SmallEtale.topology B S hS X.obj)
+    (JA := SmallEtale.topology B S hS (chartSpace B S hS X A).1)
+    (JC := SmallEtale.topology B S hS (chartSpace B S hS X C).1)
+    (KX := SmallEtale.topology B S hS X.1)
     (hpA := smallEtalePostcomp_isContinuous B S hS _ _)
     (hpC := smallEtalePostcomp_isContinuous B S hS _ _)
     (hpc := smallEtalePostcomp_isContinuous B S hS _ _)
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
     (smallEtalePostcomp B S hS (chartToSpace B S hS X A) (isEtale_chartToSpace B S hS X A))
     (smallEtalePostcomp B S hS (chartToSpace B S hS X C) (isEtale_chartToSpace B S hS X C))
     (smallEtalePostcomp B S hS (chartMap B S hS X c) (isEtale_chartMap B S hS X c))
@@ -508,26 +500,25 @@ variable {X} in
 /-- Reading the slice of the model at `A` on the chart `A` and then restricting along
 `c : C ⟶ A` is restricting along the corresponding morphism of the model and then reading the
 slice at `C`. -/
-def chartModelSliceTransportRestrictIso {C A : SmallEtale B S hS X.obj} (c : C ⟶ A) :
+def chartModelSliceTransportRestrictIso {C A : SmallEtale B S hS X.1} (c : C ⟶ A) :
     chartModelSliceTransport B S hS X A ⋙ chartRestrictModules B S hS c ≅
       SheafOfModules.overMap.{u}
-          (Stacks.SheafOfModules.Tensor.ringSheaf
-              (smallEtaleModelRingedSite B S hS X.obj X.property).O)
-          ((smallEtaleModelEquivalence B S hS X.obj).inverse.map c) ⋙
+          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleModelRingedSite B S hS X.1 X.2).O)
+          ((smallEtaleModelEquivalence B S hS X.1).inverse.map c) ⋙
         chartModelSliceTransport B S hS X C :=
   Stacks.SheafOfModules.ChartSliceTransport.transportRestrictIso
-    (JA := SmallEtale.topology B S hS (chartSpace B S hS X A).obj)
-    (JC := SmallEtale.topology B S hS (chartSpace B S hS X C).obj)
-    (KX := SmallEtale.topology B S hS X.obj)
-    (JM := smallEtaleModelTopology B S hS X.obj)
+    (JA := SmallEtale.topology B S hS (chartSpace B S hS X A).1)
+    (JC := SmallEtale.topology B S hS (chartSpace B S hS X C).1)
+    (KX := SmallEtale.topology B S hS X.1)
+    (JM := smallEtaleModelTopology B S hS X.1)
     (hX := smallEtaleModelEquivalence_functor_isContinuous B S hS _)
     (hpA := smallEtalePostcomp_isContinuous B S hS _ _)
     (hGA := chartModelSliceTail_functor_isContinuous B S hS X A)
     (hpC := smallEtalePostcomp_isContinuous B S hS _ _)
     (hGC := chartModelSliceTail_functor_isContinuous B S hS X C)
     (hpc := smallEtalePostcomp_isContinuous B S hS _ _)
-    (smallEtaleModelEquivalence B S hS X.obj)
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
+    (smallEtaleModelEquivalence B S hS X.1)
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
     (smallEtalePostcomp B S hS (chartToSpace B S hS X A) (isEtale_chartToSpace B S hS X A))
     (chartModelObj B S hS X A) (chartModelSliceTail B S hS X A).functor
     (chartModelSliceTailForgetIso B S hS X A)
@@ -535,17 +526,16 @@ def chartModelSliceTransportRestrictIso {C A : SmallEtale B S hS X.obj} (c : C �
     (chartModelObj B S hS X C) (chartModelSliceTail B S hS X C).functor
     (chartModelSliceTailForgetIso B S hS X C)
     (smallEtalePostcomp B S hS (chartMap B S hS X c) (isEtale_chartMap B S hS X c))
-    (chartPostcompIso B S hS c) ((smallEtaleModelEquivalence B S hS X.obj).inverse.map c)
+    (chartPostcompIso B S hS c) ((smallEtaleModelEquivalence B S hS X.1).inverse.map c)
     (chartModelSliceTailMapIso B S hS c) (chartModelSliceTailMapIso_compat B S hS c)
 
 variable {X} in
 /-- **The chart-map compatibility for an algebraic space**, on modules. -/
-theorem chartModelSliceTransportIso_compat {C A : SmallEtale B S hS X.obj} (c : C ⟶ A) :
+theorem chartModelSliceTransportIso_compat {C A : SmallEtale B S hS X.1} (c : C ⟶ A) :
     Functor.isoWhiskerLeft
         ((smallEtaleModelModulesEquivalence B S hS X).functor ⋙
           SheafOfModules.overFunctor.{u}
-            (Stacks.SheafOfModules.Tensor.ringSheaf
-                (smallEtaleModelRingedSite B S hS X.obj X.property).O)
+            (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleModelRingedSite B S hS X.1 X.2).O)
             (chartModelObj B S hS X A))
         (chartModelSliceTransportRestrictIso B S hS c) ≪≫
       ((Functor.associator _ _ _).symm ≪≫
@@ -553,18 +543,18 @@ theorem chartModelSliceTransportIso_compat {C A : SmallEtale B S hS X.obj} (c : 
           (Functor.isoWhiskerLeft (smallEtaleModelModulesEquivalence B S hS X).functor
             (SheafOfModules.overFunctorMap
               (Stacks.SheafOfModules.Tensor.ringSheaf
-                (smallEtaleModelRingedSite B S hS X.obj X.property).O)
-              ((smallEtaleModelEquivalence B S hS X.obj).inverse.map c)))
+                (smallEtaleModelRingedSite B S hS X.1 X.2).O)
+              ((smallEtaleModelEquivalence B S hS X.1).inverse.map c)))
           (chartModelSliceTransport B S hS X C) ≪≫ chartModelSliceTransportIso B S hS X C) =
     (Functor.associator _ _ _).symm ≪≫
       Functor.isoWhiskerRight (chartModelSliceTransportIso B S hS X A)
         (chartRestrictModules B S hS c) ≪≫
       chartRestrictModulesIso B S hS c :=
   Stacks.SheafOfModules.ChartSliceTransport.transportRestrictIso_compat
-    (JA := SmallEtale.topology B S hS (chartSpace B S hS X A).obj)
-    (JC := SmallEtale.topology B S hS (chartSpace B S hS X C).obj)
-    (KX := SmallEtale.topology B S hS X.obj)
-    (JM := smallEtaleModelTopology B S hS X.obj)
+    (JA := SmallEtale.topology B S hS (chartSpace B S hS X A).1)
+    (JC := SmallEtale.topology B S hS (chartSpace B S hS X C).1)
+    (KX := SmallEtale.topology B S hS X.1)
+    (JM := smallEtaleModelTopology B S hS X.1)
     (hX := smallEtaleModelEquivalence_functor_isContinuous B S hS _)
     (hX' := smallEtaleModelEquivalence_inverse_isContinuous B S hS _)
     (hpA := smallEtalePostcomp_isContinuous B S hS _ _)
@@ -572,8 +562,8 @@ theorem chartModelSliceTransportIso_compat {C A : SmallEtale B S hS X.obj} (c : 
     (hpC := smallEtalePostcomp_isContinuous B S hS _ _)
     (hGC := chartModelSliceTail_functor_isContinuous B S hS X C)
     (hpc := smallEtalePostcomp_isContinuous B S hS _ _)
-    (smallEtaleModelEquivalence B S hS X.obj)
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
+    (smallEtaleModelEquivalence B S hS X.1)
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
     (smallEtalePostcomp B S hS (chartToSpace B S hS X A) (isEtale_chartToSpace B S hS X A))
     (chartModelObj B S hS X A) (chartModelSliceTail B S hS X A).functor
     (chartModelSliceTailForgetIso B S hS X A)
@@ -581,121 +571,114 @@ theorem chartModelSliceTransportIso_compat {C A : SmallEtale B S hS X.obj} (c : 
     (chartModelObj B S hS X C) (chartModelSliceTail B S hS X C).functor
     (chartModelSliceTailForgetIso B S hS X C)
     (smallEtalePostcomp B S hS (chartMap B S hS X c) (isEtale_chartMap B S hS X c))
-    (chartPostcompIso B S hS c) ((smallEtaleModelEquivalence B S hS X.obj).inverse.map c)
+    (chartPostcompIso B S hS c) ((smallEtaleModelEquivalence B S hS X.1).inverse.map c)
     (chartModelSliceTailMapIso B S hS c) (chartModelSliceTailMapIso_compat B S hS c)
 
 variable {X} in
 /-- The structure map of `AlgebraicGeometry.Space.chartRestrictModules` is the identity. -/
-theorem chartRestrictModules_ringMap_eq {C A : SmallEtale B S hS X.obj} (c : C ⟶ A) :
+theorem chartRestrictModules_ringMap_eq {C A : SmallEtale B S hS X.1} (c : C ⟶ A) :
     Stacks.SheafOfModules.ChartSliceTransport.restrictRingMap
-      (JA := SmallEtale.topology B S hS (chartSpace B S hS X A).obj)
-      (JC := SmallEtale.topology B S hS (chartSpace B S hS X C).obj)
-      (KX := SmallEtale.topology B S hS X.obj)
+      (JA := SmallEtale.topology B S hS (chartSpace B S hS X A).1)
+      (JC := SmallEtale.topology B S hS (chartSpace B S hS X C).1)
+      (KX := SmallEtale.topology B S hS X.1)
       (hpA := smallEtalePostcomp_isContinuous B S hS _ _)
       (hpC := smallEtalePostcomp_isContinuous B S hS _ _)
       (hpc := smallEtalePostcomp_isContinuous B S hS _ _)
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
       (smallEtalePostcomp B S hS (chartToSpace B S hS X A) (isEtale_chartToSpace B S hS X A))
       (smallEtalePostcomp B S hS (chartToSpace B S hS X C) (isEtale_chartToSpace B S hS X C))
       (smallEtalePostcomp B S hS (chartMap B S hS X c) (isEtale_chartMap B S hS X c))
       (chartPostcompIso B S hS c) =
     𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS (chartSpace B S hS X C).obj
-          (chartSpace B S hS X C).property).O) :=
+      (smallEtaleRingedSite B S hS (chartSpace B S hS X C).1 (chartSpace B S hS X C).2).O) :=
   rfl
 
 /-- The inverse of the equivalence `chartModelSliceTail` is continuous for the topologies of the
 two ringed sites. -/
-theorem chartModelSliceTail_inverse_isContinuous' (A : SmallEtale B S hS X.obj) :
+instance chartModelSliceTail_inverse_isContinuous' (A : SmallEtale B S hS X.1) :
     (chartModelSliceTail B S hS X A).inverse.IsContinuous
-      ((smallEtaleModelRingedSite B S hS X.obj X.property).over (chartModelObj B S hS X A)).J
-      (smallEtaleRingedSite B S hS (chartSpace B S hS X A).obj
-          (chartSpace B S hS X A).property).J :=
+      ((smallEtaleModelRingedSite B S hS X.1 X.2).over (chartModelObj B S hS X A)).J
+      (smallEtaleRingedSite B S hS (chartSpace B S hS X A).1 (chartSpace B S hS X A).2).J :=
   chartModelSliceTail_inverse_isContinuous B S hS X A
-
-attribute [local instance] AlgebraicGeometry.Space.chartModelSliceTail_inverse_isContinuous'
 
 /-- The structure map of `AlgebraicGeometry.Space.chartModelSliceTransport`, in the spelling of the
 two ringed sites. -/
-abbrev chartModelSliceTransportRingMap (A : SmallEtale B S hS X.obj) :
+abbrev chartModelSliceTransportRingMap (A : SmallEtale B S hS X.1) :
     (Stacks.SheafOfModules.Tensor.ringSheaf
-  (smallEtaleRingedSite B S hS (chartSpace B S hS X A).obj (chartSpace B S hS X A).property).O) ⟶
+  (smallEtaleRingedSite B S hS (chartSpace B S hS X A).1 (chartSpace B S hS X A).2).O) ⟶
       ((chartModelSliceTail B S hS X A).functor.sheafPushforwardContinuous RingCat.{u}
-        (smallEtaleRingedSite B S hS (chartSpace B S hS X A).obj (chartSpace B S hS X A).property).J
-        ((smallEtaleModelRingedSite B S hS X.obj X.property).over (chartModelObj B S hS X A)).J).obj
+        (smallEtaleRingedSite B S hS (chartSpace B S hS X A).1 (chartSpace B S hS X A).2).J
+        ((smallEtaleModelRingedSite B S hS X.1 X.2).over (chartModelObj B S hS X A)).J).obj
         (Stacks.SheafOfModules.Tensor.ringSheaf
-          ((smallEtaleModelRingedSite B S hS X.obj X.property).over
-              (chartModelObj B S hS X A)).O) :=
+          ((smallEtaleModelRingedSite B S hS X.1 X.2).over (chartModelObj B S hS X A)).O) :=
   Stacks.SheafOfModules.ChartSliceTransport.ringMap
-    (JA := SmallEtale.topology B S hS (chartSpace B S hS X A).obj)
-    (KX := SmallEtale.topology B S hS X.obj)
-    (JM := smallEtaleModelTopology B S hS X.obj)
+    (JA := SmallEtale.topology B S hS (chartSpace B S hS X A).1)
+    (KX := SmallEtale.topology B S hS X.1)
+    (JM := smallEtaleModelTopology B S hS X.1)
     (hX := smallEtaleModelEquivalence_functor_isContinuous B S hS _)
     (hpA := smallEtalePostcomp_isContinuous B S hS _ _)
     (hGA := chartModelSliceTail_functor_isContinuous B S hS X A)
-    (smallEtaleModelEquivalence B S hS X.obj)
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
+    (smallEtaleModelEquivalence B S hS X.1)
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
     (smallEtalePostcomp B S hS (chartToSpace B S hS X A) (isEtale_chartToSpace B S hS X A))
     (chartModelObj B S hS X A) (chartModelSliceTail B S hS X A).functor
     (chartModelSliceTailForgetIso B S hS X A)
 
 /-- The structure map `chartModelSliceTransportRingMap` is an isomorphism. -/
-theorem isIso_chartModelSliceTransportRingMap (A : SmallEtale B S hS X.obj) :
+instance isIso_chartModelSliceTransportRingMap (A : SmallEtale B S hS X.1) :
     IsIso (chartModelSliceTransportRingMap B S hS X A) :=
   Stacks.SheafOfModules.ChartSliceTransport.isIso_ringMap
-    (JA := SmallEtale.topology B S hS (chartSpace B S hS X A).obj)
-    (KX := SmallEtale.topology B S hS X.obj)
-    (JM := smallEtaleModelTopology B S hS X.obj)
+    (JA := SmallEtale.topology B S hS (chartSpace B S hS X A).1)
+    (KX := SmallEtale.topology B S hS X.1)
+    (JM := smallEtaleModelTopology B S hS X.1)
     (hX := smallEtaleModelEquivalence_functor_isContinuous B S hS _)
     (hpA := smallEtalePostcomp_isContinuous B S hS _ _)
     (hGA := chartModelSliceTail_functor_isContinuous B S hS X A)
-    (smallEtaleModelEquivalence B S hS X.obj)
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
+    (smallEtaleModelEquivalence B S hS X.1)
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
     (smallEtalePostcomp B S hS (chartToSpace B S hS X A) (isEtale_chartToSpace B S hS X A))
     (chartModelObj B S hS X A) (chartModelSliceTail B S hS X A).functor
     (chartModelSliceTailForgetIso B S hS X A)
 
-attribute [local instance] AlgebraicGeometry.Space.isIso_chartModelSliceTransportRingMap
-
 /-- Reading modules on the slice of the model at a chart on the chart is an equivalence. -/
-def chartModelSliceTransportEquivalence (A : SmallEtale B S hS X.obj) :
+def chartModelSliceTransportEquivalence (A : SmallEtale B S hS X.1) :
     SheafOfModules.{u}
         (Stacks.SheafOfModules.Tensor.ringSheaf
-          ((smallEtaleModelRingedSite B S hS X.obj X.property).over (chartModelObj B S hS X A)).O) ≌
+          ((smallEtaleModelRingedSite B S hS X.1 X.2).over (chartModelObj B S hS X A)).O) ≌
       SheafOfModules.{u}
         (Stacks.SheafOfModules.Tensor.ringSheaf
-  (smallEtaleRingedSite B S hS (chartSpace B S hS X A).obj (chartSpace B S hS X A).property).O) :=
+  (smallEtaleRingedSite B S hS (chartSpace B S hS X A).1 (chartSpace B S hS X A).2).O) :=
   @SheafOfModules.pushforwardPushforwardEquivalence _ _ _ _
-    (smallEtaleRingedSite B S hS (chartSpace B S hS X A).obj (chartSpace B S hS X A).property).J
-    ((smallEtaleModelRingedSite B S hS X.obj X.property).over (chartModelObj B S hS X A)).J
+    (smallEtaleRingedSite B S hS (chartSpace B S hS X A).1 (chartSpace B S hS X A).2).J
+    ((smallEtaleModelRingedSite B S hS X.1 X.2).over (chartModelObj B S hS X A)).J
     (chartModelSliceTail B S hS X A) _ _
     (chartModelSliceTail_functor_isContinuous'' B S hS X A)
     (chartModelSliceTail_inverse_isContinuous' B S hS X A)
     (chartModelSliceTransportRingMap B S hS X A)
     (@Stacks.SheafOfModules.InternalHom.AnyUniverse.psiOfIso
-      ((smallEtaleModelRingedSite B S hS X.obj X.property).over (chartModelObj B S hS X A))
-      (smallEtaleRingedSite B S hS (chartSpace B S hS X A).obj (chartSpace B S hS X A).property)
+      ((smallEtaleModelRingedSite B S hS X.1 X.2).over (chartModelObj B S hS X A))
+      (smallEtaleRingedSite B S hS (chartSpace B S hS X A).1 (chartSpace B S hS X A).2)
       (chartModelSliceTail B S hS X A) (chartModelSliceTail_functor_isContinuous'' B S hS X A)
       (chartModelSliceTail_inverse_isContinuous' B S hS X A)
       (chartModelSliceTransportRingMap B S hS X A)
       (isIso_chartModelSliceTransportRingMap B S hS X A))
     (@Stacks.SheafOfModules.InternalHom.AnyUniverse.psiOfIso_counit
-      ((smallEtaleModelRingedSite B S hS X.obj X.property).over (chartModelObj B S hS X A))
-      (smallEtaleRingedSite B S hS (chartSpace B S hS X A).obj (chartSpace B S hS X A).property)
+      ((smallEtaleModelRingedSite B S hS X.1 X.2).over (chartModelObj B S hS X A))
+      (smallEtaleRingedSite B S hS (chartSpace B S hS X A).1 (chartSpace B S hS X A).2)
       (chartModelSliceTail B S hS X A) (chartModelSliceTail_functor_isContinuous'' B S hS X A)
       (chartModelSliceTail_inverse_isContinuous' B S hS X A)
       (chartModelSliceTransportRingMap B S hS X A)
       (isIso_chartModelSliceTransportRingMap B S hS X A))
     (@Stacks.SheafOfModules.InternalHom.AnyUniverse.psiOfIso_unit
-      ((smallEtaleModelRingedSite B S hS X.obj X.property).over (chartModelObj B S hS X A))
-      (smallEtaleRingedSite B S hS (chartSpace B S hS X A).obj (chartSpace B S hS X A).property)
+      ((smallEtaleModelRingedSite B S hS X.1 X.2).over (chartModelObj B S hS X A))
+      (smallEtaleRingedSite B S hS (chartSpace B S hS X A).1 (chartSpace B S hS X A).2)
       (chartModelSliceTail B S hS X A) (chartModelSliceTail_functor_isContinuous'' B S hS X A)
       (chartModelSliceTail_inverse_isContinuous' B S hS X A)
       (chartModelSliceTransportRingMap B S hS X A)
       (isIso_chartModelSliceTransportRingMap B S hS X A))
 
 /-- Reading modules on the slice of the model at a chart on the chart is an equivalence. -/
-instance chartModelSliceTransport_isEquivalence (A : SmallEtale B S hS X.obj) :
+instance chartModelSliceTransport_isEquivalence (A : SmallEtale B S hS X.1) :
     (chartModelSliceTransport B S hS X A).IsEquivalence :=
   (chartModelSliceTransportEquivalence B S hS X A).isEquivalence_functor
 
@@ -707,53 +690,37 @@ attribute [local instance] CategoryTheory.Limits.comp_preservesFiniteLimits
 variable {X}
 
 /-- Restriction of modules along a morphism of charts is additive. -/
-theorem chartRestrictModules_additive {C A : SmallEtale B S hS X.obj} (c : C ⟶ A) :
+instance chartRestrictModules_additive {C A : SmallEtale B S hS X.1} (c : C ⟶ A) :
     (chartRestrictModules B S hS c).Additive :=
   etaleModulePullback_additive B S hS _ _
 
-attribute [local instance] AlgebraicGeometry.Space.chartRestrictModules_additive
-
 /-- Restriction of modules along a morphism of charts preserves finite limits. -/
-theorem chartRestrictModules_preservesFiniteLimits {C A : SmallEtale B S hS X.obj} (c : C ⟶ A) :
+instance chartRestrictModules_preservesFiniteLimits {C A : SmallEtale B S hS X.1} (c : C ⟶ A) :
     PreservesFiniteLimits (chartRestrictModules B S hS c) :=
   preservesFiniteLimits_etaleModulePullback B S hS _ _
 
-attribute [local instance] AlgebraicGeometry.Space.chartRestrictModules_preservesFiniteLimits
-
 /-- Restriction of modules along a morphism of charts preserves finite colimits. -/
-theorem chartRestrictModules_preservesFiniteColimits {C A : SmallEtale B S hS X.obj} (c : C ⟶ A) :
+instance chartRestrictModules_preservesFiniteColimits {C A : SmallEtale B S hS X.1} (c : C ⟶ A) :
     PreservesFiniteColimits (chartRestrictModules B S hS c) :=
   preservesFiniteColimits_etaleModulePullback B S hS _ _
 
-attribute [local instance] AlgebraicGeometry.Space.chartRestrictModules_preservesFiniteColimits
-
 /-- Reading modules on the slice of the model at a chart on the chart is additive. -/
-theorem chartModelSliceTransport_additive (A : SmallEtale B S hS X.obj) :
+instance chartModelSliceTransport_additive (A : SmallEtale B S hS X.1) :
     (chartModelSliceTransport B S hS X A).Additive :=
   SheafOfModules.pushforward_additive _
 
-attribute [local instance] AlgebraicGeometry.Space.chartModelSliceTransport_additive
-
 /-- Reading modules on the slice of the model at a chart on the chart preserves finite limits. -/
-theorem chartModelSliceTransport_preservesFiniteLimits (A : SmallEtale B S hS X.obj) :
+instance chartModelSliceTransport_preservesFiniteLimits (A : SmallEtale B S hS X.1) :
     PreservesFiniteLimits (chartModelSliceTransport B S hS X A) :=
   PreservesLimitsOfSize.preservesFiniteLimits.{u, u} _
 
 /-- Reading modules on the slice of the model at a chart on the chart preserves finite
 colimits. -/
-theorem chartModelSliceTransport_preservesFiniteColimits (A : SmallEtale B S hS X.obj) :
+instance chartModelSliceTransport_preservesFiniteColimits (A : SmallEtale B S hS X.1) :
     PreservesFiniteColimits (chartModelSliceTransport B S hS X A) :=
   PreservesColimitsOfSize.preservesFiniteColimits.{u, u} _
 
 end Derived
-
-attribute [local instance] AlgebraicGeometry.Space.chartModelSliceTransport_additive
-
-attribute [local instance] AlgebraicGeometry.Space.chartRestrictModules_additive
-
-attribute [local instance] AlgebraicGeometry.Space.chartRestrictModules_preservesFiniteColimits
-
-attribute [local instance] AlgebraicGeometry.Space.chartRestrictModules_preservesFiniteLimits
 
 section Gluing
 
@@ -767,12 +734,9 @@ variable {X}
 
 /-- The functor induced on derived categories by reading modules on the slice of the model at a
 chart on the chart is an equivalence. -/
-theorem chartModelSliceTransport_mapDerivedCategory_isEquivalence (A : SmallEtale B S hS X.obj) :
+instance chartModelSliceTransport_mapDerivedCategory_isEquivalence (A : SmallEtale B S hS X.1) :
     (chartModelSliceTransport B S hS X A).mapDerivedCategory.IsEquivalence :=
   Stacks.Injectives.mapDerivedCategory_isEquivalence _
-
-attribute [local instance]
-  AlgebraicGeometry.Space.chartModelSliceTransport_mapDerivedCategory_isEquivalence
 
 /-- If `R𝓗om(P, I)` lies in `D^{≥ 0}` on `X`, then so does the derived internal Hom of the images
 of `P` and `I` on the model of the small étale site. -/
@@ -780,10 +744,10 @@ theorem isGEDerivedSheafHomMap_of_isGE
     {P I : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ}
     (h : (((smallEtaleDerivedSheafHom B S hS X).obj (op (DerivedCategory.Q.obj P))).obj
       (DerivedCategory.Q.obj I)).IsGE 0) :
-    RingedSite.IsGEDerivedSheafHomMap (smallEtaleModelRingedSite B S hS X.obj X.property)
+    RingedSite.IsGEDerivedSheafHomMap (smallEtaleModelRingedSite B S hS X.1 X.2)
       (smallEtaleModelModulesEquivalence B S hS X).functor P I := by
   let E := smallEtaleModelModulesEquivalence B S hS X
-  let H := RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.obj X.property)
+  let H := RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.1 X.2)
   let M := (H.obj (op (E.functor.mapDerivedCategory.obj (DerivedCategory.Q.obj P)))).obj
     (E.functor.mapDerivedCategory.obj (DerivedCategory.Q.obj I))
   have : (((smallEtaleModelDerivedEquivalence B S hS X).inverse ⋙
@@ -804,28 +768,19 @@ theorem existsUnique_restrictQMap_chartModules_eq
     {P I : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ}
     (hPI : (((smallEtaleDerivedSheafHom B S hS X).obj (op (DerivedCategory.Q.obj P))).obj
       (DerivedCategory.Q.obj I)).IsGE 0)
-    {ι : Type*} {A : ι → SmallEtale B S hS X.obj} (hA : (SmallEtale.topology B S hS
-        X.obj).CoversTop A)
+    {ι : Type*} {A : ι → SmallEtale B S hS X.1} (hA : (SmallEtale.topology B S hS X.1).CoversTop A)
     (α : ∀ i, DerivedCategory.Q.obj
         (((chartModules B S hS X (A i)).mapHomologicalComplex (ComplexShape.up ℤ)).obj P) ⟶
       DerivedCategory.Q.obj
         (((chartModules B S hS X (A i)).mapHomologicalComplex (ComplexShape.up ℤ)).obj I))
-    (hα : ∀ (C : SmallEtale B S hS X.obj) (i j : ι) (c : C ⟶ A i) (c' : C ⟶ A j),
+    (hα : ∀ (C : SmallEtale B S hS X.1) (i j : ι) (c : C ⟶ A i) (c' : C ⟶ A j),
       Stacks.DerivedCategoryComparisons.transportQMap (chartRestrictModulesIso B S hS c) (α i) =
         Stacks.DerivedCategoryComparisons.transportQMap (chartRestrictModulesIso B S hS c') (α j)) :
     ∃! d : DerivedCategory.Q.obj P ⟶ DerivedCategory.Q.obj I,
       ∀ i, Stacks.DerivedCategoryComparisons.restrictQMap (chartModules B S hS X (A i)) d = α i :=
-  -- The equi-universe model is a ringed site at its diagonal universe, where Mathlib's plus
-  -- construction applies: its two hypotheses are named here, so that the instance arguments of
-  -- the gluing statement on the model are found in one step.
-  haveI := GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-    (smallEtaleModelRingedSite B S hS X.obj X.property).J
-  haveI := GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-    (smallEtaleModelRingedSite B S hS X.obj X.property).J
-  RingedSite.existsUnique_restrictQMap_eq_of_transport (smallEtaleModelRingedSite B S hS X.obj
-      X.property)
+  RingedSite.existsUnique_restrictQMap_eq_of_transport (smallEtaleModelRingedSite B S hS X.1 X.2)
     (smallEtaleModelModulesEquivalence B S hS X).functor
-    (smallEtaleModelEquivalence B S hS X.obj).symm
+    (smallEtaleModelEquivalence B S hS X.1).symm
     (fun A => chartModelSliceTransport B S hS X A) (fun A => chartModules B S hS X A)
     (fun A => chartModelSliceTransportIso B S hS X A) (fun c => chartRestrictModules B S hS c)
     (fun c => chartRestrictModulesIso B S hS c)
@@ -841,8 +796,8 @@ theorem existsUnique_restrictQMap_chartModules_eq
     (hTfaith := fun A =>
       (chartModelSliceTransport_mapDerivedCategory_isEquivalence B S hS A).faithful)
     (isGEDerivedSheafHomMap_of_isGE B S hS hPI)
-    (GrothendieckTopology.coversTop_inverse_obj (J' := smallEtaleModelTopology B S hS X.obj)
-      (smallEtaleModelEquivalence B S hS X.obj) hA) α hα
+    (GrothendieckTopology.coversTop_inverse_obj (J' := smallEtaleModelTopology B S hS X.1)
+      (smallEtaleModelEquivalence B S hS X.1) hA) α hα
 
 end Gluing
 

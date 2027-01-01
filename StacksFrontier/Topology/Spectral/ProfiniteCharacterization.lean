@@ -64,6 +64,12 @@ open Topology
 
 variable {X : Type*} [TopologicalSpace X]
 
+/-- In a Hausdorff space every quasi-compact open subset is closed: this is just
+`IsCompact.isClosed`. -/
+theorem isClosed_qcOpen_of_t2 [T2Space X]
+    (U : Set X) (hKc : IsCompact U) : IsClosed U :=
+  hKc.isClosed
+
 /-- A spectral space in which every quasi-compact open is closed (equivalently,
 clopen, since it is already open) is totally separated.
 

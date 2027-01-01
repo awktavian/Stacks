@@ -69,10 +69,6 @@ consumes this theorem for one of its two implications.
 * [Stacks Project, Tag 09BH](https://stacks.math.columbia.edu/tag/09BH)
 -/
 
-attribute [local instance high]
-  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
-  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Abelian CategoryTheory.Limits

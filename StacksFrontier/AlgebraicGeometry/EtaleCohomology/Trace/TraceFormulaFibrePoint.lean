@@ -62,7 +62,7 @@ abbrev pointOver (k : Type u) [Field k] : Over (Spec (.of k)) := Over.mk (𝟙 (
 /-- The point `Spec k` has exactly one `k`-rational point, the identity. -/
 instance (k : Type u) [Field k] : Unique (rationalPoints (pointOver k).hom) where
   default := ⟨𝟙 _, by simp⟩
-  uniq x := Subtype.ext (by simpa using x.property)
+  uniq x := Subtype.ext (by simpa using x.2)
 
 /-- The fibre `W_y = W ×_P Spec k` of `ḡ : W ⟶ P` over a rational point `y`, over `k`. -/
 abbrev fibreOver {W P : Over (Spec (.of k))} (gb : W ⟶ P) (y : Spec (.of k) ⟶ P.left) :
@@ -229,7 +229,7 @@ theorem canonicalCompactSupportLefschetzNumber_fibre_eq
     (J : CochainComplex.Plus (EtaleModules.{u, 0} Λ W.left))
     (ψ : (etaleModuleExtensionByZero.{u, 0} Λ j').mapCochainComplexPlus.obj K ⟶ J)
     [QuasiIso ψ.hom] :
-    (StacksDraft.Perfect.IsPerfect (DerivedCategory.Plus.ι.obj
+    ∃ (hiff : StacksDraft.Perfect.IsPerfect (DerivedCategory.Plus.ι.obj
         (compactSupportFrobeniusCohomology.{u, 0} Λ (fibreStructure j' gb.left y)
           (fibreCompactification j' gb.left y) kbar
           ((etaleModuleInverseImage.{u, 0} Λ
@@ -240,7 +240,7 @@ theorem canonicalCompactSupportLefschetzNumber_fibre_eq
               (pullback.snd (fibreOver gb y).hom (specAlgebraMap k kbar))).obj
             (fieldBaseChangeRestriction.{u, 0} Λ (fibreOver gb y) kbar
               ((etaleModuleInverseImage.{u, 0} Λ (pullback.fst gb.left y)).mapCochainComplexPlus.obj
-                J)))))) ∧
+                J)))))),
       ∀ h₁ h₂, canonicalCompactSupportLefschetzNumber.{u, 0} Λ (fibreStructure j' gb.left y)
           (fibreCompactification j' gb.left y) kbar p q hcard
           ((etaleModuleInverseImage.{u, 0} Λ

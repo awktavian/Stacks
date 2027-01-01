@@ -34,11 +34,9 @@ Nothing here is registered.
 * [Stacks Project, Tag 0DLL](https://stacks.math.columbia.edu/tag/0DLL)
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 open CategoryTheory CategoryTheory.Limits Opposite Deformation.Artin Deformation.ComplexLift
   Stacks.TensorByBaseModule
@@ -216,23 +214,23 @@ theorem exists_hom_of_fibreDataDerivedLift_isomorphic {A A' : ComplexesObject D}
 /-- The retraction of a lift of `w₀` factors through a morphism of test schemes induced by a
 morphism of the `(Sch/V)`-components compatible with the comparisons. -/
 theorem fibreLiftRetraction_eq_comp_of_snd {M : SiteModule k B}
-    {y y' : FibreLift D iΛ x₀ hx₀ hk M} (ψ : y.val.right.y ⟶ y'.val.right.y)
+    {y y' : FibreLift D iΛ x₀ hx₀ hk M} (ψ : y.1.right.y ⟶ y'.1.right.y)
     (g : fibreLiftScheme y ⟶ fibreLiftScheme y')
-    (hg : g ≫ y'.val.right.iso.hom.down = y.val.right.iso.hom.down ≫
+    (hg : g ≫ y'.1.right.iso.hom.down = y.1.right.iso.hom.down ≫
       ((schemePointToBase D.Y x₀.T.left x₀.T.hom).map ψ).down) :
     fibreLiftRetraction y = g ≫ fibreLiftRetraction y' := by
   have hb : ((schemePointToBase D.Y x₀.T.left x₀.T.hom).map ψ).down ≫
-      CostructuredArrow.homMk (overMapHom x₀.T.left y'.val.right.y) rfl =
-        CostructuredArrow.homMk (overMapHom x₀.T.left y.val.right.y) rfl := by
+      CostructuredArrow.homMk (overMapHom x₀.T.left y'.1.right.y) rfl =
+        CostructuredArrow.homMk (overMapHom x₀.T.left y.1.right.y) rfl := by
     apply CostructuredArrow.hom_ext
-    change (Over.map x₀.T.left.hom).map ψ ≫ overMapHom x₀.T.left y'.val.right.y =
-      overMapHom x₀.T.left y.val.right.y
+    show (Over.map x₀.T.left.hom).map ψ ≫ overMapHom x₀.T.left y'.1.right.y =
+      overMapHom x₀.T.left y.1.right.y
     apply Over.OverMorphism.ext
     exact Over.w ψ
   unfold fibreLiftRetraction
-  exact ((congrArg (y.val.right.iso.hom.down ≫ ·) hb.symm).trans
+  exact ((congrArg (y.1.right.iso.hom.down ≫ ·) hb.symm).trans
     (Category.assoc _ _ _).symm).trans
-    ((congrArg (· ≫ CostructuredArrow.homMk (overMapHom x₀.T.left y'.val.right.y) rfl)
+    ((congrArg (· ≫ CostructuredArrow.homMk (overMapHom x₀.T.left y'.1.right.y) rfl)
       hg.symm).trans (Category.assoc _ _ _))
 
 /-- The fibre of lifts of `w₀` over `k[M]` is a groupoid. -/
@@ -254,28 +252,28 @@ morphism of `Complexes_{X/Y}` over it
 (`AlgebraicGeometry.Space.ComplexesSituation.exists_hom_of_fibreDataDerivedLift_isomorphic`). -/
 theorem fibreLift_nonempty_iso_of_isomorphic
     {y y' : FibreLift D iΛ x₀ hx₀ hk ((fgSiteModule B hk).obj V)}
-    (ψ : y.val.right.y ⟶ y'.val.right.y)
+    (ψ : y.1.right.y ⟶ y'.1.right.y)
     (hψ : (Over.map x₀.T.left.hom).IsHomLift
       (𝟙 (squareZeroOver k B S hS (Spec.map (CommRingCat.ofHom (algebraMap Λ k)) ≫ iΛ)
         ((fgSiteModule B hk).obj V))) ψ)
-    (hψb : y.val.hom.b ≫ ψ = y'.val.hom.b)
+    (hψb : y.1.hom.b ≫ ψ = y'.1.hom.b)
     (hK : DerivedCategory.TStructure.t.minus x₀.E)
     (h : DerivedLift.Isomorphic (fibreLiftDerivedLift (hDer := hDer) y hK)
       (fibreLiftDerivedLift (hDer := hDer) y' hK)) :
     Nonempty (y ≅ y') := by
-  obtain ⟨Γ, hΓd⟩ : ∃ Γ : (complexesToBaseObjects D).obj y.val.right.x ⟶
-      (complexesToBaseObjects D).obj y'.val.right.x,
-      Γ = y.val.right.iso.hom ≫ (schemePointToBase D.Y x₀.T.left x₀.T.hom).map ψ ≫
-        y'.val.right.iso.inv := ⟨_, rfl⟩
-  have hΓw : Γ ≫ y'.val.right.iso.hom =
-      y.val.right.iso.hom ≫ (schemePointToBase D.Y x₀.T.left x₀.T.hom).map ψ := by
+  obtain ⟨Γ, hΓd⟩ : ∃ Γ : (complexesToBaseObjects D).obj y.1.right.x ⟶
+      (complexesToBaseObjects D).obj y'.1.right.x,
+      Γ = y.1.right.iso.hom ≫ (schemePointToBase D.Y x₀.T.left x₀.T.hom).map ψ ≫
+        y'.1.right.iso.inv := ⟨_, rfl⟩
+  have hΓw : Γ ≫ y'.1.right.iso.hom =
+      y.1.right.iso.hom ≫ (schemePointToBase D.Y x₀.T.left x₀.T.hom).map ψ := by
     rw [hΓd, Category.assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id]
-  have hFΓ : (complexesToBaseObjects D).map y.val.hom.a ≫ Γ =
-      (complexesToBaseObjects D).map y'.val.hom.a := by
-    rw [hΓd, y.val.hom.w_assoc, ← Functor.map_comp_assoc, hψb, ← y'.val.hom.w_assoc,
+  have hFΓ : (complexesToBaseObjects D).map y.1.hom.a ≫ Γ =
+      (complexesToBaseObjects D).map y'.1.hom.a := by
+    rw [hΓd, y.1.hom.w_assoc, ← Functor.map_comp_assoc, hψb, ← y'.1.hom.w_assoc,
       Iso.hom_inv_id, Category.comp_id]
   let g : fibreLiftScheme y ⟶ fibreLiftScheme y' := Γ.down
-  have hg : y.val.hom.a.base ≫ g = y'.val.hom.a.base := congrArg ULift.down hFΓ
+  have hg : y.1.hom.a.base ≫ g = y'.1.hom.a.base := congrArg ULift.down hFΓ
   have htg : fibreLiftRetraction y = g ≫ fibreLiftRetraction y' :=
     fibreLiftRetraction_eq_comp_of_snd ψ g (congrArg ULift.down hΓw)
   have hl : (fibreLiftScheme y).left = (fibreLiftScheme y').left :=
@@ -284,48 +282,47 @@ theorem fibreLift_nonempty_iso_of_isomorphic
     (𝟙 (squareZeroOver k B S hS (Spec.map (CommRingCat.ofHom (algebraMap Λ k)) ≫ iΛ)
       ((fgSiteModule B hk).obj V))) ψ
   have hgl : g.left = eqToHom hl := by
-    have := y.val.right.vertical
-    have := y'.val.right.vertical
-    have e1 := IsHomLift.fac' (baseProj D.Y) (𝟙 y.val.right.base) y.val.right.iso.hom
-    have e2 := IsHomLift.fac' (baseProj D.Y) (𝟙 y'.val.right.base) y'.val.right.iso.inv
-    change (baseProj D.Y).map Γ = _
+    have := y.1.right.vertical
+    have := y'.1.right.vertical
+    have e1 := IsHomLift.fac' (baseProj D.Y) (𝟙 y.1.right.base) y.1.right.iso.hom
+    have e2 := IsHomLift.fac' (baseProj D.Y) (𝟙 y'.1.right.base) y'.1.right.iso.inv
+    show (baseProj D.Y).map Γ = _
     rw [hΓd, Functor.map_comp, Functor.map_comp, e1, e2]
-    change _ ≫ (Over.map x₀.T.left.hom).map ψ ≫ _ = _
+    show _ ≫ (Over.map x₀.T.left.hom).map ψ ≫ _ = _
     rw [e3]
     simp only [Category.id_comp, eqToHom_trans]
     exact eqToHom_comp_comp_eqToHom_of_eq _ _ _ _ _ rfl
   rw [fibreLiftDerivedLift_eq, fibreLiftDerivedLift_eq] at h
   obtain ⟨n, hn, hmn⟩ := exists_hom_of_fibreDataDerivedLift_isomorphic (hDer := hDer)
-    y.val.hom.a y'.val.hom.a g hg htg hl hgl _ _ _ _ _ _ _ _ hK h
-  have hbase : y.val.right.base = y'.val.right.base :=
-    (congrArg Under.right y.property).trans (congrArg Under.right y'.property).symm
-  have hFn : (complexesToBaseObjects D).map n = Γ := ULift.ext hn
+    y.1.hom.a y'.1.hom.a g hg htg hl hgl _ _ _ _ _ _ _ _ hK h
+  have hbase : y.1.right.base = y'.1.right.base :=
+    (congrArg Under.right y.2).trans (congrArg Under.right y'.2).symm
+  have hFn : (complexesToBaseObjects D).map n = Γ := ULift.ext _ _ hn
   have hna : (complexesFunctor D).IsHomLift (eqToHom hbase) n := by
-    refine IsHomLift.of_fac' _ _ _ y.val.right.hx y'.val.right.hx ?_
-    change n.base.left = _
+    refine IsHomLift.of_fac' _ _ _ y.1.right.hx y'.1.right.hx ?_
+    show n.base.left = _
     rw [hn, hgl]
     simp only [eqToHom_trans]
     rfl
   have hψb' : (Over.map x₀.T.left.hom).IsHomLift (eqToHom hbase) ψ := by
-    refine IsHomLift.of_fac' _ _ _ y.val.right.hy y'.val.right.hy ?_
+    refine IsHomLift.of_fac' _ _ _ y.1.right.hy y'.1.right.hy ?_
     rw [e3]
     simp
-  let R : y.val.right ⟶ y'.val.right :=
+  let R : y.1.right ⟶ y'.1.right :=
     { hbase := eqToHom hbase
       a := n
       b := ψ
       ha := hna
       hb := hψb'
       w := by rw [hFn, hΓw] }
-  have hR : y.val.hom ≫ R = y'.val.hom := TwoFibreProductOver.Hom.ext' hmn hψb
+  have hR : y.1.hom ≫ R = y'.1.hom := TwoFibreProductOver.Hom.ext' hmn hψb
   have hRl : (TwoFibreProductOver.structureFunctor (complexesFunctor D) (Over.map x₀.T.left.hom)
       (baseProj D.Y) (complexesToBaseObjects D)
       (schemePointToBase D.Y x₀.T.left x₀.T.hom)).IsHomLift
       (𝟙 (squareZeroOver k B S hS (Spec.map (CommRingCat.ofHom (algebraMap Λ k)) ≫ iΛ)
         ((fgSiteModule B hk).obj V))) R := by
-    refine IsHomLift.of_fac' _ _ _ (congrArg Under.right y.property) (congrArg Under.right
-        y'.property) ?_
-    change eqToHom hbase = _
+    refine IsHomLift.of_fac' _ _ _ (congrArg Under.right y.2) (congrArg Under.right y'.2) ?_
+    show eqToHom hbase = _
     rw [Category.id_comp]
     exact (eqToHom_trans _ _).symm
   have hgpd := fibreLift_isGroupoid (D := D) (iΛ := iΛ) (x₀ := x₀) (hx₀ := hx₀) (hk := hk)
@@ -367,13 +364,13 @@ theorem fibreLiftClass_separates (hK : DerivedCategory.TStructure.t.minus x₀.E
       (K₀ := ⟨x₀.E, hK⟩) (K₀' := ⟨x₀.E⟦m⟧, hKm⟩) m (Iso.refl _) h)
   rw [← Quotient.out_eq a, ← Quotient.out_eq b] at h𝒵
   obtain ⟨e⟩ := Quotient.exact h𝒵
-  have hψ := underPost_isHomLift_right _ _ e.hom.val e.hom.property
-  have hw := Under.w e.hom.val
+  have hψ := underPost_isHomLift_right _ _ e.hom.1 e.hom.2
+  have hw := Under.w e.hom.1
   change (Over.map x₀.T.left.hom).IsHomLift
     (𝟙 (squareZeroOver k B S hS (Spec.map (CommRingCat.ofHom (algebraMap Λ k)) ≫ iΛ)
-      ((fgSiteModule B hk).obj V))) (e.hom.val.right : a.out.val.right.y ⟶ b.out.val.right.y) at hψ
-  change (𝟙 _ ≫ a.out.val.hom.b) ≫ (e.hom.val.right : a.out.val.right.y ⟶ b.out.val.right.y) =
-    𝟙 _ ≫ b.out.val.hom.b at hw
+      ((fgSiteModule B hk).obj V))) (e.hom.1.right : a.out.1.right.y ⟶ b.out.1.right.y) at hψ
+  change (𝟙 _ ≫ a.out.1.hom.b) ≫ (e.hom.1.right : a.out.1.right.y ⟶ b.out.1.right.y) =
+    𝟙 _ ≫ b.out.1.hom.b at hw
   rw [Category.id_comp, Category.id_comp] at hw
   obtain ⟨ι⟩ := fibreLift_nonempty_iso_of_isomorphic (hDer := hDer) _ hψ hw hK h1
   exact (Quotient.out_eq a).symm.trans

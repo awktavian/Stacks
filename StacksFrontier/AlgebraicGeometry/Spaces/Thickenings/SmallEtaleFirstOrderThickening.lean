@@ -109,7 +109,7 @@ a split monomorphism: the structure map of `a ≫ b` is, up to the comparisons o
 structure map of `b` followed by the direct image of that of `a`. -/
 theorem fSharp_app_eq_zero_of_comp {X₁ X₂ X : AlgebraicSpaces B S hS} (a : X₁ ⟶ X₂)
     (b : X₂ ⟶ X) (ha : ∃ r, (smallEtaleRingedToposHom B S hS a).fSharp ≫ r = 𝟙 _)
-    (c : X₁ ⟶ X) (hc : a ≫ b = c) (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+    (c : X₁ ⟶ X) (hc : a ≫ b = c) (U : (SmallEtale B S hS X.1)ᵒᵖ)
     (x : (smallEtaleRingedTopos B S hS X).O.obj.obj U)
     (hx : (smallEtaleRingedToposHom B S hS c).fSharp.hom.app U x = 0) :
     (smallEtaleRingedToposHom B S hS b).fSharp.hom.app U x = 0 := by
@@ -149,17 +149,17 @@ theorem isFirstOrderThickening_smallEtaleRingedToposHom {Z Z' : AlgebraicSpaces 
   have hψφ := homMk_inv_comp_homMk_toRange B S hS i hi
   have hret := exists_retraction_fSharp B S hS
     (ObjectProperty.homMk (Subfunctor.toRange i.hom) : Z ⟶ IsThickening.space B S hS hG) _ hψφ
-  have hker : ∀ (U : (SmallEtale B S hS Z'.obj)ᵒᵖ)
+  have hker : ∀ (U : (SmallEtale B S hS Z'.1)ᵒᵖ)
       (x : (smallEtaleRingedTopos B S hS Z').O.obj.obj U),
       (smallEtaleRingedToposHom B S hS i).fSharp.hom.app U x = 0 →
         x ∈ definingIdealAt B S hS Z' ⟨Subfunctor.range i.hom, hG.1⟩ U := by
     intro U x hx
     have h0 := fSharp_app_eq_zero_of_comp B S hS _ (IsThickening.inclusion B S hS hG) hret i
       (homMk_toRange_comp_inclusion B S hS i hi) U x hx
-    change ((structureSharp B S hS (IsThickening.inclusion B S hS hG)).hom.app U).hom x = 0
+    show ((structureSharp B S hS (IsThickening.inclusion B S hS hG)).hom.app U).hom x = 0
     rw [← map_structureSharpCommRing]
     exact h0
-  have hzero : ∀ (U : (SmallEtale B S hS Z'.obj)ᵒᵖ)
+  have hzero : ∀ (U : (SmallEtale B S hS Z'.1)ᵒᵖ)
       (a b : (smallEtaleRingedTopos B S hS Z').O.obj.obj U),
       (smallEtaleRingedToposHom B S hS i).fSharp.hom.app U a = 0 →
         (smallEtaleRingedToposHom B S hS i).fSharp.hom.app U b = 0 → a * b = 0 := by

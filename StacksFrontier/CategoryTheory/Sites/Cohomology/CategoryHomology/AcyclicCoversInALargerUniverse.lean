@@ -193,10 +193,10 @@ def uliftFreeRepresentableHom {X : Cᵒᵖ ⥤ AddCommGrpCat.{max u v}} (U : C) 
     apply FreeAbelianGroup.lift_ext
     intro g
     change (FreeAbelianGroup.lift fun h : Z.unop ⟶ U => (X.map h.op) s)
-        (FreeAbelianGroup.map ((yoneda.obj U).map f) (FreeAbelianGroup.of g))
+        ((AddCommGrpCat.free.map ((yoneda.obj U).map f)) (FreeAbelianGroup.of g))
       = (X.map f) ((FreeAbelianGroup.lift fun h : Y.unop ⟶ U => (X.map h.op) s)
           (FreeAbelianGroup.of g))
-    rw [FreeAbelianGroup.map_of_apply, FreeAbelianGroup.lift_apply_of,
+    rw [AddCommGrpCat.free_map_coe, FreeAbelianGroup.map_of, FreeAbelianGroup.lift_apply_of,
       FreeAbelianGroup.lift_apply_of]
     change (X.map (f.unop ≫ g).op) s = (X.map f) ((X.map g.op) s)
     rw [CategoryTheory.op_comp, X.map_comp, CategoryTheory.comp_apply]

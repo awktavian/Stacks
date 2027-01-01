@@ -139,7 +139,7 @@ theorem gradedTrace_unitTwistTrace_map_eq_one (e : ∀ n : ℤ, G.obj (tateTripl
 /-- The inverse of the product of twisted units is the inverse right unitor of `𝟙`. -/
 theorem unitTwistTensorIsoOfEq_inv_val (n m p : ℤ) (h : n + m = p) :
     (unitTwistTensorIsoOfEq (R := R) (C := C) n m p h).inv.val = (ρ_ (𝟙_ C)).inv := by
-  have h₁ := congrArg Hom.val (unitTwistTensorIsoOfEq (R := R) (C := C) n m p h).hom_inv_id
+  have h₁ := congrArg Subtype.val (unitTwistTensorIsoOfEq (R := R) (C := C) n m p h).hom_inv_id
   rw [comp_val, unitTwistTensorIsoOfEq_hom_val] at h₁
   have key : ∀ g : 𝟙_ C ⟶ 𝟙_ C ⊗ 𝟙_ C, (ρ_ (𝟙_ C)).hom ≫ g = 𝟙 (𝟙_ C) ⊗ₘ 𝟙 (𝟙_ C) →
       g = (ρ_ (𝟙_ C)).inv := fun g hg ↦ by
@@ -385,7 +385,7 @@ theorem pointCorrHom_tensorUnit_fundamentalClass :
         rw [rationalCodimensionToCodimChow_tmul, one_smul]]
   refine (corrEquivCorrespondence_corrFromPointEquiv_chowGroupToCodimension k _ hpt 0 _
     rfl 1 _).trans (congrArg (fun x ↦ (1 : ℚ) ⊗ₜ[ℤ] x) ?_)
-  rw [chowGroupDegreeEquiv_self, ← AddEquiv.eq_symm_apply,
+  rw [chowGroupDegreeEquiv_self, AddEquiv.apply_eq_iff_symm_apply,
     chowGroupEquivPullbackUnitLeft_symm_apply, chowPushforwardOfIso_mk_coe]
   have := isClosedImmersion_pointSectionEmbedding k (𝟙ₛ).obj.hom (𝟙ₛ).obj.hom
     (InducedCategory.Hom.hom (𝟙 𝟙ₛ)).left (Over.w (InducedCategory.Hom.hom (𝟙 𝟙ₛ)))

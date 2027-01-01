@@ -116,7 +116,7 @@ public theorem smul_mem_idealPowerMultiple_one {X : Scheme.{u}} (I : X.IdealShea
     (b : Γ(M, U)) :
     c • b ∈ (idealPowerMultiple I 1 M).toSubmodule.obj (op U) := by
   refine mem_submodule_of_affine _ U _ fun V hiV => ?_
-  have hle : V.val ≤ U := leOfHom hiV
+  have hle : V.1 ≤ U := leOfHom hiV
   have harr : hiV = homOfLE hle := Subsingleton.elim _ _
   have hcV : X.presheaf.map (homOfLE hle).op c ∈ I.ideal V := by
     have h := (idealPowerMultiple I 1
@@ -129,8 +129,8 @@ public theorem smul_mem_idealPowerMultiple_one {X : Scheme.{u}} (I : X.IdealShea
   have hfin := hgen (Submodule.smul_mem_smul (by rwa [pow_one])
     (Submodule.mem_top (x := Stacks.restr M.val (homOfLE hle).op b)))
   rw [harr]
-  change Stacks.restr M.val (homOfLE hle).op (c • b) ∈
-    (idealPowerMultiple I 1 M).toSubmodule.obj (op V.val)
+  show Stacks.restr M.val (homOfLE hle).op (c • b) ∈
+    (idealPowerMultiple I 1 M).toSubmodule.obj (op V.1)
   exact hres ▸ hfin
 
 end Stacks.Algebraization
@@ -233,13 +233,13 @@ theorem comap_closedIdealDegreeZero_eq [IsClosedImmersion i] :
 twist lies in `ℐ_Z` exactly when its scalar lies in the ideal cut out there by `Z`. -/
 theorem mem_closedIdealDegreeZero_iff_scalar_mem_ideal [IsClosedImmersion i]
     (U : (relativeProj A).scheme.affineOpens)
-    (f : Γ((twistSheafGradedAlgebra D).piece 0, U.val)) :
-    f ∈ (closedIdealDegreeZero D i).toSubmodule.obj (op U.val) ↔
-      ((pieceZeroIsoUnit D).hom.val.app (op U.val)).hom f ∈ i.ker.ideal U := by
+    (f : Γ((twistSheafGradedAlgebra D).piece 0, U.1)) :
+    f ∈ (closedIdealDegreeZero D i).toSubmodule.obj (op U.1) ↔
+      ((pieceZeroIsoUnit D).hom.val.app (op U.1)).hom f ∈ i.ker.ideal U := by
   refine ⟨fun hf => ?_, fun hc => ?_⟩
   · rw [← Stacks.Algebraization.idealModule_obj_affine i.ker U]
-    exact scalar_mem_idealMultiple D i (op U.val) hf
-  · have hmem := inv_scalar_mem_closedIdealDegreeZero D i (op U.val)
+    exact scalar_mem_idealMultiple D i (op U.1) hf
+  · have hmem := inv_scalar_mem_closedIdealDegreeZero D i (op U.1)
       (by rw [Stacks.Algebraization.idealModule_obj_affine i.ker U]; exact hc)
     rwa [inv_hom_app_apply] at hmem
 
@@ -273,17 +273,17 @@ theorem generatedByDegree_closedIdealDegreeZero_eq [IsClosedImmersion i] (n : �
   · refine (Stacks.Algebraization.idealPowerMultiple_le_iff i.ker 1 (𝒜.piece n) _).2 fun U => ?_
     rw [pow_one]
     refine Submodule.smul_le.2 fun r hr a _ => ?_
-    set f := ((pieceZeroIsoUnit D).inv.val.app (op U.val)).hom r with hf
-    have hfr : f = r • 𝒜.one U.val :=
+    set f := ((pieceZeroIsoUnit D).inv.val.app (op U.1)).hom r with hf
+    have hfr : f = r • 𝒜.one U.1 :=
       SheafOfModules.GradedAlgebra.inv_pieceZeroIsoUnit_apply
-        D.algebra (pieceZeroIsoUnit D) (pieceZeroIsoUnit_one D) (op U.val) r
-    have hmem : f ∈ (closedIdealDegreeZero D i).toSubmodule.obj (op U.val) := by
-      refine inv_scalar_mem_closedIdealDegreeZero D i (op U.val) ?_
+        D.algebra (pieceZeroIsoUnit D) (pieceZeroIsoUnit_one D) (op U.1) r
+    have hmem : f ∈ (closedIdealDegreeZero D i).toSubmodule.obj (op U.1) := by
+      refine inv_scalar_mem_closedIdealDegreeZero D i (op U.1) ?_
       rw [Stacks.Algebraization.idealModule_obj_affine i.ker U]
       exact hr
-    refine isGeneratedInDegree_generatedByDegree 𝒜 _ n n (zero_add n) U.val f hmem a (r • a) ?_
+    refine isGeneratedInDegree_generatedByDegree 𝒜 _ n n (zero_add n) U.1 f hmem a (r • a) ?_
     rw [hfr]
-    exact (mul_smul_one_heq 𝒜 n U.val r a).symm
+    exact (mul_smul_one_heq 𝒜 n U.1 r a).symm
 
 /-- **A homogeneous local section of the twists dies in `(i_*𝒪_Z)(n)` exactly when it restricts
 to zero on `Z`.** This is the form Tag 0801's chain consumes: its `ψ` factors through the
@@ -301,7 +301,7 @@ theorem restrictionHom_app_eq_zero_iff_restrictionToClosed [IsClosedImmersion i]
         = 0 ↔
       (restrictionToClosed i ((twistSheafGradedAlgebra D).piece n)).app V a = 0 := by
   rw [restrictionHom_app_eq_zero_iff]
-  change a ∈ (generatedByDegree (twistSheafGradedAlgebra D)
+  show a ∈ (generatedByDegree (twistSheafGradedAlgebra D)
     (closedIdealDegreeZero D i) n).toSubmodule.obj (op V) ↔ _
   rw [generatedByDegree_closedIdealDegreeZero_eq D i n,
     ← Stacks.Algebraization.kernelSubmodule_unit_app_eq_idealMultiple

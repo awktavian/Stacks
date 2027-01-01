@@ -82,9 +82,9 @@ namespace AlgebraicGeometry.RingedToposHom.TwoIso
 
 universe vB uB wB vB' uB' wB' vC uC wC vC' uC' wC' vD uD wD vD' uD' wD'
 
-variable {B : RingedSite.{uB, vB, wB}} {B' : RingedSite.{uB', vB', wB'}}
-  {C : RingedSite.{uC, vC, wC}} {C' : RingedSite.{uC', vC', wC'}}
-  {D : RingedSite.{uD, vD, wD}} {D' : RingedSite.{uD', vD', wD'}}
+variable {B : RingedTopos.{vB, uB, wB}} {B' : RingedTopos.{vB', uB', wB'}}
+  {C : RingedTopos.{vC, uC, wC}} {C' : RingedTopos.{vC', uC', wC'}}
+  {D : RingedTopos.{vD, uD, wD}} {D' : RingedTopos.{vD', uD', wD'}}
   [B.J.HasSheafCompose (forget RingCat.{wB})] [B'.J.HasSheafCompose (forget RingCat.{wB'})]
   [C.J.HasSheafCompose (forget RingCat.{wC})] [C'.J.HasSheafCompose (forget RingCat.{wC'})]
   [D.J.HasSheafCompose (forget RingCat.{wD})] [D'.J.HasSheafCompose (forget RingCat.{wD'})]
@@ -221,9 +221,9 @@ theorem baseChangeMap_vertical {DB DB' DC DC' DD DD' : Type*}
 
 section Paste
 
-variable {B : RingedSite.{uB, vB, wB}} {B' : RingedSite.{uB', vB', wB'}}
-  {C : RingedSite.{uC, vC, wC}} {C' : RingedSite.{uC', vC', wC'}}
-  {D : RingedSite.{uD, vD, wD}} {D' : RingedSite.{uD', vD', wD'}}
+variable {B : RingedTopos.{vB, uB, wB}} {B' : RingedTopos.{vB', uB', wB'}}
+  {C : RingedTopos.{vC, uC, wC}} {C' : RingedTopos.{vC', uC', wC'}}
+  {D : RingedTopos.{vD, uD, wD}} {D' : RingedTopos.{vD', uD', wD'}}
   [B.J.HasSheafCompose (forget RingCat.{wB})]
   [B'.J.HasSheafCompose (forget RingCat.{wB'})]
   [C.J.HasSheafCompose (forget RingCat.{wC})]
@@ -405,7 +405,7 @@ theorem derivedPullbackIsoOfTwoIso_pasteVertical_symm_hom_app
         (derivedPullbackIsoOfTwoIso (RingedToposHom.TwoIso.associator f' l g)).hom.app N ≫
         (derivedPullbackIsoOfTwoIso (sb.symm.whiskerLeft f')).hom.app N ≫
         (derivedPullbackIsoOfTwoIso (RingedToposHom.TwoIso.associator f' g' m)).inv.app N := by
-  change (derivedPullbackIsoOfTwoIso
+  show (derivedPullbackIsoOfTwoIso
     (RingedToposHom.TwoIso.pasteHorizontal sb.symm st.symm)).hom.app N = _
   rw [RingedToposHom.TwoIso.pasteHorizontal,
     derivedPullbackIsoOfTwoIso_trans, derivedPullbackIsoOfTwoIso_trans,

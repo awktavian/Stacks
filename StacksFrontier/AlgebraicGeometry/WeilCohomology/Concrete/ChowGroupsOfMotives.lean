@@ -187,13 +187,11 @@ theorem totalChowEquiv_totalPushforward (X Y : (SmoothProjectiveScheme k).FullSu
     totalChowEquiv Y (totalPushforward X Y a x) =
       (canonicalCorrespondenceCompositionData k).compLinear _ X Y (totalChowEquiv X x) a := by
   induction a using DirectSum.induction_on with
-  | zero =>
-    simp only [LinearMap.map_zero, LinearMap.zero_apply, LinearEquiv.map_zero]
+  | zero => simp
   | add a b ha hb => simp only [map_add, LinearMap.add_apply, ha, hb]
   | of r c =>
     induction x using DirectSum.induction_on with
-    | zero =>
-      simp only [LinearMap.map_zero, LinearMap.zero_apply, LinearEquiv.map_zero]
+    | zero => simp
     | add x y hx hy => simp only [map_add, LinearMap.add_apply, hx, hy]
     | of i α =>
       rw [totalPushforward_of_of, totalChowEquiv_of, totalChowEquiv_of,
@@ -301,7 +299,7 @@ def homPushforward {M N : ChowMotiveCat k} (f : M ⟶ N) (i : ℤ) :
       ring)).toLinearMap ∘ₗ
     pushforward k M.scheme.obj.hom N.scheme.obj.hom (canonicalDiagonalClassFamily k)
       (N.twist - M.twist) (i + M.twist)
-      (SmoothProjectiveCorr.toCorr M.scheme N.scheme _ (homEquiv M N f).val)
+      (SmoothProjectiveCorr.toCorr M.scheme N.scheme _ (homEquiv M N f).1)
 
 /-- Pushing a class forward along a correspondence `c` and reading it in the category of
 correspondences is composition with `c`. -/
@@ -348,7 +346,7 @@ theorem mem_chowGroup_iff (M : ChowMotiveCat k) (i : ℤ)
 theorem homPushforward_mem_chowGroup {M N : ChowMotiveCat k} (f : M ⟶ N) (i : ℤ)
     (α : CodimChow k M.scheme.obj.hom (i + M.twist)) :
     homPushforward f i α ∈ chowGroup N i := by
-  rw [mem_chowGroup_iff, toCorrFromPoint_homPushforward, Category.assoc, f.property.2.2]
+  rw [mem_chowGroup_iff, toCorrFromPoint_homPushforward, Category.assoc, f.2.2.2]
 
 /-- The map `c_* : CH^i(M) ⟶ CH^i(N)` induced by a morphism of motives `c : M ⟶ N`, the
 restriction of the pushforward `c_* : CH^{i+m}(X) ⊗ ℚ ⟶ CH^{i+n}(Y) ⊗ ℚ` along the underlying
@@ -368,7 +366,7 @@ theorem chowMap_apply_coe {M N : ChowMotiveCat k} (f : M ⟶ N) (i : ℤ) (α : 
 theorem chowMap_id (M : ChowMotiveCat k) (i : ℤ) (α : chowGroup M i) : chowMap (𝟙 M) i α = α := by
   refine Subtype.ext (toCorrFromPoint_injective (-i) M _ ?_)
   rw [chowMap_apply_coe, toCorrFromPoint_homPushforward]
-  exact (mem_chowGroup_iff M i α).1 α.property
+  exact (mem_chowGroup_iff M i α).1 α.2
 
 /-- The map induced on Chow groups by a composite of morphisms of motives is the composite of the
 induced maps. -/
@@ -411,7 +409,7 @@ private theorem mem_homSubmodule_tate_neg_iff (M : ChowMotiveCat k) (i : ℤ)
 theorem toCorrFromPoint_mem_homSubmodule (M : ChowMotiveCat k) (i : ℤ) (α : chowGroup M i) :
     toCorrFromPoint (-i) M (i + M.twist) α ∈ TwistedKaroubi.homSubmodule (tate k (-i)) M :=
   (mem_homSubmodule_tate_neg_iff M i _).2
-    ⟨toCorrFromPoint_mem_grade (-i) M _ _, (mem_chowGroup_iff M i α).1 α.property⟩
+    ⟨toCorrFromPoint_mem_grade (-i) M _ _, (mem_chowGroup_iff M i α).1 α.2⟩
 
 /-- The class `α ∈ CH^i(M)`, read as a morphism `𝟏(-i) ⟶ M`, i.e. as an element of the space
 `Hom_{M_k}(𝟏(-i), M)` of correspondences `Spec k ⟶ X` of degree `m - (-i)` fixed by the
@@ -443,7 +441,7 @@ theorem chowGroupToHom_bijective (M : ChowMotiveCat k) (i : ℤ) :
     Function.Bijective (chowGroupToHom M i) := by
   refine ⟨fun α β h ↦ Subtype.ext (toCorrFromPoint_injective (-i) M _
     (congrArg Subtype.val h)), fun f ↦ ?_⟩
-  obtain ⟨hf, hp⟩ := (mem_homSubmodule_tate_neg_iff M i f.val).1 f.property
+  obtain ⟨hf, hp⟩ := (mem_homSubmodule_tate_neg_iff M i f.1).1 f.2
   obtain ⟨α, hα⟩ := exists_toCorrFromPoint_eq (-i) M (i + M.twist) hf
   exact ⟨⟨α, (mem_chowGroup_iff M i α).2 (by rw [hα, hp])⟩, Subtype.ext hα⟩
 

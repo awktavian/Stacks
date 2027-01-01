@@ -21,7 +21,8 @@ open Stacks.SheafOfModules.Tensor (sheafTensor)
 
 universe u
 
-attribute [local implicit_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
+  Stacks.SheafOfModules.Tensor.ringSheaf
 
 namespace AlgebraicGeometry.SheafOfModules
 
@@ -248,7 +249,7 @@ lemma hodgeCohomologyIsoGradedPiece_inv_comp (a i : ℕ) :
           (DerivedCategory.Plus.Q.map (hodgeSinglePlusIso B D a).hom)) := by
   have e := (Stacks.DerivedIndexing.rightDerivedIso (sectionsFunctor X.carrier ⊤) i).hom.naturality
     (deRhamAbelianIntXIsoNat B D a).hom
-  change (((DerivedCategory.Plus.singleFunctorCompHomologyFunctorShiftIso
+  show (((DerivedCategory.Plus.singleFunctorCompHomologyFunctorShiftIso
       (sectionsFunctor X.carrier ⊤).rightDerivedFunctorPlus (i : ℤ)
       (a : ℤ)).app ((deRhamAbelianComplexInt B D).X (a : ℤ))).hom ≫
       ((Stacks.DerivedIndexing.rightDerivedIso (sectionsFunctor X.carrier ⊤) i).inv.app _ ≫

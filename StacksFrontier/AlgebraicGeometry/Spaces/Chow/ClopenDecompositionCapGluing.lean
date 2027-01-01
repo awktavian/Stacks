@@ -92,10 +92,10 @@ theorem coe_flatPullbackMap_flatPullbackMap_of_comp_eq (f : X ⟶ Y₁) (g : Y�
     (hm : k + (s : ℤ) = m) (hn : m + (r : ℤ) = n) (hn' : k + (t : ℤ) = n')
     (α : CycleGroup D sZ k) :
     (flatPullbackMap D sX hX sY₁ hY₁ f hf r hff hfr m n hn
-        (flatPullbackMap D sY₁ hY₁ sZ hZ g hg s hgf hgs k m hm α)).val =
-      (flatPullbackMap D sX hX sZ hZ h hh t hhf hht k n' hn' α).val := by
+        (flatPullbackMap D sY₁ hY₁ sZ hZ g hg s hgf hgs k m hm α)).1 =
+      (flatPullbackMap D sX hX sZ hZ h hh t hhf hht k n' hn' α).1 := by
   subst hm
-  have e := congrArg (fun φ => (φ α).val)
+  have e := congrArg (fun φ => (φ α).1)
     (flatPullbackMap_comp D sX hX sY₁ hY₁ sZ hZ f g hf hg r s hff hfr hgf hgs k n
       (by push_cast; omega))
   simp only [AddMonoidHom.comp_apply] at e
@@ -120,9 +120,9 @@ theorem coe_flatPullbackMap_flatPullbackMap_of_comp_eq_comp (f₁ : X ⟶ Y₁) 
     (hm₁ : k + (s₁ : ℤ) = m₁) (hn₁ : m₁ + (r₁ : ℤ) = n₁) (hm₂ : k + (s₂ : ℤ) = m₂)
     (hn₂ : m₂ + (r₂ : ℤ) = n₂) (α : CycleGroup D sZ k) :
     (flatPullbackMap D sX hX sY₁ hY₁ f₁ hf₁ r₁ hff₁ hfr₁ m₁ n₁ hn₁
-        (flatPullbackMap D sY₁ hY₁ sZ hZ g₁ hg₁ s₁ hgf₁ hgs₁ k m₁ hm₁ α)).val =
+        (flatPullbackMap D sY₁ hY₁ sZ hZ g₁ hg₁ s₁ hgf₁ hgs₁ k m₁ hm₁ α)).1 =
       (flatPullbackMap D sX hX sY₂ hY₂ f₂ hf₂ r₂ hff₂ hfr₂ m₂ n₂ hn₂
-        (flatPullbackMap D sY₂ hY₂ sZ hZ g₂ hg₂ s₂ hgf₂ hgs₂ k m₂ hm₂ α)).val := by
+        (flatPullbackMap D sY₂ hY₂ sZ hZ g₂ hg₂ s₂ hgf₂ hgs₂ k m₂ hm₂ α)).1 := by
   have hc := isFlat_and_hasRelativeDimension_comp D sX hX sY₁ hY₁ sZ hZ f₁ g₁ hf₁ hg₁ r₁ s₁
     hff₁ hfr₁ hgf₁ hgs₁
   rw [coe_flatPullbackMap_flatPullbackMap_of_comp_eq D sX hX sY₁ hY₁ sZ hZ f₁ g₁ (f₁ ≫ g₁) rfl
@@ -313,8 +313,8 @@ theorem sectionGysinChowGroupMap_flatPullbackChowMapCanonical_of_eq (k n : ℤ)
         (flatPullbackChowMapCanonical.{u + 1} D p' hp' p hp f.hom hfbase r hflat hr (k + 1)
           (n + 1) hn₁ β) =
       flatPullbackChowMapCanonical.{u + 1} D
-        ((pullbackSectionVanishingLocus D p hp p' hp' f L s).val.ι ≫ p')
-        (isGood_vanishingLocus D p' hp' _ _) ((vanishingLocus D p hp L s).val.ι ≫ p)
+        ((pullbackSectionVanishingLocus D p hp p' hp' f L s).1.ι ≫ p')
+        (isGood_vanishingLocus D p' hp' _ _) ((vanishingLocus D p hp L s).1.ι ≫ p)
         (isGood_vanishingLocus D p hp L s) (pullbackVanishingLocusProjection D p hp p' hp' f L s hL)
         (pullbackVanishingLocusProjection_comp_structure D p hp p' hp' f L s hL hfbase) r
         (isFlat_and_hasRelativeDimension_pullbackVanishingLocusProjection D p hp p' hp' f L s
@@ -346,13 +346,13 @@ abbrev pieceInclusion :
 /-- **The piece `Z(t)_i` of the vanishing locus is the vanishing locus `Z(t|_{Y_i})` of the
 restricted section**: both are fibre products of `Z(t) ⟶ Y ⟵ Y_i`. -/
 def pieceVanishingLocusIso :
-    ((V i).preimage ((vanishingLocus D (g ≫ sX) hY M t).val.ι ≫ g)).toFunctor ≅
+    ((V i).preimage ((vanishingLocus D (g ≫ sX) hY M t).1.ι ≫ g)).toFunctor ≅
       (vanishingLocus D ((V i).fromPreimage g ≫ (V i).ι ≫ sX) ((hV.preimage g hY).isGoodPiece i)
         (pullbackSheaf D (g ≫ sX) hY ((V i).fromPreimage g ≫ (V i).ι ≫ sX)
           ((hV.preimage g hY).isGoodPiece i) (pieceInclusion hV g hY i) M)
         (pullbackGlobalSection D (g ≫ sX) hY ((V i).fromPreimage g ≫ (V i).ι ≫ sX)
-          ((hV.preimage g hY).isGoodPiece i) (pieceInclusion hV g hY i) M t)).val.toFunctor :=
-  (Subfunctor.isPullback_preimage (vanishingLocus D (g ≫ sX) hY M t).val.ι
+          ((hV.preimage g hY).isGoodPiece i) (pieceInclusion hV g hY i) M t)).1.toFunctor :=
+  (Subfunctor.isPullback_preimage (vanishingLocus D (g ≫ sX) hY M t).1.ι
     ((V i).preimage g)).flip.isoIsPullback _ _
     (isPullback_pullbackVanishingLocusProjection D (g ≫ sX) hY
       ((V i).fromPreimage g ≫ (V i).ι ≫ sX) ((hV.preimage g hY).isGoodPiece i)
@@ -364,7 +364,7 @@ theorem pieceVanishingLocusIso_hom_projection :
     (pieceVanishingLocusIso hV g hY M t hM i).hom ≫
         pullbackVanishingLocusProjection D (g ≫ sX) hY ((V i).fromPreimage g ≫ (V i).ι ≫ sX)
           ((hV.preimage g hY).isGoodPiece i) (pieceInclusion hV g hY i) M t hM =
-      ((V i).preimage ((vanishingLocus D (g ≫ sX) hY M t).val.ι ≫ g)).ι :=
+      ((V i).preimage ((vanishingLocus D (g ≫ sX) hY M t).1.ι ≫ g)).ι :=
   IsPullback.isoIsPullback_hom_fst _ _ _ _
 
 /-- The comparison isomorphism followed by the inclusion `Z(t|_{Y_i}) ⟶ Y_i` is the inclusion
@@ -375,8 +375,8 @@ theorem pieceVanishingLocusIso_hom_ι :
           (pullbackSheaf D (g ≫ sX) hY ((V i).fromPreimage g ≫ (V i).ι ≫ sX)
             ((hV.preimage g hY).isGoodPiece i) (pieceInclusion hV g hY i) M)
           (pullbackGlobalSection D (g ≫ sX) hY ((V i).fromPreimage g ≫ (V i).ι ≫ sX)
-            ((hV.preimage g hY).isGoodPiece i) (pieceInclusion hV g hY i) M t)).val.ι =
-      ((V i).preimage g).fromPreimage (vanishingLocus D (g ≫ sX) hY M t).val.ι :=
+            ((hV.preimage g hY).isGoodPiece i) (pieceInclusion hV g hY i) M t)).1.ι =
+      ((V i).preimage g).fromPreimage (vanishingLocus D (g ≫ sX) hY M t).1.ι :=
   IsPullback.isoIsPullback_hom_snd _ _ _ _
 
 /-- As a test space over `X_i`, the piece `Z(t)_i` is `Z(t|_{Y_i})` along the comparison
@@ -387,9 +387,9 @@ theorem pieceVanishingLocusIso_hom_comp_fromPreimage :
           (pullbackSheaf D (g ≫ sX) hY ((V i).fromPreimage g ≫ (V i).ι ≫ sX)
             ((hV.preimage g hY).isGoodPiece i) (pieceInclusion hV g hY i) M)
           (pullbackGlobalSection D (g ≫ sX) hY ((V i).fromPreimage g ≫ (V i).ι ≫ sX)
-            ((hV.preimage g hY).isGoodPiece i) (pieceInclusion hV g hY i) M t)).val.ι ≫
+            ((hV.preimage g hY).isGoodPiece i) (pieceInclusion hV g hY i) M t)).1.ι ≫
         (V i).fromPreimage g) =
-      (V i).fromPreimage ((vanishingLocus D (g ≫ sX) hY M t).val.ι ≫ g) := by
+      (V i).fromPreimage ((vanishingLocus D (g ≫ sX) hY M t).1.ι ≫ g) := by
   rw [← Category.assoc, pieceVanishingLocusIso_hom_ι]
   rfl
 
@@ -400,9 +400,9 @@ theorem pieceVanishingLocusIso_hom_comp_structure :
           (pullbackSheaf D (g ≫ sX) hY ((V i).fromPreimage g ≫ (V i).ι ≫ sX)
             ((hV.preimage g hY).isGoodPiece i) (pieceInclusion hV g hY i) M)
           (pullbackGlobalSection D (g ≫ sX) hY ((V i).fromPreimage g ≫ (V i).ι ≫ sX)
-            ((hV.preimage g hY).isGoodPiece i) (pieceInclusion hV g hY i) M t)).val.ι ≫
+            ((hV.preimage g hY).isGoodPiece i) (pieceInclusion hV g hY i) M t)).1.ι ≫
         (V i).fromPreimage g ≫ (V i).ι ≫ sX) =
-      (V i).fromPreimage ((vanishingLocus D (g ≫ sX) hY M t).val.ι ≫ g) ≫ (V i).ι ≫ sX := by
+      (V i).fromPreimage ((vanishingLocus D (g ≫ sX) hY M t).1.ι ≫ g) ≫ (V i).ι ≫ sX := by
   rw [← Category.assoc, ← Category.assoc, pieceVanishingLocusIso_hom_ι]
   rfl
 
@@ -414,9 +414,9 @@ theorem pieceVanishingLocusIso_hom_comp_fromPreimage_comp :
           (pullbackSheaf D (g ≫ sX) hY ((V i).fromPreimage g ≫ (V i).ι ≫ sX)
             ((hV.preimage g hY).isGoodPiece i) (pieceInclusion hV g hY i) M)
           (pullbackGlobalSection D (g ≫ sX) hY ((V i).fromPreimage g ≫ (V i).ι ≫ sX)
-            ((hV.preimage g hY).isGoodPiece i) (pieceInclusion hV g hY i) M t)).val.ι ≫
+            ((hV.preimage g hY).isGoodPiece i) (pieceInclusion hV g hY i) M t)).1.ι ≫
         (V i).fromPreimage g) ≫ (V i).ι ≫ sX) =
-      (V i).fromPreimage ((vanishingLocus D (g ≫ sX) hY M t).val.ι ≫ g) ≫ (V i).ι ≫ sX := by
+      (V i).fromPreimage ((vanishingLocus D (g ≫ sX) hY M t).1.ι ≫ g) ≫ (V i).ι ≫ sX := by
   rw [← Category.assoc, pieceVanishingLocusIso_hom_comp_fromPreimage]
 
 /-- The comparison isomorphism is flat of relative dimension `0`. -/
@@ -437,18 +437,18 @@ Gysin map of the restricted section applied to `β|_{Y_i}`. -/
 theorem chowGroupCanonicalPieceRestrict_sectionGysinChowGroupMap (k : ℤ)
     (β : chowGroupCanonical.{u + 1} D (g ≫ sX) hY (k + 1)) :
     chowGroupCanonicalPieceRestrict
-        (hV.preimage ((vanishingLocus D (g ≫ sX) hY M t).val.ι ≫ g)
+        (hV.preimage ((vanishingLocus D (g ≫ sX) hY M t).1.ι ≫ g)
           (isGood_vanishingLocus_comp D sX g hY M t)) i k
         (sectionGysinChowGroupMap D (g ≫ sX) hY M t hM k β) =
       flatPullbackChowMapCanonical.{u + 1} D
-        ((V i).fromPreimage ((vanishingLocus D (g ≫ sX) hY M t).val.ι ≫ g) ≫ (V i).ι ≫ sX)
-        ((hV.preimage ((vanishingLocus D (g ≫ sX) hY M t).val.ι ≫ g)
+        ((V i).fromPreimage ((vanishingLocus D (g ≫ sX) hY M t).1.ι ≫ g) ≫ (V i).ι ≫ sX)
+        ((hV.preimage ((vanishingLocus D (g ≫ sX) hY M t).1.ι ≫ g)
           (isGood_vanishingLocus_comp D sX g hY M t)).isGoodPiece i)
         ((vanishingLocus D ((V i).fromPreimage g ≫ (V i).ι ≫ sX) ((hV.preimage g hY).isGoodPiece i)
           (pullbackSheaf D (g ≫ sX) hY ((V i).fromPreimage g ≫ (V i).ι ≫ sX)
             ((hV.preimage g hY).isGoodPiece i) (pieceInclusion hV g hY i) M)
           (pullbackGlobalSection D (g ≫ sX) hY ((V i).fromPreimage g ≫ (V i).ι ≫ sX)
-            ((hV.preimage g hY).isGoodPiece i) (pieceInclusion hV g hY i) M t)).val.ι ≫
+            ((hV.preimage g hY).isGoodPiece i) (pieceInclusion hV g hY i) M t)).1.ι ≫
           (V i).fromPreimage g ≫ (V i).ι ≫ sX)
         (isGood_vanishingLocus D ((V i).fromPreimage g ≫ (V i).ι ≫ sX)
           ((hV.preimage g hY).isGoodPiece i)
@@ -486,7 +486,7 @@ theorem chowGroupCanonicalPieceRestrict_sectionGysinChowGroupMap (k : ℤ)
     ((V i).fromPreimage g ≫ (V i).ι ≫ sX) ((hV.preimage g hY).isGoodPiece i)
     (pieceInclusion hV g hY i) M t rfl 0 hι.1 hι.2 hM
   have hpι := isFlat_and_hasRelativeDimension_zero_ι
-    (hV.preimage ((vanishingLocus D (g ≫ sX) hY M t).val.ι ≫ g)
+    (hV.preimage ((vanishingLocus D (g ≫ sX) hY M t).1.ι ≫ g)
       (isGood_vanishingLocus_comp D sX g hY M t)) i
   exact congrArg (chowClassCanonical.{u + 1} D _ _ k) (Subtype.ext
     (coe_flatPullbackMap_flatPullbackMap_of_comp_eq D _ _ _ _ _ _
@@ -517,7 +517,7 @@ def clopenGluedCap {Y : D.Ambient} (g : Y ⟶ X) (hY : D.IsGood (g ≫ sX)) (k :
     chowGroupCanonical.{u + 1} D (g ≫ sX) hY k →+
       chowGroupCanonical.{u + 1} D (g ≫ sX) hY (k - p) :=
   (chowGroupCanonicalDecompositionEquiv (hV.preimage g hY) (k - p)).symm.toAddMonoidHom.comp
-    ((AddMonoidHom.pi fun i =>
+    ((Pi.addMonoidHom fun i =>
       (c i ((V i).fromPreimage g) ((hV.preimage g hY).isGoodPiece i) k).comp
         (Pi.evalAddMonoidHom _ i)).comp
       (chowGroupCanonicalDecompositionEquiv (hV.preimage g hY) k).toAddMonoidHom)
@@ -528,7 +528,7 @@ theorem chowGroupCanonicalPieceRestrict_clopenGluedCap {Y : D.Ambient} (g : Y �
     chowGroupCanonicalPieceRestrict (hV.preimage g hY) i (k - p) (clopenGluedCap hV p c g hY k α) =
       c i ((V i).fromPreimage g) ((hV.preimage g hY).isGoodPiece i) k
         (chowGroupCanonicalPieceRestrict (hV.preimage g hY) i k α) := by
-  change chowGroupCanonicalDecompositionEquiv (hV.preimage g hY) (k - p)
+  show chowGroupCanonicalDecompositionEquiv (hV.preimage g hY) (k - p)
     ((chowGroupCanonicalDecompositionEquiv (hV.preimage g hY) (k - p)).symm _) i = _
   rw [AddEquiv.apply_symm_apply]
   rfl
@@ -615,7 +615,7 @@ theorem clopenGluedCap_sectionGysinChowGroupMap
       (hY : D.IsGood (g ≫ (V i).ι ≫ sX)) (M : Modules.{u, u} D.site D.base D.base_mem Y hY.1)
       (t : M.sections) (hM : IsInvertibleSheaf D (g ≫ (V i).ι ≫ sX) hY M) (k : ℤ)
       (α : chowGroupCanonical.{u + 1} D (g ≫ (V i).ι ≫ sX) hY (k + 1)),
-      c i ((vanishingLocus D (g ≫ (V i).ι ≫ sX) hY M t).val.ι ≫ g)
+      c i ((vanishingLocus D (g ≫ (V i).ι ≫ sX) hY M t).1.ι ≫ g)
           (isGood_vanishingLocus_comp D ((V i).ι ≫ sX) g hY M t) k
           (sectionGysinChowGroupMap D (g ≫ (V i).ι ≫ sX) hY M t hM k α) =
         sectionGysinChowGroupMap D (g ≫ (V i).ι ≫ sX) hY M t hM (k - p)
@@ -624,7 +624,7 @@ theorem clopenGluedCap_sectionGysinChowGroupMap
     (M : Modules.{u, u} D.site D.base D.base_mem Y hY.1) (t : M.sections)
     (hM : IsInvertibleSheaf D (g ≫ sX) hY M) (k : ℤ)
     (α : chowGroupCanonical.{u + 1} D (g ≫ sX) hY (k + 1)) :
-    clopenGluedCap hV p c ((vanishingLocus D (g ≫ sX) hY M t).val.ι ≫ g)
+    clopenGluedCap hV p c ((vanishingLocus D (g ≫ sX) hY M t).1.ι ≫ g)
         (isGood_vanishingLocus_comp D sX g hY M t) k
         (sectionGysinChowGroupMap D (g ≫ sX) hY M t hM k α) =
       sectionGysinChowGroupMap D (g ≫ sX) hY M t hM (k - p)
@@ -640,8 +640,8 @@ theorem clopenGluedCap_sectionGysinChowGroupMap
   have e1 := cap_flatPullbackChowMapCanonical_of_comp_eq D ((V i).ι ≫ sX) p (c i) (hflat i)
     _ (isGood_vanishingLocus_comp D ((V i).ι ≫ sX) ((V i).fromPreimage g)
       ((hV.preimage g hY).isGoodPiece i) _ _)
-    ((V i).fromPreimage ((vanishingLocus D (g ≫ sX) hY M t).val.ι ≫ g))
-    ((hV.preimage ((vanishingLocus D (g ≫ sX) hY M t).val.ι ≫ g)
+    ((V i).fromPreimage ((vanishingLocus D (g ≫ sX) hY M t).1.ι ≫ g))
+    ((hV.preimage ((vanishingLocus D (g ≫ sX) hY M t).1.ι ≫ g)
       (isGood_vanishingLocus_comp D sX g hY M t)).isGoodPiece i)
     (pieceVanishingLocusIso hV g hY M t hM i).hom
     (pieceVanishingLocusIso_hom_comp_fromPreimage hV g hY M t hM i)

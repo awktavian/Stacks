@@ -442,7 +442,7 @@ theorem Scheme.genericExtensionHom_preimage_eq_top (U : S.Opens) [Nonempty U] :
   have hη : genericPoint S ∈ U :=
     ((genericPoint_spec S).mem_open_set_iff U.isOpen).mpr (by simpa using ‹Nonempty U›)
   refine top_le_iff.mp fun y _ ↦ ?_
-  change S.fromSpecStalk (genericPoint S) _ ∈ U
+  show S.fromSpecStalk (genericPoint S) _ ∈ U
   exact (show _ ⤳ genericPoint S from Scheme.range_fromSpecStalk.subset ⟨_, rfl⟩).mem_open
     U.isOpen hη
 
@@ -713,8 +713,8 @@ theorem exists_finiteExtension_smoothAt_normalization_of_forall_affine
   have := isLocallyNoetherian_of_isRegular hR
   -- a finite cover of the image of `X` by affine opens with Nagata rings of sections
   choose V₀ hxV hVN using hN
-  set V : S → S.Opens := fun x ↦ (V₀ x).val with hVdef
-  have hVa : ∀ x, IsAffineOpen (V x) := fun x ↦ (V₀ x).property
+  set V : S → S.Opens := fun x ↦ (V₀ x).1 with hVdef
+  have hVa : ∀ x, IsAffineOpen (V x) := fun x ↦ (V₀ x).2
   obtain ⟨t, ht⟩ := (isCompact_range f.continuous).elim_finite_subcover
     (fun x ↦ (V x : Set S)) (fun x ↦ (V x).isOpen)
     (fun s _ ↦ Set.mem_iUnion.mpr ⟨s, hxV s⟩)
@@ -751,7 +751,7 @@ theorem exists_finiteExtension_smoothAt_normalization_of_forall_affine
       have := hded x
       have : IsDedekindDomain ↥(integralClosure Γ(S, V x) E) :=
         isDedekindDomain_integralClosure_of_isNagataRing S.functionField E (hVN x)
-      change IsLocallyNoetherian (Spec (.of ↥(integralClosure Γ(S, V x) E)))
+      show IsLocallyNoetherian (Spec (.of ↥(integralClosure Γ(S, V x) E)))
       infer_instance
   have : IsLocallyNoetherian
       (pullback f (S.genericExtensionHom E).fromNormalization : Scheme.{u}) :=

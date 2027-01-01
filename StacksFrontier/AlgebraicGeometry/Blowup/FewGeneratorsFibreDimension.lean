@@ -78,8 +78,7 @@ private theorem ringKrullDim_fiber_le_natCard_of_adjoin {A B σ : Type*} [CommRi
         ringKrullDim_le_of_surjective _ hsurj
     _ = (Nat.card σ : WithBot ℕ∞) := by
         rw [MvPolynomial.ringKrullDim_of_isNoetherianRing, ringKrullDim_eq_zero_of_field,
-          zero_add, ENat.card_eq_coe_natCard σ]
-        rfl
+          zero_add]
 
 /-- The fraction `aⱼ / aᵢ` as an element of the affine blowup algebra `R[K/aᵢ]`, for
 `K = (a₀, …, a_n)`. -/
@@ -98,7 +97,7 @@ private theorem adjoin_range_spanFraction_succAbove {R : Type*} [CommRing R] {n 
   rw [AlgHom.map_adjoin, Algebra.map_top, Subalgebra.range_val, ← Set.range_comp]
   refine le_antisymm (Algebra.adjoin_le ?_) (Algebra.adjoin_le ?_)
   · rintro _ ⟨j, rfl⟩
-    exact (spanFraction a i (i.succAbove j)).property
+    exact (spanFraction a i (i.succAbove j)).2
   · rintro _ ⟨x, hx, rfl⟩
     induction hx using Submodule.span_induction with
     | mem x hx =>
@@ -111,15 +110,15 @@ private theorem adjoin_range_spanFraction_succAbove {R : Type*} [CommRing R] {n 
         exact Subalgebra.one_mem _
       · exact Algebra.subset_adjoin ⟨j, rfl⟩
     | zero =>
-      change Localization.mk 0 _ ∈ _
+      show Localization.mk 0 _ ∈ _
       rw [Localization.mk_zero]
       exact Subalgebra.zero_mem _
     | add x y _ _ hx hy =>
-      change Localization.mk (x + y) _ ∈ _
+      show Localization.mk (x + y) _ ∈ _
       rw [← Localization.add_mk_self]
       exact Subalgebra.add_mem _ hx hy
     | smul r x _ hx =>
-      change Localization.mk (r • x) _ ∈ _
+      show Localization.mk (r • x) _ ∈ _
       rw [← Localization.smul_mk]
       exact Subalgebra.smul_mem _ hx r
 
@@ -134,20 +133,20 @@ private theorem topologicalKrullDim_fiber_le_of_iSup_opensRange {X S : Scheme.{u
   rw [IsHomeomorph.topologicalKrullDim_eq _ (f.fiberHomeo y).isHomeomorph,
     topologicalKrullDim_eq_iSup_localKrullDim]
   refine iSup_le fun x => ?_
-  obtain ⟨i, hi⟩ : ∃ i, x.val ∈ (c i).opensRange := by
-    have hx : x.val ∈ (⨆ i, (c i).opensRange) := by rw [hc]; trivial
+  obtain ⟨i, hi⟩ : ∃ i, x.1 ∈ (c i).opensRange := by
+    have hx : x.1 ∈ (⨆ i, (c i).opensRange) := by rw [hc]; trivial
     simpa only [TopologicalSpace.Opens.mem_iSup] using hx
   rw [← SetLike.mem_coe, Scheme.Hom.coe_opensRange] at hi
   let W : Set (f ⁻¹' {y}) := Subtype.val ⁻¹' Set.range (c i)
   have hW : IsOpen W := (c i).isOpenEmbedding.isOpen_range.preimage continuous_subtype_val
   let Q : Set (Y i) := (c i ≫ f) ⁻¹' {y}
-  let r : W → (c i '' Q) := fun w => ⟨w.val.val, by
-    obtain ⟨q, hq⟩ := w.property
+  let r : W → (c i '' Q) := fun w => ⟨w.1.1, by
+    obtain ⟨q, hq⟩ := w.2
     refine ⟨q, ?_, hq⟩
-    change (c i ≫ f) q ∈ ({y} : Set S)
+    show (c i ≫ f) q ∈ ({y} : Set S)
     rw [Scheme.Hom.comp_apply, hq]
-    exact w.val.property⟩
-  have hval : IsInducing (fun w : W => (w.val.val : X)) :=
+    exact w.1.2⟩
+  have hval : IsInducing (fun w : W => (w.1.1 : X)) :=
     IsInducing.subtypeVal.comp IsInducing.subtypeVal
   calc localKrullDim (f ⁻¹' {y}) x
       ≤ topologicalKrullDim W := iInf_le_of_le W (iInf_le_of_le hW (iInf_le _ hi))
@@ -175,7 +174,7 @@ theorem topologicalKrullDim_fiber_blowUpToBase_lt_of_eq_span (R : Type u) [CommR
   set J := Stacks.LocalCohomology.specIdealSheaf R (Ideal.span (Set.range g))
   let U : (Spec (CommRingCat.of R)).affineOpens := ⟨⊤, isAffineOpen_top _⟩
   let φ := (Scheme.ΓSpecIso (CommRingCat.of R)).inv.hom
-  let a : Fin d → Γ(Spec (CommRingCat.of R), U.val) := fun i => φ (g i)
+  let a : Fin d → Γ(Spec (CommRingCat.of R), U.1) := fun i => φ (g i)
   have hJ : J.ideal U = Ideal.span (Set.range a) := by
     have h1 : J.ideal U = (Ideal.span (Set.range g)).map φ :=
       Scheme.IdealSheafData.equivOfIsAffine.apply_symm_apply _
@@ -199,10 +198,10 @@ theorem topologicalKrullDim_fiber_blowUpToBase_lt_of_eq_span (R : Type u) [CommR
       trivial
     rw [← topologicalKrullDim_fiber_eq_of_square _ _ (Homeomorph.refl _) e
       e.isOpenEmbedding.injective (fun x => Scheme.Hom.comp_apply _ _ x) y']
-    refine (topologicalKrullDim_fiber_specMap_eq Γ(Spec (CommRingCat.of R), U.val)
+    refine (topologicalKrullDim_fiber_specMap_eq Γ(Spec (CommRingCat.of R), U.1)
       (affineBlowup (J.ideal U) (a i)) y').trans_le ?_
     have : y'.asIdeal.IsPrime := y'.isPrime
-    have key : ∀ K : Ideal Γ(Spec (CommRingCat.of R), U.val), K = Ideal.span (Set.range a) →
+    have key : ∀ K : Ideal Γ(Spec (CommRingCat.of R), U.1), K = Ideal.span (Set.range a) →
         ringKrullDim (y'.asIdeal.Fiber (affineBlowup K (a i))) ≤ (n : WithBot ℕ∞) := by
       rintro K rfl
       simpa only [Nat.card_eq_fintype_card, Fintype.card_fin] using

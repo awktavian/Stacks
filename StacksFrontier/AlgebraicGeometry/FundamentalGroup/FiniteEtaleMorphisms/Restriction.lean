@@ -67,11 +67,11 @@ private theorem exists_preimage_sameComponent
     exact hs.1.subset_connectedComponent hs.2 hys
   let q : p ⁻¹' V → V := V.restrictPreimage p
   have hqfiber (v : V) : (q ⁻¹' {v}).Finite := by
-    let : Finite (p ⁻¹' {v.val}) := hp_fiber v.val
+    let : Finite (p ⁻¹' {v.1}) := hp_fiber v.1
     exact Finite.of_injective (fun w : q ⁻¹' {v} =>
-      (⟨w.val.val, by simpa [q, Set.restrictPreimage] using congrArg Subtype.val w.property⟩ :
-        p ⁻¹' {v.val})) fun _ _ h =>
-      Subtype.ext (Subtype.ext (congrArg (fun t : p ⁻¹' {v.val} => t.val) h))
+      (⟨w.1.1, by simpa [q, Set.restrictPreimage] using congrArg Subtype.val w.2⟩ :
+        p ⁻¹' {v.1})) fun _ _ h =>
+      Subtype.ext (Subtype.ext (congrArg (fun t : p ⁻¹' {v.1} => t.1) h))
   let : Nonempty V := ⟨⟨p z, hzV⟩⟩
   let : Nonempty (p ⁻¹' V) := ⟨⟨z, hzV⟩⟩
   have hsurj := connectedComponent_clopen_and_image_eq_univ q
@@ -82,8 +82,8 @@ private theorem exists_preimage_sameComponent
   have hy_image : (⟨y, hyV⟩ : V) ∈ q '' connectedComponent ⟨z, hzV⟩ := by
     rw [hsurj.2.2.2.2.2]; simp
   obtain ⟨w, hw, hwy⟩ := hy_image
-  refine ⟨w.val, congrArg Subtype.val hwy, ?_⟩
-  let i : p ⁻¹' V → U := fun t => t.val
+  refine ⟨w.1, congrArg Subtype.val hwy, ?_⟩
+  let i : p ⁻¹' V → U := fun t => t.1
   have hconn : IsConnected (Subtype.val '' connectedComponent (⟨z, hzV⟩ : p ⁻¹' V)) :=
     isConnected_connectedComponent.image (f := i) continuous_subtype_val.continuousOn
   have hzimg : z ∈ Subtype.val '' connectedComponent (⟨z, hzV⟩ : p ⁻¹' V) :=

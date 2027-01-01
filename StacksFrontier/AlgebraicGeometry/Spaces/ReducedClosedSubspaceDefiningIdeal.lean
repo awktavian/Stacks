@@ -109,17 +109,17 @@ theorem comap_atlasVanishingIdeal
     (atlasVanishingIdeal B S hS φ T hT).comap
         ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map m)) =
       Scheme.IdealSheafData.vanishingIdeal
-        (⟨atlasPointSet B S hS A.obj.hom T,
-          isClosed_atlasPointSet B S hS A.obj.hom T hT⟩ : Closeds _) := by
+        (⟨atlasPointSet B S hS A.1.hom T,
+          isClosed_atlasPointSet B S hS A.1.hom T hT⟩ : Closeds _) := by
   have _he := etale_toScheme_toOver_map B S hS X.obj m
   refine Scheme.IdealSheafData.comap_vanishingIdeal_of_etale _ _ _ ?_
   ext x
-  change x ∈ atlasPointSet B S hS A.obj.hom T ↔
+  show x ∈ atlasPointSet B S hS A.1.hom T ↔
     ((BigFppfOver.toScheme B S hS).map
       ((SmallEtale.toOver B S hS X.obj).map m)).base x ∈ atlasPointSet B S hS φ T
   rw [mem_atlasPointSet_map_iff B S hS ((SmallEtale.toOver B S hS X.obj).map m) φ T x,
     mem_atlasPointSet_iff]
-  exact Iff.of_eq (congrArg (fun ψ => pointsMap B S hS _ ψ _ ∈ T) (CostructuredArrow.w m.hom).symm)
+  exact Iff.of_eq (congrArg (fun ψ => pointsMap B S hS _ ψ _ ∈ T) (CostructuredArrow.w m.1).symm)
 
 /-- The part of a chart lying over a union of two sets of points is the union of the two parts. -/
 theorem atlasPointSet_union (ψ : yoneda.obj U ⟶ X.obj) (T₀ T₁ : Set (points B S hS X.obj)) :
@@ -160,8 +160,8 @@ theorem definingIdealAt_reducedClosedSubspaceOfChart
     (m : A ⟶ (⟨CostructuredArrow.mk φ, he⟩ : SmallEtale B S hS X.obj)) :
     definingIdealAt B S hS X ⟨reducedClosedSubspaceOfChart B S hS φ T hT, hZ⟩ (op A) =
       RingHom.ker ((Scheme.IdealSheafData.vanishingIdeal
-        (⟨atlasPointSet B S hS A.obj.hom T,
-          isClosed_atlasPointSet B S hS A.obj.hom T hT⟩ : Closeds _)).subschemeι.appTop).hom := by
+        (⟨atlasPointSet B S hS A.1.hom T,
+          isClosed_atlasPointSet B S hS A.1.hom T hT⟩ : Closeds _)).subschemeι.appTop).hom := by
   rw [← comap_atlasVanishingIdeal B S hS X he T hT A m]
   exact definingIdealAt_invariantSubspace_subschemeι B S hS X hs he
     (atlasVanishingIdeal B S hS φ T hT)
@@ -185,8 +185,8 @@ theorem definingIdealAt_reducedClosedSubspaceOfChart_eq_ideal
     (m : A ⟶ (⟨CostructuredArrow.mk φ, he⟩ : SmallEtale B S hS X.obj)) :
     definingIdealAt B S hS X ⟨reducedClosedSubspaceOfChart B S hS φ T hT, hZ⟩ (op A) =
       (Scheme.IdealSheafData.vanishingIdeal
-        (⟨atlasPointSet B S hS A.obj.hom T,
-          isClosed_atlasPointSet B S hS A.obj.hom T hT⟩ : Closeds _)).ideal
+        (⟨atlasPointSet B S hS A.1.hom T,
+          isClosed_atlasPointSet B S hS A.1.hom T hT⟩ : Closeds _)).ideal
             ⟨⊤, @isAffineOpen_top _ hA⟩ := by
   rw [definingIdealAt_reducedClosedSubspaceOfChart B S hS X hs he T hT hZ A m]
   exact Scheme.IdealSheafData.ker_subschemeι_app _ ⟨⊤, @isAffineOpen_top _ hA⟩
@@ -212,10 +212,10 @@ theorem definingIdealSheaf_reducedClosedSubspaceOfChart_inf
       definingIdealSheaf B S hS X
         ⟨reducedClosedSubspaceOfChart B S hS φ (T₀ ∪ T₁) (hT₀.union hT₁), hZ⟩ := by
   refine structureSubmodule_ext_of_forall_isAffine_hom B S hS X
-    (⟨CostructuredArrow.mk φ, he⟩ : SmallEtale B S hS X.obj)
-    ((presheafSurjective_iff_isSurjective_yoneda B S hS X.obj X.property U φ).1 hs) _ _
+    (⟨CostructuredArrow.mk φ, he⟩ : SmallEtale B S hS X.1)
+    ((presheafSurjective_iff_isSurjective_yoneda B S hS X.1 X.2 U φ).1 hs) _ _
     fun A hA m => ?_
-  change definingIdealAt B S hS X ⟨reducedClosedSubspaceOfChart B S hS φ T₀ hT₀, hZ₀⟩ (op A) ⊓
+  show definingIdealAt B S hS X ⟨reducedClosedSubspaceOfChart B S hS φ T₀ hT₀, hZ₀⟩ (op A) ⊓
       definingIdealAt B S hS X ⟨reducedClosedSubspaceOfChart B S hS φ T₁ hT₁, hZ₁⟩ (op A) =
     definingIdealAt B S hS X
       ⟨reducedClosedSubspaceOfChart B S hS φ (T₀ ∪ T₁) (hT₀.union hT₁), hZ⟩ (op A)
@@ -223,13 +223,13 @@ theorem definingIdealSheaf_reducedClosedSubspaceOfChart_inf
     definingIdealAt_reducedClosedSubspaceOfChart_eq_ideal B S hS X hs he T₁ hT₁ hZ₁ A hA m,
     definingIdealAt_reducedClosedSubspaceOfChart_eq_ideal B S hS X hs he (T₀ ∪ T₁)
       (hT₀.union hT₁) hZ A hA m,
-    show (⟨atlasPointSet B S hS A.obj.hom (T₀ ∪ T₁),
-          isClosed_atlasPointSet B S hS A.obj.hom (T₀ ∪ T₁) (hT₀.union hT₁)⟩ : Closeds _) =
-        (⟨atlasPointSet B S hS A.obj.hom T₀,
-            isClosed_atlasPointSet B S hS A.obj.hom T₀ hT₀⟩ : Closeds _) ⊔
-          ⟨atlasPointSet B S hS A.obj.hom T₁,
-            isClosed_atlasPointSet B S hS A.obj.hom T₁ hT₁⟩ from
-      Closeds.ext (atlasPointSet_union B S hS X A.obj.hom T₀ T₁),
+    show (⟨atlasPointSet B S hS A.1.hom (T₀ ∪ T₁),
+          isClosed_atlasPointSet B S hS A.1.hom (T₀ ∪ T₁) (hT₀.union hT₁)⟩ : Closeds _) =
+        (⟨atlasPointSet B S hS A.1.hom T₀,
+            isClosed_atlasPointSet B S hS A.1.hom T₀ hT₀⟩ : Closeds _) ⊔
+          ⟨atlasPointSet B S hS A.1.hom T₁,
+            isClosed_atlasPointSet B S hS A.1.hom T₁ hT₁⟩ from
+      Closeds.ext (atlasPointSet_union B S hS X A.1.hom T₀ T₁),
     Scheme.IdealSheafData.vanishingIdeal_sup, Scheme.IdealSheafData.ideal_inf]
   rfl
 
@@ -256,16 +256,16 @@ theorem sup_definingIdealAt_reducedClosedSubspaceOfChart_of_disjoint
   rw [definingIdealAt_reducedClosedSubspaceOfChart_eq_ideal B S hS X hs he T₀ hT₀ hZ₀ A hA m,
     definingIdealAt_reducedClosedSubspaceOfChart_eq_ideal B S hS X hs he T₁ hT₁ hZ₁ A hA m]
   have hsup : Scheme.IdealSheafData.vanishingIdeal
-        (⟨atlasPointSet B S hS A.obj.hom T₀,
-          isClosed_atlasPointSet B S hS A.obj.hom T₀ hT₀⟩ : Closeds _) ⊔
+        (⟨atlasPointSet B S hS A.1.hom T₀,
+          isClosed_atlasPointSet B S hS A.1.hom T₀ hT₀⟩ : Closeds _) ⊔
       Scheme.IdealSheafData.vanishingIdeal
-        (⟨atlasPointSet B S hS A.obj.hom T₁,
-          isClosed_atlasPointSet B S hS A.obj.hom T₁ hT₁⟩ : Closeds _) = ⊤ := by
+        (⟨atlasPointSet B S hS A.1.hom T₁,
+          isClosed_atlasPointSet B S hS A.1.hom T₁ hT₁⟩ : Closeds _) = ⊤ := by
     rw [← Scheme.IdealSheafData.support_eq_bot_iff, Scheme.IdealSheafData.support_sup]
     refine SetLike.coe_injective ?_
     rw [Closeds.coe_inf, Scheme.IdealSheafData.coe_support_vanishingIdeal,
       Scheme.IdealSheafData.coe_support_vanishingIdeal]
-    exact (disjoint_atlasPointSet B S hS X A.obj.hom hdisj).inter_eq
+    exact (disjoint_atlasPointSet B S hS X A.1.hom hdisj).inter_eq
   exact congrArg (fun K : Scheme.IdealSheafData _ => K.ideal ⟨⊤, @isAffineOpen_top _ hA⟩) hsup
 
 end Chart
@@ -285,17 +285,16 @@ the atlas clause of the algebraic-space hypothesis supplies, which is the chart
 `AlgebraicGeometry.Space.reducedClosedSubspace` is built from; the three subspaces are built from
 the *same* chart, which is what makes the chart-level statement applicable. -/
 theorem definingIdealSheaf_reducedClosedSubspace_inf :
-    definingIdealSheaf B S hS X ⟨reducedClosedSubspace B S hS X.obj X.property T₀ hT₀,
-          isClosedSubspace_reducedClosedSubspace B S hS X.obj X.property T₀ hT₀⟩ ⊓
-        definingIdealSheaf B S hS X ⟨reducedClosedSubspace B S hS X.obj X.property T₁ hT₁,
-          isClosedSubspace_reducedClosedSubspace B S hS X.obj X.property T₁ hT₁⟩ =
+    definingIdealSheaf B S hS X ⟨reducedClosedSubspace B S hS X.obj X.2 T₀ hT₀,
+          isClosedSubspace_reducedClosedSubspace B S hS X.obj X.2 T₀ hT₀⟩ ⊓
+        definingIdealSheaf B S hS X ⟨reducedClosedSubspace B S hS X.obj X.2 T₁ hT₁,
+          isClosedSubspace_reducedClosedSubspace B S hS X.obj X.2 T₁ hT₁⟩ =
       definingIdealSheaf B S hS X
-        ⟨reducedClosedSubspace B S hS X.obj X.property (T₀ ∪ T₁) (hT₀.union hT₁),
-          isClosedSubspace_reducedClosedSubspace B S hS X.obj X.property (T₀ ∪ T₁)
-              (hT₀.union hT₁)⟩ :=
+        ⟨reducedClosedSubspace B S hS X.obj X.2 (T₀ ∪ T₁) (hT₀.union hT₁),
+          isClosedSubspace_reducedClosedSubspace B S hS X.obj X.2 (T₀ ∪ T₁) (hT₀.union hT₁)⟩ :=
   definingIdealSheaf_reducedClosedSubspaceOfChart_inf B S hS X
-    (Classical.choose_spec (Classical.choose_spec X.property.exists_atlas)).1
-    (Classical.choose_spec (Classical.choose_spec X.property.exists_atlas)).2 T₀ T₁ hT₀ hT₁ _ _ _
+    (Classical.choose_spec (Classical.choose_spec X.2.exists_atlas)).1
+    (Classical.choose_spec (Classical.choose_spec X.2.exists_atlas)).2 T₀ T₁ hT₀ hT₁ _ _ _
 
 /-- **The defining ideals of the reduced closed subspaces of two disjoint closed sets are
 comaximal on an affine chart lying over the chart of the atlas**, for
@@ -307,18 +306,17 @@ theorem sup_definingIdealAt_reducedClosedSubspace_of_disjoint (hdisj : Disjoint 
     (A : SmallEtale B S hS X.obj)
     (hA : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj A)))
     (m : A ⟶ (⟨CostructuredArrow.mk (Classical.choose
-      (Classical.choose_spec X.property.exists_atlas)),
-      (Classical.choose_spec (Classical.choose_spec X.property.exists_atlas)).2⟩ :
+      (Classical.choose_spec X.2.exists_atlas)),
+      (Classical.choose_spec (Classical.choose_spec X.2.exists_atlas)).2⟩ :
         SmallEtale B S hS X.obj)) :
-    definingIdealAt B S hS X ⟨reducedClosedSubspace B S hS X.obj X.property T₀ hT₀,
-          isClosedSubspace_reducedClosedSubspace B S hS X.obj X.property T₀ hT₀⟩ (op A) ⊔
-        definingIdealAt B S hS X ⟨reducedClosedSubspace B S hS X.obj X.property T₁ hT₁,
-          isClosedSubspace_reducedClosedSubspace B S hS X.obj X.property T₁ hT₁⟩ (op A) =
+    definingIdealAt B S hS X ⟨reducedClosedSubspace B S hS X.obj X.2 T₀ hT₀,
+          isClosedSubspace_reducedClosedSubspace B S hS X.obj X.2 T₀ hT₀⟩ (op A) ⊔
+        definingIdealAt B S hS X ⟨reducedClosedSubspace B S hS X.obj X.2 T₁ hT₁,
+          isClosedSubspace_reducedClosedSubspace B S hS X.obj X.2 T₁ hT₁⟩ (op A) =
       ⊤ :=
   sup_definingIdealAt_reducedClosedSubspaceOfChart_of_disjoint B S hS X
-    (Classical.choose_spec (Classical.choose_spec X.property.exists_atlas)).1
-    (Classical.choose_spec
-        (Classical.choose_spec X.property.exists_atlas)).2 T₀ T₁ hT₀ hT₁ hdisj _ _
+    (Classical.choose_spec (Classical.choose_spec X.2.exists_atlas)).1
+    (Classical.choose_spec (Classical.choose_spec X.2.exists_atlas)).2 T₀ T₁ hT₀ hT₁ hdisj _ _
     A hA m
 
 end Atlas

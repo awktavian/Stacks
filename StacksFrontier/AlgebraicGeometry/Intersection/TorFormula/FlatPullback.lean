@@ -250,7 +250,7 @@ theorem intersectProperly_coherentSheafCycle_pullback (K : Type u) [Field K] {X 
     (SheafOfModules.isClosed_supp F).inter (SheafOfModules.isClosed_supp G)
   by_cases hempty : IsEmpty (SheafOfModules.supp F ∩ SheafOfModules.supp G : Set Y)
   · have hpre : IsEmpty ↥(f.base ⁻¹' (SheafOfModules.supp F ∩ SheafOfModules.supp G : Set Y)) :=
-      ⟨fun x => hempty.elim ⟨f.base x.val, x.property⟩⟩
+      ⟨fun x => hempty.elim ⟨f.base x.1, x.2⟩⟩
     rw [(topologicalKrullDim_eq_bot_iff_isEmpty _).2 hpre]
     simp
   · have hTbot : topologicalKrullDim

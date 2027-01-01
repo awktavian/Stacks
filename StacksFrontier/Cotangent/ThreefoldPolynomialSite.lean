@@ -550,55 +550,43 @@ theorem _root_.Stacks.ChaoticSite.isCocontinuous_of_eq_bot {D : Type u₁} [Cate
     simp
 
 /-- The functor `u₁` is continuous with respect to the chaotic topologies on both sites. -/
-theorem polynomialTowerFirst_isContinuous :
+instance polynomialTowerFirst_isContinuous :
     (polynomialTowerFirst A B C).IsContinuous (polynomialTowerTopology A B C)
       (polynomialTopology A (towerBaseAlgebra A B)) :=
   Stacks.ChaoticSite.isContinuous_of_eq_bot _ _ _ (polynomialTowerTopology_eq_bot A B C)
 
-attribute [local instance] CommAlgCat.polynomialTowerFirst_isContinuous
-
 /-- The functor `u₁` is cocontinuous with respect to the chaotic topologies on both sites. -/
-theorem polynomialTowerFirst_isCocontinuous :
+instance polynomialTowerFirst_isCocontinuous :
     (polynomialTowerFirst A B C).IsCocontinuous (polynomialTowerTopology A B C)
       (polynomialTopology A (towerBaseAlgebra A B)) :=
   Stacks.ChaoticSite.isCocontinuous_of_eq_bot _ _ _
     (polynomialTopology_eq_bot A (towerBaseAlgebra A B))
 
-attribute [local instance] CommAlgCat.polynomialTowerFirst_isCocontinuous
-
 /-- The functor `u₂` is continuous with respect to the chaotic topologies on both sites. -/
-theorem polynomialTowerSecond_isContinuous :
+instance polynomialTowerSecond_isContinuous :
     (polynomialTowerSecond A B C).IsContinuous (polynomialTowerTopology A B C)
       (polynomialTopology A (towerTotalAlgebra A C)) :=
   Stacks.ChaoticSite.isContinuous_of_eq_bot _ _ _ (polynomialTowerTopology_eq_bot A B C)
 
-attribute [local instance] CommAlgCat.polynomialTowerSecond_isContinuous
-
 /-- The functor `u₂` is cocontinuous with respect to the chaotic topologies on both sites. -/
-theorem polynomialTowerSecond_isCocontinuous :
+instance polynomialTowerSecond_isCocontinuous :
     (polynomialTowerSecond A B C).IsCocontinuous (polynomialTowerTopology A B C)
       (polynomialTopology A (towerTotalAlgebra A C)) :=
   Stacks.ChaoticSite.isCocontinuous_of_eq_bot _ _ _
     (polynomialTopology_eq_bot A (towerTotalAlgebra A C))
 
-attribute [local instance] CommAlgCat.polynomialTowerSecond_isCocontinuous
-
 /-- The functor `u₃` is continuous with respect to the chaotic topologies on both sites. -/
-theorem polynomialTowerThird_isContinuous :
+instance polynomialTowerThird_isContinuous :
     (polynomialTowerThird A B C).IsContinuous (polynomialTowerTopology A B C)
       (polynomialTopology B (towerRelativeAlgebra B C)) :=
   Stacks.ChaoticSite.isContinuous_of_eq_bot _ _ _ (polynomialTowerTopology_eq_bot A B C)
 
-attribute [local instance] CommAlgCat.polynomialTowerThird_isContinuous
-
 /-- The functor `u₃` is cocontinuous with respect to the chaotic topologies on both sites. -/
-theorem polynomialTowerThird_isCocontinuous :
+instance polynomialTowerThird_isCocontinuous :
     (polynomialTowerThird A B C).IsCocontinuous (polynomialTowerTopology A B C)
       (polynomialTopology B (towerRelativeAlgebra B C)) :=
   Stacks.ChaoticSite.isCocontinuous_of_eq_bot _ _ _
     (polynomialTopology_eq_bot B (towerRelativeAlgebra B C))
-
-attribute [local instance] CommAlgCat.polynomialTowerThird_isCocontinuous
 
 /-- `g₁ : Sh(C_{C/B/A}) ⟶ Sh(C_{B/A})`, the morphism of topoi induced by `u₁`. Its inverse
 image is restriction along `u₁`. -/
@@ -667,19 +655,19 @@ def polynomialTowerThirdStructureSheaf :
     (polynomialStructureSheaf B (towerRelativeAlgebra B C))
 
 /-- The ringed topos `(Sh(C_{C/B/A}), 𝒪₁)`. -/
-def polynomialTowerFirstRingedTopos : AlgebraicGeometry.RingedSite.{u + 1, u, u + 1} where
+def polynomialTowerFirstRingedTopos : AlgebraicGeometry.RingedTopos.{u, u + 1, u + 1} where
   C := polynomialTowerSite A B C
   J := polynomialTowerTopology A B C
   O := polynomialTowerFirstStructureSheaf A B C
 
 /-- The ringed topos `(Sh(C_{C/B/A}), 𝒪₂)`. -/
-def polynomialTowerSecondRingedTopos : AlgebraicGeometry.RingedSite.{u + 1, u, u + 1} where
+def polynomialTowerSecondRingedTopos : AlgebraicGeometry.RingedTopos.{u, u + 1, u + 1} where
   C := polynomialTowerSite A B C
   J := polynomialTowerTopology A B C
   O := polynomialTowerSecondStructureSheaf A B C
 
 /-- The ringed topos `(Sh(C_{C/B/A}), 𝒪₃)`. -/
-def polynomialTowerThirdRingedTopos : AlgebraicGeometry.RingedSite.{u + 1, u, u + 1} where
+def polynomialTowerThirdRingedTopos : AlgebraicGeometry.RingedTopos.{u, u + 1, u + 1} where
   C := polynomialTowerSite A B C
   J := polynomialTowerTopology A B C
   O := polynomialTowerThirdStructureSheaf A B C

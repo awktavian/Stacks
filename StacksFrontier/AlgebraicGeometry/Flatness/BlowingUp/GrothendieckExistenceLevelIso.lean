@@ -43,7 +43,8 @@ theorem exists_unit_app_eq_of_surjective {A B : Type u} [CommRing A] [CommRing B
     (f : A →+* B) (hf : Function.Surjective f) (M : ModuleCat.{u} A)
     (t : (ModuleCat.extendScalars f).obj M) :
     ∃ m : M, (ModuleCat.extendRestrictScalarsAdj f).unit.app M m = t := by
-  induction t using TensorProduct.inductionOn with
+  induction t using TensorProduct.induction_on with
+  | zero => exact ⟨0, map_zero _⟩
   | tmul b m =>
     obtain ⟨a, ha⟩ := hf b
     refine ⟨a • m, ?_⟩
@@ -115,7 +116,7 @@ theorem isIso_of_isIso_homEquiv_symm_comp {A B : Type u} [CommRing A] [CommRing 
     obtain ⟨m, rfl⟩ := hψ p
     have h0 : θ (η m) = θ 0 := by
       rw [hθ1, map_zero]
-      change σ.hom (ζ.hom (ψ m)) = 0
+      show σ.hom (ζ.hom (ψ m)) = 0
       rw [hp, map_zero]
     have h2 : τ.hom (ψ m) = τ.hom 0 := by
       rw [← hψ'1, map_zero]
@@ -176,28 +177,28 @@ theorem isIso_of_bijective_app_preimage {X Y : Scheme.{u}} (i : Y ⟶ X) [IsAffi
     (hW : Set.range i ⊆ W)
     (h : ∀ U : X.Opens, IsAffineOpen U → U ≤ W →
       Function.Bijective (c.val.app (op (i ⁻¹ᵁ (U.ι ''ᵁ ⊤))))) : IsIso c := by
-  let I := {U : X.affineOpens // U.val ≤ W}
-  let V : I → Y.Opens := fun u => i ⁻¹ᵁ (u.val.val.ι ''ᵁ ⊤)
+  let I := {U : X.affineOpens // U.1 ≤ W}
+  let V : I → Y.Opens := fun u => i ⁻¹ᵁ (u.1.1.ι ''ᵁ ⊤)
   have hV : IsOpenCover V := by
     refine top_unique fun y _ => Opens.mem_iSup.2 ?_
     obtain ⟨U, hU, hyU, hUW⟩ :=
       exists_isAffineOpen_mem_and_subset (x := i y) (U := W) (hW ⟨y, rfl⟩)
     refine ⟨⟨⟨U, hU⟩, hUW⟩, ?_⟩
-    change i y ∈ U.ι ''ᵁ ⊤
+    show i y ∈ U.ι ''ᵁ ⊤
     rwa [Scheme.Opens.ι_image_top]
   refine Stacks.AlgebraicGeometry.AffineBaseChange.isIso_of_isIso_restrict c V hV fun u => ?_
   have hVa : IsAffineOpen (V u) := by
-    change IsAffineOpen (i ⁻¹ᵁ (u.val.val.ι ''ᵁ ⊤))
+    show IsAffineOpen (i ⁻¹ᵁ (u.1.1.ι ''ᵁ ⊤))
     rw [Scheme.Opens.ι_image_top]
-    exact u.val.property.preimage i
+    exact u.1.2.preimage i
   have : IsAffine (V u).toScheme := hVa
   have := isQuasicoherent_restrict M (V u)
   have := isQuasicoherent_restrict N (V u)
   refine Stacks.AlgebraicGeometry.AffineBaseChange.isIso_of_isIso_app_top _ ?_
   rw [ConcreteCategory.isIso_iff_bijective]
-  change Function.Bijective (c.val.app (op ((V u).ι ''ᵁ ⊤)))
+  show Function.Bijective (c.val.app (op ((V u).ι ''ᵁ ⊤)))
   rw [Scheme.Opens.ι_image_top]
-  exact h u.val.val u.val.property u.property
+  exact h u.1.1 u.1.2 u.2
 
 namespace ExistenceSituation
 
@@ -210,11 +211,11 @@ theorem surjective_limit_π (n : ℕ) : Function.Surjective (limit.π S.system (
     (fun k => (S.system.map (homOfLE (Nat.le_succ k)).op).hom.toAddMonoidHom.toIntLinearMap)
     S.transition_surjective n y
   have hc := isLimitOfPreserves (forget CommRingCat) (limit.isLimit S.system)
-  let s : (S.system ⋙ forget CommRingCat).sections := ⟨fun i => x.val i.unop, by
+  let s : (S.system ⋙ forget CommRingCat).sections := ⟨fun i => x.1 i.unop, by
     rintro ⟨i⟩ ⟨j⟩ g
     have hji : j ≤ i := leOfHom g.unop
     rw [show g = (homOfLE hji).op from Subsingleton.elim _ _]
-    exact map_eq_of_map_succ_eq S.system x.val x.property hji⟩
+    exact map_eq_of_map_succ_eq S.system x.1 x.2 hji⟩
   exact ⟨(Types.isLimitEquivSections hc).symm s,
     (Types.isLimitEquivSections_symm_apply hc s (op n)).trans hx⟩
 
@@ -373,7 +374,7 @@ theorem bijective_app_levelAdjoint (d : S.DerivedLimitQCoh)
     have hc := StacksDraft.TopDegreeExtendScalars.topDegreeComparison_comp f
       (S.sectionsOverToLevel d p U n) 0
     rw [← hrel, Adjunction.homEquiv_naturality_left_symm]
-    change IsIso (_ ≫ ((ModuleCat.extendRestrictScalarsAdj f).homEquiv _ _).symm
+    show IsIso (_ ≫ ((ModuleCat.extendRestrictScalarsAdj f).homEquiv _ _).symm
       (_ ≫ ((ModuleCat.restrictScalars f).mapDerivedCategoryHomologyIso 0).hom.app _))
     rw [← hc]
     have := S.isLE_sectionsOver d U hU 0 fun i hi => hvan i (by omega)

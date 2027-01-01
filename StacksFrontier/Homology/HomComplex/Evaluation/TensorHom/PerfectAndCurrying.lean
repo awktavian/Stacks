@@ -73,6 +73,7 @@ attribute [local instance] HasDerivedCategory.standard
 universe u v w w'
 
 set_option maxRecDepth 4096
+set_option synthInstance.maxHeartbeats 200000
 
 namespace Stacks.DerivedTensorHomDiagonal
 
@@ -84,6 +85,8 @@ open CochainComplex HomComplex HomologicalComplex TensorProduct
 
 section PerfectComplexes
 
+set_option backward.isDefEq.respectTransparency false
+
 /-- The explicit tensor–Hom diagonal is the transpose of evaluation after associating. -/
 private theorem theta_eq_tensorHomStrength (K L M : CochainComplex (ModuleCat R) ℤ) :
     Stacks.HomComplex.TensorHomComparison.theta K L M = tensorHomStrength (chainTensorHomAdjunction
@@ -92,7 +95,7 @@ private theorem theta_eq_tensorHomStrength (K L M : CochainComplex (ModuleCat R)
   rw [transpose_theta]
   dsimp only [tensorHomStrength]
   rw [chainTensorHomAdjunction, Adjunction.mkOfHomEquiv_homEquiv]
-  change _ = chainTensorHomEquiv _ _ _ ((chainTensorHomEquiv _ _ _).symm
+  show _ = chainTensorHomEquiv _ _ _ ((chainTensorHomEquiv _ _ _).symm
     ((α_ K (HomComplexR R M L) M).hom ≫
       K ◁ chainTensorHomEquiv (HomComplexR R M L) M L (𝟙 _)))
   rw [Equiv.apply_symm_apply]
@@ -348,8 +351,6 @@ variable {R : Type u} [CommRing R]
 
 /-! #### The chain-level coherence -/
 
-set_option synthInstance.maxHeartbeats 200000 in
--- was file-wide: instance search over derived categories of complexes of modules
 private lemma uncurry_uncurry {X K L M : CochainComplex (ModuleCat R) ℤ}
     (g : X ⟶ HomComplexR R K (HomComplexR R L M)) :
     uncurry (uncurry g) =
@@ -358,7 +359,7 @@ private lemma uncurry_uncurry {X K L M : CochainComplex (ModuleCat R) ℤ}
   apply GradedObject.Monoidal.tensorObj₃'_ext
   intro p q r h
   rw [GradedObject.Monoidal.ιTensorObj₃'_eq _ _ _ p q r n h (p + q) rfl]
-  change (ιTensorObj X K p q (p + q) rfl ▷ L.X r) ≫
+  show (ιTensorObj X K p q (p + q) rfl ▷ L.X r) ≫
       ιTensorObj (X ⊗ K) L (p + q) r n h ≫ (uncurry (uncurry g)).f n =
     (ιTensorObj X K p q (p + q) rfl ▷ L.X r) ≫
       ιTensorObj (X ⊗ K) L (p + q) r n h ≫
@@ -369,10 +370,11 @@ private lemma uncurry_uncurry {X K L M : CochainComplex (ModuleCat R) ℤ}
   apply ModuleCat.hom_ext
   apply TensorProduct.ext'
   intro z y
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => simp
   | add a b ha hb => simpa [TensorProduct.add_tmul] using congrArg₂ (· + ·) ha hb
   | tmul x κ =>
-    change (uncurry (uncurry g)).f n
+    show (uncurry (uncurry g)).f n
         ((ιTensorObj (X ⊗ K) L (p + q) r n h).hom
           ((ιTensorObj X K p q (p + q) rfl).hom (x ⊗ₜ[R] κ) ⊗ₜ[R] y)) =
       (uncurry (g ≫ (Stacks.HomComplex.Currying.curryIso K L M).hom)).f n

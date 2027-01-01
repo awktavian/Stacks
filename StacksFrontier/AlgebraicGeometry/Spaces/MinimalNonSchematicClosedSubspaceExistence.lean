@@ -13,8 +13,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.SubfunctorSmall
 
 Let `X` be a quasi-compact and quasi-separated algebraic space over a scheme `S` which is not a
 scheme. Then `X` has a closed subspace `Z` which is not a scheme but all of whose proper closed
-subspaces are schemes. This is Stacks 0B7Y, and this file proves it outright. It is the companion
-of Stacks 0B7Z
+subspaces are schemes. This is Stacks 0B7Y, and this file proves it outright. It is the companion of Stacks 0B7Z
 (`StacksFrontier/AlgebraicGeometry/Spaces/MinimalNonSchematicSpace.lean`), whose hypotheses it
 produces.
 
@@ -142,8 +141,8 @@ private theorem not_isRepresentable_sInf_of_chain (hT : B.Contains (⊤_ Scheme.
   have : Small.{u} (↥c) := small_of_injective (f := Subtype.val) Subtype.coe_injective
   let : Preorder (Shrink.{u} (↥c)) :=
     Preorder.lift fun i => OrderDual.toDual ((equivShrink (↥c)).symm i)
-  set Z : Shrink.{u} (↥c) → Subfunctor X := fun i => ((equivShrink (↥c)).symm i).val
-  have hmem : ∀ i : Shrink.{u} (↥c), Z i ∈ c := fun i => ((equivShrink (↥c)).symm i).property
+  set Z : Shrink.{u} (↥c) → Subfunctor X := fun i => ((equivShrink (↥c)).symm i).1
+  have hmem : ∀ i : Shrink.{u} (↥c), Z i ∈ c := fun i => ((equivShrink (↥c)).symm i).2
   have hZinj : Function.Injective Z :=
     fun _ _ h => (equivShrink (↥c)).symm.injective (Subtype.ext h)
   have hanti : ∀ ⦃i j : Shrink.{u} (↥c)⦄, i ≤ j → Z j ≤ Z i := fun _ _ h => h
@@ -156,7 +155,7 @@ private theorem not_isRepresentable_sInf_of_chain (hT : B.Contains (⊤_ Scheme.
   have hge : (⨅ i, Z i) ≤ sInf c := by
     refine le_sInf fun W hW => ?_
     have hZk : Z (equivShrink (↥c) ⟨W, hW⟩) = W := by
-      change ((equivShrink (↥c)).symm (equivShrink (↥c) ⟨W, hW⟩)).val = W
+      show ((equivShrink (↥c)).symm (equivShrink (↥c) ⟨W, hW⟩)).1 = W
       rw [Equiv.symm_apply_apply]
     exact hZk ▸ iInf_le Z (equivShrink (↥c) ⟨W, hW⟩)
   have hci : ∀ {i j : (Shrink.{u} (↥c))ᵒᵖ} (f : i ⟶ j),

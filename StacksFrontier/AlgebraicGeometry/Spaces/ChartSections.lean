@@ -129,8 +129,7 @@ noncomputable abbrev chartRing (U : SmallEtale B S hS F) : Type u :=
 
 Only `mul_comm` is added to the ambient `Ring` instance, so that instance remains syntactically
 the one over which the module sections of an `𝒪_F`-module are modules. -/
-@[instance_reducible]
-noncomputable def chartRing_commRing (U : SmallEtale B S hS F) :
+noncomputable instance chartRing_commRing (U : SmallEtale B S hS F) :
     CommRing (chartRing B S hS F hF U) :=
   letI r : Ring (chartRing B S hS F hF U) := inferInstance
   { r with
@@ -293,7 +292,10 @@ theorem bijective_chartBaseChange_id (G : Modules.{u, m} B S hS F hF)
       TensorProduct.tmul (chartRing B S hS F hF U) (1 : chartRing B S hS F hF U)
         (sectionsBaseChange G (𝟙 U) z) = z := by
     intro z
-    induction z using TensorProduct.inductionOn with
+    induction z using TensorProduct.induction_on with
+    | zero =>
+      exact (congrArg (TensorProduct.tmul (chartRing B S hS F hF U)
+        (1 : chartRing B S hS F hF U)) (map_zero _)).trans (TensorProduct.tmul_zero _ _)
     | tmul b y =>
       have hb : b • (1 : chartRing B S hS F hF U) = b :=
         (by simp : chartRestrict (hF := hF) (𝟙 U) b * 1 = b)

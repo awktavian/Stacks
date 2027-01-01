@@ -84,22 +84,22 @@ def ranSection (X : C) : Type u :=
 /-- The right Kan extension of `F` along `j_total`, as a presheaf on `C`. -/
 def ranPresheaf : Cᵒᵖ ⥤ Type u where
   obj X := ranSection J K F X.unop
-  map {_ _} f := ↾fun s => ⟨fun W φ => s.val W (φ ≫ f.unop), fun {_ _} θ φ =>
-    (s.property θ (φ ≫ f.unop)).trans (congrArg (s.val _) (Category.assoc _ _ _).symm)⟩
+  map {_ _} f := ↾fun s => ⟨fun W φ => s.1 W (φ ≫ f.unop), fun {_ _} θ φ =>
+    (s.2 θ (φ ≫ f.unop)).trans (congrArg (s.1 _) (Category.assoc _ _ _).symm)⟩
   map_id _ := ConcreteCategory.hom_ext _ _ fun s =>
-    Subtype.ext (funext fun W => funext fun φ => congrArg (s.val W) (Category.comp_id φ))
+    Subtype.ext (funext fun W => funext fun φ => congrArg (s.1 W) (Category.comp_id φ))
   map_comp _ _ := ConcreteCategory.hom_ext _ _ fun s =>
-    Subtype.ext (funext fun W => funext fun _ => congrArg (s.val W) (Category.assoc _ _ _).symm)
+    Subtype.ext (funext fun W => funext fun _ => congrArg (s.1 W) (Category.assoc _ _ _).symm)
 
 /-- Restriction in the Kan extension precomposes the charts. -/
 theorem ranPresheaf_map_apply {X Y : Cᵒᵖ} (f : X ⟶ Y) (s : (ranPresheaf J K F).obj X)
     (W : Grothendieck (slices K)) (φ : (totalForget K).obj W ⟶ Y.unop) :
-    ((ranPresheaf J K F).map f s).val W φ = s.val W (φ ≫ f.unop) :=
+    ((ranPresheaf J K F).map f s).1 W φ = s.1 W (φ ≫ f.unop) :=
   rfl
 
 /-- Two sections of the Kan extension agree as soon as all their values agree. -/
 theorem ranSection_ext {X : C} {s t : ranSection J K F X}
-    (h : ∀ (W : Grothendieck (slices K)) (φ : (totalForget K).obj W ⟶ X), s.val W φ = t.val W φ) :
+    (h : ∀ (W : Grothendieck (slices K)) (φ : (totalForget K).obj W ⟶ X), s.1 W φ = t.1 W φ) :
     s = t :=
   Subtype.ext (funext fun W => funext fun φ => h W φ)
 
@@ -128,20 +128,20 @@ theorem isSheaf_ranPresheaf : Presheaf.IsSheaf J (ranPresheaf J K F) := by
     subst h
     rfl
   have hev : ∀ {W : Grothendieck (slices K)} {z z' : ranSection J K F ((totalForget K).obj W)},
-      z = z' → z.val W (𝟙 _) = z'.val W (𝟙 _) := fun h => congrArg (fun z => z.val _ (𝟙 _)) h
+      z = z' → z.1 W (𝟙 _) = z'.1 W (𝟙 _) := fun h => congrArg (fun z => z.1 _ (𝟙 _)) h
   have hres : ∀ {X' : C} (z : ranSection J K F X') {W : Grothendieck (slices K)}
-      (χ : (totalForget K).obj W ⟶ X'), z.val W χ = ((ranPresheaf J K F).map χ.op z).val W (𝟙 _) :=
-    fun z _ χ => congrArg (z.val _) (Category.id_comp χ).symm
+      (χ : (totalForget K).obj W ⟶ X'), z.1 W χ = ((ranPresheaf J K F).map χ.op z).1 W (𝟙 _) :=
+    fun z _ χ => congrArg (z.1 _) (Category.id_comp χ).symm
   have hcov : ∀ (W : Grothendieck (slices K)) (φ : (totalForget K).obj W ⟶ X),
       Sieve.functorPullback (totalForget K) (R.pullback φ) ∈ (situation J K).totalTopology W :=
     fun W φ => functorPullback_mem_totalTopology K J W _ (J.pullback_stable φ hR)
   have main : ∀ (W : Grothendieck (slices K)) (φ : (totalForget K).obj W ⟶ X),
       ∃! t : F.obj.obj (op W), ∀ {W' : Grothendieck (slices K)} (θ : W' ⟶ W)
         (hθ : R ((totalForget K).map θ ≫ φ)),
-        F.obj.map θ.op t = (xx ((totalForget K).map θ ≫ φ) hθ).val W' (𝟙 _) := by
+        F.obj.map θ.op t = (xx ((totalForget K).map θ ≫ φ) hθ).1 W' (𝟙 _) := by
     intro W φ
     refine F.property.isSheafFor _ (hcov W φ)
-      (fun {W'} θ hθ => (xx ((totalForget K).map θ ≫ φ) hθ).val W' (𝟙 _)) ?_
+      (fun {W'} θ hθ => (xx ((totalForget K).map θ ≫ φ) hθ).1 W' (𝟙 _)) ?_
     refine (Presieve.compatible_iff_sieveCompatible _).2 ?_
     intro W' W'' θ ρ hθ
     have h2 : R ((totalForget K).map ρ ≫ ((totalForget K).map θ ≫ φ)) :=
@@ -151,10 +151,10 @@ theorem isSheaf_ranPresheaf : Presheaf.IsSheaf J (ranPresheaf J K F) := by
     refine Eq.trans (hev (hxc h1 h2 e1)) ?_
     refine Eq.trans (hev (hxs ((totalForget K).map θ ≫ φ) ((totalForget K).map ρ) hθ)) ?_
     refine Eq.trans (ranPresheaf_map_apply J K F ((totalForget K).map ρ).op _ W'' (𝟙 _)) ?_
-    refine Eq.trans (congrArg ((xx ((totalForget K).map θ ≫ φ) hθ).val W'')
+    refine Eq.trans (congrArg ((xx ((totalForget K).map θ ≫ φ) hθ).1 W'')
       ((Category.id_comp ((totalForget K).map ρ)).trans
         (Category.comp_id ((totalForget K).map ρ)).symm)) ?_
-    exact ((xx ((totalForget K).map θ ≫ φ) hθ).property ρ (𝟙 _)).symm
+    exact ((xx ((totalForget K).map θ ≫ φ) hθ).2 ρ (𝟙 _)).symm
   choose amal hamal huniq using main
   have hsub : ∀ {W W' : Grothendieck (slices K)} (θ : W' ⟶ W)
       (φ : (totalForget K).obj W ⟶ X),
@@ -173,28 +173,28 @@ theorem isSheaf_ranPresheaf : Presheaf.IsSheaf J (ranPresheaf J K F) := by
     intro W' θ hθ
     have e1 : ((totalForget K).map θ ≫ φ) ≫ f = (totalForget K).map θ ≫ (φ ≫ f) :=
       Category.assoc _ _ _
-    exact ((xx f hf).property θ φ).trans ((hres _ _).trans
+    exact ((xx f hf).2 θ φ).trans ((hres _ _).trans
       ((hev (hxs f _ hf).symm).trans (hev (hxc _ hθ e1))))
   · intro t ht
     refine ranSection_ext J K F fun W φ => (huniq W φ _ ?_)
     intro W' θ hθ
-    exact (t.property θ φ).trans ((hres t _).trans (hev (ht _ hθ)))
+    exact (t.2 θ φ).trans ((hres t _).trans (hev (ht _ hθ)))
 
 /-! ### The comparison morphism -/
 
 /-- The comparison morphism from the restriction of the Kan extension back to `F`: evaluation of
 a section of the Kan extension over `j_total(W)` at the identity chart of `W`. -/
 def ranEv : (totalForget K).op ⋙ ranPresheaf J K F ⟶ F.obj where
-  app W := ↾fun s => s.val W.unop (𝟙 _)
+  app W := ↾fun s => s.1 W.unop (𝟙 _)
   naturality {_ W'} θ := ConcreteCategory.hom_ext _ _ fun s =>
-    (congrArg (s.val W'.unop) ((Category.id_comp ((totalForget K).map θ.unop)).trans
+    (congrArg (s.1 W'.unop) ((Category.id_comp ((totalForget K).map θ.unop)).trans
       (Category.comp_id ((totalForget K).map θ.unop)).symm)).trans
-      (s.property θ.unop (𝟙 _)).symm
+      (s.2 θ.unop (𝟙 _)).symm
 
 /-- The comparison morphism evaluates a section at the identity chart. -/
 theorem ranEv_app_apply (W : (Grothendieck (slices K))ᵒᵖ)
     (s : ((totalForget K).op ⋙ ranPresheaf J K F).obj W) :
-    (ranEv J K F).app W s = s.val W.unop (𝟙 _) :=
+    (ranEv J K F).app W s = s.1 W.unop (𝟙 _) :=
   rfl
 
 
@@ -409,7 +409,7 @@ theorem isLocalValue_of_cover (hlf : (totalForget K).IsLocallyFull J)
     exact hg
   have hkey := hvalspec (totalRestrict K M g) (totalVert K M g ≫ a) hva
     (𝟙 (totalRestrict K M g)) (totalVert K M g ≫ b) ?_
-  · change F.obj.map (totalVert K M g).op (F.obj.map a.op t) =
+  · show F.obj.map (totalVert K M g).op (F.obj.map a.op t) =
         F.obj.map (totalVert K M g).op (F.obj.map b.op σ)
     refine Eq.trans (map_comp_apply J K F (totalVert K M g) a t).symm ?_
     refine Eq.trans (hamal (totalVert K M g ≫ a) hva) ?_
@@ -464,12 +464,12 @@ theorem ranEv_app_bijective (hlf : (totalForget K).IsLocallyFull J)
   · intro s s' hss
     refine ranSection_ext J K F fun W φ => ?_
     have hloc : ∀ s : ranSection J K F ((totalForget K).obj W₀),
-        IsLocalValue (s.val W₀ (𝟙 _)) W (φ : (totalForget K).obj W ⟶ (totalForget K).obj W₀)
-          (s.val W φ) := fun s M a b hab =>
-      ((s.property a φ).trans (congrArg (s.val M) (hab.symm.trans (Category.comp_id _).symm))).trans
-        (s.property b (𝟙 _)).symm
+        IsLocalValue (s.1 W₀ (𝟙 _)) W (φ : (totalForget K).obj W ⟶ (totalForget K).obj W₀)
+          (s.1 W φ) := fun s M a b hab =>
+      ((s.2 a φ).trans (congrArg (s.1 M) (hab.symm.trans (Category.comp_id _).symm))).trans
+        (s.2 b (𝟙 _)).symm
     refine isLocalValue_unique hlf hvert (hloc s) ?_
-    rw [show s.val W₀ (𝟙 _) = s'.val W₀ (𝟙 _) from hss]
+    rw [show s.1 W₀ (𝟙 _) = s'.1 W₀ (𝟙 _) from hss]
     exact hloc s'
   · intro σ
     choose val hval using exists_isLocalValue hlf hrig hvert σ

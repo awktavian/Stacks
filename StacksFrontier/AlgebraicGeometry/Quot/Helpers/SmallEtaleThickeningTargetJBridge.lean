@@ -36,63 +36,16 @@ Stacks 08WA). This module is a helper and carries no `@[stacks]` attribute.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedSite RingedToposHom)
+open AlgebraicGeometry (RingedTopos RingedToposHom)
 open Stacks.Sheaves.RingedToposModules.RingedToposHom (pullbackModules)
 
 universe v u v₁ u₁ v₂ u₂ w vS uS wS vS' uS' wS' vT uT wT vT' uT' wT'
 
-namespace Deformation.ToposThickening
-
-section PushforwardSpelling
-
-variable {X : RingedSite.{u, v, w}} {Y₁ : RingedSite.{u₁, v₁, w}} {Y₂ : RingedSite.{u₂, v₂, w}}
-  [X.J.HasSheafCompose (forget RingCat.{w})] [Y₁.J.HasSheafCompose (forget RingCat.{w})]
-  [Y₂.J.HasSheafCompose (forget RingCat.{w})]
-  [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
-  [Y₁.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
-  [Y₂.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
-  [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]
-  [Y₁.J.HasSheafCompose (forget AddCommGrpCat.{w})]
-  [Y₂.J.HasSheafCompose (forget AddCommGrpCat.{w})]
-
-omit [Y₁.J.HasSheafCompose (forget AddCommGrpCat.{w})]
-  [Y₂.J.HasSheafCompose (forget AddCommGrpCat.{w})] in
-/-- **The condition on the reductions, from its spelling with direct images of modules.** For
-`i₁ : X ⟶ Y₁`, `i₂ : X ⟶ Y₂`, `φ : Y₂ ⟶ Y₁`, maps `x₁ : P ⟶ i₁_*N₁`, `λ : N₁ ⟶ N₂`,
-`ν : P ⟶ φ_*Q`, `x₂ : Q ⟶ i₂_*N₂` and `c : φ_*i₂_*N₂ ⟶ i₁_*N₂`, the equation
-`x₁ ≫ i₁_*λ = ν ≫ φ_*x₂ ≫ c`, with `i₁_*λ` and the objects of the composites written with the
-direct images `i_*` of modules, is the same equation with `i₁_*λ` written as `i₁_*λ` over
-`i₁_*O_X` with the scalars restricted along `i₁^♯` and `c` read between these modules: the
-shape of the hypothesis `H₂` of
-`ThickeningTargetMorphism.idealSquareCompatible_of_transpose_of_j_eq`. -/
-theorem comp_structureRestrict_map_eq_of_comp_pushforwardModules_map_eq
-    {i₁ : RingedToposHom X Y₁} {i₂ : RingedToposHom X Y₂} {φ : RingedToposHom Y₂ Y₁}
-    {P : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf Y₁.O)}
-    {Q : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf Y₂.O)}
-    {N₁ N₂ : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)}
-    (x₁ : P ⟶ i₁.pushforwardModules.obj N₁) (lam : N₁ ⟶ N₂)
-    (ν : P ⟶ φ.pushforwardModules.obj Q) (x₂ : Q ⟶ i₂.pushforwardModules.obj N₂)
-    (c : φ.pushforwardModules.obj ((structureRestrict i₂).obj
-        ((thickenedModulesFunctor i₂).obj N₂)) ⟶
-      (structureRestrict i₁).obj ((thickenedModulesFunctor i₁).obj N₂))
-    (h : x₁ ≫ i₁.pushforwardModules.map lam =
-      ν ≫ @CategoryStruct.comp _ _ (φ.pushforwardModules.obj Q)
-        (φ.pushforwardModules.obj (i₂.pushforwardModules.obj N₂))
-        (i₁.pushforwardModules.obj N₂) (φ.pushforwardModules.map x₂) c) :
-    x₁ ≫ (structureRestrict i₁).map ((thickenedModulesFunctor i₁).map lam) =
-      ν ≫ φ.pushforwardModules.map x₂ ≫ c :=
-  h
-
-end PushforwardSpelling
-
-end Deformation.ToposThickening
-
 namespace Deformation.ToposThickening.ThickeningTargetMorphism
 
-/-! The context has `HasSheafify Y₁.J` and `HasSheafify Y₂.J` and no `HasWeakSheafify Y₁.J` and
-`HasWeakSheafify Y₂.J`, which they imply (`CategoryTheory.instHasWeakSheafifyOfHasSheafify`). -/
+attribute [local instance 5000] SheafOfModules.instAbelian
 
-variable {X : RingedSite.{u, v, w}} {Y₁ : RingedSite.{u₁, v₁, w}} {Y₂ : RingedSite.{u₂, v₂, w}}
+variable {X : RingedTopos.{v, u, w}} {Y₁ : RingedTopos.{v₁, u₁, w}} {Y₂ : RingedTopos.{v₂, u₂, w}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y₁.J.HasSheafCompose (forget RingCat.{w})]
   [Y₂.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -105,14 +58,14 @@ variable {X : RingedSite.{u, v, w}} {Y₁ : RingedSite.{u₁, v₁, w}} {Y₂ : 
   [Y₁.J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify Y₁.J AddCommGrpCat.{w}]
   [Y₂.J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify Y₂.J AddCommGrpCat.{w}]
   [HasSheafify Y₁.J AddCommGrpCat.{w}] [HasSheafify Y₂.J AddCommGrpCat.{w}]
-  {S₁ : RingedSite.{uS, vS, wS}} {S'₁ : RingedSite.{uS', vS', wS'}}
+  {S₁ : RingedTopos.{vS, uS, wS}} {S'₁ : RingedTopos.{vS', uS', wS'}}
   [S₁.J.HasSheafCompose (forget RingCat.{wS})] [S'₁.J.HasSheafCompose (forget RingCat.{wS'})]
   [S₁.J.HasSheafCompose (forget₂ CommRingCat.{wS} RingCat.{wS})]
   [S'₁.J.HasSheafCompose (forget₂ CommRingCat.{wS'} RingCat.{wS'})]
   [S₁.J.HasSheafCompose (forget AddCommGrpCat.{wS})]
   [S'₁.J.HasSheafCompose (forget AddCommGrpCat.{wS'})]
   [HasWeakSheafify S₁.J AddCommGrpCat.{wS}] [S₁.J.WEqualsLocallyBijective AddCommGrpCat.{wS}]
-  {S₂ : RingedSite.{uT, vT, wT}} {S'₂ : RingedSite.{uT', vT', wT'}}
+  {S₂ : RingedTopos.{vT, uT, wT}} {S'₂ : RingedTopos.{vT', uT', wT'}}
   [S₂.J.HasSheafCompose (forget RingCat.{wT})] [S'₂.J.HasSheafCompose (forget RingCat.{wT'})]
   [S₂.J.HasSheafCompose (forget₂ CommRingCat.{wT} RingCat.{wT})]
   [S'₂.J.HasSheafCompose (forget₂ CommRingCat.{wT'} RingCat.{wT'})]

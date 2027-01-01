@@ -65,24 +65,24 @@ public theorem abelianRestriction_preservesInjectiveObjects :
     (abelianRestriction B X hX V).PreservesInjectiveObjects := by
   have : PreservesFiniteLimits (Functor.sheafPullbackConstruction.sheafPullback
       (smallEtalePostcompose B X hX V) AddCommGrpCat.{u + 1}
-      (SmallEtale.topology B V.obj.left.obj V.obj.left.property)
+      (SmallEtale.topology B V.obj.left.1 V.obj.left.property)
       (SmallEtale.topology B X hX)) :=
     abelianExtensionByZero_preservesFiniteLimits B X hX V
   have : ((smallEtalePostcompose B X hX V).sheafPullback AddCommGrpCat.{u + 1}
-      (SmallEtale.topology B V.obj.left.obj V.obj.left.property)
+      (SmallEtale.topology B V.obj.left.1 V.obj.left.property)
       (SmallEtale.topology B X hX)).PreservesMonomorphisms :=
     have : PreservesFiniteLimits ((smallEtalePostcompose B X hX V).sheafPullback
-        AddCommGrpCat.{u + 1} (SmallEtale.topology B V.obj.left.obj V.obj.left.property)
+        AddCommGrpCat.{u + 1} (SmallEtale.topology B V.obj.left.1 V.obj.left.property)
         (SmallEtale.topology B X hX)) :=
       preservesFiniteLimits_of_natIso
         (Functor.sheafPullbackConstruction.sheafPullbackIso
           (smallEtalePostcompose B X hX V) AddCommGrpCat.{u + 1}
-          (SmallEtale.topology B V.obj.left.obj V.obj.left.property)
+          (SmallEtale.topology B V.obj.left.1 V.obj.left.property)
           (SmallEtale.topology B X hX)).symm
     inferInstance
   open Stacks.Cohomology.SheafifiedHigherDirectImage in
   exact preservesInjectiveObjects_pushforwardOfContinuous
-    (J := SmallEtale.topology B V.obj.left.obj V.obj.left.property)
+    (J := SmallEtale.topology B V.obj.left.1 V.obj.left.property)
     (K := SmallEtale.topology B X hX)
     AddCommGrpCat.{u + 1} (smallEtalePostcompose B X hX V)
 
@@ -95,30 +95,30 @@ public theorem isZero_rightDerived_sections_of_subsingleton_sheafH_abelianRestri
     IsZero ((((sheafSections (SmallEtale.topology B X hX)
       AddCommGrpCat.{u + 1}).obj (op V)).rightDerived p).obj F) := by
   have := abelianRestriction_preservesInjectiveObjects B X hX V
-  have h1 : IsZero (((Sheaf.Γ (SmallEtale.topology B V.obj.left.obj V.obj.left.property)
+  have h1 : IsZero (((Sheaf.Γ (SmallEtale.topology B V.obj.left.1 V.obj.left.property)
       AddCommGrpCat.{u + 1}).rightDerived p).obj ((abelianRestriction B X hX V).obj F)) :=
     (Stacks.Cohomology.GlobalSections.subsingleton_sheafH_iff_isZero_rightDerivedΓ.{u, u, u + 1}
       _ _ p).1 h
   have h2 := (Stacks.Cohomology.CechDelta.rightDerivedIsoOfIso
     (Stacks.Cohomology.ΓNatIsoSectionsAtTerminal
-      (SmallEtale.topology B V.obj.left.obj V.obj.left.property) AddCommGrpCat.{u + 1}
-      (SmallEtale.finalIsTerminal B V.obj.left.obj V.obj.left.property)) p).app
+      (SmallEtale.topology B V.obj.left.1 V.obj.left.property) AddCommGrpCat.{u + 1}
+      (SmallEtale.finalIsTerminal B V.obj.left.1 V.obj.left.property)) p).app
       ((abelianRestriction B X hX V).obj F)
   have h3 := (Stacks.Cohomology.SheafifiedHigherDirectImage.pushforwardRightDerivedSectionsIso
-    (J := SmallEtale.topology B V.obj.left.obj V.obj.left.property)
+    (J := SmallEtale.topology B V.obj.left.1 V.obj.left.property)
     (K := SmallEtale.topology B X hX)
     AddCommGrpCat.{u + 1} (smallEtalePostcompose B X hX V) p
-    (SmallEtale.final B V.obj.left.obj V.obj.left.property)).app F
+    (SmallEtale.final B V.obj.left.1 V.obj.left.property)).app F
   exact (h1.of_iso h2.symm).of_iso h3.symm
 
 /-- The geometric stalk at `p` of the restriction of `F` to an object `V` of the small étale site
 is the geometric stalk of `F` at the image geometric point of `X`. -/
-public def etaleStalkAbelianRestrictionIso (p : GeometricPoint V.obj.left.obj)
+public def etaleStalkAbelianRestrictionIso (p : GeometricPoint V.obj.left.1)
     (F : Sheaf (SmallEtale.topology B X hX) AddCommGrpCat.{u + 1}) :
-    etaleStalk B V.obj.left.obj V.obj.left.property p
+    etaleStalk B V.obj.left.1 V.obj.left.property p
         ((abelianRestriction B X hX V).obj F).obj ≅
       etaleStalk B X hX (p.map (B.inclusion.map V.obj.hom)) F.obj :=
-  (etaleStalkPresheafFunctor B V.obj.left.obj V.obj.left.property p
+  (etaleStalkPresheafFunctor B V.obj.left.1 V.obj.left.property p
       AddCommGrpCat.{u + 1}).mapIso
     ((sheafToPresheaf _ _).mapIso
       ((smallEtaleSheafPullbackIsoPostcompose B X hX V AddCommGrpCat.{u + 1}).app F).symm) ≪≫
@@ -131,19 +131,19 @@ public theorem supportSheaf_abelianRestriction_subset_closedPoints
     (K : Type u) [Field K] [IsSepClosed K] (f : X ⟶ Spec (.of K)) [LocallyOfFiniteType f]
     (F : Sheaf (SmallEtale.topology B X hX) AddCommGrpCat.{u + 1})
     (hF : supportSheaf B X hX F ⊆ {x : X | IsClosed ({x} : Set X)}) :
-    supportSheaf B V.obj.left.obj V.obj.left.property ((abelianRestriction B X hX V).obj F) ⊆
-      {v : V.obj.left.obj | IsClosed ({v} : Set V.obj.left.obj)} := by
+    supportSheaf B V.obj.left.1 V.obj.left.property ((abelianRestriction B X hX V).obj F) ⊆
+      {v : V.obj.left.1 | IsClosed ({v} : Set V.obj.left.1)} := by
   have : Etale (B.inclusion.map V.obj.hom) := V.property
   rintro v ⟨p, hp, hne⟩
-  have h1 : ¬ IsZero (etaleStalk B V.obj.left.obj V.obj.left.property p
+  have h1 : ¬ IsZero (etaleStalk B V.obj.left.1 V.obj.left.property p
       ((abelianRestriction B X hX V).obj F).obj) := fun hz =>
-    hne ((isZero_etaleStalk_ulift_iff B V.obj.left.obj V.obj.left.property
+    hne ((isZero_etaleStalk_ulift_iff B V.obj.left.1 V.obj.left.property
       ((abelianRestriction B X hX V).obj F) p).2 hz)
   have h2 : ¬ IsZero (etaleStalk B X hX (p.map (B.inclusion.map V.obj.hom)) F.obj) := fun hz =>
     h1 (hz.of_iso (etaleStalkAbelianRestrictionIso B X hX V p F))
   have h3 : (B.inclusion.map V.obj.hom).base v ∈ supportSheaf B X hX F := by
     refine ⟨p.map (B.inclusion.map V.obj.hom), ?_, fun hz => h2 ?_⟩
-    · change (p.map (B.inclusion.map V.obj.hom)).hom default = _
+    · show (p.map (B.inclusion.map V.obj.hom)).hom default = _
       rw [← hp]; rfl
     · exact (isZero_etaleStalk_ulift_iff B X hX F (p.map (B.inclusion.map V.obj.hom))).1 hz
   exact (Stacks.Curves.isClosed_singleton_iff_of_etale f (B.inclusion.map V.obj.hom) v).1 (hF h3)
@@ -157,7 +157,7 @@ public theorem isZero_rightDerived_sections_of_supportSheaf_subset_closedPoints
     (K : Type u) [Field K] [IsSepClosed K] (f : X ⟶ Spec (.of K)) [LocallyOfFiniteType f]
     (F : Sheaf (SmallEtale.topology B X hX) AddCommGrpCat.{u + 1})
     (hF : supportSheaf B X hX F ⊆ {x : X | IsClosed ({x} : Set X)})
-    (hV : CompactSpace V.obj.left.obj) (p : ℕ) (hp : 0 < p) :
+    (hV : CompactSpace V.obj.left.1) (p : ℕ) (hp : 0 < p) :
     IsZero ((((sheafSections (SmallEtale.topology B X hX)
       AddCommGrpCat.{u + 1}).obj (op V)).rightDerived p).obj F) := by
   have : Etale (B.inclusion.map V.obj.hom) := V.property

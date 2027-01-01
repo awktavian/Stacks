@@ -144,8 +144,6 @@ is not independent there.
   étale ringed topoi of a morphism of algebraic spaces.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public section
 
 open CategoryTheory
@@ -193,15 +191,15 @@ variable {X Y : AlgebraicSpaces B S hS}
 
 /-- Two morphisms of `𝒪_X`-modules out of `Ω_{X/Y}` which agree on the universal differential of
 every local section of `𝒪_X` are equal: the uniqueness half of Stacks 04CT. -/
-theorem sheafOfDifferentials_hom_ext (p : X ⟶ Y) {F : Modules.{u, u} B S hS X.obj X.property}
+theorem sheafOfDifferentials_hom_ext (p : X ⟶ Y) {F : Modules.{u, u} B S hS X.1 X.2}
     {ψ₁ ψ₂ : sheafOfDifferentials B S hS p ⟶ F}
-    (h : ∀ (U : (SmallEtale B S hS X.obj)ᵒᵖ) (t : (structureRingSheaf B S hS X).obj.obj U),
+    (h : ∀ (U : (SmallEtale B S hS X.1)ᵒᵖ) (t : (structureRingSheaf B S hS X).obj.obj U),
       (ψ₁.val.app U).hom ((universalDerivation B S hS p).d t) =
         (ψ₂.val.app U).hom ((universalDerivation B S hS p).d t)) :
     ψ₁ = ψ₂ := by
   apply (differentialsHomEquiv B S hS p F).injective
   rw [differentialsHomEquiv_apply, differentialsHomEquiv_apply]
-  apply PresheafOfModulesOfCommRing.Derivation.ext
+  apply PresheafOfModules.Derivation.ext
   ext U t
   exact h U t
 
@@ -209,12 +207,12 @@ theorem sheafOfDifferentials_hom_ext (p : X ⟶ Y) {F : Modules.{u, u} B S hS X.
 attaches to a `Y`-derivation `D` carries the universal differential `d_{X/Y}(t)` of a local
 section `t` of `𝒪_X` to `D(t)`.  This is the property that characterizes it. -/
 theorem differentialsHomEquiv_symm_app_d (p : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.obj X.property)
-    (D : PresheafOfModulesOfCommRing.Derivation' F.val (structureSharpInverseImage B S hS p).hom)
-    (U : (SmallEtale B S hS X.obj)ᵒᵖ) (t : (structureRingSheaf B S hS X).obj.obj U) :
+    (F : Modules.{u, u} B S hS X.1 X.2)
+    (D : F.val.Derivation' (structureSharpInverseImage B S hS p).hom)
+    (U : (SmallEtale B S hS X.1)ᵒᵖ) (t : (structureRingSheaf B S hS X).obj.obj U) :
     ((((differentialsHomEquiv B S hS p F).symm D).val).app U).hom
         ((universalDerivation B S hS p).d t) = D.d t :=
-  PresheafOfModulesOfCommRing.Derivation.congr_d
+  PresheafOfModules.Derivation.congr_d
     ((differentialsHomEquiv_apply B S hS p F
         ((differentialsHomEquiv B S hS p F).symm D)).symm.trans
       ((differentialsHomEquiv B S hS p F).apply_symm_apply D)) t
@@ -248,7 +246,7 @@ theorem exists_structureSharpInverseImage_comp_factorization (f : X ⟶ Y) (g : 
 sections, with the vanishing clause taken along the structure map of `f ≫ g` instead of that of
 `f`.  It vanishes there because that structure map factors through `f♯`. -/
 noncomputable def relativeUniversalDerivation (f : X ⟶ Y) (g : Y ⟶ Z) :
-    PresheafOfModulesOfCommRing.Derivation' (sheafOfDifferentials B S hS f).val
+    (sheafOfDifferentials B S hS f).val.Derivation'
       (structureSharpInverseImage B S hS (f ≫ g)).hom where
   d := (universalDerivation B S hS f).d
   d_mul := (universalDerivation B S hS f).d_mul
@@ -275,7 +273,7 @@ noncomputable def toRelativeDifferentials (f : X ⟶ Y) (g : Y ⟶ Z) :
 local section `t` of `𝒪_X` to its universal differential `d_{X/Y}(t)`.  This is the property the
 Stacks project names the map by, and the map was constructed from it. -/
 theorem toRelativeDifferentials_app_d (f : X ⟶ Y) (g : Y ⟶ Z)
-    (U : (SmallEtale B S hS X.obj)ᵒᵖ) (t : (structureRingSheaf B S hS X).obj.obj U) :
+    (U : (SmallEtale B S hS X.1)ᵒᵖ) (t : (structureRingSheaf B S hS X).obj.obj U) :
     ((toRelativeDifferentials B S hS f g).val.app U).hom
         ((universalDerivation B S hS (f ≫ g)).d t) =
       (universalDerivation B S hS f).d t :=
@@ -285,12 +283,12 @@ theorem toRelativeDifferentials_app_d (f : X ⟶ Y) (g : Y ⟶ Z)
 /-- A morphism out of `Ω_{X/Y}`, precomposed with the canonical map `Ω_{X/B} ⟶ Ω_{X/Y}`, sends
 `d_{X/B}(t)` to the image of `d_{X/Y}(t)`. -/
 private theorem toRelativeDifferentials_comp_app_d (f : X ⟶ Y) (g : Y ⟶ Z)
-    {F : Modules.{u, u} B S hS X.obj X.property} (ψ : sheafOfDifferentials B S hS f ⟶ F)
-    (U : (SmallEtale B S hS X.obj)ᵒᵖ) (t : (structureRingSheaf B S hS X).obj.obj U) :
+    {F : Modules.{u, u} B S hS X.1 X.2} (ψ : sheafOfDifferentials B S hS f ⟶ F)
+    (U : (SmallEtale B S hS X.1)ᵒᵖ) (t : (structureRingSheaf B S hS X).obj.obj U) :
     ((toRelativeDifferentials B S hS f g ≫ ψ).val.app U).hom
         ((universalDerivation B S hS (f ≫ g)).d t) =
       (ψ.val.app U).hom ((universalDerivation B S hS f).d t) := by
-  change (ψ.val.app U).hom (((toRelativeDifferentials B S hS f g).val.app U).hom
+  show (ψ.val.app U).hom (((toRelativeDifferentials B S hS f g).val.app U).hom
     ((universalDerivation B S hS (f ≫ g)).d t)) = _
   rw [toRelativeDifferentials_app_d]
 
@@ -329,7 +327,7 @@ transpose of `c_f` on a universal differential is pinned by
 on underlying sheaves of sets. -/
 theorem sheafOfDifferentialsMap_comp_eq_iff_structureSharpSet (f : X' ⟶ X) (p : X ⟶ Y)
     (p' : X' ⟶ Y') (q : Y' ⟶ Y) (hcomm : f ≫ p = p' ≫ q)
-    {N : Modules.{u, u} B S hS X'.obj X'.property} (k₁ k₂ : sheafOfDifferentials B S hS p' ⟶ N) :
+    {N : Modules.{u, u} B S hS X'.1 X'.2} (k₁ k₂ : sheafOfDifferentials B S hS p' ⟶ N) :
     sheafOfDifferentialsMap B S hS f p p' q hcomm ≫ k₁ =
         sheafOfDifferentialsMap B S hS f p p' q hcomm ≫ k₂ ↔
       structureSharpSet B S hS f ≫ (smallEtaleDirectImage B S hS f).map
@@ -339,7 +337,7 @@ theorem sheafOfDifferentialsMap_comp_eq_iff_structureSharpSet (f : X' ⟶ X) (p 
           (universalDerivationHom B S hS p' ≫
             (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X')).map k₂) := by
   have hpt (k : sheafOfDifferentials B S hS p' ⟶ N)
-      (U : (SmallEtale B S hS X.obj)ᵒᵖ) (t : (structureRingSheaf B S hS X).obj.obj U) :
+      (U : (SmallEtale B S hS X.1)ᵒᵖ) (t : (structureRingSheaf B S hS X).obj.obj U) :
       ((((modulePullbackAdjunction B S hS f).homEquiv (sheafOfDifferentials B S hS p) N
             (sheafOfDifferentialsMap B S hS f p p' q hcomm ≫ k)).val.app U).hom)
           ((universalDerivation B S hS p).d t) =
@@ -370,7 +368,7 @@ theorem sheafOfDifferentialsMap_comp_eq_iff_structureSharpSet (f : X' ⟶ X) (p 
       N).injective ?_
     refine (differentialsHomEquiv B S hS p
       ((modulePushforward B S hS f).obj N)).injective ?_
-    refine PresheafOfModulesOfCommRing.Derivation.ext ?_
+    refine PresheafOfModules.Derivation.ext ?_
     ext U t
     exact (hpt k₁ U t).trans ((congr_sections h U t).trans (hpt k₂ U t).symm)
 
@@ -386,11 +384,11 @@ both directions of the transport are available —
 equivalence survives it.  On the inverse-image side the condition is pointwise: it is read off on
 sections of `f⁻¹𝒪_X`, which is the form both remaining clauses of Stacks 05Z8 consume. -/
 theorem sheafOfDifferentialsMap_comp_eq_iff (f : X' ⟶ X) (p : X ⟶ Y) (p' : X' ⟶ Y')
-    (q : Y' ⟶ Y) (hcomm : f ≫ p = p' ≫ q) {N : Modules.{u, u} B S hS X'.obj X'.property}
+    (q : Y' ⟶ Y) (hcomm : f ≫ p = p' ≫ q) {N : Modules.{u, u} B S hS X'.1 X'.2}
     (k₁ k₂ : sheafOfDifferentials B S hS p' ⟶ N) :
     sheafOfDifferentialsMap B S hS f p p' q hcomm ≫ k₁ =
         sheafOfDifferentialsMap B S hS f p p' q hcomm ≫ k₂ ↔
-      ∀ (U : (SmallEtale B S hS X'.obj)ᵒᵖ)
+      ∀ (U : (SmallEtale B S hS X'.1)ᵒᵖ)
         (s : (inverseImageStructureSheaf B S hS f).obj.obj U),
         (k₁.val.app U).hom ((universalDerivation B S hS p').d
             (((structureSharpInverseImage B S hS f).hom.app U).hom s)) =
@@ -446,9 +444,9 @@ vanishing clause is the one non-formal step, and it is exactly what the hypothes
 `AlgebraicGeometry.Space.sheafOfDifferentialsMap_comp_eq_iff` has transposed it: `b` kills
 `d_{X/B}(f♯ s)` for every section `s` of `f⁻¹𝒪_Y`. -/
 noncomputable def derivationOfCompEqZero (f : X ⟶ Y) (g : Y ⟶ Z)
-    {W : Modules.{u, u} B S hS X.obj X.property} (b : sheafOfDifferentials B S hS (f ≫ g) ⟶ W)
+    {W : Modules.{u, u} B S hS X.1 X.2} (b : sheafOfDifferentials B S hS (f ≫ g) ⟶ W)
     (hb : pullbackDifferentialsMap B S hS f g ≫ b = 0) :
-    PresheafOfModulesOfCommRing.Derivation' W.val (structureSharpInverseImage B S hS f).hom where
+    W.val.Derivation' (structureSharpInverseImage B S hS f).hom where
   d := ((universalDerivation B S hS (f ≫ g)).postcomp b.val).d
   d_mul := ((universalDerivation B S hS (f ≫ g)).postcomp b.val).d_mul
   d_map := ((universalDerivation B S hS (f ≫ g)).postcomp b.val).d_map
@@ -461,7 +459,7 @@ annihilated by the first map of the transitivity sequence: the morphism attached
 universal property of Stacks 04CT to the `Y`-derivation
 `AlgebraicGeometry.Space.derivationOfCompEqZero`. -/
 noncomputable def descOfCompEqZero (f : X ⟶ Y) (g : Y ⟶ Z)
-    {W : Modules.{u, u} B S hS X.obj X.property} (b : sheafOfDifferentials B S hS (f ≫ g) ⟶ W)
+    {W : Modules.{u, u} B S hS X.1 X.2} (b : sheafOfDifferentials B S hS (f ≫ g) ⟶ W)
     (hb : pullbackDifferentialsMap B S hS f g ≫ b = 0) :
     sheafOfDifferentials B S hS f ⟶ W :=
   (differentialsHomEquiv B S hS f W).symm (derivationOfCompEqZero B S hS f g b hb)
@@ -469,7 +467,7 @@ noncomputable def descOfCompEqZero (f : X ⟶ Y) (g : Y ⟶ Z)
 /-- `AlgebraicGeometry.Space.descOfCompEqZero` is a factorization of `b` through the canonical
 map `Ω_{X/B} ⟶ Ω_{X/Y}`. -/
 theorem toRelativeDifferentials_comp_descOfCompEqZero (f : X ⟶ Y) (g : Y ⟶ Z)
-    {W : Modules.{u, u} B S hS X.obj X.property} (b : sheafOfDifferentials B S hS (f ≫ g) ⟶ W)
+    {W : Modules.{u, u} B S hS X.1 X.2} (b : sheafOfDifferentials B S hS (f ≫ g) ⟶ W)
     (hb : pullbackDifferentialsMap B S hS f g ≫ b = 0) :
     toRelativeDifferentials B S hS f g ≫ descOfCompEqZero B S hS f g b hb = b := by
   refine sheafOfDifferentials_hom_ext B S hS (f ≫ g) fun U t ↦ ?_
@@ -509,8 +507,8 @@ theorem triangleDifferentials_exact (f : X ⟶ Y) (g : Y ⟶ Z) :
     ∃ h : pullbackDifferentialsMap B S hS f g ≫ toRelativeDifferentials B S hS f g = 0,
       (ShortComplex.mk _ _ h).Exact :=
   ⟨pullbackDifferentialsMap_comp_toRelativeDifferentials B S hS f g, by
-    have : HasSheafify (smallEtaleRingedSite B S hS X.obj X.property).J AddCommGrpCat.{u} := by
-      change HasSheafify (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u}
+    have : HasSheafify (smallEtaleRingedSite B S hS X.1 X.2).J AddCommGrpCat.{u} := by
+      show HasSheafify (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u}
       infer_instance
     exact ShortComplex.exact_of_g_is_cokernel _
       (isColimitCokernelCoforkToRelativeDifferentials B S hS f g)⟩

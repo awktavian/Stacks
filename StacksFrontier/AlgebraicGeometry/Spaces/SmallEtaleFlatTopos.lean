@@ -109,9 +109,9 @@ noncomputable def uliftPresheafFiberIso {A : Type u'} [Category.{v'} A]
   let e : (Φ.ulift.{w'}).fiber.Elements ≌ Φ.fiber.Elements :=
     (Functor.Elements.uliftEquiv.{w'} Φ.fiber).symm
   let E := e.op.functor
-  let π₁ : (Φ.fiber.Elements)ᵒᵖ ⥤ Cᵒᵖ := (Functor.Elements.π Φ.fiber).op
+  let π₁ : (Φ.fiber.Elements)ᵒᵖ ⥤ Cᵒᵖ := (CategoryOfElements.π Φ.fiber).op
   let π₂ : ((Φ.ulift.{w'}).fiber.Elements)ᵒᵖ ⥤ Cᵒᵖ :=
-    (Functor.Elements.π (Φ.ulift.{w'}).fiber).op
+    (CategoryOfElements.π (Φ.ulift.{w'}).fiber).op
   have hπ : E ⋙ π₁ = π₂ := rfl
   let L : (((Φ.ulift.{w'}).fiber.Elements)ᵒᵖ ⥤ A) ⥤ A := Limits.colim
   let W : (Cᵒᵖ ⥤ A) ⥤ ((Φ.fiber.Elements)ᵒᵖ ⥤ A) :=
@@ -157,7 +157,7 @@ private theorem preservesColimit_commRingCatULift {D : Type u₁} [Category.{v�
   let : HasColimitsOfShape D CommRingCat.{u + 1} :=
     hasColimitsOfShape_of_finallySmall.{u} D _
   let : PreservesColimit R (commRingCatULift.{u, u + 1} ⋙ forget CommRingCat.{u + 1}) := by
-    change PreservesColimit R (forget CommRingCat.{u} ⋙ uliftFunctor.{u + 1, u})
+    show PreservesColimit R (forget CommRingCat.{u} ⋙ uliftFunctor.{u + 1, u})
     infer_instance
   let : ReflectsColimit (R ⋙ commRingCatULift.{u, u + 1})
       (forget CommRingCat.{u + 1}) := reflectsColimit_of_reflectsIsomorphisms _ _
@@ -176,7 +176,7 @@ noncomputable def uliftRingFiberIso' (Φ : J.Point.{u}) (R : Cᵒᵖ ⥤ CommRin
       commRingCatULift.{u, u + 1}.obj
         ((Φ.presheafFiber (A := CommRingCat.{u})).obj R) := by
   let e := (Functor.Elements.uliftEquiv.{u + 1} Φ.fiber).symm.op
-  let π := (Functor.Elements.π Φ.fiber).op
+  let π := (CategoryOfElements.π Φ.fiber).op
   letI : HasColimitsOfSize.{u, u} CommRingCat.{u + 1} :=
     hasColimitsOfSizeShrink.{u, u, u + 1, u + 1} _
   letI : HasColimitsOfShape Φ.fiber.Elementsᵒᵖ CommRingCat.{u + 1} :=
@@ -192,18 +192,17 @@ theorem uliftRingFiberIso'_germ (Φ : J.Point.{u}) (R : Cᵒᵖ ⥤ CommRingCat.
         (uliftRingFiberIso' Φ R).hom =
       commRingCatULift.{u, u + 1}.map (Φ.toPresheafFiber U x R) := by
   let E := (Functor.Elements.uliftEquiv.{u + 1} Φ.fiber).symm.op.functor
-  let π := (Functor.Elements.π Φ.fiber).op
+  let π := (CategoryOfElements.π Φ.fiber).op
   let L := commRingCatULift.{u, u + 1}
   let : HasColimitsOfSize.{u, u} CommRingCat.{u + 1} :=
     hasColimitsOfSizeShrink.{u, u, u + 1, u + 1} _
   let := preservesColimit_commRingCatULift' (π ⋙ R)
-  have h := Functor.Final.ι_colimitIso_hom E (π ⋙ R ⋙ L)
-    (Opposite.op ((Φ.fiber ⋙ uliftFunctor.{u + 1}).elementsMk U (ULift.up x)))
-  change colimit.ι _ _ ≫ (Functor.Final.colimitIso E (π ⋙ R ⋙ L)).hom ≫
+  have h := Functor.Final.ι_colimitIso_hom E (π ⋙ R ⋙ L) (Opposite.op ⟨U, ULift.up x⟩)
+  show colimit.ι _ _ ≫ (Functor.Final.colimitIso E (π ⋙ R ⋙ L)).hom ≫
     (preservesColimitIso L (π ⋙ R)).inv = _
   rw [← Category.assoc]
   exact (h =≫ (preservesColimitIso L (π ⋙ R)).inv).trans
-    (ι_preservesColimitIso_inv L (π ⋙ R) (Opposite.op (Φ.fiber.elementsMk U x)))
+    (ι_preservesColimitIso_inv L (π ⋙ R) (Opposite.op ⟨U, x⟩))
 
 /-- `Stacks.uliftRingFiberIso'` is natural in the presheaf of rings. -/
 theorem uliftRingFiberIso'_naturality (Φ : J.Point.{u})
@@ -257,10 +256,10 @@ noncomputable def ringMapAsModuleColimitAddEquiv :
     PresheafOfModules.ModuleColimit
         (Φ.isColimitPresheafFiberCocone (commRingSheafToRingSheaf O).obj)
         (colimit.isColimit ((PresheafOfModules.pushforward
-          (F := Functor.Elements.π Φ.fiber) (𝟙 _)).obj (ringMapAsModule g).val).presheaf) ≃+
+          (F := CategoryOfElements.π Φ.fiber) (𝟙 _)).obj (ringMapAsModule g).val).presheaf) ≃+
       (Φ.presheafFiber (A := RingCat.{w})).obj (commRingSheafToRingSheaf O').obj := by
   let H := (PresheafOfModules.pushforward
-    (F := Functor.Elements.π Φ.fiber) (𝟙 _)).obj (ringMapAsModule g).val
+    (F := CategoryOfElements.π Φ.fiber) (𝟙 _)).obj (ringMapAsModule g).val
   let hcM := colimit.isColimit H.presheaf
   let hcT := Φ.isColimitPresheafFiberCocone (commRingSheafToRingSheaf O').obj
   let hcTAdd := isColimitOfPreserves (forget₂ RingCat.{w} AddCommGrpCat.{w}) hcT
@@ -274,7 +273,7 @@ morphism. -/
 noncomputable def ringMapAsModuleColimitLinearEquiv :
     let hcR := Φ.isColimitPresheafFiberCocone (commRingSheafToRingSheaf O).obj
     let H := (PresheafOfModules.pushforward
-      (F := Functor.Elements.π Φ.fiber) (𝟙 _)).obj (ringMapAsModule g).val
+      (F := CategoryOfElements.π Φ.fiber) (𝟙 _)).obj (ringMapAsModule g).val
     let hcM := colimit.isColimit H.presheaf
     let A := (Φ.presheafFiberCocone (commRingSheafToRingSheaf O).obj).pt
     let B := (Φ.presheafFiber (A := RingCat.{w})).obj (commRingSheafToRingSheaf O').obj
@@ -285,7 +284,7 @@ noncomputable def ringMapAsModuleColimitLinearEquiv :
     PresheafOfModules.ModuleColimit hcR hcM ≃ₗ[A] B := by
   let cR := Φ.presheafFiberCocone (commRingSheafToRingSheaf O).obj
   let H := (PresheafOfModules.pushforward
-    (F := Functor.Elements.π Φ.fiber) (𝟙 _)).obj (ringMapAsModule g).val
+    (F := CategoryOfElements.π Φ.fiber) (𝟙 _)).obj (ringMapAsModule g).val
   let e := ringMapAsModuleColimitAddEquiv Φ g
   let B := (Φ.presheafFiber (A := RingCat.{w})).obj (commRingSheafToRingSheaf O').obj
   let ψ : cR.pt →+* B := ((Φ.presheafFiber (A := RingCat.{w})).map
@@ -310,20 +309,20 @@ noncomputable def ringMapAsModuleColimitLinearEquiv :
         have hψapp : ψ ((cR.ι.app U).hom a) =
             (cT.ι.app U).hom
               ((Functor.whiskerRight g.hom
-                (forget₂ CommRingCat.{w} RingCat.{w})).app (Opposite.op U.unop.obj) a) := by
-          change ((Φ.toPresheafFiber U.unop.obj U.unop.val
+                (forget₂ CommRingCat.{w} RingCat.{w})).app (Opposite.op U.unop.1) a) := by
+          change ((Φ.toPresheafFiber U.unop.1 U.unop.2
               (commRingSheafToRingSheaf O).obj ≫
             Φ.presheafFiber.map (Functor.whiskerRight g.hom
               (forget₂ CommRingCat.{w} RingCat.{w}))) a) = _
           exact ConcreteCategory.congr_hom (Φ.toPresheafFiber_naturality
             (Functor.whiskerRight g.hom (forget₂ CommRingCat.{w} RingCat.{w}))
-            U.unop.obj U.unop.val) a
+            U.unop.1 U.unop.2) a
         change e (PresheafOfModules.ModuleColimit.ιR cR a •
           PresheafOfModules.ModuleColimit.ιM x) =
             ψ ((cR.ι.app U).hom a) * e (PresheafOfModules.ModuleColimit.ιM x)
         rw [PresheafOfModules.ModuleColimit.smul_eq, hIota, hIota, hψapp]
         change (cT.ι.app U).hom (((g.hom.app _).hom a) *
-          (show O'.obj.obj ((Functor.Elements.π Φ.fiber).op.obj U) from x)) = _
+          (show O'.obj.obj ((CategoryOfElements.π Φ.fiber).op.obj U) from x)) = _
         exact map_mul _ _ _ }
 
 /-- The fibre of a morphism of sheaves of commutative rings, read through the comparison
@@ -339,7 +338,7 @@ theorem commRingSheafFiberIso_inv_comp :
   rw [Iso.inv_comp_eq]
   apply Φ.presheafFiber_hom_ext
   intro X x
-  change Φ.toPresheafFiber X x (O.obj ⋙ forget₂ CommRingCat.{w} RingCat.{w}) ≫
+  show Φ.toPresheafFiber X x (O.obj ⋙ forget₂ CommRingCat.{w} RingCat.{w}) ≫
       (Φ.presheafFiber (A := RingCat.{w})).map
         (Functor.whiskerRight g.hom (forget₂ CommRingCat.{w} RingCat.{w})) ≫
         (Φ.presheafFiberCompIso (forget₂ CommRingCat.{w} RingCat.{w})).hom.app O'.obj =
@@ -380,7 +379,7 @@ noncomputable def moduleStalkRingMapEquiv :
   let Mc := PresheafOfModules.ModuleColimit
     (Φ.isColimitPresheafFiberCocone (commRingSheafToRingSheaf O).obj)
     (colimit.isColimit ((PresheafOfModules.pushforward
-      (F := Functor.Elements.π Φ.fiber) (𝟙 _)).obj (ringMapAsModule g).val).presheaf)
+      (F := CategoryOfElements.π Φ.fiber) (𝟙 _)).obj (ringMapAsModule g).val).presheaf)
   let e : Mc ≃ₗ[A] B := ringMapAsModuleColimitLinearEquiv Φ g
   refine { (e.toAddEquiv.trans
     (commRingSheafFiberIso Φ O').ringCatIsoToRingEquiv.toAddEquiv) with
@@ -495,39 +494,39 @@ morphism of ringed topoi of Stacks 03G8 is flat exactly when the fibre at every 
 of the source of its inverse-image structure map is a flat ring map. -/
 theorem smallEtaleRingedToposHom_isFlat_iff :
     RingedToposHom.IsFlat (smallEtaleRingedToposHom B S hS f) ↔
-      ∀ x : GeometricPoint B S hS X.obj,
-        (((etaleSitePoint B S hS X.obj x X.property).presheafFiber (A := CommRingCat.{u})).map
+      ∀ x : GeometricPoint B S hS X.1,
+        (((etaleSitePoint B S hS X.1 x X.2).presheafFiber (A := CommRingCat.{u})).map
           (smallEtaleRingedToposHom B S hS f).fSharpInverseImage.hom).hom.Flat :=
   Stacks.isFlatMapULift_iff_forall_flat _
-    (isConservativeFamilyOfPoints_uliftEtaleSitePoint B S hS X.obj X.property) _
+    (isConservativeFamilyOfPoints_uliftEtaleSitePoint B S hS X.1 X.2) _
 
 /-- **Flatness of a morphism of algebraic spaces is flatness of its maps on étale local
 rings.** This is the combination of Stacks 08EW, the equivalence of flatness with pointwise
 flatness, with the criterion of Stacks 04NG at a geometric point. -/
 theorem isFlat_iff_forall_etaleLocalRingMap_flat :
     IsFlat B S hS f.hom ↔
-      ∀ x : GeometricPoint B S hS X.obj, (etaleLocalRingMap X.property f.hom x).Flat := by
-  refine ((isFlat_tfae B S hS X.property Y.property f.hom).out 1 2).trans ?_
+      ∀ x : GeometricPoint B S hS X.1, (etaleLocalRingMap X.2 f.hom x).Flat := by
+  refine ((isFlat_tfae B S hS X.2 Y.2 f.hom).out 1 2).trans ?_
   constructor
   · intro hf x
-    exact (isFlatAt_iff_etaleLocalRingMap_flat X.property Y.property f.hom x).mp (hf x.image)
+    exact (isFlatAt_iff_etaleLocalRingMap_flat X.2 Y.2 f.hom x).mp (hf x.image)
   · intro hf x
-    obtain ⟨x, rfl⟩ := exists_geometricRepresentative B S hS X.obj x
-    exact (isFlatAt_iff_etaleLocalRingMap_flat X.property Y.property f.hom x).mpr (hf x)
+    obtain ⟨x, rfl⟩ := exists_geometricRepresentative B S hS X.1 x
+    exact (isFlatAt_iff_etaleLocalRingMap_flat X.2 Y.2 f.hom x).mpr (hf x)
 
-variable (x : GeometricPoint B S hS X.obj)
+variable (x : GeometricPoint B S hS X.1)
 
 /-- The canonical map on étale local rings of Stacks 04NG, read through the germ-preserving
 comparison of Stacks 05VQ as a map of structure-sheaf fibres at the two small étale site
 points. -/
 noncomputable def etaleLocalRingMapAsStalkMap :
-    ((etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property).presheafFiber
+    ((etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2).presheafFiber
         (A := CommRingCat.{u})).obj (smallEtaleRingedTopos B S hS Y).O.obj ⟶
-      ((etaleSitePoint B S hS X.obj x X.property).presheafFiber (A := CommRingCat.{u})).obj
+      ((etaleSitePoint B S hS X.1 x X.2).presheafFiber (A := CommRingCat.{u})).obj
         (smallEtaleRingedTopos B S hS X).O.obj :=
   CommRingCat.ofHom
     ((pointStalkRingEquiv B S hS X x).symm.toRingHom.comp
-      ((etaleLocalRingMap X.property f.hom x).comp
+      ((etaleLocalRingMap X.2 f.hom x).comp
         (pointStalkRingEquiv B S hS Y (geometricPointMap f.hom x)).toRingHom))
 
 variable {B S hS f x}
@@ -551,19 +550,19 @@ theorem etaleLocalRingMapAsStalkMap_eq :
     (ringHom_conj_symm (pointStalkRingEquiv B S hS X x)
       (pointStalkRingEquiv B S hS Y (geometricPointMap f.hom x))
       (stalkStructureMap B S hS f x).hom
-      (etaleLocalRingMap X.property f.hom x)
+      (etaleLocalRingMap X.2 f.hom x)
       (stalkStructureMapAsEtaleLocalRingMap_eq B S hS f x))
 
 /-- **Flatness at a geometric point, on both sides.** Flatness of the canonical map on étale
 local rings of Stacks 04NG is flatness of the fibre at `x` of the inverse-image structure
 map. -/
 theorem etaleLocalRingMap_flat_iff_stalkRingMap_flat :
-    (etaleLocalRingMap X.property f.hom x).Flat ↔
-      (((etaleSitePoint B S hS X.obj x X.property).presheafFiber (A := CommRingCat.{u})).map
+    (etaleLocalRingMap X.2 f.hom x).Flat ↔
+      (((etaleSitePoint B S hS X.1 x X.2).presheafFiber (A := CommRingCat.{u})).map
         (smallEtaleRingedToposHom B S hS f).fSharpInverseImage.hom).hom.Flat := by
   set e := (smallEtaleInverseImageFiberRingIso B S hS f x).app
     (smallEtaleRingedTopos B S hS Y).O
-  have hsplit : ((etaleSitePoint B S hS X.obj x X.property).presheafFiber
+  have hsplit : ((etaleSitePoint B S hS X.1 x X.2).presheafFiber
       (A := CommRingCat.{u})).map
         (smallEtaleRingedToposHom B S hS f).fSharpInverseImage.hom =
       e.inv ≫ etaleLocalRingMapAsStalkMap B S hS f x := by
@@ -573,16 +572,16 @@ theorem etaleLocalRingMap_flat_iff_stalkRingMap_flat :
   have h1 : ((etaleLocalRingMapAsStalkMap B S hS f x).hom.comp
         (CommRingCat.Hom.hom e.inv)).Flat ↔
       ((pointStalkRingEquiv B S hS X x).symm.toRingHom.comp
-        ((etaleLocalRingMap X.property f.hom x).comp
+        ((etaleLocalRingMap X.2 f.hom x).comp
           (pointStalkRingEquiv B S hS Y (geometricPointMap f.hom x)).toRingHom)).Flat :=
     RingHom.Flat.comp_iff_of_bijective_right (ConcreteCategory.bijective_of_isIso e.inv)
   have h2 := RingHom.Flat.comp_iff_of_bijective_left
-    (f := (etaleLocalRingMap X.property f.hom x).comp
+    (f := (etaleLocalRingMap X.2 f.hom x).comp
       (pointStalkRingEquiv B S hS Y (geometricPointMap f.hom x)).toRingHom)
     (g := (pointStalkRingEquiv B S hS X x).symm.toRingHom)
     (pointStalkRingEquiv B S hS X x).symm.bijective
   have h3 := RingHom.Flat.comp_iff_of_bijective_right
-    (f := etaleLocalRingMap X.property f.hom x)
+    (f := etaleLocalRingMap X.2 f.hom x)
     (g := (pointStalkRingEquiv B S hS Y (geometricPointMap f.hom x)).toRingHom)
     (pointStalkRingEquiv B S hS Y (geometricPointMap f.hom x)).bijective
   exact (h1.trans (h2.trans h3)).symm

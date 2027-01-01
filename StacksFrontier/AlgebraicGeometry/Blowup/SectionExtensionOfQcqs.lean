@@ -57,7 +57,7 @@ theorem exists_isAdmissibleBlowup_extending_section_of_qcqs [CompactSpace S]
   -- The scheme-theoretic image of `s` is an isomorphism onto `W` above `U`.
   have hqIso : IsIso ((s.imageι ≫ f) ∣_ U) := by
     have hpb : IsIso (pullback.snd (s.imageι ≫ f) U.ι) :=
-      isIso_pullback_snd_imageι_comp_of_section f U (hU.isRetrocompact U.is_open') s hs
+      isIso_pullback_snd_imageι_comp_of_section f U (hU.isRetrocompact U.2) s hs
     refine (isIso_comp_left_iff (pullbackRestrictIsoRestrict (s.imageι ≫ f) U).hom _).mp ?_
     rw [pullbackRestrictIsoRestrict_hom_morphismRestrict]
     exact hpb

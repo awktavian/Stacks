@@ -55,10 +55,6 @@ equidimensional scheme `Y` (Lemma 0FE3) is the class of Remark 0FE4.
 * [Stacks Project, Tag 0FB7](https://stacks.math.columbia.edu/tag/0FB7)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -198,7 +194,7 @@ def singlePushforwardSupportedPerfectOfSupport
       CoherentAbelian.isCoherent_of_stacksIsCoherent F.property
     supportedPerfectDerivedCategory ((reducedSupport (F.obj : X.Modules)).subschemeι ≫ i) :=
   ⟨(singlePushforwardSupportedPerfectGeneral i hY F).obj,
-    (singlePushforwardSupportedPerfectGeneral i hY F).property.1,
+    (singlePushforwardSupportedPerfectGeneral i hY F).2.1,
     supp_homology_singlePushforwardSupportedPerfect_subset i hY F⟩
 
 variable [CompactSpace Y]
@@ -228,11 +224,10 @@ theorem coherentChowCharacter_mk (F : Stacks.SheafOfModules.CoherentModules X.ri
         rfl (p : ℤ) (supportedLocalizedChernChar C a isCompact_of_mem_irreducibleComponents
           (singlePushforwardSupportedPerfectGeneral i hY F) p) := by
   have := isNoetherian_of_compactSpace C a
-  change rationalCapFundamentalClassSum C (gysinSystemOfInvertible C) (i ≫ a) a i rfl
+  show rationalCapFundamentalClassSum C (gysinSystemOfInvertible C) (i ≫ a) a i rfl
     (localizedChernCharKMapDirectSum C a isCompact_of_mem_irreducibleComponents
       (coherentToSupportedPerfectHomGeneral i hY (KZero.mk _ F))) = _
-  simp only [coherentToSupportedPerfectHomGeneral_mk]
-  rw [localizedChernCharKMapDirectSum_cls,
+  rw [coherentToSupportedPerfectHomGeneral_mk, localizedChernCharKMapDirectSum_cls,
     rationalCapFundamentalClassSum_apply _ _ _ _ _ _ _ N (by
       simpa only [coe_supportedLocalizedChernCharDirectSum] using hN)]
   simp only [coe_supportedLocalizedChernCharDirectSum]

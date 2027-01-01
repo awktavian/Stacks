@@ -298,14 +298,14 @@ public theorem depth_add_dimension_bound_of_associatedPrimes
       (maximalIdeal (Localization.AtPrime p'.asIdeal))
       (LocalizedModule p'.asIdeal.primeCompl M) using ENat.recTopCoe with
   | top =>
-    change ((d + s : ℤ) : EInt) < (⊤ : EInt) + ((δ p' - δ q' : ℤ) : EInt)
+    show ((d + s : ℤ) : EInt) < (⊤ : EInt) + ((δ p' - δ q' : ℤ) : EInt)
     have ht : (⊤ : EInt) + ((δ p' - δ q' : ℤ) : EInt) = ⊤ :=
       congrArg (fun z : WithTop ℤ => (z : WithBot (WithTop ℤ)))
         (WithTop.top_add ((δ p' - δ q' : ℤ) : WithTop ℤ))
     rw [ht]
     exact WithBot.coe_lt_coe.mpr (WithTop.coe_lt_top _)
   | coe n =>
-    change ((d + s : ℤ) : EInt) < ((n : ℤ) : EInt) + ((δ p' - δ q' : ℤ) : EInt)
+    show ((d + s : ℤ) : EInt) < ((n : ℤ) : EInt) + ((δ p' - δ q' : ℤ) : EInt)
     by_cases hn : (n : ℤ) < s
     · have hsmall : enatToEInt
           (Module.depth (Localization.AtPrime p'.asIdeal)
@@ -691,7 +691,7 @@ public theorem exists_regular_annihilator_of_depth_bound
             (ModuleCat.of A M))).obj))
   have ha : ∀ p ∈ associatedPrimes A M, ¬ a ≤ p := by
     intro p hp
-    let P : PrimeSpectrum A := ⟨p, hp.toIsPrime⟩
+    let P : PrimeSpectrum A := ⟨p, hp.1⟩
     have hP : P ∉ PrimeSpectrum.zeroLocus (J : Set A) ∩
         PrimeSpectrum.zeroLocus (I : Set A) := fun h => (hass P hp).1 h.2
     obtain ⟨g, hgp, hg⟩ :=
@@ -945,7 +945,7 @@ public theorem isAlgebraizationIdeal_of_zeroLocus_inter_eq_empty
     have hJ'empty : PrimeSpectrum.zeroLocus (J' : Set A) = ∅ := by
       refine Set.eq_empty_iff_forall_notMem.mpr fun q hq => ?_
       obtain ⟨m, hm, hqm⟩ := Ideal.exists_le_maximal q.asIdeal q.isPrime.ne_top
-      have hIm : I ≤ m := (IsAdicComplete.le_jacobson I).trans (Ring.jacobson_le_of_isMaximal m)
+      have hIm : I ≤ m := (IsAdicComplete.le_jacobson_bot I).trans (sInf_le ⟨bot_le, hm⟩)
       have hmem : (⟨m, hm.isPrime⟩ : PrimeSpectrum A) ∈
           PrimeSpectrum.zeroLocus (J' : Set A) ∩ PrimeSpectrum.zeroLocus (I : Set A) :=
         ⟨hq.trans hqm, hIm⟩

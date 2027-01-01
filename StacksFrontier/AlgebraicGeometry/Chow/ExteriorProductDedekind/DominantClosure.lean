@@ -89,7 +89,7 @@ theorem flat_of_mem_genericPoints_of_isDedekindDomain {X S : Scheme.{u}} [IsInte
   intro x
   obtain ⟨U, hxU, hU, hD⟩ := hS (f x)
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open (show x ∈ f ⁻¹ᵁ U from hxU) (f ⁻¹ᵁ U).is_open'
+    X.isBasis_affineOpens.exists_subset_of_mem_open (show x ∈ f ⁻¹ᵁ U from hxU) (f ⁻¹ᵁ U).2
   refine ⟨⟨U, hU⟩, ⟨V, hV⟩, hxV, hVU, ?_⟩
   have hξV : genericPoint X ∈ V := (genericPoint_specializes x).mem_open V.isOpen hxV
   have : Nonempty V := ⟨⟨x, hxV⟩⟩
@@ -183,7 +183,7 @@ theorem topologicalKrullDimAt_fiber_eq_of_ringKrullDim_stalk_le_one {X S : Schem
         (T₀ : WithBot ℕ∞) := by
     intro s v hv
     subst hv
-    change topologicalKrullDim (closure ({f.asFiber v} : Set (f.fiber (f v)))) ≤ _
+    show topologicalKrullDim (closure ({f.asFiber v} : Set (f.fiber (f v)))) ≤ _
     rw [topologicalKrullDim_closure_singleton_eq_trdeg (S.residueField (f v)) (f.fiber (f v))
       (f.fiberToSpecResidueField (f v)) (f.asFiber v), trdeg_residueField_asFiber f v]
     exact_mod_cast key v
@@ -195,7 +195,7 @@ theorem topologicalKrullDimAt_fiber_eq_of_ringKrullDim_stalk_le_one {X S : Schem
     have hw : closure ({hZ.1.genericPoint} : Set (f.fiber (f x))) = Z :=
       hZ.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents Z hZ)
     have hv : f (f.fiberι (f x) hZ.1.genericPoint) = f x :=
-      (f.fiberHomeo (f x) hZ.1.genericPoint).property
+      (f.fiberHomeo (f x) hZ.1.genericPoint).2
     have hwv : hZ.1.genericPoint =
         (f.fiberHomeo (f x)).symm ⟨f.fiberι (f x) hZ.1.genericPoint, hv⟩ :=
       ((f.fiberHomeo (f x)).symm_apply_apply _).symm

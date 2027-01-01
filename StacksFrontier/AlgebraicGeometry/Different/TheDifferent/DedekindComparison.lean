@@ -107,7 +107,7 @@ private theorem trace_algebraMap_eq_map_finiteProjectiveTrace
   let iL : L →ₗ[K] FK := iK.comp e.symm.toLinearMap
   let pL : FK →ₗ[K] L := e.toLinearMap.comp pK
   have hpiL : pL.comp iL = LinearMap.id := LinearMap.ext fun z => by
-    change e (((p.baseChange K).comp (i.baseChange K)) (e.symm z)) = z
+    show e (((p.baseChange K).comp (i.baseChange K)) (e.symm z)) = z
     rw [← LinearMap.baseChange_comp, hpi, LinearMap.baseChange_id]
     exact e.apply_symm_apply z
   let : Module.Projective K L := Module.Projective.of_split iL pL hpiL
@@ -118,15 +118,16 @@ private theorem trace_algebraMap_eq_map_finiteProjectiveTrace
   let T : L →ₗ[K] L := Algebra.lmul K L x
   have heμ : e.symm.toLinearMap.comp (T.comp e.toLinearMap) = μK := by
     have hx : x = e (1 ⊗ₜ[A] b) := by
-      change algebraMap B (B ⊗[A] K) b =
+      show algebraMap B (B ⊗[A] K) b =
         Algebra.TensorProduct.commRight A K B (1 ⊗ₜ[A] b)
       simp
     rw [show μK = Algebra.lmul K M (1 ⊗ₜ[A] b) from Algebra.baseChange_lmul b]
     apply LinearMap.ext
     intro q
-    induction q using TensorProduct.inductionOn with
+    induction q using TensorProduct.induction_on with
+    | zero => simp
     | tmul k y =>
-      change e.symm (x * e (k ⊗ₜ[A] y)) = (1 ⊗ₜ[A] b) * (k ⊗ₜ[A] y)
+      show e.symm (x * e (k ⊗ₜ[A] y)) = (1 ⊗ₜ[A] b) * (k ⊗ₜ[A] y)
       rw [hx]
       apply e.injective
       simp
@@ -140,7 +141,7 @@ private theorem trace_algebraMap_eq_map_finiteProjectiveTrace
       _ = r.baseChange K := by
         dsimp [iK, pK, μK, r, μ]
         rw [LinearMap.baseChange_comp, LinearMap.baseChange_comp]
-  change contractLeft K L ((dualTensorHomEquiv K L L).symm T) =
+  show contractLeft K L ((dualTensorHomEquiv K L L).symm T) =
     algebraMap A K (finiteProjectiveTrace A B μ)
   rw [← finiteProjectiveTrace_eq_contract (R := K) (P := L) T,
     finiteProjectiveTrace_eq_trace_of_split K L FK pL iL hpiL T, hcomp,
@@ -197,7 +198,7 @@ private theorem selfFactorizationDualEquiv_finiteFlatTraceElement
         algebraMap A (FractionRing A)
           (finiteProjectiveTrace A B ((Algebra.lmul A B).toLinearMap b)) := by
       congr 1
-      change ((TensorProduct.lid B (Module.Dual A B))
+      show ((TensorProduct.lid B (Module.Dual A B))
         ((TensorProduct.comm B (Module.Dual A B) B)
           (((finiteProjectiveTrace A B).comp
             (Algebra.lmul A B).toLinearMap) ⊗ₜ (1 : B)))) b = _
@@ -214,7 +215,7 @@ end Algebraic
 section Affine
 
 attribute [local implicit_reducible] SheafOfModules.unit PresheafOfModules.unit
-  PresheafOfModules.presheaf Scheme.Modules
+  PresheafOfModules.presheaf TopCat.Sheaf Scheme.Modules
 
 /-- The global sections of the restriction of a module to the spectrum of the coordinate ring of
 an affine open are the sections of the module over that open. -/
@@ -271,7 +272,7 @@ theorem specGammaToOpenEquiv_map {X : Scheme.{u}} {U : X.Opens}
     M.restrictAppIso j ⊤ ≪≫ M.presheaf.mapIso (eqToIso hImage).op
   let eTopAbN : Γ(N.restrict j, ⊤) ≅ Γ(N, U) :=
     N.restrictAppIso j ⊤ ≪≫ N.presheaf.mapIso (eqToIso hImage).op
-  change eTopAbN.hom (((Scheme.Modules.restrictFunctor j).map φ).app ⊤ m) =
+  show eTopAbN.hom (((Scheme.Modules.restrictFunctor j).map φ).app ⊤ m) =
     φ.app U (eTopAbM.hom m)
   dsimp [eTopAbM, eTopAbN]
   simp only [Scheme.Modules.restrictAppIso]
@@ -294,9 +295,9 @@ def specCokernelIso {R : CommRingCat.{u}} {M N : (Spec R).Modules}
 annihilator of the module of sections. -/
 theorem annihilatorSheaf_obj_eq_annihilator {X : Scheme.{u}} [IsLocallyNoetherian X]
     (F : X.Modules) [F.IsCoherent] (U : X.affineOpens) :
-    (show Ideal Γ(X, U.val) from
-        (Stacks.SheafOfModules.annihilatorSheaf X.toRingedSpace F).toSubmodule.obj (op U.val)) =
-      Module.annihilator Γ(X, U.val) Γ(F, U.val) := by
+    (show Ideal Γ(X, U.1) from
+        (Stacks.SheafOfModules.annihilatorSheaf X.toRingedSpace F).toSubmodule.obj (op U.1)) =
+      Module.annihilator Γ(X, U.1) Γ(F, U.1) := by
   obtain ⟨I, -, hI, hU⟩ := exists_isCoherent_submodule_eq_annihilatorIdeal F
   obtain ⟨_, _⟩ :=
     Stacks.AlgebraicGeometry.CoherentTFAE.isQuasicoherent_isFiniteType_of_isCoherent F
@@ -312,7 +313,7 @@ section Comparison
 open Stacks.AlgebraicGeometry.QuasicoherentBaseChange
 
 attribute [local implicit_reducible] SheafOfModules.unit PresheafOfModules.unit
-  PresheafOfModules.presheaf Scheme.Modules
+  PresheafOfModules.presheaf TopCat.Sheaf Scheme.Modules
 
 variable {X Y : Scheme.{u}} {f : Y ⟶ X}
   [IsLocallyNoetherian X] [IsLocallyNoetherian Y] [Flat f] [LocallyQuasiFinite f]
@@ -328,24 +329,23 @@ this equality of ideals of `B` is the assertion that `𝔇_f|_V = (𝔇_{B/A})~`
 @[stacks 0BW5]
 theorem different_obj_affine_eq_dedekindDifferentIdeal (ω : RelativeDualizingModuleData f)
     (τ : RelativeTraceSection ω) (U : X.affineOpens) (V : Y.affineOpens)
-    (hVU : V.val ≤ f ⁻¹ᵁ U.val) :
-    letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U V hVU).hom.toAlgebra
-    ∀ setup : DedekindDifferentSetup Γ(X, U.val) Γ(Y, V.val),
-      (show Ideal Γ(Y, V.val) from (different ω τ).toSubmodule.obj (op V.val)) =
+    (hVU : V.1 ≤ f ⁻¹ᵁ U.1) :
+    letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U V hVU).hom.toAlgebra
+    ∀ setup : DedekindDifferentSetup Γ(X, U.1) Γ(Y, V.1),
+      (show Ideal Γ(Y, V.1) from (different ω τ).toSubmodule.obj (op V.1)) =
         dedekindDifferentIdeal setup := by
-  let : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U V hVU).hom.toAlgebra
+  let : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U V hVU).hom.toAlgebra
   intro setup
-  let : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
-  let : IsNoetherianRing Γ(Y, V.val) := IsLocallyNoetherian.component_noetherian V
-  let : Module.Finite Γ(X, U.val) Γ(Y, V.val) := setup.finite
-  let : Module.Flat Γ(X, U.val) Γ(Y, V.val) :=
-    RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.property V.property hVU)
-  let : Module.FinitePresentation Γ(X, U.val) Γ(Y, V.val) :=
-    Module.finitePresentation_of_finite Γ(X, U.val) Γ(Y, V.val)
-  let : Module.Projective Γ(X, U.val) Γ(Y, V.val) := Module.Flat.projective_of_finitePresentation
-  let : Algebra.QuasiFinite Γ(X, U.val) Γ(Y, V.val) :=
-    RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.property
-        V.property hVU)
+  let : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
+  let : IsNoetherianRing Γ(Y, V.1) := IsLocallyNoetherian.component_noetherian V
+  let : Module.Finite Γ(X, U.1) Γ(Y, V.1) := setup.finite
+  let : Module.Flat Γ(X, U.1) Γ(Y, V.1) :=
+    RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.2 V.2 hVU)
+  let : Module.FinitePresentation Γ(X, U.1) Γ(Y, V.1) :=
+    Module.finitePresentation_of_finite Γ(X, U.1) Γ(Y, V.1)
+  let : Module.Projective Γ(X, U.1) Γ(Y, V.1) := Module.Flat.projective_of_finitePresentation
+  let : Algebra.QuasiFinite Γ(X, U.1) Γ(Y, V.1) :=
+    RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.2 V.2 hVU)
   let φ := traceMorphism ω τ
   have hωq : ω.sheaf.IsQuasicoherent := ω.isQuasicoherent
   have hωc : ω.sheaf.IsCoherent := ω.isCoherent
@@ -356,54 +356,54 @@ theorem different_obj_affine_eq_dedekindDifferentIdeal (ω : RelativeDualizingMo
       (SheafOfModules.unit Y.ringCatSheaf)).1
   have hcok : (cokernel φ).IsCoherent :=
     @_root_.SheafOfModules.cokernel_isCoherent _ _ _ _ _ hunit hωc φ
-  have hD : (show Ideal Γ(Y, V.val) from (different ω τ).toSubmodule.obj (op V.val)) =
-      Module.annihilator Γ(Y, V.val) Γ(cokernel φ, V.val) :=
+  have hD : (show Ideal Γ(Y, V.1) from (different ω τ).toSubmodule.obj (op V.1)) =
+      Module.annihilator Γ(Y, V.1) Γ(cokernel φ, V.1) :=
     @annihilatorSheaf_obj_eq_annihilator Y _ (cokernel φ) hcok V
-  let j := V.property.fromSpec
-  let : IsOpenImmersion j := V.property.isOpenImmersion_fromSpec
-  let R : CommRingCat := CommRingCat.of Γ(Y, V.val)
+  let j := V.2.fromSpec
+  let : IsOpenImmersion j := V.2.isOpenImmersion_fromSpec
+  let R : CommRingCat := CommRingCat.of Γ(Y, V.1)
   let FΓ := moduleSpecΓFunctor (R := R)
   let fSpec := (Scheme.Modules.restrictFunctor j).map φ
   let OSpec := (Scheme.Modules.restrictFunctor j).obj (SheafOfModules.unit Y.ringCatSheaf)
   let MSpec := (Scheme.Modules.restrictFunctor j).obj ω.sheaf
   let : OSpec.IsQuasicoherent := Scheme.Modules.isQuasicoherent_restrictFunctor j _
   let : MSpec.IsQuasicoherent := Scheme.Modules.isQuasicoherent_restrictFunctor j _
-  let F := selfFactorization Γ(X, U.val) Γ(Y, V.val)
-  let eO : FΓ.obj OSpec ≃ₗ[Γ(Y, V.val)] Γ(Y, V.val) :=
-    specGammaToOpenEquiv V.property (SheafOfModules.unit Y.ringCatSheaf)
-  let eM : FΓ.obj MSpec ≃ₗ[Γ(Y, V.val)] Module.Dual Γ(X, U.val) Γ(Y, V.val) :=
-    ((specGammaToOpenEquiv V.property ω.sheaf).trans (ω.localEquiv U V hVU F)).trans
+  let F := selfFactorization Γ(X, U.1) Γ(Y, V.1)
+  let eO : FΓ.obj OSpec ≃ₗ[Γ(Y, V.1)] Γ(Y, V.1) :=
+    specGammaToOpenEquiv V.2 (SheafOfModules.unit Y.ringCatSheaf)
+  let eM : FΓ.obj MSpec ≃ₗ[Γ(Y, V.1)] Module.Dual Γ(X, U.1) Γ(Y, V.1) :=
+    ((specGammaToOpenEquiv V.2 ω.sheaf).trans (ω.localEquiv U V hVU F)).trans
       selfFactorizationDualEquiv
-  have hle : V.val ≤ ⊤ := le_top
-  let t : Module.Dual Γ(X, U.val) Γ(Y, V.val) :=
+  have hle : V.1 ≤ ⊤ := le_top
+  let t : Module.Dual Γ(X, U.1) Γ(Y, V.1) :=
     complementaryModuleEquivDualizingModule setup
       ⟨1, one_mem_complementaryModule_of_flat setup⟩
   have hf : eM (FΓ.map fSpec (eO.symm 1)) = t := by
-    change selfFactorizationDualEquiv
+    show selfFactorizationDualEquiv
       (ω.localEquiv U V hVU F
-        (specGammaToOpenEquiv V.property ω.sheaf (FΓ.map fSpec (eO.symm 1)))) = t
-    rw [specGammaToOpenEquiv_map V.property φ (eO.symm 1)]
-    have hOne : specGammaToOpenEquiv V.property (SheafOfModules.unit Y.ringCatSheaf) (eO.symm 1) =
-        (1 : Γ(Y, V.val)) := eO.apply_symm_apply 1
+        (specGammaToOpenEquiv V.2 ω.sheaf (FΓ.map fSpec (eO.symm 1)))) = t
+    rw [specGammaToOpenEquiv_map V.2 φ (eO.symm 1)]
+    have hOne : specGammaToOpenEquiv V.2 (SheafOfModules.unit Y.ringCatSheaf) (eO.symm 1) =
+        (1 : Γ(Y, V.1)) := eO.apply_symm_apply 1
     rw [hOne]
-    have htr : ((φ.val.app (op V.val)).hom) (1 : Γ(Y, V.val)) =
+    have htr : ((φ.val.app (op V.1)).hom) (1 : Γ(Y, V.1)) =
         (ω.sheaf.presheaf.map (homOfLE hle).op).hom τ.sect :=
-      traceMorphism_app_one ω τ V.val
-    change selfFactorizationDualEquiv
-      (ω.localEquiv U V hVU F (((φ.val.app (op V.val)).hom) (1 : Γ(Y, V.val)))) = t
+      traceMorphism_app_one ω τ V.1
+    show selfFactorizationDualEquiv
+      (ω.localEquiv U V hVU F (((φ.val.app (op V.1)).hom) (1 : Γ(Y, V.1)))) = t
     rw [htr]
     have hunique : ω.localEquiv U V hVU F
         (restrictₗ ω.sheaf hle τ.sect) =
-        finiteFlatTraceElement Γ(X, U.val) Γ(Y, V.val) :=
+        finiteFlatTraceElement Γ(X, U.1) Γ(Y, V.1) :=
       isTraceElement_unique F (τ.isTraceElement_localEquiv U V hVU F)
-        (isTraceElement_finiteFlatTraceElement Γ(X, U.val) Γ(Y, V.val))
+        (isTraceElement_finiteFlatTraceElement Γ(X, U.1) Γ(Y, V.1))
     rw [show (ω.sheaf.presheaf.map (homOfLE hle).op).hom τ.sect =
       restrictₗ ω.sheaf hle τ.sect from rfl, hunique]
     exact selfFactorizationDualEquiv_finiteFlatTraceElement setup
   let fΓ := FΓ.map fSpec
   let eOi := eO.toModuleIso
   let eMi := eM.toModuleIso
-  let g : ModuleCat.of R R ⟶ ModuleCat.of R (Module.Dual Γ(X, U.val) Γ(Y, V.val)) :=
+  let g : ModuleCat.of R R ⟶ ModuleCat.of R (Module.Dual Γ(X, U.1) Γ(Y, V.1)) :=
     ModuleCat.ofHom (LinearMap.toSpanSingleton R _ t)
   have hfg : fΓ ≫ eMi.hom = eOi.hom ≫ g := by
     apply (cancel_epi eOi.symm.hom).mp
@@ -411,33 +411,33 @@ theorem different_obj_affine_eq_dedekindDifferentIdeal (ω : RelativeDualizingMo
     rw [ModuleCat.hom_comp, ModuleCat.hom_comp]
     refine LinearMap.ext fun r => ?_
     have hr : eOi.symm.hom r = r • eOi.symm.hom 1 := by
-      simpa using eOi.symm.hom.hom.map_smul r (1 : Γ(Y, V.val))
-    change eM (fΓ (eOi.symm.hom r)) = LinearMap.toSpanSingleton R _ t (eOi.hom (eOi.symm.hom r))
+      simpa using eOi.symm.hom.hom.map_smul r (1 : Γ(Y, V.1))
+    show eM (fΓ (eOi.symm.hom r)) = LinearMap.toSpanSingleton R _ t (eOi.hom (eOi.symm.hom r))
     rw [hr]
-    change eM (fΓ.hom (r • eOi.symm.hom 1)) = _
+    show eM (fΓ.hom (r • eOi.symm.hom 1)) = _
     calc
       _ = r • t := by rw [fΓ.hom.map_smul, eM.map_smul]; exact congrArg (fun x => r • x) hf
       _ = LinearMap.toSpanSingleton R _ t (eOi.hom (r • eOi.symm.hom 1)) := by
-        rw [eOi.hom.hom.map_smul, show eOi.hom (eOi.symm.hom (1 : Γ(Y, V.val))) = 1 by simp]
+        rw [eOi.hom.hom.map_smul, show eOi.hom (eOi.symm.hom (1 : Γ(Y, V.1))) = 1 by simp]
         simp [LinearMap.toSpanSingleton_apply]
   let cIso := cokernel.mapIso fΓ g eOi eMi hfg
   let qIso := ModuleCat.cokernelIsoRangeQuotient g
   let eC : (Scheme.Modules.restrictFunctor j).obj (cokernel φ) ≅ cokernel fSpec :=
     PreservesCokernel.iso (Scheme.Modules.restrictFunctor j) φ
-  let eCSection : FΓ.obj (cokernel fSpec) ≃ₗ[Γ(Y, V.val)] Γ(cokernel φ, V.val) :=
-    ((FΓ.mapIso eC.symm).toLinearEquiv).trans (specGammaToOpenEquiv V.property (cokernel φ))
-  let eQ : Γ(cokernel φ, V.val) ≃ₗ[Γ(Y, V.val)]
-      (Module.Dual Γ(X, U.val) Γ(Y, V.val) ⧸ LinearMap.range (LinearMap.toSpanSingleton R _ t)) :=
+  let eCSection : FΓ.obj (cokernel fSpec) ≃ₗ[Γ(Y, V.1)] Γ(cokernel φ, V.1) :=
+    ((FΓ.mapIso eC.symm).toLinearEquiv).trans (specGammaToOpenEquiv V.2 (cokernel φ))
+  let eQ : Γ(cokernel φ, V.1) ≃ₗ[Γ(Y, V.1)]
+      (Module.Dual Γ(X, U.1) Γ(Y, V.1) ⧸ LinearMap.range (LinearMap.toSpanSingleton R _ t)) :=
     eCSection.symm.trans (specCokernelIso fSpec).toLinearEquiv |>.trans cIso.toLinearEquiv
       |>.trans qIso.toLinearEquiv
   calc
-    (show Ideal Γ(Y, V.val) from (different ω τ).toSubmodule.obj (op V.val)) =
-        Module.annihilator Γ(Y, V.val) Γ(cokernel φ, V.val) := hD
-    _ = Module.annihilator Γ(Y, V.val)
-        (Module.Dual Γ(X, U.val) Γ(Y, V.val) ⧸
+    (show Ideal Γ(Y, V.1) from (different ω τ).toSubmodule.obj (op V.1)) =
+        Module.annihilator Γ(Y, V.1) Γ(cokernel φ, V.1) := hD
+    _ = Module.annihilator Γ(Y, V.1)
+        (Module.Dual Γ(X, U.1) Γ(Y, V.1) ⧸
           LinearMap.range (LinearMap.toSpanSingleton R _ t)) := eQ.annihilator_eq
-    _ = Module.annihilator Γ(Y, V.val)
-        (Module.Dual Γ(X, U.val) Γ(Y, V.val) ⧸ Submodule.span Γ(Y, V.val) {t}) := by
+    _ = Module.annihilator Γ(Y, V.1)
+        (Module.Dual Γ(X, U.1) Γ(Y, V.1) ⧸ Submodule.span Γ(Y, V.1) {t}) := by
       rw [LinearMap.range_toSpanSingleton]
     _ = dedekindDifferentIdeal setup :=
       annihilator_dual_quotient_eq_dedekindDifferentIdeal_of_flat setup

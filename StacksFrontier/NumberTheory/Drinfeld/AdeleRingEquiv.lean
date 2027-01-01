@@ -91,15 +91,15 @@ variable {K K' : Type u} [Field K] [Field K'] (σ : K ≃+* K')
 
 /-- The place `σ⁻¹(w)` of `K` under a place `w` of `K'`. -/
 public def placeComap (w : Place K') : Place K :=
-  ⟨w.val.comap σ.toRingHom, fun h => w.property (by
+  ⟨w.1.comap σ.toRingHom, fun h => w.2 (by
     ext y
     refine ⟨fun _ => trivial, fun _ => ?_⟩
-    have : σ.symm y ∈ w.val.comap σ.toRingHom := h ▸ trivial
+    have : σ.symm y ∈ w.1.comap σ.toRingHom := h ▸ trivial
     simpa [ValuationSubring.mem_comap] using this)⟩
 
 /-- `y` lies in the valuation ring of `σ⁻¹(w)` exactly when `σ y` lies in that of `w`. -/
 @[simp]
-public theorem mem_placeComap {w : Place K'} {y : K} : y ∈ (placeComap σ w).val ↔ σ y ∈ w.val :=
+public theorem mem_placeComap {w : Place K'} {y : K} : y ∈ (placeComap σ w).1 ↔ σ y ∈ w.1 :=
   ValuationSubring.mem_comap
 
 /-- Pulling a place of `K` back along `σ⁻¹` and then along `σ` returns it. -/
@@ -128,16 +128,16 @@ variable {K K' : Type u} [Field K] [Field K'] (σ : K ≃+* K')
 
 /-- The valuation of `σ⁻¹(w)` is equivalent to that of `w` pulled back along `σ`. -/
 public theorem isEquiv_valuation_comap {v : Place K} {w : Place K'}
-    (h : v.val = w.val.comap σ.toRingHom) :
-    v.val.valuation.IsEquiv (w.val.valuation.comap σ.toRingHom) := by
+    (h : v.1 = w.1.comap σ.toRingHom) :
+    v.1.valuation.IsEquiv (w.1.valuation.comap σ.toRingHom) := by
   refine Valuation.isEquiv_iff_val_le_one.2 fun {y} => ?_
   rw [ValuationSubring.valuation_le_one_iff, Valuation.comap_apply,
     ValuationSubring.valuation_le_one_iff, h, ValuationSubring.mem_comap]
 
 /-- `σ` as a uniform isomorphism `K_{σ⁻¹ w} ⊇ K ≃ K' ⊆ K'_w` for the valuation uniformities. -/
-public def withValUniformEquiv {v : Place K} {w : Place K'} (h : v.val = w.val.comap σ.toRingHom) :
-    WithVal v.val.valuation ≃ᵤ WithVal w.val.valuation where
-  toEquiv := (WithVal.congr v.val.valuation w.val.valuation σ).toEquiv
+public def withValUniformEquiv {v : Place K} {w : Place K'} (h : v.1 = w.1.comap σ.toRingHom) :
+    WithVal v.1.valuation ≃ᵤ WithVal w.1.valuation where
+  toEquiv := (WithVal.congr v.1.valuation w.1.valuation σ).toEquiv
   uniformContinuous_toFun :=
     Valuation.uniformContinuous_congr_of_isEquiv_comap σ (isEquiv_valuation_comap σ h)
   uniformContinuous_invFun := by
@@ -148,33 +148,33 @@ public def withValUniformEquiv {v : Place K} {w : Place K'} (h : v.val = w.val.c
     simp
 
 /-- The map of completions `K_v →+* K'_w` induced by `σ`, where `v = σ⁻¹(w)`. -/
-public def completionMap {v : Place K} {w : Place K'} (h : v.val = w.val.comap σ.toRingHom) :
+public def completionMap {v : Place K} {w : Place K'} (h : v.1 = w.1.comap σ.toRingHom) :
     v.completion →+* w.completion :=
-  Completion.mapRingHom (WithVal.congr v.val.valuation w.val.valuation σ).toRingHom
+  Completion.mapRingHom (WithVal.congr v.1.valuation w.1.valuation σ).toRingHom
     (withValUniformEquiv σ h).uniformContinuous.continuous
 
 /-- On an element of `K`, the map of completions is `σ`. -/
-public theorem completionMap_coe {v : Place K} {w : Place K'} (h : v.val = w.val.comap σ.toRingHom)
-    (a : WithVal v.val.valuation) :
-    completionMap σ h (a : Completion (WithVal v.val.valuation)) =
-      ((WithVal.congr v.val.valuation w.val.valuation σ a : WithVal w.val.valuation) :
-        Completion (WithVal w.val.valuation)) :=
+public theorem completionMap_coe {v : Place K} {w : Place K'} (h : v.1 = w.1.comap σ.toRingHom)
+    (a : WithVal v.1.valuation) :
+    completionMap σ h (a : Completion (WithVal v.1.valuation)) =
+      ((WithVal.congr v.1.valuation w.1.valuation σ a : WithVal w.1.valuation) :
+        Completion (WithVal w.1.valuation)) :=
   Completion.mapRingHom_coe _ a
 
 /-- The map of completions induced by `σ` is continuous. -/
 public theorem continuous_completionMap {v : Place K} {w : Place K'}
-    (h : v.val = w.val.comap σ.toRingHom) : Continuous (completionMap σ h) :=
+    (h : v.1 = w.1.comap σ.toRingHom) : Continuous (completionMap σ h) :=
   Completion.continuous_map
 
 /-- If `v = σ⁻¹(w)` then `w = σ(v)`, the pullback of `v` along `σ⁻¹`. -/
 public theorem comap_symm_of_eq_comap {v : Place K} {w : Place K'}
-    (h : v.val = w.val.comap σ.toRingHom) : w.val = v.val.comap σ.symm.toRingHom := by
+    (h : v.1 = w.1.comap σ.toRingHom) : w.1 = v.1.comap σ.symm.toRingHom := by
   ext y
   rw [ValuationSubring.mem_comap, h, ValuationSubring.mem_comap]
   simp
 
 /-- The isomorphism of completions `K_v ≃+* K'_w` induced by `σ`, where `v = σ⁻¹(w)`. -/
-public def completionEquiv {v : Place K} {w : Place K'} (h : v.val = w.val.comap σ.toRingHom) :
+public def completionEquiv {v : Place K} {w : Place K'} (h : v.1 = w.1.comap σ.toRingHom) :
     v.completion ≃+* w.completion where
   toFun := completionMap σ h
   invFun := completionMap σ.symm (comap_symm_of_eq_comap σ h)
@@ -199,29 +199,29 @@ public def completionEquiv {v : Place K} {w : Place K'} (h : v.val = w.val.comap
 
 /-- The isomorphism of completions agrees with the map of completions. -/
 public theorem completionEquiv_apply {v : Place K} {w : Place K'}
-    (h : v.val = w.val.comap σ.toRingHom) (z : v.completion) :
+    (h : v.1 = w.1.comap σ.toRingHom) (z : v.completion) :
     completionEquiv σ h z = completionMap σ h z := rfl
 
 /-- The inverse of the isomorphism of completions is the map of completions induced by `σ⁻¹`. -/
 public theorem completionEquiv_symm_apply {v : Place K} {w : Place K'}
-    (h : v.val = w.val.comap σ.toRingHom) (z : w.completion) :
+    (h : v.1 = w.1.comap σ.toRingHom) (z : w.completion) :
     (completionEquiv σ h).symm z = completionMap σ.symm (comap_symm_of_eq_comap σ h) z := rfl
 
 /-- The isomorphism of completions induced by `σ` is continuous. -/
 public theorem continuous_completionEquiv {v : Place K} {w : Place K'}
-    (h : v.val = w.val.comap σ.toRingHom) : Continuous (completionEquiv σ h) :=
+    (h : v.1 = w.1.comap σ.toRingHom) : Continuous (completionEquiv σ h) :=
   continuous_completionMap σ h
 
 /-- The isomorphism of completions is compatible with the embeddings `K → K_v` and `K' → K'_w`. -/
 public theorem completionEquiv_coeRingHom {v : Place K} {w : Place K'}
-    (h : v.val = w.val.comap σ.toRingHom) (y : K) :
+    (h : v.1 = w.1.comap σ.toRingHom) (y : K) :
     completionEquiv σ h (v.coeRingHom y) = w.coeRingHom (σ y) :=
-  completionMap_coe σ h (WithVal.toVal v.val.valuation y)
+  completionMap_coe σ h (WithVal.toVal v.1.valuation y)
 
 /-- The image in `K'_w` of an element `y` of `K` lies in `O_w` exactly when the image of `y` in
 `K_v` lies in `O_v`. -/
 theorem completionEquiv_coeRingHom_mem_integers_iff {v : Place K} {w : Place K'}
-    (h : v.val = w.val.comap σ.toRingHom) (y : K) :
+    (h : v.1 = w.1.comap σ.toRingHom) (y : K) :
     completionEquiv σ h (v.coeRingHom y) ∈ w.integers ↔ v.coeRingHom y ∈ v.integers := by
   rw [completionEquiv_coeRingHom, Place.integers, Place.integers,
     Valuation.mem_valuationSubring_iff, Valuation.mem_valuationSubring_iff,
@@ -231,7 +231,7 @@ theorem completionEquiv_coeRingHom_mem_integers_iff {v : Place K} {w : Place K'}
 
 /-- `σ` maps `O_v` onto `O_w`. -/
 public theorem completionEquiv_mem_integers_iff {v : Place K} {w : Place K'}
-    (h : v.val = w.val.comap σ.toRingHom) (z : v.completion) :
+    (h : v.1 = w.1.comap σ.toRingHom) (z : v.completion) :
     completionEquiv σ h z ∈ w.integers ↔ z ∈ v.integers := by
   induction z using Completion.induction_on with
   | hp =>
@@ -242,7 +242,7 @@ public theorem completionEquiv_mem_integers_iff {v : Place K} {w : Place K'}
     have : {z : v.completion | completionEquiv σ h z ∈ w.integers ↔ z ∈ v.integers} =
         ((completionEquiv σ h) ⁻¹' {z | z ∈ w.integers} ∩ {z | z ∈ v.integers}) ∪
         (((completionEquiv σ h) ⁻¹' {z | z ∈ w.integers})ᶜ ∩ {z | z ∈ v.integers}ᶜ) := by
-      ext z; simp only [Set.mem_ofPred_eq, Set.mem_union, Set.mem_inter_iff, Set.mem_preimage,
+      ext z; simp only [Set.mem_setOf_eq, Set.mem_union, Set.mem_inter_iff, Set.mem_preimage,
         Set.mem_compl_iff]; tauto
     rw [this]
     exact ((h2.isClosed.inter h1.isClosed).union (h2.compl.isClosed.inter h1.compl.isClosed))
@@ -271,7 +271,7 @@ public theorem adeleMap_apply (x : AdeleRing K) (w : Place K') :
 
 /-- The component of `x` at equal places, read through `σ`. -/
 public theorem completionEquiv_congr_place (x : AdeleRing K) {v₁ v₂ : Place K} (e : v₁ = v₂)
-    {w : Place K'} (h₁ : v₁.val = w.val.comap σ.toRingHom) (h₂ : v₂.val = w.val.comap σ.toRingHom) :
+    {w : Place K'} (h₁ : v₁.1 = w.1.comap σ.toRingHom) (h₂ : v₂.1 = w.1.comap σ.toRingHom) :
     completionEquiv σ h₁ (x v₁) = completionEquiv σ h₂ (x v₂) := by
   subst e; rfl
 
@@ -279,7 +279,7 @@ public theorem completionEquiv_congr_place (x : AdeleRing K) {v₁ v₂ : Place 
 public theorem adeleMap_symm_adeleMap (x : AdeleRing K) : adeleMap σ.symm (adeleMap σ x) = x := by
   ext v
   rw [adeleMap_apply, adeleMap_apply]
-  have hv : v.val = (placeComap σ.symm v).val.comap σ.toRingHom :=
+  have hv : v.1 = (placeComap σ.symm v).1.comap σ.toRingHom :=
     congrArg Subtype.val (placeComap_symm_placeComap σ v).symm
   rw [completionEquiv_congr_place σ x (placeComap_symm_placeComap σ v) rfl hv]
   exact (completionEquiv σ hv).symm_apply_apply (x v)
@@ -420,8 +420,8 @@ section Local
 variable {K K' : Type u} [Field K] [Field K'] (σ : K ≃+* K')
 
 /-- `σ` restricted to the valuation rings `σ⁻¹(w) ≃+* w` of `K` and `K'`. -/
-public def placeComapRingEquiv (w : Place K') : (placeComap σ w).val ≃+* w.val where
-  toFun y := ⟨σ y, (mem_placeComap σ).1 y.property⟩
+public def placeComapRingEquiv (w : Place K') : (placeComap σ w).1 ≃+* w.1 where
+  toFun y := ⟨σ y, (mem_placeComap σ).1 y.2⟩
   invFun y := ⟨σ.symm y, (mem_placeComap σ).2 (by simp)⟩
   left_inv y := by ext; simp
   right_inv y := by ext; simp
@@ -438,9 +438,9 @@ public theorem residueCard_placeComap (w : Place K') :
   rw [Place.residueCard_eq_resCard, Place.residueCard_eq_resCard, resCard_placeComap]
 
 /-- `σ` restricted to the rings of integers `O_{σ⁻¹ w} ≃+* O_w` of the completions. -/
-public def integersEquiv {v : Place K} {w : Place K'} (h : v.val = w.val.comap σ.toRingHom) :
+public def integersEquiv {v : Place K} {w : Place K'} (h : v.1 = w.1.comap σ.toRingHom) :
     v.integers ≃+* w.integers where
-  toFun y := ⟨completionEquiv σ h y, (completionEquiv_mem_integers_iff σ h y).2 y.property⟩
+  toFun y := ⟨completionEquiv σ h y, (completionEquiv_mem_integers_iff σ h y).2 y.2⟩
   invFun y := ⟨(completionEquiv σ h).symm y, (completionEquiv_mem_integers_iff σ h _).1
     (by simp)⟩
   left_inv y := by ext; simp
@@ -450,7 +450,7 @@ public def integersEquiv {v : Place K} {w : Place K'} (h : v.val = w.val.comap �
 
 /-- `σ` maps a uniformizer of `O_v` to a uniformizer of `O_w`, where `v = σ⁻¹(w)`. -/
 public theorem isUniformizer_integersEquiv {v : Place K} {w : Place K'}
-    (h : v.val = w.val.comap σ.toRingHom) {π : v.integers} (hπ : Place.IsUniformizer v π) :
+    (h : v.1 = w.1.comap σ.toRingHom) {π : v.integers} (hπ : Place.IsUniformizer v π) :
     Place.IsUniformizer w (integersEquiv σ h π) := by
   unfold Place.IsUniformizer at hπ ⊢
   have hmap := Ideal.map_span (integersEquiv σ h) {π}

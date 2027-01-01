@@ -114,7 +114,7 @@ theorem app_comp_apply {P Q R : TopCat.Presheaf AddCommGrpCat.{v} X} (φ : P ⟶
 /-- The zero morphism of presheaves, read on sections over a fixed open. -/
 theorem app_zero_apply {P Q : TopCat.Presheaf AddCommGrpCat.{v} X} (V : Opens X)
     (x : ToType (P.obj (op V))) : (0 : P ⟶ Q).app (op V) x = 0 := by
-  change ConcreteCategory.hom ((0 : P ⟶ Q).app (op V)) x = 0
+  show ConcreteCategory.hom ((0 : P ⟶ Q).app (op V)) x = 0
   simp
 
 /-- A morphism of presheaves commutes with the Čech differential. -/
@@ -394,14 +394,13 @@ theorem sheaf_comp_app_apply_congr {A B C D : TopCat.Sheaf AddCommGrpCat.{max uX
   (app_comp_apply f.hom g.hom V x).symm.trans
     ((sheaf_hom_app_apply_congr X h V x).trans (app_comp_apply f'.hom g'.hom V x))
 
-omit [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{max uX v}] in
 /-- Sections of a vanishing composite of morphisms of abelian sheaves. -/
 theorem sheaf_comp_app_apply_eq_zero {A B C : TopCat.Sheaf AddCommGrpCat.{max uX v} X}
     (f : A ⟶ B) (g : B ⟶ C) (hfg : f ≫ g = 0) (V : Opens X)
     (x : ToType (A.presheaf.obj (op V))) : g.hom.app (op V) (f.hom.app (op V) x) = 0 := by
   have h2 : ConcreteCategory.hom ((f ≫ g).hom.app (op V)) x = 0 := by
     rw [hfg]
-    change ConcreteCategory.hom ((0 : A.presheaf ⟶ C.presheaf).app (op V)) x = 0
+    show ConcreteCategory.hom ((0 : A.presheaf ⟶ C.presheaf).app (op V)) x = 0
     exact app_zero_apply V x
   exact (app_comp_apply f.hom g.hom V x).symm.trans h2
 
@@ -456,7 +455,7 @@ theorem d_app_eq_zero_of_restr (U : Opens X) (hUi : U = ⨆ i, Ui i)
 theorem cechD_push_ι (J : InjectiveResolution H) (z : CechCochains.cocycles1 Ui H.presheaf) :
     CechCochains.cechD Ui (J.cocomplex.X 0).presheaf 1 (push Ui (J.ι.f 0).hom 1 z.val) = 0 :=
   cechD_push Ui (J.ι.f 0).hom 1 z.val
-    ((CechCochains.mem_cocycles1_iff Ui H.presheaf z.val).mp z.property)
+    ((CechCochains.mem_cocycles1_iff Ui H.presheaf z.val).mp z.2)
 
 /-- **Existence of an injective-resolution representative.**  In every injective resolution,
 every Čech one-cocycle is the coboundary of a zero-cochain of the degree-zero term, and the

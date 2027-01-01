@@ -87,10 +87,6 @@ direct image and of the étale cohomology of a constant sheaf.
 * [Stacks Project, Tag 040R](https://stacks.math.columbia.edu/tag/040R)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -201,11 +197,11 @@ public theorem constantToLocallyConstantMapsAb_isLocallySurjective (A : Type (ma
   refine (Presheaf.imageSieve
     (constantToLocallyConstantMapsAb.{u, v} B S hS A) s).downward_closed ?_ g
   refine ⟨s₀ (r i), ?_⟩
-  change LocallyConstant.const ((SmallEtale.toScheme B S hS).obj (W i)) (s₀ (r i)) =
+  show LocallyConstant.const ((SmallEtale.toScheme B S hS).obj (W i)) (s₀ (r i)) =
     LocallyConstant.comapAddMonoidHom
       ((SmallEtale.toScheme B S hS).map (a i)).base.hom s₀
   refine LocallyConstant.ext fun y => ?_
-  change s₀ (r i) = s₀ ((SmallEtale.toScheme B S hS).map (a i) y)
+  show s₀ (r i) = s₀ ((SmallEtale.toScheme B S hS).map (a i) y)
   exact (hconst (r i) _ (hmaps i y)).symm
 
 
@@ -214,12 +210,8 @@ public theorem constantToLocallyConstantMapsAb_isLocallySurjective (A : Type (ma
 /-- The local-bijectivity criterion for abelian sheaves on the small étale site of `S` inside
 `B` with coefficients in the universe `max (u + 1) v`: the site has objects in `Type (u + 1)`
 and morphisms in `Type u`, hence is essentially small in the coefficient universe, and the
-criterion transports from a small model taken there.
-
-Not an instance (Mathlib's plus construction is the one sheafification route): at `v = 0` its
-coefficient universe is the universe `u + 1` of the site, where Mathlib's instances apply; use it by
-name, with its universes written, above that universe. -/
-public theorem smallEtaleTopology_wEqualsLocallyBijective_addCommGrpCat :
+criterion transports from a small model taken there. -/
+public instance (priority := low) smallEtaleTopology_wEqualsLocallyBijective_addCommGrpCat :
     (SmallEtale.topology B S hS).WEqualsLocallyBijective AddCommGrpCat.{max (u + 1) v} :=
   have : ∀ T : (SmallEtale B S hS)ᵒᵖ, HasLimitsOfShape
       (StructuredArrow T (equivSmallModel.{max (u + 1) v} (SmallEtale B S hS)).inverse.op)
@@ -235,13 +227,9 @@ coefficients.** The constant sheaf of abelian groups with value `A` on the small
 `S` inside `B` is the sheaf of locally constant `A`-valued maps. -/
 public def constantSheafIsoLocallyConstantMapsAb_smallEtale (A : Type (max (u + 1) v))
     [AddCommGroup A] :
-    haveI := hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B S hS
     (constantSheaf (SmallEtale.topology B S hS) AddCommGrpCat.{max (u + 1) v}).obj
         (AddCommGrpCat.of A) ≅
       locallyConstantSheafAb.{u, v} B S hS A := by
-  haveI := hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B S hS
-  haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u + 1, u, max (u + 1) v}
-    (SmallEtale.topology B S hS)
   haveI := constantToLocallyConstantMapsAb_isLocallyInjective.{u, v} B S hS A
   haveI := constantToLocallyConstantMapsAb_isLocallySurjective.{u, v} B S hS A
   have hfac : toSheafify (SmallEtale.topology B S hS)
@@ -287,11 +275,9 @@ agree: the presheaf-level corollary of
 `AlgebraicGeometry.constantSheafIsoLocallyConstantMapsAb_smallEtale`. -/
 public def constantSheafIsoLocallyConstantMapsAb_smallEtale_presheaf (A : Type (max (u + 1) v))
     [AddCommGroup A] :
-    haveI := hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B S hS
     ((constantSheaf (SmallEtale.topology B S hS) AddCommGrpCat.{max (u + 1) v}).obj
         (AddCommGrpCat.of A)).obj ≅
       locallyConstantMapsAbSmallEtale.{u, v} B S hS A :=
-  haveI := hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B S hS
   (sheafToPresheaf (SmallEtale.topology B S hS) AddCommGrpCat.{max (u + 1) v}).mapIso
     (constantSheafIsoLocallyConstantMapsAb_smallEtale.{u, v} B S hS A)
 
@@ -299,18 +285,15 @@ public def constantSheafIsoLocallyConstantMapsAb_smallEtale_presheaf (A : Type (
 sheafification-unit image of `a : A` to the constant map with value `a`. -/
 public theorem constantSheafIsoLocallyConstantMapsAb_smallEtale_unit
     (A : Type (max (u + 1) v)) [AddCommGroup A] (T : (SmallEtale B S hS)ᵒᵖ) (a : A) :
-    haveI := hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B S hS
     ((constantSheafIsoLocallyConstantMapsAb_smallEtale.{u, v} B S hS A).hom.hom.app T)
         ((toSheafify (SmallEtale.topology B S hS)
           ((Functor.const (SmallEtale B S hS)ᵒᵖ).obj (AddCommGrpCat.of A))).app T a) =
-      LocallyConstant.const ((SmallEtale.toScheme B S hS).obj T.unop) a :=
-  haveI := hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B S hS
-  by
+      LocallyConstant.const ((SmallEtale.toScheme B S hS).obj T.unop) a := by
   have h := congrArg (fun f => f.app T a)
     (toSheafify_sheafifyLift (SmallEtale.topology B S hS)
       (constantToLocallyConstantMapsAb.{u, v} B S hS A)
       (locallyConstantSheafAb.{u, v} B S hS A).property)
-  change (sheafifyLift (SmallEtale.topology B S hS)
+  show (sheafifyLift (SmallEtale.topology B S hS)
       (constantToLocallyConstantMapsAb.{u, v} B S hS A)
       (locallyConstantSheafAb.{u, v} B S hS A).property).app T
     (((toSheafify (SmallEtale.topology B S hS)
@@ -332,9 +315,9 @@ public theorem geometricPointFiber_final_eq
   refine Subtype.ext ?_
   have hid : B.inclusion.map (SmallEtale.final B S hS).obj.hom =
       𝟙 ((SmallEtale.toScheme B S hS).obj (SmallEtale.final B S hS)) := by
-    change B.inclusion.map (𝟙 (B.obj S hS)) = 𝟙 _
+    show B.inclusion.map (𝟙 (B.obj S hS)) = 𝟙 _
     exact B.inclusion.map_id _
-  exact (Category.comp_id q.val).symm.trans ((congrArg (q.val ≫ ·) hid.symm).trans q.property)
+  exact (Category.comp_id q.1).symm.trans ((congrArg (q.1 ≫ ·) hid.symm).trans q.2)
 
 /-- The germ of a locally constant map at a geometric point is the germ over the final object
 `S / S` of the constant map carrying its value at the geometric point: the two agree after
@@ -345,13 +328,13 @@ public theorem etaleGerm_const_eq (W : SmallEtale B S hS)
     SmallEtale.etaleGerm B S hS t (locallyConstantMapsAbSmallEtale.{u, v} B S hS A)
         (SmallEtale.final B S hS) (SmallEtale.finalLift B S hS t)
         (LocallyConstant.const ((SmallEtale.toScheme B S hS).obj (SmallEtale.final B S hS))
-          (s (q.val.base (default : ↥t.source)))) =
+          (s (q.1.base (default : ↥t.source)))) =
       SmallEtale.etaleGerm B S hS t (locallyConstantMapsAbSmallEtale.{u, v} B S hS A) W q s := by
   classical
   obtain ⟨O, hOopen, hxO, hconst⟩ :=
-    s.isLocallyConstant.exists_open (q.val.base (default : ↥t.source))
+    s.isLocallyConstant.exists_open (q.1.base (default : ↥t.source))
   let W₀ : ((SmallEtale.toScheme B S hS).obj W).Opens := ⟨O, hOopen⟩
-  have hmem : q.val.base (default : ↥t.source) ∈
+  have hmem : q.1.base (default : ↥t.source) ∈
       (W₀ : Set ((SmallEtale.toScheme B S hS).obj W)) := hxO
   let j : SmallEtale.openObject B S hS W W₀ ⟶ SmallEtale.final B S hS :=
     (SmallEtale.finalIsTerminal B S hS).from (SmallEtale.openObject B S hS W W₀)
@@ -362,19 +345,19 @@ public theorem etaleGerm_const_eq (W : SmallEtale B S hS)
         (SmallEtale.openObject B S hS W W₀)) A) =
       (locallyConstantMapsAbSmallEtale.{u, v} B S hS A).map j.op
         (LocallyConstant.const ((SmallEtale.toScheme B S hS).obj (SmallEtale.final B S hS))
-          (s (q.val.base (default : ↥t.source)))) := by
+          (s (q.1.base (default : ↥t.source)))) := by
     refine LocallyConstant.ext fun y => ?_
-    change s (((SmallEtale.toScheme B S hS).map (SmallEtale.openObjectι B S hS W W₀)).base y) =
-      s (q.val.base (default : ↥t.source))
+    show s (((SmallEtale.toScheme B S hS).map (SmallEtale.openObjectι B S hS W W₀)).base y) =
+      s (q.1.base (default : ↥t.source))
     rw [SmallEtale.openObjectι_map]
-    exact hconst _ y.property
+    exact hconst _ y.2
   have h1 := SmallEtale.etaleGerm_openObjectLift B S hS t
     (locallyConstantMapsAbSmallEtale.{u, v} B S hS A) W q W₀ hmem s
   have h2 := SmallEtale.etaleGerm_map B S hS t
     (locallyConstantMapsAbSmallEtale.{u, v} B S hS A) j (SmallEtale.finalLift B S hS t) p
     (geometricPointFiber_final_eq B S hS t _)
     (LocallyConstant.const ((SmallEtale.toScheme B S hS).obj (SmallEtale.final B S hS))
-      (s (q.val.base (default : ↥t.source))))
+      (s (q.1.base (default : ↥t.source))))
   exact h2.symm.trans ((congrArg (SmallEtale.etaleGerm B S hS t
     (locallyConstantMapsAbSmallEtale.{u, v} B S hS A)
     (SmallEtale.openObject B S hS W W₀) p) hrestr.symm).trans h1)
@@ -388,26 +371,25 @@ public def etaleStalkLocallyConstantMapsAbCocone :
   pt := AddCommGrpCat.of A
   ι :=
     { app := fun U => AddCommGrpCat.ofHom
-        (⟨⟨fun s => s (U.unop.val.val.base (default : ↥t.source)), rfl⟩, fun _ _ => rfl⟩ :
-          LocallyConstant ((SmallEtale.toScheme B S hS).obj U.unop.obj) A →+ A)
+        (⟨⟨fun s => s (U.unop.2.1.base (default : ↥t.source)), rfl⟩, fun _ _ => rfl⟩ :
+          LocallyConstant ((SmallEtale.toScheme B S hS).obj U.unop.1) A →+ A)
       naturality := by
         intro U U' m
         apply AddCommGrpCat.hom_ext
         apply AddMonoidHom.ext
         intro s
-        let s₀ : LocallyConstant ((SmallEtale.toScheme B S hS).obj U.unop.obj) A := s
-        have hcomp : U'.unop.val.val ≫ (SmallEtale.toScheme B S
-            hS).map m.unop.hom = U.unop.val.val :=
-          congrArg Subtype.val m.unop.map_val
-        have hb : ((SmallEtale.toScheme B S hS).map m.unop.hom).base
-            (U'.unop.val.val.base (default : ↥t.source)) =
-            U.unop.val.val.base (default : ↥t.source) := by
+        let s₀ : LocallyConstant ((SmallEtale.toScheme B S hS).obj U.unop.1) A := s
+        have hcomp : U'.unop.2.1 ≫ (SmallEtale.toScheme B S hS).map m.unop.1 = U.unop.2.1 :=
+          congrArg Subtype.val m.unop.2
+        have hb : ((SmallEtale.toScheme B S hS).map m.unop.1).base
+            (U'.unop.2.1.base (default : ↥t.source)) =
+            U.unop.2.1.base (default : ↥t.source) := by
           simpa only [Scheme.Hom.comp_apply] using
-            congrArg (fun k : t.source ⟶ (SmallEtale.toScheme B S hS).obj U.unop.obj =>
+            congrArg (fun k : t.source ⟶ (SmallEtale.toScheme B S hS).obj U.unop.1 =>
               k.base (default : ↥t.source)) hcomp
-        change s₀ (((SmallEtale.toScheme B S hS).map m.unop.hom).base
-            (U'.unop.val.val.base (default : ↥t.source))) =
-          s₀ (U.unop.val.val.base (default : ↥t.source))
+        change s₀ (((SmallEtale.toScheme B S hS).map m.unop.1).base
+            (U'.unop.2.1.base (default : ↥t.source))) =
+          s₀ (U.unop.2.1.base (default : ↥t.source))
         exact congrArg (⇑s₀) hb }
 
 /-- The map from the stalk of the locally constant maps at a geometric point to the coefficient
@@ -427,10 +409,10 @@ public theorem etaleStalkLocallyConstantMapsAbHom_etaleGerm (W : SmallEtale B S 
     etaleStalkLocallyConstantMapsAbHom.{u, v} B S hS t A
         (SmallEtale.etaleGerm B S hS t
           (locallyConstantMapsAbSmallEtale.{u, v} B S hS A) W q a) =
-      a (q.val.base (default : ↥t.source)) :=
+      a (q.1.base (default : ↥t.source)) :=
   ConcreteCategory.congr_hom
     (colimit.ι_desc (etaleStalkLocallyConstantMapsAbCocone.{u, v} B S hS t A)
-      (op ((geometricPointFiber B S hS t).elementsMk W q))) a
+      (op (⟨W, q⟩ : (geometricPointFiber B S hS t).Elements))) a
 
 /-- The map from the coefficient group to the stalk of the locally constant maps: send `a : A`
 to the germ over the final object `S / S` of the constant map with value `a`. -/
@@ -463,15 +445,15 @@ public def etaleStalkLocallyConstantMapsAbIso :
     apply AddCommGrpCat.hom_ext
     apply AddMonoidHom.ext
     intro s
-    let s₀ : LocallyConstant ((SmallEtale.toScheme B S hS).obj U.unop.obj) A := s
+    let s₀ : LocallyConstant ((SmallEtale.toScheme B S hS).obj U.unop.1) A := s
     change etaleStalkLocallyConstantMapsAbInv.{u, v} B S hS t A
         (etaleStalkLocallyConstantMapsAbHom.{u, v} B S hS t A
           (SmallEtale.etaleGerm B S hS t
-            (locallyConstantMapsAbSmallEtale.{u, v} B S hS A) U.unop.obj U.unop.val s₀)) =
+            (locallyConstantMapsAbSmallEtale.{u, v} B S hS A) U.unop.1 U.unop.2 s₀)) =
       SmallEtale.etaleGerm B S hS t
-        (locallyConstantMapsAbSmallEtale.{u, v} B S hS A) U.unop.obj U.unop.val s₀
-    rw [etaleStalkLocallyConstantMapsAbHom_etaleGerm.{u, v} B S hS t A U.unop.obj U.unop.val s₀]
-    exact etaleGerm_const_eq.{u, v} B S hS t A U.unop.obj U.unop.val s₀
+        (locallyConstantMapsAbSmallEtale.{u, v} B S hS A) U.unop.1 U.unop.2 s₀
+    rw [etaleStalkLocallyConstantMapsAbHom_etaleGerm.{u, v} B S hS t A U.unop.1 U.unop.2 s₀]
+    exact etaleGerm_const_eq.{u, v} B S hS t A U.unop.1 U.unop.2 s₀
   inv_hom_id := by
     apply AddCommGrpCat.hom_ext
     apply AddMonoidHom.ext
@@ -494,7 +476,7 @@ public theorem etaleStalkLocallyConstantMapsAbIso_etaleGerm (W : SmallEtale B S 
     (etaleStalkLocallyConstantMapsAbIso.{u, v} B S hS t A).hom
         (SmallEtale.etaleGerm B S hS t
           (locallyConstantMapsAbSmallEtale.{u, v} B S hS A) W q a) =
-      a (q.val.base (default : ↥t.source)) :=
+      a (q.1.base (default : ↥t.source)) :=
   etaleStalkLocallyConstantMapsAbHom_etaleGerm.{u, v} B S hS t A W q a
 
 /-- The inverse of the identification of the stalk with the coefficient group sends `a : A` to

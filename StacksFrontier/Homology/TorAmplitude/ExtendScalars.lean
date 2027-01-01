@@ -51,11 +51,17 @@ attribute [local instance] HasDerivedCategory.standard
 
 @[expose] public section
 
+/-- Extension of scalars along a flat ring map preserves finite limits, hence is exact. -/
+public theorem preservesFiniteLimits_extendScalars {A B : Type u} [CommRing A] [CommRing B]
+    {f : A →+* B} (hf : f.Flat) :
+    PreservesFiniteLimits (ModuleCat.extendScalars.{u, u, u} f) :=
+  ModuleCat.preservesFiniteLimits_extendScalars_of_flat hf
+
 /-- Extension of scalars is additive, being a functor that preserves binary products. -/
 public theorem additive_extendScalars {A B : Type u} [CommRing A] [CommRing B]
     {f : A →+* B} (hf : f.Flat) :
     (ModuleCat.extendScalars.{u, u, u} f).Additive :=
-  have := ModuleCat.preservesFiniteLimits_extendScalars_of_flat hf
+  have := preservesFiniteLimits_extendScalars hf
   (ModuleCat.extendScalars.{u, u, u} f).additive_of_preserves_binary_products
 
 /-- Extension of scalars along a flat ring map carries a flat representative concentrated in
@@ -67,11 +73,11 @@ the identification in `D(B)` comes from exactness of extension of scalars. -/
 public theorem hasFlatRepresentative_extendScalars {A B : Type u} [CommRing A] [CommRing B]
     {f : A →+* B} (hf : f.Flat) (K : DerivedCategory (ModuleCat.{u} A)) (a b : ℤ)
     (hK : HasFlatRepresentative.{u, u} K a b) :
-    have := ModuleCat.preservesFiniteLimits_extendScalars_of_flat hf
+    have := preservesFiniteLimits_extendScalars hf
     have := additive_extendScalars hf
     HasFlatRepresentative.{u, u}
       ((ModuleCat.extendScalars.{u, u, u} f).mapDerivedCategory.obj K) a b := by
-  have := ModuleCat.preservesFiniteLimits_extendScalars_of_flat hf
+  have := preservesFiniteLimits_extendScalars hf
   have := additive_extendScalars hf
   obtain ⟨E, hflat, hGE, hLE, ⟨e⟩⟩ := hK
   let F := ModuleCat.extendScalars.{u, u, u} f
@@ -79,7 +85,7 @@ public theorem hasFlatRepresentative_extendScalars {A B : Type u} [CommRing A] [
   · intro n
     let : Algebra A B := f.toAlgebra
     have : Module.Flat A (E.X n) := hflat n
-    change Module.Flat B (B ⊗[A] (E.X n))
+    show Module.Flat B (B ⊗[A] (E.X n))
     infer_instance
   · have := hGE
     infer_instance
@@ -127,7 +133,7 @@ public theorem hasTorDimensionLE_extendScalars_of_flat {A B : Type u} [CommRing 
     HasTorAmplitude derivedTensorB comparisonB isLeftDerivedB
       ((DerivedCategory.singleFunctor (ModuleCat.{u} B) 0).obj
         ((ModuleCat.extendScalars.{u, u, u} f).obj M)) (-(d : ℤ)) 0 := by
-  have := ModuleCat.preservesFiniteLimits_extendScalars_of_flat hf
+  have := preservesFiniteLimits_extendScalars hf
   have := additive_extendScalars hf
   let F := ModuleCat.extendScalars.{u, u, u} f
   refine (hasTorAmplitude_of_iso ((F.mapDerivedCategorySingleFunctor 0).app M)

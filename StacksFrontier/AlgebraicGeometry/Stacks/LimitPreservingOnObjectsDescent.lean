@@ -57,18 +57,18 @@ theorem isLimitPreservingOnObjects_of_comp_of_singleCover_lift
     (H : ∀ (U : BigFppfOver B S hS) (y : 𝒳.val.p.Fiber U),
       ∃ (T : B.Schemes) (m : T ⟶ U.left), Flat (B.inclusion.map m) ∧
         LocallyOfFinitePresentation (B.inclusion.map m) ∧ Surjective (B.inclusion.map m) ∧
-        ∃ (z : 𝒲.val.obj) (φ : (CatFiberedInGroupoids.homFunctor a).obj z ⟶ y.val),
+        ∃ (z : 𝒲.val.obj) (φ : (CatFiberedInGroupoids.homFunctor a).obj z ⟶ y.1),
           𝒳.val.p.IsHomLift
             (Over.homMk m rfl : (Over.mk (m ≫ U.hom) : BigFppfOver B S hS) ⟶ U) φ)
     (hLP : BigFppfOver.IsLimitPreservingOnObjects.{u, u, u} B S hS 𝒲 𝒴 (a ≫ f)) :
     BigFppfOver.IsLimitPreservingOnObjects.{u, u, u} B S hS 𝒳 𝒴 f := by
   classical
   intro I _ _ D c hc i y x γ hγ
-  let : 𝒲.val.p.IsFibered := 𝒲.property.isFibered
-  let : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
-  let : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
-  have hp : 𝒳.val.p.IsFiberedInGroupoids := 𝒳.property
-  have hq : 𝒴.val.p.IsFiberedInGroupoids := 𝒴.property
+  let : 𝒲.val.p.IsFibered := 𝒲.2.isFibered
+  let : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
+  let : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+  have hp : 𝒳.val.p.IsFiberedInGroupoids := 𝒳.2
+  have hq : 𝒴.val.p.IsFiberedInGroupoids := 𝒴.2
   let ι := BigAffineFppf.inclusion B S hS
   let Fa := CatFiberedInGroupoids.homFunctor a
   let Ff := CatFiberedInGroupoids.homFunctor f
@@ -85,9 +85,9 @@ theorem isLimitPreservingOnObjects_of_comp_of_singleCover_lift
   have hVlim : IsLimit ((BigFppfOver.toScheme B S hS).mapCone Vc) :=
     isLimit_baseChangeCone D c i₀ w hc
   have hVaff : ∀ j, IsAffineOver B S hS (V.obj j) :=
-    fun j => isAffineOver_pullback _ _ hW₀ (D.obj j.left).property (D.obj i₀).property
+    fun j => isAffineOver_pullback _ _ hW₀ (D.obj j.left).2 (D.obj i₀).2
   have hVcaff : IsAffineOver B S hS Vc.pt :=
-    isAffineOver_pullback _ _ hW₀ c.pt.property (D.obj i₀).property
+    isAffineOver_pullback _ _ hW₀ c.pt.2 (D.obj i₀).2
   let Vs := BigAffineFppf.baseChangeSnd D i₀ w
   let vT := pullback.snd w (ι.map (c.π.app i₀))
   have hVsc : ∀ j, Vc.π.app j ≫ Vs.app j = vT ≫ (overCone D c i₀).π.app j :=
@@ -97,10 +97,10 @@ theorem isLimitPreservingOnObjects_of_comp_of_singleCover_lift
   obtain ⟨t₀, ht₀⟩ : ∃ t : V.obj j₀ ⟶ ι.obj (D.obj i),
       t = Vs.app j₀ ≫ ι.map (D.map (j₀.hom ≫ s₀)) := ⟨_, rfl⟩
   let y' : 𝒴.val.p.Fiber (V.obj j₀) := pullbackFiber 𝒴.val.p y t₀
-  obtain ⟨π, hπ⟩ : ∃ π : y'.val ⟶ y.val, π = IsPreFibered.pullbackMap y.property t₀ := ⟨_, rfl⟩
+  obtain ⟨π, hπ⟩ : ∃ π : y'.1 ⟶ y.1, π = IsPreFibered.pullbackMap y.2 t₀ := ⟨_, rfl⟩
   have iπ : 𝒴.val.p.IsHomLift t₀ π := by
     rw [hπ]
-    exact (IsPreFibered.pullbackMap.IsCartesian y.property t₀).toIsHomLift
+    exact (IsPreFibered.pullbackMap.IsCartesian y.2 t₀).toIsHomLift
   -- the lift `z` as an object over the limit of the base change system
   have iφ : 𝒳.val.p.IsHomLift vT φ := hφ
   have hz : 𝒲.val.p.obj z = Vc.pt :=
@@ -126,8 +126,7 @@ theorem isLimitPreservingOnObjects_of_comp_of_singleCover_lift
     hLP (Over i₀) ((IsAffineOver B S hS).lift V hVaff) (liftCone hVaff Vc hVcaff)
       (isLimitLiftCone hVaff Vc hVcaff hVlim) j₀ y' ⟨z, hz⟩ γt cγt
   -- the descended lift, read in `𝒳`, is the descended restriction of `x`
-  let X₀ : 𝒳.val.p.Fiber (V.obj i') :=
-    ⟨Fa.obj x'.val, (Functor.congr_obj hFa x'.val).trans x'.property⟩
+  let X₀ : 𝒳.val.p.Fiber (V.obj i') := ⟨Fa.obj x'.1, (Functor.congr_obj hFa x'.1).trans x'.2⟩
   have iaβ : 𝒳.val.p.IsHomLift (𝟙 Vc.pt) (Fa.map β) :=
     CategoryTheory.PresheafOfCategories.isHomLift_map_of_comp hFa _ β iβ
   have iaδ : 𝒳.val.p.IsHomLift (Vc.π.app i') (Fa.map δ) :=
@@ -137,9 +136,9 @@ theorem isLimitPreservingOnObjects_of_comp_of_singleCover_lift
     rw [← D.map_comp, ← Category.assoc, Over.w j]
   have hnat : V.map j ≫ t₀ = Vs.app i' ≫ ι.map (D.map (i'.hom ≫ s₀)) := by
     rw [ht₀, ← Category.assoc, Vs.naturality j]
-    change Vs.app i' ≫ ι.map (D.map j.left) ≫ ι.map (D.map (j₀.hom ≫ s₀)) = _
+    show Vs.app i' ≫ ι.map (D.map j.left) ≫ ι.map (D.map (j₀.hom ≫ s₀)) = _
     rw [← ι.map_comp, key]
-  refine ⟨i', X₀, Fa.obj xU.val, Fa.map β ≫ φ, Fa.map δ, γ' ≫ π, ?_, iaδ, ?_, ?_⟩
+  refine ⟨i', X₀, Fa.obj xU.1, Fa.map β ≫ φ, Fa.map δ, γ' ≫ π, ?_, iaδ, ?_, ?_⟩
   · exact isHomLift_of_eq' (Category.id_comp vT)
       (@IsHomLift.comp _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ iaβ iφ)
   · exact isHomLift_of_eq' hnat (@IsHomLift.comp _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ iγ' iπ)

@@ -83,14 +83,14 @@ degree-`n` summand `Iⁿ/Iⁿ⁺¹`. It is additive, not multiplicative: it mult
 def initialForm {R : Type*} [CommRing R] (I : Ideal R) (n : ℕ) :
     ↥(I ^ n) →+ gradedRing I where
   toFun a := DirectSum.of (fun n => piece (M := R) I n) n
-    (mk I n ⟨a.val, by simpa only [ring_power_eq] using a.property⟩)
+    (mk I n ⟨a.1, by simpa only [ring_power_eq] using a.2⟩)
   map_zero' := by
     change (DirectSum.of (fun n => piece (M := R) I n) n) 0 = 0
     exact map_zero _
   map_add' a b := by
     change (DirectSum.of (fun n => piece (M := R) I n) n)
-      (Submodule.Quotient.mk (⟨a.val, by simpa only [ring_power_eq] using a.property⟩ +
-        ⟨b.val, by simpa only [ring_power_eq] using b.property⟩ : power I n)) = _
+      (Submodule.Quotient.mk (⟨a.1, by simpa only [ring_power_eq] using a.2⟩ +
+        ⟨b.1, by simpa only [ring_power_eq] using b.2⟩ : power I n)) = _
     rw [Submodule.Quotient.mk_add, map_add]
     rfl
 
@@ -99,15 +99,15 @@ def initialForm {R : Type*} [CommRing R] (I : Ideal R) (n : ℕ) :
 theorem initialForm_mul {R : Type*} [CommRing R] (I : Ideal R)
     (i j : ℕ) (a : ↥(I ^ i)) (b : ↥(I ^ j)) :
     initialForm I i a * initialForm I j b =
-      initialForm I (i + j) ⟨a.val * b.val, by
-        rw [pow_add]; exact Ideal.mul_mem_mul a.property b.property⟩ := by
+      initialForm I (i + j) ⟨a.1 * b.1, by
+        rw [pow_add]; exact Ideal.mul_mem_mul a.2 b.2⟩ := by
   simp only [initialForm, AddMonoidHom.coe_mk, ZeroHom.coe_mk, of_mul_of,
     homogeneousSMul_mk]
   rfl
 
 /-- Initial forms of equal elements, taken in equal degrees, are equal. -/
 theorem initialForm_congr {R : Type*} [CommRing R] (I : Ideal R)
-    (i j : ℕ) (hij : i = j) (a : ↥(I ^ i)) (b : ↥(I ^ j)) (hab : a.val = b.val) :
+    (i j : ℕ) (hij : i = j) (a : ↥(I ^ i)) (b : ↥(I ^ j)) (hab : a.1 = b.1) :
     initialForm I i a = initialForm I j b := by
   subst j
   exact congrArg (initialForm I i) (Subtype.ext hab)
@@ -116,13 +116,13 @@ theorem initialForm_congr {R : Type*} [CommRing R] (I : Ideal R)
 in `Iⁿ⁺¹`. -/
 theorem initialForm_eq_zero_iff {R : Type*} [CommRing R] (I : Ideal R)
     (n : ℕ) (a : ↥(I ^ n)) :
-    initialForm I n a = 0 ↔ a.val ∈ I ^ (n + 1) := by
-  change DirectSum.of (fun n => piece (M := R) I n) n _ = 0 ↔ _
+    initialForm I n a = 0 ↔ a.1 ∈ I ^ (n + 1) := by
+  show DirectSum.of (fun n => piece (M := R) I n) n _ = 0 ↔ _
   rw [← map_zero (DirectSum.of (fun n => piece (M := R) I n) n),
     (DirectSum.of_injective (i := n)).eq_iff]
-  change Submodule.Quotient.mk _ = 0 ↔ _
+  show Submodule.Quotient.mk _ = 0 ↔ _
   rw [Submodule.Quotient.mk_eq_zero]
-  change a.val ∈ power I (n + 1) ↔ _
+  show a.1 ∈ power I (n + 1) ↔ _
   rw [ring_power_eq]
 
 /-- The initial form of `1 ∈ I⁰` is `1`. -/
@@ -148,7 +148,7 @@ theorem exists_initialForm_of_mem {R : Type*} [CommRing R] (I : Ideal R)
   rw [h𝒢] at hz
   obtain ⟨a, rfl⟩ := hz
   induction a using Quotient.inductionOn with
-  | _ a => exact ⟨⟨a.val, by simpa only [ring_power_eq] using a.property⟩, rfl⟩
+  | _ a => exact ⟨⟨a.1, by simpa only [ring_power_eq] using a.2⟩, rfl⟩
 
 /-- **An ideal with `I² = y I` has `Iⁿ⁺¹ = yⁿ I`.** -/
 theorem pow_succ_eq_span_pow_mul_of_sq_eq_span_mul
@@ -164,14 +164,14 @@ theorem pow_succ_eq_span_pow_mul_of_sq_eq_span_mul
 /-- The `n`-th power of the degree-one initial form of `y ∈ I` is the initial form of
 `yⁿ ∈ Iⁿ`. -/
 theorem initialForm_pow {R : Type*} [CommRing R] (I : Ideal R) (y : I) (n : ℕ) :
-    (initialForm I 1 ⟨y.val, by simpa only [pow_one] using y.property⟩) ^ n =
-      initialForm I n ⟨y.val ^ n, Ideal.pow_mem_pow y.property n⟩ := by
+    (initialForm I 1 ⟨y.1, by simpa only [pow_one] using y.2⟩) ^ n =
+      initialForm I n ⟨y.1 ^ n, Ideal.pow_mem_pow y.2 n⟩ := by
   induction n with
   | zero => simpa only [pow_zero] using (initialForm_one I).symm
   | succ n ih =>
     rw [pow_succ, ih, initialForm_mul]
     congr 1
-    exact Subtype.ext (pow_succ y.val n).symm
+    exact Subtype.ext (pow_succ y.1 n).symm
 
 /-- **An ideal with `I² = y I` has `Iⁿ⁺² = y Iⁿ⁺¹`.** -/
 theorem pow_succ_eq_span_mul_pow_of_sq_eq_span_mul
@@ -197,33 +197,33 @@ makes the square of any such element divisible by `ȳ`; that is the irrelevant i
 point of `Proj` contains. -/
 theorem basicOpen_initialForm_eq_top
     {R : Type*} [CommRing R] (I : Ideal R) (y : I)
-    (hI : I * I = Ideal.span {y.val} * I)
+    (hI : I * I = Ideal.span {y.1} * I)
     (𝒢 : ℕ → AddSubgroup (gradedRing I)) [GradedRing 𝒢]
     (h𝒢 : ∀ n, 𝒢 n = AddMonoidHom.range
       (DirectSum.of (fun i => piece (M := R) I i) n)) :
     ProjectiveSpectrum.basicOpen 𝒢
-      (initialForm I 1 ⟨y.val, by simpa only [pow_one] using y.property⟩) = ⊤ := by
+      (initialForm I 1 ⟨y.1, by simpa only [pow_one] using y.2⟩) = ⊤ := by
   apply top_le_iff.mp
   intro p _
-  change initialForm I 1 ⟨y.val, by simpa only [pow_one] using y.property⟩ ∉ p.asHomogeneousIdeal
+  show initialForm I 1 ⟨y.1, by simpa only [pow_one] using y.2⟩ ∉ p.asHomogeneousIdeal
   intro hy
   apply p.not_irrelevant_le
   rw [HomogeneousIdeal.irrelevant_le]
   intro i hi z hz
   obtain ⟨a, rfl⟩ := exists_initialForm_of_mem I 𝒢 h𝒢 i hz
   obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hi)
-  have hsq : a.val ^ 2 ∈ I ^ (n + n + 1 + 1) := by
-    have h := Ideal.mul_mem_mul a.property a.property
+  have hsq : a.1 ^ 2 ∈ I ^ (n + n + 1 + 1) := by
+    have h := Ideal.mul_mem_mul a.2 a.2
     rw [← pow_add] at h
     simpa only [pow_two, Nat.succ_eq_add_one, add_assoc, add_comm, add_left_comm] using h
-  rw [pow_succ_eq_span_mul_pow_of_sq_eq_span_mul I y.val hI (n + n)] at hsq
+  rw [pow_succ_eq_span_mul_pow_of_sq_eq_span_mul I y.1 hI (n + n)] at hsq
   obtain ⟨b, hb, he⟩ := Ideal.mem_span_singleton_mul.mp hsq
   have heq : initialForm I (n + 1) a ^ 2 =
-      initialForm I 1 ⟨y.val, by simpa only [pow_one] using y.property⟩ *
+      initialForm I 1 ⟨y.1, by simpa only [pow_one] using y.2⟩ *
         initialForm I (n + n + 1) ⟨b, hb⟩ := by
     rw [pow_two, initialForm_mul, initialForm_mul]
     exact initialForm_congr I _ _ (by omega) _ _
-      ((pow_two a.val).symm.trans he.symm)
+      ((pow_two a.1).symm.trans he.symm)
   apply p.isPrime.mem_of_pow_mem 2
   rw [heq]
   exact p.asHomogeneousIdeal.toIdeal.mul_mem_right _ hy
@@ -236,14 +236,14 @@ def tangentFraction {R : Type*} [CommRing R] (I : Ideal R) (y : I)
       (DirectSum.of (fun i => piece (M := R) I i) n))
     (n : ℕ) (a : ↥(I ^ n)) :
     HomogeneousLocalization.Away 𝒢
-      (initialForm I 1 ⟨y.val, by simp⟩) :=
+      (initialForm I 1 ⟨y.1, by simp⟩) :=
   HomogeneousLocalization.Away.mk 𝒢 (initialForm_mem I 𝒢 h𝒢 1 _) n
     (initialForm I n a) (by simpa using initialForm_mem I 𝒢 h𝒢 n a)
 
 /-- The degree-one initial form of `y`, the element `Proj` is localized away from. -/
 abbrev tangentGenerator {R : Type*} [CommRing R] (I : Ideal R) (y : I) :
     gradedRing I :=
-  initialForm I 1 ⟨y.val, by simpa only [pow_one] using y.property⟩
+  initialForm I 1 ⟨y.1, by simpa only [pow_one] using y.2⟩
 
 /-- The value of `Stacks.Curves.tangentFraction` in the localization of `G_I(R)` away from `ȳ`
 is the fraction `ā/ȳⁿ`. -/
@@ -278,7 +278,7 @@ theorem tangentFraction_eq_of_mul_eq {R : Type*} [CommRing R] (I : Ideal R) (y :
     (h𝒢 : ∀ n, 𝒢 n = AddMonoidHom.range
       (DirectSum.of (fun i => piece (M := R) I i) n))
     (n m : ℕ) (a : ↥(I ^ n)) (b : ↥(I ^ m))
-    (h : y.val ^ n * b.val = y.val ^ m * a.val) :
+    (h : y.1 ^ n * b.1 = y.1 ^ m * a.1) :
     tangentFraction I y 𝒢 h𝒢 n a = tangentFraction I y 𝒢 h𝒢 m b := by
   apply HomogeneousLocalization.val_injective
   simp only [tangentFraction_val]
@@ -294,7 +294,7 @@ theorem tangentFraction_mul {R : Type*} [CommRing R] (I : Ideal R) (y : I)
       (DirectSum.of (fun i => piece (M := R) I i) n))
     (n m : ℕ) (a : ↥(I ^ n)) (b : ↥(I ^ m)) :
     tangentFraction I y 𝒢 h𝒢 (n + m)
-      ⟨a.val * b.val, by rw [pow_add]; exact Ideal.mul_mem_mul a.property b.property⟩ =
+      ⟨a.1 * b.1, by rw [pow_add]; exact Ideal.mul_mem_mul a.2 b.2⟩ =
     tangentFraction I y 𝒢 h𝒢 n a * tangentFraction I y 𝒢 h𝒢 m b := by
   apply HomogeneousLocalization.val_injective
   simp only [HomogeneousLocalization.val_mul, tangentFraction_val,
@@ -307,7 +307,7 @@ theorem tangentFraction_self {R : Type*} [CommRing R] (I : Ideal R) (y : I)
     (𝒢 : ℕ → AddSubgroup (gradedRing I)) [GradedRing 𝒢]
     (h𝒢 : ∀ n, 𝒢 n = AddMonoidHom.range
       (DirectSum.of (fun i => piece (M := R) I i) n)) (n : ℕ) :
-    tangentFraction I y 𝒢 h𝒢 n ⟨y.val ^ n, Ideal.pow_mem_pow y.property n⟩ = 1 := by
+    tangentFraction I y 𝒢 h𝒢 n ⟨y.1 ^ n, Ideal.pow_mem_pow y.2 n⟩ = 1 := by
   apply HomogeneousLocalization.val_injective
   simp only [tangentFraction_val, HomogeneousLocalization.val_one,
     ← initialForm_pow]
@@ -317,11 +317,11 @@ theorem tangentFraction_self {R : Type*} [CommRing R] (I : Ideal R) (y : I)
 `I` that `b` is the quotient of by `y`. -/
 theorem stableIdealQuotient_symm_apply_mul
     {R Q : Type*} [CommRing R] [CommRing Q] [Algebra R Q]
-    (I : Ideal R) (y : I) (u : Qˣ) (hu : (u : Q) = algebraMap R Q y.val)
-    (hI : I * I = Ideal.span {y.val} * I)
+    (I : Ideal R) (y : I) (u : Qˣ) (hu : (u : Q) = algebraMap R Q y.1)
+    (hI : I * I = Ideal.span {y.1} * I)
     (hinj : Function.Injective (algebraMap R Q))
     (b : stableIdealQuotient I y u hu hI) :
-    algebraMap R Q ((stableIdealQuotientLinearEquiv I y u hu hI hinj).symm b).val =
+    algebraMap R Q ((stableIdealQuotientLinearEquiv I y u hu hI hinj).symm b).1 =
       (u : Q) * (b : Q) := by
   have h := congrArg Subtype.val
     ((stableIdealQuotientLinearEquiv I y u hu hI hinj).apply_symm_apply b)
@@ -334,17 +334,17 @@ theorem stableIdealQuotient_symm_apply_mul
 `I R[I/y]`, so it identifies the closed fibre of the chart with the affine chart of `Proj`. -/
 def stableIdealQuotientToChart
     {R Q : Type*} [CommRing R] [CommRing Q] [Algebra R Q]
-    (I : Ideal R) (y : I) (u : Qˣ) (hu : (u : Q) = algebraMap R Q y.val)
-    (hI : I * I = Ideal.span {y.val} * I)
+    (I : Ideal R) (y : I) (u : Qˣ) (hu : (u : Q) = algebraMap R Q y.1)
+    (hI : I * I = Ideal.span {y.1} * I)
     (hinj : Function.Injective (algebraMap R Q))
     (𝒢 : ℕ → AddSubgroup (gradedRing I)) [GradedRing 𝒢]
     (h𝒢 : ∀ n, 𝒢 n = AddMonoidHom.range
       (DirectSum.of (fun i => piece (M := R) I i) n)) :
     stableIdealQuotient I y u hu hI →+*
       HomogeneousLocalization.Away 𝒢
-        (initialForm I 1 ⟨y.val, by simp⟩) where
+        (initialForm I 1 ⟨y.1, by simp⟩) where
   toFun b := tangentFraction I y 𝒢 h𝒢 1
-    ⟨((stableIdealQuotientLinearEquiv I y u hu hI hinj).symm b).val,
+    ⟨((stableIdealQuotientLinearEquiv I y u hu hI hinj).symm b).1,
       by simp⟩
   map_zero' := by
     apply HomogeneousLocalization.val_injective
@@ -364,8 +364,8 @@ def stableIdealQuotientToChart
     simp only [map_add, Submodule.coe_add]
     exact
       tangentFraction_add I y 𝒢 h𝒢 1
-        ⟨((stableIdealQuotientLinearEquiv I y u hu hI hinj).symm a).val, by simp⟩
-        ⟨((stableIdealQuotientLinearEquiv I y u hu hI hinj).symm b).val, by simp⟩
+        ⟨((stableIdealQuotientLinearEquiv I y u hu hI hinj).symm a).1, by simp⟩
+        ⟨((stableIdealQuotientLinearEquiv I y u hu hI hinj).symm b).1, by simp⟩
   map_mul' a b := by
     rw [← tangentFraction_mul]
     apply tangentFraction_eq_of_mul_eq
@@ -379,34 +379,34 @@ def stableIdealQuotientToChart
 `Stacks.Curves.stableIdealQuotientToChart` the ideal `I R[I/y]`. -/
 theorem tangentFraction_one_eq_zero_iff
     {R Q : Type*} [CommRing R] [CommRing Q] [Algebra R Q]
-    (I : Ideal R) (y : I) (u : Qˣ) (hu : (u : Q) = algebraMap R Q y.val)
-    (hI : I * I = Ideal.span {y.val} * I)
+    (I : Ideal R) (y : I) (u : Qˣ) (hu : (u : Q) = algebraMap R Q y.1)
+    (hI : I * I = Ideal.span {y.1} * I)
     (hinj : Function.Injective (algebraMap R Q))
     (𝒢 : ℕ → AddSubgroup (gradedRing I)) [GradedRing 𝒢]
     (h𝒢 : ∀ n, 𝒢 n = AddMonoidHom.range
       (DirectSum.of (fun i => piece (M := R) I i) n))
     (a : ↥(I ^ 1)) :
-    tangentFraction I y 𝒢 h𝒢 1 a = 0 ↔ a.val ∈ I ^ 2 := by
+    tangentFraction I y 𝒢 h𝒢 1 a = 0 ↔ a.1 ∈ I ^ 2 := by
   refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
   · have hv := congrArg HomogeneousLocalization.val h
     simp only [tangentFraction_val, HomogeneousLocalization.val_zero,
       IsLocalization.mk'_eq_zero_iff] at hv
     obtain ⟨t, hn⟩ := hv
-    obtain ⟨n, he⟩ := t.property
-    change t.val * initialForm I 1 a = 0 at hn
+    obtain ⟨n, he⟩ := t.2
+    change t.1 * initialForm I 1 a = 0 at hn
     rw [← he] at hn
-    change (initialForm I 1 ⟨y.val, by simp⟩) ^ n *
+    change (initialForm I 1 ⟨y.1, by simp⟩) ^ n *
       initialForm I 1 a = 0 at hn
     rw [initialForm_pow, initialForm_mul, initialForm_eq_zero_iff] at hn
-    obtain ⟨b, hb, he⟩ := exists_eq_pow_mul_of_mem_pow_succ I y.val hI (n + 1) hn
-    have heq : a.val = y.val * b := by
+    obtain ⟨b, hb, he⟩ := exists_eq_pow_mul_of_mem_pow_succ I y.1 hI (n + 1) hn
+    have heq : a.1 = y.1 * b := by
       apply hinj
       apply (u ^ n).isUnit.mul_left_cancel
       have he' := congrArg (algebraMap R Q) he
       simp only [map_mul, map_pow, ← hu, pow_succ] at he'
       simpa only [Units.val_pow_eq_pow_val, mul_assoc, map_mul, ← hu] using he'.symm
     rw [heq, pow_two]
-    exact Ideal.mul_mem_mul y.property hb
+    exact Ideal.mul_mem_mul y.2 hb
   · apply HomogeneousLocalization.val_injective
     rw [tangentFraction_val, (initialForm_eq_zero_iff I 1 a).mpr h,
       IsLocalization.mk'_zero, HomogeneousLocalization.val_zero]
@@ -414,15 +414,15 @@ theorem tangentFraction_one_eq_zero_iff
 /-- The chart map sends the class `a/y` of `a ∈ I` to the fraction `ā/ȳ`. -/
 theorem stableIdealQuotientToChart_apply
     {R Q : Type*} [CommRing R] [CommRing Q] [Algebra R Q]
-    (I : Ideal R) (y : I) (u : Qˣ) (hu : (u : Q) = algebraMap R Q y.val)
-    (hI : I * I = Ideal.span {y.val} * I)
+    (I : Ideal R) (y : I) (u : Qˣ) (hu : (u : Q) = algebraMap R Q y.1)
+    (hI : I * I = Ideal.span {y.1} * I)
     (hinj : Function.Injective (algebraMap R Q))
     (𝒢 : ℕ → AddSubgroup (gradedRing I)) [GradedRing 𝒢]
     (h𝒢 : ∀ n, 𝒢 n = AddMonoidHom.range
       (DirectSum.of (fun i => piece (M := R) I i) n)) (a : I) :
     stableIdealQuotientToChart I y u hu hI hinj 𝒢 h𝒢
       (stableIdealQuotientLinearEquiv I y u hu hI hinj a) =
-    tangentFraction I y 𝒢 h𝒢 1 ⟨a.val, by simp⟩ := by
+    tangentFraction I y 𝒢 h𝒢 1 ⟨a.1, by simp⟩ := by
   simp only [stableIdealQuotientToChart, RingHom.coe_mk, MonoidHom.coe_mk,
     OneHom.coe_mk, LinearEquiv.symm_apply_apply]
 
@@ -430,8 +430,8 @@ theorem stableIdealQuotientToChart_apply
 and dividing by `yⁿ⁻¹` produces a preimage in the chart. -/
 theorem stableIdealQuotientToChart_surjective
     {R Q : Type*} [CommRing R] [CommRing Q] [Algebra R Q]
-    (I : Ideal R) (y : I) (u : Qˣ) (hu : (u : Q) = algebraMap R Q y.val)
-    (hI : I * I = Ideal.span {y.val} * I)
+    (I : Ideal R) (y : I) (u : Qˣ) (hu : (u : Q) = algebraMap R Q y.1)
+    (hI : I * I = Ideal.span {y.1} * I)
     (hinj : Function.Injective (algebraMap R Q))
     (𝒢 : ℕ → AddSubgroup (gradedRing I)) [GradedRing 𝒢]
     (h𝒢 : ∀ n, 𝒢 n = AddMonoidHom.range
@@ -439,31 +439,31 @@ theorem stableIdealQuotientToChart_surjective
     Function.Surjective (stableIdealQuotientToChart I y u hu hI hinj 𝒢 h𝒢) := by
   intro z
   obtain ⟨n, a, ha, rfl⟩ := HomogeneousLocalization.Away.mk_surjective 𝒢
-    (initialForm_mem I 𝒢 h𝒢 1 ⟨y.val, by simp⟩) z
+    (initialForm_mem I 𝒢 h𝒢 1 ⟨y.1, by simp⟩) z
   obtain ⟨a, rfl⟩ := exists_initialForm_of_mem I 𝒢 h𝒢 n (by simpa using ha)
-  change ∃ b, stableIdealQuotientToChart I y u hu hI hinj 𝒢 h𝒢 b =
+  show ∃ b, stableIdealQuotientToChart I y u hu hI hinj 𝒢 h𝒢 b =
     tangentFraction I y 𝒢 h𝒢 n a
   cases n with
   | zero =>
     refine ⟨stableIdealQuotientLinearEquiv I y u hu hI hinj
-      ⟨y.val * a.val, I.mul_mem_right _ y.property⟩, ?_⟩
+      ⟨y.1 * a.1, I.mul_mem_right _ y.2⟩, ?_⟩
     rw [stableIdealQuotientToChart_apply]
     apply tangentFraction_eq_of_mul_eq
     simp
   | succ n =>
-    obtain ⟨b, hb, he⟩ := exists_eq_pow_mul_of_mem_pow_succ I y.val hI n a.property
+    obtain ⟨b, hb, he⟩ := exists_eq_pow_mul_of_mem_pow_succ I y.1 hI n a.2
     refine ⟨stableIdealQuotientLinearEquiv I y u hu hI hinj ⟨b, hb⟩, ?_⟩
     rw [stableIdealQuotientToChart_apply]
     apply tangentFraction_eq_of_mul_eq
-    change y.val ^ 1 * a.val = y.val ^ (n + 1) * b
+    show y.1 ^ 1 * a.1 = y.1 ^ (n + 1) * b
     rw [← he]
     ring
 
 /-- **The kernel of the chart map is the closed fibre ideal `I R[I/y]`.** -/
 theorem stableIdealQuotientToChart_ker
     {R Q : Type*} [CommRing R] [CommRing Q] [Algebra R Q]
-    (I : Ideal R) (y : I) (u : Qˣ) (hu : (u : Q) = algebraMap R Q y.val)
-    (hI : I * I = Ideal.span {y.val} * I)
+    (I : Ideal R) (y : I) (u : Qˣ) (hu : (u : Q) = algebraMap R Q y.1)
+    (hI : I * I = Ideal.span {y.1} * I)
     (hinj : Function.Injective (algebraMap R Q))
     (𝒢 : ℕ → AddSubgroup (gradedRing I)) [GradedRing 𝒢]
     (h𝒢 : ∀ n, 𝒢 n = AddMonoidHom.range
@@ -483,8 +483,8 @@ theorem stableIdealQuotientToChart_ker
 `G_I(R)` localized away from `ȳ`.** -/
 noncomputable def stableIdealQuotientFibreEquivChart
     {R Q : Type*} [CommRing R] [CommRing Q] [Algebra R Q]
-    (I : Ideal R) (y : I) (u : Qˣ) (hu : (u : Q) = algebraMap R Q y.val)
-    (hI : I * I = Ideal.span {y.val} * I)
+    (I : Ideal R) (y : I) (u : Qˣ) (hu : (u : Q) = algebraMap R Q y.1)
+    (hI : I * I = Ideal.span {y.1} * I)
     (hinj : Function.Injective (algebraMap R Q))
     (𝒢 : ℕ → AddSubgroup (gradedRing I)) [GradedRing 𝒢]
     (h𝒢 : ∀ n, 𝒢 n = AddMonoidHom.range
@@ -492,10 +492,9 @@ noncomputable def stableIdealQuotientFibreEquivChart
     (stableIdealQuotient I y u hu hI ⧸
       I.map (algebraMap R (stableIdealQuotient I y u hu hI))) ≃+*
         HomogeneousLocalization.Away 𝒢
-          (initialForm I 1 ⟨y.val, by simp⟩) :=
+          (initialForm I 1 ⟨y.1, by simp⟩) :=
   (Ideal.quotientEquiv _ _ (RingEquiv.refl _)
-    (by rw [stableIdealQuotientToChart_ker I y u hu hI hinj 𝒢 h𝒢]
-        exact (Ideal.map_id _).symm)).trans
+    (by simpa [Ideal.map] using stableIdealQuotientToChart_ker I y u hu hI hinj 𝒢 h𝒢)).trans
     ((stableIdealQuotientToChart I y u hu hI hinj 𝒢 h𝒢).quotientKerEquivOfSurjective
       (stableIdealQuotientToChart_surjective I y u hu hI hinj 𝒢 h𝒢))
 
@@ -511,7 +510,7 @@ theorem normalizationFibreEquivChart
     (hy : e ⟨1⟩ = (maximalIdeal A).toCotangent y)
     (a b c : A) (ha : residue A a ≠ 0)
     (hdisc : residue A (4 * a * c - b ^ 2) ≠ 0)
-    (hrelation : a * x.val ^ 2 + b * x.val * y.val + c * y.val ^ 2 ∈
+    (hrelation : a * x.1 ^ 2 + b * x.1 * y.1 + c * y.1 ^ 2 ∈
       (maximalIdeal A) ^ 3)
     (𝒢 : ℕ → AddSubgroup (gradedRing (maximalIdeal A))) [GradedRing 𝒢]
     (h𝒢 : ∀ n, 𝒢 n = AddMonoidHom.range
@@ -519,20 +518,20 @@ theorem normalizationFibreEquivChart
     Nonempty (quadraticAlgebra A ≃+*
       HomogeneousLocalization.Away 𝒢
         (initialForm (maximalIdeal A) 1
-          ⟨y.val, by simp⟩)) := by
+          ⟨y.1, by simp⟩)) := by
   have hxy := maximalIdeal_eq_span_of_cotangent_basis x y e hx hy
   have hm := maximalIdeal_sq_eq_span_mul_of_quadratic_relation x y hxy a b c
     ((residue_ne_zero_iff_isUnit a).mp ha) hrelation
-  have hy0 : y.val ≠ 0 := by
+  have hy0 : y.1 ≠ 0 := by
     intro hz
     apply e.ne_zero ⟨1⟩
     rw [hy, show y = 0 from Subtype.ext hz, map_zero]
   have : IsReduced A := hA.2.1
-  have hyr := mem_nonZeroDivisors_of_maximalIdeal_sq_eq_span_mul y.val hy0 hm
+  have hyr := mem_nonZeroDivisors_of_maximalIdeal_sq_eq_span_mul y.1 hy0 hm
   let Q := FractionRing A
-  let u : Qˣ := (IsLocalization.map_units Q (⟨y.val, hyr⟩ : nonZeroDivisors A)).unit
-  have hu : (u : Q) = algebraMap A Q y.val := IsUnit.unit_spec _
-  have hm' : maximalIdeal A * maximalIdeal A = Ideal.span {y.val} * maximalIdeal A := by
+  let u : Qˣ := (IsLocalization.map_units Q (⟨y.1, hyr⟩ : nonZeroDivisors A)).unit
+  have hu : (u : Q) = algebraMap A Q y.1 := IsUnit.unit_spec _
+  have hm' : maximalIdeal A * maximalIdeal A = Ideal.span {y.1} * maximalIdeal A := by
     simpa only [pow_two] using hm
   have hinj : Function.Injective (algebraMap A Q) := IsFractionRing.injective A Q
   let B := stableIdealQuotient (maximalIdeal A) y u hu hm'
@@ -544,7 +543,7 @@ theorem normalizationFibreEquivChart
     Polynomial.C (residue A b) * Polynomial.X + Polynomial.C (residue A c))) :=
     isReduced_adjoinRoot_quadratic _ _ _
       (by simpa only [map_sub, map_mul, map_pow, map_ofNat] using hdisc)
-  have hrad : (Ideal.span {algebraMap A B y.val}).IsRadical := by
+  have hrad : (Ideal.span {algebraMap A B y.1}).IsRadical := by
     rw [← stableIdealQuotient_map_eq_span (maximalIdeal A) y u hu hm' hinj]
     exact (Ideal.isRadical_iff_quotient_reduced J).mpr (isReduced_of_injective eB eB.injective)
   have : Module.Finite A B := stableIdealQuotient_finite _ _ _ _ _
@@ -579,9 +578,9 @@ public theorem proj_associatedGraded_iso_quadraticAlgebraSpec
     exists_nodalQuadraticRelation_nonzero k A hA
   obtain ⟨eF⟩ := normalizationFibreEquivChart k A hA x y e hx hy a b c ha hd hr 𝒢 h𝒢
   let f := initialForm (maximalIdeal A) 1
-    (⟨y.val, by simp⟩ : ↥((maximalIdeal A) ^ 1))
+    (⟨y.1, by simp⟩ : ↥((maximalIdeal A) ^ 1))
   have hf : f ∈ 𝒢 1 := initialForm_mem (maximalIdeal A) 𝒢 h𝒢 1 _
-  have hm' : maximalIdeal A * maximalIdeal A = Ideal.span {y.val} * maximalIdeal A := by
+  have hm' : maximalIdeal A * maximalIdeal A = Ideal.span {y.1} * maximalIdeal A := by
     simpa only [pow_two] using maximalIdeal_sq_eq_span_mul_of_quadratic_relation x y
       (maximalIdeal_eq_span_of_cotangent_basis x y e hx hy) a b c
       ((residue_ne_zero_iff_isUnit a).mp ha) hr

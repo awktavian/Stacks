@@ -46,43 +46,43 @@ def paramChartSection (W : i.coborderRange.toScheme.Opens) :
 
 /-- The kernel of `Ψ` over an affine open, in the spelling the deformation space is built from. -/
 theorem ker_normalConeToDeformationAlgebraHom_app (W : i.coborderRange.toScheme.affineOpens) :
-    RingHom.ker ((normalConeToDeformationAlgebraHom i).right.hom.app (op W.val)).hom =
-      Ideal.span {paramSection i W.val} := by
+    RingHom.ker ((normalConeToDeformationAlgebraHom i).right.hom.app (op W.1)).hom =
+      Ideal.span {paramSection i W.1} := by
   set e₁ := (ungradedAlgebraSheafIsoGradedAlgebraSheaf i.coborderRange.toScheme
     (extReesGradedAlgebra (coborderIdeal i)) (extReesGradedAlgebra_mul_comm _))
   set e₂ := (algebraPushforward i.liftCoborder).mapIso (ungradedAlgebraSheafIsoGradedAlgebraSheaf Z
       (conormalAlgebra i).algebra (conormalAlgebra i).mul_comm_int)
   set e₃ := (algebraPushforward i.liftCoborder).mapIso
       (pushforwardAlgebraIso (conormalAlgebraSheaf i)).symm
-  have hdecomp : ∀ x, ((normalConeToDeformationAlgebraHom i).right.hom.app (op W.val)).hom x =
-      (e₃.hom.right.hom.app (op W.val)).hom ((e₂.hom.right.hom.app (op W.val)).hom
-        (((toConormalUngradedHom i).right.hom.app (op W.val)).hom
-          ((e₁.inv.right.hom.app (op W.val)).hom x))) := fun x => rfl
+  have hdecomp : ∀ x, ((normalConeToDeformationAlgebraHom i).right.hom.app (op W.1)).hom x =
+      (e₃.hom.right.hom.app (op W.1)).hom ((e₂.hom.right.hom.app (op W.1)).hom
+        (((toConormalUngradedHom i).right.hom.app (op W.1)).hom
+          ((e₁.inv.right.hom.app (op W.1)).hom x))) := fun x => rfl
   have hrt : ∀ {A B : AlgebraSheaf i.coborderRange.toScheme} (e : A ≅ B) (c),
-      (e.inv.right.hom.app (op W.val)).hom ((e.hom.right.hom.app (op W.val)).hom c) = c :=
-    fun e c => congrArg (fun k => (k.right.hom.app (op W.val)).hom c) e.hom_inv_id
+      (e.inv.right.hom.app (op W.1)).hom ((e.hom.right.hom.app (op W.1)).hom c) = c :=
+    fun e c => congrArg (fun k => (k.right.hom.app (op W.1)).hom c) e.hom_inv_id
   have hinj := fun {A B : AlgebraSheaf i.coborderRange.toScheme} (e : A ≅ B) =>
     Function.LeftInverse.injective (hrt e)
   apply le_antisymm
   · intro x hx
     rw [RingHom.mem_ker, hdecomp] at hx
-    have h0 : ((toConormalUngradedHom i).right.hom.app (op W.val)).hom
-        ((e₁.inv.right.hom.app (op W.val)).hom x) = 0 :=
+    have h0 : ((toConormalUngradedHom i).right.hom.app (op W.1)).hom
+        ((e₁.inv.right.hom.app (op W.1)).hom x) = 0 :=
       hinj e₂ (hinj e₃ (hx.trans (map_zero _).symm) |>.trans (map_zero _).symm)
-    have hmem : (e₁.inv.right.hom.app (op W.val)).hom x ∈
-        Ideal.span {paramUngraded (coborderIdeal i) W.val} := ker_toConormalUngradedHom_app i W ▸ h0
+    have hmem : (e₁.inv.right.hom.app (op W.1)).hom x ∈
+        Ideal.span {paramUngraded (coborderIdeal i) W.1} := ker_toConormalUngradedHom_app i W ▸ h0
     obtain ⟨c, hc⟩ := Ideal.mem_span_singleton'.1 hmem
     rw [Ideal.mem_span_singleton']
-    refine ⟨(e₁.hom.right.hom.app (op W.val)).hom c, ?_⟩
+    refine ⟨(e₁.hom.right.hom.app (op W.1)).hom c, ?_⟩
     rw [← hrt e₁.symm x]
     erw [← hc, map_mul]
     rfl
   · rw [Ideal.span_le, Set.singleton_subset_iff]
-    change ((normalConeToDeformationAlgebraHom i).right.hom.app (op W.val)).hom
-      (paramSection i W.val) = 0
+    show ((normalConeToDeformationAlgebraHom i).right.hom.app (op W.1)).hom
+      (paramSection i W.1) = 0
     rw [hdecomp]
-    have : (e₁.inv.right.hom.app (op W.val)).hom (paramSection i W.val) =
-        paramUngraded (coborderIdeal i) W.val := hrt e₁ _
+    have : (e₁.inv.right.hom.app (op W.1)).hom (paramSection i W.1) =
+        paramUngraded (coborderIdeal i) W.1 := hrt e₁ _
     rw [this, toConormalUngradedHom_paramUngraded]
     exact (congrArg _ (map_zero _)).trans (map_zero _)
 
@@ -90,14 +90,14 @@ theorem ker_normalConeToDeformationAlgebraHom_app (W : i.coborderRange.toScheme.
 by `t⁻¹`.** -/
 theorem ker_normalConeToDeformation_ideal (W : i.coborderRange.toScheme.affineOpens) :
     (normalConeToDeformation i).ker.ideal
-        ⟨deformationSpaceToBase (coborderIdeal i) ⁻¹ᵁ W.val,
+        ⟨deformationSpaceToBase (coborderIdeal i) ⁻¹ᵁ W.1,
           Stacks.RelativeSpec.isAffineOpen_toBase_preimage (deformationSituation i) W⟩ =
-      Ideal.span {paramChartSection i W.val} := by
-  have hpre : normalConeToDeformation i ⁻¹ᵁ (deformationSpaceToBase (coborderIdeal i) ⁻¹ᵁ W.val) =
-      (normalConeToBase i ≫ i.liftCoborder) ⁻¹ᵁ W.val := by
+      Ideal.span {paramChartSection i W.1} := by
+  have hpre : normalConeToDeformation i ⁻¹ᵁ (deformationSpaceToBase (coborderIdeal i) ⁻¹ᵁ W.1) =
+      (normalConeToBase i ≫ i.liftCoborder) ⁻¹ᵁ W.1 := by
     rw [← Scheme.Hom.comp_preimage, normalConeToDeformation_toBase]
-  have hle : (normalConeToBase i ≫ i.liftCoborder) ⁻¹ᵁ W.val ≤
-      normalConeToDeformation i ⁻¹ᵁ (deformationSpaceToBase (coborderIdeal i) ⁻¹ᵁ W.val) := hpre.ge
+  have hle : (normalConeToBase i ≫ i.liftCoborder) ⁻¹ᵁ W.1 ≤
+      normalConeToDeformation i ⁻¹ᵁ (deformationSpaceToBase (coborderIdeal i) ⁻¹ᵁ W.1) := hpre.ge
   have happLE := pairToHom_appLE (s := deformationSituation i)
     ⟨normalConeToBase i ≫ i.liftCoborder,
       (extReesAlgebraSheaf (coborderIdeal i)).pairHomEquiv (normalConeToBase i ≫ i.liftCoborder)
@@ -110,18 +110,18 @@ theorem ker_normalConeToDeformation_ideal (W : i.coborderRange.toScheme.affineOp
     exact (ConcreteCategory.bijective_of_isIso _).1
   have := isIso_universalAlgebraMap_app (deformationSituation i) W
   have hu : Function.Bijective
-      ((universalAlgebraMap (deformationSituation i)).right.app (op W.val)).hom :=
+      ((universalAlgebraMap (deformationSituation i)).right.app (op W.1)).hom :=
     ConcreteCategory.bijective_of_isIso _
   refine (Scheme.Hom.ker_apply (normalConeToDeformation i) _).trans ?_
   ext y
   obtain ⟨x, rfl⟩ := hu.2 y
   have key : ((normalConeToDeformation i).app _).hom
-      (((universalAlgebraMap (deformationSituation i)).right.app (op W.val)).hom x) = 0 ↔
-      ((normalConeToDeformationAlgebraHom i).right.hom.app (op W.val)).hom x = 0 := by
-    have h3 : ((normalConeToDeformationAlgebraHom i).right.hom.app (op W.val)).hom x =
+      (((universalAlgebraMap (deformationSituation i)).right.app (op W.1)).hom x) = 0 ↔
+      ((normalConeToDeformationAlgebraHom i).right.hom.app (op W.1)).hom x = 0 := by
+    have h3 : ((normalConeToDeformationAlgebraHom i).right.hom.app (op W.1)).hom x =
         ((normalCone i).presheaf.map (homOfLE hle).op).hom (((normalConeToDeformation i).app
-          (deformationSpaceToBase (coborderIdeal i) ⁻¹ᵁ W.val)).hom
-          (((universalAlgebraMap (deformationSituation i)).right.app (op W.val)).hom x)) :=
+          (deformationSpaceToBase (coborderIdeal i) ⁻¹ᵁ W.1)).hom
+          (((universalAlgebraMap (deformationSituation i)).right.app (op W.1)).hom x)) :=
       (congrArg (fun φ => φ.hom x) happLE).symm
     exact ⟨fun h => h3.trans ((congrArg _ h).trans (map_zero _)),
       fun h => hmapinj ((h3.symm.trans h).trans (map_zero _).symm)⟩

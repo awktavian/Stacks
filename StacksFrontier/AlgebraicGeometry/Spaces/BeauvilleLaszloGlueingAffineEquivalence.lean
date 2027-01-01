@@ -101,18 +101,18 @@ theorem functor_map_route_eq (Y Z : AlgebraicSpaces B X hX)
       eqToHom (baseChange_square_obj_eq B U' U X' X hU' hU hX' hX gU gX' jU jX' hcomm Y) ≫
         (baseChange B U' X' hU' hX' gX').map
           (G.overX'Iso.inv.app Y ≫ β.hom.right ≫ G.overX'Iso.hom.app Z) := by
-  have : IsIso (G.functor.obj Y).obj.left.hom := (G.functor.obj Y).property.1
-  have hw1 : (G.functor.obj Y).obj.left.hom ≫
+  have : IsIso (G.functor.obj Y).1.left.hom := (G.functor.obj Y).2.1
+  have hw1 : (G.functor.obj Y).1.left.hom ≫
       (baseChange B U' U hU' hU gU).map β.hom.left.right =
-      β.hom.left.left ≫ (G.functor.obj Z).obj.left.hom := β.hom.left.w.symm
-  have hw2 : (G.functor.obj Y).obj.hom ≫
+      β.hom.left.left ≫ (G.functor.obj Z).1.left.hom := β.hom.left.w.symm
+  have hw2 : (G.functor.obj Y).1.hom ≫
       (baseChange B U' X' hU' hX' gX').map β.hom.right =
-      β.hom.left.left ≫ (G.functor.obj Z).obj.hom := β.hom.w.symm
+      β.hom.left.left ≫ (G.functor.obj Z).1.hom := β.hom.w.symm
   have hL := map_hom_comp_map_conj_eq (baseChange B U' U hU' hU gU)
     (G.overUIso.hom.app Z) (G.overUIso.hom_inv_id_app Y) hw1
   have hR := map_hom_comp_map_conj_eq (baseChange B U' X' hU' hX' gX')
     (G.overX'Iso.hom.app Z) (G.overX'Iso.hom_inv_id_app Y) hw2
-  refine (cancel_epi ((G.functor.obj Y).obj.left.hom ≫
+  refine (cancel_epi ((G.functor.obj Y).1.left.hom ≫
     (baseChange B U' U hU' hU gU).map (G.overUIso.hom.app Y))).mp ?_
   rw [← Category.assoc, hL, Category.assoc, Category.assoc,
     functor_obj_toU_comp_eq_toX'_comp B U' U X' X hU' hU hX' hX gU gX' jU jX' G Z, ← hR,
@@ -564,6 +564,7 @@ theorem tensorMap_eq_baseChangeToAway {R R' M : Type u} [CommRing R] [CommRing R
         (IsScalarTower.toAlgHom R R' (Localization.Away ((algebraMap R R') f)))) x =
       _root_.BeauvilleLaszlo.baseChangeToAway (S := R') M f x := by
   induction x with
+  | zero => simp
   | tmul m s => simp
   | add x y hx hy => rw [map_add, map_add, hx, hy]
 
@@ -576,6 +577,7 @@ theorem tensorMap_eq_localizedBaseChangeToAway {R R' M : Type u} [CommRing R] [C
           (Localization.Away ((algebraMap R R') f)))) x =
       _root_.BeauvilleLaszlo.localizedBaseChangeToAway (S := R') M f x := by
   induction x with
+  | zero => simp
   | tmul m s =>
       rw [Algebra.TensorProduct.map_tmul,
         _root_.BeauvilleLaszlo.localizedBaseChangeToAway_tmul]
@@ -968,11 +970,11 @@ theorem full_comp_glueingFunctor (f : R)
   constructor
   intro Y Z β
   obtain ⟨A, _, _, hA, ⟨eA⟩⟩ :=
-    AlgebraicGeometry.Space.exists_specSite_iso_of_isAffineSpace B hX Y.obj.obj Y.property.1
+    AlgebraicGeometry.Space.exists_specSite_iso_of_isAffineSpace B hX Y.1.1 Y.property.1
   obtain ⟨C, _, _, hC, ⟨eC⟩⟩ :=
-    AlgebraicGeometry.Space.exists_specSite_iso_of_isAffineSpace B hX Z.obj.obj Z.property.1
-  have iA : Y.obj ≅ specSpace B hX hA := ObjectProperty.isoMk _ (eA ≪≫ (schemeSpaceIso _).symm)
-  have iC : Z.obj ≅ specSpace B hX hC := ObjectProperty.isoMk _ (eC ≪≫ (schemeSpaceIso _).symm)
+    AlgebraicGeometry.Space.exists_specSite_iso_of_isAffineSpace B hX Z.1.1 Z.property.1
+  have iA : Y.1 ≅ specSpace B hX hA := ObjectProperty.isoMk _ (eA ≪≫ (schemeSpaceIso _).symm)
+  have iC : Z.1 ≅ specSpace B hX hC := ObjectProperty.isoMk _ (eC ≪≫ (schemeSpaceIso _).symm)
   have hAg : _root_.BeauvilleLaszlo.IsGlueableFor (S := R') A f :=
     isGlueableFor_of_toAlgebra f (isGlueableFor_of_isGlueableAlgebraicSpace
       (algebraMap R R') f B hX hA

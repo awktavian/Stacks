@@ -198,7 +198,7 @@ theorem nonempty_fiber_residue_algEquiv_right {A : Type u} {B : Type v} [CommRin
     { Φ_A.toRingHom with
       commutes' := by
         intro b
-        change φ1 1 * φ2 b = _
+        show φ1 1 * φ2 b = _
         rw [map_one, one_mul]
         rfl }
   set R : Subring (q:Ideal B).ResidueField := Φ_A.toRingHom.range
@@ -247,7 +247,7 @@ theorem nonempty_tensor_residue_algEquiv
   let ec : (S ⊗[R] p.ResidueField) ≃ₐ[S] C :=
     { (Algebra.TensorProduct.comm R S p.ResidueField).toRingEquiv with
       commutes' := fun s => by
-        change (Algebra.TensorProduct.comm R S p.ResidueField) (s ⊗ₜ[R] 1) = 1 ⊗ₜ[R] s
+        show (Algebra.TensorProduct.comm R S p.ResidueField) (s ⊗ₜ[R] 1) = 1 ⊗ₜ[R] s
         simp }
   let ek : ∀ q : p.primesOver S,
       (C ⧸ (e q).asIdeal) ≃ₐ[S] (q : Ideal S).ResidueField := fun q => by
@@ -312,19 +312,19 @@ theorem nonempty_algEquiv_tensor_pi_residueField_minimalPrimes_of_isHenselizatio
     [IsNoetherianRing A] :
     Nonempty
       ((B ⊗[A] (∀ p : minimalPrimes A,
-          @Ideal.ResidueField A _ p.val p.property.1.1)) ≃ₐ[B]
+          @Ideal.ResidueField A _ p.1 p.2.1.1)) ≃ₐ[B]
         (∀ q : minimalPrimes B,
-          @Ideal.ResidueField B _ q.val q.property.1.1)) := by
+          @Ideal.ResidueField B _ q.1 q.2.1.1)) := by
   classical
   have : IsNoetherianRing B := isNoetherianRing_of_isHenselization (A := A) L
-  have : ∀ p : minimalPrimes A, p.val.IsPrime := fun p => p.property.1.1
-  have : ∀ q : minimalPrimes B, q.val.IsPrime := fun q => q.property.1.1
+  have : ∀ p : minimalPrimes A, p.1.IsPrime := fun p => p.2.1.1
+  have : ∀ q : minimalPrimes B, q.1.IsPrime := fun q => q.2.1.1
   let : Fintype (minimalPrimes A) :=
     (minimalPrimes.finite_of_isNoetherianRing (R := A)).fintype
-  let T := Σ p : minimalPrimes A, p.val.primesOver B
-  let f : T → minimalPrimes B := fun t => ⟨t.2.val,
-    (mem_minimalPrimes_iff_liesOver_minimalPrime_of_isHenselization L t.2.val).2
-      ⟨t.2.property.1, t.1.val, t.1.property, t.2.property.2⟩⟩
+  let T := Σ p : minimalPrimes A, p.1.primesOver B
+  let f : T → minimalPrimes B := fun t => ⟨t.2.1,
+    (mem_minimalPrimes_iff_liesOver_minimalPrime_of_isHenselization L t.2.1).2
+      ⟨t.2.2.1, t.1.1, t.1.2, t.2.2.2⟩⟩
   have hf : Function.Bijective f := by
     refine ⟨?_, fun q => ?_⟩
     · rintro ⟨⟨p, hp⟩, ⟨q, hq⟩⟩ ⟨⟨p', hp'⟩, ⟨q', hq'⟩⟩ h
@@ -332,24 +332,23 @@ theorem nonempty_algEquiv_tensor_pi_residueField_minimalPrimes_of_isHenselizatio
       obtain rfl : p = p' := hq.2.over.trans hq'.2.over.symm
       rfl
     · obtain ⟨_, p, hp, hlo⟩ :=
-        (mem_minimalPrimes_iff_liesOver_minimalPrime_of_isHenselization (A := A) L
-            q.val).1 q.property
-      exact ⟨⟨⟨p, hp⟩, ⟨q.val, q.property.1.1, hlo⟩⟩, rfl⟩
+        (mem_minimalPrimes_iff_liesOver_minimalPrime_of_isHenselization (A := A) L q.1).1 q.2
+      exact ⟨⟨⟨p, hp⟩, ⟨q.1, q.2.1.1, hlo⟩⟩, rfl⟩
   let e : T ≃ minimalPrimes B := Equiv.ofBijective f hf
   let ek : ∀ p : minimalPrimes A,
-      (B ⊗[A] p.val.ResidueField) ≃ₐ[B]
-        (∀ q : p.val.primesOver B, (q : Ideal B).ResidueField) := fun p =>
+      (B ⊗[A] p.1.ResidueField) ≃ₐ[B]
+        (∀ q : p.1.primesOver B, (q : Ideal B).ResidueField) := fun p =>
     (StacksDraft.nonempty_tensor_residue_algEquiv
-      (IsLocalRing.IsHenselization.ind_etale (R := A) (L := L) (Rh := B)) p.val).some
+      (IsLocalRing.IsHenselization.ind_etale (R := A) (L := L) (Rh := B)) p.1).some
   let ec : (∀ t : T, (t.2 : Ideal B).ResidueField) ≃ₐ[B]
-      (∀ p : minimalPrimes A, ∀ q : p.val.primesOver B, (q : Ideal B).ResidueField) :=
-    { __ := LinearEquiv.piCurry B (fun (p : minimalPrimes A) (q : p.val.primesOver B) =>
+      (∀ p : minimalPrimes A, ∀ q : p.1.primesOver B, (q : Ideal B).ResidueField) :=
+    { __ := LinearEquiv.piCurry B (fun (p : minimalPrimes A) (q : p.1.primesOver B) =>
           (q : Ideal B).ResidueField)
       map_mul' := fun _ _ => rfl
       commutes' := fun _ => rfl }
-  exact ⟨(Algebra.TensorProduct.piRight A B B (fun p : minimalPrimes A => p.val.ResidueField)).trans
+  exact ⟨(Algebra.TensorProduct.piRight A B B (fun p : minimalPrimes A => p.1.ResidueField)).trans
     ((AlgEquiv.piCongrRight ek).trans (ec.symm.trans
-      (AlgEquiv.piCongrLeft B (fun q : minimalPrimes B => q.val.ResidueField) e)))⟩
+      (AlgEquiv.piCongrLeft B (fun q : minimalPrimes B => q.1.ResidueField) e)))⟩
 
 end IsLocalRing
 

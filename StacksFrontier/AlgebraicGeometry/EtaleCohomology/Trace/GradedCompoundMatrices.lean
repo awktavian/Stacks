@@ -88,11 +88,11 @@ public theorem det_ite_eq_zero_of_sum_ne {a b : ι → ℤ} {B : Matrix ι ι R}
     (Matrix.of fun i j => if a i = b j then B i j else 0).det = 0 := by
   rcases lt_or_gt_of_ne h with h | h
   · refine det_eq_zero_of_sum_lt (a := fun i => -a i) (b := fun j => -b j) (fun i j hij => ?_) ?_
-    · rw [Matrix.of_apply, ite_eq_right (by omega)]
+    · rw [Matrix.of_apply, if_neg (by omega)]
     · simp only [Finset.sum_neg_distrib]
       omega
   · exact det_eq_zero_of_sum_lt (a := a) (b := b)
-      (fun i j hij => by rw [Matrix.of_apply, ite_eq_right (by omega)]) h
+      (fun i j hij => by rw [Matrix.of_apply, if_neg (by omega)]) h
 
 variable {d : ι → ℤ}
 
@@ -132,7 +132,7 @@ public def subsetGrading (d : Fin n → ℤ) (S : Set.powersetCard (Fin n) k) : 
 theorem sum_ofFinEmbEquiv_symm (S : Set.powersetCard (Fin n) k) :
     ∑ i, d (ofFinEmbEquiv.symm S i) = subsetGrading k d S := by
   rw [subsetGrading, ofFinEmbEquiv_symm_apply]
-  conv_rhs => rw [← Finset.map_orderEmbOfFin_univ (S : Finset (Fin n)) S.property, Finset.sum_map]
+  conv_rhs => rw [← Finset.map_orderEmbOfFin_univ (S : Finset (Fin n)) S.2, Finset.sum_map]
   rfl
 
 /-- **The compound matrix of a graded upper triangular matrix is graded upper triangular** for the

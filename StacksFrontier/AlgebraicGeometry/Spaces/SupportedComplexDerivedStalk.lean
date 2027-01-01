@@ -94,29 +94,29 @@ variable {X Y Z W : AlgebraicSpaces B S hS}
 /-- **The geometric stalk of an abelian sheaf on the small étale site**, as a functor
 `abelianSheaves B S hS X ⥤ AddCommGrpCat`: the geometric stalk of Stacks 04JY of the underlying
 presheaf. -/
-abbrev smallEtaleAbelianStalk (x : GeometricPoint B S hS X.obj) :
+abbrev smallEtaleAbelianStalk (x : GeometricPoint B S hS X.1) :
     abelianSheaves.{u + 1} B S hS X ⥤ AddCommGrpCat.{u + 1} :=
-  sheafToPresheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u + 1} ⋙
+  sheafToPresheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1} ⋙
     stalkFunctor AddCommGrpCat.{u + 1} x
 
 /-- **Stacks 04K1 part (3).** The geometric stalk of an abelian sheaf is left exact. -/
-instance preservesFiniteLimits_smallEtaleAbelianStalk (x : GeometricPoint B S hS X.obj) :
+instance preservesFiniteLimits_smallEtaleAbelianStalk (x : GeometricPoint B S hS X.1) :
     PreservesFiniteLimits (smallEtaleAbelianStalk B S hS x) :=
-  sheafAbelianStalk_preservesFiniteLimits.{u, u} B S hS X.obj X.property x
+  sheafAbelianStalk_preservesFiniteLimits.{u, u} B S hS X.1 X.property x
 
 /-- **Stacks 04K1 part (3).** The geometric stalk of an abelian sheaf is right exact. -/
-instance preservesFiniteColimits_smallEtaleAbelianStalk (x : GeometricPoint B S hS X.obj) :
+instance preservesFiniteColimits_smallEtaleAbelianStalk (x : GeometricPoint B S hS X.1) :
     PreservesFiniteColimits (smallEtaleAbelianStalk B S hS x) :=
-  sheafAbelianStalk_preservesFiniteColimits.{u, u} B S hS X.obj X.property x
+  sheafAbelianStalk_preservesFiniteColimits.{u, u} B S hS X.1 X.property x
 
 /-- The geometric stalk of an abelian sheaf is additive, preserving binary products. -/
-instance additive_smallEtaleAbelianStalk (x : GeometricPoint B S hS X.obj) :
+instance additive_smallEtaleAbelianStalk (x : GeometricPoint B S hS X.1) :
     (smallEtaleAbelianStalk B S hS x).Additive :=
   Functor.additive_of_preserves_binary_products _
 
 /-- **The geometric stalk on unbounded derived categories**, `D(X_étale) ⥤ D(Ab)`: the
 degreewise action of the exact functor `AlgebraicGeometry.Space.smallEtaleAbelianStalk`. -/
-abbrev smallEtaleDerivedAbelianStalk (x : GeometricPoint B S hS X.obj) :
+abbrev smallEtaleDerivedAbelianStalk (x : GeometricPoint B S hS X.1) :
     smallEtaleDerivedCategory.{u + 1} B S hS X ⥤ DerivedCategory AddCommGrpCat.{u + 1} :=
   (smallEtaleAbelianStalk B S hS x).mapDerivedCategory
 
@@ -127,7 +127,7 @@ abbrev smallEtaleDerivedAbelianStalk (x : GeometricPoint B S hS X.obj) :
 is `x`, the stalk at `x` of `i_*G` is the stalk at `z` of `G`, naturally in the abelian sheaf
 `G`. -/
 def smallEtaleAbelianPushforwardStalkIso (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom)
-    (z : GeometricPoint B S hS Z.obj) (x : GeometricPoint B S hS X.obj)
+    (z : GeometricPoint B S hS Z.1) (x : GeometricPoint B S hS X.1)
     (hx : geometricPointMap i.hom z = x) :
     smallEtaleAbelianPushforward.{u + 1} B S hS i hi.rep ⋙ smallEtaleAbelianStalk B S hS x ≅
       smallEtaleAbelianStalk B S hS z := by
@@ -148,35 +148,33 @@ immersion `i : Z ⟶ X` and a geometric point `z` of `Z` with image `x` in `X`, 
 the degreewise direct image `i_*K` of a complex `K` on `Z_étale` is the stalk at `z` of `K`,
 naturally in `K`. -/
 def derivedSmallEtaleAbelianPushforwardStalkIso (i : Z ⟶ X)
-    (hi : IsClosedImmersion B S hS i.hom) (z : GeometricPoint B S hS Z.obj)
-    (x : GeometricPoint B S hS X.obj) (hx : geometricPointMap i.hom z = x) :
+    (hi : IsClosedImmersion B S hS i.hom) (z : GeometricPoint B S hS Z.1)
+    (x : GeometricPoint B S hS X.1) (hx : geometricPointMap i.hom z = x) :
     letI := preservesFiniteColimits_smallEtaleAbelianPushforward_of_isClosedImmersion B S hS i hi
     (smallEtaleAbelianPushforward.{u + 1} B S hS i hi.rep).mapDerivedCategory ⋙
         smallEtaleDerivedAbelianStalk B S hS x ≅
       smallEtaleDerivedAbelianStalk B S hS z := by
   letI := preservesFiniteColimits_smallEtaleAbelianPushforward_of_isClosedImmersion B S hS i hi
-  exact Functor.mapDerivedCategoryCompIsoOfCompIso
+  exact Functor.mapDerivedCategoryCompIso
     (smallEtaleAbelianPushforwardStalkIso B S hS i hi z x hx)
 
 /-- **Stacks 04K2 part (4) on unbounded derived categories.** The stalk of the degreewise inverse
 image `g^{-1}K` at a geometric point `w` of the source is the stalk of `K` at the image of `w`,
 naturally in `K`. -/
 def derivedSmallEtaleAbelianInverseImageStalkIso (g : W ⟶ Z)
-    (hg : yoneda.relativelyRepresentable g.hom) (w : GeometricPoint B S hS W.obj)
-    (z : GeometricPoint B S hS Z.obj) (hz : geometricPointMap g.hom w = z) :
+    (hg : yoneda.relativelyRepresentable g.hom) (w : GeometricPoint B S hS W.1)
+    (z : GeometricPoint B S hS Z.1) (hz : geometricPointMap g.hom w = z) :
     letI := additive_smallEtaleAbelianInverseImage B S hS g hg
-    letI : PreservesFiniteLimits (smallEtaleAbelianInverseImage B S hS g hg) :=
-      preservesFiniteLimits_smallEtaleAbelianInverseImage B S hS g hg
+    letI := preservesFiniteLimits_smallEtaleAbelianInverseImage B S hS g hg
     letI := preservesFiniteColimits_smallEtaleAbelianInverseImage B S hS g hg
     (smallEtaleAbelianInverseImage B S hS g hg).mapDerivedCategory ⋙
         smallEtaleDerivedAbelianStalk B S hS w ≅
       smallEtaleDerivedAbelianStalk B S hS z := by
   letI := additive_smallEtaleAbelianInverseImage B S hS g hg
-  letI : PreservesFiniteLimits (smallEtaleAbelianInverseImage B S hS g hg) :=
-      preservesFiniteLimits_smallEtaleAbelianInverseImage B S hS g hg
+  letI := preservesFiniteLimits_smallEtaleAbelianInverseImage B S hS g hg
   letI := preservesFiniteColimits_smallEtaleAbelianInverseImage B S hS g hg
   subst hz
-  exact Functor.mapDerivedCategoryCompIsoOfCompIso
+  exact Functor.mapDerivedCategoryCompIso
     (smallEtaleAbelianInverseImageStalkIso B S hS g hg w)
 
 /-! ### The datum which is carried -/
@@ -196,16 +194,14 @@ structure DerivedPushforwardSquareData (i : Z ⟶ X) (hi : IsClosedImmersion B S
   `D(Z_étale) ≌ D(W_étale)`. -/
   isEquivalence_derivedInverseImage :
     letI := additive_smallEtaleAbelianInverseImage B S hS f' hf'
-    letI : PreservesFiniteLimits (smallEtaleAbelianInverseImage B S hS f' hf') :=
-      preservesFiniteLimits_smallEtaleAbelianInverseImage B S hS f' hf'
+    letI := preservesFiniteLimits_smallEtaleAbelianInverseImage B S hS f' hf'
     letI := preservesFiniteColimits_smallEtaleAbelianInverseImage B S hS f' hf'
     (smallEtaleAbelianInverseImage B S hS f' hf').mapDerivedCategory.IsEquivalence
   /-- **Stacks 015N for the square**: `RF ∘ Ri'_* ∘ (f')^{-1} ≅ Ri_*`, the direct images along
   the two closed immersions acting degreewise. -/
   lerayIso :
     letI := additive_smallEtaleAbelianInverseImage B S hS f' hf'
-    letI : PreservesFiniteLimits (smallEtaleAbelianInverseImage B S hS f' hf') :=
-      preservesFiniteLimits_smallEtaleAbelianInverseImage B S hS f' hf'
+    letI := preservesFiniteLimits_smallEtaleAbelianInverseImage B S hS f' hf'
     letI := preservesFiniteColimits_smallEtaleAbelianInverseImage B S hS f' hf'
     letI := preservesFiniteColimits_smallEtaleAbelianPushforward_of_isClosedImmersion B S hS i hi
     letI :=
@@ -233,28 +229,27 @@ supported on `|W|`, the geometric stalk at `x̄ = f(ȳ)` of `RF` is the geometri
 -/
 def derivedStalkIsoOnSupportedComplexes
     (d : DerivedPushforwardSquareData B S hS i hi i' hi' f' hf' hf'int hf'inj RF)
-    (y : GeometricPoint B S hS Y.obj) (w : GeometricPoint B S hS W.obj)
+    (y : GeometricPoint B S hS Y.1) (w : GeometricPoint B S hS W.1)
     (hw : geometricPointMap i'.hom w = y) :
-    (cohomologySupportedOn.{u + 1} B S hS Y (Set.range (pointsMap B S hS W.obj i'.hom))).ι ⋙
+    (cohomologySupportedOn.{u + 1} B S hS Y (Set.range (pointsMap B S hS W.1 i'.hom))).ι ⋙
           RF ⋙ smallEtaleDerivedAbelianStalk B S hS (geometricPointMap f.hom y) ≅
       (cohomologySupportedOn.{u + 1} B S hS Y
-          (Set.range (pointsMap B S hS W.obj i'.hom))).ι ⋙
+          (Set.range (pointsMap B S hS W.1 i'.hom))).ι ⋙
         smallEtaleDerivedAbelianStalk B S hS y := by
   letI := additive_smallEtaleAbelianInverseImage B S hS f' hf'
-  letI : PreservesFiniteLimits (smallEtaleAbelianInverseImage B S hS f' hf') :=
-      preservesFiniteLimits_smallEtaleAbelianInverseImage B S hS f' hf'
+  letI := preservesFiniteLimits_smallEtaleAbelianInverseImage B S hS f' hf'
   letI := preservesFiniteColimits_smallEtaleAbelianInverseImage B S hS f' hf'
   letI := preservesFiniteColimits_smallEtaleAbelianPushforward_of_isClosedImmersion B S hS i hi
   letI := preservesFiniteColimits_smallEtaleAbelianPushforward_of_isClosedImmersion B S hS i' hi'
   letI := d.isEquivalence_derivedInverseImage
-  set z : GeometricPoint B S hS Z.obj := geometricPointMap f'.hom w with hz
+  set z : GeometricPoint B S hS Z.1 := geometricPointMap f'.hom w with hz
   have hxz : geometricPointMap i.hom z = geometricPointMap f.hom y := by
     rw [hz, ← hw, ← geometricPointMap_comp, ← geometricPointMap_comp]
     exact congrArg (fun α ↦ geometricPointMap α w) (congrArg (fun m ↦ m.hom) hsq.symm)
   set E := derivedSmallEtalePushforwardSupportedEquivalence B S hS i' hi' with hE
   set G := (smallEtaleAbelianInverseImage B S hS f' hf').mapDerivedCategory.asEquivalence with hG
   have hι : (cohomologySupportedOn.{u + 1} B S hS Y
-        (Set.range (pointsMap B S hS W.obj i'.hom))).ι ≅
+        (Set.range (pointsMap B S hS W.1 i'.hom))).ι ≅
       E.inverse ⋙ (smallEtaleAbelianPushforward.{u + 1} B S hS i' hi'.rep).mapDerivedCategory :=
     (Functor.leftUnitor _).symm ≪≫ Functor.isoWhiskerRight E.counitIso.symm _ ≪≫
       Functor.associator _ _ _ ≪≫ Functor.isoWhiskerLeft E.inverse
@@ -294,10 +289,10 @@ def stalkDerivedPushforwardIso
     [RF.IsRightDerivedFunctor unit
       (HomotopyCategory.quasiIso (abelianSheaves.{u + 1} B S hS Y) (ComplexShape.up ℤ))]
     (d : DerivedPushforwardSquareData B S hS i hi i' hi' f' hf' hf'int hf'inj RF)
-    (y : GeometricPoint B S hS Y.obj) (w : GeometricPoint B S hS W.obj)
+    (y : GeometricPoint B S hS Y.1) (w : GeometricPoint B S hS W.1)
     (hw : geometricPointMap i'.hom w = y) (Q : smallEtaleDerivedCategory.{u + 1} B S hS Y)
     (hQ : cohomologySupportedOn.{u + 1} B S hS Y
-      (Set.range (pointsMap B S hS W.obj i'.hom)) Q) :
+      (Set.range (pointsMap B S hS W.1 i'.hom)) Q) :
     (smallEtaleDerivedAbelianStalk B S hS (geometricPointMap f.hom y)).obj (RF.obj Q) ≅
       (smallEtaleDerivedAbelianStalk B S hS y).obj Q :=
   (derivedStalkIsoOnSupportedComplexes B S hS f i hi i' hi' f' hf' hf'int hf'inj hsq RF d
@@ -310,13 +305,13 @@ theorem stalkDerivedPushforwardIso_naturality
     [RF.IsRightDerivedFunctor unit
       (HomotopyCategory.quasiIso (abelianSheaves.{u + 1} B S hS Y) (ComplexShape.up ℤ))]
     (d : DerivedPushforwardSquareData B S hS i hi i' hi' f' hf' hf'int hf'inj RF)
-    (y : GeometricPoint B S hS Y.obj) (w : GeometricPoint B S hS W.obj)
+    (y : GeometricPoint B S hS Y.1) (w : GeometricPoint B S hS W.1)
     (hw : geometricPointMap i'.hom w = y)
     {Q Q' : smallEtaleDerivedCategory.{u + 1} B S hS Y}
     (hQ : cohomologySupportedOn.{u + 1} B S hS Y
-      (Set.range (pointsMap B S hS W.obj i'.hom)) Q)
+      (Set.range (pointsMap B S hS W.1 i'.hom)) Q)
     (hQ' : cohomologySupportedOn.{u + 1} B S hS Y
-      (Set.range (pointsMap B S hS W.obj i'.hom)) Q') (g : Q ⟶ Q') :
+      (Set.range (pointsMap B S hS W.1 i'.hom)) Q') (g : Q ⟶ Q') :
     (smallEtaleDerivedAbelianStalk B S hS (geometricPointMap f.hom y)).map (RF.map g) ≫
         (stalkDerivedPushforwardIso B S hS f hfr i hi i' hi' f' hf' hf'int hf'inj hsq RF unit d
           y w hw Q' hQ').hom =

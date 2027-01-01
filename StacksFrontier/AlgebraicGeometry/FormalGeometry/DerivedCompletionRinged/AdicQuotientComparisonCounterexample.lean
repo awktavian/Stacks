@@ -39,10 +39,6 @@ carries them into degree `-2`, where they see the derived limit but not `K^∧`.
 * [Stacks Project, Tag 0CQH](https://stacks.math.columbia.edu/tag/0CQH)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
@@ -59,10 +55,8 @@ attribute [local instance] hasProductsOfShape_nat_derivedCategory_ringSheaf
 variable (A : Type u) [CommRing A] (x : A)
 
 /-- The sheaf of ideals `(x)` on the one-point ringed site is of finite type. -/
-theorem isFiniteType_idealX : (idealX A x).toSheafOfModules.IsFiniteType :=
+instance isFiniteType_idealX : (idealX A x).toSheafOfModules.IsFiniteType :=
   isFiniteType_idealOfGlobalSections (site A) _
-
-attribute [local instance] AlgebraicGeometry.RingedSite.isFiniteType_idealX
 
 /-- The tower `n ↦ ℐⁿ⁺¹` of the positive powers of a sheaf of ideals, with the inclusions. -/
 def idealPowTower
@@ -166,7 +160,7 @@ theorem not_isIso_derivedCompletionComparison_of_periodic (e : ℕ → A)
   have hmemI : ∀ n, toO A (e n) ∈ Ideal.span {toO A x ^ 1} := fun n =>
     Ideal.mem_span_singleton'.2 ⟨toO A (e (n + 1)),
       (by rw [pow_one, mul_comm]; exact he n : e (n + 1) * x ^ 1 = e n)⟩
-  have ha : ∀ n, (mulEnd A (e n)).asHom.app M = 0 := fun n =>
+  have ha : ∀ n, (mulEnd A (e n)).app M = 0 := fun n =>
     Stacks.Sites.globalSectionToEnd_app_adicQuotientModule_eq_zero I 1 (constFamily A (e n))
       fun U => by
         obtain rfl := eq_op_pt A U

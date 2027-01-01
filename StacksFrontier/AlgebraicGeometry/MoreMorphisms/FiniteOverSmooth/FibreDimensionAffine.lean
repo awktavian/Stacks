@@ -70,12 +70,12 @@ theorem topologicalKrullDimAt_fiber_asFiber_eq_relativeDimensionAt
   have heq : ∀ v : ↥V, e v = hV.primeIdealOf v := fun v => rfl
   have hcrit : ∀ v : ↥V, (f (v : X) = f x) ↔ PrimeSpectrum.comap φ (hV.primeIdealOf v) = p := by
     intro v
-    rw [IsAffineOpen.comap_primeIdealOf_appLE U hU V hV hVU v.property (f := f)]
+    rw [IsAffineOpen.comap_primeIdealOf_appLE U hU V hV hVU v.2 (f := f)]
     refine ⟨fun h => by congr 1; exact Subtype.ext h, fun h => ?_⟩
     have h2 := congrArg hU.fromSpec h
     rwa [hU.fromSpec_primeIdealOf, hU.fromSpec_primeIdealOf] at h2
   have hopen : Topology.IsOpenEmbedding (Subtype.val ∘ (e.symm : _ → ↥V)) :=
-    (V.is_open'.isOpenEmbedding_subtypeVal).comp e.symm.isOpenEmbedding
+    (V.2.isOpenEmbedding_subtypeVal).comp e.symm.isOpenEmbedding
   have hpre : (Subtype.val ∘ (e.symm : _ → ↥V)) ⁻¹' ((f : X → S) ⁻¹' {f x}) =
       PrimeSpectrum.comap φ ⁻¹' {p} := by
     ext t
@@ -89,7 +89,7 @@ theorem topologicalKrullDimAt_fiber_asFiber_eq_relativeDimensionAt
     e.symm_apply_eq.mpr (heq ⟨x, hxV⟩).symm
   have hmemq : hV.primeIdealOf ⟨x, hxV⟩ ∈
       (Subtype.val ∘ (e.symm : _ → ↥V)) ⁻¹' ((f : X → S) ⁻¹' {f x}) := by
-    change f (Subtype.val (e.symm (hV.primeIdealOf ⟨x, hxV⟩))) = f x
+    show f (Subtype.val (e.symm (hV.primeIdealOf ⟨x, hxV⟩))) = f x
     rw [hesym]
   rw [topologicalKrullDimAt_fiber_asFiber_eq_preimage f x]
   have key := (hopen.restrictPreimage ((f : X → S) ⁻¹' {f x})).topologicalKrullDimAt_eq
@@ -98,7 +98,7 @@ theorem topologicalKrullDimAt_fiber_asFiber_eq_relativeDimensionAt
         (Subtype.val ∘ (e.symm : _ → ↥V))) ⟨hV.primeIdealOf ⟨x, hxV⟩, hmemq⟩ =
       (⟨x, rfl⟩ : ↥((f : X → S) ⁻¹' {f x})) := by
     refine Subtype.ext ?_
-    change Subtype.val (e.symm (hV.primeIdealOf ⟨x, hxV⟩)) = x
+    show Subtype.val (e.symm (hV.primeIdealOf ⟨x, hxV⟩)) = x
     rw [hesym]
   rw [hval] at key
   rw [key, Algebra.relativeDimensionAt]

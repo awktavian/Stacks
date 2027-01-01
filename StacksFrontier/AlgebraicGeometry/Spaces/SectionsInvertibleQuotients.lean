@@ -100,9 +100,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- An invertible quotient of an `𝒪_X`-module `E` on an algebraic space `X`: a surjection of `E`
 onto an invertible `𝒪_X`-module. -/
 structure InvertibleQuotient (X : AlgebraicSpaces B S hS)
-    (E : Modules.{u, u} B S hS X.obj X.property) where
+    (E : Modules.{u, u} B S hS X.1 X.2) where
   /-- The invertible module the quotient maps onto. -/
-  L : Modules.{u, u} B S hS X.obj X.property
+  L : Modules.{u, u} B S hS X.1 X.2
   /-- It is invertible. -/
   invertible : IsInvertibleModule X L
   /-- The quotient map. -/
@@ -112,7 +112,7 @@ structure InvertibleQuotient (X : AlgebraicSpaces B S hS)
 
 namespace InvertibleQuotient
 
-variable {X : AlgebraicSpaces B S hS} {E : Modules.{u, u} B S hS X.obj X.property}
+variable {X : AlgebraicSpaces B S hS} {E : Modules.{u, u} B S hS X.1 X.2}
 
 /-- Two invertible quotients of `E` are equivalent when some isomorphism of their targets
 carries the first quotient map to the second. -/
@@ -140,7 +140,7 @@ end InvertibleQuotient
 
 /-- Equivalence of invertible quotients is an equivalence relation. -/
 def invertibleQuotientSetoid (X : AlgebraicSpaces B S hS)
-    (E : Modules.{u, u} B S hS X.obj X.property) : Setoid (InvertibleQuotient X E) where
+    (E : Modules.{u, u} B S hS X.1 X.2) : Setoid (InvertibleQuotient X E) where
   r := InvertibleQuotient.IsEquivalent
   iseqv :=
     ⟨InvertibleQuotient.IsEquivalent.refl, InvertibleQuotient.IsEquivalent.symm,
@@ -148,7 +148,7 @@ def invertibleQuotientSetoid (X : AlgebraicSpaces B S hS)
 
 /-- The isomorphism classes of invertible quotients of `E`. -/
 abbrev InvertibleQuotientClass (X : AlgebraicSpaces B S hS)
-    (E : Modules.{u, u} B S hS X.obj X.property) :=
+    (E : Modules.{u, u} B S hS X.1 X.2) :=
   Quotient (invertibleQuotientSetoid X E)
 
 /-! ### The identification `E ≅ σ^*π^*E` at a section -/
@@ -158,7 +158,7 @@ abbrev InvertibleQuotientClass (X : AlgebraicSpaces B S hS)
 iterated inverse image. -/
 def sectionPullbackIso (hc : ModulePushforwardCoherence B S hS)
     {P X : AlgebraicSpaces B S hS} (π : P ⟶ X) {σ : X ⟶ P} (hσ : σ ≫ π = 𝟙 X)
-    (E : Modules.{u, u} B S hS X.obj X.property) :
+    (E : Modules.{u, u} B S hS X.1 X.2) :
     E ≅ (modulePullback B S hS σ).obj ((modulePullback B S hS π).obj E) :=
   Iso.app ((hc.modulePullbackIdIso X).symm ≪≫ modulePullbackTriangle B S hS hσ) E
 
@@ -168,9 +168,9 @@ def sectionPullbackIso (hc : ModulePushforwardCoherence B S hS)
 together with a surjection onto it from `π^*E`.  On the projection of the projective bundle
 `𝐏(E)` this is `𝒪(1)` with the universal surjection of Tag 01O4. -/
 structure TautologicalDatum {P X : AlgebraicSpaces B S hS} (π : P ⟶ X)
-    (E : Modules.{u, u} B S hS X.obj X.property) where
+    (E : Modules.{u, u} B S hS X.1 X.2) where
   /-- The tautological invertible module, `𝒪_{𝐏(E)}(1)`. -/
-  twist : Modules.{u, u} B S hS P.obj P.property
+  twist : Modules.{u, u} B S hS P.1 P.2
   /-- It is invertible. -/
   invertible : IsInvertibleModule P twist
   /-- The tautological quotient map `π^*E ⟶ 𝒪(1)`. -/
@@ -180,7 +180,7 @@ structure TautologicalDatum {P X : AlgebraicSpaces B S hS} (π : P ⟶ X)
 
 namespace TautologicalDatum
 
-variable {P X : AlgebraicSpaces B S hS} {π : P ⟶ X} {E : Modules.{u, u} B S hS X.obj X.property}
+variable {P X : AlgebraicSpaces B S hS} {π : P ⟶ X} {E : Modules.{u, u} B S hS X.1 X.2}
   (hc : ModulePushforwardCoherence B S hS)
 
 /-- The tautological quotient map pulled back along a section, read as a map out of `E` itself
@@ -245,13 +245,13 @@ theorem Classifies.trans {D : TautologicalDatum π E}
 sending a section to the class of the quotient it pulls back. -/
 def sectionsMap (D : TautologicalDatum π E) :
     { σ : X ⟶ P // σ ≫ π = 𝟙 X } → InvertibleQuotientClass X E :=
-  fun σ => Quotient.mk (invertibleQuotientSetoid X E) (pullbackQuotient hc D σ.property)
+  fun σ => Quotient.mk (invertibleQuotientSetoid X E) (pullbackQuotient hc D σ.2)
 
 /-- `sectionsMap` sends a section to the class of `Q` exactly when the section classifies `Q`. -/
 theorem sectionsMap_eq_iff (D : TautologicalDatum π E) (σ : { σ : X ⟶ P // σ ≫ π = 𝟙 X })
     (Q : InvertibleQuotient X E) :
     sectionsMap hc D σ = Quotient.mk (invertibleQuotientSetoid X E) Q ↔
-      Classifies hc D σ.property Q :=
+      Classifies hc D σ.2 Q :=
   Quotient.eq (r := invertibleQuotientSetoid X E)
 
 /-- The mapping-in half of the universal property of `𝐏(E)`, for a tautological datum: every
@@ -270,9 +270,8 @@ structure IsUniversal (D : TautologicalDatum π E) : Prop where
 theorem bijective_sectionsMap (D : TautologicalDatum π E) (hD : IsUniversal hc D) :
     Function.Bijective (sectionsMap hc D) := by
   refine ⟨fun σ σ' h => Subtype.ext ?_, Quotient.ind fun Q => ?_⟩
-  · exact hD.eq_of_classifies σ.val σ'.val σ.property σ'.property (pullbackQuotient hc D
-      σ'.property)
-      ((sectionsMap_eq_iff hc D σ _).1 h) (classifies_pullbackQuotient hc D σ'.property)
+  · exact hD.eq_of_classifies σ.1 σ'.1 σ.2 σ'.2 (pullbackQuotient hc D σ'.2)
+      ((sectionsMap_eq_iff hc D σ _).1 h) (classifies_pullbackQuotient hc D σ'.2)
   · obtain ⟨σ, hσ, h⟩ := hD.exists_classifies Q
     exact ⟨⟨σ, hσ⟩, (sectionsMap_eq_iff hc D ⟨σ, hσ⟩ Q).2 h⟩
 
@@ -290,7 +289,7 @@ it pulls back. -/
 theorem sectionsEquivInvertibleQuotients_apply (D : TautologicalDatum π E)
     (hD : IsUniversal hc D) (σ : { σ : X ⟶ P // σ ≫ π = 𝟙 X }) :
     sectionsEquivInvertibleQuotients hc D hD σ =
-      Quotient.mk (invertibleQuotientSetoid X E) (pullbackQuotient hc D σ.property) :=
+      Quotient.mk (invertibleQuotientSetoid X E) (pullbackQuotient hc D σ.2) :=
   rfl
 
 /-- The bijection sends a section to the class of `Q` exactly when the section classifies
@@ -306,7 +305,7 @@ theorem classifies_symm_apply (D : TautologicalDatum π E) (hD : IsUniversal hc 
     (Q : InvertibleQuotient X E) :
     Classifies hc D
       ((sectionsEquivInvertibleQuotients hc D hD).symm
-        (Quotient.mk (invertibleQuotientSetoid X E) Q)).property Q :=
+        (Quotient.mk (invertibleQuotientSetoid X E) Q)).2 Q :=
   (sectionsEquivInvertibleQuotients_eq_iff hc D hD _ Q).1
     ((sectionsEquivInvertibleQuotients hc D hD).apply_symm_apply _)
 
@@ -319,8 +318,8 @@ theorem isUniversal_of_equiv (D : TautologicalDatum π E)
       e ⟨σ, hσ⟩ = Quotient.mk (invertibleQuotientSetoid X E) Q ↔ Classifies hc D hσ Q) :
     IsUniversal hc D where
   exists_classifies Q :=
-    ⟨(e.symm (Quotient.mk (invertibleQuotientSetoid X E) Q)).val,
-      (e.symm (Quotient.mk (invertibleQuotientSetoid X E) Q)).property,
+    ⟨(e.symm (Quotient.mk (invertibleQuotientSetoid X E) Q)).1,
+      (e.symm (Quotient.mk (invertibleQuotientSetoid X E) Q)).2,
       (he _ _ Q).1 (by simp)⟩
   eq_of_classifies σ σ' hσ hσ' Q h h' :=
     congrArg Subtype.val (e.injective (((he σ hσ Q).2 h).trans ((he σ' hσ' Q).2 h').symm))
@@ -335,7 +334,7 @@ theorem eq_of_normalized (D : TautologicalDatum π E)
       e' ⟨σ, hσ⟩ = Quotient.mk (invertibleQuotientSetoid X E) Q ↔ Classifies hc D hσ Q) :
     e = e' := by
   refine Equiv.coe_inj.1 (funext fun σ => ?_)
-  have h := classifies_pullbackQuotient hc D σ.property
+  have h := classifies_pullbackQuotient hc D σ.2
   exact ((he _ _ _).2 h).trans ((he' _ _ _).2 h).symm
 
 end TautologicalDatum

@@ -118,6 +118,7 @@ written with the orders already matching.  The same statement with `⊗ₘ` is
 -- definition but not at `implicit` transparency, so without these the statements below are not
 -- type-correct for `rw` and `simp`.
 -- `StacksFrontier.Algebra.Category.ModuleCat.Sheaf.MonoidalStrictSheafTensorAgree` does the same.
+attribute [local implicit_reducible] TopCat.Sheaf TopCat.Presheaf.IsSheaf
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
 
@@ -140,7 +141,7 @@ theorem nestedTensorSection_comp_whiskerLeft_braiding_inv [BraidedCategory C] {A
   rw [← Category.assoc,
     show (A ⊗ D₀) ◁ (β_ B E).inv = (whiskerLeftIso (A ⊗ D₀) (β_ B E)).inv from rfl,
     Iso.comp_inv_eq]
-  change _ = _ ≫ (A ⊗ D₀) ◁ (β_ B E).hom
+  show _ = _ ≫ (A ⊗ D₀) ◁ (β_ B E).hom
   monoidal
 
 /-- A whiskered tensorator cancels its whiskered inverse. -/

@@ -184,7 +184,7 @@ public lemma exists_pow_smul_eq_zero_of_localized_zero
     [IsLocalizedModule (Submonoid.powers a) f] (x : M) (hx : f x = 0) :
     ∃ n : ℕ, a ^ n • x = 0 := by
   obtain ⟨s, hs⟩ := (IsLocalizedModule.eq_zero_iff (Submonoid.powers a) (f := f)).mp hx
-  obtain ⟨n, hn⟩ := (Submonoid.mem_powers_iff s.val a).mp s.property
+  obtain ⟨n, hn⟩ := (Submonoid.mem_powers_iff s.1 a).mp s.2
   exact ⟨n, hn ▸ hs⟩
 
 /-- A linear map out of `I ^ n` whose values are all annihilated by `I ^ k` vanishes on
@@ -218,7 +218,7 @@ public lemma linearMap_comp_inclusion_pow_eq_zero
   rw [← hmap] at hz
   obtain ⟨y, hy, hzy⟩ := Submodule.mem_map.mp hz
   have heq : Submodule.inclusion hle z = y := Subtype.ext hzy.symm
-  change f (Submodule.inclusion hle z) = 0
+  show f (Submodule.inclusion hle z) = 0
   rw [heq]
   exact hker hy
 
@@ -300,7 +300,7 @@ public lemma ofOpSequence_map_comp
   let η : Functor.ofOpSequence f ⟶ (Functor.const ℕᵒᵖ).obj Y :=
     NatTrans.ofOpSequence (fun r => ι r) (by
       intro r
-      change (Functor.ofOpSequence f).map (homOfLE (Nat.le_add_right r 1)).op ≫
+      show (Functor.ofOpSequence f).map (homOfLE (Nat.le_add_right r 1)).op ≫
         ι r = ι (r + 1) ≫ 𝟙 Y
       rw [Functor.ofOpSequence_map_homOfLE_succ, Category.comp_id]
       exact hι r)
@@ -327,7 +327,7 @@ public def idealPowerHom {X : Scheme.{u}} (I : X.IdealSheafData)
 
 /-- The open complement `X \ V(I)` of the support of an ideal sheaf. -/
 public def idealComplement {X : Scheme.{u}} (I : X.IdealSheafData) : X.Opens :=
-  ⟨(I.support : Set X)ᶜ, I.support.isClosed'.isOpen_compl⟩
+  ⟨(I.support : Set X)ᶜ, I.support.2.isOpen_compl⟩
 
 /-- The transition maps of `idealPowerSystem`, composed with the inclusion into `M`, give the
 inclusion of the higher power into `M`. -/
@@ -384,7 +384,7 @@ public lemma one_mem_idealPowerMultiple_of_le_complement
   have hcov : Sieve.generate R ∈ Opens.grothendieckTopology X V := by
     intro x hx
     obtain ⟨_, ⟨A, hA, rfl⟩, hxA, hAV⟩ :=
-      X.isBasis_affineOpens.exists_subset_of_mem_open hx V.is_open'
+      X.isBasis_affineOpens.exists_subset_of_mem_open hx V.2
     exact ⟨A, homOfLE hAV, ⟨A, 𝟙 _, homOfLE hAV, ⟨⟨A, hA⟩, rfl, hAV⟩, by simp⟩, hxA⟩
   have hR : R ≤ P.toSubmodule.toSubfunctor.sieveOfSection one := by
     rintro W f ⟨A, rfl, hAV⟩
@@ -394,8 +394,8 @@ public lemma one_mem_idealPowerMultiple_of_le_complement
       rintro ⟨hxZ, hxA⟩
       have hnot : x ∉ I.support := by simpa [idealComplement] using hV (hAV hxA)
       exact hnot ((I.mem_support_iff_of_mem hxA).2 hxZ)
-    have himage : A.property.fromSpec '' PrimeSpectrum.zeroLocus (I.ideal A : Set Γ(X, A)) = ∅ := by
-      rw [A.property.fromSpec_image_zeroLocus]
+    have himage : A.2.fromSpec '' PrimeSpectrum.zeroLocus (I.ideal A : Set Γ(X, A)) = ∅ := by
+      rw [A.2.fromSpec_image_zeroLocus]
       exact hdisj
     have hIA : I.ideal A = ⊤ := by
       simpa only [SetLike.coe_sort_coe] using

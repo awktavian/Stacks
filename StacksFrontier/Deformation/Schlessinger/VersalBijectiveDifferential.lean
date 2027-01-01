@@ -82,7 +82,7 @@ private lemma surjective_fst_of_isPullback_of_surjective_snd
   obtain ⟨z, hz⟩ := hc₂ y
   refine ⟨j.hom z, ?_⟩
   have hv := congrArg (fun a : C ⟶ A₁ => a.hom z) hj
-  change g₁.hom (j.hom z) = y
+  show g₁.hom (j.hom z) = y
   rw [← hz]
   exact hv
 
@@ -185,9 +185,7 @@ public noncomputable def pointClass
     (a : (Deformation.restrictedCoyoneda ξ.base).obj A) :
     (Deformation.isomorphismClasses (BasedCategory.ofFunctor p) hp).obj A :=
   let φ := (associatedMorphism hp ξ P).toBasedFunctor
-  Deformation.classOf (BasedCategory.ofFunctor p) hp
-    ⟨φ.obj ((Deformation.restrictedCoyoneda ξ.base).elementsMk A a),
-      φ.w_obj ((Deformation.restrictedCoyoneda ξ.base).elementsMk A a)⟩
+  Deformation.classOf (BasedCategory.ofFunctor p) hp ⟨φ.obj ⟨A, a⟩, φ.w_obj ⟨A, a⟩⟩
 
 /-- The class of a pushforward is natural in the base: precomposing the point with a
 morphism of Artinian local algebras is pushing the class forward along it. -/
@@ -201,19 +199,18 @@ public theorem pointClass_naturality
       (Deformation.isomorphismClasses (BasedCategory.ofFunctor p) hp).map f
         (pointClass hp ξ P A a) := by
   let φ := (associatedMorphism hp ξ P).toBasedFunctor
-  let α : (Deformation.restrictedCoyoneda ξ.base).Elements :=
-    (Deformation.restrictedCoyoneda ξ.base).elementsMk A a
+  let α : (Deformation.restrictedCoyoneda ξ.base).Elements := ⟨A, a⟩
   let β : (Deformation.restrictedCoyoneda ξ.base).Elements :=
-    (Deformation.restrictedCoyoneda ξ.base).elementsMk B (a ≫ Deformation.artinianToComplete.map f)
+    ⟨B, a ≫ Deformation.artinianToComplete.map f⟩
   let g : α ⟶ β := ⟨f, rfl⟩
-  have : (Functor.Elements.π (Deformation.restrictedCoyoneda ξ.base)).IsHomLift f g :=
-    IsHomLift.map (Functor.Elements.π (Deformation.restrictedCoyoneda ξ.base)) g
-  have : (BasedCategory.ofFunctor (Functor.Elements.π
+  have : (CategoryOfElements.π (Deformation.restrictedCoyoneda ξ.base)).IsHomLift f g :=
+    IsHomLift.map (CategoryOfElements.π (Deformation.restrictedCoyoneda ξ.base)) g
+  have : (BasedCategory.ofFunctor (CategoryOfElements.π
       (Deformation.restrictedCoyoneda ξ.base))).p.IsHomLift f g :=
-    IsHomLift.map (Functor.Elements.π (Deformation.restrictedCoyoneda ξ.base)) g
+    IsHomLift.map (CategoryOfElements.π (Deformation.restrictedCoyoneda ξ.base)) g
   have := BasedFunctor.preserves_isHomLift φ f g
   exact (Deformation.map_classOf (BasedCategory.ofFunctor p) hp f
-    ⟨φ.obj α, φ.w_obj _⟩ ⟨φ.obj β, φ.w_obj _⟩ (φ.map g)).symm
+    ⟨φ.obj ⟨A, a⟩, φ.w_obj _⟩ ⟨φ.obj ⟨B, _⟩, φ.w_obj _⟩ (φ.map g)).symm
 
 /-- The class of the pushforward of `ξ` along the point `truncationPoint ξ.base n ≫ f` is the
 isomorphism class of any object of the fibre over `A` that receives a lift of `f` from the level
@@ -230,8 +227,7 @@ public lemma pointClass_of_lift
       Deformation.classOf (BasedCategory.ofFunctor p) hp ⟨x, hx⟩ := by
   let a := truncationPoint ξ.base n ≫ Deformation.artinianToComplete.map f
   let φ := associatedMorphism hp ξ P
-  let α : (Deformation.restrictedCoyoneda ξ.base).Elements :=
-    (Deformation.restrictedCoyoneda ξ.base).elementsMk A a
+  let α : (Deformation.restrictedCoyoneda ξ.base).Elements := ⟨A, a⟩
   have hpoint : p.IsHomLift (φ.factor α) (φ.pointInclusion α) := by
     have hh := (P (φ.factor α)).cocartesian
       ⟨ξ.level (φ.level α), ξ.level_eq (φ.level α)⟩ |>.toIsHomLift
@@ -252,7 +248,7 @@ public lemma pointClass_of_lift
     have ht' := congrArg (fun h => h.hom r) ht
     have hs' := congrArg (fun h => h.hom r) hs
     have ha' := DFunLike.congr_fun (φ.factor_spec α).2.2 r
-    change (f.hom (t.hom _)) = (φ.factor α).hom (s.hom _)
+    show (f.hom (t.hom _)) = (φ.factor α).hom (s.hom _)
     exact (congrArg f.hom ht').trans ((ha').symm.trans (congrArg (φ.factor α).hom hs').symm)
   let := htl
   let := hsl
@@ -310,7 +306,7 @@ private lemma exists_dualNumberEmbedding
     have hr : rε (residue (DualNumber k) (e a)) = (e a).fst :=
       Deformation.residueEquivOfAugmentation_residue _ _ _
     rw [← hr]
-    change A.residueEquiv ((ResidueField.mapAlgEquiv e).symm (rε.symm (rε _))) = _
+    show A.residueEquiv ((ResidueField.mapAlgEquiv e).symm (rε.symm (rε _))) = _
     rw [rε.symm_apply_apply, ← ResidueField.mapAlgEquiv_residue e, AlgEquiv.symm_apply_apply]
   let D := Deformation.artinianDualNumbers.{u, w, v} Λ k
   let twist : DualNumber k →ₐ[Λ] D :=
@@ -326,18 +322,18 @@ private lemma exists_dualNumberEmbedding
       map_add' := by
         intro x y
         apply TrivSqZeroExt.ext
-        · change σ (x.fst + y.fst) = σ x.fst + σ y.fst
+        · show σ (x.fst + y.fst) = σ x.fst + σ y.fst
           exact map_add σ _ _
         · apply ULift.ext
-          change σ (x.snd + y.snd) = σ x.snd + σ y.snd
+          show σ (x.snd + y.snd) = σ x.snd + σ y.snd
           exact map_add σ _ _
       map_mul' := by
         intro x y
         apply TrivSqZeroExt.ext
-        · change σ (x.fst * y.fst) = σ x.fst * σ y.fst
+        · show σ (x.fst * y.fst) = σ x.fst * σ y.fst
           exact map_mul σ _ _
         · apply ULift.ext
-          change σ (x.fst * y.snd + x.snd * y.fst) =
+          show σ (x.fst * y.snd + x.snd * y.fst) =
             σ x.fst * σ y.snd + σ y.fst * σ x.snd
           simp only [map_add, map_mul, mul_comm]
       commutes' := by
@@ -654,7 +650,7 @@ public noncomputable def linearMapOfPointNaturality
       intro r
       have hh := congrArg (fun d => d r)
         ((Deformation.tangentSpaceDerivationsLinearEquiv R).map_add a b)
-      simp only [add_apply,
+      simp only [Derivation.add_apply,
         Deformation.tangentSpaceDerivationsLinearEquiv_apply] at hh
       exact (congrArg ULift.down
         (TrivSqZeroExt.snd_map (π₁ + π₂).hom.hom (c.hom r))).trans hh.symm
@@ -669,7 +665,7 @@ public noncomputable def linearMapOfPointNaturality
       intro x
       have hh := congrArg (fun d => d x)
         ((Deformation.tangentSpaceDerivationsLinearEquiv R).map_smul r a)
-      simp only [smul_apply,
+      simp only [Derivation.smul_apply,
         Deformation.tangentSpaceDerivationsLinearEquiv_apply] at hh
       exact (congrArg ULift.down
         (TrivSqZeroExt.snd_map (r • 𝟙 V).hom.hom (a.hom x))).trans hh.symm
@@ -741,7 +737,7 @@ public theorem finiteDimensional_tangentSpace_of_versal_bijectiveDifferential
         𝓕 hp.cofibered hS2 (Or.inl hp)
     letI : Fact (Deformation.IsPredeformationCategory 𝓕.p) := ⟨hp⟩
     letI : Fact (Deformation.SchlessingerConditionS2
-      (Functor.Elements.π (Deformation.isomorphismClasses 𝓕 hp.cofibered))) :=
+      (CategoryOfElements.π (Deformation.isomorphismClasses 𝓕 hp.cofibered))) :=
       ⟨hAssocS2⟩
     FiniteDimensional k
       (Deformation.tangentSpaceArtinian Λ k
@@ -754,7 +750,7 @@ public theorem finiteDimensional_tangentSpace_of_versal_bijectiveDifferential
       𝓕 hp.cofibered hS2 (Or.inl hp)
   let : Fact (Deformation.IsPredeformationCategory 𝓕.p) := ⟨hp⟩
   let : Fact (Deformation.SchlessingerConditionS2
-    (Functor.Elements.π (Deformation.isomorphismClasses 𝓕 hp.cofibered))) := ⟨hAssocS2⟩
+    (CategoryOfElements.π (Deformation.isomorphismClasses 𝓕 hp.cofibered))) := ⟨hAssocS2⟩
   let L := Deformation.associatedTangentSpaceModuleStructure 𝓕 hp hAssocS2
   obtain ⟨P, hP⟩ := hbij
   let f := linearMapOfPointNaturality ξ.base L.functor
@@ -769,10 +765,10 @@ public theorem finiteDimensional_tangentSpace_of_versal_bijectiveDifferential
         pointClass hp.cofibered ξ P _ (E.symm d) :=
       derivationToTangent_eq_pointClass hp.cofibered ξ P d
     refine ⟨E.symm d, ?_⟩
-    change (eqToHom L.forget_comp.symm).app V
+    show (eqToHom L.forget_comp.symm).app V
       (pointClass hp.cofibered ξ P _ (E.symm d)) = y
     rw [← hpoint, hd]
-    change ((eqToHom L.forget_comp ≫ eqToHom L.forget_comp.symm).app V) y = y
+    show ((eqToHom L.forget_comp ≫ eqToHom L.forget_comp.symm).app V) y = y
     simp only [eqToHom_trans, eqToHom_refl, NatTrans.id_app, types_id_apply]
   let := Deformation.tangentSpace_finiteDimensional ξ.base
   let := Module.Finite.of_surjective f hsurj

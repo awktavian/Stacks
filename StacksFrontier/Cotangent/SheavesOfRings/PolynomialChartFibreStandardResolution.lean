@@ -163,7 +163,7 @@ instance specFunctor_full : (specFunctor Λ X structureMap U).Full where
         ∃ (ψ : siteChart Λ X structureMap U a ⟶ siteChart Λ X structureMap U b)
           (h : (openFunctor (Λ := Λ) (X := X) (structureMap := structureMap)).IsHomLift
             (𝟙 U) ψ), φ = ⟨ψ, h⟩ :=
-      ⟨φ.val, φ.property, rfl⟩
+      ⟨φ.1, φ.2, rfl⟩
     obtain ⟨g, hgspec⟩ : ∃ g : (forget₂ (CommAlgCat.{u} Λ) CommRingCat.{u}).obj b.unop.obj.left ⟶
         (forget₂ (CommAlgCat.{u} Λ) CommRingCat.{u}).obj a.unop.obj.left,
         Spec.map g = ψ.affine :=
@@ -249,7 +249,7 @@ theorem chartAlgebraIso_hom_comp (P : PolynomialChart Λ X structureMap) :
     CommRingCat.ofHom (MvPolynomial.C : Λ →+* MvPolynomial P.variableIndex Λ) ≫
         (chartAlgebraIso Λ X structureMap P).hom =
       CommRingCat.ofHom (algebraMap Λ (chartAlgebra Λ X structureMap P : Type u)) := by
-  change CommRingCat.ofHom (MvPolynomial.C : Λ →+* MvPolynomial P.variableIndex Λ) ≫
+  show CommRingCat.ofHom (MvPolynomial.C : Λ →+* MvPolynomial P.variableIndex Λ) ≫
       (Scheme.ΓSpecIso (CommRingCat.of (MvPolynomial P.variableIndex Λ))).inv ≫
         P.affineEquiv.hom.appTop =
     (Scheme.ΓSpecIso (CommRingCat.of Λ)).inv ≫ P.toBase.appTop

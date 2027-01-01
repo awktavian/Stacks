@@ -35,7 +35,7 @@ namespace AdequateFunctor
 
 /-- An adequate functor embeds into the module-valued functor of some module. -/
 private lemma adequate_has_mono_into_moduleExtension
-    {A : Type u} [CommRing A] {F : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A)}
+    {A : Type u} [CommRing A] {F : ModuleValuedFunctor.{max u v w, v} A}
     (hF : IsAdequate.{max u v w, v} (A := A) (𝟭 _) F) :
     ∃ (M : ModuleCat.{max u v w} A)
       (i : F ⟶ moduleExtension.{max u v w, v} A M), Mono i := by
@@ -44,7 +44,7 @@ private lemma adequate_has_mono_into_moduleExtension
 
 /-- Adequacy is preserved by the universe lift of a module-valued functor. -/
 private lemma adequate_ulift
-    {A : Type u} [CommRing A] {F : PresheafOfModules.{w} (algebraRingDiagram.{v} A)}
+    {A : Type u} [CommRing A] {F : ModuleValuedFunctor.{w, v} A}
     (hF : IsAdequate.{w, v} (A := A) (𝟭 _) F) :
     IsAdequate.{max u v w, v} (A := A) (𝟭 _)
       ((presheafOfModulesUliftFunctor.{max u v, w}
@@ -58,7 +58,7 @@ private lemma adequate_ulift
 /-- The universe lift of presheaves of modules preserves the cokernel of a given morphism. -/
 private lemma presheafUlift_preserves_cokernel
     {A : Type u} [CommRing A]
-    {F G : PresheafOfModules.{w} (algebraRingDiagram.{v} A)} (f : F ⟶ G) :
+    {F G : ModuleValuedFunctor.{w, v} A} (f : F ⟶ G) :
     PreservesColimit (parallelPair f 0)
       (presheafOfModulesUliftFunctor.{w', w}
         (algebraRingDiagram A)) := by
@@ -71,7 +71,7 @@ private lemma presheafUlift_preserves_cokernel
   intro X
   have : PreservesColimit (parallelPair f 0)
       (E ⋙ PresheafOfModules.evaluation R X) := by
-    change PreservesColimit (parallelPair f 0)
+    show PreservesColimit (parallelPair f 0)
       (PresheafOfModules.evaluation R X ⋙ ModuleCat.uliftFunctor.{w', w} (R.obj X))
     infer_instance
   exact isColimitOfPreserves (E ⋙ PresheafOfModules.evaluation R X)
@@ -80,7 +80,7 @@ private lemma presheafUlift_preserves_cokernel
 /-- Cokernels of morphisms between adequate functors are adequate. -/
 @[stacks 06V2]
 public lemma isAdequate_cokernel {A : Type u} [CommRing A]
-    {F G : PresheafOfModules.{w} (algebraRingDiagram.{v} A)} (φ : F ⟶ G)
+    {F G : ModuleValuedFunctor.{w, v} A} (φ : F ⟶ G)
     (hF : IsAdequate (𝟭 _) F) (hG : IsAdequate (𝟭 _) G) :
     IsAdequate (𝟭 _) (cokernel φ) := by
   let E := presheafOfModulesUliftFunctor.{max u v, w}
@@ -122,7 +122,7 @@ public lemma isAdequate_cokernel {A : Type u} [CommRing A]
     presheafUlift_preserves_cokernel (A := A) φ
   let eQ : E.obj (cokernel φ) ≅ cokernel φ' := PreservesCokernel.iso E φ
   refine ⟨N, P, moduleHomOfExtensionNatTrans fQ, ?_⟩
-  change Nonempty (E.obj (cokernel φ) ≅
+  show Nonempty (E.obj (cokernel φ) ≅
     kernel ((moduleExtensionFunctor.{max u v w, v} A).map
       (moduleHomOfExtensionNatTrans fQ)))
   refine ⟨?_⟩

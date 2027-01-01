@@ -31,14 +31,14 @@ surjections in `H`; this is the description of the 2-fibre product in the proof 
 * [Stacks Project, Tag 09TU](https://stacks.math.columbia.edu/tag/09TU)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local implicit_reducible] AlgebraicGeometry.Space.QuotSituation.toCoherentSituation
 
@@ -62,7 +62,7 @@ theorem presheafOfGroupoids_typeToGrpd_isFiberedInSetoids {C : Type*} [Category*
     intro x y
     refine ⟨fun a b => ?_⟩
     have hdis : Subsingleton (e.symm.functor.obj x ⟶ e.symm.functor.obj y) := by
-      change Subsingleton (Discrete.mk _ ⟶ Discrete.mk _)
+      show Subsingleton (Discrete.mk _ ⟶ Discrete.mk _)
       infer_instance
     exact (Functor.map_injective e.symm.functor) (hdis.allEq _ _)
   exact ⟨isFiberedInGroupoids_presheafOfGroupoids (F ⋙ typeToGrpd), hthin⟩
@@ -135,67 +135,64 @@ variable (D : QuotSituation B S hS) {V : BigFppfOver B S hS}
     (D.fibreHomSituation (D.fibreBase y)).homFunctor (modulePushforwardCoherence B S hS))
 
 /-- The locus of surjections in `H`. -/
-abbrev fibreSurjLocus : Subfunctor H.obj :=
+abbrev fibreSurjLocus : Subfunctor H.1 :=
   (D.fibreHomSituation (D.fibreBase y)).surjLocus (modulePushforwardCoherence B S hS) p c
 
 /-- **The section of the locus of surjections attached to an object of a fibre of the 2-fibre
 product.** -/
 def fibreCls (U : BigFppfOver B S hS) (x : (D.fibreProduct y).val.p.Fiber U) :
     (D.fibreSurjLocus y p c).toFunctor.obj (op U) :=
-  ⟨H.obj.map (eqToHom x.property.symm).op (D.fibreClassValue y p c x.val),
-    (D.fibreSurjLocus y p c).map (eqToHom x.property.symm).op (D.fibreClassValue_mem y p c x.val)⟩
+  ⟨H.1.map (eqToHom x.2.symm).op (D.fibreClassValue y p c x.1),
+    (D.fibreSurjLocus y p c).map (eqToHom x.2.symm).op (D.fibreClassValue_mem y p c x.1)⟩
 
 /-- The underlying section of `fibreCls` is the section of `H` attached to the object,
 transported along the equality of its base with `U`. -/
 theorem fibreCls_val (U : BigFppfOver B S hS) (x : (D.fibreProduct y).val.p.Fiber U) :
-    (D.fibreCls y p c U x).val = H.obj.map (eqToHom x.property.symm).op (D.fibreClassValue y p c
-        x.val) :=
+    (D.fibreCls y p c U x).1 = H.1.map (eqToHom x.2.symm).op (D.fibreClassValue y p c x.1) :=
   rfl
 
 /-- **The sections attached to the objects of the fibres are compatible with the morphisms of the
 2-fibre product.** -/
 theorem fibreCls_map {V' U : BigFppfOver B S hS} (f : V' ⟶ U)
     (x' : (D.fibreProduct y).val.p.Fiber V') (x : (D.fibreProduct y).val.p.Fiber U)
-    (φ : x'.val ⟶ x.val) (hφ : (D.fibreProduct y).val.p.IsHomLift f φ) :
+    (φ : x'.1 ⟶ x.1) (hφ : (D.fibreProduct y).val.p.IsHomLift f φ) :
     D.fibreCls y p c V' x' =
       (D.fibreSurjLocus y p c).toFunctor.map f.op (D.fibreCls y p c U x) := by
   apply Subtype.ext
-  change H.obj.map (eqToHom x'.property.symm).op (D.fibreClassValue y p c x'.val) =
-    H.obj.map f.op (H.obj.map (eqToHom x.property.symm).op (D.fibreClassValue y p c x.val))
-  have hmor : eqToHom x'.property.symm ≫ φ.hbase = f ≫ eqToHom x.property.symm :=
-    eqToHom_comp_eq_comp_eqToHom_of_fac f ((D.fibreProduct y).val.p.map φ) x'.property x.property
+  show H.1.map (eqToHom x'.2.symm).op (D.fibreClassValue y p c x'.1) =
+    H.1.map f.op (H.1.map (eqToHom x.2.symm).op (D.fibreClassValue y p c x.1))
+  have hmor : eqToHom x'.2.symm ≫ φ.hbase = f ≫ eqToHom x.2.symm :=
+    eqToHom_comp_eq_comp_eqToHom_of_fac f ((D.fibreProduct y).val.p.map φ) x'.2 x.2
       (IsHomLift.fac' _ f φ)
   rw [D.fibreClassValue_map y p c φ]
-  calc H.obj.map (eqToHom x'.property.symm).op (H.obj.map φ.hbase.op
-      (D.fibreClassValue y p c x.val))
-      = H.obj.map (φ.hbase.op ≫ (eqToHom x'.property.symm).op) (D.fibreClassValue y p c x.val) :=
-        (H.obj.map_comp_apply φ.hbase.op (eqToHom x'.property.symm).op _).symm
-    _ = H.obj.map ((eqToHom x.property.symm).op ≫ f.op) (D.fibreClassValue y p c x.val) :=
-        congrArg (fun g =>
-            H.obj.map g (D.fibreClassValue y p c x.val)) (congrArg Quiver.Hom.op hmor)
-    _ = H.obj.map f.op (H.obj.map (eqToHom x.property.symm).op (D.fibreClassValue y p c x.val)) :=
-        H.obj.map_comp_apply (eqToHom x.property.symm).op f.op _
+  calc H.1.map (eqToHom x'.2.symm).op (H.1.map φ.hbase.op (D.fibreClassValue y p c x.1))
+      = H.1.map (φ.hbase.op ≫ (eqToHom x'.2.symm).op) (D.fibreClassValue y p c x.1) :=
+        (FunctorToTypes.map_comp_apply H.1 φ.hbase.op (eqToHom x'.2.symm).op _).symm
+    _ = H.1.map ((eqToHom x.2.symm).op ≫ f.op) (D.fibreClassValue y p c x.1) :=
+        congrArg (fun g => H.1.map g (D.fibreClassValue y p c x.1)) (congrArg Quiver.Hom.op hmor)
+    _ = H.1.map f.op (H.1.map (eqToHom x.2.symm).op (D.fibreClassValue y p c x.1)) :=
+        FunctorToTypes.map_comp_apply H.1 (eqToHom x.2.symm).op f.op _
 
 /-- The image in the base of the point attached to an object of the 2-fibre product is the
 morphism of schemes underlying `y(x) ⟶ y(V)`. -/
 theorem p_fibrePoint (P : (D.fibreProduct y).val.obj) :
-    p.hom.app (op (D.fibreTest y P).left.left) (D.fibrePoint y p c P).val =
+    p.hom.app (op (D.fibreTest y P).left.left) (D.fibrePoint y p c P).1 =
       (D.fibreArrow y P.x).base.left :=
-  (D.fibrePoint y p c P).property.trans (yonedaEquiv_yoneda_map _)
+  (D.fibrePoint y p c P).2.trans (yonedaEquiv_yoneda_map _)
 
 /-- Transporting a section of `H` along an identification of schemes precomposes its image in
 the base. -/
 private theorem p_app_map_eqToHom {A A' : BigFppfOver B S hS} (e : A' = A)
-    (a : H.obj.obj (op A)) (g : A ⟶ (D.fibreBase y).T.left) (ha : p.hom.app (op A) a = g) :
-    p.hom.app (op A') (H.obj.map (eqToHom e).op a) = eqToHom e ≫ g :=
+    (a : H.1.obj (op A)) (g : A ⟶ (D.fibreBase y).T.left) (ha : p.hom.app (op A) a = g) :
+    p.hom.app (op A') (H.1.map (eqToHom e).op a) = eqToHom e ≫ g :=
   (NatTrans.naturality_apply p.hom (eqToHom e).op a).trans
-    (congrArg (fun t => (D.fibreHomSituation (D.fibreBase y)).base.obj.map (eqToHom e).op t) ha)
+    (congrArg (fun t => (D.fibreHomSituation (D.fibreBase y)).base.1.map (eqToHom e).op t) ha)
 
 /-- **Equal points give equal surjections**: if the point of `P` is the restriction of the point
 of `Q` along `y(a)`, the surjection of `P` is the pullback of the surjection of `Q`. -/
 theorem fibreClassMap_eq_of_fibrePoint {P Q : (D.fibreProduct y).val.obj} (a : P.x ⟶ Q.x)
-    (h₁ : (D.fibrePoint y p c P).val =
-      H.obj.map ((D.fibreMapHom y a).base.left).op (D.fibrePoint y p c Q).val) :
+    (h₁ : (D.fibrePoint y p c P).1 =
+      H.1.map ((D.fibreMapHom y a).base.left).op (D.fibrePoint y p c Q).1) :
     D.fibreClassMap y P = D.pullMapOf (D.fibreMapHom y a).base (D.fibreMapHom y a).fibre
       (D.fibreClassMap y Q) := by
   have hΦ : (D.fibrePointIso y p c).hom.app (op (D.fibreTest y P))
@@ -203,14 +200,13 @@ theorem fibreClassMap_eq_of_fibrePoint {P Q : (D.fibreProduct y).val.obj} (a : P
       (D.fibrePointIso y p c).hom.app (op (D.fibreTest y P))
         ((D.fibreHomFunctor (D.fibreBase y) (modulePushforwardCoherence B S hS)).map
           (D.fibreOverHomOf y a).op (D.fibreClassHom y (modulePushforwardCoherence B S hS) Q)) := by
-    have h₂ : (D.fibrePoint y p c P).val = ((D.fibrePointIso y p c).hom.app (op (D.fibreTest y P))
+    have h₂ : (D.fibrePoint y p c P).1 = ((D.fibrePointIso y p c).hom.app (op (D.fibreTest y P))
         ((D.fibreHomFunctor (D.fibreBase y) (modulePushforwardCoherence B S hS)).map
           (D.fibreOverHomOf y a).op
-          (D.fibreClassHom y (modulePushforwardCoherence B S hS) Q))).down.val :=
-      h₁.trans (congrArg (fun z => z.down.val)
-          (NatTrans.naturality_apply (D.fibrePointIso y p c).hom
+          (D.fibreClassHom y (modulePushforwardCoherence B S hS) Q))).down.1 :=
+      h₁.trans (congrArg (fun z => z.down.1) (NatTrans.naturality_apply (D.fibrePointIso y p c).hom
         (D.fibreOverHomOf y a).op (D.fibreClassHom y (modulePushforwardCoherence B S hS) Q))).symm
-    exact ULift.ext (Subtype.ext h₂)
+    exact ULift.ext _ _ (Subtype.ext h₂)
   have hcH := ((D.fibrePointIso y p c).app (op (D.fibreTest y P))).toEquiv.injective hΦ
   exact D.homOfPullMap_injective _ _
     (hcH.trans (D.fibreHomFunctor_map_fibreClassHom y (modulePushforwardCoherence B S hS) a))
@@ -225,36 +221,34 @@ theorem fibreArrow_base_left (x : Over V) :
 theorem fibreCls_injective (U : BigFppfOver B S hS) (x z : (D.fibreProduct y).val.p.Fiber U)
     (h : D.fibreCls y p c U x = D.fibreCls y p c U z) : Nonempty (x ≅ z) := by
   have hv := congrArg Subtype.val h
-  have h₀ := presheaf_eq_map_eqToHom_of H.obj (D.fibreBaseEq y x.val) x.property (D.fibreBaseEq y
-      z.val) z.property
-    (D.fibrePoint y p c x.val).val (D.fibrePoint y p c z.val).val hv
-  set E := (D.fibreBaseEq y x.val).trans (x.property.trans
-      (z.property.symm.trans (D.fibreBaseEq y z.val).symm))
-  have hp' : (D.fibreArrow y x.val.x).base.left =
-      eqToHom E ≫ (D.fibreArrow y z.val.x).base.left :=
-    (D.p_fibrePoint y p c x.val).symm.trans ((congrArg _ h₀).trans
-      (D.p_app_map_eqToHom y p E _ _ (D.p_fibrePoint y p c z.val)))
-  rw [D.fibreArrow_base_left y x.val.x, D.fibreArrow_base_left y z.val.x] at hp'
+  have h₀ := presheaf_eq_map_eqToHom_of H.1 (D.fibreBaseEq y x.1) x.2 (D.fibreBaseEq y z.1) z.2
+    (D.fibrePoint y p c x.1).1 (D.fibrePoint y p c z.1).1 hv
+  set E := (D.fibreBaseEq y x.1).trans (x.2.trans (z.2.symm.trans (D.fibreBaseEq y z.1).symm))
+  have hp' : (D.fibreArrow y x.1.x).base.left =
+      eqToHom E ≫ (D.fibreArrow y z.1.x).base.left :=
+    (D.p_fibrePoint y p c x.1).symm.trans ((congrArg _ h₀).trans
+      (D.p_app_map_eqToHom y p E _ _ (D.p_fibrePoint y p c z.1)))
+  rw [D.fibreArrow_base_left y x.1.x, D.fibreArrow_base_left y z.1.x] at hp'
   have hx := eq_eqToHom_comp_of_conj _ _ _ _ _ _ hp'
-  have hxz : x.val.x.left = z.val.x.left :=
-    (Functor.congr_obj y.w x.val.x).symm.trans (E.trans (Functor.congr_obj y.w z.val.x))
-  have hx' : eqToHom hxz ≫ z.val.x.hom = x.val.x.hom := hx.symm
-  let a : x.val.x ⟶ z.val.x := Over.homMk (eqToHom hxz) hx'
+  have hxz : x.1.x.left = z.1.x.left :=
+    (Functor.congr_obj y.w x.1.x).symm.trans (E.trans (Functor.congr_obj y.w z.1.x))
+  have hx' : eqToHom hxz ≫ z.1.x.hom = x.1.x.hom := hx.symm
+  let a : x.1.x ⟶ z.1.x := Over.homMk (eqToHom hxz) hx'
   have hal0 : a.left = eqToHom hxz := rfl
   have hal : (D.fibreMapHom y a).base.left = eqToHom E := by
     rw [D.fibreMapHom_base_left_of y a, hal0]
     exact eqToHom_comp_eqToHom_comp_eqToHom_eq _ _ _ _
-  have h₁ : (D.fibrePoint y p c x.val).val =
-      H.obj.map ((D.fibreMapHom y a).base.left).op (D.fibrePoint y p c z.val).val := by
+  have h₁ : (D.fibrePoint y p c x.1).1 =
+      H.1.map ((D.fibreMapHom y a).base.left).op (D.fibrePoint y p c z.1).1 := by
     rw [hal]
     exact h₀
   obtain ⟨m, hm⟩ := D.exists_hom_of_fibreClassMap_eq y a
     (D.fibreClassMap_eq_of_fibrePoint y p c a h₁)
   have hlift : (D.fibreProduct y).val.p.IsHomLift (𝟙 U) m := by
-    refine IsHomLift.of_fac' _ (𝟙 U) m x.property z.property ?_
-    change m.hbase = _
+    refine IsHomLift.of_fac' _ (𝟙 U) m x.2 z.2 ?_
+    show m.hbase = _
     rw [TwoFibreProductOver.Hom.hbase_eq m, hm]
-    exact eqToHom_comp_eqToHom_comp_eqToHom_eq_id x.val.hx.symm hxz z.val.hx x.property z.property
+    exact eqToHom_comp_eqToHom_comp_eqToHom_eq_id x.1.hx.symm hxz z.1.hx x.2 z.2
   have hgpd : IsGroupoid ((D.fibreProduct y).val.p.Fiber U) :=
     TwoFibreProductOver.fiber_isGroupoid
       (Stack.schemeFibredCategory B S hS V).isFiberedInGroupoids
@@ -286,12 +280,12 @@ theorem fibreCls_surjective (U : BigFppfOver B S hS)
   let t : U ⟶ (D.fibreBase y).T.left := p.hom.app (op U) h
   let x : Over V := Over.mk (t ≫ eqToHom cA)
   have cx : (y.obj x).T.left = U := Functor.congr_obj y.w x
-  let h' : H.obj.obj (op (y.obj x).T.left) := H.obj.map (eqToHom cx).op h
+  let h' : H.1.obj (op (y.obj x).T.left) := H.1.map (eqToHom cx).op h
   have hh' : h' ∈ (D.fibreSurjLocus y p c).obj (op (y.obj x).T.left) :=
     (D.fibreSurjLocus y p c).map (eqToHom cx).op hh
   have hfa : (D.fibreArrow y x).base.left = eqToHom cx ≫ t := by
     rw [D.fibreArrow_base_left y x]
-    change eqToHom (Functor.congr_obj y.w x) ≫ (t ≫ eqToHom cA) ≫
+    show eqToHom (Functor.congr_obj y.w x) ≫ (t ≫ eqToHom cA) ≫
       eqToHom (Functor.congr_obj y.w (Over.mk (𝟙 V))).symm = _
     exact eqToHom_comp_comp_eqToHom_eqToHom _ _ _ _ _
   let Z : Over (D.fibreBase y).T := Over.mk (D.fibreArrow y x).base
@@ -379,14 +373,13 @@ theorem fibreCls_surjective (U : BigFppfOver B S hS)
       ((congrArg (fun w => w ≫ eK.hom) e2).trans e4))
   have hch : D.fibreClassHom y hc P₀ = u :=
     (D.homOfPullMap_unique e.base (D.cohFibreIso e) (D.fibreClassMap y P₀) u hcm.symm).symm
-  have hpt : (D.fibrePoint y p c P₀).val = h' :=
-    congrArg (fun w =>
-        w.down.val) ((congrArg ((D.fibrePointIso y p c).hom.app (op Z)) hch).trans hpu)
+  have hpt : (D.fibrePoint y p c P₀).1 = h' :=
+    congrArg (fun w => w.down.1) ((congrArg ((D.fibrePointIso y p c).hom.app (op Z)) hch).trans hpu)
   refine ⟨⟨P₀, rfl⟩, Subtype.ext ?_⟩
-  change H.obj.map (eqToHom rfl).op (H.obj.map (eqToHom (D.fibreBaseEq y P₀).symm).op
-    (D.fibrePoint y p c P₀).val) = h
+  show H.1.map (eqToHom rfl).op (H.1.map (eqToHom (D.fibreBaseEq y P₀).symm).op
+    (D.fibrePoint y p c P₀).1) = h
   rw [hpt]
-  exact presheaf_map_eqToHom_three H.obj (A := (y.obj x).T.left) rfl (D.fibreBaseEq y P₀).symm cx h
+  exact presheaf_map_eqToHom_three H.1 (A := (y.obj x).T.left) rfl (D.fibreBaseEq y P₀).symm cx h
 
 /-- **The isomorphism classes of the 2-fibre product are classified by the locus of
 surjections.** -/
@@ -410,7 +403,7 @@ theorem isRepresentableByAlgebraicSpace_fibreProduct_of_homRepresentation
       (presheafOfGroupoids_typeToGrpd_isFiberedInSetoids D.quotSitePresheaf)
       D.toCoherentSituation.coherentCFG.isFiberedInGroupoids y.w D.quotToCoherentCFG.hom.w
   refine ⟨hset, ?_⟩
-  let : (D.fibreProduct y).val.p.IsFibered := (D.fibreProduct y).property.isFibered
+  let : (D.fibreProduct y).val.p.IsFibered := (D.fibreProduct y).2.isFibered
   exact ⟨_, hopen.1, (D.fibreClassifier y p c).equiv,
     fun U V f a => (D.fibreClassifier y p c).equiv_naturality f a⟩
 

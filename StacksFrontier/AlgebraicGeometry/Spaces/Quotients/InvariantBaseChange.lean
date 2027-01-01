@@ -232,28 +232,28 @@ theorem rel_baseChanged_iff
     {T : BigFppfOver B S hS} {b : yoneda.obj T ⟶ Z}
     (x y : TestPoint T b (baseChangedObject φ f)) :
     j'.Rel b x y ↔
-      (x.val ≫ pullback.fst f φ = y.val ≫ pullback.fst f φ) ∧
+      (x.1 ≫ pullback.fst f φ = y.1 ≫ pullback.fst f φ) ∧
         j.Rel b (mapTestPoint (baseChangedObjectProj φ f) x)
           (mapTestPoint (baseChangedObjectProj φ f) y) := by
   constructor
   · rintro ⟨r, hrx, hry⟩
     refine ⟨?_, mapTestPoint (baseChangedArrowsProj j φ f) r, ?_, ?_⟩
     · rw [← hrx, ← hry, Category.assoc, Category.assoc, htf, hsf]
-    · change (r.val ≫ pullback.snd f (j.target.left ≫ φ)) ≫ j.target.left =
-        x.val ≫ pullback.snd f φ
+    · show (r.1 ≫ pullback.snd f (j.target.left ≫ φ)) ≫ j.target.left =
+        x.1 ≫ pullback.snd f φ
       rw [Category.assoc, ← hts, ← Category.assoc, hrx]
-    · change (r.val ≫ pullback.snd f (j.target.left ≫ φ)) ≫ j.source.left =
-        y.val ≫ pullback.snd f φ
+    · show (r.1 ≫ pullback.snd f (j.target.left ≫ φ)) ≫ j.source.left =
+        y.1 ≫ pullback.snd f φ
       rw [Category.assoc, ← hss, ← Category.assoc, hry]
   · rintro ⟨hfst, r, hrx, hry⟩
-    have hrx' : r.val ≫ j.target.left = x.val ≫ pullback.snd f φ := hrx
-    have hry' : r.val ≫ j.source.left = y.val ≫ pullback.snd f φ := hry
-    have hw : (x.val ≫ pullback.fst f φ) ≫ f = r.val ≫ (j.target.left ≫ φ) := by
+    have hrx' : r.1 ≫ j.target.left = x.1 ≫ pullback.snd f φ := hrx
+    have hry' : r.1 ≫ j.source.left = y.1 ≫ pullback.snd f φ := hry
+    have hw : (x.1 ≫ pullback.fst f φ) ≫ f = r.1 ≫ (j.target.left ≫ φ) := by
       rw [Category.assoc, pullback.condition, ← Category.assoc, ← hrx', Category.assoc]
-    refine ⟨⟨pullback.lift (x.val ≫ pullback.fst f φ) r.val hw, ?_⟩, ?_, ?_⟩
-    · change pullback.lift _ _ hw ≫ pullback.snd f (j.target.left ≫ φ) ≫ R.hom = b
+    refine ⟨⟨pullback.lift (x.1 ≫ pullback.fst f φ) r.1 hw, ?_⟩, ?_, ?_⟩
+    · show pullback.lift _ _ hw ≫ pullback.snd f (j.target.left ≫ φ) ≫ R.hom = b
       rw [← Category.assoc, pullback.lift_snd]
-      exact r.property
+      exact r.2
     · refine pullback.hom_ext ?_ ?_
       · rw [Category.assoc, htf, pullback.lift_fst]
       · rw [Category.assoc, hts, ← Category.assoc, pullback.lift_snd, hrx']

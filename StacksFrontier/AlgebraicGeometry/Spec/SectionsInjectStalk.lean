@@ -135,7 +135,7 @@ theorem eq_zero_of_restrict_eq_zero (q : PrimeSpectrum R)
   have hgk : (g ^ k) • u = 0 := by
     refine IsLocalizedModule.smul_injective (S := Submonoid.powers a) (toOpen M U).hom
       ⟨a ^ (n + k), n + k, rfl⟩ ?_
-    change (a ^ (n + k)) • ((g ^ k) • u) = (a ^ (n + k)) • (0 : _)
+    show (a ^ (n + k)) • ((g ^ k) • u) = (a ^ (n + k)) • (0 : _)
     rw [smul_zero, ← mul_smul]
     exact key
   -- An element outside `q` is injective on the localization `Γ(U, M^~)` of `M`.
@@ -156,7 +156,7 @@ theorem eq_zero_of_germ_eq_zero (q : PrimeSpectrum R)
     rw [e]; exact _root_.map_zero _
   -- ... hence on a basic open `D(g)` with `g ∉ q`.
   obtain ⟨_, ⟨_, ⟨g, rfl⟩, rfl⟩, hqg, hgW'⟩ :=
-    PrimeSpectrum.isBasis_basic_opens.exists_subset_of_mem_open hqW' W'.is_open'
+    PrimeSpectrum.isBasis_basic_opens.exists_subset_of_mem_open hqW' W'.2
   have hgW'' : specBasicOpen g ≤ W' := hgW'
   have hgW : specBasicOpen g ≤ W := hgW''.trans (leOfHom iU)
   have hres : (tilde M).presheaf.map (homOfLE hgW).op t = 0 := by
@@ -168,7 +168,7 @@ theorem eq_zero_of_germ_eq_zero (q : PrimeSpectrum R)
   refine TopCat.Presheaf.IsSheaf.section_ext (tilde M).isSheaf (U := op W) (s := t) (t := 0) ?_
   intro y hy
   obtain ⟨_, ⟨_, ⟨a, rfl⟩, rfl⟩, hya, haW⟩ :=
-    PrimeSpectrum.isBasis_basic_opens.exists_subset_of_mem_open hy W.is_open'
+    PrimeSpectrum.isBasis_basic_opens.exists_subset_of_mem_open hy W.2
   have haW' : specBasicOpen a ≤ W := haW
   refine ⟨specBasicOpen a, haW', hya, ?_⟩
   rw [show (tilde M).presheaf.map (homOfLE haW').op 0 = 0 from _root_.map_zero _]
@@ -185,7 +185,7 @@ theorem eq_zero_of_germ_eq_zero (q : PrimeSpectrum R)
   refine eq_zero_of_restrict_eq_zero M q hM (g := g) (a := a)
     ((PrimeSpectrum.mem_basicOpen g q).mp hqg)
     (specBasicOpen a) (specBasicOpen (g * a)) hle' _ ?_
-  change (tilde M).presheaf.map (homOfLE hle').op ((tilde M).presheaf.map (homOfLE haW').op t) = 0
+  show (tilde M).presheaf.map (homOfLE hle').op ((tilde M).presheaf.map (homOfLE haW').op t) = 0
   rw [e1, hres]
   exact _root_.map_zero _
 

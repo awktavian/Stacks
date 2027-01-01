@@ -31,10 +31,6 @@ identification of [Stacks, Tag 0FMN].
 * [Stacks Project, Tag 0FMM](https://stacks.math.columbia.edu/tag/0FMM)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace AlgebraicGeometry
@@ -45,8 +41,12 @@ open Stacks.Cohomology.FilteredComplex (higherDirectImage)
 universe u
 
 attribute [local instance 2000] HasDerivedCategory.standard
-attribute [local implicit_reducible] structureSheafRing
+attribute [local implicit_reducible] structureSheafRing CategoryTheory.sheafCompose
   Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local instance_reducible] AlgebraicGeometry.SheafedSpace.sheaf
+-- `hasSheafifyOpensMax` leaves its second universe undetermined; once the flatness hypothesis is
+-- in context, instance search picks it for `Y` and the kernel rejects the resulting term.
+attribute [-instance] Stacks.Cohomology.SpectralLimit.hasSheafifyOpensMax
 
 
 namespace Stacks.DeRhamSmooth

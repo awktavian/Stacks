@@ -173,7 +173,7 @@ theorem shortExact_cokernelSequence_factorThruCoimage (φ : A ⟶ B) :
 `φ` is that monomorphism precomposed with the epimorphism `A ⟶ coim φ`. -/
 def cokernelFactorThruCoimageIso (φ : A ⟶ B) :
     cokernel (Abelian.factorThruCoimage φ) ≅ cokernel φ :=
-  (cokernelEpiComp (Abelian.factorThruCoimage φ) (Abelian.coimage.π φ)).symm ≪≫
+  (cokernelEpiComp (Abelian.coimage.π φ) (Abelian.factorThruCoimage φ)).symm ≪≫
     cokernelIsoOfEq (Abelian.coimage.fac φ)
 
 end CategoryTheory.Abelian

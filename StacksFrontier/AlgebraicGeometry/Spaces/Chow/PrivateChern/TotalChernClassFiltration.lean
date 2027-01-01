@@ -23,8 +23,6 @@ With `x_i = c₁(ℒ_i)` the total Chern class is `c(ℰ) = ∏_{i=1}^r (1 + x_i
 * [Stacks Project, Tag 0ES8](https://stacks.math.columbia.edu/tag/0ES8)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Subobject

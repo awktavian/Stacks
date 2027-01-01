@@ -48,74 +48,59 @@ attribute [local instance] smallEtaleTopology_subcanonical
 
 open Sheaf
 
-/-- Finite products of sheaves of sets on a small étale site, supplied directly: under Lean
-v4.35.0 instance search for them times out in this file. -/
-local instance (priority := high) hasFiniteProducts_sheaf_arbitraryBaseStalk
-    {Z : AlgebraicSpaces B S hS} :
-    HasFiniteProducts (Sheaf (SmallEtale.topology B S hS Z.obj) (Type u)) :=
-  inferInstance
-
-/-- `F ↦ (g⁻¹F)_x̄` preserves finite products, supplied directly: under Lean v4.35.0 instance
-search for it times out in this file. -/
-local instance (priority := high) preservesFiniteProducts_invStalk_arbitraryBaseStalk
-    (g : RingedToposHom (smallEtaleRingedTopos B S hS X) (smallEtaleRingedTopos B S hS Y))
-    (x : GeometricPoint B S hS X.obj) : PreservesFiniteProducts (invStalk g x) :=
-  ⟨fun n => PreservesFiniteLimits.preservesFiniteLimits (Discrete (Fin n))⟩
-
 /-! ### The comparison on stalks -/
 
 section Bijectivity
 
 variable {g : RingedToposHom (smallEtaleRingedTopos B S hS X) (smallEtaleRingedTopos B S hS Y)}
-  (x : GeometricPoint B S hS X.obj) {hb : IsChartOverBase g} {f : X ⟶ Y}
+  (x : GeometricPoint B S hS X.1) {hb : IsChartOverBase g} {f : X ⟶ Y}
   (hfb : IsChartCompatible hb f)
 
 /-- The comparison `g⁻¹h_V ⟶ chartFiber f V` on stalks at `x̄`. -/
-abbrev stalkComparison (V : SmallEtale B S hS Y.obj) [IsAffine (chartSch V)] :
-    (invStalk g x).obj ((SmallEtale.topology B S hS Y.obj).yoneda.obj V) → chartStalk f x V :=
+abbrev stalkComparison (V : SmallEtale B S hS Y.1) [IsAffine (chartSch V)] :
+    (invStalk g x).obj ((SmallEtale.topology B S hS Y.1).yoneda.obj V) → chartStalk f x V :=
   (sitePt x).presheafFiber.map (invRepComparison hfb V)
 
 /-- The comparison on stalks is natural in the affine chart. -/
-theorem stalkComparison_map {V V' : SmallEtale B S hS Y.obj} [IsAffine (chartSch V)]
+theorem stalkComparison_map {V V' : SmallEtale B S hS Y.1} [IsAffine (chartSch V)]
     [IsAffine (chartSch V')] (j : V' ⟶ V)
-    (σ : (invStalk g x).obj ((SmallEtale.topology B S hS Y.obj).yoneda.obj V')) :
-    stalkComparison x hfb V ((invStalk g x).map
-        ((SmallEtale.topology B S hS Y.obj).yoneda.map j) σ) =
+    (σ : (invStalk g x).obj ((SmallEtale.topology B S hS Y.1).yoneda.obj V')) :
+    stalkComparison x hfb V ((invStalk g x).map ((SmallEtale.topology B S hS Y.1).yoneda.map j) σ) =
       chartStalkMap f x j (stalkComparison x hfb V' σ) := by
-  change ((sitePt x).presheafFiber.map
-      (g.toToposHom.inverseImage.map ((SmallEtale.topology B S hS Y.obj).yoneda.map j)).hom ≫
+  show ((sitePt x).presheafFiber.map
+      (g.toToposHom.inverseImage.map ((SmallEtale.topology B S hS Y.1).yoneda.map j)).hom ≫
     (sitePt x).presheafFiber.map (invRepComparison hfb V)) σ = _
   rw [← Functor.map_comp, invRepComparison_naturality, Functor.map_comp]
   rfl
 
 /-- Functoriality of `g⁻¹h_•` on stalks, applied to an element of the stalk. -/
-private theorem invStalk_map_yoneda_map_comp {V₁ V₂ V₃ : SmallEtale B S hS Y.obj} (a : V₁ ⟶ V₂)
-    (b : V₂ ⟶ V₃) (σ : (invStalk g x).obj ((SmallEtale.topology B S hS Y.obj).yoneda.obj V₁)) :
-    (invStalk g x).map ((SmallEtale.topology B S hS Y.obj).yoneda.map (a ≫ b)) σ =
-      (invStalk g x).map ((SmallEtale.topology B S hS Y.obj).yoneda.map b)
-        ((invStalk g x).map ((SmallEtale.topology B S hS Y.obj).yoneda.map a) σ) := by
+private theorem invStalk_map_yoneda_map_comp {V₁ V₂ V₃ : SmallEtale B S hS Y.1} (a : V₁ ⟶ V₂)
+    (b : V₂ ⟶ V₃) (σ : (invStalk g x).obj ((SmallEtale.topology B S hS Y.1).yoneda.obj V₁)) :
+    (invStalk g x).map ((SmallEtale.topology B S hS Y.1).yoneda.map (a ≫ b)) σ =
+      (invStalk g x).map ((SmallEtale.topology B S hS Y.1).yoneda.map b)
+        ((invStalk g x).map ((SmallEtale.topology B S hS Y.1).yoneda.map a) σ) := by
   rw [Functor.map_comp, Functor.map_comp]
   rfl
 
 /-- A point of the open restriction of a chart maps into the open. -/
-private theorem chartOpenRestrictionHom_base_mem (P : SmallEtale B S hS Y.obj)
-    (O : ((BigFppfOver.toScheme B S hS).obj P.obj.left).Opens)
-    (w : (BigFppfOver.toScheme B S hS).obj (chartOpenRestriction B S hS Y.obj P O).obj.left) :
-    ((BigFppfOver.toScheme B S hS).map (chartOpenRestrictionHom B S hS Y.obj P O).hom.left).base w
+private theorem chartOpenRestrictionHom_base_mem (P : SmallEtale B S hS Y.1)
+    (O : ((BigFppfOver.toScheme B S hS).obj P.1.left).Opens)
+    (w : (BigFppfOver.toScheme B S hS).obj (chartOpenRestriction B S hS Y.1 P O).1.left) :
+    ((BigFppfOver.toScheme B S hS).map (chartOpenRestrictionHom B S hS Y.1 P O).hom.left).base w
       ∈ O := by
-  have hι : (BigFppfOver.toScheme B S hS).map (chartOpenRestrictionHom B S hS Y.obj P O).hom.left =
-      Scheme.Opens.ι O := chartOpenRestrictionHom_toScheme B S hS Y.obj P O
+  have hι : (BigFppfOver.toScheme B S hS).map (chartOpenRestrictionHom B S hS Y.1 P O).hom.left =
+      Scheme.Opens.ι O := chartOpenRestrictionHom_toScheme B S hS Y.1 P O
   rw [hι]
   exact Subtype.property _
 
 /-- **Local bijectivity from bijectivity on stalks.** A comparison `g⁻¹h_V ⟶ chartFiber f V`
 which is bijective on all geometric stalks is a local isomorphism. -/
-theorem W_invRepComparison_of_bijective (V : SmallEtale B S hS Y.obj) [IsAffine (chartSch V)]
-    (h : ∀ x : GeometricPoint B S hS X.obj, Function.Bijective (stalkComparison x hfb V)) :
-    (SmallEtale.topology B S hS X.obj).W (invRepComparison hfb V) := by
-  have : HasSheafify (SmallEtale.topology B S hS X.obj) (Type u) :=
-    SmallEtale.instHasSheafify B S hS X.obj (Type u)
-  rw [(isConservativeFamilyOfPoints_etaleSitePoint B S hS X.obj X.property).W_iff]
+theorem W_invRepComparison_of_bijective (V : SmallEtale B S hS Y.1) [IsAffine (chartSch V)]
+    (h : ∀ x : GeometricPoint B S hS X.1, Function.Bijective (stalkComparison x hfb V)) :
+    (SmallEtale.topology B S hS X.1).W (invRepComparison hfb V) := by
+  have : HasSheafify (SmallEtale.topology B S hS X.1) (Type u) :=
+    SmallEtale.instHasSheafify B S hS X.1 (Type u)
+  rw [(isConservativeFamilyOfPoints_etaleSitePoint B S hS X.1 X.2).W_iff]
   rintro ⟨Φ, hΦ⟩
   obtain ⟨x, rfl⟩ := (ObjectProperty.ofObj_iff _ _).1 hΦ
   exact (isIso_iff_bijective _).2 (h x)
@@ -125,80 +110,80 @@ theorem W_invRepComparison_of_bijective (V : SmallEtale B S hS Y.obj) [IsAffine 
 /-- The Hensel lifting property of the comparison along a morphism `c : V' ⟶ V₀` of affine charts:
 a germ of a chart map into `V'` over the image of an element `σ₀` of the stalk of `g⁻¹h_{V₀}` comes
 from an element of the stalk of `g⁻¹h_{V'}` over `σ₀`. -/
-def RelSurjAt {V₀ V' : SmallEtale B S hS Y.obj} [IsAffine (chartSch V₀)] [IsAffine (chartSch V')]
+def RelSurjAt {V₀ V' : SmallEtale B S hS Y.1} [IsAffine (chartSch V₀)] [IsAffine (chartSch V')]
     (c : V' ⟶ V₀) : Prop :=
-  ∀ (σ₀ : (invStalk g x).obj ((SmallEtale.topology B S hS Y.obj).yoneda.obj V₀))
+  ∀ (σ₀ : (invStalk g x).obj ((SmallEtale.topology B S hS Y.1).yoneda.obj V₀))
     (t' : chartStalk f x V'), chartStalkMap f x c t' = stalkComparison x hfb V₀ σ₀ →
-      ∃ σ' : (invStalk g x).obj ((SmallEtale.topology B S hS Y.obj).yoneda.obj V'),
-        (invStalk g x).map ((SmallEtale.topology B S hS Y.obj).yoneda.map c) σ' = σ₀ ∧
+      ∃ σ' : (invStalk g x).obj ((SmallEtale.topology B S hS Y.1).yoneda.obj V'),
+        (invStalk g x).map ((SmallEtale.topology B S hS Y.1).yoneda.map c) σ' = σ₀ ∧
           stalkComparison x hfb V' σ' = t'
 
 /-- The uniqueness of the Hensel lift along a morphism `c : V' ⟶ V₀` of affine charts. -/
-def RelInjAt {V₀ V' : SmallEtale B S hS Y.obj} [IsAffine (chartSch V₀)] [IsAffine (chartSch V')]
+def RelInjAt {V₀ V' : SmallEtale B S hS Y.1} [IsAffine (chartSch V₀)] [IsAffine (chartSch V')]
     (c : V' ⟶ V₀) : Prop :=
-  ∀ σ' σ'' : (invStalk g x).obj ((SmallEtale.topology B S hS Y.obj).yoneda.obj V'),
-    (invStalk g x).map ((SmallEtale.topology B S hS Y.obj).yoneda.map c) σ' =
-        (invStalk g x).map ((SmallEtale.topology B S hS Y.obj).yoneda.map c) σ'' →
+  ∀ σ' σ'' : (invStalk g x).obj ((SmallEtale.topology B S hS Y.1).yoneda.obj V'),
+    (invStalk g x).map ((SmallEtale.topology B S hS Y.1).yoneda.map c) σ' =
+        (invStalk g x).map ((SmallEtale.topology B S hS Y.1).yoneda.map c) σ'' →
       stalkComparison x hfb V' σ' = stalkComparison x hfb V' σ'' → σ' = σ''
 
 /-- **Surjectivity of the comparison on stalks**, from the Hensel lifting property and the
 existence of some element of the stalk of `g⁻¹h_{V₀}` for an affine chart `V₀`. -/
-theorem stalkComparison_surjective (V : SmallEtale B S hS Y.obj) [IsAffine (chartSch V)]
-    (hRS : ∀ {V₀ V' : SmallEtale B S hS Y.obj} [IsAffine (chartSch V₀)] [IsAffine (chartSch V')]
+theorem stalkComparison_surjective (V : SmallEtale B S hS Y.1) [IsAffine (chartSch V)]
+    (hRS : ∀ {V₀ V' : SmallEtale B S hS Y.1} [IsAffine (chartSch V₀)] [IsAffine (chartSch V')]
       (c : V' ⟶ V₀), RelSurjAt x hfb c)
-    (h₀ : ∃ (V₀ : SmallEtale B S hS Y.obj) (_ : IsAffine (chartSch V₀)),
-      Nonempty ((invStalk g x).obj ((SmallEtale.topology B S hS Y.obj).yoneda.obj V₀))) :
+    (h₀ : ∃ (V₀ : SmallEtale B S hS Y.1) (_ : IsAffine (chartSch V₀)),
+      Nonempty ((invStalk g x).obj ((SmallEtale.topology B S hS Y.1).yoneda.obj V₀))) :
     Function.Surjective (stalkComparison x hfb V) := by
   intro t
   obtain ⟨V₀, _, ⟨σ₀⟩⟩ := h₀
-  let P := SmallEtale.prodObj B S hS Y.obj V V₀
+  let P := SmallEtale.prodObj B S hS Y.1 V V₀
   obtain ⟨p, hp₁, hp₂⟩ := exists_chartStalk_prod f x V V₀ t (stalkComparison x hfb V₀ σ₀)
   obtain ⟨U, y, c, rfl⟩ := (sitePt x).toPresheafFiber_jointly_surjective
     (P := (chartFiber B S hS f P).toFunctor) p
   obtain ⟨O, tW, htW⟩ := exists_chartStalkMap_eq_of_cover f x P y c
-    (fun O : ((BigFppfOver.toScheme B S hS).obj P.obj.left).affineOpens ↦ O.val)
+    (fun O : ((BigFppfOver.toScheme B S hS).obj P.1.left).affineOpens ↦ O.1)
     (fun z ↦ by rw [AlgebraicGeometry.iSup_affineOpens_eq_top]; trivial)
-  let W := chartOpenRestriction B S hS Y.obj P O.val
-  let ι : W ⟶ P := chartOpenRestrictionHom B S hS Y.obj P O.val
-  have : IsAffine (chartSch W) := O.property
-  obtain ⟨σW, hσW₀, hσW⟩ := hRS (ι ≫ SmallEtale.prodSnd B S hS Y.obj V V₀) σ₀ tW (by
+  let W := chartOpenRestriction B S hS Y.1 P O.1
+  let ι : W ⟶ P := chartOpenRestrictionHom B S hS Y.1 P O.1
+  have : IsAffine (chartSch W) := O.2
+  obtain ⟨σW, hσW₀, hσW⟩ := hRS (ι ≫ SmallEtale.prodSnd B S hS Y.1 V V₀) σ₀ tW (by
     rw [chartStalkMap_comp, htW, hp₂])
-  refine ⟨(invStalk g x).map ((SmallEtale.topology B S hS Y.obj).yoneda.map
-    (ι ≫ SmallEtale.prodFst B S hS Y.obj V V₀)) σW, ?_⟩
+  refine ⟨(invStalk g x).map ((SmallEtale.topology B S hS Y.1).yoneda.map
+    (ι ≫ SmallEtale.prodFst B S hS Y.1 V V₀)) σW, ?_⟩
   rw [stalkComparison_map, hσW, chartStalkMap_comp, htW, hp₁]
 
 /-- **Injectivity of the comparison on stalks**, from the Hensel lifting property, its
 uniqueness, and the lifting of elements of the stalks of `g⁻¹h_P` to affine opens of `P`. -/
-theorem stalkComparison_injective (V : SmallEtale B S hS Y.obj) [IsAffine (chartSch V)]
-    (hRS : ∀ {V₀ V' : SmallEtale B S hS Y.obj} [IsAffine (chartSch V₀)] [IsAffine (chartSch V')]
+theorem stalkComparison_injective (V : SmallEtale B S hS Y.1) [IsAffine (chartSch V)]
+    (hRS : ∀ {V₀ V' : SmallEtale B S hS Y.1} [IsAffine (chartSch V₀)] [IsAffine (chartSch V')]
       (c : V' ⟶ V₀), RelSurjAt x hfb c)
-    (hRI : ∀ {V₀ V' : SmallEtale B S hS Y.obj} [IsAffine (chartSch V₀)] [IsAffine (chartSch V')]
+    (hRI : ∀ {V₀ V' : SmallEtale B S hS Y.1} [IsAffine (chartSch V₀)] [IsAffine (chartSch V')]
       (c : V' ⟶ V₀), RelInjAt x hfb c)
-    (hT1 : ∀ (P : SmallEtale B S hS Y.obj)
-      (τ : (invStalk g x).obj ((SmallEtale.topology B S hS Y.obj).yoneda.obj P)),
-      ∃ (O : ((BigFppfOver.toScheme B S hS).obj P.obj.left).affineOpens)
-        (τ' : (invStalk g x).obj ((SmallEtale.topology B S hS Y.obj).yoneda.obj
-          (chartOpenRestriction B S hS Y.obj P O.val))),
-        (invStalk g x).map ((SmallEtale.topology B S hS Y.obj).yoneda.map
-          (chartOpenRestrictionHom B S hS Y.obj P O.val)) τ' = τ) :
+    (hT1 : ∀ (P : SmallEtale B S hS Y.1)
+      (τ : (invStalk g x).obj ((SmallEtale.topology B S hS Y.1).yoneda.obj P)),
+      ∃ (O : ((BigFppfOver.toScheme B S hS).obj P.1.left).affineOpens)
+        (τ' : (invStalk g x).obj ((SmallEtale.topology B S hS Y.1).yoneda.obj
+          (chartOpenRestriction B S hS Y.1 P O.1))),
+        (invStalk g x).map ((SmallEtale.topology B S hS Y.1).yoneda.map
+          (chartOpenRestrictionHom B S hS Y.1 P O.1)) τ' = τ) :
     Function.Injective (stalkComparison x hfb V) := by
   intro σ₁ σ₂ h₁₂
-  let J := SmallEtale.topology B S hS Y.obj
+  let J := SmallEtale.topology B S hS Y.1
   let Q := invStalk g x
-  let P := SmallEtale.prodObj B S hS Y.obj V V
-  let p₁ := SmallEtale.prodFst B S hS Y.obj V V
-  let p₂ := SmallEtale.prodSnd B S hS Y.obj V V
+  let P := SmallEtale.prodObj B S hS Y.1 V V
+  let p₁ := SmallEtale.prodFst B S hS Y.1 V V
+  let p₂ := SmallEtale.prodSnd B S hS Y.1 V V
   obtain ⟨τ₁, hτ₁₁, hτ₁₂⟩ := exists_invStalk_prod g x V V σ₁ σ₂
   obtain ⟨τ₂, hτ₂₁, hτ₂₂⟩ := exists_invStalk_prod g x V V σ₂ σ₂
   obtain ⟨Oa, σa, hσa⟩ := hT1 P τ₁
   obtain ⟨Ob, σb, hσb⟩ := hT1 P τ₂
-  let Wa := chartOpenRestriction B S hS Y.obj P Oa.val
-  let Wb := chartOpenRestriction B S hS Y.obj P Ob.val
-  let ιa : Wa ⟶ P := chartOpenRestrictionHom B S hS Y.obj P Oa.val
-  let ιb : Wb ⟶ P := chartOpenRestrictionHom B S hS Y.obj P Ob.val
-  have : IsAffine (chartSch Wa) := Oa.property
-  have : IsAffine (chartSch Wb) := Ob.property
-  have hcomp : ∀ {W : SmallEtale B S hS Y.obj} [IsAffine (chartSch W)] (ι : W ⟶ P)
+  let Wa := chartOpenRestriction B S hS Y.1 P Oa.1
+  let Wb := chartOpenRestriction B S hS Y.1 P Ob.1
+  let ιa : Wa ⟶ P := chartOpenRestrictionHom B S hS Y.1 P Oa.1
+  let ιb : Wb ⟶ P := chartOpenRestrictionHom B S hS Y.1 P Ob.1
+  have : IsAffine (chartSch Wa) := Oa.2
+  have : IsAffine (chartSch Wb) := Ob.2
+  have hcomp : ∀ {W : SmallEtale B S hS Y.1} [IsAffine (chartSch W)] (ι : W ⟶ P)
       (σ : Q.obj (J.yoneda.obj W)) (q : P ⟶ V),
       chartStalkMap f x q (chartStalkMap f x ι (stalkComparison x hfb W σ)) =
         stalkComparison x hfb V (Q.map (J.yoneda.map q) (Q.map (J.yoneda.map ι) σ)) := by
@@ -210,32 +195,32 @@ theorem stalkComparison_injective (V : SmallEtale B S hS Y.obj) [IsAffine (chart
     · rw [hcomp, hcomp, hσa, hσb, hτ₁₁, hτ₂₁, h₁₂]
     · rw [hcomp, hcomp, hσa, hσb, hτ₁₂, hτ₂₂]
   obtain ⟨U, y, ca, cb, hca, hcb, hcab⟩ := exists_rep_of_chartStalkMap_eq f x ιa ιb _ _ hab
-  let Oab := ((BigFppfOver.toScheme B S hS).map ιa.hom.left) ⁻¹ᵁ Ob.val
-  have hrange : ∀ z, ((BigFppfOver.toScheme B S hS).map ca.val).base z ∈ Oab := by
+  let Oab := ((BigFppfOver.toScheme B S hS).map ιa.hom.left) ⁻¹ᵁ Ob.1
+  have hrange : ∀ z, ((BigFppfOver.toScheme B S hS).map ca.1).base z ∈ Oab := by
     intro z
-    change ((BigFppfOver.toScheme B S hS).map ca.val ≫
-      (BigFppfOver.toScheme B S hS).map ιa.hom.left).base z ∈ Ob.val
+    show ((BigFppfOver.toScheme B S hS).map ca.1 ≫
+      (BigFppfOver.toScheme B S hS).map ιa.hom.left).base z ∈ Ob.1
     rw [← Functor.map_comp, hcab, Functor.map_comp, Scheme.Hom.comp_apply]
-    exact chartOpenRestrictionHom_base_mem P Ob.val _
+    exact chartOpenRestrictionHom_base_mem P Ob.1 _
   obtain ⟨e, tD, htD⟩ := exists_chartStalkMap_eq_of_cover f x Wa y ca
     (fun e : {e : Γ(chartSch Wa, ⊤) // (chartSch Wa).basicOpen e ≤ Oab} ↦
-      (chartSch Wa).basicOpen e.val) (fun z ↦ by
+      (chartSch Wa).basicOpen e.1) (fun z ↦ by
         obtain ⟨e, he, hze⟩ := (isAffineOpen_top (chartSch Wa)).exists_basicOpen_le
           ⟨_, hrange z⟩ trivial
         exact TopologicalSpace.Opens.mem_iSup.2 ⟨⟨e, he⟩, hze⟩)
-  let D := chartOpenRestriction B S hS Y.obj Wa ((chartSch Wa).basicOpen e.val)
-  let ιD : D ⟶ Wa := chartOpenRestrictionHom B S hS Y.obj Wa ((chartSch Wa).basicOpen e.val)
-  have : IsAffine (chartSch D) := (isAffineOpen_top (chartSch Wa)).basicOpen e.val
+  let D := chartOpenRestriction B S hS Y.1 Wa ((chartSch Wa).basicOpen e.1)
+  let ιD : D ⟶ Wa := chartOpenRestrictionHom B S hS Y.1 Wa ((chartSch Wa).basicOpen e.1)
+  have : IsAffine (chartSch D) := (isAffineOpen_top (chartSch Wa)).basicOpen e.1
   rw [hca] at htD
   obtain ⟨σD, hσD, hcD⟩ := hRS ιD σa tD htD
-  have hDrange : Set.range ((BigFppfOver.toScheme B S hS).map (ιD ≫ ιa).hom.left) ⊆ Ob.val := by
+  have hDrange : Set.range ((BigFppfOver.toScheme B S hS).map (ιD ≫ ιa).hom.left) ⊆ Ob.1 := by
     rintro _ ⟨w, rfl⟩
-    change ((BigFppfOver.toScheme B S hS).map ιD.hom.left ≫
-      (BigFppfOver.toScheme B S hS).map ιa.hom.left).base w ∈ Ob.val
+    show ((BigFppfOver.toScheme B S hS).map ιD.hom.left ≫
+      (BigFppfOver.toScheme B S hS).map ιa.hom.left).base w ∈ Ob.1
     rw [Scheme.Hom.comp_apply]
-    exact e.property (chartOpenRestrictionHom_base_mem Wa _ w)
-  let kb : D ⟶ Wb := chartHomToOpen P Ob.val (ιD ≫ ιa) hDrange
-  have hkb : kb ≫ ιb = ιD ≫ ιa := chartHomToOpen_comp P Ob.val (ιD ≫ ιa) hDrange
+    exact e.2 (chartOpenRestrictionHom_base_mem Wa _ w)
+  let kb : D ⟶ Wb := chartHomToOpen P Ob.1 (ιD ≫ ιa) hDrange
+  have hkb : kb ≫ ιb = ιD ≫ ιa := chartHomToOpen_comp P Ob.1 (ιD ≫ ιa) hDrange
   let σa' := Q.map (J.yoneda.map kb) σD
   have hτ : Q.map (J.yoneda.map ιb) σa' = τ₁ := by
     rw [← invStalk_map_yoneda_map_comp, hkb, invStalk_map_yoneda_map_comp, hσD, hσa]
@@ -254,14 +239,13 @@ section Comparison
 
 variable {g : RingedToposHom (smallEtaleRingedTopos B S hS X) (smallEtaleRingedTopos B S hS Y)}
   {hb : IsChartOverBase g}
-  {f : X ⟶ Y} (hfb : IsChartCompatible hb f) (x : GeometricPoint B S hS X.obj)
+  {f : X ⟶ Y} (hfb : IsChartCompatible hb f) (x : GeometricPoint B S hS X.1)
 
 /-- **The coordinates of the image of an element of the stalk of `g⁻¹h_V` are computed by
 `g♯`.** For `σ` in the stalk of `g⁻¹h_V` and `b ∈ Γ(V, 𝒪_V)`, the germ of the pullback of `b`
 along the chart map attached to `σ` is the image under `R ⟶ 𝒪_{X,x̄}` of `(g⁻¹b)(σ)`. -/
-theorem stalk_chartFiberCoordinate_invRepComparison (V : SmallEtale B S hS Y.obj)
-    [IsAffine (chartSch V)] (σ : (invStalk g x).obj
-        ((SmallEtale.topology B S hS Y.obj).yoneda.obj V))
+theorem stalk_chartFiberCoordinate_invRepComparison (V : SmallEtale B S hS Y.1)
+    [IsAffine (chartSch V)] (σ : (invStalk g x).obj ((SmallEtale.topology B S hS Y.1).yoneda.obj V))
     (b : Γ(chartSch V, ⊤)) :
     (sitePt x).presheafFiber.map (chartFiberCoordinate B S hS f V b)
         ((sitePt x).presheafFiber.map (invRepComparison hfb V) σ) =
@@ -271,8 +255,8 @@ theorem stalk_chartFiberCoordinate_invRepComparison (V : SmallEtale B S hS Y.obj
     (sitePt x).presheafFiber.obj (invRep g V).obj → _) σ) h1
   simp only [Functor.map_comp] at h2
   refine h2.trans ?_
-  change (sitePt x).sheafFiber.map (g.toToposHom.inverseImage.map
-      ((SmallEtale.topology B S hS Y.obj).yonedaEquiv.symm b) ≫ g.fSharpSet) σ = _
+  show (sitePt x).sheafFiber.map (g.toToposHom.inverseImage.map
+      ((SmallEtale.topology B S hS Y.1).yonedaEquiv.symm b) ≫ g.fSharpSet) σ = _
   rw [Functor.map_comp, types_comp_apply]
   rfl
 
@@ -284,8 +268,8 @@ section Lift
 
 variable {g : RingedToposHom (smallEtaleRingedTopos B S hS X) (smallEtaleRingedTopos B S hS Y)}
   {hb : IsChartOverBase g}
-  {f : X ⟶ Y} (hfb : IsChartCompatible hb f) (x : GeometricPoint B S hS X.obj)
-  {V₀ V' : SmallEtale B S hS Y.obj} [IsAffine (chartSch V₀)] [IsAffine (chartSch V')]
+  {f : X ⟶ Y} (hfb : IsChartCompatible hb f) (x : GeometricPoint B S hS X.1)
+  {V₀ V' : SmallEtale B S hS Y.1} [IsAffine (chartSch V₀)] [IsAffine (chartSch V')]
   (c : V' ⟶ V₀) {n : ℕ} {P : Fin n → MvPolynomial (Fin n) Γ(chartSch V₀, ⊤)}
   (pres : Stacks.EtaleCohomology.StandardPresentationOver (chartSch V')
     ((BigFppfOver.toScheme B S hS).map c.hom.left) P)
@@ -302,11 +286,11 @@ theorem exists_stalk_lift (hφ : IsLocalHom (invStalkRingHom g x))
     (hetale : ∀ ψ : Γ(chartSch V₀, ⊤) →+* invStalkRing g x,
       Algebra.Etale (invStalkRing g x) (MvPolynomial (Fin n) (invStalkRing g x) ⧸
         Ideal.span (Set.range fun j => MvPolynomial.map ψ (P j))))
-    (σ₀ : (invStalk g x).obj ((SmallEtale.topology B S hS Y.obj).yoneda.obj V₀))
+    (σ₀ : (invStalk g x).obj ((SmallEtale.topology B S hS Y.1).yoneda.obj V₀))
     (t' : chartStalk f x V')
     (ht : chartStalkMap f x c t' = (sitePt x).presheafFiber.map (invRepComparison hfb V₀) σ₀) :
-    ∃ σ' : (invStalk g x).obj ((SmallEtale.topology B S hS Y.obj).yoneda.obj V'),
-      (invStalk g x).map ((SmallEtale.topology B S hS Y.obj).yoneda.map c) σ' = σ₀ ∧
+    ∃ σ' : (invStalk g x).obj ((SmallEtale.topology B S hS Y.1).yoneda.obj V'),
+      (invStalk g x).map ((SmallEtale.topology B S hS Y.1).yoneda.map c) σ' = σ₀ ∧
         (sitePt x).presheafFiber.map (invRepComparison hfb V') σ' = t' := by
   let ψ := stalkCoordRingHom g x V₀ σ₀
   let φ := invStalkRingHom g x
@@ -336,16 +320,16 @@ theorem exists_stalk_lift (hφ : IsLocalHom (invStalkRingHom g x))
     have h1 : (invStalk g x).map prod.fst z = σ₀ := Functor.map_fst_prodObjMk _ _
     rwa [h1, funext hzr]
   obtain ⟨σ', hσ', -⟩ := existsUnique_map_presι c pres (invStalk g x) z hz
-  have hσ₀ : (invStalk g x).map ((SmallEtale.topology B S hS Y.obj).yoneda.map c) σ' = σ₀ := by
+  have hσ₀ : (invStalk g x).map ((SmallEtale.topology B S hS Y.1).yoneda.map c) σ' = σ₀ := by
     rw [← invStalk_map_presι_fst g x c pres, hσ']
     exact Functor.map_fst_prodObjMk _ _
   refine ⟨σ', hσ₀, stalk_chartFiber_ext x c pres _ _ ?_ fun i ↦ ?_⟩
-  · change _ = chartStalkMap f x c t'
+  · show _ = chartStalkMap f x c t'
     rw [ht, ← hσ₀]
-    change ((sitePt x).presheafFiber.map (invRepComparison hfb V') ≫
+    show ((sitePt x).presheafFiber.map (invRepComparison hfb V') ≫
       (sitePt x).presheafFiber.map (chartFiberMap f c)) σ' =
       ((sitePt x).presheafFiber.map (g.toToposHom.inverseImage.map
-        ((SmallEtale.topology B S hS Y.obj).yoneda.map c)).hom ≫
+        ((SmallEtale.topology B S hS Y.1).yoneda.map c)).hom ≫
         (sitePt x).presheafFiber.map (invRepComparison hfb V₀)) σ'
     rw [← Functor.map_comp, ← Functor.map_comp, invRepComparison_naturality]
   · refine (stalk_chartFiberCoordinate_invRepComparison hfb x V' σ' _).trans ?_
@@ -361,22 +345,22 @@ theorem stalk_lift_unique (hφ : IsLocalHom (invStalkRingHom g x))
     (hetale : ∀ ψ : Γ(chartSch V₀, ⊤) →+* invStalkRing g x,
       Algebra.Etale (invStalkRing g x) (MvPolynomial (Fin n) (invStalkRing g x) ⧸
         Ideal.span (Set.range fun j => MvPolynomial.map ψ (P j))))
-    (σ' σ'' : (invStalk g x).obj ((SmallEtale.topology B S hS Y.obj).yoneda.obj V'))
-    (h₀ : (invStalk g x).map ((SmallEtale.topology B S hS Y.obj).yoneda.map c) σ' =
-      (invStalk g x).map ((SmallEtale.topology B S hS Y.obj).yoneda.map c) σ'')
+    (σ' σ'' : (invStalk g x).obj ((SmallEtale.topology B S hS Y.1).yoneda.obj V'))
+    (h₀ : (invStalk g x).map ((SmallEtale.topology B S hS Y.1).yoneda.map c) σ' =
+      (invStalk g x).map ((SmallEtale.topology B S hS Y.1).yoneda.map c) σ'')
     (hc : (sitePt x).presheafFiber.map (invRepComparison hfb V') σ' =
       (sitePt x).presheafFiber.map (invRepComparison hfb V') σ'') : σ' = σ'' := by
-  let σ₀ := (invStalk g x).map ((SmallEtale.topology B S hS Y.obj).yoneda.map c) σ'
+  let σ₀ := (invStalk g x).map ((SmallEtale.topology B S hS Y.1).yoneda.map c) σ'
   let ψ := stalkCoordRingHom g x V₀ σ₀
   have := hetale ψ
-  have hz : ∀ τ : (invStalk g x).obj ((SmallEtale.topology B S hS Y.obj).yoneda.obj V'),
+  have hz : ∀ τ : (invStalk g x).obj ((SmallEtale.topology B S hS Y.1).yoneda.obj V'),
       (invStalk g x).map (presEval P) ((invStalk g x).map (presι c pres) τ) =
         (invStalk g x).map (presZero (V₀ := V₀) (n := n)) ((invStalk g x).map (presι c pres) τ) :=
     fun τ ↦ by
       rw [← types_comp_apply ((invStalk g x).map _), ← Functor.map_comp,
         ← types_comp_apply ((invStalk g x).map _) ((invStalk g x).map (presZero)),
         ← Functor.map_comp, presι_comp_presEval]
-  have hsol : ∀ τ, (invStalk g x).map ((SmallEtale.topology B S hS Y.obj).yoneda.map c) τ = σ₀ →
+  have hsol : ∀ τ, (invStalk g x).map ((SmallEtale.topology B S hS Y.1).yoneda.map c) τ = σ₀ →
       MvPolynomial.IsSolution P ψ (fun i ↦ stalkCoordRingHom g x V' τ (presCoord c pres i)) :=
     fun τ hτ ↦ by
       have := (invStalk_map_presEval_eq_iff g x _).1 (hz τ)
@@ -386,7 +370,7 @@ theorem stalk_lift_unique (hφ : IsLocalHom (invStalkRingHom g x))
       (fun i ↦ stalkCoordRingHom g x V' σ'' (presCoord c pres i)) :=
     (bijOn_solutions_of_etale (invStalkRingHom g x) hφ n
       (fun j => MvPolynomial.map ψ (P j))).2.1 (hsol σ' rfl) (hsol σ'' h₀.symm) (funext fun i ↦ by
-        change invStalkRingHom g x _ = invStalkRingHom g x _
+        show invStalkRingHom g x _ = invStalkRingHom g x _
         rw [← stalk_chartFiberCoordinate_invRepComparison hfb,
           ← stalk_chartFiberCoordinate_invRepComparison hfb, hc])
   have hzz : (invStalk g x).map (presι c pres) σ'' = (invStalk g x).map (presι c pres) σ' := by

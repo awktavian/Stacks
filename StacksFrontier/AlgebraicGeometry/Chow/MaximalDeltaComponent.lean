@@ -62,7 +62,7 @@ private theorem schemeDeltaDimension_le_sub_one_aux (C : ChowSituation.{u})
     {Y Z : Scheme.{u}} (p : Y ⟶ C.S) [LocallyOfFiniteType p]
     (i : Z ⟶ Y) [IsClosedImmersion i] {n : ℤ}
     (hn : schemeDeltaDimension C p = (n : EInt))
-    (hi : ∀ T : irreducibleComponents (Y : Type u), T.property.1.genericPoint ∉ Set.range i.base) :
+    (hi : ∀ T : irreducibleComponents (Y : Type u), T.2.1.genericPoint ∉ Set.range i.base) :
     schemeDeltaDimension C (i ≫ p) ≤ ((n - 1 : ℤ) : EInt) := by
   obtain ⟨d, hd⟩ := relativeDimension_isDimensionFunction
     C.isUniversallyCatenary C.dimensionFunction p
@@ -70,29 +70,29 @@ private theorem schemeDeltaDimension_le_sub_one_aux (C : ChowSituation.{u})
   refine iSup_le fun W => WithBotTop.coe_le_coe.mpr ?_
   -- the image of the generic point of `W` lies in some irreducible component `T` of `Y`
   obtain ⟨T, hT, hsub⟩ := exists_mem_irreducibleComponents_subset_of_isIrreducible
-    (closure ({i W.property.1.genericPoint} : Set Y)) isIrreducible_singleton.closure
-  have hmem : i W.property.1.genericPoint ∈ T := hsub (subset_closure rfl)
+    (closure ({i W.2.1.genericPoint} : Set Y)) isIrreducible_singleton.closure
+  have hmem : i W.2.1.genericPoint ∈ T := hsub (subset_closure rfl)
   have hgenT : IsGenericPoint hT.1.genericPoint T :=
     hT.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents T hT)
-  have hne : i W.property.1.genericPoint ≠ hT.1.genericPoint := fun h =>
-    hi ⟨T, hT⟩ ⟨W.property.1.genericPoint, h⟩
-  have hspec : hT.1.genericPoint ⤳ i W.property.1.genericPoint :=
+  have hne : i W.2.1.genericPoint ≠ hT.1.genericPoint := fun h =>
+    hi ⟨T, hT⟩ ⟨W.2.1.genericPoint, h⟩
+  have hspec : hT.1.genericPoint ⤳ i W.2.1.genericPoint :=
     specializes_iff_mem_closure.mpr (by rw [hgenT]; exact hmem)
   have hlt := d.strictAnti_specializes hspec (Ne.symm hne)
-  rw [hd (i W.property.1.genericPoint), hd hT.1.genericPoint] at hlt
+  rw [hd (i W.2.1.genericPoint), hd hT.1.genericPoint] at hlt
   -- the dimension function at the generic point of `T` is at most `n`
   have hTn : relativeDimension C.dimensionFunction p hT.1.genericPoint ≤ n := by
     have hle : (deltaDimension C p ⟨T, hT.1, isClosed_of_mem_irreducibleComponents T hT⟩ :
         EInt) ≤ (n : EInt) := by
       rw [← hn, schemeDeltaDimension_eq_iSup]
       exact le_iSup (fun V : irreducibleComponents (Y : Type u) =>
-        (deltaDimension C p ⟨(V : Set Y), V.property.1,
-          isClosed_of_mem_irreducibleComponents (V : Set Y) V.property⟩ : EInt)) ⟨T, hT⟩
+        (deltaDimension C p ⟨(V : Set Y), V.2.1,
+          isClosed_of_mem_irreducibleComponents (V : Set Y) V.2⟩ : EInt)) ⟨T, hT⟩
     have hle' := WithBotTop.coe_le_coe.mp hle
     rwa [deltaDimension_eq_of_isGenericPoint C p _ _ hgenT] at hle'
-  change relativeDimension C.dimensionFunction (i ≫ p) W.property.1.genericPoint ≤ n - 1
+  show relativeDimension C.dimensionFunction (i ≫ p) W.2.1.genericPoint ≤ n - 1
   have hcomp :=
-    relativeDimension_comp_closedImmersion C.dimensionFunction i p W.property.1.genericPoint
+    relativeDimension_comp_closedImmersion C.dimensionFunction i p W.2.1.genericPoint
   omega
 
 
@@ -111,10 +111,8 @@ theorem schemeDeltaDimension_le_sub_one_of_notMem_range (C : ChowSituation.{u})
     schemeDeltaDimension C (i ≫ p) ≤ ((n - 1 : ℤ) : EInt) :=
   schemeDeltaDimension_le_sub_one_aux C p i hn fun T ⟨x, hx⟩ => hi ⟨x, by
     have hT : (T : Set Y) = Set.univ := by
-      simpa [irreducibleComponents_eq_singleton] using T.property
-    have hg :=
-        T.property.1.isGenericPoint_genericPoint
-        (isClosed_of_mem_irreducibleComponents _ T.property)
+      simpa [irreducibleComponents_eq_singleton] using T.2
+    have hg := T.2.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents _ T.2)
     have hY := genericPoint_spec Y
     rw [← hT] at hY
     exact hx.trans (hg.eq hY)⟩
@@ -132,7 +130,7 @@ theorem schemeDeltaDimension_le_sub_one_of_forall_notMem_range (C : ChowSituatio
     {Y Z : Scheme.{u}} (p : Y ⟶ C.S) [LocallyOfFiniteType p]
     (i : Z ⟶ Y) [IsClosedImmersion i] {n : ℤ}
     (hn : schemeDeltaDimension C p = (n : EInt))
-    (hi : ∀ T : irreducibleComponents (Y : Type u), T.property.1.genericPoint ∉ Set.range i.base) :
+    (hi : ∀ T : irreducibleComponents (Y : Type u), T.2.1.genericPoint ∉ Set.range i.base) :
     schemeDeltaDimension C (i ≫ p) ≤ ((n - 1 : ℤ) : EInt) :=
   schemeDeltaDimension_le_sub_one_aux C p i hn hi
 
@@ -149,8 +147,8 @@ theorem exists_genericPoints_of_coheight_one (C : ChowSituation.{u})
     (hn : schemeDeltaDimension C p = (n : EInt))
     (hgen : genericPoint Y ∉ Set.range i.base)
     {x : Y} (hx : Order.coheight x = 1) (hxZ : x ∈ Set.range i.base) :
-    ∃ ξ : genericPoints Z, i ξ.val = x ∧
-      relativeDimension C.dimensionFunction p (i ξ.val) = n - 1 := by
+    ∃ ξ : genericPoints Z, i ξ.1 = x ∧
+      relativeDimension C.dimensionFunction p (i ξ.1) = n - 1 := by
   obtain ⟨z, rfl⟩ := hxZ
   obtain ⟨d, hd⟩ := relativeDimension_isDimensionFunction
     C.isUniversallyCatenary C.dimensionFunction p
@@ -161,7 +159,7 @@ theorem exists_genericPoints_of_coheight_one (C : ChowSituation.{u})
     exact deltaDimension_closure_singleton_of_coheight_one C p hn hd hx
   obtain ⟨W, hW⟩ := isGenericPoint_component_of_relativeDimension_eq C p i
     (schemeDeltaDimension_le_sub_one_of_notMem_range C p i hn hgen) z hδ
-  exact ⟨⟨z, show closure ({z} : Set Z) ∈ irreducibleComponents (Z : Type _) from hW ▸ W.property⟩,
+  exact ⟨⟨z, show closure ({z} : Set Z) ∈ irreducibleComponents (Z : Type _) from hW ▸ W.2⟩,
     rfl, hδ⟩
 
 end Stacks.Chow

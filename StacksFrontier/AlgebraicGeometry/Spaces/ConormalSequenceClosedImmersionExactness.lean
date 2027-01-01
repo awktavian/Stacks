@@ -113,16 +113,16 @@ include hj in
 ideal sheaf.**  This is part (2) of [Stacks Project, Tag 082Z] together with the fact that a
 closed immersion is quasi-compact. -/
 theorem definingIdealSheaf_schemeTheoreticImage_eq_kernelIdealSheaf_of_isClosedImmersion :
-    definingIdealSheaf B S hS X (schemeTheoreticImage B S hS j.hom X.property) =
+    definingIdealSheaf B S hS X (schemeTheoreticImage B S hS j.hom X.2) =
       kernelIdealSheaf B S hS j :=
   definingIdealSheaf_schemeTheoreticImage_eq_kernelIdealSheaf B S hS j
-    (isQuasiCompact_of_isClosedImmersion B S hS j.hom Zs.property X.property hj)
+    (isQuasiCompact_of_isClosedImmersion B S hS j.hom Zs.2 X.2 hj)
 
 /-- The defining ideal of the scheme-theoretic image of a closed immersion, at `U`, is the kernel
 of `j♯` at `U`. -/
 private theorem definingIdealAt_schemeTheoreticImage_eq_ker (hj : IsClosedImmersion B S hS j.hom)
-    (U : (SmallEtale B S hS X.obj)ᵒᵖ) :
-    definingIdealAt B S hS X (schemeTheoreticImage B S hS j.hom X.property) U =
+    (U : (SmallEtale B S hS X.1)ᵒᵖ) :
+    definingIdealAt B S hS X (schemeTheoreticImage B S hS j.hom X.2) U =
       RingHom.ker ((structureSharp B S hS j).hom.app U).hom :=
   congrArg (fun m : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule => m.obj U)
     (definingIdealSheaf_schemeTheoreticImage_eq_kernelIdealSheaf_of_isClosedImmersion B S hS j hj)
@@ -131,7 +131,7 @@ include hj in
 /-- **The structure map of a closed immersion kills the defining ideal of its scheme-theoretic
 image.**  Half of the identification of that ideal with the kernel of `j♯`. -/
 theorem structureSharpKillsDefiningIdeal_schemeTheoreticImage :
-    StructureSharpKillsDefiningIdeal B S hS (schemeTheoreticImage B S hS j.hom X.property) j := by
+    StructureSharpKillsDefiningIdeal B S hS (schemeTheoreticImage B S hS j.hom X.2) j := by
   intro U a ha
   rw [definingIdealAt_schemeTheoreticImage_eq_ker B S hS j hj U] at ha
   exact RingHom.mem_ker.1 ha
@@ -140,8 +140,7 @@ include hj in
 /-- **The kernel of the structure map of a closed immersion is contained in the defining ideal of
 its scheme-theoretic image.**  The other half of that identification. -/
 theorem structureSharpKernelLeDefiningIdeal_schemeTheoreticImage :
-    StructureSharpKernelLeDefiningIdeal B S hS (schemeTheoreticImage B S hS j.hom
-        X.property) j := by
+    StructureSharpKernelLeDefiningIdeal B S hS (schemeTheoreticImage B S hS j.hom X.2) j := by
   intro U a ha
   rw [definingIdealAt_schemeTheoreticImage_eq_ker B S hS j hj U]
   exact RingHom.mem_ker.2 ((structureSharpCommRing_app_apply B S hS j U a).symm.trans ha)
@@ -162,7 +161,7 @@ Stated at plain variables so that the equality of ideals can be `subst`ed: at a 
 instantiation it cannot be, both sides being applied terms. -/
 theorem submoduleTranspose_congr (f : X' ⟶ X)
     {I J : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule} (h : I = J)
-    (M : Modules.{u, u} B S hS X'.obj X'.property)
+    (M : Modules.{u, u} B S hS X'.1 X'.2)
     (u : I.toSheafOfModules ⟶ (modulePushforward B S hS f).obj M)
     (v : J.toSheafOfModules ⟶ (modulePushforward B S hS f).obj M)
     (huv : eqToHom (congrArg
@@ -187,18 +186,18 @@ ideals only.**  The annihilation hypothesis is a proposition, so once the two id
 identified the two restricted derivations are the same morphism. -/
 theorem submoduleTranspose_submoduleDerivationHom_congr (f : X' ⟶ X)
     {I J : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule} (h : I = J)
-    (M : Modules.{u, u} B S hS X'.obj X'.property)
-    {A : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}}
+    (M : Modules.{u, u} B S hS X'.1 X'.2)
+    {A : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}}
     {φ : A ⟶ (smallEtaleRingedTopos B S hS X).O}
-    (D : PresheafOfModulesOfCommRing.Derivation' ((modulePushforward B S hS f).obj M).val φ.hom)
-    (hann₁ : ∀ (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+    (D : ((modulePushforward B S hS f).obj M).val.Derivation' φ.hom)
+    (hann₁ : ∀ (U : (SmallEtale B S hS X.1)ᵒᵖ)
       (a : ToType ((structureRingSheaf B S hS X).obj.obj U)),
       a ∈ I.obj U →
         letI : Module ((structureRingSheaf B S hS X).obj.obj U)
             (((modulePushforward B S hS f).obj M).val.obj U) :=
           (((modulePushforward B S hS f).obj M).val.obj U).isModule
         ∀ m : ((modulePushforward B S hS f).obj M).val.obj U, a • m = 0)
-    (hann₂ : ∀ (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+    (hann₂ : ∀ (U : (SmallEtale B S hS X.1)ᵒᵖ)
       (a : ToType ((structureRingSheaf B S hS X).obj.obj U)),
       a ∈ J.obj U →
         letI : Module ((structureRingSheaf B S hS X).obj.obj U)
@@ -219,7 +218,7 @@ theorem submoduleTranspose_submoduleDerivationHom_congr (f : X' ⟶ X)
 /-- The first arrow of the conormal sequence of a closed subspace, unfolded one step into the
 transpose of the universal derivation restricted to the defining ideal sheaf.  Supplied as its
 own `rfl` lemma because the same unfolding inside a larger elaboration is over budget. -/
-theorem conormalSequenceFirstMapAt_eq_submoduleTranspose (Z : ClosedSubspaces B S hS X.obj)
+theorem conormalSequenceFirstMapAt_eq_submoduleTranspose (Z : ClosedSubspaces B S hS X.1)
     (b : X ⟶ Bb) (i : X' ⟶ X) (hi : StructureSharpKillsDefiningIdeal B S hS Z i) :
     conormalSequenceFirstMapAt B S hS Z b i hi =
       submoduleTranspose B S hS i (definingIdealSheaf B S hS X Z)
@@ -243,7 +242,7 @@ theorem kernelConormalFirstMap_eq_submoduleTranspose (i : X' ⟶ X) (b : X ⟶ B
 
 /-- **The first arrow of the conormal sequence of a closed subspace is the one built from the
 kernel ideal sheaf**, transported along the equality of the two sheaves of ideals. -/
-theorem conormalSequenceFirstMapAt_eq_kernelConormalFirstMap (Z : ClosedSubspaces B S hS X.obj)
+theorem conormalSequenceFirstMapAt_eq_kernelConormalFirstMap (Z : ClosedSubspaces B S hS X.1)
     (b : X ⟶ Bb) (i : X' ⟶ X) (hi : StructureSharpKillsDefiningIdeal B S hS Z i)
     (hI : definingIdealSheaf B S hS X Z = kernelIdealSheaf B S hS i) :
     conormalSequenceFirstMapAt B S hS Z b i hi =
@@ -277,11 +276,11 @@ theorem conormalSequenceKernel_exact_of_isClosedImmersion (j : Zs ⟶ X)
   have hI := definingIdealSheaf_schemeTheoreticImage_eq_kernelIdealSheaf_of_isClosedImmersion
     B S hS j hj
   have hIt : (definingIdealSheaf B S hS X
-        (schemeTheoreticImage B S hS j.hom X.property)).toSheafOfModules =
+        (schemeTheoreticImage B S hS j.hom X.2)).toSheafOfModules =
       (kernelIdealSheaf B S hS j).toSheafOfModules :=
     congrArg (fun K : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule =>
       K.toSheafOfModules) hI
-  have hex := conormalSequenceAt_exact B S hS (schemeTheoreticImage B S hS j.hom X.property) b j
+  have hex := conormalSequenceAt_exact B S hS (schemeTheoreticImage B S hS j.hom X.2) b j
     (structureSharpKillsDefiningIdeal_schemeTheoreticImage B S hS j hj)
     (structureSharpKernelLeDefiningIdeal_schemeTheoreticImage B S hS j hj) hj
   refine (ShortComplex.exact_iff_of_iso ?_).mpr hex
@@ -290,7 +289,7 @@ theorem conormalSequenceKernel_exact_of_isClosedImmersion (j : Zs ⟶ X)
     ?_ ?_
   · simp only [Iso.refl_hom, Category.comp_id, Iso.symm_hom,
       conormalSequenceFirstMapAt_eq_kernelConormalFirstMap B S hS
-        (schemeTheoreticImage B S hS j.hom X.property) b j
+        (schemeTheoreticImage B S hS j.hom X.2) b j
         (structureSharpKillsDefiningIdeal_schemeTheoreticImage B S hS j hj) hI]
     exact Iso.inv_hom_id_assoc _ _
   · simp

@@ -31,10 +31,6 @@ sheaves and modules over the constant sheaf `ℤ`.
 * [The Stacks Project, Section 0FKU](https://stacks.math.columbia.edu/tag/0FKU)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite CategoryTheory.MonoidalCategory
@@ -47,15 +43,12 @@ universe u v
 
 namespace Stacks.Cohomology
 
-/- The two local instances below do not take `[HasSheafify J AddCommGrpCat.{u}]`, so they are
-stated in a section without that variable: the abelian structure of the sheaves of modules asks
-instance search for sheafification, which would read it off the section variable while it is in
-scope. -/
-section Additive
+section Site
 
 variable {C : Type u} [SmallCategory.{u} C] (J : GrothendieckTopology C)
   [HasSheafify J CommRingCat.{u}] [HasSheafify J RingCat.{u}]
-  [J.WEqualsLocallyBijective RingCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  [J.WEqualsLocallyBijective RingCat.{u}]
+  [HasSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
 attribute [local instance] AddCommGrpCat.monoidalCategory
   AddCommGrpCat.uliftIntEquivalenceInverseMonoidal
@@ -81,24 +74,6 @@ noncomputable local instance constIntSheafTensorObjAdditive
       (constIntCommSheaf J)).obj moduleSheaf).Additive :=
   Stacks.SheafOfModules.Tensor.sheafTensor_obj_additive.{u, u, u, u, u}
     (constIntCommSheaf J) moduleSheaf
-
-end Additive
-
-section Site
-
-variable {C : Type u} [SmallCategory.{u} C] (J : GrothendieckTopology C)
-  [HasSheafify J CommRingCat.{u}] [HasSheafify J RingCat.{u}]
-  [J.WEqualsLocallyBijective RingCat.{u}]
-  [HasSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-
-attribute [local instance] AddCommGrpCat.monoidalCategory
-  AddCommGrpCat.uliftIntEquivalenceInverseMonoidal
-  AddCommGrpCat.uliftIntEquivalenceFunctorMonoidal
-  AddCommGrpCat.symmetricCategoryTransported
-  AddCommGrpCat.monoidalClosed MonoidalClosed.enrichedOrdinaryCategorySelf
-  Sheaf.monoidalCategory Sheaf.symmetricCategory
-  braidedCategoryCochainComplexAbelianSheaves
-  constIntSheafTensorAdditive constIntSheafTensorObjAdditive
 
 /-- **Bounded below K-flat resolutions of complexes of abelian sheaves on a site, from bounded
 below K-flat resolutions of complexes of modules over the constant sheaf of integers.** -/
@@ -151,6 +126,7 @@ attribute [local instance] abelianSheafMonoidalCategory
 -- The instances of `Stacks.Topology.SheafTensorAdditiveOnOpens` take their sheaf of rings as
 -- `TopCat.Sheaf CommRingCat X`; making `TopCat.Sheaf` reducible for instance search lets that
 -- spelling unify with `Sheaf (Opens.grothendieckTopology X) CommRingCat`.
+attribute [local instance_reducible] TopCat.Sheaf
 
 attribute [local instance] Stacks.Topology.SheafTensorAdditiveOnOpens.sheafTensorAdditive
   Stacks.Topology.SheafTensorAdditiveOnOpens.sheafTensorObjAdditive

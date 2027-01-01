@@ -86,9 +86,9 @@ theorem isFinitePresentation_of_isInvertible (X : Scheme.{u}) (L : X.Modules)
 over the functions on that open. -/
 theorem finitePresentation_sections_of_isInvertible (X : Scheme.{u}) (L : X.Modules)
     [AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
-    (U : X.affineOpens) : Module.FinitePresentation Γ(X, U.val) Γ(L, U.val) :=
+    (U : X.affineOpens) : Module.FinitePresentation Γ(X, U.1) Γ(L, U.1) :=
   let : L.IsFinitePresentation := isFinitePresentation_of_isInvertible X L
-  AlgebraicGeometry.affineSections_of_isFinitePresentation L U.property
+  AlgebraicGeometry.affineSections_of_isFinitePresentation L U.2
 
 /-- **The algebraic core of Stacks 02OQ.** Let `M` be a finitely presented `R`-module, let `S` be
 a localization of `R` at a submonoid `T` and let `Mₛ` be the corresponding localization of `M`.
@@ -121,18 +121,18 @@ private theorem evalSpan_map_of_isLocalizedModule
   · apply Ideal.span_le.2
     rintro y ⟨φ, rfl⟩
     obtain ⟨⟨ψ, t⟩, ht⟩ := IsLocalizedModule.surj T F φ
-    have heval : algebraMap R S t.val * φ (f m) = algebraMap R S (ψ m) := by
+    have heval : algebraMap R S t.1 * φ (f m) = algebraMap R S (ψ m) := by
       have h := congrArg (fun k : Mₛ →ₗ[S] S => k (f m)) ht
-      change (t.val • φ) (f m) = F ψ (f m) at h
+      change (t.1 • φ) (f m) = F ψ (f m) at h
       simp only [F, IsLocalizedModule.mapExtendScalars_apply_apply, IsLocalizedModule.map_apply,
         Algebra.smul_def, g, Algebra.linearMap_apply, LinearMap.smul_apply] at h
       simpa [g] using h
     have hmap : algebraMap R S (ψ m) ∈
         Ideal.map (algebraMap R S) (Ideal.span {a : R | ∃ φ : M →ₗ[R] R, a = φ m}) :=
       Ideal.mem_map_of_mem _ (Ideal.subset_span ⟨ψ, rfl⟩)
-    have hunit : IsUnit (algebraMap R S t.val) := IsLocalization.map_units S t
+    have hunit : IsUnit (algebraMap R S t.1) := IsLocalization.map_units S t
     obtain ⟨v, hv⟩ := hunit
-    have hscaled : φ (f m) = (↑v⁻¹ : S) * (algebraMap R S t.val * φ (f m)) := by
+    have hscaled : φ (f m) = (↑v⁻¹ : S) * (algebraMap R S t.1 * φ (f m)) := by
       rw [← mul_assoc, ← hv, ← Units.val_mul, inv_mul_cancel, Units.val_one, one_mul]
     rw [hscaled, heval]
     exact Ideal.mul_mem_left _ _ hmap
@@ -143,35 +143,34 @@ functions ([Stacks, Tag 01P7] for the structure sheaf) and of the module of sect
 ([Stacks, Tag 01P7] for quasi-coherent modules). -/
 private theorem evalSpan_map_basicOpen (X : Scheme.{u}) (L : X.Modules)
     [AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
-    (s : Γ(L, ⊤)) (U : X.affineOpens) (f : Γ(X, U.val)) :
+    (s : Γ(L, ⊤)) (U : X.affineOpens) (f : Γ(X, U.1)) :
     Ideal.map (X.presheaf.map (homOfLE (X.basicOpen_le f)).op).hom
-        (Ideal.span {a : Γ(X, U.val) | ∃ φ : Γ(L, U.val) →ₗ[Γ(X, U.val)] Γ(X, U.val),
+        (Ideal.span {a : Γ(X, U.1) | ∃ φ : Γ(L, U.1) →ₗ[Γ(X, U.1)] Γ(X, U.1),
           a = φ (L.presheaf.map (homOfLE le_top).op s)}) =
       Ideal.span {a : Γ(X, X.basicOpen f) |
         ∃ φ : Γ(L, X.basicOpen f) →ₗ[Γ(X, X.basicOpen f)] Γ(X, X.basicOpen f),
           a = φ (L.presheaf.map (homOfLE le_top).op s)} := by
   let : IsLocalization (Submonoid.powers f) Γ(X, X.basicOpen f) :=
-    AlgebraicGeometry.isLocalization_basicOpen_of_qcqs U.property.isCompact
-        U.property.isQuasiSeparated f
-  let : Module Γ(X, U.val) Γ(L, X.basicOpen f) :=
+    AlgebraicGeometry.isLocalization_basicOpen_of_qcqs U.2.isCompact U.2.isQuasiSeparated f
+  let : Module Γ(X, U.1) Γ(L, X.basicOpen f) :=
     Module.compHom Γ(L, X.basicOpen f)
       (X.presheaf.map (homOfLE (X.basicOpen_le f)).op).hom
-  let : IsScalarTower Γ(X, U.val) Γ(X, X.basicOpen f) Γ(L, X.basicOpen f) :=
+  let : IsScalarTower Γ(X, U.1) Γ(X, X.basicOpen f) Γ(L, X.basicOpen f) :=
     IsScalarTower.of_algebraMap_smul fun _ _ => rfl
   let : IsLocalizedModule.Away f
       (Scheme.Modules.restrictionLinearMap L (homOfLE (X.basicOpen_le f))) :=
-    AlgebraicGeometry.isLocalizedModule_restriction_basicOpen_of_qcqs L U.property.isCompact
-      U.property.isQuasiSeparated f
-  let : Module.FinitePresentation Γ(X, U.val) Γ(L, U.val) :=
+    AlgebraicGeometry.isLocalizedModule_restriction_basicOpen_of_qcqs L U.2.isCompact
+      U.2.isQuasiSeparated f
+  let : Module.FinitePresentation Γ(X, U.1) Γ(L, U.1) :=
     finitePresentation_sections_of_isInvertible X L U
-  have hEval := evalSpan_map_of_isLocalizedModule (R := Γ(X, U.val))
-    (S := Γ(X, X.basicOpen f)) (M := Γ(L, U.val)) (Mₛ := Γ(L, X.basicOpen f))
+  have hEval := evalSpan_map_of_isLocalizedModule (R := Γ(X, U.1))
+    (S := Γ(X, X.basicOpen f)) (M := Γ(L, U.1)) (Mₛ := Γ(L, X.basicOpen f))
     (Submonoid.powers f)
     (Scheme.Modules.restrictionLinearMap L (homOfLE (X.basicOpen_le f)))
     (L.presheaf.map (homOfLE le_top).op s)
   have hres : Scheme.Modules.restrictionLinearMap L (homOfLE (X.basicOpen_le f))
       (L.presheaf.map (homOfLE le_top).op s) = L.presheaf.map (homOfLE le_top).op s := by
-    change L.presheaf.map (homOfLE (X.basicOpen_le f)).op
+    show L.presheaf.map (homOfLE (X.basicOpen_le f)).op
       (L.presheaf.map (homOfLE le_top).op s) = _
     exact congrArg (fun k => (ConcreteCategory.hom k) s)
       (((L.presheaf.map_comp (homOfLE le_top).op (homOfLE (X.basicOpen_le f)).op).symm.trans
@@ -191,18 +190,18 @@ theorem zeroScheme_ideal (X : Scheme.{u}) (L : X.Modules)
     [AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
     (s : Γ(L, ⊤)) (U : X.affineOpens) :
     (zeroScheme X L s).ideal U =
-      Ideal.span {a : Γ(X, U.val) | ∃ φ : Γ(L, U.val) →ₗ[Γ(X, U.val)] Γ(X, U.val),
+      Ideal.span {a : Γ(X, U.1) | ∃ φ : Γ(L, U.1) →ₗ[Γ(X, U.1)] Γ(X, U.1),
         a = φ (L.presheaf.map (homOfLE le_top).op s)} := by
   classical
-  let A : ∀ V : X.affineOpens, Ideal Γ(X, V.val) := fun V =>
-    Ideal.span {a : Γ(X, V.val) | ∃ φ : Γ(L, V.val) →ₗ[Γ(X, V.val)] Γ(X, V.val),
+  let A : ∀ V : X.affineOpens, Ideal Γ(X, V.1) := fun V =>
+    Ideal.span {a : Γ(X, V.1) | ∃ φ : Γ(L, V.1) →ₗ[Γ(X, V.1)] Γ(X, V.1),
       a = φ (L.presheaf.map (homOfLE le_top).op s)}
-  have hmap (V : X.affineOpens) (g : Γ(X, V.val)) :
+  have hmap (V : X.affineOpens) (g : Γ(X, V.1)) :
       (A V).map (X.presheaf.map (homOfLE (X.basicOpen_le g)).op).hom =
         A (X.affineBasicOpen g) :=
     evalSpan_map_basicOpen X L s V g
   let J : X.IdealSheafData := { ideal := A, map_ideal_basicOpen := hmap }
-  change (Scheme.IdealSheafData.ofIdeals A).ideal U = A U
+  show (Scheme.IdealSheafData.ofIdeals A).ideal U = A U
   rw [show A = J.ideal from rfl, Scheme.IdealSheafData.ofIdeals_ideal J]
 
 end Stacks.Divisors

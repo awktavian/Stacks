@@ -130,58 +130,57 @@ theorem exists_affineOpen_regularImmersion_of_isRegular_fiber (h063I : Statement
       ((f.fiber (f x)).presheaf.stalk (f.asFiber x))
       (List.ofFn fun i : Fin r =>
         ((f.fiberι (f x)).stalkMap (f.asFiber x)).hom ((f.fiberι_asFiber x).symm ▸ h i))) :
-    ∃ (U : X.affineOpens) (hx : x ∈ U.val) (a : Fin r → Γ(U.val.toScheme, ⊤)),
-      let y : U.val.toScheme := ⟨x, hx⟩
-      let I : U.val.toScheme.IdealSheafData :=
+    ∃ (U : X.affineOpens) (hx : x ∈ U.1) (a : Fin r → Γ(U.1.toScheme, ⊤)),
+      let y : U.1.toScheme := ⟨x, hx⟩
+      let I : U.1.toScheme.IdealSheafData :=
         Scheme.IdealSheafData.ofIdealTop (Ideal.ofList (List.ofFn a))
-      (∀ i : Fin r, (U.val.ι.stalkMap y).hom ((show U.val.ι y = x by rfl).symm ▸ h i) =
-          U.val.toScheme.presheaf.germ ⊤ y (by trivial) (a i)) ∧
+      (∀ i : Fin r, (U.1.ι.stalkMap y).hom ((show U.1.ι y = x by rfl).symm ▸ h i) =
+          U.1.toScheme.presheaf.germ ⊤ y (by trivial) (a i)) ∧
       y ∈ I.support ∧
       IsRegularImmersion I.subschemeι ∧
-      Flat (I.subschemeι ≫ U.val.ι ≫ f) ∧
-      LocallyOfFinitePresentation (I.subschemeι ≫ U.val.ι ≫ f) ∧
+      Flat (I.subschemeι ≫ U.1.ι ≫ f) ∧
+      LocallyOfFinitePresentation (I.subschemeι ≫ U.1.ι ≫ f) ∧
       ∀ (S' : Scheme.{u}) (g : S' ⟶ S),
-        IsRegularImmersion (pullback.snd I.subschemeι (pullback.fst (U.val.ι ≫ f) g)) := by
+        IsRegularImmersion (pullback.snd I.subschemeι (pullback.fst (U.1.ι ≫ f) g)) := by
   classical
   obtain ⟨U, hxU, a, hUf, ha⟩ := exists_affineOpen_lifts_of_isFlatAt f x h hflat
-  have hUaff : IsAffine U.val.toScheme := U.property
-  have hfUflat : Flat (U.val.ι ≫ f) := hUf
-  have hrU := isRegular_fiber_comp_of_isOpenImmersion U.val.ι f (⟨x,
-      hxU⟩ : U.val.toScheme) h hregular
+  have hUaff : IsAffine U.1.toScheme := U.2
+  have hfUflat : Flat (U.1.ι ≫ f) := hUf
+  have hrU := isRegular_fiber_comp_of_isOpenImmersion U.1.ι f (⟨x, hxU⟩ : U.1.toScheme) h hregular
   have hrUa : IsRegular
-      (((U.val.ι ≫ f).fiber ((U.val.ι ≫ f) (⟨x, hxU⟩ : U.val.toScheme))).presheaf.stalk
-        ((U.val.ι ≫ f).asFiber (⟨x, hxU⟩ : U.val.toScheme)))
-      (List.ofFn fun j => (((U.val.ι ≫ f).fiberι
-            ((U.val.ι ≫ f) (⟨x, hxU⟩ : U.val.toScheme))).stalkMap
-          ((U.val.ι ≫ f).asFiber (⟨x, hxU⟩ : U.val.toScheme))).hom
-        (((U.val.ι ≫ f).fiberι_asFiber (⟨x, hxU⟩ : U.val.toScheme)).symm ▸
-          U.val.toScheme.presheaf.germ ⊤ (⟨x, hxU⟩ : U.val.toScheme) trivial (a j))) := by
+      (((U.1.ι ≫ f).fiber ((U.1.ι ≫ f) (⟨x, hxU⟩ : U.1.toScheme))).presheaf.stalk
+        ((U.1.ι ≫ f).asFiber (⟨x, hxU⟩ : U.1.toScheme)))
+      (List.ofFn fun j => (((U.1.ι ≫ f).fiberι
+            ((U.1.ι ≫ f) (⟨x, hxU⟩ : U.1.toScheme))).stalkMap
+          ((U.1.ι ≫ f).asFiber (⟨x, hxU⟩ : U.1.toScheme))).hom
+        (((U.1.ι ≫ f).fiberι_asFiber (⟨x, hxU⟩ : U.1.toScheme)).symm ▸
+          U.1.toScheme.presheaf.germ ⊤ (⟨x, hxU⟩ : U.1.toScheme) trivial (a j))) := by
     simp only [← ha]
     exact hrU
   obtain ⟨hyT, O, hyO, hrel, hreg⟩ := exists_open_relativeQuasiRegular_ofIdealTop h063I h063W
-    (U.val.ι ≫ f) (⟨x, hxU⟩ : U.val.toScheme) a hrUa
+    (U.1.ι ≫ f) (⟨x, hxU⟩ : U.1.toScheme) a hrUa
   set T := Scheme.IdealSheafData.ofIdealTop (Ideal.ofList (List.ofFn a)) with hT
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVW⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open
-    (⟨⟨x, hxU⟩, hyO, rfl⟩ : x ∈ U.val.ι ''ᵁ O) (U.val.ι ''ᵁ O).isOpen
+    (⟨⟨x, hxU⟩, hyO, rfl⟩ : x ∈ U.1.ι ''ᵁ O) (U.1.ι ''ᵁ O).isOpen
   let Va : X.affineOpens := ⟨V, hV⟩
-  have hVaff : IsAffine Va.val.toScheme := hV
-  have hVU : Va.val ≤ U.val := fun t ht => by
+  have hVaff : IsAffine Va.1.toScheme := hV
+  have hVU : Va.1 ≤ U.1 := fun t ht => by
     obtain ⟨z, _, rfl⟩ := hVW ht
     exact z.property
   let jv := X.homOfLE hVU
-  have hjι : jv ≫ U.val.ι = Va.val.ι := X.homOfLE_ι hVU
+  have hjι : jv ≫ U.1.ι = Va.1.ι := X.homOfLE_ι hVU
   have hjvO : Set.range jv ⊆ Set.range O.ι := by
     rintro _ ⟨z, rfl⟩
     obtain ⟨w, hw, hwz⟩ := hVW z.property
-    refine ⟨⟨w, hw⟩, U.val.ι.isOpenEmbedding.injective ?_⟩
-    change w.val = (jv z).val
+    refine ⟨⟨w, hw⟩, U.1.ι.isOpenEmbedding.injective ?_⟩
+    show w.val = (jv z).val
     rwa [show (jv z).val = z.val from X.homOfLE_apply hVU z]
   let kv := IsOpenImmersion.lift O.ι jv hjvO
   have hkO : kv ≫ O.ι = jv := IsOpenImmersion.lift_fac _ _ _
   have hkOI : IsOpenImmersion kv := by
     have hco : IsOpenImmersion (kv ≫ O.ι) := hkO.symm ▸ inferInstance
     exact IsOpenImmersion.of_comp kv O.ι
-  let b : Fin r → Γ(Va.val.toScheme, ⊤) := fun t => jv.appTop (a t)
+  let b : Fin r → Γ(Va.1.toScheme, ⊤) := fun t => jv.appTop (a t)
   set I := Scheme.IdealSheafData.ofIdealTop (Ideal.ofList (List.ofFn b)) with hI
   have hTj : T.comap jv = I := by
     rw [hT, hI, comap_ofIdealTop, Ideal.map_ofList, List.map_ofFn]
@@ -191,28 +190,28 @@ theorem exists_affineOpen_regularImmersion_of_isRegular_fiber (h063I : Statement
   have hregI : IsRegularImmersion I.subschemeι := by
     rw [← hTkO]
     exact isRegularImmersion_comap_of_isOpenImmersion (T.comap O.ι) kv hreg
-  have hflatO : Flat ((T.comap O.ι).subschemeι ≫ O.ι ≫ U.val.ι ≫ f) := hrel.1
-  have hflatI : Flat (I.subschemeι ≫ Va.val.ι ≫ f) := by
-    have hh := flat_comap_of_isOpenImmersion (T.comap O.ι) (O.ι ≫ U.val.ι ≫ f) kv
+  have hflatO : Flat ((T.comap O.ι).subschemeι ≫ O.ι ≫ U.1.ι ≫ f) := hrel.1
+  have hflatI : Flat (I.subschemeι ≫ Va.1.ι ≫ f) := by
+    have hh := flat_comap_of_isOpenImmersion (T.comap O.ι) (O.ι ≫ U.1.ι ≫ f) kv
     rw [hTkO] at hh
     simpa only [← Category.assoc, hkO, hjι] using hh
-  have hflatV : Flat (Va.val.ι ≫ f) := by
-    simpa only [← Category.assoc, hjι] using (inferInstance : Flat (jv ≫ U.val.ι ≫ f))
+  have hflatV : Flat (Va.1.ι ≫ f) := by
+    simpa only [← Category.assoc, hjι] using (inferInstance : Flat (jv ≫ U.1.ι ≫ f))
   have hlfpI : LocallyOfFinitePresentation I.subschemeι :=
     locallyOfFinitePresentation_subschemeι_ofIdealTop_ofList _
-  have hjz : jv (⟨x, hxV⟩ : Va.val.toScheme) = (⟨x, hxU⟩ : U.val.toScheme) :=
+  have hjz : jv (⟨x, hxV⟩ : Va.1.toScheme) = (⟨x, hxU⟩ : U.1.toScheme) :=
     Subtype.ext (X.homOfLE_apply hVU _)
-  have hgerm (t : Fin r) : (Va.val.ι.stalkMap (⟨x, hxV⟩ : Va.val.toScheme)).hom
-      ((show Va.val.ι (⟨x, hxV⟩ : Va.val.toScheme) = x by rfl).symm ▸ h t) =
-      Va.val.toScheme.presheaf.germ ⊤ (⟨x, hxV⟩ : Va.val.toScheme) (by trivial) (b t) :=
-    germ_comp_of_lift_of_eq U.val.ι jv Va.val.ι hjι ⟨x, hxV⟩ hjz rfl (h t) (a t) (ha t)
-  have hsupp : (⟨x, hxV⟩ : Va.val.toScheme) ∈ I.support := by
+  have hgerm (t : Fin r) : (Va.1.ι.stalkMap (⟨x, hxV⟩ : Va.1.toScheme)).hom
+      ((show Va.1.ι (⟨x, hxV⟩ : Va.1.toScheme) = x by rfl).symm ▸ h t) =
+      Va.1.toScheme.presheaf.germ ⊤ (⟨x, hxV⟩ : Va.1.toScheme) (by trivial) (b t) :=
+    germ_comp_of_lift_of_eq U.1.ι jv Va.1.ι hjι ⟨x, hxV⟩ hjz rfl (h t) (a t) (ha t)
+  have hsupp : (⟨x, hxV⟩ : Va.1.toScheme) ∈ I.support := by
     rw [← hTj, Scheme.IdealSheafData.support_comap]
-    change jv (⟨x, hxV⟩ : Va.val.toScheme) ∈ T.support
+    show jv (⟨x, hxV⟩ : Va.1.toScheme) ∈ T.support
     rwa [hjz]
   have hbc (S' : Scheme.{u}) (g : S' ⟶ S) :
-      IsRegularImmersion (pullback.snd I.subschemeι (pullback.fst (Va.val.ι ≫ f) g)) :=
-    isRegularImmersion_pullback_snd_of_isRelativeQuasiRegular (Va.val.ι ≫ f) I.subschemeι
+      IsRegularImmersion (pullback.snd I.subschemeι (pullback.fst (Va.1.ι ≫ f) g)) :=
+    isRegularImmersion_pullback_snd_of_isRelativeQuasiRegular (Va.1.ι ≫ f) I.subschemeι
       ⟨hflatI, isQuasiRegularImmersion_of_isRegularImmersion _ hregI⟩ g
   exact ⟨Va, hxV, b, hgerm, hsupp, hregI, hflatI, inferInstance, hbc⟩
 

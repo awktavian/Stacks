@@ -17,11 +17,10 @@ two copies of a finitely presented module decomposes as the direct sum of the tw
 images. This is Stacks 06V7, and it is proved here with the algebra carriers and the module
 values in universes independent of the base ring: the algebras are objects of
 `CommAlgCat.{max u v} A` and the values lie in `Type (max u v w)`, which is the universe
-discipline of `PresheafOfModules.{max u v w} (AdequateFunctor.algebraRingDiagram.{v} A)`.
+discipline of `AdequateFunctor.ModuleValuedFunctor.{max u v w, v} A`.
 
 `StacksFrontier.Algebra.Module.Adequate.Splitting` proves the same statements at the diagonal
-`PresheafOfModules.{u} (algebraRingDiagram.{u} A)`; that proof is left untouched, and nothing here
-depends on it.
+`ModuleValuedFunctor.{u, u} A`; that proof is left untouched, and nothing here depends on it.
 
 ## Main results
 
@@ -95,8 +94,7 @@ universe its construction as a quotient of a dual of `finiteFreeModule.{max u v 
 dictates; being finitely presented it is also realised on a carrier in `Type (max u v)`, and
 the comparison `L(B) ≃ₗ[B] Hom_A(M, B)` crosses that universe gap without loss. -/
 public lemma exists_linearRepresentation_smallCarrier_large {A : Type u} [CommRing A]
-    (L : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A))
-    (hL : IsLinearlyAdequate (𝟭 _) L) :
+    (L : ModuleValuedFunctor.{max u v w, v} A) (hL : IsLinearlyAdequate (𝟭 _) L) :
     ∃ (M : Type (max u v)) (_ : AddCommGroup M) (_ : Module A M),
       Module.FinitePresentation A M ∧
       ∃ e : ∀ B : CommAlgCat.{max u v} A, algebraValueLarge L B ≃ₗ[B] (M →ₗ[A] B),
@@ -127,7 +125,7 @@ whose kernel term has the two properties of Stacks 06V7 admits a section.
 Independent-universe form. -/
 public lemma exists_section_of_linearRepresentation_large {A : Type u} {M : Type v}
     [CommRing A] [AddCommGroup M] [Module A M] [Module.FinitePresentation A M]
-    {F E L : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A)}
+    {F E L : ModuleValuedFunctor.{max u v w, v} A}
     (i : F ⟶ E) (p : E ⟶ L) (hip : i ≫ p = 0)
     (hS : (ShortComplex.mk i p hip).ShortExact)
     (hflat : LaurentLarge.PreservesFlatBaseChange.{u, max u v, max u v w} A F)
@@ -239,7 +237,7 @@ flat base change and has a direct weight-one coproduct decomposition. Independen
 form of [Stacks, Tag 06V7]. -/
 public lemma exists_retraction_of_shortExact_of_baseChange_weightOne_large
     {A : Type u} [CommRing A]
-    {F E L : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A)}
+    {F E L : ModuleValuedFunctor.{max u v w, v} A}
     (i : F ⟶ E) (p : E ⟶ L) (hip : i ≫ p = 0)
     (hS : (ShortComplex.mk i p hip).ShortExact)
     (hflat : LaurentLarge.PreservesFlatBaseChange.{u, max u v, max u v w} A F)
@@ -266,7 +264,7 @@ adequate functor admits a retraction onto its kernel term. An adequate functor c
 flat base change by Stacks 06UW, and its weight-one part decomposes by Stacks 06UZ, which are
 the only two properties of the kernel term the splitting uses. -/
 public lemma exists_retraction_of_shortExact_large {A : Type u} [CommRing A]
-    {F E L : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A)}
+    {F E L : ModuleValuedFunctor.{max u v w, v} A}
     (i : F ⟶ E) (p : E ⟶ L) (hip : i ≫ p = 0)
     (hS : (ShortComplex.mk i p hip).ShortExact)
     (hF : IsAdequate (𝟭 _) F)

@@ -116,17 +116,17 @@ Stacks 04XB for `AlgebraicGeometry.Space.IsLocallyOfFiniteType`, the missing com
 `AlgebraicGeometry.Stack.IsQuasiCompact` and `AlgebraicGeometry.Stack.IsFiniteType`. -/
 abbrev IsLocallyOfFiniteType (f : 𝒳 ⟶ 𝒴) : Prop :=
   ∀ (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
+    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
     (_hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-    (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
+    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
           (CatFiberedInGroupoids.homFunctor f))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       Space.IsLocallyOfFiniteType B S hS
         (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)).hom
+          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom
 
 end Relative
 
@@ -287,29 +287,28 @@ theorem isSeparated_of_valuativeCriterionUniqueness (f : 𝒳 ⟶ 𝒴)
       B S hS f hqs.2 (fun D => (hu D).1) U y hy F hF ⟨e⟩,
     ⟨hlft U y hy F hF ⟨e⟩, hqs.1 U y hy F hF ⟨e⟩⟩, ?_⟩
   -- quasi-compactness of the base change, over the site of `U`
-  have hqcU : Space.IsQuasiCompact B U.left.obj U.left.property
-      (Space.toYonedaId B U.left.obj U.left.property F) :=
-    (Space.isQuasiCompact_relocalizeToYoneda_iff B U.left.obj S U.left.property hS U.hom F).mp
+  have hqcU : Space.IsQuasiCompact B U.left.1 U.left.2
+      (Space.toYonedaId B U.left.1 U.left.2 F) :=
+    (Space.isQuasiCompact_relocalizeToYoneda_iff B U.left.1 S U.left.2 hS U.hom F).mp
       ((prop_algebraicSpaceMap_iff B S hS (Space.quasiCompactProperty B S hS) U F hF).mp
         (hqs.1 U y hy F hF ⟨e⟩))
   -- the existence part of the valuative criterion for the base change, by Stacks 0CLN
-  have hexU : Space.ValuativeCriterion.Existence (Space.toYonedaId B U.left.obj
-      U.left.property F) :=
+  have hexU : Space.ValuativeCriterion.Existence (Space.toYonedaId B U.left.1 U.left.2 F) :=
     valuativeCriterionExistence_baseChange_point B S hS
       (AlgebraicStacks.relativeDiagonal B S hS f)
       (valuativeCriterionExistence_relativeDiagonal_of_uniqueness B S hS f hu) U y hy F e _
   -- universal closedness of the base change, by Stacks 03KA
-  have hucU : Space.UniversallyClosed B U.left.obj U.left.property
-      (Space.toYonedaId B U.left.obj U.left.property F) :=
+  have hucU : Space.UniversallyClosed B U.left.1 U.left.2
+      (Space.toYonedaId B U.left.1 U.left.2 F) :=
     Space.universallyClosed_of_isQuasiCompact_of_valuativeCriterion_existence hF
-      (isAlgebraicSpace_yoneda B U.left.obj U.left.property _) _ hqcU hexU
+      (isAlgebraicSpace_yoneda B U.left.1 U.left.2 _) _ hqcU hexU
   refine (prop_algebraicSpaceMap_iff B S hS (Space.universallyClosedProperty B S hS)
     U F hF).mpr ?_
-  change Space.UniversallyClosed B S hS (OverShriek.relocalizeToYoneda U.hom F)
-  rw [← relocalizeToYoneda_eq_map_toYonedaId B U.left.obj S U.left.property hS U.hom F]
+  show Space.UniversallyClosed B S hS (OverShriek.relocalizeToYoneda U.hom F)
+  rw [← relocalizeToYoneda_eq_map_toYonedaId B U.left.1 S U.left.2 hS U.hom F]
   exact (MorphismProperty.cancel_right_of_respectsIso (@Space.UniversallyClosed B S hS) _ _).2
-    ((Space.universallyClosed_relocalize_iff B U.left.obj U.left.property S hS U.hom hF
-      (isAlgebraicSpace_yoneda B U.left.obj U.left.property _) _).mpr hucU)
+    ((Space.universallyClosed_relocalize_iff B U.left.1 U.left.2 S hS U.hom hF
+      (isAlgebraicSpace_yoneda B U.left.1 U.left.2 _) _).mpr hucU)
 
 end AlgebraicStacks
 

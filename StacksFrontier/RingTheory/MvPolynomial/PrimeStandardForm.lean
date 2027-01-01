@@ -97,7 +97,7 @@ private lemma lt_up (vlt : ∀ i, v i < up) : ∀ l ∈ ofFn v, l < up := by
   grind
 
 /-- The exponents of Nagata's substitution: `i ↦ up ^ i`. -/
-local notation3 "r" => fun (i : Fin (n + 1)) ↦ up ^ i.val
+local notation3 "r" => fun (i : Fin (n + 1)) ↦ up ^ i.1
 
 /-- Nagata's substitution `X i ↦ X i + c • X 0 ^ r i` for `i ≠ 0`, fixing `X 0`. -/
 private noncomputable abbrev tilt1 (c : k) :
@@ -162,7 +162,7 @@ private lemma leadingCoeff_finSuccEquiv_tilt :
     have : ∀ j, ((finSuccEquiv k n) ((tilt1 f) 1 (X j))).leadingCoeff = 1 := fun j ↦ by
       by_cases h : j = 0
       · simp [h, finSuccEquiv_apply]
-      · simp only [MvPolynomial.aeval_X, ite_eq_right h, one_smul, map_add, map_pow]
+      · simp only [aeval_eq_bind₁, bind₁_X_right, ite_eq_right h, one_smul, map_add, map_pow]
         obtain ⟨i, rfl⟩ := Fin.exists_succ_eq.mpr h
         simp [finSuccEquiv_X_succ, finSuccEquiv_X_zero, add_comm]
     simp only [this, one_pow, Finset.prod_const_one, mul_one]
@@ -364,7 +364,7 @@ private lemma map_finSuccEquiv_span_X_image {k : Type*} [CommRing k] {m e : ℕ}
     Set.image_insert_eq, Set.image_insert_eq, Ideal.span_insert, sup_comm]
   congr 1
   · rw [← Set.image_comp, ← Set.image_comp, ← Set.image_comp]
-    congr 2
+    congr 1
     funext i
     simp [finSuccEquiv_X_succ]
   · rw [show ((finSuccEquiv k m).toAlgHom) (X 0) = (Polynomial.X : (MvPolynomial (Fin m) k)[X])

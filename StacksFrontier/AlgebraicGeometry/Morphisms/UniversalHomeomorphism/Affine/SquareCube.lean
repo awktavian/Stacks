@@ -85,7 +85,7 @@ private theorem exists_stalk_residue_representative
       (Scheme.Spec.obj (Opposite.op (CommRingCat.of C))).residue q (f.stalkMap q a) at h
     exact h.symm.trans hm
   rw [← IsLocalRing.residue_eq_zero_iff]
-  change (Scheme.Spec.obj (Opposite.op (CommRingCat.of C))).residue q
+  show (Scheme.Spec.obj (Opposite.op (CommRingCat.of C))).residue q
       (f.stalkMap q a) -
     (Scheme.Spec.obj (Opposite.op (CommRingCat.of C))).residue q
       ((Scheme.Spec.obj (Opposite.op (CommRingCat.of C))).presheaf.germ ⊤ q trivial
@@ -137,7 +137,7 @@ private theorem exists_localRingHom_sub_mem_maximalIdeal
       (Spec.germ_stalkMapIso_hom (R := CommRingCat.of C) q)
     simpa [iC, CommRingCat.hom_comp, RingHom.comp_apply, CommRingCat.hom_ofHom] using h
   have heq : eC d = g aLoc - algebraMap C (Localization.AtPrime q.asIdeal) c := by
-    change iC.hom.hom d = _
+    show iC.hom.hom d = _
     dsimp [d]
     rw [map_sub, hst, hgerm]
   exact ⟨aLoc, by rwa [← heq]⟩
@@ -195,7 +195,7 @@ private theorem support_localized_at_minimal_prime
   have hc : PrimeSpectrum.comap (algebraMap R Rₚ)
       (IsLocalRing.closedPoint Rₚ) = p := by
     ext x
-    change algebraMap R Rₚ x ∈ IsLocalRing.maximalIdeal Rₚ ↔ x ∈ p.asIdeal
+    show algebraMap R Rₚ x ∈ IsLocalRing.maximalIdeal Rₚ ↔ x ∈ p.asIdeal
     exact IsLocalization.AtPrime.to_map_mem_maximal_iff (S := Rₚ) p.asIdeal x
   ext q
   rw [IsBaseChange.support_eq_preimage_comap
@@ -203,11 +203,11 @@ private theorem support_localized_at_minimal_prime
   constructor
   · intro hq
     have hle : (PrimeSpectrum.comap (algebraMap R Rₚ) q).asIdeal ≤ p.asIdeal :=
-      (Ideal.comap_mono (IsLocalRing.le_maximalIdeal q.isPrime.ne_top)).trans
+      (Ideal.comap_mono (IsLocalRing.le_maximalIdeal q.2.ne_top)).trans
         (congrArg PrimeSpectrum.asIdeal hc).le
     exact PrimeSpectrum.localization_comap_injective Rₚ S ((hmin _ hq hle).trans hc.symm)
   · rintro rfl
-    change PrimeSpectrum.comap (algebraMap R Rₚ) (IsLocalRing.closedPoint Rₚ) ∈
+    show PrimeSpectrum.comap (algebraMap R Rₚ) (IsLocalRing.closedPoint Rₚ) ∈
       Module.support R M
     rwa [hc]
 
@@ -225,7 +225,7 @@ private theorem exists_pow_smul_eq_zero_of_support_singleton
       rw [Module.support_eq_zeroLocus]
       exact (PrimeSpectrum.mem_zeroLocus q ↑(Module.annihilator R M)).mpr hI.1
     have hqm : q = m := by simpa [hsupp] using hq
-    change x ∈ q.asIdeal
+    show x ∈ q.asIdeal
     rwa [hqm]
   obtain ⟨n, hn⟩ := Ideal.mem_radical_iff.mp hxrad
   exact ⟨n, Module.mem_annihilator.mp hn⟩
@@ -235,7 +235,7 @@ private theorem exists_mul_mem_range_of_algebraMap_mem_range
     (hz : algebraMap C (Localization (S.map (algebraMap A C))) z ∈ Set.range
       (IsLocalization.map (M := S) (S := Localization S) (T := S.map (algebraMap A C))
         (Localization (S.map (algebraMap A C))) (algebraMap A C) S.le_comap_map)) :
-    ∃ s : S, algebraMap A C s.val * z ∈ Set.range (algebraMap A C) := by
+    ∃ s : S, algebraMap A C s.1 * z ∈ Set.range (algebraMap A C) := by
   let R := Localization S
   let T := S.map (algebraMap A C)
   let D := Localization T
@@ -244,7 +244,7 @@ private theorem exists_mul_mem_range_of_algebraMap_mem_range
   change algebraMap C D z ∈ Set.range φ at hz
   obtain ⟨w, hw⟩ := hz
   obtain ⟨⟨a, t⟩, ht⟩ := IsLocalization.surj S w
-  have heq : algebraMap C D (z * algebraMap A C t.val) =
+  have heq : algebraMap C D (z * algebraMap A C t.1) =
       algebraMap C D (algebraMap A C a) := by
     have h := congrArg φ ht
     rw [map_mul, show φ w = algebraMap C D z from hw] at h
@@ -268,17 +268,17 @@ private theorem mul_algebraMap_eq_of_eq_mk'
     {A C : Type u} [CommRing A] [CommRing C] [Algebra A C] (S : Submonoid A)
     (x : Localization (S.map (algebraMap A C))) (y : C) (s : S)
     (hrep : x = IsLocalization.mk' (Localization (S.map (algebraMap A C))) y
-      ⟨algebraMap A C s.val, Submonoid.mem_map_of_mem (algebraMap A C) s.property⟩) :
-    x * algebraMap C (Localization (S.map (algebraMap A C))) (algebraMap A C s.val) =
+      ⟨algebraMap A C s.1, Submonoid.mem_map_of_mem (algebraMap A C) s.2⟩) :
+    x * algebraMap C (Localization (S.map (algebraMap A C))) (algebraMap A C s.1) =
       algebraMap C (Localization (S.map (algebraMap A C))) y := by
   simpa using (hrep.symm ▸ IsLocalization.mk'_spec (Localization (S.map (algebraMap A C))) y
-    ⟨algebraMap A C s.val, Submonoid.mem_map_of_mem (algebraMap A C) s.property⟩)
+    ⟨algebraMap A C s.1, Submonoid.mem_map_of_mem (algebraMap A C) s.2⟩)
 
 private theorem algebraMap_mul_pow_mem_range_of_eq_mk'
     {A C : Type u} [CommRing A] [CommRing C] [Algebra A C] (S : Submonoid A)
     (x : Localization (S.map (algebraMap A C))) (b y : C) (s : S) (k : ℕ)
     (hrep : x = IsLocalization.mk' (Localization (S.map (algebraMap A C))) y
-      ⟨algebraMap A C s.val, Submonoid.mem_map_of_mem (algebraMap A C) s.property⟩)
+      ⟨algebraMap A C s.1, Submonoid.mem_map_of_mem (algebraMap A C) s.2⟩)
     (hb : algebraMap C (Localization (S.map (algebraMap A C))) b * x ^ k ∈
       Set.range (IsLocalization.map (M := S) (S := Localization S)
         (T := S.map (algebraMap A C)) (Localization (S.map (algebraMap A C)))
@@ -293,15 +293,15 @@ private theorem algebraMap_mul_pow_mem_range_of_eq_mk'
   let φ : R →+* D := IsLocalization.map (M := S) (S := R) (T := T) D
     (algebraMap A C) S.le_comap_map
   have hspec := mul_algebraMap_eq_of_eq_mk' S x y s hrep
-  have hpow : x ^ k * algebraMap C D ((algebraMap A C s.val) ^ k) = algebraMap C D (y ^ k) := by
+  have hpow : x ^ k * algebraMap C D ((algebraMap A C s.1) ^ k) = algebraMap C D (y ^ k) := by
     simpa [mul_pow, map_pow] using congrArg (fun z : D => z ^ k) hspec
-  have hden : algebraMap C D ((algebraMap A C s.val) ^ k) ∈ Set.range φ := by
+  have hden : algebraMap C D ((algebraMap A C s.1) ^ k) ∈ Set.range φ := by
     rw [← map_pow]
     exact algebraMap_algebraMap_mem_range_map S _
   rcases hb with ⟨u, hu⟩
   rcases hden with ⟨v, hv⟩
   have heq : algebraMap C D (b * y ^ k) =
-      (algebraMap C D b * x ^ k) * algebraMap C D ((algebraMap A C s.val) ^ k) := by
+      (algebraMap C D b * x ^ k) * algebraMap C D ((algebraMap A C s.1) ^ k) := by
     rw [map_mul, ← hpow]
     ring
   exact ⟨u * v, by rw [map_mul, hu, hv, ← heq]⟩
@@ -310,15 +310,14 @@ private theorem mk'_eq_mk'_algebraMap_mul
     {A C : Type u} [CommRing A] [CommRing C] [Algebra A C] (S : Submonoid A) (y : C)
     (d s : S) :
     IsLocalization.mk' (Localization (S.map (algebraMap A C))) y
-        ⟨algebraMap A C s.val, Submonoid.mem_map_of_mem (algebraMap A C) s.property⟩ =
-      IsLocalization.mk' (Localization (S.map (algebraMap A C))) (algebraMap A C d.val * y)
-        ⟨algebraMap A C (d * s).val,
-            Submonoid.mem_map_of_mem (algebraMap A C) (d * s).property⟩ := by
+        ⟨algebraMap A C s.1, Submonoid.mem_map_of_mem (algebraMap A C) s.2⟩ =
+      IsLocalization.mk' (Localization (S.map (algebraMap A C))) (algebraMap A C d.1 * y)
+        ⟨algebraMap A C (d * s).1, Submonoid.mem_map_of_mem (algebraMap A C) (d * s).2⟩ := by
   calc
-    _ = IsLocalization.mk' (Localization (S.map (algebraMap A C))) (algebraMap A C d.val)
-          ⟨algebraMap A C d.val, Submonoid.mem_map_of_mem (algebraMap A C) d.property⟩ *
+    _ = IsLocalization.mk' (Localization (S.map (algebraMap A C))) (algebraMap A C d.1)
+          ⟨algebraMap A C d.1, Submonoid.mem_map_of_mem (algebraMap A C) d.2⟩ *
         IsLocalization.mk' (Localization (S.map (algebraMap A C))) y
-          ⟨algebraMap A C s.val, Submonoid.mem_map_of_mem (algebraMap A C) s.property⟩ := by
+          ⟨algebraMap A C s.1, Submonoid.mem_map_of_mem (algebraMap A C) s.2⟩ := by
       simp
     _ = _ := by
       rw [← IsLocalization.mk'_mul]
@@ -331,7 +330,7 @@ private theorem exists_numerator_not_mem_of_localization_ringHom_with_representa
     (S : Submonoid A) (b : Fin 2 → C)
     (x : Localization (S.map (algebraMap A C))) (y₀ : C) (s₀ : S)
     (hrep : x = IsLocalization.mk' (Localization (S.map (algebraMap A C))) y₀
-      ⟨algebraMap A C s₀.val, Submonoid.mem_map_of_mem (algebraMap A C) s₀.property⟩)
+      ⟨algebraMap A C s₀.1, Submonoid.mem_map_of_mem (algebraMap A C) s₀.2⟩)
     (hx : x ∉ Set.range
       (IsLocalization.map (M := S) (S := Localization S)
         (T := S.map (algebraMap A C)) (Localization (S.map (algebraMap A C)))
@@ -343,7 +342,7 @@ private theorem exists_numerator_not_mem_of_localization_ringHom_with_representa
           (algebraMap A C) S.le_comap_map)) :
     ∃ (s₁ : S) (y : C) (c : A),
       x = IsLocalization.mk' (Localization (S.map (algebraMap A C))) y
-        ⟨algebraMap A C s₁.val, Submonoid.mem_map_of_mem (algebraMap A C) s₁.property⟩ ∧
+        ⟨algebraMap A C s₁.1, Submonoid.mem_map_of_mem (algebraMap A C) s₁.2⟩ ∧
       y = algebraMap A C c * y₀ ∧ y ∉ Set.range (algebraMap A C) ∧
       ∀ i : Fin 2, b i * y ^ (i.val + 1) ∈ Set.range (algebraMap A C) := by
   let R := Localization S
@@ -352,10 +351,10 @@ private theorem exists_numerator_not_mem_of_localization_ringHom_with_representa
   let φ : R →+* D := IsLocalization.map (M := S) (S := R) (T := T) D
     (algebraMap A C) S.le_comap_map
   let den (s : S) : T :=
-    ⟨algebraMap A C s.val, Submonoid.mem_map_of_mem (algebraMap A C) s.property⟩
+    ⟨algebraMap A C s.1, Submonoid.mem_map_of_mem (algebraMap A C) s.2⟩
   have hfin (F : Finset (Fin 2)) :
       ∃ (s : S) (y : C) (c : S), x = IsLocalization.mk' D y (den s) ∧
-        y = algebraMap A C c.val * y₀ ∧
+        y = algebraMap A C c.1 * y₀ ∧
         ∀ i ∈ F, b i * y ^ (i.val + 1) ∈ Set.range (algebraMap A C) := by
     induction F using Finset.induction_on with
     | empty =>
@@ -365,7 +364,7 @@ private theorem exists_numerator_not_mem_of_localization_ringHom_with_representa
         let k := i.val + 1
         have hz := algebraMap_mul_pow_mem_range_of_eq_mk' S x (b i) y s k hrep' (hbx i)
         obtain ⟨d, hd⟩ := exists_mul_mem_range_of_algebraMap_mem_range S (b i * y ^ k) hz
-        refine ⟨d * s, algebraMap A C d.val * y, d * c₀, ?_, ?_, ?_⟩
+        refine ⟨d * s, algebraMap A C d.1 * y, d * c₀, ?_, ?_, ?_⟩
         · exact hrep'.trans (mk'_eq_mk'_algebraMap_mul S y d s)
         · rw [hfac, Submonoid.coe_mul, map_mul]
           ring
@@ -373,11 +372,11 @@ private theorem exists_numerator_not_mem_of_localization_ringHom_with_representa
           rcases Finset.mem_insert.mp hj with hji | hj
           · subst j
             rcases hd with ⟨a, ha⟩
-            refine ⟨d.val ^ i.val * a, ?_⟩
+            refine ⟨d.1 ^ i.val * a, ?_⟩
             rw [map_mul, map_pow, ha]
             simp [k, pow_succ, mul_pow, mul_assoc, mul_comm, mul_left_comm]
           · rcases hprev j hj with ⟨a, ha⟩
-            refine ⟨d.val ^ (j.val + 1) * a, ?_⟩
+            refine ⟨d.1 ^ (j.val + 1) * a, ?_⟩
             rw [map_mul, map_pow, ha]
             simp [mul_pow, mul_assoc, mul_comm]
   obtain ⟨s₁, y, c₀, hrep', hfac, hycond⟩ := hfin Finset.univ
@@ -388,7 +387,7 @@ private theorem exists_numerator_not_mem_of_localization_ringHom_with_representa
     rcases hy with ⟨a, rfl⟩
     refine ⟨IsLocalization.mk' R a s₁, ?_⟩
     rw [IsLocalization.map_mk']
-  refine ⟨s₁, y, c₀.val, ?_, hfac, hyNot, fun i => hycond i (Finset.mem_univ i)⟩
+  refine ⟨s₁, y, c₀.1, ?_, hfac, hyNot, fun i => hycond i (Finset.mem_univ i)⟩
   simpa [den] using hrep'
 
 /-- An ideal that annihilates a module kills every multiple of its image. If
@@ -444,14 +443,14 @@ private lemma exists_localizedCokernel_map
   let fC : C →ₗ[A] D := (IsScalarTower.toAlgHom A C D).toLinearMap
   have : IsLocalizedModule S fC := by
     rw [isLocalizedModule_iff_isLocalization]
-    change IsLocalization (S.map (algebraMap A C)) D
+    show IsLocalization (S.map (algebraMap A C)) D
     infer_instance
   let π : C →ₗ[A] (C ⧸ (Algebra.linearMap A C).range) :=
     Submodule.mkQ ((Algebra.linearMap A C).range)
   let ψ₀ := IsLocalizedModule.map S fC fM π
   let ψ := ψ₀.extendScalarsOfIsLocalization S R
   refine ⟨ψ, fun d => ?_, fun z => ?_⟩
-  · change ψ (fC d) = fM (π d)
+  · show ψ (fC d) = fM (π d)
     rw [show fC d = IsLocalizedModule.mk' fC d 1 from
       (IsLocalizedModule.mk'_one S fC d).symm]
     simp [ψ, ψ₀]
@@ -464,7 +463,7 @@ private lemma exists_localizedCokernel_map
     have hψI₀comp : ψI₀ ∘ₗ gA =
         (Algebra.linearMap R D).restrictScalars A ∘ₗ gA := by
       refine LinearMap.ext fun a => ?_
-      change ψI₀ (gA a) = Algebra.linearMap R D (gA a)
+      show ψI₀ (gA a) = Algebra.linearMap R D (gA a)
       rw [IsLocalizedModule.map_apply]
       calc
         fC (ι a) = algebraMap C D (algebraMap A C a) := rfl
@@ -473,7 +472,7 @@ private lemma exists_localizedCokernel_map
     have hψI₀ : ψI₀ = (Algebra.linearMap R D).restrictScalars A :=
       IsLocalizedModule.ext S gA (fun x => IsLocalizedModule.map_units fC x) hψI₀comp
     have hψI : ψI = Algebra.linearMap R D := by
-      change ψI₀.extendScalarsOfIsLocalization S R = Algebra.linearMap R D
+      show ψI₀.extendScalarsOfIsLocalization S R = Algebra.linearMap R D
       rw [hψI₀]
       rfl
     have hkerπ : π.ker = ι.range := Submodule.ker_mkQ _
@@ -510,7 +509,7 @@ private lemma exists_pow_apply_eq_zero_of_pow_mem_map_maximalIdeal
       Submodule.span D (algebraMap R D '' (↑(IsLocalRing.maximalIdeal R) : Set R)) := hw
   obtain ⟨g, t, ht, -, hsum⟩ := Submodule.mem_span_iff_exists_finset_subset.mp hspan
   have hpre (d : {x : D // x ∈ t}) :
-      ∃ x : R, x ∈ IsLocalRing.maximalIdeal R ∧ algebraMap R D x = d.val := ht d.property
+      ∃ x : R, x ∈ IsLocalRing.maximalIdeal R ∧ algebraMap R D x = d.1 := ht d.2
   choose coeff hcoeff hcoeffMap using hpre
   let J : Ideal R := Ideal.span (Set.range coeff)
   have hJrad : J ≤ (Module.annihilator R M).radical := by
@@ -547,12 +546,12 @@ private lemma exists_sq_cube_mem_of_subalgebra
     (hyNot : y ∉ Set.range (algebraMap A C)) (hy2 : y ^ 2 ∈ Set.range (algebraMap A C))
     (hy3 : y ^ 3 ∈ Set.range (algebraMap A C)) :
     ∃ b : B, b ∉ A ∧ b ^ 2 ∈ A ∧ b ^ 3 ∈ A := by
-  have hmem {n : ℕ} (hn : y ^ n ∈ Set.range (algebraMap A C)) : y.val ^ n ∈ A := by
+  have hmem {n : ℕ} (hn : y ^ n ∈ Set.range (algebraMap A C)) : y.1 ^ n ∈ A := by
     obtain ⟨a, ha⟩ := hn
-    have hv : algebraMap A B a = y.val ^ n := by
-      simpa using congrArg (fun z : C => z.val) ha
+    have hv : algebraMap A B a = y.1 ^ n := by
+      simpa using congrArg (fun z : C => z.1) ha
     exact hv ▸ a.property
-  exact ⟨y.val, fun hb => hyNot ⟨⟨y.val, hb⟩, Subtype.ext rfl⟩, hmem hy2, hmem hy3⟩
+  exact ⟨y.1, fun hb => hyNot ⟨⟨y.1, hb⟩, Subtype.ext rfl⟩, hmem hy2, hmem hy3⟩
 
 /-- The denominator-clearing half of Tag 0CNB. An element of the localization of an
 intermediate algebra `C` which lies outside the localized subring, but whose square and cube
@@ -580,15 +579,14 @@ private lemma exists_sq_cube_mem_of_localization_witness
   obtain ⟨y₀, t, hrep⟩ := IsLocalization.exists_mk'_eq T x
   obtain ⟨s, hs, hst⟩ := t.property
   let s₀ : S := ⟨s, hs⟩
-  have hden : (⟨algebraMap A C s₀,
-      Submonoid.mem_map_of_mem (algebraMap A C) s₀.property⟩ : T) = t :=
+  have hden : (⟨algebraMap A C s₀, Submonoid.mem_map_of_mem (algebraMap A C) s₀.2⟩ : T) = t :=
     Subtype.ext (by simpa [s₀] using hst)
   have hrep₀ : x = IsLocalization.mk' D y₀
-      ⟨algebraMap A C s₀, Submonoid.mem_map_of_mem (algebraMap A C) s₀.property⟩ := by
+      ⟨algebraMap A C s₀, Submonoid.mem_map_of_mem (algebraMap A C) s₀.2⟩ := by
     rw [hden]
     exact hrep.symm
   have hspec := mul_algebraMap_eq_of_eq_mk' S x y₀ s₀ hrep₀
-  have hsD := algebraMap_algebraMap_mem_range_map (C := C) S s₀.val
+  have hsD := algebraMap_algebraMap_mem_range_map (C := C) S s₀.1
   have hxNot' : x ∉ Set.range φ := by
     simpa using hxNot
   have hbx : ∀ i : Fin 2, algebraMap C D y₀ * x ^ (i.val + 1) ∈ Set.range φ := by
@@ -641,12 +639,12 @@ private lemma exists_minimal_mem_support {R M : Type u} [CommRing R] [AddCommGro
     ∃ p : PrimeSpectrum R, p ∈ Module.support R M ∧
       ∀ r, r ∈ Module.support R M → r.asIdeal ≤ p.asIdeal → r = p := by
   obtain ⟨p', hp'⟩ : (Module.support R M).Nonempty :=
-    Set.ne_empty_iff_nonempty.mp fun he => hM (Module.support_eq_empty_iff.mp he)
+    Set.nonempty_iff_ne_empty.mpr fun he => hM (Module.support_eq_empty_iff.mp he)
   obtain ⟨pI, hpI, -⟩ :=
     Ideal.exists_minimalPrimes_le (Module.mem_support_iff_of_finite.mp hp')
   refine ⟨⟨pI, hpI.isPrime⟩, Module.mem_support_iff_of_finite.mpr hpI.1.2, fun r hr hrp => ?_⟩
   exact PrimeSpectrum.ext
-    (le_antisymm hrp (hpI.2 ⟨r.isPrime, Module.mem_support_iff_of_finite.mp hr⟩ hrp))
+    (le_antisymm hrp (hpI.2 ⟨r.2, Module.mem_support_iff_of_finite.mp hr⟩ hrp))
 
 private lemma eq_map_of_map_le_of_comap_injective
     {A C : Type u} [CommRing A] [CommRing C] [Algebra A C]
@@ -673,7 +671,7 @@ private lemma eq_map_of_map_le_of_comap_injective
     by_contra hxp
     refine Set.disjoint_left.mp hdisj
       (Submonoid.mem_map_of_mem _ (Ideal.mem_primeCompl_iff.mpr hxp)) ?_
-    change algebraMap C D (algebraMap A C x) ∈ I
+    show algebraMap C D (algebraMap A C x) ∈ I
     rw [← hcomp x]
     exact hx
   have hrA : rA = p :=
@@ -682,11 +680,11 @@ private lemma eq_map_of_map_le_of_comap_injective
     apply hinj
     have hc : PrimeSpectrum.comap (algebraMap A C) rC = rA := by
       ext x
-      change algebraMap C D (algebraMap A C x) ∈ I ↔ algebraMap A D x ∈ I
+      show algebraMap C D (algebraMap A C x) ∈ I ↔ algebraMap A D x ∈ I
       rw [← hcomp x]
     rw [hc, hrA, hq]
   rw [← IsLocalization.map_under T D I]
-  change Ideal.map (algebraMap C D) rC.asIdeal = Ideal.map (algebraMap C D) q.asIdeal
+  show Ideal.map (algebraMap C D) rC.asIdeal = Ideal.map (algebraMap C D) q.asIdeal
   rw [hrC]
 
 private lemma exists_sq_cube_mem_of_mem_radical
@@ -745,7 +743,7 @@ private lemma exists_sq_cube_mem_of_finite_subalgebra
     (Scheme.Spec.map (CommRingCat.ofHom (algebraMap A C)).op)
   obtain ⟨q, hq⟩ := hhomeo.surjective p
   change PrimeSpectrum.comap (algebraMap A C) q = p at hq
-  have : q.asIdeal.IsPrime := q.isPrime
+  have : q.asIdeal.IsPrime := q.2
   obtain ⟨m, hm⟩ := Module.mem_support_iff'.mp hp
   obtain ⟨c, rfl⟩ := Submodule.Quotient.mk_surjective ((Algebra.linearMap A C).range) m
   obtain ⟨s, a, hs, hy⟩ := exists_numerator_mem_prime_of_residueFieldMap_isIso q (hres q) c
@@ -759,8 +757,8 @@ private lemma exists_sq_cube_mem_of_finite_subalgebra
     have haa : Submodule.mkQ (Algebra.linearMap A C).range (algebraMap A C a) = 0 :=
       (Submodule.Quotient.mk_eq_zero _).2 ⟨a, rfl⟩
     rw [map_sub, haa, sub_zero, ← Algebra.smul_def, map_smul, Submodule.mkQ_apply] at ht
-    exact hm (t.val * s) (Ideal.mem_primeCompl_iff.mp (p.asIdeal.primeCompl.mul_mem t.property
-      (Ideal.mem_primeCompl_iff.mpr (hq ▸ hs)))) ((mul_smul t.val s _).trans ht)
+    exact hm (t.1 * s) (Ideal.mem_primeCompl_iff.mp (p.asIdeal.primeCompl.mul_mem t.2
+      (Ideal.mem_primeCompl_iff.mpr (hq ▸ hs)))) ((mul_smul t.1 s _).trans ht)
 
 /-- A proper subring extension which is a universal homeomorphism on spectra
 and induces isomorphisms on residue fields contains an element outside the
@@ -776,7 +774,7 @@ theorem exists_not_mem_and_sq_mem_and_cube_mem_of_universalHomeomorphism_of_resi
     ∃ b : B, b ∉ A ∧ b ^ 2 ∈ A ∧ b ^ 3 ∈ A := by
   have : UniversalHomeomorphism
       (Scheme.Spec.map (CommRingCat.ofHom (algebraMap A B)).op) := by
-    change UniversalHomeomorphism (Scheme.Spec.map (CommRingCat.ofHom A.subtype).op)
+    show UniversalHomeomorphism (Scheme.Spec.map (CommRingCat.ofHom A.subtype).op)
     infer_instance
   have : Algebra.IsIntegral A B := universalHomeomorphism_algebra_isIntegral
   obtain ⟨b, hb⟩ : ∃ b : B, b ∉ A := by

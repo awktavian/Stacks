@@ -52,70 +52,70 @@ namespace Stacks.Topologies.Etale
 `V ⊆ S` and a *surjective* étale morphism `U ⟶ V` of affine schemes factoring through `f`. -/
 private lemma exists_affine_etale_neighborhood
     {S X : Scheme.{u}} {s : S} (f : X ⟶ S) [Etale f] (x : X) (hx : f x = s) :
-    ∃ (V : S.affineOpens) (_ : s ∈ V.val)
-      (U : Scheme.{u}) (_ : IsAffine U) (q : U ⟶ V.val.toScheme)
+    ∃ (V : S.affineOpens) (_ : s ∈ V.1)
+      (U : Scheme.{u}) (_ : IsAffine U) (q : U ⟶ V.1.toScheme)
       (_ : Etale q) (_ : Surjective q) (g : U ⟶ X),
-        g ≫ f = q ≫ V.val.ι := by
+        g ≫ f = q ≫ V.1.ι := by
   classical
   obtain ⟨_, ⟨V₀, hV₀, rfl⟩, hs₀, -⟩ :=
     S.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ s) isOpen_univ
   let V₀ : S.affineOpens := ⟨V₀, hV₀⟩
-  let P : X.Opens := f ⁻¹ᵁ V₀.val
+  let P : X.Opens := f ⁻¹ᵁ V₀.1
   have hxP : x ∈ P := by
-    change f x ∈ V₀.val
+    show f x ∈ V₀.1
     rwa [hx]
   let xP : P.toScheme := ⟨x, hxP⟩
   obtain ⟨_, ⟨U₀, hU₀, rfl⟩, hxU₀, -⟩ :=
     P.toScheme.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ xP) isOpen_univ
   let U₀ : P.toScheme.affineOpens := ⟨U₀, hU₀⟩
-  let f₀ := f.resLE V₀.val P le_rfl
-  let f₁ : U₀.val.toScheme ⟶ V₀.val.toScheme := U₀.val.ι ≫ f₀
-  let b₀ : V₀.val.toScheme := ⟨s, hs₀⟩
-  let a₀ : U₀.val.toScheme := ⟨xP, hxU₀⟩
-  have : IsAffine U₀.val.toScheme := U₀.property
-  have : IsAffine V₀.val.toScheme := V₀.property
+  let f₀ := f.resLE V₀.1 P le_rfl
+  let f₁ : U₀.1.toScheme ⟶ V₀.1.toScheme := U₀.1.ι ≫ f₀
+  let b₀ : V₀.1.toScheme := ⟨s, hs₀⟩
+  let a₀ : U₀.1.toScheme := ⟨xP, hxU₀⟩
+  have : IsAffine U₀.1.toScheme := U₀.2
+  have : IsAffine V₀.1.toScheme := V₀.2
   have hf₁a₀ : f₁ a₀ = b₀ := by
     apply Subtype.ext
-    change (f₀ xP).val = s
+    show (f₀ xP).1 = s
     rwa [Scheme.Hom.coe_resLE_apply]
   have hopen : IsOpen (Set.range f₁) := by
     simpa only [Set.image_univ] using Scheme.Hom.isOpenMap f₁ _ isOpen_univ
   have hb₀ : b₀ ∈ Set.range f₁ := ⟨a₀, hf₁a₀⟩
-  let O : V₀.val.toScheme.Opens := ⟨Set.range f₁, hopen⟩
-  obtain ⟨r, hrO, hrb₀⟩ := (isAffineOpen_top V₀.val.toScheme).exists_basicOpen_le
+  let O : V₀.1.toScheme.Opens := ⟨Set.range f₁, hopen⟩
+  obtain ⟨r, hrO, hrb₀⟩ := (isAffineOpen_top V₀.1.toScheme).exists_basicOpen_le
     (V := O) ⟨b₀, hb₀⟩ (by trivial)
-  let B₁ : V₀.val.toScheme.Opens := V₀.val.toScheme.basicOpen r
-  let U₁ : U₀.val.toScheme.Opens := U₀.val.toScheme.basicOpen (f₁.appTop r)
+  let B₁ : V₀.1.toScheme.Opens := V₀.1.toScheme.basicOpen r
+  let U₁ : U₀.1.toScheme.Opens := U₀.1.toScheme.basicOpen (f₁.appTop r)
   have hpre : f₁ ⁻¹ᵁ B₁ = U₁ := Scheme.Hom.preimage_basicOpen_top f₁ r
-  have hB₁ : IsAffineOpen B₁ := (isAffineOpen_top V₀.val.toScheme).basicOpen r
-  let V : S.affineOpens := ⟨V₀.val.ι ''ᵁ B₁, hB₁.image_of_isOpenImmersion V₀.val.ι⟩
-  have hs : s ∈ V.val := ⟨b₀, (by simpa using hrb₀), rfl⟩
-  let inc : B₁.toScheme ⟶ S := B₁.ι ≫ V₀.val.ι
-  let e : B₁.toScheme ≅ V.val.toScheme :=
-    IsOpenImmersion.isoOfRangeEq inc V.val.ι (by simp [inc, V, Set.range_comp])
+  have hB₁ : IsAffineOpen B₁ := (isAffineOpen_top V₀.1.toScheme).basicOpen r
+  let V : S.affineOpens := ⟨V₀.1.ι ''ᵁ B₁, hB₁.image_of_isOpenImmersion V₀.1.ι⟩
+  have hs : s ∈ V.1 := ⟨b₀, (by simpa using hrb₀), rfl⟩
+  let inc : B₁.toScheme ⟶ S := B₁.ι ≫ V₀.1.ι
+  let e : B₁.toScheme ≅ V.1.toScheme :=
+    IsOpenImmersion.isoOfRangeEq inc V.1.ι (by simp [inc, V, Set.range_comp])
   let f₂ : U₁.toScheme ⟶ B₁.toScheme := f₁.resLE B₁ U₁ (by rw [hpre])
   have hf₂ : Surjective f₂ := by
     refine ⟨fun z ↦ ?_⟩
-    obtain ⟨a, ha⟩ : (z.val : V₀.val.toScheme) ∈ Set.range f₁ := hrO z.property
+    obtain ⟨a, ha⟩ : (z.1 : V₀.1.toScheme) ∈ Set.range f₁ := hrO z.2
     have haU : a ∈ U₁ := by
       rw [← hpre]
-      change f₁ a ∈ B₁
-      simpa [ha] using z.property
+      show f₁ a ∈ B₁
+      simpa [ha] using z.2
     refine ⟨⟨a, haU⟩, Subtype.ext ?_⟩
     simpa [f₂, Scheme.Hom.coe_resLE_apply] using ha
-  have hfactor : (U₁.ι ≫ U₀.val.ι ≫ P.ι) ≫ f = (f₂ ≫ e.hom) ≫ V.val.ι := by
-    have hleft : (U₁.ι ≫ U₀.val.ι ≫ P.ι) ≫ f = U₁.ι ≫ f₁ ≫ V₀.val.ι := by
+  have hfactor : (U₁.ι ≫ U₀.1.ι ≫ P.ι) ≫ f = (f₂ ≫ e.hom) ≫ V.1.ι := by
+    have hleft : (U₁.ι ≫ U₀.1.ι ≫ P.ι) ≫ f = U₁.ι ≫ f₁ ≫ V₀.1.ι := by
       simp [f₁, f₀, Scheme.Hom.resLE_comp_ι, Category.assoc]
     have hrestrict : f₂ ≫ B₁.ι = U₁.ι ≫ f₁ := by simp [f₂, Scheme.Hom.resLE_comp_ι]
-    have hefac : e.hom ≫ V.val.ι = B₁.ι ≫ V₀.val.ι :=
-      IsOpenImmersion.isoOfRangeEq_hom_fac inc V.val.ι (by simp [inc, V, Set.range_comp])
+    have hefac : e.hom ≫ V.1.ι = B₁.ι ≫ V₀.1.ι :=
+      IsOpenImmersion.isoOfRangeEq_hom_fac inc V.1.ι (by simp [inc, V, Set.range_comp])
     calc
-      (U₁.ι ≫ U₀.val.ι ≫ P.ι) ≫ f = U₁.ι ≫ f₁ ≫ V₀.val.ι := hleft
-      _ = f₂ ≫ e.hom ≫ V.val.ι := by
+      (U₁.ι ≫ U₀.1.ι ≫ P.ι) ≫ f = U₁.ι ≫ f₁ ≫ V₀.1.ι := hleft
+      _ = f₂ ≫ e.hom ≫ V.1.ι := by
         rw [← Category.assoc, ← hrestrict, Category.assoc, ← hefac]
-      _ = (f₂ ≫ e.hom) ≫ V.val.ι := by rw [Category.assoc]
+      _ = (f₂ ≫ e.hom) ≫ V.1.ι := by rw [Category.assoc]
   exact ⟨V, hs, U₁.toScheme, (by dsimp only [U₁]; infer_instance), f₂ ≫ e.hom,
-    inferInstance, inferInstance, U₁.ι ≫ U₀.val.ι ≫ P.ι, hfactor⟩
+    inferInstance, inferInstance, U₁.ι ≫ U₀.1.ι ≫ P.ι, hfactor⟩
 
 /-- The local data produced around a point `s` of `S` by [Stacks, Tag 02LH]: an affine open
 neighbourhood `V` of `s`, a surjective finite locally free `W ⟶ V`, an open covering of `W`,
@@ -124,11 +124,11 @@ private structure LocalRefinementAt {S : Scheme.{u}} (E : PreZeroHypercover.{w} 
   /-- An affine open neighbourhood of `s` in `S`. -/
   V : S.affineOpens
   /-- The neighbourhood contains `s`. -/
-  contains : s ∈ V.val
+  contains : s ∈ V.1
   /-- A scheme finite locally free over `V`. -/
   W : Scheme.{u}
   /-- The finite locally free morphism to `V`. -/
-  p : W ⟶ V.val.toScheme
+  p : W ⟶ V.1.toScheme
   /-- `p` is finite locally free. -/
   finiteLocallyFree : Stacks.Morphisms.IsFiniteLocallyFree p
   /-- `p` is surjective. -/
@@ -140,7 +140,7 @@ private structure LocalRefinementAt {S : Scheme.{u}} (E : PreZeroHypercover.{w} 
   /-- The factorizations through that member. -/
   lift : ∀ k, U.X k ⟶ E.X i
   /-- The factorizations commute with the structure morphisms. -/
-  comm : ∀ k, U.f k ≫ p ≫ V.val.ι = lift k ≫ E.f i
+  comm : ∀ k, U.f k ≫ p ≫ V.1.ι = lift k ≫ E.f i
 
 private lemma localRefinementAt_nonempty {S : Scheme.{u}} (E : PreZeroHypercover.{w} S)
     (hE : E.presieve₀ ∈ Scheme.etalePrecoverage S) (s : S) :
@@ -151,11 +151,11 @@ private lemma localRefinementAt_nonempty {S : Scheme.{u}} (E : PreZeroHypercover
   have : Etale (E.f i) := hdata.2 i
   obtain ⟨V, hs, U, hU, q, hq, hqsurj, g, hfactor⟩ :=
     exists_affine_etale_neighborhood (E.f i) x hx
-  have : IsAffine V.val.toScheme := V.property
+  have : IsAffine V.1.toScheme := V.2
   obtain ⟨T, p, hflf, hpsurj, 𝒯, -, g', hlift⟩ :=
     exists_isFiniteLocallyFree_surjective_finite_openCover_lift q
   exact ⟨⟨V, hs, T, p, hflf, hpsurj, 𝒯, i, fun k ↦ g' k ≫ g, fun k ↦ by
-    simpa only [Category.assoc, hfactor] using congrArg (fun h ↦ h ≫ V.val.ι) (hlift k)⟩⟩
+    simpa only [Category.assoc, hfactor] using congrArg (fun h ↦ h ≫ V.1.ι) (hlift k)⟩⟩
 
 private noncomputable def localRefinementAt {S : Scheme.{u}} (E : PreZeroHypercover.{w} S)
     (hE : E.presieve₀ ∈ Scheme.etalePrecoverage S) (s : S) : LocalRefinementAt E s :=
@@ -178,8 +178,8 @@ theorem exists_zariski_finiteLocallyFree_refinement {S : Scheme.{u}}
   let D := localRefinementAt E hE
   let V : S.OpenCover.{u} :=
     { I₀ := S
-      X := fun s ↦ (D s).V.val.toScheme
-      f := fun s ↦ (D s).V.val.ι
+      X := fun s ↦ (D s).V.1.toScheme
+      f := fun s ↦ (D s).V.1.ι
       mem₀ := by
         rw [Scheme.presieve₀_mem_precoverage_iff]
         exact ⟨fun s ↦ ⟨s, ⟨s, (D s).contains⟩, rfl⟩, fun s ↦ inferInstance⟩ }
@@ -188,7 +188,7 @@ theorem exists_zariski_finiteLocallyFree_refinement {S : Scheme.{u}}
     ⟨{ s₀ := fun k ↦ (D k.1).i
        h₀ := fun k ↦ (D k.1).lift k.2
        w₀ := fun k ↦ ?_ }⟩⟩
-  change (D k.1).lift k.2 ≫ E.f (D k.1).i = ((D k.1).U.f k.2 ≫ (D k.1).p) ≫ V.f k.1
+  show (D k.1).lift k.2 ≫ E.f (D k.1).i = ((D k.1).U.f k.2 ≫ (D k.1).p) ≫ V.f k.1
   simpa [Category.assoc] using ((D k.1).comm k.2).symm
 
 end Stacks.Topologies.Etale

@@ -59,9 +59,9 @@ theorem isMRegular_add_nat (k : Type u) [Field k] (n : ℕ)
 @[sga "6 XIII 1.3" "Descent step"]
 theorem isGeneratedByGlobalSections_projectiveTwist_of_isMRegular_succ_field (k : Type u)
     [Field k] (n : ℕ) (F : (projectiveSpaceOverRing n (.of k)).Modules) [F.IsCoherent] (m : ℤ)
-    (hgg : (projectiveTwist n F (m + 1)).IsGeneratedByGlobalSections)
+    (hgg : SheafOfModules.IsGeneratedByGlobalSections (projectiveTwist n F (m + 1)))
     (hF : IsMRegular k n F m) :
-    (projectiveTwist n F m).IsGeneratedByGlobalSections :=
+    SheafOfModules.IsGeneratedByGlobalSections (projectiveTwist n F m) :=
   isGeneratedByGlobalSections_projectiveTwist_of_span_mulSections k n F inferInstance m hgg
     (span_mulSections_eq_top_of_isMRegular_field k n F m hF)
 
@@ -71,10 +71,10 @@ globally generated then so is `ℱ(m)`. -/
 private theorem isGeneratedByGlobalSections_of_le (k : Type u) [Field k] (n : ℕ)
     (F : (projectiveSpaceOverRing n (.of k)).Modules) [F.IsCoherent] {m : ℤ}
     (hF : IsMRegular k n F m) {a : ℤ} (hma : m ≤ a) :
-    (projectiveTwist n F a).IsGeneratedByGlobalSections →
-      (projectiveTwist n F m).IsGeneratedByGlobalSections :=
-  Int.leInduction (motive := fun a _ => (projectiveTwist n F a).IsGeneratedByGlobalSections →
-      (projectiveTwist n F m).IsGeneratedByGlobalSections)
+    SheafOfModules.IsGeneratedByGlobalSections (projectiveTwist n F a) →
+      SheafOfModules.IsGeneratedByGlobalSections (projectiveTwist n F m) :=
+  Int.leInduction (motive := fun a _ => SheafOfModules.IsGeneratedByGlobalSections
+      (projectiveTwist n F a) → SheafOfModules.IsGeneratedByGlobalSections (projectiveTwist n F m))
     id (fun a ha ih h => ih
       (isGeneratedByGlobalSections_projectiveTwist_of_isMRegular_succ_field k n F a h
         (isMRegular_of_le k n F hF ha))) a hma
@@ -97,7 +97,7 @@ Globally generated is `SheafOfModules.IsGeneratedByGlobalSections`, Stacks 03DE 
 theorem isGeneratedByGlobalSections_projectiveTwist_of_isMRegular_field (k : Type u) [Field k]
     (n : ℕ) (F : (projectiveSpaceOverRing n (.of k)).Modules) [F.IsCoherent] (m : ℤ)
     (hF : IsMRegular k n F m) :
-    (projectiveTwist n F m).IsGeneratedByGlobalSections := by
+    SheafOfModules.IsGeneratedByGlobalSections (projectiveTwist n F m) := by
   obtain ⟨d₀, hd₀⟩ :=
     Stacks.ProjectiveSpace.exists_isGeneratedByGlobalSections_projectiveTwist_of_isCoherent n F
       inferInstance

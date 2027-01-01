@@ -61,9 +61,9 @@ points of `X` are the image of the points of `G`, which form a quasi-compact spa
 is represented by an affine scheme, so the affine étale chart of Stacks 03FX over a
 quasi-compact set of points may be taken over all of them. -/
 theorem exists_affine_surjective_etale_chart_of_isThickening
-    {X : AlgebraicSpaces B S hS} {G : Subfunctor X.obj} (hG : IsThickening B S hS X G)
+    {X : AlgebraicSpaces B S hS} {G : Subfunctor X.1} (hG : IsThickening B S hS X G)
     (hGaff : IsAffineSpace B S hS G.toFunctor) :
-    ∃ (V : BigFppfOver B S hS) (φ : yoneda.obj V ⟶ X.obj),
+    ∃ (V : BigFppfOver B S hS) (φ : yoneda.obj V ⟶ X.1),
       IsAffine ((BigFppfOver.toScheme B S hS).obj V) ∧
       (MorphismProperty.presheaf (MorphismProperty.inverseImage
         (@Surjective.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) φ ∧
@@ -73,13 +73,13 @@ theorem exists_affine_surjective_etale_chart_of_isThickening
   have : CompactSpace ((BigFppfOver.toScheme B S hS).obj T) := inferInstance
   have : CompactSpace (points B S hS G.toFunctor) :=
     ((pointsHomeomorphOfIso B S hS e).trans (schemePointsHomeomorph B S hS T)).symm.compactSpace
-  have huniv : IsCompact (Set.univ : Set (points B S hS X.obj)) := by
+  have huniv : IsCompact (Set.univ : Set (points B S hS X.1)) := by
     rw [← hG.2.range_eq, ← Set.image_univ]
     exact isCompact_univ.image (continuous_pointsMap B S hS G.ι)
   obtain ⟨V, φ, hV, hφ, hrange⟩ :=
-    exists_affine_etale_chart_of_isCompact B S hS X.obj X.property huniv
+    exists_affine_etale_chart_of_isCompact B S hS X.1 X.2 huniv
   refine ⟨V, φ, hV, ?_, hφ⟩
-  exact (presheafSurjective_iff_isSurjective_yoneda B S hS X.obj X.property V φ).2
+  exact (presheafSurjective_iff_isSurjective_yoneda B S hS X.1 X.2 V φ).2
     fun x => hrange (Set.mem_univ x)
 
 /-- **The kernel pair of an affine chart of a thickening of an affine algebraic space is
@@ -91,9 +91,9 @@ The base change `G ×_X R ⟶ R` is a thickening of schemes, and pasting cartesi
 identifies `G ×_X R` with `(G ×_X V) ×_G (G ×_X V)`, a fibre product of affine schemes over
 the affine scheme representing `G`.  Stacks 06AD for schemes then makes `R` affine. -/
 theorem isAffine_of_isPullback_of_isThickening
-    {X : AlgebraicSpaces B S hS} {G : Subfunctor X.obj} (hG : IsThickening B S hS X G)
+    {X : AlgebraicSpaces B S hS} {G : Subfunctor X.1} (hG : IsThickening B S hS X G)
     (hGaff : IsAffineSpace B S hS G.toFunctor) {V R : BigFppfOver B S hS}
-    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V)) (φ : yoneda.obj V ⟶ X.obj)
+    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V)) (φ : yoneda.obj V ⟶ X.1)
     (t s : R ⟶ V) (hpb : IsPullback (yoneda.map t) (yoneda.map s) φ φ) :
     IsAffine ((BigFppfOver.toScheme B S hS).obj R) := by
   obtain ⟨T, hT, ⟨e⟩⟩ := hGaff
@@ -140,20 +140,19 @@ Its base change along itself is, up to the identification of `V ×_X V` with `R`
 surjective étale chart (Stacks 03KG). -/
 theorem isQuasiCompact_of_isPullback_of_isAffine {X : AlgebraicSpaces B S hS}
     {V R : BigFppfOver B S hS} (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V))
-    (hR : IsAffine ((BigFppfOver.toScheme B S hS).obj R)) (φ : yoneda.obj V ⟶ X.obj)
+    (hR : IsAffine ((BigFppfOver.toScheme B S hS).obj R)) (φ : yoneda.obj V ⟶ X.1)
     (hs : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Surjective.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) φ)
     (he : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) φ)
     (t s : R ⟶ V) (hpb : IsPullback (yoneda.map t) (yoneda.map s) φ φ) :
     IsQuasiCompact B S hS φ := by
-  have : HasPullback φ φ := hpb.hasPullback
   have _ : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.QuasiCompact.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).IsStableUnderBaseChange :=
     MorphismProperty.inverseImage_isStableUnderBaseChange _ _
   refine isQuasiCompact_of_surjectiveEtale_atlas B S hS φ (isAlgebraicSpace_yoneda B S hS V)
-    X.property V φ (isSurjective_of_presheafSurjective B S hS φ hs)
+    X.2 V φ (isSurjective_of_presheafSurjective B S hS φ hs)
     (isEtale_of_presheaf_etale B S hS he) ?_
   have heq : pullback.snd φ φ = hpb.isoPullback.inv ≫ yoneda.map s := by simp
   rw [heq]

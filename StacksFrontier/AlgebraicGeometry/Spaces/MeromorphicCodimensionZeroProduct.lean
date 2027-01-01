@@ -86,7 +86,7 @@ theorem isLocallyInjective_of_injective_of_isCoverDense.{m, r, v₁, u₁, v₂,
 /-- **The sheaf of meromorphic functions as an `𝒪_X`-module**, with sections lifted to the
 universe in which the codimension-zero points live. -/
 noncomputable def meromorphicModule (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) : Modules.{u, u + 1} B S hS X.obj X.property :=
+    (X : AlgebraicSpaces B S hS) : Modules.{u, u + 1} B S hS X.1 X.2 :=
   SheafOfModules.uliftObj.{_, _, _, _, u + 1}
     (AlgebraSheaf.underlyingModule (meromorphicAlgebraSheaf B S hS X))
 
@@ -110,7 +110,7 @@ theorem bijective_val_app_of_bijective_pi.{m, r, v', u'}
   have hcomp : (fun s => q (E.map f s)) =
       fun s : A.val.obj U => fun i => (Pi.π M i).val.app U (f.val.app U s) := by
     funext s i
-    change (Types.productIso fun i => E.obj (M i)).hom (piComparison E M (E.map f s)) i = _
+    show (Types.productIso fun i => E.obj (M i)).hom (piComparison E M (E.map f s)) i = _
     rw [Types.productIso_hom_comp_eval_apply]
     exact ConcreteCategory.congr_hom (piComparison_comp_π E M i) (E.map f s)
   rw [← hcomp] at h
@@ -119,33 +119,33 @@ theorem bijective_val_app_of_bijective_pi.{m, r, v', u'}
 namespace CodimensionZeroPresentation
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-    (P : CodimensionZeroPresentation B S hS X.obj)
+    (P : CodimensionZeroPresentation B S hS X.1)
 
 /-! ### The modules and the comparison -/
 
 /-- **The direct image `j_{η, *}𝒪_{X, η}` as an `𝒪_X`-module**, with sections lifted to the
 universe in which the codimension-zero points live. -/
-noncomputable def genericPointModule {y : points B S hS X.obj}
-    (hy : localRingDimension B S hS y = 0) : Modules.{u, u + 1} B S hS X.obj X.property :=
+noncomputable def genericPointModule {y : points B S hS X.1}
+    (hy : localRingDimension B S hS y = 0) : Modules.{u, u + 1} B S hS X.1 X.2 :=
   SheafOfModules.uliftObj.{_, _, _, _, u + 1}
     (AlgebraSheaf.underlyingModule (AlgebraSheaf.ofHom (P.genericPointSharp hy)))
 
 /-- The canonical comparison `𝒦_X ⟶ j_{η, *}𝒪_{X, η}`, as a morphism of `𝒪_X`-algebras. -/
-noncomputable def genericPointAlgebraHom {y : points B S hS X.obj}
+noncomputable def genericPointAlgebraHom {y : points B S hS X.1}
     (hy : localRingDimension B S hS y = 0) :
     meromorphicAlgebraSheaf B S hS X ⟶ AlgebraSheaf.ofHom (P.genericPointSharp hy) where
   right := P.genericPointComparison hy
   comm U r := P.genericPointComparison_app_toMeromorphicFunctionSheaf hy U.unop r
 
 /-- **The comparison `𝒦_X ⟶ j_{η, *}𝒪_{X, η}` of `𝒪_X`-modules.** -/
-noncomputable def genericPointModuleComparison {y : points B S hS X.obj}
+noncomputable def genericPointModuleComparison {y : points B S hS X.1}
     (hy : localRingDimension B S hS y = 0) : meromorphicModule B S hS X ⟶ P.genericPointModule hy :=
   SheafOfModules.uliftFunctor.{_, _, _, _, u + 1}.map
     (AlgebraSheaf.underlyingModuleMap (P.genericPointAlgebraHom hy))
 
 /-- On sections the comparison of `𝒪_X`-modules is the comparison of sheaves of rings. -/
-theorem genericPointModuleComparison_app {y : points B S hS X.obj}
-    (hy : localRingDimension B S hS y = 0) (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+theorem genericPointModuleComparison_app {y : points B S hS X.1}
+    (hy : localRingDimension B S hS y = 0) (U : (SmallEtale B S hS X.1)ᵒᵖ)
     (s : (meromorphicModule B S hS X).val.obj U) :
     (P.genericPointModuleComparison hy).val.app U s =
       ULift.up (((P.genericPointComparison hy).hom.app U).hom s.down) :=
@@ -153,9 +153,9 @@ theorem genericPointModuleComparison_app {y : points B S hS X.obj}
 
 /-- **The comparison `𝒦_X ⟶ ∏_{η ∈ X⁰} j_{η, *}𝒪_{X, η}` of `𝒪_X`-modules.** -/
 noncomputable def genericPointModuleComparisonPi :
-    meromorphicModule B S hS X ⟶ ∏ᶜ fun η : CodimensionZeroPoints B S hS X.obj =>
-      P.genericPointModule η.property :=
-  Pi.lift fun η => P.genericPointModuleComparison η.property
+    meromorphicModule B S hS X ⟶ ∏ᶜ fun η : CodimensionZeroPoints B S hS X.1 =>
+      P.genericPointModule η.2 :=
+  Pi.lift fun η => P.genericPointModuleComparison η.2
 
 /-! ### The comparison is an isomorphism -/
 
@@ -166,31 +166,29 @@ ring-level statement
 read through the universe lift. -/
 theorem bijective_genericPointModuleComparisonPi_app
     (hwa : ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS X, localRingDimension B S hS z = 0)
-    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.obj) (U : SmallEtale B S hS X.obj)
-    (hU : IsAffine (smallEtaleScheme B S hS X.obj U)) :
+    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1) (U : SmallEtale B S hS X.1)
+    (hU : IsAffine (smallEtaleScheme B S hS X.1 U)) :
     Function.Bijective ((P.genericPointModuleComparisonPi).val.app (op U)) := by
   refine bijective_val_app_of_bijective_pi
-    (fun η : CodimensionZeroPoints B S hS X.obj => P.genericPointModule η.property)
+    (fun η : CodimensionZeroPoints B S hS X.1 => P.genericPointModule η.2)
     P.genericPointModuleComparisonPi (op U) ?_
-  have hfac (η : CodimensionZeroPoints B S hS X.obj)
+  have hfac (η : CodimensionZeroPoints B S hS X.1)
       (s : (meromorphicModule B S hS X).val.obj (op U)) :
-      (Pi.π (fun η : CodimensionZeroPoints B S hS X.obj => P.genericPointModule η.property)
-          η).val.app
+      (Pi.π (fun η : CodimensionZeroPoints B S hS X.1 => P.genericPointModule η.2) η).val.app
             (op U) (P.genericPointModuleComparisonPi.val.app (op U) s) =
-        ULift.up (((P.genericPointComparison η.property).hom.app (op U)).hom s.down) := by
+        ULift.up (((P.genericPointComparison η.2).hom.app (op U)).hom s.down) := by
     have h : P.genericPointModuleComparisonPi ≫
-        Pi.π (fun η : CodimensionZeroPoints B S hS X.obj => P.genericPointModule η.property) η =
-          P.genericPointModuleComparison η.property := Pi.lift_comp_π _ η
+        Pi.π (fun η : CodimensionZeroPoints B S hS X.1 => P.genericPointModule η.2) η =
+          P.genericPointModuleComparison η.2 := Pi.lift_π _ η
     exact congrFun (congrArg
-      (fun f : meromorphicModule B S hS X ⟶ P.genericPointModule η.property =>
+      (fun f : meromorphicModule B S hS X ⟶ P.genericPointModule η.2 =>
         fun z => f.val.app (op U) z) h) s
   have hgoal : (fun s : (meromorphicModule B S hS X).val.obj (op U) =>
-        fun η : CodimensionZeroPoints B S hS X.obj =>
-          (Pi.π (fun η : CodimensionZeroPoints B S hS X.obj => P.genericPointModule η.property)
-              η).val.app
+        fun η : CodimensionZeroPoints B S hS X.1 =>
+          (Pi.π (fun η : CodimensionZeroPoints B S hS X.1 => P.genericPointModule η.2) η).val.app
             (op U) (P.genericPointModuleComparisonPi.val.app (op U) s)) =
-      fun s => fun η : CodimensionZeroPoints B S hS X.obj =>
-        ULift.up (((P.genericPointComparison η.property).hom.app (op U)).hom s.down) :=
+      fun s => fun η : CodimensionZeroPoints B S hS X.1 =>
+        ULift.up (((P.genericPointComparison η.2).hom.app (op U)).hom s.down) :=
     funext fun s => funext fun η => hfac η s
   rw [hgoal]
   have hc := P.bijective_pi_genericPointComparison_app hwa hfin U hU
@@ -205,20 +203,20 @@ affine étale charts are cover-dense in the small étale site, so the comparison
 bijective, hence an isomorphism. -/
 theorem isIso_genericPointModuleComparisonPi
     (hwa : ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS X, localRingDimension B S hS z = 0)
-    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.obj) :
+    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1) :
     IsIso (P.genericPointModuleComparisonPi) := by
-  have hdense := SmallEtale.isCoverDense_affineEtaleInclusion B S hS X.obj X.property
-  have : PresheafOfModules.IsLocallyInjective (smallEtaleRingedSite B S hS X.obj X.property).J
+  have hdense := SmallEtale.isCoverDense_affineEtaleInclusion B S hS X.1 X.2
+  have : PresheafOfModules.IsLocallyInjective (smallEtaleRingedSite B S hS X.1 X.2).J
       (P.genericPointModuleComparisonPi).val :=
-    isLocallyInjective_of_injective_of_isCoverDense _ (AffineEtale.inclusion B S hS X.obj) hdense
+    isLocallyInjective_of_injective_of_isCoverDense _ (AffineEtale.inclusion B S hS X.1) hdense
       _ fun V => (P.bijective_genericPointModuleComparisonPi_app hwa hfin
-        ((AffineEtale.inclusion B S hS X.obj).obj V) V.property).injective
-  have : PresheafOfModules.IsLocallySurjective (smallEtaleRingedSite B S hS X.obj X.property).J
+        ((AffineEtale.inclusion B S hS X.1).obj V) V.2).injective
+  have : PresheafOfModules.IsLocallySurjective (smallEtaleRingedSite B S hS X.1 X.2).J
       (P.genericPointModuleComparisonPi).val :=
     Stacks.PresheafOfModules.isLocallySurjective_of_surjective_of_isCoverDense _
-      (AffineEtale.inclusion B S hS X.obj) hdense _ fun V =>
+      (AffineEtale.inclusion B S hS X.1) hdense _ fun V =>
       (P.bijective_genericPointModuleComparisonPi_app hwa hfin
-        ((AffineEtale.inclusion B S hS X.obj).obj V) V.property).surjective
+        ((AffineEtale.inclusion B S hS X.1).obj V) V.2).surjective
   exact Stacks.SheafOfModules.isIso_of_isLocallyBijective _
 
 /-! ### The direct sum -/
@@ -226,17 +224,17 @@ theorem isIso_genericPointModuleComparisonPi
 /-- **A chart no point of which lies over `η` has no sections of `j_{η, *}𝒪_{X, η}`**: the
 base-changed chart is then empty, and the sections of the structure sheaf of an empty scheme are
 trivial. -/
-theorem subsingleton_genericPointModule_obj {y : points B S hS X.obj}
-    (hy : localRingDimension B S hS y = 0) (V : SmallEtale B S hS X.obj)
-    (hV : ∀ z : points B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V)),
-      pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V)) V.obj.hom z ≠ y) :
+theorem subsingleton_genericPointModule_obj {y : points B S hS X.1}
+    (hy : localRingDimension B S hS y = 0) (V : SmallEtale B S hS X.1)
+    (hV : ∀ z : points B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V)),
+      pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V)) V.1.hom z ≠ y) :
     Subsingleton ((P.genericPointModule hy).val.obj (op V)) := by
   have : IsEmpty ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS (P.specStalkSpace hy).obj).obj (P.genericPointChart hy V))) :=
+      ((SmallEtale.toOver B S hS (P.specStalkSpace hy).1).obj (P.genericPointChart hy V))) :=
     ⟨fun z => hV _ ((P.mem_range_genericPointProjection_iff hy V _).mp ⟨z, rfl⟩)⟩
   have : Subsingleton ((P.genericPointStructureSheaf hy).obj.obj (op V)) :=
     inferInstanceAs (Subsingleton Γ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS (P.specStalkSpace hy).obj).obj (P.genericPointChart hy V)), ⊤))
+      ((SmallEtale.toOver B S hS (P.specStalkSpace hy).1).obj (P.genericPointChart hy V)), ⊤))
   exact inferInstanceAs (Subsingleton (ULift.{u + 1}
     ((P.genericPointStructureSheaf hy).obj.obj (op V))))
 
@@ -244,53 +242,52 @@ theorem subsingleton_genericPointModule_obj {y : points B S hS X.obj}
 A point of the chart above a codimension-zero point is itself of codimension `0`, and an affine
 chart has finitely many such points by hypothesis (b) of Stacks 0ENA. -/
 theorem finite_codimensionZeroPoints_mem_range
-    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.obj) (V : SmallEtale B S hS X.obj)
-    (hV : IsAffine (smallEtaleScheme B S hS X.obj V)) :
-    {η : CodimensionZeroPoints B S hS X.obj | ∃ z, pointsMap B S hS
-      (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V)) V.obj.hom z = η.val}.Finite := by
+    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1) (V : SmallEtale B S hS X.1)
+    (hV : IsAffine (smallEtaleScheme B S hS X.1 V)) :
+    {η : CodimensionZeroPoints B S hS X.1 | ∃ z, pointsMap B S hS
+      (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V)) V.1.hom z = η.1}.Finite := by
   have hWspace : IsAlgebraicSpace B S hS
-      (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V)) :=
+      (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V)) :=
     isAlgebraicSpace_yoneda B S hS _
-  have hfinV : {z : points B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V)) |
+  have hfinV : {z : points B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V)) |
       localRingDimension B S hS z = 0}.Finite :=
     (hasLocallyFiniteIrreducibleComponents_iff_finite_codimensionZeroPoints B S hS).mp hfin
-      (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V)) hWspace
-      (isQuasiCompactSpace_yoneda_of_isAffine B S hS _ hV) V.obj.hom
-      (isEtale_of_presheaf_etale B S hS V.property)
-  have hkey : (pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V)) V.obj.hom ''
+      (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V)) hWspace
+      (isQuasiCompactSpace_yoneda_of_isAffine B S hS _ hV) V.1.hom
+      (isEtale_of_presheaf_etale B S hS V.2)
+  have hkey : (pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V)) V.1.hom ''
       {z | localRingDimension B S hS z = 0}).Finite := hfinV.image _
   refine (hkey.preimage Subtype.val_injective.injOn).subset ?_
   rintro η ⟨z, hz⟩
   refine ⟨z, ?_, hz⟩
-  have hd := localRingDimension_pointsMap_of_etale B S hS hWspace X.property V.obj.hom
-    (isEtale_of_presheaf_etale B S hS V.property) z
-  exact hd.symm.trans (hz ▸ η.property)
+  have hd := localRingDimension_pointsMap_of_etale B S hS hWspace X.2 V.1.hom
+    (isEtale_of_presheaf_etale B S hS V.2) z
+  exact hd.symm.trans (hz ▸ η.2)
 
 /-- The family of direct images has a direct sum: the small étale site admits sheafification of
 presheaves of abelian groups in the universe of the codimension-zero points. -/
 theorem hasCoproduct_genericPointModule :
-    HasCoproduct fun η : CodimensionZeroPoints B S hS X.obj => P.genericPointModule η.property := by
-  let := moduleHasWeakSheafify.{u, u} B S hS X.obj
-  let := moduleWEqualsLocallyBijective.{u, u} B S hS X.obj
+    HasCoproduct fun η : CodimensionZeroPoints B S hS X.1 => P.genericPointModule η.2 := by
+  let := moduleHasWeakSheafify.{u, u} B S hS X.1
+  let := moduleWEqualsLocallyBijective.{u, u} B S hS X.1
   infer_instance
 
 /-- The comparison from the direct sum of the direct images to their product is locally
 injective: the direct sum of sheaves of modules is locally the sectionwise direct sum, which
 injects into the product. -/
 theorem isLocallyInjective_sigmaPiComparison_genericPointModule :
-    letI : DecidableEq (CodimensionZeroPoints B S hS X.obj) := Classical.decEq _
+    letI : DecidableEq (CodimensionZeroPoints B S hS X.1) := Classical.decEq _
     letI := P.hasCoproduct_genericPointModule
-    PresheafOfModules.IsLocallyInjective (smallEtaleRingedSite B S hS X.obj X.property).J
-      (sigmaPiComparison fun η : CodimensionZeroPoints B S hS X.obj =>
-        P.genericPointModule η.property).val := by
-  let : DecidableEq (CodimensionZeroPoints B S hS X.obj) := Classical.decEq _
-  let := moduleHasWeakSheafify.{u, u} B S hS X.obj
-  let := moduleWEqualsLocallyBijective.{u, u} B S hS X.obj
+    PresheafOfModules.IsLocallyInjective (smallEtaleRingedSite B S hS X.1 X.2).J
+      (sigmaPiComparison fun η : CodimensionZeroPoints B S hS X.1 =>
+        P.genericPointModule η.2).val := by
+  let : DecidableEq (CodimensionZeroPoints B S hS X.1) := Classical.decEq _
+  let := moduleHasWeakSheafify.{u, u} B S hS X.1
+  let := moduleWEqualsLocallyBijective.{u, u} B S hS X.1
   let := P.hasCoproduct_genericPointModule
   exact Stacks.SheafOfModules.isLocallyInjective_of_comparison
-    (fun η : CodimensionZeroPoints B S hS X.obj => P.genericPointModule η.property)
-    (sigmaPiComparison fun η : CodimensionZeroPoints B S hS X.obj =>
-        P.genericPointModule η.property)
+    (fun η : CodimensionZeroPoints B S hS X.1 => P.genericPointModule η.2)
+    (sigmaPiComparison fun η : CodimensionZeroPoints B S hS X.1 => P.genericPointModule η.2)
     fun i j => ι_comp_sigmaPiComparison_comp_π _ i j
 
 /-- The comparison from the direct sum of the direct images to their product is surjective on
@@ -298,31 +295,29 @@ the sections over an affine étale chart: only finitely many of the direct image
 sections there, and a section of the product with finitely many nonzero components is the image
 of the sum of its components. -/
 theorem surjective_sigmaPiComparison_genericPointModule_app
-    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.obj) (A : AffineEtale B S hS X.obj) :
-    letI : DecidableEq (CodimensionZeroPoints B S hS X.obj) := Classical.decEq _
+    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1) (A : AffineEtale B S hS X.1) :
+    letI : DecidableEq (CodimensionZeroPoints B S hS X.1) := Classical.decEq _
     letI := P.hasCoproduct_genericPointModule
-    Function.Surjective ((sigmaPiComparison fun η : CodimensionZeroPoints B S hS X.obj =>
-      P.genericPointModule η.property).val.app
-          (op ((AffineEtale.inclusion B S hS X.obj).obj A))) := by
-  let : DecidableEq (CodimensionZeroPoints B S hS X.obj) := Classical.decEq _
+    Function.Surjective ((sigmaPiComparison fun η : CodimensionZeroPoints B S hS X.1 =>
+      P.genericPointModule η.2).val.app (op ((AffineEtale.inclusion B S hS X.1).obj A))) := by
+  let : DecidableEq (CodimensionZeroPoints B S hS X.1) := Classical.decEq _
   let := P.hasCoproduct_genericPointModule
   intro b
   refine Stacks.SheafOfModules.exists_preimage_of_finite_support
-    (fun η : CodimensionZeroPoints B S hS X.obj => P.genericPointModule η.property)
-    (sigmaPiComparison fun η : CodimensionZeroPoints B S hS X.obj =>
-        P.genericPointModule η.property)
+    (fun η : CodimensionZeroPoints B S hS X.1 => P.genericPointModule η.2)
+    (sigmaPiComparison fun η : CodimensionZeroPoints B S hS X.1 => P.genericPointModule η.2)
     (fun i j => ι_comp_sigmaPiComparison_comp_π _ i j)
-    (op ((AffineEtale.inclusion B S hS X.obj).obj A)) b
+    (op ((AffineEtale.inclusion B S hS X.1).obj A)) b
     (finite_codimensionZeroPoints_mem_range (X := X) hfin
-      ((AffineEtale.inclusion B S hS X.obj).obj A) A.property).toFinset fun η hη => ?_
-  have hV : ∀ z : points B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj
-        ((AffineEtale.inclusion B S hS X.obj).obj A))),
-      pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj
-          ((AffineEtale.inclusion B S hS X.obj).obj A)))
-        ((AffineEtale.inclusion B S hS X.obj).obj A).obj.hom z ≠ η.val :=
+      ((AffineEtale.inclusion B S hS X.1).obj A) A.2).toFinset fun η hη => ?_
+  have hV : ∀ z : points B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj
+        ((AffineEtale.inclusion B S hS X.1).obj A))),
+      pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj
+          ((AffineEtale.inclusion B S hS X.1).obj A)))
+        ((AffineEtale.inclusion B S hS X.1).obj A).1.hom z ≠ η.1 :=
     fun z hz => hη ((Set.Finite.mem_toFinset _).mpr ⟨z, hz⟩)
-  have := P.subsingleton_genericPointModule_obj η.property
-    ((AffineEtale.inclusion B S hS X.obj).obj A) hV
+  have := P.subsingleton_genericPointModule_obj η.2
+    ((AffineEtale.inclusion B S hS X.1).obj A) hV
   exact Subsingleton.elim _ _
 
 /-- **The direct sum of the direct images is their product.**  The comparison is locally
@@ -331,20 +326,20 @@ into the product; and it is surjective on the sections over every affine étale 
 only finitely many of the direct images have nonzero sections there, so it is locally
 surjective. -/
 theorem isIso_sigmaPiComparison_genericPointModule
-    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.obj) :
-    letI : DecidableEq (CodimensionZeroPoints B S hS X.obj) := Classical.decEq _
+    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1) :
+    letI : DecidableEq (CodimensionZeroPoints B S hS X.1) := Classical.decEq _
     letI := P.hasCoproduct_genericPointModule
-    IsIso (sigmaPiComparison fun η : CodimensionZeroPoints B S hS X.obj =>
-      P.genericPointModule η.property) := by
-  let : DecidableEq (CodimensionZeroPoints B S hS X.obj) := Classical.decEq _
+    IsIso (sigmaPiComparison fun η : CodimensionZeroPoints B S hS X.1 =>
+      P.genericPointModule η.2) := by
+  let : DecidableEq (CodimensionZeroPoints B S hS X.1) := Classical.decEq _
   let := P.hasCoproduct_genericPointModule
   have := P.isLocallyInjective_sigmaPiComparison_genericPointModule
-  have : PresheafOfModules.IsLocallySurjective (smallEtaleRingedSite B S hS X.obj X.property).J
-      (sigmaPiComparison fun η : CodimensionZeroPoints B S hS X.obj =>
-        P.genericPointModule η.property).val :=
+  have : PresheafOfModules.IsLocallySurjective (smallEtaleRingedSite B S hS X.1 X.2).J
+      (sigmaPiComparison fun η : CodimensionZeroPoints B S hS X.1 =>
+        P.genericPointModule η.2).val :=
     Stacks.PresheafOfModules.isLocallySurjective_of_surjective_of_isCoverDense _
-      (AffineEtale.inclusion B S hS X.obj)
-      (SmallEtale.isCoverDense_affineEtaleInclusion B S hS X.obj X.property) _
+      (AffineEtale.inclusion B S hS X.1)
+      (SmallEtale.isCoverDense_affineEtaleInclusion B S hS X.1 X.2) _
       fun A => P.surjective_sigmaPiComparison_genericPointModule_app hfin A
   exact Stacks.SheafOfModules.isIso_of_isLocallyBijective _
 
@@ -377,15 +372,15 @@ equally the product, over the codimension-zero points of the direct images of th
 there, through the canonical comparisons"]
 theorem exists_codimensionZeroPresentation_isIso_genericPointComparison
     (hwa : ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS X, localRingDimension B S hS z = 0)
-    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.obj)
-    (hmono : HasMonomorphicCodimensionZeroPoints B S hS X.obj) :
-    ∃ P : CodimensionZeroPresentation B S hS X.obj,
+    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1)
+    (hmono : HasMonomorphicCodimensionZeroPoints B S hS X.1) :
+    ∃ P : CodimensionZeroPresentation B S hS X.1,
       IsIso P.genericPointModuleComparisonPi ∧
-        letI : DecidableEq (CodimensionZeroPoints B S hS X.obj) := Classical.decEq _
+        letI : DecidableEq (CodimensionZeroPoints B S hS X.1) := Classical.decEq _
         letI := P.hasCoproduct_genericPointModule
-        IsIso (sigmaPiComparison fun η : CodimensionZeroPoints B S hS X.obj =>
-          P.genericPointModule η.property) := by
-  obtain ⟨P⟩ := exists_codimensionZeroPresentation B S hS X.property hfin hmono
+        IsIso (sigmaPiComparison fun η : CodimensionZeroPoints B S hS X.1 =>
+          P.genericPointModule η.2) := by
+  obtain ⟨P⟩ := exists_codimensionZeroPresentation B S hS X.2 hfin hmono
   exact ⟨P, P.isIso_genericPointModuleComparisonPi hwa hfin,
     P.isIso_sigmaPiComparison_genericPointModule hfin⟩
 

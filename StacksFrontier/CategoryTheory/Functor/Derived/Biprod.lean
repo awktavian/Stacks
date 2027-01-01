@@ -1112,6 +1112,7 @@ other in the opposite category.
 -/
 
 set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
 
 @[expose] public section
 

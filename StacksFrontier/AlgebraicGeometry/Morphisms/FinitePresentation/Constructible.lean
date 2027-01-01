@@ -69,11 +69,11 @@ public lemma isLocallyConstructible_preimage {X Y : Scheme.{u}} (f : X ⟶ Y)
   obtain ⟨_, ⟨B, hB, rfl⟩, hxB, hBA⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open (by simpa using hxA)
       (f ⁻¹ᵁ A).isOpen
-  refine ⟨B, B.is_open'.mem_nhds hxB, B.is_open', ?_⟩
-  have hsets : (f.resLE A B hBA) ⁻¹' ((A.carrier : Set Y) ↓∩ s) =
+  refine ⟨B, B.2.mem_nhds hxB, B.2, ?_⟩
+  have hsets : (f.resLE A B hBA) ⁻¹' ((A.1 : Set Y) ↓∩ s) =
       (B : Set X) ↓∩ (f ⁻¹' s) := by
     ext z
-    change ((f.resLE A B hBA z).val ∈ s) ↔ f z.val ∈ s
+    show ((f.resLE A B hBA z).1 ∈ s) ↔ f z.1 ∈ s
     rw [f.coe_resLE_apply hBA z]
   rw [← hsets]
   exact (f.resLE A B hBA).isConstructible_preimage
@@ -88,22 +88,22 @@ public theorem mem_nhds_of_isLocallyConstructible_of_specializes_subset
     E ∈ 𝓝 x := by
   obtain ⟨U, hxU⟩ := TopologicalSpace.Opens.mem_iSup.mp
     ((iSup_affineOpens_eq_top X).ge (Set.mem_univ x))
-  let : SpectralSpace (U.val : Set X) := spectralSpace_affineOpen U
-  let F : Set (U.val : Set X) := (U.val : Set X) ↓∩ Eᶜ
+  let : SpectralSpace (U.1 : Set X) := spectralSpace_affineOpen U
+  let F : Set (U.1 : Set X) := (U.1 : Set X) ↓∩ Eᶜ
   have hF : IsConstructible F := by
     simpa [F] using ((isLocallyConstructible_iff_forall_affineOpens E).mp hE U).compl
-  let xU : (U.val : Set X) := ⟨x, hxU⟩
+  let xU : (U.1 : Set X) := ⟨x, hxU⟩
   have hxNotClosure : x ∉ closure Eᶜ := by
     intro hxClosure
     have hxUClosure : xU ∈ closure F := by
-      have hEmb := (U : X.Opens).is_open'.isOpenEmbedding_subtypeVal.isEmbedding
+      have hEmb := (U : X.Opens).2.isOpenEmbedding_subtypeVal.isEmbedding
       rw [hEmb.closure_eq_preimage_closure_image]
-      change x ∈ closure
-        ((Subtype.val : ↥(U.val : Set X) → X) ''
-          ((Subtype.val : ↥(U.val : Set X) → X) ⁻¹' Eᶜ))
+      show x ∈ closure
+        ((Subtype.val : (U.1 : Set X) → X) ''
+          ((Subtype.val : (U.1 : Set X) → X) ⁻¹' Eᶜ))
       rw [Subtype.image_preimage_coe]
       simpa [Set.inter_comm] using
-        ((U : X.Opens).is_open'.closure_inter (s := Eᶜ) ⟨hxClosure, hxU⟩)
+        ((U : X.Opens).2.closure_inter (s := Eᶜ) ⟨hxClosure, hxU⟩)
     obtain ⟨y, hyF, hyspec⟩ :=
       mem_closure_iff_exists_specializes_of_isClosed_constructibleTopology
         (IsConstructible.isClosed_constructibleTopology hF) hxUClosure

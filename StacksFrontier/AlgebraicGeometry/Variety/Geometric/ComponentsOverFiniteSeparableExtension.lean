@@ -107,9 +107,9 @@ public theorem finite_irreducibleComponents_baseChange_of_isSepClosure
     ⟨p.base '' W, mapsTo_irreducibleComponents_baseChange k K X f hW⟩
   obtain ⟨s, hsne, hdecomp, horbit⟩ :=
     exists_finite_single_orbit_decomposition (k := k) (K := K) Xover Tcomp
-  have hdecomp' : p.base ⁻¹' (Tcomp : Set X) = ⋃ V ∈ s, V.val := by
+  have hdecomp' : p.base ⁻¹' (Tcomp : Set X) = ⋃ V ∈ s, V.1 := by
     simpa [p, Xover] using hdecomp
-  let sSet : Finset (Set XK) := s.attach.image fun V => V.val.val
+  let sSet : Finset (Set XK) := s.attach.image fun V => V.1.1
   have hsSet : ((sSet : Finset (Set XK)) : Set (Set XK)).Finite := sSet.finite_toSet
   apply hsSet.subset
   rintro Z ⟨hZcomp, hZT⟩
@@ -117,7 +117,7 @@ public theorem finite_irreducibleComponents_baseChange_of_isSepClosure
     simpa [imageComponent] using hZT
   have hZsub : Z ⊆ p.base ⁻¹' (Tcomp : Set X) := by
     intro x hx
-    change p.base x ∈ p.base '' W
+    show p.base x ∈ p.base '' W
     rw [← hZT']
     exact ⟨x, hx, rfl⟩
   have hZsUnion : Z ⊆ ⋃₀ (sSet : Set (Set XK)) := by
@@ -130,7 +130,7 @@ public theorem finite_irreducibleComponents_baseChange_of_isSepClosure
   have hsSetComp : (sSet : Set (Set XK)) ⊆ irreducibleComponents XK := by
     intro V hV
     obtain ⟨V', -, rfl⟩ := Finset.mem_image.mp (Finset.mem_coe.mp hV)
-    exact V'.val.property
+    exact V'.1.2
   exact mem_of_subset_sUnion_irreducibleComponents
     Z hZcomp (sSet : Set (Set XK)) hsSet hsSetComp hZsUnion
 
@@ -211,7 +211,7 @@ public theorem geometricallyIrreducible_irreducibleComponents_of_forall_le
     GeometricallyIrreducible
       ((Scheme.IdealSheafData.vanishingIdeal
           (X := pullback (C := Scheme.{u}) f (Spec.map (ofHom (algebraMap k E))))
-          ⟨Z.val, isClosed_of_mem_irreducibleComponents Z.val Z.property⟩).subschemeι ≫
+          ⟨Z.1, isClosed_of_mem_irreducibleComponents Z.1 Z.2⟩).subschemeι ≫
         pullback.snd f (Spec.map (ofHom (algebraMap k E)))) := by
   let gK := Spec.map (ofHom (algebraMap k K))
   let XK := pullback f gK
@@ -227,11 +227,11 @@ public theorem geometricallyIrreducible_irreducibleComponents_of_forall_le
   let q : XK ⟶ XE := eQ.inv ≫ pullback.fst r c
   have heQq : eQ.hom ≫ q = pullback.fst r c := eQ.hom_inv_id_assoc _
   have : IsSepClosure E K := isSepClosure_of_intermediateField E
-  obtain ⟨W, hW, hWT⟩ := surjOn_irreducibleComponents_baseChange E K XE r Z.property
+  obtain ⟨W, hW, hWT⟩ := surjOn_irreducibleComponents_baseChange E K XE r Z.2
   let ZK : irreducibleComponents XK :=
     ⟨eQ.hom.base '' (W : Set Q), image_mem_irreducibleComponents_of_iso eQ hW⟩
-  have hqImage : q.base '' (ZK : Set XK) = Z.val := by
-    change q.base '' (eQ.hom.base '' (W : Set Q)) = Z.val
+  have hqImage : q.base '' (ZK : Set XK) = Z.1 := by
+    show q.base '' (eQ.hom.base '' (W : Set Q)) = Z.1
     have hfun : (fun x : Q => q.base (eQ.hom.base x)) = (pullback.fst r c).base := by
       funext x
       simpa [Scheme.Hom.comp_base, TopCat.coe_comp] using
@@ -257,12 +257,12 @@ public theorem geometricallyIrreducible_irreducibleComponents_of_forall_le
   obtain ⟨E₀, hE₀, T, p₀, hp₁, hp₂, hp₃⟩ := hE ZK
   have hpre := preimage_eq_of_le_of_preimage_eq f hE₀ p₀ hp₁ hp₂ _ _ hp₃ q hqfst hqsnd _ hqImage
   let I := Scheme.IdealSheafData.vanishingIdeal
-    (⟨Z.val, isClosed_of_mem_irreducibleComponents Z.val Z.property⟩ : Closeds XE)
-  have hirange : Set.range I.subschemeι.base = Z.val := by
+    (⟨Z.1, isClosed_of_mem_irreducibleComponents Z.1 Z.2⟩ : Closeds XE)
+  have hirange : Set.range I.subschemeι.base = Z.1 := by
     rw [Scheme.IdealSheafData.range_subschemeι]
     simp [I]
   exact geometricallyIrreducible_of_closed_pullback E K I.subscheme XE XK
-    (I.subschemeι ≫ r) I.subschemeι q ZK.val ZK.property.1 (by simpa [hirange] using hpre)
+    (I.subschemeι ≫ r) I.subschemeι q ZK.1 ZK.2.1 (by simpa [hirange] using hpre)
     (componentBaseChangeIso f gE c I.subschemeι eQ q heQq)
 
 /-- **Stacks Project, Tag 054R.** After a finite separable extension of the ground field, every
@@ -278,7 +278,7 @@ public theorem exists_finite_separable_extension_geometricallyIrreducible_compon
       ∀ Z : irreducibleComponents X',
         GeometricallyIrreducible
           ((Scheme.IdealSheafData.vanishingIdeal (X := X')
-              ⟨Z.val, isClosed_of_mem_irreducibleComponents Z.val Z.property⟩).subschemeι ≫
+              ⟨Z.1, isClosed_of_mem_irreducibleComponents Z.1 Z.2⟩).subschemeι ≫
             pullback.snd f (Spec.map (ofHom (algebraMap k k')))) := by
   classical
   let K := SeparableClosure k

@@ -152,8 +152,8 @@ is coherent ([Stacks, Tag 01XZ]). -/
 @[ega "I 1.5.2" "more general"]
 theorem isCoherent_pushforward_structureSheaf_of_forall_affineOpen {Z W : Scheme.{u}}
     [IsLocallyNoetherian Z] (j : W ⟶ Z) [IsOpenImmersion j]
-    (h : ∀ V : Z.affineOpens, Module.Finite (ToType Γ(Z, V.val))
-      Γ(Spec Γ(Z, V.val), V.property.fromSpec ⁻¹ᵁ j.opensRange)) :
+    (h : ∀ V : Z.affineOpens, Module.Finite (ToType Γ(Z, V.1))
+      Γ(Spec Γ(Z, V.1), V.2.fromSpec ⁻¹ᵁ j.opensRange)) :
     ((Scheme.Modules.pushforward j).obj (SheafOfModules.unit.{u} W.ringCatSheaf)).IsCoherent := by
   have := Stacks.AlgebraicGeometry.AffineQcohPushforward.isQuasicoherent_unit W
   have : ((Scheme.Modules.pushforward j).obj
@@ -161,7 +161,7 @@ theorem isCoherent_pushforward_structureSheaf_of_forall_affineOpen {Z W : Scheme
     AlgebraicGeometry.pushforward_isQuasicoherent j (SheafOfModules.unit.{u} W.ringCatSheaf)
   have := isFiniteType_of_forall_moduleFinite_sections
     ((Scheme.Modules.pushforward j).obj (SheafOfModules.unit.{u} W.ringCatSheaf))
-    fun V => module_finite_sections_of_fromSpec_preimage_opensRange j V.property (h V)
+    fun V => module_finite_sections_of_fromSpec_preimage_opensRange j V.2 (h V)
   exact Stacks.AlgebraicGeometry.CoherenceCriteria.isCoherent_of_isQuasicoherent_of_isFiniteType _
 
 /-! ### The measure of the induction -/
@@ -193,7 +193,7 @@ theorem puncturedSpectrum_eq_preimage_of_ringEquiv {A B : Type u} [CommRing A] [
     Stacks.Divisors.puncturedSpectrum B =
       Spec.map (CommRingCat.ofHom (e : A →+* B)) ⁻¹ᵁ Stacks.Divisors.puncturedSpectrum A := by
   ext x
-  change (x ∉ ({closedPoint B} : Set (PrimeSpectrum B))) ↔
+  show (x ∉ ({closedPoint B} : Set (PrimeSpectrum B))) ↔
     (Spec.map (CommRingCat.ofHom (e : A →+* B)) x ∉
       ({closedPoint A} : Set (PrimeSpectrum A)))
   refine not_congr ⟨?_, fun hx => PrimeSpectrum.ext <|

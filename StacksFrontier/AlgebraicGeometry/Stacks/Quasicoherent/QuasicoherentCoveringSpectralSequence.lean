@@ -86,6 +86,12 @@ here, as in **Stacks 0784**.
 
 open CategoryTheory CategoryTheory.Limits ZeroObject
 
+/- The global instances `Abelian (SheafOfModules.{max u v r w} O)` and its Grothendieck
+counterpart leave a stuck universe constraint against the modules of the algebraic stacks here,
+whose abelian structures are those found through the sheafification instances below. -/
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 namespace CategoryTheory.SpectralSequence
 
 variable {𝒜 : Type*} [Category 𝒜] [Abelian 𝒜] {𝒞 : Type*} [Category 𝒞] [Abelian 𝒞]
@@ -190,7 +196,7 @@ theorem exists_quasicoherentCoveringSpectralSequence_of_inputs
       (BigFppfOver.baseOverTopology B S hS .fppf) α
       (𝒳.val.isFiberedInGroupoids.isStronglyCartesian α) _ hα
       (mem_topology_of_family B S hS (I := PUnit.{u + 2}) (fun _ => T) (fun _ => m)
-        (fun _ => hm) (fun _ => hm') (fun t => ⟨PUnit.unit, hm''.surj t⟩)) ?_⟩
+        (fun _ => hm) (fun _ => hm') (fun t => ⟨PUnit.unit, hm''.1 t⟩)) ?_⟩
     rintro W u ⟨W', k, -, ⟨i⟩, rfl⟩
     exact ⟨k, rfl⟩
   obtain ⟨Esp, hpage, hquad, habut⟩ := exists_moduleCechSpectralSequence B S hS f g .fppf hrep

@@ -60,16 +60,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance hasPullbacks_presheaf_ClosedSubspaceSquareGlueing :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_ClosedSubspaceSquareGlueing
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-! ### Subfunctors and fppf coverings -/
 
 /-- **Containment of subsheaves is checked on an fppf covering.** -/
@@ -105,7 +95,7 @@ def glueSubfunctor {I : Type v} {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
   map := by
     intro U U' g x hx W k i η hη
     exact hx W (k ≫ g.unop) i η (by
-      rw [hη, op_comp, Quiver.Hom.op_unop, Functor.map_comp_apply])
+      rw [hη, op_comp, Quiver.Hom.op_unop, FunctorToTypes.map_comp_apply])
 
 variable {B S hS}
 
@@ -141,8 +131,8 @@ theorem isSheaf_glueSubfunctor {I : Type v} {F : (BigFppfOver B S hS)ᵒᵖ ⥤ 
   refine mem_obj_of_sieve_le B S hS (hX i) (T i) (hT i) η _
     ((BigFppfOver.topology B S hS).pullback_stable k hs) fun {V} m hm => ?_
   refine hm V (𝟙 _) i _ ?_
-  rw [op_id, Functor.map_id_apply, NatTrans.naturality_apply, hη, op_comp,
-    Functor.map_comp_apply]
+  rw [op_id, FunctorToTypes.map_id_apply, NatTrans.naturality_apply, hη, op_comp,
+    FunctorToTypes.map_comp_apply]
 
 /-! ### Glueing subfunctors across an elementary distinguished square -/
 
@@ -189,23 +179,23 @@ theorem mem_of_app_eq_of_isElementaryDistinguishedSquare (hW : IsAlgebraicSpace 
     rintro (_ | _) Y' y η hy hη
     · change (pullback.diagonal f).app (op Y') η = y at hη
       subst hη
-      change (pullback.snd f f).app _ _ ∈ T₂.obj _
+      show (pullback.snd f f).app _ _ ∈ T₂.obj _
       have h1 := congrArg (fun m => m.app (op Y') η) (pullback.diagonal_fst f)
       have h2 := congrArg (fun m => m.app (op Y') η) (pullback.diagonal_snd f)
-      simp only [NatTrans.comp_app_apply, NatTrans.id_app, types_id_apply] at h1 h2
+      simp only [FunctorToTypes.comp, NatTrans.id_app, types_id_apply] at h1 h2
       change (pullback.fst f f).app _ _ ∈ T₂.obj _ at hy
       rw [h2]
       rwa [h1] at hy
     · change (pullback.snd U₀.ι (pullback.fst f f ≫ f)).app (op Y') η = y at hη
       subst hη
       change (pullback.fst f f).app _ _ ∈ T₂.obj _ at hy
-      change (pullback.snd f f).app _ _ ∈ T₂.obj _
+      show (pullback.snd f f).app _ _ ∈ T₂.obj _
       have hc1 := congrArg (fun m => m.app (op Y') η)
         (pullback.condition (f := U₀.ι) (g := pullback.fst f f ≫ f))
       have hc2 := congrArg (fun m => m.app (op Y')
         ((pullback.snd U₀.ι (pullback.fst f f ≫ f)).app (op Y') η))
         (pullback.condition (f := f) (g := f))
-      simp only [NatTrans.comp_app_apply] at hc1 hc2
+      simp only [FunctorToTypes.comp] at hc1 hc2
       have ha := (hcompat Y' _ _ hc1).2 hy
       exact (hcompat Y' _ _ (hc1.trans hc2)).1 ha
   obtain ⟨z, hz1, hz2⟩ := exists_pullback_section f f b b' hbb
@@ -355,12 +345,12 @@ theorem isClosedSubspace_squareGlue (hW : IsAlgebraicSpace B S hS W)
             (IsPullback.of_hasPullback f x) v y hv
           obtain ⟨t, ht⟩ := (surjective_iff_surjective_pointsMap B S hS _ hP A₁ α).1 hαs w
           refine Set.mem_iUnion.2 ⟨⟨true⟩, t, ?_⟩
-          change pointsMap B S hS _ (yoneda.map u₁) t = y
+          show pointsMap B S hS _ (yoneda.map u₁) t = y
           rw [hu₁, pointsMap_comp_apply, ht, hw]
       exact scheme_family_jointly_surjective_of_points B S hS Xf a gf hpts
     have hge : ∀ i, _root_.AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map (gf i)) :=
       fun | ⟨false⟩ => by
-              change _root_.AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map u₀)
+              show _root_.AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map u₀)
               infer_instance
           | ⟨true⟩ => hu₁e
     have hμ : max (max ((BigFppfOver.toScheme B S hS).obj X₀).size
@@ -422,7 +412,7 @@ theorem le_of_isElementaryDistinguishedSquare (hW : IsAlgebraicSpace B S hS W)
   refine le_of_isFppfCovering B S hS
     (isFppfCovering_elementaryDistinguishedSquare B S hS hW U₀ f h) φ hG hA' ?_
   rintro (_ | _) Y y η hy hη
-  · exact h₀ Y y hy (hη ▸ η.property)
+  · exact h₀ Y y hy (hη ▸ η.2)
   · exact h₂ Y y η hy hη
 
 /-- A property of morphisms of algebraic spaces respecting isomorphisms holds for the chosen

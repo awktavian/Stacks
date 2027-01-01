@@ -68,7 +68,7 @@ of an epimorphism of sheaves of modules used here is proved from `Balanced` rath
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedSite RingedToposHom ClosedRingedImmersion)
+open AlgebraicGeometry (RingedTopos RingedToposHom ClosedRingedImmersion)
 
 universe v u v' u' w
 
@@ -185,7 +185,7 @@ theorem addTorsor_fiber_of_exact {A B D : Type*} [AddCommGroup A] [AddCommGroup 
 
 end Torsor
 
-variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w}}
+variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

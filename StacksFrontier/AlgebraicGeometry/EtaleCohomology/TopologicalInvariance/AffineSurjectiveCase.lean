@@ -120,7 +120,7 @@ theorem essSurjAffineEtalePullbackBounded_of_surjectiveBounded (n : ℕ)
     refine ⟨fun z ↦ ?_⟩
     have hz : (f ⁻¹ᵁ T).ι.base z ∈ Set.range p.base := by
       rw [← coe_preimage_imageOpens f p]
-      exact z.property
+      exact z.2
     obtain ⟨uu, huu⟩ := hz
     refine ⟨uu, (f ⁻¹ᵁ T).ι.isOpenEmbedding.injective ?_⟩
     rw [← Scheme.Hom.comp_apply, hpT]

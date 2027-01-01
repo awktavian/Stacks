@@ -102,7 +102,7 @@ theorem restrictModuleToSmallEtaleFinalIso_inv_smul (z : 𝒳) (τ : Grothendiec
     (show (restrictModuleToSmallEtale B E h S hS p hp z τ hτ F).obj
         (op (smallEtaleFinal B E h S hS p z)) from
       (restrictModuleToSmallEtaleFinalIso B E h S hS p hp z τ hτ F).inv (r • s : F.obj (op z))) =
-      (show (SmallEtale.structureSheaf E (p.obj z).left.obj
+      (show (SmallEtale.structureSheaf E (p.obj z).left.1
           (contains_base B E h S hS p z)).obj.obj (op (smallEtaleFinal B E h S hS p z)) from
         (localStructurePresheafIso B E h S hS p hp z τ hτ).inv.app
           (op (smallEtaleFinal B E h S hS p z))
@@ -166,16 +166,16 @@ theorem localStructurePresheafIso_inv_app_final (z : 𝒳) (τ : GrothendieckTop
         (op (smallEtaleFinal B E h S hS p z))
         ((ringStructureSheafCore B S hS p hp τ hτ).obj.map
           (smallEtaleFinalObjectIso B E h S hS p hp z).hom.op r) =
-      (show (SmallEtale.structureSheaf E (p.obj z).left.obj
+      (show (SmallEtale.structureSheaf E (p.obj z).left.1
           (contains_base B E h S hS p z)).obj.obj (op (smallEtaleFinal B E h S hS p z)) from
         r) := by
   have := isEquivalence_overPost B S hS p hp z
   let b := Over.post (X := z) (p ⋙ Over.forget (B.obj hS))
-  let V0 := (smallEtaleInclusion B E h (p.obj z).left.obj (contains_base B E h S hS p z)).obj
+  let V0 := (smallEtaleInclusion B E h (p.obj z).left.1 (contains_base B E h S hS p z)).obj
     (smallEtaleFinal B E h S hS p z)
   let e := (IsTerminal.isTerminalObj b.inv V0
     (isTerminal_smallEtaleInclusion_obj_final B E h S hS p z)).uniqueUpToIso Over.mkIdTerminal
-  let R := (baseRingStructureSheaf B (p.obj z).left.obj (p.obj z).left.property τ hτ).obj
+  let R := (baseRingStructureSheaf B (p.obj z).left.1 (p.obj z).left.2 τ hτ).obj
   have key : (localStructurePresheafIso B E h S hS p hp z τ hτ).inv.app
         (op (smallEtaleFinal B E h S hS p z))
         ((ringStructureSheafCore B S hS p hp τ hτ).obj.map
@@ -253,12 +253,12 @@ along which the comparison map of Stacks 06WC induces an isomorphism of sheaves,
 identification `F(z) ≅ Γ(W, g^*𝓕)` of `AlgebraicGeometry.Stack.liftedSectionsIsoOfSheafified`
 commutes with multiplication by the functions on `W`. -/
 theorem liftedSectionsIsoOfSheafified_hom_smul {x z : 𝒳} (φ : z ⟶ x)
-    (𝓕 : (p.obj x).left.obj.Modules) (h𝓕 : 𝓕.IsQuasicoherent)
-    (hMx : Presheaf.IsSheaf (SmallEtale.topology E (p.obj x).left.obj
+    (𝓕 : (p.obj x).left.1.Modules) (h𝓕 : 𝓕.IsQuasicoherent)
+    (hMx : Presheaf.IsSheaf (SmallEtale.topology E (p.obj x).left.1
         (contains_base B E h S hS p x))
       (restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
         (etaleTopology_le_topology B) F).presheaf)
-    (eU : (SmallEtale.associatedModule E (p.obj x).left.obj
+    (eU : (SmallEtale.associatedModule E (p.obj x).left.1
         (contains_base B E h S hS p x)).obj 𝓕 ≅
       ⟨restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
         (etaleTopology_le_topology B) F, hMx⟩)
@@ -266,34 +266,33 @@ theorem liftedSectionsIsoOfSheafified_hom_smul {x z : 𝒳} (φ : z ⟶ x)
     (r : (ringStructureSheafCore B S hS p hp (etaleTopology B)
       (etaleTopology_le_topology B)).obj.obj (op z)) (s : F.obj (op z)) :
     letI := h𝓕
-    (show (BigFppfOver.sectionsPresheafOfModules B (p.obj x).left.obj (p.obj x).left.property 𝓕).obj
+    (show (BigFppfOver.sectionsPresheafOfModules B (p.obj x).left.1 (p.obj x).left.2 𝓕).obj
           (op (Over.mk ((p ⋙ Over.forget (B.obj hS)).map φ))) from
       (liftedSectionsIsoOfSheafified B E h S hS p hp F hlqc φ 𝓕 h𝓕 hMx eU hiso).hom
         (r • s : F.obj (op z))) =
-      (show (BigFppfOver.structureSheaf B (p.obj x).left.obj (p.obj x).left.property).obj.obj
+      (show (BigFppfOver.structureSheaf B (p.obj x).left.1 (p.obj x).left.2).obj.obj
           (op (Over.mk ((p ⋙ Over.forget (B.obj hS)).map φ))) from r) •
-        (show (BigFppfOver.sectionsPresheafOfModules B (p.obj x).left.obj
-            (p.obj x).left.property 𝓕).obj
+        (show (BigFppfOver.sectionsPresheafOfModules B (p.obj x).left.1 (p.obj x).left.2 𝓕).obj
           (op (Over.mk ((p ⋙ Over.forget (B.obj hS)).map φ))) from
           (liftedSectionsIsoOfSheafified B E h S hS p hp F hlqc φ 𝓕 h𝓕 hMx eU hiso).hom s) := by
   let := h𝓕
   -- the names of the five factors of the identification
   let fin := smallEtaleFinal B E h S hS p z
-  let Wz := (p.obj z).left.obj
+  let Wz := (p.obj z).left.1
   let hWz := contains_base B E h S hS p z
   let G := (Scheme.Modules.pullback (B.inclusion.map (p.map φ).left)).obj 𝓕
   let T := (SmallEtale.toOver E Wz hWz).obj fin
-  let X : Over (p.obj x).left.obj := Over.mk (B.inclusion.map (p.map φ).left)
+  let X : Over (p.obj x).left.1 := Over.mk (B.inclusion.map (p.map φ).left)
   let e1 := restrictModuleToSmallEtaleFinalIso B E h S hS p hp z (etaleTopology B)
     (etaleTopology_le_topology B) F
-  let e2 := (liftedSmallEtaleIsoOfSheafified B E h S hS p hp F hlqc φ 𝓕 hMx eU hiso).app
+  let e2 := (liftedSmallEtaleIsoOfSheafified B E h S hS p hp F hlqc φ 𝓕 h𝓕 hMx eU hiso).app
     (op fin)
   let e3 := (SmallEtale.associatedModulePresheafIso E Wz hWz G).app (op fin)
   let e4 := (Stacks.Sites.quasiCoherentPresheafBaseChangeIso 𝓕 X).inv.app (op T)
   let i5 : (Over.post B.inclusion).obj (Over.mk ((p ⋙ Over.forget (B.obj hS)).map φ)) ≅
       (Over.map X.hom).obj T := Over.isoMk (Iso.refl _) (by
         simp [T, fin, X, smallEtaleFinal, SmallEtale.final, Over.post])
-  let e5 := (quasiCoherentPresheafFunctor (p.obj x).left.obj 𝓕).map i5.hom.op
+  let e5 := (quasiCoherentPresheafFunctor (p.obj x).left.1 𝓕).map i5.hom.op
   have hdef : ∀ t : F.obj (op z),
       (liftedSectionsIsoOfSheafified B E h S hS p hp F hlqc φ 𝓕 h𝓕 hMx eU hiso).hom t =
         e5 (e4 (e3.hom (e2.hom (e1.inv t)))) := fun t => rfl
@@ -330,46 +329,45 @@ theorem liftedSectionsIsoOfSheafified_hom_smul {x z : 𝒳} (φ : z ⟶ x)
     exact PresheafOfModules.toPresheaf_map_app_smul _ _ c t
   let := quasiCoherentSectionsModule X.left ((Scheme.Modules.pullback X.hom).obj 𝓕) (𝟭 _)
     (op T)
-  let := quasiCoherentSectionsModule (p.obj x).left.obj 𝓕 (𝟭 _) (op ((Over.map X.hom).obj T))
-  let := quasiCoherentSectionsModule (p.obj x).left.obj 𝓕 (𝟭 _)
+  let := quasiCoherentSectionsModule (p.obj x).left.1 𝓕 (𝟭 _) (op ((Over.map X.hom).obj T))
+  let := quasiCoherentSectionsModule (p.obj x).left.1 𝓕 (𝟭 _)
     (op ((Over.post B.inclusion).obj (Over.mk ((p ⋙ Over.forget (B.obj hS)).map φ))))
   have s4 : ∀ (c : Γ(T.left, ⊤)) (t : (quasiCoherentSectionsPresheaf X.left
       ((Scheme.Modules.pullback X.hom).obj 𝓕) (𝟭 _)).obj (op T)),
-      (show (quasiCoherentSectionsPresheaf (p.obj x).left.obj 𝓕 (𝟭 _)).obj
+      (show (quasiCoherentSectionsPresheaf (p.obj x).left.1 𝓕 (𝟭 _)).obj
           (op ((Over.map X.hom).obj T)) from
         e4 ((show (Stacks.Sites.structurePresheaf X.left (𝟭 _)).obj (op T) from c) • t)) =
-        (show (Stacks.Sites.structurePresheaf (p.obj x).left.obj (𝟭 _)).obj
+        (show (Stacks.Sites.structurePresheaf (p.obj x).left.1 (𝟭 _)).obj
           (op ((Over.map X.hom).obj T)) from c) •
-          (show (quasiCoherentSectionsPresheaf (p.obj x).left.obj 𝓕 (𝟭 _)).obj
+          (show (quasiCoherentSectionsPresheaf (p.obj x).left.1 𝓕 (𝟭 _)).obj
             (op ((Over.map X.hom).obj T)) from e4 t) :=
     fun c t => Stacks.Sites.quasiCoherentPresheafBaseChangeIso_inv_app_smul 𝓕 X T c t
-  have hring : (show (BigFppfOver.structureSheaf B (p.obj x).left.obj
-            (p.obj x).left.property).obj.obj
+  have hring : (show (BigFppfOver.structureSheaf B (p.obj x).left.1 (p.obj x).left.2).obj.obj
           (op (Over.mk ((p ⋙ Over.forget (B.obj hS)).map φ))) from
-        (Stacks.Sites.structurePresheaf (p.obj x).left.obj (𝟭 _)).map i5.hom.op
-          (show (Stacks.Sites.structurePresheaf (p.obj x).left.obj (𝟭 _)).obj
+        (Stacks.Sites.structurePresheaf (p.obj x).left.1 (𝟭 _)).map i5.hom.op
+          (show (Stacks.Sites.structurePresheaf (p.obj x).left.1 (𝟭 _)).obj
             (op ((Over.map X.hom).obj T)) from ρ)) =
-      (show (BigFppfOver.structureSheaf B (p.obj x).left.obj (p.obj x).left.property).obj.obj
+      (show (BigFppfOver.structureSheaf B (p.obj x).left.1 (p.obj x).left.2).obj.obj
           (op (Over.mk ((p ⋙ Over.forget (B.obj hS)).map φ))) from r) := by
     change (forget₂ CommRingCat RingCat).map (Scheme.Γ.map (𝟙 _).op) ρ = r
     rw [hρ]
     simp only [op_id, CategoryTheory.Functor.map_id]
     rfl
-  have c1 := congrArg (fun t => (show (BigFppfOver.sectionsPresheafOfModules B (p.obj x).left.obj
-      (p.obj x).left.property 𝓕).obj (op (Over.mk ((p ⋙ Over.forget (B.obj hS)).map φ))) from
+  have c1 := congrArg (fun t => (show (BigFppfOver.sectionsPresheafOfModules B (p.obj x).left.1
+      (p.obj x).left.2 𝓕).obj (op (Over.mk ((p ⋙ Over.forget (B.obj hS)).map φ))) from
         e5 (e4 (e3.hom (e2.hom t))))) s1
   let t1 : (restrictModuleToSmallEtale B E h S hS p hp z (etaleTopology B)
     (etaleTopology_le_topology B) F).obj (op fin) := e1.inv s
   let t2 : ((SmallEtale.associatedModule E Wz hWz).obj G).val.obj (op fin) := e2.hom t1
   let t3 : (SmallEtale.sectionsPresheafOfModules E Wz hWz G).obj (op fin) := e3.hom t2
-  have c2 := congrArg (fun t => (show (BigFppfOver.sectionsPresheafOfModules B (p.obj x).left.obj
-      (p.obj x).left.property 𝓕).obj (op (Over.mk ((p ⋙ Over.forget (B.obj hS)).map φ))) from
+  have c2 := congrArg (fun t => (show (BigFppfOver.sectionsPresheafOfModules B (p.obj x).left.1
+      (p.obj x).left.2 𝓕).obj (op (Over.mk ((p ⋙ Over.forget (B.obj hS)).map φ))) from
         e5 (e4 (e3.hom t)))) (s2 ρ t1)
-  have c3 := congrArg (fun t => (show (BigFppfOver.sectionsPresheafOfModules B (p.obj x).left.obj
-      (p.obj x).left.property 𝓕).obj (op (Over.mk ((p ⋙ Over.forget (B.obj hS)).map φ))) from
+  have c3 := congrArg (fun t => (show (BigFppfOver.sectionsPresheafOfModules B (p.obj x).left.1
+      (p.obj x).left.2 𝓕).obj (op (Over.mk ((p ⋙ Over.forget (B.obj hS)).map φ))) from
         e5 (e4 t))) (s3 ρ t2)
-  have c45 := BigFppfOver.sectionsPresheafOfModules_map_baseChange_smul B (p.obj x).left.obj
-    (p.obj x).left.property 𝓕 X T (Over.mk ((p ⋙ Over.forget (B.obj hS)).map φ)) i5.hom ρ t3
+  have c45 := BigFppfOver.sectionsPresheafOfModules_map_baseChange_smul B (p.obj x).left.1
+    (p.obj x).left.2 𝓕 X T (Over.mk ((p ⋙ Over.forget (B.obj hS)).map φ)) i5.hom ρ t3
   refine c1.trans ?_
   refine c2.trans ?_
   refine c3.trans ?_
@@ -398,8 +396,8 @@ variable {B : BigFppfSite.{u}} {E : BigEtaleSite.{u}} {h : E.cutoff = B.cutoff}
 /-- For a full subcategory of flat objects of an algebraic stack, the functor localized at an
 object `y`: an arrow `z ⟶ y` goes to the morphism of schemes below it, an object of the big site
 of the scheme below `y`. -/
-abbrev subcategorySliceFunctor : Over y ⥤ BigFppfOver B (𝒳.val.val.p.obj y.obj).left.obj
-    (𝒳.val.val.p.obj y.obj).left.property :=
+abbrev subcategorySliceFunctor : Over y ⥤ BigFppfOver B (𝒳.val.val.p.obj y.obj).left.1
+    (𝒳.val.val.p.obj y.obj).left.2 :=
   Over.post (X := y) (P.ι ⋙ 𝒳.val.val.p ⋙ Over.forget (B.obj hS))
 
 include hP hF in
@@ -426,7 +424,7 @@ theorem subcategorySliceRing_eq :
     (Over.forget y ⋙ P.ι).op ⋙ (ringStructureSheafCore B S hS 𝒳.val.val.p
       𝒳.val.isFiberedInGroupoids (etaleTopology B) (etaleTopology_le_topology B)).obj =
       (subcategorySliceFunctor P y).op ⋙ (BigFppfOver.structureSheaf B
-        (𝒳.val.val.p.obj y.obj).left.obj (𝒳.val.val.p.obj y.obj).left.property).obj :=
+        (𝒳.val.val.p.obj y.obj).left.1 (𝒳.val.val.p.obj y.obj).left.2).obj :=
   rfl
 
 /-- The restriction along the slice functor of the pullback-sections presheaf of the
@@ -436,11 +434,11 @@ abbrev subcategorySliceTarget :
     PresheafOfModules.{u} ((Over.forget y ⋙ P.ι).op ⋙ (ringStructureSheafCore B S hS 𝒳.val.val.p
       𝒳.val.isFiberedInGroupoids (etaleTopology B) (etaleTopology_le_topology B)).obj) :=
   (PresheafOfModules.pushforward₀ (subcategorySliceFunctor P y)
-      (BigFppfOver.structureSheaf B (𝒳.val.val.p.obj y.obj).left.obj
-        (𝒳.val.val.p.obj y.obj).left.property).obj ⋙
+      (BigFppfOver.structureSheaf B (𝒳.val.val.p.obj y.obj).left.1
+        (𝒳.val.val.p.obj y.obj).left.2).obj ⋙
     PresheafOfModules.restrictScalars (eqToHom (subcategorySliceRing_eq P y))).obj
-    (@BigFppfOver.sectionsPresheafOfModules B (𝒳.val.val.p.obj y.obj).left.obj
-      (𝒳.val.val.p.obj y.obj).left.property d.val d.isQuasicoherent)
+    (@BigFppfOver.sectionsPresheafOfModules B (𝒳.val.val.p.obj y.obj).left.1
+      (𝒳.val.val.p.obj y.obj).left.2 d.val d.isQuasicoherent)
 
 /-- **The sections of `F` over the objects of the subcategory over `y` are the sections of the
 associated module of the quasi-coherent module below `y`**, as presheaves of abelian groups:
@@ -527,16 +525,16 @@ variable (y : FlatFppf B S hS 𝒳)
 /-- The slice functor is continuous. -/
 instance isContinuous_sliceFunctor :
     (subcategorySliceFunctor (objectProperty B S hS 𝒳) y).IsContinuous ((topology B S hS 𝒳).over y)
-      (BigFppfOver.baseOverTopology B (𝒳.val.val.p.obj y.obj).left.obj
-        (𝒳.val.val.p.obj y.obj).left.property .fppf) :=
+      (BigFppfOver.baseOverTopology B (𝒳.val.val.p.obj y.obj).left.1
+        (𝒳.val.val.p.obj y.obj).left.2 .fppf) :=
   Functor.isContinuous_overPost (topology B S hS 𝒳) B.topology (baseFunctor B S hS 𝒳) y
 
 /-- The slice functor is cocontinuous. -/
 instance isCocontinuous_sliceFunctor :
     (subcategorySliceFunctor (objectProperty B S hS 𝒳) y).IsCocontinuous
       ((topology B S hS 𝒳).over y)
-      (BigFppfOver.baseOverTopology B (𝒳.val.val.p.obj y.obj).left.obj
-        (𝒳.val.val.p.obj y.obj).left.property .fppf) :=
+      (BigFppfOver.baseOverTopology B (𝒳.val.val.p.obj y.obj).left.1
+        (𝒳.val.val.p.obj y.obj).left.2 .fppf) :=
   inferInstanceAs ((Over.post (X := y) (baseFunctor B S hS 𝒳)).IsCocontinuous
     ((topology B S hS 𝒳).over y) (B.topology.over ((baseFunctor B S hS 𝒳).obj y)))
 
@@ -544,8 +542,8 @@ instance isCocontinuous_sliceFunctor :
 instance isContinuous_overPost_sliceFunctor (X : Over y) :
     (Over.post (X := X) (subcategorySliceFunctor (objectProperty B S hS 𝒳) y)).IsContinuous
       (((topology B S hS 𝒳).over y).over X)
-      ((BigFppfOver.baseOverTopology B (𝒳.val.val.p.obj y.obj).left.obj
-        (𝒳.val.val.p.obj y.obj).left.property .fppf).over
+      ((BigFppfOver.baseOverTopology B (𝒳.val.val.p.obj y.obj).left.1
+        (𝒳.val.val.p.obj y.obj).left.2 .fppf).over
           ((subcategorySliceFunctor (objectProperty B S hS 𝒳) y).obj X)) :=
   Functor.isContinuous_overPost _ _ (subcategorySliceFunctor (objectProperty B S hS 𝒳) y) X
 
@@ -554,19 +552,19 @@ structure sheaf of the big fppf site of the scheme below `y` along the slice fun
 theorem ringSheaf_over_obj_eq :
     ((Stacks.SheafOfModules.Tensor.ringSheaf.{u + 1, u, u} (structureSheaf B S hS 𝒳)).over y).obj =
       (subcategorySliceFunctor (objectProperty B S hS 𝒳) y).op ⋙
-        (FibredSite.baseRingStructureSheaf B (𝒳.val.val.p.obj y.obj).left.obj
-          (𝒳.val.val.p.obj y.obj).left.property .fppf).obj :=
+        (FibredSite.baseRingStructureSheaf B (𝒳.val.val.p.obj y.obj).left.1
+          (𝒳.val.val.p.obj y.obj).left.2 .fppf).obj :=
   rfl
 
 /-- **The restriction along the slice functor of the associated module of a quasi-coherent
 module on the scheme below `y` is quasi-coherent.** -/
-theorem isQuasicoherentOnSite_sliceRestriction (𝓕 : (𝒳.val.val.p.obj y.obj).left.obj.Modules)
+theorem isQuasicoherentOnSite_sliceRestriction (𝓕 : (𝒳.val.val.p.obj y.obj).left.1.Modules)
     [𝓕.IsQuasicoherent] :
     ((SheafOfModules.restrictAlongContinuous (J := (topology B S hS 𝒳).over y)
       (subcategorySliceFunctor (objectProperty B S hS 𝒳) y) (FibredSite.baseRingStructureSheaf B
-        (𝒳.val.val.p.obj y.obj).left.obj (𝒳.val.val.p.obj y.obj).left.property .fppf)).obj
-      (BigFppfOver.sectionsSheafOfModules B (𝒳.val.val.p.obj y.obj).left.obj
-        (𝒳.val.val.p.obj y.obj).left.property .fppf 𝓕)).IsQuasicoherentOnSite :=
+        (𝒳.val.val.p.obj y.obj).left.1 (𝒳.val.val.p.obj y.obj).left.2 .fppf)).obj
+      (BigFppfOver.sectionsSheafOfModules B (𝒳.val.val.p.obj y.obj).left.1
+        (𝒳.val.val.p.obj y.obj).left.2 .fppf 𝓕)).IsQuasicoherentOnSite :=
   Stacks.SheafOfModules.isQuasicoherentOnSite_restriction
     (subcategorySliceFunctor (objectProperty B S hS 𝒳) y) _ _
     (SheafOfModules.IsQuasicoherentOnSite.of_iso
@@ -595,10 +593,10 @@ theorem isQuasicoherentOnSite_over_moduleRestriction :
   have := isQuasicoherentOnSite_sliceRestriction B S hS 𝒳 y d.val
   exact SheafOfModules.isQuasicoherentOnSite_of_restrictionIso
     (subcategorySliceFunctor (objectProperty B S hS 𝒳) y)
-    (FibredSite.baseRingStructureSheaf B (𝒳.val.val.p.obj y.obj).left.obj
-      (𝒳.val.val.p.obj y.obj).left.property .fppf) _ (ringSheaf_over_obj_eq B S hS 𝒳 y)
-    (BigFppfOver.sectionsSheafOfModules B (𝒳.val.val.p.obj y.obj).left.obj
-      (𝒳.val.val.p.obj y.obj).left.property .fppf d.val) _
+    (FibredSite.baseRingStructureSheaf B (𝒳.val.val.p.obj y.obj).left.1
+      (𝒳.val.val.p.obj y.obj).left.2 .fppf) _ (ringSheaf_over_obj_eq B S hS 𝒳 y)
+    (BigFppfOver.sectionsSheafOfModules B (𝒳.val.val.p.obj y.obj).left.1
+      (𝒳.val.val.p.obj y.obj).left.2 .fppf d.val) _
     ((@SheafOfModules.pushforwardPushforwardValIso _ _ _ _ _ _ _ _ _ (Over.forget y)
       (inclusion B S hS 𝒳) _ (isContinuous_inclusion_topology B S hS 𝒳) _ F) ≪≫
       subcategorySliceModuleIso (objectProperty B S hS 𝒳) (fun _ hx => hx) F.val hF y d)

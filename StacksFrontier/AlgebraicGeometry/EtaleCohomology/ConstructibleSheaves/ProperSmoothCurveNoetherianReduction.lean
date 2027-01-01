@@ -91,7 +91,7 @@ theorem withBot_enat_le_one_iff_lt_two (x : WithBot ℕ∞) : x ≤ 1 ↔ x < 2 
     | top => exact ⟨fun h => absurd h (by decide), fun h => absurd h (by decide)⟩
     | coe n =>
       rw [show (1 : ℕ∞) = ((1 : ℕ) : ℕ∞) from rfl, show (2 : ℕ∞) = ((2 : ℕ) : ℕ∞) from rfl,
-        ENat.natCast_le_natCast, ENat.natCast_lt_natCast]
+        ENat.coe_le_coe, ENat.coe_lt_coe]
       omega
 
 /-- **A proper smooth family of curves over an affine base comes from a Noetherian base.** Let
@@ -146,7 +146,7 @@ theorem exists_isPullback_isNoetherian_curveFamily (B : BigEtaleSite.{u}) {X S :
   let h : pullback h₀ V.ι ⟶ V := pullback.snd h₀ V.ι
   have hV : B.Contains V := Scheme.size_lt_of_isOpenImmersion V.ι hT₀
   have hmemV : ∀ v : V, V.ι v ∈ V₀ := fun v => by
-    change V.ι v ∈ (V : Set T₀)
+    show V.ι v ∈ (V : Set T₀)
     rw [← Scheme.Opens.range_ι]
     exact ⟨v, rfl⟩
   have hY₀ : B.Contains Y₀ := Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact h₀ hT₀
@@ -211,27 +211,27 @@ theorem isConstructibleEtaleModule_rightDerivedConstantUnit_of_forall_isNoetheri
       IsBigSiteConstructibleEtaleModule B S' (ZMod ℓ) (rightDerivedConstantUnit f' q (ZMod ℓ))) :
     IsBigSiteConstructibleEtaleModule B S (ZMod ℓ) (rightDerivedConstantUnit f q (ZMod ℓ)) := by
   let U : S.obj.affineOpens → B.Scheme := fun k =>
-    B.obj k.val (Scheme.size_lt_of_isOpenImmersion k.val.ι S.property)
-  let ι : ∀ k, U k ⟶ S := fun k => ObjectProperty.homMk k.val.ι
+    B.obj k.1 (Scheme.size_lt_of_isOpenImmersion k.1.ι S.property)
+  let ι : ∀ k, U k ⟶ S := fun k => ObjectProperty.homMk k.1.ι
   refine isConstructibleModuleSheaf_of_openCover B (ZMod ℓ) S _ U ι
-    (fun k => inferInstanceAs (IsOpenImmersion k.val.ι)) ?_ (fun k => ?_)
+    (fun k => inferInstanceAs (IsOpenImmersion k.1.ι)) ?_ (fun k => ?_)
   · refine (Set.eq_univ_of_forall fun s => ?_).symm
     have hs : s ∈ (⨆ k : S.obj.affineOpens, (k : S.obj.Opens)) := by
       rw [iSup_affineOpens_eq_top]
       trivial
     obtain ⟨k, hk⟩ := TopologicalSpace.Opens.mem_iSup.1 hs
     exact Set.mem_iUnion.2 ⟨k, by
-      change s ∈ Set.range k.val.ι
+      show s ∈ Set.range k.1.ι
       rwa [Scheme.Opens.range_ι]⟩
-  · have : IsAffine (U k).obj := k.property
-    have hXk : B.Contains (pullback f k.val.ι) :=
-      Scheme.size_lt_of_isOpenImmersion (pullback.fst f k.val.ι) X.property
-    let fk : (B.obj _ hXk).obj ⟶ (U k).obj := pullback.snd f k.val.ι
+  · have : IsAffine (U k).obj := k.2
+    have hXk : B.Contains (pullback f k.1.ι) :=
+      Scheme.size_lt_of_isOpenImmersion (pullback.fst f k.1.ι) X.property
+    let fk : (B.obj _ hXk).obj ⟶ (U k).obj := pullback.snd f k.1.ι
     have hdimk : ∀ s, topologicalKrullDim (fk.fiber s) ≤ 1 := fun s => by
-      exact_mod_cast topologicalKrullDim_fiber_pullbackSnd_le_of_isImmersion f k.val.ι
+      exact_mod_cast topologicalKrullDim_fiber_pullbackSnd_le_of_isImmersion f k.1.ι
         (fun s => by exact_mod_cast hdim s) s
     exact isConstructibleModuleSheaf_pullback_rightDerivedConstantUnit B f ℓ q (ι k)
-      (pullback.fst f k.val.ι) fk (IsPullback.of_hasPullback f k.val.ι)
+      (pullback.fst f k.1.ι) fk (IsPullback.of_hasPullback f k.1.ι)
       (isConstructibleEtaleModule_rightDerivedConstantUnit_of_isAffine_of_forall_isNoetherian B
         fk hdimk ℓ q hN)
 

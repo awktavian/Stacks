@@ -130,7 +130,7 @@ theorem coherentProjection_isFiberedInGroupoids_schemesOver'
   let _ : Category.{u + 1} (CoherentObject D) := cd.category
   have hst := modulePullbackStabilityOfFinitePresentation B S hS
   have key : ∀ {A A' : CoherentObject D} (m : A ⟶ A'),
-      (cd.homEquiv m).base =
+      ((Equiv.cast (cd.hom_type A A')) m).base =
         eqToHom (cd.projection_obj A).symm ≫ cd.projection.map m ≫
           eqToHom (cd.projection_obj A') := by
     intro A A' m
@@ -140,28 +140,28 @@ theorem coherentProjection_isFiberedInGroupoids_schemesOver'
   · intro V U f x hx
     generalize hg : f ≫ eqToHom (hx.symm.trans (cd.projection_obj x)) = g
     refine ⟨CoherentSituation.pullbackObject' hst x g,
-      cd.homEquiv.symm (CoherentSituation.pullbackHom' hst x g),
+      (Equiv.cast (cd.hom_type _ _)).symm (CoherentSituation.pullbackHom' hst x g),
       IsHomLift.of_fac' cd.projection f _ (cd.projection_obj _) hx ?_⟩
     rw [cd.projection_map, Equiv.apply_symm_apply, CoherentSituation.pullbackHom_base', ← hg]
     simp only [CoherentSituation.pullbackObject_T', Category.assoc, eqToHom_trans]
   · intro x y z φ ψ f hf
-    generalize hΦ : cd.homEquiv φ = Φ
-    generalize hΨ : cd.homEquiv ψ = Ψ
+    generalize hΦ : Equiv.cast (cd.hom_type y x) φ = Φ
+    generalize hΨ : Equiv.cast (cd.hom_type z x) ψ = Ψ
     generalize hβ : eqToHom (cd.projection_obj z).symm ≫ f ≫ eqToHom (cd.projection_obj y) = β
     have hbase : β ≫ Φ.base = Ψ.base := by
       rw [← hΦ, ← hΨ, ← hβ, key φ, key ψ, ← hf]
       simp
     obtain ⟨Ψb, Ψf, Ψi⟩ := Ψ
     obtain rfl : β ≫ Φ.base = Ψb := hbase
-    refine ⟨(cd.homEquiv (A := z) (A' := y)).symm
+    refine ⟨(Equiv.cast (cd.hom_type z y)).symm
       (CoherentSituation.fillIn Φ β Ψf), ⟨?_, ?_⟩, ?_⟩
     · rw [cd.projection_map, Equiv.apply_symm_apply, CoherentSituation.fillIn_base, ← hβ]
       simp
-    · refine (cd.homEquiv (A := z) (A' := x)).injective ?_
+    · refine (Equiv.cast (cd.hom_type z x)).injective ?_
       rw [cd.composition, Equiv.apply_symm_apply, hΦ, hΨ]
       exact CoherentSituation.fillIn_comp Φ β Ψf Ψi
     · intro χ hχ
-      refine (cd.homEquiv (A := z) (A' := y)).injective ?_
+      refine (Equiv.cast (cd.hom_type z y)).injective ?_
       rw [Equiv.apply_symm_apply]
       refine CoherentSituation.eq_fillIn Φ β Ψf Ψi ?_ ?_
       · rw [key χ, hχ.1, hβ]

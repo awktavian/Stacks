@@ -136,7 +136,7 @@ public theorem iUnion_support_componentIdeal {W : Scheme.{u}} (D : W.IdealSheafD
     intro C
     rw [componentIdeal, Scheme.IdealSheafData.coe_support_vanishingIdeal]
     exact (D.subschemeι.isClosedEmbedding.isClosedMap _
-      (isClosed_of_mem_irreducibleComponents _ C.property)).closure_eq
+      (isClosed_of_mem_irreducibleComponents _ C.2)).closure_eq
   simp only [hcomp]
   rw [← Set.image_iUnion, ← D.range_subschemeι, ← Set.image_univ, ← sUnion_irreducibleComponents,
     Set.sUnion_eq_iUnion]

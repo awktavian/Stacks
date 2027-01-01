@@ -24,10 +24,6 @@ derived category of `f⁻¹𝒪_S`-modules, and they are perfect at every shift 
 * [Stacks Project, Tag 0G8I](https://stacks.math.columbia.edu/tag/0G8I)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -121,8 +117,9 @@ theorem allPerf_gradedMul
       hc₃).1 hb
     exact (Functor.PairingPushData.perf_shiftTarget_iff (Scheme.Hom.deRhamPushDataBase D.f)
       (2 * D.n) s (D.inducedDeRhamPairing h)).2 hb'
-  · exact ⟨_, _, _, D.isPerfectFormsPairing_gradedWedgeX p q hpq,
-      D.pairingCompatible_gradedMul_inducedDeRhamPairing D.isZero_deRhamCx_extend_X p q hpq⟩
+  · obtain ⟨e, e', he, he', hc⟩ :=
+      D.pairingCompatible_gradedMul_inducedDeRhamPairing D.isZero_deRhamCx_extend_X p q hpq
+    exact ⟨_, _, _, D.isPerfectFormsPairing_gradedWedgeX p q hpq, e, e', he, he', hc⟩
 
 end AlgebraicGeometry.RelativeDualitySituation
 

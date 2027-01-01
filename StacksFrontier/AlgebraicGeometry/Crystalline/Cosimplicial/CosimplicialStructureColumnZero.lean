@@ -78,13 +78,6 @@ separate what is proved here from that:
 * [Stacks Project, Equation 60.17.3, Tag 07JF](https://stacks.math.columbia.edu/tag/07JF)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-
 @[expose] public noncomputable section
 
 open CategoryTheory AlgebraicTopology

@@ -29,8 +29,10 @@ universe u
 
 namespace Stacks.Cohomology.ExtProjectionFlatExact
 
-attribute [local implicit_reducible] structureSheafRing StrictlyPerfect.structureSheafOfRings
+attribute [local implicit_reducible] structureSheafRing
+  StrictlyPerfect.structureSheafOfRings CategoryTheory.sheafCompose
   Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local instance_reducible] AlgebraicGeometry.SheafedSpace.sheaf
 
 open Stacks.Cohomology.ExtProjectionFormula (tensorModuleComplex)
 

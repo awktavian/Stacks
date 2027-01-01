@@ -31,13 +31,13 @@ namespace Stacks.EtaleCohomology
 
 attribute [local instance] moduleCat_hasLimitsOfSize
 
-variable {B : BigEtaleSite.{u}} {X : B.Scheme} (s : GeometricPoint X.obj) {ℓ : ℕ}
+variable {B : BigEtaleSite.{u}} {X : B.Scheme} (s : GeometricPoint X.1) {ℓ : ℕ}
   [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
   [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
     HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
@@ -51,10 +51,10 @@ def padicLevelStalkFiberIso (M : LAdicSheaf.{u, u + 1} B X ℓ) (n : ℕ) :
     (ModuleCat.restrictScalars.{u + 1} (PadicInt.toZModPow (p := ℓ) (n + 1))).obj
         (finiteLevelStalk B X ℓ M s n) ≅
       (Scheme.pointSmallEtale s.hom).sheafFiber.obj
-        ((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.obj
+        ((SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{u + 1} ℤ_[ℓ])).functor.obj
           (LAdicSheaf.padicLevel B X ℓ M n)) :=
   preservesColimitIso (ModuleCat.restrictScalars.{u + 1} (PadicInt.toZModPow (p := ℓ) (n + 1)))
-      ((Functor.Elements.π (geometricPointFiber B X.obj X.property s)).op ⋙ (M.level n).obj) ≪≫
+      ((CategoryOfElements.π (geometricPointFiber B X.1 X.2 s)).op ⋙ (M.level n).obj) ≪≫
     ((sheafEquivCompSheafFiberIso.{u, u + 1, 0} B X ℤ_[ℓ] s).app
       (LAdicSheaf.padicLevel B X ℓ M n)).symm
 
@@ -64,27 +64,26 @@ abbrev padicLevelStalkFiberMap (M : LAdicSheaf.{u, u + 1} B X ℓ) (n : ℕ) :=
 
 /-- The level stalk map on germs. -/
 theorem padicLevelStalkFiberMap_germ (M : LAdicSheaf.{u, u + 1} B X ℓ) (n : ℕ)
-    (j : (geometricPointFiber B X.obj X.property s).Elementsᵒᵖ)
-    (x : (M.level n).obj.obj
-        ((Functor.Elements.π (geometricPointFiber B X.obj X.property s)).op.obj j)) :
+    (j : (geometricPointFiber B X.1 X.2 s).Elementsᵒᵖ)
+    (x : (M.level n).obj.obj ((CategoryOfElements.π (geometricPointFiber B X.1 X.2 s)).op.obj j)) :
     (padicLevelStalkFiberMap s M n).hom
-        ((colimit.ι ((Functor.Elements.π (geometricPointFiber B X.obj X.property s)).op ⋙
+        ((colimit.ι ((CategoryOfElements.π (geometricPointFiber B X.1 X.2 s)).op ⋙
           (M.level n).obj) j).hom x) =
       ((sheafEquivCompSheafFiberIso.{u, u + 1, 0} B X ℤ_[ℓ] s).inv.app
           (LAdicSheaf.padicLevel B X ℓ M n)).hom
-        ((colimit.ι ((Functor.Elements.π (geometricPointFiber B X.obj X.property s)).op ⋙
+        ((colimit.ι ((CategoryOfElements.π (geometricPointFiber B X.1 X.2 s)).op ⋙
           (LAdicSheaf.padicLevel B X ℓ M n).obj) j).hom x) :=
   congrArg ((sheafEquivCompSheafFiberIso.{u, u + 1, 0} B X ℤ_[ℓ] s).inv.app
       (LAdicSheaf.padicLevel B X ℓ M n)).hom
     (ConcreteCategory.congr_hom (ι_preservesColimitIso_hom
       (ModuleCat.restrictScalars.{u + 1} (PadicInt.toZModPow (p := ℓ) (n + 1)))
-      ((Functor.Elements.π (geometricPointFiber B X.obj X.property s)).op ⋙ (M.level n).obj) j) x)
+      ((CategoryOfElements.π (geometricPointFiber B X.1 X.2 s)).op ⋙ (M.level n).obj) j) x)
 
 omit [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
   [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
     HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
@@ -93,70 +92,60 @@ omit [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
   [AlgebraicGeometry.IsNoetherian X.obj] in
 /-- The comparison of stalk functors is natural, on germs. -/
 theorem sheafEquivCompSheafFiberIso_inv_germ_naturality
-    {F₁ F₂ : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} ℤ_[ℓ])} (g : F₁ ⟶ F₂)
-    (j : (geometricPointFiber B X.obj X.property s).Elementsᵒᵖ)
-    (y : F₁.obj.obj ((Functor.Elements.π (geometricPointFiber B X.obj X.property s)).op.obj j)) :
+    {F₁ F₂ : Sheaf (SmallEtale.topology B X.1 X.2) (ModuleCat.{u + 1} ℤ_[ℓ])} (g : F₁ ⟶ F₂)
+    (j : (geometricPointFiber B X.1 X.2 s).Elementsᵒᵖ)
+    (y : F₁.obj.obj ((CategoryOfElements.π (geometricPointFiber B X.1 X.2 s)).op.obj j)) :
     ((Scheme.pointSmallEtale s.hom).sheafFiber.map
-        ((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.map g)).hom
+        ((SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{u + 1} ℤ_[ℓ])).functor.map g)).hom
         (((sheafEquivCompSheafFiberIso.{u, u + 1, 0} B X ℤ_[ℓ] s).inv.app F₁).hom
-          ((colimit.ι ((Functor.Elements.π (geometricPointFiber B X.obj X.property s)).op ⋙
+          ((colimit.ι ((CategoryOfElements.π (geometricPointFiber B X.1 X.2 s)).op ⋙
             F₁.obj) j).hom y)) =
       ((sheafEquivCompSheafFiberIso.{u, u + 1, 0} B X ℤ_[ℓ] s).inv.app F₂).hom
-        ((colimit.ι
-            ((Functor.Elements.π (geometricPointFiber B X.obj X.property s)).op ⋙ F₂.obj) j).hom
-          ((g.hom.app
-              ((Functor.Elements.π (geometricPointFiber B X.obj X.property s)).op.obj j)).hom
+        ((colimit.ι ((CategoryOfElements.π (geometricPointFiber B X.1 X.2 s)).op ⋙ F₂.obj) j).hom
+          ((g.hom.app ((CategoryOfElements.π (geometricPointFiber B X.1 X.2 s)).op.obj j)).hom
             y)) := by
   have h := ConcreteCategory.congr_hom
     ((sheafEquivCompSheafFiberIso.{u, u + 1, 0} B X ℤ_[ℓ] s).inv.naturality g)
-    ((colimit.ι ((Functor.Elements.π (geometricPointFiber B X.obj X.property s)).op ⋙ F₁.obj)
-        j).hom y)
+    ((colimit.ι ((CategoryOfElements.π (geometricPointFiber B X.1 X.2 s)).op ⋙ F₁.obj) j).hom y)
   have h2 := ConcreteCategory.congr_hom (colimit.ι_map (Functor.whiskerLeft
-    ((Functor.Elements.π (geometricPointFiber B X.obj X.property s)).op) g.hom) j) y
+    ((CategoryOfElements.π (geometricPointFiber B X.1 X.2 s)).op) g.hom) j) y
   exact h.symm.trans (congrArg ((sheafEquivCompSheafFiberIso.{u, u + 1, 0} B X ℤ_[ℓ] s).inv.app
     F₂).hom h2)
 
 /-- Two composites out of an étale stalk agree if they agree on all germs. -/
-private theorem etaleStalk_comp_apply_eq {Y : B.Scheme} (s : GeometricPoint
-    Y.obj) {R : Type} [Ring R]
-    (P : (SmallEtale B Y.obj Y.property)ᵒᵖ ⥤ ModuleCat.{u + 1}
-        R) {A D E : Type (u + 1)} [AddCommGroup A]
+private theorem etaleStalk_comp_apply_eq {Y : B.Scheme} (s : GeometricPoint Y.1) {R : Type} [Ring R]
+    (P : (SmallEtale B Y.1 Y.2)ᵒᵖ ⥤ ModuleCat.{u + 1} R) {A D E : Type (u + 1)} [AddCommGroup A]
     [AddCommGroup D] [AddCommGroup E] {F₁ F₂ G₁ G₂ : Type*}
-    [FunLike F₁ (etaleStalk B Y.obj Y.property s P : ModuleCat.{u + 1} R) A]
-    [AddMonoidHomClass F₁ (etaleStalk B Y.obj Y.property s P : ModuleCat.{u + 1} R) A]
+    [FunLike F₁ (etaleStalk B Y.1 Y.2 s P : ModuleCat.{u + 1} R) A]
+    [AddMonoidHomClass F₁ (etaleStalk B Y.1 Y.2 s P : ModuleCat.{u + 1} R) A]
     [FunLike F₂ A E] [AddMonoidHomClass F₂ A E]
-    [FunLike G₁ (etaleStalk B Y.obj Y.property s P : ModuleCat.{u + 1} R) D]
-    [AddMonoidHomClass G₁ (etaleStalk B Y.obj Y.property s P : ModuleCat.{u + 1} R) D]
+    [FunLike G₁ (etaleStalk B Y.1 Y.2 s P : ModuleCat.{u + 1} R) D]
+    [AddMonoidHomClass G₁ (etaleStalk B Y.1 Y.2 s P : ModuleCat.{u + 1} R) D]
     [FunLike G₂ D E] [AddMonoidHomClass G₂ D E] (f₁ : F₁) (f₂ : F₂) (g₁ : G₁) (g₂ : G₂)
-    (h : ∀ (j : (geometricPointFiber B Y.obj Y.property s).Elementsᵒᵖ)
-      (x : P.obj ((Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op.obj j)),
-      f₂ (f₁ ((colimit.ι
-          ((Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op ⋙ P) j).hom
-        x)) = g₂
-            (g₁ ((colimit.ι ((Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op ⋙
+    (h : ∀ (j : (geometricPointFiber B Y.1 Y.2 s).Elementsᵒᵖ)
+      (x : P.obj ((CategoryOfElements.π (geometricPointFiber B Y.1 Y.2 s)).op.obj j)),
+      f₂ (f₁ ((colimit.ι ((CategoryOfElements.π (geometricPointFiber B Y.1 Y.2 s)).op ⋙ P) j).hom
+        x)) = g₂ (g₁ ((colimit.ι ((CategoryOfElements.π (geometricPointFiber B Y.1 Y.2 s)).op ⋙
           P) j).hom x)))
-    (w : (etaleStalk B Y.obj Y.property s P : ModuleCat.{u + 1} R)) : f₂ (f₁ w) = g₂ (g₁ w) :=
-  DFunLike.congr_fun (etaleStalk_addMonoidHom_ext Y.obj Y.property s P
+    (w : (etaleStalk B Y.1 Y.2 s P : ModuleCat.{u + 1} R)) : f₂ (f₁ w) = g₂ (g₁ w) :=
+  DFunLike.congr_fun (etaleStalk_addMonoidHom_ext Y.1 Y.2 s P
     (g₁ := (f₂ : A →+ E).comp (f₁ : _ →+ A)) (g₂ := (g₂ : D →+ E).comp (g₁ : _ →+ D)) h) w
 
 /-- The level stalk comparison intertwines a map of the levels, on germs. -/
 private theorem padicLevelStalkFiberMap_germ_naturality {M₁ M₂ : LAdicSheaf.{u, u + 1} B X ℓ}
     {n₁ n₂ : ℕ} (g : LAdicSheaf.padicLevel B X ℓ M₁ n₁ ⟶ LAdicSheaf.padicLevel B X ℓ M₂ n₂)
-    (j : (geometricPointFiber B X.obj X.property s).Elementsᵒᵖ)
-    (x : (M₁.level n₁).obj.obj
-        ((Functor.Elements.π (geometricPointFiber B X.obj X.property s)).op.obj j))
-    (y : (M₂.level n₂).obj.obj
-        ((Functor.Elements.π (geometricPointFiber B X.obj X.property s)).op.obj j))
-    (hy : (g.hom.app
-        ((Functor.Elements.π (geometricPointFiber B X.obj X.property s)).op.obj j)).hom x =
+    (j : (geometricPointFiber B X.1 X.2 s).Elementsᵒᵖ)
+    (x : (M₁.level n₁).obj.obj ((CategoryOfElements.π (geometricPointFiber B X.1 X.2 s)).op.obj j))
+    (y : (M₂.level n₂).obj.obj ((CategoryOfElements.π (geometricPointFiber B X.1 X.2 s)).op.obj j))
+    (hy : (g.hom.app ((CategoryOfElements.π (geometricPointFiber B X.1 X.2 s)).op.obj j)).hom x =
       y) :
     (padicLevelStalkFiberMap s M₂ n₂).hom
-        ((colimit.ι ((Functor.Elements.π (geometricPointFiber B X.obj X.property s)).op ⋙
+        ((colimit.ι ((CategoryOfElements.π (geometricPointFiber B X.1 X.2 s)).op ⋙
           (M₂.level n₂).obj) j).hom y) =
       ((Scheme.pointSmallEtale s.hom).sheafFiber.map
-        ((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.map g)).hom
+        ((SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{u + 1} ℤ_[ℓ])).functor.map g)).hom
         ((padicLevelStalkFiberMap s M₁ n₁).hom
-          ((colimit.ι ((Functor.Elements.π (geometricPointFiber B X.obj X.property s)).op ⋙
+          ((colimit.ι ((CategoryOfElements.π (geometricPointFiber B X.1 X.2 s)).op ⋙
             (M₁.level n₁).obj) j).hom x)) := by
   subst hy
   exact (padicLevelStalkFiberMap_germ s M₂ n₂ j _).trans
@@ -168,7 +157,7 @@ theorem padicLevelStalkFiberMap_transition (M : LAdicSheaf.{u, u + 1} B X ℓ) (
     (w : finiteLevelStalk B X ℓ M s (n + 1)) :
     (padicLevelStalkFiberMap s M n).hom (LAdicSheaf.stalkTransition B X ℓ M s n w) =
       ((Scheme.pointSmallEtale s.hom).sheafFiber.map
-        ((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.map
+        ((SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{u + 1} ℤ_[ℓ])).functor.map
           (LAdicSheaf.padicTransition B X ℓ M n))).hom
         ((padicLevelStalkFiberMap s M (n + 1)).hom w) :=
   etaleStalk_comp_apply_eq s (M.level (n + 1)).obj _ _ _ _
@@ -181,12 +170,11 @@ theorem padicLevelStalkFiberMap_stalkMap {M M' : LAdicSheaf.{u, u + 1} B X ℓ} 
     (n : ℕ) (w : finiteLevelStalk B X ℓ M s n) :
     (padicLevelStalkFiberMap s M' n).hom ((finiteLevelStalkMap ψ s n).hom w) =
       ((Scheme.pointSmallEtale s.hom).sheafFiber.map
-        ((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.map
+        ((SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{u + 1} ℤ_[ℓ])).functor.map
           (LAdicSheaf.padicLevelMap ψ n))).hom ((padicLevelStalkFiberMap s M n).hom w) :=
   etaleStalk_comp_apply_eq s (M.level n).obj _ _ _ _
     (fun j x => (congrArg _ (ConcreteCategory.congr_hom (colimit.ι_map (Functor.whiskerLeft
-        ((Functor.Elements.π (geometricPointFiber B X.obj X.property s)).op)
-        (ψ.app n).hom) j) x)).trans
+        ((CategoryOfElements.π (geometricPointFiber B X.1 X.2 s)).op) (ψ.app n).hom) j) x)).trans
       (padicLevelStalkFiberMap_germ_naturality s (LAdicSheaf.padicLevelMap ψ n) j x _ rfl))
     w
 
@@ -194,11 +182,11 @@ theorem padicLevelStalkFiberMap_stalkMap {M M' : LAdicSheaf.{u, u + 1} B X ℓ} 
 theorem padicLevelStalkFiberMap_stalkEnd (M : LAdicSheaf.{u, u + 1} B X ℓ) (n : ℕ)
     (a : GeometricPoint.Hom s s) (w : finiteLevelStalk B X ℓ M s n) :
     (padicLevelStalkFiberMap s M n).hom ((finiteLevelStalkEnd B X ℓ M a n).hom w) =
-      ((GrothendieckTopology.Point.Hom.sheafFiber (smallEtalePointHom X.obj a)).app
-        ((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.obj
+      ((GrothendieckTopology.Point.Hom.sheafFiber (smallEtalePointHom X.1 a)).app
+        ((SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{u + 1} ℤ_[ℓ])).functor.obj
           (LAdicSheaf.padicLevel B X ℓ M n))).hom ((padicLevelStalkFiberMap s M n).hom w) := by
-  let T := (GrothendieckTopology.Point.Hom.sheafFiber (smallEtalePointHom X.obj a)).app
-    ((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.obj
+  let T := (GrothendieckTopology.Point.Hom.sheafFiber (smallEtalePointHom X.1 a)).app
+    ((SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{u + 1} ℤ_[ℓ])).functor.obj
       (LAdicSheaf.padicLevel B X ℓ M n))
   let Sinv := (sheafEquivCompSheafFiberIso.{u, u + 1, 0} B X ℤ_[ℓ] s).inv.app
     (LAdicSheaf.padicLevel B X ℓ M n)
@@ -208,18 +196,17 @@ theorem padicLevelStalkFiberMap_stalkEnd (M : LAdicSheaf.{u, u + 1} B X ℓ) (n 
   exact etaleStalk_comp_apply_eq s (M.level n).obj _ _ _ _
     (fun j x => by
       have hpre := ConcreteCategory.congr_hom (colimit.ι_pre
-        ((Functor.Elements.π (geometricPointFiber B X.obj X.property s)).op ⋙ (M.level n).obj)
-        (neighborhoodFunctor B X.obj X.property a).op j) x
+        ((CategoryOfElements.π (geometricPointFiber B X.1 X.2 s)).op ⋙ (M.level n).obj)
+        (neighborhoodFunctor B X.1 X.2 a).op j) x
       have hpre' := ConcreteCategory.congr_hom (colimit.ι_pre
-        ((Functor.Elements.π (geometricPointFiber B X.obj X.property s)).op ⋙
+        ((CategoryOfElements.π (geometricPointFiber B X.1 X.2 s)).op ⋙
           (LAdicSheaf.padicLevel B X ℓ M n).obj)
-        (neighborhoodFunctor B X.obj X.property a).op j) x
+        (neighborhoodFunctor B X.1 X.2 a).op j) x
       have hb' := ConcreteCategory.congr_hom hb
-        ((colimit.ι ((Functor.Elements.π (geometricPointFiber B X.obj X.property s)).op ⋙
+        ((colimit.ι ((CategoryOfElements.π (geometricPointFiber B X.1 X.2 s)).op ⋙
           (LAdicSheaf.padicLevel B X ℓ M n).obj) j).hom x)
       exact (congrArg _ hpre).trans
-        ((padicLevelStalkFiberMap_germ s M n
-          ((neighborhoodFunctor B X.obj X.property a).op.obj j) x).trans
+        ((padicLevelStalkFiberMap_germ s M n ((neighborhoodFunctor B X.1 X.2 a).op.obj j) x).trans
         ((congrArg Sinv.hom hpre').symm.trans
         (hb'.symm.trans (congrArg T.hom (padicLevelStalkFiberMap_germ s M n j x).symm)))))
     w
@@ -235,13 +222,13 @@ def LAdicSheaf.stalkSheafFiberCone (M : LAdicSheaf.{u, u + 1} B X ℓ) :
       (LAdicSheaf.stalkProjection B X ℓ M s n)))
     (fun n => by
       refine ModuleCat.hom_ext (LinearMap.ext fun v => ?_)
-      change (padicLevelStalkFiberMap s M n).hom (v.val n) =
+      change (padicLevelStalkFiberMap s M n).hom (v.1 n) =
         ((Scheme.pointSmallEtale s.hom).sheafFiber.map ((LAdicSheaf.padicTower B X ℓ M).map
           (homOfLE (n.le_add_right 1)).op)).hom
-          ((padicLevelStalkFiberMap s M (n + 1)).hom (v.val (n + 1)))
+          ((padicLevelStalkFiberMap s M (n + 1)).hom (v.1 (n + 1)))
       rw [LAdicSheaf.padicTower_map_succ]
-      exact (congrArg (padicLevelStalkFiberMap s M n).hom (v.property n)).symm.trans
-        (padicLevelStalkFiberMap_transition s M n (v.val (n + 1))))
+      exact (congrArg (padicLevelStalkFiberMap s M n).hom (v.2 n)).symm.trans
+        (padicLevelStalkFiberMap_transition s M n (v.1 (n + 1))))
 
 /-- **The ℓ-adic stalk maps into the limit of the stalks of the levels on Mathlib's site.** -/
 def LAdicSheaf.stalkSheafFiberLimitMap (M : LAdicSheaf.{u, u + 1} B X ℓ) :
@@ -255,7 +242,7 @@ theorem LAdicSheaf.stalkSheafFiberLimitMap_π (M : LAdicSheaf.{u, u + 1} B X ℓ
     (v : LAdicSheaf.stalk B X ℓ M s) :
     (limit.π (LAdicSheaf.padicTower B X ℓ M ⋙ (Scheme.pointSmallEtale s.hom).sheafFiber)
         (op n)).hom ((LAdicSheaf.stalkSheafFiberLimitMap s M).hom v) =
-      (padicLevelStalkFiberMap s M n).hom (v.val n) :=
+      (padicLevelStalkFiberMap s M n).hom (v.1 n) :=
   ConcreteCategory.congr_hom (limit.lift_π (LAdicSheaf.stalkSheafFiberCone s M) (op n)) v
 
 /-- The map from the ℓ-adic stalk into the limit of the stalks of the levels is injective. -/
@@ -276,7 +263,7 @@ theorem LAdicSheaf.stalkSheafFiberLimitMap_stalkEnd (M : LAdicSheaf.{u, u + 1} B
       LAdicSheaf.stalkSheafFiberLimitMap s M ≫ limMap (Functor.whiskerLeft
         (LAdicSheaf.padicTower B X ℓ M)
         (GrothendieckTopology.Point.Hom.sheafFiber (A := ModuleCat.{u + 1} ℤ_[ℓ])
-          (smallEtalePointHom X.obj a))) := by
+          (smallEtalePointHom X.1 a))) := by
   refine limit.hom_ext fun n => ?_
   induction n using Opposite.rec with
   | op n =>
@@ -284,9 +271,9 @@ theorem LAdicSheaf.stalkSheafFiberLimitMap_stalkEnd (M : LAdicSheaf.{u, u + 1} B
     have h := ConcreteCategory.congr_hom (limMap_π (Functor.whiskerLeft
       (LAdicSheaf.padicTower B X ℓ M)
       (GrothendieckTopology.Point.Hom.sheafFiber (A := ModuleCat.{u + 1} ℤ_[ℓ])
-        (smallEtalePointHom X.obj a))) (op n)) ((LAdicSheaf.stalkSheafFiberLimitMap s M).hom v)
+        (smallEtalePointHom X.1 a))) (op n)) ((LAdicSheaf.stalkSheafFiberLimitMap s M).hom v)
     exact (LAdicSheaf.stalkSheafFiberLimitMap_π s M n _).trans
-      ((padicLevelStalkFiberMap_stalkEnd s M n a (v.val n)).trans
+      ((padicLevelStalkFiberMap_stalkEnd s M n a (v.1 n)).trans
         ((congrArg _ (LAdicSheaf.stalkSheafFiberLimitMap_π s M n v)).symm.trans h.symm))
 
 /-- **The map into the limit is natural in the ℓ-adic sheaf.** -/
@@ -303,7 +290,7 @@ theorem LAdicSheaf.stalkSheafFiberLimitMap_stalkMap {M M' : LAdicSheaf.{u, u + 1
       (LAdicSheaf.padicTowerMap ψ) (Scheme.pointSmallEtale s.hom).sheafFiber) (op n))
       ((LAdicSheaf.stalkSheafFiberLimitMap s M).hom v)
     exact (LAdicSheaf.stalkSheafFiberLimitMap_π s M' n _).trans
-      ((padicLevelStalkFiberMap_stalkMap s ψ n (v.val n)).trans
+      ((padicLevelStalkFiberMap_stalkMap s ψ n (v.1 n)).trans
         ((congrArg _ (LAdicSheaf.stalkSheafFiberLimitMap_π s M n v)).symm.trans h.symm))
 
 end Stacks.EtaleCohomology

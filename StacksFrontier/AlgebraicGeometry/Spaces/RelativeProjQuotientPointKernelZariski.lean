@@ -120,7 +120,7 @@ end CategoryTheory.Adjunction
 namespace AlgebraicGeometry.Space.RelativeProjSituation
 
 variable (s : RelativeProjSituation.{u, u}) {T : BigFppfOver s.site s.base s.containsBase}
-  (f : yoneda.obj T ⟶ s.space.obj)
+  (f : yoneda.obj T ⟶ s.space.1)
 
 /-- The pullback of modules along a scheme point. -/
 local notation "𝒫" => modulePullback s.site s.base s.containsBase (pointHom f)
@@ -152,7 +152,7 @@ theorem mem_pointDegreeIdeal_of_pullback_quotient_eq_zero {d : ℤ}
         _ _ ?_
       refine SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun W => ?_)
       ext y
-      exact s.pointQuotientAdjunct_app_eq_zero f ℱ n W y.val y.property)
+      exact s.pointQuotientAdjunct_app_eq_zero f ℱ n W y.1 y.2)
   have hx : ((𝒫).map e.inv).val.app V (((𝒫).map e.hom).val.app V x) = x :=
     congrArg (fun φ => φ.val.app V x) ((𝒫).mapIso e).hom_inv_id
   have h1 : qt.val.app V x = σ.val.app V
@@ -467,7 +467,7 @@ theorem mul_mem_kerSubmodule_of_imageSubmodule [IsAffine ((BigFppfOver.toScheme 
   obtain ⟨c', hc'⟩ := (mem_imageSubmodule_iff_of_isAffine φ hG (hE d) _ W'.property
     ((E.piece d).val.map k.op a)).1 ((Stacks.SheafOfModules.ImageSubsheaf.imageSubmodule φ).map_mem
       k.op ha)
-  change πt.val.app (op ((AffineEtale.inclusion B S hS (yoneda.obj T)).obj W'))
+  show πt.val.app (op ((AffineEtale.inclusion B S hS (yoneda.obj T)).obj W'))
     ((E.piece (d + m)).val.map k.op ((E.mul d m).app V a b)) = 0
   refine (congrArg (πt.val.app (op ((AffineEtale.inclusion B S hS (yoneda.obj T)).obj W')))
     ((E.mul d m).naturality k.op a b)).trans ?_
@@ -631,17 +631,17 @@ section HomPointsSections
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X : AlgebraicSpaces B S hS}
   {𝒜₁ 𝒜₂ : SheafOfModules.GradedAlgebra.{u, u, u, u + 1} (structureRingSheaf B S hS X)}
-  (h₁c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ) (a : (𝒜₁.piece i).val.obj U)
+  (h₁c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ) (a : (𝒜₁.piece i).val.obj U)
     (b : (𝒜₁.piece j).val.obj U), HEq ((𝒜₁.mul i j).app U a b) ((𝒜₁.mul j i).app U b a))
   (h₁n : ∀ n : ℤ, n < 0 → Limits.IsZero (𝒜₁.piece n))
   (h₁q : ∀ n : ℤ, (𝒜₁.piece n).IsQuasicoherentOnSite)
-  (h₁k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ),
+  (h₁k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ),
     HasCardinalLT ↥((𝒜₁.piece n).val.obj U) B.cutoff)
-  (h₂c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ) (a : (𝒜₂.piece i).val.obj U)
+  (h₂c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ) (a : (𝒜₂.piece i).val.obj U)
     (b : (𝒜₂.piece j).val.obj U), HEq ((𝒜₂.mul i j).app U a b) ((𝒜₂.mul j i).app U b a))
   (h₂n : ∀ n : ℤ, n < 0 → Limits.IsZero (𝒜₂.piece n))
   (h₂q : ∀ n : ℤ, (𝒜₂.piece n).IsQuasicoherentOnSite)
-  (h₂k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ),
+  (h₂k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ),
     HasCardinalLT ↥((𝒜₂.piece n).val.obj U) B.cutoff)
   (ψ : SheafOfModules.GradedAlgebra.UnitalHom 𝒜₁ 𝒜₂)
 
@@ -650,7 +650,7 @@ local notation "𝔰₁" => RelativeProjSituation.mk B S hS X 𝒜₁ h₁c h₁
 /-- **The restriction of a map of graded algebras to a scheme point, on sections**: a section over
 a Zariski open of `T` is killed by `f^*ψ` exactly when it is killed by the pullback of `ψ` to the
 small étale site of `T`, over the chart of the open. -/
-theorem homPoints_hom_app_app_eq_zero_iff (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X.obj)
+theorem homPoints_hom_app_app_eq_zero_iff (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X.1)
     (n : ℤ) (U : ((BigFppfOver.toScheme B S hS).obj T).Opens)
     (x : (((𝔰₁).pullback (pointHom f)).algebra.piece n).val.obj
       (op ((selfOpensFunctor B S hS T).obj U))) :
@@ -667,7 +667,7 @@ end HomPointsSections
 section ZariskiReadingPoint
 
 variable (t : RelativeProjSituation.{u, u}) (T : BigFppfOver t.site t.base t.containsBase)
-  (f : yoneda.obj T ⟶ t.space.obj)
+  (f : yoneda.obj T ⟶ t.space.1)
 
 /-- The Zariski reading of the pullback `f^*𝒜` to a scheme point is commutative. -/
 theorem isCommutative_zariskiReading_etalePointAlgebra :
@@ -694,7 +694,7 @@ theorem isQuasicoherent_zariskiReading_etalePointAlgebra_piece (n : ℤ) :
 end ZariskiReadingPoint
 
 variable (s : RelativeProjSituation.{u, u}) {T : BigFppfOver s.site s.base s.containsBase}
-  (f : yoneda.obj T ⟶ s.space.obj)
+  (f : yoneda.obj T ⟶ s.space.1)
 
 /-- The pullback of modules along a scheme point. -/
 local notation "𝒫" => modulePullback s.site s.base s.containsBase (pointHom f)
@@ -807,8 +807,8 @@ theorem etalePullHom_app_pointImage_eq_zero {d : ℤ}
   have hι0 : ℱ.ι ≫ s.quotientMkApp (s.degreeIdeal ℱ) d = 0 := by
     refine SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun W => ?_)
     ext y
-    exact ι_app_mem_quotientMkApp_eq_zero s (s.degreeIdeal ℱ) d W y.val
-      (s.le_generatedByDegree_self ℱ W y.property)
+    exact ι_app_mem_quotientMkApp_eq_zero s (s.degreeIdeal ℱ) d W y.1
+      (s.le_generatedByDegree_self ℱ W y.2)
   have hassoc : (ℱ.ι ≫ (s.smallAlgebraPieceIso d).inv) ≫ ((s.smallAlgebraPieceIso d).hom ≫
       s.quotientMkApp (s.degreeIdeal ℱ) d ≫ ((s.quotient (s.degreeIdeal ℱ) hℐ).smallAlgebraPieceIso
           d).inv) =

@@ -1,6 +1,5 @@
 module
 
-public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
 public import StacksFrontier.AlgebraicGeometry.Flatness.StalkIdealSheaf
 public import StacksFrontier.AlgebraicGeometry.RegularImmersion.BaseChange
 public import StacksFrontier.AlgebraicGeometry.MoreMorphisms.RegularIdealSheaf.ClosedBridge
@@ -143,14 +142,14 @@ theorem isQuasiRegularIdealSheaf_of_isQuasiRegularImmersion {Z : Scheme.{u}} (i 
       exact ⟨z, rfl⟩
     obtain ⟨U, hzU, r, s, hgen, hs⟩ :=
       (isQuasiRegularIdealSheaf_iff_exists_affine_generators i.coborderRange.toScheme _).mp h _ hz
-    refine ⟨⟨i.coborderRange.ι ''ᵁ U.val, U.property.image_of_isOpenImmersion i.coborderRange.ι⟩,
-      ⟨i.liftCoborder z, hzU, rfl⟩, r, fun k => (i.coborderRange.ι.appIso U.val).inv (s k), ?_, ?_⟩
-    · refine (isGeneratedByOn_image_iff i.coborderRange.ι _ U.val s).2 ?_
+    refine ⟨⟨i.coborderRange.ι ''ᵁ U.1, U.2.image_of_isOpenImmersion i.coborderRange.ι⟩,
+      ⟨i.liftCoborder z, hzU, rfl⟩, r, fun k => (i.coborderRange.ι.appIso U.1).inv (s k), ?_, ?_⟩
+    · refine (isGeneratedByOn_image_iff i.coborderRange.ι _ U.1 s).2 ?_
       rwa [definingIdealOfHom_comp_open]
     · have hflat := Koszul.isQuasiRegular_map_of_flat
-        (i.coborderRange.ι.appIso U.val).inv.hom
+        (i.coborderRange.ι.appIso U.1).inv.hom
         (RingHom.Flat.of_bijective
-          (i.coborderRange.ι.appIso U.val).commRingCatIsoToRingEquiv.symm.bijective) hs
+          (i.coborderRange.ι.appIso U.1).commRingCatIsoToRingEquiv.symm.bijective) hs
       simpa only [List.map_ofFn, Function.comp_def] using hflat
   rwa [hfac] at key
 
@@ -168,22 +167,22 @@ theorem exists_span_eq_stalkIdeal_isQuasiRegular (I : X.IdealSheafData)
     exact (I.range_subschemeι ▸ hx : x ∈ Set.range I.subschemeι.base)
   obtain ⟨U, hxU, r, s, hgen, hs⟩ :=
     (isQuasiRegularIdealSheaf_iff_exists_affine_generators X _).mp hqr x hsupp
-  have hxU' : x ∈ U.val := hxU
-  refine ⟨r, fun k => X.presheaf.germ U.val x hxU' (s k), ?_, ?_⟩
-  · have h2 : RingHom.ker (I.subschemeι.appLE U.val (I.subschemeι ⁻¹ᵁ U.val) le_rfl).hom
+  have hxU' : x ∈ U.1 := hxU
+  refine ⟨r, fun k => X.presheaf.germ U.1 x hxU' (s k), ?_, ?_⟩
+  · have h2 : RingHom.ker (I.subschemeι.appLE U.1 (I.subschemeι ⁻¹ᵁ U.1) le_rfl).hom
         = Ideal.span (Set.range s) := by
       rw [Scheme.Hom.appLE_eq_app]
-      exact ker_app_eq_span_range I.subschemeι U.property s hgen
-    rw [stalkIdeal_eq_map_ker_appLE I x hx U.property hxU']
+      exact ker_app_eq_span_range I.subschemeι U.2 s hgen
+    rw [stalkIdeal_eq_map_ker_appLE I x hx U.2 hxU']
     rw [h2, Ideal.map_span, ← Set.range_comp]
     rfl
-  · let _ := X.presheaf.algebra_section_stalk (⟨x, hxU'⟩ : U.val)
-    have _ := U.property.isLocalization_stalk (⟨x, hxU'⟩ : U.val)
-    have hflatMod : Module.Flat Γ(X, U.val) (X.presheaf.stalk x) :=
-      IsLocalization.flat _ (U.property.primeIdealOf (⟨x, hxU'⟩ : U.val)).asIdeal.primeCompl
-    have hflat : (X.presheaf.germ U.val x hxU').hom.Flat :=
+  · let _ := X.presheaf.algebra_section_stalk (⟨x, hxU'⟩ : U.1)
+    have _ := U.2.isLocalization_stalk (⟨x, hxU'⟩ : U.1)
+    have hflatMod : Module.Flat Γ(X, U.1) (X.presheaf.stalk x) :=
+      IsLocalization.flat _ (U.2.primeIdealOf (⟨x, hxU'⟩ : U.1)).asIdeal.primeCompl
+    have hflat : (X.presheaf.germ U.1 x hxU').hom.Flat :=
       RingHom.flat_algebraMap_iff.mpr hflatMod
-    have h' := Koszul.isQuasiRegular_map_of_flat (X.presheaf.germ U.val x hxU').hom hflat hs
+    have h' := Koszul.isQuasiRegular_map_of_flat (X.presheaf.germ U.1 x hxU').hom hflat hs
     simpa only [List.map_ofFn, Function.comp_def] using h'
 
 end Stacks.AlgebraicGeometry

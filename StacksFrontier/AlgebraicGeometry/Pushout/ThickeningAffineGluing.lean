@@ -132,9 +132,9 @@ private lemma ringHom_properties_iff_of_isPullback
     ((f.hom.comp base.pullbackCone.fst.hom).prod
       (g.hom.comp base.pullbackCone.snd.hom)) (RingHom.pullback i'.hom j'.hom)
     (fun x => by
-      change i'.hom (f.hom x.val.1) = j'.hom (g.hom x.val.2)
-      exact (congrArg (fun q : A ⟶ C' => q.hom x.val.1) Hf.w).trans
-        ((congrArg k.hom x.property).trans (congrArg (fun q : B ⟶ C' => q.hom x.val.2) Hg.w).symm))
+      show i'.hom (f.hom x.1.1) = j'.hom (g.hom x.1.2)
+      exact (congrArg (fun q : A ⟶ C' => q.hom x.1.1) Hf.w).trans
+        ((congrArg k.hom x.2).trans (congrArg (fun q : B ⟶ C' => q.hom x.1.2) Hg.w).symm))
   have ht : h ≫ e'.hom = e.hom ≫ CommRingCat.ofHom t := by
     apply H₁.hom_ext
     · have ht₁ : CommRingCat.ofHom t ≫ (CommRingCat.pullbackCone i' j').fst =

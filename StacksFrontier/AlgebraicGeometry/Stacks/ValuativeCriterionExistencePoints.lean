@@ -195,14 +195,14 @@ noncomputable def presheafSquareOfStack {f : 𝒳 ⟶ 𝒴} (q : ValuativeSquare
         f.hom.hom.toFunctor)
       (presheafOfCategories (F ⋙ typeToCat)).p) :
     Space.ValuativeSquare
-      ((Space.isTerminal_yoneda_obj_base B (siteObject B S hS q.ring_mem q.base).left.obj
-        (siteObject B S hS q.ring_mem q.base).left.property).from F) := by
+      ((Space.isTerminal_yoneda_obj_base B (siteObject B S hS q.ring_mem q.base).left.1
+        (siteObject B S hS q.ring_mem q.base).left.2).from F) := by
   have hP : (TwoFibreProductOver.fst (Over.map (siteObject B S hS q.ring_mem q.base).hom)
       𝒳.val.val.p 𝒴.val.val.p
       (sitePointOfSchemePoint B (siteObject B S hS q.ring_mem q.base) q.y)
       f.hom.hom.toFunctor).obj (genericProductPoint B q) =
-      siteObject B (siteObject B S hS q.ring_mem q.base).left.obj
-        (siteObject B S hS q.ring_mem q.base).left.property q.field_mem
+      siteObject B (siteObject B S hS q.ring_mem q.base).left.1
+        (siteObject B S hS q.ring_mem q.base).left.2 q.field_mem
         (Spec.map (CommRingCat.ofHom (algebraMap q.R q.K)) ≫ 𝟙 _) := by
     rw [Category.comp_id]
     rfl
@@ -211,11 +211,11 @@ noncomputable def presheafSquareOfStack {f : 𝒳 ⟶ 𝒴} (q : ValuativeSquare
       base := 𝟙 _
       generic := yonedaEquiv.symm (sectionOfObj e (genericProductPoint B q) hP)
       special := (Space.isTerminal_yoneda_obj_base B
-        (siteObject B S hS q.ring_mem q.base).left.obj
-        (siteObject B S hS q.ring_mem q.base).left.property).from _
+        (siteObject B S hS q.ring_mem q.base).left.1
+        (siteObject B S hS q.ring_mem q.base).left.2).from _
       comm := (Space.isTerminal_yoneda_obj_base B
-        (siteObject B S hS q.ring_mem q.base).left.obj
-        (siteObject B S hS q.ring_mem q.base).left.property).hom_ext _ _ }
+        (siteObject B S hS q.ring_mem q.base).left.1
+        (siteObject B S hS q.ring_mem q.base).left.2).hom_ext _ _ }
 
 end Auxiliary
 
@@ -266,7 +266,7 @@ private theorem nonempty_lift_of_bijective {B : BigFppfSite.{u}} {T : Scheme.{u}
     Over.homMk (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom fi)) :
       B.obj q.field_mem ⟶ B.obj d.square.field_mem) (by
       apply ObjectProperty.hom_ext
-      change Spec.map (CommRingCat.ofHom fi) ≫
+      show Spec.map (CommRingCat.ofHom fi) ≫
         (Spec.map (CommRingCat.ofHom (algebraMap d.square.R d.square.K)) ≫ d.square.base) =
         Spec.map (CommRingCat.ofHom (algebraMap q.R q.K)) ≫ q.base
       rw [← Category.assoc, ← ValuativeSquare.specMap_ofHom_comp, ← hfrac,
@@ -274,18 +274,18 @@ private theorem nonempty_lift_of_bijective {B : BigFppfSite.{u}} {T : Scheme.{u}
   have h1 : a₀ ≫ d.specialOver = 𝟙 (siteObject B T hT q.ring_mem q.base) := by
     apply Over.OverMorphism.ext
     apply B.inclusion.map_injective
-    change Spec.map (CommRingCat.ofHom ri) ≫ B.inclusion.map d.specialOver.left = 𝟙 _
+    show Spec.map (CommRingCat.ofHom ri) ≫ B.inclusion.map d.specialOver.left = 𝟙 _
     rwa [d.specialOver_left]
   have h2 : k₀ ≫ d.genericOver = 𝟙 (siteObject B T hT q.field_mem
       (Spec.map (CommRingCat.ofHom (algebraMap q.R q.K)) ≫ q.base)) := by
     apply Over.OverMorphism.ext
     apply B.inclusion.map_injective
-    change Spec.map (CommRingCat.ofHom fi) ≫ B.inclusion.map d.genericOver.left = 𝟙 _
+    show Spec.map (CommRingCat.ofHom fi) ≫ B.inclusion.map d.genericOver.left = 𝟙 _
     rwa [d.genericOver_left]
   have h3 : q.genericMap ≫ a₀ = k₀ ≫ d.square.genericMap := by
     apply Over.OverMorphism.ext
     apply B.inclusion.map_injective
-    change Spec.map (CommRingCat.ofHom (algebraMap q.R q.K)) ≫ Spec.map (CommRingCat.ofHom ri) =
+    show Spec.map (CommRingCat.ofHom (algebraMap q.R q.K)) ≫ Spec.map (CommRingCat.ofHom ri) =
       Spec.map (CommRingCat.ofHom fi) ≫
         Spec.map (CommRingCat.ofHom (algebraMap d.square.R d.square.K))
     rw [← ValuativeSquare.specMap_ofHom_comp, ← ValuativeSquare.specMap_ofHom_comp, hfrac]
@@ -316,8 +316,8 @@ private theorem isHomLift_productPointLink_homMk
     {𝒳 𝒴 : AlgebraicStacks.{u, w} B S hS} {f : 𝒳 ⟶ 𝒴} (q : ValuativeSquare B S hS f)
     {R₂ : Type u} [CommRing R₂] (hR₂ : B.Contains (Spec (.of R₂))) (a : q.R →+* R₂)
     (AR : valuativeBaseChange B q)
-    (hAR : AR.x = siteObject B (siteObject B S hS q.ring_mem q.base).left.obj
-      (siteObject B S hS q.ring_mem q.base).left.property hR₂ (Spec.map (CommRingCat.ofHom a))) :
+    (hAR : AR.x = siteObject B (siteObject B S hS q.ring_mem q.base).left.1
+      (siteObject B S hS q.ring_mem q.base).left.2 hR₂ (Spec.map (CommRingCat.ofHom a))) :
     𝒴.val.val.p.IsHomLift
       (Over.homMk (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom a))) :
         siteObject B S hS hR₂ (Spec.map (CommRingCat.ofHom a) ≫ q.base) ⟶
@@ -367,22 +367,22 @@ private theorem exists_dominatingExtension_lift_core
         ExtPred Q.R d.R' Q.K d.K' d.ringMap d.fieldMap ∧
         Nonempty (DottedArrow (d.k ≫ Q.x) d.j f.hom (d.a ≫ Q.y) d.inducedGamma))
     (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.val.obj)
+    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.val.obj)
     (hy : y ⋙ 𝒴.val.val.p = Over.map U.hom)
-    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
     (e : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.val.p 𝒴.val.val.p y
         f.hom.hom.toFunctor)
       (presheafOfCategories (F ⋙ typeToCat)).p)
-    (p : F ⟶ yoneda.obj (Over.mk (𝟙 (B.obj U.left.property))))
+    (p : F ⟶ yoneda.obj (Over.mk (𝟙 (B.obj U.left.2))))
     (q : Space.ValuativeSquare p) (hq : Pred q.R) :
     ∃ e₁ : q.DominatingExtension,
       ExtPred q.R e₁.square.R q.K e₁.square.K e₁.ringMap e₁.fieldMap ∧
       Nonempty e₁.square.Lift := by
   classical
-  let pU : BigFppfOver B U.left.obj U.left.property ⥤ BigFppfOver B S hS := Over.map U.hom
-  let RU := siteObject B U.left.obj U.left.property q.ring_mem q.base
-  let KU := siteObject B U.left.obj U.left.property q.field_mem
+  let pU : BigFppfOver B U.left.1 U.left.2 ⥤ BigFppfOver B S hS := Over.map U.hom
+  let RU := siteObject B U.left.1 U.left.2 q.ring_mem q.base
+  let KU := siteObject B U.left.1 U.left.2 q.field_mem
     (Spec.map (CommRingCat.ofHom (algebraMap q.R q.K)) ≫ q.base)
   let ju : KU ⟶ RU := q.genericMap
   let RS := siteObject B S hS q.ring_mem (q.base ≫ U.hom.hom)
@@ -391,7 +391,7 @@ private theorem exists_dominatingExtension_lift_core
   let js : KS ⟶ RS := Over.homMk
     (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom (algebraMap q.R q.K))))
   have hKS : pU.obj KU = KS := by
-    change Over.mk _ = Over.mk _
+    show Over.mk _ = Over.mk _
     congr 1
   obtain ⟨X, hX, i, hi, hz⟩ :=
     TwoFibreProductOver.exists_mk_of_section e KU (yonedaEquiv q.generic)
@@ -462,7 +462,7 @@ private theorem exists_dominatingExtension_lift_core
         (γQ.isHomLift' (Over.mk (𝟙 KS)))
     have hcomp : γQ.app (Over.mk (𝟙 KS)) ≫ δ.app (Over.mk (𝟙 KS)) = 𝟙 _ :=
       congrArg (fun η => η.app (Over.mk (𝟙 KS))) (@IsIso.inv_hom_id _ _ _ _ δ hδiso)
-    change inv (γQ.app (Over.mk (𝟙 KS))) ≫ _ = c
+    show inv (γQ.app (Over.mk (𝟙 KS))) ≫ _ = c
     rw [IsIso.inv_eq_of_hom_inv_id hcomp]
     exact hδfac
   obtain ⟨d, hdExt, ⟨l⟩⟩ := H Q hq
@@ -479,9 +479,9 @@ private theorem exists_dominatingExtension_lift_core
     rw [hcQ] at hh
     simpa only [c, A, f.hom.hom.toFunctor.map_comp, Category.assoc,
       IsIso.inv_hom_id, Category.comp_id] using hh
-  let R₁ := siteObject B U.left.obj U.left.property d.ring_mem
+  let R₁ := siteObject B U.left.1 U.left.2 d.ring_mem
     (Spec.map (CommRingCat.ofHom d.ringMap) ≫ q.base)
-  let K₁ := siteObject B U.left.obj U.left.property d.field_mem
+  let K₁ := siteObject B U.left.1 U.left.2 d.field_mem
     (Spec.map (CommRingCat.ofHom (algebraMap d.R' d.K')) ≫
       Spec.map (CommRingCat.ofHom d.ringMap) ≫ q.base)
   have hfrac : Spec.map (CommRingCat.ofHom (algebraMap d.R' d.K')) ≫
@@ -497,19 +497,19 @@ private theorem exists_dominatingExtension_lift_core
   let k' : K₁ ⟶ KU := Over.homMk
     (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom d.fieldMap))) (by
       apply ObjectProperty.hom_ext
-      change Spec.map (CommRingCat.ofHom d.fieldMap) ≫
+      show Spec.map (CommRingCat.ofHom d.fieldMap) ≫
         (Spec.map (CommRingCat.ofHom (algebraMap q.R q.K)) ≫ q.base) = _
       rw [← Category.assoc, ← hfrac, Category.assoc]
       rfl)
   have hsq : j' ≫ a' = k' ≫ ju := Over.OverMorphism.ext (B.inclusion.map_injective hfrac)
   have hR₁ : pU.obj R₁ = siteObject B S hS d.ring_mem
       (Spec.map (CommRingCat.ofHom d.ringMap) ≫ Q.base) := by
-    change Over.mk _ = Over.mk _
+    show Over.mk _ = Over.mk _
     congr 1
   have hK₁ : pU.obj K₁ = siteObject B S hS d.field_mem
       (Spec.map (CommRingCat.ofHom (algebraMap d.R' d.K')) ≫
         Spec.map (CommRingCat.ofHom d.ringMap) ≫ Q.base) := by
-    change Over.mk _ = Over.mk _
+    show Over.mk _ = Over.mk _
     congr 1
   have hn'' : 𝒳.val.val.p.IsHomLift (pU.map k') (n ≫ cG) := by
     exact isHomLift_of_inclusion_map_left_heq hn' _ hK₁.symm hKS.symm
@@ -527,7 +527,7 @@ private theorem exists_dominatingExtension_lift_core
       base := Spec.map (CommRingCat.ofHom d.ringMap) ≫ q.base
       generic := yoneda.map k' ≫ q.generic
       special := yoneda.map a' ≫ q.special
-      comm := (Space.isTerminal_yoneda_obj_base B U.left.obj U.left.property).hom_ext _ _ }
+      comm := (Space.isTerminal_yoneda_obj_base B U.left.1 U.left.2).hom_ext _ _ }
   let e₁ : q.DominatingExtension :=
     { square := q₁, ringMap := d.ringMap, fieldMap := d.fieldMap
       isLocalHom := d.isLocalHom, fraction_comm := d.fraction_comm
@@ -536,7 +536,7 @@ private theorem exists_dominatingExtension_lift_core
       specialOver := a', specialOver_left := rfl
       generic_comm := rfl, special_comm := rfl }
   refine ⟨e₁, hdExt, ⟨Space.ValuativeSquare.liftOfSection q₁ z ?_ ?_⟩⟩
-  · change F.map j'.op z = yonedaEquiv (yoneda.map k' ≫ q.generic)
+  · show F.map j'.op z = yonedaEquiv (yoneda.map k' ≫ q.generic)
     rwa [← yonedaEquiv.symm_apply_apply q.generic, yonedaEquiv_symm_naturality_left,
       Equiv.apply_symm_apply]
   · exact Over.mkIdTerminal.hom_ext _ _
@@ -558,14 +558,14 @@ theorem valuativeCriterionExistence_baseChange_point
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {𝒳 𝒴 : AlgebraicStacks.{u, w} B S hS} (f : 𝒳 ⟶ 𝒴)
     (H : ValuativeCriterion.Existence B S hS f) (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.val.obj)
+    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.val.obj)
     (hy : y ⋙ 𝒴.val.val.p = Over.map U.hom)
-    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
     (e : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.val.p 𝒴.val.val.p y
         f.hom.hom.toFunctor)
       (presheafOfCategories (F ⋙ typeToCat)).p)
-    (p : F ⟶ yoneda.obj (Over.mk (𝟙 (B.obj U.left.property)))) :
+    (p : F ⟶ yoneda.obj (Over.mk (𝟙 (B.obj U.left.2)))) :
     Space.ValuativeCriterion.Existence p := by
   intro q
   obtain ⟨e₁, -, hl⟩ := exists_dominatingExtension_lift_core B S hS f
@@ -595,14 +595,14 @@ theorem nonempty_lift_baseChange_point
     (H : ∀ Q : ValuativeSquare B S hS f, Pred Q.R →
       Nonempty (DottedArrow Q.x Q.j f.hom Q.y Q.γ))
     (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.val.obj)
+    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.val.obj)
     (hy : y ⋙ 𝒴.val.val.p = Over.map U.hom)
-    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
     (e : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.val.p 𝒴.val.val.p y
         f.hom.hom.toFunctor)
       (presheafOfCategories (F ⋙ typeToCat)).p)
-    (p : F ⟶ yoneda.obj (Over.mk (𝟙 (B.obj U.left.property))))
+    (p : F ⟶ yoneda.obj (Over.mk (𝟙 (B.obj U.left.2))))
     (q : Space.ValuativeSquare p) (hq : Pred q.R) :
     Nonempty q.Lift := by
   have key : ∀ Q : ValuativeSquare B S hS f, Pred Q.R →
@@ -633,15 +633,15 @@ theorem valuativeCriterionExistence_of_baseChange
     {𝒳 𝒴 : AlgebraicStacks.{u, w} B S hS} (f : 𝒳 ⟶ 𝒴)
     (hf : IsRepresentableByAlgebraicSpaces B S hS f.hom.hom)
     (H : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.val.obj)
+      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.val.obj)
       (_hy : y ⋙ 𝒴.val.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-      (_hF : IsAlgebraicSpace B U.left.obj U.left.property F)
+      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+      (_hF : IsAlgebraicSpace B U.left.1 U.left.2 F)
       (_e : StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.val.p 𝒴.val.val.p y
           f.hom.hom.toFunctor)
         (presheafOfCategories (F ⋙ typeToCat)).p)
-      (p : F ⟶ yoneda.obj (Over.mk (𝟙 (B.obj U.left.property)))),
+      (p : F ⟶ yoneda.obj (Over.mk (𝟙 (B.obj U.left.2)))),
       Space.ValuativeCriterion.Existence p) :
     ValuativeCriterion.Existence B S hS f := by
   classical
@@ -651,14 +651,14 @@ theorem valuativeCriterionExistence_of_baseChange
   have hy : y ⋙ 𝒴.val.val.p = Over.map U.hom :=
     sitePointOfSchemePoint_compatible B U q.y
   obtain ⟨F, hF, ⟨e⟩⟩ := hf U y hy
-  let p := (Space.isTerminal_yoneda_obj_base B U.left.obj U.left.property).from F
+  let p := (Space.isTerminal_yoneda_obj_base B U.left.1 U.left.2).from F
   let Q := presheafSquareOfStack B q F e
   obtain ⟨d, ⟨l⟩⟩ := H U y hy F hF e p Q
   let pP := TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.val.p 𝒴.val.val.p y
     f.hom.hom.toFunctor
-  let KR := siteObject B U.left.obj U.left.property d.square.field_mem
+  let KR := siteObject B U.left.1 U.left.2 d.square.field_mem
     (Spec.map (CommRingCat.ofHom (algebraMap d.square.R d.square.K)) ≫ d.square.base)
-  let RR := siteObject B U.left.obj U.left.property d.square.ring_mem d.square.base
+  let RR := siteObject B U.left.1 U.left.2 d.square.ring_mem d.square.base
   let jr : KR ⟶ RR := d.square.genericMap
   obtain ⟨AK, hAK, hK⟩ := exists_sectionOfObj e (yonedaEquiv d.square.generic)
   obtain ⟨AR, hAR, hR⟩ := exists_sectionOfObj e (yonedaEquiv l.map)
@@ -667,7 +667,7 @@ theorem valuativeCriterionExistence_of_baseChange
     simpa only [yonedaEquiv_naturality] using congrArg yonedaEquiv l.generic_comm
   obtain ⟨m, hm⟩ := exists_hom_of_sectionOfObj_map e hAR hAK jr hj.symm
   have hA : pP.obj (genericProductPoint B q) =
-      siteObject B U.left.obj U.left.property q.field_mem
+      siteObject B U.left.1 U.left.2 q.field_mem
       (Spec.map (CommRingCat.ofHom (algebraMap q.R q.K)) ≫ 𝟙 _) := by
     rw [Category.comp_id]
     rfl
@@ -685,23 +685,23 @@ theorem valuativeCriterionExistence_of_baseChange
   have hRR : (Over.map U.hom).obj RR = siteObject B S hS e₁.ring_mem
       (Spec.map (CommRingCat.ofHom e₁.ringMap) ≫ q.base) := by
     refine congrArg Over.mk (ObjectProperty.hom_ext _ ?_)
-    change d.square.base ≫ q.base = Spec.map (CommRingCat.ofHom d.ringMap) ≫ q.base
+    show d.square.base ≫ q.base = Spec.map (CommRingCat.ofHom d.ringMap) ≫ q.base
     rw [hbase]
     rfl
   have hKR : (Over.map U.hom).obj KR = siteObject B S hS e₁.field_mem
       (Spec.map (CommRingCat.ofHom (algebraMap e₁.R' e₁.K')) ≫
         Spec.map (CommRingCat.ofHom e₁.ringMap) ≫ q.base) := by
     refine congrArg Over.mk (ObjectProperty.hom_ext _ ?_)
-    change (Spec.map (CommRingCat.ofHom (algebraMap d.square.R d.square.K)) ≫
+    show (Spec.map (CommRingCat.ofHom (algebraMap d.square.R d.square.K)) ≫
       d.square.base) ≫ q.base = _
     rw [hbase]
     exact Category.assoc _ _ _
-  have hK₀ : (Over.map U.hom).obj (siteObject B U.left.obj U.left.property q.field_mem
+  have hK₀ : (Over.map U.hom).obj (siteObject B U.left.1 U.left.2 q.field_mem
       (Spec.map (CommRingCat.ofHom (algebraMap q.R q.K)) ≫ 𝟙 _)) =
       siteObject B S hS q.field_mem
         (Spec.map (CommRingCat.ofHom (algebraMap q.R q.K)) ≫ q.base) := by
     refine congrArg Over.mk (ObjectProperty.hom_ext _ ?_)
-    change (Spec.map (CommRingCat.ofHom (algebraMap q.R q.K)) ≫ 𝟙 _) ≫ q.base = _
+    show (Spec.map (CommRingCat.ofHom (algebraMap q.R q.K)) ≫ 𝟙 _) ≫ q.base = _
     rw [Category.comp_id]
     rfl
   refine ⟨e₁, nonempty_dottedArrow_of_span B q e₁ n.b ?_ m.b ?_
@@ -732,14 +732,14 @@ theorem valuativeCriterionExistence_iff_baseChange (B : BigFppfSite.{u}) (S : Sc
     (hf : IsRepresentableByAlgebraicSpaces B S hS f.hom.hom) :
     ValuativeCriterion.Existence B S hS f ↔
       ∀ U : BigFppfOver B S hS,
-        let 𝒰 := BigFppfOver B U.left.obj U.left.property
+        let 𝒰 := BigFppfOver B U.left.1 U.left.2
         let p𝒰 : 𝒰 ⥤ BigFppfOver B S hS := Over.map U.hom
         ∀ (y : 𝒰 ⥤ 𝒴.val.val.obj) (_hy : y ⋙ 𝒴.val.val.p = p𝒰) (F : 𝒰ᵒᵖ ⥤ Type u)
-          (_hF : IsAlgebraicSpace B U.left.obj U.left.property F)
+          (_hF : IsAlgebraicSpace B U.left.1 U.left.2 F)
           (_e : StacksRepresentableCFG.EquivalenceOver
             (TwoFibreProductOver.fst p𝒰 𝒳.val.val.p 𝒴.val.val.p y f.hom.hom.toFunctor)
             (presheafOfCategories (F ⋙ typeToCat)).p)
-          (p : F ⟶ yoneda.obj (Over.mk (𝟙 (B.obj U.left.property)))),
+          (p : F ⟶ yoneda.obj (Over.mk (𝟙 (B.obj U.left.2)))),
           Space.ValuativeCriterion.Existence p :=
   ⟨fun H U y hy F _ e p => valuativeCriterionExistence_baseChange_point B S hS f H U y hy F e p,
     fun H => valuativeCriterionExistence_of_baseChange B S hS f hf

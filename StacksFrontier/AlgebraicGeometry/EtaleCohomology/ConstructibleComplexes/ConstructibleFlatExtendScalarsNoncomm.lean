@@ -57,6 +57,7 @@ theorem extendScalars_finite (M : ModuleCat.{max r w} R) [Module.Finite R M] :
   rw [eq_top_iff]
   rintro x -
   induction x using induction_on (f := f) with
+  | zero => exact Submodule.zero_mem _
   | add x y hx hy => exact Submodule.add_mem _ hx hy
   | pure b m =>
     rw [tmul_eq_smul_tmul_one]
@@ -213,36 +214,36 @@ necessarily commutative rings: if `F` is a constructible flat sheaf of `R`-modul
 `S`-modules. -/
 public theorem isConstructibleFlatModuleSheaf_extendScalarsSheafNoncomm
     (B : BigEtaleSite.{u}) (X : B.Scheme) {R S : Type r} [Ring R] [Ring S] (f : R →+* S)
-    [HasWeakSheafify (SmallEtale.topology B X.obj X.property) (ModuleCat.{max r w} S)]
+    [HasWeakSheafify (SmallEtale.topology B X.1 X.property) (ModuleCat.{max r w} S)]
     [∀ (A T : B.Scheme) (g : T ⟶ A),
       ((smallEtaleBaseChange B g).sheafPushforwardContinuous (ModuleCat.{max r w} R)
-        (SmallEtale.topology B A.obj A.property)
-        (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-    [∀ (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-      HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V) (ModuleCat.{max r w} R)]
+        (SmallEtale.topology B A.1 A.property)
+        (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+    [∀ (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+      HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V) (ModuleCat.{max r w} R)]
     [∀ (A T : B.Scheme) (g : T ⟶ A),
       ((smallEtaleBaseChange B g).sheafPushforwardContinuous (ModuleCat.{max r w} S)
-        (SmallEtale.topology B A.obj A.property)
-        (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-    [∀ (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-      HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V) (ModuleCat.{max r w} S)]
-    (F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{max r w} R))
+        (SmallEtale.topology B A.1 A.property)
+        (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+    [∀ (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+      HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V) (ModuleCat.{max r w} S)]
+    (F : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{max r w} R))
     (hF : IsConstructibleFlatModuleSheaf B X R F) :
     IsConstructibleFlatModuleSheaf B X S
-      ((extendScalarsSheafNoncomm.{w} f (SmallEtale.topology B X.obj X.property)).obj F) := by
+      ((extendScalarsSheafNoncomm.{w} f (SmallEtale.topology B X.1 X.property)).obj F) := by
   intro U
   rcases hF U with ⟨stratification, hstratification⟩
   refine ⟨stratification, fun i => ?_⟩
-  let J := SmallEtale.topology B (stratification.piece i).obj (stratification.piece i).property
+  let J := SmallEtale.topology B (stratification.piece i).1 (stratification.piece i).property
   have : Limits.HasBinaryProducts
-      (SmallEtale B (stratification.piece i).obj (stratification.piece i).property) :=
+      (SmallEtale B (stratification.piece i).1 (stratification.piece i).property) :=
     hasBinaryProducts_of_hasTerminal_and_pullbacks _
   have : HasWeakSheafify J (ModuleCat.{max r w} S) := SmallEtale.hasWeakSheafify_of_overTerminal J _
-    (SmallEtale.finalIsTerminal B (stratification.piece i).obj (stratification.piece i).property)
+    (SmallEtale.finalIsTerminal B (stratification.piece i).1 (stratification.piece i).property)
   exact Stacks.ConstantSheaf.isFiniteProjectiveLocallyConstant_congr S J
     (sheafPullbackExtendScalarsSheafNoncommIso f
       (smallEtaleBaseChange B (stratification.inclusion i))
-      (SmallEtale.topology B X.obj X.property) J F)
+      (SmallEtale.topology B X.1 X.property) J F)
     (Stacks.ConstantSheaf.isFiniteProjectiveLocallyConstant_extendScalarsSheafNoncomm f J _
       (hstratification i))
 

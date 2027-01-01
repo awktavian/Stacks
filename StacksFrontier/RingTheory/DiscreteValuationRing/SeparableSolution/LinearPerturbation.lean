@@ -45,7 +45,8 @@ private theorem finite_integralClosure_of_finite_tensor_integralClosure
   have hφ : Function.Injective φ := by
     have heq : ∀ x, ψ₀ (Algebra.TensorProduct.comm A K B x) = φ x := by
       intro x
-      induction x using TensorProduct.inductionOn with
+      induction x using TensorProduct.induction_on with
+      | zero => simp
       | tmul k b => simp [φ, ψ₀, mul_comm]
       | add x y hx hy => simp [hx, hy]
     intro x y hxy
@@ -57,7 +58,7 @@ private theorem finite_integralClosure_of_finite_tensor_integralClosure
   let μ : K₁ ⊗[K] (K ⊗[A] B) →ₗ[K₁] T :=
     LinearMap.baseChange K₁ φ.toLinearMap
   have hμ : Function.Injective μ := by
-    rw [LinearMap.baseChange_eq_lTensor]
+    rw [LinearMap.baseChange_eq_ltensor]
     exact Module.Flat.lTensor_preserves_injective_linearMap φ.toLinearMap hφ
   let : Algebra L T := Algebra.TensorProduct.rightAlgebra
   have : IsScalarTower A L T := IsScalarTower.to₁₃₄ A K L T
@@ -74,7 +75,8 @@ private theorem finite_integralClosure_of_finite_tensor_integralClosure
   have hθ₀ : Function.Injective θ₀ := by
     have heq : ∀ x, θ₀ x = μ (e (Algebra.TensorProduct.comm A B K₁ x)) := by
       intro x
-      induction x using TensorProduct.inductionOn with
+      induction x using TensorProduct.induction_on with
+      | zero => simp
       | tmul b k =>
           simp [θ₀, μ, e, φ, T, IsScalarTower.algebraMap_apply B L T,
             Algebra.TensorProduct.right_algebraMap_apply, mul_comm]
@@ -88,14 +90,15 @@ private theorem finite_integralClosure_of_finite_tensor_integralClosure
   let ν : B ⊗[A] A₁ →ₗ[B] B ⊗[A] K₁ :=
     LinearMap.baseChange B (Subalgebra.val A₁).toLinearMap
   have hν : Function.Injective ν := by
-    simp [ν, LinearMap.baseChange_eq_lTensor]
+    simp [ν, LinearMap.baseChange_eq_ltensor]
   have hmem : ∀ z : B ⊗[A] A₁, θ₀ (ν z) ∈ integralClosure B T := by
     intro z
-    induction z using TensorProduct.inductionOn with
+    induction z using TensorProduct.induction_on with
+    | zero => simp
     | tmul b a =>
         have ha : IsIntegral B
             (Algebra.TensorProduct.includeLeft (R := K) (A := K₁) (B := L) (a : K₁)) :=
-          (a.property.map (IsScalarTower.toAlgHom A K₁ T)).tower_top
+          (a.2.map (IsScalarTower.toAlgHom A K₁ T)).tower_top
         simpa [ν, θ₀, T] using
           Subalgebra.mul_mem (integralClosure B T) (Subalgebra.algebraMap_mem _ b) ha
     | add x y hx hy => simpa only [map_add] using Subalgebra.add_mem _ hx hy
@@ -127,7 +130,7 @@ theorem exists_injective_finite_adjoinRoot_baseChange
     (D₁ : IntegralClosureBaseChange A B K L K₁)
     (D₂ : IntegralClosureBaseChange A B K L K₂)
     (p : ℕ) (hp : p.Prime)
-    (hsep : Algebra.IsTranscendentalSeparable K L) (hB : IsNagataRing B) :
+    (hsep : Algebra.IsSeparableExtension K L) (hB : IsNagataRing B) :
     let := D₁.commRingL₁
     let := D₁.commRingA₁
     let := D₁.commRingB₁
@@ -235,9 +238,9 @@ theorem exists_injective_finite_adjoinRoot_baseChange
   dsimp only
   intro c x hmin hgen
   have hred₁ : IsReduced (L ⊗[K] K₁) :=
-    Algebra.isReduced_tensorProduct_of_isTranscendentalSeparable_or_isSeparablyGenerated (.inl hsep)
+    Algebra.isReduced_tensorProduct_of_isSeparableExtension_or_isSeparablyGenerated (.inl hsep)
   have hred₂ : IsReduced (L ⊗[K] K₂) :=
-    Algebra.isReduced_tensorProduct_of_isTranscendentalSeparable_or_isSeparablyGenerated (.inl hsep)
+    Algebra.isReduced_tensorProduct_of_isSeparableExtension_or_isSeparablyGenerated (.inl hsep)
   let e₁ := integralClosureBaseChangeRightEquiv A B K L K₁ D₁ hred₁
   let e₂ := integralClosureBaseChangeRightEquiv A B K L K₂ D₂ hred₂
   have he₁ (a : D₁.A₁) :
@@ -288,7 +291,7 @@ theorem integralClosureBaseChange_finite_left
     [IsScalarTower A B L] [IsScalarTower A K L] [IsScalarTower A K F]
     [IsExtension A B] [IsFractionRing A K] [IsFractionRing B L]
     [Module.Finite K F] (D : IntegralClosureBaseChange A B K L F)
-    (hsep : Algebra.IsTranscendentalSeparable K L) (hB : IsNagataRing B) :
+    (hsep : Algebra.IsSeparableExtension K L) (hB : IsNagataRing B) :
     let := D.commRingA₁
     let := D.algebraAA₁
     Module.Finite A D.A₁ := by
@@ -301,7 +304,7 @@ theorem integralClosureBaseChange_finite_left
   let := D.isScalarTowerAA₁K₁
   let := D.isIntegralClosureA₁
   have hred : IsReduced (L ⊗[K] F) :=
-    Algebra.isReduced_tensorProduct_of_isTranscendentalSeparable_or_isSeparablyGenerated (.inl hsep)
+    Algebra.isReduced_tensorProduct_of_isSeparableExtension_or_isSeparablyGenerated (.inl hsep)
   have : Module.Finite B D.B₁ := integralClosureBaseChange_finite_right A B K L F D hB
   have : Module.Finite B (integralClosure B (L ⊗[K] F)) :=
     Module.Finite.equiv (integralClosureBaseChangeRightEquiv A B K L F D hred).toLinearEquiv
@@ -340,7 +343,7 @@ theorem exists_finite_isSeparable_quotient_adjoinRoot
   intro x
   obtain ⟨r, rfl⟩ := AdjoinRoot.mk_surjective x
   refine ⟨AdjoinRoot.mk P r, ?_⟩
-  change AdjoinRoot.map (RingHom.id F) P q (by simpa using hqP) (AdjoinRoot.mk P r) = AdjoinRoot.mk
+  show AdjoinRoot.map (RingHom.id F) P q (by simpa using hqP) (AdjoinRoot.mk P r) = AdjoinRoot.mk
     q r
   rw [AdjoinRoot.map, AdjoinRoot.lift_mk]
   exact AdjoinRoot.aeval_eq r
@@ -391,7 +394,7 @@ private theorem quotAdjoinRootPowMap_mk
     (r : R) (n : ℕ) (P p : R[X]) :
     quotAdjoinRootPowMap f r n P (Ideal.Quotient.mk _ (AdjoinRoot.mk P p)) =
       Ideal.Quotient.mk _ (AdjoinRoot.mk (P.map f) (p.map f)) := by
-  change Ideal.Quotient.mk _ (AdjoinRoot.map f P (P.map f) dvd_rfl (AdjoinRoot.mk P p)) = _
+  show Ideal.Quotient.mk _ (AdjoinRoot.map f P (P.map f) dvd_rfl (AdjoinRoot.mk P p)) = _
   rw [adjoinRoot_map_mk]
 
 private theorem quotAdjoinRootPowEquiv_naturality
@@ -408,7 +411,7 @@ private theorem quotAdjoinRootPowEquiv_naturality
   intro x
   obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective x
   obtain ⟨p, rfl⟩ := AdjoinRoot.mk_surjective x
-  change quotAdjoinRootPowEquiv (f r) n (P.map f) (Q.map f) hPQS
+  show quotAdjoinRootPowEquiv (f r) n (P.map f) (Q.map f) hPQS
       (quotAdjoinRootPowMap f r n P (Ideal.Quotient.mk _ (AdjoinRoot.mk P p))) =
     quotAdjoinRootPowMap f r n Q
       (quotAdjoinRootPowEquiv r n P Q hPQ (Ideal.Quotient.mk _ (AdjoinRoot.mk P p)))
@@ -568,9 +571,9 @@ theorem exists_compatible_finite_extensions_of_linear_perturbation
     obtain ⟨z, rfl⟩ := Ideal.Quotient.mk_surjective z
     obtain ⟨p, rfl⟩ := AdjoinRoot.mk_surjective z
     simp only [RingHom.comp_apply, Ideal.quotientMap_mk]
-    change eS (Ideal.Quotient.mk _ (a' (AdjoinRoot.mk P p))) = _
+    show eS (Ideal.Quotient.mk _ (a' (AdjoinRoot.mk P p))) = _
     rw [adjoinRoot_map_mk]
-    change quotAdjoinRootPowEquivOfEq (φ r) n (P.map φ) (Q.map φ) hPQS (a' f) (b' g)
+    show quotAdjoinRootPowEquivOfEq (φ r) n (P.map φ) (Q.map φ) hPQS (a' f) (b' g)
       (AdjoinRoot.map_of φ P (P.map φ) dvd_rfl r)
       (AdjoinRoot.map_of φ Q (Q.map φ) dvd_rfl r)
       (Ideal.Quotient.mk _ (AdjoinRoot.mk (P.map φ) (p.map φ))) = _
@@ -579,9 +582,9 @@ theorem exists_compatible_finite_extensions_of_linear_perturbation
         Ideal.Quotient.mk (Ideal.span {g ^ n}) (AdjoinRoot.mk Q p) :=
       quotAdjoinRootPowEquiv_mk r n P Q hPQ p
     rw [heR]
-    change _ = Ideal.Quotient.mk _ (b' (AdjoinRoot.mk Q p))
+    show _ = Ideal.Quotient.mk _ (b' (AdjoinRoot.mk Q p))
     rw [adjoinRoot_map_mk]
-  · change quotAdjoinRootPowEquiv r n P Q hPQ (Ideal.Quotient.mk _ (AdjoinRoot.mk P (Polynomial.C
+  · show quotAdjoinRootPowEquiv r n P Q hPQ (Ideal.Quotient.mk _ (AdjoinRoot.mk P (Polynomial.C
     r))) =
       Ideal.Quotient.mk _ (AdjoinRoot.mk Q (Polynomial.C r))
     rw [quotAdjoinRootPowEquiv_mk]

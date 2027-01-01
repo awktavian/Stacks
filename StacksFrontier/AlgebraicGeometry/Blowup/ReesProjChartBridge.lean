@@ -83,12 +83,12 @@ affine open of the base: from the `SheafGradedAlgebra` substrate on which Tags 0
 stated to `AlgebraicGeometry.reesSituation`, out of which the blowup is glued. -/
 public def reesChartGradedHom (U : X.AffineZariskiSite) :
     ((reesSheafGradedAlgebra I).toGradedAlgebra).grading U →+*ᵍ
-      (AlgebraicGeometry.reesSituation I).sectionRingGrading (siteAffineOpen U).val :=
+      (AlgebraicGeometry.reesSituation I).sectionRingGrading (siteAffineOpen U).1 :=
   ((reesSituationModel I).sectionGradedHom (siteAffineOpen U)).comp (reesChartHom I U)
 
 /-- The inverse of `Stacks.Blowup.reesChartGradedHom`. -/
 public def reesChartGradedInv (U : X.AffineZariskiSite) :
-    (AlgebraicGeometry.reesSituation I).sectionRingGrading (siteAffineOpen U).val →+*ᵍ
+    (AlgebraicGeometry.reesSituation I).sectionRingGrading (siteAffineOpen U).1 →+*ᵍ
       ((reesSheafGradedAlgebra I).toGradedAlgebra).grading U :=
   (reesChartInv I U).comp ((reesSituationModel I).sectionGradedHomInv (siteAffineOpen U))
 
@@ -102,7 +102,7 @@ public theorem reesChartInv_comp_hom (U : X.AffineZariskiSite) :
 /-- The comparison of `ReesProjBridge.lean` undoes the inverse comparison there. -/
 public theorem reesChartHom_comp_inv (U : X.AffineZariskiSite) :
     (reesChartHom I U).comp (reesChartInv I U) =
-      GradedRingHom.id ((reesSituation I).sectionRingGrading (siteAffineOpen U).val) :=
+      GradedRingHom.id ((reesSituation I).sectionRingGrading (siteAffineOpen U).1) :=
   situationSectionGradedHom_comp_inv (reesGradedAlgebra I) (reesIsCommutative I)
     (reesVanishesInNegativeDegrees I) (reesIsQuasicoherent I) U.toOpens
 
@@ -118,12 +118,12 @@ public theorem reesChartGradedInv_hom_apply (U : X.AffineZariskiSite)
 
 /-- The comparison undoes the inverse comparison, read on an element. -/
 public theorem reesChartGradedHom_inv_apply (U : X.AffineZariskiSite)
-    (y : (AlgebraicGeometry.reesSituation I).sectionRing (siteAffineOpen U).val) :
+    (y : (AlgebraicGeometry.reesSituation I).sectionRing (siteAffineOpen U).1) :
     reesChartGradedHom I U (reesChartGradedInv I U y) = y := by
   have h := GradedRingHom.congr_fun (reesChartHom_comp_inv I U)
     ((reesSituationModel I).sectionGradedHomInv (siteAffineOpen U) y)
   rw [GradedRingHom.comp_apply, GradedRingHom.id_apply] at h
-  change (reesSituationModel I).sectionGradedHom (siteAffineOpen U)
+  show (reesSituationModel I).sectionGradedHom (siteAffineOpen U)
     (reesChartHom I U (reesChartInv I U
       ((reesSituationModel I).sectionGradedHomInv (siteAffineOpen U) y))) = y
   rw [h]
@@ -139,7 +139,7 @@ public theorem reesChartGradedInv_comp_hom (U : X.AffineZariskiSite) :
 public theorem reesChartGradedHom_comp_inv (U : X.AffineZariskiSite) :
     (reesChartGradedHom I U).comp (reesChartGradedInv I U) =
       GradedRingHom.id ((AlgebraicGeometry.reesSituation I).sectionRingGrading
-        (siteAffineOpen U).val) :=
+        (siteAffineOpen U).1) :=
   GradedRingHom.ext (reesChartGradedHom_inv_apply I U)
 
 /-- The comparison commutes with the restriction maps of the two spellings. -/
@@ -151,7 +151,7 @@ public theorem reesChartGradedHom_comp_res (U V : X.AffineZariskiSite)
   refine GradedRingHom.ext fun x => ?_
   have h1 : reesChartHom I U (((reesSheafGradedAlgebra I).toGradedAlgebra).res h x) =
       Stacks.RelativeProj.Situation.gradedSectionRestriction (reesSituation I)
-        (siteAffineOpen U).val (siteAffineOpen V).val (siteAffineOpen_le h)
+        (siteAffineOpen U).1 (siteAffineOpen V).1 (siteAffineOpen_le h)
         (reesChartHom I V x) :=
     situationSectionRingEquiv_resRingHom (reesGradedAlgebra I) (reesIsCommutative I)
       (reesVanishesInNegativeDegrees I) (reesIsQuasicoherent I) h x
@@ -176,7 +176,7 @@ public theorem strZero_comp_reesChartGradedHom (U : X.AffineZariskiSite) :
     ((reesSituationModel I).sectionRingZeroMap_comp_sectionGradedHom (siteAffineOpen U)) r
   simp only [CommRingCat.hom_comp, RingHom.coe_comp, Function.comp_apply,
     CommRingCat.hom_ofHom] at e1 e2 ⊢
-  change ((reesSituationModel I).sectionGradedHom (siteAffineOpen U)).gradedZeroRingHom
+  show ((reesSituationModel I).sectionGradedHom (siteAffineOpen U)).gradedZeroRingHom
     ((reesChartHom I U).gradedZeroRingHom
       ((((reesSheafGradedAlgebra I).toGradedAlgebra).strZero U).hom r)) = _
   rw [e1]
@@ -202,9 +202,9 @@ the graded ring of sections of `AlgebraicGeometry.reesSituation`. -/
 public def reesChartProjIso (U : X.AffineZariskiSite) :
     ((reesSheafGradedAlgebra I).toGradedAlgebra).projOver U ≅
       AlgebraicGeometry.Proj
-        ((AlgebraicGeometry.reesSituation I).sectionRingGrading (siteAffineOpen U).val) :=
+        ((AlgebraicGeometry.reesSituation I).sectionRingGrading (siteAffineOpen U).1) :=
   projIso (ℬ := fun W : X.affineOpens =>
-      (AlgebraicGeometry.reesSituation I).sectionRingGrading W.val)
+      (AlgebraicGeometry.reesSituation I).sectionRingGrading W.1)
     ((reesSheafGradedAlgebra I).toGradedAlgebra) (reesChartGradedHom I) (reesChartGradedInv I)
     (reesChartGradedInv_comp_hom I) (reesChartGradedHom_comp_inv I) U
 
@@ -216,7 +216,7 @@ public theorem irrelevant_le_map_reesChartGradedInv (U : X.AffineZariskiSite) :
     HomogeneousIdeal.irrelevant (((reesSheafGradedAlgebra I).toGradedAlgebra).grading U) ≤
       (HomogeneousIdeal.irrelevant
         ((AlgebraicGeometry.reesSituation I).sectionRingGrading
-          (siteAffineOpen U).val)).map (reesChartGradedInv I U) := by
+          (siteAffineOpen U).1)).map (reesChartGradedInv I U) := by
   refine (HomogeneousIdeal.irrelevant_le _).2 fun n hn x hx => ?_
   rw [← reesChartGradedInv_hom_apply I U x]
   exact Ideal.mem_map_of_mem _ (HomogeneousIdeal.mem_irrelevant_of_mem _ hn

@@ -3,8 +3,6 @@ module
 public import StacksFrontier.AlgebraicGeometry.FormalSpace.SetTheoreticColimit
 public import StacksFrontier.AlgebraicGeometry.Spaces.FiniteCoproduct
 public import StacksFrontier.AlgebraicGeometry.Spaces.SiteCoproductLargeValued
--- Imported for the priority it gives Mathlib's `hasColimitsEssentiallySmallSite`.
-public import StacksFrontier.CategoryTheory.Sites.AbelianSheafificationExistence
 
 /-!
 # The set-theoretic condition for a bounded colimit (Stacks 0AIS)

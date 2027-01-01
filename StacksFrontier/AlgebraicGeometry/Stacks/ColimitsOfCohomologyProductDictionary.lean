@@ -137,9 +137,8 @@ is **Stacks 06QA**, `AlgebraicGeometry.Stack.exists_fppfCovering_fibre_lift`, ap
 affine smooth presentation of that 2-fibre product; the pattern is the one
 `AlgebraicGeometry.Stack.exists_isAffineObject_cover_nonempty_hom` follows for condition (1). That
 step is taken in
-`StacksFrontier/AlgebraicGeometry/Stacks/ColimitsOfCohomologyProductAffineCover.lean`, where
-condition (2)(c) is proved, for an algebraic stack quasi-separated over a quasi-separated base
-scheme, as
+`StacksFrontier/AlgebraicGeometry/Stacks/ColimitsOfCohomologyProductAffineCover.lean`, where condition
+(2)(c) is proved, for an algebraic stack quasi-separated over a quasi-separated base scheme, as
 `AlgebraicGeometry.Stack.exists_fin_affineObjects_isLocallySurjective_prodLift`. Its two geometric
 ingredients are
 
@@ -154,8 +153,8 @@ affine object, the slice there being `AlgebraicGeometry.Stack.schemeStack` at th
 nose: quasi-compactness is
 `AlgebraicGeometry.Stack.isQuasiCompactStack_schemeStack_of_isAffine` and quasi-separatedness over
 `S` is `AlgebraicGeometry.Stack.isQuasiSeparatedOver_schemeStack_of_isAffine`, proved in
-`StacksFrontier/AlgebraicGeometry/Stacks/QuasiSeparatedSchemeStack.lean`. That file is what starts
-the chain: every *other* producer of `AlgebraicGeometry.Stack.IsQuasiSeparatedOver` consumes a
+`StacksFrontier/AlgebraicGeometry/Stacks/QuasiSeparatedSchemeStack.lean`. That file is what starts the
+chain: every *other* producer of `AlgebraicGeometry.Stack.IsQuasiSeparatedOver` consumes a
 quasi-separatedness statement —
 `AlgebraicGeometry.Stack.AlgebraicStacks.isQuasiSeparatedOver_of_isQuasiSeparated`
 (**Stacks 050L** part (4)),
@@ -256,25 +255,25 @@ nothing else of the fibred structure is used. -/
 def IsStronglyCartesian.homEquivBase (p : 𝒳 ⥤ 𝒮) {V x y : 𝒳} (k : V ⟶ x)
     [hk : p.IsStronglyCartesian (p.map k) k] (α : y ⟶ x) :
     {r : y ⟶ V // r ≫ k = α} ≃ {c : p.obj y ⟶ p.obj V // c ≫ p.map k = p.map α} where
-  toFun r := ⟨p.map r.val, by rw [← p.map_comp, r.property]⟩
-  invFun c := ⟨IsStronglyCartesian.map p (p.map k) k (f' := p.map α) (g := c.val) c.property.symm α,
-    IsStronglyCartesian.fac p (p.map k) k c.property.symm α⟩
+  toFun r := ⟨p.map r.1, by rw [← p.map_comp, r.2]⟩
+  invFun c := ⟨IsStronglyCartesian.map p (p.map k) k (f' := p.map α) (g := c.1) c.2.symm α,
+    IsStronglyCartesian.fac p (p.map k) k c.2.symm α⟩
   left_inv r := by
     ext
-    exact (IsStronglyCartesian.map_uniq p (p.map k) k (g := p.map r.val)
-      (by rw [← p.map_comp, r.property]) α r.val r.property).symm
+    exact (IsStronglyCartesian.map_uniq p (p.map k) k (g := p.map r.1)
+      (by rw [← p.map_comp, r.2]) α r.1 r.2).symm
   right_inv c := by
     ext
-    have : p.IsHomLift c.val
-        (IsStronglyCartesian.map p (p.map k) k (f' := p.map α) (g := c.val) c.property.symm α) :=
+    have : p.IsHomLift c.1
+        (IsStronglyCartesian.map p (p.map k) k (f' := p.map α) (g := c.1) c.2.symm α) :=
       inferInstance
-    exact (IsHomLift.eq_of_isHomLift p c.val _).symm
+    exact (IsHomLift.eq_of_isHomLift p c.1 _).symm
 
 /-- The base morphism attached to a factorisation is its image under the functor. -/
 @[simp]
 theorem IsStronglyCartesian.homEquivBase_apply_coe (p : 𝒳 ⥤ 𝒮) {V x y : 𝒳} (k : V ⟶ x)
     [hk : p.IsStronglyCartesian (p.map k) k] (α : y ⟶ x) (r : {r : y ⟶ V // r ≫ k = α}) :
-    (IsStronglyCartesian.homEquivBase p k α r).val = p.map r.val :=
+    (IsStronglyCartesian.homEquivBase p k α r).1 = p.map r.1 :=
   rfl
 
 /-- The factorisation attached to a base morphism lies over that base morphism. -/
@@ -282,7 +281,7 @@ theorem IsStronglyCartesian.homEquivBase_apply_coe (p : 𝒳 ⥤ 𝒮) {V x y : 
 theorem IsStronglyCartesian.map_homEquivBase_symm_coe (p : 𝒳 ⥤ 𝒮) {V x y : 𝒳} (k : V ⟶ x)
     [hk : p.IsStronglyCartesian (p.map k) k] (α : y ⟶ x)
     (c : {c : p.obj y ⟶ p.obj V // c ≫ p.map k = p.map α}) :
-    p.map ((IsStronglyCartesian.homEquivBase p k α).symm c).val = c.val :=
+    p.map ((IsStronglyCartesian.homEquivBase p k α).symm c).1 = c.1 :=
   congrArg Subtype.val ((IsStronglyCartesian.homEquivBase p k α).apply_symm_apply c)
 
 /-- **A factorisation through a strongly cartesian morphism is determined by its image.** Two
@@ -337,28 +336,24 @@ def homPairEquivBase {x x' V y : 𝒳.val.obj} (pV : V ⟶ x) (qV : V ⟶ x')
   letI : 𝒳.val.p.IsStronglyCartesian (𝒳.val.p.map pV) pV :=
     𝒳.isFiberedInGroupoids.isStronglyCartesian pV
   { toFun := fun r =>
-      ⟨𝒳.val.p.map r.val, by rw [← Functor.map_comp, r.property.1], fun r' hmap hr' => by
-        rw [Functor.IsStronglyCartesian.eq_of_map_eq 𝒳.val.p pV r.property.1 hr' hmap]
-        exact r.property.2⟩
+      ⟨𝒳.val.p.map r.1, by rw [← Functor.map_comp, r.2.1], fun r' hmap hr' => by
+        rw [Functor.IsStronglyCartesian.eq_of_map_eq 𝒳.val.p pV r.2.1 hr' hmap]
+        exact r.2.2⟩
     invFun := fun c =>
-      ⟨((Functor.IsStronglyCartesian.homEquivBase 𝒳.val.p pV α).symm ⟨c.val, c.property.1⟩).val,
-        ((Functor.IsStronglyCartesian.homEquivBase 𝒳.val.p pV α).symm
-          ⟨c.val, c.property.1⟩).property,
-        c.property.2 _
-          (Functor.IsStronglyCartesian.map_homEquivBase_symm_coe 𝒳.val.p pV α ⟨c.val, c.property.1⟩)
-          ((Functor.IsStronglyCartesian.homEquivBase 𝒳.val.p pV α).symm
-            ⟨c.val, c.property.1⟩).property⟩
+      ⟨((Functor.IsStronglyCartesian.homEquivBase 𝒳.val.p pV α).symm ⟨c.1, c.2.1⟩).1,
+        ((Functor.IsStronglyCartesian.homEquivBase 𝒳.val.p pV α).symm ⟨c.1, c.2.1⟩).2,
+        c.2.2 _
+          (Functor.IsStronglyCartesian.map_homEquivBase_symm_coe 𝒳.val.p pV α ⟨c.1, c.2.1⟩)
+          ((Functor.IsStronglyCartesian.homEquivBase 𝒳.val.p pV α).symm ⟨c.1, c.2.1⟩).2⟩
     left_inv := fun r => by
       have h : ((Functor.IsStronglyCartesian.homEquivBase 𝒳.val.p pV α).symm
-          ((Functor.IsStronglyCartesian.homEquivBase 𝒳.val.p pV α)
-            ⟨r.val, r.property.1⟩)).val = r.val :=
+          ((Functor.IsStronglyCartesian.homEquivBase 𝒳.val.p pV α) ⟨r.1, r.2.1⟩)).1 = r.1 :=
         congrArg Subtype.val
-          ((Functor.IsStronglyCartesian.homEquivBase 𝒳.val.p pV α).symm_apply_apply
-            ⟨r.val, r.property.1⟩)
+          ((Functor.IsStronglyCartesian.homEquivBase 𝒳.val.p pV α).symm_apply_apply ⟨r.1, r.2.1⟩)
       exact Subtype.ext h
     right_inv := fun c =>
       Subtype.ext
-        (Functor.IsStronglyCartesian.map_homEquivBase_symm_coe 𝒳.val.p pV α ⟨c.val, c.property.1⟩) }
+        (Functor.IsStronglyCartesian.map_homEquivBase_symm_coe 𝒳.val.p pV α ⟨c.1, c.2.1⟩) }
 
 /-- **Condition (2)(c) of Stacks 0GMS for the fppf site, from a factorisation over a single
 morphism.** Let `V_i` be a finite family of objects of the fppf site of `𝒳` with morphisms
@@ -453,7 +448,7 @@ theorem isLocallySurjective_prodLift_fppfTopology_of_exists_base_hom
   intro y α β
   obtain ⟨w, g, R, hR, hfac, i, c, hc, hmatch⟩ := h y α β
   exact ⟨w, g, R, hR, hfac, i, _,
-    ((homPairEquivBase B S hS 𝒳 (p i) (q i) (g ≫ α) (g ≫ β)).symm ⟨c, hc, hmatch⟩).property⟩
+    ((homPairEquivBase B S hS 𝒳 (p i) (q i) (g ≫ α) (g ≫ β)).symm ⟨c, hc, hmatch⟩).2⟩
 
 section Quadruples
 
@@ -651,7 +646,7 @@ theorem exists_covering_quadMap_of_exists_quadruple_dominating_base
   have hch : ∀ i : Σ T : BigFppfOver B S hS,
       {k : T ⟶ 𝒳.val.p.obj (quadObj B S hS 𝒳 P) // R.arrows k},
       ∃ (P' : twoFibreProductObjects B S hS 𝒳 x x') (ψ : P' ⟶ P) (_ : P' ⟶ Q),
-        𝒳.val.p.IsHomLift i.2.val (quadMap B S hS 𝒳 ψ) := fun i => hlift i.2.property
+        𝒳.val.p.IsHomLift i.2.1 (quadMap B S hS 𝒳 ψ) := fun i => hlift i.2.2
   choose P' ψ χ hψ using hch
   refine ⟨Sieve.ofArrows (fun i => quadObj B S hS 𝒳 (P' i))
     (fun i => quadMap B S hS 𝒳 (ψ i)), ?_, ?_⟩

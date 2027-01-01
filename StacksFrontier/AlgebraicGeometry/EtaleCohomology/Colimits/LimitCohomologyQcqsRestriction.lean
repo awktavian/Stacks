@@ -30,7 +30,7 @@ attribute [local instance] isGrothendieckAbelian_sheaf_smallEtale_objectUniverse
 
 section Bot
 
-variable {J : Type u} [Preorder J] [OrderBot J]
+variable {J : Type u} [Preorder J] [OrderBot J] [IsDirected J (· ≤ ·)]
   {E : Jᵒᵖ ⥤ Scheme.{u}} {c : Cone E}
 
 /-- For morphisms `a : Y ⟶ X`, `b : Z ⟶ Y` and `ba = b ≫ a`, a class `ξ ∈ H^q(X, G)` restricts
@@ -84,12 +84,12 @@ variable {I : Type u} [Preorder I] [IsDirected I (· ≤ ·)]
 /-- `{i ∈ I | i₀ ≤ i}` has a least element. -/
 @[reducible]
 def geIndexBot (i₀ : I) : OrderBot {i : I // i₀ ≤ i} :=
-  { bot := ⟨i₀, le_rfl⟩, bot_le := fun a => a.property }
+  { bot := ⟨i₀, le_rfl⟩, bot_le := fun a => a.2 }
 
 /-- `{i ∈ I | i₀ ≤ i}` is directed. -/
 instance geIndex_isDirected (i₀ : I) : IsDirected {i : I // i₀ ≤ i} (· ≤ ·) := ⟨fun a b => by
-  obtain ⟨k, hak, hbk⟩ := directed_of (· ≤ ·) a.val b.val
-  exact ⟨⟨k, a.property.trans hak⟩, hak, hbk⟩⟩
+  obtain ⟨k, hak, hbk⟩ := directed_of (· ≤ ·) a.1 b.1
+  exact ⟨⟨k, a.2.trans hak⟩, hak, hbk⟩⟩
 
 /-- The inclusion of `{i ∈ I | i₀ ≤ i}`. -/
 abbrev geIncl (i₀ : I) : {i : I // i₀ ≤ i} ⥤ I := (Subtype.mono_coe (fun i : I => i₀ ≤ i)).functor
@@ -137,7 +137,7 @@ theorem exists_le_restriction_eq_zero_of_qcqs {I : Type u} [Preorder I] [IsDirec
       etaleCohomologyRestrictionMap.{u, 0, u + 1} (D.map (homOfLE h).op) G q ξ = 0 := by
   let := geIndexBot i₀
   obtain ⟨i, hi⟩ := exists_restriction_eq_zero_of_goodZ (goodZ_reindex D c hc i₀) G q ξ hξ
-  exact ⟨i.val, i.property, hi⟩
+  exact ⟨i.1, i.2, hi⟩
 
 /-- **Stacks 09YQ, surjectivity, for quasi-compact and quasi-separated levels.** Let `I` be a
 directed set, `(X_i)` an inverse system of schemes over `I` with affine transition morphisms and
@@ -159,6 +159,6 @@ theorem exists_le_restriction_eq_of_qcqs {I : Type u} [Preorder I] [IsDirected I
         (add_zero q) = x := by
   let := geIndexBot i₀
   obtain ⟨i, y, hy⟩ := exists_restriction_eq_of_goodZ (goodZ_reindex D c hc i₀) G q x
-  exact ⟨i.val, i.property, y, hy⟩
+  exact ⟨i.1, i.2, y, hy⟩
 
 end Stacks.EtaleCohomology.LimitExt

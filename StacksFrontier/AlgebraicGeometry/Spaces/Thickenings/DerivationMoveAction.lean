@@ -31,8 +31,6 @@ combination of Lemmas 0618, 04D0 and 061A":
 * [Stacks Project, Tag 0619](https://stacks.math.columbia.edu/tag/0619)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
-
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite
@@ -45,12 +43,12 @@ namespace AlgebraicGeometry.Space
 section Additivity
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {Y T X : AlgebraicSpaces B S hS} (b : Y ⟶ T) (a : X ⟶ Y) (C : Modules B S hS X.obj X.property)
+  {Y T X : AlgebraicSpaces B S hS} (b : Y ⟶ T) (a : X ⟶ Y) (C : Modules B S hS X.1 X.2)
 
 /-- The derivation attached to `θ` by Equation [Stacks Project, Tag 0619] is additive in `θ`. -/
 theorem derivationFamilyOfHom_add
     (θ₁ θ₂ : (modulePullback B S hS a).obj (sheafOfDifferentials B S hS b) ⟶ C)
-    (V : (SmallEtale B S hS Y.obj)ᵒᵖ) (t : (structureRingSheaf B S hS Y).obj.obj V) :
+    (V : (SmallEtale B S hS Y.1)ᵒᵖ) (t : (structureRingSheaf B S hS Y).obj.obj V) :
     derivationFamilyOfHom B S hS b a C (θ₁ + θ₂) V t =
       derivationFamilyOfHom B S hS b a C θ₁ V t + derivationFamilyOfHom B S hS b a C θ₂ V t :=
   congrArg (fun m : sheafOfDifferentials B S hS b ⟶ (modulePushforward B S hS a).obj C =>
@@ -59,7 +57,7 @@ theorem derivationFamilyOfHom_add
       (sheafOfDifferentials B S hS b) C) θ₁ θ₂)
 
 /-- The derivation attached to `θ = 0` by Equation [Stacks Project, Tag 0619] is zero. -/
-theorem derivationFamilyOfHom_zero (V : (SmallEtale B S hS Y.obj)ᵒᵖ)
+theorem derivationFamilyOfHom_zero (V : (SmallEtale B S hS Y.1)ᵒᵖ)
     (t : (structureRingSheaf B S hS Y).obj.obj V) :
     derivationFamilyOfHom B S hS b a C 0 V t = 0 :=
   congrArg (fun m : sheafOfDifferentials B S hS b ⟶ (modulePushforward B S hS a).obj C =>
@@ -70,10 +68,10 @@ theorem derivationFamilyOfHom_zero (V : (SmallEtale B S hS Y.obj)ᵒᵖ)
 end Additivity
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X W T : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
-  (W₀ : ClosedSubspaces B S hS W.obj)
-  (e₀ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS))
+  {X W T : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
+  (W₀ : ClosedSubspaces B S hS W.1)
+  (e₀ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS))
   (q : W ⟶ T)
 
 /-- **Equation [Stacks Project, Tag 0619] is injective on the values at `j^♯`.**  Two maps
@@ -81,12 +79,11 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 surjective `j^♯ : j^{-1}𝒪_W ⟶ 𝒪_{W₀}` are equal: the derivations agree on a covering of every
 section, so everywhere, the module of values being a sheaf; and Equation 0619 is a bijection. -/
 theorem eq_of_derivationFamilyOfHom_structureSharpRingInverseImage_eq
-    (C : Modules B S hS (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS).obj
-      (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS).property)
+    (C : Modules B S hS (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS).1
+      (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS).2)
     (θ θ' : (modulePullback B S hS e₀).obj
         (sheafOfDifferentials B S hS (subspaceInclusion B S hS W W₀ ≫ q)) ⟶ C)
-    (h : ∀ (V : (SmallEtale B S hS
-        (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
+    (h : ∀ (V : (SmallEtale B S hS (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
         (x : ToType ((structureRingSheafInverseImage B S hS
           (subspaceInclusion B S hS W W₀)).obj.obj V)),
       derivationFamilyOfHom B S hS (subspaceInclusion B S hS W W₀ ≫ q) e₀ C θ V
@@ -95,11 +92,11 @@ theorem eq_of_derivationFamilyOfHom_structureSharpRingInverseImage_eq
           ((structureSharpRingInverseImage B S hS (subspaceInclusion B S hS W W₀)).hom.app V x)) :
     θ = θ' := by
   apply (derivationDirectImageEquiv B S hS e₀ (subspaceInclusion B S hS W W₀ ≫ q) C).injective
-  apply PresheafOfModulesOfCommRing.Derivation.ext
+  apply PresheafOfModules.Derivation.ext
   ext V t
   refine ((modulePushforward B S hS e₀).obj C).isSheaf.isSeparated V.unop _
     ((isLocallySurjective_structureSharpRingInverseImage B S hS
-      (subspaceInclusion B S hS W W₀) W₀.property.2).imageSieve_mem t) _ _ ?_
+      (subspaceInclusion B S hS W W₀) W₀.2.2).imageSieve_mem t) _ _ ?_
   intro Y p hp
   obtain ⟨y, hy⟩ := hp
   have key := fun φ ↦ (congrArg (derivationFamilyOfHom B S hS (subspaceInclusion B S hS W W₀ ≫ q)
@@ -107,7 +104,7 @@ theorem eq_of_derivationFamilyOfHom_structureSharpRingInverseImage_eq
       (subspaceInclusion B S hS W W₀ ≫ q) e₀ C φ V (op Y) p.op t)
   exact (key θ).symm.trans ((h (op Y) y).trans (key θ'))
 
-variable (hZ : IsFirstOrderThickening B S hS X Z.val) (hW : IsFirstOrderThickening B S hS W W₀.val)
+variable (hZ : IsFirstOrderThickening B S hS X Z.1) (hW : IsFirstOrderThickening B S hS W W₀.1)
   (c : X ⟶ W) (hc : subspaceInclusion B S hS X Z ≫ c = e₀ ≫ subspaceInclusion B S hS W W₀)
   (p : X ⟶ T) (hcq : c ≫ q = p)
 

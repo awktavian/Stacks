@@ -47,14 +47,14 @@ abbrev finitePresentationSet (A : Type u) [CommRing A] :=
 /-- The variables of the finite stage indexed by `s`: one copy of `Fin p.variableCount` for every
 presentation `p ∈ s`. -/
 abbrev finiteStageVariables {A : Type u} [CommRing A] (s : finitePresentationSet A) :=
-  Σ p : {p : StandardEtalePresentation A // p ∈ s}, Fin p.val.variableCount
+  Σ p : {p : StandardEtalePresentation A // p ∈ s}, Fin p.1.variableCount
 
 /-- A relation of a presentation in `s`, read as a polynomial in the variables of the finite
 stage indexed by `s`. -/
 noncomputable def finiteStageRelation {A : Type u} [CommRing A]
     (s : finitePresentationSet A) (i : finiteStageVariables s) :
     MvPolynomial (finiteStageVariables s) A :=
-  rename (fun j ↦ ⟨i.1, j⟩) (i.1.val.relations i.2)
+  rename (fun j ↦ ⟨i.1, j⟩) (i.1.1.relations i.2)
 
 /-- The finite stage of `T(A)` indexed by `s`: the tensor product over `A` of the algebras
 presented by the members of `s`. -/
@@ -72,29 +72,29 @@ noncomputable def finiteStageToSplittingAlgebra {A : Type u} [CommRing A]
       splittingRelation i.1 i.2)
   let q : MvPolynomial (finiteStageVariables s) A →ₐ[A] splittingAlgebra A :=
     (Ideal.Quotient.mkₐ A J).comp
-      (MvPolynomial.rename fun i ↦ (⟨i.1.val, i.2⟩ :
+      (MvPolynomial.rename fun i ↦ (⟨i.1.1, i.2⟩ :
         Σ p : StandardEtalePresentation A, Fin p.variableCount))
   have hI : I ≤ RingHom.ker q.toRingHom := by
     rw [Ideal.span_le]
     rintro _ ⟨i, rfl⟩
     have hrel :
-        MvPolynomial.rename (fun j : finiteStageVariables s ↦ (⟨j.1.val, j.2⟩ :
+        MvPolynomial.rename (fun j : finiteStageVariables s ↦ (⟨j.1.1, j.2⟩ :
             Σ p : StandardEtalePresentation A, Fin p.variableCount))
-          (finiteStageRelation s i) = splittingRelation i.1.val i.2 := by
+          (finiteStageRelation s i) = splittingRelation i.1.1 i.2 := by
       change MvPolynomial.rename
-        (fun j : Σ p : {p : StandardEtalePresentation A // p ∈ s}, Fin p.val.variableCount ↦
-          (⟨j.1.val, j.2⟩ : Σ p : StandardEtalePresentation A, Fin p.variableCount))
-        (MvPolynomial.rename (fun j ↦ ⟨i.1, j⟩) (i.1.val.relations i.2)) =
-        MvPolynomial.rename (fun j ↦ (⟨i.1.val, j⟩ :
-          Σ p : StandardEtalePresentation A, Fin p.variableCount)) (i.1.val.relations i.2)
+        (fun j : Σ p : {p : StandardEtalePresentation A // p ∈ s}, Fin p.1.variableCount ↦
+          (⟨j.1.1, j.2⟩ : Σ p : StandardEtalePresentation A, Fin p.variableCount))
+        (MvPolynomial.rename (fun j ↦ ⟨i.1, j⟩) (i.1.1.relations i.2)) =
+        MvPolynomial.rename (fun j ↦ (⟨i.1.1, j⟩ :
+          Σ p : StandardEtalePresentation A, Fin p.variableCount)) (i.1.1.relations i.2)
       rw [MvPolynomial.rename_rename]
       rfl
     change Ideal.Quotient.mk J
-      (MvPolynomial.rename (fun j : finiteStageVariables s ↦ (⟨j.1.val, j.2⟩ :
+      (MvPolynomial.rename (fun j : finiteStageVariables s ↦ (⟨j.1.1, j.2⟩ :
         Σ p : StandardEtalePresentation A, Fin p.variableCount))
         (finiteStageRelation s i)) = 0
     rw [hrel, Ideal.Quotient.eq_zero_iff_mem]
-    exact Ideal.subset_span ⟨⟨i.1.val, i.2⟩, rfl⟩
+    exact Ideal.subset_span ⟨⟨i.1.1, i.2⟩, rfl⟩
   exact Ideal.Quotient.liftₐ _ q (fun _ hx ↦ RingHom.mem_ker.mp (hI hx))
 
 /-- The transition map `T_s(A) → T_t(A)` of the finite-stage diagram, for `s ⊆ t`. -/
@@ -107,33 +107,33 @@ noncomputable def finiteStageMap {A : Type u} [CommRing A]
     Ideal.span (Set.range (finiteStageRelation t))
   let q : MvPolynomial (finiteStageVariables s) A →ₐ[A] finiteStageAlgebra t :=
     (Ideal.Quotient.mkₐ A J).comp
-      (MvPolynomial.rename fun i ↦ (⟨⟨i.1.val, hst i.1.property⟩, i.2⟩ : finiteStageVariables t))
+      (MvPolynomial.rename fun i ↦ (⟨⟨i.1.1, hst i.1.2⟩, i.2⟩ : finiteStageVariables t))
   have hI : I ≤ RingHom.ker q.toRingHom := by
     rw [Ideal.span_le]
     rintro _ ⟨i, rfl⟩
     have hrel :
         MvPolynomial.rename
             (fun j : finiteStageVariables s ↦
-              (⟨⟨j.1.val, hst j.1.property⟩, j.2⟩ : finiteStageVariables t))
+              (⟨⟨j.1.1, hst j.1.2⟩, j.2⟩ : finiteStageVariables t))
             (finiteStageRelation s i) =
-          finiteStageRelation t ⟨⟨i.1.val, hst i.1.property⟩, i.2⟩ := by
+          finiteStageRelation t ⟨⟨i.1.1, hst i.1.2⟩, i.2⟩ := by
       change MvPolynomial.rename
-        (fun j : Σ p : {p : StandardEtalePresentation A // p ∈ s}, Fin p.val.variableCount ↦
-          (⟨⟨j.1.val, hst j.1.property⟩, j.2⟩ :
-            Σ p : {p : StandardEtalePresentation A // p ∈ t}, Fin p.val.variableCount))
-        (MvPolynomial.rename (fun j ↦ ⟨i.1, j⟩) (i.1.val.relations i.2)) =
+        (fun j : Σ p : {p : StandardEtalePresentation A // p ∈ s}, Fin p.1.variableCount ↦
+          (⟨⟨j.1.1, hst j.1.2⟩, j.2⟩ :
+            Σ p : {p : StandardEtalePresentation A // p ∈ t}, Fin p.1.variableCount))
+        (MvPolynomial.rename (fun j ↦ ⟨i.1, j⟩) (i.1.1.relations i.2)) =
         MvPolynomial.rename
-          (fun j ↦ (⟨⟨i.1.val, hst i.1.property⟩, j⟩ :
-            Σ p : {p : StandardEtalePresentation A // p ∈ t}, Fin p.val.variableCount))
-          (i.1.val.relations i.2)
+          (fun j ↦ (⟨⟨i.1.1, hst i.1.2⟩, j⟩ :
+            Σ p : {p : StandardEtalePresentation A // p ∈ t}, Fin p.1.variableCount))
+          (i.1.1.relations i.2)
       rw [MvPolynomial.rename_rename]
       rfl
     change Ideal.Quotient.mk J
       (MvPolynomial.rename
-        (fun i ↦ (⟨⟨i.1.val, hst i.1.property⟩, i.2⟩ : finiteStageVariables t))
+        (fun i ↦ (⟨⟨i.1.1, hst i.1.2⟩, i.2⟩ : finiteStageVariables t))
         (finiteStageRelation s i)) = 0
     rw [hrel, Ideal.Quotient.eq_zero_iff_mem]
-    exact Ideal.subset_span ⟨⟨⟨i.1.val, hst i.1.property⟩, i.2⟩, rfl⟩
+    exact Ideal.subset_span ⟨⟨⟨i.1.1, hst i.1.2⟩, i.2⟩, rfl⟩
   exact Ideal.Quotient.liftₐ _ q (fun _ hx ↦ RingHom.mem_ker.mp (hI hx))
 
 /-- `finiteStageMap` on the class of a polynomial renames its variables. -/
@@ -143,7 +143,7 @@ lemma finiteStageMap_mk {A : Type u} [CommRing A]
     finiteStageMap hst (Ideal.Quotient.mk _ x) =
       Ideal.Quotient.mk (Ideal.span (Set.range (finiteStageRelation t)))
         (MvPolynomial.rename
-        (fun i ↦ (⟨⟨i.1.val, hst i.1.property⟩, i.2⟩ : finiteStageVariables t)) x) := by
+        (fun i ↦ (⟨⟨i.1.1, hst i.1.2⟩, i.2⟩ : finiteStageVariables t)) x) := by
   unfold finiteStageMap
   rfl
 
@@ -154,7 +154,7 @@ lemma finiteStageToSplittingAlgebra_mk {A : Type u} [CommRing A]
       Ideal.Quotient.mk
         (Ideal.span (Set.range fun i : Σ p : StandardEtalePresentation A,
           Fin p.variableCount ↦ splittingRelation i.1 i.2))
-        (MvPolynomial.rename (fun i ↦ (⟨i.1.val, i.2⟩ :
+        (MvPolynomial.rename (fun i ↦ (⟨i.1.1, i.2⟩ :
           Σ p : StandardEtalePresentation A, Fin p.variableCount)) x) := by
   unfold finiteStageToSplittingAlgebra
   rfl
@@ -171,7 +171,7 @@ noncomputable abbrev finiteStageDiagram {A : Type u} [CommRing A] :
     rw [finiteStageMap_mk]
     have hfun :
         (fun i : finiteStageVariables s ↦
-          (⟨⟨i.1.val, i.1.property⟩, i.2⟩ : finiteStageVariables s)) = id := rfl
+          (⟨⟨i.1.1, i.1.2⟩, i.2⟩ : finiteStageVariables s)) = id := rfl
     simp only [hfun, MvPolynomial.rename_id_apply, AlgHom.id_apply]
   map_comp {s t v} f g := by
     ext x
@@ -325,7 +325,7 @@ noncomputable def finiteStageColimit {A : Type u} [CommRing A] :
 /-- The algebra presented by `p ∈ s`, as a summand of the finite stage indexed by `s`. -/
 noncomputable def finiteStageObject {A : Type u} [CommRing A]
     (s : finitePresentationSet A) (p : {p : StandardEtalePresentation A // p ∈ s}) :
-    CommAlgCat.{u} A := CommAlgCat.of A (presentedAlgebra A p.val.relations)
+    CommAlgCat.{u} A := CommAlgCat.of A (presentedAlgebra A p.1.relations)
 
 /-- The inclusion of the summand indexed by `p ∈ s` into the finite stage indexed by `s`. -/
 noncomputable def finiteStageInclusion {A : Type u} [CommRing A]
@@ -333,10 +333,10 @@ noncomputable def finiteStageInclusion {A : Type u} [CommRing A]
     finiteStageObject s p ⟶ CommAlgCat.of A (finiteStageAlgebra s) := by
   let I : Ideal (MvPolynomial (finiteStageVariables s) A) :=
     Ideal.span (Set.range (finiteStageRelation s))
-  let q : MvPolynomial (Fin p.val.variableCount) A →ₐ[A] finiteStageAlgebra s :=
+  let q : MvPolynomial (Fin p.1.variableCount) A →ₐ[A] finiteStageAlgebra s :=
     (Ideal.Quotient.mkₐ A I).comp
       (MvPolynomial.rename (fun i ↦ (⟨p, i⟩ : finiteStageVariables s)))
-  have hI : Ideal.span (Set.range p.val.relations) ≤ RingHom.ker q.toRingHom := by
+  have hI : Ideal.span (Set.range p.1.relations) ≤ RingHom.ker q.toRingHom := by
     rw [Ideal.span_le]
     rintro _ ⟨i, rfl⟩
     exact Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span ⟨⟨p, i⟩, rfl⟩)
@@ -358,23 +358,23 @@ noncomputable def finiteStageToCoproduct {A : Type u} [CommRing A]
   have hI : Ideal.span (Set.range (finiteStageRelation s)) ≤ RingHom.ker q.toRingHom := by
     rw [Ideal.span_le]
     rintro _ ⟨i, rfl⟩
-    change q (MvPolynomial.rename (fun j ↦ ⟨i.1, j⟩) (i.1.val.relations i.2)) = 0
-    let r : MvPolynomial (Fin i.1.val.variableCount) A →ₐ[A]
+    change q (MvPolynomial.rename (fun j ↦ ⟨i.1, j⟩) (i.1.1.relations i.2)) = 0
+    let r : MvPolynomial (Fin i.1.1.variableCount) A →ₐ[A]
         (Limits.sigmaObj (C := CommAlgCat.{u} A) (finiteStageObject s)) :=
       (Sigma.ι (finiteStageObject s) i.1).hom.comp
-        (Ideal.Quotient.mkₐ A (Ideal.span (Set.range i.1.val.relations)))
+        (Ideal.Quotient.mkₐ A (Ideal.span (Set.range i.1.1.relations)))
     have hcomp : q.comp (MvPolynomial.rename (fun j ↦ ⟨i.1, j⟩)) = r := by
       ext j
       simp only [q, val, r, AlgHom.comp_apply, MvPolynomial.aeval_X,
         MvPolynomial.rename_X]
       rfl
     change (q.comp (MvPolynomial.rename (fun j ↦ ⟨i.1, j⟩)))
-      (i.1.val.relations i.2) = 0
+      (i.1.1.relations i.2) = 0
     rw [hcomp]
     change (Sigma.ι (finiteStageObject s) i.1).hom
-      (Ideal.Quotient.mk _ (i.1.val.relations i.2)) = 0
-    rw [show Ideal.Quotient.mk (Ideal.span (Set.range i.1.val.relations))
-        (i.1.val.relations i.2) = 0 by
+      (Ideal.Quotient.mk _ (i.1.1.relations i.2)) = 0
+    rw [show Ideal.Quotient.mk (Ideal.span (Set.range i.1.1.relations))
+        (i.1.1.relations i.2) = 0 by
       rw [Ideal.Quotient.eq_zero_iff_mem]
       exact Ideal.subset_span ⟨i.2, rfl⟩]
     exact map_zero _
@@ -390,7 +390,7 @@ noncomputable def finiteStageFromCoproduct {A : Type u} [CommRing A]
 /-- `finiteStageInclusion` on the class of a polynomial renames its variables. -/
 lemma finiteStageInclusion_mk {A : Type u} [CommRing A]
     (s : finitePresentationSet A) (p : {p : StandardEtalePresentation A // p ∈ s})
-    (x : MvPolynomial (Fin p.val.variableCount) A) :
+    (x : MvPolynomial (Fin p.1.variableCount) A) :
     (finiteStageInclusion s p).hom (Ideal.Quotient.mk _ x) =
       Ideal.Quotient.mk _
         (MvPolynomial.rename (fun i ↦ (⟨p, i⟩ : finiteStageVariables s)) x) := by
@@ -401,7 +401,7 @@ lemma finiteStageInclusion_mk {A : Type u} [CommRing A]
 generator `X ⟨p, j⟩` of the stage. -/
 lemma finiteStageInclusion_generator {A : Type u} [CommRing A]
     (s : finitePresentationSet A) (p : {p : StandardEtalePresentation A // p ∈ s})
-    (j : Fin p.val.variableCount) :
+    (j : Fin p.1.variableCount) :
     (finiteStageInclusion s p).hom (Ideal.Quotient.mk _ (MvPolynomial.X j)) =
       Ideal.Quotient.mk _ (MvPolynomial.X (⟨p, j⟩ : finiteStageVariables s)) := by
   rw [finiteStageInclusion_mk, MvPolynomial.rename_X]
@@ -422,7 +422,7 @@ lemma finiteStageToCoproduct_mk {A : Type u} [CommRing A]
 coprojection of the summand indexed by `p`. -/
 lemma finiteStageToCoproduct_generator {A : Type u} [CommRing A]
     (s : finitePresentationSet A) (p : {p : StandardEtalePresentation A // p ∈ s})
-    (j : Fin p.val.variableCount) :
+    (j : Fin p.1.variableCount) :
     finiteStageToCoproduct s
         (Ideal.Quotient.mk _ (MvPolynomial.X (⟨p, j⟩ : finiteStageVariables s))) =
       (Sigma.ι (finiteStageObject s) p).hom
@@ -436,10 +436,10 @@ lemma finiteStageFromCoproduct_ι {A : Type u} [CommRing A]
     (x : finiteStageObject s p) :
     finiteStageFromCoproduct s ((Sigma.ι (finiteStageObject s) p).hom x) =
       (finiteStageInclusion s p).hom x := by
-  change (CommAlgCat.Hom.hom (Sigma.desc (finiteStageInclusion s)))
+  show (CommAlgCat.Hom.hom (Sigma.desc (finiteStageInclusion s)))
       ((Sigma.ι (finiteStageObject s) p).hom x) = _
   have h := congrArg CommAlgCat.Hom.hom
-    (Sigma.ι_comp_desc (finiteStageInclusion s) p)
+    (Sigma.ι_desc (finiteStageInclusion s) p)
   exact congrArg (fun f ↦ f x) h
 
 /-- `finiteStageToCoproduct` undoes `finiteStageInclusion`: the composite is the coprojection of
@@ -450,7 +450,7 @@ lemma finiteStageToCoproduct_inclusion {A : Type u} [CommRing A]
       (Sigma.ι (finiteStageObject s) p).hom := by
   apply Ideal.Quotient.algHom_ext
   ext j
-  change finiteStageToCoproduct s
+  show finiteStageToCoproduct s
       ((finiteStageInclusion s p).hom (Ideal.Quotient.mk _ (MvPolynomial.X j))) =
     (Sigma.ι (finiteStageObject s) p).hom (Ideal.Quotient.mk _ (MvPolynomial.X j))
   rw [finiteStageInclusion_generator, finiteStageToCoproduct_generator]
@@ -462,7 +462,7 @@ lemma finiteStageCoproduct_left_id {A : Type u} [CommRing A]
   apply CommAlgCat.hom_ext
   apply Ideal.Quotient.algHom_ext
   ext ⟨p, j⟩
-  change finiteStageFromCoproduct s
+  show finiteStageFromCoproduct s
       (finiteStageToCoproduct s
         (Ideal.Quotient.mk _ (MvPolynomial.X (⟨p, j⟩ : finiteStageVariables s)))) =
     Ideal.Quotient.mk _ (MvPolynomial.X (⟨p, j⟩ : finiteStageVariables s))
@@ -474,10 +474,10 @@ lemma finiteStageCoproduct_right_id {A : Type u} [CommRing A]
     (s : finitePresentationSet A) :
     finiteStageFromCoproduct s ≫ CommAlgCat.ofHom (finiteStageToCoproduct s) = 𝟙 _ := by
   refine Sigma.hom_ext _ _ fun p ↦ ?_
-  change ((Sigma.ι (finiteStageObject s) p ≫
+  show ((Sigma.ι (finiteStageObject s) p ≫
       Sigma.desc (finiteStageInclusion s)) ≫
       CommAlgCat.ofHom (finiteStageToCoproduct s)) = _
-  rw [Sigma.ι_comp_desc]
+  rw [Sigma.ι_desc]
   exact CommAlgCat.hom_ext (finiteStageToCoproduct_inclusion s p)
 
 /-- The finite stage indexed by `s` is the coproduct in `CommAlgCat A` of the algebras presented
@@ -495,14 +495,14 @@ noncomputable def finiteStageCoproductIso {A : Type u} [CommRing A]
 lemma finiteStageAlgebra_etale {A : Type u} [CommRing A]
     (s : finitePresentationSet A) : Algebra.Etale A (finiteStageAlgebra s) :=
   etaleObject_of_iso (finiteStageCoproductIso s).symm
-    (etale_finite_coproduct A (finiteStageObject s) (fun p ↦ presentedAlgebra_etale p.val))
+    (etale_finite_coproduct A (finiteStageObject s) (fun p ↦ presentedAlgebra_etale p.1))
 
 /-- Every finite stage of `T(A)` is faithfully flat over `A`. -/
 lemma finiteStageAlgebra_faithfullyFlat {A : Type u} [CommRing A]
     (s : finitePresentationSet A) :
     (algebraMap A (finiteStageAlgebra s)).FaithfullyFlat :=
   faithfullyFlatObject_of_iso (finiteStageCoproductIso s).symm
-    (faithfullyFlat_finite_coproduct A (finiteStageObject s) (fun p ↦ p.val.faithfullyFlat))
+    (faithfullyFlat_finite_coproduct A (finiteStageObject s) (fun p ↦ p.1.faithfullyFlat))
 
 /-- The finite-stage colimit presentation of `T(A)`. -/
 noncomputable def splittingAlgebraPresentation (A : Type u) [CommRing A] :

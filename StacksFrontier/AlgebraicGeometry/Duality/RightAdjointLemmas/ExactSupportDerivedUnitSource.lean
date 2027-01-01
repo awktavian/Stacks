@@ -2,7 +2,7 @@ module
 
 public import StacksFrontier.AlgebraicGeometry.Duality.RightAdjointLemmas.ExactSupportDerivedTrace
 public import
- StacksFrontier.AlgebraicGeometry.Duality.RightAdjointLemmas.ExactSupportDerivedInternalHomBifunctor
+  StacksFrontier.AlgebraicGeometry.Duality.RightAdjointLemmas.ExactSupportDerivedInternalHomBifunctor
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.InternalHom.FromTheStructureSheaf
 
 /-!
@@ -301,6 +301,8 @@ theorem pushforward_derivedStructureSheafHomIso_exactSupport_kInjective
                     (ComplexShape.up ℤ)).counit.app I))
     hkey).trans hstep
 
+attribute [local instance_reducible] AlgebraicGeometry.SheafedSpace.sheaf
+  CategoryTheory.sheafCompose in
 /-- **The `Z`-side of the derived identity of [Stacks, Tag 0E2I] at the source `𝒪_Z[0]`.**
 
 The component formula of [Stacks, Tag 0E2I] at the class of a K-injective complex

@@ -87,7 +87,7 @@ lemma entry_ofEntries {M N : Mat_ (SingleObj A)} (c : M.ι → N.ι → A) (i : 
 lemma moduleCat_unit_hom_eq_smul (f : 𝟙_ (ModuleCat.{u} A) ⟶ 𝟙_ (ModuleCat.{u} A)) :
     f = (show A from f.hom (1 : A)) • 𝟙 _ := by
   ext
-  change f.hom (1 : A) = (f.hom (1 : A)) • (1 : A)
+  show f.hom (1 : A) = (f.hom (1 : A)) • (1 : A)
   rw [smul_eq_mul, mul_one]
 
 /-- The functor `realizeModule A` is faithful. -/
@@ -136,6 +136,20 @@ section Fibre
 
 open StacksDraft.PseudoCoherence
 
+/-- The stupid truncation `σ^{≥k}R` of a complex strictly bounded above by `c` is strictly
+bounded above by `c`. -/
+instance isStrictlyLE_stupidTrunc {C : Type*} [Category C] [Preadditive C] [HasZeroObject C]
+    (R : CochainComplex C ℤ) (c k : ℤ) [R.IsStrictlyLE c] :
+    CochainComplex.IsStrictlyLE (R.stupidTrunc (ComplexShape.embeddingUpIntGE k)) c := by
+  rw [CochainComplex.isStrictlyLE_iff]
+  intro n hn
+  by_cases hk : k ≤ n
+  · exact (R.isZero_of_isStrictlyLE c n hn).of_iso
+      (R.stupidTruncXIso (ComplexShape.embeddingUpIntGE k) (i := (n - k).toNat)
+        (by change k + ((n - k).toNat : ℤ) = n; omega))
+  · exact R.isZero_stupidTrunc_X _ n
+      ((ComplexShape.notMem_range_embeddingUpIntGE_iff k n).2 (by omega))
+
 /-- Tensoring a complex `P` strictly bounded above by `b` with the inclusion `σ^{≥k}R ⟶ R` is an
 isomorphism in every total degree `≥ b + k`. -/
 lemma isIso_mapBifunctorMap_ιStupidTrunc_f (P : CochainComplex (ModuleCat.{u} A) ℤ) (b : ℤ)
@@ -147,7 +161,7 @@ lemma isIso_mapBifunctorMap_ιStupidTrunc_f (P : CochainComplex (ModuleCat.{u} A
   by_cases hq : k ≤ q
   · have := HomologicalComplex.isIso_ιStupidTrunc_f R (ComplexShape.embeddingUpIntGE k)
       (i := (q - k).toNat) (by change k + ((q - k).toNat : ℤ) = q; omega)
-    change IsIso (((matrixAction A).map (𝟙 (P.X p))).app _ ≫
+    show IsIso (((matrixAction A).map (𝟙 (P.X p))).app _ ≫
       ((matrixAction A).obj (P.X p)).map ((R.ιStupidTrunc _).f q))
     rw [Functor.map_id, NatTrans.id_app, Category.id_comp]
     exact Functor.map_isIso _ _
@@ -207,13 +221,13 @@ theorem fibreCohomologyVanishes_of_resolution (p : Ideal A) [p.IsPrime]
   have hT : ∀ (X : ModuleCat.{u} A) (a : A),
       ((curriedTensor (ModuleCat.{u} A)).obj X).map (a • 𝟙 (𝟙_ (ModuleCat.{u} A))) =
         a • 𝟙 _ := fun X a => by
-    change X ◁ (a • 𝟙 _) = _
+    show X ◁ (a • 𝟙 _) = _
     rw [MonoidalLinear.whiskerLeft_smul, MonoidalCategory.whiskerLeft_id]
     rfl
   have hiso : IsIso (HomologicalComplex.homologyMap (HomologicalComplex.mapBifunctorMap (𝟙 P)
       (R.ιStupidTrunc (ComplexShape.embeddingUpIntGE k)) (matrixAction A)
         (ComplexShape.up ℤ)) i) :=
-    HomologicalComplex.isIso_homologyMap_of_isIso_f _ i
+    StacksDraft.StupidTruncation.isIso_homologyMap_of_isIso_f_prev_next _ i
       (isIso_mapBifunctorMap_ιStupidTrunc_f A P b R k _ (by simp; omega))
       (isIso_mapBifunctorMap_ιStupidTrunc_f A P b R k _ (by omega))
       (isIso_mapBifunctorMap_ιStupidTrunc_f A P b R k _ (by simp; omega))

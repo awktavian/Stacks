@@ -128,13 +128,13 @@ private lemma hom_apply_eq {A B : Type w} {f g : A ⟶ B} (h : f = g) (a : A) : 
 as a scheme over `S`, isomorphic to an object of the full subcategory. -/
 def HasAffineOpens (P : ObjectProperty (Over S)) : Prop :=
   ∀ (X : Over S), P X → ∀ V : X.left.affineOpens,
-    ∃ Y : Over S, P Y ∧ Nonempty (overOpen X V.val ≅ Y)
+    ∃ Y : Over S, P Y ∧ Nonempty (overOpen X V.1 ≅ Y)
 
 /-- **Condition (2) of Stacks 0EUW.** Every affine scheme of finite presentation over an affine
 open of `S` is, as a scheme over `S`, isomorphic to an object of the full subcategory. -/
 def HasFinitePresentationAffines (P : ObjectProperty (Over S)) : Prop :=
-  ∀ (U : S.affineOpens) (V : Scheme.{u}) (g : V ⟶ U.val.toScheme), IsAffine V →
-    FinitePresentation g → ∃ Y : Over S, P Y ∧ Nonempty (Over.mk (g ≫ U.val.ι) ≅ Y)
+  ∀ (U : S.affineOpens) (V : Scheme.{u}) (g : V ⟶ U.1.toScheme), IsAffine V →
+    FinitePresentation g → ∃ Y : Over S, P Y ∧ Nonempty (Over.mk (g ≫ U.1.ι) ≅ Y)
 
 /-- **Condition (a) of Stacks 0EUW**, in the reading forced by the footnote of the source.
 
@@ -193,16 +193,16 @@ affine objects of `Sch/S`; if the full subcategory satisfies condition (2), ever
 system is isomorphic to an object of the full subcategory. -/
 theorem exists_limit_of_isAffine_over_affineOpen {P : ObjectProperty (Over S)}
     (hP : HasFinitePresentationAffines P) (X : Over S) [IsAffine X.left] (U : S.affineOpens)
-    (g : X.left ⟶ U.val.toScheme) (hg : g ≫ U.val.ι = X.hom) :
+    (g : X.left ⟶ U.1.toScheme) (hg : g ≫ U.1.ι = X.hom) :
     ∃ (Λ : Type u) (_ : PartialOrder Λ) (_ : Nonempty Λ) (_ : IsDirectedOrder Λ)
       (D : Λᵒᵖ ⥤ Over S) (c : Cone D) (_ : IsLimit c) (_ : c.pt ≅ X),
       (∀ l, IsAffine (D.obj l).left) ∧
         ∀ l, ∃ Y : Over S, P Y ∧ Nonempty (D.obj l ≅ Y) := by
-  have hUaff : IsAffine U.val.toScheme := U.property
+  have hUaff : IsAffine U.1.toScheme := U.2
   obtain ⟨Λ, _, _, _, D₀, c₀, hc₀, e, b, hDaff, hbfp, hfac⟩ :=
     Stacks.AlgebraicGeometry.Tag05JXGeneral.exists_directedOrder_affine_limit_presentation g
   let t : D₀ ⟶ (Functor.const Λᵒᵖ).obj S :=
-    { app l := b.app l ≫ U.val.ι
+    { app l := b.app l ≫ U.1.ι
       naturality := by
         intro l m h
         have hb := b.naturality h
@@ -213,13 +213,13 @@ theorem exists_limit_of_isAffine_over_affineOpen {P : ObjectProperty (Over S)}
     intro l
     have h1 : e.inv ≫ g = c₀.π.app l ≫ b.app l := by
       rw [hfac l, ← Category.assoc, e.inv_hom_id, Category.id_comp]
-    change c₀.π.app l ≫ b.app l ≫ U.val.ι = e.inv ≫ X.hom
+    show c₀.π.app l ≫ b.app l ≫ U.1.ι = e.inv ≫ X.hom
     rw [← Category.assoc, ← h1, Category.assoc, hg]
   refine ⟨Λ, inferInstance, inferInstance, inferInstance, Over.lift D₀ t,
     Over.liftCone D₀ t c₀ p hp, Over.isLimitLiftCone D₀ t c₀ p hp hc₀,
     Over.isoMk e.symm rfl, hDaff, fun l => ?_⟩
   have : IsAffine (D₀.obj l) := hDaff l
-  let gl : D₀.obj l ⟶ U.val.toScheme := b.app l
+  let gl : D₀.obj l ⟶ U.1.toScheme := b.app l
   have : IsAffineHom gl := isAffineHom_of_isAffine gl
   exact hP U (D₀.obj l) gl (hDaff l) ⟨hbfp l, inferInstance, inferInstance⟩
 
@@ -247,7 +247,7 @@ theorem app_eq_of_isAffine_over_affineOpen {P : ObjectProperty (Over S)}
     (hbF : PreservesAffineLimits F) {θ θ' : F ⟶ G}
     (hagree : ∀ Y : Over S, P Y → θ.app (op Y) = θ'.app (op Y))
     (X : Over S) [IsAffine X.left] (U : S.affineOpens)
-    (g : X.left ⟶ U.val.toScheme) (hg : g ≫ U.val.ι = X.hom) :
+    (g : X.left ⟶ U.1.toScheme) (hg : g ≫ U.1.ι = X.hom) :
     θ.app (op X) = θ'.app (op X) := by
   obtain ⟨Λ, _, _, _, D, c, hc, ci, hDaff, hDmem⟩ :=
     exists_limit_of_isAffine_over_affineOpen hP X U g hg
@@ -271,27 +271,27 @@ theorem hom_ext_of_app_eq_on_subcategory {P : ObjectProperty (Over S)}
     intro X
     choose U₀ V₀ hxV gV hgV using fun x : X.left =>
       Stacks.AlgebraicGeometry.Tag05JXGeneral.exists_affine_neighborhood_lift X.hom x
-    have hcov : ⨆ x, (V₀ x).val = ⊤ :=
+    have hcov : ⨆ x, (V₀ x).1 = ⊤ :=
       eq_top_iff.mpr fun y _ => TopologicalSpace.Opens.mem_iSup.mpr ⟨y, hxV y⟩
-    have hopen : ∀ x : X.left, θ.app (op (overOpen X (V₀ x).val))
-        = θ'.app (op (overOpen X (V₀ x).val)) := by
+    have hopen : ∀ x : X.left, θ.app (op (overOpen X (V₀ x).1))
+        = θ'.app (op (overOpen X (V₀ x).1)) := by
       intro x
-      have : IsAffine (overOpen X (V₀ x).val).left := (V₀ x).property
+      have : IsAffine (overOpen X (V₀ x).1).left := (V₀ x).2
       exact app_eq_of_isAffine_over_affineOpen hP hbF hagree _ (U₀ x) (gV x) (hgV x)
     ext u
     have hcompat : ∀ x y : X.left,
-        G.map (overOpenLE X (inf_le_left : (V₀ x).val ⊓ (V₀ y).val ≤ (V₀ x).val)).op
-            (G.map (overOpenι X (V₀ x).val).op (θ.app (op X) u))
-          = G.map (overOpenLE X (inf_le_right : (V₀ x).val ⊓ (V₀ y).val ≤ (V₀ y).val)).op
-            (G.map (overOpenι X (V₀ y).val).op (θ.app (op X) u)) := by
+        G.map (overOpenLE X (inf_le_left : (V₀ x).1 ⊓ (V₀ y).1 ≤ (V₀ x).1)).op
+            (G.map (overOpenι X (V₀ x).1).op (θ.app (op X) u))
+          = G.map (overOpenLE X (inf_le_right : (V₀ x).1 ⊓ (V₀ y).1 ≤ (V₀ y).1)).op
+            (G.map (overOpenι X (V₀ y).1).op (θ.app (op X) u)) := by
       intro x y
       simp only [← Functor.map_comp_apply, ← op_comp, overOpenLE_comp_overOpenι]
-    obtain ⟨w, -, huniq⟩ := haG X X.left (fun x => (V₀ x).val) hcov
-      (fun x => G.map (overOpenι X (V₀ x).val).op (θ.app (op X) u)) hcompat
+    obtain ⟨w, -, huniq⟩ := haG X X.left (fun x => (V₀ x).1) hcov
+      (fun x => G.map (overOpenι X (V₀ x).1).op (θ.app (op X) u)) hcompat
     refine (huniq (θ.app (op X) u) fun x => rfl).trans
       ((huniq (θ'.app (op X) u) fun x => ?_)).symm
-    have hnat : θ'.app (op X) ≫ G.map (overOpenι X (V₀ x).val).op
-        = θ.app (op X) ≫ G.map (overOpenι X (V₀ x).val).op := by
+    have hnat : θ'.app (op X) ≫ G.map (overOpenι X (V₀ x).1).op
+        = θ.app (op X) ≫ G.map (overOpenι X (V₀ x).1).op := by
       rw [← θ.naturality, ← θ'.naturality, hopen x]
     simpa using hom_apply_eq hnat u
   exact NatTrans.ext (funext fun Z => key Z.unop)

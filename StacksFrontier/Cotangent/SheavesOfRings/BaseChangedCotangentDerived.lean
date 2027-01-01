@@ -5,7 +5,7 @@ public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.FlatCoverOfSize
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.FlatSheafification
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.KFlat.BoundedAboveFlatComplexes
 public import
-StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedPushforward.PullbackInvertsQuasiIsoOfToposHom
+  StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedPushforward.PullbackInvertsQuasiIsoOfToposHom
 public import StacksFrontier.CategoryTheory.Sites.Modules.CoefficientMorphismModules
 public import StacksFrontier.Cotangent.BaseChangeQuasiIso
 public import StacksFrontier.Cotangent.CotangentDerivedTensorModule
@@ -82,12 +82,8 @@ Tag 08SX the degree-`j` term of `L_{B/A}` is the sheafification of the presheaf
 sections is flat (Tag 03ES) and the sheafification of a flat presheaf of modules is flat
 (Tag 03ET). -/
 theorem isFlat_cotangentComplex_X' (j : ℤ) :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     AlgebraicGeometry.SheafOfModules.IsFlat.{v, u, max u v w, max u v w} (O := B)
       ((cotangentComplex.{u, v, w} J f).X j) := by
-  have := hasSheafifyAddCommGrpCat.{u, v, w} J
-  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   have hpre : AlgebraicGeometry.SheafOfModules.PresheafOfModules.IsFlat
       (sectionwiseCotangentTerm.{u, v, w} J f j) :=
     AlgebraicGeometry.SheafOfModules.PresheafOfModules.isFlat_of_objectwise_flat _
@@ -110,13 +106,9 @@ instance isStrictlyLE_cotangentComplex' : (cotangentComplex.{u, v, w} J f).IsStr
 /-- **The cotangent complex is K-flat with flat terms**: it is bounded above with flat terms
 (Tag 06YQ), so the derived pullback of Tag 06YY is computed on it degreewise. -/
 theorem isKFlat_cotangentComplex' :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     Stacks.Cohomology.DerivedPullbackPushforwardAdjunction.IsKFlat
-      (Y := ({ C := C, J := J, O := B } : AlgebraicGeometry.RingedSite.{u, v, max u v w}))
+      (Y := ({ C := C, J := J, O := B } : AlgebraicGeometry.RingedTopos.{v, u, max u v w}))
       ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj (cotangentComplex.{u, v, w} J f)) :=
-  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   ⟨Stacks.SheafOfModules.kFlat_of_boundedAbove_of_flat B _ ⟨0, isStrictlyLE_cotangentComplex' J f⟩
       (isFlat_cotangentComplex_X' J f),
     isFlat_cotangentComplex_X' J f⟩
@@ -130,38 +122,24 @@ variable {A B D : Sheaf J CommRingCat.{max u v w}} (g : A ⟶ B) (h : B ⟶ D)
 open AlgebraicGeometry.RingedToposHom
 
 /-- The pullback of sheaves of modules along the change of coefficient rings `h` is additive. -/
-theorem additive_pullbackModules_coefficientMorphism :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
+instance additive_pullbackModules_coefficientMorphism :
     (coefficientMorphism.{max u v w} J h).toModulesHom.pullbackModules.Additive :=
-  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   pullbackModules_additive (coefficientMorphism.{max u v w} J h)
-
-attribute [local instance] CategoryTheory.Sheaf.additive_pullbackModules_coefficientMorphism
 
 /-- The pullback of sheaves of modules along the change of coefficient rings `h : B ⟶ D` is the
 extension of scalars `- ⊗_B D` of the tower. -/
 abbrev towerPullbackModulesIso :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     (coefficientMorphism.{max u v w} J h).toModulesHom.pullbackModules ≅
       towerExtendScalars.{u, v, w} J h :=
-  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   pullbackModulesCoefficientMorphismIso J h
 
 /-- The degreewise pullback of `L_{B/A}` along the change of coefficient rings `h : B ⟶ D` is
 the complex `L_{B/A} ⊗_B D` of the first vertex of the triangle of Tag 08SZ: degreewise
 pullback is degreewise extension of scalars. -/
 def baseChangedCotangentComplexPullbackIso :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     (((coefficientMorphism.{max u v w} J h).toModulesHom.pullbackModules).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj (cotangentComplex.{u, v, w} J g) ≅
       baseChangedCotangentComplex.{u, v, w} J g h :=
-  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   (HomologicalComplex.mapHomologicalComplexExtendIso
       ((coefficientMorphism.{max u v w} J h).toModulesHom.pullbackModules)
       ((AlgebraicTopology.alternatingFaceMapComplex _).obj
@@ -177,33 +155,22 @@ def baseChangedCotangentComplexPullbackIso :
 
 attribute [local instance 10000] HasDerivedCategory.standard
 /-- The derived pullback along the change of coefficient rings `h` exists. -/
-theorem hasLeftDerivedFunctor_pullbackOnHomotopy_coefficientMorphism :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
+instance hasLeftDerivedFunctor_pullbackOnHomotopy_coefficientMorphism :
     (Stacks.Cohomology.DerivedPullbackOfToposHom.pullbackOnHomotopy
       (coefficientMorphism.{max u v w} J h)).HasLeftDerivedFunctor
         (Stacks.Cohomology.DerivedPullbackOfToposHom.quasiIsoTarget
-          (Y := ({ C := C, J := J, O := B } : AlgebraicGeometry.RingedSite.{u, v, max u v w}))) :=
-  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
+          (Y := ({ C := C, J := J, O := B } : AlgebraicGeometry.RingedTopos.{v, u, max u v w}))) :=
   Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
     (coefficientMorphism.{max u v w} J h)
-
-attribute [local instance]
-  CategoryTheory.Sheaf.hasLeftDerivedFunctor_pullbackOnHomotopy_coefficientMorphism
 
 /-- **The derived base change** `- ⊗^L_B D : D(B) ⥤ D(D)` along a homomorphism `h : B ⟶ D` of
 sheaves of rings: the derived pullback of Tag 06YY along the change of coefficient rings that
 `h` presents. -/
 abbrev towerDerivedBaseChange :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     DerivedCategory (targetModules.{u, v, w} J B) ⥤ DerivedCategory (targetModules.{u, v, w} J D) :=
-  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   Stacks.Cohomology.DerivedPullbackOfToposHom.derivedPullback
-    (X := ({ C := C, J := J, O := D } : AlgebraicGeometry.RingedSite.{u, v, max u v w}))
-    (Y := ({ C := C, J := J, O := B } : AlgebraicGeometry.RingedSite.{u, v, max u v w}))
+    (X := ({ C := C, J := J, O := D } : AlgebraicGeometry.RingedTopos.{v, u, max u v w}))
+    (Y := ({ C := C, J := J, O := B } : AlgebraicGeometry.RingedTopos.{v, u, max u v w}))
     (coefficientMorphism.{max u v w} J h)
 
 /-- **The first vertex of the triangle of Tag 08SZ is `L_{B/A} ⊗^L_B D`.** The complex
@@ -215,21 +182,17 @@ the change of coefficient rings is extension of scalars. -/
 the cotangent complex, is the class of its degreewise base change, the first vertex of the
 triangle of `CategoryTheory.Sheaf.exists_distTriang_towerCotangent`; on any site"]
 def baseChangedCotangentComplexDerivedIso :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     (towerDerivedBaseChange.{u, v, w} J h).obj
         (DerivedCategory.Q.obj (cotangentComplex.{u, v, w} J g)) ≅
       DerivedCategory.Q.obj (baseChangedCotangentComplex.{u, v, w} J g h) :=
-  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   have := Stacks.Cohomology.DerivedPullbackOfToposHom.isIso_derivedPullbackComparison_app
     (coefficientMorphism.{max u v w} J h)
     (Stacks.Cohomology.DerivedPullbackPushforwardAdjunction.IsKFlat
-      (Y := ({ C := C, J := J, O := B } : AlgebraicGeometry.RingedSite.{u, v, max u v w})))
+      (Y := ({ C := C, J := J, O := B } : AlgebraicGeometry.RingedTopos.{v, u, max u v w})))
     (fun N ↦ by
       obtain ⟨K, hK, t, ht⟩ :=
         Stacks.Cohomology.DerivedPullbackPushforwardAdjunction.hasResolutions_isKFlat
-          (Y := ({ C := C, J := J, O := B } : AlgebraicGeometry.RingedSite.{u, v, max u v w})) N
+          (Y := ({ C := C, J := J, O := B } : AlgebraicGeometry.RingedTopos.{v, u, max u v w})) N
       exact ⟨K, hK, t, ht⟩)
     (Stacks.Cohomology.DerivedPullbackOfToposHom.pullbackInvertsQuasiIso_isKFlat
       (coefficientMorphism.{max u v w} J h))

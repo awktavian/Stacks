@@ -49,7 +49,7 @@ universe u r
 
 namespace AlgebraicGeometry
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] {x x' : GeometricPoint X.obj}
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] {x x' : GeometricPoint X.1}
   (Λ : Type r) [Ring Λ] [Finite Λ]
 
 /-- **Tag 0DV5 (3) at two base points**: the equivalence for finite type locally constant
@@ -63,16 +63,16 @@ public def finiteTypeLocallyConstantModuleSheafEquivalenceBasePointIso
   scalarActionTransportSquare Λ
     ((finiteTypeLocallyConstantModuleSheafBridge B X Λ).symm.trans
       (finiteLocallyConstantModuleSheafScalarActionEquivalence
-        (SmallEtale.topology B X.obj X.property) Λ))
+        (SmallEtale.topology B X.1 X.2) Λ))
     ((finiteTypeLocallyConstantModuleSheafBridge B X Λ).symm.trans
       (finiteLocallyConstantModuleSheafScalarActionEquivalence
-        (SmallEtale.topology B X.obj X.property) Λ))
-    (finiteTypeContinuousModuleScalarActionEquivalence Λ (EtaleFundamentalGroup X.obj x)).symm
-    (finiteTypeContinuousModuleScalarActionEquivalence Λ (EtaleFundamentalGroup X.obj x')).symm
+        (SmallEtale.topology B X.1 X.2) Λ))
+    (finiteTypeContinuousModuleScalarActionEquivalence Λ (EtaleFundamentalGroup X.1 x)).symm
+    (finiteTypeContinuousModuleScalarActionEquivalence Λ (EtaleFundamentalGroup X.1 x')).symm
     (P := 𝟭 _) (Pm := 𝟭 _) (Iso.refl _)
     (Equivalence.conjugateSquare
-      (finiteTypeContinuousModuleScalarActionEquivalence Λ (EtaleFundamentalGroup X.obj x))
-      (finiteTypeContinuousModuleScalarActionEquivalence Λ (EtaleFundamentalGroup X.obj x'))
+      (finiteTypeContinuousModuleScalarActionEquivalence Λ (EtaleFundamentalGroup X.1 x))
+      (finiteTypeContinuousModuleScalarActionEquivalence Λ (EtaleFundamentalGroup X.1 x'))
       (eqToIso (finiteTypeContinuousModuleToScalarAction_res Λ
         (etaleFundamentalGroupBasePointHom t)))).symm
     (Stacks.EtaleCohomology.finiteLocallyConstantAbelianSheafEquivalenceBasePointIso B X t)
@@ -83,14 +83,14 @@ namespace Stacks.EtaleCohomology
 
 attribute [local instance] moduleCat_hasLimitsOfSize
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] {x x' : GeometricPoint X.obj}
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] {x x' : GeometricPoint X.1}
   (Λ : Type) [CommRing Λ] [Finite Λ]
 
 /-- **The lisse sheaf `ℱ_P` at `x̄` is the lisse sheaf of `P|_{φ_t}` at `x̄'`**, for an isomorphism
 `t : F_x̄ ≅ F_x̄'` of geometric fibre functors. -/
 theorem nonempty_lisseEtaleSheaf_basePoint_iso
     (t : finiteEtaleFiberFunctor x ≅ finiteEtaleFiberFunctor x')
-    (P : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x)) :
+    (P : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x)) :
     Nonempty ((lisseEtaleSheaf B X x Λ).obj P ≅
       (lisseEtaleSheaf B X x' Λ).obj
         ((finiteTypeContinuousModuleRes.{0, u + 1, u + 1} Λ
@@ -102,7 +102,7 @@ theorem nonempty_lisseEtaleSheaf_basePoint_iso
   let G := EX.inverse.obj P
   let β : EY.functor.obj G ≅ R.obj P := (α.app G).symm ≪≫ R.mapIso (EX.counitIso.app P)
   let γ : G ≅ EY.inverse.obj (R.obj P) := EY.unitIso.app G ≪≫ EY.inverse.mapIso β
-  exact ⟨(SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} Λ)).functor.mapIso
+  exact ⟨(SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{u + 1} Λ)).functor.mapIso
     ((ObjectProperty.ι _).mapIso γ)⟩
 
 end Stacks.EtaleCohomology
@@ -124,7 +124,7 @@ theorem nonempty_artinSchreierLevelSheaf_basePoint_iso (x x' : GeometricPoint (S
     (p' : (finiteEtaleFiberFunctor x').obj (cover k A g)) :
     Nonempty (artinSchreierLevelSheaf k A g Λ ψ B hX x p ≅
       artinSchreierLevelSheaf k A g Λ ψ B hX x' p') := by
-  have : ConnectedSpace (specObject A B hX).obj := inferInstanceAs (ConnectedSpace (Spec (.of A)))
+  have : ConnectedSpace (specObject A B hX).1 := inferInstanceAs (ConnectedSpace (Spec (.of A)))
   obtain ⟨t⟩ := nonempty_finiteEtaleFiberFunctorIso_of_connectedSpace (Spec (.of A)) x x'
   obtain ⟨e⟩ := nonempty_lisseEtaleSheaf_basePoint_iso B (specObject A B hX) Λ t
     (characterContinuousModule Λ (artinSchreierCharacter k A g ψ x p)
@@ -135,7 +135,7 @@ theorem nonempty_artinSchreierLevelSheaf_basePoint_iso (x x' : GeometricPoint (S
   have h := (torsorCover k A g).character_etaleFundamentalGroupMulEquiv t p p'
     (etaleFundamentalGroupBasePointHom t σ)
   rw [etaleFundamentalGroupMulEquiv_basePointHom] at h
-  change ((artinSchreierCharacter k A g ψ x p (etaleFundamentalGroupBasePointHom t σ) : Λˣ) : Λ) •
+  show ((artinSchreierCharacter k A g ψ x p (etaleFundamentalGroupBasePointHom t σ) : Λˣ) : Λ) •
       v = ((artinSchreierCharacter k A g ψ x' p' σ : Λˣ) : Λ) • v
   rw [artinSchreierCharacter_apply, artinSchreierCharacter_apply, h]
 

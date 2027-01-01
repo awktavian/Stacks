@@ -72,7 +72,7 @@ images, whose values are not computable — it is a mate.  Three steps remove it
 `AlgebraicGeometry.Space.fullyFaithfulForgetCommRingSheaf` is the full faithfulness of forgetting
 *commutativity*, so the arguments of
 `StacksFrontier.AlgebraicGeometry.Spaces.Thickenings.StructureSharpRestrictEqInverseImage` descend
-only as far as sheaves of rings.  But `AlgebraicGeometry.RingedSite.forgetRing` — which is
+only as far as sheaves of rings.  But `AlgebraicGeometry.RingedTopos.forgetRing` — which is
 `CategoryTheory.sheafCompose _ (CategoryTheory.forget CommRingCat)` — is faithful by instance
 resolution, and all three factors of the equation have their underlying maps of sheaves of sets
 named: the base map by definition
@@ -139,7 +139,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X' Y' Bb : AlgebraicSpaces B S hS} {G : Subfunctor X'.obj}
+  {X' Y' Bb : AlgebraicSpaces B S hS} {G : Subfunctor X'.1}
   (hG : IsThickening B S hS X' G) (a' b' : X' ⟶ Y')
   (h : IsThickening.inclusion B S hS hG ≫ a' = IsThickening.inclusion B S hS hG ≫ b')
 
@@ -310,20 +310,20 @@ theorem liftPairBaseMap_comp_structureSharpInverseImage (q : Y' ⟶ Bb)
 `AlgebraicGeometry.Space.liftPairDerivationSecond` consumes.  The forgetful functor is applied to
 the whole equation. -/
 theorem liftPairBaseMap_comp_liftPairSecondSharp (q : Y' ⟶ Bb) (hq : a' ≫ q = b' ≫ q) :
-    (sheafCompose (SmallEtale.topology B S hS X'.obj)
+    (sheafCompose (SmallEtale.topology B S hS X'.1)
           (forget₂ CommRingCat.{u} RingCat.{u})).map (liftPairBaseMap B S hS b' q) ≫
         liftPairSecondSharp B S hS b' =
-      (sheafCompose (SmallEtale.topology B S hS X'.obj)
+      (sheafCompose (SmallEtale.topology B S hS X'.1)
           (forget₂ CommRingCat.{u} RingCat.{u})).map (liftPairBaseMap B S hS b' q) ≫
-        (sheafCompose (SmallEtale.topology B S hS X'.obj)
+        (sheafCompose (SmallEtale.topology B S hS X'.1)
             (forget₂ CommRingCat.{u} RingCat.{u})).map
           (inverseImageStructureSharpOfRestrictEq B S hS hG a' b' h) :=
-  (((sheafCompose (SmallEtale.topology B S hS X'.obj)
+  (((sheafCompose (SmallEtale.topology B S hS X'.1)
         (forget₂ CommRingCat.{u} RingCat.{u})).map_comp _ _).symm.trans
-    (congrArg (sheafCompose (SmallEtale.topology B S hS X'.obj)
+    (congrArg (sheafCompose (SmallEtale.topology B S hS X'.1)
         (forget₂ CommRingCat.{u} RingCat.{u})).map
       (liftPairBaseMap_comp_structureSharpInverseImage B S hS hG a' b' h q hq))).trans
-    ((sheafCompose (SmallEtale.topology B S hS X'.obj)
+    ((sheafCompose (SmallEtale.topology B S hS X'.1)
       (forget₂ CommRingCat.{u} RingCat.{u})).map_comp _ _)
 
 /-! ### The difference of two lifts over a base, unconditionally -/
@@ -333,8 +333,8 @@ discharged: the only hypotheses are that `G ⊂ X'` is a first-order thickening,
 morphisms agree on its closed subspace and that they are morphisms over `Bb`. -/
 def liftPairDerivationSecondOfCompEq (q : Y' ⟶ Bb)
     (hZ : IsFirstOrderThickening B S hS X' G) (hq : a' ≫ q = b' ≫ q) :
-    PresheafOfModulesOfCommRing.Derivation' (liftDifferenceCoefficients B S hS ⟨G, hG.1⟩
-      (liftPairSecondSharp B S hS b')) (liftPairBaseMap B S hS b' q).hom :=
+    (liftDifferenceCoefficients B S hS ⟨G, hG.1⟩
+      (liftPairSecondSharp B S hS b')).Derivation' (liftPairBaseMap B S hS b' q).hom :=
   liftPairDerivationSecond B S hS hG a' b' h q hZ
     (liftPairBaseMap_comp_liftPairSecondSharp B S hS hG a' b' h q hq)
 

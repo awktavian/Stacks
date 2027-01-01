@@ -31,8 +31,6 @@ pullbacks of the `ι₀ v` as square-zero functions; and a module on `X_{T₁}` 
   `AlgebraicGeometry.Space.retractionCopowerExtension`.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.moduleChartSections
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -75,33 +73,33 @@ theorem relativeMap_comp_relativeMap_eq_id : D.relativeMap β ≫ D.relativeMap 
   rw [← baseChangeMap_comp, hβπ, baseChangeMap_id]
 
 /-- The morphism of the site from a chart of `X_T` to `T`. -/
-def chartToTest (T : SchemesOver D.Y) (U : SmallEtale B S hS (D.space T).obj) :
-    U.obj.left ⟶ T.left :=
+def chartToTest (T : SchemesOver D.Y) (U : SmallEtale B S hS (D.space T).1) :
+    U.1.left ⟶ T.left :=
   (identityTargetChartDiagram B S hS (D.projection T) U).g
 
 /-- Under the Yoneda embedding, `chartToTest T U` is the structure map of the chart `U` followed
 by the projection `X_T ⟶ T`. -/
-theorem yoneda_map_chartToTest (T : SchemesOver D.Y) (U : SmallEtale B S hS (D.space T).obj) :
-    yoneda.map (D.chartToTest T U) = U.obj.hom ≫ (D.projection T).hom :=
+theorem yoneda_map_chartToTest (T : SchemesOver D.Y) (U : SmallEtale B S hS (D.space T).1) :
+    yoneda.map (D.chartToTest T U) = U.1.hom ≫ (D.projection T).hom :=
   yoneda_map_identityTargetChartDiagram_g B S hS (D.projection T) U
 
 /-- The morphism of the site from a base-changed chart of `X_{T₁}` to `T₁`, typed at the
 representable pullback. -/
-def splitChartToTest (U : SmallEtale B S hS (D.space T₀).obj) :
-    (D.splitRep π).pullback U.obj.hom ⟶ T₁.left :=
+def splitChartToTest (U : SmallEtale B S hS (D.space T₀).1) :
+    (D.splitRep π).pullback U.1.hom ⟶ T₁.left :=
   D.chartToTest T₁ ((smallBaseChange B S hS (D.relativeMap π) (D.splitRep π)).obj U)
 
 /-- Under the Yoneda embedding, `splitChartToTest π U` is the first projection of the pullback
 followed by the projection `X_{T₁} ⟶ T₁`. -/
-theorem yoneda_map_splitChartToTest (U : SmallEtale B S hS (D.space T₀).obj) :
-    yoneda.map (D.splitChartToTest π U) = (D.splitRep π).fst U.obj.hom ≫ (D.projection T₁).hom :=
+theorem yoneda_map_splitChartToTest (U : SmallEtale B S hS (D.space T₀).1) :
+    yoneda.map (D.splitChartToTest π U) = (D.splitRep π).fst U.1.hom ≫ (D.projection T₁).hom :=
   D.yoneda_map_chartToTest T₁ _
 
 /-- The base-changed chart of `X_{T₁}` is the fibre product of the chart of `X_{T₀}` with `T₁`
 over `T₀`, as schemes. -/
-theorem isPullback_splitChart (U : SmallEtale B S hS (D.space T₀).obj) :
+theorem isPullback_splitChart (U : SmallEtale B S hS (D.space T₀).1) :
     IsPullback
-      ((BigFppfOver.toScheme B S hS).map ((D.splitRep π).snd U.obj.hom))
+      ((BigFppfOver.toScheme B S hS).map ((D.splitRep π).snd U.1.hom))
       ((BigFppfOver.toScheme B S hS).map (D.splitChartToTest π U))
       ((BigFppfOver.toScheme B S hS).map (D.chartToTest T₀ U))
       ((BigFppfOver.toScheme B S hS).map π.left) :=
@@ -109,7 +107,7 @@ theorem isPullback_splitChart (U : SmallEtale B S hS (D.space T₀).obj) :
 
 /-- The chart map `U ⟶ U ×_{X_{T₀}} X_{T₁}` of the section, followed by the map to `T₁`, is the
 map to `T₀` followed by `β`. -/
-theorem retractionChartMap_comp_chartToTest (U : SmallEtale B S hS (D.space T₀).obj) :
+theorem retractionChartMap_comp_chartToTest (U : SmallEtale B S hS (D.space T₀).1) :
     retractionChartMap B S hS (D.relativeMap π) (D.splitRep π) (D.relativeMap β)
         (D.relativeMap_comp_relativeMap_eq_id π β hβπ) U ≫ D.splitChartToTest π U =
     D.chartToTest T₀ U ≫ β.left := by
@@ -121,7 +119,7 @@ theorem retractionChartMap_comp_chartToTest (U : SmallEtale B S hS (D.space T₀
   have hfst := retractionChartMap_fst B S hS (D.relativeMap π) (D.splitRep π) (D.relativeMap β)
     (D.relativeMap_comp_relativeMap_eq_id π β hβπ) U
   exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ (D.projection T₁).hom) hfst).trans
-    ((Category.assoc _ _ _).trans ((congrArg (U.obj.hom ≫ ·) hcomp).trans
+    ((Category.assoc _ _ _).trans ((congrArg (U.1.hom ≫ ·) hcomp).trans
       (Category.assoc _ _ _).symm)))
 
 variable {k : Type u} [Field k] (M : FGModuleCat.{u} k)
@@ -129,38 +127,38 @@ variable {k : Type u} [Field k] (M : FGModuleCat.{u} k)
 
 /-- The scalars of `X_{T₀}`: the pullbacks of `ε`. -/
 abbrev splitScalars₀ : k →+* Stacks.Cohomology.SiteModules.GlobalSectionRing
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS (D.space T₀).obj
-      (D.space T₀).property).O) :=
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS (D.space T₀).1
+      (D.space T₀).2).O) :=
   (pullbackToGlobalFunctions B S hS (D.space T₀) T₀.left (D.projection T₀)).comp ε
 
 /-- The scalars of `X_{T₁}`: the pullbacks of `ε` along `π`. -/
 abbrev splitScalars₁ : k →+* Stacks.Cohomology.SiteModules.GlobalSectionRing
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS (D.space T₁).obj
-      (D.space T₁).property).O) :=
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS (D.space T₁).1
+      (D.space T₁).2).O) :=
   (pullbackToGlobalFunctions B S hS (D.space T₁) T₁.left (D.projection T₁)).comp
     ((siteΓ π.left).hom.comp ε)
 
 /-- The square-zero functions on `X_{T₁}`: the pullbacks of the `ι₀ v`. -/
 abbrev splitFunctions : ↥M →+ Stacks.Cohomology.SiteModules.GlobalSectionRing
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS (D.space T₁).obj
-      (D.space T₁).property).O) :=
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS (D.space T₁).1
+      (D.space T₁).2).O) :=
   (pullbackToGlobalFunctions B S hS (D.space T₁) T₁.left (D.projection T₁)).toAddMonoidHom.comp ι₀
 
 /-- The section of `splitFunctions M ι₀ v` on a chart `U` of `X_{T₁}` is the pullback of `ι₀ v`
 along `chartToTest T₁ U`. -/
-theorem splitFunctions_app (v : ↥M) (U : SmallEtale B S hS (D.space T₁).obj) :
-    (D.splitFunctions M ι₀ v).val (op U) = (siteΓ (D.chartToTest T₁ U)).hom (ι₀ v) := rfl
+theorem splitFunctions_app (v : ↥M) (U : SmallEtale B S hS (D.space T₁).1) :
+    (D.splitFunctions M ι₀ v).1 (op U) = (siteΓ (D.chartToTest T₁ U)).hom (ι₀ v) := rfl
 
 /-- The section on a chart `U` of `X_T` of the pullback of a function `x` on `T` is the pullback
 of `x` along `chartToTest T U`. -/
 theorem pullbackToGlobalFunctions_app (T : SchemesOver D.Y) (x : D.testRing T)
-    (U : SmallEtale B S hS (D.space T).obj) :
-    (pullbackToGlobalFunctions B S hS (D.space T) T.left (D.projection T) x).val (op U) =
+    (U : SmallEtale B S hS (D.space T).1) :
+    (pullbackToGlobalFunctions B S hS (D.space T) T.left (D.projection T) x).1 (op U) =
       (siteΓ (D.chartToTest T U)).hom x := rfl
 
 /-- Restriction along the chart map of the section of the pullback of a function on `T₁` is the
 pullback along `β` of that function, pulled back to the chart. -/
-theorem chartDiagramRestrict_retraction_siteΓ (U : SmallEtale B S hS (D.space T₀).obj)
+theorem chartDiagramRestrict_retraction_siteΓ (U : SmallEtale B S hS (D.space T₀).1)
     (x : D.testRing T₁) :
     chartDiagramRestrict B S hS (D.relativeMap β)
         (retractionChartDiagram B S hS (D.relativeMap π) (D.splitRep π) (D.relativeMap β)
@@ -176,12 +174,12 @@ variable (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀.left))
 
 include hT₀ hT₁ in
 /-- The base-changed charts of affine charts are affine. -/
-theorem isAffine_splitChart (U : SmallEtale B S hS (D.space T₀).obj)
-    (hU : IsAffine ((SmallEtale.toOver B S hS (D.space T₀).obj ⋙ BigFppfOver.toScheme B S hS).obj
+theorem isAffine_splitChart (U : SmallEtale B S hS (D.space T₀).1)
+    (hU : IsAffine ((SmallEtale.toOver B S hS (D.space T₀).1 ⋙ BigFppfOver.toScheme B S hS).obj
       U)) :
-    IsAffine ((SmallEtale.toOver B S hS (D.space T₁).obj ⋙ BigFppfOver.toScheme B S hS).obj
+    IsAffine ((SmallEtale.toOver B S hS (D.space T₁).1 ⋙ BigFppfOver.toScheme B S hS).obj
       ((smallBaseChange B S hS (D.relativeMap π) (D.splitRep π)).obj U)) := by
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left) := hU
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left) := hU
   have := hT₁
   have := hT₀
   exact IsAffine.of_isPullback (D.isPullback_splitChart π U)
@@ -194,15 +192,15 @@ variable (h₁ : ∀ v, (siteΓ β.left).hom (ι₀ v) = 0)
 include hT₀ hT₁ h₂ in
 /-- **The ideal of the special fibre on a base-changed affine chart** is generated by the
 pullbacks of the `ι₀ v`. -/
-theorem ker_chartDiagramRestrict_split (U : SmallEtale B S hS (D.space T₀).obj)
-    (hU : IsAffine ((SmallEtale.toOver B S hS (D.space T₀).obj ⋙ BigFppfOver.toScheme B S hS).obj
+theorem ker_chartDiagramRestrict_split (U : SmallEtale B S hS (D.space T₀).1)
+    (hU : IsAffine ((SmallEtale.toOver B S hS (D.space T₀).1 ⋙ BigFppfOver.toScheme B S hS).obj
       U)) :
     RingHom.ker (chartDiagramRestrict B S hS (D.relativeMap β)
         (retractionChartDiagram B S hS (D.relativeMap π) (D.splitRep π) (D.relativeMap β)
           (D.relativeMap_comp_relativeMap_eq_id π β hβπ) U)) =
-      Ideal.span (Set.range fun v : ↥M => (D.splitFunctions M ι₀ v).val
+      Ideal.span (Set.range fun v : ↥M => (D.splitFunctions M ι₀ v).1
         (op ((smallBaseChange B S hS (D.relativeMap π) (D.splitRep π)).obj U))) := by
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left) := hU
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left) := hU
   have := hT₁
   have := hT₀
   have hpo := isPushout_appTop_of_isPullback (D.isPullback_splitChart π U)
@@ -210,7 +208,7 @@ theorem ker_chartDiagramRestrict_split (U : SmallEtale B S hS (D.space T₀).obj
     rw [← siteΓ_comp, show β.left ≫ π.left = 𝟙 _ from congrArg CommaMorphism.left hβπ, siteΓ_id]
   let ρ := retractionChartMap B S hS (D.relativeMap π) (D.splitRep π) (D.relativeMap β)
     (D.relativeMap_comp_relativeMap_eq_id π β hβπ) U
-  have hgl : siteΓ ((D.splitRep π).snd U.obj.hom) ≫ siteΓ ρ = 𝟙 _ := by
+  have hgl : siteΓ ((D.splitRep π).snd U.1.hom) ≫ siteΓ ρ = 𝟙 _ := by
     rw [← siteΓ_comp, retractionChartMap_snd, siteΓ_id]
   have hgr : siteΓ (D.splitChartToTest π U) ≫ siteΓ ρ =
       siteΓ β.left ≫ siteΓ (D.chartToTest T₀ U) := by
@@ -226,7 +224,7 @@ theorem ker_chartDiagramRestrict_split (U : SmallEtale B S hS (D.space T₀).obj
   · rintro ⟨v, rfl⟩
     exact ⟨ι₀ v, ⟨v, rfl⟩, rfl⟩
 
-include hT₀ hT₁ h₂ h₃ h₄ in
+include hT₀ hT₁ h₁ h₂ h₃ h₄ in
 /-- **`X_{T₁}` is a split square-zero thickening of `X_{T₀}`.** -/
 theorem isSplitThickeningBy :
     IsSplitThickeningBy B S hS (D.relativeMap π) (D.splitRep π) (D.relativeMap β)
@@ -238,11 +236,11 @@ theorem isSplitThickeningBy :
     chartDiagramRestrict_retractionChartDiagram_smallBaseChangeSharp B S hS _ _ _ _ U a⟩
   ker_eq U hU := D.ker_chartDiagramRestrict_split π β hβπ M ι₀ hT₀ hT₁ h₂ U hU
   mul_eq_zero v w := by
-    change pullbackToGlobalFunctions B S hS (D.space T₁) T₁.left (D.projection T₁) (ι₀ v) *
+    show pullbackToGlobalFunctions B S hS (D.space T₁) T₁.left (D.projection T₁) (ι₀ v) *
       pullbackToGlobalFunctions B S hS (D.space T₁) T₁.left (D.projection T₁) (ι₀ w) = 0
     rw [← map_mul, h₃, map_zero]
   map_smul c v := by
-    change pullbackToGlobalFunctions B S hS (D.space T₁) T₁.left (D.projection T₁) (ι₀ (c • v)) =
+    show pullbackToGlobalFunctions B S hS (D.space T₁) T₁.left (D.projection T₁) (ι₀ (c • v)) =
       pullbackToGlobalFunctions B S hS (D.space T₁) T₁.left (D.projection T₁)
         ((siteΓ π.left).hom (ε c)) *
       pullbackToGlobalFunctions B S hS (D.space T₁) T₁.left (D.projection T₁) (ι₀ v)
@@ -263,21 +261,21 @@ variable (ρ' : D.testRing T₁ →+* k) (hinj : Function.Injective ι₀)
 include hT₀ hT₁ hinj hmul hker in
 /-- **A module on `X_{T₁}` flat over `T₁` satisfies the flatness hypothesis of
 `AlgebraicGeometry.Space.retractionCopowerExtension`.** -/
-theorem splitFlat_of_isFlatOver (F : Modules.{u, u} B S hS (D.space T₁).obj (D.space T₁).property)
+theorem splitFlat_of_isFlatOver (F : Modules.{u, u} B S hS (D.space T₁).1 (D.space T₁).2)
     (hF : F.IsQuasicoherentOnSite)
-    (hflat : IsFlatOver B S hS (D.space T₁).property (D.projection T₁).hom F)
-    (U : SmallEtale B S hS (D.space T₀).obj)
-    (hU : IsAffine ((SmallEtale.toOver B S hS (D.space T₀).obj ⋙ BigFppfOver.toScheme B S hS).obj
+    (hflat : IsFlatOver B S hS (D.space T₁).2 (D.projection T₁).hom F)
+    (U : SmallEtale B S hS (D.space T₀).1)
+    (hU : IsAffine ((SmallEtale.toOver B S hS (D.space T₀).1 ⋙ BigFppfOver.toScheme B S hS).obj
       U))
     (n : Fin (Module.finrank k M) → F.val.obj (op (retractionChartDiagram B S hS (D.relativeMap π)
       (D.splitRep π) (D.relativeMap β) (D.relativeMap_comp_relativeMap_eq_id π β hβπ) U).V))
-    (hn : ∑ j, (D.splitFunctions M ι₀ (Deformation.ModuleDeformation.stdBasis M j)).val
+    (hn : ∑ j, (D.splitFunctions M ι₀ (Deformation.ModuleDeformation.stdBasis M j)).1
         (op (retractionChartDiagram B S hS (D.relativeMap π) (D.splitRep π) (D.relativeMap β)
           (D.relativeMap_comp_relativeMap_eq_id π β hβπ) U).V) • n j = 0) (j : Fin _) :
     n j ∈ (RingHom.ker (chartDiagramRestrict B S hS (D.relativeMap β)
         (retractionChartDiagram B S hS (D.relativeMap π) (D.splitRep π) (D.relativeMap β)
           (D.relativeMap_comp_relativeMap_eq_id π β hβπ) U))) •
-      (⊤ : Submodule (chartRing B S hS (D.space T₁).obj (D.space T₁).property
+      (⊤ : Submodule (chartRing B S hS (D.space T₁).1 (D.space T₁).2
           (retractionChartDiagram B S hS (D.relativeMap π) (D.splitRep π) (D.relativeMap β)
             (D.relativeMap_comp_relativeMap_eq_id π β hβπ) U).V)
         (F.val.obj (op (retractionChartDiagram B S hS (D.relativeMap π) (D.splitRep π)
@@ -301,7 +299,7 @@ theorem splitFlat_of_isFlatOver (F : Modules.{u, u} B S hS (D.space T₁).obj (D
     x ∈ (RingHom.ker (chartDiagramRestrict B S hS
       (D.relativeMap β) (retractionChartDiagram B S hS (D.relativeMap π) (D.splitRep π)
         (D.relativeMap β) (D.relativeMap_comp_relativeMap_eq_id π β hβπ) U))) •
-      (⊤ : Submodule (chartRing B S hS (D.space T₁).obj (D.space T₁).property
+      (⊤ : Submodule (chartRing B S hS (D.space T₁).1 (D.space T₁).2
           (retractionChartDiagram B S hS (D.relativeMap π) (D.splitRep π) (D.relativeMap β)
             (D.relativeMap_comp_relativeMap_eq_id π β hβπ) U).V)
         (F.val.obj (op (retractionChartDiagram B S hS (D.relativeMap π) (D.splitRep π)
@@ -315,14 +313,14 @@ theorem splitFlat_of_isFlatOver (F : Modules.{u, u} B S hS (D.space T₁).obj (D
       exact map_zero _
     let m' : F.val.obj (op (retractionChartDiagram B S hS (D.relativeMap π) (D.splitRep π)
         (D.relativeMap β) (D.relativeMap_comp_relativeMap_eq_id π β hβπ) U).V) := m
-    let r' : chartRing B S hS (D.space T₁).obj (D.space T₁).property
+    let r' : chartRing B S hS (D.space T₁).1 (D.space T₁).2
         (retractionChartDiagram B S hS (D.relativeMap π) (D.splitRep π) (D.relativeMap β)
           (D.relativeMap_comp_relativeMap_eq_id π β hβπ) U).V :=
       (siteΓ (D.splitChartToTest π U)).hom r
     have key : r' • m' ∈ (RingHom.ker (chartDiagramRestrict B S hS
         (D.relativeMap β) (retractionChartDiagram B S hS (D.relativeMap π) (D.splitRep π)
           (D.relativeMap β) (D.relativeMap_comp_relativeMap_eq_id π β hβπ) U))) •
-        (⊤ : Submodule (chartRing B S hS (D.space T₁).obj (D.space T₁).property
+        (⊤ : Submodule (chartRing B S hS (D.space T₁).1 (D.space T₁).2
             (retractionChartDiagram B S hS (D.relativeMap π) (D.splitRep π) (D.relativeMap β)
               (D.relativeMap_comp_relativeMap_eq_id π β hβπ) U).V)
           (F.val.obj (op (retractionChartDiagram B S hS (D.relativeMap π) (D.splitRep π)

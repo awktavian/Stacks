@@ -48,44 +48,25 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {W X Y : AlgebraicSpaces B S hS}
 
-/-- Discrete limits of presheaves of sets on the small étale site (instance search times out
-without this shortcut). -/
-local instance (priority := high)
-    hasLimitsOfShape_discrete_EtaleRestrictionInverseImageGlobalSection
-    (Z : AlgebraicSpaces B S hS) (J : Type u) :
-    HasLimitsOfShape (Discrete J) ((smallEtaleRingedTopos B S hS Z).Cᵒᵖ ⥤ Type u) :=
-  inferInstance
-
-/-- The terminal sheaf of sets on the small étale site (instance search times out without this
-shortcut). -/
-local instance (priority := high) hasTerminal_topos_EtaleRestrictionInverseImageGlobalSection
-    (Z : AlgebraicSpaces B S hS) : HasTerminal (smallEtaleRingedTopos B S hS Z).Topos :=
-  haveI : HasLimitsOfShape (Discrete PEmpty.{1})
-      ((SmallEtale B S hS Z.obj)ᵒᵖ ⥤ Type u) :=
-    functorCategoryHasLimitsOfShape
-  hasLimitsOfShape_of_hasLimitsOfShape_createsLimitsOfShape
-    (sheafToPresheaf (SmallEtale.topology B S hS Z.obj) (Type u))
-
 /-- **Inverse images of global sections followed by the structure maps compose**: for
 `u : W ⟶ X`, `h : X ⟶ Y` and a global section `t` of `𝒪_Y`, `(u ≫ h)^♯t = u^♯(h^♯t)` on
 underlying sheaves of sets. -/
 theorem globalSectionMap_comp_forget_map_structureSharpInverseImage_comp (u : W ⟶ X) (h : X ⟶ Y)
-    (t : ⊤_ _ ⟶ (sheafCompose (SmallEtale.topology B S hS Y.obj) (forget CommRingCat.{u})).obj
+    (t : ⊤_ _ ⟶ (sheafCompose (SmallEtale.topology B S hS Y.1) (forget CommRingCat.{u})).obj
       (smallEtaleRingedTopos B S hS Y).O) :
     (smallEtaleRingedToposHom B S hS (u ≫ h)).toToposHom.inverseImage.globalSectionMap t ≫
-        (sheafCompose (SmallEtale.topology B S hS W.obj) (forget CommRingCat.{u})).map
+        (sheafCompose (SmallEtale.topology B S hS W.1) (forget CommRingCat.{u})).map
           (structureSharpInverseImage B S hS (u ≫ h)) =
       (smallEtaleRingedToposHom B S hS u).toToposHom.inverseImage.globalSectionMap
           ((smallEtaleRingedToposHom B S hS h).toToposHom.inverseImage.globalSectionMap t ≫
-            (sheafCompose (SmallEtale.topology B S hS X.obj) (forget CommRingCat.{u})).map
+            (sheafCompose (SmallEtale.topology B S hS X.1) (forget CommRingCat.{u})).map
               (structureSharpInverseImage B S hS h)) ≫
-        (sheafCompose (SmallEtale.topology B S hS W.obj) (forget CommRingCat.{u})).map
+        (sheafCompose (SmallEtale.topology B S hS W.1) (forget CommRingCat.{u})).map
           (structureSharpInverseImage B S hS u) := by
   refine (congrArg (_ ≫ ·) ((congrArg
-    (sheafCompose (SmallEtale.topology B S hS W.obj) (forget CommRingCat.{u})).map
+    (sheafCompose (SmallEtale.topology B S hS W.1) (forget CommRingCat.{u})).map
       (inverseImageStructureSheafMap_comp_structureSharpInverseImage B S hS u h).symm).trans
-    ((sheafCompose (SmallEtale.topology B S hS W.obj) (forget CommRingCat.{u})).map_comp _
-        _))).trans
+    ((sheafCompose (SmallEtale.topology B S hS W.1) (forget CommRingCat.{u})).map_comp _ _))).trans
     ?_
   refine (Category.assoc _ _ _).symm.trans ?_
   exact congrArg (· ≫ _) (globalSectionMap_comp_forget_map_inverseImageStructureSheafMap B S hS
@@ -101,14 +82,14 @@ theorem ringOneHom_comp_map_unitModuleMul_globalFunctionsOfMap_eq (g : X ⟶ sch
     (ringOneHom (structureRingSheaf B S hS X) ≫
         (moduleSheafFunctor (structureRingSheaf B S hS X)).map
           (unitModuleMul B S hS X (globalFunctionsOfMap g a)) :
-        ⊤_ _ ⟶ (sheafCompose (SmallEtale.topology B S hS X.obj) (forget CommRingCat.{u})).obj
+        ⊤_ _ ⟶ (sheafCompose (SmallEtale.topology B S hS X.1) (forget CommRingCat.{u})).obj
           (smallEtaleRingedTopos B S hS X).O) =
       (smallEtaleRingedToposHom B S hS g).toToposHom.inverseImage.globalSectionMap
           (ringOneHom (structureRingSheaf B S hS (schemeSpace T)) ≫
             (moduleSheafFunctor (structureRingSheaf B S hS (schemeSpace T))).map
               (unitModuleMul B S hS (schemeSpace T)
                 (globalFunctionsOfMap (𝟙 (schemeSpace T)) a))) ≫
-        (sheafCompose (SmallEtale.topology B S hS X.obj) (forget CommRingCat.{u})).map
+        (sheafCompose (SmallEtale.topology B S hS X.1) (forget CommRingCat.{u})).map
           (structureSharpInverseImage B S hS g) :=
   ringOneHom_comp_map_unitModuleMul_globalFunctionsOfMap B S hS g a
 
@@ -121,16 +102,16 @@ theorem globalSectionMap_unitModuleMul_globalFunctionsOfMap_comp_structureSharpI
         (ringOneHom (structureRingSheaf B S hS X) ≫
           (moduleSheafFunctor (structureRingSheaf B S hS X)).map
             (unitModuleMul B S hS X (globalFunctionsOfMap g a)) :
-          ⊤_ _ ⟶ (sheafCompose (SmallEtale.topology B S hS X.obj) (forget CommRingCat.{u})).obj
+          ⊤_ _ ⟶ (sheafCompose (SmallEtale.topology B S hS X.1) (forget CommRingCat.{u})).obj
             (smallEtaleRingedTopos B S hS X).O) ≫
-        (sheafCompose (SmallEtale.topology B S hS W.obj) (forget CommRingCat.{u})).map
+        (sheafCompose (SmallEtale.topology B S hS W.1) (forget CommRingCat.{u})).map
           (structureSharpInverseImage B S hS h) =
       ringOneHom (structureRingSheaf B S hS W) ≫
         (moduleSheafFunctor (structureRingSheaf B S hS W)).map
           (unitModuleMul B S hS W (globalFunctionsOfMap (h ≫ g) a)) := by
   refine (congrArg (fun t =>
       (smallEtaleRingedToposHom B S hS h).toToposHom.inverseImage.globalSectionMap t ≫
-        (sheafCompose (SmallEtale.topology B S hS W.obj) (forget CommRingCat.{u})).map
+        (sheafCompose (SmallEtale.topology B S hS W.1) (forget CommRingCat.{u})).map
           (structureSharpInverseImage B S hS h))
     (ringOneHom_comp_map_unitModuleMul_globalFunctionsOfMap_eq B S hS g a)).trans ?_
   refine (globalSectionMap_comp_forget_map_structureSharpInverseImage_comp B S hS h g
@@ -141,23 +122,23 @@ theorem globalSectionMap_unitModuleMul_globalFunctionsOfMap_comp_structureSharpI
 identification `u₂⁻¹𝒪 = u₁⁻¹𝒪`. -/
 theorem globalSectionMap_comp_forget_map_eqToHom_inverseImageStructureSheaf {u₁ u₂ : W ⟶ Y}
     (h : u₁ = u₂)
-    (t : ⊤_ _ ⟶ (sheafCompose (SmallEtale.topology B S hS Y.obj) (forget CommRingCat.{u})).obj
+    (t : ⊤_ _ ⟶ (sheafCompose (SmallEtale.topology B S hS Y.1) (forget CommRingCat.{u})).obj
       (smallEtaleRingedTopos B S hS Y).O) :
     (smallEtaleRingedToposHom B S hS u₁).toToposHom.inverseImage.globalSectionMap t ≫
-        (sheafCompose (SmallEtale.topology B S hS W.obj) (forget CommRingCat.{u})).map
+        (sheafCompose (SmallEtale.topology B S hS W.1) (forget CommRingCat.{u})).map
           (eqToHom (congrArg (inverseImageStructureSheaf B S hS) h)) =
       (smallEtaleRingedToposHom B S hS u₂).toToposHom.inverseImage.globalSectionMap t := by
   subst h
-  exact (congrArg (_ ≫ ·) ((sheafCompose (SmallEtale.topology B S hS W.obj)
+  exact (congrArg (_ ≫ ·) ((sheafCompose (SmallEtale.topology B S hS W.1)
     (forget CommRingCat.{u})).map_id _)).trans (Category.comp_id _)
 
 /-- Changing the base map along an equality does not change the inclusion of the ideal, on
 sections. -/
 theorem castBase_incl {Y : AlgebraicSpaces B S hS} {f f' : W ⟶ Y} (h : f = f')
-    {M : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS W.obj)
+    {M : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS W.1)
       (forget₂ CommRingCat.{u} RingCat.{u})).obj (smallEtaleRingedTopos B S hS W).O)}
-    (P : Deformation.AlgebraExtension (J := SmallEtale.topology B S hS W.obj)
-      (structureSharpInverseImage B S hS f) M) {V : (SmallEtale B S hS W.obj)ᵒᵖ} (m : M.val.obj V) :
+    (P : Deformation.AlgebraExtension (J := SmallEtale.topology B S hS W.1)
+      (structureSharpInverseImage B S hS f) M) {V : (SmallEtale B S hS W.1)ᵒᵖ} (m : M.val.obj V) :
     (castBase B S hS h P).incl m = P.incl m := by
   subst h
   rfl
@@ -174,17 +155,17 @@ along `a`, is carried by `AlgebraicGeometry.Space.etaleRestrictionInverseImageMa
 section `φ^♯τ` of `𝒪_{X'₁}`, pulled back along `a₁ ≫ i₁` and read in the restriction of
 `i₁⁻¹𝒪_{X'₁}` along `a₁`, on underlying sheaves of sets. -/
 theorem globalSectionMap_comp_forget_map_etaleRestrictionInverseImageMap
-    (τ : ⊤_ _ ⟶ (sheafCompose (SmallEtale.topology B S hS X'.obj) (forget CommRingCat.{u})).obj
+    (τ : ⊤_ _ ⟶ (sheafCompose (SmallEtale.topology B S hS X'.1) (forget CommRingCat.{u})).obj
       (smallEtaleRingedTopos B S hS X').O) :
     (smallEtaleRingedToposHom B S hS (a ≫ i)).toToposHom.inverseImage.globalSectionMap τ ≫
-        (sheafCompose (SmallEtale.topology B S hS U.obj) (forget CommRingCat.{u})).map
+        (sheafCompose (SmallEtale.topology B S hS U.1) (forget CommRingCat.{u})).map
           ((etaleRestrictionRingComparison B S hS a ha i).α.hom ≫
             etaleRestrictionInverseImageMap B S hS a ha i a₁ ha₁ i₁ φ tri) =
       (smallEtaleRingedToposHom B S hS (a₁ ≫ i₁)).toToposHom.inverseImage.globalSectionMap
           ((smallEtaleRingedToposHom B S hS φ).toToposHom.inverseImage.globalSectionMap τ ≫
-            (sheafCompose (SmallEtale.topology B S hS X'₁.obj) (forget CommRingCat.{u})).map
+            (sheafCompose (SmallEtale.topology B S hS X'₁.1) (forget CommRingCat.{u})).map
               (structureSharpInverseImage B S hS φ)) ≫
-        (sheafCompose (SmallEtale.topology B S hS U.obj) (forget CommRingCat.{u})).map
+        (sheafCompose (SmallEtale.topology B S hS U.1) (forget CommRingCat.{u})).map
           (etaleRestrictionRingComparison B S hS a₁ ha₁ i₁).α.hom := by
   have hm : (etaleRestrictionRingComparison B S hS a ha i).α.hom ≫
       etaleRestrictionInverseImageMap B S hS a ha i a₁ ha₁ i₁ φ tri =
@@ -193,7 +174,7 @@ theorem globalSectionMap_comp_forget_map_etaleRestrictionInverseImageMap
           (etaleRestrictionRingComparison B S hS a₁ ha₁ i₁).α.hom := by
     unfold etaleRestrictionInverseImageMap inverseImageStructureSheafMapOfEq
     simp only [Iso.hom_inv_id_assoc, Category.assoc]
-  refine (congrArg (fun m => _ ≫ (sheafCompose (SmallEtale.topology B S hS U.obj)
+  refine (congrArg (fun m => _ ≫ (sheafCompose (SmallEtale.topology B S hS U.1)
     (forget CommRingCat.{u})).map m) hm).trans ?_
   simp only [Functor.map_comp]
   refine (Category.assoc _ _ _).symm.trans ?_
@@ -221,23 +202,20 @@ variable {U X' : AlgebraicSpaces B S hS} (a : U ⟶ X) (ha : IsEtale B S hS a.ho
 /-- The inverse image along an étale `a` of a global section of sheaves of sets is its
 restriction along `a`, through the comparison of Stacks 03LQ. -/
 theorem globalSectionMap_comp_smallToposMorphismTypeU_inverseImageIso_hom_app
-    {F : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)} (σ : ⊤_ _ ⟶ F) :
+    {F : Sheaf (SmallEtale.topology B S hS X.1) (Type u)} (σ : ⊤_ _ ⟶ F) :
     (smallEtaleRingedToposHom B S hS a).toToposHom.inverseImage.globalSectionMap σ ≫
         (smallToposMorphismTypeU_inverseImageIso B S hS a ha).hom.app F =
       (smallEtaleSetRestriction B S hS a ha).globalSectionMap σ :=
   Functor.globalSectionMap_comp_app _ σ
 
-attribute [local instance high]
-  preservesFiniteProducts_smallEtalePostcomp_AlgebraExtensionEtaleRestriction
-
 /-- The comparison `(a ≫ i)⁻¹𝒪_{X'} ≅ (i⁻¹𝒪_{X'})|_U` on underlying sheaves of sets: the
 composition law of inverse images followed by the comparison of Stacks 03LQ. -/
 theorem forget_map_etaleRestrictionRingComparison_α_hom :
-    (sheafCompose (SmallEtale.topology B S hS U.obj) (forget CommRingCat.{u})).map
+    (sheafCompose (SmallEtale.topology B S hS U.1) (forget CommRingCat.{u})).map
       (etaleRestrictionRingComparison B S hS a ha i).α.hom =
       (smallEtaleRingedToposHom_compInverseImageIso B S hS a i).inv.app _ ≫
         (smallToposMorphismTypeU_inverseImageIso B S hS a ha).hom.app _ := by
-  have hc : (sheafCompose (SmallEtale.topology B S hS U.obj) (forget CommRingCat.{u})).map
+  have hc : (sheafCompose (SmallEtale.topology B S hS U.1) (forget CommRingCat.{u})).map
       ((smallEtaleRingedToposHom_compInverseImageRingIso B S hS a i).inv.app
         (smallEtaleRingedTopos B S hS X').O) =
       (smallEtaleRingedToposHom_compInverseImageIso B S hS a i).inv.app _ := by
@@ -249,10 +227,10 @@ theorem forget_map_etaleRestrictionRingComparison_α_hom :
         (smallEtaleRingedToposHom B S hS a).toToposHom
         (smallEtaleRingedTopos B S hS X').O)).trans (Category.comp_id _)
   have hr := Stacks.Sheaves.ToposPullback.inverseImageCommRingRestrictionIso_hom_forget
-    (SmallEtale.topology B S hS U.obj) (SmallEtale.topology B S hS X.obj)
+    (SmallEtale.topology B S hS U.1) (SmallEtale.topology B S hS X.1)
     (smallEtalePostcomp B S hS a ha) (smallEtaleRingedToposHom B S hS a).toToposHom
     (smallToposMorphismTypeU_inverseImageIso B S hS a ha) (inverseImageStructureSheaf B S hS i)
-  exact ((sheafCompose (SmallEtale.topology B S hS U.obj) (forget CommRingCat.{u})).map_comp
+  exact ((sheafCompose (SmallEtale.topology B S hS U.1) (forget CommRingCat.{u})).map_comp
     _ _).trans ((congrArg (· ≫ _) hc).trans (congrArg (_ ≫ ·) hr))
 
 /-- **The restricted inverse image of a global section**: a global section `τ` of `𝒪_{X'}`,
@@ -260,10 +238,10 @@ pulled back along `a ≫ i` (`a` étale) and read through `(a ≫ i)⁻¹𝒪_{X
 (Stacks 03G8, 03LQ), is the restriction along `a` of the inverse image of `τ` along `i`, on
 underlying sheaves of sets. -/
 theorem globalSectionMap_comp_forget_map_etaleRestrictionRingComparison_α_hom
-    (τ : ⊤_ _ ⟶ (sheafCompose (SmallEtale.topology B S hS X'.obj) (forget CommRingCat.{u})).obj
+    (τ : ⊤_ _ ⟶ (sheafCompose (SmallEtale.topology B S hS X'.1) (forget CommRingCat.{u})).obj
       (smallEtaleRingedTopos B S hS X').O) :
     (smallEtaleRingedToposHom B S hS (a ≫ i)).toToposHom.inverseImage.globalSectionMap τ ≫
-        (sheafCompose (SmallEtale.topology B S hS U.obj) (forget CommRingCat.{u})).map
+        (sheafCompose (SmallEtale.topology B S hS U.1) (forget CommRingCat.{u})).map
           (etaleRestrictionRingComparison B S hS a ha i).α.hom =
       (smallEtaleSetRestriction B S hS a ha).globalSectionMap
         ((smallEtaleRingedToposHom B S hS i).toToposHom.inverseImage.globalSectionMap τ) := by
@@ -276,7 +254,7 @@ theorem globalSectionMap_comp_forget_map_etaleRestrictionRingComparison_α_hom
     ((smallEtaleRingedToposHom B S hS i).toToposHom.inverseImage.globalSectionMap τ)
   have h12 := (congrArg (· ≫ (smallToposMorphismTypeU_inverseImageIso B S hS a ha).hom.app
       ((smallEtaleRingedToposHom B S hS i).toToposHom.inverseImage.obj
-        ((sheafCompose (SmallEtale.topology B S hS X'.obj) (forget CommRingCat.{u})).obj
+        ((sheafCompose (SmallEtale.topology B S hS X'.1) (forget CommRingCat.{u})).obj
           (smallEtaleRingedTopos B S hS X').O))) h1).trans h2
   have hY := congrArg
     ((smallEtaleRingedToposHom B S hS (a ≫ i)).toToposHom.inverseImage.globalSectionMap τ ≫ ·) hm
@@ -286,7 +264,7 @@ theorem globalSectionMap_comp_forget_map_etaleRestrictionRingComparison_α_hom
 étale `a : U ⟶ X` and a global section `s : 𝒪_X ⟶ M`, the pulled-back section `a^*s`, read in
 the étale restriction of `M` through Stacks 03LW, is the restriction of `s`. -/
 theorem modulePullbackGlobalSection_comp_modulePullbackIsoEtaleModulePullback_hom_app
-    {M : Modules.{u, u} B S hS X.obj X.property}
+    {M : Modules.{u, u} B S hS X.1 X.2}
     (s : SheafOfModules.unit (structureRingSheaf B S hS X) ⟶ M) :
     modulePullbackGlobalSection B S hS a s ≫
         (modulePullbackIsoEtaleModulePullback B S hS a ha).hom.app M =
@@ -303,9 +281,8 @@ theorem modulePullbackGlobalSection_comp_modulePullbackIsoEtaleModulePullback_ho
 over a chart `V` of `U` of the pulled-back section `a^*s`, read in the étale restriction of `M`, is
 the value at `1` of `s` over the composite chart `V ⟶ U ⟶ X`. -/
 theorem modulePullbackGlobalSection_comp_modulePullbackIsoEtaleRestrictionModule_hom_val_app_one
-    {M : Modules.{u, u} B S hS X.obj X.property} (s : SheafOfModules.unit
-        (structureRingSheaf B S hS X) ⟶ M)
-    (V : (SmallEtale B S hS U.obj)ᵒᵖ) :
+    {M : Modules.{u, u} B S hS X.1 X.2} (s : SheafOfModules.unit (structureRingSheaf B S hS X) ⟶ M)
+    (V : (SmallEtale B S hS U.1)ᵒᵖ) :
     (modulePullbackGlobalSection B S hS a s ≫
         (modulePullbackIsoEtaleRestrictionModule B S hS a ha).hom.app M).val.app V
         (1 : (structureRingSheaf B S hS U).obj.obj V) =
@@ -332,9 +309,9 @@ theorem modulePullbackGlobalSection_comp_modulePullbackIsoEtaleRestrictionModule
 /-- The restriction along an étale `a` of a global section of sheaves of sets, on a section over a
 chart `V` of `U`: the value over the composite chart `V ⟶ U ⟶ X`. -/
 theorem sectionsFunctor_map_globalSectionMap_smallEtaleSetRestriction
-    {F : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)} (σ : ⊤_ _ ⟶ F)
-    (V : (SmallEtale B S hS U.obj)ᵒᵖ)
-    (p : (sectionsFunctor _ V).obj (⊤_ Sheaf (SmallEtale.topology B S hS U.obj) (Type u))) :
+    {F : Sheaf (SmallEtale.topology B S hS X.1) (Type u)} (σ : ⊤_ _ ⟶ F)
+    (V : (SmallEtale B S hS U.1)ᵒᵖ)
+    (p : (sectionsFunctor _ V).obj (⊤_ Sheaf (SmallEtale.topology B S hS U.1) (Type u))) :
     (sectionsFunctor _ V).map ((smallEtaleSetRestriction B S hS a ha).globalSectionMap σ) p =
       (sectionsFunctor _ ((smallEtalePostcomp B S hS a ha).op.obj V)).map σ
         ((sectionsFunctor _ V).map (CategoryTheory.inv (terminalComparison
@@ -344,10 +321,10 @@ theorem sectionsFunctor_map_globalSectionMap_smallEtaleSetRestriction
 /-- The inclusion of the ideal of an extension restricted along an étale `a` is the inclusion of
 the ideal of the extension over the composite chart, sections being unchanged. -/
 theorem etaleRestrictionFunctor_obj_incl {Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    {M : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X.obj)
+    {M : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X.1)
       (forget₂ CommRingCat.{u} RingCat.{u})).obj (smallEtaleRingedTopos B S hS X).O)}
-    (P : Deformation.AlgebraExtension (J := SmallEtale.topology B S hS X.obj)
-      (structureSharpInverseImage B S hS f) M) {V : (SmallEtale B S hS U.obj)ᵒᵖ}
+    (P : Deformation.AlgebraExtension (J := SmallEtale.topology B S hS X.1)
+      (structureSharpInverseImage B S hS f) M) {V : (SmallEtale B S hS U.1)ᵒᵖ}
     (m : ((etaleRestrictionModule B S hS a ha).obj M).val.obj V) :
     ((etaleRestrictionFunctor B S hS a ha f M).obj P).incl m =
       P.incl (U := (smallEtalePostcomp B S hS a ha).op.obj V) m :=

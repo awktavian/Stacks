@@ -93,7 +93,7 @@ theorem definesRationalSingularity_of_essFiniteType (A B : Type u) [CommRing A] 
     [IsScalarTower A B K] [IsFractionRing A K] [IsFractionRing B K] (hN : IsNagataRing A)
     (hA : ringKrullDim A = 2) (hB : ringKrullDim B = 2) (hft : Algebra.EssFiniteType A B)
     (hrat : DefinesRationalSingularity A) : DefinesRationalSingularity B := by
-  have : IsNoetherianRing A := hN.isNoetherianRing
+  have : IsNoetherianRing A := hN.1
   obtain ⟨J, t, ht, ht0, hint, P, hP, ⟨eB⟩⟩ :=
     Stacks.Blowup.exists_affineBlowup_localization_of_essFiniteType A B K hN hft
   have hJ : J ≠ ⊥ := fun h => ht0 (by rw [h] at ht; exact (Submodule.mem_bot A).mp ht)
@@ -136,8 +136,8 @@ theorem definesRationalSingularity_of_essFiniteType (A B : Type u) [CommRing A] 
   have hx₀W : j p₀ ∈ W := ⟨p₀, rfl⟩
   obtain ⟨x', hx'⟩ : ∃ x' : (ν ⁻¹ᵁ W).toScheme, (ν ∣_ W) x' = ⟨j p₀, hx₀W⟩ :=
     (ν ∣_ W).surjective _
-  let x : X := x'.val
-  have hxW : x ∈ ν ⁻¹ᵁ W := x'.property
+  let x : X := x'.1
+  have hxW : x ∈ ν ⁻¹ᵁ W := x'.2
   have hx : ν x = j p₀ := by
     have h := congrArg Subtype.val hx'
     rwa [morphismRestrict_base_coe] at h

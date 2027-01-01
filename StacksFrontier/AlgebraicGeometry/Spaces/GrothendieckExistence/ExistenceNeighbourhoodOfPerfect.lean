@@ -35,14 +35,6 @@ In the namespace `AlgebraicGeometry.Space.FlatSheafExistenceSituation`:
 * [Stacks Project, Tag 0CX9](https://stacks.math.columbia.edu/tag/0CX9)
 -/
 
-attribute [local instance]
-  AlgebraicGeometry.Space.FlatSheafExistenceSituation.hasProduct_derivedSystem
-attribute [local instance] AlgebraicGeometry.Space.additive_shiftFunctor_spaceDerivedCategory
-attribute [local instance] AlgebraicGeometry.Space.isTriangulated_spaceQuasicoherentProp
-attribute [local instance] AlgebraicGeometry.Space.pretriangulated_spaceDerivedCategory
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
@@ -52,6 +44,9 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] HasDerivedCategory.standard
 
 attribute [local instance] hasRightDerivedFunctor_chartSections
@@ -68,9 +63,9 @@ variable (D : FlatSheafExistenceSituation.{u})
 /-- On an affine étale chart `U`, given [Stacks, Tag 0CX6] (1) at level `n`,
 `Hⁱ(RΓ(U, K) ⊗^𝐋 Γ(Spec Aₙ, 𝒪)) = 0` for `i ≠ 0`. -/
 theorem isZero_homology_extendScalars_chartDerivedSections_of_isIso (n : ℕ)
-    (U : SmallEtale D.B D.S D.containsLimitBase D.X.left.obj)
+    (U : SmallEtale D.B D.S D.containsLimitBase D.X.left.1)
     [IsAffine ((BigFppfOver.toScheme D.B D.S D.containsLimitBase).obj
-      ((SmallEtale.toOver D.B D.S D.containsLimitBase D.X.left.obj).obj U))]
+      ((SmallEtale.toOver D.B D.S D.containsLimitBase D.X.left.1).obj U))]
     (h0CX6 : ∀ E : spaceDerivedCategory D.B D.S D.containsLimitBase D.X.left,
       spaceIsPerfect D.B D.S D.containsLimitBase D.X.left E →
         IsIso (D.limitTensorSectionsBaseChangeMap adj L E p n))
@@ -84,8 +79,7 @@ theorem isZero_homology_extendScalars_chartDerivedSections_of_isIso (n : ℕ)
           (D.chartBaseHom U)).hom).mapDerivedCategory.obj
           ((Stacks.Cohomology.HypercohomologyEdge.HomologyComparison.derivedSections
             (Stacks.SheafOfModules.Tensor.ringSheaf
-              (smallEtaleRingedSite D.B D.S D.containsLimitBase D.X.left.obj
-                  D.X.left.property).O) U).obj
+              (smallEtaleRingedSite D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2).O) U).obj
             ((spaceQuasicoherentProp D.B D.S D.containsLimitBase D.X.left).ι.obj
               (DQ.obj L)))))) := by
   have hj := (D.chartStage_hyps U).1
@@ -115,24 +109,23 @@ theorem isZero_homology_extendScalars_chartDerivedSections_of_isIso (n : ℕ)
 is an isomorphism on the charts above an affine chart `c` without positive cohomology of
 `RΓ(c, K)`. -/
 theorem isIso_stageComparison_val_app_of_isIso (n : ℕ)
-    (c : SmallEtale D.B D.S D.containsLimitBase D.X.left.obj)
-    (hc : IsAffineChart D.B D.S D.containsLimitBase D.X.left.obj c)
+    (c : SmallEtale D.B D.S D.containsLimitBase D.X.left.1)
+    (hc : IsAffineChart D.B D.S D.containsLimitBase D.X.left.1 c)
     (h0CX6 : ∀ E : spaceDerivedCategory D.B D.S D.containsLimitBase D.X.left,
       spaceIsPerfect D.B D.S D.containsLimitBase D.X.left E →
         IsIso (D.limitTensorSectionsBaseChangeMap adj L E p n))
     (hle : ∀ i > 0, IsZero ((DerivedCategory.homologyFunctor _ i).obj
       ((Stacks.Cohomology.HypercohomologyEdge.HomologyComparison.derivedSections
         (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite D.B D.S D.containsLimitBase D.X.left.obj
-              D.X.left.property).O) c).obj
+          (smallEtaleRingedSite D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2).O) c).obj
         ((spaceQuasicoherentProp D.B D.S D.containsLimitBase D.X.left).ι.obj (DQ.obj L)))))
-    (T : SmallEtale D.B D.S D.containsLimitBase (D.stage n).obj)
+    (T : SmallEtale D.B D.S D.containsLimitBase (D.stage n).1)
     (f : T ⟶ (smallBaseChange D.B D.S D.containsLimitBase (D.closedImmersion n)
       (D.isClosedImmersion_closedImmersion n).rep).obj c) :
     IsIso ((D.stageComparison ((spaceQuasicoherentProp D.B D.S D.containsLimitBase D.X.left).ι.obj
       (DQ.obj L)) (D.derivedLimitProjection adj p) n).val.app (op T)) := by
   have : IsAffine ((BigFppfOver.toScheme D.B D.S D.containsLimitBase).obj
-      ((SmallEtale.toOver D.B D.S D.containsLimitBase D.X.left.obj).obj c)) := hc
+      ((SmallEtale.toOver D.B D.S D.containsLimitBase D.X.left.1).obj c)) := hc
   have hb := D.surjective_and_ker_restrictScalars_chartDerivedSections_of_isIso n c adj p h0CX6 hle
   exact isIso_homologyZeroTranspose_val_app_of_chart (B := D.B) (S := D.S)
     (hS := D.containsLimitBase)
@@ -161,9 +154,9 @@ theorem exists_isExistenceNeighbourhood_of_isIso_of_isRelativelyPseudoCoherent
     (h0CX6 : ∀ (n : ℕ) (E : spaceDerivedCategory D.B D.S D.containsLimitBase D.X.left),
       spaceIsPerfect D.B D.S D.containsLimitBase D.X.left E →
         IsIso (D.limitTensorSectionsBaseChangeMap adj L E p n))
-    (h0CX7 : IsRelativelyPseudoCoherent D.B D.S D.containsLimitBase D.X.left.obj D.X.left.property
+    (h0CX7 : IsRelativelyPseudoCoherent D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2
       D.X.hom.hom D.isLocallyOfFiniteType_structureMorphism (D.coheratorObj DQ L)) :
-    ∃ (W : Subfunctor D.X.left.obj) (hW : IsOpenSubspace D.B D.S D.containsLimitBase W),
+    ∃ (W : Subfunctor D.X.left.1) (hW : IsOpenSubspace D.B D.S D.containsLimitBase W),
       D.IsExistenceNeighbourhood
         ((spaceQuasicoherentProp D.B D.S D.containsLimitBase D.X.left).ι.obj (DQ.obj L))
         (D.derivedLimitProjection adj p) W hW := by
@@ -172,7 +165,7 @@ theorem exists_isExistenceNeighbourhood_of_isIso_of_isRelativelyPseudoCoherent
   have hT : IsAffine ((BigFppfOver.toScheme D.B D.S D.containsLimitBase).obj
       (limitBaseObject D.system D.B D.containsLimitBase)) :=
     inferInstanceAs (IsAffine (limitBase D.system))
-  have hloc := fun (x : points D.B D.S D.containsLimitBase D.X.left.obj)
+  have hloc := fun (x : points D.B D.S D.containsLimitBase D.X.left.1)
       (hx : x ∈ D.pointsOverFirstStage) =>
     exists_affineChart_vanishing_of_isRelativelyPseudoCoherent D.B D.S D.containsLimitBase
       D.X.left (T := limitBaseObject D.system D.B D.containsLimitBase)
@@ -184,21 +177,21 @@ theorem exists_isExistenceNeighbourhood_of_isIso_of_isRelativelyPseudoCoherent
       (DQ.obj L).property hKb h0CX7
       (fun U hU i hi =>
         have : IsAffine ((BigFppfOver.toScheme D.B D.S D.containsLimitBase).obj
-          ((SmallEtale.toOver D.B D.S D.containsLimitBase D.X.left.obj).obj U)) := hU
+          ((SmallEtale.toOver D.B D.S D.containsLimitBase D.X.left.1).obj U)) := hU
         D.isZero_homology_extendScalars_chartDerivedSections_of_isIso adj p 0 U (h0CX6 0) i
           (ne_of_gt hi))
       x hx
   choose c hcA hcx h1 h2 hle using hloc
-  let c' : D.pointsOverFirstStage → SmallEtale D.B D.S D.containsLimitBase D.X.left.obj :=
-    fun x => c x.val x.property
+  let c' : D.pointsOverFirstStage → SmallEtale D.B D.S D.containsLimitBase D.X.left.1 :=
+    fun x => c x.1 x.2
   refine ⟨D.chartsNeighbourhood c', D.isOpenSubspace_chartsNeighbourhood c',
     D.isExistenceNeighbourhood_chartsNeighbourhood c'
       ((spaceQuasicoherentProp D.B D.S D.containsLimitBase D.X.left).ι.obj (DQ.obj L))
       (DQ.obj L).property (D.derivedLimitProjection adj p)
       (fun x hx => Set.mem_iUnion.2 ⟨⟨x, hx⟩, hcx x hx⟩)
-      (fun i hi j T f => h1 j.val j.property i hi T f) (fun j T hT f => h2 j.val j.property T hT f)
-      (fun n j T f => D.isIso_stageComparison_val_app_of_isIso adj p n (c' j) (hcA j.val j.property)
-        (h0CX6 n) (hle j.val j.property) T f)⟩
+      (fun i hi j T f => h1 j.1 j.2 i hi T f) (fun j T hT f => h2 j.1 j.2 T hT f)
+      (fun n j T f => D.isIso_stageComparison_val_app_of_isIso adj p n (c' j) (hcA j.1 j.2)
+        (h0CX6 n) (hle j.1 j.2) T f)⟩
 
 end FlatSheafExistenceSituation
 

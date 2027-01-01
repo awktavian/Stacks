@@ -149,12 +149,12 @@ neighbourhood of each of its points.** This refines
 to the affine opens, on which the sections of a power of an ideal sheaf are computable. -/
 theorem exists_affineOpen_sum_toTensorSheafSection (A B : X.Modules) (W : X.Opens)
     (t : Γ(tensorModules A B, W)) (p : X) (hp : p ∈ W) :
-    ∃ (V : X.affineOpens) (hV : V.val ≤ W), p ∈ V.val ∧
-      ∃ (m : ℕ) (a : Fin m → Γ(A, V.val)) (b : Fin m → Γ(B, V.val)),
+    ∃ (V : X.affineOpens) (hV : V.1 ≤ W), p ∈ V.1 ∧
+      ∃ (m : ℕ) (a : Fin m → Γ(A, V.1)) (b : Fin m → Γ(B, V.1)),
         (tensorModules A B).presheaf.map (homOfLE hV).op t =
           ∑ j, Stacks.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection X.toRingedSpace A B
-          (op V.val)
-            (a j ⊗ₜ[X.presheaf.obj (op V.val)] b j) := by
+          (op V.1)
+            (a j ⊗ₜ[X.presheaf.obj (op V.1)] b j) := by
   obtain ⟨S, hS, hsum⟩ := exists_sieve_sum_toTensorSheafSection X.toRingedSpace A B W t
   obtain ⟨V₀, k₀, hk₀, hpV₀⟩ := (Opens.mem_grothendieckTopology _).1 hS p hp
   obtain ⟨-, ⟨V, hVaff, rfl⟩, hpV, hVV₀⟩ :=
@@ -175,10 +175,10 @@ private theorem epi_modules_iff {M N : X.Modules} (f : M ⟶ N) :
 /-- The sections of `(K K')ⁿ` over an affine open are the product of the `n`-th powers of the
 ideals of `K` and of `K'`. -/
 theorem obj_idealPow_mul_affineOpen (K K' : X.IdealSheafData) (n : ℕ) (V : X.affineOpens) :
-    (idealPowerMultiple (K * K') n (structureModule X)).toSubmodule.obj (op V.val) =
+    (idealPowerMultiple (K * K') n (structureModule X)).toSubmodule.obj (op V.1) =
       K.ideal V ^ n * K'.ideal V ^ n := by
   refine (obj_idealPow_affineOpen (K * K') n V).trans ?_
-  change (K.ideal V * K'.ideal V) ^ n = _
+  show (K.ideal V * K'.ideal V) ^ n = _
   exact mul_pow _ _ n
 
 /-! ### Multiplication of sections of two powers of ideal sheaves -/
@@ -203,23 +203,23 @@ theorem exists_mem_idealPow_mul (W : X.Opens)
         (idealPowerMultiple (K * K') n (structureModule X)).toSubmodule.obj (op V) := by
   obtain ⟨V, hV, hpV, m, a, b, heq⟩ :=
     exists_affineOpen_sum_toTensorSheafSection (idealPow K n) (idealPow K' n) W t p hp
-  refine ⟨V.val, hV, hpV, ?_⟩
-  have hterm : ∀ j : Fin m, (idealPowMulToStructure K K' n).app V.val
+  refine ⟨V.1, hV, hpV, ?_⟩
+  have hterm : ∀ j : Fin m, (idealPowMulToStructure K K' n).app V.1
         (Stacks.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection X.toRingedSpace (idealPow
         K n)
-          (idealPow K' n) (op V.val) (a j ⊗ₜ[X.presheaf.obj (op V.val)] b j)) ∈
-      (idealPowerMultiple (K * K') n (structureModule X)).toSubmodule.obj (op V.val) := by
+          (idealPow K' n) (op V.1) (a j ⊗ₜ[X.presheaf.obj (op V.1)] b j)) ∈
+      (idealPowerMultiple (K * K') n (structureModule X)).toSubmodule.obj (op V.1) := by
     intro j
     refine (obj_idealPow_mul_affineOpen K K' n V).ge <|
       Eq.subst (motive := fun z ↦ z ∈ K.ideal V ^ n * K'.ideal V ^ n)
-        (mulToStructure_app_toTensorSheafSection _ _ V.val (a j) (b j)
-          ((a j).val : Γ(X, V.val)) ((b j).val : Γ(X, V.val)) rfl rfl).symm ?_
-    exact Ideal.mul_mem_mul ((obj_idealPow_affineOpen K n V).le (a j).property)
-      ((obj_idealPow_affineOpen K' n V).le (b j).property)
+        (mulToStructure_app_toTensorSheafSection _ _ V.1 (a j) (b j)
+          ((a j).1 : Γ(X, V.1)) ((b j).1 : Γ(X, V.1)) rfl rfl).symm ?_
+    exact Ideal.mul_mem_mul ((obj_idealPow_affineOpen K n V).le (a j).2)
+      ((obj_idealPow_affineOpen K' n V).le (b j).2)
   refine Eq.subst (motive := fun z ↦ z ∈
-      (idealPowerMultiple (K * K') n (structureModule X)).toSubmodule.obj (op V.val))
+      (idealPowerMultiple (K * K') n (structureModule X)).toSubmodule.obj (op V.1))
     (Eq.trans (congrArg (ConcreteCategory.hom
-        ((idealPowMulToStructure K K' n).app V.val)) heq) (map_sum _ _ _)).symm ?_
+        ((idealPowMulToStructure K K' n).app V.1)) heq) (map_sum _ _ _)).symm ?_
   exact Submodule.sum_mem _ fun j _ ↦ hterm j
 
 /-- **The multiplication morphism `Kⁿ ⊗_{𝒪_X} K'ⁿ ⟶ (K K')ⁿ`.** -/
@@ -240,7 +240,7 @@ theorem idealPowMul_ι :
 structure sheaf it is the product of the two factors. -/
 theorem val_idealPowMul_app (V : X.Opens)
     (z : Γ(tensorModules (idealPow K n) (idealPow K' n), V)) :
-    (((idealPowMul K K' n).app V z).val : Γ(X, V)) =
+    (((idealPowMul K K' n).app V z).1 : Γ(X, V)) =
       (idealPowMulToStructure K K' n).app V z := rfl
 
 /-- **The multiplication morphism `Kⁿ ⊗_{𝒪_X} K'ⁿ ⟶ (K K')ⁿ` is an epimorphism.** Every
@@ -255,7 +255,7 @@ theorem epi_idealPowMul : Epi (idealPowMul K K' n) := by
     Ideal.exists_sum_mul_of_mem_mul (I := K.ideal ⟨V, hVaff⟩ ^ n)
       (J := K'.ideal ⟨V, hVaff⟩ ^ n)
       ((obj_idealPow_mul_affineOpen K K' n ⟨V, hVaff⟩).le
-        ((idealPow (K * K') n).val.map (homOfLE hVW).op t).property)
+        ((idealPow (K * K') n).val.map (homOfLE hVW).op t).2)
   refine ⟨V, hVW, hpV, ∑ j, Stacks.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection
   X.toRingedSpace
     (idealPow K n) (idealPow K' n) (op V)

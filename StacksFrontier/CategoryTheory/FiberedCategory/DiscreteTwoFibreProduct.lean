@@ -121,7 +121,7 @@ def elementOf (P : Cᵒᵖ ⥤ Type vC) {X : (presheafOfCategories (P ⋙ typeTo
 element are equal. -/
 theorem obj_eq_of_elementOf_eq {X Y : (presheafOfCategories (P ⋙ typeToCat)).obj} {V : C}
     (hX : X.base = V) (hY : Y.base = V) (h : elementOf P hX = elementOf P hY) : X = Y :=
-  congrArg (fun z : (discreteProjection P).Fiber V => z.val)
+  congrArg (fun z : (discreteProjection P).Fiber V => z.1)
     ((discreteFiberEquiv P V).injective h)
 
 /-- A morphism of the category of elements lying over `f` identifies the element named by its
@@ -202,19 +202,19 @@ section of `F`. It is the fibre product `G ×_F 1` of presheaves. -/
 def fibrePresheaf : Cᵒᵖ ⥤ Type vC where
   obj U := { g : G.obj U // θ.app U g = s U.unop }
   -- the restriction of a section satisfying the equation satisfies it
-  map {U U'} f := ↾fun g => ⟨G.map f g.val, by
-    rw [NatTrans.naturality_apply θ f g.val, g.property]
+  map {U U'} f := ↾fun g => ⟨G.map f g.1, by
+    rw [NatTrans.naturality_apply θ f g.1, g.2]
     exact hs f.unop⟩
   map_id U := by
     ext g
-    exact G.map_id_apply U g.val
+    exact G.map_id_apply U g.1
   map_comp f g := by
     ext a
-    exact G.map_comp_apply f g a.val
+    exact G.map_comp_apply f g a.1
 
 /-- The inclusion of the subpresheaf into `G`. -/
 def fibrePresheafι : fibrePresheaf θ s hs ⟶ G where
-  app _U := ↾fun g => g.val
+  app _U := ↾fun g => g.1
   naturality _ _ _ := rfl
 
 /-- The global section `s` of `F`, read as a morphism from the presheaf of points of an object
@@ -255,7 +255,7 @@ theorem isPullback_fibrePresheaf {T : C} (hT : IsTerminal T) :
     (fun c => fibrePresheafLift θ s hs c.fst c.snd c.condition) (fun c => ?_) (fun c => ?_)
     (fun c l h₁ _ => ?_))
   · ext U z
-    exact z.property
+    exact z.2
   · ext U z
     rfl
   · ext U z

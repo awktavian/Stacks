@@ -76,8 +76,7 @@ already proves birationality of a morphism through which a dominant open immersi
 second reuses `AlgebraicGeometry.birationalOver_iff_exists_nonempty_open_iso`, the irreducible
 case of [Stacks, Tag 0BAD]. Dominance of an open immersion with nonempty source into an
 irreducible scheme is one line and is taken inline, as at
-`StacksFrontier/AlgebraicGeometry/Divisors/Modification/InvertibleFiltration.lean`; the named
-form is
+`StacksFrontier/AlgebraicGeometry/Divisors/Modification/InvertibleFiltration.lean`; the named form is
 `Stacks.Chow.isDominant_of_isOpenImmersion'`, whose module is not imported here.
 
 The base of the second result is an arbitrary scheme rather than `Spec k`; the tag's case is
@@ -128,10 +127,10 @@ theorem isBirational_of_isOpenImmersion_ι_comp (γ : H ⟶ P) (U : H.Opens) [No
     [IsOpenImmersion (U.ι ≫ γ)] : IsBirational γ :=
   have : IrreducibleSpace U.toScheme :=
     have hpre : IsPreirreducible (U : Set H) :=
-      (PreirreducibleSpace.isPreirreducible_univ (X := (H : Type u))).open_subset U.is_open'
+      (PreirreducibleSpace.isPreirreducible_univ (X := (H : Type u))).open_subset U.2
         (Set.subset_univ _)
     let x := Classical.arbitrary (α := (U : Type u))
-    isIrreducible_iff_irreducibleSpace.mp ⟨⟨x.val, x.property⟩, hpre⟩
+    isIrreducible_iff_irreducibleSpace.mp ⟨⟨x.1, x.2⟩, hpre⟩
   have := isDominant_of_isOpenImmersion_of_nonempty U.ι
   have := isDominant_of_isOpenImmersion_of_nonempty (U.ι ≫ γ)
   Stacks.Divisors.isBirational_of_isOpenImmersion_factorization U.ι (U.ι ≫ γ) γ rfl
@@ -151,7 +150,7 @@ theorem birationalOver_of_isOpenImmersion_ι_comp (γ : H ⟶ P) (U : H.Opens) [
     (hγ : γ ≫ sP = sH) : Scheme.BirationalOver sH sP := by
   obtain ⟨x⟩ := ‹Nonempty U›
   refine (birationalOver_iff_exists_nonempty_open_iso sH sP).2
-    ⟨U, (U.ι ≫ γ).opensRange, ⟨x.val, x.property⟩, ⟨(U.ι ≫ γ).base x, x, rfl⟩,
+    ⟨U, (U.ι ≫ γ).opensRange, ⟨x.1, x.2⟩, ⟨(U.ι ≫ γ).base x, x, rfl⟩,
       (U.ι ≫ γ).isoOpensRange, ?_⟩
   rw [← Category.assoc, Scheme.Hom.isoOpensRange_hom_ι, Category.assoc, hγ]
 

@@ -61,13 +61,13 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 `p : H ⟶ U` of algebraic spaces over `S`, the sections over `V ⟶ U` are the sections of `H` over
 `V` (viewed over `S`) lying over `V ⟶ U`: the functor of points of `H` over `U` on the test
 schemes over `U`, restricted to the schemes over `U`. -/
-abbrev overSchemePoints : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u :=
+abbrev overSchemePoints : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u :=
   (Over.iteratedSliceBackward U).op ⋙ (overSchemeTest U).op ⋙ spacePointsOver p
 
 /-- A section of `H` over `T` lies over the morphism `T ⟶ U` that `p` attaches to it, read as a
 section of `H` over `T →ψ U` for `ψ` the underlying morphism of schemes. -/
-theorem overSchemePoints_restrict_mem (T : (BigFppfOver B S hS)ᵒᵖ) (t : H.obj.obj T) :
-    p.hom.app _ (H.obj.map (smallerBaseFactorHomInv B U.left.obj S U.left.property hS U.hom
+theorem overSchemePoints_restrict_mem (T : (BigFppfOver B S hS)ᵒᵖ) (t : H.1.obj T) :
+    p.hom.app _ (H.1.map (smallerBaseFactorHomInv B U.left.1 S U.left.2 hS U.hom
         (Over.w (p.hom.app T t))).op t) =
       testPoint ((overSchemeTest U).obj
         ((Over.iteratedSliceBackward U).obj (Over.mk (p.hom.app T t).left))) := by
@@ -80,61 +80,58 @@ the sections of `H` over `T`. A section of the extension is a factorization `ψ 
 structure morphism of `T` with a section of `H` over `T →ψ U` lying over `ψ`; it goes to that
 section, restricted along the identity of `T`. -/
 def overSchemePointsRelocalizeEquiv (T : (BigFppfOver B S hS)ᵒᵖ) :
-    ((OverShriek.relocalizePresheafFunctor U.hom).obj
-        (overSchemePoints p)).obj T ≃ H.obj.obj T where
-  toFun y := H.obj.map (smallerBaseFactorHom B U.left.obj S U.left.property hS U.hom
-    (OverShriek.relocalizeFactors U.hom _ y)).op y.val.2.val
+    ((OverShriek.relocalizePresheafFunctor U.hom).obj (overSchemePoints p)).obj T ≃ H.1.obj T where
+  toFun y := H.1.map (smallerBaseFactorHom B U.left.1 S U.left.2 hS U.hom
+    (OverShriek.relocalizeFactors U.hom _ y)).op y.1.2.1
   invFun t := OverShriek.relocalizeMk U.hom (overSchemePoints p) (p.hom.app T t).left
-    ⟨H.obj.map (smallerBaseFactorHomInv B U.left.obj S U.left.property hS U.hom
+    ⟨H.1.map (smallerBaseFactorHomInv B U.left.1 S U.left.2 hS U.hom
       (Over.w (p.hom.app T t))).op t, overSchemePoints_restrict_mem p T t⟩
     (Over.w (p.hom.app T t))
   left_inv := by
     rintro ⟨⟨ψ, s⟩, hψ⟩
     have hψ0 : ψ ≫ U.hom = T.unop.hom := hψ
-    let fh := smallerBaseFactorHom B U.left.obj S U.left.property hS U.hom hψ0
-    have h1 : p.hom.app T (H.obj.map fh.op s.val) = fh ≫ p.hom.app _ s.val :=
-      NatTrans.naturality_apply p.hom fh.op s.val
-    have h2 : (p.hom.app _ s.val).left = ψ :=
-      (congrArg Over.Hom.left s.property).trans (congrArg Over.Hom.left (yonedaEquiv_yoneda_map _))
-    have hψ' : (p.hom.app T (H.obj.map fh.op s.val)).left = ψ :=
+    let fh := smallerBaseFactorHom B U.left.1 S U.left.2 hS U.hom hψ0
+    have h1 : p.hom.app T (H.1.map fh.op s.1) = fh ≫ p.hom.app _ s.1 :=
+      NatTrans.naturality_apply p.hom fh.op s.1
+    have h2 : (p.hom.app _ s.1).left = ψ :=
+      (congrArg Over.Hom.left s.2).trans (congrArg Over.Hom.left (yonedaEquiv_yoneda_map _))
+    have hψ' : (p.hom.app T (H.1.map fh.op s.1)).left = ψ :=
       (congrArg Over.Hom.left h1).trans
         ((congrArg (fun k => 𝟙 _ ≫ k) h2).trans (Category.id_comp ψ))
-    let e : (Over.mk (p.hom.app T (H.obj.map fh.op s.val)).left : Over U.left) ⟶ Over.mk ψ :=
+    let e : (Over.mk (p.hom.app T (H.1.map fh.op s.1)).left : Over U.left) ⟶ Over.mk ψ :=
       Over.homMk (𝟙 _) ((Category.id_comp ψ).trans hψ'.symm)
     apply Subtype.ext
     refine Eq.trans ?_ (OverShriek.sigmaMk_eq_self _ s e rfl)
     refine congrArg (Sigma.mk _) (Subtype.ext ?_)
-    refine (Functor.map_comp_apply H.obj fh.op _ s.val).symm.trans
-      (congrArg (fun k => H.obj.map k s.val) (Quiver.Hom.unop_inj (Over.OverMorphism.ext ?_)))
+    refine (FunctorToTypes.map_comp_apply H.1 fh.op _ s.1).symm.trans
+      (congrArg (fun k => H.1.map k s.1) (Quiver.Hom.unop_inj (Over.OverMorphism.ext ?_)))
     rfl
   right_inv := by
     intro t
-    refine (Functor.map_comp_apply H.obj
-      (smallerBaseFactorHomInv B U.left.obj S U.left.property hS U.hom
-          (Over.w (p.hom.app T t))).op _
+    refine (FunctorToTypes.map_comp_apply H.1
+      (smallerBaseFactorHomInv B U.left.1 S U.left.2 hS U.hom (Over.w (p.hom.app T t))).op _
         t).symm.trans ?_
-    have : smallerBaseFactorHom B U.left.obj S U.left.property hS U.hom (Over.w (p.hom.app T t)) ≫
-        smallerBaseFactorHomInv B U.left.obj S U.left.property hS U.hom (Over.w
-            (p.hom.app T t)) = 𝟙 _ :=
+    have : smallerBaseFactorHom B U.left.1 S U.left.2 hS U.hom (Over.w (p.hom.app T t)) ≫
+        smallerBaseFactorHomInv B U.left.1 S U.left.2 hS U.hom (Over.w (p.hom.app T t)) = 𝟙 _ :=
       Over.OverMorphism.ext (by simp [smallerBaseFactorHom, smallerBaseFactorHomInv])
-    have hop : (smallerBaseFactorHomInv B U.left.obj S U.left.property hS U.hom
+    have hop : (smallerBaseFactorHomInv B U.left.1 S U.left.2 hS U.hom
         (Over.w (p.hom.app T t))).op ≫
-        (smallerBaseFactorHom B U.left.obj S U.left.property hS U.hom (Over.w (p.hom.app T t))).op =
+        (smallerBaseFactorHom B U.left.1 S U.left.2 hS U.hom (Over.w (p.hom.app T t))).op =
           𝟙 _ := by
       rw [← op_comp, this, op_id]
-    exact (congrArg (fun k => H.obj.map k t) hop).trans (Functor.map_id_apply _ _ _)
+    exact (congrArg (fun k => H.1.map k t) hop).trans (FunctorToTypes.map_id_apply _ _)
 
 /-- **The lower-shriek extension to `S` of the points of `H` over `U` is `H`**, through the
 bijections `AlgebraicGeometry.Space.overSchemePointsRelocalizeEquiv`. -/
 def overSchemePointsRelocalizeIso :
-    (OverShriek.relocalizePresheafFunctor U.hom).obj (overSchemePoints p) ≅ H.obj :=
+    (OverShriek.relocalizePresheafFunctor U.hom).obj (overSchemePoints p) ≅ H.1 :=
   NatIso.ofComponents (fun T => (overSchemePointsRelocalizeEquiv p T).toIso)
     (by
       intro T T' f
       ext ⟨⟨ψ, s⟩, hψ⟩
-      refine (Functor.map_comp_apply H.obj _ _ s.val).symm.trans
-        (Eq.trans ?_ (Functor.map_comp_apply H.obj _ f s.val))
-      refine congrArg (fun k => H.obj.map k s.val) (Quiver.Hom.unop_inj ?_)
+      refine (FunctorToTypes.map_comp_apply H.1 _ _ s.1).symm.trans
+        (Eq.trans ?_ (FunctorToTypes.map_comp_apply H.1 _ f s.1))
+      refine congrArg (fun k => H.1.map k s.1) (Quiver.Hom.unop_inj ?_)
       refine Over.OverMorphism.ext ?_
       change 𝟙 _ ≫ f.unop.left = f.unop.left ≫ 𝟙 _
       rw [Category.id_comp, Category.comp_id])
@@ -147,20 +144,20 @@ theorem overSchemePointsRelocalizeIso_hom_comp :
       OverShriek.relocalizeToYoneda U.hom (overSchemePoints p) := by
   ext T ⟨⟨ψ, s⟩, hψ⟩
   have hψ0 : ψ ≫ U.hom = T.unop.hom := hψ
-  let fh := smallerBaseFactorHom B U.left.obj S U.left.property hS U.hom hψ0
-  have h1 : p.hom.app T (H.obj.map fh.op s.val) = fh ≫ p.hom.app _ s.val :=
-    NatTrans.naturality_apply p.hom fh.op s.val
-  have h2 : (p.hom.app _ s.val).left = ψ :=
-    (congrArg Over.Hom.left s.property).trans (congrArg Over.Hom.left (yonedaEquiv_yoneda_map _))
+  let fh := smallerBaseFactorHom B U.left.1 S U.left.2 hS U.hom hψ0
+  have h1 : p.hom.app T (H.1.map fh.op s.1) = fh ≫ p.hom.app _ s.1 :=
+    NatTrans.naturality_apply p.hom fh.op s.1
+  have h2 : (p.hom.app _ s.1).left = ψ :=
+    (congrArg Over.Hom.left s.2).trans (congrArg Over.Hom.left (yonedaEquiv_yoneda_map _))
   exact h1.trans (Over.OverMorphism.ext
     ((congrArg (fun k => 𝟙 _ ≫ k) h2).trans (Category.id_comp ψ)))
 
 /-- **The points of `H` over `U` form an algebraic space over `U`** (Stacks 04SG): their
 lower-shriek extension to `S` is the algebraic space `H`. -/
 theorem isAlgebraicSpace_overSchemePoints :
-    IsAlgebraicSpace B U.left.obj U.left.property (overSchemePoints p) :=
-  (isAlgebraicSpace_viewOver_iff B U.left.obj S U.left.property hS U.hom _).1
-    (isAlgebraicSpace_of_iso B S hS (overSchemePointsRelocalizeIso p).symm H.property)
+    IsAlgebraicSpace B U.left.1 U.left.2 (overSchemePoints p) :=
+  (isAlgebraicSpace_viewOver_iff B U.left.1 S U.left.2 hS U.hom _).1
+    (isAlgebraicSpace_of_iso B S hS (overSchemePointsRelocalizeIso p).symm H.2)
 
 /-- **The structure morphism of the points of `H` over `U` is `p`.** For a property `P` of
 morphisms of algebraic spaces over `S` respecting isomorphisms, the structure morphism of the
@@ -169,11 +166,11 @@ algebraic space `AlgebraicGeometry.Space.overSchemePoints p` over `U`, read over
 theorem prop_algebraicSpaceMap_overSchemePoints
     (P : MorphismProperty (AlgebraicSpaces B S hS)) [P.RespectsIso] (hp : P p) :
     P (algebraicSpaceMap B S hS U
-      ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+      ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj
         ⟨overSchemePoints p, isAlgebraicSpace_overSchemePoints p⟩)) := by
   refine (Stack.prop_algebraicSpaceMap_iff B S hS P U _ _).2 ?_
   let i : (⟨(OverShriek.relocalizePresheafFunctor U.hom).obj (overSchemePoints p),
-      isAlgebraicSpace_viewOver B U.left.obj S U.left.property hS U.hom _
+      isAlgebraicSpace_viewOver B U.left.1 S U.left.2 hS U.hom _
         (isAlgebraicSpace_overSchemePoints p)⟩ : AlgebraicSpaces B S hS) ≅ H :=
     ObjectProperty.isoMk _ (overSchemePointsRelocalizeIso p)
   have hw : i.hom ≫ p = ObjectProperty.homMk (OverShriek.relocalizeToYoneda U.hom

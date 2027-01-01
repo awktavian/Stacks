@@ -181,7 +181,7 @@ structure ChernSituation (C : Type w) [Category.{v₁} C] (S : C ⥤ Scheme.{u})
   `c₁^A` is a function on `Pic` and isomorphic invertible modules have the same Picard class. -/
   pull_c₁_pullback : ∀ {X Y : C} (f : X ⟶ Y) (L : (S.obj Y).Modules)
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj Y).presheaf
-      (S.obj Y).ringCatSheaf.property L),
+      (S.obj Y).ringCatSheaf.2 L),
     pull f (c₁ Y (picardClassOf (S.obj Y) L hL)) =
       c₁ X (picardClassOf (S.obj X) ((Scheme.Modules.pullback (S.map f)).obj L)
         (isInvertible_pullback_obj (S.map f) L hL))
@@ -230,7 +230,7 @@ structure ChernSituation (C : Type w) [Category.{v₁} C] (S : C ⥤ Scheme.{u})
   exists_divisorDatum_bundleObject : ∀ (X : C) (T : ShortComplex (S.obj X).Modules)
     (hT : T.ShortExact)
     (_hL : AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj X).presheaf
-      (S.obj X).ringCatSheaf.property T.X₁) (r : ℕ)
+      (S.obj X).ringCatSheaf.2 T.X₁) (r : ℕ)
     (hF : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} T.X₃ (r + 1))
     (hE : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} T.X₂
       (r + 1 + 1)),
@@ -242,7 +242,7 @@ structure ChernSituation (C : Type w) [Category.{v₁} C] (S : C ⥤ Scheme.{u})
               (@Stacks.Chow.bundle (S.obj X) T.X₂
                 (bundleObject X T.X₂ (r + 1) hE).isFiniteLocallyFree).presheaf
               (@Stacks.Chow.bundle (S.obj X) T.X₂
-                (bundleObject X T.X₂ (r + 1) hE).isFiniteLocallyFree).ringCatSheaf.property L),
+                (bundleObject X T.X₂ (r + 1) hE).isFiniteLocallyFree).ringCatSheaf.2 L),
             IsSubbundleDivisorModule T hT
               (bundleObject X T.X₂ (r + 1) hE).isFiniteLocallyFree
               (bundleObject X T.X₃ r hF).isFiniteLocallyFree L hLinv →
@@ -298,7 +298,7 @@ variable {C : Type w} [Category.{v₁} C] {S : C ⥤ Scheme.{u}}
 def PullbackFirstChernCondition (𝔄 : SourceChernSetup.{u, v, v₁, w} C S) : Prop :=
   ∀ {X Y : C} (f : X ⟶ Y) (L : (S.obj Y).Modules)
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj Y).presheaf
-      (S.obj Y).ringCatSheaf.property L),
+      (S.obj Y).ringCatSheaf.2 L),
     𝔄.pull f (𝔄.c₁ Y (picardClassOf (S.obj Y) L hL)) =
       𝔄.c₁ X (picardClassOf (S.obj X) ((Scheme.Modules.pullback (S.map f)).obj L)
         (isInvertible_pullback_obj (S.map f) L hL))
@@ -329,7 +329,7 @@ in it. -/
 def DivisorDatumClause (𝔄 : SourceChernSetup.{u, v, v₁, w} C S) : Prop :=
   ∀ (X : C) (T : ShortComplex (S.obj X).Modules) (hT : T.ShortExact)
     (_hL : AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj X).presheaf
-      (S.obj X).ringCatSheaf.property T.X₁) (r : ℕ)
+      (S.obj X).ringCatSheaf.2 T.X₁) (r : ℕ)
     (hF : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} T.X₃ (r + 1))
     (hE : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} T.X₂
       (r + 1 + 1)),
@@ -342,7 +342,7 @@ def DivisorDatumClause (𝔄 : SourceChernSetup.{u, v, v₁, w} C S) : Prop :=
               (@Stacks.Chow.bundle (S.obj X) T.X₂
                 (𝔄.bundleObject X T.X₂ (r + 1) hE).isFiniteLocallyFree).presheaf
               (@Stacks.Chow.bundle (S.obj X) T.X₂
-                (𝔄.bundleObject X T.X₂ (r + 1) hE).isFiniteLocallyFree).ringCatSheaf.property L),
+                (𝔄.bundleObject X T.X₂ (r + 1) hE).isFiniteLocallyFree).ringCatSheaf.2 L),
             IsSubbundleDivisorModule T hT
               (𝔄.bundleObject X T.X₂ (r + 1) hE).isFiniteLocallyFree
               (𝔄.bundleObject X T.X₃ r hF).isFiniteLocallyFree L hLinv →
@@ -433,14 +433,14 @@ theorem _root_.Stacks.WeilCohomology.SourceChernSetup.mem_grade_of_bundleFormula
   have hbval : ∀ (d : ℕ) (i : Fin (r + 1)), (i : ℕ) ≤ d →
       b d i = ((D i (d - (i : ℕ)) : 𝔄.grade X (d - (i : ℕ))) : 𝔄.A X) := by
     intro d i hid
-    simp only [hb, ite_eq_left hid]
+    simp only [hb, if_pos hid]
   have hbmem : ∀ (d : ℕ) (i : Fin (r + 1)), (i : ℕ) ≤ d → b d i ∈ 𝔄.grade X (d - (i : ℕ)) := by
     intro d i hid
     rw [hbval d i hid]
-    exact (D i (d - (i : ℕ))).property
+    exact (D i (d - (i : ℕ))).2
   have hb0 : ∀ (d : ℕ) (i : Fin (r + 1)), ¬ (i : ℕ) ≤ d → b d i = 0 := by
     intro d i hid
-    simp only [hb, ite_eq_right hid]
+    simp only [hb, if_neg hid]
   have hNn : n < N := lt_of_lt_of_le (Nat.lt_succ_self n) (le_max_right _ _)
   have hFb : ∀ d : ℕ, 𝔄.bundleFormula X E r hE (b d) ∈
       𝔄.grade (𝔄.bundleDatum X E r hE).bundle d := by
@@ -457,7 +457,7 @@ theorem _root_.Stacks.WeilCohomology.SourceChernSetup.mem_grade_of_bundleFormula
       exact AddSubgroup.zero_mem _
   have hsum : ∀ i : Fin (r + 1), ∑ d ∈ Finset.range N, b d i = a i := by
     intro i
-    have hiR : (i : ℕ) ≤ r := Nat.lt_succ_iff.mp i.isLt
+    have hiR : (i : ℕ) ≤ r := Nat.lt_succ_iff.mp i.2
     have hdrop : ∑ d ∈ Finset.range N, b d i = ∑ d ∈ Finset.Ico (i : ℕ) N, b d i := by
       refine (Finset.sum_subset (fun d hd => ?_) (fun d hd hdn => ?_)).symm
       · exact Finset.mem_range.mpr (Finset.mem_Ico.mp hd).2
@@ -515,15 +515,15 @@ theorem _root_.Stacks.WeilCohomology.SourceChernSetup.mem_grade_of_bundleFormula
     have hLHS : (DirectSum.of
         (fun d => (𝔄.grade (𝔄.bundleDatum X E r hE).bundle d : Type v)) n
           ⟨𝔄.bundleFormula X E r hE a, hn⟩) m = 0 := by
-      rw [DirectSum.of_apply, dite_eq_right (Ne.symm hmn)]
+      rw [DirectSum.of_apply, dif_neg (Ne.symm hmn)]
     have hRHS : (∑ d ∈ Finset.range N,
         DirectSum.of (fun d => (𝔄.grade (𝔄.bundleDatum X E r hE).bundle d : Type v)) d
           ⟨𝔄.bundleFormula X E r hE (b d), hFb d⟩) m =
         ⟨𝔄.bundleFormula X E r hE (b m), hFb m⟩ := by
-      rw [DFinsupp.finsetSum_apply]
+      rw [DFinsupp.finset_sum_apply]
       refine (Finset.sum_eq_single m (fun d _ hdm => ?_) (fun hmm => absurd hm hmm)).trans ?_
-      · rw [DirectSum.of_apply, dite_eq_right hdm]
-      · rw [DirectSum.of_apply, dite_eq_left rfl]
+      · rw [DirectSum.of_apply, dif_neg hdm]
+      · rw [DirectSum.of_apply, dif_pos rfl]
     rw [hLHS, hRHS] at heval
     simpa using (Subtype.ext_iff.mp heval).symm
   have hFan : 𝔄.bundleFormula X E r hE a = 𝔄.bundleFormula X E r hE (b n) := by
@@ -558,9 +558,9 @@ This is the form every consumer uses, and it is a **theorem**, not a condition: 
 of invertible modules costs nothing beyond the source's condition. -/
 theorem pull_c₁ {X Y : C} (f : X ⟶ Y) (L : (S.obj Y).Modules)
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj Y).presheaf
-      (S.obj Y).ringCatSheaf.property L) (L' : (S.obj X).Modules)
+      (S.obj Y).ringCatSheaf.2 L) (L' : (S.obj X).Modules)
     (hL' : AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj X).presheaf
-      (S.obj X).ringCatSheaf.property L')
+      (S.obj X).ringCatSheaf.2 L')
     (e : (Scheme.Modules.pullback (S.map f)).obj L ≅ L') :
     𝔖.pull f (𝔖.c₁ Y (picardClassOf (S.obj Y) L hL)) =
       𝔖.c₁ X (picardClassOf (S.obj X) L' hL') := by
@@ -620,7 +620,7 @@ Condition (5) is still taken from the field at the explicit class; what remains 
 is recorded on the field. -/
 theorem exists_divisorDatum (X : C) (T : ShortComplex (S.obj X).Modules) (hT : T.ShortExact)
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj X).presheaf
-      (S.obj X).ringCatSheaf.property T.X₁) (r : ℕ)
+      (S.obj X).ringCatSheaf.2 T.X₁) (r : ℕ)
     (hF : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} T.X₃ (r + 1))
     (hE : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} T.X₂
       (r + 1 + 1)) :
@@ -663,7 +663,7 @@ assumption: `c₁^A` is additive on `Pic(𝐏(ℰ))`, and condition (3) identifi
 `Stacks.WeilCohomology.ChernSetup.chernClass_add_one_of_invertibleSub` consumes. -/
 theorem c₁_divisorClass (X : C) (L : (S.obj X).Modules)
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj X).presheaf
-      (S.obj X).ringCatSheaf.property L) (E : (S.obj X).Modules) (r : ℕ)
+      (S.obj X).ringCatSheaf.2 L) (E : (S.obj X).Modules) (r : ℕ)
     (hE : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} E (r + 1)) :
     𝔖.c₁ (𝔖.bundleDatum X E r hE).bundle
         ((𝔖.bundleDatum X E r hE).twistClass -
@@ -740,7 +740,7 @@ theorem chernClass_mem_grade (X : C) (E : (S.obj X).Modules) (r : ℕ)
   have htuple : ∀ (i : Fin (r + 1)) (k : ℕ), (i : ℕ) + k = r + 1 →
       𝔖.chernTuple X E r hE i ∈ 𝔖.grade X k := by
     refine 𝔖.mem_grade_of_bundleFormula X E r hE (𝔖.chernTuple X E r hE) (r + 1) ?_
-    change 𝔖.bundleFormula X E r hE (𝔖.chernTuple X E r hE) ∈ _
+    show 𝔖.bundleFormula X E r hE (𝔖.chernTuple X E r hE) ∈ _
     rw [𝔖.bundleFormula_chernTuple X E r hE]
     exact htop
   rcases Nat.eq_zero_or_pos j with rfl | hj
@@ -815,7 +815,7 @@ zero, so `𝒪_P(1)` is the pullback of `ℒ`; condition (3) identifies `c₁^A(
 `c₁^A(𝒪_P(1))`. -/
 theorem chernSeries_coeff_invertible (X : C) (L : (S.obj X).Modules)
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj X).presheaf
-      (S.obj X).ringCatSheaf.property L)
+      (S.obj X).ringCatSheaf.2 L)
     (h1 : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} L 1) (n : ℕ) :
     (𝔖.chernSeries X L 1 h1).coeff n =
       if n = 0 then 1 else
@@ -844,14 +844,13 @@ theorem chernSeries_coeff_invertible (X : C) (L : (S.obj X).Modules)
     rfl
   rw [𝔖.chernSeries_coeff_succ X L 0 h1 n]
   rcases Nat.eq_zero_or_pos n with rfl | hn
-  · rw [𝔖.chernClass_zero X L 0 h1, ite_eq_left rfl]
+  · rw [𝔖.chernClass_zero X L 0 h1, if_pos rfl]
   rcases le_or_gt n 1 with hle | hgt
   · have hn1 : n = 1 := by omega
     subst hn1
-    rw [𝔖.chernClass_of_le X L 0 h1 (by omega) (by omega), ite_eq_right one_ne_zero,
-      ite_eq_left rfl]
+    rw [𝔖.chernClass_of_le X L 0 h1 (by omega) (by omega), if_neg one_ne_zero, if_pos rfl]
     simpa using hkey
-  · rw [𝔖.chernClass_of_gt X L 0 h1 (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+  · rw [𝔖.chernClass_of_gt X L 0 h1 (by omega), if_neg (by omega), if_neg (by omega)]
 
 end ChernSituation
 

@@ -111,11 +111,9 @@ def goodComparison (V' : SmallEtale.GoodChart B Y.obj Y.property) :
   (exists_goodComparison g hg V'.obj V'.property).choose
 
 /-- The comparison on a good chart is an isomorphism. -/
-theorem isIso_goodComparison (V' : SmallEtale.GoodChart B Y.obj Y.property) :
+instance isIso_goodComparison (V' : SmallEtale.GoodChart B Y.obj Y.property) :
     IsIso (goodComparison g hg V') :=
   (exists_goodComparison g hg V'.obj V'.property).choose_spec.1
-
-attribute [local instance] AlgebraicGeometry.isIso_goodComparison
 
 /-- The comparison on a good chart carries `pr₂^* b` to `g⁻¹(b) ≫ g^♯`. -/
 theorem isComparison_goodComparison (V' : SmallEtale.GoodChart B Y.obj Y.property) :
@@ -229,7 +227,7 @@ def goodRestrictionIso (F : Sheaf (SmallEtale.topology B X.obj X.property) (Type
     (SmallEtale.goodChartInclusion B Y.obj Y.property).op ⋙ (g.toToposHom.pushforward.obj F).obj ≅
       (SmallEtale.goodChartInclusion B Y.obj Y.property).op ⋙
         ((smallEtaleRingedToposHom B (glueHom g)).toToposHom.pushforward.obj F).obj :=
-  NatIso.ofComponents (fun V' => (goodSectionEquiv g hg F V'.unop).toIso) (fun ι =>
+  NatIso.ofComponents (fun V' => (goodSectionEquiv g hg F V'.unop).toIso) (fun {V₁ V₂} ι =>
     TypeCat.homEquiv.injective (funext fun s => goodSectionEquiv_naturality g hg F ι.unop s))
 
 /-- `goodSectionEquiv` is natural in the sheaf `F`. -/
@@ -284,13 +282,13 @@ theorem pushforwardIso_commutes :
       RingedToposHom.forgetFSharp (smallEtaleRingedToposHom B (glueHom g)) := by
   refine sheaf_hom_ext_goodChart ?_
   rw [ObjectProperty.FullSubcategory.comp_hom, Functor.whiskerLeft_comp]
-  change _ ≫ Functor.whiskerLeft _ (pushforwardIsoApp g hg _).hom.hom = _
+  show _ ≫ Functor.whiskerLeft _ (pushforwardIsoApp g hg _).hom.hom = _
   rw [whiskerLeft_pushforwardIsoApp]
   refine NatTrans.ext (funext fun V' => TypeCat.homEquiv.injective (funext fun s => ?_))
   let Jy := SmallEtale.topology B Y.obj Y.property
   let Jx := SmallEtale.topology B X.obj X.property
   let cI := goodComparisonIso g hg V'.unop
-  change goodSectionEquiv g hg _ V'.unop
+  show goodSectionEquiv g hg _ V'.unop
       ((RingedToposHom.forgetFSharp g).hom.app (op V'.unop.obj) s) =
     (show ↥Γ((SmallEtale.toScheme B X.obj X.property).obj
       ((smallEtaleBaseChange B (glueHom g)).obj V'.unop.obj), ⊤) from
@@ -329,8 +327,6 @@ def twoIsoGlueHom :
   commutes := pushforwardIso_commutes g hg
 
 end Assembly
-
-attribute [local instance] AlgebraicGeometry.isIso_goodComparison
 
 /-- **The existence clause of Stacks 04I7 holds.** -/
 theorem clause04I7 (B : BigEtaleSite.{u}) : Clause04I7 B :=

@@ -97,7 +97,7 @@ theorem isoSymmTrans_of_trans_eq {𝒞 : Type*} [Category 𝒞] {W X Y Z Z' : �
     e₂.symm ≪≫ e₁.symm ≪≫ e₄ = e₃ ≪≫ e₅.symm := by
   have hh : e₁.hom ≫ e₂.hom ≫ e₃.hom = e₄.hom ≫ e₅.hom := congrArg Iso.hom h
   refine Iso.ext ?_
-  change e₂.inv ≫ e₁.inv ≫ e₄.hom = e₃.hom ≫ e₅.inv
+  show e₂.inv ≫ e₁.inv ≫ e₄.hom = e₃.hom ≫ e₅.inv
   rw [Iso.eq_comp_inv, Category.assoc, Category.assoc, ← hh]
   simp
 
@@ -125,8 +125,8 @@ theorem smallBaseChangeSharp_factoredCompInv (f : X ⟶ Y) (g : Y ⟶ Z) (fg : X
           (smallBaseChangeSharp B S hS f hf) ≫
         (Functor.sheafPushforwardContinuousNatTrans
           (smallBaseChange_factoredComp B S hS f g fg hf hg hfg w).inv RingCat.{u}
-          (SmallEtale.topology B S hS Z.obj) (SmallEtale.topology B S hS X.obj)).app
-          (smallEtaleRingSheaf B S hS X.obj X.property) =
+          (SmallEtale.topology B S hS Z.1) (SmallEtale.topology B S hS X.1)).app
+          (smallEtaleRingSheaf B S hS X.1 X.2) =
       smallBaseChangeSharp B S hS fg hfg := by
   subst w
   have h := smallBaseChangeSharp_comp B S hS f g hf hg hfg

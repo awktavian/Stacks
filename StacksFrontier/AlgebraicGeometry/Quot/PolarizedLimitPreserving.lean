@@ -168,7 +168,7 @@ theorem sliceAtTerminal_map_left (p : 𝒮 ⥤ C) (hT : IsTerminal T) {x y : �
 object of `V`: two morphisms to a terminal object agree. -/
 theorem sliceAtTerminal_obj_eq (p : 𝒮 ⥤ C) (hT : IsTerminal T) {x : 𝒮} {V : Over T}
     (h : p.obj x = V.left) : (p.sliceAtTerminal hT).obj x = V := by
-  change Over.mk (hT.from (p.obj x)) = V
+  show Over.mk (hT.from (p.obj x)) = V
   rw [h]
   exact congrArg Over.mk (hT.hom_ext _ _)
 
@@ -233,7 +233,7 @@ This is the shape in which a limit-descent argument supplies the condition: the 
 strongly cartesian because the category is fibred in groupoids, so its source is canonically
 isomorphic in the fibre to the chosen pullback of its target. -/
 theorem essSurj_colimitComparison_of_exists_stage_lift (hp : p.IsFiberedInGroupoids)
-    (h : ∀ x : p.Fiber c.pt, ∃ (i : I) (xᵢ : p.Fiber (D.obj i)) (φ : x.val ⟶ xᵢ.val),
+    (h : ∀ x : p.Fiber c.pt, ∃ (i : I) (xᵢ : p.Fiber (D.obj i)) (φ : x.1 ⟶ xᵢ.1),
       p.IsHomLift (c.π.app i) φ) :
     (colimitComparison p D c).EssSurj :=
   essSurj_colimitComparison_of_exists_stage_iso p D c fun x => by

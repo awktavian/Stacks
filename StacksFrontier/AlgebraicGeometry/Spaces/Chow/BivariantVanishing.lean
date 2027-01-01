@@ -145,7 +145,7 @@ theorem IntegralClosedSubspace.pushforward_whole (hX : IsAlgebraicSpace B S hS X
     IntegralClosedSubspace.pushforward B S hS hX hZ hXdec Z.isClosedSubspace.2
         (Z.whole B S hS) = Z := by
   refine injective_integralClosedSubspaceSupport B S hS hX (IrreducibleCloseds.ext ?_)
-  change subspacePointSet B S hS X
+  show subspacePointSet B S hS X
       (IntegralClosedSubspace.pushforward B S hS hX hZ hXdec Z.isClosedSubspace.2
         (Z.whole B S hS)).subspace =
     subspacePointSet B S hS X Z.subspace
@@ -241,7 +241,7 @@ def integralClosedSubspaceCycle : CycleGroup D sX k :=
 /-- The coefficient function of the cycle `[Z]` is `integralClosedSubspaceCycleCoeff`. -/
 @[simp]
 theorem integralClosedSubspaceCycle_coe :
-    (integralClosedSubspaceCycle D sX Z k).val = integralClosedSubspaceCycleCoeff D sX Z k :=
+    (integralClosedSubspaceCycle D sX Z k).1 = integralClosedSubspaceCycleCoeff D sX Z k :=
   rfl
 
 end Cycle
@@ -258,11 +258,11 @@ sum, over that set, of its coefficients times the cycles of those subspaces. -/
 theorem eq_sum_integralClosedSubspaceCycle (sX : X ⟶ D.space) (k : ℤ)
     (β : CycleGroup D sX k)
     (s : Finset (IntegralClosedSubspace D.site D.base D.base_mem X))
-    (hs : ∀ Z, β.val Z ≠ 0 → Z ∈ s) :
-    β = ∑ Z ∈ s, β.val Z • integralClosedSubspaceCycle D sX Z k := by
+    (hs : ∀ Z, β.1 Z ≠ 0 → Z ∈ s) :
+    β = ∑ Z ∈ s, β.1 Z • integralClosedSubspaceCycle D sX Z k := by
   refine Subtype.ext (funext fun W => ?_)
-  have hcoe : (∑ Z ∈ s, β.val Z • integralClosedSubspaceCycle D sX Z k).val W =
-      ∑ Z ∈ s, β.val Z * integralClosedSubspaceCycleCoeff D sX Z k W := by
+  have hcoe : (∑ Z ∈ s, β.1 Z • integralClosedSubspaceCycle D sX Z k).1 W =
+      ∑ Z ∈ s, β.1 Z * integralClosedSubspaceCycleCoeff D sX Z k W := by
     rw [AddSubmonoidClass.coe_finsetSum]
     rw [Finset.sum_apply]
     exact Finset.sum_congr rfl fun Z _ => by
@@ -270,9 +270,9 @@ theorem eq_sum_integralClosedSubspaceCycle (sX : X ⟶ D.space) (k : ℤ)
   rw [hcoe, Finset.sum_eq_single W
     (fun Z _ hZW => by rw [integralClosedSubspaceCycleCoeff_of_ne D sX Z k (Ne.symm hZW), mul_zero])
     fun hW => by rw [of_not_not (mt (hs W) hW), zero_mul]]
-  by_cases hβW : β.val W = 0
+  by_cases hβW : β.1 W = 0
   · rw [hβW, zero_mul]
-  · rw [integralClosedSubspaceCycleCoeff_self D sX W k (β.property.2 W hβW), mul_one]
+  · rw [integralClosedSubspaceCycleCoeff_self D sX W k (β.2.2 W hβW), mul_one]
 
 end Sum
 
@@ -324,7 +324,7 @@ theorem cycleGroupClosedPushforward_cycle_whole (sX : X ⟶ D.space) (hX : D.IsG
       Z.isClosedSubspace.2 (Z.whole D.site D.base D.base_mem) = Z :=
     IntegralClosedSubspace.pushforward_whole D.site D.base D.base_mem hX.1 hXdec Z hZ
   refine Subtype.ext (funext fun W => ?_)
-  change cycleClosedPushforward D hX.1 hZ hXdec Z.isClosedSubspace.2
+  show cycleClosedPushforward D hX.1 hZ hXdec Z.isClosedSubspace.2
       (integralClosedSubspaceCycleCoeff D sZ (Z.whole D.site D.base D.base_mem) k) W =
     integralClosedSubspaceCycleCoeff D sX Z k W
   by_cases hW : ∃ V, IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX.1 hZ hXdec
@@ -459,7 +459,7 @@ theorem eq_zero_iff_capsFundamentalClassesToZero
     (hpp : G.IsInducedByClosedCyclePushforward) (hbc : D.HasGoodSubspaceBaseChanges sX)
     (hfin : ∀ {X' : D.Ambient} (g : X' ⟶ X) (hg : D.IsGood (g ≫ sX)) (k : ℤ)
       (α : G.chow (g ≫ sX) hg k), ∃ β : CycleGroup D (g ≫ sX) k,
-        (Function.support β.val).Finite ∧ G.cycleClass (g ≫ sX) hg k β = α)
+        (Function.support β.1).Finite ∧ G.cycleClass (g ≫ sX) hg k β = α)
     (c : chowCohomologyComponent D G sX hX p) :
     c = 0 ↔ BivariantClass.CapsFundamentalClassesToZero D G sX hX p c := by
   refine ⟨fun h => h ▸ zero_capsFundamentalClassesToZero D G sX hX p, fun hc => ?_⟩
@@ -473,7 +473,7 @@ theorem eq_zero_iff_capsFundamentalClassesToZero
   refine Finset.sum_eq_zero fun Z hZ => ?_
   rw [map_zsmul, map_zsmul,
     cap_integralClosedSubspaceCycle_eq_zero D G sX hX p hpp hbc c hc g hg hpb Z k
-      (β.property.2 Z (hβfin.mem_toFinset.1 hZ)),
+      (β.2.2 Z (hβfin.mem_toFinset.1 hZ)),
     smul_zero]
 
 end Vanishing

@@ -120,41 +120,41 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (s : S)
 `s` contained in `W₀`: the preimages of the trace of `U` on `W₀` along the transition morphisms of
 `AlgebraicGeometry.affineOpenNhdsDiagram`. -/
 noncomputable abbrev opensSpecStalkDiagram : Over W₀ ⥤ Scheme.{u} :=
-  opensDiagram (affineOpenNhdsDiagram S s) W₀ (Scheme.Opens.ι (X := S) W₀.obj.val ⁻¹ᵁ U)
+  opensDiagram (affineOpenNhdsDiagram S s) W₀ (Scheme.Opens.ι (X := S) W₀.obj.1 ⁻¹ᵁ U)
 
 /-- The overlap `W ∩ U` at the stage indexed by `j`, as an open of `W`. -/
 noncomputable abbrev opensSpecStalkStageOpen (j : Over W₀) :
     ((affineOpenNhdsDiagram S s).obj j.left).Opens :=
-  (affineOpenNhdsDiagram S s).map j.hom ⁻¹ᵁ (Scheme.Opens.ι (X := S) W₀.obj.val ⁻¹ᵁ U)
+  (affineOpenNhdsDiagram S s).map j.hom ⁻¹ᵁ (Scheme.Opens.ι (X := S) W₀.obj.1 ⁻¹ᵁ U)
 
 /-- The apex of the scheme-level limit cone, as an open of `Spec 𝒪_{S, s}`.  By
 `AlgebraicGeometry.specStalkCone_π_preimage` it is `S.fromSpecStalk s ⁻¹ᵁ U`, the `V` of the
 tag, but not by `rfl`. -/
 noncomputable abbrev opensSpecStalkApexOpen : (Spec (S.presheaf.stalk s)).Opens :=
-  (specStalkCone S s).π.app W₀ ⁻¹ᵁ (Scheme.Opens.ι (X := S) W₀.obj.val ⁻¹ᵁ U)
+  (specStalkCone S s).π.app W₀ ⁻¹ᵁ (Scheme.Opens.ι (X := S) W₀.obj.1 ⁻¹ᵁ U)
 
 /-- The structure morphism to `S` of a stage `W ∩ U`: its open immersion into `W`, followed by the
 open immersion of `W` into `S`. -/
 noncomputable def opensSpecStalkStageHom (j : Over W₀) :
     (opensSpecStalkDiagram S s W₀ U).obj j ⟶ S :=
   Scheme.Opens.ι ((affineOpenNhdsDiagram S s).map j.hom ⁻¹ᵁ
-      (Scheme.Opens.ι (X := S) W₀.obj.val ⁻¹ᵁ U)) ≫
-    Scheme.Opens.ι (X := S) j.left.obj.val
+      (Scheme.Opens.ι (X := S) W₀.obj.1 ⁻¹ᵁ U)) ≫
+    Scheme.Opens.ι (X := S) j.left.obj.1
 
 /-- The structure morphism to `S` of the apex `V = Spec 𝒪_{S, s} ∩ U`: its open immersion into
 `Spec 𝒪_{S, s}`, followed by `AlgebraicGeometry.Scheme.fromSpecStalk`. -/
 noncomputable def opensSpecStalkApexHom :
     (opensSpecStalkApexOpen S s W₀ U).toScheme ⟶ S :=
   Scheme.Opens.ι ((specStalkCone S s).π.app W₀ ⁻¹ᵁ
-      (Scheme.Opens.ι (X := S) W₀.obj.val ⁻¹ᵁ U)) ≫ S.fromSpecStalk s
+      (Scheme.Opens.ι (X := S) W₀.obj.1 ⁻¹ᵁ U)) ≫ S.fromSpecStalk s
 
 /-- The structure morphism of a stage is a monomorphism, being a composite of two open
 immersions. -/
 instance mono_opensSpecStalkStageHom (j : Over W₀) :
     Mono (opensSpecStalkStageHom S s W₀ U j) := by
   have h₁ : Mono (Scheme.Opens.ι ((affineOpenNhdsDiagram S s).map j.hom ⁻¹ᵁ
-      (Scheme.Opens.ι (X := S) W₀.obj.val ⁻¹ᵁ U))) := inferInstance
-  have h₂ : Mono (Scheme.Opens.ι (X := S) j.left.obj.val) := inferInstance
+      (Scheme.Opens.ι (X := S) W₀.obj.1 ⁻¹ᵁ U))) := inferInstance
+  have h₂ : Mono (Scheme.Opens.ι (X := S) j.left.obj.1) := inferInstance
   exact mono_comp' h₁ h₂
 
 /-- For `g : X ⟶ Y` and `h : Y ⟶ Z` with `g ≫ h = k`, the restriction `g.resLE V V' e` followed
@@ -168,8 +168,8 @@ theorem resLE_comp_ι_comp {X Y Z : Scheme.{u}} (g : X ⟶ Y) (V : Y.Opens) (V' 
 theorem opensSpecStalkDiagram_map_comp_stageHom {j k : Over W₀} (f : j ⟶ k) :
     (opensSpecStalkDiagram S s W₀ U).map f ≫ opensSpecStalkStageHom S s W₀ U k =
       opensSpecStalkStageHom S s W₀ U j := by
-  have hι : (affineOpenNhdsDiagram S s).map f.left ≫ Scheme.Opens.ι (X := S) k.left.obj.val =
-      Scheme.Opens.ι (X := S) j.left.obj.val := by
+  have hι : (affineOpenNhdsDiagram S s).map f.left ≫ Scheme.Opens.ι (X := S) k.left.obj.1 =
+      Scheme.Opens.ι (X := S) j.left.obj.1 := by
     rw [affineOpenNhdsDiagram_map]
     exact Scheme.homOfLE_ι S _
   rw [opensSpecStalkStageHom, opensSpecStalkStageHom, opensDiagram_map]
@@ -178,13 +178,13 @@ theorem opensSpecStalkDiagram_map_comp_stageHom {j k : Over W₀} (f : j ⟶ k) 
 /-- A leg of the scheme-level limit cone is a morphism over `S`. -/
 theorem opensCone_π_app_comp_stageHom (j : Over W₀) :
     (opensCone (affineOpenNhdsDiagram S s) (specStalkCone S s) W₀
-          (Scheme.Opens.ι (X := S) W₀.obj.val ⁻¹ᵁ U)).π.app j ≫
+          (Scheme.Opens.ι (X := S) W₀.obj.1 ⁻¹ᵁ U)).π.app j ≫
         opensSpecStalkStageHom S s W₀ U j =
       opensSpecStalkApexHom S s W₀ U := by
-  have hι : (specStalkCone S s).π.app j.left ≫ Scheme.Opens.ι (X := S) j.left.obj.val =
+  have hι : (specStalkCone S s).π.app j.left ≫ Scheme.Opens.ι (X := S) j.left.obj.1 =
       S.fromSpecStalk s := by
     rw [specStalkCone_π_app]
-    exact Scheme.Opens.fromSpecStalkOfMem_ι _ s j.left.obj.property
+    exact Scheme.Opens.fromSpecStalkOfMem_ι _ s j.left.obj.2
   rw [opensSpecStalkStageHom, opensSpecStalkApexHom, opensCone_π_app]
   exact resLE_comp_ι_comp _ _ _ _ _ _ hι
 
@@ -194,7 +194,7 @@ include hS in
 /-- Every stage `W ∩ U` is a scheme of the site: it is an open of an open of `S`. -/
 theorem contains_opensSpecStalkDiagram_obj (j : Over W₀) :
     B.Contains ((opensSpecStalkDiagram S s W₀ U).obj j) :=
-  B.contains_coe_opens (B.contains_coe_opens hS j.left.obj.val)
+  B.contains_coe_opens (B.contains_coe_opens hS j.left.obj.1)
     (opensSpecStalkStageOpen S s W₀ U j)
 
 include hS in
@@ -299,7 +299,7 @@ noncomputable def opensSpecStalkSiteπ (j : Over W₀) :
       (X := B.obj (contains_opensSpecStalkApexOpen B S hS s W₀ U))
       (Y := B.obj (contains_opensSpecStalkDiagram_obj B S hS s W₀ U j))
       ((opensCone (affineOpenNhdsDiagram S s) (specStalkCone S s) W₀
-        (Scheme.Opens.ι (X := S) W₀.obj.val ⁻¹ᵁ U)).π.app j))
+        (Scheme.Opens.ι (X := S) W₀.obj.1 ⁻¹ᵁ U)).π.app j))
     (by
       apply ObjectProperty.hom_ext
       exact opensCone_π_app_comp_stageHom S s W₀ U j)
@@ -310,7 +310,7 @@ noncomputable def opensSpecStalkSiteπ (j : Over W₀) :
 theorem toScheme_map_opensSpecStalkSiteπ (j : Over W₀) :
     (BigFppfOver.toScheme B S hS).map (opensSpecStalkSiteπ B S hS s W₀ U j) =
       (opensCone (affineOpenNhdsDiagram S s) (specStalkCone S s) W₀
-        (Scheme.Opens.ι (X := S) W₀.obj.val ⁻¹ᵁ U)).π.app j :=
+        (Scheme.Opens.ι (X := S) W₀.obj.1 ⁻¹ᵁ U)).π.app j :=
   rfl
 
 /-- **The cone exhibiting `V = Spec 𝒪_{S, s} ∩ U` over the overlaps `W ∩ U` in the big fppf
@@ -403,7 +403,7 @@ of schemes.** -/
 noncomputable def isLimitSchemeConeOpensSpecStalkSiteCone :
     IsLimit (schemeConeOfSiteCone B S hS s W₀ U (opensSpecStalkSiteCone B S hS s W₀ U)) :=
   IsLimit.ofIsoLimit (isLimitOpensSpecStalkCone S s W₀ U)
-    (Cone.ext (Iso.refl _) fun _ => (Category.id_comp _).symm)
+    (Cones.ext (Iso.refl _) fun _ => (Category.id_comp _).symm)
 
 /-- The diagram of overlaps in the site, composed with the underlying-scheme functor, is
 `AlgebraicGeometry.opensSpecStalkDiagram`, by the isomorphism whose components are identities. -/
@@ -428,7 +428,7 @@ noncomputable def isLimitMapConeOpensSpecStalkSiteCone :
     IsLimit ((BigFppfOver.toScheme B S hS).mapCone (opensSpecStalkSiteCone B S hS s W₀ U)) :=
   (IsLimit.postcomposeHomEquiv (opensSpecStalkSiteDiagramCompIso B S hS s W₀ U) _)
     (IsLimit.ofIsoLimit (isLimitOpensSpecStalkCone S s W₀ U)
-      (Cone.ext (Iso.refl _) fun j =>
+      (Cones.ext (Iso.refl _) fun j =>
         ((Category.id_comp _).trans ((Category.comp_id _).trans
           (toScheme_map_opensSpecStalkSiteπ B S hS s W₀ U j))).symm))
 

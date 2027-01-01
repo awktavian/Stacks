@@ -24,8 +24,7 @@ docstrings record this as the bookkeeping that is owed:
 `StacksFrontier/AlgebraicGeometry/AmplePullbackPart1/Restriction.lean`, under
 "What this does *not* give", says that "the nonvanishing locus of the resulting section over `U`
 is not compared with the nonvanishing locus of the section of the restriction it came from", and
-`StacksFrontier/AlgebraicGeometry/PullbackExtension/Basic.lean` lists as the first of the two
-ingredients
+`StacksFrontier/AlgebraicGeometry/PullbackExtension/Basic.lean` lists as the first of the two ingredients
 still missing for part (1) of [Stacks, Tag 0892] "the nonvanishing open of a section of a module
 over an open subscheme, and its compatibility with restriction along the open immersion". That
 comparison is what this file supplies.
@@ -222,7 +221,7 @@ variable {X : Scheme.{u}} (U : X.Opens) (N : X.Modules)
 /-- Every point of the open subscheme `U.toScheme` lies over `U`, so the inverse image of `U`
 along `U.ι` is everything. Stated as an inequality rather than the equality `U.ι ⁻¹ᵁ U = ⊤`
 because it is used as a morphism of opens. -/
-theorem top_le_ι_preimage_self : (⊤ : U.toScheme.Opens) ≤ U.ι ⁻¹ᵁ U := fun x _ => x.property
+theorem top_le_ι_preimage_self : (⊤ : U.toScheme.Opens) ≤ U.ι ⁻¹ᵁ U := fun x _ => x.2
 
 /-- **A section of `N` over `U`, read as a global section of `U.ι^* N`**: the unit of the
 module-pullback adjunction at `U`, followed by the restriction along
@@ -244,9 +243,9 @@ theorem mem_nonvanishingLocus_restrictSection_iff (s : Γ(N, U)) (x : U.toScheme
       U.ι.base x ∈ nonvanishingLocusOn N U s := by
   refine Iff.trans (Stacks.Ample.mem_nonvanishingLocus_iff _ _ x) ?_
   refine Iff.trans ?_
-    (mem_nonvanishingLocusOn_iff N U (show U.ι.base x ∈ U from x.property)).symm
+    (mem_nonvanishingLocusOn_iff N U (show U.ι.base x ∈ U from x.2)).symm
   refine not_congr ?_
-  refine Iff.trans ?_ (mem_maximalSmul_germ_pullbackUnit_iff U.ι N s x x.property)
+  refine Iff.trans ?_ (mem_maximalSmul_germ_pullbackUnit_iff U.ι N s x x.2)
   exact Iff.of_eq (congrArg
     (· ∈ Stacks.ModuleStalk.maximalSmul (Stacks.AmpleLocallyClosed.pullbackModule U.ι N) x)
     (TopCat.Presheaf.germ_res_apply (C := Ab.{u})
@@ -339,7 +338,7 @@ theorem sectionOfRestrictGlobalSection_restrictSection (s : Γ(N, U)) :
         (homOfLE (top_le_ι_preimage_self U)).op).hom w)
       (pullbackUnit_eq_restrictIsoPullback_hom_app U N s))
       (restrictIsoPullback_hom_app_res U N _)
-  change (N.presheaf.map (eqToHom U.ι_image_top.symm).op).hom
+  show (N.presheaf.map (eqToHom U.ι_image_top.symm).op).hom
       (Scheme.Modules.Hom.app (restrictIsoPullback U N).inv ⊤ (restrictSection U N s)) = s
   rw [h1, iso_inv_app_hom_app (restrictIsoPullback U N)]
   exact map_map_map_self N (homOfLE (U.ι.image_preimage_le U)).op

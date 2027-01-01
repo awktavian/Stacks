@@ -46,7 +46,8 @@ open Stacks.Cohomology.Leray (sectionsFunctor)
 
 universe u
 
-attribute [local implicit_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
+  Stacks.SheafOfModules.Tensor.ringSheaf
 
 namespace AlgebraicGeometry.DeRhamKatzOdaCech
 
@@ -215,7 +216,7 @@ theorem deRhamAbelianComplexPlusIso_inv_globalExtend (n : ℕ)
     ComplexShape.embeddingUpNat (rfl : ComplexShape.embeddingUpNat.f n = n)
   have h2 := congrArg (sectionsFunctor X.carrier ⊤).map h
   rw [Functor.map_comp] at h2
-  change ((sectionsFunctor X.carrier ⊤).map ((HomologicalComplex.mapHomologicalComplexExtendIso
+  show ((sectionsFunctor X.carrier ⊤).map ((HomologicalComplex.mapHomologicalComplexExtendIso
     (_root_.SheafOfModules.toSheaf.{u, u, u, u} (SheafOfModules.underlyingRingSheaf (baseSheaf p)))
     (SheafOfModules.deRhamComplex (Scheme.Hom.deRhamAlgebras p)
       (SheafOfModules.deRhamDifferential (Scheme.Hom.deRhamAlgebras p)))
@@ -370,7 +371,7 @@ theorem deRhamPullbackModule_classMap_restrictTot (b : ℕ)
     classMap_restrictTot_abelianCycle (f ≫ g) U hU b _ (pullbackGlobalForm_closed f g b σ hσ),
     ← cyclesMap_pushforwardMap_abelianCycle f g b σ hσ,
     ← Scheme.Hom.deRhamCohomologyPullback_abelianGlobalClass]
-  change ((SheafOfModules.deRhamCohomologyAbelianIsoDeRhamCohomology _ _ (b : ℤ)).hom.hom
+  show ((SheafOfModules.deRhamCohomologyAbelianIsoDeRhamCohomology _ _ (b : ℤ)).hom.hom
     ((Scheme.Hom.deRhamCohomologyPullback f g (f ≫ g) (𝟙 S) (by simp) b).hom
       ((SheafOfModules.deRhamCohomologyAbelianIsoDeRhamCohomology _ _ (b : ℤ)).inv.hom
         ((SheafOfModules.deRhamCohomologyAbelianIsoDeRhamCohomology _ _ (b : ℤ)).hom.hom _)))) = _
@@ -497,10 +498,9 @@ theorem formsEquiv_restrict_pullbackGlobalForm {V : X.Opens} (hV : IsAffineOpen 
     have h4 := Stacks.DeRham.FormsGenerators.formsSectionsIso_hom_smul_gen g (isAffineOpen_top Y)
       (isAffineOpen_top S) (le_preimage_top g ⊤) c a
     refine (congrArg (formsEquiv (f ≫ g) hV b) ((congrArg _ h1).trans h2)).trans ?_
-    refine (formsEquiv_apply (f ≫ g) hV b _).trans (h3.trans ?_)
+    refine h3.trans ?_
     refine Eq.trans ?_ (congrArg (Stacks.AlgebraicGeometry.AffineOpenDeRham.formsMap (baseMap g)
-      (totalChartMap f g V) (chartMap f V) (baseMap_comp_chartMap f g V) b)
-        ((formsEquiv_apply g (isAffineOpen_top Y) b _).trans h4)).symm
+      (totalChartMap f g V) (chartMap f V) (baseMap_comp_chartMap f g V) b) h4).symm
     refine Eq.trans ?_ ((Stacks.AlgebraicGeometry.AffineOpenDeRham.formsMap_smul (baseMap g)
       (totalChartMap f g V) (chartMap f V) (baseMap_comp_chartMap f g V) b c _).trans
       (congrArg _ (Stacks.AlgebraicGeometry.AffineOpenDeRham.formsMap_ιMulti_d (baseMap g)

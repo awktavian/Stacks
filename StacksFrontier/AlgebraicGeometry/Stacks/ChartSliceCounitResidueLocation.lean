@@ -57,8 +57,7 @@ universe of its sheaf of rings.
 `AlgebraicGeometry.Space.isIso_unit_moduleRestriction`, whose adjoint-triple argument runs
 against a direct image of sheaves of modules indexed by a comma category of the small étale site
 of `X` — would force it above `u + 1`.  Instead these statements take invertibility of the unit
-as a hypothesis, are stated at the module universe `max u m`, and so are available at `u`, where
-`AlgebraicGeometry.Space`
+as a hypothesis, are stated at the module universe `max u m`, and so are available at `u`, where `AlgebraicGeometry.Space`
 `.isIso_unit_moduleRestriction'` discharges it.  So the two sides meet, and the map-level
 consequence of 03DX on the slice,
 `AlgebraicGeometry.FibredSite.isIso_of_isIso_val_app_localizationOpens`, is usable here.
@@ -108,7 +107,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {𝒳 : Type v} [Category.{w} 𝒳] (p : 𝒳 ⥤ BigFppfOver B S hS)
   (hp : p.IsFiberedInGroupoids)
   (e : StacksRepresentableCFG.EquivalenceOver p
-    (presheafOfCategories (X.obj ⋙ typeToCat)).p)
+    (presheafOfCategories (X.1 ⋙ typeToCat)).p)
 
 /-! ### The free half, at the objects isomorphic to a chart object -/
 
@@ -125,8 +124,8 @@ theorem isIso_val_app_projectionPullbackCounit_of_iso_chart
     (hunit : IsIso (projectionModulePullbackAdjunction.{u, v, w, m} B S hS X p hp e).unit)
     (ℱ : SheafOfModules.{max u m}
       (FibredSite.ringStructureSheafCore B S hS p hp SiteKind.etale))
-    (W : SmallEtale B S hS X.obj) {Z : 𝒳}
-    (α : (restrictionFunctor B S hS X.obj p e).obj W ≅ Z) :
+    (W : SmallEtale B S hS X.1) {Z : 𝒳}
+    (α : (restrictionFunctor B S hS X.1 p e).obj W ≅ Z) :
     IsIso (((projectionModulePullbackAdjunction.{u, v, w, m}
       B S hS X p hp e).counit.app
       ℱ).val.app (op Z)) :=
@@ -153,8 +152,8 @@ module docstring for what the source supplies there and what the tree still owes
 theorem chartSliceCounitIsIso_iff_forall_isIso_val_app :
     ChartSliceCounitIsIso.{u, v, w, m} B S hS X p hp e ↔
       ∀ (M : FibredSite.quasicoherentModules.{u, v, w, max u m} B S hS p hp)
-          (W : SmallEtale B S hS X.obj)
-          (Z : Over ((restrictionFunctor B S hS X.obj p e).obj W)),
+          (W : SmallEtale B S hS X.1)
+          (Z : Over ((restrictionFunctor B S hS X.1 p e).obj W)),
         IsIso (((projectionModulePullbackAdjunction.{u, v, w, m}
           B S hS X p hp e).counit.app
           ((FibredSite.toSiteModules B S hS p hp SiteKind.etale).obj M)).val.app (op Z.left)) := by

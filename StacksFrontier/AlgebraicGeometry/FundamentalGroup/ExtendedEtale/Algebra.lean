@@ -105,12 +105,12 @@ private theorem isCoherent_and_isReflexive_restrict_isAffineOpen {U X V : Scheme
         (W.toScheme.presheaf.stalk x) := by
     intro x hx
     refine two_le_depth_of_ringEquiv (W.stalkIso x).commRingCatIsoToRingEquiv.symm
-      (hdepth x.val ?_)
+      (hdepth x.1 ?_)
     intro hxU
     apply hx
     obtain ⟨y, hy⟩ := Scheme.Hom.mem_opensRange.mp hxU
     have hyW : y ∈ T := by
-      change j y ∈ W
+      show j y ∈ W
       rw [hy]
       exact x.property
     refine ⟨⟨y, hyW⟩, ?_⟩

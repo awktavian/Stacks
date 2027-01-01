@@ -62,7 +62,7 @@ private theorem liesOver_maximalIdeal_of_isMaximal
     [Algebra.IsIntegral A B] (m : Ideal B) [m.IsMaximal] :
     m.LiesOver (IsLocalRing.maximalIdeal A) :=
   ⟨((IsLocalRing.isMaximal_iff A).mp
-    (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := A) m)).symm⟩
+    (Ideal.isMaximal_comap_of_isIntegral_of_isMaximal m)).symm⟩
 
 /-- A surjective algebra map between fields forces the extension to have degree one. -/
 private theorem finrank_eq_one_of_surjective_algebraMap
@@ -110,7 +110,7 @@ theorem unramified_of_separable_minpoly
         (algebraMap K L) := by
     apply IsLocalization.ringHom_ext R⁰
     ext
-    simp only [RingHom.coe_comp, RingHom.coe_coe, AlgEquiv.coe_toRingEquiv,
+    simp only [RingHom.coe_comp, RingHom.coe_coe, AlgEquiv.coe_ringEquiv,
       Function.comp_apply, AlgEquiv.commutes, ← IsScalarTower.algebraMap_apply]
     rw [IsScalarTower.algebraMap_apply R S L, AlgEquiv.commutes,
       ← IsScalarTower.algebraMap_apply]
@@ -253,7 +253,7 @@ private theorem purely_inseparable_of_prime_power_root
   let f : F[X] := X ^ p - C a
   have hf : Irreducible f := by
     dsimp [f]
-    exact irreducible_X_pow_sub_C_of_prime hp (by
+    exact X_pow_sub_C_irreducible_of_prime hp (by
       intro b hb
       exact ha ⟨b, hb.symm⟩)
   have hroot : Polynomial.aeval x f = 0 := by
@@ -475,8 +475,7 @@ private theorem residually_inseparable_of_divisible_pole
     let : m'.LiesOver mA := ho'
     have hr' := purely_inseparable_residue_of_scaled_artin_schreier
       A K L p hp k hk π a hπ z hz ha hle m' hm'
-    exact (hp.ne_one (hr'.1.symm.trans
-      (by simpa [Ideal.inertiaDeg_eq_of_isMaximal mA] using hf'))).elim
+    exact (hp.ne_one (hr'.1.symm.trans (by simpa using hf'))).elim
   · exact hrescase
 
 /-- A polynomial with coefficients of valuation at most one, evaluated at an element of
@@ -592,9 +591,7 @@ theorem natDegree_dvd_ramificationIdx_of_coprime_pole
     rw [← IsDedekindDomain.HeightOneSpectrum.valuation_liesOver L vA vB ξ,
       hvξ, ← WithZero.exp_nsmul]
     congr 1
-    simp only [Nat.cast_mul, vB]
-    rw [Ideal.ramificationIdx'_eq_ramificationIdx mA m (IsDiscreteValuationRing.not_a_field A)]
-    simp [mul_comm]
+    simp [Nat.cast_mul, mul_comm, vA, vB]
   have he : 0 < mA.ramificationIdx' m :=
     Nat.pos_iff_ne_zero.mpr
       (Ideal.IsDedekindDomain.ramificationIdx'_ne_zero_of_liesOver m

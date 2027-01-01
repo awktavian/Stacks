@@ -21,13 +21,6 @@ to `A`.
 * [Stacks Project, Tag 0CX7](https://stacks.math.columbia.edu/tag/0CX7)
 -/
 
-attribute [local instance]
-  AlgebraicGeometry.Space.FlatSheafExistenceSituation.hasProduct_derivedSystem
-attribute [local instance] AlgebraicGeometry.Space.additive_shiftFunctor_spaceDerivedCategory
-attribute [local instance] AlgebraicGeometry.Space.pretriangulated_spaceDerivedCategory
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
@@ -52,8 +45,8 @@ theorem isRelativelyPseudoCoherent_coheratorObj
     (adj : (spaceQuasicoherentProp D.B D.S D.containsLimitBase D.X.left).ι ⊣ DQ)
     (L : spaceDerivedCategory D.B D.S D.containsLimitBase D.X.left)
     (hL : IsDerivedLimit D.derivedSystem L) :
-    IsRelativelyPseudoCoherent D.B D.S D.containsLimitBase D.X.left.obj D.X.left.property
-      D.X.hom.hom D.isLocallyOfFiniteType_structureMorphism (D.coheratorObj DQ L) :=
+    IsRelativelyPseudoCoherent D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2 D.X.hom.hom
+      D.isLocallyOfFiniteType_structureMorphism (D.coheratorObj DQ L) :=
   D.isRelativelyPseudoCoherent_coheratorObj_of_transitionCompatible adj L hL
     (fun n => D.stageTransitionCounitCompatible n)
     (fun E n => D.stageTensorSectionsTransitionCompatible n E)

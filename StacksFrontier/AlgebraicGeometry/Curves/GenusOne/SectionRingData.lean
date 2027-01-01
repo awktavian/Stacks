@@ -123,8 +123,7 @@ theorem ringOrd_smul {m : ℕ} {a : sectionRing L} (ha : a ∈ gradingK L k m) {
   rw [smul_of, ringOrd_of, ringOrd_of, sectionOrd_unitScalarEquiv_symm_comp,
     IsDiscreteValuationRing.addVal_eq_zero_iff.mpr (isUnit_germ_baseRingHom x k hc), zero_add]
 
-omit [Stacks.Ample.IsInvertibleModule X L] [IsDomain (X.presheaf.stalk x)]
-  [IsDiscreteValuationRing (X.presheaf.stalk x)] in
+omit [IsDomain (X.presheaf.stalk x)] [IsDiscreteValuationRing (X.presheaf.stalk x)] in
 /-- The global section of a difference of homogeneous elements, one of them scaled by a
 function. -/
 theorem sectionGerm_sub_comp {m : ℕ} (s t : powSections L m) (c : Γ(X, ⊤)) :
@@ -137,7 +136,7 @@ theorem sectionGerm_sub_comp {m : ℕ} (s t : powSections L m) (c : Γ(X, ⊤)) 
         ((Stacks.SectionRingGeometric.unitScalarEquiv X).symm c ≫ t) :=
     map_sub (Stacks.SectionRingGeometric.schemeGlobalSectionsAddEquiv X (natTensorPow L m)) _ _
   rw [h, map_sub]
-  change _ - ((natTensorPow L m).presheaf.Γgerm x).hom
+  show _ - ((natTensorPow L m).presheaf.Γgerm x).hom
       (globalSection X _ ((Stacks.SectionRingGeometric.unitScalarEquiv X).symm c ≫ t)) = _
   rw [globalSection_unitScalarEquiv_symm_comp, Stacks.ModuleStalk.Γgerm_smul]
 
@@ -169,7 +168,7 @@ theorem exists_lt_ringOrd_sub [IsIntegral X]
     rw [Order.one_le_iff_pos, pos_iff_ne_zero]
     exact fun h0 =>
       (IsLocalRing.mem_maximalIdeal _).mp hc (IsDiscreteValuationRing.addVal_eq_zero_iff.mp h0)
-  change sectionOrd x L t < _ + sectionOrd x L t
+  show sectionOrd x L t < _ + sectionOrd x L t
   obtain ⟨n, hn⟩ := ENat.ne_top_iff_exists.mp htop
   rw [← hn]
   calc (n : ℕ∞) < 1 + n := by
@@ -252,7 +251,7 @@ attribute [local instance]
 /-- **The `m`-th graded piece is `Γ(X, L ^⊗ m)`**, `k`-linearly. -/
 def gradingKEquivSections (m : ℕ) : gradingK L k m ≃ₗ[k] Γ(natTensorPow L m, ⊤) :=
   { toFun := fun a => globalSection X (natTensorPow L m)
-      ((Stacks.ExternalGrading.summandEquiv (powSections L) m).symm ⟨a.val, a.property⟩)
+      ((Stacks.ExternalGrading.summandEquiv (powSections L) m).symm ⟨a.1, a.2⟩)
     invFun := fun y => ⟨DirectSum.of (powSections L) m
       ((Stacks.SectionRingGeometric.schemeGlobalSectionsAddEquiv X (natTensorPow L m)).symm y),
         ⟨_, rfl⟩⟩
@@ -274,7 +273,7 @@ def gradingKEquivSections (m : ℕ) : gradingK L k m ≃ₗ[k] Γ(natTensorPow L
       rw [AddEquiv.symm_apply_apply, AddEquiv.apply_symm_apply]
     map_add' := fun a b => by
       change globalSection X _ ((Stacks.ExternalGrading.summandEquiv (powSections L) m).symm
-        (⟨a.val, a.property⟩ + ⟨b.val, b.property⟩)) = _
+        (⟨a.1, a.2⟩ + ⟨b.1, b.2⟩)) = _
       rw [map_add]
       exact map_add (Stacks.SectionRingGeometric.schemeGlobalSectionsAddEquiv X _) _ _
     map_smul' := fun c a => by

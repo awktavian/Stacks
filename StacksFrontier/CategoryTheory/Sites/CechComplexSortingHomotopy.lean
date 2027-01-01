@@ -50,13 +50,13 @@ variable {C : Type u} [Category.{v} C] [HasFiniteProducts C] {ι : Type w} [Line
 the projections onto the factors `P(inter U t)`, each followed by restriction to `V`. -/
 def eval (V : C) (p : ℕ) :
     SupportedChain U V p →+ (((cechComplexFunctor U).obj P).X p ⟶ P.obj (op V)) :=
-  FreeAbelianGroup.lift fun t => π U P p t.val ≫ P.map t.property.hom.op
+  FreeAbelianGroup.lift fun t => π U P p t.1 ≫ P.map t.2.hom.op
 
 omit [LinearOrder ι] in
 /-- Evaluation of a single supported tuple `t` is the projection onto `P(inter U t)` followed by
 restriction to `V`. -/
 theorem eval_of (V : C) (p : ℕ) (t : SupportedTuple U V p) :
-    eval U P V p (FreeAbelianGroup.of t) = π U P p t.val ≫ P.map t.property.hom.op :=
+    eval U P V p (FreeAbelianGroup.of t) = π U P p t.1 ≫ P.map t.2.hom.op :=
   FreeAbelianGroup.lift_apply_of _ _
 
 variable (hU : ∀ i, IsSubterminal (U i))
@@ -131,7 +131,7 @@ private theorem comp_eval_of_comp_π {ι : Type w} (U : ι → C) (hU : ∀ i, I
   | zero => simp
   | of t =>
     have ht : FreeAbelianGroup.of t =
-        chainMap U t.property p (FreeAbelianGroup.of ⟨t.val, Contained.refl _⟩) :=
+        chainMap U t.2 p (FreeAbelianGroup.of ⟨t.1, Contained.refl _⟩) :=
       rfl
     rw [ht, ← hF, eval_chainMap U P hU, eval_chainMap U P hU, ← Category.assoc,
       eval_self U P hU, hg]

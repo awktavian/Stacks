@@ -93,17 +93,17 @@ private theorem ker_localRingHom_of_surjective {R S : Type*} [CommRing R] [CommR
 
 private theorem stalk_eq_ker_stalkMap_of_isAffineOpen
     {X : Scheme.{u}} (I : X.IdealSheafData) (y : I.subscheme) (U : X.affineOpens)
-    (hxU : I.subschemeι y ∈ U.val) :
+    (hxU : I.subschemeι y ∈ U.1) :
     IdealSheafData.stalk I (I.subschemeι y) = RingHom.ker (I.subschemeι.stalkMap y).hom := by
   let x : X := I.subschemeι y
-  have hU : IsAffineOpen U.val := U.property
-  let V : I.subscheme.Opens := I.subschemeι ⁻¹ᵁ U.val
+  have hU : IsAffineOpen U.1 := U.2
+  let V : I.subscheme.Opens := I.subschemeι ⁻¹ᵁ U.1
   have hV : IsAffineOpen V := hU.preimage I.subschemeι
   have hyV : y ∈ V := hxU
-  have hVU : V ≤ I.subschemeι ⁻¹ᵁ U.val := le_rfl
+  have hVU : V ≤ I.subschemeι ⁻¹ᵁ U.1 := le_rfl
   let p := hU.primeIdealOf ⟨x, hxU⟩
   let q := hV.primeIdealOf ⟨y, hyV⟩
-  let f : Γ(X, U.val) →+* Γ(I.subscheme, V) := (I.subschemeι.appLE U.val V le_rfl).hom
+  let f : Γ(X, U.1) →+* Γ(I.subscheme, V) := (I.subschemeι.appLE U.1 V le_rfl).hom
   have hf : Function.Surjective f := by
     dsimp [f, V]
     simpa only [Scheme.Hom.appLE_eq_app] using I.subschemeι_app_surjective U
@@ -111,10 +111,10 @@ private theorem stalk_eq_ker_stalkMap_of_isAffineOpen
     dsimp [f, V]
     simpa only [Scheme.Hom.appLE_eq_app] using I.ker_subschemeι_app U
   have hqcomap : q.asIdeal.comap f = p.asIdeal := congrArg PrimeSpectrum.asIdeal
-    (IsAffineOpen.comap_primeIdealOf_appLE (f := I.subschemeι) U.val hU V hV hVU hyV)
+    (IsAffineOpen.comap_primeIdealOf_appLE (f := I.subschemeι) U.1 hU V hV hVU hyV)
   let g : Localization.AtPrime p.asIdeal →+* Localization.AtPrime q.asIdeal :=
     Localization.localRingHom p.asIdeal q.asIdeal f hqcomap.symm
-  let : Algebra Γ(X, U.val) (X.presheaf.stalk x) := X.presheaf.algebra_section_stalk ⟨x, hxU⟩
+  let : Algebra Γ(X, U.1) (X.presheaf.stalk x) := X.presheaf.algebra_section_stalk ⟨x, hxU⟩
   let : IsLocalization.AtPrime (X.presheaf.stalk x) p.asIdeal := hU.isLocalization_stalk ⟨x, hxU⟩
   let : Algebra Γ(I.subscheme, V) (I.subscheme.presheaf.stalk y) :=
     I.subscheme.presheaf.algebra_section_stalk ⟨y, hyV⟩
@@ -126,19 +126,19 @@ private theorem stalk_eq_ker_stalkMap_of_isAffineOpen
     (IsLocalization.algEquiv q.asIdeal.primeCompl _ _).toRingEquiv
   have hcomm : g.comp eR.toRingHom = eS.toRingHom.comp (I.subschemeι.stalkMap y).hom :=
     congrArg CommRingCat.Hom.hom (IsAffineOpen.arrowStalkMapIso (f := I.subschemeι) (x := y)
-      (U := U.val) hU (V := V) hV (hVU := hVU) (hx := hyV)).hom.w
+      (U := U.1) hU (V := V) hV (hVU := hVU) (hx := hyV)).hom.w
   have hkerLoc : RingHom.ker g =
-      (RingHom.ker f).map (algebraMap Γ(X, U.val) (Localization.AtPrime p.asIdeal)) :=
+      (RingHom.ker f).map (algebraMap Γ(X, U.1) (Localization.AtPrime p.asIdeal)) :=
     ker_localRingHom_of_surjective f hf _ _ _
   have hstalkMap : (IdealSheafData.stalk I x).map eR.toRingHom =
-      (I.ideal U).map (algebraMap Γ(X, U.val) (Localization.AtPrime p.asIdeal)) := by
+      (I.ideal U).map (algebraMap Γ(X, U.1) (Localization.AtPrime p.asIdeal)) := by
     rw [IdealSheafData.stalk_eq_map_germ I x U hxU, Ideal.map_map]
     congr 1
     ext a
     exact (IsLocalization.algEquiv p.asIdeal.primeCompl (X.presheaf.stalk x)
       (Localization.AtPrime p.asIdeal)).commutes a
   apply eR.idealComapOrderIso.symm.injective
-  change (IdealSheafData.stalk I x).map eR.toRingHom =
+  show (IdealSheafData.stalk I x).map eR.toRingHom =
     (RingHom.ker (I.subschemeι.stalkMap y).hom).map eR.toRingHom
   rw [hstalkMap, map_ker_eq_ker_of_comp_eq _ _ eR eS hcomm, hkerLoc, hfker]
 
@@ -239,7 +239,7 @@ private noncomputable def subschemeEquivOfSupportEq {X : Scheme.{u}} (I : X.Idea
     ⟨fun _ _ h => subschemeι_injective I (congrArg Subtype.val h :), fun x => by
       obtain ⟨z, hz⟩ : (x : X) ∈ Set.range I.subschemeι := by
         rw [I.range_subschemeι, hT]
-        exact x.property
+        exact x.2
       exact ⟨z, Subtype.ext hz⟩⟩
 
 /-- A closed subscheme supported on a finite set of points is finite. -/
@@ -262,9 +262,7 @@ private theorem discreteTopology_subscheme_of_support_eq {X : Scheme.{u}}
 
 /-- The length over the base ring of a finite-support quotient is bounded
 below by the sum of the colengths of its stalks. -/
-@[stacks 0AGT "clause (3), the second inequality: the length over the base ring of the \
-global sections of the quotient is at least the sum over the support points \
-of the colengths of the stalks"]
+@[stacks 0AGT "clause (3), the second inequality: the length over the base ring of the global sections of the quotient is at least the sum over the support points of the colengths of the stalks"]
 public theorem length_globalSections_ge_sum_length_stalkQuotient
     {A : Type*} [CommRing A] {X : Scheme}
     (f : X ⟶ Spec (.of A)) (I : X.IdealSheafData)

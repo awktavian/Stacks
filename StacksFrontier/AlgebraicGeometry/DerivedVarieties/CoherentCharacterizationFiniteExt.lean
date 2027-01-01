@@ -235,11 +235,8 @@ abbrev siteTopSections :
 
 /-- Global sections over the whole space is an additive functor; addition of sections of a sheaf
 of modules is computed open by open. -/
-theorem siteTopSections_additive : (siteTopSections X).Additive where
+instance siteTopSections_additive : (siteTopSections X).Additive where
   map_add := rfl
-
-attribute [local instance]
-  Stacks.AlgebraicGeometry.DerivedVarieties.CoherentCharacterization.siteTopSections_additive
 
 /-- **Global sections over the whole space, with the scalars forgotten, are the
 abelian-group-valued global sections of the ringed site of the space.** Forgetting the scalars
@@ -325,9 +322,6 @@ theorem subsingleton_hom_shift_of_isZero (n : ℤ)
     (Stacks.SheafOfModules.ringedSite X.sheaf) E K n).toEquiv.symm.subsingleton
 
 end Bridge
-
-attribute [local instance]
-  Stacks.AlgebraicGeometry.DerivedVarieties.CoherentCharacterization.siteTopSections_additive
 
 /-! ### Stacks 0FYD, the implication (1) ⇒ (2) -/
 

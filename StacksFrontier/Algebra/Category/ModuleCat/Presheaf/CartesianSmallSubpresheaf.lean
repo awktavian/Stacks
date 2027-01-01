@@ -78,7 +78,8 @@ omit [Category.{u} C] in
 theorem exists_list_eq_sum_tmul {S T N : Type u} [CommRing S] [AddCommGroup T] [Module S T]
     [AddCommGroup N] [Module S N] (t : T ⊗[S] N) :
     ∃ L : List (T × N), t = (L.map fun p => p.1 ⊗ₜ[S] p.2).sum := by
-  induction t using TensorProduct.inductionOn with
+  induction t using TensorProduct.induction_on with
+  | zero => exact ⟨[], by simp⟩
   | tmul a n => exact ⟨[(a, n)], by simp⟩
   | add t t' ht ht' =>
     obtain ⟨L, rfl⟩ := ht
@@ -105,7 +106,8 @@ theorem exists_list_restrictionBaseChange_eq (t : (ModuleCat.extendScalars (R.ma
     (M.obj X)) :
     ∃ L : List (R.obj Y × M.obj X),
       (restrictionBaseChange.{u₁, u, u, u} M g).hom t = restrictionSum M g L := by
-  induction t using TensorProduct.inductionOn with
+  induction t using TensorProduct.induction_on with
+  | zero => exact ⟨[], (map_zero _).trans (by simp [restrictionSum])⟩
   | tmul a m =>
     exact ⟨[(a, m)], (restrictionBaseChange_tmul' M g a m).trans (by simp [restrictionSum])⟩
   | add t t' ht ht' =>
@@ -177,7 +179,7 @@ theorem listVal_injective {N : Submodule (R.obj X) (M.obj X)} :
 gives back the list. -/
 private theorem listVal_attach_map {A : Type u} (f : A → M.obj X)
     {N : Submodule (R.obj X) (M.obj X)} (L : List (R.obj Y × A)) (h : ∀ p ∈ L, f p.2 ∈ N) :
-    listVal M (L.attach.map fun p => (p.val.1, (⟨f p.val.2, h p.val p.property⟩ : N))) =
+    listVal M (L.attach.map fun p => (p.1.1, (⟨f p.1.2, h p.1 p.2⟩ : N))) =
       L.map fun p => (p.1, f p.2) := by
   simp only [listVal, List.map_map]
   conv_rhs => rw [← List.attach_map_subtype_val L, List.map_map]
@@ -212,7 +214,7 @@ theorem exists_fg_tensor_eq_zero_of_isIso [IsIso (restrictionBaseChange.{u₁, u
   have hPfg : P.FG := Submodule.fg_span (List.finite_toSet _)
   have hLP : ∀ p ∈ L, p.2 ∈ P := fun p hp =>
     Submodule.subset_span (List.mem_map.2 ⟨p, hp, rfl⟩)
-  let L₀ : List (R.obj Y × P) := L.attach.map fun p => (p.val.1, ⟨p.val.2, hLP p.val p.property⟩)
+  let L₀ : List (R.obj Y × P) := L.attach.map fun p => (p.1.1, ⟨p.1.2, hLP p.1 p.2⟩)
   have hL₀ : listVal M L₀ = L :=
     (listVal_attach_map M id L hLP).trans (by simp)
   let t₀ := tensorSum M g P L₀
@@ -348,14 +350,14 @@ theorem vanWit_spec {X Y : Cᵒᵖ} (g : X ⟶ Y) (L : List (R.obj Y × M.obj X)
   have hv : vanWit M hM g L =
       (have := hM g; exists_fg_tensor_eq_zero_of_isIso M g L h).choose := by
     unfold vanWit
-    rw [dite_eq_left h]
+    rw [dif_pos h]
   exact hspec.2.2 N (hv ▸ hN) L' hL'
 
 /-- The sections added at one stage of the closure at the representative `i`: restrictions of
 the sections at all representatives, the coefficients of the chosen presentations of the
 sections at all representatives along all arrows out of `i`, and the generators of the chosen
 finitely generated submodules along all arrows out of `i`. -/
-noncomputable def gens (P : Family M r) (i : I) : Set (M.obj (r i)) :=
+def gens (P : Family M r) (i : I) : Set (M.obj (r i)) :=
   Set.range (fun q : (Σ j : I, (r j ⟶ r i) × P j) => sectionMap M q.2.1 q.2.2) ∪
     (⋃ q : (Σ j : I, (r i ⟶ r j) × P j),
       {m | m ∈ (surjWit M hM q.2.1 (q.2.2 : M.obj (r q.1))).map Prod.snd}) ∪
@@ -363,16 +365,15 @@ noncomputable def gens (P : Family M r) (i : I) : Set (M.obj (r i)) :=
       (vanWit M hM q.2.1 (listVal M q.2.2) : Set (M.obj (r i)))
 
 /-- One stage of the closure. -/
-noncomputable def step (P : Family M r) : Family M r :=
-  fun i => P i ⊔ Submodule.span _ (gens M hM r P i)
+def step (P : Family M r) : Family M r := fun i => P i ⊔ Submodule.span _ (gens M hM r P i)
 
 /-- The stages of the closure of an initial family. -/
-noncomputable def stage (P₀ : Family M r) : ℕ → Family M r
+def stage (P₀ : Family M r) : ℕ → Family M r
   | 0 => P₀
   | n + 1 => step M hM r (stage P₀ n)
 
 /-- The closure of an initial family: the union of its stages. -/
-noncomputable def closureFamily (P₀ : Family M r) : Family M r := fun i => ⨆ n, stage M hM r P₀ n i
+def closureFamily (P₀ : Family M r) : Family M r := fun i => ⨆ n, stage M hM r P₀ n i
 
 variable (P₀ : Family M r)
 
@@ -406,7 +407,7 @@ theorem exists_stage_of_list (i : I) {β : Type*} (L : List (β × closureFamily
   | nil => exact ⟨0, by simp⟩
   | cons p L ih =>
     obtain ⟨n, hn⟩ := ih
-    obtain ⟨m, hm⟩ := (mem_closure_iff M hM r P₀ i _).1 p.2.property
+    obtain ⟨m, hm⟩ := (mem_closure_iff M hM r P₀ i _).1 p.2.2
     refine ⟨max n m, fun q hq => ?_⟩
     rcases List.mem_cons.1 hq with rfl | hq
     · exact stage_mono M hM r P₀ i (le_max_right n m) hm
@@ -442,7 +443,7 @@ theorem tensorSum_closure_eq_zero {i j : I} (g : r i ⟶ r j)
     tensorSum M g (closureFamily M hM r P₀ i) L = 0 := by
   obtain ⟨n, hn⟩ := exists_stage_of_list M hM r P₀ i L
   let Lₙ : List (R.obj (r j) × stage M hM r P₀ n i) :=
-    L.attach.map fun p => (p.val.1, ⟨p.val.2, hn p.val p.property⟩)
+    L.attach.map fun p => (p.1.1, ⟨p.1.2, hn p.1 p.2⟩)
   have hLₙ : listVal M Lₙ = listVal M L := listVal_attach_map M Subtype.val L hn
   refine vanWit_spec M hM g (listVal M Lₙ) (hLₙ ▸ hL) _ (fun m hm => ?_) L hLₙ.symm
   exact gens_subset_closure M hM r P₀ n i (Or.inr (Set.mem_iUnion.2 ⟨⟨j, g, Lₙ⟩, hm⟩))
@@ -504,7 +505,7 @@ theorem mk_closure_le (hP₀ : ∀ i, #(P₀ i) ≤ μ) (i : I) :
     simp only [SetLike.mem_coe, Set.mem_iUnion]
     rw [mem_closure_iff]
     exact ⟨fun ⟨n, h⟩ => ⟨⟨n⟩, h⟩, fun ⟨n, h⟩ => ⟨n.down, h⟩⟩
-  change #(closureFamily M hM r P₀ i : Set (M.obj (r i))) ≤ μ
+  show #(closureFamily M hM r P₀ i : Set (M.obj (r i))) ≤ μ
   rw [this]
   exact mk_iUnion_le_of_le hμ ((mk_le_aleph0_iff.2 inferInstance).trans hμ) fun n =>
     mk_stage_le M hM r P₀ hμ hI hR hHom hP₀ n.down i
@@ -536,7 +537,7 @@ theorem closureSubmodule_obj_le (i : I) :
     (closureSubmodule M hM r P₀).obj (r i) ≤ closureFamily M hM r P₀ i := by
   refine Submodule.span_le.2 ?_
   rintro x ⟨j, g, k, rfl⟩
-  exact sectionMap_mem_closure M hM r P₀ g k.property
+  exact sectionMap_mem_closure M hM r P₀ g k.2
 
 /-- At a representative, the sub-presheaf generated by the closure is the closure. -/
 theorem closureSubmodule_obj_eq (i : I) :
@@ -548,8 +549,8 @@ theorem closureSubmodule_obj_eq (i : I) :
 presheaf. -/
 theorem restrictionSum_toPresheafOfModules_val (K : M.Submodule) {X Y : Cᵒᵖ} (g : X ⟶ Y)
     (L : List (R.obj Y × K.toPresheafOfModules.obj X)) :
-    (show K.obj Y from restrictionSum K.toPresheafOfModules g L).val =
-      restrictionSum M g (L.map fun p => (p.1, (show K.obj X from p.2).val)) := by
+    (show K.obj Y from restrictionSum K.toPresheafOfModules g L).1 =
+      restrictionSum M g (L.map fun p => (p.1, (show K.obj X from p.2).1)) := by
   induction L with
   | nil => rfl
   | cons p L ih => exact congrArg₂ (· + ·) rfl ih
@@ -586,9 +587,9 @@ theorem bijective_restrictionBaseChange_closureSubmodule {i j : I} (g : r i ⟶ 
     exact h4.symm
   · intro y
     obtain ⟨L, hLmem, hL⟩ := exists_list_closure M hM r P₀ g
-      ((closureSubmodule_obj_le M hM r P₀ j) y.property)
+      ((closureSubmodule_obj_le M hM r P₀ j) y.2)
     let L' : List (R.obj (r j) × K.toPresheafOfModules.obj (r i)) :=
-      L.attach.map fun p => (p.val.1, (⟨p.val.2, heq.ge (hLmem p.val p.property)⟩ : K.obj (r i)))
+      L.attach.map fun p => (p.1.1, (⟨p.1.2, heq.ge (hLmem p.1 p.2)⟩ : K.obj (r i)))
     refine ⟨(L'.map fun p => (p.1 : coeff (R := R) g) ⊗ₜ[R.obj (r i)] p.2).sum, ?_⟩
     refine (restrictionBaseChange_sum_tmul K.toPresheafOfModules g L').trans ?_
     apply Subtype.ext
@@ -637,7 +638,7 @@ theorem exists_small_cartesian_submodule (hr : ∀ X : Cᵒᵖ, ∃ i, Nonempty 
       exact (mk_le_one_iff_set_subsingleton.2 (by simp)).trans (one_le_aleph0.trans hμ)
   refine ⟨closureSubmodule M hM r P₀, ?_, fun i => ?_, fun g => ?_⟩
   · refine mem_closureSubmodule_of_mem M hM r P₀ (stage_le_closure M hM r P₀ 0 i₀ ?_)
-    change s ∈ P₀ i₀
+    show s ∈ P₀ i₀
     simp only [P₀, Function.update_self]
     exact Submodule.subset_span rfl
   · rw [closureSubmodule_obj_eq]

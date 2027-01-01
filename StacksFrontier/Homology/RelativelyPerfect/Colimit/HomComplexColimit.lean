@@ -46,6 +46,7 @@ universe t
 
 universe s
 
+set_option backward.isDefEq.respectTransparency false in
 private lemma homComplexRHomologyEquivDerivedHom_naturality_congr
     {A : Type u} {B : Type w} [CommRing A] [CommRing B]
     (P F : CochainComplex (ModuleCat.{v} A) ℤ)
@@ -195,6 +196,7 @@ private def tensorComplexFunctor {R : Type u} [CommRing R]
     intro i
     exact (tensorModuleFunctor (E.X i)).map_comp f g
 
+set_option backward.isDefEq.respectTransparency false in
 private def tensorComplexForgetIso {A : Type u} [CommRing A]
     {ι : Type t} {shape : ComplexShape ι}
     (B : Under (CommRingCat.of A)) (E : HomologicalComplex (ModuleCat.{v} A) shape) :
@@ -204,6 +206,7 @@ private def tensorComplexForgetIso {A : Type u} [CommRing A]
       (((ModuleCat.extendScalars.{u, u, v} B.hom.hom).mapHomologicalComplex shape).obj E) :=
   Iso.refl _
 
+set_option backward.isDefEq.respectTransparency false in
 private def tensorComplexHomologyEquiv {A : Type u} [CommRing A]
     {ι : Type t} {shape : ComplexShape ι}
     (B : Under (CommRingCat.of A))
@@ -245,6 +248,7 @@ private def isColimit_types_of_equiv
     refine ⟨j, f, ?_⟩
     simpa only [hmap, Equiv.apply_symm_apply] using congrArg (e j) hf
 
+set_option backward.isDefEq.respectTransparency false in
 private def isColimit_tensorComplex_homology {R : Type u} [CommRing R]
     {I : Type uI} [Category.{uJ} I] [IsFiltered I]
     {F : I ⥤ CommAlgCat.{u} R} {c : Cocone F}
@@ -298,10 +302,11 @@ private lemma tensorComplexFunctor_map_comp
   let := (g.comp f).toAlgebra
   ext n z
   change B ⊗[A] (E.X n) at z
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => simp only [map_zero]
   | add x y hx hy => simpa only [map_add] using congrArg₂ (· + ·) hx hy
   | tmul b m =>
-    change g b ⊗ₜ[A, g.comp f] m =
+    show g b ⊗ₜ[A, g.comp f] m =
       (ModuleCat.extendScalarsComp.{u, max u v} f g).inv.app (E.X n)
         ((1 : C) ⊗ₜ[B, g] (b ⊗ₜ[A, f] m))
     exact (extendScalarsComp_inv_app_one_tmul_tmul f g (E.X n) b m).symm
@@ -339,6 +344,7 @@ private lemma homComplexBaseChange_homology_naturality
   simpa only [Functor.map_comp, Category.assoc] using
     homComplexBaseChange_naturality_underlying f g P F
 
+set_option maxHeartbeats 600000 in
 -- elaborating the composite natural transformations of derived functors below
 set_option backward.isDefEq.respectTransparency false in
 private lemma tensorComplexHomologyEquiv_comp
@@ -370,7 +376,7 @@ private lemma tensorComplexHomologyEquiv_comp
   let UA := (forget₂ (ModuleCat.{max u v} A) Ab).mapHomologicalComplex (.up ℤ)
   let φ : EB ⟶ EC := (tensorComplexFunctor E).map (CommAlgCat.ofHom q)
   have hs : eB.hom ≫ τ = UA.map φ ≫ eC.hom := by
-    change 𝟙 _ ≫ τ = UA.map φ ≫ 𝟙 _
+    show 𝟙 _ ≫ τ = UA.map φ ≫ 𝟙 _
     rw [Category.id_comp, Category.comp_id]
     exact (tensorComplexFunctor_map_comp f g E).symm
   have hh := congrArg (fun η ↦ homologyForgetMap (E := EB) (F := Efg.obj E) η i) hs
@@ -486,7 +492,7 @@ private lemma homComplexBaseChangeHomologyEquivLeftDerivedHom_comp
     HomologicalComplex.homologyMap (homComplexBaseChange (g.comp f) P F) 0
       (homologyForgetMap (E := Ef.obj (CochainComplex.HomComplexR A P F))
         (F := Efg.obj (CochainComplex.HomComplexR A P F)) τ 0 x) at hx
-  change Iso.homCongr
+  show Iso.homCongr
       (asIso ((totalDerivedExtensionScalars.{u, u, v} (g.comp f)).comparison.app P)).symm
       (asIso ((totalDerivedExtensionScalars.{u, u, v} (g.comp f)).comparison.app F)).symm
       (homComplexRHomologyEquivDerivedHom (Efg.obj P) (Efg.obj F) h'
@@ -541,6 +547,8 @@ private lemma tensorHomComplexHomologyEquivDerivedHom_naturality
   rw [tensorComplexHomologyEquiv_comp]
   exact homComplexBaseChangeHomologyEquivLeftDerivedHom_comp comp hcomp f g P F a b d _
 
+-- elaborating the composite natural transformations of derived functors below
+set_option backward.isDefEq.respectTransparency false in
 include hcomp in
 private def isColimit_derivedHomFunctor_of_representatives
     {A : Type u} [CommRing A]
@@ -584,6 +592,8 @@ private def isColimit_derivedHomFunctor_of_representatives
   · intro i x
     exact key (Y := c.pt) (c.ι.app i) x
 
+-- elaborating the composite natural transformations of derived functors below
+set_option backward.isDefEq.respectTransparency false in
 include hcomp in
 private def isColimit_derivedHomFunctor_of_iso
     {A : Type u} [CommRing A]
@@ -658,8 +668,8 @@ lemma isIso_tensorBaseChange_comparison_app_of_flat
     Algebra.TensorProduct.congr (AlgEquiv.refl : S ≃ₐ[S] S) ULift.algEquiv
   have hp : Algebra.IsPushout R S A' B := Algebra.IsPushout.of_equiv e (by
     ext x
-    change e (1 ⊗ₜ[R] x) = f x
-    change (Algebra.TensorProduct.map (AlgHom.id S S)
+    show e (1 ⊗ₜ[R] x) = f x
+    show (Algebra.TensorProduct.map (AlgHom.id S S)
       (ULift.algEquiv : A' ≃ₐ[R] A).toAlgHom) (1 ⊗ₜ[R] x) = _
     rw [Algebra.TensorProduct.map_tmul]
     rfl)

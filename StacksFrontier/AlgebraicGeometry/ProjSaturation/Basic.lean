@@ -65,6 +65,8 @@ open Stacks.AlgebraicGeometry.ProjStalkGlobalSections
 
 namespace AlgebraicGeometry.ProjectiveSpectrum.Proj
 
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 universe u w
 
@@ -77,11 +79,11 @@ theorem span_degreeOne_eq_irrelevant (hgen : Algebra.adjoin (𝒮 0) (𝒮 1 : S
     Ideal.span (𝒮 1 : Set S) = (HomogeneousIdeal.irrelevant 𝒮).toIdeal := by
   have hrange : Set.range (fun x : 𝒮 1 ↦ (x : S)) = (𝒮 1 : Set S) := by
     ext x
-    exact ⟨fun ⟨y, hy⟩ ↦ hy ▸ y.property, fun hx ↦ ⟨⟨x, hx⟩, rfl⟩⟩
+    exact ⟨fun ⟨y, hy⟩ ↦ hy ▸ y.2, fun hx ↦ ⟨⟨x, hx⟩, rfl⟩⟩
   have hadj : Algebra.adjoin (𝒮 0) (Set.range (fun x : 𝒮 1 ↦ (x : S))) = ⊤ := by
     rwa [hrange]
   have hh := (generates_algebra_iff_generates_irrelevant 𝒮 (fun x : 𝒮 1 ↦ (x : S))
-    (fun _ ↦ 1) (fun _ ↦ Nat.one_pos) (fun x ↦ x.property)).mp hadj
+    (fun _ ↦ 1) (fun _ ↦ Nat.one_pos) (fun x ↦ x.2)).mp hadj
   rwa [hrange] at hh
 
 /-- In a Noetherian graded ring generated in degree one, finitely many degree-one elements
@@ -96,7 +98,7 @@ theorem exists_finset_degreeOne_span_irrelevant [IsNoetherianRing S]
   obtain ⟨t, ht⟩ := Ideal.fg_of_isNoetherianRing (HomogeneousIdeal.irrelevant 𝒮).toIdeal
   have hsub : (t : Set S) ⊆ Submodule.span S (𝒮 1 : Set S) := by
     intro x hx
-    change x ∈ Ideal.span (𝒮 1 : Set S)
+    show x ∈ Ideal.span (𝒮 1 : Set S)
     rw [hspan1, ← ht]
     exact Ideal.subset_span hx
   obtain ⟨s, hs, hts⟩ := Submodule.subset_span_finite_of_subset_span hsub
@@ -132,7 +134,7 @@ private theorem mk_eq_zero_iff_exists_pow_mul (f m : S) (s : Submonoid.powers f)
     LocalizedModule.mk 0 1 from (LocalizedModule.zero_mk 1).symm, LocalizedModule.mk_eq]
   constructor
   · rintro ⟨u, hu⟩
-    obtain ⟨k, hk⟩ := u.property
+    obtain ⟨k, hk⟩ := u.2
     simp only [Submonoid.smul_def, one_smul, smul_eq_mul, mul_zero] at hu
     exact ⟨k, by rwa [show f ^ k = (u : S) from hk]⟩
   · rintro ⟨k, hk⟩
@@ -244,7 +246,7 @@ theorem degreeSection_eq_zero_of_forall_exists_pow_mul_eq_zero {ι : Type*} (g :
   apply (associatedModuleSheafSectionsEquiv 𝒮 M ⊤).injective
   apply Subtype.ext
   funext x
-  have hxcover : x.val ∈ ⨆ j, ProjectiveSpectrum.basicOpen 𝒮 (g j) := by
+  have hxcover : x.1 ∈ ⨆ j, ProjectiveSpectrum.basicOpen 𝒮 (g j) := by
     rw [hcov]
     exact Set.mem_univ _
   obtain ⟨j, hxf⟩ := TopologicalSpace.Opens.mem_iSup.mp hxcover
@@ -254,11 +256,11 @@ theorem degreeSection_eq_zero_of_forall_exists_pow_mul_eq_zero {ι : Type*} (g :
   have hres0 : (associatedModuleSheaf 𝒮 M).val.map i.op (degreeSection 𝒮 n b) = 0 :=
     (degreeSection_map_basicOpen_eq_zero_iff 𝒮 b hf hd).mpr (hkill j)
   have hpoint := associatedModuleSheaf_restrict_apply (𝒜 := 𝒮) (𝒨 := M) i
-    (degreeSection 𝒮 n b) (⟨x.val, hxf⟩ : ProjectiveSpectrum.basicOpen 𝒮 (g j))
+    (degreeSection 𝒮 n b) (⟨x.1, hxf⟩ : ProjectiveSpectrum.basicOpen 𝒮 (g j))
   have hlocal0 : (associatedModuleSheafSectionsEquiv 𝒮 M
       (ProjectiveSpectrum.basicOpen 𝒮 (g j))
-      ((associatedModuleSheaf 𝒮 M).val.map i.op (degreeSection 𝒮 n b))).val
-      ⟨x.val, hxf⟩ = 0 := by
+      ((associatedModuleSheaf 𝒮 M).val.map i.op (degreeSection 𝒮 n b))).1
+      ⟨x.1, hxf⟩ = 0 := by
     rw [hres0]
     rfl
   exact hpoint.symm.trans hlocal0
@@ -272,9 +274,9 @@ theorem degreeSection_eq_zero_of_annihilating_degree
     degreeSection 𝒮 n b = 0 := by
   obtain ⟨N, hN⟩ := hkill
   exact degreeSection_eq_zero_of_forall_exists_pow_mul_eq_zero 𝒮 (fun f : 𝒮 1 ↦ (f : S))
-    (fun f ↦ ⟨1, Nat.one_pos, f.property⟩)
+    (fun f ↦ ⟨1, Nat.one_pos, f.2⟩)
     (Stacks.AlgebraicGeometry.ProjDegreeOne.iSup_basicOpen_degreeOne_eq_top 𝒮 hgen) b
-    fun f ↦ ⟨N, hN ((f : S) ^ N) (by simpa using SetLike.pow_mem_graded N f.property)⟩
+    fun f ↦ ⟨N, hN ((f : S) ^ N) (by simpa using SetLike.pow_mem_graded N f.2)⟩
 
 /-- **The criterion: in a Noetherian graded ring generated in degree one over `𝒮 0`, the
 canonical twisted section of a homogeneous element vanishes exactly when the element is

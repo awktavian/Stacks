@@ -144,12 +144,10 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (U : SmallEtale B X.obj X.propert
     HasDerivedCategory.{d} (RingedSite.Modules.{u + 1, u, max (u + 1) r}
       ((constantCoefficientRingedSite.{u, max (u + 1) r, r} B U.obj.left Λ).over V))]
   [∀ V : (constantCoefficientRingedSite.{u, max (u + 1) r, r} B X Λ).C,
-    (Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, max (u + 1) r, max (u + 1) r,
-        max (u + 1) r}
+    (Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, max (u + 1) r, max (u + 1) r, max (u + 1) r}
       ((constantCoefficientRingedSite.{u, max (u + 1) r, r} B X Λ).over V).O).Additive]
   [∀ (V : (constantCoefficientRingedSite.{u, max (u + 1) r, r} B X Λ).C) M,
-    ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, max (u + 1) r, max (u + 1) r,
-        max (u + 1) r}
+    ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, max (u + 1) r, max (u + 1) r, max (u + 1) r}
       ((constantCoefficientRingedSite.{u, max (u + 1) r, r} B X Λ).over V).O).obj M).Additive]
   [∀ (V : (constantCoefficientRingedSite.{u, max (u + 1) r, r} B X Λ).C)
     (K L : CochainComplex (RingedSite.Modules.{u + 1, u, max (u + 1) r}
@@ -159,12 +157,10 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (U : SmallEtale B X.obj X.propert
         ((constantCoefficientRingedSite.{u, max (u + 1) r, r} B X Λ).over V).O)
       (ComplexShape.up ℤ)]
   [∀ V : (constantCoefficientRingedSite.{u, max (u + 1) r, r} B U.obj.left Λ).C,
-    (Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, max (u + 1) r, max (u + 1) r,
-        max (u + 1) r}
+    (Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, max (u + 1) r, max (u + 1) r, max (u + 1) r}
       ((constantCoefficientRingedSite.{u, max (u + 1) r, r} B U.obj.left Λ).over V).O).Additive]
   [∀ (V : (constantCoefficientRingedSite.{u, max (u + 1) r, r} B U.obj.left Λ).C) M,
-    ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, max (u + 1) r, max (u + 1) r,
-        max (u + 1) r}
+    ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, max (u + 1) r, max (u + 1) r, max (u + 1) r}
       ((constantCoefficientRingedSite.{u, max (u + 1) r, r} B U.obj.left Λ).over V).O).obj
         M).Additive]
   [∀ (V : (constantCoefficientRingedSite.{u, max (u + 1) r, r} B U.obj.left Λ).C)
@@ -213,14 +209,6 @@ attribute [local instance] AlgebraicGeometry.SheafOfModules.hasSheafify_commRing
   CategoryTheory.Limits.comp_preservesFiniteLimits
   CategoryTheory.Limits.comp_preservesFiniteColimits
 
-omit [IsNoetherianRing Λ]
-  [∀ (S T : B.Scheme) (g : T ⟶ S),
-    ((smallEtaleBaseChange B g).sheafPushforwardContinuous (ModuleCat.{max (u + 1) r} Λ)
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
-      (ModuleCat.{max (u + 1) r} Λ)] in
 open Stacks.DerivedCategoryComparisons StacksDraft.TorAmplitude in
 /-- **The finite-Tor-dimension half of Stacks 0962, part (2).** Let `j : U ⟶ X` be étale and
 quasi-compact. If the image under the change of coefficients of Tag 03TR of an object `M` of
@@ -253,11 +241,11 @@ public theorem extensionByZeroPreservesLocallyFiniteTorDimension
       Stacks.SheafOfModules.DerivedTensorProduct.{u + 1, u, max (u + 1) r, d}
         ((constantCoefficientRingedSite.{u, max (u + 1) r, r} B U.obj.left Λ).over V)) :
     ExtensionByZeroPreservesLocallyFiniteTorDimension.{u, r, d} B X U Λ T T' := by
-  let : LocallySmall.{max (u + 1) r} (SmallEtale B X.obj X.property) :=
+  letI : LocallySmall.{max (u + 1) r} (SmallEtale B X.obj X.property) :=
     ⟨fun _ _ => small_max.{max (u + 1) r} _⟩
-  let : LocallySmall.{max (u + 1) r} (SmallEtale B U.obj.left.obj U.obj.left.property) :=
+  letI : LocallySmall.{max (u + 1) r} (SmallEtale B U.obj.left.obj U.obj.left.property) :=
     ⟨fun _ _ => small_max.{max (u + 1) r} _⟩
-  have : AB5OfSize.{max (u + 1) r, max (u + 1) r} (ModuleCat.{max (u + 1) r} Λ) :=
+  haveI : AB5OfSize.{max (u + 1) r, max (u + 1) r} (ModuleCat.{max (u + 1) r} Λ) :=
     ⟨fun J _ _ => HasExactColimitsOfShape.domain_of_functor J
       (forget₂ (ModuleCat.{max (u + 1) r} Λ) AddCommGrpCat.{max (u + 1) r})⟩
   intro M hM
@@ -267,7 +255,7 @@ public theorem extensionByZeroPreservesLocallyFiniteTorDimension
         (geometricSitePoint B X (.ofPoint X.obj z)).ulift.{max (u + 1) r})).FullSubcategory,
       Φ.obj.fiber.obj V)
     (fun V ψ => ψ.1.obj.over ψ.2)
-    (fun V => isConservativeFamilyOfPoints_uliftGeometricSitePoint_over.{u, r}
+    (fun V => isConservativeFamilyOfPoints_uliftGeometricSitePoint_over.{u, max (u + 1) r, r}
       B X V) ?_
   intro U'
   obtain ⟨I, Yc, fc, hcov, haff⟩ := SmallEtale.hasEnoughObjects_isAffine B X.obj X.property U'
@@ -277,7 +265,7 @@ public theorem extensionByZeroPreservesLocallyFiniteTorDimension
   have hP := isPullback_smallEtaleBaseChange B U.obj.hom (Yc i)
   set W := (smallEtaleBaseChange B U.obj.hom).obj (Yc i) with hWdef
   have hWc : CompactSpace ((SmallEtale.toScheme B U.obj.left.obj U.obj.left.property).obj W) := by
-    have : IsAffine (B.inclusion.obj (Yc i).obj.left) := haff i
+    haveI : IsAffine (B.inclusion.obj (Yc i).obj.left) := haff i
     have hq : QuasiCompact (B.inclusion.map (Limits.pullback.fst (Yc i).obj.hom U.obj.hom)) :=
       MorphismProperty.of_isPullback hP.flip hqc
     exact @QuasiCompact.compactSpace_of_compactSpace _ _ _ hq _
@@ -285,7 +273,7 @@ public theorem extensionByZeroPreservesLocallyFiniteTorDimension
   let 𝒰 : PreZeroHypercover.{u + 1} W :=
     { I₀ := Σ Z : SmallEtale B U.obj.left.obj U.obj.left.property, {g : Z ⟶ W // S g}
       X := fun k => k.1
-      f := fun k => k.2.val }
+      f := fun k => k.2.1 }
   have h𝒰 : 𝒰.sieve₀ ∈ SmallEtale.topology B U.obj.left.obj U.obj.left.property W := by
     refine GrothendieckTopology.superset_covering _ ?_ hS
     rw [Sieve.generate_le_iff]
@@ -293,7 +281,7 @@ public theorem extensionByZeroPreservesLocallyFiniteTorDimension
     exact Sieve.ofArrows_mk 𝒰.X 𝒰.f (⟨Z, g, hg⟩ : 𝒰.I₀)
   obtain ⟨𝒱, φ, h𝒱, hfin⟩ := SmallEtale.isQuasiCompactObject_of_compactSpace B
     U.obj.left.obj U.obj.left.property W hWc 𝒰 h𝒰
-  choose aI bI hI using fun k : 𝒰.I₀ => hbound k.2.val k.2.property
+  choose aI bI hI using fun k : 𝒰.I₀ => hbound k.2.1 k.2.2
   obtain ⟨a, ha⟩ := (hfin.image aI).bddBelow
   obtain ⟨b, hb⟩ := (hfin.image bI).bddAbove
   refine ⟨a, b, ?_⟩
@@ -302,32 +290,32 @@ public theorem extensionByZeroPreservesLocallyFiniteTorDimension
   refine hasTorAmplitudeCanonical_of_hasFlatRepresentative_restrictScalars.{r, max (u + 1) r}
     (constantCoefficientRingOverFiberEquiv.{u, max (u + 1) r, r} B X Λ
       ((geometricSitePoint B X (GeometricPoint.ofPoint X.obj z)).ulift.{max (u + 1) r}) x) ?_
-  have hFXa : (Stacks.sheafModuleFiberOfCommRing
+  haveI hFXa : (Stacks.sheafModuleFiberOfCommRing
       (((geometricSitePoint B X (GeometricPoint.ofPoint X.obj z)).ulift.{max (u + 1) r}).over x)
       ((constantCoefficientRingedSite.{u, max (u + 1) r, r} B X Λ).over (Yc i)).O).Additive :=
     inferInstance
-  have hlFXa : PreservesFiniteLimits (Stacks.sheafModuleFiberOfCommRing
+  haveI hlFXa : PreservesFiniteLimits (Stacks.sheafModuleFiberOfCommRing
       (((geometricSitePoint B X (GeometricPoint.ofPoint X.obj z)).ulift.{max (u + 1) r}).over x)
       ((constantCoefficientRingedSite.{u, max (u + 1) r, r} B X Λ).over (Yc i)).O) :=
     Stacks.preservesFiniteLimits_sheafModuleFiberOfCommRing
       (((geometricSitePoint B X (GeometricPoint.ofPoint X.obj z)).ulift.{max (u + 1) r}).over x)
       ((constantCoefficientRingedSite.{u, max (u + 1) r, r} B X Λ).over (Yc i)).O
-  have hcFXa : PreservesFiniteColimits (Stacks.sheafModuleFiberOfCommRing
+  haveI hcFXa : PreservesFiniteColimits (Stacks.sheafModuleFiberOfCommRing
       (((geometricSitePoint B X (GeometricPoint.ofPoint X.obj z)).ulift.{max (u + 1) r}).over x)
       ((constantCoefficientRingedSite.{u, max (u + 1) r, r} B X Λ).over (Yc i)).O) :=
     Stacks.instPreservesFiniteColimitsSheafModuleFiberOfCommRing
       (((geometricSitePoint B X (GeometricPoint.ofPoint X.obj z)).ulift.{max (u + 1) r}).over x)
       ((constantCoefficientRingedSite.{u, max (u + 1) r, r} B X Λ).over (Yc i)).O
-  let : HasDerivedCategory.{d} (SheafOfModules.{max (u + 1) r}
+  letI : HasDerivedCategory.{d} (SheafOfModules.{max (u + 1) r}
       ((Stacks.SheafOfModules.Tensor.ringSheaf.{u + 1, u, max (u + 1) r}
         (constantCoefficientRingedSite.{u, max (u + 1) r, r} B X Λ).O).over (Yc i))) :=
     hSliceDerivedX (Yc i)
-  have hGa : ∀ p : ULift.{max (u + 1) r}
+  haveI hGa : ∀ p : ULift.{max (u + 1) r}
       (geometricPointLifts B X.obj X.property U (GeometricPoint.ofPoint X.obj z)),
       ((uliftLiftedSitePoint.{u, r} B X U (GeometricPoint.ofPoint X.obj z) p.down).sheafFiber
         (A := ModuleCat.{max (u + 1) r} Λ)).Additive :=
     fun _ => Functor.additive_of_preserves_binary_products _
-  have hΦa : (((geometricSitePoint B X (GeometricPoint.ofPoint X.obj z)).ulift.{max (u + 1) r}
+  haveI hΦa : (((geometricSitePoint B X (GeometricPoint.ofPoint X.obj z)).ulift.{max (u + 1) r}
       ).sheafFiber (A := ModuleCat.{max (u + 1) r} Λ)).Additive :=
     Functor.additive_of_preserves_binary_products _
   refine hasFlatRepresentative_of_iso
@@ -366,7 +354,7 @@ public theorem extensionByZeroPreservesLocallyFiniteTorDimension
   -- a lift of the geometric point to the base change `W`, from the lifts to `Yc i` and to `U`
   let q : (geometricPointFiber B U.obj.left.obj U.obj.left.property
       (geometricPointOfLift B X.obj X.property U (GeometricPoint.ofPoint X.obj z) p.down)).obj W :=
-    ⟨hP.lift x.down.val p.down.val (x.down.property.trans p.down.property.symm), hP.lift_snd _ _ _⟩
+    ⟨hP.lift x.down.1 p.down.1 (x.down.2.trans p.down.2.symm), hP.lift_snd _ _ _⟩
   obtain ⟨Z, g, hg, y₁, -⟩ :=
     (uliftLiftedSitePoint.{u, r} B X U (GeometricPoint.ofPoint X.obj z) p.down).jointly_surjective
       _ h𝒱 (ULift.up q)
@@ -375,24 +363,23 @@ public theorem extensionByZeroPreservesLocallyFiniteTorDimension
   set k := φ.s₀ m with hk
   let y : Ψ.fiber.obj k.1 := Ψ.fiber.map (φ.h₀ m) (Ψ.fiber.map c y₁)
   have hab := (hI k).mono (ha ⟨k, ⟨m, rfl⟩, rfl⟩) (hb ⟨k, ⟨m, rfl⟩, rfl⟩)
-  have hcan :=
-    Stacks.SheafOfModules.DerivedTensorProduct.hasTorAmplitudeCanonical_derivedModuleFiber
-      (T' k.1) _ a b hab (Ψ.over y)
+  have hcan := Stacks.SheafOfModules.DerivedTensorProduct.hasTorAmplitudeCanonical_derivedModuleFiber
+    (T' k.1) _ a b hab (Ψ.over y)
   have hflat := hasFlatRepresentative_restrictScalars_of_ringEquiv
     (constantCoefficientRingOverFiberEquiv.{u, max (u + 1) r, r} B U.obj.left Λ Ψ y) _ a b
     ((hasTorAmplitudeCanonical_iff_hasFlatRepresentative _ _ a b).1 hcan)
-  have hFUa : (Stacks.sheafModuleFiberOfCommRing (Ψ.over y)
+  haveI hFUa : (Stacks.sheafModuleFiberOfCommRing (Ψ.over y)
       ((constantCoefficientRingedSite.{u, max (u + 1) r, r} B U.obj.left Λ).over k.1).O).Additive :=
     inferInstance
-  have hlFUa : PreservesFiniteLimits (Stacks.sheafModuleFiberOfCommRing (Ψ.over y)
+  haveI hlFUa : PreservesFiniteLimits (Stacks.sheafModuleFiberOfCommRing (Ψ.over y)
       ((constantCoefficientRingedSite.{u, max (u + 1) r, r} B U.obj.left Λ).over k.1).O) :=
     Stacks.preservesFiniteLimits_sheafModuleFiberOfCommRing (Ψ.over y)
       ((constantCoefficientRingedSite.{u, max (u + 1) r, r} B U.obj.left Λ).over k.1).O
-  have hcFUa : PreservesFiniteColimits (Stacks.sheafModuleFiberOfCommRing (Ψ.over y)
+  haveI hcFUa : PreservesFiniteColimits (Stacks.sheafModuleFiberOfCommRing (Ψ.over y)
       ((constantCoefficientRingedSite.{u, max (u + 1) r, r} B U.obj.left Λ).over k.1).O) :=
     Stacks.instPreservesFiniteColimitsSheafModuleFiberOfCommRing (Ψ.over y)
       ((constantCoefficientRingedSite.{u, max (u + 1) r, r} B U.obj.left Λ).over k.1).O
-  let : HasDerivedCategory.{d} (SheafOfModules.{max (u + 1) r}
+  letI : HasDerivedCategory.{d} (SheafOfModules.{max (u + 1) r}
       ((Stacks.SheafOfModules.Tensor.ringSheaf.{u + 1, u, max (u + 1) r}
         (constantCoefficientRingedSite.{u, max (u + 1) r, r} B U.obj.left Λ).O).over k.1)) :=
     hSliceDerivedU k.1

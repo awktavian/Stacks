@@ -69,7 +69,7 @@ private theorem card_le_toENat_rank_quotient_add_one (k : Type u) [Field k] {ι 
     convert hli.cardinal_le_rank using 1
     exact (Equiv.sigmaPUnit ι).cardinal_eq.symm
   rw [← rank_quotient_add_rank_of_divisionRing N] at hprod
-  simpa [map_add] using
+  simpa [ENat.card, map_add] using
     Cardinal.enat_gc.monotone_u (hprod.trans (add_le_add_right hN _))
 
 /-- The delta invariant of a strictly henselian reduced Nagata
@@ -96,7 +96,7 @@ public lemma deltaInvariant_ge_numberOfGeometricBranches_sub_one_of_strictlyHens
   have hcount : numberOfGeometricBranchesOfLocalRing A =
       Set.encard (Set.univ : Set (MaximalSpectrum B)) := by
     rw [numberOfGeometricBranchesOfLocalRing_eq_encard_minimalPrimes]
-    change (minimalPrimes Ash).encard = _
+    show (minimalPrimes Ash).encard = _
     exact hbranches
   let p : Type u := (m : MaximalSpectrum B) → B ⧸ m.asIdeal
   let f := Ring.normalizationResidueProductMap A
@@ -104,7 +104,7 @@ public lemma deltaInvariant_ge_numberOfGeometricBranches_sub_one_of_strictlyHens
   have hmax (m : MaximalSpectrum B) :
       maximalIdeal A = m.asIdeal.comap (algebraMap A B) :=
     (IsLocalRing.eq_maximalIdeal
-      (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := A) m.asIdeal)).symm
+      (Ideal.isMaximal_comap_of_isIntegral_of_isMaximal (R := A) m.asIdeal)).symm
   let k := A ⧸ maximalIdeal A
   let : Field k := Ideal.Quotient.field (maximalIdeal A)
   have hcomponent (m : MaximalSpectrum B) :
@@ -113,9 +113,9 @@ public lemma deltaInvariant_ge_numberOfGeometricBranches_sub_one_of_strictlyHens
     have hrm : algebraMap A B r ∈ m.asIdeal := by
       rw [← Ideal.mem_comap, ← hmax m]
       exact r.property
-    change (r : A) • x = 0
+    show (r : A) • x = 0
     rw [Algebra.smul_def]
-    change Ideal.Quotient.mk m.asIdeal (algebraMap A B r) * x = 0
+    show Ideal.Quotient.mk m.asIdeal (algebraMap A B r) * x = 0
     rw [Ideal.Quotient.eq_zero_iff_mem.mpr hrm, zero_mul]
   let : ∀ m : MaximalSpectrum B, Module k (B ⧸ m.asIdeal) :=
     fun m => (hcomponent m).module
@@ -141,9 +141,9 @@ public lemma deltaInvariant_ge_numberOfGeometricBranches_sub_one_of_strictlyHens
     let y : N := ⟨g 1, ⟨1, rfl⟩⟩
     have hsurj : Function.Surjective (LinearMap.toSpanSingleton k N y) := by
       intro x
-      rcases x.property with ⟨a, ha⟩
+      rcases x.2 with ⟨a, ha⟩
       refine ⟨Ideal.Quotient.mk (maximalIdeal A) a, Subtype.ext ?_⟩
-      change Ideal.Quotient.mk (maximalIdeal A) a • (y : p) = (x : p)
+      show Ideal.Quotient.mk (maximalIdeal A) a • (y : p) = (x : p)
       rw [hmk]
       calc
         a • g 1 = g (a • (1 : A)) := (g.map_smul a (1 : A)).symm
@@ -167,7 +167,7 @@ public lemma deltaInvariant_ge_numberOfGeometricBranches_sub_one_of_strictlyHens
     rw [hcount, Set.encard_univ, hlenQ]
     exact tsub_le_iff_right.2 hdimQ
   let M := B ⧸ LinearMap.range (Algebra.linearMap A B)
-  change Module.length A M ≥ numberOfGeometricBranchesOfLocalRing A - 1
+  show Module.length A M ≥ numberOfGeometricBranchesOfLocalRing A - 1
   exact htarget.trans (Module.length_le_of_surjective
     (Ring.normalizationResidueQuotientMap A)
     (Ring.normalizationResidueQuotientMap_surjective A hA))
@@ -216,7 +216,7 @@ private theorem isLocalHom_algebraMap_of_finite (A B : Type u) [CommRing A] [Com
   let : Algebra.IsIntegral A B := Algebra.IsIntegral.of_finite A B
   have hmax : (maximalIdeal B).comap (algebraMap A B) = maximalIdeal A :=
     eq_maximalIdeal
-      (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := A) (maximalIdeal B))
+      (Ideal.isMaximal_comap_of_isIntegral_of_isMaximal (R := A) (maximalIdeal B))
   refine ⟨fun a hu => ?_⟩
   by_contra hna
   have hmap : algebraMap A B a ∈ maximalIdeal B := by
@@ -242,7 +242,7 @@ private theorem normalization_factor_dim_one (A : Type u) [CommRing A]
     ∀ i, ringKrullDim (B i) = 1 := by
   classical
   let C := integralClosure A (FractionRing A)
-  let : IsNoetherianRing A := hA.isNoetherianRing
+  let : IsNoetherianRing A := hA.1
   let : Module.Finite A C := module_finite_integralClosure_fractionRing hA
   let : IsIntegralClosure C A (FractionRing A) := integralClosure.isIntegralClosure A _
   let : Algebra.IsIntegral A C := ⟨fun x => IsIntegralClosure.isIntegral A (FractionRing A) x⟩
@@ -328,12 +328,12 @@ private noncomputable def maximalSpectrum_pi_equiv_fin (m : ℕ) (B : Fin m → 
       have heval : Function.Surjective eval := Function.surjective_eval _
       have hqmax : q.asIdeal.IsMaximal := by
         have hmap := Ideal.map_eq_top_or_isMaximal_of_surjective (f := eval)
-          (I := M.asIdeal) heval M.isMaximal
+          (I := M.asIdeal) heval M.2
         have hMideal : M.asIdeal = Ideal.comap eval q.asIdeal := by
           simpa [eval, MaximalSpectrum.toPrimeSpectrum] using
             (congrArg PrimeSpectrum.asIdeal hq).symm
         rw [hMideal, Ideal.map_comap_of_surjective eval heval] at hmap
-        exact hmap.resolve_left q.isPrime.ne_top
+        exact hmap.resolve_left q.2.ne_top
       have hqeq : q.asIdeal = maximalIdeal (B i) := eq_maximalIdeal hqmax
       refine ⟨i, ?_⟩
       apply MaximalSpectrum.ext
@@ -360,7 +360,7 @@ public theorem exists_isWedge_of_deltaInvariant_eq_numberOfGeometricBranches_sub
       IsLocalRing.IsWedge A B := by
   classical
   let C := integralClosure A (FractionRing A)
-  let : IsNoetherianRing A := hA.isNoetherianRing
+  let : IsNoetherianRing A := hA.1
   let : Module.Finite A C := module_finite_integralClosure_fractionRing hA
   obtain ⟨m, B, hBcomm, hBalgebra, hBlocal, hBfinite, ⟨e⟩⟩ :=
     exists_algEquiv_pi_isLocalRing A C
@@ -425,7 +425,7 @@ public theorem exists_isWedge_of_deltaInvariant_eq_numberOfGeometricBranches_sub
             IsLocalRing.residue (B i) (algebraMap A (B i) a) :=
           (IsScalarTower.algebraMap_apply A κ (ResidueField (B i)) a).symm.trans
             (IsLocalRing.ResidueField.algebraMap_residue a)
-        change IsLocalRing.residue (B i)
+        show IsLocalRing.residue (B i)
             (algebraMap A (B i) a * (e x) i) =
           algebraMap A (ResidueField (B i)) a * IsLocalRing.residue (B i) ((e x) i)
         rw [map_mul, ← hres] }
@@ -439,7 +439,7 @@ public theorem exists_isWedge_of_deltaInvariant_eq_numberOfGeometricBranches_sub
     apply LinearMap.ext
     intro a
     funext i
-    change IsLocalRing.residue (B i) (e (algebraMap A C a) i) = algebraMap A P a i
+    show IsLocalRing.residue (B i) (e (algebraMap A C a) i) = algebraMap A P a i
     rw [e.commutes, Pi.algebraMap_apply]
     rfl
   let Q : Type u := C ⧸ LinearMap.range (Algebra.linearMap A C)
@@ -470,7 +470,7 @@ public theorem exists_isWedge_of_deltaInvariant_eq_numberOfGeometricBranches_sub
     simpa using (ENat.card_congr maxEquiv)
   have hbranchCount : numberOfGeometricBranchesOfLocalRing A =
       (Set.univ : Set (MaximalSpectrum C)).encard := by
-    change numberOfGeometricBranches A Ksep Ash = _
+    show numberOfGeometricBranches A Ksep Ash = _
     exact hbranches
   have hdeltaN : Ring.deltaInvariant A = (n : ℕ∞) := by
     rw [hdelta, hbranchCount, hmaxCount]
@@ -486,13 +486,13 @@ public theorem exists_isWedge_of_deltaInvariant_eq_numberOfGeometricBranches_sub
   let resA : A →ₗ[A] κ := Algebra.linearMap A κ
   let fK : κ →ₗ[A] P := (Algebra.linearMap κ P).restrictScalars A
   have hresAsurj : Function.Surjective resA := by
-    change Function.Surjective (IsLocalRing.residue A)
+    show Function.Surjective (IsLocalRing.residue A)
     exact IsLocalRing.residue_surjective (R := A)
   have hfactor : rhoA = fK.comp resA := by
     apply LinearMap.ext
     intro a
     funext i
-    change algebraMap A P a i = algebraMap κ P (algebraMap A κ a) i
+    show algebraMap A P a i = algebraMap κ P (algebraMap A κ a) i
     rw [IsScalarTower.algebraMap_apply A κ P a, Pi.algebraMap_apply]
   have hfKinj : Function.Injective fK := by
     intro x y hxy
@@ -588,7 +588,7 @@ public theorem exists_isWedge_of_deltaInvariant_eq_numberOfGeometricBranches_sub
       (R := A) (S := B i.castSucc) a
     have hlast := IsLocalRing.ResidueField.algebraMap_residue
       (R := A) (S := B (Fin.last n)) a
-    change eW i (IsLocalRing.residue (B i.castSucc) (f a i.castSucc)) =
+    show eW i (IsLocalRing.residue (B i.castSucc) (f a i.castSucc)) =
       IsLocalRing.residue (B (Fin.last n)) (f a (Fin.last n))
     rw [show f a = algebraMap A (∀ i : Fin (n + 1), B i) a by
       ext j
@@ -600,7 +600,7 @@ public theorem exists_isWedge_of_deltaInvariant_eq_numberOfGeometricBranches_sub
           eW i (algebraMap κ (ResidueField (B i.castSucc)) (IsLocalRing.residue A a)) := by
         rw [hri]
       _ = algebraMap κ (ResidueField (B (Fin.last n))) (IsLocalRing.residue A a) := by
-        change (eRes (Fin.last n)) ((eRes i.castSucc).symm
+        show (eRes (Fin.last n)) ((eRes i.castSucc).symm
           ((eRes i.castSucc) (IsLocalRing.residue A a))) =
           (eRes (Fin.last n)) (IsLocalRing.residue A a)
         simp
@@ -612,7 +612,7 @@ public theorem exists_isWedge_of_deltaInvariant_eq_numberOfGeometricBranches_sub
     algebraMap_integralClosure_injective A (e.toRingEquiv.injective (congrArg Subtype.val hab))
   have hfW_surj : Function.Surjective fW := by
     intro y
-    let b : ∀ i : Fin (n + 1), B i := y.val
+    let b : ∀ i : Fin (n + 1), B i := y.1
     let c : C := e.symm b
     let xκ : κ := (eRes (Fin.last n)).symm
       (IsLocalRing.residue (B (Fin.last n)) (b (Fin.last n)))
@@ -620,7 +620,7 @@ public theorem exists_isWedge_of_deltaInvariant_eq_numberOfGeometricBranches_sub
     have hcommon (i : Fin (n + 1)) :
         (eRes i).symm (IsLocalRing.residue (B i) (b i)) = xκ := by
       rcases Fin.eq_castSucc_or_eq_last i with ⟨j, rfl⟩ | rfl
-      · have h := congrArg (eRes (Fin.last n)).symm (y.property j)
+      · have h := congrArg (eRes (Fin.last n)).symm (y.2 j)
         simpa [eW, xκ, RingEquiv.trans_apply] using h
       · simp [xκ]
     have hcoords : rhoC c = rhoA a₀ := by
@@ -635,9 +635,9 @@ public theorem exists_isWedge_of_deltaInvariant_eq_numberOfGeometricBranches_sub
             simpa using hbi
           _ = eRes i (IsLocalRing.residue A a₀) := by rw [ha₀]
           _ = IsLocalRing.residue (B i) (algebraMap A (B i) a₀) := by
-            change algebraMap κ (ResidueField (B i)) (IsLocalRing.residue A a₀) = _
+            show algebraMap κ (ResidueField (B i)) (IsLocalRing.residue A a₀) = _
             exact hres
-      change IsLocalRing.residue (B i) (e c i) = algebraMap A P a₀ i
+      show IsLocalRing.residue (B i) (e c i) = algebraMap A P a₀ i
       rw [show e c = b by simp [c], Pi.algebraMap_apply]
       exact hbi'
     have hmapA : rhoC (Algebra.linearMap A C a₀) = rhoA a₀ :=
@@ -650,7 +650,7 @@ public theorem exists_isWedge_of_deltaInvariant_eq_numberOfGeometricBranches_sub
       rw [map_add, ha₁, add_comm, sub_add_cancel]
     refine ⟨a₀ + a₁, ?_⟩
     apply Subtype.ext
-    change f (a₀ + a₁) = b
+    show f (a₀ + a₁) = b
     rw [show f (a₀ + a₁) = e (Algebra.linearMap A C (a₀ + a₁)) by rfl, hc]
     simp [c]
   exact ⟨n, B, hBcomm, fun _ => inferInstance, hBlocal, hDVR, fun _ => inferInstance,

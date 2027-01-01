@@ -181,7 +181,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The maximal ideal of an Artinian local ring is nilpotent. -/
 private theorem isNilpotent_maximalIdeal_of_isArtinianRing (R : Type*) [CommRing R]
     [IsLocalRing R] [IsArtinianRing R] : IsNilpotent (maximalIdeal R) := by
-  simpa [IsLocalRing.ringJacobson_eq_maximalIdeal] using IsArtinianRing.isNilpotent_jacobson R
+  simpa [IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top] using
+    IsArtinianRing.isNilpotent_jacobson_bot (R := R)
 
 /-- A morphism of affine schemes, surjective on global sections, into the spectrum of an Artinian
 local ring from a nonempty scheme is a thickening: its kernel lies in the nilpotent maximal
@@ -229,8 +230,7 @@ theorem satisfiesRS_of_isAlgebraicStack (𝒳 : Stack.AlgebraicStacks.{u, w} B S
   have hsm : ∀ {X Y : AlgebraicSpaces B S hS} (m : X ⟶ Y), Space.IsSmooth B S hS m.hom →
       Space.FormallySmoothOn (Space.HasFiniteLocalNilpotentSections B S hS) m.hom :=
     fun {X Y} _ hm =>
-      Space.formallySmoothOn_hasFiniteLocalNilpotentSections_of_isSmooth B S hS X.property
-        Y.property hm
+      Space.formallySmoothOn_hasFiniteLocalNilpotentSections_of_isSmooth B S hS X.2 Y.2 hm
   have hFS : Stack.IsFormallySmoothOnObjectsOn B S hS (Space.HasFiniteLocalNilpotentSections B S hS)
       (Stack.schemeFibredCategory B S hS U) 𝒳.val P :=
     BigFppfOver.isFormallySmoothOnObjectsOn_of_formallySmoothOn B S hS _ P hrep

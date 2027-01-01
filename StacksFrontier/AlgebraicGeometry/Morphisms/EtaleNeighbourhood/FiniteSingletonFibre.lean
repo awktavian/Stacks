@@ -120,7 +120,7 @@ private theorem finite_spec_stalkMap_of_uniqueFiber
     · intro hr
       rw [Set.mem_singleton_iff] at hr
       subst r
-      refine ⟨q.isPrime, (Ideal.liesOver_iff q.asIdeal p).2 ?_⟩
+      refine ⟨q.2, (Ideal.liesOver_iff q.asIdeal p).2 ?_⟩
       simp [Ideal.under, p, hAlgMap]
   have hpq : p = Ideal.comap (algebraMap A B) q.asIdeal := rfl
   have hlocal := localRingHom_of_uniquePrime @RingHom.Finite RingHom.finite_localizationPreserves
@@ -211,16 +211,16 @@ lemma finite_stalkMap_of_preimage_singleton
     constructor
     · intro hz
       apply Subtype.ext
-      have hval : f z.val = f x := by
-        have h : (f' z).val = (f' x').val := congrArg Subtype.val hz
+      have hval : f z.1 = f x := by
+        have h : (f' z).1 = (f' x').1 := congrArg Subtype.val hz
         calc
-          f z.val = (f' z).val := by simp [f', morphismRestrict_base_coe]
-          _ = (f' x').val := h
+          f z.1 = (f' z).1 := by simp [f', morphismRestrict_base_coe]
+          _ = (f' x').1 := h
           _ = f x := by
-            change ((f ∣_ U) x').val = f x
+            show ((f ∣_ U) x').1 = f x
             rw [morphismRestrict_base_coe]
-      have hmem : z.val ∈ f ⁻¹' {f x} := hval
-      have hzx : z.val = x := by simpa [hx] using hmem
+      have hmem : z.1 ∈ f ⁻¹' {f x} := hval
+      have hzx : z.1 = x := by simpa [hx] using hmem
       simpa [x'] using hzx
     · rintro rfl
       rfl
@@ -284,7 +284,7 @@ lemma finitePresentation_stalkMap_of_preimage_singleton
         exact hunder
       have hspec : Spec.map (f.appLE U V le_rfl) z =
           hU.primeIdealOf ⟨f x, hyU⟩ := by
-        change PrimeSpectrum.comap g z = hU.primeIdealOf ⟨f x, hyU⟩
+        show PrimeSpectrum.comap g z = hU.primeIdealOf ⟨f x, hyU⟩
         apply PrimeSpectrum.ext
         rw [PrimeSpectrum.comap_asIdeal]
         simpa [p, g] using hcomap
@@ -302,7 +302,7 @@ lemma finitePresentation_stalkMap_of_preimage_singleton
       have hqr : r = q := by simpa using hr
       subst r
       refine ⟨inferInstance, ⟨?_⟩⟩
-      change p = Ideal.comap (algebraMap A B) q
+      show p = Ideal.comap (algebraMap A B) q
       simpa [hAlg] using hpq
   let : LocallyOfFinitePresentation f := hfp.locallyOfFinitePresentation
   have hlocal := finitePresentation_localRingHom_of_unique_prime g p q hAlg hpq hprimes
@@ -329,7 +329,7 @@ private lemma stalkPushforward_iso_of_finite_singleton_fiber
     constructor
     · intro U
       obtain ⟨V, hyV, hVU⟩ :=
-        exists_open_preimage_le f x (f x) rfl hfiber U.val U.property
+        exists_open_preimage_le f x (f x) rfl hfiber U.1 U.2
       exact ⟨⟨V, hyV⟩, ⟨homOfLE hVU⟩⟩
     · intro d c s s'
       exact ⟨c, 𝟙 _, Subsingleton.elim _ _⟩
@@ -406,7 +406,7 @@ private lemma stalkPushforward_smul {X Y : Scheme.{u}} (f : X ⟶ Y) (F : X.Modu
     ((Scheme.Modules.pushforward f).obj F).presheaf.map i₂.op zs with ht
   rw [← hm', ← hz', ← hgsG r t, germ_stalkPushforward_apply,
     germ_stalkPushforward_apply]
-  change F.presheaf.germ (f ⁻¹ᵁ W) x hWX (r • t) =
+  show F.presheaf.germ (f ⁻¹ᵁ W) x hWX (r • t) =
     (f.stalkMap x).hom (Y.presheaf.germ W (f x) hW r) • F.presheaf.germ (f ⁻¹ᵁ W) x hWX t
   rw [Scheme.Hom.germ_stalkMap_apply f W x hW r, ← hgsF (f.app W r) t]
   rfl

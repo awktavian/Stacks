@@ -153,24 +153,23 @@ scheme, the comparison of a representable algebraic space with its scheme
 (`AlgebraicGeometry.Space.isFiniteFree_representedSmallEtaleModule_iff`), and the identification
 of the result with the inverse image of Stacks 03LU. -/
 theorem isFiniteFree_modulePullback_chartToSpace (X : AlgebraicSpaces B S hS)
-    (F : Modules.{u, u} B S hS X.obj X.property) (hqc : F.IsQuasicoherentOnSite)
-    (A : SmallEtale B S hS X.obj)
+    (F : Modules.{u, u} B S hS X.1 X.2) (hqc : F.IsQuasicoherentOnSite)
+    (A : SmallEtale B S hS X.1)
     (h : SheafOfModules.IsFiniteFree (chartScheme A).ringCatSheaf
       (chartSchemeModule B S hS X F hqc A)) :
     SheafOfModules.IsFiniteFree
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS (chartSpace B S hS X A).obj
-        (chartSpace B S hS X A).property).O)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS (chartSpace B S hS X A).1
+        (chartSpace B S hS X A).2).O)
       ((modulePullback B S hS (chartToSpace B S hS X A)).obj F) := by
   have := isQuasicoherent_chartSchemeModule B S hS X F hqc A
   have h3 := (_root_.AlgebraicGeometry.SmallEtale.isFiniteFree_associatedModule_iff
     (associatedBigEtaleSite B) (chartScheme A)
-    ((SmallEtale.toOver B S hS X.obj).obj A).left.property
+    ((SmallEtale.toOver B S hS X.1).obj A).left.property
     (chartSchemeModule B S hS X F hqc A)).2 h
   have h4 := Stacks.SheafOfModules.isFiniteFree_of_iso
     (associatedModuleChartSchemeModuleIso B S hS X F hqc A) h3
   have h5 := (isFiniteFree_representedSmallEtaleModule_iff B S hS
-    ((SmallEtale.toOver B S hS X.obj).obj A) (chartSchemeEtaleModule B S hS X F hqc A)).2 h4
+    ((SmallEtale.toOver B S hS X.1).obj A) (chartSchemeEtaleModule B S hS X F hqc A)).2 h4
   have h6 := Stacks.SheafOfModules.isFiniteFree_of_iso
     (representedSmallEtaleChartSchemeEtaleModuleIso B S hS X F hqc A) h5
   have h7 : SheafOfModules.IsFiniteFree _ (chartSmallEtaleRestriction B S hS X F A) := h6
@@ -197,15 +196,15 @@ module on the open subscheme by
 `AlgebraicGeometry.Space.isFiniteFree_modulePullback_chartToSpace` carries it to the chart
 space. -/
 theorem isFreeModule_chartOpenNeighborhood (X : AlgebraicSpaces B S hS)
-    (F : Modules.{u, u} B S hS X.obj X.property) (hqc : F.IsQuasicoherentOnSite)
-    {xbar : GeometricPoint B S hS X.obj} (N : SmallEtaleNeighborhood xbar)
-    (W : (chartScheme N.chart).Opens) (hw : chartPoint B S hS X.obj N ∈ W) {r : ℕ}
-    (e : (restrictToChart B S hS X.property F N.chart).over W ≅
+    (F : Modules.{u, u} B S hS X.1 X.2) (hqc : F.IsQuasicoherentOnSite)
+    {xbar : GeometricPoint B S hS X.1} (N : SmallEtaleNeighborhood xbar)
+    (W : (chartScheme N.chart).Opens) (hw : chartPoint B S hS X.1 N ∈ W) {r : ℕ}
+    (e : (restrictToChart B S hS X.2 F N.chart).over W ≅
       SheafOfModules.free (ULift.{u} (Fin r))) :
     IsFreeModule B S hS (chartSpace B S hS X (chartOpenNeighborhood B S hS N W hw).chart)
       ((modulePullback B S hS
         (chartToSpace B S hS X (chartOpenNeighborhood B S hS N W hw).chart)).obj F) := by
-  have iso : restrictToChart B S hS X.property F (chartOpenNeighborhood B S hS N W hw).chart ≅
+  have iso : restrictToChart B S hS X.2 F (chartOpenNeighborhood B S hS N W hw).chart ≅
       SheafOfModules.free (ULift.{u} (Fin r)) :=
     (nonempty_over_restrictToChart_chartOpenNeighborhood B S hS X F hqc N W hw).some.symm ≪≫
       (Scheme.Modules.overEquiv W).functor.mapIso e ≪≫
@@ -238,15 +237,15 @@ composite `a ≫ f`; and clause (1) is étale-local on the source
 (`AlgebraicGeometry.Space.flat_geometricFibreModuleStalk_comp_modulePullback_iff`), which moves
 it from the neighbourhood down to `X`. -/
 theorem exists_geometricPoint_flat_geometricFibreModuleStalk_of_mem_etaleFreeLocus
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.obj X.property)
-    {x : points B S hS X.obj} (hx : x ∈ etaleFreeLocus B S hS F) :
-    ∃ xbar : GeometricPoint B S hS X.obj, xbar.LiesOver x ∧
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
+    {x : points B S hS X.1} (hx : x ∈ etaleFreeLocus B S hS F) :
+    ∃ xbar : GeometricPoint B S hS X.1, xbar.LiesOver x ∧
       Module.Flat (geometricFibreLocalRing B S hS f xbar)
         (geometricFibreModuleStalk B S hS f F xbar) := by
   obtain ⟨V, a, hae, ⟨v, hv⟩, hfree⟩ := hx
-  obtain ⟨vbar, hvbar⟩ := exists_geometricRepresentative B S hS V.obj v
+  obtain ⟨vbar, hvbar⟩ := exists_geometricRepresentative B S hS V.1 v
   refine ⟨geometricPointMap a.hom vbar, ?_, ?_⟩
-  · change (geometricPointMap a.hom vbar).image = x
+  · show (geometricPointMap a.hom vbar).image = x
     rw [geometricPointMap_image, hvbar]
     exact hv
   · exact (flat_geometricFibreModuleStalk_comp_modulePullback_iff B S hS hae f F vbar).2
@@ -266,10 +265,10 @@ produces a trivialization on a Zariski open of an étale scheme chart of `x̄`, 
 space of that open, which is an étale neighbourhood of algebraic spaces containing the image
 point by `AlgebraicGeometry.Space.chartFieldValuedPoint_pointsMap`. -/
 theorem mem_etaleFreeLocus_of_flat_geometricFibreModuleStalk
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.obj X.property)
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
     (hqc : F.IsQuasicoherentOnSite) (hf : IsLocallyOfFinitePresentation B S hS f.hom)
-    (hfp : IsFinitePresentationOnCharts B S hS X.property F)
-    (xbar : GeometricPoint B S hS X.obj)
+    (hfp : IsFinitePresentationOnCharts B S hS X.2 F)
+    (xbar : GeometricPoint B S hS X.1)
     (hflat : IsFlatOverAtGeometricPoint B S hS f F xbar)
     (hfibre : Module.Flat (geometricFibreLocalRing B S hS f xbar)
       (geometricFibreModuleStalk B S hS f F xbar)) :
@@ -327,12 +326,12 @@ IsFreeModule, the universal-property reading on the small etale site, at an arbi
 type."]
 theorem etaleFreeLocus_modulePullback_eq
     {X Y X' Y' : AlgebraicSpaces B S hS} {g' : X' ⟶ X} {f' : X' ⟶ Y'} {f : X ⟶ Y} {g : Y' ⟶ Y}
-    (hpb : IsPullback g' f' f g) (F : Modules.{u, u} B S hS X.obj X.property)
+    (hpb : IsPullback g' f' f g) (F : Modules.{u, u} B S hS X.1 X.2)
     (hqc : F.IsQuasicoherentOnSite) (hf : IsLocallyOfFinitePresentation B S hS f.hom)
     (hfp : SheafOfModules.IsFinitePresentationOnSite F)
-    (hflat : IsFlatOver B S hS X.property f.hom F) :
+    (hflat : IsFlatOver B S hS X.2 f.hom F) :
     etaleFreeLocus B S hS ((modulePullback B S hS g').obj F) =
-      pointsMap B S hS X'.obj g'.hom ⁻¹' etaleFreeLocus B S hS F := by
+      pointsMap B S hS X'.1 g'.hom ⁻¹' etaleFreeLocus B S hS F := by
   have := hqc
   refine Set.Subset.antisymm (fun x' hx' => ?_) (preimage_etaleFreeLocus_subset B S hS g' F)
   obtain ⟨xbar', hxbar', hfibre'⟩ :=

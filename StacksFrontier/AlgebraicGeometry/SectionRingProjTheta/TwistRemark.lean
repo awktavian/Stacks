@@ -80,28 +80,28 @@ variable [IsOpenImmersion (projHomOfIsAmple L hL)]
 
 /-- The standard open `D₊(s)` of a good chart. -/
 abbrev chartOpen (c : GoodChart L hL) : (AlgebraicGeometry.Proj (grading L)).Opens :=
-  AlgebraicGeometry.Proj.basicOpen (grading L) (DirectSum.of (powSections L) c.val.deg c.val.val)
+  AlgebraicGeometry.Proj.basicOpen (grading L) (DirectSum.of (powSections L) c.1.deg c.1.val)
 
 /-- The chart `X_s` lies in the preimage of `D₊(s)` under `f`. -/
 theorem nvOpen_le_preimage (c : GoodChart L hL) :
-    nvOpen L c.val.val ≤ projHomOfIsAmple L hL ⁻¹ᵁ chartOpen L hL c :=
-  (Stacks.SectionRingProjMorphism.projHomOfIsAmple_preimage_projBasicOpen L hL c.val.val
-    c.val.deg_pos).ge
+    nvOpen L c.1.val ≤ projHomOfIsAmple L hL ⁻¹ᵁ chartOpen L hL c :=
+  (Stacks.SectionRingProjMorphism.projHomOfIsAmple_preimage_projBasicOpen L hL c.1.val
+    c.1.deg_pos).ge
 
 /-- **The comparison `M̃|_X ⟶ 𝓕` on a chart**, unfolded. -/
 theorem gluedComparison_app_eq (F : X.Modules) (c : GoodChart L hL)
-    (x : Γ((tildeModule L F).restrict (projHomOfIsAmple L hL), nvOpen L c.val.val)) :
-    (gluedComparison L hL F).app (nvOpen L c.val.val) x =
-      localDivision L F c.val.val le_rfl
+    (x : Γ((tildeModule L F).restrict (projHomOfIsAmple L hL), nvOpen L c.1.val)) :
+    (gluedComparison L hL F).app (nvOpen L c.1.val) x =
+      localDivision L F c.1.val le_rfl
         (ProjectiveSpectrum.Proj.associatedModuleSheafStandardOpenEquiv (grading L)
-          (moduleGrading F L) (Stacks.ExternalGrading.of_mem_summand c.val.deg c.val.val)
-          c.val.deg_pos
+          (moduleGrading F L) (Stacks.ExternalGrading.of_mem_summand c.1.deg c.1.val)
+          c.1.deg_pos
           ((ProjectiveSpectrum.Proj.imageSectionsIso (projHomOfIsAmple L hL)
-            (tildeModule L F) (nvOpen L c.val.val) _
+            (tildeModule L F) (nvOpen L c.1.val) _
             (Stacks.SectionRingProjQuasicoherent.image_nvOpen L hL c)).hom x)) := by
   have hg := Stacks.SectionRingProjQuasicoherent.gluedComparison_app L hL F c
   exact congrArg (fun ψ : ((tildeModule L F).restrict (projHomOfIsAmple L hL)).val.obj
-      (op (nvOpen L c.val.val)) ⟶ F.val.obj (op (nvOpen L c.val.val)) =>
+      (op (nvOpen L c.1.val)) ⟶ F.val.obj (op (nvOpen L c.1.val)) =>
     ConcreteCategory.hom ψ x) hg
 
 /-- Restricting a section of a module to a smaller open and back returns it. -/
@@ -114,7 +114,7 @@ private theorem presheaf_map_map_self {Y : Scheme.{u}} (M : Y.Modules) {U V : Y.
 theorem imageSectionsIso_hom_map (F : X.Modules) (c : GoodChart L hL)
     (y : Γ(tildeModule L F, chartOpen L hL c)) :
     (ProjectiveSpectrum.Proj.imageSectionsIso (projHomOfIsAmple L hL)
-        (tildeModule L F) (nvOpen L c.val.val) _
+        (tildeModule L F) (nvOpen L c.1.val) _
         (Stacks.SectionRingProjQuasicoherent.image_nvOpen L hL c)).hom
       ((tildeModule L F).val.map (homOfLE
         (le_of_eq (Stacks.SectionRingProjQuasicoherent.image_nvOpen L hL c))).op y) = y := by
@@ -125,52 +125,52 @@ theorem imageSectionsIso_hom_map (F : X.Modules) (c : GoodChart L hL)
 powers of `s` of the fraction the section names. -/
 theorem pullbackTildeComparison_app_pullbackSection (F : X.Modules) (c : GoodChart L hL)
     (y : Γ((tildeFunctor L).obj F, chartOpen L hL c)) :
-    ((pullbackTildeComparison L hL).app F).app (nvOpen L c.val.val)
+    ((pullbackTildeComparison L hL).app F).app (nvOpen L c.1.val)
         (Scheme.Modules.pullbackSection (projHomOfIsAmple L hL) ((tildeFunctor L).obj F)
-          (chartOpen L hL c) (nvOpen L c.val.val) (nvOpen_le_preimage L hL c) y) =
-      localDivision L F c.val.val le_rfl
+          (chartOpen L hL c) (nvOpen L c.1.val) (nvOpen_le_preimage L hL c) y) =
+      localDivision L F c.1.val le_rfl
         (ProjectiveSpectrum.Proj.associatedModuleSheafStandardOpenEquiv (grading L)
-          (moduleGrading F L) (Stacks.ExternalGrading.of_mem_summand c.val.deg c.val.val)
-          c.val.deg_pos y) := by
+          (moduleGrading F L) (Stacks.ExternalGrading.of_mem_summand c.1.deg c.1.val)
+          c.1.deg_pos y) := by
   have h := Stacks.SectionRingProjQuasicoherent.pullbackTildeComparison_app L hL F
   have h2 := Scheme.Modules.restrictFunctorIsoPullback_inv_pullbackSection
-    (projHomOfIsAmple L hL) ((tildeFunctor L).obj F) (chartOpen L hL c) (nvOpen L c.val.val)
+    (projHomOfIsAmple L hL) ((tildeFunctor L).obj F) (chartOpen L hL c) (nvOpen L c.1.val)
     (nvOpen_le_preimage L hL c)
     (le_of_eq (Stacks.SectionRingProjQuasicoherent.image_nvOpen L hL c)) y
-  refine (congrArg (fun φ : (pullbackTildeFunctor L hL).obj F ⟶ F => φ.app (nvOpen L c.val.val)
+  refine (congrArg (fun φ : (pullbackTildeFunctor L hL).obj F ⟶ F => φ.app (nvOpen L c.1.val)
     (Scheme.Modules.pullbackSection (projHomOfIsAmple L hL) ((tildeFunctor L).obj F)
-      (chartOpen L hL c) (nvOpen L c.val.val) (nvOpen_le_preimage L hL c) y)) h).trans ?_
-  refine (congrArg ((gluedComparison L hL F).app (nvOpen L c.val.val)) h2).trans ?_
+      (chartOpen L hL c) (nvOpen L c.1.val) (nvOpen_le_preimage L hL c) y)) h).trans ?_
+  refine (congrArg ((gluedComparison L hL F).app (nvOpen L c.1.val)) h2).trans ?_
   refine (gluedComparison_app_eq L hL F c _).trans ?_
-  exact congrArg (fun w => localDivision L F c.val.val le_rfl
+  exact congrArg (fun w => localDivision L F c.1.val le_rfl
     (ProjectiveSpectrum.Proj.associatedModuleSheafStandardOpenEquiv (grading L)
-      (moduleGrading F L) (Stacks.ExternalGrading.of_mem_summand c.val.deg c.val.val)
-      c.val.deg_pos w)) (imageSectionsIso_hom_map L hL F c y)
+      (moduleGrading F L) (Stacks.ExternalGrading.of_mem_summand c.1.deg c.1.val)
+      c.1.deg_pos w)) (imageSectionsIso_hom_map L hL F c y)
 
 /-- **Every section of `f^*A` over `X_s` is pulled back from `D₊(s)`.** -/
 theorem pullbackSection_surjective (A : (AlgebraicGeometry.Proj (grading L)).Modules)
     (c : GoodChart L hL) :
     Function.Surjective (Scheme.Modules.pullbackSection (projHomOfIsAmple L hL) A
-      (chartOpen L hL c) (nvOpen L c.val.val) (nvOpen_le_preimage L hL c)) := by
+      (chartOpen L hL c) (nvOpen L c.1.val) (nvOpen_le_preimage L hL c)) := by
   intro y
   have him := Stacks.SectionRingProjQuasicoherent.image_nvOpen L hL c
   refine ⟨A.val.map (homOfLE (le_of_eq him.symm)).op
     (Scheme.Modules.Hom.app ((Scheme.Modules.restrictFunctorIsoPullback
-      (projHomOfIsAmple L hL)).inv.app A) (nvOpen L c.val.val) y), ?_⟩
+      (projHomOfIsAmple L hL)).inv.app A) (nvOpen L c.1.val) y), ?_⟩
   have h2 := Scheme.Modules.restrictFunctorIsoPullback_inv_pullbackSection
-    (projHomOfIsAmple L hL) A (chartOpen L hL c) (nvOpen L c.val.val)
+    (projHomOfIsAmple L hL) A (chartOpen L hL c) (nvOpen L c.1.val)
     (nvOpen_le_preimage L hL c) (le_of_eq him)
     (A.val.map (homOfLE (le_of_eq him.symm)).op
       (Scheme.Modules.Hom.app ((Scheme.Modules.restrictFunctorIsoPullback
-        (projHomOfIsAmple L hL)).inv.app A) (nvOpen L c.val.val) y))
+        (projHomOfIsAmple L hL)).inv.app A) (nvOpen L c.1.val) y))
   have h3 : A.val.map (homOfLE (le_of_eq him)).op (A.val.map (homOfLE (le_of_eq him.symm)).op
       (Scheme.Modules.Hom.app ((Scheme.Modules.restrictFunctorIsoPullback
-        (projHomOfIsAmple L hL)).inv.app A) (nvOpen L c.val.val) y)) =
+        (projHomOfIsAmple L hL)).inv.app A) (nvOpen L c.1.val) y)) =
       Scheme.Modules.Hom.app ((Scheme.Modules.restrictFunctorIsoPullback
-        (projHomOfIsAmple L hL)).inv.app A) (nvOpen L c.val.val) y := by
+        (projHomOfIsAmple L hL)).inv.app A) (nvOpen L c.1.val) y := by
     exact presheaf_map_map_self A _ _ _
   have hinj : Function.Injective (Scheme.Modules.Hom.app ((Scheme.Modules.restrictFunctorIsoPullback
-      (projHomOfIsAmple L hL)).inv.app A) (nvOpen L c.val.val)) :=
+      (projHomOfIsAmple L hL)).inv.app A) (nvOpen L c.1.val)) :=
     (ConcreteCategory.bijective_of_isIso _).1
   exact hinj (h2.trans h3)
 
@@ -185,7 +185,6 @@ open Stacks.SectionExtension (powSec)
 attribute [local implicit_reducible] Stacks.TensorPowers.natTensorPow
   Stacks.TwistedSections.twistPow
 
-omit [Ample.IsInvertibleModule X L] in
 /-- **Multiplication by `aᵏ` is multiplication by the section `aᵏ`**, in the grouped form. -/
 theorem powMul_eq_smulRight (F : X.Modules) {d : ℕ} (a : powSections L d) (k : ℕ) :
     powMul L F a k = smulRight F (powSec L a k) := by
@@ -213,9 +212,8 @@ theorem mul_powSec_powSec {d : ℕ} (a : powSections L d) (k l : ℕ) :
     Stacks.SectionRingChartMap.of_mul_eq, Stacks.SectionRingChartMap.of_powSec_eq_pow,
     Stacks.SectionRingChartMap.of_powSec_eq_pow, Stacks.SectionRingChartMap.of_powSec_eq_pow,
     ← pow_add, add_comm]
-  ring
+  all_goals ring
 
-omit [Ample.IsInvertibleModule X L] in
 /-- **Division by powers of a section is multiplicative for the external product**: multiplying
 `F` by `aᵏ` and `G` by `aˡ` and taking the external product is multiplying `F ⊗ G` by
 `a^{k + l}`. -/
@@ -226,7 +224,7 @@ theorem powMul_tensorHom_extProd (F G : X.Modules) {d : ℕ} (a : powSections L 
       powMul L (F ⊗ G) a (k + l) := by
   rw [powMul_eq_smulRight, powMul_eq_smulRight, powMul_eq_smulRight,
     ← Category.assoc, smulRight_tensorHom_extProd, smulRight_comp_eqToHom, mul_powSec_powSec]
-  ring
+  all_goals ring
 
 open Stacks.TwistedSections (twistCongr) in
 /-- **The division by powers of a section is multiplicative**: the product of `t / sᵖ` and
@@ -571,29 +569,29 @@ theorem tensorHom_app_pullbackSection (F N : X.Modules) (c : GoodChart L hL)
     (a : Γ((tildeFunctor L).obj F, chartOpen L hL c)) (b : Γ(B, chartOpen L hL c)) :
     Scheme.Modules.Hom.app ((pullbackTildeComparison L hL).app F ⊗ₘ
           ((Scheme.Modules.pullback (projHomOfIsAmple L hL)).map κ ≫
-            (pullbackTildeComparison L hL).app N)) (nvOpen L c.val.val)
+            (pullbackTildeComparison L hL).app N)) (nvOpen L c.1.val)
       (Stacks.SectionTensorFormula.tensorSection ((pullbackTildeFunctor L hL).obj F)
         ((Scheme.Modules.pullback (projHomOfIsAmple L hL)).obj B)
         (Scheme.Modules.pullbackSection (projHomOfIsAmple L hL) ((tildeFunctor L).obj F)
-            (chartOpen L hL c) (nvOpen L c.val.val) (nvOpen_le_preimage L hL c) a)
+            (chartOpen L hL c) (nvOpen L c.1.val) (nvOpen_le_preimage L hL c) a)
         (Scheme.Modules.pullbackSection (projHomOfIsAmple L hL) B (chartOpen L hL c)
-            (nvOpen L c.val.val) (nvOpen_le_preimage L hL c) b)) =
+            (nvOpen L c.1.val) (nvOpen_le_preimage L hL c) b)) =
       Stacks.SectionTensorFormula.tensorSection F N
-        (localDivision L F c.val.val le_rfl
+        (localDivision L F c.1.val le_rfl
           (ProjectiveSpectrum.Proj.associatedModuleSheafStandardOpenEquiv (grading L)
-            (moduleGrading F L) (Stacks.ExternalGrading.of_mem_summand c.val.deg c.val.val)
-            c.val.deg_pos a))
-        (localDivision L N c.val.val le_rfl
+            (moduleGrading F L) (Stacks.ExternalGrading.of_mem_summand c.1.deg c.1.val)
+            c.1.deg_pos a))
+        (localDivision L N c.1.val le_rfl
           (ProjectiveSpectrum.Proj.associatedModuleSheafStandardOpenEquiv (grading L)
-            (moduleGrading N L) (Stacks.ExternalGrading.of_mem_summand c.val.deg c.val.val)
-            c.val.deg_pos (κ.app (chartOpen L hL c) b))) := by
+            (moduleGrading N L) (Stacks.ExternalGrading.of_mem_summand c.1.deg c.1.val)
+            c.1.deg_pos (κ.app (chartOpen L hL c) b))) := by
   refine (tensorSection_tensorHom _ _ _ _).trans ?_
   congr 1
   · exact pullbackTildeComparison_app_pullbackSection L hL F c a
   · have hn := Scheme.Modules.pullbackSection_naturality (projHomOfIsAmple L hL) κ
-      (chartOpen L hL c) (nvOpen L c.val.val) (nvOpen_le_preimage L hL c) b
+      (chartOpen L hL c) (nvOpen L c.1.val) (nvOpen_le_preimage L hL c) b
     exact (congrArg (Scheme.Modules.Hom.app ((pullbackTildeComparison L hL).app N)
-      (nvOpen L c.val.val)) hn).trans (pullbackTildeComparison_app_pullbackSection L hL N c _)
+      (nvOpen L c.1.val)) hn).trans (pullbackTildeComparison_app_pullbackSection L hL N c _)
 
 omit [IsOpenImmersion (projHomOfIsAmple L hL)] in
 open Stacks.SectionTensorFormula (tensorSheafIsoTensorObj schemeSheafCondition) in
@@ -614,17 +612,17 @@ theorem twistTop_comp_app_pullbackSection (F G : X.Modules) (n : ℤ) (c : GoodC
     (a : Γ((tildeFunctor L).obj F, chartOpen L hL c)) (b : Γ(twistY L n, chartOpen L hL c)) :
     Scheme.Modules.Hom.app (twistTop L hL F n ≫
         (Scheme.Modules.pullback (projHomOfIsAmple L hL)).map κ ≫
-          (pullbackTildeComparison L hL).app G) (nvOpen L c.val.val)
+          (pullbackTildeComparison L hL).app G) (nvOpen L c.1.val)
       (Stacks.SectionTensorFormula.tensorSection ((pullbackTildeFunctor L hL).obj F)
         ((Scheme.Modules.pullback (projHomOfIsAmple L hL)).obj (twistingSheaf (grading L) n))
         (Scheme.Modules.pullbackSection (projHomOfIsAmple L hL) ((tildeFunctor L).obj F)
-            (chartOpen L hL c) (nvOpen L c.val.val) (nvOpen_le_preimage L hL c) a)
+            (chartOpen L hL c) (nvOpen L c.1.val) (nvOpen_le_preimage L hL c) a)
         (Scheme.Modules.pullbackSection (projHomOfIsAmple L hL) _ (chartOpen L hL c)
-            (nvOpen L c.val.val) (nvOpen_le_preimage L hL c) b)) =
-      localDivision L G c.val.val le_rfl
+            (nvOpen L c.1.val) (nvOpen_le_preimage L hL c) b)) =
+      localDivision L G c.1.val le_rfl
         (ProjectiveSpectrum.Proj.associatedModuleSheafStandardOpenEquiv (grading L)
-          (moduleGrading G L) (Stacks.ExternalGrading.of_mem_summand c.val.deg c.val.val)
-          c.val.deg_pos (Scheme.Modules.Hom.app κ (chartOpen L hL c)
+          (moduleGrading G L) (Stacks.ExternalGrading.of_mem_summand c.1.deg c.1.val)
+          c.1.deg_pos (Scheme.Modules.Hom.app κ (chartOpen L hL c)
             (Scheme.Modules.Hom.app (Stacks.AlgebraicGeometry.ProjShifted.moduleTwistMap
               (grading L) (moduleGrading F L) n) (chartOpen L hL c)
               (Stacks.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection
@@ -637,45 +635,42 @@ theorem twistTop_comp_app_pullbackSection (F G : X.Modules) (n : ℤ) (c : GoodC
       (Scheme.Modules.pullback (projHomOfIsAmple L hL)).obj (shiftY L F n)) =>
       Scheme.Modules.Hom.app (φ ≫
       (Scheme.Modules.pullback (projHomOfIsAmple L hL)).map κ ≫
-        (pullbackTildeComparison L hL).app G) (nvOpen L c.val.val)
+        (pullbackTildeComparison L hL).app G) (nvOpen L c.1.val)
       (Stacks.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection X.toRingedSpace _ _
-        (op (nvOpen L c.val.val))
+        (op (nvOpen L c.1.val))
         (Scheme.Modules.pullbackSection (projHomOfIsAmple L hL) ((tildeFunctor L).obj F)
-            (chartOpen L hL c) (nvOpen L c.val.val) (nvOpen_le_preimage L hL c) a ⊗ₜ
+            (chartOpen L hL c) (nvOpen L c.1.val) (nvOpen_le_preimage L hL c) a ⊗ₜ
           Scheme.Modules.pullbackSection (projHomOfIsAmple L hL) _ (chartOpen L hL c)
-            (nvOpen L c.val.val) (nvOpen_le_preimage L hL c) b)))
+            (nvOpen L c.1.val) (nvOpen_le_preimage L hL c) b)))
     (tensorSheafIsoTensorObj_hom_twistTop L hL F n)
   simp only at h1
-  refine (congrArg (Scheme.Modules.Hom.app (twistTop L hL F n ≫
-      (Scheme.Modules.pullback (projHomOfIsAmple L hL)).map κ ≫
-        (pullbackTildeComparison L hL).app G) (nvOpen L c.val.val))
-    (tensorSheafIsoTensorObj_hom_toTensorSheafSection _ _ _ _ _).symm).trans (h1.trans ?_)
+  refine h1.trans ?_
   simp only
   have e1 := schemePullbackTensorIso_inv_pullbackSection (projHomOfIsAmple L hL)
-    ((tildeFunctor L).obj F) (twistY L n) (chartOpen L hL c) (nvOpen L c.val.val)
+    ((tildeFunctor L).obj F) (twistY L n) (chartOpen L hL c) (nvOpen L c.1.val)
     (nvOpen_le_preimage L hL c) a b
   have e2 := Scheme.Modules.pullbackSection_naturality (projHomOfIsAmple L hL)
     (Stacks.AlgebraicGeometry.ProjShifted.moduleTwistMap (grading L) (moduleGrading F L) n)
-    (chartOpen L hL c) (nvOpen L c.val.val) (nvOpen_le_preimage L hL c)
+    (chartOpen L hL c) (nvOpen L c.1.val) (nvOpen_le_preimage L hL c)
     (Stacks.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection
       (AlgebraicGeometry.Proj (grading L)).toRingedSpace _ _ (op (chartOpen L hL c)) (a ⊗ₜ b))
   have e3 := Scheme.Modules.pullbackSection_naturality (projHomOfIsAmple L hL) κ
-    (chartOpen L hL c) (nvOpen L c.val.val) (nvOpen_le_preimage L hL c)
+    (chartOpen L hL c) (nvOpen L c.1.val) (nvOpen_le_preimage L hL c)
     (Scheme.Modules.Hom.app (Stacks.AlgebraicGeometry.ProjShifted.moduleTwistMap
       (grading L) (moduleGrading F L) n) (chartOpen L hL c)
       (Stacks.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection
         (AlgebraicGeometry.Proj (grading L)).toRingedSpace _ _ (op (chartOpen L hL c)) (a ⊗ₜ b)))
   refine (congrArg (fun z => Scheme.Modules.Hom.app ((pullbackTildeComparison L hL).app G)
-    (nvOpen L c.val.val) (Scheme.Modules.Hom.app ((Scheme.Modules.pullback
-      (projHomOfIsAmple L hL)).map κ) (nvOpen L c.val.val) (Scheme.Modules.Hom.app
+    (nvOpen L c.1.val) (Scheme.Modules.Hom.app ((Scheme.Modules.pullback
+      (projHomOfIsAmple L hL)).map κ) (nvOpen L c.1.val) (Scheme.Modules.Hom.app
         ((Scheme.Modules.pullback (projHomOfIsAmple L hL)).map
           (Stacks.AlgebraicGeometry.ProjShifted.moduleTwistMap (grading L) (moduleGrading F L) n))
-        (nvOpen L c.val.val) z))) e1).trans ?_
+        (nvOpen L c.1.val) z))) e1).trans ?_
   refine (congrArg (fun z => Scheme.Modules.Hom.app ((pullbackTildeComparison L hL).app G)
-    (nvOpen L c.val.val) (Scheme.Modules.Hom.app ((Scheme.Modules.pullback
-      (projHomOfIsAmple L hL)).map κ) (nvOpen L c.val.val) z)) e2).trans ?_
+    (nvOpen L c.1.val) (Scheme.Modules.Hom.app ((Scheme.Modules.pullback
+      (projHomOfIsAmple L hL)).map κ) (nvOpen L c.1.val) z)) e2).trans ?_
   refine (congrArg (fun z => Scheme.Modules.Hom.app ((pullbackTildeComparison L hL).app G)
-    (nvOpen L c.val.val) z) e3).trans ?_
+    (nvOpen L c.1.val) z) e3).trans ?_
   exact pullbackTildeComparison_app_pullbackSection L hL G c _
 
 

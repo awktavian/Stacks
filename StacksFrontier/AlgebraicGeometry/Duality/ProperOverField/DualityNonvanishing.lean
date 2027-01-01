@@ -94,18 +94,18 @@ theorem singleFunctor_map_comp_ne_zero (A : X.Modules) [A.IsQuasicoherent]
     intro hv0
     apply hs
     have h2 : (e.app A).hom v = (A.unitHomEquiv s).val (op ⊤) := by
-      change (e.app A).hom (((e.inv.app _) ≫ (DerivedCategory.singleFunctor X.Modules 0 ⋙
+      show (e.app A).hom (((e.inv.app _) ≫ (DerivedCategory.singleFunctor X.Modules 0 ⋙
         derivedGlobalSectionsOver f ⋙ DerivedCategory.homologyFunctor (ModuleCat k)
           (-(-((0 : ℕ) : ℤ)))).map s) one) = _
       rw [← e.inv.naturality s]
-      change (e.inv.app A ≫ e.hom.app A) _ = _
+      show (e.inv.app A ≫ e.hom.app A) _ = _
       rw [Iso.inv_hom_id_app]
       rfl
     rw [← h2, hv0]
     exact map_zero _
   apply hlam
   ext w
-  obtain ⟨c, rfl⟩ := (finrank_eq_one_iff_of_ne_zero' v hv).1 hV w
+  obtain ⟨c, rfl⟩ := (finrank_eq_one_iff_of_nonzero' v hv).1 hV w
   exact (lamA.map_smul c v).trans ((congrArg (c • ·) (hcomp _)).trans (smul_zero c))
 
 end Stacks.Duality

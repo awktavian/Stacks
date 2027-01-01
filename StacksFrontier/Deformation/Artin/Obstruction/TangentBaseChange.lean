@@ -66,10 +66,10 @@ variable {C : Type u₁} [Category.{v₁} C] {X : Type u₂} [Category.{v₂} X]
 of `D`. -/
 private theorem isHomLift_comp_underFiber_hom
     {u₁ u₂ : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ aa))} (m : u₁ ⟶ u₂)
-    {v : X} (ρ : v ⟶ u₁.val.right) (hρ : p.IsHomLift D ρ) :
-    p.IsHomLift D (ρ ≫ m.val.right) := by
-  have hm : p.IsHomLift (𝟙 U') m.val.right := underPost_isHomLift_right p (𝟙 _) m.val m.property
-  exact IsHomLift.comp_lift_id_right' p D ρ U' m.val.right
+    {v : X} (ρ : v ⟶ u₁.1.right) (hρ : p.IsHomLift D ρ) :
+    p.IsHomLift D (ρ ≫ m.1.right) := by
+  have hm : p.IsHomLift (𝟙 U') m.1.right := underPost_isHomLift_right p (𝟙 _) m.1 m.2
+  exact IsHomLift.comp_lift_id_right' p D ρ U' m.1.right
 
 /-- The comparison arrows between two cartesian arrows over `D`, induced by mutually inverse
 arrows of the targets, compose to the identity. -/
@@ -89,13 +89,13 @@ cartesian arrow to the other lift, compatible with the same arrow `φ`. -/
 public theorem exists_cartesian_of_underFiber_iso
     {u₁ u₂ : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ aa))} (α : u₁ ≅ u₂)
     {v : (Under.post p).Fiber (Under.mk (eqToHom hy ≫ cc))}
-    (ρ : v.val.right ⟶ u₁.val.right) (hρ : p.IsStronglyCartesian D ρ)
-    (hw : v.val.hom ≫ ρ = φ ≫ u₁.val.hom) :
-    ∃ ρ' : v.val.right ⟶ u₂.val.right,
-      p.IsStronglyCartesian D ρ' ∧ v.val.hom ≫ ρ' = φ ≫ u₂.val.hom := by
+    (ρ : v.1.right ⟶ u₁.1.right) (hρ : p.IsStronglyCartesian D ρ)
+    (hw : v.1.hom ≫ ρ = φ ≫ u₁.1.hom) :
+    ∃ ρ' : v.1.right ⟶ u₂.1.right,
+      p.IsStronglyCartesian D ρ' ∧ v.1.hom ≫ ρ' = φ ≫ u₂.1.hom := by
   have hρ' := isHomLift_comp_underFiber_hom p D α.hom ρ inferInstance
-  refine ⟨ρ ≫ α.hom.val.right, hp.isStronglyCartesian_homLift _ _, ?_⟩
-  rw [← Category.assoc, hw, Category.assoc, Under.w α.hom.val]
+  refine ⟨ρ ≫ α.hom.1.right, hp.isStronglyCartesian_homLift _ _, ?_⟩
+  rw [← Category.assoc, hw, Category.assoc, Under.w α.hom.1]
 
 /-- **The pullback of a class of lifts along a fixed arrow of the base is unique.** Two classes
 of lifts of `y` under `cc`, each carrying a strongly cartesian arrow over `D` to a
@@ -109,36 +109,36 @@ public theorem underFiberClass_eq_of_cartesian
     {u₁ u₂ : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ aa))}
     {v₁ v₂ : (Under.post p).Fiber (Under.mk (eqToHom hy ≫ cc))}
     (hu : Quotient.mk (isIsomorphicSetoid _) u₁ = Quotient.mk (isIsomorphicSetoid _) u₂)
-    (ρ₁ : v₁.val.right ⟶ u₁.val.right) (ρ₂ : v₂.val.right ⟶ u₂.val.right)
+    (ρ₁ : v₁.1.right ⟶ u₁.1.right) (ρ₂ : v₂.1.right ⟶ u₂.1.right)
     (hρ₁ : p.IsStronglyCartesian D ρ₁) (hρ₂ : p.IsStronglyCartesian D ρ₂)
-    (hw₁ : v₁.val.hom ≫ ρ₁ = φ ≫ u₁.val.hom) (hw₂ : v₂.val.hom ≫ ρ₂ = φ ≫ u₂.val.hom) :
+    (hw₁ : v₁.1.hom ≫ ρ₁ = φ ≫ u₁.1.hom) (hw₂ : v₂.1.hom ≫ ρ₂ = φ ≫ u₂.1.hom) :
     Quotient.mk (isIsomorphicSetoid _) v₁ = Quotient.mk (isIsomorphicSetoid _) v₂ := by
   obtain ⟨α⟩ := Quotient.exact hu
-  have hhi : α.hom.val.right ≫ α.inv.val.right = 𝟙 u₁.val.right :=
-    congrArg (fun m : u₁ ⟶ u₁ => m.val.right) α.hom_inv_id
-  have hih : α.inv.val.right ≫ α.hom.val.right = 𝟙 u₂.val.right :=
-    congrArg (fun m : u₂ ⟶ u₂ => m.val.right) α.inv_hom_id
+  have hhi : α.hom.1.right ≫ α.inv.1.right = 𝟙 u₁.1.right :=
+    congrArg (fun m : u₁ ⟶ u₁ => m.1.right) α.hom_inv_id
+  have hih : α.inv.1.right ≫ α.hom.1.right = 𝟙 u₂.1.right :=
+    congrArg (fun m : u₂ ⟶ u₂ => m.1.right) α.inv_hom_id
   have hl₁ := isHomLift_comp_underFiber_hom p D α.hom ρ₁ inferInstance
   have hl₂ := isHomLift_comp_underFiber_hom p D α.inv ρ₂ inferInstance
-  have hsv₁ : p.IsHomLift cc v₁.val.hom := underFiber_isHomLift p hy cc v₁
-  have hsv₂ : p.IsHomLift cc v₂.val.hom := underFiber_isHomLift p hy cc v₂
-  have hid₁ : p.IsHomLift (𝟙 V') (𝟙 v₁.val.right) :=
+  have hsv₁ : p.IsHomLift cc v₁.1.hom := underFiber_isHomLift p hy cc v₁
+  have hsv₂ : p.IsHomLift cc v₂.1.hom := underFiber_isHomLift p hy cc v₂
+  have hid₁ : p.IsHomLift (𝟙 V') (𝟙 v₁.1.right) :=
     IsHomLift.id (underFiber_right_obj p hy cc v₁)
-  have hid₂ : p.IsHomLift (𝟙 V') (𝟙 v₂.val.right) :=
+  have hid₂ : p.IsHomLift (𝟙 V') (𝟙 v₂.1.right) :=
     IsHomLift.id (underFiber_right_obj p hy cc v₂)
-  let ι := IsCartesian.map p D ρ₂ (ρ₁ ≫ α.hom.val.right)
-  let ι' := IsCartesian.map p D ρ₁ (ρ₂ ≫ α.inv.val.right)
+  let ι := IsCartesian.map p D ρ₂ (ρ₁ ≫ α.hom.1.right)
+  let ι' := IsCartesian.map p D ρ₁ (ρ₂ ≫ α.inv.1.right)
   have hιlift : p.IsHomLift (𝟙 V') ι := IsCartesian.map_isHomLift p D ρ₂ _
   have hι'lift : p.IsHomLift (𝟙 V') ι' := IsCartesian.map_isHomLift p D ρ₁ _
-  have hιfac : ι ≫ ρ₂ = ρ₁ ≫ α.hom.val.right := IsCartesian.fac p D ρ₂ _
-  have hι'fac : ι' ≫ ρ₁ = ρ₂ ≫ α.inv.val.right := IsCartesian.fac p D ρ₁ _
-  have hιι' := map_comp_map_eq_id p D ρ₁ ρ₂ α.hom.val.right α.inv.val.right hhi
-  have hι'ι := map_comp_map_eq_id p D ρ₂ ρ₁ α.inv.val.right α.hom.val.right hih
-  have hunder : v₁.val.hom ≫ ι = v₂.val.hom := by
+  have hιfac : ι ≫ ρ₂ = ρ₁ ≫ α.hom.1.right := IsCartesian.fac p D ρ₂ _
+  have hι'fac : ι' ≫ ρ₁ = ρ₂ ≫ α.inv.1.right := IsCartesian.fac p D ρ₁ _
+  have hιι' := map_comp_map_eq_id p D ρ₁ ρ₂ α.hom.1.right α.inv.1.right hhi
+  have hι'ι := map_comp_map_eq_id p D ρ₂ ρ₁ α.inv.1.right α.hom.1.right hih
+  have hunder : v₁.1.hom ≫ ι = v₂.1.hom := by
     refine IsStronglyCartesian.ext p D ρ₂ cc ?_
-    rw [Category.assoc, hιfac, ← Category.assoc, hw₁, Category.assoc, Under.w α.hom.val, hw₂]
+    rw [Category.assoc, hιfac, ← Category.assoc, hw₁, Category.assoc, Under.w α.hom.1, hw₂]
   refine Quotient.sound ⟨Functor.Fiber.isoMk (Under.isoMk ⟨ι, ι', hιι', hι'ι⟩ hunder) ?_⟩
-  refine IsHomLift.of_fac' (Under.post p) (𝟙 _) _ v₁.property v₂.property ?_
+  refine IsHomLift.of_fac' (Under.post p) (𝟙 _) _ v₁.2 v₂.2 ?_
   apply Under.UnderMorphism.ext
   simp only [Under.comp_right, Under.eqToHom_right, Under.id_right]
   exact IsHomLift.fac' p (𝟙 V') ι
@@ -175,7 +175,7 @@ public theorem squareZeroOverBaseMap_naturality
     simpa using ConcreteCategory.congr_hom hcompat m
   apply Over.OverMorphism.ext
   apply ObjectProperty.hom_ext
-  change Spec.map (CommRingCat.ofHom
+  show Spec.map (CommRingCat.ofHom
         (squareZeroRingBaseMap f (restrictScalarsAddHom f ψ₂)
           (restrictScalarsAddHom_smul f ψ₂))) ≫
       Spec.map (CommRingCat.ofHom (TrivSqZeroExt.map s.hom.hom).toRingHom) =
@@ -186,7 +186,7 @@ public theorem squareZeroOverBaseMap_naturality
   rw [← Spec.map_comp, ← Spec.map_comp]
   congr 1
   refine CommRingCat.hom_ext (RingHom.ext fun z => ?_)
-  change squareZeroRingBaseMap f (restrictScalarsAddHom f ψ₂)
+  show squareZeroRingBaseMap f (restrictScalarsAddHom f ψ₂)
         (restrictScalarsAddHom_smul f ψ₂) ((TrivSqZeroExt.map s.hom.hom) z) =
       (TrivSqZeroExt.map t.hom.hom)
         (squareZeroRingBaseMap f (restrictScalarsAddHom f ψ₁)
@@ -213,9 +213,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   (hp : p.IsFiberedInGroupoids) {P Q : ChartedObject B S hS p c}
   (h : AffineObject.Hom P.obj Q.obj) (f : P.ring →+* Q.ring) (halg : f = h.alg.ringMap)
   (F : TangentFunctorData P.ring B S hS P.obj.alg.toScheme P.obj.alg.mem p P.point
-    P.obj.obj.property)
+    P.obj.obj.2)
   (G : TangentFunctorData Q.ring B S hS Q.obj.alg.toScheme Q.obj.alg.mem p Q.point
-    Q.obj.obj.property)
+    Q.obj.obj.2)
 
 include halg in
 /-- The morphism `Spec C[N] ⟶ Spec A[M]` of Stacks 07YA attached to a morphism of charted

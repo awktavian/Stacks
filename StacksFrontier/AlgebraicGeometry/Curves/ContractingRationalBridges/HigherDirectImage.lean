@@ -135,7 +135,7 @@ theorem base_const_of_isContractionOfRationalBridge
   obtain ⟨-, a, b, -, -, hbc⟩ := hc
   rw [hbc]
   have : Unique (PrimeSpectrum (Γ(C.subscheme, ⊤) : Type u)) := PrimeSpectrum.instUnique
-  change b.base (C.subscheme.toSpecΓ.base u) = b.base (C.subscheme.toSpecΓ.base v)
+  show b.base (C.subscheme.toSpecΓ.base u) = b.base (C.subscheme.toSpecΓ.base v)
   congr 1
   exact Subsingleton.elim (α := PrimeSpectrum (Γ(C.subscheme, ⊤) : Type u)) _ _
 
@@ -249,10 +249,7 @@ theorem epi_rightDerived_zero_pushforward_map_unionBiprodToIntersection_bridge
   rw [← NatIso.naturality_2
     (Stacks.AlgebraicGeometry.DerivedPushforward.pushforwardRightDerivedZeroIso c)
     (unionBiprodToIntersection C (complementaryCurveIdeal C) hc.1)]
-  exact epi_comp' (@IsIso.epi_of_iso _ _ _ _ _ (Iso.app
-      (Stacks.AlgebraicGeometry.DerivedPushforward.pushforwardRightDerivedZeroIso c) _).isIso_hom)
-    (epi_comp' this (@IsIso.epi_of_iso _ _ _ _ _ (Iso.app
-      (Stacks.AlgebraicGeometry.DerivedPushforward.pushforwardRightDerivedZeroIso c) _).isIso_inv))
+  infer_instance
 
 /-! ### The vanishing -/
 

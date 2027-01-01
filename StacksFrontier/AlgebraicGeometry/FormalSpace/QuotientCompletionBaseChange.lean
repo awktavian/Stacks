@@ -169,20 +169,20 @@ weak ideal of definition `ker (C → A/(I + K))` is `A/(K + I)`: the projection
 `C → (A/K) ⧸ I(A/K)` is surjective, and `(A/K) ⧸ I(A/K) = A/(K + I)`. -/
 def quotientCompletionStageEquiv (K : Ideal A)
     (I : TopologicalRing.WeakIdealOfDefinitionIndex A) :
-    (quotientCompletion K ⧸ (quotientCompletionStageIdeal K I).val) ≃+* A ⧸ (K ⊔ I.val) :=
+    (quotientCompletion K ⧸ (quotientCompletionStageIdeal K I).1) ≃+* A ⧸ (K ⊔ I.1) :=
   (RingHom.quotientKerEquivOfSurjective
       (TopologicalRing.CompletionOver.projection_surjective (Ideal.Quotient.mk K) I)).trans
-    (DoubleQuot.quotQuotEquivQuotSup K I.val)
+    (DoubleQuot.quotQuotEquivQuotSup K I.1)
 
 /-- A weak ideal of definition of `A` is carried into the stage ideal of the completed
 quotient by the canonical map. -/
 theorem le_comap_quotientCompletionStageIdeal (K : Ideal A)
     (I : TopologicalRing.WeakIdealOfDefinitionIndex A) :
-    I.val ≤ Ideal.comap
+    I.1 ≤ Ideal.comap
       (TopologicalRing.CompletionOver.canonicalMap (Ideal.Quotient.mk K))
-      (quotientCompletionStageIdeal K I).val := by
+      (quotientCompletionStageIdeal K I).1 := by
   intro x hx
-  change TopologicalRing.CompletionOver.projection (Ideal.Quotient.mk K) I
+  show TopologicalRing.CompletionOver.projection (Ideal.Quotient.mk K) I
     (TopologicalRing.CompletionOver.canonicalMap (Ideal.Quotient.mk K) x) = 0
   rw [TopologicalRing.CompletionOver.projection_canonicalMap]
   exact Ideal.Quotient.eq_zero_iff_mem.mpr
@@ -192,8 +192,8 @@ theorem le_comap_quotientCompletionStageIdeal (K : Ideal A)
 canonical map, which is the form in which the base change of Stacks 0AN5 asks for it. -/
 theorem quotientCompletionStageIdeal_eq_closure (K : Ideal A)
     (I : TopologicalRing.WeakIdealOfDefinitionIndex A) :
-    (quotientCompletionStageIdeal K I).val =
-      (I.val.map
+    (quotientCompletionStageIdeal K I).1 =
+      (I.1.map
         (TopologicalRing.CompletionOver.canonicalMap (Ideal.Quotient.mk K))).closure :=
   TopologicalRing.CompletionOver.ker_projection_eq_closure (Ideal.Quotient.mk K) I
 
@@ -216,7 +216,7 @@ include hφ in
 completed quotient. -/
 theorem continuousHom_le_comap_quotientCompletionStageIdeal
     (I : TopologicalRing.WeakIdealOfDefinitionIndex A) :
-    I.val ≤ Ideal.comap φ.toRingHom (quotientCompletionStageIdeal K I).val := by
+    I.1 ≤ Ideal.comap φ.toRingHom (quotientCompletionStageIdeal K I).1 := by
   rw [hφ]
   exact le_comap_quotientCompletionStageIdeal K I
 
@@ -286,17 +286,17 @@ the corresponding stage of `Spf A` is surjective: through
 theorem surjective_quotientMap_quotientCompletionStageIdeal
     (I : TopologicalRing.WeakIdealOfDefinitionIndex A) :
     Function.Surjective
-      (Ideal.quotientMap (quotientCompletionStageIdeal K I).val φ.toRingHom
+      (Ideal.quotientMap (quotientCompletionStageIdeal K I).1 φ.toRingHom
         (continuousHom_le_comap_quotientCompletionStageIdeal B S hS D E φ hφ I)) := by
   intro y
   obtain ⟨c, rfl⟩ := Ideal.Quotient.mk_surjective y
   obtain ⟨z, hz⟩ := Ideal.Quotient.mk_surjective
     (TopologicalRing.CompletionOver.projection (Ideal.Quotient.mk K) I c)
   obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective z
-  refine ⟨Ideal.Quotient.mk I.val a, ?_⟩
+  refine ⟨Ideal.Quotient.mk I.1 a, ?_⟩
   rw [Ideal.quotientMap_mk, hφ]
   refine (Ideal.Quotient.mk_eq_mk_iff_sub_mem _ _).mpr ?_
-  change TopologicalRing.CompletionOver.projection (Ideal.Quotient.mk K) I
+  show TopologicalRing.CompletionOver.projection (Ideal.Quotient.mk K) I
     (TopologicalRing.CompletionOver.canonicalMap (Ideal.Quotient.mk K) a - c) = 0
   rw [map_sub, TopologicalRing.CompletionOver.projection_canonicalMap, hz, sub_self]
 
@@ -313,9 +313,9 @@ theorem isClosedImmersion_quotientCompletion_stageMap
       ((BigAffineFppf.toScheme B S hS).map
         (φ.stageMap I (quotientCompletionStageIdeal K I)
           (continuousHom_le_comap_quotientCompletionStageIdeal B S hS D E φ hφ I))) := by
-  change _root_.AlgebraicGeometry.IsClosedImmersion
+  show _root_.AlgebraicGeometry.IsClosedImmersion
     (Spec.map (CommRingCat.ofHom
-      (Ideal.quotientMap (quotientCompletionStageIdeal K I).val φ.toRingHom
+      (Ideal.quotientMap (quotientCompletionStageIdeal K I).1 φ.toRingHom
         (continuousHom_le_comap_quotientCompletionStageIdeal B S hS D E φ hφ I))))
   exact _root_.AlgebraicGeometry.IsClosedImmersion.spec_of_surjective _
     (surjective_quotientMap_quotientCompletionStageIdeal B S hS D E φ hφ I)
@@ -366,12 +366,11 @@ private theorem exists_isPullback_quotientCompletion_of_factorsThroughStage
       (isPullback_formalSpectrumMap_quotientCompletion_stage B S hS hA D E φ hφ I),
     hprop _ q p hpb⟩
 
-omit [IsTopologicalRing A] [IsLinearTopology A A] in
+include hA in
 /-- **Stacks 0AIA for the formal spectrum.** A point of `Spf A` out of an affine object of the
 site factors through one of the quotient stages `Spec (A/I)`: the stages present `Spf A` as a
 directed colimit along thickenings, and an affine scheme is quasi-compact. -/
-private theorem exists_factor_through_stage_of_affine
-    (hA : TopologicalRing.IsWeaklyPreAdmissible A) (X : BigAffineFppf B S hS)
+private theorem exists_factor_through_stage_of_affine (X : BigAffineFppf B S hS)
     (a : (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).obj
       ((BigAffineFppf.inclusion B S hS).obj X) ⟶ formalSpectrum D) :
     ∃ (I : TopologicalRing.WeakIdealOfDefinitionIndex A) (g : X ⟶ D.stage I),
@@ -379,12 +378,12 @@ private theorem exists_factor_through_stage_of_affine
           ((BigAffineFppf.inclusion B S hS).map g) ≫
         formalSpectrumInclusion D (OrderDual.toDual I) = a := by
   have _ : Nonempty (WeakIdeals A) :=
-    ⟨OrderDual.toDual ⟨Classical.choose hA, Classical.choose_spec hA⟩⟩
+    ⟨OrderDual.toDual ⟨Classical.choose hA.1, Classical.choose_spec hA.1⟩⟩
   have _ : IsDirected (WeakIdeals A) (· ≤ ·) :=
-    ⟨fun I₁ I₂ => ⟨OrderDual.toDual ⟨I₁.val ⊓ I₂.val,
-      ⟨I₁.property.1.inter I₂.property.1, fun x hx => I₁.property.2 x hx.1⟩⟩,
-      show I₁.val ⊓ I₂.val ≤ I₁.val from inf_le_left,
-      show I₁.val ⊓ I₂.val ≤ I₂.val from inf_le_right⟩⟩
+    ⟨fun I₁ I₂ => ⟨OrderDual.toDual ⟨I₁.1 ⊓ I₂.1,
+      ⟨I₁.2.1.inter I₂.2.1, fun x hx => I₁.2.2 x hx.1⟩⟩,
+      show I₁.1 ⊓ I₂.1 ≤ I₁.1 from inf_le_left,
+      show I₁.1 ⊓ I₂.1 ≤ I₂.1 from inf_le_right⟩⟩
   have hD : ∀ ⦃i j : WeakIdeals A⦄ (f : i ⟶ j),
       Stacks.Thickenings.IsThickening
         ((BigAffineFppf.toScheme B S hS).map ((QuotientSystem.diagram D).map f)) :=
@@ -411,7 +410,7 @@ private theorem exists_isPullback_quotientCompletion_of_affine (X : BigAffineFpp
         (formalSpectrumMap hA φ) ξ ∧
       _root_.AlgebraicGeometry.IsClosedImmersion ((BigFppfOver.toScheme B S hS).map p) := by
   let ε := Sheaf.uliftYonedaIsoSheafifiedYoneda (BigFppfOver.topology B S hS)
-  obtain ⟨I, g, hg⟩ := exists_factor_through_stage_of_affine B S hS D hA.1 X
+  obtain ⟨I, g, hg⟩ := exists_factor_through_stage_of_affine B S hS hA D X
     (ε.inv.app ((BigAffineFppf.inclusion B S hS).obj X) ≫ ξ)
   obtain ⟨W, p, c, hpb, hci⟩ :=
     exists_isPullback_quotientCompletion_of_factorsThroughStage B S hS hA D E φ hφ I
@@ -498,7 +497,7 @@ theorem isClosedImmersion_formalSpectrumMap_quotientCompletion :
     refine ⟨fun {Q} f₁ f₂ h => Limits.colimit.hom_ext fun Kk => ?_⟩
     have hK : cc (ULift.up (OrderDual.ofDual Kk)) ≫ f₁ =
         cc (ULift.up (OrderDual.ofDual Kk)) ≫ f₂ := by
-      rw [← Limits.Sigma.ι_comp_desc cc (ULift.up (OrderDual.ofDual Kk)),
+      rw [← Limits.Sigma.ι_desc cc (ULift.up (OrderDual.ofDual Kk)),
         Category.assoc, Category.assoc, h]
     exact hK
   refine isClosedImmersion_of_locallySurjectiveFamily B S hS Idx Yi cc hls fun i => ?_

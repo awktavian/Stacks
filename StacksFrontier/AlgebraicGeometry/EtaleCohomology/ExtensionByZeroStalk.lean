@@ -103,28 +103,28 @@ public abbrev geometricPointLifts : Type u := (geometricPointFiber B X hX x).obj
 /-- The geometric point of `U` determined by a lift of a geometric point of `X`. It keeps the
 residue field of `x`, so distinct lifts give distinct geometric points. -/
 public def geometricPointOfLift (p : geometricPointLifts B X hX U x) :
-    GeometricPoint U.obj.left.obj where
+    GeometricPoint U.obj.left.1 where
   residueField := x.residueField
-  hom := p.val
+  hom := p.1
 
 /-- The stalk at the geometric point of `U` determined by a lift of `x`. -/
 public abbrev liftedStalk
-    (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) AddCommGrpCat.{u + 1})
+    (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) AddCommGrpCat.{u + 1})
     (p : geometricPointLifts B X hX U x) : AddCommGrpCat.{u + 1} :=
-  etaleStalk B U.obj.left.obj U.obj.left.property (geometricPointOfLift B X hX U x p) F.obj
+  etaleStalk B U.obj.left.1 U.obj.left.property (geometricPointOfLift B X hX U x p) F.obj
 
 /-- The point of the small étale site of `U` determined by a lift of `x`. -/
 public abbrev liftedSitePoint (p : geometricPointLifts B X hX U x) :
-    (SmallEtale.topology B U.obj.left.obj U.obj.left.property).Point :=
-  geometricPointSitePoint B U.obj.left.obj U.obj.left.property (geometricPointOfLift B X hX U x p)
+    (SmallEtale.topology B U.obj.left.1 U.obj.left.property).Point :=
+  geometricPointSitePoint B U.obj.left.1 U.obj.left.property (geometricPointOfLift B X hX U x p)
 
 /-- The germ map from the sections over an étale neighbourhood `W ⟶ U` of a lift to the stalk
 there, with the stalk read as the fibre of the sheaf at the corresponding point of the
 site. -/
 public abbrev liftedGerm
-    (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) AddCommGrpCat.{u + 1})
+    (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) AddCommGrpCat.{u + 1})
     (p : geometricPointLifts B X hX U x)
-    (W : SmallEtale B U.obj.left.obj U.obj.left.property)
+    (W : SmallEtale B U.obj.left.1 U.obj.left.property)
     (w : (liftedSitePoint B X hX U x p).fiber.obj W) :
     F.obj.obj (op W) ⟶ (liftedSitePoint B X hX U x p).sheafFiber.obj F :=
   (liftedSitePoint B X hX U x p).toPresheafFiber W w F.obj
@@ -132,7 +132,7 @@ public abbrev liftedGerm
 /-- The family of stalks of an abelian sheaf on `U` at all the lifts of `x`, as a functor of
 the sheaf. -/
 public def stalkFamily :
-    Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) AddCommGrpCat.{u + 1} ⥤
+    Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) AddCommGrpCat.{u + 1} ⥤
       (geometricPointLifts B X hX U x → AddCommGrpCat.{u + 1}) where
   obj F p := (liftedSitePoint B X hX U x p).sheafFiber.obj F
   map f p := (liftedSitePoint B X hX U x p).sheafFiber.map f
@@ -163,21 +163,21 @@ public lemma skyscraperSheafAdjunction_app_π
 
 /-- The direct sum of the stalks of a sheaf on `U` at all the lifts of `x`. -/
 public abbrev liftedStalkSum
-    (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) AddCommGrpCat.{u + 1}) :
+    (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) AddCommGrpCat.{u + 1}) :
     AddCommGrpCat.{u + 1} :=
   (stalkFamily B X hX U x ⋙ Sigma.functor (geometricPointLifts B X hX U x)).obj F
 
 /-- The inclusion of the stalk at one lift into the direct sum of the stalks at all of
 them. -/
 public def liftedStalkι
-    (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) AddCommGrpCat.{u + 1})
+    (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) AddCommGrpCat.{u + 1})
     (p : geometricPointLifts B X hX U x) :
     (liftedSitePoint B X hX U x p).sheafFiber.obj F ⟶ liftedStalkSum B X hX U x F :=
   Sigma.ι (fun p => (liftedSitePoint B X hX U x p).sheafFiber.obj F) p
 
 /-- The direct sum of the stalks is functorial componentwise. -/
 public lemma liftedStalkι_map_assoc
-    {F G : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) AddCommGrpCat.{u + 1}}
+    {F G : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) AddCommGrpCat.{u + 1}}
     (f : F ⟶ G) (p : geometricPointLifts B X hX U x) {T : AddCommGrpCat.{u + 1}}
     (h : liftedStalkSum B X hX U x G ⟶ T) :
     liftedStalkι B X hX U x F p ≫
@@ -189,40 +189,40 @@ section StalkComparison
 
 /-- A lift of `x` to `U` together with a lift of the resulting geometric point of `U` to an
 étale `W ⟶ U` gives a lift of `x` to `W` viewed as étale over `X`. -/
-public def pushLift (W : SmallEtale B U.obj.left.obj U.obj.left.property)
+public def pushLift (W : SmallEtale B U.obj.left.1 U.obj.left.property)
     (p : geometricPointLifts B X hX U x)
     (w : (liftedSitePoint B X hX U x p).fiber.obj W) :
     (geometricPointSitePoint B X hX x).fiber.obj
       ((smallEtalePostcompose B X hX U).obj W) :=
-  ⟨w.val, by
-    change w.val ≫ B.inclusion.map W.obj.hom ≫ B.inclusion.map U.obj.hom = x.hom
-    rw [← Category.assoc, w.property]
-    exact p.property⟩
+  ⟨w.1, by
+    change w.1 ≫ B.inclusion.map W.obj.hom ≫ B.inclusion.map U.obj.hom = x.hom
+    rw [← Category.assoc, w.2]
+    exact p.2⟩
 
 /-- Lifting `x` to an étale `W ⟶ U` viewed over `X` is the same as lifting `x` to `U` and then
 lifting the resulting geometric point of `U` to `W`. -/
-public def liftFiberEquiv (W : SmallEtale B U.obj.left.obj U.obj.left.property) :
+public def liftFiberEquiv (W : SmallEtale B U.obj.left.1 U.obj.left.property) :
     (Σ p : geometricPointLifts B X hX U x, (liftedSitePoint B X hX U x p).fiber.obj W) ≃
       (geometricPointSitePoint B X hX x).fiber.obj
         ((smallEtalePostcompose B X hX U).obj W) where
   toFun pw := pushLift B X hX U x W pw.1 pw.2
-  invFun q := ⟨⟨q.val ≫ B.inclusion.map W.obj.hom, by
-    change (q.val ≫ B.inclusion.map W.obj.hom) ≫ B.inclusion.map U.obj.hom = x.hom
-    exact q.property⟩, ⟨q.val, rfl⟩⟩
+  invFun q := ⟨⟨q.1 ≫ B.inclusion.map W.obj.hom, by
+    change (q.1 ≫ B.inclusion.map W.obj.hom) ≫ B.inclusion.map U.obj.hom = x.hom
+    exact q.2⟩, ⟨q.1, rfl⟩⟩
   left_inv := by
     rintro ⟨p, w⟩
-    apply Sigma.ext (Subtype.ext (by exact w.property))
+    apply Sigma.ext (Subtype.ext (by exact w.2))
     apply (Subtype.heq_iff_coe_eq ?_).2
     · rfl
     · intro t
-      change (t ≫ B.inclusion.map W.obj.hom = w.val ≫ B.inclusion.map W.obj.hom) ↔
-        (t ≫ B.inclusion.map W.obj.hom = p.val)
-      rw [show w.val ≫ B.inclusion.map W.obj.hom = p.val from w.property]
+      change (t ≫ B.inclusion.map W.obj.hom = w.1 ≫ B.inclusion.map W.obj.hom) ↔
+        (t ≫ B.inclusion.map W.obj.hom = p.1)
+      rw [show w.1 ≫ B.inclusion.map W.obj.hom = p.1 from w.2]
   right_inv q := by apply Subtype.ext; rfl
 
 /-- The bijection of lifts is given by pushing a pair of lifts forward. -/
 @[simp]
-public lemma liftFiberEquiv_apply (W : SmallEtale B U.obj.left.obj U.obj.left.property)
+public lemma liftFiberEquiv_apply (W : SmallEtale B U.obj.left.1 U.obj.left.property)
     (p : geometricPointLifts B X hX U x)
     (w : (liftedSitePoint B X hX U x p).fiber.obj W) :
     liftFiberEquiv B X hX U x W ⟨p, w⟩ = pushLift B X hX U x W p w :=
@@ -231,7 +231,7 @@ public lemma liftFiberEquiv_apply (W : SmallEtale B U.obj.left.obj U.obj.left.pr
 /-- Pushing a lift forward commutes with restriction along a morphism of the small étale site
 of `U`. -/
 public lemma pushLift_map
-    {W V : SmallEtale B U.obj.left.obj U.obj.left.property} (f : W ⟶ V)
+    {W V : SmallEtale B U.obj.left.1 U.obj.left.property} (f : W ⟶ V)
     (p : geometricPointLifts B X hX U x)
     (w : (liftedSitePoint B X hX U x p).fiber.obj W) :
     (geometricPointSitePoint B X hX x).fiber.map ((smallEtalePostcompose B X hX U).map f)
@@ -244,7 +244,7 @@ public lemma pushLift_map
 the stalk of the extension by zero and by the direct sum of the stalks at the lifts. -/
 public abbrev restrictedSkyscraper :
     AddCommGrpCat.{u + 1} ⥤
-      Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) AddCommGrpCat.{u + 1} :=
+      Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) AddCommGrpCat.{u + 1} :=
   (geometricPointSitePoint B X hX x).skyscraperSheafFunctor (A := AddCommGrpCat.{u + 1}) ⋙
     abelianRestriction B X hX U
 
@@ -252,7 +252,7 @@ public abbrev restrictedSkyscraper :
 indexed by the lifts of `x` to `W` seen as étale over `X`. This is the projection to the copy
 indexed by one such lift. -/
 public def restrictedSkyscraperπ (M : AddCommGrpCat.{u + 1})
-    (W : SmallEtale B U.obj.left.obj U.obj.left.property)
+    (W : SmallEtale B U.obj.left.1 U.obj.left.property)
     (q : (geometricPointSitePoint B X hX x).fiber.obj
       ((smallEtalePostcompose B X hX U).obj W)) :
     ((restrictedSkyscraper B X hX U x).obj M).obj.obj (op W) ⟶ M :=
@@ -261,7 +261,7 @@ public def restrictedSkyscraperπ (M : AddCommGrpCat.{u + 1})
 /-- Two maps into the sections of the restricted skyscraper sheaf over `W` agree as soon as
 all their components agree. -/
 public lemma restrictedSkyscraper_hom_ext {M : AddCommGrpCat.{u + 1}}
-    {W : SmallEtale B U.obj.left.obj U.obj.left.property} {Y : AddCommGrpCat.{u + 1}}
+    {W : SmallEtale B U.obj.left.1 U.obj.left.property} {Y : AddCommGrpCat.{u + 1}}
     {a b : Y ⟶ ((restrictedSkyscraper B X hX U x).obj M).obj.obj (op W)}
     (h : ∀ q, a ≫ restrictedSkyscraperπ B X hX U x M W q =
       b ≫ restrictedSkyscraperπ B X hX U x M W q) : a = b :=
@@ -270,7 +270,7 @@ public lemma restrictedSkyscraper_hom_ext {M : AddCommGrpCat.{u + 1}}
 /-- The restriction maps of the restricted skyscraper sheaf are the reindexings of the
 product along the action of the lifts. -/
 public lemma restrictedSkyscraper_obj_map_π (M : AddCommGrpCat.{u + 1})
-    {W V : SmallEtale B U.obj.left.obj U.obj.left.property} (f : W ⟶ V)
+    {W V : SmallEtale B U.obj.left.1 U.obj.left.property} (f : W ⟶ V)
     (q : (geometricPointSitePoint B X hX x).fiber.obj
       ((smallEtalePostcompose B X hX U).obj W)) :
     ((restrictedSkyscraper B X hX U x).obj M).obj.map f.op ≫
@@ -289,7 +289,7 @@ public lemma restrictedSkyscraper_obj_map_π (M : AddCommGrpCat.{u + 1})
 /-- Post-composition with a map of abelian groups acts componentwise on the restricted
 skyscraper sheaf. -/
 public lemma restrictedSkyscraperπ_naturality {M N : AddCommGrpCat.{u + 1}} (g : M ⟶ N)
-    (W : SmallEtale B U.obj.left.obj U.obj.left.property)
+    (W : SmallEtale B U.obj.left.1 U.obj.left.property)
     (q : (geometricPointSitePoint B X hX x).fiber.obj
       ((smallEtalePostcompose B X hX U).obj W)) :
     ((restrictedSkyscraper B X hX U x).map g).hom.app (op W) ≫
@@ -298,14 +298,14 @@ public lemma restrictedSkyscraperπ_naturality {M N : AddCommGrpCat.{u + 1}} (g 
   Pi.map_π (fun _ => g) q
 
 variable {B X hX U x}
-variable (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
+variable (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
     AddCommGrpCat.{u + 1}) (M : AddCommGrpCat.{u + 1})
 
 /-- The component at `W` of the map to the restricted skyscraper sheaf determined by a family
 of maps out of the stalks at the lifts. -/
 public def stalkFamilyToSkyscraperApp
     (f : ∀ p, (liftedSitePoint B X hX U x p).sheafFiber.obj F ⟶ M)
-    (W : SmallEtale B U.obj.left.obj U.obj.left.property) :
+    (W : SmallEtale B U.obj.left.1 U.obj.left.property) :
     F.obj.obj (op W) ⟶ ((restrictedSkyscraper B X hX U x).obj M).obj.obj (op W) :=
   Pi.lift fun q =>
     let pw := (liftFiberEquiv B X hX U x W).symm q
@@ -314,14 +314,14 @@ public def stalkFamilyToSkyscraperApp
 /-- The defining formula for the components of `stalkFamilyToSkyscraperApp`. -/
 public lemma stalkFamilyToSkyscraperApp_π
     (f : ∀ p, (liftedSitePoint B X hX U x p).sheafFiber.obj F ⟶ M)
-    (W : SmallEtale B U.obj.left.obj U.obj.left.property)
+    (W : SmallEtale B U.obj.left.1 U.obj.left.property)
     (p : geometricPointLifts B X hX U x)
     (w : (liftedSitePoint B X hX U x p).fiber.obj W) :
     stalkFamilyToSkyscraperApp F M f W ≫
         restrictedSkyscraperπ B X hX U x M W (pushLift B X hX U x W p w) =
       liftedGerm B X hX U x F p W w ≫ f p := by
-  change Pi.lift _ ≫ Pi.π _ ((liftFiberEquiv B X hX U x W) ⟨p, w⟩) = _
-  rw [Pi.lift_comp_π, Equiv.symm_apply_apply]
+  show Pi.lift _ ≫ Pi.π _ ((liftFiberEquiv B X hX U x W) ⟨p, w⟩) = _
+  rw [Pi.lift_π, Equiv.symm_apply_apply]
 
 /-- A family of maps out of the stalks at the lifts assembles into a map to the restricted
 skyscraper sheaf. -/
@@ -395,7 +395,7 @@ public def directSumHomEquiv :
 
 /-- The defining formula for the components of `directSumHomEquiv`. -/
 public lemma directSumHomEquiv_π (f : liftedStalkSum B X hX U x F ⟶ M)
-    (W : SmallEtale B U.obj.left.obj U.obj.left.property)
+    (W : SmallEtale B U.obj.left.1 U.obj.left.property)
     (p : geometricPointLifts B X hX U x)
     (w : (liftedSitePoint B X hX U x p).fiber.obj W) :
     (directSumHomEquiv F M f).hom.app (op W) ≫
@@ -405,9 +405,9 @@ public lemma directSumHomEquiv_π (f : liftedStalkSum B X hX U x F ⟶ M)
 
 /-- The germ map into the stalk at a lift is natural in the sheaf. -/
 public lemma liftedGerm_naturality_assoc
-    {F G : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) AddCommGrpCat.{u + 1}}
+    {F G : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) AddCommGrpCat.{u + 1}}
     (f : F ⟶ G) (p : geometricPointLifts B X hX U x)
-    (W : SmallEtale B U.obj.left.obj U.obj.left.property)
+    (W : SmallEtale B U.obj.left.1 U.obj.left.property)
     (w : (liftedSitePoint B X hX U x p).fiber.obj W) {T : AddCommGrpCat.{u + 1}}
     (h : (liftedSitePoint B X hX U x p).sheafFiber.obj G ⟶ T) :
     liftedGerm B X hX U x F p W w ≫ (liftedSitePoint B X hX U x p).sheafFiber.map f ≫ h =
@@ -416,9 +416,9 @@ public lemma liftedGerm_naturality_assoc
 
 /-- The germ into a summand of the direct sum of the stalks is natural in the sheaf. -/
 public lemma liftedGerm_ι_map_assoc
-    {F G : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) AddCommGrpCat.{u + 1}}
+    {F G : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) AddCommGrpCat.{u + 1}}
     (f : F ⟶ G) (p : geometricPointLifts B X hX U x)
-    (W : SmallEtale B U.obj.left.obj U.obj.left.property)
+    (W : SmallEtale B U.obj.left.1 U.obj.left.property)
     (w : (liftedSitePoint B X hX U x p).fiber.obj W) {T : AddCommGrpCat.{u + 1}}
     (h : liftedStalkSum B X hX U x G ⟶ T) :
     liftedGerm B X hX U x F p W w ≫ liftedStalkι B X hX U x F p ≫
@@ -478,8 +478,8 @@ public def directSumAdjunction :
 adjunction: it sends a section over `W` to its image in the extension by zero, over `W` seen
 as étale over `X`. -/
 public def extensionByZeroUnitApp
-    (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) AddCommGrpCat.{u + 1})
-    (W : SmallEtale B U.obj.left.obj U.obj.left.property) :
+    (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) AddCommGrpCat.{u + 1})
+    (W : SmallEtale B U.obj.left.1 U.obj.left.property) :
     F.obj.obj (op W) ⟶
       ((abelianExtensionByZero B X hX U).obj F).obj.obj
         (op ((smallEtalePostcompose B X hX U).obj W)) :=
@@ -496,11 +496,11 @@ public def extensionStalkAdjunction :
 /-- The defining formula for the components of the adjunction bijection of
 `extensionStalkAdjunction`. -/
 public lemma extensionStalkHomEquiv_π
-    (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) AddCommGrpCat.{u + 1})
+    (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) AddCommGrpCat.{u + 1})
     (M : AddCommGrpCat.{u + 1})
     (f : (geometricPointSitePoint B X hX x).sheafFiber.obj
       ((abelianExtensionByZero B X hX U).obj F) ⟶ M)
-    (W : SmallEtale B U.obj.left.obj U.obj.left.property)
+    (W : SmallEtale B U.obj.left.1 U.obj.left.property)
     (q : (geometricPointSitePoint B X hX x).fiber.obj
       ((smallEtalePostcompose B X hX U).obj W)) :
     ((extensionStalkAdjunction B X hX U x).homEquiv F M f).hom.app (op W) ≫
@@ -510,12 +510,12 @@ public lemma extensionStalkHomEquiv_π
           ((smallEtalePostcompose B X hX U).obj W) q
           ((abelianExtensionByZero B X hX U).obj F).obj ≫ f := by
   rw [extensionStalkAdjunction, Adjunction.comp_homEquiv]
-  change (((abelianExtensionByZeroAdjunction B X hX U).homEquiv F _
+  show (((abelianExtensionByZeroAdjunction B X hX U).homEquiv F _
       ((geometricPointSitePoint B X hX x).skyscraperSheafAdjunction.homEquiv _ M f)).hom.app
         (op W)) ≫
     skyscraperπ B X hX x M ((smallEtalePostcompose B X hX U).obj W) q = _
   rw [Adjunction.homEquiv_apply]
-  change (extensionByZeroUnitApp B X hX U F W ≫
+  show (extensionByZeroUnitApp B X hX U F W ≫
       (((geometricPointSitePoint B X hX x).skyscraperSheafAdjunction.homEquiv _ M f).hom.app
         (op ((smallEtalePostcompose B X hX U).obj W)))) ≫
     skyscraperπ B X hX x M ((smallEtalePostcompose B X hX U).obj W) q = _
@@ -533,7 +533,7 @@ end StalkComparison
 abelian étale sheaf on `U` is the direct sum of its stalks at the lifts of `x` to `U`. -/
 @[stacks 03S5 "stalk formula"]
 public def stalkExtensionByZeroIso
-    (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) AddCommGrpCat.{u + 1}) :
+    (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) AddCommGrpCat.{u + 1}) :
     etaleStalk B X hX x ((abelianExtensionByZero B X hX U).obj F).obj ≅
       (∐ fun p : geometricPointLifts B X hX U x => liftedStalk B X hX U x F p) :=
   (extensionStalkIso B X hX U x).app F
@@ -544,22 +544,22 @@ germ at the induced lift, in the corresponding summand of the direct sum. This f
 characterises the isomorphism. -/
 @[stacks 03S5 "germ computation"]
 public theorem stalkExtensionByZeroIso_germ
-    (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) AddCommGrpCat.{u + 1})
-    (W : SmallEtale B U.obj.left.obj U.obj.left.property)
+    (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) AddCommGrpCat.{u + 1})
+    (W : SmallEtale B U.obj.left.1 U.obj.left.property)
     (p : geometricPointLifts B X hX U x)
-    (w : (geometricPointFiber B U.obj.left.obj U.obj.left.property
+    (w : (geometricPointFiber B U.obj.left.1 U.obj.left.property
       (geometricPointOfLift B X hX U x p)).obj W)
     (q : (geometricPointFiber B X hX x).obj ((smallEtalePostcompose B X hX U).obj W))
-    (hq : q.val = w.val) (s : F.obj.obj (op W)) :
+    (hq : q.1 = w.1) (s : F.obj.obj (op W)) :
     (stalkExtensionByZeroIso B X hX U x F).hom
-      ((colimit.ι ((Functor.Elements.π (geometricPointFiber B X hX x)).op ⋙
+      ((colimit.ι ((CategoryOfElements.π (geometricPointFiber B X hX x)).op ⋙
           ((abelianExtensionByZero B X hX U).obj F).obj)
-          (op (Functor.elementsMk _ ((smallEtalePostcompose B X hX U).obj W) q)))
+          (op ⟨(smallEtalePostcompose B X hX U).obj W, q⟩))
         (((abelianExtensionByZeroAdjunction B X hX U).unit.app F).hom.app (op W) s)) =
       (Sigma.ι (fun p : geometricPointLifts B X hX U x => liftedStalk B X hX U x F p) p)
-        ((colimit.ι ((Functor.Elements.π (geometricPointFiber B U.obj.left.obj
+        ((colimit.ι ((CategoryOfElements.π (geometricPointFiber B U.obj.left.1
             U.obj.left.property (geometricPointOfLift B X hX U x p))).op ⋙ F.obj)
-          (op (Functor.elementsMk _ W w))) s) := by
+          (op ⟨W, w⟩)) s) := by
   obtain rfl : q = pushLift B X hX U x W p w := Subtype.ext hq
   have h := (extensionStalkAdjunction B X hX U x).homEquiv_leftAdjointUniq_hom_app
     (directSumAdjunction B X hX U x) F
@@ -575,15 +575,15 @@ public theorem stalkExtensionByZeroIso_germ
 sheaf. -/
 @[stacks 03S5 "naturality"]
 public theorem stalkExtensionByZeroIso_naturality
-    {F G : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) AddCommGrpCat.{u + 1}}
+    {F G : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) AddCommGrpCat.{u + 1}}
     (f : F ⟶ G) :
-    colimMap (Functor.whiskerLeft (Functor.Elements.π (geometricPointFiber B X hX x)).op
+    colimMap (Functor.whiskerLeft (CategoryOfElements.π (geometricPointFiber B X hX x)).op
         ((abelianExtensionByZero B X hX U).map f).hom) ≫
         (stalkExtensionByZeroIso B X hX U x G).hom =
       (stalkExtensionByZeroIso B X hX U x F).hom ≫
         Limits.Sigma.map (fun p : geometricPointLifts B X hX U x =>
-          colimMap (Functor.whiskerLeft (Functor.Elements.π (geometricPointFiber
-            B U.obj.left.obj U.obj.left.property (geometricPointOfLift B X hX U x p))).op f.hom)) :=
+          colimMap (Functor.whiskerLeft (CategoryOfElements.π (geometricPointFiber
+            B U.obj.left.1 U.obj.left.property (geometricPointOfLift B X hX U x p))).op f.hom)) :=
   (extensionStalkIso B X hX U x).hom.naturality f
 
 /-- **Stacks 03S5.** Extension by zero of abelian sheaves along an étale morphism is exact.
@@ -603,22 +603,22 @@ public theorem abelianExtensionByZero_exact :
   have htop := smallEtaleEquivalenceOver_topology B X hX U
   have hDense : e.inverse.IsDenseSubsite K (e.functor.inducedTopology K) := by
     let e' := e.symm
-    change e'.functor.IsDenseSubsite K (e'.inverse.inducedTopology K)
+    show e'.functor.IsDenseSubsite K (e'.inverse.inducedTopology K)
     infer_instance
   let : e.inverse.IsDenseSubsite K
-      (SmallEtale.topology B U.obj.left.obj U.obj.left.property) := by
+      (SmallEtale.topology B U.obj.left.1 U.obj.left.property) := by
     rw [← htop]
     exact hDense
-  let E := e.sheafCongr (SmallEtale.topology B U.obj.left.obj U.obj.left.property) K
+  let E := e.sheafCongr (SmallEtale.topology B U.obj.left.1 U.obj.left.property) K
     AddCommGrpCat.{u + 1}
   let : e.functor.IsContinuous
-      (SmallEtale.topology B U.obj.left.obj U.obj.left.property) K := by
+      (SmallEtale.topology B U.obj.left.1 U.obj.left.property) K := by
     rw [← htop]
     infer_instance
   let : (e.functor ⋙ Over.forget U).IsContinuous
-      (SmallEtale.topology B U.obj.left.obj U.obj.left.property) J :=
+      (SmallEtale.topology B U.obj.left.1 U.obj.left.property) J :=
     Functor.isContinuous_comp e.functor (Over.forget U)
-      (SmallEtale.topology B U.obj.left.obj U.obj.left.property) K J
+      (SmallEtale.topology B U.obj.left.1 U.obj.left.property) K J
   let : HasWeakSheafify J AddCommGrpCat.{u + 1} := by
     dsimp [J]
     infer_instance
@@ -636,20 +636,20 @@ public theorem abelianExtensionByZero_exact :
     (exactFunctor_iff _).2 ⟨comp_preservesFiniteLimits _ _, comp_preservesFiniteColimits _ _⟩
   have hPush : abelianRestriction B X hX U ≅
       (Over.forget U).sheafPushforwardContinuous AddCommGrpCat.{u + 1} K J ⋙ E.inverse := by
-    change (smallEtalePostcompose B X hX U).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-        (SmallEtale.topology B U.obj.left.obj U.obj.left.property) J ≅
+    show (smallEtalePostcompose B X hX U).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
+        (SmallEtale.topology B U.obj.left.1 U.obj.left.property) J ≅
       (Over.forget U).sheafPushforwardContinuous AddCommGrpCat.{u + 1} K J ⋙
         e.functor.sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-          (SmallEtale.topology B U.obj.left.obj U.obj.left.property) K
+          (SmallEtale.topology B U.obj.left.1 U.obj.left.property) K
     exact (Functor.sheafPushforwardContinuousComp e.functor (Over.forget U)
-        AddCommGrpCat.{u + 1} (SmallEtale.topology B U.obj.left.obj U.obj.left.property) K J ≪≫
+        AddCommGrpCat.{u + 1} (SmallEtale.topology B U.obj.left.1 U.obj.left.property) K J ≪≫
       Functor.sheafPushforwardContinuousIso
         (eqToIso (smallEtaleEquivalenceOver_restriction B X hX U)) AddCommGrpCat.{u + 1}
-        (SmallEtale.topology B U.obj.left.obj U.obj.left.property) J).symm
+        (SmallEtale.topology B U.obj.left.1 U.obj.left.property) J).symm
   refine (exactFunctor _ _).prop_of_iso (Adjunction.leftAdjointUniq
     (Functor.sheafPullbackConstruction.sheafAdjunctionContinuous
       (smallEtalePostcompose B X hX U) AddCommGrpCat.{u + 1}
-      (SmallEtale.topology B U.obj.left.obj U.obj.left.property) J)
+      (SmallEtale.topology B U.obj.left.1 U.obj.left.property) J)
     ((E.toAdjunction.comp (Functor.sheafPullbackConstruction.sheafAdjunctionContinuous
       (Over.forget U) AddCommGrpCat.{u + 1} K J)).ofNatIsoRight hPush.symm)).symm hComp
 
@@ -658,7 +658,7 @@ the point of its source to a preimage. -/
 private theorem geometricPointLifts_eq_empty
     (hx : x.hom default ∉ Set.range (B.inclusion.map U.obj.hom).base) :
     IsEmpty (geometricPointLifts B X hX U x) :=
-  ⟨fun p => hx ⟨p.val default, by simpa using congrArg (fun f => f default) p.property⟩⟩
+  ⟨fun p => hx ⟨p.1 default, by simpa using congrArg (fun f => f default) p.2⟩⟩
 
 /-- A coproduct of abelian groups indexed by an empty type is a zero object: it receives no
 summand inclusions, so there is exactly one map out of it to any group. -/
@@ -675,7 +675,7 @@ direct sum over the lifts of that point, and there are none. -/
 @[stacks 0F70 "extension_by_zero_characterization: zero stalks",
   stacks 0F70 "extension_by_zero_characterization"]
 public theorem abelianExtensionByZero_stalk_isZero_of_not_mem_range
-    (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) AddCommGrpCat.{u + 1})
+    (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) AddCommGrpCat.{u + 1})
     (hx : x.hom default ∉ Set.range (B.inclusion.map U.obj.hom).base) :
     IsZero (etaleStalk B X hX x ((abelianExtensionByZero B X hX U).obj F).obj) := by
   classical

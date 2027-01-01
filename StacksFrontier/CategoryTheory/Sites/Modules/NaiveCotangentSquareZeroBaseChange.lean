@@ -98,7 +98,7 @@ theorem liftConormalMap_conormalClass (X : Cᵒᵖ)
           Stacks.Sites.Conormal.kernelIdeal_le_comap_square (presentation J A B a E α).hom p.hom
             (freeAlgebraSheafDesc J A B' E b α').hom (𝟙 B : B ⟶ B).hom
             (Stacks.Sites.Conormal.hom_of_square
-              (freeAlgebraSheafDesc_comp_of_lift J a p b hb α α' hα)) X x.property⟩ :=
+              (freeAlgebraSheafDesc_comp_of_lift J a p b hb α α' hα)) X x.2⟩ :=
   Stacks.Sites.Conormal.conormalSheafMapOfSquare_conormalClass.{u, u, u, u} J A B' _ B' B B
     (freeAlgebraSheafCoefficientMap J A E) (𝟙 B') _ p _ (𝟙 B)
     (freeAlgebraSheafDesc_comp_of_lift J a p b hb α α' hα) X x
@@ -196,7 +196,6 @@ noncomputable def comparisonTensorMap :
   presentationTensorMap.{u, u, u, u} J A E (underlyingPresheaf J B) α B a α (𝟙 _)
     (Category.comp_id α)
 
-omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- The comparison of **Stacks 08TY** in degree `-1`, with its target read in `NL_{B/A}`. -/
 theorem naiveCotangentComplexComparison_f_negOne_eq_comparisonConormalMap :
     (naiveCotangentComplexComparison.{u, u, u, u} J A B a E α).f (-1) =
@@ -206,7 +205,6 @@ theorem naiveCotangentComplexComparison_f_negOne_eq_comparisonConormalMap :
   presentationNaiveCotangentComplexMap_f_negOne.{u, u, u, u} J A E (underlyingPresheaf J B) α B a
     α (𝟙 _) (Category.comp_id α)
 
-omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- The comparison of **Stacks 08TY** in degree `0`, with its target read in `NL_{B/A}`. -/
 theorem naiveCotangentComplexComparison_f_zero :
     (naiveCotangentComplexComparison.{u, u, u, u} J A B a E α).f 0 =
@@ -243,7 +241,7 @@ theorem presentationConormalMap_comp_conormalMapOfBase :
       Stacks.Sites.Conormal.kernelIdeal_le_comap (presentation J A B a E α).hom
         (canonicalPresentation J A B a).hom (freeAlgebraMap J A E (underlyingPresheaf J B) α).hom
         (Stacks.Sites.Conormal.hom_of_comp_eq (freeAlgebraMap_comp_presentation J A E
-          (underlyingPresheaf J B) α B a α (𝟙 _) (Category.comp_id α))) X x.property⟩
+          (underlyingPresheaf J B) α B a α (𝟙 _) (Category.comp_id α))) X x.2⟩
   have e₃ := Stacks.Sites.Conormal.conormalSheafMapOfSquare_conormalClass.{u, u, u, u} J A B'
     _ _ B B (freeAlgebraSheafCoefficientMap J A E) (freeAlgebraSheafCoefficientMap J B' _)
     (presentation J A B a E α) (canonicalPresentation J B' B p) (variableMap J b α) (𝟙 B)
@@ -299,7 +297,7 @@ theorem liftConormalMap_comp_conormalToNaiveCotangentConormal :
       Stacks.Sites.Conormal.kernelIdeal_le_comap_square (presentation J A B a E α).hom p.hom
         (freeAlgebraSheafDesc J A B' E b α').hom (𝟙 B : B ⟶ B).hom
         (Stacks.Sites.Conormal.hom_of_square
-          (freeAlgebraSheafDesc_comp_of_lift J a p b hb α α' hα)) X x.property⟩
+          (freeAlgebraSheafDesc_comp_of_lift J a p b hb α α' hα)) X x.2⟩
   have e₃ := Stacks.Sites.Conormal.conormalSheafMapOfSquare_conormalClass.{u, u, u, u} J A B'
     _ _ B B (freeAlgebraSheafCoefficientMap J A E) (freeAlgebraSheafCoefficientMap J B' _)
     (presentation J A B a E α) (canonicalPresentation J B' B p) (constantMap J b α') (𝟙 B)
@@ -524,7 +522,7 @@ theorem conormalMap_rectangle :
       Stacks.Sites.Conormal.kernelIdeal_le_comap_square _ _ _ _
         (Stacks.Sites.Conormal.hom_of_square
           (freeAlgebraMapOfSquare_comp_canonicalPresentation J A E₂ O O a q b₂ (𝟙 O)
-            (comp_id_eq_comp_of_fac J A O a E₂ q b₂ hb₂))) X x.property⟩
+            (comp_id_eq_comp_of_fac J A O a E₂ q b₂ hb₂))) X x.2⟩
   have e₃ := Stacks.Sites.Conormal.conormalSheafMapOfSquare_conormalClass.{u, u, u, u} J A A''
     _ _ O B (freeAlgebraSheafCoefficientMap J A _) (freeAlgebraSheafCoefficientMap J A'' _)
     (canonicalPresentation J A O a) (canonicalPresentation J A'' B b)
@@ -539,8 +537,8 @@ theorem conormalMap_rectangle :
     ⟨(canonicalFreeAlgebraMapOfSquare J A A'' O B ψ σ).hom.app X x,
       Stacks.Sites.Conormal.kernelIdeal_le_comap_square _ _ _ _
         (Stacks.Sites.Conormal.hom_of_square
-          (freeAlgebraMapOfSquare_comp_canonicalPresentation J A A'' O B a b ψ σ hab)) X x.property⟩
-  have h := congrArg (fun t ↦ t.hom.app X x.val)
+          (freeAlgebraMapOfSquare_comp_canonicalPresentation J A A'' O B a b ψ σ hab)) X x.2⟩
+  have h := congrArg (fun t ↦ t.hom.app X x.1)
     (canonicalFreeAlgebraMap_rectangle J σ ψ bD b₂ fst hbase)
   refine ((congrArg _ e₁).trans e₂).trans (Eq.trans ?_ ((congrArg (fun t ↦
     (naiveCotangentConormalMapOfBase.{u, u, u, u} J A'' B b E' p bD hbD).val.app X t) e₃).trans

@@ -147,24 +147,23 @@ variable {p f i b a}
 -/
 lemma isStronglyCartesian_pullbackMap_comp {W : 𝒮} (g : Y' ⟶ W) (t : p.Fiber W) :
     p.IsStronglyCartesian (b ≫ g)
-      (IsPreFibered.pullbackMap (pullbackFiber p t g).property b ≫
-          IsPreFibered.pullbackMap t.property g) :=
-  have : p.IsStronglyCartesian b (IsPreFibered.pullbackMap (pullbackFiber p t g).property b) :=
+      (IsPreFibered.pullbackMap (pullbackFiber p t g).2 b ≫ IsPreFibered.pullbackMap t.2 g) :=
+  have : p.IsStronglyCartesian b (IsPreFibered.pullbackMap (pullbackFiber p t g).2 b) :=
     inferInstance
-  have : p.IsStronglyCartesian g (IsPreFibered.pullbackMap t.property g) := inferInstance
+  have : p.IsStronglyCartesian g (IsPreFibered.pullbackMap t.2 g) := inferInstance
   IsStronglyCartesian.comp p (f := b) (g := g)
-    (φ := IsPreFibered.pullbackMap (pullbackFiber p t g).property b)
-    (ψ := IsPreFibered.pullbackMap t.property g)
+    (φ := IsPreFibered.pullbackMap (pullbackFiber p t g).2 b)
+    (ψ := IsPreFibered.pullbackMap t.2 g)
 
 /-- A strongly cartesian morphism over `k` into an object `z` factors through the chosen
 cartesian lift of `k` at `z` by an isomorphism lying over an identity. -/
-lemma exists_iso_pullbackMap {U V : 𝒮} (k : V ⟶ U) (z : p.Fiber U) {B : 𝒳} (r : B ⟶ z.val)
+lemma exists_iso_pullbackMap {U V : 𝒮} (k : V ⟶ U) (z : p.Fiber U) {B : 𝒳} (r : B ⟶ z.1)
     [p.IsStronglyCartesian k r] :
-    ∃ j : (pullbackFiber p z k).val ⟶ B, IsIso j ∧ p.IsHomLift (𝟙 V) j ∧
-      j ≫ r = IsPreFibered.pullbackMap z.property k := by
+    ∃ j : (pullbackFiber p z k).1 ⟶ B, IsIso j ∧ p.IsHomLift (𝟙 V) j ∧
+      j ≫ r = IsPreFibered.pullbackMap z.2 k := by
   let j := IsStronglyCartesian.map p k r (f' := k) (g := 𝟙 V) (Category.id_comp k).symm
-    (IsPreFibered.pullbackMap z.property k)
-  have hj : j ≫ r = IsPreFibered.pullbackMap z.property k := IsStronglyCartesian.fac p k r _ _
+    (IsPreFibered.pullbackMap z.2 k)
+  have hj : j ≫ r = IsPreFibered.pullbackMap z.2 k := IsStronglyCartesian.fac p k r _ _
   have : p.IsStronglyCartesian (𝟙 V) j := by
     have : p.IsStronglyCartesian (𝟙 V ≫ k) (j ≫ r) := by
       rw [hj, Category.id_comp]
@@ -176,9 +175,8 @@ omit [p.IsFibered] in
 /-- A morphism lying over `k` from an object of the fibre over `U` into the target of a strongly
 cartesian morphism over `k` out of another object of that fibre factors through it by a morphism of
 the fibre. -/
-private lemma exists_fiber_hom_comp_eq {U W : 𝒮} (k : U ⟶
-    W) (z w : p.Fiber U) {t : 𝒳} (ψ : w.val ⟶ t)
-    [p.IsStronglyCartesian k ψ] (α : z.val ⟶ t) [p.IsHomLift k α] :
+private lemma exists_fiber_hom_comp_eq {U W : 𝒮} (k : U ⟶ W) (z w : p.Fiber U) {t : 𝒳} (ψ : w.1 ⟶ t)
+    [p.IsStronglyCartesian k ψ] (α : z.1 ⟶ t) [p.IsHomLift k α] :
     ∃ α' : z ⟶ w, Fiber.fiberInclusion.map α' ≫ ψ = α :=
   ⟨⟨IsStronglyCartesian.map p k ψ (f' := k) (g := 𝟙 U) (Category.id_comp k).symm α, inferInstance⟩,
     IsStronglyCartesian.fac p k ψ (f' := k) (g := 𝟙 U) (Category.id_comp k).symm α⟩
@@ -198,7 +196,7 @@ private lemma exists_hom_of_full (w : f ≫ b = i ≫ a)
     { fst := u
       snd := v
       w := by
-        change p.chosenPullbacks.homMap f u ≫ _ = _ ≫ p.chosenPullbacks.homMap i v
+        show p.chosenPullbacks.homMap f u ≫ _ = _ ≫ p.chosenPullbacks.homMap i v
         rw [chosenPullbacks_homMap, chosenPullbacks_homMap]
         exact huv }
   have hm := (fiberSquareComparison p p.chosenPullbacks f i b a w).map_preimage ψ
@@ -219,10 +217,8 @@ private lemma exists_desc_of_full (w : f ≫ b = i ≫ a)
       pullbackFiber p (pullbackFiber p z a) i :=
     fun z => ((fiberSquareComparison p p.chosenPullbacks f i b a w).obj z).iso.hom
   have hiso : ∀ z : p.Fiber Y', Fiber.fiberInclusion.map (φ z) ≫
-      IsPreFibered.pullbackMap (pullbackFiber p z
-          a).property i ≫ IsPreFibered.pullbackMap z.property a =
-      IsPreFibered.pullbackMap (pullbackFiber p z
-          b).property f ≫ IsPreFibered.pullbackMap z.property b :=
+      IsPreFibered.pullbackMap (pullbackFiber p z a).2 i ≫ IsPreFibered.pullbackMap z.2 a =
+      IsPreFibered.pullbackMap (pullbackFiber p z b).2 f ≫ IsPreFibered.pullbackMap z.2 b :=
     fun z => AlgebraicGeometry.Stack.ThickeningPushout.fiberSquareComparison_iso_fac p f i b a w z
   have hz : p.obj z = Y' := IsHomLift.codomain_eq p b r
   let z' : p.Fiber Y' := ⟨z, hz⟩
@@ -234,44 +230,40 @@ private lemma exists_desc_of_full (w : f ≫ b = i ≫ a)
   have hcb := isStronglyCartesian_pullbackMap_comp (b := b) g t'
   have hca := isStronglyCartesian_pullbackMap_comp (b := a) g t'
   obtain ⟨mY', hmY'⟩ := exists_fiber_hom_comp_eq (b ≫ g) (pullbackFiber p z' b)
-    (pullbackFiber p tg b) (IsPreFibered.pullbackMap tg.property b ≫
-        IsPreFibered.pullbackMap t'.property g)
+    (pullbackFiber p tg b) (IsPreFibered.pullbackMap tg.2 b ≫ IsPreFibered.pullbackMap t'.2 g)
     (jr ≫ mY)
   obtain ⟨mX'', hmX''⟩ := exists_fiber_hom_comp_eq (a ≫ g) (pullbackFiber p z' a)
-    (pullbackFiber p tg a) (IsPreFibered.pullbackMap tg.property a ≫
-        IsPreFibered.pullbackMap t'.property g)
+    (pullbackFiber p tg a) (IsPreFibered.pullbackMap tg.2 a ≫ IsPreFibered.pullbackMap t'.2 g)
     (js ≫ mX')
-  have : p.IsHomLift (𝟙 X) (Fiber.fiberInclusion.map (φ z')) := (φ z').property
-  have hcorner : IsPreFibered.pullbackMap (pullbackFiber p z' b).property f ≫ jr ≫ mY =
+  have : p.IsHomLift (𝟙 X) (Fiber.fiberInclusion.map (φ z')) := (φ z').2
+  have hcorner : IsPreFibered.pullbackMap (pullbackFiber p z' b).2 f ≫ jr ≫ mY =
       Fiber.fiberInclusion.map (φ z') ≫
-        IsPreFibered.pullbackMap (pullbackFiber p z' a).property i ≫ js ≫ mX' := by
+        IsPreFibered.pullbackMap (pullbackFiber p z' a).2 i ≫ js ≫ mX' := by
     simpa only [Category.assoc] using
-      hm (IsPreFibered.pullbackMap (pullbackFiber p z' b).property f ≫ jr)
+      hm (IsPreFibered.pullbackMap (pullbackFiber p z' b).2 f ≫ jr)
         (Fiber.fiberInclusion.map (φ z') ≫
-          IsPreFibered.pullbackMap (pullbackFiber p z' a).property i ≫ js) inferInstance
+          IsPreFibered.pullbackMap (pullbackFiber p z' a).2 i ≫ js) inferInstance
         inferInstance (by rw [Category.assoc, Category.assoc, Category.assoc, hjr', hjs',
           hiso z'])
   have hcart : p.IsStronglyCartesian (i ≫ a ≫ g)
-      (IsPreFibered.pullbackMap (pullbackFiber p tg a).property i ≫
-        IsPreFibered.pullbackMap tg.property a ≫ IsPreFibered.pullbackMap t'.property g) :=
+      (IsPreFibered.pullbackMap (pullbackFiber p tg a).2 i ≫
+        IsPreFibered.pullbackMap tg.2 a ≫ IsPreFibered.pullbackMap t'.2 g) :=
     IsStronglyCartesian.comp p (f := i) (g := a ≫ g)
-      (φ := IsPreFibered.pullbackMap (pullbackFiber p tg a).property i)
-      (ψ := IsPreFibered.pullbackMap tg.property a ≫ IsPreFibered.pullbackMap t'.property g)
+      (φ := IsPreFibered.pullbackMap (pullbackFiber p tg a).2 i)
+      (ψ := IsPreFibered.pullbackMap tg.2 a ≫ IsPreFibered.pullbackMap t'.2 g)
   have hw : pullbackFiberHom mY' f ≫ φ tg = φ z' ≫ pullbackFiberHom mX'' i := by
     refine fiber_hom_ext_of_cartesian (i ≫ a ≫ g)
-      (IsPreFibered.pullbackMap (pullbackFiber p tg a).property i ≫
-        IsPreFibered.pullbackMap tg.property a ≫
-            IsPreFibered.pullbackMap t'.property g) inferInstance _ _ ?_
+      (IsPreFibered.pullbackMap (pullbackFiber p tg a).2 i ≫
+        IsPreFibered.pullbackMap tg.2 a ≫ IsPreFibered.pullbackMap t'.2 g) inferInstance _ _ ?_
     simp only [Functor.map_comp, Category.assoc]
     rw [reassoc_of% (hiso tg), pullbackFiberHom_fac_assoc, pullbackFiberHom_fac_assoc,
       hmY', hmX'', hcorner]
   obtain ⟨m₀, hm₀b, hm₀a⟩ := exists_hom_of_full w mY' mX'' hw
-  refine ⟨Fiber.fiberInclusion.map m₀ ≫ IsPreFibered.pullbackMap t'.property g,
-      inferInstance, ?_, ?_⟩
-  · have e := pullbackFiberHom_fac_assoc m₀ b (IsPreFibered.pullbackMap t'.property g)
+  refine ⟨Fiber.fiberInclusion.map m₀ ≫ IsPreFibered.pullbackMap t'.2 g, inferInstance, ?_, ?_⟩
+  · have e := pullbackFiberHom_fac_assoc m₀ b (IsPreFibered.pullbackMap t'.2 g)
     rw [hm₀b, hmY'] at e
     rw [← cancel_epi jr, reassoc_of% hjr', ← e]
-  · have e := pullbackFiberHom_fac_assoc m₀ a (IsPreFibered.pullbackMap t'.property g)
+  · have e := pullbackFiberHom_fac_assoc m₀ a (IsPreFibered.pullbackMap t'.2 g)
     rw [hm₀a, hmX''] at e
     rw [← cancel_epi js, reassoc_of% hjs', ← e]
 
@@ -289,19 +281,19 @@ private lemma hom_ext_of_faithful_fiberSquareComparison (w : f ≫ b = i ≫ a)
   have ht : p.obj t = W := IsHomLift.codomain_eq p g α
   let t' : p.Fiber W := ⟨t, ht⟩
   obtain ⟨α', hα'⟩ := exists_fiber_hom_comp_eq g z' (pullbackFiber p t' g)
-    (IsPreFibered.pullbackMap t'.property g) α
+    (IsPreFibered.pullbackMap t'.2 g) α
   obtain ⟨β', hβ'⟩ := exists_fiber_hom_comp_eq g z' (pullbackFiber p t' g)
-    (IsPreFibered.pullbackMap t'.property g) β
+    (IsPreFibered.pullbackMap t'.2 g) β
   have hcb := isStronglyCartesian_pullbackMap_comp (b := b) g t'
   have hca := isStronglyCartesian_pullbackMap_comp (b := a) g t'
   have h₁ : pullbackFiberHom α' b = pullbackFiberHom β' b :=
-    fiber_hom_ext_of_cartesian (b ≫ g) (IsPreFibered.pullbackMap (pullbackFiber p t' g).property b ≫
-      IsPreFibered.pullbackMap t'.property g) inferInstance _ _ (by
+    fiber_hom_ext_of_cartesian (b ≫ g) (IsPreFibered.pullbackMap (pullbackFiber p t' g).2 b ≫
+      IsPreFibered.pullbackMap t'.2 g) inferInstance _ _ (by
       rw [pullbackFiberHom_fac_assoc, pullbackFiberHom_fac_assoc, hα', hβ', ← hjr',
         Category.assoc, Category.assoc, hb])
   have h₂ : pullbackFiberHom α' a = pullbackFiberHom β' a :=
-    fiber_hom_ext_of_cartesian (a ≫ g) (IsPreFibered.pullbackMap (pullbackFiber p t' g).property a ≫
-      IsPreFibered.pullbackMap t'.property g) inferInstance _ _ (by
+    fiber_hom_ext_of_cartesian (a ≫ g) (IsPreFibered.pullbackMap (pullbackFiber p t' g).2 a ≫
+      IsPreFibered.pullbackMap t'.2 g) inferInstance _ _ (by
       rw [pullbackFiberHom_fac_assoc, pullbackFiberHom_fac_assoc, hα', hβ', ← hjs',
         Category.assoc, Category.assoc, ha])
   have : (fiberSquareComparison p p.chosenPullbacks f i b a w).map α' =
@@ -341,7 +333,7 @@ lemma mem_essImage_fiberSquareComparison_of_hom (hgpd : p.IsFiberedInGroupoids)
     (w : f ≫ b = i ≫ a)
     (e : CategoricalPullback (p.chosenPullbacks.pullbackFunctor f)
       (p.chosenPullbacks.pullbackFunctor i))
-    (y : p.Fiber Y') (uY : e.fst.val ⟶ y.val) (uX' : e.snd.val ⟶ y.val) [p.IsHomLift b uY]
+    (y : p.Fiber Y') (uY : e.fst.1 ⟶ y.1) (uX' : e.snd.1 ⟶ y.1) [p.IsHomLift b uY]
     [p.IsHomLift a uX']
     (h : p.chosenPullbacks.map f e.fst ≫ uY =
       (Fiber.fiberInclusion.map e.iso.hom ≫ p.chosenPullbacks.map i e.snd) ≫ uX') :
@@ -427,19 +419,19 @@ structure LocalPreimage (w : f ≫ b = i ≫ a)
   /-- The common restriction to `X ×_{Y'} Y'₁`. -/
   zX : 𝒳
   /-- The restriction morphism from `zY` to `obj`. -/
-  sY : zY ⟶ obj.val
+  sY : zY ⟶ obj.1
   /-- The restriction morphism from `zY` to `e.fst`. -/
-  tY : zY ⟶ e.fst.val
+  tY : zY ⟶ e.fst.1
   /-- The restriction morphism from `zX'` to `obj`. -/
-  sX' : zX' ⟶ obj.val
+  sX' : zX' ⟶ obj.1
   /-- The restriction morphism from `zX'` to `e.snd`. -/
-  tX' : zX' ⟶ e.snd.val
+  tX' : zX' ⟶ e.snd.1
   /-- The restriction morphism from `zX` to `zY`. -/
   lY : zX ⟶ zY
   /-- The restriction morphism from `zX` to `zX'`. -/
   lX' : zX ⟶ zX'
   /-- The restriction morphism from `zX` to the chosen pullback of `e.fst` to `X`. -/
-  lam : zX ⟶ (p.chosenPullbacks.obj f e.fst).val
+  lam : zX ⟶ (p.chosenPullbacks.obj f e.fst).1
   isHomLift_sY : p.IsHomLift (pullback.snd b q) sY
   isHomLift_tY : p.IsHomLift (pullback.fst b q) tY
   isHomLift_sX' : p.IsHomLift (pullback.snd a q) sX'
@@ -493,9 +485,9 @@ the two projections of `Y'₁ ×_{Y'} Y'₁`, and suppose that, restricted along
 corresponds, through the span, to the identity of the restriction of `yY`. Then every morphism
 `n` into `P` sends two factorizations `β`, `β'` through `zY` of `n ≫ d₁` and `n ≫ d₂`, lying over
 morphisms with the same image in `Y`, to the same morphism into `yY`. -/
-lemma side_conv (hgpd : p.IsFiberedInGroupoids) {η : p.Fiber Y'₁} {zY yY : 𝒳} (sY : zY ⟶ η.val)
+lemma side_conv (hgpd : p.IsFiberedInGroupoids) {η : p.Fiber Y'₁} {zY yY : 𝒳} (sY : zY ⟶ η.1)
     (tY : zY ⟶ yY) [p.IsHomLift (pullback.snd b q) sY] [p.IsHomLift (pullback.fst b q) tY]
-    {P : 𝒳} (d₁ d₂ : P ⟶ η.val) [p.IsHomLift (pullback.fst q q) d₁]
+    {P : 𝒳} (d₁ d₂ : P ⟶ η.1) [p.IsHomLift (pullback.fst q q) d₁]
     [p.IsHomLift (pullback.snd q q) d₂] {B₁ : 𝒳} (r₁ : B₁ ⟶ P)
     [p.IsHomLift (pullback.snd b (pullback.fst q q ≫ q)) r₁] (ω₁ ω₂ : B₁ ⟶ zY)
     [p.IsHomLift (sideMap₁ b q) ω₁] [p.IsHomLift (sideMap₂ b q) ω₂]
@@ -537,9 +529,9 @@ lemma side_conv (hgpd : p.IsFiberedInGroupoids) {η : p.Fiber Y'₁} {zY yY : �
 `Deformation.Artin.side_conv`, two morphisms `β`, `β'` into `zY`, lying over morphisms with the
 same image in `Y` and agreeing in `yY`, are the two components `n ≫ d₁` and `n ≫ d₂` of one
 morphism `n` into `P`, after composing with `zY ⟶ η`. -/
-lemma side_fwd (hgpd : p.IsFiberedInGroupoids) {η : p.Fiber Y'₁} {zY yY : 𝒳} (sY : zY ⟶ η.val)
+lemma side_fwd (hgpd : p.IsFiberedInGroupoids) {η : p.Fiber Y'₁} {zY yY : 𝒳} (sY : zY ⟶ η.1)
     (tY : zY ⟶ yY) [p.IsHomLift (pullback.snd b q) sY] [p.IsHomLift (pullback.fst b q) tY]
-    {P : 𝒳} (d₁ d₂ : P ⟶ η.val) [p.IsHomLift (pullback.fst q q) d₁]
+    {P : 𝒳} (d₁ d₂ : P ⟶ η.1) [p.IsHomLift (pullback.fst q q) d₁]
     [p.IsHomLift (pullback.snd q q) d₂] {B₁ : 𝒳} (r₁ : B₁ ⟶ P)
     [p.IsHomLift (pullback.snd b (pullback.fst q q ≫ q)) r₁] (ω₁ ω₂ : B₁ ⟶ zY)
     [p.IsHomLift (sideMap₁ b q) ω₁] [p.IsHomLift (sideMap₂ b q) ω₂]
@@ -561,9 +553,9 @@ lemma side_fwd (hgpd : p.IsFiberedInGroupoids) {η : p.Fiber Y'₁} {zY yY : �
 /-- **Reflexivity on one side.** In the situation of `Deformation.Artin.side_conv`, let `s : A ⟶ P`
 lie over a section of the diagonal of `Y'₁ ×_{Y'} Y'₁`, so that `s ≫ d₁` and `s ≫ d₂` both lie over
 the identity of `Y'₁`. Then they agree after restriction to `Y ×_{Y'} Y'₁`. -/
-lemma side_refl (hgpd : p.IsFiberedInGroupoids) {η : p.Fiber Y'₁} {zY yY : 𝒳} (sY : zY ⟶ η.val)
+lemma side_refl (hgpd : p.IsFiberedInGroupoids) {η : p.Fiber Y'₁} {zY yY : 𝒳} (sY : zY ⟶ η.1)
     (tY : zY ⟶ yY) [p.IsHomLift (pullback.snd b q) sY] [p.IsHomLift (pullback.fst b q) tY]
-    {P : 𝒳} (d₁ d₂ : P ⟶ η.val) [p.IsHomLift (pullback.fst q q) d₁]
+    {P : 𝒳} (d₁ d₂ : P ⟶ η.1) [p.IsHomLift (pullback.fst q q) d₁]
     [p.IsHomLift (pullback.snd q q) d₂] {B₁ : 𝒳} (r₁ : B₁ ⟶ P)
     [p.IsHomLift (pullback.snd b (pullback.fst q q ≫ q)) r₁] (ω₁ ω₂ : B₁ ⟶ zY)
     [p.IsHomLift (sideMap₁ b q) ω₁] [p.IsHomLift (sideMap₂ b q) ω₂]
@@ -595,9 +587,9 @@ noncomputable abbrev tripleMap (q : Y'₁ ⟶ Y') :
 `m, m', m'' : A ⟶ P` lie over the three projections of the threefold fibre product to the twofold
 one, with `m ≫ d₂ = m' ≫ d₁` and `m'' ≫ d₁ = m ≫ d₁`. Then `m'' ≫ d₂` and `m' ≫ d₂` agree after
 restriction to `Y ×_{Y'} (Y'₁ ×_{Y'} Y'₁ ×_{Y'} Y'₁)`. -/
-lemma side_trans (hgpd : p.IsFiberedInGroupoids) {η : p.Fiber Y'₁} {zY yY : 𝒳} (sY : zY ⟶ η.val)
+lemma side_trans (hgpd : p.IsFiberedInGroupoids) {η : p.Fiber Y'₁} {zY yY : 𝒳} (sY : zY ⟶ η.1)
     (tY : zY ⟶ yY) [p.IsHomLift (pullback.snd b q) sY] [p.IsHomLift (pullback.fst b q) tY]
-    {P : 𝒳} (d₁ d₂ : P ⟶ η.val) [p.IsHomLift (pullback.fst q q) d₁]
+    {P : 𝒳} (d₁ d₂ : P ⟶ η.1) [p.IsHomLift (pullback.fst q q) d₁]
     [p.IsHomLift (pullback.snd q q) d₂] {B₁ : 𝒳} (r₁ : B₁ ⟶ P)
     [p.IsHomLift (pullback.snd b (pullback.fst q q ≫ q)) r₁] (ω₁ ω₂ : B₁ ⟶ zY)
     [p.IsHomLift (sideMap₁ b q) ω₁] [p.IsHomLift (sideMap₂ b q) ω₂]
@@ -624,7 +616,7 @@ lemma side_trans (hgpd : p.IsFiberedInGroupoids) {η : p.Fiber Y'₁} {zY yY : �
       exact congrArg (fun x => pullback.snd b (tripleMap q) ≫
         pullback.snd (pullback.snd q q) (pullback.fst q q) ≫ x) pullback.condition)
   have fac : ∀ {g : pullback b (tripleMap q) ⟶ Y'₁}
-      (e : pullback.fst b (tripleMap q) ≫ b = g ≫ q) (x : B ⟶ η.val) [p.IsHomLift g x],
+      (e : pullback.fst b (tripleMap q) ≫ b = g ≫ q) (x : B ⟶ η.1) [p.IsHomLift g x],
       ∃ β : B ⟶ zY, p.IsHomLift (pullback.lift _ _ e) β ∧ β ≫ sY = x := fun e x _ =>
     exists_factor hgpd (pullback.snd b q) sY x _ (pullback.lift _ _ e)
       (pullback.lift_snd _ _ _).symm
@@ -715,7 +707,7 @@ private lemma LocalPreimage.comp_sY_eq_comp_sX' (hgpd : p.IsFiberedInGroupoids) 
     {e : CategoricalPullback (p.chosenPullbacks.pullbackFunctor f)
       (p.chosenPullbacks.pullbackFunctor i)} {q : Y'₁ ⟶ Y'}
     (L : LocalPreimage (p := p) (f := f) (i := i) (b := b) (a := a) w e q) {P B₁ C₁ D : 𝒳}
-    (d₁ : P ⟶ L.obj.val) (r₁ : B₁ ⟶ P) (s₁ : C₁ ⟶ P) (ω₁ ω₂ : B₁ ⟶ L.zY) (ω₁' ω₂' : C₁ ⟶ L.zX')
+    (d₁ : P ⟶ L.obj.1) (r₁ : B₁ ⟶ P) (s₁ : C₁ ⟶ P) (ω₁ ω₂ : B₁ ⟶ L.zY) (ω₁' ω₂' : C₁ ⟶ L.zX')
     [p.IsHomLift (sideMap₁ b q) ω₁] [p.IsHomLift (sideMap₂ b q) ω₂]
     [p.IsHomLift (sideMap₁ a q) ω₁'] [p.IsHomLift (sideMap₂ a q) ω₂']
     (hω₁ : ω₁ ≫ L.sY = r₁ ≫ d₁) (hω₂ : ω₂ ≫ L.tY = ω₁ ≫ L.tY) (hω₁' : ω₁' ≫ L.sX' = s₁ ≫ d₁)
@@ -768,7 +760,7 @@ private lemma LocalPreimage.descent_refl (hgpd : p.IsFiberedInGroupoids) {w : f 
     (hglue₁ : IsGluingSquare p (baseChangeLeft f b q) (baseChangeTop f i b a w q)
       (pullback.snd b q) (pullback.snd a q))
     (L : LocalPreimage (p := p) (f := f) (i := i) (b := b) (a := a) w e q) {P B₁ C₁ : 𝒳}
-    (d₁ d₂ : P ⟶ L.obj.val) [p.IsHomLift (pullback.fst q q) d₁] [p.IsHomLift (pullback.snd q q) d₂]
+    (d₁ d₂ : P ⟶ L.obj.1) [p.IsHomLift (pullback.fst q q) d₁] [p.IsHomLift (pullback.snd q q) d₂]
     (r₁ : B₁ ⟶ P) (s₁ : C₁ ⟶ P) [p.IsHomLift (pullback.snd b (pullback.fst q q ≫ q)) r₁]
     [p.IsHomLift (pullback.snd a (pullback.fst q q ≫ q)) s₁] (ω₁ ω₂ : B₁ ⟶ L.zY)
     (ω₁' ω₂' : C₁ ⟶ L.zX') [p.IsHomLift (sideMap₁ b q) ω₁] [p.IsHomLift (sideMap₂ b q) ω₂]
@@ -777,15 +769,15 @@ private lemma LocalPreimage.descent_refl (hgpd : p.IsFiberedInGroupoids) {w : f 
     (hω₁' : ω₁' ≫ L.sX' = s₁ ≫ d₁) (hd₂X : s₁ ≫ d₂ = ω₂' ≫ L.sX')
     (hω₂' : ω₂' ≫ L.tX' = ω₁' ≫ L.tX') {A : 𝒳} (ℓ : Y'₁ ⟶ pullback q q)
     (hℓ₁ : ℓ ≫ pullback.fst q q = 𝟙 Y'₁) (hℓ₂ : ℓ ≫ pullback.snd q q = 𝟙 Y'₁) (s : A ⟶ P)
-    (u : A ⟶ L.obj.val) [p.IsHomLift ℓ s] (hsu : s ≫ d₁ = u) : s ≫ d₂ = u := by
+    (u : A ⟶ L.obj.1) [p.IsHomLift ℓ s] (hsu : s ≫ d₁ = u) : s ≫ d₂ = u := by
   have hA : p.obj A = Y'₁ := IsHomLift.domain_eq p ℓ s
   let A' : p.Fiber Y'₁ := ⟨A, hA⟩
   have h₁ : p.IsHomLift (𝟙 Y'₁) (s ≫ d₂) := isHomLift_of_eq (f := ℓ ≫ pullback.snd q q) _ hℓ₂
   have h₂ : p.IsHomLift (𝟙 Y'₁) u := by
     rw [← hsu]
     exact isHomLift_of_eq (f := ℓ ≫ pullback.fst q q) _ hℓ₁
-  refine hglue₁.hom_ext (IsPreFibered.pullbackMap A'.property (pullback.snd b q))
-    (IsPreFibered.pullbackMap A'.property (pullback.snd a q)) (𝟙 Y'₁) (s ≫ d₂) u inferInstance
+  refine hglue₁.hom_ext (IsPreFibered.pullbackMap A'.2 (pullback.snd b q))
+    (IsPreFibered.pullbackMap A'.2 (pullback.snd a q)) (𝟙 Y'₁) (s ≫ d₂) u inferInstance
     inferInstance h₁ h₂ ?_ ?_ <;> rw [← hsu]
   · exact side_refl (b := b) (q := q) hgpd L.sY L.tY d₁ d₂ r₁ ω₁ ω₂ hω₁ hd₂Y.symm hω₂.symm ℓ
       hℓ₁ hℓ₂ s _
@@ -802,7 +794,7 @@ private lemma LocalPreimage.descent_trans (hgpd : p.IsFiberedInGroupoids) {w : f
       (baseChangeTop f i b a w (tripleMap q)) (pullback.snd b (tripleMap q))
       (pullback.snd a (tripleMap q)))
     (L : LocalPreimage (p := p) (f := f) (i := i) (b := b) (a := a) w e q) {P B₁ C₁ : 𝒳}
-    (d₁ d₂ : P ⟶ L.obj.val) [p.IsHomLift (pullback.fst q q) d₁] [p.IsHomLift (pullback.snd q q) d₂]
+    (d₁ d₂ : P ⟶ L.obj.1) [p.IsHomLift (pullback.fst q q) d₁] [p.IsHomLift (pullback.snd q q) d₂]
     (r₁ : B₁ ⟶ P) (s₁ : C₁ ⟶ P) [p.IsHomLift (pullback.snd b (pullback.fst q q ≫ q)) r₁]
     [p.IsHomLift (pullback.snd a (pullback.fst q q ≫ q)) s₁] (ω₁ ω₂ : B₁ ⟶ L.zY)
     (ω₁' ω₂' : C₁ ⟶ L.zX') [p.IsHomLift (sideMap₁ b q) ω₁] [p.IsHomLift (sideMap₂ b q) ω₂]
@@ -821,8 +813,8 @@ private lemma LocalPreimage.descent_trans (hgpd : p.IsFiberedInGroupoids) {w : f
   let A' : p.Fiber (pullback (pullback.snd q q) (pullback.fst q q)) := ⟨A, hA⟩
   have h₃ : p.IsHomLift (pullback.snd (pullback.snd q q) (pullback.fst q q) ≫
       pullback.snd q q) (m'' ≫ d₂) := isHomLift_of_eq (f := ℓ ≫ pullback.snd q q) _ hℓ₂
-  exact hglue₃.hom_ext (IsPreFibered.pullbackMap A'.property (pullback.snd b (tripleMap q)))
-    (IsPreFibered.pullbackMap A'.property (pullback.snd a (tripleMap q)))
+  exact hglue₃.hom_ext (IsPreFibered.pullbackMap A'.2 (pullback.snd b (tripleMap q)))
+    (IsPreFibered.pullbackMap A'.2 (pullback.snd a (tripleMap q)))
     (pullback.snd (pullback.snd q q) (pullback.fst q q) ≫ pullback.snd q q) (m'' ≫ d₂)
     (m' ≫ d₂) inferInstance inferInstance h₃ inferInstance
     (side_trans (b := b) (q := q) hgpd L.sY L.tY d₁ d₂ r₁ ω₁ ω₂ hω₁ hd₂Y.symm hω₂.symm ℓ hℓ₂ m
@@ -855,10 +847,10 @@ theorem mem_essImage_fiberSquareComparison_of_localPreimage (hgpd : p.IsFiberedI
     (fiberSquareComparison p p.chosenPullbacks f i b a w).essImage e := by
   let η := L.obj
   let P : p.Fiber (pullback q q) := pullbackFiber p η (pullback.fst q q)
-  let d₁ : P.val ⟶ η.val := IsPreFibered.pullbackMap η.property (pullback.fst q q)
+  let d₁ : P.1 ⟶ η.1 := IsPreFibered.pullbackMap η.2 (pullback.fst q q)
   -- the restrictions of `P` to the two sides of the square over `Y'₁ ×_{Y'} Y'₁`
-  let r₁ := IsPreFibered.pullbackMap P.property (pullback.snd b (pullback.fst q q ≫ q))
-  let s₁ := IsPreFibered.pullbackMap P.property (pullback.snd a (pullback.fst q q ≫ q))
+  let r₁ := IsPreFibered.pullbackMap P.2 (pullback.snd b (pullback.fst q q ≫ q))
+  let s₁ := IsPreFibered.pullbackMap P.2 (pullback.snd a (pullback.fst q q ≫ q))
   -- the identifications of the two pullbacks of `η` on the two sides
   obtain ⟨ω₁, hω₁l, hω₁⟩ := exists_factor hgpd (pullback.snd b q) L.sY (r₁ ≫ d₁)
     (pullback.snd b (pullback.fst q q ≫ q) ≫ pullback.fst q q) (sideMap₁ b q)
@@ -914,7 +906,7 @@ theorem mem_essImage_fiberSquareComparison_of_localPreimage (hgpd : p.IsFiberedI
   have hβ₀ : p.IsHomLift (𝟙 X ≫ i)
       (Fiber.fiberInclusion.map e.iso.hom ≫ p.chosenPullbacks.map i e.snd) :=
     @IsHomLift.comp _ _ _ _ p _ _ _ _ _ _ (𝟙 X) i (Fiber.fiberInclusion.map e.iso.hom)
-      (p.chosenPullbacks.map i e.snd) e.iso.hom.property
+      (p.chosenPullbacks.map i e.snd) e.iso.hom.2
       (p.chosenPullbacks.isStronglyCartesian i e.snd).toIsHomLift
   have hβ₁ : p.IsHomLift ((𝟙 X ≫ i) ≫ a)
       ((Fiber.fiberInclusion.map e.iso.hom ≫ p.chosenPullbacks.map i e.snd) ≫ uX) :=

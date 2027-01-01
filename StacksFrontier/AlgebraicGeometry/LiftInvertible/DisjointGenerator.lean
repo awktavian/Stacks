@@ -83,10 +83,10 @@ theorem exists_map_eq_of_pairwise_disjoint_sheaf {C : Type*} [Category.{u} C]
     {T : TopCat.{u}} (F : TopCat.Sheaf C T) {ι : Type*} (U : ι → Opens T) (W : Opens T)
     (hUW : ∀ i, U i ≤ W) (hcover : W ≤ ⨆ i, U i)
     (hdisj : Pairwise (Function.onFun Disjoint U))
-    (a : ∀ i, ToType (F.obj.obj (op (U i)))) :
-    ∃ s : ToType (F.obj.obj (op W)), ∀ i, (F.obj.map (homOfLE (hUW i)).op) s = a i := by
+    (a : ∀ i, ToType (F.1.obj (op (U i)))) :
+    ∃ s : ToType (F.1.obj (op W)), ∀ i, (F.1.map (homOfLE (hUW i)).op) s = a i := by
   classical
-  have hc : TopCat.Presheaf.IsCompatible F.obj U a := by
+  have hc : TopCat.Presheaf.IsCompatible F.1 U a := by
     intro i j
     by_cases h : i = j
     · subst h
@@ -180,7 +180,7 @@ theorem nonempty_generatorSections_of_pairwise_disjoint {ι : Type*} (U : ι →
     obtain ⟨r, hr⟩ := exists_map_eq_of_pairwise_disjoint_sheaf FR P V hPV hPcover hPdisj c
     have hr' : ∀ i, (_root_.structureSheaf X.sheaf).obj.map (homOfLE (hPV i)).op r = c i := hr
     refine ⟨r, FL.eq_of_locally_eq' P V (fun i => homOfLE (hPV i)) hPcover _ m fun i => ?_⟩
-    change L.val.restrictₛₗ (homOfLE (hPV i)).op (r • L.val.restrictₛₗ (homOfLE hV).op s) =
+    show L.val.restrictₛₗ (homOfLE (hPV i)).op (r • L.val.restrictₛₗ (homOfLE hV).op s) =
       L.val.restrictₛₗ (homOfLE (hPV i)).op m
     rw [hmul i r, hr' i, hcmem i]
 

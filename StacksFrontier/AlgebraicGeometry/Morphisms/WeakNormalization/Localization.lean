@@ -51,22 +51,21 @@ universe u
 namespace AlgebraicGeometry
 
 
-private lemma localization_generalizingMap (A : Type u) [CommRing A]
+private lemma localization_liftsGeneralizations (A : Type u) [CommRing A]
     (S : Submonoid A) :
-    GeneralizingMap
+    LiftsGeneralizations
       (fun x : PrimeSpectrum (Localization S) =>
         PrimeSpectrum.comap (algebraMap A (Localization S)) x) := by
-  intro x y' hy'x
+  intro x y' y hxy hy'y
   let e := IsLocalization.primeSpectrumOrderIso S (Localization S)
   have heq (x : PrimeSpectrum (Localization S)) :
-      (e x).val = PrimeSpectrum.comap (algebraMap A (Localization S)) x := by
+      (e x).1 = PrimeSpectrum.comap (algebraMap A (Localization S)) x := by
     apply PrimeSpectrum.ext
     simp [e, IsLocalization.primeSpectrumOrderIso, Ideal.under_def]
-  have hy'le : y' ≤ (e x).val := by
-    rwa [heq x, PrimeSpectrum.le_iff_specializes]
+  have hy'le : y' ≤ (e x).1 := by
+    rwa [(heq x).trans hxy, PrimeSpectrum.le_iff_specializes]
   have hdisj : Disjoint (S : Set A) y'.asIdeal := Set.disjoint_left.mpr fun a ha hya =>
-    Set.disjoint_left.mp (e x).property ha
-      ((PrimeSpectrum.asIdeal_le_asIdeal y' (e x).val).2 hy'le hya)
+    Set.disjoint_left.mp (e x).2 ha ((PrimeSpectrum.asIdeal_le_asIdeal y' (e x).1).2 hy'le hya)
   let z : PrimeSpectrum (Localization S) := e.symm ⟨y', hdisj⟩
   have hzx : z ≤ x := e.symm_apply_le.mpr hy'le
   exact ⟨z, (PrimeSpectrum.le_iff_specializes z x).1 hzx, (heq z).symm.trans (by simp [z])⟩
@@ -115,7 +114,8 @@ private lemma localization_isDominant (A B : Type u) [CommRing A] [CommRing B]
   have sq := localization_isPullback A B S
   have : IsDominant q := h
   have hpb : IsDominant (pullback.snd q g) :=
-    isDominant_pullback_snd_of_generalizingMap q g (localization_generalizingMap A S)
+    isDominant_pullback_snd_of_liftsGeneralizations q g
+      (localization_liftsGeneralizations A S)
   have hcomp : IsDominant (sq.isoPullback.hom ≫ pullback.snd q g) := inferInstance
   rwa [sq.isoPullback_hom_snd] at hcomp
 
@@ -199,7 +199,7 @@ private lemma clear_special_step {B : Type u} [CommRing B] (E : Subring B)
             (Localization (S.map E.subtype)) E.subtype S.le_comap_map)) :
     ∃ (s : S) (y : B),
       x = IsLocalization.mk' (Localization (S.map E.subtype)) y
-          ⟨E.subtype s.val, Submonoid.mem_map_of_mem E.subtype s.property⟩ ∧
+          ⟨E.subtype s.1, Submonoid.mem_map_of_mem E.subtype s.2⟩ ∧
         ((y ^ 2 ∈ E ∧ y ^ 3 ∈ E) ∨ ∃ p : ℕ, p.Prime ∧ (p : B) * y ∈ E ∧ y ^ p ∈ E) := by
   rcases hstep with ⟨h2, h3⟩ | ⟨p, hp, hp1, hpp⟩
   · let b : Fin 3 → B := fun i => if i.val = 1 ∨ i.val = 2 then 1 else 0
@@ -307,7 +307,7 @@ private theorem localized_subalgebra_range_eq_adjoin {A B : Type u}
     rw [AlgHom.mem_range] at hx
     obtain ⟨z, rfl⟩ := hx
     obtain ⟨⟨c, s⟩, hs⟩ := IsLocalization.surj SC z
-    obtain ⟨a, ha, hs_eq⟩ := Submonoid.mem_map.mp s.property
+    obtain ⟨a, ha, hs_eq⟩ := Submonoid.mem_map.mp s.2
     let d : Localization (S.map (algebraMap A B)) := algebraMap B _ (c : B)
     let t : Localization S := IsLocalization.mk' (Localization S) 1 ⟨a, ha⟩
     have hnum : (g : Localization SC →+* _) z *
@@ -332,7 +332,7 @@ private theorem localized_subalgebra_range_eq_adjoin {A B : Type u}
     have hz : g z = d * fmain t :=
       hunit.mul_left_inj.mp (hnum.trans (by rw [mul_assoc, hfrac, mul_one]))
     rw [hz]
-    exact Subalgebra.mul_mem _ (Algebra.subset_adjoin ⟨(c : B), c.property, rfl⟩)
+    exact Subalgebra.mul_mem _ (Algebra.subset_adjoin ⟨(c : B), c.2, rfl⟩)
       (Subalgebra.algebraMap_mem _ t)
   have hadjoin_le : Algebra.adjoin (Localization S)
       (algebraMap B (Localization (S.map (algebraMap A B))) '' (E : Set B)) ≤ AlgHom.range g := by
@@ -410,7 +410,7 @@ private lemma localized_clear_special_step {A B : Type u}
         x ^ p ∈ Set.range (localized_subalgebra_ringMap S E)) :
     ∃ (s : S) (y : B),
       x = IsLocalization.mk' (Localization (S.map (algebraMap A B))) y
-          ⟨algebraMap A B s.val, Submonoid.mem_map_of_mem (algebraMap A B) s.property⟩ ∧
+          ⟨algebraMap A B s.1, Submonoid.mem_map_of_mem (algebraMap A B) s.2⟩ ∧
         ((y ^ 2 ∈ E ∧ y ^ 3 ∈ E) ∨ ∃ p : ℕ, p.Prime ∧
           (p : B) * y ∈ E ∧ y ^ p ∈ E) := by
   let T := S.map (algebraMap A E)
@@ -450,10 +450,10 @@ private lemma localized_clear_special_step {A B : Type u}
     · exact Or.inr ⟨p, hp, by simpa only [map_mul, map_natCast] using hrange_map hpx,
         by simpa only [map_pow] using hrange_map hpow⟩
   obtain ⟨t, y, hxy, hy⟩ := clear_special_step E.toSubring T (e x) hx' hstep'
-  obtain ⟨s, hs, ht⟩ := Submonoid.mem_map.mp t.property
+  obtain ⟨s, hs, ht⟩ := Submonoid.mem_map.mp t.2
   refine ⟨⟨s, hs⟩, y, ?_, hy⟩
   apply e.injective
-  have hnum : algebraMap B RE (E.toSubring.subtype t.val) = algebraMap B RE (algebraMap A B s) :=
+  have hnum : algebraMap B RE (E.toSubring.subtype t.1) = algebraMap B RE (algebraMap A B s) :=
     congrArg (algebraMap B RE) (congrArg Subtype.val ht).symm
   refine (IsLocalization.map_units (R := B) (M := SB) RE
     ⟨algebraMap A B s, Submonoid.mem_map_of_mem (algebraMap A B) hs⟩).mul_left_inj.mp ?_
@@ -577,8 +577,7 @@ private theorem localized_relativeWeakNormalization_le_adjoin
       have htrans (w : D)
           (hw : w ∈ Algebra.adjoin A0 (Set.range fun j : {j : Fin n // j < i} => b j)) :
           (w : RB) ∈ Set.range (localized_subalgebra_ringMap S C) :=
-        hrangeSet ▸ hadj _
-          (Set.range_subset_iff.2 fun j : {j : Fin n // j < i} => ih j.val j.property) w hw
+        hrangeSet ▸ hadj _ (Set.range_subset_iff.2 fun j : {j : Fin n // j < i} => ih j.1 j.2) w hw
       change (b i : RB) ∈ (H : Set RB)
       rw [← hrangeSet]
       by_contra hx
@@ -587,7 +586,7 @@ private theorem localized_relativeWeakNormalization_le_adjoin
         fun ⟨p, hp, hmul, hpow⟩ => ⟨p, hp, htrans _ hmul, htrans _ hpow⟩
       refine hx ⟨IsLocalization.mk' _
         (⟨y, special_element_mem_relativeWeakNormalization h y (by simpa [C] using hy)⟩ : C)
-        ⟨algebraMap A C s.val, Submonoid.mem_map_of_mem _ s.property⟩, ?_⟩
+        ⟨algebraMap A C s.1, Submonoid.mem_map_of_mem _ s.2⟩, ?_⟩
       simp [hrepr, localized_subalgebra_ringMap, IsLocalization.map_mk']
   exact hadj _ (Set.range_subset_iff.2 hb) ⟨z, hz⟩ (hzAd (by simp))
 

@@ -69,9 +69,9 @@ and `k ∈ ℤ`, the operation `g^*α ∩ - : Z_k(T) ⟶ Z_{r + k}(T ×_Y X)`: t
 fibre product `pullback p g` over the base through `pullback.fst p g ≫ p ≫ sY`. -/
 def relativeCycleCap {T : Scheme.{u}} (g : T ⟶ Y) [LocallyOfFiniteType g] (k : ℤ) :
     CycleGroup C (g ≫ sY) k →+ CycleGroup C (pullback.fst p g ≫ p ≫ sY) ((r : ℤ) + k) where
-  toFun β := ⟨(cap C (g ≫ sY) (pullback.snd p g) (baseChangeFamily p g r α) β).val,
+  toFun β := ⟨(cap C (g ≫ sY) (pullback.snd p g) (baseChangeFamily p g r α) β).1,
     (mem_cyclesOfDimension_congr C (pullbackFst_comp_eq g rfl).symm rfl _).1
-      (cap C (g ≫ sY) (pullback.snd p g) (baseChangeFamily p g r α) β).property⟩
+      (cap C (g ≫ sY) (pullback.snd p g) (baseChangeFamily p g r α) β).2⟩
   map_zero' := by
     apply Subtype.ext
     have h := congrArg Subtype.val (cap_zero_right C (g ≫ sY) (pullback.snd p g) r k
@@ -86,15 +86,15 @@ def relativeCycleCap {T : Scheme.{u}} (g : T ⟶ Y) [LocallyOfFiniteType g] (k :
 /-- The underlying cycle of `g^*α ∩ β` is the action of Section 0H65. -/
 theorem relativeCycleCap_val {T : Scheme.{u}} (g : T ⟶ Y) [LocallyOfFiniteType g] (k : ℤ)
     (β : CycleGroup C (g ≫ sY) k) :
-    (relativeCycleCap C sY p r α g k β).val =
-      (cap C (g ≫ sY) (pullback.snd p g) (baseChangeFamily p g r α) β).val :=
+    (relativeCycleCap C sY p r α g k β).1 =
+      (cap C (g ≫ sY) (pullback.snd p g) (baseChangeFamily p g r α) β).1 :=
   rfl
 
 /-- The coefficients of `g^*α ∩ β`. -/
 theorem relativeCycleCap_apply {T : Scheme.{u}} (g : T ⟶ Y) [LocallyOfFiniteType g] (k : ℤ)
     (β : CycleGroup C (g ≫ sY) k) (x : ↥(pullback p g)) :
-    (relativeCycleCap C sY p r α g k β).val x =
-      capCoeff (pullback.snd p g) (baseChangeFamily p g r α) β.val x :=
+    (relativeCycleCap C sY p r α g k β).1 x =
+      capCoeff (pullback.snd p g) (baseChangeFamily p g r α) β.1 x :=
   rfl
 
 /-- The operation is additive in the family. -/
@@ -105,9 +105,9 @@ theorem relativeCycleCap_add_family {T : Scheme.{u}} (g : T ⟶ Y) [LocallyOfFin
   apply Subtype.ext
   apply Function.locallyFinsuppWithin.ext
   intro x
-  change capCoeff (pullback.snd p g) (baseChangeFamily p g r (α₁ + α₂)) β.val x =
-    capCoeff (pullback.snd p g) (baseChangeFamily p g r α₁) β.val x +
-      capCoeff (pullback.snd p g) (baseChangeFamily p g r α₂) β.val x
+  show capCoeff (pullback.snd p g) (baseChangeFamily p g r (α₁ + α₂)) β.1 x =
+    capCoeff (pullback.snd p g) (baseChangeFamily p g r α₁) β.1 x +
+      capCoeff (pullback.snd p g) (baseChangeFamily p g r α₂) β.1 x
   rw [baseChangeFamily_add]
   simp [capCoeff, mul_add]
 
@@ -119,12 +119,12 @@ action of the base change over `T` of `g^*α`, read through the pasting isomorph
 theorem relativeCycleCap_comp_apply {T T' : Scheme.{u}} (g : T ⟶ Y) [LocallyOfFiniteType g]
     (h : T' ⟶ T) [LocallyOfFiniteType h] (k : ℤ) (β : CycleGroup C ((h ≫ g) ≫ sY) k)
     (x : ↥(pullback p (h ≫ g))) :
-    (relativeCycleCap C sY p r α (h ≫ g) k β).val x =
+    (relativeCycleCap C sY p r α (h ≫ g) k β).1 x =
       capCoeff (pullback.snd (pullback.snd p g) h)
-        (baseChangeFamily (pullback.snd p g) h r (baseChangeFamily p g r α)) β.val
+        (baseChangeFamily (pullback.snd p g) h r (baseChangeFamily p g r α)) β.1
         ((pullbackLeftPullbackSndIso p g h).inv x) :=
   capCoeff_baseChangeFamily_comp' p g h r α
-    (fun t ↦ baseChangeFamily_baseChangeFamily_of_locallyOfFiniteType p g h r α t) β.val x
+    (fun t ↦ baseChangeFamily_baseChangeFamily_of_locallyOfFiniteType p g h r α t) β.1 x
 
 omit [LocallyOfFiniteType p] in
 /-- The comparison morphism `pullback p (h ≫ g) ⟶ pullback p g` of a cartesian square of test
@@ -159,7 +159,7 @@ theorem properPushforward_relativeCycleCap {T T' : Scheme.{u}} (g : T ⟶ Y)
   have h6B := properPushforward_cap_baseChangeFamily C (pullback.snd p g ≫ g ≫ sY) (g ≫ sY)
     ((h ≫ g) ≫ sY) (pullback.snd p g) h rfl (by simp [Category.assoc]) r k
     (baseChangeFamily p g r α) β
-  have hy := congrArg (fun z : CycleGroup C (pullback.snd p g ≫ g ≫ sY) ((r : ℤ) + k) ↦ z.val y)
+  have hy := congrArg (fun z : CycleGroup C (pullback.snd p g ≫ g ≫ sY) ((r : ℤ) + k) ↦ z.1 y)
     h6B
   simp only at hy
   have hg : h ≫ g ≫ sY = (h ≫ g) ≫ sY := by simp [Category.assoc]
@@ -189,7 +189,7 @@ theorem flatPullback_val_congr_source (C : ChowSituation.{u}) {A B : Scheme.{u}}
     (sB : B ⟶ C.S) [LocallyOfFiniteType sB] (w : A ⟶ B) [LocallyOfFiniteType w] [Flat w]
     (hw : w ≫ sB = sA) (hw' : w ≫ sB = sA') (d : ℕ) (hd : AlgebraicGeometry.RelativeDimension w d)
     (k : ℤ) (c : CycleGroup C sB k) :
-    (flatPullback C sA sB w hw d hd k c).val = (flatPullback C sA' sB w hw' d hd k c).val := by
+    (flatPullback C sA sB w hw d hd k c).1 = (flatPullback C sA' sB w hw' d hd k c).1 := by
   subst hsA
   rfl
 
@@ -204,10 +204,9 @@ theorem relativeCycleCap_flatPullback_apply {T T' : Scheme.{u}} (g : T ⟶ Y)
     (hfst : h' ≫ pullback.fst p g = pullback.fst p (h ≫ g)) (k : ℤ)
     (β : CycleGroup C (g ≫ sY) k) (x : ↥(pullback p (h ≫ g))) :
     (relativeCycleCap C sY p r α (h ≫ g) (k + (d : ℤ))
-        (flatPullback C ((h ≫ g) ≫ sY) (g ≫ sY) h (by simp [Category.assoc]) d hd k β)).val x =
+        (flatPullback C ((h ≫ g) ≫ sY) (g ≫ sY) h (by simp [Category.assoc]) d hd k β)).1 x =
       (flatPullback C (pullback.fst p (h ≫ g) ≫ p ≫ sY) (pullback.fst p g ≫ p ≫ sY) h'
-        (by rw [← Category.assoc, hfst]) d hd' ((r : ℤ) + k)
-            (relativeCycleCap C sY p r α g k β)).val
+        (by rw [← Category.assoc, hfst]) d hd' ((r : ℤ) + k) (relativeCycleCap C sY p r α g k β)).1
         x := by
   set i := (pullbackLeftPullbackSndIso p g h).inv with hi
   have hhi : i ≫ pullback.fst (pullback.snd p g) h = h' :=

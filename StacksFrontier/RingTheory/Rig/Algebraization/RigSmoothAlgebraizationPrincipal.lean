@@ -212,7 +212,7 @@ instance : IsScalarTower A D (henselization D (I.map (algebraMap A D))) :=
 def henselizationToCompletionA :
     henselization D (I.map (algebraMap A D)) →ₐ[A]
       AdicCompletion (I.map (algebraMap A D)) D :=
-  (henselizationToAdicCompletion D (I.map (algebraMap A D))).val.restrictScalars A
+  (henselizationToAdicCompletion D (I.map (algebraMap A D))).1.restrictScalars A
 
 /-- **The henselization and the completion agree modulo every power of `I`.** -/
 theorem isBijectiveMod_henselizationToCompletionA (m : ℕ) :
@@ -245,7 +245,7 @@ theorem isBijectiveMod_henselizationToCompletionA (m : ℕ) :
     have heq : (henselizationToCompletionA I D).comp
         (IsScalarTower.toAlgHom A D (henselization D 𝔡)) =
         toAdicCompletionAlgHom (A := A) 𝔡 :=
-      AlgHom.ext fun x ↦ RingHom.congr_fun (henselizationToAdicCompletion D 𝔡).property x
+      AlgHom.ext fun x ↦ RingHom.congr_fun (henselizationToAdicCompletion D 𝔡).2 x
     rw [heq]
     exact isBijectiveMod_toAdicCompletionAlgHom (A := A) (C := D) I
       (Ideal.fg_of_isNoetherianRing _) m
@@ -361,7 +361,7 @@ public theorem exists_finiteType_adicCompletion_algEquiv_of_isRigSmooth_principa
       rw [hmv]
       refine mulVec_mem_of_sub_mem _ _ _ _ _ (fun i j ↦ ?_) (fun j ↦ ?_) hrelÊ i
       · have : (P.map h) i j - (algebraMap A (AdicCompletion K D) (a ^ Dt.c) • 1 - Ê) i j =
-            -((henselizationToAdicCompletion D K).val (E₀ i j) - Ê i j) := by
+            -((henselizationToAdicCompletion D K).1 (E₀ i j) - Ê i j) := by
           simp only [P, Matrix.map_apply, Matrix.sub_apply, Matrix.smul_apply, map_sub,
             smul_eq_mul, map_mul, AlgHom.commutes]
           have h1 : h ((1 : Matrix (Fin Pres.variableCount) (Fin Pres.variableCount)
@@ -370,7 +370,7 @@ public theorem exists_finiteType_adicCompletion_algEquiv_of_isRigSmooth_principa
             rw [Matrix.one_apply, Matrix.one_apply]
             split_ifs <;> simp
           rw [h1]
-          change _ - h (E₀ i j) - _ = -(h (E₀ i j) - _)
+          show _ - h (E₀ i j) - _ = -(h (E₀ i j) - _)
           ring
         rw [this, neg_mem_iff, hKmap]
         exact hE₀c i j

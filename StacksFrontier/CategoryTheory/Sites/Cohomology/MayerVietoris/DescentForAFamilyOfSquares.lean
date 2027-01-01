@@ -144,6 +144,9 @@ universe u v w r
 
 attribute [local instance] HasDerivedCategory.standard
 
+attribute [local implicit_reducible] HomologicalComplex.homology
+  HomologicalComplex.homologyFunctor HomologicalComplex.shortComplexFunctor
+
 /-! ### Right derived functors and K-injective complexes -/
 
 section DerivedGeneralities
@@ -372,9 +375,8 @@ private theorem isPullback_map_homologyFunctor_of_distTriang (square : Square (D
     (Iso.refl _) (homology.mapBiprod square.X₂ square.X₃) (Iso.refl _)
     (by simpa [source, target, triangle, homology, Square.map, CommSq.shortComplex'] using
       (biprod.map_lift_mapBiprod homology square.X₂ square.X₃ square.f₁₂ square.f₁₃).symm)
-    (by
-      dsimp [source, target, triangle, Square.map, CommSq.shortComplex']
-      rw [Category.comp_id, ← biprod.mapBiprod_hom_desc, Functor.map_neg])
+    (by simpa [source, target, triangle, homology, Square.map, CommSq.shortComplex'] using
+      biprod.mapBiprod_hom_desc homology square.X₂ square.X₃ square.f₂₄ (-square.f₃₄))
   have htarget : target.Exact := ShortComplex.exact_of_iso comparison hexact
   have : Mono target.f := by
     have : Mono source.f := hmono
@@ -1111,7 +1113,7 @@ theorem isZero_of_forall_isCSquareIso_of_modulePullback_isZero
           IsZero ((DerivedCategory.homologyFunctor coarse (bound + offset)).obj K') := by
         intro offset
         induction offset using Nat.strong_induction_on with
-        | ind offset hypothesis =>
+        | h offset hypothesis =>
           apply hbottom
           intro j hj
           by_cases hsmall : j < bound

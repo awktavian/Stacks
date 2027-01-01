@@ -232,7 +232,7 @@ public theorem isVersalAt_of_derivedFibreHomologyMap_conditions
       (by change (Over.post B.inclusion).obj (p.obj x) = _; rw [hx]; rfl) := by
   have : IsNoetherianRing A := Algebra.FiniteType.isNoetherianRing Λ A
   subst hbase
-  refine isVersalAt_of_forall_approximation Λ A B S hS _ baseMap rfl p hp x _ u₀ hu₀ ?_ ?_
+  refine isVersalAt_of_forall_approximation Λ A B S hS _ hA baseMap rfl p hp x _ u₀ hu₀ ?_ ?_
   · exact BigFppfSite.contains_spec_completedLocalRing B hA u₀
   · intro xR ζ hζ e g hg hbase' hclosed r hr hrbase algR hΛ hAR
     -- The `A`-algebra structure on the residue field of the complete local base, read off the
@@ -338,8 +338,8 @@ public theorem isVersalAt_of_derivedFibreHomologyMap_conditions
       refine hLHS.trans ?_
       rfl
     let Z := ((Functor.chosenPullbacks p).pullbackFunctor fmap).obj ⟨x, hx⟩
-    have hextZ := key Z.val
-      ((congrArg (Over.post B.inclusion).obj Z.property).trans
+    have hextZ := key Z.1
+      ((congrArg (Over.post B.inclusion).obj Z.2).trans
         (algebraOver_post_eq A (ResidueField ζ.base.R) B S hS q hAk Λ baseMap hiR))
       ((Functor.chosenPullbacks p).map fmap ⟨x, hx⟩)
       ((Functor.chosenPullbacks p).isStronglyCartesian fmap ⟨x, hx⟩).toIsHomLift
@@ -347,7 +347,7 @@ public theorem isVersalAt_of_derivedFibreHomologyMap_conditions
         baseMap hiR
         (⟨ModuleCat.of (ResidueField ζ.base.R) (ResidueField ζ.base.R), hkk⟩ :
           SiteModule (ResidueField ζ.base.R) B)
-        Z.property ((Functor.chosenPullbacks p).map fmap ⟨x, hx⟩) hA hx hp
+        Z.2 ((Functor.chosenPullbacks p).map fmap ⟨x, hx⟩) hA hx hp
         (exists_extends_of_surjective_canonicalTangentMap Λ A (ResidueField ζ.base.R) B S hS q hA
           hAk p x hx hp hRS hΩ hkS hkk baseMap rfl htan))
     -- Rim--Schlessinger for the predeformation category of the closed fibre.

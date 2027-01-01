@@ -144,7 +144,7 @@ theorem schemeDeformationCategoryProjection_cofiberedInGroupoids
     (X : Over (Spec (.of k))) :
     IsCofiberedInGroupoids (schemeDeformationCategoryProjection (Λ := Λ) (k := k) X) := by
   let p := schemeDeformationCategoryProjection (Λ := Λ) (k := k) X
-  change (p.op).IsFiberedInGroupoids
+  show (p.op).IsFiberedInGroupoids
   refine ⟨?_, ?_⟩
   · intro V U f x hx
     cases hx

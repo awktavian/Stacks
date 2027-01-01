@@ -59,14 +59,14 @@ namespace AlgebraicGeometry
 of the site's own covering families. -/
 @[stacks 03X2 "part (3)"]
 public theorem BigSyntomicSite.exists_isCovering_tautologicallyEquivalent_openCover
-    (B : BigSyntomicSite.{u}) (T : B.category) (𝒰 : Scheme.OpenCover.{w} T.obj) :
+    (B : BigSyntomicSite.{u}) (T : B.category) (𝒰 : Scheme.OpenCover.{w} T.1) :
     ∃ V : PreZeroHypercover.{u + 1} T,
       B.IsCovering ⟨T, V⟩ ∧
         PreZeroHypercover.TautologicallyEquivalent 𝒰.toPreZeroHypercover
           (V.map B.inclusion) :=
   B.exists_isCovering_tautologicallyEquivalent_of_sources_iso T 𝒰.toPreZeroHypercover
     (isSyntomicCovering_of_mem_zariskiPrecoverage 𝒰.mem₀)
-    (fun i => ⟨⟨𝒰.X i, Scheme.size_lt_of_isOpenImmersion (𝒰.f i) T.property⟩, ⟨Iso.refl _⟩⟩)
+    (fun i => ⟨⟨𝒰.X i, Scheme.size_lt_of_isOpenImmersion (𝒰.f i) T.2⟩, ⟨Iso.refl _⟩⟩)
 
 /-- An open cover of a scheme by the members of an open cover of its space, with each member
 mapping into the chosen open. -/
@@ -77,7 +77,7 @@ private theorem exists_openCover_forall_mem (X : Scheme.{u}) (U : X → X.Opens)
   have hU' : TopologicalSpace.IsOpenCover U' := by
     rw [TopologicalSpace.IsOpenCover] at hU ⊢
     simpa [U'] using hU
-  exact ⟨X.openCoverOfIsOpenCover U' hU', fun i => i.down, fun i y => y.property⟩
+  exact ⟨X.openCoverOfIsOpenCover U' hU', fun i => i.down, fun i y => y.2⟩
 
 /-- Every open cover of the scheme underlying an object of the big syntomic site of `S` is
 refined by a covering family of that site. -/
@@ -130,7 +130,7 @@ public theorem bigSyntomicOver_zariski_openCoverData (B : BigSyntomicSite.{u})
   let X := F.obj T
   obtain ⟨O, r, hO⟩ := exists_openCover_forall_mem X U hU
   let V : O.I₀ → B.category := fun i =>
-    ⟨O.X i, Scheme.size_lt_of_isOpenImmersion (O.f i) T.left.property⟩
+    ⟨O.X i, Scheme.size_lt_of_isOpenImmersion (O.f i) T.left.2⟩
   let f : ∀ i, V i ⟶ T.left := fun i => ⟨O.f i⟩
   let W : O.I₀ → BigSyntomicOver B S hS := fun i => Over.mk (f i ≫ T.hom)
   let a : ∀ i, W i ⟶ T := fun i => Over.homMk (f i) (by simp [W])
@@ -172,7 +172,7 @@ public def constantSheafIsoLocallyConstantMaps_bigSyntomic (B : BigSyntomicSite.
     ((constantSheaf (BigSyntomicOver.topology B S hS) (Type (max (u + 1) v))).obj G).obj ≅
     ((BigSyntomicOver.toScheme B S hS).op ⋙
       locallyConstantMaps.{u, max (u + 1) v} G ⋙ forget GrpCat) :=
-  constantSheafIsoLocallyConstantMapsOn.{u, v} (BigSyntomicOver.toScheme B S hS) G
+  constantSheafIsoLocallyConstantMapsOn (BigSyntomicOver.toScheme B S hS) G
     (BigSyntomicOver.topology B S hS) (bigSyntomicOver_openCoverData B S hS)
     (openCoverData_bottom (BigSyntomicOver.toScheme B S hS)
       (BigSyntomicOver.topology B S hS) (bigSyntomicOver_openCoverData B S hS))
@@ -187,7 +187,7 @@ public def zariskiConstantSheafIsoLocallyConstantMaps_bigSyntomic (B : BigSyntom
       (Type (max (u + 1) v))).obj G).obj ≅
     ((BigSyntomicOver.toScheme B S hS).op ⋙
       locallyConstantMaps.{u, max (u + 1) v} G ⋙ forget GrpCat) :=
-  constantSheafIsoLocallyConstantMapsOn.{u, v} (BigSyntomicOver.toScheme B S hS) G
+  constantSheafIsoLocallyConstantMapsOn (BigSyntomicOver.toScheme B S hS) G
     ((BigSyntomicOver.toScheme B S hS).restrictedTopology Scheme.zariskiTopology)
     (bigSyntomicOver_zariski_openCoverData B S hS)
     (openCoverData_bottom (BigSyntomicOver.toScheme B S hS)
@@ -203,7 +203,7 @@ public theorem constantSheafIsoLocallyConstantMaps_bigSyntomic_unit (B : BigSynt
     ConstantSheafIso.UnitCompatible (BigSyntomicOver.toScheme B S hS)
       (BigSyntomicOver.topology B S hS) G
       (constantSheafIsoLocallyConstantMaps_bigSyntomic B S hS G) :=
-  constantSheafIsoLocallyConstantMapsOn_unit.{u, v} (BigSyntomicOver.toScheme B S hS) G
+  constantSheafIsoLocallyConstantMapsOn_unit (BigSyntomicOver.toScheme B S hS) G
     (BigSyntomicOver.topology B S hS) (bigSyntomicOver_openCoverData B S hS)
     (openCoverData_bottom (BigSyntomicOver.toScheme B S hS)
       (BigSyntomicOver.topology B S hS) (bigSyntomicOver_openCoverData B S hS))
@@ -218,7 +218,7 @@ public theorem zariskiConstantSheafIsoLocallyConstantMaps_bigSyntomic_unit
     ConstantSheafIso.UnitCompatible (BigSyntomicOver.toScheme B S hS)
       ((BigSyntomicOver.toScheme B S hS).restrictedTopology Scheme.zariskiTopology) G
       (zariskiConstantSheafIsoLocallyConstantMaps_bigSyntomic B S hS G) :=
-  constantSheafIsoLocallyConstantMapsOn_unit.{u, v} (BigSyntomicOver.toScheme B S hS) G
+  constantSheafIsoLocallyConstantMapsOn_unit (BigSyntomicOver.toScheme B S hS) G
     ((BigSyntomicOver.toScheme B S hS).restrictedTopology Scheme.zariskiTopology)
     (bigSyntomicOver_zariski_openCoverData B S hS)
     (openCoverData_bottom (BigSyntomicOver.toScheme B S hS)

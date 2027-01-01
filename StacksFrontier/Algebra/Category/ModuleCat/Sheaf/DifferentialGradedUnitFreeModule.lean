@@ -146,7 +146,7 @@ theorem freePieceOf_hom_ext {F : Cᵒᵖ ⥤ Type t} {M : SheafOfModules.{t} (to
   refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
   refine Stacks.eq_of_forall_lift M.isSheaf.isSeparated (freeToSheaf Osharp F) x _ _ ?_
   intro Y r a ha
-  change Stacks.sectionRestrict M.val r (f.val.app U x) =
+  show Stacks.sectionRestrict M.val r (f.val.app U x) =
     Stacks.sectionRestrict M.val r (g.val.app U x)
   have ha' : (freeToSheaf Osharp F).app Y a =
       Stacks.sectionRestrict (freePieceOf Osharp F).val r x := ha
@@ -238,7 +238,7 @@ noncomputable def freeOnPresheaves (P : ℤ → (Cᵒᵖ ⥤ Type t)) :
 sets. -/
 noncomputable def closedSectionVal (Q : DifferentialGradedModule.{t, t, t} (unitDGAlgebra Osharp))
     (i : ℤ) : closedSection Q i ⟶ (Q.complex.X i).val.presheaf ⋙ CategoryTheory.forget _ where
-  app _ := ↾fun x => x.val
+  app _ := ↾fun x => x.1
   naturality _ _ _ := rfl
 
 /-- The restriction of a morphism out of `O[P]` to the canonical generators: a morphism of
@@ -262,7 +262,7 @@ of the canonical local section attached to `p`. -/
 @[simp] theorem freeOnPresheavesToClosed_app (P : ℤ → (Cᵒᵖ ⥤ Type t))
     (Q : DifferentialGradedModule.{t, t, t} (unitDGAlgebra Osharp))
     (h : freeOnPresheaves Osharp P ⟶ Q) (i : ℤ) (U : Cᵒᵖ) (p : (P i).obj U) :
-    ((freeOnPresheavesToClosed P Q h i).app U p).val =
+    ((freeOnPresheavesToClosed P Q h i).app U p).1 =
       (h.toHomologicalComplex.f i).val.app U (freeGen Osharp p) := rfl
 
 /-- The morphism out of `O[P]` prescribed by a family of closed generators. -/
@@ -279,7 +279,7 @@ noncomputable def freeOnPresheavesOfClosed (P : ℤ → (Cᵒᵖ ⥤ Type t))
           refine freePieceOf_hom_ext fun U p => ?_
           rw [SheafOfModules.comp_val, PresheafOfModules.comp_app, ModuleCat.comp_apply,
             freePieceDesc_gen]
-          exact ((ψ i).app U p).property
+          exact ((ψ i).app U p).2
         exact key.trans (zero_comp (f := freePieceDesc (Q.complex.X (i + 1))
           (ψ (i + 1) ≫ closedSectionVal Q (i + 1)))).symm }
 
@@ -289,7 +289,7 @@ closed section `ψ i p`. -/
     (Q : DifferentialGradedModule.{t, t, t} (unitDGAlgebra Osharp))
     (ψ : ∀ i, P i ⟶ closedSection Q i) (i : ℤ) (U : Cᵒᵖ) (p : (P i).obj U) :
     ((freeOnPresheavesOfClosed P Q ψ).toHomologicalComplex.f i).val.app U (freeGen Osharp p) =
-      ((ψ i).app U p).val :=
+      ((ψ i).app U p).1 :=
   freePieceDesc_gen _ _ p
 
 /-- **The universal property of `O[P]`**: a morphism out of it is a family of morphisms of
@@ -330,11 +330,11 @@ def sigmaPresheaf (P : ℤ → (Cᵒᵖ ⥤ Type t)) : Cᵒᵖ ⥤ Type t where
   map_id U := by
     ext ⟨n, p⟩
     · rfl
-    · exact heq_of_eq ((P n).map_id_apply U p)
+    · exact heq_of_eq (FunctorToTypes.map_id_apply (P n) p)
   map_comp {U V W} f g := by
     ext ⟨n, p⟩
     · rfl
-    · exact heq_of_eq ((P n).map_comp_apply f g p)
+    · exact heq_of_eq (FunctorToTypes.map_comp_apply (P n) f g p)
 
 /-- The degree of a local section of `⨿ₙ P n`. -/
 def sigmaDegree (P : ℤ → (Cᵒᵖ ⥤ Type t)) :
@@ -514,7 +514,7 @@ end Iso
 
 section Good
 
-variable {Y : AlgebraicGeometry.RingedSite.{u₂, v₂, w}}
+variable {Y : AlgebraicGeometry.RingedTopos.{v₂, u₂, w}}
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (CategoryTheory.forget RingCat.{w})]
   [Y.J.HasSheafCompose (CategoryTheory.forget AddCommGrpCat.{w})]

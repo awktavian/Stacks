@@ -184,7 +184,7 @@ theorem exists_isOpenImmersion_flat_zeroScheme_pullback_unramified_of_smooth {R 
   have hr₀' : r₀ ∈ a ⁻¹ᵁ V := hrV
   set ι' : (a ⁻¹ᵁ V).toScheme ⟶ R := (a ⁻¹ᵁ V).ι with hι'
   set r₀' : (a ⁻¹ᵁ V).toScheme := ⟨r₀, hr₀'⟩ with hr₀'def
-  have hle : (⊤ : (a ⁻¹ᵁ V).toScheme.Opens) ≤ (ι' ≫ a) ⁻¹ᵁ V := fun x _ => x.property
+  have hle : (⊤ : (a ⁻¹ᵁ V).toScheme.Opens) ≤ (ι' ≫ a) ⁻¹ᵁ V := fun x _ => x.2
   set c₀ : Fin d → Γ((a ⁻¹ᵁ V).toScheme, ⊤) :=
     fun i => ((ι' ≫ a).appLE V ⊤ hle).hom (s i) with hc₀
   -- the germ at `r₀` of the pullback of `s i` is the image of the germ of `s i`
@@ -224,7 +224,7 @@ theorem exists_isOpenImmersion_flat_zeroScheme_pullback_unramified_of_smooth {R 
     with hDdef
   have hWV : (⊤ : W.Opens) ≤ ((j ≫ ι') ≫ a) ⁻¹ᵁ V := fun x _ => hle (x := j x) trivial
   have hjw' : (j ≫ ι') w = r₀ := by
-    change ι' (j w) = r₀
+    show ι' (j w) = r₀
     rw [hjw]
     rfl
   have hWV' : (⊤ : W.Opens) ≤ (j ≫ ι' ≫ a) ⁻¹ᵁ V := fun x _ => hle (x := j x) trivial
@@ -240,7 +240,7 @@ theorem exists_isOpenImmersion_flat_zeroScheme_pullback_unramified_of_smooth {R 
   · intro hsep t₀ ht₀
     have : IsAffine W := hWaff
     have hx : (D.subschemeι ≫ j ≫ ι') t₀ = r₀ := by
-      change ι' (j (D.subschemeι t₀)) = r₀
+      show ι' (j (D.subschemeι t₀)) = r₀
       rw [ht₀, hjw]
       rfl
     rw [show D.subschemeι ≫ (j ≫ ι') ≫ b = (D.subschemeι ≫ j ≫ ι') ≫ b from
@@ -269,7 +269,7 @@ theorem exists_isOpenImmersion_flat_zeroScheme_pullback_unramified_of_smooth {R 
       ((a.stalkMap r₀).hom (t k)), ← hgermW]
     -- the sections cutting the slice pull back to zero on it
     have happ : (D.subschemeι.appTop) (cW k) = 0 := by
-      change (D.subschemeι.appTop).hom (cW k) = 0
+      show (D.subschemeι.appTop).hom (cW k) = 0
       refine RingHom.mem_ker.mp ?_
       rw [hDdef, Stacks.AlgebraicGeometry.ker_appTop_subschemeι_ofIdealTop
         (Ideal.ofList (List.ofFn cW))]
@@ -326,7 +326,7 @@ theorem exists_mono_flat_surjective_slice_unramified_of_smooth {R U : Scheme.{u}
     exists_isOpenImmersion_flat_zeroScheme_pullback_unramified_of_smooth a b r₀ hmap
   have := hjW
   have : IsAffine V.toScheme := hVaff
-  have hVtop : (⊤ : V.toScheme.Opens) ≤ V.ι ⁻¹ᵁ V := fun x _ => x.property
+  have hVtop : (⊤ : V.toScheme.Opens) ≤ V.ι ⁻¹ᵁ V := fun x _ => x.2
   -- factor `jW ≫ a` through the affine open `V`
   set gV : W ⟶ V.toScheme := W.topIso.inv ≫ (jW ≫ a).resLE V ⊤ hWV with hgVdef
   have hgV : gV ≫ V.ι = jW ≫ a := by
@@ -349,7 +349,7 @@ theorem exists_mono_flat_surjective_slice_unramified_of_smooth {R U : Scheme.{u}
     rw [show (Ideal.ofList (List.ofFn sV)) = Ideal.span {x | x ∈ List.ofFn sV} from rfl,
       Ideal.map_span]
     refine congrArg Ideal.span (Set.ext fun x => ?_)
-    simp only [Set.mem_image, Set.mem_ofPred_eq, List.mem_ofFn]
+    simp only [Set.mem_image, Set.mem_setOf_eq, List.mem_ofFn]
     constructor
     · rintro ⟨-, ⟨i, rfl⟩, rfl⟩
       exact ⟨i, (hgVapp i).symm⟩
@@ -366,7 +366,7 @@ theorem exists_mono_flat_surjective_slice_unramified_of_smooth {R U : Scheme.{u}
       exact Scheme.basicOpen_appLE (jW ≫ a) ⊤ V hWV (s i)
     have hnot : (jW ≫ a) w ∉ U.basicOpen (s i) := by
       have hru : (jW ≫ a) w = a r₀ := by
-        change a (jW w) = a r₀
+        show a (jW w) = a r₀
         rw [hjw]
       rw [hru, U.mem_basicOpen (s i) (a r₀) hrV]
       exact (IsLocalRing.mem_maximalIdeal _).1 (hmem i)
@@ -390,11 +390,11 @@ theorem exists_mono_flat_surjective_slice_unramified_of_smooth {R U : Scheme.{u}
   have hkkflat : Flat kkfull := by rw [hkkfulldef]; infer_instance
   have hkklfp : LocallyOfFinitePresentation kkfull := by rw [hkkfulldef]; infer_instance
   have hkkιpt : ∀ t, gV ((D.comap gV).subschemeι t) = D.subschemeι (kkfull t) := fun t => by
-    change ((D.comap gV).subschemeι ≫ gV) t = (kkfull ≫ D.subschemeι) t
+    show ((D.comap gV).subschemeι ≫ gV) t = (kkfull ≫ D.subschemeι) t
     rw [hkkι]
   have hisosurj : Function.Surjective ((D.comapIso gV).hom.base) := fun x =>
     ⟨(D.comapIso gV).inv.base x, by
-      change ((D.comapIso gV).inv ≫ (D.comapIso gV).hom) x = x
+      show ((D.comapIso gV).inv ≫ (D.comapIso gV).hom) x = x
       rw [Iso.inv_hom_id]
       rfl⟩
   have hrangekk : Set.range kkfull.base = D.subschemeι.base ⁻¹' Set.range gV.base := by
@@ -416,7 +416,7 @@ theorem exists_mono_flat_surjective_slice_unramified_of_smooth {R U : Scheme.{u}
   have hkkfac : kk ≫ Oz.ι = kkfull := by
     exact topIso_inv_resLE_comp_ι _ _ _
   have hkkfacpt : ∀ t, Oz.ι (kk t) = kkfull t := fun t => by
-    change (kk ≫ Oz.ι) t = kkfull t
+    show (kk ≫ Oz.ι) t = kkfull t
     rw [hkkfac]
   refine ⟨Oz.toScheme, (D.comap gV).subscheme, Oz.ι ≫ D.subschemeι ≫ V.ι,
     (D.comap gV).subschemeι ≫ jW, kk, t₀, inferInstance, inferInstance,
@@ -427,12 +427,12 @@ theorem exists_mono_flat_surjective_slice_unramified_of_smooth {R U : Scheme.{u}
   · intro ζ
     have hmemζ : (Oz.ι ζ) ∈ Set.range kkfull.base := by
       rw [hrangekk]
-      exact ζ.property
+      exact ζ.2
     obtain ⟨t, ht⟩ := hmemζ
     exact ⟨t, Subtype.ext ((hkkfacpt t).trans ht)⟩
   · rw [Category.assoc]; exact hflat
   · rw [Category.assoc]; exact hlfp
-  · change jW ((D.comap gV).subschemeι t₀) = r₀
+  · show jW ((D.comap gV).subschemeι t₀) = r₀
     rw [ht₀, hjw]
   · intro hsep
     rw [Category.assoc]

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Algebra.Module.CharacterModule
+public import Mathlib.CategoryTheory.Limits.Shapes.SplitCoequalizer
 public import Mathlib.CategoryTheory.Limits.Shapes.SplitEqualizer
 public import StacksFrontier.AlgebraicGeometry.Descent.Module.DescentData
 public import StacksCore.Tactic.StacksAttribute

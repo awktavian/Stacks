@@ -6,7 +6,6 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.More.PointwiseCo
 public import StacksFrontier.AlgebraicGeometry.Spaces.Topologies.SpacesEtaleSite
 public import Mathlib.CategoryTheory.Groupoid
 public import Mathlib.CategoryTheory.Limits.Types.Pullbacks
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Building a groupoid in algebraic spaces from a composition law on composable pairs
@@ -106,9 +105,9 @@ def ofIndexing {X Y : Type w} {D : Type u'} [Groupoid.{w} D] (index : X → D)
     (arrowEquiv : ∀ x y : X,
       (index x ⟶ index y) ≃ { a : Y // source a = x ∧ target a = y })
     (comp_eq : ∀ (x y z : X) (g : index x ⟶ index y) (f : index y ⟶ index z),
-      (arrowEquiv x z (g ≫ f)).val =
-        comp ⟨((arrowEquiv y z f).val, (arrowEquiv x y g).val),
-          (arrowEquiv y z f).property.1.trans (arrowEquiv x y g).property.2.symm⟩) :
+      (arrowEquiv x z (g ≫ f)).1 =
+        comp ⟨((arrowEquiv y z f).1, (arrowEquiv x y g).1),
+          (arrowEquiv y z f).2.1.trans (arrowEquiv x y g).2.2.symm⟩) :
     Deformation.PointwiseGroupoid source target comp where
   groupoid :=
     { toCategory :=
@@ -134,14 +133,14 @@ arises from one — the first arrow being the composite followed by the inverse 
 @[sga "3 V 1.2" "(2)"]
 theorem isPullback_comp_snd (H : PointwiseGroupoid source target comp) :
     IsPullback (C := Type w) (TypeCat.ofHom comp)
-      (TypeCat.ofHom fun p : { p : R × R // source p.1 = target p.2 } => p.val.2)
+      (TypeCat.ofHom fun p : { p : R × R // source p.1 = target p.2 } => p.1.2)
       (TypeCat.ofHom source) (TypeCat.ofHom source) := by
   classical
   let _inst := H.groupoid
   rw [Limits.Types.isPullback_iff]
   refine ⟨?_, ?_, ?_⟩
   · ext p
-    exact H.source_comp p.val.1 p.val.2 p.property
+    exact H.source_comp p.1.1 p.1.2 p.2
   · rintro ⟨⟨a, b⟩, hab⟩ ⟨⟨a', b'⟩, hab'⟩ ⟨hcomp, hsnd⟩
     change b = b' at hsnd
     subst hsnd
@@ -154,27 +153,27 @@ theorem isPullback_comp_snd (H : PointwiseGroupoid source target comp) :
     have hcat : β ≫ α = β ≫ α' := by
       apply (H.arrowEquiv (source b) (target a)).injective
       apply Subtype.ext
-      calc (H.arrowEquiv (source b) (target a) (β ≫ α)).val = comp ⟨(a, b), hab⟩ := by
+      calc (H.arrowEquiv (source b) (target a) (β ≫ α)).1 = comp ⟨(a, b), hab⟩ := by
             simpa [α, β] using H.comp_eq β α
         _ = comp ⟨(a', b), hab'⟩ := hcomp
-        _ = (H.arrowEquiv (source b) (target a) (β ≫ α')).val := by
+        _ = (H.arrowEquiv (source b) (target a) (β ≫ α')).1 := by
             simpa [α', β] using (H.comp_eq β α').symm
     have ha : a = a' := by
       simpa [α, α'] using
-        congrArg (fun f => (H.arrowEquiv (target b) (target a) f).val) ((cancel_epi β).1 hcat)
+        congrArg (fun f => (H.arrowEquiv (target b) (target a) f).1) ((cancel_epi β).1 hcat)
     exact Subtype.ext (Prod.ext ha rfl)
   · intro d b hdb
     change source d = source b at hdb
     let β : source b ⟶ target b := (H.arrowEquiv (source b) (target b)).symm ⟨b, rfl, rfl⟩
     let γ : source b ⟶ target d := (H.arrowEquiv (source b) (target d)).symm ⟨d, hdb, rfl⟩
     let α : target b ⟶ target d := Groupoid.inv β ≫ γ
-    refine ⟨⟨((H.arrowEquiv (target b) (target d) α).val, b),
-      (H.arrowEquiv (target b) (target d) α).property.1⟩, ?_, rfl⟩
-    calc comp ⟨((H.arrowEquiv (target b) (target d) α).val, b), _⟩
-          = (H.arrowEquiv (source b) (target d) (β ≫ α)).val := by
+    refine ⟨⟨((H.arrowEquiv (target b) (target d) α).1, b),
+      (H.arrowEquiv (target b) (target d) α).2.1⟩, ?_, rfl⟩
+    calc comp ⟨((H.arrowEquiv (target b) (target d) α).1, b), _⟩
+          = (H.arrowEquiv (source b) (target d) (β ≫ α)).1 := by
             simpa [β] using (H.comp_eq β α).symm
-      _ = (H.arrowEquiv (source b) (target d) γ).val :=
-            congrArg (fun f => (H.arrowEquiv (source b) (target d) f).val)
+      _ = (H.arrowEquiv (source b) (target d) γ).1 :=
+            congrArg (fun f => (H.arrowEquiv (source b) (target d) f).1)
               (by simp [α, ← Category.assoc])
       _ = d := by simp [γ]
 
@@ -198,45 +197,45 @@ variable {U R : (BigFppfOver C S hS)ᵒᵖ ⥤ Type u} (s t : R ⟶ U)
 
 /-- The first projection of the presheaf of composable pairs of arrows. -/
 def composableFst : Deformation.composableArrows U R s t ⟶ R where
-  app _ := ↾ fun p => p.val.1
+  app _ := ↾ fun p => p.1.1
   naturality := by intros; rfl
 
 /-- The second projection of the presheaf of composable pairs of arrows. -/
 def composableSnd : Deformation.composableArrows U R s t ⟶ R where
-  app _ := ↾ fun p => p.val.2
+  app _ := ↾ fun p => p.1.2
   naturality := by intros; rfl
 
 /-- The first projection sends a composable pair to its first arrow. -/
 @[simp]
 theorem composableFst_app (T : (BigFppfOver C S hS)ᵒᵖ)
     (p : (Deformation.composableArrows U R s t).obj T) :
-    (composableFst s t).app T p = p.val.1 := rfl
+    (composableFst s t).app T p = p.1.1 := rfl
 
 /-- The second projection sends a composable pair to its second arrow. -/
 @[simp]
 theorem composableSnd_app (T : (BigFppfOver C S hS)ᵒᵖ)
     (p : (Deformation.composableArrows U R s t).obj T) :
-    (composableSnd s t).app T p = p.val.2 := rfl
+    (composableSnd s t).app T p = p.1.2 := rfl
 
 /-- The first arrow of the restriction of a composable pair is the restriction of its first
 arrow. -/
 @[simp]
 theorem composableArrows_map_fst {T T' : (BigFppfOver C S hS)ᵒᵖ} (g : T ⟶ T')
     (p : (Deformation.composableArrows U R s t).obj T) :
-    (((Deformation.composableArrows U R s t).map g) p).val.1 = R.map g p.val.1 := rfl
+    (((Deformation.composableArrows U R s t).map g) p).1.1 = R.map g p.1.1 := rfl
 
 /-- The second arrow of the restriction of a composable pair is the restriction of its second
 arrow. -/
 @[simp]
 theorem composableArrows_map_snd {T T' : (BigFppfOver C S hS)ᵒᵖ} (g : T ⟶ T')
     (p : (Deformation.composableArrows U R s t).obj T) :
-    (((Deformation.composableArrows U R s t).map g) p).val.2 = R.map g p.val.2 := rfl
+    (((Deformation.composableArrows U R s t).map g) p).1.2 = R.map g p.1.2 := rfl
 
 /-- The two projections of the presheaf of composable pairs equalize source and target. -/
 theorem composableFst_comp_source :
     composableFst s t ≫ s = composableSnd s t ≫ t := by
   ext T p
-  exact p.property
+  exact p.2
 
 /-- The presheaf of composable pairs of arrows, with its two projections, is a fibre product of
 the source and target maps. Limits of set-valued presheaves are computed pointwise and a
@@ -303,11 +302,11 @@ theorem pullbackToComposable_comp_composableSnd :
 theorem composableToPullback_comp_pullbackToComposable :
     composableToPullback s t ≫ pullbackToComposable s t = 𝟙 _ := by
   refine PullbackCone.IsLimit.hom_ext (isLimitComposablePullbackCone s t) ?_ ?_
-  · change (composableToPullback s t ≫ pullbackToComposable s t) ≫ composableFst s t =
+  · show (composableToPullback s t ≫ pullbackToComposable s t) ≫ composableFst s t =
       𝟙 _ ≫ composableFst s t
     rw [Category.assoc, pullbackToComposable_comp_composableFst,
       composableToPullback_comp_pullbackFst, Category.id_comp]
-  · change (composableToPullback s t ≫ pullbackToComposable s t) ≫ composableSnd s t =
+  · show (composableToPullback s t ≫ pullbackToComposable s t) ≫ composableSnd s t =
       𝟙 _ ≫ composableSnd s t
     rw [Category.assoc, pullbackToComposable_comp_composableSnd,
       composableToPullback_comp_pullbackSnd, Category.id_comp]
@@ -336,7 +335,7 @@ the comparison to its first arrow. -/
 @[simp]
 theorem pullbackFst_app_composableToPullback (T : (BigFppfOver C S hS)ᵒᵖ)
     (p : (Deformation.composableArrows U R s t).obj T) :
-    (pullback.fst s t).app T ((composableToPullback s t).app T p) = p.val.1 :=
+    (pullback.fst s t).app T ((composableToPullback s t).app T p) = p.1.1 :=
   natTrans_app_congr (composableToPullback_comp_pullbackFst s t) T p
 
 /-- The second projection of the chosen fibre product sends the image of a composable pair under
@@ -344,7 +343,7 @@ the comparison to its second arrow. -/
 @[simp]
 theorem pullbackSnd_app_composableToPullback (T : (BigFppfOver C S hS)ᵒᵖ)
     (p : (Deformation.composableArrows U R s t).obj T) :
-    (pullback.snd s t).app T ((composableToPullback s t).app T p) = p.val.2 :=
+    (pullback.snd s t).app T ((composableToPullback s t).app T p) = p.1.2 :=
   natTrans_app_congr (composableToPullback_comp_pullbackSnd s t) T p
 
 /-- The morphism out of the chosen fibre product of the source and target maps determined by a

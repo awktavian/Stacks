@@ -104,7 +104,7 @@ which the sheaves of modules are indexed over it. -/
 theorem isIso_ringFsharpInverseImage_of_isEtale :
     IsIso (smallEtaleRingedToposHom B S hS f).ringFsharpInverseImage := by
   have := isIso_fSharpInverseImage_of_isEtale B S hS f hf
-  change IsIso ((sheafCompose (SmallEtale.topology B S hS X.obj)
+  show IsIso ((sheafCompose (SmallEtale.topology B S hS X.1)
     (forget₂ CommRingCat.{u} RingCat.{u})).map
       (smallEtaleRingedToposHom B S hS f).fSharpInverseImage)
   infer_instance
@@ -118,7 +118,7 @@ noncomputable def etaleStructureRingSheafIso :
         (smallEtaleRingedToposHom B S hS f).toToposHom
         (structureRingSheaf B S hS Y) ≅
       structureRingSheaf B S hS X :=
-  (sheafCompose (SmallEtale.topology B S hS X.obj)
+  (sheafCompose (SmallEtale.topology B S hS X.1)
     (forget₂ CommRingCat.{u} RingCat.{u})).mapIso (etaleStructureSheafIso B S hS f hf)
 
 /-- The forward map of the canonical isomorphism of structure sheaves of rings is the
@@ -133,7 +133,7 @@ spaces: the inverse image of modules of Stacks 03D2, with its scalar action read
 through the canonical isomorphism `f⁻¹𝒪_Y ≅ 𝒪_X`.  No extension of scalars occurs, which is
 what distinguishes it from the pullback of Stacks 03D6. -/
 noncomputable def etaleModuleInverseImage :
-    Modules.{u, u} B S hS Y.obj Y.property ⥤ Modules.{u, u} B S hS X.obj X.property :=
+    Modules.{u, u} B S hS Y.1 Y.2 ⥤ Modules.{u, u} B S hS X.1 X.2 :=
   inverseImageModules (smallEtaleRingedToposHom B S hS f).toToposHom
       (structureRingSheaf B S hS Y) ⋙
     SheafOfModules.restrictScalars (etaleStructureRingSheafIso B S hS f hf).inv
@@ -176,7 +176,7 @@ comparison, rather than merely asserting that the two functors are isomorphic: a
 twist of the natural isomorphism is excluded. -/
 @[stacks 03LV "canonical module comparison"]
 theorem modulePullbackIsoEtaleModuleInverseImage_unit_app
-    (G : Modules.{u, u} B S hS Y.obj Y.property) (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+    (G : Modules.{u, u} B S hS Y.1 Y.2) (U : (SmallEtale B S hS X.1)ᵒᵖ)
     (m : ((inverseImageModules (smallEtaleRingedToposHom B S hS f).toToposHom
       (structureRingSheaf B S hS Y)).obj G).val.obj U) :
     ((extendScalarsFSharpAdjunction B S hS f).unit.app
@@ -198,7 +198,7 @@ inverse image of modules of Stacks 04JC, restriction of scalars along an isomorp
 equivalence. -/
 @[stacks 03LV "exactness"]
 theorem modulePullback_exact :
-    exactFunctor (Modules.{u, u} B S hS Y.obj Y.property) (Modules.{u, u} B S hS X.obj X.property)
+    exactFunctor (Modules.{u, u} B S hS Y.1 Y.2) (Modules.{u, u} B S hS X.1 X.2)
       (modulePullback B S hS f) := by
   have : (SheafOfModules.restrictScalars
       (etaleStructureRingSheafIso B S hS f hf).inv).IsEquivalence :=

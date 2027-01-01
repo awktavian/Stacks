@@ -74,10 +74,8 @@ formal algebraic spaces by Stacks 0AIF. They are carried in exactly the place an
 the reason that the converse implication
 `AlgebraicGeometry.FormalSpace.isRepresentableByAlgebraicSpacesULift_formalSpectrumMap_of_isTaut`
 carries `hE`, which is the second of them; the source states Stacks 0AN5 over an arbitrary
-scheme `S` and with no condition on the site, so this implication is not registered under the
-tag, which is recorded at
-`AlgebraicGeometry.FormalSpace.formalSpectrumMap_tfae_of_isAffineFormalAlgebraicSpace`. No
-separatedness hypothesis on `Spf A` is needed: the affine-test-scheme
+scheme `S` and with no condition on the site, so the tag attached here names the implication and
+the two conditions. No separatedness hypothesis on `Spf A` is needed: the affine-test-scheme
 case of Stacks 0AKN holds with none, by
 `AlgebraicGeometry.FormalSpace.relative_isAffineHom_of_isAffine_source`.
 
@@ -137,19 +135,19 @@ theorem isTaut_of_isRepresentableByAlgebraicSpacesULift_formalSpectrumMap_of_isA
     intro I hI
     have hTaff : IsAffine ((BigFppfOver.toScheme B S hS).obj
         ((BigAffineFppf.inclusion B S hS).obj (D.stage ⟨I, hI⟩))) := by
-      change IsAffine ((BigAffineFppf.toScheme B S hS).obj (D.stage ⟨I, hI⟩))
+      show IsAffine ((BigAffineFppf.toScheme B S hS).obj (D.stage ⟨I, hI⟩))
       exact (D.stage ⟨I, hI⟩).property
     obtain ⟨W, q, p, -, -, hpb⟩ := exists_isAffineHom_isPullback_of_isRepresentable'
       B S hS (formalSpectrumMap hA f) hEaff hDaff hrep
       ((BigAffineFppf.inclusion B S hS).obj (D.stage ⟨I, hI⟩)) hTaff
       (formalSpectrumInclusion D ⟨I, hI⟩)
     exact isWeakIdealOfDefinition_closure_map_of_isPullback B S hS hA hC D E f ⟨I, hI⟩ W q p hpb
-  rw [RingHom.isTaut_iff_hasBasis_isWeakIdealOfDefinition f.toRingHom f.continuous hA]
+  rw [RingHom.isTaut_iff_hasBasis_isWeakIdealOfDefinition f.toRingHom f.continuous hA hC]
   refine ⟨hwid, (TopologicalRing.hasBasis_nhds_zero_isWeakIdealOfDefinition hC).to_hasBasis
     ?_ ?_⟩
   · intro L hL
     obtain ⟨I, hIL⟩ := exists_isWeakIdealOfDefinition_map_le B S hS hA D E f ⟨L, hL⟩
-    exact ⟨(I : Ideal A), I.property,
+    exact ⟨(I : Ideal A), I.2,
       closure_minimal hIL (L.toAddSubgroup.isClosed_of_isOpen hL.1)⟩
   · intro I hI
     exact ⟨Ideal.closure (I.map f.toRingHom), hwid I hI, subset_rfl⟩

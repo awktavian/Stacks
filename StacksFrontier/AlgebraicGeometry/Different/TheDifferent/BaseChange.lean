@@ -90,7 +90,7 @@ open RingedSpaceModuleAdjunction
 open scoped AlgebraicGeometry TensorProduct
 
 attribute [local implicit_reducible] SheafOfModules.unit PresheafOfModules.unit
-  PresheafOfModules.presheaf structureSheafRing Scheme.Modules
+  PresheafOfModules.presheaf TopCat.Sheaf structureSheafRing Scheme.Modules
 
 universe u
 
@@ -150,7 +150,7 @@ theorem cokerSpanIdeal_traceElement_baseChange (F : FiniteOpenFactorization.{u, 
   refine (cokerSpanIdeal_congr (LinearEquiv.ofBijective
     (dualizingModule.baseChangeLinearMap F A₁)
     (dualizingModule.baseChangeLinearMap_bijective F A₁)) ?_).symm
-  change dualizingModule.baseChangeLinearMap F A₁
+  show dualizingModule.baseChangeLinearMap F A₁
     (1 ⊗ₜ[B] dualizingModule.traceElement F) = _
   rw [dualizingModule.baseChangeLinearMap_one_tmul]
   exact eq_traceElement_of_isTraceElement (FiniteOpenFactorization.baseChange F A₁)
@@ -275,33 +275,31 @@ open Stacks.AlgebraicGeometry.QuasicoherentBaseChange
 affine open `U = Spec A` of the base is `Ann_B(ω_{B/A} / B τ_{B/A})`. -/
 theorem different_sections_eq_cokerSpanIdeal (ω : RelativeDualizingModuleData f)
     (τ : RelativeTraceSection ω) (U : X.affineOpens) (V : Y.affineOpens)
-    (hVU : V.val ≤ f ⁻¹ᵁ U.val) :
-    letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U V hVU).hom.toAlgebra
-    letI : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
-    letI : IsNoetherianRing Γ(Y, V.val) := IsLocallyNoetherian.component_noetherian V
-    letI : Module.Flat Γ(X, U.val) Γ(Y, V.val) :=
-      RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.property V.property hVU)
-    letI : Algebra.QuasiFinite Γ(X, U.val) Γ(Y, V.val) :=
-      RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.property
-          V.property hVU)
-    ∀ F : FiniteOpenFactorization.{u, u, u} Γ(X, U.val) Γ(Y, V.val),
-      (show Ideal Γ(Y, V.val) from (different ω τ).toSubmodule.obj (op V.val)) =
-        cokerSpanIdeal Γ(Y, V.val) (dualizingModule.traceElement F) := by
-  let : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U V hVU).hom.toAlgebra
-  let : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
-  let : IsNoetherianRing Γ(Y, V.val) := IsLocallyNoetherian.component_noetherian V
-  let : Module.Flat Γ(X, U.val) Γ(Y, V.val) :=
-    RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.property V.property hVU)
-  let : Algebra.QuasiFinite Γ(X, U.val) Γ(Y, V.val) :=
-    RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.property
-        V.property hVU)
+    (hVU : V.1 ≤ f ⁻¹ᵁ U.1) :
+    letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U V hVU).hom.toAlgebra
+    letI : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
+    letI : IsNoetherianRing Γ(Y, V.1) := IsLocallyNoetherian.component_noetherian V
+    letI : Module.Flat Γ(X, U.1) Γ(Y, V.1) :=
+      RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.2 V.2 hVU)
+    letI : Algebra.QuasiFinite Γ(X, U.1) Γ(Y, V.1) :=
+      RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.2 V.2 hVU)
+    ∀ F : FiniteOpenFactorization.{u, u, u} Γ(X, U.1) Γ(Y, V.1),
+      (show Ideal Γ(Y, V.1) from (different ω τ).toSubmodule.obj (op V.1)) =
+        cokerSpanIdeal Γ(Y, V.1) (dualizingModule.traceElement F) := by
+  let : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U V hVU).hom.toAlgebra
+  let : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
+  let : IsNoetherianRing Γ(Y, V.1) := IsLocallyNoetherian.component_noetherian V
+  let : Module.Flat Γ(X, U.1) Γ(Y, V.1) :=
+    RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.2 V.2 hVU)
+  let : Algebra.QuasiFinite Γ(X, U.1) Γ(Y, V.1) :=
+    RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.2 V.2 hVU)
   intro F
-  let := moduleOfLE ω.sheaf (show V.val ≤ ⊤ from le_top)
-  have hsect : ω.localEquiv U V hVU F ((traceHom ω τ).app V.val (1 : Γ(Y, V.val))) =
+  let := moduleOfLE ω.sheaf (show V.1 ≤ ⊤ from le_top)
+  have hsect : ω.localEquiv U V hVU F ((traceHom ω τ).app V.1 (1 : Γ(Y, V.1))) =
       dualizingModule.traceElement F := by
-    have happ : (traceHom ω τ).app V.val (1 : Γ(Y, V.val)) =
-        restrictₗ ω.sheaf (show V.val ≤ ⊤ from le_top) τ.sect :=
-      traceMorphism_app_one ω τ V.val
+    have happ : (traceHom ω τ).app V.1 (1 : Γ(Y, V.1)) =
+        restrictₗ ω.sheaf (show V.1 ≤ ⊤ from le_top) τ.sect :=
+      traceMorphism_app_one ω τ V.1
     rw [happ]
     exact eq_traceElement_of_isTraceElement F (τ.isTraceElement_localEquiv U V hVU F)
   rw [different_sections_eq_annihilator ω τ V, ← (cokernelSectionsEquiv ω τ V).annihilator_eq]
@@ -322,7 +320,7 @@ def differentIdealSheaf (ω : RelativeDualizingModuleData f) (τ : RelativeTrace
 theorem differentIdealSheaf_ideal (ω : RelativeDualizingModuleData f)
     (τ : RelativeTraceSection ω) (V : Y.affineOpens) :
     (differentIdealSheaf ω τ).ideal V =
-      (show Ideal Γ(Y, V.val) from (different ω τ).toSubmodule.obj (op V.val)) := by
+      (show Ideal Γ(Y, V.1) from (different ω τ).toSubmodule.obj (op V.1)) := by
   have := isCoherent_traceCoker ω τ
   have hqf := Stacks.AlgebraicGeometry.CoherentTFAE.isQuasicoherent_isFiniteType_of_isCoherent
     (traceCoker ω τ)
@@ -334,18 +332,17 @@ theorem differentIdealSheaf_ideal (ω : RelativeDualizingModuleData f)
 /-- The ideals of the different on an affine chart, in algebraic terms. -/
 theorem differentIdealSheaf_ideal_eq_cokerSpanIdeal (ω : RelativeDualizingModuleData f)
     (τ : RelativeTraceSection ω) (U : X.affineOpens) (V : Y.affineOpens)
-    (hVU : V.val ≤ f ⁻¹ᵁ U.val) :
-    letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U V hVU).hom.toAlgebra
-    letI : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
-    letI : IsNoetherianRing Γ(Y, V.val) := IsLocallyNoetherian.component_noetherian V
-    letI : Module.Flat Γ(X, U.val) Γ(Y, V.val) :=
-      RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.property V.property hVU)
-    letI : Algebra.QuasiFinite Γ(X, U.val) Γ(Y, V.val) :=
-      RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.property
-          V.property hVU)
-    ∀ F : FiniteOpenFactorization.{u, u, u} Γ(X, U.val) Γ(Y, V.val),
+    (hVU : V.1 ≤ f ⁻¹ᵁ U.1) :
+    letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U V hVU).hom.toAlgebra
+    letI : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
+    letI : IsNoetherianRing Γ(Y, V.1) := IsLocallyNoetherian.component_noetherian V
+    letI : Module.Flat Γ(X, U.1) Γ(Y, V.1) :=
+      RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.2 V.2 hVU)
+    letI : Algebra.QuasiFinite Γ(X, U.1) Γ(Y, V.1) :=
+      RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.2 V.2 hVU)
+    ∀ F : FiniteOpenFactorization.{u, u, u} Γ(X, U.1) Γ(Y, V.1),
       (differentIdealSheaf ω τ).ideal V =
-        cokerSpanIdeal Γ(Y, V.val) (dualizingModule.traceElement F) := by
+        cokerSpanIdeal Γ(Y, V.1) (dualizingModule.traceElement F) := by
   intro F
   rw [differentIdealSheaf_ideal ω τ V]
   exact different_sections_eq_cokerSpanIdeal ω τ U V hVU F
@@ -373,14 +370,14 @@ theorem ker_eq_map_of_isPushout {A B C D : CommRingCat.{u}} {f : A ⟶ B} {g : A
   have hle : J ≤ RingHom.ker inr.hom := by
     rw [hJ, Ideal.map_le_iff_le_comap]
     intro a ha
-    change inr.hom (g.hom a) = 0
+    show inr.hom (g.hom a) = 0
     rw [show inr.hom (g.hom a) = inl.hom (f.hom a) from
       congrArg (fun b : A ⟶ D ↦ b.hom a) h.w.symm, show f.hom a = 0 from ha, map_zero]
   refine le_antisymm (fun c hc ↦ ?_) hle
   set q := Ideal.Quotient.mk J with hq
   set b : B →+* C ⧸ J := (RingHom.liftOfSurjective f.hom hf) ⟨q.comp g.hom, by
     intro a ha
-    change q (g.hom a) = 0
+    show q (g.hom a) = 0
     exact Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_map_of_mem _ ha)⟩ with hb
   have hbw : f ≫ CommRingCat.ofHom b = g ≫ CommRingCat.ofHom q := by
     refine CommRingCat.hom_ext ?_
@@ -391,53 +388,53 @@ theorem ker_eq_map_of_isPushout {A B C D : CommRingCat.{u}} {f : A ⟶ B} {g : A
   have hdc : d.hom (inr.hom c) = q c :=
     congrArg (fun a : C ⟶ CommRingCat.of (C ⧸ J) ↦ a.hom c) hd
   refine Ideal.Quotient.eq_zero_iff_mem.mp ?_
-  change q c = 0
+  show q c = 0
   rw [← hdc, show inr.hom c = 0 from hc, map_zero]
 
 /-- The ideals of the inverse image of an ideal sheaf on an affine chart of the source lying
 over an affine chart of the target: the extension of the ideal along the chart ring map. -/
 theorem ideal_comap_affine {X Y : Scheme.{u}} (I : Y.IdealSheafData) (p : X ⟶ Y)
-    (V : Y.affineOpens) (W : X.affineOpens) (hWV : W.val ≤ p ⁻¹ᵁ V.val) :
+    (V : Y.affineOpens) (W : X.affineOpens) (hWV : W.1 ≤ p ⁻¹ᵁ V.1) :
     (I.comap p).ideal W = Ideal.map (p.appLE V W hWV).hom (I.ideal V) := by
   set j := I.subschemeι with hj
-  have hW : pullback.fst p j ⁻¹ᵁ W.val =
-      pullback.snd p j ⁻¹ᵁ (j ⁻¹ᵁ V.val) ⊓ pullback.fst p j ⁻¹ᵁ W.val := by
+  have hW : pullback.fst p j ⁻¹ᵁ W.1 =
+      pullback.snd p j ⁻¹ᵁ (j ⁻¹ᵁ V.1) ⊓ pullback.fst p j ⁻¹ᵁ W.1 := by
     refine le_antisymm (le_inf (fun z hz ↦ ?_) le_rfl) inf_le_right
-    change j ((pullback.snd p j) z) ∈ V.val
+    show j ((pullback.snd p j) z) ∈ V.1
     rw [← show p ((pullback.fst p j) z) = j ((pullback.snd p j) z) from
       congrArg (fun a : pullback p j ⟶ Y ↦ a z) (pullback.condition (f := p) (g := j))]
     exact hWV hz
   have hpo := (isIso_pushoutSection_iff (IsPullback.of_hasPullback p j).flip hWV le_rfl hW).mp
     (isIso_pushoutSection_of_isAffineOpen (IsPullback.of_hasPullback p j).flip hWV le_rfl hW
-      V.property W.property (V.property.preimage j))
+      V.2 W.2 (V.2.preimage j))
   simp only [Scheme.Hom.appLE_eq_app] at hpo
-  have hk := ker_eq_map_of_isPushout hpo (j.app_surjective V.val V.property)
+  have hk := ker_eq_map_of_isPushout hpo (j.app_surjective V.1 V.2)
   rw [Scheme.IdealSheafData.comap, Scheme.Hom.ker_apply]
-  rwa [show RingHom.ker (j.app V.val).hom = I.ideal V by
+  rwa [show RingHom.ker (j.app V.1).hom = I.ideal V by
     rw [← Scheme.Hom.ker_apply, Scheme.IdealSheafData.ker_subschemeι]] at hk
 
 /-- Containment of ideal sheaves is local: it suffices to exhibit, around every point, one
 affine open on which the ideals are contained. -/
 theorem idealSheaf_le_of_affine_neighborhoods {Y : Scheme.{u}} {I J : Y.IdealSheafData}
-    (h : ∀ y : Y, ∃ V : Y.affineOpens, y ∈ V.val ∧ I.ideal V ≤ J.ideal V) : I ≤ J := by
+    (h : ∀ y : Y, ∃ V : Y.affineOpens, y ∈ V.1 ∧ I.ideal V ≤ J.ideal V) : I ≤ J := by
   choose V hy hV using h
   exact Scheme.IdealSheafData.le_of_iSup_eq_top V
     (top_le_iff.mp fun y _ ↦ Opens.mem_iSup.mpr ⟨y, hy y⟩) hV
 
 /-- Membership in the support of an ideal sheaf, tested on an affine chart. -/
 theorem mem_support_iff_primeIdealOf {Y : Scheme.{u}} (I : Y.IdealSheafData)
-    (V : Y.affineOpens) (y : Y) (hy : y ∈ V.val) :
+    (V : Y.affineOpens) (y : Y) (hy : y ∈ V.1) :
     y ∈ I.support ↔
-      V.property.primeIdealOf ⟨y, hy⟩ ∈ PrimeSpectrum.zeroLocus (I.ideal V : Set Γ(Y, V.val)) := by
-  rw [Scheme.IdealSheafData.mem_support_iff_of_mem hy, ← V.property.fromSpec_preimage_zeroLocus]
-  change y ∈ Y.zeroLocus (U := V.val) (I.ideal V : Set Γ(Y, V.val)) ↔
-    V.property.fromSpec (V.property.primeIdealOf ⟨y, hy⟩) ∈
-      Y.zeroLocus (U := V.val) (I.ideal V : Set Γ(Y, V.val))
-  rw [V.property.fromSpec_primeIdealOf]
+      V.2.primeIdealOf ⟨y, hy⟩ ∈ PrimeSpectrum.zeroLocus (I.ideal V : Set Γ(Y, V.1)) := by
+  rw [Scheme.IdealSheafData.mem_support_iff_of_mem hy, ← V.2.fromSpec_preimage_zeroLocus]
+  show y ∈ Y.zeroLocus (U := V.1) (I.ideal V : Set Γ(Y, V.1)) ↔
+    V.2.fromSpec (V.2.primeIdealOf ⟨y, hy⟩) ∈
+      Y.zeroLocus (U := V.1) (I.ideal V : Set Γ(Y, V.1))
+  rw [V.2.fromSpec_primeIdealOf]
 
 /-- Every point of a scheme lies in an affine open contained in a given open neighbourhood. -/
 theorem exists_affine_subset {Y : Scheme.{u}} (y : Y) (O : Y.Opens) (hy : y ∈ O) :
-    ∃ V : Y.affineOpens, y ∈ V.val ∧ V.val ≤ O := by
+    ∃ V : Y.affineOpens, y ∈ V.1 ∧ V.1 ≤ O := by
   obtain ⟨-, ⟨V, hV, rfl⟩, hyV, hVO⟩ :=
     Y.isBasis_affineOpens.exists_subset_of_mem_open hy O.isOpen
   exact ⟨⟨V, hV⟩, hyV, hVO⟩
@@ -448,22 +445,22 @@ other, and the affine open of the fibre product they cut out. -/
 theorem exists_affine_pullback_chart {X X' Y : Scheme.{u}} (f : Y ⟶ X) (g : X' ⟶ X)
     (z : (pullback f g : Scheme.{u})) :
     ∃ (U : X.affineOpens) (V : Y.affineOpens) (U' : X'.affineOpens)
-      (_ : V.val ≤ f ⁻¹ᵁ U.val) (_ : U'.val ≤ g ⁻¹ᵁ U.val) (W : (pullback f g).affineOpens),
-      W.val = pullback.fst f g ⁻¹ᵁ V.val ⊓ pullback.snd f g ⁻¹ᵁ U'.val ∧ z ∈ W.val := by
+      (_ : V.1 ≤ f ⁻¹ᵁ U.1) (_ : U'.1 ≤ g ⁻¹ᵁ U.1) (W : (pullback f g).affineOpens),
+      W.1 = pullback.fst f g ⁻¹ᵁ V.1 ⊓ pullback.snd f g ⁻¹ᵁ U'.1 ∧ z ∈ W.1 := by
   obtain ⟨U, hzU, -⟩ := exists_affine_subset (f ((pullback.fst f g) z)) ⊤ trivial
-  obtain ⟨V, hzV, hV⟩ := exists_affine_subset ((pullback.fst f g) z) (f ⁻¹ᵁ U.val) hzU
-  have hzU' : (pullback.snd f g) z ∈ g ⁻¹ᵁ U.val := by
-    change g ((pullback.snd f g) z) ∈ U.val
+  obtain ⟨V, hzV, hV⟩ := exists_affine_subset ((pullback.fst f g) z) (f ⁻¹ᵁ U.1) hzU
+  have hzU' : (pullback.snd f g) z ∈ g ⁻¹ᵁ U.1 := by
+    show g ((pullback.snd f g) z) ∈ U.1
     rw [← show f ((pullback.fst f g) z) = g ((pullback.snd f g) z) from
       congrArg (fun a : pullback f g ⟶ X ↦ a z) (pullback.condition (f := f) (g := g))]
     exact hzU
-  obtain ⟨U', hzU'mem, hU'⟩ := exists_affine_subset ((pullback.snd f g) z) (g ⁻¹ᵁ U.val) hzU'
-  have : IsAffine U.val.toScheme := U.property
-  have : IsAffine V.val.toScheme := V.property
-  have : IsAffine U'.val.toScheme := U'.property
-  have hO : IsAffineOpen (pullback.fst f g ⁻¹ᵁ V.val ⊓ pullback.snd f g ⁻¹ᵁ U'.val) :=
+  obtain ⟨U', hzU'mem, hU'⟩ := exists_affine_subset ((pullback.snd f g) z) (g ⁻¹ᵁ U.1) hzU'
+  have : IsAffine U.1.toScheme := U.2
+  have : IsAffine V.1.toScheme := V.2
+  have : IsAffine U'.1.toScheme := U'.2
+  have hO : IsAffineOpen (pullback.fst f g ⁻¹ᵁ V.1 ⊓ pullback.snd f g ⁻¹ᵁ U'.1) :=
     IsAffine.of_isIso (Scheme.Hom.isPullback_resLE (IsPullback.of_hasPullback f g) hU' hV
-      (show pullback.fst f g ⁻¹ᵁ V.val ⊓ pullback.snd f g ⁻¹ᵁ U'.val = _ from rfl)).isoPullback.hom
+      (show pullback.fst f g ⁻¹ᵁ V.1 ⊓ pullback.snd f g ⁻¹ᵁ U'.1 = _ from rfl)).isoPullback.hom
   exact ⟨U, V, U', hV, hU', ⟨_, hO⟩, rfl, ⟨hzV, hzU'mem⟩⟩
 
 end Gluing
@@ -483,66 +480,65 @@ theorem differentIdealSheaf_ideal_pullback_chart (ω : RelativeDualizingModuleDa
     (ω' : RelativeDualizingModuleData (pullback.snd f g))
     (τ' : RelativeTraceSection ω')
     (U : X.affineOpens) (V : Y.affineOpens) (U' : X'.affineOpens)
-    (hV : V.val ≤ f ⁻¹ᵁ U.val) (hU' : U'.val ≤ g ⁻¹ᵁ U.val) (W : (pullback f g).affineOpens)
-    (hW : W.val = pullback.fst f g ⁻¹ᵁ V.val ⊓ pullback.snd f g ⁻¹ᵁ U'.val) :
+    (hV : V.1 ≤ f ⁻¹ᵁ U.1) (hU' : U'.1 ≤ g ⁻¹ᵁ U.1) (W : (pullback f g).affineOpens)
+    (hW : W.1 = pullback.fst f g ⁻¹ᵁ V.1 ⊓ pullback.snd f g ⁻¹ᵁ U'.1) :
     Ideal.map ((pullback.fst f g).appLE V W (hW.le.trans inf_le_left)).hom
         ((differentIdealSheaf ω τ).ideal V) ≤
         (differentIdealSheaf ω' τ').ideal W ∧
       PrimeSpectrum.zeroLocus
-          ((differentIdealSheaf ω' τ').ideal W : Set Γ(pullback f g, W.val)) =
+          ((differentIdealSheaf ω' τ').ideal W : Set Γ(pullback f g, W.1)) =
         PrimeSpectrum.comap ((pullback.fst f g).appLE V W (hW.le.trans inf_le_left)).hom ⁻¹'
-          PrimeSpectrum.zeroLocus ((differentIdealSheaf ω τ).ideal V : Set Γ(Y, V.val)) ∧
-      ((Flat g ∨ Module.Invertible Γ(Y, V.val) Γ(ω.sheaf, V.val)) →
+          PrimeSpectrum.zeroLocus ((differentIdealSheaf ω τ).ideal V : Set Γ(Y, V.1)) ∧
+      ((Flat g ∨ Module.Invertible Γ(Y, V.1) Γ(ω.sheaf, V.1)) →
         Ideal.map ((pullback.fst f g).appLE V W (hW.le.trans inf_le_left)).hom
             ((differentIdealSheaf ω τ).ideal V) =
           (differentIdealSheaf ω' τ').ideal W) := by
-  let : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U V hV).hom.toAlgebra
-  let : Algebra Γ(X, U.val) Γ(X', U'.val) := (g.appLE U U' hU').hom.toAlgebra
-  let : Algebra Γ(Y, V.val) Γ(pullback f g, W.val) :=
+  let : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U V hV).hom.toAlgebra
+  let : Algebra Γ(X, U.1) Γ(X', U'.1) := (g.appLE U U' hU').hom.toAlgebra
+  let : Algebra Γ(Y, V.1) Γ(pullback f g, W.1) :=
     ((pullback.fst f g).appLE V W (hW.le.trans inf_le_left)).hom.toAlgebra
-  let : Algebra Γ(X', U'.val) Γ(pullback f g, W.val) :=
+  let : Algebra Γ(X', U'.1) Γ(pullback f g, W.1) :=
     ((pullback.snd f g).appLE U' W (hW.le.trans inf_le_right)).hom.toAlgebra
-  let : Algebra Γ(X, U.val) Γ(pullback f g, W.val) :=
-    ((algebraMap Γ(Y, V.val) Γ(pullback f g, W.val)).comp
-      (algebraMap Γ(X, U.val) Γ(Y, V.val))).toAlgebra
-  have : IsScalarTower Γ(X, U.val) Γ(Y, V.val) Γ(pullback f g, W.val) :=
+  let : Algebra Γ(X, U.1) Γ(pullback f g, W.1) :=
+    ((algebraMap Γ(Y, V.1) Γ(pullback f g, W.1)).comp
+      (algebraMap Γ(X, U.1) Γ(Y, V.1))).toAlgebra
+  have : IsScalarTower Γ(X, U.1) Γ(Y, V.1) Γ(pullback f g, W.1) :=
     IsScalarTower.of_algebraMap_eq' rfl
   have hpo := (isIso_pushoutSection_iff (IsPullback.of_hasPullback f g) hU' hV hW).mp
     (isIso_pushoutSection_of_isAffineOpen (IsPullback.of_hasPullback f g) hU' hV hW
-      U.property U'.property V.property)
-  have : IsScalarTower Γ(X, U.val) Γ(X', U'.val) Γ(pullback f g, W.val) :=
+      U.2 U'.2 V.2)
+  have : IsScalarTower Γ(X, U.1) Γ(X', U'.1) Γ(pullback f g, W.1) :=
     IsScalarTower.of_algebraMap_eq' (congrArg CommRingCat.Hom.hom hpo.w)
-  have : Algebra.IsPushout Γ(X, U.val) Γ(X', U'.val) Γ(Y, V.val) Γ(pullback f g, W.val) :=
+  have : Algebra.IsPushout Γ(X, U.1) Γ(X', U'.1) Γ(Y, V.1) Γ(pullback f g, W.1) :=
     CommRingCat.isPushout_iff_isPushout.mp hpo.flip
-  have : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
-  have : IsNoetherianRing Γ(Y, V.val) := IsLocallyNoetherian.component_noetherian V
-  have : IsNoetherianRing Γ(X', U'.val) := IsLocallyNoetherian.component_noetherian U'
-  have : IsNoetherianRing Γ(pullback f g, W.val) :=
+  have : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
+  have : IsNoetherianRing Γ(Y, V.1) := IsLocallyNoetherian.component_noetherian V
+  have : IsNoetherianRing Γ(X', U'.1) := IsLocallyNoetherian.component_noetherian U'
+  have : IsNoetherianRing Γ(pullback f g, W.1) :=
     IsLocallyNoetherian.component_noetherian W
-  have : Module.Flat Γ(X, U.val) Γ(Y, V.val) :=
-    RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.property V.property hV)
-  have : Algebra.FiniteType Γ(X, U.val) Γ(Y, V.val) :=
-    RingHom.finiteType_algebraMap.mp (f.finiteType_appLE U.property V.property hV)
-  have : Algebra.QuasiFinite Γ(X, U.val) Γ(Y, V.val) :=
-    RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.property
-        V.property hV)
-  have : Module.Flat Γ(X', U'.val) Γ(pullback f g, W.val) :=
+  have : Module.Flat Γ(X, U.1) Γ(Y, V.1) :=
+    RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.2 V.2 hV)
+  have : Algebra.FiniteType Γ(X, U.1) Γ(Y, V.1) :=
+    RingHom.finiteType_algebraMap.mp (f.finiteType_appLE U.2 V.2 hV)
+  have : Algebra.QuasiFinite Γ(X, U.1) Γ(Y, V.1) :=
+    RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.2 V.2 hV)
+  have : Module.Flat Γ(X', U'.1) Γ(pullback f g, W.1) :=
     RingHom.flat_algebraMap_iff.mp
-      ((pullback.snd f g).flat_appLE U'.property W.property (hW.le.trans inf_le_right))
-  have : Algebra.QuasiFinite Γ(X', U'.val) Γ(pullback f g, W.val) :=
+      ((pullback.snd f g).flat_appLE U'.2 W.2 (hW.le.trans inf_le_right))
+  have : Algebra.QuasiFinite Γ(X', U'.1) Γ(pullback f g, W.1) :=
     RingHom.quasiFinite_algebraMap.mp
-      (LocallyQuasiFinite.quasiFinite_appLE U'.property W.property (hW.le.trans inf_le_right))
+      (LocallyQuasiFinite.quasiFinite_appLE U'.2 W.2 (hW.le.trans inf_le_right))
   obtain ⟨F⟩ := ω.factorization U V hV
   obtain ⟨G⟩ := ω'.factorization U' W (hW.le.trans inf_le_right)
   have h := cokerSpanIdeal_traceElement_pushout
-    (Algebra.IsPushout.equiv Γ(X, U.val) Γ(X', U'.val) Γ(Y, V.val) Γ(pullback f g, W.val))
-    (algebraMap Γ(Y, V.val) Γ(pullback f g, W.val))
+    (Algebra.IsPushout.equiv Γ(X, U.1) Γ(X', U'.1) Γ(Y, V.1) Γ(pullback f g, W.1))
+    (algebraMap Γ(Y, V.1) Γ(pullback f g, W.1))
     (fun b ↦ by simp [Algebra.IsPushout.equiv_tmul]) F G
   rw [differentIdealSheaf_ideal_eq_cokerSpanIdeal ω τ U V hV F,
     differentIdealSheaf_ideal_eq_cokerSpanIdeal ω' τ' U' W (hW.le.trans inf_le_right) G]
   refine ⟨h.1, h.2.1, fun hyp ↦ h.2.2 ?_⟩
   rcases hyp with hyp | hyp
-  · exact Or.inl (RingHom.flat_algebraMap_iff.mp (g.flat_appLE U.property U'.property hU'))
+  · exact Or.inl (RingHom.flat_algebraMap_iff.mp (g.flat_appLE U.2 U'.2 hU'))
   · exact Or.inr (Module.Invertible.congr (ω.localEquiv U V hV F))
 
 /-- **[Stacks, Tag 0BW7], the closed immersion.** The inverse image of the different of `f` is
@@ -566,7 +562,7 @@ theorem differentIdealSheaf_support_comap (ω : RelativeDualizingModuleData f)
       ((differentIdealSheaf ω τ).comap (pullback.fst f g)).support := by
   ext z
   obtain ⟨U, V, U', hV, hU', W, hW, hz⟩ := exists_affine_pullback_chart f g z
-  change z ∈ (differentIdealSheaf ω' τ').support ↔
+  show z ∈ (differentIdealSheaf ω' τ').support ↔
     z ∈ ((differentIdealSheaf ω τ).comap (pullback.fst f g)).support
   rw [mem_support_iff_primeIdealOf _ W z hz, mem_support_iff_primeIdealOf _ W z hz,
     ideal_comap_affine _ _ V W (hW.le.trans inf_le_left),
@@ -578,7 +574,7 @@ of the base change is contained in the inverse image of the different of `f`. -/
 private theorem differentIdealSheaf_le_comap_of_flat_or_invertible
     (ω : RelativeDualizingModuleData f) (τ : RelativeTraceSection ω)
     (ω' : RelativeDualizingModuleData (pullback.snd f g)) (τ' : RelativeTraceSection ω')
-    (h : ∀ V : Y.affineOpens, Flat g ∨ Module.Invertible Γ(Y, V.val) Γ(ω.sheaf, V.val)) :
+    (h : ∀ V : Y.affineOpens, Flat g ∨ Module.Invertible Γ(Y, V.1) Γ(ω.sheaf, V.1)) :
     differentIdealSheaf ω' τ' ≤ (differentIdealSheaf ω τ).comap (pullback.fst f g) := by
   refine idealSheaf_le_of_affine_neighborhoods fun z ↦ ?_
   obtain ⟨U, V, U', hV, hU', W, hW, hz⟩ := exists_affine_pullback_chart f g z
@@ -601,7 +597,7 @@ image of the different of `f` is the different of the base change, for an arbitr
 theorem differentIdealSheaf_comap_eq_of_invertible (ω : RelativeDualizingModuleData f)
     (τ : RelativeTraceSection ω) (ω' : RelativeDualizingModuleData (pullback.snd f g))
     (τ' : RelativeTraceSection ω')
-    (hinv : ∀ V : Y.affineOpens, Module.Invertible Γ(Y, V.val) Γ(ω.sheaf, V.val)) :
+    (hinv : ∀ V : Y.affineOpens, Module.Invertible Γ(Y, V.1) Γ(ω.sheaf, V.1)) :
     (differentIdealSheaf ω τ).comap (pullback.fst f g) = differentIdealSheaf ω' τ' := by
   exact le_antisymm (differentIdealSheaf_comap_le f g ω τ ω' τ')
     (differentIdealSheaf_le_comap_of_flat_or_invertible f g ω τ ω' τ' fun V ↦ Or.inr (hinv V))
@@ -638,7 +634,7 @@ theorem exists_bijectiveClosedImmersion_of_ker {Y Y' R R' : Scheme.{u}} (p : Y' 
   refine ⟨k, hk, inferInstance, (pullback.lift k i' hk).isClosedEmbedding.injective, fun z ↦ ?_⟩
   have hz : (pullback.snd i p) z ∈ (i'.ker.support : Set Y') := by
     rw [hsupp, Scheme.IdealSheafData.support_comap]
-    change p ((pullback.snd i p) z) ∈ i.ker.support
+    show p ((pullback.snd i p) z) ∈ i.ker.support
     rw [show p ((pullback.snd i p) z) = i ((pullback.fst i p) z) from
       congrArg (fun a : pullback i p ⟶ Y ↦ a z) (pullback.condition (f := i) (g := p)).symm]
     exact i.range_subset_ker_support (Set.mem_range_self _)
@@ -701,7 +697,7 @@ theorem isIso_different_baseChange_of_flat [Flat g]
 then `R' = R ×_Y Y'`, for an arbitrary `g`. -/
 @[stacks 0BW7 "equality for invertible dualizing module"]
 theorem isIso_different_baseChange_of_invertible
-    (hinv : ∀ V : Y.affineOpens, Module.Invertible Γ(Y, V.val) Γ(ω.sheaf, V.val))
+    (hinv : ∀ V : Y.affineOpens, Module.Invertible Γ(Y, V.1) Γ(ω.sheaf, V.1))
     (hi : i.ker = differentIdealSheaf ω τ) (hi' : i'.ker = differentIdealSheaf ω' τ')
     (k : R' ⟶ R) (hk : k ≫ i = i' ≫ pullback.fst f g) :
     IsIso (pullback.lift k i' hk) := by

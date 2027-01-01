@@ -72,12 +72,12 @@ theorem pullbackGlobalSections_pullbackGlobalSections (π : Y ⟶ X) (c : Z ⟶ 
   have key := fun {W : Y.Opens} (hW : W ≤ π ⁻¹ᵁ ⊤) =>
     Stacks.Chow.GenuineChern.unitSection_restrict c N hW (unitSection π M ⊤ x)
   rw [h1, key (π.preimage_mono le_top)]
-  change N'.val.map _ (unitSection c N ⊤ (N.val.map _ (unitSection π M ⊤ x))) = _
+  show N'.val.map _ (unitSection c N ⊤ (N.val.map _ (unitSection π M ⊤ x))) = _
   rw [show N.val.map (eqToHom (show (⊤ : Y.Opens) = π ⁻¹ᵁ ⊤ by simp)).op
       (unitSection π M ⊤ x) =
       N.val.map (homOfLE (show (⊤ : Y.Opens) ≤ π ⁻¹ᵁ ⊤ from le_top)).op
         (unitSection π M ⊤ x) from rfl, key le_top]
-  change N'.presheaf.map _ (N'.presheaf.map _ _) = N'.presheaf.map _ (N'.presheaf.map _ _)
+  show N'.presheaf.map _ (N'.presheaf.map _ _) = N'.presheaf.map _ (N'.presheaf.map _ _)
   rw [← ConcreteCategory.comp_apply, ← Functor.map_comp, ← ConcreteCategory.comp_apply,
     ← Functor.map_comp]
   rfl
@@ -176,29 +176,14 @@ end Chart
 variable {X : Scheme.{u}} (E : X.Modules)
   [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} E]
 
-/-- **The global section `τ(π^*f(x))` of `𝒪(1)` on the projective bundle of a finite locally
-free module `G`**: `tautologicalSectionOf`, with the quasi-coherence of the pieces of the
-symmetric algebra of `G` supplied by `Stacks.Chow.bundlePieces`. -/
-abbrev bundleTautologicalSectionOf (G : X.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} G] (M : X.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property M]
-    (f : M ⟶ G) (x : Γ(M, ⊤)) :
-    Γ(Stacks.ProjectiveBundleSplitting.tautologicalTwist G (Stacks.Chow.bundlePieces G), ⊤) :=
-  tautologicalSectionOf G (Stacks.Chow.bundlePieces G) M f x
-
 /-- **The section `s ∈ Γ(P, 𝒪_P(1))` of the projective completion attached to `(0, 1)`**: the
 global section `1` of `𝒪_X`, pulled back to `P`, mapped to `𝒪_P(1)` by `π^*𝒪_X ⟶ π^*(ℰ ⊕ 𝒪_X)`
-followed by the tautological map `π^*(ℰ ⊕ 𝒪_X) ⟶ 𝒪_P(1)`.
-
-It is stated through `bundleTautologicalSectionOf`, so that its value carries no proof: written
-with `Stacks.Chow.bundlePieces (completionModule E)`, the proof would be abstracted into an
-auxiliary theorem and the value would spell the twist differently from the declared type, which
-the kernel reconciles by evaluating the glued twist. -/
+followed by the tautological map `π^*(ℰ ⊕ 𝒪_X) ⟶ 𝒪_P(1)`. -/
 abbrev infinityTwistSection :
     Γ(Stacks.ProjectiveBundleSplitting.tautologicalTwist (completionModule E)
       (Stacks.Chow.bundlePieces (completionModule E)), ⊤) :=
-  bundleTautologicalSectionOf (completionModule E) (Stacks.Ample.unitModule X)
-    (completionInclusion E) (unitModuleOne X ⊤)
+  tautologicalSectionOf (completionModule E) (Stacks.Chow.bundlePieces (completionModule E))
+    (Stacks.Ample.unitModule X) (completionInclusion E) (unitModuleOne X ⊤)
 
 /-- The degree-one element `T` of `Γ(U, Sym(ℰ ⊕ 𝒪_X))`, written as the image of the restriction
 of the global section `1`. -/
@@ -230,18 +215,17 @@ theorem zeroScheme_infinityTwistSection_eq_ker :
   refine Stacks.Chow.GenuineChern.zeroScheme_eq_ker_map_of_charts
     (Stacks.Chow.GenuineChern.surjectiveOnAffineSections_bundle
       (completionProjection E))
-    (fun U : X.affineOpens => U.val) (fun U => U.property)
-    (AlgebraicGeometry.iSup_affineOpens_eq_top X)
-    (fun U => adjoin_grading_one_eq_top (completionModule E) U.val
-      (Stacks.Chow.bundlePieces (completionModule E)) U.property)
-    (fun U => ⟨infinitySection E U.val, infinitySection_mem E U.val⟩)
+    (fun U : X.affineOpens => U.1) (fun U => U.2) (AlgebraicGeometry.iSup_affineOpens_eq_top X)
+    (fun U => adjoin_grading_one_eq_top (completionModule E) U.1
+      (Stacks.Chow.bundlePieces (completionModule E)) U.2)
+    (fun U => ⟨infinitySection E U.1, infinitySection_mem E U.1⟩)
     (Stacks.ProjectiveBundleSplitting.tautologicalTwist (completionModule E)
       (Stacks.Chow.bundlePieces (completionModule E)))
-    (infinityTwistSection E) (fun U => ?_) (fun U => ker_sectionHom_eq_span E U.val U.property)
+    (infinityTwistSection E) (fun U => ?_) (fun U => ker_sectionHom_eq_span E U.1 U.2)
   exact comap_chart_zeroScheme_bundleSectionHom_app (completionModule E)
     (Stacks.Chow.bundlePieces (completionModule E)) (Stacks.Ample.unitModule X)
-    (completionInclusion E) (unitModuleOne X ⊤) U.val U.property
-    ⟨infinitySection E U.val, infinitySection_mem E U.val⟩ (infinitySection_eq_restrict E U.val)
+    (completionInclusion E) (unitModuleOne X ⊤) U.1 U.2
+    ⟨infinitySection E U.1, infinitySection_mem E U.1⟩ (infinitySection_eq_restrict E U.1)
 
 /-- The zero scheme of `s`, in the spelling of the relative `Proj`, is an effective Cartier
 divisor. -/
@@ -255,16 +239,15 @@ theorem isEffectiveCartierDivisor_zeroScheme_infinityTwistSection :
   let := Stacks.Chow.GenuineChern.isInvertible_tautologicalTwist' (completionModule E)
     (Stacks.Chow.bundlePieces (completionModule E))
   exact Stacks.Chow.GenuineChern.isEffectiveCartierDivisor_zeroScheme_of_charts
-    (fun U : X.affineOpens => U.val) (fun U => U.property)
-    (AlgebraicGeometry.iSup_affineOpens_eq_top X)
-    (fun U => adjoin_grading_one_eq_top (completionModule E) U.val
-      (Stacks.Chow.bundlePieces (completionModule E)) U.property)
-    (fun U => ⟨infinitySection E U.val, infinitySection_mem E U.val⟩) _ _
+    (fun U : X.affineOpens => U.1) (fun U => U.2) (AlgebraicGeometry.iSup_affineOpens_eq_top X)
+    (fun U => adjoin_grading_one_eq_top (completionModule E) U.1
+      (Stacks.Chow.bundlePieces (completionModule E)) U.2)
+    (fun U => ⟨infinitySection E U.1, infinitySection_mem E U.1⟩) _ _
     (fun U => comap_chart_zeroScheme_bundleSectionHom_app (completionModule E)
       (Stacks.Chow.bundlePieces (completionModule E)) (Stacks.Ample.unitModule X)
-      (completionInclusion E) (unitModuleOne X ⊤) U.val U.property
-      ⟨infinitySection E U.val, infinitySection_mem E U.val⟩ (infinitySection_eq_restrict E U.val))
-    (fun U => isRegular_infinitySection E U.val U.property)
+      (completionInclusion E) (unitModuleOne X ⊤) U.1 U.2
+      ⟨infinitySection E U.1, infinitySection_mem E U.1⟩ (infinitySection_eq_restrict E U.1))
+    (fun U => isRegular_infinitySection E U.1 U.2)
 
 /-- **The divisor at infinity `D = Z(s)`**: the zero scheme of the section
 `s ∈ Γ(P, 𝒪_P(1))` attached to `(0, 1)`. -/

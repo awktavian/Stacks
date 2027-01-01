@@ -62,6 +62,8 @@ universe u v w t
 namespace Stacks.AlgebraicGeometry.ProjShiftedSections
 
 attribute [local instance] ProjectiveSpectrum.isPrime
+attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable {S : Type u} {M : Type v} {σ : Type w} {τ : Type t}
   [CommRing S] [AddCommGroup M] [Module S M]
@@ -96,16 +98,16 @@ theorem degreeNToGlobalSections_smul (n : ℤ) (a : 𝒮 0) (m : 𝒨 n) (am : �
   refine (associatedModuleSheafSectionsEquiv 𝒮 (shiftedGrading 𝒨 n) ⊤).injective ?_
   refine Subtype.ext (funext fun x => ?_)
   have happly : ∀ y : 𝒨 n, ((associatedModuleSheafSectionsEquiv 𝒮 (shiftedGrading 𝒨 n) ⊤)
-      (degreeNToGlobalSections 𝒮 𝒨 n y)).val x =
-      LocalizedModule.mk (y : M) (1 : x.val.asHomogeneousIdeal.toIdeal.primeCompl) :=
-    fun y => degreeNToGlobalSections_apply 𝒮 𝒨 n y x.val
-  have hscalar : HomogeneousLocalization.val ((pullbackDegreeZero 𝒮 a).val x) =
-      algebraMap S (Localization x.val.asHomogeneousIdeal.toIdeal.primeCompl) (a : S) :=
-    Stacks.AlgebraicGeometry.ProjEulerSequence.toSpecZero_appTop_val 𝒮 a x.val
+      (degreeNToGlobalSections 𝒮 𝒨 n y)).1 x =
+      LocalizedModule.mk (y : M) (1 : x.1.asHomogeneousIdeal.toIdeal.primeCompl) :=
+    fun y => degreeNToGlobalSections_apply 𝒮 𝒨 n y x.1
+  have hscalar : HomogeneousLocalization.val ((pullbackDegreeZero 𝒮 a).1 x) =
+      algebraMap S (Localization x.1.asHomogeneousIdeal.toIdeal.primeCompl) (a : S) :=
+    Stacks.AlgebraicGeometry.ProjEulerSequence.toSpecZero_appTop_val 𝒮 a x.1
   rw [happly am, ham]
-  change _ = HomogeneousLocalization.val ((pullbackDegreeZero 𝒮 a).val x) •
+  show _ = HomogeneousLocalization.val ((pullbackDegreeZero 𝒮 a).1 x) •
     ((associatedModuleSheafSectionsEquiv 𝒮 (shiftedGrading 𝒨 n) ⊤)
-      (degreeNToGlobalSections 𝒮 𝒨 n m)).val x
+      (degreeNToGlobalSections 𝒮 𝒨 n m)).1 x
   rw [happly m, hscalar, algebraMap_smul, LocalizedModule.smul'_mk]
 
 end Stacks.AlgebraicGeometry.ProjShiftedSections

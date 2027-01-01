@@ -25,14 +25,6 @@ respectively trivial and the corresponding properties of `P` and `α`.
 * `AlgebraicGeometry.Space.approximationHolds_of_eds`: the statement of Stacks 08HL.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.etaleModuleLowerShriek_additive
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_etaleModuleLowerShriek
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -41,24 +33,18 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
+attribute [local instance 5000] SheafOfModules.instAbelian
+
 attribute [local instance 10000] HasDerivedCategory.standard
 
 attribute [local instance] etaleModulePullback_additive
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-private instance (priority := high) hasPullback_presheaf_ApproximationQcqsSquare
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
+  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
 
 /-- The two composites `U ×_W V ⟶ W` of an elementary distinguished square agree on points. -/
 theorem pointsMap_edsSnd_edsEtaleHom :
@@ -68,11 +54,10 @@ theorem pointsMap_edsSnd_edsEtaleHom :
     (g := (edsEtaleHom B S hS hsq).hom)).symm
 
 /-- **An object of `D(𝒪_V)` supported over `|W| \ |U|` restricts to zero on `U ×_W V`.** -/
-theorem isZero_restrictInter_of_cohomologySupportedOn (T : Set (points B S hS W.obj))
+theorem isZero_restrictInter_of_cohomologySupportedOn (T : Set (points B S hS W.1))
     (hT : T ⊆ (Set.range (pointsMap B S hS Uo.toFunctor Uo.ι))ᶜ)
-    (P : DerivedCategory
-        (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property))
-    (hP : CohomologySupportedOn B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property
+    (P : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2))
+    (hP : CohomologySupportedOn B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2
       (pointsMap B S hS V fV ⁻¹' T) P) :
     IsZero ((edsDerivedRestrictSnd B S hS hsq).obj P) := by
   rw [DerivedCategory.isZero_iff_forall_isZero_homology]
@@ -89,10 +74,10 @@ theorem isZero_restrictInter_of_cohomologySupportedOn (T : Set (points B S hS W.
     (congrFun (pointsMap_comp B S hS _ _ _) x).symm⟩
 
 /-- A cohomology sheaf of `E` supported over `|W| \ |U|` restricts to zero on `U`. -/
-theorem isZero_restrictOpen_of_supportOfSheaf_subset (T : Set (points B S hS W.obj))
+theorem isZero_restrictOpen_of_supportOfSheaf_subset (T : Set (points B S hS W.1))
     (hT : T ⊆ (Set.range (pointsMap B S hS Uo.toFunctor Uo.ι))ᶜ)
-    (F : Modules.{u, u} B S hS W.obj W.property)
-    (hF : supportOfSheaf B S hS W.obj ((SheafOfModules.toSheaf _).obj F) ⊆ T) :
+    (F : Modules.{u, u} B S hS W.1 W.2)
+    (hF : supportOfSheaf B S hS W.1 ((SheafOfModules.toSheaf _).obj F) ⊆ T) :
     IsZero ((etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
       (isEtale_edsOpenHom B S hS hsq)).obj F) := by
   refine isZero_of_supportOfSheaf_eq_empty B S hS (edsOpen B S hS hsq) _ ?_
@@ -103,17 +88,16 @@ theorem isZero_restrictOpen_of_supportOfSheaf_subset (T : Set (points B S hS W.o
 spaces, `T ⊆ |W| \ |U|` and `(T, E, m)` a triple as in Stacks 08HI. If approximation holds for
 `(j⁻¹T, E|_V, m)` and the sheaves `Hⁱ(E)` are supported on `T` for every `i ≥ m`, then
 approximation holds for `(T, E, m)`. -/
-theorem approximationHolds_of_eds (T : Set (points B S hS W.obj))
+theorem approximationHolds_of_eds (T : Set (points B S hS W.1))
     (hT : T ⊆ (Set.range (pointsMap B S hS Uo.toFunctor Uo.ι))ᶜ)
-    (E : QuasicoherentDerivedCategory.{u, u} B S hS W.obj W.property) (m : ℤ)
-    (happ : ApproximationHolds B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property
+    (E : QuasicoherentDerivedCategory.{u, u} B S hS W.1 W.2) (m : ℤ)
+    (happ : ApproximationHolds B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2
       (pointsMap B S hS V fV ⁻¹' T)
       ((quasicoherentDerivedEtalePullback B S hS (edsEtaleHom B S hS hsq)
         (isEtale_edsEtaleHom B S hS hsq)).obj E) m)
-    (hsupp : ∀ i : ℤ, m ≤ i → supportOfSheaf B S hS W.obj ((SheafOfModules.toSheaf _).obj
-      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS W.obj W.property) i).obj
-          E.obj)) ⊆ T) :
-    ApproximationHolds B S hS W.obj W.property T E m := by
+    (hsupp : ∀ i : ℤ, m ≤ i → supportOfSheaf B S hS W.1 ((SheafOfModules.toSheaf _).obj
+      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS W.1 W.2) i).obj E.obj)) ⊆ T) :
+    ApproximationHolds B S hS W.1 W.2 T E m := by
   obtain ⟨P, hPperf, hPsupp, α, hαiso, hαepi⟩ := happ
   have hP0 := isZero_restrictInter_of_cohomologySupportedOn B S hS hsq T hT P hPsupp
   let LU := etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
@@ -171,8 +155,7 @@ theorem approximationHolds_of_eds (T : Set (points B S hS W.obj))
           (DerivedCategory.homologyFunctor _ i).mapIso eV.symm
       have key : ∀ {F G : Sheaf (SmallEtale.topology B S hS V) AddCommGrpCat.{u}} (e : F ≅ G),
           supportOfSheaf B S hS V F ⊆ supportOfSheaf B S hS V G := fun e =>
-        @supportOfSheaf_subset_of_mono B S hS V hsq.isAlgebraicSpace _ _ e.hom
-          (IsIso.mono_of_iso e.hom)
+        supportOfSheaf_subset_of_mono B S hS V hsq.isAlgebraicSpace e.hom
       exact (key ((SheafOfModules.toSheaf _).mapIso e)).trans (hPsupp i)
   · refine isIso_of_eds B S hS hsq _ ⟨0, (hQUi i).eq_of_src _ _, (hEU i hi.le).eq_of_src _ _⟩ ?_
     rw [hVmap i, Functor.map_comp]

@@ -97,7 +97,7 @@ theorem schemeSpaceMap_id_comp_elementSchemesOver_hom (A : SchemesOver Y) :
     (schemeSpaceFunctor B S hS).map (𝟙 A.left) ≫
         (elementSchemesOver Y A.left (schemesOverElement Y A)).hom = A.hom := by
   apply ObjectProperty.hom_ext
-  change yoneda.map (𝟙 A.left) ≫
+  show yoneda.map (𝟙 A.left) ≫
       yonedaEquiv.symm (yonedaEquiv (A.hom.hom : yoneda.obj A.left ⟶ Y.obj)) =
     (A.hom.hom : yoneda.obj A.left ⟶ Y.obj)
   rw [CategoryTheory.Functor.map_id, Category.id_comp]
@@ -118,16 +118,16 @@ def elementsToBaseObjects :
     (presheafOfCategories (Y.obj ⋙ typeToCat)).obj ⥤ BaseObjects Y where
   obj Z := ULiftHom.objUp (elementSchemesOver Y Z.base Z.fiber.as)
   map u := ULift.up (elementSchemesOverHom Y u.base (Discrete.eq_of_hom u.fiber))
-  map_id _ := ULift.ext (CostructuredArrow.hom_ext _ _ rfl)
-  map_comp _ _ := ULift.ext (CostructuredArrow.hom_ext _ _ rfl)
+  map_id _ := ULift.ext _ _ (CostructuredArrow.hom_ext _ _ rfl)
+  map_comp _ _ := ULift.ext _ _ (CostructuredArrow.hom_ext _ _ rfl)
 
 /-- An isomorphism of test schemes over `Y`, read in `𝒮_Y`, whose hom-sets are raised. -/
 def baseObjectsIsoUp {A A' : SchemesOver Y} (e : A ≅ A') :
     (ULiftHom.objUp A : BaseObjects Y) ≅ ULiftHom.objUp A' where
   hom := ULift.up e.hom
   inv := ULift.up e.inv
-  hom_inv_id := ULift.ext e.hom_inv_id
-  inv_hom_id := ULift.ext e.inv_hom_id
+  hom_inv_id := ULift.ext _ _ e.hom_inv_id
+  inv_hom_id := ULift.ext _ _ e.inv_hom_id
 
 /-- **`𝒮_Y` is the category of elements of `Y`, over the site.** The Yoneda lemma, as an
 equivalence over the big fppf site of `S` between `AlgebraicGeometry.Space.baseBasedCategory` and
@@ -242,7 +242,7 @@ theorem isRepresentableByAlgebraicSpaces_baseBasedMap_schemeSpace :
     (baseBasedMap g) (Stack.presentationBasedFunctor B S hS T g.hom) baseToSlice
     (baseToElements Y) (baseBasedMapSquare g)).mp
     (Stack.isRepresentableFromSchemes_of_isRepresentableByAlgebraicSpace B S hS _
-      (Stack.isRepresentableByAlgebraicSpace_fibredCategory B S hS Y.obj Y.property) T _)
+      (Stack.isRepresentableByAlgebraicSpace_fibredCategory B S hS Y.obj Y.2) T _)
 
 /-- **The 1-morphism `𝒮_T ⟶ 𝒮_Y` has every property of `g`.** Let `P` be a property of morphisms
 of algebraic spaces over `S` which is stable under base change. If `g : T ⟶ Y` has `P`, then
@@ -251,24 +251,24 @@ every algebraic space representing a base change of `𝒮_T ⟶ 𝒮_Y` along a 
 theorem prop_baseBasedMap_schemeSpace (P : MorphismProperty (AlgebraicSpaces B S hS))
     [P.IsStableUnderBaseChange] (hg : P g) :
     ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.obj U.left.property ⥤ (baseBasedCategory Y).obj)
+      (y : BigFppfOver B U.left.1 U.left.2 ⥤ (baseBasedCategory Y).obj)
       (_hy : y ⋙ (baseBasedCategory Y).p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
+      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom)
           (baseBasedCategory ((schemeSpaceFunctor B S hS).obj T)).p (baseBasedCategory Y).p y
           (baseBasedMap g).toFunctor)
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       P (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)) :=
+        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)) :=
   Stack.relativeProperty_of_equivalences B S hS P
     (𝒳' := baseFibredCategory ((schemeSpaceFunctor B S hS).obj T))
     (𝒴' := baseFibredCategory Y)
     (𝒳 := Stack.schemeFibredCategory B S hS T) (𝒴 := Stack.fibredCategory B S hS Y.obj)
     (baseBasedMap g) (Stack.presentationBasedFunctor B S hS T g.hom) baseToSlice
     (baseToElements Y) (baseBasedMapSquare g)
-    (Stack.prop_presentationBasedFunctor B S hS P T Y.property g.hom hg)
+    (Stack.prop_presentationBasedFunctor B S hS P T Y.2 g.hom hg)
 
 end SchemePoint
 

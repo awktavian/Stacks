@@ -108,11 +108,13 @@ def tensorCongrOfRingEquiv (hsm : ∀ (b : B) (m : M), b • m = f b • m) (g :
   invFun := tensorCongrHom f.symm (smul_eq_symm_smul f hsm) g.symm (map_smul_symm f g hg)
   map_add' := map_add _
   left_inv z := by
-    induction z using TensorProduct.inductionOn with
+    induction z using TensorProduct.induction_on with
+    | zero => rw [map_zero, map_zero]
     | tmul m x => rw [tensorCongrHom_tmul, tensorCongrHom_tmul, g.symm_apply_apply]
     | add z w hz hw => rw [map_add, map_add, hz, hw]
   right_inv z := by
-    induction z using TensorProduct.inductionOn with
+    induction z using TensorProduct.induction_on with
+    | zero => rw [map_zero, map_zero]
     | tmul m y => rw [tensorCongrHom_tmul, tensorCongrHom_tmul, g.apply_symm_apply]
     | add z w hz hw => rw [map_add, map_add, hz, hw]
 
@@ -159,15 +161,15 @@ noncomputable def tensorFormsEquivOfAlgEquiv (epsilon : DividedPowers K) (f : B 
         E (m ⊗ₜ[B] x) = m ⊗ₜ[C] mapDifferentialFormsOfDPMorphism (A := A) (J := J)
           (delta := delta) epsilon f.toAlgHom hf i x } :=
   ⟨Stacks.tensorCongrOfRingEquiv (M := M) f.toRingEquiv hsm
-      (differentialFormsEquivOfAlgEquiv delta epsilon f hf hJ i).val
+      (differentialFormsEquivOfAlgEquiv delta epsilon f hf hJ i).1
       fun b x ↦ by
-        rw [(differentialFormsEquivOfAlgEquiv delta epsilon f hf hJ i).property,
-          (differentialFormsEquivOfAlgEquiv delta epsilon f hf hJ i).property]
+        rw [(differentialFormsEquivOfAlgEquiv delta epsilon f hf hJ i).2,
+          (differentialFormsEquivOfAlgEquiv delta epsilon f hf hJ i).2]
         exact (mapDifferentialFormsOfDPMorphism (A := A) (J := J) (delta := delta) epsilon
           f.toAlgHom hf i).map_smul' b x,
     fun m x ↦ by
       rw [Stacks.tensorCongrOfRingEquiv_tmul,
-        (differentialFormsEquivOfAlgEquiv delta epsilon f hf hJ i).property x]⟩
+        (differentialFormsEquivOfAlgEquiv delta epsilon f hf hJ i).2 x]⟩
 
 end FormsAlgEquivTensor
 

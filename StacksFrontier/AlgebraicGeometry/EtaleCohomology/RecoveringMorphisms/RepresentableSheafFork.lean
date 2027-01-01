@@ -84,23 +84,22 @@ def smallEtaleHomEquivSchemeHomOver (U V : SmallEtale B Y.obj Y.property) :
   toFun f := ⟨(SmallEtale.toScheme B Y.obj Y.property).map f,
     (B.inclusion.map_comp f.hom.left V.obj.hom).symm.trans
       (congrArg B.inclusion.map (Over.w f.hom))⟩
-  invFun f := ObjectProperty.homMk (Over.homMk (B.inclusion.preimage f.val)
+  invFun f := ObjectProperty.homMk (Over.homMk (B.inclusion.preimage f.1)
     (B.inclusion.map_injective
       ((B.inclusion.map_comp _ V.obj.hom).trans
-        ((congrArg (· ≫ B.inclusion.map V.obj.hom) (B.inclusion.map_preimage f.val)).trans
-            f.property))))
+        ((congrArg (· ≫ B.inclusion.map V.obj.hom) (B.inclusion.map_preimage f.1)).trans f.2))))
   left_inv f := by
     apply ObjectProperty.hom_ext
     apply Over.OverMorphism.ext
     exact B.inclusion.preimage_map f.hom.left
-  right_inv f := Subtype.ext (B.inclusion.map_preimage f.val)
+  right_inv f := Subtype.ext (B.inclusion.map_preimage f.1)
 
 /-- The scheme morphism underlying `smallEtaleHomEquivSchemeHomOver U V f` is the image of `f`
 under `AlgebraicGeometry.SmallEtale.toScheme`. -/
 @[simp]
 theorem smallEtaleHomEquivSchemeHomOver_apply_coe {U V : SmallEtale B Y.obj Y.property}
     (f : U ⟶ V) :
-    (smallEtaleHomEquivSchemeHomOver U V f).val =
+    (smallEtaleHomEquivSchemeHomOver U V f).1 =
       (SmallEtale.toScheme B Y.obj Y.property).map f :=
   rfl
 
@@ -137,9 +136,9 @@ def smallEtaleHomEquivSolutions (U : SmallEtale B Y.obj Y.property) :
 solution naming `k ≫ f` is the restriction along `k` of the solution naming `f`. -/
 theorem smallEtaleHomEquivSolutions_naturality {U U' : SmallEtale B Y.obj Y.property}
     (k : U' ⟶ U) (f : U ⟶ V) (i : Fin n) :
-    (smallEtaleHomEquivSolutions V P pres U' (k ≫ f)).val i =
+    (smallEtaleHomEquivSolutions V P pres U' (k ≫ f)).1 i =
       ((SmallEtale.toScheme B Y.obj Y.property).map k).appTop
-        ((smallEtaleHomEquivSolutions V P pres U f).val i) :=
+        ((smallEtaleHomEquivSolutions V P pres U f).1 i) :=
   Stacks.EtaleCohomology.homOverEquivSolutions_naturality pres
     ((SmallEtale.toScheme B Y.obj Y.property).map k)
     ((B.inclusion.map_comp k.hom.left U.obj.hom).symm.trans
@@ -153,8 +152,8 @@ the solution of the presented system that names it; this is the `i`-th component
 def smallEtaleYonedaCoordinate (i : Fin n) :
     (smallEtaleYoneda B Y.obj Y.property).obj V ⟶ setStructureSheaf B Y.obj Y.property where
   hom :=
-    { app := fun U => TypeCat.ofHom fun f => (smallEtaleHomEquivSolutions V P pres U.unop f).val i
-      naturality := fun _ _ k => TypeCat.homEquiv.injective (funext fun f =>
+    { app := fun U => TypeCat.ofHom fun f => (smallEtaleHomEquivSolutions V P pres U.unop f).1 i
+      naturality := fun U U' k => TypeCat.homEquiv.injective (funext fun f =>
         smallEtaleHomEquivSolutions_naturality V P pres k.unop f i) }
 
 /-- Over a chart `U`, the `i`-th coordinate sends `f : U ⟶ V` to the `i`-th entry of
@@ -163,7 +162,7 @@ def smallEtaleYonedaCoordinate (i : Fin n) :
 theorem smallEtaleYonedaCoordinate_hom_app (i : Fin n)
     (U : (SmallEtale B Y.obj Y.property)ᵒᵖ) (f : U.unop ⟶ V) :
     (smallEtaleYonedaCoordinate V P pres i).hom.app U f =
-      (smallEtaleHomEquivSolutions V P pres U.unop f).val i :=
+      (smallEtaleHomEquivSolutions V P pres U.unop f).1 i :=
   rfl
 
 /-- **The fork `h_V ⟶ ∏ᵢ 𝒪_Y ⇉ ∏ⱼ 𝒪_Y` commutes.**  The `n` coordinates of a chart-valued point
@@ -173,7 +172,7 @@ theorem isSolution_smallEtaleYonedaCoordinate
     (U : (SmallEtale B Y.obj Y.property)ᵒᵖ) (f : U.unop ⟶ V) :
     MvPolynomial.IsSolution P (B.inclusion.map U.unop.obj.hom).appTop.hom
       (fun i => (smallEtaleYonedaCoordinate V P pres i).hom.app U f) :=
-  (smallEtaleHomEquivSolutions V P pres U.unop f).property
+  (smallEtaleHomEquivSolutions V P pres U.unop f).2
 
 /-- Two morphisms of sheaves into `h_V` which agree on all `n` coordinates are equal: the
 coordinates jointly determine a chart-valued point of `V`. -/
@@ -206,7 +205,7 @@ theorem existsUnique_hom_smallEtaleYoneda_of_isSolution
     fun U t => (smallEtaleHomEquivSolutions V P pres U.unop).symm
       ⟨fun i => (s i).hom.app U t, hs U t⟩
   have hcoord : ∀ (U : (SmallEtale B Y.obj Y.property)ᵒᵖ) (t : F.obj.obj U) (i : Fin n),
-      (smallEtaleHomEquivSolutions V P pres U.unop (a U t)).val i = (s i).hom.app U t :=
+      (smallEtaleHomEquivSolutions V P pres U.unop (a U t)).1 i = (s i).hom.app U t :=
     fun U t i => congrFun (congrArg Subtype.val
       ((smallEtaleHomEquivSolutions V P pres U.unop).apply_symm_apply
         ⟨fun j => (s j).hom.app U t, hs U t⟩)) i

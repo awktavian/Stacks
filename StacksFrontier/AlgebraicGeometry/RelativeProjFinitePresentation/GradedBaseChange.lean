@@ -6,7 +6,6 @@ public import StacksFrontier.RingTheory.GradedAlgebra.NoetherianModel
 public import StacksFrontier.RingTheory.HomogeneousLocalization.DegreeZero
 public import StacksFrontier.AlgebraicGeometry.ProjectiveSpectrum.NoetherianModelClauses
 public import Mathlib.AlgebraicGeometry.Morphisms.FinitePresentation
-public import Mathlib.RingTheory.RingHom.FinitePresentation
 
 /-!
 # Finite presentation of the structure morphism of a homogeneous spectrum
@@ -92,14 +91,14 @@ public theorem symm_mem (φ : A ≃+* B) (hφ : ∀ (i : ι) (x : A), x ∈ 𝒜
     simp only [map_sum]
     refine (Finset.sum_eq_single i (fun j _ hj => ?_) (fun hi => ?_)).trans ?_
     · rw [GradedRing.proj_apply]
-      exact DirectSum.decompose_of_mem_ne ℬ (hφ j _ (DirectSum.decompose 𝒜 a j).property) hj
+      exact DirectSum.decompose_of_mem_ne ℬ (hφ j _ (DirectSum.decompose 𝒜 a j).2) hj
     · rw [DFinsupp.notMem_support_iff.mp hi]
       simp
     · rw [GradedRing.proj_apply]
-      exact DirectSum.decompose_of_mem_same ℬ (hφ i _ (DirectSum.decompose 𝒜 a i).property)
+      exact DirectSum.decompose_of_mem_same ℬ (hφ i _ (DirectSum.decompose 𝒜 a i).2)
   rw [GradedRing.proj_apply, DirectSum.decompose_of_mem_same ℬ hb] at key
   have heq : (DirectSum.decompose 𝒜 a i : A) = a := φ.injective (key.symm.trans hb'.symm)
-  exact heq ▸ (DirectSum.decompose 𝒜 a i).property
+  exact heq ▸ (DirectSum.decompose 𝒜 a i).2
 
 end Stacks.GradedTransport
 

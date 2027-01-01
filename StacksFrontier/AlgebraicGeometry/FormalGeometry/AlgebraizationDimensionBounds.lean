@@ -77,10 +77,8 @@ private theorem krullDim_eq_of_bounded_grade
     (δ : α → ℤ)
     (hstep : ∀ {a b : α}, a ⋖ b → δ a = δ b + 1) :
     Order.krullDim α = (((δ ⊥ - δ ⊤).toNat : ℕ∞) : WithBot ℕ∞) := by
-  have : WellFoundedLT α :=
-    SetRel.IsWellFounded.of_finiteDimensional {(a, b) : α × α | a < b}
-  have : WellFoundedGT α :=
-    SetRel.IsWellFounded.inv_of_finiteDimensional {(a, b) : α × α | a < b}
+  have : WellFoundedLT α := ⟨SetRel.IsWellFounded.of_finiteDimensional {(a, b) : α × α | a < b}⟩
+  have : WellFoundedGT α := ⟨SetRel.IsWellFounded.inv_of_finiteDimensional {(a, b) : α × α | a < b}⟩
   let s := LTSeries.longestOf α
   obtain ⟨t, e, _, ht₀, ht₁⟩ :=
     s.exists_relSeries_covBy_and_head_eq_bot_and_last_eq_bot
@@ -93,7 +91,7 @@ private theorem krullDim_eq_of_bounded_grade
       | succ i ih =>
         have h : δ (t i.castSucc) = δ (t i.succ) + 1 := hstep (t.step i)
         change δ (t i.castSucc) = δ t.head - (i.val : ℤ) at ih
-        change δ (t i.succ) = δ t.head - ((i.val + 1 : ℕ) : ℤ)
+        show δ (t i.succ) = δ t.head - ((i.val + 1 : ℕ) : ℤ)
         omega
     have h : δ t.last = δ t.head - (t.length : ℤ) := hf (Fin.last t.length)
     rw [ht₀, ht₁] at h
@@ -207,7 +205,7 @@ public theorem krullDimToEInt_mono : Monotone krullDimToEInt := by
         cases b using ENat.recTopCoe with
         | top => exact le_top
         | coe b =>
-          change ((a : ℤ) : EInt) ≤ ((b : ℤ) : EInt)
+          show ((a : ℤ) : EInt) ≤ ((b : ℤ) : EInt)
           exact WithBotTop.coe_le_coe.mpr (by exact_mod_cast hab)
 
 /-- The residue field of a local ring has Krull dimension zero. -/
@@ -242,7 +240,7 @@ private theorem associatedPrime_map_localization
   have he := IsLocalization.under_map_of_isPrime_disjoint q.asIdeal.primeCompl
     (Localization.AtPrime q.asIdeal) p.isPrime
     (Set.disjoint_left.mpr fun x hx hxp => hx (hpq hxp))
-  change (p.asIdeal.map (algebraMap A (Localization.AtPrime q.asIdeal))).under A ∈
+  show (p.asIdeal.map (algebraMap A (Localization.AtPrime q.asIdeal))).under A ∈
     associatedPrimes A M
   rw [he]
   exact hp
@@ -262,7 +260,7 @@ public theorem ringKrullDim_localizedQuotient_le_supportDim
   rw [Submodule.annihilator_top] at h
   exact Order.krullDim_le_of_orderEmbedding
     (Subtype.orderEmbedding (fun t ht => by
-      change Module.annihilator _ _ ≤ t.asIdeal
+      show Module.annihilator _ _ ≤ t.asIdeal
       exact h.trans ht))
 
 /-- Every prime in the support of a finite module contains an associated prime. -/
@@ -294,7 +292,7 @@ public theorem krullDimToEInt_localizedQuotient_eq
       p.asIdeal.map (algebraMap A (Localization.AtPrime q.asIdeal)))) =
         ((δ p - δ q : ℤ) : EInt) := by
   rw [ringKrullDim_localizedQuotient_eq_dimensionFunction hδ p q hpq]
-  change ((((δ p - δ q).toNat : ℕ) : ℤ) : EInt) = _
+  show ((((δ p - δ q).toNat : ℕ) : ℤ) : EInt) = _
   rw [Int.toNat_of_nonneg (dimensionFunction_sub_nonneg hδ p q hpq)]
 
 /-- Comparing a sum of two integers with a third, inside the extended integers. -/
@@ -534,7 +532,7 @@ public theorem exists_specialization_dimension_le
         (ringKrullDim ((Localization.AtPrime q.asIdeal) ⧸
           p.asIdeal.map (algebraMap A (Localization.AtPrime q.asIdeal)))) ≤ (d : EInt) :=
   exists_specialization_dimension_le_of_le_jacobson I
-    ((IsAdicComplete.le_jacobson I).trans_eq Ideal.jacobson_bot.symm) p d hcd
+    (IsAdicComplete.le_jacobson_bot I) p d hcd
 
 private theorem exists_isSMulRegular_mem_of_not_le_associatedPrimes
     {A : Type u} [CommRing A] [IsNoetherianRing A]
@@ -545,7 +543,7 @@ private theorem exists_isSMulRegular_mem_of_not_le_associatedPrimes
     intro h
     obtain ⟨p, hp, hap⟩ :=
       (a.subset_union_prime_finite (associatedPrimes.finite A M)
-        (f := id) 0 0 (fun p hp _ _ => hp.toIsPrime)).1 h
+        (f := id) 0 0 (fun p hp _ _ => hp.1)).1 h
     exact ha p hp hap
   obtain ⟨f, hfa, hf⟩ := Set.not_subset.mp hnot
   refine ⟨f, hfa, IsSMulRegular.of_right_eq_zero_of_smul ?_⟩
@@ -584,17 +582,17 @@ public theorem exists_isSMulRegular_mem_mul_pow
     ∃ f ∈ a * (J₀ * I) ^ t, IsSMulRegular M f := by
   apply exists_isSMulRegular_mem_of_not_le_associatedPrimes
   intro p hp hle
-  have : p.IsPrime := hp.toIsPrime
-  rcases (Ideal.IsPrime.mul_le hp.toIsPrime).mp hle with h | h
+  have : p.IsPrime := hp.1
+  rcases (Ideal.IsPrime.mul_le hp.1).mp hle with h | h
   · exact ha p hp h
   have hprod : ¬ J₀ * I ≤ p := by
     intro hprod
-    rcases (Ideal.IsPrime.mul_le hp.toIsPrime).mp hprod with hJ | hI
-    · exact not_le_of_not_mem_associatedSubset I J J₀ hV ⟨p, hp.toIsPrime⟩
-        (hass ⟨p, hp.toIsPrime⟩ hp).2 hJ
-    · exact (hass ⟨p, hp.toIsPrime⟩ hp).1 hI
+    rcases (Ideal.IsPrime.mul_le hp.1).mp hprod with hJ | hI
+    · exact not_le_of_not_mem_associatedSubset I J J₀ hV ⟨p, hp.1⟩
+        (hass ⟨p, hp.1⟩ hp).2 hJ
+    · exact (hass ⟨p, hp.1⟩ hp).1 hI
   cases t with
-  | zero => simpa using (hp.toIsPrime.ne_top (top_le_iff.mp (by simpa using h)))
+  | zero => simpa using (hp.1.ne_top (top_le_iff.mp (by simpa using h)))
   | succ t => exact hprod ((Ideal.IsPrime.pow_le_iff (Nat.succ_ne_zero t)).mp h)
 
 /-- **The maximal submodule supported in a specialization-closed set.** For a finite module `M`
@@ -631,9 +629,9 @@ public theorem exists_submodule_support_subset_and_associatedPrimes_quotient
         obtain ⟨z, rfl⟩ := (N.submoduleOf P).mkQ_surjective z
         obtain ⟨n, hn, z', hz', he⟩ := Submodule.mem_sup.mp z.property
         obtain ⟨b, rfl⟩ := Submodule.mem_span_singleton.mp hz'
-        change (N.submoduleOf P).mkQ (a • z) = 0
+        show (N.submoduleOf P).mkQ (a • z) = 0
         apply (Submodule.Quotient.mk_eq_zero _).mpr
-        change a • z.val ∈ N
+        show a • z.val ∈ N
         rw [← he, smul_add]
         apply N.add_mem (N.smul_mem a hn)
         rw [smul_comm]
@@ -696,7 +694,7 @@ private theorem zeroLocus_inter_eq_empty_of_adic_trace_eq
   apply Set.eq_empty_iff_forall_notMem.mpr
   intro q hq
   obtain ⟨m, hm, hqm⟩ := Ideal.exists_le_maximal q.asIdeal q.isPrime.ne_top
-  have hIm : I ≤ m := (IsAdicComplete.le_jacobson I).trans (Ring.jacobson_le_of_isMaximal m)
+  have hIm : I ≤ m := (IsAdicComplete.le_jacobson_bot I).trans (sInf_le ⟨bot_le, hm⟩)
   let Q : PrimeSpectrum A := ⟨m, hm.isPrime⟩
   have hQ : Q ∈ PrimeSpectrum.zeroLocus (J' : Set A) ∩
       PrimeSpectrum.zeroLocus (I : Set A) := ⟨hq.2.trans hqm, hIm⟩

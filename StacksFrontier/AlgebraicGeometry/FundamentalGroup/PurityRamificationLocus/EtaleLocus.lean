@@ -175,7 +175,7 @@ theorem exists_isAffineOpen_etaleAt_outside_closure {X Y : Scheme.{u}} [IsLocall
       (fun heq ↦ hne (Subtype.ext heq)))
   obtain ⟨U, hU, hxU, hUV⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open
     (show x ∈ Subtype.val '' V from ⟨⟨x, hxW⟩, hxV, rfl⟩)
-    (W.is_open'.isOpenMap_subtype_val V hV)
+    (W.2.isOpenMap_subtype_val V hV)
   obtain ⟨U, hU, rfl⟩ := hU
   refine ⟨U, hU, hxU, ?_⟩
   intro z hz hzcl

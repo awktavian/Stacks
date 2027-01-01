@@ -44,7 +44,7 @@ universe u
 
 section Composite
 
-variable {X Y Z : RingedSite.{u, u, u}}
+variable {X Y Z : RingedTopos.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Z.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -96,14 +96,13 @@ end Composite
 
 section Exact
 
-variable {X Y : RingedSite.{u, u, u}}
+variable {X Y : RingedTopos.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   [HasSheafify Y.J AddCommGrpCat.{u}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   (f : RingedToposSiteHom X Y)
 
-omit [Y.J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
 /-- **An exact direct image computes its derived direct image**: the canonical map from the
 degreewise direct image to `Rf_*` is invertible at every complex. A K-injective resolution
 `M ⟶ I` is carried by the exact `f_*` to a quasi-isomorphism, and the canonical map is
@@ -175,7 +174,7 @@ theorem isIso_derivedAdjunction_unit_app_of_isIso_unit
       (fun h ↦ pullbackInvertsQuasiIso_isKFlat f h)).unit.app (DerivedCategory.Qh.obj P) ≫
       (derivedPushforward f).map ((derivedPullbackComparison f).app P)) := by
     rw [hfac]; infer_instance
-  change IsIso ((derivedPullbackPushforwardAdjunctionOfKFlat f hmos
+  show IsIso ((derivedPullbackPushforwardAdjunctionOfKFlat f hmos
       (fun h ↦ pullbackInvertsQuasiIso_isKFlat f h)).unit.app (DerivedCategory.Qh.obj P))
   exact IsIso.of_isIso_comp_right _
     ((derivedPushforward f).map ((derivedPullbackComparison f).app P))

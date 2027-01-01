@@ -61,17 +61,17 @@ theorem killFirst_right_mem (r : MvPowerSeries (Fin n) Λ)
     refine sup_le ?_ (Ideal.span_le.mpr ?_)
     · rw [Ideal.map_le_iff_le_comap, Ideal.comap_comap, Ideal.span_le, Set.singleton_subset_iff,
         SetLike.mem_coe, Ideal.mem_comap]
-      change killFirst Λ n (right Λ n (C ϖ)) ∈ _
+      show killFirst Λ n (right Λ n (C ϖ)) ∈ _
       have h : killFirst Λ n (right Λ n (C ϖ)) = C ϖ := by
-        change killCompl _ (rename _ (C ϖ)) = C ϖ
+        show killCompl _ (rename _ (C ϖ)) = C ϖ
         rw [rename_C, killCompl_C]
       rw [h]
       exact Ideal.mem_span_singleton_self _
     · rintro _ ⟨i, rfl⟩
       rw [SetLike.mem_coe, Ideal.mem_comap]
-      change killFirst Λ n (right Λ n (X i)) ∈ _
+      show killFirst Λ n (right Λ n (X i)) ∈ _
       have h : killFirst Λ n (right Λ n (X i)) = 0 := by
-        change killCompl _ (rename _ (X i)) = 0
+        show killCompl _ (rename _ (X i)) = 0
         rw [rename_X]
         exact killCompl_X_eq_zero (by simp)
       rw [h]
@@ -106,7 +106,7 @@ theorem flat_twist_ext_left_of_isSMulRegular (M : Type u) [AddCommGroup M]
     have h : left Λ n (c * C ϖ) = left Λ n c * right Λ n (C ϖ) := by
       rw [map_mul]
       congr 1
-      change rename _ (C ϖ) = rename _ (C ϖ)
+      show rename _ (C ϖ) = rename _ (C ϖ)
       rw [rename_C, rename_C]
     rw [h]
     exact Ideal.mul_mem_left _ _ (Ideal.mem_map_of_mem _ (C_mem_maximalIdeal_of_eq_span hϖ))
@@ -114,9 +114,9 @@ theorem flat_twist_ext_left_of_isSMulRegular (M : Type u) [AddCommGroup M]
     obtain ⟨v, -, hv⟩ := hx
     have hpv : p v = 0 := by
       apply hM
-      change C ϖ • p v = C ϖ • (0 : M)
+      show C ϖ • p v = C ϖ • (0 : M)
       rw [smul_zero, ← map_smul, hv]
-      exact x.property
+      exact x.2
     rw [Submodule.ideal_span_singleton_smul, Submodule.mem_smul_pointwise_iff_exists]
     exact ⟨⟨v, hpv⟩, Submodule.mem_top, Subtype.ext hv⟩
 
@@ -198,7 +198,8 @@ theorem extReduce_tmul (M : Type u) [AddCommGroup M] [Module 𝓡 M] (b : 𝓑) 
 /-- `extReduce M` is semilinear along the reduction of coefficients `Λ[[y, x]] → k[[y, x]]`. -/
 theorem extReduce_smul (M : Type u) [AddCommGroup M] [Module 𝓡 M] (b : 𝓑)
     (z : Ext (left Λ n) M) : extReduce M (b • z) = algebraMap 𝓑 𝓑k b • extReduce M z := by
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => rw [smul_zero, map_zero, smul_zero]
   | tmul b' m =>
     obtain ⟨b', rfl⟩ : ∃ c : 𝓑, Twist.mk (left Λ n) c = b' := ⟨b', rfl⟩
     rw [TensorProduct.smul_tmul', Twist.smul_mk, extReduce_tmul, extReduce_tmul,
@@ -246,11 +247,12 @@ theorem pairReduceAddHom_tmul (M N : Type u) [AddCommGroup M] [Module 𝓡 M] [A
 theorem pairReduceAddHom_smul (M N : Type u) [AddCommGroup M] [Module 𝓡 M] [AddCommGroup N]
     [Module 𝓡 N] (b : 𝓑) (z : Pair (left Λ n) (right Λ n) M N) :
     pairReduceAddHom M N (b • z) = algebraMap 𝓑 𝓑k b • pairReduceAddHom M N z := by
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => rw [smul_zero, map_zero, smul_zero]
   | tmul y m =>
     rw [TensorProduct.smul_tmul', pairReduceAddHom_tmul, pairReduceAddHom_tmul,
       TensorProduct.smul_tmul', Twist.smul_mk]
-    change Twist.mk _ (extReduce M (b • (@id (Ext (left Λ n) M) y))) ⊗ₜ _ = _
+    show Twist.mk _ (extReduce M (b • (@id (Ext (left Λ n) M) y))) ⊗ₜ _ = _
     rw [extReduce_smul]
   | add x y hx hy => rw [smul_add, map_add, hx, hy, map_add, smul_add]
 
@@ -278,26 +280,32 @@ theorem pairReduce_surjective (M N : Type u) [AddCommGroup M] [Module 𝓡 M] [A
   suffices h : w ∈ (pairReduceAddHom (Λ := Λ) (n := n) M N).range by
     obtain ⟨z, hz⟩ := h
     exact ⟨z, by rw [← hz]; rfl⟩
-  induction w using TensorProduct.inductionOn with
+  induction w using TensorProduct.induction_on with
+  | zero => exact AddSubgroup.zero_mem _
   | add x y hx hy => exact AddSubgroup.add_mem _ hx hy
   | tmul x m =>
     obtain ⟨x, rfl⟩ : ∃ x' : Ext (left (ResidueField Λ) n) (𝓡k ⊗[𝓡] M),
         Twist.mk (right (ResidueField Λ) n) x' = x := ⟨x, rfl⟩
-    induction m using TensorProduct.inductionOn with
+    induction m using TensorProduct.induction_on with
+    | zero => rw [TensorProduct.tmul_zero]; exact AddSubgroup.zero_mem _
     | add a b ha hb => rw [TensorProduct.tmul_add]; exact AddSubgroup.add_mem _ ha hb
     | tmul c m =>
       obtain ⟨c, rfl⟩ := hR c
       have hc : (algebraMap 𝓡 𝓡k c ⊗ₜ[𝓡] m : 𝓡k ⊗[𝓡] N) = (1 : 𝓡k) ⊗ₜ[𝓡] (c • m) := by
         rw [← TensorProduct.smul_tmul, Algebra.smul_def, mul_one]
       rw [hc]
-      induction x using TensorProduct.inductionOn with
+      induction x using TensorProduct.induction_on with
+      | zero => rw [Twist.mk_zero, TensorProduct.zero_tmul]; exact AddSubgroup.zero_mem _
       | add a b ha hb =>
         rw [← Twist.mk_add, TensorProduct.add_tmul]
         exact AddSubgroup.add_mem _ ha hb
       | tmul b' m' =>
         obtain ⟨b', rfl⟩ : ∃ c : 𝓑k, Twist.mk (left (ResidueField Λ) n) c = b' := ⟨b', rfl⟩
         obtain ⟨b, rfl⟩ := hB b'
-        induction m' using TensorProduct.inductionOn with
+        induction m' using TensorProduct.induction_on with
+        | zero =>
+          rw [TensorProduct.tmul_zero, Twist.mk_zero, TensorProduct.zero_tmul]
+          exact AddSubgroup.zero_mem _
         | add a a' ha ha' =>
           rw [TensorProduct.tmul_add, ← Twist.mk_add, TensorProduct.add_tmul]
           exact AddSubgroup.add_mem _ ha ha'
@@ -306,7 +314,7 @@ theorem pairReduce_surjective (M N : Type u) [AddCommGroup M] [Module 𝓡 M] [A
           refine ⟨(Twist.mk (right Λ n) (Twist.mk (left Λ n) b ⊗ₜ (d • m') : Ext (left Λ n) M)) ⊗ₜ
             (c • m), ?_⟩
           rw [pairReduceAddHom_tmul]
-          change Twist.mk _ (extReduce M (Twist.mk (left Λ n) b ⊗ₜ (d • m'))) ⊗ₜ _ = _
+          show Twist.mk _ (extReduce M (Twist.mk (left Λ n) b ⊗ₜ (d • m'))) ⊗ₜ _ = _
           rw [extReduce_tmul, ← TensorProduct.smul_tmul, Algebra.smul_def, mul_one]
 
 end Reduction
@@ -323,7 +331,7 @@ theorem supportDim_twist_of_surjective {A A' : Type u} [CommRing A] [CommRing A'
   have : Algebra.IsIntegral A A' := Algebra.IsIntegral.of_finite A A'
   have : IsScalarTower A A' (Twist f P) :=
     ⟨fun a b x => by
-      change (f a * b) • x = f a • b • x
+      show (f a * b) • x = f a • b • x
       rw [mul_smul]⟩
   have : Module.Finite A' (Twist f P) := ‹Module.Finite A' P›
   have : Module.Finite A (Twist f P) := Module.Finite.trans A' (Twist f P)
@@ -340,9 +348,9 @@ local notation "𝓑k" => MvPowerSeries (Fin n ⊕ Fin n) (ResidueField Λ)
 include hϖ in
 /-- The kernel of the reduction `Λ[[x]] → k[[x]]` is generated by `ϖ`. -/
 theorem ker_algebraMap_eq : RingHom.ker (algebraMap 𝓡 𝓡k) = Ideal.span {(C ϖ : 𝓡)} := by
-  change RingHom.ker (MvPowerSeries.map (algebraMap Λ (ResidueField Λ))) = _
+  show RingHom.ker (MvPowerSeries.map (algebraMap Λ (ResidueField Λ))) = _
   rw [ker_map_of_fg _ (Ideal.fg_of_isNoetherianRing _)]
-  change Ideal.map C (RingHom.ker (residue Λ)) = _
+  show Ideal.map C (RingHom.ker (residue Λ)) = _
   rw [ker_residue, hϖ, Ideal.map_span, Set.image_singleton]
 
 include hϖ in
@@ -391,14 +399,15 @@ theorem isSMulRegular_pair (M N : Type u) [AddCommGroup M] [Module 𝓡 M] [AddC
   have h : ∀ z : Pair (left Λ n) (right Λ n) M N, (C ϖ : 𝓑) • z =
       LinearMap.lTensor (Twist (right Λ n) (Ext (left Λ n) M)) (LinearMap.lsmul 𝓡 N (C ϖ)) z := by
     intro z
-    induction z using TensorProduct.inductionOn with
+    induction z using TensorProduct.induction_on with
+    | zero => rw [smul_zero, map_zero]
     | tmul y m =>
       rw [LinearMap.lTensor_tmul, LinearMap.lsmul_apply, ← TensorProduct.smul_tmul,
         TensorProduct.smul_tmul']
       congr 1
-      change (C ϖ : 𝓑) • y = right Λ n (C ϖ) • y
+      show (C ϖ : 𝓑) • y = right Λ n (C ϖ) • y
       congr 1
-      change C ϖ = rename _ (C ϖ)
+      show C ϖ = rename _ (C ϖ)
       rw [rename_C]
     | add x y hx hy => rw [smul_add, hx, hy, map_add]
   intro z z' hzz'
@@ -450,11 +459,11 @@ theorem supportDim_add_supportDim_le_and_pos_of_isSMulRegular [IsRegularLocalRin
     intro z hz
     obtain ⟨w, -, rfl⟩ := (Submodule.mem_smul_pointwise_iff_exists _ _ _).mp hz
     rw [LinearMap.mem_ker, map_smul]
-    change Twist.mk _ (algebraMap 𝓑 𝓑k (C ϖ) • pairReduceAddHom M N w) = 0
+    show Twist.mk _ (algebraMap 𝓑 𝓑k (C ϖ) • pairReduceAddHom M N w) = 0
     have hc : algebraMap 𝓑 𝓑k (C ϖ) = 0 := by
-      change MvPowerSeries.map _ (C ϖ) = 0
+      show MvPowerSeries.map _ (C ϖ) = 0
       rw [MvPowerSeries.map_C]
-      change C (residue Λ ϖ) = 0
+      show C (residue Λ ϖ) = 0
       rw [(residue_eq_zero_iff ϖ).mpr hϖm, map_zero]
     rw [hc, zero_smul]
     rfl
@@ -514,17 +523,16 @@ theorem exists_mem_support_supportDim_quotient_eq {A : Type u} [CommRing A] [IsN
   have hle : ((e : ℕ) : WithBot ℕ∞) ≤ Order.krullDim (Module.support A M) := by
     rw [← he]; rfl
   obtain ⟨l, hl⟩ := Order.le_krullDim_iff.mp hle
-  have hmem : ∀ q : PrimeSpectrum A, q ∈ Module.support A (A ⧸ l.head.val.asIdeal) ↔
-      l.head.val.asIdeal ≤ q.asIdeal := fun q => by
+  have hmem : ∀ q : PrimeSpectrum A, q ∈ Module.support A (A ⧸ l.head.1.asIdeal) ↔
+      l.head.1.asIdeal ≤ q.asIdeal := fun q => by
     rw [Module.mem_support_iff_of_finite, Ideal.annihilator_quotient]
-  refine ⟨l.head.val, l.head.property, le_antisymm ?_ ?_⟩
+  refine ⟨l.head.1, l.head.2, le_antisymm ?_ ?_⟩
   · exact Order.krullDim_le_of_strictMono
-      (fun q => ⟨q.val, support_quotient_subset_support M l.head.property q.property⟩)
-      (fun _ _ h => h)
+      (fun q => ⟨q.1, support_quotient_subset_support M l.head.2 q.2⟩) (fun _ _ h => h)
   · rw [he]
-    let l' : LTSeries (Module.support A (A ⧸ l.head.val.asIdeal)) :=
+    let l' : LTSeries (Module.support A (A ⧸ l.head.1.asIdeal)) :=
       { length := l.length
-        toFun := fun i => ⟨(l i).val, (hmem _).mpr (l.head_le i)⟩
+        toFun := fun i => ⟨(l i).1, (hmem _).mpr (l.head_le i)⟩
         step := fun i => l.step i }
     rw [← hl]
     exact Order.LTSeries.length_le_krullDim l'
@@ -545,7 +553,8 @@ theorem support_baseChange_residue_tensor (M N : Type u) [AddCommGroup M] [Modul
     ← Module.length_eq_of_surjective (algebraMap_surjective Λ n)]
   exact ne_top_of_le_ne_top hMN (Module.length_le_of_surjective
     (TensorProduct.mk 𝓡 𝓡k (M ⊗[𝓡] N) 1) (fun z => by
-      induction z using TensorProduct.inductionOn with
+      induction z using TensorProduct.induction_on with
+      | zero => exact ⟨0, by simp⟩
       | add x y hx hy =>
         obtain ⟨a, rfl⟩ := hx
         obtain ⟨b, rfl⟩ := hy

@@ -143,13 +143,13 @@ def restrictIrreducibleCloseds {X : Type*} [TopologicalSpace X] (Z : Set X)
     convert h using 1
     ext x
     simp only [Set.mem_preimage, Set.mem_image, Set.mem_univ, true_and, Set.inclusion]
-    exact ⟨fun hx => ⟨⟨x.val, hx⟩, Subtype.ext rfl⟩, fun ⟨y, hy⟩ => hy ▸ y.property⟩
+    exact ⟨fun hx => ⟨⟨x.1, hx⟩, Subtype.ext rfl⟩, fun ⟨y, hy⟩ => hy ▸ y.2⟩
 
 /-- A space all of whose irreducible components have dimension at most one has dimension at most
 one: a chain of three irreducible closed subsets would lift to any component containing the
 largest of them. -/
 theorem topologicalKrullDim_le_one_of_forall_irreducibleComponents {X : Type*}
-    [TopologicalSpace X] (h : ∀ Z : irreducibleComponents X, topologicalKrullDim Z.val ≤ 1) :
+    [TopologicalSpace X] (h : ∀ Z : irreducibleComponents X, topologicalKrullDim Z.1 ≤ 1) :
     topologicalKrullDim X ≤ 1 := by
   refine Order.krullDim_le_one_iff.mpr fun B => ?_
   by_cases hB : IsMax B
@@ -321,7 +321,7 @@ is `dim_k Γ(X, 𝒪_X) - g_X`. -/
 theorem invertibleCurveDegree_eq_neg_finrank_globalSections_add_genus (k : Type u) [Field k]
     {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f]
     (hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
     (hL : ∀ q, Module.finrank k (cohomologyOverField k f L q) = 0) :
     letI : Algebra k Γ(X, ⊤) := ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop).hom.toAlgebra
     invertibleCurveDegree k f hdim L =
@@ -520,7 +520,7 @@ theorem specialFiberIntersectionMatrix_eq_finrank_globalSections
       ((S.componentIntersectionIdeal Z W).subschemeι ≫
         S.specialFiberComponentToSpec Z).appTop).hom.toAlgebra
   have : SheafOfModules.IsInvertible (S.specialFiberComponentIdeal Z).subscheme.presheaf
-      (S.specialFiberComponentIdeal Z).subscheme.ringCatSheaf.property
+      (S.specialFiberComponentIdeal Z).subscheme.ringCatSheaf.2
       ((Scheme.Modules.pullback (S.specialFiberComponentIdeal Z).subschemeι).obj
         (Stacks.Divisors.invertibleSheaf' (S.specialFiberComponentIdeal W))) :=
     isInvertible_restrict (S.specialFiberComponentIdeal Z)
@@ -569,7 +569,7 @@ theorem specialFiberIntersectionMatrix_self_eq_neg_weight_add_genus
   have := S.isEffectiveCartierDivisor_specialFiberComponent Z
   have : SheafOfModules.IsInvertible
       (S.specialFiberComponentIdeal Z).subscheme.presheaf
-      (S.specialFiberComponentIdeal Z).subscheme.ringCatSheaf.property
+      (S.specialFiberComponentIdeal Z).subscheme.ringCatSheaf.2
       ((Scheme.Modules.pullback (S.specialFiberComponentIdeal Z).subschemeι).obj
         (Stacks.Divisors.invertibleSheaf' (S.specialFiberComponentIdeal Z))) :=
     isInvertible_restrict (S.specialFiberComponentIdeal Z)
@@ -892,18 +892,23 @@ theorem fibreEuler_reducedSpecialFibre_eq_weight_of_isExceptionalCurveOfFirstKin
     S.reducedSpecialFibre_eq_mul_of_isExceptionalCurveOfFirstKind hij hi hj hmeet
   have hECi : Stacks.Divisors.IsEffectiveCartierDivisor Ci :=
     S.isEffectiveCartierDivisor_specialFiberComponent i
+  have hECj : Stacks.Divisors.IsEffectiveCartierDivisor Cj :=
+    S.isEffectiveCartierDivisor_specialFiberComponent j
+  have hEDred : Stacks.Divisors.IsEffectiveCartierDivisor Dred :=
+    isEffectiveCartierDivisor_reducedSpecialFibre Finset.univ S.specialFiberComponentIdeal
+      S.specialFiberMultiplicity fun Z _ => S.isEffectiveCartierDivisor_specialFiberComponent Z
   have hsub : Dred ≤ Ci := hsum ▸ Scheme.IdealSheafData.mul_le_left _ _
   have hleCi := S.specialFiberIdeal_le_specialFiberComponentIdeal i
   have hleCj := S.specialFiberIdeal_le_specialFiberComponentIdeal j
   have hleD := specialFiberIdeal_le_reducedSpecialFibre S Finset.univ
     S.specialFiberComponentIdeal S.specialFiberMultiplicity S.specialFiberIdeal_eq_prod
   obtain ⟨f, hz, hex⟩ := Stacks.Divisors.addEffectiveCartierDivisor_shortExact
-    Ci Dred Cj hECi hsub hsum
+    Ci Dred Cj hECi hEDred hECj hsub hsum
   have : IsLocallyNoetherian Cj.subscheme :=
     Stacks.AlgebraicGeometry.CurveEulerBridge.isLocallyNoetherian_of_isProper_over_field
       S.k (S.specialFiberComponentToSpec j)
   have hinv : AlgebraicGeometry.SheafOfModules.IsInvertible Cj.subscheme.presheaf
-      Cj.subscheme.ringCatSheaf.property
+      Cj.subscheme.ringCatSheaf.2
       ((Scheme.Modules.pullback Cj.subschemeι).obj (Stacks.Divisors.negativeTwist Ci)) :=
     isInvertible_restrict Cj (Stacks.Divisors.negativeTwist' Ci)
       (Stacks.Divisors.isTensorInvertible_negativeTwist Ci)

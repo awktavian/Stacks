@@ -116,7 +116,7 @@ theorem invSelf_pow_mul_algebraMap_mem {n : ℕ} {x : R} (hx : x ∈ I ^ n) :
 /-- The fraction `x / aᵈ` of an element `x ∈ Iᵈ`, as an element of `R[I/a]`. -/
 noncomputable def fraction (d : ℕ) (x : ↥(I ^ d)) : affineBlowupAlgebra I a S :=
   ⟨IsLocalization.Away.invSelf a ^ d * algebraMap R S x,
-    invSelf_pow_mul_algebraMap_mem I a x.property⟩
+    invSelf_pow_mul_algebraMap_mem I a x.2⟩
 
 /-- The fraction `x / aᵈ`, viewed in `S`, is `a⁻ᵈ · x`. -/
 @[simp]
@@ -174,7 +174,7 @@ theorem map_ideal_pow_eq_span_singleton (ha : a ∈ I) (d : ℕ) :
 fractions `x / aᵈ` for `x ∈ J`. -/
 noncomputable def normalize (d : ℕ) (hJ : J ≤ I ^ d) :
     Ideal (affineBlowupAlgebra I a S) :=
-  Ideal.span (Set.range fun x : J => fraction (S := S) I a d ⟨x, hJ x.property⟩)
+  Ideal.span (Set.range fun x : J => fraction I a d ⟨x, hJ x.2⟩)
 
 /-- **The factorization of an ideal `J ⊆ Iᵈ` on an affine chart of the blowup**, with the first
 factor written as the principal ideal `(aᵈ)`: the extension of `J` to `R[I/a]` is `aᵈ` times the
@@ -191,7 +191,7 @@ theorem map_ideal_eq_span_singleton_mul_normalize (d : ℕ) (hJ : J ≤ I ^ d) :
     exact ⟨_, Set.mem_singleton _, _, ⟨⟨x, hx⟩, rfl⟩,
       algebraMap_pow_mul_fraction I a d ⟨x, hJ hx⟩⟩
   · rintro ⟨_, rfl, _, ⟨x, rfl⟩, rfl⟩
-    exact ⟨x, x.property, (algebraMap_pow_mul_fraction (S := S) I a d ⟨x, hJ x.property⟩).symm⟩
+    exact ⟨x, x.2, (algebraMap_pow_mul_fraction I a d ⟨x, hJ x.2⟩).symm⟩
 
 /-- **The factorization of an ideal `J ⊆ Iᵈ` on an affine chart of the blowup.** For `a ∈ I` the
 extension of `J` to `R[I/a]` is the `d`-th power of the extension of `I` times the normalization

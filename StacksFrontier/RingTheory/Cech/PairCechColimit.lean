@@ -118,7 +118,7 @@ theorem cechZeroIso_cechGenMap {R : Type u} [CommRing R] {r s : ℕ} (f : Fin r 
     (Cech.cechGenMap f g α hα (M : Type u)).f 0 ≫ (LocalCohomology.cechZeroIso g M).hom =
       (LocalCohomology.cechZeroIso f M).hom := by
   refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
-  change LocalCohomology.cechTermZeroEquiv g M (Cech.genTerm f g α hα (M : Type u) 0 x) =
+  show LocalCohomology.cechTermZeroEquiv g M (Cech.genTerm f g α hα (M : Type u) 0 x) =
     LocalCohomology.cechTermZeroEquiv f M x
   have key : (LocalCohomology.cechTermZeroEquiv g M).toLinearMap.comp
         (Cech.genTerm f g α hα (M : Type u) 0) =
@@ -128,12 +128,12 @@ theorem cechZeroIso_cechGenMap {R : Type u} [CommRing R] {r s : ℕ} (f : Fin r 
     obtain ⟨m, rfl⟩ : ∃ m, y = LocalizedModule.mkLinearMap (Cech.cechSub f ∅) M m :=
       ⟨Stacks.CechBaseChange.cechModEmptyEquiv f M y, by
         rw [← Stacks.CechBaseChange.cechModEmptyEquiv_symm_apply, LinearEquiv.symm_apply_apply]⟩
-    change LocalCohomology.cechTermZeroEquiv g M (Cech.genTerm f g α hα (M : Type u) 0
+    show LocalCohomology.cechTermZeroEquiv g M (Cech.genTerm f g α hα (M : Type u) 0
         (DirectSum.lof R (ExtendedAlternatingCech.Idx r 0)
-          (fun U => Cech.cechMod f (M : Type u) U.val) default
+          (fun U => Cech.cechMod f (M : Type u) U.1) default
           (LocalizedModule.mkLinearMap (Cech.cechSub f ∅) (M : Type u) m))) =
       LocalCohomology.cechTermZeroEquiv f M (DirectSum.lof R (ExtendedAlternatingCech.Idx r 0)
-        (fun U => Cech.cechMod f (M : Type u) U.val) default
+        (fun U => Cech.cechMod f (M : Type u) U.1) default
         (LocalizedModule.mkLinearMap (Cech.cechSub f ∅) (M : Type u) m))
     rw [Cech.genTerm_lof_zero, LocalCohomology.cechTermZeroEquiv_lof,
       LocalCohomology.cechTermZeroEquiv_lof, Stacks.CechBaseChange.cechModEmptyEquiv_mk,
@@ -214,12 +214,12 @@ theorem cechZeroIso_complexMap (φ : A →+* B) (f : Fin r → A) :
         ModuleCat.ofHom (CechRingBaseChange.ofRingHom φ) := by
   refine ModuleCat.hom_ext (DirectSum.linearMap_ext A fun s => LinearMap.ext fun y => ?_)
   obtain rfl : s = default := Subsingleton.elim _ _
-  change LocalCohomology.cechTermZeroEquiv (CechRingBaseChange.mapFamily φ f) (ModuleCat.of B B)
+  show LocalCohomology.cechTermZeroEquiv (CechRingBaseChange.mapFamily φ f) (ModuleCat.of B B)
       (CechRingBaseChange.termMap φ f 0 (DirectSum.lof A (ExtendedAlternatingCech.Idx r 0)
-        (fun U => Cech.cechMod f (ModuleCat.of A A : Type u) U.val) default y)) =
+        (fun U => Cech.cechMod f (ModuleCat.of A A : Type u) U.1) default y)) =
     φ (LocalCohomology.cechTermZeroEquiv f (ModuleCat.of A A)
       (DirectSum.lof A (ExtendedAlternatingCech.Idx r 0)
-        (fun U => Cech.cechMod f (ModuleCat.of A A : Type u) U.val) default y))
+        (fun U => Cech.cechMod f (ModuleCat.of A A : Type u) U.1) default y))
   rw [CechRingBaseChange.termMap_lof]
   refine (LocalCohomology.cechTermZeroEquiv_lof (M := ModuleCat.of B B)
       (CechRingBaseChange.mapFamily φ f) _).trans ?_
@@ -1028,7 +1028,7 @@ theorem cechSectionsIota_comp_sectionsMap {P Q : Pair.{u}} (f : P ⟶ Q) (S : Pa
               ComplexShape.embeddingUpNat h).inv) ≫ w) hsplit).symm
     exact (congrArg (fun w => (HomologicalComplex.extendXIso (Cech.cechComplex (fam S) P.ring)
         ComplexShape.embeddingUpNat h).hom ≫ (cechTransport f S).f n ≫ w)
-      (CategoryTheory.Iso.inv_hom_id_map_assoc
+      (CategoryTheory.Iso.map_inv_hom_id_assoc
         (HomologicalComplex.extendXIso (Cech.cechComplex (fam (pairGenMap f S)) Q.ring)
           ComplexShape.embeddingUpNat h)
         (ModuleCat.restrictScalars f.toRingHom)

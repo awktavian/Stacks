@@ -94,6 +94,7 @@ namespace AlgebraicGeometry.ProjectiveSpaceOfModule
 universe u
 
 attribute [local instance] isInvertible_tautologicalModule globalSectionsModule
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable (k V : Type u) [Field k] [AddCommGroup V] [Module k V]
   (X Y : Set (projectiveSpaceOfModule k V)) (hXc : IsClosed X) (hYc : IsClosed Y)

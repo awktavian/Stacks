@@ -87,8 +87,9 @@ theorem tensorUnitMap_comp_sheafTensorRightUnitIso_hom :
       structureMap O φ := by
   refine SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun X => ?_)
   refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
-  let adj := Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction O
-  let lam := ((PresheafOfModulesOfCommRing.monoidalCategoryStruct (R := O.obj)).leftUnitor
+  let adj := PresheafOfModules.sheafificationAdjunction
+    (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf O).obj)
+  let lam := ((PresheafOfModules.monoidalCategoryStruct (R := O.obj)).leftUnitor
     (RestrictedRingModule φ).val).hom
   have hτ := (tensorUnitMap φ (RingModule O)).property X x
   have hnat := fun y => congrArg (fun k => (k.app X).hom y) (adj.unit.naturality lam)
@@ -99,7 +100,7 @@ theorem tensorUnitMap_comp_sheafTensorRightUnitIso_hom :
   refine (congrArg ((adj.counit.app (RestrictedRingModule φ)).val.app X).hom
     (hnat (x ⊗ₜ[O.obj.obj X] restrictedOne φ X)).symm).trans ?_
   refine (htri _).trans ?_
-  change (φ.hom.app X).hom x * (1 : O'.obj.obj X) = (φ.hom.app X).hom x
+  show (φ.hom.app X).hom x * (1 : O'.obj.obj X) = (φ.hom.app X).hom x
   exact mul_one _
 
 /-- The extension-of-scalars map `x ↦ x ⊗ 1` applied to the system `S ↦ O_{f_S}`. -/
@@ -150,8 +151,7 @@ theorem awayModuleCoconeι_comp_cechSystemBaseChangeMap_app (S : Finset (Fin r))
       ((Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) hleg').trans
         ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ _) e2)))))
 
-omit [HasWeakSheafify J CommRingCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [HasSheafify J AddCommGrpCat.{u}] in
+omit [J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasSheafify J AddCommGrpCat.{u}] in
 /-- Multiplication by a monomial in the `f_i` commutes with `O ⟶ O'`, where on the target it is
 multiplication by the monomial in the images of the `f_i`. -/
 theorem koszulScalar_comp_structureMap (e : Fin r → ℕ) :
@@ -161,7 +161,7 @@ theorem koszulScalar_comp_structureMap (e : Fin r → ℕ) :
           (koszulScalar (ringedSite O') (baseChangeFamily O f φ) e) := by
   rw [restrictScalars_map_koszulScalar]
   exact ((Stacks.SheafOfModules.globalSectionToEnd (Stacks.SheafOfModules.Tensor.ringSheaf O)
-    (koszulFamily (ringedSite O) f e)).asHom.naturality (structureMap O φ)).symm
+    (koszulFamily (ringedSite O) f e)).naturality (structureMap O φ)).symm
 
 /-- Multiplication by `f_S` followed by division by `f_S^{1}` is the map `𝒪 ⟶ 𝒪_{f_S}`. -/
 private theorem koszulScalar_comp_unit (X : RingedSite.{u, u, u})
@@ -201,8 +201,8 @@ theorem restrictScalars_map_awaySmul
     (h : Presheaf.globalSections (O.obj ⋙ forget CommRingCat.{u}))
     (M : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} (ringedSite O').O)) :
     (SheafOfModules.restrictScalars (baseChangeRingSheafMap (ringedSite O) O' φ)).map
-        ((awaySmul (ringedSite O') (baseChangeGlobalSection (ringedSite O) O' φ h)).asHom.app M) =
-      (awaySmul (ringedSite O) h).asHom.app
+        ((awaySmul (ringedSite O') (baseChangeGlobalSection (ringedSite O) O' φ h)).app M) =
+      (awaySmul (ringedSite O) h).app
         ((SheafOfModules.restrictScalars (baseChangeRingSheafMap (ringedSite O) O' φ)).obj M) := by
   refine SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun U => ?_)
   refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
@@ -218,9 +218,8 @@ theorem restrictScalars_map_awaySmul_pow
     (M : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} (ringedSite O').O))
     (n : ℕ) :
     (SheafOfModules.restrictScalars (baseChangeRingSheafMap (ringedSite O) O' φ)).map
-        ((awaySmul (ringedSite O')
-            (baseChangeGlobalSection (ringedSite O) O' φ h) ^ n).asHom.app M) =
-      (awaySmul (ringedSite O) h ^ n).asHom.app
+        ((awaySmul (ringedSite O') (baseChangeGlobalSection (ringedSite O) O' φ h) ^ n).app M) =
+      (awaySmul (ringedSite O) h ^ n).app
         ((SheafOfModules.restrictScalars (baseChangeRingSheafMap (ringedSite O) O' φ)).obj M) := by
   induction n with
   | zero =>
@@ -231,17 +230,15 @@ theorem restrictScalars_map_awaySmul_pow
       restrictScalars_map_awaySmul]
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
-  [J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasSheafify J AddCommGrpCat.{u}]
-  [HasWeakSheafify J CommRingCat.{u}] in
+  [J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasSheafify J AddCommGrpCat.{u}] in
 /-- Restriction of scalars along `φ` carries multiplication by `f'_S` to multiplication by
 `f_S`. -/
 theorem restrictScalars_map_awaySmul_pow_prodGlobalSection (S : Finset (Fin r))
     (M : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} (ringedSite O').O))
     (n : ℕ) :
     (SheafOfModules.restrictScalars (baseChangeRingSheafMap (ringedSite O) O' φ)).map
-        ((awaySmul (ringedSite O')
-            (prodGlobalSection (baseChangeFamily O f φ) S) ^ n).asHom.app M) =
-      (awaySmul (ringedSite O) (prodGlobalSection f S) ^ n).asHom.app
+        ((awaySmul (ringedSite O') (prodGlobalSection (baseChangeFamily O f φ) S) ^ n).app M) =
+      (awaySmul (ringedSite O) (prodGlobalSection f S) ^ n).app
         ((SheafOfModules.restrictScalars (baseChangeRingSheafMap (ringedSite O) O' φ)).obj M) := by
   have h := restrictScalars_map_awaySmul_pow O φ (prodGlobalSection (X := ringedSite O) f S) M n
   rwa [baseChangeGlobalSection_prodGlobalSection] at h
@@ -267,10 +264,9 @@ theorem awayModuleCoconeι_comp_app_of_comp_app
   let R := SheafOfModules.restrictScalars (baseChangeRingSheafMap (ringedSite O) O' φ)
   let A := awayModule (ringedSite O) (prodGlobalSection f S)
   let A' := awayModule (ringedSite O') (prodGlobalSection (baseChangeFamily O f φ) S)
-  let s := (awaySmul (ringedSite O) (prodGlobalSection f S) ^ n).asHom.app (R.obj A')
-  let sA := (awaySmul (ringedSite O) (prodGlobalSection f S) ^ n).asHom.app A
-  let s' := (awaySmul (ringedSite O')
-      (prodGlobalSection (baseChangeFamily O f φ) S) ^ n).asHom.app A'
+  let s := (awaySmul (ringedSite O) (prodGlobalSection f S) ^ n).app (R.obj A')
+  let sA := (awaySmul (ringedSite O) (prodGlobalSection f S) ^ n).app A
+  let s' := (awaySmul (ringedSite O') (prodGlobalSection (baseChangeFamily O f φ) S) ^ n).app A'
   have : IsIso sA := isIso_awaySmul_pow_awayModule (ringedSite O) (prodGlobalSection f S) n
   have : IsIso s' := isIso_awaySmul_pow_awayModule (ringedSite O')
     (prodGlobalSection (baseChangeFamily O f φ) S) n
@@ -278,7 +274,7 @@ theorem awayModuleCoconeι_comp_app_of_comp_app
   have hes : es.hom = s := restrictScalars_map_awaySmul_pow_prodGlobalSection O f φ S A' n
   have hnat : β.app S ≫ es.hom = sA ≫ β.app S := by
     rw [hes]
-    exact (awaySmul (ringedSite O) (prodGlobalSection f S) ^ n).asHom.naturality (β.app S)
+    exact (awaySmul (ringedSite O) (prodGlobalSection f S) ^ n).naturality (β.app S)
   have hinv : inv sA ≫ β.app S = β.app S ≫ es.inv := by
     refine (IsIso.inv_comp_eq sA).2 ?_
     exact ((((Category.assoc _ _ _).trans (congrArg (β.app S ≫ ·) es.hom_inv_id)).trans
@@ -322,7 +318,13 @@ section Flat
 variable [PreservesFiniteLimits
     (((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} O).flip.obj
       (RestrictedRingModule φ)))]
+  [PreservesFiniteColimits
+    (((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} O).flip.obj
+      (RestrictedRingModule φ)))]
 
+omit [PreservesFiniteColimits
+    ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} O).flip.obj
+      (RestrictedRingModule φ))] in
 /-- Extension of scalars applied degreewise to `Č(f)`, read through
 `tensorExtendedAlternatingCechIso`, is the map of Čech complexes induced by extension of scalars
 on the system `S ↦ O_{f_S}`. -/
@@ -335,7 +337,7 @@ theorem tensorUnitComplexMap_comp_tensorExtendedAlternatingCechIso_hom :
     Functor.additive_of_preserves_binary_products _
   refine HomologicalComplex.hom_ext _ _ fun p => ?_
   refine Pi.hom_ext _ _ fun A => ?_
-  change ((tensorUnitMap φ
+  show ((tensorUnitMap φ
       (AlternatingCech.term (awayLocalizationFunctor (ringedSite O) f) p)).val ≫
       (AlternatingCech.mapTermIso
           (((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} O).flip.obj
@@ -346,6 +348,9 @@ theorem tensorUnitComplexMap_comp_tensorExtendedAlternatingCechIso_hom :
     ← tensorUnitMap_naturality]
   rfl
 
+omit [PreservesFiniteColimits
+    ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} O).flip.obj
+      (RestrictedRingModule φ))] in
 /-- **The comparison of `FlatNeighbourhoodCech.lean` is the map induced by
 `cechSystemBaseChangeMap`**, followed by the identification of `Č(O')` read degreewise over `O`
 with `Č(O')` read over `O`. -/
@@ -374,7 +379,7 @@ omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
 theorem isLocallyGeneratedBySections_idealOfGlobalSections :
     IsLocallyGeneratedBySections O f (idealOfGlobalSections (ringedSite O) f).ι := by
   intro Y t
-  obtain ⟨S, hS, hle⟩ := (mem_idealOfGlobalSections_iff (ringedSite O) f Y).1 t.property
+  obtain ⟨S, hS, hle⟩ := (mem_idealOfGlobalSections_iff (ringedSite O) f Y).1 t.2
   refine ⟨S, hS, fun Z g hg => ?_⟩
   obtain ⟨c, hc⟩ := (Ideal.mem_span_range_iff_exists_fun
     (R := (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} (ringedSite O).O).obj.obj

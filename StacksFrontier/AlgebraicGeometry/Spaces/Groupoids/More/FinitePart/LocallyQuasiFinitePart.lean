@@ -76,23 +76,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
-without this shortcut). -/
-private instance (priority := high) hasPullbacks_presheaf_locallyQuasiFinitePart :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-/-- Small products of presheaves on the big fppf site over `S` (instance search times out
-without this shortcut). -/
-private instance (priority := high) hasProducts_presheaf_locallyQuasiFinitePart :
-    HasProducts.{0} ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  ⟨fun _ => Limits.functorCategoryHasLimitsOfShape⟩
-
-private instance (priority := high) hasPullback_presheaf_locallyQuasiFinitePart
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  (hasPullbacks_presheaf_locallyQuasiFinitePart B S hS).has_limit _
-
 /-- The comparison morphism `T ×_Y X' ⟶ T ×_Y X` induced by a monomorphism `X' ⟶ X` over `Y`
 is a monomorphism: its two components after the projections determine it, and the second one
 is cancelled by the monomorphism. -/
@@ -125,7 +108,7 @@ private lemma isIso_fromPreimage_of_factor {C : Type*} [Category C] {F G : Cᵒ�
   have hle : Subfunctor.range b ≤ Z.preimage a := by
     intro i x hx
     obtain ⟨z, rfl⟩ := hx
-    change a.app i (b.app i z) ∈ Z.obj i
+    show a.app i (b.app i z) ∈ Z.obj i
     have hb' : a.app i (b.app i z) = Z.ι.app i z := by
       simpa only [NatTrans.comp_app, comp_apply] using congrArg (fun k => k.app i z) hb
     rw [hb']
@@ -160,13 +143,9 @@ private lemma finiteOpenSubspace_eq_of_common_source {X Y T : AlgebraicSpaces B 
     · simpa only [Category.assoc] using hfst
     · simpa only [Category.assoc] using hsnd
   have hZeq : Z = Z' := by
-    have he : Epi e.hom := IsIso.epi_of_iso _
-    have he' : Epi e'.hom := IsIso.epi_of_iso _
     have hr := congrArg Subfunctor.range hι
-    rwa [Subfunctor.range_comp e.hom Z.ι, Subfunctor.range_comp e'.hom Z'.ι,
-      @Subfunctor.range_eq_top _ _ _ _ _ he, @Subfunctor.range_eq_top _ _ _ _ _ he',
-      Subfunctor.image_top Z.ι, Subfunctor.image_top Z'.ι, Subfunctor.range_ι,
-      Subfunctor.range_ι] at hr
+    simpa only [Subfunctor.range_comp, Subfunctor.range_eq_top, Subfunctor.image_top,
+      Subfunctor.range_ι] using hr
   subst Z'
   rfl
 
@@ -180,21 +159,20 @@ comparison an isomorphism onto the given open subspace, and finiteness transport
 private lemma exists_finiteOpenSubspace_of_le_preimage {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (U : {U : Subfunctor X.obj // IsOpenSubspace B S hS U})
     (T : AlgebraicSpaces B S hS) (q : FiniteOpenSubspace B S hS f T)
-    (hle : q.subspace ≤ U.val.preimage (pullback.snd q.toBase.hom f.hom)) :
+    (hle : q.subspace ≤ U.1.preimage (pullback.snd q.toBase.hom f.hom)) :
     ∃ p : FiniteOpenSubspace B S hS
-        ((ObjectProperty.homMk
-            U.val.ι : (⟨U.val.toFunctor, U.property.1⟩ : AlgebraicSpaces B S hS) ⟶ X)
+        ((ObjectProperty.homMk U.1.ι : (⟨U.1.toFunctor, U.2.1⟩ : AlgebraicSpaces B S hS) ⟶ X)
           ≫ f) T,
       p.toBase = q.toBase ∧
         ∃ k : p.subspace.toFunctor ≅ q.subspace.toFunctor,
           k.hom ≫ q.subspace.ι ≫ pullback.fst q.toBase.hom f.hom =
-            p.subspace.ι ≫ pullback.fst p.toBase.hom (U.val.ι ≫ f.hom) ∧
+            p.subspace.ι ≫ pullback.fst p.toBase.hom (U.1.ι ≫ f.hom) ∧
           k.hom ≫ q.subspace.ι ≫ pullback.snd q.toBase.hom f.hom =
-            p.subspace.ι ≫ pullback.snd p.toBase.hom (U.val.ι ≫ f.hom) ≫ U.val.ι := by
+            p.subspace.ι ≫ pullback.snd p.toBase.hom (U.1.ι ≫ f.hom) ≫ U.1.ι := by
   classical
-  let X' : AlgebraicSpaces B S hS := ⟨U.val.toFunctor, U.property.1⟩
-  let j : X' ⟶ X := ObjectProperty.homMk U.val.ι
-  have _ : Mono j.hom := inferInstanceAs (Mono U.val.ι)
+  let X' : AlgebraicSpaces B S hS := ⟨U.1.toFunctor, U.2.1⟩
+  let j : X' ⟶ X := ObjectProperty.homMk U.1.ι
+  have _ : Mono j.hom := inferInstanceAs (Mono U.1.ι)
   let g := pullback.map q.toBase.hom (j.hom ≫ f.hom) q.toBase.hom f.hom (𝟙 _) j.hom (𝟙 _)
     (by simp) (by simp)
   let W := q.subspace.preimage g
@@ -204,20 +182,21 @@ private lemma exists_finiteOpenSubspace_of_le_preimage {X Y : AlgebraicSpaces B 
       (isAlgebraicSpace_pullback B S hS q.toBase.hom (j.hom ≫ f.hom) T.property X'.property
         Y.property)
       q.isOpen
-  have hfac : Subfunctor.range (q.subspace.ι ≫ pullback.snd q.toBase.hom f.hom) ≤ U.val := by
+  have hfac : Subfunctor.range (q.subspace.ι ≫ pullback.snd q.toBase.hom f.hom) ≤ U.1 := by
     intro i z hz
     obtain ⟨x, rfl⟩ := hz
     exact hle i x.property
   let c := Subfunctor.lift (q.subspace.ι ≫ pullback.snd q.toBase.hom f.hom) hfac
   let b := pullback.lift (f := q.toBase.hom) (g := j.hom ≫ f.hom)
     (q.subspace.ι ≫ pullback.fst q.toBase.hom f.hom) c (by
-      change (q.subspace.ι ≫ pullback.fst q.toBase.hom f.hom) ≫ q.toBase.hom =
-        c ≫ U.val.ι ≫ f.hom
+      show (q.subspace.ι ≫ pullback.fst q.toBase.hom f.hom) ≫ q.toBase.hom =
+        c ≫ U.1.ι ≫ f.hom
       rw [← Category.assoc c, Subfunctor.lift_ι, Category.assoc, Category.assoc,
         pullback.condition])
   have hb : b ≫ g = q.subspace.ι := by
     apply pullback.hom_ext <;>
-      simp [b, g, pullback.map, Category.assoc, c, j]
+      simp [b, g, pullback.map, Category.assoc, c, j, pullback.lift_fst, pullback.lift_snd,
+        pullback.lift_snd_assoc]
   have _ : Mono g := mono_pullbackMap_of_mono q.toBase.hom j.hom f.hom
   have hiso : IsIso (q.subspace.fromPreimage g) :=
     isIso_fromPreimage_of_factor q.subspace g b hb
@@ -225,10 +204,10 @@ private lemma exists_finiteOpenSubspace_of_le_preimage {X Y : AlgebraicSpaces B 
   have he : e.hom ≫ q.subspace.ι = W.ι ≫ g := Subfunctor.fromPreimage_ι _ _
   have hfst : e.hom ≫ q.subspace.ι ≫ pullback.fst q.toBase.hom f.hom =
       W.ι ≫ pullback.fst q.toBase.hom (j.hom ≫ f.hom) := by
-    rw [← Category.assoc, he, Category.assoc]; congr 1; simp [g, pullback.map]
+    rw [← Category.assoc, he, Category.assoc]; congr 1; simp [g, pullback.map, pullback.lift_fst]
   have hsnd : e.hom ≫ q.subspace.ι ≫ pullback.snd q.toBase.hom f.hom =
       W.ι ≫ pullback.snd q.toBase.hom (j.hom ≫ f.hom) ≫ j.hom := by
-    rw [← Category.assoc, he, Category.assoc]; congr 1; simp [g, pullback.map]
+    rw [← Category.assoc, he, Category.assoc]; congr 1; simp [g, pullback.map, pullback.lift_snd]
   have hfinite : IsFinite B S hS (W.ι ≫ pullback.fst q.toBase.hom (j.hom ≫ f.hom)) := by
     rw [← hfst]
     exact isFinite_iso_hom_comp B S hS e _ q.finite_projection
@@ -245,18 +224,16 @@ same image under the 04PF map as the given pair by
 private theorem isIso_finiteOpenSubspaceMap_of_forall_le {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (U : {U : Subfunctor X.obj // IsOpenSubspace B S hS U})
     (hU : ∀ (T : AlgebraicSpaces B S hS) (q : FiniteOpenSubspace B S hS f T),
-      q.subspace ≤ U.val.preimage (pullback.snd q.toBase.hom f.hom)) :
+      q.subspace ≤ U.1.preimage (pullback.snd q.toBase.hom f.hom)) :
     IsIso (finiteOpenSubspaceMap B S hS
-      (ObjectProperty.homMk
-          U.val.ι : (⟨U.val.toFunctor, U.property.1⟩ : AlgebraicSpaces B S hS) ⟶ X)
-      ((ObjectProperty.homMk U.val.ι :
-        (⟨U.val.toFunctor, U.property.1⟩ : AlgebraicSpaces B S hS) ⟶ X) ≫ f) f rfl
-            U.property.2).val := by
+      (ObjectProperty.homMk U.1.ι : (⟨U.1.toFunctor, U.2.1⟩ : AlgebraicSpaces B S hS) ⟶ X)
+      ((ObjectProperty.homMk U.1.ι :
+        (⟨U.1.toFunctor, U.2.1⟩ : AlgebraicSpaces B S hS) ⟶ X) ≫ f) f rfl U.2.2).1 := by
   classical
-  let X' : AlgebraicSpaces B S hS := ⟨U.val.toFunctor, U.property.1⟩
-  let j : X' ⟶ X := ObjectProperty.homMk U.val.ι
-  let m := (finiteOpenSubspaceMap B S hS j (j ≫ f) f rfl U.property.2).val
-  have hm : Mono m := (finiteOpenSubspaceMap B S hS j (j ≫ f) f rfl U.property.2).property.1
+  let X' : AlgebraicSpaces B S hS := ⟨U.1.toFunctor, U.2.1⟩
+  let j : X' ⟶ X := ObjectProperty.homMk U.1.ι
+  let m := (finiteOpenSubspaceMap B S hS j (j ≫ f) f rfl U.2.2).1
+  have hm : Mono m := (finiteOpenSubspaceMap B S hS j (j ≫ f) f rfl U.2.2).2.1
   have hEpi : Epi m := by
     have hApp : ∀ T, Epi (m.app T) := by
       intro T
@@ -269,7 +246,7 @@ private theorem isIso_finiteOpenSubspaceMap_of_forall_le {X Y : AlgebraicSpaces 
         (schemeSpace T.unop) q (hU (schemeSpace T.unop) q)
       let s' := (P'.sections T.unop).symm p
       refine ⟨s', ?_⟩
-      have hspec := (finiteOpenSubspaceMap B S hS j (j ≫ f) f rfl U.property.2).property.2 T.unop s'
+      have hspec := (finiteOpenSubspaceMap B S hS j (j ≫ f) f rfl U.2.2).2.2 T.unop s'
       change (P'.sections T.unop s').toBase = _ ∧ _ at hspec
       have hps : P'.sections T.unop s' = p := (P'.sections T.unop).apply_symm_apply p
       rw [hps] at hspec
@@ -294,7 +271,7 @@ private lemma finiteOpenSubspace_le_preimage_locallyQuasiFinitePart
     (hf : IsLocallyOfFiniteType B S hS f.hom) (T : AlgebraicSpaces B S hS)
     (q : FiniteOpenSubspace B S hS f T) :
     q.subspace ≤
-      (locallyQuasiFinitePart B S hS X.property Y.property f.hom hf).val.preimage
+      (locallyQuasiFinitePart B S hS X.property Y.property f.hom hf).1.preimage
         (pullback.snd q.toBase.hom f.hom) := by
   have hQ : IsAlgebraicSpace B S hS (pullback q.toBase.hom f.hom) :=
     isAlgebraicSpace_pullback B S hS q.toBase.hom f.hom T.property X.property Y.property
@@ -304,7 +281,7 @@ private lemma finiteOpenSubspace_le_preimage_locallyQuasiFinitePart
     (pullback.fst q.toBase.hom f.hom) hfQ ⟨q.subspace, q.isOpen⟩
     (isQuasiFinite_of_isFinite B S hS _ q.isOpen.1 T.property q.finite_projection).1
   change q.subspace ≤ (locallyQuasiFinitePart B S hS hQ T.property
-    (pullback.fst q.toBase.hom f.hom) hfQ).val at hmax
+    (pullback.fst q.toBase.hom f.hom) hfQ).1 at hmax
   rwa [hEq] at hmax
 
 /-- **Stacks 04NW, the canonical open subspace as an algebraic space.** The maximal open
@@ -313,22 +290,22 @@ type over which the morphism is locally quasi-finite, regarded as an algebraic s
 `S`. -/
 noncomputable def locallyQuasiFinitePartSpace {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hf : IsLocallyOfFiniteType B S hS f.hom) : AlgebraicSpaces B S hS :=
-  ⟨(locallyQuasiFinitePart B S hS X.property Y.property f.hom hf).val.toFunctor,
-    (locallyQuasiFinitePart B S hS X.property Y.property f.hom hf).property.1⟩
+  ⟨(locallyQuasiFinitePart B S hS X.property Y.property f.hom hf).1.toFunctor,
+    (locallyQuasiFinitePart B S hS X.property Y.property f.hom hf).2.1⟩
 
 /-- The open immersion of the maximal locally quasi-finite open subspace of the source into the
 source. -/
 noncomputable def locallyQuasiFinitePartInclusion {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hf : IsLocallyOfFiniteType B S hS f.hom) :
     locallyQuasiFinitePartSpace B S hS f hf ⟶ X :=
-  ObjectProperty.homMk (locallyQuasiFinitePart B S hS X.property Y.property f.hom hf).val.ι
+  ObjectProperty.homMk (locallyQuasiFinitePart B S hS X.property Y.property f.hom hf).1.ι
 
 /-- The inclusion of the maximal locally quasi-finite open subspace of the source is an open
 immersion. -/
 theorem isOpenImmersion_locallyQuasiFinitePartInclusion {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (hf : IsLocallyOfFiniteType B S hS f.hom) :
     IsOpenImmersion B S hS (locallyQuasiFinitePartInclusion B S hS f hf).hom :=
-  (locallyQuasiFinitePart B S hS X.property Y.property f.hom hf).property.2
+  (locallyQuasiFinitePart B S hS X.property Y.property f.hom hf).2.2
 
 /-- **Stacks 04PG.** Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S` which
 is locally of finite type and let `X' ⊆ X` be the maximal open subspace over which `f` is
@@ -339,7 +316,7 @@ theorem isIso_finiteOpenSubspaceMap_locallyQuasiFinitePart {X Y : AlgebraicSpace
     (f : X ⟶ Y) (hf : IsLocallyOfFiniteType B S hS f.hom) :
     IsIso (finiteOpenSubspaceMap B S hS (locallyQuasiFinitePartInclusion B S hS f hf)
       (locallyQuasiFinitePartInclusion B S hS f hf ≫ f) f rfl
-      (isOpenImmersion_locallyQuasiFinitePartInclusion B S hS f hf)).val :=
+      (isOpenImmersion_locallyQuasiFinitePartInclusion B S hS f hf)).1 :=
   isIso_finiteOpenSubspaceMap_of_forall_le B S hS f
     (locallyQuasiFinitePart B S hS X.property Y.property f.hom hf)
     (finiteOpenSubspace_le_preimage_locallyQuasiFinitePart B S hS f hf)
@@ -355,7 +332,7 @@ noncomputable def finitePartIsoLocallyQuasiFinitePart {X Y : AlgebraicSpaces B S
   haveI := isIso_finiteOpenSubspaceMap_locallyQuasiFinitePart B S hS f hf
   asIso (finiteOpenSubspaceMap B S hS (locallyQuasiFinitePartInclusion B S hS f hf)
     (locallyQuasiFinitePartInclusion B S hS f hf ≫ f) f rfl
-    (isOpenImmersion_locallyQuasiFinitePartInclusion B S hS f hf)).val
+    (isOpenImmersion_locallyQuasiFinitePartInclusion B S hS f hf)).1
 
 end AlgebraicGeometry.Space
 

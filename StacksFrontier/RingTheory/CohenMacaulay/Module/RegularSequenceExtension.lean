@@ -613,10 +613,10 @@ since `Supp M` is closed under specialization and contains `p`. Minimality then 
 @[stacks 0BUS, ega "0 16.5.4", ega "IV 7.2.1.1" "more general"]
 theorem coheight_eq_supportDim_of_mem_associatedPrimes_of_isCohenMacaulayModule
     (hCM : IsCohenMacaulayModule R M) {p : Ideal R} (hp : p ∈ associatedPrimes R M) :
-    (Order.coheight (⟨p, hp.toIsPrime⟩ : PrimeSpectrum R) : WithBot ℕ∞) = Module.supportDim R M ∧
-      ∀ q ∈ Module.support R M, q ≤ (⟨p, hp.toIsPrime⟩ : PrimeSpectrum R) →
-        q = (⟨p, hp.toIsPrime⟩ : PrimeSpectrum R) := by
-  set P : PrimeSpectrum R := ⟨p, hp.toIsPrime⟩ with hP
+    (Order.coheight (⟨p, hp.1⟩ : PrimeSpectrum R) : WithBot ℕ∞) = Module.supportDim R M ∧
+      ∀ q ∈ Module.support R M, q ≤ (⟨p, hp.1⟩ : PrimeSpectrum R) →
+        q = (⟨p, hp.1⟩ : PrimeSpectrum R) := by
+  set P : PrimeSpectrum R := ⟨p, hp.1⟩ with hP
   -- `Supp M` is closed under specialization, being the zero locus of the annihilator.
   have hspec : ∀ x ∈ Module.support R M, ∀ y, x ≤ y → y ∈ Module.support R M := by
     intro x hx y hxy
@@ -765,15 +765,14 @@ theorem krullDim_support_eq_of_surjective_algebraMap
     rw [← Set.mem_range, range_comap_of_surjective S _ hφ, PrimeSpectrum.mem_zeroLocus]
     exact (Ideal.comap_mono bot_le).trans hq
   let e : Module.support S N ≃o Module.support R N :=
-    { toFun p := ⟨PrimeSpectrum.comap (algebraMap R S) p, (hmem p).2 p.property⟩
-      invFun q := ⟨(hsurj q q.property).choose, (hmem _).1 <| by
-        rw [(hsurj q q.property).choose_spec]
-        exact q.property⟩
+    { toFun p := ⟨PrimeSpectrum.comap (algebraMap R S) p, (hmem p).2 p.2⟩
+      invFun q := ⟨(hsurj q q.2).choose, (hmem _).1 <| by
+        rw [(hsurj q q.2).choose_spec]
+        exact q.2⟩
       left_inv p := Subtype.ext (PrimeSpectrum.comap_injective_of_surjective _ hφ
-        (hsurj _ ((hmem p).2 p.property)).choose_spec)
-      right_inv q := Subtype.ext (hsurj q q.property).choose_spec
-      map_rel_iff' {a b} :=
-        Ideal.comap_le_comap_iff_of_surjective _ hφ a.val.asIdeal b.val.asIdeal }
+        (hsurj _ ((hmem p).2 p.2)).choose_spec)
+      right_inv q := Subtype.ext (hsurj q q.2).choose_spec
+      map_rel_iff' {a b} := Ideal.comap_le_comap_iff_of_surjective _ hφ a.1.asIdeal b.1.asIdeal }
   exact (Order.krullDim_eq_of_orderIso e).symm
 
 /-- Along a surjection `R → S`, the submodule `(l) N` agrees with `(φ l) N`. -/

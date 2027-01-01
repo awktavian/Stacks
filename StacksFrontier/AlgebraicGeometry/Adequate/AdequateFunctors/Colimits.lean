@@ -51,21 +51,13 @@ namespace AdequateFunctor
 
 universe i j k u v w
 
-/-- Discrete colimits of module-valued functors, found directly: instance search through
-`HasColimitsOfSize` times out. -/
-local instance hasColimitsOfShape_discrete_moduleValuedFunctor (A : Type u) [CommRing A]
-    (ι : Type w) : HasColimitsOfShape (Discrete ι)
-    (PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A)) :=
-  PresheafOfModules.hasColimitsOfShape _ _
-
 section Exactness
 
 variable (A : Type u) [CommRing A]
 
 /-- Coproducts of module-valued functors indexed by a type in the value universe are exact. -/
 public lemma hasExactColimitsOfShape_moduleValuedFunctor (ι : Type w) :
-    HasExactColimitsOfShape (Discrete ι) (PresheafOfModules.{max u v w}
-        (algebraRingDiagram.{v} A)) :=
+    HasExactColimitsOfShape (Discrete ι) (ModuleValuedFunctor.{max u v w, v} A) :=
   let _ : AB4OfSize.{w} AddCommGrpCat.{max u v w} :=
     AB4OfSize_shrink.{w, max u v w} (C := AddCommGrpCat.{max u v w})
   let _ := AB4OfSize.ofShape (C := AddCommGrpCat.{max u v w}) ι
@@ -99,7 +91,7 @@ public lemma sigma_map_moduleExtensionFunctor_map {J : Type (max u v w)}
   apply colimit.hom_ext
   intro j
   obtain ⟨j⟩ := j
-  change Sigma.ι _ j ≫ _ = Sigma.ι _ j ≫ _
+  show Sigma.ι _ j ≫ _ = Sigma.ι _ j ≫ _
   rw [Sigma.ι_map_assoc, ι_comp_sigmaComparison, ι_comp_sigmaComparison_assoc,
     ← (moduleExtensionFunctor.{max u v w, v} A).map_comp,
     ← (moduleExtensionFunctor.{max u v w, v} A).map_comp, Sigma.ι_map]
@@ -113,13 +105,12 @@ variable {A : Type u} [CommRing A]
 /-- A direct sum of adequate module-valued functors, indexed by a type in the value universe,
 is adequate. -/
 private lemma isAdequate_coproduct_small {ι : Type (max u v w)}
-    (F : ι → PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A))
+    (F : ι → ModuleValuedFunctor.{max u v w, v} A)
     (hF : ∀ a, IsAdequate (𝟭 _) (F a)) :
     IsAdequate (𝟭 _) (∐ F) := by
   classical
   choose M N f he using fun a => (isAdequate_iff (F a)).mp (hF a)
-  let _ : HasExactColimitsOfShape (Discrete ι)
-      (PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A)) :=
+  let _ : HasExactColimitsOfShape (Discrete ι) (ModuleValuedFunctor.{max u v w, v} A) :=
     hasExactColimitsOfShape_moduleValuedFunctor A ι
   let E := moduleExtensionFunctor.{max u v w, v} A
   let eM : E.obj (∐ M) ≅ ∐ (fun a => E.obj (M a)) := PreservesCoproduct.iso E M
@@ -134,7 +125,7 @@ private lemma isAdequate_coproduct_small {ι : Type (max u v w)}
 /-- A colimit of adequate module-valued functors over a shape in the value universe is
 adequate. -/
 private lemma isAdequate_colimit_small {J : Type (max u v w)} [Category.{max u v w} J]
-    (F : J ⥤ PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A))
+    (F : J ⥤ ModuleValuedFunctor.{max u v w, v} A)
     (hF : ∀ a, IsAdequate (𝟭 _) (F.obj a)) :
     IsAdequate (𝟭 _) (colimit F) := by
   let s : (∐ fun f : Σ p : J × J, p.1 ⟶ p.2 => F.obj f.1.1) ⟶ ∐ F.obj :=
@@ -153,7 +144,7 @@ private lemma isAdequate_colimit_small {J : Type (max u v w)} [Category.{max u v
 /-- **Stacks Lemma 06V4, direct sums.** A direct sum of adequate functors is adequate. -/
 @[stacks 06V4 "direct sums"]
 public lemma isAdequate_coproduct {ι : Type i} [Small.{max u v w} ι]
-    (F : ι → PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A)) [HasCoproduct F]
+    (F : ι → ModuleValuedFunctor.{max u v w, v} A) [HasCoproduct F]
     (hF : ∀ a, IsAdequate (𝟭 _) (F a)) :
     IsAdequate (𝟭 _) (∐ F) := by
   let e : ι ≃ Shrink.{max u v w} ι := equivShrink ι
@@ -165,7 +156,7 @@ public lemma isAdequate_coproduct {ι : Type i} [Small.{max u v w} ι]
 @[stacks 06V4 "colimits"]
 public lemma isAdequate_colimit {J : Type j} [Category.{k} J]
     [EssentiallySmall.{max u v w} J]
-    (F : J ⥤ PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A)) [HasColimit F]
+    (F : J ⥤ ModuleValuedFunctor.{max u v w, v} A) [HasColimit F]
     (hF : ∀ a, IsAdequate (𝟭 _) (F.obj a)) :
     IsAdequate (𝟭 _) (colimit F) := by
   let e : J ≌ SmallModel.{max u v w} J := equivSmallModel.{max u v w} J

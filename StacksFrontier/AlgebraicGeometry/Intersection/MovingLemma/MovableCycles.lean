@@ -47,7 +47,7 @@ variable (C : ChowSituation.{u}) {X : Scheme.{u}} (sX : X ⟶ C.S) [LocallyOfFin
 equivalent to `α` intersects every `β i` properly. -/
 def IsMovableOff (α : CycleGroup C sX k) : Prop :=
   ∃ α' : CycleGroup C sX k, RationallyEquivalent C sX k α' α ∧
-    ∀ i, AlgebraicCycle.IntersectProperly α'.val (β i)
+    ∀ i, AlgebraicCycle.IntersectProperly α'.1 (β i)
 
 variable {C sX k β}
 
@@ -107,44 +107,44 @@ public theorem IsMovableOff.of_rationallyEquivalent {α₁ α₂ : CycleGroup C 
 
 /-- A cycle which itself intersects every `β i` properly is movable. -/
 public theorem IsMovableOff.of_intersectProperly {α : CycleGroup C sX k}
-    (h : ∀ i, AlgebraicCycle.IntersectProperly α.val (β i)) : IsMovableOff C sX k β α :=
+    (h : ∀ i, AlgebraicCycle.IntersectProperly α.1 (β i)) : IsMovableOff C sX k β α :=
   ⟨α, rationallyEquivalent_self _, h⟩
 
 /-- The induction behind `isMovableOff_of_forall_pointCycle`, on the size of the support. -/
 private theorem isMovableOff_of_forall_pointCycle_aux [CompactSpace X] (S : Set X)
     (hpt : ∀ x ∈ S, ∀ (hx : relativeDimension C.dimensionFunction sX x = k),
       IsMovableOff C sX k β (pointCycle C sX k x hx)) :
-    ∀ (m : ℕ) (α : CycleGroup C sX k), Function.support (α.val : X → ℤ) ⊆ S →
-      (Function.support (α.val : X → ℤ)).ncard ≤ m → IsMovableOff C sX k β α := by
+    ∀ (m : ℕ) (α : CycleGroup C sX k), Function.support (α.1 : X → ℤ) ⊆ S →
+      (Function.support (α.1 : X → ℤ)).ncard ≤ m → IsMovableOff C sX k β α := by
   classical
   intro m
   induction m with
   | zero =>
     intro α _ hα
     have hfin := finite_support_of_compactSpace C sX k α
-    have hempty : Function.support (α.val : X → ℤ) = ∅ :=
+    have hempty : Function.support (α.1 : X → ℤ) = ∅ :=
       (Set.ncard_eq_zero hfin).mp (Nat.le_zero.mp hα)
     have hα0 : α = 0 := by
       refine Subtype.ext (Function.locallyFinsuppWithin.ext fun x ↦ ?_)
-      have hx : x ∉ Function.support (α.val : X → ℤ) := by rw [hempty]; exact Set.notMem_empty x
+      have hx : x ∉ Function.support (α.1 : X → ℤ) := by rw [hempty]; exact Set.notMem_empty x
       simpa using hx
     rw [hα0]
     exact IsMovableOff.zero
   | succ m ih =>
     intro α hαS hα
     have hfin := finite_support_of_compactSpace C sX k α
-    rcases (Function.support (α.val : X → ℤ)).eq_empty_or_nonempty with hempty | ⟨x, hx⟩
+    rcases (Function.support (α.1 : X → ℤ)).eq_empty_or_nonempty with hempty | ⟨x, hx⟩
     · exact ih α hαS (by rw [hempty, Set.ncard_empty]; exact Nat.zero_le _)
     · have hxd : relativeDimension C.dimensionFunction sX x = k :=
-        (mem_cyclesOfDimension_iff_forall_point C sX k α.val).mp α.property x hx
-      set α₀ : CycleGroup C sX k := α - α.val x • pointCycle C sX k x hxd with hα₀
-      have hsupp : Function.support (α₀.val : X → ℤ) ⊆
-          Function.support (α.val : X → ℤ) \ {x} := by
+        (mem_cyclesOfDimension_iff_forall_point C sX k α.1).mp α.2 x hx
+      set α₀ : CycleGroup C sX k := α - α.1 x • pointCycle C sX k x hxd with hα₀
+      have hsupp : Function.support (α₀.1 : X → ℤ) ⊆
+          Function.support (α.1 : X → ℤ) \ {x} := by
         intro y hy
-        have hy' : α.val y - α.val x * (if y = x then 1 else 0) ≠ 0 := by
-          have : α₀.val y = α.val y - α.val x * (if y = x then 1 else 0) := by
+        have hy' : α.1 y - α.1 x * (if y = x then 1 else 0) ≠ 0 := by
+          have : α₀.1 y = α.1 y - α.1 x * (if y = x then 1 else 0) := by
             rw [hα₀]
-            change α.val y - (α.val x • (pointCycle C sX k x hxd).val) y = _
+            show α.1 y - (α.1 x • (pointCycle C sX k x hxd).1) y = _
             rw [Function.locallyFinsuppWithin.coe_zsmul, Pi.smul_apply, pointCycle_apply,
               smul_eq_mul]
           rw [← this]; exact hy
@@ -152,14 +152,14 @@ private theorem isMovableOff_of_forall_pointCycle_aux [CompactSpace X] (S : Set 
         · subst hyx; simp at hy'
         · refine ⟨?_, hyx⟩
           simpa [hyx] using hy'
-      have hcard : (Function.support (α₀.val : X → ℤ)).ncard ≤ m := by
+      have hcard : (Function.support (α₀.1 : X → ℤ)).ncard ≤ m := by
         have h1 := Set.ncard_le_ncard hsupp (hfin.sdiff)
-        have h2 : (Function.support (α.val : X → ℤ) \ {x}).ncard =
-            (Function.support (α.val : X → ℤ)).ncard - 1 :=
+        have h2 : (Function.support (α.1 : X → ℤ) \ {x}).ncard =
+            (Function.support (α.1 : X → ℤ)).ncard - 1 :=
           Set.ncard_sdiff_singleton_of_mem hx
-        have h3 : 0 < (Function.support (α.val : X → ℤ)).ncard := (Set.ncard_pos hfin).mpr ⟨x, hx⟩
+        have h3 : 0 < (Function.support (α.1 : X → ℤ)).ncard := (Set.ncard_pos hfin).mpr ⟨x, hx⟩
         omega
-      have hdec : α = α₀ + α.val x • pointCycle C sX k x hxd := by rw [hα₀]; abel
+      have hdec : α = α₀ + α.1 x • pointCycle C sX k x hxd := by rw [hα₀]; abel
       rw [hdec]
       exact (ih α₀ (fun y hy ↦ hαS (hsupp hy).1) hcard).add ((hpt x (hαS hx) hxd).zsmul _)
 
@@ -167,10 +167,10 @@ private theorem isMovableOff_of_forall_pointCycle_aux [CompactSpace X] (S : Set 
 quasi-compact scheme a cycle has finite support, so it is a finite integral combination of the
 prime cycles of those points, and movable cycles form a subgroup. -/
 public theorem isMovableOff_of_forall_pointCycle [CompactSpace X] (α : CycleGroup C sX k)
-    (hpt : ∀ (x : X) (hx : relativeDimension C.dimensionFunction sX x = k), α.val x ≠ 0 →
+    (hpt : ∀ (x : X) (hx : relativeDimension C.dimensionFunction sX x = k), α.1 x ≠ 0 →
       IsMovableOff C sX k β (pointCycle C sX k x hx)) :
     IsMovableOff C sX k β α :=
-  isMovableOff_of_forall_pointCycle_aux (Function.support (α.val : X → ℤ))
+  isMovableOff_of_forall_pointCycle_aux (Function.support (α.1 : X → ℤ))
     (fun x hxS hx ↦ hpt x hx hxS) _ α subset_rfl le_rfl
 
 end Stacks.Chow

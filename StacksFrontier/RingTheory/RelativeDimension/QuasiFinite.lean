@@ -118,8 +118,8 @@ is below the other. -/
 theorem krullDimAt_eq_topologicalKrullDimAt {X : Type*} [TopologicalSpace X] (x : X) :
     krullDimAt x = topologicalKrullDimAt X x :=
   le_antisymm
-    (le_iInf fun U => iInf_le_of_le ⟨U.val, U.property.2, U.property.1⟩ le_rfl)
-    (le_iInf fun U => iInf_le_of_le ⟨U.val, U.property.2, U.property.1⟩ le_rfl)
+    (le_iInf fun U => iInf_le_of_le ⟨U.1, U.2.2, U.2.1⟩ le_rfl)
+    (le_iInf fun U => iInf_le_of_le ⟨U.1, U.2.2, U.2.1⟩ le_rfl)
 
 /-- The natural ring map `S → S ⊗_R κ(p)` of `S` into the fibre `p.Fiber S` over the prime
 `p`, given by `s ↦ 1 ⊗ s`. Pulling back primes along this map realizes the canonical
@@ -660,6 +660,8 @@ private theorem scalarRTensorAlgEquiv_monomial_tmul
   congr 1
   rw [smul_eq_mul, Algebra.smul_def, mul_comm]
 
+set_option maxHeartbeats 400000 in
+-- needed: `module_finite_residueField_fiber_descent` exhausts the default budget in `whnf`
 /-- Base change of the normalization through residue fields (Stacks tag 00PM). Given the
 `B = R[t₁,…,tₙ]`-algebra structure `instB` on `S₁ = S_{g₁}` defined by `tᵢ ↦ yᵢ`, i.e.
 `algebraMap B S₁ = (aeval y).toRingHom`, together with the `κ(p)`-fibre normalization

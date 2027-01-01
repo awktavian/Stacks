@@ -117,9 +117,7 @@ private theorem isOpen_flat_tilde_stalk_of_finite_weakAss
       IsLocalizedModule.linearEquiv q.asIdeal.primeCompl
         (LocalizedModule.mkLinearMap _ M) (tilde.toStalk M q).hom
     exact (Module.Flat.equiv_iff (e.restrictScalars A)).symm
-  refine ⟨?_, hEq⟩
-  convert hO using 1
-  exact Set.ext hEq
+  exact ⟨Set.ext hEq ▸ hO, hEq⟩
 
 /-- Relative flatness of `M~` at a point of `Spec B`, over an affine open `V` of the base through
 `φ : Γ(S, V) ⟶ B`, is flatness of its stalk over `Γ(S, V)`. -/
@@ -130,10 +128,10 @@ private theorem isFlatOverAt_tilde_iff_flat_stalk
       (letI : Module Γ(S, V) ((tilde M).presheaf.stalk q) := Module.compHom _ φ.hom
        Module.Flat Γ(S, V) ((tilde M).presheaf.stalk q)) := by
   let _ : Module Γ(S, V) ((tilde M).presheaf.stalk q) := Module.compHom _ φ.hom
-  change IsFlatOverAt (Spec.map φ ≫ hV.fromSpec).toLRSHom.toShHom (tilde M) q ↔
+  show IsFlatOverAt (Spec.map φ ≫ hV.fromSpec).toLRSHom.toShHom (tilde M) q ↔
     Module.Flat Γ(S, V) ((tilde M).presheaf.stalk q)
   have hx : (Spec.map φ ≫ hV.fromSpec) q ∈ V := by
-    change (Spec.map φ q) ∈ hV.fromSpec ⁻¹ᵁ V
+    show (Spec.map φ q) ∈ hV.fromSpec ⁻¹ᵁ V
     rw [hV.fromSpec_preimage_self]
     trivial
   rw [flatOverAt_iff_flat_sectionsStalk (Spec.map φ ≫ hV.fromSpec) (tilde M) hV q hx]
@@ -160,14 +158,14 @@ private theorem isFlatOverAt_tilde_iff_flat_stalk
   have hmodule : moduleLeft = moduleRight := by
     apply Module.ext'
     intro a m
-    change ((Spec.map φ ≫ hV.fromSpec).stalkMap q).hom
+    show ((Spec.map φ ≫ hV.fromSpec).stalkMap q).hom
         ((S.presheaf.germ V _ hx).hom a) • m = (φ.hom a) • m
     have hval := congrArg (fun t : Γ(S, V) ⟶ (Spec B).presheaf.stalk q => t a) hr
     change ((Spec.map φ ≫ hV.fromSpec).stalkMap q).hom
         ((S.presheaf.germ V _ hx).hom a) =
       algebraMap B ((Spec B).presheaf.stalk q) (φ.hom a) at hval
     rw [hval, hB]
-  change @Module.Flat Γ(S, V) N _ _ moduleLeft ↔ @Module.Flat Γ(S, V) N _ _ moduleRight
+  show @Module.Flat Γ(S, V) N _ _ moduleLeft ↔ @Module.Flat Γ(S, V) N _ _ moduleRight
   rw [hmodule]
 
 /-- **The affine case.** Openness of the relative flat locus for a module of finite type on the
@@ -218,9 +216,9 @@ private theorem exists_affine_chart_of_locally_finite_weakAss
       IsAffineOpen V ∧ V ≤ g ⁻¹ᵁ W ∧ y ∈ V := by
   obtain ⟨W₀, hgyW₀, hW₀fin⟩ := hS (g y)
   obtain ⟨_, ⟨W, hW, rfl⟩, hgyW, hWW₀⟩ :=
-    S.isBasis_affineOpens.exists_subset_of_mem_open hgyW₀ W₀.isOpen
+    S.isBasis_affineOpens.exists_subset_of_mem_open hgyW₀ W₀.2
   obtain ⟨_, ⟨V, hV, rfl⟩, hyV, hVW⟩ :=
-    Y.isBasis_affineOpens.exists_subset_of_mem_open hgyW (g ⁻¹ᵁ W).isOpen
+    Y.isBasis_affineOpens.exists_subset_of_mem_open hgyW (g ⁻¹ᵁ W).2
   exact ⟨W, V, hW, weaklyAssociatedPrimes_sections_finite (SheafOfModules.unit S.ringCatSheaf) hW
     hWW₀ hW₀fin, hV, hVW, hyV⟩
 
@@ -297,7 +295,7 @@ private theorem isFinitePresentation_pullback_of_flat_affine
   -- the whole spectrum is the basic open of `1`, so Stacks 05IL applies there
   have hMfp : Module.FinitePresentation B M := by
     refine Module.FinitePresentation.of_localizationSpan (s := ({1} : Set B)) (by simp) fun a => ?_
-    rw [show a.val = (1 : B) from Set.mem_singleton_iff.mp a.property]
+    rw [show a.1 = (1 : B) from Set.mem_singleton_iff.mp a.2]
     exact Stacks.Flatness.finitePresentation_localizedModule_away_of_basicOpen_subset_flatLocus
       hWA (1 : B) fun q _ => hflatlocalized q
   exact (SheafOfModules.isFinitePresentation (Spec B).ringCatSheaf).prop_of_iso
@@ -323,14 +321,14 @@ theorem isFinitePresentation_restrict_of_subset_flatLocus
   have : G.IsQuasicoherent := Scheme.Modules.isQuasicoherent_restrictFunctor U.ι F
   have : G.IsFiniteType := Stacks.AlgebraicGeometry.CoherentTFAE.isFiniteType_restrict U.ι F
   have hflat (y : Y) : IsFlatOverAt g.toLRSHom.toShHom G y :=
-    (isFlatOverAt_restrict_iff U.ι f F y).mpr (hU y.property)
+    (isFlatOverAt_restrict_iff U.ι f F y).mpr (hU y.2)
   -- the charts of the cover: an affine `V` of `U` over an affine `W` of `S` inside a witness
   let I : Type u := Σ W : S.affineOpens, {V : Y.affineOpens //
-      (weaklyAssociatedPrimes (Γ(S, W.val) : Type u) (Γ(S, W.val) : Type u)).Finite ∧
-        V.val ≤ g ⁻¹ᵁ W.val}
+      (weaklyAssociatedPrimes (Γ(S, W.1) : Type u) (Γ(S, W.1) : Type u)).Finite ∧
+        V.1 ≤ g ⁻¹ᵁ W.1}
   let 𝒰open : Y.Cover (Scheme.precoverage @IsOpenImmersion) :=
-    Scheme.Cover.mkOfCovers I (fun i => Spec Γ(Y, i.2.val.val))
-      (fun i => i.2.val.property.fromSpec)
+    Scheme.Cover.mkOfCovers I (fun i => Spec Γ(Y, i.2.1.1))
+      (fun i => i.2.1.2.fromSpec)
       (fun y => by
         obtain ⟨W, V, hW, hWA, hV, hVW, hyV⟩ :=
           exists_affine_chart_of_locally_finite_weakAss g hS y
@@ -339,13 +337,12 @@ theorem isFinitePresentation_restrict_of_subset_flatLocus
           rwa [hV.opensRange_fromSpec]
         obtain ⟨z, hz⟩ := Scheme.Hom.mem_opensRange.mp hrange
         exact ⟨⟨⟨W, hW⟩, ⟨V, hV⟩, hWA, hVW⟩, z, hz⟩)
-      (fun i => i.2.val.property.isOpenImmersion_fromSpec)
+      (fun i => i.2.1.2.isOpenImmersion_fromSpec)
   let 𝒰 : Y.Cover Scheme.fpqcPrecoverage :=
     { __ := 𝒰open.toPreZeroHypercover
       mem₀ := Scheme.zariskiPrecoverage_le_fpqcPrecoverage Y 𝒰open.mem₀ }
   exact isFinitePresentation_of_pullback_fpqcCover G 𝒰 fun i =>
-    isFinitePresentation_pullback_of_flat_affine g G hflat i.1.property i.2.property.1
-      i.2.val.property i.2.property.2
+    isFinitePresentation_pullback_of_flat_affine g G hflat i.1.2 i.2.2.1 i.2.1.2 i.2.2.2
 
 /-- **Stacks Project, Tag 05IK (finite presentation on the flat locus).** For a morphism locally
 of finite presentation whose target has locally finite weakly associated points, a quasi-coherent

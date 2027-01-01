@@ -203,7 +203,7 @@ theorem isQuasiCompact_of_isInitial {F : Sheaf J (Type max u v)} (hF : IsInitial
   intro I G f _
   refine ⟨∅, Set.finite_empty, ?_⟩
   have hempty : IsEmpty ((∅ : Set I) : Type max u v) := by simp only [Set.isEmpty_coe_sort]
-  have : IsIso (Sigma.desc fun j : ((∅ : Set I) : Type max u v) => f j.val) :=
+  have : IsIso (Sigma.desc fun j : ((∅ : Set I) : Type max u v) => f j.1) :=
     ⟨⟨hF.to _, (isInitialSigmaObjOfIsEmpty (J := J) _).hom_ext _ _, hF.hom_ext _ _⟩⟩
   infer_instance
 

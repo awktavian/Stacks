@@ -44,28 +44,12 @@ import StacksCore.Tactic.EgaSgaAttribute
 Stacks tag 00YU (Remark 7.44.4).  For a functor `u : C ⥤ D`, the left adjoint `u_p` of the
 precomposition functor `u^p` is the left Kan extension along `uᵒᵖ`, computed pointwise as a
 colimit over the comma category `CostructuredArrow uᵒᵖ V` (the opposite of the Stacks index
-category `I^u_V`); the abelian version `u_p^{ab}` is the same colimit taken in `Ab`, and it is
-left adjoint to `u^p` on abelian presheaves.  The forgetful functor `Ab → Set` induces a
-comparison map `θ_F : u_p (F^set) ⟶ forget ∘ (u_p^{ab} F)`, and the two constructions *agree*
-when every `θ_{F,V}` is bijective.
-
-Agreement fails already for `C` empty and `D = PUnit`, where the index category is empty, so
-`(u_p F^set)(V)` is empty while `(u_p^{ab} F)(V)` contains `0`.  This witness is a genuine
-morphism of sites in the sense of Stacks 00X1 (`CategoryTheory.Functor.IsMorphismOfSites`):
-equip `PUnit` with the topology `⊤`, in which the empty family covers the point.  Continuity is
-vacuous because `C` has no objects, and every sheaf of sets for `⊤` is terminal, so `u_s` is
-exact.
-
-## Main results
-
-* `uShriekAb`, `uShriekAbAdjunction`: `u_p^{ab}` by the same colimits, and `u_p^{ab} ⊣ u^p`.
-* `exists_isMorphismOfSites_not_bijective_theta` (in
-  `AbelianVersusSetsMorphismOfSites` of
-  `StacksFrontier.CategoryTheory.Sites.Presheaf.AlgebraicStructure`):
-  there are sites `(C, J)`, `(D, K)` and a
-  continuous functor `u : C ⥤ D` defining a morphism of sites, an abelian presheaf `F` and an
-  object `V` with `θ_{F,V}` not bijective (Stacks 00YU).
-* `not_universally_agrees`: the same failure for a bare functor, with no topologies.
+category `I^u_V`); the abelian version `u_p^{ab}` is the same colimit taken in `Ab`.  The
+forgetful functor `Ab → Set` induces a comparison map
+`θ_F : u_p (F^set) ⟶ forget ∘ (u_p^{ab} F)`, and the two constructions *agree* when every
+`θ_{F,V}` is bijective.  Agreement fails already for `C` empty and `D = PUnit`, where the
+index category is empty, so `(u_p F^set)(V)` is empty while `(u_p^{ab} F)(V)` contains `0`.
+Only the bare functor `u` enters, no Grothendieck topology.
 -/
 
 @[expose] public section

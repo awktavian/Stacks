@@ -121,56 +121,55 @@ theorem fixed_geometricComponent_iff_exists_geometricallyIrreducible_component
     (Tbar : (galoisActionOnGeometricIrreducibleComponents k ksep (Over.mk f)).V) :
     (∀ σ : MulOpposite (ksep ≃ₐ[k] ksep),
       ConcreteCategory.hom
-        ((galoisActionOnGeometricIrreducibleComponents k ksep (Over.mk f)).ρ σ).asHom Tbar =
+        ((galoisActionOnGeometricIrreducibleComponents k ksep (Over.mk f)).ρ σ) Tbar =
         Tbar) ↔
       ∃ T : irreducibleComponents X,
         GeometricallyIrreducible
           ((Scheme.IdealSheafData.vanishingIdeal
-              ⟨(T : Set X),
-                  isClosed_of_mem_irreducibleComponents T.val T.property⟩).subschemeι ≫ f) ∧
+              ⟨(T : Set X), isClosed_of_mem_irreducibleComponents T.1 T.2⟩).subschemeι ≫ f) ∧
         (pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap k ksep)))).base ⁻¹'
-          (T : Set X) = Tbar.val := by
+          (T : Set X) = Tbar.1 := by
   let p := pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap k ksep)))
   constructor
   · intro hfixed
     have hstable : ∀ σ : ksep ≃ₐ[k] ksep,
-        (galoisBaseChangeMap k ksep X f σ) ⁻¹' Tbar.val = Tbar.val := by
+        (galoisBaseChangeMap k ksep X f σ) ⁻¹' Tbar.1 = Tbar.1 := by
       intro σ
       let g : pullback f (Spec.map (CommRingCat.ofHom (algebraMap k ksep))) ⟶
           pullback f (Spec.map (CommRingCat.ofHom (algebraMap k ksep))) :=
         galoisBaseChangeMap k ksep X f σ
-      have himage : g '' Tbar.val = Tbar.val := congrArg Subtype.val (hfixed (MulOpposite.op σ))
+      have himage : g '' Tbar.1 = Tbar.1 := congrArg Subtype.val (hfixed (MulOpposite.op σ))
       have hbij : Function.Bijective g.base :=
         (TopCat.homeoOfIso (Scheme.forgetToTop.mapIso
-          ((galoisActionOnBaseChange k ksep (Over.mk f)).ρAut (MulOpposite.op σ)).asIso)).bijective
+          ((galoisActionOnBaseChange k ksep (Over.mk f)).ρAut (MulOpposite.op σ)))).bijective
       exact (Set.preimage_eq_iff_eq_image hbij).mpr himage.symm
     obtain ⟨T, hTclosed, hpre⟩ :=
       exists_closed_subset_with_preimage_eq_of_galois_invariant
-        k ksep X f Tbar.val (isClosed_of_mem_irreducibleComponents Tbar.val Tbar.property) hstable
+        k ksep X f Tbar.1 (isClosed_of_mem_irreducibleComponents Tbar.1 Tbar.2) hstable
     have hT : T ∈ irreducibleComponents X :=
       mem_irreducibleComponents_of_preimage_eq p.continuous p.surjective
-        (Flat.generalizingMap p) Tbar.property hTclosed hpre
+        (Flat.generalizingMap p) Tbar.2 hTclosed hpre
     exact ⟨⟨T, hT⟩, geometricallyIrreducible_vanishingIdeal_subschemeι_comp k ksep f
-      ⟨T, hTclosed⟩ Tbar.property.1 hpre, hpre⟩
+      ⟨T, hTclosed⟩ Tbar.2.1 hpre, hpre⟩
   · rintro ⟨T, -, hpre⟩ σ
-    let a := ((galoisActionOnBaseChange k ksep (Over.mk f)).ρ σ).asHom
+    let a := (galoisActionOnBaseChange k ksep (Over.mk f)).ρ σ
     have hcommute : a ≫ p = p := by
       dsimp [a, p, galoisActionOnBaseChange, pullback.map]
       rw [pullback.lift_fst]
       simp
     let e := Scheme.homeoOfIso
-      ((galoisActionOnBaseChange k ksep (Over.mk f)).ρAut σ).asIso
-    have hbar : e ⁻¹' Tbar.val = Tbar.val := by
+      ((galoisActionOnBaseChange k ksep (Over.mk f)).ρAut σ)
+    have hbar : e ⁻¹' Tbar.1 = Tbar.1 := by
       rw [← hpre]
       ext x
       have hx := congrArg (fun q : _ ⟶ X => q.base x) hcommute
       change (TopCat.Hom.hom p.base) ((TopCat.Hom.hom a.base) x) = p x at hx
-      change (TopCat.Hom.hom p.base) ((TopCat.Hom.hom a.base) x) ∈ (T : Set X) ↔
+      show (TopCat.Hom.hom p.base) ((TopCat.Hom.hom a.base) x) ∈ (T : Set X) ↔
         p x ∈ (T : Set X)
       rw [hx]
     apply Subtype.ext
     rw [galoisActionOnGeometricIrreducibleComponents_ρ_apply_coe]
-    change e '' Tbar.val = Tbar.val
+    show e '' Tbar.1 = Tbar.1
     exact ((Set.preimage_eq_iff_eq_image e.bijective).mp hbar).symm
 
 end AlgebraicGeometry

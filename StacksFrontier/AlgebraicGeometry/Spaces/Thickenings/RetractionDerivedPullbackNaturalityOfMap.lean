@@ -26,10 +26,9 @@ The constructions `G2` and `χ` of Stacks 0DLL take a ring map
 * [Stacks Project, Tag 0DLL](https://stacks.math.columbia.edu/tag/0DLL)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePullbackDataTopos_additive
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-
 @[expose] public noncomputable section
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
@@ -42,9 +41,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- Two morphisms into a base-changed chart agree as soon as their cartesian projections to the
 chart do. -/
 theorem smallBaseChange_obj_hom_ext {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) {U : SmallEtale B S hS X.obj}
-    {V : SmallEtale B S hS Y.obj} (a b : U ⟶ (smallBaseChange B S hS f hf).obj V)
-    (h : a.hom.left ≫ hf.snd V.obj.hom = b.hom.left ≫ hf.snd V.obj.hom) : a = b :=
+    (hf : yoneda.relativelyRepresentable f.hom) {U : SmallEtale B S hS X.1}
+    {V : SmallEtale B S hS Y.1} (a b : U ⟶ (smallBaseChange B S hS f hf).obj V)
+    (h : a.hom.left ≫ hf.snd V.1.hom = b.hom.left ≫ hf.snd V.1.hom) : a = b :=
   ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _
     (hf.hom_ext ((CostructuredArrow.w a.hom).trans (CostructuredArrow.w b.hom).symm) h))
 
@@ -52,10 +51,10 @@ theorem smallBaseChange_obj_hom_ext {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
 lies over `f`. -/
 theorem representablePullback_snd_comp_hom {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) {T : BigFppfOver B S hS}
-    {t : yoneda.obj T ⟶ X.obj} {V : SmallEtale B S hS Y.obj} (m : T ⟶ hf.pullback V.obj.hom)
-    (hm : yoneda.map m ≫ hf.fst V.obj.hom = t) :
-    yoneda.map (m ≫ hf.snd V.obj.hom) ≫ V.obj.hom = t ≫ f.hom := by
-  rw [Functor.map_comp, Category.assoc, ← hf.w V.obj.hom, ← Category.assoc, hm]
+    {t : yoneda.obj T ⟶ X.1} {V : SmallEtale B S hS Y.1} (m : T ⟶ hf.pullback V.1.hom)
+    (hm : yoneda.map m ≫ hf.fst V.1.hom = t) :
+    yoneda.map (m ≫ hf.snd V.1.hom) ≫ V.1.hom = t ≫ f.hom := by
+  rw [Functor.map_comp, Category.assoc, ← hf.w V.1.hom, ← Category.assoc, hm]
 
 /-- Four composable morphisms compose to the identity, through two partial composites. -/
 theorem comp_four_eq_id_of_eq {C : Type*} [Category* C] {P Q R T Z : C} {a : P ⟶ Q} {c : Q ⟶ R}
@@ -85,7 +84,7 @@ variable {X X'V X'W : AlgebraicSpaces B S hS} {iW : X ⟶ X'W} (hiW : IsThickeni
 /-- **The two retractions of charts agree through `H`**: `U ≅ (U ×_X X'_V) ×_{X'_V} X` followed by
 the comparison with `((U ×_X X'_V) ×_{X'_V} X'_W) ×_{X'_W} X` is `U ≅ (U ×_X X'_W) ×_{X'_W} X`
 followed by the base change along `i_W` of `U ×_X X'_W ⟶ (U ×_X X'_V) ×_{X'_V} X'_W`. -/
-theorem smallBaseChangeRetractionIso_inv_comp_chartCompIso (U : SmallEtale B S hS X.obj) :
+theorem smallBaseChangeRetractionIso_inv_comp_chartCompIso (U : SmallEtale B S hS X.1) :
     (smallBaseChangeRetractionIso B S hS (iW ≫ H) qV hV hiV.isClosedImmersion.rep hqV).inv.app U ≫
         (smallBaseChangeChartCompIso B S hS iW H hiW.isClosedImmersion.rep hH
           hiV.isClosedImmersion.rep).hom.app ((smallBaseChange B S hS qV hqV).obj U) =
@@ -109,7 +108,7 @@ theorem smallBaseChangeRetractionIso_inv_comp_chartCompIso (U : SmallEtale B S h
   have e1 : ((smallBaseChangeChartCompIso B S hS iW H hiW.isClosedImmersion.rep hH
         hiV.isClosedImmersion.rep).hom.app ((smallBaseChange B S hS qV hqV).obj U)).hom.left ≫
         hiW.isClosedImmersion.rep.snd ((smallBaseChange B S hS H hH).obj
-          ((smallBaseChange B S hS qV hqV).obj U)).obj.hom =
+          ((smallBaseChange B S hS qV hqV).obj U)).1.hom =
       chartBaseChangeMiddle B S hS iW H hH hiV.isClosedImmersion.rep
         ((smallBaseChange B S hS qV hqV).obj U) :=
     chartBaseChangeCompComparison_comp_snd B S hS iW H hiW.isClosedImmersion.rep hH
@@ -117,25 +116,25 @@ theorem smallBaseChangeRetractionIso_inv_comp_chartCompIso (U : SmallEtale B S h
   have e2 := chartBaseChangeMiddle_snd B S hS iW H hH hiV.isClosedImmersion.rep
     ((smallBaseChange B S hS qV hqV).obj U)
   have e3 : ((smallBaseChangeRetractionIso B S hS (iW ≫ H) qV hV hiV.isClosedImmersion.rep
-        hqV).inv.app U).hom.left ≫ hiV.isClosedImmersion.rep.snd (hqV.fst U.obj.hom) ≫
-        hqV.snd U.obj.hom = 𝟙 U.obj.left :=
+        hqV).inv.app U).hom.left ≫ hiV.isClosedImmersion.rep.snd (hqV.fst U.1.hom) ≫
+        hqV.snd U.1.hom = 𝟙 U.1.left :=
     congrArg (fun k => k.hom.left)
       ((smallBaseChangeRetractionIso B S hS (iW ≫ H) qV hV hiV.isClosedImmersion.rep
         hqV).inv_hom_id_app U)
   have f1 := smallBaseChange_map_snd B S hS iW hiW.isClosedImmersion.rep
     ((smallBaseChangeChartCompIso B S hS H qV hH hqV hqW).hom.app U)
   have f2 : ((smallBaseChangeChartCompIso B S hS H qV hH hqV hqW).hom.app U).hom.left ≫
-        hH.snd ((smallBaseChange B S hS qV hqV).obj U).obj.hom =
+        hH.snd ((smallBaseChange B S hS qV hqV).obj U).1.hom =
       chartBaseChangeMiddle B S hS H qV hqV hqW U :=
     chartBaseChangeCompComparison_comp_snd B S hS H qV hH hqV hqW U
   have f3 := chartBaseChangeMiddle_snd B S hS H qV hqV hqW U
   have f4 : ((smallBaseChangeRetractionIso B S hS iW (H ≫ qV) hW hiW.isClosedImmersion.rep
-        hqW).inv.app U).hom.left ≫ hiW.isClosedImmersion.rep.snd (hqW.fst U.obj.hom) ≫
-        hqW.snd U.obj.hom = 𝟙 U.obj.left :=
+        hqW).inv.app U).hom.left ≫ hiW.isClosedImmersion.rep.snd (hqW.fst U.1.hom) ≫
+        hqW.snd U.1.hom = 𝟙 U.1.left :=
     congrArg (fun k => k.hom.left)
       ((smallBaseChangeRetractionIso B S hS iW (H ≫ qV) hW hiW.isClosedImmersion.rep
         hqW).inv_hom_id_app U)
-  refine (?_ : _ = 𝟙 U.obj.left).trans (?_ : 𝟙 U.obj.left = _)
+  refine (?_ : _ = 𝟙 U.1.left).trans (?_ : 𝟙 U.1.left = _)
   · simp only [ObjectProperty.FullSubcategory.comp_hom, CostructuredArrow.comp_left]
     exact comp_four_eq_id_of_eq e1 e2 e3
   · simp only [ObjectProperty.FullSubcategory.comp_hom, CostructuredArrow.comp_left]
@@ -214,7 +213,7 @@ theorem sheafPushforwardContinuous_retraction_comparison {qV : C ⥤ D} {iV : D 
   refine ObjectProperty.hom_ext _ (NatTrans.ext (funext fun U => ?_))
   refine (sheaf_comp_hom_app_eq _ _ U rfl (hεV R U)).trans (Eq.trans ?_
     (sheaf_comp_hom_app_eq _ _ U rfl (hεW R U)).symm)
-  change R.obj.map (c.app (qV.obj U.unop)).op ≫ R.obj.map (ηV.app U.unop).op =
+  show R.obj.map (c.app (qV.obj U.unop)).op ≫ R.obj.map (ηV.app U.unop).op =
     R.obj.map (iW.map (c'.app U.unop)).op ≫ R.obj.map (ηW.app U.unop).op
   rw [← Functor.map_comp, ← Functor.map_comp, ← op_comp, ← op_comp, hc]
 
@@ -264,7 +263,7 @@ restriction along `U ≅ (U ×_X X') ×_{X'} X`. -/
 theorem sheafPushforwardRetractionIso_hom_app_hom_app {X X' : AlgebraicSpaces B S hS}
     {i : X ⟶ X'} (hi : IsThickeningHom B S hS i) {q : X' ⟶ X} (h : i ≫ q = 𝟙 X)
     (hq : yoneda.relativelyRepresentable q.hom) (A : Type*) [Category* A]
-    (R : Sheaf (SmallEtale.topology B S hS X.obj) A) (U : (SmallEtale B S hS X.obj)ᵒᵖ) :
+    (R : Sheaf (SmallEtale.topology B S hS X.1) A) (U : (SmallEtale B S hS X.1)ᵒᵖ) :
     ((sheafPushforwardRetractionIso B S hS hi h hq A).hom.app R).hom.app U =
       R.obj.map ((smallBaseChangeRetractionIso B S hS i q h hi.isClosedImmersion.rep hq).inv.app
         U.unop).op := by
@@ -291,16 +290,16 @@ attribute [local instance] isContinuous_smallBaseChange
 base change along `H ≫ q_V`**, through `U ×_X X'_W ⟶ (U ×_X X'_V) ×_{X'_V} X'_W`
 (`AlgebraicGeometry.Space.smallBaseChangeChartCompIso`). -/
 def retractionChartCompPushforward
-    (P : Sheaf (SmallEtale.topology B S hS X'W.obj) CommRingCat.{u}) :
+    (P : Sheaf (SmallEtale.topology B S hS X'W.1) CommRingCat.{u}) :
     ((smallBaseChange B S hS qV hqV).sheafPushforwardContinuous CommRingCat.{u}
-        (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS X'V.obj)).obj
+        (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS X'V.1)).obj
         (((smallBaseChange B S hS H hH).sheafPushforwardContinuous CommRingCat.{u}
-          (SmallEtale.topology B S hS X'V.obj) (SmallEtale.topology B S hS X'W.obj)).obj P) ⟶
+          (SmallEtale.topology B S hS X'V.1) (SmallEtale.topology B S hS X'W.1)).obj P) ⟶
       ((smallBaseChange B S hS (H ≫ qV) hqW).sheafPushforwardContinuous CommRingCat.{u}
-        (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS X'W.obj)).obj P :=
+        (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS X'W.1)).obj P :=
   (Functor.sheafPushforwardContinuousNatTrans
     (smallBaseChangeChartCompIso B S hS H qV hH hqV hqW).hom CommRingCat.{u}
-    (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS X'W.obj)).app P
+    (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS X'W.1)).app P
 
 /-- **The ring map of `H` over `X` factors through the chart comparison**: pulling functions on
 `U ×_X X'_V` back to `U ×_X X'_W` is pulling them back to `(U ×_X X'_V) ×_{X'_V} X'_W` and then
@@ -308,13 +307,12 @@ along the comparison. -/
 theorem thickeningRetractionRingMap_eq_sharp_comp :
     thickeningRetractionRingMap B S hS hqV hqW (rfl : H ≫ qV = H ≫ qV) =
       ((smallBaseChange B S hS qV hqV).sheafPushforwardContinuous CommRingCat.{u}
-        (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS X'V.obj)).map
+        (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS X'V.1)).map
           (smallBaseChangeSharpCommRingCat B S hS H hH) ≫
-        retractionChartCompPushforward B S hS hqV hH hqW (structureSheaf B S hS X'W.obj
-            X'W.property) := by
+        retractionChartCompPushforward B S hS hqV hH hqW (structureSheaf B S hS X'W.1 X'W.2) := by
   ext U x
   have hm : ((smallBaseChangeChartCompIso B S hS H qV hH hqV hqW).hom.app U.unop).hom.left ≫
-        hH.snd ((smallBaseChange B S hS qV hqV).obj U.unop).obj.hom =
+        hH.snd ((smallBaseChange B S hS qV hqV).obj U.unop).1.hom =
       thickeningRetractionChartMap B S hS hqV hqW (rfl : H ≫ qV = H ≫ qV) U.unop :=
     chartBaseChangeCompComparison_comp_snd B S hS H qV hH hqV hqW U.unop
   refine (thickeningRetractionRingMap_app_apply B S hS hqV hqW rfl U x).trans ?_
@@ -334,7 +332,7 @@ theorem squareZeroChartCompIso_rfl :
 /-- The chart identity of
 `AlgebraicGeometry.Space.smallBaseChangeRetractionIso_inv_comp_chartCompIso`, through
 `AlgebraicGeometry.Space.squareZeroChartCompIso`. -/
-theorem smallBaseChangeRetractionIso_inv_comp_squareZeroChartCompIso (U : SmallEtale B S hS X.obj) :
+theorem smallBaseChangeRetractionIso_inv_comp_squareZeroChartCompIso (U : SmallEtale B S hS X.1) :
     (smallBaseChangeRetractionIso B S hS (iW ≫ H) qV hV hiV.isClosedImmersion.rep hqV).inv.app U ≫
         (squareZeroChartCompIso hiV hiW hH rfl).hom.app ((smallBaseChange B S hS qV hqV).obj U) =
       (smallBaseChangeRetractionIso B S hS iW (H ≫ qV) hW hiW.isClosedImmersion.rep hqW).inv.app U ≫
@@ -347,20 +345,19 @@ theorem smallBaseChangeRetractionIso_inv_comp_squareZeroChartCompIso (U : SmallE
 `q_W = H ≫ q_V`: transposed along `q_V`, `𝒪_{X_V} ⟶ H_* 𝒪_{X_W} ⟶ H_* i_W^* R ≅ i_V^* R` is
 pullback of functions along `H` followed by the transpose of `ψ` along `q_W`. -/
 theorem thickeningPushforwardRingMap_homEquiv_symm_of_comp
-    {R : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}}
-    (ψ : structureSheaf B S hS X'W.obj X'W.property ⟶
+    {R : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}}
+    (ψ : structureSheaf B S hS X'W.1 X'W.2 ⟶
       (thickeningRetractionEquivalence B S hS hiW hW hqW CommRingCat.{u}).functor.obj R) :
     ((thickeningRetractionEquivalence B S hS hiV hV hqV CommRingCat.{u}).symm.toAdjunction.homEquiv
-        (structureSheaf B S hS X'V.obj X'V.property) R).symm
+        (structureSheaf B S hS X'V.1 X'V.2) R).symm
         (thickeningPushforwardRingMap (hqV := hqV) hiV hV hiW hW hH rfl ψ) =
       thickeningRetractionRingMap B S hS hqV hqW (rfl : H ≫ qV = H ≫ qV) ≫
         ((thickeningRetractionEquivalence B S hS hiW hW hqW
-          CommRingCat.{u}).symm.toAdjunction.homEquiv
-              (structureSheaf B S hS X'W.obj X'W.property) R).symm
+          CommRingCat.{u}).symm.toAdjunction.homEquiv (structureSheaf B S hS X'W.1 X'W.2) R).symm
           ψ := by
   rw [thickeningRetractionEquivalence_homEquiv_symm, thickeningRetractionEquivalence_homEquiv_symm]
-  exact sheafPushforwardContinuous_retraction_transpose (SmallEtale.topology B S hS X.obj)
-    (SmallEtale.topology B S hS X'V.obj) (SmallEtale.topology B S hS X'W.obj) CommRingCat.{u}
+  exact sheafPushforwardContinuous_retraction_transpose (SmallEtale.topology B S hS X.1)
+    (SmallEtale.topology B S hS X'V.1) (SmallEtale.topology B S hS X'W.1) CommRingCat.{u}
     (squareZeroChartCompIso hiV hiW hH rfl).hom
     (smallBaseChangeChartCompIso B S hS H qV hH hqV hqW).hom
     (smallBaseChangeRetractionIso B S hS (iW ≫ H) qV hV hiV.isClosedImmersion.rep hqV).inv
@@ -382,17 +379,17 @@ open Deformation.Artin Deformation.ComplexLift Stacks.TensorByBaseModule
 variable {B S hS} {k : Type u} [CommRing k] {toS : Spec (.of k) ⟶ S}
   {hk : B.Contains (Spec (.of k))}
   {V W : SiteModule k B}
-  {X X'V X'W : AlgebraicSpaces B S hS} {p : X.obj ⟶ yoneda.obj (algebraOver k B S hS toS hk)}
+  {X X'V X'W : AlgebraicSpaces B S hS} {p : X.1 ⟶ yoneda.obj (algebraOver k B S hS toS hk)}
   {iV : X ⟶ X'V} (hiV : IsThickeningHom B S hS iV)
   {qV : X'V ⟶ X} (hV : iV ≫ qV = 𝟙 X) {hqV : yoneda.relativelyRepresentable qV.hom}
-  {p'V : X'V.obj ⟶ yoneda.obj (squareZeroOver k B S hS toS V)}
+  {p'V : X'V.1 ⟶ yoneda.obj (squareZeroOver k B S hS toS V)}
   {τV : squareZeroOver k B S hS toS V ⟶ algebraOver k B S hS toS hk}
   (hipV : iV.hom ≫ p'V = p ≫ yoneda.map (squareZeroArrow k B S hS toS hk V))
   (hpbV : IsPullback qV.hom p'V p (yoneda.map τV))
   (hβτV : squareZeroArrow k B S hS toS hk V ≫ τV = 𝟙 _)
   {iW : X ⟶ X'W} (hiW : IsThickeningHom B S hS iW)
   {qW : X'W ⟶ X} (hW : iW ≫ qW = 𝟙 X) {hqW : yoneda.relativelyRepresentable qW.hom}
-  {p'W : X'W.obj ⟶ yoneda.obj (squareZeroOver k B S hS toS W)}
+  {p'W : X'W.1 ⟶ yoneda.obj (squareZeroOver k B S hS toS W)}
   {τW : squareZeroOver k B S hS toS W ⟶ algebraOver k B S hS toS hk}
   (hipW : iW.hom ≫ p'W = p ≫ yoneda.map (squareZeroArrow k B S hS toS hk W))
   (hpbW : IsPullback qW.hom p'W p (yoneda.map τW))
@@ -412,8 +409,8 @@ over `Spec k[W] ⟶ Spec k[V]` and compatible with the sections, the map
 theorem squareZeroStructureSheafIso_naturality :
     (squareZeroStructureSheafIso (hq := hqV) hiV hV hipV hpbV hβτV).hom ≫
         (thickeningRetractionEquivalence B S hS hiV hV hqV CommRingCat.{u}).functor.map
-          (sqZeroExtSheafAnySiteMap ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
-      (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
+          (sqZeroExtSheafAnySiteMap ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
+      (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
       (squareZeroCoefficientMap k B S hS toS hk p)).map f.hom)) =
       thickeningPushforwardRingMap (hqV := hqV) hiV hV hiW hW hH hiH
         (squareZeroStructureSheafIso (hq := hqW) hiW hW hipW hpbW hβτW).hom := by
@@ -437,10 +434,9 @@ def squareZeroPushforwardNaturalityIsoOfMap :
     (squareZeroModuleEquivalence (hq := hqW) hiW hW hipW hpbW hβτW).functor ⋙
         smallBaseChangeModulePushforward.{u, u} B S hS H hH ≅
       SheafOfModules.restrictScalars
-          ((sheafCompose (SmallEtale.topology B S hS X.obj)
-              (forget₂ CommRingCat.{u} RingCat.{u})).map
-            (sqZeroExtSheafAnySiteMap ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
-      (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
+          ((sheafCompose (SmallEtale.topology B S hS X.1) (forget₂ CommRingCat.{u} RingCat.{u})).map
+            (sqZeroExtSheafAnySiteMap ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
+      (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
       (squareZeroCoefficientMap k B S hS toS hk p)).map f.hom))) ⋙
         (squareZeroModuleEquivalence (hq := hqV) hiV hV hipV hpbV hβτV).functor :=
   squareZeroPushforwardNaturalityIso hiV hV hipV hpbV hβτV hiW hW hipW hpbW hβτW hH hiH
@@ -454,8 +450,8 @@ def squareZeroPullbackNaturalityIsoOfMap :
     (squareZeroModuleEquivalence (hq := hqV) hiV hV hipV hpbV hβτV).functor ⋙
         (modulePullbackDataTopos B S hS).pull H ≅
       extensionOfScalars (sqZeroExtSheafAnySiteMap
-        ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
-      (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
+        ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
+      (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
       (squareZeroCoefficientMap k B S hS toS hk p)).map f.hom)) ⋙
         (squareZeroModuleEquivalence (hq := hqW) hiW hW hipW hpbW hβτW).functor :=
   squareZeroPullbackNaturalityIso hiV hV hipV hpbV hβτV hiW hW hipW hpbW hβτW hH hiH
@@ -469,9 +465,9 @@ def squareZeroComplexPullbackNaturalityIsoOfMap :
     (squareZeroModuleEquivalence (hq := hqV) hiV hV hipV hpbV hβτV).functor.mapHomologicalComplex
           (ComplexShape.up ℤ) ⋙
         ((modulePullbackDataTopos B S hS).pull H).mapHomologicalComplex (ComplexShape.up ℤ) ≅
-      extensionOfScalarsCochainComplex (SmallEtale.topology B S hS X.obj)
-          (sqZeroExtSheafAnySiteMap ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
-      (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
+      extensionOfScalarsCochainComplex (SmallEtale.topology B S hS X.1)
+          (sqZeroExtSheafAnySiteMap ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
+      (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
       (squareZeroCoefficientMap k B S hS toS hk p)).map f.hom)) ⋙
         (squareZeroModuleEquivalence (hq := hqW) hiW hW hipW hpbW
           hβτW).functor.mapHomologicalComplex (ComplexShape.up ℤ) :=
@@ -484,14 +480,14 @@ section Derived
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable [hDV : HasDerivedCategory.{d} (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
-    (sqZeroExtSheafAnySite (structureSheaf B S hS X.obj X.property)
-      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
-      (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
+    (sqZeroExtSheafAnySite (structureSheaf B S hS X.1 X.2)
+      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
+      (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
       (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj))))]
   [hDW : HasDerivedCategory.{d'} (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
-    (sqZeroExtSheafAnySite (structureSheaf B S hS X.obj X.property)
-      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
-      (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
+    (sqZeroExtSheafAnySite (structureSheaf B S hS X.1 X.2)
+      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
+      (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
       (squareZeroCoefficientMap k B S hS toS hk p)).obj W.obj))))]
 
 /-- **Stacks 0DLL, `G3` (`χ`), at the ring map of `f`**: the derived base change along the map
@@ -499,8 +495,8 @@ induced by `𝒪_X ⊗_k f`, followed by the derived equivalence for `W`, is the
 `V` followed by the derived pullback along `H`. -/
 def squareZeroDerivedPullbackNaturalityOfMap :
     derivedExtensionOfScalars.{d, d'} (sqZeroExtSheafAnySiteMap
-      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
-      (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
+      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
+      (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
       (squareZeroCoefficientMap k B S hS toS hk p)).map f.hom)) ⋙
         (squareZeroDerivedEquivalence (hq := hqW) hiW hW hipW hpbW hβτW).functor ≅
       (squareZeroDerivedEquivalence (hq := hqV) hiV hV hipV hpbV hβτV).functor ⋙

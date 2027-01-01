@@ -39,13 +39,6 @@ proves its horizontal pasting law.
 * [Stacks Project, Tag 0E47](https://stacks.math.columbia.edu/tag/0E47)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.additive_modulePullback
-attribute [local instance] AlgebraicGeometry.Space.additive_toposModulePushforward
-attribute [local instance] AlgebraicGeometry.Space.modules_enoughInjectives
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.toposModules_enoughInjectives
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -54,6 +47,7 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
+attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] HasDerivedCategory.standard enoughInjectives_modules
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -79,7 +73,7 @@ def toposModuleDerivedBaseChangeMap (comm : g' ≫ f = f' ≫ g) :
   Stacks.Cohomology.BaseChange.derived (toposModulePushforward f) (toposModulePushforward f')
     (modulePullback B S hS g) (modulePullback B S hS g')
     (toposModuleBaseChangeMap f g f' g' comm)
-    (asIso (modulePullback B S hS g).rightDerivedFunctorPlusUnith)
+    (asIso (modulePullback B S hS g).rightDerivedFunctorPlusUnit)
 
 /-- `AlgebraicGeometry.Space.toposModuleDerivedBaseChangeMap` is the base change map
 `Stacks.Cohomology.ToposBaseChange.baseChangeMap` of the square of small étale ringed topoi. -/
@@ -117,7 +111,7 @@ two squares, read through the comparisons of the derived inverse images along th
 horizontal legs. -/
 theorem toposModuleDerivedBaseChangeMap_horizontal (comm : g' ≫ f = f' ≫ g)
     (comm' : g'' ≫ f' = f'' ≫ h)
-    (M : DerivedCategory.Plus (Modules.{u, u} B S hS X.obj X.property)) :
+    (M : DerivedCategory.Plus (Modules.{u, u} B S hS X.1 X.2)) :
     (toposModuleDerivedBaseChangeMap f (h ≫ g) f'' (g'' ≫ g')
           (pasteBaseComm f g f' g' h f'' g'' comm comm')).app M =
       (Functor.rightDerivedFunctorPlusCompIsoOfExact (modulePullback B S hS g)

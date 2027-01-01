@@ -41,8 +41,8 @@ private theorem exists_affine_frame_subset (X : Scheme.{u}) (L : X.Modules)
     [h : AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
     (x : X) (V : X.Opens) (hx : x ∈ V) :
     ∃ (U : X.affineOpens)
-      (_eU : L.over U.val ≅ SheafOfModules.unit (X.ringCatSheaf.over U.val)),
-      x ∈ U.val ∧ U.val ≤ V := by
+      (_eU : L.over U.1 ≅ SheafOfModules.unit (X.ringCatSheaf.over U.1)),
+      x ∈ U.1 ∧ U.1 ≤ V := by
   classical
   have hfree :=
     (Stacks.SheafOfModules.isInvertible_iff_isFiniteLocallyFreeOfRank_one_algebraicGeometry
@@ -80,11 +80,11 @@ private theorem opensMap_final {X Y : Scheme.{u}} (f : X ⟶ Y) :
 /-- A trivialization of a sheaf of modules over an open, transported from the category of
 modules over the restricted structure sheaf to the category of modules on the open subscheme. -/
 private def frameIsoOnOpen (X : Scheme.{u}) (L : X.Modules) {U : X.affineOpens}
-    (eU : L.over U.val ≅ SheafOfModules.unit (X.ringCatSheaf.over U.val)) :
-    L.restrict U.val.ι ≅ SheafOfModules.unit ((U.val).toScheme.ringCatSheaf) :=
-  let α := Scheme.Modules.overFunctorEquiv (X := X) U.val
-  (α.app L).symm ≪≫ (Scheme.Modules.overEquiv U.val).functor.mapIso eU ≪≫
-    (α.app (SheafOfModules.unit X.ringCatSheaf) ≪≫ Scheme.Modules.restrictUnitIso U.val.ι)
+    (eU : L.over U.1 ≅ SheafOfModules.unit (X.ringCatSheaf.over U.1)) :
+    L.restrict U.1.ι ≅ SheafOfModules.unit ((U.1).toScheme.ringCatSheaf) :=
+  let α := Scheme.Modules.overFunctorEquiv (X := X) U.1
+  (α.app L).symm ≪≫ (Scheme.Modules.overEquiv U.1).functor.mapIso eU ≪≫
+    (α.app (SheafOfModules.unit X.ringCatSheaf) ≪≫ Scheme.Modules.restrictUnitIso U.1.ι)
 
 /-- Naturality of the unit of the pullback--pushforward adjunction, read on a global section. -/
 public theorem pullbackGlobalSections_naturality {X Y : Scheme.{u}}
@@ -301,7 +301,7 @@ private theorem pullbackGlobalSections_local_frame_iff
     (L.presheaf.map (homOfLE le_top).op s)) ?_
   refine Iff.trans (pullbackGlobalSections_eq_zero_iff_frame_appTop g (L.restrict U.ι) e
     (L.presheaf.map (homOfLE le_top).op s)) ?_
-  change g.app ⊤ (e.hom.app ⊤ (L.presheaf.map (homOfLE le_top).op s)) = 0 ↔
+  show g.app ⊤ (e.hom.app ⊤ (L.presheaf.map (homOfLE le_top).op s)) = 0 ↔
     f.app (U.ι ''ᵁ ⊤) (e.hom.app ⊤ (L.presheaf.map (homOfLE le_top).op s)) = 0
   dsimp only [g]
   rw [morphismRestrict_app]
@@ -323,49 +323,49 @@ private theorem pullbackGlobalSections_local_ideal_iff
     {X Y : Scheme.{u}} (f : Y ⟶ X) (L : X.Modules)
     [AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
     (s : Γ(L, ⊤)) (U : X.affineOpens)
-    (e : L.restrict U.val.ι ≅ SheafOfModules.unit U.val.toScheme.ringCatSheaf) :
+    (e : L.restrict U.1.ι ≅ SheafOfModules.unit U.1.toScheme.ringCatSheaf) :
     ((Scheme.Modules.pullback f).obj L).presheaf.map
-        (homOfLE (show f ⁻¹ᵁ U.val ≤ ⊤ from le_top)).op
+        (homOfLE (show f ⁻¹ᵁ U.1 ≤ ⊤ from le_top)).op
         (pullbackGlobalSections f L s) = 0 ↔
-      (_root_.Stacks.Divisors.zeroScheme X L s).ideal U ≤ RingHom.ker (f.app U.val).hom := by
-  let W : X.affineOpens := ⟨U.val.ι ''ᵁ ⊤, by rw [Scheme.Opens.ι_image_top]; exact U.property⟩
+      (_root_.Stacks.Divisors.zeroScheme X L s).ideal U ≤ RingHom.ker (f.app U.1).hom := by
+  let W : X.affineOpens := ⟨U.1.ι ''ᵁ ⊤, by rw [Scheme.Opens.ι_image_top]; exact U.2⟩
   have hW : W = U := Subtype.ext (by simp [W])
-  have h := pullbackGlobalSections_local_frame_iff f L s U.val e
+  have h := pullbackGlobalSections_local_frame_iff f L s U.1 e
   have heq := _root_.Stacks.Divisors.zeroScheme_ideal_of_trivialization X L s W
-    (restrictedFrameSections X L U.val e) _ rfl
+    (restrictedFrameSections X L U.1 e) _ rfl
   have hspan : (_root_.Stacks.Divisors.zeroScheme X L s).ideal W ≤
-      RingHom.ker (f.app W.val).hom ↔
-      f.app W.val (restrictedFrameSections X L U.val e
+      RingHom.ker (f.app W.1).hom ↔
+      f.app W.1 (restrictedFrameSections X L U.1 e
         (L.presheaf.map (homOfLE le_top).op s)) = 0 := by
     rw [heq, Ideal.span_le]
     simp only [Set.singleton_subset_iff, SetLike.mem_coe, RingHom.mem_ker]
   rw [← hspan, hW] at h
   exact (restriction_eq_zero_congr ((Scheme.Modules.pullback f).obj L)
-    (Scheme.Opens.ι_image_top (f ⁻¹ᵁ U.val)).symm (pullbackGlobalSections f L s)).trans h
+    (Scheme.Opens.ι_image_top (f ⁻¹ᵁ U.1)).symm (pullbackGlobalSections f L s)).trans h
 
 /-- An ideal sheaf is contained in the kernel of a morphism as soon as that holds locally on the
 source: the sections of the structure sheaf of the source glue. -/
 private theorem ideal_le_ker_of_locally
     {X Y : Scheme.{u}} (f : Y ⟶ X) (I : X.IdealSheafData)
-    (h : ∀ (W : X.affineOpens) (x : X), x ∈ W.val →
-      ∃ U : X.affineOpens, x ∈ U.val ∧ U ≤ W ∧
-        I.ideal U ≤ RingHom.ker (f.app U.val).hom) : I ≤ f.ker := by
+    (h : ∀ (W : X.affineOpens) (x : X), x ∈ W.1 →
+      ∃ U : X.affineOpens, x ∈ U.1 ∧ U ≤ W ∧
+        I.ideal U ≤ RingHom.ker (f.app U.1).hom) : I ≤ f.ker := by
   classical
   apply Scheme.IdealSheafData.le_ofIdeals_iff.mpr
   intro W a ha
-  change f.app W.val a = 0
-  have hlocal (y : f ⁻¹ᵁ W.val) := h W (f y.val) y.property
+  show f.app W.1 a = 0
+  have hlocal (y : f ⁻¹ᵁ W.1) := h W (f y.1) y.2
   choose U hy hUW hker using hlocal
-  let V (y : f ⁻¹ᵁ W.val) : Y.Opens := f ⁻¹ᵁ (U y).val
-  have hV (y) : V y ≤ f ⁻¹ᵁ W.val := fun z hz => hUW y hz
-  have hcover : f ⁻¹ᵁ W.val ≤ ⨆ y, V y := fun y hyW =>
+  let V (y : f ⁻¹ᵁ W.1) : Y.Opens := f ⁻¹ᵁ (U y).1
+  have hV (y) : V y ≤ f ⁻¹ᵁ W.1 := fun z hz => hUW y hz
+  have hcover : f ⁻¹ᵁ W.1 ≤ ⨆ y, V y := fun y hyW =>
     TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨y, hyW⟩, hy ⟨y, hyW⟩⟩
-  apply Y.sheaf.eq_of_locally_eq' V (f ⁻¹ᵁ W.val) (fun y => homOfLE (hV y)) hcover
+  apply Y.sheaf.eq_of_locally_eq' V (f ⁻¹ᵁ W.1) (fun y => homOfLE (hV y)) hcover
   intro y
   have hz := hker y (I.ideal_le_comap_ideal (hUW y) ha)
-  change f.app (U y).val (X.presheaf.map (homOfLE (hUW y)).op a) = 0 at hz
+  change f.app (U y).1 (X.presheaf.map (homOfLE (hUW y)).op a) = 0 at hz
   have hn := congrArg (fun φ => φ a) (f.naturality (homOfLE (hUW y)).op)
-  change (Y.presheaf.map (homOfLE (hV y)).op) (f.app W.val a) =
+  show (Y.presheaf.map (homOfLE (hV y)).op) (f.app W.1 a) =
     (Y.presheaf.map (homOfLE (hV y)).op) 0
   rw [map_zero]
   refine Eq.trans ?_ hz
@@ -388,14 +388,14 @@ theorem pullbackSection_eq_zero_iff_factorsThrough_zeroScheme
   · intro hs
     apply ideal_le_ker_of_locally f (_root_.Stacks.Divisors.zeroScheme X L s)
     intro W x hx
-    obtain ⟨U, eU, hxU, hUW⟩ := exists_affine_frame_subset X L x W.val hx
+    obtain ⟨U, eU, hxU, hUW⟩ := exists_affine_frame_subset X L x W.1 hx
     refine ⟨U, hxU, hUW, ?_⟩
     apply (pullbackGlobalSections_local_ideal_iff f L s U (frameIsoOnOpen X L eU)).mp
     simp [hs]
   · intro hI
     have hlocal (y : Y) := exists_affine_frame_subset X L (f y) ⊤ (by trivial)
     choose U eU hy _ using hlocal
-    let V (y : Y) : Y.Opens := f ⁻¹ᵁ (U y).val
+    let V (y : Y) : Y.Opens := f ⁻¹ᵁ (U y).1
     let F : TopCat.Sheaf AddCommGrpCat Y :=
       ⟨((Scheme.Modules.pullback f).obj L).presheaf,
         ((Scheme.Modules.pullback f).obj L).isSheaf⟩

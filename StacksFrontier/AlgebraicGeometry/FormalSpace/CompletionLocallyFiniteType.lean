@@ -58,11 +58,6 @@ namespace AlgebraicGeometry.FormalSpace
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-local instance (priority := high) hasPullback_presheaf_CompletionLocallyFiniteType
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- The universe lift of a morphism of algebraic spaces over `S` which is locally of finite
 type is locally of finite type in the bootstrap sense of Stacks 03XZ: a base change of the
 lift along a universe-lifted scheme-valued point of its target is the lift of a base change
@@ -79,7 +74,7 @@ private theorem hasPropertyULift_whiskerRight_of_isLocallyOfFiniteType
   let C := BigFppfOver B S hS
   let H := (Functor.whiskeringRight Cᵒᵖ (Type u) (Type (u + 1))).obj uliftFunctor.{u + 1}
   intro U ξ
-  change Space.IsLocallyOfFiniteTypeULift.{u + 1} B S hS
+  show Space.IsLocallyOfFiniteTypeULift.{u + 1} B S hS
     (pullback.fst ξ (Functor.whiskerRight f uliftFunctor.{u + 1}))
   obtain ⟨ξ₀, hξ₀⟩ := H.map_surjective (ξ : H.obj (yoneda.obj U) ⟶ H.obj X)
   -- The base change of `f` along `ξ₀`, in the value universe of the site.
@@ -128,7 +123,7 @@ theorem isLocallyOfFiniteType_completionSheafMap
   let eX : H.obj X ≅ (Space.sheafifiedULift B S hS X).obj :=
     J.isoSheafify ((Space.isAlgebraicSpaceULift_comp_uliftFunctor_iff B S hS X).mpr hX).isSheaf
   have hn' : H.map f ≫ eX.hom = eX'.hom ≫ (Space.sheafifiedULiftMap B S hS f).hom := by
-    change (Functor.whiskerRight f uliftFunctor.{u + 1}) ≫
+    show (Functor.whiskerRight f uliftFunctor.{u + 1}) ≫
         J.toSheafify (X ⋙ uliftFunctor.{u + 1}) =
       J.toSheafify (X' ⋙ uliftFunctor.{u + 1}) ≫
         J.sheafifyMap (Functor.whiskerRight f uliftFunctor.{u + 1})

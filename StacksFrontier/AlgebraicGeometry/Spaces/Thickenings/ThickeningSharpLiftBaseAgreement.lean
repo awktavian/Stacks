@@ -108,7 +108,7 @@ theorem comp_derivationActionHom_eq {A' : Sheaf J RingCat.{u}} (ψ : A' ⟶ A)
     (hD : ∀ (V : Ccᵒᵖ) (x : A'.obj.obj V), D V (q.hom.app V (ψ.hom.app V x)) = 0) :
     ψ ≫ derivationActionHom E f D hmul hmap ι_smul = ψ ≫ f :=
   Sheaf.hom_ext (NatTrans.ext (funext fun V ↦ RingCat.hom_ext (RingHom.ext fun x ↦ by
-    change f.hom.app V (ψ.hom.app V x) -
+    show f.hom.app V (ψ.hom.app V x) -
         E.ι (D V (q.hom.app V (ψ.hom.app V x))) = f.hom.app V (ψ.hom.app V x)
     rw [hD V x, map_zero, sub_zero])))
 
@@ -133,8 +133,8 @@ private theorem comp_assoc_right' {Cc : Type*} [Category Cc] {A₁ A₂ A₃ A�
   simp only [Category.assoc]
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X W : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
-  (W₀ : ClosedSubspaces B S hS W.obj)
+  {X W : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
+  (W₀ : ClosedSubspaces B S hS W.1)
 
 /-! ### The carrying back is natural -/
 
@@ -145,9 +145,9 @@ The carrying back is the unit of `j^{-1} ⊣ j_*` followed by the direct image o
 by the comparison of iterated direct images; the unit is natural, so precomposition with
 `a : A' ⟶ 𝒪_W` turns the direct image of `g` into the direct image of `j^{-1}(a) ≫ g`. -/
 theorem comp_liftRestrictedSharpThroughThickening_congr
-    (e₀ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS))
-    {A' : Sheaf (SmallEtale.topology B S hS W.obj) RingCat.{u}}
+    (e₀ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS))
+    {A' : Sheaf (SmallEtale.topology B S hS W.1) RingCat.{u}}
     (a : A' ⟶ structureRingSheaf B S hS W)
     (g g' : structureRingSheafInverseImage B S hS (subspaceInclusion B S hS W W₀) ⟶
       restrictedThickeningLiftRingSheaf B S hS Z W₀ e₀)
@@ -202,8 +202,8 @@ and the comorphism of `c` read at the index `e₀ ≫ j` differ by a map annihil
 read from `W'`. -/
 theorem structureSharpRingInverseImage_comp_liftRestrictedSharpThroughThickening_eq
     (c : X ⟶ W)
-    (e₀ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS))
+    (e₀ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS))
     (hc : subspaceInclusion B S hS X Z ≫ c = e₀ ≫ subspaceInclusion B S hS W W₀)
     {W' : AlgebraicSpaces B S hS} (r : W ⟶ W')
     (g : structureRingSheafInverseImage B S hS (subspaceInclusion B S hS W W₀) ⟶
@@ -233,8 +233,8 @@ theorem structureSharpRingInverseImage_comp_liftRestrictedSharpThroughThickening
 any value of `r^♯` agree. -/
 theorem app_liftRestrictedSharpThroughThickening_eq
     (c : X ⟶ W)
-    (e₀ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS))
+    (e₀ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS))
     (hc : subspaceInclusion B S hS X Z ≫ c = e₀ ≫ subspaceInclusion B S hS W W₀)
     {W' : AlgebraicSpaces B S hS} (r : W ⟶ W')
     (g : structureRingSheafInverseImage B S hS (subspaceInclusion B S hS W W₀) ⟶
@@ -246,7 +246,7 @@ theorem app_liftRestrictedSharpThroughThickening_eq
             (subspaceInclusion B S hS W W₀))).map
             (structureSharpRingInverseImage B S hS r) ≫
           restrictedSharpThroughThickening B S hS Z W₀ c e₀ hc)
-    (V : (SmallEtale B S hS W.obj)ᵒᵖ)
+    (V : (SmallEtale B S hS W.1)ᵒᵖ)
     (s : ToType ((structureRingSheafInverseImage B S hS r).obj.obj V)) :
     (liftRestrictedSharpThroughThickening B S hS Z W₀ e₀ g).hom.app V
         ((structureSharpRingInverseImage B S hS r).hom.app V s) =
@@ -265,16 +265,15 @@ theorem app_liftRestrictedSharpThroughThickening_eq
 /-! ### The second member of the pair attached to a linear map -/
 
 variable {Y T : AlgebraicSpaces B S hS} (b : Y ⟶ T)
-  {A : Sheaf (SmallEtale.topology B S hS Y.obj) RingCat.{u}}
-  {q : A ⟶ structureRingSheaf B S hS Y}
-  {X' : AlgebraicSpaces B S hS} (aa : X' ⟶ Y) (Cm : Modules B S hS X'.obj X'.property)
+  {A : Sheaf (SmallEtale.topology B S hS Y.1) RingCat.{u}}
+  {q : A ⟶ structureRingSheaf B S hS Y} [Sheaf.IsLocallySurjective q]
+  {X' : AlgebraicSpaces B S hS} (aa : X' ⟶ Y) (Cm : Modules B S hS X'.1 X'.2)
   {E : SquareZeroValues ((modulePushforward B S hS aa).obj Cm)}
   (f : A ⟶ E.ambient)
-  (ι_smul : ∀ (V : (SmallEtale B S hS Y.obj)ᵒᵖ) (x : A.obj.obj V)
+  (ι_smul : ∀ (V : (SmallEtale B S hS Y.1)ᵒᵖ) (x : A.obj.obj V)
     (m : ((modulePushforward B S hS aa).obj Cm).val.obj V),
     E.ι (@HSMul.hSMul
-      ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj.obj V)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj.obj V)
       _ _ _ (q.hom.app V x) m) = f.hom.app V x * E.ι m)
   (θ : (modulePullback B S hS aa).obj (sheafOfDifferentials B S hS b) ⟶ Cm)
 
@@ -286,9 +285,9 @@ This is `Stacks.Sites.comp_derivationActionHom_eq` at the pair
 underlying `Stacks.Sites.derivationActionHom`: the identification of the two is settled here,
 in the abstract setting, rather than at the geometric terms where it is a deterministic
 timeout. -/
-theorem comp_liftDifferenceDataOfHom_g_eq {A' : Sheaf (SmallEtale.topology B S hS Y.obj)
+theorem comp_liftDifferenceDataOfHom_g_eq {A' : Sheaf (SmallEtale.topology B S hS Y.1)
       RingCat.{u}} (ψ : A' ⟶ A)
-    (hD : ∀ (V : (SmallEtale B S hS Y.obj)ᵒᵖ) (x : A'.obj.obj V),
+    (hD : ∀ (V : (SmallEtale B S hS Y.1)ᵒᵖ) (x : A'.obj.obj V),
       derivationFamilyOfHom B S hS b aa Cm θ V (q.hom.app V (ψ.hom.app V x)) = 0) :
     ψ ≫ (liftDifferenceDataOfHom B S hS b aa Cm f ι_smul θ).g = ψ ≫ f :=
   comp_derivationActionHom_eq E f (derivationFamilyOfHom B S hS b aa Cm θ)

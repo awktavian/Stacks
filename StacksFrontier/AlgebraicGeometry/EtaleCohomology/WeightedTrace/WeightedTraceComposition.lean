@@ -39,7 +39,7 @@ public theorem eqToHom_etaleGerm (k : Type u) [Field k] [IsAlgClosed k]
     (P : (SmallEtale B S hS)ᵒᵖ ⥤ AddCommGrpCat.{max (u + 1) v}) (V : SmallEtale B S hS)
     (q : (geometricPointFiber B S hS ⟨k, a₁⟩).obj V)
     (q' : (geometricPointFiber B S hS ⟨k, a₂⟩).obj V)
-    (hq : q.val = q'.val) (a : P.obj (op V)) :
+    (hq : q.1 = q'.1) (a : P.obj (op V)) :
     (eqToHom (congrArg (fun r => etaleStalk B S hS ⟨k, r⟩ P) h))
         (etaleGerm B S hS ⟨k, a₁⟩ P V q a) =
       etaleGerm B S hS ⟨k, a₂⟩ P V q' a := by
@@ -48,7 +48,7 @@ public theorem eqToHom_etaleGerm (k : Type u) [Field k] [IsAlgClosed k]
   simp
 
 /-- An identification of an object with itself along an equality is the identity on elements. -/
-public theorem eqToHom_self_apply {A : AddCommGrpCat} (h : A = A) (a : A) :
+public theorem eqToHom_self_apply {A : AddCommGrpCat.{max (u + 1) v}} (h : A = A) (a : A) :
     (eqToHom h) a = a := by
   simp
 
@@ -64,8 +64,6 @@ variable (B : BigEtaleSite.{u}) {X Y Z : B.Scheme} (f : X ⟶ Y) (g : Y ⟶ Z)
 on abelian sheaves. -/
 public abbrev compPullbackIso :
     abPullback.{u, v} B g ⋙ abPullback.{u, v} B f ≅ abPullback.{u, v} B (f ≫ g) :=
-  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X.obj X.property
-  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
   smallEtaleSheafPullbackCompIso B X Y Z f g AddCommGrpCat.{max (u + 1) v}
 
 /-- **The identifications of Stacks 03Q1 compose**: at a point of the geometric fibre of `f ≫ g`,
@@ -78,11 +76,9 @@ public theorem fiberPointPullbackStalkIso_comp (x : GeometricFiberPoint B (f ≫
         ((fiberPointPullbackStalkIso.{u, v} B f _ ((abPullback.{u, v} B g).obj F)
           (compFiberPointLift B f g s x)).hom z) =
       (fiberPointPullbackStalkIso.{u, v} B (f ≫ g) s F x).hom
-        ((colim.map (Functor.whiskerLeft (Functor.Elements.π (geometricPointFiber B X.obj
+        ((colim.map (Functor.whiskerLeft (CategoryOfElements.π (geometricPointFiber B X.obj
           X.property (x.toGeometricPoint B (f ≫ g) s))).op
           ((compPullbackIso B f g).hom.app F).hom)) z) := by
-  have := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X.obj X.property
-  have := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
   let p := x.toGeometricPoint B (f ≫ g) s
   let t := (etaleStalkSmallEtalePullObjIso B g (p.map (B.inclusion.map f))
     AddCommGrpCat.{max (u + 1) v} F).hom
@@ -97,7 +93,7 @@ public theorem fiberPointPullbackStalkIso_comp (x : GeometricFiberPoint B (f ≫
     ((p.map (B.inclusion.map f)).map (B.inclusion.map g)) F.obj t
   rw [hz, ← ht]
   let w' : (geometricPointFiber B Z.obj Z.property (p.map (B.inclusion.map (f ≫ g)))).obj V :=
-    ⟨w.val, w.property.trans (Category.assoc _ _ _)⟩
+    ⟨w.1, w.2.trans (Category.assoc _ _ _)⟩
   have hc := etaleGerm_smallEtaleSheafPullbackFactoredCompIso B f g (f ≫ g) rfl p F V w w' rfl τ
   rw [smallEtaleSheafPullbackFactoredCompIso_rfl] at hc
   have hA : (fiberPointPullbackStalkIso.{u, v} B f _ ((abPullback.{u, v} B g).obj F)
@@ -116,19 +112,18 @@ public theorem fiberPointPullbackStalkIso_comp (x : GeometricFiberPoint B (f ≫
             (compFiberPointLift B f g s x)))) m)
         (Iso.inv_hom_id_apply (etaleStalkSmallEtalePullObjIso B f p
           AddCommGrpCat.{max (u + 1) v} ((abPullback.{u, v} B g).obj F)) _)).trans
-        (eqToHom_self_apply.{max (u + 1) v} _ _))
+        (eqToHom_self_apply.{u, v} _ _))
   refine (congrArg (fiberPointPullbackStalkIso.{u, v} B g s F (compFiberPoint B f g s x)).hom
     hA).trans ?_
   refine Eq.trans (b := etaleGerm B Z.obj Z.property s F.obj V
-      ⟨w.val, by exact w.property.trans (compFiberPoint B f g s x).property⟩ τ)
+      ⟨w.1, by exact w.2.trans (compFiberPoint B f g s x).2⟩ τ)
           ((ConcreteCategory.comp_apply _ _ _).trans
     ((congrArg (fun m => (eqToHom (congrArg (fun r => etaleStalk B Z.obj Z.property r F.obj)
         (toGeometricPoint_map B g s (compFiberPoint B f g s x)))) m)
       (Iso.inv_hom_id_apply (etaleStalkSmallEtalePullObjIso B g (p.map (B.inclusion.map f))
           AddCommGrpCat.{max (u + 1) v} F) _)).trans
-      (eqToHom_etaleGerm B Z.obj Z.property s.residueField (compFiberPoint B f g s x).property
-        F.obj V w ⟨w.val, by exact w.property.trans (compFiberPoint B f g s x).property⟩ rfl
-        τ))) ?_
+      (eqToHom_etaleGerm B Z.obj Z.property s.residueField (compFiberPoint B f g s x).2 F.obj V w
+        ⟨w.1, by exact w.2.trans (compFiberPoint B f g s x).2⟩ rfl τ))) ?_
   refine Eq.symm ((ConcreteCategory.comp_apply _ _ _).trans
     ((congrArg (fun m => (eqToHom (congrArg (fun r => etaleStalk B Z.obj Z.property r F.obj)
         (toGeometricPoint_map B (f ≫ g) s x))) ((etaleStalkSmallEtalePullObjIso B (f ≫ g) p
@@ -137,8 +132,8 @@ public theorem fiberPointPullbackStalkIso_comp (x : GeometricFiberPoint B (f ≫
         (toGeometricPoint_map B (f ≫ g) s x))) m)
       (Iso.inv_hom_id_apply (etaleStalkSmallEtalePullObjIso B (f ≫ g) p
           AddCommGrpCat.{max (u + 1) v} F) _)).trans ?_
-  exact eqToHom_etaleGerm B Z.obj Z.property s.residueField x.property F.obj V w'
-      ⟨w.val, by exact w.property.trans (compFiberPoint B f g s x).property⟩ rfl τ
+  exact eqToHom_etaleGerm B Z.obj Z.property s.residueField x.2 F.obj V w'
+      ⟨w.1, by exact w.2.trans (compFiberPoint B f g s x).2⟩ rfl τ
 
 end PullbackStalk
 
@@ -164,12 +159,12 @@ public theorem fShriekFunctor_map_fiberStalkOf
     {G G' : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{max (u + 1) v}}
     (φ : G ⟶ G') (x : GeometricFiberPoint B f s)
     (z : ↑(etaleStalk B X.obj X.property (x.toGeometricPoint B f s) G.obj)) :
-    (colim.map (Functor.whiskerLeft (Functor.Elements.π
-        (geometricPointFiber B Y.obj Y.property s)).op ((fShriekFunctor.{u, v} B f).map φ).hom))
+    (colim.map (Functor.whiskerLeft (CategoryOfElements.π
+        (geometricPointFiber B Y.obj Y.property s)).op ((fShriekFunctor.{u, v} B f).map φ).1))
       ((fShriekStalkIso.{u, v} B f s G).inv (fiberStalkOf.{u, v} B f s G x z)) =
       (fShriekStalkIso.{u, v} B f s G').inv (fiberStalkOf.{u, v} B f s G' x
-        ((colim.map (Functor.whiskerLeft (Functor.Elements.π
-          (geometricPointFiber B X.obj X.property (x.toGeometricPoint B f s))).op φ.hom)) z)) := by
+        ((colim.map (Functor.whiskerLeft (CategoryOfElements.π
+          (geometricPointFiber B X.obj X.property (x.toGeometricPoint B f s))).op φ.1)) z)) := by
   exact (map_inv_apply_eq_inv_map_apply _ _ _ _ (fShriekStalkIso_natural.{u, v} B f s φ) _).trans
     (congrArg _ (fiberStalksMap_fiberStalkOf.{u, v} B f s φ x z))
 
@@ -252,16 +247,16 @@ public theorem compWeightedTrace_fiberStalkOf (s : GeometricPoint Z.obj)
         (A := AddCommGrpCat.{max (u + 1) v})).map (weightedTrace.{u, v} B g hw_g F)
       ((fShriekStalkIso.{u, v} B g s ((abPullback.{u, v} B g).obj F)).inv
         (fiberStalkOf.{u, v} B g s ((abPullback.{u, v} B g).obj F) (compFiberPoint B f g s x)
-          ((colim.map (Functor.whiskerLeft (Functor.Elements.π (geometricPointFiber B Y.obj
+          ((colim.map (Functor.whiskerLeft (CategoryOfElements.π (geometricPointFiber B Y.obj
               Y.property ((compFiberPoint B f g s x).toGeometricPoint B g s))).op
-              (weightedTrace.{u, v} B f hw_f ((abPullback.{u, v} B g).obj F)).hom))
+              (weightedTrace.{u, v} B f hw_f ((abPullback.{u, v} B g).obj F)).1))
             ((fShriekStalkIso.{u, v} B f _ ((abPullback.{u, v} B f).obj
                 ((abPullback.{u, v} B g).obj F))).inv
               (fiberStalkOf.{u, v} B f _ ((abPullback.{u, v} B f).obj
                 ((abPullback.{u, v} B g).obj F)) (compFiberPointLift B f g s x)
-                ((colim.map (Functor.whiskerLeft (Functor.Elements.π (geometricPointFiber B
+                ((colim.map (Functor.whiskerLeft (CategoryOfElements.π (geometricPointFiber B
                   X.obj X.property (x.toGeometricPoint B (f ≫ g) s))).op
-                  ((compPullbackIso B f g).inv.app F).hom)) z)))))) := by
+                  ((compPullbackIso B f g).inv.app F).1)) z)))))) := by
   have hτ : ((geometricPointSitePoint B Z.obj Z.property s).sheafFiber
       (A := AddCommGrpCat.{max (u + 1) v})).map (compWeightedTrace B f g hw_f hw_g F) =
       ((geometricPointSitePoint B Z.obj Z.property s).sheafFiber
@@ -308,17 +303,17 @@ public theorem weightedTrace_weightedTrace_fiberStalkOf (s : GeometricPoint Z.ob
         (A := AddCommGrpCat.{max (u + 1) v})).map (weightedTrace.{u, v} B g hw_g F)
       ((fShriekStalkIso.{u, v} B g s ((abPullback.{u, v} B g).obj F)).inv
         (fiberStalkOf.{u, v} B g s ((abPullback.{u, v} B g).obj F) (compFiberPoint B f g s x)
-          ((colim.map (Functor.whiskerLeft (Functor.Elements.π (geometricPointFiber B Y.obj
+          ((colim.map (Functor.whiskerLeft (CategoryOfElements.π (geometricPointFiber B Y.obj
               Y.property ((compFiberPoint B f g s x).toGeometricPoint B g s))).op
-              (weightedTrace.{u, v} B f hw_f ((abPullback.{u, v} B g).obj F)).hom))
+              (weightedTrace.{u, v} B f hw_f ((abPullback.{u, v} B g).obj F)).1))
             ((fShriekStalkIso.{u, v} B f _ ((abPullback.{u, v} B f).obj
                 ((abPullback.{u, v} B g).obj F))).inv
               (fiberStalkOf.{u, v} B f _ ((abPullback.{u, v} B f).obj
                 ((abPullback.{u, v} B g).obj F)) (compFiberPointLift B f g s x)
-                ((colim.map (Functor.whiskerLeft (Functor.Elements.π (geometricPointFiber B
+                ((colim.map (Functor.whiskerLeft (CategoryOfElements.π (geometricPointFiber B
                   X.obj X.property (x.toGeometricPoint B (f ≫ g) s))).op
-                  ((compPullbackIso B f g).inv.app F).hom)) z)))))) =
-      (w_f (x.val default) * w_g (B.inclusion.map f (x.val default))) •
+                  ((compPullbackIso B f g).inv.app F).1)) z)))))) =
+      (w_f (x.1 default) * w_g (B.inclusion.map f (x.1 default))) •
         (fiberPointPullbackStalkIso.{u, v} B (f ≫ g) s F x).hom z := by
   refine (congrArg (fun m => ((geometricPointSitePoint B Z.obj Z.property s).sheafFiber
       (A := AddCommGrpCat.{max (u + 1) v})).map (weightedTrace.{u, v} B g hw_g F)
@@ -334,9 +329,9 @@ public theorem weightedTrace_weightedTrace_fiberStalkOf (s : GeometricPoint Z.ob
   have hz := Iso.inv_hom_id_apply (((geometricPointSitePoint B X.obj X.property
     (x.toGeometricPoint B (f ≫ g) s)).sheafFiber (A := AddCommGrpCat.{max (u + 1) v})).mapIso
       ((compPullbackIso B f g).app F)) z
-  have hw : w_g ((compFiberPoint B f g s x).val default) *
-      w_f ((compFiberPointLift B f g s x).val default) =
-      w_f (x.val default) * w_g (B.inclusion.map f (x.val default)) := by
+  have hw : w_g ((compFiberPoint B f g s x).1 default) *
+      w_f ((compFiberPointLift B f g s x).1 default) =
+      w_f (x.1 default) * w_g (B.inclusion.map f (x.1 default)) := by
     rw [mul_comm]
     rfl
   have hs := (fiberPointPullbackStalkIso_comp B f g s F x _).trans

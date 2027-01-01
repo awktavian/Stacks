@@ -62,13 +62,6 @@ arithmetic of `ℤ_(p)` alone.
 * [Stacks Project, Tag 07GN](https://stacks.math.columbia.edu/tag/07GN)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -160,7 +153,7 @@ theorem pow_natCast_ne_zero_levelThickeningOfClosedFibre [NoZeroDivisors (↥A)]
     (h0 : (p : ↥A) ≠ 0) (hu : ¬ IsUnit (p : ↥A)) {k N : ℕ}
     (hk : IsPAdicLevel A.ideal A.dividedPowers p k) (hNk : N < k) :
     ((closedFibreSituation p A hp).p : (levelThickeningOfClosedFibre p A hp hk).ring) ^ N ≠ 0 := by
-  change (Ideal.Quotient.mk (DividedPowers.pAdicIdeal (A := ↥A) p ^ k) (p : ↥A)) ^ N ≠ 0
+  show (Ideal.Quotient.mk (DividedPowers.pAdicIdeal (A := ↥A) p ^ k) (p : ↥A)) ^ N ≠ 0
   rw [← map_pow, Ne, Ideal.Quotient.eq_zero_iff_mem]
   exact pow_natCast_notMem_pAdicIdeal_pow h0 hu hNk
 
@@ -284,31 +277,6 @@ the existence of the product, which is the infinite-products caveat of [Stacks, 
 theorem not_hasProduct_unboundedLevelFamily : ¬ HasProduct (unboundedLevelFamily p) :=
   DividedPowerThickening.not_hasProduct_of_forall_exists_pow_natCast_ne_zero _
     (exists_pow_natCast_ne_zero_unboundedLevelFamily p)
-
-/-- **Stacks Project, Tag 07HN, part (1), "but not infinite ones".**  In the affine crystalline
-situation `(p, (ℤ_(p), (p), γ), 𝐅_p)`, the category `CRIS(𝐅_p/ℤ_(p))` has no products of any
-infinite shape: for every infinite index type `ι`, the family `unboundedLevelFamily p` pulled
-back along a surjection `ι → ℕ` still has unbounded nilpotence orders of `p`, so it has no
-product, as in the proof of [Stacks, Tag 07HN], where `p` need not be nilpotent in `∏_t B_t`
-when `T` is infinite. -/
-@[stacks 07HN "infinite_products_caveat"]
-theorem not_hasProductsOfShape_of_infinite (ι : Type) [Infinite ι] :
-    ¬ HasProductsOfShape ι
-      (DividedPowerThickening.{0, 0, 0} (integersAtPrimeSituation p)) := by
-  intro h
-  let g : ι → ℕ := Function.invFun (Infinite.natEmbedding ι)
-  have hg : Function.Surjective g :=
-    Function.invFun_surjective (Infinite.natEmbedding ι).injective
-  refine DividedPowerThickening.not_hasProduct_of_forall_exists_pow_natCast_ne_zero
-    (fun i => unboundedLevelFamily p (g i)) (fun N => ?_) inferInstance
-  obtain ⟨i, hi⟩ := hg N
-  exact ⟨i, pow_natCast_ne_zero_unboundedLevelFamily p (by omega)⟩
-
-/-- **`CRIS(𝐅_p/ℤ_(p))` does not have all (small) products**, by
-`Crystalline.not_hasProductsOfShape_of_infinite` at `ι = ℕ`. -/
-theorem not_hasProducts_integersAtPrimeSituation :
-    ¬ HasProducts.{0} (DividedPowerThickening.{0, 0, 0} (integersAtPrimeSituation p)) :=
-  fun h => not_hasProductsOfShape_of_infinite p ℕ (h.hasLimitsOfShape_discrete ℕ)
 
 end IntegersAtPrime
 

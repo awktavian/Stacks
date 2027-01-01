@@ -37,14 +37,6 @@ K-injective resolution.
 * [Stacks Project, Tag 079P](https://stacks.math.columbia.edu/tag/079P)
 -/
 
-attribute [local instance]
-  AlgebraicGeometry.Space.additive_affineSpaceAssociatedModuleEquivalence_functor
-attribute [local instance] AlgebraicGeometry.Space.additive_affineSpaceGlobalSections
-attribute [local instance] AlgebraicGeometry.Space.derivedCoherator_isRightDerivedFunctor
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(R)` for `R`-modules.

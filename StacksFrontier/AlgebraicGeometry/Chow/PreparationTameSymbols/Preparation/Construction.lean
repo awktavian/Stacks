@@ -192,7 +192,7 @@ private theorem exists_global_maximal_factorization_exponent
   let m := Nat.findGreatest P n
   have hzero : P 0 := by
     refine ⟨A, inferInstance, inferInstance, ?_, ?_, ?_, ?_, ?_, b, ?_⟩
-    · change Module.Finite A A
+    · show Module.Finite A A
       infer_instance
     · simpa using (Function.injective_id : Function.Injective (id : A → A))
     · refine ⟨0, ?_⟩
@@ -352,7 +352,7 @@ private def preparation_snoc_of_pair
             (algebraMap T (Localization.AtPrime q) (algebraMap R T p)) ^ e k := by
       rw [← IsScalarTower.algebraMap_apply R T (Localization.AtPrime q),
         h k, map_mul, map_pow]
-      simp only [RingHom.toMonoidHom_eq_coe, Units.coe_map, MonoidHom.coe_ofClass]
+      simp only [RingHom.toMonoidHom_eq_coe, Units.coe_map, MonoidHom.coe_coe]
       rw [IsScalarTower.algebraMap_apply R T (Localization.AtPrime q) p]
     have hp := Q.factorization q 0
     have hh := transport_power_factorization
@@ -625,7 +625,7 @@ private theorem exists_pair_preparation_by_order
         Nonempty (TameSymbolPreparation ![a, b] T) := by
     intro n
     induction n using Nat.strong_induction_on with
-    | ind n ih =>
+    | h n ih =>
         intro R instR noethR localR a b hdim ha hb hnota hbound
         have lower : ∀ (B : Type u) [CommRing B] [IsNoetherianRing B]
             [IsLocalRing B] (s t : B), ringKrullDim B = 1 →
@@ -680,10 +680,10 @@ private theorem exists_pair_preparation_by_order
                 (isLocalHom_of_module_finite_local (A := R) (S := S))
                 ⟨k, hk⟩ hquotST
             have haT : IsRegular (algebraMap R T a) := by
-              change IsRegular (algebraMap S T (algebraMap R S a))
+              show IsRegular (algebraMap S T (algebraMap R S a))
               exact haT'
             have hbT : IsRegular (algebraMap R T b) := by
-              change IsRegular (algebraMap S T (algebraMap R S b))
+              show IsRegular (algebraMap S T (algebraMap R S b))
               exact regular_map_of_regular_map_nonunit hdimS haT' hnotaS hbS
             obtain ⟨j, hj⟩ := hquotRT
             rcases finite_modification_order_dichotomy hdim hinjRT haT hnota hj with
@@ -712,7 +712,7 @@ private theorem exists_pair_preparation_by_order
               have hnotcq : ¬ IsUnit cq := by
                 let : IsLocalHom (algebraMap S Q) :=
                   isLocalHom_atPrime_of_module_finite (A := S) (B := T) qT
-                change ¬ IsUnit (algebraMap S Q c)
+                show ¬ IsUnit (algebraMap S Q c)
                 exact (isUnit_map_iff (algebraMap S Q) c).not.mpr hc
               have hnotdq : ¬ IsUnit dq := by
                 let : IsLocalHom (algebraMap T Q) :=

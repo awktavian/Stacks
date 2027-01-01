@@ -192,12 +192,12 @@ theorem isClosed_singleton_of_not_isRegularAt {X : (BigFppfOver B S hS)ᵒᵖ �
 elementary étale neighbourhood `E` to an open `W` is the image of its image in `E`. -/
 theorem pointsMap_openRestrictionNeighborhood_toSpace {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hX : IsAlgebraicSpace B S hS X) (x : points B S hS X)
-    (E : ElementaryEtaleNeighborhood B S hS X hX x) (W : E.scheme.left.obj.Opens) (hW : E.point ∈ W)
+    (E : ElementaryEtaleNeighborhood B S hS X hX x) (W : E.scheme.left.1.Opens) (hW : E.point ∈ W)
     (y : points B S hS (yoneda.obj (openRestrictionNeighborhood B S hS X hX x E W hW).scheme)) :
     pointsMap B S hS _ (openRestrictionNeighborhood B S hS X hX x E W hW).toSpace y =
       pointsMap B S hS _ E.toSpace
         (pointsMap B S hS _ (yoneda.map (openRestrictionMap B S hS X hX x E W)) y) := by
-  change pointsMap B S hS _
+  show pointsMap B S hS _
     (yoneda.map (openRestrictionMap B S hS X hX x E W) ≫ E.toSpace) y = _
   rw [pointsMap_comp]
   rfl
@@ -206,7 +206,7 @@ theorem pointsMap_openRestrictionNeighborhood_toSpace {X : (BigFppfOver B S hS)�
 neighbourhood `E` of `x` has a single point over `x`, so does its restriction to an open `W`. -/
 theorem eq_presheafPoint_of_openRestrictionNeighborhood {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hX : IsAlgebraicSpace B S hS X) (x : points B S hS X)
-    (E : ElementaryEtaleNeighborhood B S hS X hX x) (W : E.scheme.left.obj.Opens) (hW : E.point ∈ W)
+    (E : ElementaryEtaleNeighborhood B S hS X hX x) (W : E.scheme.left.1.Opens) (hW : E.point ∈ W)
     (huniq : ∀ y : points B S hS (yoneda.obj E.scheme),
       pointsMap B S hS (yoneda.obj E.scheme) E.toSpace y = x →
         y = presheafPoint B S hS E.scheme E.point E.residueField_contained)
@@ -235,7 +235,7 @@ private theorem of_hasEtaleLocalProperty_elementaryEtaleNeighborhood
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
     {P : ObjectProperty Scheme.{u}} [P.IsLocal Scheme.etalePrecoverage]
     (hP : HasEtaleLocalProperty B S hS X P) {x : points B S hS X}
-    (E : ElementaryEtaleNeighborhood B S hS X hX x) : P E.scheme.left.obj :=
+    (E : ElementaryEtaleNeighborhood B S hS X hX x) : P E.scheme.left.1 :=
   (exists_atlas_iff_forall_etale B S hS X _ hX).mp hP _ _
     (presheaf_etale_toSpace_of_elementaryEtaleNeighborhood B S hS hX E)
 
@@ -251,9 +251,9 @@ theorem exists_elementaryEtaleNeighborhood_avoiding {X : (BigFppfOver B S hS)ᵒ
     (x : points B S hS X) (T : Set (points B S hS X)) (hT : T.Finite)
     (hTc : ∀ t ∈ T, IsClosed ({t} : Set (points B S hS X))) (hxT : x ∉ T) :
     ∃ E : ElementaryEtaleNeighborhood B S hS X hX x,
-      IsAffine E.scheme.left.obj ∧ IsIntegral E.scheme.left.obj ∧
-      _root_.AlgebraicGeometry.IsNormal E.scheme.left.obj ∧
-      IsLocallyNoetherian E.scheme.left.obj ∧
+      IsAffine E.scheme.left.1 ∧ IsIntegral E.scheme.left.1 ∧
+      _root_.AlgebraicGeometry.IsNormal E.scheme.left.1 ∧
+      IsLocallyNoetherian E.scheme.left.1 ∧
       (∀ y : points B S hS (yoneda.obj E.scheme),
         pointsMap B S hS (yoneda.obj E.scheme) E.toSpace y = x →
           y = presheafPoint B S hS E.scheme E.point E.residueField_contained) ∧
@@ -263,7 +263,7 @@ theorem exists_elementaryEtaleNeighborhood_avoiding {X : (BigFppfOver B S hS)ᵒ
   obtain ⟨E, hEaff, huniq, -⟩ := exists_affine_elementaryEtaleNeighborhood' B S hS hX
     (hXint.isDecentSpace B S hS X) x
   have hEet := presheaf_etale_toSpace_of_elementaryEtaleNeighborhood B S hS hX E
-  let Es := E.scheme.left.obj
+  let Es := E.scheme.left.1
   have : _root_.AlgebraicGeometry.IsNormal Es :=
     of_hasEtaleLocalProperty_elementaryEtaleNeighborhood B S hS hX hXnormal E
   obtain ⟨W₀, hW₀, hW₀aff, -, hW₀int⟩ :=
@@ -295,7 +295,7 @@ theorem exists_elementaryEtaleNeighborhood_avoiding {X : (BigFppfOver B S hS)ᵒ
   have : Nonempty W.toScheme := ⟨⟨E.point, hfmem⟩⟩
   refine ⟨E', ?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact (hW₀aff.basicOpen f : IsAffineOpen W)
-  · have : Nonempty E'.scheme.left.obj := ⟨E'.point⟩
+  · have : Nonempty E'.scheme.left.1 := ⟨E'.point⟩
     have : IsIntegral W₀.toScheme := hW₀int
     exact isIntegral_of_isOpenImmersion (Es.homOfLE (Es.basicOpen_le f))
   · exact of_hasEtaleLocalProperty_elementaryEtaleNeighborhood B S hS hX hXnormal E'
@@ -318,7 +318,7 @@ theorem singularLocus_eq_singleton_of_elementaryEtaleNeighborhood
     (havoid : ∀ y : points B S hS (yoneda.obj E.scheme),
       pointsMap B S hS (yoneda.obj E.scheme) E.toSpace y ∉
         {y | ¬ IsRegularAt B S hS X y} \ {x}) :
-    singularLocus E.scheme.left.obj = {E.point} := by
+    singularLocus E.scheme.left.1 = {E.point} := by
   have hEet := presheaf_etale_toSpace_of_elementaryEtaleNeighborhood B S hS hX E
   ext w
   obtain ⟨z, rfl⟩ := surjective_pointsToScheme B S hS E.scheme w
@@ -356,17 +356,17 @@ theorem exists_closedPointNeighborhoods_singularPoints (X : AlgebraicSpaces B S 
           (hXint.isDecentSpace B S hS X.obj) : Type (u + 1)))) :
     ∃ (n : ℕ) (D : ClosedPointNeighborhoods B S hS n), D.space = X ∧
       Set.range D.point = {y | ¬ IsRegularAt B S hS D.space.obj y} ∧
-      ∀ i, IsAffine (D.neighborhood i).scheme.left.obj ∧
-        IsIntegral (D.neighborhood i).scheme.left.obj ∧
-        _root_.AlgebraicGeometry.IsNormal (D.neighborhood i).scheme.left.obj ∧
-        IsLocallyNoetherian (D.neighborhood i).scheme.left.obj ∧
-        singularLocus (D.neighborhood i).scheme.left.obj = {(D.neighborhood i).point} ∧
-        ringKrullDim ((D.neighborhood i).scheme.left.obj.presheaf.stalk
+      ∀ i, IsAffine (D.neighborhood i).scheme.left.1 ∧
+        IsIntegral (D.neighborhood i).scheme.left.1 ∧
+        _root_.AlgebraicGeometry.IsNormal (D.neighborhood i).scheme.left.1 ∧
+        IsLocallyNoetherian (D.neighborhood i).scheme.left.1 ∧
+        singularLocus (D.neighborhood i).scheme.left.1 = {(D.neighborhood i).point} ∧
+        ringKrullDim ((D.neighborhood i).scheme.left.1.presheaf.stalk
           (D.neighborhood i).point) = 2 ∧
         IsNormalRing (AdicCompletion
-          (IsLocalRing.maximalIdeal ((D.neighborhood i).scheme.left.obj.presheaf.stalk
+          (IsLocalRing.maximalIdeal ((D.neighborhood i).scheme.left.1.presheaf.stalk
             (D.neighborhood i).point))
-          ((D.neighborhood i).scheme.left.obj.presheaf.stalk (D.neighborhood i).point)) := by
+          ((D.neighborhood i).scheme.left.1.presheaf.stalk (D.neighborhood i).point)) := by
   classical
   have hX : IsAlgebraicSpace B S hS X.obj := X.property
   have hdec : IsDecentSpace B S hS X.obj := hXint.isDecentSpace B S hS X.obj
@@ -375,8 +375,8 @@ theorem exists_closedPointNeighborhoods_singularPoints (X : AlgebraicSpaces B S 
     isClosed_singleton_of_not_isRegularAt B S hS hX hdec hXnormal hXnoeth hXdim y hy
   let n := hsing.toFinset.card
   let eqv : Fin n ≃ hsing.toFinset := hsing.toFinset.equivFin.symm
-  let pt : Fin n → points B S hS X.obj := fun i => (eqv i).val
-  have hptSg (i : Fin n) : pt i ∈ Sg := hsing.mem_toFinset.mp (eqv i).property
+  let pt : Fin n → points B S hS X.obj := fun i => (eqv i).1
+  have hptSg (i : Fin n) : pt i ∈ Sg := hsing.mem_toFinset.mp (eqv i).2
   have hpt_inj : Function.Injective pt := fun i j h => eqv.injective (Subtype.ext h)
   choose E hEaff hEint hEnorm hEnoeth hEuniq hEavoid using fun i : Fin n =>
     exists_elementaryEtaleNeighborhood_avoiding B S hS hX hXint hXnormal hXnoeth (pt i)
@@ -411,7 +411,7 @@ theorem exists_closedPointNeighborhoods_singularPoints (X : AlgebraicSpaces B S 
     let := stalkAlgebra B S hS X.obj hX (pt i) hdec (E i)
     have := henselianLocalRing_isHenselization B S hS X.obj hX (pt i) hdec (E i)
     obtain ⟨e, -⟩ := StacksDraft.exists_adicCompletion_ringEquiv_of_isHenselization
-      (R := (E i).scheme.left.obj.presheaf.stalk (E i).point)
+      (R := (E i).scheme.left.1.presheaf.stalk (E i).point)
       (H := (henselianLocalRing B S hS X.obj hX (pt i) hdec : Type (u + 1)))
     exact IsNormalRing.congr e.symm (hcompl (pt i) (hptSg i))
 

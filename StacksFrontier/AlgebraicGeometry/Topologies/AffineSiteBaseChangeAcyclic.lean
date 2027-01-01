@@ -54,20 +54,20 @@ variable {C : Type v} [Category.{w} C] (L : C ⥤ Scheme.{u}) [HasPullbacks C]
 indexed in the universe `max t u v w`. -/
 def flatCovers (J : GrothendieckTopology C) (x : C) (V : Over x) :
     Set { E : PreZeroHypercover.{max t u v w} V // E.sieve₀ ∈ J.over x V } :=
-  {E | Finite E.val.I₀ ∧
-    (E.val.map (Over.forget x ⋙ L)).presieve₀ ∈ Scheme.precoverage @Flat (L.obj V.left)}
+  fun E => Finite E.1.I₀ ∧
+    (E.1.map (Over.forget x ⋙ L)).presieve₀ ∈ Scheme.precoverage @Flat (L.obj V.left)
 
 /-- The reindexing of a `0`-hypercover along a universe lift of its index type. -/
 def PreZeroHypercover.uliftIndex {D : Type*} [Category D] {X : D}
-    (E : PreZeroHypercover.{0} X) : PreZeroHypercover.{w} X where
-  I₀ := ULift.{w} E.I₀
+    (E : PreZeroHypercover.{0} X) : PreZeroHypercover.{max t u v w} X where
+  I₀ := ULift.{max t u v w} E.I₀
   X i := E.X i.down
   f i := E.f i.down
 
 /-- Reindexing along a universe lift does not change the presieve. -/
 theorem PreZeroHypercover.presieve₀_uliftIndex {D : Type*} [Category D] {X : D}
     (E : PreZeroHypercover.{0} X) :
-    (PreZeroHypercover.uliftIndex.{w} E).presieve₀ = E.presieve₀ := by
+    (PreZeroHypercover.uliftIndex.{t, u, v, w} E).presieve₀ = E.presieve₀ := by
   funext Y g
   exact propext ⟨fun ⟨i⟩ => ⟨i.down⟩, fun ⟨i⟩ => ⟨ULift.up i⟩⟩
 
@@ -77,15 +77,15 @@ variable {L} in
 theorem flatCovers_cofinal {J : GrothendieckTopology C} (hJ : IsFlatCofinal L J) (x : C)
     (V : Over x) (R : Sieve V) (hR : R ∈ J.over x V) :
     ∃ E : { E : PreZeroHypercover.{max t u v w} V // E.sieve₀ ∈ J.over x V },
-      E ∈ flatCovers.{t} L J x V ∧ E.val.sieve₀ ≤ R := by
+      E ∈ flatCovers.{t} L J x V ∧ E.1.sieve₀ ≤ R := by
   obtain ⟨E₀, hfin, hflat, hle, hmem⟩ := hJ.over x V R hR
-  have hs : (PreZeroHypercover.uliftIndex.{max t u v w} E₀).sieve₀ = E₀.sieve₀ :=
-    congrArg Sieve.generate (PreZeroHypercover.presieve₀_uliftIndex.{max t u v w} E₀)
-  have hp : ((PreZeroHypercover.uliftIndex.{max t u v w} E₀).map (Over.forget x ⋙ L)).presieve₀ =
+  have hs : (PreZeroHypercover.uliftIndex.{t, u, v, w} E₀).sieve₀ = E₀.sieve₀ :=
+    congrArg Sieve.generate (PreZeroHypercover.presieve₀_uliftIndex.{t, u, v, w} E₀)
+  have hp : ((PreZeroHypercover.uliftIndex.{t, u, v, w} E₀).map (Over.forget x ⋙ L)).presieve₀ =
       (E₀.map (Over.forget x ⋙ L)).presieve₀ := by
     rw [PreZeroHypercover.presieve₀_map, PreZeroHypercover.presieve₀_uliftIndex,
       ← PreZeroHypercover.presieve₀_map]
-  refine ⟨⟨PreZeroHypercover.uliftIndex.{max t u v w} E₀, hs.symm ▸ hmem⟩, ⟨?_, ?_⟩,
+  refine ⟨⟨PreZeroHypercover.uliftIndex.{t, u, v, w} E₀, hs.symm ▸ hmem⟩, ⟨?_, ?_⟩,
     hs.symm ▸ hle⟩
   · exact inferInstanceAs (Finite (ULift E₀.I₀))
   · exact hp.symm ▸ hflat
@@ -138,10 +138,10 @@ theorem subsingleton_ext_baseChange {J : GrothendieckTopology C} (hJ : IsFlatCof
       ⟨_, hsh⟩ p) :=
   subsingleton_ext_of_cechCohomology_isZero.{max t u v w, 0, max t u v w, w, max v w}
     (J.over x) Set.univ (flatCovers.{t} L J x)
-    (fun E _ q i => Stacks.Sites.hasProduct_fibreProducts E.val (fun _ _ _ => inferInstance) q i)
+    (fun E _ q i => Stacks.Sites.hasProduct_fibreProducts E.1 (fun _ _ _ => inferInstance) q i)
     (fun _ _ => ⟨trivial, fun _ => trivial, fun _ _ => trivial⟩)
     (fun V _ R hR => flatCovers_cofinal.{t} hJ x V R hR) ⟨_, hsh⟩
-    (fun E hE q hq => isZero_cechCohomology_flatCover_baseChange.{t} L x N E.val hE.1 hE.2 q hq)
+    (fun E hE q hq => isZero_cechCohomology_flatCover_baseChange.{t} L x N E.1 hE.1 hE.2 q hq)
     V trivial p hp
 
 /-! ### The sheaf of rings -/
@@ -220,12 +220,12 @@ theorem subsingleton_ext_toSheaf_injective (x : C)
       ((SheafOfModules.toSheaf _).obj I) p) :=
   subsingleton_ext_of_cechCohomology_isZero.{max t u v w, 0, max t u v w, w, max v w}
     (J.over x) Set.univ (flatCovers.{t} L J x)
-    (fun E _ q i => Stacks.Sites.hasProduct_fibreProducts E.val (fun _ _ _ => inferInstance) q i)
+    (fun E _ q i => Stacks.Sites.hasProduct_fibreProducts E.1 (fun _ _ _ => inferInstance) q i)
     (fun _ _ => ⟨trivial, fun _ => trivial, fun _ _ => trivial⟩)
     (fun V _ R hR => flatCovers_cofinal.{t} hJ x V R hR) _
     (fun {V'} E hE q hq => by
-      let := fun n i => Stacks.Sites.hasProduct_fibreProducts E.val (fun _ _ _ => inferInstance) n i
-      exact injective_moduleCechCohomology_isZero.{0, max t u v w} (sliceRingedSite hJ x) E.val I
+      let := fun n i => Stacks.Sites.hasProduct_fibreProducts E.1 (fun _ _ _ => inferInstance) n i
+      exact injective_moduleCechCohomology_isZero.{0, max t u v w} (sliceRingedSite hJ x) E.1 I
         q hq)
     V trivial p hp
 
@@ -239,10 +239,14 @@ attribute [local instance] HasDerivedCategory.standard
   Stacks.SheafOfModulesEvaluation.evaluation_additive
 attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
 
--- The ambient-universe instance `sheafOfModules_hasDerivedCategory` has its universe as a `max`
--- pattern which the module universe here does not match syntactically; left in place it leaves
--- the universe of the statement below unsolved.
-attribute [-instance] Stacks.ModulesOnACategory.ChaoticComparison.sheafOfModules_hasDerivedCategory
+-- The ambient-universe instances on sheaves of modules have their universe as a `max` pattern
+-- which the module universe here does not match syntactically; left in place they leave the
+-- universe of the statement below unsolved.
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
+  Stacks.ModulesOnACategory.ChaoticComparison.sheafOfModules_isGrothendieckAbelian
+  Stacks.ModulesOnACategory.ChaoticComparison.sheafOfModules_hasDerivedCategory
 
 variable {L} {J : GrothendieckTopology C} (hJ : IsFlatCofinal L J)
 

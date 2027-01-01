@@ -40,9 +40,6 @@ strictly full saturated triangulated subcategory `D_QCoh(𝒪_F)` of `D(𝒪_F)`
   `D(𝒪_F)` given the uniform form of Stacks 03DW.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -84,7 +81,7 @@ theorem isWeakSerre_quasicoherentSheaves :
 
 /-- **`D_QCoh(𝒪_F)` is a triangulated subcategory of `D(𝒪_F)`**, by Stacks 06UQ applied to the
 weak Serre subcategory of quasi-coherent `𝒪_F`-modules. -/
-theorem isTriangulated_quasicoherentDerivedCategory_of_qcohKernels :
+instance isTriangulated_quasicoherentDerivedCategory_of_qcohKernels :
     (DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, m}
         ((Stacks.SheafOfModules.Tensor.ringSheaf
@@ -92,12 +89,19 @@ theorem isTriangulated_quasicoherentDerivedCategory_of_qcohKernels :
   DerivedCategoryB.derivedCategoryB_isTriangulated _
     (isWeakSerre_quasicoherentSheaves B S hS F hF)
 
-attribute [local instance]
-  AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory_of_qcohKernels
+/-- `D_QCoh(𝒪_F)` is strictly full: the complexes with quasi-coherent cohomology are closed under
+isomorphism in `D(𝒪_F)`. -/
+instance isClosedUnderIsomorphisms_quasicoherentDerivedCategory :
+    (DerivedCategoryB.derivedCategoryB
+      (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, m}
+        ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS F hF).O)))).IsClosedUnderIsomorphisms :=
+  DerivedCategoryB.derivedCategoryB_isClosedUnderIsomorphisms _
+    (isWeakSerre_quasicoherentSheaves B S hS F hF)
 
 /-- `D_QCoh(𝒪_F)` is saturated: a retract in `D(𝒪_F)` of a complex with quasi-coherent cohomology
 again has quasi-coherent cohomology. -/
-theorem isStableUnderRetracts_quasicoherentDerivedCategory :
+instance isStableUnderRetracts_quasicoherentDerivedCategory :
     (DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, m}
         ((Stacks.SheafOfModules.Tensor.ringSheaf
@@ -108,12 +112,6 @@ theorem isStableUnderRetracts_quasicoherentDerivedCategory :
 end WeakSerre
 
 end AlgebraicGeometry.Space
-
-attribute [local instance]
-  AlgebraicGeometry.Space.isStableUnderRetracts_quasicoherentDerivedCategory
-
-attribute [local instance]
-  AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory_of_qcohKernels
 
 namespace AlgebraicGeometry.Space
 

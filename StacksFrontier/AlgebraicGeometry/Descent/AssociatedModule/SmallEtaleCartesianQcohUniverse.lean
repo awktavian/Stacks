@@ -114,15 +114,18 @@ theorem bijective_restrictionBaseChange_presheafRingULiftUp_iff
     TensorProduct.smul_tmul (show ↑(𝒪.obj X) from ULift.down a) (show S from ULift.down b)
       (show ↑(N.obj X) from x))
   have hβα : ∀ t : T, β (α t) = t := fun t => by
-    induction t using TensorProduct.inductionOn with
+    induction t using TensorProduct.induction_on with
+    | zero => rw [map_zero, map_zero]
     | tmul b x => rfl
     | add t t' ht ht' => rw [map_add, map_add, ht, ht']
   have hαβ : ∀ t : T', α (β t) = t := fun t => by
-    induction t using TensorProduct.inductionOn with
+    induction t using TensorProduct.induction_on with
+    | zero => rw [map_zero, map_zero]
     | tmul b x => rfl
     | add t t' ht ht' => rw [map_add, map_add, ht, ht']
   have hcomp : ∀ s : T, c' (α s) = c s := fun s => by
-    induction s using TensorProduct.inductionOn with
+    induction s using TensorProduct.induction_on with
+    | zero => exact ((congrArg c' (map_zero α)).trans c'.hom.map_zero).trans c.hom.map_zero.symm
     | tmul b x =>
       exact (restrictionBaseChange_tmul.{u, v, max u v r z, max m r u v z} (R := R') N' f
           (ULift.up b) x).trans
@@ -200,7 +203,7 @@ theorem isQuasicoherentOnSite_of_bijective_restrictionBaseChange_succ
   have : ∀ V : SmallEtale B S hS,
       HasWeakSheafify ((topology B S hS).over V) AddCommGrpCat.{u + 1} := fun V =>
     (GrothendieckTopology.hasSheafify_addCommGrpCat.{u + 1, u, u + 1}
-      ((topology B S hS).over V)).isRightAdjoint
+      ((topology B S hS).over V)).1
   have : ∀ V : SmallEtale B S hS,
       ((topology B S hS).over V).WEqualsLocallyBijective AddCommGrpCat.{u + 1} := fun V =>
     AlgebraicGeometry.SheafOfModules.wEqualsLocallyBijective_addCommGrpCat.{u + 1, u + 1, u}
@@ -208,7 +211,7 @@ theorem isQuasicoherentOnSite_of_bijective_restrictionBaseChange_succ
   have : ∀ V : SmallAffineEtale B S hS,
       HasWeakSheafify ((SmallAffineEtale.topology B S hS).over V) AddCommGrpCat.{u + 1} :=
     fun V => (GrothendieckTopology.hasSheafify_addCommGrpCat.{u + 1, u, u + 1}
-      ((SmallAffineEtale.topology B S hS).over V)).isRightAdjoint
+      ((SmallAffineEtale.topology B S hS).over V)).1
   have : ∀ V : SmallAffineEtale B S hS,
       ((SmallAffineEtale.topology B S hS).over V).WEqualsLocallyBijective
         AddCommGrpCat.{u + 1} := fun V =>
@@ -224,7 +227,7 @@ theorem isQuasicoherentOnSite_of_bijective_restrictionBaseChange_succ
   exact (Stacks.PresheafOfModules.bijective_restrictionBaseChange_presheafRingULiftUp_iff.{u + 1,
     u, u, 0, u + 1} (commStructurePresheaf B S hS) G.val
       ((SmallAffineEtale.inclusion B S hS).map f).op).2
-    (hG ((SmallAffineEtale.inclusion B S hS).map f) U.property V.property)
+    (hG ((SmallAffineEtale.inclusion B S hS).map f) U.2 V.2)
 
 /-- **Descent, Proposition 03DX (2) at `τ = étale`, at section universe `u + 1`.**  A sheaf of
 modules on the small étale site of a scheme, with sections in `Type (u + 1)`, is quasi-coherent

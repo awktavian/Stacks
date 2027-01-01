@@ -271,8 +271,8 @@ of the special fibre is invertible, being the pullback of the invertible ideal s
 instance isInvertible_conormalOnComponent (I : V.X.IdealSheafData)
     [hI : Stacks.Divisors.IsEffectiveCartierDivisor I] (i : Fin V.numberOfComponents) :
     SheafOfModules.IsInvertible (componentScheme V i).presheaf
-      (componentScheme V i).ringCatSheaf.property (conormalOnComponent V I i) :=
-  haveI : SheafOfModules.IsInvertible V.X.presheaf V.X.ringCatSheaf.property
+      (componentScheme V i).ringCatSheaf.2 (conormalOnComponent V I i) :=
+  haveI : SheafOfModules.IsInvertible V.X.presheaf V.X.ringCatSheaf.2
       (Stacks.ClosedImmersion.idealSheaf I.subschemeι.toLRSHom.toShHom) := hI
   RingedSpaceModuleAdjunction.modulePullback_isInvertible_scheme _ _
 
@@ -407,7 +407,7 @@ theorem not_isTrivial_conormalSheaf [IsNormal V.X]
     (s : (conormalOnComponent V I i).sections) (hs : s.eval (op ⊤) ≠ 0)
     (hzero : ∃ y : componentScheme V i, y ∉ Stacks.SheafOfModules.nonvanishingLocus
       (X := (componentScheme V i).toRingedSpace) (conormalOnComponent V I i) s) :
-    ¬ SheafOfModules.IsTrivial I.subscheme.presheaf I.subscheme.ringCatSheaf.property
+    ¬ SheafOfModules.IsTrivial I.subscheme.presheaf I.subscheme.ringCatSheaf.2
       (Stacks.Conormal.conormalSheaf I.subschemeι) := by
   rintro ⟨e⟩
   have hdeg :=

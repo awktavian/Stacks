@@ -65,7 +65,7 @@ variable {k : Type u} [Field k] (V : (SmoothProjective k).FullSubcategory)
 
 /-- The underlying space of a smooth projective variety is connected. -/
 instance connectedSpace_left : ConnectedSpace ((toSchemeCat k).obj V).obj.left := by
-  have : IsIntegral V.obj.left := V.property.1.toIsVariety.toIsIntegral
+  have : IsIntegral V.obj.left := V.2.1.toIsVariety.toIsIntegral
   exact { toPreconnectedSpace := ⟨(IrreducibleSpace.isIrreducible_univ _).2.isPreconnected⟩
           toNonempty := inferInstance }
 
@@ -133,15 +133,15 @@ cohomology is the product over the unique component `V_0`, and `V_0 = V`. -/
 def varietyEquiv (V : (SmoothProjective k).FullSubcategory) :
     T.extH ((toSchemeCat k).obj V) ≃ₐ[F] T.totalH V :=
   AlgEquiv.ofAlgHom ((T.pullTotal (compIso V default).inv).comp (Pi.evalAlgHom F _ default))
-    (AlgHom.pi fun i ↦ T.pullTotal (compIso V i).hom)
+    (Pi.algHom F _ fun i ↦ T.pullTotal (compIso V i).hom)
     (by
       refine AlgHom.ext fun x ↦ ?_
-      rw [AlgHom.comp_apply, AlgHom.comp_apply, Pi.evalAlgHom_apply, AlgHom.pi_apply,
+      rw [AlgHom.comp_apply, AlgHom.comp_apply, Pi.evalAlgHom_apply, Pi.algHom_apply,
         ← AlgHom.comp_apply, ← pullTotal_comp, Iso.inv_hom_id, pullTotal_id])
     (by
       refine AlgHom.ext fun a ↦ funext fun i ↦ ?_
       obtain rfl := Subsingleton.elim i default
-      rw [AlgHom.comp_apply, AlgHom.pi_apply, AlgHom.comp_apply, Pi.evalAlgHom_apply,
+      rw [AlgHom.comp_apply, Pi.algHom_apply, AlgHom.comp_apply, Pi.evalAlgHom_apply,
         ← AlgHom.comp_apply, ← pullTotal_comp, Iso.hom_inv_id, pullTotal_id]
       rfl)
 

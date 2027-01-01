@@ -287,21 +287,21 @@ morphism, `AlgebraicGeometry.Space.ChartLiftPresentation.baseHom`, and not a fie
 
 No étaleness of the charts `W ⟶ Y` and `V ⟶ B` is required: only affineness of the three
 schemes `U'`, `W` and `V` and the commutativity of the squares are used. -/
-structure ChartLiftPresentation (p : X' ⟶ B) (q : Y ⟶ B) {X : Subfunctor X'.obj}
-    (a : X.toFunctor ⟶ Y.obj) (U' : SmallEtale C S hS X'.obj) where
+structure ChartLiftPresentation (p : X' ⟶ B) (q : Y ⟶ B) {X : Subfunctor X'.1}
+    (a : X.toFunctor ⟶ Y.1) (U' : SmallEtale C S hS X'.1) where
   /-- sub -/
   sub : BigFppfOver C S hS
   /-- incl -/
-  incl : sub ⟶ (SmallEtale.toOver C S hS X'.obj).obj U'
+  incl : sub ⟶ (SmallEtale.toOver C S hS X'.1).obj U'
   /-- subChart -/
   subChart : yoneda.obj sub ⟶ X.toFunctor
   /-- isPullback -/
-  isPullback : IsPullback (yoneda.map incl) subChart U'.obj.hom X.ι
+  isPullback : IsPullback (yoneda.map incl) subChart U'.1.hom X.ι
   /-- squareZero -/
   squareZero : IsSquareZeroClosedImmersion C S hS incl
   /-- ambient affine -/
   isAffineAmbient :
-    IsAffine ((BigFppfOver.toScheme C S hS).obj ((SmallEtale.toOver C S hS X'.obj).obj U'))
+    IsAffine ((BigFppfOver.toScheme C S hS).obj ((SmallEtale.toOver C S hS X'.1).obj U'))
   /-- target chart object -/
   tgt : BigFppfOver C S hS
   /-- target affine -/
@@ -311,27 +311,27 @@ structure ChartLiftPresentation (p : X' ⟶ B) (q : Y ⟶ B) {X : Subfunctor X'.
   /-- base affine -/
   isAffineBse : IsAffine ((BigFppfOver.toScheme C S hS).obj bse)
   /-- target chart -/
-  tgtChart : yoneda.obj tgt ⟶ Y.obj
+  tgtChart : yoneda.obj tgt ⟶ Y.1
   /-- base chart -/
-  bseChart : yoneda.obj bse ⟶ B.obj
+  bseChart : yoneda.obj bse ⟶ B.1
   /-- chart morphism -/
   chartHom : tgt ⟶ bse
   /-- the chart square over `q` -/
   chartSq : yoneda.map chartHom ≫ bseChart = tgtChart ≫ q.hom
   /-- the presentation of the lift -/
-  liftHom : (SmallEtale.toOver C S hS X'.obj).obj U' ⟶ tgt
+  liftHom : (SmallEtale.toOver C S hS X'.1).obj U' ⟶ tgt
   /-- the presented morphism is a lift -/
   isLift : IsChartLift C S hS p q a U' (yoneda.map liftHom ≫ tgtChart)
 
 
 namespace ChartLiftPresentation
 
-variable {C S hS} {p : X' ⟶ B} {q : Y ⟶ B} {X : Subfunctor X'.obj} {a : X.toFunctor ⟶ Y.obj}
-  {U' : SmallEtale C S hS X'.obj} (P : ChartLiftPresentation C S hS p q a U')
+variable {C S hS} {p : X' ⟶ B} {q : Y ⟶ B} {X : Subfunctor X'.1} {a : X.toFunctor ⟶ Y.1}
+  {U' : SmallEtale C S hS X'.1} (P : ChartLiftPresentation C S hS p q a U')
 
 /-- The ambient scheme of the chart. -/
 abbrev ambientScheme (_P : ChartLiftPresentation C S hS p q a U') : Scheme.{u} :=
-  (BigFppfOver.toScheme C S hS).obj ((SmallEtale.toOver C S hS X'.obj).obj U')
+  (BigFppfOver.toScheme C S hS).obj ((SmallEtale.toOver C S hS X'.1).obj U')
 
 /-- The closed subscheme of the chart. -/
 abbrev subScheme : Scheme.{u} := (BigFppfOver.toScheme C S hS).obj P.sub
@@ -351,13 +351,13 @@ abbrev chartHomScheme : P.tgtScheme ⟶ P.bseScheme := (BigFppfOver.toScheme C S
 /-- The base morphism of the lifting problem: the presented lift followed by the chart
 morphism.  It is not extra data — the lift lies over `B`, so its composite with the chart
 morphism is the only morphism into the base chart the presentation could use. -/
-def baseHom : (SmallEtale.toOver C S hS X'.obj).obj U' ⟶ P.bse := P.liftHom ≫ P.chartHom
+def baseHom : (SmallEtale.toOver C S hS X'.1).obj U' ⟶ P.bse := P.liftHom ≫ P.chartHom
 
 /-- The presented lift lies over the base morphism, by construction. -/
 theorem liftSq : P.liftHom ≫ P.chartHom = P.baseHom := rfl
 
 /-- The base morphism presents the structure morphism of the chart over `B`. -/
-theorem baseSq : yoneda.map P.baseHom ≫ P.bseChart = U'.obj.hom ≫ p.hom := by
+theorem baseSq : yoneda.map P.baseHom ≫ P.bseChart = U'.1.hom ≫ p.hom := by
   rw [baseHom, Functor.map_comp, Category.assoc, P.chartSq, ← Category.assoc]
   exact P.isLift.1
 
@@ -508,7 +508,7 @@ theorem translateHom_comp_incl_appTop (δ : P.Deriv) :
   rw [CommRingCat.hom_comp, RingHom.comp_apply]
   show P.inclScheme.appTop.hom ((P.translateHom δ).hom x) = _
   rw [translateHom, Stacks.Smooth.addDerivationHom_apply, map_add,
-    RingHom.mem_ker.mp (δ x).property, add_zero, ← CommRingCat.comp_apply,
+    RingHom.mem_ker.mp (δ x).2, add_zero, ← CommRingCat.comp_apply,
     Stacks.Smooth.appLE_appTop_of_lift P.incl_comp_liftHomScheme P.ambient_le_preimage_tgt
       P.sub_le_preimage]
 
@@ -554,7 +554,7 @@ theorem incl_comp_translateScheme (δ : P.Deriv) :
 map `(a')^♯ + d ∘ δ` is read back as a morphism of schemes by `Spec` — the target chart is
 affine — and that morphism lies over the base chart, hence over `S`. -/
 noncomputable def translate (δ : P.Deriv) :
-    (SmallEtale.toOver C S hS X'.obj).obj U' ⟶ P.tgt :=
+    (SmallEtale.toOver C S hS X'.1).obj U' ⟶ P.tgt :=
   BigFppfOver.homOfCompEq C S hS (P.translateScheme δ)
     (comp_inclusion_map_hom_of_comp C S hS (P.translateScheme δ) P.chartHom P.baseHom
       (P.translateScheme_comp_chartHom δ))
@@ -627,7 +627,7 @@ theorem translateScheme_zero : P.translateScheme 0 = P.liftHomScheme := by
     refine CommRingCat.hom_ext (RingHom.ext fun x => ?_)
     show (P.translateHom 0).hom x = _
     rw [translateHom, Stacks.Smooth.addDerivationHom_apply]
-    change (P.liftHomScheme.appLE (⊤ : P.tgtScheme.Opens) ⊤ P.ambient_le_preimage_tgt).hom x
+    show (P.liftHomScheme.appLE (⊤ : P.tgtScheme.Opens) ⊤ P.ambient_le_preimage_tgt).hom x
       + ((0 : P.conormal) : Γ(P.ambientScheme, (⊤ : P.ambientScheme.Opens))) = _
     rw [ZeroMemClass.coe_zero, add_zero, Stacks.Smooth.appLE_top_top]
   rw [translateScheme, hhom]
@@ -678,12 +678,12 @@ theorem isAffineSub : IsAffine P.subScheme :=
 private instance instIsAffineSub : IsAffine P.subScheme := P.isAffineSub
 
 /-- The presented lift, as a section of `Y` over the chart. -/
-noncomputable def liftValue : Y.obj.obj (op ((SmallEtale.toOver C S hS X'.obj).obj U')) :=
+noncomputable def liftValue : Y.1.obj (op ((SmallEtale.toOver C S hS X'.1).obj U')) :=
   yonedaEquiv (yoneda.map P.liftHom ≫ P.tgtChart)
 
 /-- The translate of the presented lift, as a section of `Y` over the chart. -/
 noncomputable def translateValue (δ : P.Deriv) :
-    Y.obj.obj (op ((SmallEtale.toOver C S hS X'.obj).obj U')) :=
+    Y.1.obj (op ((SmallEtale.toOver C S hS X'.1).obj U')) :=
   yonedaEquiv (yoneda.map (P.translate δ) ≫ P.tgtChart)
 
 /-- The presented lift, as a section of the sheaf of lifts over the chart. -/
@@ -706,7 +706,7 @@ noncomputable def translateSection (δ : P.Deriv) :
 /-- The zero derivation fixes the presented lift, as a section of the sheaf of lifts. -/
 theorem translateSection_zero : P.translateSection 0 = P.liftSection := by
   refine Subtype.ext ?_
-  change P.translateValue 0 = P.liftValue
+  show P.translateValue 0 = P.liftValue
   rw [translateValue, liftValue, P.translate_zero]
 
 /-- **The action is free on the sheaf of lifts**, granted that the chart of `Y` is étale.  Two
@@ -722,11 +722,11 @@ theorem translateSection_injective
   intro δ₁ δ₂ h
   have himg : P.translateValue δ₁ = P.translateValue δ₂ := congrArg Subtype.val h
   have hxy : P.tgtChart.app (op P.sub) (P.incl ≫ P.liftHom)
-      = Y.obj.map P.incl.op (P.translateValue δ₁) := by
+      = Y.1.map P.incl.op (P.translateValue δ₁) := by
     rw [app_eq_yonedaEquiv_comp C S hS P.tgtChart (P.incl ≫ P.liftHom), translateValue,
       yonedaEquiv_naturality, ← Category.assoc, ← Functor.map_comp, P.incl_comp_translate]
   obtain ⟨z, -, huniq⟩ := formallyEtale_of_etale C S hS P.tgtChart hw P.sub
-    ((SmallEtale.toOver C S hS X'.obj).obj U') P.isAffineSub P.isAffineAmbient P.incl P.squareZero
+    ((SmallEtale.toOver C S hS X'.1).obj U') P.isAffineSub P.isAffineAmbient P.incl P.squareZero
     (P.incl ≫ P.liftHom) (P.translateValue δ₁) hxy
   have e₁ := huniq (P.translate δ₁)
     ⟨P.incl_comp_translate δ₁, app_eq_yonedaEquiv_comp C S hS P.tgtChart (P.translate δ₁)⟩
@@ -753,7 +753,7 @@ theorem translateHom_add (δ₁ δ₂ : P.Deriv)
     (P.translateHom (δ₁ + δ₂)).hom x
       = (P.translateHom δ₁).hom x
         + ((δ₂ x : P.conormal) : Γ(P.ambientScheme, (⊤ : P.ambientScheme.Opens))) := by
-  simp only [translateHom, Stacks.Smooth.addDerivationHom_apply, add_apply,
+  simp only [translateHom, Stacks.Smooth.addDerivationHom_apply, Derivation.add_apply,
     AddMemClass.coe_add]
   ring
 
@@ -777,7 +777,7 @@ theorem liftDiffDerivation_translate_translate (δ₁ δ₂ : P.Deriv) :
       = δ₁ - δ₂ := by
   refine Derivation.ext fun x => Subtype.ext ?_
   rw [Stacks.Smooth.liftDiffDerivation_apply, P.translateScheme_appLE, P.translateScheme_appLE]
-  simp only [translateHom, Stacks.Smooth.addDerivationHom_apply, sub_apply,
+  simp only [translateHom, Stacks.Smooth.addDerivationHom_apply, Derivation.sub_apply,
     AddSubgroupClass.coe_sub]
   ring
 
@@ -785,12 +785,12 @@ theorem liftDiffDerivation_translate_translate (δ₁ δ₂ : P.Deriv) :
 /-- The translate, as a section of `Y` over the chart, is the image of the translating
 morphism. -/
 theorem translateValue_eq (δ : P.Deriv) :
-    P.translateValue δ = P.tgtChart.app (op ((SmallEtale.toOver C S hS X'.obj).obj U'))
+    P.translateValue δ = P.tgtChart.app (op ((SmallEtale.toOver C S hS X'.1).obj U'))
       (P.translate δ) :=
   (app_eq_yonedaEquiv_comp C S hS P.tgtChart (P.translate δ)).symm
 
 /-- The closed subscheme of the chart lies in `X`: the square of the presentation commutes. -/
-theorem incl_comp_chart : yoneda.map P.incl ≫ U'.obj.hom = P.subChart ≫ X.ι :=
+theorem incl_comp_chart : yoneda.map P.incl ≫ U'.1.hom = P.subChart ≫ X.ι :=
   P.isPullback.w
 
 /-- **Transitivity of the action on the sheaf of lifts**, granted that both charts are étale.
@@ -821,12 +821,12 @@ theorem exists_translateSection_eq
       (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme C S hS)).presheaf P.bseChart)
     (β : (liftsSubfunctor C S hS p q a).toFunctor.obj (op U'))
-    (b : (SmallEtale.toOver C S hS X'.obj).obj U' ⟶ P.tgt)
-    (hb : β.val = P.tgtChart.app (op ((SmallEtale.toOver C S hS X'.obj).obj U')) b) :
+    (b : (SmallEtale.toOver C S hS X'.1).obj U' ⟶ P.tgt)
+    (hb : β.1 = P.tgtChart.app (op ((SmallEtale.toOver C S hS X'.1).obj U')) b) :
     ∃ δ : P.Deriv, P.translateSection δ = β := by
-  have hβ : IsChartLift C S hS p q a U' (yonedaEquiv.symm β.val) := β.property
-  have hsymm : (yonedaEquiv.symm β.val :
-      yoneda.obj ((SmallEtale.toOver C S hS X'.obj).obj U') ⟶ Y.obj)
+  have hβ : IsChartLift C S hS p q a U' (yonedaEquiv.symm β.1) := β.2
+  have hsymm : (yonedaEquiv.symm β.1 :
+      yoneda.obj ((SmallEtale.toOver C S hS X'.1).obj U') ⟶ Y.1)
       = yoneda.map b ≫ P.tgtChart := by
     rw [hb, app_eq_yonedaEquiv_comp C S hS P.tgtChart b, Equiv.symm_apply_apply]
   -- the two presentations have the same image in `Y` on the closed subscheme of the chart
@@ -849,15 +849,15 @@ theorem exists_translateSection_eq
   -- formal étaleness of the chart of `B` puts the rechosen presentation over the base morphism
   have hbase : c' ≫ P.chartHom = P.baseHom := by
     have hxy : P.bseChart.app (op P.sub) (P.incl ≫ P.baseHom)
-        = B.obj.map P.incl.op (yonedaEquiv (U'.obj.hom ≫ p.hom)) := by
+        = B.1.map P.incl.op (yonedaEquiv (U'.1.hom ≫ p.hom)) := by
       rw [app_eq_yonedaEquiv_comp C S hS P.bseChart (P.incl ≫ P.baseHom), yonedaEquiv_naturality,
         Functor.map_comp, Category.assoc, P.baseSq]
     obtain ⟨z, -, huniq⟩ := formallyEtale_of_etale C S hS P.bseChart hv P.sub
-      ((SmallEtale.toOver C S hS X'.obj).obj U') P.isAffineSub P.isAffineAmbient P.incl
-      P.squareZero (P.incl ≫ P.baseHom) (yonedaEquiv (U'.obj.hom ≫ p.hom)) hxy
+      ((SmallEtale.toOver C S hS X'.1).obj U') P.isAffineSub P.isAffineAmbient P.incl
+      P.squareZero (P.incl ≫ P.baseHom) (yonedaEquiv (U'.1.hom ≫ p.hom)) hxy
     have e₁ : c' ≫ P.chartHom = z := by
       refine huniq (c' ≫ P.chartHom) ⟨?_, ?_⟩
-      · change P.incl ≫ c' ≫ P.chartHom = P.incl ≫ P.baseHom
+      · show P.incl ≫ c' ≫ P.chartHom = P.incl ≫ P.baseHom
         rw [← Category.assoc, hc'incl, Category.assoc, P.liftSq]
       · rw [app_eq_yonedaEquiv_comp C S hS P.bseChart (c' ≫ P.chartHom), Functor.map_comp,
           Category.assoc, P.chartSq, ← Category.assoc, hc'comp, ← hsymm]
@@ -873,7 +873,7 @@ theorem exists_translateSection_eq
   refine ⟨δ, Subtype.ext ?_⟩
   have hct : P.translate δ = c' :=
     (BigFppfOver.toScheme C S hS).map_injective (by rw [P.toScheme_map_translate, hδ])
-  change P.translateValue δ = β.val
+  show P.translateValue δ = β.1
   rw [translateValue, hct, hc'comp, ← hsymm, Equiv.apply_symm_apply]
 
 
@@ -985,8 +985,8 @@ theorem exists_translateActionSection_eq
       (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme C S hS)).presheaf P.bseChart)
     (β : (liftsSubfunctor C S hS p q a).toFunctor.obj (op U'))
-    (b : (SmallEtale.toOver C S hS X'.obj).obj U' ⟶ P.tgt)
-    (hb : β.val = P.tgtChart.app (op ((SmallEtale.toOver C S hS X'.obj).obj U')) b) :
+    (b : (SmallEtale.toOver C S hS X'.1).obj U' ⟶ P.tgt)
+    (hb : β.1 = P.tgtChart.app (op ((SmallEtale.toOver C S hS X'.1).obj U')) b) :
     ∃ θ : P.ActionSection, P.translateActionSection θ = β := by
   obtain ⟨δ, hδ⟩ := P.exists_translateSection_eq hw hv β b hb
   obtain ⟨θ, hθ⟩ := P.derivOfActionSection_bijective.2 δ
@@ -1012,24 +1012,24 @@ family of affine étale charts, which is the best that can be asked for — by
 `StacksFrontier.AlgebraicGeometry.Spaces.Thickenings.ChartLiftFactorization`, whence
 `AlgebraicGeometry.Space.exists_chartLiftPresentation_liftSection_ofArrows` for a given section of
 `AlgebraicGeometry.Space.liftsSubfunctor`. -/
-theorem exists_chartLiftPresentation (p : X' ⟶ B) (q : Y ⟶ B) {X : Subfunctor X'.obj}
-    (a : X.toFunctor ⟶ Y.obj) (hX : IsFirstOrderThickening C S hS X' X)
-    (U' : SmallEtale C S hS X'.obj)
+theorem exists_chartLiftPresentation (p : X' ⟶ B) (q : Y ⟶ B) {X : Subfunctor X'.1}
+    (a : X.toFunctor ⟶ Y.1) (hX : IsFirstOrderThickening C S hS X' X)
+    (U' : SmallEtale C S hS X'.1)
     (hU' : IsAffine
-      ((BigFppfOver.toScheme C S hS).obj ((SmallEtale.toOver C S hS X'.obj).obj U')))
+      ((BigFppfOver.toScheme C S hS).obj ((SmallEtale.toOver C S hS X'.1).obj U')))
     {W V : BigFppfOver C S hS}
     (hW : IsAffine ((BigFppfOver.toScheme C S hS).obj W))
     (hV : IsAffine ((BigFppfOver.toScheme C S hS).obj V))
-    (w : yoneda.obj W ⟶ Y.obj) (v : yoneda.obj V ⟶ B.obj) (ψ : W ⟶ V)
+    (w : yoneda.obj W ⟶ Y.1) (v : yoneda.obj V ⟶ B.1) (ψ : W ⟶ V)
     (hsq : yoneda.map ψ ≫ v = w ≫ q.hom)
-    (c : (SmallEtale.toOver C S hS X'.obj).obj U' ⟶ W)
+    (c : (SmallEtale.toOver C S hS X'.1).obj U' ⟶ W)
     (hc : IsChartLift C S hS p q a U' (yoneda.map c ≫ w)) :
     ∃ P : ChartLiftPresentation C S hS p q a U',
       P.liftValue = yonedaEquiv (yoneda.map c ≫ w) := by
   obtain ⟨T₀, i₀, u₀, hpb, -, -, hsz⟩ :=
     exists_squareZeroChart_of_isFirstOrderThickening C S hS hX
-      ((SmallEtale.toOver C S hS X'.obj).obj U') U'.obj.hom
-      ((isEtale_iff_presheaf_of_yoneda C S hS U'.obj.hom).2 U'.property) hU'
+      ((SmallEtale.toOver C S hS X'.1).obj U') U'.1.hom
+      ((isEtale_iff_presheaf_of_yoneda C S hS U'.1.hom).2 U'.property) hU'
   exact
     ⟨{ sub := T₀
        incl := i₀

@@ -705,8 +705,8 @@ private theorem adjoin_eq_top_of_sub_mem_maximalIdeal_smul
           ring⟩
   apply Subalgebra.toSubmodule_injective
   apply top_unique
-  apply Submodule.le_of_le_smul_of_le_jacobson (Module.Finite.fg_top)
-    (IsLocalRing.ringJacobson_eq_maximalIdeal _).ge
+  apply Submodule.le_of_le_smul_of_le_jacobson_bot (Module.Finite.fg_top)
+    (le_of_eq (IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top).symm)
   intro z _
   obtain ⟨w, hw, hzw⟩ := approx z (hx ▸ Algebra.mem_top)
   apply Submodule.mem_sup.mpr

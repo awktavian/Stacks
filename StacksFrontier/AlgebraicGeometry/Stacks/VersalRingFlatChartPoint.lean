@@ -152,8 +152,8 @@ theorem exists_closedFibre_hom_of_smoothObject_completedLocalRing (D : VersalSit
           Spec.map (CommRingCat.ofHom (algebraMap (U.left.presheaf.stalk u₀)
             (AlgebraicGeometry.Scheme.completedLocalRing U.left u₀))) ≫
               U.left.fromSpecStalk u₀ ≫ U.hom) ∧
-      flatObject D.B D.S D.hS D.𝒳.val xR.obj.obj ∧
-      (∃ r : xR.obj.obj ⟶ x, Flat (D.B.inclusion.map (D.𝒳.val.val.p.map r).left)) ∧
+      flatObject D.B D.S D.hS D.𝒳.val xR.obj.1 ∧
+      (∃ r : xR.obj.1 ⟶ x, Flat (D.B.inclusion.map (D.𝒳.val.val.p.map r).left)) ∧
       Deformation.Artin.FormalObject.IsVersal D.B D.S D.hS D.𝒳.val.val.p D.𝒳.val.property
         ξ Λ iΛ hΛ ∧
       ∃ (_ : Algebra (ResidueField ξ.base.R) l) (_ : IsScalarTower Λ (ResidueField ξ.base.R) l),
@@ -220,7 +220,7 @@ theorem exists_closedFibre_hom_of_smoothObject_completedLocalRing (D : VersalSit
     rw [hres, ← hE, hφ, ← Category.assoc, ← Spec.map_comp]
     congr 2
     ext z
-    change φ (E.symm (E z)) = φ z
+    show φ (E.symm (E z)) = φ z
     rw [RingEquiv.symm_apply_apply]
   have hw : Spec.map ψ ≫ (Spec.map (CommRingCat.ofHom
       (algebraMap Λ (ResidueField ξ.base.R))) ≫ iΛ) =
@@ -245,7 +245,7 @@ theorem exists_closedFibre_hom_of_smoothObject_completedLocalRing (D : VersalSit
     apply (Over.post D.B.inclusion).map_injective
     apply Over.OverMorphism.ext
     rw [Functor.map_comp, Over.comp_left, hb']
-    change b'.left ≫ (q.map lam).left = (q.map τ).left
+    show b'.left ≫ (q.map lam).left = (q.map τ).left
     apply (cancel_epi (eqToHom (congrArg Over.left hxₗ).symm)).1
     apply (cancel_mono (eqToHom (congrArg Over.left hx))).1
     calc eqToHom (congrArg Over.left hxₗ).symm ≫ (b'.left ≫ (q.map lam).left) ≫
@@ -283,7 +283,7 @@ theorem exists_closedFibre_hom_of_smoothObject_completedLocalRing (D : VersalSit
     have : Algebra.FiniteType (ResidueField ξ.base.R) l := hft
     exact finite_of_finite_type_of_isJacobsonRing (ResidueField ξ.base.R) l
   refine ⟨inferInstance, htower, hfin, η', ?_⟩
-  change eqToHom (congrArg Over.left hxₗ).symm ≫ ((Over.post D.B.inclusion).map
+  show eqToHom (congrArg Over.left hxₗ).symm ≫ ((Over.post D.B.inclusion).map
       (D.𝒳.val.val.p.map η')).left ≫ eqToHom (congrArg Over.left (ξ.basePoint Λ iΛ hΛ)) = _
   rw [hη', hb', hb'left]
   simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
@@ -324,8 +324,8 @@ theorem exists_closedFibre_hom_and_restriction_of_smoothObject (D : VersalSituat
         D.𝒳.val.property).obj xR)
       (_alg : Algebra Λ ξ.base.R)
       (hΛ : Spec.map (CommRingCat.ofHom (algebraMap Λ ξ.base.R)) ≫ iΛ = ξ.base.toS),
-      flatObject D.B D.S D.hS D.𝒳.val xR.obj.obj ∧
-      (∃ r : xR.obj.obj ⟶ x, Flat (D.B.inclusion.map (D.𝒳.val.val.p.map r).left)) ∧
+      flatObject D.B D.S D.hS D.𝒳.val xR.obj.1 ∧
+      (∃ r : xR.obj.1 ⟶ x, Flat (D.B.inclusion.map (D.𝒳.val.val.p.map r).left)) ∧
       Deformation.Artin.FormalObject.IsVersal D.B D.S D.hS D.𝒳.val.val.p D.𝒳.val.property
         ξ Λ iΛ hΛ ∧
       ∃ (_ : Algebra (ResidueField ξ.base.R) l) (_ : IsScalarTower Λ (ResidueField ξ.base.R) l),
@@ -372,7 +372,7 @@ theorem exists_closedFibre_hom_of_smoothObject (D : VersalSituation.{u, w})
         D.𝒳.val.property).obj xR)
       (_alg : Algebra Λ ξ.base.R)
       (hΛ : Spec.map (CommRingCat.ofHom (algebraMap Λ ξ.base.R)) ≫ iΛ = ξ.base.toS),
-      flatObject D.B D.S D.hS D.𝒳.val xR.obj.obj ∧
+      flatObject D.B D.S D.hS D.𝒳.val xR.obj.1 ∧
       Deformation.Artin.FormalObject.IsVersal D.B D.S D.hS D.𝒳.val.val.p D.𝒳.val.property
         ξ Λ iΛ hΛ ∧
       ∃ (_ : Algebra (ResidueField ξ.base.R) l) (_ : IsScalarTower Λ (ResidueField ξ.base.R) l),
@@ -410,7 +410,7 @@ theorem apply_eq_of_eq_spec_field {T : Scheme.{u}} {l : Type u} [Field l]
   simp only [eqToHom_refl, Category.id_comp]
   exact congrArg m (Subsingleton.elim t (closedPoint l))
 
-attribute [local implicit_reducible]
+attribute [local implicit_reducible] CategoryTheory.Over.post
   CategoryTheory.Functor.Fiber CategoryTheory.Functor.Fiber.mk
   CategoryTheory.Functor.Fiber.fiberInclusion in
 /-- **The point of Step III of the proof of Stacks 0DR2, with the chart.** This is
@@ -461,9 +461,9 @@ theorem exists_chartPoint_closedFibre_completedLocalRing (D : VersalSituation.{u
                       ((D.𝒳.val.val.p ⋙ Over.post D.B.inclusion).obj x').left u₀'))) ≫
                   ((D.𝒳.val.val.p ⋙ Over.post D.B.inclusion).obj x').left.fromSpecStalk u₀' ≫
                     ((D.𝒳.val.val.p ⋙ Over.post D.B.inclusion).obj x').hom) ∧
-        flatObject D.B D.S D.hS D.𝒳.val xR.obj.obj ∧
+        flatObject D.B D.S D.hS D.𝒳.val xR.obj.1 ∧
         (∃ (x : D.𝒳.val.val.obj) (_ : smoothObject.{u, w} D.B D.S D.hS D.𝒳 x)
-          (r : xR.obj.obj ⟶ x), Flat (D.B.inclusion.map (D.𝒳.val.val.p.map r).left)) ∧
+          (r : xR.obj.1 ⟶ x), Flat (D.B.inclusion.map (D.𝒳.val.val.p.map r).left)) ∧
         Deformation.Artin.FormalObject.IsVersal D.B D.S D.hS D.𝒳.val.val.p D.𝒳.val.property
           ξ Λ iΛ hΛ ∧
         ∃ (_ : Algebra (ResidueField ξ.base.R) l)
@@ -512,7 +512,7 @@ theorem exists_chartPoint_closedFibre_completedLocalRing (D : VersalSituation.{u
     (X := u₀.left.left) (Y := U₁.left)
     (IsOpenImmersion.lift V'.ι (D.B.inclusion.map u₀.hom.left) hrange)) (by
       apply ObjectProperty.hom_ext
-      change IsOpenImmersion.lift V'.ι (D.B.inclusion.map u₀.hom.left) hrange ≫
+      show IsOpenImmersion.lift V'.ι (D.B.inclusion.map u₀.hom.left) hrange ≫
         (V'.ι ≫ D.B.inclusion.map V.hom) = D.B.inclusion.map u₀.left.hom
       rw [← Category.assoc, IsOpenImmersion.lift_fac, ← Functor.map_comp, Over.w])
   have ht₀ : t₀ ≫ j = u₀.hom := by
@@ -525,7 +525,7 @@ theorem exists_chartPoint_closedFibre_completedLocalRing (D : VersalSituation.{u
   have hx'sm : smoothObject.{u, w} D.B D.S D.hS D.𝒳 x' := by
     have hj : smoothObject.{u, w} D.B D.S D.hS (schemeStack.{u, w} D.B D.S D.hS V) (Over.mk j) := by
       rw [smoothObject_schemeStack_iff]
-      change Smooth V'.ι
+      show Smooth V'.ι
       infer_instance
     exact LisseEtale.smoothObject_map.{u, w} D.B D.S D.hS g hgsm ⟨Over.mk j, hj⟩
   set U := q.obj x' with hUdef
@@ -533,12 +533,12 @@ theorem exists_chartPoint_closedFibre_completedLocalRing (D : VersalSituation.{u
   have hUeq : U = (Over.post D.B.inclusion).obj U₁ := congrArg (Over.post D.B.inclusion).obj hU₁
   -- the chart `U` is affine, of finite type and Noetherian
   have hlft : LocallyOfFiniteType ((Over.post D.B.inclusion).obj U₁).hom := by
-    change LocallyOfFiniteType (V'.ι ≫ D.B.inclusion.map V.hom)
+    show LocallyOfFiniteType (V'.ι ≫ D.B.inclusion.map V.hom)
     infer_instance
   have : IsNoetherianRing Γ(D.B.inclusion.obj V.left, V') :=
     IsLocallyNoetherian.component_noetherian ⟨V', hV'⟩
   have hnoeth : TopologicalSpace.NoetherianSpace ((Over.post D.B.inclusion).obj U₁).left := by
-    change TopologicalSpace.NoetherianSpace V'
+    show TopologicalSpace.NoetherianSpace V'
     exact noetherianSpace_of_isAffineOpen V' hV'
   have : LocallyOfFiniteType U.hom := by rwa [hUeq]
   have : TopologicalSpace.NoetherianSpace U.left := by rwa [hUeq]
@@ -558,14 +558,14 @@ theorem exists_chartPoint_closedFibre_completedLocalRing (D : VersalSituation.{u
     exact mapsTo_finiteTypePoints a hcl
   have hC : D.B.Contains (Spec (.of (AlgebraicGeometry.Scheme.completedLocalRing U.left u₀'))) := by
     have : IsNoetherian (D.𝒳.val.val.p.obj x').left.obj := ‹IsNoetherian U.left›
-    exact D.B.contains_spec_completedLocalRing (D.𝒳.val.val.p.obj x').left.property u₀'
+    exact D.B.contains_spec_completedLocalRing (D.𝒳.val.val.p.obj x').left.2 u₀'
   have H : Set.range (U.left.fromSpecResidueField u₀' ≫ U.hom).base ⊆ Set.range iΛ.base := by
     rintro _ ⟨z, rfl⟩
     have h₂ := schemeMap_comp_hom q hxₗ (rfl : q.obj x' = U) τ
     simp only [Over.mk_hom] at h₂
     refine ⟨(Spec.map (CommRingCat.ofHom (algebraMap Λ l))).base (closedPoint l), ?_⟩
     rw [Scheme.Hom.comp_apply, Scheme.fromSpecResidueField_apply, hu₀']
-    change (Spec.map (CommRingCat.ofHom (algebraMap Λ l)) ≫ iΛ).base (closedPoint l) =
+    show (Spec.map (CommRingCat.ofHom (algebraMap Λ l)) ≫ iΛ).base (closedPoint l) =
       (Deformation.Artin.schemeMap q hxₗ rfl τ ≫ U.hom).base (closedPoint l)
     rw [h₂]
   obtain ⟨xR, ξ, hξ, alg, hΛ, he, hflat, ⟨r, hr⟩, rest⟩ :=
@@ -575,13 +575,13 @@ theorem exists_chartPoint_closedFibre_completedLocalRing (D : VersalSituation.{u
     hflat, ⟨x', hx'sm, r, hr⟩, rest⟩
   have ha' : a = eqToHom (congrArg Over.left hxₗ).symm ≫ (q.map τ).left := by
     rw [ha]
-    change eqToHom _ ≫ (q.map τ).left ≫ eqToHom _ = _
+    show eqToHom _ ≫ (q.map τ).left ≫ eqToHom _ = _
     rw [eqToHom_refl, Category.comp_id]
   rw [hu₀', ha']
   exact apply_eq_of_eq_spec_field (congrArg Over.left hxₗ) (q.map τ).left t
 
 
-attribute [local implicit_reducible]
+attribute [local implicit_reducible] CategoryTheory.Over.post
   CategoryTheory.Functor.Fiber CategoryTheory.Functor.Fiber.mk
   CategoryTheory.Functor.Fiber.fiberInclusion in
 /-- **The point of Step III of the proof of Stacks 0DR2.** In the versal situation, let `x₀` be a
@@ -614,9 +614,9 @@ theorem exists_chartPoint_closedFibre_and_restriction (D : VersalSituation.{u, w
           D.𝒳.val.property).obj xR)
         (_alg : Algebra Λ ξ.base.R)
         (hΛ : Spec.map (CommRingCat.ofHom (algebraMap Λ ξ.base.R)) ≫ iΛ = ξ.base.toS),
-        flatObject D.B D.S D.hS D.𝒳.val xR.obj.obj ∧
+        flatObject D.B D.S D.hS D.𝒳.val xR.obj.1 ∧
         (∃ (x : D.𝒳.val.val.obj) (_ : smoothObject.{u, w} D.B D.S D.hS D.𝒳 x)
-          (r : xR.obj.obj ⟶ x), Flat (D.B.inclusion.map (D.𝒳.val.val.p.map r).left)) ∧
+          (r : xR.obj.1 ⟶ x), Flat (D.B.inclusion.map (D.𝒳.val.val.p.map r).left)) ∧
         Deformation.Artin.FormalObject.IsVersal D.B D.S D.hS D.𝒳.val.val.p D.𝒳.val.property
           ξ Λ iΛ hΛ ∧
         ∃ (_ : Algebra (ResidueField ξ.base.R) l)
@@ -632,7 +632,7 @@ theorem exists_chartPoint_closedFibre_and_restriction (D : VersalSituation.{u, w
   exact ⟨l, i₁, i₂, i₃, i₄, hkl, xₗ, hxₗ, η, hη, xR, ξ, hξ, alg, hΛ, rest⟩
 
 
-attribute [local implicit_reducible]
+attribute [local implicit_reducible] CategoryTheory.Over.post
   CategoryTheory.Functor.Fiber CategoryTheory.Functor.Fiber.mk
   CategoryTheory.Functor.Fiber.fiberInclusion in
 /-- **The point of Step III of the proof of Stacks 0DR2.** In the versal situation, let `x₀` be a
@@ -664,7 +664,7 @@ theorem exists_chartPoint_closedFibre (D : VersalSituation.{u, w})
           D.𝒳.val.property).obj xR)
         (_alg : Algebra Λ ξ.base.R)
         (hΛ : Spec.map (CommRingCat.ofHom (algebraMap Λ ξ.base.R)) ≫ iΛ = ξ.base.toS),
-        flatObject D.B D.S D.hS D.𝒳.val xR.obj.obj ∧
+        flatObject D.B D.S D.hS D.𝒳.val xR.obj.1 ∧
         Deformation.Artin.FormalObject.IsVersal D.B D.S D.hS D.𝒳.val.val.p D.𝒳.val.property
           ξ Λ iΛ hΛ ∧
         ∃ (_ : Algebra (ResidueField ξ.base.R) l)

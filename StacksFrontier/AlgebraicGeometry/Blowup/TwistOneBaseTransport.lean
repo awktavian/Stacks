@@ -94,6 +94,7 @@ open Stacks.AlgebraicGeometry.ProjTrivialization (trivializingFun eq_of_val_mul_
 
 universe u
 
+attribute [local instance_reducible] ProjectiveSpectrum.top
 attribute [local instance] ProjectiveSpectrum.isPrime
 
 /-! ### The fibre comparison on the structure sheaf and on the trivializing value -/
@@ -115,9 +116,9 @@ theorem val_app_proj_map (U : (AlgebraicGeometry.Proj 𝒜).Opens)
     (c : Γ(AlgebraicGeometry.Proj 𝒜, U))
     (y : AlgebraicGeometry.Proj.map φ hφ ⁻¹ᵁ U) :
     HomogeneousLocalization.val
-        ((((AlgebraicGeometry.Proj.map φ hφ).app U).hom c).val y) =
-      fibreMap φ hφ y.val (HomogeneousLocalization.val
-        (c.val ⟨ProjectiveSpectrum.comapFun φ hφ y.val, y.property⟩)) :=
+        ((((AlgebraicGeometry.Proj.map φ hφ).app U).hom c).1 y) =
+      fibreMap φ hφ y.1 (HomogeneousLocalization.val
+        (c.1 ⟨ProjectiveSpectrum.comapFun φ hφ y.1, y.2⟩)) :=
   HomogeneousLocalization.val_localRingHom _
 
 /-- **The fibre comparison carries a constant fraction to a constant fraction.** -/
@@ -137,13 +138,13 @@ numerator and denominator, so the image is the trivializing value of `φ f`. -/
 theorem fibreMap_trivializingFun (n : ℤ) {f : A} {g : B} (hfg : φ f = g)
     {W : Opens (ProjectiveSpectrum.top 𝒜)} (hW : W ≤ ProjectiveSpectrum.basicOpen 𝒜 f)
     {W' : Opens (ProjectiveSpectrum.top ℬ)} (hW' : W' ≤ ProjectiveSpectrum.basicOpen ℬ g)
-    (y : W') (hy : ProjectiveSpectrum.comapFun φ hφ y.val ∈ W) :
-    fibreMap φ hφ y.val (trivializingFun 𝒜 n hW ⟨_, hy⟩) = trivializingFun ℬ n hW' y := by
+    (y : W') (hy : ProjectiveSpectrum.comapFun φ hφ y.1 ∈ W) :
+    fibreMap φ hφ y.1 (trivializingFun 𝒜 n hW ⟨_, hy⟩) = trivializingFun ℬ n hW' y := by
   have hden : f ^ (-n).toNat ∈
-      (ProjectiveSpectrum.comapFun φ hφ y.val).asHomogeneousIdeal.toIdeal.primeCompl :=
-    (ProjectiveSpectrum.comapFun φ hφ y.val).asHomogeneousIdeal.toIdeal.primeCompl.pow_mem
+      (ProjectiveSpectrum.comapFun φ hφ y.1).asHomogeneousIdeal.toIdeal.primeCompl :=
+    (ProjectiveSpectrum.comapFun φ hφ y.1).asHomogeneousIdeal.toIdeal.primeCompl.pow_mem
       (hW hy) _
-  refine (fibreMap_mk φ hφ y.val (f ^ n.toNat) ⟨f ^ (-n).toNat, hden⟩).trans ?_
+  refine (fibreMap_mk φ hφ y.1 (f ^ n.toNat) ⟨f ^ (-n).toNat, hden⟩).trans ?_
   rw [trivializingFun]
   exact Localization.mk_eq_mk_iff.mpr (Localization.r_of_eq (by simp [hfg]))
 
@@ -170,39 +171,39 @@ theorem app_trivializingEquiv_symm {f : A} (hf : f ∈ 𝒜 1) {g : B} (hg : g �
       (Stacks.AlgebraicGeometry.ProjTrivialization.trivializingEquiv ℬ hg 1 hW').symm
         (sectionsMap φ hφ 1 W t) := by
   refine Subtype.ext (funext fun y => eq_of_val_mul_eq ℬ 1 hW' y ?_)
-  have hy : ProjectiveSpectrum.comapFun φ hφ y.val ∈ W := y.property
+  have hy : ProjectiveSpectrum.comapFun φ hφ y.1 ∈ W := y.2
   calc HomogeneousLocalization.val
           ((((AlgebraicGeometry.Proj.map φ hφ).app W).hom
             ((Stacks.AlgebraicGeometry.ProjTrivialization.trivializingEquiv
-              𝒜 hf 1 hW).symm t)).val y) *
+              𝒜 hf 1 hW).symm t)).1 y) *
         trivializingFun ℬ 1 hW' y
-      = fibreMap φ hφ y.val (HomogeneousLocalization.val
+      = fibreMap φ hφ y.1 (HomogeneousLocalization.val
               (((Stacks.AlgebraicGeometry.ProjTrivialization.trivializingEquiv
-                𝒜 hf 1 hW).symm t).val ⟨_, hy⟩)) *
+                𝒜 hf 1 hW).symm t).1 ⟨_, hy⟩)) *
           trivializingFun ℬ 1 hW' y :=
         congrArg (· * trivializingFun ℬ 1 hW' y)
           (val_app_proj_map φ hφ W _ y)
-    _ = fibreMap φ hφ y.val (HomogeneousLocalization.val
+    _ = fibreMap φ hφ y.1 (HomogeneousLocalization.val
               (((Stacks.AlgebraicGeometry.ProjTrivialization.trivializingEquiv
-                𝒜 hf 1 hW).symm t).val ⟨_, hy⟩)) *
-          fibreMap φ hφ y.val (trivializingFun 𝒜 1 hW ⟨_, hy⟩) :=
-        congrArg (fibreMap φ hφ y.val (HomogeneousLocalization.val
+                𝒜 hf 1 hW).symm t).1 ⟨_, hy⟩)) *
+          fibreMap φ hφ y.1 (trivializingFun 𝒜 1 hW ⟨_, hy⟩) :=
+        congrArg (fibreMap φ hφ y.1 (HomogeneousLocalization.val
               (((Stacks.AlgebraicGeometry.ProjTrivialization.trivializingEquiv
-                𝒜 hf 1 hW).symm t).val ⟨_, hy⟩)) * ·)
+                𝒜 hf 1 hW).symm t).1 ⟨_, hy⟩)) * ·)
           (fibreMap_trivializingFun φ hφ 1 hfg hW hW' y hy).symm
-    _ = fibreMap φ hφ y.val (HomogeneousLocalization.val
+    _ = fibreMap φ hφ y.1 (HomogeneousLocalization.val
               (((Stacks.AlgebraicGeometry.ProjTrivialization.trivializingEquiv
-                𝒜 hf 1 hW).symm t).val ⟨_, hy⟩) *
+                𝒜 hf 1 hW).symm t).1 ⟨_, hy⟩) *
             trivializingFun 𝒜 1 hW ⟨_, hy⟩) :=
-        (fibreMap_mul φ hφ y.val _ _).symm
-    _ = fibreMap φ hφ y.val (t.val ⟨_, hy⟩) :=
-        congrArg (fibreMap φ hφ y.val)
+        (fibreMap_mul φ hφ y.1 _ _).symm
+    _ = fibreMap φ hφ y.1 (t.1 ⟨_, hy⟩) :=
+        congrArg (fibreMap φ hφ y.1)
           (Stacks.AlgebraicGeometry.ProjTrivialization.val_trivializingEquiv_symm_mul
             𝒜 hf 1 hW t ⟨_, hy⟩)
-    _ = (sectionsMap φ hφ 1 W t).val y := (sectionsMap_apply φ hφ 1 W t y).symm
+    _ = (sectionsMap φ hφ 1 W t).1 y := (sectionsMap_apply φ hφ 1 W t y).symm
     _ = HomogeneousLocalization.val
             (((Stacks.AlgebraicGeometry.ProjTrivialization.trivializingEquiv
-              ℬ hg 1 hW').symm (sectionsMap φ hφ 1 W t)).val y) *
+              ℬ hg 1 hW').symm (sectionsMap φ hφ 1 W t)).1 y) *
           trivializingFun ℬ 1 hW' y :=
         (Stacks.AlgebraicGeometry.ProjTrivialization.val_trivializingEquiv_symm_mul
           ℬ hg 1 hW' _ y).symm
@@ -253,9 +254,9 @@ theorem fibreMap_baseSection_val_of_gradingZero (φ : reesGrading J →+*ᵍ ree
       ((reesGradingZeroEquiv K (ψ a) : reesGrading K 0) : reesAlgebra K))
     (a : A) (y : ProjectiveSpectrum.top (reesGrading K)) :
     Stacks.ProjTwistComparison.fibreMap φ hφ y
-        (HomogeneousLocalization.val ((baseSection J a).val
+        (HomogeneousLocalization.val ((baseSection J a).1
           ⟨ProjectiveSpectrum.comapFun φ hφ y, trivial⟩))
-      = HomogeneousLocalization.val ((baseSection K (ψ a)).val ⟨y, trivial⟩) := by
+      = HomogeneousLocalization.val ((baseSection K (ψ a)).1 ⟨y, trivial⟩) := by
   rw [baseSection_val, baseSection_val, Stacks.ProjTwistComparison.fibreMap_algebraMap]
   exact congrArg
     (algebraMap (reesAlgebra K) (Localization y.asHomogeneousIdeal.toIdeal.primeCompl)) (hψ a)
@@ -304,7 +305,7 @@ theorem projMap_reesRestrict_toSpec {U V : S.affineOpens} (h : U ≤ V) :
 /-- **The transport of the base section along the Tag 01NO chart transition.** Pulling the
 pullback of `s ∈ Γ(S, V)` on the chart over `V` back along the transition gives the pullback of
 the restriction of `s` to `U` on the chart over `U`. -/
-theorem appTop_projMap_baseSection {U V : S.affineOpens} (h : U ≤ V) (s : Γ(S, V.val)) :
+theorem appTop_projMap_baseSection {U V : S.affineOpens} (h : U ≤ V) (s : Γ(S, V.1)) :
     (Proj.map (reesRestrict ℐ h) (reesIrrelevant_le ℐ h)).appTop
         (baseSection (ℐ.ideal V) s) =
       baseSection (ℐ.ideal U) ((sheafRestrict h).hom s) :=
@@ -313,17 +314,17 @@ theorem appTop_projMap_baseSection {U V : S.affineOpens} (h : U ≤ V) (s : Γ(S
 
 /-- **The transported base section, pointwise.** At a point of the chart over `U` the pullback of
 the base section of `s` is the constant fraction of the restriction of `s` to `U`. -/
-theorem appTop_projMap_baseSection_val {U V : S.affineOpens} (h : U ≤ V) (s : Γ(S, V.val))
+theorem appTop_projMap_baseSection_val {U V : S.affineOpens} (h : U ≤ V) (s : Γ(S, V.1))
     (x : ProjectiveSpectrum.top (reesGrading (ℐ.ideal U))) :
     HomogeneousLocalization.val
         (((Proj.map (reesRestrict ℐ h) (reesIrrelevant_le ℐ h)).appTop
-          (baseSection (ℐ.ideal V) s)).val ⟨x, trivial⟩) =
+          (baseSection (ℐ.ideal V) s)).1 ⟨x, trivial⟩) =
       algebraMap (reesAlgebra (ℐ.ideal U))
         (Localization x.asHomogeneousIdeal.toIdeal.primeCompl)
         ((reesGradingZeroEquiv (ℐ.ideal U) ((sheafRestrict h).hom s) :
           reesGrading (ℐ.ideal U) 0) : reesAlgebra (ℐ.ideal U)) :=
   (congrArg (fun y : Γ(blowUpSpec (ℐ.ideal U), ⊤) ↦
-      HomogeneousLocalization.val (y.val ⟨x, trivial⟩))
+      HomogeneousLocalization.val (y.1 ⟨x, trivial⟩))
     (appTop_projMap_baseSection ℐ h s)).trans
       (baseSection_val (ℐ.ideal U) ((sheafRestrict h).hom s) x)
 
@@ -338,7 +339,7 @@ Stated in the `ProjectiveSpectrum.basicOpen` spelling, which is the one
 theorem projMap_preimage_basicOpen_reesDegOne {U V : S.affineOpens} (h : U ≤ V)
     (a : ℐ.ideal V) :
     Proj.map (reesRestrict ℐ h) (reesIrrelevant_le ℐ h) ⁻¹ᵁ
-        ProjectiveSpectrum.basicOpen (reesGrading (ℐ.ideal V)) (reesDegOne (ℐ.ideal V) a.property) =
+        ProjectiveSpectrum.basicOpen (reesGrading (ℐ.ideal V)) (reesDegOne (ℐ.ideal V) a.2) =
       ProjectiveSpectrum.basicOpen (reesGrading (ℐ.ideal U))
         (reesDegOne (ℐ.ideal U) (sheafRestrict_mem_ideal ℐ h a)) := by
   rw [← Stacks.AlgebraicGeometry.ProjTrivialization.proj_basicOpen_eq,
@@ -350,7 +351,7 @@ form `Stacks.Blowup.chartCoeff` takes its hypothesis in over `U`. -/
 theorem projMap_preimage_le_basicOpen_reesDegOne {U V : S.affineOpens} (h : U ≤ V)
     (a : ℐ.ideal V) {W : (blowUpSpec (ℐ.ideal V)).Opens}
     (hW : W ≤ ProjectiveSpectrum.basicOpen (reesGrading (ℐ.ideal V))
-      (reesDegOne (ℐ.ideal V) a.property)) :
+      (reesDegOne (ℐ.ideal V) a.2)) :
     Proj.map (reesRestrict ℐ h) (reesIrrelevant_le ℐ h) ⁻¹ᵁ W ≤
       ProjectiveSpectrum.basicOpen (reesGrading (ℐ.ideal U))
         (reesDegOne (ℐ.ideal U) (sheafRestrict_mem_ideal ℐ h a)) :=
@@ -361,7 +362,7 @@ theorem projMap_preimage_le_basicOpen_reesDegOne {U V : S.affineOpens} (h : U �
 /-- The restriction homomorphism of Rees algebras carries the degree-zero copy of a section of
 the base to the degree-zero copy of its restriction. -/
 theorem reesRestrict_coe_reesGradingZeroEquiv {U V : S.affineOpens} (h : U ≤ V)
-    (s : Γ(S, V.val)) :
+    (s : Γ(S, V.1)) :
     reesRestrict ℐ h
         ((reesGradingZeroEquiv (ℐ.ideal V) s : reesGrading (ℐ.ideal V) 0) :
           reesAlgebra (ℐ.ideal V)) =
@@ -375,20 +376,20 @@ theorem reesRestrict_coe_reesGradingZeroEquiv {U V : S.affineOpens} (h : U ≤ V
 section.** This is the pointwise form of `Stacks.Blowup.appTop_projMap_baseSection`: the base
 section is the constant fraction of a degree-zero element, and the fibre comparison of a
 constant fraction is the constant fraction of the image. -/
-theorem fibreMap_baseSection_val {U V : S.affineOpens} (h : U ≤ V) (s : Γ(S, V.val))
+theorem fibreMap_baseSection_val {U V : S.affineOpens} (h : U ≤ V) (s : Γ(S, V.1))
     (y : ProjectiveSpectrum.top (reesGrading (ℐ.ideal U))) :
     Stacks.ProjTwistComparison.fibreMap (reesRestrict ℐ h) (reesIrrelevant_le ℐ h) y
-        (HomogeneousLocalization.val ((baseSection (ℐ.ideal V) s).val
+        (HomogeneousLocalization.val ((baseSection (ℐ.ideal V) s).1
           ⟨ProjectiveSpectrum.comapFun (reesRestrict ℐ h) (reesIrrelevant_le ℐ h) y, trivial⟩))
       = HomogeneousLocalization.val
-          ((baseSection (ℐ.ideal U) ((sheafRestrict h).hom s)).val ⟨y, trivial⟩) :=
+          ((baseSection (ℐ.ideal U) ((sheafRestrict h).hom s)).1 ⟨y, trivial⟩) :=
   fibreMap_baseSection_val_of_gradingZero (reesRestrict ℐ h) (reesIrrelevant_le ℐ h)
     (sheafRestrict h).hom (reesRestrict_coe_reesGradingZeroEquiv ℐ h) s y
 
 /-- **The transport of the restricted base section along the Tag 01NO chart transition.**
 Pulling the base section of `s` on an open of the chart over `V` back along the transition gives
 the base section of the restriction of `s` on the preimage. -/
-theorem app_projMap_baseSectionRes {U V : S.affineOpens} (h : U ≤ V) (s : Γ(S, V.val))
+theorem app_projMap_baseSectionRes {U V : S.affineOpens} (h : U ≤ V) (s : Γ(S, V.1))
     (W : (blowUpSpec (ℐ.ideal V)).Opens) :
     ((Proj.map (reesRestrict ℐ h) (reesIrrelevant_le ℐ h)).app W).hom
         (baseSectionRes (ℐ.ideal V) s W) =
@@ -396,7 +397,7 @@ theorem app_projMap_baseSectionRes {U V : S.affineOpens} (h : U ≤ V) (s : Γ(S
         (Proj.map (reesRestrict ℐ h) (reesIrrelevant_le ℐ h) ⁻¹ᵁ W) :=
   Subtype.ext (funext fun y => HomogeneousLocalization.val_injective _
     ((Stacks.ProjTwistComparison.val_app_proj_map (reesRestrict ℐ h) (reesIrrelevant_le ℐ h)
-      W (baseSectionRes (ℐ.ideal V) s W) y).trans (fibreMap_baseSection_val ℐ h s y.val)))
+      W (baseSectionRes (ℐ.ideal V) s W) y).trans (fibreMap_baseSection_val ℐ h s y.1)))
 
 /-- **The transport of the chartwise comparison along the Tag 01NO chart transition.** Pulling
 the chart coefficient of `t` at `a` back along the transition gives the chart coefficient, at the
@@ -407,16 +408,16 @@ This is `Stacks.Blowup.app_chartCoeff_of_reesDegOne` at the chart transition, wh
 theorem app_projMap_chartCoeff {U V : S.affineOpens} (h : U ≤ V) (a : ℐ.ideal V)
     {W : (blowUpSpec (ℐ.ideal V)).Opens}
     (hW : W ≤ ProjectiveSpectrum.basicOpen (reesGrading (ℐ.ideal V))
-      (reesDegOne (ℐ.ideal V) a.property))
+      (reesDegOne (ℐ.ideal V) a.2))
     (t : moduleSections (reesGrading (ℐ.ideal V))
       (twistGrading (reesGrading (ℐ.ideal V)) 1) W) :
     ((Proj.map (reesRestrict ℐ h) (reesIrrelevant_le ℐ h)).app W).hom
-        (chartCoeff (ℐ.ideal V) a.property hW t) =
+        (chartCoeff (ℐ.ideal V) a.2 hW t) =
       chartCoeff (ℐ.ideal U) (sheafRestrict_mem_ideal ℐ h a)
         (projMap_preimage_le_basicOpen_reesDegOne ℐ h a hW)
         (Stacks.ProjTwistComparison.sectionsMap (reesRestrict ℐ h)
           (reesIrrelevant_le ℐ h) 1 W t) :=
-  app_chartCoeff_of_reesDegOne (reesRestrict ℐ h) (reesIrrelevant_le ℐ h) a.property
+  app_chartCoeff_of_reesDegOne (reesRestrict ℐ h) (reesIrrelevant_le ℐ h) a.2
     (sheafRestrict_mem_ideal ℐ h a) (reesRestrict_reesDegOne ℐ h a) hW
     (projMap_preimage_le_basicOpen_reesDegOne ℐ h a hW) t
 
@@ -427,20 +428,20 @@ the restriction of `a`. -/
 theorem app_projMap_chartCoeff_mul_baseSectionRes {U V : S.affineOpens} (h : U ≤ V)
     (a : ℐ.ideal V) {W : (blowUpSpec (ℐ.ideal V)).Opens}
     (hW : W ≤ ProjectiveSpectrum.basicOpen (reesGrading (ℐ.ideal V))
-      (reesDegOne (ℐ.ideal V) a.property))
+      (reesDegOne (ℐ.ideal V) a.2))
     (t : moduleSections (reesGrading (ℐ.ideal V))
       (twistGrading (reesGrading (ℐ.ideal V)) 1) W) :
     ((Proj.map (reesRestrict ℐ h) (reesIrrelevant_le ℐ h)).app W).hom
-        (chartCoeff (ℐ.ideal V) a.property hW t * baseSectionRes (ℐ.ideal V) (a : Γ(S, V.val)) W) =
+        (chartCoeff (ℐ.ideal V) a.2 hW t * baseSectionRes (ℐ.ideal V) (a : Γ(S, V.1)) W) =
       chartCoeff (ℐ.ideal U) (sheafRestrict_mem_ideal ℐ h a)
           (projMap_preimage_le_basicOpen_reesDegOne ℐ h a hW)
           (Stacks.ProjTwistComparison.sectionsMap (reesRestrict ℐ h)
             (reesIrrelevant_le ℐ h) 1 W t) *
-        baseSectionRes (ℐ.ideal U) ((sheafRestrict h).hom (a : Γ(S, V.val)))
+        baseSectionRes (ℐ.ideal U) ((sheafRestrict h).hom (a : Γ(S, V.1)))
           (Proj.map (reesRestrict ℐ h) (reesIrrelevant_le ℐ h) ⁻¹ᵁ W) :=
   (map_mul ((Proj.map (reesRestrict ℐ h) (reesIrrelevant_le ℐ h)).app W).hom _ _).trans
     (congrArg₂ (· * ·) (app_projMap_chartCoeff ℐ h a hW t)
-      (app_projMap_baseSectionRes ℐ h (a : Γ(S, V.val)) W))
+      (app_projMap_baseSectionRes ℐ h (a : Γ(S, V.1)) W))
 
 end Stacks.Blowup
 

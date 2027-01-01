@@ -136,22 +136,11 @@ public theorem nonempty_rightDerived_obj_single_iso
   obtain ⟨eR⟩ :=
     Stacks.Perfect.CechAugmentation.nonempty_obj_iso_rightDerivedFunctorPlus G RG β hcomp E 0 hE
   let J := (HomotopyCategory.Plus.singleFunctor A 0).obj M
-  have hunit : IsIso (G.rightDerivedFunctorPlusUnith.app J) := by
-    let α' := (G.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).totalRightDerivedUnit
-      DerivedCategory.Plus.Qh (HomotopyCategory.Plus.quasiIso A)
-    have : IsIso (α'.app J) := hacyclic
-    let φ := ((G.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).totalRightDerived
-      DerivedCategory.Plus.Qh (HomotopyCategory.Plus.quasiIso A)).rightDerivedDesc α'
-      (HomotopyCategory.Plus.quasiIso A) G.rightDerivedFunctorPlus G.rightDerivedFunctorPlusUnith
-    have : IsIso φ := (Functor.isRightDerivedFunctor_iff_isIso_rightDerivedDesc _ α' _ _ _).1
-      inferInstance
-    rw [← Functor.rightDerived_fac_app _ α' (HomotopyCategory.Plus.quasiIso A)
-      G.rightDerivedFunctorPlus G.rightDerivedFunctorPlusUnith J]
-    infer_instance
+  have hunit : IsIso (G.rightDerivedFunctorPlusUnit.app J) := hacyclic
   let eRF : G.rightDerivedFunctorPlus.obj E ≅
       (DerivedCategory.Plus.singleFunctor B 0).obj (G.obj M) :=
     G.rightDerivedFunctorPlus.mapIso ((Functor.singleFunctorPlusIsoCompQh (A := A) 0).app M) ≪≫
-      (asIso (G.rightDerivedFunctorPlusUnith.app J)).symm ≪≫
+      (asIso (G.rightDerivedFunctorPlusUnit.app J)).symm ≪≫
       (Functor.mapSingleFunctorCompQhIso G).app M
   exact ⟨RG.mapIso eE.symm ≪≫ eR ≪≫ DerivedCategory.Plus.ι.mapIso eRF ≪≫
     (DerivedCategory.Plus.singleFunctorιIso B 0).app (G.obj M)⟩
@@ -225,14 +214,14 @@ variable {X : Scheme.{u}} {c : ℕ} (f : Fin c → Γ(X, ⊤))
 principal open of the product of the corresponding equations. -/
 public theorem equationsOpen_eq_basicOpen_prod {p : ℕ}
     (s : CechCochains.OrdIndex (I := Fin c) p) :
-    equationsOpen f p s = X.basicOpen (∏ k, f (s.val k)) := by
+    equationsOpen f p s = X.basicOpen (∏ k, f (s.1 k)) := by
   induction p with
   | zero => simp [equationsOpen]
   | succ p ih =>
       rw [equationsOpen, Stacks.Cohomology.AffineVanishing.iInf_fin_succ_eq]
       let st : CechCochains.OrdIndex (I := Fin c) p :=
-        ⟨fun k => s.val k.succ, s.property.comp Fin.strictMono_succ⟩
-      change X.basicOpen (f (s.val 0)) ⊓ equationsOpen f p st = _
+        ⟨fun k => s.1 k.succ, s.2.comp Fin.strictMono_succ⟩
+      show X.basicOpen (f (s.1 0)) ⊓ equationsOpen f p st = _
       rw [ih st]
       simp [st, Fin.prod_univ_succ, Scheme.basicOpen_mul]
 
@@ -249,7 +238,7 @@ public theorem equationsOpen_le_iSup_basicOpen {p : ℕ}
     (s : CechCochains.OrdIndex (I := Fin c) p) :
     equationsOpen f p s ≤ ⨆ i, X.basicOpen (f i) := by
   rw [equationsOpen]
-  exact (iInf_le _ 0).trans (le_iSup_of_le (s.val 0) le_rfl)
+  exact (iInf_le _ 0).trans (le_iSup_of_le (s.1 0) le_rfl)
 
 /-- The common zero locus of a finite family of global equations: the complement of the union of
 the principal opens on which the equations are invertible.  This is the underlying set of the

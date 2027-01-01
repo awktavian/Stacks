@@ -83,7 +83,7 @@ def cechNerveObjIsoTuple (r : ℕ) :
           simp only [TypeCat.homEquiv_apply, types_comp_apply, tuplePresheaf_map_val]
           exact NatTrans.naturality_apply (WidePullback.π (fun _ : Fin (r + 1) => t) i) g x)) }
   inv := WidePullback.lift (tupleπ t r 0 ≫ t) (fun i => tupleπ t r i)
-    (fun i => natTrans_ext fun y a => a.property i)
+    (fun i => natTrans_ext fun y a => a.2 i)
   hom_inv_id := by
     refine WidePullback.hom_ext _ _ _ (fun i => ?_) ?_
     · rw [Category.assoc, WidePullback.lift_π, Category.id_comp]
@@ -94,7 +94,7 @@ def cechNerveObjIsoTuple (r : ℕ) :
   inv_hom_id := natTrans_ext fun y a => Subtype.ext (funext fun i => by
     change (WidePullback.π (fun _ : Fin (r + 1) => t) i).app y
       ((WidePullback.lift (tupleπ t r 0 ≫ t) (fun i => tupleπ t r i)
-        (fun i => natTrans_ext fun y a => a.property i)).app y a) = a.val i
+        (fun i => natTrans_ext fun y a => a.2 i)).app y a) = a.1 i
     rw [← NatTrans.comp_app_apply, WidePullback.lift_π]
     rfl)
 

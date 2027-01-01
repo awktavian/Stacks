@@ -83,8 +83,8 @@ private theorem idealIncl_augIdeal_comp_two :
     idealIncl B.{u} augIdeal (fun φ => augIdeal_comap φ) ≫ two = 0 := by
   apply tot_hom_ext
   intro n x
-  change Ideal.Quotient.mk ⊥ x.val + Ideal.Quotient.mk ⊥ x.val = 0
-  rw [← map_add, add_self_eq_zero_of_mem x.property, map_zero]
+  change Ideal.Quotient.mk ⊥ x.1 + Ideal.Quotient.mk ⊥ x.1 = 0
+  rw [← map_add, add_self_eq_zero_of_mem x.2, map_zero]
 
 /-- **The cartesian modules are not closed under kernels in `Mod(O)`.** -/
 theorem not_isWeakSerreClass :
@@ -95,8 +95,7 @@ theorem not_isWeakSerreClass :
     rw [← kernel.lift_ι two _ idealIncl_augIdeal_comp_two.{u}, kernel_ι_two_eq_zero.{u}
       (ObjectProperty.prop_kernel (P := situation.{u}.IsCartesianModule (ringSheaf B)) two hO hO),
       comp_zero]
-  have h3 := congrArg (fun g => g.val.app (op (tot.{u} ⦋3⦌))
-    (⟨top.{u}, top_mem.{u}⟩ : augIdeal.{u} ⦋3⦌)) ht
+  have h3 := congrArg (fun g => g.val.app (op (tot.{u} ⦋3⦌)) ⟨top, top_mem⟩) ht
   change Ideal.Quotient.mk ⊥ top = 0 at h3
   rw [Ideal.Quotient.eq_zero_iff_mem, Ideal.mem_bot] at h3
   exact top_ne_zero h3
@@ -110,12 +109,7 @@ of rings `O` on its total site with `f_{δ¹₁}` and `f_{δ¹₀}` flat, such t
 subcategory of `Mod(O)`: they are not closed under kernels in `Mod(O)`. Here `O` is the
 cosimplicial ring of functions on `Spec ℤ ⊔ (Δ[3] / ∂Δ[3])`; the non-flat transitions are those
 into degree three. -/
-@[stacks 0D7K "the assertion that the category of cartesian O-modules can be abelian without \
-being a Serre subcategory of Mod(O): an example with f_{δ¹₁}, f_{δ¹₀} flat where the cartesian \
-O-modules form an abelian category but are neither a Serre nor a weak Serre subcategory of \
-Mod(O). The source's remark that, when f_{δ²₀} is not flat, there is no reason for the \
-inclusion into Mod(O) to be exact is a heuristic, not an assertion; in this example the \
-non-flat transitions are those into degree three"]
+@[stacks 0D7K "the assertion that the category of cartesian O-modules can be abelian without being a Serre subcategory of Mod(O): an example with f_{δ¹₁}, f_{δ¹₀} flat where the cartesian O-modules form an abelian category but are neither a Serre nor a weak Serre subcategory of Mod(O). The source's remark that, when f_{δ²₀} is not flat, there is no reason for the inclusion into Mod(O) to be exact is a heuristic, not an assertion; in this example the non-flat transitions are those into degree three"]
 theorem exists_abelian_not_isSerreClass :
     ∃ (S : SimplicialSiteSituation.{u}) (O : Sheaf S.totalTopology CommRingCat.{u}),
       (S.transitionRingedToposHom O (SimplexCategory.δ (1 : Fin 2))).IsFlat ∧

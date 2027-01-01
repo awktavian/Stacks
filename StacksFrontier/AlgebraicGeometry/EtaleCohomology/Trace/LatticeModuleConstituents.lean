@@ -210,7 +210,7 @@ variable {Γ G' : Type*} [Group Γ] [Group G']
 /-- The restriction along `φ` of the lattice of `ρ` is the lattice of `ρ ∘ φ`. -/
 def groupRingRestrictLatticeModuleEquiv (ρ : Γ →* GL (Fin r) ℤ_[ℓ]) (φ : G' →* Γ) :
     GroupRingRestrict φ (LatticeModule ρ) ≃ₗ[MonoidAlgebra ℤ G'] LatticeModule (ρ.comp φ) :=
-  LinearEquiv.ofLinearMap
+  LinearEquiv.ofLinear
     (groupRingLinearMap ((latticeModuleEquiv (ρ.comp φ)).symm.toLinearMap.toAddMonoidHom.comp
         ((latticeModuleEquiv ρ).toLinearMap.toAddMonoidHom.comp
           (toGroupRingRestrict φ).symm.toAddMonoidHom)) fun g x => by
@@ -278,7 +278,7 @@ theorem simpleSubquotient_nsmul_eq_zero {A : Type*} [Ring A] {M : Type v} [AddCo
 instance instFiniteSimpleSubquotient {A : Type*} [Ring A] {M : Type v} [AddCommGroup M]
     [Module A M] [Finite M] (j : SimpleSubquotientIndex A M) :
     Finite (simpleSubquotient A M j) :=
-  Finite.of_surjective _ (Submodule.Quotient.mk_surjective j.2.val)
+  Finite.of_surjective _ (Submodule.Quotient.mk_surjective j.2.1)
 
 /-- **The simple subquotients of the reduction modulo `ℓ` of `ρₘ` stay semisimple along `φ`.** -/
 theorem isSemisimpleModule_groupRingRestrict_latticeReduction (ρₘ : Γ →* GL (Fin r) ℤ_[ℓ])

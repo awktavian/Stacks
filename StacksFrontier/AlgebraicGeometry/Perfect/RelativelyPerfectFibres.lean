@@ -89,7 +89,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-attribute [local instance 10000] HasDerivedCategory.standard
+attribute [local instance 10000] HasDerivedCategory.standard SheafOfModules.instAbelian
 
 /-! ### Exact functors, cohomology and zero objects -/
 
@@ -262,9 +262,7 @@ where the affine hypothesis is spent. -/
 theorem isLocallyBoundedBelow_and_fibres_of_isPerfectRelativeTo [Module.Flat R A]
     [Algebra.FinitePresentation R A] (M : CochainComplex (ModuleCat.{u} A) ℤ)
     (h : (specMap R A).IsPerfectRelativeTo
-      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
-        (RingedSpace.inverseImage (Spec (CommRingCat.of R)).toRingedSpace (specMap R A).base))
-      (tildeObj A M)) :
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) (tildeObj A M)) :
     RingedSpace.IsLocallyBoundedBelow (Spec (CommRingCat.of A)).toRingedSpace (tildeObj A M) ∧
       ∀ s : Spec (CommRingCat.of R), RingedSpace.IsLocallyBoundedBelow
         (Limits.pullback (specMap R A)
@@ -326,9 +324,7 @@ theorem isPerfectRelativeTo_tildeObj_iff_isLocallyBoundedBelow_and_fibres [Modul
     (hpc : RingedSpace.IsPseudoCoherent (X := (Spec (CommRingCat.of A)).toRingedSpace)
       (tildeObj A M)) :
     (specMap R A).IsPerfectRelativeTo
-        (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
-          (RingedSpace.inverseImage (Spec (CommRingCat.of R)).toRingedSpace (specMap R A).base))
-        (tildeObj A M) ↔
+        (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) (tildeObj A M) ↔
       RingedSpace.IsLocallyBoundedBelow (Spec (CommRingCat.of A)).toRingedSpace (tildeObj A M) ∧
         ∀ s : Spec (CommRingCat.of R), RingedSpace.IsLocallyBoundedBelow
           (Limits.pullback (specMap R A)
@@ -351,8 +347,7 @@ nonzero. Instantiating `R := ULift ℤ` and `A := ℤ[x]` gives a closed stateme
 whose base has positive dimension and whose fibres are positive-dimensional and nonempty. -/
 theorem isPerfectRelativeTo_single_self [Module.Flat R A] [Algebra.FinitePresentation R A] :
     (specMap R A).IsPerfectRelativeTo
-      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
-        (RingedSpace.inverseImage (Spec (CommRingCat.of R)).toRingedSpace (specMap R A).base))
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
       (tildeObj A ((CochainComplex.singleFunctor (ModuleCat.{u} A) 0).obj
         (ModuleCat.of A A))) := by
   have hM := isPerfect_Q_single_self A
@@ -373,9 +368,7 @@ instantiated here from declarations that assume nothing, at an instance which is
 `𝔸^1_{κ(p)}` is nonempty, and the object is the nonzero structure sheaf. -/
 theorem isPerfectRelativeTo_affineLine_int :
     (specMap (ULift.{u} ℤ) (MvPolynomial (Fin 1) (ULift.{u} ℤ))).IsPerfectRelativeTo
-      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
-        (RingedSpace.inverseImage (Spec (CommRingCat.of (ULift.{u} ℤ))).toRingedSpace
-          (specMap (ULift.{u} ℤ) (MvPolynomial (Fin 1) (ULift.{u} ℤ))).base))
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
       (tildeObj (MvPolynomial (Fin 1) (ULift.{u} ℤ))
         ((CochainComplex.singleFunctor (ModuleCat.{u} (MvPolynomial (Fin 1) (ULift.{u} ℤ)))
           0).obj (ModuleCat.of _ (MvPolynomial (Fin 1) (ULift.{u} ℤ))))) :=
@@ -393,12 +386,8 @@ section Affine
 private theorem isPerfectRelativeTo_canonical_iff_of_iso {X S : Scheme.{u}} (f : X ⟶ S) [Flat f]
     [LocallyOfFinitePresentation f] {E E' : DerivedCategory (OXMod.{u, u} X.toRingedSpace)}
     (e : E ≅ E') :
-    f.IsPerfectRelativeTo
-        (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
-          (RingedSpace.inverseImage S.toRingedSpace f.base)) E ↔
-      f.IsPerfectRelativeTo
-        (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
-          (RingedSpace.inverseImage S.toRingedSpace f.base)) E' :=
+    f.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) E ↔
+      f.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) E' :=
   ⟨Scheme.Hom.isPerfectRelativeTo_canonical_of_iso f e,
     Scheme.Hom.isPerfectRelativeTo_canonical_of_iso f e.symm⟩
 
@@ -415,9 +404,8 @@ theorem isPerfectRelativeTo_specMap_iff (R A : Type u) [CommRing R] [CommRing A]
     [Module.Flat R A] [Algebra.FinitePresentation R A]
     (E : DerivedCategory (OXMod.{u, u} (Spec (CommRingCat.of A)).toRingedSpace))
     (hE : RingedSpace.IsPseudoCoherent (X := (Spec (CommRingCat.of A)).toRingedSpace) E) :
-    (specMap R A).IsPerfectRelativeTo
-        (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
-          (RingedSpace.inverseImage (Spec (CommRingCat.of R)).toRingedSpace (specMap R A).base)) E ↔
+    (specMap R A).IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+        E ↔
       RingedSpace.IsLocallyBoundedBelow (Spec (CommRingCat.of A)).toRingedSpace E ∧
         ∀ s : Spec (CommRingCat.of R), RingedSpace.IsLocallyBoundedBelow
           (pullback (specMap R A) ((Spec (CommRingCat.of R)).fromSpecResidueField s)).toRingedSpace
@@ -433,8 +421,7 @@ theorem isPerfectRelativeTo_specMap_iff (R A : Type u) [CommRing R] [CommRing A]
     ((tilde.functor (CommRingCat.of A)).mapDerivedCategoryFactors.app M).symm ≪≫
       (tilde.functor (CommRingCat.of A)).mapDerivedCategory.mapIso eM ≪≫ eK
   refine (isPerfectRelativeTo_canonical_iff_of_iso _ eE.symm).trans ?_
-  have hM := RingedSpace.IsPseudoCoherent.of_iso (X := (Spec (CommRingCat.of A)).toRingedSpace) hE
-    eE.symm
+  have hM := RingedSpace.IsPseudoCoherent.of_iso hE eE.symm
   have key := isPerfectRelativeTo_tildeObj_iff_isLocallyBoundedBelow_and_fibres R A M hM
   refine key.trans (and_congr ?_ (forall_congr' fun s => ?_))
   · exact RingedSpace.isLocallyBoundedBelow_iso_iff eE
@@ -451,9 +438,7 @@ theorem isPerfectRelativeTo_iff_of_arrowIso_spec {U V : Scheme.{u}} [CompactSpac
     (α : U ≅ Spec A) (β : V ≅ Spec R) (w : g ≫ β.hom = α.hom ≫ Spec.map φ)
     (K : DerivedCategory (OXMod.{u, u} U.toRingedSpace))
     (hK : RingedSpace.IsPseudoCoherent (X := U.toRingedSpace) K) :
-    g.IsPerfectRelativeTo
-        (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
-          (RingedSpace.inverseImage V.toRingedSpace g.base)) K ↔
+    g.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) K ↔
       RingedSpace.IsLocallyBoundedBelow U.toRingedSpace K ∧
         ∀ s : V, RingedSpace.IsLocallyBoundedBelow
           (pullback g (V.fromSpecResidueField s)).toRingedSpace
@@ -473,14 +458,9 @@ theorem isPerfectRelativeTo_iff_of_arrowIso_spec {U V : Scheme.{u}} [CompactSpac
   have hK' := RingedSpace.KFlatDerivedPullback.isPseudoCoherent_derivedPullback
     (Scheme.forgetToRingedSpace.mapIso α).inv K hK
   have key := isPerfectRelativeTo_specMap_iff R A K' hK'
-  have hperf : g.IsPerfectRelativeTo
-      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
-        (RingedSpace.inverseImage V.toRingedSpace g.base)) K ↔
-      (AffineRelativeTorAmplitude.specMap R A).IsPerfectRelativeTo
-        (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
-          (RingedSpace.inverseImage (Spec (CommRingCat.of R)).toRingedSpace
-            (AffineRelativeTorAmplitude.specMap R A).base))
-        K' := by
+  have hperf : g.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+      K ↔ (AffineRelativeTorAmplitude.specMap R A).IsPerfectRelativeTo
+        (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) K' := by
     refine (isPerfectRelativeTo_canonical_iff_of_iso g eK.symm).trans ?_
     exact Scheme.Hom.isPerfectRelativeTo_arrowIso_iff g (Spec.map φ)
       (ringedArrowIsoOfIso g (Spec.map φ) α β w) K'
@@ -511,9 +491,7 @@ theorem isPerfectRelativeTo_iff_of_isAffine {U V : Scheme.{u}} [IsAffine U] [IsA
     (g : U ⟶ V) [Flat g] [LocallyOfFinitePresentation g]
     (K : DerivedCategory (OXMod.{u, u} U.toRingedSpace))
     (hK : RingedSpace.IsPseudoCoherent (X := U.toRingedSpace) K) :
-    g.IsPerfectRelativeTo
-        (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
-          (RingedSpace.inverseImage V.toRingedSpace g.base)) K ↔
+    g.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) K ↔
       RingedSpace.IsLocallyBoundedBelow U.toRingedSpace K ∧
         ∀ s : V, RingedSpace.IsLocallyBoundedBelow
           (pullback g (V.fromSpecResidueField s)).toRingedSpace
@@ -543,9 +521,7 @@ derived tensor product over `f⁻¹𝒪_S`. -/
 theorem isPerfectRelativeTo_iff_isLocallyBoundedBelow_and_fibres
     (E : DerivedCategory (OXMod.{u, u} X.toRingedSpace))
     (hE : RingedSpace.IsPseudoCoherent (X := X.toRingedSpace) E) :
-    f.IsPerfectRelativeTo
-        (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
-          (RingedSpace.inverseImage S.toRingedSpace f.base)) E ↔
+    f.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) E ↔
       RingedSpace.IsLocallyBoundedBelow X.toRingedSpace E ∧
         ∀ s : S, RingedSpace.IsLocallyBoundedBelow
           (pullback f (S.fromSpecResidueField s)).toRingedSpace

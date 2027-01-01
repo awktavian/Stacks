@@ -206,7 +206,7 @@ public theorem sectionsEquiv_restrict {T T' : Finset (Fin c)} (h : T ⊆ T')
         (LocalizedModule.mkLinearMap (Cech.cechSub (eqn f V) T') Γ(F, V))) ?_
     refine LinearMap.ext fun m => ?_
     have hL : (resCechLE f V F h) (resCech f V F T m) = resCech f V F T' m := by
-      change F.presheaf.map _ (F.presheaf.map _ m) = F.presheaf.map _ m
+      show F.presheaf.map _ (F.presheaf.map _ m) = F.presheaf.map _ m
       rw [← CategoryTheory.comp_apply, ← Functor.map_comp, ← op_comp]
       exact congrArg (fun g => F.presheaf.map (Opposite.op g) m) (Subsingleton.elim _ _)
     simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, hL,
@@ -250,8 +250,8 @@ public theorem sectionsEquivOfEq_restrict {T T' : Finset (Fin c)} (h : T ⊆ T')
 in its lift `ULift (Fin c)`. -/
 public def upIndex (p : ℕ) : CechCochains.OrdIndex (I := Fin c) p ≃
     CechCochains.OrdIndex (I := ULift.{u} (Fin c)) p where
-  toFun σ := ⟨fun k => ULift.up (σ.val k), fun _ _ hab => by simpa using σ.property hab⟩
-  invFun σ := ⟨fun k => (σ.val k).down, fun _ _ hab => by simpa using σ.property hab⟩
+  toFun σ := ⟨fun k => ULift.up (σ.1 k), fun _ _ hab => by simpa using σ.2 hab⟩
+  invFun σ := ⟨fun k => (σ.1 k).down, fun _ _ hab => by simpa using σ.2 hab⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -259,15 +259,15 @@ public def upIndex (p : ℕ) : CechCochains.OrdIndex (I := Fin c) p ≃
 alternating Čech complex. -/
 public abbrev ordIdx (p : ℕ) (σ : CechCochains.OrdIndex (I := Fin c) p) :
     {t : Finset (Fin c) // t.card = p + 1} :=
-  ⟨Finset.image σ.val Finset.univ, by
+  ⟨Finset.image σ.1 Finset.univ, by
     classical
-    rw [Finset.card_image_of_injective _ σ.property.injective, Finset.card_univ, Fintype.card_fin]⟩
+    rw [Finset.card_image_of_injective _ σ.2.injective, Finset.card_univ, Fintype.card_fin]⟩
 
 /-- A strictly increasing tuple is the increasing enumeration of the set of its entries. -/
 public theorem orderEmbOfFin_ordIdx {p : ℕ} (σ : CechCochains.OrdIndex (I := Fin c) p) :
-    (σ.val : Fin (p + 1) → Fin c) = (ordIdx p σ).val.orderEmbOfFin (ordIdx p σ).property :=
-  Finset.orderEmbOfFin_unique (ordIdx p σ).property
-    (fun k => Finset.mem_image.2 ⟨k, Finset.mem_univ _, rfl⟩) σ.property
+    (σ.1 : Fin (p + 1) → Fin c) = (ordIdx p σ).1.orderEmbOfFin (ordIdx p σ).2 :=
+  Finset.orderEmbOfFin_unique (ordIdx p σ).2
+    (fun k => Finset.mem_image.2 ⟨k, Finset.mem_univ _, rfl⟩) σ.2
 
 /-- **Strictly increasing tuples are determined by the set of their entries.** -/
 public theorem ordIdx_injective (p : ℕ) :
@@ -279,29 +279,28 @@ public theorem ordIdx_injective (p : ℕ) :
 /-- **Every set of indices of the right size is the set of entries of a tuple.** -/
 public theorem exists_ordIdx_eq (p : ℕ) (T : {t : Finset (Fin c) // t.card = p + 1}) :
     ∃ σ, ordIdx p σ = T :=
-  ⟨⟨T.val.orderEmbOfFin T.property, (T.val.orderEmbOfFin T.property).strictMono⟩, Subtype.ext (by
+  ⟨⟨T.1.orderEmbOfFin T.2, (T.1.orderEmbOfFin T.2).strictMono⟩, Subtype.ext (by
     refine Finset.coe_injective ?_
-    change ((Finset.image (fun k => T.val.orderEmbOfFin T.property k)
-        Finset.univ : Finset (Fin c)) :
-      Set (Fin c)) = (T.val : Set (Fin c))
+    show ((Finset.image (fun k => T.1.orderEmbOfFin T.2 k) Finset.univ : Finset (Fin c)) :
+      Set (Fin c)) = (T.1 : Set (Fin c))
     rw [Finset.coe_image, Finset.coe_univ, Set.image_univ]
-    exact Finset.range_orderEmbOfFin T.val T.property)⟩
+    exact Finset.range_orderEmbOfFin T.1 T.2)⟩
 
 /-- The underlying set of `ordIdx p σ` is the image of `σ`. -/
 public theorem ordIdx_val (p : ℕ) (σ : CechCochains.OrdIndex (I := Fin c) p) :
-    (ordIdx p σ).val = Finset.image σ.val Finset.univ := rfl
+    (ordIdx p σ).1 = Finset.image σ.1 Finset.univ := rfl
 
 /-- The intersection attached to a strictly increasing tuple is the Čech open attached to the
 set of its entries. -/
 public theorem inter_eq_cechOpen_ordIdx {p : ℕ} (σ : CechCochains.OrdIndex (I := Fin c) p) :
-    CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) σ.val = cechOpen f V (ordIdx p σ).val :=
-  inter_eq_cechOpen f V σ.val
+    CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) σ.1 = cechOpen f V (ordIdx p σ).1 :=
+  inter_eq_cechOpen f V σ.1
 
 /-- The entries of a face of a tuple are among the entries of the tuple. -/
 public theorem ordIdx_omit_subset {p : ℕ} (σ : CechCochains.OrdIndex (I := Fin c) (p + 1))
     (j : Fin (p + 2)) :
-    (ordIdx p ⟨σ.val ∘ j.succAbove, CechCochains.strictMono_omit σ.property j⟩).val ⊆
-      (ordIdx (p + 1) σ).val := by
+    (ordIdx p ⟨σ.1 ∘ j.succAbove, CechCochains.strictMono_omit σ.2 j⟩).1 ⊆
+      (ordIdx (p + 1) σ).1 := by
   classical
   intro i hi
   obtain ⟨k, -, rfl⟩ := Finset.mem_image.1 hi
@@ -318,8 +317,8 @@ public def ordCochainToCechTerm (p : ℕ)
     Cech.cechTerm (eqn f V) Γ(F, V) (p + 1) :=
   ∑ σ : CechCochains.OrdIndex (I := Fin c) p,
     DirectSum.lof Γ(X, V) {t : Finset (Fin c) // t.card = p + 1}
-      (fun t => Cech.cechMod (eqn f V) Γ(F, V) t.val) (ordIdx p σ)
-      (sectionsEquivOfEq f V F hV (ordIdx p σ).val (inter_eq_cechOpen_ordIdx f V σ) (s σ))
+      (fun t => Cech.cechMod (eqn f V) Γ(F, V) t.1) (ordIdx p σ)
+      (sectionsEquivOfEq f V F hV (ordIdx p σ).1 (inter_eq_cechOpen_ordIdx f V σ) (s σ))
 
 /-- The component of the comparison at the set of entries of a tuple is the value of the cochain
 at that tuple: all the other summands are indexed by different sets. -/
@@ -329,7 +328,7 @@ public theorem cechComponent_ordCochainToCechTerm (p : ℕ)
     (σ₀ : CechCochains.OrdIndex (I := Fin c) p) :
     Stacks.LocalCohomology.cechComponent (eqn f V) (ModuleCat.of Γ(X, V) Γ(F, V)) (p + 1)
         (ordIdx p σ₀) (ordCochainToCechTerm f V F hV p s) =
-      sectionsEquivOfEq f V F hV (ordIdx p σ₀).val (inter_eq_cechOpen_ordIdx f V σ₀) (s σ₀) :=
+      sectionsEquivOfEq f V F hV (ordIdx p σ₀).1 (inter_eq_cechOpen_ordIdx f V σ₀) (s σ₀) :=
   (map_sum (Stacks.LocalCohomology.cechComponent (eqn f V)
       (ModuleCat.of Γ(X, V) Γ(F, V)) (p + 1) (ordIdx p σ₀)) _ Finset.univ).trans
     ((Finset.sum_eq_single_of_mem σ₀ (Finset.mem_univ _) (fun _ _ hτ =>
@@ -344,28 +343,28 @@ public def ordCochainEquivCechTerm (p : ℕ) :
       ≃+ Cech.cechTerm (eqn f V) Γ(F, V) (p + 1) :=
   AddEquiv.mk'
     { toFun := ordCochainToCechTerm f V F hV p
-      invFun := fun x σ => (sectionsEquivOfEq f V F hV (ordIdx p σ).val
+      invFun := fun x σ => (sectionsEquivOfEq f V F hV (ordIdx p σ).1
         (inter_eq_cechOpen_ordIdx f V σ)).symm
           (Stacks.LocalCohomology.cechComponent (eqn f V) (ModuleCat.of Γ(X, V) Γ(F, V))
             (p + 1) (ordIdx p σ) x)
       left_inv := fun s => by
         funext σ
-        exact (congrArg (sectionsEquivOfEq f V F hV (ordIdx p σ).val
+        exact (congrArg (sectionsEquivOfEq f V F hV (ordIdx p σ).1
               (inter_eq_cechOpen_ordIdx f V σ)).symm
             (cechComponent_ordCochainToCechTerm f V F hV p s σ)).trans
-          ((sectionsEquivOfEq f V F hV (ordIdx p σ).val
+          ((sectionsEquivOfEq f V F hV (ordIdx p σ).1
             (inter_eq_cechOpen_ordIdx f V σ)).symm_apply_apply (s σ))
       right_inv := fun x => by
         refine DirectSum.ext fun t => ?_
         obtain ⟨σ, rfl⟩ := exists_ordIdx_eq p t
         exact (cechComponent_ordCochainToCechTerm f V F hV p _ σ).trans
-          ((sectionsEquivOfEq f V F hV (ordIdx p σ).val
+          ((sectionsEquivOfEq f V F hV (ordIdx p σ).1
             (inter_eq_cechOpen_ordIdx f V σ)).apply_symm_apply _) }
     (fun s t => by
       refine Eq.trans (Finset.sum_congr rfl fun σ _ => ?_) Finset.sum_add_distrib
       exact (congrArg (DirectSum.lof Γ(X, V) {t : Finset (Fin c) // t.card = p + 1}
-          (fun t => Cech.cechMod (eqn f V) Γ(F, V) t.val) (ordIdx p σ))
-        (map_add (sectionsEquivOfEq f V F hV (ordIdx p σ).val
+          (fun t => Cech.cechMod (eqn f V) Γ(F, V) t.1) (ordIdx p σ))
+        (map_add (sectionsEquivOfEq f V F hV (ordIdx p σ).1
           (inter_eq_cechOpen_ordIdx f V σ)) (s σ) (t σ))).trans
         (map_add _ _ _))
 
@@ -383,32 +382,32 @@ public theorem sectionsEquivOfEq_ordD (p : ℕ)
     (s : CechCochains.OrdCochain (fun i => V ⊓ X.basicOpen (f i))
       (Scheme.Modules.presheaf F) p)
     (σ : CechCochains.OrdIndex (I := Fin c) (p + 1)) :
-    sectionsEquivOfEq f V F hV (ordIdx (p + 1) σ).val (inter_eq_cechOpen_ordIdx f V σ)
+    sectionsEquivOfEq f V F hV (ordIdx (p + 1) σ).1 (inter_eq_cechOpen_ordIdx f V σ)
         (CechCochains.ordD (fun i => V ⊓ X.basicOpen (f i))
           (Scheme.Modules.presheaf F) p s σ) =
       ∑ j : Fin (p + 2), ((-1 : ℤ) ^ (j : ℕ)) •
         Cech.cechι (eqn f V) Γ(F, V) (ordIdx_omit_subset σ j)
           (sectionsEquivOfEq f V F hV
-            (ordIdx p ⟨σ.val ∘ j.succAbove, CechCochains.strictMono_omit σ.property j⟩).val
+            (ordIdx p ⟨σ.1 ∘ j.succAbove, CechCochains.strictMono_omit σ.2 j⟩).1
             (inter_eq_cechOpen_ordIdx f V _)
-            (s ⟨σ.val ∘ j.succAbove, CechCochains.strictMono_omit σ.property j⟩)) := by
+            (s ⟨σ.1 ∘ j.succAbove, CechCochains.strictMono_omit σ.2 j⟩)) := by
   have hd : CechCochains.ordD (fun i => V ⊓ X.basicOpen (f i))
         (Scheme.Modules.presheaf F) p s σ =
       ∑ j : Fin (p + 2), ((-1 : ℤ) ^ (j : ℕ)) •
         CechCochains.restr (Scheme.Modules.presheaf F)
-          (CechCochains.inter_le_omit (fun i => V ⊓ X.basicOpen (f i)) σ.val j)
-          (s ⟨σ.val ∘ j.succAbove, CechCochains.strictMono_omit σ.property j⟩) := rfl
-  refine (congrArg (sectionsEquivOfEq f V F hV (ordIdx (p + 1) σ).val
+          (CechCochains.inter_le_omit (fun i => V ⊓ X.basicOpen (f i)) σ.1 j)
+          (s ⟨σ.1 ∘ j.succAbove, CechCochains.strictMono_omit σ.2 j⟩) := rfl
+  refine (congrArg (sectionsEquivOfEq f V F hV (ordIdx (p + 1) σ).1
     (inter_eq_cechOpen_ordIdx f V σ)) hd).trans ?_
-  refine (map_sum (sectionsEquivOfEq f V F hV (ordIdx (p + 1) σ).val
+  refine (map_sum (sectionsEquivOfEq f V F hV (ordIdx (p + 1) σ).1
     (inter_eq_cechOpen_ordIdx f V σ)) _ Finset.univ).trans ?_
   refine Finset.sum_congr rfl fun j _ => ?_
-  refine (map_zsmul (sectionsEquivOfEq f V F hV (ordIdx (p + 1) σ).val
+  refine (map_zsmul (sectionsEquivOfEq f V F hV (ordIdx (p + 1) σ).1
     (inter_eq_cechOpen_ordIdx f V σ)) _ _).trans ?_
   exact congrArg (fun z => ((-1 : ℤ) ^ (j : ℕ)) • z)
     (sectionsEquivOfEq_restrict f V F hV (ordIdx_omit_subset σ j)
       (inter_eq_cechOpen_ordIdx f V _) (inter_eq_cechOpen_ordIdx f V σ)
-      (CechCochains.inter_le_omit (fun i => V ⊓ X.basicOpen (f i)) σ.val j) _)
+      (CechCochains.inter_le_omit (fun i => V ⊓ X.basicOpen (f i)) σ.1 j) _)
 
 /-- **The degreewise comparison commutes with the differentials.** -/
 @[ega "III 1.2.2" "partial"]
@@ -430,7 +429,7 @@ public theorem ordCochainToCechTerm_ordD (p : ℕ)
   exact congrArg (fun z => ((-1 : ℤ) ^ (j : ℕ)) •
       Cech.cechι (eqn f V) Γ(F, V) (ordIdx_omit_subset σ j) z)
     (cechComponent_ordCochainToCechTerm f V F hV p s
-      ⟨σ.val ∘ j.succAbove, CechCochains.strictMono_omit σ.property j⟩).symm
+      ⟨σ.1 ∘ j.succAbove, CechCochains.strictMono_omit σ.2 j⟩).symm
 
 /-! ### Degree zero -/
 
@@ -442,7 +441,7 @@ public theorem cechOpen_of_card_zero {T : Finset (Fin c)} (hT : T.card = 0) :
 /-- There is only one set of indices of size zero. -/
 public instance uniqueCardZeroIdx : Unique {t : Finset (Fin c) // t.card = 0} where
   default := ⟨∅, Finset.card_empty⟩
-  uniq t := Subtype.ext (Finset.card_eq_zero.1 t.property)
+  uniq t := Subtype.ext (Finset.card_eq_zero.1 t.2)
 
 /-- The Čech sign of an element of a one-element set is `+1`: nothing in the set precedes it. -/
 public theorem cechSign_of_card_one {T : Finset (Fin c)} (hT : T.card = 1) {k : Fin c}
@@ -458,19 +457,19 @@ variable (D : Stacks.Perfect.ExtendedAlternatingCech.ExtendedAlternatingCechData
 
 /-- The degree-zero term of the algebraic Čech complex is its single summand. -/
 public def cechTermZeroIdx :
-    Cech.cechMod (eqn f V) Γ(F, V) (default : {t : Finset (Fin c) // t.card = 0}).val
+    Cech.cechMod (eqn f V) Γ(F, V) (default : {t : Finset (Fin c) // t.card = 0}).1
       ≃+ Cech.cechTerm (eqn f V) Γ(F, V) 0 :=
   ((LinearEquiv.piUnique (R := Γ(X, V))
       (fun t : {t : Finset (Fin c) // t.card = 0} =>
-        Cech.cechMod (eqn f V) Γ(F, V) t.val)).symm.trans
+        Cech.cechMod (eqn f V) Γ(F, V) t.1)).symm.trans
     (DirectSum.linearEquivFunOnFintype Γ(X, V) {t : Finset (Fin c) // t.card = 0}
-      (fun t => Cech.cechMod (eqn f V) Γ(F, V) t.val)).symm).toAddEquiv
+      (fun t => Cech.cechMod (eqn f V) Γ(F, V) t.1)).symm).toAddEquiv
 
 omit [F.IsQuasicoherent] in
 /-- The component of `cechTermZeroIdx z` at an index set `t` of size zero is the image of `z`
 under the transition map `Cech.cechι` along the inclusion of the default index set in `t`. -/
 @[simp] theorem cechComponent_cechTermZeroIdx
-    (z : Cech.cechMod (eqn f V) Γ(F, V) (default : {t : Finset (Fin c) // t.card = 0}).val)
+    (z : Cech.cechMod (eqn f V) Γ(F, V) (default : {t : Finset (Fin c) // t.card = 0}).1)
     (t : {t : Finset (Fin c) // t.card = 0}) :
     Stacks.LocalCohomology.cechComponent (eqn f V) (ModuleCat.of Γ(X, V) Γ(F, V)) 0 t
       (cechTermZeroIdx f V F z) = Cech.cechι (eqn f V) Γ(F, V)
@@ -497,9 +496,8 @@ public def zeroAppEquiv : Γ(D.complex.X 0, V) ≃+ Γ(F, V) where
 degree-zero term of the algebraic Čech complex. -/
 public def zeroEquiv : Γ(D.complex.X 0, V) ≃+ Cech.cechTerm (eqn f V) Γ(F, V) 0 :=
   ((zeroAppEquiv f V F D).trans
-    (sectionsEquivOfEq f V F hV (default : {t : Finset (Fin c) // t.card = 0}).val
-      (cechOpen_of_card_zero f V
-          (default : {t : Finset (Fin c) // t.card = 0}).property).symm)).trans
+    (sectionsEquivOfEq f V F hV (default : {t : Finset (Fin c) // t.card = 0}).1
+      (cechOpen_of_card_zero f V (default : {t : Finset (Fin c) // t.card = 0}).2).symm)).trans
     (cechTermZeroIdx f V F)
 
 /-- At an open that is the whole of `V`, the comparison is the constant fraction. -/
@@ -524,28 +522,28 @@ public theorem ordCochainToCechTerm_differential_zero (x : Γ(D.complex.X 0, V))
   have hL : Stacks.LocalCohomology.cechComponent (eqn f V) (ModuleCat.of Γ(X, V) Γ(F, V)) 1
       (ordIdx 0 σ) (ordCochainToCechTerm f V F hV 0
         (D.sectionsIso 0 V ((D.complex.d 0 1).app V x)))
-      = LocalizedModule.mkLinearMap (Cech.cechSub (eqn f V) (ordIdx 0 σ).val) Γ(F, V) m :=
+      = LocalizedModule.mkLinearMap (Cech.cechSub (eqn f V) (ordIdx 0 σ).1) Γ(F, V) m :=
     (cechComponent_ordCochainToCechTerm f V F hV 0 _ σ).trans
-      ((congrArg (sectionsEquivOfEq f V F hV (ordIdx 0 σ).val
+      ((congrArg (sectionsEquivOfEq f V F hV (ordIdx 0 σ).1
           (inter_eq_cechOpen_ordIdx f V σ)) (D.differential_zero V x σ)).trans
-        (sectionsEquivOfEq_res f V F hV (ordIdx 0 σ).val
+        (sectionsEquivOfEq_res f V F hV (ordIdx 0 σ).1
           (inter_eq_cechOpen_ordIdx f V σ) _ m))
-  obtain ⟨k, hk⟩ : ∃ k, k ∈ (ordIdx 0 σ).val :=
-    ⟨σ.val 0, Finset.mem_image.2 ⟨0, Finset.mem_univ _, rfl⟩⟩
-  obtain ⟨a, ha⟩ := Finset.card_eq_one.1 (ordIdx 0 σ).property
+  obtain ⟨k, hk⟩ : ∃ k, k ∈ (ordIdx 0 σ).1 :=
+    ⟨σ.1 0, Finset.mem_image.2 ⟨0, Finset.mem_univ _, rfl⟩⟩
+  obtain ⟨a, ha⟩ := Finset.card_eq_one.1 (ordIdx 0 σ).2
   have hR : Stacks.LocalCohomology.cechComponent (eqn f V) (ModuleCat.of Γ(X, V) Γ(F, V)) 1
       (ordIdx 0 σ) (Cech.cechD (eqn f V) Γ(F, V) 0 (zeroEquiv f V F hV D x))
-      = LocalizedModule.mkLinearMap (Cech.cechSub (eqn f V) (ordIdx 0 σ).val) Γ(F, V) m := by
+      = LocalizedModule.mkLinearMap (Cech.cechSub (eqn f V) (ordIdx 0 σ).1) Γ(F, V) m := by
     rw [Stacks.LocalCohomology.cechComponent_cechD,
-      Finset.sum_eq_single_of_mem (⟨k, hk⟩ : {b // b ∈ (ordIdx 0 σ).val})
+      Finset.sum_eq_single_of_mem (⟨k, hk⟩ : {b // b ∈ (ordIdx 0 σ).1})
         (Finset.mem_attach _ _) (fun b _ hb => absurd (Subtype.ext
-          ((Finset.mem_singleton.1 (ha ▸ b.property)).trans
+          ((Finset.mem_singleton.1 (ha ▸ b.2)).trans
             (Finset.mem_singleton.1 (ha ▸ hk)).symm)) hb),
-      cechSign_of_card_one (ordIdx 0 σ).property hk, one_smul,
+      cechSign_of_card_one (ordIdx 0 σ).2 hk, one_smul,
       show zeroEquiv f V F hV D x = cechTermZeroIdx f V F
-          (sectionsEquivOfEq f V F hV (default : {t : Finset (Fin c) // t.card = 0}).val
+          (sectionsEquivOfEq f V F hV (default : {t : Finset (Fin c) // t.card = 0}).1
             (cechOpen_of_card_zero f V
-              (default : {t : Finset (Fin c) // t.card = 0}).property).symm
+              (default : {t : Finset (Fin c) // t.card = 0}).2).symm
             (zeroAppEquiv f V F D x)) from rfl,
       cechComponent_cechTermZeroIdx, Cech.cechι_cechι, sectionsEquivOfEq_self,
       Cech.cechι_mk]

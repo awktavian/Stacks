@@ -62,7 +62,7 @@ theorem existsUnique_specMap_eq {C D : Type u} [CommRing C] [Algebra (ringOf B S
   · apply (BigFppfOver.toScheme B S hS).map_injective
     rw [toScheme_map_specMap, ← hφ₀]
     rfl
-  · apply AlgHom.toRingHom_injective
+  · apply AlgHom.coe_ringHom_injective
     have h1 := congrArg (BigFppfOver.toScheme B S hS).map hψ
     rw [toScheme_map_specMap, ← hφ₀] at h1
     exact congrArg CommRingCat.Hom.hom (Spec.map_injective h1)
@@ -139,14 +139,14 @@ def algChart : Stacks.ChartGlue.FormallyEtaleChart P (algFunctor B S hS T' P hP 
   existsUnique_lift {C D} π hπ hsq g w₀ hw₀ := by
     have hj := isSquareZeroClosedImmersion_specMap B S hS T' (hP C) (hP D) π.hom.hom hπ hsq
     have hw₀' : X.map (specMap B S hS T' hR (hP D) w₀).op g₀ =
-        X.map (specMap B S hS T' (hP C) (hP D) π.hom.hom).op g.val := congrArg Subtype.val hw₀
+        X.map (specMap B S hS T' (hP C) (hP D) π.hom.hom).op g.1 := congrArg Subtype.val hw₀
     obtain ⟨e, ⟨he₁, he₂, he₃⟩, heu⟩ := hrel (specObj B S hS T' C.obj (hP C))
       (specObj B S hS T' D.obj (hP D))
       (inferInstanceAs (IsAffine (Spec (CommRingCat.of C.obj))))
       (inferInstanceAs (IsAffine (Spec (CommRingCat.of D.obj))))
       (specMap B S hS T' (hP C) (hP D) π.hom.hom)
       (isSquareZeroClosedImmersion_specMap B S hS T' (hP C) (hP D) π.hom.hom hπ hsq)
-      (specToT B S hS T' C.obj (hP C)) g.val g.property
+      (specToT B S hS T' C.obj (hP C)) g.1 g.2
       (specMap B S hS T' hR (hP D) w₀)
       (by rw [specMap_specToT, specMap_specToT]) (congrArg Subtype.val hw₀)
     obtain ⟨w, hw, hwu⟩ := existsUnique_specMap_eq B S hS T' hR (hP C) e he₂
@@ -156,7 +156,7 @@ def algChart : Stacks.ChartGlue.FormallyEtaleChart P (algFunctor B S hS T' P hP 
       exact (existsUnique_specMap_eq B S hS T' hR (hP D) _ (by
         rw [specMap_specToT])).unique this rfl
     · apply Subtype.ext
-      change X.map (specMap B S hS T' hR (hP C) w).op g₀ = g.val
+      change X.map (specMap B S hS T' hR (hP C) w).op g₀ = g.1
       rw [hw, he₃]
     · refine hwu w' (heu _ ⟨?_, specMap_specToT _ _ _ _ _ _ _, congrArg Subtype.val hw'₂⟩)
       rw [← specMap_comp]

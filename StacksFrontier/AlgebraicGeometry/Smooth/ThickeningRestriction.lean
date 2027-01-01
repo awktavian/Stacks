@@ -103,7 +103,7 @@ noncomputable def kerQuotModule (h2 : RingHom.ker π ^ 2 = ⊥) :
     Module (A' ⧸ RingHom.ker π) (RingHom.ker π) :=
   Module.IsTorsionBySet.module (R := A') (M := (RingHom.ker π)) (I := RingHom.ker π) fun x a ↦ by
     have hm : (a : A') * (x : A') ∈ RingHom.ker π ^ 2 := by
-      rw [pow_two]; exact Ideal.mul_mem_mul a.property x.property
+      rw [pow_two]; exact Ideal.mul_mem_mul a.2 x.2
     rw [h2] at hm
     ext
     simpa using hm
@@ -124,7 +124,7 @@ theorem kerModule_smul (hπ : Function.Surjective π) (h2 : RingHom.ker π ^ 2 =
     letI := kerModule hπ h2
     π x • y = x • y := by
   let := kerQuotModule h2
-  change ((RingHom.quotientKerEquivOfSurjective hπ).symm (π x)) • y = x • y
+  show ((RingHom.quotientKerEquivOfSurjective hπ).symm (π x)) • y = x • y
   have h : (RingHom.quotientKerEquivOfSurjective hπ).symm (π x) = Ideal.Quotient.mk _ x := by
     rw [RingEquiv.symm_apply_eq]; rfl
   rw [h]; rfl
@@ -145,7 +145,7 @@ theorem kerModuleOfRingHom_smul {B : Type u} [CommRing B] (hπ : Function.Surjec
     letI := kerModuleOfRingHom hπ h2 β
     b • y = x • y := by
   let := kerModule hπ h2
-  change β b • y = x • y
+  show β b • y = x • y
   rw [← hx, kerModule_smul hπ h2]
 
 /-- **A basis of the conormal module over the quotient trivialises it over the ring.** Let
@@ -323,16 +323,16 @@ theorem existsUnique_linearMap_comp_pullbackD_of_module {X S T : Scheme.{u}} (f 
   obtain ⟨θ', hθ', huniq'⟩ :=
     existsUnique_linearMap_comp_pullbackD f a N hV hW hWV hUW (eB.compDer δ)
   refine ⟨e.symm.toLinearMap ∘ₗ θ', fun b ↦ ?_, fun θ hθ ↦ ?_⟩
-  · change e.symm (θ' (pullbackD f a W hUW b)) = δ b
+  · show e.symm (θ' (pullbackD f a W hUW b)) = δ b
     rw [hθ' b]
     exact e.symm_apply_apply (δ b)
   · have hθe : e.toLinearMap ∘ₗ θ = θ' := huniq' _ fun b ↦ by
-      change e (θ (pullbackD f a W hUW b)) = eB (δ b)
+      show e (θ (pullbackD f a W hUW b)) = eB (δ b)
       rw [hθ b]; rfl
     refine LinearMap.ext fun y ↦ ?_
     have h := LinearMap.congr_fun hθe y
     change e (θ y) = θ' y at h
-    change θ y = e.symm (θ' y)
+    show θ y = e.symm (θ' y)
     rw [← h, e.symm_apply_apply]
 
 /-! ### The ring-level presentation of an affine first-order thickening -/

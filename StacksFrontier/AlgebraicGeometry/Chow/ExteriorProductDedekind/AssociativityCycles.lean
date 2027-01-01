@@ -65,13 +65,13 @@ abbrev pointClosureCycle (x : X) : CycleGroup C f n :=
 that point. -/
 theorem pointClosureCycle_apply_self {x : X}
     (hx : relativeDimension C.dimensionFunction f x = n) :
-    (pointClosureCycle C f n x).val x = 1 :=
+    (pointClosureCycle C f n x).1 x = 1 :=
   cycleAssociatedToClosedSubscheme_integralComponentAt_self C f x
     (schemeDeltaDimension_integralComponentAt_of_relativeDimension_eq C f x hx)
 
 /-- The fundamental cycle of the closure of a point vanishes at every other point. -/
 theorem pointClosureCycle_apply_of_ne {x y : X} (hy : y ≠ x) :
-    (pointClosureCycle C f n x).val y = 0 :=
+    (pointClosureCycle C f n x).1 y = 0 :=
   cycleAssociatedToClosedSubscheme_integralComponentAt_of_ne C f n x hy
 
 end PointCycle
@@ -85,7 +85,7 @@ variable (C : ChowSituation.{u}) {X Y : Scheme.{u}} (f : X ⟶ C.S) [LocallyOfFi
 
 /-- The term of an exterior product vanishes at a pair whose first entry carries no coefficient. -/
 theorem exteriorProductDedekindTerm_eq_zero_of_left (α : CycleGroup C f n)
-    (β : CycleGroup C g m) (w : (pullback f g : Scheme.{u})) (p : X × Y) (hp : α.val p.1 = 0) :
+    (β : CycleGroup C g m) (w : (pullback f g : Scheme.{u})) (p : X × Y) (hp : α.1 p.1 = 0) :
     exteriorProductDedekindTerm C f g n m α β w p = 0 := by
   classical
   unfold exteriorProductDedekindTerm
@@ -94,7 +94,7 @@ theorem exteriorProductDedekindTerm_eq_zero_of_left (α : CycleGroup C f n)
 /-- The term of an exterior product vanishes at a pair whose second entry carries no
 coefficient. -/
 theorem exteriorProductDedekindTerm_eq_zero_of_right (α : CycleGroup C f n)
-    (β : CycleGroup C g m) (w : (pullback f g : Scheme.{u})) (p : X × Y) (hp : β.val p.2 = 0) :
+    (β : CycleGroup C g m) (w : (pullback f g : Scheme.{u})) (p : X × Y) (hp : β.1 p.2 = 0) :
     exteriorProductDedekindTerm C f g n m α β w p = 0 := by
   classical
   unfold exteriorProductDedekindTerm
@@ -104,7 +104,7 @@ theorem exteriorProductDedekindTerm_eq_zero_of_right (α : CycleGroup C f n)
 whose first entry is `x`. -/
 theorem exteriorProductDedekindCycles_pointClosureCycle_left_apply (x : X)
     (β : CycleGroup C g m) (w : (pullback f g : Scheme.{u})) :
-    (exteriorProductDedekindCycles C f g n m (pointClosureCycle C f n x) β).val w =
+    (exteriorProductDedekindCycles C f g n m (pointClosureCycle C f n x) β).1 w =
       ∑ᶠ t : Y, exteriorProductDedekindTerm C f g n m (pointClosureCycle C f n x) β w (x, t) := by
   rw [exteriorProductDedekindCycles_apply,
     finsum_curry _ (exteriorProductDedekindTerm_support_finite C f g n m _ β w)]
@@ -116,7 +116,7 @@ theorem exteriorProductDedekindCycles_pointClosureCycle_left_apply (x : X)
 whose second entry is `y`. -/
 theorem exteriorProductDedekindCycles_pointClosureCycle_right_apply (α : CycleGroup C f n)
     (y : Y) (w : (pullback f g : Scheme.{u})) :
-    (exteriorProductDedekindCycles C f g n m α (pointClosureCycle C g m y)).val w =
+    (exteriorProductDedekindCycles C f g n m α (pointClosureCycle C g m y)).1 w =
       ∑ᶠ s : X, exteriorProductDedekindTerm C f g n m α (pointClosureCycle C g m y) w (s, y) := by
   rw [exteriorProductDedekindCycles_apply,
     finsum_curry _ (exteriorProductDedekindTerm_support_finite C f g n m α _ w)]
@@ -141,10 +141,10 @@ theorem mem_closure_singleton_map {T T' : Type*} [TopologicalSpace T] [Topologic
 /-- **Locality in the first variable.** If `α` vanishes at every point whose closure contains
 `a`, then `α × β` vanishes at every point `w` whose first projection has `a` in its closure. -/
 theorem exteriorProductDedekindCycles_apply_eq_zero_of_left (α : CycleGroup C f n)
-    (β : CycleGroup C g m) (a : X) (hα : ∀ x : X, a ∈ closure ({x} : Set X) → α.val x = 0)
+    (β : CycleGroup C g m) (a : X) (hα : ∀ x : X, a ∈ closure ({x} : Set X) → α.1 x = 0)
     (w : (pullback f g : Scheme.{u}))
     (hw : a ∈ closure ({(pullback.fst f g).base w} : Set X)) :
-    (exteriorProductDedekindCycles C f g n m α β).val w = 0 := by
+    (exteriorProductDedekindCycles C f g n m α β).1 w = 0 := by
   rw [exteriorProductDedekindCycles_apply]
   refine finsum_eq_zero_of_forall_eq_zero fun p ↦ ?_
   by_contra hp
@@ -156,10 +156,10 @@ theorem exteriorProductDedekindCycles_apply_eq_zero_of_left (α : CycleGroup C f
 /-- **Locality in the second variable.** If `β` vanishes at every point whose closure contains
 `b`, then `α × β` vanishes at every point `w` whose second projection has `b` in its closure. -/
 theorem exteriorProductDedekindCycles_apply_eq_zero_of_right (α : CycleGroup C f n)
-    (β : CycleGroup C g m) (b : Y) (hβ : ∀ y : Y, b ∈ closure ({y} : Set Y) → β.val y = 0)
+    (β : CycleGroup C g m) (b : Y) (hβ : ∀ y : Y, b ∈ closure ({y} : Set Y) → β.1 y = 0)
     (w : (pullback f g : Scheme.{u}))
     (hw : b ∈ closure ({(pullback.snd f g).base w} : Set Y)) :
-    (exteriorProductDedekindCycles C f g n m α β).val w = 0 := by
+    (exteriorProductDedekindCycles C f g n m α β).1 w = 0 := by
   rw [exteriorProductDedekindCycles_apply]
   refine finsum_eq_zero_of_forall_eq_zero fun p ↦ ?_
   by_contra hp
@@ -178,18 +178,18 @@ variable (C : ChowSituation.{u}) {X : Scheme.{u}} (f : X ⟶ C.S) [LocallyOfFini
 
 /-- Evaluation of a cycle at a point, as an additive map. -/
 def cycleEval (x : X) : CycleGroup C f n →+ ℤ where
-  toFun c := c.val x
+  toFun c := c.1 x
   map_zero' := rfl
   map_add' _ _ := rfl
 
 /-- `cycleEval C f n x` sends a cycle to its coefficient at `x`. -/
 @[simp]
-theorem cycleEval_apply (x : X) (c : CycleGroup C f n) : cycleEval C f n x c = c.val x := rfl
+theorem cycleEval_apply (x : X) (c : CycleGroup C f n) : cycleEval C f n x c = c.1 x := rfl
 
 /-- Only finitely many points carrying a coefficient of a cycle specialize to a given point. -/
 theorem finite_setOf_ne_zero_mem_closure (α : CycleGroup C f n) (a : X) :
-    {x : X | α.val x ≠ 0 ∧ a ∈ closure ({x} : Set X)}.Finite := by
-  obtain ⟨t, ht, hfin⟩ := Function.locallyFinsupp.locallyFiniteSupport α.val a
+    {x : X | α.1 x ≠ 0 ∧ a ∈ closure ({x} : Set X)}.Finite := by
+  obtain ⟨t, ht, hfin⟩ := Function.locallyFinsupp.locallyFiniteSupport α.1 a
   obtain ⟨U, hUt, hU, haU⟩ := mem_nhds_iff.1 ht
   exact hfin.subset fun x ⟨hx, hax⟩ ↦ ⟨hUt (mem_of_mem_closure_singleton_of_isOpen hax hU haU), hx⟩
 
@@ -197,8 +197,8 @@ theorem finite_setOf_ne_zero_mem_closure (α : CycleGroup C f n) (a : X) :
 only see the coefficients at points specializing to `a`, and which agree on the fundamental cycles
 of the closures of the points of delta-dimension `n` specializing to `a`, are equal. -/
 theorem addMonoidHom_ext_of_pointClosureCycle (Φ Ψ : CycleGroup C f n →+ ℤ) (a : X)
-    (hΦ : ∀ α : CycleGroup C f n, (∀ x : X, a ∈ closure ({x} : Set X) → α.val x = 0) → Φ α = 0)
-    (hΨ : ∀ α : CycleGroup C f n, (∀ x : X, a ∈ closure ({x} : Set X) → α.val x = 0) → Ψ α = 0)
+    (hΦ : ∀ α : CycleGroup C f n, (∀ x : X, a ∈ closure ({x} : Set X) → α.1 x = 0) → Φ α = 0)
+    (hΨ : ∀ α : CycleGroup C f n, (∀ x : X, a ∈ closure ({x} : Set X) → α.1 x = 0) → Ψ α = 0)
     (h : ∀ x : X, a ∈ closure ({x} : Set X) →
       relativeDimension C.dimensionFunction f x = n →
         Φ (pointClosureCycle C f n x) = Ψ (pointClosureCycle C f n x)) :
@@ -206,25 +206,25 @@ theorem addMonoidHom_ext_of_pointClosureCycle (Φ Ψ : CycleGroup C f n →+ ℤ
   classical
   refine AddMonoidHom.ext fun α ↦ ?_
   set F := (finite_setOf_ne_zero_mem_closure C f n α a).toFinset with hF
-  have hmem : ∀ x, x ∈ F ↔ α.val x ≠ 0 ∧ a ∈ closure ({x} : Set X) := fun x ↦ by
+  have hmem : ∀ x, x ∈ F ↔ α.1 x ≠ 0 ∧ a ∈ closure ({x} : Set X) := fun x ↦ by
     rw [hF, Set.Finite.mem_toFinset]; rfl
-  set αF : CycleGroup C f n := ∑ x ∈ F, α.val x • pointClosureCycle C f n x with hαF
+  set αF : CycleGroup C f n := ∑ x ∈ F, α.1 x • pointClosureCycle C f n x with hαF
   have hdim : ∀ x ∈ F, relativeDimension C.dimensionFunction f x = n := fun x hx ↦
-    (mem_cyclesOfDimension_iff_forall_point C f n α.val).1 α.property x ((hmem x).1 hx).1
-  have hval : ∀ x : X, a ∈ closure ({x} : Set X) → (α - αF).val x = 0 := by
+    (mem_cyclesOfDimension_iff_forall_point C f n α.1).1 α.2 x ((hmem x).1 hx).1
+  have hval : ∀ x : X, a ∈ closure ({x} : Set X) → (α - αF).1 x = 0 := by
     intro x hax
-    have heval : (αF).val x = ∑ x' ∈ F, α.val x' * (pointClosureCycle C f n x').val x := by
-      change cycleEval C f n x αF = _
+    have heval : (αF).1 x = ∑ x' ∈ F, α.1 x' * (pointClosureCycle C f n x').1 x := by
+      show cycleEval C f n x αF = _
       rw [hαF, map_sum]
       refine Finset.sum_congr rfl fun x' _ ↦ ?_
       rw [map_zsmul, cycleEval_apply, smul_eq_mul]
-    change α.val x - (αF).val x = 0
+    show α.1 x - (αF).1 x = 0
     rw [heval]
     by_cases hx : x ∈ F
     · rw [Finset.sum_eq_single x (fun x' _ hx' ↦ by
           rw [pointClosureCycle_apply_of_ne C f n (Ne.symm hx'), mul_zero])
         (fun h' ↦ absurd hx h'), pointClosureCycle_apply_self C f n (hdim x hx), mul_one, sub_self]
-    · have hα0 : α.val x = 0 := not_not.1 fun h0 ↦ hx ((hmem x).2 ⟨h0, hax⟩)
+    · have hα0 : α.1 x = 0 := not_not.1 fun h0 ↦ hx ((hmem x).2 ⟨h0, hax⟩)
       rw [hα0, zero_sub, neg_eq_zero]
       refine Finset.sum_eq_zero fun x' hx' ↦ ?_
       rw [pointClosureCycle_apply_of_ne C f n (fun h' ↦ hx (by rw [h']; exact hx')), mul_zero]
@@ -282,7 +282,7 @@ theorem mem_support_of_closedSubschemeCycleCoeff_ne_zero {T : Scheme.{u}} (p : T
   unfold closedSubschemeCycleCoeff at ht
   split_ifs at ht with h
   · obtain ⟨ξ, hξ⟩ := h
-    exact ⟨ξ.val, hξ.1⟩
+    exact ⟨ξ.1, hξ.1⟩
   · exact absurd rfl ht
 
 /-- A point at which the cycle coefficient of a sum of pulled back ideals is nonzero lies over the
@@ -315,7 +315,7 @@ theorem exteriorProductDedekindTerm_pointClosureCycle (x : X)
     exteriorProductDedekindTerm C f g n k (pointClosureCycle C f n x) β v (x, t) =
       open Classical in
       if DominatesBaseComponent C f x ∨ DominatesBaseComponent C g t then
-        β.val t * closedSubschemeCycleCoeff C (pullback.fst f g ≫ f)
+        β.1 t * closedSubschemeCycleCoeff C (pullback.fst f g ≫ f)
           (exteriorProductIdeal f g x t).subschemeι (n + k - 1) v
       else 0 := by
   classical
@@ -341,7 +341,7 @@ theorem finsum_exteriorProductDedekindTerm_cycleAssociatedToClosedSubscheme_of_d
         ((Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({x} : Set X))).comap
             (pullback.fst f g) ⊔ P.comap (pullback.snd f g)).subschemeι (n + k - 1) v := by
   classical
-  simp_rw [exteriorProductDedekindTerm_pointClosureCycle C f g n x hx, ite_eq_left (Or.inl hdom),
+  simp_rw [exteriorProductDedekindTerm_pointClosureCycle C f g n x hx, if_pos (Or.inl hdom),
     closedSubschemeCycleCoeff_exteriorProductIdeal]
   set I := Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({x} : Set X)) with hI
   obtain ⟨hflat, r, hrel, hn⟩ :=
@@ -353,10 +353,10 @@ theorem finsum_exteriorProductDedekindTerm_cycleAssociatedToClosedSubscheme_of_d
     rw [closedSubschemeCycleCoeff_product_left C f g I P r hrel k hP v hz]
     rw [finsum_eq_single _ y₀ fun t ht ↦ ?_]
     · rfl
-    · by_cases hPt : (cycleAssociatedToClosedSubscheme C g P.subschemeι k).val t = 0
+    · by_cases hPt : (cycleAssociatedToClosedSubscheme C g P.subschemeι k).1 t = 0
       · rw [hPt, zero_mul]
       have htd := (mem_cyclesOfDimension_iff_forall_point C g k _).1
-        (cycleAssociatedToClosedSubscheme C g P.subschemeι k).property t hPt
+        (cycleAssociatedToClosedSubscheme C g P.subschemeι k).2 t hPt
       have hJ := schemeDeltaDimension_integralComponentAt_of_relativeDimension_eq C g t htd
       rw [closedSubschemeCycleCoeff_product_left C f g I
         (Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({t} : Set Y))) r hrel k
@@ -364,7 +364,7 @@ theorem finsum_exteriorProductDedekindTerm_cycleAssociatedToClosedSubscheme_of_d
       have h0 := cycleAssociatedToClosedSubscheme_integralComponentAt_of_ne C g k t
         (Ne.symm ht)
       change closedSubschemeCycleCoeff C g (integralComponentAt t).subschemeι k y₀ = 0 at h0
-      change _ * (closedSubschemeCycleCoeff C g (integralComponentAt t).subschemeι k y₀ * _) = 0
+      show _ * (closedSubschemeCycleCoeff C g (integralComponentAt t).subschemeι k y₀ * _) = 0
       rw [h0, zero_mul, mul_zero]
   · have hR : closedSubschemeCycleCoeff C (pullback.fst f g ≫ f)
         (I.comap (pullback.fst f g) ⊔ P.comap (pullback.snd f g)).subschemeι ((r : ℤ) + k) v =
@@ -440,7 +440,7 @@ theorem schemeDeltaDimension_comap_le_of_isEffectiveCartierDivisor {T : Scheme.{
   rw [ht'] at hle
   have hne : relativeDimension C.dimensionFunction p t ≠ k + 1 := fun h ↦
     not_mem_support_of_top_dimension_of_effectiveCartier C p k Z D hZ hDZ t htZ h htD
-  change relativeDimension C.dimensionFunction p t ≤ k
+  show relativeDimension C.dimensionFunction p t ≤ k
   omega
 
 /-- **The sum over the second factor at a point over a closed point.** Let `x` be a point of
@@ -468,15 +468,15 @@ theorem finsum_exteriorProductDedekindTerm_cycleAssociatedToClosedSubscheme_of_n
   set I := Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({x} : Set X)) with hI
   set K := dedekindPointFibre f g x with hK
   set A := I.comap (pullback.fst f g) ⊔ P.comap (pullback.snd f g) with hA
-  have hx1 : (pointClosureCycle C f n x).val x ≠ 0 := by
+  have hx1 : (pointClosureCycle C f n x).1 x ≠ 0 := by
     rw [pointClosureCycle_apply_self C f n hx]
     exact one_ne_zero
   obtain ⟨w, hwlft, hwflat, r, hw, hwrel, hrn⟩ :=
     exists_flat_dedekindPointFibre_fibre C f g n hC x hnd L σ hσ _ hx1 _ hDY
   have hdeg : k - 1 + (r : ℤ) = n + k - 1 := by rw [hrn]; ring
   have hk : k - 1 + 1 = k := by ring
-  have hβ' : (cycleAssociatedToClosedSubscheme C g P.subschemeι (k - 1 + 1)).val =
-      (cycleAssociatedToClosedSubscheme C g P.subschemeι k).val := by
+  have hβ' : (cycleAssociatedToClosedSubscheme C g P.subschemeι (k - 1 + 1)).1 =
+      (cycleAssociatedToClosedSubscheme C g P.subschemeι k).1 := by
     rw [hk]
   have hbase : w ≫ (D.subschemeι ≫ g) = K.subschemeι ≫ (pullback.fst f g ≫ f) := by
     rw [← Category.assoc, hw, Category.assoc, ← pullback.condition]
@@ -504,7 +504,7 @@ theorem finsum_exteriorProductDedekindTerm_cycleAssociatedToClosedSubscheme_of_n
   · obtain ⟨v', rfl⟩ := hv
     rw [properPushforward_apply_image_of_isClosedImmersion, val_cycleGroup_cast,
       flatPullback_apply, pointClosureCycle_apply_self C f n hx, one_smul, hgys]
-    change closedSubschemeCycleCoeff C (D.subschemeι ≫ g) (P.comap D.subschemeι).subschemeι
+    show closedSubschemeCycleCoeff C (D.subschemeι ≫ g) (P.comap D.subschemeι).subschemeι
       (k - 1) (w.base v') * _ = _
     rw [← closedSubschemeCycleCoeff_comap C (K.subschemeι ≫ (pullback.fst f g ≫ f))
       (D.subschemeι ≫ g) w hbase r hwrel (P.comap D.subschemeι) (k - 1) hJ v', hdeg,
@@ -677,12 +677,12 @@ theorem exteriorProductDedekindCycles_pointClosureCycle_left_eq_zero (hC : IsDed
   obtain ⟨hflat, r, hr, hrx⟩ := exists_relativeDimension_dedekindPointFibre C f g hC x hdom
   rw [hC.2.1 _ hcl, zero_add, hx] at hrx
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun v ↦ ?_)
-  change (exteriorProductDedekindCycles C f g n k (pointClosureCycle C f n x) β).val v = 0
+  show (exteriorProductDedekindCycles C f g n k (pointClosureCycle C f n x) β).1 v = 0
   rw [exteriorProductDedekindCycles_pointClosureCycle_left_apply]
   by_cases hv : v ∈ Set.range (dedekindPointFibre f g x).subschemeι.base
   · obtain ⟨w, rfl⟩ := hv
     rw [finsum_exteriorProductDedekindTerm_of_flat C f g n k _ β x hdom r hr w,
-      ite_eq_right (by omega)]
+      if_neg (by omega)]
   · exact finsum_eq_zero_of_forall_eq_zero fun t ↦
       exteriorProductDedekindTerm_eq_zero_of_notMem_range C f g n k _ β x t hv
 
@@ -694,7 +694,7 @@ theorem exteriorProductDedekindCycles_pointClosureCycle_right_eq_zero (hC : IsDe
     (α : CycleGroup C f k) :
     exteriorProductDedekindCycles C f g k m α (pointClosureCycle C g m y) = 0 := by
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun u ↦ ?_)
-  change (exteriorProductDedekindCycles C f g k m α (pointClosureCycle C g m y)).val u = 0
+  show (exteriorProductDedekindCycles C f g k m α (pointClosureCycle C g m y)).1 u = 0
   rw [← pullbackSymmetry_inv_hom_apply C f g u, exteriorProductDedekindCycles_pullbackSymmetry,
     exteriorProductDedekindCycles_pointClosureCycle_left_eq_zero C g f m hC y hy hdom hcl α]
   rfl
@@ -712,8 +712,8 @@ theorem exteriorProductDedekindCycles_pointClosureCycle_pointClosureCycle (x : X
       else 0 := by
   classical
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun w ↦ ?_)
-  change (exteriorProductDedekindCycles C f g n m _ _).val w = (if _ then _ else _ :
-    CycleGroup C (pullback.fst f g ≫ f) (n + m - 1)).val w
+  show (exteriorProductDedekindCycles C f g n m _ _).1 w = (if _ then _ else _ :
+    CycleGroup C (pullback.fst f g ≫ f) (n + m - 1)).1 w
   rw [exteriorProductDedekindCycles_pointClosureCycle_left_apply,
     finsum_eq_single _ y fun t ht ↦ exteriorProductDedekindTerm_eq_zero_of_right C f g n m _ _ w
       (x, t) (pointClosureCycle_apply_of_ne C g m ht),
@@ -734,7 +734,7 @@ theorem exteriorProductDedekindCycles_pointClosureCycle_closedSubscheme_apply
       (¬ DominatesBaseComponent C f x ∧ Flat (P.subschemeι ≫ g)))
     (v : (pullback f g : Scheme.{u})) :
     (exteriorProductDedekindCycles C f g n k (pointClosureCycle C f n x)
-        (cycleAssociatedToClosedSubscheme C g P.subschemeι k)).val v =
+        (cycleAssociatedToClosedSubscheme C g P.subschemeι k)).1 v =
       closedSubschemeCycleCoeff C (pullback.fst f g ≫ f)
         ((Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({x} : Set X))).comap
             (pullback.fst f g) ⊔ P.comap (pullback.snd f g)).subschemeι (n + k - 1) v := by
@@ -767,7 +767,7 @@ theorem exteriorProductDedekindCycles_closedSubscheme_pointClosureCycle_apply
       (¬ DominatesBaseComponent C g y ∧ Flat (P.subschemeι ≫ f)))
     (u : (pullback f g : Scheme.{u})) :
     (exteriorProductDedekindCycles C f g k m (cycleAssociatedToClosedSubscheme C f P.subschemeι k)
-        (pointClosureCycle C g m y)).val u =
+        (pointClosureCycle C g m y)).1 u =
       closedSubschemeCycleCoeff C (pullback.fst f g ≫ f)
         (P.comap (pullback.fst f g) ⊔ (Scheme.IdealSheafData.vanishingIdeal
           (Closeds.closure ({y} : Set Y))).comap (pullback.snd f g)).subschemeι
@@ -788,20 +788,20 @@ theorem exteriorProductDedekindCycles_closedSubscheme_pointClosureCycle_apply
 non-dominating entries. -/
 theorem exteriorProductDedekindCycles_apply_eq_zero_of_not_dominates (α : CycleGroup C f n)
     (β : CycleGroup C g m)
-    (h : ∀ (s : X) (t : Y), α.val s ≠ 0 → β.val t ≠ 0 →
+    (h : ∀ (s : X) (t : Y), α.1 s ≠ 0 → β.1 t ≠ 0 →
       ¬ DominatesBaseComponent C f s ∧ ¬ DominatesBaseComponent C g t)
     (w : (pullback f g : Scheme.{u})) :
-    (exteriorProductDedekindCycles C f g n m α β).val w = 0 := by
+    (exteriorProductDedekindCycles C f g n m α β).1 w = 0 := by
   classical
   rw [exteriorProductDedekindCycles_apply]
   refine finsum_eq_zero_of_forall_eq_zero fun p ↦ ?_
-  by_cases hs : α.val p.1 = 0
+  by_cases hs : α.1 p.1 = 0
   · exact exteriorProductDedekindTerm_eq_zero_of_left C f g n m α β w p hs
-  by_cases ht : β.val p.2 = 0
+  by_cases ht : β.1 p.2 = 0
   · exact exteriorProductDedekindTerm_eq_zero_of_right C f g n m α β w p ht
   obtain ⟨h1, h2⟩ := h p.1 p.2 hs ht
   unfold exteriorProductDedekindTerm
-  rw [ite_eq_right (by tauto)]
+  rw [if_neg (by tauto)]
 
 /-- The points carrying a coefficient of the cycle of a product of two point closures one of which
 does not dominate a component of the base do not dominate a component either. -/
@@ -809,7 +809,7 @@ theorem not_dominates_of_cycleAssociatedToClosedSubscheme_exteriorProductIdeal_n
     (y : Y) (h : ¬ DominatesBaseComponent C f x ∨ ¬ DominatesBaseComponent C g y) (d : ℤ)
     (w : (pullback f g : Scheme.{u}))
     (hw : (cycleAssociatedToClosedSubscheme C (pullback.fst f g ≫ f)
-      (exteriorProductIdeal f g x y).subschemeι d).val w ≠ 0) :
+      (exteriorProductIdeal f g x y).subschemeι d).1 w ≠ 0) :
     ¬ DominatesBaseComponent C (pullback.fst f g ≫ f) w := by
   intro hd
   have hmem := mem_support_of_closedSubschemeCycleCoeff_ne_zero C (pullback.fst f g ≫ f) _ d w hw
@@ -856,11 +856,11 @@ theorem exteriorProductDedekindCycles_pointClosureCycle_assoc_left_apply
     (u : (pullback (pullback.fst f g ≫ f) h : Scheme.{u})) :
     (exteriorProductDedekindCycles C (pullback.fst f g ≫ f) h (n + m - 1) l
         (exteriorProductDedekindCycles C f g n m (pointClosureCycle C f n x)
-          (pointClosureCycle C g m y)) (pointClosureCycle C h l z)).val u =
+          (pointClosureCycle C g m y)) (pointClosureCycle C h l z)).1 u =
       tripleProductWeightLeft C f g h (n + m + l - 2) x y z u := by
   classical
   rw [exteriorProductDedekindCycles_pointClosureCycle_pointClosureCycle C f g n m x y hx hy,
-    ite_eq_left hxy]
+    if_pos hxy]
   have hP := schemeDeltaDimension_exteriorProductIdeal_le C f g n m hC x y hx hy (by tauto)
   have hcond := dominates_not_closed_or_flat_exteriorProductIdeal C f hC g h z x y hbz hxyz
   rw [exteriorProductDedekindCycles_closedSubscheme_pointClosureCycle_apply C
@@ -885,11 +885,11 @@ theorem exteriorProductDedekindCycles_pointClosureCycle_assoc_right_apply
     (exteriorProductDedekindCycles C f (pullback.fst g h ≫ g) n (m + l - 1)
         (pointClosureCycle C f n x)
         (exteriorProductDedekindCycles C g h m l (pointClosureCycle C g m y)
-          (pointClosureCycle C h l z))).val v =
+          (pointClosureCycle C h l z))).1 v =
       tripleProductWeightRight C f g h (n + m + l - 2) x y z v := by
   classical
   rw [exteriorProductDedekindCycles_pointClosureCycle_pointClosureCycle C g h m l y z hy hz,
-    ite_eq_left hyz]
+    if_pos hyz]
   have hP := schemeDeltaDimension_exteriorProductIdeal_le C g h m l hC y z hy hz (by tauto)
   have hcond := dominates_not_closed_or_flat_exteriorProductIdeal C g hC h f x y z hbx hxyz
   rw [exteriorProductDedekindCycles_pointClosureCycle_closedSubscheme_apply C f
@@ -908,7 +908,7 @@ theorem exteriorProductDedekindCycles_pointClosureCycle_assoc_left_eq_zero (x : 
     (u : (pullback (pullback.fst f g ≫ f) h : Scheme.{u})) :
     (exteriorProductDedekindCycles C (pullback.fst f g ≫ f) h (n + m - 1) l
         (exteriorProductDedekindCycles C f g n m (pointClosureCycle C f n x)
-          (pointClosureCycle C g m y)) (pointClosureCycle C h l z)).val u = 0 := by
+          (pointClosureCycle C g m y)) (pointClosureCycle C h l z)).1 u = 0 := by
   classical
   rw [exteriorProductDedekindCycles_pointClosureCycle_pointClosureCycle C f g n m x y hx hy]
   split_ifs with hg
@@ -934,7 +934,7 @@ theorem exteriorProductDedekindCycles_pointClosureCycle_assoc_right_eq_zero (x :
     (exteriorProductDedekindCycles C f (pullback.fst g h ≫ g) n (m + l - 1)
         (pointClosureCycle C f n x)
         (exteriorProductDedekindCycles C g h m l (pointClosureCycle C g m y)
-          (pointClosureCycle C h l z))).val v = 0 := by
+          (pointClosureCycle C h l z))).1 v = 0 := by
   classical
   rw [exteriorProductDedekindCycles_pointClosureCycle_pointClosureCycle C g h m l y z hy hz]
   split_ifs with hg
@@ -956,12 +956,12 @@ theorem exteriorProductDedekindCycles_pointClosureCycle_assoc (hC : IsDedekindCh
     (v : (pullback f (pullback.fst g h ≫ g) : Scheme.{u})) :
     (exteriorProductDedekindCycles C (pullback.fst f g ≫ f) h (n + m - 1) l
         (exteriorProductDedekindCycles C f g n m (pointClosureCycle C f n x)
-          (pointClosureCycle C g m y)) (pointClosureCycle C h l z)).val
+          (pointClosureCycle C g m y)) (pointClosureCycle C h l z)).1
         ((tripleFibreProductAssoc f g h).inv.base v) =
       (exteriorProductDedekindCycles C f (pullback.fst g h ≫ g) n (m + l - 1)
         (pointClosureCycle C f n x)
         (exteriorProductDedekindCycles C g h m l (pointClosureCycle C g m y)
-          (pointClosureCycle C h l z))).val v := by
+          (pointClosureCycle C h l z))).1 v := by
   classical
   by_cases hbx : DominatesBaseComponent C f x ∧ IsClosed ({f.base x} : Set C.S)
   · rw [exteriorProductDedekindCycles_pointClosureCycle_left_eq_zero C f g n hC x hx hbx.1 hbx.2,
@@ -986,12 +986,12 @@ theorem exteriorProductDedekindCycles_pointClosureCycle_assoc (hC : IsDedekindCh
         (DominatesBaseComponent C g y ∧ DominatesBaseComponent C h z)),
       (exteriorProductDedekindCycles C (pullback.fst f g ≫ f) h (n + m - 1) l
           (exteriorProductDedekindCycles C f g n m (pointClosureCycle C f n x)
-            (pointClosureCycle C g m y)) (pointClosureCycle C h l z)).val
+            (pointClosureCycle C g m y)) (pointClosureCycle C h l z)).1
           ((tripleFibreProductAssoc f g h).inv.base v) =
         (exteriorProductDedekindCycles C f (pullback.fst g h ≫ g) n (m + l - 1)
           (pointClosureCycle C f n x)
           (exteriorProductDedekindCycles C g h m l (pointClosureCycle C g m y)
-            (pointClosureCycle C h l z))).val v := by
+            (pointClosureCycle C h l z))).1 v := by
     intro hxy hxyz hyz hxyz'
     rw [exteriorProductDedekindCycles_pointClosureCycle_assoc_left_apply C f g h n m l hC x y z
         hx hy hz hxy hxyz hbx hby hbz,
@@ -1006,12 +1006,12 @@ theorem exteriorProductDedekindCycles_pointClosureCycle_assoc (hC : IsDedekindCh
           (¬ DominatesBaseComponent C g y ∨ ¬ DominatesBaseComponent C h z))),
       (exteriorProductDedekindCycles C (pullback.fst f g ≫ f) h (n + m - 1) l
           (exteriorProductDedekindCycles C f g n m (pointClosureCycle C f n x)
-            (pointClosureCycle C g m y)) (pointClosureCycle C h l z)).val
+            (pointClosureCycle C g m y)) (pointClosureCycle C h l z)).1
           ((tripleFibreProductAssoc f g h).inv.base v) =
         (exteriorProductDedekindCycles C f (pullback.fst g h ≫ g) n (m + l - 1)
           (pointClosureCycle C f n x)
           (exteriorProductDedekindCycles C g h m l (pointClosureCycle C g m y)
-            (pointClosureCycle C h l z))).val v := by
+            (pointClosureCycle C h l z))).1 v := by
     intro h0 h0'
     rw [exteriorProductDedekindCycles_pointClosureCycle_assoc_left_eq_zero C f g h n m l x y z
         hx hy h0,
@@ -1043,8 +1043,8 @@ theorem properPushforward_tripleFibreProductAssoc_apply {d : ℤ}
     (v : (pullback f (pullback.fst g h ≫ g) : Scheme.{u})) :
     (properPushforward C (pullback.fst (pullback.fst f g ≫ f) h ≫ (pullback.fst f g ≫ f))
         (pullback.fst f (pullback.fst g h ≫ g) ≫ f) (tripleFibreProductAssoc f g h).hom
-        (tripleFibreProductAssoc_hom_structureMorphism f g h) d c).val v =
-      c.val ((tripleFibreProductAssoc f g h).inv.base v) := by
+        (tripleFibreProductAssoc_hom_structureMorphism f g h) d c).1 v =
+      c.1 ((tripleFibreProductAssoc f g h).inv.base v) := by
   conv_lhs => rw [← tripleProductAssoc_hom_base_inv_base f g h v]
   exact properPushforward_apply_image_of_isClosedImmersion C _ _ _ _ _ c _
 
@@ -1055,7 +1055,7 @@ theorem isExteriorProductDedekindAssociative (hC : IsDedekindChowBase C) :
     IsExteriorProductDedekindAssociative C f g h n m l := by
   intro α β γ
   refine Function.locallyFinsuppWithin.ext fun v ↦ ?_
-  change (properPushforward C _ _ _ _ _ _).val v = _
+  show (properPushforward C _ _ _ _ _ _).1 v = _
   rw [properPushforward_tripleFibreProductAssoc_apply]
   set u := (tripleFibreProductAssoc f g h).inv.base v with hu
   set x₀ := (pullback.fst f (pullback.fst g h ≫ g)).base v with hx₀
@@ -1074,30 +1074,30 @@ theorem isExteriorProductDedekindAssociative (hC : IsDedekindChowBase C) :
       relativeDimension C.dimensionFunction h z = l →
       (exteriorProductDedekindCycles C (pullback.fst f g ≫ f) h (n + m - 1) l
           (exteriorProductDedekindCycles C f g n m (pointClosureCycle C f n x)
-            (pointClosureCycle C g m y)) (pointClosureCycle C h l z)).val u =
+            (pointClosureCycle C g m y)) (pointClosureCycle C h l z)).1 u =
         (exteriorProductDedekindCycles C f (pullback.fst g h ≫ g) n (m + l - 1)
           (pointClosureCycle C f n x)
           (exteriorProductDedekindCycles C g h m l (pointClosureCycle C g m y)
-            (pointClosureCycle C h l z))).val v :=
+            (pointClosureCycle C h l z))).1 v :=
     fun x y z hx hy hz ↦
       exteriorProductDedekindCycles_pointClosureCycle_assoc C f g h n m l hC x y z hx hy hz v
   have H2 : ∀ (y : Y) (z : Z), relativeDimension C.dimensionFunction g y = m →
       relativeDimension C.dimensionFunction h z = l → ∀ α' : CycleGroup C f n,
       (exteriorProductDedekindCycles C (pullback.fst f g ≫ f) h (n + m - 1) l
           (exteriorProductDedekindCycles C f g n m α' (pointClosureCycle C g m y))
-          (pointClosureCycle C h l z)).val u =
+          (pointClosureCycle C h l z)).1 u =
         (exteriorProductDedekindCycles C f (pullback.fst g h ≫ g) n (m + l - 1) α'
           (exteriorProductDedekindCycles C g h m l (pointClosureCycle C g m y)
-            (pointClosureCycle C h l z))).val v := by
+            (pointClosureCycle C h l z))).1 v := by
     intro y z hy hz
     have key := addMonoidHom_ext_of_pointClosureCycle C f n
       (AddMonoidHom.mk' (fun α' ↦ (exteriorProductDedekindCycles C (pullback.fst f g ≫ f) h
           (n + m - 1) l (exteriorProductDedekindCycles C f g n m α' (pointClosureCycle C g m y))
-          (pointClosureCycle C h l z)).val u)
+          (pointClosureCycle C h l z)).1 u)
         (fun a b ↦ by simp only [map_add, AddMonoidHom.add_apply]; rfl))
       (AddMonoidHom.mk' (fun α' ↦ (exteriorProductDedekindCycles C f (pullback.fst g h ≫ g) n
           (m + l - 1) α' (exteriorProductDedekindCycles C g h m l (pointClosureCycle C g m y)
-            (pointClosureCycle C h l z))).val v)
+            (pointClosureCycle C h l z))).1 v)
         (fun a b ↦ by simp only [map_add, AddMonoidHom.add_apply]; rfl))
       x₀
       (fun α' hα' ↦ exteriorProductDedekindCycles_apply_eq_zero_of_left C _ h _ l _ _ a₀
@@ -1110,18 +1110,18 @@ theorem isExteriorProductDedekindAssociative (hC : IsDedekindChowBase C) :
   have H3 : ∀ z : Z, relativeDimension C.dimensionFunction h z = l →
       ∀ (α' : CycleGroup C f n) (β' : CycleGroup C g m),
       (exteriorProductDedekindCycles C (pullback.fst f g ≫ f) h (n + m - 1) l
-          (exteriorProductDedekindCycles C f g n m α' β') (pointClosureCycle C h l z)).val u =
+          (exteriorProductDedekindCycles C f g n m α' β') (pointClosureCycle C h l z)).1 u =
         (exteriorProductDedekindCycles C f (pullback.fst g h ≫ g) n (m + l - 1) α'
-          (exteriorProductDedekindCycles C g h m l β' (pointClosureCycle C h l z))).val v := by
+          (exteriorProductDedekindCycles C g h m l β' (pointClosureCycle C h l z))).1 v := by
     intro z hz α'
     have key := addMonoidHom_ext_of_pointClosureCycle C g m
       (AddMonoidHom.mk' (fun β' ↦ (exteriorProductDedekindCycles C (pullback.fst f g ≫ f) h
           (n + m - 1) l (exteriorProductDedekindCycles C f g n m α' β')
-          (pointClosureCycle C h l z)).val u)
+          (pointClosureCycle C h l z)).1 u)
         (fun a b ↦ by simp only [map_add, AddMonoidHom.add_apply]; rfl))
       (AddMonoidHom.mk' (fun β' ↦ (exteriorProductDedekindCycles C f (pullback.fst g h ≫ g) n
           (m + l - 1) α' (exteriorProductDedekindCycles C g h m l β'
-            (pointClosureCycle C h l z))).val v)
+            (pointClosureCycle C h l z))).1 v)
         (fun a b ↦ by simp only [map_add, AddMonoidHom.add_apply]; rfl))
       y₀
       (fun β' hβ' ↦ exteriorProductDedekindCycles_apply_eq_zero_of_left C _ h _ l _ _ a₀
@@ -1134,10 +1134,10 @@ theorem isExteriorProductDedekindAssociative (hC : IsDedekindChowBase C) :
     exact DFunLike.congr_fun key
   have key := addMonoidHom_ext_of_pointClosureCycle C h l
     (AddMonoidHom.mk' (fun γ' ↦ (exteriorProductDedekindCycles C (pullback.fst f g ≫ f) h
-        (n + m - 1) l (exteriorProductDedekindCycles C f g n m α β) γ').val u)
+        (n + m - 1) l (exteriorProductDedekindCycles C f g n m α β) γ').1 u)
       (fun a b ↦ by simp only [map_add]; rfl))
     (AddMonoidHom.mk' (fun γ' ↦ (exteriorProductDedekindCycles C f (pullback.fst g h ≫ g) n
-        (m + l - 1) α (exteriorProductDedekindCycles C g h m l β γ')).val v)
+        (m + l - 1) α (exteriorProductDedekindCycles C g h m l β γ')).1 v)
       (fun a b ↦ by simp only [map_add]; rfl))
     z₀
     (fun γ' hγ' ↦ exteriorProductDedekindCycles_apply_eq_zero_of_right C _ h _ l _ γ' z₀ hγ' u

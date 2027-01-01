@@ -112,40 +112,25 @@ theorem resP_obj_val (M : SheafOfModules.{u} (structureSheafRing X)) :
 
 /-! ### Restriction of the sheafification unit -/
 
-/-- The unit of the sealed sheafification of presheaves of modules, with the plain forgetful
-functor as right adjoint, is locally bijective. -/
-theorem W_sheafificationForgetAdjunction_unit_app {C : Type u} [Category.{u} C]
-    {J : GrothendieckTopology C} [HasWeakSheafify J AddCommGrpCat.{u}]
-    [J.WEqualsLocallyBijective AddCommGrpCat.{u}] (R : Sheaf J CommRingCat.{u})
-    (P : PresheafOfModules.{u} (Tensor.ringSheaf R).obj) :
-    J.W ((PresheafOfModules.toPresheaf (Tensor.ringSheaf R).obj).map
-      ((Tensor.sheafificationForgetAdjunction R).unit.app P)) := by
-  rw [Tensor.sheafificationForgetAdjunction_unit_app, Functor.map_comp]
-  exact J.W.comp_mem _ _ ((J.W_iff_isLocallyBijective _).2 ⟨inferInstance, inferInstance⟩)
-    (J.W.of_isIso _)
-
-/-- The restriction to the slice site at `U` of the unit of the sealed sheafification
-adjunction `Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction`. -/
+/-- The restriction to the slice site at `U` of the unit of the sheafification adjunction. -/
 noncomputable def gammaU (P : PresheafOfModules.{u} (O X)) :
-    (resP (X := X) U).obj P ⟶
-      (ov U ((Tensor.sheafification ⟨X.presheaf, X.IsSheaf⟩).obj P)).val :=
-  (resP (X := X) U).map
-    ((Tensor.sheafificationForgetAdjunction ⟨X.presheaf, X.IsSheaf⟩).unit.app P)
+    (resP (X := X) U).obj P ⟶ (ov U ((TensorStalkRingedSpace.sheafifyFunctor X).obj P)).val :=
+  (resP (X := X) U).map (TensorStalkRingedSpace.sheafifyUnit X P)
 
 /-- The restricted sheafification unit is locally bijective. -/
 theorem w_gammaU (P : PresheafOfModules.{u} (O X)) :
     ((JX X).over U).W
       ((PresheafOfModules.toPresheaf ((RU (X := X) U).obj)).map (gammaU (X := X) U P)) := by
-  have h := W_sheafificationForgetAdjunction_unit_app ⟨X.presheaf, X.IsSheaf⟩ P
+  have h : (JX X).W
+      ((PresheafOfModules.toPresheaf (O X)).map (TensorStalkRingedSpace.sheafifyUnit X P)) :=
+    (JX X).W_toSheafify P.presheaf
   have := h.isLocallyInjective
   have := h.isLocallySurjective
   exact (((JX X).over U).W_iff_isLocallyBijective _).2
     ⟨Presheaf.isLocallyInjective_whisker ((JX X).over U) (JX X) (Over.forget U)
-      ((PresheafOfModules.toPresheaf (Tensor.ringSheaf ⟨X.presheaf, X.IsSheaf⟩).obj).map
-        ((Tensor.sheafificationForgetAdjunction ⟨X.presheaf, X.IsSheaf⟩).unit.app P)),
+      ((PresheafOfModules.toPresheaf (O X)).map (TensorStalkRingedSpace.sheafifyUnit X P)),
       Presheaf.isLocallySurjective_whisker ((JX X).over U) (JX X) (Over.forget U)
-      ((PresheafOfModules.toPresheaf (Tensor.ringSheaf ⟨X.presheaf, X.IsSheaf⟩).obj).map
-        ((Tensor.sheafificationForgetAdjunction ⟨X.presheaf, X.IsSheaf⟩).unit.app P))⟩
+      ((PresheafOfModules.toPresheaf (O X)).map (TensorStalkRingedSpace.sheafifyUnit X P))⟩
 
 /-! ### The comparison morphism -/
 
@@ -196,42 +181,79 @@ theorem isIso_of_W {C : Type u} [Category.{u} C] {J : GrothendieckTopology C}
   (isIso_iff_of_reflects_iso e (SheafOfModules.toSheaf R)).mp
     ((J.W_sheafToPresheaf_map_iff_isIso _).1 he)
 
-/-- The morphism out of the sealed sheafification of `P` adjoint to a locally bijective morphism
-`δ : P ⟶ A.val` is an isomorphism. -/
-theorem isIso_sheafificationForgetAdjunction_homEquiv_symm {C : Type u} [Category.{u} C]
-    {J : GrothendieckTopology C} [HasWeakSheafify J AddCommGrpCat.{u}]
-    [J.WEqualsLocallyBijective AddCommGrpCat.{u}] (R : Sheaf J CommRingCat.{u})
-    {P : PresheafOfModules.{u} (Tensor.ringSheaf R).obj}
-    {A : SheafOfModules.{u} (Tensor.ringSheaf R)} (δ : P ⟶ (SheafOfModules.forget _).obj A)
-    (hδ : J.W ((PresheafOfModules.toPresheaf (Tensor.ringSheaf R).obj).map δ)) :
-    IsIso (((Tensor.sheafificationForgetAdjunction R).homEquiv P A).symm δ) := by
-  rw [← Equiv.apply_symm_apply ((Tensor.sheafificationForgetAdjunction R).homEquiv P A) δ,
-    Adjunction.homEquiv_unit, Functor.map_comp] at hδ
-  exact isIso_of_W _
-    (J.W.of_precomp _ _ (W_sheafificationForgetAdjunction_unit_app R P) hδ)
-
-/-- The structure sheaf of commutative rings on the slice site at `U`; its sheaf of rings is
-`RU U`. -/
-noncomputable abbrev OUSheaf : Sheaf ((JX X).over U) CommRingCat.{u} :=
-  ⟨OU (X := X) U, Presheaf.isSheaf_of_isSheaf_comp _ (OU (X := X) U) (forget₂ CommRingCat RingCat)
-    (hOU U)⟩
-
 /-- The canonical morphism from the tensor product, formed on the slice site at `U`, of the
 restrictions of `M` and `N`, to the restriction of `M ⊗ N`. It is the morphism adjoint to
-`deltaU` under the sealed sheafification adjunction. -/
+`deltaU`. -/
 noncomputable def tensorOverHom (M N : SheafOfModules.{u} (structureSheafRing X)) :
     (((Stacks.SheafOfModules.Tensor.sheafTensor ⟨(OU (X := X) U), Presheaf.isSheaf_of_isSheaf_comp _
         ((OU (X := X) U)) (forget₂ CommRingCat RingCat) ((hOU U))⟩).obj ((ov U M))).obj ((ov U N)))
       ⟶
       ov U ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨(X).presheaf, (X).IsSheaf⟩).obj (M)).obj
           (N))) :=
-  ((Tensor.sheafificationForgetAdjunction (OUSheaf (X := X) U)).homEquiv _ _).symm
-    (deltaU (X := X) U M N)
+  ((Stacks.SheafOfModules.TensorSheafification.sheafifyAdjunction (OU (X := X) U) (hOU U)).homEquiv
+    ((PresheafOfModules.tensorObj (O := (OU (X := X) U)) ((ov U M).val) ((ov U
+      N).val)))
+    (ov (X := X) U ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨(X).presheaf, (X).IsSheaf⟩).obj
+        (M)).obj (N))))).symm (deltaU (X := X) U M N)
+
+/-- The sheafification unit followed by `tensorOverHom U M N` is `deltaU U M N`. -/
+theorem toSheafify_comp_tensorOverHom (M N : SheafOfModules.{u} (structureSheafRing X)) :
+    Stacks.SheafOfModules.TensorSheafification.toSheafify (OU (X := X) U) (hOU U)
+        ((PresheafOfModules.tensorObj (O := (OU (X := X) U)) ((ov U M).val) ((ov
+          U N).val))) ≫
+      (SheafOfModules.forget (RU (X := X) U) ⋙
+        PresheafOfModules.restrictScalars (𝟙 (RU (X := X) U).obj)).map
+          (tensorOverHom (X := X) U M N)
+      = deltaU (X := X) U M N :=
+  ((Stacks.SheafOfModules.TensorSheafification.sheafifyAdjunction (OU (X := X) U) (hOU
+    U)).homEquiv_unit
+      (f := tensorOverHom (X := X) U M N)).symm.trans
+    (((Stacks.SheafOfModules.TensorSheafification.sheafifyAdjunction (OU (X := X) U) (hOU
+      U)).homEquiv _ _).apply_symm_apply _)
 
 /-- The canonical morphism `tensorOverHom U M N` is an isomorphism. -/
 instance isIso_tensorOverHom (M N : SheafOfModules.{u} (structureSheafRing X)) :
-    IsIso (tensorOverHom (X := X) U M N) :=
-  isIso_sheafificationForgetAdjunction_homEquiv_symm _ _ (w_deltaU (X := X) U M N)
+    IsIso (tensorOverHom (X := X) U M N) := by
+  have hval : (PresheafOfModules.toPresheaf ((RU (X := X) U).obj)).map
+        ((SheafOfModules.forget (RU (X := X) U) ⋙
+          PresheafOfModules.restrictScalars (𝟙 (RU (X := X) U).obj)).map
+            (tensorOverHom (X := X) U M N))
+      = (PresheafOfModules.toPresheaf ((RU (X := X) U).obj)).map
+          (tensorOverHom (X := X) U M N).val := rfl
+  have hsplit : (PresheafOfModules.toPresheaf ((RU (X := X) U).obj)).map
+        (Stacks.SheafOfModules.TensorSheafification.toSheafify (OU (X := X) U) (hOU U)
+          ((PresheafOfModules.tensorObj (O := (OU (X := X) U)) ((ov U M).val) ((ov U N).val)))) ≫
+      (PresheafOfModules.toPresheaf ((RU (X := X) U).obj)).map
+        (tensorOverHom (X := X) U M N).val
+      = (PresheafOfModules.toPresheaf ((RU (X := X) U).obj)).map (deltaU (X := X) U M N) :=
+    hval ▸ ((Functor.map_comp (PresheafOfModules.toPresheaf ((RU (X := X) U).obj)) _ _).symm.trans
+      (congrArg (PresheafOfModules.toPresheaf ((RU (X := X) U).obj)).map
+        (toSheafify_comp_tensorOverHom (X := X) U M N)))
+  have hηW : ((JX X).over U).W ((PresheafOfModules.toPresheaf ((RU (X := X) U).obj)).map
+      (Stacks.SheafOfModules.TensorSheafification.toSheafify (OU (X := X) U) (hOU U)
+        ((PresheafOfModules.tensorObj (O := (OU (X := X) U)) ((ov U M).val) ((ov
+          U N).val))))) := by
+    change ((JX X).over U).W (CategoryTheory.toSheafify ((JX X).over U) _)
+    exact ((JX X).over U).W_toSheafify _
+  have hηIso := (((JX X).over U).W_iff _).mp hηW
+  have hcompIso : IsIso ((presheafToSheaf ((JX X).over U) AddCommGrpCat.{u}).map
+      ((PresheafOfModules.toPresheaf ((RU (X := X) U).obj)).map
+        (Stacks.SheafOfModules.TensorSheafification.toSheafify (OU (X := X) U) (hOU U)
+          ((PresheafOfModules.tensorObj (O := (OU (X := X) U)) ((ov U M).val) ((ov U N).val))))) ≫
+      (presheafToSheaf ((JX X).over U) AddCommGrpCat.{u}).map
+        ((PresheafOfModules.toPresheaf ((RU (X := X) U).obj)).map
+          (tensorOverHom (X := X) U M N).val)) := by
+    rw [← Functor.map_comp, hsplit]
+    exact (((JX X).over U).W_iff _).mp (w_deltaU (X := X) U M N)
+  exact isIso_of_W _ ((((JX X).over U).W_iff _).2
+    (IsIso.of_isIso_comp_left
+      ((presheafToSheaf ((JX X).over U) AddCommGrpCat.{u}).map
+        ((PresheafOfModules.toPresheaf ((RU (X := X) U).obj)).map
+          (Stacks.SheafOfModules.TensorSheafification.toSheafify (OU (X := X) U) (hOU U)
+            ((PresheafOfModules.tensorObj (O := (OU (X := X) U)) ((ov U M).val) ((ov U N).val))))))
+      ((presheafToSheaf ((JX X).over U) AddCommGrpCat.{u}).map
+        ((PresheafOfModules.toPresheaf ((RU (X := X) U).obj)).map
+          (tensorOverHom (X := X) U M N).val))))
 
 /-- The restriction of `M ⊗_{O_X} N` to `U` is the tensor product, formed on the slice site at
 `U`, of the restrictions of `M` and of `N`. -/
@@ -245,17 +267,22 @@ noncomputable def tensorOverIso (M N : SheafOfModules.{u} (structureSheafRing X)
 
 /-! ### Tensoring by a locally trivial sheaf of modules -/
 
-/-- Tensoring with the structure sheaf on the slice site is the identity: the sealed
-sheafification of the right unitor of presheaves of modules, followed by the counit of the
-sheafification adjunction. -/
+/-- Tensoring with the structure sheaf on the slice site is the identity. -/
 noncomputable def tensorUnitRightIso (A : SheafOfModules.{u} (RU (X := X) U)) :
     (((Stacks.SheafOfModules.Tensor.sheafTensor ⟨(OU (X := X) U), Presheaf.isSheaf_of_isSheaf_comp _
         ((OU (X := X) U)) (forget₂ CommRingCat RingCat) ((hOU U))⟩).obj (A)).obj
         ((SheafOfModules.unit (RU (X := X) U)))) ≅
-      A :=
-  (Tensor.sheafification (OUSheaf (X := X) U)).mapIso
-      (ρ_ ((SheafOfModules.forget (Tensor.ringSheaf (OUSheaf (X := X) U))).obj A)) ≪≫
-    (asIso (Tensor.sheafificationForgetAdjunction (OUSheaf (X := X) U)).counit).app A
+      A := by
+  letI : MonoidalCategory (PresheafOfModules.{u} (RU (X := X) U).obj) :=
+    PresheafOfModules.monoidalCategory (R := OU (X := X) U)
+  letI : IsIso (Stacks.SheafOfModules.TensorSheafification.sheafifyAdjunction (OU (X := X) U) (hOU
+    U)).counit := by
+    change IsIso (PresheafOfModules.sheafificationAdjunction (𝟙 (RU (X := X) U).obj)).counit
+    infer_instance
+  exact (Stacks.SheafOfModules.TensorSheafification.sheafify (OU (X := X) U) (hOU U)).mapIso (ρ_
+    A.val) ≪≫
+    (asIso (Stacks.SheafOfModules.TensorSheafification.sheafifyAdjunction (OU (X := X) U) (hOU
+      U)).counit).app A
 
 /-- Tensoring on the slice site is functorial in the second variable. -/
 noncomputable def tensorSheafCongrRight (A : SheafOfModules.{u} (RU (X := X) U))
@@ -264,8 +291,11 @@ noncomputable def tensorSheafCongrRight (A : SheafOfModules.{u} (RU (X := X) U))
         ((OU (X := X) U)) (forget₂ CommRingCat RingCat) ((hOU U))⟩).obj (A)).obj (B)) ≅
       (((Stacks.SheafOfModules.Tensor.sheafTensor ⟨(OU (X := X) U),
           Presheaf.isSheaf_of_isSheaf_comp _ ((OU (X := X) U)) (forget₂ CommRingCat RingCat)
-          ((hOU U))⟩).obj (A)).obj (B')) :=
-  ((Tensor.sheafTensor (OUSheaf (X := X) U)).obj A).mapIso θ
+          ((hOU U))⟩).obj (A)).obj (B')) := by
+  letI : MonoidalCategory (PresheafOfModules.{u} (RU (X := X) U).obj) :=
+    PresheafOfModules.monoidalCategory (R := OU (X := X) U)
+  exact (Stacks.SheafOfModules.TensorSheafification.sheafify (OU (X := X) U) (hOU U)).mapIso
+    (whiskerLeftIso A.val ((SheafOfModules.forget (RU (X := X) U)).mapIso θ))
 
 /-- If `N` restricts to the structure sheaf on `U`, then `M ⊗ N` restricts to `M` on `U`. -/
 noncomputable def tensorOverIsoOfTrivial (M N : SheafOfModules.{u} (structureSheafRing X))
@@ -280,8 +310,7 @@ agree. -/
 theorem isCoherent_iff {Y : Type u} [TopologicalSpace Y]
     {R : Sheaf (Opens.grothendieckTopology Y) RingCat.{u}} (M : SheafOfModules.{u} R) :
     _root_.SheafOfModules.IsCoherent M ↔ Stacks.SheafOfModules.IsCoherent M :=
-  ⟨fun h => ⟨h.isFiniteType, h.kernel_isFiniteType⟩,
-      fun h => ⟨h.isFiniteType, h.kernel_isFiniteType⟩⟩
+  ⟨fun h => ⟨h.1, h.2⟩, fun h => ⟨h.1, h.2⟩⟩
 
 /-- The tensor product of a coherent sheaf of modules with a locally trivial one is coherent. -/
 theorem isCoherent_tensorSheaf_of_isLocallyTrivial
@@ -298,7 +327,7 @@ theorem isCoherent_tensorSheaf_of_isLocallyTrivial
     Stacks.SheafOfModules.isFiniteType_over_of_isFiniteType (W i)
   have hft : (((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨(X).presheaf, (X).IsSheaf⟩).obj (M)).obj
       (N))).over (W i)).IsFiniteType :=
-    @Stacks.SheafOfModules.isFiniteType_of_iso.{u} _ _ _ _ _ _ _ _ _ ε.symm (by exact hMW)
+    @Stacks.SheafOfModules.isFiniteType_of_iso _ _ _ _ _ _ _ _ _ ε.symm (by exact hMW)
   exact @Stacks.SheafOfModules.isCoherentOn_of_mono _ _ _ _ _ (by exact hMc) _ hft ε.hom
     (@IsIso.mono_of_iso _ _ _ _ ε.hom ε.isIso_hom)
 
@@ -454,7 +483,7 @@ noncomputable def cokernelTensorLeftOverIso
 private noncomputable def cokernelIsoCompIso {𝒜 : Type*} [Category 𝒜] [Abelian 𝒜]
     {W₁ W₂ Z₁ Z₂ : 𝒜} (e : W₁ ≅ W₂) (f : W₂ ⟶ Z₁) (e' : Z₁ ≅ Z₂) :
     Limits.cokernel (e.hom ≫ f ≫ e'.hom) ≅ Limits.cokernel f :=
-  Limits.cokernelEpiComp (f ≫ e'.hom) e.hom ≪≫ Limits.cokernelCompIsIso e'.hom f
+  Limits.cokernelEpiComp e.hom (f ≫ e'.hom) ≪≫ Limits.cokernelCompIsIso f e'.hom
 
 /-- If `F|_U` has a finite presentation and `G` is coherent, then `G ⊗ F` is coherent on `U`. -/
 theorem isCoherentOn_tensorSheaf_of_presentation
@@ -536,11 +565,11 @@ theorem tensorSheaf_isCoherent (X : AlgebraicGeometry.RingedSpace.{u, u})
 /-- On a scheme, the tensor product of a coherent sheaf of modules with an invertible one is
 coherent. -/
 theorem isCoherent_tensorSheaf_of_isInvertible (X : Scheme.{u}) (M N : X.Modules)
-    [_root_.SheafOfModules.IsCoherent M] [IsInvertible X.presheaf X.ringCatSheaf.property N] :
+    [_root_.SheafOfModules.IsCoherent M] [IsInvertible X.presheaf X.ringCatSheaf.2 N] :
     ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _
-        (X.presheaf) (forget₂ CommRingCat RingCat) (X.ringCatSheaf.property)⟩).obj (M)).obj
+        (X.presheaf) (forget₂ CommRingCat RingCat) (X.ringCatSheaf.2)⟩).obj (M)).obj
         (N))).IsCoherent := by
-  have hN : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property N :=
+  have hN : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N :=
     (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ N).2 ‹_›
   have : Stacks.SheafOfModules.Invertible.IsLocallyTrivial N :=
     Stacks.SheafOfModules.Invertible.isLocallyTrivial_of_isInvertible (X := X.toRingedSpace) N
@@ -555,7 +584,7 @@ open CategoryTheory
 
 /-- Every twist of a coherent sheaf of modules by invertible sheaves of modules is coherent. -/
 theorem twistedSheaf_isCoherent {X : Scheme.{u}} {r : ℕ} (F : X.Modules) (L : Fin r → X.Modules)
-    [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L i)]
+    [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L i)]
     [_root_.SheafOfModules.IsCoherent F] (n : Fin r → ℤ) :
     (twistedSheaf F L n).IsCoherent :=
   twistedSheaf_isCoherent_of_tensorSheaf_isCoherent F L n fun M N _ _ =>

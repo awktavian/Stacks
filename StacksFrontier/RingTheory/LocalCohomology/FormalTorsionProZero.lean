@@ -104,9 +104,9 @@ theorem exists_limit [IsPrecomplete J P] (A : ℕ → Submodule B P) (k : ℕ)
     exact ⟨y, hy, by simpa using hε⟩
   choose g hg hg' using step
   let f : ∀ i, A i := fun i =>
-    Nat.rec (motive := fun i => A i) ⟨p, hp⟩ (fun i x => ⟨g i x x.property, hg i x x.property⟩) i
+    Nat.rec (motive := fun i => A i) ⟨p, hp⟩ (fun i x => ⟨g i x x.2, hg i x x.2⟩) i
   have hf : ∀ i, (f i : P) - f (i + 1) ∈ J ^ (k + i + 1) • (⊤ : Submodule B P) := fun i =>
-    hg' i (f i) (f i).property
+    hg' i (f i) (f i).2
   have hdiff : ∀ i j, (f i : P) - f (i + j) ∈ J ^ (k + i + 1) • (⊤ : Submodule B P) := by
     intro i j
     induction j with
@@ -133,7 +133,7 @@ theorem exists_limit [IsPrecomplete J P] (A : ℕ → Submodule B P) (k : ℕ)
       abel
     rw [this]
     exact add_mem (neg_mem h1) (neg_mem h2)
-  refine ⟨L, fun i => ⟨f i, (f i).property, hLi i⟩, ?_⟩
+  refine ⟨L, fun i => ⟨f i, (f i).2, hLi i⟩, ?_⟩
   rw [← neg_sub]
   exact neg_mem (hLi 0)
 
@@ -243,7 +243,7 @@ theorem mem_iInf_of_forall_exists_pow_smul_mem (hJ : J ≤ maximalIdeal B)
     exact (hHi y).mp ((Submodule.Quotient.mk_eq_zero H).mp this)
   obtain ⟨𝔓, h𝔓, -⟩ := exists_le_isAssociatedPrime_of_isNoetherianRing C _ hx0
   obtain ⟨h𝔓prime, w, hw⟩ := (isAssociatedPrime_iff).mp h𝔓
-  obtain ⟨y₁, hy₁L, hy₁w⟩ := Submodule.mem_map.mp w.property
+  obtain ⟨y₁, hy₁L, hy₁w⟩ := Submodule.mem_map.mp w.2
   have hann : ∀ a : C, a ∈ 𝔓 ↔ a • y₁ ∈ H := by
     intro a
     rw [hw, Submodule.mem_colon_singleton, Submodule.mem_bot]
@@ -255,7 +255,7 @@ theorem mem_iInf_of_forall_exists_pow_smul_mem (hJ : J ≤ maximalIdeal B)
       exact h'
     · intro h
       apply Subtype.ext
-      change a • (w : N) = 0
+      show a • (w : N) = 0
       rw [← hy₁w, ← map_smul, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
       exact h
   -- the fibre condition `V(𝔓) ∩ V(J C) = {𝔪 C}`, by Artin–Rees
@@ -396,14 +396,14 @@ theorem exists_forall_pow_smul_mem_imp_mem (hJ : J ≤ maximalIdeal B)
       intro v a
       obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ v
       obtain ⟨a, ha⟩ := a
-      change a • Submodule.Quotient.mk x = 0
+      show a • Submodule.Quotient.mk x = 0
       rw [← Submodule.Quotient.mk_smul, Submodule.Quotient.mk_eq_zero, Submodule.mem_comap]
-      change a • (x : P) ∈ Λ j
+      show a • (x : P) ∈ Λ j
       induction ha using Submodule.span_induction with
       | mem b hb =>
         obtain ⟨b, hb, rfl⟩ := hb
         rw [algebraMap_smul]
-        exact he₀ b (Ideal.pow_le_pow_right (Nat.le_succ e₀) hb) x x.property
+        exact he₀ b (Ideal.pow_le_pow_right (Nat.le_succ e₀) hb) x x.2
       | zero => simp
       | add b b' _ _ hb hb' => rw [add_smul]; exact add_mem hb hb'
       | smul r b _ hb => rw [smul_eq_mul, mul_smul]; exact hΛ.smul_mem hJfg r hb
@@ -443,7 +443,7 @@ theorem exists_forall_pow_smul_mem_imp_mem (hJ : J ≤ maximalIdeal B)
     let g : ℕ →o (Submodule C V)ᵒᵈ :=
       ⟨fun n => OrderDual.toDual (img (W (j + n) ⊔ Λc j)), by
         intro n n' hnn'
-        change img (W (j + n') ⊔ Λc j) ≤ img (W (j + n) ⊔ Λc j)
+        show img (W (j + n') ⊔ Λc j) ≤ img (W (j + n) ⊔ Λc j)
         exact Submodule.map_mono (Submodule.comap_mono
           (sup_le_sup_right (hWanti (by omega)) _))⟩
     obtain ⟨n, hn⟩ := IsArtinian.monotone_stabilizes g
@@ -479,8 +479,7 @@ theorem exists_forall_pow_smul_mem_imp_mem (hJ : J ≤ maximalIdeal B)
     obtain ⟨z, hz, hpz⟩ := exists_limit J (fun i => (S (j + i)).restrictScalars B) j
       (fun i => by
         have := hML (j + i)
-        rw [show j + i + 1 = j + (i + 1) by omega] at this ⊢; assumption)
-      (p := p) (by simpa using hp)
+        rwa [show j + i + 1 = j + (i + 1) by omega] at this ⊢) (p := p) (by simpa using hp)
     have hzL : ∀ k, ∃ e, ∀ a ∈ maximalIdeal B ^ e, a • z ∈ Λ k := by
       intro k
       obtain ⟨x, hx, hzx⟩ := hz k

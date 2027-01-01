@@ -89,7 +89,7 @@ private lemma exists_compatible_lift
     hom_comp_apply_eq (hδ n) t
   let Fibre (n : ℕ) : Type m := {z : X.obj (op n) // (u n).hom z = x n}
   let liftFibre (n : ℕ) : Fibre (n + 1) ⟶ Fibre n := ↾fun z =>
-    ⟨(X.map (homOfLE (Nat.le_succ n)).op).hom z.val, by rw [← hnat n z.val, z.property, hcompat n]⟩
+    ⟨(X.map (homOfLE (Nat.le_succ n)).op).hom z.1, by rw [← hnat n z.1, z.2, hcompat n]⟩
   let Z : ℕᵒᵖ ⥤ Type m := Functor.ofOpSequence (X := Fibre) liftFibre
   have hZmap (n : ℕ) : Z.map (homOfLE (Nat.le_succ n)).op = liftFibre n :=
     Functor.ofOpSequence_map_homOfLE_succ liftFibre n
@@ -97,12 +97,12 @@ private lemma exists_compatible_lift
     rw [hZmap n]
     intro z
     obtain ⟨w, hw⟩ := Set.mem_range.mp ((hex₂ (n + 1) (x (n + 1))).mp (hx (n + 1)))
-    have hdiff : (u n).hom ((X.map (homOfLE (Nat.le_succ n)).op).hom w - z.val) = 0 := by
-      rw [map_sub, ← hnat n w, hw, hcompat n, z.property, sub_self]
-    obtain ⟨t, ht⟩ := (hex₁ n ((X.map (homOfLE (Nat.le_succ n)).op).hom w - z.val)).mp hdiff
+    have hdiff : (u n).hom ((X.map (homOfLE (Nat.le_succ n)).op).hom w - z.1) = 0 := by
+      rw [map_sub, ← hnat n w, hw, hcompat n, z.2, sub_self]
+    obtain ⟨t, ht⟩ := (hex₁ n ((X.map (homOfLE (Nat.le_succ n)).op).hom w - z.1)).mp hdiff
     refine ⟨⟨w - (δ (n + 1)).hom t, ?_⟩, Subtype.ext ?_⟩
     · rw [map_sub, (hex₁ (n + 1) _).2 ⟨t, rfl⟩, sub_zero, hw]
-    · change (X.map (homOfLE (Nat.le_succ n)).op).hom (w - (δ (n + 1)).hom t) = z.val
+    · show (X.map (homOfLE (Nat.le_succ n)).op).hom (w - (δ (n + 1)).hom t) = z.1
       rw [map_sub, hδnat n t, ht]
       abel
   have hbase : Nonempty (Fibre 0) := by
@@ -111,11 +111,11 @@ private lemma exists_compatible_lift
   obtain ⟨c, -⟩ := Types.surjective_π_app_zero_of_surjective_map (limit.isLimit Z) hsurj
     (Classical.choice hbase)
   let τ : Z ⟶ X ⋙ forget (ModuleCat.{m} A) :=
-    NatTrans.ofOpSequence (fun n => ↾fun z : Fibre n => z.val) (by
+    NatTrans.ofOpSequence (fun n => ↾fun z : Fibre n => z.1) (by
       intro n
       ext z
-      change (Z.map (homOfLE (Nat.le_succ n)).op z).val =
-        (X.map (homOfLE (Nat.le_succ n)).op).hom z.val
+      show (Z.map (homOfLE (Nat.le_succ n)).op z).1 =
+        (X.map (homOfLE (Nat.le_succ n)).op).hom z.1
       rw [hZmap n]
       rfl)
   let cone : Cone (X ⋙ forget (ModuleCat.{m} A)) :=
@@ -123,11 +123,11 @@ private lemma exists_compatible_lift
       π := (limit.cone Z).π ≫ τ }
   let hc := isLimitOfPreserves (forget (ModuleCat.{m} A)) (limit.isLimit X)
   let w : (limit X : ModuleCat.{m} A) := hc.lift cone c
-  have hw (n : ℕ) : (limit.π X (op n)).hom w = (limit.π Z (op n) c).val :=
+  have hw (n : ℕ) : (limit.π X (op n)).hom w = (limit.π Z (op n) c).1 :=
     congrArg (fun g => g c) (hc.fac cone (op n))
   have hw' (n : ℕ) : (u n).hom ((limit.π X (op n)).hom w) = x n := by
     rw [hw n]
-    exact (limit.π Z (op n) c).property
+    exact (limit.π Z (op n) c).2
   obtain ⟨t, ht⟩ := (hex₁ k ((limit.π X (op k)).hom w - z₀)).mp
     (by rw [map_sub, hw', hz₀, sub_self])
   let d : Cone X :=
@@ -231,17 +231,17 @@ private lemma range_pow_eq_ker_of_deltaFunctor {R : Sheaf J RingCat.{w}} {A : Ty
     (h : Condition1 α obj map)
     (D : DeltaFunctor (SheafOfModules.{max u v} R) (ModuleCat.{m} A)) (p n : ℕ)
     (hscalar : ∀ (N : SheafOfModules.{max u v} R) (y : (D.functor p).obj N),
-      ((D.functor p).map (α.asHom.app N)).hom y = f • y) :
+      ((D.functor p).map (α.app N)).hom y = f • y) :
     LinearMap.range (LinearMap.lsmul A
         (limit (Functor.ofOpSequence map ⋙ D.functor p) : ModuleCat.{m} A) (f ^ (n + 1))) =
       LinearMap.ker (limit.π (Functor.ofOpSequence map ⋙ D.functor p) (op n)).hom := by
   classical
   choose ι wι hfac hshort using h
-  have hback (k : ℕ) : ι k ≫ map k = α.asHom.app (obj k) := by
+  have hback (k : ℕ) : ι k ≫ map k = α.app (obj k) := by
     have := (hshort k).mono_f
     rw [← cancel_mono (ι k), Category.assoc, hfac]
     exact (mulF_naturality α (ι k)).symm
-  have hkill : α.asHom.app (obj 0) = 0 := by
+  have hkill : α.app (obj 0) = 0 := by
     rw [← hback 0]
     simpa [proj] using wι 0
   have hs (k : ℕ) :
@@ -252,10 +252,10 @@ private lemma range_pow_eq_ker_of_deltaFunctor {R : Sheaf J RingCat.{w}} {A : Ty
       τ₂ := map (k + 1)
       τ₃ := 𝟙 _
       comm₁₂ := by
-        change map k ≫ ι k = ι (k + 1) ≫ map (k + 1)
+        show map k ≫ ι k = ι (k + 1) ≫ map (k + 1)
         rw [hback (k + 1), hfac k]
       comm₂₃ := by
-        change map (k + 1) ≫ proj obj map (k + 1) = proj obj map (k + 1 + 1) ≫ 𝟙 _
+        show map (k + 1) ≫ proj obj map (k + 1) = proj obj map (k + 1 + 1) ≫ 𝟙 _
         simp [proj] }
   obtain ⟨P, δ, hδ, hex₁⟩ : ∃ (P : ModuleCat.{m} A) (δ : ∀ k, P ⟶ (D.functor p).obj (obj k)),
       (∀ k, δ (k + 1) ≫ (D.functor p).map (map k) = δ k) ∧
@@ -283,10 +283,10 @@ private lemma range_pow_eq_ker_of_deltaFunctor {R : Sheaf J RingCat.{w}} {A : Ty
   have hιnat (k : ℕ) : (D.functor p).map (ι (k + 1)) ≫ (D.functor p).map (map (k + 1)) =
       (D.functor p).map (map k) ≫ (D.functor p).map (ι k) := by
     rw [← Functor.map_comp, ← Functor.map_comp, hback (k + 1), hfac k]
-  have hmul {X Y : SheafOfModules.{max u v} R} (a : X ⟶ Y) (b : Y ⟶ X) (hab : a ≫ b = α.asHom.app X)
+  have hmul {X Y : SheafOfModules.{max u v} R} (a : X ⟶ Y) (b : Y ⟶ X) (hab : a ≫ b = α.app X)
       (z : (D.functor p).obj X) :
       ((D.functor p).map b).hom (((D.functor p).map a).hom z) = f • z :=
-    (hom_comp_apply_eq (c := (D.functor p).map (α.asHom.app X))
+    (hom_comp_apply_eq (c := (D.functor p).map (α.app X))
       (by rw [← Functor.map_comp, hab]) z).trans (hscalar X z)
   have hdι (k : ℕ) (z : (D.functor p).obj (obj (k + 1))) :
       ((D.functor p).map (ι k)).hom (((D.functor p).map (map k)).hom z) = f • z :=
@@ -354,8 +354,7 @@ submodule `f^c · lim Hᵖ(C, 𝓕ₙ)` of `lim Hᵖ(C, 𝓕ₙ)` is the kernel 
 @[stacks 0EHA]
 theorem range_pow_eq_ker_limitProjection (f : ↥(GlobalSectionRing O))
     (obj : ℕ → SheafOfModules.{max u v} O) (map : ∀ n, obj (n + 1) ⟶ obj n)
-    (h : Condition1 (Stacks.SheafOfModules.globalSectionToEnd O ⟨f.val, f.property⟩) obj
-        map) (p n : ℕ) :
+    (h : Condition1 (Stacks.SheafOfModules.globalSectionToEnd O ⟨f.1, f.2⟩) obj map) (p n : ℕ) :
     LinearMap.range (LinearMap.lsmul ↥(GlobalSectionRing O)
         (limit (Functor.ofOpSequence map ⋙ globalModuleCohomology.{u, v, max u v, max u v} O p) :
           ModuleCat.{max u v} ↥(GlobalSectionRing O)) (f ^ (n + 1))) =
@@ -363,7 +362,7 @@ theorem range_pow_eq_ker_limitProjection (f : ↥(GlobalSectionRing O))
         globalModuleCohomology.{u, v, max u v, max u v} O p) (op n)).hom := by
   refine range_pow_eq_ker_of_deltaFunctor _ f obj map h
     (cohomologyDeltaFunctor.{u, v, max u v, max u v} O) p n fun N y => ?_
-  change ((globalModuleCohomology.{u, v, max u v, max u v} O p).map
+  show ((globalModuleCohomology.{u, v, max u v, max u v} O p).map
     (globalSmul O f N)).hom y = f • y
   rw [globalSmul_eq_smul_id, Functor.map_smul, CategoryTheory.Functor.map_id]
   rfl
@@ -372,8 +371,7 @@ theorem range_pow_eq_ker_limitProjection (f : ↥(GlobalSectionRing O))
 generated by `f`. -/
 theorem limitCohomologyTopology_eq_adic (f : ↥(GlobalSectionRing O))
     (obj : ℕ → SheafOfModules.{max u v} O) (map : ∀ n, obj (n + 1) ⟶ obj n)
-    (h : Condition1 (Stacks.SheafOfModules.globalSectionToEnd O ⟨f.val, f.property⟩) obj
-        map) (p : ℕ) :
+    (h : Condition1 (Stacks.SheafOfModules.globalSectionToEnd O ⟨f.1, f.2⟩) obj map) (p : ℕ) :
     (⨅ n : ℕ, TopologicalSpace.induced
         (fun y : (limit (Functor.ofOpSequence map ⋙
             globalModuleCohomology.{u, v, max u v, max u v} O p) :
@@ -398,8 +396,7 @@ and the limit topology on `Hᵖ` is the `f`-adic topology"]
 theorem range_pow_eq_ker_limitProjection_and_limitTopology_eq_adic
     (f : ↥(GlobalSectionRing O))
     (obj : ℕ → SheafOfModules.{max u v} O) (map : ∀ n, obj (n + 1) ⟶ obj n)
-    (h : Condition1 (Stacks.SheafOfModules.globalSectionToEnd O ⟨f.val, f.property⟩) obj
-        map) (p : ℕ) :
+    (h : Condition1 (Stacks.SheafOfModules.globalSectionToEnd O ⟨f.1, f.2⟩) obj map) (p : ℕ) :
     (∀ n : ℕ, LinearMap.range (LinearMap.lsmul ↥(GlobalSectionRing O)
         (limit (Functor.ofOpSequence map ⋙ globalModuleCohomology.{u, v, max u v, max u v} O p) :
           ModuleCat.{max u v} ↥(GlobalSectionRing O)) (f ^ (n + 1))) =

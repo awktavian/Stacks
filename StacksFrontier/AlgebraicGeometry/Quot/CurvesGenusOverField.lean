@@ -42,6 +42,11 @@ variable {B : BigFppfSite.{u}} {hZ : B.Contains integerBase}
 
 section Comparison071N
 
+attribute [local instance 5000] SheafOfModules.instAbelian
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 /-- **`R¹f_*𝒪_X` of a proper scheme over a field is locally free of rank the genus.**  For a
 proper morphism `p : T ⟶ W` of the site with `W = Spec k` and `dim(T) ≤ 1`, the first direct image
 of the family of curves `AlgebraicGeometry.curveFamilyOverFieldOfProper` is finite locally free of
@@ -53,8 +58,8 @@ theorem isFiniteLocallyFreeOfRank_firstDirectImage_curveFamilyOverFieldOfProper_
     (hdim : topologicalKrullDim ((BigFppfOver.toScheme B integerBase hZ).obj T) ≤ 1) :
     RingedSite.IsFiniteLocallyFreeOfRank
       (Space.smallEtaleRingedSite B integerBase hZ
-        (schemeSpace (curveFamilyOverFieldOfProper B hZ p k hW hproper hdim).base).obj
-        (schemeSpace (curveFamilyOverFieldOfProper B hZ p k hW hproper hdim).base).property)
+        (schemeSpace (curveFamilyOverFieldOfProper B hZ p k hW hproper hdim).base).1
+        (schemeSpace (curveFamilyOverFieldOfProper B hZ p k hW hproper hdim).base).2)
       ((curveFamilyOverFieldOfProper B hZ p k hW hproper hdim).firstDirectImage B hZ)
       (genus ((BigFppfOver.toScheme B integerBase hZ).map p ≫ eqToHom hW)) :=
   isFiniteLocallyFreeOfRank_firstHigherDirectImage_curveFamilyOfSchemeMorphism_genus_of
@@ -68,6 +73,11 @@ end Comparison071N
 namespace CurveFamily
 
 section OverField
+
+attribute [local instance 5000] SheafOfModules.instAbelian
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable
     (hpush : ∀ X : CurveFamily B hZ, CurveFamily.HasBijectiveGlobalFunctionsOnFieldFibres B hZ X →

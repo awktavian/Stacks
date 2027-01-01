@@ -123,7 +123,7 @@ private theorem represented_etale_cover_mem_precoverage
     intro X Y Y' T f g f' g' hpb hf
     exact MorphismProperty.IsStableUnderBaseChange.of_isPullback
       (P := @Etale.{u}) (hpb.map G) hf
-  change (E.map G).presieve₀ ∈ Scheme.etalePrecoverage (G.obj V)
+  show (E.map G).presieve₀ ∈ Scheme.etalePrecoverage (G.obj V)
   apply (Scheme.presieve₀_mem_precoverage_iff (P := @Etale) (E.map G)).2
   constructor
   · intro x
@@ -135,7 +135,7 @@ private theorem represented_etale_cover_mem_precoverage
     have he' : PF.presheaf (𝟙 (yoneda.obj (E.X i)) ≫ yoneda.map (E.f i)) := by
       simpa using hE.etale i (E.X i) (𝟙 (yoneda.obj (E.X i)))
         (AlgebraicGeometry.Space.presheaf_etale_id B S hS (E.X i))
-    change Etale (G.map (E.f i))
+    show Etale (G.map (E.f i))
     exact (MorphismProperty.relative_map_iff (P := PF) (F := yoneda)
       (f := E.f i)).mp he'
 
@@ -156,7 +156,7 @@ surjective étale scheme atlas, read as a one-member étale covering. -/
 private theorem exists_etale_atlas_cover
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicGeometry.AlgebraicSpaces B S hS) :
-    ∃ (U : AlgebraicGeometry.BigFppfOver B S hS) (f : yoneda.obj U ⟶ X.obj),
+    ∃ (U : AlgebraicGeometry.BigFppfOver B S hS) (f : yoneda.obj U ⟶ X.1),
       AlgebraicGeometry.Space.IsEtaleCovering B S hS
         (fun _ : Unit => yoneda.obj U) (fun _ => f) := by
   obtain ⟨U, f, hsurj, hetale⟩ := X.property.exists_atlas
@@ -167,7 +167,7 @@ index type of the one-member étale covering lifted to `Type (u + 2)`. -/
 private theorem exists_etale_atlas_cover_ulift
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicGeometry.AlgebraicSpaces B S hS) :
-    ∃ (U : AlgebraicGeometry.BigFppfOver B S hS) (f : yoneda.obj U ⟶ X.obj),
+    ∃ (U : AlgebraicGeometry.BigFppfOver B S hS) (f : yoneda.obj U ⟶ X.1),
       AlgebraicGeometry.Space.IsEtaleCovering B S hS
         (fun _ : ULift.{u + 2} Unit => yoneda.obj U) (fun _ => f) := by
   obtain ⟨U, f, htarget, hsource, hetale, hsurj⟩ := exists_etale_atlas_cover B S hS X
@@ -267,7 +267,7 @@ private theorem exists_siteCover_refining_sieve
       refine ⟨EG, hEG, ?_⟩
       rw [Presieve.ofArrows_le_iff]
       rintro ⟨i, j⟩
-      change Q ((G i).f j ≫ E.f i)
+      show Q ((G i).f j ≫ E.f i)
       exact hGle i _ _ ⟨j⟩
 
 open CategoryTheory.Limits
@@ -295,11 +295,11 @@ private theorem localYonedaFppfCovering
     ?_, ?_, ?_⟩
   · intro i
     exact AlgebraicGeometry.Space.isFlat_yoneda_map B S hS (g i) (by
-      change Flat ((E.f i).hom)
+      show Flat ((E.f i).hom)
       exact (hprop i).1)
   · intro i
     exact AlgebraicGeometry.Space.isLocallyOfFinitePresentation_yoneda_map B S hS (g i) (by
-      change LocallyOfFinitePresentation ((E.f i).hom)
+      show LocallyOfFinitePresentation ((E.f i).hom)
       exact (hprop i).2)
   · refine Set.eq_univ_of_forall fun x => Set.mem_iUnion.2 ?_
     obtain ⟨i, y, hy⟩ :=
@@ -329,7 +329,7 @@ private theorem fppf_covering_generates_site_cover
     {S : Scheme.{u}} (T : AlgebraicGeometry.BigFppfSpaceSite S)
     {X : T.Spaces} (E : PreZeroHypercover.{u + 2} X)
     (hE : AlgebraicGeometry.Space.IsFppfCovering T.schemeSite S T.scheme_mem
-      (fun i => (E.X i).obj) (fun i => (E.f i).hom)) :
+      (fun i => (E.X i).1) (fun i => (E.f i).hom)) :
     Sieve.generate E.presieve₀ ∈ T.topology X := by
   exact generate_mem_toGrothendieck_of_representative _ _ T.precoverage
     (fun E' h => T.mem_precoverage_iff.2 ⟨E', rfl, h⟩) T.covering_representative E hE
@@ -363,7 +363,7 @@ private theorem fppf_yonedaSpace_isCoverPreserving {S : Scheme.{u}}
       X := fun ij => F.obj (Eover.X ij.down)
       f := fun ij => F.map (Eover.f ij.down) }
   have hEspace : AlgebraicGeometry.Space.IsFppfCovering B S T.scheme_mem
-      (fun i => (Espace.X i).obj) (fun i => (Espace.f i).hom) := by
+      (fun i => (Espace.X i).1) (fun i => (Espace.f i).hom) := by
     refine ⟨hEover.target_isAlgebraicSpace, fun i => hEover.source_isAlgebraicSpace i.down,
       fun i => hEover.flat i.down, fun i => hEover.locallyOfFinitePresentation i.down, ?_⟩
     · apply Set.eq_univ_iff_forall.mpr
@@ -384,7 +384,7 @@ private theorem fppf_yonedaSpace_isCoverPreserving {S : Scheme.{u}}
   have hle : Sieve.generate Espace.presieve₀ ≤ R.functorPushforward F := by
     rw [Sieve.generate_le_iff, Presieve.ofArrows_le_iff]
     intro i
-    change R.functorPushforward F (F.map (Eover.f i.down))
+    show R.functorPushforward F (F.map (Eover.f i.down))
     exact ⟨Eover.X i.down, Eover.f i.down, 𝟙 _, hERover _ _ (Eover.presieve₀_f i.down), by simp⟩
   exact T.topology.superset_covering hle (fppf_covering_generates_site_cover T Espace hEspace)
 
@@ -403,7 +403,7 @@ private theorem fppf_yonedaSpace_isCoverDense {S : Scheme.{u}}
       X := fun _ => F.obj U
       f := fun _ => ObjectProperty.homMk f }
   have hFppf : AlgebraicGeometry.Space.IsFppfCovering T.schemeSite S T.scheme_mem
-      (fun i => (E₀.X i).obj) (fun i => (E₀.f i).hom) :=
+      (fun i => (E₀.X i).1) (fun i => (E₀.f i).hom) :=
     AlgebraicGeometry.Space.isFppfCovering_of_isEtaleCovering T.schemeSite S T.scheme_mem hAtlas
   exact coverDense_of_site_covering_refined_by_image F T.topology E₀
     (fppf_covering_generates_site_cover T E₀ hFppf)
@@ -424,7 +424,7 @@ private theorem fppf_yonedaSpace_isCocontinuous {S : Scheme.{u}}
   subst R
   obtain ⟨P, p₁, p₂, hpb, hP⟩ := T.isSite.2.2 ⟨X, E⟩ hE (F.obj Y) f
   have hP' : AlgebraicGeometry.Space.IsFppfCovering B S T.scheme_mem
-      (fun i => (P i).obj) (fun i => (p₂ i).hom) := by
+      (fun i => (P i).1) (fun i => (p₂ i).hom) := by
     exact hP.1
   classical
   choose U atlas hAtlas using fun i => exists_etale_atlas_cover B S T.scheme_mem (P i)
@@ -433,7 +433,7 @@ private theorem fppf_yonedaSpace_isCocontinuous {S : Scheme.{u}}
         (fun _ : Unit => yoneda.obj (U i)) (fun _ => atlas i) := fun i =>
     AlgebraicGeometry.Space.isFppfCovering_of_isEtaleCovering B S T.scheme_mem (hAtlas i)
   have hcomp := AlgebraicGeometry.Space.isFppfCovering_comp
-    B S T.scheme_mem E.I₀ (fun _ : E.I₀ => Unit) (fun i => (P i).obj)
+    B S T.scheme_mem E.I₀ (fun _ : E.I₀ => Unit) (fun i => (P i).1)
     (fun i _ => yoneda.obj (U i)) (fun i => (p₂ i).hom)
     (fun i _ => atlas i) hP' hAtlasFppf
   let Erep : PreZeroHypercover.{u + 2} Y :=
@@ -523,7 +523,7 @@ private theorem fppf_yonedaSpace_isCocontinuous {S : Scheme.{u}}
       ((Sieve.generate E.presieve₀).pullback f).functorPullback F := by
     rw [Sieve.generate_le_iff, Presieve.ofArrows_le_iff]
     intro i
-    change Sieve.generate E.presieve₀ (F.map (Esource.f i) ≫ f)
+    show Sieve.generate E.presieve₀ (F.map (Esource.f i) ≫ f)
     let j := Hslice.s₀ i
     have htriangle := Hslice.w₀ i
     have hmap : F.map (Hslice.h₀ i) ≫ F.map (Erep.f j) = F.map (Esource.f i) := by
@@ -532,7 +532,7 @@ private theorem fppf_yonedaSpace_isCocontinuous {S : Scheme.{u}}
     have hrep : F.map (Erep.f j) = atlasMap j.1 ≫ p₂ j.1 := by
       apply ObjectProperty.hom_ext
       cases j.2
-      change yoneda.map (yoneda.preimage (atlas j.1 ≫ (p₂ j.1).hom)) = _
+      show yoneda.map (yoneda.preimage (atlas j.1 ≫ (p₂ j.1).hom)) = _
       exact yoneda.map_preimage _
     have hsq := (hpb j.1).w.symm
     have hinner :
@@ -566,7 +566,7 @@ of a big étale space site. -/
 public def etaleSchemesToFppf {S : Scheme.{u}} (T : AlgebraicGeometry.BigEtaleSpaceSite S)
     (h : T.schemeSite.cutoff = T.fppfSite.cutoff) :
     T.schemeSite.Scheme ⥤ T.fppfSite.Schemes where
-  obj X := ⟨X.obj, by rw [← h]; exact X.property⟩
+  obj X := ⟨X.1, by rw [← h]; exact X.2⟩
   map f := ObjectProperty.homMk f.hom
   map_id X := by ext; rfl
   map_comp f g := by ext; rfl
@@ -596,7 +596,7 @@ private theorem etale_covering_generates_site_cover
     {S : Scheme.{u}} (T : AlgebraicGeometry.BigEtaleSpaceSite S)
     {X : T.Spaces} (E : PreZeroHypercover.{u + 2} X)
     (hE : AlgebraicGeometry.Space.IsEtaleCovering T.fppfSite S T.fppf_mem
-      (fun i => (E.X i).obj) (fun i => (E.f i).hom)) :
+      (fun i => (E.X i).1) (fun i => (E.f i).hom)) :
     Sieve.generate E.presieve₀ ∈ T.topology X := by
   exact generate_mem_toGrothendieck_of_representative _ _ T.precoverage
     (fun E' h => ⟨E', rfl, h⟩) T.covering_representative E hE
@@ -611,7 +611,7 @@ private theorem etale_scheme_cover_mem
     Sieve.generate E.presieve₀ ∈ AlgebraicGeometry.BigEtaleOver.topology B S hS Y := by
   let Ebase := E.map (Over.forget (B.obj S hS))
   have hbase : AlgebraicGeometry.IsEtaleCovering ⟨Y.left, Ebase.shrink⟩ := by
-    change (Ebase.shrink.map B.inclusion).presieve₀ ∈ _
+    show (Ebase.shrink.map B.inclusion).presieve₀ ∈ _
     rw [PreZeroHypercover.presieve₀_map, PreZeroHypercover.presieve₀_shrink,
       ← PreZeroHypercover.presieve₀_map]
     exact hE
@@ -635,7 +635,7 @@ private theorem etale_scheme_cover_mem
       ← Sieve.arrows_generate_map_eq_functorPushforward,
       Sieve.generate_sieve, Sieve.generate_sieve, ← PreZeroHypercover.presieve₀_map,
       ← PreZeroHypercover.presieve₀_map]
-    change Sieve.generate V.presieve₀ = Sieve.generate Ebase.presieve₀
+    show Sieve.generate V.presieve₀ = Sieve.generate Ebase.presieve₀
     rw [heq]
   rwa [hs] at hsite
 
@@ -678,16 +678,16 @@ private theorem etale_isCocontinuous {S : Scheme.{u}}
   refine (Sieve.generate_le_iff _ _).2 ?_
   refine Presieve.ofArrows_le_iff.2 ?_
   intro i
-  change Sieve.generate E.presieve₀ (F.map (H.map (Q.f i)) ≫ f)
+  show Sieve.generate E.presieve₀ (F.map (H.map (Q.f i)) ≫ f)
   have heq : F.map (H.map (Q.f i)) ≫ f =
       ObjectProperty.homMk (a i.1) ≫ p₁ i.1 ≫ E.f i.1 := by
     apply ObjectProperty.hom_ext
-    change yoneda.map (yoneda.preimage (a i.1 ≫ (p₂ i.1).hom)) ≫ f.hom = _
+    show yoneda.map (yoneda.preimage (a i.1 ≫ (p₂ i.1).hom)) ≫ f.hom = _
     rw [yoneda.map_preimage]
     have hh := congrArg (fun q => a i.1 ≫ q.hom) (hpb i.1).w.symm
     change a i.1 ≫ ((p₂ i.1).hom ≫ f.hom) =
       a i.1 ≫ ((p₁ i.1).hom ≫ (E.f i.1).hom) at hh
-    change (a i.1 ≫ (p₂ i.1).hom) ≫ f.hom =
+    show (a i.1 ≫ (p₂ i.1).hom) ≫ f.hom =
       a i.1 ≫ (p₁ i.1).hom ≫ (E.f i.1).hom
     simpa only [Category.assoc] using hh
   rw [heq]
@@ -818,7 +818,7 @@ private theorem etale_isCoverPreserving {S : Scheme.{u}}
   rw [Sieve.generate_le_iff, Presieve.ofArrows_le_iff]
   intro i
   refine ⟨E.X i.down, E.f i.down, 𝟙 _, Sieve.le_generate _ _ _ (E.presieve₀_f i.down), ?_⟩
-  change _ = 𝟙 _ ≫ F.map (E.f i.down)
+  show _ = 𝟙 _ ≫ F.map (E.f i.down)
   rw [Category.id_comp]
   rfl
 
@@ -897,7 +897,7 @@ private theorem ph_isCocontinuous {S : Scheme.{u}}
   have hlocal (i : A.I₀) : Q.pullback (A.f i) ∈ J (A.X i) := by
     let V := G.obj (A.X i)
     have : IsAffine ((AlgebraicGeometry.BigFppfOver.toScheme T.fppfSite S T.fppf_mem).obj V) := by
-      change IsAffine (U.X i)
+      show IsAffine (U.X i)
       infer_instance
     obtain ⟨C, hC, ⟨r⟩⟩ := hE.1.affine_refinement V (F.map (A.f i) ≫ f).hom
     have hCJ : Sieve.generate (C.map H).presieve₀ ∈ J (A.X i) :=
@@ -908,7 +908,7 @@ private theorem ph_isCocontinuous {S : Scheme.{u}}
     refine (Sieve.generate_le_iff _ _).2 ?_
     refine Presieve.ofArrows_le_iff.2 ?_
     intro j
-    change Sieve.generate E.presieve₀ (F.map (H.map (C.f j) ≫ A.f i) ≫ f)
+    show Sieve.generate E.presieve₀ (F.map (H.map (C.f j) ≫ A.f i) ≫ f)
     let a : F.obj (H.obj (C.X j)) ⟶ E.X (r.s₀ j) := ObjectProperty.homMk (r.h₀ j)
     have hw : a ≫ E.f (r.s₀ j) = F.map (H.map (C.f j)) ≫ (F.map (A.f i) ≫ f) := by
       apply ObjectProperty.hom_ext
@@ -928,7 +928,7 @@ private theorem ph_covering_generates_site_cover
     {S : Scheme.{u}} (T : AlgebraicGeometry.BigPHSpaceSite S)
     {X : T.Spaces} (E : PreZeroHypercover.{u + 2} X)
     (hE : AlgebraicGeometry.Space.IsPHCovering T.fppfSite S T.fppf_mem
-      (fun i => (E.X i).obj) (fun i => (E.f i).hom)) :
+      (fun i => (E.X i).1) (fun i => (E.f i).hom)) :
     Sieve.generate E.presieve₀ ∈ T.topology X := by
   exact generate_mem_toGrothendieck_of_representative _ _ T.precoverage
     (fun E' h => ⟨E', rfl, h⟩) T.covering_representative E hE
@@ -1056,7 +1056,7 @@ private theorem yoneda_standardPHCovering_isPHCovering
       congrArg (fun q => q.hom) (D.f j).w
     have hfacg : toSch.map g ≫ (Z).hom.hom = V.hom.hom :=
       congrArg (fun q => q.hom) g.w
-    change pullback.fst ((D.map toSch).f j) (toSch.map g) ≫ (D.X j).hom.hom =
+    show pullback.fst ((D.map toSch).f j) (toSch.map g) ≫ (D.X j).hom.hom =
       pullback.snd ((D.map toSch).f j) (toSch.map g) ≫ V.hom.hom
     rw [← hfac, ← hfacg]
     exact pullback.condition_assoc _
@@ -1066,7 +1066,7 @@ private theorem yoneda_standardPHCovering_isPHCovering
     apply Functor.map_injective toSch
     rw [Functor.map_comp, Functor.map_comp, hk]
     exact pullback.condition
-  change yoneda.map (k j) ≫ yoneda.map (D.f j) = yoneda.map (A.f j) ≫ a
+  show yoneda.map (k j) ≫ yoneda.map (D.f j) = yoneda.map (A.f j) ≫ a
   rw [← hga, ← yoneda.map_comp, ← yoneda.map_comp, hsite j]
 
 /-- The inclusion of schemes into algebraic spaces sends covering sieves to covering sieves
@@ -1101,20 +1101,20 @@ private theorem ph_isCoverPreserving {S : Scheme.{u}}
   have hEoverR (i : E.I₀) : R (Eover.f i) :=
     (Sieve.overEquiv_iff R (E.f i)).mp (hER _ _ (E.presieve₀_f i))
   -- the affine opens of the underlying scheme of `Y`, as objects of the site over `Y`
-  have hsmallA (W : (Y.left.obj).affineOpens) : B.Contains W.val.toScheme :=
-    Scheme.size_lt_of_isOpenImmersion W.val.ι Y.left.property
+  have hsmallA (W : (Y.left.obj).affineOpens) : B.Contains W.1.toScheme :=
+    Scheme.size_lt_of_isOpenImmersion W.1.ι Y.left.property
   let A : PreZeroHypercover.{u} Y :=
     { I₀ := (Y.left.obj).affineOpens
-      X := fun W => Over.mk ((ObjectProperty.homMk W.val.ι :
+      X := fun W => Over.mk ((ObjectProperty.homMk W.1.ι :
         B.obj _ (hsmallA W) ⟶ Y.left) ≫ Y.hom)
-      f := fun W => Over.homMk (ObjectProperty.homMk W.val.ι) }
+      f := fun W => Over.homMk (ObjectProperty.homMk W.1.ι) }
   let AG : PreZeroHypercover.{u + 2} (G.obj Y) := (A.map G).reindex Equiv.ulift.{u + 2}
   -- the affine opens form an étale, hence ph, covering of the represented algebraic space
   have hAph : AlgebraicGeometry.Space.IsPHCovering T.fppfSite S T.fppf_mem
       (fun i => yoneda.obj (AG.X i)) (fun i => yoneda.map (AG.f i)) := by
     refine AlgebraicGeometry.Space.isPHCovering_of_isEtaleCovering T.fppfSite S T.fppf_mem
       (yoneda_etale_isEtaleCovering T.fppfSite S T.fppf_mem AG (fun i => ?_) (fun x => ?_))
-    · change AlgebraicGeometry.Etale (i.down.val.ι)
+    · show AlgebraicGeometry.Etale (i.down.1.ι)
       infer_instance
     · obtain ⟨W, hWaff, hxW, -⟩ :=
         AlgebraicGeometry.exists_isAffineOpen_mem_and_subset
@@ -1129,15 +1129,15 @@ private theorem ph_isCoverPreserving {S : Scheme.{u}}
       (Sieve.functorPushforward F R).pullback ((AG.map Fs).f i) ∈
         T.topology ((AG.map Fs).X i) := by
     set W := i.down with hW
-    have hWaff : IsAffine W.val.toScheme := W.property
-    obtain ⟨𝒰, h𝒰, ⟨H⟩⟩ := hE.1.2 W.val W.property
-    have hlft (j : 𝒰.I₀) : LocallyOfFiniteType (𝒰.f j ≫ W.val.ι) := by
+    have hWaff : IsAffine W.1.toScheme := W.2
+    obtain ⟨𝒰, h𝒰, ⟨H⟩⟩ := hE.1.2 W.1 W.2
+    have hlft (j : 𝒰.I₀) : LocallyOfFiniteType (𝒰.f j ≫ W.1.ι) := by
       have := h𝒰.locallyOfFiniteType j
       infer_instance
     have hsmallC (j : 𝒰.I₀) : B.Contains (𝒰.X j) := by
       have : IsAffine (𝒰.X j) := h𝒰.isAffine j
       have := hlft j
-      exact (Scheme.size_le_of_locallyOfFiniteType (𝒰.f j ≫ W.val.ι)).trans_lt Y.left.property
+      exact (Scheme.size_le_of_locallyOfFiniteType (𝒰.f j ≫ W.1.ι)).trans_lt Y.left.property
     let C : PreZeroHypercover.{u} (A.X W) :=
       { I₀ := 𝒰.I₀
         X := fun j => Over.mk ((ObjectProperty.homMk (𝒰.f j) :
@@ -1159,40 +1159,40 @@ private theorem ph_isCoverPreserving {S : Scheme.{u}}
     refine Presieve.ofArrows_le_iff.2 ?_
     intro j
     -- the refinement morphism, read in the site
-    have hmSch : (H.h₀ j.down ≫ pullback.fst (B.inclusion.map (E.f (H.s₀ j.down))) W.val.ι) ≫
-        B.inclusion.map (E.f (H.s₀ j.down)) = 𝒰.f j.down ≫ W.val.ι := by
-      have hw : H.h₀ j.down ≫ pullback.snd (B.inclusion.map (E.f (H.s₀ j.down))) W.val.ι =
+    have hmSch : (H.h₀ j.down ≫ pullback.fst (B.inclusion.map (E.f (H.s₀ j.down))) W.1.ι) ≫
+        B.inclusion.map (E.f (H.s₀ j.down)) = 𝒰.f j.down ≫ W.1.ι := by
+      have hw : H.h₀ j.down ≫ pullback.snd (B.inclusion.map (E.f (H.s₀ j.down))) W.1.ι =
           𝒰.f j.down := H.w₀ j.down
-      calc (H.h₀ j.down ≫ pullback.fst (B.inclusion.map (E.f (H.s₀ j.down))) W.val.ι) ≫
+      calc (H.h₀ j.down ≫ pullback.fst (B.inclusion.map (E.f (H.s₀ j.down))) W.1.ι) ≫
             B.inclusion.map (E.f (H.s₀ j.down))
-          = H.h₀ j.down ≫ pullback.fst (B.inclusion.map (E.f (H.s₀ j.down))) W.val.ι ≫
+          = H.h₀ j.down ≫ pullback.fst (B.inclusion.map (E.f (H.s₀ j.down))) W.1.ι ≫
               B.inclusion.map (E.f (H.s₀ j.down)) := Category.assoc _ _ _
-        _ = H.h₀ j.down ≫ pullback.snd (B.inclusion.map (E.f (H.s₀ j.down))) W.val.ι ≫
-              W.val.ι := congrArg (fun q => H.h₀ j.down ≫ q) pullback.condition
-        _ = (H.h₀ j.down ≫ pullback.snd (B.inclusion.map (E.f (H.s₀ j.down))) W.val.ι) ≫
-              W.val.ι := (Category.assoc _ _ _).symm
-        _ = 𝒰.f j.down ≫ W.val.ι := congrArg (fun q => q ≫ W.val.ι) hw
+        _ = H.h₀ j.down ≫ pullback.snd (B.inclusion.map (E.f (H.s₀ j.down))) W.1.ι ≫
+              W.1.ι := congrArg (fun q => H.h₀ j.down ≫ q) pullback.condition
+        _ = (H.h₀ j.down ≫ pullback.snd (B.inclusion.map (E.f (H.s₀ j.down))) W.1.ι) ≫
+              W.1.ι := (Category.assoc _ _ _).symm
+        _ = 𝒰.f j.down ≫ W.1.ι := congrArg (fun q => q ≫ W.1.ι) hw
     let mBase : B.obj _ (hsmallC j.down) ⟶ (Eover.X (H.s₀ j.down)).left :=
       B.inclusion.preimage
-        (H.h₀ j.down ≫ pullback.fst (B.inclusion.map (E.f (H.s₀ j.down))) W.val.ι)
+        (H.h₀ j.down ≫ pullback.fst (B.inclusion.map (E.f (H.s₀ j.down))) W.1.ι)
     have hmBase : mBase.hom =
-        H.h₀ j.down ≫ pullback.fst (B.inclusion.map (E.f (H.s₀ j.down))) W.val.ι :=
+        H.h₀ j.down ≫ pullback.fst (B.inclusion.map (E.f (H.s₀ j.down))) W.1.ι :=
       B.inclusion.map_preimage _
     let m : C.X j.down ⟶ Eover.X (H.s₀ j.down) := Over.homMk mBase (by
       apply ObjectProperty.hom_ext
-      change mBase.hom ≫ (E.f (H.s₀ j.down)).hom ≫ Y.hom.hom =
-        𝒰.f j.down ≫ W.val.ι ≫ Y.hom.hom
+      show mBase.hom ≫ (E.f (H.s₀ j.down)).hom ≫ Y.hom.hom =
+        𝒰.f j.down ≫ W.1.ι ≫ Y.hom.hom
       rw [hmBase, ← Category.assoc]
       exact congrArg (fun q => q ≫ Y.hom.hom) hmSch
       )
     have hmsite : m ≫ Eover.f (H.s₀ j.down) = C.f j.down ≫ A.f W := by
       apply Over.OverMorphism.ext
       apply ObjectProperty.hom_ext
-      change mBase.hom ≫ (E.f (H.s₀ j.down)).hom = 𝒰.f j.down ≫ W.val.ι
+      show mBase.hom ≫ (E.f (H.s₀ j.down)).hom = 𝒰.f j.down ≫ W.1.ι
       rw [hmBase]
       exact hmSch
     refine ⟨Eover.X (H.s₀ j.down), Eover.f (H.s₀ j.down), F.map m, hEoverR _, ?_⟩
-    change F.map (C.f j.down) ≫ F.map (A.f W) = F.map m ≫ F.map (Eover.f (H.s₀ j.down))
+    show F.map (C.f j.down) ≫ F.map (A.f W) = F.map m ≫ F.map (Eover.f (H.s₀ j.down))
     rw [← Functor.map_comp, ← Functor.map_comp, hmsite]
   exact mem_of_pullback_mem_of_generate_mem T.topology (AG.map Fs) _ hA hlocal
 

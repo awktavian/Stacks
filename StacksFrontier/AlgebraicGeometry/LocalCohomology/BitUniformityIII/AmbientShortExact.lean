@@ -197,19 +197,15 @@ theorem isInvertible_thickeningIdealSheaf_tensor_blowupTwist (q : ℕ) :
     Stacks.SheafOfModules.IsInvertible (blowupScheme I).toRingedSpace.presheaf
       (structureSheafRing (blowupScheme I).toRingedSpace).property
       (thickeningIdealSheaf I 1 ⊗ blowupTwist I q : (blowupScheme I).Modules) := by
-  let : Stacks.SheafOfModules.IsInvertible (blowupScheme I).toRingedSpace.presheaf
+  letI : Stacks.SheafOfModules.IsInvertible (blowupScheme I).toRingedSpace.presheaf
       (structureSheafRing (blowupScheme I).toRingedSpace).property (thickeningIdealSheaf I 1) :=
     isInvertible_kernel_thickeningProj_one I
-  let : Stacks.SheafOfModules.IsInvertible (blowupScheme I).toRingedSpace.presheaf
+  letI : Stacks.SheafOfModules.IsInvertible (blowupScheme I).toRingedSpace.presheaf
       (structureSheafRing (blowupScheme I).toRingedSpace).property (blowupTwist I q) :=
     Stacks.Blowup.isInvertible_blowUpTwist I (q : ℤ)
-  change Stacks.SheafOfModules.IsInvertible _ _
-    ((((Stacks.SheafOfModules.Tensor.sheafTensor
-      ⟨(((blowupScheme I).toRingedSpace)).presheaf,
-        (((blowupScheme I).toRingedSpace)).IsSheaf⟩).obj
-      ((thickeningIdealSheaf I 1))).obj ((blowupTwist I q))))
-  exact Stacks.SheafOfModules.isInvertible_tensorSheaf (blowupScheme I).toRingedSpace.presheaf
-    (structureSheafRing (blowupScheme I).toRingedSpace).property _ _
+  show Stacks.SheafOfModules.IsInvertible _ _
+    ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨(((blowupScheme I).toRingedSpace)).presheaf, (((blowupScheme I).toRingedSpace)).IsSheaf⟩).obj ((thickeningIdealSheaf I 1))).obj ((blowupTwist I q))))
+  exact Stacks.SheafOfModules.isInvertible_tensorSheaf _ _ _ _
 
 /-! ### The image of the twist on sections -/
 
@@ -247,7 +243,7 @@ theorem exists_app_ambientTwistMap_eq_smul_of_mem_map (q : ℕ) (V : (blowupSche
     (Finset.univ : Finset (Fin n))
     (fun i => (f i • (g i : Γ(blowupScheme I, V))) • c)
     (fun i _ => by
-      obtain ⟨b, hbI, hb⟩ := (g i).property
+      obtain ⟨b, hbI, hb⟩ := (g i).2
       obtain ⟨s, hs⟩ := exists_app_ambientTwistMap_eq_globalSmul I q hbI V (f i • c)
       refine ⟨s, hs.trans ?_⟩
       rw [app_globalSmulCenter_blowupTwist, map_leTop_pullbackCoeff, ← hb, smul_eq_mul,
@@ -255,28 +251,6 @@ theorem exists_app_ambientTwistMap_eq_smul_of_mem_map (q : ℕ) (V : (blowupSche
   refine ⟨s, hs.trans ?_⟩
   rw [← hfg]
   exact Finset.sum_smul.symm
-
-/-! ### Sections of `X.Modules`, for variables
-
-The tensor products of this file are taken in `X.Modules`, with the local instance
-`modulesMonoidal`, while `Stacks.SheafOfModules.TensorUnit.exists_sieve_sum_toTensorSheafSection`
-is stated for the instance `Stacks.SheafOfModules.OnSpace.monoidal` on
-`SheafOfModules (structureSheafRing X)` that `modulesMonoidal` is defined as. The lemma below
-restates it for a variable scheme and variable sheaves, so that the two spellings meet only on
-variables; instantiated at the concrete sheaves of `exists_restrict_eq_app_ambientTwistMap`, it
-saves a third of that proof's elaboration. -/
-
-/-- `Stacks.SheafOfModules.TensorUnit.exists_sieve_sum_toTensorSheafSection` in `X.Modules`:
-a section of `M ⊗ N` is, on a covering sieve, a finite sum of local pure tensors. -/
-private theorem modules_exists_sieve_sum_tensorObjTmul {X : Scheme.{u}} (M N : X.Modules)
-    (U : X.Opens) (t : (M ⊗ N).val.obj (op U)) :
-    ∃ S : Sieve U, S ∈ Stacks.SheafOfModules.TensorStalkRingedSpace.JX X.toRingedSpace U ∧
-      ∀ ⦃V : X.Opens⦄ (k : V ⟶ U), S.arrows k →
-        ∃ (n : ℕ) (a : Fin n → Γ(M, V)) (b : Fin n → Γ(N, V)),
-          (M ⊗ N).val.map k.op t =
-            ∑ j, tensorObjTmul X.toRingedSpace M N (op V) (a j) (b j) :=
-  Stacks.SheafOfModules.TensorUnit.exists_sieve_sum_toTensorSheafSection
-    (X := X.toRingedSpace) (F := M) N U t
 
 /-! ### The twisted ideal map on a pure tensor -/
 
@@ -287,7 +261,7 @@ theorem app_twistedThickeningIdealMap_tmul (n q : ℕ) (V : (blowupScheme I).Ope
         (tensorObjTmul (blowupScheme I).toRingedSpace (thickeningIdealSheaf I n)
           (blowupTwist I q) (op V) a c) =
       sectionOfUnit I V ((thickeningIdealι I n).val.app (op V) a) • c := by
-  change ((λ_ (blowupTwist I q)).hom).val.app (op V)
+  show ((λ_ (blowupTwist I q)).hom).val.app (op V)
       (((thickeningIdealι I n ▷ blowupTwist I q)).val.app (op V) _) = _
   refine Eq.trans (congrArg (fun z => ((λ_ (blowupTwist I q)).hom).val.app (op V) z)
     (whiskerRight_tmul (blowupScheme I).toRingedSpace (thickeningIdealι I n)
@@ -305,11 +279,11 @@ private theorem app_eq_of_eq {M N : (blowupScheme I).Modules} {f g : M ⟶ N} (h
 `Stacks.LocalCohomology.UniformityIII.mem_map_pullbackCoeffLE_of_app_thickeningProj_one_eq_zero`
 read on a section of the kernel, which the kernel inclusion kills by `kernel.condition`. -/
 theorem mem_map_pullbackCoeffLE_sectionOfUnit_thickeningIdealι
-    (V : (blowupScheme I).affineOpens) (a : (thickeningIdealSheaf I 1).val.obj (op V.val)) :
-    sectionOfUnit I V.val ((thickeningIdealι I 1).val.app (op V.val) a) ∈
-      Ideal.map (pullbackCoeffLE I V.val).hom I :=
+    (V : (blowupScheme I).affineOpens) (a : (thickeningIdealSheaf I 1).val.obj (op V.1)) :
+    sectionOfUnit I V.1 ((thickeningIdealι I 1).val.app (op V.1) a) ∈
+      Ideal.map (pullbackCoeffLE I V.1).hom I :=
   mem_map_pullbackCoeffLE_of_app_thickeningProj_one_eq_zero I V _
-    (app_eq_of_eq I (kernel.condition (thickeningProj I 1)) V.val a)
+    (app_eq_of_eq I (kernel.condition (thickeningProj I 1)) V.1 a)
 
 /-! ### Surjectivity of the canonical lift, for every twist -/
 
@@ -332,11 +306,11 @@ theorem exists_restrict_eq_app_ambientTwistMap (q : ℕ) (U : (blowupScheme I).O
   classical
   set L := kernel.lift (thickeningTwistProj I 1 q) (twistedThickeningIdealMap I 1 q)
     (twistedThickeningIdealMap_comp_thickeningTwistProj_eq_zero I 1 q) with hL
-  have : IsIso L := isIso_kernelLift_twistedThickeningIdealMap I 1 q
+  haveI : IsIso L := isIso_kernelLift_twistedThickeningIdealMap I 1 q
   set z := (inv L).val.app (op U) t with hzdef
   have hz : L.val.app (op U) z = t := app_eq_of_eq I (IsIso.inv_hom_id L) U t
-  obtain ⟨S, hSmem, hS⟩ :=
-    modules_exists_sieve_sum_tensorObjTmul (thickeningIdealSheaf I 1) (blowupTwist I q) U z
+  obtain ⟨S, hSmem, hS⟩ := Stacks.SheafOfModules.TensorUnit.exists_sieve_sum_toTensorSheafSection
+    (X := (blowupScheme I).toRingedSpace) (F := thickeningIdealSheaf I 1) (blowupTwist I q) U z
   obtain ⟨W, k, hSk, hxW⟩ := (Opens.mem_grothendieckTopology _).mp hSmem x hxU
   obtain ⟨V, hVaff, hxV, hVW⟩ :=
     TopologicalSpace.Opens.isBasis_iff_nbhd.mp (blowupScheme I).isBasis_affineOpens hxW
@@ -394,11 +368,11 @@ theorem isIso_kernelLift_ambientTwistMap (q : ℕ) :
     (twistedThickeningIdealMap_comp_thickeningTwistProj_eq_zero I 1 q) with hL
   set K := kernel.lift (thickeningTwistProj I 1 q) (ambientTwistMap I q)
     (ambientTwistMap_comp_thickeningTwistProj_eq_zero I q) with hK
-  have : IsIso L := isIso_kernelLift_twistedThickeningIdealMap I 1 q
-  have hepi : Epi (K ≫ inv L) := by
-    have := epi_kernelLift_ambientTwistMap I q
+  haveI : IsIso L := isIso_kernelLift_twistedThickeningIdealMap I 1 q
+  haveI hepi : Epi (K ≫ inv L) := by
+    haveI := epi_kernelLift_ambientTwistMap I q
     infer_instance
-  have : IsIso (K ≫ inv L) :=
+  haveI : IsIso (K ≫ inv L) :=
     @Stacks.SheafOfModules.isIso_of_epi_of_isInvertible (blowupScheme I).toRingedSpace
       (blowupTwist I (q + 1))
       (thickeningIdealSheaf I 1 ⊗ blowupTwist I q : (blowupScheme I).Modules) _ hepi

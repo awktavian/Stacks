@@ -110,7 +110,7 @@ theorem finite_irreducibleComponents_of_isCompact_sigma {ι : Type u} [Small.{u}
     t.finite_toSet (V := fun i => Subtype.val ⁻¹' Set.range ⇑(Sigma.ι Y i).base)
     (fun i => (hRopen i).preimage continuous_subtype_val)
     (fun i => (hRpre i).preimage U.isOpen.isOpenEmbedding_subtypeVal) fun x => ?_
-  obtain ⟨i, hit, hxi⟩ := Set.mem_iUnion₂.1 (ht x.property)
+  obtain ⟨i, hit, hxi⟩ := Set.mem_iUnion₂.1 (ht x.2)
   exact ⟨i, hit, hxi⟩
 
 end AlgebraicGeometry

@@ -128,7 +128,7 @@ attribute [local instance] HasDerivedCategory.standard
 `StacksFrontier/Algebra/Homology/DerivedCategory/TruncGELTSingle.lean:98`, which this module
 imports. Uses here and in `UnboundedEquivalenceRelativeSituation` name that one. -/
 
-variable {X Y : RingedSite.{w, w, w}}
+variable {X Y : RingedTopos.{w, w, w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [HasSheafify X.J AddCommGrpCat.{w}]
@@ -192,8 +192,7 @@ variable (hA : ∀ M, A' M → A (f.pullbackTopos.obj M))
 include hA in
 omit [EnoughInjectives (SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))]
   [EnoughInjectives (SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))]
-  [A'.IsWeakSerreClass] [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
-  [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
+  [A'.IsWeakSerreClass] in
 /-- `Lf^*` carries `D_{𝒜'}(𝒪')` into `D_𝒜(𝒪)`: its cohomology objects are `f^*` of those of the
 source, and `f^*` carries `𝒜'` into `𝒜`. -/
 theorem derivedCategoryB_derivedPullback_obj_of_exact
@@ -237,21 +236,21 @@ theorem isLE_derivedPushforward_singleFunctor_obj_of_exact
 
 variable (B : Set X.C)
   (basisCover : ∀ U : X.C, ∃ 𝒰 : PreZeroHypercover.{w} U,
-    𝒰.sieve₀ ∈ X.J U ∧ ∀ i, 𝒰.X i ∈ B)
-  (degreeBound : ∀ V : X.C, V ∈ B → ℤ)
-  (coverings : ∀ V : X.C, V ∈ B → Stacks.Cohomology.CofinalCoveringSystem X.J V)
-  (vanishing : ∀ (V : X.C) (hV : V ∈ B) (𝒰 : PreZeroHypercover.{w} V),
-    𝒰 ∈ (coverings V hV).cov → ∀ (i : 𝒰.I₀) (p : ℕ), degreeBound V hV < (p : ℤ) →
+    𝒰.sieve₀ ∈ X.J U ∧ ∀ i, B (𝒰.X i))
+  (degreeBound : ∀ V : X.C, B V → ℤ)
+  (coverings : ∀ V : X.C, B V → Stacks.Cohomology.CofinalCoveringSystem X.J V)
+  (vanishing : ∀ (V : X.C) (hV : B V) (𝒰 : PreZeroHypercover.{w} V),
+    (coverings V hV).cov 𝒰 → ∀ (i : 𝒰.I₀) (p : ℕ), degreeBound V hV < (p : ℤ) →
       ∀ F : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O), A F →
         IsZero (Stacks.Cohomology.moduleCohomology (Stacks.SheafOfModules.Tensor.ringSheaf X.O)
             (𝒰.X i) p F))
   (B' : Set Y.C)
   (basisCover' : ∀ U : Y.C, ∃ 𝒰 : PreZeroHypercover.{w} U,
-    𝒰.sieve₀ ∈ Y.J U ∧ ∀ i, 𝒰.X i ∈ B')
-  (degreeBound' : ∀ V : Y.C, V ∈ B' → ℤ)
-  (coverings' : ∀ V : Y.C, V ∈ B' → Stacks.Cohomology.CofinalCoveringSystem Y.J V)
-  (vanishing' : ∀ (V : Y.C) (hV : V ∈ B') (𝒰 : PreZeroHypercover.{w} V),
-    𝒰 ∈ (coverings' V hV).cov → ∀ (i : 𝒰.I₀) (p : ℕ), degreeBound' V hV < (p : ℤ) →
+    𝒰.sieve₀ ∈ Y.J U ∧ ∀ i, B' (𝒰.X i))
+  (degreeBound' : ∀ V : Y.C, B' V → ℤ)
+  (coverings' : ∀ V : Y.C, B' V → Stacks.Cohomology.CofinalCoveringSystem Y.J V)
+  (vanishing' : ∀ (V : Y.C) (hV : B' V) (𝒰 : PreZeroHypercover.{w} V),
+    (coverings' V hV).cov 𝒰 → ∀ (i : 𝒰.I₀) (p : ℕ), degreeBound' V hV < (p : ℤ) →
       ∀ F : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O), A' F →
         IsZero (Stacks.Cohomology.moduleCohomology (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)
             (𝒰.X i) p F))
@@ -298,7 +297,7 @@ theorem isIso_derivedCounit_app_of_derivedCategoryB_of_exact
     (NatIso.isIso_map_iff (derivedPullbackCompHomologyFunctorIso f j)
       ((derivedPushforward f).map
         ((DerivedCategory.TStructure.t.truncGEπ (-(n : ℤ))).app K))).2 (by
-      change IsIso (f.pullbackTopos.map
+      show IsIso (f.pullbackTopos.map
         ((DerivedCategory.homologyFunctor (SheafOfModules.{w}
             (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) j).map
           ((derivedPushforward f).map
@@ -357,10 +356,10 @@ theorem isIso_of_isIso_pullbackTopos_map
   let g' : (⟨M, hM⟩ : A'.FullSubcategory) ⟶ ⟨N, hN⟩ := ObjectProperty.homMk g
   have : IsIso (F.map g') := by
     refine (ObjectProperty.isIso_hom_iff (F.map g')).1 ?_
-    change IsIso (f.pullbackTopos.map g)
+    show IsIso (f.pullbackTopos.map g)
     exact inferInstance
   have : IsIso g' := isIso_of_reflects_iso g' F
-  change IsIso g'.hom
+  show IsIso g'.hom
   exact inferInstance
 
 include hmos hA hEquiv hUnit basisCover vanishing basisCover' vanishing' in
@@ -410,7 +409,7 @@ theorem isIso_derivedUnit_app_of_derivedCategoryB_of_exact
         ((derivedPullbackPushforwardAdjunctionOfExact f).unit.app K))) :=
     (NatIso.isIso_map_iff (derivedPullbackCompHomologyFunctorIso f j)
       ((derivedPullbackPushforwardAdjunctionOfExact f).unit.app K)).1 (by
-      change IsIso ((DerivedCategory.homologyFunctor (SheafOfModules.{w}
+      show IsIso ((DerivedCategory.homologyFunctor (SheafOfModules.{w}
           (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) j).map
         ((derivedPullback f).map
           ((derivedPullbackPushforwardAdjunctionOfExact f).unit.app K)))
@@ -483,21 +482,21 @@ variable (hmos : f.u.IsMorphismOfSites Y.J X.J)
   (hEquiv : (A.lift (A'.ι ⋙ f.pullbackTopos) (fun N ↦ hA N.obj N.property)).IsEquivalence)
   (B : Set X.C)
   (basisCover : ∀ U : X.C, ∃ 𝒰 : PreZeroHypercover.{w} U,
-    𝒰.sieve₀ ∈ X.J U ∧ ∀ i, 𝒰.X i ∈ B)
-  (degreeBound : ∀ V : X.C, V ∈ B → ℤ)
-  (coverings : ∀ V : X.C, V ∈ B → Stacks.Cohomology.CofinalCoveringSystem X.J V)
-  (vanishing : ∀ (V : X.C) (hV : V ∈ B) (𝒰 : PreZeroHypercover.{w} V),
-    𝒰 ∈ (coverings V hV).cov → ∀ (i : 𝒰.I₀) (p : ℕ), degreeBound V hV < (p : ℤ) →
+    𝒰.sieve₀ ∈ X.J U ∧ ∀ i, B (𝒰.X i))
+  (degreeBound : ∀ V : X.C, B V → ℤ)
+  (coverings : ∀ V : X.C, B V → Stacks.Cohomology.CofinalCoveringSystem X.J V)
+  (vanishing : ∀ (V : X.C) (hV : B V) (𝒰 : PreZeroHypercover.{w} V),
+    (coverings V hV).cov 𝒰 → ∀ (i : 𝒰.I₀) (p : ℕ), degreeBound V hV < (p : ℤ) →
       ∀ F : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O), A F →
         IsZero (Stacks.Cohomology.moduleCohomology (Stacks.SheafOfModules.Tensor.ringSheaf X.O)
             (𝒰.X i) p F))
   (B' : Set Y.C)
   (basisCover' : ∀ U : Y.C, ∃ 𝒰 : PreZeroHypercover.{w} U,
-    𝒰.sieve₀ ∈ Y.J U ∧ ∀ i, 𝒰.X i ∈ B')
-  (degreeBound' : ∀ V : Y.C, V ∈ B' → ℤ)
-  (coverings' : ∀ V : Y.C, V ∈ B' → Stacks.Cohomology.CofinalCoveringSystem Y.J V)
-  (vanishing' : ∀ (V : Y.C) (hV : V ∈ B') (𝒰 : PreZeroHypercover.{w} V),
-    𝒰 ∈ (coverings' V hV).cov → ∀ (i : 𝒰.I₀) (p : ℕ), degreeBound' V hV < (p : ℤ) →
+    𝒰.sieve₀ ∈ Y.J U ∧ ∀ i, B' (𝒰.X i))
+  (degreeBound' : ∀ V : Y.C, B' V → ℤ)
+  (coverings' : ∀ V : Y.C, B' V → Stacks.Cohomology.CofinalCoveringSystem Y.J V)
+  (vanishing' : ∀ (V : Y.C) (hV : B' V) (𝒰 : PreZeroHypercover.{w} V),
+    (coverings' V hV).cov 𝒰 → ∀ (i : 𝒰.I₀) (p : ℕ), degreeBound' V hV < (p : ℤ) →
       ∀ F : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O), A' F →
         IsZero (Stacks.Cohomology.moduleCohomology (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)
             (𝒰.X i) p F))
@@ -505,13 +504,11 @@ variable (hmos : f.u.IsMorphismOfSites Y.J X.J)
 include hmos hf hA in
 omit [EnoughInjectives (SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))]
   [EnoughInjectives (SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))]
-  [A'.IsWeakSerreClass] [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
-/-- **Derived pullback restricts, for a morphism of ringed topoi induced by a morphism of sites**
-(the hypothesis `hmos`). Let `f` be a flat such morphism and let `𝒜 ⊂ Mod(𝒪)`, `𝒜' ⊂ Mod(𝒪')` be
-weak Serre subcategories with `f^*𝒜' ⊂ 𝒜`. Then `Lf^*` carries `D_{𝒜'}(𝒪')` into `D_𝒜(𝒪)`.
-This is the special case of Stacks 0D7V for morphisms presented by sites; the statement for an
-arbitrary morphism of ringed topoi is
-`Stacks.Cohomology.CohomologicalDescent.OfRingedToposHom.derivedCategoryB_derivedPullback_obj`. -/
+  [A'.IsWeakSerreClass] in
+/-- **Stacks 0D7V**, the assertion that derived pullback restricts. Let `f` be a flat morphism of
+ringed topoi and let `𝒜 ⊂ Mod(𝒪)`, `𝒜' ⊂ Mod(𝒪')` be weak Serre subcategories with
+`f^*𝒜' ⊂ 𝒜`. Then `Lf^*` carries `D_{𝒜'}(𝒪')` into `D_𝒜(𝒪)`. -/
+@[stacks 0D7V "derived pullback"]
 theorem derivedCategoryB_derivedPullback_obj :
     letI := f.pullbackTopos_preservesFiniteLimits hmos hf
     letI := f.pullbackTopos_preservesFiniteColimits

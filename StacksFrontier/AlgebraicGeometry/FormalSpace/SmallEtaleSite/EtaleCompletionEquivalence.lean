@@ -166,12 +166,12 @@ theorem QuotientSystem.eq_of_continuousHom [IsTopologicalRing A] [IsLinearTopolo
   refine QuotientSystem.ext_overS (funext fun K ↦ ?_)
   obtain ⟨J, hJ⟩ :=
     exists_isWeakIdealOfDefinition_le_comap hA.1 f.toRingHom f.continuous K
-  have hJ' : J.val ≤ Ideal.comap f'.toRingHom K.val := by
+  have hJ' : J.1 ≤ Ideal.comap f'.toRingHom K.1 := by
     rw [← h]; exact hJ
-  have hq : Ideal.quotientMap K.val f.toRingHom hJ =
-      Ideal.quotientMap K.val f'.toRingHom hJ' := by
+  have hq : Ideal.quotientMap K.1 f.toRingHom hJ =
+      Ideal.quotientMap K.1 f'.toRingHom hJ' := by
     refine Ideal.Quotient.ringHom_ext (RingHom.ext fun a ↦ ?_)
-    change Ideal.Quotient.mk K.val (f.toRingHom a) = Ideal.Quotient.mk K.val (f'.toRingHom a)
+    show Ideal.Quotient.mk K.1 (f.toRingHom a) = Ideal.Quotient.mk K.1 (f'.toRingHom a)
     rw [h]
   rw [← f.overS J K hJ, ← f'.overS J K hJ', hq]
 
@@ -204,14 +204,14 @@ topological rings over `S`. This is the `R`-algebra structure the object carries
 def structureHom (Y : EtaleCompletion R) :
     ContinuousHom D (Y.quotientSystem hR D hD) :=
   (completionOverContinuousHomWithCanonicalMap B S hS Y.str Y.finiteType_str hR D
-    hD).val
+    hD).1
 
 /-- The underlying ring map of `AlgebraicGeometry.FormalSpace.EtaleCompletion.structureHom` is
 the canonical map `R → A^∧`, which is the structure map of the object. -/
 theorem structureHom_toRingHom (Y : EtaleCompletion R) :
     (Y.structureHom hR D hD).toRingHom = Y.structureMap :=
   (completionOverContinuousHomWithCanonicalMap B S hS Y.str Y.finiteType_str hR D
-    hD).property
+    hD).2
 
 /-- The large-site condition passes from the base to the completion of an object of
 category (2), by Stacks 0ANM. -/
@@ -350,7 +350,7 @@ theorem full_etaleCompletionCharts : (etaleCompletionCharts hR D hD).Full where
     set φ : Z.unop ⟶ Y.unop := ⟨g.toRingHom, g.continuous, hR'⟩
     have hchart : EtaleCompletion.chartHom hR D hD φ = g := continuousHom_ext' rfl
     refine ⟨Opposite.op φ, ObjectProperty.hom_ext _ (Over.OverMorphism.ext ?_)⟩
-    change formalSpectrumMap (Z.unop.isWeaklyAdmissible_completion hR)
+    show formalSpectrumMap (Z.unop.isWeaklyAdmissible_completion hR)
       (EtaleCompletion.chartHom hR D hD φ) = m.hom.left
     rwa [hchart]
 
@@ -377,7 +377,7 @@ theorem essSurj_etaleCompletionCharts : (etaleCompletionCharts hR D hD).EssSurj 
     refine ⟨Opposite.op Y, ⟨(IsAffineEtaleFormalChart B S hS
       (formalSpectrum D)).fullyFaithfulι.preimageIso (Over.isoMk ε.symm ?_)⟩⟩
     rw [Iso.symm_hom]
-    change ε.inv ≫ W.obj.hom = formalSpectrumMap hR (Y.structureHom hR D hD)
+    show ε.inv ≫ W.obj.hom = formalSpectrumMap hR (Y.structureHom hR D hD)
     rw [← hε, ← hcEq, Iso.inv_hom_id_assoc]
 
 /-- **Stacks 0AN8.** Let `S` be a scheme contained in a big fppf site `B` and let `R` be a

@@ -42,10 +42,6 @@ the higher direct images `Rᵠf_*𝐆_a` and of the map `F - 1` on them. This is
 * [Stacks Project, Tag 0A3J](https://stacks.math.columbia.edu/tag/0A3J)
 -/
 
-attribute [local instance high]
-  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
-  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
@@ -89,7 +85,7 @@ theorem isIso_additiveDirectImageComparison
     funext x
     obtain ⟨x, rfl⟩ := ofSection_surjective x
     rfl
-  change Function.Bijective ((additiveDirectImageComparisonGeneral.{u, v} f).hom.app V : _ → _)
+  show Function.Bijective ((additiveDirectImageComparisonGeneral.{u, v} f).hom.app V : _ → _)
   rw [this]
   have hof : Function.Bijective (ofSection.{u, v} (U := (smallEtaleBaseChange f).obj V.unop)) :=
     ⟨ofSection_injective, ofSection_surjective⟩
@@ -107,7 +103,7 @@ theorem artinSchreierMap_comp_additiveDirectImageComparison_unconditional :
       additiveDirectImageComparisonGeneral.{u, v} f ≫
         (etaleAbelianDirectImage.{u, v} f).map (artinSchreierMap.{u, v} X hp hX) := by
   simp only [artinSchreierMap, Preadditive.sub_comp, Preadditive.comp_sub, Functor.map_sub,
-    Category.id_comp,
+    Functor.map_id, Category.id_comp, Category.comp_id,
     frobeniusMap_comp_additiveDirectImageComparison_general f hp hS hX]
   rw [CategoryTheory.Functor.map_id, Category.comp_id]
 

@@ -144,7 +144,7 @@ variable (hX : IsAlgebraicSpace B S hS X)
 /-- The pullback of rational functions to an étale chart does not depend on the proof that the
 chart is étale, and may be computed with any spelling of the chart morphism. -/
 theorem rationalFunctionsToTotalFractionRing_congr_chart (U : BigFppfOver B S hS)
-    [IsAffine U.left.obj] [IsReduced U.left.obj] [IsLocallyNoetherian U.left.obj]
+    [IsAffine U.left.1] [IsReduced U.left.1] [IsLocallyNoetherian U.left.1]
     {c c' : yoneda.obj U ⟶ X} (h : c = c') (hc : IsEtale B S hS c) (hc' : IsEtale B S hS c') :
     rationalFunctionsToTotalFractionRing B S hS hX U c hc =
       rationalFunctionsToTotalFractionRing B S hS hX U c' hc' := by
@@ -155,11 +155,11 @@ theorem rationalFunctionsToTotalFractionRing_congr_chart (U : BigFppfOver B S hS
 function of `X` is read in `Q(Γ(V, 𝒪_V))` by the first half of Stacks 0ENK
 (`AlgebraicGeometry.Space.rationalFunctionsToTotalFractionRing`) and then in `Q(𝒪_{V, v})` along
 the germ at `v`. -/
-def chartPointRationalFunctionMap (V : SmallEtale B S hS X) [IsAffine V.obj.left.left.obj]
-    [IsReduced V.obj.left.left.obj] [IsLocallyNoetherian V.obj.left.left.obj]
-    (v : V.obj.left.left.obj) :
-    rationalFunctions B S hS hX →+* FractionRing (V.obj.left.left.obj.presheaf.stalk v) :=
-  (V.obj.left.left.obj.totalFractionRingToStalkFractionRing v).comp
+def chartPointRationalFunctionMap (V : SmallEtale B S hS X) [IsAffine V.obj.left.left.1]
+    [IsReduced V.obj.left.left.1] [IsLocallyNoetherian V.obj.left.left.1]
+    (v : V.obj.left.left.1) :
+    rationalFunctions B S hS hX →+* FractionRing (V.obj.left.left.1.presheaf.stalk v) :=
+  (V.obj.left.left.1.totalFractionRingToStalkFractionRing v).comp
     (rationalFunctionsToTotalFractionRing B S hS hX V.obj.left V.obj.hom
       ((isEtale_iff_presheaf_of_yoneda B S hS V.obj.hom).2 V.property))
 
@@ -174,28 +174,28 @@ the image of `w` to the reading at `w`, by the chart independence of Stacks 0ENK
 (`AlgebraicGeometry.Space.rationalFunctionsToTotalFractionRing_comp_eq`) and the compatibility
 of germs with stalk maps. -/
 theorem ordTotalFracInt_chartPointRationalFunctionMap_map {V W : SmallEtale B S hS X}
-    [IsAffine V.obj.left.left.obj] [IsReduced V.obj.left.left.obj]
-    [IsLocallyNoetherian V.obj.left.left.obj]
-    [IsAffine W.obj.left.left.obj] [IsReduced W.obj.left.left.obj]
-    [IsLocallyNoetherian W.obj.left.left.obj]
-    (g : W ⟶ V) (w : W.obj.left.left.obj)
-    [Ring.KrullDimLE 1 (V.obj.left.left.obj.presheaf.stalk ((chartSchemeMap g).base w))]
-    [Ring.KrullDimLE 1 (W.obj.left.left.obj.presheaf.stalk w)]
+    [IsAffine V.obj.left.left.1] [IsReduced V.obj.left.left.1]
+    [IsLocallyNoetherian V.obj.left.left.1]
+    [IsAffine W.obj.left.left.1] [IsReduced W.obj.left.left.1]
+    [IsLocallyNoetherian W.obj.left.left.1]
+    (g : W ⟶ V) (w : W.obj.left.left.1)
+    [Ring.KrullDimLE 1 (V.obj.left.left.1.presheaf.stalk ((chartSchemeMap g).base w))]
+    [Ring.KrullDimLE 1 (W.obj.left.left.1.presheaf.stalk w)]
     (f : rationalFunctions B S hS hX) (hf : IsUnit f) :
-    Ring.ordTotalFracInt (V.obj.left.left.obj.presheaf.stalk ((chartSchemeMap g).base w))
+    Ring.ordTotalFracInt (V.obj.left.left.1.presheaf.stalk ((chartSchemeMap g).base w))
         (chartPointRationalFunctionMap B S hS hX V ((chartSchemeMap g).base w) f)
         (hf.map _) =
-      Ring.ordTotalFracInt (W.obj.left.left.obj.presheaf.stalk w)
+      Ring.ordTotalFracInt (W.obj.left.left.1.presheaf.stalk w)
         (chartPointRationalFunctionMap B S hS hX W w f) (hf.map _) := by
-  set gs : W.obj.left.left.obj ⟶ V.obj.left.left.obj := chartSchemeMap g with hgs
+  set gs : W.obj.left.left.1 ⟶ V.obj.left.left.1 := chartSchemeMap g with hgs
   have het : Etale gs := etale_toScheme_toOver_map B S hS X g
-  have hφ₀ : (V.obj.left.left.obj.presheaf.stalk (gs.base w))⁰ ≤
-      (W.obj.left.left.obj.presheaf.stalk w)⁰.comap (gs.stalkMap w).hom :=
+  have hφ₀ : (V.obj.left.left.1.presheaf.stalk (gs.base w))⁰ ≤
+      (W.obj.left.left.1.presheaf.stalk w)⁰.comap (gs.stalkMap w).hom :=
     fun _ hx => stalkMap_mem_nonZeroDivisors_of_flat gs w hx
-  refine Ring.ordTotalFracInt_eq_of_map_eq (C := W.obj.left.left.obj.presheaf.stalk w)
-    (K := FractionRing (V.obj.left.left.obj.presheaf.stalk (gs.base w)))
-    (K' := FractionRing (W.obj.left.left.obj.presheaf.stalk w))
-    (L := FractionRing (W.obj.left.left.obj.presheaf.stalk w))
+  refine Ring.ordTotalFracInt_eq_of_map_eq (C := W.obj.left.left.1.presheaf.stalk w)
+    (K := FractionRing (V.obj.left.left.1.presheaf.stalk (gs.base w)))
+    (K' := FractionRing (W.obj.left.left.1.presheaf.stalk w))
+    (L := FractionRing (W.obj.left.left.1.presheaf.stalk w))
     (gs.stalkMap w).hom (RingHom.id _) hφ₀ le_rfl
     (ord_stalkMap_of_etale gs w) (fun _ => rfl) _ _ ?_
   rw [IsLocalization.map_id]
@@ -207,10 +207,10 @@ theorem ordTotalFracInt_chartPointRationalFunctionMap_map {V W : SmallEtale B S 
   have hc' : IsEtale B S hS (yoneda.map g.hom.left ≫ V.obj.hom) := hW ▸ hcW
   have key := rationalFunctionsToTotalFractionRing_comp_eq B S hS hX (U := V.obj.left)
     (V := W.obj.left) g.hom.left hcV hc'
-    ((IsLocalization.map (T := (W.obj.left.left.obj.presheaf.stalk w)⁰)
-      (FractionRing (W.obj.left.left.obj.presheaf.stalk w)) (gs.stalkMap w).hom hφ₀).comp
-      (V.obj.left.left.obj.totalFractionRingToStalkFractionRing (gs.base w)))
-    (W.obj.left.left.obj.totalFractionRingToStalkFractionRing w) (fun a => ?_) f
+    ((IsLocalization.map (T := (W.obj.left.left.1.presheaf.stalk w)⁰)
+      (FractionRing (W.obj.left.left.1.presheaf.stalk w)) (gs.stalkMap w).hom hφ₀).comp
+      (V.obj.left.left.1.totalFractionRingToStalkFractionRing (gs.base w)))
+    (W.obj.left.left.1.totalFractionRingToStalkFractionRing w) (fun a => ?_) f
   · have hρ := DFunLike.congr_fun (rationalFunctionsToTotalFractionRing_congr_chart B S hS hX
       W.obj.left hW.symm hc' hcW) f
     exact key.symm.trans (congrArg _ hρ)
@@ -228,26 +228,26 @@ Both are compared at a point of a common affine refinement
 hypothesis on the local rings of the refinement is supplied by `hdim`, which asks it at every
 point over the given point of `|X|`. -/
 theorem ordTotalFracInt_chartPointRationalFunctionMap_eq (U V : SmallEtale B S hS X)
-    [IsAffine U.obj.left.left.obj] [IsReduced U.obj.left.left.obj]
-    [IsLocallyNoetherian U.obj.left.left.obj]
-    [IsAffine V.obj.left.left.obj] [IsReduced V.obj.left.left.obj]
-    [IsLocallyNoetherian V.obj.left.left.obj]
-    (hred : ∀ W : SmallEtale B S hS X, IsReduced W.obj.left.left.obj)
-    (hnoeth : ∀ W : SmallEtale B S hS X, IsLocallyNoetherian W.obj.left.left.obj)
-    (u : U.obj.left.left.obj) (v : V.obj.left.left.obj)
-    (hdim : ∀ (W : SmallEtale B S hS X) (w : W.obj.left.left.obj),
+    [IsAffine U.obj.left.left.1] [IsReduced U.obj.left.left.1]
+    [IsLocallyNoetherian U.obj.left.left.1]
+    [IsAffine V.obj.left.left.1] [IsReduced V.obj.left.left.1]
+    [IsLocallyNoetherian V.obj.left.left.1]
+    (hred : ∀ W : SmallEtale B S hS X, IsReduced W.obj.left.left.1)
+    (hnoeth : ∀ W : SmallEtale B S hS X, IsLocallyNoetherian W.obj.left.left.1)
+    (u : U.obj.left.left.1) (v : V.obj.left.left.1)
+    (hdim : ∀ (W : SmallEtale B S hS X) (w : W.obj.left.left.1),
       chartSchemeToPoints B S hS X W w = chartSchemeToPoints B S hS X V v →
-        Ring.KrullDimLE 1 (W.obj.left.left.obj.presheaf.stalk w))
+        Ring.KrullDimLE 1 (W.obj.left.left.1.presheaf.stalk w))
     (huv : chartSchemeToPoints B S hS X U u = chartSchemeToPoints B S hS X V v)
-    [Ring.KrullDimLE 1 (U.obj.left.left.obj.presheaf.stalk u)]
-    [Ring.KrullDimLE 1 (V.obj.left.left.obj.presheaf.stalk v)]
+    [Ring.KrullDimLE 1 (U.obj.left.left.1.presheaf.stalk u)]
+    [Ring.KrullDimLE 1 (V.obj.left.left.1.presheaf.stalk v)]
     (f : rationalFunctions B S hS hX) (hf : IsUnit f) :
-    Ring.ordTotalFracInt (U.obj.left.left.obj.presheaf.stalk u)
+    Ring.ordTotalFracInt (U.obj.left.left.1.presheaf.stalk u)
         (chartPointRationalFunctionMap B S hS hX U u f) (hf.map _) =
-      Ring.ordTotalFracInt (V.obj.left.left.obj.presheaf.stalk v)
+      Ring.ordTotalFracInt (V.obj.left.left.1.presheaf.stalk v)
         (chartPointRationalFunctionMap B S hS hX V v f) (hf.map _) := by
   obtain ⟨W, a, b, w, hWaff, hwa, hwb⟩ := exists_affine_common_chart_point B S hS U V u v huv
-  have : IsAffine W.obj.left.left.obj := hWaff
+  have : IsAffine W.obj.left.left.1 := hWaff
   have := hred W
   have := hnoeth W
   have hwv : chartSchemeToPoints B S hS X W w = chartSchemeToPoints B S hS X V v := by
@@ -268,9 +268,9 @@ include hX hdec in
 dimension one.** The dimension of the local ring of `|X|` at the generic point is one, and it is
 the dimension of the local ring of any étale chart at any point above it
 (`AlgebraicGeometry.Space.coheight_eq_one_of_chartPoint_genericPoint`). -/
-theorem PrimeDivisor.ringKrullDim_chartStalk (V : SmallEtale B S hS X) (v : V.obj.left.left.obj)
+theorem PrimeDivisor.ringKrullDim_chartStalk (V : SmallEtale B S hS X) (v : V.obj.left.left.1)
     (hv : chartSchemeToPoints B S hS X V v = Z.genericPoint B S hS X) :
-    ringKrullDim (V.obj.left.left.obj.presheaf.stalk v) = 1 := by
+    ringKrullDim (V.obj.left.left.1.presheaf.stalk v) = 1 := by
   have hcp := chartPoint_chartSchemeToPoints B S hS ⟨X, hX⟩ V v
   rw [hv] at hcp
   rw [ringKrullDim_stalk_eq_coheight,
@@ -281,9 +281,9 @@ theorem PrimeDivisor.ringKrullDim_chartStalk (V : SmallEtale B S hS X) (v : V.ob
 include hX hdec in
 /-- The local ring of an étale chart at a point over the generic point of a prime divisor has
 Krull dimension at most one. -/
-theorem PrimeDivisor.krullDimLE_chartStalk (V : SmallEtale B S hS X) (v : V.obj.left.left.obj)
+theorem PrimeDivisor.krullDimLE_chartStalk (V : SmallEtale B S hS X) (v : V.obj.left.left.1)
     (hv : chartSchemeToPoints B S hS X V v = Z.genericPoint B S hS X) :
-    Ring.KrullDimLE 1 (V.obj.left.left.obj.presheaf.stalk v) :=
+    Ring.KrullDimLE 1 (V.obj.left.left.1.presheaf.stalk v) :=
   Ring.krullDimLE_iff.mpr (by
     rw [Z.ringKrullDim_chartStalk B S hS hX hdec V v hv]
     exact_mod_cast le_rfl)
@@ -315,46 +315,48 @@ to the distinguished one, so that a consumer holding it in another spelling need
 a stalk. -/
 theorem PrimeDivisor.ord_eq_ordTotalFracInt_genericEtaleChart (hInt : IsIntegralSpace B S hS X)
     (hN : HasEtaleLocalProperty B S hS X (fun Y : Scheme.{u} => IsLocallyNoetherian Y))
-    [IsAffine (Z.genericEtaleChart B S hS hX hdec).obj.left.left.obj]
-    [IsReduced (Z.genericEtaleChart B S hS hX hdec).obj.left.left.obj]
-    [IsLocallyNoetherian (Z.genericEtaleChart B S hS hX hdec).obj.left.left.obj]
-    (u : (Z.genericEtaleChart B S hS hX hdec).obj.left.left.obj)
+    [IsAffine (Z.genericEtaleChart B S hS hX hdec).obj.left.left.1]
+    [IsReduced (Z.genericEtaleChart B S hS hX hdec).obj.left.left.1]
+    [IsLocallyNoetherian (Z.genericEtaleChart B S hS hX hdec).obj.left.left.1]
+    (u : (Z.genericEtaleChart B S hS hX hdec).obj.left.left.1)
     (hu : u = (Z.genericChart B S hS hX hdec).point)
-    [Ring.KrullDimLE 1 ((Z.genericEtaleChart B S hS hX hdec).obj.left.left.obj.presheaf.stalk u)]
+    [Ring.KrullDimLE 1 ((Z.genericEtaleChart B S hS hX hdec).obj.left.left.1.presheaf.stalk u)]
     (f : (rationalFunctions B S hS hX)ˣ) :
     (genericFractionEmbedding B S hS hX hdec hInt hN).ord f Z =
-      Ring.ordTotalFracInt ((Z.genericEtaleChart B S hS hX hdec).obj.left.left.obj.presheaf.stalk u)
+      Ring.ordTotalFracInt ((Z.genericEtaleChart B S hS hX hdec).obj.left.left.1.presheaf.stalk u)
         (chartPointRationalFunctionMap B S hS hX (Z.genericEtaleChart B S hS hX hdec) u
           (f : rationalFunctions B S hS hX)) (f.isUnit.map _) := by
   subst hu
+  have hCof := ElementaryEtaleNeighborhood.isCofiltered_of_nonempty B S hS X hX
+    (Z.genericPoint B S hS X) ⟨Z.genericChart B S hS hX hdec⟩
   have : IsLocalRing ↥(Z.genericHenselianLocalRing B S hS hX hdec) :=
     henselianLocalRing_isLocalRing B S hS X hX (Z.genericPoint B S hS X) hdec
   have := Z.nontrivial_genericHenselianLocalRing B S hS hX hdec hInt hN
   have := Z.isNoetherianRing_genericHenselianLocalRing B S hS hX hdec hInt hN
   have := Z.krullDimLE_genericHenselianLocalRing B S hS hX hdec hInt hN
   set U := Z.genericChart B S hS hX hdec with hU
-  have : IsReduced U.scheme.left.obj :=
-    ‹IsReduced (Z.genericEtaleChart B S hS hX hdec).obj.left.left.obj›
-  have : IsLocallyNoetherian U.scheme.left.obj :=
-    ‹IsLocallyNoetherian (Z.genericEtaleChart B S hS hX hdec).obj.left.left.obj›
-  have : Ring.KrullDimLE 1 (U.scheme.left.obj.presheaf.stalk U.point) :=
-    ‹Ring.KrullDimLE 1 ((Z.genericEtaleChart B S hS hX hdec).obj.left.left.obj.presheaf.stalk
+  have : IsReduced U.scheme.left.1 :=
+    ‹IsReduced (Z.genericEtaleChart B S hS hX hdec).obj.left.left.1›
+  have : IsLocallyNoetherian U.scheme.left.1 :=
+    ‹IsLocallyNoetherian (Z.genericEtaleChart B S hS hX hdec).obj.left.left.1›
+  have : Ring.KrullDimLE 1 (U.scheme.left.1.presheaf.stalk U.point) :=
+    ‹Ring.KrullDimLE 1 ((Z.genericEtaleChart B S hS hX hdec).obj.left.left.1.presheaf.stalk
       (Z.genericChart B S hS hX hdec).point)›
   set ρ := rationalFunctionsToTotalFractionRing B S hS hX U.scheme U.toSpace U.etale_toSpace
     with hρ
   have hemb : (genericFractionEmbedding B S hS hX hdec hInt hN).emb Z
       (f : rationalFunctions B S hS hX) =
-      Z.neighborhoodTotalFractionRingToGeneric B S hS hX hdec U
+      Z.neighborhoodTotalFractionRingToGeneric B S hS hX hdec U hCof
         (ρ (f : rationalFunctions B S hS hX)) := rfl
-  have hφ' : (↥(U.scheme.left.obj.presheaf.stalk U.point))⁰ ≤
+  have hφ' : (↥(U.scheme.left.1.presheaf.stalk U.point))⁰ ≤
       (↥(Z.genericHenselianLocalRing B S hS hX hdec))⁰.comap
         (stalkToHenselianLocalRing B S hS X hX (Z.genericPoint B S hS X) hdec U) :=
-    fun _ hr => stalkToHenselianLocalRing_mem_nonZeroDivisors B S hS hX hdec Z U hr
-  have hN' : Z.neighborhoodTotalFractionRingToGeneric B S hS hX hdec U =
+    fun _ hr => stalkToHenselianLocalRing_mem_nonZeroDivisors B S hS hX hdec Z hCof U hr
+  have hN' : Z.neighborhoodTotalFractionRingToGeneric B S hS hX hdec U hCof =
       (IsLocalization.map (Z.genericTotalFractionRing B S hS hX hdec)
         (stalkToHenselianLocalRing B S hS X hX (Z.genericPoint B S hS X) hdec U) hφ').comp
-        (U.scheme.left.obj.totalFractionRingToStalkFractionRing U.point) := by
-    refine IsLocalization.ringHom_ext (Γ(U.scheme.left.obj, ⊤))⁰ (RingHom.ext fun a => ?_)
+        (U.scheme.left.1.totalFractionRingToStalkFractionRing U.point) := by
+    refine IsLocalization.ringHom_ext (Γ(U.scheme.left.1, ⊤))⁰ (RingHom.ext fun a => ?_)
     rw [RingHom.comp_apply, RingHom.comp_apply, RingHom.comp_apply,
       Scheme.totalFractionRingToStalkFractionRing_algebraMap, IsLocalization.map_eq]
     exact IsLocalization.map_eq _ _
@@ -362,24 +364,24 @@ theorem PrimeDivisor.ord_eq_ordTotalFracInt_genericEtaleChart (hInt : IsIntegral
   calc (genericFractionEmbedding B S hS hX hdec hInt hN).ord f Z
       = Z.ord B S hS hX hdec ((genericFractionEmbedding B S hS hX hdec hInt hN).emb Z
           (f : rationalFunctions B S hS hX)) hunit := rfl
-    _ = Z.ord B S hS hX hdec (Z.neighborhoodTotalFractionRingToGeneric B S hS hX hdec U
+    _ = Z.ord B S hS hX hdec (Z.neighborhoodTotalFractionRingToGeneric B S hS hX hdec U hCof
           (ρ (f : rationalFunctions B S hS hX))) (hemb ▸ hunit) :=
         Z.ord_congr B S hS hX hdec _ _ hemb
     _ = _ := by
-      have : IsNoetherianRing ((Z.genericEtaleChart B S hS hX hdec).obj.left.left.obj.presheaf.stalk
+      have : IsNoetherianRing ((Z.genericEtaleChart B S hS hX hdec).obj.left.left.1.presheaf.stalk
           (Z.genericChart B S hS hX hdec).point) :=
-        (inferInstance : IsNoetherianRing (U.scheme.left.obj.presheaf.stalk U.point))
-      have : Nontrivial ((Z.genericEtaleChart B S hS hX hdec).obj.left.left.obj.presheaf.stalk
+        (inferInstance : IsNoetherianRing (U.scheme.left.1.presheaf.stalk U.point))
+      have : Nontrivial ((Z.genericEtaleChart B S hS hX hdec).obj.left.left.1.presheaf.stalk
           (Z.genericChart B S hS hX hdec).point) :=
-        (inferInstance : Nontrivial (U.scheme.left.obj.presheaf.stalk U.point))
+        (inferInstance : Nontrivial (U.scheme.left.1.presheaf.stalk U.point))
       refine Ring.ordTotalFracInt_eq_of_map_eq
-        (A' := (Z.genericEtaleChart B S hS hX hdec).obj.left.left.obj.presheaf.stalk
+        (A' := (Z.genericEtaleChart B S hS hX hdec).obj.left.left.1.presheaf.stalk
           (Z.genericChart B S hS hX hdec).point)
-        (K' := FractionRing ((Z.genericEtaleChart B S hS hX hdec).obj.left.left.obj.presheaf.stalk
+        (K' := FractionRing ((Z.genericEtaleChart B S hS hX hdec).obj.left.left.1.presheaf.stalk
           (Z.genericChart B S hS hX hdec).point))
         (L := Z.genericTotalFractionRing B S hS hX hdec) (RingHom.id _)
         (stalkToHenselianLocalRing B S hS X hX (Z.genericPoint B S hS X) hdec U) le_rfl hφ'
-        (fun _ => rfl) (ord_stalkToHenselianLocalRing B S hS hX hdec Z U) _ _ ?_
+        (fun _ => rfl) (ord_stalkToHenselianLocalRing B S hS hX hdec Z hCof U) _ _ ?_
       rw [IsLocalization.map_id, hN']
       rfl
 
@@ -408,22 +410,22 @@ The dimension hypothesis on `𝒪_{V, v}`, needed to state the right-hand side, 
 theorem PrimeDivisor.ord_eq_ordTotalFracInt_chartPointRationalFunctionMap
     (hInt : IsIntegralSpace B S hS X)
     (hN : HasEtaleLocalProperty B S hS X (fun Y : Scheme.{u} => IsLocallyNoetherian Y))
-    (V : SmallEtale B S hS X) [IsAffine V.obj.left.left.obj] [IsReduced V.obj.left.left.obj]
-    [IsLocallyNoetherian V.obj.left.left.obj] (v : V.obj.left.left.obj)
+    (V : SmallEtale B S hS X) [IsAffine V.obj.left.left.1] [IsReduced V.obj.left.left.1]
+    [IsLocallyNoetherian V.obj.left.left.1] (v : V.obj.left.left.1)
     (hv : chartSchemeToPoints B S hS X V v = Z.genericPoint B S hS X)
-    [Ring.KrullDimLE 1 (V.obj.left.left.obj.presheaf.stalk v)]
+    [Ring.KrullDimLE 1 (V.obj.left.left.1.presheaf.stalk v)]
     (f : (rationalFunctions B S hS hX)ˣ) :
     (genericFractionEmbedding B S hS hX hdec hInt hN).ord f Z =
-      Ring.ordTotalFracInt (V.obj.left.left.obj.presheaf.stalk v)
+      Ring.ordTotalFracInt (V.obj.left.left.1.presheaf.stalk v)
         (chartPointRationalFunctionMap B S hS hX V v (f : rationalFunctions B S hS hX))
         (f.isUnit.map _) := by
-  have hred : ∀ W : SmallEtale B S hS X, IsReduced W.obj.left.left.obj := fun W =>
+  have hred : ∀ W : SmallEtale B S hS X, IsReduced W.obj.left.left.1 := fun W =>
     (exists_atlas_iff_forall_etale B S hS X (fun Y : Scheme.{u} => IsReduced Y) hX).mp hInt.1
       W.obj.left W.obj.hom W.property
-  have hnoeth : ∀ W : SmallEtale B S hS X, IsLocallyNoetherian W.obj.left.left.obj := fun W =>
+  have hnoeth : ∀ W : SmallEtale B S hS X, IsLocallyNoetherian W.obj.left.left.1 := fun W =>
     (exists_atlas_iff_forall_etale B S hS X (fun Y : Scheme.{u} => IsLocallyNoetherian Y)
       hX).mp hN W.obj.left W.obj.hom W.property
-  have : IsAffine (Z.genericEtaleChart B S hS hX hdec).obj.left.left.obj :=
+  have : IsAffine (Z.genericEtaleChart B S hS hX hdec).obj.left.left.1 :=
     Z.isAffine_genericChart B S hS hX hdec
   have := hred (Z.genericEtaleChart B S hS hX hdec)
   have := hnoeth (Z.genericEtaleChart B S hS hX hdec)
@@ -449,13 +451,13 @@ This is `AlgebraicGeometry.Space.PrimeDivisor.ord_eq_ordTotalFracInt_chartPointR
 followed by the reduced case of Stacks 02QG, `Ring.ordTotalFracInt_eq_finsum_minimalPrimeOrd`. -/
 theorem PrimeDivisor.ord_eq_finsum_minimalPrimeOrd (hInt : IsIntegralSpace B S hS X)
     (hN : HasEtaleLocalProperty B S hS X (fun Y : Scheme.{u} => IsLocallyNoetherian Y))
-    (V : SmallEtale B S hS X) [IsAffine V.obj.left.left.obj] [IsReduced V.obj.left.left.obj]
-    [IsLocallyNoetherian V.obj.left.left.obj] (v : V.obj.left.left.obj)
+    (V : SmallEtale B S hS X) [IsAffine V.obj.left.left.1] [IsReduced V.obj.left.left.1]
+    [IsLocallyNoetherian V.obj.left.left.1] (v : V.obj.left.left.1)
     (hv : chartSchemeToPoints B S hS X V v = Z.genericPoint B S hS X)
-    [Ring.KrullDimLE 1 (V.obj.left.left.obj.presheaf.stalk v)]
+    [Ring.KrullDimLE 1 (V.obj.left.left.1.presheaf.stalk v)]
     (f : (rationalFunctions B S hS hX)ˣ) :
     (genericFractionEmbedding B S hS hX hdec hInt hN).ord f Z =
-      ∑ᶠ p : minimalPrimes (V.obj.left.left.obj.presheaf.stalk v),
+      ∑ᶠ p : minimalPrimes (V.obj.left.left.1.presheaf.stalk v),
         Ring.minimalPrimeOrd p
           (chartPointRationalFunctionMap B S hS hX V v (f : rationalFunctions B S hS hX))
           (f.isUnit.map _) := by
@@ -471,18 +473,18 @@ affine étale chart over the generic point of `Z` is the image of a unit of `�
 theorem PrimeDivisor.ord_eq_zero_of_chartPointRationalFunctionMap_eq_algebraMap
     (hInt : IsIntegralSpace B S hS X)
     (hN : HasEtaleLocalProperty B S hS X (fun Y : Scheme.{u} => IsLocallyNoetherian Y))
-    (V : SmallEtale B S hS X) [IsAffine V.obj.left.left.obj] [IsReduced V.obj.left.left.obj]
-    [IsLocallyNoetherian V.obj.left.left.obj] (v : V.obj.left.left.obj)
+    (V : SmallEtale B S hS X) [IsAffine V.obj.left.left.1] [IsReduced V.obj.left.left.1]
+    [IsLocallyNoetherian V.obj.left.left.1] (v : V.obj.left.left.1)
     (hv : chartSchemeToPoints B S hS X V v = Z.genericPoint B S hS X)
-    (f : (rationalFunctions B S hS hX)ˣ) {r : V.obj.left.left.obj.presheaf.stalk v}
+    (f : (rationalFunctions B S hS hX)ˣ) {r : V.obj.left.left.1.presheaf.stalk v}
     (hr : IsUnit r)
     (hfr : chartPointRationalFunctionMap B S hS hX V v (f : rationalFunctions B S hS hX) =
-      algebraMap (V.obj.left.left.obj.presheaf.stalk v)
-        (FractionRing (V.obj.left.left.obj.presheaf.stalk v)) r) :
+      algebraMap (V.obj.left.left.1.presheaf.stalk v)
+        (FractionRing (V.obj.left.left.1.presheaf.stalk v)) r) :
     (genericFractionEmbedding B S hS hX hdec hInt hN).ord f Z = 0 := by
   have := Z.krullDimLE_chartStalk B S hS hX hdec V v hv
-  have hu : IsUnit (algebraMap (V.obj.left.left.obj.presheaf.stalk v)
-      (FractionRing (V.obj.left.left.obj.presheaf.stalk v)) r) := hr.map _
+  have hu : IsUnit (algebraMap (V.obj.left.left.1.presheaf.stalk v)
+      (FractionRing (V.obj.left.left.1.presheaf.stalk v)) r) := hr.map _
   rw [Z.ord_eq_ordTotalFracInt_chartPointRationalFunctionMap B S hS hX hdec hInt hN V v hv f,
     Ring.ordTotalFracInt_congr _ _ hu hfr]
   exact Ring.ordTotalFracInt_algebraMap_of_isUnit hr hu

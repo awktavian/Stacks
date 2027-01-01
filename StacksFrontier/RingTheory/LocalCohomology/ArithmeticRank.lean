@@ -186,7 +186,7 @@ theorem exists_range_eq_coe (s : Finset A) :
   ext a
   refine ⟨?_, fun ha => ⟨s.equivFin ⟨a, ha⟩, by simp⟩⟩
   rintro ⟨i, rfl⟩
-  exact (s.equivFin.symm i).property
+  exact (s.equivFin.symm i).2
 
 /-- A bound on a `Finset` cutting out the zero locus of `I` gives the same bound for an indexed
 family. -/

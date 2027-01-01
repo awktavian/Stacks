@@ -144,7 +144,7 @@ theorem exists_chain_isImmediateSpecialization_isClosed_fiber
   rw [← hp]
   obtain ⟨c, hc0, hcstep, hclosed⟩ :=
     exists_chain_isImmediateSpecialization_isClosed k V.toScheme (V.ι ≫ g) p
-  refine ⟨fun i ↦ V.ι (c i), by simpa only [hc0] using hιp, fun i ↦ ?_, ?_, fun i ↦ (c i).property⟩
+  refine ⟨fun i ↦ V.ι (c i), by simpa only [hc0] using hιp, fun i ↦ ?_, ?_, fun i ↦ (c i).2⟩
   · exact isImmediateSpecialization_val_of_isOpen V.isOpen (hcstep i)
   · refine isClosed_singleton_of_natTrdegResidueField_eq_zero k T g _ ?_
     rw [← hdeg]
@@ -172,7 +172,7 @@ theorem natTrdegFiber_eq_topologicalKrullDim_closure (f : X ⟶ S) [LocallyOfFin
   have hy : IsGenericPoint y (Set.univ : Set I.subscheme) :=
     isGenericPoint_iff_specializes.mpr fun z ↦ iff_of_true
       (Topology.IsInducing.subtypeVal.specializes_iff.mp
-        (show x₀ ⤳ z.val from specializes_iff_mem_closure.mpr z.property)) (Set.mem_univ z)
+        (show x₀ ⤳ z.1 from specializes_iff_mem_closure.mpr z.2)) (Set.mem_univ z)
   let : LocallyOfFiniteType (I.subschemeι ≫ g) := locallyOfFiniteType_comp I.subschemeι g
   have hdim := topologicalKrullDim_eq_trdeg_residueField k I.subscheme (I.subschemeι ≫ g) y hy
   rw [← trdeg_residueField_of_surjectiveOnStalks k g I.subschemeι y] at hdim
@@ -210,12 +210,12 @@ theorem trdeg_fiberResidueField_eq_trdeg_residueField (f : X ⟶ S) (x : X) :
       (algebraMap k ((f.fiber (f x)).residueField (f.asFiber x)))) =
       (f.fiber (f x)).fromSpecResidueField (f.asFiber x) ≫ g := by
     rw [← cancel_mono (Spec (CommRingCat.of k)).isoSpec.hom]
-    change _ ≫ (Spec _).toSpecΓ = _ ≫ (Spec _).toSpecΓ
+    show _ ≫ (Spec _).toSpecΓ = _ ≫ (Spec _).toSpecΓ
     conv_rhs => rw [Category.assoc, Scheme.toSpecΓ_naturality]
     simp only [Scheme.fromSpecResidueField, Category.assoc,
       Scheme.fromSpecStalk_toSpecΓ_assoc, ← Spec.map_comp]
     rw [← SpecMap_ΓSpecIso_hom, ← Spec.map_comp, Spec.map_inj, halg]
-    change ((((Scheme.ΓSpecIso (CommRingCat.of k)).hom ≫
+    show ((((Scheme.ΓSpecIso (CommRingCat.of k)).hom ≫
       (Scheme.ΓSpecIso (CommRingCat.of k)).inv) ≫ g.appTop) ≫
         (f.fiber (f x)).Γevaluation (f.asFiber x)) = _
     rw [Iso.hom_inv_id, Category.id_comp]

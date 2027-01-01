@@ -76,7 +76,7 @@ private lemma finSepDegree_eq_of_baseEquiv
     Field.finSepDegree F E = Field.finSepDegree G E := by
   have hcl (a : F) : algebraMap F (AlgebraicClosure E) a =
       algebraMap G (AlgebraicClosure E) (e a) := by
-    change algebraMap E (AlgebraicClosure E) (algebraMap F E a) =
+    show algebraMap E (AlgebraicClosure E) (algebraMap F E a) =
       algebraMap E (AlgebraicClosure E) (algebraMap G E (e a))
     exact congrArg (algebraMap E (AlgebraicClosure E)) (h a)
   let forward (φ : Field.Emb F E) : Field.Emb G E :=
@@ -130,7 +130,7 @@ private lemma finSepDegree_residueFieldMap_comp_isPreimmersion
     RingEquiv.ofBijective (i.residueFieldMap z).hom ((ConcreteCategory.isIso_iff_bijective _).mp
       (isIso_residueFieldMap_of_isPreimmersion i z))
   refine finSepDegree_eq_of_compatible_fieldEquiv (RingEquiv.refl _) e'.symm fun a => ?_
-  change e'.symm (((i ≫ g).residueFieldMap z).hom a) = (g.residueFieldMap (i z)).hom a
+  show e'.symm (((i ≫ g).residueFieldMap z).hom a) = (g.residueFieldMap (i z)).hom a
   rw [Scheme.residueFieldMap_comp]
   exact e'.symm_apply_apply _
 
@@ -202,7 +202,7 @@ lemma separableDegreeWeightedFiberTerm_hasFiniteSupport
     {X Y : Scheme.{u}} (f : X ⟶ Y) (w : X → ℤ) (y : Y) (hfinite : (f ⁻¹' {y}).Finite) :
     Function.HasFiniteSupport (separableDegreeWeightedFiberTerm f w y) := by
   classical
-  change (Function.support (separableDegreeWeightedFiberTerm f w y)).Finite
+  show (Function.support (separableDegreeWeightedFiberTerm f w y)).Finite
   apply hfinite.subset
   intro x hx
   by_contra hnot
@@ -298,28 +298,28 @@ private lemma finsum_dite_eq_finsum_subtype {α : Type*} (p : α → Prop) [Deci
 /-- Reindexing a sum over a fibre between its two descriptions. -/
 private lemma finsum_preimage_singleton_eq {α β : Type*}
     (f : α → β) (y : β) (F : α → ℤ) :
-    (∑ᶠ x : {x : α // x ∈ f ⁻¹' {y}}, F x.val) =
-      ∑ᶠ x : {x : α // f x = y}, F x.val := by
+    (∑ᶠ x : {x : α // x ∈ f ⁻¹' {y}}, F x.1) =
+      ∑ᶠ x : {x : α // f x = y}, F x.1 := by
   let e : {x : α // x ∈ f ⁻¹' {y}} ≃ {x : α // f x = y} :=
-    { toFun := fun x => ⟨x.val, by
-        simpa only [Set.mem_preimage, Set.mem_singleton_iff] using x.property⟩
-      invFun := fun x => ⟨x.val, by
-        simpa only [Set.mem_preimage, Set.mem_singleton_iff] using x.property⟩
+    { toFun := fun x => ⟨x.1, by
+        simpa only [Set.mem_preimage, Set.mem_singleton_iff] using x.2⟩
+      invFun := fun x => ⟨x.1, by
+        simpa only [Set.mem_preimage, Set.mem_singleton_iff] using x.2⟩
       left_inv := by intro x; cases x; simp
       right_inv := by intro x; cases x; simp }
-  simpa [e] using (finsum_comp_equiv e (f := fun x => F x.val))
+  simpa [e] using (finsum_comp_equiv e (f := fun x => F x.1))
 
 /-- The weighted fibre sum, written as a sum indexed by the fibre. -/
 lemma separableDegreeWeightedFiberSum_eq_finsum_fiber
     {X Y : Scheme.{u}} (f : X ⟶ Y) (w : X → ℤ) (y : Y) :
     separableDegreeWeightedFiberSum f w y =
       ∑ᶠ x : {x : X // f x = y},
-        letI := (f.residueFieldMap x.val).hom.toAlgebra
-        w x.val * (Field.finSepDegree (Y.residueField (f x.val)) (X.residueField x.val) : ℤ) := by
+        letI := (f.residueFieldMap x.1).hom.toAlgebra
+        w x.1 * (Field.finSepDegree (Y.residueField (f x.1)) (X.residueField x.1) : ℤ) := by
   classical
   let F : {x : X // f x = y} → ℤ := fun x => by
-    let := (f.residueFieldMap x.val).hom.toAlgebra
-    exact w x.val * (Field.finSepDegree (Y.residueField (f x.val)) (X.residueField x.val) : ℤ)
+    let := (f.residueFieldMap x.1).hom.toAlgebra
+    exact w x.1 * (Field.finSepDegree (Y.residueField (f x.1)) (X.residueField x.1) : ℤ)
   unfold separableDegreeWeightedFiberSum
   calc
     (∑ᶠ u : X, if f u = y then
@@ -338,12 +338,12 @@ lemma separableDegreeWeightedFiberSum_eq_finsum_preimage
     {X Y : Scheme.{u}} (f : X ⟶ Y) (w : X → ℤ) (y : Y) :
     separableDegreeWeightedFiberSum f w y =
       ∑ᶠ x : {x : X // x ∈ f ⁻¹' {y}},
-        letI := (f.residueFieldMap x.val).hom.toAlgebra
-        w x.val * (Field.finSepDegree (Y.residueField (f x.val)) (X.residueField x.val) : ℤ) := by
+        letI := (f.residueFieldMap x.1).hom.toAlgebra
+        w x.1 * (Field.finSepDegree (Y.residueField (f x.1)) (X.residueField x.1) : ℤ) := by
   calc
     _ = ∑ᶠ x : {x : X // f x = y},
-        let := (f.residueFieldMap x.val).hom.toAlgebra
-        w x.val * (Field.finSepDegree (Y.residueField (f x.val)) (X.residueField x.val) : ℤ) :=
+        let := (f.residueFieldMap x.1).hom.toAlgebra
+        w x.1 * (Field.finSepDegree (Y.residueField (f x.1)) (X.residueField x.1) : ℤ) :=
       separableDegreeWeightedFiberSum_eq_finsum_fiber f w y
     _ = _ := (finsum_preimage_singleton_eq f y (fun x ↦ by
         let := (f.residueFieldMap x).hom.toAlgebra

@@ -281,7 +281,7 @@ theorem baseChangeMate_horizontal {A A' A'' B B' B'' : Type*}
     adj''.homEquiv_naturality_right_symm, hc', hc₀]
   simp only [Category.assoc]
   rw [comp₃_app_naturality_assoc x' y' z' c, ← G'.map_comp_assoc]
-  change F''.map (eH.inv.app (R.obj K)) ≫ x'.app (H.obj (R.obj K)) ≫
+  show F''.map (eH.inv.app (R.obj K)) ≫ x'.app (H.obj (R.obj K)) ≫
       y'.app (H.obj (R.obj K)) ≫ z'.app (H.obj (R.obj K)) ≫
       G'.map ((adj'.homEquiv _ _).symm c) ≫ eG.hom.app K = _
   rw [hc, ← hs (R.obj K), Functor.map_comp]
@@ -321,7 +321,7 @@ theorem twoSquare_paste_of_app {A B C D E F : Type*}
     TwoSquare.mk Tl Lo Ro Bu (ego₁ ≫ ego₂ ≫ efo) =
       ((TwoSquare.mk Tl Ll Rl Tu (eg₂₁ ≫ eg₂₂ ≫ ef₂) ≫ᵥ
         TwoSquare.mk Tu Lu Ru Bu (eg₁₁ ≫ eg₁₂ ≫ ef₁)).whiskerLeft cL).whiskerRight cR := by
-  refine NatTrans.ext (funext fun M => ?_)
+  refine TwoSquare.ext _ _ fun M => ?_
   have hM := h M
   rw [← hd₀ M, ← hd₂ M, ← hd₁ (Ll.obj M)] at hM
   simpa [TwoSquare.vComp, TwoSquare.whiskerLeft, TwoSquare.whiskerRight, Functor.map_comp,
@@ -369,7 +369,7 @@ theorem conjugateEquiv_iso_inv {A B : Type*} [Category* A] [Category* B]
 
 section Transport
 
-variable {X Y : RingedSite.{u, u, u}}
+variable {X Y : RingedTopos.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -413,7 +413,7 @@ end Transport
 
 section Congr
 
-variable {X Y Z : RingedSite.{u, u, u}}
+variable {X Y Z : RingedTopos.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Z.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -421,9 +421,6 @@ variable {X Y Z : RingedSite.{u, u, u}}
   [HasSheafify Y.J AddCommGrpCat.{u}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   [HasSheafify Z.J AddCommGrpCat.{u}] [Z.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-omit [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
-  [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
-  [Z.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- **Compatibility of the Stacks 0D6D comparison with an equality of the inner morphism.** -/
 theorem derivedPullbackCompComparison_congr_left (f f' : RingedToposSiteHom X Y) (e : f = f')
     (g : RingedToposSiteHom Y Z)
@@ -451,9 +448,6 @@ theorem derivedPullbackCompComparison_congr_left (f f' : RingedToposSiteHom X Y)
   subst e
   simp
 
-omit [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
-  [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
-  [Z.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- **Compatibility of the Stacks 0D6D comparison with an equality of the outer morphism.** -/
 theorem derivedPullbackCompComparison_congr_right (f : RingedToposSiteHom X Y)
     (g g' : RingedToposSiteHom Y Z) (e : g = g')
@@ -487,7 +481,7 @@ end Congr
 
 section Square
 
-variable {X' X Y' Y : RingedSite.{u, u, u}}
+variable {X' X Y' Y : RingedTopos.{u, u, u}}
   [X'.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y'.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -563,7 +557,7 @@ theorem derivedBaseChangeMap_eq_app (hmosf : f.u.IsMorphismOfSites Y.J X.J)
     (hmosg : g.u.IsMorphismOfSites Y.J Y'.J) (hsq : g.comp f' = f.comp g')
     (K : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))) :
     derivedBaseChangeMap f g' f' g hmosf hmosg' hmosf' hmosg hsq K =
-      (derivedBaseChangeSquare f g' f' g hmosf hmosg' hmosf' hmosg hsq).app K :=
+      (derivedBaseChangeSquare f g' f' g hmosf hmosg' hmosf' hmosg hsq).natTrans.app K :=
   rfl
 
 end Square
@@ -572,7 +566,7 @@ end Square
 
 section Pushforward
 
-variable {X Y Z : RingedSite.{u, u, u}}
+variable {X Y Z : RingedTopos.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Z.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -645,7 +639,7 @@ end Pushforward
 
 section Horizontal
 
-variable {X X' X'' Y Y' Y'' : RingedSite.{u, u, u}}
+variable {X X' X'' Y Y' Y'' : RingedTopos.{u, u, u}}
   (f : RingedToposSiteHom X Y) (f' : RingedToposSiteHom X' Y')
   (f'' : RingedToposSiteHom X'' Y'') (g' : RingedToposSiteHom X' X)
   (g'' : RingedToposSiteHom X'' X') (g : RingedToposSiteHom Y' Y)
@@ -848,7 +842,7 @@ end Horizontal
 
 section Stacked
 
-variable {B B' C C' D D' : RingedSite.{u, u, u}}
+variable {B B' C C' D D' : RingedTopos.{u, u, u}}
   (f : RingedToposSiteHom B C) (g : RingedToposSiteHom C D)
   (f' : RingedToposSiteHom B' C') (g' : RingedToposSiteHom C' D')
   (k : RingedToposSiteHom B' B) (l : RingedToposSiteHom C' C)
@@ -1083,12 +1077,12 @@ theorem derivedBaseChangeMap_comp (htop : l.comp f' = f.comp k) (hbot : m.comp g
         (RingedToposSiteHom.isMorphismOfSites_comp_u f g hmosf hmosg) hmosk
         (RingedToposSiteHom.isMorphismOfSites_comp_u f' g' hmosf' hmosg') hmosm
         (comp_stack f g f' g' k l m htop hbot) K := by
-  have hpaste := congr_app
+  have hpaste := congr_app (congrArg TwoSquare.natTrans
     (derivedBaseChangeSquare_paste f g f' g' k l m hmosf hmosg hmosf' hmosg' hmosk hmosl hmosm
-      htop hbot) K
+      htop hbot)) K
   rw [derivedBaseChangeMap_eq_app, derivedBaseChangeMap_eq_app, derivedBaseChangeMap_eq_app]
-  simp only [TwoSquare.whiskerTop, TwoSquare.whiskerBottom, TwoSquare.hComp,
-    Functor.whiskerLeft_app, Functor.whiskerRight_app, NatTrans.comp_app,
+  simp only [TwoSquare.whiskerTop, TwoSquare.whiskerBottom, TwoSquare.hComp, TwoSquare.natTrans,
+    TwoSquare.mk, Functor.whiskerLeft_app, Functor.whiskerRight_app, NatTrans.comp_app,
     Functor.associator_hom_app, Functor.associator_inv_app, Category.id_comp,
     Category.assoc] at hpaste
   exact hpaste.symm

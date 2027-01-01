@@ -136,9 +136,11 @@ attribute [local instance 10000] HasDerivedCategory.standard
 -- `CategoryTheory.sheafCompose` applied to `Rc`, while the site-level clauses rewritten with
 -- below are stated at `Stacks.SheafOfModules.Tensor.ringSheaf Rc`, which writes that composite
 -- presheaf out.  The two are the same sheaf of rings and elaboration unfolds the gap, but `rw`
--- matches at the `instances` transparency, where a plain `def` does not unfold; `sheafCompose` is
--- `implicit_reducible` in Mathlib, and `Tensor.ringSheaf` is made so for this file.
-attribute [local implicit_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
+-- matches at the `instances` transparency, where neither plain `def` unfolds; both are therefore
+-- made `implicit_reducible` for this file, as the files upstream of it already do for
+-- `sheafCompose`.
+attribute [local implicit_reducible] CategoryTheory.sheafCompose
+  Stacks.SheafOfModules.Tensor.ringSheaf
 
 variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X)
   [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{u}]
@@ -295,7 +297,7 @@ both crosses that boundary and respells `derivedTensorDualToSheafHom Rc L M ▷ 
 `(α_ M (derivedDual Rc L) L).hom`, `𝟙_` and `(ρ_ M).hom` spends far more than the two
 definitional crossings a declaration affords.  Applied at this shape instead, the fit costs
 nothing. -/
-theorem derivedSheafHomComposition_structureSheafMiddle_whiskerRight_comp_counit_of_transpose
+theorem derivedSheafHomComposition_structureSheafMiddle_whiskerRight_comp_derivedSheafHomCounit_of_transpose
     (L M : DerivedCategory (StructureSheafModules Rc))
     (htr : derivedSheafHomTensorEquiv Rc
           (((derivedTensor Rc).obj (((derivedSheafHom Rc).obj

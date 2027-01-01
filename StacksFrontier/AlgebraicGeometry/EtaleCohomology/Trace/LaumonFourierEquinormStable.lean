@@ -75,7 +75,7 @@ public theorem exists_laumonPoint_of_eval_ne_zero {k' : Type u} [Field k'] {B : 
     (hrange : Set.range (B.inclusion.map jV') =
       (PrimeSpectrum.basicOpen g : Set (PrimeSpectrum (Polynomial k'))))
     (c : k') (hc : g.eval c ≠ 0) :
-    ∃ v : V'.obj, IsClosed ({v} : Set V'.obj) ∧
+    ∃ v : V'.1, IsClosed ({v} : Set V'.1) ∧
       Function.Bijective ((laumonPointRingHom jV' v).comp Polynomial.C) ∧
       laumonPointRingHom jV' v Polynomial.X = laumonPointRingHom jV' v (Polynomial.C c) := by
   let I : Ideal (Polynomial k') := RingHom.ker (Polynomial.evalRingHom c)
@@ -110,7 +110,7 @@ public theorem exists_laumonPoint_of_eval_ne_zero {k' : Type u} [Field k'] {B : 
     rw [← sub_eq_zero, ← map_sub, Ideal.algebraMap_residueField_eq_zero, hy]
     exact (hmem _).2 hrs
   refine ⟨v, ?_, ⟨RingHom.injective _, fun w => ?_⟩, hdiff _ _ (by simp)⟩
-  · have hpre : ({v} : Set V'.obj) = (B.inclusion.map jV') ⁻¹' {P} := by
+  · have hpre : ({v} : Set V'.1) = (B.inclusion.map jV') ⁻¹' {P} := by
       ext w
       simp only [Set.mem_singleton_iff, Set.mem_preimage]
       exact ⟨fun h => h ▸ hv, fun h =>
@@ -136,7 +136,7 @@ public theorem laumonFourier_specMap_evalRingHom_X_comp_pr₁ (k' : Type u) [Fie
   congr 1
   ext1
   exact RingHom.ext fun r => by
-    change Polynomial.eval Polynomial.X (Polynomial.C r) = r
+    show Polynomial.eval Polynomial.X (Polynomial.C r) = r
     rw [Polynomial.eval_C]
 
 /-- **The pullback of a representation along a morphism of fundamental groups, transported along
@@ -201,7 +201,7 @@ public theorem laumonFourierEquinormStableInput_of_inputs
   -- the rational point `v` of `V'` over `t = c`
   obtain ⟨v, hvcl, hbij, hvX⟩ := exists_laumonPoint_of_eval_ne_zero jV' hjV' _ hrange c
     (by rwa [laumonFourier_eval_eval₂])
-  let xV : GeometricPoint V'.obj := geometricPointAt V'.obj v
+  let xV : GeometricPoint V'.1 := geometricPointAt V'.1 v
   -- the representation `τ` of the lisse family `G_V`
   obtain ⟨r, ρ, hρ, φ, ψ₀, N', hφψ, hψφ, mτ, τ, P, Q, hτc, hPQ, hQP, hα, hτ⟩ :=
     exists_restrictScalarsRep_of_isLisse B V' xV _ E
@@ -232,28 +232,28 @@ public theorem laumonFourierEquinormStableInput_of_inputs
     (AlgebraicClosure k') p n' hcard' hℓp xV E b τ hτc τ' hτ' ι' hreal hτirr
   refine ⟨β' ^ residueDegree fV v, fun z hz' => ?_⟩
   -- the fibre characteristic polynomial is that of `τ(F_v)`
-  let vc : closedPoints V'.obj := ⟨v, hvcl⟩
-  have : Finite (V'.obj.residueField v) := finite_residueField fV v hvcl
-  let : Fintype (V'.obj.residueField v) := Fintype.ofFinite _
-  have : CharP (V'.obj.residueField v) p := charP_of_injective_ringHom hbij.injective p
-  have hcardv : Fintype.card (V'.obj.residueField v) = p ^ (n' * residueDegree fV v) := by
+  let vc : closedPoints V'.1 := ⟨v, hvcl⟩
+  have : Finite (V'.1.residueField v) := finite_residueField fV v hvcl
+  let : Fintype (V'.1.residueField v) := Fintype.ofFinite _
+  have : CharP (V'.1.residueField v) p := charP_of_injective_ringHom hbij.injective p
+  have hcardv : Fintype.card (V'.1.residueField v) = p ^ (n' * residueDegree fV v) := by
     rw [← Nat.card_eq_fintype_card, natCard_residueField_eq_pow_residueDegree fV v, hcard',
       pow_mul]
   have ha := charpoly_rationalStalkFrobenius_eq_restrictScalarsRep_family B V' xV _ ρ hρ φ ψ₀ N'
     hφψ hψφ E (algebraMap_conjIntegralSubring_algebraMap _ _) b fV τ P Q hPQ hα hτ hQP vc
   have hfinS := finite_rationalStalkLeft_of_isogeny B V' xV _ ρ hρ φ ψ₀ N' hφψ hψφ
-    (geometricPointAt V'.obj v)
+    (geometricPointAt V'.1 v)
   refine coefficientHigherDirectImageStalkLinearInput B ℓ k' U' V' g' jg' fV vc
-    (AlgebraicClosure (V'.obj.residueField v)) p (n' * residueDegree fV v) hcardv _ ?_
+    (AlgebraicClosure (V'.1.residueField v)) p (n' * residueDegree fV v) hcardv _ ?_
   intro Y _ i fY _ _ _ hpbY jY hY
-  have : IsNoetherian (Stacks.ArtinSchreier.specObject (Polynomial (Polynomial k')) B hS).obj :=
+  have : IsNoetherian (Stacks.ArtinSchreier.specObject (Polynomial (Polynomial k')) B hS).1 :=
     inferInstanceAs (IsNoetherian (Spec (.of (Polynomial (Polynomial k')))))
   obtain ⟨hfinY, heqb⟩ := hY (LAdicSheaf.CoefficientSheaf.inverseImage jU
     (laumonFourierFamilySheaf k' B hS b (ψ.compAddMonoidHom (Algebra.trace k k').toAddMonoidHom)
       n₀ a zz pz _ hσ₁)) 1 E (algebraMap_conjIntegralSubring_algebraMap _ _)
   have := hfinY
   have heqc := hfib B U ℓ k e x E b σ ψ n₀ k' a hS hX' zz hz pz hσ₁ V' U' jV' jU g' hjV' hpb v
-    Y i fY hpbY jY (AlgebraicClosure (V'.obj.residueField v)) p (n' * residueDegree fV v) hcardv c
+    Y i fY hpbY jY (AlgebraicClosure (V'.1.residueField v)) p (n' * residueDegree fV v) hcardv c
     hbij hvX hX' x' hx' p₀ hτ₀ j' kbar' p n' hcard'
   rw [← ha.symm.trans (heqb.trans heqc)] at hz'
   exact hβ' vc z hz'

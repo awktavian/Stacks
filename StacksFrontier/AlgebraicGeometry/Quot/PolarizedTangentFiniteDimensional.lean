@@ -50,7 +50,7 @@ open CategoryTheory AlgebraicGeometry
 universe u
 
 attribute [local implicit_reducible] CategoryTheory.Functor.Fiber
-  CategoryTheory.Functor.Fiber.fiberInclusion
+  CategoryTheory.Functor.Fiber.fiberInclusion CategoryTheory.Under.post
   CategoryTheory.BasedCategory.ofFunctor
 
 @[expose] public noncomputable section
@@ -88,25 +88,25 @@ variable {V W : FGModuleCat.{u} k}
 
 /-- The morphism of graded deformations attached to a morphism of lifts. -/
 def liftObjectHom (f : V ⟶ W) (yV : LiftFiber B hS hT toS hk x₀ hx V)
-    (yW : LiftFiber B hS hT toS hk x₀ hx W) (φ : yW.val.right ⟶ yV.val.right)
+    (yW : LiftFiber B hS hT toS hk x₀ hx W) (φ : yW.1.right ⟶ yV.1.right)
     (hφ : (polarizedSliceProjection B hS hT).map φ =
       eqToHom (liftRightEq B hS hT toS hk x₀ hx W yW) ≫
         squareZeroOverMap k B S hS toS ((fgSiteModule B hk).map f) ≫
           eqToHom (liftRightEq B hS hT toS hk x₀ hx V yV).symm)
-    (hcomm : yW.val.hom ≫ φ = yV.val.hom) :
-    (liftObject B hS hT toS hk x₀ hx V yV).val ⟶ (liftObject B hS hT toS hk x₀ hx W yW).val :=
+    (hcomm : yW.1.hom ≫ φ = yV.1.hom) :
+    (liftObject B hS hT toS hk x₀ hx V yV).1 ⟶ (liftObject B hS hT toS hk x₀ hx W yW).1 :=
   Over.homMk (liftAlgebraHom B hS hT toS hk x₀ hx f yV yW φ hφ hcomm)
     (liftAlgebraHom_comp_toSpecialFiber B hS hT toS hk x₀ hx f yV yW φ hφ hcomm)
 
 /-- The morphism of graded deformations attached to a morphism of lifts lies over
 `k[V] ⟶ k[W]`. -/
 theorem isHomLift_liftObjectHom (f : V ⟶ W) (yV : LiftFiber B hS hT toS hk x₀ hx V)
-    (yW : LiftFiber B hS hT toS hk x₀ hx W) (φ : yW.val.right ⟶ yV.val.right)
+    (yW : LiftFiber B hS hT toS hk x₀ hx W) (φ : yW.1.right ⟶ yV.1.right)
     (hφ : (polarizedSliceProjection B hS hT).map φ =
       eqToHom (liftRightEq B hS hT toS hk x₀ hx W yW) ≫
         squareZeroOverMap k B S hS toS ((fgSiteModule B hk).map f) ≫
           eqToHom (liftRightEq B hS hT toS hk x₀ hx V yV).symm)
-    (hcomm : yW.val.hom ≫ φ = yV.val.hom) :
+    (hcomm : yW.1.hom ≫ φ = yV.1.hom) :
     (gradedProjection B hS hT toS hk x₀ hx).IsHomLift
       ((artinianSquareZeroExtensionFunctor k k).map f)
       (liftObjectHom B hS hT toS hk x₀ hx f yV yW φ hφ hcomm) :=
@@ -116,12 +116,12 @@ theorem isHomLift_liftObjectHom (f : V ⟶ W) (yV : LiftFiber B hS hT toS hk x�
 /-- The classes of the graded deformations of two lifts related by a morphism over
 `k[V] ⟶ k[W]` correspond under the pushforward. -/
 theorem map_classOf_liftObject (f : V ⟶ W) (yV : LiftFiber B hS hT toS hk x₀ hx V)
-    (yW : LiftFiber B hS hT toS hk x₀ hx W) (φ : yW.val.right ⟶ yV.val.right)
+    (yW : LiftFiber B hS hT toS hk x₀ hx W) (φ : yW.1.right ⟶ yV.1.right)
     (hφ : (polarizedSliceProjection B hS hT).map φ =
       eqToHom (liftRightEq B hS hT toS hk x₀ hx W yW) ≫
         squareZeroOverMap k B S hS toS ((fgSiteModule B hk).map f) ≫
           eqToHom (liftRightEq B hS hT toS hk x₀ hx V yV).symm)
-    (hcomm : yW.val.hom ≫ φ = yV.val.hom) :
+    (hcomm : yW.1.hom ≫ φ = yV.1.hom) :
     (isomorphismClasses (gradedCategory B hS hT toS hk x₀ hx)
         (isDeformationCategory_gradedProjection B hS hT toS hk x₀ hx).predeformation.cofibered).map
         ((artinianSquareZeroExtensionFunctor k k).map f)
@@ -135,14 +135,14 @@ theorem map_classOf_liftObject (f : V ⟶ W) (yV : LiftFiber B hS hT toS hk x₀
 
 /-- A fibre morphism of lifts lies over the identity of `Spec k[V]`. -/
 theorem map_right_eq_of_fiberHom (y y' : LiftFiber B hS hT toS hk x₀ hx V) (e : y ⟶ y') :
-    (polarizedSliceProjection B hS hT).map e.val.right =
+    (polarizedSliceProjection B hS hT).map e.1.right =
       eqToHom (liftRightEq B hS hT toS hk x₀ hx V y) ≫
         squareZeroOverMap k B S hS toS ((fgSiteModule B hk).map (𝟙 V)) ≫
           eqToHom (liftRightEq B hS hT toS hk x₀ hx V y').symm := by
-  have := e.property
+  have := e.2
   have h1 := IsHomLift.fac' (Under.post (polarizedSliceProjection B hS hT))
     (𝟙 (Under.mk (eqToHom hx ≫ squareZeroArrow k B S hS toS hk ((fgSiteModule B hk).obj V))))
-    e.val
+    e.1
   have h2 := congrArg (fun φ => φ.right) h1
   simp only [Under.comp_right, Under.eqToHom_right, Under.post_map, Category.id_comp,
     Under.homMk_right] at h2
@@ -159,8 +159,8 @@ def liftClassMap (V : FGModuleCat.{u} k) :
         ((artinianSquareZeroExtensionFunctor k k).obj V) :=
   Quotient.lift (fun y => classOf _ _ (liftObject B hS hT toS hk x₀ hx V y)) (by
     rintro y y' ⟨e⟩
-    have h := map_classOf_liftObject B hS hT toS hk x₀ hx (𝟙 V) y' y e.hom.val.right
-      (map_right_eq_of_fiberHom B hS hT toS hk x₀ hx y y' e.hom) (Under.w e.hom.val)
+    have h := map_classOf_liftObject B hS hT toS hk x₀ hx (𝟙 V) y' y e.hom.1.right
+      (map_right_eq_of_fiberHom B hS hT toS hk x₀ hx y y' e.hom) (Under.w e.hom.1)
     rw [CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id] at h
     exact h.symm)
 
@@ -202,7 +202,7 @@ theorem finiteType_specialFiberAlgebra :
       (bijective_ringOfBaseEq (baseEq₀ B hS hT toS hk x₀ hx)).2)
   let := Stacks.SymGraded.AffinePieces.sectionRingAlgebra
     (deformation₀ B hS hT toS hk x₀ hx).sectionAlgebra ⊤
-  change RingHom.FiniteType ((algebraMap Γ((deformation₀ B hS hT toS hk x₀ hx).S', ⊤)
+  show RingHom.FiniteType ((algebraMap Γ((deformation₀ B hS hT toS hk x₀ hx).S', ⊤)
     ((deformation₀ B hS hT toS hk x₀ hx).sectionAlgebra.sectionRing ⊤)).comp
       (ringOfBaseEq (baseEq₀ B hS hT toS hk x₀ hx)))
   have heq : (algebraMap Γ((deformation₀ B hS hT toS hk x₀ hx).S', ⊤)
@@ -243,7 +243,7 @@ theorem exists_hom_of_classOf_eq (y y₀ : LiftFiber B hS hT toS hk x₀ hx V)
         (isDeformationCategory_gradedProjection B hS hT toS hk x₀ hx).predeformation.cofibered
         (liftObject B hS hT toS hk x₀ hx V y) =
       classOf _ _ (liftObject B hS hT toS hk x₀ hx V y₀)) :
-    ∃ Φ : y.val.right ⟶ y₀.val.right, (polarizedSliceProjection B hS hT).map Φ =
+    ∃ Φ : y.1.right ⟶ y₀.1.right, (polarizedSliceProjection B hS hT).map Φ =
       eqToHom ((liftRightEq B hS hT toS hk x₀ hx V y).trans
         (liftRightEq B hS hT toS hk x₀ hx V y₀).symm) := by
   obtain ⟨e⟩ := (classOf_eq_iff_nonempty_iso _ _ _).mp h
@@ -254,23 +254,23 @@ theorem exists_hom_of_classOf_eq (y y₀ : LiftFiber B hS hT toS hk x₀ hx V)
     (liftBaseEq B hS hT toS hk x₀ hx V y).trans (liftBaseEq B hS hT toS hk x₀ hx V y₀).symm
   let α : (D₀.truncatedSectionAlgebra P.degreeBound P.degreeBound_pos).sectionRing ⊤ →+*
       (D.truncatedSectionAlgebra P.degreeBound P.degreeBound_pos).sectionRing ⊤ :=
-    e.inv.val.left.map
-  have hbase : e.inv.val.left.base = 𝟙 _ := by
-    have := e.inv.property
+    e.inv.1.left.map
+  have hbase : e.inv.1.left.base = 𝟙 _ := by
+    have := e.inv.2
     have h' := IsHomLift.fac' (gradedCategory B hS hT toS hk x₀ hx).p
-      (𝟙 ((artinianSquareZeroExtensionFunctor k k).obj V)) e.inv.val
+      (𝟙 ((artinianSquareZeroExtensionFunctor k k).obj V)) e.inv.1
     exact h'.trans (by rw [Category.id_comp, eqToHom_trans]; rfl)
-  have h1 : ∀ z, e.hom.val.left.map (α z) = z := fun z =>
-    DFunLike.congr_fun (congrArg (fun f => f.val.left.map) e.inv_hom_id) z
-  have h2 : ∀ z, α (e.hom.val.left.map z) = z := fun z =>
-    DFunLike.congr_fun (congrArg (fun f => f.val.left.map) e.hom_inv_id) z
+  have h1 : ∀ z, e.hom.1.left.map (α z) = z := fun z =>
+    DFunLike.congr_fun (congrArg (fun f => f.1.left.map) e.inv_hom_id) z
+  have h2 : ∀ z, α (e.hom.1.left.map z) = z := fun z =>
+    DFunLike.congr_fun (congrArg (fun f => f.1.left.map) e.hom_inv_id) z
   have hα : Function.Bijective α :=
     ⟨fun a b hab => by rw [← h1 a, ← h1 b, hab], fun z => ⟨_, h2 z⟩⟩
   have hgr : ∀ (n : ℕ)
       (z : (D₀.truncatedSectionAlgebra P.degreeBound P.degreeBound_pos).sectionRing ⊤),
       z ∈ (D₀.truncatedSectionAlgebra P.degreeBound P.degreeBound_pos).grading ⊤ n →
         α z ∈ (D.truncatedSectionAlgebra P.degreeBound P.degreeBound_pos).grading ⊤ n :=
-    fun n z hz => e.inv.val.left.map_mem n z hz
+    fun n z hz => e.inv.1.left.map_mem n z hz
   have hsl : ∀ (r : Γ(D₀.S', ⊤))
       (z : (D₀.truncatedSectionAlgebra P.degreeBound P.degreeBound_pos).sectionRing ⊤),
       α ((D₀.truncatedSectionAlgebra P.degreeBound P.degreeBound_pos).strHom ⊤ r * z) =
@@ -278,8 +278,8 @@ theorem exists_hom_of_classOf_eq (y y₀ : LiftFiber B hS hT toS hk x₀ hx V)
           ((eqToHom hg).appTop r) * α z := by
     intro r z
     obtain ⟨s, rfl⟩ := (bijective_ringOfBaseEq (liftBaseEq B hS hT toS hk x₀ hx V y₀)).2 r
-    have hs := e.inv.val.left.map_smul s z
-    have hb1 : e.inv.val.left.base.hom s = s := congrArg (fun f => f.hom s) hbase
+    have hs := e.inv.1.left.map_smul s z
+    have hb1 : e.inv.1.left.base.hom s = s := congrArg (fun f => f.hom s) hbase
     have e₀ := (smul_liftAlgebra_eq B hS hT toS hk x₀ hx y₀ s z).symm
     have e₁ := smul_liftAlgebra_eq B hS hT toS hk x₀ hx y s (α z)
     refine (congrArg α e₀).trans (hs.trans ?_)
@@ -293,10 +293,10 @@ theorem exists_hom_of_classOf_eq (y y₀ : LiftFiber B hS hT toS hk x₀ hx V)
     Stacks.AlgebraicGeometry.RelativeProjBridge.exists_sheafGradedAlgebraHom_isIso_of_sectionRing
       (eqToHom hg) (opens_eq_bot_or_top_of_baseEq (liftBaseEq B hS hT toS hk x₀ hx V y₀)) α hα hgr
       hsl
-  have hb : y.val.right.base = y₀.val.right.base :=
+  have hb : y.1.right.base = y₀.1.right.base :=
     congrArg Over.left ((liftRightEq B hS hT toS hk x₀ hx V y).trans
       (liftRightEq B hS hT toS hk x₀ hx V y₀).symm)
-  let Φ : y.val.right ⟶ y₀.val.right :=
+  let Φ : y.1.right ⟶ y₀.1.right :=
     { baseMap := eqToHom hb
       totalMap := (AdmissibleDeformation.totalIsoOfAlgebraIso D D₀ (eqToIso hg) γ hγ).hom
       cartesian := by
@@ -305,7 +305,7 @@ theorem exists_hom_of_classOf_eq (y y₀ : LiftFiber B hS hT toS hk x₀ hx V)
       lineBundleIso := AdmissibleDeformation.polarizationIsoOfAlgebraIso D D₀ (eqToIso hg) γ hγ }
   refine ⟨Φ, ?_⟩
   apply Over.OverMorphism.ext
-  change (((polarizedProjection B).sliceAtTerminal hT).map Φ).left = _
+  show (((polarizedProjection B).sliceAtTerminal hT).map Φ).left = _
   rw [Functor.sliceAtTerminal_map_left, Over.eqToHom_left]
   rfl
 

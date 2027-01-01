@@ -61,7 +61,7 @@ public theorem relativeDimension_of_topologicalKrullDimAt_fiber_eq' {X S : Schem
       topologicalKrullDimAt (f.fiber s) w = (d : WithBot ℕ∞) := by
     intro s w
     have hs : f (f.fiberι s w) = s := by
-      have hmem := (f.fiberHomeo s w).property
+      have hmem := (f.fiberHomeo s w).2
       rwa [Scheme.Hom.fiberHomeo_apply, Set.mem_preimage, Set.mem_singleton_iff] at hmem
     rw [← Scheme.Hom.cast_asFiber_fiberι f s w hs]
     have key : ∀ (y : S) (hy : f (f.fiberι s w) = y),
@@ -72,7 +72,7 @@ public theorem relativeDimension_of_topologicalKrullDimAt_fiber_eq' {X S : Schem
     exact key s hs
   intro s hs
   have hFT : LocallyOfFiniteType (f.fiberToSpecResidueField s) := by
-    change LocallyOfFiniteType (Limits.pullback.snd f (S.fromSpecResidueField s))
+    show LocallyOfFiniteType (Limits.pullback.snd f (S.fromSpecResidueField s))
     infer_instance
   refine ⟨equidimensional_of_topologicalKrullDimAt_eq (S.residueField s) (f.fiber s)
     (f.fiberToSpecResidueField s) (hall s), ?_⟩

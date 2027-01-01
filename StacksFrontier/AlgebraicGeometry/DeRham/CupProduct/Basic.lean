@@ -79,6 +79,9 @@ and there is only one (`AlgebraicGeometry.SheafOfModules.DeRhamDifferential.eq`)
 
 @[expose] public section
 
+attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf
+
 open CategoryTheory Opposite TopologicalSpace
 open scoped TensorProduct DirectSum
 
@@ -229,7 +232,7 @@ theorem tensorForms_hom_ext (p q : ℕ)
     exact (map_neg _ _).trans ((congrArg Neg.neg (hx y)).trans (map_neg _ _).symm)
   · intro V x S hS hx y
     refine N.isSheaf.isSeparated _ _ hS _ _ fun W r hr => ?_
-    change N.val.map r.op _ = N.val.map r.op _
+    show N.val.map r.op _ = N.val.map r.op _
     exact (nat f r.op x y).trans ((hx W r hr _).trans (nat g r.op x y).symm)
   · intro V a x hx y
     have hy : ∀ r : V ⟶ V,
@@ -250,7 +253,7 @@ theorem tensorForms_hom_ext (p q : ℕ)
         exact (map_neg _ _).trans ((congrArg Neg.neg (hy r)).trans (map_neg _ _).symm)
       · intro W y S hS hy r
         refine N.isSheaf.isSeparated _ _ hS _ _ fun Z t ht => ?_
-        change N.val.map t.op _ = N.val.map t.op _
+        show N.val.map t.op _ = N.val.map t.op _
         refine (nat f t.op _ y).trans (Eq.trans ?_ (nat g t.op _ y).symm)
         have hc : (B.exteriorPower p).val.map t.op
             ((B.exteriorPower p).val.map r (a • x)) =
@@ -311,20 +314,25 @@ that defines the tensor product of sheaves of modules. -/
 noncomputable def exteriorProductComponent (p q : ℕ) :
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} A).obj (deRhamTerm B p)).obj
       (deRhamTerm B q) ⟶ deRhamTerm B (p + q) :=
-  ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction A).homEquiv _ _).symm
-    (exteriorProductPresheafMap B p q)
+  (PresheafOfModules.sheafificationHomEquiv
+    (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} A).obj)).symm
+      (exteriorProductPresheafMap B p q)
 
 /-- The component computes the wedge product on a local pure tensor. -/
 theorem exteriorProductComponent_unit_apply (p q : ℕ) (U : (Opens X.carrier)ᵒᵖ)
     (x : (B.exteriorPower p).val.obj U) (y : (B.exteriorPower q).val.obj U) :
     (exteriorProductComponent B p q).val.app U
-        (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction A).unit.app
+        (((PresheafOfModules.sheafificationAdjunction
+          (R := Stacks.SheafOfModules.Tensor.ringSheaf A)
+          (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf A).obj)).unit.app
           (PresheafOfModules.tensorObj (deRhamTerm B p).val (deRhamTerm B q).val)).app U (x
             ⊗ₜ[A.obj.obj U] y)) =
       formProduct B p q U x y :=
-  PresheafOfModules.hom_congr_apply'
-    (Stacks.SheafOfModules.Tensor.sheafificationAdjunction_unit_comp_homEquiv_symm (R := A)
-      (N := deRhamTerm B (p + q)) (exteriorProductPresheafMap B p q)) U _
+  lift_unit_apply (Opens.grothendieckTopology X.carrier)
+    (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} A).obj)
+    (PresheafOfModules.tensorObj (O := A.obj) (deRhamTerm B p).val (deRhamTerm B q).val)
+    (deRhamTerm B (p + q))
+    (exteriorProductPresheafMap B p q) U (x ⊗ₜ[A.obj.obj U] y)
 
 /-! ### The Leibniz rule for the components -/
 
@@ -337,13 +345,19 @@ theorem tensorFunctor_map_unit_apply
     (f : M ⟶ M') (U : (Opens X.carrier)ᵒᵖ) (x : M.val.obj U) (y : N.val.obj U) :
     Eq
       ((((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} A).map f).app N).val.app U
-        (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction A).unit.app
+        (((PresheafOfModules.sheafificationAdjunction
+          (R := Stacks.SheafOfModules.Tensor.ringSheaf A)
+          (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf A).obj)).unit.app
           (PresheafOfModules.tensorObj M.val N.val)).app U
           (x ⊗ₜ[A.obj.obj U] y)))
-      (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction A).unit.app
+      (((PresheafOfModules.sheafificationAdjunction
+        (R := Stacks.SheafOfModules.Tensor.ringSheaf A)
+        (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf A).obj)).unit.app
         (PresheafOfModules.tensorObj M'.val N.val)).app U
         (f.val.app U x ⊗ₜ[A.obj.obj U] y)) :=
-  Stacks.SheafOfModules.Tensor.unit_naturality_apply
+  PresheafOfModules.unit_naturality_apply
+    (R := Stacks.SheafOfModules.Tensor.ringSheaf A)
+    (α := 𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf A).obj)
     (PresheafOfModules.tensorHom f.val (𝟙 N.val)) U (x ⊗ₜ[A.obj.obj U] y)
 
 /-- The tensor product of sheaves of modules, read on the sheafification unit of a pure tensor, in
@@ -354,13 +368,19 @@ theorem tensorFunctor_obj_map_unit_apply
     (U : (Opens X.carrier)ᵒᵖ) (x : M.val.obj U) (y : N.val.obj U) :
     Eq
       ((((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} A).obj M).map f).val.app U
-        (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction A).unit.app
+        (((PresheafOfModules.sheafificationAdjunction
+          (R := Stacks.SheafOfModules.Tensor.ringSheaf A)
+          (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf A).obj)).unit.app
           (PresheafOfModules.tensorObj M.val N.val)).app U
           (x ⊗ₜ[A.obj.obj U] y)))
-      (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction A).unit.app
+      (((PresheafOfModules.sheafificationAdjunction
+        (R := Stacks.SheafOfModules.Tensor.ringSheaf A)
+        (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf A).obj)).unit.app
         (PresheafOfModules.tensorObj M.val N'.val)).app U
         (x ⊗ₜ[A.obj.obj U] f.val.app U y)) :=
-  Stacks.SheafOfModules.Tensor.unit_naturality_apply
+  PresheafOfModules.unit_naturality_apply
+    (R := Stacks.SheafOfModules.Tensor.ringSheaf A)
+    (α := 𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf A).obj)
     (PresheafOfModules.tensorHom (𝟙 M.val) f.val) U (x ⊗ₜ[A.obj.obj U] y)
 
 /-- Reindexing a term of the de Rham complex does not change the image of a local section in the
@@ -372,18 +392,19 @@ theorem ofGradedForm_XIsoOfEq {p q : ℕ} (h : p = q) (U : (Opens X.carrier)ᵒ�
   subst q
   rfl
 
-/-- The homomorphism equivalence of the sealed sheafification adjunction, read on the unit image
-of a local section. -/
+/-- The sheafification homomorphism equivalence, read on the unit image of a local section. -/
 theorem sheafificationHomEquiv_apply
     {M : PresheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} A).obj}
     {N : _root_.SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} A)}
-    (f : (Stacks.SheafOfModules.Tensor.sheafification A).obj M ⟶ N)
+    (f : (PresheafOfModules.sheafification
+      (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} A).obj)).obj M ⟶ N)
     (U : (Opens X.carrier)ᵒᵖ) (x : M.obj U) :
-    (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction A).homEquiv M N) f).app U x =
+    (PresheafOfModules.sheafificationHomEquiv
+      (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} A).obj) f).app U x =
       f.val.app U
-        (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction A).unit.app M).app U x) :=
-  PresheafOfModules.hom_congr_apply'
-    ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction A).homEquiv_unit M N f) U x
+        (((PresheafOfModules.sheafificationAdjunction
+          (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} A).obj)).unit.app M).app U x) :=
+  rfl
 
 /-- Evaluating a morphism of sheaves of modules on a fixed local section is additive in the
 morphism. -/
@@ -409,12 +430,13 @@ theorem exteriorProductComponent_d (p q : ℕ) :
                 (show p + (q + 1) = p + q + 1 by omega)).hom) := by
   have hp₁ : p + 1 + q = p + q + 1 := by omega
   have hp₂ : p + (q + 1) = p + q + 1 := by omega
-  refine ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction A).homEquiv _ _).injective ?_
+  refine (PresheafOfModules.sheafificationHomEquiv
+    (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} A).obj)).injective ?_
   refine tensorForms_hom_ext B p q ((deRhamComplex B D).X (p + q + 1)) _ _ ?_
   intro U a b ω η hω hη
   refine (sheafificationHomEquiv_apply _ U _).trans
     (Eq.trans ?_ (sheafificationHomEquiv_apply _ U _).symm)
-  change sheafHomEval (N := (deRhamComplex B D).X (p + q + 1)) U _
+  show sheafHomEval (N := (deRhamComplex B D).X (p + q + 1)) U _
       (exteriorProductComponent B p q ≫ (deRhamComplex B D).d (p + q) (p + q + 1)) =
     sheafHomEval
       (M := ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} A).obj
@@ -428,7 +450,7 @@ theorem exteriorProductComponent_d (p q : ℕ) :
               ((deRhamComplex B D).X p)).map ((deRhamComplex B D).d q (q + 1)) ≫
               exteriorProductComponent B p (q + 1) ≫ ((deRhamComplex B D).XIsoOfEq hp₂).hom))
   rw [map_add, map_zsmul]
-  change ((deRhamComplex B D).d (p + q) (p + q + 1)).val.app U
+  show ((deRhamComplex B D).d (p + q) (p + q + 1)).val.app U
       ((exteriorProductComponent B p q).val.app U _) =
     ((deRhamComplex B D).XIsoOfEq hp₁).hom.val.app U
         ((exteriorProductComponent B (p + 1) q).val.app U
@@ -457,7 +479,7 @@ theorem exteriorProductComponent_d (p q : ℕ) :
     (congrArg (fun z => (-1 : ℤ) ^ p •
       ((deRhamComplex B D).XIsoOfEq hp₂).hom.val.app U z) e2)).symm
   refine DirectSum.of_injective (β := gradedForms B U) ((p + q + 1 : ℕ) : ℤ) ?_
-  change localDifferential B D (p + q) U (formProduct B p q U (a • ω) (b • η)) = _
+  show localDifferential B D (p + q) U (formProduct B p q U (a • ω) (b • η)) = _
   refine (localLeibniz_smul_exactWedge B D p q U a b ω η hω hη).trans (Eq.trans ?_
     (map_add (ofGradedForm B U ((p + q + 1 : ℕ) : ℤ)) _ _).symm)
   refine congrArg₂ (· + ·) ?_ ?_
@@ -487,7 +509,7 @@ noncomputable abbrev tensorSquare :
     (deRhamComplex B D) (deRhamComplex B D)
     (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} A)
     (Functor.preservesZeroMorphisms_of_additive _)
-    (fun _ => Functor.preservesZeroMorphisms_of_additive _)
+    (fun moduleSheaf => Functor.preservesZeroMorphisms_of_additive _)
     (ComplexShape.up ℕ) inferInstance inferInstance inferInstance
 
 end AlgebraicGeometry.SheafOfModules

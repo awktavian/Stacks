@@ -108,10 +108,10 @@ theorem map_smallEtaleBaseChangeLift_comp_moduleUnitSection {W W' : Y.left.Etale
 omit [Algebra.IsSeparable k K] in
 /-- Two finite subextensions lie in a third, their compositum. -/
 theorem exists_fext_le_le (i j : FExt k K) : ∃ l : FExt k K, i ≤ l ∧ j ≤ l := by
-  have := i.property
-  have := j.property
-  exact ⟨⟨i.val ⊔ j.val, IntermediateField.finiteDimensional_sup i.val j.val⟩,
-    (le_sup_left : i.val ≤ i.val ⊔ j.val), (le_sup_right : j.val ≤ i.val ⊔ j.val)⟩
+  have := i.2
+  have := j.2
+  exact ⟨⟨i.1 ⊔ j.1, IntermediateField.finiteDimensional_sup i.1 j.1⟩,
+    (le_sup_left : i.1 ≤ i.1 ⊔ j.1), (le_sup_right : j.1 ≤ i.1 ⊔ j.1)⟩
 
 /-- The restriction of a section of `G` from the stage `Y_E` to a larger stage `Y_{E'}`. -/
 abbrev fieldStageRes {i j : FExt k K} (h : i ≤ j) :
@@ -301,19 +301,19 @@ variable (Λ : Type) [Ring Λ] {k : Type u} [Field k] (Y : Over (Spec (.of k))) 
 
 /-- The finite subextension `σ(E)` of `K` for a finite subextension `E` and `σ ∈ Aut_k(K)`. -/
 def fextMap (σ : K ≃ₐ[k] K) (E : FExt k K) : FExt k K :=
-  ⟨E.val.map σ.toAlgHom, by
-    have := E.property
-    exact LinearEquiv.finiteDimensional (IntermediateField.equivMap E.val σ.toAlgHom).toLinearEquiv⟩
+  ⟨E.1.map σ.toAlgHom, by
+    have := E.2
+    exact LinearEquiv.finiteDimensional (IntermediateField.equivMap E.1 σ.toAlgHom).toLinearEquiv⟩
 
 /-- `σ` restricted to `E ≅ σ(E)`. -/
-def fextMapAlgEquiv (σ : K ≃ₐ[k] K) (E : FExt k K) : E.val ≃ₐ[k] (fextMap K σ E).val :=
-  IntermediateField.equivMap E.val σ.toAlgHom
+def fextMapAlgEquiv (σ : K ≃ₐ[k] K) (E : FExt k K) : E.1 ≃ₐ[k] (fextMap K σ E).1 :=
+  IntermediateField.equivMap E.1 σ.toAlgHom
 
 omit [Algebra.IsSeparable k K] in
 /-- `Spec σ(E) ⟶ Spec E ⟶ Spec k` is `Spec σ(E) ⟶ Spec k`. -/
 theorem spectrumMap_fextMap_comp (σ : K ≃ₐ[k] K) (E : FExt k K) :
     Spec.map (CommRingCat.ofHom (fextMapAlgEquiv K σ E).toAlgHom.toRingHom) ≫
-      spectrumMap k E.val = spectrumMap k (fextMap K σ E).val := by
+      spectrumMap k E.1 = spectrumMap k (fextMap K σ E).1 := by
   rw [← Spec.map_comp, ← CommRingCat.ofHom_comp]
   congr 2
   ext x
@@ -321,7 +321,7 @@ theorem spectrumMap_fextMap_comp (σ : K ≃ₐ[k] K) (E : FExt k K) :
 
 /-- The isomorphism `Y_{σ(E)} ⟶ Y_E` induced by `σ : E ≅ σ(E)`. -/
 def fextMapStageMap (σ : K ≃ₐ[k] K) (E : FExt k K) :
-    pullback (spectrumMap k (fextMap K σ E).val) Y.hom ⟶ pullback (spectrumMap k E.val) Y.hom :=
+    pullback (spectrumMap k (fextMap K σ E).1) Y.hom ⟶ pullback (spectrumMap k E.1) Y.hom :=
   pullback.lift (pullback.fst _ _ ≫ Spec.map (CommRingCat.ofHom
       (fextMapAlgEquiv K σ E).toAlgHom.toRingHom)) (pullback.snd _ _) (by
     rw [Category.assoc, spectrumMap_fextMap_comp, pullback.condition])
@@ -337,11 +337,11 @@ theorem galoisBaseChange_comp_fieldStageProj_eq (σ : K ≃ₐ[k] K) (E : FExt k
     galoisBaseChange Y K σ ≫ fieldStageProj Y K (op E) =
       fieldStageProj Y K (op (fextMap K σ E)) ≫ (fieldStageGaloisMap Y K σ E).left := by
   apply pullback.hom_ext
-  · change _ = fieldStageProj Y K (op (fextMap K σ E)) ≫ fextMapStageMap Y K σ E ≫ pullback.fst _ _
+  · show _ = fieldStageProj Y K (op (fextMap K σ E)) ≫ fextMapStageMap Y K σ E ≫ pullback.fst _ _
     rw [Category.assoc, fieldStageProj_fst, galoisBaseChange_comp_snd_assoc, fextMapStageMap,
       pullback.lift_fst, fieldStageProj_fst_assoc, ← Spec.map_comp, ← Spec.map_comp]
     rfl
-  · change _ = fieldStageProj Y K (op (fextMap K σ E)) ≫ fextMapStageMap Y K σ E ≫ pullback.snd _ _
+  · show _ = fieldStageProj Y K (op (fextMap K σ E)) ≫ fextMapStageMap Y K σ E ≫ pullback.snd _ _
     rw [Category.assoc, fieldStageProj_snd, galoisBaseChange_comp_fst, fextMapStageMap,
       pullback.lift_snd, fieldStageProj_snd]
 

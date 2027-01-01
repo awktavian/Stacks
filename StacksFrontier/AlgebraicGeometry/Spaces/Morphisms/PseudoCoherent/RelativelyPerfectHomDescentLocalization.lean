@@ -29,8 +29,6 @@ conclusion for the pair `(A, Lu^*L)` in the restricted situation.
 * [Stacks Project, Tag 03DJ](https://stacks.math.columbia.edu/tag/03DJ)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtaleRingedToposHom_additive
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -39,14 +37,11 @@ namespace AlgebraicGeometry.Space
 
 universe u v
 
-/-- Pullbacks of presheaves on the big fppf site of `S`, supplied directly: since Lean v4.35.0
-instance search times out finding them through the functor-category limit instances. -/
-local instance (priority := high)
-    hasLimit_cospan_presheaf_RelativelyPerfectHomDescentLocalization (B : BigFppfSite.{u})
-    (S : Scheme.{u}) (hS : B.Contains S) {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (f : X ⟶ Z) (g : Y ⟶ Z) : HasLimit (cospan f g) :=
-  @HasLimitsOfShape.has_limit _ _ _ _ functorCategoryHasLimitsOfShape _
-
+/- The abelian structure of the modules is taken to be `SheafOfModules.instAbelian`, and their
+preadditive structure the one it induces, which is how `DerivedCategory.Qh` reads it: with one
+spelling of these instances throughout, the statements below unify with those of the derived
+pullback and of the homotopy category without unfolding. -/
+attribute [local instance 2000] SheafOfModules.instAbelian
 attribute [local instance 3000] Abelian.toPreadditive
 
 section Adjunction
@@ -268,7 +263,7 @@ def extensionByZeroBaseChange {T T' U Z : AlgebraicSpaces B S hS} (u' : T' ⟶ T
         smallEtaleDerivedModulePullback B S hS t :=
   ((mateEquiv (etaleDerivedLowerShriekAdjunction B S hS u hu)
     (etaleDerivedLowerShriekAdjunction B S hS u' hu')).symm
-      (TwoSquare.mk _ _ _ _ (P.squareIso u' t t' u h).hom))
+      (TwoSquare.mk _ _ _ _ (P.squareIso u' t t' u h).hom)).natTrans
 
 /-- The component at `A` of the base change map for extension by zero is `u'_!` of `Lt'^*` of the
 unit `A ⟶ Lu^*(u_!A)` followed by the identification of the square, composed with the counit of
@@ -350,7 +345,7 @@ abbrev restrictInitial : (D.restrict hU₀ g hgflat hgfp).initialSource ⟶ D.in
 /-- The projection `Xᵢ ×_{X₀} U₀ ⟶ Xᵢ` from a stage of the restricted situation. -/
 abbrev restrictStage (i : D.LaterIndex) :
     (D.restrict hU₀ g hgflat hgfp).stageSource i ⟶ D.stageSource i :=
-  ObjectProperty.homMk (pullback.fst (D.toX₀ i.val i.property) g)
+  ObjectProperty.homMk (pullback.fst (D.toX₀ i.1 i.2) g)
 
 /-- The projection `X ×_{X₀} U₀ ⟶ X` from the limit of the restricted situation. -/
 abbrev restrictLimit : (D.restrict hU₀ g hgflat hgfp).limitSource ⟶ D.limitSource :=
@@ -372,7 +367,7 @@ theorem restrictLimit_comp_limitToInitial :
 
 /-- The projections from the stages of the restricted situation commute with the transition
 morphisms. -/
-theorem sourceTransition_comp_restrictStage {i j : D.LaterIndex} (h : i.val ≤ j.val) :
+theorem sourceTransition_comp_restrictStage {i j : D.LaterIndex} (h : i.1 ≤ j.1) :
     (D.restrict hU₀ g hgflat hgfp).sourceTransition (i := i) (j := j) h ≫
         D.restrictStage hU₀ g hgflat hgfp i =
       D.restrictStage hU₀ g hgflat hgfp j ≫ D.sourceTransition h :=
@@ -469,7 +464,7 @@ theorem homDescent_extensionByZero_of_restrict
     D.HomDescent P
       ((etaleExtensionByZero B S hS (D.restrictInitial hU₀ g hgflat hgfp) hg).mapDerivedCategory.obj
         A) L := by
-  have hT : ∀ {i j : D.LaterIndex} (h : i.val ≤ j.val) χ,
+  have hT : ∀ {i j : D.LaterIndex} (h : i.1 ≤ j.1) χ,
       D.stageLocalizationHom P hU₀ g hgflat hgfp hg A L j (D.homTransition P _ L h χ) =
         (D.restrict hU₀ g hgflat hgfp).homTransition P A _ h
           (D.stageLocalizationHom P hU₀ g hgflat hgfp hg A L i χ) := fun h χ ↦
@@ -497,7 +492,7 @@ theorem isEtale_restrictStage (i : D.LaterIndex) :
     (D.restrictStage hU₀ g hgflat hgfp i) (D.restrictInitial hU₀ g hgflat hgfp)
     (D.stageToInitial i)
     (IsPullback.of_map_of_faithful (F := ObjectProperty.ι _)
-      (IsPullback.of_hasPullback (D.toX₀ i.val i.property) g).flip) hg
+      (IsPullback.of_hasPullback (D.toX₀ i.1 i.2) g).flip) hg
 
 include hg in
 /-- The projection from the limit of the restricted situation is étale, as a base change of

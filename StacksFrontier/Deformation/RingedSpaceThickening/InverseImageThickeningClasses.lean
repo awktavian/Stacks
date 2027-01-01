@@ -231,12 +231,12 @@ theorem pullbackPresentationComparison_comp :
 theorem inverseImagePullback_ideal_fibreFst (U : (Opens Y.carrier)ᵒᵖ)
     (z : kernelIdeal (fibreSnd Q.reduction (inverseImageComorphism (Y := Y) (g := g))).hom U) :
     Q.ideal.app U ⟨((fibreFst Q.reduction (inverseImageComorphism (Y := Y) (g := g))).hom.app
-        U).hom z.val, ((fibreSnd_app_eq_zero_iff _ _ U z.val).1 z.property).1⟩ =
+        U).hom z.1, ((fibreSnd_app_eq_zero_iff _ _ U z.1).1 z.2).1⟩ =
       (inverseImagePullback Q).ideal.app U z := by
   obtain ⟨n, rfl⟩ := (pullbackIdealEquivOf (T := inverseImageRingedSpace g)
     (G := restrictedModule g G) Q.reduction (inverseImageComorphism (Y := Y) (g := g))
     (idealInclusion Q) U).surjective z
-  change _ = (pullbackIdealEquivOf (T := inverseImageRingedSpace g) (G := restrictedModule g G)
+  show _ = (pullbackIdealEquivOf (T := inverseImageRingedSpace g) (G := restrictedModule g G)
     Q.reduction (inverseImageComorphism (Y := Y) (g := g)) (idealInclusion Q) U).symm _
   rw [AddEquiv.symm_apply_apply]
   exact Q.ideal_incl U n
@@ -359,7 +359,7 @@ theorem pullbackConormalMap_comp :
     pullbackConormalMap Q ≫ (inverseImageRestriction g).map (extensionPresentationConormal Q) =
       pullbackPresentationConormal Q := by
   refine Stacks.Sites.Conormal.conormal_hom_ext.{u, u, u, u} _ _ (fun U x => ?_)
-  change ((inverseImageRestriction g).map (extensionPresentationConormal Q)).val.app U
+  show ((inverseImageRestriction g).map (extensionPresentationConormal Q)).val.app U
     ((pullbackConormalMap Q).val.app U _) = _
   let ψ := Stacks.SheafOfModules.freeAlgebraPushMap (inverseImageLift g).hom.base
     (inverseImageBaseRing (inverseImageSpaceHom f g)) (inverseImagePullback Q).generators
@@ -377,8 +377,7 @@ theorem pullbackConormalMap_comp :
     (inverseImageLift g).hom.base (inverseImageRingedSpace g).sheaf Y.sheaf
     (inverseImageComorphismPush g) (inverseImagePullback Q).presentation Q.presentation ψ
     (Stacks.SheafOfModules.freeAlgebraPushMap_comp_presentation (inverseImageLift g).hom.base
-      (structureRingMap_comp_inverseImageComorphismPush f g)
-          (pullbackGenerators_comm Q)) U x.property
+      (structureRingMap_comp_inverseImageComorphismPush f g) (pullbackGenerators_comm Q)) U x.2
   have h2 := Stacks.Sites.Conormal.conormalDesc_toAssociatedModule Q.presentation G
     Q.toAlgebraSquareZeroExtension.idealRestriction
     ((Opens.map (inverseImageLift g).hom.base).op.obj U) ⟨_, hψ⟩
@@ -386,7 +385,7 @@ theorem pullbackConormalMap_comp :
     (inverseImagePullback Q).presentation (restrictedModule g G)
     (inverseImagePullback Q).toAlgebraSquareZeroExtension.idealRestriction U x
   refine h2.trans (Eq.trans ?_ h3.symm)
-  have h4 := congrArg (fun t => (t.hom.app U).hom x.val) (pullbackFreeAlgebraPushMap_comp_lift Q)
+  have h4 := congrArg (fun t => (t.hom.app U).hom x.1) (pullbackFreeAlgebraPushMap_comp_lift Q)
   exact (congrArg (Q.ideal.app _) (Subtype.ext h4)).trans (inverseImagePullback_ideal_fibreFst Q U
     ⟨_, (inverseImagePullback Q).toAlgebraSquareZeroExtension.lift_mem_kernelIdeal U x⟩)
 

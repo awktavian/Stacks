@@ -131,13 +131,13 @@ granted: the antecedent carries the whole mathematical content.  The section *Wh
 here* of this file says which two identifications are missing and which files record their
 absence. -/
 public abbrev RepresentableConormalSheafComparison : Prop :=
-  ∀ {V U : AlgebraicSpaces B S hS} [V.obj.IsRepresentable] [U.obj.IsRepresentable] {g : V ⟶ U}
+  ∀ {V U : AlgebraicSpaces B S hS} [V.1.IsRepresentable] [U.1.IsRepresentable] {g : V ⟶ U}
       (s : UniversalFirstOrderThickening B S hS g)
       [_root_.AlgebraicGeometry.FormallyUnramified ((BigFppfOver.toScheme B S hS).map
-        (yoneda.preimage (V.obj.reprW.hom ≫ g.hom ≫ U.obj.reprW.inv)))],
+        (yoneda.preimage (V.1.reprW.hom ≫ g.hom ≫ U.1.reprW.inv)))],
     _root_.AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u}
         (Stacks.Thickenings.universalConormalSheaf ((BigFppfOver.toScheme B S hS).map
-          (yoneda.preimage (V.obj.reprW.hom ≫ g.hom ≫ U.obj.reprW.inv)))) →
+          (yoneda.preimage (V.1.reprW.hom ≫ g.hom ≫ U.1.reprW.inv)))) →
       SheafOfModules.IsFiniteLocallyFreeOnSite (conormalSheaf B S hS s)
 
 /-! ### The clause at one étale chart of the thickening -/
@@ -150,7 +150,7 @@ private theorem isFiniteLocallyFreeOnSite_conormalSheaf_of_chart
     (hf : IsLocalCompleteIntersection B S hS f.hom)
     (hcmp : RepresentableConormalSheafComparison B S hS)
     (W' U' : AlgebraicSpaces B S hS)
-    (hW'rep : W'.obj.IsRepresentable) (hU'rep : U'.obj.IsRepresentable)
+    (hW'rep : W'.1.IsRepresentable) (hU'rep : U'.1.IsRepresentable)
     (g : W' ⟶ t.ambient) (r : W' ⟶ U') (φ : U' ⟶ Y)
     (hgEt : (MorphismProperty.inverseImage (@_root_.AlgebraicGeometry.Etale.{u} :
       MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS)).presheaf g.hom)
@@ -163,13 +163,13 @@ private theorem isFiniteLocallyFreeOnSite_conormalSheaf_of_chart
   have hφE : IsEtale B S hS φ.hom := isEtale_of_presheaf_etale B S hS hφEt
   -- The inverse image of the thickened subspace in the chart, a closed subspace of the chart.
   have hW : IsClosedSubspace B S hS (t.sub.preimage g.hom) :=
-    isClosedSubspace_preimage B S hS g.hom t.sub t.ambient.property W'.property t.closedSub.property
+    isClosedSubspace_preimage B S hS g.hom t.sub t.ambient.2 W'.2 t.closedSub.2
   have hsq : IsPullback (t.sub.fromPreimage g.hom) (t.sub.preimage g.hom).ι t.sub.ι g.hom :=
     Subfunctor.isPullback_preimage g.hom t.sub
   have hsqS : IsPullback
       (ObjectProperty.homMk (t.sub.fromPreimage g.hom) :
         (⟨(t.sub.preimage g.hom).toFunctor, hW.1⟩ : AlgebraicSpaces B S hS) ⟶
-          (⟨t.sub.toFunctor, t.closedSub.property.1⟩ : AlgebraicSpaces B S hS))
+          (⟨t.sub.toFunctor, t.closedSub.2.1⟩ : AlgebraicSpaces B S hS))
       (ObjectProperty.homMk (t.sub.preimage g.hom).ι)
       (ObjectProperty.homMk t.sub.ι) g :=
     IsPullback.of_map_of_faithful (ObjectProperty.ι (IsAlgebraicSpace B S hS)) hsq
@@ -258,10 +258,9 @@ public theorem isFiniteLocallyFreeOnSite_conormalSheaf_of_isLocalCompleteInterse
     (hf : IsLocalCompleteIntersection B S hS f.hom)
     (hcmp : RepresentableConormalSheafComparison B S hS) :
     SheafOfModules.IsFiniteLocallyFreeOnSite (conormalSheaf B S hS t) := by
-  obtain ⟨Vst, q, hqSurj, hqEt⟩ := Y.property.exists_atlas
+  obtain ⟨Vst, q, hqSurj, hqEt⟩ := Y.2.exists_atlas
   obtain ⟨Ust, p, α, hcomm, hpSurj, hpEt⟩ :=
-    exists_surjective_etale_presentation_lift B S hS t.ambient.property Y.property t.toBase.hom
-      Vst q
+    exists_surjective_etale_presentation_lift B S hS t.ambient.2 Y.2 t.toBase.hom Vst q
       hqSurj hqEt
   refine isFiniteLocallyFreeOnSite_conormalSheaf_of_chart B S hS t hf hcmp
     ⟨yoneda.obj Ust, isAlgebraicSpace_yoneda B S hS Ust⟩

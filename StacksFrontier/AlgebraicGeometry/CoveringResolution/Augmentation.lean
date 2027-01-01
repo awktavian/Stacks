@@ -10,7 +10,7 @@ public import StacksFrontier.AlgebraicGeometry.CoveringResolution.Basic
 open covering `U` of a ringed space `(X, R)` with values in the direct images of the
 restrictions of a sheaf of modules, and
 `StacksDraft.AlgebraicGeometry.F3.CoveringResolution.Basic` supplies its product coordinates
-and reduces `Stacks.CechTotalComplex.CoveringResolution` to three hypotheses.
+and reduces `Stacks.CechTotalComplex.CoveringResolution.CoveringResolution` to three hypotheses.
   This file discharges two of
 them, `augmentation` and `augmentation_f_zero`.
 
@@ -37,12 +37,12 @@ them, `augmentation` and `augmentation_f_zero`.
   `Stacks.Cohomology.CechZero.aug` is natural in the coefficient presheaf.
   This is stated for an arbitrary family in an arbitrary category, as the rest of that file is.
 * `augmentation_f_zero`: the degree-zero formula of
-  `Stacks.CechTotalComplex.CoveringResolution` for
+  `Stacks.CechTotalComplex.CoveringResolution.CoveringResolution` for
   `augmentationNatTrans`, namely that in the product coordinates of
   `StacksDraft.AlgebraicGeometry.F3.CoveringResolution.Basic` the augmentation is the family
   of restriction maps.
 * `coveringResolutionOfQuasiIso` assembles eight of the nine fields of
-  `Stacks.CechTotalComplex.CoveringResolution`, leaving only `quasiIso` as a
+  `Stacks.CechTotalComplex.CoveringResolution.CoveringResolution`, leaving only `quasiIso` as a
     hypothesis.
 
 ## Implementation notes
@@ -74,7 +74,7 @@ no `eqToHom` occurs.
 
 ## What is not proved here
 
-`Stacks.CechTotalComplex.CoveringResolution.quasiIso`, the mathematical core,
+`Stacks.CechTotalComplex.CoveringResolution.CoveringResolution.quasiIso`, the mathematical core,
   and nothing here bears on it.
 `Basic.lean`'s account of it stands: the device is
 `CategoryTheory.Limits.FormalCoproduct.extraDegeneracyCech`, which applies to a *split*
@@ -274,7 +274,6 @@ noncomputable def augZero (F : SheafOfModules.{w} R) :
 
 /-- `augZero` unfolded. -/
 theorem augZero_eq (F : SheafOfModules.{w} R) :
-    haveI := hasProducts_enlarged.{u, v, w, t} X R
     augZero.{u, v, w, t} X R U F =
       infUnit.{u, v, w, t} X R F (⊤_ (Opens X)) ≫
         aug U (infPushforwardOpens.{u, v, w, t} X R F) terminalIsTerminal := rfl
@@ -288,7 +287,6 @@ type-correct at the `instances` transparency at which `rw` builds its motive, an
 `rewrite` after an unfolding step fails. Term-mode `Eq.trans` has no motive to build. -/
 theorem augZero_comp_d (F : SheafOfModules.{w} R) :
     augZero.{u, v, w, t} X R U F ≫ ((coveringComplex.{u, v, w, t} X R U).obj F).d 0 1 = 0 :=
-  have := hasProducts_enlarged.{u, v, w, t} X R
   (Category.assoc _ _ _).trans
     ((congrArg (fun z => infUnit.{u, v, w, t} X R F (⊤_ (Opens X)) ≫ z)
         (aug_comp_d U (infPushforwardOpens.{u, v, w, t} X R F) terminalIsTerminal)).trans
@@ -298,7 +296,6 @@ theorem augZero_comp_d (F : SheafOfModules.{w} R) :
 theorem augZero_naturality {F G : SheafOfModules.{w} R} (φ : F ⟶ G) :
     (moduleUniverseLift.{u, v, w, t} X R).map φ ≫ augZero.{u, v, w, t} X R U G =
       augZero.{u, v, w, t} X R U F ≫ ((coveringComplex.{u, v, w, t} X R U).map φ).f 0 :=
-  have := hasProducts_enlarged.{u, v, w, t} X R
   ((Category.assoc _ _ _).symm.trans
       (congrArg (fun z => z ≫ aug U (infPushforwardOpens.{u, v, w, t} X R G) terminalIsTerminal)
         (infUnit_naturality.{u, v, w, t} X R φ (⊤_ (Opens X))))).trans
@@ -332,7 +329,7 @@ theorem mkHomFromSingle_f_zero {K : CochainComplex A ℕ} {M : A} (φ : M ⟶ K.
 end Single
 
 /-- **The `augmentation` field of
-  `Stacks.CechTotalComplex.CoveringResolution`.** The canonical
+  `Stacks.CechTotalComplex.CoveringResolution.CoveringResolution`.** The canonical
 augmentation, as a natural transformation from the enlargement of a sheaf of modules placed
 in degree zero to the Čech complex of the covering. -/
 noncomputable def augmentationNatTrans :
@@ -372,13 +369,11 @@ instead evaluated at the section `(infUnit …).val.app (op V) x`, where every t
 determined. -/
 theorem augZero_comp_π_down (F : SheafOfModules.{w} R) (V : Opens X) (s : Fin 1 → ι)
     (x : ((moduleUniverseLift.{u, v, w, t} X R).obj F).val.obj (op V)) :
-    haveI := hasProducts_enlarged.{u, v, w, t} X R
     ((π U (infPushforwardOpens.{u, v, w, t} X R F) 0 s).val.app (op V)
         ((augZero.{u, v, w, t} X R U F).val.app (op V) x)).down =
       F.val.map (homOfLE (inf_le_inf_left V
           (leOfHom (terminal.from (inter U s))))).op
         (F.val.map (homOfLE (inf_le_left : V ⊓ (⊤_ (Opens X)) ≤ V)).op x.down) :=
-  have := hasProducts_enlarged.{u, v, w, t} X R
   congrArg ULift.down
     (hom_val_app_congr X R
       (aug_comp_π U (infPushforwardOpens.{u, v, w, t} X R F) terminalIsTerminal s) V
@@ -399,7 +394,7 @@ theorem augZero_coord (F : SheafOfModules.{w} R) (V : Opens X) (s : Fin 1 → ι
   exact F.val.congr_map_apply (Subsingleton.elim _ _) _
 
 /-- **The `augmentation_f_zero` field of
-  `Stacks.CechTotalComplex.CoveringResolution`.** In the product
+  `Stacks.CechTotalComplex.CoveringResolution.CoveringResolution`.** In the product
 coordinates of `Basic.lean`, the augmentation is the family of restriction maps. -/
 theorem augmentation_f_zero (F : SheafOfModules.{w} R) (V : Opens X)
     (x : (((moduleUniverseLift.{u, v, w, t} X R ⋙ HomologicalComplex.single
@@ -418,7 +413,7 @@ theorem augmentation_f_zero (F : SheafOfModules.{w} R) (V : Opens X)
 
 /-! ### Assembling the `CoveringResolution` structure -/
 
-/-- **Eight of the nine fields of `Stacks.CechTotalComplex.CoveringResolution`,
+/-- **Eight of the nine fields of `Stacks.CechTotalComplex.CoveringResolution.CoveringResolution`,
   discharged.** Only the
 quasi-isomorphism property is left as a hypothesis. -/
 noncomputable def coveringResolutionOfQuasiIso
@@ -426,7 +421,7 @@ noncomputable def coveringResolutionOfQuasiIso
       haveI : ∀ q : ℕ, ((coveringComplex.{u, v, w, t} X R U).obj F).HasHomology q :=
         fun q => hasHomology_of_enlarged.{u, v, max w t} X R _ q
       QuasiIso ((augmentationNatTrans.{u, v, w, t} X R U).app F)) :
-    Stacks.CechTotalComplex.CoveringResolution.{u, v, w, t} X R U :=
+    CoveringResolution.{u, v, w, t} X R U :=
   coveringResolutionOfAugmentation.{u, v, w, t} X R U
     (augmentationNatTrans.{u, v, w, t} X R U)
     (augmentation_f_zero.{u, v, w, t} X R U) hqi

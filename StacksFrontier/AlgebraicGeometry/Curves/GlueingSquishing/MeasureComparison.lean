@@ -224,7 +224,7 @@ theorem sumSheafMultiplicity_le_pushforward {W X : Scheme.{u}} (g : W ⟶ X)
       sumSheafMultiplicity ((Scheme.Modules.pushforward g).obj N) := by
   classical
   let : ∀ x : X, Fintype ↥{z : W | g.base z = x ∧ z ∈ SheafOfModules.supp N} := fun _ =>
-    Set.Finite.fintype (hfin.subset fun _ hz => hz.2)
+    (hfin.subset fun _ hz => hz.2).fintype
   have hmemN : ∀ z : W, (Stacks.Chow.sheafMultiplicity N z).toNat ≠ 0 →
       z ∈ hfin.toFinset := fun z hz =>
     hfin.mem_toFinset.mpr (mem_supp_of_toNat_sheafMultiplicity_ne_zero N hz)
@@ -234,11 +234,11 @@ theorem sumSheafMultiplicity_le_pushforward {W X : Scheme.{u}} (g : W ⟶ X)
     intro x hx
     by_contra hcon
     let : ∀ z : ↥{z : W | g.base z = x ∧ z ∈ SheafOfModules.supp N},
-        Module (X.presheaf.stalk x) (N.presheaf.stalk z.val) :=
+        Module (X.presheaf.stalk x) (N.presheaf.stalk z.1) :=
       Stacks.Chow.supportFibreStalkModule g N x
     have : IsEmpty ↥{z : W | g.base z = x ∧ z ∈ SheafOfModules.supp N} :=
-      ⟨fun z => hcon (z.property.1 ▸ Finset.mem_image_of_mem g.base
-        (hfin.mem_toFinset.mpr z.property.2))⟩
+      ⟨fun z => hcon (z.2.1 ▸ Finset.mem_image_of_mem g.base
+        (hfin.mem_toFinset.mpr z.2.2))⟩
     have h0 : Module.length (X.presheaf.stalk x)
         (((Scheme.Modules.pushforward g).obj N).presheaf.stalk x) = 0 := by
       rw [length_stalk_pushforward_eq_sum g N hfin hcl x]
@@ -257,9 +257,9 @@ theorem sumSheafMultiplicity_le_pushforward {W X : Scheme.{u}} (g : W ⟶ X)
   have hconv : ∑ z ∈ hfin.toFinset.filter (fun z => g.base z = x),
       Stacks.Chow.sheafMultiplicity N z =
       ∑ z : ↥{z : W | g.base z = x ∧ z ∈ SheafOfModules.supp N},
-        Stacks.Chow.sheafMultiplicity N z.val :=
+        Stacks.Chow.sheafMultiplicity N z.1 :=
     Finset.sum_subtype _ (fun z => by
-      simp only [Finset.mem_filter, Set.Finite.mem_toFinset, Set.mem_ofPred_eq]
+      simp only [Finset.mem_filter, Set.Finite.mem_toFinset, Set.mem_setOf_eq]
       tauto) _
   have hcast : ((∑ z ∈ hfin.toFinset.filter (fun z => g.base z = x),
         (Stacks.Chow.sheafMultiplicity N z).toNat : ℕ) : ℤ) ≤
@@ -278,10 +278,10 @@ affine open is the prime of a point of that open
 closed set by
 `Stacks.AlgebraicGeometry.IdealPowerSmul.mem_closed_iff_vanishingIdeal_le`. -/
 theorem ideal_closedIdeal_eq_top {X : Scheme.{u}} (Z : Closeds X) (W : X.affineOpens)
-    (hW : ∀ z ∈ (W.val : Set X), z ∉ (Z : Set X)) : (closedIdeal Z).ideal W = ⊤ := by
+    (hW : ∀ z ∈ (W.1 : Set X), z ∉ (Z : Set X)) : (closedIdeal Z).ideal W = ⊤ := by
   by_contra hne
   obtain ⟨m, hm, hle⟩ := Ideal.exists_le_maximal _ hne
-  have hmem := fromSpec_mem W (⟨m, hm.isPrime⟩ : PrimeSpectrum Γ(X, W.val))
+  have hmem := fromSpec_mem W (⟨m, hm.isPrime⟩ : PrimeSpectrum Γ(X, W.1))
   refine hW _ hmem ((mem_closed_iff_vanishingIdeal_le Z W _ hmem).mpr ?_)
   rw [primeIdealOf_fromSpec]
   exact hle

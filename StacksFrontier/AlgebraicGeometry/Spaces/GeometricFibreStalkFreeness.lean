@@ -219,13 +219,11 @@ Its two ingredients are
 `AlgebraicGeometry.Space.nonempty_over_restrictToChart_chartOpenNeighborhood` (above) and, in
 the namespace `AlgebraicGeometry`,
 `Space.isFiniteLocallyFreeOfRank_over_of_isFiniteLocallyFreeOfRank_chartSchemeModule` of
-`StacksFrontier/AlgebraicGeometry/Spaces/FiniteLocallyFreeRankChartScheme.lean`, Stacks 03DX (2)
-with
+`StacksFrontier/AlgebraicGeometry/Spaces/FiniteLocallyFreeRankChartScheme.lean`, Stacks 03DX (2) with
 a rank.  The first input, the base-change invariance of clause (1), is proved as well:
 `AlgebraicGeometry.Space.flat_geometricFibreModuleStalk_modulePullback_iff` of
 `StacksFrontier/AlgebraicGeometry/Spaces/GeometricFibreStalkBaseChange.lean`.  It does not depend
-on condition (2) of Stacks 05WY: the invariance follows directly, at the étale local rings,
-from the cartesian input of
+on condition (2) of Stacks 05WY: the invariance follows directly, at the étale local rings, from the cartesian input of
 Stacks 05VW (`AlgebraicGeometry.Space.cartesian_etaleStalk_tensor_flat`) — because at the
 *fibre* the comparison becomes a base change along a homomorphism out of a field, so the fibre
 local ring upstairs is faithfully flat over the one downstairs without any flatness of the base
@@ -316,12 +314,12 @@ theorem etaleLocalRingMap_id {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 /-- Flatness of an `𝒪_X`-module over `X` itself at a geometric point is flatness of its
 geometric stalk over the étale local ring there. -/
 theorem isFlatOverAtGeometricPoint_id_iff {X : AlgebraicSpaces B S hS}
-    (F : Modules.{u, m} B S hS X.obj X.property) (xbar : GeometricPoint B S hS X.obj) :
+    (F : Modules.{u, m} B S hS X.1 X.2) (xbar : GeometricPoint B S hS X.1) :
     IsFlatOverAtGeometricPoint B S hS (𝟙 X) F xbar ↔
-      Module.Flat (etaleLocalRing B S hS X.obj xbar) (geometricModuleStalk B S hS X xbar F) := by
-  have hpsi : etaleLocalRingMap X.property (𝟙 X : X ⟶ X).hom xbar =
-      RingHom.id (etaleLocalRing B S hS X.obj xbar) :=
-    etaleLocalRingMap_id B S hS X.property xbar
+      Module.Flat (etaleLocalRing B S hS X.1 xbar) (geometricModuleStalk B S hS X xbar F) := by
+  have hpsi : etaleLocalRingMap X.2 (𝟙 X : X ⟶ X).hom xbar =
+      RingHom.id (etaleLocalRing B S hS X.1 xbar) :=
+    etaleLocalRingMap_id B S hS X.2 xbar
   unfold IsFlatOverAtGeometricPoint
   rw [hpsi]
   exact Iff.rfl
@@ -332,27 +330,27 @@ theorem isFlatOverAtGeometricPoint_id_iff {X : AlgebraicSpaces B S hS}
 image, along the canonical map of étale local rings of Stacks 04NG, of the maximal ideal of the
 étale local ring of `Y` at `ȳ = f ∘ x̄`. -/
 def geometricFibreIdeal {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (xbar : GeometricPoint B S hS X.obj) : Ideal (etaleLocalRing B S hS X.obj xbar) :=
-  letI : IsLocalRing (etaleLocalRing B S hS Y.obj (geometricPointMap f.hom xbar)) :=
-    isLocalRing_etaleLocalRing B S hS Y.obj Y.property (geometricPointMap f.hom xbar)
+    (xbar : GeometricPoint B S hS X.1) : Ideal (etaleLocalRing B S hS X.1 xbar) :=
+  letI : IsLocalRing (etaleLocalRing B S hS Y.1 (geometricPointMap f.hom xbar)) :=
+    isLocalRing_etaleLocalRing B S hS Y.1 Y.2 (geometricPointMap f.hom xbar)
   (IsLocalRing.maximalIdeal
-      (etaleLocalRing B S hS Y.obj (geometricPointMap f.hom xbar))).map
-    (etaleLocalRingMap X.property f.hom xbar)
+      (etaleLocalRing B S hS Y.1 (geometricPointMap f.hom xbar))).map
+    (etaleLocalRingMap X.2 f.hom xbar)
 
 /-- The local ring `𝒪_{X_{ȳ}, x̄}` of the geometric fibre of `f` through `x̄`, in the quotient
 form `𝒪_{X, x̄} / 𝔪_{ȳ} 𝒪_{X, x̄}`. -/
 abbrev geometricFibreLocalRing {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (xbar : GeometricPoint B S hS X.obj) : Type (u + 1) :=
-  etaleLocalRing B S hS X.obj xbar ⧸ geometricFibreIdeal B S hS f xbar
+    (xbar : GeometricPoint B S hS X.1) : Type (u + 1) :=
+  etaleLocalRing B S hS X.1 xbar ⧸ geometricFibreIdeal B S hS f xbar
 
 /-- The stalk `(F_{ȳ})_{x̄}` at `x̄` of the restriction of `F` to the geometric fibre of `f`
 through `x̄`, in the quotient form `F_{x̄} / 𝔪_{ȳ} F_{x̄}`, a module over
 `AlgebraicGeometry.Space.geometricFibreLocalRing`. -/
 abbrev geometricFibreModuleStalk {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (F : Modules.{u, m} B S hS X.obj X.property) (xbar : GeometricPoint B S hS X.obj) :
+    (F : Modules.{u, m} B S hS X.1 X.2) (xbar : GeometricPoint B S hS X.1) :
     Type (max (u + 1) m) :=
   geometricModuleStalk B S hS X xbar F ⧸
-    geometricFibreIdeal B S hS f xbar • (⊤ : Submodule (etaleLocalRing B S hS X.obj xbar)
+    geometricFibreIdeal B S hS f xbar • (⊤ : Submodule (etaleLocalRing B S hS X.1 xbar)
       (geometricModuleStalk B S hS X xbar F))
 
 /-! ### The fibre local ring is a local ring -/
@@ -360,41 +358,41 @@ abbrev geometricFibreModuleStalk {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
 /-- The ideal `𝔪_{ȳ} 𝒪_{X, x̄}` is contained in the maximal ideal of `𝒪_{X, x̄}`, because the
 canonical map of étale local rings of Stacks 04NG is a local homomorphism. -/
 theorem geometricFibreIdeal_le_maximalIdeal {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (xbar : GeometricPoint B S hS X.obj) :
-    letI : IsLocalRing (etaleLocalRing B S hS X.obj xbar) :=
-      isLocalRing_etaleLocalRing B S hS X.obj X.property xbar
+    (xbar : GeometricPoint B S hS X.1) :
+    letI : IsLocalRing (etaleLocalRing B S hS X.1 xbar) :=
+      isLocalRing_etaleLocalRing B S hS X.1 X.2 xbar
     geometricFibreIdeal B S hS f xbar ≤
-      IsLocalRing.maximalIdeal (etaleLocalRing B S hS X.obj xbar) := by
-  let : IsLocalRing (etaleLocalRing B S hS Y.obj (geometricPointMap f.hom xbar)) :=
-    isLocalRing_etaleLocalRing B S hS Y.obj Y.property (geometricPointMap f.hom xbar)
-  let : IsLocalRing (etaleLocalRing B S hS X.obj xbar) :=
-    isLocalRing_etaleLocalRing B S hS X.obj X.property xbar
-  let : IsLocalHom (etaleLocalRingMap X.property f.hom xbar) :=
-    isLocalHom_etaleLocalRingMap B S hS X.property Y.property f.hom xbar
+      IsLocalRing.maximalIdeal (etaleLocalRing B S hS X.1 xbar) := by
+  let : IsLocalRing (etaleLocalRing B S hS Y.1 (geometricPointMap f.hom xbar)) :=
+    isLocalRing_etaleLocalRing B S hS Y.1 Y.2 (geometricPointMap f.hom xbar)
+  let : IsLocalRing (etaleLocalRing B S hS X.1 xbar) :=
+    isLocalRing_etaleLocalRing B S hS X.1 X.2 xbar
+  let : IsLocalHom (etaleLocalRingMap X.2 f.hom xbar) :=
+    isLocalHom_etaleLocalRingMap B S hS X.2 Y.2 f.hom xbar
   exact IsLocalRing.map_maximalIdeal_le _
 
 /-- The ideal `𝔪_{ȳ} 𝒪_{X, x̄}` is a proper ideal, being contained in the maximal ideal of the
 local ring `𝒪_{X, x̄}`. -/
 theorem geometricFibreIdeal_ne_top {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (xbar : GeometricPoint B S hS X.obj) : geometricFibreIdeal B S hS f xbar ≠ ⊤ := by
-  let : IsLocalRing (etaleLocalRing B S hS X.obj xbar) :=
-    isLocalRing_etaleLocalRing B S hS X.obj X.property xbar
+    (xbar : GeometricPoint B S hS X.1) : geometricFibreIdeal B S hS f xbar ≠ ⊤ := by
+  let : IsLocalRing (etaleLocalRing B S hS X.1 xbar) :=
+    isLocalRing_etaleLocalRing B S hS X.1 X.2 xbar
   exact ne_top_of_le_ne_top (IsLocalRing.maximalIdeal.isMaximal _).ne_top
     (geometricFibreIdeal_le_maximalIdeal B S hS f xbar)
 
 /-- The local ring of the geometric fibre is nontrivial, the ideal defining it being proper. -/
 theorem nontrivial_geometricFibreLocalRing {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (xbar : GeometricPoint B S hS X.obj) :
+    (xbar : GeometricPoint B S hS X.1) :
     Nontrivial (geometricFibreLocalRing B S hS f xbar) :=
   Ideal.Quotient.nontrivial_iff.mpr (geometricFibreIdeal_ne_top B S hS f xbar)
 
 /-- The local ring `𝒪_{X_{ȳ}, x̄}` of the geometric fibre is a local ring: it is a nontrivial
 quotient of the local ring `𝒪_{X, x̄}`. -/
 theorem isLocalRing_geometricFibreLocalRing {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (xbar : GeometricPoint B S hS X.obj) :
+    (xbar : GeometricPoint B S hS X.1) :
     IsLocalRing (geometricFibreLocalRing B S hS f xbar) := by
-  let : IsLocalRing (etaleLocalRing B S hS X.obj xbar) :=
-    isLocalRing_etaleLocalRing B S hS X.obj X.property xbar
+  let : IsLocalRing (etaleLocalRing B S hS X.1 xbar) :=
+    isLocalRing_etaleLocalRing B S hS X.1 X.2 xbar
   let : Nontrivial (geometricFibreLocalRing B S hS f xbar) :=
     nontrivial_geometricFibreLocalRing B S hS f xbar
   exact IsLocalRing.of_surjective' (Ideal.Quotient.mk _) Ideal.Quotient.mk_surjective
@@ -415,7 +413,7 @@ of `F` is assumed, which generalises the source. -/
 F_xbar / m_ybar F_xbar over O_{X, xbar} / m_ybar O_{X, xbar} (the geometric fibre X_ybar is not \
 constructed in this library); flatness of F over Y and finite presentation are not assumed"]
 theorem flat_geometricFibreModuleStalk_of_free {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (F : Modules.{u, m} B S hS X.obj X.property) (xbar : GeometricPoint B S hS X.obj)
+    (F : Modules.{u, m} B S hS X.1 X.2) (xbar : GeometricPoint B S hS X.1)
     (hfree : Module.Free (geometricFibreLocalRing B S hS f xbar)
       (geometricFibreModuleStalk B S hS f F xbar)) :
     Module.Flat (geometricFibreLocalRing B S hS f xbar)
@@ -439,7 +437,7 @@ finite fibre stalk and in any module universe;
 discharges it for a finitely presented module.  Neither flatness of `F` at `x` over `Y` nor
 local finite presentation of `f` is assumed, which generalises the source. -/
 theorem flat_geometricFibreModuleStalk_iff_free {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (F : Modules.{u, m} B S hS X.obj X.property) (xbar : GeometricPoint B S hS X.obj)
+    (F : Modules.{u, m} B S hS X.1 X.2) (xbar : GeometricPoint B S hS X.1)
     (hfin : Module.Finite (geometricFibreLocalRing B S hS f xbar)
       (geometricFibreModuleStalk B S hS f F xbar)) :
     Module.Flat (geometricFibreLocalRing B S hS f xbar)
@@ -458,14 +456,14 @@ over the local ring `𝒪_{X_{ȳ}, x̄}` of the geometric fibre: the geometric s
 finite `𝒪_{X, x̄}`-module, so its quotient by `𝔪_{ȳ} F_{x̄}` is a finite `𝒪_{X, x̄}`-module, and
 the scalars descend along the surjection `𝒪_{X, x̄} → 𝒪_{X_{ȳ}, x̄}`. -/
 theorem module_finite_geometricFibreModuleStalk {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.obj X.property) (hqc : F.IsQuasicoherentOnSite)
-    (hft : SheafOfModules.IsFiniteTypeOnSite F) (xbar : GeometricPoint B S hS X.obj) :
+    (F : Modules.{u, u} B S hS X.1 X.2) (hqc : F.IsQuasicoherentOnSite)
+    (hft : SheafOfModules.IsFiniteTypeOnSite F) (xbar : GeometricPoint B S hS X.1) :
     Module.Finite (geometricFibreLocalRing B S hS f xbar)
       (geometricFibreModuleStalk B S hS f F xbar) :=
-  have : Module.Finite (etaleLocalRing B S hS X.obj xbar)
+  have : Module.Finite (etaleLocalRing B S hS X.1 xbar)
       (geometricModuleStalk B S hS X xbar F) :=
     module_finite_geometricModuleStalk B S hS X F hqc hft xbar
-  Module.Finite.of_restrictScalars_finite (etaleLocalRing B S hS X.obj xbar) _ _
+  Module.Finite.of_restrictScalars_finite (etaleLocalRing B S hS X.1 xbar) _ _
 
 /-- **Stacks 0CZS, (1) is equivalent to (2).** For a finitely presented `𝒪_X`-module `F`,
 flatness and freeness of the fibre stalk `(F_{ȳ})_{x̄}` over the local ring `𝒪_{X_{ȳ}, x̄}` of the
@@ -480,8 +478,8 @@ assumed, which generalises the source: both clauses are conditions on the fibre 
 ring in the QUOTIENT FORM F_xbar / m_ybar F_xbar over O_{X, xbar} / m_ybar O_{X, xbar} (the \
 geometric fibre X_ybar is not constructed in this library)"]
 theorem flat_geometricFibreModuleStalk_iff_free_of_isFinitePresentation
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.obj X.property)
-    [F.IsFinitePresentationOnSite] (xbar : GeometricPoint B S hS X.obj) :
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
+    [F.IsFinitePresentationOnSite] (xbar : GeometricPoint B S hS X.1) :
     Module.Flat (geometricFibreLocalRing B S hS f xbar)
         (geometricFibreModuleStalk B S hS f F xbar) ↔
       Module.Free (geometricFibreLocalRing B S hS f xbar)
@@ -496,17 +494,17 @@ theorem flat_geometricFibreModuleStalk_iff_free_of_isFinitePresentation
 source's proof reads it: the canonical homomorphism of étale local rings at `𝟙 X` is the
 identity, so the two ideals that condition carries are both `𝔪_{ȳ} 𝒪_{X, x̄}`. -/
 theorem isFibreFlatOverAtGeometricPoint_id_iff {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (F : Modules.{u, m} B S hS X.obj X.property) (xbar : GeometricPoint B S hS X.obj) :
+    (F : Modules.{u, m} B S hS X.1 X.2) (xbar : GeometricPoint B S hS X.1) :
     IsFibreFlatOverAtGeometricPoint B S hS (𝟙 X) f F xbar ↔
       Module.Flat (geometricFibreLocalRing B S hS f xbar)
         (geometricFibreModuleStalk B S hS f F xbar) := by
-  let : Algebra (etaleLocalRing B S hS X.obj xbar) (etaleLocalRing B S hS X.obj xbar) :=
+  let : Algebra (etaleLocalRing B S hS X.1 xbar) (etaleLocalRing B S hS X.1 xbar) :=
     Algebra.id _
   refine Iff.trans (Module.flatQuotSMul_congr
-    (etaleLocalRingMap X.property (𝟙 X : X ⟶ X).hom xbar) rfl (Ideal.map_map _ _).symm
+    (etaleLocalRingMap X.2 (𝟙 X : X ⟶ X).hom xbar) rfl (Ideal.map_map _ _).symm
     (Ideal.map_map _ _).symm rfl (geometricModuleStalk B S hS X xbar F)) ?_
   refine Iff.trans (Module.flatQuotSMul_congr_hom
-    (etaleLocalRingMap_id B S hS X.property xbar) (geometricFibreIdeal B S hS f xbar)
+    (etaleLocalRingMap_id B S hS X.2 xbar) (geometricFibreIdeal B S hS f xbar)
     (geometricModuleStalk B S hS X xbar F)) ?_
   exact Stacks.Flatness.flatQuotSMul_iff_flat_quotient_smul_top
     (geometricFibreIdeal B S hS f xbar)
@@ -525,18 +523,18 @@ with clause (1) and whose condition (2) gives flatness of `F_{x̄}` over `𝒪_{
 a finite module over a local ring, so flatness is freeness (Stacks 00NZ).  Stacks 05X0 assumes
 the stalk nonzero, and a zero stalk is free, so the two cases are treated separately. -/
 theorem free_geometricModuleStalk_of_flat_geometricFibreModuleStalk
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.obj X.property)
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
     [F.IsQuasicoherentOnSite] (hf : IsLocallyOfFinitePresentation B S hS f.hom)
-    (hfp : IsFinitePresentationOnCharts B S hS X.property F)
-    (xbar : GeometricPoint B S hS X.obj)
+    (hfp : IsFinitePresentationOnCharts B S hS X.2 F)
+    (xbar : GeometricPoint B S hS X.1)
     (hflat : IsFlatOverAtGeometricPoint B S hS f F xbar)
     (hfibre : Module.Flat (geometricFibreLocalRing B S hS f xbar)
       (geometricFibreModuleStalk B S hS f F xbar)) :
-    Module.Free (etaleLocalRing B S hS X.obj xbar) (geometricModuleStalk B S hS X xbar F) := by
-  obtain ⟨N⟩ := nonempty_smallEtaleNeighborhood X.property xbar
-  let : IsLocalRing (etaleLocalRing B S hS X.obj xbar) :=
-    isLocalRing_etaleLocalRing B S hS X.obj X.property xbar
-  have : Module.Finite (etaleLocalRing B S hS X.obj xbar)
+    Module.Free (etaleLocalRing B S hS X.1 xbar) (geometricModuleStalk B S hS X xbar F) := by
+  obtain ⟨N⟩ := nonempty_smallEtaleNeighborhood X.2 xbar
+  let : IsLocalRing (etaleLocalRing B S hS X.1 xbar) :=
+    isLocalRing_etaleLocalRing B S hS X.1 X.2 xbar
+  have : Module.Finite (etaleLocalRing B S hS X.1 xbar)
       (geometricModuleStalk B S hS X xbar F) := finite_geometricModuleStalk B S hS N F hfp
   by_cases hsub : Subsingleton (geometricModuleStalk B S hS X xbar F)
   · have := hsub
@@ -555,7 +553,7 @@ theorem free_geometricModuleStalk_of_flat_geometricFibreModuleStalk
       isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS hf
     have key := (isFlatOverAtGeometricPoint_and_isFibreFlat_iff B S hS (𝟙 X) f F hp hq hfp
       xbar hne).1 ⟨hcomp, hfib⟩
-    have : Module.Flat (etaleLocalRing B S hS X.obj xbar)
+    have : Module.Flat (etaleLocalRing B S hS X.1 xbar)
         (geometricModuleStalk B S hS X xbar F) :=
       (isFlatOverAtGeometricPoint_id_iff B S hS F xbar).1 key.2
     exact Module.free_of_flat_of_isLocalRing
@@ -568,13 +566,13 @@ then `(F_{ȳ})_{x̄} = F_{x̄} / 𝔪_{ȳ} F_{x̄}` is a free `𝒪_{X, x̄} / �
 The fibre stalk is the base change of `F_{x̄}` along `𝒪_{X, x̄} → 𝒪_{X, x̄} / 𝔪_{ȳ} 𝒪_{X, x̄}`
 (`TensorProduct.quotTensorEquivQuotSMul`), and a base change of a free module is free. -/
 theorem free_geometricFibreModuleStalk_of_free_geometricModuleStalk
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (F : Modules.{u, m} B S hS X.obj X.property)
-    (xbar : GeometricPoint B S hS X.obj)
-    (hfree : Module.Free (etaleLocalRing B S hS X.obj xbar)
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (F : Modules.{u, m} B S hS X.1 X.2)
+    (xbar : GeometricPoint B S hS X.1)
+    (hfree : Module.Free (etaleLocalRing B S hS X.1 xbar)
       (geometricModuleStalk B S hS X xbar F)) :
     Module.Free (geometricFibreLocalRing B S hS f xbar)
       (geometricFibreModuleStalk B S hS f F xbar) := by
-  have : Module.Free (etaleLocalRing B S hS X.obj xbar)
+  have : Module.Free (etaleLocalRing B S hS X.1 xbar)
     (geometricModuleStalk B S hS X xbar F) := hfree
   exact Module.Free.of_equiv
     ((TensorProduct.quotTensorEquivQuotSMul
@@ -590,9 +588,9 @@ This is the converse of
 unlike it needs neither local finite presentation of `f`, nor finite presentation of `F`, nor
 flatness of `F` over `Y`. -/
 theorem flat_geometricFibreModuleStalk_of_free_geometricModuleStalk
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (F : Modules.{u, m} B S hS X.obj X.property)
-    (xbar : GeometricPoint B S hS X.obj)
-    (hfree : Module.Free (etaleLocalRing B S hS X.obj xbar)
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (F : Modules.{u, m} B S hS X.1 X.2)
+    (xbar : GeometricPoint B S hS X.1)
+    (hfree : Module.Free (etaleLocalRing B S hS X.1 xbar)
       (geometricModuleStalk B S hS X xbar F)) :
     Module.Flat (geometricFibreLocalRing B S hS f xbar)
       (geometricFibreModuleStalk B S hS f F xbar) :=
@@ -603,14 +601,14 @@ theorem flat_geometricFibreModuleStalk_of_free_geometricModuleStalk
 own hypotheses.  The forward direction is Stacks 05X0 at `𝟙 X` over `f`; the converse is base
 change along `𝒪_{X, x̄} → 𝒪_{X, x̄} / 𝔪_{ȳ} 𝒪_{X, x̄}` and uses none of the hypotheses. -/
 theorem flat_geometricFibreModuleStalk_iff_free_geometricModuleStalk
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.obj X.property)
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
     [F.IsQuasicoherentOnSite] (hf : IsLocallyOfFinitePresentation B S hS f.hom)
-    (hfp : IsFinitePresentationOnCharts B S hS X.property F)
-    (xbar : GeometricPoint B S hS X.obj)
+    (hfp : IsFinitePresentationOnCharts B S hS X.2 F)
+    (xbar : GeometricPoint B S hS X.1)
     (hflat : IsFlatOverAtGeometricPoint B S hS f F xbar) :
     Module.Flat (geometricFibreLocalRing B S hS f xbar)
         (geometricFibreModuleStalk B S hS f F xbar) ↔
-      Module.Free (etaleLocalRing B S hS X.obj xbar) (geometricModuleStalk B S hS X xbar F) :=
+      Module.Free (etaleLocalRing B S hS X.1 xbar) (geometricModuleStalk B S hS X xbar F) :=
   ⟨free_geometricModuleStalk_of_flat_geometricFibreModuleStalk B S hS f F hf hfp xbar hflat,
     flat_geometricFibreModuleStalk_of_free_geometricModuleStalk B S hS f F xbar⟩
 
@@ -630,33 +628,33 @@ base-change map is faithfully flat, so flatness descends by
 `AlgebraicGeometry.Space.nonempty_linearEquiv_chartZariskiModuleStalk_of_geometricModuleStalk`
 is the rank-one form of the same descent. -/
 theorem free_chartZariskiModuleStalk_of_free_geometricModuleStalk {X : AlgebraicSpaces B S hS}
-    {xbar : GeometricPoint B S hS X.obj} (N : SmallEtaleNeighborhood xbar)
-    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite]
-    (hfp : IsFinitePresentationOnCharts B S hS X.property F)
-    (hfree : Module.Free (etaleLocalRing B S hS X.obj xbar)
+    {xbar : GeometricPoint B S hS X.1} (N : SmallEtaleNeighborhood xbar)
+    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite]
+    (hfp : IsFinitePresentationOnCharts B S hS X.2 F)
+    (hfree : Module.Free (etaleLocalRing B S hS X.1 xbar)
       (geometricModuleStalk B S hS X xbar F)) :
-    Module.Free ↥(chartLocalRing B S hS X.obj N)
-      (chartZariskiModuleStalk B S hS X.obj X.property N F) := by
-  let : Algebra ↥(chartLocalRing B S hS X.obj N) ↥(etaleLocalRing B S hS X.obj xbar) :=
-    (chartLocalRingToEtaleLocalRing B S hS X.obj X.property N).toAlgebra
-  have : Module.FaithfullyFlat ↥(chartLocalRing B S hS X.obj N)
-      ↥(etaleLocalRing B S hS X.obj xbar) :=
-    faithfullyFlat_chartLocalRingToEtaleLocalRing B S hS X.obj X.property N
-  have := isIso_chartStalkTensorComparison B S hS X.property N F
-  have : Module.Flat ↥(etaleLocalRing B S hS X.obj xbar)
+    Module.Free ↥(chartLocalRing B S hS X.1 N)
+      (chartZariskiModuleStalk B S hS X.1 X.2 N F) := by
+  let : Algebra ↥(chartLocalRing B S hS X.1 N) ↥(etaleLocalRing B S hS X.1 xbar) :=
+    (chartLocalRingToEtaleLocalRing B S hS X.1 X.2 N).toAlgebra
+  have : Module.FaithfullyFlat ↥(chartLocalRing B S hS X.1 N)
+      ↥(etaleLocalRing B S hS X.1 xbar) :=
+    faithfullyFlat_chartLocalRingToEtaleLocalRing B S hS X.1 X.2 N
+  have := isIso_chartStalkTensorComparison B S hS X.2 N F
+  have : Module.Flat ↥(etaleLocalRing B S hS X.1 xbar)
       (geometricModuleStalk B S hS X xbar F) :=
     have := hfree
     Module.Flat.of_free
-  have : Module.Flat ↥(etaleLocalRing B S hS X.obj xbar)
-      (TensorProduct ↥(chartLocalRing B S hS X.obj N) ↥(etaleLocalRing B S hS X.obj xbar)
-        ↥(chartZariskiModuleStalk B S hS X.obj X.property N F)) :=
+  have : Module.Flat ↥(etaleLocalRing B S hS X.1 xbar)
+      (TensorProduct ↥(chartLocalRing B S hS X.1 N) ↥(etaleLocalRing B S hS X.1 xbar)
+        ↥(chartZariskiModuleStalk B S hS X.1 X.2 N F)) :=
     Module.Flat.of_linearEquiv
-      (asIso (chartStalkTensorComparison B S hS X.property N F)).toLinearEquiv
-  have : Module.Flat ↥(chartLocalRing B S hS X.obj N)
-      (chartZariskiModuleStalk B S hS X.obj X.property N F) :=
-    Module.Flat.of_flat_tensorProduct _ _ ↥(etaleLocalRing B S hS X.obj xbar)
-  have : Module.FinitePresentation ↥(chartLocalRing B S hS X.obj N)
-      (chartZariskiModuleStalk B S hS X.obj X.property N F) :=
+      (asIso (chartStalkTensorComparison B S hS X.2 N F)).toLinearEquiv
+  have : Module.Flat ↥(chartLocalRing B S hS X.1 N)
+      (chartZariskiModuleStalk B S hS X.1 X.2 N F) :=
+    Module.Flat.of_flat_tensorProduct _ _ ↥(etaleLocalRing B S hS X.1 xbar)
+  have : Module.FinitePresentation ↥(chartLocalRing B S hS X.1 N)
+      (chartZariskiModuleStalk B S hS X.1 X.2 N F) :=
     finitePresentation_chartZariskiModuleStalk B S hS N F hfp
   exact Module.free_of_flat_of_isLocalRing
 
@@ -669,34 +667,33 @@ Stacks 05VP presents `F_{x̄}` as the base change `(φ^* F)_u ⊗_{𝒪_{U, u}} 
 is free.  Faithful flatness of the base-change map, which the descending direction needs, plays
 no part here, and neither does finite presentation of `F` on charts. -/
 theorem free_geometricModuleStalk_of_free_chartZariskiModuleStalk {X : AlgebraicSpaces B S hS}
-    {xbar : GeometricPoint B S hS X.obj} (N : SmallEtaleNeighborhood xbar)
-    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite]
-    (hfree : Module.Free ↥(chartLocalRing B S hS X.obj N)
-      (chartZariskiModuleStalk B S hS X.obj X.property N F)) :
-    Module.Free (etaleLocalRing B S hS X.obj xbar)
+    {xbar : GeometricPoint B S hS X.1} (N : SmallEtaleNeighborhood xbar)
+    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite]
+    (hfree : Module.Free ↥(chartLocalRing B S hS X.1 N)
+      (chartZariskiModuleStalk B S hS X.1 X.2 N F)) :
+    Module.Free (etaleLocalRing B S hS X.1 xbar)
       (geometricModuleStalk B S hS X xbar F) := by
-  let : Algebra ↥(chartLocalRing B S hS X.obj N) ↥(etaleLocalRing B S hS X.obj xbar) :=
-    (chartLocalRingToEtaleLocalRing B S hS X.obj X.property N).toAlgebra
-  have := isIso_chartStalkTensorComparison B S hS X.property N F
-  have : Module.Free ↥(chartLocalRing B S hS X.obj N)
-    (chartZariskiModuleStalk B S hS X.obj X.property N F) := hfree
-  have : Module.Free (etaleLocalRing B S hS X.obj xbar)
-      (chartStalkTensorEtaleLocalRing B S hS X.obj X.property N F) :=
-    Algebra.TensorProduct.instFree ↥(chartLocalRing B S hS X.obj N)
-      ↥(etaleLocalRing B S hS X.obj xbar) ↥(chartZariskiModuleStalk B S hS X.obj X.property N F)
-  exact Module.Free.of_equiv (asIso
-      (chartStalkTensorComparison B S hS X.property N F)).toLinearEquiv
+  let : Algebra ↥(chartLocalRing B S hS X.1 N) ↥(etaleLocalRing B S hS X.1 xbar) :=
+    (chartLocalRingToEtaleLocalRing B S hS X.1 X.2 N).toAlgebra
+  have := isIso_chartStalkTensorComparison B S hS X.2 N F
+  have : Module.Free ↥(chartLocalRing B S hS X.1 N)
+    (chartZariskiModuleStalk B S hS X.1 X.2 N F) := hfree
+  have : Module.Free (etaleLocalRing B S hS X.1 xbar)
+      (chartStalkTensorEtaleLocalRing B S hS X.1 X.2 N F) :=
+    Algebra.TensorProduct.instFree ↥(chartLocalRing B S hS X.1 N)
+      ↥(etaleLocalRing B S hS X.1 xbar) ↥(chartZariskiModuleStalk B S hS X.1 X.2 N F)
+  exact Module.Free.of_equiv (asIso (chartStalkTensorComparison B S hS X.2 N F)).toLinearEquiv
 
 /-- **Freeness of the geometric stalk and freeness of the Zariski stalk of an étale scheme chart
 are the same condition**, for a quasi-coherent module of finite presentation on charts: Stacks
 05VP makes each the base change of the other's module along a faithfully flat map. -/
 theorem free_geometricModuleStalk_iff_free_chartZariskiModuleStalk {X : AlgebraicSpaces B S hS}
-    {xbar : GeometricPoint B S hS X.obj} (N : SmallEtaleNeighborhood xbar)
-    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite]
-    (hfp : IsFinitePresentationOnCharts B S hS X.property F) :
-    Module.Free (etaleLocalRing B S hS X.obj xbar) (geometricModuleStalk B S hS X xbar F) ↔
-      Module.Free ↥(chartLocalRing B S hS X.obj N)
-        (chartZariskiModuleStalk B S hS X.obj X.property N F) :=
+    {xbar : GeometricPoint B S hS X.1} (N : SmallEtaleNeighborhood xbar)
+    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite]
+    (hfp : IsFinitePresentationOnCharts B S hS X.2 F) :
+    Module.Free (etaleLocalRing B S hS X.1 xbar) (geometricModuleStalk B S hS X xbar F) ↔
+      Module.Free ↥(chartLocalRing B S hS X.1 N)
+        (chartZariskiModuleStalk B S hS X.1 X.2 N F) :=
   ⟨free_chartZariskiModuleStalk_of_free_geometricModuleStalk B S hS N F hfp,
     free_geometricModuleStalk_of_free_chartZariskiModuleStalk B S hS N F⟩
 
@@ -733,39 +730,39 @@ with the chart restriction of F to W read on the Zariski site of W itself is an 
 sites and is NOT claimed. Clause (3) is not statable: it needs the geometric fibre X_ybar as an \
 algebraic space."]
 theorem exists_chartOpen_over_iso_free_of_flat_geometricFibreModuleStalk
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.obj X.property)
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
     [F.IsQuasicoherentOnSite] (hf : IsLocallyOfFinitePresentation B S hS f.hom)
-    (hfp : IsFinitePresentationOnCharts B S hS X.property F)
-    (xbar : GeometricPoint B S hS X.obj)
+    (hfp : IsFinitePresentationOnCharts B S hS X.2 F)
+    (xbar : GeometricPoint B S hS X.1)
     (hflat : IsFlatOverAtGeometricPoint B S hS f F xbar)
     (hfibre : Module.Flat (geometricFibreLocalRing B S hS f xbar)
       (geometricFibreModuleStalk B S hS f F xbar)) :
     ∃ (N : SmallEtaleNeighborhood xbar) (W : (chartScheme N.chart).Opens)
-        (_ : chartPoint B S hS X.obj N ∈ W) (r : ℕ),
-      Nonempty ((restrictToChart B S hS X.property F N.chart).over W ≅
+        (_ : chartPoint B S hS X.1 N ∈ W) (r : ℕ),
+      Nonempty ((restrictToChart B S hS X.2 F N.chart).over W ≅
         SheafOfModules.free (ULift.{u} (Fin r))) := by
-  obtain ⟨N⟩ := nonempty_smallEtaleNeighborhood X.property xbar
-  have hfree : Module.Free (etaleLocalRing B S hS X.obj xbar)
+  obtain ⟨N⟩ := nonempty_smallEtaleNeighborhood X.2 xbar
+  have hfree : Module.Free (etaleLocalRing B S hS X.1 xbar)
       (geometricModuleStalk B S hS X xbar F) :=
     free_geometricModuleStalk_of_flat_geometricFibreModuleStalk B S hS f F hf hfp xbar hflat
       hfibre
-  have : Module.Free ↥(chartLocalRing B S hS X.obj N)
-      (chartZariskiModuleStalk B S hS X.obj X.property N F) :=
+  have : Module.Free ↥(chartLocalRing B S hS X.1 N)
+      (chartZariskiModuleStalk B S hS X.1 X.2 N F) :=
     free_chartZariskiModuleStalk_of_free_geometricModuleStalk B S hS N F hfp hfree
-  have : Module.FinitePresentation ↥(chartLocalRing B S hS X.obj N)
-      (chartZariskiModuleStalk B S hS X.obj X.property N F) :=
+  have : Module.FinitePresentation ↥(chartLocalRing B S hS X.1 N)
+      (chartZariskiModuleStalk B S hS X.1 X.2 N F) :=
     finitePresentation_chartZariskiModuleStalk B S hS N F hfp
-  have : (restrictToChart B S hS X.property F N.chart).IsFinitePresentation := hfp N.chart
-  let b := Module.Free.chooseBasis ↥(chartLocalRing B S hS X.obj N)
-    ↥(chartZariskiModuleStalk B S hS X.obj X.property N F)
-  let e : Module.Free.ChooseBasisIndex ↥(chartLocalRing B S hS X.obj N)
-      ↥(chartZariskiModuleStalk B S hS X.obj X.property N F) ≃
-      ULift.{u} (Fin (Nat.card (Module.Free.ChooseBasisIndex ↥(chartLocalRing B S hS X.obj N)
-        ↥(chartZariskiModuleStalk B S hS X.obj X.property N F)))) :=
+  have : (restrictToChart B S hS X.2 F N.chart).IsFinitePresentation := hfp N.chart
+  let b := Module.Free.chooseBasis ↥(chartLocalRing B S hS X.1 N)
+    ↥(chartZariskiModuleStalk B S hS X.1 X.2 N F)
+  let e : Module.Free.ChooseBasisIndex ↥(chartLocalRing B S hS X.1 N)
+      ↥(chartZariskiModuleStalk B S hS X.1 X.2 N F) ≃
+      ULift.{u} (Fin (Nat.card (Module.Free.ChooseBasisIndex ↥(chartLocalRing B S hS X.1 N)
+        ↥(chartZariskiModuleStalk B S hS X.1 X.2 N F)))) :=
     (Finite.equivFin _).trans Equiv.ulift.symm
   obtain ⟨W, hw, he⟩ := Stacks.StalkFiniteType.exists_over_iso_free_of_stalk_basis
-    (restrictToChart B S hS X.property F N.chart) (chartPoint B S hS X.obj N)
-    ((b.map (chartZariskiModuleStalkStalkEquiv B S hS X.property N F)).reindex e)
+    (restrictToChart B S hS X.2 F N.chart) (chartPoint B S hS X.1 N)
+    ((b.map (chartZariskiModuleStalkStalkEquiv B S hS X.2 N F)).reindex e)
   exact ⟨N, W, hw, _, he⟩
 
 /-! ### Clause (4) implies clause (1) -/
@@ -782,17 +779,17 @@ Its effect on the stalk is
 `AlgebraicGeometry.Space.chartZariskiModuleStalkStalkEquiv` identifies the stalk it computes
 with the Zariski stalk of Stacks 05VP.  No hypothesis on `F` or on the rank is used. -/
 theorem free_chartZariskiModuleStalk_of_over_iso_free {X : AlgebraicSpaces B S hS}
-    {xbar : GeometricPoint B S hS X.obj} (N : SmallEtaleNeighborhood xbar)
-    (F : Modules.{u, u} B S hS X.obj X.property) (W : (chartScheme N.chart).Opens)
-    (hw : chartPoint B S hS X.obj N ∈ W) {r : ℕ}
-    (e : (restrictToChart B S hS X.property F N.chart).over W ≅
+    {xbar : GeometricPoint B S hS X.1} (N : SmallEtaleNeighborhood xbar)
+    (F : Modules.{u, u} B S hS X.1 X.2) (W : (chartScheme N.chart).Opens)
+    (hw : chartPoint B S hS X.1 N ∈ W) {r : ℕ}
+    (e : (restrictToChart B S hS X.2 F N.chart).over W ≅
       SheafOfModules.free (ULift.{u} (Fin r))) :
-    Module.Free ↥(chartLocalRing B S hS X.obj N)
-      (chartZariskiModuleStalk B S hS X.obj X.property N F) := by
+    Module.Free ↥(chartLocalRing B S hS X.1 N)
+      (chartZariskiModuleStalk B S hS X.1 X.2 N F) := by
   let t : _root_.LocallyFreeRank.Trivialization
       (TopCat.of ↥(etaleChartScheme B S hS N.chart))
       (etaleChartScheme B S hS N.chart).ringCatSheaf
-      (restrictToChart B S hS X.property F N.chart) W :=
+      (restrictToChart B S hS X.2 F N.chart) W :=
     { ι := ULift.{u} (Fin r)
       iso := (_root_.LocallyFreeRank.restrictModIsoOver _ W _ _).symm ≪≫
         (W.sheafOfModulesEquivOver
@@ -803,13 +800,13 @@ theorem free_chartZariskiModuleStalk_of_over_iso_free {X : AlgebraicSpaces B S h
   obtain ⟨g⟩ := _root_.LocallyFreeRank.Trivialization.stalk_linearEquiv_finsupp
     (TopCat.of ↥(etaleChartScheme B S hS N.chart))
     (etaleChartScheme B S hS N.chart).sheaf
-    (restrictToChart B S hS X.property F N.chart) (chartPoint B S hS X.obj N) hw t
+    (restrictToChart B S hS X.2 F N.chart) (chartPoint B S hS X.1 N) hw t
   have g' : ↥(TopCat.Presheaf.stalk (C := AddCommGrpCat.{u})
-        (chartRestrictionPresheafOfModules B S hS X.property N F).presheaf
-        (chartPoint B S hS X.obj N))
-      ≃ₗ[↥(chartLocalRing B S hS X.obj N)] (t.ι →₀ ↥(chartLocalRing B S hS X.obj N)) := g
+        (chartRestrictionPresheafOfModules B S hS X.2 N F).presheaf
+        (chartPoint B S hS X.1 N))
+      ≃ₗ[↥(chartLocalRing B S hS X.1 N)] (t.ι →₀ ↥(chartLocalRing B S hS X.1 N)) := g
   exact Module.Free.of_equiv
-    ((chartZariskiModuleStalkStalkEquiv B S hS X.property N F).trans g').symm
+    ((chartZariskiModuleStalkStalkEquiv B S hS X.2 N F).trans g').symm
 
 /-- **Stacks 0CZS, clause (4) implies clause (1)**, with clause (4) in the reading the source's
 proof produces and clause (1) in the quotient form.  For a quasi-coherent `F`: if there are an
@@ -825,11 +822,11 @@ source's hypotheses only quasi-coherence of `F` is used, and that only for the c
 Stacks 05VP: neither local finite presentation of `f`, nor finite presentation of `F` on charts,
 nor flatness of `F` over `Y` is needed in this direction. -/
 theorem flat_geometricFibreModuleStalk_of_exists_chartOpen_over_iso_free
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.obj X.property)
-    [F.IsQuasicoherentOnSite] (xbar : GeometricPoint B S hS X.obj)
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
+    [F.IsQuasicoherentOnSite] (xbar : GeometricPoint B S hS X.1)
     (h : ∃ (N : SmallEtaleNeighborhood xbar) (W : (chartScheme N.chart).Opens)
-        (_ : chartPoint B S hS X.obj N ∈ W) (r : ℕ),
-      Nonempty ((restrictToChart B S hS X.property F N.chart).over W ≅
+        (_ : chartPoint B S hS X.1 N ∈ W) (r : ℕ),
+      Nonempty ((restrictToChart B S hS X.2 F N.chart).over W ≅
         SheafOfModules.free (ULift.{u} (Fin r)))) :
     Module.Flat (geometricFibreLocalRing B S hS f xbar)
       (geometricFibreModuleStalk B S hS f F xbar) := by
@@ -859,14 +856,14 @@ W itself is an equivalence of sites and is NOT claimed; neither is the identific
 of the source's hypotheses except quasi-coherence of F. Clause (3) is not statable: it needs \
 the geometric fibre X_ybar as an algebraic space."]
 theorem exists_chartOpen_over_iso_free_iff_flat_geometricFibreModuleStalk
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.obj X.property)
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
     [F.IsQuasicoherentOnSite] (hf : IsLocallyOfFinitePresentation B S hS f.hom)
-    (hfp : IsFinitePresentationOnCharts B S hS X.property F)
-    (xbar : GeometricPoint B S hS X.obj)
+    (hfp : IsFinitePresentationOnCharts B S hS X.2 F)
+    (xbar : GeometricPoint B S hS X.1)
     (hflat : IsFlatOverAtGeometricPoint B S hS f F xbar) :
     (∃ (N : SmallEtaleNeighborhood xbar) (W : (chartScheme N.chart).Opens)
-        (_ : chartPoint B S hS X.obj N ∈ W) (r : ℕ),
-      Nonempty ((restrictToChart B S hS X.property F N.chart).over W ≅
+        (_ : chartPoint B S hS X.1 N ∈ W) (r : ℕ),
+      Nonempty ((restrictToChart B S hS X.2 F N.chart).over W ≅
         SheafOfModules.free (ULift.{u} (Fin r)))) ↔
       Module.Flat (geometricFibreLocalRing B S hS f xbar)
         (geometricFibreModuleStalk B S hS f F xbar) :=

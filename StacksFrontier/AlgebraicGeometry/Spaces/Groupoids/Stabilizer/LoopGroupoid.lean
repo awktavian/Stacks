@@ -133,13 +133,13 @@ private theorem pullback_snd_pullbackObjIso_hom_apply {F₁ F₂ F₃ : (BigFppf
 /-- The arrow coordinate of the explicit fibre product description. -/
 theorem stabilizerExplicitPullbackIso_hom_fst (G : GroupoidInAlgebraicSpaces C S hS B)
     (T : (BigFppfOver C S hS)ᵒᵖ) (q : (stabilizerOverBase G).obj.obj T) :
-    ((stabilizerExplicitPullbackIso G T).hom q).val.1 = (stabilizerArrow G).app T q := by
+    ((stabilizerExplicitPullbackIso G T).hom q).1.1 = (stabilizerArrow G).app T q := by
   exact pullback_fst_pullbackObjIso_hom_apply (sourceTarget G).hom (diagonal G).hom T q
 
 /-- The base-point coordinate of the explicit fibre product description. -/
 theorem stabilizerExplicitPullbackIso_hom_snd (G : GroupoidInAlgebraicSpaces C S hS B)
     (T : (BigFppfOver C S hS)ᵒᵖ) (q : (stabilizerOverBase G).obj.obj T) :
-    ((stabilizerExplicitPullbackIso G T).hom q).val.2 = (stabilizer G).hom.app T q := by
+    ((stabilizerExplicitPullbackIso G T).hom q).1.2 = (stabilizer G).hom.app T q := by
   exact pullback_snd_pullbackObjIso_hom_apply (sourceTarget G).hom (diagonal G).hom T q
 
 /-- A generalized point of the stabilizer is determined by the arrow underlying it together with
@@ -181,9 +181,9 @@ theorem sourceTarget_eq_diagonal_of_loop (G : GroupoidInAlgebraicSpaces C S hS B
 theorem stabilizerExplicitPullbackIso_inv_fst (G : GroupoidInAlgebraicSpaces C S hS B)
     (T : (BigFppfOver C S hS)ᵒᵖ)
     (q : Types.PullbackObj ((sourceTarget G).hom.app T) ((diagonal G).hom.app T)) :
-    (stabilizerArrow G).app T ((stabilizerExplicitPullbackIso G T).inv q) = q.val.1 := by
+    (stabilizerArrow G).app T ((stabilizerExplicitPullbackIso G T).inv q) = q.1.1 := by
   have h := congrArg (fun z : Types.PullbackObj ((sourceTarget G).hom.app T)
-      ((diagonal G).hom.app T) => z.val.1)
+      ((diagonal G).hom.app T) => z.1.1)
     (Iso.inv_hom_id_apply (stabilizerExplicitPullbackIso G T) q)
   rwa [stabilizerExplicitPullbackIso_hom_fst] at h
 
@@ -191,9 +191,9 @@ theorem stabilizerExplicitPullbackIso_inv_fst (G : GroupoidInAlgebraicSpaces C S
 theorem stabilizerExplicitPullbackIso_inv_snd (G : GroupoidInAlgebraicSpaces C S hS B)
     (T : (BigFppfOver C S hS)ᵒᵖ)
     (q : Types.PullbackObj ((sourceTarget G).hom.app T) ((diagonal G).hom.app T)) :
-    (stabilizer G).hom.app T ((stabilizerExplicitPullbackIso G T).inv q) = q.val.2 := by
+    (stabilizer G).hom.app T ((stabilizerExplicitPullbackIso G T).inv q) = q.1.2 := by
   have h := congrArg (fun z : Types.PullbackObj ((sourceTarget G).hom.app T)
-      ((diagonal G).hom.app T) => z.val.2)
+      ((diagonal G).hom.app T) => z.1.2)
     (Iso.inv_hom_id_apply (stabilizerExplicitPullbackIso G T) q)
   rwa [stabilizerExplicitPullbackIso_hom_snd] at h
 
@@ -215,8 +215,8 @@ noncomputable def elementsToStabilizer (G : GroupoidInAlgebraicSpaces C S hS B)
     (G.toGroupoidInFunctors.loopConjugationFunctor T).Elements →
       (stabilizerOverBase G).obj.obj T := fun e =>
   (stabilizerExplicitPullbackIso G T).inv
-    ⟨(e.val.val, e.obj),
-        sourceTarget_eq_diagonal_of_loop G T e.val.val e.obj e.val.property.1 e.val.property.2⟩
+    ⟨(e.val.1, e.obj),
+      sourceTarget_eq_diagonal_of_loop G T e.val.1 e.obj e.val.2.1 e.val.2.2⟩
 
 /-- The generalized points of the stabilizer over a test object are exactly the pairs consisting
 of a point of the object space and a loop at it. -/
@@ -233,7 +233,7 @@ noncomputable def stabilizerElementsEquiv (G : GroupoidInAlgebraicSpaces C S hS 
   right_inv e := by
     rcases e with @⟨x, a⟩
     let q : Types.PullbackObj ((sourceTarget G).hom.app T) ((diagonal G).hom.app T) :=
-      ⟨(a.val, x), sourceTarget_eq_diagonal_of_loop G T a.val x a.property.1 a.property.2⟩
+      ⟨(a.1, x), sourceTarget_eq_diagonal_of_loop G T a.1 x a.2.1 a.2.2⟩
     have hx : (stabilizer G).hom.app T ((stabilizerExplicitPullbackIso G T).inv q) = x :=
       stabilizerExplicitPullbackIso_inv_snd G T q
     have key : ∀ {y} (hy : y = x)

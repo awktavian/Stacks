@@ -125,14 +125,14 @@ theorem fst_eq_homOfVector {T : Scheme.{u}} (t : T ⟶ C) (x : T ⟶ linEqScheme
   congr 1
   rw [Category.assoc, ← linMap_over M, ← Category.assoc (pullback.fst _ _), pullback.condition,
     Category.assoc]
-  change x ≫ pullback.snd _ _ ≫ homOfVector (𝟙 C) 0 ≫ _ = t
+  show x ≫ pullback.snd _ _ ≫ homOfVector (𝟙 C) 0 ≫ _ = t
   rw [homOfVector_over, Category.comp_id, hx]
 
 /-- **Morphisms into the scheme of solutions over `t : T ⟶ C` are the solutions over `T`.** -/
 def linEqHomEquiv {T : Scheme.{u}} (t : T ⟶ C) :
     {x : T ⟶ linEqScheme M // x ≫ linEqProj M = t} ≃
       {v : Fin n → Γ(T, ⊤) // Matrix.vecMul v (M.map t.appTop.hom) = 0} where
-  toFun x := ⟨fun j => (x.val ≫ pullback.fst _ _).appTop (coord C ⟨j⟩), by
+  toFun x := ⟨fun j => (x.1 ≫ pullback.fst _ _).appTop (coord C ⟨j⟩), by
     obtain ⟨x, hx⟩ := x
     have h1 := fst_eq_homOfVector M t x hx
     have h2 : homOfVector t (fun k : ULift.{u} (Fin m) => Matrix.vecMul
@@ -144,19 +144,19 @@ def linEqHomEquiv {T : Scheme.{u}} (t : T ⟶ C) :
       exact congrArg (· ≫ linMap M) h1.symm
     funext k
     exact congrFun (homOfVector_injective t h2) (⟨k⟩ : ULift.{u} (Fin m))⟩
-  invFun v := ⟨pullback.lift (homOfVector t (fun j => v.val j.down)) t (by
+  invFun v := ⟨pullback.lift (homOfVector t (fun j => v.1 j.down)) t (by
       rw [homOfVector_linMap, comp_zeroSec]
       congr 1
       funext k
-      rw [v.property]
+      rw [v.2]
       rfl), pullback.lift_snd _ _ _⟩
   left_inv x := by
     refine Subtype.ext (pullback.hom_ext ?_ ?_)
-    · rw [pullback.lift_fst, fst_eq_homOfVector M t x.val x.property]
-    · rw [pullback.lift_snd, x.property]
+    · rw [pullback.lift_fst, fst_eq_homOfVector M t x.1 x.2]
+    · rw [pullback.lift_snd, x.2]
   right_inv v := by
     refine Subtype.ext (funext fun j => ?_)
-    change (pullback.lift (homOfVector t (fun j => v.val j.down)) t _ ≫
+    change (pullback.lift (homOfVector t (fun j => v.1 j.down)) t _ ≫
       pullback.fst (linMap M) (zeroSec C m)).appTop (coord C ⟨j⟩) = _
     rw [pullback.lift_fst, homOfVector_appTop_coord]
 
@@ -164,10 +164,10 @@ def linEqHomEquiv {T : Scheme.{u}} (t : T ⟶ C) :
 pullback of the solution along `g`. -/
 theorem linEqHomEquiv_comp {T T' : Scheme.{u}} (t : T ⟶ C) (g : T' ⟶ T)
     (x : {x : T ⟶ linEqScheme M // x ≫ linEqProj M = t}) :
-    (linEqHomEquiv M (g ≫ t) ⟨g ≫ x.val, by rw [Category.assoc, x.property]⟩).val =
-      fun j => g.appTop ((linEqHomEquiv M t x).val j) := by
+    (linEqHomEquiv M (g ≫ t) ⟨g ≫ x.1, by rw [Category.assoc, x.2]⟩).1 =
+      fun j => g.appTop ((linEqHomEquiv M t x).1 j) := by
   funext j
-  change (g ≫ x.val ≫ pullback.fst _ _).appTop _ = _
+  show (g ≫ x.1 ≫ pullback.fst _ _).appTop _ = _
   simp only [Scheme.Hom.comp_appTop, CommRingCat.comp_apply]
   rfl
 

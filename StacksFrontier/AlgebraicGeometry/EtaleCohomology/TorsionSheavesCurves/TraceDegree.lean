@@ -89,7 +89,7 @@ theorem app_sum_of_graphCover
   let g i := graph (W i) ≫ R.map (e i).hom
   let t i := G.map (g i).op s
   let x i := H.map (e i).inv.op (η (W i) (t i))
-  change θ.app (Opposite.op Q) (∑ i, x i) = s
+  show θ.app (Opposite.op Q) (∑ i, x i) = s
   rw [map_sum]
   apply hG (R.obj Q) _ hcov
   intro T f hf
@@ -153,7 +153,7 @@ theorem IsSplitOver.natCard_I {X S V : Scheme.{u}} {f : X ⟶ S} {q : V ⟶ S}
     (by rw [Category.assoc, h.sheet_comp, Category.id_comp]), pullback.lift_snd _ _ _⟩) ⟨?_, ?_⟩)
   · intro i j hij
     by_contra hne'
-    have hfst := congrArg (fun σ => σ.val ≫ pullback.fst f z) hij
+    have hfst := congrArg (fun σ => σ.1 ≫ pullback.fst f z) hij
     simp only [pullback.lift_fst] at hfst
     exact (h.isEmpty_of_sheet_eq x hne' hfst).false hne.some
   · rintro ⟨σ, hσ⟩
@@ -207,7 +207,7 @@ def abelianRestrictionUnit (F : Sheaf (SmallEtale.topology B X hX) AddCommGrpCat
     F ⟶ ((smallEtaleBaseChange B U.obj.hom).sheafPushforwardContinuous
         AddCommGrpCat.{u + 1}
         (SmallEtale.topology B X hX)
-        (SmallEtale.topology B U.obj.left.obj U.obj.left.property)).obj
+        (SmallEtale.topology B U.obj.left.1 U.obj.left.property)).obj
       ((abelianRestriction B X hX U).obj F) :=
   let _ := smallEtaleBaseChange_isContinuous B U.obj.hom
   ⟨abelianRestrictionUnitPresheaf B X hX U F⟩
@@ -220,7 +220,7 @@ theorem smallEtaleLiftPostIso_inv_comp_graph_comp_proj [IsSeparated (B.inclusion
           smallEtaleBaseChangeProj B X hX U Q = 𝟙 Q := by
   apply ObjectProperty.hom_ext
   apply Over.OverMorphism.ext
-  change 𝟙 Q.obj.left ≫ (smallEtaleLiftGraph B X hX U Q φ).hom.left ≫
+  show 𝟙 Q.obj.left ≫ (smallEtaleLiftGraph B X hX U Q φ).hom.left ≫
     pullback.fst Q.obj.hom U.obj.hom = 𝟙 Q.obj.left
   rw [Category.id_comp]
   exact smallEtaleLiftGraph_fst B X hX U Q φ
@@ -255,7 +255,7 @@ private theorem abelianExtensionByZeroAdjunction_counit_app_liftPostIso_inv
       (op (smallEtaleLift B X hX U Q φ)))
       ((abelianExtensionByZeroAdjunction B X hX U).right_triangle_components G)) t
   refine (congrArg (G.obj.map (smallEtaleLiftPostIso B X hX U Q φ).inv.op) htri).trans ?_
-  change G.obj.map (smallEtaleLiftPostIso B X hX U Q φ).inv.op
+  show G.obj.map (smallEtaleLiftPostIso B X hX U Q φ).inv.op
       (G.obj.map ((smallEtalePostcompose B X hX U).map
         (smallEtaleLiftGraph B X hX U Q φ)).op
         (G.obj.map (smallEtaleBaseChangeProj B X hX U Q).op s)) = s
@@ -269,7 +269,7 @@ of sheets.** -/
 theorem abelianTrace_app_restrictionUnit_of_split [IsFinite (B.inclusion.map U.obj.hom)]
     (G : Sheaf (SmallEtale.topology B X hX) AddCommGrpCat.{u + 1})
     (Q : SmallEtale B X hX) {ι : Type u} [Finite ι] (φ : ι → (Q ⟶ U))
-    (hcov : ∀ z : ((smallEtaleBaseChange B U.obj.hom).obj Q).obj.left.obj, ∃ i,
+    (hcov : ∀ z : ((smallEtaleBaseChange B U.obj.hom).obj Q).obj.left.1, ∃ i,
       z ∈ Set.range (B.inclusion.map (smallEtaleLiftGraph B X hX U Q (φ i)).hom.left))
     (hd : Pairwise (fun i j => smallEtaleArrowsDisjoint B X hX U Q (φ i) (φ j)))
     (s : G.obj.obj (op Q)) :
@@ -283,7 +283,7 @@ theorem abelianTrace_app_restrictionUnit_of_split [IsFinite (B.inclusion.map U.o
   have key := CategoryTheory.Presheaf.app_sum_of_graphCover
     (smallEtalePostcompose B X hX U)
     (smallEtaleBaseChange B U.obj.hom)
-    (SmallEtale.topology B U.obj.left.obj U.obj.left.property) F.obj F.isSeparated
+    (SmallEtale.topology B U.obj.left.1 U.obj.left.property) F.obj F.isSeparated
     ((abelianExtensionByZero B X hX U).obj F).obj θ.hom
     (fun W => ((abelianExtensionByZeroAdjunction B X hX U).unit.app F).hom.app (op W))
     (smallEtaleGraph B X hX U)
@@ -291,7 +291,7 @@ theorem abelianTrace_app_restrictionUnit_of_split [IsFinite (B.inclusion.map U.o
     (fun i => smallEtaleLift B X hX U Q (φ i))
     (fun i => smallEtaleLiftPostIso B X hX U Q (φ i))
     (SmallEtale.generate_ofArrows_mem_topology_of_jointlySurjective
-      B U.obj.left.obj U.obj.left.property _ _ hcov)
+      B U.obj.left.1 U.obj.left.property _ _ hcov)
     (fun i j hij =>
       abelianExtensionByZeroToPushforward_graph_compl B X hX U F _ _ _
         (disjointFromSmallEtaleGraph_smallEtaleLiftGraph B X hX U Q (φ i) (φ j) (hd hij)))
@@ -313,11 +313,11 @@ degree. -/
 theorem exists_smallEtaleArrows_cover_natCard_eq_rank {d : ℕ}
     [Stacks.Morphisms.IsFiniteLocallyFreeOfRank (B.inclusion.map U.obj.hom) d]
     [IsFinite (B.inclusion.map U.obj.hom)]
-    (V : SmallEtale B X hX) (x : V.obj.left.obj) :
+    (V : SmallEtale B X hX) (x : V.obj.left.1) :
     ∃ (Q : SmallEtale B X hX) (q : Q ⟶ V),
       x ∈ Set.range (B.inclusion.map q.hom.left) ∧
       ∃ (ι : Type u) (_ : Finite ι) (φ : ι → (Q ⟶ U)),
-        (∀ z : ((smallEtaleBaseChange B U.obj.hom).obj Q).obj.left.obj,
+        (∀ z : ((smallEtaleBaseChange B U.obj.hom).obj Q).obj.left.1,
             ∃ i, z ∈ Set.range (B.inclusion.map
               (smallEtaleLiftGraph B X hX U Q (φ i)).hom.left)) ∧
         Pairwise (fun i j => smallEtaleArrowsDisjoint B X hX U Q (φ i) (φ j)) ∧
@@ -333,7 +333,7 @@ theorem exists_smallEtaleArrows_cover_natCard_eq_rank {d : ℕ}
   let q₀ : B.obj N hN ⟶ V.obj.left := ObjectProperty.homMk g
   let Q : SmallEtale B X hX :=
     ⟨Over.mk (q₀ ≫ V.obj.hom), by
-      change Etale (g ≫ B.inclusion.map V.obj.hom)
+      show Etale (g ≫ B.inclusion.map V.obj.hom)
       infer_instance⟩
   let q : Q ⟶ V := ObjectProperty.homMk (Over.homMk q₀ rfl)
   have hsq := (IsPullback.pullback_lift_fst_comp Q.obj.hom q₀ V.obj.hom U.obj.hom
@@ -382,7 +382,7 @@ theorem abelianRestrictionUnit_comp_abelianTrace [IsFinite (B.inclusion.map U.ob
   intro t
   set c := abelianRestrictionUnit B X hX U G ≫ (abelianTrace B X hX U).app G
   let P : Presieve V.unop := fun Q q => ∃ (ι : Type u) (_ : Finite ι) (φ : ι → (Q ⟶ U)),
-      (∀ z : ((smallEtaleBaseChange B U.obj.hom).obj Q).obj.left.obj, ∃ i,
+      (∀ z : ((smallEtaleBaseChange B U.obj.hom).obj Q).obj.left.1, ∃ i,
         z ∈ Set.range (B.inclusion.map (smallEtaleLiftGraph B X hX U Q (φ i)).hom.left)) ∧
       Pairwise (fun i j => smallEtaleArrowsDisjoint B X hX U Q (φ i) (φ j)) ∧ Nat.card ι = d
   have hP : Sieve.generate P ∈ SmallEtale.topology B X hX V.unop := by
@@ -395,7 +395,7 @@ theorem abelianRestrictionUnit_comp_abelianTrace [IsFinite (B.inclusion.map U.ob
   intro Q f hf
   obtain ⟨Q', a, q, ⟨ι, hι, φ, hcov, hd, hcard⟩, rfl⟩ := hf
   have hnat := ConcreteCategory.congr_hom (c.hom.naturality q.op) t
-  change G.obj.map (a ≫ q).op (c.hom.app V t) = G.obj.map (a ≫ q).op ((d • 𝟙 G).hom.app V t)
+  show G.obj.map (a ≫ q).op (c.hom.app V t) = G.obj.map (a ≫ q).op ((d • 𝟙 G).hom.app V t)
   rw [op_comp, Functor.map_comp_apply, Functor.map_comp_apply]
   congr 1
   rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply] at hnat
@@ -439,10 +439,10 @@ theorem exists_unit_comp_eq_nsmul {U V : Scheme.{u}} (g : V ⟶ U) [IsFinite g] 
   let γ : ES.inverse.obj ((etaleAbelianDirectImage.{u, u + 1} g).obj M) ≅
       ((AlgebraicGeometry.smallEtaleBaseChange B Ũ.obj.hom).sheafPushforwardContinuous
         AddCommGrpCat.{u + 1} (SmallEtale.topology B U hU)
-        (SmallEtale.topology B Ũ.obj.left.obj Ũ.obj.left.property)).obj W :=
+        (SmallEtale.topology B Ũ.obj.left.1 Ũ.obj.left.property)).obj W :=
     α ≪≫ ((AlgebraicGeometry.smallEtaleBaseChange B Ũ.obj.hom).sheafPushforwardContinuous
       AddCommGrpCat.{u + 1} (SmallEtale.topology B U hU)
-      (SmallEtale.topology B Ũ.obj.left.obj Ũ.obj.left.property)).mapIso (ET.unitIso.app W).symm
+      (SmallEtale.topology B Ũ.obj.left.1 Ũ.obj.left.property)).mapIso (ET.unitIso.app W).symm
   let a' : G ⟶ (etaleAbelianDirectImage.{u, u + 1} g).obj M :=
     (ES.counitIso.app G).inv ≫ ES.functor.map (abelianRestrictionUnit B U hU Ũ Y ≫ γ.inv) ≫
       (ES.counitIso.app _).hom

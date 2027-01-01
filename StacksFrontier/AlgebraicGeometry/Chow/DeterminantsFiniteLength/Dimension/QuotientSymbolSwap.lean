@@ -42,19 +42,19 @@ lemma quotientSymbol_swap
     (e : AdmissibleSequence R M) (a b : Fin (moduleLength R M))
     (hba : b.val + 1 = a.val)
     (ha : ∀ r, r ∈ IsLocalRing.maximalIdeal R →
-      r • e.val a ∈ spanBefore (R := R) e.val b)
-    (hswap : IsAdmissibleSequence (R := R) (swapAdjacent (R := R) e.val a b)) :
+      r • e.1 a ∈ spanBefore (R := R) e.1 b)
+    (hswap : IsAdmissibleSequence (R := R) (swapAdjacent (R := R) e.1 a b)) :
     quotientSymbol R M Q q f hf0 hqf hlen e = - quotientSymbol R M Q q f hf0 hqf hlen
-      ⟨swapAdjacent (R := R) e.val a b, hswap⟩ := by
+      ⟨swapAdjacent (R := R) e.1 a b, hswap⟩ := by
   classical
   let n := moduleLength R Q
-  let es : AdmissibleSequence R M := ⟨swapAdjacent (R := R) e.val a b, hswap⟩
-  let e0 : Fin (n + 1) → M := fun i => e.val (Fin.cast hlen i)
-  let es0 : Fin (n + 1) → M := fun i => es.val (Fin.cast hlen i)
+  let es : AdmissibleSequence R M := ⟨swapAdjacent (R := R) e.1 a b, hswap⟩
+  let e0 : Fin (n + 1) → M := fun i => e.1 (Fin.cast hlen i)
+  let es0 : Fin (n + 1) → M := fun i => es.1 (Fin.cast hlen i)
   let a0 : Fin (n + 1) := Fin.cast hlen.symm a
   let b0 : Fin (n + 1) := Fin.cast hlen.symm b
-  have he0 : IsAdmissibleSequence (R := R) e0 := admissible_cast hlen e.val e.property
-  have hes0 : IsAdmissibleSequence (R := R) es0 := admissible_cast hlen es.val es.property
+  have he0 : IsAdmissibleSequence (R := R) e0 := admissible_cast hlen e.1 e.2
+  have hes0 : IsAdmissibleSequence (R := R) es0 := admissible_cast hlen es.1 es.2
   have hba0 : b0.val + 1 = a0.val := by simpa [a0, b0] using hba
   have hab0 : a0 ≠ b0 := by
     intro h
@@ -69,27 +69,27 @@ lemma quotientSymbol_swap
     by_cases hi : i = a0
     · subst i
       have haCast : Fin.cast hlen a0 = a := by simp [a0]
-      have hleft : es.val (Fin.cast hlen a0) = e.val b := by
+      have hleft : es.1 (Fin.cast hlen a0) = e.1 b := by
         rw [haCast]
         simp [es, swapAdjacent]
       have hright : swapAdjacent (R := R) e0 a0 b0 a0 = e0 b0 := by
         simp [swapAdjacent]
-      have hbVal : e0 b0 = e.val b := by simp [e0, b0]
+      have hbVal : e0 b0 = e.1 b := by simp [e0, b0]
       calc
-        es0 a0 = e.val b := hleft
+        es0 a0 = e.1 b := hleft
         _ = swapAdjacent (R := R) e0 a0 b0 a0 :=
           (hright.trans hbVal).symm
     · by_cases hi' : i = b0
       · subst i
         have hbCast : Fin.cast hlen b0 = b := by simp [b0]
-        have hleft : es.val (Fin.cast hlen b0) = e.val a := by
+        have hleft : es.1 (Fin.cast hlen b0) = e.1 a := by
           rw [hbCast]
           simp [es, swapAdjacent, hab.symm]
         have hright : swapAdjacent (R := R) e0 a0 b0 b0 = e0 a0 := by
           simp [swapAdjacent, hab0.symm]
-        have haVal : e0 a0 = e.val a := by simp [e0, a0]
+        have haVal : e0 a0 = e.1 a := by simp [e0, a0]
         calc
-          es0 b0 = e.val a := hleft
+          es0 b0 = e.1 a := hleft
           _ = swapAdjacent (R := R) e0 a0 b0 b0 :=
             (hright.trans haVal).symm
       · have hia : Fin.cast hlen i ≠ a := by
@@ -103,13 +103,13 @@ lemma quotientSymbol_swap
           apply Fin.cast_injective hlen
           simpa [b0] using h
         calc
-          es0 i = e.val (Fin.cast hlen i) := by
+          es0 i = e.1 (Fin.cast hlen i) := by
             simp [es0, es, swapAdjacent, hia, hib]
           _ = e0 i := rfl
           _ = swapAdjacent (R := R) e0 a0 b0 i := by
             simp [swapAdjacent, hi, hi']
   have hrangeCast (z : AdmissibleSequence R M) :
-      Set.range (fun i : Fin (n + 1) => z.val (Fin.cast hlen i)) = Set.range z.val := by
+      Set.range (fun i : Fin (n + 1) => z.1 (Fin.cast hlen i)) = Set.range z.1 := by
     ext y
     constructor
     · rintro ⟨i, rfl⟩
@@ -223,7 +223,7 @@ lemma quotientSymbol_swap
         funext j
         by_cases hja : j = a'
         · subst j
-          change q (es0 (p.i.succAbove a')) =
+          show q (es0 (p.i.succAbove a')) =
             swapAdjacent (R := R) d a' b' a'
           rw [ha', hcastSwap]
           have hleft : q (swapAdjacent (R := R) e0 a0 b0 a0) =
@@ -241,7 +241,7 @@ lemma quotientSymbol_swap
             _ = swapAdjacent (R := R) d a' b' a' := hright.symm
         · by_cases hjb : j = b'
           · subst j
-            change q (es0 (p.i.succAbove b')) =
+            show q (es0 (p.i.succAbove b')) =
               swapAdjacent (R := R) d a' b' b'
             rw [hb', hcastSwap]
             have hleft : q (swapAdjacent (R := R) e0 a0 b0 b0) =
@@ -265,7 +265,7 @@ lemma quotientSymbol_swap
               intro h
               apply hjb
               exact Fin.succAbove_right_injective (h.trans hb'.symm)
-            change q (es0 (p.i.succAbove j)) =
+            show q (es0 (p.i.succAbove j)) =
               swapAdjacent (R := R) d a' b' j
             rw [hcastSwap]
             simp [d, swapAdjacent, hka, hkb, hja, hjb]
@@ -275,7 +275,7 @@ lemma quotientSymbol_swap
       have hrel0 : ∀ r, r ∈ IsLocalRing.maximalIdeal R →
           r • e0 a0 ∈ spanBefore (R := R) e0 b0 := by
         intro r hr
-        have h := (spanBefore_cast_mem hlen e.val b (r • e.val a)).mp (ha r hr)
+        have h := (spanBefore_cast_mem hlen e.1 b (r • e.1 a)).mp (ha r hr)
         simpa [e0, a0, b0] using h
       have hcond : ∀ r, r ∈ IsLocalRing.maximalIdeal R →
           r • d a' ∈ spanBefore (R := R) d b' := by
@@ -293,12 +293,12 @@ lemma quotientSymbol_swap
       have hsub : (⟨swapAdjacent (R := R) d a' b', hdSwap⟩ : AdmissibleSequence R Q) =
           ⟨dS, hdS⟩ := by
         exact Subtype.ext hseq.symm
-      have hOldSeq : (⟨fun j => q (e.val (Fin.cast hlen (p.i.succAbove j))),
+      have hOldSeq : (⟨fun j => q (e.1 (Fin.cast hlen (p.i.succAbove j))),
           admissible_delete_quotient q f hqf e0 he0 p.i p.unit p.x
             p.decomp p.earlier⟩ : AdmissibleSequence R Q) = ⟨d, hd⟩ := by
         apply Subtype.ext
         rfl
-      have hNewSeq : (⟨fun j => q (es.val (Fin.cast hlen (pS.i.succAbove j))),
+      have hNewSeq : (⟨fun j => q (es.1 (Fin.cast hlen (pS.i.succAbove j))),
           admissible_delete_quotient q f hqf es0 hes0 pS.i pS.unit pS.x
             pS.decomp pS.earlier⟩ : AdmissibleSequence R Q) = ⟨dS, hdS⟩ := by
         apply Subtype.ext
@@ -680,10 +680,10 @@ lemma quotientSymbol_swap
       rwa [hspanEq]
     have hfnot : f ∉ Submodule.span R
         (Set.range (fun i : Fin (moduleLength R Q + 1) =>
-          e.val (Fin.cast hlen i))) := by simpa [e0] using hfspan
+          e.1 (Fin.cast hlen i))) := by simpa [e0] using hfspan
     have hfnotS' : f ∉ Submodule.span R
         (Set.range (fun i : Fin (moduleLength R Q + 1) =>
-          es.val (Fin.cast hlen i))) := by simpa [es0] using hfnotS
+          es.1 (Fin.cast hlen i))) := by simpa [es0] using hfnotS
     rw [quotientSymbol_zero_of_not_span R M Q q f hf0 hqf hlen e hfnot,
       quotientSymbol_zero_of_not_span R M Q q f hf0 hqf hlen es hfnotS']
     simp

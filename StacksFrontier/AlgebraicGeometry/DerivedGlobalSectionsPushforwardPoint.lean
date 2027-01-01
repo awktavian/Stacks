@@ -125,7 +125,7 @@ public theorem preservesEpimorphisms_evaluation_of_subsingleton {Z : Type u} [To
     have hi : i = 𝟙 W := Subsingleton.elim _ _
     subst i
     exact ⟨s, by
-      change φ.val.app (op W) s = t
+      show φ.val.app (op W) s = t
       rw [op_id, (((SheafOfModules.toSheaf.{u} R).obj N).obj).map_id] at hs
       exact hs⟩
 
@@ -156,7 +156,7 @@ omit [Nonempty (Spec (.of A))] in
 /-- The whole space of `Spec A` has at most one point when `Spec A` does. -/
 public theorem subsingleton_top_opens_spec :
     Subsingleton ↥(⊤ : Opens ↑(Spec (.of A))) :=
-  ⟨fun a b => Subtype.ext (Subsingleton.elim a.val b.val)⟩
+  ⟨fun a b => Subtype.ext (Subsingleton.elim a.1 b.1)⟩
 
 omit [Subsingleton (Spec (.of A))] in
 /-- The whole space of `Spec A` is nonempty when `Spec A` is. -/

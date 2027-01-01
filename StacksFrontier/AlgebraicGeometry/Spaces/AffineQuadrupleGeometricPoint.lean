@@ -43,14 +43,14 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 algebraic space `F` there is an étale morphism `a : U ⟶ F` from an affine scheme of the site and
 a geometric point of `U` over `x̄`. -/
 theorem exists_affine_etale_geometricPoint_lift (X : AlgebraicSpaces B S hS)
-    (x : GeometricPoint B S hS X.obj) :
+    (x : GeometricPoint B S hS X.1) :
     ∃ (U : BigFppfOver B S hS) (_ : IsAffine ((BigFppfOver.toScheme B S hS).obj U))
-      (a : yoneda.obj U ⟶ X.obj) (_ : IsEtale B S hS a) (u : GeometricPoint B S hS (yoneda.obj U)),
+      (a : yoneda.obj U ⟶ X.1) (_ : IsEtale B S hS a) (u : GeometricPoint B S hS (yoneda.obj U)),
       geometricPointMap a u = x := by
-  have := isCofiltered_smallEtaleNeighborhood B S hS X.obj X.property x
+  have := isCofiltered_smallEtaleNeighborhood B S hS X.1 X.2 x
   obtain ⟨N⟩ : Nonempty (SmallEtaleNeighborhood x) := IsCofiltered.nonempty
   obtain ⟨M, -, hM⟩ := exists_smallEtaleNeighborhoodHom_isAffine B S hS X x N
-  exact ⟨(SmallEtale.toOver B S hS X.obj).obj M.chart, hM, M.chart.obj.hom,
+  exact ⟨(SmallEtale.toOver B S hS X.1).obj M.chart, hM, M.chart.obj.hom,
     (isEtale_iff_presheaf_of_yoneda B S hS _).2 M.chart.property,
     chartPresheafGeometricPoint B S hS x M,
     geometricPointMap_chartPresheafGeometricPoint B S hS x M⟩
@@ -81,24 +81,15 @@ section Quadruple
 
 variable {B S hS}
 
-/-- Pullbacks in the big fppf site over `S` (instance search times out without this shortcut). -/
-local instance hasPullbacks_bigFppfOver_AffineQuadrupleGeometricPoint :
-    HasPullbacks (BigFppfOver B S hS) := inferInstance
-
-/-- The pullback of a cospan in the big fppf site over `S`, from `HasPullbacks`. -/
-local instance (priority := high) hasPullback_bigFppfOver_AffineQuadrupleGeometricPoint
-    {X Y Z : BigFppfOver B S hS} (f : X ⟶ Z) (g : Y ⟶ Z) : HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- The map `U ⟶ V` induced by a chart `m` of `V ×_Y X` commutes over `Y` with `U ⟶ X`. -/
 private theorem representedSpaceMap_comp_eq_homMk_comp {V U : BigFppfOver B S hS}
     {X Y : AlgebraicSpaces B S hS}
     (b : (⟨yoneda.obj V, isAlgebraicSpace_yoneda B S hS V⟩ : AlgebraicSpaces B S hS) ⟶ Y)
-    (f : X ⟶ Y) (m : yoneda.obj U ⟶ (pullback b f).obj) (f₀ : U ⟶ V)
+    (f : X ⟶ Y) (m : yoneda.obj U ⟶ (pullback b f).1) (f₀ : U ⟶ V)
     (hf₀ : yoneda.map f₀ = m ≫ (pullback.fst b f).hom) :
     representedSpaceMap B S hS f₀ ≫ b = ObjectProperty.homMk (m ≫ (pullback.snd b f).hom) ≫ f := by
   refine ObjectProperty.hom_ext _ ?_
-  change yoneda.map f₀ ≫ b.hom = (m ≫ (pullback.snd b f).hom) ≫ f.hom
+  show yoneda.map f₀ ≫ b.hom = (m ≫ (pullback.snd b f).hom) ≫ f.hom
   rw [hf₀, Category.assoc, Category.assoc]
   exact congrArg (fun k => m ≫ k.hom) (pullback.condition (f := b) (g := f))
 
@@ -122,7 +113,7 @@ private theorem exists_geometricPoint_map_lift_eq {X Y X' Y' : AlgebraicSpaces B
     {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'} {g' : X' ⟶ X} (sq : IsPullback g' f' f g)
     {V U V' : BigFppfOver B S hS}
     (b : (⟨yoneda.obj V, isAlgebraicSpace_yoneda B S hS V⟩ : AlgebraicSpaces B S hS) ⟶ Y)
-    (m : yoneda.obj U ⟶ (pullback b f).obj) (n : yoneda.obj V' ⟶ (pullback b g).obj)
+    (m : yoneda.obj U ⟶ (pullback b f).1) (n : yoneda.obj V' ⟶ (pullback b g).1)
     (f₀ : U ⟶ V) (g₀ : V' ⟶ V) (hf₀ : yoneda.map f₀ = m ≫ (pullback.fst b f).hom)
     (hg₀ : yoneda.map g₀ = n ≫ (pullback.fst b g).hom)
     (a : (⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩ : AlgebraicSpaces B S hS) ⟶ X)
@@ -131,8 +122,8 @@ private theorem exists_geometricPoint_map_lift_eq {X Y X' Y' : AlgebraicSpaces B
     (hc : c = ObjectProperty.homMk (n ≫ (pullback.snd b g).hom))
     (hlift : (representedSpaceMap B S hS (pullback.fst f₀ g₀) ≫ a) ≫ f =
       (representedSpaceMap B S hS (pullback.snd f₀ g₀) ≫ c) ≫ g)
-    (x' : GeometricPoint B S hS X'.obj) {v₀ : GeometricPoint B S hS (yoneda.obj V)}
-    {p₀ : GeometricPoint B S hS (pullback b f).obj} {r₀ : GeometricPoint B S hS (pullback b g).obj}
+    (x' : GeometricPoint B S hS X'.1) {v₀ : GeometricPoint B S hS (yoneda.obj V)}
+    {p₀ : GeometricPoint B S hS (pullback b f).1} {r₀ : GeometricPoint B S hS (pullback b g).1}
     {u₀ : GeometricPoint B S hS (yoneda.obj U)} {v'₀ : GeometricPoint B S hS (yoneda.obj V')}
     (hu₀ : geometricPointMap m u₀ = p₀) (hv'₀ : geometricPointMap n v'₀ = r₀)
     (hp₁ : geometricPointMap (pullback.fst b f).hom p₀ = v₀)
@@ -149,11 +140,11 @@ private theorem exists_geometricPoint_map_lift_eq {X Y X' Y' : AlgebraicSpaces B
       ((congrArg (geometricPointMap (pullback.fst b g).hom) hv'₀).trans hr₁).symm
   refine ⟨x'', geometricPoint_eq_of_isPullback B S hS
     (AlgebraicSpaces.isPullback_hom B S hS sq) _ _ ?_ ?_⟩
-  · change geometricPointMap (sq.lift _ _ hlift ≫ g').hom x'' = _
+  · show geometricPointMap (sq.lift _ _ hlift ≫ g').hom x'' = _
     rw [sq.lift_fst]
     exact (congrArg (fun z => geometricPointMap (pullback.snd b f).hom (geometricPointMap m z))
       hx₁).trans ((congrArg (geometricPointMap (pullback.snd b f).hom) hu₀).trans hp₂)
-  · change geometricPointMap (sq.lift _ _ hlift ≫ f').hom x'' = _
+  · show geometricPointMap (sq.lift _ _ hlift ≫ f').hom x'' = _
     rw [sq.lift_snd]
     exact (congrArg (fun z => geometricPointMap (pullback.snd b g).hom (geometricPointMap n z))
       hx₂).trans ((congrArg (geometricPointMap (pullback.snd b g).hom) hv'₀).trans hr₂)
@@ -166,7 +157,7 @@ morphisms `f₀ : U ⟶ V` over `f` and `g₀ : V' ⟶ V` over `g`, the fibre pr
 point of `U'` over `x̄'`. -/
 theorem exists_affineQuadruple_geometricPoint {X Y X' Y' : AlgebraicSpaces B S hS}
     {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'} {g' : X' ⟶ X} (sq : IsPullback g' f' f g)
-    (x' : GeometricPoint B S hS X'.obj) :
+    (x' : GeometricPoint B S hS X'.1) :
     ∃ (U V V' U' : BigFppfOver B S hS) (_ : IsAffine ((BigFppfOver.toScheme B S hS).obj U))
       (_ : IsAffine ((BigFppfOver.toScheme B S hS).obj V))
       (_ : IsAffine ((BigFppfOver.toScheme B S hS).obj V'))
@@ -221,22 +212,22 @@ theorem exists_affineQuadruple_geometricPoint {X Y X' Y' : AlgebraicSpaces B S h
 `a : U ⟶ X` from a scheme of the site to an algebraic space, surjective on points, every geometric
 point of `X` is the image of a geometric point of `U` over the same field. -/
 theorem exists_geometricPoint_lift_of_isEtale_of_isSurjective {X : AlgebraicSpaces B S hS}
-    {U : BigFppfOver B S hS} (a : yoneda.obj U ⟶ X.obj) (ha : IsEtale B S hS a)
-    (hs : IsSurjective B S hS a) (x : GeometricPoint B S hS X.obj) :
+    {U : BigFppfOver B S hS} (a : yoneda.obj U ⟶ X.1) (ha : IsEtale B S hS a)
+    (hs : IsSurjective B S hS a) (x : GeometricPoint B S hS X.1) :
     ∃ u : GeometricPoint B S hS (yoneda.obj U), geometricPointMap a u = x := by
   obtain ⟨u, hu⟩ := hs x.image
   obtain ⟨ū, -, hū⟩ := exists_geometricPoint_lift_of_isEtale B S hS
-    (isAlgebraicSpace_yoneda B S hS U) X.property a ha x u hu
+    (isAlgebraicSpace_yoneda B S hS U) X.2 a ha x u hu
   exact ⟨ū, Subtype.ext hū⟩
 
 /-- **A surjective étale atlas.** Every algebraic space has an étale morphism from a scheme of
 the site which is surjective on points. -/
 theorem exists_isEtale_isSurjective_atlas (X : AlgebraicSpaces B S hS) :
-    ∃ (U : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.obj), IsEtale B S hS a ∧
+    ∃ (U : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.1), IsEtale B S hS a ∧
       IsSurjective B S hS a := by
-  obtain ⟨U, a, hs, he⟩ := X.property.exists_atlas
+  obtain ⟨U, a, hs, he⟩ := X.2.exists_atlas
   exact ⟨U, a, (isEtale_iff_presheaf_of_yoneda B S hS a).2 he,
-    (surjective_iff_surjective_pointsMap B S hS X.obj X.property U a).mp hs⟩
+    (surjective_iff_surjective_pointsMap B S hS X.1 X.2 U a).mp hs⟩
 
 /-- **An étale diagram of schemes with surjective `U' ⟶ X'`.** Let `g' ≫ f = f' ≫ g` be a
 cartesian square of algebraic spaces. There are schemes `U`, `V`, `V'` of the site, étale
@@ -280,7 +271,7 @@ theorem exists_etaleDiagram_isSurjective {X Y X' Y' : AlgebraicSpaces B S hS}
     isEtale_comp B S hS hn (isEtale_of_isPullback B S hS _ _ b g (.of_hasPullback b g) hbp),
     .of_hasPullback f₀ g₀, hfa, hgc, (sq.lift_snd _ _ _).symm, (sq.lift_fst _ _ _).symm,
     fun z => ?_⟩
-  obtain ⟨x', rfl⟩ := exists_geometricRepresentative B S hS X'.obj z
+  obtain ⟨x', rfl⟩ := exists_geometricRepresentative B S hS X'.1 z
   let x := geometricPointMap g'.hom x'
   let y' := geometricPointMap f'.hom x'
   obtain ⟨v₀, hv₀⟩ := exists_geometricPoint_lift_of_isEtale_of_isSurjective bp hbp hbs

@@ -75,25 +75,25 @@ theorem isLimit_of_isLimit_mapCone_proetaleModuleInverseImage {Z : Scheme.{u}} {
     let pa (a : ι) : Ta a ⟶ T := MorphismProperty.Over.homMk (V a).ι rfl
     refine ⟨ι, Ta, pa, ?_, fun a ↦ ?_⟩
     · refine Precoverage.generate_mem_toGrothendieck ?_
-      change Presieve.map (Scheme.ProEt.forget Z ⋙ Over.forget Z) (Presieve.ofArrows Ta pa) ∈
+      show Presieve.map (Scheme.ProEt.forget Z ⋙ Over.forget Z) (Presieve.ofArrows Ta pa) ∈
         Scheme.proetalePrecoverage _
       rw [Presieve.map_ofArrows]
       refine ProEtale.zariskiPrecoverage_le_proetalePrecoverage _ ?_
       refine (Scheme.ofArrows_mem_precoverage_iff _).mpr ⟨fun x ↦ ?_, fun a ↦ ?_⟩
       · obtain ⟨a, y, hy⟩ := hj (T.hom x)
         exact ⟨a, ⟨x, ⟨y, hy⟩⟩, rfl⟩
-      · change IsOpenImmersion (V a).ι
+      · show IsOpenImmersion (V a).ι
         infer_instance
     · have hrange : Set.range ((V a).ι ≫ T.hom) ⊆ Set.range (j a) := by
         rintro _ ⟨x, rfl⟩
-        exact x.property
+        exact x.2
       let l := IsOpenImmersion.lift (j a) ((V a).ι ≫ T.hom) hrange
       have hl : l ≫ j a = (V a).ι ≫ T.hom := IsOpenImmersion.lift_fac _ _ _
       have hwl : WeaklyEtale l :=
         MorphismProperty.of_postcomp (W := @WeaklyEtale) (W' := @WeaklyEtale) l (j a)
           inferInstance (by rw [hl]; exact hV a)
       refine ⟨a, @Scheme.ProEt.mk (W a) _ l hwl, ⟨MorphismProperty.Over.isoMk (Iso.refl _) ?_⟩⟩
-      change 𝟙 _ ≫ ((V a).ι ≫ T.hom) = l ≫ j a
+      show 𝟙 _ ≫ ((V a).ι ≫ T.hom) = l ≫ j a
       rw [Category.id_comp, hl]
   · rintro T ⟨a, T', ⟨e⟩⟩
     have h1 : IsLimit (((sheafSections (Scheme.ProEt.topology (W a)) A).obj (op T')).mapCone
@@ -135,19 +135,19 @@ theorem preservesLimitsOfShape_proetaleModuleInverseImage_of_isImmersion {Z X : 
   intro F
   refine preservesLimit_of_preserves_limit_cone (limit.isLimit F) ?_
   let c := i.liftCoborder
-  let j (a : (i.coborderRange : Scheme).affineOpens) : (c ⁻¹ᵁ a.val : Scheme) ⟶ Z := (c ⁻¹ᵁ a.val).ι
+  let j (a : (i.coborderRange : Scheme).affineOpens) : (c ⁻¹ᵁ a.1 : Scheme) ⟶ Z := (c ⁻¹ᵁ a.1).ι
   refine (isLimit_of_isLimit_mapCone_proetaleModuleInverseImage Λ j (fun z ↦ ?_) _
     fun a ↦ ?_).some
   · obtain ⟨V, hV, hzV, -⟩ := TopologicalSpace.Opens.isBasis_iff_nbhd.mp
       (i.coborderRange : Scheme).isBasis_affineOpens
       (show c z ∈ (⊤ : (i.coborderRange : Scheme).Opens) from trivial)
     exact ⟨⟨V, hV⟩, by rwa [Scheme.Opens.range_ι]⟩
-  · have : IsAffine (a.val : Scheme) := a.property
-    let t := c ∣_ a.val
-    let o := a.val.ι ≫ i.coborderRange.ι
-    have : IsAffine (c ⁻¹ᵁ a.val : Scheme) := isAffine_of_isAffineHom t
+  · have : IsAffine (a.1 : Scheme) := a.2
+    let t := c ∣_ a.1
+    let o := a.1.ι ≫ i.coborderRange.ι
+    have : IsAffine (c ⁻¹ᵁ a.1 : Scheme) := isAffine_of_isAffineHom t
     have hfac : j a ≫ i = t ≫ o := by
-      calc j a ≫ i = (c ⁻¹ᵁ a.val).ι ≫ c ≫ i.coborderRange.ι := by
+      calc j a ≫ i = (c ⁻¹ᵁ a.1).ι ≫ c ≫ i.coborderRange.ι := by
             rw [Scheme.Hom.liftCoborder_ι i]
         _ = t ≫ o := by
           rw [← Category.assoc, ← morphismRestrict_ι, Category.assoc]

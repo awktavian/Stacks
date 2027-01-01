@@ -52,6 +52,9 @@ pullbacks of regular functions along that morphism.
 
 open CategoryTheory CategoryTheory.Limits Opposite Stacks.Sheaves.ToposPullback
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 universe u
 
 namespace AlgebraicGeometry.Space
@@ -63,11 +66,11 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) {X Y : Algeb
 /-- The chart projection `AlgebraicGeometry.Space.directImageChartProjection` of the direct image
 `AlgebraicGeometry.Space.smallEtaleDirectImage` is restriction along the indexing morphism
 followed by the counit of the comparison equivalence of Stacks 03G1. -/
-theorem directImageChartProjection_app_eq_counit (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
+theorem directImageChartProjection_app_eq_counit (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
-    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
     (a : (smallEtaleDirectImage B S hS f ⋙
-      Sheaf.sectionsFunctor (SmallEtale.topology B S hS Y.obj) (op V)).obj F) :
+      Sheaf.sectionsFunctor (SmallEtale.topology B S hS Y.1) (op V)).obj F) :
     (directImageChartProjection B S hS f V j).app F a =
       ((smallEtaleComparisonRestriction B S hS X).asEquivalence.counit.app F).hom.app j.right
         (((smallEtaleComparisonRestriction B S hS X).asEquivalence.inverse.obj F).obj.map
@@ -75,16 +78,16 @@ theorem directImageChartProjection_app_eq_counit (f : X ⟶ Y) (V : SmallEtale B
   have h := Adjunction.rightAdjointUniq_hom_app_counit
     (smallEtaleComparisonRestriction B S hS X).asEquivalence.toAdjunction
     ((comparisonFunctor B S hS X).sheafAdjunctionCocontinuous (Type u)
-      (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)) F
+      (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)) F
   have h' := congrArg (fun m => m.hom.app j.right
     (((smallEtaleComparisonRestriction B S hS X).asEquivalence.inverse.obj F).obj.map j.hom a)) h
   refine Eq.trans ?_ h'
-  change (((comparisonFunctor B S hS X).sheafAdjunctionCocontinuous (Type u)
-      (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)).counit.app F).hom.app
+  show (((comparisonFunctor B S hS X).sheafAdjunctionCocontinuous (Type u)
+      (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)).counit.app F).hom.app
         j.right (((smallEtaleComparisonRan B S hS X).obj F).obj.map j.hom
           (((smallEtaleComparisonRanIso B S hS X).hom.app F).hom.app _ a)) =
     (((comparisonFunctor B S hS X).sheafAdjunctionCocontinuous (Type u)
-      (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)).counit.app F).hom.app
+      (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)).counit.app F).hom.app
         j.right (((smallEtaleComparisonRanIso B S hS X).hom.app F).hom.app _
           (((smallEtaleComparisonRestriction B S hS X).asEquivalence.inverse.obj F).obj.map
             j.hom a))
@@ -119,8 +122,8 @@ inverse comparison equivalences of Stacks 03G1, followed by the counit over `Z`,
 base of the counit over `Y`, through `AlgebraicGeometry.Space.smallerBaseComparisonRestrictionIso`:
 the defining property of a conjugate. -/
 theorem smallerBaseComparisonRestrictionInverseIso_hom_app_counit {Z : AlgebraicSpaces B W hW}
-    {Y : AlgebraicSpaces B S hS} (ε : (OverShriek.relocalizePresheafFunctor h).obj Z.obj ≅ Y.obj)
-    (F : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)) :
+    {Y : AlgebraicSpaces B S hS} (ε : (OverShriek.relocalizePresheafFunctor h).obj Z.1 ≅ Y.1)
+    (F : Sheaf (SmallEtale.topology B S hS Y.1) (Type u)) :
     (smallEtaleComparisonRestriction B W hW Z).map
         ((smallerBaseComparisonRestrictionInverseIso B h ε).hom.app F) ≫
       (smallEtaleComparisonRestriction B W hW Z).asEquivalence.counit.app
@@ -135,8 +138,8 @@ theorem smallerBaseComparisonRestrictionInverseIso_hom_app_counit {Z : Algebraic
     (smallerBaseComparisonRestrictionIso B h ε) F
 
 variable {Z₁ Z₂ : AlgebraicSpaces B W hW} {Y₁ Y₂ : AlgebraicSpaces B S hS}
-  (ε₁ : (OverShriek.relocalizePresheafFunctor h).obj Z₁.obj ≅ Y₁.obj)
-  (ε₂ : (OverShriek.relocalizePresheafFunctor h).obj Z₂.obj ≅ Y₂.obj)
+  (ε₁ : (OverShriek.relocalizePresheafFunctor h).obj Z₁.1 ≅ Y₁.1)
+  (ε₂ : (OverShriek.relocalizePresheafFunctor h).obj Z₂.1 ≅ Y₂.1)
   {f : Z₁ ⟶ Z₂} {g : Y₁ ⟶ Y₂}
   (hfg : ε₁.hom ≫ g.hom = (OverShriek.relocalizePresheafFunctor h).map f.hom ≫ ε₂.hom)
 
@@ -145,7 +148,7 @@ image along `f`: an étale chart `T` of `Z₁` above `Z₁ ×_{Z₂} V` gives th
 above `Y₁ ×_{Y₂} V`, through the comparison `AlgebraicGeometry.Space.smallerBaseComparisonIso`
 of the comparison functors and the comparison
 `AlgebraicGeometry.Space.smallerBaseSpacesBaseChangeIso` of the base changes. -/
-def smallerBaseChartIndex (V : SmallEtale B W hW Z₂.obj)
+def smallerBaseChartIndex (V : SmallEtale B W hW Z₂.1)
     (j : StructuredArrow (op (chartBaseChange B W hW f V)) (comparisonFunctor B W hW Z₁).op) :
     StructuredArrow (op (chartBaseChange B S hS g
         ((smallerBaseSmallEtaleEquivalenceOfIso B h ε₂).functor.obj V)))
@@ -163,9 +166,9 @@ projection of the direct image along `f`, at the index `j`, of the comparison
 projection of the direct image along `g`, at the index
 `AlgebraicGeometry.Space.smallerBaseChartIndex`, of that section. -/
 theorem directImageChartProjection_smallerBaseSmallEtaleDirectImageIso
-    (F : Sheaf (SmallEtale.topology B S hS Y₁.obj) (Type u)) (V : SmallEtale B W hW Z₂.obj)
+    (F : Sheaf (SmallEtale.topology B S hS Y₁.1) (Type u)) (V : SmallEtale B W hW Z₂.1)
     (j : StructuredArrow (op (chartBaseChange B W hW f V)) (comparisonFunctor B W hW Z₁).op)
-    (y : (smallEtaleDirectImage B S hS g ⋙ Sheaf.sectionsFunctor (SmallEtale.topology B S hS Y₂.obj)
+    (y : (smallEtaleDirectImage B S hS g ⋙ Sheaf.sectionsFunctor (SmallEtale.topology B S hS Y₂.1)
       (op ((smallerBaseSmallEtaleEquivalenceOfIso B h ε₂).functor.obj V))).obj F) :
     (directImageChartProjection B W hW f V j).app ((smallerBaseSheafRestriction B h ε₁).obj F)
         (((smallerBaseSmallEtaleDirectImageIso B h ε₁ ε₂ hfg).hom.app F).hom.app (op V) y) =
@@ -206,7 +209,7 @@ theorem directImageChartProjection_smallerBaseSmallEtaleDirectImageIso
             ((spacesBaseChange B S hS g).functor.map
               ((smallerBaseComparisonIso B h ε₂).hom.app V)).op y))))
     (smallerBaseComparisonRestrictionInverseIso_hom_app_counit B h ε₁ F)).trans ?_
-  change ((smallEtaleComparisonRestriction B S hS Y₁).asEquivalence.counit.app F).hom.app _
+  show ((smallEtaleComparisonRestriction B S hS Y₁).asEquivalence.counit.app F).hom.app _
       (((smallEtaleComparisonRestriction B S hS Y₁).asEquivalence.inverse.obj F).obj.map
         ((smallerBaseComparisonIso B h ε₁).inv.app j.right.unop).op
         (((smallEtaleComparisonRestriction B S hS Y₁).asEquivalence.inverse.obj F).obj.map
@@ -224,7 +227,7 @@ theorem directImageChartProjection_smallerBaseSmallEtaleDirectImageIso
 chartwise morphism of `j`**, viewed over `S`: the lower-shriek extension does not change the
 underlying schemes of the charts, and carries the cartesian projection along `f` to the one along
 `g` (`AlgebraicGeometry.Space.smallerBaseSpacesBaseChangeObjIso_hom_projection`). -/
-theorem chartBaseChangeMap_smallerBaseChartIndex (V : SmallEtale B W hW Z₂.obj)
+theorem chartBaseChangeMap_smallerBaseChartIndex (V : SmallEtale B W hW Z₂.1)
     (j : StructuredArrow (op (chartBaseChange B W hW f V)) (comparisonFunctor B W hW Z₁).op) :
     chartBaseChangeMap B S hS g ((smallerBaseSmallEtaleEquivalenceOfIso B h ε₂).functor.obj V)
         (smallerBaseChartIndex B h ε₁ ε₂ hfg V j) =
@@ -233,18 +236,18 @@ theorem chartBaseChangeMap_smallerBaseChartIndex (V : SmallEtale B W hW Z₂.obj
   refine (yoneda_map_chartBaseChangeMap B S hS g _ _).trans ?_
   have hy : yoneda.map ((Over.map h).map (chartBaseChangeMap B W hW f V j)) =
       (relocalizedYonedaIso B (B.obj hW) (B.obj hS) h
-          ((SmallEtale.toOver B W hW Z₁.obj).obj j.right.unop)).inv ≫
+          ((SmallEtale.toOver B W hW Z₁.1).obj j.right.unop)).inv ≫
         (OverShriek.relocalizePresheafFunctor h).map
           (yoneda.map (chartBaseChangeMap B W hW f V j)) ≫
         (relocalizedYonedaIso B (B.obj hW) (B.obj hS) h
-          ((SmallEtale.toOver B W hW Z₂.obj).obj V)).hom := by
+          ((SmallEtale.toOver B W hW Z₂.1).obj V)).hom := by
     rw [relocalizedYonedaIso_naturality, Iso.inv_hom_id_assoc]
   refine Eq.trans ?_ hy.symm
   refine Eq.trans ?_ (congrArg (fun m => (relocalizedYonedaIso B (B.obj hW) (B.obj hS) h
-          ((SmallEtale.toOver B W hW Z₁.obj).obj j.right.unop)).inv ≫
+          ((SmallEtale.toOver B W hW Z₁.1).obj j.right.unop)).inv ≫
         (OverShriek.relocalizePresheafFunctor h).map m ≫
         (relocalizedYonedaIso B (B.obj hW) (B.obj hS) h
-          ((SmallEtale.toOver B W hW Z₂.obj).obj V)).hom)
+          ((SmallEtale.toOver B W hW Z₂.1).obj V)).hom)
     (yoneda_map_chartBaseChangeMap B W hW f V j).symm)
   have hproj : (SpacesEtale.toSpaces B S hS Y₁).map
         ((smallerBaseSpacesBaseChangeIso B h ε₁ ε₂ hfg).hom.app
@@ -279,7 +282,7 @@ theorem chartBaseChangeMap_smallerBaseChartIndex (V : SmallEtale B W hW Z₂.obj
         relocalizeSpaceMap h ((SpacesEtale.toSpaces B W hW Z₁).map j.hom.unop ≫
           (spacesBaseChange B W hW f).projection.app ((comparisonFunctor B W hW Z₂).obj V)) ≫
         (SpacesEtale.toSpaces B S hS Y₂).map ((smallerBaseComparisonIso B h ε₂).hom.app V) := by
-    change (SpacesEtale.toSpaces B S hS Y₁).map
+    show (SpacesEtale.toSpaces B S hS Y₁).map
         ((smallerBaseComparisonIso B h ε₁).inv.app j.right.unop ≫
           (smallerBaseSpacesEtaleFunctor B h ε₁).map j.hom.unop ≫
           ((smallerBaseSpacesBaseChangeIso B h ε₁ ε₂ hfg).hom.app
@@ -305,8 +308,8 @@ theorem smallerBaseStructureSharpLeft_eq_right :
         ((structureSharpSet B S hS g).hom.app
           (op ((smallerBaseSmallEtaleEquivalenceOfIso B h ε₂).functor.obj V)) x) := rfl
   have hR : (smallerBaseStructureSharpRight B h ε₁ ε₂).hom.app (op V) x =
-      (pullbackRingSheafMap (SmallEtale.topology B W hW Z₂.obj) (smallEtaleDirectImage B W hW f)
-        (restrictionRingIso (SmallEtale.topology B W hW Z₁.obj) (SmallEtale.topology B S hS Y₁.obj)
+      (pullbackRingSheafMap (SmallEtale.topology B W hW Z₂.1) (smallEtaleDirectImage B W hW f)
+        (restrictionRingIso (SmallEtale.topology B W hW Z₁.1) (SmallEtale.topology B S hS Y₁.1)
           (smallerBaseSmallEtaleEquivalenceOfIso B h ε₁).functor
           (structureRingSheaf B S hS Y₁)).inv).hom.app (op V)
         ((structureSharpSet B W hW f).hom.app (op V) x) := rfl
@@ -315,13 +318,13 @@ theorem smallerBaseStructureSharpLeft_eq_right :
     (structureSetSheaf B S hS Y₁) V j _).trans ?_
   refine (directImageChartProjection_structureSharpSet B S hS g _ _ x).trans ?_
   refine Eq.trans ?_ (directImageChartProjection_ringSheafMap B W hW f V j
-    (restrictionRingIso (SmallEtale.topology B W hW Z₁.obj) (SmallEtale.topology B S hS Y₁.obj)
+    (restrictionRingIso (SmallEtale.topology B W hW Z₁.1) (SmallEtale.topology B S hS Y₁.1)
       (smallerBaseSmallEtaleEquivalenceOfIso B h ε₁).functor (structureRingSheaf B S hS Y₁)).inv
     ((structureSharpSet B W hW f).hom.app (op V) x)).symm
-  change _ = (directImageChartProjection B W hW f V j).app (structureSetSheaf B W hW Z₁)
+  show _ = (directImageChartProjection B W hW f V j).app (structureSetSheaf B W hW Z₁)
     ((structureSharpSet B W hW f).hom.app (op V) x)
   refine Eq.trans ?_ (directImageChartProjection_structureSharpSet B W hW f V j x).symm
-  change (CategoryTheory.forget CommRingCat.{u}).map
+  show (CategoryTheory.forget CommRingCat.{u}).map
       (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
         (chartBaseChangeMap B S hS g ((smallerBaseSmallEtaleEquivalenceOfIso B h ε₂).functor.obj V)
           (smallerBaseChartIndex B h ε₁ ε₂ hfg V j))).op) x =

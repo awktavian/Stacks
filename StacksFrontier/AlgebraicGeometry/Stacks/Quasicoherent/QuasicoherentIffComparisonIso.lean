@@ -86,7 +86,7 @@ variable (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The index type of the cover of a scheme `S` by affine opens mapping, under a morphism
 `g : S ⟶ T`, into affine opens of `T`. -/
 abbrev AffineOpensOver {T : Scheme.{u}} (g : S ⟶ T) : Type (u + 1) :=
-  ULift.{u + 1} (Σ V : S.affineOpens, {U : T.affineOpens // V.val ≤ g ⁻¹ᵁ U.val})
+  ULift.{u + 1} (Σ V : S.affineOpens, {U : T.affineOpens // V.1 ≤ g ⁻¹ᵁ U.1})
 
 /-- **The affine opens of `S` mapping into affine opens of `T` cover the final object of the
 small étale site of `S`.** They are open immersions and jointly surjective, every point of `S`
@@ -94,15 +94,15 @@ having an affine open neighbourhood inside the preimage of an affine open neighb
 image. -/
 theorem coversTop_openSubObj_affineOpensOver {T : Scheme.{u}} (g : S ⟶ T) :
     (topology B S hS).CoversTop
-      (fun i : AffineOpensOver S g => openSubObj B S hS (final B S hS) i.down.1.val) := by
+      (fun i : AffineOpensOver S g => openSubObj B S hS (final B S hS) i.down.1.1) := by
   let D : PreZeroHypercover.{u + 1} (final B S hS) :=
     { I₀ := AffineOpensOver S g
-      X := fun i => openSubObj B S hS (final B S hS) i.down.1.val
-      f := fun i => openSubHom B S hS (final B S hS) i.down.1.val }
+      X := fun i => openSubObj B S hS (final B S hS) i.down.1.1
+      f := fun i => openSubHom B S hS (final B S hS) i.down.1.1 }
   have hD : D.sieve₀ ∈ topology B S hS (final B S hS) := by
     refine Precoverage.generate_mem_toGrothendieck
       (presieve₀_mem_precoverage_of_isOpenImmersion B S hS D (fun x => ?_)
-        (fun i => inferInstanceAs (IsOpenImmersion (i.down.1.val.ι))))
+        (fun i => inferInstanceAs (IsOpenImmersion (i.down.1.1.ι))))
     obtain ⟨U, hU, hxU, -⟩ := exists_isAffineOpen_mem_and_subset
       (X := T) (x := g.base x) (U := (⊤ : T.Opens)) trivial
     obtain ⟨V, hV, hxV, hVU⟩ := exists_isAffineOpen_mem_and_subset
@@ -216,28 +216,28 @@ theorem isLocallyQuasicoherent_of_isCartesianOnAffineObjects
 over the scheme below `x` is, up to the identification `AlgebraicGeometry.Stack.etaleIndexIso`,
 the structure morphism of `T`. -/
 theorem toScheme_map_smallEtaleLiftHom (x : 𝒳)
-    (T : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)) :
+    (T : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)) :
     (BigFppfOver.toScheme B S hS).map (p.map (smallEtaleLiftHom B E h S hS p hp x T)) =
       (etaleIndexIso B E h S hS p hp x T).hom ≫ E.inclusion.map T.obj.hom := by
   let := isEquivalence_overPost B S hS p hp x
   have hw := Over.w
     ((Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).asEquivalence.counitIso.hom.app
-      ((smallEtaleInclusion B E h (p.obj x).left.obj (contains_base B E h S hS p x)).obj T))
+      ((smallEtaleInclusion B E h (p.obj x).left.1 (contains_base B E h S hS p x)).obj T))
   exact (congrArg B.inclusion.map hw).symm.trans (B.inclusion.map_comp _ _)
 
 /-- The canonical arrow from the lift of a small étale object lies over an étale morphism of
 schemes. -/
 theorem etale_smallEtaleLiftHom (x : 𝒳)
-    (T : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)) :
+    (T : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)) :
     Etale (B.inclusion.map (p.map (smallEtaleLiftHom B E h S hS p hp x T)).left) := by
   have hT : Etale (E.inclusion.map T.obj.hom) := T.property
-  change Etale ((BigFppfOver.toScheme B S hS).map (p.map (smallEtaleLiftHom B E h S hS p hp x T)))
+  show Etale ((BigFppfOver.toScheme B S hS).map (p.map (smallEtaleLiftHom B E h S hS p hp x T)))
   rw [toScheme_map_smallEtaleLiftHom]
   infer_instance
 
 /-- A small étale object maps to the chart of the canonical arrow from its lift. -/
 noncomputable def toEtaleChartSmallEtaleLiftHom (x : 𝒳)
-    (T : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)) :
+    (T : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)) :
     T ⟶ etaleChart B E h S hS p (smallEtaleLiftHom B E h S hS p hp x T)
       (etale_smallEtaleLiftHom B E h S hS p hp x T) :=
   ObjectProperty.homMk (Over.homMk (ObjectProperty.homMk (etaleIndexIso B E h S hS p hp x T).inv)
@@ -254,15 +254,15 @@ isomorphism.** By the composition law of Stacks 075D (1), if `c_ψ` is an isomor
 theorem isIso_sheafifiedPullbackComparison_map_iff {x z z' : 𝒳} (ψ : z' ⟶ z) (φ : z ⟶ x)
     (F : PresheafOfModules.{u} (ringStructureSheafCore B S hS p hp (etaleTopology B)
       (etaleTopology_le_topology B)).obj)
-    (hMx : Presheaf.IsSheaf (SmallEtale.topology E (p.obj x).left.obj
+    (hMx : Presheaf.IsSheaf (SmallEtale.topology E (p.obj x).left.1
         (contains_base B E h S hS p x))
       (restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
         (etaleTopology_le_topology B) F).presheaf)
-    (hMz : Presheaf.IsSheaf (SmallEtale.topology E (p.obj z).left.obj
+    (hMz : Presheaf.IsSheaf (SmallEtale.topology E (p.obj z).left.1
         (contains_base B E h S hS p z))
       (restrictModuleToSmallEtale B E h S hS p hp z (etaleTopology B)
         (etaleTopology_le_topology B) F).presheaf)
-    (hMz' : Presheaf.IsSheaf (SmallEtale.topology E (p.obj z').left.obj
+    (hMz' : Presheaf.IsSheaf (SmallEtale.topology E (p.obj z').left.1
         (contains_base B E h S hS p z'))
       (restrictModuleToSmallEtale B E h S hS p hp z' (etaleTopology B)
         (etaleTopology_le_topology B) F).presheaf)
@@ -288,27 +288,27 @@ theorem isIso_sheafifiedPullbackComparison_map_iff {x z z' : 𝒳} (ψ : z' ⟶ 
 the lift of `V` with `φ` factors through the canonical arrow from the lift of `U'`, which lies
 over an étale morphism, by an arrow between objects lying over affine schemes. -/
 theorem exists_comp_eq_smallEtaleLiftHom_comp {x z : 𝒳} (φ : z ⟶ x)
-    (i : SmallEtale.AffineOpensOver (p.obj z).left.obj (B.inclusion.map (p.map φ).left)) :
+    (i : SmallEtale.AffineOpensOver (p.obj z).left.1 (B.inclusion.map (p.map φ).left)) :
     ∃ (w' : 𝒳) (φi : smallEtaleLiftObject B E h S hS p hp z
-        (SmallEtale.openSubObj E _ _ (SmallEtale.final E _ _) i.down.1.val) ⟶ w') (κ : w' ⟶ x),
+        (SmallEtale.openSubObj E _ _ (SmallEtale.final E _ _) i.down.1.1) ⟶ w') (κ : w' ⟶ x),
       φi ≫ κ = smallEtaleLiftHom B E h S hS p hp z
-          (SmallEtale.openSubObj E _ _ (SmallEtale.final E _ _) i.down.1.val) ≫ φ ∧
+          (SmallEtale.openSubObj E _ _ (SmallEtale.final E _ _) i.down.1.1) ≫ φ ∧
         Etale (B.inclusion.map (p.map κ).left) ∧
-        AlgebraicGeometry.IsAffine (p.obj w').left.obj ∧
+        AlgebraicGeometry.IsAffine (p.obj w').left.1 ∧
         AlgebraicGeometry.IsAffine (p.obj (smallEtaleLiftObject B E h S hS p hp z
-          (SmallEtale.openSubObj E _ _ (SmallEtale.final E _ _) i.down.1.val))).left.obj := by
+          (SmallEtale.openSubObj E _ _ (SmallEtale.final E _ _) i.down.1.1))).left.1 := by
   obtain ⟨⟨⟨V, hV⟩, ⟨U', hU'⟩, hVU⟩⟩ := i
   let g := B.inclusion.map (p.map φ).left
   let f := smallEtaleBaseMorphism B E h S hS p φ
-  let X := SmallEtale.openSubObj E _ _ (SmallEtale.final E (p.obj z).left.obj
+  let X := SmallEtale.openSubObj E _ _ (SmallEtale.final E (p.obj z).left.1
     (contains_base B E h S hS p z)) V
-  let W'' := SmallEtale.openSubObj E _ _ (SmallEtale.final E (p.obj x).left.obj
+  let W'' := SmallEtale.openSubObj E _ _ (SmallEtale.final E (p.obj x).left.1
     (contains_base B E h S hS p x)) U'
   obtain ⟨φ', hφ', -⟩ := exists_restrictionComparisonLift B E h S hS p hp φ W''
   let k : X.obj.left ⟶ W''.obj.left := ObjectProperty.homMk (g.resLE U' V hVU)
   have hk : k ≫ W''.obj.hom = X.obj.hom ≫ f := by
     apply ObjectProperty.hom_ext
-    change g.resLE U' V hVU ≫ U'.ι ≫ 𝟙 _ = (V.ι ≫ 𝟙 _) ≫ g
+    show g.resLE U' V hVU ≫ U'.ι ≫ 𝟙 _ = (V.ι ≫ 𝟙 _) ≫ g
     rw [Category.comp_id, Category.comp_id, Scheme.Hom.resLE_comp_ι]
   let j := smallEtaleBaseChangeLift E f W'' X k hk
   refine ⟨smallEtaleLiftObject B E h S hS p hp x W'',
@@ -318,7 +318,7 @@ theorem exists_comp_eq_smallEtaleLiftHom_comp {x z : 𝒳} (φ : z ⟶ x)
     rw [Category.assoc, hφ', ← Category.assoc]
     congr 1
     exact Over.w ((Over.post (X := z) (p ⋙ Over.forget (B.obj hS))).inv.map
-      ((smallEtaleInclusion B E h (p.obj z).left.obj (contains_base B E h S hS p z)).map j))
+      ((smallEtaleInclusion B E h (p.obj z).left.1 (contains_base B E h S hS p z)).map j))
   · have : AlgebraicGeometry.IsAffine (U' : Scheme.{u}) := hU'
     exact isAffine_etaleIndex_obj B E h S hS p hp x W'' (inferInstanceAs
       (AlgebraicGeometry.IsAffine (U' : Scheme.{u})))
@@ -340,10 +340,10 @@ theorem isIso_sheafifiedRestrictComparison_of_isCartesianOnAffineObjects
     (hlqc : IsLocallyQuasicoherent B E h S hS p hp F)
     (hc : IsCartesianOnAffineObjects B S hS p hp F) {x z : 𝒳} (φ : z ⟶ x) :
     IsIso (sheafifiedRestrictComparison B E h S hS p hp F φ (hlqc.2 z).1) := by
-  let I := SmallEtale.AffineOpensOver (p.obj z).left.obj (B.inclusion.map (p.map φ).left)
-  let X : I → SmallEtale E (p.obj z).left.obj (contains_base B E h S hS p z) := fun i =>
-    SmallEtale.openSubObj E _ _ (SmallEtale.final E (p.obj z).left.obj
-      (contains_base B E h S hS p z)) i.down.1.val
+  let I := SmallEtale.AffineOpensOver (p.obj z).left.1 (B.inclusion.map (p.map φ).left)
+  let X : I → SmallEtale E (p.obj z).left.1 (contains_base B E h S hS p z) := fun i =>
+    SmallEtale.openSubObj E _ _ (SmallEtale.final E (p.obj z).left.1
+      (contains_base B E h S hS p z)) i.down.1.1
   refine isIso_of_isIso_sheafifiedPullbackComparison_map_of_coversTop B E h S hS p hp
     (sheafifiedRestrictComparison B E h S hS p hp F φ (hlqc.2 z).1) X
     (SmallEtale.coversTop_openSubObj_affineOpensOver E _ _ (B.inclusion.map (p.map φ).left))
@@ -379,8 +379,8 @@ theorem isCartesianOnAffineObjects_of_isIso_sheafifiedRestrictComparison
       IsIso (sheafifiedRestrictComparison B E h S hS p hp F φ (hlqc.2 x).1)) :
     IsCartesianOnAffineObjects B S hS p hp F := by
   intro y y' f
-  have : AlgebraicGeometry.IsAffine (p.obj y.obj).left.obj := y.property
-  have : AlgebraicGeometry.IsAffine (p.obj y'.obj).left.obj := y'.property
+  have : AlgebraicGeometry.IsAffine (p.obj y.obj).left.1 := y.property
+  have : AlgebraicGeometry.IsAffine (p.obj y'.obj).left.1 := y'.property
   exact (isIso_sheafifiedRestrictComparison_iff_bijective_restrictionBaseChange B E h S hS p hp
     f.hom F (hlqc.2 y'.obj).1 (hlqc.2 y.obj).1 (hlqc.2 y'.obj).2 (hlqc.2 y.obj).2).1
       (hiso f.hom)

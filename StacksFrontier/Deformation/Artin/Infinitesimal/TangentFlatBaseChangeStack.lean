@@ -184,14 +184,14 @@ theorem isTangentBaseChangeIso_of_chartTensorCover [Module.Flat A C]
       ((tensorAlgHom X X.obj hXX).hom.hom.comp w) :=
     chart_app_comp _ hε
   let F₁ := chartTangentData (a := a) (ι := ι) (w := w)
-    (fun M _ _ h₁ _ ↦ rel_iff_of_chart hb hsV htV hε M h₁) ha hι
+    (fun M _ _ h₁ h₂ ↦ rel_iff_of_chart hb hsV htV hε M h₁ h₂) ha hι
   let F₂ := chartTangentData (a := a) (ι := ι) (w := ((tensorAlgHom X X.obj hXX).hom.hom.comp w))
-    (fun M _ _ h₁ _ ↦ rel_iff_of_chart hb hsV htV hv₂ M h₁) ha hι
+    (fun M _ _ h₁ h₂ ↦ rel_iff_of_chart hb hsV htV hv₂ M h₁ h₂) ha hι
   let G₁ := chartTangentData (a := a) (ι := ι) (w := (tensorAlgHom X C hXC).hom.hom.comp w)
-    (fun M _ _ h₁ _ ↦ rel_iff_of_chart hb hsV htV (chart_app_comp _ hε) M h₁) ha hι
+    (fun M _ _ h₁ h₂ ↦ rel_iff_of_chart hb hsV htV (chart_app_comp _ hε) M h₁ h₂) ha hι
   let G₂ := chartTangentData (a := a) (ι := ι) (w := (tensorAlgHom (tensorAlg X X.obj hXX) C
       hXXC).hom.hom.comp ((tensorAlgHom X X.obj hXX).hom.hom.comp w))
-    (fun M _ _ h₁ _ ↦ rel_iff_of_chart hb hsV htV (chart_app_comp _ hv₂) M h₁) ha hι
+    (fun M _ _ h₁ h₂ ↦ rel_iff_of_chart hb hsV htV (chart_app_comp _ hv₂) M h₁ h₂) ha hι
   have h₁ := isTangentBaseChangeIso_chart_tensor e he hb hsV htV
     hAX C hXC M (toSOf_comp (tensorAlgHom X C hXC))
     (trans_isHomLift a ι (tensorAlgHom X C hXC) w) hε ha hι F₁ G₁
@@ -382,6 +382,7 @@ theorem exists_isHomLift_tensorMap (g : X ⟶ (tensorAlg X X.obj hXX)) (g' : (te
 /-- **The two arrows `y₂ ⇉ y₁` agree after `y₁ ⟶ y`**, since they do after `y ⟶ x`, which is
 strongly cartesian. -/
 theorem comp_tensorIncludeRight_eq_of_tensorAlgMap {x y : 𝒳.val.obj}
+    {hf₀₁ : Spec.map (CommRingCat.ofHom (algebraMap A X.obj)) ≫ toS = toSOf X}
     {φ₀₁ : ξ a ι w ⟶ x} {α β : ξ a ι ((tensorAlgHom X X.obj hXX).hom.hom.comp w) ⟶ ξ a ι w}
     (hγ : α ≫ φ₀₁ = β ≫ φ₀₁)
     {hf : Spec.map (CommRingCat.ofHom (algebraMap A C)) ≫ toS = toSC} {φ : y ⟶ x}
@@ -521,7 +522,7 @@ theorem isTangentBaseChangeIso_of_isAlgebraicStack {A C : Type u} [CommRing A] [
   obtain ⟨β', hβ', hsqb⟩ := exists_isHomLift_tensorMap hXX hXC hXXC
     (tensorAlgHomRight fromRingOf hAX hXX) (tensorAlgMapRight fromRingOf hAX hXX hXC hXXC)
     (tensorAlgMapRight_tmul fromRingOf hAX hXX hXC hXXC) hβ
-  have hγ' := comp_tensorIncludeRight_eq_of_tensorAlgMap hXX hXC hXXC hγ hφ
+  have hγ' := comp_tensorIncludeRight_eq_of_tensorAlgMap hXX hXC hXXC (hf₀₁ := hf₀₁) hγ hφ
     hφ₀₁'' hsq₀₁ _ _
     (tensorAlgMapLeft_comp_includeRight fromRingOf hAX hXX hXC hXXC) hα' hβ' hsqa hsqb
   exact isTangentBaseChangeIso_of_chartTensorCover (hfa := toSOf_comp (tensorAlgHom X X.obj hXX))
@@ -565,13 +566,13 @@ theorem exists_rep_tangentPullbackHom {A C : Type u} [CommRing A] [CommRing C] (
       Quotient.mk _ a = F.liftEquiv M t ∧
       Quotient.mk _ c =
         G.liftEquiv N (tangentPullbackHom f' hf 𝒳.isFiberedInGroupoids φ hφ F G ψ t) ∧
-      ∃ ρ : c.val.right ⟶ a.val.right,
+      ∃ ρ : c.1.right ⟶ a.1.right,
         𝒳.val.p.IsStronglyCartesian (tangentPullbackBase f' hf ψ) ρ ∧
-          c.val.hom ≫ ρ = φ ≫ a.val.hom := by
+          c.1.hom ≫ ρ = φ ≫ a.1.hom := by
   obtain ⟨u, hu⟩ := Quotient.exists_rep (F.liftEquiv M t)
   exact ⟨u, _, hu, (liftEquiv_tangentPullbackFun_of_rep f' hf 𝒳.isFiberedInGroupoids φ hφ F G ψ t
     u hu).symm, (underFiberPullback 𝒳.val.p 𝒳.isFiberedInGroupoids
-    (tangentPullbackBase f' hf ψ) (tangentPullbackBase_square f' hf ψ) φ hφ (hy := hy) u).property⟩
+    (tangentPullbackBase f' hf ψ) (tangentPullbackBase_square f' hf ψ) φ hφ (hy := hy) u).2⟩
 
 /-- **Stacks 0DNT: tangent modules of an algebraic stack commute with flat base change.** Let `𝒳`
 be an algebraic stack over `S` with `𝒳 → S` locally of finite presentation, `A → C` a flat
@@ -613,8 +614,8 @@ theorem exists_tangentFlatBaseChange
             (Under.mk (eqToHom hy ≫ squareZeroArrow C B S hS toS' hC N))),
           Quotient.mk _ a = Tx.liftEquiv M t ∧
           Quotient.mk _ c = Ty.liftEquiv N (e ((1 : C) ⊗ₜ[A] t)) ∧
-          ∃ φ : c.val.right ⟶ a.val.right,
-            𝒳.val.p.IsStronglyCartesian g φ ∧ c.val.hom ≫ φ = β ≫ a.val.hom) := by
+          ∃ φ : c.1.right ⟶ a.1.right,
+            𝒳.val.p.IsStronglyCartesian g φ ∧ c.1.hom ≫ φ = β ≫ a.1.hom) := by
   intro N
   have hfC : Spec.map (CommRingCat.ofHom (algebraMap A C)) ≫ toS = toS' := by
     rw [← hb]

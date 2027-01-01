@@ -76,14 +76,14 @@ theorem exists_rightTranslate_mem_of_snd_eq (g : T ⟶ G) {U : G.left.Opens}
   have hsa : (snd G T).left a = t := ha₂
   let b := (rightShear g).inv.left a
   have hb : (rightShear g).hom.left b = a := by
-    change ((rightShear g).inv ≫ (rightShear g).hom).left a = a
+    show ((rightShear g).inv ≫ (rightShear g).hom).left a = a
     rw [Iso.inv_hom_id]
     rfl
   refine ⟨b, ?_, ?_⟩
-  · change (rightTranslate g).left b ∈ U
+  · show (rightTranslate g).left b ∈ U
     rw [← rightShear_hom_fst, Over.comp_left, Scheme.Hom.comp_apply, hb, hfa]
     exact hu
-  · change ((rightShear g).inv ≫ snd G T).left a = t
+  · show ((rightShear g).inv ≫ snd G T).left a = t
     rw [rightShear_inv_snd, hsa]
 
 omit [GrpObj G] in
@@ -124,10 +124,10 @@ theorem RightStabilises.inv {h : T ⟶ G} {U : G.left.Opens} {f : Γ(G.left, U)}
       (rightShear h⁻¹).hom.left ⁻¹ᵁ rightStabilizerLocus h U := by
     intro x hx
     refine ⟨?_, ?_⟩
-    · change ((rightShear h⁻¹).hom.left ≫ (fst G T).left) x ∈ U
+    · show ((rightShear h⁻¹).hom.left ≫ (fst G T).left) x ∈ U
       rw [hfst]
       exact hx.2
-    · change ((rightShear h⁻¹).hom.left ≫ (rightTranslate h).left) x ∈ U
+    · show ((rightShear h⁻¹).hom.left ≫ (rightTranslate h).left) x ∈ U
       rw [hρ]
       exact hx.1
   exact (Scheme.Hom.appLE_eq_appLE_of_comp _ hfst hρ _ _ e
@@ -164,10 +164,10 @@ theorem RightStabilises.mul [GeometricallyIrreducible G.hom]
   have e : L' ≤ (rightShear h).hom.left ⁻¹ᵁ rightStabilizerLocus h' U := by
     intro x hx
     refine ⟨?_, ?_⟩
-    · change ((rightShear h).hom.left ≫ (fst G T).left) x ∈ U
+    · show ((rightShear h).hom.left ≫ (fst G T).left) x ∈ U
       rw [hfst]
       exact hL'ρ hx
-    · change ((rightShear h).hom.left ≫ (rightTranslate h').left) x ∈ U
+    · show ((rightShear h).hom.left ≫ (rightTranslate h').left) x ∈ U
       rw [hρ]
       exact hL'ρ' hx
   have e₂ : (rightTranslate h).left.appLE U L' hL'ρ f =
@@ -177,8 +177,7 @@ theorem RightStabilises.mul [GeometricallyIrreducible G.hom]
   have hfib : ∀ t : T.left, ∃ a ∈ L', (snd G T).left a = t := by
     intro t
     obtain ⟨a, ha⟩ := (surjective_rightStabilizerLocus (h * h') hne).surj t
-    exact exists_mem_inf_of_snd_eq t ⟨_, a.property,
-        ha⟩ (exists_rightTranslate_mem_of_snd_eq h hne t)
+    exact exists_mem_inf_of_snd_eq t ⟨_, a.2, ha⟩ (exists_rightTranslate_mem_of_snd_eq h hne t)
   refine injective_res_of_forall_exists_mem hU hC hL'L (rightStabilizerLocus_le_fst _ U) hfib ?_
   simp only [← CommRingCat.comp_apply, Scheme.Hom.appLE_map]
   exact e₁.trans e₂
@@ -216,11 +215,11 @@ theorem exists_closedSubgroupScheme_of_rightStabilises (G : Grp (Over (Spec (.of
   let Z : Over (Spec (.of k)) := Over.mk (K.subschemeι ≫ G.X.hom)
   let j : Z ⟶ G.X := Over.homMk K.subschemeι rfl
   have : IsClosedImmersion j.left := by
-    change IsClosedImmersion K.subschemeι
+    show IsClosedImmersion K.subschemeι
     infer_instance
   have hj : ∀ i, RightStabilises j U (f i) := by
     refine (hK Z j).mpr ?_
-    change K ≤ K.subschemeι.ker
+    show K ≤ K.subschemeι.ker
     rw [Scheme.IdealSheafData.ker_subschemeι]
   have hlift : ∀ {Y : Over (Spec (.of k))} (g : Y ⟶ G.X), (∀ i, RightStabilises g U (f i)) →
       ∃ g' : Y ⟶ Z, g' ≫ j = g := by
@@ -229,7 +228,7 @@ theorem exists_closedSubgroupScheme_of_rightStabilises (G : Grp (Over (Spec (.of
       rw [Scheme.IdealSheafData.ker_subschemeι]
       exact (hK Y g).mp hg
     refine ⟨Over.homMk (IsClosedImmersion.lift K.subschemeι g.left hle) ?_, ?_⟩
-    · change IsClosedImmersion.lift K.subschemeι g.left hle ≫ K.subschemeι ≫ G.X.hom = Y.hom
+    · show IsClosedImmersion.lift K.subschemeι g.left hle ≫ K.subschemeι ≫ G.X.hom = Y.hom
       rw [IsClosedImmersion.lift_fac_assoc]
       exact Over.w g
     · exact Over.OverMorphism.ext (IsClosedImmersion.lift_fac _ _ _)

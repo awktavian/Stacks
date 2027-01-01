@@ -49,13 +49,13 @@ variable {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S}
 /-- The source of the arrow of a morphism `m : x ⟶ y` is the fibre of `x`. -/
 theorem source_pointwiseArrow {x y : PointwiseFibration G} (m : x ⟶ y) :
     G.source.hom.app (op x.base) (pointwiseArrow G m) = x.fiber :=
-  (G.toGroupoidInFunctors.evaluationArrowEquiv (op x.base) _ _ m.fiber).property.1
+  (G.toGroupoidInFunctors.evaluationArrowEquiv (op x.base) _ _ m.fiber).2.1
 
 /-- The target of the arrow of a morphism `m : x ⟶ y` over `h` is the pullback `h^*` of the
 fibre of `y`. -/
 theorem target_pointwiseArrow {x y : PointwiseFibration G} (m : x ⟶ y) :
     G.target.hom.app (op x.base) (pointwiseArrow G m) = G.objects.obj.map m.base.op y.fiber :=
-  (G.toGroupoidInFunctors.evaluationArrowEquiv (op x.base) _ _ m.fiber).property.2
+  (G.toGroupoidInFunctors.evaluationArrowEquiv (op x.base) _ _ m.fiber).2.2
 
 /-- **A morphism of the pointwise groupoid fibration is determined by its base and its arrow.** -/
 theorem pointwiseArrow_hom_ext {x y : PointwiseFibration G} (m m' : x ⟶ y)
@@ -67,7 +67,7 @@ theorem pointwiseArrow_hom_ext {x y : PointwiseFibration G} (m m' : x ⟶ y)
 theorem fiber_id (x : PointwiseFibration G) :
     Pseudofunctor.CoGrothendieck.Hom.fiber (𝟙 x) = eqToHom (by
       exact (G.objects.obj.map_id_apply (op x.base) x.fiber).symm) := by
-  change ((evaluationGroupoidFunctor G.toGroupoidInFunctors ⋙
+  show ((evaluationGroupoidFunctor G.toGroupoidInFunctors ⋙
     Grpd.forgetToCat).toPseudofunctor'.mapId ⟨op x.base⟩).inv.toNatTrans.app x.fiber = _
   simp only [Cat.Hom.id_toFunctor, Functor.id_obj, Functor.toPseudofunctor'_mapId, Functor.comp_obj,
     Functor.comp_map, eqToIso.inv, Cat.Hom₂.eqToHom_toNatTrans]
@@ -84,11 +84,11 @@ theorem pointwiseArrow_id (x : PointwiseFibration G) :
 `f` and `g`. -/
 theorem evaluationArrow_comp_comp_eqToHom (T : (BigFppfOver C S hS)ᵒᵖ)
     {a b c c' : G.toGroupoidInFunctors.Evaluation T} (f : a ⟶ b) (g : b ⟶ c) (h : c = c') :
-    (G.toGroupoidInFunctors.evaluationArrowEquiv T a c' (f ≫ g ≫ eqToHom h)).val =
-      G.toGroupoidInFunctors.compose T (G.toGroupoidInFunctors.evaluationArrowEquiv T b c g).val
-        (G.toGroupoidInFunctors.evaluationArrowEquiv T a b f).val
-        ((G.toGroupoidInFunctors.evaluationArrowEquiv T b c g).property.1.trans
-          (G.toGroupoidInFunctors.evaluationArrowEquiv T a b f).property.2.symm) := by
+    (G.toGroupoidInFunctors.evaluationArrowEquiv T a c' (f ≫ g ≫ eqToHom h)).1 =
+      G.toGroupoidInFunctors.compose T (G.toGroupoidInFunctors.evaluationArrowEquiv T b c g).1
+        (G.toGroupoidInFunctors.evaluationArrowEquiv T a b f).1
+        ((G.toGroupoidInFunctors.evaluationArrowEquiv T b c g).2.1.trans
+          (G.toGroupoidInFunctors.evaluationArrowEquiv T a b f).2.2.symm) := by
   subst h
   simp only [eqToHom_refl, Category.comp_id]
   exact Deformation.GroupoidInFunctors.evaluationArrowEquiv_comp _ _ _ _
@@ -101,7 +101,7 @@ theorem fiber_comp {x y z : PointwiseFibration G} (m : x ⟶ y) (m' : y ⟶ z) :
           change G.objects.obj.map m.base.op (G.objects.obj.map m'.base.op z.fiber) =
             G.objects.obj.map (m.base ≫ m'.base).op z.fiber
           rw [op_comp]; exact (Functor.map_comp_apply _ _ _ _).symm) := by
-  change m.fiber ≫ _ ≫ ((evaluationGroupoidFunctor G.toGroupoidInFunctors ⋙
+  show m.fiber ≫ _ ≫ ((evaluationGroupoidFunctor G.toGroupoidInFunctors ⋙
     Grpd.forgetToCat).toPseudofunctor'.mapComp m'.base.op.toLoc
       m.base.op.toLoc).inv.toNatTrans.app z.fiber = _
   simp only [Cat.Hom.comp_toFunctor, Functor.comp_obj, Functor.toPseudofunctor'_mapComp,
@@ -207,13 +207,13 @@ theorem compose_identity_left (T : (BigFppfOver C S hS)ᵒᵖ) (r : G.arrows.obj
   let g := (G.toGroupoidInFunctors.evaluationArrowEquiv T _ _).symm
     (⟨r, rfl, rfl⟩ : { a : G.arrows.obj.obj T // G.source.hom.app T a = G.source.hom.app T r ∧
       G.target.hom.app T a = G.target.hom.app T r })
-  have hg : (G.toGroupoidInFunctors.evaluationArrowEquiv T _ _ g).val = r :=
+  have hg : (G.toGroupoidInFunctors.evaluationArrowEquiv T _ _ g).1 = r :=
     congrArg Subtype.val (Equiv.apply_symm_apply _ _)
   have hc := Deformation.GroupoidInFunctors.evaluationArrowEquiv_comp G.toGroupoidInFunctors T g
     (𝟙 _)
-  rw [show (G.toGroupoidInFunctors.evaluationArrowEquiv T _ _ (g ≫ 𝟙 _)).val =
-    (G.toGroupoidInFunctors.evaluationArrowEquiv T _ _ g).val from
-      congrArg (fun k => (G.toGroupoidInFunctors.evaluationArrowEquiv T _ _ k).val)
+  rw [show (G.toGroupoidInFunctors.evaluationArrowEquiv T _ _ (g ≫ 𝟙 _)).1 =
+    (G.toGroupoidInFunctors.evaluationArrowEquiv T _ _ g).1 from
+      congrArg (fun k => (G.toGroupoidInFunctors.evaluationArrowEquiv T _ _ k).1)
         (Category.comp_id g)] at hc
   refine Eq.trans ?_ (hc.symm.trans hg)
   exact congrArg (G.toGroupoidInFunctors.comp.app T) (Subtype.ext (Prod.ext rfl hg.symm))
@@ -232,7 +232,7 @@ theorem vertHom_comp_objHom {x y : PointwiseFibration G} (m : x ⟶ y) :
       G.toGroupoidInFunctors.identity (op x.base) (G.objects.obj.map m.base.op y.fiber) :=
     (G.arrows.obj.map_id_apply _ _).trans (pointwiseArrow_pointwiseObjectInclusion_map G _)
   refine (compose_congr' G _ _
-    ((G.toGroupoidInFunctors.evaluationArrowEquiv (op x.base) _ _ (𝟙 _)).property.1.trans
+    ((G.toGroupoidInFunctors.evaluationArrowEquiv (op x.base) _ _ (𝟙 _)).2.1.trans
       (target_pointwiseArrow G m).symm) h1 (pointwiseArrow_vertHom G _ _ _ _)).trans ?_
   exact compose_identity_left G _ _ (target_pointwiseArrow G m) _
 
@@ -288,7 +288,7 @@ theorem vertHom_identity (T : BigFppfOver C S hS) {a b : G.objects.obj.obj (op T
   refine (pointwiseArrow_vertHom G _ _ _ _).trans ?_
   refine Eq.trans ?_ (pointwiseArrow_id G _).symm
   obtain rfl : x = a := ((G.toGroupoidInFunctors.evaluationArrowEquiv (op T) x x
-    (𝟙 (show G.toGroupoidInFunctors.Evaluation (op T) from x))).property.1).symm.trans hs
+    (𝟙 (show G.toGroupoidInFunctors.Evaluation (op T) from x))).2.1).symm.trans hs
   rfl
 
 /-- Composing with a unit arrow on the right does nothing. -/
@@ -301,13 +301,13 @@ theorem compose_identity_right (T : (BigFppfOver C S hS)ᵒᵖ) (r : G.arrows.ob
   let g := (G.toGroupoidInFunctors.evaluationArrowEquiv T _ _).symm
     (⟨r, rfl, rfl⟩ : { a : G.arrows.obj.obj T // G.source.hom.app T a = G.source.hom.app T r ∧
       G.target.hom.app T a = G.target.hom.app T r })
-  have hg : (G.toGroupoidInFunctors.evaluationArrowEquiv T _ _ g).val = r :=
+  have hg : (G.toGroupoidInFunctors.evaluationArrowEquiv T _ _ g).1 = r :=
     congrArg Subtype.val (Equiv.apply_symm_apply _ _)
   have hc := Deformation.GroupoidInFunctors.evaluationArrowEquiv_comp G.toGroupoidInFunctors T
     (𝟙 _) g
-  rw [show (G.toGroupoidInFunctors.evaluationArrowEquiv T _ _ (𝟙 _ ≫ g)).val =
-    (G.toGroupoidInFunctors.evaluationArrowEquiv T _ _ g).val from
-      congrArg (fun k => (G.toGroupoidInFunctors.evaluationArrowEquiv T _ _ k).val)
+  rw [show (G.toGroupoidInFunctors.evaluationArrowEquiv T _ _ (𝟙 _ ≫ g)).1 =
+    (G.toGroupoidInFunctors.evaluationArrowEquiv T _ _ g).1 from
+      congrArg (fun k => (G.toGroupoidInFunctors.evaluationArrowEquiv T _ _ k).1)
         (Category.id_comp g)] at hc
   refine Eq.trans ?_ (hc.symm.trans hg)
   exact congrArg (G.toGroupoidInFunctors.comp.app T) (Subtype.ext (Prod.ext hg.symm rfl))

@@ -64,13 +64,6 @@ coefficient sheaf.  The others are untouched.
 * [Stacks Project, Lemma 60.14.2, Tag 07IT](https://stacks.math.columbia.edu/tag/07IT)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-
 @[expose] public section
 
 open CategoryTheory AlgebraicGeometry Opposite Simplicial
@@ -96,7 +89,7 @@ theorem levelMap_abelianSheaf_eq_zero_iff_crysRestrict (n e : ℕ)
       (op (((wholeSpaceSystem S hp).obj (op ⦋n⦌)).obj (e + 1)))) :
     levelMap (wholeSpaceSystem S hp) (abelianSheaf F).obj n e x = 0 ↔
       crysRestrict F (levelDrop hp n e) x.down = 0 :=
-  ⟨fun h ↦ congrArg ULift.down h, fun h ↦ ULift.ext h⟩
+  ⟨fun h ↦ congrArg ULift.down h, fun h ↦ ULift.ext _ _ h⟩
 
 /-- **A section of the underlying abelian sheaf is `m` times a section exactly when its component
 is**, the `ℕ`-action of `...SmallSite.abelianSheaf` being that of the sheaf of modules applied
@@ -106,7 +99,7 @@ theorem exists_nsmul_abelianSheaf_iff (n e m : ℕ)
       (op (((wholeSpaceSystem S hp).obj (op ⦋n⦌)).obj (e + 1)))) :
     (∃ y, x = m • y) ↔ ∃ y, x.down = m • y :=
   ⟨fun ⟨y, hy⟩ ↦ ⟨y.down, congrArg ULift.down hy⟩,
-    fun ⟨y, hy⟩ ↦ ⟨ULift.up y, ULift.ext hy⟩⟩
+    fun ⟨y, hy⟩ ↦ ⟨ULift.up y, ULift.ext _ _ hy⟩⟩
 
 /-- **The kernel clause of the crystal property of [Stacks, Proposition 60.21.3, Tag 07LG], for a
 locally quasi-coherent crystal on `Cris(X/S)`.**

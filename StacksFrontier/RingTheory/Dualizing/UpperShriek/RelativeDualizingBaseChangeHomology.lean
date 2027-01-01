@@ -151,11 +151,11 @@ theorem nonempty_restrictScalars_derivedBaseChange_homComplexR_iso {P A P' T : T
       P A P' T _ _ _ _ _ _ _ _ (algebraMap P A) f (algebraMap A T) (algebraMap P' T)
       ((IsScalarTower.algebraMap_eq P A T).symm.trans (IsScalarTower.algebraMap_eq P P' T))
       DP.functor bcT DP.comparison cmpT DP.isLeftDerived ldT
-  have hcmp : IsIso cmp.2.val :=
+  have hcmp : IsIso cmp.2.1 :=
     @RingTheory.TorIndependence.derivedBaseChangeComparison_isIso_of_torIndependent.{u, u, u,
       u, u} P A P' T _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hTor
       DP.functor bcT DP.comparison cmpT DP.isLeftDerived ldT
-  exact ⟨(asIso (cmp.2.val.app ω)).symm ≪≫ DP.functor.mapIso eG ≪≫
+  exact ⟨(asIso (cmp.2.1.app ω)).symm ≪≫ DP.functor.mapIso eG ≪≫
     (DP.functor.commShiftIso n).app (DerivedCategory.Q.obj Hc) ≪≫
     (shiftFunctor (DerivedCategory (ModuleCat.{u} P')) n).mapIso
       (@asIso _ _ _ _ (DP.comparison.app Hc) (DP.comparison_isIso_of_projective Hc n) ≪≫
@@ -177,7 +177,7 @@ theorem baseChange_toRingHom_comp_map (p : PolynomialPresentation (algebraMap R 
     have hp' : (p.baseChange (R' := R')).toRingHom (MvPolynomial.C (algebraMap R R' s)) =
         algebraMap R R' s ⊗ₜ[R] (1 : A) :=
       RingHom.congr_fun (p.baseChange (R' := R')).commutes (algebraMap R R' s)
-    change (p.baseChange (R' := R')).toRingHom
+    show (p.baseChange (R' := R')).toRingHom
         (MvPolynomial.map (algebraMap R R') (MvPolynomial.C s)) =
       (1 : R') ⊗ₜ[R] p.toRingHom (MvPolynomial.C s)
     rw [MvPolynomial.map_C, hp', hp, ← mul_one (algebraMap R R' s), ← Algebra.smul_def,
@@ -270,7 +270,7 @@ theorem nonempty_restrictScalars_derivedBaseChange_relativeDualizing_iso [IsNoet
   have hmap : f = MvPolynomial.map (algebraMap R R') := MvPolynomial.algebraMap_def
   have : IsScalarTower P P' T := IsScalarTower.of_algebraMap_eq (fun _ ↦ rfl)
   have : IsScalarTower P A T := IsScalarTower.of_algebraMap_eq (fun x ↦ by
-    change p'.toRingHom (f x) = (Algebra.TensorProduct.includeRight :
+    show p'.toRingHom (f x) = (Algebra.TensorProduct.includeRight :
       A →ₐ[R] TensorProduct R R' A) (p.toRingHom x)
     rw [hmap]
     exact RingHom.congr_fun (baseChange_toRingHom_comp_map (R' := R') p) x)

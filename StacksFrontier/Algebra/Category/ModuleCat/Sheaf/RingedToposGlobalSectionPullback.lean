@@ -34,9 +34,6 @@ functions of their total spaces in the proof of Stacks 0D1K.
 * [Stacks Project, Tag 0D1K](https://stacks.math.columbia.edu/tag/0D1K)
 -/
 
-attribute [local instance] AlgebraicGeometry.RingedToposHom.isEquivalence_transferSource_pushforward
-attribute [local instance] AlgebraicGeometry.RingedToposHom.isIso_transferSource_fSharp
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -50,8 +47,8 @@ universe w v₁ u₁ v₂ u₂ v₃ u₃
 
 section Generic
 
-variable {A : RingedSite.{u₁, v₁, w}} {B : RingedSite.{u₂, v₂, w}}
-  {C : RingedSite.{u₃, v₃, w}}
+variable {A : RingedTopos.{v₁, u₁, w}} {B : RingedTopos.{v₂, u₂, w}}
+  {C : RingedTopos.{v₃, u₃, w}}
   [A.J.HasSheafCompose (forget RingCat.{w})] [B.J.HasSheafCompose (forget RingCat.{w})]
   [C.J.HasSheafCompose (forget RingCat.{w})]
   [A.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -59,12 +56,6 @@ variable {A : RingedSite.{u₁, v₁, w}} {B : RingedSite.{u₂, v₂, w}}
   [C.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [A.J.HasSheafCompose (forget CommRingCat.{w})] [B.J.HasSheafCompose (forget CommRingCat.{w})]
   [C.J.HasSheafCompose (forget CommRingCat.{w})]
-
-/-- The inverse image of a morphism of ringed topoi preserves the terminal object. Named here so
-that public statements below find it: there, instance search for it otherwise times out. -/
-instance (priority := high) isIso_terminalComparison_inverseImage
-    (f : RingedToposHom A B) : IsIso (terminalComparison f.toToposHom.inverseImage) :=
-  inferInstance
 
 /-- **The pullback of a global section of the structure sheaf** along a morphism of ringed topoi
 `f`: the inverse image `f⁻¹t` of `t : ⊤ ⟶ O_D` followed by `f^♯ : f⁻¹O_D ⟶ O_C`, on underlying
@@ -129,7 +120,7 @@ theorem globalSectionPullback_comp (g : RingedToposHom B C) (f : RingedToposHom 
         terminalComparison f.toToposHom.inverseImage :=
     terminal.hom_ext _ _
   rw [forgetFSharp_comp, htc, Category.assoc]
-  change (g.toToposHom.adj.comp f.toToposHom.adj).homEquiv _ _ _ = _
+  show (g.toToposHom.adj.comp f.toToposHom.adj).homEquiv _ _ _ = _
   rw [Adjunction.comp_homEquiv_apply, Adjunction.homEquiv_naturality_left,
     homEquiv_terminalComparison_comp_globalSectionPullback, ← Category.assoc,
     Adjunction.homEquiv_naturality_right, homEquiv_terminalComparison_comp_globalSectionPullback,
@@ -137,8 +128,8 @@ theorem globalSectionPullback_comp (g : RingedToposHom B C) (f : RingedToposHom 
 
 /-- The pullback of a global section along `AlgebraicGeometry.RingedToposHom.ofInverseImageMap`
 is its inverse image followed by the prescribed map. -/
-theorem globalSectionPullback_ofInverseImageMap {X : RingedSite.{u₁, v₁, w}}
-    {Y : RingedSite.{u₂, v₂, w}} [X.J.HasSheafCompose (forget RingCat.{w})]
+theorem globalSectionPullback_ofInverseImageMap {X : RingedTopos.{v₁, u₁, w}}
+    {Y : RingedTopos.{v₂, u₂, w}} [X.J.HasSheafCompose (forget RingCat.{w})]
     [Y.J.HasSheafCompose (forget RingCat.{w})]
     [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -152,8 +143,8 @@ theorem globalSectionPullback_ofInverseImageMap {X : RingedSite.{u₁, v₁, w}}
 
 /-- The pullback of a global section along `AlgebraicGeometry.RingedToposHom.ofInverseImageIso`
 is its inverse image followed by the prescribed isomorphism. -/
-theorem globalSectionPullback_ofInverseImageIso {X : RingedSite.{u₁, v₁, w}}
-    {Y : RingedSite.{u₂, v₂, w}} [X.J.HasSheafCompose (forget RingCat.{w})]
+theorem globalSectionPullback_ofInverseImageIso {X : RingedTopos.{v₁, u₁, w}}
+    {Y : RingedTopos.{v₂, u₂, w}} [X.J.HasSheafCompose (forget RingCat.{w})]
     [Y.J.HasSheafCompose (forget RingCat.{w})]
     [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -170,7 +161,7 @@ section Transfer
 
 universe v u
 
-variable {X Y₁ Y₂ T : RingedSite.{u, v, w}}
+variable {X Y₁ Y₂ T : RingedTopos.{v, u, w}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y₁.J.HasSheafCompose (forget RingCat.{w})]
   [Y₂.J.HasSheafCompose (forget RingCat.{w})] [T.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -180,13 +171,13 @@ variable {X Y₁ Y₂ T : RingedSite.{u, v, w}}
   [X.J.HasSheafCompose (forget CommRingCat.{w})] [Y₁.J.HasSheafCompose (forget CommRingCat.{w})]
   [Y₂.J.HasSheafCompose (forget CommRingCat.{w})] [T.J.HasSheafCompose (forget CommRingCat.{w})]
   (g₁ : RingedToposHom X Y₁) (g₂ : RingedToposHom X Y₂)
-  [g₁.toToposHom.pushforward.IsEquivalence]
+  [g₁.toToposHom.pushforward.IsEquivalence] [g₂.toToposHom.pushforward.IsEquivalence]
   (d : (inverseImageCommRingFunctor g₁.toToposHom).obj Y₁.O ≅
     (inverseImageCommRingFunctor g₂.toToposHom).obj Y₂.O)
 
 /-- **Pulling back along an isomorphism and then along its inverse** is pulling back along the
 identity, on the global sections pulled back from a further ringed topos. -/
-theorem globalSectionPullback_inverse_globalSectionPullback {Y : RingedSite.{u, v, w}}
+theorem globalSectionPullback_inverse_globalSectionPullback {Y : RingedTopos.{v, u, w}}
     [Y.J.HasSheafCompose (forget RingCat.{w})]
     [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [Y.J.HasSheafCompose (forget CommRingCat.{w})]

@@ -58,12 +58,12 @@ resulting sign and where every other entry went. -/
 private lemma move_entry_exact (e : AdmissibleSequence R M)
     (j i : Fin (moduleLength R M)) (hji : j.val ≤ i.val)
     (hi : ∀ r, r ∈ IsLocalRing.maximalIdeal R →
-      r • e.val i ∈ initialSpan (R := R) e.val j.val) :
+      r • e.1 i ∈ initialSpan (R := R) e.1 j.val) :
     ∃ f : AdmissibleSequence R M,
-      (∀ k, k.val < j.val → f.val k = e.val k) ∧ f.val j = e.val i ∧
+      (∀ k, k.val < j.val → f.1 k = e.1 k) ∧ f.1 j = e.1 i ∧
         (∀ k, ∀ (_hjk : j.val ≤ k.val) (hki : k.val < i.val),
-          f.val ⟨k.val + 1, (Nat.succ_le_of_lt hki).trans_lt i.isLt⟩ = e.val k) ∧
-        (∀ k, i.val < k.val → f.val k = e.val k) ∧
+          f.1 ⟨k.val + 1, (Nat.succ_le_of_lt hki).trans_lt i.isLt⟩ = e.1 k) ∧
+        (∀ k, i.val < k.val → f.1 k = e.1 k) ∧
         symbol e = ((-1 : IsLocalRing.ResidueField R) ^ (i.val - j.val)) • symbol f := by
   classical
   by_cases h : j = i
@@ -74,19 +74,19 @@ private lemma move_entry_exact (e : AdmissibleSequence R M)
   have hbi : b.val + 1 = i.val := by dsimp [b]; omega
   have hjb : j.val ≤ b.val := by dsimp [b]; omega
   have ha : ∀ r, r ∈ IsLocalRing.maximalIdeal R →
-      r • e.val i ∈ initialSpan (R := R) e.val b.val :=
-    fun r hr ↦ initialSpan_mono e.val hjb (hi r hr)
-  let g : AdmissibleSequence R M := ⟨swapEntries e.val i b, admissible_swap e i b hbi ha⟩
+      r • e.1 i ∈ initialSpan (R := R) e.1 b.val :=
+    fun r hr ↦ initialSpan_mono e.1 hjb (hi r hr)
+  let g : AdmissibleSequence R M := ⟨swapEntries e.1 i b, admissible_swap e i b hbi ha⟩
   have hg (r : R) (hr : r ∈ IsLocalRing.maximalIdeal R) :
-      r • g.val b ∈ initialSpan (R := R) g.val j.val := by
-    rw [show g.val b = e.val i by simp [g, swapEntries]]
+      r • g.1 b ∈ initialSpan (R := R) g.1 j.val := by
+    rw [show g.1 b = e.1 i by simp [g, swapEntries]]
     rw [initialSpan_swap _ _ _ (by constructor <;> omega)]
     exact hi r hr
   obtain ⟨f, hfprev, hfj, hfshift, hfsuffix, hfsym⟩ := move_entry_exact g j b hjb hg
   refine ⟨f, ?_, ?_, ?_, ?_, ?_⟩
   · intro k hk
     rw [hfprev k hk]
-    change swapEntries e.val i b k = e.val k
+    show swapEntries e.1 i b k = e.1 k
     have hki : k ≠ i := Fin.ne_of_val_ne (by omega)
     have hkb : k ≠ b := Fin.ne_of_val_ne (by omega)
     simp [swapEntries, Equiv.swap_apply_of_ne_of_ne hki hkb]
@@ -103,13 +103,13 @@ private lemma move_entry_exact (e : AdmissibleSequence R M)
       simp [g, swapEntries]
     · have hklt : k.val < b.val := by dsimp [b] at *; omega
       rw [hfshift k hjk hklt]
-      change swapEntries e.val i b k = e.val k
+      show swapEntries e.1 i b k = e.1 k
       have hki : k ≠ i := Fin.ne_of_val_ne (by omega)
       have hkb' : k ≠ b := Fin.ne_of_val_ne (by omega)
       simp [swapEntries, Equiv.swap_apply_of_ne_of_ne hki hkb']
   · intro k hki
     rw [hfsuffix k (by omega)]
-    change swapEntries e.val i b k = e.val k
+    show swapEntries e.1 i b k = e.1 k
     have hki' : k ≠ i := Fin.ne_of_val_ne (by omega)
     have hkb' : k ≠ b := Fin.ne_of_val_ne (by omega)
     simp [swapEntries, Equiv.swap_apply_of_ne_of_ne hki' hkb']
@@ -130,7 +130,7 @@ termination_by i.val - j.val
 the determinant is one-dimensional and the symbol generates it. -/
 private lemma symbol_ne_zero_of_span {X : Type vA} [AddCommGroup X] [Module R X]
     (hX : IsFiniteLength R X) (e : AdmissibleSequence R X)
-    (he : Submodule.span R (Set.range e.val) = ⊤) : symbol e ≠ 0 := by
+    (he : Submodule.span R (Set.range e.1) = ⊤) : symbol e ≠ 0 := by
   intro hz
   have hbot : (⊥ : Submodule (IsLocalRing.ResidueField R) (determinant R X)) = ⊤ := by
     simpa [hz] using span_symbol_eq_top hX e he
@@ -242,28 +242,28 @@ private lemma exists_concat_sequence
     (hlen : moduleLength R L = moduleLength R K + moduleLength R Q)
     (ea : AdmissibleSequence R K) (ec : AdmissibleSequence R Q)
     (ha0 : symbol ea ≠ 0) (hc0 : symbol ec ≠ 0)
-    (lift : Fin (moduleLength R Q) → L) (hlift : ∀ j, p (lift j) = ec.val j) :
+    (lift : Fin (moduleLength R Q) → L) (hlift : ∀ j, p (lift j) = ec.1 j) :
     ∃ eb : AdmissibleSequence R L, symbol eb ≠ 0 ∧
       determinantExactSequenceMap i p hi hp hex hK hL hQ
         (symbol ea ⊗ₜ[IsLocalRing.ResidueField R] symbol ec) = symbol eb ∧
       (∀ (j : Fin (moduleLength R K)) (k : Fin (moduleLength R L)),
-        k.val = j.val → eb.val k = i (ea.val j)) ∧
+        k.val = j.val → eb.1 k = i (ea.1 j)) ∧
       (∀ (j : Fin (moduleLength R Q)) (k : Fin (moduleLength R L)),
-        k.val = moduleLength R K + j.val → eb.val k = lift j) ∧
-      ∀ k, eb.val k = Fin.append (fun j ↦ i (ea.val j)) lift (Fin.cast hlen k) := by
+        k.val = moduleLength R K + j.val → eb.1 k = lift j) ∧
+      ∀ k, eb.1 k = Fin.append (fun j ↦ i (ea.1 j)) lift (Fin.cast hlen k) := by
   obtain ⟨_, hadm, heval⟩ :=
     determinantExactSequenceMap_spec i p hi hp hex hK hL hQ ea ec ha0 hc0 lift hlift
   let eb : AdmissibleSequence R L :=
-    ⟨fun k ↦ Fin.append (fun j ↦ i (ea.val j)) lift (Fin.cast hlen k), hadm⟩
-  have hspan : Submodule.span R (Set.range eb.val) = ⊤ := by
-    change Submodule.span R (Set.range ((Fin.append (fun j ↦ i (ea.val j)) lift) ∘ Fin.cast hlen))
+    ⟨fun k ↦ Fin.append (fun j ↦ i (ea.1 j)) lift (Fin.cast hlen k), hadm⟩
+  have hspan : Submodule.span R (Set.range eb.1) = ⊤ := by
+    change Submodule.span R (Set.range ((Fin.append (fun j ↦ i (ea.1 j)) lift) ∘ Fin.cast hlen))
       = ⊤
     rw [span_range_comp_finCast hlen]
-    exact append_spans_of_exact i p hi hp hex ea.val ec.val lift hlift
+    exact append_spans_of_exact i p hi hp hex ea.1 ec.1 lift hlift
       (span_eq_top_of_symbol_ne_zero hK ea ha0) (span_eq_top_of_symbol_ne_zero hQ ec hc0)
   exact ⟨eb, symbol_ne_zero_of_span hL eb hspan, heval,
-    fun j k hk ↦ finAppendCast_at_left hlen (fun j ↦ i (ea.val j)) lift k j hk,
-    fun j k hk ↦ finAppendCast_at_right hlen (fun j ↦ i (ea.val j)) lift k j hk, fun _ ↦ rfl⟩
+    fun j k hk ↦ finAppendCast_at_left hlen (fun j ↦ i (ea.1 j)) lift k j hk,
+    fun j k hk ↦ finAppendCast_at_right hlen (fun j ↦ i (ea.1 j)) lift k j hk, fun _ ↦ rfl⟩
 
 /-- The combinatorial shape of an admissible sequence in the middle of a three-by-three
 diagram: a prefix matching a fixed sequence, then a block coming from `C`, then the tail of
@@ -276,13 +276,13 @@ private structure BlockArrangement
     (base : Fin (a + g) → M) (C : Fin c → M) (G : Fin g → M) (I : Fin s → M)
     (e : AdmissibleSequence R M) : Prop where
   prefixMatches : ∀ (k : Fin (moduleLength R M)) (hk : k.val < a + t),
-    e.val k = base ⟨k.val, by omega⟩
+    e.1 k = base ⟨k.val, by omega⟩
   cBlock : ∀ k : Fin c,
-    e.val ⟨a + t + k.val, by omega⟩ = C k
+    e.1 ⟨a + t + k.val, by omega⟩ = C k
   gTail : ∀ k : Fin (g - t),
-    e.val ⟨a + t + c + k.val, by omega⟩ = G ⟨t + k.val, by omega⟩
+    e.1 ⟨a + t + c + k.val, by omega⟩ = G ⟨t + k.val, by omega⟩
   suffix : ∀ k : Fin s,
-    e.val ⟨a + c + g + k.val, by omega⟩ = I k
+    e.1 ⟨a + c + g + k.val, by omega⟩ = I k
 
 /-- Moving a block of `c` entries past a block of `g` entries of an admissible sequence, one
 adjacent transposition at a time, multiplies the symbol by `(-1) ^ (c * g)`. -/
@@ -306,13 +306,13 @@ private lemma block_swap_aux
   let i : Fin (moduleLength R M) := ⟨a + t + c, by omega⟩
   let gj : Fin g := ⟨t, by omega⟩
   have hpref : ∀ k (hk : k < a + t),
-      e.val ⟨k, by omega⟩ = base ⟨k, by omega⟩ :=
+      e.1 ⟨k, by omega⟩ = base ⟨k, by omega⟩ :=
     fun k hk ↦ ha.prefixMatches ⟨k, by omega⟩ hk
-  have hspan := initialSpan_eq_of_prefix (R := R) (e := e.val) (f := base) (a + t)
+  have hspan := initialSpan_eq_of_prefix (R := R) (e := e.1) (f := base) (a + t)
     (by omega) (by omega) hpref
-  have hnext : e.val i = G gj := by simpa [i, gj] using ha.gTail ⟨0, by omega⟩
+  have hnext : e.1 i = G gj := by simpa [i, gj] using ha.gTail ⟨0, by omega⟩
   have hmove : ∀ r, r ∈ IsLocalRing.maximalIdeal R →
-      r • e.val i ∈ initialSpan (R := R) e.val j.val := by
+      r • e.1 i ∈ initialSpan (R := R) e.1 j.val := by
     intro r hr
     rw [hnext, hspan]
     exact hstrong gj r hr
@@ -326,8 +326,8 @@ private lemma block_swap_aux
       · exact (hprev k hkold).trans (ha.prefixMatches k hkold)
       · have hkEq : k.val = a + t := by omega
         calc
-          e'.val k = e'.val j := congrArg e'.val (Fin.ext (by dsimp [j]; omega))
-          _ = e.val i := hentry
+          e'.1 k = e'.1 j := congrArg e'.1 (Fin.ext (by dsimp [j]; omega))
+          _ = e.1 i := hentry
           _ = G gj := hnext
           _ = base ⟨a + t, by omega⟩ := (hbaseG gj).symm
           _ = base ⟨k.val, by omega⟩ := congrArg base (Fin.ext hkEq.symm)
@@ -335,10 +335,10 @@ private lemma block_swap_aux
       have hklt : k.val < c := k.isLt
       let posC : Fin (moduleLength R M) := ⟨a + t + k.val, by rw [← htotal]; omega⟩
       calc
-        e'.val ⟨a + (t + 1) + k.val, by omega⟩
-            = e'.val ⟨posC.val + 1, by dsimp [posC]; omega⟩ :=
-          congrArg e'.val (Fin.ext (by dsimp [posC]; omega))
-        _ = e.val posC := hshift posC (by dsimp [posC, j]; omega) (by dsimp [i, posC]; omega)
+        e'.1 ⟨a + (t + 1) + k.val, by omega⟩
+            = e'.1 ⟨posC.val + 1, by dsimp [posC]; omega⟩ :=
+          congrArg e'.1 (Fin.ext (by dsimp [posC]; omega))
+        _ = e.1 posC := hshift posC (by dsimp [posC, j]; omega) (by dsimp [i, posC]; omega)
         _ = C k := ha.cBlock k
     · intro k
       have hklt : k.val < g - (t + 1) := k.isLt
@@ -351,8 +351,8 @@ private lemma block_swap_aux
         rw [← htotal]
         omega⟩
       calc
-        e'.val newpos = e'.val pos := congrArg e'.val (Fin.ext (by dsimp [newpos, pos]; omega))
-        _ = e.val pos := hsuffix pos (by dsimp [pos, i]; omega)
+        e'.1 newpos = e'.1 pos := congrArg e'.1 (Fin.ext (by dsimp [newpos, pos]; omega))
+        _ = e.1 pos := hsuffix pos (by dsimp [pos, i]; omega)
         _ = G ⟨t + kold.val, by omega⟩ := ha.gTail kold
         _ = G ⟨(t + 1) + k.val, by omega⟩ := congrArg G (Fin.ext (by dsimp [kold]; omega))
     · exact fun k ↦
@@ -568,15 +568,15 @@ public theorem determinantExactSequenceMap_three_by_three
   have hCspan := span_eq_top_of_symbol_ne_zero hC ec hc0
   have hGspan := span_eq_top_of_symbol_ne_zero hG eg hg0
   have hIspan := span_eq_top_of_symbol_ne_zero hI ei hi0
-  let liftC : Fin (moduleLength R C) → B := fun j ↦ Classical.choose (hBC (ec.val j))
-  have hliftC (j : Fin (moduleLength R C)) : pBC (liftC j) = ec.val j :=
-    Classical.choose_spec (hBC (ec.val j))
-  let liftG : Fin (moduleLength R G) → D := fun j ↦ Classical.choose (hDG (eg.val j))
-  have hliftG (j : Fin (moduleLength R G)) : pDG (liftG j) = eg.val j :=
-    Classical.choose_spec (hDG (eg.val j))
-  let liftI_H : Fin (moduleLength R I) → H := fun j ↦ Classical.choose (hHI (ei.val j))
-  have hliftI_H (j : Fin (moduleLength R I)) : pHI (liftI_H j) = ei.val j :=
-    Classical.choose_spec (hHI (ei.val j))
+  let liftC : Fin (moduleLength R C) → B := fun j ↦ Classical.choose (hBC (ec.1 j))
+  have hliftC (j : Fin (moduleLength R C)) : pBC (liftC j) = ec.1 j :=
+    Classical.choose_spec (hBC (ec.1 j))
+  let liftG : Fin (moduleLength R G) → D := fun j ↦ Classical.choose (hDG (eg.1 j))
+  have hliftG (j : Fin (moduleLength R G)) : pDG (liftG j) = eg.1 j :=
+    Classical.choose_spec (hDG (eg.1 j))
+  let liftI_H : Fin (moduleLength R I) → H := fun j ↦ Classical.choose (hHI (ei.1 j))
+  have hliftI_H (j : Fin (moduleLength R I)) : pHI (liftI_H j) = ei.1 j :=
+    Classical.choose_spec (hHI (ei.1 j))
   let liftI_E : Fin (moduleLength R I) → E := fun j ↦
     Classical.choose (hEH (liftI_H j))
   have hliftI_E (j : Fin (moduleLength R I)) : pEH (liftI_E j) = liftI_H j :=
@@ -585,7 +585,7 @@ public theorem determinantExactSequenceMap_three_by_three
   have hIcomm (j : Fin (moduleLength R I)) :
       pHI (pEH (liftI_E j)) = pFI (pEF (liftI_E j)) :=
     LinearMap.congr_fun commEHIF (liftI_E j)
-  have hLiftIF (j : Fin (moduleLength R I)) : pFI (liftI_F j) = ei.val j := by
+  have hLiftIF (j : Fin (moduleLength R I)) : pFI (liftI_F j) = ei.1 j := by
     rw [← hIcomm, hliftI_E, hliftI_H]
   have hABlen := moduleLength_add_of_exact iAB pBC hAB hBC hexABC hA hB hC
   have hGHlen := moduleLength_add_of_exact iGH pHI hGH hHI hexGHI hG hH hI
@@ -605,13 +605,13 @@ public theorem determinantExactSequenceMap_three_by_three
     Fin.append (fun k ↦ iDE (liftG k)) liftI_E (Fin.cast hGHlen j)
   have hGmap :
       (fun k : Fin (moduleLength R G) ↦ pEH (iDE (liftG k))) =
-        (fun k ↦ iGH (eg.val k)) := by
+        (fun k ↦ iGH (eg.1 k)) := by
     funext k
     have hcomm := congrArg (fun q : D →ₗ[R] H ↦ q (liftG k)) commDGEH
     simpa [LinearMap.comp_apply, hliftG] using hcomm.symm
   have hImap : (fun k : Fin (moduleLength R I) ↦ pEH (liftI_E k)) = liftI_H :=
     funext hliftI_E
-  have hLiftH (j : Fin (moduleLength R H)) : pEH (liftH j) = eh.val j := by
+  have hLiftH (j : Fin (moduleLength R H)) : pEH (liftH j) = eh.1 j := by
     rw [ehform]
     dsimp [liftH]
     rw [linearMap_append_apply, hGmap, hImap]
@@ -621,11 +621,11 @@ public theorem determinantExactSequenceMap_three_by_three
     Fin.append (fun k ↦ iBE (liftC k)) liftI_E (Fin.cast hCFlen j)
   have hCmap :
       (fun k : Fin (moduleLength R C) ↦ pEF (iBE (liftC k))) =
-        (fun k ↦ iCF (ec.val k)) := by
+        (fun k ↦ iCF (ec.1 k)) := by
     funext k
     have hcomm := congrArg (fun q : B →ₗ[R] F ↦ q (liftC k)) commBEFC
     simpa [LinearMap.comp_apply, hliftC] using hcomm
-  have hLiftF (j : Fin (moduleLength R F)) : pEF (liftF_E j) = ef.val j := by
+  have hLiftF (j : Fin (moduleLength R F)) : pEF (liftF_E j) = ef.1 j := by
     rw [efform]
     dsimp [liftF_E]
     rw [linearMap_append_apply, hCmap]
@@ -647,28 +647,28 @@ public theorem determinantExactSequenceMap_three_by_three
     dsimp [aN, gN, eN]
     omega
   let base : Fin (aN + gN) → E := fun j ↦
-    eRight.val ⟨j.val, Nat.lt_of_lt_of_le j.isLt hbaseLen⟩
+    eRight.1 ⟨j.val, Nat.lt_of_lt_of_le j.isLt hbaseLen⟩
   let Cblock : Fin cN → E := fun j ↦
-    eRight.val ⟨aN + gN + j.val, by dsimp [aN, cN, gN, eN]; omega⟩
+    eRight.1 ⟨aN + gN + j.val, by dsimp [aN, cN, gN, eN]; omega⟩
   let Gblock : Fin gN → E := fun j ↦ base ⟨aN + j.val, by dsimp [aN, gN]; omega⟩
   let Iblock : Fin sN → E := fun j ↦
-    eRight.val ⟨aN + cN + gN + j.val, by dsimp [aN, cN, gN, sN, eN]; omega⟩
+    eRight.1 ⟨aN + cN + gN + j.val, by dsimp [aN, cN, gN, sN, eN]; omega⟩
   have hbasePrefix (k : ℕ) (hk : k < aN + gN) :
-      eRight.val ⟨k, by omega⟩ =
+      eRight.1 ⟨k, by omega⟩ =
         base ⟨k, hk⟩ := rfl
   have hstrong : ∀ j : Fin gN, ∀ r, r ∈ IsLocalRing.maximalIdeal R →
       r • Gblock j ∈ initialSpan (R := R) base (aN + j.val) := by
     intro j r hr
     let pos : Fin eN := ⟨aN + j.val, by dsimp [aN, gN, eN]; omega⟩
-    have hspan := initialSpan_eq_of_prefix (R := R) (e := eRight.val) (f := base)
+    have hspan := initialSpan_eq_of_prefix (R := R) (e := eRight.1) (f := base)
       (aN + j.val) (by dsimp [aN, gN, eN]; omega) (by dsimp [aN, gN]; omega)
       (by
         intro k hk
         exact hbasePrefix k (lt_trans hk (by omega)))
-    have hadm := eRight.property pos r hr
-    change r • eRight.val pos ∈ initialSpan (R := R) eRight.val (aN + j.val) at hadm
+    have hadm := eRight.2 pos r hr
+    change r • eRight.1 pos ∈ initialSpan (R := R) eRight.1 (aN + j.val) at hadm
     rw [hspan] at hadm
-    change r • Gblock j ∈ initialSpan (R := R) base (aN + j.val)
+    show r • Gblock j ∈ initialSpan (R := R) base (aN + j.val)
     simpa [Gblock, base, pos]
       using hadm
   have hbaseG (j : Fin gN) : base ⟨aN + j.val, by dsimp [aN, gN]; omega⟩ =
@@ -687,31 +687,31 @@ public theorem determinantExactSequenceMap_three_by_three
     · intro k
       rfl
   have hLeftA (j : Fin aN) :
-      eLeft.val ⟨j.val, by omega⟩ = iBE (iAB (ea.val j)) :=
+      eLeft.1 ⟨j.val, by omega⟩ = iBE (iAB (ea.1 j)) :=
     (eLeftL ⟨j.val, by omega⟩ _ rfl).trans (congrArg iBE (ebA j _ rfl))
   have hLeftC (j : Fin cN) :
-      eLeft.val ⟨aN + j.val, by omega⟩ = iBE (liftC j) :=
+      eLeft.1 ⟨aN + j.val, by omega⟩ = iBE (liftC j) :=
     (eLeftL ⟨aN + j.val, by omega⟩ _ rfl).trans (congrArg iBE (ebC j _ rfl))
   have hLeftG (j : Fin gN) :
-      eLeft.val ⟨aN + cN + j.val, by omega⟩ = iDE (liftG j) :=
+      eLeft.1 ⟨aN + cN + j.val, by omega⟩ = iDE (liftG j) :=
     (eLeftR ⟨j.val, by omega⟩ _ (by dsimp; omega)).trans
       (finAppendCast_at_left hGHlen _ _ _ j rfl)
   have hLeftI (j : Fin sN) :
-      eLeft.val ⟨aN + cN + gN + j.val, by omega⟩ = liftI_E j :=
+      eLeft.1 ⟨aN + cN + gN + j.val, by omega⟩ = liftI_E j :=
     (eLeftR ⟨gN + j.val, by omega⟩ _ (by dsimp; omega)).trans
       (finAppendCast_at_right hGHlen _ _ _ j rfl)
   have hRightA (j : Fin aN) :
-      eRight.val ⟨j.val, by omega⟩ = iDE (iAD (ea.val j)) :=
+      eRight.1 ⟨j.val, by omega⟩ = iDE (iAD (ea.1 j)) :=
     (eRightL ⟨j.val, by omega⟩ _ rfl).trans (congrArg iDE (edA j _ rfl))
   have hRightG (j : Fin gN) :
-      eRight.val ⟨aN + j.val, by omega⟩ = iDE (liftG j) :=
+      eRight.1 ⟨aN + j.val, by omega⟩ = iDE (liftG j) :=
     (eRightL ⟨aN + j.val, by omega⟩ _ rfl).trans (congrArg iDE (edG j _ rfl))
   have hRightC (j : Fin cN) :
-      eRight.val ⟨aN + gN + j.val, by omega⟩ = iBE (liftC j) :=
+      eRight.1 ⟨aN + gN + j.val, by omega⟩ = iBE (liftC j) :=
     (eRightR ⟨j.val, by omega⟩ _ (by dsimp; omega)).trans
       (finAppendCast_at_left hCFlen _ _ _ j rfl)
   have hRightI (j : Fin sN) :
-      eRight.val ⟨aN + gN + cN + j.val, by omega⟩ = liftI_E j :=
+      eRight.1 ⟨aN + gN + cN + j.val, by omega⟩ = liftI_E j :=
     (eRightR ⟨cN + j.val, by omega⟩ _ (by dsimp; omega)).trans
       (finAppendCast_at_right hCFlen _ _ _ j rfl)
   have hADEB_apply (x : A) : iDE (iAD x) = iBE (iAB x) := by
@@ -725,33 +725,33 @@ public theorem determinantExactSequenceMap_three_by_three
       let j : Fin aN := ⟨k.val, by omega⟩
       have hkj : k = ⟨j.val, by omega⟩ := Fin.ext rfl
       calc
-        eLeft.val k = iBE (iAB (ea.val j)) := by rw [hkj, hLeftA j]
-        _ = iDE (iAD (ea.val j)) := (hADEB_apply _).symm
-        _ = eRight.val ⟨j.val, by omega⟩ := (hRightA j).symm
+        eLeft.1 k = iBE (iAB (ea.1 j)) := by rw [hkj, hLeftA j]
+        _ = iDE (iAD (ea.1 j)) := (hADEB_apply _).symm
+        _ = eRight.1 ⟨j.val, by omega⟩ := (hRightA j).symm
         _ = base ⟨k.val, by omega⟩ := by
           simp only [base]
-          apply congrArg eRight.val
+          apply congrArg eRight.1
           apply Fin.ext
           simp [j]
     · intro j
       calc
-        eLeft.val ⟨aN + j.val, by omega⟩ = iBE (liftC j) := hLeftC j
-        _ = eRight.val ⟨aN + gN + j.val, by omega⟩ := (hRightC j).symm
+        eLeft.1 ⟨aN + j.val, by omega⟩ = iBE (liftC j) := hLeftC j
+        _ = eRight.1 ⟨aN + gN + j.val, by omega⟩ := (hRightC j).symm
         _ = Cblock j := rfl
     · intro j
       calc
-        eLeft.val ⟨aN + cN + j.val, by omega⟩ = iDE (liftG j) := hLeftG j
-        _ = eRight.val ⟨aN + j.val, by omega⟩ := (hRightG j).symm
+        eLeft.1 ⟨aN + cN + j.val, by omega⟩ = iDE (liftG j) := hLeftG j
+        _ = eRight.1 ⟨aN + j.val, by omega⟩ := (hRightG j).symm
         _ = Gblock ⟨0 + j.val, by omega⟩ := by
           simp [Gblock, base]
     · intro j
       calc
-        eLeft.val ⟨aN + cN + gN + j.val, by omega⟩ = liftI_E j := hLeftI j
-        _ = eRight.val ⟨aN + gN + cN + j.val, by omega⟩ := (hRightI j).symm
+        eLeft.1 ⟨aN + cN + gN + j.val, by omega⟩ = liftI_E j := hLeftI j
+        _ = eRight.1 ⟨aN + gN + cN + j.val, by omega⟩ := (hRightI j).symm
         _ = Iblock j := by
-          change eRight.val ⟨aN + gN + cN + j.val, by omega⟩ =
-            eRight.val ⟨aN + cN + gN + j.val, by omega⟩
-          exact congrArg eRight.val (Fin.ext (by ring))
+          show eRight.1 ⟨aN + gN + cN + j.val, by omega⟩ =
+            eRight.1 ⟨aN + cN + gN + j.val, by omega⟩
+          exact congrArg eRight.1 (Fin.ext (by ring))
   obtain ⟨eSwap, hSwapArrangement, hSwapSymbol⟩ :=
     block_swap_aux aN cN gN sN heTotal base Cblock Gblock Iblock hstrong hbaseG
       0 (Nat.zero_le _) eLeft hLeftArrangement
@@ -786,7 +786,7 @@ public theorem determinantExactSequenceMap_three_by_three
             (symbol ec ⊗ₜ[IsLocalRing.ResidueField R] symbol ei)) := by
     simp [signedTensorInterchange, x0, sign]
   have hLhs : lhs x0 = symbol eLeft := by
-    change γBEH ((TensorProduct.map γAB γGH)
+    show γBEH ((TensorProduct.map γAB γGH)
       ((symbol ea ⊗ₜ[IsLocalRing.ResidueField R] symbol ec) ⊗ₜ[
         IsLocalRing.ResidueField R] (symbol eg ⊗ₜ[IsLocalRing.ResidueField R] symbol ei))) =
       symbol eLeft

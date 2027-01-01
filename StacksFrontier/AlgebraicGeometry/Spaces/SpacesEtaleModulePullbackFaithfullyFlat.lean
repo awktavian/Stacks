@@ -48,6 +48,9 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.GrothendieckTopology Op
 
 universe u
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 namespace AlgebraicGeometry.Space
 
 open SimplicialSpacesEtaleSite ExtensionByZeroStalk
@@ -59,15 +62,15 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 transported to the étale local rings it is the homomorphism of Stacks 04NG, which is faithfully
 flat by Stacks 03MK. -/
 theorem faithfullyFlat_spacesEtaleStalkPullbackRingMap (hf : IsFlat B S hS f.hom)
-    (x : GeometricPoint B S hS X.obj) :
+    (x : GeometricPoint B S hS X.1) :
     (spacesEtaleStalkPullbackRingMapSpacesEtaleModulePullbackFlatExact f x).FaithfullyFlat := by
   set eX := spacesPointStalkRingEquivSpacesEtaleModulePullbackFlatExact x
   set eY := spacesPointStalkRingEquivSpacesEtaleModulePullbackFlatExact (geometricPointMap f.hom x)
   set φ := spacesEtaleStalkPullbackRingMapSpacesEtaleModulePullbackFlatExact f x
   have hcomp : ((eX.toRingHom.comp φ).comp eY.symm.toRingHom).FaithfullyFlat := by
-    rw [eq_etaleLocalRingMap X.property f.hom x
+    rw [eq_etaleLocalRingMap X.2 f.hom x
       (isEtaleLocalRingMap_spacesEtaleStalkPullbackRingMap_spacesEtaleModulePullbackFlatExact f x)]
-    exact faithfullyFlat_etaleLocalRingMap B S hS X.property Y.property f.hom hf x
+    exact faithfullyFlat_etaleLocalRingMap B S hS X.2 Y.2 f.hom hf x
   have hsrm : φ = eX.symm.toRingHom.comp (((eX.toRingHom.comp φ).comp eY.symm.toRingHom).comp
       eY.toRingHom) := RingHom.ext fun _ => by simp
   rw [hsrm]
@@ -82,13 +85,13 @@ theorem isConservativeFamilyOfPoints_sitePoint_geometricPointMap
     (hs : IsSurjective B S hS f.hom) :
     ObjectProperty.IsConservativeFamilyOfPoints
       (ObjectProperty.ofObj
-        (fun x : GeometricPoint B S hS X.obj => sitePoint (geometricPointMap f.hom x))) := by
+        (fun x : GeometricPoint B S hS X.1 => sitePoint (geometricPointMap f.hom x))) := by
   apply ObjectProperty.IsConservativeFamilyOfPoints.mk'
   intro V R hR
   let E : PreZeroHypercover.{u + 1} V :=
     { I₀ := Σ W : SpacesEtale B S hS Y, {g : W ⟶ V // R g}
       X i := i.1
-      f i := i.2.val }
+      f i := i.2.1 }
   have hcov : SpacesEtale.IsCovering B S hS Y ⟨V, E⟩ := by
     intro z
     let V' := (spacesBaseChange B S hS f).functor.obj V
@@ -97,7 +100,7 @@ theorem isConservativeFamilyOfPoints_sitePoint_geometricPointMap
       isSurjective_of_isPullback B S hS ((spacesBaseChange B S hS f).isPullback V).flip hs
     obtain ⟨z', hz'⟩ := hπ z
     obtain ⟨p, hp⟩ := exists_geometricRepresentative B S hS
-      ((SpacesEtale.toSpaces B S hS X).obj V').obj z'
+      ((SpacesEtale.toSpaces B S hS X).obj V').1 z'
     let x := geometricPointMap ((SpacesEtale.inclusion B S hS X).obj V').hom.hom p
     have hsq := congrArg (fun k => k.hom.app (Opposite.op p.val.siteObject) p.val.value)
       ((spacesBaseChange B S hS f).isPullback V).w
@@ -110,12 +113,12 @@ theorem isConservativeFamilyOfPoints_sitePoint_geometricPointMap
     apply Subtype.ext
     dsimp only [geometricPointMap, liftGeometricPoint, FieldValuedPoint.map]
     congr 1
-    exact congrArg (fun t => t.down.val) hw
+    exact congrArg (fun t => t.down.1) hw
   refine GrothendieckTopology.superset_covering _ ?_
     (Precoverage.generate_mem_toGrothendieck
       ((SpacesEtale.mem_precoverage_iff B S hS Y).2 ⟨E, rfl, hcov⟩))
   rintro W g ⟨Z, k, h, ⟨i⟩, rfl⟩
-  exact R.downward_closed i.2.property k
+  exact R.downward_closed i.2.2 k
 
 /-- A composite `A ⋙ F` with `F` preserving zero morphisms carries an object which `A` sends to
 zero to zero. Stated for the composite, so that it applies to a composite functor appearing in
@@ -139,7 +142,7 @@ faithfully flat homomorphism. -/
 theorem isZero_sheafModuleFiberOfCommRing_geometricPointMap (hf : IsFlat B S hS f.hom)
     (G : SheafOfModules.{u + 1}
       (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleRingedTopos B S hS Y).O))
-    (x : GeometricPoint B S hS X.obj)
+    (x : GeometricPoint B S hS X.1)
     (h : IsZero (((spacesEtaleRingedToposHom f).toModulesHom.pullbackModules ⋙
       Stacks.sheafModuleFiberOfCommRing (sitePoint x) (spacesEtaleRingedTopos B S hS X).O).obj G)) :
     IsZero ((Stacks.sheafModuleFiberOfCommRing (sitePoint (geometricPointMap f.hom x))

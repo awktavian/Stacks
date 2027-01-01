@@ -75,6 +75,8 @@ section
 
 section
 
+set_option maxRecDepth 4096
+
 @[expose] public section
 
 open scoped TensorProduct
@@ -307,6 +309,7 @@ private theorem normal_of_separable_diagonal (k k' A : Type*)
     (S.map (Algebra.TensorProduct.includeRight (R := k') (A := A) (B := D))) U
   exact IsNormalRing.congr (Algebra.TensorProduct.rid k' A A).toRingEquiv hU
 
+set_option backward.isDefEq.respectTransparency false in
 /-- An essentially finite-type base change of a regular ring homomorphism is regular. -/
 private theorem isRegularRingHom_baseChange_of_essFiniteType
     {R : Type u} {Λ : Type v} {R' : Type w}
@@ -320,7 +323,7 @@ private theorem isRegularRingHom_baseChange_of_essFiniteType
   rw [isRegularRingHom_iff_of_eq_algebraMap _ (by rfl)]
   constructor
   · let : Module.Flat R Λ := RingHom.flat_algebraMap_iff.mp h.1
-    change Module.Flat R' (Λ ⊗[R] R')
+    show Module.Flat R' (Λ ⊗[R] R')
     exact Module.Flat.of_linearEquiv
       (Algebra.TensorProduct.commRight R R' Λ).symm.toLinearEquiv
   · intro p' hp'
@@ -340,7 +343,7 @@ private theorem isRegularRingHom_baseChange_of_essFiniteType
     let e : p'.Fiber (Λ ⊗[R] R') ≃ₐ[p'.ResidueField]
         p'.ResidueField ⊗[p.ResidueField] (p.Fiber Λ) :=
       AlgEquiv.ofRingEquiv (f := e₁.toRingEquiv.trans e₂.toRingEquiv) (fun x => by
-        change e₂ (e₁ (algebraMap p'.ResidueField _ x)) = algebraMap p'.ResidueField _ x
+        show e₂ (e₁ (algebraMap p'.ResidueField _ x)) = algebraMap p'.ResidueField _ x
         rw [show e₁ (algebraMap p'.ResidueField _ x) =
             algebraMap p'.ResidueField _ x by
           simp [e₁, Algebra.TensorProduct.algebraMap_apply]]

@@ -149,7 +149,7 @@ theorem curvesPointSet_smooth_isOpen_dense_in_lciPlus :
   refine ⟨hsub, (isOpen_curvesPointSet (isOpenCurvesLocus_isSmoothFamily B hZ)).preimage
     continuous_subtype_val, fun x => ?_⟩
   rw [closure_subtype, Subtype.image_preimage_coe, Set.inter_eq_right.2 hsub]
-  exact mem_closure_curvesPointSet_isSmoothFamily_of_mem_lciPlus x.property
+  exact mem_closure_curvesPointSet_isSmoothFamily_of_mem_lciPlus x.2
 
 end AlgebraicGeometry
 

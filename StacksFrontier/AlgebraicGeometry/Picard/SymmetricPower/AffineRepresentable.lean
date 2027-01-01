@@ -65,7 +65,8 @@ theorem exists_isChart_of_field (K : Type u) [Field K] (s : Spec (.of K) ⟶ S)
     rw [eq_top_iff]
     rintro x -
     obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective x
-    induction x using TensorProduct.inductionOn with
+    induction x using TensorProduct.induction_on with
+    | zero => simp
     | tmul r a =>
       have : Ideal.Quotient.mk (familyKernel Z) (r ⊗ₜ[Γ(S, ⊤)] a) = r • v a := by
         rw [Algebra.smul_def, ← Ideal.Quotient.mk_algebraMap, ← map_mul,
@@ -82,7 +83,7 @@ theorem exists_isChart_of_field (K : Type u) [Field K] (s : Spec (.of K) ⟶ S)
   let : Fintype b := Fintype.ofFinite b
   have hcard : Fintype.card b = d := by rw [← Module.finrank_eq_card_basis bas, hrank]
   let e : Fin d ≃ b := (Fintype.equivFinOfCardEq hcard).symm
-  choose w hw using fun l => hbsub (e l).property
+  choose w hw using fun l => hbsub (e l).2
   refine ⟨w, eq_top_iff.mpr ?_⟩
   rw [← hv, ← hbspan]
   refine Submodule.span_le.mpr fun x hx => Submodule.subset_span ?_

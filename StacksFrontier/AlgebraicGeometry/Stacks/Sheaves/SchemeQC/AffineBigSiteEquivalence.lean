@@ -90,22 +90,10 @@ argument of Stacks 09J1); and the identification of the 0GZS subcategory of the 
 affine Zariski site of `S` with `D_QCoh(O_S)` (Descent 03FG, Stacks 0F1B, 0H04). -/
 @[stacks 0H00]
 def affineBigSiteQuasiCoherentDerivedEquivalence
-    [haveI := Stacks.SheafOfModules.coefficientSheafification.{u, u, max (u + 1) t}
-        (Opens.grothendieckTopology S);
-      haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, u, max (u + 1) t}
-        (Opens.grothendieckTopology S);
-      HasDerivedCategory (SheafOfModules.{max (u + 1) t} S.ringCatSheaf)] :
-    haveI := Stacks.SheafOfModules.coefficientSheafification.{u, u, max (u + 1) t}
-      (Opens.grothendieckTopology S)
-    haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, u, max (u + 1) t}
-      (Opens.grothendieckTopology S)
+    [HasDerivedCategory (SheafOfModules.{max (u + 1) t} S.ringCatSheaf)] :
     quasiCoherentDerived.{u, u + 1, u, t} B S hS (𝟭 (BigFppfOver B S hS)) ≌
       (DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherentOnSite S.ringCatSheaf :
         ObjectProperty (SheafOfModules.{max (u + 1) t} S.ringCatSheaf))).FullSubcategory :=
-  haveI := Stacks.SheafOfModules.coefficientSheafification.{u, u, max (u + 1) t}
-    (Opens.grothendieckTopology S)
-  haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, u, max (u + 1) t}
-    (Opens.grothendieckTopology S)
   (quasiCoherentDerivedZariskiLiftedCartesianEquivalence.{u, u + 1, u, t} B S hS
       (𝟭 (BigFppfOver B S hS)) CategoryTheory.Functor.isFiberedInGroupoids_id).trans <|
     (liftedAffineOpensCartesianEquivalence.{u, t} B S hS (𝟭 (BigFppfOver B S hS))
@@ -116,15 +104,7 @@ def affineBigSiteQuasiCoherentDerivedEquivalence
 to the lifted `(Aff/S)_{Zar}`, then the direct image along the affine opens of `S`, then the
 identification with `D_QCoh(O_S)`. -/
 theorem affineBigSiteQuasiCoherentDerivedEquivalence_functor
-    [haveI := Stacks.SheafOfModules.coefficientSheafification.{u, u, max (u + 1) t}
-        (Opens.grothendieckTopology S);
-      haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, u, max (u + 1) t}
-        (Opens.grothendieckTopology S);
-      HasDerivedCategory (SheafOfModules.{max (u + 1) t} S.ringCatSheaf)] :
-    haveI := Stacks.SheafOfModules.coefficientSheafification.{u, u, max (u + 1) t}
-      (Opens.grothendieckTopology S)
-    haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, u, max (u + 1) t}
-      (Opens.grothendieckTopology S)
+    [HasDerivedCategory (SheafOfModules.{max (u + 1) t} S.ringCatSheaf)] :
     (affineBigSiteQuasiCoherentDerivedEquivalence.{u, t} B S hS).functor =
       (quasiCoherentDerivedZariskiLiftedCartesianEquivalence.{u, u + 1, u, t} B S hS
           (𝟭 (BigFppfOver B S hS)) CategoryTheory.Functor.isFiberedInGroupoids_id).functor ⋙
@@ -137,15 +117,7 @@ theorem affineBigSiteQuasiCoherentDerivedEquivalence_functor
 identification of `D_QCoh(O_S)` with the 0GZS subcategory of the lifted small affine Zariski
 site of `S`, then the derived pullback along the affine opens of `S`, then `Rε_*`. -/
 theorem affineBigSiteQuasiCoherentDerivedEquivalence_inverse
-    [haveI := Stacks.SheafOfModules.coefficientSheafification.{u, u, max (u + 1) t}
-        (Opens.grothendieckTopology S);
-      haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, u, max (u + 1) t}
-        (Opens.grothendieckTopology S);
-      HasDerivedCategory (SheafOfModules.{max (u + 1) t} S.ringCatSheaf)] :
-    haveI := Stacks.SheafOfModules.coefficientSheafification.{u, u, max (u + 1) t}
-      (Opens.grothendieckTopology S)
-    haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, u, max (u + 1) t}
-      (Opens.grothendieckTopology S)
+    [HasDerivedCategory (SheafOfModules.{max (u + 1) t} S.ringCatSheaf)] :
     (affineBigSiteQuasiCoherentDerivedEquivalence.{u, t} B S hS).inverse =
       (zariskiChartCartesianEquivalenceQuasicoherentDerived.{u, t} B S hS).inverse ⋙
         (liftedAffineOpensCartesianEquivalence.{u, t} B S hS (𝟭 (BigFppfOver B S hS))

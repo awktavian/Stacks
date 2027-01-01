@@ -139,8 +139,8 @@ theorem span_singleton_one_tmul_eq_top (P : Ideal A) [P.IsPrime] [Module.Finite 
   set S := Localization.AtPrime P with hS
   have hloc : IsLocalRing S := IsLocalization.AtPrime.isLocalRing S P
   rw [eq_top_iff]
-  refine Submodule.le_of_le_smul_of_le_jacobson Module.Finite.fg_top
-    (IsLocalRing.ringJacobson_eq_maximalIdeal S).ge ?_
+  refine Submodule.le_of_le_smul_of_le_jacobson_bot Module.Finite.fg_top
+    (IsLocalRing.maximalIdeal_le_jacobson _) ?_
   rintro z -
   induction z using TensorProduct.inductionOn with
   | add a b ha hb => exact Submodule.add_mem _ ha hb

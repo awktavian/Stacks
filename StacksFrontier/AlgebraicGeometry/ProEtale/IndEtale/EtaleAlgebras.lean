@@ -99,7 +99,7 @@ private theorem finitePresentationUnder_essentiallySmall (A : Type u) [CommRing 
   let hr : M.right ≅ X.right := eI.toRingEquiv.toCommRingCatIso
   have hw : X.hom ≫ hr.symm.hom = M.hom := by
     ext a
-    change eI.symm.toRingEquiv (X.hom.hom a) = M.hom.hom a
+    show eI.symm.toRingEquiv (X.hom.hom a) = M.hom.hom a
     exact eI.symm.commutes a
   exact ⟨M, ⟨idx⟩, ⟨Under.isoMk hr.symm hw⟩⟩
 
@@ -135,9 +135,9 @@ public theorem etaleUnder_quotient_lift (A : Type u) [CommRing A] (I : Ideal A)
     etale_lift_along_surjection A (A ⧸ I) X.right Ideal.Quotient.mk_surjective
   let Y : Under (CommRingCat.of A) := Under.mk (CommRingCat.ofHom (algebraMap A C))
   refine ⟨Y, ?_, ψ.toRingHom, hsurj, ?_, ?_⟩
-  · change RingHom.Etale (algebraMap A C)
+  · show RingHom.Etale (algebraMap A C)
     exact RingHom.etale_algebraMap.mpr hC
-  · change RingHom.ker (ψ : C →+* X.right) = I.map (algebraMap A C)
+  · show RingHom.ker (ψ : C →+* X.right) = I.map (algebraMap A C)
     have hq : RingHom.ker (algebraMap A (A ⧸ I)) = I := by
       ext x
       simp

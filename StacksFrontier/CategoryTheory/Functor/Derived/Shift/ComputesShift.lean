@@ -57,6 +57,8 @@ section
 @[expose] public section
 
 set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
+set_option backward.defeqAttrib.useBackward true
 
 open CategoryTheory CategoryTheory.Limits
 
@@ -141,18 +143,18 @@ noncomputable def rightShiftEquiv : sit.RightFractions X ≌ sit.RightFractions 
   exact
     { functor := (sit.rightFractionProp (X⟦n⟧)).lift
         ((sit.rightFractionProp X).ι ⋙ (sit.rightShiftBaseEquiv X n).functor)
-        (fun A => hPQ A.obj A.property)
+        (fun A => hPQ A.1 A.2)
       inverse := (sit.rightFractionProp X).lift
         ((sit.rightFractionProp (X⟦n⟧)).ι ⋙ (sit.rightShiftBaseEquiv X n).inverse)
-        (fun A => hQP A.obj A.property)
+        (fun A => hQP A.1 A.2)
       unitIso := NatIso.ofComponents
         (fun A => ((sit.rightFractionProp X).fullyFaithfulι).preimageIso
-          ((sit.rightShiftBaseEquiv X n).unitIso.app A.obj))
+          ((sit.rightShiftBaseEquiv X n).unitIso.app A.1))
         (by intro A B f; apply (sit.rightFractionProp X).ι.map_injective
             simp [ObjectProperty.fullyFaithfulι])
       counitIso := NatIso.ofComponents
         (fun A => ((sit.rightFractionProp (X⟦n⟧)).fullyFaithfulι).preimageIso
-          ((sit.rightShiftBaseEquiv X n).counitIso.app A.obj))
+          ((sit.rightShiftBaseEquiv X n).counitIso.app A.1))
         (by intro A B f; apply (sit.rightFractionProp (X⟦n⟧)).ι.map_injective
             simp [ObjectProperty.fullyFaithfulι])
       functor_unitIso_comp := by
@@ -174,8 +176,8 @@ noncomputable def rightDiagramShiftIso :
       (sit.rightShiftEquiv X n).inverse ⋙ sit.rightDiagram X ⋙ shiftFunctor sit.D' n := by
   refine NatIso.ofComponents
     (fun A =>
-      have objYiso : ((sit.rightShiftEquiv X n).inverse.obj A).obj.right ⟦n⟧ ≅ A.obj.right :=
-        (StructuredArrow.proj _ _).mapIso ((sit.rightShiftBaseEquiv X n).counitIso.app A.obj)
+      have objYiso : ((sit.rightShiftEquiv X n).inverse.obj A).1.right ⟦n⟧ ≅ A.1.right :=
+        (StructuredArrow.proj _ _).mapIso ((sit.rightShiftBaseEquiv X n).counitIso.app A.1)
           ≪≫ Iso.refl _
       (sit.F.mapIso objYiso).symm ≪≫ (sit.F.commShiftIso n).app _)
     ?_
@@ -298,18 +300,18 @@ noncomputable def leftShiftEquiv : sit.LeftFractions X ≌ sit.LeftFractions (X�
   exact
     { functor := (sit.leftFractionProp (X⟦n⟧)).lift
         ((sit.leftFractionProp X).ι ⋙ (sit.leftShiftBaseEquiv X n).functor)
-        (fun A => hPQ A.obj A.property)
+        (fun A => hPQ A.1 A.2)
       inverse := (sit.leftFractionProp X).lift
         ((sit.leftFractionProp (X⟦n⟧)).ι ⋙ (sit.leftShiftBaseEquiv X n).inverse)
-        (fun A => hQP A.obj A.property)
+        (fun A => hQP A.1 A.2)
       unitIso := NatIso.ofComponents
         (fun A => ((sit.leftFractionProp X).fullyFaithfulι).preimageIso
-          ((sit.leftShiftBaseEquiv X n).unitIso.app A.obj))
+          ((sit.leftShiftBaseEquiv X n).unitIso.app A.1))
         (by intro A B f; apply (sit.leftFractionProp X).ι.map_injective
             simp [ObjectProperty.fullyFaithfulι])
       counitIso := NatIso.ofComponents
         (fun A => ((sit.leftFractionProp (X⟦n⟧)).fullyFaithfulι).preimageIso
-          ((sit.leftShiftBaseEquiv X n).counitIso.app A.obj))
+          ((sit.leftShiftBaseEquiv X n).counitIso.app A.1))
         (by intro A B f; apply (sit.leftFractionProp (X⟦n⟧)).ι.map_injective
             simp [ObjectProperty.fullyFaithfulι])
       functor_unitIso_comp := by
@@ -323,8 +325,8 @@ noncomputable def leftDiagramShiftIso :
       (sit.leftShiftEquiv X n).inverse ⋙ sit.leftDiagram X ⋙ shiftFunctor sit.D' n := by
   refine NatIso.ofComponents
     (fun A =>
-      have objYiso : ((sit.leftShiftEquiv X n).inverse.obj A).obj.left ⟦n⟧ ≅ A.obj.left :=
-        (CostructuredArrow.proj _ _).mapIso ((sit.leftShiftBaseEquiv X n).counitIso.app A.obj)
+      have objYiso : ((sit.leftShiftEquiv X n).inverse.obj A).1.left ⟦n⟧ ≅ A.1.left :=
+        (CostructuredArrow.proj _ _).mapIso ((sit.leftShiftBaseEquiv X n).counitIso.app A.1)
           ≪≫ Iso.refl _
       (sit.F.mapIso objYiso).symm ≪≫ (sit.F.commShiftIso n).app _)
     ?_
@@ -410,18 +412,18 @@ noncomputable def isoRightEquiv : sit.RightFractions Y ≌ sit.RightFractions X 
   exact
     { functor := (sit.rightFractionProp X).lift
         ((sit.rightFractionProp Y).ι ⋙ (sit.isoBaseEquiv φ).functor)
-        (fun A => hPQ A.obj A.property)
+        (fun A => hPQ A.1 A.2)
       inverse := (sit.rightFractionProp Y).lift
         ((sit.rightFractionProp X).ι ⋙ (sit.isoBaseEquiv φ).inverse)
-        (fun A => hQP A.obj A.property)
+        (fun A => hQP A.1 A.2)
       unitIso := NatIso.ofComponents
         (fun A => ((sit.rightFractionProp Y).fullyFaithfulι).preimageIso
-          ((sit.isoBaseEquiv φ).unitIso.app A.obj))
+          ((sit.isoBaseEquiv φ).unitIso.app A.1))
         (by intro A B f; apply (sit.rightFractionProp Y).ι.map_injective
             simp [ObjectProperty.fullyFaithfulι])
       counitIso := NatIso.ofComponents
         (fun A => ((sit.rightFractionProp X).fullyFaithfulι).preimageIso
-          ((sit.isoBaseEquiv φ).counitIso.app A.obj))
+          ((sit.isoBaseEquiv φ).counitIso.app A.1))
         (by intro A B f; apply (sit.rightFractionProp X).ι.map_injective
             simp [ObjectProperty.fullyFaithfulι])
       functor_unitIso_comp := by
@@ -469,18 +471,18 @@ noncomputable def isoLeftEquiv : sit.LeftFractions Y ≌ sit.LeftFractions X := 
   exact
     { functor := (sit.leftFractionProp X).lift
         ((sit.leftFractionProp Y).ι ⋙ (sit.isoLeftBaseEquiv φ).functor)
-        (fun A => hPQ A.obj A.property)
+        (fun A => hPQ A.1 A.2)
       inverse := (sit.leftFractionProp Y).lift
         ((sit.leftFractionProp X).ι ⋙ (sit.isoLeftBaseEquiv φ).inverse)
-        (fun A => hQP A.obj A.property)
+        (fun A => hQP A.1 A.2)
       unitIso := NatIso.ofComponents
         (fun A => ((sit.leftFractionProp Y).fullyFaithfulι).preimageIso
-          ((sit.isoLeftBaseEquiv φ).unitIso.app A.obj))
+          ((sit.isoLeftBaseEquiv φ).unitIso.app A.1))
         (by intro A B f; apply (sit.leftFractionProp Y).ι.map_injective
             simp [ObjectProperty.fullyFaithfulι])
       counitIso := NatIso.ofComponents
         (fun A => ((sit.leftFractionProp X).fullyFaithfulι).preimageIso
-          ((sit.isoLeftBaseEquiv φ).counitIso.app A.obj))
+          ((sit.isoLeftBaseEquiv φ).counitIso.app A.1))
         (by intro A B f; apply (sit.leftFractionProp X).ι.map_injective
             simp [ObjectProperty.fullyFaithfulι])
       functor_unitIso_comp := by

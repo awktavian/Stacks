@@ -102,22 +102,21 @@ private theorem generatorCombinationIdeal_surjective (f : Fin r → A) (I : Idea
     (hfI : ∀ i, f i ∈ I) (hf : I = Ideal.span (Set.range f)) :
     Function.Surjective (generatorCombinationIdeal f I hfI) := by
   intro x
-  obtain ⟨c, hc⟩ := exists_generatorCombination_eq (hf ▸ x.property : (x : A) ∈
-      Ideal.span (Set.range f))
+  obtain ⟨c, hc⟩ := exists_generatorCombination_eq (hf ▸ x.2 : (x : A) ∈ Ideal.span (Set.range f))
   exact ⟨c, Subtype.ext hc⟩
 
 
 /-- A module map acts on locally fractional sections by applying it to numerators. -/
 private theorem powerSplittingMapApp {M N : ModuleCat.{u} A} (g : M ⟶ N)
     (U : Opens (PrimeSpectrum.Top A)) (s : moduleSections M U) (x : U) :
-    (((associatedAbPresheafMap g).app (op U)) s).val x =
-      IsLocalizedModule.map x.val.asIdeal.primeCompl
-        (LocalizedModule.mkLinearMap _ M) (LocalizedModule.mkLinearMap _ N) g.hom (s.val x) :=
+    (((associatedAbPresheafMap g).app (op U)) s).1 x =
+      IsLocalizedModule.map x.1.asIdeal.primeCompl
+        (LocalizedModule.mkLinearMap _ M) (LocalizedModule.mkLinearMap _ N) g.hom (s.1 x) :=
   rfl
 
 /-- Locally fractional sections are determined by their values at the points. -/
 private theorem powerSplittingSectionsExt {M : ModuleCat.{u} A}
-    (U : Opens (PrimeSpectrum.Top A)) (s t : moduleSections M U) (h : ∀ x, s.val x = t.val x) :
+    (U : Opens (PrimeSpectrum.Top A)) (s t : moduleSections M U) (h : ∀ x, s.1 x = t.1 x) :
     s = t :=
   Subtype.ext (funext h)
 
@@ -126,7 +125,7 @@ private theorem powerSplittingRestrictionCoe (A : Type u) [CommRing A] (I : Idea
     (M : ModuleCat.{u} A) (m : M) (x : ((complementZeroLocus A I).ι ''ᵁ ⊤)) :
     (show moduleSections M ((complementZeroLocus A I).ι ''ᵁ ⊤) from
       restrictionToComplement (localizationTriangleData.{u} A I hI) M
-        (complementTilde A I M) (Iso.refl _) m).val x = LocalizedModule.mk m 1 := by
+        (complementTilde A I M) (Iso.refl _) m).1 x = LocalizedModule.mk m 1 := by
   rw [restrictionToComplement_apply]
   rfl
 
@@ -135,10 +134,10 @@ generator `f i` is invertible it is the fraction `f i / f i`. -/
 private theorem powerSplittingUnitSection (A : Type u) [CommRing A] (I : Ideal A) {r : ℕ}
     (f : Fin r → A) (hf : I = Ideal.span (Set.range f)) :
     ∃ t : moduleSections (ModuleCat.of A I) ((complementZeroLocus A I).ι ''ᵁ ⊤),
-      ∀ x, IsLocalizedModule.map x.val.asIdeal.primeCompl
-        (LocalizedModule.mkLinearMap x.val.asIdeal.primeCompl (ModuleCat.of A I))
-        (LocalizedModule.mkLinearMap x.val.asIdeal.primeCompl (ModuleCat.of A A))
-        (ModuleCat.ofHom I.subtype).hom (t.val x) = LocalizedModule.mk 1 1 := by
+      ∀ x, IsLocalizedModule.map x.1.asIdeal.primeCompl
+        (LocalizedModule.mkLinearMap x.1.asIdeal.primeCompl (ModuleCat.of A I))
+        (LocalizedModule.mkLinearMap x.1.asIdeal.primeCompl (ModuleCat.of A A))
+        (ModuleCat.ofHom I.subtype).hom (t.1 x) = LocalizedModule.mk 1 1 := by
   classical
   have hfI : ∀ i, f i ∈ I := apply_mem_of_eq_span_range hf
   have hW : ((complementZeroLocus A I).ι ''ᵁ ⊤) = complementZeroLocus A I :=
@@ -150,7 +149,7 @@ private theorem powerSplittingUnitSection (A : Type u) [CommRing A] (I : Ideal A
     by_contra hcon
     simp only [not_exists, not_not] at hcon
     refine hp ?_
-    change p ∈ PrimeSpectrum.zeroLocus (I : Set A)
+    show p ∈ PrimeSpectrum.zeroLocus (I : Set A)
     rw [PrimeSpectrum.mem_zeroLocus, hf]
     exact Ideal.span_le.mpr (by rintro _ ⟨i, rfl⟩; exact hcon i)
   have hbasic : ∀ h ∈ I, basicOpen h ≤ ((complementZeroLocus A I).ι ''ᵁ ⊤) := by
@@ -160,14 +159,12 @@ private theorem powerSplittingUnitSection (A : Type u) [CommRing A] (I : Ideal A
     exact (PrimeSpectrum.mem_basicOpen _ _).1 hp
       ((PrimeSpectrum.mem_zeroLocus _ _).1 hcon hh)
   choose jj hjj using hpt
-  refine ⟨⟨fun x => LocalizedModule.mk (⟨f (jj x.val x.property), hfI _⟩ : I)
-      ⟨f (jj x.val x.property), hjj x.val x.property⟩, ?_⟩, ?_⟩
+  refine ⟨⟨fun x => LocalizedModule.mk (⟨f (jj x.1 x.2), hfI _⟩ : I)
+      ⟨f (jj x.1 x.2), hjj x.1 x.2⟩, ?_⟩, ?_⟩
   · intro x
-    refine ⟨basicOpen (f (jj x.val x.property)),
-        (PrimeSpectrum.mem_basicOpen _ _).2 (hjj x.val x.property),
-      homOfLE (hbasic _ (hfI _)), ⟨f (jj x.val x.property), hfI _⟩, f (jj x.val x.property),
-          fun y => ?_⟩
-    refine ⟨(PrimeSpectrum.mem_basicOpen _ _).1 y.property, ?_⟩
+    refine ⟨basicOpen (f (jj x.1 x.2)), (PrimeSpectrum.mem_basicOpen _ _).2 (hjj x.1 x.2),
+      homOfLE (hbasic _ (hfI _)), ⟨f (jj x.1 x.2), hfI _⟩, f (jj x.1 x.2), fun y => ?_⟩
+    refine ⟨(PrimeSpectrum.mem_basicOpen _ _).1 y.2, ?_⟩
     rw [LocalizedModule.mk_eq]
     exact ⟨1, by ext; simp [Submonoid.smul_def, smul_eq_mul, mul_comm]⟩
   · intro x
@@ -220,7 +217,7 @@ private theorem powerSplittingExistsAnnihilatorExponent
   have hxT : x ∈ Submodule.torsionBySet A M ((I ^ k₀ : Ideal A) : Set A) := by
     rw [hstab n (by omega)]
     simp only [Submodule.mem_torsionBySet_iff]
-    exact fun y => hann y y.property
+    exact fun y => hann y y.2
   have hinf : x ∈ (I ^ (k + k₀) : Ideal A) • (⊤ : Submodule A M) ⊓
       Submodule.torsionBySet A M ((I ^ k₀ : Ideal A) : Set A) := ⟨hx, hxT⟩
   rw [hk (k + k₀) (by omega)] at hinf
@@ -315,22 +312,22 @@ private theorem exists_pow_linearMaps_of_crossRelations
     (Submodule.liftQ (LinearMap.ker σ) τ hkerle).comp σ.quotKerEquivRange.symm.toLinearMap
   have hΦ : ∀ d : Fin r → A, Φ ⟨σ d, LinearMap.mem_range_self σ d⟩ = τ d := by
     intro d
-    change (Submodule.liftQ (LinearMap.ker σ) τ hkerle)
+    show (Submodule.liftQ (LinearMap.ker σ) τ hkerle)
       (σ.quotKerEquivRange.symm ⟨σ d, LinearMap.mem_range_self σ d⟩) = τ d
     rw [LinearMap.quotKerEquivRange_symm_apply_image, Submodule.mkQ_apply, Submodule.liftQ_apply]
   let ψ : (I ^ c : Ideal A) →ₗ[A] (Fin r → A) := Φ.comp (Submodule.inclusion hIc)
   refine ⟨c, hc1, fun j => (LinearMap.proj j).comp ψ, fun x => ?_⟩
-  obtain ⟨d, hd⟩ := hIc x.property
+  obtain ⟨d, hd⟩ := hIc x.2
   have hψ : ψ x = τ d := by
     have hx : Submodule.inclusion hIc x =
         (⟨σ d, LinearMap.mem_range_self σ d⟩ : LinearMap.range σ) :=
       Subtype.ext (by rw [Submodule.coe_inclusion]; exact hd.symm)
-    change Φ (Submodule.inclusion hIc x) = τ d
+    show Φ (Submodule.inclusion hIc x) = τ d
     rw [hx, hΦ]
   have hval : ∀ j : Fin r, ((LinearMap.proj j : (Fin r → A) →ₗ[A] A).comp ψ) x
       = ∑ i, d i * b i j := by
     intro j
-    change (ψ x) j = _
+    show (ψ x) j = _
     rw [hψ, hτ]
     simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
   calc ∑ j, f j * ((LinearMap.proj j : (Fin r → A) →ₗ[A] A).comp ψ) x
@@ -351,8 +348,8 @@ scalar `c` turns the value of `s` at `x` into the constant fraction `m / 1`, the
 value of the image section at `x` into `g m / 1`. -/
 private theorem powerSplittingApp_smul_value {M N : ModuleCat.{u} A} (g : M ⟶ N)
     (U : Opens (PrimeSpectrum.Top A)) (s : moduleSections M U) (x : U)
-    (c : A) (m : M) (h : c • s.val x = LocalizedModule.mk m 1) :
-    c • ((associatedAbPresheafMap g).app (op U) s).val x = LocalizedModule.mk (g.hom m) 1 := by
+    (c : A) (m : M) (h : c • s.1 x = LocalizedModule.mk m 1) :
+    c • ((associatedAbPresheafMap g).app (op U) s).1 x = LocalizedModule.mk (g.hom m) 1 := by
   rw [powerSplittingMapApp g U s x, ← map_smul, h, IsLocalizedModule.map_LocalizedModules]
 
 /-- Annihilation by a power of a ring element persists at every larger exponent. -/
@@ -378,10 +375,10 @@ private theorem powerSplittingExists_crossRelations_aux
   obtain ⟨b, hb⟩ : ∃ b : Fin r → (Fin r → A), ∀ i, b i = f i ^ (n - n₀ i) • a₀ i :=
     ⟨_, fun _ => rfl⟩
   have hval : ∀ (i : Fin r) (p : PrimeSpectrum A) (hp : p ∈ basicOpen (f i)),
-      f i ^ n • s.val ⟨p, hle i hp⟩ = LocalizedModule.mk (b i) 1 := by
+      f i ^ n • s.1 ⟨p, hle i hp⟩ = LocalizedModule.mk (b i) 1 := by
     intro i p hp
-    have h2 : f i ^ n₀ i • s.val ⟨p, hle i hp⟩ = LocalizedModule.mk (a₀ i) 1 :=
-      congrArg (fun t => t.val ⟨p, hp⟩) (hrep i)
+    have h2 : f i ^ n₀ i • s.1 ⟨p, hle i hp⟩ = LocalizedModule.mk (a₀ i) 1 :=
+      congrArg (fun t => t.1 ⟨p, hp⟩) (hrep i)
     rw [hb, ← LocalizedModule.smul'_mk, ← h2, smul_smul, ← pow_add, Nat.sub_add_cancel (hn i)]
   have hcross0 : ∀ i j, ∃ k, (f i * f j) ^ k • (f j ^ n • b i - f i ^ n • b j) = 0 := by
     intro i j
@@ -396,19 +393,19 @@ private theorem powerSplittingExists_crossRelations_aux
     rw [LocalizedModule.smul'_mk, LocalizedModule.smul'_mk] at key
     obtain ⟨u, hu⟩ := LocalizedModule.mk_eq.mp key
     simp only [Submonoid.smul_def, one_smul] at hu
-    exact ⟨u.val, u.property, by rw [smul_sub, sub_eq_zero, hu]⟩
+    exact ⟨u.1, u.2, by rw [smul_sub, sub_eq_zero, hu]⟩
   have hsum0 : ∀ i, ∃ k, f i ^ k • (generatorCombination f (b i) - f i ^ n) = 0 := by
     intro i
     refine exists_pow_smul_eq_zero_of_forall_mem_basicOpen (f i) _ fun p hp => ?_
     have hpi : p ∈ basicOpen (f i) := (PrimeSpectrum.mem_basicOpen _ _).mpr hp
     have hpt : ((associatedAbPresheafMap (ModuleCat.ofHom (generatorCombination f))).app
-        (op U) s).val ⟨p, hle i hpi⟩ = LocalizedModule.mk (1 : A) 1 := by rw [hs]; rfl
+        (op U) s).1 ⟨p, hle i hpi⟩ = LocalizedModule.mk (1 : A) 1 := by rw [hs]; rfl
     have key := powerSplittingApp_smul_value (ModuleCat.ofHom (generatorCombination f)) U s
       ⟨p, hle i hpi⟩ (f i ^ n) (b i) (hval i p hpi)
     rw [hpt, LocalizedModule.smul'_mk, smul_eq_mul, mul_one] at key
     obtain ⟨u, hu⟩ := LocalizedModule.mk_eq.mp key.symm
     simp only [Submonoid.smul_def, one_smul] at hu
-    exact ⟨u.val, u.property, by rw [smul_sub, sub_eq_zero]; exact hu⟩
+    exact ⟨u.1, u.2, by rw [smul_sub, sub_eq_zero]; exact hu⟩
   choose k₁ hk₁ using hcross0
   choose k₂ hk₂ using hsum0
   obtain ⟨k, hkc, hks⟩ : ∃ k, (∀ i j, (f i * f j) ^ k • (f j ^ n • b i - f i ^ n • b j) = 0) ∧
@@ -515,43 +512,43 @@ private theorem exists_section_generatorCombination_eq_one
   rw [powerSplittingMapApp _ _ (s₁ + s₂) x,
     moduleSectionsMk_apply (ModuleCat.of A A) (1 : A) x]
   -- the two numerators of the chosen section at `x`
-  have hval : (s₁ + s₂).val x = s₀.val x + LocalizedModule.mk z 1 := by
-    rw [show (s₁ + s₂).val x = s₁.val x + s₂.val x from rfl, hs₁, hs₂,
+  have hval : (s₁ + s₂).1 x = s₀.1 x + LocalizedModule.mk z 1 := by
+    rw [show (s₁ + s₂).1 x = s₁.1 x + s₂.1 x from rfl, hs₁, hs₂,
       powerSplittingRestrictionCoe A I hI (ModuleCat.of A (Fin r → A)) z x]
   -- the correction term, read off from the exactness step
-  have hypt : LocalizedModule.mk y (1 : x.val.asIdeal.primeCompl) = t0.val x -
-      IsLocalizedModule.map x.val.asIdeal.primeCompl
-        (LocalizedModule.mkLinearMap x.val.asIdeal.primeCompl (ModuleCat.of A (Fin r → A)))
-        (LocalizedModule.mkLinearMap x.val.asIdeal.primeCompl (ModuleCat.of A I))
-        (ModuleCat.ofHom (generatorCombinationIdeal f I hfI)).hom (s₀.val x) := by
+  have hypt : LocalizedModule.mk y (1 : x.1.asIdeal.primeCompl) = t0.1 x -
+      IsLocalizedModule.map x.1.asIdeal.primeCompl
+        (LocalizedModule.mkLinearMap x.1.asIdeal.primeCompl (ModuleCat.of A (Fin r → A)))
+        (LocalizedModule.mkLinearMap x.1.asIdeal.primeCompl (ModuleCat.of A I))
+        (ModuleCat.ofHom (generatorCombinationIdeal f I hfI)).hom (s₀.1 x) := by
     have h := congrArg (fun v => (show
-      moduleSections (ModuleCat.of A I) ((complementZeroLocus A I).ι ''ᵁ ⊤) from v).val x) hy
+      moduleSections (ModuleCat.of A I) ((complementZeroLocus A I).ι ''ᵁ ⊤) from v).1 x) hy
     rw [powerSplittingRestrictionCoe A I hI (ModuleCat.of A I) y x] at h
     refine h.trans ?_
     rw [htt, hw]
     rfl
   -- apply the inclusion `I → A` to that identity
-  have hA : LocalizedModule.mk (y : A) (1 : x.val.asIdeal.primeCompl) =
+  have hA : LocalizedModule.mk (y : A) (1 : x.1.asIdeal.primeCompl) =
       LocalizedModule.mk (1 : A) 1 -
-        IsLocalizedModule.map x.val.asIdeal.primeCompl
-          (LocalizedModule.mkLinearMap x.val.asIdeal.primeCompl (ModuleCat.of A (Fin r → A)))
-          (LocalizedModule.mkLinearMap x.val.asIdeal.primeCompl (ModuleCat.of A A))
-          (ModuleCat.ofHom (generatorCombination f)).hom (s₀.val x) := by
-    have h : IsLocalizedModule.map x.val.asIdeal.primeCompl
-          (LocalizedModule.mkLinearMap x.val.asIdeal.primeCompl (ModuleCat.of A I))
-          (LocalizedModule.mkLinearMap x.val.asIdeal.primeCompl (ModuleCat.of A A))
+        IsLocalizedModule.map x.1.asIdeal.primeCompl
+          (LocalizedModule.mkLinearMap x.1.asIdeal.primeCompl (ModuleCat.of A (Fin r → A)))
+          (LocalizedModule.mkLinearMap x.1.asIdeal.primeCompl (ModuleCat.of A A))
+          (ModuleCat.ofHom (generatorCombination f)).hom (s₀.1 x) := by
+    have h : IsLocalizedModule.map x.1.asIdeal.primeCompl
+          (LocalizedModule.mkLinearMap x.1.asIdeal.primeCompl (ModuleCat.of A I))
+          (LocalizedModule.mkLinearMap x.1.asIdeal.primeCompl (ModuleCat.of A A))
           (ModuleCat.ofHom I.subtype).hom (LocalizedModule.mk y 1) =
-        IsLocalizedModule.map x.val.asIdeal.primeCompl
-          (LocalizedModule.mkLinearMap x.val.asIdeal.primeCompl (ModuleCat.of A I))
-          (LocalizedModule.mkLinearMap x.val.asIdeal.primeCompl (ModuleCat.of A A))
-          (ModuleCat.ofHom I.subtype).hom (t0.val x -
-            IsLocalizedModule.map x.val.asIdeal.primeCompl
-              (LocalizedModule.mkLinearMap x.val.asIdeal.primeCompl (ModuleCat.of A (Fin r → A)))
-              (LocalizedModule.mkLinearMap x.val.asIdeal.primeCompl (ModuleCat.of A I))
-              (ModuleCat.ofHom (generatorCombinationIdeal f I hfI)).hom (s₀.val x)) := by
+        IsLocalizedModule.map x.1.asIdeal.primeCompl
+          (LocalizedModule.mkLinearMap x.1.asIdeal.primeCompl (ModuleCat.of A I))
+          (LocalizedModule.mkLinearMap x.1.asIdeal.primeCompl (ModuleCat.of A A))
+          (ModuleCat.ofHom I.subtype).hom (t0.1 x -
+            IsLocalizedModule.map x.1.asIdeal.primeCompl
+              (LocalizedModule.mkLinearMap x.1.asIdeal.primeCompl (ModuleCat.of A (Fin r → A)))
+              (LocalizedModule.mkLinearMap x.1.asIdeal.primeCompl (ModuleCat.of A I))
+              (ModuleCat.ofHom (generatorCombinationIdeal f I hfI)).hom (s₀.1 x)) := by
       rw [hypt]
     rw [IsLocalizedModule.map_LocalizedModules, map_sub, ht0 x,
-      powerSplittingMapSubtypeComp A I f hfI x.val (s₀.val x)] at h
+      powerSplittingMapSubtypeComp A I f hfI x.1 (s₀.1 x)] at h
     exact h
   rw [hval, map_add, IsLocalizedModule.map_LocalizedModules,
     show (ModuleCat.ofHom (generatorCombination f)) z = (y : A) by rw [← hz]; rfl, hA]

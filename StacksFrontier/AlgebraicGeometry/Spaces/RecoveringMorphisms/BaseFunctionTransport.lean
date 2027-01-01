@@ -81,8 +81,6 @@ function of `g` and `r` alone and what discharges every comparison of sections o
 * [Stacks Project, Tag 03G8](https://stacks.math.columbia.edu/tag/03G8)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.uniqueInverseImageTerminal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -104,10 +102,10 @@ projections of all their values agree.**  This is
 `AlgebraicGeometry.Space.directImageChartProjection_ext` read for morphisms rather than for
 sections. -/
 theorem hom_ext_directImageChartProjection (f : X ⟶ Y)
-    {A : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)}
-    {F : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)}
+    {A : Sheaf (SmallEtale.topology B S hS Y.1) (Type u)}
+    {F : Sheaf (SmallEtale.topology B S hS X.1) (Type u)}
     {m m' : A ⟶ (smallEtaleDirectImage B S hS f).obj F}
-    (h : ∀ (V : SmallEtale B S hS Y.obj) (x : A.obj.obj (op V))
+    (h : ∀ (V : SmallEtale B S hS Y.1) (x : A.obj.obj (op V))
       (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op),
       (directImageChartProjection B S hS f V j).app F (m.hom.app (op V) x) =
         (directImageChartProjection B S hS f V j).app F (m'.hom.app (op V) x)) :
@@ -121,7 +119,7 @@ structure morphism to the base factors, through the chartwise morphism of the ar
 chart of the target.  This is
 `AlgebraicGeometry.Space.chartToBase_comp_chartDiagram` at the diagram of charts the arrow
 determines. -/
-theorem chartBaseChangeMap_comp_chartToBase (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
+theorem chartBaseChangeMap_comp_chartToBase (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op) :
     (BigFppfOver.toScheme B S hS).map (chartBaseChangeMap B S hS f V j) ≫
         chartToBase B S hS Y V =
@@ -142,16 +140,16 @@ of the direct image of the terminal sheaf they are taken at.  Those of the left-
 the chartwise pullbacks of `r`, by Stacks 03G8, and the two agree because the chartwise
 morphisms are morphisms over the base. -/
 theorem baseGlobalFunction_comp_structureSharpSet (f : X ⟶ Y) (r : Γ(S, ⊤))
-    (ι : (⊤_ Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)) ⟶
+    (ι : (⊤_ Sheaf (SmallEtale.topology B S hS Y.1) (Type u)) ⟶
       (smallEtaleDirectImage B S hS f).obj
-        (⊤_ Sheaf (SmallEtale.topology B S hS X.obj) (Type u))) :
+        (⊤_ Sheaf (SmallEtale.topology B S hS X.1) (Type u))) :
     baseGlobalFunction Y r ≫ structureSharpSet B S hS f =
       ι ≫ (smallEtaleDirectImage B S hS f).map (baseGlobalFunction X r) := by
   refine hom_ext_directImageChartProjection f fun V x j ↦ ?_
   have hL : (directImageChartProjection B S hS f V j).app (structureSetSheaf B S hS X)
         ((baseGlobalFunction Y r ≫ structureSharpSet B S hS f).hom.app (op V) x) =
       chartPullback B S hS f V j ((chartToBase B S hS Y V).appTop.hom r) := by
-    change (directImageChartProjection B S hS f V j).app (structureSetSheaf B S hS X)
+    show (directImageChartProjection B S hS f V j).app (structureSetSheaf B S hS X)
         ((structureSharpSet B S hS f).hom.app (op V)
           ((baseGlobalFunction Y r).hom.app (op V) x)) = _
     rw [baseGlobalFunction_app]
@@ -194,9 +192,9 @@ theorem baseGlobalFunction_transport_smallEtaleRingedToposHom (f : X ⟶ Y) (r :
 
 /-- The value over a chart of a global function pulled back from the base, read through any
 morphism to the terminal sheaf, is `r` pulled back along the structure morphism of the chart. -/
-theorem comp_baseGlobalFunction_app {T : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)}
-    (k : T ⟶ (⊤_ Sheaf (SmallEtale.topology B S hS X.obj) (Type u))) (r : Γ(S, ⊤))
-    (U : SmallEtale B S hS X.obj) (t : T.obj.obj (op U)) :
+theorem comp_baseGlobalFunction_app {T : Sheaf (SmallEtale.topology B S hS X.1) (Type u)}
+    (k : T ⟶ (⊤_ Sheaf (SmallEtale.topology B S hS X.1) (Type u))) (r : Γ(S, ⊤))
+    (U : SmallEtale B S hS X.1) (t : T.obj.obj (op U)) :
     (k ≫ baseGlobalFunction X r).hom.app (op U) t = (chartToBase B S hS X U).appTop.hom r :=
   baseGlobalFunction_app X r U (k.hom.app (op U) t)
 
@@ -205,11 +203,11 @@ base factors through some `k` followed by `m`, then the transport is `k ≫ m` r
 section. -/
 private theorem baseFunctionTransport_eq_comp_app
     (g : RingedToposHom (smallEtaleRingedTopos B S hS X) (smallEtaleRingedTopos B S hS Y))
-    {W : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)}
-    (k : g.toToposHom.inverseImage.obj (⊤_ Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)) ⟶ W)
+    {W : Sheaf (SmallEtale.topology B S hS X.1) (Type u)}
+    (k : g.toToposHom.inverseImage.obj (⊤_ Sheaf (SmallEtale.topology B S hS Y.1) (Type u)) ⟶ W)
     (m : W ⟶ setO X) (r : Γ(S, ⊤))
     (h : g.toToposHom.inverseImage.map (baseGlobalFunction Y r) ≫ g.fSharpSet = k ≫ m)
-    (U : SmallEtale B S hS X.obj) :
+    (U : SmallEtale B S hS X.1) :
     baseFunctionTransport g r U = (k ≫ m).hom.app (op U) default :=
   congrArg (fun m : _ ⟶ setO X ↦ m.hom.app (op U) default) h
 
@@ -217,7 +215,7 @@ private theorem baseFunctionTransport_eq_comp_app
 to themselves**: over every étale chart `U` of `X` the transported function is `r` pulled back
 along the structure morphism of `U` to the base. -/
 theorem baseFunctionTransport_smallEtaleRingedToposHom (f : X ⟶ Y) (r : Γ(S, ⊤))
-    (U : SmallEtale B S hS X.obj) :
+    (U : SmallEtale B S hS X.1) :
     baseFunctionTransport (smallEtaleRingedToposHom B S hS f) r U =
       (chartToBase B S hS X U).appTop.hom r := by
   exact (baseFunctionTransport_eq_comp_app _ _ _ r
@@ -232,12 +230,12 @@ variable (g : RingedToposHom (smallEtaleRingedTopos B S hS X) (smallEtaleRingedT
 inverse image of the terminal sheaf, is the transport itself: that inverse image has a single
 section over every chart. -/
 theorem comp_inverseImageTerminal_app
-    {T : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)}
+    {T : Sheaf (SmallEtale.topology B S hS X.1) (Type u)}
     (k : T ⟶ g.toToposHom.inverseImage.obj
-      (⊤_ Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)))
+      (⊤_ Sheaf (SmallEtale.topology B S hS Y.1) (Type u)))
     (m : g.toToposHom.inverseImage.obj
-      (⊤_ Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)) ⟶ setO X)
-    (U : SmallEtale B S hS X.obj) (t : T.obj.obj (op U)) :
+      (⊤_ Sheaf (SmallEtale.topology B S hS Y.1) (Type u)) ⟶ setO X)
+    (U : SmallEtale B S hS X.1) (t : T.obj.obj (op U)) :
     (k ≫ m).hom.app (op U) t = m.hom.app (op U) default :=
   congrArg (m.hom.app (op U)) (Subsingleton.elim _ _)
 
@@ -252,11 +250,11 @@ theorem baseFunctionTransport_eq_of_twoIso
     {g' : RingedToposHom (smallEtaleRingedTopos B S hS X) (smallEtaleRingedTopos B S hS Y)}
     (t : RingedToposHom.TwoIso (A := smallEtaleRingedTopos B S hS X)
       (B := smallEtaleRingedTopos B S hS Y) g g') (r : Γ(S, ⊤))
-    (U : SmallEtale B S hS X.obj) :
+    (U : SmallEtale B S hS X.1) :
     baseFunctionTransport g r U = baseFunctionTransport g' r U := by
   have hnat := t.symm.inverseImageIso.hom.naturality (baseGlobalFunction Y r)
   have hkey : g.toToposHom.inverseImage.map (baseGlobalFunction Y r) ≫ g.fSharpSet =
-      t.symm.inverseImageIso.hom.app (⊤_ Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)) ≫
+      t.symm.inverseImageIso.hom.app (⊤_ Sheaf (SmallEtale.topology B S hS Y.1) (Type u)) ≫
         (g'.toToposHom.inverseImage.map (baseGlobalFunction Y r) ≫ g'.fSharpSet) := by
     rw [t.fSharpSet_eq, ← Category.assoc]
     exact (congrArg (fun m ↦ m ≫ g'.fSharpSet) hnat).trans (Category.assoc _ _ _)
@@ -280,21 +278,18 @@ theorem baseFunctionTransport_comp
     (r : Γ(S, ⊤))
     (hχ : χ.toToposHom.inverseImage.map (baseGlobalFunction Z r) ≫ χ.fSharpSet =
       terminal.from _ ≫ baseGlobalFunction Y r)
-    (U : SmallEtale B S hS X.obj) :
+    (U : SmallEtale B S hS X.1) :
     baseFunctionTransport (RingedToposHom.comp
         (X := smallEtaleRingedTopos B S hS X) (Y := smallEtaleRingedTopos B S hS Y)
         (Z := smallEtaleRingedTopos B S hS Z) χ g) r U =
       baseFunctionTransport g r U := by
   refine (baseFunctionTransport_eq_comp_app
     (RingedToposHom.comp (X := smallEtaleRingedTopos B S hS X) (Y := smallEtaleRingedTopos B S hS Y)
-      (Z := smallEtaleRingedTopos B S hS Z) χ g)
-    (g.toToposHom.inverseImage.map
-      (terminal.from (C := Sheaf (SmallEtale.topology B S hS Y.obj) (Type u))
-        (χ.toToposHom.inverseImage.obj (⊤_ Sheaf (SmallEtale.topology B S hS Z.obj) (Type u)))))
+      (Z := smallEtaleRingedTopos B S hS Z) χ g) (g.toToposHom.inverseImage.map (terminal.from _))
     (g.toToposHom.inverseImage.map (baseGlobalFunction Y r) ≫ g.fSharpSet) r ?_ U).trans
     (comp_inverseImageTerminal_app g _ _ U default)
   rw [RingedToposHom.fSharpSet_comp χ g]
-  change g.toToposHom.inverseImage.map (χ.toToposHom.inverseImage.map
+  show g.toToposHom.inverseImage.map (χ.toToposHom.inverseImage.map
         (baseGlobalFunction Z r)) ≫
       g.toToposHom.inverseImage.map χ.fSharpSet ≫ g.fSharpSet = _
   rw [← Category.assoc, ← Functor.map_comp, hχ, Functor.map_comp, Category.assoc]
@@ -323,7 +318,7 @@ theorem baseFunctionTransport_eq_of_twoCompatible {A P Q : AlgebraicSpaces B S h
         (Y := smallEtaleRingedTopos B S hS Q) (Z := smallEtaleRingedTopos B S hS A)
         (smallEtaleRingedToposHom B S hS pQ) ψ)
       (smallEtaleRingedToposHom B S hS pP))
-    (r : Γ(S, ⊤)) (U : SmallEtale B S hS P.obj) :
+    (r : Γ(S, ⊤)) (U : SmallEtale B S hS P.1) :
     baseFunctionTransport ψ r U = (chartToBase B S hS P U).appTop.hom r := by
   have h1 := baseFunctionTransport_comp ψ (smallEtaleRingedToposHom B S hS pQ) r
     (baseGlobalFunction_transport_smallEtaleRingedToposHom pQ r) U

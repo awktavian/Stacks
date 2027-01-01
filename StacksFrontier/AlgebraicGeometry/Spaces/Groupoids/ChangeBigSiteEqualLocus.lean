@@ -1,7 +1,6 @@
 module
 
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.ChangeBigSiteArrowSpace
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Two sections of an algebraic space whose transports agree agree locally

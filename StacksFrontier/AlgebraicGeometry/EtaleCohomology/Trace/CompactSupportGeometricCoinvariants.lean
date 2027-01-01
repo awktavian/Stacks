@@ -77,22 +77,21 @@ lemma ulift_moduleEquiv_uliftFunctor_map (Λ : Type) [Ring Λ] {E E' : ModuleCat
 
 section Psi
 
-variable (B : BigEtaleSite.{u}) (U : B.Scheme) [ConnectedSpace U.obj] (y : GeometricPoint U.obj)
+variable (B : BigEtaleSite.{u}) (U : B.Scheme) [ConnectedSpace U.1] (y : GeometricPoint U.1)
   {K : Type u} [Field K] [IsAlgClosed K] {C : Scheme.{u}} (q : C ⟶ Spec (.of K))
   [IsCurve K q] [Smooth q] [IsProper q] (Λ : Type) [Ring Λ] [Fintype Λ]
   (hn : IsUnit ((Fintype.card Λ : ℕ) : K)) {ζ : K} (hζ : IsPrimitiveRoot ζ (Fintype.card Λ))
-  (jC : U.obj ⟶ C) [IsOpenImmersion jC] (hfin : ((Set.range jC.base)ᶜ).Finite)
+  (jC : U.1 ⟶ C) [IsOpenImmersion jC] (hfin : ((Set.range jC.base)ᶜ).Finite)
 
-omit [Fintype Λ] in
 /-- The universe lift of the coinvariants `N_π` of a finite `Λ`-module `N` is finite. -/
-instance finite_ulift_coinvariants [Finite Λ]
-    (N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup U.obj y)) :
+instance finite_ulift_coinvariants
+    (N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup U.1 y)) :
     Finite ((ModuleCat.uliftFunctor.{0, u + 1} Λ).obj
       ((ModuleCat.isFG Λ).ι.obj (finiteTypeContinuousModuleCoinvariantsModule Λ _ N))) := by
-  have : Module.Finite Λ ((ModuleCat.isFG Λ).ι.obj
+  haveI : Module.Finite Λ ((ModuleCat.isFG Λ).ι.obj
       (finiteTypeContinuousModuleCoinvariantsModule Λ _ N)) :=
     (finiteTypeContinuousModuleCoinvariantsModule Λ _ N).property
-  have : Finite ((ModuleCat.isFG Λ).ι.obj (finiteTypeContinuousModuleCoinvariantsModule Λ _ N)) :=
+  haveI : Finite ((ModuleCat.isFG Λ).ι.obj (finiteTypeContinuousModuleCoinvariantsModule Λ _ N)) :=
     Module.finite_of_finite Λ
   exact Finite.of_equiv _ Equiv.ulift.symm
 
@@ -100,7 +99,7 @@ instance finite_ulift_coinvariants [Finite Λ]
 `π = π₁(U, y)`: `H²` of the largest constant quotient `ℱ_N ⟶ (N_π)_U`, followed by
 `H²(C, j_!(N_π)_U) ≅ N_π`. -/
 def curveRepresentationCoinvariantsMap
-    (N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup U.obj y)) :
+    (N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup U.1 y)) :
     ((etaleModuleGlobalSections.{u, 0} Λ C).rightDerivedPlus ((2 : ℕ) : ℤ)).obj
         ((etaleModuleExtensionByZero.{u, 0} Λ jC).obj ((representationSheaf B U y Λ).obj N)) →ₗ[Λ]
       Stacks.Trace.coinvariants (finiteTypeContinuousModuleRepresentation Λ _ N) :=
@@ -121,7 +120,7 @@ def curveRepresentationCoinvariantsMap
 /-- `curveRepresentationCoinvariantsMap` evaluated at a class `x`, as the composite of its
 factors applied to `x`. -/
 lemma curveRepresentationCoinvariantsMap_apply
-    (N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup U.obj y))
+    (N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup U.1 y))
     (x : ((etaleModuleGlobalSections.{u, 0} Λ C).rightDerivedPlus ((2 : ℕ) : ℤ)).obj
         ((etaleModuleExtensionByZero.{u, 0} Λ jC).obj ((representationSheaf B U y Λ).obj N))) :
     curveRepresentationCoinvariantsMap B U y q Λ hn hζ jC hfin N x =
@@ -139,7 +138,7 @@ lemma curveRepresentationCoinvariantsMap_apply
 
 /-- **`ψ` is natural in the representation.** -/
 theorem curveRepresentationCoinvariantsMap_naturality
-    {N N' : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup U.obj y)}
+    {N N' : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup U.1 y)}
     (v : N ⟶ N')
     (x : ((etaleModuleGlobalSections.{u, 0} Λ C).rightDerivedPlus ((2 : ℕ) : ℤ)).obj
         ((etaleModuleExtensionByZero.{u, 0} Λ jC).obj ((representationSheaf B U y Λ).obj N))) :
@@ -162,7 +161,7 @@ theorem curveRepresentationCoinvariantsMap_naturality
       ((representationSheaf B U y Λ).map (finiteTypeContinuousModuleCoinvariantsQuotient Λ _ N) ≫
         (representationSheafTrivialIsoConstant B U y Λ).hom.app
             (finiteTypeContinuousModuleCoinvariantsModule Λ _ N)) ≫
-        (constantSheaf U.obj.smallEtaleTopology (ModuleCat.{u + 1} Λ)).map
+        (constantSheaf U.1.smallEtaleTopology (ModuleCat.{u + 1} Λ)).map
           ((ModuleCat.uliftFunctor.{0, u + 1} Λ).map ((ModuleCat.isFG Λ).ι.map c)) := by
     rw [← Category.assoc, ← (representationSheaf B U y Λ).map_comp, hq, (representationSheaf B U y
         Λ).map_comp, Category.assoc, Category.assoc]
@@ -180,7 +179,7 @@ theorem curveRepresentationCoinvariantsMap_naturality
           (representationSheafTrivialIsoConstant B U y Λ).hom.app
               (finiteTypeContinuousModuleCoinvariantsModule Λ _ N))) ≫
         ((etaleModuleGlobalSections.{u, 0} Λ C).rightDerivedPlus ((2 : ℕ) : ℤ)).map
-            ((etaleModuleExtensionByZero.{u, 0} Λ jC).map ((constantSheaf U.obj.smallEtaleTopology
+            ((etaleModuleExtensionByZero.{u, 0} Λ jC).map ((constantSheaf U.1.smallEtaleTopology
             (ModuleCat.{u + 1} Λ)).map
           ((ModuleCat.uliftFunctor.{0, u + 1} Λ).map ((ModuleCat.isFG Λ).ι.map c)))) := by
     simp only [← Functor.map_comp, key]
@@ -199,7 +198,7 @@ theorem curveRepresentationCoinvariantsMap_naturality
 
 /-- **`ψ` is natural in the representation**, as an equation of linear maps. -/
 theorem curveRepresentationCoinvariantsMap_comp
-    {N N' : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup U.obj y)}
+    {N N' : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup U.1 y)}
     (v : N ⟶ N') :
     curveRepresentationCoinvariantsMap B U y q Λ hn hζ jC hfin N' ∘ₗ
         (((etaleModuleGlobalSections.{u, 0} Λ C).rightDerivedPlus ((2 : ℕ) : ℤ)).map
@@ -219,7 +218,7 @@ open Stacks.EtaleCohomology
 
 section Theta
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k))
   [IsCurve k f] [Smooth f] [GeometricallyConnected f] (kbar : Type u) [Field kbar]
   [Algebra k kbar] [IsAlgClosed kbar] [Algebra.IsAlgebraic k kbar]
   (Λ : Type) [Ring Λ] [Fintype Λ]
@@ -229,7 +228,7 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj
 the action of `π₁(X_k̄, η̄)` through `π₁(X_k̄, η̄) ⟶ π₁(X, η̄)`. -/
 abbrev geometricRepresentation
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) :
     letI := connectedSpace_of_isCurve B X f
@@ -273,7 +272,7 @@ variable (j : CompactificationOf (Over.mk f)) (hn : IsUnit ((Fintype.card Λ : �
 through the largest constant quotient. -/
 def compactSupportGeometricCoinvariantsMap
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) :
     letI := connectedSpace_of_isCurve B X f
@@ -304,7 +303,7 @@ def compactSupportGeometricCoinvariantsMap
 `representationSheafFieldBaseChangeIso` and `curveRepresentationCoinvariantsMap`. -/
 lemma compactSupportGeometricCoinvariantsMap_eq
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) :
     compactSupportGeometricCoinvariantsMap B X f kbar Λ y j hn hζ ρ =
@@ -329,7 +328,7 @@ lemma compactSupportGeometricCoinvariantsMap_eq
 /-- **The map on geometric coinvariants induced by a morphism of representations.** -/
 abbrev geometricCoinvariantsMap
     {ρ ρ' : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))} (v : ρ ⟶ ρ') :
     Stacks.Trace.coinvariants (geometricRepresentation B X f kbar Λ y ρ) →ₗ[Λ]
@@ -345,7 +344,7 @@ abbrev geometricCoinvariantsMap
 with `H²_c(X_k̄, ℱ_v)` is the induced map on coinvariants composed with `θ_ρ`. -/
 theorem compactSupportGeometricCoinvariantsMap_naturality
     {ρ ρ' : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))} (v : ρ ⟶ ρ') :
     letI := connectedSpace_of_isCurve B X f

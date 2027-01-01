@@ -62,7 +62,7 @@ public theorem exists_quotient_mvPowerSeries_algEquiv_adicCompletion
       ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫ X.presheaf.germ ⊤ x (by simp)).hom.toAlgebra
     letI : Algebra k κ :=
       ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫ X.Γevaluation x).hom.toAlgebra
-    Algebra.IsTranscendentalSeparable k κ →
+    Algebra.IsSeparableExtension k κ →
       ∃ (n : ℕ) (I : Ideal (MvPowerSeries (Fin n) κ))
         (hI : I ≤ RingHom.ker
           (MvPowerSeries.constantCoeff : MvPowerSeries (Fin n) κ →+* κ)),
@@ -83,7 +83,7 @@ public theorem exists_quotient_mvPowerSeries_algEquiv_adicCompletion
   let A := AdicCompletion (maximalIdeal R) R
   let : Algebra k A := (algebraMap R A |>.comp (algebraMap k R)).toAlgebra
   have : Algebra.FormallySmooth k κ :=
-    ((Algebra.isTranscendentalSeparable_of_charZero_and_tfae k κ).2.out 1 6).mp hsep
+    ((Algebra.isSeparableExtension_of_charZero_and_tfae k κ).2.out 1 6).mp hsep
   obtain ⟨σ, hσ⟩ := Algebra.FormallySmooth.exists_adicCompletionEvalOneₐ_comp_eq
     (AlgHom.id k κ)
   have : IsLocalRing A := Scheme.completedLocalRing_isLocal X x
@@ -95,7 +95,7 @@ public theorem exists_quotient_mvPowerSeries_algEquiv_adicCompletion
       ((maximalIdeal A).fg_of_isNoetherianRing)
   have hker : RingHom.ker (AdicCompletion.evalOneₐ (maximalIdeal R)).toRingHom =
       maximalIdeal A := by
-    change RingHom.ker (AdicCompletion.evalOneₐ (maximalIdeal R)).toRingHom =
+    show RingHom.ker (AdicCompletion.evalOneₐ (maximalIdeal R)).toRingHom =
       maximalIdeal (AdicCompletion (maximalIdeal R) R)
     rw [AdicCompletion.ker_evalOneₐ_eq_map (maximalIdeal R)
       ((maximalIdeal R).fg_of_isNoetherianRing), AdicCompletion.maximalIdeal_eq_map]
@@ -128,20 +128,20 @@ public theorem exists_quotient_mvPowerSeries_algEquiv_adicCompletion
       commutes' := by
         intro c
         rw [MvPowerSeries.algebraMap_apply]
-        change F (MvPowerSeries.C (algebraMap k κ c)) = algebraMap k A c
+        show F (MvPowerSeries.C (algebraMap k κ c)) = algebraMap k A c
         rw [hFC]
         exact σ.commutes c }
   refine ⟨n, RingHom.ker Φ.toRingHom, ?_,
     Ideal.quotientKerAlgEquivOfSurjective hF, ?_⟩
   · intro p hp
-    change MvPowerSeries.constantCoeff p = 0
+    show MvPowerSeries.constantCoeff p = 0
     change F p = 0 at hp
     rw [← hres p, hp, map_zero]
     rfl
   · apply RingHom.ext
     intro p
     obtain ⟨q, rfl⟩ := Ideal.Quotient.mk_surjective p
-    change AdicCompletion.evalOneₐ (maximalIdeal R)
+    show AdicCompletion.evalOneₐ (maximalIdeal R)
       ((Ideal.quotientKerAlgEquivOfSurjective hF) (Ideal.Quotient.mk _ q)) =
         MvPowerSeries.constantCoeff q
     simpa [Ideal.quotientKerAlgEquivOfSurjective_mk, Φ] using hres q

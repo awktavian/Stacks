@@ -63,10 +63,10 @@ def characterRepresentation [Module R M] (ρ : Representation R G M) :
   toFun g := CharacterModule.dualMulOpposite (ρ g⁻¹)
   map_one' := LinearMap.ext fun c ↦ DFunLike.ext _ _ fun m ↦ by
     change c (ρ 1⁻¹ m) = c m
-    rw [inv_one, map_one, one_apply_eq_self]
+    rw [inv_one, map_one, Module.End.one_apply]
   map_mul' g h := LinearMap.ext fun c ↦ DFunLike.ext _ _ fun m ↦ by
     change c (ρ (g * h)⁻¹ m) = c (ρ h⁻¹ (ρ g⁻¹ m))
-    rw [mul_inv_rev, map_mul, mul_apply_eq_comp]
+    rw [mul_inv_rev, map_mul, Module.End.mul_apply]
 
 /-- The contragredient representation sends a character `c` to `m ↦ c(g⁻¹ • m)`. -/
 lemma characterRepresentation_apply [Module R M] (ρ : Representation R G M) (g : G)
@@ -80,10 +80,10 @@ def characterRepresentationOfMulOpposite [Module Rᵐᵒᵖ M] (ρ : Representat
   toFun g := CharacterModule.dualOfMulOpposite (ρ g⁻¹)
   map_one' := LinearMap.ext fun c ↦ DFunLike.ext _ _ fun m ↦ by
     change c (ρ 1⁻¹ m) = c m
-    rw [inv_one, map_one, one_apply_eq_self]
+    rw [inv_one, map_one, Module.End.one_apply]
   map_mul' g h := LinearMap.ext fun c ↦ DFunLike.ext _ _ fun m ↦ by
     change c (ρ (g * h)⁻¹ m) = c (ρ h⁻¹ (ρ g⁻¹ m))
-    rw [mul_inv_rev, map_mul, mul_apply_eq_comp]
+    rw [mul_inv_rev, map_mul, Module.End.mul_apply]
 
 /-- The contragredient representation sends a character `c` to `m ↦ c(g⁻¹ • m)`. -/
 lemma characterRepresentationOfMulOpposite_apply [Module Rᵐᵒᵖ M] (ρ : Representation Rᵐᵒᵖ G M)
@@ -98,7 +98,7 @@ lemma dual_characterRepresentation [Module R M] {N : Type*} [AddCommGroup N] [Mo
     CharacterModule.dualMulOpposite f (characterRepresentation σ g c) =
       characterRepresentation ρ g (CharacterModule.dualMulOpposite f c) :=
   DFunLike.ext _ _ fun m ↦ by
-    change c (σ g⁻¹ (f m)) = c (f (ρ g⁻¹ m))
+    show c (σ g⁻¹ (f m)) = c (f (ρ g⁻¹ m))
     rw [hf]
 
 /-- The dual of an equivariant map is equivariant for the contragredient actions. -/
@@ -108,7 +108,7 @@ lemma dual_characterRepresentationOfMulOpposite [Module Rᵐᵒᵖ M] {N : Type*
     CharacterModule.dualOfMulOpposite f (characterRepresentationOfMulOpposite σ g c) =
       characterRepresentationOfMulOpposite ρ g (CharacterModule.dualOfMulOpposite f c) :=
   DFunLike.ext _ _ fun m ↦ by
-    change c (σ g⁻¹ (f m)) = c (f (ρ g⁻¹ m))
+    show c (σ g⁻¹ (f m)) = c (f (ρ g⁻¹ m))
     rw [hf]
 
 /-- Evaluation into the double character module is equivariant. -/
@@ -118,7 +118,7 @@ lemma evalMulOpposite_characterRepresentation [Module R M] (ρ : Representation 
       characterRepresentationOfMulOpposite (characterRepresentation ρ) g
         (CharacterModule.evalMulOpposite R M m) :=
   DFunLike.ext _ _ fun c ↦ by
-    change c (ρ g m) = c (ρ g⁻¹⁻¹ m)
+    show c (ρ g m) = c (ρ g⁻¹⁻¹ m)
     rw [inv_inv]
 
 /-- Evaluation into the double character module is equivariant. -/
@@ -128,7 +128,7 @@ lemma evalOfMulOpposite_characterRepresentation [Module Rᵐᵒᵖ M] (ρ : Repr
       characterRepresentation (characterRepresentationOfMulOpposite ρ) g
         (CharacterModule.evalOfMulOpposite R M m) :=
   DFunLike.ext _ _ fun c ↦ by
-    change c (ρ g m) = c (ρ g⁻¹⁻¹ m)
+    show c (ρ g m) = c (ρ g⁻¹⁻¹ m)
     rw [inv_inv]
 
 end Representation
@@ -145,13 +145,13 @@ lemma isOpen_stabilizer_character {G : Type v} [Group G] [TopologicalSpace G]
     { carrier := {g | τ g c = c}
       one_mem' := hτ1 c
       mul_mem' := fun {a b} ha hb ↦ by
-        change τ (a * b) c = c
+        show τ (a * b) c = c
         change τ a c = c at ha
         change τ b c = c at hb
         rw [hτmul, hb, ha]
       inv_mem' := fun {a} ha ↦ by
         change τ a c = c at ha
-        change τ a⁻¹ c = c
+        show τ a⁻¹ c = c
         conv_lhs => rw [← ha]
         rw [← hτmul, inv_mul_cancel, hτ1] }
   exact Subgroup.isOpen_mono (show H ≤ S from fun g hg ↦ hH g hg c) hHopen
@@ -226,7 +226,7 @@ lemma finiteTypeContinuousModuleDualObj_V (M : FiniteTypeContinuousModule.{u, v,
 `characterRepresentation`. -/
 lemma finiteTypeContinuousModuleDualObj_ρ_hom (M : FiniteTypeContinuousModule.{u, v, w} R G)
     (g : G) :
-    ((finiteTypeContinuousModuleDualObj R G M).obj.obj.obj.ρ g).asHom.hom =
+    ((finiteTypeContinuousModuleDualObj R G M).obj.obj.obj.ρ g).hom =
       characterRepresentation (finiteTypeContinuousModuleRepresentation R G M) g :=
   rfl
 

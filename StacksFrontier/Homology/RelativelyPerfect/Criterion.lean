@@ -66,8 +66,7 @@ The projective-resolution model of the derived tensor product is compared with t
 here as well, because Stacks 066P records Tor amplitude in that model while the base-change step
 needs the termwise one. The comparison is replayed untagged: the providers that own it
 (`StacksFrontier.Homology.TorAmplitude.ProjectiveResolutionModel` and
-`StacksFrontier.Homology.RelativelyPerfect.Representative`) keep it private, and it is a dedup
-target.
+`StacksFrontier.Homology.RelativelyPerfect.Representative`) keep it private, and it is a dedup target.
 
 The module structures over `R` obtained by restriction of scalars are recognized behind the
 `ModuleCat` wrapper only under a relaxed transparency during unification, so the file sets
@@ -120,7 +119,7 @@ private lemma isZero_homology_restrictScalars_iff
   rfl
 
 /-- Restriction of scalars preserves and reflects lower cohomological bounds. -/
-lemma isGE_restrictScalars_iff
+private lemma isGE_restrictScalars_iff
     {R : Type u} {A : Type u} [CommRing R] [CommRing A]
     (f : R →+* A) (K : DerivedCategory (ModuleCat.{u} A)) (a : ℤ) :
     ((ModuleCat.restrictScalars f).mapDerivedCategory.obj K).IsGE a ↔ K.IsGE a := by
@@ -318,10 +317,12 @@ private def tensorBaseChangeComplexIso
   · intro i j hij
     apply ModuleCat.hom_ext
     ext z
-    induction z using TensorProduct.inductionOn with
+    induction z using TensorProduct.induction_on with
+    | zero => rfl
     | add z t hz ht => simpa only [map_add] using congrArg₂ (· + ·) hz ht
     | tmul c y =>
-      induction c using TensorProduct.inductionOn with
+      induction c using TensorProduct.induction_on with
+      | zero => simp
       | add c d hc hd => simp only [TensorProduct.add_tmul, map_add, hc, hd]
       | tmul b t =>
         change (P.d i j).hom (b • y) ⊗ₜ[R] t =
@@ -343,7 +344,7 @@ private lemma globalDimension_polynomial_fibre_le
   have : IsRegularRing C := IsRegularRing.of_ringEquiv e.symm
   have hdim : ringKrullDim C = (Nat.card ι : WithBot ℕ∞) := by
     rw [ringKrullDim_eq_of_ringEquiv e, MvPolynomial.ringKrullDim_of_isNoetherianRing]
-    simp [ENat.card_eq_coe_natCard]
+    simp
   have heq : ringGlobalDimension C = (Nat.card ι : WithBot ℕ∞) := by
     apply ((isRegularRing_tfae (R := C) (Nat.card ι)).out 2 1).mp
     exact ⟨inferInstance, hdim⟩

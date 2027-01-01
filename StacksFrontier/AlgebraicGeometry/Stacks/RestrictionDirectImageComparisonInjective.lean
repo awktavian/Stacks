@@ -95,10 +95,10 @@ a restriction of a section obtained from the homomorphism, so it depends on the 
 
 The transporting isomorphism is a bijection on sections, which is why no information is lost. -/
 theorem FMap.app_congr_of_pushforwardHom_app_eq (fSp : X ⟶ Y)
-    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
-    (Q : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u))
-    (ξ : FMap B S hS X.obj Y.obj fSp.hom P.obj Q.obj)
-    (d : ChartDiagram B S hS X.obj Y.obj fSp.hom) (s t : Q.obj.obj (op d.V))
+    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
+    (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u))
+    (ξ : FMap B S hS X.1 Y.1 fSp.hom P.obj Q.obj)
+    (d : ChartDiagram B S hS X.1 Y.1 fSp.hom) (s t : Q.obj.obj (op d.V))
     (hst : (fMapEquivPushforwardHom_ringUniverse B S hS fSp P Q ξ).hom.app (op d.V) s =
       (fMapEquivPushforwardHom_ringUniverse B S hS fSp P Q ξ).hom.app (op d.V) t) :
     ξ.app d s = ξ.app d t := by
@@ -109,9 +109,9 @@ theorem FMap.app_congr_of_pushforwardHom_app_eq (fSp : X ⟶ Y)
     (baseChangeArrowOfChartDiagram B S hS fSp d)
     (heq_of_eq (yoneda_map_baseChangeArrowOfChartDiagram B S hS fSp d))
   have hinj : Function.Injective
-      (((sheafToPresheaf (SmallEtale.topology B S hS X.obj) (Type u)).mapIso i).app
+      (((sheafToPresheaf (SmallEtale.topology B S hS X.1) (Type u)).mapIso i).app
         (op d.U)).hom :=
-    (((sheafToPresheaf (SmallEtale.topology B S hS X.obj) (Type u)).mapIso i).app
+    (((sheafToPresheaf (SmallEtale.topology B S hS X.1) (Type u)).mapIso i).app
       (op d.U)).toEquiv.injective
   refine hinj (Eq.trans (hc s) (Eq.trans ?_ (hc t).symm))
   exact congrArg (fun z ↦ H.obj.map (baseChangeArrowOfChartDiagram B S hS fSp d).op
@@ -157,7 +157,7 @@ theorem ranSection_comp
   have key : (f.op.ran.obj ℱ.obj).map (f.map m ≫ κ).op s =
       (f.op.ran.obj ℱ.obj).map (f.map m).op ((f.op.ran.obj ℱ.obj).map κ.op s) := by
     rw [← Functor.map_comp_apply, ← op_comp]
-  change (f.op.ranCounit.app ℱ.obj).app (op Z')
+  show (f.op.ranCounit.app ℱ.obj).app (op Z')
     ((f.op.ran.obj ℱ.obj).map (f.map m ≫ κ).op s) = _
   rw [key]
   exact NatTrans.naturality_apply (f.op.ranCounit.app ℱ.obj) m.op _
@@ -245,7 +245,7 @@ theorem ranSection_congr_of_forall_chart
       ranSection B S hS p f ℱ κ s = ranSection B S hS p f ℱ κ t)
     (Z : 𝒳) (κ : f.obj Z ⟶ (restrictionFunctor B S hS G q eG).obj V) :
     ranSection B S hS p f ℱ κ s = ranSection B S hS p f ℱ κ t := by
-  refine (((isSheaf_iff_isSheaf_of_type _ ℱ.obj).1 ℱ.property).isSeparated _
+  refine (((isSheaf_iff_isSheaf_of_type _ ℱ.obj).1 ℱ.2).isSeparated _
     (restrictionFunctor_coversTop B S hS F p hF hp eF Z)).ext ?_
   rintro Z' m ⟨W₁, ⟨n⟩⟩
   obtain ⟨W₂, g, comm, m', hm'⟩ := exists_chartDiagram_comparisonChartHom_factor B S hS F G p q

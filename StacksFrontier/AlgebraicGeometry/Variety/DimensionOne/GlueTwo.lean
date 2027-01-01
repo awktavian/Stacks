@@ -127,7 +127,7 @@ private lemma exists_inf_isUnit_left_mem_jacobson_right {K : Type u} [Field K]
     have hUnitA : (uA : K) = 1 + (tA : K) :=
       congrArg (fun z : A => (z : K)) huA.unit_spec
     have hmul : (rB : K) * (uA : K) = 1 := by
-      change (tB : K) * (uBInv : K) * (uA : K) = 1
+      show (tB : K) * (uBInv : K) * (uA : K) = 1
       rw [hUnitA]
       calc
         (tB : K) * (uBInv : K) * (1 + (tA : K)) = (uBInv : K) * (1 + (tB : K)) := by
@@ -137,7 +137,7 @@ private lemma exists_inf_isUnit_left_mem_jacobson_right {K : Type u} [Field K]
       congrArg (fun z : A => (z : K)) (Units.inv_mul uA)
     exact (eq_inv_of_mul_eq_one_left hmul).trans
       (eq_inv_of_mul_eq_one_left hmul').symm
-  let r : (A ⊓ B : Subring K) := ⟨(rA : K), Subring.mem_inf.2 ⟨rA.property, hrAB ▸ rB.property⟩⟩
+  let r : (A ⊓ B : Subring K) := ⟨(rA : K), Subring.mem_inf.2 ⟨rA.2, hrAB ▸ rB.2⟩⟩
   have hrmapA : Subring.inclusion (inf_le_left : A ⊓ B ≤ A) r = rA := Subtype.ext rfl
   have hrmapB : Subring.inclusion (inf_le_right : A ⊓ B ≤ B) r = rB :=
     Subtype.ext hrAB.symm
@@ -186,7 +186,7 @@ private lemma exists_inf_localization_elements
   obtain ⟨r, hrA, hrB⟩ := exists_inf_isUnit_left_mem_jacobson_right A B tA tB htA htB htAB
   obtain ⟨s, hsB, hsA⟩ := exists_inf_isUnit_left_mem_jacobson_right B A tB tA htB htA
     ((mul_comm _ _).trans htAB)
-  let s' : (A ⊓ B : Subring K) := ⟨(s : K), (inf_comm B A).le s.property⟩
+  let s' : (A ⊓ B : Subring K) := ⟨(s : K), (inf_comm B A).le s.2⟩
   have hsB' : Subring.inclusion (inf_le_right : A ⊓ B ≤ B) s' =
       Subring.inclusion (inf_le_left : B ⊓ A ≤ B) s := Subtype.ext rfl
   have hsA' : Subring.inclusion (inf_le_left : A ⊓ B ≤ A) s' =
@@ -203,12 +203,11 @@ private lemma exists_pow_mul_mem_inf_of_jacobson {K : Type u} [Field K]
   have := dimensionLEOne_of_ringKrullDim_eq_one hB
   let xB : B := Subring.inclusion (inf_le_right : A ⊓ B ≤ B) x
   obtain ⟨n, y, hy⟩ := Ring.exists_algebraMap_eq_pow_mul xB hxB (z : K)
-  have hxA : (x : K) ^ n * (z : K) ∈ A := mul_mem (pow_mem (Subring.mem_inf.mp x.property).1
-      n) z.property
+  have hxA : (x : K) ^ n * (z : K) ∈ A := mul_mem (pow_mem (Subring.mem_inf.mp x.2).1 n) z.2
   have hxBmem : (x : K) ^ n * (z : K) ∈ B := by
     have hy' : algebraMap B K y = (x : K) ^ n * (z : K) := hy
     rw [← hy']
-    exact y.property
+    exact y.2
   exact ⟨n, ⟨(x : K) ^ n * (z : K), (Subring.mem_inf).2 ⟨hxA, hxBmem⟩⟩, rfl⟩
 
 private lemma isLocalizationAway_inf_left {K : Type u} [Field K]
@@ -226,7 +225,7 @@ private lemma isLocalizationAway_inf_left {K : Type u} [Field K]
   obtain ⟨n, q, hq⟩ := exists_pow_mul_mem_inf_of_jacobson A B hB r hrB z
   refine ⟨n, q, Subtype.ext ?_⟩
   rw [hmap]
-  change (z : K) * (r : K) ^ n = (q : K)
+  show (z : K) * (r : K) ^ n = (q : K)
   exact (mul_comm _ _).trans hq.symm
 
 private lemma isLocalizationAway_inf_right {K : Type u} [Field K]
@@ -241,14 +240,14 @@ private lemma isLocalizationAway_inf_right {K : Type u} [Field K]
     rw [hmap]
     exact Subring.inclusion_injective _
   refine localizationAway_of_powers_clearing s hsB hinj fun z ↦ ?_
-  let s' : (B ⊓ A : Subring K) := ⟨(s : K), (inf_comm A B).le s.property⟩
+  let s' : (B ⊓ A : Subring K) := ⟨(s : K), (inf_comm A B).le s.2⟩
   have hsA' : Subring.inclusion (inf_le_right : B ⊓ A ≤ A) s' =
       Subring.inclusion (inf_le_left : A ⊓ B ≤ A) s := Subtype.ext rfl
   obtain ⟨n, q, hq⟩ := exists_pow_mul_mem_inf_of_jacobson B A hA s' (hsA' ▸ hsA) z
-  let q' : (A ⊓ B : Subring K) := ⟨(q : K), (inf_comm B A).le q.property⟩
+  let q' : (A ⊓ B : Subring K) := ⟨(q : K), (inf_comm B A).le q.2⟩
   refine ⟨n, q', Subtype.ext ?_⟩
   rw [hmap]
-  change (z : K) * (s : K) ^ n = (q : K)
+  show (z : K) * (s : K) ^ n = (q : K)
   exact (mul_comm _ _).trans hq.symm
 
 private lemma isUnit_inf_of_isUnit_inclusions {K : Type u} [Field K]
@@ -272,7 +271,7 @@ private lemma isUnit_inf_of_isUnit_inclusions {K : Type u} [Field K]
       _ = (bInv : K) * ((aInv : K) * (x : K)) := by ring
       _ = (bInv : K) := by rw [haK, mul_one]
   let q : (A ⊓ B : Subring K) :=
-    ⟨(aInv : K), (Subring.mem_inf).2 ⟨aInv.property, hab ▸ bInv.property⟩⟩
+    ⟨(aInv : K), (Subring.mem_inf).2 ⟨aInv.2, hab ▸ bInv.2⟩⟩
   exact isUnit_iff_exists_inv.mpr ⟨q, Subtype.ext ((mul_comm _ _).trans haK)⟩
 
 /-- The left-hand subring gives an open immersion into the spectrum of the intersection. -/
@@ -338,15 +337,15 @@ public theorem range_specMap_inf_left_union_right
   have _ : IsLocalization.Away r A := isLocalizationAway_inf_left A B rfl hB r hrA hrB
   have _ : IsLocalization.Away s B := isLocalizationAway_inf_right A B rfl hA s hsB hsA
   have hsumA : IsUnit ((Subring.inclusion (inf_le_left : A ⊓ B ≤ A)) (r + s)) := by
-    change IsUnit ((Subring.inclusion (inf_le_left : A ⊓ B ≤ A) r) +
+    show IsUnit ((Subring.inclusion (inf_le_left : A ⊓ B ≤ A) r) +
       (Subring.inclusion (inf_le_left : A ⊓ B ≤ A) s))
     exact Ring.isUnit_add_of_isUnit_of_mem_jacobson hrA hsA
   have hsumB : IsUnit ((Subring.inclusion (inf_le_right : A ⊓ B ≤ B)) (r + s)) := by
-    change IsUnit ((Subring.inclusion (inf_le_right : A ⊓ B ≤ B) r) +
+    show IsUnit ((Subring.inclusion (inf_le_right : A ⊓ B ≤ B) r) +
       (Subring.inclusion (inf_le_right : A ⊓ B ≤ B) s))
     simpa [add_comm] using Ring.isUnit_add_of_isUnit_of_mem_jacobson hsB hrB
   have hsumR := isUnit_inf_of_isUnit_inclusions A B (r + s) hsumA hsumB
-  change Set.range (PrimeSpectrum.comap
+  show Set.range (PrimeSpectrum.comap
       (algebraMap (A ⊓ B : Subring K) A)) ∪
     Set.range (PrimeSpectrum.comap
       (algebraMap (A ⊓ B : Subring K) B)) = Set.univ
@@ -356,7 +355,7 @@ public theorem range_specMap_inf_left_union_right
   simp only [Set.mem_union, Set.mem_univ, iff_true]
   by_cases hr : r ∈ p.asIdeal
   · exact Or.inr fun hs ↦
-      p.isPrime.ne_top (Ideal.eq_top_of_isUnit_mem _ (p.asIdeal.add_mem hr hs) hsumR)
+      p.2.ne_top (Ideal.eq_top_of_isUnit_mem _ (p.asIdeal.add_mem hr hs) hsumR)
   · exact Or.inl hr
 
 /-- Multiplication identifies the tensor product over the intersection with the common fraction
@@ -384,7 +383,7 @@ public theorem intersectionTensorProductTo_bijective
       (IsFractionRing.injective B K) fun z ↦ by
         obtain ⟨n, y, hy⟩ := Ring.exists_algebraMap_eq_pow_mul rB hrB z
         refine ⟨n, y, ?_⟩
-        change (z : K) * (r : K) ^ n = (y : K)
+        show (z : K) * (r : K) ^ n = (y : K)
         exact (mul_comm _ _).trans hy.symm
   let T : Type _ := TensorProduct R A B
   let _ : Algebra B T := Algebra.TensorProduct.rightAlgebra
@@ -397,10 +396,10 @@ public theorem intersectionTensorProductTo_bijective
   have he : eTotal.toRingHom = intersectionTensorProductTo A B := by
     apply IsLocalization.ringHom_ext (Submonoid.powers rB)
     ext b
-    change eTotal (algebraMap B T b) =
+    show eTotal (algebraMap B T b) =
       intersectionTensorProductTo A B (algebraMap B T b)
     rw [eTotal.commutes]
-    change algebraMap B K b =
+    show algebraMap B K b =
       Algebra.TensorProduct.productMap
         (IsScalarTower.toAlgHom R A K)
         (IsScalarTower.toAlgHom R B K) ((1 : A) ⊗ₜ[R] b)

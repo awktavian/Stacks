@@ -63,17 +63,17 @@ source, which is a domain when the open is met and is subsingleton otherwise. -/
 @[ega "I 9.5.9" "(i), (ii)"]
 theorem isReduced_image_of_isIntegral {X Y : Scheme.{u}} (f : X ⟶ Y)
     [IsIntegral X] [QuasiCompact f] : IsReduced f.image := by
-  have hcov : TopologicalSpace.IsOpenCover (fun U : Y.affineOpens => f.imageι ⁻¹ᵁ U.val) :=
+  have hcov : TopologicalSpace.IsOpenCover (fun U : Y.affineOpens => f.imageι ⁻¹ᵁ U.1) :=
     f.imageι.iSup_preimage_eq_top (iSup_affineOpens_eq_top Y)
   refine (IsReduced.iff_of_openCover f.image (f.image.openCoverOfIsOpenCover _ hcov)).2 fun U ↦ ?_
-  change IsReduced (((f.imageι ⁻¹ᵁ U.val : f.image.Opens) : Scheme))
-  let V : f.image.Opens := f.imageι ⁻¹ᵁ U.val
-  have hVaff : IsAffine V.toScheme := U.property.preimage f.imageι
+  show IsReduced (((f.imageι ⁻¹ᵁ U.1 : f.image.Opens) : Scheme))
+  let V : f.image.Opens := f.imageι ⁻¹ᵁ U.1
+  have hVaff : IsAffine V.toScheme := U.2.preimage f.imageι
   have hred : _root_.IsReduced Γ(f.image, V) := by
     by_cases hV : Nonempty V
     · have hW : Nonempty (f.toImage ⁻¹ᵁ V) := by
         have hdense : Dense (Set.range f.toImage.base) := f.toImage.denseRange
-        obtain ⟨_, ⟨x, rfl⟩, hxV⟩ := hdense.exists_mem_open V.is_open' (Set.nonempty_coe_sort.mp hV)
+        obtain ⟨_, ⟨x, rfl⟩, hxV⟩ := hdense.exists_mem_open V.2 (Set.nonempty_coe_sort.mp hV)
         exact ⟨⟨x, hxV⟩⟩
       have : _root_.IsDomain Γ(X, f.toImage ⁻¹ᵁ V) := inferInstance
       exact isReduced_of_injective (f.toImage.app V).hom (f.toImage_app_injective U)
@@ -177,7 +177,7 @@ theorem exists_closedImmersion_model_of_isLimit
   have : CompactSpace T.left := inferInstanceAs (CompactSpace (D.obj i))
   have : QuasiSeparatedSpace T.left := inferInstanceAs (QuasiSeparatedSpace (D.obj i))
   have hT {V : Scheme.{u}} (q : V ⟶ D.obj i) : IsIso ((Over.pullback q).obj T).hom := by
-    change IsIso (pullback.snd (𝟙 (D.obj i)) q)
+    show IsIso (pullback.snd (𝟙 (D.obj i)) q)
     infer_instance
   let f : Y ⟶ T := Over.homMk Y.hom (by simp [T])
   have : LocallyOfFiniteType f.left := inferInstanceAs (LocallyOfFiniteType Y.hom)

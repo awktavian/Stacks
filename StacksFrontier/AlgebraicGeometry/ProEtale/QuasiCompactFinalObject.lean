@@ -39,7 +39,7 @@ noncomputable def isTerminal_mk_id : IsTerminal (ProEt.mk (𝟙 X)) :=
       exact (Category.comp_id f.left).symm.trans f.w
 
 /-- An affine open of `X`, as an object of the small pro-étale site. -/
-noncomputable abbrev ofAffineOpen (V : X.affineOpens) : X.ProEt := ProEt.mk V.val.ι
+noncomputable abbrev ofAffineOpen (V : X.affineOpens) : X.ProEt := ProEt.mk V.1.ι
 
 /-- The affine opens in a family covering `X` cover the final object of the small pro-étale
 site. -/
@@ -51,20 +51,20 @@ theorem coversTop_ofAffineOpen {ι : Type*} (V : ι → X.affineOpens)
     fun i => isTerminal_mk_id.from _) ?_ (Precoverage.generate_mem_toGrothendieck ?_)
   · rintro Z f ⟨W, g, h, ⟨i⟩, rfl⟩
     exact ⟨i, ⟨g⟩⟩
-  · change Presieve.map (ProEt.forget X ⋙ Over.forget X) (Presieve.ofArrows _ _) ∈
+  · show Presieve.map (ProEt.forget X ⋙ Over.forget X) (Presieve.ofArrows _ _) ∈
       Scheme.proetalePrecoverage _
     rw [Presieve.map_ofArrows]
-    have hsurj : ∀ x : X, ∃ i, x ∈ Set.range (V i).val.ι := fun x => by
+    have hsurj : ∀ x : X, ∃ i, x ∈ Set.range (V i).1.ι := fun x => by
       obtain ⟨i, hi⟩ := hV x
       exact ⟨i, by rw [Scheme.Opens.range_ι]; exact hi⟩
     have hmap : ∀ i, (ProEt.forget X ⋙ Over.forget X).map (isTerminal_mk_id.from
-        (ofAffineOpen (V i))) = (V i).val.ι := fun i => rfl
+        (ofAffineOpen (V i))) = (V i).1.ι := fun i => rfl
     simp only [hmap]
     refine ⟨Scheme.zariskiPrecoverage_le_qcPrecoverage _ ?_, ?_⟩
     · exact (Scheme.ofArrows_mem_precoverage_iff _).2
-        ⟨hsurj, fun i => (inferInstance : IsOpenImmersion (V i).val.ι)⟩
+        ⟨hsurj, fun i => (inferInstance : IsOpenImmersion (V i).1.ι)⟩
     · exact (Scheme.ofArrows_mem_precoverage_iff _).2
-        ⟨hsurj, fun i => (inferInstance : WeaklyEtale (V i).val.ι)⟩
+        ⟨hsurj, fun i => (inferInstance : WeaklyEtale (V i).1.ι)⟩
 
 /-- **Finite coverings of the final object.** If `X` is quasi-compact, every covering sieve `S`
 of the final object of `X_proét` contains the arrows from a finite family of objects which
@@ -75,18 +75,18 @@ theorem exists_finite_coversTop_le [CompactSpace X] (S : Sieve (ProEt.mk (𝟙 X
       ∀ i, S (isTerminal_mk_id.from (W i)) := by
   classical
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover
-    (fun V : X.affineOpens => ((V : X.Opens) : Set X)) (fun V => V.val.isOpen)
+    (fun V : X.affineOpens => ((V : X.Opens) : Set X)) (fun V => V.1.isOpen)
     (fun x _ => by
       obtain ⟨V, hV, hxV, -⟩ := exists_isAffineOpen_mem_and_subset (U := ⊤) (x := x) trivial
       exact Set.mem_iUnion.2 ⟨⟨V, hV⟩, hxV⟩)
-  let V : t → X.affineOpens := fun k => k.val
+  let V : t → X.affineOpens := fun k => k.1
   have hV : ∀ x : X, ∃ k, x ∈ (V k : X.Opens) := fun x => by
     obtain ⟨k, hk, hx⟩ := Set.mem_iUnion₂.1 (ht (Set.mem_univ x))
     exact ⟨⟨k, hk⟩, hx⟩
   have hE : ∀ k, ∃ E : PreZeroHypercover.{u + 1} (ofAffineOpen (V k)), Finite E.I₀ ∧
       E.presieve₀ ∈ Scheme.ProEt.precoverage X _ ∧
       E.sieve₀ ≤ S.pullback (isTerminal_mk_id.from _) ∧ ∀ i, IsAffine (E.X i).left := fun k => by
-    have : IsAffine (ofAffineOpen (V k)).left := (V k).property
+    have : IsAffine (ofAffineOpen (V k)).left := (V k).2
     exact ProEtale.exists_finite_affine_covering_le _ _
       ((ProEt.topology X).pullback_stable _ hS)
   choose E hEfin hEcov hEle _ using hE

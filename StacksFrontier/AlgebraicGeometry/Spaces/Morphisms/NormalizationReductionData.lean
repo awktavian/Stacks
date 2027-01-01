@@ -280,7 +280,7 @@ private theorem eq_id_of_isPullback_of_comp_eq (D : NormalizationData B S hS F)
     (D.map_mem_genericPoints_of_isPullback hF R hR hfull g hg f hfe π ψ hpb)
   have hdψ : yoneda.map d ≫ ψ = ψ := by
     refine (hliftu _ ?_).trans (hliftu ψ hcomm).symm
-    change (yoneda.map d ≫ ψ) ≫ D.hom = yoneda.map π ≫ f ≫ R.ι
+    show (yoneda.map d ≫ ψ) ≫ D.hom = yoneda.map π ≫ f ≫ R.ι
     rw [Category.assoc, hcomm, ← Category.assoc, ← Functor.map_comp, hd]
   refine Yoneda.fullyFaithful.map_injective (C := BigFppfOver B S hS) (hpb.hom_ext ?_ ?_)
   · rw [hdψ, CategoryTheory.Functor.map_id, Category.id_comp]
@@ -376,8 +376,7 @@ theorem chart_of_hom_reduction (D : NormalizationData B S hS F)
       (BigFppfOver.toScheme B S hS).obj Uν,
       α ≫ Scheme.normalization ((BigFppfOver.toScheme B S hS).obj U) hU =
         (BigFppfOver.toScheme B S hS).map π := Scheme.existsUnique_lift_normalization hU _
-    (fun η =>
-        D.map_mem_genericPoints_of_isPullback hF R hR hfull g hg f hfe π ψ hpb η.val η.property)
+    (fun η => D.map_mem_genericPoints_of_isPullback hF R hR hfull g hg f hfe π ψ hpb η.1 η.2)
   -- read the comparison as a morphism into the underlying scheme of `Uν`
   have hα : α ≫ (BigFppfOver.toScheme B S hS).map p = (BigFppfOver.toScheme B S hS).map π := by
     rwa [hp]
@@ -392,8 +391,7 @@ theorem chart_of_hom_reduction (D : NormalizationData B S hS F)
     rw [hp] at hcαp
     exact (Scheme.existsUnique_lift_normalization hU
       (Scheme.normalization ((BigFppfOver.toScheme B S hS).obj U) hU)
-      (fun η =>
-          Scheme.normalization_mem_genericPoints _ hU η.property)).unique hcαp (Category.id_comp _)
+      (fun η => Scheme.normalization_mem_genericPoints _ hU η.2)).unique hcαp (Category.id_comp _)
   -- the second composite is the identity, by uniqueness in Stacks 0BB4, part (4)
   have hαc : α ≫ (BigFppfOver.toScheme B S hS).map c =
       𝟙 ((BigFppfOver.toScheme B S hS).obj W) := by

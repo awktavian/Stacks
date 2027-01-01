@@ -36,10 +36,6 @@ compactification.
 * [Stacks Project, Tag 079U](https://stacks.math.columbia.edu/tag/079U)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(R)` for sheaves of modules on a small site.
@@ -261,7 +257,7 @@ theorem tensor_three_chase {C : Type*} [Category C] [MonoidalCategory C] {P₀ P
     (f : Q₂ ⟶ Q₃) (p : Q₀ ⟶ R) (k : R ⟶ Q₃) (h₁ : a ≫ c ≫ e = ε) (h₂ : b ≫ d ≫ f = p ≫ k) :
     (tensor C).map (a ×ₘ b) ≫ (tensor C).map (c ×ₘ d) ≫ (tensor C).map (e ×ₘ f) =
       (tensor C).map (ε ×ₘ p) ≫ P₃ ◁ k := by
-  change (a ⊗ₘ b) ≫ (c ⊗ₘ d) ≫ (e ⊗ₘ f) = (ε ⊗ₘ p) ≫ P₃ ◁ k
+  show (a ⊗ₘ b) ≫ (c ⊗ₘ d) ≫ (e ⊗ₘ f) = (ε ⊗ₘ p) ≫ P₃ ◁ k
   rw [tensorHom_comp_tensorHom, tensorHom_comp_tensorHom, h₁, h₂, MonoidalCategory.tensorHom_def,
     MonoidalCategory.tensorHom_def,
     whiskerLeft_comp]
@@ -601,7 +597,7 @@ theorem tensorPullComparison_naturality {A₁ A₂ : quasiCoherentDerivedCategor
         (comparison X).functor.map
           (((ProjectionFormulaMonoidal.standardTensorBifunctor X).map
             ((comparison X).inverse.map α.hom)).app ((pull f).obj D)) := by
-      change (comparison X).functor.map
+      show (comparison X).functor.map
         (((ProjectionFormulaMonoidal.standardTensorBifunctor X).map
           ((comparison X).inverse.map α.hom)).app ((pull f).obj D) ≫
           ((ProjectionFormulaMonoidal.standardTensorBifunctor X).obj
@@ -616,7 +612,7 @@ theorem tensorPullComparison_naturality {A₁ A₂ : quasiCoherentDerivedCategor
         (@MonoidalCategory.tensor _ _ (Scheme.Modules.canonicalDerivedMonoidal X)).map
           ((comparison X).functor.map ((comparison X).inverse.map α.hom) ×ₘ
             𝟙 ((comparison X).functor.obj ((pull f).obj D))) := by
-      change (@MonoidalCategory.tensor _ _ (Scheme.Modules.canonicalDerivedMonoidal X)).map
+      show (@MonoidalCategory.tensor _ _ (Scheme.Modules.canonicalDerivedMonoidal X)).map
           ((comparison X).functor.map ((comparison X).inverse.map α.hom) ×ₘ
             (comparison X).functor.map (𝟙 _)) = _
       rw [CategoryTheory.Functor.map_id]
@@ -650,7 +646,7 @@ theorem tensorPullComparison_naturality {A₁ A₂ : quasiCoherentDerivedCategor
           (A₂, (quasiCoherentDerivedPullback' f).obj (toQCoh ⟨D, hD⟩))) =
         (((quasiCoherentDerivedTensor X).obj ((quasiCoherentDerivedPullback' f).obj
           (toQCoh ⟨D, hD⟩))).map α).hom := by
-      change (((quasiCoherentDerivedTensor X).map (𝟙 _)).app A₁ ≫
+      show (((quasiCoherentDerivedTensor X).map (𝟙 _)).app A₁ ≫
         ((quasiCoherentDerivedTensor X).obj _).map α).hom = _
       rw [CategoryTheory.Functor.map_id, NatTrans.id_app, Category.id_comp]
       rfl

@@ -325,10 +325,10 @@ theorem ker_constantSections_mkQ_le_pow_smul_top (U : C) (n : ℕ) :
       mul_one]
   intro s hs
   have h0 : (tensorComparison J (ModuleCat.of R R) (ModuleCat.of R (R ⧸ I ^ n))
-      (ModuleCat.of R (R ⧸ I ^ n)) (TensorProduct.lid R (R ⧸ I ^ n)) U).val
+      (ModuleCat.of R (R ⧸ I ^ n)) (TensorProduct.lid R (R ⧸ I ^ n)) U).1
         (s ⊗ₜ[R] (1 : R ⧸ I ^ n)) = 0 := by
     rw [(tensorComparison J (ModuleCat.of R R) (ModuleCat.of R (R ⧸ I ^ n))
-      (ModuleCat.of R (R ⧸ I ^ n)) (TensorProduct.lid R (R ⧸ I ^ n)) U).property s 1, hmap]
+      (ModuleCat.of R (R ⧸ I ^ n)) (TensorProduct.lid R (R ⧸ I ^ n)) U).2 s 1, hmap]
     exact hs
   have h1 : s ⊗ₜ[R] (1 : R ⧸ I ^ n) = 0 :=
     (bijective_tensorComparison J (ModuleCat.of R R) (ModuleCat.of R (R ⧸ I ^ n))

@@ -53,17 +53,17 @@ the ambient space, so the two nested subspaces are homeomorphic. -/
 def subtypeCommHomeomorph {Y : Type*} [TopologicalSpace Y] (U S : Set Y) :
     {u : ↥U // (u : Y) ∈ S} ≃ₜ {x : ↥S // (x : Y) ∈ U} where
   toEquiv :=
-    { toFun := fun u ↦ ⟨⟨u.val.val, u.property⟩, u.val.property⟩
-      invFun := fun x ↦ ⟨⟨x.val.val, x.property⟩, x.val.property⟩
+    { toFun := fun u ↦ ⟨⟨u.1.1, u.2⟩, u.1.2⟩
+      invFun := fun x ↦ ⟨⟨x.1.1, x.2⟩, x.1.2⟩
       left_inv := fun _ ↦ rfl
       right_inv := fun _ ↦ rfl }
   continuous_toFun := by
     refine continuous_induced_rng.mpr (continuous_induced_rng.mpr ?_)
-    change Continuous fun z : {u : ↥U // (u : Y) ∈ S} ↦ (z.val.val : Y)
+    change Continuous fun z : {u : ↥U // (u : Y) ∈ S} ↦ (z.1.1 : Y)
     exact continuous_subtype_val.comp continuous_subtype_val
   continuous_invFun := by
     refine continuous_induced_rng.mpr (continuous_induced_rng.mpr ?_)
-    change Continuous fun z : {x : ↥S // (x : Y) ∈ U} ↦ (z.val.val : Y)
+    change Continuous fun z : {x : ↥S // (x : Y) ∈ U} ↦ (z.1.1 : Y)
     exact continuous_subtype_val.comp continuous_subtype_val
 
 /-- The image of the generic point of an irreducible component of a Noetherian space under an

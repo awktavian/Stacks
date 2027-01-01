@@ -74,18 +74,6 @@ namespace AlgebraicGeometry.FormalSpace
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- Pullbacks of presheaves on the big fppf site over `S`, given directly: instance search for
-them times out under Lean v4.35.0. -/
-local instance (priority := high) hasPullbacks_presheaf_CompletionGluing :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  CategoryTheory.Limits.functorCategoryHasLimitsOfShape
-
-/-- The pullback of two morphisms of presheaves on the big fppf site over `S`. -/
-local instance (priority := high) hasPullback_presheaf_CompletionGluing
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- The completion of a coproduct of algebraic spaces over `X`, with each summand completed
 along the inverse image of `T` under its own structure morphism, is the coproduct of the
 completions, the injections being the restriction morphisms of completions. -/
@@ -118,12 +106,12 @@ theorem nonempty_isColimit_cofan_completionSheafRestrict {X : (BigFppfOver B S h
     fun g k ↦ Cofan.IsColimit.fac hc g k
   refine ⟨Cofan.IsColimit.mk _ (fun s ↦ Cofan.IsColimit.desc hc (fun k ↦ (E k).inv ≫ s.inj k))
     (fun s k ↦ ?_) (fun s m hm ↦ Cofan.IsColimit.hom_ext hc _ _ fun k ↦ ?_)⟩
-  · change Space.completionSheafRestrict B S hS (ιV k).hom _ _ _ ≫ _ = _
+  · show Space.completionSheafRestrict B S hS (ιV k).hom _ _ _ ≫ _ = _
     rw [hleg, Category.assoc, hfac, Iso.hom_inv_id_assoc]
-  · change Space.completionSheafMap B S hS (ιV k).hom _ ≫ m =
+  · show Space.completionSheafMap B S hS (ιV k).hom _ ≫ m =
       Space.completionSheafMap B S hS (ιV k).hom _ ≫ _
     rw [hfac, ← hm k]
-    change _ = (E k).inv ≫ Space.completionSheafRestrict B S hS (ιV k).hom _ _ _ ≫ m
+    show _ = (E k).inv ≫ Space.completionSheafRestrict B S hS (ιV k).hom _ _ _ ≫ m
     rw [hleg, Category.assoc, Iso.inv_hom_id_assoc]
 
 /-- Two factorizations of one morphism of presheaves induce the same restriction morphism of
@@ -399,7 +387,7 @@ theorem isPullback_openSubspaceOfPointsRestrict_sigma {X : (BigFppfOver B S hS)�
     have e : P.map (ιV' k ≫ φ) = Space.openSubspaceOfPointsRestrict B S hS (a k) _ Tᶜ
         (hsub _ _ _ (hpre (ιV k).hom qV (a k) (hqV k)).symm) := by
       apply hι
-      change (Space.openSubspaceOfPoints B S hS _ _).ι ≫ (ιV k).hom ≫ qV =
+      show (Space.openSubspaceOfPoints B S hS _ _).ι ≫ (ιV k).hom ≫ qV =
         (Space.openSubspaceOfPoints B S hS _ _).ι ≫ a k
       rw [hqV]
     have : IsIso (P.map (ιV' k ≫ φ)) := by
@@ -411,7 +399,7 @@ theorem isPullback_openSubspaceOfPointsRestrict_sigma {X : (BigFppfOver B S hS)�
     have e : P.map (κ' p ≫ t' ≫ φ) = Space.openSubspaceOfPointsRestrict B S hS (c p) _ Tᶜ
         (hsub _ _ _ (hpre (κ p).hom qR (c p) (hqR p)).symm) := by
       apply hι
-      change (Space.openSubspaceOfPoints B S hS _ _).ι ≫ (κ p).hom ≫ t.hom ≫ qV =
+      show (Space.openSubspaceOfPoints B S hS _ _).ι ≫ (κ p).hom ≫ t.hom ≫ qV =
         (Space.openSubspaceOfPoints B S hS _ _).ι ≫ c p
       rw [ht', hqR]
     have : IsIso (P.map (κ' p ≫ t' ≫ φ)) := by
@@ -422,19 +410,19 @@ theorem isPullback_openSubspaceOfPointsRestrict_sigma {X : (BigFppfOver B S hS)�
   have ht'' : ∀ p, κ' p ≫ t' = fst' p ≫ ιV' p.1 := fun p ↦ by
     apply P.map_injective
     apply hι
-    change (Space.openSubspaceOfPoints B S hS _ _).ι ≫ (κ p).hom ≫ t.hom =
+    show (Space.openSubspaceOfPoints B S hS _ _).ι ≫ (κ p).hom ≫ t.hom =
       (Space.openSubspaceOfPoints B S hS _ _).ι ≫ (fst p).hom ≫ (ιV p.1).hom
     rw [show (κ p).hom ≫ t.hom = (fst p).hom ≫ (ιV p.1).hom from congrArg (fun m ↦ m.hom) (ht p)]
   have hs'' : ∀ p, κ' p ≫ s' = snd' p ≫ ιV' p.2 := fun p ↦ by
     apply P.map_injective
     apply hι
-    change (Space.openSubspaceOfPoints B S hS _ _).ι ≫ (κ p).hom ≫ s.hom =
+    show (Space.openSubspaceOfPoints B S hS _ _).ι ≫ (κ p).hom ≫ s.hom =
       (Space.openSubspaceOfPoints B S hS _ _).ι ≫ (snd p).hom ≫ (ιV p.2).hom
     rw [show (κ p).hom ≫ s.hom = (snd p).hom ≫ (ιV p.2).hom from congrArg (fun m ↦ m.hom) (hs p)]
   have hst : ∀ p, κ' p ≫ s' ≫ φ = κ' p ≫ t' ≫ φ := fun p ↦ by
     apply P.map_injective
     apply hι
-    change (Space.openSubspaceOfPoints B S hS _ _).ι ≫ (κ p).hom ≫ s.hom ≫ qV =
+    show (Space.openSubspaceOfPoints B S hS _ _).ι ≫ (κ p).hom ≫ s.hom ≫ qV =
       (Space.openSubspaceOfPoints B S hS _ _).ι ≫ (κ p).hom ≫ t.hom ≫ qV
     rw [hs', ht']
   have hsq : ∀ p, IsPullback (fst' p) (snd' p) (ιV' p.1 ≫ φ) (ιV' p.2 ≫ φ) := fun p ↦ by
@@ -735,7 +723,7 @@ theorem isPullback_openSubspaceOfPointsRestrict_of_isPullback
     hP1.flip
   refine (cancel_mono
     (Space.openSubspaceOfPoints B S hS Q (Space.pointsMap B S hS _ qQ ⁻¹' T)ᶜ).ι).mp ?_
-  change (Space.openSubspaceOfPoints B S hS _ _).ι ≫ t ≫ π =
+  show (Space.openSubspaceOfPoints B S hS _ _).ι ≫ t ≫ π =
     (Space.openSubspaceOfPoints B S hS _ _).ι ≫ s ≫ π
   rw [hk.w]
 
@@ -795,14 +783,14 @@ theorem isIso_pullback_snd_of_isPullback_quotient {X : (BigFppfOver B S hS)ᵒ�
     exact Sheaf.epi_of_isLocallySurjective πS
   have : Epi φS := by
     have : IsSplitEpi φS := ⟨⟨ObjectProperty.homMk σ, P.map_injective hσ⟩⟩
-    exact IsSplitEpi.epi φS
+    infer_instance
   obtain ⟨e, he⟩ := exists_iso_of_isPullback_of_epi (t' := tS) (s' := sS) πS φS
     (isPullback_sheaf_of_hom hkπ) (isPullback_sheaf_of_hom hopen)
   have hqe : qS = e.hom := by
     rw [← cancel_epi πS, he]
     apply P.map_injective
     refine (cancel_mono (Space.openSubspaceOfPoints B S hS X Tᶜ).ι).mp ?_
-    change (Space.openSubspaceOfPoints B S hS _ _).ι ≫ π.hom ≫ qQ =
+    show (Space.openSubspaceOfPoints B S hS _ _).ι ≫ π.hom ≫ qQ =
       (Space.openSubspaceOfPoints B S hS _ _).ι ≫ qV
     rw [hπq]
   have : IsIso qS := hqe ▸ inferInstance

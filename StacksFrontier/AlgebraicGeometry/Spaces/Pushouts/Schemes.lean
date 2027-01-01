@@ -117,22 +117,22 @@ large. -/
 private lemma mk_affineOpens_pushoutScheme_le :
     #(pushoutScheme s).affineOpens ≤ max s.X.size s.Y.size := by
   let f : (pushoutScheme s).affineOpens → s.X.affineOpens × s.Y.affineOpens := fun U =>
-    (⟨pushoutInl s ⁻¹ᵁ U.val, U.property.preimage (pushoutInl s)⟩,
-      ⟨pushoutInr s ⁻¹ᵁ U.val, U.property.preimage (pushoutInr s)⟩)
+    (⟨pushoutInl s ⁻¹ᵁ U.1, U.2.preimage (pushoutInl s)⟩,
+      ⟨pushoutInr s ⁻¹ᵁ U.1, U.2.preimage (pushoutInr s)⟩)
   have hf : Function.Injective f := by
     intro U V h
     apply Subtype.ext
     ext p
     rcases pushoutScheme_jointly_surjective s p with ⟨y, hy⟩ | ⟨x, hx⟩
-    · have hpre : pushoutInr s ⁻¹ᵁ U.val = pushoutInr s ⁻¹ᵁ V.val :=
-        congrArg (fun q : s.X.affineOpens × s.Y.affineOpens => q.2.val) h
+    · have hpre : pushoutInr s ⁻¹ᵁ U.1 = pushoutInr s ⁻¹ᵁ V.1 :=
+        congrArg (fun q : s.X.affineOpens × s.Y.affineOpens => q.2.1) h
       rw [← hy]
-      change y ∈ (pushoutInr s ⁻¹ᵁ U.val).carrier ↔ y ∈ (pushoutInr s ⁻¹ᵁ V.val).carrier
+      show y ∈ (pushoutInr s ⁻¹ᵁ U.1).1 ↔ y ∈ (pushoutInr s ⁻¹ᵁ V.1).1
       rw [hpre]
-    · have hpre : pushoutInl s ⁻¹ᵁ U.val = pushoutInl s ⁻¹ᵁ V.val :=
-        congrArg (fun q : s.X.affineOpens × s.Y.affineOpens => q.1.val) h
+    · have hpre : pushoutInl s ⁻¹ᵁ U.1 = pushoutInl s ⁻¹ᵁ V.1 :=
+        congrArg (fun q : s.X.affineOpens × s.Y.affineOpens => q.1.1) h
       rw [← hx]
-      change x ∈ (pushoutInl s ⁻¹ᵁ U.val).carrier ↔ x ∈ (pushoutInl s ⁻¹ᵁ V.val).carrier
+      show x ∈ (pushoutInl s ⁻¹ᵁ U.1).1 ↔ x ∈ (pushoutInl s ⁻¹ᵁ V.1).1
       rw [hpre]
   calc
     #((pushoutScheme s).affineOpens) ≤ #(s.X.affineOpens × s.Y.affineOpens) :=
@@ -147,29 +147,29 @@ private lemma mk_affineOpens_pushoutScheme_le :
 /-- The sections of the pushout over an affine open are no more numerous than the two schemes
 being glued are large. -/
 private lemma mk_sections_pushoutScheme_le (U : (pushoutScheme s).affineOpens) :
-    #Γ(pushoutScheme s, U.val) ≤ max s.X.size s.Y.size := by
-  let hPB := (pushoutStructureSheaf_isPullback s U.val).map (forget CommRingCat)
-  let f : Γ(pushoutScheme s, U.val) → Γ(s.Y, pushoutInr s ⁻¹ᵁ U.val) ×
-      Γ(s.X, pushoutInl s ⁻¹ᵁ U.val) := fun a =>
-    ((pushoutInr s).app U.val a, (pushoutInl s).app U.val a)
+    #Γ(pushoutScheme s, U.1) ≤ max s.X.size s.Y.size := by
+  let hPB := (pushoutStructureSheaf_isPullback s U.1).map (forget CommRingCat)
+  let f : Γ(pushoutScheme s, U.1) → Γ(s.Y, pushoutInr s ⁻¹ᵁ U.1) ×
+      Γ(s.X, pushoutInl s ⁻¹ᵁ U.1) := fun a =>
+    ((pushoutInr s).app U.1 a, (pushoutInl s).app U.1 a)
   have hf : Function.Injective f := fun a b hab =>
     PullbackCone.IsLimit.type_ext hPB.isLimit (congrArg Prod.fst hab) (congrArg Prod.snd hab)
-  have hY : #Γ(s.Y, pushoutInr s ⁻¹ᵁ U.val) ≤ max s.X.size s.Y.size :=
+  have hY : #Γ(s.Y, pushoutInr s ⁻¹ᵁ U.1) ≤ max s.X.size s.Y.size :=
     le_trans (Scheme.mk_sections_le_size s.Y
-      ⟨pushoutInr s ⁻¹ᵁ U.val, U.property.preimage (pushoutInr s)⟩)
+      ⟨pushoutInr s ⁻¹ᵁ U.1, U.2.preimage (pushoutInr s)⟩)
       (le_max_right s.X.size s.Y.size)
-  have hX : #Γ(s.X, pushoutInl s ⁻¹ᵁ U.val) ≤ max s.X.size s.Y.size :=
+  have hX : #Γ(s.X, pushoutInl s ⁻¹ᵁ U.1) ≤ max s.X.size s.Y.size :=
     le_trans (Scheme.mk_sections_le_size s.X
-      ⟨pushoutInl s ⁻¹ᵁ U.val, U.property.preimage (pushoutInl s)⟩)
+      ⟨pushoutInl s ⁻¹ᵁ U.1, U.2.preimage (pushoutInl s)⟩)
       (le_max_left s.X.size s.Y.size)
   calc
-    #(Γ(pushoutScheme s, U.val)) ≤
-        #(Γ(s.Y, pushoutInr s ⁻¹ᵁ U.val) × Γ(s.X, pushoutInl s ⁻¹ᵁ U.val)) :=
+    #(Γ(pushoutScheme s, U.1)) ≤
+        #(Γ(s.Y, pushoutInr s ⁻¹ᵁ U.1) × Γ(s.X, pushoutInl s ⁻¹ᵁ U.1)) :=
       Cardinal.mk_le_of_injective hf
-    _ = #Γ(s.Y, pushoutInr s ⁻¹ᵁ U.val) * #Γ(s.X, pushoutInl s ⁻¹ᵁ U.val) := by
+    _ = #Γ(s.Y, pushoutInr s ⁻¹ᵁ U.1) * #Γ(s.X, pushoutInl s ⁻¹ᵁ U.1) := by
       simp [Cardinal.mk_prod]
-    _ ≤ max (max #Γ(s.Y, pushoutInr s ⁻¹ᵁ U.val)
-        #Γ(s.X, pushoutInl s ⁻¹ᵁ U.val)) ℵ₀ := Cardinal.mul_le_max _ _
+    _ ≤ max (max #Γ(s.Y, pushoutInr s ⁻¹ᵁ U.1)
+        #Γ(s.X, pushoutInl s ⁻¹ᵁ U.1)) ℵ₀ := Cardinal.mul_le_max _ _
     _ ≤ max s.X.size s.Y.size :=
       max_le (max_le hY hX) ((Scheme.aleph0_le_size s.X).trans (le_max_left _ _))
 
@@ -385,7 +385,7 @@ private theorem exists_etaleDescent_span
   have hCompat : E.map WalkingSpan.Hom.fst ≫ qL = E.map WalkingSpan.Hom.snd ≫ qR := by
     apply Over.OverMorphism.ext
     apply B.inclusion.map_injective
-    change Q.map (E.map WalkingSpan.Hom.fst) ≫ pushoutInl t =
+    show Q.map (E.map WalkingSpan.Hom.fst) ≫ pushoutInl t =
       Q.map (E.map WalkingSpan.Hom.snd) ≫ pushoutInr t
     exact (pushoutAlongClosedImmersionAndIntegral t).isPushout.w
   let qBase : PushoutCocone (E.map WalkingSpan.Hom.fst) (E.map WalkingSpan.Hom.snd) :=
@@ -472,7 +472,7 @@ private noncomputable def isColimit_of_etale_isSeparated
       (locallyQuasiFinite_of_etale v).1, (locallyQuasiFinite_of_etale v).2⟩
   obtain ⟨F, hF, hobj, _⟩ := etaleTriple_pushout_equivalence s
   let := hF
-  let d := (F.objPreimage W).val
+  let d := (F.objPreimage W).1
   let t := inducedSituation s d
   let k : Over.mk (pushoutMap s d) ≅ Over.mk v :=
     (eqToIso (hobj (F.objPreimage W)).symm) ≪≫
@@ -635,12 +635,12 @@ private theorem existsUnique_algebraicSpace_desc
   · intro g hg
     apply hu g
     rintro ⟨(_ | (_ | _))⟩
-    · change yoneda.map (fppfOverI s B hS hX hZ ≫ fppfOverInl s B hS hX hP) ≫ g =
+    · show yoneda.map (fppfOverI s B hS hX hZ ≫ fppfOverInl s B hS hX hP) ≫ g =
         (𝟙 _) ≫ (yoneda.map (fppfOverI s B hS hX hZ) ≫ a)
       rw [yoneda.map_comp, Category.assoc, hg.1, Category.id_comp]
-    · change yoneda.map (fppfOverInl s B hS hX hP) ≫ g = (𝟙 _) ≫ a
+    · show yoneda.map (fppfOverInl s B hS hX hP) ≫ g = (𝟙 _) ≫ a
       simpa only [Category.id_comp] using hg.1
-    · change yoneda.map (fppfOverInr s B hS hY hP) ≫ g = (𝟙 _) ≫ b
+    · show yoneda.map (fppfOverInr s B hS hY hP) ≫ g = (𝟙 _) ≫ b
       simpa only [Category.id_comp] using hg.2
 
 /-- **Stacks 0EDP.** In the standing situation of [Stacks Project, Tag 0ECI], the scheme pushout
@@ -681,7 +681,7 @@ theorem pushout_isPushout_algebraicSpaces :
   classical
   refine IsPushout.of_isColimit (PushoutCocone.IsColimit.mk ?_ (fun t => ?_) ?_ ?_ ?_)
   · apply ObjectProperty.hom_ext
-    change yoneda.map (fppfOverI s B hS hX hZ) ≫ yoneda.map (fppfOverInl s B hS hX hP) =
+    show yoneda.map (fppfOverI s B hS hX hZ) ≫ yoneda.map (fppfOverInl s B hS hX hP) =
       yoneda.map (fppfOverJ s B hS hY hZ) ≫ yoneda.map (fppfOverInr s B hS hY hP)
     rw [← yoneda.map_comp, ← yoneda.map_comp]
     congr 1

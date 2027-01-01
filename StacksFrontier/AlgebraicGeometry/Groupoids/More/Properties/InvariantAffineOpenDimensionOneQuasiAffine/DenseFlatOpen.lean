@@ -131,7 +131,7 @@ private lemma genericPoint_mem_dense_open
   have hηZ : IsGenericPoint η Z :=
     hZ.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents Z hZ)
   by_contra hηW
-  have hdisj : ¬ (W.carrier ∩ Z).Nonempty := fun h =>
+  have hdisj : ¬ (W.1 ∩ Z).Nonempty := fun h =>
     hηW ((hηZ.mem_open_set_iff hWopen).2 (by simpa [Set.inter_comm] using h))
   let C : Set (Set X) := {D | D ∈ irreducibleComponents X ∧ D ≠ Z}
   have hCfinite : C.Finite := hcomponents.subset fun D hD => hD.1
@@ -162,29 +162,29 @@ private lemma image_irreducibleComponent_of_closed_generalizing
     (hZ : Z ∈ irreducibleComponents X) :
     f.base '' Z ∈ irreducibleComponents Y := by
   let η : genericPoints X := genericPoints.ofComponent ⟨Z, hZ⟩
-  have hη : IsGenericPoint η.val Z := genericPoints.isGenericPoint_ofComponent ⟨Z, hZ⟩
+  have hη : IsGenericPoint η.1 Z := genericPoints.isGenericPoint_ofComponent ⟨Z, hZ⟩
   have hI : IsIrreducible (f.base '' Z) := hZ.1.image f.base f.continuous.continuousOn
   have hIc : IsClosed (f.base '' Z) :=
     hclosed Z (isClosed_of_mem_irreducibleComponents Z hZ)
-  have hηI : IsGenericPoint (f.base η.val) (f.base '' Z) := by
+  have hηI : IsGenericPoint (f.base η.1) (f.base '' Z) := by
     simpa only [hIc.closure_eq] using hη.image f.continuous
   refine ⟨hI, fun V hV hIV => ?_⟩
   obtain ⟨W, hW, hVW⟩ :=
     exists_mem_irreducibleComponents_subset_of_isIrreducible V hV
   have hIW : f.base '' Z ⊆ W := hIV.trans hVW
   let ξ : genericPoints Y := genericPoints.ofComponent ⟨W, hW⟩
-  have hξ : IsGenericPoint ξ.val W := genericPoints.isGenericPoint_ofComponent ⟨W, hW⟩
-  have hrel : ξ.val ⤳ f.base η.val := by
+  have hξ : IsGenericPoint ξ.1 W := genericPoints.isGenericPoint_ofComponent ⟨W, hW⟩
+  have hrel : ξ.1 ⤳ f.base η.1 := by
     rw [specializes_iff_mem_closure, hξ]
-    have hηmem : η.val ∈ Z := by rw [← hη]; exact subset_closure (by simp)
-    exact hIW ⟨η.val, hηmem, rfl⟩
+    have hηmem : η.1 ∈ Z := by rw [← hη]; exact subset_closure (by simp)
+    exact hIW ⟨η.1, hηmem, rfl⟩
   obtain ⟨x, hx, hfx⟩ := hgen hrel
   have hZsub : Z ⊆ closure {x} := by
     rw [← hη]
     exact closure_minimal (Set.singleton_subset_iff.mpr hx.mem_closure) isClosed_closure
   have hxcl : closure {x} = Z :=
     subset_antisymm (hZ.2 isIrreducible_singleton.closure hZsub) hZsub
-  have hxη : x = η.val :=
+  have hxη : x = η.1 :=
     IsGenericPoint.eq (by simpa [hxcl] : IsGenericPoint x Z) hη
   have hξI : W = f.base '' Z := by
     rw [← hξ, ← hηI, ← hfx, hxη]
@@ -196,7 +196,7 @@ private lemma eq_of_specializes_same_fiber {X Y : Scheme.{u}} (f : X ⟶ Y)
     [IsIntegralHom f] {x y : X} (hxy : x ⤳ y) (hfy : f.base x = f.base y) : x = y := by
   let yF : f.fiber (f.base x) := (f.fiberHomeo (f.base x)).symm ⟨y, hfy.symm⟩
   have hF : f.asFiber x ⤳ yF := by
-    change (f.fiberHomeo (f.base x)).symm ⟨x, rfl⟩ ⤳ yF
+    show (f.fiberHomeo (f.base x)).symm ⟨x, rfl⟩ ⤳ yF
     exact ((subtype_specializes_iff ..).2 hxy).map
       (f.fiberHomeo (f.base x)).symm.continuous
   have h := congrArg (f.fiberι (f.base x)) (Set.mem_singleton_iff.mp
@@ -707,9 +707,9 @@ lemma exists_invariant_affineOpen_of_dense_flat_open
       hV.image_of_isOpenImmersion k.left, ⟨y, hy, rfl⟩⟩
   let ι := {C : Set H.objects.left // C ∈ irreducibleComponents H.objects.left}
   have : Finite ι := NoetherianSpace.finite_irreducibleComponents.to_subtype
-  let η : ι → H.objects.left := fun C => C.property.1.genericPoint
-  have hη (C : ι) : IsGenericPoint (η C) C.val :=
-    C.property.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents _ C.property)
+  let η : ι → H.objects.left := fun C => C.2.1.genericPoint
+  have hη (C : ι) : IsGenericPoint (η C) C.1 :=
+    C.2.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents _ C.2)
   let j := k.left ≫ G.objects.left.toSpecΓ
   let I := PrimeSpectrum.vanishingIdeal (Set.range j)ᶜ
   have hI := zeroLocus_vanishingIdeal_compl_range j
@@ -717,7 +717,7 @@ lemma exists_invariant_affineOpen_of_dense_flat_open
     AlgebraicGeometry.exists_mem_ideal_invariant_affine_preimage_basicOpen H06AD H
       (AlgebraicGeometry.finitePresentation_of_finiteType H.source.left)
       (AlgebraicGeometry.finitePresentation_of_finiteType H.target.left) η
-      (fun C y hy => generic_orbit_of_generic_point H ⟨C.val, C.property, hη C⟩ hy) j I
+      (fun C y hy => generic_orbit_of_generic_point H ⟨C.1, C.2, hη C⟩ hy) j I
       (by rw [hI]; exact disjoint_compl_right)
       (by
         convert isClosed_univ using 1
@@ -732,7 +732,7 @@ lemma exists_invariant_affineOpen_of_dense_flat_open
     exact ⟨y, G.objects.left.toSpecΓ.isEmbedding.injective hy⟩
   have himage : k.left ''ᵁ (j ⁻¹ᵁ PrimeSpectrum.basicOpen f) =
       G.objects.left.basicOpen f := by
-    change k.left ''ᵁ (k.left ⁻¹ᵁ G.objects.left.toSpecΓ ⁻¹ᵁ PrimeSpectrum.basicOpen f) = _
+    show k.left ''ᵁ (k.left ⁻¹ᵁ G.objects.left.toSpecΓ ⁻¹ᵁ PrimeSpectrum.basicOpen f) = _
     rw [G.objects.left.toSpecΓ_preimage_basicOpen]
     exact SetLike.coe_injective (Set.image_preimage_eq_of_subset hfW)
   have hfinv : Stacks.Groupoids.IsInvariantOpen G (G.objects.left.basicOpen f) := by

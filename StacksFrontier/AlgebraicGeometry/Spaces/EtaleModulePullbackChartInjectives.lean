@@ -139,11 +139,11 @@ theorem coverPreserving_chartLocalizationInverse :
     have hmap : (E'.map (chartLocalizationInverse B S hS F X)).map
         (toSchemes B S hS (yoneda.obj ((toOver B S hS F).obj X))) =
         E.map (toSchemes B S hS F) := by
-      change E'.map (chartLocalizationInverse B S hS F X ⋙
+      show E'.map (chartLocalizationInverse B S hS F X ⋙
         toSchemes B S hS (yoneda.obj ((toOver B S hS F).obj X))) = _
       cases hΨscheme
       rfl
-    change B.etaleCovering ⟨(toSchemes B S hS (yoneda.obj ((toOver B S hS F).obj X))).obj
+    show B.etaleCovering ⟨(toSchemes B S hS (yoneda.obj ((toOver B S hS F).obj X))).obj
         ((chartLocalizationInverse B S hS F X).obj A),
       (E'.map (chartLocalizationInverse B S hS F X)).map
         (toSchemes B S hS (yoneda.obj ((toOver B S hS F).obj X)))⟩
@@ -178,11 +178,11 @@ algebraic space `AlgebraicGeometry.Space.chartSpace` represented by the chart, w
 typeclass search can use: the two statements are definitionally equal, but the passage from
 `chartSpace B S hS X W` to the represented presheaf unfolds
 `AlgebraicGeometry.Space.chartOver`, which instance search does not do. -/
-instance isContinuous_chartLocalizationInverse_chartSpace (W : SmallEtale B S hS X.obj) :
-    (SmallEtale.chartLocalizationInverse B S hS X.obj W).IsContinuous
-      ((SmallEtale.topology B S hS X.obj).over W)
-      (SmallEtale.topology B S hS (chartSpace B S hS X W).obj) :=
-  SmallEtale.isContinuous_chartLocalizationInverse B S hS X.obj W
+instance isContinuous_chartLocalizationInverse_chartSpace (W : SmallEtale B S hS X.1) :
+    (SmallEtale.chartLocalizationInverse B S hS X.1 W).IsContinuous
+      ((SmallEtale.topology B S hS X.1).over W)
+      (SmallEtale.topology B S hS (chartSpace B S hS X W).1) :=
+  SmallEtale.isContinuous_chartLocalizationInverse B S hS X.1 W
 
 /-- The comparison equivalence of Stacks 04M0 at an étale scheme chart `W` of `X`, read on
 sheaves of modules: the `𝒪_X`-modules on the localization of the small étale site of `X` at `W`
@@ -192,33 +192,31 @@ Both functors are restriction of sections along the comparison functors, with no
 scalars: the structure sheaf of global regular functions only sees the underlying object of the
 big fppf site of `S`, which the comparison leaves unchanged. -/
 noncomputable def chartLocalizationModuleEquivalence
-    (W : (smallEtaleRingedSite B S hS X.obj X.property).C) :
+    (W : (smallEtaleRingedSite B S hS X.1 X.2).C) :
     SheafOfModules.{u}
         (((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.obj X.property).O)).over W) ≌
-      Modules.{u, u} B S hS (chartSpace B S hS X W).obj (chartSpace B S hS X W).property := by
-  let E : SmallEtale B S hS (chartSpace B S hS X W).obj ≌ Over W :=
-    SmallEtale.chartLocalizationEquivalence B S hS X.obj W
+          (smallEtaleRingedSite B S hS X.1 X.2).O)).over W) ≌
+      Modules.{u, u} B S hS (chartSpace B S hS X W).1 (chartSpace B S hS X W).2 := by
+  let E : SmallEtale B S hS (chartSpace B S hS X W).1 ≌ Over W :=
+    SmallEtale.chartLocalizationEquivalence B S hS X.1 W
   have hc1 : E.functor.IsContinuous
-      (smallEtaleRingedSite B S hS (chartSpace B S hS X W).obj (chartSpace B S hS X W).property).J
-      ((smallEtaleRingedSite B S hS X.obj X.property).J.over W) :=
+      (smallEtaleRingedSite B S hS (chartSpace B S hS X W).1 (chartSpace B S hS X W).2).J
+      ((smallEtaleRingedSite B S hS X.1 X.2).J.over W) :=
     isContinuous_chartLocalization_chartSpace B S hS X W
   have hc2 : E.inverse.IsContinuous
-      ((smallEtaleRingedSite B S hS X.obj X.property).J.over W)
-      (smallEtaleRingedSite B S hS (chartSpace B S hS X W).obj
-          (chartSpace B S hS X W).property).J :=
+      ((smallEtaleRingedSite B S hS X.1 X.2).J.over W)
+      (smallEtaleRingedSite B S hS (chartSpace B S hS X W).1 (chartSpace B S hS X W).2).J :=
     isContinuous_chartLocalizationInverse_chartSpace B S hS X W
-  let RX := (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X.obj X.property).O)
+  let RX := (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
   let RW := (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-    (chartSpace B S hS X W).obj (chartSpace B S hS X W).property).O)
+    (chartSpace B S hS X W).1 (chartSpace B S hS X W).2).O)
   let φ : RW ⟶ (E.functor.sheafPushforwardContinuous RingCat.{u}
-      (smallEtaleRingedSite B S hS (chartSpace B S hS X W).obj (chartSpace B S hS X W).property).J
-      ((smallEtaleRingedSite B S hS X.obj X.property).J.over W)).obj (RX.over W) := 𝟙 _
+      (smallEtaleRingedSite B S hS (chartSpace B S hS X W).1 (chartSpace B S hS X W).2).J
+      ((smallEtaleRingedSite B S hS X.1 X.2).J.over W)).obj (RX.over W) := 𝟙 _
   let ψ : RX.over W ⟶ (E.inverse.sheafPushforwardContinuous RingCat.{u}
-      ((smallEtaleRingedSite B S hS X.obj X.property).J.over W)
-      (smallEtaleRingedSite B S hS (chartSpace B S hS X W).obj
-        (chartSpace B S hS X W).property).J).obj RW := 𝟙 _
+      ((smallEtaleRingedSite B S hS X.1 X.2).J.over W)
+      (smallEtaleRingedSite B S hS (chartSpace B S hS X W).1
+        (chartSpace B S hS X W).2).J).obj RW := 𝟙 _
   have H₁ : Functor.whiskerRight (NatTrans.op E.counit) (RX.over W).obj =
       ψ.hom ≫ E.inverse.op.whiskerLeft φ.hom := by
     ext : 2
@@ -239,16 +237,16 @@ monomorphisms, followed by the equivalence of Stacks 04M0 on sheaves of modules.
 @[stacks 03F3 "part (1), at the small étale site of an algebraic space",
   sga "4 V 4.11" "1) injective, etale site"]
 theorem preservesInjectiveObjects_etaleModulePullback_chartToSpace
-    (W : SmallEtale B S hS X.obj) :
+    (W : SmallEtale B S hS X.1) :
     (etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X W)
       (isEtale_chartToSpace B S hS X W)).PreservesInjectiveObjects := by
   have hinj : (SheafOfModules.overFunctor.{u}
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.obj X.property).O)) W).PreservesInjectiveObjects :=
+        (smallEtaleRingedSite B S hS X.1 X.2).O)) W).PreservesInjectiveObjects :=
     Stacks.Cohomology.Localization.preservesInjectiveObjects_overFunctor_of_essentiallySmall
-      (SmallEtale.topology B S hS X.obj)
+      (SmallEtale.topology B S hS X.1)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.obj X.property).O)) W
+        (smallEtaleRingedSite B S hS X.1 X.2).O)) W
   have := (chartLocalizationModuleEquivalence B S hS X W).isEquivalence_functor
   exact ⟨fun {M} hM => (Functor.injective_obj_of_injective
     (chartLocalizationModuleEquivalence B S hS X W).functor (hinj.injective_obj hM) :)⟩

@@ -24,13 +24,9 @@ Nothing here is registered.
 * [Stacks Project, Tag 0D6D](https://stacks.math.columbia.edu/tag/0D6D)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePullbackDataTopos_additive
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedToposHom_comp_pullbackModules_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedToposHom_pullbackModules_additive
-
 @[expose] public noncomputable section
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 open CategoryTheory Stacks.Cohomology.DerivedPullbackOfToposHom
   Stacks.Cohomology.DerivedPullbackCompositionOfToposHom
@@ -52,7 +48,7 @@ comparison of pullbacks of modules (on the homotopy category, conjugated by the 
 the two localizations). -/
 theorem smallEtaleDerivedPullbackData_compIso_inv_app_Q_comp_derivedPullComparison
     (f : X ⟶ Y) (g : Y ⟶ Z)
-    (N : CochainComplex (Modules.{u, u} B S hS Z.obj Z.property) ℤ) :
+    (N : CochainComplex (Modules.{u, u} B S hS Z.1 Z.2) ℤ) :
     ((smallEtaleDerivedPullbackData B S hS).compIso f g).inv.app (DerivedCategory.Q.obj N) ≫
         (derivedPullComparison B S hS (f ≫ g)).app N =
       (derivedPull B S hS (hasDerivedModulePullbacks B S hS) f).map
@@ -71,16 +67,15 @@ theorem smallEtaleDerivedPullbackData_compIso_inv_app_Q_comp_derivedPullComparis
               ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj N)) ≫
         (quotientCompModulePullbackIso B S hS (f ≫ g)).hom.app N := by
   have n₁ := ((smallEtaleDerivedPullbackData B S hS).compIso f g).inv.naturality
-    ((DerivedCategory.quotientCompQhIso (Modules.{u, u} B S hS Z.obj Z.property)).inv.app N)
+    ((DerivedCategory.quotientCompQhIso (Modules.{u, u} B S hS Z.1 Z.2)).inv.app N)
   have h₁ := smallEtaleDerivedPullbackData_compIso_inv_app_comp_α B S hS f g
     ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj N)
   have h₃₄ : (quotientCompModulePullbackIso B S hS g).hom.app N ≫
-      (DerivedCategory.quotientCompQhIso (Modules.{u, u} B S hS Y.obj Y.property)).inv.app
+      (DerivedCategory.quotientCompQhIso (Modules.{u, u} B S hS Y.1 Y.2)).inv.app
         ((((modulePullbackDataTopos B S hS).pull g).mapHomologicalComplex
             (ComplexShape.up ℤ)).obj N) = 𝟙 _ := by
-    change (DerivedCategory.Qh.map (𝟙 _) ≫ 𝟙 _ ≫
-      (DerivedCategory.quotientCompQhIso (Modules.{u, u} B S hS Y.obj Y.property)).hom.app
-          _) ≫ _ = _
+    show (DerivedCategory.Qh.map (𝟙 _) ≫ 𝟙 _ ≫
+      (DerivedCategory.quotientCompQhIso (Modules.{u, u} B S hS Y.1 Y.2)).hom.app _) ≫ _ = _
     simp only [CategoryTheory.Functor.map_id, Category.id_comp]
     exact Iso.hom_inv_id_app _ _
   have key := comp_chain_triangle (derivedPull B S hS (hasDerivedModulePullbacks B S hS) f)

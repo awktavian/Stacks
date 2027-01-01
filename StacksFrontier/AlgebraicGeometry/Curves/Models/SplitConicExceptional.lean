@@ -113,8 +113,8 @@ theorem appLE_map_chartFraction {s : A} {i : ℕ} (hs : s ∈ 𝒜 i) (n : ℕ) 
     (hle : Proj.basicOpen ℬ (f s) ≤ Proj.map f hf ⁻¹ᵁ Proj.basicOpen 𝒜 s) :
     ((Proj.map f hf).appLE (Proj.basicOpen 𝒜 s) (Proj.basicOpen ℬ (f s)) hle).hom
         (chartFraction 𝒜 hs n b) =
-      chartFraction ℬ (f.map_mem hs) n ⟨f b, f.map_mem b.property⟩ := by
-  have h := congrArg (fun φ => φ.hom (Away.mk 𝒜 hs n (b : A) b.property))
+      chartFraction ℬ (f.map_mem hs) n ⟨f b, f.map_mem b.2⟩ := by
+  have h := congrArg (fun φ => φ.hom (Away.mk 𝒜 hs n (b : A) b.2))
     (Proj.awayToSection_comp_appLE f hf hs)
   simp only [CommRingCat.hom_comp, RingHom.comp_apply, CommRingCat.hom_ofHom,
     Away.map_mk] at h
@@ -355,7 +355,7 @@ theorem comap_secondLine_firstLine_le :
     (secondLine hπ).ker.comap (firstLine hπ) ≤ linePoint κ 0 := by
   let σ0 := matrixSubstGradedHom κ 1 !![0, 0; 1, 0]
   refine comap_ker_map_le_linePoint _ _ (surjective_lineHom π _ _ _ 2 0 rfl rfl) 0 σ0 ?_
-  apply GradedRingHom.toRingHom_injective
+  apply GradedRingHom.coe_ringHom_injective
   refine Ideal.Quotient.ringHom_ext (MvPolynomial.ringHom_ext (fun r => ?_) (fun i => ?_))
   · simp [σ0, matrixSubstGradedHom_C]
   · have h0 : Ideal.Quotient.mk (pointIdeal κ 0).toIdeal (X 0) = 0 :=
@@ -385,7 +385,7 @@ theorem comap_firstLine_secondLine_le :
     (firstLine hπ).ker.comap (secondLine hπ) ≤ linePoint κ 1 := by
   let σ1 := matrixSubstGradedHom κ 1 !![0, 1; 0, 0]
   refine comap_ker_map_le_linePoint _ _ (surjective_lineHom π _ _ _ 0 1 rfl rfl) 1 σ1 ?_
-  apply GradedRingHom.toRingHom_injective
+  apply GradedRingHom.coe_ringHom_injective
   refine Ideal.Quotient.ringHom_ext (MvPolynomial.ringHom_ext (fun r => ?_) (fun i => ?_))
   · simp [σ1, matrixSubstGradedHom_C]
   · have h1 : Ideal.Quotient.mk (pointIdeal κ 1).toIdeal (X 1) = 0 :=
@@ -467,7 +467,7 @@ theorem isExceptionalCurveOfFirstKind_firstLine :
   have := isEffectiveCartierDivisor_ker_firstLine hπ
   have := isEffectiveCartierDivisor_ker_secondLine hπ
   rw [Scheme.IdealSheafData.isExceptionalCurveOfFirstKind_iff_pullbackPicardClass]
-  change schemePullbackClass (firstLineIso hπ).hom
+  show schemePullbackClass (firstLineIso hπ).hom
     (schemePullbackClass (firstLine _).ker.subschemeι (picardClass _)) = _
   rw [Stacks.Picard.schemePullbackClass_comp, asIso_hom, Scheme.Hom.toImage_imageι]
   exact schemePullbackClass_picardClass_eq_neg_one _ _ (secondLine _).ker
@@ -481,7 +481,7 @@ theorem isExceptionalCurveOfFirstKind_secondLine :
   have := isEffectiveCartierDivisor_ker_secondLine hπ
   have := isEffectiveCartierDivisor_ker_firstLine hπ
   rw [Scheme.IdealSheafData.isExceptionalCurveOfFirstKind_iff_pullbackPicardClass]
-  change schemePullbackClass (secondLineIso hπ).hom
+  show schemePullbackClass (secondLineIso hπ).hom
     (schemePullbackClass (secondLine _).ker.subschemeι (picardClass _)) = _
   rw [Stacks.Picard.schemePullbackClass_comp, asIso_hom, Scheme.Hom.toImage_imageι]
   refine schemePullbackClass_picardClass_eq_neg_one _ (secondLine _).ker (firstLine _).ker ?_ 1

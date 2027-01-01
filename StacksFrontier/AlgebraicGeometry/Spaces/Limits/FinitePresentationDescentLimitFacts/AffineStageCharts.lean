@@ -102,7 +102,7 @@ include hD hAffine hQc hQs
 /- Given an affine chart of one stage, every later transition pulls it back to
    an affine chart. This is the scheme diagram underlying the presentation of
    the limit algebraic space. -/
-structure AffineStageChartOfLimitFacts (i₀ : I)
+private structure AffineStageChartOfLimitFacts (i₀ : I)
     (U₀ : AlgebraicGeometry.BigAffineFppf B S hS)
     (q₀ : yoneda.obj ((AlgebraicGeometry.BigAffineFppf.inclusion B S hS).obj U₀) ⟶ D.obj i₀)
     (j : Over i₀) where
@@ -112,7 +112,7 @@ structure AffineStageChartOfLimitFacts (i₀ : I)
     (AlgebraicGeometry.BigAffineFppf.inclusion B S hS).obj U₀
   isPullback : IsPullback toStage (yoneda.map toChart) (D.map j.hom) q₀
 
-noncomputable def affineStageChartOfLimitFacts (i₀ : I)
+private noncomputable def affineStageChartOfLimitFacts (i₀ : I)
     (U₀ : AlgebraicGeometry.BigAffineFppf B S hS)
     (q₀ : yoneda.obj ((AlgebraicGeometry.BigAffineFppf.inclusion B S hS).obj U₀) ⟶ D.obj i₀)
     (hAff : ∀ {i j : I} (f : i ⟶ j),
@@ -124,7 +124,7 @@ noncomputable def affineStageChartOfLimitFacts (i₀ : I)
     Classical.choose (Classical.choose_spec (Classical.choose_spec h)),
     Classical.choose_spec (Classical.choose_spec (Classical.choose_spec h))⟩
 
-noncomputable def affineStageChartMapOfLimitFacts (i₀ : I)
+private noncomputable def affineStageChartMapOfLimitFacts (i₀ : I)
     (U₀ : AlgebraicGeometry.BigAffineFppf B S hS)
     (q₀ : yoneda.obj ((AlgebraicGeometry.BigAffineFppf.inclusion B S hS).obj U₀) ⟶ D.obj i₀)
     (hAff : ∀ {i j : I} (f : i ⟶ j),
@@ -148,7 +148,7 @@ noncomputable def affineStageChartMapOfLimitFacts (i₀ : I)
     (Cj.toStage ≫ D.map e.left) (yoneda.map Cj.toChart) hcomm)
 
 omit [IsCofiltered I] hD hAffine hQc hQs in
-theorem affineStageChartMap_toStage_of_limitFacts (i₀ : I)
+private theorem affineStageChartMap_toStage_of_limitFacts (i₀ : I)
     (U₀ : AlgebraicGeometry.BigAffineFppf B S hS)
     (q₀ : yoneda.obj ((AlgebraicGeometry.BigAffineFppf.inclusion B S hS).obj U₀) ⟶ D.obj i₀)
     (hAff : ∀ {i j : I} (f : i ⟶ j),
@@ -160,7 +160,7 @@ theorem affineStageChartMap_toStage_of_limitFacts (i₀ : I)
   simp [affineStageChartMapOfLimitFacts]
 
 omit [IsCofiltered I] hD hAffine hQc hQs in
-theorem affineStageChartMap_toChart_of_limitFacts (i₀ : I)
+private theorem affineStageChartMap_toChart_of_limitFacts (i₀ : I)
     (U₀ : AlgebraicGeometry.BigAffineFppf B S hS)
     (q₀ : yoneda.obj ((AlgebraicGeometry.BigAffineFppf.inclusion B S hS).obj U₀) ⟶ D.obj i₀)
     (hAff : ∀ {i j : I} (f : i ⟶ j),
@@ -174,7 +174,7 @@ theorem affineStageChartMap_toChart_of_limitFacts (i₀ : I)
 /-- The map from a pullback chart over the limit to the affine chart at a later stage,
 named so that its two defining identities can be stated and used without unfolding the
 `yoneda.preimage` that produces it. -/
-noncomputable def affineStageChartLiftOfLimitFacts (i₀ : I)
+private noncomputable def affineStageChartLiftOfLimitFacts (i₀ : I)
     (U₀ : AlgebraicGeometry.BigAffineFppf B S hS)
     (q₀ : yoneda.obj ((AlgebraicGeometry.BigAffineFppf.inclusion B S hS).obj U₀) ⟶ D.obj i₀)
     (hAff : ∀ {i j : I} (f : i ⟶ j),
@@ -190,7 +190,7 @@ noncomputable def affineStageChartLiftOfLimitFacts (i₀ : I)
       rw [Category.assoc, limit.w]
       exact h.w))
 
-noncomputable def affineStageChartOverDiagramOfLimitFacts (i₀ : I)
+private noncomputable def affineStageChartOverDiagramOfLimitFacts (i₀ : I)
     (U₀ : AlgebraicGeometry.BigAffineFppf B S hS)
     (q₀ : yoneda.obj ((AlgebraicGeometry.BigAffineFppf.inclusion B S hS).obj U₀) ⟶ D.obj i₀)
     (hAff : ∀ {i j : I} (f : i ⟶ j),
@@ -215,7 +215,7 @@ noncomputable def affineStageChartOverDiagramOfLimitFacts (i₀ : I)
     · simp [affineStageChartMapOfLimitFacts, Category.assoc]
     · simp [affineStageChartMapOfLimitFacts, Category.assoc]
 
-noncomputable def affineStageChartConeOfLimitFacts (i₀ : I)
+private noncomputable def affineStageChartConeOfLimitFacts (i₀ : I)
     (U₀ : AlgebraicGeometry.BigAffineFppf B S hS)
     (q₀ : yoneda.obj ((AlgebraicGeometry.BigAffineFppf.inclusion B S hS).obj U₀) ⟶ D.obj i₀)
     (hAff : ∀ {i j : I} (f : i ⟶ j),
@@ -302,7 +302,7 @@ stage has its limit computed in schemes. Stating the development against these r
 against the bound lets it be used both for a bounded index category
 (`AlgebraicGeometry.Space.exists_model_of_finitePresentation`) and for a system whose limit is
 given at the level of schemes, where no bound is available. -/
-structure LimitFacts (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u})
+private structure LimitFacts (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) {I : Type u} [Category.{u} I] [IsCofiltered I]
     (D : I ⥤ (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u) where
   /-- The limit of the system is an algebraic space. -/
@@ -321,8 +321,7 @@ structure LimitFacts (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u})
         AlgebraicGeometry.BigFppfOver.toScheme B S hS).mapCone
       (affineStageChartConeOfLimitFacts B S hS D i₀ U₀ q₀ hAff U p q h))
 
-omit hD hQc hQs in
-theorem eventually_eq_on_affine_chart_over_of_limitFacts
+private theorem eventually_eq_on_affine_chart_over_of_limitFacts
     (hFacts : LimitFacts B S hS D) (i₀ : I)
     (U₀ : AlgebraicGeometry.BigAffineFppf B S hS)
     (q₀ : yoneda.obj ((AlgebraicGeometry.BigAffineFppf.inclusion B S hS).obj U₀) ⟶ D.obj i₀)
@@ -353,8 +352,7 @@ theorem eventually_eq_on_affine_chart_over_of_limitFacts
     (hFacts.chartLim hAffine i₀ U₀ q₀ _ p q h)
     hE U.property f g hf hg hh
 
-omit hQc hQs in
-theorem eventually_eq_on_affine_chart_of_limitFacts
+private theorem eventually_eq_on_affine_chart_of_limitFacts
     (hFacts : LimitFacts B S hS D) (i₀ : I)
     (U₀ : AlgebraicGeometry.BigAffineFppf B S hS)
     (q₀ : yoneda.obj ((AlgebraicGeometry.BigAffineFppf.inclusion B S hS).obj U₀) ⟶ D.obj i₀)
@@ -368,11 +366,10 @@ theorem eventually_eq_on_affine_chart_of_limitFacts
     ∃ j : Over i₀,
       yoneda.map (affineStageChartOfLimitFacts B S hS D i₀ U₀ q₀ hAffine j).toChart ≫ f =
         yoneda.map (affineStageChartOfLimitFacts B S hS D i₀ U₀ q₀ hAffine j).toChart ≫ g := by
-  exact eventually_eq_on_affine_chart_over_of_limitFacts B S hS D hAffine
+  exact eventually_eq_on_affine_chart_over_of_limitFacts B S hS hZ D hD hAffine hQc hQs
     hFacts i₀ U₀ q₀ (hD i₀) (𝟙 _) hZalg a ha f g (by simpa using hf) (by simpa using hg) hfg
 
-omit hQc hQs in
-theorem exists_hom_on_affine_chart_of_limitFacts
+private theorem exists_hom_on_affine_chart_of_limitFacts
     (hFacts : LimitFacts B S hS D) (i₀ : I)
     (U₀ : AlgebraicGeometry.BigAffineFppf B S hS)
     (q₀ : yoneda.obj U₀.obj ⟶ D.obj i₀)
@@ -399,12 +396,12 @@ theorem exists_hom_on_affine_chart_of_limitFacts
     (hD i₀) a ha U₀.obj q₀ E c
     (hFacts.chartLim hAffine i₀ U₀ q₀ _ p q h)
     hE U.property (h.isoPullback.hom ≫ f) (by
-      change (h.isoPullback.hom ≫ f) ≫ a = yoneda.map q ≫ q₀
+      show (h.isoPullback.hom ≫ f) ≫ a = yoneda.map q ≫ q₀
       rw [Category.assoc, hf, IsPullback.isoPullback_hom_fst_assoc]
       exact h.w)
   refine ⟨j, g,
     hg.trans (affineStageChartOfLimitFacts B S hS D i₀ U₀ q₀ hAffine j).isPullback.w.symm, ?_⟩
-  apply (Iso.cancel_iso_hom_left h.isoPullback _ _).mp
+  apply (cancel_epi h.isoPullback.hom).mp
   have hh : h.isoPullback.hom ≫
       (affineStageChartOfLimitFacts B S hS D i₀ U₀ q₀ hAffine j).isPullback.lift
         (pullback.fst _ _ ≫ limit.π D j.left) (pullback.snd _ _)
@@ -415,7 +412,7 @@ theorem exists_hom_on_affine_chart_of_limitFacts
     · simp [affineStageChartLiftOfLimitFacts]
   exact (Category.assoc _ _ _).symm.trans ((congrArg (fun t => t ≫ g) hh).trans he)
 
-noncomputable def affineStageChartDiagramOfLimitFacts (i₀ : I)
+private noncomputable def affineStageChartDiagramOfLimitFacts (i₀ : I)
     (U₀ : AlgebraicGeometry.BigAffineFppf B S hS)
     (q₀ : yoneda.obj ((AlgebraicGeometry.BigAffineFppf.inclusion B S hS).obj U₀) ⟶ D.obj i₀)
     (hAff : ∀ {i j : I} (f : i ⟶ j),
@@ -464,8 +461,8 @@ noncomputable def affineStageChartDiagramOfLimitFacts (i₀ : I)
       congrArg (AlgebraicGeometry.BigFppfOver.toScheme B S hS |>.map) hsrc
 }
 
-omit [IsCofiltered I] hD hAffine hQc hQs in
-theorem affineStageChartDiagram_map_isAffineHom_of_limitFacts (i₀ : I)
+omit [IsCofiltered I] in
+private theorem affineStageChartDiagram_map_isAffineHom_of_limitFacts (i₀ : I)
     (U₀ : AlgebraicGeometry.BigAffineFppf B S hS)
     (q₀ : yoneda.obj ((AlgebraicGeometry.BigAffineFppf.inclusion B S hS).obj U₀) ⟶ D.obj i₀)
     (hAff : ∀ {i j : I} (f : i ⟶ j),
@@ -479,25 +476,24 @@ theorem affineStageChartDiagram_map_isAffineHom_of_limitFacts (i₀ : I)
       ((AlgebraicGeometry.BigAffineFppf.inclusion B S hS).obj Cj.U)) := Cj.U.property
   let : IsAffine ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj
       ((AlgebraicGeometry.BigAffineFppf.inclusion B S hS).obj Ck.U)) := Ck.U.property
-  change _root_.AlgebraicGeometry.IsAffineHom ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map
+  show _root_.AlgebraicGeometry.IsAffineHom ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map
     (affineStageChartMapOfLimitFacts B S hS D i₀ U₀ q₀ hAff e))
   exact AlgebraicGeometry.isAffineHom_of_isAffine _
 
-omit [IsCofiltered I] hD hAffine hQc hQs in
-theorem affineStageChartDiagram_obj_isAffine_of_limitFacts (i₀ : I)
+omit [IsCofiltered I] in
+private theorem affineStageChartDiagram_obj_isAffine_of_limitFacts (i₀ : I)
     (U₀ : AlgebraicGeometry.BigAffineFppf B S hS)
     (q₀ : yoneda.obj ((AlgebraicGeometry.BigAffineFppf.inclusion B S hS).obj U₀) ⟶ D.obj i₀)
     (hAff : ∀ {i j : I} (f : i ⟶ j),
       AlgebraicGeometry.Space.IsAffineHom B S hS (D.map f)) (j : Over i₀) :
     IsAffine ((affineStageChartDiagramOfLimitFacts B S hS D
       i₀ U₀ q₀ hAff).obj j) := by
-  change IsAffine ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj
+  show IsAffine ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj
     ((AlgebraicGeometry.BigAffineFppf.inclusion B S hS).obj
       (affineStageChartOfLimitFacts B S hS D i₀ U₀ q₀ hAff j).U))
   exact (affineStageChartOfLimitFacts B S hS D i₀ U₀ q₀ hAff j).U.property
 
-omit hD hAffine hQc hQs in
-theorem affineStageChartDiagram_obj_compact_of_limitFacts
+private theorem affineStageChartDiagram_obj_compact_of_limitFacts
     (_hFacts : LimitFacts B S hS D) (i₀ : I)
     (U₀ : AlgebraicGeometry.BigAffineFppf B S hS)
     (q₀ : yoneda.obj ((AlgebraicGeometry.BigAffineFppf.inclusion B S hS).obj U₀) ⟶ D.obj i₀)
@@ -505,12 +501,11 @@ theorem affineStageChartDiagram_obj_compact_of_limitFacts
       AlgebraicGeometry.Space.IsAffineHom B S hS (D.map f)) (j : Over i₀) :
     CompactSpace ((affineStageChartDiagramOfLimitFacts B S hS D
       i₀ U₀ q₀ hAff).obj j) := by
-  let := affineStageChartDiagram_obj_isAffine_of_limitFacts B S hS D
+  let := affineStageChartDiagram_obj_isAffine_of_limitFacts B S hS hZ D hD hAffine hQc hQs
     i₀ U₀ q₀ hAff j
   infer_instance
 
-omit hD hAffine hQc hQs in
-theorem affineStageChartDiagram_obj_quasiSeparated_of_limitFacts
+private theorem affineStageChartDiagram_obj_quasiSeparated_of_limitFacts
     (_hFacts : LimitFacts B S hS D) (i₀ : I)
     (U₀ : AlgebraicGeometry.BigAffineFppf B S hS)
     (q₀ : yoneda.obj ((AlgebraicGeometry.BigAffineFppf.inclusion B S hS).obj U₀) ⟶ D.obj i₀)
@@ -518,12 +513,11 @@ theorem affineStageChartDiagram_obj_quasiSeparated_of_limitFacts
       AlgebraicGeometry.Space.IsAffineHom B S hS (D.map f)) (j : Over i₀) :
     QuasiSeparatedSpace ((affineStageChartDiagramOfLimitFacts B S hS D
       i₀ U₀ q₀ hAff).obj j) := by
-  let := affineStageChartDiagram_obj_isAffine_of_limitFacts B S hS D
+  let := affineStageChartDiagram_obj_isAffine_of_limitFacts B S hS hZ D hD hAffine hQc hQs
     i₀ U₀ q₀ hAff j
   infer_instance
 
-omit hD hAffine hQc hQs in
-theorem affineStageChartScheme_model_of_finitePresentation_of_limitFacts
+private theorem affineStageChartScheme_model_of_finitePresentation_of_limitFacts
     (hFacts : LimitFacts B S hS D) (i₀ : I)
     (U₀ : AlgebraicGeometry.BigAffineFppf B S hS)
     (q₀ : yoneda.obj ((AlgebraicGeometry.BigAffineFppf.inclusion B S hS).obj U₀) ⟶ D.obj i₀)
@@ -540,18 +534,17 @@ theorem affineStageChartScheme_model_of_finitePresentation_of_limitFacts
     i₀ U₀ q₀ hAff
   let : ∀ {j k : Over i₀} (e : j ⟶ k), _root_.AlgebraicGeometry.IsAffineHom (E.map e) := by
     intro j k e
-    exact affineStageChartDiagram_map_isAffineHom_of_limitFacts B S hS D
+    exact affineStageChartDiagram_map_isAffineHom_of_limitFacts B S hS hZ D hD hAffine hQc hQs
       i₀ U₀ q₀ hAff e
   let : ∀ j : Over i₀, CompactSpace (E.obj j) := fun j =>
-    affineStageChartDiagram_obj_compact_of_limitFacts B S hS D hFacts
+    affineStageChartDiagram_obj_compact_of_limitFacts B S hS hZ D hD hAffine hQc hQs hFacts
       i₀ U₀ q₀ hAff j
   let : ∀ j : Over i₀, QuasiSeparatedSpace (E.obj j) := fun j =>
-    affineStageChartDiagram_obj_quasiSeparated_of_limitFacts B S hS D hFacts
+    affineStageChartDiagram_obj_quasiSeparated_of_limitFacts B S hS hZ D hD hAffine hQc hQs hFacts
       i₀ U₀ q₀ hAff j
   exact scheme_model_of_finitePresentation E c hc X hFp
 
-omit hAffine hQs in
-theorem exists_affine_limit_atlas_of_limitFacts
+private theorem exists_affine_limit_atlas_of_limitFacts
     (hFacts : LimitFacts B S hS D) (i : I) :
     ∃ (U₀ : AlgebraicGeometry.BigAffineFppf B S hS) (p₀ : yoneda.obj U₀.obj ⟶ D.obj i)
       (U : AlgebraicGeometry.BigAffineFppf B S hS) (p : yoneda.obj U.obj ⟶ limit D)
@@ -577,8 +570,7 @@ theorem exists_affine_limit_atlas_of_limitFacts
   exact ⟨U₀', p₀, U, p, q, hp, P.presheaf.of_isPullback hp.flip hs,
     Q.presheaf.of_isPullback hp.flip (represented_etale_of_isEtale B S hS p₀ he)⟩
 
-omit hD hQc hQs in
-theorem exists_model_over_affine_chart_of_limitFacts
+private theorem exists_model_over_affine_chart_of_limitFacts
     (hFacts : LimitFacts B S hS D) (i : I)
     (U₀ : AlgebraicGeometry.BigAffineFppf B S hS) (p₀ : yoneda.obj U₀.obj ⟶ D.obj i)
     (U : AlgebraicGeometry.BigAffineFppf B S hS) (p : yoneda.obj U.obj ⟶ limit D)
@@ -614,8 +606,7 @@ theorem exists_model_over_affine_chart_of_limitFacts
       (Over.mk ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map g)) hg
     exact ⟨j, Wj, hWj, fun h => (hW h).elim, e⟩
 
-omit hD hQc hQs in
-theorem exists_affine_model_over_affine_chart_of_limitFacts
+private theorem exists_affine_model_over_affine_chart_of_limitFacts
     (hFacts : LimitFacts B S hS D) (i : I)
     (U₀ : AlgebraicGeometry.BigAffineFppf B S hS) (p₀ : yoneda.obj U₀.obj ⟶ D.obj i)
     (U : AlgebraicGeometry.BigAffineFppf B S hS) (p : yoneda.obj U.obj ⟶ limit D)
@@ -633,12 +624,11 @@ theorem exists_affine_model_over_affine_chart_of_limitFacts
         (Over.pullback
           ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map (c.π.app j).left)).obj Wj) := by
   dsimp only
-  obtain ⟨j, Wj, hWj, hWa, e⟩ := exists_model_over_affine_chart_of_limitFacts B S hS D
-    hAffine hFacts i U₀ p₀ U p q hp W g hg
+  obtain ⟨j, Wj, hWj, hWa, e⟩ := exists_model_over_affine_chart_of_limitFacts B S hS hZ D hD
+    hAffine hQc hQs hFacts i U₀ p₀ U p q hp W g hg
   exact ⟨j, Wj, hWj, hWa ‹_›, e⟩
 
-omit hQc in
-theorem exists_site_model_over_affine_chart_of_limitFacts
+private theorem exists_site_model_over_affine_chart_of_limitFacts
     (hFacts : LimitFacts B S hS D) (i : I)
     (U₀ : AlgebraicGeometry.BigAffineFppf B S hS) (p₀ : yoneda.obj U₀.obj ⟶ D.obj i)
     (hp₀ : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
@@ -656,17 +646,17 @@ theorem exists_site_model_over_affine_chart_of_limitFacts
       IsPullback (yoneda.map a) (yoneda.map g ≫ p) v (limit.π D j.left) := by
   let c := affineStageChartConeOfLimitFacts B S hS D
     i U₀ p₀ hAffine U.obj p q hp
-  obtain ⟨j, V₀, hV₀, hV₀aff, ⟨e⟩⟩ := exists_model_over_affine_chart_of_limitFacts B S hS D
-    hAffine hFacts i U₀ p₀ U p q hp W g hg
+  obtain ⟨j, V₀, hV₀, hV₀aff, ⟨e⟩⟩ := exists_model_over_affine_chart_of_limitFacts B S hS hZ D hD
+    hAffine hQc hQs hFacts i U₀ p₀ U p q hp W g hg
   let Cj := affineStageChartOfLimitFacts B S hS D i U₀ p₀ hAffine j
   let b : U.obj ⟶ Cj.U.obj := (c.π.app j).left
   obtain ⟨V, f, a, hf, ⟨eV⟩, ha⟩ := exists_site_pullback_model B S hS b g V₀ hV₀ e
   have hbp : yoneda.map b ≫ Cj.toStage = p ≫ limit.π D j.left := by
-    change yoneda.map (affineStageChartLiftOfLimitFacts B S hS D i U₀ p₀ hAffine U.obj p q hp j) ≫
+    show yoneda.map (affineStageChartLiftOfLimitFacts B S hS D i U₀ p₀ hAffine U.obj p q hp j) ≫
         (affineStageChartOfLimitFacts B S hS D i U₀ p₀ hAffine j).toStage = p ≫ limit.π D j.left
     simp [affineStageChartLiftOfLimitFacts]
   have hbq : yoneda.map b ≫ yoneda.map Cj.toChart = yoneda.map q := by
-    change yoneda.map (affineStageChartLiftOfLimitFacts B S hS D i U₀ p₀ hAffine U.obj p q hp j) ≫
+    show yoneda.map (affineStageChartLiftOfLimitFacts B S hS D i U₀ p₀ hAffine U.obj p q hp j) ≫
         yoneda.map (affineStageChartOfLimitFacts B S hS D i U₀ p₀ hAffine j).toChart = yoneda.map q
     simp [affineStageChartLiftOfLimitFacts]
   have hU : IsPullback (yoneda.map b) p Cj.toStage (limit.π D j.left) := by
@@ -696,8 +686,7 @@ theorem exists_site_model_over_affine_chart_of_limitFacts
       Cj.U.obj)).map eV.hom))
   exact IsAffine.of_isIso eV.hom.left
 
-omit hQc in
-theorem exists_affine_site_model_over_affine_chart_of_limitFacts
+private theorem exists_affine_site_model_over_affine_chart_of_limitFacts
     (hFacts : LimitFacts B S hS D) (i : I)
     (U₀ : AlgebraicGeometry.BigAffineFppf B S hS) (p₀ : yoneda.obj U₀.obj ⟶ D.obj i)
     (hp₀ : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
@@ -714,7 +703,7 @@ theorem exists_affine_site_model_over_affine_chart_of_limitFacts
       IsAffine ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj V) ∧
       IsPullback (yoneda.map a) (yoneda.map g ≫ p) v (limit.π D j.left) := by
   obtain ⟨j, V, v, a, hv, hV, ha⟩ := exists_site_model_over_affine_chart_of_limitFacts B S hS hZ D
-    hD hAffine hQs hFacts i U₀ p₀ hp₀ U p q hp W g hg
+    hD hAffine hQc hQs hFacts i U₀ p₀ hp₀ U p q hp W g hg
   exact ⟨j, V, v, a, hv, hV ‹_›, ha⟩
 
 end AlgebraicGeometry.Space

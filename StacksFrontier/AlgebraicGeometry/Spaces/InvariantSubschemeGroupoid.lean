@@ -110,7 +110,7 @@ theorem pullback_obj_eq_iff {j : PreRelation R U} {G : GroupoidScheme S}
     IsInvariantMonomorphism G (Z.arrow ≫ eqToHom hobj.symm) ↔
       ((Subobject.pullback j.target.left).obj Z =
         (Subobject.pullback j.source.left).obj Z) := by
-  change ((Subobject.pullback G.target.left).obj
+  show ((Subobject.pullback G.target.left).obj
         (Subobject.mk (Z.arrow ≫ eqToHom hobj.symm)) =
       (Subobject.pullback G.source.left).obj
         (Subobject.mk (Z.arrow ≫ eqToHom hobj.symm))) ↔ _
@@ -196,13 +196,13 @@ noncomputable def Presentation.invariantLocallyClosedSubschemeEquivOfExtendsRela
             AlgebraicGeometry.IsImmersion Z.arrow ∧
               IsInvariantMonomorphism G (Z.arrow ≫ eqToHom hobj.symm)} ≃
           LocallyClosedQuotientSubspace B S hS (X := X) //
-      ∀ Z, ((e Z).val.preimage P.toSpace) = subschemePoints B S hS Z.val} := by
+      ∀ Z, ((e Z).1.preimage P.toSpace) = subschemePoints B S hS Z.1} := by
   refine ⟨(Equiv.subtypeEquivRight (fun Z =>
       and_congr_right' (P.isInvariantSubscheme_iff_of_extendsRelation B S hS hG hobj Z))).trans
     (invariantLocallyClosedSubschemeEquiv B S hS P.surjective P.etale
-      (isEffectiveDescentAlongSurjectiveEtale_isImmersion B S hS) hX).val, fun Z => ?_⟩
+      (isEffectiveDescentAlongSurjectiveEtale_isImmersion B S hS) hX).1, fun Z => ?_⟩
   exact (invariantLocallyClosedSubschemeEquiv B S hS P.surjective P.etale
-    (isEffectiveDescentAlongSurjectiveEtale_isImmersion B S hS) hX).property _
+    (isEffectiveDescentAlongSurjectiveEtale_isImmersion B S hS) hX).2 _
 
 /-- **Stacks 07TW**, closedness, with invariance taken in the groupoid sense: the subspace of
 the presented algebraic space corresponding to an invariant subscheme of the presenting scheme
@@ -217,8 +217,8 @@ theorem Presentation.closed_iff_of_extendsRelation
       AlgebraicGeometry.IsImmersion Z.arrow ∧
         IsInvariantMonomorphism G (Z.arrow ≫ eqToHom hobj.symm)}) :
     IsClosedSubspace B S hS
-        ((P.invariantLocallyClosedSubschemeEquivOfExtendsRelation B S hS hG hobj).val Z).val ↔
-      AlgebraicGeometry.IsClosedImmersion Z.val.arrow :=
+        ((P.invariantLocallyClosedSubschemeEquivOfExtendsRelation B S hS hG hobj).1 Z).1 ↔
+      AlgebraicGeometry.IsClosedImmersion Z.1.arrow :=
   closed_iff B S hS P.surjective P.etale
     (isEffectiveDescentAlongSurjectiveEtale_isImmersion B S hS) hX _
 
@@ -235,8 +235,8 @@ theorem Presentation.open_iff_of_extendsRelation
       AlgebraicGeometry.IsImmersion Z.arrow ∧
         IsInvariantMonomorphism G (Z.arrow ≫ eqToHom hobj.symm)}) :
     IsOpenSubspace B S hS
-        ((P.invariantLocallyClosedSubschemeEquivOfExtendsRelation B S hS hG hobj).val Z).val ↔
-      AlgebraicGeometry.IsOpenImmersion Z.val.arrow :=
+        ((P.invariantLocallyClosedSubschemeEquivOfExtendsRelation B S hS hG hobj).1 Z).1 ↔
+      AlgebraicGeometry.IsOpenImmersion Z.1.arrow :=
   open_iff B S hS P.surjective P.etale
     (isEffectiveDescentAlongSurjectiveEtale_isImmersion B S hS) hX _
 

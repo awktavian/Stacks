@@ -63,22 +63,22 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The sections of the transport `ι𝓕` are `u`-small. -/
 theorem small_toSpacesEtaleModules_obj (X : AlgebraicSpaces B S hS)
-    (F : Modules.{u, u} B S hS X.obj X.property) (V : (SpacesEtale B S hS X)ᵒᵖ) :
+    (F : Modules.{u, u} B S hS X.1 X.2) (V : (SpacesEtale B S hS X)ᵒᵖ) :
     Small.{u} (((toSpacesEtaleModules B S hS X).obj F).val.obj V) := by
   let N := (toSpacesEtaleModules B S hS X).obj F
   let P : Sheaf (SpacesEtale.topology B S hS X) (Type (u + 1)) :=
     (sheafCompose _ (forget AddCommGrpCat.{u + 1})).obj
       ((SheafOfModules.toSheaf _).obj N)
-  have h : ∀ W : SmallEtale B S hS X.obj,
+  have h : ∀ W : SmallEtale B S hS X.1,
       Small.{u} (P.obj.obj (op ((comparisonFunctor B S hS X).obj W))) := fun W => by
     let e := (comparisonModuleEquivalence B S hS X).counitIso.app
       ((Stacks.SheafOfModules.CoherentLift.liftModuleFunctor.{u + 1, u, u}
-        (smallEtaleRingedSite B S hS X.obj X.property)).obj F)
+        (smallEtaleRingedSite B S hS X.1 X.2)).obj F)
     let e' := ((PresheafOfModules.evaluation _ (op W)).mapIso
       ((SheafOfModules.forget _).mapIso e)).toLinearEquiv.toEquiv
     exact @small_map _ _ (small_ulift _ : Small.{u} (ULift.{u + 1} (F.val.obj (op W)))) e'
   have : (comparisonFunctor B S hS X).IsCoverDense (SpacesEtale.topology B S hS X) :=
-    Functor.IsDenseSubsite.isCoverDense' (J := SmallEtale.topology B S hS X.obj)
+    Functor.IsDenseSubsite.isCoverDense' (J := SmallEtale.topology B S hS X.1)
   exact Functor.IsCoverDense.small_obj_of_small_obj_map (comparisonFunctor B S hS X) P h V.unop
 
 /-- The universe lift of an `𝒪`-module on `X_{spaces,étale}` with sections in `Type u` is in the
@@ -94,7 +94,7 @@ theorem mem_essImage_toSpacesEtaleModules (X : AlgebraicSpaces B S hS)
     (small_ulift _ : Small.{u} (ULift.{u + 1}
       (N.val.obj (op ((comparisonFunctor B S hS X).obj V.unop)))))
   obtain ⟨M, ⟨i⟩⟩ := Stacks.SheafOfModules.CoherentLift.mem_essImage_liftModuleFunctor
-    (smallEtaleRingedSite B S hS X.obj X.property) G
+    (smallEtaleRingedSite B S hS X.1 X.2) G
   exact ⟨M, ⟨E.inverse.mapIso i ≪≫ (E.unitIso.app _).symm⟩⟩
 
 /-- **`ι` identifies the `𝒪_X`-modules of `X_étale` with the `u`-small modules of
@@ -116,7 +116,7 @@ theorem toSpacesEtaleModules_full_faithful_essImage (X : AlgebraicSpaces B S hS)
     have : ∀ V, Small.{u} (G.val.obj V) := fun V ↦
       h (op ((comparisonFunctor B S hS X).obj V.unop))
     obtain ⟨M, ⟨i⟩⟩ := Stacks.SheafOfModules.CoherentLift.mem_essImage_liftModuleFunctor
-      (smallEtaleRingedSite B S hS X.obj X.property) G
+      (smallEtaleRingedSite B S hS X.1 X.2) G
     exact ⟨M, ⟨E.inverse.mapIso i ≪≫ (E.unitIso.app _).symm⟩⟩
 
 end AlgebraicGeometry.Space
@@ -202,7 +202,7 @@ def toSpacesEtaleModulesPullbackHom :
 
 /-- The inverse image of `ι𝓕` along `f_{small}` is in the essential image of `ι`. -/
 theorem mem_essImage_pullbackTopos_toSpacesEtaleModules
-    (F : Space.Modules.{u, u} T.fppfSite S T.fppf_mem X.obj X.property) :
+    (F : Space.Modules.{u, u} T.fppfSite S T.fppf_mem X.1 X.2) :
     (Space.toSpacesEtaleModules T.fppfSite S T.fppf_mem Y).essImage
       ((smallEtaleRingedSiteHom T f).pullbackTopos.obj
         ((Space.toSpacesEtaleModules T.fppfSite S T.fppf_mem X).obj F)) := by
@@ -256,7 +256,7 @@ noncomputable def smallEtaleRingedSiteHomPullbackCompIso :
 spaces-étale inverse images is `h_{small}^*` of the comparison for `f`, then the comparison for
 `h`, then `ι` of the composition comparison `AlgebraicGeometry.Space.modulePullbackCompIso`. -/
 theorem toSpacesEtaleModulesPullbackHom_comp_app
-    (N : Space.Modules.{u, u} T.fppfSite S T.fppf_mem X.obj X.property) :
+    (N : Space.Modules.{u, u} T.fppfSite S T.fppf_mem X.1 X.2) :
     (smallEtaleRingedSiteHomPullbackCompIso T h f).hom.app
         ((Space.toSpacesEtaleModules T.fppfSite S T.fppf_mem X).obj N) ≫
       (toSpacesEtaleModulesPullbackHom T (h ≫ f)).app N =

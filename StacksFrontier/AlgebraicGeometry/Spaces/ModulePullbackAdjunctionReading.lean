@@ -72,17 +72,17 @@ variable {X : AlgebraicSpaces B S hS}
 
 /-- The commutativity of the chart diagram of a point `x ∈ X(T)` read at the identity chart of
 `T`. -/
-theorem idEtaleChart_hom_comp_specPointOver (V : SmallEtale B S hS X.obj)
-    {T : BigFppfOver B S hS} (v : T ⟶ V.obj.left) (x : X.obj.obj (op T))
+theorem idEtaleChart_hom_comp_specPointOver (V : SmallEtale B S hS X.1)
+    {T : BigFppfOver B S hS} (v : T ⟶ V.obj.left) (x : X.1.obj (op T))
     (hxv : yonedaEquiv.symm x = yoneda.map v ≫ V.obj.hom) :
-    (idEtaleChart B S hS T).obj.hom ≫ (specPointOver B S hS T x).hom.hom =
-      yoneda.map v ≫ V.obj.hom :=
+    (idEtaleChart B S hS T).1.hom ≫ (specPointOver B S hS T x).hom.hom =
+      yoneda.map v ≫ V.1.hom :=
   (Category.id_comp _).trans hxv
 
 /-- The morphism of charts from the identity chart of `T` to the base-changed chart `T ×_X V`,
 out of the initial index, is the graph of `v`. -/
-theorem toOver_map_initial_to_eq_chartGraph (V : SmallEtale B S hS X.obj)
-    {T : BigFppfOver B S hS} (v : T ⟶ V.obj.left) (x : X.obj.obj (op T))
+theorem toOver_map_initial_to_eq_chartGraph (V : SmallEtale B S hS X.1)
+    {T : BigFppfOver B S hS} (v : T ⟶ V.obj.left) (x : X.1.obj (op T))
     (hxv : yonedaEquiv.symm x = yoneda.map v ≫ V.obj.hom) :
     ((smallBaseChangeIndex_isInitial B S hS (specPointOver B S hS T x).hom
         (relativelyRepresentable_specPointOver B S hS T x) V).to
@@ -95,7 +95,7 @@ theorem toOver_map_initial_to_eq_chartGraph (V : SmallEtale B S hS X.obj)
     (indexOfChartDiagram B S hS (specPointOver B S hS T x).hom
       ⟨idEtaleChart B S hS T, V, v, idEtaleChart_hom_comp_specPointOver B S hS V v x hxv⟩)
   have hsnd : v = φ.right.unop.hom.left ≫
-      (relativelyRepresentable_specPointOver B S hS T x).snd V.obj.hom :=
+      (relativelyRepresentable_specPointOver B S hS T x).snd V.1.hom :=
     (chartBaseChangeMap_indexOfChartDiagram B S hS (specPointOver B S hS T x).hom
         ⟨idEtaleChart B S hS T, V, v,
           idEtaleChart_hom_comp_specPointOver B S hS V v x hxv⟩).symm.trans
@@ -109,8 +109,8 @@ theorem toOver_map_initial_to_eq_chartGraph (V : SmallEtale B S hS X.obj)
 
 /-- `AlgebraicGeometry.Space.pointSectionsIso` is the chart projection of `x_* 𝒪_T` to the
 base-changed chart `T ×_X V`. -/
-theorem pointSectionsIso_hom_apply (T : BigFppfOver B S hS) (x : X.obj.obj (op T))
-    (V : SmallEtale B S hS X.obj)
+theorem pointSectionsIso_hom_apply (T : BigFppfOver B S hS) (x : X.1.obj (op T))
+    (V : SmallEtale B S hS X.1)
     (w : (pushforwardAlgebra B S hS (specPointOver B S hS T x)).right.obj.obj (op V)) :
     (pointSectionsIso B S hS T x V).hom w =
       (directImageChartProjection B S hS (specPointOver B S hS T x).hom V
@@ -128,9 +128,8 @@ theorem pointSectionsIso_hom_apply (T : BigFppfOver B S hS) (x : X.obj.obj (op T
 
 /-- The chart reading on a section: `α` at `V`, then `AlgebraicGeometry.Space.pointSectionsIso`,
 then pullback along the graph. -/
-theorem chartEval_apply (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) (V : SmallEtale B S
-    hS X.obj)
-    {T : BigFppfOver B S hS} (v : T ⟶ V.obj.left) (x : X.obj.obj (op T))
+theorem chartEval_apply (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) (V : SmallEtale B S hS X.1)
+    {T : BigFppfOver B S hS} (v : T ⟶ V.obj.left) (x : X.1.obj (op T))
     (hxv : yonedaEquiv.symm x = yoneda.map v ≫ V.obj.hom)
     (α : A ⟶ pushforwardAlgebra B S hS (specPointOver B S hS T x)) (a : A.right.obj.obj (op V)) :
     chartEval B S hS A V v x hxv α a =
@@ -139,17 +138,17 @@ theorem chartEval_apply (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) (V : S
   rfl
 
 /-- The component of `compPushforwardAlgebraMap α f` at a chart, on a section. -/
-theorem compPushforwardAlgebraMap_right_app_apply {A : AlgebraSheaf.{u, u} B S hS X.obj X.property}
+theorem compPushforwardAlgebraMap_right_app_apply {A : AlgebraSheaf.{u, u} B S hS X.1 X.2}
     {P Q : Over X} (α : A ⟶ pushforwardAlgebra B S hS P) (f : Q ⟶ P)
-    (V : SmallEtale B S hS X.obj) (a : A.right.obj.obj (op V)) :
+    (V : SmallEtale B S hS X.1) (a : A.right.obj.obj (op V)) :
     (compPushforwardAlgebraMap B S hS α f).right.hom.app (op V) a =
       (pushforwardRingMap B S hS f).hom.app (op V) (α.right.hom.app (op V) a) := by
   rw [compPushforwardAlgebraMap_right_app, CommRingCat.comp_apply]
 
 /-- **The sections of `x_* 𝒪_T` over `V`, read on `T` along the graph of `v`, are the chart
 projection of the direct image at the chart diagram of `v`.** -/
-theorem appTop_chartGraph_pointSectionsIso_hom_apply (V : SmallEtale B S hS X.obj)
-    {T : BigFppfOver B S hS} (v : T ⟶ V.obj.left) (x : X.obj.obj (op T))
+theorem appTop_chartGraph_pointSectionsIso_hom_apply (V : SmallEtale B S hS X.1)
+    {T : BigFppfOver B S hS} (v : T ⟶ V.obj.left) (x : X.1.obj (op T))
     (hxv : yonedaEquiv.symm x = yoneda.map v ≫ V.obj.hom)
     (w : (pushforwardAlgebra B S hS (specPointOver B S hS T x)).right.obj.obj (op V)) :
     ((BigFppfOver.toScheme B S hS).map (chartGraph B S hS V v x hxv)).appTop
@@ -172,20 +171,20 @@ end PointChart
 section RepresentedPoint
 
 variable {X Y : AlgebraicSpaces B S hS} (y : Y ⟶ X) {T : BigFppfOver B S hS}
-  (t : Y.obj.obj (op T)) {Uc : SmallEtale B S hS Y.obj} (u : T ⟶ Uc.obj.left)
-  {V : SmallEtale B S hS X.obj}
-  (g : (SmallEtale.toOver B S hS Y.obj).obj Uc ⟶ (SmallEtale.toOver B S hS X.obj).obj V)
+  (t : Y.1.obj (op T)) {Uc : SmallEtale B S hS Y.1} (u : T ⟶ Uc.obj.left)
+  {V : SmallEtale B S hS X.1}
+  (g : (SmallEtale.toOver B S hS Y.1).obj Uc ⟶ (SmallEtale.toOver B S hS X.1).obj V)
 
 /-- The chart diagram of the morphism `T ⟶ Y` of a point `t` factoring through a chart. -/
 theorem idEtaleChart_hom_comp_pointOverOfPoint_left
     (hu : yonedaEquiv.symm t = yoneda.map u ≫ Uc.obj.hom) :
-    (idEtaleChart B S hS T).obj.hom ≫ (pointOverOfPoint B S hS y T t).left.hom =
-      yoneda.map u ≫ Uc.obj.hom :=
+    (idEtaleChart B S hS T).1.hom ≫ (pointOverOfPoint B S hS y T t).left.hom =
+      yoneda.map u ≫ Uc.1.hom :=
   (Category.id_comp _).trans hu
 
 /-- The point `y ∘ t` factors through the chart `V` along `u ≫ g`. -/
 theorem yonedaEquiv_symm_app_eq_of_chart (hu : yonedaEquiv.symm t = yoneda.map u ≫ Uc.obj.hom)
-    (hg : Uc.obj.hom ≫ y.hom = yoneda.map g ≫ V.obj.hom) :
+    (hg : Uc.1.hom ≫ y.hom = yoneda.map g ≫ V.1.hom) :
     yonedaEquiv.symm (y.hom.app (op T) t) = yoneda.map (u ≫ g) ≫ V.obj.hom := by
   rw [← yonedaEquiv_symm_comp_hom B S hS y t, hu, Category.assoc, hg, ← Category.assoc,
     ← Functor.map_comp]
@@ -194,11 +193,11 @@ theorem yonedaEquiv_symm_app_eq_of_chart (hu : yonedaEquiv.symm t = yoneda.map u
 along `P ≫ y = q`, at a composite chart diagram, stated at variables so that the transport can be
 eliminated. -/
 theorem directImageChartProjection_pushforwardAlgMap_eqToHom {A : AlgebraicSpaces B S hS}
-    (P : A ⟶ Y) (q : A ⟶ X) (hw : P ≫ y = q) {UA : SmallEtale B S hS A.obj}
-    (a : (SmallEtale.toOver B S hS A.obj).obj UA ⟶ (SmallEtale.toOver B S hS Y.obj).obj Uc)
-    (ha : UA.obj.hom ≫ P.hom = yoneda.map a ≫ Uc.obj.hom)
-    (hg : Uc.obj.hom ≫ y.hom = yoneda.map g ≫ V.obj.hom)
-    (hc : UA.obj.hom ≫ q.hom = yoneda.map (a ≫ g) ≫ V.obj.hom)
+    (P : A ⟶ Y) (q : A ⟶ X) (hw : P ≫ y = q) {UA : SmallEtale B S hS A.1}
+    (a : (SmallEtale.toOver B S hS A.1).obj UA ⟶ (SmallEtale.toOver B S hS Y.1).obj Uc)
+    (ha : UA.1.hom ≫ P.hom = yoneda.map a ≫ Uc.1.hom)
+    (hg : Uc.1.hom ≫ y.hom = yoneda.map g ≫ V.1.hom)
+    (hc : UA.1.hom ≫ q.hom = yoneda.map (a ≫ g) ≫ V.1.hom)
     (z : ((pushforwardCommRingFunctor (smallEtaleRingedToposHom B S hS y).toToposHom).obj
       (smallEtaleRingedTopos B S hS Y).O).obj.obj (op V)) :
     (directImageChartProjection B S hS q V (indexOfChartDiagram B S hS q ⟨UA, V, a ≫ g, hc⟩)).app
@@ -228,13 +227,12 @@ theorem directImageChartProjection_pushforwardAlgMap_eqToHom {A : AlgebraicSpace
 direct-image map `AlgebraicGeometry.Space.pushforwardRingMap` of a morphism over `X`, stated for
 variable objects of `CategoryTheory.Over X`. -/
 theorem directImageChartProjection_pushforwardRingMap_of_chart {Yo Zo : Over X} (f : Yo ⟶ Zo)
-    {Uz : SmallEtale B S hS Zo.left.obj} {UA : SmallEtale B S hS Yo.left.obj}
-    (a : (SmallEtale.toOver B S hS Yo.left.obj).obj UA ⟶
-        (SmallEtale.toOver B S hS Zo.left.obj).obj Uz)
-    (gz : (SmallEtale.toOver B S hS Zo.left.obj).obj Uz ⟶ (SmallEtale.toOver B S hS X.obj).obj V)
-    (ha : UA.obj.hom ≫ f.left.hom = yoneda.map a ≫ Uz.obj.hom)
-    (hg : Uz.obj.hom ≫ Zo.hom.hom = yoneda.map gz ≫ V.obj.hom)
-    (hc : UA.obj.hom ≫ Yo.hom.hom = yoneda.map (a ≫ gz) ≫ V.obj.hom)
+    {Uz : SmallEtale B S hS Zo.left.1} {UA : SmallEtale B S hS Yo.left.1}
+    (a : (SmallEtale.toOver B S hS Yo.left.1).obj UA ⟶ (SmallEtale.toOver B S hS Zo.left.1).obj Uz)
+    (gz : (SmallEtale.toOver B S hS Zo.left.1).obj Uz ⟶ (SmallEtale.toOver B S hS X.1).obj V)
+    (ha : UA.1.hom ≫ f.left.hom = yoneda.map a ≫ Uz.1.hom)
+    (hg : Uz.1.hom ≫ Zo.hom.hom = yoneda.map gz ≫ V.1.hom)
+    (hc : UA.1.hom ≫ Yo.hom.hom = yoneda.map (a ≫ gz) ≫ V.1.hom)
     (z : (pushforwardAlgebra B S hS Zo).right.obj.obj (op V)) :
     (directImageChartProjection B S hS Yo.hom V
         (indexOfChartDiagram B S hS Yo.hom ⟨UA, V, a ≫ gz, hc⟩)).app
@@ -260,7 +258,7 @@ followed by the chart projection to `T` itself, is the chart projection of `y_* 
 followed by pullback of functions along `u`. -/
 theorem directImageChartProjection_pushforwardRingMap_pointOverOfPoint
     (hu : yonedaEquiv.symm t = yoneda.map u ≫ Uc.obj.hom)
-    (hg : Uc.obj.hom ≫ y.hom = yoneda.map g ≫ V.obj.hom)
+    (hg : Uc.1.hom ≫ y.hom = yoneda.map g ≫ V.1.hom)
     (z : (pushforwardAlgebra B S hS (Over.mk y)).right.obj.obj (op V)) :
     (directImageChartProjection B S hS
         (specPointOver B S hS T (y.hom.app (op T) t)).hom V
@@ -284,10 +282,9 @@ at a represented point `t ∈ Y(T)`.**  If `t` factors through an étale chart `
 followed by the chart projection of `y_* 𝒪_Y` to `U`, followed by pullback of functions along
 `u`. -/
 theorem chartEval_compPushforwardAlgebraMap_pointOverOfPoint_apply
-    {A : AlgebraSheaf.{u, u} B S hS X.obj X.property} (β : A ⟶
-        pushforwardAlgebra B S hS (Over.mk y))
+    {A : AlgebraSheaf.{u, u} B S hS X.1 X.2} (β : A ⟶ pushforwardAlgebra B S hS (Over.mk y))
     (hu : yonedaEquiv.symm t = yoneda.map u ≫ Uc.obj.hom)
-    (hg : Uc.obj.hom ≫ y.hom = yoneda.map g ≫ V.obj.hom)
+    (hg : Uc.1.hom ≫ y.hom = yoneda.map g ≫ V.1.hom)
     (a : A.right.obj.obj (op V)) :
     chartEval B S hS A V (u ≫ g) (y.hom.app (op T) t)
         (yonedaEquiv_symm_app_eq_of_chart B S hS y t u g hu hg)
@@ -312,8 +309,8 @@ section Adjunct
 The object of the site is typed as an object of the small étale ringed site, which is how the
 sections of `AlgebraicGeometry.Space.Modules` are indexed. -/
 theorem modules_eqToHom_val_app_heq {Z : AlgebraicSpaces B S hS}
-    {M N : Modules.{u, u} B S hS Z.obj Z.property} (h : M = N)
-    (W : (smallEtaleRingedSite B S hS Z.obj Z.property).Cᵒᵖ) (m : M.val.obj W) :
+    {M N : Modules.{u, u} B S hS Z.1 Z.2} (h : M = N)
+    (W : (smallEtaleRingedSite B S hS Z.1 Z.2).Cᵒᵖ) (m : M.val.obj W) :
     HEq ((eqToHom h).val.app W m) m := by
   subst h
   rfl
@@ -321,8 +318,8 @@ theorem modules_eqToHom_val_app_heq {Z : AlgebraicSpaces B S hS}
 /-- A composite of morphisms of modules on a section, with the object of the site typed as an
 object of the small étale ringed site. -/
 theorem modules_comp_val_app_apply_of_ringedSite {Z : AlgebraicSpaces B S hS}
-    {M₁ M₂ M₃ : Modules.{u, u} B S hS Z.obj Z.property} (a : M₁ ⟶ M₂) (b : M₂ ⟶ M₃)
-    (W : (smallEtaleRingedSite B S hS Z.obj Z.property).Cᵒᵖ) (w : M₁.val.obj W) :
+    {M₁ M₂ M₃ : Modules.{u, u} B S hS Z.1 Z.2} (a : M₁ ⟶ M₂) (b : M₂ ⟶ M₃)
+    (W : (smallEtaleRingedSite B S hS Z.1 Z.2).Cᵒᵖ) (w : M₁.val.obj W) :
     (a ≫ b).val.app W w = b.val.app W (a.val.app W w) :=
   rfl
 
@@ -332,8 +329,8 @@ variable {X Y : AlgebraicSpaces B S hS} (y : Y ⟶ X)
 of `y^* ⊣ y_*`, is the chart section of the inverse image.  This is
 `AlgebraicGeometry.Space.modulePullbackUnitSection_eq_modulePullbackChartSection` with the unit
 section unfolded. -/
-theorem modulePushforwardCounitApp_unit_val_app (E : Modules.{u, u} B S hS X.obj X.property)
-    (d : ChartDiagram B S hS Y.obj X.obj y.hom) (e : E.val.obj (op d.V)) :
+theorem modulePushforwardCounitApp_unit_val_app (E : Modules.{u, u} B S hS X.1 X.2)
+    (d : ChartDiagram B S hS Y.1 X.1 y.hom) (e : E.val.obj (op d.V)) :
     modulePushforwardCounitApp B S hS y ((modulePullback B S hS y).obj E) d
         (((modulePullbackAdjunction B S hS y).unit.app E).val.app (op d.V) e) =
       modulePullbackChartSection B S hS y E d e :=
@@ -342,10 +339,10 @@ theorem modulePushforwardCounitApp_unit_val_app (E : Modules.{u, u} B S hS X.obj
 /-- **The chart projection of `y_* 𝒪_Y`, read on a section of the module underlying the
 direct-image algebra, is the chart component of the direct image of `𝒪_Y`**: the transport of
 `AlgebraicGeometry.Space.underlyingModule_pushforwardAlgebra` is the identity on sections. -/
-theorem directImageChartProjection_eqToHom_underlyingModule {Uc : SmallEtale B S hS Y.obj}
-    {V : SmallEtale B S hS X.obj}
-    (g : (SmallEtale.toOver B S hS Y.obj).obj Uc ⟶ (SmallEtale.toOver B S hS X.obj).obj V)
-    (hg : Uc.obj.hom ≫ y.hom = yoneda.map g ≫ V.obj.hom)
+theorem directImageChartProjection_eqToHom_underlyingModule {Uc : SmallEtale B S hS Y.1}
+    {V : SmallEtale B S hS X.1}
+    (g : (SmallEtale.toOver B S hS Y.1).obj Uc ⟶ (SmallEtale.toOver B S hS X.1).obj V)
+    (hg : Uc.1.hom ≫ y.hom = yoneda.map g ≫ V.1.hom)
     (w : ((modulePushforward B S hS y).obj
       (SheafOfModules.unit (structureRingSheaf B S hS Y))).val.obj (op V)) :
     (directImageChartProjection B S hS y V (indexOfChartDiagram B S hS y ⟨Uc, V, g, hg⟩)).app
@@ -360,12 +357,11 @@ theorem directImageChartProjection_eqToHom_underlyingModule {Uc : SmallEtale B S
 /-- **The adjunct `ℰ ⟶ y_* 𝒪_Y` of `q : y^* ℰ ⟶ 𝒪_Y`, as a map into the direct-image algebra,
 read at a chart diagram**: the chart projection of its value on a section `e` over the chart of
 `X` is `q` applied to the chart section of `y^* ℰ` that `e` gives. -/
-theorem directImageChartProjection_homEquiv_comp_eqToHom (E : Modules.{u, u} B S hS X.obj
-    X.property)
+theorem directImageChartProjection_homEquiv_comp_eqToHom (E : Modules.{u, u} B S hS X.1 X.2)
     (q : (modulePullback B S hS y).obj E ⟶ SheafOfModules.unit (structureRingSheaf B S hS Y))
-    {Uc : SmallEtale B S hS Y.obj} {V : SmallEtale B S hS X.obj}
-    (g : (SmallEtale.toOver B S hS Y.obj).obj Uc ⟶ (SmallEtale.toOver B S hS X.obj).obj V)
-    (hg : Uc.obj.hom ≫ y.hom = yoneda.map g ≫ V.obj.hom) (e : E.val.obj (op V)) :
+    {Uc : SmallEtale B S hS Y.1} {V : SmallEtale B S hS X.1}
+    (g : (SmallEtale.toOver B S hS Y.1).obj Uc ⟶ (SmallEtale.toOver B S hS X.1).obj V)
+    (hg : Uc.1.hom ≫ y.hom = yoneda.map g ≫ V.1.hom) (e : E.val.obj (op V)) :
     (directImageChartProjection B S hS y V (indexOfChartDiagram B S hS y ⟨Uc, V, g, hg⟩)).app
         ((sheafCompose _ (forget CommRingCat.{u})).obj (smallEtaleRingedTopos B S hS Y).O)
         (((modulePullbackAdjunction B S hS y).homEquiv E _ q ≫
@@ -383,14 +379,13 @@ chart `U` of `Y` along `u : T ⟶ U`, with `U` over `V` along `g`.  Then the poi
 `\underline{Spec}_X(𝒜)` given by `β` at `t`, read at `V` along `u ≫ g`, sends `a` to the function
 `q(e|_U)` pulled back along `u`, where `e|_U` is the section of `y^* ℰ` over `U` given by `e`. -/
 theorem chartEval_compPushforwardAlgebraMap_pointOverOfPoint_of_homEquiv
-    {T : BigFppfOver B S hS} (t : Y.obj.obj (op T)) {Uc : SmallEtale B S hS Y.obj}
-    (u : T ⟶ Uc.obj.left) {V : SmallEtale B S hS X.obj}
-    (g : (SmallEtale.toOver B S hS Y.obj).obj Uc ⟶ (SmallEtale.toOver B S hS X.obj).obj V)
+    {T : BigFppfOver B S hS} (t : Y.1.obj (op T)) {Uc : SmallEtale B S hS Y.1}
+    (u : T ⟶ Uc.obj.left) {V : SmallEtale B S hS X.1}
+    (g : (SmallEtale.toOver B S hS Y.1).obj Uc ⟶ (SmallEtale.toOver B S hS X.1).obj V)
     (hu : yonedaEquiv.symm t = yoneda.map u ≫ Uc.obj.hom)
-    (hg : Uc.obj.hom ≫ y.hom = yoneda.map g ≫ V.obj.hom)
-    {A : AlgebraSheaf.{u, u} B S hS X.obj X.property} (β : A ⟶
-        pushforwardAlgebra B S hS (Over.mk y))
-    (E : Modules.{u, u} B S hS X.obj X.property)
+    (hg : Uc.1.hom ≫ y.hom = yoneda.map g ≫ V.1.hom)
+    {A : AlgebraSheaf.{u, u} B S hS X.1 X.2} (β : A ⟶ pushforwardAlgebra B S hS (Over.mk y))
+    (E : Modules.{u, u} B S hS X.1 X.2)
     (q : (modulePullback B S hS y).obj E ⟶ SheafOfModules.unit (structureRingSheaf B S hS Y))
     (a : A.right.obj.obj (op V)) (e : E.val.obj (op V))
     (hβ : β.right.hom.app (op V) a =

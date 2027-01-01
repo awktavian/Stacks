@@ -61,13 +61,6 @@ attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Pullbacks of presheaves on the big fppf site exist; stated directly since instance search
-through the functor category times out. -/
-local instance (priority := high) hasLimit_cospan_presheaf_DimensionLowerSemicontinuity
-    {F G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : F ⟶ H) (g : G ⟶ H) :
-    HasLimit (cospan f g) :=
-  @HasLimitsOfShape.has_limit _ _ _ _ functorCategoryHasLimitsOfShape _
-
 /-- For a morphism `h` of the big fppf site over `S` whose represented morphism of algebraic
 spaces is of finite type, the fibre dimension at a field-valued point of the target is the
 dimension of the scheme-theoretic fibre of the underlying morphism of schemes over the
@@ -301,7 +294,7 @@ theorem lowerSemicontinuous_fiberDimension_pullback_snd_yoneda
     rw [← TopologicalSpace.Opens.coe_iSup, iSup_affineOpens_eq_top,
       TopologicalSpace.Opens.coe_top]
   rw [isOpen_iff_of_cover (fun O : ((BigFppfOver.toScheme B S hS).obj U).affineOpens ↦
-    (O : ((BigFppfOver.toScheme B S hS).obj U).Opens).is_open') hcover]
+    (O : ((BigFppfOver.toScheme B S hS).obj U).Opens).2) hcover]
   rintro ⟨O, hO⟩
   have hw := map_openSiteObjectHom B S hS U O
   have hrange : Set.range ((BigFppfOver.toScheme B S hS).map

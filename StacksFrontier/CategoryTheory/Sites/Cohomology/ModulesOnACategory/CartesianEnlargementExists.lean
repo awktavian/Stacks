@@ -164,9 +164,9 @@ theorem exists_hasCartesianEnlargement (bc : BaseChangeData.{w} O)
             Σ i : ℤ, {x // x ∈ Ns q G g' i}) =>
         (match t with
           | Sum.inl ⟨q, i, x⟩ =>
-              ⟨i, q.down.2.1, x.val, Or.inl ⟨q.down.1, q.down.2.2, x.property⟩⟩
+              ⟨i, q.down.2.1, x.1, Or.inl ⟨q.down.1, q.down.2.2, x.2⟩⟩
           | Sum.inr ⟨q, i, x⟩ =>
-              ⟨i, q.down.1, x.val, Or.inr ⟨q.down.2.1, q.down.2.2, x.property⟩⟩ :
+              ⟨i, q.down.1, x.1, Or.inr ⟨q.down.2.1, q.down.2.2, x.2⟩⟩ :
           Σ i : ℤ, Σ Y : C, {x // x ∈ Omega G g' i Y})) ?_) ?_
     · rintro ⟨i, Y, x, hx⟩
       rcases hx with ⟨Z, f, hxf⟩ | ⟨W, f, hxf⟩
@@ -301,7 +301,7 @@ theorem exists_cardinal_small_nonzero_map_and_factorization (bc : BaseChangeData
     simp only [Limits.Sigma.ι_map_assoc, Limits.Sigma.ι_map, hA'fac n, Category.assoc]
   refine ⟨fun n => ⟨A' n, hA'QC n⟩, fun n => ObjectProperty.homMk (bb n),
     β₀ ≫ Limits.Sigma.map aa, hA'size, ?_⟩
-  change α = (β₀ ≫ Limits.Sigma.map aa) ≫ Limits.Sigma.map bb
+  show α = (β₀ ≫ Limits.Sigma.map aa) ≫ Limits.Sigma.map bb
   rw [Category.assoc, hmap]
   exact heq₀
 

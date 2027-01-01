@@ -112,10 +112,10 @@ theorem exists_isStandardOpenCoverOfSpectrum_refinement {U : X.Opens} (hU : IsAf
   have hlocal : ∀ y : U, ∃ (i : ι) (f : Γ(X, U)),
       X.basicOpen f ≤ W i ∧ (y : X) ∈ X.basicOpen f := by
     intro y
-    obtain ⟨i, hyi⟩ := Opens.mem_iSup.mp (hW y.property)
+    obtain ⟨i, hyi⟩ := Opens.mem_iSup.mp (hW y.2)
     obtain ⟨A, hA, hyA, hAW⟩ :=
       Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens (U := W i) (x := (y : X)) hyi
-    obtain ⟨f, s, hfs, hyf⟩ := exists_basicOpen_le_affine_inter hU hA (y : X) ⟨y.property, hyA⟩
+    obtain ⟨f, s, hfs, hyf⟩ := exists_basicOpen_le_affine_inter hU hA (y : X) ⟨y.2, hyA⟩
     exact ⟨i, f, hfs ▸ (X.basicOpen_le s).trans hAW, hyf⟩
   choose i₀ f₀ hle₀ hmem₀ using hlocal
   -- `U` is quasi-compact, so finitely many of those basic opens already cover it.
@@ -131,7 +131,7 @@ theorem exists_isStandardOpenCoverOfSpectrum_refinement {U : X.Opens} (hU : IsAf
   refine ⟨Fintype.card t, fun j ↦ f₀ (e.symm j), fun j ↦ i₀ (e.symm j), ?_, hcover,
     fun j ↦ hle₀ (e.symm j)⟩
   -- The ring-theoretic standard-covering condition, from the geometric one.
-  change (⨆ j, PrimeSpectrum.basicOpen (f₀ (e.symm j))) = PrimeSpectrum.basicOpen (1 : Γ(X, U))
+  show (⨆ j, PrimeSpectrum.basicOpen (f₀ (e.symm j))) = PrimeSpectrum.basicOpen (1 : Γ(X, U))
   rw [PrimeSpectrum.basicOpen_one]
   exact PrimeSpectrum.iSup_basicOpen_eq_top_iff.mpr
     (hU.iSup_basicOpen_eq_self_iff.mp (by simpa only [iSup_range'] using hcover))

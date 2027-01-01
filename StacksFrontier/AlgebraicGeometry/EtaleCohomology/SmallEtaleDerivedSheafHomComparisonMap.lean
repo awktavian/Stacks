@@ -119,6 +119,8 @@ attribute [local instance 2000] HasDerivedCategory.standard
 -- same opt-in that
 -- `StacksFrontier.Topology.Sheaves.Cohomology.DerivedPushforward.InternalHomPullbackMap`, where
 -- these functors are built, carries for the same reason.
+attribute [local instance_reducible] CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf
 
 variable (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   [PreservesFiniteLimits (associatedModuleOfSheaf B S hS)]
@@ -212,8 +214,7 @@ theorem derivedSheafHomPullbackComparisonAtStandardModel_adjoint
   MixedTranspose.homComparison_adjoint _ _ _ _ _ _ _ _ _ E F
 
 /-- The right-hand side of Stacks 08JP written with `ε^*` at the standard model is the
-right-hand side `derivedSheafHomOfAssociatedModule`: the internal Hom of the small étale ringed
-site is functorial, and the two models
+right-hand side `derivedSheafHomOfAssociatedModule`: the internal Hom of the small étale ringed site is functorial, and the two models
 compute `ε^*` at `E` and at `F` isomorphically. -/
 def derivedSheafHomOfAssociatedModuleModelIso
     (E F : DerivedCategory (SheafOfModules.{u} S.ringCatSheaf)) :

@@ -55,14 +55,14 @@ theorem chartRingHom_incl (W : X.Opens) (k : ℤ)
       chartIncl I k W x := rfl
 
 /-- `chartRingHom` is bijective over an affine open `W`. -/
-theorem bijective_chartRingHom (W : X.affineOpens) : Function.Bijective (chartRingHom I W.val) := by
+theorem bijective_chartRingHom (W : X.affineOpens) : Function.Bijective (chartRingHom I W.1) := by
   have := isIso_universalAlgebraMap_app (extReesSituation I) W
   exact (ConcreteCategory.bijective_of_isIso
-    ((universalAlgebraMap (extReesSituation I)).right.app (op W.val))).comp
+    ((universalAlgebraMap (extReesSituation I)).right.app (op W.1))).comp
       ((bijective_algebraSheafIso_app (ungradedAlgebraSheafIsoGradedAlgebraSheaf X
-        (extReesGradedAlgebra I) (extReesGradedAlgebra_mul_comm I)) W.val).comp
+        (extReesGradedAlgebra I) (extReesGradedAlgebra_mul_comm I)) W.1).comp
         (bijective_ungradedCommUnit_of_isAffineOpen X (extReesGradedAlgebra I)
-          (extReesGradedAlgebra_mul_comm I) W.property))
+          (extReesGradedAlgebra_mul_comm I) W.2))
 
 /-- `chartIncl` is multiplicative: the product of the images of homogeneous sections of degrees
 `k` and `l` is the image of their product in degree `k + l`. -/
@@ -97,70 +97,70 @@ theorem isRegular_C_mul_T {R : Type*} [CommRing R] {g : R} (hg : IsRegular g) (k
     ext n
     have := congrArg (fun r : LaurentPolynomial R => r.coeff n) h'
     simp only [AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul] at this
-    exact hg.left this
+    exact hg.1 this
   exact ⟨hl, fun p q h => hl (by simpa only [mul_comm] using h)⟩
 
 /-- A homogeneous section of degree `k ≥ 0` over an affine open, from an element of `ℐ(W)ᵏ`. -/
-def extReesOfMem (W : X.affineOpens) (k : ℕ) (g : Γ(X, W.val)) (hg : g ∈ I.ideal W ^ k) :
-    ((extReesGradedAlgebra I).piece (k : ℤ)).val.obj (op W.val) :=
+def extReesOfMem (W : X.affineOpens) (k : ℕ) (g : Γ(X, W.1)) (hg : g ∈ I.ideal W ^ k) :
+    ((extReesGradedAlgebra I).piece (k : ℤ)).val.obj (op W.1) :=
   (reesPieceAffineEquiv I (k : ℤ) (Int.natCast_nonneg k) W).symm ⟨g, by simpa using hg⟩
 
 /-- The underlying function of `extReesOfMem I W k g hg` is `g`. -/
-theorem extReesAmbient_extReesOfMem (W : X.affineOpens) (k : ℕ) (g : Γ(X, W.val))
+theorem extReesAmbient_extReesOfMem (W : X.affineOpens) (k : ℕ) (g : Γ(X, W.1))
     (hg : g ∈ I.ideal W ^ k) :
-    extReesAmbient I (k : ℤ) W.val (extReesOfMem I W k g hg) = g := by
+    extReesAmbient I (k : ℤ) W.1 (extReesOfMem I W k g hg) = g := by
   have := reesPieceAffineEquiv_coe I (k : ℤ) (Int.natCast_nonneg k) W (extReesOfMem I W k g hg)
   refine this.symm.trans ?_
   simp only [extReesOfMem, AddEquiv.apply_symm_apply]
 
 /-- **The image of a function on the base is its homogeneous section of degree `0`.** -/
-theorem deformationSpaceToBase_app_eq_chartIncl (W : X.affineOpens) (g : Γ(X, W.val)) :
-    ((deformationSpaceToBase I).app W.val).hom g =
-      chartIncl I 0 W.val (extReesOfMem I W 0 g (by simp)) := by
-  refine (congrArg (fun q => q.hom g) (toBase_app (extReesSituation I) W.val)).trans ?_
-  change ((universalAlgebraMap (extReesSituation I)).right.app (op W.val)).hom
-    (((extReesAlgebraSheaf I).hom.hom.app (op W.val)).hom g) = _
+theorem deformationSpaceToBase_app_eq_chartIncl (W : X.affineOpens) (g : Γ(X, W.1)) :
+    ((deformationSpaceToBase I).app W.1).hom g =
+      chartIncl I 0 W.1 (extReesOfMem I W 0 g (by simp)) := by
+  refine (congrArg (fun q => q.hom g) (toBase_app (extReesSituation I) W.1)).trans ?_
+  show ((universalAlgebraMap (extReesSituation I)).right.app (op W.1)).hom
+    (((extReesAlgebraSheaf I).hom.hom.app (op W.1)).hom g) = _
   congr 1
   have hw := ConcreteCategory.congr_hom (NatTrans.congr_app (congrArg (fun φ => φ.hom)
     (Under.w (ungradedAlgebraSheafIsoGradedAlgebraSheaf X (extReesGradedAlgebra I)
-      (extReesGradedAlgebra_mul_comm I)).hom)) (op W.val)) g
+      (extReesGradedAlgebra_mul_comm I)).hom)) (op W.1)) g
   refine hw.symm.trans ?_
-  change ((ungradedAlgebraSheafIsoGradedAlgebraSheaf X (extReesGradedAlgebra I)
-      (extReesGradedAlgebra_mul_comm I)).hom.right.hom.app (op W.val)).hom
-    ((ungradedCommUnit X (extReesGradedAlgebra I) (extReesGradedAlgebra_mul_comm I) W.val).hom
-      ((extReesGradedAlgebra I).toPresheafGradedAlgebra.structureMap (op W.val) g)) = _
+  show ((ungradedAlgebraSheafIsoGradedAlgebraSheaf X (extReesGradedAlgebra I)
+      (extReesGradedAlgebra_mul_comm I)).hom.right.hom.app (op W.1)).hom
+    ((ungradedCommUnit X (extReesGradedAlgebra I) (extReesGradedAlgebra_mul_comm I) W.1).hom
+      ((extReesGradedAlgebra I).toPresheafGradedAlgebra.structureMap (op W.1) g)) = _
   congr 2
-  change (show X.ringCatSheaf.obj.obj (op W.val) from g) •
-    (1 : (extReesGradedAlgebra I).toPresheafGradedAlgebra.Total (op W.val)) = _
+  show (show X.ringCatSheaf.obj.obj (op W.1) from g) •
+    (1 : (extReesGradedAlgebra I).toPresheafGradedAlgebra.Total (op W.1)) = _
   rw [Stacks.GradedAlgebra.one_eq_incl, ← Stacks.GradedAlgebra.incl_smul]
   congr 1
-  refine extReesAmbient_injective I 0 W.val ?_
-  refine (extReesAmbient_smul I 0 W.val _ _).trans ?_
-  refine (congrArg _ (extReesAmbient_extReesOne I (op W.val))).trans ?_
+  refine extReesAmbient_injective I 0 W.1 ?_
+  refine (extReesAmbient_smul I 0 W.1 _ _).trans ?_
+  refine (congrArg _ (extReesAmbient_extReesOne I (op W.1))).trans ?_
   exact (mul_one _).trans (extReesAmbient_extReesOfMem I W 0 g _).symm
 
 /-- **On a chart, a function of the base factors as `t⁻¹ · (g t)`.** -/
-theorem deformationSpaceToBase_app_eq_param_mul (W : X.affineOpens) (g : Γ(X, W.val))
+theorem deformationSpaceToBase_app_eq_param_mul (W : X.affineOpens) (g : Γ(X, W.1))
     (hg : g ∈ I.ideal W) :
-    ((deformationSpaceToBase I).app W.val).hom g =
-      paramChartOf I W.val * chartIncl I 1 W.val (extReesOfMem I W 1 g (by simpa using hg)) := by
+    ((deformationSpaceToBase I).app W.1).hom g =
+      paramChartOf I W.1 * chartIncl I 1 W.1 (extReesOfMem I W 1 g (by simpa using hg)) := by
   refine (deformationSpaceToBase_app_eq_chartIncl I W g).trans ?_
-  refine Eq.trans ?_ (chartIncl_mul I W.val (-1) ((1 : ℕ) : ℤ) (paramPiece I W.val) _).symm
-  refine chartIncl_congr I (by norm_num) W.val _ _ ?_
+  refine Eq.trans ?_ (chartIncl_mul I W.1 (-1) ((1 : ℕ) : ℤ) (paramPiece I W.1) _).symm
+  refine chartIncl_congr I (by norm_num) W.1 _ _ ?_
   exact (extReesAmbient_extReesOfMem I W 0 g _).trans (((one_mul g).symm.trans
-    (congrArg₂ (· * ·) (extReesAmbient_paramPiece I W.val).symm
+    (congrArg₂ (· * ·) (extReesAmbient_paramPiece I W.1).symm
       (extReesAmbient_extReesOfMem I W 1 g _).symm)).trans
-    (extReesAmbient_extReesMul I (-1) ((1 : ℕ) : ℤ) W.val _ _).symm)
+    (extReesAmbient_extReesMul I (-1) ((1 : ℕ) : ℤ) W.1 _ _).symm)
 
 /-- **The section `g t` is a nonzerodivisor when `g` is.** -/
-theorem isRegular_chartIncl_extReesOfMem (W : X.affineOpens) (g : Γ(X, W.val))
+theorem isRegular_chartIncl_extReesOfMem (W : X.affineOpens) (g : Γ(X, W.1))
     (hg : g ∈ I.ideal W) (hreg : IsRegular g) :
-    IsRegular (chartIncl I 1 W.val (extReesOfMem I W 1 g (by simpa using hg))) := by
+    IsRegular (chartIncl I 1 W.1 (extReesOfMem I W 1 g (by simpa using hg))) := by
   rw [← chartRingHom_incl]
   refine isRegular_map_of_bijective _ (bijective_chartRingHom I W) ?_
-  refine isRegular_of_injective _ (extReesLaurent_injective I W.val) ?_
+  refine isRegular_of_injective _ (extReesLaurent_injective I W.1) ?_
   rw [extReesLaurent_incl]
-  have : extReesAmbient I ((1 : ℕ) : ℤ) W.val (extReesOfMem I W 1 g (by simpa using hg)) = g :=
+  have : extReesAmbient I ((1 : ℕ) : ℤ) W.1 (extReesOfMem I W 1 g (by simpa using hg)) = g :=
     extReesAmbient_extReesOfMem I W 1 g _
   exact (congrArg (fun r => _root_.IsRegular (LaurentPolynomial.C r *
     LaurentPolynomial.T ((1 : ℕ) : ℤ))) this).mpr (isRegular_C_mul_T hreg _)
@@ -174,7 +174,7 @@ structure Chart where
   /-- The affine open. -/
   W : X.affineOpens
   /-- The generator. -/
-  g : Γ(X, W.val)
+  g : Γ(X, W.1)
   /-- It is a nonzerodivisor. -/
   reg : IsRegular g
   /-- It generates the ideal. -/
@@ -182,18 +182,18 @@ structure Chart where
 
 /-- The chart `π⁻¹W` of a principal chart, as an affine open of the deformation space. -/
 abbrev Chart.toAffine {I : X.IdealSheafData} (c : Chart I) : (deformationSpace I).affineOpens :=
-  ⟨deformationSpaceToBase I ⁻¹ᵁ c.W.val,
+  ⟨deformationSpaceToBase I ⁻¹ᵁ c.W.1,
     Stacks.RelativeSpec.isAffineOpen_toBase_preimage (extReesSituation I) c.W⟩
 
 /-- The section `g t` of a principal chart. -/
 abbrev Chart.strictGen {I : X.IdealSheafData} (c : Chart I) :
-    Γ(deformationSpace I, deformationSpaceToBase I ⁻¹ᵁ c.W.val) :=
-  chartIncl I 1 c.W.val
+    Γ(deformationSpace I, deformationSpaceToBase I ⁻¹ᵁ c.W.1) :=
+  chartIncl I 1 c.W.1
     (extReesOfMem I c.W 1 c.g (by rw [pow_one, c.span]; exact Ideal.mem_span_singleton_self _))
 
 include hI in
 /-- The charts `π⁻¹W` of the principal charts cover the deformation space. -/
-theorem iSup_chart_eq_top : ⨆ c : Chart I, c.toAffine.val = ⊤ := by
+theorem iSup_chart_eq_top : ⨆ c : Chart I, c.toAffine.1 = ⊤ := by
   refine eq_top_iff.2 fun x _ => ?_
   obtain ⟨U, hU, hxU, g, hg, hspan⟩ :=
     Stacks.Divisors.exists_affineOpen_ideal_eq_span_of_isEffectiveCartierDivisor I hI
@@ -203,12 +203,11 @@ theorem iSup_chart_eq_top : ⨆ c : Chart I, c.toAffine.val = ⊤ := by
 /-- **The inverse image of `ℐ` on a chart is generated by `t⁻¹ · (g t)`.** -/
 theorem comap_toBase_ideal (c : Chart I) :
     (I.comap (deformationSpaceToBase I)).ideal c.toAffine =
-      Ideal.span {paramChartOf I c.W.val * c.strictGen} := by
+      Ideal.span {paramChartOf I c.W.1 * c.strictGen} := by
   refine (Stacks.IdealSheaf.ideal_comap_appLE _ _ c.W c.toAffine le_rfl).trans ?_
   rw [c.span, Ideal.map_span, Set.image_singleton]
   congr 2
-  exact (congrArg
-      (fun q : Γ(X, c.W.val) ⟶ Γ(deformationSpace I, deformationSpaceToBase I ⁻¹ᵁ c.W.val)
+  exact (congrArg (fun q : Γ(X, c.W.1) ⟶ Γ(deformationSpace I, deformationSpaceToBase I ⁻¹ᵁ c.W.1)
     => q.hom c.g) (Scheme.Hom.app_eq_appLE (deformationSpaceToBase I))).symm.trans
     (deformationSpaceToBase_app_eq_param_mul I c.W c.g
       (by rw [c.span]; exact Ideal.mem_span_singleton_self _))
@@ -222,7 +221,7 @@ theorem isEffectiveCartierDivisor_comap_toBase :
     Stacks.Divisors.exists_affineOpen_ideal_eq_span_of_isEffectiveCartierDivisor I hI
       (deformationSpaceToBase I x)
   let c : Chart I := ⟨⟨U, hU⟩, g, hg, hspan⟩
-  exact ⟨c.toAffine.val, c.toAffine.property, hxU, _, (isRegular_paramChartOf I c.W).mul
+  exact ⟨c.toAffine.1, c.toAffine.2, hxU, _, (isRegular_paramChartOf I c.W).mul
     (isRegular_chartIncl_extReesOfMem I c.W c.g
       (by rw [c.span]; exact Ideal.mem_span_singleton_self _) c.reg), comap_toBase_ideal I c⟩
 
@@ -276,25 +275,25 @@ theorem strictDivisor_ideal (c : Chart I) :
   rw [comap_toBase_ideal] at hprod
   have hz : (Stacks.Divisors.zeroScheme (deformationSpace I)
       (Scheme.unitModule (deformationSpace I)) (paramGlobal I)).ideal c.toAffine =
-      Ideal.span {paramChartOf I c.W.val} := zeroScheme_paramGlobal_ideal I c.W
+      Ideal.span {paramChartOf I c.W.1} := zeroScheme_paramGlobal_ideal I c.W
   rw [hz] at hprod
   have ha := isRegular_paramChartOf I c.W
   apply le_antisymm
   · intro y hy
-    have hmem : paramChartOf I c.W.val * y ∈ Ideal.span {paramChartOf I c.W.val * c.strictGen} := by
+    have hmem : paramChartOf I c.W.1 * y ∈ Ideal.span {paramChartOf I c.W.1 * c.strictGen} := by
       rw [hprod]; exact Ideal.mul_mem_mul (Ideal.mem_span_singleton_self _) hy
     obtain ⟨z, hz⟩ := Ideal.mem_span_singleton'.1 hmem
     rw [Ideal.mem_span_singleton']
-    refine ⟨z, ha.left ?_⟩
+    refine ⟨z, ha.1 ?_⟩
     simp only
     rw [← hz]
     ring
   · rw [Ideal.span_le, Set.singleton_subset_iff]
-    have hmem : paramChartOf I c.W.val * c.strictGen ∈
-        Ideal.span {paramChartOf I c.W.val} * (strictDivisor I hI).ideal c.toAffine := by
+    have hmem : paramChartOf I c.W.1 * c.strictGen ∈
+        Ideal.span {paramChartOf I c.W.1} * (strictDivisor I hI).ideal c.toAffine := by
       rw [← hprod]; exact Ideal.mem_span_singleton_self _
     obtain ⟨z, hz, hz'⟩ := Ideal.mem_span_singleton_mul.1 hmem
-    rw [ha.left hz'] at hz
+    rw [ha.1 hz'] at hz
     exact hz
 
 end Stacks.Deformation
@@ -306,12 +305,12 @@ variable {X : Scheme.{u}} (I : X.IdealSheafData)
 /-- **A homogeneous section with a nonzerodivisor underlying function is a nonzerodivisor on the
 chart.** -/
 theorem isRegular_chartIncl_of_ambient (W : X.affineOpens) (k : ℤ)
-    (x : ((extReesGradedAlgebra I).piece k).val.obj (op W.val))
-    (hreg : IsRegular (extReesAmbient I k W.val x)) :
-    IsRegular (chartIncl I k W.val x) := by
+    (x : ((extReesGradedAlgebra I).piece k).val.obj (op W.1))
+    (hreg : IsRegular (extReesAmbient I k W.1 x)) :
+    IsRegular (chartIncl I k W.1 x) := by
   rw [← chartRingHom_incl]
   refine isRegular_map_of_bijective _ (bijective_chartRingHom I W) ?_
-  refine isRegular_of_injective _ (extReesLaurent_injective I W.val) ?_
+  refine isRegular_of_injective _ (extReesLaurent_injective I W.1) ?_
   rw [extReesLaurent_incl]
   exact isRegular_C_mul_T hreg k
 

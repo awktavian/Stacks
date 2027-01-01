@@ -152,7 +152,7 @@ noncomputable def Subalgebra.tensorCentralizerEquiv [FiniteDimensional F A]
   haveI := B.centralizer_isSimple
   (AlgEquiv.ofBijective
     (Algebra.TensorProduct.lift B.val (Subalgebra.centralizer F (B : Set A)).val
-      fun b c ↦ show _ = _ by simpa using c.property b b.property)
+      fun b c ↦ show _ = _ by simpa using c.2 b b.2)
     (AlgHom.bijective_of_finrank_eq _ (by
       rw [Module.finrank_tensorProduct, ← B.finrank_centralizer_mul_finrank, mul_comm]))).symm
 
@@ -182,7 +182,7 @@ open scoped IsMulCommutative
 scoped instance instAlgebraCentralizer : Algebra L (Subalgebra.centralizer F (L : Set A)) :=
   RingHom.toAlgebra' (Subalgebra.inclusion ((le_centralizer_iff_isMulCommutative L).2
     inferInstance)).toRingHom fun l c ↦ Subtype.ext <|
-    (Subalgebra.mem_centralizer_iff F).1 c.property l.val l.property
+    (Subalgebra.mem_centralizer_iff F).1 c.2 l.1 l.2
 
 /-- The centralizer of a commutative simple subalgebra `L` of a finite-dimensional central
 simple algebra is central over `L`: by the double centralizer theorem, anything commuting

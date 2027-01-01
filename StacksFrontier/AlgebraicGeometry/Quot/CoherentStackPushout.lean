@@ -407,7 +407,7 @@ parts (a) and (b) and the transfer of properness of the support across the thick
 restriction of modules to triples is fully faithful and essentially surjective. -/
 structure ModulesGlue : Prop where
   /-- Morphisms glue. -/
-  hom_glue : ∀ (M N : Modules.{u, u} B S hS (D.space TY').obj (D.space TY').property),
+  hom_glue : ∀ (M N : Modules.{u, u} B S hS (D.space TY').1 (D.space TY').2),
       D.IsCoherentModule TY' M → D.IsCoherentModule TY' N →
       ∀ (φY : (modulePullback B S hS (D.relativeMap γ)).obj M ⟶
           (modulePullback B S hS (D.relativeMap γ)).obj N)
@@ -422,12 +422,12 @@ structure ModulesGlue : Prop where
         ∃! φ : M ⟶ N, (modulePullback B S hS (D.relativeMap γ)).map φ = φY ∧
           (modulePullback B S hS (D.relativeMap δ)).map φ = φZ
   /-- Objects glue. -/
-  obj_glue : ∀ (MY : Modules.{u, u} B S hS (D.space TY).obj (D.space TY).property)
-      (MX' : Modules.{u, u} B S hS (D.space TX').obj (D.space TX').property)
+  obj_glue : ∀ (MY : Modules.{u, u} B S hS (D.space TY).1 (D.space TY).2)
+      (MX' : Modules.{u, u} B S hS (D.space TX').1 (D.space TX').2)
       (θY : (modulePullback B S hS (D.relativeMap α)).obj MY ⟶
         (modulePullback B S hS (D.relativeMap β)).obj MX'),
       IsIso θY → D.IsCoherentModule TY MY → D.IsCoherentModule TX' MX' →
-      ∃ (G : Modules.{u, u} B S hS (D.space TY').obj (D.space TY').property)
+      ∃ (G : Modules.{u, u} B S hS (D.space TY').1 (D.space TY').2)
         (eY : (modulePullback B S hS (D.relativeMap γ)).obj G ⟶ MY)
         (eX' : (modulePullback B S hS (D.relativeMap δ)).obj G ⟶ MX'),
         IsIso eY ∧ IsIso eX' ∧ D.IsCoherentModule TY' G ∧
@@ -450,7 +450,7 @@ variable (D : CoherentSituation B S hS)
 factors is the identification of the inverse images along `k` and `k'`, read after `μ`. -/
 theorem compComparison_relativeMapComparison_comp {T T₁ T₂ : SchemesOver D.Y}
     {k k' : T ⟶ T₁} (e : k = k') (μ : T₁ ⟶ T₂)
-    (K : Modules.{u, u} B S hS (D.space T₂).obj (D.space T₂).property) :
+    (K : Modules.{u, u} B S hS (D.space T₂).1 (D.space T₂).2) :
     (D.compComparison k μ).inv.app K ≫
         (D.relativeMapComparison (congrArg (· ≫ μ) e)).hom.app K =
       (D.relativeMapComparison e).hom.app ((modulePullback B S hS (D.relativeMap μ)).obj K) ≫
@@ -465,7 +465,7 @@ comparisons of the inverse images of a module `K` along `α ≫ (γ ≫ μ) = β
 theorem compComparison_square_comp {TX TY TX' TY' TY'' : SchemesOver D.Y} (α : TX ⟶ TY)
     (β : TX ⟶ TX') (γ : TY ⟶ TY') (δ : TX' ⟶ TY') (μ : TY' ⟶ TY'') (hw : α ≫ γ = β ≫ δ)
     (hw' : α ≫ γ ≫ μ = β ≫ δ ≫ μ)
-    (K : Modules.{u, u} B S hS (D.space TY'').obj (D.space TY'').property) :
+    (K : Modules.{u, u} B S hS (D.space TY'').1 (D.space TY'').2) :
     (modulePullback B S hS (D.relativeMap α)).map ((D.compComparison γ μ).inv.app K) ≫
         (D.compComparison α (γ ≫ μ)).inv.app K ≫ (D.relativeMapComparison hw').hom.app K ≫
           (D.compComparison β (δ ≫ μ)).hom.app K =
@@ -503,17 +503,16 @@ onto `X_{T'}` carrying the support of `(X_γ)^*G` onto that of `G` (Stacks 07TZ)
 immersion, hence universally closed, so the image is proper over `T'` (Stacks 0CZG). -/
 theorem properSupport_of_thickening {T T' : SchemesOver D.Y} (γ : T ⟶ T')
     (hγ : Stacks.Thickenings.IsThickening ((BigFppfOver.toScheme B S hS).map γ.left))
-    (G : Modules.{u, u} B S hS (D.space T').obj
-        (D.space T').property) (hqc : G.IsQuasicoherentOnSite)
+    (G : Modules.{u, u} B S hS (D.space T').1 (D.space T').2) (hqc : G.IsQuasicoherentOnSite)
     (hft : SheafOfModules.IsFiniteTypeOnSite G)
     (h : ∃ (hp : IsLocallyOfFiniteType B S hS (D.projection T).hom)
       (hU : IsClosed (D.support T ((modulePullback B S hS (D.relativeMap γ)).obj G))),
-      IsProperOver B S hS (D.space T).property ((schemeSpaceFunctor B S hS).obj T.left).property
+      IsProperOver B S hS (D.space T).2 ((schemeSpaceFunctor B S hS).obj T.left).2
         (D.projection T).hom hp (D.support T ((modulePullback B S hS (D.relativeMap γ)).obj G))
           hU) :
     ∃ (hp : IsLocallyOfFiniteType B S hS (D.projection T').hom)
       (hU : IsClosed (D.support T' G)),
-      IsProperOver B S hS (D.space T').property ((schemeSpaceFunctor B S hS).obj T'.left).property
+      IsProperOver B S hS (D.space T').2 ((schemeSpaceFunctor B S hS).obj T'.left).2
         (D.projection T').hom hp (D.support T' G) hU := by
   obtain ⟨hp, hU, hproper⟩ := h
   have hp' : IsLocallyOfFiniteType B S hS (D.projection T').hom :=
@@ -526,39 +525,37 @@ theorem properSupport_of_thickening {T T' : SchemesOver D.Y} (γ : T ⟶ T')
     C1573.isThickeningHom_fst_of_isPullback B S hS hpb hthb
   obtain ⟨hci, hsurj⟩ := (isThickeningHom_iff_isClosedImmersion_and_isSurjective B S hS _).1 hth
   have hucl : UniversallyClosed B S hS (D.relativeMap γ).hom :=
-    universallyClosed_of_isClosedImmersion B S hS (D.space T).property (D.space T').property _ hci
+    universallyClosed_of_isClosedImmersion B S hS (D.space T).2 (D.space T').2 _ hci
   have hsupp : D.support T ((modulePullback B S hS (D.relativeMap γ)).obj G) =
-      pointsMap B S hS (D.space T).obj (D.relativeMap γ).hom ⁻¹' D.support T' G :=
+      pointsMap B S hS (D.space T).1 (D.relativeMap γ).hom ⁻¹' D.support T' G :=
     supportOfSheaf_modulePullback_eq B S hS (D.relativeMap γ) G hqc hft
-  have himage : pointsMap B S hS (D.space T).obj (D.relativeMap γ).hom ''
+  have himage : pointsMap B S hS (D.space T).1 (D.relativeMap γ).hom ''
       D.support T ((modulePullback B S hS (D.relativeMap γ)).obj G) = D.support T' G := by
     rw [hsupp, Set.image_preimage_eq _ hsurj]
   have hcomm : (D.relativeMap γ).hom ≫ (D.projection T').hom =
       (D.projection T).hom ≫ ((schemeSpaceFunctor B S hS).map γ.left).hom :=
     congrArg (fun k => k.hom) (baseChangeMap_comp_inclusion D.f γ)
   have hγp : IsProper B S hS ((schemeSpaceFunctor B S hS).map γ.left).hom :=
-    isProper_of_isClosedImmersion B S hS ((schemeSpaceFunctor B S hS).obj T.left).property
-      ((schemeSpaceFunctor B S hS).obj T'.left).property _
+    isProper_of_isClosedImmersion B S hS ((schemeSpaceFunctor B S hS).obj T.left).2
+      ((schemeSpaceFunctor B S hS).obj T'.left).2 _
       ((isThickeningHom_iff_isClosedImmersion_and_isSurjective B S hS _).1 hthb).1
   have hft' : IsLocallyOfFiniteType B S hS ((D.relativeMap γ).hom ≫ (D.projection T').hom) := by
     rw [hcomm]
-    exact isLocallyOfFiniteType_comp' B S hS _ _ ((schemeSpaceFunctor B S hS).obj T.left).property
-      ((schemeSpaceFunctor B S hS).obj T'.left).property hp hγp.2.1.1
-  have hTp : IsProperOver B S hS (D.space T).property ((schemeSpaceFunctor B S hS).obj
-      T'.left).property
+    exact isLocallyOfFiniteType_comp' B S hS _ _ ((schemeSpaceFunctor B S hS).obj T.left).2
+      ((schemeSpaceFunctor B S hS).obj T'.left).2 hp hγp.2.1.1
+  have hTp : IsProperOver B S hS (D.space T).2 ((schemeSpaceFunctor B S hS).obj T'.left).2
       ((D.relativeMap γ).hom ≫ (D.projection T').hom) hft'
       (D.support T ((modulePullback B S hS (D.relativeMap γ)).obj G)) hU := by
-    change IsProper B S hS (_ ≫ _)
+    show IsProper B S hS (_ ≫ _)
     rw [hcomm, ← Category.assoc]
     exact isProper_comp B S hS (isAlgebraicSpace_reducedClosedSubspace B S hS _ _ _ _)
-      ((schemeSpaceFunctor B S hS).obj T.left).property ((schemeSpaceFunctor B S hS).obj
-          T'.left).property
+      ((schemeSpaceFunctor B S hS).obj T.left).2 ((schemeSpaceFunctor B S hS).obj T'.left).2
       _ _ hproper hγp
-  have := isProperOver_image_of_universallyClosed B S hS (D.space T).property (D.space T').property
-    ((schemeSpaceFunctor B S hS).obj T'.left).property (D.relativeMap γ).hom (D.projection T').hom
+  have := isProperOver_image_of_universallyClosed B S hS (D.space T).2 (D.space T').2
+    ((schemeSpaceFunctor B S hS).obj T'.left).2 (D.relativeMap γ).hom (D.projection T').hom
     hucl hft' hp' _ hU hTp
-  refine ⟨hp', himage ▸ isClosed_image_of_universallyClosed B S hS (D.space T).property
-    (D.space T').property _ hucl _ hU, ?_⟩
+  refine ⟨hp', himage ▸ isClosed_image_of_universallyClosed B S hS (D.space T).2
+    (D.space T').2 _ hucl _ hU, ?_⟩
   convert this using 2
   exact himage.symm
 
@@ -662,7 +659,7 @@ theorem _root_.AlgebraicGeometry.Space.CoherentHom.fibre_eq_of_comp_eq
 factors is the identification of the inverse images along `k` and `k'`, read through `α`. -/
 theorem map_relativeMapComparison_comp_compComparison_inv {T T₁ T₂ : SchemesOver D.Y}
     (α : T ⟶ T₁) {k k' : T₁ ⟶ T₂} (e : k = k')
-    (K : Modules.{u, u} B S hS (D.space T₂).obj (D.space T₂).property) :
+    (K : Modules.{u, u} B S hS (D.space T₂).1 (D.space T₂).2) :
     (modulePullback B S hS (D.relativeMap α)).map ((D.relativeMapComparison e).hom.app K) ≫
         (D.compComparison α k').inv.app K =
       (D.compComparison α k).inv.app K ≫
@@ -675,8 +672,7 @@ theorem map_relativeMapComparison_comp_compComparison_inv {T T₁ T₂ : Schemes
 along which modules glue. -/
 theorem ModulesGlue.isIso {TX TY TX' TY' : SchemesOver D.Y} {α : TX ⟶ TY} {β : TX ⟶ TX'}
     {γ : TY ⟶ TY'} {δ : TX' ⟶ TY'} {hw : α ≫ γ = β ≫ δ} (h : D.ModulesGlue α β γ δ hw)
-    {M N : Modules.{u, u} B S hS (D.space TY').obj (D.space
-        TY').property} (hM : D.IsCoherentModule TY' M)
+    {M N : Modules.{u, u} B S hS (D.space TY').1 (D.space TY').2} (hM : D.IsCoherentModule TY' M)
     (hN : D.IsCoherentModule TY' N) (φ : M ⟶ N)
     [IsIso ((modulePullback B S hS (D.relativeMap γ)).map φ)]
     [IsIso ((modulePullback B S hS (D.relativeMap δ)).map φ)] : IsIso φ :=
@@ -688,9 +684,9 @@ of `Coh_{X/Y}` over that test scheme. Stated as an existence, so that the object
 a variable: its test scheme and module are then identified with the given ones by substitution
 rather than by unfolding. -/
 theorem exists_coherentObject_of_isCoherentModule {T : SchemesOver D.Y}
-    (G : Modules.{u, u} B S hS (D.space T).obj (D.space T).property) (hG : D.IsCoherentModule T G) :
+    (G : Modules.{u, u} B S hS (D.space T).1 (D.space T).2) (hG : D.IsCoherentModule T G) :
     ∃ (t : CoherentObject D) (_ : t.T = T), HEq t.F G :=
-  ⟨⟨T, G, hG.quasicoherent, hG.finitePresentation, hG.flat, hG.properSupport⟩, rfl, HEq.rfl⟩
+  ⟨⟨T, G, hG.1, hG.2, hG.3, hG.4⟩, rfl, HEq.rfl⟩
 
 
 
@@ -844,21 +840,21 @@ theorem objectsGlue (hmod : D.ModulesGlueOver i f a b) (w : f ≫ b = i ≫ a)
     Stack.ThickeningPushout.ObjectsGlue (coherentSiteProjection D.categoryData) f i b a := by
   let : Category.{u + 1} (CoherentObject D) := D.categoryData.category
   intro x y z α β hα hβ
-  have hxT : x.val.T.left = X := x.property
-  have hyT : y.val.T.left = Y := y.property
-  have hzT : z.val.T.left = X' := z.property
+  have hxT : x.1.T.left = X := x.2
+  have hyT : y.1.T.left = Y := y.2
+  have hzT : z.1.T.left = X' := z.2
   obtain ⟨g', ⟨hgb, hga⟩, -⟩ := existsUnique_desc_schemeSpace_of_isPushout i f a b hi hsq
     (coherentFiberPoint D y) (coherentFiberPoint D z)
     ((coherentFiberPoint_naturality D x y f α hα).trans
       (coherentFiberPoint_naturality D x z i β hβ).symm)
-  have hb : (schemeSpaceFunctor B S hS).map (eqToHom hyT ≫ b) ≫ g' = y.val.T.hom := by
+  have hb : (schemeSpaceFunctor B S hS).map (eqToHom hyT ≫ b) ≫ g' = y.1.T.hom := by
     rw [Functor.map_comp, Category.assoc, hgb]
-    exact map_eqToHom_comp_coherentObjectPoint D y.val hyT
-  have ha : (schemeSpaceFunctor B S hS).map (eqToHom hzT ≫ a) ≫ g' = z.val.T.hom := by
+    exact map_eqToHom_comp_coherentObjectPoint D y.1 hyT
+  have ha : (schemeSpaceFunctor B S hS).map (eqToHom hzT ≫ a) ≫ g' = z.1.T.hom := by
     rw [Functor.map_comp, Category.assoc, hga]
-    exact map_eqToHom_comp_coherentObjectPoint D z.val hzT
+    exact map_eqToHom_comp_coherentObjectPoint D z.1 hzT
   obtain ⟨T', hT', mb, ma, hmb, hma⟩ : ∃ (T' : SchemesOver D.Y) (hT' : T'.left = Y')
-      (mb : y.val.T ⟶ T') (ma : z.val.T ⟶ T'), mb.left = eqToHom hyT ≫ b ≫ eqToHom hT'.symm ∧
+      (mb : y.1.T ⟶ T') (ma : z.1.T ⟶ T'), mb.left = eqToHom hyT ≫ b ≫ eqToHom hT'.symm ∧
         ma.left = eqToHom hzT ≫ a ≫ eqToHom hT'.symm :=
     ⟨CostructuredArrow.mk g', rfl, CostructuredArrow.homMk (eqToHom hyT ≫ b) hb,
       CostructuredArrow.homMk (eqToHom hzT ≫ a) ha, by rw [eqToHom_refl, Category.comp_id]; rfl,
@@ -876,13 +872,13 @@ theorem objectsGlue (hmod : D.ModulesGlueOver i f a b) (w : f ≫ b = i ≫ a)
     hw (hmod α.base β.base mb ma hw hxT hyT hzT hT' hαl hβl hmb hma)
   have htl : t.T.left = Y' := (congrArg CostructuredArrow.left ht).trans hT'
   refine ⟨⟨t, htl⟩, γ', δ', ?_, ?_, hcomp⟩
-  · refine IsHomLift.of_fac' _ b γ' y.property htl ?_
-    change γ'.base.left = _
+  · refine IsHomLift.of_fac' _ b γ' y.2 htl ?_
+    show γ'.base.left = _
     rw [hγ', CostructuredArrow.comp_left, hmb, CostructuredArrow.eqToHom_left]
     simp only [Category.assoc, eqToHom_trans]
     rfl
-  · refine IsHomLift.of_fac' _ a δ' z.property htl ?_
-    change δ'.base.left = _
+  · refine IsHomLift.of_fac' _ a δ' z.2 htl ?_
+    show δ'.base.left = _
     rw [hδ', CostructuredArrow.comp_left, hma, CostructuredArrow.eqToHom_left]
     simp only [Category.assoc, eqToHom_trans]
     rfl
@@ -910,14 +906,14 @@ theorem morphismsGlue (hmod : D.ModulesGlueOver i f a b) (w : f ≫ b = i ≫ a)
   let : (coherentSiteProjection D.categoryData).IsFibered :=
     D.isFiberedInGroupoids_siteProjection.isFibered
   intro y z t t' r s mY mZ hr hs hmY hmZ hcompat
-  have hyT : y.val.T.left = Y := y.property
-  have hzT : z.val.T.left = X' := z.property
-  have : IsIso r.fibre := CoherentHom.isIso_fibre (A := y.val) (A' := t.val) r
-  have : IsIso s.fibre := CoherentHom.isIso_fibre (A := z.val) (A' := t.val) s
-  have : IsIso mY.fibre := CoherentHom.isIso_fibre (A := y.val) (A' := t'.val) mY
-  have : IsIso mZ.fibre := CoherentHom.isIso_fibre (A := z.val) (A' := t'.val) mZ
-  have htT : t.val.T.left = Y' := t.property
-  have ht'T : t'.val.T.left = Y' := t'.property
+  have hyT : y.1.T.left = Y := y.2
+  have hzT : z.1.T.left = X' := z.2
+  have : IsIso r.fibre := CoherentHom.isIso_fibre (A := y.1) (A' := t.1) r
+  have : IsIso s.fibre := CoherentHom.isIso_fibre (A := z.1) (A' := t.1) s
+  have : IsIso mY.fibre := CoherentHom.isIso_fibre (A := y.1) (A' := t'.1) mY
+  have : IsIso mZ.fibre := CoherentHom.isIso_fibre (A := z.1) (A' := t'.1) mZ
+  have htT : t.1.T.left = Y' := t.2
+  have ht'T : t'.1.T.left = Y' := t'.2
   -- the two morphisms to the base agree
   have hpr := coherentFiberPoint_naturality D y t b r hr
   have hpmY := coherentFiberPoint_naturality D y t' b mY hmY
@@ -928,18 +924,18 @@ theorem morphismsGlue (hmod : D.ModulesGlueOver i f a b) (w : f ≫ b = i ≫ a)
       rw [← hpr, ← hps, ← Functor.map_comp_assoc, ← Functor.map_comp_assoc, w])
   have hpt : coherentFiberPoint D t = coherentFiberPoint D t' :=
     (huniq _ ⟨hpr, hps⟩).trans (huniq _ ⟨hpmY, hpmZ⟩).symm
-  obtain ⟨e, he⟩ : ∃ e : t.val.T ⟶ t'.val.T, e.left = eqToHom (htT.trans ht'T.symm) :=
+  obtain ⟨e, he⟩ : ∃ e : t.1.T ⟶ t'.1.T, e.left = eqToHom (htT.trans ht'T.symm) :=
     ⟨CostructuredArrow.homMk (eqToHom (htT.trans ht'T.symm)) (by
-      rw [← map_eqToHom_comp_coherentObjectPoint D t.val htT,
-        ← map_eqToHom_comp_coherentObjectPoint D t'.val ht'T, ← Category.assoc, ← Functor.map_comp,
+      rw [← map_eqToHom_comp_coherentObjectPoint D t.1 htT,
+        ← map_eqToHom_comp_coherentObjectPoint D t'.1 ht'T, ← Category.assoc, ← Functor.map_comp,
         eqToHom_trans]
       exact congrArg ((schemeSpaceFunctor B S hS).map (eqToHom htT) ≫ ·) hpt.symm), rfl⟩
   -- a common lift of `X`
   let c := (coherentSiteProjection D.categoryData).chosenPullbacks
   let x := c.obj f y
-  let uY : CoherentHom x.val y.val := c.map f y
+  let uY : CoherentHom x.1 y.1 := c.map f y
   have huY : (coherentSiteProjection D.categoryData).IsHomLift f (c.map f y) := inferInstance
-  have hxT : x.val.T.left = X := x.property
+  have hxT : x.1.T.left = X := x.2
   have huYl : uY.base.left = eqToHom hxT ≫ f ≫ eqToHom hyT.symm :=
     IsHomLift.fac' (coherentSiteProjection D.categoryData) f (c.map f y)
   have hrl : r.base.left = eqToHom hyT ≫ b ≫ eqToHom htT.symm :=
@@ -950,13 +946,13 @@ theorem morphismsGlue (hmod : D.ModulesGlueOver i f a b) (w : f ≫ b = i ≫ a)
     IsHomLift.fac' (coherentSiteProjection D.categoryData) b mY
   have hmZl : mZ.base.left = eqToHom hzT ≫ a ≫ eqToHom ht'T.symm :=
     IsHomLift.fac' (coherentSiteProjection D.categoryData) a mZ
-  obtain ⟨uZ, huZl, huZ⟩ := D.exists_fillIn (X := t.val) (Y := z.val) (Z := x.val) s (uY.comp r)
+  obtain ⟨uZ, huZl, huZ⟩ := D.exists_fillIn (X := t.1) (Y := z.1) (Z := x.1) s (uY.comp r)
     (eqToHom hxT ≫ i ≫ eqToHom hzT.symm) (by
-      change _ = (uY.base ≫ r.base).left
+      show _ = (uY.base ≫ r.base).left
       rw [CostructuredArrow.comp_left, huYl, hrl, hsl]
       simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
       rw [reassoc_of% w])
-  have huZh : (coherentSiteProjection D.categoryData).IsHomLift i (show x.val ⟶ z.val from uZ) :=
+  have huZh : (coherentSiteProjection D.categoryData).IsHomLift i (show x.1 ⟶ z.1 from uZ) :=
     IsHomLift.of_fac' _ i _ hxT hzT huZl
   have hxy : uY.comp mY = uZ.comp mZ :=
     hcompat x (c.map f y) uZ huY huZh huZ.symm
@@ -973,18 +969,17 @@ theorem morphismsGlue (hmod : D.ModulesGlueOver i f a b) (w : f ≫ b = i ≫ a)
   have hmod' := hmod uY.base uZ.base r.base s.base hw0 hxT hyT hzT htT huYl huZl hrl hsl
   obtain ⟨m, ⟨hmb, hm₁, hm₂⟩, hmu⟩ :=
     D.existsUnique_coherentHom_of_modulesGlue uY uZ r s mY mZ e hrb hsb huZ hxy hw0 hmod'
-  have hml : (coherentSiteProjection D.categoryData).IsHomLift (𝟙 Y') (show t.val ⟶
-      t'.val from m) :=
+  have hml : (coherentSiteProjection D.categoryData).IsHomLift (𝟙 Y') (show t.1 ⟶ t'.1 from m) :=
     IsHomLift.of_fac' _ _ _ htT ht'T (by
-      change m.base.left = _
+      show m.base.left = _
       rw [hmb, he, Category.id_comp]
       exact (eqToHom_trans htT ht'T.symm).symm)
   refine ⟨⟨m, hml⟩, ⟨hm₁, hm₂⟩, ?_⟩
   rintro ⟨m', hm'⟩ ⟨h₁, h₂⟩
-  have hb' : (show CoherentHom t.val t'.val from m').base = e := by
+  have hb' : (show CoherentHom t.1 t'.1 from m').base = e := by
     refine CostructuredArrow.hom_ext _ _ ?_
     have := IsHomLift.fac' (coherentSiteProjection D.categoryData) (𝟙 Y') m'
-    change (show CoherentHom t.val t'.val from m').base.left = _ at this
+    change (show CoherentHom t.1 t'.1 from m').base.left = _ at this
     rw [this, he, Category.id_comp]
     exact eqToHom_trans htT ht'T.symm
   exact Functor.Fiber.hom_ext (hmu m' ⟨hb', h₁, h₂⟩)

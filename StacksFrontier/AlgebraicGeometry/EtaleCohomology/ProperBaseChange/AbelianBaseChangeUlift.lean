@@ -33,10 +33,6 @@ universes:
   coefficient universes are intertwined by `λ`.
 -/
 
-attribute [local instance high]
-  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
-  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -45,6 +41,10 @@ open Stacks.Sheaves.UniverseLift Stacks.CategoryTheory.MateTransport
 universe v u
 
 namespace Stacks.EtaleCohomology
+
+-- the sheafification instance the base change comparison was built with; the coefficient-lift
+-- files imported here provide another one, which the kernel could only compare by unfolding
+attribute [-instance] Stacks.SheafOfModules.coefficientSheafification
 
 section Mate
 
@@ -144,7 +144,8 @@ theorem etaleAbelianInverseImageUliftMate_comp
     (etaleAbelianInverseImageCompIso.{u, 0} a b) (etaleAbelianInverseImageCompIso.{u, v} a b)
     (etaleAbelianInverseImageCompIso_unit.{0} a b) (etaleAbelianInverseImageCompIso_unit.{v} a b)
     (fun N => by
-      simp only [etaleAbelianDirectImageUliftIso_hom_app]
+      simp only [etaleAbelianDirectImageUliftIso_hom_app, Category.id_comp, Category.comp_id,
+        CategoryTheory.Functor.map_id]
       exact etaleAbelianDirectImageCompIso_ulift a b N) M
 
 /-- `Stacks.EtaleCohomology.etaleAbelianInverseImageUliftMate_comp` with the inverses of the

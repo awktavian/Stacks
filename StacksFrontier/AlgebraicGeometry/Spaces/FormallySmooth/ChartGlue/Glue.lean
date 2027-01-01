@@ -68,7 +68,7 @@ def kerMap {C Cb D Db : P.FullSubcategory} (πC : C ⟶ Cb) (πD : D ⟶ Db) (f 
     rw [RingHom.mem_ker]
     have := congrArg (fun φ : C.obj →ₐ[A'] Db.obj ↦ φ j) (congrArg ah h)
     simp only [ah_comp, AlgHom.comp_apply] at this
-    rw [this, show (ah πC) j = 0 from j.property, map_zero]⟩
+    rw [this, show (ah πC) j = 0 from j.2, map_zero]⟩
   map_add' a b := Subtype.ext (map_add (ah f) _ _)
   map_smul' c a := Subtype.ext (by simp)
 
@@ -86,7 +86,7 @@ def DerAlong.recast {C : Type u} [CommRing C] [Algebra A' C] (J : Ideal C) (hJ :
       apply Subtype.ext
       have h0 : (w a - w' a) * j = 0 := by
         rw [← Ideal.mem_bot, ← hJ, pow_two]
-        exact Ideal.mul_mem_mul (h a) j.property
+        exact Ideal.mul_mem_mul (h a) j.2
       simp only [Submodule.coe_smul, smul_eq_mul]
       linear_combination h0
     rw [δ.leibniz, key, key]⟩
@@ -281,7 +281,7 @@ private lemma comp_addHom_of_ker {C D : P.FullSubcategory} (π : C ⟶ D)
     (ah π).comp (DerAlong.addHom _ hJ δ) = (ah π).comp w :=
   AlgHom.ext fun r ↦ by
     simp only [AlgHom.comp_apply, DerAlong.addHom_apply, map_add,
-      show (ah π) (δ r) = 0 from (δ r).property, add_zero]
+      show (ah π) (δ r) = 0 from (δ r).2, add_zero]
 
 include hu' in
 /-- The moved lift `u' + θ` is again a lift of `ū`. -/
@@ -397,7 +397,7 @@ theorem defect_cocycle (r : R) :
   have h₂ := congrArg (fun φ : R →ₐ[A'] K.B₃.obj ↦ φ r) hv
   simp only [AlgHom.comp_apply, DerAlong.addHom_apply] at h₁ h₂
   rw [coe_defect_apply, map_sub, map_sub, ← h₁]
-  change _ - ah K.q₁₃ (v₂ u' r) = _
+  show _ - ah K.q₁₃ (v₂ u' r) = _
   rw [show ah K.q₁₃ (v₂ u' r) = ah K.q₂₃ (v₂ u' r) from h₂]
   abel
 

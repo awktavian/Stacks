@@ -78,7 +78,7 @@ public theorem infinitesimalAutomorphisms_spaceDeformation_eq_bot
       (residueFieldObject.{u, u, u} Λ k)}
     {xε : (spaceDeformationProjection B hΛ hSpec X hX toK).Fiber Aε}
     (g : residueFieldObject.{u, u, u} Λ k ⟶ Aε) (e : Aε ⟶ residueFieldObject.{u, u, u} Λ k)
-    (hpair : IsCanonicalDualNumberPair g e) (i : x₀.val ⟶ xε.val)
+    (hpair : IsCanonicalDualNumberPair g e) (i : x₀.1 ⟶ xε.1)
     (hi : (spaceDeformationProjection B hΛ hSpec X hX toK).IsHomLift g i) :
     infinitesimalAutomorphisms
       (isDeformationCategory_spaceDeformationProjection B hΛ hSpec X hX
@@ -105,7 +105,7 @@ public theorem exists_hull_spaceIsomorphismClasses (hcl : IsClassical Λ k)
       (BasedCategory.ofFunctor (spaceDeformationProjection B hΛ hSpec X hX toK))
       (isDeformationCategory_spaceDeformationProjection B hΛ hSpec X hX
         toK).predeformation.cofibered
-    ∃ ξ : FormalObject (Functor.Elements.π G),
+    ∃ ξ : FormalObject (CategoryOfElements.π G),
       IsHull (categoryOfElements_projection_isCofibered G) ξ :=
   exists_hull_isomorphismClasses_of_isDeformationCategory hcl
     (BasedCategory.ofFunctor (spaceDeformationProjection B hΛ hSpec X hX toK))

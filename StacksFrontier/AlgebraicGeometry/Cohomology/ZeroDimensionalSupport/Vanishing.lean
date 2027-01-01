@@ -151,8 +151,8 @@ theorem eq_zero_of_inter_supp_eq_empty {X : Scheme.{u}} (F : X.Modules) (U : X.O
 /-- **The germ maps at the points of the support, assembled into one homomorphism** from the
 global sections of `ℱ` to the product of the stalks of `ℱ` along `Supp ℱ`. -/
 noncomputable def suppGermHom {X : Scheme.{u}} (F : X.Modules) :
-    Γ(F, ⊤) →+ ∀ x : ↥(_root_.SheafOfModules.supp F), (Scheme.Modules.presheaf F).stalk x.val :=
-  AddMonoidHom.pi fun x => ConcreteCategory.hom ((Scheme.Modules.presheaf F).Γgerm x.val)
+    Γ(F, ⊤) →+ ∀ x : ↥(_root_.SheafOfModules.supp F), (Scheme.Modules.presheaf F).stalk x.1 :=
+  AddMonoidHom.pi fun x => ConcreteCategory.hom ((Scheme.Modules.presheaf F).Γgerm x.1)
 
 /-- **`AlgebraicGeometry.suppGermHom` is injective, for every module.** A section all of whose
 germs along the support vanish has all its germs zero, the stalks off the support being trivial,
@@ -185,9 +185,9 @@ theorem surjective_suppGermHom {X : Scheme.{u}} (F : X.Modules)
     (Scheme.Modules.presheaf F).exists_germ_eq (t x)
   let O : Option ↥(_root_.SheafOfModules.supp F) → X.Opens := fun i => i.elim
     ⟨(_root_.SheafOfModules.supp F)ᶜ, hclosed.isOpen_compl⟩
-    (fun x => U x.val x.property ⊓ V x)
-  have hmemO : ∀ x : ↥(_root_.SheafOfModules.supp F), x.val ∈ O (some x) :=
-    fun x => ⟨hxU x.val x.property, hV x⟩
+    (fun x => U x.1 x.2 ⊓ V x)
+  have hmemO : ∀ x : ↥(_root_.SheafOfModules.supp F), x.1 ∈ O (some x) :=
+    fun x => ⟨hxU x.1 x.2, hV x⟩
   have hempty : ∀ i j, i ≠ j →
       ((O i ⊓ O j : X.Opens) : Set X) ∩ _root_.SheafOfModules.supp F = ∅ := by
     intro i j hij
@@ -198,18 +198,16 @@ theorem surjective_suppGermHom {X : Scheme.{u}} (F : X.Modules)
     | none, some x => exact hyi hyS
     | some x, none => exact hyj hyS
     | some x, some x' =>
-      have hx : y = x.val := by
-        have hmem : y ∈ (U x.val x.property : Set X) ∩ _root_.SheafOfModules.supp F := ⟨hyi.1, hyS⟩
-        rwa [hUS x.val x.property, Set.mem_singleton_iff] at hmem
-      have hx' : y = x'.val := by
-        have hmem : y ∈ (U x'.val x'.property : Set X) ∩ _root_.SheafOfModules.supp F :=
-            ⟨hyj.1, hyS⟩
-        rwa [hUS x'.val x'.property, Set.mem_singleton_iff] at hmem
+      have hx : y = x.1 := by
+        have hmem : y ∈ (U x.1 x.2 : Set X) ∩ _root_.SheafOfModules.supp F := ⟨hyi.1, hyS⟩
+        rwa [hUS x.1 x.2, Set.mem_singleton_iff] at hmem
+      have hx' : y = x'.1 := by
+        have hmem : y ∈ (U x'.1 x'.2 : Set X) ∩ _root_.SheafOfModules.supp F := ⟨hyj.1, hyS⟩
+        rwa [hUS x'.1 x'.2, Set.mem_singleton_iff] at hmem
       exact hij (congrArg some (Subtype.ext (hx ▸ hx')))
   let sf : ∀ i, Γ(F, O i) := fun i => match i with
     | none => 0
-    | some x =>
-        (Scheme.Modules.presheaf F).map (Opens.infLERight (U x.val x.property) (V x)).op (sV x)
+    | some x => (Scheme.Modules.presheaf F).map (Opens.infLERight (U x.1 x.2) (V x)).op (sV x)
   have hcompat : TopCat.Presheaf.IsCompatible (Scheme.Modules.presheaf F) O sf := by
     intro i j
     rcases eq_or_ne i j with rfl | hij
@@ -225,20 +223,20 @@ theorem surjective_suppGermHom {X : Scheme.{u}} (F : X.Modules)
   obtain ⟨s, hs, -⟩ := (abSheaf F).existsUnique_gluing' O ⊤
     (fun _ => homOfLE le_top) hcover sf hcompat
   refine ⟨s, funext fun x => ?_⟩
-  have hx : x.val ∈ O (some x) := hmemO x
+  have hx : x.1 ∈ O (some x) := hmemO x
   have h₁ : (Scheme.Modules.presheaf F).map (homOfLE (le_top (a := O (some x)))).op s =
-      (Scheme.Modules.presheaf F).map (Opens.infLERight (U x.val x.property) (V x)).op (sV x) :=
+      (Scheme.Modules.presheaf F).map (Opens.infLERight (U x.1 x.2) (V x)).op (sV x) :=
     hs (some x)
-  have h₂ : (Scheme.Modules.presheaf F).germ (O (some x)) x.val hx
+  have h₂ : (Scheme.Modules.presheaf F).germ (O (some x)) x.1 hx
       ((Scheme.Modules.presheaf F).map (homOfLE (le_top (a := O (some x)))).op s) =
-      (Scheme.Modules.presheaf F).Γgerm x.val s :=
-    (Scheme.Modules.presheaf F).Γgerm_res_apply x.val hx s
-  have h₃ : (Scheme.Modules.presheaf F).germ (O (some x)) x.val hx
-      ((Scheme.Modules.presheaf F).map (Opens.infLERight (U x.val x.property) (V x)).op (sV x)) =
-      (Scheme.Modules.presheaf F).germ (V x) x.val (hV x) (sV x) :=
+      (Scheme.Modules.presheaf F).Γgerm x.1 s :=
+    (Scheme.Modules.presheaf F).Γgerm_res_apply x.1 hx s
+  have h₃ : (Scheme.Modules.presheaf F).germ (O (some x)) x.1 hx
+      ((Scheme.Modules.presheaf F).map (Opens.infLERight (U x.1 x.2) (V x)).op (sV x)) =
+      (Scheme.Modules.presheaf F).germ (V x) x.1 (hV x) (sV x) :=
     TopCat.Presheaf.germ_res_apply (Scheme.Modules.presheaf F)
-      (Opens.infLERight (U x.val x.property) (V x)) x.val hx (sV x)
-  change (Scheme.Modules.presheaf F).Γgerm x.val s = t x
+      (Opens.infLERight (U x.1 x.2) (V x)) x.1 hx (sV x)
+  show (Scheme.Modules.presheaf F).Γgerm x.1 s = t x
   rw [← h₂, h₁, h₃]
   exact hsV x
 
@@ -326,7 +324,7 @@ of abelian groups. The support is finite
 (`AlgebraicGeometry.finite_supp_of_supp_le_zero`), so this product is the source's direct sum;
 that reading is `AlgebraicGeometry.suppStalkDirectSumAddEquiv`. -/
 noncomputable def suppStalkPiAddEquiv :
-    Γ(F, ⊤) ≃+ ∀ x : ↥(_root_.SheafOfModules.supp F), (Scheme.Modules.presheaf F).stalk x.val :=
+    Γ(F, ⊤) ≃+ ∀ x : ↥(_root_.SheafOfModules.supp F), (Scheme.Modules.presheaf F).stalk x.1 :=
   AddEquiv.ofBijective (suppGermHom F) (bijective_suppGermHom_of_supp_le_zero k f F hF)
 
 /-- **[Stacks, Tag 0AYT] (2): `H⁰(X, ℱ)` is the direct sum of the stalks of `ℱ` along its
@@ -340,13 +338,13 @@ family with its direct sum. -/
 @[stacks 0AYT "(2), at the `Γ(ℱ, ⊤)` spelling of `H⁰(X, ℱ)`; the `H⁰` spelling is \
 `AlgebraicGeometry.cohomologyOverFieldZeroEquivDirectSumSuppStalk`"]
 noncomputable def suppStalkDirectSumAddEquiv :
-    Γ(F, ⊤) ≃+ ⨁ x : ↥(_root_.SheafOfModules.supp F), (Scheme.Modules.presheaf F).stalk x.val :=
+    Γ(F, ⊤) ≃+ ⨁ x : ↥(_root_.SheafOfModules.supp F), (Scheme.Modules.presheaf F).stalk x.1 :=
   letI : Fintype ↥(_root_.SheafOfModules.supp F) :=
     (finite_supp_of_supp_le_zero k f F hF).fintype
   (suppStalkPiAddEquiv k f F hF).trans
     (DirectSum.linearEquivFunOnFintype ℤ _
       (fun x : ↥(_root_.SheafOfModules.supp F) =>
-        (Scheme.Modules.presheaf F).stalk x.val)).toAddEquiv.symm
+        (Scheme.Modules.presheaf F).stalk x.1)).toAddEquiv.symm
 
 /-- **[Stacks, Tag 0AYT] (2), read at `H⁰(X, ℱ)`.** Composing
 `AlgebraicGeometry.suppStalkDirectSumAddEquiv` with the identification of degree-zero cohomology
@@ -363,7 +361,7 @@ is in `AlgebraicGeometry.suppStalkDirectSumAddEquiv`. -/
 decomposition is on `AlgebraicGeometry.suppStalkDirectSumAddEquiv`"]
 noncomputable def cohomologyOverFieldZeroEquivDirectSumSuppStalk :
     (cohomologyOverField k f F 0 : Type u) ≃
-      ⨁ x : ↥(_root_.SheafOfModules.supp F), (Scheme.Modules.presheaf F).stalk x.val :=
+      ⨁ x : ↥(_root_.SheafOfModules.supp F), (Scheme.Modules.presheaf F).stalk x.1 :=
   (cohomologyOverFieldZeroEquivSections k f F).trans
     (suppStalkDirectSumAddEquiv k f F hF).toEquiv
 

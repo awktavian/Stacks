@@ -107,8 +107,8 @@ end TraceElement
 annihilator returns its image under the multiplication map. -/
 private theorem tensorContract_finiteTrace_eq_lmul
     [Module.Finite A B] [Module.Projective A B] (j : ↑(diagonalAnnihilator A B)) :
-    tensorContract A B ((finiteProjectiveTrace A B).comp (Algebra.lmul A B).toLinearMap) j.val =
-      Algebra.TensorProduct.lmul' A j.val := by
+    tensorContract A B ((finiteProjectiveTrace A B).comp (Algebra.lmul A B).toLinearMap) j.1 =
+      Algebra.TensorProduct.lmul' A j.1 := by
   classical
   let h := Module.Finite.exists_comp_eq_id_of_projective A B
   let n := h.choose
@@ -125,11 +125,12 @@ private theorem tensorContract_finiteTrace_eq_lmul
       LinearMap.trace_eq_matrix_trace A b]
     simp only [Matrix.trace, Matrix.diag_apply, LinearMap.toMatrix_apply]
     refine Finset.sum_congr rfl fun k _ => ?_
-    change b.coord k (i ((Algebra.lmul A B).toLinearMap x (p (b k)))) = _
+    show b.coord k (i ((Algebra.lmul A B).toLinearMap x (p (b k)))) = _
     rfl
   have hcontract (z : B ⊗[A] B) :
       (∑ k, u k * tensorContract A B (f k) z) = (Algebra.TensorProduct.lmul' A) z := by
-    induction z using TensorProduct.inductionOn with
+    induction z using TensorProduct.induction_on with
+    | zero => simp
     | add z t hz ht =>
         calc
           (∑ k, u k * tensorContract A B (f k) (z + t)) =
@@ -146,7 +147,7 @@ private theorem tensorContract_finiteTrace_eq_lmul
     | tmul x y =>
         simp only [Algebra.TensorProduct.lmul'_apply_tmul, tensorContract,
           TensorProduct.lift.tmul]
-        change (∑ k, u k * ((f k x) • y)) = x * y
+        show (∑ k, u k * ((f k x) • y)) = x * y
         have hframe : (∑ k, (f k x) • u k) = x := by
           have hp := congrArg p (b.sum_repr (i x))
           simp only [map_sum, map_smul] at hp
@@ -163,23 +164,24 @@ private theorem tensorContract_finiteTrace_eq_lmul
   have htraceMap :
       (finiteProjectiveTrace A B).comp (Algebra.lmul A B).toLinearMap = ∑ k, u k • f k := by
     ext x
-    change finiteProjectiveTrace A B ((Algebra.lmul A B).toLinearMap x) = _
+    show finiteProjectiveTrace A B ((Algebra.lmul A B).toLinearMap x) = _
     rw [htrace]
     simp only [LinearMap.sum_apply]
     refine Finset.sum_congr rfl fun k _ => ?_
-    change f k (x * u k) = (u k • f k) x
+    show f k (x * u k) = (u k • f k) x
     simp [algebraDualModule_smul_apply, mul_comm]
   calc
-    tensorContract A B ((finiteProjectiveTrace A B).comp (Algebra.lmul A B).toLinearMap) j.val =
-        ∑ k, tensorContract A B (u k • f k) j.val := by
+    tensorContract A B ((finiteProjectiveTrace A B).comp (Algebra.lmul A B).toLinearMap) j.1 =
+        ∑ k, tensorContract A B (u k • f k) j.1 := by
           rw [htraceMap]
-          induction j.val using TensorProduct.inductionOn with
+          induction j.1 using TensorProduct.induction_on with
+          | zero => simp [tensorContract]
           | tmul x y => simp [tensorContract, TensorProduct.lift.tmul, LinearMap.sum_apply]
           | add x y hx hy => simp [hx, hy, map_add, Finset.sum_add_distrib]
-    _ = ∑ k, u k * tensorContract A B (f k) j.val :=
+    _ = ∑ k, u k * tensorContract A B (f k) j.1 :=
           Finset.sum_congr rfl fun k _ =>
             tensorContract_smul_functional A B (f k) (u k) j
-    _ = Algebra.TensorProduct.lmul' A j.val := hcontract j.val
+    _ = Algebra.TensorProduct.lmul' A j.1 := hcontract j.1
 
 section FiniteTarget
 
@@ -192,7 +194,7 @@ private theorem noetherPairing_apply_traceElement_selfFactorization
     (j : ↑(diagonalAnnihilator A B)) :
     noetherPairing (selfFactorization A B)
         (dualizingModule.traceElement (selfFactorization A B)) j =
-      Algebra.TensorProduct.lmul' A j.val := by
+      Algebra.TensorProduct.lmul' A j.1 := by
   have : Module.FinitePresentation A B := Module.finitePresentation_of_finite A B
   have : Module.Projective A B := Module.Flat.projective_of_finitePresentation
   have hchosen : finiteFlatTraceElement A B =
@@ -211,7 +213,7 @@ any finite-open factorization. -/
 private theorem noetherPairing_apply_traceElement_of_finiteTarget
     (F : FiniteOpenFactorization.{u, v, w} A B) (j : ↑(diagonalAnnihilator A B)) :
     noetherPairing F (dualizingModule.traceElement F) j =
-      Algebra.TensorProduct.lmul' A j.val := by
+      Algebra.TensorProduct.lmul' A j.1 := by
   have h := noetherPairing_naturality F (selfFactorization A B)
     (dualizingModule.traceElement F) j
   rw [dualizingModuleEquiv_traceElement F (selfFactorization A B)] at h
@@ -259,7 +261,7 @@ private theorem diagonalAnnihilatorBaseChange_tmul_coe {B' : Type*} [CommRing B'
     [Algebra B' Bg] [IsScalarTower A B' Bg] (y : Bg) (j : ↑(diagonalAnnihilator A B')) :
     (diagonalAnnihilatorBaseChange A B' Bg (y ⊗ₜ[B'] j) : Bg ⊗[A] Bg) =
       y • Algebra.TensorProduct.map (IsScalarTower.toAlgHom A B' Bg)
-        (IsScalarTower.toAlgHom A B' Bg) j.val := by
+        (IsScalarTower.toAlgHom A B' Bg) j.1 := by
   simp only [diagonalAnnihilatorBaseChange, TensorProduct.AlgebraTensorModule.lift_tmul,
     LinearMap.toSpanSingleton_apply]
   rfl
@@ -267,14 +269,14 @@ private theorem diagonalAnnihilatorBaseChange_tmul_coe {B' : Type*} [CommRing B'
 /-- The multiplication map commutes with localizing the diagonal annihilator. -/
 theorem lmul_diagonalAnnihilatorLocalize (g : B) [IsLocalization.Away g Bg]
     (j : ↑(diagonalAnnihilator A B)) :
-    Algebra.TensorProduct.lmul' A (diagonalAnnihilatorLocalize (Bg := Bg) g j).val =
-      algebraMap B Bg (Algebra.TensorProduct.lmul' A j.val) := by
+    Algebra.TensorProduct.lmul' A (diagonalAnnihilatorLocalize (Bg := Bg) g j).1 =
+      algebraMap B Bg (Algebra.TensorProduct.lmul' A j.1) := by
   rw [diagonalAnnihilatorLocalize_coe, diagonalAnnihilatorBaseChange_tmul_coe, one_smul]
   exact AlgHom.congr_fun (Algebra.TensorProduct.ext
     (AlgHom.ext fun _ => by simp) (AlgHom.ext fun _ => by simp) :
       (Algebra.TensorProduct.lmul' A).comp (Algebra.TensorProduct.map
         (IsScalarTower.toAlgHom A B Bg) (IsScalarTower.toAlgHom A B Bg)) =
-      (IsScalarTower.toAlgHom A B Bg).comp (Algebra.TensorProduct.lmul' A)) j.val
+      (IsScalarTower.toAlgHom A B Bg).comp (Algebra.TensorProduct.lmul' A)) j.1
 
 /-- The canonical pairing commutes with an away localization of the target. -/
 theorem noetherPairing_localize [IsNoetherianRing A] [IsNoetherianRing B]
@@ -305,13 +307,17 @@ theorem noetherPairing_localize [IsNoetherianRing A] [IsNoetherianRing B]
       _ = algebraMap B Bg (algebraMap F.middle B (algebraMap A F.middle a)) := by
         rw [IsScalarTower.algebraMap_apply A F.middle B])
   let eJ := diagonalAnnihilatorBaseChangeEquiv F
-  have headd : ∀ z t, eJ (z + t) = eJ z + eJ t := fun z t => eJ.map_add z t
+  have he0 : eJ 0 = 0 := map_zero eJ
+  have headd : ∀ z t, eJ (z + t) = eJ z + eJ t := fun z t => map_add eJ z t
   induction ω using dualizingModule.induction_on generalizing j with
+  | zero => simp only [map_zero, LinearMap.zero_apply, map_zero]
   | add ω η hω hη =>
       simpa only [map_add, LinearMap.add_apply] using congrArg₂ (· + ·) (hω j) (hη j)
   | tmul φ y₀ =>
       obtain ⟨z, rfl⟩ := eJ.surjective j
-      induction z using TensorProduct.inductionOn with
+      induction z using TensorProduct.induction_on with
+      | zero =>
+          rw [he0, map_zero, map_zero, diagonalAnnihilatorLocalize_zero, map_zero]
       | add z t hz ht =>
           rw [headd, map_add, map_add, diagonalAnnihilatorLocalize_add, map_add, hz, ht]
       | tmul y j' =>
@@ -339,25 +345,26 @@ theorem noetherPairing_localize [IsNoetherianRing A] [IsNoetherianRing B]
                     (IsScalarTower.toAlgHom A F.middle Bg)
                     (IsScalarTower.toAlgHom A F.middle Bg) z := by
               intro z
-              induction z using TensorProduct.inductionOn with
+              induction z using TensorProduct.induction_on with
+              | zero => simp
               | add z t hz ht => simpa only [map_add, smul_add] using congrArg₂ (· + ·) hz ht
               | tmul a c =>
                   simp [Algebra.TensorProduct.map_tmul, Algebra.smul_def]
                   rfl
-            exact hcomp j'.val
+            exact hcomp j'.1
           have h₁ : noetherPairing G
                 (eω (localizationMap (dualizingModule.tmul F φ y₀)))
                 (diagonalAnnihilatorLocalize (A := A) (B := B) (Bg := Bg) g
                   (eJ (y ⊗ₜ[F.middle] j'))) =
               algebraMap B Bg y₀ * algebraMap B Bg y *
                 algebraMap G.middle Bg
-                  (tensorContract A G.middle (φ.comp AlgEquiv.refl.toLinearMap) j'.val) := by
+                  (tensorContract A G.middle (φ.comp AlgEquiv.refl.toLinearMap) j'.1) := by
             rw [hω']
             exact noetherPairing_apply_of_eq_baseChange G (φ.comp AlgEquiv.refl.toLinearMap)
               (algebraMap B Bg y₀) (algebraMap B Bg y) j' _ hJ
           have h₂ : noetherPairing F (dualizingModule.tmul F φ y₀)
                 (eJ (y ⊗ₜ[F.middle] j')) =
-              y₀ * y * algebraMap F.middle B (tensorContract A F.middle φ j'.val) :=
+              y₀ * y * algebraMap F.middle B (tensorContract A F.middle φ j'.1) :=
             noetherPairing_apply_of_eq_baseChange F φ y₀ y j' _ hF
           rw [h₁, h₂]
           simp only [map_mul]
@@ -369,10 +376,11 @@ end Localization
 theorem lmul_diagonalAnnihilatorBaseChange (A₁ : Type x) [CommRing A₁] [Algebra A A₁]
     [Algebra.FiniteType A B] [Module.Flat A A₁] (j : ↑(diagonalAnnihilator A B)) :
     Algebra.TensorProduct.lmul' A₁
-        (diagonalAnnihilatorFlatBaseChange A B A₁ j).val =
-      Algebra.TensorProduct.includeRight (Algebra.TensorProduct.lmul' A j.val) := by
-  change Algebra.TensorProduct.lmul' A₁ (envelopingBaseChange A B A₁ j.val) = _
-  induction j.val using TensorProduct.inductionOn with
+        (diagonalAnnihilatorFlatBaseChange A B A₁ j).1 =
+      Algebra.TensorProduct.includeRight (Algebra.TensorProduct.lmul' A j.1) := by
+  show Algebra.TensorProduct.lmul' A₁ (envelopingBaseChange A B A₁ j.1) = _
+  induction j.1 using TensorProduct.induction_on with
+  | zero => simp
   | add x y hx hy => simpa only [map_add] using congrArg₂ (· + ·) hx hy
   | tmul x y => simp [envelopingBaseChange_tmul]
 
@@ -395,7 +403,7 @@ private theorem localization_eq_of_flat {R : Type u} {S : Type v} [CommRing R] [
   have : Module.FaithfullyFlat (Localization.AtPrime p) (Localization.AtPrime q) :=
     Module.FaithfullyFlat.of_flat_of_isLocalHom
   apply FaithfulSMul.algebraMap_injective (Localization.AtPrime p) (Localization.AtPrime q)
-  change l (algebraMap R _ a) = l (algebraMap R _ b)
+  show l (algebraMap R _ a) = l (algebraMap R _ b)
   simpa [l, Localization.localRingHom_to_map] using h
 
 /-- **Stacks Project, Tag 0BVT.** Under the isomorphism induced by the canonical pairing,
@@ -406,8 +414,8 @@ theorem noetherPairingEquiv_apply_traceElement
     [IsNoetherianRing A] [IsNoetherianRing B] [Module.Flat A B] [Algebra.QuasiFinite A B]
     (F : FiniteOpenFactorization.{u, v, w} A B) (j : ↑(diagonalAnnihilator A B)) :
     noetherPairingEquiv F j (dualizingModule.traceElement F) =
-      Algebra.TensorProduct.lmul' A j.val := by
-  change noetherPairing F (dualizingModule.traceElement F) j = _
+      Algebra.TensorProduct.lmul' A j.1 := by
+  show noetherPairing F (dualizingModule.traceElement F) j = _
   have : Algebra.FiniteType A B := finiteType_of_finiteOpenFactorization F
   apply sub_eq_zero.mp
   apply eq_zero_of_localization
@@ -437,7 +445,7 @@ theorem noetherPairingEquiv_apply_traceElement
   have hloc : algebraMap B₁ (Localization.Away g)
         (noetherPairing F₁ (dualizingModule.traceElement F₁) j₁) =
       algebraMap B₁ (Localization.Away g)
-        (Algebra.TensorProduct.lmul' A₁ j₁.val) := by
+        (Algebra.TensorProduct.lmul' A₁ j₁.1) := by
     have hG := locFact (Bg := Localization.Away g) g F₁
     have hNoeth : IsNoetherianRing (Localization.Away g) :=
       IsLocalization.isNoetherianRing (.powers g) (Localization.Away g) inferInstance
@@ -461,7 +469,7 @@ theorem noetherPairingEquiv_apply_traceElement
   have heq : algebraMap B₁ (Localization.AtPrime Q)
         (algebraMap B B₁ (noetherPairing F (dualizingModule.traceElement F) j)) =
       algebraMap B₁ (Localization.AtPrime Q)
-        (algebraMap B B₁ (Algebra.TensorProduct.lmul' A j.val)) := by
+        (algebraMap B B₁ (Algebra.TensorProduct.lmul' A j.1)) := by
     have h := congrArg (IsLocalization.Away.lift g hunit) hloc
     rwa [IsLocalization.Away.lift_eq g hunit, IsLocalization.Away.lift_eq g hunit] at h
   have : Module.Flat B B₁ := Module.Flat.of_linearEquiv
@@ -483,14 +491,14 @@ theorem noetherDifferent_eq_range_traceElement
       ((Algebra.TensorProduct.lmul' A).toRingHom : B ⊗[A] B →+* B) := fun b =>
     ⟨b ⊗ₜ[A] (1 : B), by simp [Algebra.TensorProduct.lmul'_apply_tmul]⟩
   ext b
-  change b ∈ Ideal.map (Algebra.TensorProduct.lmul' A).toRingHom (diagonalAnnihilator A B) ↔ _
+  show b ∈ Ideal.map (Algebra.TensorProduct.lmul' A).toRingHom (diagonalAnnihilator A B) ↔ _
   rw [Ideal.mem_map_iff_of_surjective _ hsurj]
   constructor
   · rintro ⟨ξ, hξ, rfl⟩
     exact ⟨noetherPairingEquiv F ⟨ξ, hξ⟩,
       noetherPairingEquiv_apply_traceElement F ⟨ξ, hξ⟩⟩
   · rintro ⟨φ, rfl⟩
-    refine ⟨((noetherPairingEquiv F).symm φ).val, ((noetherPairingEquiv F).symm φ).property, ?_⟩
+    refine ⟨((noetherPairingEquiv F).symm φ).1, ((noetherPairingEquiv F).symm φ).2, ?_⟩
     have hj := noetherPairingEquiv_apply_traceElement F ((noetherPairingEquiv F).symm φ)
     rw [LinearEquiv.apply_symm_apply] at hj
     exact hj.symm

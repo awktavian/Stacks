@@ -43,11 +43,11 @@ theorem isRelativelyAmple_preimage_open_of_stage {U T : BigFppfOver B S hS}
     {fᵢ : Xᵢ ⟶ representedAlgebraicSpace B S hS T} {a : U ⟶ T} {b : X' ⟶ Xᵢ}
     (hw : b ≫ fᵢ = f' ≫ ObjectProperty.homMk (yoneda.map a))
     (ha : IsAffineHom B S hS (yoneda.map a)) (hb : IsAffineHom B S hS b.hom)
-    (Lᵢ : Modules.{u, u} B S hS Xᵢ.obj Xᵢ.property)
-    (hLᵢ : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Xᵢ.obj)
+    (Lᵢ : Modules.{u, u} B S hS Xᵢ.1 Xᵢ.2)
+    (hLᵢ : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Xᵢ.1)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Xᵢ.obj Xᵢ.property).O)).property Lᵢ)
-    {L' : Modules.{u, u} B S hS X'.obj X'.property} (e : L' ≅ (modulePullback B S hS b).obj Lᵢ)
+        (smallEtaleRingedSite B S hS Xᵢ.1 Xᵢ.2).O)).property Lᵢ)
+    {L' : Modules.{u, u} B S hS X'.1 X'.2} (e : L' ≅ (modulePullback B S hS b).obj Lᵢ)
     (Vᵢ : ((BigFppfOver.toScheme B S hS).obj T).Opens)
     (hVᵢ : ∀ ⦃X₁ : AlgebraicSpaces B S hS⦄ (p₁ : X₁ ⟶ Xᵢ)
       (f₁ : X₁ ⟶ representedAlgebraicSpace B S hS (openSub T Vᵢ)),
@@ -72,12 +72,12 @@ theorem isRelativelyAmple_preimage_open_of_stage {U T : BigFppfOver B S hS}
   have hmem : ∀ y, (BigFppfOver.toScheme B S hS).map (openSubHom U V ≫ a) y ∈ Vᵢ := by
     intro y
     rw [Functor.map_comp, toScheme_map_openSubHom]
-    exact y.property
+    exact y.2
   have hle : Subfunctor.range (yoneda.map (openSubHom U V)) ≤
       (Subfunctor.range (yoneda.map (openSubHom T Vᵢ))).preimage aₛ.hom := by
     rintro Z _ ⟨x, rfl⟩
     refine ⟨x ≫ openSubLift T Vᵢ (openSubHom U V ≫ a) hmem, ?_⟩
-    change (x ≫ openSubLift T Vᵢ (openSubHom U V ≫ a) hmem) ≫ openSubHom T Vᵢ =
+    show (x ≫ openSubLift T Vᵢ (openSubHom U V ≫ a) hmem) ≫ openSubHom T Vᵢ =
       (x ≫ openSubHom U V) ≫ a
     rw [Category.assoc, openSubLift_comp_openSubHom, Category.assoc]
   exact hover _ p₁ f₁ hsq₁ ⟨Subfunctor.lift (yoneda.map (openSubHom U V)) hle,
@@ -87,8 +87,8 @@ theorem isRelativelyAmple_preimage_open_of_stage {U T : BigFppfOver B S hS}
 `U` and a morphism `a : U ⟶ T`. -/
 def residueFieldPointAlong {U T : BigFppfOver B S hS} (a : U ⟶ T)
     (u : (BigFppfOver.toScheme B S hS).obj U) : FieldValuedPoint B S hS (yoneda.obj T) :=
-  ⟨U.left.obj.residueField u, B.residueField_spec_contains U.left.property u,
-    U.left.obj.fromSpecResidueField u ≫ U.hom.hom,
+  ⟨U.left.1.residueField u, B.residueField_spec_contains U.left.property u,
+    U.left.1.fromSpecResidueField u ≫ U.hom.1,
     residueFieldMap B S hS U u (B.residueField_spec_contains U.left.property u) ≫ a⟩
 
 /-- The point of `T` underlying the field-valued point `residueFieldPointAlong a u` is the image
@@ -96,7 +96,7 @@ def residueFieldPointAlong {U T : BigFppfOver B S hS} (a : U ⟶ T)
 theorem schemePoint_residueFieldPointAlong {U T : BigFppfOver B S hS} (a : U ⟶ T)
     (u : (BigFppfOver.toScheme B S hS).obj U) :
     schemePoint B S hS T (residueFieldPointAlong a u) = (BigFppfOver.toScheme B S hS).map a u := by
-  change (BigFppfOver.toScheme B S hS).map (residueFieldMap B S hS U u _ ≫ a) _ = _
+  show (BigFppfOver.toScheme B S hS).map (residueFieldMap B S hS U u _ ≫ a) _ = _
   rw [Functor.map_comp]
   exact congrArg _ (Scheme.fromSpecResidueField_apply _ _)
 
@@ -115,11 +115,11 @@ theorem exists_open_isRelativelyAmple_of_stage (hdesc : RelativeAmpleFpqcDescend
     {fᵢ : Xᵢ ⟶ representedAlgebraicSpace B S hS T} {a : U ⟶ T} {b : X' ⟶ Xᵢ}
     (hw : b ≫ fᵢ = f' ≫ ObjectProperty.homMk (yoneda.map a))
     (ha : IsAffineHom B S hS (yoneda.map a)) (hb : IsAffineHom B S hS b.hom)
-    (Lᵢ : Modules.{u, u} B S hS Xᵢ.obj Xᵢ.property)
-    (hLᵢ : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Xᵢ.obj)
+    (Lᵢ : Modules.{u, u} B S hS Xᵢ.1 Xᵢ.2)
+    (hLᵢ : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Xᵢ.1)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Xᵢ.obj Xᵢ.property).O)).property Lᵢ)
-    {L' : Modules.{u, u} B S hS X'.obj X'.property} (e : L' ≅ (modulePullback B S hS b).obj Lᵢ)
+        (smallEtaleRingedSite B S hS Xᵢ.1 Xᵢ.2).O)).property Lᵢ)
+    {L' : Modules.{u, u} B S hS X'.1 X'.2} (e : L' ≅ (modulePullback B S hS b).obj Lᵢ)
     (u : (BigFppfOver.toScheme B S hS).obj U)
     (hfib : ∀ ⦃X₀ : AlgebraicSpaces B S hS⦄ (p₀ : X₀ ⟶ Xᵢ)
       (f₀ : X₀ ⟶ representedAlgebraicSpace B S hS
@@ -170,7 +170,7 @@ theorem exists_open_isRelativelyAmple_of_stage (hdesc : RelativeAmpleFpqcDescend
       (𝟙 _) r _ _ hsq' (hfib _ _ hsq) (X' := X₀) p₀ f₀ (by rwa [Category.comp_id])
   refine ⟨(BigFppfOver.toScheme B S hS).map a ⁻¹ᵁ V, ?_,
     isRelativelyAmple_preimage_open_of_stage hw ha hb Lᵢ hLᵢ e V hV⟩
-  change (BigFppfOver.toScheme B S hS).map a u ∈ V
+  show (BigFppfOver.toScheme B S hS).map a u ∈ V
   rw [← schemePoint_residueFieldPointAlong]
   exact hyV
 

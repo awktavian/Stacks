@@ -180,6 +180,10 @@ private lemma eq_iff_forall_prodProd' {X Y Z E : Sheaf J (Type w)} {m m' : X ⨯
         (sectionsFunctor J U).map m' (Functor.prodObjMk x (Functor.prodObjMk y z)) :=
   ⟨fun h _ _ _ _ ↦ by rw [h], hom_ext_prodProd'⟩
 
+set_option synthInstance.maxHeartbeats 1000000 in
+-- The instance search for the binary products in the statement became slow in Mathlib v4.35.0.
+set_option maxHeartbeats 2000000 in
+-- Elaborating the statement and proof with these slow instance searches needs more heartbeats.
 /-- The element of a binary product of sheaves of sets determined by a pair of local sections,
 written through the inverse of the product comparison of the sections functor. This records
 that `CategoryTheory.Functor.prodObjMk` for the sections functor is the pairing of sections
@@ -474,10 +478,10 @@ def bilinearEquivPresheafTensorHom :
     { q : moduleSheaf (commRingSheaf J O hO) A ⨯ moduleSheaf (commRingSheaf J O hO) B ⟶
         moduleSheaf (commRingSheaf J O hO) N //
       IsBilinearPairing (commRingSheaf J O hO) q } ≃ (A.val ⊗ B.val ⟶ N.val) where
-  toFun q := tensorHomOfPairing q.property
+  toFun q := tensorHomOfPairing q.2
   invFun t := ⟨pairingOfTensorHom t, isBilinearPairing_pairingOfTensorHom t⟩
   left_inv q := Subtype.ext (pairing_ext _ fun U a b ↦
-    pairingApp_pairingOfTensorHom (tensorHomOfPairing q.property) U a b)
+    pairingApp_pairingOfTensorHom (tensorHomOfPairing q.2) U a b)
   right_inv t := PresheafOfModules.hom_ext fun U ↦
     ModuleCat.MonoidalCategory.tensor_ext fun a b ↦
       pairingApp_pairingOfTensorHom t U a b
@@ -507,13 +511,10 @@ variable {A B N : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf O)}
 
 /-- Morphisms of sheaves of modules out of the tensor product sheaf `A ⊗_O B` of Tag 0GMW are
 the same thing as morphisms of presheaves of modules out of the objectwise tensor product of
-the underlying presheaves: the tensor product sheaf is the sheafification of the latter, and this
-is the hom-set bijection of the adjunction `Stacks.SheafOfModules.Tensor.sheafificationAdjunction`
-of that sheafification. -/
+the underlying presheaves: the tensor product sheaf is the sheafification of the latter. -/
 def tensorHomEquivPresheafTensorHom :
     (((Stacks.SheafOfModules.Tensor.sheafTensor O).obj A).obj B ⟶ N) ≃ (A.val ⊗ B.val ⟶ N.val) :=
-  (Stacks.SheafOfModules.Tensor.sheafificationAdjunction O).homEquiv
-    (PresheafOfModules.tensorObj A.val B.val) N
+  PresheafOfModules.sheafificationHomEquiv (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf O).obj)
 
 /-- **The tensor product of sheaves of modules represents bilinear maps.** This is the
 identification `Hom_O(A ⊗_O B, N) = Bilin_O(A × B, N)` of bilinear pairings of `A` and `B`
@@ -538,7 +539,8 @@ def tensorSectionPairing (A B : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor
       moduleSheaf (Stacks.SheafOfModules.Tensor.ringSheaf O)
         (((Stacks.SheafOfModules.Tensor.sheafTensor O).obj A).obj B) :=
   pairingOfTensorHom (hO := (Stacks.SheafOfModules.Tensor.ringSheaf O).property)
-    ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction O).unit.app
+    ((PresheafOfModules.sheafificationAdjunction (R := Stacks.SheafOfModules.Tensor.ringSheaf O)
+        (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf O).obj)).unit.app
       (PresheafOfModules.tensorObj A.val B.val))
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -549,8 +551,9 @@ lemma pairingApp_tensorSectionPairing
     (A B : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf O))
     (U : Cᵒᵖ) (a : A.val.obj U) (b : B.val.obj U) :
     pairingApp (Stacks.SheafOfModules.Tensor.ringSheaf O) (tensorSectionPairing A B) U a b =
-      ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction O).unit.app
-        (PresheafOfModules.tensorObj A.val B.val)).app U (a ⊗ₜ[O.obj.obj U] b) :=
+      ((PresheafOfModules.sheafificationAdjunction (R := Stacks.SheafOfModules.Tensor.ringSheaf O)
+        (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf O).obj)).unit.app
+      (PresheafOfModules.tensorObj A.val B.val)).app U (a ⊗ₜ[O.obj.obj U] b) :=
   pairingApp_pairingOfTensorHom
     (hO := (Stacks.SheafOfModules.Tensor.ringSheaf O).property) _ U a b
 

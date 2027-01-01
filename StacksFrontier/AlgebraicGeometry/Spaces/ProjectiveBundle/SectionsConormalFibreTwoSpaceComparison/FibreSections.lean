@@ -26,8 +26,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 Stacks 03LU, for two spellings of the source space. -/
 theorem eqToHom_comp_modulePullbackCompIso_app_symm_hom_heq {Y Y₀ X₁ X₀ : AlgebraicSpaces B S hS}
     (hY : Y = Y₀) (a : Y ⟶ X₁) (a₀ : Y₀ ⟶ X₁) (ha : a ≍ a₀) (c : X₁ ⟶ X₀)
-    (M : Modules.{u, u} B S hS X₀.obj X₀.property) {N : Modules.{u, u} B S hS Y.obj Y.property}
-    {N₀ : Modules.{u, u} B S hS Y₀.obj Y₀.property} (hN : N ≍ N₀)
+    (M : Modules.{u, u} B S hS X₀.1 X₀.2) {N : Modules.{u, u} B S hS Y.1 Y.2}
+    {N₀ : Modules.{u, u} B S hS Y₀.1 Y₀.2} (hN : N ≍ N₀)
     (p : N = (modulePullback B S hS (a ≫ c)).obj M)
     (p₀ : N₀ = (modulePullback B S hS (a₀ ≫ c)).obj M) :
     (eqToIso p ≪≫ ((modulePullbackCompIso B S hS a c).app M).symm).hom ≍
@@ -46,8 +46,8 @@ theorem overQuotient_mapIso_trans_isEquivalent {T : BigFppfOver B S hS} {Y : Sch
     (D : Stacks.RelativeProj.TautologicalDatum Y F)
     {N₁ N₂ : Modules.{u, u} B S hS (yoneda.obj T) (isAlgebraicSpace_yoneda B S hS T)}
     (hN₁ : N₁.IsQuasicoherentOnSite) (hN₂ : N₂.IsQuasicoherentOnSite)
-    [((zariskiReadingFunctor T).obj N₁).IsQuasicoherent]
-    [((zariskiReadingFunctor T).obj N₂).IsQuasicoherent]
+    [i₁ : ((zariskiReadingFunctor T).obj N₁).IsQuasicoherent]
+    [i₂ : ((zariskiReadingFunctor T).obj N₂).IsQuasicoherent]
     (φ : N₁ ≅ N₂) (e : (zariskiReadingFunctor T).obj N₂ ≅ (Scheme.Modules.pullback f).obj F)
     (k : (BigFppfOver.toScheme B S hS).obj T ⟶ Stacks.RelativeProj.projectiveBundle Y F)
     (hk : k ≫ Stacks.RelativeProj.projectiveBundleToBase Y F = f)
@@ -61,9 +61,9 @@ theorem overQuotient_mapIso_trans_isEquivalent {T : BigFppfOver B S hS} {Y : Sch
       ((zariskiReadingFunctor T).map_comp _ _).symm))⟩
 
 variable (X : AlgebraicSpaces B S hS) (E : SheafOfModules.{u} (structureRingSheaf B S hS X))
-  {T : BigFppfOver B S hS} (u : yoneda.obj T ⟶ X.obj)
+  {T : BigFppfOver B S hS} (u : yoneda.obj T ⟶ X.1)
   {X' : AlgebraicSpaces B S hS} (g : X' ⟶ X) {T' : BigFppfOver B S hS}
-  (v : yoneda.obj T' ⟶ X'.obj) (h : T' ⟶ T) (hvh : v ≫ g.hom = yoneda.map h ≫ u)
+  (v : yoneda.obj T' ⟶ X'.1) (h : T' ⟶ T) (hvh : v ≫ g.hom = yoneda.map h ≫ u)
 
 include hvh in
 /-- **The identification `(u ∘ h ∘ f')^*ℰ ≅ (v ∘ f')^* g^*ℰ` is the comparison of Stacks 03LU at
@@ -104,7 +104,7 @@ theorem fibreToSpace_comp_projectiveBundleBaseChange_comp_π :
     (congrArg (· ≫ u) (yoneda.map_comp _ _).symm)
 
 
-include u h hvh hE hb' in
+include u h hvh hE hb hb' in
 /-- The base change of the fibre of `𝐏(g^*ℰ)` over `v`, read in `𝐏((u^*ℰ)_Zar)`, lies over
 `f' ≫ h`. -/
 theorem pointFibreProjectiveBundleIso_hom_comp_projectiveBundleBaseChange_comp_toBase :
@@ -197,11 +197,11 @@ theorem pointFibreProjectiveBundleIso_hom_eq_pointBundleSection_comp :
         (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g)
         hb').relativeProjPoints.fibre T' v) ⟶ (relativeProjSymmetricAlgebra X'
         ((modulePullback B S hS g).obj E) (isQuasicoherentOnSite_modulePullback_projectiveBundle X E
-        hE g) hb').obj // w ≫ (projectiveBundleπ X' ((modulePullback B S hS g).obj E)
+        hE g) hb').1 // w ≫ (projectiveBundleπ X' ((modulePullback B S hS g).obj E)
         (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) hb').hom = yoneda.map
         ((projectiveBundleSituation X' ((modulePullback B S hS g).obj E)
         (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g)
-        hb').relativeProjPoints.fibreHom T' v) ≫ v})).val ≫
+        hb').relativeProjPoints.fibreHom T' v) ≫ v})).1 ≫
         (Stacks.RelativeProj.projectiveBundleBaseChange
         ((BigFppfOver.toScheme B S hS).map ((projectiveBundleSituation X'
         ((modulePullback B S hS g).obj E) (isQuasicoherentOnSite_modulePullback_projectiveBundle X E
@@ -241,14 +241,14 @@ theorem pointFibreProjectiveBundleIso_hom_eq_pointBundleSection_comp :
           (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g)
           hb').relativeProjPoints.fibre T' v) ⟶ (relativeProjSymmetricAlgebra X'
           ((modulePullback B S hS g).obj E) (isQuasicoherentOnSite_modulePullback_projectiveBundle X
-          E hE g) hb').obj // w ≫ (projectiveBundleπ X' ((modulePullback B S hS g).obj E)
+          E hE g) hb').1 // w ≫ (projectiveBundleπ X' ((modulePullback B S hS g).obj E)
           (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) hb').hom = yoneda.map
           ((projectiveBundleSituation X' ((modulePullback B S hS g).obj E)
           (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g)
           hb').relativeProjPoints.fibreHom T' v) ≫ v})
       ((congrArg (· ≫ _) (CategoryTheory.Functor.map_id yoneda _)).trans (Category.id_comp _))).symm
 
-include u h hE hb' in
+include u h hvh hE hb hb' in
 /-- The section of the fibre of `𝐏(g^*ℰ)` over `v`, base changed, lies over `f'`. -/
 theorem pointBundleSection_comp_projectiveBundleBaseChange_comp_toBase :
     haveI := isQuasicoherent_pointZariskiModule X E hE T u
@@ -287,11 +287,11 @@ theorem pointBundleSection_comp_projectiveBundleBaseChange_comp_toBase :
         (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g)
         hb').relativeProjPoints.fibre T' v) ⟶ (relativeProjSymmetricAlgebra X'
         ((modulePullback B S hS g).obj E) (isQuasicoherentOnSite_modulePullback_projectiveBundle X E
-        hE g) hb').obj // w ≫ (projectiveBundleπ X' ((modulePullback B S hS g).obj E)
+        hE g) hb').1 // w ≫ (projectiveBundleπ X' ((modulePullback B S hS g).obj E)
         (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) hb').hom = yoneda.map
         ((projectiveBundleSituation X' ((modulePullback B S hS g).obj E)
         (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g)
-        hb').relativeProjPoints.fibreHom T' v) ≫ v})).val ≫
+        hb').relativeProjPoints.fibreHom T' v) ≫ v})).1 ≫
         (Stacks.RelativeProj.projectiveBundleBaseChange
         ((BigFppfOver.toScheme B S hS).map ((projectiveBundleSituation X'
         ((modulePullback B S hS g).obj E) (isQuasicoherentOnSite_modulePullback_projectiveBundle X E
@@ -357,11 +357,11 @@ theorem pointBundleSection_twoSpace_comp_projectiveBundleBaseChange :
         fibreToSpace_comp_projectiveBundleBaseChange_comp_π X E u g v h hvh hE hb hb'⟩ :
         {w : yoneda.obj ((projectiveBundleSituation X' ((modulePullback B S hS g).obj E)
         (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g)
-        hb').relativeProjPoints.fibre T' v) ⟶ (relativeProjSymmetricAlgebra X E hE hb).obj // w ≫
+        hb').relativeProjPoints.fibre T' v) ⟶ (relativeProjSymmetricAlgebra X E hE hb).1 // w ≫
         (projectiveBundleπ X E hE hb).hom = yoneda.map
         (((projectiveBundleSituation X' ((modulePullback B S hS g).obj E)
         (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g)
-        hb').relativeProjPoints.fibreHom T' v) ≫ h) ≫ u})).val ≫
+        hb').relativeProjPoints.fibreHom T' v) ≫ h) ≫ u})).1 ≫
         (Stacks.RelativeProj.projectiveBundleBaseChange
         ((BigFppfOver.toScheme B S hS).map (((projectiveBundleSituation X'
         ((modulePullback B S hS g).obj E) (isQuasicoherentOnSite_modulePullback_projectiveBundle X E
@@ -390,7 +390,7 @@ theorem pointBundleSection_twoSpace_comp_projectiveBundleBaseChange :
         fibreToSpace_comp_projectiveBundleBaseChange_comp_π X E u g v h hvh hE hb hb'⟩ :
         {w : yoneda.obj ((projectiveBundleSituation X' ((modulePullback B S hS g).obj E)
         (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g)
-        hb').relativeProjPoints.fibre T' v) ⟶ (relativeProjSymmetricAlgebra X E hE hb).obj // w ≫
+        hb').relativeProjPoints.fibre T' v) ⟶ (relativeProjSymmetricAlgebra X E hE hb).1 // w ≫
         (projectiveBundleπ X E hE hb).hom = yoneda.map
         (((projectiveBundleSituation X' ((modulePullback B S hS g).obj E)
         (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g)
@@ -431,11 +431,11 @@ theorem pointBundleSection_twoSpace_comp_projectiveBundleBaseChange_comp_toBase 
         fibreToSpace_comp_projectiveBundleBaseChange_comp_π X E u g v h hvh hE hb hb'⟩ :
         {w : yoneda.obj ((projectiveBundleSituation X' ((modulePullback B S hS g).obj E)
         (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g)
-        hb').relativeProjPoints.fibre T' v) ⟶ (relativeProjSymmetricAlgebra X E hE hb).obj // w ≫
+        hb').relativeProjPoints.fibre T' v) ⟶ (relativeProjSymmetricAlgebra X E hE hb).1 // w ≫
         (projectiveBundleπ X E hE hb).hom = yoneda.map
         (((projectiveBundleSituation X' ((modulePullback B S hS g).obj E)
         (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g)
-        hb').relativeProjPoints.fibreHom T' v) ≫ h) ≫ u})).val ≫
+        hb').relativeProjPoints.fibreHom T' v) ≫ h) ≫ u})).1 ≫
         (Stacks.RelativeProj.projectiveBundleBaseChange
         ((BigFppfOver.toScheme B S hS).map (((projectiveBundleSituation X'
         ((modulePullback B S hS g).obj E) (isQuasicoherentOnSite_modulePullback_projectiveBundle X E

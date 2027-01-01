@@ -97,7 +97,7 @@ theorem chowGroupToCodimension_properChowPushforward
       (properChowPushforward_dimPart_restrict M.obj.hom N.obj.hom hM f.hom.left (Over.w f.hom) _
         x).symm)
   · rw [chowGroupToCodimension_apply_of_ne _ _ _ _ _ (by omega)]
-    simp only [equidimensionalPushforward, AddMonoidHom.pi_apply, dite_eq_right he,
+    simp only [equidimensionalPushforward, AddMonoidHom.pi_apply, dif_neg he,
       AddMonoidHom.zero_apply]
 
 /-- For `X` of constant dimension `d`, the Chow groups of a part `X_e` with `e ≠ d` are trivial. -/
@@ -183,7 +183,7 @@ theorem codimensionGysin_chowGroupToCodimension_of_flat {d e t : ℕ}
   swap
   · have hemp := isEmpty_dimPart_of_ne sY hY he
     have : IsEmpty (dimPartPiece sX sY f d' e').toScheme :=
-      ⟨fun w ↦ hemp.false ⟨_, w.property⟩⟩
+      ⟨fun w ↦ hemp.false ⟨_, w.2⟩⟩
     have := subsingleton_chowGroup_of_isEmpty (fieldChowSituation k)
       (dimPartPieceBase sX sY f d' e') ((d' : ℤ) - c)
     exact Subsingleton.elim _ _

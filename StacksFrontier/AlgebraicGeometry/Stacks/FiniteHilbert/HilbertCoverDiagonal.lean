@@ -54,8 +54,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {d : ℕ}
 `U`. -/
 abbrev fiberCoverHom {U : BigFppfOver B S hS}
     (x : (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)).Fiber U) :
-    x.val.Z ⟶ U :=
-  x.val.q ≫ eqToHom x.property
+    x.1.Z ⟶ U :=
+  x.1.q ≫ eqToHom x.2
 
 /-- The structure morphism of an object of the fibre of `ℋ_d` over `U` is finite locally free of
 degree `d`. -/
@@ -73,19 +73,19 @@ component is the first projection of the fibre product. -/
 def fiberPointHom {U : BigFppfOver B S hS}
     (x : (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)).Fiber U) (A : Over U) :
     finiteCoverPointObj (fiberCoverHom x) (isFiniteLocallyFreeOfRank_fiberCoverHom x) A ⟶
-      x.val where
-  f := A.hom ≫ eqToHom x.property.symm
+      x.1 where
+  f := A.hom ≫ eqToHom x.2.symm
   g := pullback.fst (fiberCoverHom x) A.hom
   square :=
     (IsPullback.of_hasPullback (fiberCoverHom x) A.hom).of_iso
-      (Iso.refl _) (Iso.refl _) (Iso.refl _) (eqToIso x.property.symm)
+      (Iso.refl _) (Iso.refl _) (Iso.refl _) (eqToIso x.2.symm)
       (by simp) (by exact (Category.id_comp _).symm) (by simp) (by simp)
 
 /-- The base component of `fiberPointHom x A` is the structure morphism of `A`. -/
 @[simp]
 theorem fiberPointHom_f {U : BigFppfOver B S hS}
     (x : (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)).Fiber U) (A : Over U) :
-    (fiberPointHom x A).f = A.hom ≫ eqToHom x.property.symm :=
+    (fiberPointHom x A).f = A.hom ≫ eqToHom x.2.symm :=
   rfl
 
 /-- The cover component of `fiberPointHom x A` is the first projection of the fibre product. -/
@@ -103,7 +103,7 @@ slice. -/
 abbrev fiberSliceValueHom {U : BigFppfOver B S hS}
     (x : (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)).Fiber U) :
     finiteCoverPointObj (fiberCoverHom x) (isFiniteLocallyFreeOfRank_fiberCoverHom x)
-        ((Over.iteratedSliceBackward U).obj (Over.mk (𝟙 U.left))) ⟶ x.val :=
+        ((Over.iteratedSliceBackward U).obj (Over.mk (𝟙 U.left))) ⟶ x.1 :=
   fiberPointHom x ((Over.iteratedSliceBackward U).obj (Over.mk (𝟙 U.left)))
 
 /-- `fiberSliceValueHom x` lies over the identity of `U`. -/
@@ -114,14 +114,14 @@ theorem isHomLift_fiberSliceValueHom {U : BigFppfOver B S hS}
   have hA : ((Over.iteratedSliceBackward U).obj (Over.mk (𝟙 U.left))).hom =
       eqToHom (Functor.overMap_obj_mkId U) := by
     refine Over.OverMorphism.ext ?_
-    change 𝟙 U.left = _
+    show 𝟙 U.left = _
     simp
   refine CategoryTheory.IsHomLift.of_fac' _ (𝟙 U) (fiberSliceValueHom x)
-    (Functor.overMap_obj_mkId U) x.property ?_
-  change ((Over.iteratedSliceBackward U).obj (Over.mk (𝟙 U.left))).hom ≫ eqToHom x.property.symm =
-    eqToHom (Functor.overMap_obj_mkId U) ≫ 𝟙 U ≫ eqToHom x.property.symm
+    (Functor.overMap_obj_mkId U) x.2 ?_
+  show ((Over.iteratedSliceBackward U).obj (Over.mk (𝟙 U.left))).hom ≫ eqToHom x.2.symm =
+    eqToHom (Functor.overMap_obj_mkId U) ≫ 𝟙 U ≫ eqToHom x.2.symm
   rw [Category.id_comp]
-  exact congrArg (fun k => k ≫ eqToHom x.property.symm) hA
+  exact congrArg (fun k => k ≫ eqToHom x.2.symm) hA
 
 /-- **The value of the base-change 1-morphism at the terminal object is the given cover.** The
 base change of the structure morphism of an object `x` of the fibre of `ℋ_d` over `U` along the
@@ -154,7 +154,7 @@ theorem exists_siteObject_isomPresheafIso (B : BigFppfSite.{u}) (S : Scheme.{u})
       (isFiberedInGroupoids_finiteCoverProjection (B := B) (S := S) (hS := hS)
         (d := d)).isFibered
     ∀ x y : (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)).Fiber U,
-      ∃ I : BigFppfOver B U.left.obj U.left.property,
+      ∃ I : BigFppfOver B U.left.1 U.left.2,
         Nonempty ((Over.iteratedSliceBackward U).op ⋙
           (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)).isomPresheaf x y ≅
             yoneda.obj I) := by
@@ -190,7 +190,7 @@ theorem isAlgebraicSpaceIsomPresheaf_finiteCoverFibered (B : BigFppfSite.{u}) (S
   dsimp only [IsAlgebraicSpaceIsomPresheaf]
   intro U x y
   obtain ⟨I, ⟨total⟩⟩ := exists_siteObject_isomPresheafIso B S hS d U x y
-  exact ⟨yoneda.obj I, isAlgebraicSpace_yoneda B U.left.obj U.left.property I,
+  exact ⟨yoneda.obj I, isAlgebraicSpace_yoneda B U.left.1 U.left.2 I,
     ⟨Functor.isoWhiskerRight total.symm uliftFunctor.{u, u}⟩⟩
 
 /-- **The diagonal of the category of degree-`d` finite locally free covers is representable by

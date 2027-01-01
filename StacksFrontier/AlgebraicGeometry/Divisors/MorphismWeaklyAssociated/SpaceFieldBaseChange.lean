@@ -40,16 +40,6 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X X' Y Y' : AlgebraicSpaces B S hS}
 
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
-without this shortcut). -/
-private instance hasPullbacks_presheaf :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-private instance (priority := high) hasPullback_presheaf
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- **Weak association descends along a field extension.** Let `K/k` be a field extension,
 presented by objects `Tk` and `Tk'` of the site with underlying schemes `Spec k` and `Spec K` and
 a morphism `gk : Tk' ⟶ Tk` inducing `Spec K → Spec k`. Let `X` be an algebraic space over
@@ -64,21 +54,20 @@ theorem isWeaklyAssociatedPoint_of_fieldBaseChange (k K : Type u) [Field k] [Fie
     (eK : (BigFppfOver.toScheme B S hS).obj Tk' ≅ Spec (CommRingCat.of K))
     (hgk : (BigFppfOver.toScheme B S hS).map gk =
       eK.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap k K)) ≫ ek.inv)
-    (eY : Y.obj ≅ yoneda.obj Tk) (eY' : Y'.obj ≅ yoneda.obj Tk')
+    (eY : Y.1 ≅ yoneda.obj Tk) (eY' : Y'.1 ≅ yoneda.obj Tk')
     (hg : g.hom ≫ eY.hom = eY'.hom ≫ yoneda.map gk)
-    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite]
-    (y : points B S hS X'.obj)
+    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite]
+    (y : points B S hS X'.1)
     (hy : IsWeaklyAssociatedPoint B S hS X' ((modulePullback B S hS π).obj F) y) :
-    IsWeaklyAssociatedPoint B S hS X F (pointsMap B S hS X'.obj π.hom y) := by
-  obtain ⟨U, a, u, ha, hau, -, -⟩ := exists_etale_scheme_chart_through_point B S hS X.property
-    (𝟙 X.obj) (isEtale_id B S hS X.obj) (pointsMap B S hS X'.obj π.hom y)
+    IsWeaklyAssociatedPoint B S hS X F (pointsMap B S hS X'.1 π.hom y) := by
+  obtain ⟨U, a, u, ha, hau, -, -⟩ := exists_etale_scheme_chart_through_point B S hS X.2
+    (𝟙 X.1) (isEtale_id B S hS X.1) (pointsMap B S hS X'.1 π.hom y)
   set V : AlgebraicSpaces B S hS := ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩
   set φ : V ⟶ X := ObjectProperty.homMk a
   have hφhom : φ.hom = a := rfl
   have hφ : IsEtale B S hS φ.hom := hφhom ▸ ha
   set V' : AlgebraicSpaces B S hS :=
-    ⟨pullback φ.hom π.hom,
-        isAlgebraicSpace_pullback B S hS φ.hom π.hom V.property X'.property X.property⟩
+    ⟨pullback φ.hom π.hom, isAlgebraicSpace_pullback B S hS φ.hom π.hom V.2 X'.2 X.2⟩
   set p : V' ⟶ V := ObjectProperty.homMk (pullback.fst φ.hom π.hom)
   set q : V' ⟶ X' := ObjectProperty.homMk (pullback.snd φ.hom π.hom)
   have sqp : IsPullback p q φ π :=

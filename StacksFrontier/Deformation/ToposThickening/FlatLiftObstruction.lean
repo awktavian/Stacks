@@ -44,17 +44,10 @@ criterion.
 
 ## Main results
 
-* `Deformation.ToposThickening.hasFlatLift_iff_isIso_and_obstruction_eq_zero`: the deduction of
-  the two-condition criterion of Stacks 08MV from the dictionary `IsFlatLiftCorrespondence`.
-* `Deformation.ToposThickening.hasFlatLift_iff_obstruction_eq_zero`: the same deduction for
-  Stacks 08VW, part (1), in the situation of Stacks 08VV, where `f'` is flat as well, from the
-  two propositions above.
-
-The dictionary is proved, as `Deformation.ToposThickening.isFlatLiftCorrespondence`, in
-`StacksFrontier/Deformation/ToposThickening/FlatLiftCorrespondence.lean`, which states Stacks 08MV
-itself as `Deformation.ToposThickening.hasFlatLift_iff_isIso_and_obstruction_eq_zero'`. All
-three parts of Stacks 08VW are in
-`StacksFrontier.Deformation.ToposThickening.FlatThickeningFlatLifts`.
+* `Deformation.ToposThickening.hasFlatLift_iff_isIso_and_obstruction_eq_zero`: **Stacks 08MV**,
+  the two-condition criterion for the existence of a flat lift.
+* `Deformation.ToposThickening.hasFlatLift_iff_obstruction_eq_zero`: **Stacks 08VW, part (1)**,
+  the criterion in the situation of Stacks 08VV, where `f'` is flat as well.
 
 ## Implementation notes
 
@@ -129,12 +122,11 @@ explicit hypothesis, stated with 08MQ's own hypotheses as antecedents so that 08
 Only part (1) of Stacks 08VW is covered. Its parts (2) and (3) — that the isomorphism classes of
 flat lifts form a principal homogeneous space under `Ext¹_O(ℱ, f^*J ⊗_O ℱ)`, and that the
 automorphisms of a lift restricting to the identity of `ℱ` are `Ext⁰_O(ℱ, f^*J ⊗_O ℱ)` — rest on
-Stacks 08MU and Stacks 08MR, both of which are in the library unconditionally:
-`Deformation.ToposThickening.exists_addTorsor_flatLiftClass` and
-`Deformation.ToposThickening.exists_addTorsor_moduleMapLift`. Parts (2) and (3) are proved, in
-modules that import this one, in
-`StacksFrontier.Deformation.ToposThickening.FlatThickeningFlatLifts`;
-neither follows from 08MU or 08MR in one step:
+Stacks 08MU and Stacks 08MR. Both are now in the library, conditional on Stacks 08MQ exactly as
+the results here are: `Deformation.ToposThickening.flatLiftClass_torsor` and
+`Deformation.ToposThickening.moduleMapLift_torsor_of_isFlat` in
+`StacksFrontier.Deformation.ToposThickening.FlatLiftTorsors`. Neither part (2) nor part (3) follows
+from them in one step, and neither is proved anywhere:
 
 * Part (2) needs `Ext¹` transported along `idealTensorComparison`, which is an iso of
   `O'`-modules on the thickened topos while the `Ext¹` of 08MU is over `i_*O`; the comparison must
@@ -158,7 +150,7 @@ neither follows from 08MU or 08MR in one step:
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedSite RingedToposHom)
+open AlgebraicGeometry (RingedTopos RingedToposHom)
 open Stacks.SheafOfModules.Tensor (sheafTensor)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor)
 
@@ -166,8 +158,8 @@ universe v u w v' u' vS uS wS vS' uS' wS' e
 
 namespace Deformation.ToposThickening
 
-variable {X : RingedSite.{u, v, w}} {X' : RingedSite.{u', v', w}}
-  {S : RingedSite.{uS, vS, wS}} {S' : RingedSite.{uS', vS', wS'}}
+variable {X : RingedTopos.{v, u, w}} {X' : RingedTopos.{v', u', w}}
+  {S : RingedTopos.{vS, uS, wS}} {S' : RingedTopos.{vS', uS', wS'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [X'.J.HasSheafCompose (forget RingCat.{w})]
   [S.J.HasSheafCompose (forget RingCat.{wS})] [S'.J.HasSheafCompose (forget RingCat.{wS'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -198,8 +190,7 @@ variable [HasWeakSheafify X'.J AddCommGrpCat.{w}]
 the direct image `i_*O`, is flat for its `i_*f⁻¹O_ℬ`-module structure. -/
 def IsFlatOverBase (i : RingedToposHom X X') (f : RingedToposHom X S)
     (F : SheafOfModules.{w}
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-        ((pushforwardCommRingFunctor i.toToposHom).obj X.O))) : Prop :=
+      (Stacks.SheafOfModules.Tensor.ringSheaf ((pushforwardCommRingFunctor i.toToposHom).obj X.O))) : Prop :=
   AlgebraicGeometry.SheafOfModules.IsFlat
     ((SheafOfModules.restrictScalars
       ((sheafCompose X'.J (forget₂ CommRingCat.{w} RingCat.{w})).map
@@ -211,8 +202,7 @@ over `O_{ℬ'}`, sitting in a short exact sequence `0 ⟶ I·ℱ' ⟶ ℱ' ⟶ i
 def HasFlatLift (i : RingedToposHom X X') (f' : RingedToposHom X' S')
     (hi : FirstOrderThickening i)
     (F : SheafOfModules.{w}
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-        ((pushforwardCommRingFunctor i.toToposHom).obj X.O))) : Prop :=
+      (Stacks.SheafOfModules.Tensor.ringSheaf ((pushforwardCommRingFunctor i.toToposHom).obj X.O))) : Prop :=
   ∃ (F' : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X'.O))
     (q : F' ⟶ (SheafOfModules.restrictScalars
       (show Stacks.SheafOfModules.Tensor.ringSheaf X'.O ⟶
@@ -238,8 +228,7 @@ noncomputable def idealTensorComparison (i : RingedToposHom X X') (t : RingedTop
     (f : RingedToposHom X S) (f' : RingedToposHom X' S') (hi : FirstOrderThickening i)
     (ht : FirstOrderThickening t) (comm : f'.comp i = t.comp f)
     (F : SheafOfModules.{w}
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-        ((pushforwardCommRingFunctor i.toToposHom).obj X.O))) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf ((pushforwardCommRingFunctor i.toToposHom).obj X.O))) :
     ((sheafTensor.{u', v', w, w, w} X'.O).flip.obj ((SheafOfModules.restrictScalars
           (show Stacks.SheafOfModules.Tensor.ringSheaf X'.O ⟶
               Stacks.SheafOfModules.Tensor.ringSheaf
@@ -278,8 +267,7 @@ def IsFlatLiftCorrespondence (i : RingedToposHom X X') (t : RingedToposHom S S')
     (f : RingedToposHom X S) (f' : RingedToposHom X' S') (hi : FirstOrderThickening i)
     (ht : FirstOrderThickening t) (comm : f'.comp i = t.comp f)
     (F : SheafOfModules.{w}
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-        ((pushforwardCommRingFunctor i.toToposHom).obj X.O))) : Prop :=
+      (Stacks.SheafOfModules.Tensor.ringSheaf ((pushforwardCommRingFunctor i.toToposHom).obj X.O))) : Prop :=
   (MorphismOfThickenings.ofFirstOrderThickenings i t f f' hi ht comm).IsStrict →
     IsFlatOverBase i f F →
       (HasFlatLift i f' hi F → IsIso (idealTensorComparison i t f f' hi ht comm F)) ∧
@@ -298,7 +286,7 @@ def IsFlatLiftCorrespondence (i : RingedToposHom X X') (t : RingedToposHom S S')
                     (sheafCompose X'.J (forget₂ CommRingCat.{w} RingCat.{w})).map i.fSharp)).obj
                   (((sheafTensor.{u', v', w, w, w}
                     ((pushforwardCommRingFunctor i.toToposHom).obj X.O)).obj hi.I).obj F)) 0,
-              (extensionActionMap hi E).val =
+              (extensionActionMap hi E).1 =
                 𝟙 (((sheafTensor.{u', v', w, w, w}
                   ((pushforwardCommRingFunctor i.toToposHom).obj X.O)).obj hi.I).obj F)))
 
@@ -310,8 +298,7 @@ def IsIdealComparisonIsoOfFlat (i : RingedToposHom X X') (t : RingedToposHom S S
     (f : RingedToposHom X S) (f' : RingedToposHom X' S') (hi : FirstOrderThickening i)
     (ht : FirstOrderThickening t) (comm : f'.comp i = t.comp f)
     (F : SheafOfModules.{w}
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-        ((pushforwardCommRingFunctor i.toToposHom).obj X.O))) : Prop :=
+      (Stacks.SheafOfModules.Tensor.ringSheaf ((pushforwardCommRingFunctor i.toToposHom).obj X.O))) : Prop :=
   f'.IsFlat → (MorphismOfThickenings.ofFirstOrderThickenings i t f f' hi ht comm).IsStrict →
     IsIso (idealTensorComparison i t f f' hi ht comm F)
 

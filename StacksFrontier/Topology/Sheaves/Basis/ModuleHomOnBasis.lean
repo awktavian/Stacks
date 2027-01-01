@@ -60,6 +60,7 @@ namespace Stacks.BasisRestriction
 
 universe u
 
+attribute [local instance_reducible] TopCat.Sheaf
 attribute [local implicit_reducible] PresheafOfModules.presheaf SheafOfModules.toSheaf
 
 variable {X : TopCat.{u}} {𝒪 : TopCat.Sheaf RingCat X}
@@ -111,8 +112,8 @@ theorem moduleSheafSection_ext_onBasis (F : SheafOfModules.{u} 𝒪)
     (h : ∀ (a : ι) (hle : U a ≤ W),
       F.val.map (homOfLE hle).op s = F.val.map (homOfLE hle).op t) :
     s = t := by
-  refine moduleSheafSection_ext_of_cover F (fun p : {a : ι // U a ≤ W} => U p.val)
-    (fun p => p.property) (fun x hx => ?_) s t fun p => h p.val p.property
+  refine moduleSheafSection_ext_of_cover F (fun p : {a : ι // U a ≤ W} => U p.1)
+    (fun p => p.2) (fun x hx => ?_) s t fun p => h p.1 p.2
   obtain ⟨V, hV, hxV, hVW⟩ := Opens.isBasis_iff_nbhd.mp hU hx
   obtain ⟨a, rfl⟩ := hV
   exact ⟨⟨a, hVW⟩, hxV⟩

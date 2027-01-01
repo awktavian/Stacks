@@ -125,12 +125,12 @@ theorem Scheme.homOfLE_ext {X Y : Scheme.{u}} {A : X.Opens} {ι : Type*} (F : ι
     (h : ∀ i, X.homOfLE (inf_le_left : A ⊓ F i ≤ A) ≫ a =
       X.homOfLE (inf_le_left : A ⊓ F i ≤ A) ≫ b) : a = b := by
   refine hom_ext_of_forall a b fun p => ?_
-  have hpA : A.ι p ∈ A := p.property
+  have hpA : A.ι p ∈ A := p.2
   have hp : A.ι p ∈ ⨆ i, F i := hA hpA
   obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.1 hp
   refine ⟨(X.homOfLE (inf_le_left : A ⊓ F i ≤ A)).opensRange, ?_, ?_⟩
   · rw [Scheme.opensRange_homOfLE]
-    change A.ι p ∈ A ⊓ F i
+    show A.ι p ∈ A ⊓ F i
     exact ⟨hpA, hi⟩
   · rw [← cancel_epi (X.homOfLE (inf_le_left : A ⊓ F i ≤ A)).isoOpensRange.hom,
       ← Category.assoc, ← Category.assoc, Scheme.Hom.isoOpensRange_hom_ι]
@@ -192,7 +192,7 @@ theorem inverseImageOpen_inf (V₁ V₂ : Y.obj.Opens) :
   let b : openSheaf B X.obj X.property (W₁ ⊓ W₂) ⟶
       g.toToposHom.inverseImage.obj (openSheaf B Y.obj Y.property V₂) :=
     openSheafMap B X.obj X.property inf_le_right ≫ (inverseImageOpenIso g V₂).inv
-  let c := (BinaryFan.IsLimit.lift' hl a b).val
+  let c := (BinaryFan.IsLimit.lift' hl a b).1
   rw [← nonempty_hom_openSheaf_iff_le B X.obj X.property]
   exact ⟨c ≫ (inverseImageOpenIso g (V₁ ⊓ V₂)).hom⟩
 
@@ -242,7 +242,7 @@ theorem openRingHom_naturality {V V' : Y.obj.Opens} (h : V' ≤ V) (b : ↥Γ(V.
     ((opensToBoundedEtale B X.obj X.property).obj (inverseImageOpen B X Y g V'))).symm.injective ?_
   refine hX.symm.trans ?_
   rw [smallEtaleSectionRingEquiv_symm_openRingHom, smallEtaleSectionRingEquiv_symm_openRingHom]
-  change _ = _ ≫ g.toToposHom.inverseImage.map
+  show _ = _ ≫ g.toToposHom.inverseImage.map
     ((smallEtaleSectionRingEquiv B Y.obj Y.property
       ((opensToBoundedEtale B Y.obj Y.property).obj V')).symm (smallEtaleRestrict B Y.obj Y.property
       ((opensToBoundedEtale B Y.obj Y.property).map (homOfLE h)) b)) ≫ _
@@ -297,15 +297,15 @@ theorem openSchemeHom_compat (V₁ V₂ : Y.obj.affineOpens) :
         (openSchemeHom g V₂ ≫ (V₂ : Y.obj.Opens).ι) := by
   let ι' := {V'' : Y.obj.affineOpens // (V'' : Y.obj.Opens) ≤ (V₁ : Y.obj.Opens) ⊓ V₂}
   have hcov : inverseImageOpen B X Y g V₁ ⊓ inverseImageOpen B X Y g V₂ ≤
-      ⨆ i : ι', inverseImageOpen B X Y g i.val := by
+      ⨆ i : ι', inverseImageOpen B X Y g i.1 := by
     rw [← inverseImageOpen_inf,
       ← (galoisConnection_inverseImageOpen_pushforwardOpen B X Y g).l_iSup]
     refine inverseImageOpen_mono g ?_
     intro x hx
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
-      Y.obj.isBasis_affineOpens.exists_subset_of_mem_open hx ((V₁ : Y.obj.Opens) ⊓ V₂).is_open'
+      Y.obj.isBasis_affineOpens.exists_subset_of_mem_open hx ((V₁ : Y.obj.Opens) ⊓ V₂).2
     exact TopologicalSpace.Opens.mem_iSup.2 ⟨⟨⟨V, hV⟩, hVU⟩, hxV⟩
-  refine Scheme.homOfLE_ext (fun i : ι' => inverseImageOpen B X Y g i.val) hcov _ _ ?_
+  refine Scheme.homOfLE_ext (fun i : ι' => inverseImageOpen B X Y g i.1) hcov _ _ ?_
   rintro ⟨V'', hV''⟩
   have h₁ : (V'' : Y.obj.Opens) ≤ V₁ := hV''.trans inf_le_left
   have h₂ : (V'' : Y.obj.Opens) ≤ V₂ := hV''.trans inf_le_right
@@ -350,9 +350,9 @@ theorem inverseImageOpen_le_preimage (V : Y.obj.affineOpens) :
     exact hx
   have h := congrArg (fun m => m y) (glueHom_spec g V)
   simp only [Scheme.Hom.comp_apply] at h
-  change B.inclusion.map (glueHom g) ((inverseImageOpen B X Y g V).ι y) ∈ (V : Y.obj.Opens)
+  show B.inclusion.map (glueHom g) ((inverseImageOpen B X Y g V).ι y) ∈ (V : Y.obj.Opens)
   rw [h]
-  exact (openSchemeHom g V y).property
+  exact (openSchemeHom g V y).2
 
 end RingMap
 

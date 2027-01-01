@@ -114,17 +114,6 @@ attribute [local instance] pointTopology
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
-without this shortcut). -/
-local instance hasPullbacks_presheaf_GenericallyFiniteQuasiSeparated :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-/-- Pullbacks of presheaves on the big fppf site over `S`, at a single cospan. -/
-local instance (priority := high) hasPullback_presheaf_GenericallyFiniteQuasiSeparated
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- A quasi-separated morphism of algebraic spaces over `S` out of an algebraic space whose
 target is a decent algebraic space has a decent source.
 
@@ -266,10 +255,10 @@ private theorem pointsMap_yoneda_eq_class
     yonedaEquiv.apply_symm_apply p.value
   have hdom : FieldValuedPoint.Dominates B S hS Y r p := by
     refine ⟨q.value, ?_⟩
-    change Y.map q.value.op p.value =
+    show Y.map q.value.op p.value =
       (FieldValuedPoint.map B S hS _ α q).value
     rw [← hpval]
-    change Y.map q.value.op
+    show Y.map q.value.op
         (α.app (Opposite.op (p.siteObject B S hS Y)) (𝟙 (p.siteObject B S hS Y))) =
       α.app (Opposite.op
         (q.siteObject B S hS (yoneda.obj (p.siteObject B S hS Y))))
@@ -333,8 +322,8 @@ public theorem exists_quasiCompact_openSubspace_covering_finite
     intro x hx; exact Set.mem_iUnion.mpr ⟨x, Set.mem_iUnion.mpr ⟨hx, (hN x).2.2⟩⟩
   let e := openSubspacesOrderIso B S hS X hX
   let Z := e.symm ⟨W, hWopen⟩
-  let U : Subfunctor X := Z.val
-  have hU : IsOpenSubspace B S hS U := Z.property
+  let U : Subfunctor X := Z.1
+  have hU : IsOpenSubspace B S hS U := Z.2
   have hUrange : Set.range (pointsMap B S hS U.toFunctor U.ι) = W := by
     have hinv : e ⟨U, hU⟩ = ⟨W, hWopen⟩ := e.apply_symm_apply ⟨W, hWopen⟩
     calc
@@ -351,7 +340,7 @@ public theorem exists_quasiCompact_openSubspace_covering_finite
         (MorphismProperty.inverseImage
           (@AlgebraicGeometry.IsOpenImmersion.{u} : MorphismProperty Scheme.{u})
           (BigFppfOver.toScheme B S hS))) U.ι at hopen
-      change (MorphismProperty.presheaf
+      show (MorphismProperty.presheaf
         (MorphismProperty.inverseImage
           (@AlgebraicGeometry.IsImmersion.{u} : MorphismProperty Scheme.{u})
           (BigFppfOver.toScheme B S hS))) U.ι
@@ -362,7 +351,7 @@ public theorem exists_quasiCompact_openSubspace_covering_finite
         ((BigFppfOver.toScheme B S hS).map snd) at ho
       let : AlgebraicGeometry.IsOpenImmersion
           ((BigFppfOver.toScheme B S hS).map snd) := ho
-      change AlgebraicGeometry.IsImmersion
+      show AlgebraicGeometry.IsImmersion
         ((BigFppfOver.toScheme B S hS).map snd)
       exact inferInstance
     have hEmb : @Topology.IsEmbedding _ _
@@ -399,7 +388,7 @@ public theorem locallyOfFiniteType_of_openImmersion
     intro A' B' f hf
     change AlgebraicGeometry.IsOpenImmersion (T.map f) at hf
     let : AlgebraicGeometry.IsOpenImmersion (T.map f) := hf
-    change LocallyOfFiniteType (T.map f)
+    show LocallyOfFiniteType (T.map f)
     infer_instance
   have hi' :
       ((MorphismProperty.inverseImage
@@ -517,10 +506,10 @@ theorem exists_isOpenSubspace_isFinite_openRestriction_of_finite_setFibre
     MorphismProperty.relative_isStableUnderBaseChange Popen
   let O := Popen.presheaf
   have hp₀open : IsOpenImmersion B S hS p₀ := by
-    change O p₀
+    show O p₀
     exact MorphismProperty.pullback_fst f₀ V.ι hV.2
   have heopen : IsOpenImmersion B S hS e := by
-    change O e
+    show O e
     exact MorphismProperty.comp_mem O p₀ U₀.ι hp₀open hU₀.2
   have : Mono e := by
     have : Mono V.ι := inferInstance
@@ -539,7 +528,7 @@ theorem exists_isOpenSubspace_isFinite_openRestriction_of_finite_setFibre
       _ = U.ι := by simp [eIso, r]
   have hUopen : IsOpenSubspace B S hS U := by
     refine ⟨hUalg, ?_⟩
-    change O U.ι
+    show O U.ι
     rw [← hincl]
     exact MorphismProperty.RespectsIso.precomp O eIso.inv e heopen
   let g₀ := q₀

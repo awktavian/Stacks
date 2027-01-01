@@ -60,9 +60,8 @@ the small étale site of `X` read back as a morphism of charts of `Y i`: the str
 the induced chart is the inducing morphism followed by the structure morphism of the target chart,
 on the nose (`.memberTransitionChart_obj_hom`), so dividing the triangle over `X` by `f i` costs
 nothing.  As in
-`StacksFrontier/AlgebraicGeometry/Spaces/SmallEtalePostcompSlice.lean`, that triangle is checked by
-an `exact` of `AlgebraicGeometry.Space.SmallEtale.map_comp_comp_eq_of_comp_eq`, a `rewrite` inside
-it
+`StacksFrontier/AlgebraicGeometry/Spaces/SmallEtalePostcompSlice.lean`, that triangle is checked by an
+`exact` of `AlgebraicGeometry.Space.SmallEtale.map_comp_comp_eq_of_comp_eq`, a `rewrite` inside it
 failing while building its motive: the source of the structure morphism of the induced chart is the
 object of the big fppf site underlying the source chart only after unfolding, so the goal is not
 type-correct at the transparency a motive is built at.
@@ -106,8 +105,8 @@ charts of the members is that morphism followed by the structure morphism of the
 On the nose: the induced chart is the identity chart of the chart space of the source chart pushed
 forward along the morphism to the target member, and the structure morphism of that push is the
 represented morphism of chart spaces composed with the structure morphism of the target chart. -/
-theorem memberTransitionChart_obj_hom {i j : I} (V : SmallEtale B S hS (Yi i).obj)
-    (V' : SmallEtale B S hS (Yi j).obj)
+theorem memberTransitionChart_obj_hom {i j : I} (V : SmallEtale B S hS (Yi i).1)
+    (V' : SmallEtale B S hS (Yi j).1)
     (k : (smallEtalePostcomp B S hS (f j) (hf j)).obj V' ⟶
       (smallEtalePostcomp B S hS (f i) (hf i)).obj V) :
     (memberTransitionChart B S hS Yi f hf V V' k).obj.hom =
@@ -123,8 +122,8 @@ the structure morphism of the induced chart is the inducing morphism followed by
 morphism of the target chart, by
 `AlgebraicGeometry.Space.QuasiCoherentDescent.memberTransitionChart_obj_hom`, so the triangle over
 the member is the triangle over `X` of the given morphism with the member morphism cancelled. -/
-def memberTransitionLift {i j : I} {V W : SmallEtale B S hS (Yi i).obj}
-    {V' : SmallEtale B S hS (Yi j).obj}
+def memberTransitionLift {i j : I} {V W : SmallEtale B S hS (Yi i).1}
+    {V' : SmallEtale B S hS (Yi j).1}
     {k : (smallEtalePostcomp B S hS (f j) (hf j)).obj V' ⟶
       (smallEtalePostcomp B S hS (f i) (hf i)).obj V}
     {g : W ⟶ V}
@@ -139,8 +138,8 @@ def memberTransitionLift {i j : I} {V W : SmallEtale B S hS (Yi i).obj}
 /-- **The lift of a morphism of charts of a member through an induced chart is a factorization of
 that morphism.**  Both sides are morphisms of charts of the member, so the equation is the equation
 of the underlying morphisms of the big fppf site, which is the given factorization. -/
-theorem memberTransitionLift_comp {i j : I} {V W : SmallEtale B S hS (Yi i).obj}
-    {V' : SmallEtale B S hS (Yi j).obj}
+theorem memberTransitionLift_comp {i j : I} {V W : SmallEtale B S hS (Yi i).1}
+    {V' : SmallEtale B S hS (Yi j).1}
     {k : (smallEtalePostcomp B S hS (f j) (hf j)).obj V' ⟶
       (smallEtalePostcomp B S hS (f i) (hf i)).obj V}
     {g : W ⟶ V}
@@ -155,25 +154,25 @@ theorem memberTransitionLift_comp {i j : I} {V W : SmallEtale B S hS (Yi i).obj}
 
 /-- The arrows of a sieve of the site of the charts of the members: the index type of the family of
 the charts of the member they induce. -/
-abbrev memberSieveArrows {i : I} (V : SmallEtale B S hS (Yi i).obj)
+abbrev memberSieveArrows {i : I} (V : SmallEtale B S hS (Yi i).1)
     (T : Sieve (memberPair B S hS Yi f hf i V)) : Type (max v (u + 1)) :=
   Σ q : MemberSite B S hS Yi f hf, { k : q ⟶ memberPair B S hS Yi f hf i V // T.arrows k }
 
 /-- **The family of the charts of a member induced by the arrows of a sieve of the site of the
 charts of the members**, as a presieve of the chart that sieve is a sieve of: one arrow
 `AlgebraicGeometry.Space.QuasiCoherentDescent.memberTransitionHom` for every arrow of the sieve. -/
-def memberTransitionPresieve {i : I} (V : SmallEtale B S hS (Yi i).obj)
+def memberTransitionPresieve {i : I} (V : SmallEtale B S hS (Yi i).1)
     (T : Sieve (memberPair B S hS Yi f hf i V)) : Presieve V :=
   Presieve.ofArrows
     (fun c : memberSieveArrows B S hS Yi f hf V T =>
-      memberTransitionChart B S hS Yi f hf V c.1.2 c.2.val.hom)
-    (fun c => memberTransitionHom B S hS Yi f hf V c.1.2 c.2.val.hom)
+      memberTransitionChart B S hS Yi f hf V c.1.2 c.2.1.hom)
+    (fun c => memberTransitionHom B S hS Yi f hf V c.1.2 c.2.1.hom)
 
 /-- Every arrow of the sieve contributes the morphism of charts it induces to the presieve of the
 induced charts.  The index is ascribed: the family of the induced charts is indexed by the arrows
 of the sieve, and reading its index off the chart the arrow induces is a higher-order unification
 problem the elaborator does not solve. -/
-theorem memberTransitionPresieve_mem {i : I} {V : SmallEtale B S hS (Yi i).obj}
+theorem memberTransitionPresieve_mem {i : I} {V : SmallEtale B S hS (Yi i).1}
     {T : Sieve (memberPair B S hS Yi f hf i V)} {q : MemberSite B S hS Yi f hf}
     {k : q ⟶ memberPair B S hS Yi f hf i V} (hk : T.arrows k) :
     memberTransitionPresieve B S hS Yi f hf V T
@@ -187,7 +186,7 @@ small étale site of `X`, and
 `AlgebraicGeometry.Space.QuasiCoherentDescent.memberTransitionLift` reads it back as a morphism of
 charts of the member. -/
 theorem functorPullback_le_generate_memberTransitionPresieve {i : I}
-    (V : SmallEtale B S hS (Yi i).obj) (T : Sieve (memberPair B S hS Yi f hf i V)) :
+    (V : SmallEtale B S hS (Yi i).1) (T : Sieve (memberPair B S hS Yi f hf i V)) :
     (T.functorPushforward (memberFunctor B S hS Yi f hf)).functorPullback
         (smallEtalePostcomp B S hS (f i) (hf i)) ≤
       Sieve.generate (memberTransitionPresieve B S hS Yi f hf V T) := by
@@ -204,13 +203,13 @@ in the small étale site of the member by cover lifting along postcomposition,
 `AlgebraicGeometry.Space.SmallEtale.smallEtalePostcomp_cover_lift`; and that pullback is contained
 in the sieve generated by the induced charts. -/
 theorem memberTransitionPresieve_generate_mem_topology {i : I}
-    (V : SmallEtale B S hS (Yi i).obj) (T : Sieve (memberPair B S hS Yi f hf i V))
+    (V : SmallEtale B S hS (Yi i).1) (T : Sieve (memberPair B S hS Yi f hf i V))
     (hT : T.functorPushforward (memberFunctor B S hS Yi f hf) ∈
-      SmallEtale.topology B S hS X.obj
+      SmallEtale.topology B S hS X.1
         ((memberFunctor B S hS Yi f hf).obj (memberPair B S hS Yi f hf i V))) :
     Sieve.generate (memberTransitionPresieve B S hS Yi f hf V T) ∈
-      SmallEtale.topology B S hS (Yi i).obj V :=
-  (SmallEtale.topology B S hS (Yi i).obj).superset_covering
+      SmallEtale.topology B S hS (Yi i).1 V :=
+  (SmallEtale.topology B S hS (Yi i).1).superset_covering
     (functorPullback_le_generate_memberTransitionPresieve B S hS Yi f hf V T)
     (SmallEtale.smallEtalePostcomp_cover_lift B S hS (f i) (hf i) V
       (T.functorPushforward (memberFunctor B S hS Yi f hf)) hT)
@@ -219,19 +218,19 @@ theorem memberTransitionPresieve_generate_mem_topology {i : I}
 induced by the arrows of a sieve of the site of the charts of the members whose image covers the
 induced chart of `X`.**  This is the form in which the covering is used: a gluing obligation over
 such a sieve becomes a gluing obligation inside the member. -/
-theorem isSheafFor_memberTransitionPresieve {i : I} {V : SmallEtale B S hS (Yi i).obj}
-    {P : (SmallEtale B S hS (Yi i).obj)ᵒᵖ ⥤ Type w}
-    (hP : Presieve.IsSheaf (SmallEtale.topology B S hS (Yi i).obj) P)
+theorem isSheafFor_memberTransitionPresieve {i : I} {V : SmallEtale B S hS (Yi i).1}
+    {P : (SmallEtale B S hS (Yi i).1)ᵒᵖ ⥤ Type w}
+    (hP : Presieve.IsSheaf (SmallEtale.topology B S hS (Yi i).1) P)
     (T : Sieve (memberPair B S hS Yi f hf i V))
     (hT : T.functorPushforward (memberFunctor B S hS Yi f hf) ∈
-      SmallEtale.topology B S hS X.obj
+      SmallEtale.topology B S hS X.1
         ((memberFunctor B S hS Yi f hf).obj (memberPair B S hS Yi f hf i V))) :
     Presieve.IsSheafFor P (memberTransitionPresieve B S hS Yi f hf V T) :=
   hP.isSheafFor _ (memberTransitionPresieve_generate_mem_topology B S hS Yi f hf V T hT)
 
 section CoverDense
 
-variable [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.obj)]
+variable [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.1)]
 
 /-- **The charts of a member induced by the arrows of a covering sieve of the site of the charts of
 the members generate a covering sieve of the chart.**  This is
@@ -239,18 +238,18 @@ the members generate a covering sieve of the chart.**  This is
 its hypothesis read in the topology of the charts of the members itself, by
 `AlgebraicGeometry.Space.QuasiCoherentDescent.mem_memberTopology_iff`. -/
 theorem memberTransitionPresieve_generate_mem_memberTopology {i : I}
-    (V : SmallEtale B S hS (Yi i).obj) (T : Sieve (memberPair B S hS Yi f hf i V))
+    (V : SmallEtale B S hS (Yi i).1) (T : Sieve (memberPair B S hS Yi f hf i V))
     (hT : T ∈ memberTopology B S hS Yi f hf (memberPair B S hS Yi f hf i V)) :
     Sieve.generate (memberTransitionPresieve B S hS Yi f hf V T) ∈
-      SmallEtale.topology B S hS (Yi i).obj V :=
+      SmallEtale.topology B S hS (Yi i).1 V :=
   memberTransitionPresieve_generate_mem_topology B S hS Yi f hf V T
     (mem_memberTopology_iff B S hS Yi f hf |>.1 hT)
 
 /-- **A sheaf on the small étale site of a member glues uniquely over the charts of that member
 induced by the arrows of a covering sieve of the site of the charts of the members.** -/
 theorem isSheafFor_memberTransitionPresieve_of_mem_memberTopology {i : I}
-    {V : SmallEtale B S hS (Yi i).obj} {P : (SmallEtale B S hS (Yi i).obj)ᵒᵖ ⥤ Type w}
-    (hP : Presieve.IsSheaf (SmallEtale.topology B S hS (Yi i).obj) P)
+    {V : SmallEtale B S hS (Yi i).1} {P : (SmallEtale B S hS (Yi i).1)ᵒᵖ ⥤ Type w}
+    (hP : Presieve.IsSheaf (SmallEtale.topology B S hS (Yi i).1) P)
     (T : Sieve (memberPair B S hS Yi f hf i V))
     (hT : T ∈ memberTopology B S hS Yi f hf (memberPair B S hS Yi f hf i V)) :
     Presieve.IsSheafFor P (memberTransitionPresieve B S hS Yi f hf V T) :=

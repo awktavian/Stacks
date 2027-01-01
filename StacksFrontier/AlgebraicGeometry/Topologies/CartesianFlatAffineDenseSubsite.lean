@@ -101,8 +101,7 @@ private theorem sheafify_over_of_essentiallySmall {C : Type u₁} [Category.{v�
     (∀ V : C, HasWeakSheafify (J.over V) AddCommGrpCat.{u}) ∧
       ∀ V : C, (J.over V).WEqualsLocallyBijective AddCommGrpCat.{u} :=
   ⟨fun V => (GrothendieckTopology.hasSheafify_addCommGrpCat_of_essentiallySmall.{u}
-    (J.over V)).isRightAdjoint,
-        fun _ => GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall _⟩
+    (J.over V)).1, fun _ => GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall _⟩
 
 variable [∀ X : A.FullSubcategory, IsAffine ((A.ι ⋙ M).obj X)]
   {Q : MorphismProperty A.FullSubcategory} [Q.HasPullbacks] [Q.IsStableUnderBaseChange]

@@ -71,15 +71,13 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 scheme-theoretic intersection of their inverse images.**  No hypothesis on the morphism is
 needed: the scheme-theoretic intersection is the meet of the two subfunctors, and both the meet
 and the inverse image of subfunctors are formed objectwise. -/
-theorem preimage_schemeTheoreticIntersection (φ : U ⟶ X) (Y Z : ClosedSubspaces B S hS X.obj) :
-    (schemeTheoreticIntersection B S hS X.obj X.property Y Z).val.preimage φ.hom =
-      (schemeTheoreticIntersection B S hS U.obj U.property
-          ⟨Y.val.preimage φ.hom,
-              isClosedSubspace_preimage B S hS φ.hom Y.val X.property U.property Y.property⟩
-          ⟨Z.val.preimage φ.hom,
-            isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property
-                Z.property⟩).val := by
-  change (Y.val ⊓ Z.val).preimage φ.hom = Y.val.preimage φ.hom ⊓ Z.val.preimage φ.hom
+theorem preimage_schemeTheoreticIntersection (φ : U ⟶ X) (Y Z : ClosedSubspaces B S hS X.1) :
+    (schemeTheoreticIntersection B S hS X.1 X.2 Y Z).1.preimage φ.hom =
+      (schemeTheoreticIntersection B S hS U.1 U.2
+          ⟨Y.1.preimage φ.hom, isClosedSubspace_preimage B S hS φ.hom Y.1 X.2 U.2 Y.2⟩
+          ⟨Z.1.preimage φ.hom,
+            isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2⟩).1 := by
+  show (Y.1 ⊓ Z.1).preimage φ.hom = Y.1.preimage φ.hom ⊓ Z.1.preimage φ.hom
   rfl
 
 /-- **The defining ideal of the inverse image of a closed subspace at an étale chart is the
@@ -87,11 +85,10 @@ defining ideal of the subspace at the postcomposed chart.**  This is
 `AlgebraicGeometry.Space.definingIdealAt_preimage_eq_definingIdealAt_postcomp`, the clause of
 Stacks 04CO, read through `AlgebraicGeometry.Space.definingIdealSheaf_obj`. -/
 theorem definingIdealSheaf_preimage_obj (φ : U ⟶ X) (hφ : IsEtale B S hS φ.hom)
-    (W : ClosedSubspaces B S hS X.obj) (V : SmallEtale B S hS U.obj) :
+    (W : ClosedSubspaces B S hS X.1) (V : SmallEtale B S hS U.1) :
     (definingIdealSheaf B S hS U
-        ⟨W.val.preimage φ.hom,
-          isClosedSubspace_preimage B S hS φ.hom W.val X.property U.property
-              W.property⟩).obj (op V) =
+        ⟨W.1.preimage φ.hom,
+          isClosedSubspace_preimage B S hS φ.hom W.1 X.2 U.2 W.2⟩).obj (op V) =
       (definingIdealSheaf B S hS X W).obj (op ((smallEtalePostcomp B S hS φ hφ).obj V)) :=
   definingIdealAt_preimage_eq_definingIdealAt_postcomp B S hS φ hφ W V
 
@@ -104,18 +101,16 @@ the postcomposed chart `V ⟶ U ⟶ X`: on the left by
 union half of Stacks 0CYZ on `X`, on the right by that same chartwise equality applied to `Y` and
 to `Z` separately. -/
 theorem definingIdealSheaf_preimage_inf_eq (φ : U ⟶ X) (hφ : IsEtale B S hS φ.hom)
-    (Y Z : ClosedSubspaces B S hS X.obj) :
+    (Y Z : ClosedSubspaces B S hS X.1) :
     definingIdealSheaf B S hS U
-        ⟨(schemeTheoreticUnion B S hS X.obj X.property Y Z).val.preimage φ.hom,
+        ⟨(schemeTheoreticUnion B S hS X.1 X.2 Y Z).1.preimage φ.hom,
           isClosedSubspace_preimage B S hS φ.hom
-            (schemeTheoreticUnion B S hS X.obj X.property Y Z).val X.property U.property
-            (schemeTheoreticUnion B S hS X.obj X.property Y Z).property⟩ =
+            (schemeTheoreticUnion B S hS X.1 X.2 Y Z).1 X.2 U.2
+            (schemeTheoreticUnion B S hS X.1 X.2 Y Z).2⟩ =
       definingIdealSheaf B S hS U
-          ⟨Y.val.preimage φ.hom,
-              isClosedSubspace_preimage B S hS φ.hom Y.val X.property U.property Y.property⟩ ⊓
+          ⟨Y.1.preimage φ.hom, isClosedSubspace_preimage B S hS φ.hom Y.1 X.2 U.2 Y.2⟩ ⊓
         definingIdealSheaf B S hS U
-          ⟨Z.val.preimage φ.hom,
-              isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property⟩ := by
+          ⟨Z.1.preimage φ.hom, isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2⟩ := by
   refine SheafOfModules.Submodule.ext (PresheafOfModules.Submodule.ext fun W => ?_)
   obtain ⟨V⟩ := W
   change _ = _ ⊓ _
@@ -134,13 +129,12 @@ same defining ideal sheaf — on the right by the union half of Stacks 0CYZ on `
 subspace is determined by its defining ideal sheaf, which is the injectivity clause of
 Stacks 03MB. -/
 theorem preimage_schemeTheoreticUnion (φ : U ⟶ X) (hφ : IsEtale B S hS φ.hom)
-    (Y Z : ClosedSubspaces B S hS X.obj) :
-    (schemeTheoreticUnion B S hS X.obj X.property Y Z).val.preimage φ.hom =
-      (schemeTheoreticUnion B S hS U.obj U.property
-          ⟨Y.val.preimage φ.hom,
-              isClosedSubspace_preimage B S hS φ.hom Y.val X.property U.property Y.property⟩
-          ⟨Z.val.preimage φ.hom,
-            isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property⟩).val :=
+    (Y Z : ClosedSubspaces B S hS X.1) :
+    (schemeTheoreticUnion B S hS X.1 X.2 Y Z).1.preimage φ.hom =
+      (schemeTheoreticUnion B S hS U.1 U.2
+          ⟨Y.1.preimage φ.hom, isClosedSubspace_preimage B S hS φ.hom Y.1 X.2 U.2 Y.2⟩
+          ⟨Z.1.preimage φ.hom,
+            isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2⟩).1 :=
   congrArg Subtype.val (definingIdealSheaf_injective B S hS U
     ((definingIdealSheaf_preimage_inf_eq B S hS φ hφ Y Z).trans
       (definingIdealSheaf_schemeTheoreticUnion B S hS U _ _).symm))

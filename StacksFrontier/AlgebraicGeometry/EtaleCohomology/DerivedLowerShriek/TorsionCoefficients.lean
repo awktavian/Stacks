@@ -61,10 +61,6 @@ All names below are in the namespace `Stacks.EtaleCohomology`.
 * [Stacks Project, Tag 095U](https://stacks.math.columbia.edu/tag/095U)
 -/
 
-attribute [local instance high]
-  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
-  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -100,7 +96,7 @@ theorem isLE_rightDerived_obj_of_isZero_rightDerived (F : C ⥤ D) [F.Additive]
     fun A => (hn A).of_iso
       ((Stacks.Cohomology.HigherDirectImagePresheaf.derivedPlusToStandard F n).app A)
   exact ((((Functor.hasRightDerivedFunctor_of_isZero_rightDerived F F.rightDerivedFunctorPlus
-    F.rightDerivedFunctorPlusUnith F.rightAcyclic
+    F.rightDerivedFunctorPlusUnit F.rightAcyclic
     (Stacks.Cohomology.CompactExtensionByZero.rightAcyclic_iff_computesRightDerived F)
     (Stacks.Cohomology.CompactExtensionByZero.exists_mono_rightAcyclic F) n hn').2.2
       RF α).2 E).2.2.2 b hE)

@@ -285,7 +285,7 @@ public theorem baseRingToSections_restrict {U V : (Opens X)ᵒᵖ} (i : U ⟶ V)
 every affine open. -/
 public theorem baseRingToSections_mem_ideal_pow {k : ℕ} {a : A} (ha : a ∈ J ^ k)
     (V : X.affineOpens) :
-    AlgebraicGeometry.baseRingToSections A (Over.mk f) (op V.val) a ∈
+    AlgebraicGeometry.baseRingToSections A (Over.mk f) (op V.1) a ∈
       (baseIdealSheaf A J f).ideal V ^ k := by
   have hmem : ((Scheme.ΓSpecIso (.of A)).inv ≫ f.appTop).hom a ∈ baseIdeal A J f ^ k := by
     rw [baseIdeal, ← Ideal.map_pow]
@@ -394,7 +394,7 @@ public theorem isIso_cohomologyToLimit (A : Type u) [CommRing A] [IsNoetherianRi
   have hcompl : IsAdicComplete J
       ↥(((Stacks.Cohomology.AffineBase.moduleGlobalSections X).rightDerived p).obj F.obj) :=
     isAdicComplete_of_iInf_smul_eq_bot J
-      (Ideal.iInf_pow_smul_eq_bot_of_le_jacobson J (IsAdicComplete.le_jacobson J))
+      (Ideal.iInf_pow_smul_eq_bot_of_le_jacobson J (IsAdicComplete.le_jacobson_bot J))
   obtain ⟨c₁, hc₁⟩ := hker
   obtain ⟨c₂, hc₂⟩ := hstab
   rw [ConcreteCategory.isIso_iff_bijective]

@@ -49,6 +49,7 @@ namespace Stacks.LocalCohomology.UniformityIII
 attribute [local instance] modulesMonoidal modulesMonoidal' modulesEnoughInjectives
 attribute [local instance] sheafSectionsPreservesFiniteLimits secFPreservesFiniteLimits
 attribute [local instance] HasDerivedCategory.standard
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable {A : Type u} [CommRing A] (I : Ideal A)
 
@@ -68,28 +69,28 @@ theorem comp_twistDown_eq_zero_of_smul_eq_zero {c : ℕ} (q q' : ℤ) (hq : (c :
   let : Linear A (_root_.SheafOfModules.{u} (blowupScheme I).ringCatSheaf) :=
     Stacks.Blowup.blowUpModulesLinear I
   have hloc : ∀ (r : I) (W : (blowupScheme I).Opens),
-      W ≤ Proj.basicOpen (Stacks.Blowup.reesGrading I) (Stacks.Blowup.reesDegOne I r.property) →
+      W ≤ Proj.basicOpen (Stacks.Blowup.reesGrading I) (Stacks.Blowup.reesDegOne I r.2) →
       (ρ ≫ (twistedPullbackTwistDown I q q' hle).app N).val.app (op W) = 0 := by
     intro r W hW
     have hstep :
         (twistedPullbackTwistDown I q q' hle).app N ≫
             (twistedPullbackTwistScalar I c q' q hq
-                ⟨(Stacks.Blowup.reesDegOne I r.property : reesAlgebra I) ^ c,
-                  Stacks.Blowup.reesDegOnePow_mem_reesGrading I r.property c⟩).app N =
+                ⟨(Stacks.Blowup.reesDegOne I r.2 : reesAlgebra I) ^ c,
+                  Stacks.Blowup.reesDegOnePow_mem_reesGrading I r.2 c⟩).app N =
           ((r : A) ^ c) • 𝟙 ((twistedPullbackFunctor I q).obj N) :=
       (NatTrans.comp_app _ _ _).symm.trans
         ((NatTrans.congr_app
               (Stacks.Blowup.twistDownFactorMap_comp_twistScalarFactorMap_reesDegOnePow
-                I c q q' hq hle r.property)
+                I c q q' hq hle r.2)
               N).trans
           (twistScalarFactorMap_reesConst_app_eq_smul_id I q ((r : A) ^ c) N))
     refine val_app_eq_zero_of_comp_eq_zero _ _ _
-      (bijective_twistedPullbackTwistScalar_app I c q' q hq r.property N hW).1 ?_
+      (bijective_twistedPullbackTwistScalar_app I c q' q hq r.2 N hW).1 ?_
     rw [Category.assoc, hstep, Linear.comp_smul, Category.comp_id]
-    exact hzero r r.property
+    exact hzero r r.2
   refine _root_.SheafOfModules.hom_ext (TopCat.Sheaf.eq_hom_of_restrict
     (U := fun r : I => Proj.basicOpen (Stacks.Blowup.reesGrading I)
-      (Stacks.Blowup.reesDegOne I r.property))
+      (Stacks.Blowup.reesDegOne I r.2))
     (Stacks.Blowup.iSup_basicOpen_reesDegOne_eq_top I)
     ((twistedPullbackFunctor I q').obj N).isSheaf (fun _ _ _ => 0) (fun r V hV => ?_)
     (fun _ _ _ => rfl))
@@ -141,21 +142,23 @@ private theorem blowupHmodMap_map_comp_apply (i : ℕ) (q : ℤ) {X Y Z : Module
 
 section Lift
 
-variable {n c : ℕ} {M : ANCModule I n c} (P : TwoStepPresentation M)
-  {r : ℕ} (D : M.val →ₗ[A ⧸ I ^ n] (Fin r → A ⧸ I ^ n))
+variable [IsNoetherianRing A] {n c : ℕ} {M : ANCModule I n c} (P : TwoStepPresentation M)
+  {r : ℕ} (D : M.1 →ₗ[A ⧸ I ^ n] (Fin r → A ⧸ I ^ n))
   (hD : ∀ a ∈ Ideal.map (Ideal.Quotient.mk (I ^ n)) (I ^ c),
-    ∃ h : (Fin r → A ⧸ I ^ n) →ₗ[A ⧸ I ^ n] M.val, ∀ z, h (D z) = a • z)
+    ∃ h : (Fin r → A ⧸ I ^ n) →ₗ[A ⧸ I ^ n] M.1, ∀ z, h (D z) = a • z)
 
 /-- A map between standard free `A ⧸ Iⁿ`-modules, as a morphism of `A`-modules. -/
 abbrev resLin {r s : ℕ} (g : (Fin r → A ⧸ I ^ n) →ₗ[A ⧸ I ^ n] (Fin s → A ⧸ I ^ n)) :
     ModuleCat.of A (Fin r → A ⧸ I ^ n) ⟶ ModuleCat.of A (Fin s → A ⧸ I ^ n) :=
   ModuleCat.ofHom (g.restrictScalars A)
 
+omit [IsNoetherianRing A] in
 /-- `resLin` takes composition of `A ⧸ Iⁿ`-linear maps to composition of morphisms. -/
 theorem resLin_comp {r s t : ℕ} (g : (Fin r → A ⧸ I ^ n) →ₗ[A ⧸ I ^ n] (Fin s → A ⧸ I ^ n))
     (g' : (Fin s → A ⧸ I ^ n) →ₗ[A ⧸ I ^ n] (Fin t → A ⧸ I ^ n)) :
     resLin I g ≫ resLin I g' = resLin I (g' ∘ₗ g) := rfl
 
+omit [IsNoetherianRing A] in
 /-- `resLin I g` acts on a vector `v` as `g` does. -/
 theorem resLin_apply {r s : ℕ} (g : (Fin r → A ⧸ I ^ n) →ₗ[A ⧸ I ^ n] (Fin s → A ⧸ I ^ n))
     (v : Fin r → A ⧸ I ^ n) : (resLin I g).hom v = g v := rfl
@@ -261,11 +264,13 @@ def smulVecHom {r : ℕ} (v : Fin r → A ⧸ I ^ n) :
 the canonical map `(I^q/I^{q+n}) ⊗_A L → H⁰(X, 𝒪_X(q) ⊗ p^*L~)` is the image of a section of
 `𝒪_X(q) ⊗ p^*(R^{⊕r₀})~` under the surjection `R^{⊕r₀} → L`. -/
 theorem exists_presL_g_eq_twistedPullbackSecM (q₀ : ℕ) (h : IsBaseThreshold I q₀) (hcn : c ≤ n)
-    (q : ℕ) (t : powTensor I n q PN.imageANC.val) :
+    (q : ℕ) (t : powTensor I n q PN.imageANC.1) :
     ∃ x : blowupHmodTwistedPullback I (ModuleCat.of A (Fin PN.r₀ → A ⧸ I ^ n)) 0 (q : ℤ),
       blowupHmodMap I 0 ((twistedPullbackFunctor I (q : ℤ)).map PN.presL.resShortComplex.g) x =
         twistedPullbackSecM I q₀ h n c hcn PN.imageANC q t := by
-  induction t using TensorProduct.inductionOn with
+  induction t using TensorProduct.induction_on with
+  | zero => exact ⟨0, (map_zero (blowupHmodMap I 0 ((twistedPullbackFunctor I (q : ℤ)).map
+      PN.presL.resShortComplex.g)).hom).trans (map_zero _).symm⟩
   | tmul a l =>
     obtain ⟨v, hv⟩ := PN.transD.surjective_rangeRestrict l
     refine ⟨blowupHmodMap I 0 ((twistedPullbackFunctor I (q : ℤ)).map (smulVecHom I v))
@@ -273,9 +278,9 @@ theorem exists_presL_g_eq_twistedPullbackSecM (q₀ : ℕ) (h : IsBaseThreshold 
         ((blowupSituationOf I q₀ h).cdiv n q a)), ?_⟩
     rw [twistedPullbackSecM_tmul]
     have hcomp : smulVecHom I v ≫ PN.presL.resShortComplex.g =
-        resSmulHom I n PN.imageANC.val l := by
+        resSmulHom I n PN.imageANC.1 l := by
       refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
-      change PN.transD.rangeRestrict (x • v) = x • (l : PN.imageL)
+      show PN.transD.rangeRestrict (x • v) = x • (l : PN.imageL)
       rw [map_smul, hv]
       rfl
     rw [← hcomp]
@@ -291,7 +296,7 @@ end SecMLift
 
 section Cycles
 
-variable {S : ShortComplex (ModuleCat.{u} A)}
+variable [IsNoetherianRing A] {S : ShortComplex (ModuleCat.{u} A)}
 
 /-- `H⁰` of the inclusion `𝒢 ⊆ 𝒪_X(q) ⊗ p^*S₂~` commutes with twisting down. -/
 theorem blowupHmodMap_iCycles_blowupHGtr (i : ℕ) (q q' : ℤ) (hq : q' ≤ q)
@@ -365,7 +370,7 @@ private theorem exists_lift_transD_of_fiber_le_zero
     (shortExact_twistedPullbackKernelSequence I (t : ℤ)
       PN.presC.shortExact_resShortComplex) 0 s).1 (hF.elim _ _)
   obtain ⟨t', ht'⟩ := SW.surjective_secM PN.imageANC (show SW.d ≤ 1 by
-    change 0 ≤ 1; omega) (show SW.q₀ ≤ t by change q₀ ≤ t; omega) u
+    show 0 ≤ 1; omega) (show SW.q₀ ≤ t by change q₀ ≤ t; omega) u
   obtain ⟨x, hx⟩ := exists_presL_g_eq_twistedPullbackSecM I PN q₀ h hcn t t'
   refine ⟨x, ?_⟩
   rw [blowupHmodMap_transD_of_presL_g I PN _ x u (hx.trans ht'), blowupHtr_self,
@@ -419,7 +424,7 @@ theorem exists_lift_transD {t f : ℕ} (hft : f + d * c = t) (hq : q₀ + d * c 
       obtain rfl : d = 1 := by omega
       obtain rfl : f = t₁ := by omega
       obtain ⟨t', ht'⟩ := SW.surjective_secM PN.imageANC (show SW.d ≤ 1 by
-        change 1 ≤ 1; omega) (show SW.q₀ ≤ f by change q₀ ≤ f; omega) u
+        show 1 ≤ 1; omega) (show SW.q₀ ≤ f by change q₀ ≤ f; omega) u
       obtain ⟨x, hx⟩ := exists_presL_g_eq_twistedPullbackSecM I PN q₀ h hcn f t'
       exact ⟨x, (blowupHmodMap_transD_of_presL_g I PN _ x u (hx.trans ht')).trans hfu⟩
     · -- `d ≥ 2`: clause (5)
@@ -430,7 +435,7 @@ theorem exists_lift_transD {t f : ℕ} (hft : f + d * c = t) (hq : q₀ + d * c 
       have hmem := SW.range_Htr_le PN.imageANC (r := f) (q := (t₁ : ℤ)) hle₂ hk
         (show k + 1 = SW.d from rfl) (by rw [← hfk]; push_cast; ring)
         (show (SW.q₀ : ℤ) + k * c ≤ (t₁ : ℤ) by
-          change (q₀ : ℤ) + k * c ≤ (t₁ : ℤ)
+          show (q₀ : ℤ) + k * c ≤ (t₁ : ℤ)
           rw [add_mul, one_mul] at hq
           omega) ⟨u, rfl⟩
       obtain ⟨t', ht'⟩ := hmem
@@ -440,7 +445,7 @@ theorem exists_lift_transD {t f : ℕ} (hft : f + d * c = t) (hq : q₀ + d * c 
       have hnat := ConcreteCategory.congr_hom
         (blowupHtr_naturality I PN.presC.resShortComplex.f 0 (t₁ : ℤ) (f : ℤ) hle₂) u
       refine hnat.symm.trans ?_
-      change blowupHtr I PN.presC.resShortComplex.X₂ 0 (t₁ : ℤ) (f : ℤ) hle₂
+      show blowupHtr I PN.presC.resShortComplex.X₂ 0 (t₁ : ℤ) (f : ℤ) hle₂
         (blowupHmodMap I 0 ((twistedPullbackFunctor I (t₁ : ℤ)).map PN.presC.resShortComplex.f) u)
         = _
       rw [hfu]
@@ -459,7 +464,7 @@ theorem resLin_finTranspose_comp_evalVec {s r : ℕ}
     (E : (Fin s → A ⧸ I ^ n) →ₗ[A ⧸ I ^ n] (Fin r → A ⧸ I ^ n)) (w : Fin s → A ⧸ I ^ n) :
     resLin I (finTranspose E) ≫ evalVec I s w = evalVec I r (E w) := by
   refine ModuleCat.hom_ext (LinearMap.ext fun v => ?_)
-  change ∑ j, finTranspose E v j * w j = ∑ k, v k * E w k
+  show ∑ j, finTranspose E v j * w j = ∑ k, v k * E w k
   have hEw : E w = ∑ j, w j • E (Pi.single j 1) := by
     conv_lhs => rw [pi_eq_sum_univ w, map_sum]
     refine Finset.sum_congr rfl fun j _ => ?_
@@ -528,13 +533,13 @@ the vanishing of a global obstruction, carried out for every `d`: the local step
 theorem exists_extension_of_split {d : ℕ}
     (hfib : ∀ s, topologicalKrullDim ((Stacks.Blowup.toSpec I).fiber s) ≤ (d : WithBot ℕ∞))
     (q₀ : ℕ) (h : IsBaseThreshold I q₀) (hcn : c ≤ n) {M : ANCModule I n c} {r : ℕ}
-    (D : M.val →ₗ[A ⧸ I ^ n] (Fin r → A ⧸ I ^ n))
+    (D : M.1 →ₗ[A ⧸ I ^ n] (Fin r → A ⧸ I ^ n))
     (hD : ∀ a ∈ Ideal.map (Ideal.Quotient.mk (I ^ n)) (I ^ c),
-      ∃ h : (Fin r → A ⧸ I ^ n) →ₗ[A ⧸ I ^ n] M.val, ∀ z, h (D z) = a • z)
-    (φ : resModule I n M.val →ₗ[A] powQuot I n n) {f : ℕ} (hf : f + (d + 1) * c = n)
+      ∃ h : (Fin r → A ⧸ I ^ n) →ₗ[A ⧸ I ^ n] M.1, ∀ z, h (D z) = a • z)
+    (φ : resModule I n M.1 →ₗ[A] powQuot I n n) {f : ℕ} (hf : f + (d + 1) * c = n)
     (hq : q₀ ≤ f) :
     ∃ Λ : (Fin r → A ⧸ I ^ n) →ₗ[A] powQuot I f n,
-      ∀ z : M.val, Λ (D z) = powQuotLe I (Nat.le.intro hf) (φ z) := by
+      ∀ z : M.1, Λ (D z) = powQuotLe I (Nat.le.intro hf) (φ z) := by
   classical
   obtain ⟨P⟩ := nonempty_twoStepPresentation M
   set PN := P.cokernelPres D hD
@@ -553,7 +558,7 @@ theorem exists_extension_of_split {d : ℕ}
   have hx' : blowupHmodMap I 0 ((twistedPullbackFunctor I (f : ℤ)).map (resLin I PN.transD)) x =
       blowupHtr I (ModuleCat.of A (Fin P.r₀ → A ⧸ I ^ n)) 0 (n : ℤ) (f : ℤ) hnf y := by
     rw [hx]
-    change blowupHtr I (ModuleCat.of A (Fin P.r₀ → A ⧸ I ^ n)) 0 (t : ℤ) (f : ℤ) htf
+    show blowupHtr I (ModuleCat.of A (Fin P.r₀ → A ⧸ I ^ n)) 0 (t : ℤ) (f : ℤ) htf
       (blowupHmodMap I 0
         (PN.presC.resShortComplex.map (twistedPullbackFunctor I (t : ℤ))).iCycles s) = _
     rw [hs]
@@ -562,7 +567,7 @@ theorem exists_extension_of_split {d : ℕ}
         htf hnt hnf) y
   refine ⟨readout I q₀ h hq x, fun z => ?_⟩
   obtain ⟨w, rfl⟩ := P.surjective_π z
-  change cdivInv I q₀ h n hq (blowupHmodTwistedPullbackQuotientEquiv I n 0 f
+  show cdivInv I q₀ h n hq (blowupHmodTwistedPullbackQuotientEquiv I n 0 f
     (blowupHmodMap I 0 ((twistedPullbackFunctor I (f : ℤ)).map (evalVec I r ((D ∘ₗ P.π) w))) x))
       = _
   have he : evalVec I r ((D ∘ₗ P.π) w) = resLin I PN.transD ≫ evalVec I P.r₀ w :=

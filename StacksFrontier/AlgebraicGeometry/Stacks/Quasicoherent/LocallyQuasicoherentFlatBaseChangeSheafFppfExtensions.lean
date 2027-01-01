@@ -230,17 +230,17 @@ theorem isFlatOver_pi_overFamily {x : 𝒳} (F : PreZeroHypercover.{u} x)
   have hw : (∏ᶜ fun j ↦ Over.mk ((overFamily F).f (k j))).hom.left =
       (∏ᶜ fun j ↦ Over.mk ((overFamily F).f (k j))).left.hom := by
     simpa using Over.w (∏ᶜ fun j ↦ Over.mk ((overFamily F).f (k j))).hom
-  change Flat (B.inclusion.map (p.map (∏ᶜ fun j ↦ Over.mk ((overFamily F).f (k j))).left.hom).left)
+  show Flat (B.inclusion.map (p.map (∏ᶜ fun j ↦ Over.mk ((overFamily F).f (k j))).left.hom).left)
   rw [← hw]
   exact hprod.1
 
 /-- The presheaf `AlgebraicGeometry.Stack.overPostSectionsPresheaf` on the big fppf site of the
 scheme below `x` is the presheaf of Stacks 03DS restricted along the inclusion into all schemes. -/
-theorem overPostSectionsPresheaf_eq (x : 𝒳) (𝓕 : (p.obj x).left.obj.Modules)
+theorem overPostSectionsPresheaf_eq (x : 𝒳) (𝓕 : (p.obj x).left.1.Modules)
     (h𝓕 : 𝓕.IsQuasicoherent) :
     overPostSectionsPresheaf B S hS p x 𝓕 h𝓕 =
       (Over.post (X := (p ⋙ Over.forget (B.obj hS)).obj x) B.inclusion).op ⋙
-        quasiCoherentPresheafFunctor (p.obj x).left.obj 𝓕 :=
+        quasiCoherentPresheafFunctor (p.obj x).left.1 𝓕 :=
   rfl
 
 variable (ℱ : SheafOfModules.{u}
@@ -282,10 +282,10 @@ theorem isZero_cechCohomology_one_of_locallyQuasicoherentFlatBaseChangeSheaf {x 
   have : PreservesFiniteLimits B.inclusion :=
     preservesFiniteLimits_of_preservesTerminal_and_pullbacks B.inclusion
   have e₃ := cechCohomologyIsoOfFunctor w (overFamily F)
-    (v.op ⋙ quasiCoherentPresheafFunctor (p.obj x).left.obj d.val)
+    (v.op ⋙ quasiCoherentPresheafFunctor (p.obj x).left.1 d.val)
     (fun n i ↦ isIso_cechProductMapOfFunctor _ _ n i) 1
   have e₄ := cechCohomologyIsoOfFunctor v ((overFamily F).map w)
-    (quasiCoherentPresheafFunctor (p.obj x).left.obj d.val)
+    (quasiCoherentPresheafFunctor (p.obj x).left.1 d.val)
     (fun n i ↦ isIso_cechProductMapOfFunctor _ _ n i) 1
   have : IsAffine (v.obj (w.obj (Over.mk (𝟙 x)))).left := hx
   have hstd : IsStandardCovering .fppf
@@ -398,10 +398,10 @@ theorem epi_fppfToEtaleSheafOfModules_map_g_of_shortExact
   refine ⟨((PresheafOfModules.toPresheaf _).obj T.X₂.val).map l.op t, ?_⟩
   have hnat := NatTrans.naturality_apply ((PresheafOfModules.toPresheaf _).map T.g.val) l.op t
   refine hnat.trans ?_
-  change ((PresheafOfModules.toPresheaf _).obj T.X₃.val).map l.op
+  show ((PresheafOfModules.toPresheaf _).obj T.X₃.val).map l.op
     (((PresheafOfModules.toPresheaf _).map T.g.val).app (op Y.obj) t) = _
   rw [ht]
-  change (((PresheafOfModules.toPresheaf _).obj T.X₃.val).map m.op ≫
+  show (((PresheafOfModules.toPresheaf _).obj T.X₃.val).map m.op ≫
       ((PresheafOfModules.toPresheaf _).obj T.X₃.val).map l.op) s =
     ((PresheafOfModules.toPresheaf _).obj T.X₃.val).map f.op s
   rw [← Functor.map_comp, ← op_comp, hfac]

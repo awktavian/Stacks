@@ -112,14 +112,11 @@ Grothendieck abelian in the ambient universe is
 `Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck`. -/
 theorem hasProductsOfShape_derivedCategory_sheafOfModules
     {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} (O : Sheaf J RingCat.{r})
-    [haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v r w} J;
-      haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v r w} J;
-      HasDerivedCategory.{w'} (SheafOfModules.{max u v r w} O)] :
-    haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v r w} J
-    haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v r w} J
+    [HasDerivedCategory.{w'} (SheafOfModules.{max u v r w} O)] :
     HasProductsOfShape ℕ (DerivedCategory (SheafOfModules.{max u v r w} O)) := by
-  have := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v r w} J
-  have := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v r w} J
+  have := Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{u, v, max r w} (J := J)
+  have :=
+    Stacks.Cohomology.SiteModules.site_wEqualsLocallyBijective_addCommGrp.{u, v, max r w} (J := J)
   have := Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck.{u, v, r, w} O
   exact hasProductsOfShape_derivedCategory_of_exists_quasiIso_isKInjective
     (exists_quasiIso_isKInjective_sheafOfModules O)

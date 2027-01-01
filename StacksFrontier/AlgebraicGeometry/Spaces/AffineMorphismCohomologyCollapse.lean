@@ -96,14 +96,12 @@ reduced to its chart base changes — for an arbitrary module.
 * [Stacks Project, Lemma 21.14.5 (Tag 0733)](https://stacks.math.columbia.edu/tag/0733)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open Stacks.Cohomology.SiteModules
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 noncomputable section
 
@@ -144,11 +142,9 @@ def cohomologyCollapseIsoOfChartwise (f : X ⟶ Y)
     have := hasInjectiveResolutions_modules B S hS X.1 X.2
     have := enoughInjectives_modules B S hS Y.1 Y.2
     (((modulePushforward B S hS f ⋙ globalSectionsFunctor.{u + 1, u, u, u}
-          ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS Y.1 Y.2).O))).rightDerived i).obj F ≅
+          ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))).rightDerived i).obj F ≅
       ((globalSectionsFunctor.{u + 1, u, u, u}
-          ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS Y.1 Y.2).O))).rightDerived i).obj
+          ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))).rightDerived i).obj
         ((modulePushforward B S hS f).obj F)) :=
   have := hasInjectiveResolutions_modules B S hS X.1 X.2
   have := enoughInjectives_modules B S hS Y.1 Y.2
@@ -180,11 +176,9 @@ def cohomologyCollapseIsoOfIsAffineHom (f : X ⟶ Y) (hf : IsAffineHom B S hS f.
     have := hasInjectiveResolutions_modules B S hS X.1 X.2
     have := enoughInjectives_modules B S hS Y.1 Y.2
     (((modulePushforward B S hS f ⋙ globalSectionsFunctor.{u + 1, u, u, u}
-          ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS Y.obj Y.property).O))).rightDerived i).obj F ≅
+          ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))).rightDerived i).obj F ≅
       ((globalSectionsFunctor.{u + 1, u, u, u}
-          ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS Y.obj Y.property).O))).rightDerived i).obj
+          ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))).rightDerived i).obj
         ((modulePushforward B S hS f).obj F)) :=
   cohomologyCollapseIsoOfChartwise B S hS f (relativelyRepresentable_of_isAffineHom B S hS f hf)
     F h03DW h072Z i

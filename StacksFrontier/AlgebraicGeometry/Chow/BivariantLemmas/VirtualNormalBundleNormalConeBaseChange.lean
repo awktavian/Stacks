@@ -63,31 +63,31 @@ affine open `U` of `S` carries the identification `A(U) ≅ Γ(Spec_S(A), π⁻�
 to the identification `A(U) ≅ Γ(Spec A(U), ⊤)`. -/
 theorem ι_appLE_pushforwardAlgebraIso_inv {S : Scheme.{u}} (A : Stacks.RelativeSpec.AlgebraSheaf S)
     [Stacks.RelativeSpec.AlgebraSheaf.IsQuasicoherent A] (U : S.affineOpens)
-    (x : A.right.obj.obj (op U.val)) :
+    (x : A.right.obj.obj (op U.1)) :
     ((colimit.ι (relativeSpecGluingData A).functor U).appLE
-        ((relativeSpecGluingData A).toBase ⁻¹ᵁ U.val) ⊤
+        ((relativeSpecGluingData A).toBase ⁻¹ᵁ U.1) ⊤
         (le_ι_preimage (relativeSpecGluingData A) U)).hom
-        ((pushforwardAlgebraIso A).inv.right.hom.app (op U.val) x) =
-      (Scheme.ΓSpecIso (A.right.obj.obj (op U.val))).inv.hom x := by
-  have h := congrArg (fun φ => φ.hom ((pushforwardAlgebraIso A).inv.right.hom.app (op U.val) x))
+        ((pushforwardAlgebraIso A).inv.right.hom.app (op U.1) x) =
+      (Scheme.ΓSpecIso (A.right.obj.obj (op U.1))).inv.hom x := by
+  have h := congrArg (fun φ => φ.hom ((pushforwardAlgebraIso A).inv.right.hom.app (op U.1) x))
     (pushforwardSheafIso_hom_app A U)
-  have h' : ((pushforwardAlgebraIso A).hom.right.hom.app (op U.val)).hom
-      ((pushforwardAlgebraIso A).inv.right.hom.app (op U.val) x) = x :=
-    congrArg (fun φ : A ⟶ A => (φ.right.hom.app (op U.val)).hom x)
+  have h' : ((pushforwardAlgebraIso A).hom.right.hom.app (op U.1)).hom
+      ((pushforwardAlgebraIso A).inv.right.hom.app (op U.1) x) = x :=
+    congrArg (fun φ : A ⟶ A => (φ.right.hom.app (op U.1)).hom x)
       (pushforwardAlgebraIso A).inv_hom_id
-  change ((pushforwardAlgebraIso A).hom.right.hom.app (op U.val)).hom _ =
+  change ((pushforwardAlgebraIso A).hom.right.hom.app (op U.1)).hom _ =
     ((sectionsIso A U).hom).hom _ at h
   rw [h'] at h
-  have h2 : (sectionsIso A U).hom.hom ((pushforwardAlgebraIso A).inv.right.hom.app (op U.val) x) =
-      (Scheme.ΓSpecIso (A.right.obj.obj (op U.val))).hom.hom
+  have h2 : (sectionsIso A U).hom.hom ((pushforwardAlgebraIso A).inv.right.hom.app (op U.1) x) =
+      (Scheme.ΓSpecIso (A.right.obj.obj (op U.1))).hom.hom
         (((colimit.ι (relativeSpecGluingData A).functor U).appLE
-          ((relativeSpecGluingData A).toBase ⁻¹ᵁ U.val) ⊤
+          ((relativeSpecGluingData A).toBase ⁻¹ᵁ U.1) ⊤
           (le_ι_preimage (relativeSpecGluingData A) U)).hom
-          ((pushforwardAlgebraIso A).inv.right.hom.app (op U.val) x)) := rfl
+          ((pushforwardAlgebraIso A).inv.right.hom.app (op U.1) x)) := rfl
   rw [h2] at h
-  refine Eq.trans ?_ (congrArg (Scheme.ΓSpecIso (A.right.obj.obj (op U.val))).inv.hom h).symm
+  refine Eq.trans ?_ (congrArg (Scheme.ΓSpecIso (A.right.obj.obj (op U.1))).inv.hom h).symm
   exact (congrArg (fun φ => CommRingCat.Hom.hom φ _)
-    (Iso.hom_inv_id (Scheme.ΓSpecIso (A.right.obj.obj (op U.val))))).symm
+    (Iso.hom_inv_id (Scheme.ΓSpecIso (A.right.obj.obj (op U.1))))).symm
 
 end Stacks.AffineAlgebraEquivalence
 
@@ -145,7 +145,7 @@ theorem conormalDegreeOneIncl_app (i : Z ⟶ X) [IsImmersion i] (W : Z.Opensᵒ�
     (x : (Stacks.Conormal.conormalSheafDegreeOne i).val.obj W) :
     (conormalDegreeOneIncl i).val.app W x =
       (Stacks.Conormal.conormalAlgebra i).algebra.ungradedIncl (1 : ℤ) x := by
-  change ((SheafOfModules.GradedAlgebra.ungradedSheafMap
+  show ((SheafOfModules.GradedAlgebra.ungradedSheafMap
       (Stacks.Conormal.conormalSymmetricHom i)).hom.app W).hom
       ((Scheme.Modules.symmetricAlgebra Z _).ungradedIncl 1
         ((Scheme.Modules.symmetricAlgebraGen Z _).val.app W x)) = _
@@ -208,15 +208,15 @@ variable {Z' X' : Scheme.{u}} (i' : Z' ⟶ X') [IsClosedImmersion i']
 /-- The chart of `C_{Z'}X'` over an affine open `U'` lands in the part of `C_{Z'}X'` over `U'`. -/
 theorem top_le_normalConeChart_preimage (U' : X'.affineOpens) :
     (⊤ : (normalConeChartSource i' U').Opens) ≤
-      normalConeChart i' U' ⁻¹ᵁ (normalConeToX i' ⁻¹ᵁ U'.val) := by
+      normalConeChart i' U' ⁻¹ᵁ (normalConeToX i' ⁻¹ᵁ U'.1) := by
   intro x _
-  change (normalConeChart i' U' ≫ normalConeToX i') x ∈ U'.val
+  show (normalConeChart i' U' ≫ normalConeToX i') x ∈ U'.1
   rw [← (isPullback_normalConeChart i' U').w]
-  exact (normalConeChartProj i' U' x).property
+  exact (normalConeChartProj i' U' x).2
 
 /-- The part of `C_{Z'}X'` over an affine open `U'` is the range of its chart. -/
 theorem opensRange_normalConeChart (U' : X'.affineOpens) :
-    (normalConeChart i' U').opensRange = normalConeToX i' ⁻¹ᵁ U'.val := by
+    (normalConeChart i' U').opensRange = normalConeToX i' ⁻¹ᵁ U'.1 := by
   rw [AlgebraicGeometry.Proj.opensRange_eq_preimage_of_isPullback
       (isPullback_normalConeChart i' U'),
     Scheme.Opens.opensRange_ι]
@@ -225,49 +225,48 @@ theorem opensRange_normalConeChart (U' : X'.affineOpens) :
 over an open `O` lying over an open `T ⊆ X'` agree if they agree on the chart of `C_{Z'}X'` over
 every affine open `U' ⊆ T`. -/
 theorem normalCone_sections_ext {O : (Stacks.Conormal.normalCone i').Opens} (T : X'.Opens)
-    (hle : ∀ U' : X'.affineOpens, U'.val ≤ T → normalConeToX i' ⁻¹ᵁ U'.val ≤ O)
+    (hle : ∀ U' : X'.affineOpens, U'.1 ≤ T → normalConeToX i' ⁻¹ᵁ U'.1 ≤ O)
     (hcov : O ≤ normalConeToX i' ⁻¹ᵁ T) {a b : Γ(Stacks.Conormal.normalCone i', O)}
-    (h : ∀ (U' : X'.affineOpens) (hU' : U'.val ≤ T),
+    (h : ∀ (U' : X'.affineOpens) (hU' : U'.1 ≤ T),
       ((normalConeChart i' U').appLE O ⊤ ((top_le_normalConeChart_preimage i' U').trans
         ((normalConeChart i' U').preimage_mono (hle U' hU')))).hom a =
       ((normalConeChart i' U').appLE O ⊤ ((top_le_normalConeChart_preimage i' U').trans
         ((normalConeChart i' U').preimage_mono (hle U' hU')))).hom b) : a = b := by
   refine TopCat.Sheaf.eq_of_locally_eq' (Stacks.Conormal.normalCone i').sheaf
-    (fun j : {U' : X'.affineOpens // U'.val ≤ T} => normalConeToX i' ⁻¹ᵁ j.val.val) O
-    (fun j => homOfLE (hle j.val j.property)) ?_ a b (fun j => ?_)
+    (fun j : {U' : X'.affineOpens // U'.1 ≤ T} => normalConeToX i' ⁻¹ᵁ j.1.1) O
+    (fun j => homOfLE (hle j.1 j.2)) ?_ a b (fun j => ?_)
   · intro x hx
     obtain ⟨_, ⟨U', hU', rfl⟩, hxU', hU'T⟩ := X'.isBasis_affineOpens.exists_subset_of_mem_open
-      (hcov hx) T.is_open'
+      (hcov hx) T.2
     exact (TopologicalSpace.Opens.mem_iSup).2 ⟨⟨⟨U', hU'⟩, hU'T⟩, hxU'⟩
-  · have hinj : Function.Injective ((normalConeChart i' j.val).appLE
-        (normalConeToX i' ⁻¹ᵁ j.val.val) ⊤ (top_le_normalConeChart_preimage i' j.val)).hom := by
-      have e := (normalConeChart i' j.val).appIso_hom' ⊤
-      have hW : (normalConeChart i' j.val) ''ᵁ ⊤ = normalConeToX i' ⁻¹ᵁ j.val.val := by
+  · have hinj : Function.Injective ((normalConeChart i' j.1).appLE
+        (normalConeToX i' ⁻¹ᵁ j.1.1) ⊤ (top_le_normalConeChart_preimage i' j.1)).hom := by
+      have e := (normalConeChart i' j.1).appIso_hom' ⊤
+      have hW : (normalConeChart i' j.1) ''ᵁ ⊤ = normalConeToX i' ⁻¹ᵁ j.1.1 := by
         rw [Scheme.Hom.image_top_eq_opensRange, opensRange_normalConeChart]
       have key : ∀ (W : (Stacks.Conormal.normalCone i').Opens)
-          (hW : (normalConeChart i' j.val) ''ᵁ ⊤ = W)
-          (hle : ⊤ ≤ normalConeChart i' j.val ⁻¹ᵁ W),
-          Function.Injective ((normalConeChart i' j.val).appLE W ⊤ hle).hom := by
+          (hW : (normalConeChart i' j.1) ''ᵁ ⊤ = W)
+          (hle : ⊤ ≤ normalConeChart i' j.1 ⁻¹ᵁ W),
+          Function.Injective ((normalConeChart i' j.1).appLE W ⊤ hle).hom := by
         rintro W rfl hle
         rw [← e]
         exact ((ConcreteCategory.isIso_iff_bijective _).mp inferInstance).1
       exact key _ hW _
     apply hinj
     have hm : ∀ x : Γ(Stacks.Conormal.normalCone i', O),
-        ((normalConeChart i' j.val).appLE (normalConeToX i' ⁻¹ᵁ j.val.val) ⊤
-          (top_le_normalConeChart_preimage i' j.val)).hom
-          (((Stacks.Conormal.normalCone i').presheaf.map
-              (homOfLE (hle j.val j.property)).op).hom x) =
-        ((normalConeChart i' j.val).appLE O ⊤ ((top_le_normalConeChart_preimage i' j.val).trans
-          ((normalConeChart i' j.val).preimage_mono (hle j.val j.property)))).hom x := fun x => by
+        ((normalConeChart i' j.1).appLE (normalConeToX i' ⁻¹ᵁ j.1.1) ⊤
+          (top_le_normalConeChart_preimage i' j.1)).hom
+          (((Stacks.Conormal.normalCone i').presheaf.map (homOfLE (hle j.1 j.2)).op).hom x) =
+        ((normalConeChart i' j.1).appLE O ⊤ ((top_le_normalConeChart_preimage i' j.1).trans
+          ((normalConeChart i' j.1).preimage_mono (hle j.1 j.2)))).hom x := fun x => by
       rw [← CommRingCat.comp_apply, Scheme.Hom.map_appLE]
-    exact (hm a).trans ((h j.val j.property).trans (hm b).symm)
+    exact (hm a).trans ((h j.1 j.2).trans (hm b).symm)
 
 /-- **Sections of the conormal algebra on a chart of the normal cone.** A section of the
 conormal algebra over an open `T ⊇ Z' ∩ U'`, viewed on `C_{Z'}X'` over `T`, pulled back to the
 chart of `C_{Z'}X'` over `U'`, is its restriction to `Z' ∩ U'`. -/
 theorem normalConeChart_appLE_pushforwardAlgebraIso_inv (U' : X'.affineOpens) (T : Z'.Opens)
-    (hT : (subschemeAffineOpen i' U').val ≤ T)
+    (hT : (subschemeAffineOpen i' U').1 ≤ T)
     (y : (Stacks.Conormal.conormalAlgebraSheaf i').right.obj.obj (op T))
     (h₁ : ⊤ ≤ normalConeChart i' U' ⁻¹ᵁ
       ((relativeSpecGluingData (Stacks.Conormal.conormalAlgebraSheaf i')).toBase ⁻¹ᵁ T)) :
@@ -303,25 +302,25 @@ end Separation
 ideal of the chart. -/
 private theorem exists_chartIdeal_affineModel {Z X : Scheme.{u}} (i : Z ⟶ X)
     [IsClosedImmersion i] (U : X.affineOpens) :
-    ∃ e : pullback i U.val.ι ≅ Spec (.of (Γ(X, U) ⧸ Stacks.Conormal.chartIdeal i U)),
-      pullback.snd i U.val.ι ≫ U.property.isoSpec.hom =
+    ∃ e : pullback i U.1.ι ≅ Spec (.of (Γ(X, U) ⧸ Stacks.Conormal.chartIdeal i U)),
+      pullback.snd i U.1.ι ≫ U.2.isoSpec.hom =
         e.hom ≫ Spec.map (CommRingCat.ofHom
           (Ideal.Quotient.mk (Stacks.Conormal.chartIdeal i U))) := by
-  obtain ⟨I, e, he⟩ := Stacks.Conormal.exists_affineModel i U.val U.property
+  obtain ⟨I, e, he⟩ := Stacks.Conormal.exists_affineModel i U.1 U.2
   obtain rfl : Stacks.Conormal.chartIdeal i U = I := by
     rw [Stacks.Conormal.chartIdeal, Scheme.Hom.app_eq_appLE]
-    exact Stacks.Conormal.ker_appLE_eq_of_affineModel i U.val U.property I e he
+    exact Stacks.Conormal.ker_appLE_eq_of_affineModel i U.1 U.2 I e he
   exact ⟨e, he⟩
 
 section Charts
 
 variable {Z X Z' X' : Scheme.{u}} (i : Z ⟶ X) [IsClosedImmersion i] (i' : Z' ⟶ X')
   [IsClosedImmersion i'] (g : Z' ⟶ Z) (f : X' ⟶ X) (hcomm : i' ≫ f = g ≫ i)
-  {U : X.affineOpens} {U' : X'.affineOpens} (hUU' : U'.val ≤ f ⁻¹ᵁ U.val)
+  {U : X.affineOpens} {U' : X'.affineOpens} (hUU' : U'.1 ≤ f ⁻¹ᵁ U.1)
 
 include hcomm in
 /-- The comparison `φ : Γ(X, U) ⟶ Γ(X', U')` maps the ideal of `Z ∩ U` into that of `Z' ∩ U'`. -/
-theorem affineBaseChangeMap_mem_chartIdeal {a : Γ(X, U.val)}
+theorem affineBaseChangeMap_mem_chartIdeal {a : Γ(X, U.1)}
     (ha : a ∈ Stacks.Conormal.chartIdeal i U) :
     affineBaseChangeMap f hUU' a ∈ Stacks.Conormal.chartIdeal i' U' := by
   have h := map_ideal_ker_le f hUU' i i' g hcomm
@@ -339,7 +338,7 @@ theorem conormalSectionsBaseChange_exceptionalChartSectionsIso
         ((conormalEquivInfinityChartFibre (i'.ker.ideal U')).toRingHom
           ((AssociatedGraded.gradedRingMapOfRingHom (affineBaseChangeMap f hUU')
             (map_ideal_ker_le f hUU' i i' g hcomm)) z)) := by
-  change (exceptionalChartSectionsIso i' U').hom.hom (infinityChartFibreMap
+  show (exceptionalChartSectionsIso i' U').hom.hom (infinityChartFibreMap
     (affineBaseChangeMap f hUU') (map_ideal_ker_le f hUU' i i' g hcomm)
     ((exceptionalChartSectionsIso i U).inv.hom ((exceptionalChartSectionsIso i U).hom.hom
       ((conormalEquivInfinityChartFibre (i.ker.ideal U)).toRingHom z)))) = _
@@ -349,7 +348,7 @@ theorem conormalSectionsBaseChange_exceptionalChartSectionsIso
 
 /-- **The comparison of the conormal algebras on degree-one classes**: the degree-one class of
 `a ∈ I` goes to the degree-one class of `φ(a) ∈ I'`. -/
-theorem conormalSectionsBaseChange_ungradedIncl_localMap (a : Γ(X, U.val))
+theorem conormalSectionsBaseChange_ungradedIncl_localMap (a : Γ(X, U.1))
     (ha : a ∈ Stacks.Conormal.chartIdeal i U ^ 1) :
     (conormalSectionsBaseChange f i i' g hcomm hUU').hom
         ((Stacks.Conormal.conormalAlgebra i).algebra.ungradedIncl (1 : ℕ)
@@ -370,7 +369,7 @@ theorem conormalSectionsBaseChange_ungradedIncl_localMap (a : Γ(X, U.val))
       rw [pow_one] at ha ⊢
       exact affineBaseChangeMap_mem_chartIdeal i i' g f hcomm hUU' ha)
   let z : AssociatedGraded.gradedRing (i.ker.ideal U) :=
-    DirectSum.of (fun k => AssociatedGraded.piece (M := Γ(X, U.val)) (i.ker.ideal U) k) 1
+    DirectSum.of (fun k => AssociatedGraded.piece (M := Γ(X, U.1)) (i.ker.ideal U) k) 1
       (AssociatedGraded.mk (i.ker.ideal U) 1 ⟨a, by simpa using ha'⟩)
   have e1 := exceptionalChartSectionsEquiv_conormalEquiv i U z
   have e2 := exceptionalChartSectionsEquiv_conormalEquiv i' U'
@@ -388,63 +387,62 @@ theorem conormalSectionsBaseChange_ungradedIncl_localMap (a : Γ(X, U.val))
 comparison map `g^*𝒞_{Z/X} ⟶ 𝒞_{Z'/X'}` of Stacks 0473, transposed along `g^* ⊣ g_*` and
 restricted to `Z' ∩ U'`. -/
 theorem conormalSectionsBaseChange_conormalDegreeOneHom
-    (c : (Stacks.Conormal.conormalSheaf i).val.obj (op (i ⁻¹ᵁ U.val))) :
+    (c : (Stacks.Conormal.conormalSheaf i).val.obj (op (i ⁻¹ᵁ U.1))) :
     (conormalSectionsBaseChange f i i' g hcomm hUU').hom
-        ((conormalDegreeOneIncl i).val.app (op (i ⁻¹ᵁ U.val))
-          ((Stacks.Conormal.conormalDegreeOneHom i).val.app (op (i ⁻¹ᵁ U.val)) c)) =
-      (conormalDegreeOneIncl i').val.app (op (i' ⁻¹ᵁ U'.val))
-        ((Stacks.Conormal.conormalDegreeOneHom i').val.app (op (i' ⁻¹ᵁ U'.val))
+        ((conormalDegreeOneIncl i).val.app (op (i ⁻¹ᵁ U.1))
+          ((Stacks.Conormal.conormalDegreeOneHom i).val.app (op (i ⁻¹ᵁ U.1)) c)) =
+      (conormalDegreeOneIncl i').val.app (op (i' ⁻¹ᵁ U'.1))
+        ((Stacks.Conormal.conormalDegreeOneHom i').val.app (op (i' ⁻¹ᵁ U'.1))
           ((Stacks.Conormal.conormalSheaf i').val.map
-            (homOfLE (Stacks.Immersion.preimage_le_preimage_of_square hcomm U'.val U.val hUU')).op
+            (homOfLE (Stacks.Immersion.preimage_le_preimage_of_square hcomm U'.1 U.1 hUU')).op
             (((modulePullbackPushforwardAdjunction g.toLRSHom.toShHom).homEquiv _ _
               (Stacks.Immersion.immersionConormalSheafMap i' i g f
-                (Stacks.Immersion.toShHom_square hcomm))).val.app (op (i ⁻¹ᵁ U.val)) c))) := by
+                (Stacks.Immersion.toShHom_square hcomm))).val.app (op (i ⁻¹ᵁ U.1)) c))) := by
   obtain ⟨eW, heW⟩ := exists_chartIdeal_affineModel i U
   obtain ⟨eZ, heZ⟩ := exists_chartIdeal_affineModel i' U'
   obtain ⟨a, ha⟩ := Ideal.toCotangent_surjective (Stacks.Conormal.chartIdeal i U)
-    ((Stacks.Conormal.affineConormalIsoCotangent i U.val U.property _ eW heW).hom.hom c)
-  obtain rfl : c = (Stacks.Conormal.affineConormalIsoCotangent i U.val U.property _ eW heW).inv.hom
+    ((Stacks.Conormal.affineConormalIsoCotangent i U.1 U.2 _ eW heW).hom.hom c)
+  obtain rfl : c = (Stacks.Conormal.affineConormalIsoCotangent i U.1 U.2 _ eW heW).inv.hom
       ((Stacks.Conormal.chartIdeal i U).toCotangent a) := by
     rw [ha]
     exact (congrArg (fun k => k.hom c)
-      (Stacks.Conormal.affineConormalIsoCotangent i U.val U.property _ eW heW).hom_inv_id).symm
-  have hb := affineBaseChangeMap_mem_chartIdeal i i' g f hcomm hUU' a.property
+      (Stacks.Conormal.affineConormalIsoCotangent i U.1 U.2 _ eW heW).hom_inv_id).symm
+  have hb := affineBaseChangeMap_mem_chartIdeal i i' g f hcomm hUU' a.2
   have hInd := Stacks.Immersion.isInducedConormalSheafMap_immersionConormalSheafMap i' i g f hcomm
-    U'.val U'.property U.val U.property hUU' (Stacks.Conormal.chartIdeal i'
-        U') (Stacks.Conormal.chartIdeal i U)
+    U'.1 U'.2 U.1 U.2 hUU' (Stacks.Conormal.chartIdeal i' U') (Stacks.Conormal.chartIdeal i U)
     eZ heZ eW heW a ⟨_, hb⟩ rfl
-  refine Eq.trans ?_ (congrArg (fun y => (conormalDegreeOneIncl i').val.app (op (i' ⁻¹ᵁ U'.val))
-    ((Stacks.Conormal.conormalDegreeOneHom i').val.app (op (i' ⁻¹ᵁ U'.val)) y)) hInd).symm
-  refine Eq.trans ?_ (congrArg (fun y => (conormalDegreeOneIncl i').val.app (op (i' ⁻¹ᵁ U'.val)) y)
+  refine Eq.trans ?_ (congrArg (fun y => (conormalDegreeOneIncl i').val.app (op (i' ⁻¹ᵁ U'.1))
+    ((Stacks.Conormal.conormalDegreeOneHom i').val.app (op (i' ⁻¹ᵁ U'.1)) y)) hInd).symm
+  refine Eq.trans ?_ (congrArg (fun y => (conormalDegreeOneIncl i').val.app (op (i' ⁻¹ᵁ U'.1)) y)
     (Stacks.Conormal.conormalDegreeOneHom_localMap i' U' inferInstance eZ heZ ⟨_, hb⟩)).symm
   refine Eq.trans ?_ (conormalDegreeOneIncl_app i' _ _).symm
   refine (congrArg (fun y => (conormalSectionsBaseChange f i i' g hcomm hUU').hom
-    ((conormalDegreeOneIncl i).val.app (op (i ⁻¹ᵁ U.val)) y))
+    ((conormalDegreeOneIncl i).val.app (op (i ⁻¹ᵁ U.1)) y))
     (Stacks.Conormal.conormalDegreeOneHom_localMap i U inferInstance eW heW a)).trans ?_
   refine (congrArg (fun y => (conormalSectionsBaseChange f i i' g hcomm hUU').hom y)
     (conormalDegreeOneIncl_app i _ _)).trans ?_
-  exact conormalSectionsBaseChange_ungradedIncl_localMap i i' g f hcomm hUU' a.val _
+  exact conormalSectionsBaseChange_ungradedIncl_localMap i i' g f hcomm hUU' a.1 _
 
 /-- `Stacks.Chow.conormalSectionsBaseChange_conormalDegreeOneHom`, with the restriction to
 `Z' ∩ U'` taken in the conormal algebra. -/
 theorem conormalSectionsBaseChange_conormalDegreeOneHom'
-    (c : (Stacks.Conormal.conormalSheaf i).val.obj (op (i ⁻¹ᵁ U.val))) :
+    (c : (Stacks.Conormal.conormalSheaf i).val.obj (op (i ⁻¹ᵁ U.1))) :
     (conormalSectionsBaseChange f i i' g hcomm hUU').hom
-        ((conormalDegreeOneIncl i).val.app (op (i ⁻¹ᵁ U.val))
-          ((Stacks.Conormal.conormalDegreeOneHom i).val.app (op (i ⁻¹ᵁ U.val)) c)) =
+        ((conormalDegreeOneIncl i).val.app (op (i ⁻¹ᵁ U.1))
+          ((Stacks.Conormal.conormalDegreeOneHom i).val.app (op (i ⁻¹ᵁ U.1)) c)) =
       ((Stacks.Conormal.conormalAlgebraSheaf i').right.obj.map
-        (homOfLE (Stacks.Immersion.preimage_le_preimage_of_square hcomm U'.val U.val hUU')).op).hom
-        ((conormalDegreeOneIncl i').val.app (op (g ⁻¹ᵁ (i ⁻¹ᵁ U.val)))
-          ((Stacks.Conormal.conormalDegreeOneHom i').val.app (op (g ⁻¹ᵁ (i ⁻¹ᵁ U.val)))
+        (homOfLE (Stacks.Immersion.preimage_le_preimage_of_square hcomm U'.1 U.1 hUU')).op).hom
+        ((conormalDegreeOneIncl i').val.app (op (g ⁻¹ᵁ (i ⁻¹ᵁ U.1)))
+          ((Stacks.Conormal.conormalDegreeOneHom i').val.app (op (g ⁻¹ᵁ (i ⁻¹ᵁ U.1)))
             (((modulePullbackPushforwardAdjunction g.toLRSHom.toShHom).homEquiv _ _
               (Stacks.Immersion.immersionConormalSheafMap i' i g f
-                (Stacks.Immersion.toShHom_square hcomm))).val.app (op (i ⁻¹ᵁ U.val)) c))) := by
+                (Stacks.Immersion.toShHom_square hcomm))).val.app (op (i ⁻¹ᵁ U.1)) c))) := by
   refine (conormalSectionsBaseChange_conormalDegreeOneHom i i' g f hcomm hUU' c).trans ?_
   have h1 := PresheafOfModules.naturality_apply (Stacks.Conormal.conormalDegreeOneHom i').val
-    (homOfLE (Stacks.Immersion.preimage_le_preimage_of_square hcomm U'.val U.val hUU')).op
+    (homOfLE (Stacks.Immersion.preimage_le_preimage_of_square hcomm U'.1 U.1 hUU')).op
   have h2 := PresheafOfModules.naturality_apply (conormalDegreeOneIncl i').val
-    (homOfLE (Stacks.Immersion.preimage_le_preimage_of_square hcomm U'.val U.val hUU')).op
-  exact (congrArg (fun y => (conormalDegreeOneIncl i').val.app (op (i' ⁻¹ᵁ U'.val)) y)
+    (homOfLE (Stacks.Immersion.preimage_le_preimage_of_square hcomm U'.1 U.1 hUU')).op
+  exact (congrArg (fun y => (conormalDegreeOneIncl i').val.app (op (i' ⁻¹ᵁ U'.1)) y)
     (h1 _)).trans (h2 _)
 
 variable {S : Scheme.{u}} (sX : X ⟶ S) (hker : i'.ker = i.ker.comap f)
@@ -453,7 +451,7 @@ variable {S : Scheme.{u}} (sX : X ⟶ S) (hker : i'.ker = i.ker.comap f)
 theorem Spec_map_appLE_top_ΓSpecIso_inv_apply {R R' : CommRingCat.{u}} (φ : R ⟶ R') (x : R) :
     ((Spec.map φ).appLE ⊤ ⊤ le_top).hom ((Scheme.ΓSpecIso R).inv.hom x) =
       (Scheme.ΓSpecIso R').inv.hom (φ.hom x) := by
-  change ((Spec.map φ).appLE ⊤ (Spec.map φ ⁻¹ᵁ ⊤) le_rfl).hom _ = _
+  show ((Spec.map φ).appLE ⊤ (Spec.map φ ⁻¹ᵁ ⊤) le_rfl).hom _ = _
   rw [Scheme.Hom.appLE_eq_app]
   exact (congrArg (fun ψ => CommRingCat.Hom.hom ψ x) (Scheme.ΓSpecIso_inv_naturality φ)).symm
 
@@ -462,15 +460,15 @@ conormal algebra over `Z ∩ U`, viewed on `C_ZX` over `U`, pulled back along th
 `C_{Z'}X' ⟶ C_ZX` and then to the chart of `C_{Z'}X'` over `U'`, is the image of the section
 under the comparison of the conormal algebras. -/
 theorem normalConeChart_appLE_normalConeBaseChangeMap_appLE
-    (x : (Stacks.Conormal.conormalAlgebraSheaf i).right.obj.obj (op (i ⁻¹ᵁ U.val)))
+    (x : (Stacks.Conormal.conormalAlgebraSheaf i).right.obj.obj (op (i ⁻¹ᵁ U.1)))
     (O : (Stacks.Conormal.normalCone i').Opens) (h₁ : ⊤ ≤ normalConeChart i' U' ⁻¹ᵁ O)
     (h₂ : O ≤ normalConeBaseChangeMap f sX i i' hker ⁻¹ᵁ
       ((relativeSpecGluingData (Stacks.Conormal.conormalAlgebraSheaf i)).toBase ⁻¹ᵁ
-        (subschemeAffineOpen i U).val)) :
+        (subschemeAffineOpen i U).1)) :
     ((normalConeChart i' U').appLE O ⊤ h₁).hom
         ((normalConeBaseChangeMap f sX i i' hker).appLE _ O h₂ |>.hom
           ((pushforwardAlgebraIso (Stacks.Conormal.conormalAlgebraSheaf i)).inv.right.hom.app
-            (op (i ⁻¹ᵁ U.val)) x)) =
+            (op (i ⁻¹ᵁ U.1)) x)) =
       (Scheme.ΓSpecIso _).inv.hom ((conormalSectionsBaseChange f i i' g hcomm hUU').hom x) := by
   have hcomp : ∀ y, ((normalConeChart i' U').appLE O ⊤ h₁).hom
       (((normalConeBaseChangeMap f sX i i' hker).appLE _ O h₂).hom y) =
@@ -483,9 +481,9 @@ theorem normalConeChart_appLE_normalConeBaseChangeMap_appLE
   have key : ∀ (m : normalConeChartSource i' U' ⟶ Stacks.Conormal.normalCone i)
       (hm : m = Spec.map (conormalSectionsBaseChange f i i' g hcomm hUU') ≫ normalConeChart i U)
       (e : ⊤ ≤ m ⁻¹ᵁ ((relativeSpecGluingData (Stacks.Conormal.conormalAlgebraSheaf i)).toBase ⁻¹ᵁ
-        (subschemeAffineOpen i U).val)),
+        (subschemeAffineOpen i U).1)),
       (m.appLE _ ⊤ e).hom ((pushforwardAlgebraIso
-          (Stacks.Conormal.conormalAlgebraSheaf i)).inv.right.hom.app (op (i ⁻¹ᵁ U.val)) x) =
+          (Stacks.Conormal.conormalAlgebraSheaf i)).inv.right.hom.app (op (i ⁻¹ᵁ U.1)) x) =
         (Scheme.ΓSpecIso _).inv.hom ((conormalSectionsBaseChange f i i' g hcomm hUU').hom x) := by
     rintro m rfl e
     have h1 : (Spec.map (conormalSectionsBaseChange f i i' g hcomm hUU') ≫
@@ -569,41 +567,41 @@ theorem vectorBundleClassifyingMap_normalConeBaseChangeOver_eq_of
 `Stacks.Chow.conormalDegreeOneIncl_comp_pushforwardAlgebraMap_normalConeBaseChangeOver`: the two
 sides agree on the chart of `C_{Z'}X'` over an affine open `U' ⊆ f⁻¹U`. -/
 theorem normalConeChart_appLE_pushforwardAlgebraMap_normalConeBaseChangeOver
-    (U : X.affineOpens) (U' : X'.affineOpens) (hU' : U'.val ≤ f ⁻¹ᵁ U.val)
-    (c : (Stacks.Conormal.conormalSheaf i).val.obj (op (i ⁻¹ᵁ U.val)))
+    (U : X.affineOpens) (U' : X'.affineOpens) (hU' : U'.1 ≤ f ⁻¹ᵁ U.1)
+    (c : (Stacks.Conormal.conormalSheaf i).val.obj (op (i ⁻¹ᵁ U.1)))
     (h₁ : ⊤ ≤ normalConeChart i' U' ⁻¹ᵁ
-      ((Stacks.Conormal.normalConeToBase i' ≫ g) ⁻¹ᵁ (i ⁻¹ᵁ U.val))) :
+      ((Stacks.Conormal.normalConeToBase i' ≫ g) ⁻¹ᵁ (i ⁻¹ᵁ U.1))) :
     ((normalConeChart i' U').appLE _ ⊤ h₁).hom
         (((pushforwardAlgebraIso (Stacks.Conormal.conormalAlgebraSheaf i)).inv.right.hom.app
-            (op (i ⁻¹ᵁ U.val)) ≫
+            (op (i ⁻¹ᵁ U.1)) ≫
           (pushforwardAlgebraMap (normalConeBaseChangeOver sX i i' g f sq)).right.hom.app
-            (op (i ⁻¹ᵁ U.val))).hom
-          ((conormalDegreeOneIncl i).val.app (op (i ⁻¹ᵁ U.val))
-            ((Stacks.Conormal.conormalDegreeOneHom i).val.app (op (i ⁻¹ᵁ U.val)) c))) =
+            (op (i ⁻¹ᵁ U.1))).hom
+          ((conormalDegreeOneIncl i).val.app (op (i ⁻¹ᵁ U.1))
+            ((Stacks.Conormal.conormalDegreeOneHom i).val.app (op (i ⁻¹ᵁ U.1)) c))) =
       ((normalConeChart i' U').appLE _ ⊤ h₁).hom
         ((pushforwardAlgebraIso (Stacks.Conormal.conormalAlgebraSheaf i')).inv.right.hom.app
-          (op (g ⁻¹ᵁ (i ⁻¹ᵁ U.val)))
-          ((conormalDegreeOneIncl i').val.app (op (g ⁻¹ᵁ (i ⁻¹ᵁ U.val)))
-            ((Stacks.Conormal.conormalDegreeOneHom i').val.app (op (g ⁻¹ᵁ (i ⁻¹ᵁ U.val)))
+          (op (g ⁻¹ᵁ (i ⁻¹ᵁ U.1)))
+          ((conormalDegreeOneIncl i').val.app (op (g ⁻¹ᵁ (i ⁻¹ᵁ U.1)))
+            ((Stacks.Conormal.conormalDegreeOneHom i').val.app (op (g ⁻¹ᵁ (i ⁻¹ᵁ U.1)))
               (((modulePullbackPushforwardAdjunction g.toLRSHom.toShHom).homEquiv _ _
                 (Stacks.Immersion.immersionConormalSheafMap i' i g f
-                  (Stacks.Immersion.toShHom_square sq.w))).val.app (op (i ⁻¹ᵁ U.val)) c)))) := by
-  have hTle : (subschemeAffineOpen i' U').val ≤ g ⁻¹ᵁ (i ⁻¹ᵁ U.val) :=
-    Stacks.Immersion.preimage_le_preimage_of_square sq.w U'.val U.val hU'
-  have hA := pushforwardAlgebraMap_app (normalConeBaseChangeOver sX i i' g f sq) (i ⁻¹ᵁ U.val)
+                  (Stacks.Immersion.toShHom_square sq.w))).val.app (op (i ⁻¹ᵁ U.1)) c)))) := by
+  have hTle : (subschemeAffineOpen i' U').1 ≤ g ⁻¹ᵁ (i ⁻¹ᵁ U.1) :=
+    Stacks.Immersion.preimage_le_preimage_of_square sq.w U'.1 U.1 hU'
+  have hA := pushforwardAlgebraMap_app (normalConeBaseChangeOver sX i i' g f sq) (i ⁻¹ᵁ U.1)
     (preimage_le_preimage_preimage _ _)
   have hL := normalConeChart_appLE_normalConeBaseChangeMap_appLE i i' g f sq.w hU' sX
     (ker_eq_comap_of_isPullback f sq)
-    ((conormalDegreeOneIncl i).val.app (op (i ⁻¹ᵁ U.val))
-      ((Stacks.Conormal.conormalDegreeOneHom i).val.app (op (i ⁻¹ᵁ U.val)) c))
-    ((Stacks.Conormal.normalConeToBase i' ≫ g) ⁻¹ᵁ (i ⁻¹ᵁ U.val)) h₁
+    ((conormalDegreeOneIncl i).val.app (op (i ⁻¹ᵁ U.1))
+      ((Stacks.Conormal.conormalDegreeOneHom i).val.app (op (i ⁻¹ᵁ U.1)) c))
+    ((Stacks.Conormal.normalConeToBase i' ≫ g) ⁻¹ᵁ (i ⁻¹ᵁ U.1)) h₁
     (preimage_le_preimage_preimage (normalConeBaseChangeOver sX i i' g f sq) _)
-  have hR := normalConeChart_appLE_pushforwardAlgebraIso_inv i' U' (g ⁻¹ᵁ (i ⁻¹ᵁ U.val)) hTle
-    ((conormalDegreeOneIncl i').val.app (op (g ⁻¹ᵁ (i ⁻¹ᵁ U.val)))
-      ((Stacks.Conormal.conormalDegreeOneHom i').val.app (op (g ⁻¹ᵁ (i ⁻¹ᵁ U.val)))
+  have hR := normalConeChart_appLE_pushforwardAlgebraIso_inv i' U' (g ⁻¹ᵁ (i ⁻¹ᵁ U.1)) hTle
+    ((conormalDegreeOneIncl i').val.app (op (g ⁻¹ᵁ (i ⁻¹ᵁ U.1)))
+      ((Stacks.Conormal.conormalDegreeOneHom i').val.app (op (g ⁻¹ᵁ (i ⁻¹ᵁ U.1)))
         (((modulePullbackPushforwardAdjunction g.toLRSHom.toShHom).homEquiv _ _
           (Stacks.Immersion.immersionConormalSheafMap i' i g f
-            (Stacks.Immersion.toShHom_square sq.w))).val.app (op (i ⁻¹ᵁ U.val)) c))) h₁
+            (Stacks.Immersion.toShHom_square sq.w))).val.app (op (i ⁻¹ᵁ U.1)) c))) h₁
   have hC := conormalSectionsBaseChange_conormalDegreeOneHom' i i' g f sq.w hU' c
   refine Eq.trans ?_ ((hL.trans (congrArg (Scheme.ΓSpecIso _).inv.hom hC)).trans hR.symm)
   exact congrArg ((normalConeChart i' U').appLE _ ⊤ h₁).hom
@@ -612,16 +610,16 @@ theorem normalConeChart_appLE_pushforwardAlgebraMap_normalConeBaseChangeOver
 /-- `Stacks.Chow.normalConeChart_appLE_pushforwardAlgebraMap_normalConeBaseChangeOver`, with the
 two sides written as morphisms of modules. -/
 theorem normalConeChart_appLE_pushforwardAlgebraMap_normalConeBaseChangeOver'
-    (U : X.affineOpens) (U' : X'.affineOpens) (hU' : U'.val ≤ f ⁻¹ᵁ U.val)
-    (c : (Stacks.Conormal.conormalSheaf i).val.obj (op (i ⁻¹ᵁ U.val)))
+    (U : X.affineOpens) (U' : X'.affineOpens) (hU' : U'.1 ≤ f ⁻¹ᵁ U.1)
+    (c : (Stacks.Conormal.conormalSheaf i).val.obj (op (i ⁻¹ᵁ U.1)))
     (h₁ : ⊤ ≤ normalConeChart i' U' ⁻¹ᵁ
-      ((Stacks.Conormal.normalConeToBase i' ≫ g) ⁻¹ᵁ (i ⁻¹ᵁ U.val))) :
+      ((Stacks.Conormal.normalConeToBase i' ≫ g) ⁻¹ᵁ (i ⁻¹ᵁ U.1))) :
     ((normalConeChart i' U').appLE _ ⊤ h₁).hom
         (((Stacks.Conormal.conormalDegreeOneHom i ≫ conormalDegreeOneIncl i ≫
           underlyingModuleMap (pushforwardAlgebraIso (Stacks.Conormal.conormalAlgebraSheaf i)).inv ≫
           underlyingModuleMap
             (pushforwardAlgebraMap (normalConeBaseChangeOver sX i i' g f sq))).val.app
-            (op (i ⁻¹ᵁ U.val))).hom c) =
+            (op (i ⁻¹ᵁ U.1))).hom c) =
       ((normalConeChart i' U').appLE _ ⊤ h₁).hom
         ((((modulePullbackPushforwardAdjunction g.toLRSHom.toShHom).homEquiv _ _
           (Stacks.Immersion.immersionConormalSheafMap i' i g f
@@ -629,35 +627,34 @@ theorem normalConeChart_appLE_pushforwardAlgebraMap_normalConeBaseChangeOver'
         (pushforward g).map (Stacks.Conormal.conormalDegreeOneHom i' ≫ conormalDegreeOneIncl i' ≫
             underlyingModuleMap
               (pushforwardAlgebraIso (Stacks.Conormal.conormalAlgebraSheaf i')).inv)).val.app
-              (op (i ⁻¹ᵁ U.val))).hom c) :=
+              (op (i ⁻¹ᵁ U.1))).hom c) :=
   normalConeChart_appLE_pushforwardAlgebraMap_normalConeBaseChangeOver sX i i' g f sq U U' hU' c h₁
 
 /-- `Stacks.Chow.conormalDegreeOneIncl_comp_pushforwardAlgebraMap_normalConeBaseChangeOver` on the
 sections over `Z ∩ U`, `U ⊆ X` an affine open. -/
 theorem conormalDegreeOneIncl_comp_pushforwardAlgebraMap_normalConeBaseChangeOver_app
-    (U : X.affineOpens) (c : (Stacks.Conormal.conormalSheaf i).val.obj (op (i ⁻¹ᵁ U.val))) :
+    (U : X.affineOpens) (c : (Stacks.Conormal.conormalSheaf i).val.obj (op (i ⁻¹ᵁ U.1))) :
     ((Stacks.Conormal.conormalDegreeOneHom i ≫ conormalDegreeOneIncl i ≫
           underlyingModuleMap (pushforwardAlgebraIso (Stacks.Conormal.conormalAlgebraSheaf i)).inv ≫
           underlyingModuleMap
             (pushforwardAlgebraMap (normalConeBaseChangeOver sX i i' g f sq))).val.app
-            (op (i ⁻¹ᵁ U.val))).hom c =
+            (op (i ⁻¹ᵁ U.1))).hom c =
       (((modulePullbackPushforwardAdjunction g.toLRSHom.toShHom).homEquiv _ _
           (Stacks.Immersion.immersionConormalSheafMap i' i g f
             (Stacks.Immersion.toShHom_square sq.w)) ≫
         (pushforward g).map (Stacks.Conormal.conormalDegreeOneHom i' ≫ conormalDegreeOneIncl i' ≫
             underlyingModuleMap
               (pushforwardAlgebraIso (Stacks.Conormal.conormalAlgebraSheaf i')).inv)).val.app
-              (op (i ⁻¹ᵁ U.val))).hom c := by
-  have hOle : ∀ U' : X'.affineOpens, U'.val ≤ f ⁻¹ᵁ U.val →
-      normalConeToX i' ⁻¹ᵁ U'.val ≤ (Stacks.Conormal.normalConeToBase i' ≫
-          g) ⁻¹ᵁ (i ⁻¹ᵁ U.val) := by
+              (op (i ⁻¹ᵁ U.1))).hom c := by
+  have hOle : ∀ U' : X'.affineOpens, U'.1 ≤ f ⁻¹ᵁ U.1 →
+      normalConeToX i' ⁻¹ᵁ U'.1 ≤ (Stacks.Conormal.normalConeToBase i' ≫ g) ⁻¹ᵁ (i ⁻¹ᵁ U.1) := by
     intro U' hU' x hx
-    change (Stacks.Conormal.normalConeToBase i' ≫ g ≫ i) x ∈ U.val
+    show (Stacks.Conormal.normalConeToBase i' ≫ g ≫ i) x ∈ U.1
     rw [← sq.w]
     exact hU' hx
-  refine normalCone_sections_ext i' (f ⁻¹ᵁ U.val) hOle ?_ ?_
+  refine normalCone_sections_ext i' (f ⁻¹ᵁ U.1) hOle ?_ ?_
   · intro x hx
-    change (Stacks.Conormal.normalConeToBase i' ≫ i' ≫ f) x ∈ U.val
+    show (Stacks.Conormal.normalConeToBase i' ≫ i' ≫ f) x ∈ U.1
     rw [sq.w]
     exact hx
   · intro U' hU'
@@ -678,12 +675,12 @@ theorem conormalDegreeOneIncl_comp_pushforwardAlgebraMap_normalConeBaseChangeOve
         (pushforward g).map (Stacks.Conormal.conormalDegreeOneHom i' ≫ conormalDegreeOneIncl i' ≫
             underlyingModuleMap
               (pushforwardAlgebraIso (Stacks.Conormal.conormalAlgebraSheaf i')).inv) := by
-  have hB : TopologicalSpace.Opens.IsBasis (Set.range fun U : X.affineOpens => i ⁻¹ᵁ U.val) := by
+  have hB : TopologicalSpace.Opens.IsBasis (Set.range fun U : X.affineOpens => i ⁻¹ᵁ U.1) := by
     rw [TopologicalSpace.Opens.isBasis_iff_nbhd]
     intro O z hz
     obtain ⟨_, ⟨V, rfl⟩, hzV, hVO⟩ :=
       TopologicalSpace.Opens.isBasis_iff_nbhd.mp (Stacks.Conormal.conormalChart_isBasis i) hz
-    exact ⟨_, ⟨V.val, rfl⟩, hzV, hVO⟩
+    exact ⟨_, ⟨V.1, rfl⟩, hzV, hVO⟩
   refine sheafOfModules_hom_ext_of_isBasis _ _ hB fun U c => ?_
   have h :=
     conormalDegreeOneIncl_comp_pushforwardAlgebraMap_normalConeBaseChangeOver_app sX i i' g f sq U c

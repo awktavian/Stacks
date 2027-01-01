@@ -170,7 +170,7 @@ theorem flatPullbackSubvarietyProductTotal_eq_of_bound (K : Type u) [Field K] {X
         (Stacks.Intersection.FlatPullback.schemeDeltaDimension_torSheaf_flatPullback_le
           K sX sY hX hY f hbase e he (structureSheafAt v) (structureSheafAt w)
           (isCoherent_structureSheafAt v) (isCoherent_structureSheafAt w) n h) :=
-  dite_eq_left h
+  dif_pos h
 
 /-- At a pair of points some `Tor` sheaf of which has too big a support downstairs, the
 pulled-back summand is the zero cycle. -/
@@ -182,7 +182,7 @@ theorem flatPullbackSubvarietyProductTotal_eq_zero (K : Type u) [Field K] {X Y :
     (h : haveI : IsLocallyNoetherian Y := LocallyOfFiniteType.isLocallyNoetherian sY
       ¬ TorSupportBound (fieldChowSituation K) sY hY n v w) :
     flatPullbackSubvarietyProductTotal K sX sY hX hY f hbase e he n v w = 0 :=
-  dite_eq_right h
+  dif_neg h
 
 /-- For cycles `α` and `β` on `Y` which intersect properly, with `dim Y = m` and the dimensions
 of the closures of a component of `α` and a component of `β` summing to `m + n`, the pulled-back
@@ -240,7 +240,7 @@ theorem flatPullback_torFormulaCycleIntersectionProduct (K : Type u) [Field K] {
         (relativeDimension_of_flat_of_isVariety K sX sY f hbase e he) n
         ⟨torFormulaCycleIntersectionProduct (fieldChowSituation K) sY hY n α β,
           torFormulaCycleIntersectionProduct_mem_cyclesOfDimension (fieldChowSituation K) sY hY
-            n α β⟩).val =
+            n α β⟩).1 =
       ∑ᶠ q : Y × Y, (α q.1 * β q.2) •
         flatPullbackSubvarietyProductTotal K sX sY hX hY f hbase e he n q.1 q.2 := by
   have : LocallyOfFiniteType f := locallyOfFiniteType_of_isVariety_comp K sX sY f hbase
@@ -252,7 +252,7 @@ theorem flatPullback_torFormulaCycleIntersectionProduct (K : Type u) [Field K] {
   have key : ∀ q : Y × Y,
       (flatPullback (fieldChowSituation K) sX sY f hbase e
           (relativeDimension_of_flat_of_isVariety K sX sY f hbase e he) n
-          (torFormulaCycleProductSummandGroup (fieldChowSituation K) sY hY n α β q)).val =
+          (torFormulaCycleProductSummandGroup (fieldChowSituation K) sY hY n α β q)).1 =
         (α q.1 * β q.2) •
           flatPullbackSubvarietyProductTotal K sX sY hX hY f hbase e he n q.1 q.2 := by
     intro q
@@ -284,11 +284,11 @@ theorem flatPullback_torFormulaCycleIntersectionProduct (K : Type u) [Field K] {
     exact hfin.subset (Function.support_comp_subset (map_zero _) _)
   have hval : ((∑ᶠ q : Y × Y, flatPullback (fieldChowSituation K) sX sY f hbase e
           (relativeDimension_of_flat_of_isVariety K sX sY f hbase e he) n
-          (torFormulaCycleProductSummandGroup (fieldChowSituation K) sY hY n α β q)).val :
+          (torFormulaCycleProductSummandGroup (fieldChowSituation K) sY hY n α β q)).1 :
         AlgebraicCycle X ℤ) =
       ∑ᶠ q : Y × Y, (flatPullback (fieldChowSituation K) sX sY f hbase e
         (relativeDimension_of_flat_of_isVariety K sX sY f hbase e he) n
-        (torFormulaCycleProductSummandGroup (fieldChowSituation K) sY hY n α β q)).val :=
+        (torFormulaCycleProductSummandGroup (fieldChowSituation K) sY hY n α β q)).1 :=
     AddMonoidHom.map_finsum
       (cyclesOfDimension (fieldChowSituation K) sX (n + (e : ℤ))).subtype hfin'
   rw [torFormulaCycleIntersectionProduct_eq_finsum (fieldChowSituation K) sY hY n α β,

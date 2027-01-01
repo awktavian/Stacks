@@ -108,9 +108,8 @@ residue-field map, landing in the summand at the image point. -/
 public noncomputable def genericPointResidueSpectrumMap {X Y : Scheme.{u}} (f : X ⟶ Y)
     (hf : ∀ x ∈ genericPoints X, f x ∈ genericPoints Y) :
     genericPointResidueSpectrum X ⟶ genericPointResidueSpectrum Y :=
-  Sigma.desc fun η ↦ Spec.map (f.residueFieldMap η.val) ≫
-    Sigma.ι (fun ξ : genericPoints Y ↦ Spec (.of (Y.residueField ξ.val))) ⟨f η.val,
-        hf η.val η.property⟩
+  Sigma.desc fun η ↦ Spec.map (f.residueFieldMap η.1) ≫
+    Sigma.ι (fun ξ : genericPoints Y ↦ Spec (.of (Y.residueField ξ.1))) ⟨f η.1, hf η.1 η.2⟩
 
 /-- The induced morphism of generic-point residue spectra restricts on the summand at a generic
 point to the spectrum of the residue-field map followed by the inclusion of the summand at the
@@ -118,12 +117,12 @@ image point. -/
 @[reassoc]
 public theorem ι_genericPointResidueSpectrumMap {X Y : Scheme.{u}} (f : X ⟶ Y)
     (hf : ∀ x ∈ genericPoints X, f x ∈ genericPoints Y) (η : genericPoints X) :
-    Sigma.ι (fun η : genericPoints X ↦ Spec (.of (X.residueField η.val))) η ≫
+    Sigma.ι (fun η : genericPoints X ↦ Spec (.of (X.residueField η.1))) η ≫
         genericPointResidueSpectrumMap f hf =
-      Spec.map (f.residueFieldMap η.val) ≫
-        Sigma.ι (fun ξ : genericPoints Y ↦ Spec (.of (Y.residueField ξ.val)))
-          ⟨f η.val, hf η.val η.property⟩ :=
-  Sigma.ι_comp_desc _ _
+      Spec.map (f.residueFieldMap η.1) ≫
+        Sigma.ι (fun ξ : genericPoints Y ↦ Spec (.of (Y.residueField ξ.1)))
+          ⟨f η.1, hf η.1 η.2⟩ :=
+  Sigma.ι_desc _ _
 
 /-- The induced morphism of generic-point residue spectra lies over the given morphism. -/
 @[reassoc]
@@ -133,10 +132,10 @@ public theorem genericPointResidueSpectrumMap_fromGenericPointResidueFields
       fromGenericPointResidueFields X ≫ f :=
   Sigma.hom_ext _ _ fun η ↦
     (ι_genericPointResidueSpectrumMap_assoc f hf η (fromGenericPointResidueFields Y)).trans <|
-      (congrArg (fun g ↦ Spec.map (f.residueFieldMap η.val) ≫ g)
+      (congrArg (fun g ↦ Spec.map (f.residueFieldMap η.1) ≫ g)
           (genericPointResidueSpectrum_ι_fromGenericPointResidueFields Y
-            ⟨f η.val, hf η.val η.property⟩)).trans <|
-        (Scheme.Hom.SpecMap_residueFieldMap_fromSpecResidueField f η.val).trans
+            ⟨f η.1, hf η.1 η.2⟩)).trans <|
+        (Scheme.Hom.SpecMap_residueFieldMap_fromSpecResidueField f η.1).trans
           (genericPointResidueSpectrum_ι_fromGenericPointResidueFields_assoc X η f).symm
 
 end Scheme

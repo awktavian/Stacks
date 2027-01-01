@@ -303,11 +303,11 @@ the component `-(r-1)! c_r(ℰ)` in degree `r`; nothing is asserted in higher de
 theorem altExteriorChernProduct_apply (D : TotalChernClassSeries C G sX R) (E : X.Modules)
     {r : ℕ} [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} E r]
     (hr : r ≠ 0) (t : Fin r → chowCohomologyComponent C G sX 1)
-    (hE : D.ch E = (∏ i, oneAddDegreeOne R (t i) : UnitalSeries R).val)
+    (hE : D.ch E = (∏ i, oneAddDegreeOne R (t i) : UnitalSeries R).1)
     (hwedge : ∀ n ≤ r, D.ch (Scheme.Modules.exteriorPower E (n : ℤ))
-      = (rootTotalChern R t ((Finset.univ : Finset (Fin r)).powersetCard n)).val) :
-    (∀ n, 0 < n → n < r → (altExteriorChernProduct D E r).val n = 0) ∧
-      (altExteriorChernProduct D E r).val r
+      = (rootTotalChern R t ((Finset.univ : Finset (Fin r)).powersetCard n)).1) :
+    (∀ n, 0 < n → n < r → (altExteriorChernProduct D E r).1 n = 0) ∧
+      (altExteriorChernProduct D E r).1 r
         = -(Nat.factorial (r - 1) • D.ch E r) := by
   classical
   let _ : CommRing (chowCohomologySeries C G sX) := seriesCommRing R
@@ -321,13 +321,13 @@ theorem altExteriorChernProduct_apply (D : TotalChernClassSeries C G sX R) (E : 
     | empty => exact isConcentrated_zero 1
     | insert a s ha ih => rw [Finset.sum_insert ha]; exact (hvconc a).add ih
   have honeAdd : ∀ I : Finset (Fin r),
-      (oneAddDegreeOne R (∑ i ∈ I, t i)).val = 1 + ∑ i ∈ I, v i := by
+      (oneAddDegreeOne R (∑ i ∈ I, t i)).1 = 1 + ∑ i ∈ I, v i := by
     intro I
     rw [oneAddDegreeOne, hv, ← update_one_sum]
     rfl
   -- the value of a product of unital series
   have hvalProd : ∀ {κ : Type} (q : Finset κ) (f : κ → UnitalSeries R),
-      (∏ k ∈ q, f k).val = ∏ k ∈ q, (f k).val := by
+      (∏ k ∈ q, f k).1 = ∏ k ∈ q, (f k).1 := by
     intro κ q f
     exact map_prod (⟨⟨Subtype.val, rfl⟩, fun _ _ => rfl⟩ : UnitalSeries R →* _) f q
   -- a product of `#T` series concentrated in degree one is concentrated in degree `#T`
@@ -414,14 +414,14 @@ theorem altExteriorChernProduct_apply (D : TotalChernClassSeries C G sX R) (E : 
     intro p
     calc #p ≤ #(Finset.univ : Finset (Finset (Fin r))) := Finset.card_le_card (Finset.subset_univ p)
       _ = 2 ^ r := by simp
-  have hhalf : ∀ p : Finset (Finset (Fin r)), (rootTotalChern R t p).val
+  have hhalf : ∀ p : Finset (Finset (Fin r)), (rootTotalChern R t p).1
       = ∑ j ∈ Finset.range (2 ^ r + 1), subsetSumEsymm v p j := by
     intro p
     rw [rootTotalChern, hvalProd, Finset.prod_congr rfl fun I _ => honeAdd I,
       hexpand p (fun I => ∑ i ∈ I, v i) (2 ^ r) (hbound p)]
     exact Finset.sum_congr rfl fun j _ => rfl
   -- the difference of the two halves, degreewise
-  set Δ : chowCohomologySeries C G sX := Qe.val - Qo.val with hΔdef
+  set Δ : chowCohomologySeries C G sX := Qe.1 - Qo.1 with hΔdef
   have hΔsum : Δ = ∑ j ∈ Finset.range (2 ^ r + 1),
       (subsetSumEsymm v (evenCardSubsets r) j - subsetSumEsymm v (oddCardSubsets r) j) := by
     rw [hΔdef, hQe, hQo, hhalf, hhalf, ← Finset.sum_sub_distrib]
@@ -455,14 +455,14 @@ theorem altExteriorChernProduct_apply (D : TotalChernClassSeries C G sX R) (E : 
   have hΔtop : Δ r = -(Nat.factorial (r - 1) • D.ch E r) := by
     rw [hΔapply r le_rfl, subsetSumEsymm_even_sub_odd v hr, Pi.neg_apply, Pi.smul_apply, hcr]
   -- transporting the difference to the alternating product
-  set W : chowCohomologySeries C G sX := (altExteriorChernProduct D E r).val - 1 with hW
-  have hprodEq : Δ = chowSeriesMul R.gradedMul Qo.val W := by
-    have hQ : Qe.val = chowSeriesMul R.gradedMul (altExteriorChernProduct D E r).val Qo.val := by
+  set W : chowCohomologySeries C G sX := (altExteriorChernProduct D E r).1 - 1 with hW
+  have hprodEq : Δ = chowSeriesMul R.gradedMul Qo.1 W := by
+    have hQ : Qe.1 = chowSeriesMul R.gradedMul (altExteriorChernProduct D E r).1 Qo.1 := by
       rw [← UnitalSeries.val_mul, hregroup, inv_mul_cancel_right]
     rw [hΔdef, hW]
-    change Qe.val - Qo.val = Qo.val * ((altExteriorChernProduct D E r).val - 1)
-    rw [show chowSeriesMul R.gradedMul (altExteriorChernProduct D E r).val Qo.val
-        = (altExteriorChernProduct D E r).val * Qo.val from rfl] at hQ
+    show Qe.1 - Qo.1 = Qo.1 * ((altExteriorChernProduct D E r).1 - 1)
+    rw [show chowSeriesMul R.gradedMul (altExteriorChernProduct D E r).1 Qo.1
+        = (altExteriorChernProduct D E r).1 * Qo.1 from rfl] at hQ
     rw [hQ]
     ring
   have hWeq : ∀ n, n ≤ r → W n = Δ n := by
@@ -475,11 +475,11 @@ theorem altExteriorChernProduct_apply (D : TotalChernClassSeries C G sX R) (E : 
         rw [ih j hj (by omega), hΔzero j (by omega)]
       refine (?_ : Δ n = W n).symm
       rw [hprodEq]
-      show chowSeriesMul R.gradedMul Qo.val W n = W n
+      show chowSeriesMul R.gradedMul Qo.1 W n = W n
       rw [chowSeriesMul,
         Finset.sum_eq_single_of_mem (0, n)
           (Finset.HasAntidiagonal.mem_antidiagonal.mpr (Nat.zero_add n))]
-      · rw [chowSeriesTerm_of_add R.gradedMul Qo.val W (Nat.zero_add n), Qo.property]
+      · rw [chowSeriesTerm_of_add R.gradedMul Qo.1 W (Nat.zero_add n), Qo.2]
         exact R.gradedMul_one_apply_zero n (W n)
       · rintro ⟨b1, b2⟩ hb hne
         have hadd : b1 + b2 = n := Finset.HasAntidiagonal.mem_antidiagonal.mp hb
@@ -487,12 +487,12 @@ theorem altExteriorChernProduct_apply (D : TotalChernClassSeries C G sX R) (E : 
           rcases Nat.eq_zero_or_pos b1 with h | h
           · exact absurd (by rw [h, ← hadd, h, Nat.zero_add] : ((b1, b2) : ℕ × ℕ) = (0, n)) hne
           · omega
-        rw [chowSeriesTerm_of_add R.gradedMul Qo.val W hadd, hWj b2 hb2, R.gradedMul_zero_right']
-  have hval : ∀ k, k + 1 ≤ r → (altExteriorChernProduct D E r).val (k + 1) = Δ (k + 1) := by
+        rw [chowSeriesTerm_of_add R.gradedMul Qo.1 W hadd, hWj b2 hb2, R.gradedMul_zero_right']
+  have hval : ∀ k, k + 1 ≤ r → (altExteriorChernProduct D E r).1 (k + 1) = Δ (k + 1) := by
     intro k hk
     rw [← hWeq _ hk, hW, Pi.sub_apply]
-    change (altExteriorChernProduct D E r).val (k + 1)
-      = (altExteriorChernProduct D E r).val (k + 1) - R.one (k + 1)
+    show (altExteriorChernProduct D E r).1 (k + 1)
+      = (altExteriorChernProduct D E r).1 (k + 1) - R.one (k + 1)
     rw [R.one_apply_succ, sub_zero]
   refine ⟨fun n hn0 hnr => ?_, ?_⟩
   · obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn0.ne'

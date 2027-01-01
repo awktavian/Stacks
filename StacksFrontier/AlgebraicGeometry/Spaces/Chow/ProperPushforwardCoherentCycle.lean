@@ -247,7 +247,7 @@ theorem IntegralClosedSubspace.ambientGenericPoint_closureImage
       pointsMap D.site D.base D.base_mem X f (Z.ambientGenericPoint D.site D.base D.base_mem) := by
   have hgen := Z.isGenericPoint_ambientGenericPoint D.site D.base D.base_mem hX
   have hstep : closure ({pointsMap D.site D.base D.base_mem X f
-                          (Z.ambientGenericPoint D.site D.base D.base_mem)} :
+        (Z.ambientGenericPoint D.site D.base D.base_mem)} :
         Set (points D.site D.base D.base_mem Y)) =
       closure (pointsMap D.site D.base D.base_mem X f ''
         subspacePointSet D.site D.base D.base_mem X Z.subspace) := by
@@ -428,16 +428,16 @@ def properPushforward (sX : X ⟶ D.space) (hX : D.IsGood sX) (sY : Y ⟶ D.spac
     (hY : D.IsGood sY) {f : X ⟶ Y} (hbase : f ≫ sY = sX)
     (hf : IsQuasiCompact D.site D.base D.base_mem f) (k : ℤ)
     (c : CycleGroup D sX k) : CycleGroup D sY k :=
-  ⟨properPushforwardCoeff D sX hX sY hY f c.val,
-    properPushforwardCoeff_mem_cyclesOfDimension D sX hX sY hY hbase hf k c.val c.property⟩
+  ⟨properPushforwardCoeff D sX hX sY hY f c.1,
+    properPushforwardCoeff_mem_cyclesOfDimension D sX hX sY hY hbase hf k c.1 c.2⟩
 
 /-- The coefficient family of a proper pushforward is the pushforward of the coefficient
 family. -/
 theorem properPushforward_coe (sX : X ⟶ D.space) (hX : D.IsGood sX) (sY : Y ⟶ D.space)
     (hY : D.IsGood sY) {f : X ⟶ Y} (hbase : f ≫ sY = sX)
     (hf : IsQuasiCompact D.site D.base D.base_mem f) (k : ℤ) (c : CycleGroup D sX k) :
-    (properPushforward D sX hX sY hY hbase hf k c).val =
-      properPushforwardCoeff D sX hX sY hY f c.val :=
+    (properPushforward D sX hX sY hY hbase hf k c).1 =
+      properPushforwardCoeff D sX hX sY hY f c.1 :=
   rfl
 
 end Pushforward
@@ -700,7 +700,7 @@ theorem properPushforward_cycleOfClosedSubspace (sX : X ⟶ D.space) (hX : D.IsG
           (deltaDimensionClosed_le_of_subset_subspacePointSet D sX hX Z hZ _ _ k hZk hsuppZ)
           hsupp) := by
   refine Subtype.ext ?_
-  change properPushforwardCoeff D sX hX sY hY f (cycleCoeffOfClosedSubspace D sX hX Z hZ k γZ) =
+  show properPushforwardCoeff D sX hX sY hY f (cycleCoeffOfClosedSubspace D sX hX Z hZ k γZ) =
     cycleCoeffOfModule D sY hY
       (directImageModule D hX.1 hY.1 f
         (closedSubspacePushforwardStructureSheaf D.site D.base D.base_mem hX.1 Z hZ)) k γY

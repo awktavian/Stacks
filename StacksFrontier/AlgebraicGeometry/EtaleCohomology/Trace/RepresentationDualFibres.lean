@@ -58,7 +58,7 @@ theorem isPowExact_of_powExact_moduleCat {M : ModuleCat.{v} (ZMod (p ^ m))}
     ext z
     obtain ⟨y, hy⟩ := z
     obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hy
-    change p ^ a • (c • x) = 0
+    show p ^ a • (c • x) = 0
     rw [smul_comm, hx, smul_zero]
   obtain ⟨T, π, hπ, y, hy⟩ := hM a ha g hg
   obtain ⟨t, ht⟩ := (ModuleCat.epi_iff_surjective π).1 hπ
@@ -125,20 +125,20 @@ theorem isFiniteTypeLocallyConstant_inverseImage_extensionByZero_ofProper (N : �
     (Stacks.ConstantSheaf.isFiniteTypeLocallyConstant_congr _ (ZMod N)
       ((etaleModuleExtensionByZeroIdIso (ZMod N) X).app K).symm hK)
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (x : GeometricPoint X.1)
   {ℓ : ℕ} [Fact ℓ.Prime] {r : ℕ}
   [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [IsNoetherian X.obj]
-  (ρ₀ : EtaleFundamentalGroup X.obj x →* GL (Fin r) ℤ_[ℓ]) (hρ₀ : Continuous ρ₀)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [IsNoetherian X.1]
+  (ρ₀ : EtaleFundamentalGroup X.1 x →* GL (Fin r) ℤ_[ℓ]) (hρ₀ : Continuous ρ₀)
 
 /-- **The levels of the sheaf of a continuous `ℤ_ℓ`-representation are lisse on Mathlib's small
 étale site.** -/
 theorem isFiniteTypeLocallyConstant_etaleLevel_representationLAdicSheaf (n : ℕ) :
-    Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant (ZMod (ℓ ^ (n + 1))) X.obj.smallEtaleTopology
+    Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant (ZMod (ℓ ^ (n + 1))) X.1.smallEtaleTopology
       (LAdicSheaf.etaleLevel B X ℓ (representationLAdicSheaf B X x
         (canonicalFiniteLocallyConstantAbelianSheafEquivalence B X x) ρ₀ hρ₀) n) := by
   have : NeZero (ℓ ^ (n + 1)) := ⟨pow_ne_zero _ (Fact.out : ℓ.Prime).ne_zero⟩

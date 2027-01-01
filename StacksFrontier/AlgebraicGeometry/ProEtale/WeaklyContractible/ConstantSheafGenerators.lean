@@ -156,14 +156,14 @@ theorem exists_epi_biproduct_constantSheaf_of_isFiniteTypeLocallyConstant [IsAff
   obtain ⟨n, s, hs⟩ :=
     Scheme.ProEt.exists_sections_forall_exists_mem_span_of_isFiniteTypeSections hX
     (Stacks.PresheafOfModules.ofFunctorObj Λ G.obj)
-    ((sheafCompose _ (CategoryTheory.forget (ModuleCat.{max (u + 1) w} Λ))).obj G).property
+    ((sheafCompose _ (CategoryTheory.forget (ModuleCat.{max (u + 1) w} Λ))).obj G).cond
   refine ⟨n, biproductDescOfSections fun i => (s i).eval (op (Scheme.ProEt.mk (𝟙 X))),
     epi_biproductDescOfSections _ fun V m => ?_⟩
   obtain ⟨S, hS, h⟩ := hs V m
   refine ⟨S, hS, fun W g hg => ?_⟩
   have hr : (Set.range fun i => (G.obj.map (Scheme.ProEt.toMkId W).op).hom
       ((s i).eval (op (Scheme.ProEt.mk (𝟙 X))))) = Set.range fun i => (s i).eval (op W) :=
-    congrArg Set.range (funext fun i => (s i).property (Scheme.ProEt.toMkId W).op)
+    congrArg Set.range (funext fun i => (s i).2 (Scheme.ProEt.toMkId W).op)
   rw [hr]
   exact h g hg
 

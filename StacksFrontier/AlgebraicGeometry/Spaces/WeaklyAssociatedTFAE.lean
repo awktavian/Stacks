@@ -169,7 +169,8 @@ private theorem isWeaklyAssociatedPrime_maximalIdeal_tensorProduct_congr_algEqui
   refine isWeaklyAssociatedPrime_maximalIdeal_congr_semilinearEquiv e.toRingEquiv
     (TensorProduct.congr e.toLinearEquiv (LinearEquiv.refl R M)).toAddEquiv ?_
   intro a z
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => simp
   | tmul b m => simp [TensorProduct.smul_tmul']
   | add z z' hz hz' => simp only [smul_add, map_add, hz, hz']
 
@@ -233,18 +234,18 @@ maximal ideal is a weakly associated prime of the geometric stalk `F_{x̄}` if a
 an associated prime of `F_{x̄}`. -/
 @[stacks 0CTW "conditions (3) and (6) at a geometric point"]
 theorem isWeaklyAssociatedPrime_maximalIdeal_iff_isAssociatedPrimeStacks
-    (F : Modules.{u, m} B S hS X.obj X.property) (xbar : GeometricPoint B S hS X.obj) :
-    letI : IsLocalRing (etaleLocalRing B S hS X.obj xbar) :=
-      isLocalRing_etaleLocalRing B S hS X.obj X.property xbar
-    letI : Module (etaleLocalRing B S hS X.obj xbar) (geometricModuleStalk B S hS X xbar F) :=
+    (F : Modules.{u, m} B S hS X.1 X.2) (xbar : GeometricPoint B S hS X.1) :
+    letI : IsLocalRing (etaleLocalRing B S hS X.1 xbar) :=
+      isLocalRing_etaleLocalRing B S hS X.1 X.2 xbar
+    letI : Module (etaleLocalRing B S hS X.1 xbar) (geometricModuleStalk B S hS X xbar F) :=
       (geometricModuleStalk B S hS X xbar F).isModule
-    (IsLocalRing.maximalIdeal (etaleLocalRing B S hS X.obj xbar)).FG →
-      (IsWeaklyAssociatedPrime (etaleLocalRing B S hS X.obj xbar)
+    (IsLocalRing.maximalIdeal (etaleLocalRing B S hS X.1 xbar)).FG →
+      (IsWeaklyAssociatedPrime (etaleLocalRing B S hS X.1 xbar)
           (geometricModuleStalk B S hS X xbar F)
-          (IsLocalRing.maximalIdeal (etaleLocalRing B S hS X.obj xbar)) ↔
-        IsAssociatedPrimeStacks (etaleLocalRing B S hS X.obj xbar)
+          (IsLocalRing.maximalIdeal (etaleLocalRing B S hS X.1 xbar)) ↔
+        IsAssociatedPrimeStacks (etaleLocalRing B S hS X.1 xbar)
           (geometricModuleStalk B S hS X xbar F)
-          (IsLocalRing.maximalIdeal (etaleLocalRing B S hS X.obj xbar))) :=
+          (IsLocalRing.maximalIdeal (etaleLocalRing B S hS X.1 xbar))) :=
   fun hfg => (isAssociatedPrimeStacks_iff_isWeaklyAssociatedPrime_of_fg hfg).symm
 
 /-- **Stacks 0CTW, (3) ⟺ (6)** on a Noetherian algebraic space: a point is weakly associated to
@@ -252,41 +253,41 @@ an `𝒪_X`-module exactly when, at some geometric point above it, the maximal i
 local ring is an associated prime of the geometric stalk. -/
 @[stacks 0CTW "conditions (3) and (6) on a Noetherian algebraic space"]
 theorem isWeaklyAssociatedPoint_iff_exists_isAssociatedPrimeStacks
-    (hZ : B.Contains (⊤_ Scheme.{u})) (hNoetherian : IsNoetherian B S hS hZ X.obj)
-    (F : Modules.{u, m} B S hS X.obj X.property) (x : points B S hS X.obj) :
+    (hZ : B.Contains (⊤_ Scheme.{u})) (hNoetherian : IsNoetherian B S hS hZ X.1)
+    (F : Modules.{u, m} B S hS X.1 X.2) (x : points B S hS X.1) :
     IsWeaklyAssociatedPoint B S hS X F x ↔
-      ∃ xbar : GeometricPoint B S hS X.obj, xbar.LiesOver x ∧
-        letI : IsLocalRing (etaleLocalRing B S hS X.obj xbar) :=
-          isLocalRing_etaleLocalRing B S hS X.obj X.property xbar
-        letI : Module (etaleLocalRing B S hS X.obj xbar) (geometricModuleStalk B S hS X xbar F) :=
+      ∃ xbar : GeometricPoint B S hS X.1, xbar.LiesOver x ∧
+        letI : IsLocalRing (etaleLocalRing B S hS X.1 xbar) :=
+          isLocalRing_etaleLocalRing B S hS X.1 X.2 xbar
+        letI : Module (etaleLocalRing B S hS X.1 xbar) (geometricModuleStalk B S hS X xbar F) :=
           (geometricModuleStalk B S hS X xbar F).isModule
-        IsAssociatedPrimeStacks (etaleLocalRing B S hS X.obj xbar)
+        IsAssociatedPrimeStacks (etaleLocalRing B S hS X.1 xbar)
           (geometricModuleStalk B S hS X xbar F)
-          (IsLocalRing.maximalIdeal (etaleLocalRing B S hS X.obj xbar)) := by
+          (IsLocalRing.maximalIdeal (etaleLocalRing B S hS X.1 xbar)) := by
   refine exists_congr fun xbar => and_congr_right fun _ => ?_
-  have : IsLocalRing (etaleLocalRing B S hS X.obj xbar) :=
-    isLocalRing_etaleLocalRing B S hS X.obj X.property xbar
-  have : IsNoetherianRing (etaleLocalRing B S hS X.obj xbar) :=
-    isNoetherianRing_etaleLocalRing B S hS hZ X.obj X.property hNoetherian xbar
+  have : IsLocalRing (etaleLocalRing B S hS X.1 xbar) :=
+    isLocalRing_etaleLocalRing B S hS X.1 X.2 xbar
+  have : IsNoetherianRing (etaleLocalRing B S hS X.1 xbar) :=
+    isNoetherianRing_etaleLocalRing B S hS hZ X.1 X.2 hNoetherian xbar
   exact isWeaklyAssociatedPrime_maximalIdeal_iff_isAssociatedPrimeStacks B S hS X F xbar
-    (IsLocalRing.maximalIdeal (etaleLocalRing B S hS X.obj xbar)).fg_of_isNoetherianRing
+    (IsLocalRing.maximalIdeal (etaleLocalRing B S hS X.1 xbar)).fg_of_isNoetherianRing
 
 /-- **Stacks 0CTW, (3) ⟺ (6)** on a Noetherian algebraic space, as an equality of sets of
 points: `WeakAss(F)` is the set of points carrying a geometric point at whose stalk the maximal
 ideal of the étale local ring is an associated prime. -/
 @[stacks 0CTW "conditions (3) and (6) as a set of points"]
 theorem weaklyAssociatedPoints_eq_setOf_exists_isAssociatedPrimeStacks
-    (hZ : B.Contains (⊤_ Scheme.{u})) (hNoetherian : IsNoetherian B S hS hZ X.obj)
-    (F : Modules.{u, m} B S hS X.obj X.property) :
+    (hZ : B.Contains (⊤_ Scheme.{u})) (hNoetherian : IsNoetherian B S hS hZ X.1)
+    (F : Modules.{u, m} B S hS X.1 X.2) :
     weaklyAssociatedPoints B S hS X F =
-      {x : points B S hS X.obj | ∃ xbar : GeometricPoint B S hS X.obj, xbar.LiesOver x ∧
-        letI : IsLocalRing (etaleLocalRing B S hS X.obj xbar) :=
-          isLocalRing_etaleLocalRing B S hS X.obj X.property xbar
-        letI : Module (etaleLocalRing B S hS X.obj xbar) (geometricModuleStalk B S hS X xbar F) :=
+      {x : points B S hS X.1 | ∃ xbar : GeometricPoint B S hS X.1, xbar.LiesOver x ∧
+        letI : IsLocalRing (etaleLocalRing B S hS X.1 xbar) :=
+          isLocalRing_etaleLocalRing B S hS X.1 X.2 xbar
+        letI : Module (etaleLocalRing B S hS X.1 xbar) (geometricModuleStalk B S hS X xbar F) :=
           (geometricModuleStalk B S hS X xbar F).isModule
-        IsAssociatedPrimeStacks (etaleLocalRing B S hS X.obj xbar)
+        IsAssociatedPrimeStacks (etaleLocalRing B S hS X.1 xbar)
           (geometricModuleStalk B S hS X xbar F)
-          (IsLocalRing.maximalIdeal (etaleLocalRing B S hS X.obj xbar))} :=
+          (IsLocalRing.maximalIdeal (etaleLocalRing B S hS X.1 xbar))} :=
   Set.ext fun x =>
     isWeaklyAssociatedPoint_iff_exists_isAssociatedPrimeStacks B S hS X hZ hNoetherian F x
 
@@ -296,23 +297,22 @@ theorem weaklyAssociatedPoints_eq_setOf_exists_isAssociatedPrimeStacks
 the Zariski sense of Stacks 056L — is weak association of the maximal ideal of `𝒪_{U, u}` to the
 Zariski stalk `(φ^*F)_u`, the left-hand factor of the base-change formula of Stacks 05VP. -/
 theorem isWeaklyAssociatedPoint_restrictToChart_iff_isWeaklyAssociatedPrime
-    {xbar : GeometricPoint B S hS X.obj} (V : SmallEtaleNeighborhood xbar)
-    (F : Modules.{u, u} B S hS X.obj X.property) :
-    Stacks.Divisors.IsWeaklyAssociatedPoint (restrictToChart B S hS X.property F V.chart)
-        (chartPoint B S hS X.obj V) ↔
-      IsWeaklyAssociatedPrime (chartLocalRing B S hS X.obj V)
-        (chartZariskiModuleStalk B S hS X.obj X.property V F)
-        (IsLocalRing.maximalIdeal (chartLocalRing B S hS X.obj V)) := by
-  let _ : Module (chartLocalRing B S hS X.obj V)
+    {xbar : GeometricPoint B S hS X.1} (V : SmallEtaleNeighborhood xbar)
+    (F : Modules.{u, u} B S hS X.1 X.2) :
+    Stacks.Divisors.IsWeaklyAssociatedPoint (restrictToChart B S hS X.2 F V.chart)
+        (chartPoint B S hS X.1 V) ↔
+      IsWeaklyAssociatedPrime (chartLocalRing B S hS X.1 V)
+        (chartZariskiModuleStalk B S hS X.1 X.2 V F)
+        (IsLocalRing.maximalIdeal (chartLocalRing B S hS X.1 V)) := by
+  let _ : Module (chartLocalRing B S hS X.1 V)
       (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u})
-        (chartRestrictionPresheafOfModules B S hS X.property V F).presheaf
-        (chartPoint B S hS X.obj V)) :=
+        (chartRestrictionPresheafOfModules B S hS X.2 V F).presheaf
+        (chartPoint B S hS X.1 V)) :=
     PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
-      (chartRestrictionPresheafOfModules B S hS X.property V F) (chartPoint B S hS X.obj V)
+      (chartRestrictionPresheafOfModules B S hS X.2 V F) (chartPoint B S hS X.1 V)
   exact ⟨IsWeaklyAssociatedPrime.of_linearEquiv
-      (chartZariskiModuleStalkStalkEquiv B S hS X.property V F).symm,
-    IsWeaklyAssociatedPrime.of_linearEquiv
-        (chartZariskiModuleStalkStalkEquiv B S hS X.property V F)⟩
+      (chartZariskiModuleStalkStalkEquiv B S hS X.2 V F).symm,
+    IsWeaklyAssociatedPrime.of_linearEquiv (chartZariskiModuleStalkStalkEquiv B S hS X.2 V F)⟩
 
 /-- **Stacks 0CTW, (1) ⟹ (3).** Let `F` be a quasi-coherent `𝒪_X`-module and let
 `φ : (U, ū) → (X, x̄)` be an étale neighbourhood of a geometric point `x̄` whose chart `U` is a
@@ -323,31 +323,31 @@ By Stacks 05VP the geometric stalk is `(φ^*F)_u ⊗_{𝒪_{U, u}} 𝒪_{X, x̄}
 is flat and carries the maximal ideal of `𝒪_{U, u}` onto that of `𝒪_{X, x̄}`. -/
 @[stacks 0CTW "condition (1) implies condition (3) at a geometric point"]
 theorem isWeaklyAssociatedPrime_maximalIdeal_geometricModuleStalk_of_chart
-    {xbar : GeometricPoint B S hS X.obj} (V : SmallEtaleNeighborhood xbar)
-    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite]
-    (h : Stacks.Divisors.IsWeaklyAssociatedPoint (restrictToChart B S hS X.property F V.chart)
-      (chartPoint B S hS X.obj V)) :
-    letI : IsLocalRing (etaleLocalRing B S hS X.obj xbar) :=
-      isLocalRing_etaleLocalRing B S hS X.obj X.property xbar
-    letI : Module (etaleLocalRing B S hS X.obj xbar) (geometricModuleStalk B S hS X xbar F) :=
+    {xbar : GeometricPoint B S hS X.1} (V : SmallEtaleNeighborhood xbar)
+    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite]
+    (h : Stacks.Divisors.IsWeaklyAssociatedPoint (restrictToChart B S hS X.2 F V.chart)
+      (chartPoint B S hS X.1 V)) :
+    letI : IsLocalRing (etaleLocalRing B S hS X.1 xbar) :=
+      isLocalRing_etaleLocalRing B S hS X.1 X.2 xbar
+    letI : Module (etaleLocalRing B S hS X.1 xbar) (geometricModuleStalk B S hS X xbar F) :=
       (geometricModuleStalk B S hS X xbar F).isModule
-    IsWeaklyAssociatedPrime (etaleLocalRing B S hS X.obj xbar)
+    IsWeaklyAssociatedPrime (etaleLocalRing B S hS X.1 xbar)
       (geometricModuleStalk B S hS X xbar F)
-      (IsLocalRing.maximalIdeal (etaleLocalRing B S hS X.obj xbar)) := by
-  have : IsLocalRing (etaleLocalRing B S hS X.obj xbar) :=
-    isLocalRing_etaleLocalRing B S hS X.obj X.property xbar
-  let _ : Algebra (chartLocalRing B S hS X.obj V) (etaleLocalRing B S hS X.obj xbar) :=
-    (chartLocalRingToEtaleLocalRing B S hS X.obj X.property V).toAlgebra
-  have _ : Module.Flat (chartLocalRing B S hS X.obj V) (etaleLocalRing B S hS X.obj xbar) :=
-    flat_chartLocalRingToEtaleLocalRing B S hS X.obj X.property V
-  have hmax : Ideal.map (algebraMap (chartLocalRing B S hS X.obj V)
-        (etaleLocalRing B S hS X.obj xbar))
-      (IsLocalRing.maximalIdeal (chartLocalRing B S hS X.obj V)) =
-      IsLocalRing.maximalIdeal (etaleLocalRing B S hS X.obj xbar) :=
-    map_maximalIdeal_chartLocalRingToEtaleLocalRing B S hS X.obj X.property V
-  have _ := isIso_chartStalkTensorComparison B S hS X.property V F
+      (IsLocalRing.maximalIdeal (etaleLocalRing B S hS X.1 xbar)) := by
+  have : IsLocalRing (etaleLocalRing B S hS X.1 xbar) :=
+    isLocalRing_etaleLocalRing B S hS X.1 X.2 xbar
+  let _ : Algebra (chartLocalRing B S hS X.1 V) (etaleLocalRing B S hS X.1 xbar) :=
+    (chartLocalRingToEtaleLocalRing B S hS X.1 X.2 V).toAlgebra
+  have _ : Module.Flat (chartLocalRing B S hS X.1 V) (etaleLocalRing B S hS X.1 xbar) :=
+    flat_chartLocalRingToEtaleLocalRing B S hS X.1 X.2 V
+  have hmax : Ideal.map (algebraMap (chartLocalRing B S hS X.1 V)
+        (etaleLocalRing B S hS X.1 xbar))
+      (IsLocalRing.maximalIdeal (chartLocalRing B S hS X.1 V)) =
+      IsLocalRing.maximalIdeal (etaleLocalRing B S hS X.1 xbar) :=
+    map_maximalIdeal_chartLocalRingToEtaleLocalRing B S hS X.1 X.2 V
+  have _ := isIso_chartStalkTensorComparison B S hS X.2 V F
   exact IsWeaklyAssociatedPrime.of_linearEquiv
-    (asIso (chartStalkTensorComparison B S hS X.property V F)).toLinearEquiv
+    (asIso (chartStalkTensorComparison B S hS X.2 V F)).toLinearEquiv
     (isWeaklyAssociatedPrime_maximalIdeal_tensorProduct_of_map_maximalIdeal hmax
       ((isWeaklyAssociatedPoint_restrictToChart_iff_isWeaklyAssociatedPrime
         B S hS X V F).mp h))
@@ -363,53 +363,53 @@ local ring at `x̄` is the strict henselization of `𝒪_{U, u}` chosen in
 base change of the Zariski stalk `(φ^*F)_u` along it by Stacks 05VP. -/
 @[stacks 0CTW "condition (3) implies condition (1) at an étale neighbourhood"]
 theorem isWeaklyAssociatedPoint_restrictToChart_of_isWeaklyAssociatedPrime
-    {xbar : GeometricPoint B S hS X.obj} (V : SmallEtaleNeighborhood xbar)
-    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite]
-    (h : letI : IsLocalRing (etaleLocalRing B S hS X.obj xbar) :=
-          isLocalRing_etaleLocalRing B S hS X.obj X.property xbar
-        letI : Module (etaleLocalRing B S hS X.obj xbar)
+    {xbar : GeometricPoint B S hS X.1} (V : SmallEtaleNeighborhood xbar)
+    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite]
+    (h : letI : IsLocalRing (etaleLocalRing B S hS X.1 xbar) :=
+          isLocalRing_etaleLocalRing B S hS X.1 X.2 xbar
+        letI : Module (etaleLocalRing B S hS X.1 xbar)
             (geometricModuleStalk B S hS X xbar F) :=
           (geometricModuleStalk B S hS X xbar F).isModule
-        IsWeaklyAssociatedPrime (etaleLocalRing B S hS X.obj xbar)
+        IsWeaklyAssociatedPrime (etaleLocalRing B S hS X.1 xbar)
           (geometricModuleStalk B S hS X xbar F)
-          (IsLocalRing.maximalIdeal (etaleLocalRing B S hS X.obj xbar))) :
-    Stacks.Divisors.IsWeaklyAssociatedPoint (restrictToChart B S hS X.property F V.chart)
-      (chartPoint B S hS X.obj V) := by
-  have : IsLocalRing (etaleLocalRing B S hS X.obj xbar) :=
-    isLocalRing_etaleLocalRing B S hS X.obj X.property xbar
-  let _ : Algebra (chartLocalRing B S hS X.obj V) (etaleLocalRing B S hS X.obj xbar) :=
-    (chartLocalRingToEtaleLocalRing B S hS X.obj X.property V).toAlgebra
-  have _ := isIso_chartStalkTensorComparison B S hS X.property V F
-  have h2 : IsWeaklyAssociatedPrime (etaleLocalRing B S hS X.obj xbar)
-      (chartStalkTensorEtaleLocalRing B S hS X.obj X.property V F)
-      (IsLocalRing.maximalIdeal (etaleLocalRing B S hS X.obj xbar)) :=
+          (IsLocalRing.maximalIdeal (etaleLocalRing B S hS X.1 xbar))) :
+    Stacks.Divisors.IsWeaklyAssociatedPoint (restrictToChart B S hS X.2 F V.chart)
+      (chartPoint B S hS X.1 V) := by
+  have : IsLocalRing (etaleLocalRing B S hS X.1 xbar) :=
+    isLocalRing_etaleLocalRing B S hS X.1 X.2 xbar
+  let _ : Algebra (chartLocalRing B S hS X.1 V) (etaleLocalRing B S hS X.1 xbar) :=
+    (chartLocalRingToEtaleLocalRing B S hS X.1 X.2 V).toAlgebra
+  have _ := isIso_chartStalkTensorComparison B S hS X.2 V F
+  have h2 : IsWeaklyAssociatedPrime (etaleLocalRing B S hS X.1 xbar)
+      (chartStalkTensorEtaleLocalRing B S hS X.1 X.2 V F)
+      (IsLocalRing.maximalIdeal (etaleLocalRing B S hS X.1 xbar)) :=
     IsWeaklyAssociatedPrime.of_linearEquiv
-      (asIso (chartStalkTensorComparison B S hS X.property V F)).toLinearEquiv.symm h
-  let eR : (chartHenselizationTower B S hS X.obj V).strictHenselization ≃ₐ[
-      chartLocalRing B S hS X.obj V] (etaleLocalRing B S hS X.obj xbar) :=
-    { chartStrictHenselizationEquiv B S hS X.obj X.property V with commutes' := fun _ => rfl }
-  have h3 : IsWeaklyAssociatedPrime (chartHenselizationTower B S hS X.obj V).strictHenselization
-      (TensorProduct (chartLocalRing B S hS X.obj V)
-        (chartHenselizationTower B S hS X.obj V).strictHenselization
-        (chartZariskiModuleStalk B S hS X.obj X.property V F))
+      (asIso (chartStalkTensorComparison B S hS X.2 V F)).toLinearEquiv.symm h
+  let eR : (chartHenselizationTower B S hS X.1 V).strictHenselization ≃ₐ[
+      chartLocalRing B S hS X.1 V] (etaleLocalRing B S hS X.1 xbar) :=
+    { chartStrictHenselizationEquiv B S hS X.1 X.2 V with commutes' := fun _ => rfl }
+  have h3 : IsWeaklyAssociatedPrime (chartHenselizationTower B S hS X.1 V).strictHenselization
+      (TensorProduct (chartLocalRing B S hS X.1 V)
+        (chartHenselizationTower B S hS X.1 V).strictHenselization
+        (chartZariskiModuleStalk B S hS X.1 X.2 V F))
       (IsLocalRing.maximalIdeal
-        (chartHenselizationTower B S hS X.obj V).strictHenselization) :=
+        (chartHenselizationTower B S hS X.1 V).strictHenselization) :=
     (isWeaklyAssociatedPrime_maximalIdeal_tensorProduct_congr_algEquiv eR).mpr h2
-  have _ : (restrictToChart B S hS X.property F V.chart).IsQuasicoherent :=
+  have _ : (restrictToChart B S hS X.2 F V.chart).IsQuasicoherent :=
     isQuasicoherent_restrictToChart B S hS X F ‹_› V.chart
-  let : Module (chartLocalRing B S hS X.obj V)
+  let : Module (chartLocalRing B S hS X.1 V)
       (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u})
-        (chartRestrictionPresheafOfModules B S hS X.property V F).presheaf
-        (chartPoint B S hS X.obj V)) :=
+        (chartRestrictionPresheafOfModules B S hS X.2 V F).presheaf
+        (chartPoint B S hS X.1 V)) :=
     PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
-      (chartRestrictionPresheafOfModules B S hS X.property V F) (chartPoint B S hS X.obj V)
+      (chartRestrictionPresheafOfModules B S hS X.2 V F) (chartPoint B S hS X.1 V)
   exact (isWeaklyAssociatedPoint_iff_isWeaklyAssociatedPrime_strictHenselization
-    (Y := chartScheme V.chart) (restrictToChart B S hS X.property F V.chart)
-    (chartPoint B S hS X.obj V) (chartHenselizationTower B S hS X.obj V)).mpr
+    (Y := chartScheme V.chart) (restrictToChart B S hS X.2 F V.chart)
+    (chartPoint B S hS X.1 V) (chartHenselizationTower B S hS X.1 V)).mpr
     (IsWeaklyAssociatedPrime.of_linearEquiv
-      (LinearEquiv.baseChange (chartLocalRing B S hS X.obj V)
-        (chartHenselizationTower B S hS X.obj V).strictHenselization _ _
-        (chartZariskiModuleStalkStalkEquiv B S hS X.property V F)) h3)
+      (LinearEquiv.baseChange (chartLocalRing B S hS X.1 V)
+        (chartHenselizationTower B S hS X.1 V).strictHenselization _ _
+        (chartZariskiModuleStalkStalkEquiv B S hS X.2 V F)) h3)
 
 /-- **Stacks 0CTW, (3) ⟹ (1), by flat descent over finitely many weakly associated primes.**
 The conclusion of
@@ -430,39 +430,39 @@ point all lie in every neighbourhood of it. -/
 @[stacks 0CTW "condition (3) implies condition (1) at a chart whose Zariski module stalk has
 finitely many weakly associated primes"]
 theorem isWeaklyAssociatedPoint_restrictToChart_of_isWeaklyAssociatedPrime_of_finite
-    {xbar : GeometricPoint B S hS X.obj} (V : SmallEtaleNeighborhood xbar)
-    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite]
-    (hfin : (weaklyAssociatedPrimes (chartLocalRing B S hS X.obj V)
-      (chartZariskiModuleStalk B S hS X.obj X.property V F)).Finite)
-    (h : letI : IsLocalRing (etaleLocalRing B S hS X.obj xbar) :=
-          isLocalRing_etaleLocalRing B S hS X.obj X.property xbar
-        letI : Module (etaleLocalRing B S hS X.obj xbar)
+    {xbar : GeometricPoint B S hS X.1} (V : SmallEtaleNeighborhood xbar)
+    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite]
+    (hfin : (weaklyAssociatedPrimes (chartLocalRing B S hS X.1 V)
+      (chartZariskiModuleStalk B S hS X.1 X.2 V F)).Finite)
+    (h : letI : IsLocalRing (etaleLocalRing B S hS X.1 xbar) :=
+          isLocalRing_etaleLocalRing B S hS X.1 X.2 xbar
+        letI : Module (etaleLocalRing B S hS X.1 xbar)
             (geometricModuleStalk B S hS X xbar F) :=
           (geometricModuleStalk B S hS X xbar F).isModule
-        IsWeaklyAssociatedPrime (etaleLocalRing B S hS X.obj xbar)
+        IsWeaklyAssociatedPrime (etaleLocalRing B S hS X.1 xbar)
           (geometricModuleStalk B S hS X xbar F)
-          (IsLocalRing.maximalIdeal (etaleLocalRing B S hS X.obj xbar))) :
-    Stacks.Divisors.IsWeaklyAssociatedPoint (restrictToChart B S hS X.property F V.chart)
-      (chartPoint B S hS X.obj V) := by
-  have : IsLocalRing (etaleLocalRing B S hS X.obj xbar) :=
-    isLocalRing_etaleLocalRing B S hS X.obj X.property xbar
-  let _ : Algebra (chartLocalRing B S hS X.obj V) (etaleLocalRing B S hS X.obj xbar) :=
-    (chartLocalRingToEtaleLocalRing B S hS X.obj X.property V).toAlgebra
-  have _ : Module.Flat (chartLocalRing B S hS X.obj V) (etaleLocalRing B S hS X.obj xbar) :=
-    flat_chartLocalRingToEtaleLocalRing B S hS X.obj X.property V
-  have _ : IsLocalHom (algebraMap (chartLocalRing B S hS X.obj V)
-      (etaleLocalRing B S hS X.obj xbar)) :=
-    isLocalHom_chartLocalRingToEtaleLocalRing B S hS X.obj X.property V
-  have _ := isIso_chartStalkTensorComparison B S hS X.property V F
-  have h2 : IsWeaklyAssociatedPrime (etaleLocalRing B S hS X.obj xbar)
-      (chartStalkTensorEtaleLocalRing B S hS X.obj X.property V F)
-      (IsLocalRing.maximalIdeal (etaleLocalRing B S hS X.obj xbar)) :=
+          (IsLocalRing.maximalIdeal (etaleLocalRing B S hS X.1 xbar))) :
+    Stacks.Divisors.IsWeaklyAssociatedPoint (restrictToChart B S hS X.2 F V.chart)
+      (chartPoint B S hS X.1 V) := by
+  have : IsLocalRing (etaleLocalRing B S hS X.1 xbar) :=
+    isLocalRing_etaleLocalRing B S hS X.1 X.2 xbar
+  let _ : Algebra (chartLocalRing B S hS X.1 V) (etaleLocalRing B S hS X.1 xbar) :=
+    (chartLocalRingToEtaleLocalRing B S hS X.1 X.2 V).toAlgebra
+  have _ : Module.Flat (chartLocalRing B S hS X.1 V) (etaleLocalRing B S hS X.1 xbar) :=
+    flat_chartLocalRingToEtaleLocalRing B S hS X.1 X.2 V
+  have _ : IsLocalHom (algebraMap (chartLocalRing B S hS X.1 V)
+      (etaleLocalRing B S hS X.1 xbar)) :=
+    isLocalHom_chartLocalRingToEtaleLocalRing B S hS X.1 X.2 V
+  have _ := isIso_chartStalkTensorComparison B S hS X.2 V F
+  have h2 : IsWeaklyAssociatedPrime (etaleLocalRing B S hS X.1 xbar)
+      (chartStalkTensorEtaleLocalRing B S hS X.1 X.2 V F)
+      (IsLocalRing.maximalIdeal (etaleLocalRing B S hS X.1 xbar)) :=
     IsWeaklyAssociatedPrime.of_linearEquiv
-      (asIso (chartStalkTensorComparison B S hS X.property V F)).toLinearEquiv.symm h
+      (asIso (chartStalkTensorComparison B S hS X.2 V F)).toLinearEquiv.symm h
   have h3 := Stacks.WeaklyAssociatedPrimes.isWeaklyAssociatedPrime_comap_tensorProduct
-    (R := chartLocalRing B S hS X.obj V) (S := etaleLocalRing B S hS X.obj xbar)
-    (N := etaleLocalRing B S hS X.obj xbar)
-    (M := chartZariskiModuleStalk B S hS X.obj X.property V F) hfin h2
+    (R := chartLocalRing B S hS X.1 V) (S := etaleLocalRing B S hS X.1 xbar)
+    (N := etaleLocalRing B S hS X.1 xbar)
+    (M := chartZariskiModuleStalk B S hS X.1 X.2 V F) hfin h2
   rw [IsLocalRing.maximalIdeal_comap] at h3
   exact (isWeaklyAssociatedPoint_restrictToChart_iff_isWeaklyAssociatedPrime
     B S hS X V F).mpr h3
@@ -472,17 +472,17 @@ associated to `φ^*F` exactly when the maximal ideal of `𝒪_{X, x̄}` is a wea
 of `F_{x̄}`. -/
 @[stacks 0CTW "conditions (1) and (3) at an étale neighbourhood"]
 theorem isWeaklyAssociatedPoint_restrictToChart_iff
-    {xbar : GeometricPoint B S hS X.obj} (V : SmallEtaleNeighborhood xbar)
-    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite] :
-    Stacks.Divisors.IsWeaklyAssociatedPoint (restrictToChart B S hS X.property F V.chart)
-        (chartPoint B S hS X.obj V) ↔
-      letI : IsLocalRing (etaleLocalRing B S hS X.obj xbar) :=
-        isLocalRing_etaleLocalRing B S hS X.obj X.property xbar
-      letI : Module (etaleLocalRing B S hS X.obj xbar) (geometricModuleStalk B S hS X xbar F) :=
+    {xbar : GeometricPoint B S hS X.1} (V : SmallEtaleNeighborhood xbar)
+    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite] :
+    Stacks.Divisors.IsWeaklyAssociatedPoint (restrictToChart B S hS X.2 F V.chart)
+        (chartPoint B S hS X.1 V) ↔
+      letI : IsLocalRing (etaleLocalRing B S hS X.1 xbar) :=
+        isLocalRing_etaleLocalRing B S hS X.1 X.2 xbar
+      letI : Module (etaleLocalRing B S hS X.1 xbar) (geometricModuleStalk B S hS X xbar F) :=
         (geometricModuleStalk B S hS X xbar F).isModule
-      IsWeaklyAssociatedPrime (etaleLocalRing B S hS X.obj xbar)
+      IsWeaklyAssociatedPrime (etaleLocalRing B S hS X.1 xbar)
         (geometricModuleStalk B S hS X xbar F)
-        (IsLocalRing.maximalIdeal (etaleLocalRing B S hS X.obj xbar)) :=
+        (IsLocalRing.maximalIdeal (etaleLocalRing B S hS X.1 xbar)) :=
   ⟨isWeaklyAssociatedPrime_maximalIdeal_geometricModuleStalk_of_chart B S hS X V F,
     isWeaklyAssociatedPoint_restrictToChart_of_isWeaklyAssociatedPrime B S hS X V F⟩
 
@@ -491,11 +491,11 @@ chart is weakly associated to `φ^*F` then the point of `X` it lies over is weak
 to `F`. -/
 @[stacks 0CTW "condition (1) implies the weak association of Stacks 0CTX"]
 theorem isWeaklyAssociatedPoint_of_isWeaklyAssociatedPoint_restrictToChart
-    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite] (x : points B S hS X.obj)
-    {xbar : GeometricPoint B S hS X.obj} (hxbar : xbar.LiesOver x)
+    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite] (x : points B S hS X.1)
+    {xbar : GeometricPoint B S hS X.1} (hxbar : xbar.LiesOver x)
     (V : SmallEtaleNeighborhood xbar)
-    (h : Stacks.Divisors.IsWeaklyAssociatedPoint (restrictToChart B S hS X.property F V.chart)
-      (chartPoint B S hS X.obj V)) :
+    (h : Stacks.Divisors.IsWeaklyAssociatedPoint (restrictToChart B S hS X.2 F V.chart)
+      (chartPoint B S hS X.1 V)) :
     IsWeaklyAssociatedPoint B S hS X F x :=
   ⟨xbar, hxbar,
     isWeaklyAssociatedPrime_maximalIdeal_geometricModuleStalk_of_chart B S hS X V F h⟩
@@ -505,12 +505,12 @@ on the chart: if the point of one étale scheme chart of `x̄` is weakly associa
 restriction of `F` there, so is the point of any other. -/
 @[stacks 0CTW "conditions (1) and (2) for the étale neighbourhoods of a geometric point"]
 theorem isWeaklyAssociatedPoint_restrictToChart_of_restrictToChart
-    {xbar : GeometricPoint B S hS X.obj} (V V' : SmallEtaleNeighborhood xbar)
-    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite]
-    (h : Stacks.Divisors.IsWeaklyAssociatedPoint (restrictToChart B S hS X.property F V.chart)
-      (chartPoint B S hS X.obj V)) :
-    Stacks.Divisors.IsWeaklyAssociatedPoint (restrictToChart B S hS X.property F V'.chart)
-      (chartPoint B S hS X.obj V') :=
+    {xbar : GeometricPoint B S hS X.1} (V V' : SmallEtaleNeighborhood xbar)
+    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite]
+    (h : Stacks.Divisors.IsWeaklyAssociatedPoint (restrictToChart B S hS X.2 F V.chart)
+      (chartPoint B S hS X.1 V)) :
+    Stacks.Divisors.IsWeaklyAssociatedPoint (restrictToChart B S hS X.2 F V'.chart)
+      (chartPoint B S hS X.1 V') :=
   isWeaklyAssociatedPoint_restrictToChart_of_isWeaklyAssociatedPrime B S hS X V' F
     (isWeaklyAssociatedPrime_maximalIdeal_geometricModuleStalk_of_chart B S hS X V F h)
 
@@ -520,16 +520,15 @@ corresponding point of some étale scheme chart is weakly associated to the rest
 there. -/
 @[stacks 0CTW "conditions (1) and (2) as the weak association of Stacks 0CTX"]
 theorem isWeaklyAssociatedPoint_iff_exists_restrictToChart
-    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite] (x : points B S
-        hS X.obj) :
+    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite] (x : points B S hS X.1) :
     IsWeaklyAssociatedPoint B S hS X F x ↔
-      ∃ (xbar : GeometricPoint B S hS X.obj), xbar.LiesOver x ∧
+      ∃ (xbar : GeometricPoint B S hS X.1), xbar.LiesOver x ∧
         ∃ V : SmallEtaleNeighborhood xbar,
-          Stacks.Divisors.IsWeaklyAssociatedPoint (restrictToChart B S hS X.property F V.chart)
-            (chartPoint B S hS X.obj V) := by
+          Stacks.Divisors.IsWeaklyAssociatedPoint (restrictToChart B S hS X.2 F V.chart)
+            (chartPoint B S hS X.1 V) := by
   refine ⟨fun ⟨xbar, hxbar, h3⟩ => ?_, fun ⟨_, hxbar, V, h1⟩ =>
     isWeaklyAssociatedPoint_of_isWeaklyAssociatedPoint_restrictToChart B S hS X F x hxbar V h1⟩
-  obtain ⟨V⟩ := nonempty_smallEtaleNeighborhood X.property xbar
+  obtain ⟨V⟩ := nonempty_smallEtaleNeighborhood X.2 xbar
   exact ⟨xbar, hxbar, V,
     isWeaklyAssociatedPoint_restrictToChart_of_isWeaklyAssociatedPrime B S hS X V F h3⟩
 

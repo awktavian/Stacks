@@ -54,17 +54,6 @@ attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance hasPullbacks_presheaf_NormalizedBlowupEtaleBaseChange :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-/-- Pullbacks of presheaves on the big fppf site, as a high-priority shortcut. -/
-local instance (priority := high) hasPullback_presheaf_NormalizedBlowupEtaleBaseChange
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- The blowing up at a closed point is the blowing up in the reduced closed subspace on the
 point: being the blowing up is invariant under isomorphism over the base. -/
 theorem IsBlowupAtClosedPoint.isBlowupAlong {X Y : AlgebraicSpaces B S hS}
@@ -104,12 +93,12 @@ theorem isIso_of_isPullback_of_isBlowupAtClosedPoint_of_isEtale {T A A' W : Alge
   refine h.isIso_of_isEffectiveCartierDivisor
     (isEffectiveCartierDivisor_of_isEmpty_points B S hS T _ ⟨fun w => ?_⟩)
   have hw := Set.mem_range_self (f := pointsMap B S hS _
-    (preimageClosedSubspace φ (closedPointSubspace B S hS a ha)).val.ι) w
-  have hrange := subspacePointSet_preimage B S hS φ.hom (closedPointSubspace B S hS a ha).val
+    (preimageClosedSubspace φ (closedPointSubspace B S hS a ha)).1.ι) w
+  have hrange := subspacePointSet_preimage B S hS φ.hom (closedPointSubspace B S hS a ha).1
   simp only [subspacePointSet] at hrange
   change _ ∈ Set.range (pointsMap B S hS
-    ((closedPointSubspace B S hS a ha).val.preimage φ.hom).toFunctor
-    ((closedPointSubspace B S hS a ha).val.preimage φ.hom).ι) at hw
+    ((closedPointSubspace B S hS a ha).1.preimage φ.hom).toFunctor
+    ((closedPointSubspace B S hS a ha).1.preimage φ.hom).ι) at hw
   rw [hrange, range_pointsMap_ι_closedPointSubspace a ha, hfib] at hw
   exact hw
 
@@ -221,7 +210,7 @@ theorem IsNormalizationOfBlowupAtClosedPoint.exists_iso {T W₁ W₂ : Algebraic
   let μ : W₁.obj ≅ W₂.obj := e₁ ≪≫ asIso m ≪≫ e₂.symm
   refine ⟨ObjectProperty.isoMk _ μ, ?_⟩
   apply ObjectProperty.hom_ext
-  change μ.hom ≫ q₂.hom = q₁.hom
+  show μ.hom ≫ q₂.hom = q₁.hom
   rw [h₁e, h₂e]
   simp only [μ, Iso.trans_hom, Iso.symm_hom, asIso_hom, Category.assoc, Iso.inv_hom_id_assoc]
   rw [reassoc_of% hm.w, ← ObjectProperty.FullSubcategory.comp_hom, hε]

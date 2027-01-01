@@ -302,9 +302,9 @@ instance isIso_openSubspaceOfPointsRestrict_emptyToBase :
   refine @NatIso.isIso_of_isIso_app _ _ _ _ _ _ _ (fun V => ?_)
   rw [isIso_iff_bijective]
   refine ⟨fun x y _ => ?_, fun y => ?_⟩
-  · have := isEmpty_toScheme_of_hom_emptySiteObject x.val
+  · have := isEmpty_toScheme_of_hom_emptySiteObject x.1
     exact Subtype.ext (hom_ext_of_isEmpty _ _)
-  · have := isEmpty_toScheme_of_mem_openSubspaceOfPoints_empty y.property
+  · have := isEmpty_toScheme_of_mem_openSubspaceOfPoints_empty y.2
     exact ⟨⟨homOfIsEmpty _ _, fun _ _ => Set.notMem_empty _⟩,
       Subtype.ext (hom_ext_of_isEmpty _ _)⟩
 
@@ -317,11 +317,11 @@ instance isIso_completionSubfunctorRestrict_emptyToBase :
   refine @NatIso.isIso_of_isIso_app _ _ _ _ _ _ _ (fun V => ?_)
   rw [isIso_iff_bijective]
   refine ⟨fun x y _ => ?_, fun y => ?_⟩
-  · have := isEmpty_toScheme_of_hom_emptySiteObject x.val.down
-    exact Subtype.ext (ULift.ext (hom_ext_of_isEmpty _ _))
-  · have := isEmpty_toScheme_of_hasImageIn_empty y.property
+  · have := isEmpty_toScheme_of_hom_emptySiteObject x.1.down
+    exact Subtype.ext (ULift.ext _ _ (hom_ext_of_isEmpty _ _))
+  · have := isEmpty_toScheme_of_hasImageIn_empty y.2
     exact ⟨⟨ULift.up (homOfIsEmpty _ _), hasImageIn_empty_of_isEmpty _⟩,
-      Subtype.ext (ULift.ext (hom_ext_of_isEmpty _ _))⟩
+      Subtype.ext (ULift.ext _ _ (hom_ext_of_isEmpty _ _))⟩
 
 /-- `∅ ⟶ S` induces an isomorphism of the completions along the empty set. -/
 instance isIso_completionSheafRestrict_emptyToBase :

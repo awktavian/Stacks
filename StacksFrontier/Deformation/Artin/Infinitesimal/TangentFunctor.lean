@@ -99,6 +99,7 @@ at that level. -/
 attribute [local implicit_reducible] CategoryTheory.Functor.Fiber
   CategoryTheory.Functor.Fiber.fiberInclusion
   CategoryTheory.Functor.ChoiceOfPullbacks.pullbackFunctor
+  CategoryTheory.Under.post
 
 universe u v w
 
@@ -261,11 +262,11 @@ public theorem underPost_isFiberedInGroupoids (p : X ⥤ C) (hp : p.IsFiberedInG
   intro U
   refine ⟨?_⟩
   intro a b m
-  have : p.IsHomLift (𝟙 U.right) m.val.right := underPost_isHomLift_right p _ _ m.property
-  have : p.IsStronglyCartesian (𝟙 U.right) m.val.right := hp.isStronglyCartesian_homLift _ _
-  have : IsIso m.val.right := Functor.IsStronglyCartesian.isIso_of_base_isIso p (𝟙 U.right) _
-  have : IsIso m.val := isIso_of_isIso_right m.val
-  have he : (Functor.Fiber.isoMk (asIso m.val) m.property).hom = m := rfl
+  have : p.IsHomLift (𝟙 U.right) m.1.right := underPost_isHomLift_right p _ _ m.2
+  have : p.IsStronglyCartesian (𝟙 U.right) m.1.right := hp.isStronglyCartesian_homLift _ _
+  have : IsIso m.1.right := Functor.IsStronglyCartesian.isIso_of_base_isIso p (𝟙 U.right) _
+  have : IsIso m.1 := isIso_of_isIso_right m.1
+  have he : (Functor.Fiber.isoMk (asIso m.1) m.2).hom = m := rfl
   rw [← he]
   infer_instance
 
@@ -288,7 +289,7 @@ variable {C : Type u} [Category C] {D : Type v} [Category D]
   {U V : C} (f : U ⟶ V) (x : p.Fiber U)
 
 /-- The arrow of `D` over `f` attached to an object of the iso-fibre of `f^*` over `x`. -/
-public def isoFiberArrow (t : Functor.IsoFiber (c.pullbackFunctor f) x) : x.val ⟶ t.obj.left.val :=
+public def isoFiberArrow (t : Functor.IsoFiber (c.pullbackFunctor f) x) : x.1 ⟶ t.obj.left.1 :=
   have : IsIso t.obj.hom := t.property
   Fiber.fiberInclusion.map (inv t.obj.hom) ≫ c.map f t.obj.left
 
@@ -302,18 +303,18 @@ public theorem isoFiberArrow_isHomLift (t : Functor.IsoFiber (c.pullbackFunctor 
 
 /-- The lift of `x` along `f` attached to an object of the iso-fibre of `f^*` at `x`. -/
 public def isoFiberToUnderObj (t : Functor.IsoFiber (c.pullbackFunctor f) x) :
-    (Under.post p).Fiber (Under.mk (eqToHom x.property ≫ f)) := by
+    (Under.post p).Fiber (Under.mk (eqToHom x.2 ≫ f)) := by
   have : p.IsHomLift f (isoFiberArrow p c f x t) := isoFiberArrow_isHomLift p c f x t
   refine ⟨Under.mk (isoFiberArrow p c f x t), ?_⟩
-  apply StructuredArrow.obj_ext _ _ t.obj.left.property
-  change p.map (isoFiberArrow p c f x t) ≫ eqToHom t.obj.left.property = eqToHom x.property ≫ f
+  apply StructuredArrow.obj_ext _ _ t.obj.left.2
+  change p.map (isoFiberArrow p c f x t) ≫ eqToHom t.obj.left.2 = eqToHom x.2 ≫ f
   rw [IsHomLift.fac' p f (isoFiberArrow p c f x t)]
   simp
 
 /-- The arrows attached to the objects of the iso-fibre are compatible with its morphisms. -/
 public theorem isoFiberArrow_naturality
     {s t : Functor.IsoFiber (c.pullbackFunctor f) x} (m : s ⟶ t) :
-    isoFiberArrow p c f x s ≫ m.hom.left.val = isoFiberArrow p c f x t := by
+    isoFiberArrow p c f x s ≫ m.hom.left.1 = isoFiberArrow p c f x t := by
   have : IsIso s.obj.hom := s.property
   have : IsIso t.obj.hom := t.property
   have hm : inv s.obj.hom ≫ c.homMap f m.hom.left = inv t.obj.hom := by
@@ -329,19 +330,19 @@ public theorem isoFiberArrow_naturality
 /-- The morphism of lifts attached to a morphism of the iso-fibre. -/
 public def isoFiberToUnderMap {s t : Functor.IsoFiber (c.pullbackFunctor f) x} (m : s ⟶ t) :
     isoFiberToUnderObj p c f x s ⟶ isoFiberToUnderObj p c f x t := by
-  refine ⟨Under.homMk m.hom.left.val (isoFiberArrow_naturality p c f x m),
-    IsHomLift.of_fac' _ _ _ (isoFiberToUnderObj p c f x s).property
-      (isoFiberToUnderObj p c f x t).property ?_⟩
+  refine ⟨Under.homMk m.hom.left.1 (isoFiberArrow_naturality p c f x m),
+    IsHomLift.of_fac' _ _ _ (isoFiberToUnderObj p c f x s).2
+      (isoFiberToUnderObj p c f x t).2 ?_⟩
   apply Under.UnderMorphism.ext
-  change p.map m.hom.left.val = _
-  have : p.IsHomLift (𝟙 V) m.hom.left.val := m.hom.left.property
+  change p.map m.hom.left.1 = _
+  have : p.IsHomLift (𝟙 V) m.hom.left.1 := m.hom.left.2
   simp only [Under.comp_right, Under.eqToHom_right, Under.id_right]
-  exact IsHomLift.fac' p (𝟙 V) m.hom.left.val
+  exact IsHomLift.fac' p (𝟙 V) m.hom.left.1
 
 /-- The comparison from the iso-fibre of the pullback functor along `f` at `x` to the fibre
 of lifts of `x` along `f`. -/
 public def isoFiberToUnder : Functor.IsoFiber (c.pullbackFunctor f) x ⥤
-    (Under.post p).Fiber (Under.mk (eqToHom x.property ≫ f)) where
+    (Under.post p).Fiber (Under.mk (eqToHom x.2 ≫ f)) where
   obj := isoFiberToUnderObj p c f x
   map := isoFiberToUnderMap p c f x
   map_id _ := by apply Fiber.hom_ext; apply Under.UnderMorphism.ext; rfl
@@ -353,18 +354,18 @@ public theorem isoFiberToUnder_faithful : (isoFiberToUnder p c f x).Faithful whe
     apply ObjectProperty.hom_ext
     apply CostructuredArrow.hom_ext
     apply Fiber.hom_ext
-    exact congrArg (fun k => k.val.right) h
+    exact congrArg (fun k => k.1.right) h
 
 /-- The comparison to the fibre of lifts is full. -/
 public theorem isoFiberToUnder_full : (isoFiberToUnder p c f x).Full where
   map_surjective {s t} φ := by
     have : IsIso s.obj.hom := s.property
     have : IsIso t.obj.hom := t.property
-    let m : s.obj.left ⟶ t.obj.left := ⟨φ.val.right, underPost_isHomLift_right p _ _ φ.property⟩
+    let m : s.obj.left ⟶ t.obj.left := ⟨φ.1.right, underPost_isHomLift_right p _ _ φ.2⟩
     have he : inv s.obj.hom ≫ c.homMap f m = inv t.obj.hom := by
       apply fiber_hom_ext_of_cartesian f (c.map f t.obj.left) inferInstance
       rw [Functor.map_comp, Category.assoc, c.homMap_fac, ← Category.assoc]
-      exact Under.w φ.val
+      exact Under.w φ.1
     have hm : (c.pullbackFunctor f).map m ≫ t.obj.hom = s.obj.hom := by
       calc
         (c.pullbackFunctor f).map m ≫ t.obj.hom =
@@ -375,14 +376,13 @@ public theorem isoFiberToUnder_full : (isoFiberToUnder p c f x).Full where
     apply Under.UnderMorphism.ext
     rfl
 
-private theorem underFiber_isHomLift (a : (Under.post p).Fiber
-    (Under.mk (eqToHom x.property ≫ f))) :
-    p.IsHomLift f a.val.hom := by
-  have hy : p.obj a.val.right = V := congrArg Under.right a.property
-  apply IsHomLift.of_fac p f a.val.hom x.property hy
-  have hw := Under.w (eqToHom a.property)
+private theorem underFiber_isHomLift (a : (Under.post p).Fiber (Under.mk (eqToHom x.2 ≫ f))) :
+    p.IsHomLift f a.1.hom := by
+  have hy : p.obj a.1.right = V := congrArg Under.right a.2
+  apply IsHomLift.of_fac p f a.1.hom x.2 hy
+  have hw := Under.w (eqToHom a.2)
   simp only [Under.eqToHom_right] at hw
-  change p.map a.val.hom ≫ eqToHom hy = eqToHom x.property ≫ f at hw
+  change p.map a.1.hom ≫ eqToHom hy = eqToHom x.2 ≫ f at hw
   rw [hw]
   simp
 
@@ -391,21 +391,21 @@ include hp in
 public theorem isoFiberToUnder_surjective :
     Function.Surjective (isoFiberToUnder p c f x).obj := by
   intro a
-  let y : p.Fiber V := ⟨a.val.right, congrArg Under.right a.property⟩
-  have ha : p.IsHomLift f a.val.hom := underFiber_isHomLift p f x a
-  have hc : p.IsCartesian f a.val.hom :=
-    (hp.isStronglyCartesian_homLift f a.val.hom).isCartesian_of_isStronglyCartesian
-  let e : c.obj f y ≅ x := fiberIsoOfCartesian f (c.map f y) a.val.hom inferInstance hc
+  let y : p.Fiber V := ⟨a.1.right, congrArg Under.right a.2⟩
+  have ha : p.IsHomLift f a.1.hom := underFiber_isHomLift p f x a
+  have hc : p.IsCartesian f a.1.hom :=
+    (hp.isStronglyCartesian_homLift f a.1.hom).isCartesian_of_isStronglyCartesian
+  let e : c.obj f y ≅ x := fiberIsoOfCartesian f (c.map f y) a.1.hom inferInstance hc
   let t₀ : Functor.IsoFiber (c.pullbackFunctor f) x :=
     ⟨CostructuredArrow.mk e.hom, show IsIso e.hom from inferInstance⟩
   refine ⟨t₀, ?_⟩
   apply Subtype.ext
-  refine (StructuredArrow.obj_ext _ a.val rfl ?_)
-  change isoFiberArrow p c f x t₀ ≫ 𝟙 _ = a.val.hom
+  refine (StructuredArrow.obj_ext _ a.1 rfl ?_)
+  change isoFiberArrow p c f x t₀ ≫ 𝟙 _ = a.1.hom
   dsimp [t₀, isoFiberArrow]
   simp only [Category.comp_id]
   rw [show inv e.hom = e.inv from IsIso.inv_eq_of_hom_inv_id e.hom_inv_id]
-  exact fiberIsoOfCartesian_inv_fac f (c.map f y) a.val.hom inferInstance hc
+  exact fiberIsoOfCartesian_inv_fac f (c.map f y) a.1.hom inferInstance hc
 
 /-- The map on isomorphism classes induced by a functor. -/
 public def isoClassMap {E : Type*} [Category E] {F : Type*} [Category F] (G : E ⥤ F) :
@@ -438,7 +438,7 @@ iso-fibre of the pullback functor along `f`. -/
 public def isoFiberUnderClassesEquiv :
     Quotient (isIsomorphicSetoid (Functor.IsoFiber (c.pullbackFunctor f) x)) ≃
       Quotient (isIsomorphicSetoid
-        ((Under.post p).Fiber (Under.mk (eqToHom x.property ≫ f)))) := by
+        ((Under.post p).Fiber (Under.mk (eqToHom x.2 ≫ f)))) := by
   have := isoFiberToUnder_full p c f x
   have := isoFiberToUnder_faithful p c f x
   exact Equiv.ofBijective (isoClassMap (isoFiberToUnder p c f x))
@@ -456,7 +456,7 @@ public def isoFiberRestrict {W : C} (i : V ⟶ W) (k : U ⟶ W) (h : f ≫ i = k
 
 /-- The base arrow of the restriction map on lifts. -/
 public def underBaseMap {W : C} (i : V ⟶ W) (k : U ⟶ W) (h : f ≫ i = k) :
-    Under.mk (eqToHom x.property ≫ f) ⟶ Under.mk (eqToHom x.property ≫ k) :=
+    Under.mk (eqToHom x.2 ≫ f) ⟶ Under.mk (eqToHom x.2 ≫ k) :=
   Under.homMk i (by simp [Category.assoc, h])
 
 /-- Restriction is compatible with the arrows out of `x`: the arrow of the restricted lift,
@@ -482,21 +482,20 @@ include hp in
 arrow `underBaseMap`. -/
 public theorem isoFiberRestrict_class {W : C} (i : V ⟶ W) (k : U ⟶ W) (h : f ≫ i = k)
     (t : Functor.IsoFiber (c.pullbackFunctor k) x) :
-    letI : (Under.post p : Under x.val ⥤ Under (p.obj x.val)).IsFibered :=
-      underPost_isFibered p hp x.val
+    letI : (Under.post p : Under x.1 ⥤ Under (p.obj x.1)).IsFibered :=
+      underPost_isFibered p hp x.1
     (Under.post p).isoClassPresheaf.map (underBaseMap p f x i k h).op
       (Quotient.mk _ (isoFiberToUnderObj p c k x t)) =
         Quotient.mk _ (isoFiberToUnderObj p c f x (isoFiberRestrict p c f x i k h t)) := by
-  let : (Under.post p : Under x.val ⥤ Under
-      (p.obj x.val)).IsFibered := underPost_isFibered p hp x.val
-  let φ : (isoFiberToUnderObj p c f x (isoFiberRestrict p c f x i k h t)).val ⟶
-      (isoFiberToUnderObj p c k x t).val :=
+  let : (Under.post p : Under x.1 ⥤ Under (p.obj x.1)).IsFibered := underPost_isFibered p hp x.1
+  let φ : (isoFiberToUnderObj p c f x (isoFiberRestrict p c f x i k h t)).1 ⟶
+      (isoFiberToUnderObj p c k x t).1 :=
     Under.homMk (c.map i t.obj.left) (isoFiberRestrict_fac p c f x i k h t)
   have hφ : (Under.post p).IsHomLift (underBaseMap p f x i k h) φ :=
-    underPost_isHomLift_of_right p _ _ (isoFiberToUnderObj p c f x _).property
-      (isoFiberToUnderObj p c k x t).property
+    underPost_isHomLift_of_right p _ _ (isoFiberToUnderObj p c f x _).2
+      (isoFiberToUnderObj p c k x t).2
         (by change p.IsHomLift i (c.map i t.obj.left); infer_instance)
-  have hc := (underPost_isFiberedInGroupoids p hp x.val).isStronglyCartesian_homLift
+  have hc := (underPost_isFiberedInGroupoids p hp x.1).isStronglyCartesian_homLift
     (underBaseMap p f x i k h) φ
   exact (Functor.isoClassMk_eq_pullbackFiber_of_isCartesian _ _ _ φ hφ
     hc.isCartesian_of_isStronglyCartesian).symm
@@ -544,15 +543,14 @@ public theorem underClassPair_bijective {W Z : C}
     (he : ∀ t,
       (e.functor.obj t).1 = isoFiberRestrict p c f x i (f ≫ i) rfl t ∧
       (e.functor.obj t).2 = isoFiberRestrict p c g x j (f ≫ i) h.symm t) :
-    letI : (Under.post p : Under x.val ⥤ Under (p.obj x.val)).IsFibered :=
-      underPost_isFibered p hp x.val
+    letI : (Under.post p : Under x.1 ⥤ Under (p.obj x.1)).IsFibered :=
+      underPost_isFibered p hp x.1
     Function.Bijective (fun a =>
       ((Under.post p).isoClassPresheaf.map (underBaseMap p f x i k hk).op a,
        (Under.post p).isoClassPresheaf.map
          (underBaseMap p g x j k (h.symm.trans hk)).op a)) := by
   subst k
-  let : (Under.post p : Under x.val ⥤ Under
-      (p.obj x.val)).IsFibered := underPost_isFibered p hp x.val
+  let : (Under.post p : Under x.1 ⥤ Under (p.obj x.1)).IsFibered := underPost_isFibered p hp x.1
   let e₀ := isoFiberUnderClassesEquiv p hp c (f ≫ i) x
   let e₁ := isoFiberUnderClassesEquiv p hp c f x
   let e₂ := isoFiberUnderClassesEquiv p hp c g x
@@ -575,15 +573,15 @@ public theorem underClassPair_bijective {W Z : C}
 include c in
 private theorem underClasses_nonempty [IsIso f] :
     Nonempty (Quotient (isIsomorphicSetoid
-      ((Under.post p).Fiber (Under.mk (eqToHom x.property ≫ f))))) := by
+      ((Under.post p).Fiber (Under.mk (eqToHom x.2 ≫ f))))) := by
   let y := c.obj (inv f) x
   let ψ := c.map (inv f) x
   have : IsIso ψ := IsStronglyCartesian.isIso_of_base_isIso p (inv f) ψ
   have hi : p.IsHomLift f (inv ψ) := by
     simpa using (IsHomLift.inv (p := p) (f := inv f) (φ := ψ))
-  have hy : (Under.post p).obj (Under.mk (inv ψ)) = Under.mk (eqToHom x.property ≫ f) := by
-    apply StructuredArrow.obj_ext _ _ y.property
-    change p.map (inv ψ) ≫ eqToHom y.property = eqToHom x.property ≫ f
+  have hy : (Under.post p).obj (Under.mk (inv ψ)) = Under.mk (eqToHom x.2 ≫ f) := by
+    apply StructuredArrow.obj_ext _ _ y.2
+    change p.map (inv ψ) ≫ eqToHom y.2 = eqToHom x.2 ≫ f
     rw [IsHomLift.fac' p f (inv ψ)]
     simp
   exact ⟨Quotient.mk _ ⟨Under.mk (inv ψ), hy⟩⟩
@@ -591,27 +589,27 @@ private theorem underClasses_nonempty [IsIso f] :
 include hp in
 private theorem underClasses_subsingleton [IsIso f] :
     Subsingleton (Quotient (isIsomorphicSetoid
-      ((Under.post p).Fiber (Under.mk (eqToHom x.property ≫ f))))) := by
+      ((Under.post p).Fiber (Under.mk (eqToHom x.2 ≫ f))))) := by
   constructor
   intro a b
   induction a using Quotient.ind with
   | _ a =>
     induction b using Quotient.ind with
     | _ b =>
-      have : p.IsHomLift f a.val.hom := underFiber_isHomLift p f x a
-      have : p.IsHomLift f b.val.hom := underFiber_isHomLift p f x b
-      have : p.IsStronglyCartesian f a.val.hom := hp.isStronglyCartesian_homLift _ _
-      have : p.IsStronglyCartesian f b.val.hom := hp.isStronglyCartesian_homLift _ _
-      have : IsIso a.val.hom := IsStronglyCartesian.isIso_of_base_isIso p f _
-      have : IsIso b.val.hom := IsStronglyCartesian.isIso_of_base_isIso p f _
-      let φ : a.val ⟶ b.val := Under.homMk (inv a.val.hom ≫ b.val.hom) (by simp)
-      have hφ : (Under.post p).IsHomLift (𝟙 (Under.mk (eqToHom x.property ≫ f))) φ := by
+      have : p.IsHomLift f a.1.hom := underFiber_isHomLift p f x a
+      have : p.IsHomLift f b.1.hom := underFiber_isHomLift p f x b
+      have : p.IsStronglyCartesian f a.1.hom := hp.isStronglyCartesian_homLift _ _
+      have : p.IsStronglyCartesian f b.1.hom := hp.isStronglyCartesian_homLift _ _
+      have : IsIso a.1.hom := IsStronglyCartesian.isIso_of_base_isIso p f _
+      have : IsIso b.1.hom := IsStronglyCartesian.isIso_of_base_isIso p f _
+      let φ : a.1 ⟶ b.1 := Under.homMk (inv a.1.hom ≫ b.1.hom) (by simp)
+      have hφ : (Under.post p).IsHomLift (𝟙 (Under.mk (eqToHom x.2 ≫ f))) φ := by
         have hi : p.IsHomLift (𝟙 V) φ.right := by
-          have hh : p.IsHomLift (inv f ≫ f) (inv a.val.hom ≫ b.val.hom) := inferInstance
+          have hh : p.IsHomLift (inv f ≫ f) (inv a.1.hom ≫ b.1.hom) := inferInstance
           simpa only [IsIso.inv_hom_id, φ, Under.homMk_right] using hh
-        exact underPost_isHomLift_of_right p _ _ a.property b.property hi
+        exact underPost_isHomLift_of_right p _ _ a.2 b.2 hi
       have : IsIso φ.right := by
-        change IsIso (inv a.val.hom ≫ b.val.hom)
+        change IsIso (inv a.1.hom ≫ b.1.hom)
         infer_instance
       have : IsIso φ := isIso_of_isIso_right φ
       exact Quotient.sound ⟨Fiber.isoMk (asIso φ) hφ⟩
@@ -937,12 +935,12 @@ public def IsCanonicalLiftTransition {M N : SiteModule A B} (f : M ⟶ N)
     (yN : (Under.post p).Fiber
       (Under.mk (eqToHom hx ≫ squareZeroArrow A B S hS toS hA N))),
     Quotient.mk _ yM = a ∧ Quotient.mk _ yN = b ∧
-    ∃ φ : yN.val ⟶ yM.val,
+    ∃ φ : yN.1 ⟶ yM.1,
       (Under.post p).IsCartesian ((Under.post p).map φ) φ ∧
       (BigFppfOver.toScheme B S hS).map
-        (eqToHom (congrArg (fun t : Under (p.obj x) => t.right) yN.property).symm ≫
+        (eqToHom (congrArg (fun t : Under (p.obj x) => t.right) yN.2).symm ≫
           ((Under.post p).map φ).right ≫
-          eqToHom (congrArg (fun t : Under (p.obj x) => t.right) yM.property)) =
+          eqToHom (congrArg (fun t : Under (p.obj x) => t.right) yM.2)) =
         Spec.map (squareZeroRingMap A B f)
 
 /-- A lift over `A[N]` is the pullback of a lift over `A[M]` along a module map `M ⟶ N`,
@@ -955,9 +953,9 @@ public def IsPullbackOfSquareZeroLift {M N : SiteModule A B} (f : M ⟶ N)
     (b' : (Under.post p).Fiber
         (Under.mk (eqToHom hx ≫ squareZeroArrow A B S hS toS hA N))),
     Quotient.mk _ a' = a ∧ Quotient.mk _ b' = b ∧
-      ∃ φ : b'.val.right ⟶ a'.val.right,
+      ∃ φ : b'.1.right ⟶ a'.1.right,
         p.IsStronglyCartesian (squareZeroOverMap A B S hS toS f) φ ∧
-          b'.val.hom ≫ φ = a'.val.hom
+          b'.1.hom ≫ φ = a'.1.hom
 
 private abbrev liftBase {M : SiteModule A B} : Under (p.obj x) :=
   Under.mk (eqToHom hx ≫ squareZeroArrow A B S hS toS hA M)
@@ -1000,8 +998,8 @@ private theorem liftClassFunctor_naturality (hp : p.IsFiberedInGroupoids)
   | _ a =>
     let g := liftBaseMap A B S hS toS hA p x hx f
     let b := Functor.pullbackFiber q a g
-    let φ : b.val ⟶ a.val := Functor.IsPreFibered.pullbackMap a.property g
-    have hc : q.IsCartesian g φ := Functor.IsPreFibered.pullbackMap.IsCartesian a.property g
+    let φ : b.1 ⟶ a.1 := Functor.IsPreFibered.pullbackMap a.2 g
+    have hc : q.IsCartesian g φ := Functor.IsPreFibered.pullbackMap.IsCartesian a.2 g
     have hφ : q.IsHomLift g φ := hc.toIsHomLift
     change IsCanonicalLiftTransition A B S hS toS hA p x hx f (Quotient.mk _ a)
         (Quotient.mk _ b) ∧

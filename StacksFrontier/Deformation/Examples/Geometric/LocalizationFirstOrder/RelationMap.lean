@@ -75,7 +75,7 @@ theorem exists_lift_adjusted_by_cotangentSpaceMap
   let : Module k N := Module.compHom N (algebraMap k B)
   let : IsScalarTower k P.Ring N := IsScalarTower.of_algebraMap_smul (by
     intro a n
-    change (algebraMap P.Ring B (algebraMap k P.Ring a)) • n =
+    show (algebraMap P.Ring B (algebraMap k P.Ring a)) • n =
       (algebraMap k B a) • n
     rw [← IsScalarTower.algebraMap_apply k P.Ring B])
   let eLin : N →ₗ[P.Ring] I :=
@@ -84,7 +84,7 @@ theorem exists_lift_adjusted_by_cotangentSpaceMap
       map_smul' := by
         intro r n
         apply Subtype.ext
-        change (X.kernelEquiv ((algebraMap P.Ring B r) • n) : X.B') =
+        show (X.kernelEquiv ((algebraMap P.Ring B r) • n) : X.B') =
           f r * (X.kernelEquiv n : X.B')
         rw [← IsScalarTower.algebraMap_smul (R := B) (A := C)
           (algebraMap P.Ring B r) n, ← hf, kernelEquiv_smul_toB] }
@@ -95,11 +95,11 @@ theorem exists_lift_adjusted_by_cotangentSpaceMap
   let g : P.Ring →ₐ[k] X.B' := liftOfDerivationToSquareZero I X.sq_zero dI
   refine ⟨g, ?_, ?_⟩
   · intro p
-    change X.toB ((dI p : X.B') + f p) = _
+    show X.toB ((dI p : X.B') + f p) = _
     have hd : X.toB (dI p : X.B') = 0 := (dI p).property
     rw [map_add, hd, zero_add, hf]
   · intro p
-    change (dI p : X.B') + f p =
+    show (dI p : X.B') + f p =
       f p + (X.kernelEquiv (u (KaehlerDifferential.D k P.Ring p)) : X.B')
     rw [add_comm]
     rfl
@@ -139,7 +139,7 @@ private theorem exists_presentationExtensionMap_baseChange
   let : Module k N := Module.compHom N (algebraMap k B)
   let : IsScalarTower k P.Ring N := IsScalarTower.of_algebraMap_smul (by
     intro a n
-    change (algebraMap P.Ring B (algebraMap k P.Ring a)) • n =
+    show (algebraMap P.Ring B (algebraMap k P.Ring a)) • n =
       (algebraMap k B a) • n
     rw [IsScalarTower.algebraMap_apply k P.Ring B])
   let : Module P.Ringᵐᵒᵖ N := Module.compHom N
@@ -159,12 +159,12 @@ private theorem exists_presentationExtensionMap_baseChange
         exact congrArg Subtype.val (Y.kernelEquiv.map_add (j x) (j y))
       map_smul' := by
         intro a n
-        change (Y.kernelEquiv (j ((algebraMap k B a) • n)) : Y.B') = _
+        show (Y.kernelEquiv (j ((algebraMap k B a) • n)) : Y.B') = _
         rw [map_smul]
         have h := kernelEquiv_smul_toB Y (algebraMap k Y.B' a) (j n)
         have ha : Y.toB (algebraMap k Y.B' a) = algebraMap k C a := Y.toB.commutes a
         rw [ha] at h
-        change (Y.kernelEquiv ((algebraMap k B a) • j n) : Y.B') = _
+        show (Y.kernelEquiv ((algebraMap k B a) • j n) : Y.B') = _
         rw [← IsScalarTower.algebraMap_smul (R := B) (A := C)
           (algebraMap k B a) (j n)]
         rw [← IsScalarTower.algebraMap_apply k B C]
@@ -178,9 +178,9 @@ private theorem exists_presentationExtensionMap_baseChange
     rw [← pow_two, Y.sq_zero] at hxy
     exact hxy
   have hfg (p : P.Ring) (n : N) : g (p • n) = f p * g n := by
-    change (Y.kernelEquiv (j ((algebraMap P.Ring B p) • n)) : Y.B') = _
+    show (Y.kernelEquiv (j ((algebraMap P.Ring B p) • n)) : Y.B') = _
     rw [map_smul]
-    change (Y.kernelEquiv ((algebraMap P.Ring B p) • j n) : Y.B') = _
+    show (Y.kernelEquiv ((algebraMap P.Ring B p) • j n) : Y.B') = _
     rw [← IsScalarTower.algebraMap_smul (R := B) (A := C)
       (algebraMap P.Ring B p) (j n)]
     rw [← hf, kernelEquiv_smul_toB]
@@ -241,7 +241,7 @@ private theorem exists_compatibleAlgHom_of_cotangentMap
   let : Module k N := Module.compHom N (algebraMap k B)
   let : IsScalarTower k P.Ring N := IsScalarTower.of_algebraMap_smul (by
     intro a n
-    change (algebraMap P.Ring B (algebraMap k P.Ring a)) • n =
+    show (algebraMap P.Ring B (algebraMap k P.Ring a)) • n =
       (algebraMap k B a) • n
     rw [IsScalarTower.algebraMap_apply k P.Ring B])
   let : Module P.Ringᵐᵒᵖ N := Module.compHom N
@@ -261,7 +261,7 @@ private theorem exists_compatibleAlgHom_of_cotangentMap
     intro x
     obtain ⟨p, hp⟩ := P.algebraMap_surjective (X.toB x)
     have hm : x - fX p ∈ RingHom.ker X.toB.toRingHom := by
-      change X.toB (x - fX p) = 0
+      show X.toB (x - fX p) = 0
       rw [map_sub, hfX, hp, sub_self]
     let n := X.kernelEquiv.symm ⟨x - fX p, hm⟩
     refine ⟨TrivSqZeroExt.inl p + TrivSqZeroExt.inr n, ?_⟩
@@ -297,7 +297,7 @@ private theorem exists_compatibleAlgHom_of_cotangentMap
           (l (Algebra.Extension.Cotangent.mk p) + t.snd) : X.B') = 0 :=
         hadd.trans (h.symm.trans htX)
       exact X.kernelEquiv.map_eq_zero_iff.mp (Subtype.ext hz)
-    change gY t = 0
+    show gY t = 0
     rw [← t.inl_fst_add_inr_snd_eq, map_add, hgY₁, hgY₂]
     have hy := hlY p
     change (Y.kernelEquiv (j (l (Algebra.Extension.Cotangent.mk p))) : Y.B') =
@@ -390,7 +390,7 @@ private theorem squareZeroRelationIdeal_le_ker
     squareZeroRelationIdeal I l hIop ≤
       RingHom.ker (f.comp (TrivSqZeroExt.fstHom R R N).toRingHom) := by
   rintro _ ⟨i, rfl⟩
-  change f i = 0
+  show f i = 0
   exact hf i.property
 
 /-- The quotient of the trivial square-zero extension by the graph of a relation map, mapped
@@ -450,20 +450,20 @@ private theorem squareZeroRelationKernelMap_bijective
     subst i
     simpa using sub_eq_zero.mp (by simpa using hn)
   · intro x
-    obtain ⟨t, ht⟩ := Ideal.Quotient.mk_surjective x.val
+    obtain ⟨t, ht⟩ := Ideal.Quotient.mk_surjective x.1
     have hmem : t.fst ∈ I := by
       rw [hf]
-      change f t.fst = 0
+      show f t.fst = 0
       have hx := x.property
       rw [← ht] at hx
       exact hx
     let i : I := ⟨t.fst, hmem⟩
     refine ⟨t.snd + l i, ?_⟩
     apply Subtype.ext
-    change Ideal.Quotient.mk _ (TrivSqZeroExt.inr (t.snd + l i)) = x.val
+    show Ideal.Quotient.mk _ (TrivSqZeroExt.inr (t.snd + l i)) = x.1
     rw [← ht]
     apply Ideal.Quotient.eq.mpr
-    change TrivSqZeroExt.inr (t.snd + l i) - t ∈
+    show TrivSqZeroExt.inr (t.snd + l i) - t ∈
       squareZeroRelationIdeal I l hIop
     refine ⟨-i, ?_⟩
     apply TrivSqZeroExt.ext
@@ -491,12 +491,12 @@ private theorem squareZeroRelationQuotientMap_sq_zero
     rw [hf]
     exact hy
   let j : I := ⟨u.fst, hu⟩
-  change Ideal.Quotient.mk _ (t * u) = 0
+  show Ideal.Quotient.mk _ (t * u) = 0
   apply Ideal.Quotient.eq_zero_iff_mem.mpr
   refine ⟨t.fst • j, ?_⟩
   apply TrivSqZeroExt.ext
   · rfl
-  · change t.fst • u.snd + MulOpposite.op u.fst • t.snd = -(l (t.fst • j))
+  · show t.fst • u.snd + MulOpposite.op u.fst • t.snd = -(l (t.fst • j))
     rw [hI t.fst ht u.snd, hIop u.fst hu t.snd, map_smul,
       hI t.fst ht (l j)]
     simp
@@ -544,16 +544,16 @@ private theorem squareZeroRelationKernel_smul
   intro c n
   obtain ⟨t, rfl⟩ := Ideal.Quotient.mk_surjective c
   apply Subtype.ext
-  change (e ((q (Ideal.Quotient.mk J t)) • e.symm (e n))).val =
+  show (e ((q (Ideal.Quotient.mk J t)) • e.symm (e n))).val =
     ((Ideal.Quotient.mk J t) • e n).val
   rw [e.symm_apply_apply]
-  change Ideal.Quotient.mk J (TrivSqZeroExt.inr (f t.fst • n)) =
+  show Ideal.Quotient.mk J (TrivSqZeroExt.inr (f t.fst • n)) =
     Ideal.Quotient.mk J t * Ideal.Quotient.mk J (TrivSqZeroExt.inr n)
   rw [← map_mul]
   congr 1
   apply TrivSqZeroExt.ext
   · simp
-  · change f t.fst • n = t.fst • n + MulOpposite.op (0 : R) • t.snd
+  · show f t.fst • n = t.fst • n + MulOpposite.op (0 : R) • t.snd
     rw [← hscalar t.fst n]
     simp
 

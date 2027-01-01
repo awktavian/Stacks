@@ -101,12 +101,12 @@ theorem Ring.ord_ringEquiv {R T : Type*} [CommRing R] [CommRing T] (φ : R ≃+*
   have hspan : Ideal.span {φ x} = (Ideal.span {x}).map (φ : R →+* T) := by
     rw [Ideal.map_span, Set.image_singleton]
     rfl
-  change Module.length R (R ⧸ Ideal.span {x}) = Module.length T (T ⧸ Ideal.span {φ x})
+  show Module.length R (R ⧸ Ideal.span {x}) = Module.length T (T ⧸ Ideal.span {φ x})
   refine Module.length_eq_of_surjective_of_addEquiv (φ : R →+* T) φ.surjective
     (Ideal.quotientEquiv (Ideal.span {x}) (Ideal.span {φ x}) φ hspan).symm.toAddEquiv ?_
   intro r n
   obtain ⟨m, rfl⟩ := Ideal.Quotient.mk_surjective n
-  change Ideal.Quotient.mk (Ideal.span {x}) (φ.symm (φ r * m)) =
+  show Ideal.Quotient.mk (Ideal.span {x}) (φ.symm (φ r * m)) =
     Ideal.Quotient.mk (Ideal.span {x}) (r * φ.symm m)
   rw [map_mul, φ.symm_apply_apply]
 
@@ -119,7 +119,7 @@ affine opens containing the point, the other the same supremum written as an ite
 theorem stalkIdeal_eq_stalk (I : X.IdealSheafData) (x : X) :
     I.stalkIdeal x = AlgebraicGeometry.IdealSheafData.stalk I x :=
   le_antisymm
-    (iSup_le fun U => le_iSup_of_le U.val (le_iSup_of_le U.property le_rfl))
+    (iSup_le fun U => le_iSup_of_le U.1 (le_iSup_of_le U.2 le_rfl))
     (iSup_le fun U => iSup_le fun hx => le_iSup_of_le ⟨U, hx⟩ le_rfl)
 
 end AlgebraicGeometry.Scheme.IdealSheafData

@@ -89,13 +89,13 @@ attribute [local instance] abelianModulesSheafTensor monoidalModules symmetricMo
   monoidalPreadditiveModules monoidalClosedModules hasTensorModules monoidalComplexes
   modulePullback_preservesAntidiagonalCoproducts liftMonoidal CochainComplex.symmetricCategory
 
--- `TopCat.Sheaf` and `TopCat.Presheaf.IsSheaf` have to unfold here because the canonical tensor
+-- `TopCat.Sheaf` and `TopCat.Presheaf.IsSheaf` join the list because the canonical tensor
 -- product's ring sheaf is `Stacks.SheafOfModules.Tensor.ringSheaf Z.sheaf`, whose argument has
 -- type `TopCat.Sheaf CommRingCat Z.carrier` while `ringSheaf` asks for a
 -- `CategoryTheory.Sheaf (Opens.grothendieckTopology Z.carrier) CommRingCat`.  The two are the
--- same type, but only once `TopCat.Sheaf` is unfolded, so without that every statement
+-- same type, but only once `TopCat.Sheaf` is unfolded, so without the attribute every statement
 -- here is ill-typed at `implicit` transparency and `rw` reports that it did not find a pattern
--- the goal visibly contains.  Mathlib makes both abbreviations, so neither is listed.
+-- the goal visibly contains.
 --
 -- `structureSheafRing` is deliberately *not* in the list.  It is globally
 -- `@[instance_reducible]`, a status that already unfolds at `implicit` transparency, so naming
@@ -103,8 +103,9 @@ attribute [local instance] abelianModulesSheafTensor monoidalModules symmetricMo
 -- here would move it off `instances` transparency and hide it from typeclass *search* -- the
 -- one thing its own declaration site asks for, the instances on `SheafOfModules R` being found
 -- only while `R` reduces to a closed term.
-attribute [local implicit_reducible] StacksDraft.KFlat.modulePullback
-  Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible]
+  StacksDraft.KFlat.modulePullback CategoryTheory.sheafCompose AlgebraicGeometry.SheafedSpace.sheaf
+  TopCat.Sheaf TopCat.Presheaf.IsSheaf Stacks.SheafOfModules.Tensor.ringSheaf
 
 /-! ### The comparison of Tag 06YU at the pinned spelling of Tag 0FPT -/
 
@@ -200,10 +201,8 @@ not exposed, so it cannot be finished by unfolding.  Everything below is written
 this definition pays for the identification **once**. -/
 def complexBraidingPair (Z : RingedSpace.{u, u})
     (K L : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Z) ℤ) :
-    (totalComplexPair
-        (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Z.sheaf)).obj (K, L) ⟶
-      (totalComplexPair
-          (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Z.sheaf)).obj (L, K) :=
+    (totalComplexPair (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Z.sheaf)).obj (K, L) ⟶
+      (totalComplexPair (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Z.sheaf)).obj (L, K) :=
   (β_ K L).hom
 
 /-- `Stacks.Cohomology.DerivedPullbackTensor.complexBraidingPair` is the Koszul symmetry. -/
@@ -259,14 +258,12 @@ def pullbackTensorModel
     (K L : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ) :
     (Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f).obj
         (DerivedCategory.Q.obj
-          ((totalComplexPair
-            (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.sheaf)).obj (K, L))) ⟶
+          ((totalComplexPair (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.sheaf)).obj (K, L))) ⟶
       DerivedCategory.Q.obj
         ((totalComplexPair (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.sheaf)).obj
           ((pullbackComplex f).obj K, (pullbackComplex f).obj L)) :=
   (derivedPullbackNatTrans f).app
-      ((totalComplexPair
-        (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.sheaf)).obj (K, L)) ≫
+      ((totalComplexPair (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.sheaf)).obj (K, L)) ≫
     DerivedCategory.Q.map ((pullbackTensorComplexNatIso f).hom.app (K, L))
 
 /-- **The model identification of Tag 079U, with both comparisons of Tag 06YU at the pinned

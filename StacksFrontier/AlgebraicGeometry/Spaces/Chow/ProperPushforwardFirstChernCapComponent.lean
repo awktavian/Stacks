@@ -272,13 +272,13 @@ theorem properCycleDegree_eq_functionFieldDegreeAtGenericPoint {m : ℤ}
     (chernImage D hX hY q W).isIntegralSpace hnY
   -- `p_*[W]` read at `W'`
   have h1 : (properCyclePushforward D sX hX sY hY hqB hq.2.1.2 m
-      (integralCycle D sX m W hW)).val (chernImage D hX hY q W) =
+      (integralCycle D sX m W hW)).1 (chernImage D hX hY q W) =
       properCycleDegree D sX hX sY hY q.hom W := by
     rw [properPushforward_apply, integralCycle_coe,
       finsum_eq_single _ W fun W₀ hW₀ => by rw [integralCycleCoeff_eq_zero D W hW₀, zero_mul],
       integralCycleCoeff_self, one_mul]
     unfold properCycleMult
-    rw [ite_eq_left rfl]
+    rw [if_pos rfl]
   -- `p_*[W] = i'_* g_*[W]`
   have h2 := integralClosedSubspacePushforward_integralCycle_top D sX hX W hW htop
   have h3 := properCyclePushforward_integralClosedSubspacePushforward_closureImage D sX hX sY hY

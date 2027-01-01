@@ -81,11 +81,11 @@ theorem LocallyTopologicallyRingedSpace.isPreAdmissible_iSup {X : LTRS.{u}} {ι 
   classical
   choose J hJ using hU
   let res : ∀ i, (X.presheaf.obj (op (iSup U))).α →+* (X.presheaf.obj (op (U i))).α :=
-    fun i => (X.presheaf.map (homOfLE (le_iSup U i)).op).val
+    fun i => (X.presheaf.map (homOfLE (le_iSup U i)).op).1
   refine ⟨⨅ i, (J i).comap (res i), ?_, fun N hN => ?_⟩
   · rw [Submodule.coe_iInf]
     exact isOpen_iInter_of_finite fun i =>
-      (hJ i).1.preimage (X.presheaf.map (homOfLE (le_iSup U i)).op).property
+      (hJ i).1.preimage (X.presheaf.map (homOfLE (le_iSup U i)).op).2
   · obtain ⟨W, hW, hWN⟩ := IdealSheaf.exists_forall_restrict_mem_subset U hN
     choose n hn using fun i => (hJ i).2 (W i) (hW i)
     obtain ⟨m, hm⟩ := Finite.exists_le n

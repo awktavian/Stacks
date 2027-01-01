@@ -102,7 +102,7 @@ theorem exists_notMem_forall_smul_mem_span_of_fittingIdeal_not_le
   obtain ⟨n, z, hz⟩ := Module.Finite.exists_fin (R := R) (M := M)
   choose t ht using fun j : Fin n => key (z j)
   obtain ⟨k, hk⟩ := (Submonoid.mem_powers_iff _ f₀).1
-    (Submonoid.prod_mem _ fun j _ => (t j).property : ∏ j, (t j : R) ∈ Submonoid.powers f₀)
+    (Submonoid.prod_mem _ fun j _ => (t j).2 : ∏ j, (t j : R) ∈ Submonoid.powers f₀)
   refine ⟨∏ j, (t j : R), fun hmem => hf₀ (hp.mem_of_pow_mem k (hk ▸ hmem)), a, fun y => ?_⟩
   have hsub : Submodule.span R (Set.range z) ≤
       (Submodule.span R (Set.range a)).comap (LinearMap.lsmul R M (∏ j, (t j : R))) := by
@@ -111,7 +111,7 @@ theorem exists_notMem_forall_smul_mem_span_of_fittingIdeal_not_le
     have hfac : (∏ j', (t j' : R)) = (∏ j' ∈ Finset.univ.erase j, (t j' : R)) * (t j : R) := by
       rw [mul_comm]
       exact (Finset.mul_prod_erase Finset.univ (fun j' => (t j' : R)) (Finset.mem_univ j)).symm
-    change (∏ j', (t j' : R)) • z j ∈ Submodule.span R (Set.range a)
+    show (∏ j', (t j' : R)) • z j ∈ Submodule.span R (Set.range a)
     rw [hfac, mul_smul]
     exact Submodule.smul_mem _ _ (ht j)
   exact hsub (hz.ge Submodule.mem_top)
@@ -250,11 +250,9 @@ noncomputable def chartPrime (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Cont
     (IsLocalRing.maximalIdeal ((chartScheme U.chart).presheaf.stalk (chartPoint B S hS F U)))
 
 /-- The ideal `chartPrime` of a small étale neighbourhood is a prime ideal. -/
-theorem chartPrime_isPrime {x : GeometricPoint B S hS F} (U : SmallEtaleNeighborhood x) :
+instance chartPrime_isPrime {x : GeometricPoint B S hS F} (U : SmallEtaleNeighborhood x) :
     (chartPrime B S hS F hF U).IsPrime :=
   Ideal.IsPrime.comap _
-
-attribute [local instance] AlgebraicGeometry.Space.chartPrime_isPrime
 
 /-- A regular function on the chart lies outside the prime at the chart point exactly when the
 chart point lies in its nonvanishing locus. -/

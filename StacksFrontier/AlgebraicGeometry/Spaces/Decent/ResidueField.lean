@@ -77,13 +77,13 @@ a field spectrum representing that point. -/
 @[stacks 0EMW "residue field"]
 noncomputable abbrev residueField (hDecent : IsDecentSpace B S hS X)
     (x : points B S hS X) : Type u :=
-  (residueFieldRepresentative B S hS X hDecent x).val.carrier
+  (residueFieldRepresentative B S hS X hDecent x).1.carrier
 
 /-- The monomorphism from the spectrum of the residue field at `x` to the space. -/
 noncomputable abbrev residueFieldMorphism (hDecent : IsDecentSpace B S hS X)
     (x : points B S hS X) :
-    yoneda.obj ((residueFieldRepresentative B S hS X hDecent x).val.siteObject B S hS X) ⟶ X :=
-  fieldMorphism B S hS X (residueFieldRepresentative B S hS X hDecent x).val
+    yoneda.obj ((residueFieldRepresentative B S hS X hDecent x).1.siteObject B S hS X) ⟶ X :=
+  fieldMorphism B S hS X (residueFieldRepresentative B S hS X hDecent x).1
 
 /-- A monomorphic field-valued representative of a point of a decent algebraic space is uniquely
 isomorphic, over the space, to the chosen one: the residue field is unique up to unique
@@ -93,15 +93,15 @@ theorem residueFieldRepresentative_unique (hX : IsAlgebraicSpace B S hS X)
     (hDecent : IsDecentSpace B S hS X) (x : points B S hS X)
     (q : FieldValuedPoint B S hS X) (hq : q.class B S hS X = x)
     (hmq : Mono (fieldMorphism B S hS X q)) :
-    ∃! e : yoneda.obj ((residueFieldRepresentative B S hS X hDecent x).val.siteObject B S hS X) ≅
+    ∃! e : yoneda.obj ((residueFieldRepresentative B S hS X hDecent x).1.siteObject B S hS X) ≅
         yoneda.obj (q.siteObject B S hS X),
       e.hom ≫ fieldMorphism B S hS X q = residueFieldMorphism B S hS X hDecent x := by
-  let p := (residueFieldRepresentative B S hS X hDecent x).val
-  have := (residueFieldRepresentative B S hS X hDecent x).property.2
+  let p := (residueFieldRepresentative B S hS X hDecent x).1
+  have := (residueFieldRepresentative B S hS X hDecent x).2.2
   obtain ⟨e, he⟩ := iso_of_mono_of_point_eq B S hS X hX p q
-    ((residueFieldRepresentative B S hS X hDecent x).property.1.trans hq.symm)
+    ((residueFieldRepresentative B S hS X hDecent x).2.1.trans hq.symm)
   have hrel : yoneda.map e.hom ≫ fieldMorphism B S hS X q = fieldMorphism B S hS X p := by
-    change yoneda.map e.hom ≫ yonedaEquiv.symm q.value = yonedaEquiv.symm p.value
+    show yoneda.map e.hom ≫ yonedaEquiv.symm q.value = yonedaEquiv.symm p.value
     rw [yonedaEquiv_symm_naturality_left e.hom X q.value, he]
   refine ⟨yoneda.mapIso e, hrel, fun e' he' ↦ ?_⟩
   exact Iso.ext ((cancel_mono (fieldMorphism B S hS X q)).1 (he'.trans hrel.symm))
@@ -117,8 +117,8 @@ def IsInducedResidueFieldHom (hDecentX : IsDecentSpace B S hS X)
     (hDecentY : IsDecentSpace B S hS Y) (f : X ⟶ Y) (x : points B S hS X)
     (φ : residueField B S hS Y hDecentY (pointsMap B S hS X f x) →+*
       residueField B S hS X hDecentX x) : Prop :=
-  let px := (residueFieldRepresentative B S hS X hDecentX x).val
-  let py := (residueFieldRepresentative B S hS Y hDecentY (pointsMap B S hS X f x)).val
+  let px := (residueFieldRepresentative B S hS X hDecentX x).1
+  let py := (residueFieldRepresentative B S hS Y hDecentY (pointsMap B S hS X f x)).1
   ∃ g : px.siteObject B S hS X ⟶ py.siteObject B S hS Y,
     B.inclusion.map g.left = Spec.map (CommRingCat.ofHom φ) ∧
       yoneda.map g ≫ residueFieldMorphism B S hS Y hDecentY (pointsMap B S hS X f x) =
@@ -132,13 +132,13 @@ theorem existsUnique_isInducedResidueFieldHom (hY : IsAlgebraicSpace B S hS Y)
         residueField B S hS X hDecentX x,
       IsInducedResidueFieldHom B S hS X Y hDecentX hDecentY f x φ := by
   classical
-  let px := (residueFieldRepresentative B S hS X hDecentX x).val
-  let py := (residueFieldRepresentative B S hS Y hDecentY (pointsMap B S hS X f x)).val
+  let px := (residueFieldRepresentative B S hS X hDecentX x).1
+  let py := (residueFieldRepresentative B S hS Y hDecentY (pointsMap B S hS X f x)).1
   let qx := FieldValuedPoint.map B S hS X f px
   have hclass : py.class B S hS Y = qx.class B S hS Y := by
-    rw [(residueFieldRepresentative B S hS Y hDecentY _).property.1,
-      ← (residueFieldRepresentative B S hS X hDecentX x).property.1, pointsMap_class]
-  have := (residueFieldRepresentative B S hS Y hDecentY (pointsMap B S hS X f x)).property.2
+    rw [(residueFieldRepresentative B S hS Y hDecentY _).2.1,
+      ← (residueFieldRepresentative B S hS X hDecentX x).2.1, pointsMap_class]
+  have := (residueFieldRepresentative B S hS Y hDecentY (pointsMap B S hS X f x)).2.2
   obtain ⟨g, hg, -⟩ :=
     FieldValuedPoint.existsUnique_factor_of_class_eq_of_mono B S hS Y hY py qx hclass
   dsimp only [qx, FieldValuedPoint.map] at g hg
@@ -148,7 +148,7 @@ theorem existsUnique_isInducedResidueFieldHom (hY : IsAlgebraicSpace B S hS Y)
   have hg' : Y.map g.op py.value = f.app (Opposite.op (px.siteObject B S hS X)) px.value := hg
   have hsquare : yoneda.map g ≫ fieldMorphism B S hS Y py =
       fieldMorphism B S hS X px ≫ f := by
-    change yoneda.map g ≫ yonedaEquiv.symm py.value = yonedaEquiv.symm px.value ≫ f
+    show yoneda.map g ≫ yonedaEquiv.symm py.value = yonedaEquiv.symm px.value ≫ f
     rw [yonedaEquiv_symm_naturality_left g Y py.value, hg']
     exact (yonedaEquiv_symm_naturality_right (px.siteObject B S hS X) f px.value).symm
   refine ⟨φ, ⟨g, hspec, hsquare⟩, ?_⟩
@@ -175,7 +175,7 @@ noncomputable abbrev residueFieldHom (hY : IsAlgebraicSpace B S hS Y)
     (f : X ⟶ Y) (x : points B S hS X) :
     residueField B S hS Y hDecentY (pointsMap B S hS X f x) →+*
       residueField B S hS X hDecentX x :=
-  (residueFieldHomData B S hS X Y hY hDecentX hDecentY f x).val
+  (residueFieldHomData B S hS X Y hY hDecentX hDecentY f x).1
 
 /-- The induced homomorphism of residue fields sits in the square over `Y`. -/
 theorem residueFieldHom_spec (hY : IsAlgebraicSpace B S hS Y)
@@ -183,7 +183,7 @@ theorem residueFieldHom_spec (hY : IsAlgebraicSpace B S hS Y)
     (f : X ⟶ Y) (x : points B S hS X) :
     IsInducedResidueFieldHom B S hS X Y hDecentX hDecentY f x
       (residueFieldHom B S hS X Y hY hDecentX hDecentY f x) :=
-  (residueFieldHomData B S hS X Y hY hDecentX hDecentY f x).property
+  (residueFieldHomData B S hS X Y hY hDecentX hDecentY f x).2
 
 /-! ### When a morphism identifies residue fields -/
 
@@ -198,8 +198,8 @@ theorem isIso_residueFieldHom_iff_mono (hY : IsAlgebraicSpace B S hS Y)
       Mono (residueFieldMorphism B S hS X hDecentX x ≫ f) := by
   classical
   let φ := residueFieldHom B S hS X Y hY hDecentX hDecentY f x
-  let pX := (residueFieldRepresentative B S hS X hDecentX x).val
-  let pY := (residueFieldRepresentative B S hS Y hDecentY (pointsMap B S hS X f x)).val
+  let pX := (residueFieldRepresentative B S hS X hDecentX x).1
+  let pY := (residueFieldRepresentative B S hS Y hDecentY (pointsMap B S hS X f x)).1
   let q : FieldValuedPoint B S hS Y :=
     { carrier := pX.carrier
       field := pX.field
@@ -210,10 +210,10 @@ theorem isIso_residueFieldHom_iff_mono (hY : IsAlgebraicSpace B S hS Y)
   change ∃ g : _, _ ∧ _ at hspec
   obtain ⟨g, hgSpec, hgComm⟩ := hspec
   have hmapSquare : fieldMorphism B S hS Y q = fieldMorphism B S hS X pX ≫ f := by
-    change yonedaEquiv.symm q.value = yonedaEquiv.symm pX.value ≫ f
+    show yonedaEquiv.symm q.value = yonedaEquiv.symm pX.value ≫ f
     exact (yonedaEquiv_symm_naturality_right _ f pX.value).symm
   have hpyMono : Mono (fieldMorphism B S hS Y pY) :=
-    (residueFieldRepresentative B S hS Y hDecentY (pointsMap B S hS X f x)).property.2
+    (residueFieldRepresentative B S hS Y hDecentY (pointsMap B S hS X f x)).2.2
   refine ⟨fun hφ ↦ ?_, fun hmono ↦ ?_⟩
   · have : IsIso (CommRingCat.ofHom φ) := hφ
     have hleftIso : IsIso (B.inclusion.map g.left) := by rw [hgSpec]; infer_instance
@@ -227,10 +227,10 @@ theorem isIso_residueFieldHom_iff_mono (hY : IsAlgebraicSpace B S hS Y)
       refine FieldValuedPoint.class_eq_class_of_hasCommonExtension B S hS Y ⟨q, ?_, ?_⟩
       · exact ⟨𝟙 (q.siteObject B S hS Y), by simp⟩
       · refine ⟨𝟙 (q.siteObject B S hS Y), ?_⟩
-        change Y.map (𝟙 (q.siteObject B S hS Y)).op q.value = q.value
+        show Y.map (𝟙 (q.siteObject B S hS Y)).op q.value = q.value
         simp
     have hclass : q.class B S hS Y = pointsMap B S hS X f x := by
-      rw [hqClass, ← pointsMap_class, (residueFieldRepresentative B S hS X hDecentX x).property.1]
+      rw [hqClass, ← pointsMap_class, (residueFieldRepresentative B S hS X hDecentX x).2.1]
     have hqmono : Mono (fieldMorphism B S hS Y q) := by rw [hmapSquare]; exact hmono
     obtain ⟨e, he, -⟩ := residueFieldRepresentative_unique B S hS Y hY hDecentY
       (pointsMap B S hS X f x) q hclass hqmono
@@ -240,7 +240,7 @@ theorem isIso_residueFieldHom_iff_mono (hY : IsAlgebraicSpace B S hS Y)
     have : IsIso (yoneda.map g) := by rw [(Iso.comp_hom_eq_id e).1 hge]; infer_instance
     have : IsIso g := isIso_of_reflects_iso g yoneda
     have : IsIso g.left := by
-      change IsIso ((Over.forget (B.obj hS)).map g)
+      show IsIso ((Over.forget (B.obj hS)).map g)
       infer_instance
     have hleftIso : IsIso (B.inclusion.map g.left) := inferInstance
     rw [hgSpec] at hleftIso

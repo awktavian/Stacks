@@ -3,7 +3,6 @@ module
 public import Mathlib.Algebra.Category.Grp.AB
 public import Mathlib.Algebra.Category.Grp.Abelian
 public import Mathlib.CategoryTheory.Limits.ExactFunctor
-public import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.Cech.ComplexAsBoundedBelowFunctor
 import StacksCore.Tactic.StacksAttribute
 

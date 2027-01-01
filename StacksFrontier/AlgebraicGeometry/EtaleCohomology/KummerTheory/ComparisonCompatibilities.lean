@@ -170,18 +170,18 @@ public theorem scalarEndOfTerminal_unitEndSection
     (g : SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O) ⟶
       SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) :
     scalarEndOfTerminal X hT
-        ((unitEndSection (Stacks.SheafOfModules.Tensor.ringSheaf X.O) g).val (op T))
+        ((unitEndSection (Stacks.SheafOfModules.Tensor.ringSheaf X.O) g).1 (op T))
       (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) = g := by
   have hsec : unitEndSection (Stacks.SheafOfModules.Tensor.ringSheaf X.O)
       (scalarEndOfTerminal X hT
-          ((unitEndSection (Stacks.SheafOfModules.Tensor.ringSheaf X.O) g).val (op T))
+          ((unitEndSection (Stacks.SheafOfModules.Tensor.ringSheaf X.O) g).1 (op T))
         (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O))) =
         unitEndSection (Stacks.SheafOfModules.Tensor.ringSheaf X.O) g := by
     refine Subtype.ext (funext fun Z => ?_)
     refine Eq.trans ?_
-      ((unitEndSection (Stacks.SheafOfModules.Tensor.ringSheaf X.O) g).property (hT.from Z.unop).op)
+      ((unitEndSection (Stacks.SheafOfModules.Tensor.ringSheaf X.O) g).2 (hT.from Z.unop).op)
     refine Eq.trans (Stacks.Cohomology.Torsors.Generators.scalarEndOfTerminal_app X hT
-      ((unitEndSection (Stacks.SheafOfModules.Tensor.ringSheaf X.O) g).val (op T))
+      ((unitEndSection (Stacks.SheafOfModules.Tensor.ringSheaf X.O) g).1 (op T))
       (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) Z.unop
       (1 : (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.obj Z)) ?_
     exact mul_one _
@@ -202,17 +202,17 @@ public theorem exists_scalarIsoOfTerminal
         (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) = e := by
   have key : ∀ a b : SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O) ⟶
       SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O),
-      a ≫ b = 𝟙 _ → (unitEndSection (Stacks.SheafOfModules.Tensor.ringSheaf X.O) a).val (op T) *
-        (unitEndSection (Stacks.SheafOfModules.Tensor.ringSheaf X.O) b).val (op T) = 1 := by
+      a ≫ b = 𝟙 _ → (unitEndSection (Stacks.SheafOfModules.Tensor.ringSheaf X.O) a).1 (op T) *
+        (unitEndSection (Stacks.SheafOfModules.Tensor.ringSheaf X.O) b).1 (op T) = 1 := by
     intro a b hab
     have h := Stacks.Cohomology.SiteModules.unitEndSection_comp
       (Stacks.SheafOfModules.Tensor.ringSheaf X.O) a b
     rw [hab, Stacks.Cohomology.SiteModules.unitEndSection_id] at h
     exact congrArg
       (fun z : RingCat.sectionsSubring (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj =>
-        z.val (op T)) h.symm
-  refine ⟨⟨(unitEndSection (Stacks.SheafOfModules.Tensor.ringSheaf X.O) e.hom).val (op T),
-    (unitEndSection (Stacks.SheafOfModules.Tensor.ringSheaf X.O) e.inv).val (op T),
+        z.1 (op T)) h.symm
+  refine ⟨⟨(unitEndSection (Stacks.SheafOfModules.Tensor.ringSheaf X.O) e.hom).1 (op T),
+    (unitEndSection (Stacks.SheafOfModules.Tensor.ringSheaf X.O) e.inv).1 (op T),
     key _ _ e.hom_inv_id, key _ _ e.inv_hom_id⟩, ?_⟩
   exact Iso.ext (scalarEndOfTerminal_unitEndSection X hT e.hom)
 
@@ -235,7 +235,7 @@ public theorem scalarEndOfTerminal_naturality
     {M N : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)} (g : M ⟶ N) :
     scalarEndOfTerminal X hT r M ≫ g = g ≫ scalarEndOfTerminal X hT r N :=
   ((Stacks.SheafOfModules.terminalSectionToEnd
-    (Stacks.SheafOfModules.Tensor.ringSheaf X.O) T hT r).asHom.naturality g).symm
+    (Stacks.SheafOfModules.Tensor.ringSheaf X.O) T hT r).naturality g).symm
 
 end RingedSite
 
@@ -346,7 +346,7 @@ public theorem baseAssociatedModule_map_scalarEnd
       (Over.mk (𝟙 (B.obj hS))) hT s)
     (Stacks.SheafOfModules.terminalSection (ringSheaf S) ⊤ Limits.isTerminalTop s) ?_ N
   intro U
-  change (BigFppfOver.baseStructureMap B S hS τ).hom.app U
+  show (BigFppfOver.baseStructureMap B S hS τ).hom.app U
       ((ringSheaf S).obj.map (Limits.isTerminalTop.from U.unop).op s) =
     (Stacks.SheafOfModules.Tensor.ringSheaf (BigFppfOver.baseRingedSite B S hS τ).O).obj.map
       (hT.from ((BigFppfOver.opensToBig B S hS).obj U.unop)).op s
@@ -361,11 +361,11 @@ public theorem baseAssociatedModule_map_scalarEnd
       BigFppfOver.baseStructureMap_hom_app]
     have h0 : (BigFppfOver.toScheme B S hS).map
         (Over.mkIdTerminal.from ((BigFppfOver.opensToBig B S hS).obj ⊤)) = (⊤ : S.Opens).ι := by
-      change B.inclusion.map
+      show B.inclusion.map
         (Over.mkIdTerminal.from ((BigFppfOver.opensToBig B S hS).obj ⊤)).left = _
       rw [Over.mkIdTerminal_from_left]
       rfl
-    change (forget₂ CommRingCat RingCat).map ((⊤ : S.Opens).topIso.inv) =
+    show (forget₂ CommRingCat RingCat).map ((⊤ : S.Opens).topIso.inv) =
       (forget₂ CommRingCat RingCat).map (Scheme.Γ.map
         ((BigFppfOver.toScheme B S hS).map
           (Over.mkIdTerminal.from ((BigFppfOver.opensToBig B S hS).obj ⊤))).op)
@@ -373,7 +373,7 @@ public theorem baseAssociatedModule_map_scalarEnd
     exact congrArg (forget₂ CommRingCat RingCat).map (CommRingCat.hom_ext rfl)
   refine Eq.trans (NatTrans.naturality_apply
     (BigFppfOver.baseStructureMap B S hS τ).hom (Limits.isTerminalTop.from U.unop).op s) ?_
-  change (Stacks.SheafOfModules.Tensor.ringSheaf (BigFppfOver.baseRingedSite B S hS τ).O).obj.map
+  show (Stacks.SheafOfModules.Tensor.ringSheaf (BigFppfOver.baseRingedSite B S hS τ).O).obj.map
       ((BigFppfOver.opensToBig B S hS).map (Limits.isTerminalTop.from U.unop)).op
       ((BigFppfOver.baseStructureMap B S hS τ).hom.app (op ⊤) s) = _
   rw [hkey]
@@ -411,11 +411,10 @@ spelling the tensor powers of `Stacks.Cohomology.Torsors.Generators.powerMap` as
 same, but the instance keys are not, so the instance is not found at that spelling. -/
 local instance isInvertible_unit_baseRingSheaf :
     Stacks.SheafOfModules.IsInvertible (BigFppfOver.baseRingedSite B S hS τ).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (BigFppfOver.baseRingedSite B S hS τ).O).property
+      (Stacks.SheafOfModules.Tensor.ringSheaf (BigFppfOver.baseRingedSite B S hS τ).O).2
       (SheafOfModules.unit (Stacks.SheafOfModules.TensorSheafification.structureSheaf
         (BigFppfOver.baseRingedSite B S hS τ).O.obj
-        (Stacks.SheafOfModules.Tensor.ringSheaf
-            (BigFppfOver.baseRingedSite B S hS τ).O).property)) :=
+        (Stacks.SheafOfModules.Tensor.ringSheaf (BigFppfOver.baseRingedSite B S hS τ).O).2)) :=
   isInvertible_unit_ringSheaf (BigFppfOver.baseRingedSite B S hS τ)
 
 /-- The associated module of the structure sheaf of `S` is invertible, at the spelling the tensor
@@ -424,11 +423,11 @@ of the functor at `SheafOfModules.unit`, rather than as `AlgebraicGeometry.baseP
 pair, which is the shape `AlgebraicGeometry.basePairSheafObj_isInvertible` matches. -/
 local instance baseAssociatedModuleUnit_isInvertible :
     Stacks.SheafOfModules.IsInvertible (BigFppfOver.baseRingedSite B S hS τ).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (BigFppfOver.baseRingedSite B S hS τ).O).property
+      (Stacks.SheafOfModules.Tensor.ringSheaf (BigFppfOver.baseRingedSite B S hS τ).O).2
       ((BigFppfOver.baseAssociatedModule B S hS τ).obj (SheafOfModules.unit (ringSheaf S))) :=
   Stacks.SheafOfModules.TensorPowerTransport.isInvertible_obj S.presheaf (ringSheafCond S)
     (BigFppfOver.baseRingedSite B S hS τ).O.obj
-    (Stacks.SheafOfModules.Tensor.ringSheaf (BigFppfOver.baseRingedSite B S hS τ).O).property
+    (Stacks.SheafOfModules.Tensor.ringSheaf (BigFppfOver.baseRingedSite B S hS τ).O).2
     (BigFppfOver.baseAssociatedModule B S hS τ)
     (BigFppfOver.baseAssociatedModulePicardUnitIso B S hS τ)
     (BigFppfOver.baseAssociatedModuleTensorIso' B S hS τ) (SheafOfModules.unit (ringSheaf S))
@@ -443,8 +442,7 @@ private theorem basePairTriv_unitPair (f : (Scheme.Γ.obj (op S))ˣ) :
     basePairTriv B S hS τ n (unitPair S n f) =
       ((powerTransportIso S.presheaf (ringSheafCond S)
             (BigFppfOver.baseRingedSite B S hS τ).O.obj
-            (Stacks.SheafOfModules.Tensor.ringSheaf
-                (BigFppfOver.baseRingedSite B S hS τ).O).property
+            (Stacks.SheafOfModules.Tensor.ringSheaf (BigFppfOver.baseRingedSite B S hS τ).O).2
             (BigFppfOver.baseAssociatedModule B S hS τ)
             (BigFppfOver.baseAssociatedModulePicardUnitIso B S hS τ)
             (BigFppfOver.baseAssociatedModuleTensorIso' B S hS τ)
@@ -463,8 +461,7 @@ omit [∀ σ : SiteKind, HasSheafify (BigFppfOver.baseOverTopology B S hS σ) Ad
 private theorem basePairTriv_unitPair_one :
     ((powerTransportIso S.presheaf (ringSheafCond S)
             (BigFppfOver.baseRingedSite B S hS τ).O.obj
-            (Stacks.SheafOfModules.Tensor.ringSheaf
-                (BigFppfOver.baseRingedSite B S hS τ).O).property
+            (Stacks.SheafOfModules.Tensor.ringSheaf (BigFppfOver.baseRingedSite B S hS τ).O).2
             (BigFppfOver.baseAssociatedModule B S hS τ)
             (BigFppfOver.baseAssociatedModulePicardUnitIso B S hS τ)
             (BigFppfOver.baseAssociatedModuleTensorIso' B S hS τ)

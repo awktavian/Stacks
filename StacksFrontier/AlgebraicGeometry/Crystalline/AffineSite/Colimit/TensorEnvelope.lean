@@ -89,7 +89,7 @@ lemma baseImageKerStable
   let φ : S.A →+* X.ring × Y.ring :=
     X.fromBase.toRingHom.prod Y.fromBase.toRingHom
   let ψ : S.A →+* φ.range := φ.rangeRestrict
-  change S.A.dividedPowers.IsSubDPIdeal (RingHom.ker ψ ⊓ S.A.ideal)
+  show S.A.dividedPowers.IsSubDPIdeal (RingHom.ker ψ ⊓ S.A.ideal)
   refine ⟨inf_le_right, ?_⟩
   intro n hn a ha
   have hφ : φ a = 0 := Subtype.ext_iff.mp (RingHom.mem_ker.mp ha.1)
@@ -239,7 +239,7 @@ lemma baseImage_quotient_balanced
   apply Ideal.Quotient.ringHom_ext
   ext x
   obtain ⟨a, rfl⟩ := φ.rangeRestrict_surjective x
-  change (Ideal.Quotient.mk X.ring.ideal (X.fromBase a)) ⊗ₜ[S.C]
+  show (Ideal.Quotient.mk X.ring.ideal (X.fromBase a)) ⊗ₜ[S.C]
       (1 : Y.ring ⧸ Y.ring.ideal) =
     (1 : X.ring ⧸ X.ring.ideal) ⊗ₜ[S.C]
       (Ideal.Quotient.mk Y.ring.ideal (Y.fromBase a))
@@ -327,7 +327,8 @@ lemma imagePushoutToTensor_surjective
   let _ : Algebra S.C (X.ring ⧸ X.ring.ideal) := X.toQuotient.toAlgebra
   let _ : Algebra S.C (Y.ring ⧸ Y.ring.ideal) := Y.toQuotient.toAlgebra
   intro z
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => exact ⟨0, (imagePushoutToTensor X Y).toRingHom.map_zero⟩
   | tmul x y =>
     obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective x
     obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective y
@@ -342,7 +343,7 @@ lemma imagePushoutToTensor_surjective
     have hr : (imagePushoutToTensor X Y).toRingHom b' =
         (1 : X.ring ⧸ X.ring.ideal) ⊗ₜ[S.C]
           (Ideal.Quotient.mk Y.ring.ideal b) := imagePushoutToTensor_right X Y b
-    change (imagePushoutToTensor X Y).toRingHom (a' * b') = _
+    show (imagePushoutToTensor X Y).toRingHom (a' * b') = _
     rw [map_mul, hl, hr]
     simp
   | add a b ha hb =>
@@ -388,7 +389,7 @@ noncomputable def tensorEnvelopeQuotientEquiv
     (RingHom.ker (imagePushoutToTensor X Y).toRingHom) (by
       rw [Ideal.map_id, RingHom.ker_eq_comap_bot]
       exact Ideal.map_le_iff_le_comap.mp
-        (imagePushoutToTensor X Y).ideal_comp) (tensorEnvelope X Y)).val.trans
+        (imagePushoutToTensor X Y).ideal_comp) (tensorEnvelope X Y)).1.trans
     (RingHom.quotientKerEquivOfSurjective
       (imagePushoutToTensor_surjective X Y))
 
@@ -396,12 +397,12 @@ private lemma envelopeQuotientEquiv_apply_structureMap
     (A : DividedPowerRing.{w}) (J : Ideal A)
     (hJ : A.ideal.map (RingHom.id A) ≤ J)
     (E : DividedPowerEnvelope A (RingHom.id A) J hJ) (a : A) :
-    (envelopeQuotientEquiv (A := A) (RingHom.id A) J hJ E).val
+    (envelopeQuotientEquiv (A := A) (RingHom.id A) J hJ E).1
       (Ideal.Quotient.mk E.object.ideal (E.structureMap a)) =
       Ideal.Quotient.mk J a := by
   have halg := congrArg (fun f : A →+* E.object => f a) E.algebraMap_comp
   change E.algebraMap.toRingHom a = E.structureMap.toRingHom a at halg
-  have hx := (envelopeQuotientEquiv (A := A) (RingHom.id A) J hJ E).property a
+  have hx := (envelopeQuotientEquiv (A := A) (RingHom.id A) J hJ E).2 a
   rwa [halg] at hx
 
 lemma envelopeStructureQuotient_surjective
@@ -411,10 +412,10 @@ lemma envelopeStructureQuotient_surjective
     Function.Surjective
       ((Ideal.Quotient.mk E.object.ideal).comp E.structureMap.toRingHom) := by
   intro z
-  let e := (envelopeQuotientEquiv (A := A) (RingHom.id A) J hJ E).val
+  let e := (envelopeQuotientEquiv (A := A) (RingHom.id A) J hJ E).1
   obtain ⟨a, ha⟩ := Ideal.Quotient.mk_surjective (e z)
   refine ⟨a, e.injective ?_⟩
-  change e (Ideal.Quotient.mk E.object.ideal (E.structureMap a)) = e z
+  show e (Ideal.Quotient.mk E.object.ideal (E.structureMap a)) = e z
   rw [envelopeQuotientEquiv_apply_structureMap, ha]
 
 lemma tensorEnvelopeQuotientEquiv_apply_structureMap
@@ -444,7 +445,7 @@ lemma imagePushoutToTensor_base
         (Y.ring ⧸ Y.ring.ideal)) (algebraMap S.A S.C a) := by
   let _ : Algebra S.C (X.ring ⧸ X.ring.ideal) := X.toQuotient.toAlgebra
   let _ : Algebra S.C (Y.ring ⧸ Y.ring.ideal) := Y.toQuotient.toAlgebra
-  change (imagePushoutToTensor X Y)
+  show (imagePushoutToTensor X Y)
     ((pushout.inl (baseImageToLeft X Y) (baseImageToRight X Y))
       ((baseImageToLeft X Y) ((baseToImage X Y) a))) = _
   have hbase := congrArg

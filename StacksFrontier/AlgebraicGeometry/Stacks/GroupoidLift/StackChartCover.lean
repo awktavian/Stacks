@@ -50,21 +50,21 @@ theorem exists_etale_surjective_factor_of_smooth {T : BigFppfOver B S hS}
       ⋃ i, Set.range (B.inclusion.map (e i)) := fun t _ => Set.mem_iUnion.2 (hjs t)
   obtain ⟨t, ht⟩ := (CompactSpace.isCompact_univ
     (X := ((BigFppfOver.toScheme B S hS).obj T))).elim_finite_subcover _ hopen hsub
-  let idx : ULift.{u} (Fin t.card) → I := fun k => (t.equivFin.symm k.down).val
+  let idx : ULift.{u} (Fin t.card) → I := fun k => (t.equivFin.symm k.down).1
   let W' : ULift.{u} (Fin t.card) → BigFppfOver B S hS := fun k => Over.mk (e (idx k) ≫ T.hom)
   obtain ⟨c, inj, eiso, he, hdesc⟩ :=
     BigFppfOver.exists_coproduct_of_mk_le_aleph0 (σ := ULift.{u} (Fin t.card))
       Cardinal.mk_le_aleph0 W'
   obtain ⟨d, hd⟩ := hdesc (M := (Over.mk (m ≫ T.hom) : BigFppfOver B S hS))
     (fun k => Over.homMk (cc (idx k)) (by
-      change cc (idx k) ≫ m ≫ T.hom = e (idx k) ≫ T.hom
+      show cc (idx k) ≫ m ≫ T.hom = e (idx k) ≫ T.hom
       rw [← Category.assoc, hcc]))
   refine ⟨c, d, ?_⟩
   have key : eiso.hom ≫ (BigFppfOver.toScheme B S hS).map (d ≫ Over.homMk m rfl) =
       Sigma.desc fun k => B.inclusion.map (e (idx k)) := by
     refine Sigma.hom_ext _ _ fun k => ?_
-    rw [← Category.assoc, he k, Sigma.ι_comp_desc, ← Functor.map_comp, ← Category.assoc, hd k]
-    change B.inclusion.map (cc (idx k) ≫ m) = _
+    rw [← Category.assoc, he k, Sigma.ι_desc, ← Functor.map_comp, ← Category.assoc, hd k]
+    show B.inclusion.map (cc (idx k) ≫ m) = _
     rw [hcc]
   have _ : IsZariskiLocalAtSource (@Etale.{u}) :=
     HasRingHomProperty.instIsZariskiLocalAtSource (Q := RingHom.Etale)
@@ -74,7 +74,7 @@ theorem exists_etale_surjective_factor_of_smooth {T : BigFppfOver B S hS}
     refine ht.trans (Set.iUnion₂_subset fun i hi => ?_)
     exact Set.subset_iUnion_of_subset (ULift.up (t.equivFin ⟨i, hi⟩))
       (fun y hy => by
-        change y ∈ Set.range (B.inclusion.map (e (t.equivFin.symm (t.equivFin ⟨i, hi⟩)).val))
+        show y ∈ Set.range (B.inclusion.map (e (t.equivFin.symm (t.equivFin ⟨i, hi⟩)).1))
         rw [Equiv.symm_apply_apply]
         exact hy)
   · rw [← MorphismProperty.cancel_left_of_respectsIso (P := @Etale.{u}) eiso.hom, key]
@@ -87,16 +87,16 @@ theorem exists_affine_etale_chart_cover
     {U₀ : BigFppfOver B S hS} (a : schemeFibredCategory B S hS U₀ ⟶ 𝒳)
     (hrep : IsRepresentableByAlgebraicSpaces B S hS a.hom)
     (hprop : ∀ (V : BigFppfOver B S hS)
-      (yv : BigFppfOver B V.left.obj V.left.property ⥤ 𝒳.val.obj)
+      (yv : BigFppfOver B V.left.1 V.left.2 ⥤ 𝒳.val.obj)
       (_hyv : yv ⋙ 𝒳.val.p = Over.map V.hom)
-      (F : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B V.left.obj V.left.property F),
+      (F : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B V.left.1 V.left.2 F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map V.hom) (schemeFibredCategory B S hS U₀).val.p
           𝒳.val.p yv (CatFiberedInGroupoids.homFunctor a))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       (let h := (algebraicSpaceMap B S hS V
-        ((spacesOverSmallerBaseFunctor B V.left.obj S V.left.property hS V.hom).obj ⟨F, hF⟩)).hom
+        ((spacesOverSmallerBaseFunctor B V.left.1 S V.left.2 hS V.hom).obj ⟨F, hF⟩)).hom
        Space.IsSurjective B S hS h ∧ Space.IsSmooth B S hS h))
     {T : BigFppfOver B S hS} (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T))
     (x : 𝒳.val.obj) (hx : 𝒳.val.p.obj x = T) :

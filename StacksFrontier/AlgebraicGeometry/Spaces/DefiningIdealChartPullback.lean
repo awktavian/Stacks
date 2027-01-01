@@ -112,7 +112,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 section Chart
 
-variable (A : SmallEtale B S hS X.obj)
+variable (A : SmallEtale B S hS X.1)
 
 /-- **The scalar map of the chart sections identification is bijective.**  Its inverse is the
 comparison `AlgebraicGeometry.Scheme.Opens.topIso` read as
@@ -141,7 +141,7 @@ def chartPushUnitIso :
       chartPush B S hS X (SheafOfModules.unit (structureRingSheaf B S hS X)) A :=
   @asIso _ _ _ _ (chartPushUnitMap B S hS X A) (isIso_chartPushUnitMap B S hS X A)
 
-variable (Z : ClosedSubspaces B S hS X.obj)
+variable (Z : ClosedSubspaces B S hS X.1)
 
 /-- **The ideal sheaf of the base change of a closed subspace to a chart, sectionwise.**  Let `A`
 be an étale scheme chart of `X` and `V` a Zariski open of its scheme.  A function `s` on `V` is
@@ -150,23 +150,23 @@ chart sections identification `AlgebraicGeometry.Space.chartSectionsRingHom` lie
 ideal of `Z` at the étale chart cut out by `V`. -/
 theorem app_eq_zero_iff_chartSectionsRingHom_mem_definingIdealAt
     (V : (chartScheme A).Opens) (s : Γ(chartScheme A, V)) :
-    ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd A.obj.hom)).app V s = 0 ↔
+    ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd A.1.hom)).app V s = 0 ↔
       chartSectionsRingHom B S hS X A V s ∈
         definingIdealAt B S hS X Z (op (openChartOfComparison B S hS X A V)) := by
-  set f := (BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd A.obj.hom) with hf
-  have hC : yoneda.map ((SmallEtale.toOver B S hS X.obj).map
-      (openChartOfComparisonOver B S hS X A V).hom) ≫ A.obj.hom =
-        (openChartOfComparison B S hS X A V).obj.hom :=
+  set f := (BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd A.1.hom) with hf
+  have hC : yoneda.map ((SmallEtale.toOver B S hS X.1).map
+      (openChartOfComparisonOver B S hS X A V).hom) ≫ A.1.hom =
+        (openChartOfComparison B S hS X A V).1.hom :=
     CostructuredArrow.w (openChartOfComparisonOver B S hS X A V).hom.hom
-  obtain ⟨l, hsq⟩ := exists_isPullback_snd_comp B S hS Z.property.2.rep A.obj.hom
-    ((SmallEtale.toOver B S hS X.obj).map (openChartOfComparisonOver B S hS X A V).hom)
-    (openChartOfComparison B S hS X A V).obj.hom hC
+  obtain ⟨l, hsq⟩ := exists_isPullback_snd_comp B S hS Z.2.2.rep A.1.hom
+    ((SmallEtale.toOver B S hS X.1).map (openChartOfComparisonOver B S hS X A V).hom)
+    (openChartOfComparison B S hS X A V).1.hom hC
   have hsq' : IsPullback ((BigFppfOver.toScheme B S hS).map l)
       ((BigFppfOver.toScheme B S hS).map
-        (Z.property.2.rep.snd (openChartOfComparison B S hS X A V).obj.hom)) f V.ι := hsq
+        (Z.2.2.rep.snd (openChartOfComparison B S hS X A V).1.hom)) f V.ι := hsq
   let e := hsq'.isoIsPullback _ _ (isPullback_morphismRestrict f V).flip
   have he : e.hom ≫ (f ∣_ V) = (BigFppfOver.toScheme B S hS).map
-      (Z.property.2.rep.snd (openChartOfComparison B S hS X A V).obj.hom) :=
+      (Z.2.2.rep.snd (openChartOfComparison B S hS X A V).1.hom) :=
     hsq'.isoIsPullback_hom_snd _ _ _
   have htop : V.topIso.hom (chartSectionsRingHom B S hS X A V s) = s :=
     openChartTopRingHom_chartSectionsRingHom B S hS X A V s
@@ -174,8 +174,8 @@ theorem app_eq_zero_iff_chartSectionsRingHom_mem_definingIdealAt
     (ConcreteCategory.bijective_of_isIso V.topIso.hom).1
       (htop.trans (Iso.inv_hom_id_apply V.topIso s).symm)
   rw [definingIdealAt_eq_ker]
-  change _ ↔ ((BigFppfOver.toScheme B S hS).map
-    (Z.property.2.rep.snd (openChartOfComparison B S hS X A V).obj.hom)).appTop
+  show _ ↔ ((BigFppfOver.toScheme B S hS).map
+    (Z.2.2.rep.snd (openChartOfComparison B S hS X A V).1.hom)).appTop
       (chartSectionsRingHom B S hS X A V s) = 0
   rw [hs]
   exact (appTop_topIso_inv_eq_zero_iff_of_iso f V _ e he s).symm
@@ -222,22 +222,22 @@ abbrev chartBaseChangeIdealSubmodule :
     (SheafOfModules.unit (chartScheme A).ringCatSheaf).Submodule :=
   Stacks.Algebraization.kernelSubmodule (SheafOfModules.unitToPushforwardObjUnit
     (structureSheafHom ((BigFppfOver.toScheme B S hS).map
-      (Z.property.2.rep.snd A.obj.hom)).toLRSHom.toShHom))
+      (Z.2.2.rep.snd A.1.hom)).toLRSHom.toShHom))
 
 /-- Membership in `AlgebraicGeometry.Space.chartBaseChangeIdealSubmodule` over an open `V` is
 being killed by pullback along `Z ×_X A ⟶ A` over `V`. -/
 theorem mem_chartBaseChangeIdealSubmodule_iff (V : (chartScheme A).Opens)
     (r : (SheafOfModules.unit (chartScheme A).ringCatSheaf).val.obj (op V)) :
     r ∈ (chartBaseChangeIdealSubmodule B S hS X A Z).obj (op V) ↔
-      ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd A.obj.hom)).app V r = 0 :=
+      ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd A.1.hom)).app V r = 0 :=
   (Iff.of_eq (congrArg (fun P => r ∈ P)
     (Stacks.Algebraization.kernelSubmodule_toSubmodule_obj _ (op V)))).trans LinearMap.mem_ker
 
 /-- Over `V`, the function `openChartTopRingHom x` is killed by pullback along `Z ×_X A ⟶ A` exactly
 when `x` lies in the defining ideal of `Z` at the étale chart cut out by `V`. -/
 private theorem app_openChartTopRingHom_eq_zero_iff (V : (chartScheme A).Opens)
-    (x : chartRing B S hS X.obj X.property (openChartOfComparison B S hS X A V)) :
-    ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd A.obj.hom)).app V
+    (x : chartRing B S hS X.1 X.2 (openChartOfComparison B S hS X A V)) :
+    ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd A.1.hom)).app V
         (openChartTopRingHom B S hS X A V x) = 0 ↔
       x ∈ definingIdealAt B S hS X Z (op (openChartOfComparison B S hS X A V)) := by
   refine (app_eq_zero_iff_chartSectionsRingHom_mem_definingIdealAt B S hS X A Z V _).trans ?_
@@ -253,7 +253,7 @@ theorem chartPushDefiningIdealι_mem (V : ((chartScheme A).Opens)ᵒᵖ)
   refine (mem_chartBaseChangeIdealSubmodule_iff B S hS X A Z V _).2 ?_
   rw [chartPushDefiningIdealι_val_app]
   exact (app_openChartTopRingHom_eq_zero_iff B S hS X A Z V _).2
-    (x : (definingIdealSheaf B S hS X Z).obj _).property
+    (x : (definingIdealSheaf B S hS X Z).obj _).2
 
 /-- The chart restriction of `𝓘_Z`, factored through the ideal sheaf of the base change
 `Z ×_X A ⟶ A`. -/
@@ -276,13 +276,13 @@ theorem bijective_chartPushDefiningIdealFactor_val_app (V : ((chartScheme A).Ope
       (h1.trans (chartPushDefiningIdealι_val_app B S hS X A Z V b))
     have h2 := (ConcreteCategory.bijective_of_isIso V.topIso.hom).1 h1'
     exact (Subtype.val_injective h2 :)
-  · have hy := (mem_chartBaseChangeIdealSubmodule_iff B S hS X A Z V y.val).1 y.property
+  · have hy := (mem_chartBaseChangeIdealSubmodule_iff B S hS X A Z V y.1).1 y.2
     replace hy := (app_eq_zero_iff_chartSectionsRingHom_mem_definingIdealAt B S hS X A Z V
-      y.val).1 hy
+      y.1).1 hy
     refine ⟨⟨_, hy⟩, Subtype.ext ?_⟩
-    change (chartPushDefiningIdealι B S hS X A Z).val.app (op V) ⟨_, hy⟩ = y.val
+    show (chartPushDefiningIdealι B S hS X A Z).val.app (op V) ⟨_, hy⟩ = y.1
     exact (chartPushDefiningIdealι_val_app B S hS X A Z V ⟨_, hy⟩).trans
-      (openChartTopRingHom_chartSectionsRingHom B S hS X A V y.val)
+      (openChartTopRingHom_chartSectionsRingHom B S hS X A V y.1)
 
 /-- The factorization `AlgebraicGeometry.Space.chartPushDefiningIdealFactor` is an
 isomorphism. -/
@@ -298,7 +298,7 @@ restriction of `𝓘_Z` to the Zariski site of the chart's scheme is the ideal s
 def chartPushDefiningIdealIso :
     chartPush B S hS X (definingIdealSheaf B S hS X Z).toSheafOfModules A ≅
       Stacks.ClosedImmersion.idealSheaf
-        ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd A.obj.hom)).toLRSHom.toShHom :=
+        ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd A.1.hom)).toLRSHom.toShHom :=
   asIso (chartPushDefiningIdealFactor B S hS X A Z) ≪≫
     Stacks.Algebraization.kernelSubmoduleIso _
 
@@ -328,7 +328,7 @@ def modulePullbackChartToSpaceDefiningIdealIso :
         (definingIdealSheaf B S hS X Z).toSheafOfModules ≅
       (representedAssociatedModuleFunctor B S hS (chartFppfObject B S hS X A)).obj
         (Stacks.ClosedImmersion.idealSheaf
-          ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd A.obj.hom)).toLRSHom.toShHom) :=
+          ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd A.1.hom)).toLRSHom.toShHom) :=
   (representedAssociatedChartSchemeModuleIso B S hS X A _
       (isQuasicoherentOnSite_definingIdealSheaf B S hS X Z)).symm ≪≫
     (representedAssociatedModuleFunctor B S hS (chartFppfObject B S hS X A)).mapIso
@@ -342,13 +342,13 @@ end Chart
 For a presentation `X = U/R` and a closed subspace `Z ⊆ X`, the pullback of `𝓘_Z` along the atlas
 `U ⟶ X` is the module associated, by `AlgebraicGeometry.Space.presentationObjectsFunctor`, with
 the ideal sheaf of the closed immersion `Z ×_X U ⟶ U`. -/
-def modulePullbackPresentationAtlasDefiningIdealIso (Z : ClosedSubspaces B S hS X.obj)
-    (P : Presentation B S hS X.obj X.property) :
+def modulePullbackPresentationAtlasDefiningIdealIso (Z : ClosedSubspaces B S hS X.1)
+    (P : Presentation B S hS X.1 X.2) :
     (modulePullback B S hS (presentationAtlas P)).obj
         (definingIdealSheaf B S hS X Z).toSheafOfModules ≅
       (presentationObjectsFunctor P).obj
         (Stacks.ClosedImmersion.idealSheaf
-          ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd P.toSpace)).toLRSHom.toShHom) :=
+          ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd P.toSpace)).toLRSHom.toShHom) :=
   modulePullbackChartToSpaceDefiningIdealIso B S hS X (presentationChart P) Z
 
 section Blowup
@@ -383,7 +383,7 @@ def modulePullbackBlowUpAtlasExceptionalIdealIso :
             P hcU hcR heq).presentationRelativeProj).obj
         (Stacks.ClosedImmersion.idealSheaf
           ((BigFppfOver.toScheme B S hS).map
-            ((exceptionalDivisor Z P hcU hcR heq).property.2.rep.snd
+            ((exceptionalDivisor Z P hcU hcR heq).2.2.rep.snd
               (reesGlueingData (centreIdeal Z) (isCartesianOnAffineCharts_centreIdeal Z)
                 P hcU hcR heq).chart)).toLRSHom.toShHom) :=
   modulePullbackPresentationAtlasDefiningIdealIso B S hS (blowUpAlong Z P hcU hcR heq)

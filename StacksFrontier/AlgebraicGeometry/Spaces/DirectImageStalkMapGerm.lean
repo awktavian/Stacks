@@ -58,25 +58,25 @@ section of a spaces-étale sheaf is the germ at the same lift of the same sectio
 restriction to the small étale site. -/
 @[reassoc]
 theorem spacesComparisonSheafFiberIso_hom_germ {X : AlgebraicSpaces B S hS}
-    (x : GeometricPoint B S hS X.obj) (hX : IsAlgebraicSpace B S hS X.obj)
+    (x : GeometricPoint B S hS X.1) (hX : IsAlgebraicSpace B S hS X.1)
     {A : Type*} [Category A] [HasColimitsOfSize.{u, u} A]
-    (K : Sheaf (SpacesEtale.topology B S hS X) A) (V : SmallEtale B S hS X.obj)
-    (v : (etaleSitePoint B S hS X.obj x hX).fiber.obj V) :
+    (K : Sheaf (SpacesEtale.topology B S hS X) A) (V : SmallEtale B S hS X.1)
+    (v : (etaleSitePoint B S hS X.1 x hX).fiber.obj V) :
     (spacesEtaleSitePoint x).toPresheafFiber ((comparisonFunctor B S hS X).obj V) v K.obj ≫
         (spacesComparisonSheafFiberIso B S hS x hX).hom.app K =
-      (etaleSitePoint B S hS X.obj x hX).toPresheafFiber V v
+      (etaleSitePoint B S hS X.1 x hX).toPresheafFiber V v
         (((comparisonFunctor B S hS X).sheafPushforwardContinuous A
-          (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)).obj K).obj := by
+          (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)).obj K).obj := by
   have : HasColimitsOfShape (spacesGeometricFiber x).Elementsᵒᵖ A :=
     inferInstanceAs (HasColimitsOfShape (spacesEtaleSitePoint x).fiber.Elementsᵒᵖ A)
-  have : HasColimitsOfShape (geometricFiber B S hS X.obj x).Elementsᵒᵖ A :=
-    inferInstanceAs (HasColimitsOfShape (etaleSitePoint B S hS X.obj x hX).fiber.Elementsᵒᵖ A)
+  have : HasColimitsOfShape (geometricFiber B S hS X.1 x).Elementsᵒᵖ A :=
+    inferInstanceAs (HasColimitsOfShape (etaleSitePoint B S hS X.1 x hX).fiber.Elementsᵒᵖ A)
   have h := Functor.Final.ι_colimitIso_inv (smallToSpacesFiberElements B S hS x).op
-    ((Functor.Elements.π (spacesGeometricFiber x)).op ⋙ K.obj) (op (Functor.elementsMk _ V v))
+    ((CategoryOfElements.π (spacesGeometricFiber x)).op ⋙ K.obj) (op ⟨V, v⟩)
   have e : (spacesComparisonSheafFiberIso B S hS x hX).hom.app K =
       (Functor.Final.colimitIso (smallToSpacesFiberElements B S hS x).op
-        ((Functor.Elements.π (spacesGeometricFiber x)).op ⋙ K.obj)).inv ≫ 𝟙 _ ≫
-        (etaleSitePoint B S hS X.obj x hX).presheafFiber.map
+        ((CategoryOfElements.π (spacesGeometricFiber x)).op ⋙ K.obj)).inv ≫ 𝟙 _ ≫
+        (etaleSitePoint B S hS X.1 x hX).presheafFiber.map
           (𝟙 ((comparisonFunctor B S hS X).op ⋙ K.obj)) ≫ 𝟙 _ := rfl
   have hid : ∀ {a b : A} (g : a ⟶ b), g ≫ 𝟙 b ≫ 𝟙 b ≫ 𝟙 b = g := fun g => by simp
   rw [e, CategoryTheory.Functor.map_id]
@@ -85,13 +85,13 @@ theorem spacesComparisonSheafFiberIso_hom_germ {X : AlgebraicSpaces B S hS}
 
 /-- The fibre comparison of Stacks 04JZ, inverted, on germs. -/
 theorem spacesComparisonSheafFiberIso_inv_germ {X : AlgebraicSpaces B S hS}
-    (x : GeometricPoint B S hS X.obj) (hX : IsAlgebraicSpace B S hS X.obj)
+    (x : GeometricPoint B S hS X.1) (hX : IsAlgebraicSpace B S hS X.1)
     {A : Type*} [Category A] [HasColimitsOfSize.{u, u} A]
-    (K : Sheaf (SpacesEtale.topology B S hS X) A) (V : SmallEtale B S hS X.obj)
-    (v : (etaleSitePoint B S hS X.obj x hX).fiber.obj V) :
-    (etaleSitePoint B S hS X.obj x hX).toPresheafFiber V v
+    (K : Sheaf (SpacesEtale.topology B S hS X) A) (V : SmallEtale B S hS X.1)
+    (v : (etaleSitePoint B S hS X.1 x hX).fiber.obj V) :
+    (etaleSitePoint B S hS X.1 x hX).toPresheafFiber V v
         (((comparisonFunctor B S hS X).sheafPushforwardContinuous A
-          (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)).obj K).obj ≫
+          (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)).obj K).obj ≫
         (spacesComparisonSheafFiberIso B S hS x hX).inv.app K =
       (spacesEtaleSitePoint x).toPresheafFiber ((comparisonFunctor B S hS X).obj V) v K.obj :=
   (((spacesComparisonSheafFiberIso B S hS x hX).app K).comp_inv_eq).2
@@ -101,21 +101,21 @@ theorem spacesComparisonSheafFiberIso_inv_germ {X : AlgebraicSpaces B S hS}
 spaces-étale site through the comparison equivalence of Stacks 03G1: the fibre of a sheaf is the
 fibre of its extension to the spaces-étale site. -/
 def smallEtaleAbelianSheafFiberSpacesIso (Y : AlgebraicSpaces B S hS)
-    (y : GeometricPoint B S hS Y.obj) :
-    (etaleSitePoint B S hS Y.obj y Y.property).sheafFiber (A := AddCommGrpCat.{u + 1}) ≅
+    (y : GeometricPoint B S hS Y.1) :
+    (etaleSitePoint B S hS Y.1 y Y.2).sheafFiber (A := AddCommGrpCat.{u + 1}) ≅
       (smallEtaleAbelianSheafComparisonEquiv B S hS Y).inverse ⋙
         (spacesEtaleSitePoint y).sheafFiber :=
   (Functor.leftUnitor _).symm ≪≫
     Functor.isoWhiskerRight (smallEtaleAbelianSheafComparisonEquiv B S hS Y).counitIso.symm _ ≪≫
     Functor.associator .. ≪≫
     Functor.isoWhiskerLeft (smallEtaleAbelianSheafComparisonEquiv B S hS Y).inverse
-      (spacesComparisonSheafFiberIso B S hS y Y.property).symm
+      (spacesComparisonSheafFiberIso B S hS y Y.2).symm
 
 /-- The fibre at the image geometric point, read through base change on the spaces-étale sites:
 Mathlib's fibre of an inverse image at a comap point, followed by the invariance of the
 elements-colimit under the cartesian square of Stacks 03G2, part (1). -/
 def spacesBaseChangeSheafFiberIso {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (y : GeometricPoint B S hS Y.obj) :
+    (y : GeometricPoint B S hS Y.1) :
     (spacesBaseChange B S hS f).functor.sheafPullback AddCommGrpCat.{u + 1}
         (SpacesEtale.topology B S hS X) (SpacesEtale.topology B S hS Y) ⋙
       (spacesEtaleSitePoint y).sheafFiber ≅
@@ -148,56 +148,55 @@ def spacesBaseChangeSheafFiberIso {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
 into an étale chart goes to the germ at the same lift of the section read in the extension to the
 spaces-étale site through the inverse counit. -/
 theorem smallEtaleAbelianSheafFiberSpacesIso_hom_germ (Y : AlgebraicSpaces B S hS)
-    (y : GeometricPoint B S hS Y.obj)
-    (L : Sheaf (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{u + 1})
-    (W : SmallEtale B S hS Y.obj) (w : (etaleSitePoint B S hS Y.obj y Y.property).fiber.obj W) :
-    (etaleSitePoint B S hS Y.obj y Y.property).toPresheafFiber W w L.obj ≫
+    (y : GeometricPoint B S hS Y.1)
+    (L : Sheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{u + 1})
+    (W : SmallEtale B S hS Y.1) (w : (etaleSitePoint B S hS Y.1 y Y.2).fiber.obj W) :
+    (etaleSitePoint B S hS Y.1 y Y.2).toPresheafFiber W w L.obj ≫
         (smallEtaleAbelianSheafFiberSpacesIso B S hS Y y).hom.app L =
       ((smallEtaleAbelianSheafComparisonEquiv B S hS Y).counitInv.app L).hom.app (op W) ≫
         (spacesEtaleSitePoint y).toPresheafFiber ((comparisonFunctor B S hS Y).obj W) w
           ((smallEtaleAbelianSheafComparisonEquiv B S hS Y).inverse.obj L).obj := by
   have e : (smallEtaleAbelianSheafFiberSpacesIso B S hS Y y).hom.app L =
-      (etaleSitePoint B S hS Y.obj y Y.property).sheafFiber.map
+      (etaleSitePoint B S hS Y.1 y Y.2).sheafFiber.map
           ((smallEtaleAbelianSheafComparisonEquiv B S hS Y).counitInv.app L) ≫
-        (spacesComparisonSheafFiberIso B S hS y Y.property).inv.app
+        (spacesComparisonSheafFiberIso B S hS y Y.2).inv.app
           ((smallEtaleAbelianSheafComparisonEquiv B S hS Y).inverse.obj L) := by
     simp [smallEtaleAbelianSheafFiberSpacesIso]
     rfl
   rw [e]
-  exact (GrothendieckTopology.Point.toSheafFiber_naturality_assoc
-      (etaleSitePoint B S hS Y.obj y Y.property)
+  exact (GrothendieckTopology.Point.toSheafFiber_naturality_assoc (etaleSitePoint B S hS Y.1 y Y.2)
       ((smallEtaleAbelianSheafComparisonEquiv B S hS Y).counitInv.app L) W w _).trans
-    (whisker_eq _ (spacesComparisonSheafFiberIso_inv_germ B S hS y Y.property
+    (whisker_eq _ (spacesComparisonSheafFiberIso_inv_germ B S hS y Y.2
         ((smallEtaleAbelianSheafComparisonEquiv B S hS Y).inverse.obj L) W w))
 
 /-- `AlgebraicGeometry.Space.smallEtaleAbelianSheafFiberSpacesIso`, inverted, on germs. -/
 theorem smallEtaleAbelianSheafFiberSpacesIso_inv_germ (Y : AlgebraicSpaces B S hS)
-    (y : GeometricPoint B S hS Y.obj)
-    (L : Sheaf (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{u + 1})
-    (W : SmallEtale B S hS Y.obj) (w : (etaleSitePoint B S hS Y.obj y Y.property).fiber.obj W) :
+    (y : GeometricPoint B S hS Y.1)
+    (L : Sheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{u + 1})
+    (W : SmallEtale B S hS Y.1) (w : (etaleSitePoint B S hS Y.1 y Y.2).fiber.obj W) :
     (spacesEtaleSitePoint y).toPresheafFiber ((comparisonFunctor B S hS Y).obj W) w
           ((smallEtaleAbelianSheafComparisonEquiv B S hS Y).inverse.obj L).obj ≫
         (smallEtaleAbelianSheafFiberSpacesIso B S hS Y y).inv.app L =
       ((smallEtaleAbelianSheafComparisonEquiv B S hS Y).counit.app L).hom.app (op W) ≫
-        (etaleSitePoint B S hS Y.obj y Y.property).toPresheafFiber W w L.obj := by
+        (etaleSitePoint B S hS Y.1 y Y.2).toPresheafFiber W w L.obj := by
   have e : (smallEtaleAbelianSheafFiberSpacesIso B S hS Y y).inv.app L =
-      (spacesComparisonSheafFiberIso B S hS y Y.property).hom.app
+      (spacesComparisonSheafFiberIso B S hS y Y.2).hom.app
           ((smallEtaleAbelianSheafComparisonEquiv B S hS Y).inverse.obj L) ≫
-        (etaleSitePoint B S hS Y.obj y Y.property).sheafFiber.map
+        (etaleSitePoint B S hS Y.1 y Y.2).sheafFiber.map
           ((smallEtaleAbelianSheafComparisonEquiv B S hS Y).counit.app L) := by
     simp [smallEtaleAbelianSheafFiberSpacesIso]
     rfl
   rw [e]
-  exact (spacesComparisonSheafFiberIso_hom_germ_assoc B S hS y Y.property
+  exact (spacesComparisonSheafFiberIso_hom_germ_assoc B S hS y Y.2
       ((smallEtaleAbelianSheafComparisonEquiv B S hS Y).inverse.obj L) W w _).trans
-    (GrothendieckTopology.Point.toSheafFiber_naturality (etaleSitePoint B S hS Y.obj y Y.property)
+    (GrothendieckTopology.Point.toSheafFiber_naturality (etaleSitePoint B S hS Y.1 y Y.2)
       ((smallEtaleAbelianSheafComparisonEquiv B S hS Y).counit.app L) W w)
 
 /-- `AlgebraicGeometry.Space.spacesBaseChangeSheafFiberIso`, inverted, on germs: the germ at a
 lift `efib(e)` of the image point of a section `s` over `V` goes to the germ at `e` of the
 pull-back of `s` along the unit of the inverse-image adjunction. -/
 theorem spacesBaseChangeSheafFiberIso_inv_germ {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (y : GeometricPoint B S hS Y.obj)
+    (y : GeometricPoint B S hS Y.1)
     (M : Sheaf (SpacesEtale.topology B S hS X) AddCommGrpCat.{u + 1})
     (V : SpacesEtale B S hS X)
     (e : (spacesEtaleSitePoint y).fiber.obj ((spacesBaseChange B S hS f).functor.obj V)) :
@@ -232,10 +231,9 @@ theorem spacesBaseChangeSheafFiberIso_inv_germ {X Y : AlgebraicSpaces B S hS} (f
   have h1 : Ptgt.toPresheafFiber V (efib.hom.app V e) M.obj =
       Pg.toPresheafFiber V e M.obj ≫
         (CategoryOfElements.presheafColimIsoOfNatIsoOfCoefficients (A := A) efib).hom.app M.obj :=
-    (CategoryOfElements.ι_presheafColimIsoOfNatIsoOfCoefficients_hom efib M.obj
-      (op (Functor.elementsMk _ V e))).symm
+    (CategoryOfElements.ι_presheafColimIsoOfNatIsoOfCoefficients_hom efib M.obj (op ⟨V, e⟩)).symm
   have h2 := GrothendieckTopology.Point.toSheafFiber_sheafFiberComapIso_hom Psrc g hcover M V e
-  change Ptgt.toPresheafFiber V (efib.hom.app V e) M.obj ≫
+  show Ptgt.toPresheafFiber V (efib.hom.app V e) M.obj ≫
       ((CategoryOfElements.presheafColimIsoOfNatIsoOfCoefficients (A := A) efib).inv.app M.obj ≫
         eComap.hom.app M) = _
   rw [h1]
@@ -325,10 +323,10 @@ variable {X Y : AlgebraicSpaces B S hS}
 
 /-- The fibre part of the identification of Stacks 04K2 part (4) for an arbitrary morphism. -/
 def smallEtaleAbelianGeneralInverseImageFiberIso (f : Y ⟶ X)
-    (y : GeometricPoint B S hS Y.obj) :
+    (y : GeometricPoint B S hS Y.1) :
     smallEtaleAbelianGeneralInverseImage B S hS f ⋙
-        (etaleSitePoint B S hS Y.obj y Y.property).sheafFiber (A := AddCommGrpCat.{u + 1}) ≅
-      (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property).sheafFiber :=
+        (etaleSitePoint B S hS Y.1 y Y.2).sheafFiber (A := AddCommGrpCat.{u + 1}) ≅
+      (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2).sheafFiber :=
   Functor.isoWhiskerLeft _ (smallEtaleAbelianSheafFiberSpacesIso B S hS Y y) ≪≫
     (Functor.associator ..).symm ≪≫
     Functor.isoWhiskerRight
@@ -345,21 +343,21 @@ def smallEtaleAbelianGeneralInverseImageFiberIso (f : Y ⟶ X)
 /-- The identification of Stacks 04K2 part (4) for an arbitrary morphism, unfolded into its
 fibre part and the two comparisons of point-stalks with geometric stalks. -/
 theorem smallEtaleAbelianGeneralInverseImageStalkIso_eq (f : Y ⟶ X)
-    (y : GeometricPoint B S hS Y.obj) :
+    (y : GeometricPoint B S hS Y.1) :
     smallEtaleAbelianGeneralInverseImageStalkIso B S hS f y =
       Functor.isoWhiskerLeft (smallEtaleAbelianGeneralInverseImage B S hS f)
-          (Functor.isoWhiskerLeft (sheafToPresheaf (SmallEtale.topology B S hS Y.obj) _)
-            (etaleSitePointStalkFunctorIso B S hS Y.obj y Y.property).symm) ≪≫
+          (Functor.isoWhiskerLeft (sheafToPresheaf (SmallEtale.topology B S hS Y.1) _)
+            (etaleSitePointStalkFunctorIso B S hS Y.1 y Y.2).symm) ≪≫
         smallEtaleAbelianGeneralInverseImageFiberIso B S hS f y ≪≫
-        Functor.isoWhiskerLeft (sheafToPresheaf (SmallEtale.topology B S hS X.obj) _)
-          (etaleSitePointStalkFunctorIso B S hS X.obj (geometricPointMap f.hom y) X.property) :=
+        Functor.isoWhiskerLeft (sheafToPresheaf (SmallEtale.topology B S hS X.1) _)
+          (etaleSitePointStalkFunctorIso B S hS X.1 (geometricPointMap f.hom y) X.2) :=
   rfl
 
 /-- The inverse of the fibre part of Stacks 04K2 part (4), as the composite of its four
 pieces. -/
 theorem smallEtaleAbelianGeneralInverseImageFiberIso_inv_app (f : Y ⟶ X)
-    (y : GeometricPoint B S hS Y.obj)
-    (G : Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u + 1}) :
+    (y : GeometricPoint B S hS Y.1)
+    (G : Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1}) :
     (smallEtaleAbelianGeneralInverseImageFiberIso B S hS f y).inv.app G =
       (smallEtaleAbelianSheafFiberSpacesIso B S hS X (geometricPointMap f.hom y)).hom.app G ≫
         (spacesBaseChangeSheafFiberIso B S hS f y).inv.app
@@ -396,7 +394,7 @@ theorem smallEtaleAbelianGeneralInverseImageFiberIso_inv_app (f : Y ⟶ X)
 counit, framed by the unit of the target comparison equivalence and the counit of the source
 one. -/
 theorem smallEtaleAbelianGeneralAdjunction_counit_app (f : Y ⟶ X)
-    (F : Sheaf (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{u + 1}) :
+    (F : Sheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{u + 1}) :
     (smallEtaleAbelianGeneralAdjunction B S hS f).counit.app F =
       (smallEtaleAbelianSheafComparisonEquiv B S hS Y).functor.map
           (((spacesBaseChange B S hS f).functor.sheafPullback AddCommGrpCat.{u + 1}
@@ -419,8 +417,8 @@ the target comparison, the unit of the spaces-étale inverse-image adjunction, t
 source comparison, restriction along `h`, the counit of the source comparison and the counit of
 `f^{-1} ⊣ f_*` is restriction along `h` followed by the counit of the source comparison. -/
 theorem smallEtaleAbelianGeneralAdjunction_counit_section (f : Y ⟶ X)
-    (F : Sheaf (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{u + 1})
-    (U : SmallEtale B S hS X.obj) (W : SmallEtale B S hS Y.obj)
+    (F : Sheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{u + 1})
+    (U : SmallEtale B S hS X.1) (W : SmallEtale B S hS Y.1)
     (h : (comparisonFunctor B S hS Y).obj W ⟶
       (spacesBaseChange B S hS f).functor.obj ((comparisonFunctor B S hS X).obj U)) :
     ((smallEtaleAbelianSheafComparisonEquiv B S hS X).counitInv.app
@@ -484,24 +482,24 @@ theorem smallEtaleAbelianGeneralAdjunction_counit_section (f : Y ⟶ X)
 
 /-- **The germ formula for the fibre part of the stalk comparison of a direct image.** -/
 theorem smallEtaleAbelianGeneralInverseImageFiberIso_inv_counit_germ (f : Y ⟶ X)
-    (y : GeometricPoint B S hS Y.obj)
-    (F : Sheaf (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{u + 1})
-    (U : SmallEtale B S hS X.obj)
-    (u : (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property).fiber.obj U)
-    (W : SmallEtale B S hS Y.obj) (w : (etaleSitePoint B S hS Y.obj y Y.property).fiber.obj W)
+    (y : GeometricPoint B S hS Y.1)
+    (F : Sheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{u + 1})
+    (U : SmallEtale B S hS X.1)
+    (u : (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2).fiber.obj U)
+    (W : SmallEtale B S hS Y.1) (w : (etaleSitePoint B S hS Y.1 y Y.2).fiber.obj W)
     (h : (comparisonFunctor B S hS Y).obj W ⟶
       (spacesBaseChange B S hS f).functor.obj ((comparisonFunctor B S hS X).obj U))
     (hw : (spacesEtaleSitePoint y).fiber.map h w =
       (spacesBaseChangeFiberIso B S hS f y).inv.app ((comparisonFunctor B S hS X).obj U) u) :
-    (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property).toPresheafFiber U u
+    (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2).toPresheafFiber U u
         ((smallEtaleAbelianDirectImage B S hS f).obj F).obj ≫
       (smallEtaleAbelianGeneralInverseImageFiberIso B S hS f y).inv.app
         ((smallEtaleAbelianDirectImage B S hS f).obj F) ≫
-      (etaleSitePoint B S hS Y.obj y Y.property).sheafFiber.map
+      (etaleSitePoint B S hS Y.1 y Y.2).sheafFiber.map
         ((smallEtaleAbelianGeneralAdjunction B S hS f).counit.app F) =
     (((smallEtaleAbelianSheafComparisonEquiv B S hS Y).inverse.obj F).obj.map h.op ≫
       ((smallEtaleAbelianSheafComparisonEquiv B S hS Y).counitIso.hom.app F).hom.app (op W)) ≫
-      (etaleSitePoint B S hS Y.obj y Y.property).toPresheafFiber W w F.obj := by
+      (etaleSitePoint B S hS Y.1 y Y.2).toPresheafFiber W w F.obj := by
   let esrc := smallEtaleAbelianSheafComparisonEquiv B S hS Y
   let etgt := smallEtaleAbelianSheafComparisonEquiv B S hS X
   let g := (spacesBaseChange B S hS f).functor
@@ -533,8 +531,7 @@ theorem smallEtaleAbelianGeneralInverseImageFiberIso_inv_counit_germ (f : Y ⟶ 
         (Category.assoc _ _ _).symm)
   have hE := smallEtaleAbelianSheafFiberSpacesIso_inv_germ B S hS Y y
     ((smallEtaleAbelianGeneralInverseImage B S hS f).obj G) W w
-  have hF := GrothendieckTopology.Point.toSheafFiber_naturality (etaleSitePoint B S hS Y.obj y
-      Y.property)
+  have hF := GrothendieckTopology.Point.toSheafFiber_naturality (etaleSitePoint B S hS Y.1 y Y.2)
     ((smallEtaleAbelianGeneralAdjunction B S hS f).counit.app F) W w
   exact germ_chase_five hA hB hCD hE hF
     (smallEtaleAbelianGeneralAdjunction_counit_section B S hS f F U W h)
@@ -548,36 +545,36 @@ over `U ×_X Y`; the comparison `(f_*F)_{x̄} ⟶ F_ȳ` sends its germ at `u` to
 its restriction along `h`, read on `W` through the counit of the comparison equivalence of
 Stacks 03G1. -/
 theorem smallEtaleAbelianDirectImageStalkMap_germ (f : Y ⟶ X)
-    (y : GeometricPoint B S hS Y.obj)
-    (F : Sheaf (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{u + 1})
-    (U : SmallEtale B S hS X.obj)
-    (u : (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property).fiber.obj U)
-    (W : SmallEtale B S hS Y.obj) (w : (etaleSitePoint B S hS Y.obj y Y.property).fiber.obj W)
+    (y : GeometricPoint B S hS Y.1)
+    (F : Sheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{u + 1})
+    (U : SmallEtale B S hS X.1)
+    (u : (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2).fiber.obj U)
+    (W : SmallEtale B S hS Y.1) (w : (etaleSitePoint B S hS Y.1 y Y.2).fiber.obj W)
     (h : (comparisonFunctor B S hS Y).obj W ⟶
       (spacesBaseChange B S hS f).functor.obj ((comparisonFunctor B S hS X).obj U))
     (hw : (spacesEtaleSitePoint y).fiber.map h w =
       (spacesBaseChangeFiberIso B S hS f y).inv.app ((comparisonFunctor B S hS X).obj U) u) :
-    (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property).toPresheafFiber U u
+    (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2).toPresheafFiber U u
         ((smallEtaleAbelianDirectImage B S hS f).obj F).obj ≫
-      (etaleSitePointStalkFunctorIso B S hS X.obj (geometricPointMap f.hom y) X.property).hom.app
+      (etaleSitePointStalkFunctorIso B S hS X.1 (geometricPointMap f.hom y) X.2).hom.app
         ((smallEtaleAbelianDirectImage B S hS f).obj F).obj ≫
       (smallEtaleAbelianDirectImageStalkMap B S hS f y).app F =
     ((smallEtaleAbelianSheafComparisonEquiv B S hS Y).inverse.obj F).obj.map h.op ≫
       ((smallEtaleAbelianSheafComparisonEquiv B S hS Y).counitIso.hom.app F).hom.app (op W) ≫
-      (etaleSitePoint B S hS Y.obj y Y.property).toPresheafFiber W w F.obj ≫
-      (etaleSitePointStalkFunctorIso B S hS Y.obj y Y.property).hom.app F.obj := by
+      (etaleSitePoint B S hS Y.1 y Y.2).toPresheafFiber W w F.obj ≫
+      (etaleSitePointStalkFunctorIso B S hS Y.1 y Y.2).hom.app F.obj := by
   rw [smallEtaleAbelianDirectImageStalkMap_app, smallEtaleAbelianGeneralInverseImageStalkIso_eq]
   exact comp_iso_frame_eq _
-    ((etaleSitePointStalkFunctorIso B S hS X.obj (geometricPointMap f.hom y) X.property).app
+    ((etaleSitePointStalkFunctorIso B S hS X.1 (geometricPointMap f.hom y) X.2).app
       ((smallEtaleAbelianDirectImage B S hS f).obj F).obj) _ _ _ _ _ _ _ _ _
     (isoWhiskerLeft_frame_inv_app (smallEtaleAbelianGeneralInverseImage B S hS f)
-      (sheafToPresheaf (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{u + 1})
-      (sheafToPresheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u + 1})
-      (etaleSitePointStalkFunctorIso B S hS Y.obj y Y.property)
+      (sheafToPresheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{u + 1})
+      (sheafToPresheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1})
+      (etaleSitePointStalkFunctorIso B S hS Y.1 y Y.2)
       (smallEtaleAbelianGeneralInverseImageFiberIso B S hS f y)
-      (etaleSitePointStalkFunctorIso B S hS X.obj (geometricPointMap f.hom y) X.property)
+      (etaleSitePointStalkFunctorIso B S hS X.1 (geometricPointMap f.hom y) X.2)
       ((smallEtaleAbelianDirectImage B S hS f).obj F))
-    ((etaleSitePointStalkFunctorIso B S hS Y.obj y Y.property).hom.naturality
+    ((etaleSitePointStalkFunctorIso B S hS Y.1 y Y.2).hom.naturality
       ((smallEtaleAbelianGeneralAdjunction B S hS f).counit.app F).hom)
     (smallEtaleAbelianGeneralInverseImageFiberIso_inv_counit_germ B S hS f y F U u W w h hw)
 

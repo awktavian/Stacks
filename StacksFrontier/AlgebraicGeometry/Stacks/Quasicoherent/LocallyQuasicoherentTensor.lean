@@ -163,7 +163,7 @@ theorem isContinuous_and_isCocontinuous_overPost_ιOfLE {κ κ' : Cardinal.{u}} 
   dsimp only
   let J := ((Scheme.etalePrecoverage.comap (schemeBelowInclusion κ)).toGrothendieck).over
     (⟨U, hU⟩ : SchemeBelow κ)
-  change (𝟭 (Over (⟨U, hU⟩ : SchemeBelow κ))).IsContinuous J J ∧
+  show (𝟭 (Over (⟨U, hU⟩ : SchemeBelow κ))).IsContinuous J J ∧
     (𝟭 (Over (⟨U, hU⟩ : SchemeBelow κ))).IsCocontinuous J J
   exact ⟨inferInstance, inferInstance⟩
 
@@ -239,21 +239,21 @@ theorem isContinuous_and_isCocontinuous_restrictToSmallEtale (B : BigFppfSite.{u
     {𝒳 : Type v} [Category.{w} 𝒳] (p : 𝒳 ⥤ BigFppfOver B S hS)
     (hp : p.IsFiberedInGroupoids) (x : 𝒳) :
     letI := isEquivalence_overPost B S hS p hp x
-    let q := smallEtaleInclusion B E h (p.obj x).left.obj (contains_base B E h S hS p x) ⋙
+    let q := smallEtaleInclusion B E h (p.obj x).left.1 (contains_base B E h S hS p x) ⋙
       (Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).inv ⋙ Over.forget x
-    let J := SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x)
+    let J := SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x)
     let K := associatedTopology B S hS p (etaleTopology B)
     q.IsContinuous J K ∧ q.IsCocontinuous J K := by
   let hx := isEquivalence_overPost B S hS p hp x
   dsimp only
-  let hU : E.Contains (p.obj x).left.obj := contains_base B E h S hS p x
-  let i := smallEtaleInclusion B E h (p.obj x).left.obj hU
+  let hU : E.Contains (p.obj x).left.1 := contains_base B E h S hS p x
+  let i := smallEtaleInclusion B E h (p.obj x).left.1 hU
   let b := Over.post (X := x) (p ⋙ Over.forget (B.obj hS))
-  let J := SmallEtale.topology E (p.obj x).left.obj hU
+  let J := SmallEtale.topology E (p.obj x).left.1 hU
   let K := associatedTopology B S hS p (etaleTopology B)
   let L := (etaleTopology B).over (p.obj x).left
   obtain ⟨hi₁, hi₂⟩ :=
-    isContinuous_and_isCocontinuous_smallEtaleInclusion B E h (p.obj x).left.obj hU
+    isContinuous_and_isCocontinuous_smallEtaleInclusion B E h (p.obj x).left.1 hU
   have h₁ : i.IsContinuous J L := hi₁
   have h₂ : i.IsCocontinuous J L := hi₂
   have h₃ : b.IsDenseSubsite (K.over x) L := by
@@ -422,7 +422,7 @@ noncomputable def etaleTensorSheaf
       (R := ringStructureSheafCore B S hS p hp (etaleTopology B) (etaleTopology_le_topology B))
       (𝟙 (ringStructureSheafCore B S hS p hp (etaleTopology B)
         (etaleTopology_le_topology B)).obj)).obj
-    (PresheafOfModulesOfCommRing.Monoidal.tensorObj
+    (PresheafOfModules.Monoidal.tensorObj
       (R := (structureSheaf B S hS p hp (etaleTopology B) (etaleTopology_le_topology B)).obj)
       F.val G.val)
 
@@ -437,8 +437,7 @@ theorem etaleTensorSheaf_eq
       ((Stacks.SheafOfModules.Tensor.sheafTensor
         (structureSheaf B S hS p hp (etaleTopology B)
           (etaleTopology_le_topology B))).obj F).obj G :=
-  (Stacks.SheafOfModules.Tensor.sheafTensor_obj_obj
-    (structureSheaf B S hS p hp (etaleTopology B) (etaleTopology_le_topology B)) F G).symm
+  rfl
 
 /-- The presheaf of commutative rings of global functions on the small étale site of the scheme
 below an object `x`: the structure sheaf of that site of Stacks 03DU, before commutativity is
@@ -449,9 +448,9 @@ Its composite with `CategoryTheory.forget₂ CommRingCat RingCat` is the underly
 site whose quasi-coherent modules local quasi-coherence refers to. -/
 noncomputable abbrev localCommStructurePresheaf (E : BigEtaleSite.{u}) (h : E.cutoff = B.cutoff)
     (x : 𝒳) :
-    (SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x))ᵒᵖ ⥤ CommRingCat.{u} :=
-  ((SmallEtale.inclusion E (p.obj x).left.obj (contains_base B E h S hS p x) ⋙
-    Over.post E.inclusion) ⋙ Over.forget (p.obj x).left.obj).op ⋙ Scheme.Γ
+    (SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x))ᵒᵖ ⥤ CommRingCat.{u} :=
+  ((SmallEtale.inclusion E (p.obj x).left.1 (contains_base B E h S hS p x) ⋙
+    Over.post E.inclusion) ⋙ Over.forget (p.obj x).left.1).op ⋙ Scheme.Γ
 
 /-- The restriction to the small étale site of the scheme below an object `x` carries the
 objectwise tensor product of two presheaves of modules on the associated étale site to the
@@ -479,14 +478,14 @@ noncomputable def restrictModuleTensorObjIso (E : BigEtaleSite.{u}) (h : E.cutof
           (etaleTopology_le_topology B) G)).uliftSections.{u} ≅
       restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
         (etaleTopology_le_topology B)
-        (PresheafOfModulesOfCommRing.Monoidal.tensorObj
+        (PresheafOfModules.Monoidal.tensorObj
           (R := (structureSheaf B S hS p hp (etaleTopology B)
             (etaleTopology_le_topology B)).obj) F G) :=
   letI := isEquivalence_overPost B S hS p hp x
   PresheafOfModules.uliftObjSelfIso _ ≪≫
     PresheafOfModules.restrictScalarsTensorObjIso
       (localCommStructurePresheaf B S hS p E h x)
-      ((smallEtaleInclusion B E h (p.obj x).left.obj (contains_base B E h S hS p x) ⋙
+      ((smallEtaleInclusion B E h (p.obj x).left.1 (contains_base B E h S hS p x) ⋙
         (Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).inv ⋙ Over.forget x).op ⋙
         (structureSheaf B S hS p hp (etaleTopology B) (etaleTopology_le_topology B)).obj)
       (localStructurePresheafIso B E h S hS p hp x (etaleTopology B)
@@ -503,13 +502,13 @@ theorem isSheaf_restrictModule_etaleTensorSheaf
     (F G : SheafOfModules.{u}
       (ringStructureSheafCore B S hS p hp (etaleTopology B) (etaleTopology_le_topology B)))
     (x : 𝒳) :
-    Presheaf.IsSheaf (SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x))
+    Presheaf.IsSheaf (SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x))
       (restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
         (etaleTopology_le_topology B) (etaleTensorSheaf B S hS p hp F G).val).presheaf := by
   let hx := isEquivalence_overPost B S hS p hp x
   obtain ⟨hq₁, -⟩ := isContinuous_and_isCocontinuous_restrictToSmallEtale B E h S hS p hp x
   rw [restrictModuleToSmallEtale_presheaf]
-  exact (smallEtaleInclusion B E h (p.obj x).left.obj (contains_base B E h S hS p x) ⋙
+  exact (smallEtaleInclusion B E h (p.obj x).left.1 (contains_base B E h S hS p x) ⋙
       (Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).inv ⋙
         Over.forget x).op_comp_isSheaf_of_isSheaf _ _ _
     (etaleTensorSheaf B S hS p hp F G).isSheaf
@@ -530,33 +529,33 @@ noncomputable def sheafificationRestrictModuleTensorObjIso
       (ringStructureSheafCore B S hS p hp (etaleTopology B) (etaleTopology_le_topology B)))
     (x : 𝒳) :
     (PresheafOfModules.sheafification
-        (R := SmallEtale.structureSheaf E (p.obj x).left.obj (contains_base B E h S hS p x))
-        (𝟙 (SmallEtale.structureSheaf E (p.obj x).left.obj
+        (R := SmallEtale.structureSheaf E (p.obj x).left.1 (contains_base B E h S hS p x))
+        (𝟙 (SmallEtale.structureSheaf E (p.obj x).left.1
           (contains_base B E h S hS p x)).obj)).obj
       (restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
         (etaleTopology_le_topology B)
-        (PresheafOfModulesOfCommRing.Monoidal.tensorObj
+        (PresheafOfModules.Monoidal.tensorObj
           (R := (structureSheaf B S hS p hp (etaleTopology B)
             (etaleTopology_le_topology B)).obj) F.val G.val)) ≅
       (⟨restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
             (etaleTopology_le_topology B) (etaleTensorSheaf B S hS p hp F G).val,
           isSheaf_restrictModule_etaleTensorSheaf B S hS p hp E h F G x⟩ :
-        SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj x).left.obj
+        SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj x).left.1
           (contains_base B E h S hS p x))) := by
   let hx := isEquivalence_overPost B S hS p hp x
   let K := associatedTopology B S hS p (etaleTopology B)
-  let J := SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x)
-  let q := smallEtaleInclusion B E h (p.obj x).left.obj (contains_base B E h S hS p x) ⋙
+  let J := SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x)
+  let q := smallEtaleInclusion B E h (p.obj x).left.1 (contains_base B E h S hS p x) ⋙
     (Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).inv ⋙ Over.forget x
   obtain ⟨hq₁, hq₂⟩ := isContinuous_and_isCocontinuous_restrictToSmallEtale B E h S hS p hp x
   have hqc : q.IsContinuous J K := hq₁
   have hqcc : q.IsCocontinuous J K := hq₂
   exact Stacks.SheafOfModules.sheafificationRestrictScalarsPushforwardIso J K q
-    (SmallEtale.structureSheaf E (p.obj x).left.obj (contains_base B E h S hS p x))
+    (SmallEtale.structureSheaf E (p.obj x).left.1 (contains_base B E h S hS p x))
     (ringStructureSheafCore B S hS p hp (etaleTopology B) (etaleTopology_le_topology B))
     (localStructurePresheafIso B E h S hS p hp x (etaleTopology B)
       (etaleTopology_le_topology B)).hom
-    (PresheafOfModulesOfCommRing.Monoidal.tensorObj
+    (PresheafOfModules.Monoidal.tensorObj
       (R := (structureSheaf B S hS p hp (etaleTopology B)
         (etaleTopology_le_topology B)).obj) F.val G.val)
 
@@ -576,8 +575,8 @@ noncomputable def restrictModuleEtaleTensorSheafIso
       (ringStructureSheafCore B S hS p hp (etaleTopology B) (etaleTopology_le_topology B)))
     (x : 𝒳) :
     (PresheafOfModules.sheafification
-        (R := SmallEtale.structureSheaf E (p.obj x).left.obj (contains_base B E h S hS p x))
-        (𝟙 (SmallEtale.structureSheaf E (p.obj x).left.obj
+        (R := SmallEtale.structureSheaf E (p.obj x).left.1 (contains_base B E h S hS p x))
+        (𝟙 (SmallEtale.structureSheaf E (p.obj x).left.1
           (contains_base B E h S hS p x)).obj)).obj
       ((PresheafOfModules.tensorObj
         (O := localCommStructurePresheaf B S hS p E h x)
@@ -588,11 +587,11 @@ noncomputable def restrictModuleEtaleTensorSheafIso
       (⟨restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
             (etaleTopology_le_topology B) (etaleTensorSheaf B S hS p hp F G).val,
           isSheaf_restrictModule_etaleTensorSheaf B S hS p hp E h F G x⟩ :
-        SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj x).left.obj
+        SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj x).left.1
           (contains_base B E h S hS p x))) :=
   (PresheafOfModules.sheafification
-      (R := SmallEtale.structureSheaf E (p.obj x).left.obj (contains_base B E h S hS p x))
-      (𝟙 (SmallEtale.structureSheaf E (p.obj x).left.obj
+      (R := SmallEtale.structureSheaf E (p.obj x).left.1 (contains_base B E h S hS p x))
+      (𝟙 (SmallEtale.structureSheaf E (p.obj x).left.1
         (contains_base B E h S hS p x)).obj)).mapIso
     (restrictModuleTensorObjIso B S hS p hp E h x F.val G.val) ≪≫
   sheafificationRestrictModuleTensorObjIso B S hS p hp E h F G x
@@ -615,12 +614,12 @@ theorem isQuasicoherentOnSite_restrictModule_etaleTensorSheaf
     (⟨restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
           (etaleTopology_le_topology B) (etaleTensorSheaf B S hS p hp F G).val,
         isSheaf_restrictModule_etaleTensorSheaf B S hS p hp E h F G x⟩ :
-      SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj x).left.obj
+      SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj x).left.1
         (contains_base B E h S hS p x))).IsQuasicoherentOnSite := by
-  let J := SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x)
+  let J := SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x)
   have h𝒪 : Presheaf.IsSheaf J
       (structureRingPresheaf (localCommStructurePresheaf B S hS p E h x)) :=
-    SmallEtale.structure_isSheaf E (p.obj x).left.obj (contains_base B E h S hS p x)
+    SmallEtale.structure_isSheaf E (p.obj x).left.1 (contains_base B E h S hS p x)
   have hset : Presheaf.IsSheaf J
       (structureRingPresheaf (localCommStructurePresheaf B S hS p E h x) ⋙ forget RingCat.{u}) :=
     (CategoryTheory.hasSheafCompose_forget_ringCat_of_essentiallySmall.{u, u + 1, u} J).isSheaf _
@@ -701,8 +700,7 @@ theorem isLocallyQuasicoherent_tensorSheaf
           (etaleTopology_le_topology B))).obj F).obj G).val :=
   let := hasSheafify_etaleAssociatedTopology B S hS p hp
   let := wEqualsLocallyBijective_etaleAssociatedTopology B S hS p hp
-  etaleTensorSheaf_eq B S hS p hp F G ▸
-    isLocallyQuasicoherent_etaleTensorSheaf B S hS p hp E h F G hF hG
+  isLocallyQuasicoherent_etaleTensorSheaf B S hS p hp E h F G hF hG
 
 end AlgebraicGeometry.Stack
 

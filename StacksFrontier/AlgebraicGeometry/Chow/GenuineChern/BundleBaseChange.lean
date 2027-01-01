@@ -46,7 +46,7 @@ variable {X : Scheme.{u}} (E : X.Modules) [E.IsQuasicoherent] (hqc : IsQuasicohe
 /-- The inverse comparison of the graded rings of sections, from the situation model to the
 graded-algebra model. -/
 def presentationInv (U : X.AffineZariskiSite) :
-    (symSituation E).sectionRingGrading (siteAffineOpen U).val →+*ᵍ
+    (symSituation E).sectionRingGrading (siteAffineOpen U).1 →+*ᵍ
       (situationSheafGradedAlgebra E hqc).toGradedAlgebra.grading U :=
   gradedRingHomInverse (situationGradedHom E hqc U.toOpens)
     (situationSectionRingHomInv E hqc U.toOpens)
@@ -105,7 +105,7 @@ theorem presentation_hnm (U : X.AffineZariskiSite) :
 identity on the section-ring grading of the situation model. -/
 theorem presentation_hmn (U : X.AffineZariskiSite) :
     (situationGradedHom E hqc U.toOpens).comp (presentationInv E hqc U) =
-      GradedRingHom.id ((symSituation E).sectionRingGrading (siteAffineOpen U).val) :=
+      GradedRingHom.id ((symSituation E).sectionRingGrading (siteAffineOpen U).1) :=
   GradedRingHom.ext fun y => situationSectionRingHom_inv E hqc U.toOpens y
 
 /-- **The comparison of presentations on charts**: the chart of the graded-algebra model over an
@@ -255,7 +255,7 @@ theorem baseChangeGradedHom_of (W : X.AffineZariskiSite) (W' : X'.AffineZariskiS
           (Opposite.op W'.toOpens)
           (Scheme.Modules.pullbackSection g ((symSituation E).algebra.piece (n : ℤ)) W.toOpens
             W'.toOpens h a)) := by
-  change situationSectionRingHomInv E' hqc' W'.toOpens
+  show situationSectionRingHomInv E' hqc' W'.toOpens
       (Stacks.RelativeProj.Situation.sectionRingBaseChange (s := symSituation E)
         (s' := symSituation E') g (Stacks.RelativeProj.symmetricSituationPullbackHom g E E' hE)
         W.toOpens W'.toOpens h (situationSectionRingHom E hqc W.toOpens

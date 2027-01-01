@@ -65,50 +65,50 @@ private lemma exactAssociated_of_localize {R S M N : Type*} [CommRing R] [CommRi
   obtain ⟨-, n, hn⟩ := h
   obtain ⟨T, hT⟩ := hfg
   obtain ⟨⟨m, s⟩, rfl⟩ := IsLocalizedModule.mk'_surjective p.primeCompl f n
-  have kill (a : T) : ∃ t : p.primeCompl, t.val • (a.val • m) = 0 := by
-    have ha : a.val ∈ p := by
+  have kill (a : T) : ∃ t : p.primeCompl, t.1 • (a.1 • m) = 0 := by
+    have ha : a.1 ∈ p := by
       rw [← hT]
-      exact Ideal.subset_span a.property
-    have ha' : algebraMap R S a.val ∈ IsLocalRing.maximalIdeal S :=
-      (IsLocalization.AtPrime.to_map_mem_maximal_iff S p a.val).mpr ha
-    have hz : algebraMap R S a.val • IsLocalizedModule.mk' f m s = 0 :=
+      exact Ideal.subset_span a.2
+    have ha' : algebraMap R S a.1 ∈ IsLocalRing.maximalIdeal S :=
+      (IsLocalization.AtPrime.to_map_mem_maximal_iff S p a.1).mpr ha
+    have hz : algebraMap R S a.1 • IsLocalizedModule.mk' f m s = 0 :=
       Submodule.mem_colon_span_singleton.mp (hn.symm ▸ ha')
-    rw [← IsLocalization.mk'_one (M := p.primeCompl) S a.val,
-      IsLocalizedModule.mk'_smul_mk' S f a.val m 1 s, IsLocalizedModule.mk'_eq_zero' f] at hz
+    rw [← IsLocalization.mk'_one (M := p.primeCompl) S a.1,
+      IsLocalizedModule.mk'_smul_mk' S f a.1 m 1 s, IsLocalizedModule.mk'_eq_zero' f] at hz
     simpa using hz
   choose g hg using kill
   let v : p.primeCompl := ∏ a : T, g a
-  have hkill (a : T) : a.val • (v.val • m) = 0 := by
-    obtain ⟨w, hw⟩ : (g a).val ∣ v.val := by
+  have hkill (a : T) : a.1 • (v.1 • m) = 0 := by
+    obtain ⟨w, hw⟩ : (g a).1 ∣ v.1 := by
       simpa [v] using (Finset.dvd_prod_of_mem (s := Finset.univ)
-        (f := fun a : T => (g a).val) (Finset.mem_univ a))
+        (f := fun a : T => (g a).1) (Finset.mem_univ a))
     calc
-      a.val • (v.val • m) = w • ((g a).val • (a.val • m)) := by
+      a.1 • (v.1 • m) = w • ((g a).1 • (a.1 • m)) := by
         rw [hw]
         simp only [mul_smul]
-        rw [smul_comm a.val (g a).val, smul_comm a.val w, smul_comm (g a).val w]
+        rw [smul_comm a.1 (g a).1, smul_comm a.1 w, smul_comm (g a).1 w]
       _ = 0 := by rw [hg a, smul_zero]
-  refine ⟨inferInstance, v.val • m, ?_⟩
+  refine ⟨inferInstance, v.1 • m, ?_⟩
   apply le_antisymm
   · intro r hr
-    have hz : (r * v.val) • m = 0 := by
+    have hz : (r * v.1) • m = 0 := by
       simpa only [mul_smul, smul_comm r] using
-        (show r • (v.val • m) = 0 by
+        (show r • (v.1 • m) = 0 by
           simpa only [Submodule.mem_bot] using
             (Submodule.mem_colon_span_singleton.mp hr))
-    have hz' : algebraMap R S (r * v.val) • IsLocalizedModule.mk' f m s = 0 := by
-      rw [← IsLocalization.mk'_one (M := p.primeCompl) S (r * v.val),
-        IsLocalizedModule.mk'_smul_mk' S f (r * v.val) m 1 s, hz]
+    have hz' : algebraMap R S (r * v.1) • IsLocalizedModule.mk' f m s = 0 := by
+      rw [← IsLocalization.mk'_one (M := p.primeCompl) S (r * v.1),
+        IsLocalizedModule.mk'_smul_mk' S f (r * v.1) m 1 s, hz]
       exact IsLocalizedModule.mk'_zero f _
-    have hmem : algebraMap R S (r * v.val) ∈
+    have hmem : algebraMap R S (r * v.1) ∈
         (⊥ : Submodule S N).colon (Submodule.span S {IsLocalizedModule.mk' f m s}) :=
       Submodule.mem_colon_span_singleton.mpr (by simpa using hz')
-    have hmem' : algebraMap R S (r * v.val) ∈ IsLocalRing.maximalIdeal S := hn ▸ hmem
-    have hrv : r * v.val ∈ p := (IsLocalization.AtPrime.to_map_mem_maximal_iff S p _).mp hmem'
+    have hmem' : algebraMap R S (r * v.1) ∈ IsLocalRing.maximalIdeal S := hn ▸ hmem
+    have hrv : r * v.1 ∈ p := (IsLocalization.AtPrime.to_map_mem_maximal_iff S p _).mp hmem'
     exact ((inferInstance : p.IsPrime).mul_mem_iff_mem_or_mem.mp hrv).resolve_right
-      (Ideal.mem_primeCompl_iff.mp v.property)
+      (Ideal.mem_primeCompl_iff.mp v.2)
   · have hle : Ideal.span (T : Set R) ≤
-        (⊥ : Submodule R M).colon (Submodule.span R {v.val • m}) := by
+        (⊥ : Submodule R M).colon (Submodule.span R {v.1 • m}) := by
       rw [Ideal.span_le]
       intro r hr
       exact Submodule.mem_colon_span_singleton.mpr
@@ -130,7 +130,7 @@ theorem isAssociatedPoint_of_isAssociatedPrime_sections {X : Scheme.{u}} (F : X.
   let : IsLocalization.AtPrime (X.presheaf.stalk x) p := hU.isLocalization_stalk ⟨x, hx⟩
   let : IsLocalRing (X.presheaf.stalk x) := IsLocalization.AtPrime.isLocalRing _ p
   obtain ⟨hp, m, hm⟩ := h
-  change IsAssociatedPrimeStacks (X.presheaf.stalk x) (F.presheaf.stalk x)
+  show IsAssociatedPrimeStacks (X.presheaf.stalk x) (F.presheaf.stalk x)
     (IsLocalRing.maximalIdeal (X.presheaf.stalk x))
   refine ⟨(IsLocalRing.maximalIdeal.isMaximal _).isPrime, F.presheaf.germ U x hx m, ?_⟩
   ext z
@@ -172,7 +172,7 @@ theorem isAssociatedPrime_sections_of_isAssociatedPoint_of_fg {X : Scheme.{u}} (
   let : IsLocalization.AtPrime (X.presheaf.stalk x) p := hU.isLocalization_stalk ⟨x, hx⟩
   let : IsLocalRing (X.presheaf.stalk x) := IsLocalization.AtPrime.isLocalRing _ p
   let : Module Γ(X, U) (F.presheaf.stalk x) := affineStalkModule F U x hx
-  change IsAssociatedPrimeStacks Γ(X, U) Γ(F, U) p
+  show IsAssociatedPrimeStacks Γ(X, U) Γ(F, U) p
   exact exactAssociated_of_localize
     (tower := IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)) p (affineGerm F U x hx)
     (loc := affineGerm_isLocalized F U hU x hx) hfg h
@@ -200,7 +200,7 @@ private theorem isWeaklyAssociatedPrime_iff_of_isLocalization_atPrime {R S : Typ
     [loc : IsLocalizedModule p.primeCompl g] :
     IsWeaklyAssociatedPrime R M p ↔
       IsWeaklyAssociatedPrime S M' (IsLocalRing.maximalIdeal S) := by
-  change WeaklyAssociated p M ↔ WeaklyAssociated (IsLocalRing.maximalIdeal S) M'
+  show WeaklyAssociated p M ↔ WeaklyAssociated (IsLocalRing.maximalIdeal S) M'
   let m : Ideal S := IsLocalRing.maximalIdeal S
   have hmp : m.IsPrime := (IsLocalRing.maximalIdeal.isMaximal S).isPrime
   have hcomap_m : Ideal.comap (algebraMap R S) m = p := by
@@ -255,7 +255,7 @@ theorem isWeaklyAssociatedPrime_iff_isWeaklyAssociatedPoint {X : Scheme.{u}} (F 
   let : IsLocalization.AtPrime (X.presheaf.stalk x) p := hU.isLocalization_stalk ⟨x, hx⟩
   let : IsLocalRing (X.presheaf.stalk x) := IsLocalization.AtPrime.isLocalRing _ p
   let : Module Γ(X, U) (F.presheaf.stalk x) := affineStalkModule F U x hx
-  change IsWeaklyAssociatedPrime Γ(X, U) Γ(F, U) p ↔
+  show IsWeaklyAssociatedPrime Γ(X, U) Γ(F, U) p ↔
     IsWeaklyAssociatedPrime (X.presheaf.stalk x) (F.presheaf.stalk x) (IsLocalRing.maximalIdeal _)
   exact isWeaklyAssociatedPrime_iff_of_isLocalization_atPrime
     (tower := IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)) p (affineGerm F U x hx)

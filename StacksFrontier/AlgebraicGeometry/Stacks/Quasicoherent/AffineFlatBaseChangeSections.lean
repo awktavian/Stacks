@@ -100,7 +100,8 @@ theorem isIso_extendScalars_homEquiv_symm_of_ringSquare (f : A →+* B) (r : C �
   let br := ((ModuleCat.extendRestrictScalarsAdj r).homEquiv _ _).symm g
   have hcomp : ∀ z, br.hom (u z) = bf.hom z := by
     intro z
-    induction z using TensorProduct.inductionOn with
+    induction z using TensorProduct.induction_on with
+    | zero => exact (congrArg _ (map_zero u)).trans (br.hom.map_zero.trans bf.hom.map_zero.symm)
     | tmul c x =>
       refine (extendRestrictScalarsAdj_homEquiv_symm_tmul r g (β c) x).trans ?_
       refine Eq.trans ?_ (extendRestrictScalarsAdj_homEquiv_symm_tmul f n c x).symm
@@ -209,7 +210,7 @@ theorem bijective_comp_restrictModulePushforwardComparison
     (hF : IsLocallyQuasicoherentWithSheafFlatBaseChange B E h S hS p hp F)
     {z x : 𝒳} (φ : z ⟶ x) (hφ : Flat (B.inclusion.map (p.map φ).left))
     (L : SheafOfModules.{u}
-      (SmallEtale.structureSheaf E (p.obj z).left.obj (contains_base B E h S hS p z))) :
+      (SmallEtale.structureSheaf E (p.obj z).left.1 (contains_base B E h S hS p z))) :
     Function.Bijective (fun u : restrictModuleToSmallEtale B E h S hS p hp z (etaleTopology B)
         (etaleTopology_le_topology B) F ⟶ L.val =>
       restrictModulePushforwardComparison B E h S hS p hp φ (etaleTopology B)
@@ -220,9 +221,9 @@ theorem bijective_comp_restrictModulePushforwardComparison
     (etaleTopology_le_topology B) F
   obtain ⟨hinj, hsurj⟩ := hF.2 φ hφ
   have : PresheafOfModules.IsLocallyInjective
-      (SmallEtale.topology E (p.obj z).left.obj (contains_base B E h S hS p z)) c := hinj
+      (SmallEtale.topology E (p.obj z).left.1 (contains_base B E h S hS p z)) c := hinj
   have : PresheafOfModules.IsLocallySurjective
-      (SmallEtale.topology E (p.obj z).left.obj (contains_base B E h S hS p z)) c := hsurj
+      (SmallEtale.topology E (p.obj z).left.1 (contains_base B E h S hS p z)) c := hsurj
   let adj := PresheafOfModules.pullbackPushforwardAdjunction.{u}
     (smallEtaleStructureComparison B E h S hS p hp φ (etaleTopology B)
       (etaleTopology_le_topology B))
@@ -249,18 +250,18 @@ theorem isIso_extendScalars_restrictModulePushforwardComparison_final
       (ringStructureSheafCore B S hS p hp (etaleTopology B) (etaleTopology_le_topology B)).obj)
     (hF : IsLocallyQuasicoherentWithSheafFlatBaseChange B E h S hS p hp F)
     {z x : 𝒳} (φ : z ⟶ x) (hφ : Flat (B.inclusion.map (p.map φ).left))
-    (hx : IsAffine ((SmallEtale.toScheme E (p.obj x).left.obj (contains_base B E h S hS p x)).obj
+    (hx : IsAffine ((SmallEtale.toScheme E (p.obj x).left.1 (contains_base B E h S hS p x)).obj
       (smallEtaleFinal B E h S hS p x)))
-    (hz : IsAffine ((SmallEtale.toScheme E (p.obj z).left.obj (contains_base B E h S hS p z)).obj
+    (hz : IsAffine ((SmallEtale.toScheme E (p.obj z).left.1 (contains_base B E h S hS p z)).obj
       ((smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj
         (smallEtaleFinal B E h S hS p x)))) :
-    letI := commRingOfMulComm _ (smallEtaleStructureSheaf_mul_comm E (p.obj x).left.obj
+    letI := commRingOfMulComm _ (smallEtaleStructureSheaf_mul_comm E (p.obj x).left.1
       (contains_base B E h S hS p x) (op (smallEtaleFinal B E h S hS p x)))
     letI := commRingOfMulComm
       (((smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).op ⋙
-      (SmallEtale.structureSheaf E (p.obj z).left.obj (contains_base B E h S hS p z)).obj).obj
+      (SmallEtale.structureSheaf E (p.obj z).left.1 (contains_base B E h S hS p z)).obj).obj
         (op (smallEtaleFinal B E h S hS p x)))
-      (smallEtaleStructureSheaf_mul_comm E (p.obj z).left.obj (contains_base B E h S hS p z)
+      (smallEtaleStructureSheaf_mul_comm E (p.obj z).left.1 (contains_base B E h S hS p z)
         ((smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).op.obj
           (op (smallEtaleFinal B E h S hS p x))))
     IsIso (((ModuleCat.extendRestrictScalarsAdj.{u}
@@ -306,24 +307,24 @@ theorem isIso_restrictionBaseChange_of_flat
   obtain ⟨φ', hfac, hbase⟩ :=
     exists_restrictionComparisonLift B E h S hS p hp φ (smallEtaleFinal B E h S hS p x)
   -- the small étale statement
-  have hx' : IsAffine ((SmallEtale.toScheme E (p.obj x).left.obj
+  have hx' : IsAffine ((SmallEtale.toScheme E (p.obj x).left.1
       (contains_base B E h S hS p x)).obj (smallEtaleFinal B E h S hS p x)) := hx
-  have hz' : IsAffine ((SmallEtale.toScheme E (p.obj z).left.obj
+  have hz' : IsAffine ((SmallEtale.toScheme E (p.obj z).left.1
       (contains_base B E h S hS p z)).obj
         ((smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj
           (smallEtaleFinal B E h S hS p x))) := by
-    let e := hZ'.uniqueUpToIso (SmallEtale.finalIsTerminal E (p.obj z).left.obj
+    let e := hZ'.uniqueUpToIso (SmallEtale.finalIsTerminal E (p.obj z).left.1
       (contains_base B E h S hS p z))
-    have : IsAffine ((SmallEtale.toScheme E (p.obj z).left.obj
+    have : IsAffine ((SmallEtale.toScheme E (p.obj z).left.1
         (contains_base B E h S hS p z)).obj (smallEtaleFinal B E h S hS p z)) := hz
     exact IsAffine.of_isIso ((SmallEtale.toScheme E _ _).map e.hom)
-  let := commRingOfMulComm _ (smallEtaleStructureSheaf_mul_comm E (p.obj x).left.obj
+  let := commRingOfMulComm _ (smallEtaleStructureSheaf_mul_comm E (p.obj x).left.1
     (contains_base B E h S hS p x) (op (smallEtaleFinal B E h S hS p x)))
   let := commRingOfMulComm
     (((smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).op ⋙
-      (SmallEtale.structureSheaf E (p.obj z).left.obj (contains_base B E h S hS p z)).obj).obj
+      (SmallEtale.structureSheaf E (p.obj z).left.1 (contains_base B E h S hS p z)).obj).obj
         (op (smallEtaleFinal B E h S hS p x)))
-    (smallEtaleStructureSheaf_mul_comm E (p.obj z).left.obj (contains_base B E h S hS p z)
+    (smallEtaleStructureSheaf_mul_comm E (p.obj z).left.1 (contains_base B E h S hS p z)
       ((smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).op.obj
         (op (smallEtaleFinal B E h S hS p x))))
   have hsm := isIso_extendScalars_restrictModulePushforwardComparison_final B E h S hS p hp F hF
@@ -384,10 +385,9 @@ theorem isIso_restrictionBaseChange_of_flat
     rw [hw]
     infer_instance
   have hinc : ∀ (w : 𝒳) [(Over.post (X := w) (p ⋙ Over.forget (B.obj hS))).IsEquivalence]
-      (Y : SmallEtale E (p.obj w).left.obj (contains_base B E h S hS p w)),
+      (Y : SmallEtale E (p.obj w).left.1 (contains_base B E h S hS p w)),
       IsTerminal Y → IsIso ((Over.post (X := w) (p ⋙ Over.forget (B.obj hS))).inv.obj
-        ((smallEtaleInclusion B E h (p.obj w).left.obj (contains_base B E h S hS p w)).obj
-            Y)).hom :=
+        ((smallEtaleInclusion B E h (p.obj w).left.1 (contains_base B E h S hS p w)).obj Y)).hom :=
     fun w _ Y hY => hterm (IsTerminal.isTerminalObj _ _
       ((isTerminal_smallEtaleInclusion_obj_final B E h S hS p w).ofIso
         ((smallEtaleInclusion B E h _ _).mapIso
@@ -398,10 +398,10 @@ theorem isIso_restrictionBaseChange_of_flat
     ((Stacks.PresheafOfModules.bijective_restrictionBaseChange_iff_of_arrowIso
       (R := (structureSheaf B S hS p hp (etaleTopology B) (etaleTopology_le_topology B)).obj) F
       φ.op φ'.op ((Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).inv.obj
-        ((smallEtaleInclusion B E h (p.obj x).left.obj (contains_base B E h S hS p x)).obj
+        ((smallEtaleInclusion B E h (p.obj x).left.1 (contains_base B E h S hS p x)).obj
           (smallEtaleFinal B E h S hS p x))).hom.op
       ((Over.post (X := z) (p ⋙ Over.forget (B.obj hS))).inv.obj
-        ((smallEtaleInclusion B E h (p.obj z).left.obj (contains_base B E h S hS p z)).obj
+        ((smallEtaleInclusion B E h (p.obj z).left.1 (contains_base B E h S hS p z)).obj
           ((smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj
             (smallEtaleFinal B E h S hS p x)))).hom.op ?_).2
       ((ConcreteCategory.isIso_iff_bijective _).1 key))

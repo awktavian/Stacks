@@ -138,7 +138,7 @@ private theorem isHomLift_iteratedSliceUnitIso_inv {C : Type u} [Category.{w} C]
     have hdom : (Over.forget T).obj
         (((Over.iteratedSliceEquiv T).functor ⋙
           (Over.iteratedSliceEquiv T).inverse).obj (Over.mk a)) = W := by
-      change Over.mk (a.left ≫ T.hom) = W
+      show Over.mk (a.left ≫ T.hom) = W
       exact congrArg Over.mk (Over.w a)
     refine IsHomLift.of_fac' (Over.forget T) (𝟙 W) _ hdom rfl ?_
     apply Over.OverMorphism.ext
@@ -176,13 +176,13 @@ of the 2-fibre product; the object is the image of the canonical object attached
 under the backward 1-morphism of the representing equivalence. -/
 theorem exists_vertical_iso_of_section_baseChange
     {𝒵' 𝒵 : AlgebraicStacks.{u, w} B S hS} (f : 𝒵' ⟶ 𝒵) (T : BigFppfOver B S hS)
-    (y : BigFppfOver B T.left.obj T.left.property ⥤ 𝒵.val.val.obj)
-    (G : (BigFppfOver B T.left.obj T.left.property)ᵒᵖ ⥤ Type u)
+    (y : BigFppfOver B T.left.1 T.left.2 ⥤ 𝒵.val.val.obj)
+    (G : (BigFppfOver B T.left.1 T.left.2)ᵒᵖ ⥤ Type u)
     (e : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map T.hom) 𝒵'.val.val.p 𝒵.val.val.p y
         (CatFiberedInGroupoids.homFunctor f.hom))
       (presheafOfCategories (G ⋙ typeToCat)).p)
-    (a : BigFppfOver B T.left.obj T.left.property) (s : G.obj (op a)) :
+    (a : BigFppfOver B T.left.1 T.left.2) (s : G.obj (op a)) :
     ∃ (x : 𝒵'.val.val.obj) (i : y.obj a ≅ (CatFiberedInGroupoids.homFunctor f.hom).obj x),
       𝒵.val.val.p.IsHomLift (𝟙 ((Over.map T.hom).obj a)) i.hom := by
   let z : (presheafOfCategories (G ⋙ typeToCat)).obj := ⟨a, ⟨s⟩⟩
@@ -192,7 +192,7 @@ theorem exists_vertical_iso_of_section_baseChange
   have hbase : q.base = (Over.map T.hom).obj a := by rw [← hqa]; exact q.hx.symm
   have : 𝒵.val.val.p.IsHomLift (𝟙 ((Over.map T.hom).obj a)) q.iso.hom :=
     hbase ▸ q.vertical
-  change 𝒵.val.val.p.IsHomLift _ (y.map (eqToHom hqa.symm) ≫ q.iso.hom)
+  show 𝒵.val.val.p.IsHomLift _ (y.map (eqToHom hqa.symm) ≫ q.iso.hom)
   rw [eqToHom_map]
   infer_instance
 
@@ -204,9 +204,9 @@ of the representing presheaf there, and a section over a field object is a field
 **Stacks 03BU** of the algebraic space over `S` obtained by relocalising. -/
 theorem nonempty_points_of_sliceTwoFibreProductObject
     {𝒵' 𝒵 : AlgebraicStacks.{u, w} B S hS} (f : 𝒵' ⟶ 𝒵) (T : BigFppfOver B S hS)
-    (y : BigFppfOver B T.left.obj T.left.property ⥤ 𝒵.val.val.obj)
-    (G : (BigFppfOver B T.left.obj T.left.property)ᵒᵖ ⥤ Type u)
-    (hG : IsAlgebraicSpace B T.left.obj T.left.property G)
+    (y : BigFppfOver B T.left.1 T.left.2 ⥤ 𝒵.val.val.obj)
+    (G : (BigFppfOver B T.left.1 T.left.2)ᵒᵖ ⥤ Type u)
+    (hG : IsAlgebraicSpace B T.left.1 T.left.2 G)
     (e : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map T.hom) 𝒵'.val.val.p 𝒵.val.val.p y
         (CatFiberedInGroupoids.homFunctor f.hom))
@@ -215,11 +215,10 @@ theorem nonempty_points_of_sliceTwoFibreProductObject
       (CatFiberedInGroupoids.homFunctor f.hom))
     (hfield : IsFieldObject B S hS A.base) :
     Nonempty (Space.points B S hS
-      ((spacesOverSmallerBaseFunctor B T.left.obj S T.left.property hS T.hom).obj
-          ⟨G, hG⟩).obj.left) := by
+      ((spacesOverSmallerBaseFunctor B T.left.1 S T.left.2 hS T.hom).obj ⟨G, hG⟩).1.left) := by
   have hfieldW : IsFieldObject B S hS ((Over.map T.hom).obj A.x) := A.hx ▸ hfield
   obtain ⟨q, -, -⟩ := exists_fieldValuedPoint_of_isFieldObject B S hS _ _ hfieldW
-    (((spacesOverSmallerBaseFunctorForgetIso B T.left.obj S T.left.property hS T.hom).inv.app
+    (((spacesOverSmallerBaseFunctorForgetIso B T.left.1 S T.left.2 hS T.hom).inv.app
       ⟨G, hG⟩).app _ ⟨⟨A.x.hom, PresheafOfCategories.sectionOfObj e A rfl⟩, rfl⟩)
   exact ⟨q.class B S hS _⟩
 
@@ -273,29 +272,27 @@ canonical factorisation of that object is a section of the relocalisation, and
 `AlgebraicGeometry.spacesOverSmallerBaseFunctor_hom_app_left` reads off that its factorisation
 component is the structure morphism of the object itself. -/
 theorem nonempty_section_of_isIso_algebraicSpaceMap (T : BigFppfOver B S hS)
-    (G : (BigFppfOver B T.left.obj T.left.property)ᵒᵖ ⥤ Type u)
-    (hG : IsAlgebraicSpace B T.left.obj T.left.property G)
+    (G : (BigFppfOver B T.left.1 T.left.2)ᵒᵖ ⥤ Type u)
+    (hG : IsAlgebraicSpace B T.left.1 T.left.2 G)
     (hiso : IsIso (algebraicSpaceMap B S hS T
-      ((spacesOverSmallerBaseFunctor B T.left.obj S T.left.property hS T.hom).obj ⟨G, hG⟩)).hom)
-    (a : BigFppfOver B T.left.obj T.left.property) : Nonempty (G.obj (op a)) := by
+      ((spacesOverSmallerBaseFunctor B T.left.1 S T.left.2 hS T.hom).obj ⟨G, hG⟩)).hom)
+    (a : BigFppfOver B T.left.1 T.left.2) : Nonempty (G.obj (op a)) := by
   have := hiso
-  let A : AlgebraicSpaces B T.left.obj T.left.property := ⟨G, hG⟩
-  let Fy := (spacesOverSmallerBaseFunctor B T.left.obj S T.left.property hS T.hom).obj A
+  let A : AlgebraicSpaces B T.left.1 T.left.2 := ⟨G, hG⟩
+  let Fy := (spacesOverSmallerBaseFunctor B T.left.1 S T.left.2 hS T.hom).obj A
   let W : BigFppfOver B S hS := (Over.map T.hom).obj a
   let v : (yoneda.obj (Over.mk T.hom) : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u).obj (op W) :=
     Over.homMk a.hom rfl
-  let s : Fy.obj.left.obj (op W) := (inv (algebraicSpaceMap B S hS T Fy).hom).app (op W) v
-  have hs : Fy.obj.hom.app (op W) s = v :=
+  let s : Fy.1.left.obj (op W) := (inv (algebraicSpaceMap B S hS T Fy).hom).app (op W) v
+  have hs : Fy.1.hom.app (op W) s = v :=
     congrFun (congrArg (fun k => k.app (op W))
       (IsIso.inv_hom_id (algebraicSpaceMap B S hS T Fy).hom)) v
-  let t :=
-    ((spacesOverSmallerBaseFunctorForgetIso B T.left.obj S T.left.property hS T.hom).hom.app A).app
-      (op W) s
-  have ht : t.val.1 = a.hom := by
-    rw [← spacesOverSmallerBaseFunctor_hom_app_left B T.left.obj S T.left.property hS T.hom A
-        (op W) s, hs]
+  let t := ((spacesOverSmallerBaseFunctorForgetIso B T.left.1 S T.left.2 hS T.hom).hom.app A).app
+    (op W) s
+  have ht : t.1.1 = a.hom := by
+    rw [← spacesOverSmallerBaseFunctor_hom_app_left B T.left.1 S T.left.2 hS T.hom A (op W) s, hs]
     rfl
-  have ht2 := t.val.2
+  have ht2 := t.1.2
   rw [ht] at ht2
   exact ⟨ht2⟩
 
@@ -313,7 +310,7 @@ hence identifies `f x'` with the chosen base change of `x` along `k` inside the 
 theorem locallyEssSurjOnFibers_of_forall_vertical_iso
     {𝒵' 𝒵 : AlgebraicStacks.{u, w} B S hS} (f : 𝒵' ⟶ 𝒵) (T : BigFppfOver B S hS)
     (p : schemeStack.{u, w} B S hS T ⟶ 𝒵)
-    (hlift : ∀ a : BigFppfOver B T.left.obj T.left.property,
+    (hlift : ∀ a : BigFppfOver B T.left.1 T.left.2,
       ∃ (x : 𝒵'.val.val.obj)
         (i : (T.iteratedSliceBackward ⋙ CatFiberedInGroupoids.homFunctor p.hom).obj a ≅
           (CatFiberedInGroupoids.homFunctor f.hom).obj x),
@@ -366,8 +363,8 @@ theorem locallyEssSurjOnFibers_of_forall_vertical_iso
   have hcart : 𝒵.val.val.p.IsCartesian k (j.inv ≫ α) :=
     Functor.IsStronglyCartesian.isCartesian_of_isStronglyCartesian 𝒵.val.val.p k _
   exact ⟨Functor.Fiber.mk hx', ⟨Functor.fiberIsoOfCartesian k (j.inv ≫ α)
-    (Functor.IsPreFibered.pullbackMap x.property k) hcart
-    (Functor.IsPreFibered.pullbackMap.IsCartesian x.property k)⟩⟩
+    (Functor.IsPreFibered.pullbackMap x.2 k) hcart
+    (Functor.IsPreFibered.pullbackMap.IsCartesian x.2 k)⟩⟩
 
 /-- **The content of Stacks 06MQ: a nonempty monomorphism into a stack covered by the spectrum of
 a field is an equivalence.** This is
@@ -406,7 +403,7 @@ theorem isEquivalenceOver_of_isMonomorphism_of_fieldSpectrumCover
       _ = Over.map T.hom := Over.iteratedSliceBackward_forget T
   obtain ⟨G, hG, ⟨e⟩⟩ := hf.1 T (T.iteratedSliceBackward ⋙ CatFiberedInGroupoids.homFunctor p.hom)
     hy
-  let Fy := (spacesOverSmallerBaseFunctor B T.left.obj S T.left.property hS T.hom).obj ⟨G, hG⟩
+  let Fy := (spacesOverSmallerBaseFunctor B T.left.1 S T.left.2 hS T.hom).obj ⟨G, hG⟩
   have : Mono (algebraicSpaceMap B S hS T Fy).hom :=
     (Space.mono_hom_iff_mono B S hS _).2 (hf.2 T _ hy G hG ⟨e⟩)
   -- The 2-fibre product is nonempty, by Stacks 04XH.
@@ -420,7 +417,7 @@ theorem isEquivalenceOver_of_isMonomorphism_of_fieldSpectrumCover
     ⟨qpt.carrier, qpt.field,
       ⟨eqToIso (congrArg (BigFppfOver.toScheme B S hS).obj hover) ≪≫ qpt.isSpec⟩⟩
   obtain ⟨A, hA⟩ := exists_sliceTwoFibreProductObject B S hS f T p qpt.obj
-  have hne : Nonempty (Space.points B S hS Fy.obj.left) :=
+  have hne : Nonempty (Space.points B S hS Fy.1.left) :=
     nonempty_points_of_sliceTwoFibreProductObject B S hS f T _ G hG e A (hA ▸ hfieldbase)
   -- Stacks 06MG: the structural morphism is an isomorphism.
   have hiso : IsIso (algebraicSpaceMap B S hS T Fy).hom :=
@@ -428,7 +425,7 @@ theorem isEquivalenceOver_of_isMonomorphism_of_fieldSpectrumCover
       (algebraicSpaceMap B S hS T Fy).hom (Over.mk T.hom) (Iso.refl _) kf eT).resolve_left
       fun h => absurd hne (not_nonempty_iff.2 h)
   -- The cover factors through `𝒵'` after every base change.
-  have hlift : ∀ a : BigFppfOver B T.left.obj T.left.property,
+  have hlift : ∀ a : BigFppfOver B T.left.1 T.left.2,
       ∃ (x : 𝒵'.val.val.obj)
         (i : (T.iteratedSliceBackward ⋙ CatFiberedInGroupoids.homFunctor p.hom).obj a ≅
           (CatFiberedInGroupoids.homFunctor f.hom).obj x),

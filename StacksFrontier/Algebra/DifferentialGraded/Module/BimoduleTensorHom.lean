@@ -132,14 +132,14 @@ private theorem toModule_decompose_apply {C : DifferentialGradedAlgebra R}
 /-- Evaluation at a homogeneous element is the homogeneous map that element presents. -/
 private theorem homEval_apply (N : Bimodule A B) (P : DifferentialGradedModule B) (p : ℤ)
     (z : (homPresentation N P).module.M) (hz : z ∈ (homPresentation N P).module.grading p) :
-    homEval N P z = ((homPresentation N P).homogeneousEquiv p ⟨z, hz⟩).val :=
+    homEval N P z = ((homPresentation N P).homogeneousEquiv p ⟨z, hz⟩).1 :=
   toModule_decompose_apply _ (homEvalComponent N P) p z hz
 
 /-- `homEval_apply` with the homogeneous element given as an element of the graded piece. -/
 private theorem homEval_apply' (N : Bimodule A B) (P : DifferentialGradedModule B) (p : ℤ)
     (v : (homPresentation N P).module.grading p) :
     homEval N P (v : (homPresentation N P).module.M) =
-      ((homPresentation N P).homogeneousEquiv p v).val :=
+      ((homPresentation N P).homogeneousEquiv p v).1 :=
   homEval_apply N P p (v : (homPresentation N P).module.M) v.property
 
 /-- Every value of evaluation is right `B`-linear, being a sum of right `B`-linear maps. -/
@@ -150,7 +150,7 @@ private theorem homEval_op_smul (N : Bimodule A B) (P : DifferentialGradedModule
   | zero => simp
   | @homogeneous p v =>
     rw [homEval_apply N P p (v : (homPresentation N P).module.M) v.property]
-    exact ((homPresentation N P).homogeneousEquiv p ⟨_, v.property⟩).property.2 b y
+    exact ((homPresentation N P).homogeneousEquiv p ⟨_, v.property⟩).2.2 b y
   | add z w hz hw => simp only [map_add, LinearMap.add_apply, hz, hw, smul_add]
 
 /-! ### From a homomorphism into the internal hom to a balanced bilinear map -/
@@ -167,8 +167,7 @@ private def balancedOfHom (N : Bimodule A B) (M : DifferentialGradedModule A)
     change homEval N P (φ.toFun (x : M.M)) (y : N.rightModule.M) ∈ P.grading (p + q)
     rw [homEval_apply N P p _ hv]
     simpa only [add_comm q p] using
-      ((homPresentation N P).homogeneousEquiv p ⟨_, hv⟩).property.1 q (y : N.rightModule.M)
-          y.property
+      ((homPresentation N P).homogeneousEquiv p ⟨_, hv⟩).2.1 q (y : N.rightModule.M) y.property
   map_d p x y := by
     have hv : φ.toFun (x : M.M) ∈ (homPresentation N P).module.grading p :=
       φ.map_grading p (x : M.M) x.property
@@ -204,7 +203,7 @@ private def balancedOfHom (N : Bimodule A B) (M : DifferentialGradedModule A)
         (y : N.rightModule.M) =
       homEval N P (φ.toFun (x : M.M))
         ((show N.rightModule.grading (q + n) from
-          (N.leftAction.val.action n a).v q (q + n) (by omega) y) : N.rightModule.M)
+          (N.leftAction.1.action n a).v q (q + n) (by omega) y) : N.rightModule.M)
     rw [hsm, homEval_apply N P (p + n) _ hw, homEval_apply N P p _ hv]
     exact (homPresentation N P).map_smul p n q ⟨_, hv⟩ a y
   map_right x y b := homEval_op_smul N P (φ.toFun x) y b
@@ -236,7 +235,7 @@ private theorem pureHom_apply (N : Bimodule A B) (M : DifferentialGradedModule A
     {P : DifferentialGradedModule B}
     (g : DifferentialGradedModule.Hom ((tensorDGFunctor N).functor.obj M) P) (p : ℤ)
     (x : M.M) (hx : x ∈ M.grading p) (y : N.rightModule.M) :
-    (pureHom N M g p ⟨x, hx⟩).val y = g.toFun (((tensorDGFunctor N).pure M).toLinearMap x y) :=
+    (pureHom N M g p ⟨x, hx⟩).1 y = g.toFun (((tensorDGFunctor N).pure M).toLinearMap x y) :=
   rfl
 
 /-- The degree-`p` component of the homomorphism `M ⟶ Hom^•_B(N, P)` attached to a homomorphism
@@ -323,15 +322,15 @@ private theorem homOfTensorLinear_op_smul_homogeneous (N : Bimodule A B)
             (y : N.rightModule.M) =
           ((tensorDGFunctor N).pure M).toLinearMap x
             ((show N.rightModule.grading (q + m) from
-              (N.leftAction.val.action m ⟨a, ha⟩).v q (q + m) (by omega) y) :
+              (N.leftAction.1.action m ⟨a, ha⟩).v q (q + m) (by omega) y) :
                 N.rightModule.M) :=
         ((tensorDGFunctor N).pure M).balance p q m ⟨x, hx⟩ y ⟨a, ha⟩
       have hms : ((homPresentation N P).homogeneousEquiv (p + m)
-            ⟨MulOpposite.op a • (u : (homPresentation N P).module.M), hwmem⟩).val
+            ⟨MulOpposite.op a • (u : (homPresentation N P).module.M), hwmem⟩).1
               (y : N.rightModule.M) =
-          ((homPresentation N P).homogeneousEquiv p u).val
+          ((homPresentation N P).homogeneousEquiv p u).1
             ((show N.rightModule.grading (q + m) from
-              (N.leftAction.val.action m ⟨a, ha⟩).v q (q + m) (by omega) y) :
+              (N.leftAction.1.action m ⟨a, ha⟩).v q (q + m) (by omega) y) :
                 N.rightModule.M) :=
         (homPresentation N P).map_smul p m q u ⟨a, ha⟩ y
       rw [pureHom_apply N M g (p + m) _ hsm, hbal, hms, hu, pureHom_apply N M g p x hx]
@@ -423,7 +422,7 @@ private theorem tensorOfHom_pure (N : Bimodule A B) (M : DifferentialGradedModul
 of degrees, has the same underlying values. -/
 private theorem homogeneousMap_cast_val {X Y : DifferentialGradedModule B} {i j : ℤ}
     (hij : i = j) (f : HomogeneousMap B X Y i) (y : X.M) :
-    (hij ▸ f : HomogeneousMap B X Y j).val y = f.val y := by
+    (hij ▸ f : HomogeneousMap B X Y j).1 y = f.1 y := by
   cases hij; rfl
 
 /-- Reading a homogeneous map back into a presentation of the internal hom does not depend on
@@ -442,11 +441,11 @@ private theorem homModuleFunctor_map_apply (N : Bimodule A B)
     ((homModuleFunctor A B N.rightModule N.leftAction).map h).toFun
         (v : (homPresentation N Y).module.M) =
       (((homPresentation N Y').homogeneousEquiv (0 + p)).symm
-        (homogeneousMapComp B (rfl : (0 : ℤ) + p = 0 + p) (cocycleOfHom B h).val
+        (homogeneousMapComp B (rfl : (0 : ℤ) + p = 0 + p) (cocycleOfHom B h).1
           ((homPresentation N Y).homogeneousEquiv p v)) :
             (homPresentation N Y').module.M) :=
   homPostcompHomogeneousMap_apply A B N.rightModule N.leftAction
-    (homPresentation N Y) (homPresentation N Y') 0 p (cocycleOfHom B h).val v
+    (homPresentation N Y) (homPresentation N Y') 0 p (cocycleOfHom B h).1 v
 
 /-- **The tensor–Hom bijection.** Homomorphisms `M ⊗_A N ⟶ P` of right differential graded
 `B`-modules correspond to homomorphisms `M ⟶ Hom^•_B(N, P)` of right differential graded
@@ -508,7 +507,7 @@ private theorem homOfTensorLinear_comp (N : Bimodule A B) (X : DifferentialGrade
   obtain ⟨u, hu, hxu⟩ := homOfTensor_exists_grading N X f p x hx
   have hcast : (0 : ℤ) + p = p := by omega
   have key : pureHom N X (DifferentialGradedModule.Hom.comp g f) p ⟨x, hx⟩ =
-      hcast ▸ (homogeneousMapComp B (rfl : (0 : ℤ) + p = 0 + p) (cocycleOfHom B g).val
+      hcast ▸ (homogeneousMapComp B (rfl : (0 : ℤ) + p = 0 + p) (cocycleOfHom B g).1
         ((homPresentation N Y).homogeneousEquiv p u)) := by
     apply Subtype.ext
     apply LinearMap.ext
@@ -516,7 +515,7 @@ private theorem homOfTensorLinear_comp (N : Bimodule A B) (X : DifferentialGrade
     rw [homogeneousMap_cast_val hcast,
       pureHom_apply N X (DifferentialGradedModule.Hom.comp g f) p x hx]
     change g.toFun (f.toFun (((tensorDGFunctor N).pure X).toLinearMap x y)) =
-      (cocycleOfHom B g).val.val (((homPresentation N Y).homogeneousEquiv p u).val y)
+      (cocycleOfHom B g).1.1 (((homPresentation N Y).homogeneousEquiv p u).1 y)
     rw [cocycleOfHom_val, hu, pureHom_apply N X f p x hx]
   rw [homOfTensorLinear_apply N X (DifferentialGradedModule.Hom.comp g f) p x hx, key,
     ← homogeneousEquiv_symm_cast N Y' hcast, hxu, homModuleFunctor_map_apply N g p u]
@@ -589,7 +588,7 @@ theorem exists_tensorHomLift (N : Bimodule A B) (M : DifferentialGradedModule A)
     ∃ g : tensorObj N M ⟶ P, ∀ (p : ℤ) (x : M.grading p) (y : N.rightModule.M),
       g.toFun ((tensorPure N M).toLinearMap (x : M.M) y) =
         ((homPresentation N P).homogeneousEquiv p
-          ⟨φ.toFun (x : M.M), φ.map_grading p (x : M.M) x.property⟩).val y :=
+          ⟨φ.toFun (x : M.M), φ.map_grading p (x : M.M) x.property⟩).1 y :=
   ⟨tensorOfHom N M φ, fun p x y => by
     rw [tensorOfHom_pure, homEval_apply N P p _ (φ.map_grading p (x : M.M) x.property)]⟩
 
@@ -601,7 +600,7 @@ theorem tensorHomEquiv_symm_pure (N : Bimodule A B) (M : DifferentialGradedModul
     (x : M.grading p) (y : N.rightModule.M) :
     ((tensorHomEquiv N M P).symm φ).toFun ((tensorPure N M).toLinearMap (x : M.M) y) =
       ((homPresentation N P).homogeneousEquiv p
-        ⟨φ.toFun (x : M.M), φ.map_grading p (x : M.M) x.property⟩).val y := by
+        ⟨φ.toFun (x : M.M), φ.map_grading p (x : M.M) x.property⟩).1 y := by
   have h : (tensorHomEquiv N M P).symm φ = tensorOfHom N M φ := by
     rw [tensorHomEquiv, tensorCompFunctor_adj_homModuleFunctor, Adjunction.mkOfHomEquiv_homEquiv]
     rfl
@@ -678,18 +677,18 @@ private def pureHomogeneous (N : Bimodule A B) (M : DifferentialGradedModule A)
     {P : DifferentialGradedModule B} (n : ℤ)
     (ψ : HomogeneousMap B (tensorObj N M) P n) (p : ℤ) :
     M.grading p →ₗ[R] HomogeneousMap B N.rightModule P (p + n) where
-  toFun x := ⟨ψ.val.comp (((tensorDGFunctor N).pure M).toLinearMap (x : M.M)), by
+  toFun x := ⟨ψ.1.comp (((tensorDGFunctor N).pure M).toLinearMap (x : M.M)), by
     constructor
     · intro i y hy
-      change ψ.val (((tensorDGFunctor N).pure M).toLinearMap (x : M.M) y) ∈
+      change ψ.1 (((tensorDGFunctor N).pure M).toLinearMap (x : M.M) y) ∈
         P.grading (i + (p + n))
       simpa only [show p + i + n = i + (p + n) by ring] using
-        ψ.property.1 (p + i) _ (((tensorDGFunctor N).pure M).map_grading p i x ⟨y, hy⟩)
+        ψ.2.1 (p + i) _ (((tensorDGFunctor N).pure M).map_grading p i x ⟨y, hy⟩)
     · intro b y
-      change ψ.val (((tensorDGFunctor N).pure M).toLinearMap (x : M.M)
+      change ψ.1 (((tensorDGFunctor N).pure M).toLinearMap (x : M.M)
           (MulOpposite.op b • y)) =
-        MulOpposite.op b • ψ.val (((tensorDGFunctor N).pure M).toLinearMap (x : M.M) y)
-      rw [((tensorDGFunctor N).pure M).map_right (x : M.M) y b, ψ.property.2]⟩
+        MulOpposite.op b • ψ.1 (((tensorDGFunctor N).pure M).toLinearMap (x : M.M) y)
+      rw [((tensorDGFunctor N).pure M).map_right (x : M.M) y b, ψ.2.2]⟩
   map_add' x y := Subtype.ext (LinearMap.ext fun z => by simp)
   map_smul' r x := Subtype.ext (LinearMap.ext fun z => by simp)
 
@@ -697,8 +696,8 @@ private theorem pureHomogeneous_apply (N : Bimodule A B) (M : DifferentialGraded
     {P : DifferentialGradedModule B} (n : ℤ)
     (ψ : HomogeneousMap B (tensorObj N M) P n) (p : ℤ) (x : M.M) (hx : x ∈ M.grading p)
     (y : N.rightModule.M) :
-    (pureHomogeneous N M n ψ p ⟨x, hx⟩).val y =
-      ψ.val (((tensorDGFunctor N).pure M).toLinearMap x y) := rfl
+    (pureHomogeneous N M n ψ p ⟨x, hx⟩).1 y =
+      ψ.1 (((tensorDGFunctor N).pure M).toLinearMap x y) := rfl
 
 /-- The degree-`p` component of the degree-`n` homogeneous map `M ⟶ Hom^•_B(N, P)` attached to a
 degree-`n` homogeneous map out of `M ⊗_A N`. -/
@@ -742,7 +741,7 @@ private theorem homEval_curryLinear (N : Bimodule A B) (M : DifferentialGradedMo
     (ψ : HomogeneousMap B (tensorObj N M) P n) (p : ℤ) (x : M.M) (hx : x ∈ M.grading p)
     (y : N.rightModule.M) :
     homEval N P (curryLinear N M n ψ x) y =
-      ψ.val (((tensorDGFunctor N).pure M).toLinearMap x y) := by
+      ψ.1 (((tensorDGFunctor N).pure M).toLinearMap x y) := by
   rw [homEval_apply N P (p + n) _ (curryLinear_mem N M n ψ p x hx)]
   have h : (⟨curryLinear N M n ψ x, curryLinear_mem N M n ψ p x hx⟩ :
         (homPresentation N P).module.grading (p + n)) =
@@ -776,14 +775,14 @@ private theorem curryLinear_op_smul_homogeneous (N : Bimodule A B)
           (y : N.rightModule.M) =
         ((tensorDGFunctor N).pure M).toLinearMap x
           ((show N.rightModule.grading (q + m) from
-            (N.leftAction.val.action m ⟨a, ha⟩).v q (q + m) (by omega) y) :
+            (N.leftAction.1.action m ⟨a, ha⟩).v q (q + m) (by omega) y) :
               N.rightModule.M) :=
       ((tensorDGFunctor N).pure M).balance p q m ⟨x, hx⟩ y ⟨a, ha⟩
     have hms : homEval N P (MulOpposite.op a • curryLinear N M n ψ x)
           (y : N.rightModule.M) =
         homEval N P (curryLinear N M n ψ x)
           ((show N.rightModule.grading (q + m) from
-            (N.leftAction.val.action m ⟨a, ha⟩).v q (q + m) (by omega) y) :
+            (N.leftAction.1.action m ⟨a, ha⟩).v q (q + m) (by omega) y) :
               N.rightModule.M) := by
       rw [homEval_apply N P (p + n + m) _ hwmem,
         homEval_apply N P (p + n) _ (curryLinear_mem N M n ψ p x hx)]
@@ -809,8 +808,8 @@ private theorem homEval_tensorHomCurry (N : Bimodule A B) (M : DifferentialGrade
     {P : DifferentialGradedModule B} (n : ℤ)
     (ψ : HomogeneousMap B (tensorObj N M) P n) (p : ℤ) (x : M.M) (hx : x ∈ M.grading p)
     (y : N.rightModule.M) :
-    homEval N P ((tensorHomCurry N M n ψ).val x) y =
-      ψ.val (((tensorDGFunctor N).pure M).toLinearMap x y) :=
+    homEval N P ((tensorHomCurry N M n ψ).1 x) y =
+      ψ.1 (((tensorDGFunctor N).pure M).toLinearMap x y) :=
   homEval_curryLinear N M n ψ p x hx y
 
 private theorem curryLinear_add (N : Bimodule A B) (M : DifferentialGradedModule A)
@@ -855,7 +854,7 @@ private theorem evalHom_pure (N : Bimodule A B) (P : DifferentialGradedModule B)
 /-- The evaluation, as a closed degree-zero homogeneous map. -/
 private def evalHomogeneous (N : Bimodule A B) (P : DifferentialGradedModule B) :
     HomogeneousMap B (tensorObj N (homPresentation N P).module) P 0 :=
-  (cocycleOfHom B (evalHom N P)).val
+  (cocycleOfHom B (evalHom N P)).1
 
 /-- **A degree-`n` homogeneous map `M ⟶ Hom^•_B(N, P)`, tensored with `N` and evaluated**: the
 inverse of the restriction to the pure tensors. -/
@@ -869,20 +868,20 @@ private theorem tensorHomUncurry_pure (N : Bimodule A B) (M : DifferentialGraded
     {P : DifferentialGradedModule B} (n : ℤ)
     (f : HomogeneousMap A M (homPresentation N P).module n) (x : M.M)
     (y : N.rightModule.M) :
-    (tensorHomUncurry N M n f).val (((tensorDGFunctor N).pure M).toLinearMap x y) =
-      homEval N P (f.val x) y := by
-  change (evalHomogeneous N P).val (((tensorDGFunctor N).functor.map f).val
+    (tensorHomUncurry N M n f).1 (((tensorDGFunctor N).pure M).toLinearMap x y) =
+      homEval N P (f.1 x) y := by
+  change (evalHomogeneous N P).1 (((tensorDGFunctor N).functor.map f).1
     (((tensorDGFunctor N).pure M).toLinearMap x y)) = _
   rw [(tensorDGFunctor N).map_pure f x y]
-  exact evalHom_pure N P (f.val x) y
+  exact evalHom_pure N P (f.1 x) y
 
 /-! #### The two directions are mutually inverse -/
 
 private theorem curryLinear_uncurry (N : Bimodule A B) (M : DifferentialGradedModule A)
     {P : DifferentialGradedModule B} (n : ℤ)
     (f : HomogeneousMap A M (homPresentation N P).module n) :
-    curryLinear N M n (tensorHomUncurry N M n f) = f.val := by
-  refine linearMap_ext_of_homEval N M n (curryLinear_mem N M n _) f.property.1 fun p x hx y => ?_
+    curryLinear N M n (tensorHomUncurry N M n f) = f.1 := by
+  refine linearMap_ext_of_homEval N M n (curryLinear_mem N M n _) f.2.1 fun p x hx y => ?_
   rw [homEval_curryLinear N M n (tensorHomUncurry N M n f) p x hx y,
     tensorHomUncurry_pure N M n f x y]
 
@@ -930,7 +929,7 @@ private theorem curryLinear_differential (N : Bimodule A B)
       homEval_curryLinear N M n ψ p x hx y, homEval_curryLinear N M n ψ p x hx (N.rightModule.d y),
       homEval_curryLinear N M n ψ (p + 1) _ (M.d_mem p x hx) y,
       homEval_curryLinear N M (n + 1) _ p x hx y]
-    change P.d _ - DifferentialGraded.gradedSign R n • ψ.val ((tensorObj N M).d _) = _
+    change P.d _ - DifferentialGraded.gradedSign R n • ψ.1 ((tensorObj N M).d _) = _
     rw [hpd, map_add, map_zsmul, ← Int.cast_smul_eq_zsmul R,
       DifferentialGraded.intCast_negOnePow, smul_add, smul_smul,
       DifferentialGraded.gradedSign_add p n,
@@ -951,10 +950,10 @@ private theorem homogeneousEquiv_tensorHomCurry (N : Bimodule A B)
     (ψ : HomogeneousMap B (tensorObj N M) P n) (x : M.M) (hx : x ∈ M.grading p)
     (y : N.rightModule.M) :
     ((homPresentation N P).homogeneousEquiv (p + n)
-        ⟨(tensorHomCurry N M n ψ).val x, (tensorHomCurry N M n ψ).property.1 p x hx⟩).val y =
-      ψ.val (((tensorDGFunctor N).pure M).toLinearMap x y) := by
-  have h := homEval_apply N P (p + n) ((tensorHomCurry N M n ψ).val x)
-    ((tensorHomCurry N M n ψ).property.1 p x hx)
+        ⟨(tensorHomCurry N M n ψ).1 x, (tensorHomCurry N M n ψ).2.1 p x hx⟩).1 y =
+      ψ.1 (((tensorDGFunctor N).pure M).toLinearMap x y) := by
+  have h := homEval_apply N P (p + n) ((tensorHomCurry N M n ψ).1 x)
+    ((tensorHomCurry N M n ψ).2.1 p x hx)
   exact (LinearMap.congr_fun h y).symm.trans (homEval_tensorHomCurry N M n ψ p x hx y)
 
 /-! #### Stacks 09LN in every degree -/
@@ -986,8 +985,8 @@ theorem exists_tensorHomComplexIso (N : Bimodule A B) (M : DifferentialGradedMod
       (∀ (n p : ℤ) (ψ : HomogeneousMap B (tensorObj N M) P n) (x : M.M)
           (hx : x ∈ M.grading p) (y : N.rightModule.M),
         ((homPresentation N P).homogeneousEquiv (p + n)
-            ⟨(e n ψ).val x, (e n ψ).property.1 p x hx⟩).val y =
-          ψ.val (((tensorDGFunctor N).pure M).toLinearMap x y)) ∧
+            ⟨(e n ψ).1 x, (e n ψ).2.1 p x hx⟩).1 y =
+          ψ.1 (((tensorDGFunctor N).pure M).toLinearMap x y)) ∧
         ∀ (n : ℤ) (ψ : HomogeneousMap B (tensorObj N M) P n),
           e (n + 1) (homogeneousMapDifferential B ψ) =
             homogeneousMapDifferential A (e n ψ) := by

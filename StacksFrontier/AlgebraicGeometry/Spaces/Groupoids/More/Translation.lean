@@ -2,7 +2,6 @@ module
 
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.GroupoidInSpaces
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Translation in a groupoid in algebraic spaces
@@ -88,7 +87,7 @@ private theorem pointwise_translation_bijective
     have hraw : c ⟨(g, f), hg.trans htf.symm⟩ =
         (P.arrowEquiv x z
           ((P.arrowEquiv x y).symm ⟨f, hf, htf⟩ ≫
-            (P.arrowEquiv y z).symm ⟨g, hg, htg⟩)).val := by
+            (P.arrowEquiv y z).symm ⟨g, hg, htg⟩)).1 := by
       simpa using (P.comp_eq
         ((P.arrowEquiv x y).symm ⟨f, hf, htf⟩)
         ((P.arrowEquiv y z).symm ⟨g, hg, htg⟩)).symm
@@ -119,10 +118,10 @@ private theorem pointwise_translation_bijective
   have hpack (x : R) : e (pack x) = x := by
     dsimp [e, endpointBundle, flatten, arrowEquivBundle, endpointEquiv, pack]
     rw [Equiv.sigmaFiberEquiv_apply]
-    change (((P.arrowEquiv (s x) (t x)).trans (endpointEquiv (s x) (t x)))
-      ((P.arrowEquiv (s x) (t x)).symm ⟨x, rfl, rfl⟩)).val = x
-    change (endpointEquiv (s x) (t x)
-      (P.arrowEquiv (s x) (t x) ((P.arrowEquiv (s x) (t x)).symm ⟨x, rfl, rfl⟩))).val = x
+    show (((P.arrowEquiv (s x) (t x)).trans (endpointEquiv (s x) (t x)))
+      ((P.arrowEquiv (s x) (t x)).symm ⟨x, rfl, rfl⟩)).1 = x
+    show (endpointEquiv (s x) (t x)
+      (P.arrowEquiv (s x) (t x) ((P.arrowEquiv (s x) (t x)).symm ⟨x, rfl, rfl⟩))).1 = x
     rw [Equiv.apply_symm_apply]
     rfl
   let onBundle (q : ArrowBundle) : ArrowBundle := ⟨q.1, σe q.2.1, q.2.2 ≫ α q.2.1⟩
@@ -133,7 +132,7 @@ private theorem pointwise_translation_bijective
   have hraw (x : R) :
       forward x =
         (P.arrowEquiv (s x) (σe (t x))
-          ((P.arrowEquiv (s x) (t x)).symm ⟨x, rfl, rfl⟩ ≫ α (t x))).val := by
+          ((P.arrowEquiv (s x) (t x)).symm ⟨x, rfl, rfl⟩ ≫ α (t x))).1 := by
     have h := congrArg (P.arrowEquiv (s x) (σe (t x)) :
       (s x ⟶ σe (t x)) → {r : R // s r = s x ∧ t r = σe (t x)})
       (comp_hom x (a (t x)) rfl rfl (ha (t x)) (hta' (t x)))
@@ -142,13 +141,13 @@ private theorem pointwise_translation_bijective
     rw [hraw]
     dsimp [e, endpointBundle, flatten, arrowEquivBundle, endpointEquiv, onBundle, pack]
     rw [Equiv.sigmaFiberEquiv_apply]
-    change (((P.arrowEquiv (s x) (σe (t x))).trans (endpointEquiv (s x) (σe (t x))))
-      ((P.arrowEquiv (s x) (t x)).symm ⟨x, rfl, rfl⟩ ≫ α (t x))).val =
+    show (((P.arrowEquiv (s x) (σe (t x))).trans (endpointEquiv (s x) (σe (t x))))
+      ((P.arrowEquiv (s x) (t x)).symm ⟨x, rfl, rfl⟩ ≫ α (t x))).1 =
         (P.arrowEquiv (s x) (σe (t x))
-          ((P.arrowEquiv (s x) (t x)).symm ⟨x, rfl, rfl⟩ ≫ α (t x))).val
-    change (endpointEquiv (s x) (σe (t x))
+          ((P.arrowEquiv (s x) (t x)).symm ⟨x, rfl, rfl⟩ ≫ α (t x))).1
+    show (endpointEquiv (s x) (σe (t x))
       (P.arrowEquiv (s x) (σe (t x))
-        ((P.arrowEquiv (s x) (t x)).symm ⟨x, rfl, rfl⟩ ≫ α (t x)))).val = _
+        ((P.arrowEquiv (s x) (t x)).symm ⟨x, rfl, rfl⟩ ≫ α (t x)))).1 = _
     dsimp [endpointEquiv]
     rfl
   have hpack_inv (x : R) : pack x = e.symm x := e.eq_symm_apply.2 (hpack x)
@@ -156,7 +155,7 @@ private theorem pointwise_translation_bijective
     calc forward x = e (onBundle (pack x)) := (htranslate_raw x).symm
       _ = e (onBundle (e.symm x)) := congrArg (fun q => e (onBundle q)) (hpack_inv x)
       _ = translationEquiv x := rfl
-  change Function.Bijective forward
+  show Function.Bijective forward
   rw [funext htranslation]
   exact translationEquiv.bijective
 
@@ -234,7 +233,7 @@ private theorem translationByArrow_app (G : GroupoidInAlgebraicSpaces C S hS B)
             simp [q]
   have hactual (y : G.arrows.obj.obj T) :
       (translationByArrow G r).hom.app T y = (F.comp.app T) (q.app T y) := by
-    change G.comp.hom.app T
+    show G.comp.hom.app T
         ((pullback.lift (G.target.hom ≫ a.hom) (𝟙 G.arrows.obj) hcomp).app T y) =
       (F.comp.app T) (q.app T y)
     have h := congrArg
@@ -244,7 +243,7 @@ private theorem translationByArrow_app (G : GroupoidInAlgebraicSpaces C S hS B)
         ((pullback.lift (G.target.hom ≫ a.hom) (𝟙 G.arrows.obj) hcomp).app T y) =
       G.comp.hom.app T ((q.app T ≫
         (composableToPullback G.source.hom G.target.hom).app T) y) at h
-    change G.comp.hom.app T
+    show G.comp.hom.app T
         ((pullback.lift (G.target.hom ≫ a.hom) (𝟙 G.arrows.obj) hcomp).app T y) =
       G.comp.hom.app T ((composableToPullback G.source.hom G.target.hom).app T (q.app T y))
     simpa using h
@@ -278,7 +277,7 @@ theorem translationByArrow_isIso (G : GroupoidInAlgebraicSpaces C S hS B)
       (fun x => F.compose T (a.hom.app T (F.target.app T x)) x
         (normalized_source_app G r T _)) := by
     simpa [Deformation.GroupoidInFunctors.compose] using hbij
-  change Function.Bijective
+  show Function.Bijective
     (fun x : G.arrows.obj.obj T => (translationByArrow G r).hom.app T x)
   rw [funext hactual]
   exact hbijComp
@@ -300,11 +299,11 @@ theorem translationByArrow_identity (G : GroupoidInAlgebraicSpaces C S hS B)
     exact congrArg (r.hom.app T)
       (congrArg (fun f : G.objects ⟶ G.objects => f.hom.app T x)
         (IsIso.hom_inv_id (r ≫ G.source)))
-  change (translationByArrow G r).hom.app T (F.identity T z) = r.hom.app T x
+  show (translationByArrow G r).hom.app T (F.identity T z) = r.hom.app T x
   have hmap_id := translationByArrow_app G r T (F.identity T z)
   have htarget_id : F.target.app T (F.identity T z) = z := by
-    change F.target.app T ((F.evaluationArrowEquiv T z z (𝟙 z)).val) = z
-    exact (F.evaluationArrowEquiv T z z (𝟙 z)).property.2
+    show F.target.app T ((F.evaluationArrowEquiv T z z (𝟙 z)).1) = z
+    exact (F.evaluationArrowEquiv T z z (𝟙 z)).2.2
   have harg : (inv (r ≫ G.source) ≫ r).hom.app T
       (G.toGroupoidInFunctors.target.app T (F.identity T z)) = a.hom.app T z := by
     rw [htarget_id]
@@ -316,18 +315,18 @@ theorem translationByArrow_identity (G : GroupoidInAlgebraicSpaces C S hS B)
   let σ := (a ≫ G.target).hom.app T z
   have ht : G.target.hom.app T (a.hom.app T z) = σ := rfl
   let f : z ⟶ σ := (F.evaluationArrowEquiv T z σ).symm ⟨a.hom.app T z, hs, ht⟩
-  have hf_val : (F.evaluationArrowEquiv T z σ f).val = a.hom.app T z :=
+  have hf_val : (F.evaluationArrowEquiv T z σ f).1 = a.hom.app T z :=
     congrArg Subtype.val
       (Equiv.apply_symm_apply (F.evaluationArrowEquiv T z σ) ⟨a.hom.app T z, hs, ht⟩)
   have hcomp : F.compose T (a.hom.app T z) (F.identity T z) (hs.trans htarget_id.symm) =
-      (F.evaluationArrowEquiv T z σ (𝟙 z ≫ f)).val := by
-    change F.compose T (a.hom.app T z)
-        (F.evaluationArrowEquiv T z z (𝟙 z)).val (hs.trans htarget_id.symm) = _
+      (F.evaluationArrowEquiv T z σ (𝟙 z ≫ f)).1 := by
+    show F.compose T (a.hom.app T z)
+        (F.evaluationArrowEquiv T z z (𝟙 z)).1 (hs.trans htarget_id.symm) = _
     simpa only [hf_val] using (F.evaluationArrowEquiv_comp T (𝟙 z) f).symm
-  change F.compose T (a.hom.app T z) (F.identity T z)
+  show F.compose T (a.hom.app T z) (F.identity T z)
       (hs.trans htarget_id.symm) = a.hom.app T z
   rw [hcomp]
-  exact (congrArg (fun g => (F.evaluationArrowEquiv T z σ g).val) (Category.id_comp f)).trans hf_val
+  exact (congrArg (fun g => (F.evaluationArrowEquiv T z σ g).1) (Category.id_comp f)).trans hf_val
 
 end AlgebraicGeometry.GroupoidInAlgebraicSpaces
 

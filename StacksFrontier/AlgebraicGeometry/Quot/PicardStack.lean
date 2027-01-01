@@ -145,7 +145,7 @@ def baseChangeMapComparison (f : X ⟶ Y) {T T' : SchemesOver Y} {g g' : T ⟶ T
 def baseChangeIdComparison (hc : ModulePushforwardCoherence B S hS) (f : X ⟶ Y)
     (T : SchemesOver Y) :
     modulePullback B S hS (baseChangeMap f (𝟙 T)) ≅
-      𝟭 (Modules.{u, u} B S hS (baseChangeSpace f T).obj (baseChangeSpace f T).property) :=
+      𝟭 (Modules.{u, u} B S hS (baseChangeSpace f T).1 (baseChangeSpace f T).2) :=
   eqToIso (congrArg (modulePullback B S hS) (baseChangeMap_id f T)) ≪≫
     hc.modulePullbackIdIso (baseChangeSpace f T)
 
@@ -253,7 +253,7 @@ structure PicardObject (s : PicardSituation B S hS) where
   /-- The test scheme together with its morphism to the base: the pair `(U, b)`. -/
   T : s.SchemesOver
   /-- The invertible module on the base change `X_U`. -/
-  lineBundle : Modules.{u, u} B S hS (s.baseChange T).obj (s.baseChange T).property
+  lineBundle : Modules.{u, u} B S hS (s.baseChange T).1 (s.baseChange T).2
   /-- It is invertible. -/
   invertible : IsInvertibleModule (s.baseChange T) lineBundle
 
@@ -326,24 +326,24 @@ structure PicardCategoryData (hc : ModulePushforwardCoherence B S hS)
   /-- The projection to the test schemes over the base. -/
   projection : letI : Category.{u + 1} (PicardObject s) := category
     PicardObject s ⥤ s.SchemesOver
-  /-- The identification of the hom-sets with the pairs of a base map and a comparison of
-  invertible modules. -/
-  homEquiv : letI : Category.{u + 1} (PicardObject s) := category
-    ∀ {A C : PicardObject s}, (A ⟶ C) ≃ PicardHom A C
+  /-- The hom-sets are the pairs of a base map and a comparison of invertible modules. -/
+  hom_type : letI : Category.{u + 1} (PicardObject s) := category
+    ∀ A C : PicardObject s, (A ⟶ C) = PicardHom A C
   /-- The identity is the one of `AlgebraicGeometry.Space.PicardHom.id`. -/
   identity : letI : Category.{u + 1} (PicardObject s) := category
-    ∀ A : PicardObject s, homEquiv (𝟙 A) = PicardHom.id hc A
+    ∀ A : PicardObject s, (Equiv.cast (hom_type A A)) (𝟙 A) = PicardHom.id hc A
   /-- Composition is the one of `AlgebraicGeometry.Space.PicardHom.comp`. -/
   composition : letI : Category.{u + 1} (PicardObject s) := category
     ∀ {A C D : PicardObject s} (m : A ⟶ C) (n : C ⟶ D),
-      homEquiv (m ≫ n) = PicardHom.comp (homEquiv m) (homEquiv n)
+      (Equiv.cast (hom_type A D)) (m ≫ n) =
+        PicardHom.comp ((Equiv.cast (hom_type A C)) m) ((Equiv.cast (hom_type C D)) n)
   /-- The projection forgets the invertible module. -/
   projection_obj : ∀ A : PicardObject s, projection.obj A = A.T
   /-- The projection acts on morphisms by taking the base map. -/
   projection_map : letI : Category.{u + 1} (PicardObject s) := category
     ∀ {A C : PicardObject s} (m : A ⟶ C),
       projection.map m = eqToHom (projection_obj A) ≫
-        (homEquiv m).base ≫ eqToHom (projection_obj C).symm
+        ((Equiv.cast (hom_type A C)) m).base ≫ eqToHom (projection_obj C).symm
 
 end AlgebraicGeometry.Space
 

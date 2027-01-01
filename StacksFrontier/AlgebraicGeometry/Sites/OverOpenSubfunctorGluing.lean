@@ -222,7 +222,7 @@ theorem mem_range_subfunctorChart_iff {G : (Over S)ᵒᵖ ⥤ Type u} (F : Subfu
     x ∈ Set.range ((subfunctorChart F R).app (op T)) ↔ x.2 ∈ F.obj (op (Over.mk x.1)) := by
   constructor
   · rintro ⟨k, rfl⟩
-    exact ((totalRepresentableBy R).homEquiv k).2.property
+    exact ((totalRepresentableBy R).homEquiv k).2.2
   · intro h
     refine ⟨(totalRepresentableBy R).homEquiv.symm ⟨x.1, ⟨x.2, h⟩⟩, ?_⟩
     change (totalMapOver F.ι).app _ ((totalRepresentableBy R).homEquiv
@@ -244,7 +244,7 @@ theorem subfunctorChart_injective {G : (Over S)ᵒᵖ ⥤ Type u} (F : Subfuncto
   generalize (totalRepresentableBy R).homEquiv l = q at hkl
   obtain ⟨a, y⟩ := p
   obtain ⟨b, z⟩ := q
-  change (⟨a, y.val⟩ : (totalPresheaf G).obj T) = ⟨b, z.val⟩ at hkl
+  change (⟨a, y.1⟩ : (totalPresheaf G).obj T) = ⟨b, z.1⟩ at hkl
   obtain ⟨rfl, h2⟩ := Sigma.mk.inj hkl
   exact congrArg (Sigma.mk a) (Subtype.ext (eq_of_heq h2))
 
@@ -326,10 +326,10 @@ theorem isRepresentable_of_openSubfunctors (G : (Over S)ᵒᵖ ⥤ Type u)
     obtain ⟨k, hk⟩ : P.map (O i).ι.op x ∈ Set.range ((c i).app (op (O i).toScheme)) :=
       (mem_range_subfunctorChart_iff (F i) (R i) _).2
         ((hW i (Over.mk x.1) (Over.mk ((O i).ι ≫ x.1)) x.2 (Over.homMk (O i).ι rfl)).2
-          fun y ↦ y.property)
+          fun y ↦ y.2)
     exact ⟨(Sigma.ι (fun i ↦ yoneda.obj (Wo i).left) i).app _ k,
       (congrArg (fun n : yoneda.obj (Wo i).left ⟶ P ↦ n.app (op (O i).toScheme) k)
-        (Sigma.ι_comp_desc c i)).trans hk⟩
+        (Sigma.ι_desc c i)).trans hk⟩
   have : P.IsRepresentable :=
     Scheme.LocalRepresentability.isRepresentable (F := Psh) (f := c) hopen
   exact representable_of_totalRepresentable P.representableBy

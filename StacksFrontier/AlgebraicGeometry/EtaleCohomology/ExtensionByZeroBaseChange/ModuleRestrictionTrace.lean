@@ -2,7 +2,8 @@ module
 
 public import StacksFrontier.CategoryTheory.Sites.SurjectivityFromGraphCover
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.ExtensionByZeroBaseChange.Trace
-public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.ExtensionByZeroBaseChange.FinitePushforwardSheetCount
+public import
+  StacksFrontier.AlgebraicGeometry.EtaleCohomology.ExtensionByZeroBaseChange.FinitePushforwardSheetCount
 public import
   StacksFrontier.AlgebraicGeometry.EtaleCohomology.ExtensionByZeroBaseChange.ModuleExactness
 
@@ -67,7 +68,7 @@ public theorem smallEtaleBaseChangeProj_naturality {V V' : SmallEtale B X hX} (g
 
 /-- The graph of an étale object `W` over `U` is a section of the projection. -/
 public theorem map_smallEtaleGraph_comp_smallEtaleBaseChangeProj
-    (W : SmallEtale B U.obj.left.obj U.obj.left.property) :
+    (W : SmallEtale B U.obj.left.1 U.obj.left.property) :
     (smallEtalePostcompose B X hX U).map (smallEtaleGraph B X hX U W) ≫
         smallEtaleBaseChangeProj B X hX U ((smallEtalePostcompose B X hX U).obj W) = 𝟙 _ := by
   let := hasPullbacks_bigEtaleSite B
@@ -95,7 +96,7 @@ public def moduleRestrictionUnit :
         (smallEtaleBaseChange B U.obj.hom).sheafPushforwardContinuous
           (ModuleCat.{max (u + 1) v} Λ)
           (SmallEtale.topology B X hX)
-          (SmallEtale.topology B U.obj.left.obj U.obj.left.property) where
+          (SmallEtale.topology B U.obj.left.1 U.obj.left.property) where
   app F := ObjectProperty.homMk
     { app V := F.obj.map (smallEtaleBaseChangeProj B X hX U V.unop).op
       naturality V V' g := by
@@ -150,7 +151,7 @@ public theorem moduleExtensionByZeroAdjunction_counit_app_map_unit_app_restricti
   let W := smallEtaleLift B X hX U Q φ
   let t := G.obj.map (smallEtaleLiftGraph B X hX U Q φ).op
     (((moduleRestrictionUnit B X hX U Λ).app F).hom.app (Opposite.op Q) a)
-  change (adj.counit.app F).hom.app (Opposite.op Q)
+  show (adj.counit.app F).hom.app (Opposite.op Q)
     (((moduleExtensionByZero B X hX U Λ).obj G).obj.map e.inv.op
       ((adj.unit.app G).hom.app (Opposite.op W) t)) = a
   have hnat : (adj.counit.app F).hom.app (Opposite.op Q)
@@ -165,7 +166,7 @@ public theorem moduleExtensionByZeroAdjunction_counit_app_map_unit_app_restricti
       ((adj.unit.app G).hom.app (Opposite.op W) t) = t :=
     sheaf_hom_app_apply_congr (adj.right_triangle_components F) _ t
   rw [hnat, htri]
-  change F.obj.map e.inv.op (F.obj.map
+  show F.obj.map e.inv.op (F.obj.map
     ((smallEtalePostcompose B X hX U).map (smallEtaleLiftGraph B X hX U Q φ)).op
       (F.obj.map (smallEtaleBaseChangeProj B X hX U Q).op a)) = a
   rw [← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply, ← F.obj.map_comp,
@@ -182,7 +183,7 @@ over `Q` is `a` multiplied by the number of the `φ_i`. -/
 public theorem moduleTrace_app_moduleRestrictionUnit_app_eq_natCard_smul
     (F : Sheaf (SmallEtale.topology B X hX) (ModuleCat.{max (u + 1) v} Λ))
     (Q : SmallEtale B X hX) {ι : Type u} [Finite ι] (φ : ι → (Q ⟶ U))
-    (hcov : ∀ z : ((smallEtaleBaseChange B U.obj.hom).obj Q).obj.left.obj,
+    (hcov : ∀ z : ((smallEtaleBaseChange B U.obj.hom).obj Q).obj.left.1,
       ∃ i, z ∈ Set.range (B.inclusion.map
         (smallEtaleLiftGraph B X hX U Q (φ i)).hom.left))
     (hd : Pairwise (fun i j => smallEtaleArrowsDisjoint B X hX U Q (φ i) (φ j)))
@@ -195,13 +196,13 @@ public theorem moduleTrace_app_moduleRestrictionUnit_app_eq_natCard_smul
   have : IsSeparated (B.inclusion.map U.obj.hom) := IsSeparated.of_isAffineHom _
   let G := (moduleRestriction B X hX U Λ).obj F
   let A := forget₂ (ModuleCat.{max (u + 1) v} Λ) AddCommGrpCat.{max (u + 1) v}
-  let G' := (sheafCompose (SmallEtale.topology B U.obj.left.obj U.obj.left.property) A).obj G
+  let G' := (sheafCompose (SmallEtale.topology B U.obj.left.1 U.obj.left.property) A).obj G
   let θ := (moduleExtensionByZeroToPushforward B X hX U Λ).app G
   let s := ((moduleRestrictionUnit B X hX U Λ).app F).hom.app (Opposite.op Q) a
   have hy := Presheaf.app_sum_eq_of_graphCover
     (smallEtalePostcompose B X hX U)
     (smallEtaleBaseChange B U.obj.hom)
-    (SmallEtale.topology B U.obj.left.obj U.obj.left.property) G'.obj G'.isSeparated
+    (SmallEtale.topology B U.obj.left.1 U.obj.left.property) G'.obj G'.isSeparated
     (((moduleExtensionByZero B X hX U Λ).obj G).obj ⋙ A)
     (Functor.whiskerRight θ.hom A)
     (fun W => A.map (((moduleExtensionByZeroAdjunction B X hX U Λ).unit.app G).hom.app
@@ -211,7 +212,7 @@ public theorem moduleTrace_app_moduleRestrictionUnit_app_eq_natCard_smul
     (fun i => smallEtaleLift B X hX U Q (φ i))
     (fun i => smallEtaleLiftPostIso B X hX U Q (φ i))
     (SmallEtale.generate_ofArrows_mem_topology_of_jointlySurjective
-      B U.obj.left.obj U.obj.left.property _ _ hcov)
+      B U.obj.left.1 U.obj.left.property _ _ hcov)
     (fun i j hij =>
       moduleExtensionByZeroToPushforward_graph_compl B X hX U Λ G _ _ _
         (disjointFromSmallEtaleGraph_smallEtaleLiftGraph B X hX U Q (φ i) (φ j) (hd hij)))
@@ -233,7 +234,7 @@ public theorem moduleTrace_app_moduleRestrictionUnit_app_eq_natCard_smul
       (adj.counit.app F).hom.app (Opposite.op Q)
         (((moduleExtensionByZeroIsoPushforward B X hX U Λ).inv.app G).hom.app
           (Opposite.op Q) s) := rfl
-  change ((moduleTrace B X hX U Λ).app F).hom.app (Opposite.op Q) s = _
+  show ((moduleTrace B X hX U Λ).app F).hom.app (Opposite.op Q) s = _
   rw [htr, hinv, map_sum, Finset.sum_congr rfl fun i _ =>
       moduleExtensionByZeroAdjunction_counit_app_map_unit_app_restriction B X hX U Λ F Q (φ i) a,
     Finset.sum_const, Finset.card_univ, Nat.card_eq_fintype_card]
@@ -249,7 +250,7 @@ public theorem moduleRestrictionUnit_comp_moduleTrace (d : ℕ)
   let τ := (moduleRestrictionUnit B X hX U Λ).app F ≫ (moduleTrace B X hX U Λ).app F
   refine ObjectProperty.hom_ext _ (NatTrans.ext (funext fun V => ?_))
   refine ModuleCat.hom_ext (LinearMap.ext fun a => ?_)
-  change τ.hom.app V a = d • a
+  show τ.hom.app V a = d • a
   let R : Sieve V.unop :=
     { arrows := fun Y f => F.obj.map f.op (τ.hom.app V a) = F.obj.map f.op (d • a)
       downward_closed := by
@@ -263,7 +264,7 @@ public theorem moduleRestrictionUnit_comp_moduleTrace (d : ℕ)
   refine ⟨Q, q, ?_, hx⟩
   obtain ⟨n, -⟩ := hx
   have : Nonempty (B.inclusion.obj Q.obj.left) := ⟨n⟩
-  change F.obj.map q.op (τ.hom.app V a) = F.obj.map q.op (d • a)
+  show F.obj.map q.op (τ.hom.app V a) = F.obj.map q.op (d • a)
   have hnat : τ.hom.app (Opposite.op Q) (F.obj.map q.op a) = F.obj.map q.op (τ.hom.app V a) :=
     sheaf_hom_app_map_apply τ q.op a
   rw [← hnat, map_nsmul, ← hN d inferInstance]

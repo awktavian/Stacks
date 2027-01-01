@@ -83,7 +83,7 @@ theorem homComp_of_mem (Y : (CompDG.{u, u, u, u, u, u} X R).Obj) {p : ℤ}
     (z : ((Rep.{u, u, u, u, u, u} X R K).functor.obj Y).M)
     (hz : z ∈ ((Rep.{u, u, u, u, u, u} X R K).functor.obj Y).grading p) :
     homComp X R K L Y z = homCompHom X R K L Y p ⟨z, hz⟩ := by
-  change DirectSum.toModule R ℤ _ (homCompHom X R K L Y)
+  show DirectSum.toModule R ℤ _ (homCompHom X R K L Y)
     (DirectSum.decompose ((Rep.{u, u, u, u, u, u} X R K).functor.obj Y).grading z) = _
   rw [DirectSum.decompose_of_mem _ hz, ← DirectSum.lof_eq_of R, DirectSum.toModule_lof]
 
@@ -101,7 +101,7 @@ theorem homComp_smul_right (Y : (CompDG.{u, u, u, u, u, u} X R).Obj)
   | @homogeneous p z =>
     rw [homComp_of_mem X R K L Y _ z.property]
     exact ((Rep.{u, u, u, u, u, u} X R L).functor.map
-      ((Rep.{u, u, u, u, u, u} X R K).moduleHom Y p z)).property.2 b φ
+      ((Rep.{u, u, u, u, u, u} X R K).moduleHom Y p z)).2.2 b φ
 
 /-! ### The unit of the tensor-Hom adjunction -/
 
@@ -109,7 +109,7 @@ theorem homComp_smul_right (Y : (CompDG.{u, u, u, u, u, u} X R).Obj)
 abbrev tensorUnitₗ (M : DifferentialGradedModule.{u, u, u} (Rep.{u, u, u, u, u, u} X R K).algebra) :
     M.M →ₗ[R] ((Rep.{u, u, u, u, u, u} X R K).functor.obj
       ((tensorWithComplexDG.{u, u, u, u, u, u} X R K).functor.obj M)).M :=
-  ((tensorWithComplexDG.{u, u, u, u, u, u} X R K).adjunction.unit.app M).val.val
+  ((tensorWithComplexDG.{u, u, u, u, u, u} X R K).adjunction.unit.app M).1.1
 
 /-- The unit preserves degrees. -/
 theorem tensorUnitₗ_mem
@@ -135,8 +135,8 @@ theorem tensorUnitₗ_d
         (tensorUnitₗ X R K M x) = tensorUnitₗ X R K M (M.d x) := by
   have h := congrArg (fun f : HomogeneousMap (Rep.{u, u, u, u, u, u} X R K).algebra M
       ((Rep.{u, u, u, u, u, u} X R K).functor.obj
-        ((tensorWithComplexDG.{u, u, u, u, u, u} X R K).functor.obj M)) (0 + 1) => f.val x)
-    ((tensorWithComplexDG.{u, u, u, u, u, u} X R K).adjunction.unit.app M).property
+        ((tensorWithComplexDG.{u, u, u, u, u, u} X R K).functor.obj M)) (0 + 1) => f.1 x)
+    ((tensorWithComplexDG.{u, u, u, u, u, u} X R K).adjunction.unit.app M).2
   change ((Rep.{u, u, u, u, u, u} X R K).functor.obj
       ((tensorWithComplexDG.{u, u, u, u, u, u} X R K).functor.obj M)).d
         (tensorUnitₗ X R K M x) -
@@ -149,7 +149,7 @@ theorem tensorUnitₗ_smul
     (M : DifferentialGradedModule.{u, u, u} (Rep.{u, u, u, u, u, u} X R K).algebra) (x : M.M)
     (a : (Rep.{u, u, u, u, u, u} X R K).algebra.A) :
     tensorUnitₗ X R K M (MulOpposite.op a • x) = MulOpposite.op a • tensorUnitₗ X R K M x :=
-  ((tensorWithComplexDG.{u, u, u, u, u, u} X R K).adjunction.unit.app M).val.property.2 a x
+  ((tensorWithComplexDG.{u, u, u, u, u, u} X R K).adjunction.unit.app M).1.2.2 a x
 
 /-! ### The balanced bilinear map -/
 
@@ -166,7 +166,7 @@ def tensorHomBalanced
     rw [homComp_tensorUnitₗ]
     exact mem_grading_congr (add_comm q p) (((Rep.{u, u, u, u, u, u} X R L).functor.map
       ((Rep.{u, u, u, u, u, u} X R K).moduleHom _ p
-        ⟨_, tensorUnitₗ_mem X R K M p x⟩)).property.1 q (y : _) y.property)
+        ⟨_, tensorUnitₗ_mem X R K M p x⟩)).2.1 q (y : _) y.property)
   map_d p x y := by
     change ((Rep.{u, u, u, u, u, u} X R L).functor.obj _).d
         (homComp X R K L _ (tensorUnitₗ X R K M x) y) =
@@ -178,16 +178,16 @@ def tensorHomBalanced
         (tensorUnitₗ_mem X R K M p x)
     rw [← tensorUnitₗ_d, homComp_tensorUnitₗ, homComp_of_mem X R K L _ _ hdx]
     change _ = ((Rep.{u, u, u, u, u, u} X R L).functor.map
-      ((Rep.{u, u, u, u, u, u} X R K).moduleHom _ (p + 1) ⟨_, hdx⟩)).val y + _
+      ((Rep.{u, u, u, u, u, u} X R K).moduleHom _ (p + 1) ⟨_, hdx⟩)).1 y + _
     rw [(Rep.{u, u, u, u, u, u} X R K).module_d _ p ⟨_, tensorUnitₗ_mem X R K M p x⟩,
       (Rep.{u, u, u, u, u, u} X R L).functor.map_d]
     set f := (Rep.{u, u, u, u, u, u} X R L).functor.map
       ((Rep.{u, u, u, u, u, u} X R K).moduleHom _ p ⟨_, tensorUnitₗ_mem X R K M p x⟩) with hf
-    change ((Rep.{u, u, u, u, u, u} X R L).functor.obj _).d (f.val y) =
-      (((Rep.{u, u, u, u, u, u} X R L).functor.obj _).d (f.val y) -
-        DifferentialGraded.gradedSign R p • f.val
+    change ((Rep.{u, u, u, u, u, u} X R L).functor.obj _).d (f.1 y) =
+      (((Rep.{u, u, u, u, u, u} X R L).functor.obj _).d (f.1 y) -
+        DifferentialGraded.gradedSign R p • f.1
           (((Rep.{u, u, u, u, u, u} X R L).functor.obj (liftComplex.{u, u, u, u, u} X K)).d y)) +
-      (p.negOnePow : ℤ) • f.val
+      (p.negOnePow : ℤ) • f.1
         (((Rep.{u, u, u, u, u, u} X R L).functor.obj (liftComplex.{u, u, u, u, u} X K)).d y)
     rw [← DifferentialGraded.intCast_negOnePow, Int.cast_smul_eq_zsmul]
     abel
@@ -199,7 +199,7 @@ def tensorHomBalanced
       ⟨_, tensorUnitₗ_mem X R K M p x⟩ a
     rw [← hc, homComp_of_mem X R K L _ _ c.property]
     change ((Rep.{u, u, u, u, u, u} X R L).functor.map
-      ((Rep.{u, u, u, u, u, u} X R K).moduleHom _ (p + n) c)).val (y : _) = _
+      ((Rep.{u, u, u, u, u, u} X R K).moduleHom _ (p + n) c)).1 (y : _) = _
     rw [he, (Rep.{u, u, u, u, u, u} X R L).functor.map_comp]
     rfl
   map_right x y b := homComp_smul_right X R K L _ (tensorUnitₗ X R K M x) y b
@@ -211,8 +211,8 @@ theorem homComp_map {Y Y' : (CompDG.{u, u, u, u, u, u} X R).Obj} {m : ℤ}
     (g : (CompDG.{u, u, u, u, u, u} X R).Hom Y Y' m)
     (z : ((Rep.{u, u, u, u, u, u} X R K).functor.obj Y).M)
     (φ : ((Rep.{u, u, u, u, u, u} X R L).functor.obj (liftComplex.{u, u, u, u, u} X K)).M) :
-    homComp X R K L Y' (((Rep.{u, u, u, u, u, u} X R K).functor.map g).val z) φ =
-      ((Rep.{u, u, u, u, u, u} X R L).functor.map g).val (homComp X R K L Y z φ) := by
+    homComp X R K L Y' (((Rep.{u, u, u, u, u, u} X R K).functor.map g).1 z) φ =
+      ((Rep.{u, u, u, u, u, u} X R L).functor.map g).1 (homComp X R K L Y z φ) := by
   induction z using DirectSum.Decomposition.inductionOn
     ((Rep.{u, u, u, u, u, u} X R K).functor.obj Y).grading with
   | zero => simp
@@ -220,8 +220,8 @@ theorem homComp_map {Y Y' : (CompDG.{u, u, u, u, u, u} X R).Obj} {m : ℤ}
   | @homogeneous p z =>
     obtain ⟨c, hc, he⟩ := (Rep.{u, u, u, u, u, u} X R K).map_comp Y Y' m p (m + p) rfl g z
     rw [← hc, homComp_of_mem X R K L _ _ c.property, homComp_of_mem X R K L _ _ z.property]
-    change ((Rep.{u, u, u, u, u, u} X R L).functor.map
-      ((Rep.{u, u, u, u, u, u} X R K).moduleHom Y' (m + p) c)).val φ = _
+    show ((Rep.{u, u, u, u, u, u} X R L).functor.map
+      ((Rep.{u, u, u, u, u, u} X R K).moduleHom Y' (m + p) c)).1 φ = _
     rw [he, (Rep.{u, u, u, u, u, u} X R L).functor.map_comp]
     rfl
 
@@ -258,8 +258,8 @@ theorem tensorUnitₗ_naturality
     tensorUnitₗ X R K M' (f.toFun x) =
       ((Rep.{u, u, u, u, u, u} X R K).functor.map
         ((tensorWithComplexDG.{u, u, u, u, u, u} X R K).functor.map
-          (cocycleOfHom _ f).val)).val (tensorUnitₗ X R K M x) := by
-  have h := congrArg (fun g => g.val.val x)
+          (cocycleOfHom _ f).1)).1 (tensorUnitₗ X R K M x) := by
+  have h := congrArg (fun g => g.1.1 x)
     ((tensorWithComplexDG.{u, u, u, u, u, u} X R K).adjunction.unit.naturality
       (show (show (dgCategory (Rep.{u, u, u, u, u, u} X R K).algebra).Comp from M) ⟶
         (show (dgCategory (Rep.{u, u, u, u, u, u} X R K).algebra).Comp from M') from
@@ -277,7 +277,7 @@ theorem tensorHomComparison_naturality
           ((dgFunctorToComplexes
             (tensorWithComplexDG.{u, u, u, u, u, u} X R K).functor).map f) := by
   refine DifferentialGraded.Bimodule.tensorObj_hom_ext' _ M _ _ fun x φ => ?_
-  change (tensorHomComparison X R K L M').toFun
+  show (tensorHomComparison X R K L M').toFun
       (((DifferentialGraded.Bimodule.tensorCompFunctor (homBimodule X R K L)).map f).toFun _) =
     ((homWithComplexOver.{u, u, u, u, u, u} X R L).map _).toFun
       ((tensorHomComparison X R K L M).toFun _)
@@ -286,11 +286,11 @@ theorem tensorHomComparison_naturality
   refine congrArg (fun c : (CompDG.{u, u, u, u, u, u} X R).Hom
       ((tensorWithComplexDG.{u, u, u, u, u, u} X R K).functor.obj M)
       ((tensorWithComplexDG.{u, u, u, u, u, u} X R K).functor.obj M') 0 =>
-    ((Rep.{u, u, u, u, u, u} X R L).functor.map c).val
+    ((Rep.{u, u, u, u, u, u} X R L).functor.map c).1
       (homComp X R K L _ (tensorUnitₗ X R K M x) φ)) ?_
   exact (congrArg Subtype.val (Cocycle.ofHom_homOf_eq_self
     (Cocycle.mk ((tensorWithComplexDG.{u, u, u, u, u, u} X R K).functor.map
-      (cocycleOfHom _ f).val) 1 rfl
+      (cocycleOfHom _ f).1) 1 rfl
       ((tensorWithComplexDG.{u, u, u, u, u, u} X R K).functor.map_cocycle
         (cocycleOfHom _ f))))).symm
 

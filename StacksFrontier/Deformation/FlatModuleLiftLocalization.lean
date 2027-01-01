@@ -133,8 +133,7 @@ its torsor to a lift with vanishing obstruction — which supplies the next `Q`-
 continues the induction.
 
 **`∂` IS NOT ADDITIVE, so that route is blocked and not merely unfinished.** This is proved by
-`StacksFrontier.Deformation.ObstructionVariationQuadratic`. A lift is a differential on a
-bounded-above free resolution reduced
+`StacksFrontier.Deformation.ObstructionVariationQuadratic`. A lift is a differential on a bounded-above free resolution reduced
 modulo `Iʲ⁺¹`, the torsor acts by `d_{j+1} + ε` with `ε` of `K_j`-coefficients, and lifting one
 step further gives `(d_{j+2} + ε̃)² = d_{j+2}² + (d_{j+2} ε̃ + ε̃ d_{j+2}) + ε̃²`, whose last term
 has coefficients in `I²ʲ`. Read in `K_{j+1} = Iʲ⁺¹/Iʲ⁺²` that term vanishes exactly when
@@ -424,12 +423,12 @@ theorem exists_pow_smul_canonicalObstructionMap_eq_zero_of_localizationLift_of_i
     hcomm hJker (RingHom.flat_algebraMap_iff.mpr hflatP'Pg')
     (RingHom.flat_algebraMap_iff.mpr hflatPPg)
     (Obstruction.canonicalObstructionMap
-      (algebraMap P' (TensorProduct A' P' A)) hsurjP hzeroP K hK).property
+      (algebraMap P' (TensorProduct A' P' A)) hsurjP hzeroP K hK).2
     (Obstruction.canonicalObstructionMap
       (algebraMap (Localization.Away g) (TensorProduct A' (Localization.Away g) A))
       hsurjPg hzeroPg ((derivedExtensionScalarsGeneral.{u, u, u}
         (algebraMap (TensorProduct A' P' A)
-          (TensorProduct A' (Localization.Away g) A))).functor.obj K) hFKminus).property
+          (TensorProduct A' (Localization.Away g) A))).functor.obj K) hFKminus).2
   have hmono : Mono (((derivedExtensionScalarsGeneral.{u, u, u}
       (algebraMap (TensorProduct A' P' A)
         (TensorProduct A' (Localization.Away g) A))).functor.commShiftIso (2 : ℤ)).hom.app
@@ -675,7 +674,7 @@ theorem exists_flat_lift_iff_exists_flat_lift_baseChange_of_localizationLift_of_
       (AlgHom.id A' A)).toRingHom.toAlgebra
   refine exists_pow_smul_canonicalObstructionMap_eq_zero_of_localizationLift_of_isNilpotent_ker
     A' A P' hsurjA hnilA hsurjP hzeroP M K hK eK g (fun x a => ?_) (hlocal g hg)
-  change Algebra.TensorProduct.map (IsScalarTower.toAlgHom A' P' (Localization.Away g))
+  show Algebra.TensorProduct.map (IsScalarTower.toAlgHom A' P' (Localization.Away g))
     (AlgHom.id A' A) (x ⊗ₜ[A'] a) = (algebraMap P' (Localization.Away g) x) ⊗ₜ[A'] a
   rw [Algebra.TensorProduct.map_tmul]
   rfl
@@ -1162,7 +1161,7 @@ theorem not_hasFlatModuleLift_Nshift : ¬ HasFlatModuleLift bAmb.{u} sMid.{u} Ns
       have h2 := hact ((1 : Mid.{u}) ⊗ₜ[Amb.{u}] m)
       rw [TensorProduct.smul_tmul', TensorProduct.smul_tmul', smul_eq_mul, smul_eq_mul,
         mul_one, mul_one] at h2
-      change (1 : Mid.{u}) ⊗ₜ[Amb.{u}] (eps.{u} • m - T • m) = 0
+      show (1 : Mid.{u}) ⊗ₜ[Amb.{u}] (eps.{u} • m - T • m) = 0
       rw [TensorProduct.tmul_sub, hl, hl, sub_eq_zero]
       exact h2
     rw [← LinearMap.mem_ker, TensorProduct.ker_mk_one hsurj, ker_algebraMap_Mid, Ideal.map_span,
@@ -1195,6 +1194,7 @@ theorem not_hasFlatModuleLift_Nshift : ¬ HasFlatModuleLift bAmb.{u} sMid.{u} Ns
     have hz : ∀ w : Mid.{u} ⊗[Amb.{u}] (W : Type u), w = 0 := by
       intro w
       induction w with
+      | zero => rfl
       | add a b ha hb => rw [ha, hb, add_zero]
       | tmul c n => rw [hW n, TensorProduct.tmul_zero]
     rw [hz x, hz y]

@@ -22,9 +22,6 @@ Stacks 08GH, and right adjoints are unique.
 * `AlgebraicGeometry.Space.representedRightAdjointIso`: Stacks 0E6E.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(𝒪_X)` for a scheme.
@@ -35,6 +32,9 @@ attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 open CategoryTheory CategoryTheory.Limits
 
 universe u
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -50,7 +50,7 @@ include hZ hXqc hYqs in
 quasi-compact. -/
 theorem representedSpaceMap_isQuasiCompact :
     IsQuasiCompact B S hS (representedSpaceMap B S hS g).hom :=
-  isQuasiCompact_of_isQuasiCompactSpace B S hS hZ (representedSpace T).property hYqs hXqc
+  isQuasiCompact_of_isQuasiCompactSpace B S hS hZ (representedSpace T).2 hYqs hXqc
     (representedSpaceMap B S hS g).hom
 
 include hZ hXqs in
@@ -58,7 +58,7 @@ include hZ hXqs in
 theorem representedSpaceMap_isQuasiSeparated :
     IsQuasiSeparated B S hS (representedSpaceMap B S hS g).hom :=
   isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ
-    (representedSpace T').property hXqs (representedSpaceMap B S hS g).hom
+    (representedSpace T').2 hXqs (representedSpaceMap B S hS g).hom
 
 /-- **Stacks 08GH, the second square, for the functor `Rf_{0,*}` of Stacks 0A9E**, for a
 quasi-compact and quasi-separated morphism of schemes with quasi-compact target. -/

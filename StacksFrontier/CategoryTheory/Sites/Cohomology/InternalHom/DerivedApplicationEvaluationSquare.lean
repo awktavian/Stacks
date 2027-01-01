@@ -40,8 +40,7 @@ is, after the K-flat comparison and the comparison `σ`, the cochain-level evalu
 * In `derivedApplication_curryingSquare` the comparison `σ` is a variable and the Stacks 08JA
   identification is a hypothesis. Writing
   `strictlyPerfectHomComparison X (derivedInternalHomOfBifunctor X) B C` into a statement that
-  also mentions `derivedCurryHomEquiv` exhausts `maxRecDepth` at the declaration's type. This
-  happens
+  also mentions `derivedCurryHomEquiv` exhausts `maxRecDepth` at the declaration's type. This happens
   on the conclusion of `derivedApplication_curryingSquare` with `σ` written out: the error lands
   on the declaration's name, so no restructuring of the proof can help. A consumer instantiates
   `σ` inside a proof, where it is left to unification and costs nothing. The hypothesis is
@@ -53,14 +52,6 @@ is, after the K-flat comparison and the comparison `σ`, the cochain-level evalu
   `hn` and `h`, both exhaust `maxRecDepth`; `rw [← h, hn, ht]`, the same three steps in the
   opposite order, fails with a deterministic `isDefEq` timeout on the last rewrite. The three
   hypotheses are compatible under the keyed matching of `rw` but not under the unifier.
-* The theorems take no `[HasSheafify X.J AddCommGrpCat.{u}]` or
-  `[X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]` hypotheses: at `X : RingedSite.{u, u, u}`
-  Mathlib's plus construction supplies both. As section variables they would be read off by
-  `SheafOfModules.instAbelian`, so the abelian structure of the `𝒪`-modules in these statements
-  would differ from the one in the types of `derivedSheafHomComparison` and
-  `strictlyPerfectHomComparison_eq_homComparison_inv`, which have no such variables, and the
-  application of `derivedApplication_curryingSquare` in
-  `derivedApplication_curryingSquare_kInjective` exhausts `maxRecDepth` on unifying the two.
 
 ## References
 
@@ -75,10 +66,6 @@ is, after the K-flat comparison and the comparison `σ`, the cochain-level evalu
 * [Stacks Project, Tag 0FPC](https://stacks.math.columbia.edu/tag/0FPC)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
@@ -90,6 +77,8 @@ namespace AlgebraicGeometry.RingedSite
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable (X : RingedSite.{u, u, u})
+  [HasSheafify X.J AddCommGrpCat.{u}]
+  [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).Additive]
   [∀ A, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj A).Additive]
   [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u,

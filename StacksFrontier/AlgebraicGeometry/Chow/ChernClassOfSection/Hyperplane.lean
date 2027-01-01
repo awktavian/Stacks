@@ -73,7 +73,7 @@ abbrev unitModuleOf (X : Scheme.{u}) : X.Modules :=
 instance isInvertible_unitModuleOf (X : Scheme.{u}) :
     AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property
       (unitModuleOf X) :=
-  AlgebraicGeometry.SheafOfModules.isInvertible_unit X.presheaf X.ringCatSheaf.property
+  AlgebraicGeometry.SheafOfModules.isInvertible_unit X.presheaf X.ringCatSheaf.2
 
 /-- The morphism `𝒪_X ⟶ ℰ` defined by a global section. -/
 def sectionHom (s : Γ(E, ⊤)) : unitModuleOf X ⟶ E :=
@@ -187,7 +187,7 @@ theorem zeroScheme_homSection_eq_bundleHyperplaneSection (s : Γ(E, ⊤)) :
       Scheme.Modules.Hom.app (Stacks.ProjectiveBundleSplitting.tautologicalMap E (bundlePieces E))
         ⊤ (((Scheme.Modules.pullback (bundleProj E)).obj E).val.map (homOfLE hj).op
           (unitSection (bundleProj E) E ⊤ s)) := by
-    change Scheme.Modules.Hom.app (Stacks.ProjectiveBundleSplitting.tautologicalMap E
+    show Scheme.Modules.Hom.app (Stacks.ProjectiveBundleSplitting.tautologicalMap E
       (bundlePieces E)) ⊤ (Scheme.Modules.Hom.app ((Scheme.Modules.pullback (bundleProj E)).map
         (sectionHom E s)) ⊤ (N.val.map (homOfLE hj).op x)) = _
     congr 1
@@ -199,7 +199,7 @@ theorem zeroScheme_homSection_eq_bundleHyperplaneSection (s : Γ(E, ⊤)) :
     congr 1
     exact sectionHom_app_one E s
   refine h1.trans ((congrArg _ h2).trans (h3.trans ?_))
-  change _ = Scheme.Modules.Hom.app
+  show _ = Scheme.Modules.Hom.app
     (Stacks.ProjectiveBundleSplitting.tautologicalMap E (bundlePieces E)) ⊤
       (pullbackGlobalSections (bundleProj E) E s)
   congr 1
@@ -261,42 +261,41 @@ theorem exists_isSMulRegular_stalk_bundleHyperplane (s : Γ(E, ⊤)) (x : bundle
   obtain ⟨V, hyV, l, hl⟩ :=
     Stacks.RegularSectionSequence.exists_linearMap_eq_one_of_notMem_support E s hx
   let := Stacks.AlgebraicGeometry.RelativeProjTwistGlue.isOpenImmersion_chart
-    (relativeProj (schemeSheafGradedAlgebra E (bundlePieces E))) V.val V.property
+    (relativeProj (schemeSheafGradedAlgebra E (bundlePieces E))) V.1 V.2
   have := algebraicGeometry_isInvertible_twistingSheaf
-    ((schemeSheafGradedAlgebra E (bundlePieces E)).grading V.val)
-    (adjoin_grading_one_eq_top E V.val (bundlePieces E) V.property) ((1 : ℕ) : ℤ)
-  set c := (relativeProj
-      (schemeSheafGradedAlgebra E (bundlePieces E))).chart V.val V.property with hc
+    ((schemeSheafGradedAlgebra E (bundlePieces E)).grading V.1)
+    (adjoin_grading_one_eq_top E V.1 (bundlePieces E) V.2) ((1 : ℕ) : ℤ)
+  set c := (relativeProj (schemeSheafGradedAlgebra E (bundlePieces E))).chart V.1 V.2 with hc
   set D := Stacks.Divisors.zeroScheme (bundle E) (bundleTwist E) (bundleHyperplaneSection E s)
     with hD
   -- the point lies in the image of the chart over `V`
   have hxc : x ∈ c ''ᵁ ⊤ := by
     have h := Stacks.AlgebraicGeometry.RelativeProjTwistGlue.chart_image_top
-      (relativeProj (schemeSheafGradedAlgebra E (bundlePieces E))) V.val V.property
-    have hmem : x ∈ (relativeProj (schemeSheafGradedAlgebra E (bundlePieces E))).toBase ⁻¹ᵁ V.val :=
+      (relativeProj (schemeSheafGradedAlgebra E (bundlePieces E))) V.1 V.2
+    have hmem : x ∈ (relativeProj (schemeSheafGradedAlgebra E (bundlePieces E))).toBase ⁻¹ᵁ V.1 :=
       hyV
     rw [← h] at hmem
     exact hmem
   obtain ⟨w, -, rfl⟩ := hxc
   -- the hyperplane of a nonzerodivisor is an effective Cartier divisor on the chart
-  set t' : (schemeSheafGradedAlgebra E (bundlePieces E)).grading V.val 1 :=
-    ⟨DirectSum.of ((schemeSheafGradedAlgebra E (bundlePieces E)).sectionPieces V.val) 1
-      ((Scheme.Modules.symmetricAlgebraGen X E).val.app (op V.val)
+  set t' : (schemeSheafGradedAlgebra E (bundlePieces E)).grading V.1 1 :=
+    ⟨DirectSum.of ((schemeSheafGradedAlgebra E (bundlePieces E)).sectionPieces V.1) 1
+      ((Scheme.Modules.symmetricAlgebraGen X E).val.app (op V.1)
         (E.presheaf.map (homOfLE le_top).op s)),
-      (schemeSheafGradedAlgebra E (bundlePieces E)).of_mem_grading V.val _⟩ with ht'
+      (schemeSheafGradedAlgebra E (bundlePieces E)).of_mem_grading V.1 _⟩ with ht'
   have hreg : IsRegular
-      (t' : (schemeSheafGradedAlgebra E (bundlePieces E)).sectionRing V.val) := by
-    have h := Stacks.SymGraded.AffinePieces.symSectionRingEquiv_of_symmetricAlgebraGen E V.property
+      (t' : (schemeSheafGradedAlgebra E (bundlePieces E)).sectionRing V.1) := by
+    have h := Stacks.SymGraded.AffinePieces.symSectionRingEquiv_of_symmetricAlgebraGen E V.2
       (bundlePieces E) (E.presheaf.map (homOfLE le_top).op s)
     have hι := GenuineChern.isRegular_ι_of_eq_one (E.presheaf.map (homOfLE le_top).op s) l hl
     rw [← h] at hι
     have h2 := GenuineChern.isRegular_ringEquiv
-      (Stacks.SymGraded.AffinePieces.symSectionRingEquiv E V.property (bundlePieces E)).symm hι
+      (Stacks.SymGraded.AffinePieces.symSectionRingEquiv E V.2 (bundlePieces E)).symm hι
     rwa [RingEquiv.symm_apply_apply] at h2
   have hEff := GenuineChern.isEffectiveCartierDivisor_zeroScheme_degreeSection
-    ((schemeSheafGradedAlgebra E (bundlePieces E)).grading V.val)
-    (adjoin_grading_one_eq_top E V.val (bundlePieces E) V.property) t' hreg
-  rw [← comap_chart_zeroScheme_bundleHyperplaneSection E s V.val V.property] at hEff
+    ((schemeSheafGradedAlgebra E (bundlePieces E)).grading V.1)
+    (adjoin_grading_one_eq_top E V.1 (bundlePieces E) V.2) t' hreg
+  rw [← comap_chart_zeroScheme_bundleHyperplaneSection E s V.1 V.2] at hEff
   obtain ⟨a', ha', hstalk⟩ :=
     AlgebraicGeometry.exists_isRegular_stalk_eq_span_of_isEffectiveCartierDivisor _ hEff w
   rw [AlgebraicGeometry.stalk_comap D c w] at hstalk

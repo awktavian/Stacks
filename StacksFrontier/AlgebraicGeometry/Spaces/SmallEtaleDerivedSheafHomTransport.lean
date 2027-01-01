@@ -41,8 +41,7 @@ theorem smallEtaleDerivedTensorSheafHomAdjunction_eq (X : AlgebraicSpaces B S hS
     (M : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) :
     smallEtaleDerivedTensorSheafHomAdjunction B S hS X M =
       ((((smallEtaleModelDerivedEquivalence B S hS X).toAdjunction.comp
-      (RingedSite.derivedTensorSheafHomAdjunction
-          (smallEtaleModelRingedSite B S hS X.obj X.property)
+      (RingedSite.derivedTensorSheafHomAdjunction (smallEtaleModelRingedSite B S hS X.1 X.2)
         ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj M))).comp
           (smallEtaleModelDerivedEquivalence B S hS X).symm.toAdjunction).ofNatIsoLeft
     (smallEtaleDerivedTensorRightIso B S hS X M).symm) := by

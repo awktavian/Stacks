@@ -163,10 +163,10 @@ private lemma exists_lift_on_affine_opens
   have : IsAffine W.toScheme := hWaff
   have hqRange : Set.range (u ≫ q).base ⊆ Set.range v.base := by
     rintro y ⟨x, rfl⟩
-    exact ⟨⟨q.base (u.base x), hU x.property⟩, rfl⟩
+    exact ⟨⟨q.base (u.base x), hU x.2⟩, rfl⟩
   have hpRange : Set.range (w ≫ p).base ⊆ Set.range v.base := by
     rintro y ⟨x, rfl⟩
-    exact ⟨⟨p.base (w.base x), hW x.property⟩, rfl⟩
+    exact ⟨⟨p.base (w.base x), hW x.2⟩, rfl⟩
   let r : U.toScheme ⟶ T.toScheme := IsOpenImmersion.lift v (u ≫ q) hqRange
   let s : W.toScheme ⟶ T.toScheme := IsOpenImmersion.lift v (w ≫ p) hpRange
   have : Etale s := by
@@ -177,7 +177,7 @@ private lemma exists_lift_on_affine_opens
     refine ⟨⟨g.base (b.base z), ?_⟩, rfl⟩
     have hz : u.base (a.base z) = j.base (b.base z) :=
       congrArg (fun f : pullback u j ⟶ Y => f.base z) (pullback.condition (f := u) (g := j))
-    exact hGW _ (by rw [← hz]; exact (a.base z).property)
+    exact hGW _ (by rw [← hz]; exact (a.base z).2)
   let gW : pullback u j ⟶ W.toScheme := IsOpenImmersion.lift w (b ≫ g) hgRange
   have hcomm : a ≫ r = gW ≫ s := by
     apply (cancel_mono v).1
@@ -213,14 +213,14 @@ private lemma exists_lift_nbhd
     rw [hz] at h
     simpa [h] using hyT
   obtain ⟨_, ⟨W, hWaff, rfl⟩, hxW, hWle⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hxT (T.is_open'.preimage p.continuous)
+    X.isBasis_affineOpens.exists_subset_of_mem_open hxT (T.2.preimage p.continuous)
   let e := j.isClosedEmbedding.isEmbedding.toHomeomorphOfSurjective hj
   let O₀ : Z.Opens := (g ⁻¹ᵁ W) ⊓ ((j ≫ q) ⁻¹ᵁ T)
   have hz₀ : z ∈ O₀ := ⟨hxW, by simpa [hz] using hyT⟩
-  let O : Y.Opens := ⟨e '' (O₀ : Set Z), e.isOpenMap (O₀ : Set Z) O₀.is_open'⟩
+  let O : Y.Opens := ⟨e '' (O₀ : Set Z), e.isOpenMap (O₀ : Set Z) O₀.2⟩
   have hyO : y ∈ O := ⟨z, hz₀, by simpa [e] using hz⟩
   obtain ⟨_, ⟨U, hUaff, rfl⟩, hyU, hUle⟩ :=
-    Y.isBasis_affineOpens.exists_subset_of_mem_open hyO O.is_open'
+    Y.isBasis_affineOpens.exists_subset_of_mem_open hyO O.2
   have hU : U ≤ q ⁻¹ᵁ T := by
     intro y' hy'
     obtain ⟨z', hz'O, hz'e⟩ := hUle hy'
@@ -248,8 +248,8 @@ theorem hom_ext_of_surjective
   let k : Y ⟶ pullback p p := pullback.lift f g hfg
   have hjk : j ≫ k = (j ≫ f) ≫ δ := by
     apply pullback.hom_ext
-    · simp [Category.assoc, k, δ, pullback.diagonal_fst]
-    · simp [Category.assoc, k, δ, h, pullback.diagonal_snd]
+    · simp [Category.assoc, k, δ, pullback.lift_fst, pullback.diagonal_fst]
+    · simp [Category.assoc, k, δ, h, pullback.lift_snd, pullback.diagonal_snd]
   have hkRange : Set.range k ⊆ Set.range δ := by
     rintro z ⟨y, rfl⟩
     obtain ⟨y₀, hy₀⟩ := hj y
@@ -355,11 +355,11 @@ theorem bijective_pullbackHom_of_etale
       calc
         pullback.fst Y.hom i ≫ f.left =
             ((Over.pullback i).map f).left ≫ pullback.fst X.hom i := by
-          simp [Over.pullback_map_left]
+          simp [Over.pullback_map_left, pullback.lift_fst]
         _ = ((Over.pullback i).map g).left ≫ pullback.fst X.hom i := by
           rw [congrArg Over.Hom.left h]
         _ = pullback.fst Y.hom i ≫ g.left := by
-          simp [Over.pullback_map_left]
+          simp [Over.pullback_map_left, pullback.lift_fst]
     exact hom_ext_of_surjective (pullback.fst Y.hom i) hj X.hom f.left g.left
       ((Over.w f).trans (Over.w g).symm) hrestrict
   · have gw : g.left ≫ pullback.snd X.hom i = pullback.snd Y.hom i := by

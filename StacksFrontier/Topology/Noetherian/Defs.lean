@@ -57,7 +57,7 @@ well-founded for the strict order. -/
 theorem noetherianSpace_iff_wellFoundedLT_closeds
     (X : Type*) [TopologicalSpace X] :
     NoetherianSpace X ↔ WellFoundedLT (Closeds X) :=
-  (TopologicalSpace.noetherianSpace_tfae X).out 1 2
+  (TopologicalSpace.noetherianSpace_TFAE X).out 1 2
 
 /-- A Noetherian topological space is locally Noetherian. -/
 theorem isLocallyNoetherianSpace_of_noetherianSpace

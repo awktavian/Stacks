@@ -187,7 +187,7 @@ theorem openSectionsEquivOfIso_appLE {X Y : Scheme.{u}} (g : X ⟶ Y) {W : X.Ope
 
 section Sections
 
-variable (U : Z.affineOpens) (b : Module.Basis PUnit.{u + 1} Γ(Z, U.val) Γ(L, U.val))
+variable (U : Z.affineOpens) (b : Module.Basis PUnit.{u + 1} Γ(Z, U.1) Γ(L, U.1))
 
 /-- For `M` free of rank one over `R` on `ε 1`, every element of the image of a linear map out of
 `S ⊗_R M` is a multiple of the image of `1 ⊗ ε 1`. -/
@@ -204,7 +204,7 @@ theorem exists_eq_smul_extendScalars {R S : Type u} [CommRing R] [CommRing S] (�
     rfl
   have h1 : Λ ((ModuleCat.ExtendScalars.objSelfIso α).hom ((ModuleCat.extendScalars α).map ε.inv w))
       = ψ w := by
-    change ψ ((ModuleCat.extendScalars α).map ε.hom ((ModuleCat.ExtendScalars.objSelfIso α).inv
+    show ψ ((ModuleCat.extendScalars α).map ε.hom ((ModuleCat.ExtendScalars.objSelfIso α).inv
       ((ModuleCat.ExtendScalars.objSelfIso α).hom ((ModuleCat.extendScalars α).map ε.inv w)))) = _
     rw [Iso.hom_inv_id_apply, key]
   have h2 : ∀ s : S, Λ s = s • Λ 1 := fun s => by
@@ -237,34 +237,34 @@ theorem bijective_sum_root_pow {Q : Type u} [CommRing Q] (u : Q) {n : ℕ} (hn :
 
 /-- The functions on `p⁻¹(U_S)` are the chart ring `(A ⊗_k S)[x]/(xⁿ - c f)`. -/
 def coverSectionsEquiv :
-    letI := (sectionsStructure f U.val).hom.toAlgebra
-    Γ(cover f φ S c, coverMap f φ S c ⁻¹ᵁ baseChangeOpen f S U.val) ≃+*
+    letI := (sectionsStructure f U.1).hom.toAlgebra
+    Γ(cover f φ S c, coverMap f φ S c ⁻¹ᵁ baseChangeOpen f S U.1) ≃+*
       chartRing k n (chartCoeff f φ U b) c :=
-  letI := (sectionsStructure f U.val).hom.toAlgebra
+  letI := (sectionsStructure f U.1).hom.toAlgebra
   openSectionsEquivOfIso _ (Scheme.isoOfEq _ (preimage_baseChangeOpen f φ U S c) ≪≫
     coverOpenIso f φ U b S c)
 
 /-- The functions on `U_S` are `A ⊗_k S`. -/
 def baseChangeSectionsEquiv :
-    letI := (sectionsStructure f U.val).hom.toAlgebra
-    Γ(baseChange f S, baseChangeOpen f S U.val) ≃+* (Γ(Z, U.val) ⊗[k] S) :=
-  letI := (sectionsStructure f U.val).hom.toAlgebra
+    letI := (sectionsStructure f U.1).hom.toAlgebra
+    Γ(baseChange f S, baseChangeOpen f S U.1) ≃+* (Γ(Z, U.1) ⊗[k] S) :=
+  letI := (sectionsStructure f U.1).hom.toAlgebra
   openSectionsEquivOfIso _ (baseChangeOpenIso f U S)
 
 /-- Under the identifications of `Stacks.CyclicCover.coverSectionsEquiv` and
 `Stacks.CyclicCover.baseChangeSectionsEquiv`, pulling back functions along `p` is the algebra map
 `A ⊗_k S ⟶ (A ⊗_k S)[x]/(xⁿ - c f)`. -/
-theorem coverSectionsEquiv_app (y : Γ(baseChange f S, baseChangeOpen f S U.val)) :
-    letI := (sectionsStructure f U.val).hom.toAlgebra
+theorem coverSectionsEquiv_app (y : Γ(baseChange f S, baseChangeOpen f S U.1)) :
+    letI := (sectionsStructure f U.1).hom.toAlgebra
     coverSectionsEquiv f φ S c U b ((coverMap f φ S c).app _ y) =
       algebraMap _ _ (baseChangeSectionsEquiv f S U y) := by
-  let := (sectionsStructure f U.val).hom.toAlgebra
+  let := (sectionsStructure f U.1).hom.toAlgebra
   rw [← Scheme.Hom.appLE_eq_app]
   refine openSectionsEquivOfIso_appLE _ _ _ _ (CommRingCat.ofHom (algebraMap _ _)) ?_ y
   have hw : (Scheme.isoOfEq _ (preimage_baseChangeOpen f φ U S c) ≪≫ coverOpenIso f φ U b S c).hom ≫
-      Spec.map (CommRingCat.ofHom (algebraMap (Γ(Z, U.val) ⊗[k] S)
+      Spec.map (CommRingCat.ofHom (algebraMap (Γ(Z, U.1) ⊗[k] S)
         (chartRing k n (chartCoeff f φ U b) c))) =
-      (coverMap f φ S c ∣_ baseChangeOpen f S U.val) ≫ (baseChangeOpenIso f U S).hom :=
+      (coverMap f φ S c ∣_ baseChangeOpen f S U.1) ≫ (baseChangeOpenIso f U S).hom :=
     (coverMapArrowIso f φ U b S c).hom.w
   rw [← Category.assoc, hw, Category.assoc, Iso.hom_inv_id_assoc, morphismRestrict_ι]
 
@@ -272,18 +272,18 @@ theorem coverSectionsEquiv_app (y : Γ(baseChange f S, baseChangeOpen f S U.val)
 `Stacks.CyclicCover.chartOpenIso`, pulling back functions along `X ⟶ 𝕃` from the chart is
 `Stacks.CyclicCover.chartLeft`. -/
 theorem coverSectionsEquiv_appLE (t : Γ(totalSpace f L, chartOpen f (L := L) U))
-    (h : coverMap f φ S c ⁻¹ᵁ baseChangeOpen f S U.val ≤ coverFst f φ S c ⁻¹ᵁ chartOpen f U) :
-    letI := (sectionsStructure f U.val).hom.toAlgebra
+    (h : coverMap f φ S c ⁻¹ᵁ baseChangeOpen f S U.1 ≤ coverFst f φ S c ⁻¹ᵁ chartOpen f U) :
+    letI := (sectionsStructure f U.1).hom.toAlgebra
     coverSectionsEquiv f φ S c U b ((coverFst f φ S c).appLE _ _ h t) =
       chartLeft k n (chartCoeff f φ U b) c (openSectionsEquivOfIso _ (chartOpenIso f U b) t) := by
-  let := (sectionsStructure f U.val).hom.toAlgebra
+  let := (sectionsStructure f U.1).hom.toAlgebra
   refine openSectionsEquivOfIso_appLE _ _ _ _ (CommRingCat.ofHom (chartLeft k n _ c)) ?_ t
   rw [Iso.trans_hom, Category.assoc, coverOpenIso, IsPullback.isoIsPullback_hom_fst_assoc,
     Category.assoc, Iso.hom_inv_id_assoc, morphismRestrict_ι, Scheme.isoOfEq_hom_ι_assoc]
 
 /-- The identification of the functions on the chart with `A[T]` through
 `Stacks.CyclicCover.chartOpenIso` inverts `polynomialSectionsRingEquiv`. -/
-theorem openSectionsEquivOfIso_chartOpenIso (q : Γ(Z, U.val)[X]) :
+theorem openSectionsEquivOfIso_chartOpenIso (q : Γ(Z, U.1)[X]) :
     openSectionsEquivOfIso _ (chartOpenIso f U b)
       ((situation f L).polynomialSectionsRingEquiv U b q) = q := by
   have h := openSectionsEquivOfIso_appLE (𝟙 _) (le_refl (chartOpen f (L := L) U))
@@ -304,18 +304,18 @@ theorem openSectionsEquivOfIso_chartOpenIso (q : Γ(Z, U.val)[X]) :
 
 /-- The functions `sⁱ` of degree `i` on the chart are the monomials `Tⁱ`. -/
 theorem totalFunction_basisPow (i : ℕ) :
-    (situation f L).totalFunction i U.val (basisPow (n := i) f U b) =
+    (situation f L).totalFunction i U.1 (basisPow (n := i) f U b) =
       (situation f L).polynomialSectionsRingEquiv U b (Polynomial.X ^ i) := by
   rw [basisPow, ← (situation f L).symSectionsRingEquiv_coe]
-  change _ = (situation f L).symSectionsRingEquiv U
+  show _ = (situation f L).symSectionsRingEquiv U
     (((situation f L).polynomialAlgEquiv U b).symm (Polynomial.X ^ i))
   congr 1
   rw [AlgEquiv.eq_symm_apply, map_pow, (situation f L).polynomialAlgEquiv_ι]
 
 /-- The homogeneous function of `g • sⁱ` is the monomial `g Tⁱ`. -/
-private theorem totalFunction_smul_basisPow (i : ℕ) (g : Γ(Z, U.val)) :
-    (situation f L).totalFunction i U.val
-        (id (α := Z.ringCatSheaf.obj.obj (op U.val)) g • basisPow (n := i) f U b) =
+private theorem totalFunction_smul_basisPow (i : ℕ) (g : Γ(Z, U.1)) :
+    (situation f L).totalFunction i U.1
+        (id (α := Z.ringCatSheaf.obj.obj (op U.1)) g • basisPow (n := i) f U b) =
       (situation f L).polynomialSectionsRingEquiv U b (monomial i g) := by
   rw [totalFunction_smul, totalFunction_basisPow, ← C_mul_X_pow_eq_monomial, map_mul,
     (situation f L).polynomialSectionsRingEquiv_C]
@@ -323,8 +323,8 @@ private theorem totalFunction_smul_basisPow (i : ℕ) (g : Γ(Z, U.val)) :
 
 /-- Every section of `Symⁱ L` over the trivializing open `U` is a multiple of `sⁱ`. -/
 theorem exists_eq_smul_basisPow (i : ℕ)
-    (x : ((situation f L).symmetricAlgebra.piece (i : ℤ)).val.obj (op U.val)) :
-    ∃ g : Γ(Z, U.val), x = id (α := Z.ringCatSheaf.obj.obj (op U.val)) g • basisPow f U b := by
+    (x : ((situation f L).symmetricAlgebra.piece (i : ℤ)).val.obj (op U.1)) :
+    ∃ g : Γ(Z, U.1), x = id (α := Z.ringCatSheaf.obj.obj (op U.1)) g • basisPow f U b := by
   obtain ⟨g, hg⟩ := ((situation f L).exists_totalFunction_iff U b i _).mp ⟨x, rfl⟩
   exact ⟨g, totalFunction_injective f U (by rw [← hg, totalFunction_smul_basisPow])⟩
 
@@ -332,39 +332,37 @@ theorem exists_eq_smul_basisPow (i : ℕ)
 `Stacks.CyclicCover.symPowToCoverMap` gives the pullback to `p⁻¹(U_S)` of the homogeneous function
 of `x`. -/
 theorem symPowToCoverMap_app (i : ℕ) (x : ((situation f L).symmetricAlgebra.piece (i : ℤ)).val.obj
-    (op U.val)) :
-    (symPowToCoverMap f φ S c i).app (baseChangeOpen f S U.val)
-      (Scheme.Modules.pullbackSection (baseChangeFst f S) _ U.val _ le_rfl x) =
-    (coverFst f φ S c).appLE (chartOpen f U) (coverMap f φ S c ⁻¹ᵁ baseChangeOpen f S U.val)
-      (by rw [preimage_baseChangeOpen]) ((situation f L).totalFunction i U.val x) := by
+    (op U.1)) :
+    (symPowToCoverMap f φ S c i).app (baseChangeOpen f S U.1)
+      (Scheme.Modules.pullbackSection (baseChangeFst f S) _ U.1 _ le_rfl x) =
+    (coverFst f φ S c).appLE (chartOpen f U) (coverMap f φ S c ⁻¹ᵁ baseChangeOpen f S U.1)
+      (by rw [preimage_baseChangeOpen]) ((situation f L).totalFunction i U.1 x) := by
   rw [symPowToCoverMap]
   refine (Stacks.AlgebraicGeometry.ProjectiveDeformation.homEquiv_symm_app_pullbackSection
     _ _ _ _ _ _).trans ?_
-  change (cover f φ S c).presheaf.map _ ((cover f φ S c).presheaf.map _
-    (((coverFst f φ S c).app _).hom ((situation f L).totalFunction i U.val x))) = _
+  show (cover f φ S c).presheaf.map _ ((cover f φ S c).presheaf.map _
+    (((coverFst f φ S c).app _).hom ((situation f L).totalFunction i U.1 x))) = _
   rw [← ConcreteCategory.comp_apply]
   exact (ConcreteCategory.congr_hom ((cover f φ S c).presheaf.map_comp _ _) _).symm.trans rfl
 
 /-- The pullback of `sⁱ` to `U_S`. -/
 def basisPowPullback (i : ℕ) : Γ((Scheme.Modules.pullback (baseChangeFst f S)).obj
-    ((situation f L).symmetricAlgebra.piece (i : ℤ)), baseChangeOpen f S U.val) :=
-  Scheme.Modules.pullbackSection (baseChangeFst f S) _ U.val _ le_rfl (basisPow f U b)
+    ((situation f L).symmetricAlgebra.piece (i : ℤ)), baseChangeOpen f S U.1) :=
+  Scheme.Modules.pullbackSection (baseChangeFst f S) _ U.1 _ le_rfl (basisPow f U b)
 
 /-- In the chart ring `(A ⊗_k S)[x]/(xⁿ - c f)`, the image of `q` times the pullback of `sⁱ` is
 `q xⁱ`. -/
 theorem coverSectionsEquiv_symPowToCoverMap (i : ℕ)
-    (q : Γ(baseChange f S, baseChangeOpen f S U.val)) :
-    letI := (sectionsStructure f U.val).hom.toAlgebra
+    (q : Γ(baseChange f S, baseChangeOpen f S U.1)) :
+    letI := (sectionsStructure f U.1).hom.toAlgebra
     coverSectionsEquiv f φ S c U b
-      ((symPowToCoverMap f φ S c i).app (baseChangeOpen f S U.val)
-          (q • basisPowPullback f S U b i)) =
+      ((symPowToCoverMap f φ S c i).app (baseChangeOpen f S U.1) (q • basisPowPullback f S U b i)) =
       algebraMap _ _ (baseChangeSectionsEquiv f S U q) * AdjoinRoot.root _ ^ i := by
-  let := (sectionsStructure f U.val).hom.toAlgebra
+  let := (sectionsStructure f U.1).hom.toAlgebra
   rw [Scheme.Modules.Hom.app_smul]
-  change coverSectionsEquiv f φ S c U b ((coverMap f φ S c).app _ q *
-    id (α := Γ(cover f φ S c, coverMap f φ S c ⁻¹ᵁ baseChangeOpen f S U.val))
-      ((symPowToCoverMap f φ S c i).app (baseChangeOpen f S U.val)
-          (basisPowPullback f S U b i))) = _
+  show coverSectionsEquiv f φ S c U b ((coverMap f φ S c).app _ q *
+    id (α := Γ(cover f φ S c, coverMap f φ S c ⁻¹ᵁ baseChangeOpen f S U.1))
+      ((symPowToCoverMap f φ S c i).app (baseChangeOpen f S U.1) (basisPowPullback f S U b i))) = _
   rw [map_mul]
   refine congrArg₂ (· * ·) (coverSectionsEquiv_app f φ S c U b q) ?_
   rw [basisPowPullback, symPowToCoverMap_app, id,
@@ -372,50 +370,50 @@ theorem coverSectionsEquiv_symPowToCoverMap (i : ℕ)
     chartLeft_X]
 
 /-- For `U` an affine open of `Z`, the open `U_S` of `Z_S` is affine. -/
-theorem isAffineOpen_baseChangeOpen : IsAffineOpen (baseChangeOpen f S U.val) :=
-  let := (sectionsStructure f U.val).hom.toAlgebra
+theorem isAffineOpen_baseChangeOpen : IsAffineOpen (baseChangeOpen f S U.1) :=
+  let := (sectionsStructure f U.1).hom.toAlgebra
   IsAffine.of_isIso (baseChangeOpenIso f U S).hom
 
 /-- Every section of `(Symⁱ L)_S` over `U_S` is a multiple of the pullback of `sⁱ`. -/
 theorem exists_eq_smul_basisPowPullback (i : ℕ)
     (y : Γ((Scheme.Modules.pullback (baseChangeFst f S)).obj
-      ((situation f L).symmetricAlgebra.piece (i : ℤ)), baseChangeOpen f S U.val)) :
-    ∃ q : Γ(baseChange f S, baseChangeOpen f S U.val), y = q • basisPowPullback f S U b i := by
+      ((situation f L).symmetricAlgebra.piece (i : ℤ)), baseChangeOpen f S U.1)) :
+    ∃ q : Γ(baseChange f S, baseChangeOpen f S U.1), y = q • basisPowPullback f S U b i := by
   have := (situation f L).isQuasicoherent_symmetricAlgebra_piece i
   let F : Z.Modules := (situation f L).symmetricAlgebra.piece (i : ℤ)
-  have hinj : Function.Injective (LinearMap.toSpanSingleton Γ(Z, U.val) Γ(F, U.val)
+  have hinj : Function.Injective (LinearMap.toSpanSingleton Γ(Z, U.1) Γ(F, U.1)
       (basisPow (n := i) f U b)) := by
     refine (injective_iff_map_eq_zero _).2 fun g hg => ?_
-    have h := congrArg ((situation f L).totalFunction i U.val) hg
-    have h0 : (situation f L).totalFunction i U.val 0 = 0 := by
-      have := (situation f L).totalFunction_add i U.val 0 0
+    have h := congrArg ((situation f L).totalFunction i U.1) hg
+    have h0 : (situation f L).totalFunction i U.1 0 = 0 := by
+      have := (situation f L).totalFunction_add i U.1 0 0
       rw [add_zero] at this
       linear_combination -this
-    change (situation f L).totalFunction i U.val (id (α := Z.ringCatSheaf.obj.obj (op U.val)) g •
-      basisPow (n := i) f U b) = (situation f L).totalFunction i U.val 0 at h
+    change (situation f L).totalFunction i U.1 (id (α := Z.ringCatSheaf.obj.obj (op U.1)) g •
+      basisPow (n := i) f U b) = (situation f L).totalFunction i U.1 0 at h
     rw [totalFunction_smul_basisPow, h0,
       ← map_zero ((situation f L).polynomialSectionsRingEquiv U b),
       ((situation f L).polynomialSectionsRingEquiv U b).injective.eq_iff,
       monomial_eq_zero_iff] at h
     exact h
-  have hsurj : Function.Surjective (LinearMap.toSpanSingleton Γ(Z, U.val) Γ(F, U.val)
+  have hsurj : Function.Surjective (LinearMap.toSpanSingleton Γ(Z, U.1) Γ(F, U.1)
       (basisPow (n := i) f U b)) := fun x =>
     (exists_eq_smul_basisPow f U b i x).imp fun _ hg => hg.symm
-  let ε : ModuleCat.of Γ(Z, U.val) Γ(Z, U.val) ≅ ModuleCat.of Γ(Z, U.val) Γ(F, U.val) :=
+  let ε : ModuleCat.of Γ(Z, U.1) Γ(Z, U.1) ≅ ModuleCat.of Γ(Z, U.1) Γ(F, U.1) :=
     (LinearEquiv.ofBijective _ ⟨hinj, hsurj⟩).toModuleIso
-  obtain ⟨w, rfl⟩ : ∃ w, (affinePullbackSectionsBaseChangeIso (baseChangeFst f S) F U.property
+  obtain ⟨w, rfl⟩ : ∃ w, (affinePullbackSectionsBaseChangeIso (baseChangeFst f S) F U.2
       (isAffineOpen_baseChangeOpen f S U) le_rfl).hom w = y :=
     ⟨_, ConcreteCategory.congr_hom (Iso.inv_hom_id (affinePullbackSectionsBaseChangeIso
-      (baseChangeFst f S) F U.property (isAffineOpen_baseChangeOpen f S U) le_rfl)) y⟩
+      (baseChangeFst f S) F U.2 (isAffineOpen_baseChangeOpen f S U) le_rfl)) y⟩
   obtain ⟨q, hq⟩ := exists_eq_smul_extendScalars
-    ((baseChangeFst f S).appLE U.val (baseChangeOpen f S U.val) le_rfl).hom
-    (affinePullbackSectionsBaseChangeIso (baseChangeFst f S) F U.property
+    ((baseChangeFst f S).appLE U.1 (baseChangeOpen f S U.1) le_rfl).hom
+    (affinePullbackSectionsBaseChangeIso (baseChangeFst f S) F U.2
       (isAffineOpen_baseChangeOpen f S U) le_rfl).hom ε w
   refine ⟨q, hq.trans ?_⟩
-  have h1 := affinePullbackSectionsBaseChangeIso_one_tmul (baseChangeFst f S) F U.property
+  have h1 := affinePullbackSectionsBaseChangeIso_one_tmul (baseChangeFst f S) F U.2
     (isAffineOpen_baseChangeOpen f S U) le_rfl (basisPow (n := i) f U b)
-  have h2 : ε.hom (1 : Γ(Z, U.val)) = basisPow (n := i) f U b := by
-    change (1 : Γ(Z, U.val)) • (show Γ(F, U.val) from basisPow (n := i) f U b) = _
+  have h2 : ε.hom (1 : Γ(Z, U.1)) = basisPow (n := i) f U b := by
+    show (1 : Γ(Z, U.1)) • (show Γ(F, U.1) from basisPow (n := i) f U b) = _
     exact one_smul _ _
   rw [h2, h1]
   rfl
@@ -424,40 +422,39 @@ variable (n) in
 include b in
 /-- **Over a trivializing affine open the decomposition is bijective on sections.** -/
 theorem bijective_pushforwardDecomposition_app (hn : n ≠ 0) :
-    Function.Bijective ((pushforwardDecomposition f n φ S c).app (baseChangeOpen f S U.val)) := by
-  let := (sectionsStructure f U.val).hom.toAlgebra
+    Function.Bijective ((pushforwardDecomposition f n φ S c).app (baseChangeOpen f S U.1)) := by
+  let := (sectionsStructure f U.1).hom.toAlgebra
   let M := fun i : Fin n => (Scheme.Modules.pullback (baseChangeFst f S)).obj
     ((situation f L).symmetricAlgebra.piece ((i : ℕ) : ℤ))
-  let Ψ := (pushforwardDecomposition f n φ S c).app (baseChangeOpen f S U.val)
-  have hι : ∀ (i : Fin n) y, Ψ ((biproduct.ι M i).app (baseChangeOpen f S U.val) y) =
-      (symPowToCoverMap f φ S c i).app (baseChangeOpen f S U.val) y := fun i y => by
+  let Ψ := (pushforwardDecomposition f n φ S c).app (baseChangeOpen f S U.1)
+  have hι : ∀ (i : Fin n) y, Ψ ((biproduct.ι M i).app (baseChangeOpen f S U.1) y) =
+      (symPowToCoverMap f φ S c i).app (baseChangeOpen f S U.1) y := fun i y => by
     rw [← ConcreteCategory.comp_apply, ← Scheme.Modules.Hom.comp_app, pushforwardDecomposition,
       biproduct.ι_desc]
-  have hsum : ∀ (g : Fin n → ((⨁ M) ⟶ (⨁ M))) x, ((∑ i, g i).app (baseChangeOpen f S U.val)) x =
-      ∑ i, (g i).app (baseChangeOpen f S U.val) x := by
+  have hsum : ∀ (g : Fin n → ((⨁ M) ⟶ (⨁ M))) x, ((∑ i, g i).app (baseChangeOpen f S U.1)) x =
+      ∑ i, (g i).app (baseChangeOpen f S U.1) x := by
     intro g x
-    let A : ((⨁ M) ⟶ (⨁ M)) →+
-        (Γ(⨁ M, baseChangeOpen f S U.val) →+ Γ(⨁ M, baseChangeOpen f S U.val)) :=
-      { toFun := fun t => (t.app (baseChangeOpen f S U.val)).hom
+    let A : ((⨁ M) ⟶ (⨁ M)) →+ (Γ(⨁ M, baseChangeOpen f S U.1) →+ Γ(⨁ M, baseChangeOpen f S U.1)) :=
+      { toFun := fun t => (t.app (baseChangeOpen f S U.1)).hom
         map_zero' := rfl
         map_add' := fun _ _ => rfl }
     exact (congrArg (fun F => F x) (map_sum A g Finset.univ)).trans
-      (AddMonoidHom.finsetSum_apply _ _ _)
-  have htot : ∀ x, x = ∑ i, (biproduct.ι M i).app (baseChangeOpen f S U.val)
-      ((biproduct.π M i).app (baseChangeOpen f S U.val) x) := fun x => by
-    have h := congrArg (fun t => t.app (baseChangeOpen f S U.val) x) (biproduct.total (f := M))
+      (AddMonoidHom.finset_sum_apply _ _ _)
+  have htot : ∀ x, x = ∑ i, (biproduct.ι M i).app (baseChangeOpen f S U.1)
+      ((biproduct.π M i).app (baseChangeOpen f S U.1) x) := fun x => by
+    have h := congrArg (fun t => t.app (baseChangeOpen f S U.1) x) (biproduct.total (f := M))
     simp only at h
     rw [hsum] at h
     exact h.symm
-  have hΨ : ∀ x, Ψ x = ∑ i : Fin n, (symPowToCoverMap f φ S c i).app (baseChangeOpen f S U.val)
-      ((biproduct.π M i).app (baseChangeOpen f S U.val) x) := fun x => by
+  have hΨ : ∀ x, Ψ x = ∑ i : Fin n, (symPowToCoverMap f φ S c i).app (baseChangeOpen f S U.1)
+      ((biproduct.π M i).app (baseChangeOpen f S U.1) x) := fun x => by
     conv_lhs => rw [htot x]
     rw [map_sum]
     exact Finset.sum_congr rfl fun i _ => hι i _
   have hB := bijective_sum_root_pow (chartCoeff f φ U b ⊗ₜ[k] c) hn
   refine ⟨(injective_iff_map_eq_zero Ψ.hom).2 fun x hx => ?_, fun s => ?_⟩
   · choose q hq using fun i : Fin n => exists_eq_smul_basisPowPullback f S U b i
-      ((biproduct.π M i).app (baseChangeOpen f S U.val) x)
+      ((biproduct.π M i).app (baseChangeOpen f S U.1) x)
     have h0 : (fun i => baseChangeSectionsEquiv f S U (q i)) = 0 := by
       apply hB.1
       simp only [Pi.zero_apply, map_zero, zero_mul, Finset.sum_const_zero]
@@ -473,7 +470,7 @@ theorem bijective_pushforwardDecomposition_app (hn : n ≠ 0) :
       ((congrFun h0 i).trans (map_zero _).symm)
     rw [hq i, hqi, zero_smul, map_zero]
   · obtain ⟨a, ha⟩ := hB.2 (coverSectionsEquiv f φ S c U b s)
-    refine ⟨∑ i, (biproduct.ι M i).app (baseChangeOpen f S U.val)
+    refine ⟨∑ i, (biproduct.ι M i).app (baseChangeOpen f S U.1)
       ((baseChangeSectionsEquiv f S U).symm (a i) • basisPowPullback f S U b i), ?_⟩
     apply (coverSectionsEquiv f φ S c U b).injective
     rw [← ha]
@@ -494,11 +491,11 @@ theorem isIso_pushforwardDecomposition (hn : n ≠ 0) :
     have := (situation f L).isQuasicoherent_symmetricAlgebra_piece i
     exact isQuasicoherent_modulesPullbackObj _ _
   refine Stacks.AlgebraicGeometry.AffineBaseChange.isIso_of_bijective_app_of_isOpenCover _
-    (fun U : TrivialOpen L => baseChangeOpen f S U.val.val)
-    (iSup_baseChangeOpen_trivialOpen f (L := L) S) (fun U => isAffineOpen_baseChangeOpen f S U.val)
+    (fun U : TrivialOpen L => baseChangeOpen f S U.1.1)
+    (iSup_baseChangeOpen_trivialOpen f (L := L) S) (fun U => isAffineOpen_baseChangeOpen f S U.1)
     fun U => ?_
-  obtain ⟨b⟩ := U.property
-  exact bijective_pushforwardDecomposition_app f n φ S c U.val b hn
+  obtain ⟨b⟩ := U.2
+  exact bijective_pushforwardDecomposition_app f n φ S c U.1 b hn
 
 end Stacks.CyclicCover
 

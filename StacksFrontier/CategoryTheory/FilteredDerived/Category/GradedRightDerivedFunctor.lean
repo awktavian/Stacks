@@ -95,7 +95,7 @@ lemma imageMapOfMonoIso_naturality {X Y : FiniteFilteredObject A} (G : A ⥤ B) 
       (imageMapOfMonoIso G X.obj hX).hom ≫ mapOfMonoMap G f.hom hX hY := by
   apply FilteredObject.hom_ext
   · dsimp [imageMapOfMonoIso, mapOfMonoMap, mapFilteredObjectMap]
-    change G.map f.hom.hom ≫ 𝟙 _ = 𝟙 _ ≫ G.map f.hom.hom
+    show G.map f.hom.hom ≫ 𝟙 _ = 𝟙 _ ≫ G.map f.hom.hom
     simp
 
 /-- An additive functor preserves the cokernel of a monomorphism out of an injective object:
@@ -167,11 +167,11 @@ lemma gradedImageIso_naturality (T : A ⥤ B) [T.Additive] {X Y : FiniteFiltered
       cokernelComparison (X.obj.filtration.step (FilteredObject.succHom p)) T ≫
         T.map ((FilteredObject.gr p).map f.hom) :=
     cokernel_map_comp_cokernelComparison
-      (Y.obj.filtration.step (FilteredObject.succHom p)) T
-      (X.obj.filtration.step (FilteredObject.succHom p))
-      (f.hom.natTrans.app (op p)) (f.hom.natTrans.app (op (p + 1)))
-      (FilteredObject.step_natTrans_app f.hom (FilteredObject.succHom p)).symm
-  change (FilteredObject.gr p).map (mapFilteredObjectMap T f.hom) ≫
+      (X.obj.filtration.step (FilteredObject.succHom p)) T
+      (Y.obj.filtration.step (FilteredObject.succHom p))
+      (f.hom.natTrans.app (op (p + 1))) (f.hom.natTrans.app (op p))
+      (FilteredObject.step_natTrans_app f.hom (FilteredObject.succHom p))
+  show (FilteredObject.gr p).map (mapFilteredObjectMap T f.hom) ≫
       ((FilteredObject.gr p).map (imageMapOfMonoIso T Y.obj hYm).hom ≫
         (PreservesCokernel.iso T
           (Y.obj.filtration.step (FilteredObject.succHom p))).inv) =
@@ -310,8 +310,8 @@ noncomputable def filteredRightDerivedFunctorGrPIso (T : A ⥤ B) [T.Additive]
   let eT : H ⋙ T.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh ≅
       H ⋙ DerivedCategory.Plus.Qh ⋙ T.rightDerivedFunctorPlus :=
     NatIso.ofComponents
-      (fun X => asIso (T.rightDerivedFunctorPlusUnith.app (H.obj X)))
-      (fun f => T.rightDerivedFunctorPlusUnith.naturality (H.map f))
+      (fun X => asIso (T.rightDerivedFunctorPlusUnit.app (H.obj X)))
+      (fun f => T.rightDerivedFunctorPlusUnit.naturality (H.map f))
   let e : E ⋙ (filteredRightDerivedFunctor T ⋙ grB) ≅ E ⋙ (grA ⋙ T.rightDerivedFunctorPlus) :=
     Functor.isoWhiskerRight (filteredRightDerivedFunctorComparison T) grB ≪≫ eB ≪≫ eT ≪≫
       Functor.isoWhiskerRight eA.symm T.rightDerivedFunctorPlus

@@ -3,7 +3,6 @@ module
 public import StacksFrontier.AlgebraicGeometry.FormalSpace.RelativeDiagonal
 public import StacksFrontier.AlgebraicGeometry.FormalSpace.Representable
 import StacksFrontier.CategoryTheory.Sites.SubcanonicalSheafifiedYoneda
-import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Cancelling the second factor of a composite representable by algebraic spaces

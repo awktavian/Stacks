@@ -68,8 +68,8 @@ Each of the identities above is used in the spelling
 
 ## What is not done
 
-The unit law in the spelling of the tagged statement and uniqueness of the family of comparison
-maps are not proved here; neither is the statement that `θ` is an isomorphism.
+The unit law in the spelling of the tagged statement and uniqueness of the family of comparison maps are not
+proved here; neither is the statement that `θ` is an isomorphism.
 
 ## References
 
@@ -121,20 +121,22 @@ public theorem pullbackTensor_hom_ext {R : SheafOfModules.{u} (structureRingShea
           (pullbackUnit f (((Functor.uncurry.obj
             (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
             ⟨((Y)).presheaf, ((Y)).IsSheaf⟩))).obj (P, Q)) (op U)
-            (Hom.app ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
-              ⟨(Y).presheaf, (Y).IsSheaf⟩).unit.app
+            (Hom.app ((PresheafOfModules.sheafificationAdjunction
+              (R := Stacks.RingedSpace.structureRingSheaf (Y))
+              (𝟙 (Stacks.RingedSpace.structureRingSheaf (Y)).obj)).unit.app
               (PresheafOfModules.tensorObj (O := (Y).presheaf) (P).val (Q).val)) (op U) (x ⊗ₜ y))) =
         Hom.app β.val (op ((opensMap f).obj U))
           (pullbackUnit f (((Functor.uncurry.obj
             (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
             ⟨((Y)).presheaf, ((Y)).IsSheaf⟩))).obj (P, Q)) (op U)
-            (Hom.app ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
-              ⟨(Y).presheaf, (Y).IsSheaf⟩).unit.app
+            (Hom.app ((PresheafOfModules.sheafificationAdjunction
+              (R := Stacks.RingedSpace.structureRingSheaf (Y))
+              (𝟙 (Stacks.RingedSpace.structureRingSheaf (Y)).obj)).unit.app
               (PresheafOfModules.tensorObj (O := (Y).presheaf) (P).val (Q).val)) (op U)
               (x ⊗ₜ y)))) :
     α = β := by
   refine ((pullbackAdjunction f).homEquiv _ _).injective ?_
-  refine Stacks.SheafOfModules.Tensor.sheafification_hom_ext
+  refine PresheafOfModules.sheafification_hom_ext
     (PresheafOfModules.tensorObj_hom_ext fun U x y ↦ ?_)
   exact (homEquiv_app_pullbackUnit f _ α U _).trans
     ((h U.unop x y).trans (homEquiv_app_pullbackUnit f _ β U _).symm)
@@ -148,11 +150,13 @@ public theorem comparison_pullbackUnit_tensorSheafUnit (U : Opens Y.carrier)
         (pullbackUnit f (((Functor.uncurry.obj
           (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
           ⟨((Y)).presheaf, ((Y)).IsSheaf⟩))).obj (P, Q)) (op U)
-          (Hom.app ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
-            ⟨(Y).presheaf, (Y).IsSheaf⟩).unit.app
+          (Hom.app ((PresheafOfModules.sheafificationAdjunction
+            (R := Stacks.RingedSpace.structureRingSheaf (Y))
+            (𝟙 (Stacks.RingedSpace.structureRingSheaf (Y)).obj)).unit.app
             (PresheafOfModules.tensorObj (O := (Y).presheaf) (P).val (Q).val)) (op U) (x ⊗ₜ y))) =
-      Hom.app ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
-        ⟨(X).presheaf, (X).IsSheaf⟩).unit.app
+      Hom.app ((PresheafOfModules.sheafificationAdjunction
+        (R := Stacks.RingedSpace.structureRingSheaf (X))
+        (𝟙 (Stacks.RingedSpace.structureRingSheaf (X)).obj)).unit.app
         (PresheafOfModules.tensorObj (O := (X).presheaf) (((pullbackFunctor f).obj P)).val
         (((pullbackFunctor f).obj Q)).val))
         (op ((opensMap f).obj U))
@@ -198,7 +202,10 @@ variable {A B : Type u} {σ : Type w} {τ : Type w'}
   [SetLike τ B] [AddSubgroupClass τ B]
   (𝒜 : ℕ → σ) (ℬ : ℕ → τ) [GradedRing 𝒜] [GradedRing ℬ]
 
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
+  TopCat.Presheaf.IsSheaf
 attribute [local instance] ProjectiveSpectrum.isPrime
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 /-- The comparison map on the `n`-th twist, evaluated on a pullback-unit image: it is the
 adjoint form of the comparison followed by the identification of restriction with pullback.
@@ -227,16 +234,18 @@ public theorem twistPushforwardMap_twistMultiplicationMap (ψ : 𝒜 →+*ᵍ �
     (s : (twistingSheaf 𝒜 n).val.obj (op U)) (t : (twistingSheaf 𝒜 m).val.obj (op U)) :
     Hom.app (twistPushforwardMap 𝒜 ℬ ψ (n + m)).val (op U)
         (Hom.app (twistMultiplicationMap 𝒜 n m).val (op U)
-          (Hom.app ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
-            ⟨((AlgebraicGeometry.Proj 𝒜).toRingedSpace).presheaf,
-             ((AlgebraicGeometry.Proj 𝒜).toRingedSpace).IsSheaf⟩).unit.app
+          (Hom.app ((PresheafOfModules.sheafificationAdjunction
+            (R := Stacks.RingedSpace.structureRingSheaf ((AlgebraicGeometry.Proj 𝒜).toRingedSpace))
+            (𝟙 (Stacks.RingedSpace.structureRingSheaf
+            ((AlgebraicGeometry.Proj 𝒜).toRingedSpace)).obj)).unit.app
             (PresheafOfModules.tensorObj (O := ((AlgebraicGeometry.Proj 𝒜).toRingedSpace).presheaf)
             ((twistingSheaf 𝒜 n)).val ((twistingSheaf 𝒜 m)).val)) (op U) (s ⊗ₜ t))) =
       Hom.app (twistMultiplicationMap ℬ n m).val
           (op ((mapDomain 𝒜 ℬ ψ).ι ''ᵁ (mapHom 𝒜 ℬ ψ ⁻¹ᵁ U)))
-        (Hom.app ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
-          ⟨((AlgebraicGeometry.Proj ℬ).toRingedSpace).presheaf,
-           ((AlgebraicGeometry.Proj ℬ).toRingedSpace).IsSheaf⟩).unit.app
+        (Hom.app ((PresheafOfModules.sheafificationAdjunction
+          (R := Stacks.RingedSpace.structureRingSheaf ((AlgebraicGeometry.Proj ℬ).toRingedSpace))
+          (𝟙 (Stacks.RingedSpace.structureRingSheaf
+          ((AlgebraicGeometry.Proj ℬ).toRingedSpace)).obj)).unit.app
           (PresheafOfModules.tensorObj (O := ((AlgebraicGeometry.Proj ℬ).toRingedSpace).presheaf)
           ((twistingSheaf ℬ n)).val ((twistingSheaf ℬ m)).val))
           (op ((mapDomain 𝒜 ℬ ψ).ι ''ᵁ (mapHom 𝒜 ℬ ψ ⁻¹ᵁ U)))
@@ -286,9 +295,10 @@ public theorem twistMap_comp_pullbackTwistMultiplication (ψ : 𝒜 →+*ᵍ ℬ
   refine Eq.trans (congrArg (Hom.app (twistMap 𝒜 ℬ ψ (n + m)).val
       (op (mapHom 𝒜 ℬ ψ ⁻¹ᵁ U)))
     (pullbackUnit_naturality (mapHom 𝒜 ℬ ψ).toLRSHom.toShHom (twistMultiplicationMap 𝒜 n m)
-      (op U) (Hom.app ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
-        ⟨((AlgebraicGeometry.Proj 𝒜).toRingedSpace).presheaf,
-         ((AlgebraicGeometry.Proj 𝒜).toRingedSpace).IsSheaf⟩).unit.app
+      (op U) (Hom.app ((PresheafOfModules.sheafificationAdjunction
+        (R := Stacks.RingedSpace.structureRingSheaf ((AlgebraicGeometry.Proj 𝒜).toRingedSpace))
+        (𝟙 (Stacks.RingedSpace.structureRingSheaf
+        ((AlgebraicGeometry.Proj 𝒜).toRingedSpace)).obj)).unit.app
         (PresheafOfModules.tensorObj (O := ((AlgebraicGeometry.Proj 𝒜).toRingedSpace).presheaf)
         ((twistingSheaf 𝒜 n)).val ((twistingSheaf 𝒜 m)).val)) (op U) (s ⊗ₜ t)))) ?_
   refine Eq.trans (twistMap_pullbackUnit 𝒜 ℬ ψ (n + m) U _) ?_
@@ -310,9 +320,10 @@ public theorem twistMap_comp_pullbackTwistMultiplication (ψ : 𝒜 →+*ᵍ ℬ
     (mapDomain 𝒜 ℬ ψ).ι.toLRSHom.toShHom).inv.app
       (twistingSheaf ℬ n, twistingSheaf ℬ m)).val (op (mapHom 𝒜 ℬ ψ ⁻¹ᵁ U))) ?_
   refine Eq.trans (congrArg₂ (fun a b => Hom.app
-    ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
-      ⟨((mapDomain 𝒜 ℬ ψ).toScheme.toRingedSpace).presheaf,
-       ((mapDomain 𝒜 ℬ ψ).toScheme.toRingedSpace).IsSheaf⟩).unit.app
+    ((PresheafOfModules.sheafificationAdjunction
+    (R := Stacks.RingedSpace.structureRingSheaf ((mapDomain 𝒜 ℬ ψ).toScheme.toRingedSpace))
+    (𝟙 (Stacks.RingedSpace.structureRingSheaf ((mapDomain 𝒜 ℬ
+    ψ).toScheme.toRingedSpace)).obj)).unit.app
     (PresheafOfModules.tensorObj (O := ((mapDomain 𝒜 ℬ ψ).toScheme.toRingedSpace).presheaf)
     (((Scheme.Modules.pullback (mapDomain 𝒜 ℬ ψ).ι).obj (twistingSheaf ℬ n))).val
     (((Scheme.Modules.pullback (mapDomain 𝒜 ℬ ψ).ι).obj (twistingSheaf ℬ m))).val))
@@ -328,8 +339,8 @@ public theorem twistMap_comp_pullbackTwistMultiplication (ψ : 𝒜 →+*ᵍ ℬ
       (twistingSheaf 𝒜 n) (twistingSheaf 𝒜 m) U s t).symm
 
 /-- **Tag 01MY, graded-algebra multiplication, on the canonical bundle.** The tagged
-statement's spelling of `twistMap_comp_pullbackTwistMultiplication`: the morphism and the twist
-maps are the fields of `Stacks.AlgebraicGeometry.ProjTwistCompare.projMapData`. -/
+statement's spelling of `twistMap_comp_pullbackTwistMultiplication`: the morphism and the twist maps are the
+fields of `Stacks.AlgebraicGeometry.ProjTwistCompare.projMapData`. -/
 @[stacks 01MY "graded-algebra multiplication"]
 public theorem projMapData_preserves_products (ψ : 𝒜 →+*ᵍ ℬ)
     (n m : ℤ) :

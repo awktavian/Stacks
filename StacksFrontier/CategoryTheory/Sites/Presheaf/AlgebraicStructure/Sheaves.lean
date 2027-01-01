@@ -519,7 +519,7 @@ private def forgetCompWhiskeringRightIso (T : Type u₁) [Category.{v₁} T] {E 
     [Category.{v₂} E] {E' : Type u₃} [Category.{v₃} E'] (F : E ⥤ₗ E') :
     LeftExactFunctor.forget T E ⋙ (Functor.whiskeringRight T E E').obj F.obj ≅
       (LeftExactFunctor.whiskeringRight T E E').obj F ⋙ LeftExactFunctor.forget T E' :=
-  ((ObjectProperty.preservesFiniteLimits (J := T) (C := E')).liftCompιIso _ _).symm
+  ((leftExactFunctor T E').liftCompιIso _ _).symm
 
 end
 

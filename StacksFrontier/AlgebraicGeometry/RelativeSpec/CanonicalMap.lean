@@ -131,25 +131,25 @@ description of the canonical morphism; every geometric property of it proved bel
 from this equation. -/
 public theorem canonicalMap_on_affineOpen {T S : Scheme.{u}} (f : T ⟶ S)
     [(pushforwardAlgebra f).IsQuasicoherent] (U : S.affineOpens) :
-    (f ⁻¹ᵁ U.val).ι ≫ canonicalMap f =
-      (f ⁻¹ᵁ U.val).toSpecΓ ≫
+    (f ⁻¹ᵁ U.1).ι ≫ canonicalMap f =
+      (f ⁻¹ᵁ U.1).toSpecΓ ≫
         (gluedSpectrum (situationOfPushforward f)).chart U := by
   classical
   let s := situationOfPushforward f
   let R := gluedSpectrum s
-  let V := f ⁻¹ᵁ U.val
+  let V := f ⁻¹ᵁ U.1
   let g : V.toScheme ⟶ R.scheme := V.ι ≫ canonicalMap f
-  let k : V.toScheme ⟶ U.val.toScheme := f.resLE U.val V le_rfl
-  have hgbase : g ≫ R.toBase = k ≫ U.val.ι :=
+  let k : V.toScheme ⟶ U.1.toScheme := f.resLE U.1 V le_rfl
+  have hgbase : g ≫ R.toBase = k ≫ U.1.ι :=
     (Category.assoc _ _ _).trans
       (((congrArg (fun m => V.ι ≫ m) (canonicalMap_comp_toBase f)).trans
         (Scheme.Hom.resLE_comp_ι f (e := le_rfl)).symm))
   let l := (R.chart_isPullback U).lift g k hgbase
   have hl : l ≫ R.chart U = g := (R.chart_isPullback U).lift_fst g k hgbase
-  have hpre : g ⁻¹ᵁ (R.toBase ⁻¹ᵁ U.val) = ⊤ :=
-    (Scheme.Hom.comp_preimage g R.toBase U.val).symm.trans
-      ((congrArg (fun m => m ⁻¹ᵁ U.val) hgbase).trans
-        (by rw [Scheme.Hom.comp_preimage, U.val.ι_preimage_self]; simp))
+  have hpre : g ⁻¹ᵁ (R.toBase ⁻¹ᵁ U.1) = ⊤ :=
+    (Scheme.Hom.comp_preimage g R.toBase U.1).symm.trans
+      ((congrArg (fun m => m ⁻¹ᵁ U.1) hgbase).trans
+        (by rw [Scheme.Hom.comp_preimage, U.1.ι_preimage_self]; simp))
   have hcan :
       (relativeSpecRepresentableBy s).homEquiv (canonicalMap f) =
         ⟨f, Under.homMk (𝟙 _) rfl⟩ :=
@@ -160,9 +160,9 @@ public theorem canonicalMap_on_affineOpen {T S : Scheme.{u}} (f : T ⟶ S)
     rw [Functor.RepresentableBy.homEquiv_comp, hcan]
     rfl
   have hId :
-      (universalAlgebraMap s).right.app (.op U.val) ≫
-          g.appLE (R.toBase ⁻¹ᵁ U.val) ⊤ (by simp [hpre]) =
-        (Scheme.ΓSpecIso (s.algebra.sections U.val)).inv ≫ V.toSpecΓ.appTop := by
+      (universalAlgebraMap s).right.app (.op U.1) ≫
+          g.appLE (R.toBase ⁻¹ᵁ U.1) ⊤ (by simp [hpre]) =
+        (Scheme.ΓSpecIso (s.algebra.sections U.1)).inv ≫ V.toSpecΓ.appTop := by
     have hPP := (relativeSpecRepresentableBy_homEquiv s g).symm.trans hpair
     let pulledG : RelativeSpecPair s V.toScheme :=
       RelativeSpecPair.pullback g
@@ -170,60 +170,60 @@ public theorem canonicalMap_on_affineOpen {T S : Scheme.{u}} (f : T ⟶ S)
     let pulledV : RelativeSpecPair s V.toScheme :=
       RelativeSpecPair.pullback V.ι ⟨f, Under.homMk (𝟙 _) rfl⟩
     change pulledG = pulledV at hPP
-    have hfullG : pulledG.1 ⁻¹ᵁ U.val = ⊤ := hpre
-    have hfullV : pulledV.1 ⁻¹ᵁ U.val = ⊤ := V.ι_preimage_self
-    let fullG : {p : RelativeSpecPair s V.toScheme // p.1 ⁻¹ᵁ U.val = ⊤} := ⟨pulledG, hfullG⟩
-    let fullV : {p : RelativeSpecPair s V.toScheme // p.1 ⁻¹ᵁ U.val = ⊤} := ⟨pulledV, hfullV⟩
-    let pairApp : {p : RelativeSpecPair s V.toScheme // p.1 ⁻¹ᵁ U.val = ⊤} →
-        ((Under.mk s.algebra.hom.hom).right.obj (.op U.val) ⟶
+    have hfullG : pulledG.1 ⁻¹ᵁ U.1 = ⊤ := hpre
+    have hfullV : pulledV.1 ⁻¹ᵁ U.1 = ⊤ := V.ι_preimage_self
+    let fullG : {p : RelativeSpecPair s V.toScheme // p.1 ⁻¹ᵁ U.1 = ⊤} := ⟨pulledG, hfullG⟩
+    let fullV : {p : RelativeSpecPair s V.toScheme // p.1 ⁻¹ᵁ U.1 = ⊤} := ⟨pulledV, hfullV⟩
+    let pairApp : {p : RelativeSpecPair s V.toScheme // p.1 ⁻¹ᵁ U.1 = ⊤} →
+        ((Under.mk s.algebra.hom.hom).right.obj (.op U.1) ⟶
           V.toScheme.presheaf.obj (.op ⊤)) :=
-      fun p => p.val.2.right.app (.op U.val) ≫ V.toScheme.presheaf.map (homOfLE p.property.ge).op
+      fun p => p.1.2.right.app (.op U.1) ≫ V.toScheme.presheaf.map (homOfLE p.2.ge).op
     calc
-      (universalAlgebraMap s).right.app (.op U.val) ≫
-          g.appLE (R.toBase ⁻¹ᵁ U.val) ⊤ (by simp [hpre]) = pairApp fullG := by
+      (universalAlgebraMap s).right.app (.op U.1) ≫
+          g.appLE (R.toBase ⁻¹ᵁ U.1) ⊤ (by simp [hpre]) = pairApp fullG := by
         simp only [pairApp, fullG, pulledG,
           Stacks.RelativeSpec.RelativeSpecPair.pullback_eq,
           Under.Hom.right, Under.comp_right, Scheme.Hom.appLE]
         rfl
       _ = pairApp fullV := congrArg pairApp (Subtype.ext hPP)
-      _ = (Scheme.ΓSpecIso (s.algebra.sections U.val)).inv ≫ V.toSpecΓ.appTop := by
+      _ = (Scheme.ΓSpecIso (s.algebra.sections U.1)).inv ≫ V.toSpecΓ.appTop := by
         simp only [pairApp, fullV, pulledV,
           Stacks.RelativeSpec.RelativeSpecPair.pullback_eq,
           Under.Hom.right, Under.comp_right]
         rw [Scheme.Opens.toSpecΓ_appTop]
-        change _ = (Scheme.ΓSpecIso (Γ(T, V))).inv ≫
+        show _ = (Scheme.ΓSpecIso (Γ(T, V))).inv ≫
           (Scheme.ΓSpecIso (Γ(T, V))).hom ≫ V.topIso.inv
         simp only [Iso.inv_hom_id_assoc]
         simp only [NatTrans.comp_app]
         simp only [Scheme.Opens.toScheme_presheaf_map, Scheme.Opens.topIso_inv]
         exact (T.presheaf.map_comp _ _).symm
   have hlapp :
-      (Scheme.ΓSpecIso (s.algebra.sections U.val)).inv ≫ l.appTop =
-        (Scheme.ΓSpecIso (s.algebra.sections U.val)).inv ≫ V.toSpecΓ.appTop := by
-    have hchartpre : (R.chart U) ⁻¹ᵁ (R.toBase ⁻¹ᵁ U.val) = ⊤ :=
+      (Scheme.ΓSpecIso (s.algebra.sections U.1)).inv ≫ l.appTop =
+        (Scheme.ΓSpecIso (s.algebra.sections U.1)).inv ≫ V.toSpecΓ.appTop := by
+    have hchartpre : (R.chart U) ⁻¹ᵁ (R.toBase ⁻¹ᵁ U.1) = ⊤ :=
       R.chart_preimage U
-    have hcompPre : (l ≫ R.chart U) ⁻¹ᵁ (R.toBase ⁻¹ᵁ U.val) = ⊤ := hl ▸ hpre
-    have hLpre : l ⁻¹ᵁ ((R.chart U) ⁻¹ᵁ (R.toBase ⁻¹ᵁ U.val)) = ⊤ := by
+    have hcompPre : (l ≫ R.chart U) ⁻¹ᵁ (R.toBase ⁻¹ᵁ U.1) = ⊤ := hl ▸ hpre
+    have hLpre : l ⁻¹ᵁ ((R.chart U) ⁻¹ᵁ (R.toBase ⁻¹ᵁ U.1)) = ⊤ := by
       simpa only [Scheme.Hom.comp_preimage] using hcompPre
-    have hcomp0 := Scheme.Hom.comp_appLE l (R.chart U) (R.toBase ⁻¹ᵁ U.val) ⊤ hcompPre.ge
+    have hcomp0 := Scheme.Hom.comp_appLE l (R.chart U) (R.toBase ⁻¹ᵁ U.1) ⊤ hcompPre.ge
     have hcomp1 :
-        g.appLE (R.toBase ⁻¹ᵁ U.val) ⊤ (by simp [hpre]) =
-          (R.chart U).app (R.toBase ⁻¹ᵁ U.val) ≫
-            l.appLE ((R.chart U) ⁻¹ᵁ (R.toBase ⁻¹ᵁ U.val)) ⊤ hLpre.ge := by
+        g.appLE (R.toBase ⁻¹ᵁ U.1) ⊤ (by simp [hpre]) =
+          (R.chart U).app (R.toBase ⁻¹ᵁ U.1) ≫
+            l.appLE ((R.chart U) ⁻¹ᵁ (R.toBase ⁻¹ᵁ U.1)) ⊤ hLpre.ge := by
       simpa only [hl] using hcomp0
     have hOpen :
-        (R.chart U).appLE (R.toBase ⁻¹ᵁ U.val) ⊤ hchartpre.ge ≫ l.appTop =
-          (R.chart U).app (R.toBase ⁻¹ᵁ U.val) ≫
-            l.appLE ((R.chart U) ⁻¹ᵁ (R.toBase ⁻¹ᵁ U.val)) ⊤ hLpre.ge := by
+        (R.chart U).appLE (R.toBase ⁻¹ᵁ U.1) ⊤ hchartpre.ge ≫ l.appTop =
+          (R.chart U).app (R.toBase ⁻¹ᵁ U.1) ≫
+            l.appLE ((R.chart U) ⁻¹ᵁ (R.toBase ⁻¹ᵁ U.1)) ⊤ hLpre.ge := by
       simp only [Scheme.Hom.appLE, Category.assoc]
       exact congrArg _ (l.naturality (homOfLE hchartpre.ge).op)
     calc
-      (Scheme.ΓSpecIso (s.algebra.sections U.val)).inv ≫ l.appTop
-          = (universalAlgebraMap s).right.app (.op U.val) ≫
-            g.appLE (R.toBase ⁻¹ᵁ U.val) ⊤ (by simp [hpre]) := by
+      (Scheme.ΓSpecIso (s.algebra.sections U.1)).inv ≫ l.appTop
+          = (universalAlgebraMap s).right.app (.op U.1) ≫
+            g.appLE (R.toBase ⁻¹ᵁ U.1) ⊤ (by simp [hpre]) := by
         rw [← universalAlgebraMap_app_chartAppLE s U, Category.assoc]
         exact congrArg _ (hOpen.trans hcomp1.symm)
-      _ = (Scheme.ΓSpecIso (s.algebra.sections U.val)).inv ≫ V.toSpecΓ.appTop := hId
+      _ = (Scheme.ΓSpecIso (s.algebra.sections U.1)).inv ≫ V.toSpecΓ.appTop := hId
   exact hl.symm.trans (congrArg (fun m => m ≫ R.chart U) (AlgebraicGeometry.ext_to_Spec hlapp))
 
 /-! ### The gluing charts as open immersions -/
@@ -236,7 +236,7 @@ public instance isOpenImmersion_chart (s : RelativeSpecSituation.{u})
 
 /-- **The image of a gluing chart is the inverse image of its affine open.** -/
 public theorem chart_opensRange (s : RelativeSpecSituation.{u}) (W : s.base.affineOpens) :
-    ((gluedSpectrum s).chart W).opensRange = (gluedSpectrum s).toBase ⁻¹ᵁ W.val := by
+    ((gluedSpectrum s).chart W).opensRange = (gluedSpectrum s).toBase ⁻¹ᵁ W.1 := by
   rw [← Scheme.Hom.image_top_eq_opensRange]
   simpa using IsOpenImmersion.image_preimage_eq_preimage_image_of_isPullback
     ((gluedSpectrum s).chart_isPullback W).flip ⊤
@@ -249,41 +249,41 @@ spectrum of its sections — an isomorphism because that inverse image is affine
 identification of the chart with the inverse image of the affine open. -/
 public theorem isIso_morphismRestrict_canonicalMap {T S : Scheme.{u}} (f : T ⟶ S)
     [(pushforwardAlgebra f).IsQuasicoherent] (W : S.affineOpens)
-    (hW : IsAffineOpen (f ⁻¹ᵁ W.val)) :
-    IsIso (canonicalMap f ∣_ ((gluedSpectrum (situationOfPushforward f)).toBase ⁻¹ᵁ W.val)) := by
+    (hW : IsAffineOpen (f ⁻¹ᵁ W.1)) :
+    IsIso (canonicalMap f ∣_ ((gluedSpectrum (situationOfPushforward f)).toBase ⁻¹ᵁ W.1)) := by
   set s := situationOfPushforward f with hs
   set R := gluedSpectrum s with hR
   have : IsOpenImmersion (R.chart W) := isOpenImmersion_chart s W
-  set O : R.scheme.Opens := R.toBase ⁻¹ᵁ W.val with hO
-  have hpre : canonicalMap f ⁻¹ᵁ O =  f ⁻¹ᵁ W.val :=
-    (Scheme.Hom.comp_preimage (canonicalMap f) R.toBase W.val).symm.trans
-      (congrArg (fun m => m ⁻¹ᵁ W.val) (canonicalMap_comp_toBase f))
+  set O : R.scheme.Opens := R.toBase ⁻¹ᵁ W.1 with hO
+  have hpre : canonicalMap f ⁻¹ᵁ O =  f ⁻¹ᵁ W.1 :=
+    (Scheme.Hom.comp_preimage (canonicalMap f) R.toBase W.1).symm.trans
+      (congrArg (fun m => m ⁻¹ᵁ W.1) (canonicalMap_comp_toBase f))
   have hrange : Set.range (R.chart W) = Set.range O.ι := by
-    have h1 : (R.chart W).opensRange = R.toBase ⁻¹ᵁ W.val := chart_opensRange s W
+    have h1 : (R.chart W).opensRange = R.toBase ⁻¹ᵁ W.1 := chart_opensRange s W
     have h2 : O.ι.opensRange = O := O.opensRange_ι
     exact congrArg (fun (V : R.scheme.Opens) => (V : Set R.scheme)) (h1.trans h2.symm)
   set χ := IsOpenImmersion.isoOfRangeEq (R.chart W) O.ι hrange with hχ
   have hχfac : χ.hom ≫ O.ι = R.chart W :=
     IsOpenImmersion.isoOfRangeEq_hom_fac (R.chart W) O.ι hrange
-  have hiso : IsIso ((f ⁻¹ᵁ W.val).toSpecΓ) := by
-    have : IsAffine (f ⁻¹ᵁ W.val).toScheme := hW
+  have hiso : IsIso ((f ⁻¹ᵁ W.1).toSpecΓ) := by
+    have : IsAffine (f ⁻¹ᵁ W.1).toScheme := hW
     rw [Scheme.Opens.toSpecΓ]
     infer_instance
   have hfac : (canonicalMap f ∣_ O) =
-      (T.isoOfEq hpre).hom ≫ (f ⁻¹ᵁ W.val).toSpecΓ ≫ χ.hom := by
+      (T.isoOfEq hpre).hom ≫ (f ⁻¹ᵁ W.1).toSpecΓ ≫ χ.hom := by
     rw [← cancel_mono O.ι]
     calc (canonicalMap f ∣_ O) ≫ O.ι = (canonicalMap f ⁻¹ᵁ O).ι ≫ canonicalMap f :=
           morphismRestrict_ι _ _
-      _ = ((T.isoOfEq hpre).hom ≫ (f ⁻¹ᵁ W.val).ι) ≫ canonicalMap f :=
+      _ = ((T.isoOfEq hpre).hom ≫ (f ⁻¹ᵁ W.1).ι) ≫ canonicalMap f :=
           congrArg (fun m => m ≫ canonicalMap f) (T.isoOfEq_hom_ι hpre).symm
-      _ = (T.isoOfEq hpre).hom ≫ ((f ⁻¹ᵁ W.val).ι ≫ canonicalMap f) := Category.assoc _ _ _
-      _ = (T.isoOfEq hpre).hom ≫ ((f ⁻¹ᵁ W.val).toSpecΓ ≫ R.chart W) :=
+      _ = (T.isoOfEq hpre).hom ≫ ((f ⁻¹ᵁ W.1).ι ≫ canonicalMap f) := Category.assoc _ _ _
+      _ = (T.isoOfEq hpre).hom ≫ ((f ⁻¹ᵁ W.1).toSpecΓ ≫ R.chart W) :=
           congrArg _ (canonicalMap_on_affineOpen f W)
-      _ = ((T.isoOfEq hpre).hom ≫ (f ⁻¹ᵁ W.val).toSpecΓ ≫ χ.hom) ≫ O.ι :=
+      _ = ((T.isoOfEq hpre).hom ≫ (f ⁻¹ᵁ W.1).toSpecΓ ≫ χ.hom) ≫ O.ι :=
           ((Category.assoc _ _ _).trans
             (congrArg (fun m => (T.isoOfEq hpre).hom ≫ m)
               ((Category.assoc _ _ _).trans
-                (congrArg (fun m => (f ⁻¹ᵁ W.val).toSpecΓ ≫ m) hχfac)))).symm
+                (congrArg (fun m => (f ⁻¹ᵁ W.1).toSpecΓ ≫ m) hχfac)))).symm
   rw [hfac]
   exact IsIso.comp_isIso' (T.isoOfEq hpre).isIso_hom
     (IsIso.comp_isIso' hiso χ.isIso_hom)
@@ -300,7 +300,7 @@ never asks for anything about `f` over an affine open that meets the complement 
 public theorem isPullback_canonicalMap {T S U : Scheme.{u}} (f : T ⟶ S)
     [(pushforwardAlgebra f).IsQuasicoherent]
     (j : U ⟶ S) [IsOpenImmersion j] (g : T ⟶ U) (hfg : g ≫ j = f)
-    (haff : ∀ W : S.affineOpens, W.val ≤ j.opensRange → IsAffineOpen (f ⁻¹ᵁ W.val)) :
+    (haff : ∀ W : S.affineOpens, W.1 ≤ j.opensRange → IsAffineOpen (f ⁻¹ᵁ W.1)) :
     IsPullback g (canonicalMap f) j
       (gluedSpectrum (situationOfPushforward f)).toBase := by
   have hcb := canonicalMap_comp_toBase f
@@ -314,11 +314,11 @@ public theorem isPullback_canonicalMap {T S U : Scheme.{u}} (f : T ⟶ S)
     exact h1.trans h2
   have hmem : ∀ t : T, (gluedSpectrum (situationOfPushforward f)).toBase
       (canonicalMap f t) ∈ j.opensRange := fun t => ⟨g t, (hpt t).symm⟩
-  set ι₀ := {W : S.affineOpens // W.val ≤ j.opensRange} with hι₀
+  set ι₀ := {W : S.affineOpens // W.1 ≤ j.opensRange} with hι₀
   set Op : ι₀ → (gluedSpectrum (situationOfPushforward f)).scheme.Opens :=
-    fun W => (gluedSpectrum (situationOfPushforward f)).toBase ⁻¹ᵁ W.val.val with hOp
+    fun W => (gluedSpectrum (situationOfPushforward f)).toBase ⁻¹ᵁ W.1.1 with hOp
   have hkey : ∀ W : ι₀, IsIso (canonicalMap f ∣_ Op W) :=
-    fun W => isIso_morphismRestrict_canonicalMap f W.val (haff W.val W.property)
+    fun W => isIso_morphismRestrict_canonicalMap f W.1 (haff W.1 W.2)
   -- every point of the image lies in one of the chosen opens
   have hcover : ∀ y : (gluedSpectrum (situationOfPushforward f)).scheme.carrier,
       (gluedSpectrum (situationOfPushforward f)).toBase y ∈ j.opensRange →

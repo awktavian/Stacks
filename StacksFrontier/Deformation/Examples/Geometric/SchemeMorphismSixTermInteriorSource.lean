@@ -178,7 +178,7 @@ theorem comp_deformationAmbientToBase_iff
     (α : P.scheme ⟶ P.scheme) :
     α ≫ deformationAmbientToBase P e = deformationAmbientToBase P e ↔
       α ≫ P.toBase = P.toBase := by
-  change α ≫ P.toBase ≫ baseSpecMap e = P.toBase ≫ baseSpecMap e ↔ _
+  show α ≫ P.toBase ≫ baseSpecMap e = P.toBase ≫ baseSpecMap e ↔ _
   rw [← Category.assoc]
   exact cancel_mono (baseSpecMap e)
 
@@ -213,13 +213,11 @@ def globalLiftsOverBaseAutPairEquivSelfMapsProd :
         { b : Q.scheme ⟶ Q.scheme //
           b ≫ Q.toBase = Q.toBase ∧ Q.specialMap ≫ b = Q.specialMap ∧ IsIso b }) where
   toFun g :=
-    (⟨g.val.1, (comp_deformationAmbientToBase_iff P e g.val.1).mp g.property.2.2.1,
-        g.property.2.2.2.1, g.property.1⟩,
-      ⟨g.val.2, g.property.2.2.2.2.1, g.property.2.2.2.2.2, g.property.2.1⟩)
+    (⟨g.1.1, (comp_deformationAmbientToBase_iff P e g.1.1).mp g.2.2.2.1, g.2.2.2.2.1, g.2.1⟩,
+      ⟨g.1.2, g.2.2.2.2.2.1, g.2.2.2.2.2.2, g.2.2.1⟩)
   invFun p :=
-    ⟨(p.1.val, p.2.val), p.1.property.2.2, p.2.property.2.2,
-      (comp_deformationAmbientToBase_iff P e p.1.val).mpr p.1.property.1, p.1.property.2.1,
-          p.2.property.1, p.2.property.2.1⟩
+    ⟨(p.1.1, p.2.1), p.1.2.2.2, p.2.2.2.2,
+      (comp_deformationAmbientToBase_iff P e p.1.1).mpr p.1.2.1, p.1.2.2.1, p.2.2.1, p.2.2.2.1⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -269,16 +267,16 @@ def localizedTangentPairEquivGlobalLiftsOverBaseAutPair
 theorem localizedTangentPairEquivGlobalLiftsOverBaseAutPair_fst_val
     (e : (firstOrderPushforward QY).base ⟶ (firstOrderPushforward QX).base) [IsIso e]
     (t : localizedAutomorphismFunctorTangent QX × localizedAutomorphismFunctorTangent QY) :
-    (localizedTangentPairEquivGlobalLiftsOverBaseAutPair pX pY hpX hpY QX QY e t).val.1 =
-      (localizedTangentEquivSelfMaps hpX QX t.1).val := rfl
+    (localizedTangentPairEquivGlobalLiftsOverBaseAutPair pX pY hpX hpY QX QY e t).1.1 =
+      (localizedTangentEquivSelfMaps hpX QX t.1).1 := rfl
 
 /-- The target component of the bridge is the self-map of the second tangent vector. -/
 @[simp]
 theorem localizedTangentPairEquivGlobalLiftsOverBaseAutPair_snd_val
     (e : (firstOrderPushforward QY).base ⟶ (firstOrderPushforward QX).base) [IsIso e]
     (t : localizedAutomorphismFunctorTangent QX × localizedAutomorphismFunctorTangent QY) :
-    (localizedTangentPairEquivGlobalLiftsOverBaseAutPair pX pY hpX hpY QX QY e t).val.2 =
-      (localizedTangentEquivSelfMaps hpY QY t.2).val := rfl
+    (localizedTangentPairEquivGlobalLiftsOverBaseAutPair pX pY hpX hpY QX QY e t).1.2 =
+      (localizedTangentEquivSelfMaps hpY QY t.2).1 := rfl
 
 end Bridge
 
@@ -345,8 +343,8 @@ theorem exists_liftDeformationLocalizedTangentPair_eq_iff
     (ℓ₀ : globalLiftsOverBase f (firstOrderPushforward QX) (firstOrderPushforward QY) e)
     (t : localizedAutomorphismFunctorTangent QX × localizedAutomorphismFunctorTangent QY) :
     (∃ x, liftDeformationLocalizedTangentPair f pX pY hf hpX hpY QX QY ℓ₀ x = t) ↔
-      ℓ₀.val ≫ (localizedTangentEquivSelfMaps hpY QY t.2).val =
-        (localizedTangentEquivSelfMaps hpX QX t.1).val ≫ ℓ₀.val := by
+      ℓ₀.1 ≫ (localizedTangentEquivSelfMaps hpY QY t.2).1 =
+        (localizedTangentEquivSelfMaps hpX QX t.1).1 ≫ ℓ₀.1 := by
   rw [exists_liftDeformationLocalizedTangentPair_eq_iff_conj_eq,
     globalLiftsOverBaseAutPairConj_eq_iff f pX pY _ ℓ₀ ℓ₀,
     localizedTangentPairEquivGlobalLiftsOverBaseAutPair_fst_val,

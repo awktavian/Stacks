@@ -26,15 +26,18 @@ classes.
   map induced by a module map `M ⟶ N` to composition with the induced map of coefficients.
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe w u
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 namespace AlgebraicGeometry.Space
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance] HasDerivedCategory.standard
 
@@ -63,11 +66,11 @@ abbrev extCoefficientMap {M N : ModuleCat.{u} A} (g : M ⟶ N) :
       ((ModuleCat.restrictScalarsEquivalenceOfRingEquiv e.symm).functor.map g))
 
 /-- The module of `x`, as an object of the category of modules on `X_T`. -/
-abbrev objectModule : Modules.{u, u} B S hS (D.space x.T).obj (D.space x.T).property := x.F
+abbrev objectModule : Modules.{u, u} B S hS (D.space x.T).1 (D.space x.T).2 := x.F
 
 /-- The coefficient module `ℱ ⊗ p^*M̃`, as an object of the category of modules on `X_T`. -/
 abbrev extCoefficientModule (M : ModuleCat.{u} A) :
-    Modules.{u, u} B S hS (D.space x.T).obj (D.space x.T).property :=
+    Modules.{u, u} B S hS (D.space x.T).1 (D.space x.T).2 :=
   D.extCoefficient x e M
 
 /-- The map of coefficient modules induced by a map of `A`-modules, in the category of modules on
@@ -82,8 +85,7 @@ def extCoefficientIso (M : ModuleCat.{u} A) :
       ((HomologicalComplex.single (SheafOfModules.{u}
         (ringedToposStructureRingSheaf B S hS (D.baseSpace x))) (ComplexShape.up ℤ) 0).obj
           ((representedAffineAssociated B S hS x.T.left).obj (D.baseModule x e M))) ≅
-      (DerivedCategory.singleFunctor
-          (Modules.{u, u} B S hS (D.space x.T).obj (D.space x.T).property) 0).obj
+      (DerivedCategory.singleFunctor (Modules.{u, u} B S hS (D.space x.T).1 (D.space x.T).2) 0).obj
         (D.extCoefficientModule x e M) :=
   DerivedCategory.Q.mapIso (tensorPullbackComplexSingleSingleIso (D.baseProjection x) x.F _)
 
@@ -97,13 +99,13 @@ theorem extCoefficientIso_hom_naturality {M N : ModuleCat.{u} A} (g : M ⟶ N) :
         (D.extCoefficientIso x e N).hom =
       (D.extCoefficientIso x e M).hom ≫
         (DerivedCategory.singleFunctor
-          (Modules.{u, u} B S hS (D.space x.T).obj (D.space x.T).property) 0).map
+          (Modules.{u, u} B S hS (D.space x.T).1 (D.space x.T).2) 0).map
           (D.extCoefficientModuleMap x e g) :=
   (DerivedCategory.Q.map_comp _ _).symm.trans ((congrArg DerivedCategory.Q.map
     (tensorPullbackComplexSingleSingleIso_hom_naturality (D.baseProjection x) x.F _)).trans
       (DerivedCategory.Q.map_comp _ _))
 
-variable [HasExt.{w} (Modules.{u, u} B S hS (D.space x.T).obj (D.space x.T).property)]
+variable [HasExt.{w} (Modules.{u, u} B S hS (D.space x.T).1 (D.space x.T).2)]
 
 /-- **`Ext^n_{X_T}(ℱ, ℱ ⊗ p^*M̃)`, as shifted morphisms and as Ext of modules.** -/
 def extGroupAbelianExtEquiv (M : ModuleCat.{u} A) (n : ℕ) :
@@ -127,17 +129,17 @@ def extGroupAbelianExtEquiv (M : ModuleCat.{u} A) (n : ℕ) :
 theorem extGroupAbelianExtEquiv_hom (M : ModuleCat.{u} A) (n : ℕ) (c : D.extGroup x e M n) :
     (D.extGroupAbelianExtEquiv x e M n c).hom =
       D.extGroupEquiv x e M n c ≫ (D.extCoefficientIso x e M).hom⟦(n : ℤ)⟧' := by
-  change Abelian.Ext.homAddEquiv (Abelian.Ext.homAddEquiv.symm _) = _
+  show Abelian.Ext.homAddEquiv (Abelian.Ext.homAddEquiv.symm _) = _
   exact AddEquiv.apply_symm_apply _ _
 
-omit [HasExt.{w} (Modules.{u, u} B S hS (D.space x.T).obj (D.space x.T).property)] in
+omit [HasExt.{w} (Modules.{u, u} B S hS (D.space x.T).1 (D.space x.T).2)] in
 /-- The map induced by a module map, followed by the coefficient identification. -/
 theorem extGroupEquiv_extGroupMap_comp_extCoefficientIso {M N : ModuleCat.{u} A} (g : M ⟶ N)
     (n : ℤ) (c : D.extGroup x e M n) :
     D.extGroupEquiv x e N n (D.extGroupMap x e g n c) ≫ (D.extCoefficientIso x e N).hom⟦n⟧' =
       D.extGroupEquiv x e M n c ≫ ((D.extCoefficientIso x e M).hom ≫
         (DerivedCategory.singleFunctor
-          (Modules.{u, u} B S hS (D.space x.T).obj (D.space x.T).property) 0).map
+          (Modules.{u, u} B S hS (D.space x.T).1 (D.space x.T).2) 0).map
           (D.extCoefficientModuleMap x e g))⟦n⟧' := by
   rw [extGroupMap_apply, AddEquiv.apply_symm_apply, Category.assoc,
     ← CategoryTheory.Functor.map_comp]

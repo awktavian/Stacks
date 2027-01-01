@@ -118,12 +118,12 @@ private theorem genericPoint_mem_genericPoints (Z : Scheme.{u}) [IsIntegral Z] :
 /-- The map on sections over a pair of affine opens induced by a morphism which is finite
 between them is a finite ring map. -/
 private theorem finite_appLE_of_isFinite_resLE {X' Y' : Scheme.{u}} (g : X' ⟶ Y')
-    (U : X'.affineOpens) (V : Y'.affineOpens) (hUV : U.val ≤ g ⁻¹ᵁ V.val)
-    (h : IsFinite (g.resLE V.val U.val hUV)) : (g.appLE V.val U.val hUV).hom.Finite := by
-  have : IsAffine V.val.toScheme := V.property
-  have : IsFinite (g.resLE V.val U.val hUV) := h
+    (U : X'.affineOpens) (V : Y'.affineOpens) (hUV : U.1 ≤ g ⁻¹ᵁ V.1)
+    (h : IsFinite (g.resLE V.1 U.1 hUV)) : (g.appLE V.1 U.1 hUV).hom.Finite := by
+  have : IsAffine V.1.toScheme := V.2
+  have : IsFinite (g.resLE V.1 U.1 hUV) := h
   exact (RingHom.finite_respectsIso.arrow_mk_iso_iff
-    (arrowResLEAppIso g V.val U.val hUV)).mp (g.resLE V.val U.val hUV).finite_appTop
+    (arrowResLEAppIso g V.1 U.1 hUV)).mp (g.resLE V.1 U.1 hUV).finite_appTop
 
 /-- For a pair of domains `A ⊆ B` with fraction fields `K ⊆ L`, if `L` is algebraic over `K`
 then `B` is algebraic over `A`. -/
@@ -149,7 +149,7 @@ private theorem eq_bot_of_comap_eq_bot_of_isAlgebraic {A B K L : Type*} [CommRin
   refine eq_bot_iff.2 fun b hb => ?_
   rcases eq_or_ne b 0 with rfl | hb0
   · exact Ideal.zero_mem _
-  · exact absurd hq (Ideal.under_ne_bot_of_algebraic_mem hb0 hb
+  · exact absurd hq (Ideal.comap_ne_bot_of_algebraic_mem hb0 hb
       (Algebra.IsAlgebraic.isAlgebraic b))
 
 /-- For a pair of domains `A ⊆ B` with fraction fields `K ⊆ L`, if `B` is a finite-type
@@ -255,23 +255,23 @@ source and target is equivalent to the generic point of the source being the onl
 the generic point of the target. -/
 @[stacks 02NX "conditions (3) and (4)"]
 theorem exists_affineOpens_isFinite_iff_eq_genericPoint :
-    (∃ (U : X.affineOpens) (V : Y.affineOpens) (hUV : U.val ≤ f ⁻¹ᵁ V.val),
-        (U.val : Set X).Nonempty ∧ (V.val : Set Y).Nonempty ∧
-          IsFinite (f.resLE V.val U.val hUV)) ↔
+    (∃ (U : X.affineOpens) (V : Y.affineOpens) (hUV : U.1 ≤ f ⁻¹ᵁ V.1),
+        (U.1 : Set X).Nonempty ∧ (V.1 : Set Y).Nonempty ∧
+          IsFinite (f.resLE V.1 U.1 hUV)) ↔
       (∀ x : X, f x = genericPoint Y → x = genericPoint X) := by
   have hgpY : genericPoint Y ∈ genericPoints Y := genericPoint_mem_genericPoints Y
   constructor
   · rintro ⟨U, V, hUV, hUne, hVne, hfin⟩
-    have hxU : genericPoint X ∈ U.val :=
-      ((genericPoint_spec X).mem_open_set_iff U.val.is_open').mpr (by simpa using hUne)
-    have happ : (f.appLE V.val U.val hUV).hom.Finite :=
+    have hxU : genericPoint X ∈ U.1 :=
+      ((genericPoint_spec X).mem_open_set_iff U.1.2).mpr (by simpa using hUne)
+    have happ : (f.appLE V.1 U.1 hUV).hom.Finite :=
       finite_appLE_of_isFinite_resLE f U V hUV hfin
     have hqf : quasiFiniteAt f (genericPoint X) :=
       (quasiFiniteAt_iff_exists_affineOpens f _).mpr
         ⟨V, U, hxU, hUV, happ.to_finiteType, by
           unfold RingHom.QuasiFiniteAt
-          let : Algebra Γ(Y, V.val) Γ(X, U.val) := (f.appLE V.val U.val hUV).hom.toAlgebra
-          have : Module.Finite Γ(Y, V.val) Γ(X, U.val) := happ
+          let : Algebra Γ(Y, V.1) Γ(X, U.1) := (f.appLE V.1 U.1 hUV).hom.toAlgebra
+          have : Module.Finite Γ(Y, V.1) Γ(X, U.1) := happ
           infer_instance⟩
     have hsub : f ⁻¹' {genericPoint Y} ⊆ genericPoints X :=
       ((quasiFiniteAt_over_genericPoint_tfae f (genericPoint Y) hgpY).out 3 1).mp (by
@@ -297,20 +297,20 @@ above the generic point of the target. -/
 @[stacks 02NX "condition (5)"]
 theorem exists_affineOpen_isFinite_restrict_iff_eq_genericPoint
     (hsep_or_qc : IsSeparated f ∨ QuasiCompact f) :
-    (∃ V : Y.affineOpens, (V.val : Set Y).Nonempty ∧ IsFinite (f ∣_ V.val)) ↔
+    (∃ V : Y.affineOpens, (V.1 : Set Y).Nonempty ∧ IsFinite (f ∣_ V.1)) ↔
       (∀ x : X, f x = genericPoint Y → x = genericPoint X) := by
   constructor
   · rintro ⟨V, hVne, hfin⟩
-    have hgpV : genericPoint Y ∈ V.val :=
-      ((genericPoint_spec Y).mem_open_set_iff V.val.is_open').mpr (by simpa using hVne)
-    have : IsFinite (f ∣_ V.val) := hfin
-    have hf := (f ∣_ V.val).finite_preimage_singleton ⟨genericPoint Y, hgpV⟩
+    have hgpV : genericPoint Y ∈ V.1 :=
+      ((genericPoint_spec Y).mem_open_set_iff V.1.2).mpr (by simpa using hVne)
+    have : IsFinite (f ∣_ V.1) := hfin
+    have hf := (f ∣_ V.1).finite_preimage_singleton ⟨genericPoint Y, hgpV⟩
     refine (eq_genericPoint_iff_finite_fibre f).mpr ?_
-    refine (hf.image fun x : (f ⁻¹ᵁ V.val : Scheme) => x.val).subset ?_
+    refine (hf.image fun x : (f ⁻¹ᵁ V.1 : Scheme) => x.1).subset ?_
     intro x hx
     have hfx : f x = genericPoint Y := by simpa using hx
-    have hxV : x ∈ f ⁻¹ᵁ V.val := by simpa [hfx] using hgpV
-    exact ⟨⟨x, hxV⟩, Subtype.ext ((morphismRestrict_base_coe f V.val ⟨x, hxV⟩).trans hfx), rfl⟩
+    have hxV : x ∈ f ⁻¹ᵁ V.1 := by simpa [hfx] using hgpV
+    exact ⟨⟨x, hxV⟩, Subtype.ext ((morphismRestrict_base_coe f V.1 ⟨x, hxV⟩).trans hfx), rfl⟩
   · intro h
     have hcompX : (irreducibleComponents X).Finite := by
       simp [irreducibleComponents_eq_singleton]
@@ -363,14 +363,14 @@ private theorem finite_and_primeIdealOf_eq_bot_of_isAlgebraic
       Algebra.IsAlgebraic Y.functionField X.functionField) (x : X) :
     letI : Algebra Y.functionField X.functionField := (dominantFunctionFieldMap f).toAlgebra
     Module.Finite Y.functionField X.functionField ∧
-      ∃ (U : X.affineOpens) (hxU : x ∈ U.val),
-        f x = genericPoint Y → (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal = ⊥ := by
+      ∃ (U : X.affineOpens) (hxU : x ∈ U.1),
+        f x = genericPoint Y → (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal = ⊥ := by
   let : Algebra Y.functionField X.functionField := (dominantFunctionFieldMap f).toAlgebra
   let : Algebra.IsAlgebraic Y.functionField X.functionField := halg
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, -⟩ :=
     Y.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f x)) isOpen_univ
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, hUV⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hxV (f ⁻¹ᵁ V).is_open'
+    X.isBasis_affineOpens.exists_subset_of_mem_open hxV (f ⁻¹ᵁ V).2
   have : Nonempty V := ⟨⟨f x, hxV⟩⟩
   have : Nonempty U := ⟨⟨x, hxU⟩⟩
   let : Algebra Γ(Y, V) Γ(X, U) := (f.appLE V U hUV).hom.toAlgebra
@@ -422,10 +422,10 @@ theorem eq_genericPoint_of_trdeg_functionField_eq_zero
   intro x hfx
   obtain ⟨-, U, hxU, hbot⟩ :=
     finite_and_primeIdealOf_eq_bot_of_isAlgebraic f (trdeg_eq_zero_iff.mp h) x
-  have hU := U.property
-  have : Nonempty U.val := ⟨⟨x, hxU⟩⟩
-  have hgU : genericPoint X ∈ U.val :=
-    ((genericPoint_spec X).mem_open_set_iff U.val.is_open').mpr ⟨x, trivial, hxU⟩
+  have hU := U.2
+  have : Nonempty U.1 := ⟨⟨x, hxU⟩⟩
+  have hgU : genericPoint X ∈ U.1 :=
+    ((genericPoint_spec X).mem_open_set_iff U.1.2).mpr ⟨x, trivial, hxU⟩
   have hqbot := hbot hfx
   have hgbot : (hU.primeIdealOf ⟨genericPoint X, hgU⟩).asIdeal = ⊥ :=
     primeIdealOf_eq_bot_of_eq_genericPoint X hU (genericPoint X) hgU rfl
@@ -446,8 +446,8 @@ theorem tfae_trdeg_functionField_eq_zero :
     List.TFAE
       [Algebra.trdeg Y.functionField X.functionField = 0,
         Module.Finite Y.functionField X.functionField,
-        ∃ (U : X.affineOpens) (V : Y.affineOpens) (hUV : U.val ≤ f ⁻¹ᵁ V.val),
-          (U.val : Set X).Nonempty ∧ (V.val : Set Y).Nonempty ∧ IsFinite (f.resLE V.val U.val hUV),
+        ∃ (U : X.affineOpens) (V : Y.affineOpens) (hUV : U.1 ≤ f ⁻¹ᵁ V.1),
+          (U.1 : Set X).Nonempty ∧ (V.1 : Set Y).Nonempty ∧ IsFinite (f.resLE V.1 U.1 hUV),
         ∀ x : X, f x = genericPoint Y → x = genericPoint X] := by
   let : Algebra Y.functionField X.functionField := (dominantFunctionFieldMap f).toAlgebra
   tfae_have 1 ↔ 2 := trdeg_functionField_eq_zero_iff_finite f

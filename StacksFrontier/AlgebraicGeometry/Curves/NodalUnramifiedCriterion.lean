@@ -65,9 +65,9 @@ was unavailable, and that record is out of date for an algebraically closed base
 
 Separability of the residue field extension is not taken from the first result: its separability
 clause is stated over `κ(f x)`, the spelling of Tag 02G8, while the second result asks for
-`Algebra.IsTranscendentalSeparable k (κ(x))` for the `k`-algebra structure coming from the germ of
-the structure morphism.  Over an algebraically closed — hence perfect — field every extension is
-separable in that sense, by `Algebra.isTranscendentalSeparable_of_perfectField`, so the clause is
+`Algebra.IsSeparableExtension k (κ(x))` for the `k`-algebra structure coming from the germ of the
+structure morphism.  Over an algebraically closed — hence perfect — field every extension is
+separable in that sense, by `Algebra.isSeparableExtension_of_perfectField`, so the clause is
 free.
 
 ### The smooth points, and why the non-smooth ones are closed
@@ -164,7 +164,7 @@ theorem hasAtWorstNodalSingularities_of_isLocalCompleteIntersectionOverField_of_
     let : Algebra k (X.residueField x) :=
       ((X.residue x).hom.comp (algebraMap k (X.presheaf.stalk x))).toAlgebra
     exact Or.inr (isNode_of_depth_eq_one_and_stalk_fittingIdeal_eq_maximalIdeal_of_isAlgClosed
-      k X x hx (Algebra.isTranscendentalSeparable_of_perfectField k (X.residueField x)) hdepth hfit)
+      k X x hx (Algebra.isSeparableExtension_of_perfectField k (X.residueField x)) hdepth hfit)
 
 /-! ### The smooth points of the implication (1) ⟹ (2) -/
 
@@ -225,7 +225,7 @@ theorem isClosed_singleton_of_notMem_genericPoints {X : Scheme.{u}}
     refine ⟨hxC, fun h => hx ?_⟩
     have heq : closure ({x} : Set X) = C :=
       congrArg (fun A : IrreducibleCloseds X => (A : Set X)) (le_antisymm hxC h)
-    change closure ({x} : Set X) ∈ irreducibleComponents X
+    show closure ({x} : Set X) ∈ irreducibleComponents X
     rw [heq]
     exact hC
   let p : LTSeries (IrreducibleCloseds X) :=

@@ -207,14 +207,14 @@ instance isEquivalence_quotientStackModelArrowComparison :
 theorem quotientStackModelArrowComparison_obj_x
     (z : (fibredCategory B S hS G.arrows.obj).val.obj) :
     ((quotientStackModelArrowComparison G 𝒳 e).obj z).x =
-      (associatedMap B S hS G.source.hom).val.hom.obj z :=
+      (associatedMap B S hS G.source.hom).1.hom.obj z :=
   rfl
 
 /-- **The target component of the comparison** is the target map. -/
 theorem quotientStackModelArrowComparison_obj_y
     (z : (fibredCategory B S hS G.arrows.obj).val.obj) :
     ((quotientStackModelArrowComparison G 𝒳 e).obj z).y =
-      (associatedMap B S hS G.target.hom).val.hom.obj z :=
+      (associatedMap B S hS G.target.hom).1.hom.obj z :=
   rfl
 
 /-- **The atlas of a model of the quotient stack is locally essentially surjective.** -/
@@ -224,20 +224,20 @@ theorem localEssSurj_quotientStackModelProjection (U : BigFppfOver B S hS)
       ∀ ⦃V : BigFppfOver B S hS⦄ ⦃k : V ⟶ U⦄, R.arrows k →
         ∃ z : (fibredCategory B S hS G.objects.obj).val.obj,
           ∃ φ : (CatFiberedInGroupoids.homFunctor
-              (quotientStackModelProjection.{u, w} B S hS A G 𝒳 e).hom).obj z ⟶ q.val,
+              (quotientStackModelProjection.{u, w} B S hS A G 𝒳 e).hom).obj z ⟶ q.1,
             𝒳.val.val.p.IsHomLift k φ := by
-  have hy : (quotientStack G).p.obj (e.inv.functor.obj q.val) = U :=
-    (Functor.congr_obj e.inv.w q.val).trans q.property
-  obtain ⟨R, hR, h⟩ := localEssSurj_quotientStackProjectionHom G U ⟨e.inv.functor.obj q.val, hy⟩
+  have hy : (quotientStack G).p.obj (e.inv.functor.obj q.1) = U :=
+    (Functor.congr_obj e.inv.w q.1).trans q.2
+  obtain ⟨R, hR, h⟩ := localEssSurj_quotientStackProjectionHom G U ⟨e.inv.functor.obj q.1, hy⟩
   refine ⟨R, hR, fun V k hk => ?_⟩
   obtain ⟨z, φ, hφ⟩ := h hk
-  refine ⟨ULiftHom.objDown.{u + 1, u + 1} z, e.hom.functor.map φ ≫ e.counitIso.hom.app q.val, ?_⟩
+  refine ⟨ULiftHom.objDown.{u + 1, u + 1} z, e.hom.functor.map φ ≫ e.counitIso.hom.app q.1, ?_⟩
   have h1 : 𝒳.val.val.p.IsHomLift k (e.hom.functor.map φ) :=
     Functor.isHomLift_map_of_comp_eq e.hom.w k φ
-  have h2 : 𝒳.val.val.p.IsHomLift (𝟙 (𝒳.val.val.p.obj q.val)) (e.counitIso.hom.app q.val) :=
-    e.isHomLift_counitIso_hom_app q.val
-  exact IsHomLift.comp_lift_id_right' 𝒳.val.val.p k (e.hom.functor.map φ) (𝒳.val.val.p.obj q.val)
-    (e.counitIso.hom.app q.val)
+  have h2 : 𝒳.val.val.p.IsHomLift (𝟙 (𝒳.val.val.p.obj q.1)) (e.counitIso.hom.app q.1) :=
+    e.isHomLift_counitIso_hom_app q.1
+  exact IsHomLift.comp_lift_id_right' 𝒳.val.val.p k (e.hom.functor.map φ) (𝒳.val.val.p.obj q.1)
+    (e.counitIso.hom.app q.1)
 
 /-- The comparison functor is an equivalence over the site, in the sense of Stacks 003Z (2). -/
 theorem nonempty_isEquivalenceOver_quotientStackModelArrowComparison :
@@ -311,7 +311,7 @@ private theorem representingMap_eq_of_obj_eq
         (quotientStackModelProjection.{u, w} B S hS A G 𝒳 e).hom.hom ⟶
       fibredCategory B S hS G.objects.obj)
     (hm : ∀ z, m.hom.obj ((quotientStackModelArrowComparison G 𝒳 e).obj z) =
-      (associatedMap B S hS f).val.hom.obj z) :
+      (associatedMap B S hS f).1.hom.obj z) :
     representingMap B S hS _ _ G.arrows.obj G.objects.obj
       (quotientStackModelArrowEquivalenceOver G 𝒳 e)
       (StacksRepresentableCFG.EquivalenceOver.refl _) m = f := by
@@ -470,17 +470,6 @@ section Diagonal
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   (G : GroupoidInAlgebraicSpaces B S hS (Space.terminalSpace B S hS))
   (𝒳 : AlgebraicStacks.{u, w} B S hS)
-
-/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
-times out under Lean v4.35.0. -/
-local instance (priority := high) hasPullbacks_presheaf_QuotientStackDiagonal :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-local instance (priority := high) hasPullback_presheaf_QuotientStackDiagonal
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
 
 /-- **Stacks 04M9 and Stacks 04XD at the diagonal of `[U/R]`.** Let `(U, R, s, t, c)` be a
 groupoid in algebraic spaces over `S` and let `𝒳` be an algebraic stack equivalent over the site

@@ -53,12 +53,6 @@ member `F ↦ H^0(Lπ_!(F[0]))` of the δ-functor of Stacks 08PJ with the ordina
 * [Stacks Project, Tag 06XS](https://stacks.math.columbia.edu/tag/06XS)
 -/
 
-attribute [local instance]
-  Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyBaseTopology
-attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyTopology
-attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.isCocontinuous
-attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.isContinuous
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits DerivedCategory

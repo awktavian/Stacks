@@ -64,7 +64,7 @@ contained in `Z(s)`. Then `s` generates `ℒ_ξ` at the generic point `ξ` of `Z
 theorem PrimeDivisor.sectionGenerates_of_not_le_vanishingLocus
     (Z : PrimeDivisor D.site D.base D.base_mem X)
     (hZ : ¬ (Z.toIntegralClosedSubspace D.site D.base D.base_mem).subspace ≤
-      (vanishingLocus D sX hX L s).val) :
+      (vanishingLocus D sX hX L s).1) :
     Z.SectionGenerates D sX hX hint L
       (Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry _ _ _ hL)
       (globalSectionMeromorphic D.site D.base D.base_mem hX.1 L s) := by
@@ -72,7 +72,7 @@ theorem PrimeDivisor.sectionGenerates_of_not_le_vanishingLocus
   have hN := hasEtaleLocalProperty_isLocallyNoetherian_of_isGood D sX hX
   set a := Z.globalSectionGerm D.site D.base D.base_mem hX.1 hint.2.1 L hLm s with ha
   have hideal : Ideal.map
-      ((Z.genericChart D.site D.base D.base_mem hX.1 hint.2.1).scheme.left.obj.presheaf.germ ⊤
+      ((Z.genericChart D.site D.base D.base_mem hX.1 hint.2.1).scheme.left.1.presheaf.germ ⊤
         (Z.genericChart D.site D.base D.base_mem hX.1 hint.2.1).point trivial).hom
       (definingIdealAt D.site D.base D.base_mem ⟨X, hX.1⟩ (vanishingLocus D sX hX L s)
         (op (Z.genericEtaleChart D.site D.base D.base_mem hX.1 hint.2.1))) =
@@ -100,7 +100,7 @@ include hL in
 closed subspace `V ⊆ X` is not contained in `Z(s)`, then `s|_V ≠ 0`. -/
 theorem modulePullbackSections_ne_zero_of_not_le
     (V : IntegralClosedSubspace D.site D.base D.base_mem X)
-    (hV : ¬ V.subspace ≤ (vanishingLocus D sX hX L s).val) :
+    (hV : ¬ V.subspace ≤ (vanishingLocus D sX hX L s).1) :
     modulePullbackSections D.site D.base D.base_mem
       (closedSubspaceHom D.site D.base D.base_mem hX.1 V.subspace V.isClosedSubspace) L s ≠ 0 := by
   intro h0
@@ -114,11 +114,11 @@ variable {n : ℤ} (hn : deltaDimensionClosed D sX hX Set.univ isClosed_univ = (
 /-- A section `σ` equal to `s` unless `Z(s)` is all of `X` generates `ℒ` off `Z(s)`. -/
 private theorem sectionGenerates_of_not_le_vanishingLocus_of_eq
     (σ : MeromorphicSection.{u, u} D.site D.base D.base_mem X hX.1 L)
-    (hσs : ¬ (⊤ : Subfunctor X) ≤ (vanishingLocus D sX hX L s).val →
+    (hσs : ¬ (⊤ : Subfunctor X) ≤ (vanishingLocus D sX hX L s).1 →
       σ = globalSectionMeromorphic D.site D.base D.base_mem hX.1 L s)
     (Z : PrimeDivisor D.site D.base D.base_mem X)
     (hZ : ¬ (Z.toIntegralClosedSubspace D.site D.base D.base_mem).subspace ≤
-      (vanishingLocus D sX hX L s).val) :
+      (vanishingLocus D sX hX L s).1) :
     Z.SectionGenerates D sX hX hint L
       (Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry _ _ _ hL) σ := by
   rw [hσs fun htop => hZ (le_top.trans htop)]
@@ -131,20 +131,20 @@ coefficient in `div_ℒ(σ)` lies in `Z(s)`. -/
 theorem le_vanishingLocus_of_canonicalDivisorCycle_ne_zero
     (σ : MeromorphicSection.{u, u} D.site D.base D.base_mem X hX.1 L)
     (hσ : IsRegularMeromorphicSection.{u, u} D.site D.base D.base_mem X hX.1 L σ)
-    (hσs : ¬ (⊤ : Subfunctor X) ≤ (vanishingLocus D sX hX L s).val →
+    (hσs : ¬ (⊤ : Subfunctor X) ≤ (vanishingLocus D sX hX L s).1 →
       σ = globalSectionMeromorphic D.site D.base D.base_mem hX.1 L s)
     (V : IntegralClosedSubspace D.site D.base D.base_mem X)
     (hV : (canonicalDivisorCycle D sX hX hint L
-      (Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry _ _ _ hL) σ hσ hn).val V ≠ 0) :
-    V.subspace ≤ (vanishingLocus D sX hX L s).val := by
+      (Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry _ _ _ hL) σ hσ hn).1 V ≠ 0) :
+    V.subspace ≤ (vanishingLocus D sX hX L s).1 := by
   classical
   by_contra hVE
   refine hV (canonicalDivisorCycle_apply_eq_zero_of_notMem D sX hX hint L _ σ hσ hn
     (Subtype.val : {P : PrimeDivisor D.site D.base D.base_mem X //
       ¬ P.SectionGenerates D sX hX hint L
         (Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry _ _ _ hL) σ} → _)
-    (fun P hP => of_not_not fun h => hP ⟨P, h⟩ rfl) V fun i hi => i.property ?_)
-  exact sectionGenerates_of_not_le_vanishingLocus_of_eq D sX hX hint L hL s σ hσs i.val
+    (fun P hP => of_not_not fun h => hP ⟨P, h⟩ rfl) V fun i hi => i.2 ?_)
+  exact sectionGenerates_of_not_le_vanishingLocus_of_eq D sX hX hint L hL s σ hσs i.1
     (by rw [hi]; exact hVE)
 
 end GlobalSection
@@ -163,12 +163,12 @@ be a prime divisor of the integral space `X` (of δ-dimension `k + 2`) and `w ·
 `ℳ_ξ` at its generic point which is `t` itself when `P ⊄ Z(t)`. Then the pushforward of the Gysin
 component cycle of `(ℳ, t)` at `P` and the pushforward of `div_{ℳ|_P}((w t_ξ)|_P)` differ by a sum
 of canonical principal divisors within `|P|` if `P ⊆ Z(t)`, and agree if `P ⊄ Z(t)`. -/
-theorem isCanonicallyRatEquivToZeroWithin_gysinComponentCycle_sub_restrictedGeneratorDivisor
+theorem isCanonicallyRationallyEquivalentToZeroWithin_gysinComponentCycle_sub_restrictedGeneratorDivisor
     (P : PrimeDivisor D.site D.base D.base_mem X)
     (w : (↥(P.genericHenselianLocalRing D.site D.base D.base_mem hX.1
       (isDecentSpace_of_isGood D sX hX)))ˣ)
     (hw : ¬ (P.toIntegralClosedSubspace D.site D.base D.base_mem).subspace ≤
-        (vanishingLocus D sX hX M t).val →
+        (vanishingLocus D sX hX M t).1 →
       P.canonicalGenericRatio D.site D.base D.base_mem hX.1 (isDecentSpace_of_isGood D sX hX) M
           (Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry _ _ _ hM) hint
           (hasEtaleLocalProperty_isLocallyNoetherian_of_isGood D sX hX)
@@ -189,7 +189,7 @@ theorem isCanonicallyRatEquivToZeroWithin_gysinComponentCycle_sub_restrictedGene
           (P.restrictedGeneratorDivisor D sX hX hint M
             (Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry _ _ _ hM) hn w))
       (if (P.toIntegralClosedSubspace D.site D.base D.base_mem).subspace ≤
-          (vanishingLocus D sX hX M t).val then
+          (vanishingLocus D sX hX M t).1 then
         subspacePointSet D.site D.base D.base_mem X
           (P.toIntegralClosedSubspace D.site D.base D.base_mem).subspace else ∅) := by
   set E := vanishingLocus D sX hX M t with hEdef
@@ -201,8 +201,8 @@ theorem isCanonicallyRatEquivToZeroWithin_gysinComponentCycle_sub_restrictedGene
     (deltaDimension_toIntegralClosedSubspace D sX hX hint (deltaDimensionFunction D sX hX)
       (deltaDimensionFunction_apply D sX hX) hn P).trans (add_sub_cancel_right _ _)
   have hk' := deltaDimensionClosed_univ_toIntegralClosedSubspace D sX hX hint hn P
-  by_cases hPE : V.subspace ≤ E.val
-  · rw [ite_eq_left hPE, gysinComponentCycle_of_le D sX E hE k _ hP hPE,
+  by_cases hPE : V.subspace ≤ E.1
+  · rw [if_pos hPE, gysinComponentCycle_of_le D sX E hE k _ hP hPE,
       closedSubspaceCyclePushforward_containedPushforward D sX hX E k hE hPE, ← map_sub,
       ← one_smul ℤ (_ - _)]
     exact isCycleFamilySumWithin_integralClosedSubspacePushforward D sX hX
@@ -219,7 +219,7 @@ theorem isCanonicallyRatEquivToZeroWithin_gysinComponentCycle_sub_restrictedGene
           (isDecentSpace_of_isGood D sX hX)
           (hasEtaleLocalProperty_isLocallyNoetherian_of_isGood D sX hX) M hMm w) hk' 1).elim
         fun g hg => ⟨hk', g, hg⟩)
-  · rw [ite_eq_right hPE]
+  · rw [if_neg hPE]
     suffices hEq : closedSubspaceCyclePushforward D sX hX E k
           (gysinComponentCycle D sX E hE k (sectionGysinRule D sX hX M t k hM) V) =
         integralClosedSubspacePushforward D sX hX V k
@@ -233,8 +233,8 @@ theorem isCanonicallyRatEquivToZeroWithin_gysinComponentCycle_sub_restrictedGene
     have hZ : vanishingLocus D (V.subspace.ι ≫ sX) hVg (P.restrictModule D.site D.base D.base_mem
         hX.1 M) (modulePullbackSections D.site D.base D.base_mem
           (P.inclusion D.site D.base D.base_mem hX.1) M t) =
-        ⟨E.val.preimage V.subspace.ι, isClosedSubspace_preimage D.site D.base D.base_mem
-          V.subspace.ι E.val hX.1 V.isClosedSubspace.1 E.property⟩ :=
+        ⟨E.1.preimage V.subspace.ι, isClosedSubspace_preimage D.site D.base D.base_mem
+          V.subspace.ι E.1 hX.1 V.isClosedSubspace.1 E.2⟩ :=
       zeroScheme_modulePullbackSections D.site D.base D.base_mem ⟨X, hX.1⟩
         ⟨V.subspace.toFunctor, V.isClosedSubspace.1⟩ M hM t
         (P.inclusion D.site D.base D.base_mem hX.1)
@@ -246,10 +246,10 @@ theorem isCanonicallyRatEquivToZeroWithin_gysinComponentCycle_sub_restrictedGene
     have hd' : deltaDimensionSubspace D (V.subspace.ι ≫ sX) hVg
         (vanishingLocus D (V.subspace.ι ≫ sX) hVg (P.restrictModule D.site D.base D.base_mem hX.1 M)
           (modulePullbackSections D.site D.base D.base_mem
-            (P.inclusion D.site D.base D.base_mem hX.1) M t)).val
+            (P.inclusion D.site D.base D.base_mem hX.1) M t)).1
         (vanishingLocus D (V.subspace.ι ≫ sX) hVg (P.restrictModule D.site D.base D.base_mem hX.1 M)
           (modulePullbackSections D.site D.base D.base_mem
-            (P.inclusion D.site D.base D.base_mem hX.1) M t)).property ≤ (k : EInt) := by
+            (P.inclusion D.site D.base D.base_mem hX.1) M t)).2 ≤ (k : EInt) := by
       rwa [hZ]
     have hcongr := closedSubspaceCycle_congr D (V.subspace.ι ≫ sX) hVg (congrArg Subtype.val hZ)
       _ _ k hd' hd
@@ -262,7 +262,7 @@ theorem isCanonicallyRatEquivToZeroWithin_gysinComponentCycle_sub_restrictedGene
       rintro τ _ rfl _ _
       rfl
     rw [gysinComponentCycle_of_not_le D sX E hE k _ hP hPE]
-    change closedSubspaceCyclePushforward D sX hX E k
+    show closedSubspaceCyclePushforward D sX hX E k
       (gysinIntersectionCycle D sX hX E hE k V hP hPE) = _
     rw [← integralClosedSubspacePushforward_closedSubspaceCycle_preimage_eq_gysinIntersectionCycle
       D sX hX E hE V hVg k hP hPE, ← hcongr]
@@ -285,7 +285,7 @@ private theorem isCanonicallyRationallyEquivalentToZeroWithin_zsmul_gysinCompone
     (w : (↥(P.genericHenselianLocalRing D.site D.base D.base_mem hX.1
       (isDecentSpace_of_isGood D sX hX)))ˣ)
     (hw : ¬ (P.toIntegralClosedSubspace D.site D.base D.base_mem).subspace ≤
-        (vanishingLocus D sX hX M t).val →
+        (vanishingLocus D sX hX M t).1 →
       P.canonicalGenericRatio D.site D.base D.base_mem hX.1 (isDecentSpace_of_isGood D sX hX) M
           (Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry _ _ _ hM) hint
           (hasEtaleLocalProperty_isLocallyNoetherian_of_isGood D sX hX)
@@ -300,7 +300,7 @@ private theorem isCanonicallyRationallyEquivalentToZeroWithin_zsmul_gysinCompone
     (hc : c ≠ 0 → (P.toIntegralClosedSubspace D.site D.base D.base_mem).subspace ≤ F)
     (S : Set (points D.site D.base D.base_mem X))
     (hS : (P.toIntegralClosedSubspace D.site D.base D.base_mem).subspace ≤
-        (vanishingLocus D sX hX M t).val →
+        (vanishingLocus D sX hX M t).1 →
       (P.toIntegralClosedSubspace D.site D.base D.base_mem).subspace ≤ F →
       subspacePointSet D.site D.base D.base_mem X
         (P.toIntegralClosedSubspace D.site D.base D.base_mem).subspace ⊆ S) :
@@ -317,7 +317,7 @@ private theorem isCanonicallyRationallyEquivalentToZeroWithin_zsmul_gysinCompone
   · rw [h0, zero_smul]
     exact isCycleFamilySumWithin_zero D sX hX k _
   have h :=
-    isCanonicallyRatEquivToZeroWithin_gysinComponentCycle_sub_restrictedGeneratorDivisor
+    isCanonicallyRationallyEquivalentToZeroWithin_gysinComponentCycle_sub_restrictedGeneratorDivisor
       D sX hX hint M hM t hn P w hw
   refine (h.zsmul neg_mem_canonicalPrincipalDivisors _).mono ?_
   split_ifs with hPE
@@ -341,18 +341,18 @@ theorem isCanonicallyRationallyEquivalentToZeroWithin_sub_cycleFamilySum {a k : 
     (hΦ : IsCycleMapOfKernel D sX sX id Φ K) (β : CycleGroup D sX a) {I : Type w}
     (V : I → IntegralClosedSubspace D.site D.base D.base_mem X) (hVinj : Function.Injective V)
     (hVfin : LocallyFinite fun i => subspacePointSet D.site D.base D.base_mem X (V i).subspace)
-    (hβ : ∀ Z, β.val Z ≠ 0 → ∃ i, V i = Z) (d : ∀ i, CycleGroup D ((V i).subspace.ι ≫ sX) k)
+    (hβ : ∀ Z, β.1 Z ≠ 0 → ∃ i, V i = Z) (d : ∀ i, CycleGroup D ((V i).subspace.ι ≫ sX) k)
     (S : I → Set (points D.site D.base D.base_mem X))
     (hS : ∀ i, S i ⊆ subspacePointSet D.site D.base D.base_mem X (V i).subspace)
     (h : ∀ i, IsCanonicallyRationallyEquivalentToZeroWithin.{u, v} D sX hX k
-      (β.val (V i) • (K (V i) - integralClosedSubspacePushforward D sX hX (V i) k (d i))) (S i)) :
+      (β.1 (V i) • (K (V i) - integralClosedSubspacePushforward D sX hX (V i) k (d i))) (S i)) :
     IsCanonicallyRationallyEquivalentToZeroWithin.{u, max w v} D sX hX k
-      (Φ β - cycleFamilySum D sX hX V hVfin k fun i => β.val (V i) • d i) (⋃ i, S i) := by
+      (Φ β - cycleFamilySum D sX hX V hVfin k fun i => β.1 (V i) • d i) (⋃ i, S i) := by
   refine isCycleFamilySumWithin_finsum D sX hX k S (hVfin.subset hS) _ h
     fun Z => ?_
-  change (Φ β).val Z - (cycleFamilySum D sX hX V hVfin k fun i => β.val (V i) • d i).val Z = _
+  show (Φ β).1 Z - (cycleFamilySum D sX hX V hVfin k fun i => β.1 (V i) • d i).1 Z = _
   rw [hΦ.apply, cycleFamilySum_apply,
-    finsum_eq_finsum_comp_of_support_subset_range hVinj (g := fun Z' => β.val Z' * (K Z').val Z)
+    finsum_eq_finsum_comp_of_support_subset_range hVinj (g := fun Z' => β.1 Z' * (K Z').1 Z)
       (fun Z' hZ' => hβ Z' (left_ne_zero_of_mul hZ')),
     ← finsum_sub_distrib ((hΦ.finite_support β Z).preimage hVinj.injOn)
       (finite_support_cycleFamilyCoeff D sX hX V hVfin k _ Z)]
@@ -383,11 +383,11 @@ is a sum of canonical principal divisors on integral closed subspaces of `|E| �
 theorem isCanonicallyRationallyEquivalentToZeroWithin_gysinCycleMap_canonicalDivisorCycleAt_sub
     (σ : MeromorphicSection.{u, u} D.site D.base D.base_mem X hX.1 L)
     (hσ : IsRegularMeromorphicSection.{u, u} D.site D.base D.base_mem X hX.1 L σ)
-    (hσs : ¬ (⊤ : Subfunctor X) ≤ (vanishingLocus D sX hX L s).val →
+    (hσs : ¬ (⊤ : Subfunctor X) ≤ (vanishingLocus D sX hX L s).1 →
       σ = globalSectionMeromorphic D.site D.base D.base_mem hX.1 L s)
     (σ' : MeromorphicSection.{u, u} D.site D.base D.base_mem X hX.1 L')
     (hσ' : IsRegularMeromorphicSection.{u, u} D.site D.base D.base_mem X hX.1 L' σ')
-    (hσs' : ¬ (⊤ : Subfunctor X) ≤ (vanishingLocus D sX hX L' s').val →
+    (hσs' : ¬ (⊤ : Subfunctor X) ≤ (vanishingLocus D sX hX L' s').1 →
       σ' = globalSectionMeromorphic D.site D.base D.base_mem hX.1 L' s') :
     IsCanonicallyRationallyEquivalentToZeroWithin.{u, max (u + 1) v} D sX hX k
       (closedSubspaceCyclePushforward D sX hX (vanishingLocus D sX hX L' s') k
@@ -400,8 +400,8 @@ theorem isCanonicallyRationallyEquivalentToZeroWithin_gysinCycleMap_canonicalDiv
             (sectionGysinRule D sX hX L s k hL)
             (canonicalDivisorCycleAt D sX hX hint L'
               (Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry _ _ _ hL') σ' hσ' hn)))
-      (subspacePointSet D.site D.base D.base_mem X (vanishingLocus D sX hX L s).val ∩
-        subspacePointSet D.site D.base D.base_mem X (vanishingLocus D sX hX L' s').val) := by
+      (subspacePointSet D.site D.base D.base_mem X (vanishingLocus D sX hX L s).1 ∩
+        subspacePointSet D.site D.base D.base_mem X (vanishingLocus D sX hX L' s').1) := by
   classical
   have hLm : IsInvertibleModule (B := D.site) ⟨X, hX.1⟩ L :=
     Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry _ _ _ hL
@@ -437,7 +437,7 @@ theorem isCanonicallyRationallyEquivalentToZeroWithin_gysinCycleMap_canonicalDiv
         algebraMap _ _ ((v i : ↥((Zf i).genericHenselianLocalRing D.site D.base D.base_mem hX.1
           (isDecentSpace_of_isGood D sX hX)))) := by
     intro i h
-    simp only [v, dite_eq_left h, IsUnit.unit_spec]
+    simp only [v, dif_pos h, IsUnit.unit_spec]
     exact h.choose_spec.2
   have hw : ∀ i, (Zf i).SectionGenerates D sX hX hint L' hL'm σ' →
       (Zf i).canonicalGenericRatio D.site D.base D.base_mem hX.1 (isDecentSpace_of_isGood D sX hX)
@@ -445,7 +445,7 @@ theorem isCanonicallyRationallyEquivalentToZeroWithin_gysinCycleMap_canonicalDiv
         algebraMap _ _ ((w i : ↥((Zf i).genericHenselianLocalRing D.site D.base D.base_mem hX.1
           (isDecentSpace_of_isGood D sX hX)))) := by
     intro i h
-    simp only [w, dite_eq_left h, IsUnit.unit_spec]
+    simp only [w, dif_pos h, IsUnit.unit_spec]
     exact h.choose_spec.2
   have hratio1 : ∀ (P : PrimeDivisor D.site D.base D.base_mem X)
       (M : Modules.{u, u} D.site D.base D.base_mem X hX.1)
@@ -474,7 +474,7 @@ theorem isCanonicallyRationallyEquivalentToZeroWithin_gysinCycleMap_canonicalDiv
       (hτ : IsRegularMeromorphicSection.{u, u} D.site D.base D.base_mem X hX.1 M τ)
       (u₀ : (↥((Zf i).genericHenselianLocalRing D.site D.base D.base_mem hX.1
         (isDecentSpace_of_isGood D sX hX)))ˣ),
-      (canonicalDivisorCycleAt D sX hX hint M hMm τ hτ hn).val (Zf' i) =
+      (canonicalDivisorCycleAt D sX hX hint M hMm τ hτ hn).1 (Zf' i) =
       have := fun W : PrimeDivisor D.site D.base D.base_mem X =>
         W.isNoetherianRing_genericHenselianLocalRing_of_isGood D sX hX hint
       have := (Zf i).krullDimLE_genericHenselianLocalRing D.site D.base D.base_mem hX.1
@@ -486,25 +486,25 @@ theorem isCanonicallyRationallyEquivalentToZeroWithin_gysinCycleMap_canonicalDiv
     intro i M hMm τ hτ u₀
     obtain ⟨hfu, hα⟩ := orderOfVanishingSection_canonical_eq_ord D sX hX hint M hMm τ hτ (Zf i)
       _ u₀.isUnit _ ((Zf i).sectionRatio_mul D sX hX hint M hMm τ hτ u₀)
-    change (canonicalDivisorCycle D sX hX hint M hMm τ hτ hn).val
+    show (canonicalDivisorCycle D sX hX hint M hMm τ hτ hn).1
       ((Zf i).toIntegralClosedSubspace D.site D.base D.base_mem) = _
     rw [canonicalDivisorCycle_apply_primeDivisor, hα]
-  have hgenE : ∀ i, ¬ (Zf' i).subspace ≤ E.val →
+  have hgenE : ∀ i, ¬ (Zf' i).subspace ≤ E.1 →
       (Zf i).SectionGenerates D sX hX hint L hLm σ :=
     fun i => sectionGenerates_of_not_le_vanishingLocus_of_eq D sX hX hint L hL s σ hσs (Zf i)
-  have hgenE' : ∀ i, ¬ (Zf' i).subspace ≤ E'.val →
+  have hgenE' : ∀ i, ¬ (Zf' i).subspace ≤ E'.1 →
       (Zf i).SectionGenerates D sX hX hint L' hL'm σ' :=
     fun i => sectionGenerates_of_not_le_vanishingLocus_of_eq D sX hX hint L' hL' s' σ' hσs'
       (Zf i)
-  have hcoefE : ∀ i, (canonicalDivisorCycleAt D sX hX hint L hLm σ hσ hn).val (Zf' i) ≠ 0 →
-      (Zf' i).subspace ≤ E.val :=
+  have hcoefE : ∀ i, (canonicalDivisorCycleAt D sX hX hint L hLm σ hσ hn).1 (Zf' i) ≠ 0 →
+      (Zf' i).subspace ≤ E.1 :=
     fun i => le_vanishingLocus_of_canonicalDivisorCycle_ne_zero D sX hX hint L hL s hn σ hσ hσs
       (Zf' i)
-  have hcoefE' : ∀ i, (canonicalDivisorCycleAt D sX hX hint L' hL'm σ' hσ' hn).val (Zf' i) ≠ 0 →
-      (Zf' i).subspace ≤ E'.val :=
+  have hcoefE' : ∀ i, (canonicalDivisorCycleAt D sX hX hint L' hL'm σ' hσ' hn).1 (Zf' i) ≠ 0 →
+      (Zf' i).subspace ≤ E'.1 :=
     fun i => le_vanishingLocus_of_canonicalDivisorCycle_ne_zero D sX hX hint L' hL' s' hn σ' hσ'
       hσs' (Zf' i)
-  have hwE' : ∀ i, ¬ (Zf' i).subspace ≤ E'.val →
+  have hwE' : ∀ i, ¬ (Zf' i).subspace ≤ E'.1 →
       (Zf i).canonicalGenericRatio D.site D.base D.base_mem hX.1 (isDecentSpace_of_isGood D sX hX)
           L' hL'm hint hN (globalSectionMeromorphic D.site D.base D.base_mem hX.1 L' s') =
         algebraMap _ _ ((w i : ↥((Zf i).genericHenselianLocalRing D.site D.base D.base_mem hX.1
@@ -512,7 +512,7 @@ theorem isCanonicallyRationallyEquivalentToZeroWithin_gysinCycleMap_canonicalDiv
     intro i hPE
     have h := hw i (hgenE' i hPE)
     rwa [hσs' fun htop => hPE (le_top.trans htop)] at h
-  have hvE : ∀ i, ¬ (Zf' i).subspace ≤ E.val →
+  have hvE : ∀ i, ¬ (Zf' i).subspace ≤ E.1 →
       (Zf i).canonicalGenericRatio D.site D.base D.base_mem hX.1 (isDecentSpace_of_isGood D sX hX)
           L hLm hint hN (globalSectionMeromorphic D.site D.base D.base_mem hX.1 L s) =
         algebraMap _ _ ((v i : ↥((Zf i).genericHenselianLocalRing D.site D.base D.base_mem hX.1
@@ -521,27 +521,27 @@ theorem isCanonicallyRationallyEquivalentToZeroWithin_gysinCycleMap_canonicalDiv
     have h := hv i (hgenE i hPE)
     rwa [hσs fun htop => hPE (le_top.trans htop)] at h
   let S : I → Set (points D.site D.base D.base_mem X) := fun i =>
-    subspacePointSet D.site D.base D.base_mem X E.val ∩
-      subspacePointSet D.site D.base D.base_mem X E'.val ∩
+    subspacePointSet D.site D.base D.base_mem X E.1 ∩
+      subspacePointSet D.site D.base D.base_mem X E'.1 ∩
         subspacePointSet D.site D.base D.base_mem X (Zf' i).subspace
   have hS : ∀ i, S i ⊆ subspacePointSet D.site D.base D.base_mem X (Zf' i).subspace :=
     fun i => Set.inter_subset_right
-  have hSE : ∀ i, (Zf' i).subspace ≤ E.val → (Zf' i).subspace ≤ E'.val →
+  have hSE : ∀ i, (Zf' i).subspace ≤ E.1 → (Zf' i).subspace ≤ E'.1 →
       subspacePointSet D.site D.base D.base_mem X (Zf' i).subspace ⊆ S i := fun i h h' =>
     Set.subset_inter (Set.subset_inter (subspacePointSet_mono_of_le D h)
       (subspacePointSet_mono_of_le D h')) subset_rfl
   have hΦ' := (isCycleMapOfKernel_gysinCycleMap D sX E' hE' k
-    (sectionGysinRule D sX hX L' s' k hL')).closedPushforward hX.1 E'.property.1
-    (isDecentSpace_of_isGood D sX hX) E'.property.2 hX.2.2 rfl (π' := id) rfl
+    (sectionGysinRule D sX hX L' s' k hL')).closedPushforward hX.1 E'.2.1
+    (isDecentSpace_of_isGood D sX hX) E'.2.2 hX.2.2 rfl (π' := id) rfl
   have hΦ := (isCycleMapOfKernel_gysinCycleMap D sX E hE k
-    (sectionGysinRule D sX hX L s k hL)).closedPushforward hX.1 E.property.1
-    (isDecentSpace_of_isGood D sX hX) E.property.2 hX.2.2 rfl (π' := id) rfl
+    (sectionGysinRule D sX hX L s k hL)).closedPushforward hX.1 E.2.1
+    (isDecentSpace_of_isGood D sX hX) E.2.2 hX.2.2 rfl (π' := id) rfl
   have hβgen : ∀ (M : Modules.{u, u} D.site D.base D.base_mem X hX.1)
       (hMm : IsInvertibleModule (B := D.site) ⟨X, hX.1⟩ M)
       (τ : MeromorphicSection.{u, u} D.site D.base D.base_mem X hX.1 M)
       (hτ : IsRegularMeromorphicSection.{u, u} D.site D.base D.base_mem X hX.1 M τ),
       (∀ P, (∀ i, Zf i ≠ P) → P.SectionGenerates D sX hX hint M hMm τ) →
-      ∀ Z, (canonicalDivisorCycleAt D sX hX hint M hMm τ hτ hn).val Z ≠ 0 → ∃ i, Zf' i = Z := by
+      ∀ Z, (canonicalDivisorCycleAt D sX hX hint M hMm τ hτ hn).1 Z ≠ 0 → ∃ i, Zf' i = Z := by
     intro M hMm τ hτ hP Z hZ
     by_contra h
     push Not at h
@@ -551,14 +551,14 @@ theorem isCanonicallyRationallyEquivalentToZeroWithin_gysinCycleMap_canonicalDiv
     (hβgen L hLm σ hσ fun P hP => (hcov P hP).1)
     (fun i => (Zf i).restrictedGeneratorDivisor D sX hX hint L' hL'm hn (w i)) S hS
     (fun i => isCanonicallyRationallyEquivalentToZeroWithin_zsmul_gysinComponentCycle_sub
-      D sX hX hint L' hL' s' hn (Zf i) (w i) (hwE' i) _ E.val (hcoefE i) (S i)
+      D sX hX hint L' hL' s' hn (Zf i) (w i) (hwE' i) _ E.1 (hcoefE i) (S i)
       fun hPE' hPE => hSE i hPE hPE')
   have h₂ := isCanonicallyRationallyEquivalentToZeroWithin_sub_cycleFamilySum.{v} D sX hX hΦ
     (canonicalDivisorCycleAt D sX hX hint L' hL'm σ' hσ' hn) Zf' hinj' hfin
     (hβgen L' hL'm σ' hσ' fun P hP => (hcov P hP).2)
     (fun i => (Zf i).restrictedGeneratorDivisor D sX hX hint L hLm hn (v i)) S hS
     (fun i => isCanonicallyRationallyEquivalentToZeroWithin_zsmul_gysinComponentCycle_sub
-      D sX hX hint L hL s hn (Zf i) (v i) (hvE i) _ E'.val (hcoefE' i) (S i)
+      D sX hX hint L hL s hn (Zf i) (v i) (hvE i) _ E'.1 (hcoefE' i) (S i)
       fun hPE hPE' => hSE i hPE hPE')
   have hone : ∀ i, canonicalPrincipalDivisorCycleAt D _
       (isGood_integralClosedSubspace D sX hX (Zf' i)) (Zf' i).isIntegralSpace 1
@@ -595,8 +595,8 @@ theorem isCanonicallyRationallyEquivalentToZeroWithin_gysinCycleMap_canonicalDiv
       rw [h0, map_zero]
       exact isCycleFamilySumWithin_zero D sX hX k _
     push Not at hg
-    have hPE : (Zf' i).subspace ≤ E.val := of_not_not fun h => hg.1 (hgenE i h)
-    have hPE' : (Zf' i).subspace ≤ E'.val := of_not_not fun h => hg.2 (hgenE' i h)
+    have hPE : (Zf' i).subspace ≤ E.1 := of_not_not fun h => hg.1 (hgenE i h)
+    have hPE' : (Zf' i).subspace ≤ E'.1 := of_not_not fun h => hg.2 (hgenE' i h)
     exact (isCycleFamilySumWithin_integralClosedSubspacePushforward D sX hX
       k (Zf' i) (P := canonicalPrincipalDivisors D sX hX k) ⟨_, _, hcyc⟩).mono (hSE i hPE hPE')
   have h₃ := isCycleFamilySumWithin_finsum.{u, v, u + 1} D sX hX k S
@@ -610,10 +610,10 @@ theorem isCanonicallyRationallyEquivalentToZeroWithin_gysinCycleMap_canonicalDiv
   have hkey := keyFormulaDivisorSum_eq_keyFormulaTameSum D sX hX hint L hLm σ hσ L' hL'm σ' hσ' hn
     Zf v w hfin hinj hcov
   have hfam : (cycleFamilySum D sX hX Zf' hfin k fun i =>
-        (canonicalDivisorCycleAt D sX hX hint L hLm σ hσ hn).val (Zf' i) •
+        (canonicalDivisorCycleAt D sX hX hint L hLm σ hσ hn).1 (Zf' i) •
           (Zf i).restrictedGeneratorDivisor D sX hX hint L' hL'm hn (w i)) -
       (cycleFamilySum D sX hX Zf' hfin k fun i =>
-        (canonicalDivisorCycleAt D sX hX hint L' hL'm σ' hσ' hn).val (Zf' i) •
+        (canonicalDivisorCycleAt D sX hX hint L' hL'm σ' hσ' hn).1 (Zf' i) •
           (Zf i).restrictedGeneratorDivisor D sX hX hint L hLm hn (v i)) =
       cycleFamilySum D sX hX Zf' hfin k fun i =>
         (Zf i).keyFormulaTameCycle D sX hX hint L hLm σ hσ L' hL'm σ' hσ' hn (v i) (w i) := by

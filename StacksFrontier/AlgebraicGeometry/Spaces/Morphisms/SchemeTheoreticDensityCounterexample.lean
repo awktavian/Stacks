@@ -69,20 +69,11 @@ theorem Scheme.Opens.dense_of_isSchemeTheoreticallyDense {X : Scheme.{u}} (U : X
   by_contra hne
   let W : X.Opens := ⟨V, hVopen⟩
   have := hU W
-  have hempty : IsEmpty ↥(W.ι ⁻¹ᵁ U).toScheme := ⟨fun y ↦
-      hne ⟨y.val.val, y.val.property, y.property⟩⟩
+  have hempty : IsEmpty ↥(W.ι ⁻¹ᵁ U).toScheme := ⟨fun y ↦ hne ⟨y.1.1, y.1.2, y.2⟩⟩
   exact (isEmpty_of_isSchemeTheoreticallyDominant (W.ι ⁻¹ᵁ U).ι hempty).elim
     (⟨x, hx⟩ : ↥W.toScheme)
 
 namespace Space
-
-/-- Small discrete limits of presheaves on the big fppf site (instance search for them times out
-under Lean v4.35.0). -/
-local instance (priority := high)
-    hasLimitsOfShape_discrete_presheaf_SchemeTheoreticDensityCounterexample
-    {B : BigFppfSite.{u}} {U : Scheme.{u}} {hU : B.Contains U} (J : Type) :
-    Limits.HasLimitsOfShape (Discrete J) ((BigFppfOver B U hU)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
 
 /-! ### Open subschemes of an object of the big fppf site -/
 
@@ -104,7 +95,7 @@ inclusion of the open subscheme. -/
 lemma siteOpenInclusion_map (V : BigFppfOver B S hS)
     (W : ((BigFppfOver.toScheme B S hS).obj V).Opens) :
     (BigFppfOver.toScheme B S hS).map (siteOpenInclusion B S hS V W) = W.ι := by
-  change B.inclusion.map (B.inclusion.preimage
+  show B.inclusion.map (B.inclusion.preimage
     (X := B.obj ((Scheme.size_coe_opens_le _ W).trans_lt V.left.property))
     (Y := V.left) W.ι) = W.ι
   rw [B.inclusion.map_preimage]
@@ -286,7 +277,7 @@ theorem not_isSchemeTheoreticallyDense :
       ← siteOpenInclusion_map B (exampleScheme k) hS (baseObject k B hS) (xFibre k),
       ← Functor.map_comp, ← Functor.map_comp, hl]
   have hmem_open : ∀ {W : (exampleScheme k).Opens} {Y : Scheme.{u}} (g : Y ⟶ W.toScheme) (p : Y),
-      (g ≫ W.ι).base p ∈ (W : Set (exampleScheme k)) := fun g p => (g.base p).property
+      (g ≫ W.ι).base p ∈ (W : Set (exampleScheme k)) := fun g p => (g.base p).2
   have hempty : IsEmpty ((BigFppfOver.toScheme B (exampleScheme k) hS).obj
       (hU.2.rep.pullback (yoneda.map jD))) := by
     refine ⟨fun p => ?_⟩
@@ -315,7 +306,7 @@ theorem exists_etale_chart_not_isSchemeTheoreticallyDense :
       ¬ IsSchemeTheoreticallyDense B (exampleScheme k) hS (openSubspace k B hS) := by
   refine ⟨⟨baseObject k B hS, 𝟙 (space k B hS), ?_, ?_, ?_⟩,
     not_isSchemeTheoreticallyDense k B hS⟩
-  · change Function.Surjective (pointsMap B (exampleScheme k) hS _ _)
+  · show Function.Surjective (pointsMap B (exampleScheme k) hS _ _)
     rw [pointsMap_id]
     exact Function.surjective_id
   · exact isEtale_of_presheafEtale B (exampleScheme k) hS _

@@ -110,12 +110,12 @@ theorem compositionAt_homMap {U T : s.SchemesOver} (g : U ⟶ T)
       (s.endoSource.homMap g (s.compositionAt T q).1,
         s.endoTarget.homMap g (s.compositionAt T q).2) := by
   refine Prod.ext ?_ ?_
-  · change s.endoSourceOfModuleHom (s.toModuleHom (s.homMap g q.2) ≫
+  · show s.endoSourceOfModuleHom (s.toModuleHom (s.homMap g q.2) ≫
         s.swapToModuleHom (s.swap.homMap g q.1)) =
       s.endoSource.homMap g (s.endoSourceOfModuleHom (s.toModuleHom q.2 ≫ s.swapToModuleHom q.1))
     rw [s.endoSource_homMap, s.swap_homMap, s.toModuleHom_homMap]
     exact congrArg s.endoSourceOfModuleHom (Functor.conjHom_comp_morphism _ _ _).symm
-  · change s.endoTargetOfModuleHom (s.swapToModuleHom (s.swap.homMap g q.1) ≫
+  · show s.endoTargetOfModuleHom (s.swapToModuleHom (s.swap.homMap g q.1) ≫
         s.toModuleHom (s.homMap g q.2)) =
       s.endoTarget.homMap g (s.endoTargetOfModuleHom (s.swapToModuleHom q.1 ≫ s.toModuleHom q.2))
     rw [s.endoTarget_homMap, s.swap_homMap, s.toModuleHom_homMap]
@@ -175,20 +175,19 @@ def mutualInverseFunctorIsoSectionEqualizer :
         (fun i => s.identitySection_naturality hc i) :=
   NatIso.ofComponents
     (fun V => Equiv.toIso
-      { toFun := fun q => ⟨(s.swapOfModuleHom q.val.1, q.val.2),
-          congrArg₂ Prod.mk q.property.1 q.property.2⟩
-        invFun := fun x => ⟨(s.swapToModuleHom x.val.1, s.toModuleHom x.val.2),
-          (Prod.mk.inj x.property).1, (Prod.mk.inj x.property).2⟩
+      { toFun := fun q => ⟨(s.swapOfModuleHom q.1.1, q.1.2), congrArg₂ Prod.mk q.2.1 q.2.2⟩
+        invFun := fun x => ⟨(s.swapToModuleHom x.1.1, s.toModuleHom x.1.2),
+          (Prod.mk.inj x.2).1, (Prod.mk.inj x.2).2⟩
         left_inv := fun _ => rfl
         right_inv := fun _ => rfl })
     (fun {V W} i => by
       refine ConcreteCategory.hom_ext _ _ fun (q : s.MutualInverseAt V.unop) => ?_
       apply Subtype.ext
-      change (s.swapOfModuleHom (Functor.conjHom (s.baseChangeComparison i.unop) q.val.1),
-          Functor.conjHom (s.baseChangeComparison i.unop) q.val.2) =
-        ((s.swap.homFunctor hc).map i (s.swapOfModuleHom q.val.1), (s.homFunctor hc).map i q.val.2)
-      exact congrArg₂ Prod.mk (s.swapOfModuleHom_conjHom hc i q.val.1)
-        (s.conjHom_eq_homFunctor_map hc i q.val.2))
+      change (s.swapOfModuleHom (Functor.conjHom (s.baseChangeComparison i.unop) q.1.1),
+          Functor.conjHom (s.baseChangeComparison i.unop) q.1.2) =
+        ((s.swap.homFunctor hc).map i (s.swapOfModuleHom q.1.1), (s.homFunctor hc).map i q.1.2)
+      exact congrArg₂ Prod.mk (s.swapOfModuleHom_conjHom hc i q.1.1)
+        (s.conjHom_eq_homFunctor_map hc i q.1.2))
 
 /-- **Stacks 08K9, the reduction to Stacks 08K6.**  If the four relative Hom functors
 `H' = Hom(G, F)`, `H = Hom(F, G)`, `I = Hom(F, F)` and `I' = Hom(G, G)` are algebraic spaces

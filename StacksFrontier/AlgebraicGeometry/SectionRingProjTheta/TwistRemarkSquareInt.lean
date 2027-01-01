@@ -674,14 +674,14 @@ theorem twistSquareOf :
         (Scheme.Modules.pullback (projHomOfIsAmple L hL)).map (twistIdent L F N β he).hom ≫
         (pullbackTildeComparison L hL).app (F ⊗ N) := by
   have := Stacks.SectionRingProjImmersion.isOpenImmersion_projHomOfIsAmple L hL
-  refine monoidal_hom_ext_of_isBasis (fun c : GoodChart L hL => nvOpen L c.val.val)
+  refine monoidal_hom_ext_of_isBasis (fun c : GoodChart L hL => nvOpen L c.1.val)
     (Stacks.SectionRingProjQuasicoherent.isBasis_goodChart L hL) fun c x y => ?_
   obtain ⟨a, rfl⟩ := pullbackSection_surjective L hL _ c x
   obtain ⟨b, rfl⟩ := pullbackSection_surjective L hL _ c y
   refine (tensorHom_app_pullbackSection L hL F N c (unitTwistIdent L N β he).hom a
     b).trans (Eq.trans ?_ (twistTop_comp_app_pullbackSection L hL F (F ⊗ N) n c
       (twistIdent L F N β he).hom a b).symm)
-  exact twistSquareInt_basicOpen L F N β he c.val.val c.val.deg_pos le_rfl a b
+  exact twistSquareInt_basicOpen L F N β he c.1.val c.1.deg_pos le_rfl a b
 
 end Sheaf
 

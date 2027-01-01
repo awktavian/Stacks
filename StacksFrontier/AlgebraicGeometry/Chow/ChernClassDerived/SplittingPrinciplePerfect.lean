@@ -520,8 +520,8 @@ theorem nonempty_splitChart (H : EnvelopePresentation E) (y : H.Y) :
   set ρ := complexRank H.locallyBounded y
   have hρ := H.isFiniteLocallyFreeOfRank_componentOpens sX y
   obtain ⟨T, -, -, -, -, hfilt, hinj⟩ := exists_splittingMorphism_isProjective C
-    (V.ι ≫ H.f ≫ sX) {n // n ∈ ρ.support} (fun n ↦ (pullbackComplex V.ι H.P).X n.val)
-    (fun n ↦ ρ n.val) (fun n ↦ hρ n.val)
+    (V.ι ≫ H.f ≫ sX) {n // n ∈ ρ.support} (fun n ↦ (pullbackComplex V.ι H.P).X n.1)
+    (fun n ↦ ρ n.1) (fun n ↦ hρ n.1)
   have hM : ∀ n, AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
       ((Scheme.Modules.pullback T.π).obj ((pullbackComplex V.ι H.P).X n)) (ρ n) := fun n ↦
     let := hρ n
@@ -562,7 +562,7 @@ theorem eq_of_forall_splitChart_res_eq (H : EnvelopePresentation E)
           exact _root_.ConnectedComponents.coe_eq_coe.mpr he))
       iSup_eq_top := top_le_iff.mp fun z _ ↦ TopologicalSpace.Opens.mem_iSup.mpr
         ⟨(z : _root_.ConnectedComponents H.Y), by
-          change z ∈ connectedComponent (rep z)
+          show z ∈ connectedComponent (rep z)
           rw [_root_.ConnectedComponents.coe_eq_coe.mp (hrep z)]
           exact mem_connectedComponent⟩ }
   refine TotalChowClass.res_injective_of_isEnvelope H.f H.envelope rfl ?_
@@ -678,14 +678,14 @@ theorem res_perfectPowerSum_eq_sum (hE : HasDefinedChernClasses E) (p : ℕ) :
         fun i : ℕ+ ↦ TotalChowClass.homComponent (i : ℕ) (χ.res (perfectChernClass C sX hE)) :=
       funext fun i ↦ TotalChowClass.res_homComponent _ _ _ _
     rw [hc]
-    change TotalChowClass.newtonComponents (χ.res (perfectChernClass C sX hE)) (p + 1) = _
+    show TotalChowClass.newtonComponents (χ.res (perfectChernClass C sX hE)) (p + 1) = _
     rw [χ.res_perfectChernClass_eq_complexChernBounded,
       TotalChowClass.newtonComponents_complexChernBounded_eq_sum]
     refine Finset.sum_congr rfl fun n _ ↦ ?_
     congr 1
     let := χ.isInvertible n
     let := χ.isFiniteLocallyFreeOfRank_pullback n
-    change TotalChowClass.newtonComponents (totalChern C χ.T.sP ((Scheme.Modules.pullback χ.T.π).obj
+    show TotalChowClass.newtonComponents (totalChern C χ.T.sP ((Scheme.Modules.pullback χ.T.π).obj
       ((pullbackComplex (H.componentOpens sX y).ι H.P).X n)) (complexRank H.locallyBounded y n))
       (p + 1) = _
     rw [totalChern_eq_prod_of_hasQuotients C χ.T.sP _ _ (χ.L n) (χ.hasQuotients n)]

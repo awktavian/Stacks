@@ -120,32 +120,32 @@ public theorem exists_finite_flat_refinement_algebraSite
     B.affineCovCofinal _ (isAffine_algebraSiteScheme_obj B U) _ hpush
   obtain ⟨-, hfin, haff, hprop, hsurj⟩ := hE'mem
   choose D hD using fun i => exists_iso_affineSpecOver_of_isAffine B (haff i)
-  have θ : ∀ i, (affineSpecOver B A (𝟙 (Spec A))).obj (D i) ≅ E'.val.X i := fun i => (hD i).some
+  have θ : ∀ i, (affineSpecOver B A (𝟙 (Spec A))).obj (D i) ≅ E'.1.X i := fun i => (hD i).some
   choose g hg using fun i =>
-    (affineSpecOver B A (𝟙 (Spec A))).map_surjective ((θ i).hom ≫ E'.val.f i)
+    (affineSpecOver B A (𝟙 (Spec A))).map_surjective ((θ i).hom ≫ E'.1.f i)
   have hmem : ∀ i, S.arrows (g i) := by
     intro i
     refine (Sieve.mem_functorPushforward_iff_of_full_of_faithful
       (F := affineSpecOver B A (𝟙 (Spec A))) S (g i)).mp ?_
     rw [hg i]
-    exact (S.functorPushforward _).downward_closed (hE'le _ (E'.val.sieve₀_f i)) (θ i).hom
-  refine ⟨⟨ULift.{u} E'.val.I₀, fun i => D i.down, fun i => g i.down⟩, ?_, ?_, ?_⟩
+    exact (S.functorPushforward _).downward_closed (hE'le _ (E'.1.sieve₀_f i)) (θ i).hom
+  refine ⟨⟨ULift.{u} E'.1.I₀, fun i => D i.down, fun i => g i.down⟩, ?_, ?_, ?_⟩
   · exact Finite.of_equiv _ Equiv.ulift.symm
   · have hmapL : ∀ i, (algebraSiteScheme B).map (g i) =
         (B.toOver ⋙ Over.forget (Spec A)).map (θ i).hom ≫
-          (B.toOver ⋙ Over.forget (Spec A)).map (E'.val.f i) := by
+          (B.toOver ⋙ Over.forget (Spec A)).map (E'.1.f i) := by
       intro i
       rw [← Functor.map_comp, ← hg i]
       rfl
     refine (Scheme.presieve₀_mem_precoverage_iff _).mpr ⟨fun x => ?_, fun i => ?_⟩
     · obtain ⟨i, hx⟩ := hsurj x
       refine ⟨ULift.up i, ?_⟩
-      change x ∈ Set.range ((algebraSiteScheme B).map (g i))
+      show x ∈ Set.range ((algebraSiteScheme B).map (g i))
       rw [hmapL i]
       exact mem_range_comp_of_isIso _ _ hx
-    · change Flat ((algebraSiteScheme B).map (g i.down))
+    · show Flat ((algebraSiteScheme B).map (g i.down))
       rw [hmapL i.down]
-      have hflat : Flat ((B.toOver ⋙ Over.forget (Spec A)).map (E'.val.f i.down)) :=
+      have hflat : Flat ((B.toOver ⋙ Over.forget (Spec A)).map (E'.1.f i.down)) :=
         (coveringMorphismProperty_le_flat_inf_locallyOfFinitePresentation τ _
           (hprop i.down)).1
       infer_instance

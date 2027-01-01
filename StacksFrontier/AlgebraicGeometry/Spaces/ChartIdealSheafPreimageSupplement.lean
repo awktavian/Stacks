@@ -43,10 +43,10 @@ are the kernel of pullback of regular functions along the canonical base change.
 `AlgebraicGeometry.Space.chartPullbackRingHom_chartBaseChangeArrow`, and it is the general form
 of `AlgebraicGeometry.Space.definingIdealAt_eq_ker`. -/
 theorem kernelIdealSheaf_obj_eq_ker {Z X : AlgebraicSpaces B S hS} (i : Z ⟶ X)
-    (hi : yoneda.relativelyRepresentable i.hom) (U : SmallEtale B S hS X.obj) :
+    (hi : yoneda.relativelyRepresentable i.hom) (U : SmallEtale B S hS X.1) :
     (kernelIdealSheaf B S hS i).obj (op U) =
       RingHom.ker (Scheme.Γ.map
-        ((BigFppfOver.toScheme B S hS).map (hi.snd U.obj.hom)).op).hom :=
+        ((BigFppfOver.toScheme B S hS).map (hi.snd U.1.hom)).op).hom :=
   (ker_structureSharp_eq B S hS i hi U).trans
     (congrArg RingHom.ker (chartPullbackRingHom_chartBaseChangeArrow B S hS i hi U))
 
@@ -54,9 +54,9 @@ theorem kernelIdealSheaf_obj_eq_ker {Z X : AlgebraicSpaces B S hS} (i : Z ⟶ X)
 ideal sheaf of the ideal of sections of its kernel ideal sheaf there.**  The general form of
 `AlgebraicGeometry.Space.ker_rep_snd_eq_ofIdealTop_definingIdealAt`. -/
 theorem ker_rep_snd_eq_ofIdealTop_kernelIdealSheaf {Z X : AlgebraicSpaces B S hS} (i : Z ⟶ X)
-    (hi : IsClosedImmersion B S hS i.hom) (U : SmallEtale B S hS X.obj)
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left)] :
-    ((BigFppfOver.toScheme B S hS).map (hi.rep.snd U.obj.hom)).ker =
+    (hi : IsClosedImmersion B S hS i.hom) (U : SmallEtale B S hS X.1)
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left)] :
+    ((BigFppfOver.toScheme B S hS).map (hi.rep.snd U.1.hom)).ker =
       Scheme.IdealSheafData.ofIdealTop ((kernelIdealSheaf B S hS i).obj (op U)) := by
   rw [Scheme.ker_of_isAffine, kernelIdealSheaf_obj_eq_ker B S hS i hi.rep U, Scheme.Γ_map_op]
   rfl
@@ -71,46 +71,46 @@ side is the ideal of sections of the kernel ideal sheaf over the étale chart `V
 transported along `AlgebraicGeometry.Scheme.Opens.topIso`, and the left-hand side restricts to
 the ideal sheaf of the base change of `i` to `V`. -/
 theorem ker_rep_snd_eq_idealSheafDataOfChart_kernelIdealSheaf {Z X : AlgebraicSpaces B S hS}
-    (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom) (A : SmallEtale B S hS X.obj) :
-    ((BigFppfOver.toScheme B S hS).map (hi.rep.snd A.obj.hom)).ker =
+    (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom) (A : SmallEtale B S hS X.1) :
+    ((BigFppfOver.toScheme B S hS).map (hi.rep.snd A.1.hom)).ker =
       idealSheafDataOfChart B S hS X (kernelIdealSheaf B S hS i)
         (isCartesianOnAffineCharts_kernelIdealSheaf B S hS i
           (isQuasiCompact_of_isClosedImmersion' B S hS hi)) A := by
   refine Scheme.IdealSheafData.ext (funext fun V => ?_)
   have hVaff : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      (openChart B S hS X.obj A V.val).obj.left) := V.property
+      (openChart B S hS X.1 A V.1).1.left) := V.2
   have hTop : IsAffineOpen (⊤ : ((BigFppfOver.toScheme B S hS).obj
-      (openChart B S hS X.obj A V.val).obj.left).Opens) := isAffineOpen_top _
+      (openChart B S hS X.1 A V.1).1.left).Opens) := isAffineOpen_top _
   have haff : ((BigFppfOver.toScheme B S hS).map
-        (hi.rep.snd (openChart B S hS X.obj A V.val).obj.hom)).ker =
+        (hi.rep.snd (openChart B S hS X.1 A V.1).1.hom)).ker =
       Scheme.IdealSheafData.ofIdealTop
-        ((kernelIdealSheaf B S hS i).obj (op (openChart B S hS X.obj A V.val))) :=
-    ker_rep_snd_eq_ofIdealTop_kernelIdealSheaf B S hS i hi (openChart B S hS X.obj A V.val)
+        ((kernelIdealSheaf B S hS i).obj (op (openChart B S hS X.1 A V.1))) :=
+    ker_rep_snd_eq_ofIdealTop_kernelIdealSheaf B S hS i hi (openChart B S hS X.1 A V.1)
   have hcomap : ((BigFppfOver.toScheme B S hS).map
-        (hi.rep.snd (openChart B S hS X.obj A V.val).obj.hom)).ker =
-      (((BigFppfOver.toScheme B S hS).map (hi.rep.snd A.obj.hom)).ker).comap V.val.ι := by
-    have h := schemeKer_snd_comp_of_isClosedImmersion B S hS i hi A.obj.hom
-      (openSubHom A.obj.left V.val)
-    have e : (BigFppfOver.toScheme B S hS).map (openSubHom A.obj.left V.val) = V.val.ι :=
-      toScheme_map_openSubHom B S hS _ V.val
+        (hi.rep.snd (openChart B S hS X.1 A V.1).1.hom)).ker =
+      (((BigFppfOver.toScheme B S hS).map (hi.rep.snd A.1.hom)).ker).comap V.1.ι := by
+    have h := schemeKer_snd_comp_of_isClosedImmersion B S hS i hi A.1.hom
+      (openSubHom A.1.left V.1)
+    have e : (BigFppfOver.toScheme B S hS).map (openSubHom A.1.left V.1) = V.1.ι :=
+      toScheme_map_openSubHom B S hS _ V.1
     rw [e] at h
     exact h
-  have hsec : (kernelIdealSheaf B S hS i).obj (op (openChart B S hS X.obj A V.val)) =
-      Ideal.map (V.val.topIso.inv.hom)
-        ((((BigFppfOver.toScheme B S hS).map (hi.rep.snd A.obj.hom)).ker).ideal V) := by
+  have hsec : (kernelIdealSheaf B S hS i).obj (op (openChart B S hS X.1 A V.1)) =
+      Ideal.map (V.1.topIso.inv.hom)
+        ((((BigFppfOver.toScheme B S hS).map (hi.rep.snd A.1.hom)).ker).ideal V) := by
     refine (Stacks.Divisors.ideal_ofIdealTop_top hTop _).symm.trans ?_
     refine (congrArg (fun J => Scheme.IdealSheafData.ideal J ⟨⊤, hTop⟩)
       (haff.symm.trans hcomap)).trans ?_
     refine Eq.trans (Stacks.IdealSheaf.ideal_comap_appLE
-      (((BigFppfOver.toScheme B S hS).map (hi.rep.snd A.obj.hom)).ker) V.val.ι V
-      ⟨⊤, hTop⟩ V.val.ι_preimage_self.ge) ?_
+      (((BigFppfOver.toScheme B S hS).map (hi.rep.snd A.1.hom)).ker) V.1.ι V
+      ⟨⊤, hTop⟩ V.1.ι_preimage_self.ge) ?_
     exact congrArg (fun φ => Ideal.map (CommRingCat.Hom.hom φ) _)
-      (appLE_ι_top_eq_topIso_inv V.val)
-  change (((BigFppfOver.toScheme B S hS).map (hi.rep.snd A.obj.hom)).ker).ideal V =
-    Ideal.map (openChartTopRingHom B S hS X A V.val)
-      ((kernelIdealSheaf B S hS i).obj (op (openChart B S hS X.obj A V.val)))
+      (appLE_ι_top_eq_topIso_inv V.1)
+  show (((BigFppfOver.toScheme B S hS).map (hi.rep.snd A.1.hom)).ker).ideal V =
+    Ideal.map (openChartTopRingHom B S hS X A V.1)
+      ((kernelIdealSheaf B S hS i).obj (op (openChart B S hS X.1 A V.1)))
   rw [hsec]
-  exact (map_topIso_hom_map_topIso_inv V.val _).symm
+  exact (map_topIso_hom_map_topIso_inv V.1 _).symm
 
 variable {B S hS}
 

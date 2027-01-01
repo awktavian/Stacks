@@ -33,16 +33,6 @@ granted the affine case; the hypercohomology `H^i(U, K)` is read on a K-injectiv
   granted the affine case.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.additive_shiftFunctor_spaceDerivedCategory
-attribute [local instance] AlgebraicGeometry.Space.isClosedUnderIsomorphisms_spaceQuasicoherentProp
-attribute [local instance] AlgebraicGeometry.Space.isRightDerivedFunctor_spaceDerivedPushforward
-attribute [local instance] AlgebraicGeometry.Space.isTriangulated_spaceDerivedPushforward
-attribute [local instance] AlgebraicGeometry.Space.isTriangulated_spaceQuasicoherentProp
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.pretriangulated_spaceDerivedCategory
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
@@ -52,6 +42,7 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
+attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] isGrothendieckAbelian_modules enoughInjectives_modules
 attribute [local instance] etaleModulePullback_additive
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
@@ -64,18 +55,17 @@ abbrev SpaceCohomologyVanishesAbove (X : AlgebraicSpaces B S hS) (c : ℤ)
   ∀ i : ℤ, c < i → IsZero ((spaceDerivedHomology B S hS X i).obj K)
 
 /-- The complex of sections `Γ(V, I)` of a complex of `𝒪_Y`-modules over an étale chart `V`. -/
-abbrev sectionsComplex (Y : AlgebraicSpaces B S hS) (V : SmallEtale B S hS Y.obj) :
-    CochainComplex (Modules.{u, u} B S hS Y.obj
-        Y.property) ℤ ⥤ CochainComplex AddCommGrpCat.{u} ℤ :=
+abbrev sectionsComplex (Y : AlgebraicSpaces B S hS) (V : SmallEtale B S hS Y.1) :
+    CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ ⥤ CochainComplex AddCommGrpCat.{u} ℤ :=
   (Stacks.Cohomology.SiteInverseLimits.sectionsFunctor
-    (smallEtaleRingedSite B S hS Y.obj Y.property) V).mapHomologicalComplex (ComplexShape.up ℤ)
+    (smallEtaleRingedSite B S hS Y.1 Y.2) V).mapHomologicalComplex (ComplexShape.up ℤ)
 
 /-- **Affine amplitude at most `b`.** The complexes of sections of `I` over the affine étale
 charts of `Y` have no cohomology in degrees `> b`. For a K-injective `I` these are the
 hypercohomology groups `H^i(V, I)` over the affine charts `V`. -/
 def SectionsAmplitudeLE (Y : AlgebraicSpaces B S hS) (b : ℤ)
-    (I : CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ) : Prop :=
-  ∀ V : SmallEtale B S hS Y.obj, IsAffineChart B S hS Y.obj V → ∀ i : ℤ, b < i →
+    (I : CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ) : Prop :=
+  ∀ V : SmallEtale B S hS Y.1, IsAffineChart B S hS Y.1 V → ∀ i : ℤ, b < i →
     IsZero (((sectionsComplex B S hS Y V).obj I).homology i)
 
 variable {B S hS}
@@ -83,8 +73,7 @@ variable {B S hS}
 /-- **The amplitude passes to étale restrictions**: if `I` has affine amplitude at most `b` on
 `W` and `j : T ⟶ W` is étale, then `j^*I` has affine amplitude at most `b` on `T`. -/
 theorem sectionsAmplitudeLE_complexEtalePullback {T W : AlgebraicSpaces B S hS} (j : T ⟶ W)
-    (hj : IsEtale B S hS
-        j.hom) {b : ℤ} {I : CochainComplex (Modules.{u, u} B S hS W.obj W.property) ℤ}
+    (hj : IsEtale B S hS j.hom) {b : ℤ} {I : CochainComplex (Modules.{u, u} B S hS W.1 W.2) ℤ}
     (hI : SectionsAmplitudeLE B S hS W b I) :
     SectionsAmplitudeLE B S hS T b ((complexEtalePullback B S hS j hj).obj I) := by
   intro V hV i hi
@@ -155,7 +144,7 @@ theorem coherator_obj_iso_of_decomposition (P : ObjectProperty C) [P.IsStableUnd
     exact (congrArg (ψ ≫ ·) hφ).trans hψ
   · apply (hbij hE).1
     simp only [Category.assoc, Category.id_comp]
-    change φ ≫ ψ ≫ a = a
+    show φ ≫ ψ ≫ a = a
     rw [hψ, hφ]
 
 end Uniqueness
@@ -221,7 +210,7 @@ variable {X : AlgebraicSpaces B S hS}
 an algebraic space and `j` is étale, then for every K-injective complex `I` of `𝒪_Y`-modules whose
 complexes of sections over the affine étale charts of `Y` have no cohomology above degree `b`,
 `ι(DQ_X(j_*I))` has no cohomology sheaves above degree `b + N`. -/
-def CoheratorBoundPushforward (Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (j : Y ⟶ X.obj) : Prop :=
+def CoheratorBoundPushforward (Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (j : Y ⟶ X.1) : Prop :=
   ∃ N : ℤ, ∀ (hY : IsAlgebraicSpace B S hS Y), IsEtale B S hS j →
     ∀ (b : ℤ) (I : CochainComplex (Modules.{u, u} B S hS Y hY) ℤ), I.IsKInjective →
       SectionsAmplitudeLE B S hS ⟨Y, hY⟩ b I →
@@ -245,13 +234,12 @@ theorem isTriangulated_coherator_comp_ι :
 K-injective complex `jT^* I`. -/
 def spaceDerivedPushforwardRestrictPushIso {W T : AlgebraicSpaces B S hS}
     (jW : W ⟶ X) (jT : T ⟶ W) (hjT : IsEtale B S hS jT.hom)
-    (I : CochainComplex (Modules.{u, u} B S hS W.obj W.property) ℤ) [I.IsKInjective] :
+    (I : CochainComplex (Modules.{u, u} B S hS W.1 W.2) ℤ) [I.IsKInjective] :
     (spaceDerivedPushforward B S hS jW).obj
       ((spaceDerivedQ B S hS W).obj ((complexPushforward B S hS jT).obj
         ((complexEtalePullback B S hS jT hjT).obj I))) ≅
       (spaceDerivedQ B S hS X).obj ((complexPushforward B S hS
-        (ObjectProperty.homMk (jT.hom ≫ jW.hom) : (⟨T.obj, T.property⟩ : AlgebraicSpaces B S hS)
-            ⟶ X)).obj
+        (ObjectProperty.homMk (jT.hom ≫ jW.hom) : (⟨T.1, T.2⟩ : AlgebraicSpaces B S hS) ⟶ X)).obj
           ((complexEtalePullback B S hS jT hjT).obj I)) :=
   haveI := isKInjective_complexEtalePullback jT hjT I
   haveI := isKInjective_complexPushforward_of_isEtale jT hjT
@@ -264,21 +252,21 @@ omit [DQ.CommShift ℤ] in
 /-- The bound for `jT ≫ jW` gives the same bound for the coherator of `RjW_*(jT,* jT^* I)`. -/
 theorem coheratorBound_restrictPush {W T : AlgebraicSpaces B S hS}
     (jW : W ⟶ X) (hjW : IsEtale B S hS jW.hom) (jT : T ⟶ W) (hjT : IsEtale B S hS jT.hom)
-    {N : ℤ} (hT : ∀ (hY : IsAlgebraicSpace B S hS T.obj), IsEtale B S hS (jT.hom ≫ jW.hom) →
-      ∀ (b : ℤ) (I : CochainComplex (Modules.{u, u} B S hS T.obj hY) ℤ), I.IsKInjective →
-        SectionsAmplitudeLE B S hS ⟨T.obj, hY⟩ b I →
+    {N : ℤ} (hT : ∀ (hY : IsAlgebraicSpace B S hS T.1), IsEtale B S hS (jT.hom ≫ jW.hom) →
+      ∀ (b : ℤ) (I : CochainComplex (Modules.{u, u} B S hS T.1 hY) ℤ), I.IsKInjective →
+        SectionsAmplitudeLE B S hS ⟨T.1, hY⟩ b I →
           SpaceCohomologyVanishesAbove B S hS X (b + N)
             ((spaceQuasicoherentProp B S hS X).ι.obj (DQ.obj ((spaceDerivedQ B S hS X).obj
               ((complexPushforward B S hS (ObjectProperty.homMk (jT.hom ≫ jW.hom) :
-                (⟨T.obj, hY⟩ : AlgebraicSpaces B S hS) ⟶ X)).obj I)))))
-    (b : ℤ) (I : CochainComplex (Modules.{u, u} B S hS W.obj W.property) ℤ) [I.IsKInjective]
+                (⟨T.1, hY⟩ : AlgebraicSpaces B S hS) ⟶ X)).obj I)))))
+    (b : ℤ) (I : CochainComplex (Modules.{u, u} B S hS W.1 W.2) ℤ) [I.IsKInjective]
     (hI : SectionsAmplitudeLE B S hS W b I) :
     SpaceCohomologyVanishesAbove B S hS X (b + N)
       ((spaceQuasicoherentProp B S hS X).ι.obj (DQ.obj ((spaceDerivedPushforward B S hS jW).obj
         ((spaceDerivedQ B S hS W).obj ((complexPushforward B S hS jT).obj
           ((complexEtalePullback B S hS jT hjT).obj I)))))) := by
   have := isKInjective_complexEtalePullback jT hjT I
-  refine SpaceCohomologyVanishesAbove.of_iso (hT T.property (isEtale_comp B S hS hjT hjW) b _
+  refine SpaceCohomologyVanishesAbove.of_iso (hT T.2 (isEtale_comp B S hS hjT hjW) b _
     inferInstance (sectionsAmplitudeLE_complexEtalePullback jT hjT hI))
     ((DQ ⋙ (spaceQuasicoherentProp B S hS X).ι).mapIso
       (spaceDerivedPushforwardRestrictPushIso jW jT hjT I).symm)
@@ -291,13 +279,12 @@ cohomology sheaves above degree `b + N` for every K-injective `I` on `W` of affi
 most `b`. -/
 theorem coheratorBound_of_isElementaryDistinguishedSquare {W : AlgebraicSpaces B S hS}
     (jW : W ⟶ X) (hjW : IsEtale B S hS jW.hom)
-    {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {U : Subfunctor W.obj} {f : V ⟶ W.obj}
-    (hsq : IsElementaryDistinguishedSquare B S hS W.property U f)
+    {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {U : Subfunctor W.1} {f : V ⟶ W.1}
+    (hsq : IsElementaryDistinguishedSquare B S hS W.2 U f)
     (hU : CoheratorBoundPushforward DQ U.toFunctor (U.ι ≫ jW.hom))
     (hV : CoheratorBoundPushforward DQ V (f ≫ jW.hom))
     (hP : CoheratorBoundPushforward DQ (pullback U.ι f) ((pullback.fst U.ι f ≫ U.ι) ≫ jW.hom)) :
-    ∃ N : ℤ, ∀ (b : ℤ) (I : CochainComplex (Modules.{u, u} B S hS W.obj W.property)
-        ℤ), I.IsKInjective →
+    ∃ N : ℤ, ∀ (b : ℤ) (I : CochainComplex (Modules.{u, u} B S hS W.1 W.2) ℤ), I.IsKInjective →
       SectionsAmplitudeLE B S hS W b I →
         SpaceCohomologyVanishesAbove B S hS X (b + N)
           ((spaceQuasicoherentProp B S hS X).ι.obj (DQ.obj ((spaceDerivedQ B S hS X).obj
@@ -362,17 +349,16 @@ degrees `≤ b`. -/
 theorem coheratorBound_of_isAffineHom {V : AlgebraicSpaces B S hS} (j : V ⟶ X)
     (hj : IsEtale B S hS j.hom) (haff : IsAffineHom B S hS j.hom)
     (hrep : ∀ E, spaceQuasicoherentProp B S hS V E →
-      ∃ (C : CochainComplex (Modules.{u, u} B S hS V.obj V.property) ℤ)
+      ∃ (C : CochainComplex (Modules.{u, u} B S hS V.1 V.2) ℤ)
         (_ : ∀ n, (C.X n).IsQuasicoherentOnSite), Nonempty ((spaceDerivedQ B S hS V).obj C ≅ E))
-    (hB : ∀ (b : ℤ) (I : CochainComplex (Modules.{u, u} B S hS V.obj V.property) ℤ),
-        I.IsKInjective →
+    (hB : ∀ (b : ℤ) (I : CochainComplex (Modules.{u, u} B S hS V.1 V.2) ℤ), I.IsKInjective →
       SectionsAmplitudeLE B S hS V b I →
         ∃ (E Q' : spaceDerivedCategory B S hS V) (a : E ⟶ (spaceDerivedQ B S hS V).obj I)
           (b' : (spaceDerivedQ B S hS V).obj I ⟶ Q') (c : Q' ⟶ E⟦(1 : ℤ)⟧),
           Triangle.mk a b' c ∈ distTriang _ ∧ spaceQuasicoherentProp B S hS V E ∧
             (spaceQuasicoherentProp B S hS V).rightOrthogonal Q' ∧
             SpaceCohomologyVanishesAbove B S hS V b E)
-    (b : ℤ) (I : CochainComplex (Modules.{u, u} B S hS V.obj V.property) ℤ) [I.IsKInjective]
+    (b : ℤ) (I : CochainComplex (Modules.{u, u} B S hS V.1 V.2) ℤ) [I.IsKInjective]
     (hI : SectionsAmplitudeLE B S hS V b I) :
     SpaceCohomologyVanishesAbove B S hS X b
       ((spaceQuasicoherentProp B S hS X).ι.obj (DQ.obj ((spaceDerivedQ B S hS X).obj
@@ -401,49 +387,47 @@ algebraic space `X` whose affine étale objects map to it by affine morphisms th
 `N` such that `ι(DQ_X(I))` has no cohomology sheaves above degree `b + N` for every K-injective
 `I` of affine amplitude at most `b`. This is the one-sided form of [Stacks, Tag 0CSS]. -/
 theorem exists_coheratorBound_of_affineCase (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hXqc : IsQuasiCompactSpace B S hS X.obj)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
-    (hdiag : ∀ V : SpacesEtale B S hS X, IsAffineSpace B S hS V.obj.left.obj →
-      IsAffineHom B S hS V.obj.hom.hom)
-    (haffine : ∀ Y : AlgebraicSpaces B S hS, IsAffineSpace B S hS Y.obj →
+    (hXqc : IsQuasiCompactSpace B S hS X.1)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hdiag : ∀ V : SpacesEtale B S hS X, IsAffineSpace B S hS V.1.left.1 →
+      IsAffineHom B S hS V.1.hom.hom)
+    (haffine : ∀ Y : AlgebraicSpaces B S hS, IsAffineSpace B S hS Y.1 →
       (∀ E, spaceQuasicoherentProp B S hS Y E →
-        ∃ (C : CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ)
+        ∃ (C : CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ)
           (_ : ∀ n, (C.X n).IsQuasicoherentOnSite),
             Nonempty ((spaceDerivedQ B S hS Y).obj C ≅ E)) ∧
-      ∀ (b : ℤ) (I : CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ), I.IsKInjective →
+      ∀ (b : ℤ) (I : CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ), I.IsKInjective →
         SectionsAmplitudeLE B S hS Y b I →
           ∃ (E Q' : spaceDerivedCategory B S hS Y) (a : E ⟶ (spaceDerivedQ B S hS Y).obj I)
             (b' : (spaceDerivedQ B S hS Y).obj I ⟶ Q') (c : Q' ⟶ E⟦(1 : ℤ)⟧),
             Triangle.mk a b' c ∈ distTriang _ ∧ spaceQuasicoherentProp B S hS Y E ∧
               (spaceQuasicoherentProp B S hS Y).rightOrthogonal Q' ∧
               SpaceCohomologyVanishesAbove B S hS Y b E) :
-    ∃ N : ℤ, ∀ (b : ℤ) (I : CochainComplex (Modules.{u, u} B S hS X.obj X.property)
-        ℤ), I.IsKInjective →
+    ∃ N : ℤ, ∀ (b : ℤ) (I : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ), I.IsKInjective →
       SectionsAmplitudeLE B S hS X b I →
         SpaceCohomologyVanishesAbove B S hS X (b + N)
           ((spaceQuasicoherentProp B S hS X).ι.obj (DQ.obj ((spaceDerivedQ B S hS X).obj I))) := by
-  have hself : CoheratorBoundPushforward DQ X.obj (𝟙 X.obj) := by
+  have hself : CoheratorBoundPushforward DQ X.1 (𝟙 X.1) := by
     refine qcqs_induction_on_self B S hS hZ X hXqc hXqs (CoheratorBoundPushforward DQ) ?_ ?_
     · intro V hVaff
       refine ⟨0, fun hY hj b I hI hamp => ?_⟩
       have := hI
       rw [add_zero]
       exact coheratorBound_of_isAffineHom adj
-        (ObjectProperty.homMk
-            V.obj.hom.hom : (⟨V.obj.left.obj, hY⟩ : AlgebraicSpaces B S hS) ⟶ X) hj
+        (ObjectProperty.homMk V.1.hom.hom : (⟨V.1.left.1, hY⟩ : AlgebraicSpaces B S hS) ⟶ X) hj
         (hdiag V hVaff) (haffine ⟨_, hY⟩ hVaff).1 (haffine ⟨_, hY⟩ hVaff).2 b I hamp
     · intro W V U f hf hsq _ _ _ _ hU hV hP
-      have hV' : CoheratorBoundPushforward DQ V.obj.left.obj (f ≫ W.obj.hom.hom) := by
+      have hV' : CoheratorBoundPushforward DQ V.1.left.1 (f ≫ W.1.hom.hom) := by
         rw [hf]; exact hV
       have hP' : CoheratorBoundPushforward DQ (pullback U.ι f)
-          ((pullback.fst U.ι f ≫ U.ι) ≫ W.obj.hom.hom) := by
+          ((pullback.fst U.ι f ≫ U.ι) ≫ W.1.hom.hom) := by
         rw [Category.assoc]; exact hP
-      obtain ⟨N, hN⟩ := coheratorBound_of_isElementaryDistinguishedSquare adj (W := W.obj.left)
-        W.obj.hom W.property hsq hU hV' hP'
+      obtain ⟨N, hN⟩ := coheratorBound_of_isElementaryDistinguishedSquare adj (W := W.1.left)
+        W.1.hom W.2 hsq hU hV' hP'
       exact ⟨N, fun hY _ b I hI hamp => hN b I hI hamp⟩
   obtain ⟨N, hN⟩ := hself
   refine ⟨N, fun b I hI hamp => ?_⟩
-  exact (hN X.property (isEtale_id B S hS X.obj) b I hI hamp).of_iso
+  exact (hN X.2 (isEtale_id B S hS X.1) b I hI hamp).of_iso
     ((DQ ⋙ (spaceQuasicoherentProp B S hS X).ι).mapIso ((spaceDerivedQ B S hS X).mapIso
       ((NatIso.mapHomologicalComplex (modulePushforwardIdIso B S hS X) (ComplexShape.up ℤ)).app I ≪≫
         (Functor.mapHomologicalComplexIdIso _ (ComplexShape.up ℤ)).app I)))
@@ -512,16 +496,16 @@ for every object `K` of `D(𝒪_X)` with no cohomology sheaves below degree `a` 
 K-injective complex of affine amplitude at most `b`, the cohomology sheaves of `ι(DQ_X K)` vanish
 outside `[a, b + N]`. -/
 theorem exists_coheratorBound_twoSided_of_affineCase (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hXqc : IsQuasiCompactSpace B S hS X.obj)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
-    (hdiag : ∀ V : SpacesEtale B S hS X, IsAffineSpace B S hS V.obj.left.obj →
-      IsAffineHom B S hS V.obj.hom.hom)
-    (haffine : ∀ Y : AlgebraicSpaces B S hS, IsAffineSpace B S hS Y.obj →
+    (hXqc : IsQuasiCompactSpace B S hS X.1)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hdiag : ∀ V : SpacesEtale B S hS X, IsAffineSpace B S hS V.1.left.1 →
+      IsAffineHom B S hS V.1.hom.hom)
+    (haffine : ∀ Y : AlgebraicSpaces B S hS, IsAffineSpace B S hS Y.1 →
       (∀ E, spaceQuasicoherentProp B S hS Y E →
-        ∃ (C : CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ)
+        ∃ (C : CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ)
           (_ : ∀ n, (C.X n).IsQuasicoherentOnSite),
             Nonempty ((spaceDerivedQ B S hS Y).obj C ≅ E)) ∧
-      ∀ (b : ℤ) (I : CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ), I.IsKInjective →
+      ∀ (b : ℤ) (I : CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ), I.IsKInjective →
         SectionsAmplitudeLE B S hS Y b I →
           ∃ (E Q' : spaceDerivedCategory B S hS Y) (a : E ⟶ (spaceDerivedQ B S hS Y).obj I)
             (b' : (spaceDerivedQ B S hS Y).obj I ⟶ Q') (c : Q' ⟶ E⟦(1 : ℤ)⟧),
@@ -530,7 +514,7 @@ theorem exists_coheratorBound_twoSided_of_affineCase (hZ : B.Contains (⊤_ Sche
               SpaceCohomologyVanishesAbove B S hS Y b E) :
     ∃ N : ℤ, ∀ (a b : ℤ) (K : spaceDerivedCategory B S hS X),
       SpaceCohomologyVanishesBelow X a K →
-      (∃ (I : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ) (_ : I.IsKInjective),
+      (∃ (I : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ) (_ : I.IsKInjective),
         Nonempty ((spaceDerivedQ B S hS X).obj I ≅ K) ∧ SectionsAmplitudeLE B S hS X b I) →
         SpaceCohomologyVanishesBelow X a
           ((spaceQuasicoherentProp B S hS X).ι.obj (DQ.obj K)) ∧

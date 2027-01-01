@@ -40,8 +40,8 @@ namespace Stacks.Adeles.Place
 variable {K : Type u} [Field K] (v : Place K)
 
 /-- The valuation of the image of `y ∈ K` in `K_v` is the valuation of `y`. -/
-public theorem valued_coeRingHom (y : K) : Valued.v (v.coeRingHom y) = v.val.valuation y := by
-  change Valued.v ((WithVal.toVal v.val.valuation y : WithVal v.val.valuation) : v.completion) = _
+public theorem valued_coeRingHom (y : K) : Valued.v (v.coeRingHom y) = v.1.valuation y := by
+  show Valued.v ((WithVal.toVal v.1.valuation y : WithVal v.1.valuation) : v.completion) = _
   rw [Valued.valuedCompletion_apply]
   rfl
 
@@ -66,9 +66,9 @@ public theorem exists_valued_eq (z : v.completion) :
 variable {v}
 
 /-- The normalized valuation of a discrete place is equivalent to the valuation of the place. -/
-public theorem normVal_isEquiv (hv : v.IsDiscrete) : v.normVal.IsEquiv v.val.valuation :=
+public theorem normVal_isEquiv (hv : v.IsDiscrete) : v.normVal.IsEquiv v.1.valuation :=
   (Valuation.isEquiv_iff_valuationSubring _ _).2
-    ((normVal_spec hv).1.trans v.val.valuationSubring_valuation.symm)
+    ((normVal_spec hv).1.trans v.1.valuationSubring_valuation.symm)
 
 variable (v)
 
@@ -104,7 +104,7 @@ public theorem normVal_eq_exp {y : K} (hy : y ≠ 0) : v.normVal y = exp (-v.ord
 
 /-- An element `r ∈ K` has `v(r) ≤ v(ϖ)^m` exactly when `r = 0` or `ord_v r ≥ m`. -/
 public theorem valuation_le_unif_zpow_iff (hv : v.IsDiscrete) (r : K) (m : ℤ) :
-    v.val.valuation r ≤ v.val.valuation (v.unif ^ m) ↔ r = 0 ∨ m ≤ v.ord r := by
+    v.1.valuation r ≤ v.1.valuation (v.unif ^ m) ↔ r = 0 ∨ m ≤ v.ord r := by
   rw [← (normVal_isEquiv hv).le_iff_le, normVal_unif_zpow hv]
   rcases eq_or_ne r 0 with rfl | hr
   · simp
@@ -112,7 +112,7 @@ public theorem valuation_le_unif_zpow_iff (hv : v.IsDiscrete) (r : K) (m : ℤ) 
     simp [hr]
 
 /-- The value `v(ϖ)` of the uniformizer in `K_v`. -/
-public def unifVal (v : Place K) : v.val.ValueGroup := v.val.valuation v.unif
+public def unifVal (v : Place K) : v.1.ValueGroup := v.1.valuation v.unif
 
 /-- `v(ϖ) ≠ 0`. -/
 public theorem unifVal_ne_zero (hv : v.IsDiscrete) : v.unifVal ≠ 0 := by
@@ -125,7 +125,7 @@ public theorem unifVal_lt_one (hv : v.IsDiscrete) : v.unifVal < 1 := by
 
 /-- `0 < v(ϖ)`. -/
 private theorem unifVal_pos (hv : v.IsDiscrete) : 0 < v.unifVal :=
-  pos_iff_ne_zero.2 (unifVal_ne_zero hv)
+  zero_lt_iff.2 (unifVal_ne_zero hv)
 
 /-- `m < n` implies `v(ϖ)^n < v(ϖ)^m`. -/
 private theorem zpow_unifVal_lt (hv : v.IsDiscrete) {m n : ℤ} (h : m < n) :
@@ -214,10 +214,10 @@ public theorem integers_valuation_eq_one_iff (y : v.integers) :
 
 variable (v) in
 /-- The inclusion `v ⊆ O_v`. -/
-public def toIntegers : v.val →+* v.integers where
+public def toIntegers : v.1 →+* v.integers where
   toFun a := ⟨v.coeRingHom (a : K), by
     rw [Place.integers, Valuation.mem_valuationSubring_iff, valued_coeRingHom]
-    exact v.val.valuation_le_one a⟩
+    exact v.1.valuation_le_one a⟩
   map_one' := Subtype.ext (map_one v.coeRingHom)
   map_mul' a b := Subtype.ext (map_mul v.coeRingHom (a : K) (b : K))
   map_zero' := Subtype.ext (map_zero v.coeRingHom)
@@ -225,7 +225,7 @@ public def toIntegers : v.val →+* v.integers where
 
 /-- The inclusion `v ⊆ O_v` is the map `K → K_v` on elements. -/
 @[simp]
-public theorem coe_toIntegers (a : v.val) :
+public theorem coe_toIntegers (a : v.1) :
     (toIntegers v a : v.completion) = v.coeRingHom (a : K) := rfl
 
 /-- The inclusion `v ⊆ O_v` is a local homomorphism. -/
@@ -241,14 +241,14 @@ public theorem residueCard_eq_resCard : v.residueCard = v.resCard := by
     refine ⟨(IsLocalRing.ResidueField.map (toIntegers v)).injective, fun z => ?_⟩
     obtain ⟨w, rfl⟩ := IsLocalRing.residue_surjective z
     obtain ⟨y, hy⟩ := exists_sub_coeRingHom_lt_one v (w : v.completion)
-    have hyv : y ∈ v.val := by
+    have hyv : y ∈ v.1 := by
       rw [← ValuationSubring.valuation_le_one_iff, ← valued_coeRingHom]
       calc Valued.v (v.coeRingHom y) = Valued.v ((w : v.completion) - ((w : v.completion) -
             v.coeRingHom y)) := by rw [sub_sub_cancel]
         _ ≤ max (Valued.v (w : v.completion)) (Valued.v ((w : v.completion) - v.coeRingHom y)) :=
             Valuation.map_sub _ _ _
-        _ ≤ 1 := max_le w.property hy.le
-    refine ⟨IsLocalRing.residue v.val ⟨y, hyv⟩, ?_⟩
+        _ ≤ 1 := max_le w.2 hy.le
+    refine ⟨IsLocalRing.residue v.1 ⟨y, hyv⟩, ?_⟩
     rw [IsLocalRing.ResidueField.map_residue, ← sub_eq_zero, ← map_sub,
       IsLocalRing.residue_eq_zero_iff, ValuationSubring.valuation_lt_one_iff,
       integers_valuation_lt_one_iff]
@@ -273,7 +273,7 @@ public theorem relIndex_ball (hv : v.IsDiscrete) (m : ℤ) :
     intro y
     rw [Place.integers, Valuation.mem_valuationSubring_iff, hval]
     calc Valued.v (y : v.completion) * (γ ^ m)⁻¹ ≤ γ ^ m * (γ ^ m)⁻¹ :=
-        mul_le_mul_left (mem_ball.1 y.property) _
+        mul_le_mul_left (mem_ball.1 y.2) _
       _ = 1 := mul_inv_cancel₀ (zpow_ne_zero _ hγ0)
   let φ : v.ball m →+ IsLocalRing.ResidueField v.integers :=
     { toFun := fun y => IsLocalRing.residue v.integers ⟨_, hmem y⟩
@@ -290,21 +290,21 @@ public theorem relIndex_ball (hv : v.IsDiscrete) (m : ℤ) :
     obtain ⟨w, rfl⟩ := IsLocalRing.residue_surjective z
     have hw : (w : v.completion) * ϖ ^ m ∈ v.ball m := by
       rw [mem_ball, map_mul, map_zpow₀, hϖ]
-      have : Valued.v (w : v.completion) ≤ 1 := w.property
+      have : Valued.v (w : v.completion) ≤ 1 := w.2
       exact mul_le_of_le_one_left zero_le this
     refine ⟨⟨_, hw⟩, ?_⟩
-    change IsLocalRing.residue v.integers _ = _
+    show IsLocalRing.residue v.integers _ = _
     congr 1
     refine Subtype.ext ?_
-    change (w : v.completion) * ϖ ^ m * ϖ ^ (-m) = w
+    show (w : v.completion) * ϖ ^ m * ϖ ^ (-m) = w
     rw [mul_assoc, ← zpow_add₀ hϖ0, add_neg_cancel, zpow_zero, mul_one]
   have hker : φ.ker = (v.ball (m + 1)).addSubgroupOf (v.ball m) := by
     ext y
     rw [AddMonoidHom.mem_ker, AddSubgroup.mem_addSubgroupOf]
-    change IsLocalRing.residue v.integers ⟨_, hmem y⟩ = 0 ↔ _
+    show IsLocalRing.residue v.integers ⟨_, hmem y⟩ = 0 ↔ _
     rw [IsLocalRing.residue_eq_zero_iff, ValuationSubring.valuation_lt_one_iff,
       integers_valuation_lt_one_iff]
-    change Valued.v ((y : v.completion) * ϖ ^ (-m)) < 1 ↔ _
+    show Valued.v ((y : v.completion) * ϖ ^ (-m)) < 1 ↔ _
     rw [hval, mul_inv_lt_iff₀ (zpow_pos (unifVal_pos hv) _), one_mul]
     exact ⟨mem_ball_succ_of_lt hv,
       fun h => (mem_ball.1 h).trans_lt (zpow_unifVal_lt hv m.lt_succ_self)⟩
@@ -314,12 +314,12 @@ public theorem relIndex_ball (hv : v.IsDiscrete) (m : ℤ) :
 
 /-- The valuation of `y ∈ K` in terms of the uniformizer: `v(y) = v(ϖ)^(ord_v y)`. -/
 public theorem valuation_eq_unifVal_zpow (hv : v.IsDiscrete) {y : K} (hy : y ≠ 0) :
-    v.val.valuation y = v.unifVal ^ v.ord y := by
+    v.1.valuation y = v.unifVal ^ v.ord y := by
   have hϖ := unif_ne_zero hv
   set n := v.ord y
   have hunit : v.normVal (y / v.unif ^ n) = 1 := by
     rw [map_div₀, normVal_unif_zpow hv, normVal_eq_exp hy, div_self exp_ne_zero]
-  have h1 : v.val.valuation (y / v.unif ^ n) = 1 := (normVal_isEquiv hv).eq_one_iff_eq_one.1 hunit
+  have h1 : v.1.valuation (y / v.unif ^ n) = 1 := (normVal_isEquiv hv).eq_one_iff_eq_one.1 hunit
   have : y = y / v.unif ^ n * v.unif ^ n := by
     rw [div_mul_cancel₀ _ (zpow_ne_zero _ hϖ)]
   rw [this, map_mul, h1, one_mul, map_zpow₀, unifVal]
@@ -418,7 +418,7 @@ public theorem isUniformizer_unif (hv : v.IsDiscrete) :
     Place.IsUniformizer v ⟨v.coeRingHom v.unif, coeRingHom_unif_mem_integers hv⟩ := by
   set π : v.integers := ⟨v.coeRingHom v.unif, coeRingHom_unif_mem_integers hv⟩
   have hπv : Valued.v (π : v.completion) = v.unifVal := by
-    change Valued.v (v.coeRingHom v.unif) = _
+    show Valued.v (v.coeRingHom v.unif) = _
     rw [valued_coeRingHom]; rfl
   have hπ0 : (π : v.completion) ≠ 0 := by
     intro h; rw [h, map_zero] at hπv; exact unifVal_ne_zero hv hπv.symm
@@ -439,20 +439,20 @@ public theorem isUniformizer_unif (hv : v.IsDiscrete) :
         _ = 1 := mul_inv_cancel₀ (unifVal_ne_zero hv)
     rw [Ideal.mem_span_singleton']
     refine ⟨⟨_, hq⟩, Subtype.ext ?_⟩
-    change (y : v.completion) * (π : v.completion)⁻¹ * π = y
+    show (y : v.completion) * (π : v.completion)⁻¹ * π = y
     rw [inv_mul_cancel_right₀ hπ0]
 
 /-- Every neighbourhood of `0` in `K_v` contains a ball `ϖ^m O_v`. -/
 public theorem exists_ball_subset (hv : v.IsDiscrete) {s : Set v.completion}
     (hs : s ∈ nhds (0 : v.completion)) : ∃ m : ℤ, (v.ball m : Set v.completion) ⊆ s := by
   obtain ⟨γ, hγ⟩ := Valued.mem_nhds_zero.1 hs
-  obtain ⟨r, hr⟩ := v.val.valuation_surjective (MonoidWithZeroHom.ValueGroup₀.embedding γ.val)
+  obtain ⟨r, hr⟩ := v.1.valuation_surjective (MonoidWithZeroHom.ValueGroup₀.embedding γ.1)
   have hr0 : r ≠ 0 := by
     intro h
     rw [h, map_zero] at hr
     exact MonoidWithZeroHom.ValueGroup₀.embedding_unit_ne_zero γ hr.symm
   refine ⟨v.ord r + 1, fun z hz => hγ ?_⟩
-  change Valued.v.restrict z < γ.val
+  show Valued.v.restrict z < γ.1
   rw [Valuation.restrict_lt_iff_lt_embedding, ← hr, valuation_eq_unifVal_zpow hv hr0]
   exact (mem_ball.1 hz).trans_lt (zpow_unifVal_lt hv (by omega))
 

@@ -62,20 +62,19 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The étale scheme chart of `X` lying over `X ×_Y V` attached to an étale scheme chart of
 `X ×_Y V`: the chart composed with the étale projection `X ×_Y V ⟶ X`. -/
-noncomputable def chartOverBaseChange (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
-    (φ : SmallEtale B S hS (chartBaseChange B S hS f V).obj.left.obj) :
+noncomputable def chartOverBaseChange (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
+    (φ : SmallEtale B S hS (chartBaseChange B S hS f V).1.left.1) :
     StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op :=
   StructuredArrow.mk (Y := op (⟨CostructuredArrow.mk (φ.obj.hom ≫
-      (chartBaseChange B S hS f V).obj.hom.hom),
-      (chartBaseChange B S hS f V).property φ.obj.left φ.obj.hom φ.property⟩ : SmallEtale B S
-          hS X.obj))
+      (chartBaseChange B S hS f V).1.hom.hom),
+      (chartBaseChange B S hS f V).2 φ.obj.left φ.obj.hom φ.property⟩ : SmallEtale B S hS X.1))
     (ObjectProperty.homMk (Over.homMk (ObjectProperty.homMk φ.obj.hom)
       (ObjectProperty.hom_ext _ rfl))).op
 
 /-- A morphism of étale scheme charts of `X ×_Y V` gives a morphism of the attached charts of
 `X` lying over `X ×_Y V`. -/
-noncomputable def chartOverBaseChangeMap (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
-    {φ ψ : SmallEtale B S hS (chartBaseChange B S hS f V).obj.left.obj} (g : φ ⟶ ψ) :
+noncomputable def chartOverBaseChangeMap (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
+    {φ ψ : SmallEtale B S hS (chartBaseChange B S hS f V).1.left.1} (g : φ ⟶ ψ) :
     chartOverBaseChange B S hS f V ψ ⟶ chartOverBaseChange B S hS f V φ :=
   StructuredArrow.homMk (ObjectProperty.homMk (CostructuredArrow.homMk g.hom.left (by
     change yoneda.map g.hom.left ≫ ψ.obj.hom ≫ _ = φ.obj.hom ≫ _
@@ -89,22 +88,22 @@ noncomputable def chartOverBaseChangeMap (f : X ⟶ Y) (V : SmallEtale B S hS Y.
 /-- The étale scheme chart of `X ×_Y V` attached to an étale scheme chart of `X` lying over
 `X ×_Y V`: a morphism over `X` between algebraic spaces étale over `X` is étale, by
 Stacks 03FV. -/
-noncomputable def baseChangeChartOfOver (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
+noncomputable def baseChangeChartOfOver (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op) :
-    SmallEtale B S hS (chartBaseChange B S hS f V).obj.left.obj :=
+    SmallEtale B S hS (chartBaseChange B S hS f V).1.left.1 :=
   ⟨CostructuredArrow.mk j.hom.unop.hom.left.hom,
     (isEtale_iff_presheaf_of_yoneda B S hS _).1
       (isEtale_of_isEtale_over B S hS (isAlgebraicSpace_yoneda B S hS _)
-        (chartBaseChange B S hS f V).obj.left.property X.property j.hom.unop.hom.left.hom
-        j.right.unop.obj.hom (chartBaseChange B S hS f V).obj.hom.hom
+        (chartBaseChange B S hS f V).1.left.2 X.2 j.hom.unop.hom.left.hom
+        j.right.unop.obj.hom (chartBaseChange B S hS f V).1.hom.hom
         ((isEtale_iff_presheaf_of_yoneda B S hS _).2 j.right.unop.property)
-        (chartBaseChange B S hS f V).property
+        (chartBaseChange B S hS f V).2
         (congrArg (fun m => m.hom) (Over.w j.hom.unop.hom)))⟩
 
 /-- A section of `f_*𝒪_X` over `V`, read on the étale scheme charts of `X ×_Y V`. -/
-noncomputable def directImageToGlobalFunctions (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
+noncomputable def directImageToGlobalFunctions (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     (a : (directImageSections B S hS f V).obj (structureSetSheaf B S hS X)) :
-    globalFunctions B S hS (chartBaseChange B S hS f V).obj.left.obj :=
+    globalFunctions B S hS (chartBaseChange B S hS f V).1.left.1 :=
   ⟨fun φ => (chartProjection B S hS f V (chartOverBaseChange B S hS f V φ.unop)).app
       (structureSetSheaf B S hS X) a, fun {φ ψ} g => by
     have e1 := chartProjection_app_apply B S hS f V (chartOverBaseChange B S hS f V φ.unop) a
@@ -119,7 +118,7 @@ noncomputable def directImageToGlobalFunctions (f : X ⟶ Y) (V : SmallEtale B S
 
 /-- A morphism of étale scheme charts of `X` lying over `X ×_Y V` gives a morphism of the
 attached charts of `X ×_Y V`. -/
-noncomputable def baseChangeChartOfOverMap (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
+noncomputable def baseChangeChartOfOverMap (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     {j j' : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op}
     (m : j ⟶ j') :
     baseChangeChartOfOver B S hS f V j' ⟶ baseChangeChartOfOver B S hS f V j :=
@@ -128,8 +127,8 @@ noncomputable def baseChangeChartOfOverMap (f : X ⟶ Y) (V : SmallEtale B S hS 
     exact hw))
 
 /-- A global function of `X ×_Y V`, read as a section of `f_*𝒪_X` over `V`. -/
-noncomputable def globalFunctionsToDirectImage (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
-    (s : globalFunctions B S hS (chartBaseChange B S hS f V).obj.left.obj) :
+noncomputable def globalFunctionsToDirectImage (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
+    (s : globalFunctions B S hS (chartBaseChange B S hS f V).1.left.1) :
     (directImageSections B S hS f V).obj (structureSetSheaf B S hS X) :=
   (Types.isLimitEquivSections (chartIsLimit B S hS f V)).symm
     ⟨fun j => s.val (op (baseChangeChartOfOver B S hS f V j)), fun {_ _} m =>
@@ -137,8 +136,7 @@ noncomputable def globalFunctionsToDirectImage (f : X ⟶ Y) (V : SmallEtale B S
 
 /-- Reading a global function of `X ×_Y V` as a section of `f_*𝒪_X` and back gives it back. -/
 theorem directImageToGlobalFunctions_globalFunctionsToDirectImage (f : X ⟶ Y)
-    (V : SmallEtale B S hS Y.obj) (s : globalFunctions B S hS
-        (chartBaseChange B S hS f V).obj.left.obj) :
+    (V : SmallEtale B S hS Y.1) (s : globalFunctions B S hS (chartBaseChange B S hS f V).1.left.1) :
     directImageToGlobalFunctions B S hS f V (globalFunctionsToDirectImage B S hS f V s) = s := by
   refine Subtype.ext (funext fun φ => ?_)
   exact (chartProjection_app_apply B S hS f V (chartOverBaseChange B S hS f V φ.unop)
@@ -148,12 +146,12 @@ theorem directImageToGlobalFunctions_globalFunctionsToDirectImage (f : X ⟶ Y)
 /-- The morphism comparing an étale scheme chart of `X` lying over `X ×_Y V` with the chart
 rebuilt from the attached chart of `X ×_Y V`; its underlying morphism of schemes is the
 identity. -/
-noncomputable def toChartOverBaseChange (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
+noncomputable def toChartOverBaseChange (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op) :
     j ⟶ chartOverBaseChange B S hS f V (baseChangeChartOfOver B S hS f V j) :=
   StructuredArrow.homMk (ObjectProperty.homMk (CostructuredArrow.homMk
       (𝟙 j.right.unop.obj.left) (by
-        have hw : j.hom.unop.hom.left.hom ≫ (chartBaseChange B S hS f V).obj.hom.hom =
+        have hw : j.hom.unop.hom.left.hom ≫ (chartBaseChange B S hS f V).1.hom.hom =
             j.right.unop.obj.hom := congrArg (fun m => m.hom) (Over.w j.hom.unop.hom)
         exact (Category.id_comp _).trans hw.symm)) :
       (chartOverBaseChange B S hS f V (baseChangeChartOfOver B S hS f V j)).right.unop ⟶
@@ -165,7 +163,7 @@ noncomputable def toChartOverBaseChange (f : X ⟶ Y) (V : SmallEtale B S hS Y.o
 /-- Projecting a section of `f_*𝒪_X` to the chart rebuilt from the attached chart of `X ×_Y V`
 is projecting it to the original chart. -/
 theorem chartProjection_chartOverBaseChange_baseChangeChartOfOver (f : X ⟶ Y)
-    (V : SmallEtale B S hS Y.obj)
+    (V : SmallEtale B S hS Y.1)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
     (a : (directImageSections B S hS f V).obj (structureSetSheaf B S hS X)) :
     (chartProjection B S hS f V
@@ -179,7 +177,7 @@ theorem chartProjection_chartOverBaseChange_baseChangeChartOfOver (f : X ⟶ Y)
   have hid : ∀ x, ((StructuredArrow.proj (op (chartBaseChange B S hS f V))
       (comparisonFunctor B S hS X).op ⋙ (structureSetSheaf B S hS X).obj).map
         (toChartOverBaseChange B S hS f V j)) x = x := fun x => by
-    change (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (𝟙 j.right.unop.obj.left)).op).hom x = x
+    show (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (𝟙 j.right.unop.obj.left)).op).hom x = x
     simp only [CategoryTheory.Functor.map_id, op_id]
     rfl
   refine (chartProjection_app_apply B S hS f V _ a).trans ?_
@@ -188,7 +186,7 @@ theorem chartProjection_chartOverBaseChange_baseChangeChartOfOver (f : X ⟶ Y)
 
 /-- Reading a section of `f_*𝒪_X` as a global function of `X ×_Y V` and back gives it back. -/
 theorem globalFunctionsToDirectImage_directImageToGlobalFunctions (f : X ⟶ Y)
-    (V : SmallEtale B S hS Y.obj)
+    (V : SmallEtale B S hS Y.1)
     (a : (directImageSections B S hS f V).obj (structureSetSheaf B S hS X)) :
     globalFunctionsToDirectImage B S hS f V (directImageToGlobalFunctions B S hS f V a) = a := by
   refine chartProjection_ext B S hS f V fun j => ?_
@@ -199,10 +197,10 @@ theorem globalFunctionsToDirectImage_directImageToGlobalFunctions (f : X ⟶ Y)
 /-- **The sections of `f_*𝒪_X` over an étale chart `V` of `Y` are the global functions of
 `X ×_Y V`**, as rings, the sections of the direct image carrying the ring structure transported
 from the structure sheaf of `X`. -/
-noncomputable def directImageGlobalFunctionsEquiv (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj) :
+noncomputable def directImageGlobalFunctionsEquiv (f : X ⟶ Y) (V : SmallEtale B S hS Y.1) :
     letI := ringObjRing (structureRingSheaf B S hS X) (directImageSections B S hS f V)
     (directImageSections B S hS f V).obj (structureSetSheaf B S hS X) ≃+*
-      globalFunctions B S hS (chartBaseChange B S hS f V).obj.left.obj :=
+      globalFunctions B S hS (chartBaseChange B S hS f V).1.left.1 :=
   letI := ringObjRing (structureRingSheaf B S hS X) (directImageSections B S hS f V)
   { toFun := directImageToGlobalFunctions B S hS f V
     invFun := globalFunctionsToDirectImage B S hS f V
@@ -219,9 +217,9 @@ noncomputable def directImageGlobalFunctionsEquiv (f : X ⟶ Y) (V : SmallEtale 
 
 /-- The isomorphism of `AlgebraicGeometry.Space.directImageGlobalFunctionsEquiv` reads a section
 on an étale chart of `X ×_Y V` as its projection to the attached chart of `X`. -/
-theorem directImageGlobalFunctionsEquiv_apply_val (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
+theorem directImageGlobalFunctionsEquiv_apply_val (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     (a : (directImageSections B S hS f V).obj (structureSetSheaf B S hS X))
-    (φ : (SmallEtale B S hS (chartBaseChange B S hS f V).obj.left.obj)ᵒᵖ) :
+    (φ : (SmallEtale B S hS (chartBaseChange B S hS f V).1.left.1)ᵒᵖ) :
     (directImageGlobalFunctionsEquiv B S hS f V a).val φ =
       (chartProjection B S hS f V (chartOverBaseChange B S hS f V φ.unop)).app
         (structureSetSheaf B S hS X) a :=
@@ -231,11 +229,11 @@ theorem directImageGlobalFunctionsEquiv_apply_val (f : X ⟶ Y) (V : SmallEtale 
 `AlgebraicGeometry.Space.directImageGlobalFunctionsEquiv`, the chartwise structure map of
 Stacks 03G8 on an étale chart `V` of `Y` is pullback of functions along the projection
 `X ×_Y V ⟶ V`. -/
-theorem directImageGlobalFunctionsEquiv_structureMapApp (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
-    (r : Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V), ⊤)) :
+theorem directImageGlobalFunctionsEquiv_structureMapApp (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
+    (r : Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V), ⊤)) :
     directImageGlobalFunctionsEquiv B S hS f V (structureMapApp B S hS f V r) =
-      pullbackToGlobalFunctions B S hS (chartBaseChange B S hS f V).obj.left
-        ((SmallEtale.toOver B S hS Y.obj).obj V)
+      pullbackToGlobalFunctions B S hS (chartBaseChange B S hS f V).1.left
+        ((SmallEtale.toOver B S hS Y.1).obj V)
         ((spacesBaseChange B S hS f).projection.app ((comparisonFunctor B S hS Y).obj V)) r :=
   Subtype.ext (funext fun φ =>
     chartProjection_structureMapApp B S hS f V (chartOverBaseChange B S hS f V φ.unop) r)
@@ -244,13 +242,13 @@ theorem directImageGlobalFunctionsEquiv_structureMapApp (f : X ⟶ Y) (V : Small
 `f♯ : 𝒪_Y(V) ⟶ (f_*𝒪_X)(V)` of Stacks 03G8, followed by the identification of the sections of
 the direct image with the global functions of `X ×_Y V`, is pullback of functions along the
 projection `X ×_Y V ⟶ V`. -/
-theorem directImageGlobalFunctionsEquiv_structureSharp (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
-    (r : Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V), ⊤)) :
+theorem directImageGlobalFunctionsEquiv_structureSharp (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
+    (r : Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V), ⊤)) :
     directImageGlobalFunctionsEquiv B S hS f V
         ((directImageSectionsEquiv B S hS f V).symm
           (((structureSharp B S hS f).hom.app (op V)).hom r)) =
-      pullbackToGlobalFunctions B S hS (chartBaseChange B S hS f V).obj.left
-        ((SmallEtale.toOver B S hS Y.obj).obj V)
+      pullbackToGlobalFunctions B S hS (chartBaseChange B S hS f V).1.left
+        ((SmallEtale.toOver B S hS Y.1).obj V)
         ((spacesBaseChange B S hS f).projection.app ((comparisonFunctor B S hS Y).obj V)) r := by
   have h : (directImageSectionsEquiv B S hS f V).symm
       (((structureSharp B S hS f).hom.app (op V)).hom r) = structureMapApp B S hS f V r :=
@@ -261,14 +259,14 @@ theorem directImageGlobalFunctionsEquiv_structureSharp (f : X ⟶ Y) (V : SmallE
 /-- **The structure map is bijective on an étale chart `V` of `Y` exactly when pullback of
 functions along `X ×_Y V ⟶ V` is bijective**, that is, when the regular functions on `V` are
 the global functions of `X ×_Y V`. -/
-theorem bijective_structureSharp_app_iff (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj) :
+theorem bijective_structureSharp_app_iff (f : X ⟶ Y) (V : SmallEtale B S hS Y.1) :
     Function.Bijective ((structureSharp B S hS f).hom.app (op V)).hom ↔
-      Function.Bijective (pullbackToGlobalFunctions B S hS (chartBaseChange B S hS f V).obj.left
-        ((SmallEtale.toOver B S hS Y.obj).obj V)
+      Function.Bijective (pullbackToGlobalFunctions B S hS (chartBaseChange B S hS f V).1.left
+        ((SmallEtale.toOver B S hS Y.1).obj V)
         ((spacesBaseChange B S hS f).projection.app ((comparisonFunctor B S hS Y).obj V))) := by
   let := ringObjRing (structureRingSheaf B S hS X) (directImageSections B S hS f V)
-  have hfun : ⇑(pullbackToGlobalFunctions B S hS (chartBaseChange B S hS f V).obj.left
-        ((SmallEtale.toOver B S hS Y.obj).obj V)
+  have hfun : ⇑(pullbackToGlobalFunctions B S hS (chartBaseChange B S hS f V).1.left
+        ((SmallEtale.toOver B S hS Y.1).obj V)
         ((spacesBaseChange B S hS f).projection.app ((comparisonFunctor B S hS Y).obj V))) =
       (directImageGlobalFunctionsEquiv B S hS f V ∘ (directImageSectionsEquiv B S hS f V).symm) ∘
         ((structureSharp B S hS f).hom.app (op V)).hom :=
@@ -283,33 +281,33 @@ affine source, the regular functions on `V` are the global functions of `X ×_Y 
 étale charts are a dense subsite of the small étale site (Stacks 04JS), so a morphism of
 sheaves is an isomorphism once it is bijective on affine charts. -/
 theorem isIso_structureSharp_of_isAffine (f : X ⟶ Y)
-    (h : ∀ V : SmallEtale B S hS Y.obj,
-      IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V)) →
-      Function.Bijective (pullbackToGlobalFunctions B S hS (chartBaseChange B S hS f V).obj.left
-        ((SmallEtale.toOver B S hS Y.obj).obj V)
+    (h : ∀ V : SmallEtale B S hS Y.1,
+      IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V)) →
+      Function.Bijective (pullbackToGlobalFunctions B S hS (chartBaseChange B S hS f V).1.left
+        ((SmallEtale.toOver B S hS Y.1).obj V)
         ((spacesBaseChange B S hS f).projection.app ((comparisonFunctor B S hS Y).obj V)))) :
     IsIso (structureSharp B S hS f) := by
-  have hsub : (AffineEtale.inclusion B S hS Y.obj).IsDenseSubsite
-      (AffineEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS Y.obj) :=
-    (AffineEtale.inclusion_isSpecialCocontinuous B S hS Y.obj Y.property).2
-  have := Functor.IsDenseSubsite.isCoverDense (AffineEtale.topology B S hS Y.obj)
-    (SmallEtale.topology B S hS Y.obj) (AffineEtale.inclusion B S hS Y.obj)
-  have := Functor.IsDenseSubsite.isLocallyFull (AffineEtale.topology B S hS Y.obj)
-    (SmallEtale.topology B S hS Y.obj) (AffineEtale.inclusion B S hS Y.obj)
-  refine Functor.IsCoverDense.iso_of_restrict_iso (G := AffineEtale.inclusion B S hS Y.obj)
+  have hsub : (AffineEtale.inclusion B S hS Y.1).IsDenseSubsite
+      (AffineEtale.topology B S hS Y.1) (SmallEtale.topology B S hS Y.1) :=
+    (AffineEtale.inclusion_isSpecialCocontinuous B S hS Y.1 Y.2).2
+  have := Functor.IsDenseSubsite.isCoverDense (AffineEtale.topology B S hS Y.1)
+    (SmallEtale.topology B S hS Y.1) (AffineEtale.inclusion B S hS Y.1)
+  have := Functor.IsDenseSubsite.isLocallyFull (AffineEtale.topology B S hS Y.1)
+    (SmallEtale.topology B S hS Y.1) (AffineEtale.inclusion B S hS Y.1)
+  refine Functor.IsCoverDense.iso_of_restrict_iso (G := AffineEtale.inclusion B S hS Y.1)
     (structureSharp B S hS f) ?_
   refine @NatIso.isIso_of_isIso_app _ _ _ _ _ _ _ fun U => ?_
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS Y.obj).obj U.unop.obj)) := U.unop.property
+      ((SmallEtale.toOver B S hS Y.1).obj U.unop.obj)) := U.unop.property
   exact (ConcreteCategory.isIso_iff_bijective _).2
     ((bijective_structureSharp_app_iff B S hS f U.unop.obj).2 (h U.unop.obj this))
 
 /-- **`f♯ : 𝒪_Y ⟶ f_*𝒪_X` is an isomorphism as soon as, for every étale chart `V` of `Y`, the
 regular functions on `V` are the global functions of `X ×_Y V`.** -/
 theorem isIso_structureSharp (f : X ⟶ Y)
-    (h : ∀ V : SmallEtale B S hS Y.obj,
-      Function.Bijective (pullbackToGlobalFunctions B S hS (chartBaseChange B S hS f V).obj.left
-        ((SmallEtale.toOver B S hS Y.obj).obj V)
+    (h : ∀ V : SmallEtale B S hS Y.1,
+      Function.Bijective (pullbackToGlobalFunctions B S hS (chartBaseChange B S hS f V).1.left
+        ((SmallEtale.toOver B S hS Y.1).obj V)
         ((spacesBaseChange B S hS f).projection.app ((comparisonFunctor B S hS Y).obj V)))) :
     IsIso (structureSharp B S hS f) :=
   isIso_structureSharp_of_isAffine B S hS f fun V _ => h V

@@ -119,7 +119,7 @@ theorem hasCutoffBoundedNoetherianApproximation_sheafify_bot
   have := isEmpty_of_hom_sheafify_bot X a
   refine ⟨NoetherianApproximation.const hY hqs
     (isFiniteType_viewOverIntegers_of_etaleChart hY a hsurj het), ?_⟩
-  change #PUnit.{u + 1} < B.cutoff
+  show #PUnit.{u + 1} < B.cutoff
   rw [Cardinal.mk_punit]
   exact one_lt_aleph0.trans B.aleph0_lt_cutoff
 
@@ -462,7 +462,7 @@ theorem exists_descentSituation_arrow_isCutoffBoundedSystem_of_cutoffBoundedWSys
         (f' : X' ⟶ representedAlgebraicSpace B _ hZ U), IsProper B _ hZ f'.hom →
       ∃ (I : Type u) (_ : Preorder I) (_ : IsDirected I (· ≤ ·))
         (DX DY : DescentSituation B (⊤_ Scheme.{u}) hZ hZ I) (φ : DX.system ⟶ DY.system)
-        (eX : DX.limitCone.pt ≅ X'.obj) (eY : DY.limitCone.pt ≅ yoneda.obj U),
+        (eX : DX.limitCone.pt ≅ X'.1) (eY : DY.limitCone.pt ≅ yoneda.obj U),
         (∀ i : I, DX.limitCone.π.app (op i) ≫ φ.app (op i) =
           eX.hom ≫ f'.hom ≫ eY.inv ≫ DY.limitCone.π.app (op i)) ∧
         (∀ i : I, IsProper B _ hZ (φ.app (op i)) ∧ IsFinitePresentation B _ hZ (φ.app (op i))) ∧
@@ -477,7 +477,7 @@ theorem exists_descentSituation_arrow_isCutoffBoundedSystem_of_cutoffBoundedWSys
     (fun {_} _ _ _ _ hD {_ _} G hX => ⟨G.isLimit_imageCone_of_isCutoffBoundedSystem hX hD⟩)
     (fun {_} _ _ D i₁ hD => isCutoffBoundedSystem_tail B _ hZ D i₁ hD)
     (fun {_} _ _ _ _ {_ _} G hD => G.isCutoffBoundedSystem_imageSystem_tail hD)
-    X'.property (isAlgebraicSpace_yoneda B _ hZ U) f'.hom hf'
+    X'.2 (isAlgebraicSpace_yoneda B _ hZ U) f'.hom hf'
     (isQuasiCompactSpace_yoneda_of_isAffine B _ hZ U hU)
     (isAbsolutelyQuasiSeparated_of_isQuasiSeparatedScheme B _ hZ (yoneda.obj U) hZ
       ⟨U, inferInstance, ⟨Functor.RepresentableBy.yoneda U⟩⟩)

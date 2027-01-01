@@ -1,8 +1,6 @@
 module
 
 public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Connected
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
-public import Mathlib.CategoryTheory.Limits.Types.Limits
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Quot.RelativeHomLimitPreserving
 public import StacksFrontier.AlgebraicGeometry.Spaces.ApproximationSteps
@@ -157,7 +155,7 @@ theorem limitPreserving_of_overMap {T₀ : C} (F : (Over T₀)ᵒᵖ ⥤ Type v)
   let c' : Cone D' := (Over.iteratedSliceForward (D.obj i₀)).mapCone (c.overPost i₀)
   have hc' : IsLimit ((Over.forget A ⋙ T).mapCone c') :=
     ((Functor.Initial.isLimitWhiskerEquiv (Over.forget i₀) _).symm hc).ofIsoLimit
-      (Cone.ext (Iso.refl _) (fun j => (Category.id_comp _).symm))
+      (Cones.ext (Iso.refl _) (fun j => (Category.id_comp _).symm))
   have hD' : ∀ j, IsAffine ((Over.forget A ⋙ T).obj (D'.obj j)) := fun j => hD j.left
   have hC' : IsAffine ((Over.forget A ⋙ T).obj c'.pt) := hC
   obtain ⟨hcol⟩ := h A α (hD i₀) (Over i₀) D' c' hc' hD' hC'
@@ -177,7 +175,7 @@ theorem limitPreserving_of_overMap {T₀ : C} (F : (Over T₀)ᵒᵖ ⥤ Type v)
     exact (Category.comp_id _).trans (Category.id_comp _).symm
   have hcomp : ∀ {W₁ W₂ W₃ : Over T₀} (a : W₁ ⟶ W₂) (b : W₂ ⟶ W₃) (z : F.obj (op W₃)),
       F.map a.op (F.map b.op z) = F.map (a ≫ b).op z := fun a b z => by
-    rw [op_comp, Functor.map_comp_apply]
+    rw [op_comp, FunctorToTypes.map_comp_apply]
   refine isColimit_mapCocone_of_exists_of_eventually_eq F D c ?_ ?_
   · intro x₀
     obtain ⟨j, y', hy'⟩ := Types.jointly_surjective_of_isColimit hcol (F.map isoc.hom.op x₀)
@@ -187,7 +185,7 @@ theorem limitPreserving_of_overMap {T₀ : C} (F : (Over T₀)ᵒᵖ ⥤ Type v)
         isoc.inv ≫ (Over.map α).map (c'.π.app j.unop) := by
       rw [Iso.comp_inv_eq, Category.assoc, hπ, Iso.inv_hom_id_assoc]
     rw [hcomp, hinv, ← hcomp, hy'', hcomp, Iso.inv_hom_id]
-    exact F.map_id_apply _ x₀
+    exact FunctorToTypes.map_id_apply F x₀
   · intro i x₁ x₂ hx
     let jk : Over i₀ := Over.mk (IsCofiltered.minToRight i i₀)
     let fk := IsCofiltered.minToLeft i i₀
@@ -226,23 +224,6 @@ end AffineBase
 namespace Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-
-/- Instance search for pullbacks of presheaves on `BigFppfOver B S hS` times out under Lean
-v4.35.0 (it explores `GradedObject` instances first); supply the functor-category instance. -/
-local instance (priority := high) : HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  functorCategoryHasLimitsOfShape
-
-local instance (priority := high) {Y Z W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : Y ⟶ W)
-    (g : Z ⟶ W) : HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit (cospan f g)
-
-local instance (priority := high) {Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (e : Y ≅ Z) :
-    Epi e.hom :=
-  IsIso.epi_of_iso _
-
-local instance (priority := high) {Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (e : Y ≅ Z) :
-    Epi e.inv :=
-  IsIso.epi_of_iso _
 
 /-! ### Morphisms out of base changes -/
 
@@ -293,23 +274,23 @@ of base changes. -/
 def homFromBaseChange (π : Y ⟶ yoneda.obj A) (g : Y ⟶ Q) : (Over A)ᵒᵖ ⥤ Type (u + 1) where
   obj V := HomFromBaseChangeAt x π g V.unop
   map {V V'} f := TypeCat.ofHom (fun (b : HomFromBaseChangeAt x π g V.unop) =>
-    (⟨baseChangeRestrictionMap π f.unop ≫ b.val, by
-      rw [Category.assoc, b.property, baseChangeRestrictionMap_snd_assoc]⟩ :
+    (⟨baseChangeRestrictionMap π f.unop ≫ b.1, by
+      rw [Category.assoc, b.2, baseChangeRestrictionMap_snd_assoc]⟩ :
         HomFromBaseChangeAt x π g V'.unop))
   map_id V := by
     ext b : 3
-    exact Subtype.ext ((congrArg (· ≫ b.val) (baseChangeRestrictionMap_id π V.unop)).trans
+    exact Subtype.ext ((congrArg (· ≫ b.1) (baseChangeRestrictionMap_id π V.unop)).trans
       (Category.id_comp _))
   map_comp {V V' V''} f f' := by
     ext b : 3
-    exact Subtype.ext ((congrArg (· ≫ b.val) (baseChangeRestrictionMap_comp π f'.unop f.unop)).trans
+    exact Subtype.ext ((congrArg (· ≫ b.1) (baseChangeRestrictionMap_comp π f'.unop f.unop)).trans
       (Category.assoc _ _ _))
 
 /-- Restriction in `homFromBaseChange` is precomposition with the comparison of base changes. -/
 @[simp]
 theorem homFromBaseChange_map_coe (π : Y ⟶ yoneda.obj A) (g : Y ⟶ Q) {V V' : (Over A)ᵒᵖ}
     (f : V ⟶ V') (b : (homFromBaseChange x π g).obj V) :
-    ((homFromBaseChange x π g).map f b).val = baseChangeRestrictionMap π f.unop ≫ b.val :=
+    ((homFromBaseChange x π g).map f b).1 = baseChangeRestrictionMap π f.unop ≫ b.1 :=
   rfl
 
 /-- The map of base changes induced by a morphism `φ : Y' ⟶ Y` over `A`. -/
@@ -339,14 +320,14 @@ def homFromBaseChangePrecomp {Y' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (φ : 
     (g' : Y' ⟶ Q) (hg : φ ≫ g = g') :
     homFromBaseChange x π g ⟶ homFromBaseChange x π' g' where
   app V := TypeCat.ofHom (fun (b : HomFromBaseChangeAt x π g V.unop) =>
-    (⟨baseChangePrecompMap φ π π' hπ V.unop ≫ b.val, by
-      rw [Category.assoc, b.property, baseChangePrecompMap_snd_assoc, hg]⟩ :
+    (⟨baseChangePrecompMap φ π π' hπ V.unop ≫ b.1, by
+      rw [Category.assoc, b.2, baseChangePrecompMap_snd_assoc, hg]⟩ :
         HomFromBaseChangeAt x π' g' V.unop))
   naturality V V' f := by
     ext b : 3
     refine Subtype.ext ?_
-    change baseChangePrecompMap φ π π' hπ V'.unop ≫ baseChangeRestrictionMap π f.unop ≫ b.val =
-      baseChangeRestrictionMap π' f.unop ≫ baseChangePrecompMap φ π π' hπ V.unop ≫ b.val
+    change baseChangePrecompMap φ π π' hπ V'.unop ≫ baseChangeRestrictionMap π f.unop ≫ b.1 =
+      baseChangeRestrictionMap π' f.unop ≫ baseChangePrecompMap φ π π' hπ V.unop ≫ b.1
     rw [← Category.assoc, ← Category.assoc]
     congr 1
     apply pullback.hom_ext <;> simp
@@ -357,8 +338,8 @@ def homFromBaseChangePrecomp {Y' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (φ : 
 theorem homFromBaseChangePrecomp_app_coe {Y' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (φ : Y' ⟶ Y)
     (π : Y ⟶ yoneda.obj A) (π' : Y' ⟶ yoneda.obj A) (hπ : φ ≫ π = π') (g : Y ⟶ Q)
     (g' : Y' ⟶ Q) (hg : φ ≫ g = g') (V : (Over A)ᵒᵖ) (b : (homFromBaseChange x π g).obj V) :
-    ((homFromBaseChangePrecomp x φ π π' hπ g g' hg).app V b).val =
-      baseChangePrecompMap φ π π' hπ V.unop ≫ b.val :=
+    ((homFromBaseChangePrecomp x φ π π' hπ g g' hg).app V b).1 =
+      baseChangePrecompMap φ π π' hπ V.unop ≫ b.1 :=
   rfl
 
 end HomFromBaseChange
@@ -391,17 +372,17 @@ def homFromBaseChangeYonedaIso {U : BigFppfOver B S hS} (u : U ⟶ A) (g : yoned
         uliftFunctor.{u + 1} :=
   NatIso.ofComponents (fun V => Equiv.toIso
     { toFun := fun (b : HomFromBaseChangeAt x (yoneda.map u) g V.unop) =>
-        (ULift.up ⟨yonedaEquiv ((PreservesPullback.iso yoneda V.unop.hom u).hom ≫ b.val), by
+        (ULift.up ⟨yonedaEquiv ((PreservesPullback.iso yoneda V.unop.hom u).hom ≫ b.1), by
           change x.app _ (yonedaEquiv _) = Q.map (pullback.snd V.unop.hom u).op (yonedaEquiv g)
-          rw [← yonedaEquiv_comp, Category.assoc, b.property, ← Category.assoc,
+          rw [← yonedaEquiv_comp, Category.assoc, b.2, ← Category.assoc,
             PreservesPullback.iso_hom_snd, yonedaEquiv_naturality]⟩ :
           ULift.{u + 1} ((sectionFiber B S hS x U (yonedaEquiv g)).obj
             (op ((Over.pullback u).obj V.unop))))
       invFun := fun (ξ : ULift.{u + 1} ((sectionFiber B S hS x U (yonedaEquiv g)).obj
             (op ((Over.pullback u).obj V.unop)))) =>
-        (⟨(PreservesPullback.iso yoneda V.unop.hom u).inv ≫ yonedaEquiv.symm ξ.down.val, by
-          have h : x.app (op (pullback V.unop.hom u)) ξ.down.val =
-              Q.map (pullback.snd V.unop.hom u).op (yonedaEquiv g) := ξ.down.property
+        (⟨(PreservesPullback.iso yoneda V.unop.hom u).inv ≫ yonedaEquiv.symm ξ.down.1, by
+          have h : x.app (op (pullback V.unop.hom u)) ξ.down.1 =
+              Q.map (pullback.snd V.unop.hom u).op (yonedaEquiv g) := ξ.down.2
           rw [← cancel_epi (PreservesPullback.iso yoneda V.unop.hom u).hom]
           simp only [Category.assoc, Iso.hom_inv_id_assoc, PreservesPullback.iso_hom_snd_assoc]
           apply yonedaEquiv.injective
@@ -409,23 +390,22 @@ def homFromBaseChangeYonedaIso {U : BigFppfOver B S hS} (u : U ⟶ A) (g : yoned
           HomFromBaseChangeAt x (yoneda.map u) g V.unop)
       left_inv := fun b => Subtype.ext (by
         change (PreservesPullback.iso yoneda V.unop.hom u).inv ≫ yonedaEquiv.symm (yonedaEquiv
-          ((PreservesPullback.iso yoneda V.unop.hom u).hom ≫ b.val)) = b.val
+          ((PreservesPullback.iso yoneda V.unop.hom u).hom ≫ b.1)) = b.1
         rw [Equiv.symm_apply_apply, Iso.inv_hom_id_assoc])
       right_inv := fun ξ => by
         apply ULift.ext
         apply Subtype.ext
         change yonedaEquiv ((PreservesPullback.iso yoneda V.unop.hom u).hom ≫
-          (PreservesPullback.iso yoneda V.unop.hom u).inv ≫ yonedaEquiv.symm ξ.down.val) =
-            ξ.down.val
+          (PreservesPullback.iso yoneda V.unop.hom u).inv ≫ yonedaEquiv.symm ξ.down.1) = ξ.down.1
         rw [Iso.hom_inv_id_assoc, Equiv.apply_symm_apply] }) (by
     intro V V' f
     ext b : 3
     apply ULift.ext
     apply Subtype.ext
     change yonedaEquiv ((PreservesPullback.iso yoneda V'.unop.hom u).hom ≫
-        baseChangeRestrictionMap (yoneda.map u) f.unop ≫ b.val) =
+        baseChangeRestrictionMap (yoneda.map u) f.unop ≫ b.1) =
       X.map ((Over.pullback u).map f.unop).left.op
-        (yonedaEquiv ((PreservesPullback.iso yoneda V.unop.hom u).hom ≫ b.val))
+        (yonedaEquiv ((PreservesPullback.iso yoneda V.unop.hom u).hom ≫ b.1))
     rw [← Category.assoc, preservesPullbackIso_hom_baseChangeRestrictionMap, Category.assoc,
       yonedaEquiv_naturality])
 
@@ -559,14 +539,14 @@ theorem limitPreserving_homFromBaseChange (hX : IsAlgebraicSpace B S hS X)
     apply Subtype.ext
     apply hom_ext_of_etale_atlas B S hS (hFsh V.unop) hX.isSheaf _ (hpS V.unop) (hpE V.unop)
     have h := congrArg Subtype.val hb
-    change pm V.unop ≫ b₁'.val = pm V.unop ≫ b₂'.val at h
+    change pm V.unop ≫ b₁'.1 = pm V.unop ≫ b₂'.1 at h
     rw [Category.assoc, Category.assoc, h]
   · intro V b
     apply Subtype.ext
-    change baseChangePrecompMap (yoneda.map s') (yoneda.map u) (yoneda.map ρ) hsρ V.unop ≫
-        pm V.unop ≫ b.val =
+    show baseChangePrecompMap (yoneda.map s') (yoneda.map u) (yoneda.map ρ) hsρ V.unop ≫
+        pm V.unop ≫ b.1 =
       baseChangePrecompMap (yoneda.map t') (yoneda.map u) (yoneda.map ρ) htρ V.unop ≫
-        pm V.unop ≫ b.val
+        pm V.unop ≫ b.1
     rw [← Category.assoc, ← Category.assoc]
     congr 1
     apply pullback.hom_ext
@@ -577,7 +557,7 @@ theorem limitPreserving_homFromBaseChange (hX : IsAlgebraicSpace B S hS X)
     let V₀ := V.unop
     let p := (e V₀).hom ≫ pm V₀
     obtain ⟨R₀, s, t, hR₀⟩ := exists_kernelPair_of_etale_atlas B S hS p (hpE V₀)
-    have hk : yoneda.map s ≫ ((e V₀).hom ≫ ξ.val) = yoneda.map t ≫ ((e V₀).hom ≫ ξ.val) := by
+    have hk : yoneda.map s ≫ ((e V₀).hom ≫ ξ.1) = yoneda.map t ≫ ((e V₀).hom ≫ ξ.1) := by
       let sn : pullback V₀.hom u ⟶ U := pullback.snd V₀.hom u
       let fs : pullback V₀.hom u ⟶ V₀.left := pullback.fst V₀.hom u
       have hsn : (e V₀).hom ≫ pullback.snd (yoneda.map V₀.hom) (yoneda.map u) = yoneda.map sn :=
@@ -619,7 +599,7 @@ theorem limitPreserving_homFromBaseChange (hX : IsAlgebraicSpace B S hS X)
       let eR := PreservesPullback.iso yoneda V₀.hom ρ
       let pS := baseChangePrecompMap (yoneda.map s') (yoneda.map u) (yoneda.map ρ) hsρ V₀
       let pT := baseChangePrecompMap (yoneda.map t') (yoneda.map u) (yoneda.map ρ) htρ V₀
-      have hEq : pS ≫ ξ.val = pT ≫ ξ.val := congrArg Subtype.val hξ
+      have hEq : pS ≫ ξ.1 = pT ≫ ξ.1 := congrArg Subtype.val hξ
       have hSq : ∀ (σ : R ⟶ U) (τ : R₀ ⟶ pullback V₀.hom u) (hσ : yoneda.map σ ≫ yoneda.map u =
           yoneda.map ρ), fE ≫ yoneda.map σ = yoneda.map (eE ≫ τ ≫ sn) → τ ≫ fs = s ≫ fs →
           yoneda.map ψ ≫ eR.hom ≫ baseChangePrecompMap (yoneda.map σ) (yoneda.map u)
@@ -633,18 +613,18 @@ theorem limitPreserving_homFromBaseChange (hX : IsAlgebraicSpace B S hS X)
           rw [pullback.lift_snd_assoc, Functor.map_comp, hfR, h₁]
       apply hom_ext_of_etale_atlas B S hS (isAlgebraicSpace_yoneda B S hS R₀).isSheaf
         hX.isSheaf (yoneda.map eE) hEs hEe
-      have h : (yoneda.map ψ ≫ eR.hom ≫ pS) ≫ ξ.val = (yoneda.map ψ ≫ eR.hom ≫ pT) ≫ ξ.val := by
+      have h : (yoneda.map ψ ≫ eR.hom ≫ pS) ≫ ξ.1 = (yoneda.map ψ ≫ eR.hom ≫ pT) ≫ ξ.1 := by
         simp only [Category.assoc, hEq]
       rw [hSq _ s hsρ hfEs rfl, hSq _ t htρ hfEt hsfs.symm] at h
       simpa only [Category.assoc] using h
     obtain ⟨d, hd, -⟩ := existsUnique_desc_of_surjective_etale_atlas B S hS (hFsh V₀) p hR₀
-      (hpS V₀) (hpE V₀) hX.isSheaf ((e V₀).hom ≫ ξ.val) hk
+      (hpS V₀) (hpE V₀) hX.isSheaf ((e V₀).hom ≫ ξ.1) hk
     refine ⟨⟨d, ?_⟩, ?_⟩
     · apply hom_ext_of_etale_atlas B S hS (hFsh V₀) hQ.isSheaf p (hpS V₀) (hpE V₀)
-      rw [← Category.assoc, hd, Category.assoc, ξ.property]
+      rw [← Category.assoc, hd, Category.assoc, ξ.2]
       simp only [p, pm, V₀, Category.assoc, baseChangePrecompMap_snd_assoc]
     · apply Subtype.ext
-      change pm V₀ ≫ d = ξ.val
+      show pm V₀ ≫ d = ξ.1
       rw [← cancel_epi (e V₀).hom, ← Category.assoc]
       exact hd
 
@@ -659,7 +639,7 @@ def sectionFiberOverMapIso {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (p : F 
     (Over.map α).op ⋙ sectionFiber B S hS p T₀ y ≅ sectionFiber B S hS p A (G.map α.op y) :=
   NatIso.ofComponents (fun W => Equiv.toIso (Equiv.subtypeEquivRight (fun f => by
       change _ = G.map (W.unop.hom ≫ α).op y ↔ _ = G.map W.unop.hom.op (G.map α.op y)
-      rw [op_comp, Functor.map_comp_apply]
+      rw [op_comp, FunctorToTypes.map_comp_apply]
       exact Iff.rfl))) (by
     intro W W' f
     ext w : 3
@@ -681,9 +661,9 @@ def relativeHomOfHomFromBaseChange {A : BigFppfOver B S hS} (a : yoneda.obj A �
     (relativeHom B S hS Z X Q z x hZ hX hQ).obj (op V.left) :=
   (relativeHomSections B S hS Z X Q z x hZ hX hQ V.left).symm
     { base := yoneda.map V.hom ≫ a
-      morphism := (pullbackRightPullbackFstIso a z (yoneda.map V.hom)).inv ≫ b.val
+      morphism := (pullbackRightPullbackFstIso a z (yoneda.map V.hom)).inv ≫ b.1
       commutes := by
-        rw [Category.assoc, b.property]
+        rw [Category.assoc, b.2]
         simp }
 
 /-- The section `relativeHomOfHomFromBaseChange` of `Mor_Q(Z, X)` over `V` projects to the
@@ -751,7 +731,7 @@ def homFromBaseChangeToSectionFiber {A : BigFppfOver B S hS} (a : yoneda.obj A �
     refine RelativeMorphism.ext_of_base_eq hbase ?_
     simp only [RelativeMorphism.restrict_morphism, homFromBaseChange_map_coe]
     exact (reassoc_of% (pullbackRightPullbackFstIso_inv_baseChangeRestrictionMap z a f.unop
-      hbase)) b.val
+      hbase)) b.1
 
 /-- The comparison `homFromBaseChangeToSectionFiber` is an isomorphism of presheaves. -/
 theorem isIso_homFromBaseChangeToSectionFiber {A : BigFppfOver B S hS} (a : yoneda.obj A ⟶ Q) :
@@ -765,13 +745,12 @@ theorem isIso_homFromBaseChangeToSectionFiber {A : BigFppfOver B S hS} (a : yone
         congrArg Subtype.val h0
       have h2 := (relativeHomSections B S hS Z X Q z x hZ hX hQ V.unop.left).symm.injective h1
       have h3 := eq_of_heq (RelativeMorphism.mk.inj h2).2
-      rw [cancel_epi] at h3
-      exact Subtype.ext h3
+      exact Subtype.ext ((cancel_epi _).mp h3)
     · rintro ⟨w⟩
-      let P := relativeHomSections B S hS Z X Q z x hZ hX hQ V.unop.left w.val
+      let P := relativeHomSections B S hS Z X Q z x hZ hX hQ V.unop.left w.1
       have hbase : P.base = yoneda.map V.unop.hom ≫ a := by
         apply yonedaEquiv.injective
-        rw [← yonedaEquiv_naturality, ← w.property]
+        rw [← yonedaEquiv_naturality, ← w.2]
         exact ((relativeHomData B S hS Z X Q z x hZ hX hQ).projection_sections _ _).symm
       refine ⟨⟨(pullbackRightPullbackFstIso a z (yoneda.map V.unop.hom)).hom ≫
         (pullback.congrHom hbase rfl).inv ≫ P.morphism, ?_⟩, ?_⟩
@@ -779,10 +758,10 @@ theorem isIso_homFromBaseChangeToSectionFiber {A : BigFppfOver B S hS} (a : yone
         simp [pullback.congrHom_inv]
       · apply ULift.ext
         apply Subtype.ext
-        change relativeHomOfHomFromBaseChange z x hZ hX hQ a V.unop _ = w.val
+        show relativeHomOfHomFromBaseChange z x hZ hX hQ a V.unop _ = w.1
         rw [relativeHomOfHomFromBaseChange, Equiv.symm_apply_eq]
         refine RelativeMorphism.ext_of_base_eq hbase.symm ?_
-        change (pullbackRightPullbackFstIso a z (yoneda.map V.unop.hom)).inv ≫
+        show (pullbackRightPullbackFstIso a z (yoneda.map V.unop.hom)).inv ≫
             (pullbackRightPullbackFstIso a z (yoneda.map V.unop.hom)).hom ≫
             (pullback.congrHom hbase rfl).inv ≫ P.morphism =
           (pullback.congrHom hbase.symm rfl).hom ≫ P.morphism

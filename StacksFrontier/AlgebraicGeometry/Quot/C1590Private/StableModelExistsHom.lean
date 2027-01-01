@@ -76,7 +76,7 @@ theorem ofArrows_comp_mem_topology {X Y : BigFppfOver B integerBase hZ} (b : X �
         (BigFppfOver.toScheme B integerBase hZ).map b = 𝟙 _ := by
       rw [← CategoryTheory.Functor.map_comp, IsIso.inv_hom_id, CategoryTheory.Functor.map_id]
     rw [CategoryTheory.Functor.map_comp]
-    change ((BigFppfOver.toScheme B integerBase hZ).map (e i) ≫
+    show ((BigFppfOver.toScheme B integerBase hZ).map (e i) ≫
       (BigFppfOver.toScheme B integerBase hZ).map b) x = y
     rw [Scheme.Hom.comp_apply, hx, ← Scheme.Hom.comp_apply, hb]
     rfl
@@ -100,7 +100,7 @@ through Yoneda, as an algebraic space. -/
 private noncomputable def yonedaPullback (Y : CurveFamily B hZ) {W : BigFppfOver B integerBase hZ}
     (v : W ⟶ Y.base) : AlgebraicSpaces B integerBase hZ :=
   ⟨pullback (yoneda.map v) (yonedaToBase Y), isAlgebraicSpace_pullback B integerBase hZ _ _
-    (isAlgebraicSpace_yoneda B integerBase hZ _) Y.total.property
+    (isAlgebraicSpace_yoneda B integerBase hZ _) Y.total.2
     (isAlgebraicSpace_yoneda B integerBase hZ _)⟩
 
 /-- The presheaf pullback along `yoneda.map v` is a pullback of algebraic spaces. -/
@@ -145,7 +145,7 @@ theorem IsStableModel.eq_of_forall_lift_comp (h₁ : IsStableModel B hZ g b₁ c
       pullback.fst c₁.hom sD.hom ≫ c₁.hom := (congrArg (fun k => k.hom) hXW.w).symm
   have hl : pullback.snd c₁.hom sD.hom = pullback.lift _ _ hw :=
     pullback.hom_ext (pullback.lift_fst _ _ _).symm (hc.trans (pullback.lift_snd _ _ _).symm)
-  change pullback.snd c₁.hom sD.hom ≫ u = pullback.snd c₁.hom sD.hom ≫ u'
+  show pullback.snd c₁.hom sD.hom ≫ u = pullback.snd c₁.hom sD.hom ≫ u'
   rw [hl]
   exact hk _ _ hw
 
@@ -320,18 +320,18 @@ theorem IsStableModel.exists_totalMap_of_local (h₁ : IsStableModel B hZ g b₁
     congr 2
     simp [v]
   have hfy : IsIso (yoneda.map (inv b₂ ≫ b₁)) := Functor.map_isIso _ _
-  have hglue := exists_hom_of_local Y₁.total.property Y₂.total.property z x U v hv μ hμ
+  have hglue := exists_hom_of_local Y₁.total.2 Y₂.total.2 z x U v hv μ hμ
   obtain ⟨m₀, hm₀, hm₀μ⟩ := hglue fun i j W gi gj h =>
     h₁.local_compat (inv b₂ ≫ b₁) (v i) (v j) gi gj h (μ i) (μ j) (hμ i) (hμ j) (key i) (key j)
       _ _
   refine ⟨inv b₁ ≫ b₂, ObjectProperty.homMk m₀, by simp, ?_, ?_⟩
   · apply ObjectProperty.hom_ext
-    change m₀ ≫ t₂ = z ≫ yoneda.map (inv b₁ ≫ b₂)
+    show m₀ ≫ t₂ = z ≫ yoneda.map (inv b₁ ≫ b₂)
     rw [← hm₀, Category.assoc, Category.assoc, ← Functor.map_comp]
     simp
   · apply ObjectProperty.hom_ext
-    change c₁.hom ≫ m₀ = c₂.hom
-    refine hom_ext_of_local Y₂.total.property.isSheaf (c₁.hom ≫ z) U v hv fun s => ?_
+    show c₁.hom ≫ m₀ = c₂.hom
+    refine hom_ext_of_local Y₂.total.2.isSheaf (c₁.hom ≫ z) U v hv fun s => ?_
     have hw : pullback.fst (yoneda.map (v s)) (c₁.hom ≫ z) ≫ yoneda.map (v s) =
         (pullback.snd _ _ ≫ c₁.hom) ≫ z := by
       rw [pullback.condition, Category.assoc]

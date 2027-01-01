@@ -127,7 +127,7 @@ public theorem inverseImageSquareIso_germ (x : GeometricPoint X'.obj)
       (x.map (B.inclusion.map (p ≫ f)))).obj V)
     (w₃ : (geometricPointFiber B Y.obj Y.property
       ((x.map (B.inclusion.map f')).map (B.inclusion.map g))).obj V)
-    (h₁₂ : w₁.val = w₂.val) (h₃₂ : w₃.val = w₂.val)
+    (h₁₂ : w₁.1 = w₂.1) (h₃₂ : w₃.1 = w₂.1)
     (τ : F.obj.obj (op V)) :
     ((etaleStalkPresheafFunctor B X'.obj X'.property x AddCommGrpCat.{u + 1}).map
         ((inverseImageSquareIso.{u} B p f' f g sq).hom.app F).hom)
@@ -191,7 +191,7 @@ public theorem inverseImageSquareIso_inv_germ (x : GeometricPoint X'.obj)
       (x.map (B.inclusion.map (p ≫ f)))).obj V)
     (w₃ : (geometricPointFiber B Y.obj Y.property
       ((x.map (B.inclusion.map f')).map (B.inclusion.map g))).obj V)
-    (h₁₂ : w₁.val = w₂.val) (h₃₂ : w₃.val = w₂.val)
+    (h₁₂ : w₁.1 = w₂.1) (h₃₂ : w₃.1 = w₂.1)
     (τ : F.obj.obj (op V)) :
     ((etaleStalkPresheafFunctor B X'.obj X'.property x AddCommGrpCat.{u + 1}).map
         ((inverseImageSquareIso.{u} B p f' f g sq).inv.app F).hom)
@@ -274,22 +274,22 @@ public theorem fiberPointPullbackStalkIso_square (t : GeometricPoint Y'.obj)
       ((etaleStalkSmallEtalePullObjIso B f' (x.toGeometricPoint B f' t)
         AddCommGrpCat.{u + 1} ((abPullback.{u, u + 1} B g).obj F)).hom z))
   -- the same underlying morphism, read as a lift of the three other presentations of the point
-  have pw₁ : ℓ.val ≫ B.inclusion.map V.obj.hom =
+  have pw₁ : ℓ.1 ≫ B.inclusion.map V.obj.hom =
       (((x.toGeometricPoint B f' t).map (B.inclusion.map p)).map (B.inclusion.map f)).hom :=
-    ℓ.property.trans (by
-      change (x.val ≫ B.inclusion.map f') ≫ B.inclusion.map g =
-        (x.val ≫ B.inclusion.map p) ≫ B.inclusion.map f
+    ℓ.2.trans (by
+      show (x.1 ≫ B.inclusion.map f') ≫ B.inclusion.map g =
+        (x.1 ≫ B.inclusion.map p) ≫ B.inclusion.map f
       rw [Category.assoc, Category.assoc, hsqm])
-  have pw₂ : ℓ.val ≫ B.inclusion.map V.obj.hom =
+  have pw₂ : ℓ.1 ≫ B.inclusion.map V.obj.hom =
       ((x.toGeometricPoint B f' t).map (B.inclusion.map (p ≫ f))).hom :=
-    ℓ.property.trans (by
-      change (x.val ≫ B.inclusion.map f') ≫ B.inclusion.map g =
-        x.val ≫ B.inclusion.map (p ≫ f)
+    ℓ.2.trans (by
+      show (x.1 ≫ B.inclusion.map f') ≫ B.inclusion.map g =
+        x.1 ≫ B.inclusion.map (p ≫ f)
       rw [CategoryTheory.Functor.map_comp, Category.assoc, hsqm])
-  have pℓt : ℓ.val ≫ B.inclusion.map V.obj.hom = (t.map (B.inclusion.map g)).hom :=
-    ℓ.property.trans (by
-      change (x.val ≫ B.inclusion.map f') ≫ B.inclusion.map g = t.hom ≫ B.inclusion.map g
-      rw [x.property])
+  have pℓt : ℓ.1 ≫ B.inclusion.map V.obj.hom = (t.map (B.inclusion.map g)).hom :=
+    ℓ.2.trans (by
+      show (x.1 ≫ B.inclusion.map f') ≫ B.inclusion.map g = t.hom ≫ B.inclusion.map g
+      rw [x.2])
   have hz : (etaleStalkSmallEtalePullObjIso B f' (x.toGeometricPoint B f' t)
         AddCommGrpCat.{u + 1} ((abPullback.{u, u + 1} B g).obj F)).inv
       ((etaleStalkSmallEtalePullObjIso B g
@@ -305,10 +305,10 @@ public theorem fiberPointPullbackStalkIso_square (t : GeometricPoint Y'.obj)
           AddCommGrpCat.{u + 1} F).inv m)) hγ).trans
       ((congrArg (fun m => (etaleStalkSmallEtalePullObjIso B f' (x.toGeometricPoint B f' t)
             AddCommGrpCat.{u + 1} ((abPullback.{u, u + 1} B g).obj F)).inv m)
-          (Iso.hom_inv_id_apply _ _)).trans (Iso.hom_inv_id_apply _ _))
+          (iso_inv_hom_apply _ _)).trans (iso_inv_hom_apply _ _))
   subst hz
   have hinv := inverseImageSquareIso_inv_germ.{u} B p f' f g sq
-    (x.toGeometricPoint B f' t) F V ⟨ℓ.val, pw₁⟩ ⟨ℓ.val, pw₂⟩ ℓ rfl rfl τ
+    (x.toGeometricPoint B f' t) F V ⟨ℓ.1, pw₁⟩ ⟨ℓ.1, pw₂⟩ ℓ rfl rfl τ
   -- the left-hand side is the germ of `τ` at `t`, read through the comparison along `g`
   have hpcancel : (fiberStalkBaseChangeIso.{u, u + 1} B p f' f g sq t
           ((abPullback.{u, u + 1} B f).obj F) x).inv
@@ -318,13 +318,13 @@ public theorem fiberPointPullbackStalkIso_square (t : GeometricPoint Y'.obj)
             ((x.toGeometricPoint B f' t).map (B.inclusion.map p)) AddCommGrpCat.{u + 1} F).inv
           (etaleGerm B Y.obj Y.property
             (((x.toGeometricPoint B f' t).map (B.inclusion.map p)).map (B.inclusion.map f))
-            F.obj V ⟨ℓ.val, pw₁⟩ τ))) =
+            F.obj V ⟨ℓ.1, pw₁⟩ τ))) =
       (etaleStalkSmallEtalePullObjIso B f
           ((x.toGeometricPoint B f' t).map (B.inclusion.map p)) AddCommGrpCat.{u + 1} F).inv
         (etaleGerm B Y.obj Y.property
           (((x.toGeometricPoint B f' t).map (B.inclusion.map p)).map (B.inclusion.map f))
-          F.obj V ⟨ℓ.val, pw₁⟩ τ) :=
-    Iso.inv_hom_id_apply (etaleStalkSmallEtalePullObjIso B p (x.toGeometricPoint B f' t)
+          F.obj V ⟨ℓ.1, pw₁⟩ τ) :=
+    iso_hom_inv_apply (etaleStalkSmallEtalePullObjIso B p (x.toGeometricPoint B f' t)
       AddCommGrpCat.{u + 1} ((abPullback.{u, u + 1} B f).obj F)) _
   have hfhom := fiberPointPullbackStalkIso_hom_apply.{u} B f (t.map (B.inclusion.map g)) F
     (fiberPointBaseChange B p f' f g sq t x)
@@ -332,17 +332,17 @@ public theorem fiberPointPullbackStalkIso_square (t : GeometricPoint Y'.obj)
         ((x.toGeometricPoint B f' t).map (B.inclusion.map p)) AddCommGrpCat.{u + 1} F).inv
       (etaleGerm B Y.obj Y.property
         (((x.toGeometricPoint B f' t).map (B.inclusion.map p)).map (B.inclusion.map f))
-        F.obj V ⟨ℓ.val, pw₁⟩ τ))
-  have hfcancel := Iso.inv_hom_id_apply (etaleStalkSmallEtalePullObjIso B f
+        F.obj V ⟨ℓ.1, pw₁⟩ τ))
+  have hfcancel := iso_hom_inv_apply (etaleStalkSmallEtalePullObjIso B f
     ((x.toGeometricPoint B f' t).map (B.inclusion.map p)) AddCommGrpCat.{u + 1} F)
     (etaleGerm B Y.obj Y.property
       (((x.toGeometricPoint B f' t).map (B.inclusion.map p)).map (B.inclusion.map f))
-      F.obj V ⟨ℓ.val, pw₁⟩ τ)
+      F.obj V ⟨ℓ.1, pw₁⟩ τ)
   have hleft := etaleGerm_eqToHom.{u, u + 1} B Y.obj Y.property t.residueField
-    (m := (x.val ≫ B.inclusion.map p) ≫ B.inclusion.map f)
+    (m := (x.1 ≫ B.inclusion.map p) ≫ B.inclusion.map f)
     (m' := t.hom ≫ B.inclusion.map g)
-    (by rw [Category.assoc, hsqm, ← Category.assoc, x.property])
-    F.obj V ⟨ℓ.val, pw₁⟩ ⟨ℓ.val, pℓt⟩ rfl τ
+    (by rw [Category.assoc, hsqm, ← Category.assoc, x.2])
+    F.obj V ⟨ℓ.1, pw₁⟩ ⟨ℓ.1, pℓt⟩ rfl τ
   -- the right-hand side is the same germ
   have hf'hom := fiberPointPullbackStalkIso_hom_apply.{u} B f' t
     ((abPullback.{u, u + 1} B g).obj F) x
@@ -354,7 +354,7 @@ public theorem fiberPointPullbackStalkIso_square (t : GeometricPoint Y'.obj)
         (etaleGerm B Y.obj Y.property
           (((x.toGeometricPoint B f' t).map (B.inclusion.map f')).map (B.inclusion.map g))
           F.obj V ℓ τ)))
-  have hf'cancel := Iso.inv_hom_id_apply (etaleStalkSmallEtalePullObjIso B f'
+  have hf'cancel := iso_hom_inv_apply (etaleStalkSmallEtalePullObjIso B f'
     (x.toGeometricPoint B f' t) AddCommGrpCat.{u + 1}
     ((abPullback.{u, u + 1} B g).obj F))
     ((etaleStalkSmallEtalePullObjIso B g
@@ -369,9 +369,9 @@ public theorem fiberPointPullbackStalkIso_square (t : GeometricPoint Y'.obj)
       (((x.toGeometricPoint B f' t).map (B.inclusion.map f')).map (B.inclusion.map g))
       F.obj V ℓ τ)
   have hright := etaleGerm_eqToHom.{u, u + 1} B Y.obj Y.property t.residueField
-    (m := (x.val ≫ B.inclusion.map f') ≫ B.inclusion.map g)
+    (m := (x.1 ≫ B.inclusion.map f') ≫ B.inclusion.map g)
     (m' := t.hom ≫ B.inclusion.map g)
-    (by rw [x.property]) F.obj V ℓ ⟨ℓ.val, pℓt⟩ rfl τ
+    (by rw [x.2]) F.obj V ℓ ⟨ℓ.1, pℓt⟩ rfl τ
   rw [hinv, hpcancel, hfhom]
   erw [hfcancel, hleft]
   rw [hf'hom, hf'cancel, htrans]
@@ -403,8 +403,8 @@ public theorem fShriekStalkIso_inv_natural_apply {Z W : B.Scheme} (q : Z ⟶ W)
     (h.trans (ConcreteCategory.comp_apply _ _ _))
   have h'' := h'.trans (congrArg
     (fun m => AddCommGrpCat.ofHom (fiberStalksMap.{u, u + 1} B q t φ) m)
-    (Iso.inv_hom_id_apply (fShriekStalkIso.{u, u + 1} B q t G) a))
-  exact (Iso.hom_inv_id_apply (fShriekStalkIso.{u, u + 1} B q t G') _).symm.trans
+    (iso_hom_inv_apply (fShriekStalkIso.{u, u + 1} B q t G) a))
+  exact (iso_inv_hom_apply (fShriekStalkIso.{u, u + 1} B q t G') _).symm.trans
     (congrArg (fun m => (fShriekStalkIso.{u, u + 1} B q t G').inv m) h'')
 
 variable [LocallyOfFiniteType (B.inclusion.map f)] [LocallyQuasiFinite (B.inclusion.map f)]
@@ -457,7 +457,7 @@ public theorem hasWeightedTraceStalks_baseChange' (w : X.obj → ℤ)
   -- the rest is the stalk computation of the base change
   refine (baseChangeTrace_fiberStalkOf.{u} B p f' f g sq w F hτ t x _).trans ?_
   rw [fiberPointBaseChange_weight B p f' f g sq w t x]
-  exact congrArg (fun m => w ((fiberPointBaseChange B p f' f g sq t x).val default) • m)
+  exact congrArg (fun m => w ((fiberPointBaseChange B p f' f g sq t x).1 default) • m)
     (fiberPointPullbackStalkIso_square.{u} B p f' f g sq t x F z)
 
 end Clause

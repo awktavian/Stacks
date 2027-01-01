@@ -74,16 +74,6 @@ so they need the statements here.
 * [Stacks Project, Tag 03FD](https://stacks.math.columbia.edu/tag/03FD)
 -/
 
-attribute [local instance]
-  Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyBaseTopology
-attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyTopology
-attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.isCocontinuous
-attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.isContinuous
-attribute [local instance]
-  Stacks.Sites.FibredCategory.FibredCategorySituation.isGrothendieckAbelian_baseSheaves
-attribute [local instance]
-  Stacks.Sites.FibredCategory.FibredCategorySituation.isGrothendieckAbelian_totalSheaves
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -173,7 +163,7 @@ theorem subsingleton_ext_iff_of_exact (R : B ⥤ A) [PreservesFiniteLimits R]
       refine ⟨fun hl q' => ?_, fun hl q => ?_⟩
       · obtain ⟨h, hh⟩ := hl ((e S.X₃).symm q')
         refine ⟨e S.X₂ h, ?_⟩
-        change e S.X₂ h ≫ R.map S.g = q'
+        show e S.X₂ h ≫ R.map S.g = q'
         rw [← he, hh, Equiv.apply_symm_apply]
       · obtain ⟨h', hh'⟩ := hl (e S.X₃ q)
         refine ⟨(e S.X₂).symm h', (e S.X₃).injective ?_⟩
@@ -217,32 +207,31 @@ variable (s : FibredCategorySituation.{uD, vD, uC, vC, w})
 
 /-- On the total category, sheafification of abelian sheaves in the universe in which `π` is
 formed inverts exactly the locally bijective morphisms. -/
-theorem wEqualsLocallyBijectiveTopology :
+instance wEqualsLocallyBijectiveTopology :
     s.topology.WEqualsLocallyBijective AddCommGrpCat.{max w uD vD uC vC} :=
   Stacks.Cohomology.SiteModules.site_wEqualsLocallyBijective_addCommGrp.{uC, vC,
     max w uD vD uC vC} (J := s.topology)
 
-attribute [local instance]
-  Stacks.Sites.FibredCategory.FibredCategorySituation.wEqualsLocallyBijectiveTopology
-
 /-- On the base site, sheafification of abelian sheaves in the universe in which `π` is formed
 inverts exactly the locally bijective morphisms. -/
-theorem wEqualsLocallyBijectiveBaseTopology :
+instance wEqualsLocallyBijectiveBaseTopology :
     s.base.J.WEqualsLocallyBijective AddCommGrpCat.{max w uD vD uC vC} :=
   Stacks.Cohomology.SiteModules.site_wEqualsLocallyBijective_addCommGrp.{uD, vD,
     max w uD vD uC vC} (J := s.base.J)
 
-attribute [local instance]
-  Stacks.Sites.FibredCategory.FibredCategorySituation.wEqualsLocallyBijectiveBaseTopology
-
 /-- Sheaves of modules on the total category, in the universe in which `π` is formed, form a
-Grothendieck abelian category. Not an instance: instance search finds this through
-`Stacks.SheafOfModules.Small.isGrothendieckAbelian_sheafOfModules`, the total category being
-small relative to this universe. -/
-theorem isGrothendieckAbelian_totalModules (R : Sheaf s.topology RingCat.{max w uD vD uC vC}) :
+Grothendieck abelian category. -/
+instance isGrothendieckAbelian_totalModules (R : Sheaf s.topology RingCat.{max w uD vD uC vC}) :
     IsGrothendieckAbelian.{max w uD vD uC vC} (SheafOfModules.{max w uD vD uC vC} R) :=
   SheafOfModules.isGrothendieckAbelian_of_univLE.{max w uD vD uC vC, vC, uC,
     max w uD vD uC vC} R
+
+/-- Sheaves of modules on the base site, in the universe in which `π` is formed, form a
+Grothendieck abelian category. -/
+instance isGrothendieckAbelian_baseModules (O : Sheaf s.base.J RingCat.{max w uD vD uC vC}) :
+    IsGrothendieckAbelian.{max w uD vD uC vC} (SheafOfModules.{max w uD vD uC vC} O) :=
+  SheafOfModules.isGrothendieckAbelian_of_univLE.{max w uD vD uC vC, vD, uD,
+    max w uD vD uC vC} O
 
 /-- **The cohomology of `π⁻¹ G` over an object of the total category is the cohomology of `G`
 over its image**, in the form of the vanishing of a positive-degree `Ext`:
@@ -370,7 +359,7 @@ theorem extAcyclic_extensionByZeroUnit_anyUniverse (U : s.C) :
       (extensionByZeroUnit (inverseImageRing s.topology s.base.J s.p O) U) := by
   intro I _ n hn
   rw [s.subsingleton_ext_extensionByZeroUnit_iff _ U _ n hn]
-  change Subsingleton (Abelian.Ext _
+  show Subsingleton (Abelian.Ext _
     (s.abelianInverseImage.obj ((SheafOfModules.toSheaf O).obj I)) n)
   rw [s.subsingleton_ext_extensionByZeroUnitAb_abelianInverseImage_iff U _ n hn]
   exact subsingleton_ext_extensionByZeroUnitAb_toSheaf_obj_of_injective s.base.J O I _ n hn
@@ -403,18 +392,16 @@ attribute [local instance] HasDerivedCategory.standard
 /-- **Stacks 07AC for modules along the projection of a fibred category**, existence, with no
 hypothesis: the left derived functor `Lπ_!` of degreewise lower shriek exists at every
 object. -/
-theorem hasPointwiseLeftDerivedFunctor_lowerShriekOnHomotopy_anyUniverse :
+instance hasPointwiseLeftDerivedFunctor_lowerShriekOnHomotopy_anyUniverse :
     (lowerShriekOnHomotopy s.topology s.base.J s.p O ⋙
       DerivedCategory.Qh).HasPointwiseLeftDerivedFunctor
         (sourceQuasiIso s.topology s.base.J s.p O) :=
   hasPointwiseLeftDerivedLowerShriek_of_acyclic_univLE s.topology s.base.J s.p O
     (s.lowerShriekModules_acyclic_anyUniverse O)
 
-attribute [local instance] hasPointwiseLeftDerivedFunctor_lowerShriekOnHomotopy_anyUniverse
-
 /-- `Lπ_!` stays a left derived functor after composition with derived restriction, being
 constructed by resolutions. -/
-theorem isLeftDerivedFunctor_derivedLowerShriek_comp_derivedRestriction :
+instance isLeftDerivedFunctor_derivedLowerShriek_comp_derivedRestriction :
     (derivedLowerShriek s.topology s.base.J s.p O ⋙
       derivedRestriction s.topology s.base.J s.p O).IsLeftDerivedFunctor
       ((Functor.associator DerivedCategory.Qh (derivedLowerShriek s.topology s.base.J s.p O)
@@ -424,8 +411,6 @@ theorem isLeftDerivedFunctor_derivedLowerShriek_comp_derivedRestriction :
       (sourceQuasiIso s.topology s.base.J s.p O) :=
   isLeftDerivedFunctor_derivedLowerShriek_comp_of_acyclic s.topology s.base.J s.p O
     (s.lowerShriekModules_acyclic_anyUniverse O) _
-
-attribute [local instance] isLeftDerivedFunctor_derivedLowerShriek_comp_derivedRestriction
 
 /-- `Lπ_! : D(O_C) ⥤ D(O)`, the left derived functor of the lower shriek of modules along the
 projection of a fibred category, for `O_C = π⁻¹ O`. -/

@@ -167,7 +167,7 @@ public structure RestrictedNaiveCotangentComplex
   /-- It sends the class of `g ∈ J` to `(∂g/∂xᵢ)ᵢ`. -/
   differential_mk : ∀ g : P.extension.ker,
     differential (Algebra.Extension.Cotangent.mk g) =
-      fun i => P.toAlgHom (partialDeriv i g.val)
+      fun i => P.toAlgHom (partialDeriv i g.1)
 
 namespace RestrictedNaiveCotangentComplex
 
@@ -264,25 +264,25 @@ private theorem continuous_restrictedPolynomialPDeriv {A : Type u} [CommRing A]
   let basis := restrictedPolynomialRingFilterBasis A σ
   let : TopologicalSpace R := restrictedPolynomialTopology A σ
   let : IsTopologicalRing R := restrictedPolynomialIsTopologicalRing A σ
-  change Continuous (MvPolynomial.pderiv i)
+  show Continuous (MvPolynomial.pderiv i)
   let d : Derivation A R R := MvPolynomial.pderiv i
   apply continuous_of_tendsto_nhds_zero d.toLinearMap.toAddMonoidHom
   apply (basis.toAddGroupFilterBasis.nhds_zero_hasBasis.tendsto_iff
     basis.toAddGroupFilterBasis.nhds_zero_hasBasis).mpr
   intro U hU
   change (∃ J : {J : Ideal A // IsOpen (J : Set A)},
-    U = (J.val.map C).toAddSubgroup) at hU
+    U = (J.1.map C).toAddSubgroup) at hU
   rcases hU with ⟨J, rfl⟩
-  let K : Ideal R := J.val.map C
-  have hK : K = Ideal.span (C '' (J.val : Set A)) := by
+  let K : Ideal R := J.1.map C
+  have hK : K = Ideal.span (C '' (J.1 : Set A)) := by
     calc
-      K = Ideal.map C (Ideal.span (J.val : Set A)) := by simp [K]
-      _ = Ideal.span (C '' (J.val : Set A)) := Ideal.map_span C _
+      K = Ideal.map C (Ideal.span (J.1 : Set A)) := by simp [K]
+      _ = Ideal.span (C '' (J.1 : Set A)) := Ideal.map_span C _
   refine ⟨(K : Set R), ?_, ?_⟩
   · exact ⟨J, rfl⟩
   · intro p hp
     change p ∈ K at hp
-    change MvPolynomial.pderiv i p ∈ K
+    show MvPolynomial.pderiv i p ∈ K
     rw [hK] at hp
     refine Submodule.span_induction ?_ ?_ ?_ ?_ hp
     · intro x hx
@@ -293,7 +293,7 @@ private theorem continuous_restrictedPolynomialPDeriv {A : Type u} [CommRing A]
     · intro x y hx hy hdx hdy
       simpa using K.add_mem hdx hdy
     · intro r x hx hdx
-      change d (r * x) ∈ K
+      show d (r * x) ∈ K
       rw [d.leibniz]
       have hxK : x ∈ K := by rw [hK]; exact hx
       exact K.add_mem (K.mul_mem_left _ hdx) (K.mul_mem_right _ hxK)
@@ -340,7 +340,7 @@ private theorem continuous_restrictedPowerSeriesPDerivFun {σ : Type v} (i : σ)
   let R := MvPolynomial σ A
   let : TopologicalSpace R := restrictedPolynomialTopology A σ
   let : UniformSpace R := restrictedPolynomialUniformSpace A σ
-  change Continuous (UniformSpace.Completion.extension
+  show Continuous (UniformSpace.Completion.extension
     (polynomialToRestrictedPowerSeries A σ ∘
       (MvPolynomial.pderiv i : MvPolynomial σ A → MvPolynomial σ A)))
   exact UniformSpace.Completion.continuous_extension
@@ -463,7 +463,7 @@ private theorem restrictedCotangentPartialDerivativeMap_mk
     (P : RestrictedPowerSeriesPresentation A B)
     (D : Derivation A P.ring P.ring) (g : P.extension.ker) :
     restrictedCotangentPartialDerivativeMap P D (Algebra.Extension.Cotangent.mk g) =
-      P.toAlgHom (D g.val) :=
+      P.toAlgHom (D g.1) :=
   (cotangentMapOfDerivation_mk P.extension D g).trans rfl
 
 /-- **Stacks Project, Remark 88.14.3 (Tag 0GBX).** For a presentation
@@ -495,11 +495,11 @@ public theorem nonempty_restrictedNaiveCotangentComplex
     have hfun : ⇑D = ⇑(restrictedPowerSeriesPDeriv i) :=
       hd.equalizer hD (continuous_restrictedPowerSeriesPDerivFun i) (by
         funext f
-        change D (polynomialToRestrictedPowerSeries A (Fin P.variableCount) f) =
+        show D (polynomialToRestrictedPowerSeries A (Fin P.variableCount) f) =
           restrictedPowerSeriesPDeriv i
             (polynomialToRestrictedPowerSeries A (Fin P.variableCount) f)
         rw [hpoly]
-        change (polynomialToRestrictedPowerSeries A (Fin P.variableCount))
+        show (polynomialToRestrictedPowerSeries A (Fin P.variableCount))
             (MvPolynomial.pderiv i f) =
           restrictedPowerSeriesPDerivFun i
             (polynomialToRestrictedPowerSeries A (Fin P.variableCount) f)
@@ -534,6 +534,7 @@ of finite type can be written as `B = A{x₁, …, x_r} / J`, so that the constr
 it. This is condition (7) of Lemma 0GBW. -/
 @[stacks 0GBX "every adic, topologically finite type arrow has a presentation"]
 public theorem nonempty_restrictedPowerSeriesPresentation
+    (hcont : Continuous (algebraMap A B))
     (hA : TopologicalRing.IsAdic A) (hB : TopologicalRing.IsAdic B)
     (hAfg : ∃ I : Ideal A, TopologicalRing.IsIdealOfDefinition I ∧ I.FG)
     (hBfg : ∃ J : Ideal B, TopologicalRing.IsIdealOfDefinition J ∧ J.FG)
@@ -543,7 +544,7 @@ public theorem nonempty_restrictedPowerSeriesPresentation
   rw [nonempty_restrictedPowerSeriesPresentation_iff]
   have h : _root_.RingHom.IsAdic (algebraMap A B) ∧
       TopologicalRing.IsTopologicallyOfFiniteType (algebraMap A B) := ⟨hadic, hft⟩
-  exact ((adicFiniteType_tfae (algebraMap A B) hA hB hAfg hBfg).out 1 7).mp h
+  exact ((adicFiniteType_tfae (algebraMap A B) hcont hA hB hAfg hBfg).out 1 7).mp h
 
 end Existence
 

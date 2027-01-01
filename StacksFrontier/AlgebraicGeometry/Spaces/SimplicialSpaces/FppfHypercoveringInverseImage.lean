@@ -350,22 +350,6 @@ theorem effectiveFppfDescent : EffectiveFppfDescent B S hS :=
         isEquivalence_toDescentData_singleton_of_relativelyRepresentable_comp B S hS π g hrep hcov)
       f hsurj hflat hfp
 
-/-- Stacks 03G1 for sheaves of sets, registered directly: instance search for the limits it
-needs no longer terminates within the default budget. -/
-local instance comparisonFunctor_sheafEquivalence_type_fppfHypercoveringInverseImage
-    (X : AlgebraicSpaces B S hS) :
-    ((comparisonFunctor B S hS X).sheafPushforwardContinuous (Type (u + 1))
-      (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)).IsEquivalence :=
-  comparisonFunctor_sheafEquivalence B S hS X (Type (u + 1))
-
-/-- Stacks 03G1 for abelian sheaves, registered directly: instance search for the limits it
-needs no longer terminates within the default budget. -/
-local instance comparisonFunctor_sheafEquivalence_ab_fppfHypercoveringInverseImage
-    (X : AlgebraicSpaces B S hS) :
-    ((comparisonFunctor B S hS X).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-      (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)).IsEquivalence :=
-  comparisonFunctor_sheafEquivalence B S hS X AddCommGrpCat.{u + 1}
-
 namespace EtaleComponent
 
 variable {B S hS} {A : SimplicialObject.Augmented (AlgebraicSpaces B S hS)}
@@ -418,29 +402,29 @@ so is its counit at every cartesian sheaf. -/
 theorem smallEtale_inverseImage_fullyFaithful (hyp : IsFppfHypercovering A) :
     ((((comparisonFunctor B S hS A.right).sheafPushforwardContinuous
           (Type (u + 1))
-          (SmallEtale.topology B S hS A.right.obj)
+          (SmallEtale.topology B S hS A.right.1)
           (SpacesEtale.topology B S hS A.right)).asEquivalence).inverse ⋙
         (etaleAugmentationMorphism A).inverseImage).Full ∧
       ((((comparisonFunctor B S hS A.right).sheafPushforwardContinuous
           (Type (u + 1))
-          (SmallEtale.topology B S hS A.right.obj)
+          (SmallEtale.topology B S hS A.right.1)
           (SpacesEtale.topology B S hS A.right)).asEquivalence).inverse ⋙
         (etaleAugmentationMorphism A).inverseImage).Faithful ∧
       (∀ G, ((((comparisonFunctor B S hS A.right).sheafPushforwardContinuous
           (Type (u + 1))
-          (SmallEtale.topology B S hS A.right.obj)
+          (SmallEtale.topology B S hS A.right.1)
           (SpacesEtale.topology B S hS A.right)).asEquivalence).inverse ⋙
           (etaleAugmentationMorphism A).inverseImage).essImage G ↔
         SimplicialSiteSituation.IsCartesianSheaf (etaleSimplicialSite A).situation G) ∧
       (∀ F, IsIso (((((comparisonFunctor B S hS A.right).sheafPushforwardContinuous
           (Type (u + 1))
-          (SmallEtale.topology B S hS A.right.obj)
+          (SmallEtale.topology B S hS A.right.1)
           (SpacesEtale.topology B S hS A.right)).asEquivalence).symm.toAdjunction.comp
         (etaleAugmentationMorphism A).adj).unit.app F)) ∧
       (∀ G, SimplicialSiteSituation.IsCartesianSheaf (etaleSimplicialSite A).situation G →
         IsIso (((((comparisonFunctor B S hS A.right).sheafPushforwardContinuous
           (Type (u + 1))
-          (SmallEtale.topology B S hS A.right.obj)
+          (SmallEtale.topology B S hS A.right.1)
           (SpacesEtale.topology B S hS A.right)).asEquivalence).symm.toAdjunction.comp
           (etaleAugmentationMorphism A).adj).counit.app G)) :=
   fullyFaithful_comp_equivalence _ _ _ hyp.etaleAugmentation_inverseImage_fullyFaithful
@@ -459,30 +443,30 @@ and so is its counit at every cartesian abelian sheaf. -/
 theorem smallEtale_abelianInverseImage_fullyFaithful (hyp : IsFppfHypercovering A) :
     ((((comparisonFunctor B S hS A.right).sheafPushforwardContinuous
           AddCommGrpCat.{u + 1}
-          (SmallEtale.topology B S hS A.right.obj)
+          (SmallEtale.topology B S hS A.right.1)
           (SpacesEtale.topology B S hS A.right)).asEquivalence).inverse ⋙
         Sites.abelianInverseImage (etaleAugmentationMorphism A)).Full ∧
       ((((comparisonFunctor B S hS A.right).sheafPushforwardContinuous
           AddCommGrpCat.{u + 1}
-          (SmallEtale.topology B S hS A.right.obj)
+          (SmallEtale.topology B S hS A.right.1)
           (SpacesEtale.topology B S hS A.right)).asEquivalence).inverse ⋙
         Sites.abelianInverseImage (etaleAugmentationMorphism A)).Faithful ∧
       (∀ G, ((((comparisonFunctor B S hS A.right).sheafPushforwardContinuous
           AddCommGrpCat.{u + 1}
-          (SmallEtale.topology B S hS A.right.obj)
+          (SmallEtale.topology B S hS A.right.1)
           (SpacesEtale.topology B S hS A.right)).asEquivalence).inverse ⋙
           Sites.abelianInverseImage (etaleAugmentationMorphism A)).essImage G ↔
         SimplicialSiteSituation.IsCartesianAbSheaf (etaleSimplicialSite A).situation G) ∧
       (∀ F, IsIso (((((comparisonFunctor B S hS A.right).sheafPushforwardContinuous
           AddCommGrpCat.{u + 1}
-          (SmallEtale.topology B S hS A.right.obj)
+          (SmallEtale.topology B S hS A.right.1)
           (SpacesEtale.topology B S hS A.right)).asEquivalence).symm.toAdjunction.comp
         (Stacks.Topos.AbelianPushforward.abelianInverseImageAdjPushforward
           (etaleSimplicialSite A).totalTopology (etaleAugmentationMorphism A))).unit.app F)) ∧
       (∀ G, SimplicialSiteSituation.IsCartesianAbSheaf (etaleSimplicialSite A).situation G →
         IsIso (((((comparisonFunctor B S hS A.right).sheafPushforwardContinuous
           AddCommGrpCat.{u + 1}
-          (SmallEtale.topology B S hS A.right.obj)
+          (SmallEtale.topology B S hS A.right.1)
           (SpacesEtale.topology B S hS A.right)).asEquivalence).symm.toAdjunction.comp
           (Stacks.Topos.AbelianPushforward.abelianInverseImageAdjPushforward
             (etaleSimplicialSite A).totalTopology (etaleAugmentationMorphism A))).counit.app G)) :=

@@ -178,7 +178,6 @@ def cohomologySpectralSequence :
       (show (1 : ℤ) ≤ r by omega)) ?_
     rw [HomologicalComplex₂.spectralSequenceMap₂_id]
     simp
-    rfl
   map_comp f g := by
     refine CategoryTheory.SpectralSequence.hom_ext fun r hr => ?_
     refine Eq.trans (HomologicalComplex₂.spectralSequenceMap₂_hom_eq_of_filteredHomotopy₂
@@ -279,7 +278,7 @@ theorem resolutionSectionsIsoRightDerived_hom_naturality {F F' : Sheaf S.totalTo
       (InjectiveResolution.desc f (injectiveResolution F') (injectiveResolution F))
       (InjectiveResolution.desc_commutes_zero f (injectiveResolution F')
         (injectiveResolution F)) (S.componentSectionsFunctor ⦋n⦌) q).symm
-  change HomologicalComplex.homologyMap _ (q : ℤ) ≫ HomologicalComplex.homologyMap _ (q : ℤ) =
+  show HomologicalComplex.homologyMap _ (q : ℤ) ≫ HomologicalComplex.homologyMap _ (q : ℤ) =
     HomologicalComplex.homologyMap _ (q : ℤ) ≫ HomologicalComplex.homologyMap _ (q : ℤ)
   rw [← HomologicalComplex.homologyMap_comp, ← HomologicalComplex.homologyMap_comp]
   exact congrArg (fun u => HomologicalComplex.homologyMap u (q : ℤ))

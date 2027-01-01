@@ -91,21 +91,15 @@ abbrev Modules :=
 
 variable {B S hS X}
 
-/-- The spaces-étale site of `X` is locally small at its own morphism universe. Instance search
-for this times out before reaching `locallySmall_self`, so it is stated directly. -/
-local instance (priority := high) locallySmall_spacesEtaleRingedSite_extensionByZeroStalk :
-    LocallySmall.{u + 1} (spacesEtaleRingedSite B S hS X).C :=
-  locallySmall_self _
-
 /-- The point of the spaces-étale site of `X` determined by a geometric point of `X`, with its
 fibre functor raised to the universe of the module sections. -/
-abbrev sitePoint (x : GeometricPoint B S hS X.obj) :
+abbrev sitePoint (x : GeometricPoint B S hS X.1) :
     GrothendieckTopology.Point.{u + 1} (spacesEtaleRingedSite B S hS X).J :=
   (spacesEtaleSitePoint x).ulift.{u + 1}
 
 /-- The stalk of an `𝒪_X`-module at a geometric point of `X`: the filtered colimit of its
 sections over the étale neighbourhoods of the point. -/
-abbrev moduleStalk (x : GeometricPoint B S hS X.obj) (F : Modules B S hS X) :
+abbrev moduleStalk (x : GeometricPoint B S hS X.1) (F : Modules B S hS X) :
     AddCommGrpCat.{u + 1} :=
   (sitePoint x).presheafFiber.obj F.val.presheaf
 
@@ -113,20 +107,20 @@ abbrev moduleStalk (x : GeometricPoint B S hS X.obj) (F : Modules B S hS X) :
 over `X`: the morphisms `ū : Spec(k) ⟶ U` from the field spectrum of `x̄` to the algebraic
 space `U` underlying `V` whose composite with the structure morphism `j_U : U ⟶ X` is `x̄`.
 These are the geometric points of `U` lying over `x̄`. -/
-abbrev Lifts (V : (spacesEtaleRingedSite B S hS X).C) (x : GeometricPoint B S hS X.obj) : Type u :=
+abbrev Lifts (V : (spacesEtaleRingedSite B S hS X).C) (x : GeometricPoint B S hS X.1) : Type u :=
   (spacesGeometricFiber x).obj V
 
 /-- The point of the localized site `X_{spaces,étale}/V` determined by a lift of a geometric
 point of `X`. By Tag 04H3 these are exactly the points of the localized site lying over the
 point determined by `x̄`. -/
-abbrev liftedPoint {V : (spacesEtaleRingedSite B S hS X).C} {x : GeometricPoint B S hS X.obj}
+abbrev liftedPoint {V : (spacesEtaleRingedSite B S hS X).C} {x : GeometricPoint B S hS X.1}
     (v : Lifts V x) :
     GrothendieckTopology.Point.{u + 1} ((spacesEtaleRingedSite B S hS X).J.over V) :=
   (sitePoint x).over (ULift.up v)
 
 /-- The stalk of an `𝒪_U`-module at a lift of a geometric point of `X`, the module being read
 on the localized ringed site `X_{spaces,étale}/V`. -/
-abbrev liftedStalk {V : (spacesEtaleRingedSite B S hS X).C} {x : GeometricPoint B S hS X.obj}
+abbrev liftedStalk {V : (spacesEtaleRingedSite B S hS X).C} {x : GeometricPoint B S hS X.1}
     (v : Lifts V x)
     (G : SheafOfModules.{u + 1}
       ((Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleRingedSite B S hS X).O).over V)) :
@@ -146,7 +140,7 @@ abbrev extensionByZero (V : (spacesEtaleRingedSite B S hS X).C) :
 /-- The reindexing of the direct sum of Tag 0710 along `Equiv.ulift`: its summands are
 indexed by the fibre of the raised point over `V`, which is the `ULift` of the set of lifts of
 the geometric point. -/
-def sumReindex {V : (spacesEtaleRingedSite B S hS X).C} {x : GeometricPoint B S hS X.obj}
+def sumReindex {V : (spacesEtaleRingedSite B S hS X).C} {x : GeometricPoint B S hS X.1}
     (G : SheafOfModules.{u + 1}
       ((Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleRingedSite B S hS X).O).over V)) :
     (∐ fun v : ULift.{u + 1} (Lifts V x) => liftedStalk v.down G) ≅
@@ -159,21 +153,20 @@ def sumReindex {V : (spacesEtaleRingedSite B S hS X).C} {x : GeometricPoint B S 
 
 /-- Reindexing the direct sum along `Equiv.ulift` changes no summand inclusion. -/
 @[simp]
-theorem ι_sumReindex_inv {V : (spacesEtaleRingedSite B S hS X).C} {x : GeometricPoint B S hS X.obj}
+theorem ι_sumReindex_inv {V : (spacesEtaleRingedSite B S hS X).C} {x : GeometricPoint B S hS X.1}
     (G : SheafOfModules.{u + 1}
       ((Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleRingedSite B S hS X).O).over V))
     (v : Lifts V x) :
     Sigma.ι (fun v : Lifts V x => liftedStalk v G) v ≫ (sumReindex G).inv =
       Sigma.ι (fun v : ULift.{u + 1} (Lifts V x) => liftedStalk v.down G) (ULift.up v) :=
-  Sigma.ι_comp_desc _ _
+  Sigma.ι_desc _ _
 
 /-- **Stacks 08GU.** Equation 75.10.0.2: for an étale morphism `j_U : U ⟶ X` of algebraic
 spaces, a sheaf of `𝒪_U`-modules `𝒢` and a geometric point `x̄ : Spec(k) ⟶ X`, the stalk of
 the extension by zero `j_{U!}𝒢` at `x̄` is the direct sum of the stalks of `𝒢` at the
 geometric points `ū : Spec(k) ⟶ U` with `j_U ∘ ū = x̄`. -/
 @[stacks 08GU, sga "4 IV 11.3.5" "special case"]
-def stalkExtensionByZeroIso (V : (spacesEtaleRingedSite B S hS X).C) (x : GeometricPoint B S
-    hS X.obj)
+def stalkExtensionByZeroIso (V : (spacesEtaleRingedSite B S hS X).C) (x : GeometricPoint B S hS X.1)
     (G : SheafOfModules.{u + 1}
       ((Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleRingedSite B S hS X).O).over V)) :
     moduleStalk x ((extensionByZero V).obj G) ≅ ∐ fun v : Lifts V x => liftedStalk v G :=
@@ -184,7 +177,7 @@ def stalkExtensionByZeroIso (V : (spacesEtaleRingedSite B S hS X).C) (x : Geomet
 inclusion of the summand of Tag 0710 indexed by that lift, read in the fibre of the raised
 point. -/
 theorem ι_stalkExtensionByZeroIso_inv (V : (spacesEtaleRingedSite B S hS X).C)
-    (x : GeometricPoint B S hS X.obj)
+    (x : GeometricPoint B S hS X.1)
     (G : SheafOfModules.{u + 1}
       ((Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleRingedSite B S hS X).O).over V))
     (v : Lifts V x) :
@@ -199,7 +192,7 @@ theorem ι_stalkExtensionByZeroIso_inv (V : (spacesEtaleRingedSite B S hS X).C)
 `j_{U!}𝒢` vanishes. -/
 @[stacks 08GU "vanishing away from the image"]
 theorem isZero_moduleStalk_extensionByZero (V : (spacesEtaleRingedSite B S hS X).C)
-    (x : GeometricPoint B S hS X.obj)
+    (x : GeometricPoint B S hS X.1)
     (G : SheafOfModules.{u + 1}
       ((Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleRingedSite B S hS X).O).over V))
     [IsEmpty (Lifts V x)] :
@@ -209,33 +202,33 @@ theorem isZero_moduleStalk_extensionByZero (V : (spacesEtaleRingedSite B S hS X)
 /-- The geometric point of `U` determined by a lift of a geometric point `x̄` of `X`: it keeps
 the field of `x̄` and has the lift as its section, so distinct lifts give distinct geometric
 points. -/
-def liftGeometricPoint {V : (spacesEtaleRingedSite B S hS X).C} {x : GeometricPoint B S hS X.obj}
+def liftGeometricPoint {V : (spacesEtaleRingedSite B S hS X).C} {x : GeometricPoint B S hS X.1}
     (v : Lifts V x) :
-    GeometricPoint B S hS ((SpacesEtale.toSpaces B S hS X).obj V).obj :=
+    GeometricPoint B S hS ((SpacesEtale.toSpaces B S hS X).obj V).1 :=
   ⟨{ carrier := x.val.carrier
      field := x.val.field
      contained := x.val.contained
      toBase := x.val.toBase
-     value := v.val }, x.property⟩
+     value := v.1 }, x.2⟩
 
 /-- A lift of a geometric point of `X` is a geometric point of `U` whose image under the
 structure morphism `j_U : U ⟶ X` is the given one. -/
 theorem geometricPointMap_liftGeometricPoint {V : (spacesEtaleRingedSite B S hS X).C}
-    {x : GeometricPoint B S hS X.obj} (v : Lifts V x) :
+    {x : GeometricPoint B S hS X.1} (v : Lifts V x) :
     geometricPointMap ((SpacesEtale.inclusion B S hS X).obj V).hom.hom
       (liftGeometricPoint v) = x := by
   apply Subtype.ext
   dsimp only [geometricPointMap, liftGeometricPoint, FieldValuedPoint.map]
   congr 1
-  exact v.property
+  exact v.2
 
 /-- **Stacks 08GU.** The index set of Equation 08GU is the set of geometric points of `U`
 lying over the given geometric point of `X`. -/
 @[stacks 08GU "the index set"]
 def liftsEquivGeometricPoints (V : (spacesEtaleRingedSite B S hS X).C)
-    (x : GeometricPoint B S hS X.obj) :
+    (x : GeometricPoint B S hS X.1) :
     Lifts V x ≃
-      {y : GeometricPoint B S hS ((SpacesEtale.toSpaces B S hS X).obj V).obj //
+      {y : GeometricPoint B S hS ((SpacesEtale.toSpaces B S hS X).obj V).1 //
         geometricPointMap ((SpacesEtale.inclusion B S hS X).obj V).hom.hom y = x} :=
   Equiv.ofBijective (fun v => ⟨liftGeometricPoint v, geometricPointMap_liftGeometricPoint v⟩) <| by
     constructor

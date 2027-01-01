@@ -46,16 +46,6 @@ exact.
 * [Stacks Project, Tag 0159](https://stacks.math.columbia.edu/tag/0159)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
@@ -203,11 +193,8 @@ attribute [local instance] Stacks.ExactDerivedPlus.commShiftMapDerivedCategoryPl
 /-- `Annihilation07Q9` is `Stacks.Triangulated.ConeHomologyAnnihilation` at the
 abelian sheaves on the small Zariski site, on the nose. -/
 theorem annihilation07Q9_eq_coneHomologyAnnihilation (S : GlobalCrystallineSituation.{u})
-    [haveI := instHasSheafifyOpensAddCommGrpCat S;
-      HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})] (q : ℕ)
-    {A B : haveI := instHasSheafifyOpensAddCommGrpCat S;
-      DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})} (α : A ⟶ B) :
-    haveI := instHasSheafifyOpensAddCommGrpCat S
+    [HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})] (q : ℕ)
+    {A B : DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})} (α : A ⟶ B) :
     Annihilation07Q9 S q α =
       Stacks.Triangulated.ConeHomologyAnnihilation
         (Sheaf (opensTopology S) AddCommGrpCat.{u + 1}) q α :=
@@ -215,20 +202,15 @@ theorem annihilation07Q9_eq_coneHomologyAnnihilation (S : GlobalCrystallineSitua
 
 /-! ### Restriction of abelian sheaves to an open of `X` -/
 
-/-- Abelian sheaves on the localized small Zariski site `(X_Zar)/U` admit sheafification at the
-coefficient universe `u + 1`, one universe above the site.
-
-Not an instance: the rest of this file installs it with `attribute [local instance high]`, the
-only file that needs it. -/
-theorem instHasSheafifyOpensOverAddCommGrpCat (S : GlobalCrystallineSituation.{u})
-    (U : S.X.Opens) : HasSheafify ((opensTopology S).over U) AddCommGrpCat.{u + 1} :=
-  GrothendieckTopology.hasSheafify_addCommGrpCat.{u + 1, u, u} _
-
-attribute [local instance high] instHasSheafifyOpensOverAddCommGrpCat
-
 section Restriction
 
 variable (S : GlobalCrystallineSituation.{u})
+
+/-- Abelian sheaves on the localized small Zariski site `(X_Zar)/U` admit sheafification at the
+coefficient universe `u + 1`. -/
+instance instHasSheafifyOpensOverAddCommGrpCat (U : S.X.Opens) :
+    HasSheafify ((opensTopology S).over U) AddCommGrpCat.{u + 1} :=
+  GrothendieckTopology.hasSheafify_addCommGrpCat.{u + 1, u, u} _
 
 /-- **Restriction of abelian sheaves from `X_Zar` to the localized site at an open `U`**, along
 `Over.forget U`: on sections it is `(M ∣_ U)(V) = M(V)` for `V` an open of `X` contained in
@@ -258,7 +240,7 @@ identity of `M(V)` for every open `V ≤ U`. -/
 theorem smul_id_obj_eq_zero_of_smul_id_opensOverRestriction_eq_zero (U : S.X.Opens)
     (M : Sheaf (opensTopology S) AddCommGrpCat.{u + 1}) (q : ℤ)
     (h : q • 𝟙 ((opensOverRestriction S U).obj M) = 0) (V : S.X.Opens) (hV : V ≤ U) :
-    q • 𝟙 (M.obj.obj (op V)) = 0 :=
+    q • 𝟙 (M.val.obj (op V)) = 0 :=
   congrArg (fun g : (opensOverRestriction S U).obj M ⟶ (opensOverRestriction S U).obj M ↦
     g.hom.app (op (Over.mk (homOfLE hV)))) h
 
@@ -276,19 +258,19 @@ annihilates the identity of `M(V)` for every open `V` contained in some `U i`.  
 `q • 𝟙 M = 0`. -/
 theorem smul_id_eq_zero_of_forall_le (M : Sheaf (opensTopology S) AddCommGrpCat.{u + 1}) (q : ℤ)
     {ι : Type*} (U : ι → S.X.Opens) (hU : (⨆ i, U i) = ⊤)
-    (h : ∀ (i : ι) (V : S.X.Opens), V ≤ U i → q • 𝟙 (M.obj.obj (op V)) = 0) :
+    (h : ∀ (i : ι) (V : S.X.Opens), V ≤ U i → q • 𝟙 (M.val.obj (op V)) = 0) :
     q • 𝟙 M = 0 := by
-  have hsec : ∀ (i : ι) (V : S.X.Opens), V ≤ U i → ∀ t : ToType (M.obj.obj (op V)), q • t = 0 :=
+  have hsec : ∀ (i : ι) (V : S.X.Opens), V ≤ U i → ∀ t : ToType (M.val.obj (op V)), q • t = 0 :=
     fun i V hV t ↦ by simpa using ConcreteCategory.congr_hom (h i V hV) t
   refine Sheaf.hom_ext ?_
   ext V s
-  change (AddCommGrpCat.Hom.hom ((q • 𝟙 (M.obj.obj V))) s) = _
+  show (AddCommGrpCat.Hom.hom ((q • 𝟙 (M.val.obj V))) s) = _
   have hsheaf := TopCat.Sheaf.eq_of_locally_eq' (F := M) (fun i ↦ V.unop ⊓ U i) V.unop
     (fun _ ↦ homOfLE inf_le_left) (by rw [← inf_iSup_eq, hU, inf_top_eq]) (q • s) 0 ?_
   · simpa using hsheaf
   · intro i
     have hzero : (AddCommGrpCat.Hom.hom
-        (M.obj.map (homOfLE (inf_le_left : V.unop ⊓ U i ≤ V.unop)).op)) (q • s) = 0 := by
+        (M.val.map (homOfLE (inf_le_left : V.unop ⊓ U i ≤ V.unop)).op)) (q • s) = 0 := by
       rw [map_zsmul]
       exact hsec i (V.unop ⊓ U i) inf_le_right _
     simpa using hzero
@@ -311,8 +293,7 @@ end SheafLocality
 section Locality
 
 variable (S : GlobalCrystallineSituation.{u})
-  [haveI := instHasSheafifyOpensAddCommGrpCat S;
-    HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
+  [HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
 
 /-- **`Annihilation07Q9` descends along an open covering of `X`.**  Let `U` be a
 family of opens covering `X`, and for each `i` let `G i` be a triangulated functor from
@@ -321,16 +302,14 @@ cohomology objects are the restrictions of the cohomology sheaves. If each `(G i
 satisfies the conclusion of [Stacks, Tag 07Q9] for `q`, then so does `α`. The isomorphisms `e`
 are not required to be natural. -/
 theorem annihilation07Q9_of_forall_restriction (q : ℕ)
-    {A B : haveI := instHasSheafifyOpensAddCommGrpCat S;
-      DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})} (α : A ⟶ B)
+    {A B : DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})} (α : A ⟶ B)
     {ι : Type*} (U : ι → S.X.Opens) (hU : (⨆ i, U i) = ⊤)
     [∀ i : ι, HasDerivedCategory.{w''}
       (Sheaf ((opensTopology S).over (U i)) AddCommGrpCat.{u + 1})]
-    (G : haveI := instHasSheafifyOpensAddCommGrpCat S;
-      ∀ i : ι, DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1}) ⥤
+    (G : ∀ i : ι, DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1}) ⥤
       DerivedCategory.Plus (Sheaf ((opensTopology S).over (U i)) AddCommGrpCat.{u + 1}))
     [∀ i : ι, (G i).CommShift ℤ] [∀ i : ι, (G i).IsTriangulated]
-    (e : haveI := instHasSheafifyOpensAddCommGrpCat S; ∀ (i : ι) (j : ℤ)
+    (e : ∀ (i : ι) (j : ℤ)
       (K : DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})),
       (DerivedCategory.Plus.homologyFunctor
           (Sheaf ((opensTopology S).over (U i)) AddCommGrpCat.{u + 1}) j).obj ((G i).obj K) ≅
@@ -354,17 +333,14 @@ theorem annihilation07Q9_of_forall_restriction (q : ℕ)
 holds for the derived restriction of `α` to every member of an open covering of `X`, it holds for
 `α`. -/
 theorem annihilation07Q9_of_forall_opensOverRestriction (q : ℕ)
-    {A B : haveI := instHasSheafifyOpensAddCommGrpCat S;
-      DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})} (α : A ⟶ B)
+    {A B : DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})} (α : A ⟶ B)
     {ι : Type*} (U : ι → S.X.Opens) (hU : (⨆ i, U i) = ⊤)
     [∀ i : ι, HasDerivedCategory.{w''}
       (Sheaf ((opensTopology S).over (U i)) AddCommGrpCat.{u + 1})]
-    (h : haveI := instHasSheafifyOpensAddCommGrpCat S;
-      ∀ i : ι, Stacks.Triangulated.ConeHomologyAnnihilation
+    (h : ∀ i : ι, Stacks.Triangulated.ConeHomologyAnnihilation
       (Sheaf ((opensTopology S).over (U i)) AddCommGrpCat.{u + 1}) q
         ((opensOverRestriction S (U i)).mapDerivedCategoryPlus.map α)) :
     Annihilation07Q9 S q α :=
-  haveI := instHasSheafifyOpensAddCommGrpCat S
   have : ∀ i : ι, (opensOverRestriction S (U i)).mapDerivedCategoryPlus.IsTriangulated :=
     fun _ ↦ Stacks.ExactDerivedPlus.isTriangulated_mapDerivedCategoryPlus _
   annihilation07Q9_of_forall_restriction S q α U hU

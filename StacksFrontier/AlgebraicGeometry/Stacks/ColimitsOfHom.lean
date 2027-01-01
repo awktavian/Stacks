@@ -4,7 +4,9 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleEquiUniverseMode
 public import StacksFrontier.AlgebraicGeometry.Stacks.Quasicoherent.Descent.FibredTensorHypotheses
 public import StacksFrontier.AlgebraicGeometry.Stacks.Quasicoherent.InternalHom
 public import StacksFrontier.AlgebraicGeometry.Stacks.Sheaves.FibreProducts
-public import StacksFrontier.CategoryTheory.Sites.Modules.InternalHomAndFlatness.InternalHomFilteredColimitsSections
+public import
+ StacksFrontier.CategoryTheory.Sites.Modules.InternalHomAndFlatness.InternalHomFilteredColimitsSections
+import StacksCore.Tactic.StacksAttribute
 
 /-!
 # Stacks 0GQZ: Hom out of a finitely presented module and filtered colimits on a stack
@@ -107,8 +109,8 @@ algebraic-spaces tree. It is a generalisation of the bespoke
 construction of `AlgebraicGeometry.Space.smallEtaleModelRingedSite`, which is left untouched.
 
 The index category of the colimit is small in the module universe, `K : Type u` with
-`Category.{u} K`, which is what Stacks 0GMZ and the library's form of Stacks 0GN0 ask for; the
-source quantifies over an arbitrary directed set.
+`Category.{u} K`, which is what Stacks 0GMZ and the library's form of Stacks 0GN0 ask for; the source
+quantifies over an arbitrary directed set.
 
 The two `HasColimit` hypotheses are instance binders rather than consequences: on the fppf site of
 a category fibred in groupoids with no smallness hypothesis the module category is not known to
@@ -149,6 +151,15 @@ namespace Stacks.SheafOfModules.SmallModelSite
 universe u u₁ v₁
 
 variable {C : Type u₁} [Category.{v₁} C] [EssentiallySmall.{u} C]
+
+/-- The equivalence between a model of `C` in the universe `u` and `C` itself, in the direction
+in which the model is the source. -/
+noncomputable def equivalence : SmallModel.{u} C ≌ C where
+  functor := (equivSmallModel.{u} C).inverse
+  inverse := (equivSmallModel.{u} C).functor
+  unitIso := (equivSmallModel.{u} C).counitIso.symm
+  counitIso := (equivSmallModel.{u} C).unitIso.symm
+  functor_unitIso_comp _ := by simp
 
 variable (J : GrothendieckTopology C)
 
@@ -192,19 +203,15 @@ noncomputable def ringedSite : RingedSite.{u, u, u} where
 
 /-- Continuity of the model equivalence, restated for the topology of
 `Stacks.SheafOfModules.SmallModelSite.ringedSite`, which instance search does not unfold. -/
-theorem ringedSite_functor_isContinuous :
+instance ringedSite_functor_isContinuous :
     (equivalence.{u} (C := C)).functor.IsContinuous (ringedSite.{u} J O).J J :=
   functor_isContinuous.{u} J
 
-attribute [local instance] Stacks.SheafOfModules.SmallModelSite.ringedSite_functor_isContinuous
-
 /-- Continuity of the inverse of the model equivalence, restated for the topology of
 `Stacks.SheafOfModules.SmallModelSite.ringedSite`. -/
-theorem ringedSite_inverse_isContinuous :
+instance ringedSite_inverse_isContinuous :
     (equivalence.{u} (C := C)).inverse.IsContinuous J (ringedSite.{u} J O).J :=
   inverse_isContinuous.{u} J
-
-attribute [local instance] Stacks.SheafOfModules.SmallModelSite.ringedSite_inverse_isContinuous
 
 variable [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
 
@@ -227,6 +234,11 @@ noncomputable def modulesEquivalence :
           (ringedSite.{u} J O).O) :=
   Stacks.SheafOfModules.reindexEquivalence (equivalence.{u} (C := C))
     ((Stacks.SheafOfModules.Tensor.ringSheaf (J := J)) O)
+
+/-- The model has fibre products, transported from the given site along the model
+equivalence. -/
+instance hasPullbacks_smallModel [HasPullbacks C] : HasPullbacks (SmallModel.{u} C) :=
+  Adjunction.hasLimitsOfShape_of_equivalence (equivalence.{u} (C := C)).functor
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- **Finite presentation is carried to the equi-universe model.** If a sheaf of modules on the
@@ -293,10 +305,6 @@ theorem preservesColimitsOfShape_coyoneda_of_isFinitePresentation_model
   preservesColimitsOfShape_coyoneda_of_model.{u} J O G K
 
 end Stacks.SheafOfModules.SmallModelSite
-
-attribute [local instance] Stacks.SheafOfModules.SmallModelSite.ringedSite_functor_isContinuous
-
-attribute [local instance] Stacks.SheafOfModules.SmallModelSite.ringedSite_inverse_isContinuous
 
 /-! ### Hom out of a fixed object of a full subcategory -/
 

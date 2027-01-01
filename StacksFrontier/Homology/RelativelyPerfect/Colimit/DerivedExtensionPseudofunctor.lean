@@ -59,6 +59,8 @@ variable
           (extensionOfScalarsComplexComp.{max uR uA, uM} f g).inv.app P)
 
 
+-- elaborating the composite natural transformations of derived functors below
+set_option backward.isDefEq.respectTransparency false in
 include hcomp in
 private def isColimit_stage_derivedHomFunctor
     {R₀ : Type uR} [CommRing R₀]
@@ -178,6 +180,7 @@ private theorem derivedExtensionScalarsComp_id_left
   rw [Category.assoc, hleft]
   exact (Category.comp_id _).trans (Category.id_comp _).symm
 
+set_option backward.isDefEq.respectTransparency false in
 include hcomp in
 private def derivedExtensionScalarsPseudofunctor :
     LocallyDiscrete CommRingCat.{u} ⥤ᵖ Cat.{max u v + 1, max u v + 1} :=
@@ -227,6 +230,7 @@ private def derivedExtensionScalarsPseudofunctor :
         Category.comp_id]
       exact hh.symm)
 
+set_option backward.isDefEq.respectTransparency false in
 include hcomp in
 private lemma derivedDiagram_mapId_inv
     {Index : Type uI} [Category.{uJ} Index] (diagram : Index ⥤ CommRingCat.{u})
@@ -236,7 +240,7 @@ private lemma derivedDiagram_mapId_inv
       (derivedExtensionScalarsId.{u, v} (diagram.obj stage)).hom.app object ≫
         (derivedExtensionScalarsCongr.{u, v}
           (congrArg CommRingCat.Hom.hom (diagram.map_id stage).symm)).hom.app object := by
-  change (derivedExtensionScalarsId.{u, v} (diagram.obj stage)).hom.app object ≫
+  show (derivedExtensionScalarsId.{u, v} (diagram.obj stage)).hom.app object ≫
       ((derivedExtensionScalarsPseudofunctor comp hcomp).map₂
         (diagram.toPseudofunctor.mapId ⟨stage⟩).inv).toNatTrans.app object = _
   congr 1
@@ -255,7 +259,7 @@ private lemma derivedDiagram_mapComp_inv
       (comp (diagram.map first).hom (diagram.map second).hom).hom.app object ≫
         (derivedExtensionScalarsCongr.{u, v}
           (congrArg CommRingCat.Hom.hom (diagram.map_comp first second).symm)).hom.app object := by
-  change (comp (diagram.map first).hom (diagram.map second).hom).hom.app object ≫
+  show (comp (diagram.map first).hom (diagram.map second).hom).hom.app object ≫
       ((derivedExtensionScalarsPseudofunctor comp hcomp).map₂
         (diagram.toPseudofunctor.mapComp first.toLoc second.toLoc).inv).toNatTrans.app object = _
   congr 1
@@ -281,7 +285,8 @@ private def extendScalarsAlgebraMapEquiv {A : Type uA} {B : Type uB}
     map_smul' := by
       intro b x
       change e (b • x) = b • e x
-      induction x using TensorProduct.inductionOn with
+      induction x using TensorProduct.induction_on with
+      | zero => simp
       | tmul c m => rw [ModuleCat.ExtendScalars.smul_tmul]; simp [e, eB, TensorProduct.smul_tmul']
       | add x y hx hy => simpa only [smul_add, map_add] using congrArg₂ (· + ·) hx hy }
 
@@ -312,12 +317,14 @@ private lemma flat_extendScalars_of_isPushout {R : Type uR} {A : Type uA} {S : T
     { e.toAddEquiv with
       map_smul' := by
         intro s x
-        change e ((algebraMap S B s) • x) = s • e x
+        show e ((algebraMap S B s) • x) = s • e x
         simp only [map_smul, IsScalarTower.algebraMap_smul] }
   exact Module.Flat.of_linearEquiv
     (e'.trans (Algebra.IsPushout.cancelBaseChange R S A B M))
 
 
+-- elaborating the composite natural transformations of derived functors below
+set_option backward.isDefEq.respectTransparency false in
 private theorem isRelativelyPerfect_derivedExtensionScalars_of_isPushout
     {R S : Type uR} {A B : Type uA}
     [CommRing R] [CommRing A] [CommRing S] [CommRing B]
@@ -392,13 +399,13 @@ theorem isRelativelyPerfect_tensorProduct_map
   let : IsScalarTower R₀ S T := IsScalarTower.of_algebraMap_eq fun x ↦ (f.commutes x).symm
   let : Algebra A B := g.toAlgebra
   let : IsScalarTower S A B := IsScalarTower.of_algebraMap_eq fun x ↦ by
-    change f x ⊗ₜ[R₀] 1 = g (x ⊗ₜ[R₀] 1)
+    show f x ⊗ₜ[R₀] 1 = g (x ⊗ₜ[R₀] 1)
     simp [g]
   let : Algebra.IsPushout S T A B :=
     @Algebra.IsPushout.tensorProduct_tensorProduct R₀ A₀ S T
       _ _ _ _ _ _ _ _ _ g.toAlgebra inferInstance (by
         ext x
-        change g (1 ⊗ₜ[R₀] x) = 1 ⊗ₜ[R₀] x
+        show g (1 ⊗ₜ[R₀] x) = 1 ⊗ₜ[R₀] x
         simp [g])
   let L := totalDerivedExtensionScalars.{max uR uA, max uR uA, uM} g
   have : L.functor.IsLeftDerivedFunctor L.comparison
@@ -471,14 +478,14 @@ private lemma pullbackFiberProj_eq_compIso_inv
     {U V W : C} (x : p.Fiber U) (f : V ⟶ U) (g : W ⟶ V) :
     Functor.pullbackFiberProj x f g =
       Fiber.fiberInclusion.map (Functor.pullbackFiberCompIso x f g).inv ≫
-        IsPreFibered.pullbackMap (Functor.pullbackFiber p x f).property g := by
+        IsPreFibered.pullbackMap (Functor.pullbackFiber p x f).2 g := by
   symm
   have hh : p.IsHomLift (𝟙 W ≫ g)
       (Fiber.fiberInclusion.map (Functor.pullbackFiberCompIso x f g).inv ≫
-        IsPreFibered.pullbackMap (Functor.pullbackFiber p x f).property g) := inferInstance
+        IsPreFibered.pullbackMap (Functor.pullbackFiber p x f).2 g) := inferInstance
   have : p.IsHomLift g
       (Fiber.fiberInclusion.map (Functor.pullbackFiberCompIso x f g).inv ≫
-        IsPreFibered.pullbackMap (Functor.pullbackFiber p x f).property g) := by simpa using hh
+        IsPreFibered.pullbackMap (Functor.pullbackFiber p x f).2 g) := by simpa using hh
   apply Functor.pullbackFiberProj_uniq x f g
   rw [Category.assoc, Functor.pullbackFiberCompIso_inv_fac]
 
@@ -493,7 +500,7 @@ private def splitFiberEvaluationRestrictIso {V W : C} (g : W ⟶ V) :
       (Functor.pullbackFiberCompIso o.obj o.hom g).hom ≫
         Functor.SplitFiber.restrictHom g (Functor.SplitFiber.toFiberHom α)
     apply Functor.fiber_hom_ext_of_cartesian (g ≫ o'.hom)
-      (IsPreFibered.pullbackMap o'.obj.property (g ≫ o'.hom)) inferInstance
+      (IsPreFibered.pullbackMap o'.obj.2 (g ≫ o'.hom)) inferInstance
     simp only [Functor.map_comp, Category.assoc, Functor.pullbackFiberCompIso_hom_fac,
       Functor.SplitFiber.restrictHom_fac]
     rw [pullbackFiberProj_eq_compIso_inv]
@@ -521,7 +528,7 @@ private lemma coGrothendieck_cartesianLift_naturality {V W : I} (f : W ⟶ V)
         CoGrothendieck.cartesianLift Y f =
       CoGrothendieck.cartesianLift X f ≫ (CoGrothendieck.ι F V).map α := by
   ext
-  · change 𝟙 W ≫ f = f ≫ 𝟙 V
+  · show 𝟙 W ≫ f = f ≫ 𝟙 V
     exact (Category.id_comp f).trans (Category.comp_id f).symm
   · simp only [CoGrothendieck.ι, CoGrothendieck.categoryStruct_comp_base, op_comp,
       Quiver.Hom.comp_toLoc, CoGrothendieck.categoryStruct_comp_fiber,
@@ -539,15 +546,14 @@ private def coGrothendieckPullbackObjIso {V W : I} (f : W ⟶ V) (X : F.obj ⟨o
         ((F.map f.op.toLoc).toFunctor.obj X) := by
   letI := CoGrothendieck.isStronglyCartesian_homCartesianLift X f
   exact Functor.fiberIsoOfCartesian f
-    (IsPreFibered.pullbackMap
-        ((Fiber.inducedFunctor (CoGrothendieck.comp_const F V)).obj X).property f)
+    (IsPreFibered.pullbackMap ((Fiber.inducedFunctor (CoGrothendieck.comp_const F V)).obj X).2 f)
     (CoGrothendieck.cartesianLift X f) inferInstance inferInstance
 
+set_option backward.isDefEq.respectTransparency false in
 private lemma coGrothendieckPullbackObjIso_fac {V W : I} (f : W ⟶ V) (X : F.obj ⟨op V⟩) :
     Fiber.fiberInclusion.map (coGrothendieckPullbackObjIso F f X).hom ≫
         CoGrothendieck.cartesianLift X f =
-      IsPreFibered.pullbackMap ((Fiber.inducedFunctor (CoGrothendieck.comp_const F V)).obj
-          X).property f :=
+      IsPreFibered.pullbackMap ((Fiber.inducedFunctor (CoGrothendieck.comp_const F V)).obj X).2 f :=
   Functor.fiberIsoOfCartesian_hom_fac _ _ _ _ _
 
 set_option backward.isDefEq.respectTransparency false in
@@ -582,6 +588,7 @@ open CategoryTheory CategoryTheory.Functor CategoryTheory.Pseudofunctor Opposite
 open scoped CategoryTheory.Bicategory
 universe vI u v
 variable {I : Type uI} [Category.{vI} I]
+set_option backward.isDefEq.respectTransparency false in
 private def splitPseudofunctorMapIso (F : LocallyDiscrete I ⥤ᵖ Cat.{v, u})
     {i j : I} (f : i ⟶ j) :
     (splitPseudofunctorEquivalence F i).functor ⋙ (F.map f.toLoc).toFunctor ≅
@@ -612,6 +619,7 @@ open CategoryTheory CategoryTheory.Functor
 open scoped CategoryTheory.Bicategory
 universe vI u v w
 variable {I : Type uI} [Category.{vI} I]
+set_option backward.isDefEq.respectTransparency false in
 private def smallSplitPseudofunctorMapIso (F : LocallyDiscrete I ⥤ᵖ Cat.{v, u})
     {i j : I} (f : i ⟶ j) :
     (AsSmall.equiv.{max vI v, max uI u vI, w} (C := (splitPseudofunctor F).obj i)).symm.functor ⋙

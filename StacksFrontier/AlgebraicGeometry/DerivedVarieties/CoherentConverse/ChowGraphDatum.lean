@@ -117,7 +117,7 @@ theorem isPerfect_derivedPushforward_structureSheafSingle {W Y : Scheme.{u}} (i 
       ((DerivedCategory.singleFunctor Y.Modules 0).obj
         ((Scheme.Modules.pushforward i).obj (SheafOfModules.unit W.ringCatSheaf))) :=
     isPerfect_pushforward_structureSheaf i
-  exact Stacks.Cohomology.PerfectComplexTriangles.isPerfect_of_iso (X := Y.toRingedSpace)
+  exact Stacks.Cohomology.PerfectComplexTriangles.isPerfect_of_iso
     (derivedPushforwardSingleIsoOfIsAffineHom i (SheafOfModules.unit W.ringCatSheaf)).symm hP0
 
 include U hb hW in

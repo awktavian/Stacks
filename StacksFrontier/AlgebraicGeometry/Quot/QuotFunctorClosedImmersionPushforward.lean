@@ -85,9 +85,6 @@ consumes.
 * [Stacks Project, Tag 0DN9](https://stacks.math.columbia.edu/tag/0DN9)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -150,8 +147,7 @@ structure ClosedImmersionQuotInputs (D : QuotPushforwardSituation B S hS)
   /-- **Stacks 0DN9 for the situation, in the reverse direction**: a module whose direct image
   along `π_T` satisfies the four conditions of Stacks 09TR over `T` satisfies them itself. -/
   isQuotModule_of_pushforward : ∀ (T : SchemesOver D.base)
-      (Q : Modules.{u, u} B S hS (D.sourceSituation.space T).obj
-          (D.sourceSituation.space T).property),
+      (Q : Modules.{u, u} B S hS (D.sourceSituation.space T).1 (D.sourceSituation.space T).2),
     (D.targetSituation h).IsQuotModule T
         ((modulePushforward B S hS (D.baseChangeOfMap T)).obj Q) →
       D.sourceSituation.IsQuotModule T Q
@@ -203,7 +199,7 @@ theorem isIso_quotFunctorMap (h : SchemeTargetAffinePushforwardQuasicoherent B S
       refine Subtype.ext (D.pushforwardQuotient_injective h I.comparison hπ T.unop ?_)
       exact congrArg Subtype.val hxy
     · intro y
-      obtain ⟨K, hK, hconj⟩ := D.exists_pushforwardQuotient_eq h I J hπ T.unop y.val y.property
+      obtain ⟨K, hK, hconj⟩ := D.exists_pushforwardQuotient_eq h I J hπ T.unop y.1 y.2
       exact ⟨⟨K, hK⟩, Subtype.ext hconj⟩
   exact NatIso.isIso_of_isIso_app _
 

@@ -9,7 +9,6 @@ public import StacksFrontier.AlgebraicGeometry.Stacks.AlgebraicSpaceStack
 public import StacksFrontier.AlgebraicGeometry.Stacks.DeligneMumfordStack
 public import StacksFrontier.AlgebraicGeometry.Stacks.RelativePropertyComp
 public import StacksFrontier.CategoryTheory.FiberedInGroupoids.Representability.SliceBaseChangePoint
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # The stack of an algebraic space is Deligne-Mumford (Stacks 03YS, part (2))
@@ -18,8 +17,8 @@ Let `S` be a scheme contained in a big fppf site `B` and let `F` be an algebraic
 The category of elements `S_F` of `F`, read as a category fibred in groupoids over the big fppf
 site of `S`, is an algebraic stack, and in fact a Deligne-Mumford stack.
 
-Three of the four clauses are already available: it is fibred in groupoids by construction, it is a
-stack in groupoids because `F` is an fppf sheaf (Stacks 0432,
+Three of the four clauses are already available: it is fibred in groupoids by construction, it is a stack in
+groupoids because `F` is an fppf sheaf (Stacks 0432,
 `AlgebraicGeometry.Stack.isStackInGroupoids_fibredCategory`), and its diagonal is representable
 by algebraic spaces by Stacks 02ZZ
 (`AlgebraicGeometry.Stack.isRepresentableByAlgebraicSpaces_diagonalBasedFunctor`). What is proved
@@ -120,9 +119,9 @@ over `S` with their structural morphism to the representable algebraic space of 
 properties, as soon as `P` respects isomorphisms. -/
 theorem prop_relocalizeToYoneda_congr (P : MorphismProperty (AlgebraicSpaces B S hS))
     [P.RespectsIso] (U : BigFppfOver B S hS)
-    {F F' : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u}
-    (hF : IsAlgebraicSpace B U.left.obj U.left.property F)
-    (hF' : IsAlgebraicSpace B U.left.obj U.left.property F') (e : F ≅ F') :
+    {F F' : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u}
+    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F)
+    (hF' : IsAlgebraicSpace B U.left.1 U.left.2 F') (e : F ≅ F') :
     P (ObjectProperty.homMk (relocalizeToYoneda U.hom F) :
         (⟨(relocalizePresheafFunctor U.hom).obj F,
             isAlgebraicSpace_relocalizePresheaf B S hS U F hF⟩ : AlgebraicSpaces B S hS) ⟶
@@ -158,25 +157,25 @@ theorem prop_relocalizeToYoneda_of_point
     (atl : Xp ⟶ F)
     (hatl : P (ObjectProperty.homMk atl : (⟨Xp, hXp⟩ : AlgebraicSpaces B S hS) ⟶ ⟨F, hF⟩))
     (V : BigFppfOver B S hS)
-    (y : BigFppfOver B V.left.obj V.left.property ⥤ (presheafOfCategories (F ⋙ typeToCat)).obj)
+    (y : BigFppfOver B V.left.1 V.left.2 ⥤ (presheafOfCategories (F ⋙ typeToCat)).obj)
     (hy : y ⋙ discreteProjection F = Over.map V.hom)
-    (G : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
-    (hG : IsAlgebraicSpace B V.left.obj V.left.property G)
+    (G : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
+    (hG : IsAlgebraicSpace B V.left.1 V.left.2 G)
     (he : Nonempty (StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map V.hom) (discreteProjection Xp) (discreteProjection F) y
         (elementsMap atl))
       (discreteProjection G))) :
     P (algebraicSpaceMap B S hS V
-      ((spacesOverSmallerBaseFunctor B V.left.obj S V.left.property hS V.hom).obj ⟨G, hG⟩)) := by
+      ((spacesOverSmallerBaseFunctor B V.left.1 S V.left.2 hS V.hom).obj ⟨G, hG⟩)) := by
   obtain ⟨eG⟩ := he
   obtain ⟨eW⟩ := nonempty_equivalenceOver_twoFibreProductPresheaf V.hom (elementsMap atl)
     (elementsMap_comp_eq atl) y hy
   -- The arbitrary representing presheaf is the one the machinery of Stacks 02ZZ produces.
   have iso : G ≅ twoFibreProductPresheaf y hy (elementsMap atl) (elementsMap_comp_eq atl) :=
     isoOfEquivalenceOver eG eW
-  have hW : IsAlgebraicSpace B V.left.obj V.left.property
+  have hW : IsAlgebraicSpace B V.left.1 V.left.2
       (twoFibreProductPresheaf y hy (elementsMap atl) (elementsMap_comp_eq atl)) :=
-    isAlgebraicSpace_of_iso B V.left.obj V.left.property iso.symm hG
+    isAlgebraicSpace_of_iso B V.left.1 V.left.2 iso.symm hG
   -- Its relocalization is the fibre product of `atl` with the section of `F` that `y` names.
   obtain ⟨β, c, hc⟩ := exists_isPullback_relocalize_of_point V.hom y hy (elementsMap atl)
     (elementsMap_comp_eq atl)
@@ -252,16 +251,16 @@ theorem prop_presentationBasedFunctor
     (hatl : P (ObjectProperty.homMk atl :
       (⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩ : AlgebraicSpaces B S hS) ⟶ ⟨F, hF⟩))
     (V : BigFppfOver B S hS)
-    (y : BigFppfOver B V.left.obj V.left.property ⥤ (fibredCategory B S hS F).val.obj)
+    (y : BigFppfOver B V.left.1 V.left.2 ⥤ (fibredCategory B S hS F).val.obj)
     (hy : y ⋙ (fibredCategory B S hS F).val.p = Over.map V.hom)
-    (G : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
-    (hG : IsAlgebraicSpace B V.left.obj V.left.property G)
+    (G : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
+    (hG : IsAlgebraicSpace B V.left.1 V.left.2 G)
     (he : Nonempty (StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map V.hom) (schemeFibredCategory B S hS U).val.p
         (fibredCategory B S hS F).val.p y (presentationBasedFunctor B S hS U atl).toFunctor)
       (presheafOfCategories (G ⋙ typeToCat)).p)) :
     P (algebraicSpaceMap B S hS V
-      ((spacesOverSmallerBaseFunctor B V.left.obj S V.left.property hS V.hom).obj ⟨G, hG⟩)) := by
+      ((spacesOverSmallerBaseFunctor B V.left.1 S V.left.2 hS V.hom).obj ⟨G, hG⟩)) := by
   have : Functor.IsEquivalence
       (⟨(sliceElementsEquivalenceOver U).hom.functor,
           (sliceElementsEquivalenceOver U).hom.w⟩ :

@@ -82,12 +82,12 @@ theorem PrimeSpectrum.exists_mem_forall_eq_of_le_of_comap_eq {R S : Type*} [Comm
   have hV : IsOpen (e '' U) := e.isOpenMap _ hU
   obtain ⟨x, ⟨y, hyU, rfl⟩, hx⟩ :=
     nonempty_inter_closedPoints (Z := e '' U) ⟨e ⟨q₀, hq₀⟩, ⟨q₀, hq₀⟩, hq₀W, rfl⟩ hV.isLocallyClosed
-  refine ⟨y.val, hyU, y.property, fun Q hQ hle => ?_⟩
+  refine ⟨y.1, hyU, y.2, fun Q hQ hle => ?_⟩
   have hmax : (e y).asIdeal.IsMaximal := (isClosed_singleton_iff_isMaximal _).mp hx
   have hle' : e y ≤ e (⟨Q, hQ⟩ : F) :=
     (preimageOrderIsoFiber R S p).monotone (show y ≤ (⟨Q, hQ⟩ : F) from hle)
   have heq : e y = e (⟨Q, hQ⟩ : F) :=
-    PrimeSpectrum.ext (hmax.eq_of_le (e (⟨Q, hQ⟩ : F)).isPrime.ne_top hle')
+    PrimeSpectrum.ext (hmax.eq_of_le (e (⟨Q, hQ⟩ : F)).2.ne_top hle')
   exact congrArg Subtype.val (e.injective heq).symm
 
 open IsLocalRing in
@@ -329,11 +329,11 @@ theorem Algebra.QuasiFiniteAt.of_forall_eq_of_comap_eq {R S : Type*} [CommRing R
   refine ((isOpen_singleton_tfae_of_isNoetherian_of_isJacobsonRing (e x)).out 1 3).mpr
     (And.intro ?_ ?_)
   · rw [isClosed_singleton_iff_isMaximal]
-    obtain ⟨M, hM, hle⟩ := Ideal.exists_le_maximal _ (e x).isPrime.ne_top
+    obtain ⟨M, hM, hle⟩ := Ideal.exists_le_maximal _ (e x).2.ne_top
     have h1 : x ≤ o.symm ⟨M, hM.isPrime⟩ := by
       rwa [← o.le_iff_le, o.apply_symm_apply]
     have h2 : o.symm ⟨M, hM.isPrime⟩ = x :=
-      Subtype.ext (hmax _ (o.symm ⟨M, hM.isPrime⟩).property h1)
+      Subtype.ext (hmax _ (o.symm ⟨M, hM.isPrime⟩).2 h1)
     have h3 : (⟨M, hM.isPrime⟩ : PrimeSpectrum _) = e x := by
       rw [← h2]; exact (o.apply_symm_apply _).symm
     rwa [← h3]
@@ -343,7 +343,7 @@ theorem Algebra.QuasiFiniteAt.of_forall_eq_of_comap_eq {R S : Type*} [CommRing R
     rw [← le_iff_specializes] at hba
     have h1 : o.symm b ≤ x := by
       rwa [← o.le_iff_le, o.apply_symm_apply]
-    have h2 : o.symm b = x := Subtype.ext (hmin _ (o.symm b).property h1)
+    have h2 : o.symm b = x := Subtype.ext (hmin _ (o.symm b).2 h1)
     rw [← h2]; exact (o.apply_symm_apply _).symm
 
 /-- Let `R → T` be of finite type and `g ∈ T` such that `T_Q` is flat over `R` and `R → T` is
@@ -483,12 +483,12 @@ theorem Algebra.exists_quasiFinite_flat_finitePresentation_mem_range {R S : Type
   have hdisj : Disjoint (Submonoid.powers g : Set (S ⧸ J)) q''.asIdeal := by
     rw [Set.disjoint_left]
     rintro _ ⟨n, rfl⟩ hn
-    exact hgq (q''.isPrime.mem_of_pow_mem n hn)
+    exact hgq (q''.2.mem_of_pow_mem n hn)
   have hP := IsLocalization.isPrime_of_isPrime_disjoint (Submonoid.powers g)
-    (Localization.Away g) q''.asIdeal q''.isPrime hdisj
+    (Localization.Away g) q''.asIdeal q''.2 hdisj
   refine ⟨⟨_, hP⟩, ?_⟩
   have h1 : comap (algebraMap (S ⧸ J) (Localization.Away g)) ⟨_, hP⟩ = q'' :=
-    PrimeSpectrum.ext (IsLocalization.under_map_of_isPrime_disjoint _ _ q''.isPrime hdisj)
+    PrimeSpectrum.ext (IsLocalization.under_map_of_isPrime_disjoint _ _ q''.2 hdisj)
   rw [IsScalarTower.algebraMap_eq R (S ⧸ J) (Localization.Away g), comap_comp_apply, h1,
     hcomap, hq''c, hqp]
 

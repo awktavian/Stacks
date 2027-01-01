@@ -21,8 +21,7 @@ lists eight statements that one wants to prove for such data. The fifth of them 
 The source does not assert it; it names it, so that later results can say that it *holds* in a
 given instance of the situation (Tag 0A5B for a smooth `X` and constant coefficients of prime
 order, Tag 0A5C for an extension of sheaves, Tag 0GJA for a dense open, and so on). The faithful
-formalization of such a statement is therefore a predicate on the data of Situation 0A52, and that
-is
+formalization of such a statement is therefore a predicate on the data of Situation 0A52, and that is
 what this file provides.
 
 ## Main definitions
@@ -36,12 +35,12 @@ what this file provides.
   Situation 0A52, if the structure morphism of `X` is proper and `F` is constructible, then
   `H^q_étale(X, F)` is finite in every degree.
 
-The two families of instances that `AlgebraicGeometry.IsConstructibleAbelianSheaf` takes are
-supplied at the coefficient universe `max (u + 1) v` by
-`AlgebraicGeometry.SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat` and
-`AlgebraicGeometry.SmallEtale.hasWeakSheafify_over_addCommGrpCat`, theorems (not instances) of
-`StacksFrontier.AlgebraicGeometry.EtaleCohomology.Constructible`, which
-`Stacks.EtaleCohomology.IsConstructibleEtaleAbelianSheaf` names.
+## Main results
+
+* `AlgebraicGeometry.SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat` and
+  `AlgebraicGeometry.SmallEtale.hasWeakSheafify_over_addCommGrpCat`: the two families of
+  instances `AlgebraicGeometry.IsConstructibleAbelianSheaf` takes, at the coefficient universe
+  `max (u + 1) v`, by instance search; for consumers in which that search is too slow.
 
 ## Implementation notes
 
@@ -100,6 +99,28 @@ open AlgebraicGeometry AlgebraicGeometry.Scheme
 
 universe u v w
 
+/-- **The direct image of abelian sheaves between small étale sites is a right adjoint**, at the
+coefficient universe `max (u + 1) v`: weak sheafification exists there
+(`Stacks.ConstantSheaf.hasWeakSheafify_addCommGrp_of_univLE`), so the pullback is constructed by
+left Kan extension followed by sheafification. -/
+public theorem AlgebraicGeometry.SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat
+    (B : BigEtaleSite.{u}) :
+    ∀ (S T : B.Scheme) (f : T ⟶ S),
+      ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
+        AddCommGrpCat.{max (u + 1) v}
+        (AlgebraicGeometry.SmallEtale.topology B S.obj S.property)
+        (AlgebraicGeometry.SmallEtale.topology B T.obj T.property)).IsRightAdjoint :=
+  fun _ _ _ ↦ inferInstance
+
+/-- **The localizations of a small étale site admit weak sheafification with abelian
+coefficients**, at the coefficient universe `max (u + 1) v`. -/
+public theorem AlgebraicGeometry.SmallEtale.hasWeakSheafify_over_addCommGrpCat
+    (B : BigEtaleSite.{u}) :
+    ∀ (T : B.Scheme) (V : AlgebraicGeometry.SmallEtale B T.obj T.property),
+      HasWeakSheafify ((AlgebraicGeometry.SmallEtale.topology B T.obj T.property).over V)
+        AddCommGrpCat.{max (u + 1) v} :=
+  fun _ _ ↦ inferInstance
+
 namespace Stacks.EtaleCohomology
 
 /-- **Constructibility of an abelian sheaf on Mathlib's small étale site.** The library's
@@ -112,9 +133,7 @@ constructible when its counterpart on the site of Tag 021B is. -/
 def IsConstructibleEtaleAbelianSheaf (B : BigEtaleSite.{u}) (X : Scheme.{u})
     (hX : B.Contains X)
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) : Prop :=
-  @AlgebraicGeometry.IsConstructibleAbelianSheaf B (B.obj X hX)
-    (AlgebraicGeometry.SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, v} B)
-    (AlgebraicGeometry.SmallEtale.hasWeakSheafify_over_addCommGrpCat.{u, v} B)
+  AlgebraicGeometry.IsConstructibleAbelianSheaf B (B.obj X hX)
     ((AlgebraicGeometry.SmallEtale.sheafEquiv B X hX
       AddCommGrpCat.{max (u + 1) v}).inverse.obj F)
 
@@ -128,9 +147,7 @@ for, not as an assertion, so it is a predicate on the data of the situation. -/
 @[stacks 0A57 "statement (5) of Situation 0A52, as a predicate on the situation"]
 def TorsionSheafSituation.FiniteCohomologyOfIsProper (S : TorsionSheafSituation.{u, v})
     (B : BigEtaleSite.{u}) (hX : B.Contains S.X)
-    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} S.X;
-      HasExt.{w} (Sheaf S.X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})] : Prop :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} S.X
+    [HasExt.{w} (Sheaf S.X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})] : Prop :=
   IsProper S.structureMorphism →
     IsConstructibleEtaleAbelianSheaf.{u, v} B S.X hX S.F →
       ∀ q : ℕ, Finite (Sheaf.H.{w} S.F q)

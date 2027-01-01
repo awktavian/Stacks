@@ -82,13 +82,6 @@ surjection is the image of the kernel.
 * [Stacks Project, Tag 07IG](https://stacks.math.columbia.edu/tag/07IG)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-
 @[expose] public section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite
@@ -123,24 +116,23 @@ of the surjection `iX` is the image of its kernel, `CommRingCat.ker_inr_of_isPus
 private theorem ker_ideal_map_of_isPullback
     {X₀ X Y₀ Y : Scheme.{u}} (iX : X₀ ⟶ X) (iY : Y₀ ⟶ Y) (f : Y ⟶ X) (g : Y₀ ⟶ X₀)
     [IsClosedImmersion iX] [IsClosedImmersion iY] (h : IsPullback iY g f iX)
-    (V : X.affineOpens) (W : Y.affineOpens) (hW : W.val ≤ f ⁻¹ᵁ V.val) :
-    (iX.ker.ideal V).map (f.appLE V.val W.val hW).hom = iY.ker.ideal W := by
-  have hle : iY ⁻¹ᵁ W.val ≤ g ⁻¹ᵁ (iX ⁻¹ᵁ V.val) := by
+    (V : X.affineOpens) (W : Y.affineOpens) (hW : W.1 ≤ f ⁻¹ᵁ V.1) :
+    (iX.ker.ideal V).map (f.appLE V.1 W.1 hW).hom = iY.ker.ideal W := by
+  have hle : iY ⁻¹ᵁ W.1 ≤ g ⁻¹ᵁ (iX ⁻¹ᵁ V.1) := by
     intro z hz
     have he := congrArg (fun k : Y₀ ⟶ X => k z) h.w
     change f (iY z) = iX (g z) at he
-    change iX (g z) ∈ V.val
+    show iX (g z) ∈ V.1
     rw [← he]
     exact hW hz
-  have hUY : iY ⁻¹ᵁ W.val = g ⁻¹ᵁ (iX ⁻¹ᵁ V.val) ⊓ iY ⁻¹ᵁ W.val := (inf_eq_right.mpr hle).symm
+  have hUY : iY ⁻¹ᵁ W.1 = g ⁻¹ᵁ (iX ⁻¹ᵁ V.1) ⊓ iY ⁻¹ᵁ W.1 := (inf_eq_right.mpr hle).symm
   have hpush := (isIso_pushoutSection_iff h.flip hW le_rfl hUY).mp
-    (isIso_pushoutSection_of_isAffineOpen h.flip hW le_rfl hUY V.property W.property
-        (V.property.preimage iX))
-  have hsurj : Function.Surjective (iX.appLE V.val (iX ⁻¹ᵁ V.val) le_rfl) := by
-    simpa only [Scheme.Hom.appLE_eq_app] using iX.app_surjective V.val V.property
+    (isIso_pushoutSection_of_isAffineOpen h.flip hW le_rfl hUY V.2 W.2 (V.2.preimage iX))
+  have hsurj : Function.Surjective (iX.appLE V.1 (iX ⁻¹ᵁ V.1) le_rfl) := by
+    simpa only [Scheme.Hom.appLE_eq_app] using iX.app_surjective V.1 V.2
   have he := CommRingCat.ker_inr_of_isPushout _ _ _ _ hpush hsurj
-  have hX : iX.appLE V.val (iX ⁻¹ᵁ V.val) le_rfl = iX.app V.val := iX.appLE_eq_app
-  have hY : iY.appLE W.val (iY ⁻¹ᵁ W.val) le_rfl = iY.app W.val := iY.appLE_eq_app
+  have hX : iX.appLE V.1 (iX ⁻¹ᵁ V.1) le_rfl = iX.app V.1 := iX.appLE_eq_app
+  have hY : iY.appLE W.1 (iY ⁻¹ᵁ W.1) le_rfl = iY.app W.1 := iY.appLE_eq_app
   rw [Scheme.Hom.ker_apply, Scheme.Hom.ker_apply, ← hX, ← hY]
   exact he.symm
 
@@ -148,9 +140,9 @@ private theorem ker_ideal_map_of_isPullback
 flatness of `f` applied to the affine opens `⊤` of the target and `U` of the source. -/
 theorem flat_appTop_restrict {S Y : Scheme.{u}} [IsAffine S] (f : Y ⟶ S) [Flat f]
     (U : Y.affineOpens) :
-    ((Y.presheaf.map (homOfLE (show U.val ≤ ⊤ from le_top)).op).hom.comp f.appTop.hom).Flat := by
-  rw [← appLE_top_hom f U.val]
-  exact f.flat_appLE (isAffineOpen_top S) U.property _
+    ((Y.presheaf.map (homOfLE (show U.1 ≤ ⊤ from le_top)).op).hom.comp f.appTop.hom).Flat := by
+  rw [← appLE_top_hom f U.1]
+  exact f.flat_appLE (isAffineOpen_top S) U.2 _
 
 /-- **If `p` is nilpotent on global sections then the closed fibre inclusion is a thickening.**
 Nilpotence passes to the sections over every affine open by restriction, so this is
@@ -160,7 +152,7 @@ private theorem isThickening_closedFiberι_of_isNilpotent_top (X : DividedPowerS
     IsThickening (DividedPowerScheme.closedFiberι X) :=
   DividedPowerScheme.isThickening_closedFiberι_of_isNilpotent_natCast X hp fun V => by
     simpa only [map_natCast] using
-      hnil.map (X.scheme.presheaf.map (homOfLE (show V.val ≤ ⊤ from le_top)).op).hom
+      hnil.map (X.scheme.presheaf.map (homOfLE (show V.1 ≤ ⊤ from le_top)).op).hom
 
 /-- The divided power ideal of `S` over the affine open `⊤` is the ideal of its closed fibre. -/
 private theorem ideal_obj_top_eq_ker_ideal (S : DividedPowerScheme.{u}) [IsAffine S.scheme] :
@@ -195,17 +187,17 @@ immersions, so this is `Crystalline.ker_ideal_map_of_isPullback` for the affine 
 `U ⊆ Y`, together with the identification of the divided power ideal of the base with the ideal
 of its closed fibre inclusion. -/
 theorem ideal_map_appTop_restrict (U : Y.affineOpens) :
-    Ideal.map ((Y.presheaf.map (homOfLE (show U.val ≤ ⊤ from le_top)).op).hom.comp
+    Ideal.map ((Y.presheaf.map (homOfLE (show U.1 ≤ ⊤ from le_top)).op).hom.comp
         toBase.appTop.hom) (base.S.ideal.obj (op (⊤ : base.S.scheme.Opens))) =
       Crystalline.sectionIdeal Y.sheaf
-        (DividedPowerScheme.idealSheafAsSubmodule toY.ker) (op U.val) := by
+        (DividedPowerScheme.idealSheafAsSubmodule toY.ker) (op U.1) := by
   have : IsClosedImmersion toY :=
     (isThickening_toY base prime_nilpotent Y toBase toY cartesian).1
   refine Eq.trans ?_ (DividedPowerScheme.idealSheafAsSubmodule_obj_affine toY.ker U).symm
-  rw [← appLE_top_hom toBase U.val, ideal_obj_top_eq_ker_ideal]
+  rw [← appLE_top_hom toBase U.1, ideal_obj_top_eq_ker_ideal]
   exact ker_ideal_map_of_isPullback (DividedPowerScheme.closedFiberι base.S) toY toBase
     base.toClosedFiber cartesian ⟨⊤, isAffineOpen_top base.S.scheme⟩ U
-    (le_preimage_top toBase U.val)
+    (le_preimage_top toBase U.1)
 
 /-- **Stacks Project, Tag 07MW, part (1), the extension of `γ`.**  The divided power structure on
 the ideal of the closed fibre `X` in a smooth lifting `Y` obtained by extending the divided powers
@@ -225,28 +217,28 @@ and `W ⊆ Y` with `W` over `V`, the map on sections is a morphism of divided po
 divided power ideal of `S` on `V` is the image of its ideal on `⊤`, so this follows from
 compatibility over `⊤` by `DividedPowers.IsDPMorphism.of_comp`. -/
 theorem isDPMorphism_appLE (VS : base.S.scheme.affineOpens) (W : Y.affineOpens)
-    (hW : W.val ≤ toBase ⁻¹ᵁ VS.val) :
-    DividedPowers.IsDPMorphism (base.S.dividedPowers.dividedPowers (op VS.val))
+    (hW : W.1 ≤ toBase ⁻¹ᵁ VS.1) :
+    DividedPowers.IsDPMorphism (base.S.dividedPowers.dividedPowers (op VS.1))
       ((smoothLiftingDividedPowers base prime_nilpotent Y toBase toY cartesian).dividedPowers
-        (op W.val))
-      (toBase.appLE VS.val W.val hW).hom := by
-  have hres : base.S.ideal.obj (op VS.val) =
-      Ideal.map (base.S.scheme.presheaf.map (homOfLE (show VS.val ≤ ⊤ from le_top)).op).hom
+        (op W.1))
+      (toBase.appLE VS.1 W.1 hW).hom := by
+  have hres : base.S.ideal.obj (op VS.1) =
+      Ideal.map (base.S.scheme.presheaf.map (homOfLE (show VS.1 ≤ ⊤ from le_top)).op).hom
         (base.S.ideal.obj (op (⊤ : base.S.scheme.Opens))) := by
     rw [DividedPowerScheme.ideal_obj_eq_ker_ideal_closedFiberι base.S VS,
       ideal_obj_top_eq_ker_ideal]
     exact (Scheme.IdealSheafData.map_ideal (U := VS)
-      (V := ⟨⊤, isAffineOpen_top base.S.scheme⟩) _ (le_top (a := VS.val))).symm
-  have hcomp : (toBase.appLE VS.val W.val hW).hom.comp
-        (base.S.scheme.presheaf.map (homOfLE (show VS.val ≤ ⊤ from le_top)).op).hom =
-      (toBase.appLE ⊤ W.val (le_preimage_top toBase W.val)).hom := by
+      (V := ⟨⊤, isAffineOpen_top base.S.scheme⟩) _ (le_top (a := VS.1))).symm
+  have hcomp : (toBase.appLE VS.1 W.1 hW).hom.comp
+        (base.S.scheme.presheaf.map (homOfLE (show VS.1 ≤ ⊤ from le_top)).op).hom =
+      (toBase.appLE ⊤ W.1 (le_preimage_top toBase W.1)).hom := by
     rw [← CommRingCat.hom_comp,
-      toBase.map_appLE hW (homOfLE (show VS.val ≤ ⊤ from le_top)).op]
+      toBase.map_appLE hW (homOfLE (show VS.1 ≤ ⊤ from le_top)).op]
   refine DividedPowers.IsDPMorphism.of_comp _ _ _
-    (base.S.scheme.presheaf.map (homOfLE (show VS.val ≤ ⊤ from le_top)).op).hom
-    (toBase.appLE VS.val W.val hW).hom hres
-    (base.S.dividedPowers.naturality (homOfLE (show VS.val ≤ ⊤ from le_top)).op) ?_
-  rw [hcomp, appLE_top_hom toBase W.val]
+    (base.S.scheme.presheaf.map (homOfLE (show VS.1 ≤ ⊤ from le_top)).op).hom
+    (toBase.appLE VS.1 W.1 hW).hom hres
+    (base.S.dividedPowers.naturality (homOfLE (show VS.1 ≤ ⊤ from le_top)).op) ?_
+  rw [hcomp, appLE_top_hom toBase W.1]
   exact DividedPowerScheme.dividedPowerStructureOfAffineSections_isDPMorphism
     (base.S.dividedPowers.toDividedPowerRing (op ⊤)) Y _ toBase.appTop.hom
     (flat_appTop_restrict toBase)

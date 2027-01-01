@@ -43,8 +43,8 @@ variable {G H : Type*} [Group G] [TopologicalSpace G] [Group H] [TopologicalSpac
 `H`-set to a continuous finite `G`-set gives an isomorphism `res_φ A ≅ B`. -/
 public def contActionResIsoMk {A : ContAction FintypeCat.{u} H} {B : ContAction FintypeCat.{u} G}
     (e : A.obj.V ≃ B.obj.V)
-    (he : ∀ g a, e (ConcreteCategory.hom (A.obj.ρ (φ g)).asHom a) =
-      ConcreteCategory.hom (B.obj.ρ g).asHom (e a)) :
+    (he : ∀ g a, e (ConcreteCategory.hom (A.obj.ρ (φ g)) a) =
+      ConcreteCategory.hom (B.obj.ρ g) (e a)) :
     (ContAction.res FintypeCat.{u} φ).obj A ≅ B :=
   ObjectProperty.isoMk _ (Action.mkIso (FintypeCat.equivEquivIso e)
     (fun g => FintypeCat.hom_ext _ _ fun a => he g a))
@@ -52,10 +52,10 @@ public def contActionResIsoMk {A : ContAction FintypeCat.{u} H} {B : ContAction 
 /-- Naturality of `AlgebraicGeometry.contActionResIsoMk`. -/
 public theorem contActionResIsoMk_naturality {A₁ A₂ : ContAction FintypeCat.{u} H}
     {B₁ B₂ : ContAction FintypeCat.{u} G} (e₁ : A₁.obj.V ≃ B₁.obj.V) (e₂ : A₂.obj.V ≃ B₂.obj.V)
-    (he₁ : ∀ g a, e₁ (ConcreteCategory.hom (A₁.obj.ρ (φ g)).asHom a) =
-      ConcreteCategory.hom (B₁.obj.ρ g).asHom (e₁ a))
-    (he₂ : ∀ g a, e₂ (ConcreteCategory.hom (A₂.obj.ρ (φ g)).asHom a) =
-      ConcreteCategory.hom (B₂.obj.ρ g).asHom (e₂ a))
+    (he₁ : ∀ g a, e₁ (ConcreteCategory.hom (A₁.obj.ρ (φ g)) a) =
+      ConcreteCategory.hom (B₁.obj.ρ g) (e₁ a))
+    (he₂ : ∀ g a, e₂ (ConcreteCategory.hom (A₂.obj.ρ (φ g)) a) =
+      ConcreteCategory.hom (B₂.obj.ρ g) (e₂ a))
     (f : A₁ ⟶ A₂) (f' : B₁ ⟶ B₂)
     (hf : ∀ a, e₂ (f.hom.hom a) = f'.hom.hom (e₁ a)) :
     (ContAction.res FintypeCat.{u} φ).map f ≫ (contActionResIsoMk φ e₂ he₂).hom =
@@ -98,9 +98,8 @@ public theorem finiteEtaleEquivalenceBasePointEquiv_action
     (a : ((finiteEtaleEquivalenceOfIsGaloisCategory X x).functor.obj Y).obj.V) :
     finiteEtaleEquivalenceBasePointEquiv t Y
         (ConcreteCategory.hom (((finiteEtaleEquivalenceOfIsGaloisCategory X x).functor.obj Y).obj.ρ
-          (etaleFundamentalGroupBasePointHom t g)).asHom a) =
-      ConcreteCategory.hom (((finiteEtaleEquivalenceOfIsGaloisCategory X x').functor.obj Y).obj.ρ
-        g).asHom
+          (etaleFundamentalGroupBasePointHom t g)) a) =
+      ConcreteCategory.hom (((finiteEtaleEquivalenceOfIsGaloisCategory X x').functor.obj Y).obj.ρ g)
         (finiteEtaleEquivalenceBasePointEquiv t Y a) := by
   have h := etaleFundamentalGroupMulEquiv_action t Y (etaleFundamentalGroupBasePointHom t g) a
   rw [etaleFundamentalGroupMulEquiv_basePointHom] at h
@@ -133,7 +132,7 @@ end AlgebraicGeometry
 
 namespace Stacks.EtaleCohomology
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] {x x' : GeometricPoint X.obj}
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] {x x' : GeometricPoint X.1}
 
 /-- **Tag 0DV5 (1) at two base points**: the equivalence for finite locally constant sheaves of
 sets at `x̄`, followed by restriction along `π₁(X, x̄') → π₁(X, x̄)`, is the one at `x̄'`. -/
@@ -144,7 +143,7 @@ public def finiteLocallyConstantSetsEquivalenceBasePointIso
       (finiteLocallyConstantSetsEquivalence B X x').functor :=
   Functor.isoWhiskerLeft (finiteLocallyConstantFiniteEtaleEquivalence B X).functor
     (Functor.isoWhiskerRight (finiteEtaleEquivalenceBasePointIso t)
-      (contActionUniverseEquivalence.{u, u + 1} (EtaleFundamentalGroup X.obj x')).functor)
+      (contActionUniverseEquivalence.{u, u + 1} (EtaleFundamentalGroup X.1 x')).functor)
 
 /-- **Tag 0DV5 (1) at two base points**, with the finite continuous sets presented as a full
 subcategory of all continuous sets. -/
@@ -200,7 +199,7 @@ public def finiteLocallyConstantAbelianSheafEquivalenceBasePointIso
         ContinuousGAddCommGrp.resIsFinite (etaleFundamentalGroupBasePointHom t) ≅
       𝟭 _ ⋙ (finiteLocallyConstantAbelianSheafEquivalence B X x').functor :=
   @Stacks.ConstantSheaf.finiteLocallyConstantAbelianPullbackSquare.{u, u + 1, u + 1}
-    _ _ _ _ (SmallEtale.topology B X.obj X.property) (SmallEtale.topology B X.obj X.property) _ _
+    _ _ _ _ (SmallEtale.topology B X.1 X.2) (SmallEtale.topology B X.1 X.2) _ _
     _ _ _ _ _ _
     (etaleFundamentalGroupBasePointHom t) (𝟭 _) inferInstance (𝟭 _) (fun _ hA => hA)
     (finiteLocallyConstantSetsEquivalence' B X x) (finiteLocallyConstantSetsEquivalence' B X x')

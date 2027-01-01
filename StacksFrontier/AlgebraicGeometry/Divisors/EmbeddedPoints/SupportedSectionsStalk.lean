@@ -60,12 +60,12 @@ lemma exists_largest_quasicoherent_subobject (F : X.Modules) (hF : F.IsQuasicohe
       ∀ P : Subobject F, P ≤ G → (P : X.Modules).IsQuasicoherent → P ≤ L := by
   have := hF
   obtain ⟨H, hH, -⟩ := AlgebraicGeometry.existsUnique_quasicoherentSubobject X F G
-  refine ⟨Subobject.mk (H.val.arrow ≫ G.arrow), Subobject.mk_le_of_comm H.val.arrow rfl,
+  refine ⟨Subobject.mk (H.1.arrow ≫ G.arrow), Subobject.mk_le_of_comm H.1.arrow rfl,
     (SheafOfModules.isQuasicoherent X.ringCatSheaf).prop_of_iso
-      (Subobject.underlyingIso (H.val.arrow ≫ G.arrow)).symm H.property, fun P hPG hPqc ↦ ?_⟩
+      (Subobject.underlyingIso (H.1.arrow ≫ G.arrow)).symm H.2, fun P hPG hPqc ↦ ?_⟩
   have := hPqc
   obtain ⟨f, hf⟩ := (hH (P : X.Modules)).2 (Subobject.ofLE P G hPG)
-  change f ≫ H.val.arrow = Subobject.ofLE P G hPG at hf
+  change f ≫ H.1.arrow = Subobject.ofLE P G hPG at hf
   exact Subobject.le_mk_of_comm f
     ((congrArg (fun g ↦ g ≫ G.arrow) hf).trans (Subobject.ofLE_arrow hPG))
 
@@ -106,7 +106,7 @@ lemma mem_supportedSectionsSubmodule_closure_singleton (F : X.Modules) (U : X.Op
   have halg : (X.presheaf.germ U z hz).hom r =
       (algebraMap (Γ(X, U)) (X.presheaf.stalk z)) r := rfl
   rw [halg] at hsmul
-  change F.presheaf.germ U z hz s = 0
+  show F.presheaf.germ U z hz s = 0
   exact hu.smul_eq_zero.mp hsmul.symm
 
 /-- Outside the subset on which its sections are supported, the supported-sections submodule has
@@ -126,8 +126,8 @@ lemma isZero_stalkFunctor_obj_supportedSections (Z : Set X) (F : X.Modules) {x :
         TopCat.Presheaf.germ F.val.presheaf U x hxU (H.ι.val.app (op U) s) from
       TopCat.Presheaf.stalkFunctor_map_germ_apply (C := AddCommGrpCat.{u}) U x hxU
         ((SheafOfModules.toSheaf X.ringCatSheaf).map H.ι).hom s,
-      show H.ι.val.app (op U) s = s.val from rfl,
-      (Scheme.Modules.mem_supportedSectionsSubmodule_iff Z F U s.val).mp s.property x hxU hx]
+      show H.ι.val.app (op U) s = s.1 from rfl,
+      (Scheme.Modules.mem_supportedSectionsSubmodule_iff Z F U s.1).mp s.2 x hxU hx]
     exact ((T.map H.ι).hom.map_zero).symm
   exact ModuleCat.isZero_iff_subsingleton.mpr ⟨fun a b ↦ (hz a).trans (hz b).symm⟩
 

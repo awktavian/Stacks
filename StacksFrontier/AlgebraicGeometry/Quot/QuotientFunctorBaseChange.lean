@@ -105,12 +105,15 @@ The statements are pointwise in the test scheme `T`, as in the source.
 * [Stacks Project, Tag 05VV](https://stacks.math.columbia.edu/tag/05VV)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
+
+-- The `𝒪_{X_T}`-modules here have their sections in the universe `u` of the schemes, which the
+-- ambient-universe abelian structure `Stacks.Cohomology.SiteModules.moduleSheavesAbelian` cannot
+-- describe; left in place it is selected ahead of `SheafOfModules.instAbelian` and leaves the
+-- module universe of every subobject and cokernel below unsolved.
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 /-! ### Transporting subobjects and their quotients across an equivalence -/
 
@@ -168,7 +171,7 @@ the presenting monomorphism itself. -/
 def cokernelMkArrowIso {X Z : C} (f : Z ⟶ X) [Mono f] :
     cokernel (mk f).arrow ≅ cokernel f :=
   cokernelIsoOfEq (underlyingIso_hom_comp_eq_mk f).symm ≪≫
-    cokernelEpiComp f (underlyingIso f).hom
+    cokernelEpiComp (underlyingIso f).hom f
 
 /-- **The quotients by corresponding subobjects correspond.**  The quotient of `Y` by the
 transport of a subobject `K` of `X` is the image under the equivalence of the quotient of `X`
@@ -178,7 +181,7 @@ def cokernelTransportEquivIso (E : C ≌ D) {X : C} {Y : D} (ι : E.functor.obj 
     cokernel (transportEquiv E ι K).arrow ≅ E.functor.obj (cokernel K.arrow) :=
   eqToIso (congrArg (fun L : Subobject Y ↦ cokernel L.arrow)
       (transportEquiv_eq_mk E ι K)) ≪≫
-    cokernelMkArrowIso _ ≪≫ cokernelCompIsIso ι.hom (E.functor.map K.arrow) ≪≫
+    cokernelMkArrowIso _ ≪≫ cokernelCompIsIso (E.functor.map K.arrow) ι.hom ≪≫
     (PreservesCokernel.iso E.functor K.arrow).symm
 
 end CategoryTheory.Subobject
@@ -197,9 +200,9 @@ def IsFlatOverInvariantUnderPullbackIso (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) : Prop :=
   ∀ {X X' Z : AlgebraicSpaces B S hS} (e : X' ≅ X) (g : X ⟶ Z) (g' : X' ⟶ Z),
     e.hom ≫ g = g' →
-      ∀ (M : Modules.{u, u} B S hS X.obj X.property) (N : Modules.{u, u} B S hS X'.obj X'.property),
+      ∀ (M : Modules.{u, u} B S hS X.1 X.2) (N : Modules.{u, u} B S hS X'.1 X'.2),
         (N ≅ (modulePullback B S hS e.hom).obj M) →
-          (IsFlatOver B S hS X'.property g'.hom N ↔ IsFlatOver B S hS X.property g.hom M)
+          (IsFlatOver B S hS X'.2 g'.hom N ↔ IsFlatOver B S hS X.2 g.hom M)
 
 /-- Finite presentation on the small étale site is invariant under the inverse image along an
 isomorphism of algebraic spaces: a module `M` on `X` is of finite presentation exactly when a
@@ -207,22 +210,11 @@ module on `X'` isomorphic to the inverse image of `M` along `e : X' ≅ X` is. -
 def IsFinitePresentationOnSiteInvariantUnderPullbackIso (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) : Prop :=
   ∀ {X X' : AlgebraicSpaces B S hS} (e : X' ≅ X)
-    (M : Modules.{u, u} B S hS X.obj X.property) (N : Modules.{u, u} B S hS X'.obj X'.property),
+    (M : Modules.{u, u} B S hS X.1 X.2) (N : Modules.{u, u} B S hS X'.1 X'.2),
     (N ≅ (modulePullback B S hS e.hom).obj M) →
       (N.IsFinitePresentationOnSite ↔ M.IsFinitePresentationOnSite)
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
-this shortcut). -/
-local instance hasPullbacks_presheaf_QuotientFunctorBaseChange :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-/-- Shortcut for pullbacks of presheaves on the big fppf site over `S`. -/
-local instance (priority := high) hasPullback_presheaf_QuotientFunctorBaseChange
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
 
 /-! ### Quasi-coherence along an isomorphism -/
 
@@ -231,7 +223,7 @@ spaces.**  An isomorphism is étale, so Stacks 03GA along an étale morphism app
 its inverse with no further input, and the inverse image along the inverse undoes the inverse
 image along the isomorphism up to the unit of the induced equivalence. -/
 theorem isQuasicoherentOnSite_modulePullback_iso_iff (hc : ModulePushforwardCoherence B S hS)
-    {X X' : AlgebraicSpaces B S hS} (e : X' ≅ X) (M : Modules.{u, u} B S hS X.obj X.property) :
+    {X X' : AlgebraicSpaces B S hS} (e : X' ≅ X) (M : Modules.{u, u} B S hS X.1 X.2) :
     ((modulePullback B S hS e.hom).obj M).IsQuasicoherentOnSite ↔ M.IsQuasicoherentOnSite := by
   refine ⟨fun h ↦ ?_, fun h ↦ isQuasicoherentOnSite_modulePullback_of_isEtale B S hS e.hom
     (isEtale_of_isIso B S hS e.hom.hom) M h⟩
@@ -247,9 +239,9 @@ algebraic spaces.**  An isomorphism `e : X' ≅ X` is surjective on points
 Stacks 05VY compares a quasi-coherent module `M` on `X`, flat over `Z` relative to `g`, with
 its inverse image on `X'`, flat over `Z` relative to `e.hom ≫ g`. -/
 theorem isFlatOver_modulePullback_iso_iff {X X' Z : AlgebraicSpaces B S hS} (e : X' ≅ X)
-    (g : X ⟶ Z) (M : Modules.{u, u} B S hS X.obj X.property) (hM : M.IsQuasicoherentOnSite) :
-    IsFlatOver B S hS X'.property (e.hom ≫ g).hom ((modulePullback B S hS e.hom).obj M) ↔
-      IsFlatOver B S hS X.property g.hom M := by
+    (g : X ⟶ Z) (M : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite) :
+    IsFlatOver B S hS X'.2 (e.hom ≫ g).hom ((modulePullback B S hS e.hom).obj M) ↔
+      IsFlatOver B S hS X.2 g.hom M := by
   have := hM
   exact (isFlatOver_modulePullback_iff_of_isSurjective_of_isFlat B S hS e.hom g M
     (isSurjective_of_isIso B S hS e.hom.hom)
@@ -262,7 +254,7 @@ an arbitrary morphism is of finite presentation,
 inverse of the isomorphism and undoing the round trip with the unit of the induced equivalence
 gives the other direction. -/
 theorem isFinitePresentationOnSite_modulePullback_iso_iff {X X' : AlgebraicSpaces B S hS}
-    (e : X' ≅ X) (M : Modules.{u, u} B S hS X.obj X.property) :
+    (e : X' ≅ X) (M : Modules.{u, u} B S hS X.1 X.2) :
     ((modulePullback B S hS e.hom).obj M).IsFinitePresentationOnSite ↔
       M.IsFinitePresentationOnSite := by
   refine ⟨fun h ↦ ?_, fun h ↦ isFinitePresentationOnSite_modulePullback B S hS e.hom M h⟩
@@ -281,8 +273,7 @@ private theorem eq_image_equiv_of_mem_iff {α β : Type*} (e : α ≃ β) {P : S
 /-- Quasi-coherence of a module `N ≅ P`, with `P ↔ M` quasi-coherent, is invisible in a
 conjunction whose other conjunct is only compared for quasi-coherent `M`. -/
 private theorem isQuasicoherentOnSite_and_congr {X X' : AlgebraicSpaces B S hS}
-    {N P : Modules.{u, u} B S hS X'.obj X'.property} {M : Modules.{u, u} B S hS X.obj X.property}
-    (i : N ≅ P)
+    {N P : Modules.{u, u} B S hS X'.1 X'.2} {M : Modules.{u, u} B S hS X.1 X.2} (i : N ≅ P)
     (hqc : P.IsQuasicoherentOnSite ↔ M.IsQuasicoherentOnSite) {a b : Prop}
     (h : M.IsQuasicoherentOnSite → (a ↔ b)) :
     N.IsQuasicoherentOnSite ∧ a ↔ M.IsQuasicoherentOnSite ∧ b := by
@@ -310,7 +301,7 @@ def baseChangedMorphism : D.baseChangedSource p ⟶ Y' :=
 
 /-- The module `F'`, the pullback of `F` to `X' = X ×_B B'`. -/
 abbrev baseChangedSourceModule :
-    Modules.{u, u} B S hS (D.baseChangedSource p).obj (D.baseChangedSource p).property :=
+    Modules.{u, u} B S hS (D.baseChangedSource p).1 (D.baseChangedSource p).2 :=
   (modulePullback B S hS (D.baseChangedSourceProjection p)).obj D.F
 
 /-- **Stacks 08IT.**  The standing data of Stacks 082M obtained by changing the base algebraic
@@ -371,10 +362,10 @@ def baseChangeModuleIso (T : SchemesOver Y') :
 isomorphism of algebraic spaces is an equivalence. -/
 def baseChangeModulesEquivalence (hc : ModulePushforwardCoherence B S hS)
     (T : SchemesOver Y') :
-    Modules.{u, u} B S hS (D.space ((CostructuredArrow.map p).obj T)).obj
-        (D.space ((CostructuredArrow.map p).obj T)).property ≌
-      Modules.{u, u} B S hS ((D.baseChangedSituation p hF).space T).obj
-        ((D.baseChangedSituation p hF).space T).property :=
+    Modules.{u, u} B S hS (D.space ((CostructuredArrow.map p).obj T)).1
+        (D.space ((CostructuredArrow.map p).obj T)).2 ≌
+      Modules.{u, u} B S hS ((D.baseChangedSituation p hF).space T).1
+        ((D.baseChangedSituation p hF).space T).2 :=
   hc.modulePullbackEquivalence (D.baseChangeFiberIso p hF T)
 
 /-- **The two sets of quotients of Stacks 08IT live on identified lattices.**  The subobjects
@@ -516,12 +507,12 @@ quotient `F'_T/K'` is flat over `T` exactly when `F_T/K` is, for `F_T/K` quasi-c
 theorem isFlatOver_quotientModule_baseChange_iff (T : SchemesOver Y')
     (K : Subobject (D.baseChangeModule ((CostructuredArrow.map p).obj T)))
     (hK : (D.quotientModule ((CostructuredArrow.map p).obj T) K).IsQuasicoherentOnSite) :
-    IsFlatOver B S hS ((D.canonicalBaseChangedSituation p).space T).property
+    IsFlatOver B S hS ((D.canonicalBaseChangedSituation p).space T).2
         ((D.canonicalBaseChangedSituation p).projection T).hom
         ((D.canonicalBaseChangedSituation p).quotientModule T
           (D.baseChangeSubobjectEquiv p (D.isQuasicoherentOnSite_baseChangedSourceModule p)
             (modulePushforwardCoherence B S hS) T K)) ↔
-      IsFlatOver B S hS (D.space ((CostructuredArrow.map p).obj T)).property
+      IsFlatOver B S hS (D.space ((CostructuredArrow.map p).obj T)).2
         (D.projection ((CostructuredArrow.map p).obj T)).hom
         (D.quotientModule ((CostructuredArrow.map p).obj T) K) := by
   rw [isFlatOver_iff_of_iso B S hS _ _ (D.canonicalBaseChangeQuotientModuleIso p T K),

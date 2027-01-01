@@ -160,6 +160,8 @@ namespace Stacks.AlgebraicGeometry.ProjTwistLocalComparison
 universe u w
 
 attribute [local instance] ProjectiveSpectrum.isPrime
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 /-! ### Transfer of linearity along a surjective ring map -/
 
@@ -266,9 +268,9 @@ theorem twistScalarSheafMap_trivializingSection_smul (hf : f ∈ 𝒮 d) {m n j 
     (hdeg : ((m * d : ℕ) : ℤ) + (n : ℤ) * d = (j : ℤ) * d)
     {W : Opens (ProjectiveSpectrum.top 𝒮)} (hW : W ≤ ProjectiveSpectrum.basicOpen 𝒮 f)
     (c : (ProjectiveSpectrum.Proj.structureSheaf 𝒮).obj.obj (op W))
-    (hc : ∀ x : W, HomogeneousLocalization.val (c.val x) =
+    (hc : ∀ x : W, HomogeneousLocalization.val (c.1 x) =
       Localization.mk r ⟨f ^ m,
-        x.val.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem (hW x.property) m⟩) :
+        x.1.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem (hW x.2) m⟩) :
     (twistScalarSheafMap 𝒮 (m * d) ((n : ℤ) * d) ((j : ℤ) * d) hdeg ⟨r, hr⟩).val.app (op W)
         (trivializingSection 𝒮 hf (n : ℤ) hW) =
       c • trivializingSection 𝒮 hf (j : ℤ) hW := by
@@ -279,9 +281,9 @@ theorem twistScalarSheafMap_trivializingSection_smul (hf : f ∈ 𝒮 d) {m n j 
   have hnm' : (-((n + m : ℕ) : ℤ)).toNat = 0 := by omega
   apply Subtype.ext
   funext x
-  change LocalizedModule.map x.val.asHomogeneousIdeal.toIdeal.primeCompl
+  show LocalizedModule.map x.1.asHomogeneousIdeal.toIdeal.primeCompl
       (LinearMap.mul S S r) (trivializingFun 𝒮 (n : ℤ) hW x) =
-    HomogeneousLocalization.val (c.val x) * trivializingFun 𝒮 ((n + m : ℕ) : ℤ) hW x
+    HomogeneousLocalization.val (c.1 x) * trivializingFun 𝒮 ((n + m : ℕ) : ℤ) hW x
   rw [trivializingFun, map_mul_mk, hc x, trivializingFun, Localization.mk_mul]
   refine Localization.mk_eq_mk_iff.mpr (Localization.r_of_eq ?_)
   simp only [hn, hn', hnm, hnm', pow_zero, pow_add, mul_one, one_mul, Submonoid.coe_mul]
@@ -295,9 +297,9 @@ theorem twistSheafScalarMap_mulTrivSection_smul (hf : f ∈ 𝒮 d) {m n j : ℕ
     (F : SheafOfModules.{u} (projRingSheaf 𝒮))
     {W : Opens (ProjectiveSpectrum.top 𝒮)} (hW : W ≤ ProjectiveSpectrum.basicOpen 𝒮 f)
     (c : (ProjectiveSpectrum.Proj.structureSheaf 𝒮).obj.obj (op W))
-    (hc : ∀ x : W, HomogeneousLocalization.val (c.val x) =
+    (hc : ∀ x : W, HomogeneousLocalization.val (c.1 x) =
       Localization.mk r ⟨f ^ m,
-        x.val.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem (hW x.property) m⟩)
+        x.1.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem (hW x.2) m⟩)
     (t : F.val.obj (op W)) :
     (twistSheafScalarMap 𝒮 F (m * d) ((n : ℤ) * d) ((j : ℤ) * d) hdeg ⟨r, hr⟩).val.app (op W)
         (mulTrivSection 𝒮 hf (n : ℤ) F hW t) =
@@ -464,9 +466,9 @@ theorem numerSection_smul (hf : f ∈ 𝒮 d) (m n : ℕ) (r : S) (x : twistSect
   have hc : ∀ y : ProjectiveSpectrum.basicOpen 𝒮 f,
       HomogeneousLocalization.val
         (((ProjectiveSpectrum.Proj.awayToSection 𝒮 f).hom
-          (HomogeneousLocalization.Away.mk 𝒮 hf m r hr)).val y) =
+          (HomogeneousLocalization.Away.mk 𝒮 hf m r hr)).1 y) =
         Localization.mk r ⟨f ^ m,
-          y.val.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem (hW y.property) m⟩ := fun _ => rfl
+          y.1.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem (hW y.2) m⟩ := fun _ => rfl
   refine (bijective_mulTrivSection 𝒮 hf ((m + n : ℕ) : ℤ) F hW).1 ?_
   rw [mulTrivSection_numerSection]
   erw [restrict_degreeComponent_smul 𝒮 F hr' hjj hk s]
@@ -528,7 +530,7 @@ theorem chartAddHom_smul (hf : f ∈ 𝒮 d) (hd : 0 < d) (a : HomogeneousLocali
       (op (ProjectiveSpectrum.basicOpen 𝒮 f))) :
     chartAddHom 𝒮 F hf hd (a • z) =
       (ProjectiveSpectrum.Proj.awayToSection 𝒮 f).hom a • chartAddHom 𝒮 F hf hd z := by
-  change chartLift 𝒮 F hf
+  show chartLift 𝒮 F hf
       (associatedModuleSheafStandardOpenEquiv 𝒮 (moduleGrading 𝒮 F) hf hd (a • z)) = _
   rw [map_smul]
   exact chartLift_smul 𝒮 F hf a _
@@ -726,10 +728,10 @@ theorem restrict_degreeZeroToSection_mk {g : S} (hfg : ProjectiveSpectrum.basicO
       degreeZeroToSection 𝒮 𝒨 g A' := by
   apply Subtype.ext
   funext y
-  change moduleToFiber 𝒮 f ⟨y.val, hfg y.property⟩ A.val = moduleToFiber 𝒮 g y A'.val
+  show moduleToFiber 𝒮 f ⟨y.1, hfg y.2⟩ A.1 = moduleToFiber 𝒮 g y A'.1
   rw [hA, hA', moduleToFiber_mk, moduleToFiber_mk]
   refine LocalizedModule.mk_eq.mpr ⟨1, ?_⟩
-  change (1 : S) • (g ^ m : S) • x = (1 : S) • (f ^ n : S) • (c • x)
+  show (1 : S) • (g ^ m : S) • x = (1 : S) • (f ^ n : S) • (c • x)
   rw [one_smul, one_smul, hgm, mul_smul]
 
 /-- The standard-open identification of the restriction of a fraction section. -/
@@ -780,7 +782,7 @@ theorem map_map {k : ℤ} {U V W : Opens (ProjectiveSpectrum.top 𝒮)} (hVU : V
 denominator a power of `g`: from `g ^ b = c f` with `c` homogeneous of degree `b e - d` one gets
 `g ^ (n b) = f ^ n c ^ n` with `c ^ n` homogeneous of degree `n (b e - d)`, and the degrees add
 up to `n b e`. -/
-private theorem pow_degree_data {g : S} {e b : ℕ}
+private theorem pow_degree_data {g : S} {e b : ℕ} (hf : f ∈ 𝒮 d) (hg : g ∈ 𝒮 e)
     (hdbe : d ≤ b * e) {c : S} (hcmem : c ∈ 𝒮 (b * e - d)) (hgb : g ^ b = c * f) (n : ℕ) :
     c ^ n ∈ 𝒮 (n * (b * e - d)) ∧ g ^ (n * b) = f ^ n * c ^ n ∧
       n * b * e = n * (b * e - d) + n * d ∧
@@ -811,7 +813,7 @@ theorem exists_rewrite_data {g : S} {e : ℕ} (hf : f ∈ 𝒮 d) (hd : 0 < d)
       ((n * (b * e - d) : ℕ) : ℤ) + (n : ℤ) * (d : ℤ) = ((n * b : ℕ) : ℤ) * (e : ℤ) := by
   obtain ⟨b, _, hdbe, c, hcmem, hgb⟩ :=
     ProjectiveSpectrum.exists_pow_eq_mul_of_basicOpen_le_degree 𝒮 hf hd hg he hfg
-  exact ⟨b, c, pow_degree_data 𝒮 hdbe hcmem hgb n⟩
+  exact ⟨b, c, pow_degree_data 𝒮 hf hg hdbe hcmem hgb n⟩
 
 /-- The chart comparisons agree on an overlap, with the rewritten fraction supplied. -/
 private theorem chartHom_restrict_aux {g : S} {e : ℕ} (hf : f ∈ 𝒮 d) (hd : 0 < d)
@@ -921,7 +923,7 @@ comparison for a degree witnessing that the element is homogeneous of positive d
 def positiveChartHom (p : PositiveElem 𝒮) :
     (associatedTwistSectionSheaf 𝒮 F).val.obj (op (positiveBasicOpen 𝒮 p)) ⟶
       F.val.obj (op (positiveBasicOpen 𝒮 p)) :=
-  chartHom 𝒮 F p.property.choose_spec.2 p.property.choose_spec.1
+  chartHom 𝒮 F p.2.choose_spec.2 p.2.choose_spec.1
 
 /-- The comparison maps on the positive-degree standard opens are compatible with
 restriction. -/
@@ -931,8 +933,8 @@ theorem positiveChartHom_restrict (p q : PositiveElem 𝒮)
     positiveChartHom 𝒮 F q
         ((associatedTwistSectionSheaf 𝒮 F).val.map (homOfLE h).op z) =
       F.val.map (homOfLE h).op (positiveChartHom 𝒮 F p z) :=
-  chartHom_restrict 𝒮 F p.property.choose_spec.2 p.property.choose_spec.1 q.property.choose_spec.2
-    q.property.choose_spec.1 h z
+  chartHom_restrict 𝒮 F p.2.choose_spec.2 p.2.choose_spec.1 q.2.choose_spec.2
+    q.2.choose_spec.1 h z
 
 /-- The local datum the chart comparisons form. -/
 def standardOpenHomData : StandardOpenHomData 𝒮 (moduleGrading 𝒮 F) F where
@@ -968,7 +970,7 @@ theorem existsUnique_comparison :
 /-- The comparison map attached to a positive-degree homogeneous element is the chart comparison
 for the degree chosen by the construction. -/
 theorem positiveChartHom_eq (p : PositiveElem 𝒮) :
-    positiveChartHom 𝒮 F p = chartHom 𝒮 F p.property.choose_spec.2 p.property.choose_spec.1 := rfl
+    positiveChartHom 𝒮 F p = chartHom 𝒮 F p.2.choose_spec.2 p.2.choose_spec.1 := rfl
 
 /-- The comparison morphism restricted to the standard open of a homogeneous element of positive
 degree. The fraction-wise formula for the right-hand side is
@@ -998,13 +1000,13 @@ theorem isIso_comparison
 /-- **The comparison map attached to a positive-degree element is the chart comparison for any
 degree in which the element is homogeneous**, not only for the degree `Exists.choose` picks out
 of its positivity witness. -/
-theorem positiveChartHom_eq_chartHom (p : PositiveElem 𝒮) (hf : (p.val : S) ∈ 𝒮 d) (hd : 0 < d) :
+theorem positiveChartHom_eq_chartHom (p : PositiveElem 𝒮) (hf : (p.1 : S) ∈ 𝒮 d) (hd : 0 < d) :
     positiveChartHom 𝒮 F p = chartHom 𝒮 F hf hd :=
-  chartHom_congr 𝒮 F p.property.choose_spec.2 p.property.choose_spec.1 hf hd
+  chartHom_congr 𝒮 F p.2.choose_spec.2 p.2.choose_spec.1 hf hd
 
 /-- Bijectivity of the comparison map attached to a positive-degree element follows from
 bijectivity of the chart comparison at any degree in which the element is homogeneous. -/
-theorem bijective_positiveChartHom (p : PositiveElem 𝒮) (hf : (p.val : S) ∈ 𝒮 d) (hd : 0 < d)
+theorem bijective_positiveChartHom (p : PositiveElem 𝒮) (hf : (p.1 : S) ∈ 𝒮 d) (hd : 0 < d)
     (h : Function.Bijective (chartHom 𝒮 F hf hd).hom) :
     Function.Bijective (positiveChartHom 𝒮 F p).hom := by
   rw [positiveChartHom_eq_chartHom 𝒮 F p hf hd]
@@ -1022,8 +1024,8 @@ theorem isIso_comparison_of_bijective_chartHom
       Function.Bijective (chartHom 𝒮 F hg he).hom) :
     IsIso (comparison 𝒮 F) :=
   isIso_comparison 𝒮 F fun p =>
-    bijective_positiveChartHom 𝒮 F p p.property.choose_spec.2 p.property.choose_spec.1
-      (hloc p.property.choose_spec.2 p.property.choose_spec.1)
+    bijective_positiveChartHom 𝒮 F p p.2.choose_spec.2 p.2.choose_spec.1
+      (hloc p.2.choose_spec.2 p.2.choose_spec.1)
 
 end Glued
 

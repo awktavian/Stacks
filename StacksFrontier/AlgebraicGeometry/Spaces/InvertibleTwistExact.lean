@@ -42,10 +42,6 @@ therefore stays short exact after twisting.
 * [Stacks Project, Tag 0DN2](https://stacks.math.columbia.edu/tag/0DN2)
 -/
 
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory Limits
@@ -96,7 +92,7 @@ theorem twistStepEquivalenceFunctor_obj (L : Modules.{u, u} B S hS F hF)
 
 /-- Tensoring with an integer power of an invertible module is an autoequivalence
 (Stacks 01CU). -/
-theorem isEquivalence_twistStepEquivalenceFunctor (L : Modules.{u, u} B S hS F hF)
+instance isEquivalence_twistStepEquivalenceFunctor (L : Modules.{u, u} B S hS F hF)
     [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS F)
       (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O).property L]
     (m : ℤ) : (twistStepEquivalenceFunctor B S hS F hF L m).IsEquivalence :=
@@ -105,8 +101,6 @@ theorem isEquivalence_twistStepEquivalenceFunctor (L : Modules.{u, u} B S hS F h
     (structurePresheaf B S hS F)
     (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O).property _ _ _
     (isInvertible_twistPower B S hS F hF L m)
-
-attribute [local instance] AlgebraicGeometry.Space.isEquivalence_twistStepEquivalenceFunctor
 
 /-- The composite of the functors `T j` along a list, read on an object: the iterated values. -/
 private theorem foldl_comp_functor_obj {C : Type*} [Category* C] {ι : Type*} (T : ι → C ⥤ C) :
@@ -160,7 +154,7 @@ def twistedModuleUliftExactFunctor {r : ℕ} (L : Fin r → Modules.{u, u} B S h
     SheafOfModules.uliftForPresentationFunctor.{u + 1, u, u, u, max (u + 1) w}
 
 /-- Twisting followed by the universe lift preserves zero morphisms. -/
-theorem preservesZeroMorphisms_twistedModuleUliftExactFunctor {r : ℕ}
+instance preservesZeroMorphisms_twistedModuleUliftExactFunctor {r : ℕ}
     (L : Fin r → Modules.{u, u} B S hS F hF)
     [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS F)
       (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O).property (L j)]
@@ -169,9 +163,6 @@ theorem preservesZeroMorphisms_twistedModuleUliftExactFunctor {r : ℕ}
   have : PreservesFiniteLimits (twistedModuleUliftExactFunctor.{u, w} B S hS F hF L n) :=
     comp_preservesFiniteLimits _ _
   inferInstance
-
-attribute [local instance]
-  AlgebraicGeometry.Space.preservesZeroMorphisms_twistedModuleUliftExactFunctor
 
 /-- The value of `AlgebraicGeometry.Space.twistedModuleUliftExactFunctor` is
 `AlgebraicGeometry.Space.twistedModuleUlift`. -/

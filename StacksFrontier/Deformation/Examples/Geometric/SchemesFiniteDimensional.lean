@@ -116,13 +116,13 @@ finite dimensional over k"]
 theorem finiteDimensional_schemeTangentSpace [IsProper X.hom] :
     letI : Fact (IsPredeformationCategory (schemeDeformationBased (Λ := Λ) X).p) :=
       ⟨(isDeformationCategory_schemeDeformationCategoryProjection (Λ := Λ) X).predeformation⟩
-    letI : Fact (SchlessingerConditionS2 (Functor.Elements.π
+    letI : Fact (SchlessingerConditionS2 (CategoryOfElements.π
       (isomorphismClasses (schemeDeformationBased (Λ := Λ) X) (schemeDeformation_cofibered X)))) :=
       ⟨schlessingerConditionS2_schemeDeformation X⟩
     FiniteDimensional k (schemeTangentSpace (Λ := Λ) (k := k) X) := by
   let : Fact (IsPredeformationCategory (schemeDeformationBased (Λ := Λ) X).p) :=
     ⟨(isDeformationCategory_schemeDeformationCategoryProjection (Λ := Λ) X).predeformation⟩
-  let : Fact (SchlessingerConditionS2 (Functor.Elements.π
+  let : Fact (SchlessingerConditionS2 (CategoryOfElements.π
     (isomorphismClasses (schemeDeformationBased (Λ := Λ) X) (schemeDeformation_cofibered X)))) :=
     ⟨schlessingerConditionS2_schemeDeformation X⟩
   let := schemeTangentExtStdModule X (structureSheafModules X.left)
@@ -223,11 +223,11 @@ theorem injective_infinitesimalAutomorphismDerivationLinearMap
   rw [h0, globalLiftsOverBaseDerivationVAdd_zero] at hvadd
   have hcomm := (globalLiftsOverBaseAutPairConj_eq_iff (𝟙 Y) pY pY G
     (globalLiftsOverBaseId pY Q) (globalLiftsOverBaseId pY Q)).mp hvadd.symm
-  have hself : (localizedTangentEquivSelfMapsCross hp Q a).val =
-      (localizedTangentEquivSelfMapsCross hp Q 0).val := by
-    have h1 : G.val.1 = (localizedTangentEquivSelfMapsCross hp Q a).val := rfl
-    have h2 : G.val.2 = (localizedTangentEquivSelfMapsCross hp Q 0).val := rfl
-    have h3 : (globalLiftsOverBaseId pY Q).val = 𝟙 _ := rfl
+  have hself : (localizedTangentEquivSelfMapsCross hp Q a).1 =
+      (localizedTangentEquivSelfMapsCross hp Q 0).1 := by
+    have h1 : G.1.1 = (localizedTangentEquivSelfMapsCross hp Q a).1 := rfl
+    have h2 : G.1.2 = (localizedTangentEquivSelfMapsCross hp Q 0).1 := rfl
+    have h3 : (globalLiftsOverBaseId pY Q).1 = 𝟙 _ := rfl
     rw [h3, Category.id_comp, Category.comp_id, h1, h2] at hcomm
     exact hcomm.symm
   exact (localizedTangentEquivSelfMapsCross hp Q).injective (Subtype.ext hself)

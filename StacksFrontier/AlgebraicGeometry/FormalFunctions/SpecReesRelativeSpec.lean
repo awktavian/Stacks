@@ -81,7 +81,7 @@ theorem mem_reesAlgebra_map_iff {I : Ideal R} {J : Ideal R'}
 the coefficients. -/
 def reesAlgebraCongr {I : Ideal R} {J : Ideal R'} (h : J = I.map (e : R →+* R')) :
     ↥(reesAlgebra I) ≃+* ↥(reesAlgebra J) where
-  toFun x := ⟨(x : Polynomial R).map (e : R →+* R'), (mem_reesAlgebra_map_iff e h _).2 x.property⟩
+  toFun x := ⟨(x : Polynomial R).map (e : R →+* R'), (mem_reesAlgebra_map_iff e h _).2 x.2⟩
   invFun y := ⟨(y : Polynomial R').map (e.symm : R' →+* R), by
     refine (mem_reesAlgebra_map_iff e h _).1 ?_
     rw [Polynomial.map_map]
@@ -179,7 +179,7 @@ structural map of the algebra sheaf. -/
 theorem specReesSectionsEquiv_algebraMap (r : A) :
     specReesSectionsEquiv I (algebraMap A ↥(reesAlgebra I) r)
       = (specReesAlgebraSheaf I).unitTop.hom (specTopEquiv r) := by
-  change reesSectionsRingEquiv (specIdealSheaf I) ⟨⊤, isAffineOpen_top _⟩
+  show reesSectionsRingEquiv (specIdealSheaf I) ⟨⊤, isAffineOpen_top _⟩
     (reesAlgebraCongr (specTopEquiv (A := A)) (specIdealSheaf_ideal_top I)
       (algebraMap A ↥(reesAlgebra I) r)) = _
   rw [reesAlgebraCongr_algebraMap]
@@ -210,14 +210,14 @@ theorem specReesPushforwardSectionsEquiv_unitTop (r : ↥Γ(Spec (.of A), ⊤)) 
       k.hom (specTopEquiv.symm r))
     (Scheme.ΓSpecIso_inv_naturality
       (CommRingCat.ofHom (algebraMap A ↥(reesAlgebra I))))
-  change (Scheme.ΓSpecIso (.of ↥(reesAlgebra I))).inv.hom
+  show (Scheme.ΓSpecIso (.of ↥(reesAlgebra I))).inv.hom
     ((specReesSectionsEquiv I).symm ((specReesAlgebraSheaf I).unitTop.hom r)) = _
   rw [hsym]
   refine hnat.trans ?_
-  change (reesSpecToBase I).appTop.hom
+  show (reesSpecToBase I).appTop.hom
     ((Scheme.ΓSpecIso (.of A)).inv.hom (specTopEquiv.symm r)) = _
   congr 1
-  change specTopEquiv (A := A) (specTopEquiv.symm r) = r
+  show specTopEquiv (A := A) (specTopEquiv.symm r) = r
   simp
 
 /-- **`B̃` is the pushed-forward structure sheaf of `Spec B ⟶ Spec A`.** -/

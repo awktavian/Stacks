@@ -148,7 +148,7 @@ def stalkAddEquiv (y : Y) :
 presheaf of types: both are the colimit injection at the open neighbourhood `V`. -/
 lemma stalkEquiv_symm_germ (y : Y) (V : Opens Y) (hy : y ∈ V) (s : 𝒢.obj (op V)) :
     (stalkEquiv 𝒢 y).symm (𝒢.germ V y hy s) = (typePresheaf 𝒢).germOfSize V y hy s := by
-  change (stalkIso 𝒢 y).hom _ = _
+  show (stalkIso 𝒢 y).hom _ = _
   exact congrFun (congrArg (fun f ↦ (ConcreteCategory.hom f : _ → _))
     (ι_preservesColimitIso_hom (forget AddCommGrpCat.{u}) (nhdsDiagram 𝒢 y) (op ⟨V, hy⟩))) s
 
@@ -293,11 +293,11 @@ variable {g : Z → Y}
 /-- **The germ of a germ-model section at `z` is based at `g z`.**  Locally the section is the
 family of germs of a section of `𝒢`, whose value at `z` is by construction based at `g z`. -/
 lemma fst_apply {W : Opens Z} (σ : (sheaf g (typePresheaf 𝒢)).presheaf.obj (op W)) (z : W) :
-    (σ.val z).1 = g z.val := by
-  obtain ⟨W₀, hz₀, i, V, hV, s, hs⟩ := σ.property z
-  have h : σ.val (i ⟨z.val, hz₀⟩) =
-      ⟨g z.val, (typePresheaf 𝒢).germOfSize V (g z.val) (hV ⟨z.val, hz₀⟩) s⟩ := hs ⟨z.val, hz₀⟩
-  have hiz : i ⟨z.val, hz₀⟩ = z := Subtype.ext rfl
+    (σ.1 z).1 = g z.1 := by
+  obtain ⟨W₀, hz₀, i, V, hV, s, hs⟩ := σ.2 z
+  have h : σ.1 (i ⟨z.1, hz₀⟩) =
+      ⟨g z.1, (typePresheaf 𝒢).germOfSize V (g z.1) (hV ⟨z.1, hz₀⟩) s⟩ := hs ⟨z.1, hz₀⟩
+  have hiz : i ⟨z.1, hz₀⟩ = z := Subtype.ext rfl
   have h2 := congrArg Sigma.fst h
   rw [hiz] at h2
   exact h2
@@ -305,62 +305,61 @@ lemma fst_apply {W : Opens Z} (σ : (sheaf g (typePresheaf 𝒢)).presheaf.obj (
 /-- The stalk value of a germ-model section at a point of its domain: an element of the stalk of
 `typePresheaf 𝒢` at the image point. -/
 def stalkVal {W : Opens Z} (σ : (sheaf g (typePresheaf 𝒢)).presheaf.obj (op W)) (z : W) :
-    (typePresheaf 𝒢).stalkOfSize (g z.val) :=
-  germValue 𝒢 (σ.val z) (g z.val)
+    (typePresheaf 𝒢).stalkOfSize (g z.1) :=
+  germValue 𝒢 (σ.1 z) (g z.1)
 
 /-- A germ-model section is recovered from its stalk values. -/
 lemma val_eq_mk {W : Opens Z} (σ : (sheaf g (typePresheaf 𝒢)).presheaf.obj (op W)) (z : W) :
-    (⟨g z.val, stalkVal 𝒢 σ z⟩ : Germs.{u, u} (typePresheaf 𝒢)) = σ.val z :=
+    (⟨g z.1, stalkVal 𝒢 σ z⟩ : Germs.{u, u} (typePresheaf 𝒢)) = σ.1 z :=
   mk_germValue 𝒢 (fst_apply 𝒢 σ z)
 
 /-- The local condition of the germ model, read on a fibrewise family: `f` is *locally germwise*
 if the germ-valued function `z ↦ ⟨g z, f z⟩` satisfies the sheafified predicate `pre g 𝒢`. -/
 def FibrePred (g : Z → Y) (𝒢 : Y.Presheaf AddCommGrpCat.{u}) {W : Opens Z}
-    (f : ∀ z : W, (typePresheaf 𝒢).stalkOfSize (g z.val)) : Prop :=
-  (pre g (typePresheaf 𝒢)).sheafify.pred fun z ↦ ⟨g z.val, f z⟩
+    (f : ∀ z : W, (typePresheaf 𝒢).stalkOfSize (g z.1)) : Prop :=
+  (pre g (typePresheaf 𝒢)).sheafify.pred fun z ↦ ⟨g z.1, f z⟩
 
 /-- **The local condition of the germ model is closed under pointwise addition.**  Near `z` the
 family `f₁` is germwise `s₁ ∈ 𝒢(V₁)` and `f₂` is germwise `s₂ ∈ 𝒢(V₂)`; on the intersection of
 the two neighbourhoods `f₁ + f₂` is then germwise `resAdd s₁ s₂ ∈ 𝒢(V₁ ⊓ V₂)`, because the germ
 maps of `𝒢` are additive. -/
-lemma fibrePred_add {W : Opens Z} {f₁ f₂ : ∀ z : W, (typePresheaf 𝒢).stalkOfSize (g z.val)}
+lemma fibrePred_add {W : Opens Z} {f₁ f₂ : ∀ z : W, (typePresheaf 𝒢).stalkOfSize (g z.1)}
     (h₁ : FibrePred g 𝒢 f₁) (h₂ : FibrePred g 𝒢 f₂) :
     FibrePred g 𝒢 (f₁ + f₂) := by
   intro z
   obtain ⟨W₁, hz₁, i₁, V₁, hV₁, s₁, hs₁⟩ := h₁ z
   obtain ⟨W₂, hz₂, i₂, V₂, hV₂, s₂, hs₂⟩ := h₂ z
   refine ⟨W₁ ⊓ W₂, ⟨hz₁, hz₂⟩, homOfLE inf_le_left ≫ i₁, V₁ ⊓ V₂,
-    fun x ↦ ⟨hV₁ ⟨x.val, x.property.1⟩, hV₂ ⟨x.val, x.property.2⟩⟩, resAdd 𝒢 s₁ s₂, fun x ↦ ?_⟩
-  change (⟨g x.val, f₁ (i₁ ⟨x.val, x.property.1⟩) + f₂ (i₂ ⟨x.val, x.property.2⟩)⟩ :
+    fun x ↦ ⟨hV₁ ⟨x.1, x.2.1⟩, hV₂ ⟨x.1, x.2.2⟩⟩, resAdd 𝒢 s₁ s₂, fun x ↦ ?_⟩
+  show (⟨g x.1, f₁ (i₁ ⟨x.1, x.2.1⟩) + f₂ (i₂ ⟨x.1, x.2.2⟩)⟩ :
     Germs.{u, u} (typePresheaf 𝒢)) = _
-  rw [snd_eq_of_mk_eq 𝒢 (hs₁ ⟨x.val, x.property.1⟩), snd_eq_of_mk_eq 𝒢 (hs₂ ⟨x.val, x.property.2⟩),
-    germ_resAdd 𝒢 s₁ s₂ (hV₁ ⟨x.val, x.property.1⟩) (hV₂ ⟨x.val, x.property.2⟩)]
+  rw [snd_eq_of_mk_eq 𝒢 (hs₁ ⟨x.1, x.2.1⟩), snd_eq_of_mk_eq 𝒢 (hs₂ ⟨x.1, x.2.2⟩),
+    germ_resAdd 𝒢 s₁ s₂ (hV₁ ⟨x.1, x.2.1⟩) (hV₂ ⟨x.1, x.2.2⟩)]
 
 /-- The zero family satisfies the local condition: it is germwise the zero section of `𝒢` on all
 of `Y`. -/
 lemma fibrePred_zero {W : Opens Z} :
-    FibrePred g 𝒢 (0 : ∀ z : W, (typePresheaf 𝒢).stalkOfSize (g z.val)) := by
+    FibrePred g 𝒢 (0 : ∀ z : W, (typePresheaf 𝒢).stalkOfSize (g z.1)) := by
   intro z
-  refine ⟨W, z.property, 𝟙 W, ⊤, fun _ ↦ trivial, (0 : 𝒢.obj (op (⊤ : Opens Y))), fun x ↦ ?_⟩
-  change (⟨g x.val, (0 : (typePresheaf 𝒢).stalkOfSize (g x.val))⟩ : Germs.{u, u}
-      (typePresheaf 𝒢)) = _
-  refine congrArg (Sigma.mk (g x.val)) ?_
-  exact (germ_zero 𝒢 ⊤ (trivial : g x.val ∈ (⊤ : Opens Y))).symm
+  refine ⟨W, z.2, 𝟙 W, ⊤, fun _ ↦ trivial, (0 : 𝒢.obj (op (⊤ : Opens Y))), fun x ↦ ?_⟩
+  show (⟨g x.1, (0 : (typePresheaf 𝒢).stalkOfSize (g x.1))⟩ : Germs.{u, u} (typePresheaf 𝒢)) = _
+  refine congrArg (Sigma.mk (g x.1)) ?_
+  exact (germ_zero 𝒢 ⊤ (trivial : g x.1 ∈ (⊤ : Opens Y))).symm
 
 /-- The local condition is closed under pointwise negation. -/
-lemma fibrePred_neg {W : Opens Z} {f : ∀ z : W, (typePresheaf 𝒢).stalkOfSize (g z.val)}
+lemma fibrePred_neg {W : Opens Z} {f : ∀ z : W, (typePresheaf 𝒢).stalkOfSize (g z.1)}
     (h : FibrePred g 𝒢 f) : FibrePred g 𝒢 (-f) := by
   intro z
   obtain ⟨W₀, hz₀, i, V, hV, s, hs⟩ := h z
   refine ⟨W₀, hz₀, i, V, hV, -s, fun x ↦ ?_⟩
-  change (⟨g x.val, -f (i x)⟩ : Germs.{u, u} (typePresheaf 𝒢)) = _
+  show (⟨g x.1, -f (i x)⟩ : Germs.{u, u} (typePresheaf 𝒢)) = _
   rw [snd_eq_of_mk_eq 𝒢 (hs x)]
-  exact congrArg (Sigma.mk (g x.val)) (germ_neg 𝒢 V (hV x) s).symm
+  exact congrArg (Sigma.mk (g x.1)) (germ_neg 𝒢 V (hV x) s).symm
 
 /-- The abelian group of locally-germwise fibrewise families over `W`, as a subgroup of the
 product of the stalks. -/
 def predSubgroup (g : Z → Y) (𝒢 : Y.Presheaf AddCommGrpCat.{u}) (W : Opens Z) :
-    AddSubgroup (∀ z : W, (typePresheaf 𝒢).stalkOfSize (g z.val)) where
+    AddSubgroup (∀ z : W, (typePresheaf 𝒢).stalkOfSize (g z.1)) where
   carrier := {f | FibrePred g 𝒢 f}
   add_mem' h₁ h₂ := fibrePred_add 𝒢 h₁ h₂
   zero_mem' := fibrePred_zero 𝒢
@@ -372,12 +371,12 @@ a section at `z` is based at `g z`. -/
 def sectionsEquiv (g : Z → Y) (𝒢 : Y.Presheaf AddCommGrpCat.{u}) (W : Opens Z) :
     (sheaf g (typePresheaf 𝒢)).presheaf.obj (op W) ≃ predSubgroup g 𝒢 W where
   toFun σ := ⟨stalkVal 𝒢 σ, by
-    change (pre g (typePresheaf 𝒢)).sheafify.pred fun z ↦ ⟨g z.val, stalkVal 𝒢 σ z⟩
+    change (pre g (typePresheaf 𝒢)).sheafify.pred fun z ↦ ⟨g z.1, stalkVal 𝒢 σ z⟩
     rw [funext fun z ↦ val_eq_mk 𝒢 σ z]
-    exact σ.property⟩
-  invFun f := ⟨fun z ↦ ⟨g z.val, f.val z⟩, f.property⟩
+    exact σ.2⟩
+  invFun f := ⟨fun z ↦ ⟨g z.1, f.1 z⟩, f.2⟩
   left_inv σ := Subtype.ext (funext fun z ↦ val_eq_mk 𝒢 σ z)
-  right_inv f := Subtype.ext (funext fun z ↦ germValue_mk 𝒢 (f.val z))
+  right_inv f := Subtype.ext (funext fun z ↦ germValue_mk 𝒢 (f.1 z))
 
 /-- **The abelian group of germ-model sections over `W`**, transported from `predSubgroup`:
 addition, zero and negation are computed on stalk values at each point, and `fibrePred_add`,
@@ -390,7 +389,7 @@ instance instAddCommGroupSections {W : Opens Z} :
 the sum of the two stalk values. -/
 @[simp]
 lemma add_val {W : Opens Z} (σ τ : (sheaf g (typePresheaf 𝒢)).presheaf.obj (op W)) (z : W) :
-    (σ + τ).val z = ⟨g z.val, stalkVal 𝒢 σ z + stalkVal 𝒢 τ z⟩ := rfl
+    (σ + τ).1 z = ⟨g z.1, stalkVal 𝒢 σ z + stalkVal 𝒢 τ z⟩ := rfl
 
 /-- The stalk value of a sum is the sum of the stalk values. -/
 @[simp]
@@ -401,7 +400,7 @@ lemma stalkVal_add {W : Opens Z} (σ τ : (sheaf g (typePresheaf 𝒢)).presheaf
 /-- The zero germ-model section takes at `z` the zero germ based at `g z`. -/
 @[simp]
 lemma zero_val {W : Opens Z} (z : W) :
-    (0 : (sheaf g (typePresheaf 𝒢)).presheaf.obj (op W)).val z = ⟨g z.val, 0⟩ := rfl
+    (0 : (sheaf g (typePresheaf 𝒢)).presheaf.obj (op W)).1 z = ⟨g z.1, 0⟩ := rfl
 
 /-- The stalk value of the zero section is zero. -/
 @[simp]
@@ -412,7 +411,7 @@ lemma stalkVal_zero {W : Opens Z} (z : W) :
 /-- The negation of a germ-model section is computed on stalk values. -/
 @[simp]
 lemma neg_val {W : Opens Z} (σ : (sheaf g (typePresheaf 𝒢)).presheaf.obj (op W)) (z : W) :
-    (-σ).val z = ⟨g z.val, -stalkVal 𝒢 σ z⟩ := rfl
+    (-σ).1 z = ⟨g z.1, -stalkVal 𝒢 σ z⟩ := rfl
 
 /-- The stalk value of a negation is the negation of the stalk value. -/
 @[simp]
@@ -422,10 +421,10 @@ lemma stalkVal_neg {W : Opens Z} (σ : (sheaf g (typePresheaf 𝒢)).presheaf.ob
 
 /-- The stalk value of a germwise-generated section is the germ of the generating section. -/
 @[simp]
-lemma stalkVal_ofSection {W : Opens Z} {V : Opens Y} (hV : ∀ z : W, g z.val ∈ V)
+lemma stalkVal_ofSection {W : Opens Z} {V : Opens Y} (hV : ∀ z : W, g z.1 ∈ V)
     (s : 𝒢.obj (op V)) (z : W) :
     stalkVal 𝒢 (ofSection (𝒢 := typePresheaf 𝒢) hV s) z =
-      (typePresheaf 𝒢).germOfSize V (g z.val) (hV z) s :=
+      (typePresheaf 𝒢).germOfSize V (g z.1) (hV z) s :=
   germValue_mk 𝒢 _
 
 /-! ### Additivity of restriction, pullback and the germwise pullback -/
@@ -446,42 +445,42 @@ lemma presheafMap_zero {W W' : Opens Z} (i : W' ⟶ W) :
   rfl
 
 /-- The germwise pullback of a section of `𝒢` is additive in that section. -/
-lemma ofSection_add {W : Opens Z} {V : Opens Y} (hV : ∀ z : W, g z.val ∈ V)
+lemma ofSection_add {W : Opens Z} {V : Opens Y} (hV : ∀ z : W, g z.1 ∈ V)
     (s t : 𝒢.obj (op V)) :
     ofSection (g := g) (𝒢 := typePresheaf 𝒢) hV (s + t) =
       ofSection (𝒢 := typePresheaf 𝒢) hV s + ofSection (𝒢 := typePresheaf 𝒢) hV t := by
   refine ext fun z ↦ ?_
   rw [ofSection_val, add_val, stalkVal_ofSection, stalkVal_ofSection]
-  exact congrArg (Sigma.mk (g z.val)) (germ_add 𝒢 V (hV z) s t)
+  exact congrArg (Sigma.mk (g z.1)) (germ_add 𝒢 V (hV z) s t)
 
 /-- The germwise pullback of a section of `𝒢`, as a morphism of abelian groups. -/
-def ofSectionAddHom {W : Opens Z} {V : Opens Y} (hV : ∀ z : W, g z.val ∈ V) :
+def ofSectionAddHom {W : Opens Z} {V : Opens Y} (hV : ∀ z : W, g z.1 ∈ V) :
     𝒢.obj (op V) →+ (sheaf g (typePresheaf 𝒢)).presheaf.obj (op W) where
   toFun s := ofSection (𝒢 := typePresheaf 𝒢) hV s
   map_zero' := by
     refine ext fun z ↦ ?_
     rw [ofSection_val, zero_val]
-    exact congrArg (Sigma.mk (g z.val)) (germ_zero 𝒢 V (hV z))
+    exact congrArg (Sigma.mk (g z.1)) (germ_zero 𝒢 V (hV z))
   map_add' := ofSection_add 𝒢 hV
 
 variable {g' : Z' → Y} {h : Z' → Z}
 
 /-- **Pullback of sections along a further map is additive**: it is precomposition. -/
 lemma comap_add (hh : Continuous h) (hcomp : ∀ z, g' z = g (h z)) {W : Opens Z} {W' : Opens Z'}
-    (hW : ∀ z : W', h z.val ∈ W) (σ τ : (sheaf g (typePresheaf 𝒢)).presheaf.obj (op W)) :
+    (hW : ∀ z : W', h z.1 ∈ W) (σ τ : (sheaf g (typePresheaf 𝒢)).presheaf.obj (op W)) :
     comap hh hcomp hW (σ + τ) = comap hh hcomp hW σ + comap hh hcomp hW τ :=
   ext fun z ↦
-    (mk_germValue_add 𝒢 (σ.val ⟨h z.val, hW z⟩) (τ.val ⟨h z.val, hW z⟩) (hcomp z.val)).symm
+    (mk_germValue_add 𝒢 (σ.1 ⟨h z.1, hW z⟩) (τ.1 ⟨h z.1, hW z⟩) (hcomp z.1)).symm
 
 /-- Pullback of sections along a further map sends zero to zero. -/
 lemma comap_zero (hh : Continuous h) (hcomp : ∀ z, g' z = g (h z)) {W : Opens Z} {W' : Opens Z'}
-    (hW : ∀ z : W', h z.val ∈ W) :
+    (hW : ∀ z : W', h z.1 ∈ W) :
     comap hh hcomp hW (0 : (sheaf g (typePresheaf 𝒢)).presheaf.obj (op W)) = 0 :=
-  ext fun z ↦ (mk_zero_congr 𝒢 (hcomp z.val)).symm
+  ext fun z ↦ (mk_zero_congr 𝒢 (hcomp z.1)).symm
 
 /-- Pullback of sections along a further map, as a morphism of abelian groups. -/
 def comapAddHom (hh : Continuous h) (hcomp : ∀ z, g' z = g (h z)) {W : Opens Z} {W' : Opens Z'}
-    (hW : ∀ z : W', h z.val ∈ W) :
+    (hW : ∀ z : W', h z.1 ∈ W) :
     (sheaf g (typePresheaf 𝒢)).presheaf.obj (op W) →+
       (sheaf g' (typePresheaf 𝒢)).presheaf.obj (op W') where
   toFun := comap hh hcomp hW
@@ -521,7 +520,7 @@ transported back by `TopCat.Presheaf.isSheaf_iff_isSheaf_comp`. -/
 def abelianSheaf (g : Z → Y) (𝒢 : Y.Presheaf AddCommGrpCat.{u}) : Z.Sheaf AddCommGrpCat.{u} :=
   ⟨abelianPresheaf g 𝒢,
     (TopCat.Presheaf.isSheaf_iff_isSheaf_comp (forget AddCommGrpCat.{u})
-      (abelianPresheaf g 𝒢)).2 (sheaf g (typePresheaf 𝒢)).property⟩
+      (abelianPresheaf g 𝒢)).2 (sheaf g (typePresheaf 𝒢)).2⟩
 
 /-- The underlying sheaf of types of the abelian germ model is the germ model. -/
 lemma abelianSheaf_presheaf_comp_forget (g : Z → Y) (𝒢 : Y.Presheaf AddCommGrpCat.{u}) :
@@ -539,7 +538,7 @@ lemma abelianSheaf_obj (g : Z → Y) (𝒢 : Y.Presheaf AddCommGrpCat.{u}) (W : 
 because `forget AddCommGrpCat` preserves limits and reflects isomorphisms. -/
 def typeSheaf {X : TopCat.{u}} (ℱ : X.Sheaf AddCommGrpCat.{u}) : X.Sheaf (Type u) :=
   ⟨typePresheaf ℱ.presheaf,
-    (TopCat.Presheaf.isSheaf_iff_isSheaf_comp (forget AddCommGrpCat.{u}) ℱ.presheaf).1 ℱ.property⟩
+    (TopCat.Presheaf.isSheaf_iff_isSheaf_comp (forget AddCommGrpCat.{u}) ℱ.presheaf).1 ℱ.2⟩
 
 /-- The underlying presheaf of `typeSheaf ℱ` is `typePresheaf ℱ.presheaf`. -/
 lemma typeSheaf_presheaf {X : TopCat.{u}} (ℱ : X.Sheaf AddCommGrpCat.{u}) :

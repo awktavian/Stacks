@@ -129,7 +129,7 @@ private lemma squareZeroMap_inr
     [Module Lᵐᵒᵖ Q] [IsCentralScalar L Q]
     (ρ : K →+* L) (η : P →ₛₗ[ρ] Q) (p : P) :
     squareZeroMap ρ η (TrivSqZeroExt.inr p) = TrivSqZeroExt.inr (η p) := by
-  change (ρ (0 : K), η p) = ((0 : L), η p)
+  show (ρ (0 : K), η p) = ((0 : L), η p)
   simp
 
 private noncomputable def tensorPairLeftRingHom : S →+* (S ⊗[R] T) :=
@@ -140,7 +140,8 @@ private noncomputable def tensorPairLeftSemilinear :
   toFun := tensorPairLeft R S T M
   map_add' x y := map_add (tensorPairLeft R S T M) x y
   map_smul' s z := by
-    induction z using TensorProduct.inductionOn with
+    induction z using TensorProduct.induction_on with
+    | zero => simp
     | add x y hx hy => simp [smul_add, map_add, hx, hy]
     | tmul t m =>
       simp [tensorPairLeft_tmul, tensorPairLeftRingHom,
@@ -155,7 +156,8 @@ private noncomputable def tensorPairRightSemilinear :
   toFun := tensorPairRight R S T M
   map_add' x y := map_add (tensorPairRight R S T M) x y
   map_smul' t z := by
-    induction z using TensorProduct.inductionOn with
+    induction z using TensorProduct.induction_on with
+    | zero => simp
     | add x y hx hy => simp [smul_add, map_add, hx, hy]
     | tmul s m =>
       simp [tensorPairRight_tmul, tensorPairRightRingHom,
@@ -192,7 +194,7 @@ private lemma squareZeroPairLeft_inl (s : S) :
       TrivSqZeroExt.inl (s ⊗ₜ[R] (1 : T)) := by
   apply TrivSqZeroExt.ext
   · rfl
-  · change (tensorPairLeft R S T M) (0 : S ⊗[R] M) = 0
+  · show (tensorPairLeft R S T M) (0 : S ⊗[R] M) = 0
     simp
 
 omit [Module Rᵐᵒᵖ M] [IsCentralScalar R M] in
@@ -201,7 +203,7 @@ private lemma squareZeroPairRight_inl (t : T) :
       TrivSqZeroExt.inl ((1 : S) ⊗ₜ[R] t) := by
   apply TrivSqZeroExt.ext
   · rfl
-  · change (tensorPairRight R S T M) (0 : T ⊗[R] M) = 0
+  · show (tensorPairRight R S T M) (0 : T ⊗[R] M) = 0
     simp
 
 omit [Module Rᵐᵒᵖ M] [IsCentralScalar R M] in
@@ -223,14 +225,14 @@ private lemma squareZeroPair_comp_baseChange :
       (Algebra.TensorProduct.algebraMap_apply a.fst).symm.trans
         (Algebra.TensorProduct.algebraMap_apply' a.fst)
     simp only [RingHom.comp_apply, trivSqZeroExtBaseChange_apply]
-    change (tensorPairLeftRingHom R S T) (algebraMap R S a.fst) =
+    show (tensorPairLeftRingHom R S T) (algebraMap R S a.fst) =
       (tensorPairRightRingHom R S T) (algebraMap R T a.fst)
     simp [tensorPairLeftRingHom, tensorPairRightRingHom]
   · have hsnd : (tensorPairLeft R S T M) ((1 : S) ⊗ₜ[R] a.snd) =
         (tensorPairRight R S T M) ((1 : T) ⊗ₜ[R] a.snd) := by
       rw [tensorPairLeft_tmul, tensorPairRight_tmul]
     simp only [RingHom.comp_apply, trivSqZeroExtBaseChange_apply]
-    change (tensorPairLeft R S T M) ((1 : S) ⊗ₜ[R] a.snd) =
+    show (tensorPairLeft R S T M) ((1 : S) ⊗ₜ[R] a.snd) =
       (tensorPairRight R S T M) ((1 : T) ⊗ₜ[R] a.snd)
     exact hsnd
 
@@ -241,11 +243,11 @@ private lemma squareZeroPairLeft_comp_baseChange :
   intro a
   apply TrivSqZeroExt.ext
   · simp only [RingHom.comp_apply, trivSqZeroExtBaseChange_apply]
-    change (algebraMap R S a.fst) ⊗ₜ[R] (1 : T) =
+    show (algebraMap R S a.fst) ⊗ₜ[R] (1 : T) =
         algebraMap R (S ⊗[R] T) a.fst
     exact (Algebra.TensorProduct.algebraMap_apply a.fst).symm
   · simp only [RingHom.comp_apply, trivSqZeroExtBaseChange_apply]
-    change (tensorPairLeft R S T M) ((1 : S) ⊗ₜ[R] a.snd) =
+    show (tensorPairLeft R S T M) ((1 : S) ⊗ₜ[R] a.snd) =
         (1 : S ⊗[R] T) ⊗ₜ[R] a.snd
     rw [tensorPairLeft_tmul]
     rfl
@@ -434,7 +436,7 @@ private lemma squareZeroPairPushoutHom_injective :
     apply CommRingCat.hom_ext
     apply RingHom.ext
     intro a
-    change squareZeroPairPushoutHom R S T M (a ⊗ₜ[D] (1 : F)) =
+    show squareZeroPairPushoutHom R S T M (a ⊗ₜ[D] (1 : F)) =
       squareZeroPairLeft R S T M a
     rw [squareZeroPairPushoutHom_tmul]
     simp
@@ -444,7 +446,7 @@ private lemma squareZeroPairPushoutHom_injective :
     apply CommRingCat.hom_ext
     apply RingHom.ext
     intro b
-    change squareZeroPairPushoutHom R S T M ((1 : E) ⊗ₜ[D] b) =
+    show squareZeroPairPushoutHom R S T M ((1 : E) ⊗ₜ[D] b) =
       squareZeroPairRight R S T M b
     rw [squareZeroPairPushoutHom_tmul]
     simp
@@ -517,7 +519,7 @@ private theorem ringElements_descend_of_isEffectiveEpiFamily_spec
     let e := pullbackSpecIso R (S i) (S j)
     have he : Function.Injective e.inv.appTop := schemeIso_inv_appTop_injective e
     apply he
-    change e.inv.appTop ((pullback.fst (Spec.map
+    show e.inv.appTop ((pullback.fst (Spec.map
         (CommRingCat.ofHom (algebraMap R (S i))))
         (Spec.map (CommRingCat.ofHom (algebraMap R (S j))))).appTop
           ((Scheme.ΓSpecIso (CommRingCat.of (S i))).inv (s i))) =
@@ -525,7 +527,7 @@ private theorem ringElements_descend_of_isEffectiveEpiFamily_spec
         (CommRingCat.ofHom (algebraMap R (S i))))
         (Spec.map (CommRingCat.ofHom (algebraMap R (S j))))).appTop
           ((Scheme.ΓSpecIso (CommRingCat.of (S j))).inv (s j)))
-    change ((pullback.fst (Spec.map (CommRingCat.ofHom (algebraMap R (S i))))
+    show ((pullback.fst (Spec.map (CommRingCat.ofHom (algebraMap R (S i))))
         (Spec.map (CommRingCat.ofHom (algebraMap R (S j))))).appTop ≫ e.inv.appTop)
         ((Scheme.ΓSpecIso (CommRingCat.of (S i))).inv (s i)) =
       ((pullback.snd (Spec.map (CommRingCat.ofHom (algebraMap R (S i))))
@@ -559,7 +561,7 @@ private theorem ringElements_descend_of_isEffectiveEpiFamily_spec
     have huniq : (Scheme.ΓSpecIso (CommRingCat.of R)).inv r = a := by
       apply hu
       intro i
-      change (Spec.map (CommRingCat.ofHom (algebraMap R (S i)))).appTop
+      show (Spec.map (CommRingCat.ofHom (algebraMap R (S i)))).appTop
         ((Scheme.ΓSpecIso (CommRingCat.of R)).inv r) =
           (Scheme.ΓSpecIso (CommRingCat.of (S i))).inv (s i)
       rw [specMap_appTop_ΓSpecIso_inv]
@@ -609,7 +611,7 @@ private lemma eq_zero_of_isEffectiveEpiFamily_spec
   have hz : (Scheme.ΓSpecIso R).inv r = (0 : Γ(Spec R, ⊤)) := by
     apply (hu _ ?_).trans (hu 0 (fun i => appTop_zero _)).symm
     intro i
-    change (Spec.map (f i)).appTop ((Scheme.ΓSpecIso R).inv r) = 0
+    show (Spec.map (f i)).appTop ((Scheme.ΓSpecIso R).inv r) = 0
     rw [specMap_appTop_ΓSpecIso_inv, hr, map_zero]
   have hh := congrArg (fun z => (Scheme.ΓSpecIso R).hom z) hz
   simpa using hh
@@ -635,7 +637,7 @@ private theorem tensor_eq_zero_of_isUniversalEffectiveEpiFamily
       (fun i => CommRingCat.of (E i)) (fun i => CommRingCat.ofHom (θ i)) hD
       (TrivSqZeroExt.inr m) (by
         intro i
-        change trivSqZeroExtBaseChange R (S i) M (TrivSqZeroExt.inr m) = 0
+        show trivSqZeroExtBaseChange R (S i) M (TrivSqZeroExt.inr m) = 0
         rw [trivSqZeroExtBaseChange_apply]
         apply TrivSqZeroExt.ext
         · simp
@@ -655,8 +657,13 @@ private theorem isUniversalEffectiveEpiFamily_spec_algebraMap
       (fun i => AffineScheme.Spec.map
         (CommRingCat.ofHom (algebraMap Γ(X.obj, ⊤) Γ((U i).obj, ⊤))).op) := by
   convert isUniversalEffectiveEpiFamily_spec X U f h using 1
-  funext i
-  rfl
+  · exact congrArg (fun z : CommRingCat.{u} => AffineScheme.Spec.obj (op z))
+      (CommRingCat.of_carrier Γ(X.obj, ⊤))
+  · funext i
+    exact congrArg (fun z : CommRingCat.{u} => AffineScheme.Spec.obj (op z))
+      (CommRingCat.of_carrier Γ((U i).obj, ⊤))
+  · funext i
+    rfl
 
 theorem tensor_eq_zero_of_universalEffectiveEpiFamily_affine
     {I : Type w} (X : AffineScheme.{u}) (U : I → AffineScheme.{u})
@@ -730,7 +737,7 @@ private theorem tensorElements_descend_of_isUniversalEffectiveEpiFamily
     have hm' : (TrivSqZeroExt.inr m : D) = d := by
       apply hu
       intro i
-      change θ i (TrivSqZeroExt.inr m) = TrivSqZeroExt.inr (s i)
+      show θ i (TrivSqZeroExt.inr m) = TrivSqZeroExt.inr (s i)
       rw [trivSqZeroExtBaseChange_apply]
       apply TrivSqZeroExt.ext
       · simp

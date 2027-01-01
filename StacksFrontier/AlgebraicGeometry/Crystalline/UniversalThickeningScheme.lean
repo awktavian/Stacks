@@ -140,7 +140,7 @@ public theorem mul_firstOrderThickeningInr (W : (Opens ↑T.scheme)ᵒᵖ)
       firstOrderThickeningInr T Y f W (sqZeroExtFst a • ω) :=
   sqZeroExt_ext (mul_zero (sqZeroExtFst a))
     (by
-      change sqZeroExtFst a • ω + (0 : ↑(T.scheme.sheaf.obj.obj W)) • sqZeroExtSnd a =
+      show sqZeroExtFst a • ω + (0 : ↑(T.scheme.sheaf.obj.obj W)) • sqZeroExtSnd a =
         sqZeroExtFst a • ω
       rw [zero_smul, add_zero])
 
@@ -381,7 +381,7 @@ public theorem firstOrderThickeningι_isFirstOrderThickening :
   funext V
   rw [show ((firstOrderThickeningι T Y f).ker ^ 2).ideal V =
       ((firstOrderThickeningι T Y f).ker.ideal V) ^ 2 from rfl, Scheme.Hom.ker_apply]
-  exact firstOrderThickening_ker_sq T Y f (firstOrderThickeningOpen T Y f (op V.val))
+  exact firstOrderThickening_ker_sq T Y f (firstOrderThickeningOpen T Y f (op V.1))
 
 /-- `T ⟶ T'` is a thickening of schemes. -/
 public theorem firstOrderThickeningι_isThickening :
@@ -405,7 +405,7 @@ public theorem sheafApp_eq_zero_of_mem_baseSections (W : T.scheme.Opens)
     {b : Γ(T.scheme, W)} (hb : b ∈ baseSections T Y f W) : sheafApp T Y f W b = 0 := by
   have hd : (presheafD T Y f W).d b = 0 :=
     dpConstD_base (baseAppLE T Y f W) (T.dividedPowers.dividedPowers (op W)) hb
-  change (dpDifferentialsToSheaf T Y f).app (op W) ((presheafD T Y f W).d b) = 0
+  show (dpDifferentialsToSheaf T Y f).app (op W) ((presheafD T Y f W).d b) = 0
   rw [hd]
   exact map_zero _
 
@@ -485,7 +485,7 @@ public def moduleKernelSubmoduleIso {X : Scheme.{u}} {M N : X.Modules} (g : M �
 /-- A submodule sheaf contained in another on every affine open is contained in it. -/
 public theorem submodule_le_of_affine {X : Scheme.{u}}
     (I J : (SheafOfModules.unit X.ringCatSheaf).Submodule)
-    (h : ∀ W : X.affineOpens, I.obj (op W.val) ≤ J.obj (op W.val)) : I ≤ J := by
+    (h : ∀ W : X.affineOpens, I.obj (op W.1) ≤ J.obj (op W.1)) : I ≤ J := by
   intro W s hs
   apply J.isSheaf s
   intro x hx
@@ -555,7 +555,7 @@ public theorem firstOrderThickeningIdealSheaf_eq_moduleKernel :
   intro W
   apply Submodule.ext
   intro x
-  change sqZeroExtFst x ∈ A.thickening.target.ideal.obj
+  show sqZeroExtFst x ∈ A.thickening.target.ideal.obj
       (firstOrderThickeningOpen A.thickening.target S.S.scheme A.toBase.hom W) ↔
     A.thickening.immersion.c.app
       (firstOrderThickeningOpen A.thickening.target S.S.scheme A.toBase.hom W)
@@ -630,7 +630,7 @@ public abbrev firstOrderThickeningSchemeThickening : SchemeThickening.{u} where
     rw [Scheme.Hom.ker_apply]
     exact congrArg (fun I : (SheafOfModules.unit (firstOrderThickeningScheme
       A.thickening.target S.S.scheme A.toBase.hom).ringCatSheaf).Submodule =>
-        I.obj (op V.val)) (firstOrderThickeningIdealSheaf_eq_moduleKernel S A)
+        I.obj (op V.1)) (firstOrderThickeningIdealSheaf_eq_moduleKernel S A)
 
 /-- **`(U, T', δ')` is an object of `CRIS(X/S)`.**  This is the assertion of [Stacks, Tag 07J2]
 that the first-order universal thickening of an object of the crystalline category is again an

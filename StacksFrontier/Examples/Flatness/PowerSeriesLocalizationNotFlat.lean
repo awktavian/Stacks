@@ -76,7 +76,8 @@ private theorem tensorRid_mulLeft_comm (A B : Type*) [CommRing A] [CommRing B]
         (TensorProduct.AlgebraTensorModule.rid A B B).toLinearMap := by
   apply LinearMap.ext
   intro z
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => simp
   | tmul b a =>
       simp [TensorProduct.AlgebraTensorModule.rid_tmul, LinearMap.mulLeft_apply,
         Algebra.smul_def, map_mul, mul_assoc]
@@ -208,15 +209,15 @@ private theorem simultaneousPolynomialCoordinateMap_relations (k : Type u)
       RingHom.ker (simultaneousPolynomialCoordinateMap k) := by
   apply Ideal.span_le.mpr
   rintro p (⟨i, rfl⟩ | ⟨ij, rfl⟩)
-  · change simultaneousPolynomialCoordinateMap k
+  · show simultaneousPolynomialCoordinateMap k
       (MvPolynomial.X (Sum.inl 0) * MvPolynomial.X (Sum.inr i)) = 0
     rw [simultaneousPolynomialCoordinateMap, map_mul,
       MvPolynomial.eval₂Hom_X', MvPolynomial.eval₂Hom_X', TrivSqZeroExt.inl_mul_inr]
-    change TrivSqZeroExt.inr (R := coordinateBase k)
+    show TrivSqZeroExt.inr (R := coordinateBase k)
         ((coordinateAction k (MvPolynomial.X 0)) •
           Pi.single i (1 : Polynomial k)) = TrivSqZeroExt.inr 0
     simp [coordinateAction]
-  · change simultaneousPolynomialCoordinateMap k
+  · show simultaneousPolynomialCoordinateMap k
       (MvPolynomial.X (Sum.inr ij.1) * MvPolynomial.X (Sum.inr ij.2)) = 0
     rw [simultaneousPolynomialCoordinateMap, map_mul,
       MvPolynomial.eval₂Hom_X', MvPolynomial.eval₂Hom_X']
@@ -366,19 +367,19 @@ private theorem simultaneousLocalizedPolynomialCoordinateMap_relations (k : Type
       RingHom.ker (simultaneousLocalizedPolynomialCoordinateMap k) := by
   apply Ideal.span_le.mpr
   rintro p (⟨i, rfl⟩ | ⟨ij, rfl⟩)
-  · change simultaneousLocalizedPolynomialCoordinateMap k
+  · show simultaneousLocalizedPolynomialCoordinateMap k
       (MvPolynomial.X (Sum.inl 0) * MvPolynomial.X (Sum.inr i)) = 0
     rw [simultaneousLocalizedPolynomialCoordinateMap, map_mul,
       MvPolynomial.eval₂Hom_X', MvPolynomial.eval₂Hom_X',
       TrivSqZeroExt.inl_mul_inr]
-    change TrivSqZeroExt.inr (R := localizedBase k)
+    show TrivSqZeroExt.inr (R := localizedBase k)
         ((localizedAction k
           (algebraMap (coordinateBase k) (localizedBase k)
             (MvPolynomial.X 0))) • Pi.single i (1 : localizedModule k)) =
       TrivSqZeroExt.inr 0
     rw [localizedAction_y]
     simp
-  · change simultaneousLocalizedPolynomialCoordinateMap k
+  · show simultaneousLocalizedPolynomialCoordinateMap k
       (MvPolynomial.X (Sum.inr ij.1) * MvPolynomial.X (Sum.inr ij.2)) = 0
     rw [simultaneousLocalizedPolynomialCoordinateMap, map_mul,
       MvPolynomial.eval₂Hom_X', MvPolynomial.eval₂Hom_X']
@@ -440,7 +441,7 @@ private theorem simultaneousLocalizeExtension_inl (k : Type u) [CommRing k]
       (simultaneousLocalizedModule k)).comp
         (algebraMap (coordinateBase k) (localizedBase k)))
   dsimp only [simultaneousLocalizeExtension]
-  change TrivSqZeroExt.lift _ _ _ _ _ (TrivSqZeroExt.inl x) = _
+  show TrivSqZeroExt.lift _ _ _ _ _ (TrivSqZeroExt.inl x) = _
   rw [TrivSqZeroExt.lift_apply_inl]
   rfl
 
@@ -455,7 +456,7 @@ private theorem simultaneousLocalizedCoordinateRingMap_factor (k : Type u)
       simultaneousCoordinateMap, Ideal.Quotient.lift_mk,
       simultaneousLocalizedPolynomialCoordinateMap,
       simultaneousPolynomialCoordinateMap, MvPolynomial.eval₂Hom_C]
-    change TrivSqZeroExt.inl
+    show TrivSqZeroExt.inl
         (algebraMap (coordinateBase k) (localizedBase k)
           (MvPolynomial.C a)) =
       simultaneousLocalizeExtension k (TrivSqZeroExt.inl (MvPolynomial.C a))
@@ -467,7 +468,7 @@ private theorem simultaneousLocalizedCoordinateRingMap_factor (k : Type u)
         simultaneousCoordinateMap, Ideal.Quotient.lift_mk,
         simultaneousLocalizedPolynomialCoordinateMap,
         simultaneousPolynomialCoordinateMap, MvPolynomial.eval₂Hom_X']
-      change TrivSqZeroExt.inl
+      show TrivSqZeroExt.inl
           (algebraMap (coordinateBase k) (localizedBase k)
             (MvPolynomial.X i)) =
         simultaneousLocalizeExtension k (TrivSqZeroExt.inl (MvPolynomial.X i))
@@ -477,7 +478,7 @@ private theorem simultaneousLocalizedCoordinateRingMap_factor (k : Type u)
         simultaneousCoordinateMap, Ideal.Quotient.lift_mk,
         simultaneousLocalizedPolynomialCoordinateMap,
         simultaneousPolynomialCoordinateMap, MvPolynomial.eval₂Hom_X']
-      change TrivSqZeroExt.inr (Pi.single i (1 : localizedModule k)) =
+      show TrivSqZeroExt.inr (Pi.single i (1 : localizedModule k)) =
         simultaneousLocalizeExtension k
           (TrivSqZeroExt.inr (Pi.single i (1 : Polynomial k)))
       rw [simultaneousLocalizeExtension_inr]
@@ -620,13 +621,13 @@ private theorem simultaneousExtensionModuleSeries_mul_of_right_base_zero
   intro d
   simp only [simultaneousExtensionModuleSeries, PowerSeries.coeff_mk,
     PowerSeries.coeff_mul]
-  change ((TrivSqZeroExt.sndHom (localizedBase k)
+  show ((TrivSqZeroExt.sndHom (localizedBase k)
       (simultaneousLocalizedModule k)).toAddMonoidHom
       (∑ p ∈ Finset.antidiagonal d,
         PowerSeries.coeff p.1 s * PowerSeries.coeff p.2 t)) n = _
   rw [map_sum]
   simp only [Finset.sum_apply]
-  change (∑ p ∈ Finset.antidiagonal d,
+  show (∑ p ∈ Finset.antidiagonal d,
       (PowerSeries.coeff p.1 s * PowerSeries.coeff p.2 t).snd n) = _
   simp_rw [TrivSqZeroExt.snd_mul]
   have ht' (j : ℕ) : (PowerSeries.coeff j t).fst = 0 := by
@@ -654,19 +655,23 @@ private def squareZeroGenerator (k : Type u) [CommRing k] (n : ℕ) :
 private theorem y_mul_squareZeroGenerator (k : Type u) [CommRing k] (n : ℕ) :
     Ideal.Quotient.mk (nonflatPowerSeriesRelations k)
         (MvPolynomial.X (Sum.inl (0 : Fin 2))) * squareZeroGenerator k n = 0 := by
-  change Ideal.Quotient.mk (nonflatPowerSeriesRelations k)
+  show Ideal.Quotient.mk (nonflatPowerSeriesRelations k)
     (MvPolynomial.X (Sum.inl 0) * MvPolynomial.X (Sum.inr n)) = 0
   exact Ideal.Quotient.eq_zero_iff_mem.mpr
     (Ideal.subset_span (Or.inl ⟨n, rfl⟩))
 
 private def localizedElementInverse (k : Type u) [CommRing k] :
     Localization.Away (nonflatPowerSeriesElement k) := by
+  let : CommSemiring (nonflatPowerSeriesRing k) := inferInstance
+  let : CommSemiring (Localization.Away (nonflatPowerSeriesElement k)) := inferInstance
   let u : (Localization.Away (nonflatPowerSeriesElement k))ˣ :=
     (IsLocalization.Away.algebraMap_isUnit (nonflatPowerSeriesElement k)).unit
   exact (u⁻¹).val
 
 private def localizedBaseXInverse (k : Type u) [CommRing k] :
     localizedBase k := by
+  let : CommSemiring (coordinateBase k) := inferInstance
+  let : CommSemiring (localizedBase k) := inferInstance
   let u : (localizedBase k)ˣ :=
     (IsLocalization.Away.algebraMap_isUnit
       (MvPolynomial.X (1 : Fin 2) : coordinateBase k)).unit
@@ -674,6 +679,8 @@ private def localizedBaseXInverse (k : Type u) [CommRing k] :
 
 private def localizedPolynomialXInverse (k : Type u)
     [CommRing k] : localizedModule k := by
+  let : CommSemiring (Polynomial k) := Polynomial.commSemiring
+  let : CommSemiring (localizedModule k) := inferInstance
   let u : (localizedModule k)ˣ :=
     (IsLocalization.Away.algebraMap_isUnit (Polynomial.X : Polynomial k)).unit
   exact (u⁻¹).val
@@ -681,21 +688,31 @@ private def localizedPolynomialXInverse (k : Type u)
 private theorem localizedElementInverse_mul (k : Type u) [CommRing k] :
     algebraMap (nonflatPowerSeriesRing k) (Localization.Away (nonflatPowerSeriesElement k))
         (nonflatPowerSeriesElement k) * localizedElementInverse k = 1 := by
+  let : CommSemiring (nonflatPowerSeriesRing k) := inferInstance
+  let : CommSemiring (Localization.Away (nonflatPowerSeriesElement k)) := inferInstance
   simp [localizedElementInverse]
 
 private theorem localizedBaseXInverse_mul (k : Type u) [CommRing k] :
     algebraMap (coordinateBase k) (localizedBase k)
         (MvPolynomial.X (1 : Fin 2)) * localizedBaseXInverse k = 1 := by
+  let : CommSemiring (coordinateBase k) := inferInstance
+  let : CommSemiring (localizedBase k) := inferInstance
   simp [localizedBaseXInverse]
 
 private theorem localizedPolynomialXInverse_mul (k : Type u) [CommRing k] :
     algebraMap (Polynomial k) (localizedModule k) Polynomial.X *
       localizedPolynomialXInverse k = 1 := by
+  let : CommSemiring (Polynomial k) := Polynomial.commSemiring
+  let : CommSemiring (localizedModule k) := inferInstance
   simp [localizedPolynomialXInverse]
 
 private theorem localizedAction_baseXInverse (k : Type u) [CommRing k] :
     localizedAction k (localizedBaseXInverse k) =
       localizedPolynomialXInverse k := by
+  let : CommSemiring (coordinateBase k) := inferInstance
+  let : CommSemiring (localizedBase k) := inferInstance
+  let : CommSemiring (Polynomial k) := Polynomial.commSemiring
+  let : CommSemiring (localizedModule k) := inferInstance
   have hz : IsUnit (localizedAction k
       (algebraMap (coordinateBase k) (localizedBase k)
         (MvPolynomial.X (1 : Fin 2)))) := by
@@ -716,6 +733,8 @@ private theorem localizedAction_baseXInverse (k : Type u) [CommRing k] :
 
 private def kernelSeries (k : Type u) [CommRing k] :
     PowerSeries (Localization.Away (nonflatPowerSeriesElement k)) := by
+  let : CommSemiring (nonflatPowerSeriesRing k) := inferInstance
+  let : CommSemiring (Localization.Away (nonflatPowerSeriesElement k)) := inferInstance
   exact PowerSeries.mk (fun n =>
       algebraMap (nonflatPowerSeriesRing k) (Localization.Away (nonflatPowerSeriesElement k))
         (squareZeroGenerator k n) *
@@ -760,6 +779,14 @@ private theorem simultaneousLocalizedCoordinateMap_localizedElementInverse
       TrivSqZeroExt.inl (R := localizedBase k)
         (M := simultaneousLocalizedModule k)
         (localizedBaseXInverse k) := by
+  let : CommSemiring (nonflatPowerSeriesRing k) := inferInstance
+  let : CommSemiring (Localization.Away (nonflatPowerSeriesElement k)) := inferInstance
+  let : CommSemiring (coordinateBase k) := inferInstance
+  let : CommSemiring (localizedBase k) := inferInstance
+  let : CommSemiring (Polynomial k) := Polynomial.commSemiring
+  let : CommSemiring (localizedModule k) := inferInstance
+  let : CommSemiring (simultaneousLocalizedModule k) := inferInstance
+  let : CommSemiring (simultaneousLocalizedExtension k) := TrivSqZeroExt.commSemiring
   have hz : IsUnit (simultaneousLocalizedCoordinateMap k
       (algebraMap (nonflatPowerSeriesRing k)
         (Localization.Away (nonflatPowerSeriesElement k)) (nonflatPowerSeriesElement k))) :=
@@ -782,6 +809,8 @@ private theorem simultaneousLocalizedCoordinateMap_localizedElementInverse
 
 private def seriesRatio (k : Type u) [CommRing k] :
     PowerSeries (localizedModule k) := by
+  let : CommSemiring (Polynomial k) := Polynomial.commSemiring
+  let : CommSemiring (localizedModule k) := inferInstance
   exact PowerSeries.X * PowerSeries.C
     (localizedPolynomialXInverse k)
 
@@ -790,6 +819,8 @@ private theorem seriesRatio_pow_coeff (k : Type u) [CommRing k] (n d : ℕ) :
       if d = n then
         localizedPolynomialXInverse k ^ n
       else 0 := by
+  let : CommSemiring (Polynomial k) := Polynomial.commSemiring
+  let : CommSemiring (localizedModule k) := inferInstance
   rw [seriesRatio, mul_pow, ← map_pow, PowerSeries.coeff_mul_C,
     PowerSeries.coeff_X_pow]
   split_ifs <;> simp_all
@@ -906,7 +937,12 @@ private theorem simultaneousExtensionModuleSeries_kernelSeries (k : Type u) [Com
     map_pow (TrivSqZeroExt.inlHom (localizedBase k) (simultaneousLocalizedModule k)) _ _
   rw [← hpow, TrivSqZeroExt.inr_mul_inl]
   simp only [IsCentralScalar.op_smul_eq_smul]
-  change (localizedAction k (localizedBaseXInverse k ^ d) •
+  let : CommSemiring (Polynomial k) := Polynomial.commSemiring
+  let : CommSemiring (localizedModule k) := inferInstance
+  let : CommSemiring (coordinateBase k) := inferInstance
+  let : CommSemiring (localizedBase k) := inferInstance
+  let : CommSemiring (simultaneousLocalizedModule k) := inferInstance
+  show (localizedAction k (localizedBaseXInverse k ^ d) •
       Pi.single d (1 : localizedModule k)) n = _
   rw [map_pow, localizedAction_baseXInverse k, seriesRatio_pow_coeff k n d]
   by_cases h : d = n
@@ -981,7 +1017,7 @@ theorem not_flat_powerSeries_map_localizationAway
     intro i hi
     rw [simultaneousExtensionModuleSeries_mul_of_right_base_zero k n _ _ (hkernelBase i),
       simultaneousLocalizedCoordinateModuleSeries_source]
-    change barh i * ψ (q i n) ∈ N
+    show barh i * ψ (q i n) ∈ N
     rw [mul_comm]
     exact N.smul_mem (q i n) (Submodule.subset_span ⟨i, rfl⟩)
   let P : Submodule R₀ S₀ := Submodule.span R₀ (Set.range (seriesRatio k ^ ·))

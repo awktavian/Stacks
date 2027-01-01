@@ -32,7 +32,7 @@ computes `rhoClass` on the image of `ζ`: it is the class of the extension `𝒪
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedSite RingedToposHom)
+open AlgebraicGeometry (RingedTopos RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (inverseImageCommRingFunctor)
 open Stacks.Sheaves.RingedToposModules (inverseImageModules)
 open Stacks.Cohomology.DerivedPullbackOfToposHom
@@ -46,7 +46,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 namespace Deformation.ToposThickening.LiftingMorphismDerived
 
-variable {X Y : RingedSite.{u, u, u}} {B : RingedSite.{u', v', w'}}
+variable {X Y : RingedTopos.{u, u, u}} {B : RingedTopos.{v', u', w'}}
   [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget RingCat.{u})]
   [B.J.HasSheafCompose (forget RingCat.{w'})]
@@ -108,10 +108,6 @@ theorem pullbackUnitComplex_comp_pullbackTranspose
   exact ((extendRestrictAdjunction g).homEquiv_unit _ _ _).symm.trans
     (Equiv.apply_symm_apply _ _)
 
-omit [Y.J.HasSheafCompose (forget AddCommGrpCat)] [X.J.HasSheafCompose (forget AddCommGrpCat)]
-  [HasSheafify X.J AddCommGrpCat] [X.J.WEqualsLocallyBijective AddCommGrpCat]
-  [HasSheafify Y.J AddCommGrpCat] [Y.J.WEqualsLocallyBijective AddCommGrpCat]
-  [HasWeakSheafify X.J CommRingCat] in
 /-- The change of base ring `(f ∘ g)⁻¹𝒪_ℬ ≅ g⁻¹f⁻¹𝒪_ℬ` followed by the map of the square
 `g⁻¹f⁻¹𝒪_ℬ ≅ (f ∘ g)⁻¹𝒪_ℬ` over `g^♯` is the map of the square `𝟙` over `g^♯`. -/
 theorem baseIsoChange_comp_mapOfSquare :
@@ -259,7 +255,7 @@ theorem rhoClass_restrictExtClass
 
 section Solutions
 
-variable [HasWeakSheafify Y.J AddCommGrpCat.{u}]
+variable [Y.J.WEqualsLocallyBijective CommRingCat.{u}] [HasWeakSheafify Y.J AddCommGrpCat.{u}]
   {F : SheafOfModules.{u} ((sheafCompose X.J (forget₂ CommRingCat.{u} RingCat.{u})).obj X.O)}
   (QC : (ofTrivialBase f F).CompatibleFirstOrderThickening)
   (QD : (ofTrivialBase (f.comp g) G).CompatibleFirstOrderThickening)

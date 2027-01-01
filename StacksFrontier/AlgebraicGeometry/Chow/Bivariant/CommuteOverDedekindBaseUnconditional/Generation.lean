@@ -56,7 +56,7 @@ theorem exists_cycle_mem_central_of_sigma {J : Type u} (y : J → X)
       QuotientAddGroup.mk' (rationalEquivalences C sX (1 - p)) P ∈
           (centralOverBaseSubgroup C (gysinSystemOfInvertible C) sX p).map
             (bivariantCapBaseFundamentalClass C (gysinSystemOfInvertible C) sX p) ∧
-        ∀ x, P.val x = ∑ᶠ j ∈ y ⁻¹' {x}, (1 : ℤ) := by
+        ∀ x, P.1 x = ∑ᶠ j ∈ y ⁻¹' {x}, (1 : ℤ) := by
   have _ : ∀ j, IsIntegral (integralComponentAt (y j)).subscheme := fun j ↦
     isIntegral_integralComponentAt _
   have hπ : ∀ j, (integralComponentAt (y j)).subschemeι.base
@@ -90,7 +90,7 @@ theorem exists_cycle_mem_central_of_mem_genericPoints_of_dimensionFunction_eq_on
       QuotientAddGroup.mk' (rationalEquivalences C sX (1 - p)) P ∈
           (centralOverBaseSubgroup C (gysinSystemOfInvertible C) sX p).map
             (bivariantCapBaseFundamentalClass C (gysinSystemOfInvertible C) sX p) ∧
-        ∀ x, P.val x = ∑ᶠ j ∈ y ⁻¹' {x}, (1 : ℤ) := by
+        ∀ x, P.1 x = ∑ᶠ j ∈ y ⁻¹' {x}, (1 : ℤ) := by
   by_cases hJ : IsEmpty J
   · refine ⟨0, zero_mem _, fun x ↦ ?_⟩
     rw [Set.eq_empty_of_isEmpty (y ⁻¹' {x}), finsum_mem_empty]
@@ -100,7 +100,7 @@ theorem exists_cycle_mem_central_of_mem_genericPoints_of_dimensionFunction_eq_on
     have h1 := hδ j₀
     have h2 : C.dimensionFunction (sX.base (y j₀)) ≤
         relativeDimension C.dimensionFunction sX (y j₀) := by
-      change _ ≤ C.dimensionFunction (sX.base (y j₀)) +
+      show _ ≤ C.dimensionFunction (sX.base (y j₀)) +
         (Cardinal.toNat (residueTrdeg sX (y j₀)) : ℤ)
       omega
     rw [hδ1] at h2
@@ -130,7 +130,7 @@ theorem exists_cycle_mem_central_of_mem_genericPoints_of_dimensionFunction_eq_on
       rw [hδ j, hδ1]
       omega
     rw [e] at h
-    exact AlgebraicGeometry.RelativeDimension.of_eq (Sigma.ι_comp_desc_assoc _ _ _).symm h
+    exact AlgebraicGeometry.RelativeDimension.of_eq (Sigma.ι_desc_assoc _ _ _).symm h
   have hφ : IsBivariantFlatPullback C (gysinSystemOfInvertible C) (Sigma.desc v ≫ sX) (𝟙 C.S)
       (Sigma.desc v ≫ sX) (Category.comp_id _) r hr (flatPullbackDescends C)
       (flatPullbackBivariantClassOfInvertible C (Sigma.desc v ≫ sX) (𝟙 C.S) (Sigma.desc v ≫ sX)
@@ -159,7 +159,7 @@ theorem exists_cycle_mem_central_of_mem_genericPoints (hS : IsDedekindChowBase C
       QuotientAddGroup.mk' (rationalEquivalences C sX (1 - p)) P ∈
           (centralOverBaseSubgroup C (gysinSystemOfInvertible C) sX p).map
             (bivariantCapBaseFundamentalClass C (gysinSystemOfInvertible C) sX p) ∧
-        ∀ x, P.val x = ∑ᶠ j ∈ y ⁻¹' {x}, (1 : ℤ) :=
+        ∀ x, P.1 x = ∑ᶠ j ∈ y ⁻¹' {x}, (1 : ℤ) :=
   exists_cycle_mem_central_of_mem_genericPoints_of_dimensionFunction_eq_one C sX p hS y hlf hδ hgen
     fun j ↦ hS.dimensionFunction_eq_one_of_mem_genericPoints hS1 (hgen j)
 
@@ -184,7 +184,7 @@ theorem exists_cycle_mem_central_of_notMem_genericPoints (hS : IsDedekindChowBas
       QuotientAddGroup.mk' (rationalEquivalences C sX (1 - p)) P ∈
           (centralOverBaseSubgroup C (gysinSystemOfInvertible C) sX p).map
             (bivariantCapBaseFundamentalClass C (gysinSystemOfInvertible C) sX p) ∧
-        ∀ x, P.val x = ∑ᶠ j ∈ y ⁻¹' {x}, (1 : ℤ) := by
+        ∀ x, P.1 x = ∑ᶠ j ∈ y ⁻¹' {x}, (1 : ℤ) := by
   set Zs := fun j ↦ (integralComponentAt (y j)).subscheme with hZs
   set v : ∀ j, Zs j ⟶ X := fun j ↦ (integralComponentAt (y j)).subschemeι with hv
   have _ : ∀ j, IsIntegral (Zs j) := fun j ↦ isIntegral_integralComponentAt _
@@ -209,17 +209,17 @@ theorem exists_cycle_mem_central_of_notMem_genericPoints (hS : IsDedekindChowBas
   have hX : IsClopenDecomposition UX := isClopenDecomposition_opensRange_sigmaι Zs
   have hpt : ∀ j (w : Zs j), (Sigma.ι Zs j ≫ sW).base w = sX.base (y j) := by
     intro j w
-    rw [hsW, ← Category.assoc, Sigma.ι_comp_desc, Scheme.Hom.comp_apply, hZpt]
+    rw [hsW, ← Category.assoc, Sigma.ι_desc, Scheme.Hom.comp_apply, hZpt]
   have hUXpt : ∀ j (w : (UX j : Scheme.{u})), sW.base ((UX j).ι.base w) = sX.base (y j) := by
     intro j w
-    obtain ⟨z, hz⟩ := w.property
-    change sW.base w.val = _
+    obtain ⟨z, hz⟩ := w.2
+    show sW.base w.1 = _
     rw [← hz, ← Scheme.Hom.comp_apply]
     exact hpt j z
   have ha : ∀ j, UX j ≤ sW ⁻¹ᵁ V j := by
     intro j w hw
     have h1 := hUXpt j ⟨w, hw⟩
-    change sW.base w ∈ V j
+    show sW.base w ∈ V j
     change sW.base w = _ at h1
     rw [h1]
     exact hsV j
@@ -232,7 +232,7 @@ theorem exists_cycle_mem_central_of_notMem_genericPoints (hS : IsDedekindChowBas
       rw [schemeDeltaDimension_eq_genericPoint, relativeDimension_comp_closedImmersion]
       simpa using (hδj j).le
   have _ : ∀ j, IsProper (Sigma.ι Zs j) := fun j ↦ by
-    have : IsProper (Sigma.ι Zs j ≫ Sigma.desc v) := by rw [Sigma.ι_comp_desc]; infer_instance
+    have : IsProper (Sigma.ι Zs j ≫ Sigma.desc v) := by rw [Sigma.ι_desc]; infer_instance
     exact IsProper.of_comp (Sigma.ι Zs j) (Sigma.desc v)
   choose e heop hecap using fun j ↦ exists_isChowOperationClassOverBase_cap_eq_of_closedPoint hS
     (hclosed j) (hts j) (hne j) (Sigma.ι Zs j ≫ sW) (hpt j) p (hδj j)
@@ -371,33 +371,32 @@ theorem exists_cycle_mem_of_multiplicity (K : AddSubgroup (chowGroup C sX (1 - p
       (∀ j, relativeDimension C.dimensionFunction sX (y j) = 1 - p) → (∀ j, Q (y j)) →
       ∃ P : CycleGroup C sX (1 - p),
         QuotientAddGroup.mk' (rationalEquivalences C sX (1 - p)) P ∈ K ∧
-          ∀ x, P.val x = ∑ᶠ j ∈ y ⁻¹' {x}, (1 : ℤ))
-    (M : ↥(Function.support (a.val : X → ℤ)) → ℕ) :
+          ∀ x, P.1 x = ∑ᶠ j ∈ y ⁻¹' {x}, (1 : ℤ))
+    (M : ↥(Function.support (a.1 : X → ℤ)) → ℕ) :
     ∃ P : CycleGroup C sX (1 - p),
       QuotientAddGroup.mk' (rationalEquivalences C sX (1 - p)) P ∈ K ∧
-        ∀ x, P.val x = open Classical in
-          if h : x ∈ Function.support (a.val : X → ℤ) ∧ Q x then (M ⟨x, h.1⟩ : ℤ) else 0 := by
+        ∀ x, P.1 x = open Classical in
+          if h : x ∈ Function.support (a.1 : X → ℤ) ∧ Q x then (M ⟨x, h.1⟩ : ℤ) else 0 := by
   classical
-  let I := {i : ↥(Function.support (a.val : X → ℤ)) // Q i}
-  let y : (Σ i : I, Fin (M i.val)) → X := fun j ↦ (j.1.val : X)
+  let I := {i : ↥(Function.support (a.1 : X → ℤ)) // Q i}
+  let y : (Σ i : I, Fin (M i.1)) → X := fun j ↦ (j.1.1 : X)
   have hlf : LocallyFinite fun j ↦ Set.range (integralComponentAt (y j)).subschemeι :=
-    locallyFinite_sigma_fst (f :=
-        fun i : I ↦ Set.range (integralComponentAt (i.val : X)).subschemeι)
+    locallyFinite_sigma_fst (f := fun i : I ↦ Set.range (integralComponentAt (i.1 : X)).subschemeι)
       ((locallyFinite_range_subschemeι_support C sX _ a).comp_injective Subtype.val_injective)
   obtain ⟨P, hP, hPy⟩ := hQ y hlf
-    (fun j ↦ (mem_cyclesOfDimension_iff_forall_point C sX _ a.val).1 a.property _ j.1.val.property)
-    (fun j ↦ j.1.property)
+    (fun j ↦ (mem_cyclesOfDimension_iff_forall_point C sX _ a.1).1 a.2 _ j.1.1.2)
+    (fun j ↦ j.1.2)
   refine ⟨P, hP, fun x ↦ ?_⟩
   rw [hPy]
-  by_cases hx : x ∈ Function.support (a.val : X → ℤ) ∧ Q x
-  · rw [dite_eq_left hx]
-    exact (finsum_mem_preimage_sigma_fst_one (fun i : I ↦ ((i.val : _) : X))
+  by_cases hx : x ∈ Function.support (a.1 : X → ℤ) ∧ Q x
+  · rw [dif_pos hx]
+    exact (finsum_mem_preimage_sigma_fst_one (fun i : I ↦ ((i.1 : _) : X))
       (fun i i' h ↦ Subtype.ext (Subtype.ext h)) ⟨⟨x, hx.1⟩, hx.2⟩).trans (by simp)
-  · rw [dite_eq_right hx]
+  · rw [dif_neg hx]
     refine (finsum_mem_congr (Set.eq_empty_of_forall_notMem fun j hj ↦ hx ?_)
       fun _ _ ↦ rfl).trans finsum_mem_empty
-    have hj' : (j.1.val : X) = x := hj
-    exact hj' ▸ ⟨j.1.val.property, j.1.property⟩
+    have hj' : (j.1.1 : X) = x := hj
+    exact hj' ▸ ⟨j.1.1.2, j.1.2⟩
 
 /-- **A subgroup of `CH_{1-p}(X)` containing the generators is everything.** Let `K` be a
 subgroup of `CH_{1-p}(X)` containing, for every locally finite family `(y_j)` of points of
@@ -412,14 +411,14 @@ theorem mem_of_forall_cycle_generators (K : AddSubgroup (chowGroup C sX (1 - p))
       (∀ j, sX.base (y j) ∈ genericPoints C.S) →
       ∃ P : CycleGroup C sX (1 - p),
         QuotientAddGroup.mk' (rationalEquivalences C sX (1 - p)) P ∈ K ∧
-          ∀ x, P.val x = ∑ᶠ j ∈ y ⁻¹' {x}, (1 : ℤ))
+          ∀ x, P.1 x = ∑ᶠ j ∈ y ⁻¹' {x}, (1 : ℤ))
     (hv : ∀ {J : Type u} (y : J → X),
       LocallyFinite (fun j ↦ Set.range (integralComponentAt (y j)).subschemeι) →
       (∀ j, relativeDimension C.dimensionFunction sX (y j) = 1 - p) →
       (∀ j, sX.base (y j) ∉ genericPoints C.S) →
       ∃ P : CycleGroup C sX (1 - p),
         QuotientAddGroup.mk' (rationalEquivalences C sX (1 - p)) P ∈ K ∧
-          ∀ x, P.val x = ∑ᶠ j ∈ y ⁻¹' {x}, (1 : ℤ))
+          ∀ x, P.1 x = ∑ᶠ j ∈ y ⁻¹' {x}, (1 : ℤ))
     (α : chowGroup C sX (1 - p)) : α ∈ K := by
   classical
   induction α using QuotientAddGroup.induction_on with
@@ -428,29 +427,29 @@ theorem mem_of_forall_cycle_generators (K : AddSubgroup (chowGroup C sX (1 - p))
     (fun x ↦ sX.base x ∈ genericPoints C.S) (fun y hlf hδ hQ ↦ hh y hlf hδ hQ) M
   have hv' := fun M ↦ exists_cycle_mem_of_multiplicity C sX p K a
     (fun x ↦ sX.base x ∉ genericPoints C.S) (fun y hlf hδ hQ ↦ hv y hlf hδ hQ) M
-  obtain ⟨P₁, hP₁, hP₁y⟩ := hh' fun i ↦ (a.val i).toNat
-  obtain ⟨P₂, hP₂, hP₂y⟩ := hh' fun i ↦ (-a.val i).toNat
-  obtain ⟨P₃, hP₃, hP₃y⟩ := hv' fun i ↦ (a.val i).toNat
-  obtain ⟨P₄, hP₄, hP₄y⟩ := hv' fun i ↦ (-a.val i).toNat
+  obtain ⟨P₁, hP₁, hP₁y⟩ := hh' fun i ↦ (a.1 i).toNat
+  obtain ⟨P₂, hP₂, hP₂y⟩ := hh' fun i ↦ (-a.1 i).toNat
+  obtain ⟨P₃, hP₃, hP₃y⟩ := hv' fun i ↦ (a.1 i).toNat
+  obtain ⟨P₄, hP₄, hP₄y⟩ := hv' fun i ↦ (-a.1 i).toNat
   have hsub : a = P₁ - P₂ + (P₃ - P₄) := by
     refine Subtype.ext (Function.locallyFinsuppWithin.ext fun x ↦ ?_)
-    change a.val x = P₁.val x - P₂.val x + (P₃.val x - P₄.val x)
+    show a.1 x = P₁.1 x - P₂.1 x + (P₃.1 x - P₄.1 x)
     rw [hP₁y, hP₂y, hP₃y, hP₄y]
-    by_cases hx : x ∈ Function.support (a.val : X → ℤ)
+    by_cases hx : x ∈ Function.support (a.1 : X → ℤ)
     · by_cases hg : sX.base x ∈ genericPoints C.S
-      · rw [dite_eq_left ⟨hx, hg⟩, dite_eq_left ⟨hx, hg⟩, dite_eq_right (fun h ↦ h.2 hg),
-          dite_eq_right (fun h ↦ h.2 hg)]
+      · rw [dif_pos ⟨hx, hg⟩, dif_pos ⟨hx, hg⟩, dif_neg (fun h ↦ h.2 hg),
+          dif_neg (fun h ↦ h.2 hg)]
         simp only
         omega
-      · rw [dite_eq_right (fun h ↦ hg h.2), dite_eq_right (fun h ↦ hg h.2), dite_eq_left ⟨hx, hg⟩,
-          dite_eq_left ⟨hx, hg⟩]
+      · rw [dif_neg (fun h ↦ hg h.2), dif_neg (fun h ↦ hg h.2), dif_pos ⟨hx, hg⟩,
+          dif_pos ⟨hx, hg⟩]
         simp only
         omega
-    · rw [dite_eq_right (fun h ↦ hx h.1), dite_eq_right (fun h ↦ hx h.1),
-        dite_eq_right (fun h ↦ hx h.1), dite_eq_right (fun h ↦ hx h.1)]
+    · rw [dif_neg (fun h ↦ hx h.1), dif_neg (fun h ↦ hx h.1), dif_neg (fun h ↦ hx h.1),
+        dif_neg (fun h ↦ hx h.1)]
       simpa using hx
   rw [hsub]
-  change QuotientAddGroup.mk' (rationalEquivalences C sX (1 - p)) (P₁ - P₂ + (P₃ - P₄)) ∈ K
+  show QuotientAddGroup.mk' (rationalEquivalences C sX (1 - p)) (P₁ - P₂ + (P₃ - P₄)) ∈ K
   rw [map_add, map_sub, map_sub]
   exact add_mem (sub_mem hP₁ hP₂) (sub_mem hP₃ hP₄)
 

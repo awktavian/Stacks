@@ -49,8 +49,10 @@ universe u
 namespace AlgebraicGeometry
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local implicit_reducible] structureSheafRing StrictlyPerfect.structureSheafOfRings
-  StrictlyPerfect.structureModule Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] structureSheafRing
+  StrictlyPerfect.structureSheafOfRings StrictlyPerfect.structureModule
+  Stacks.SheafOfModules.Tensor.ringSheaf
+  TopCat.Presheaf.IsSheaf TopCat.Sheaf
 
 /-- Perfectness of an object of `D(𝒪_S)` on a scheme is invariant under isomorphism. -/
 theorem isPerfect_of_iso_scheme {S : Scheme.{u}} {K L : DerivedCategory S.Modules} (e : K ≅ L)
@@ -177,6 +179,8 @@ theorem supp_pullback_of_isFinitePresentation {X Y : Scheme.{u}} (g : Y ⟶ X) (
 section BaseChange
 
 attribute [local implicit_reducible] StacksDraft.KFlat.modulePullback
+attribute [local instance_reducible] CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf
 
 namespace FlatProperSupportFinitelyPresented
 
@@ -201,7 +205,7 @@ theorem pullback {X X' S S' : Scheme.{u}} {f : X ⟶ S} {g : S' ⟶ S} {f' : X' 
       (G.X i) (hG.isFinitePresentation i)
   · exact @modulePullback_isFlatOver _ _ _ _ _ _ _ _ hsq (G.X i) (hG.isQuasicoherent i)
       (hG.isFlatOver i)
-  · change SheafOfModules.supp ((Scheme.Modules.pullback g').obj (G.X i)) ⊆ _
+  · show SheafOfModules.supp ((Scheme.Modules.pullback g').obj (G.X i)) ⊆ _
     rw [@supp_pullback_of_isFinitePresentation _ _ g' (G.X i) (hG.isFinitePresentation i)]
     exact fun x hx => hsub i hx
 
@@ -211,6 +215,8 @@ end BaseChange
 
 section SingleDegree
 
+attribute [local implicit_reducible] CategoryTheory.sheafCompose
+attribute [local instance_reducible] AlgebraicGeometry.SheafedSpace.sheaf
 
 /-- **Reduction to a single module.** Let `𝒢^•` satisfy the hypothesis of [Stacks, Tag 0A1H].
 If `Rf_*(E ⊗^L ℳ)` is perfect for every finitely presented `𝒪_X`-module `ℳ` flat over `S` with
@@ -246,7 +252,7 @@ theorem isPerfect_derivedPushforward_tensor_of_singleDegree {X S : Scheme.{u}} (
     (Stacks.DerivedTensor.RingedSite.canonicalDerivedTensorProduct X.sheaf).exact_right _
   let : F.CommShift ℤ := Functor.CommShift.comp _ _
   have : F.IsTriangulated := inferInstance
-  change RingedSpace.IsPerfect (X := S.toRingedSpace) (F.obj (DerivedCategory.Q.obj G))
+  show RingedSpace.IsPerfect (X := S.toRingedSpace) (F.obj (DerivedCategory.Q.obj G))
   obtain ⟨a, b, ha, hb⟩ := hG.bounded
   refine Stacks.DerivedCategory.BoundedInduction.property_of_bounded_complex
     (fun A => RingedSpace.IsPerfect (X := S.toRingedSpace) (F.obj A))

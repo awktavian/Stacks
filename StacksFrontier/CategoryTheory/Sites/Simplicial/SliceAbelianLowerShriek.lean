@@ -2,7 +2,6 @@ module
 
 public import StacksFrontier.CategoryTheory.Sites.Simplicial.AugmentationResolution
 public import StacksFrontier.CategoryTheory.Sites.Simplicial.SimplicialSemiRepresentableLowerShriek
-public import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-!
 # Extension by zero from a simplicial slice to the base site

@@ -63,7 +63,7 @@ theorem yoneda_map_representingGrpObj_one (I : (BigFppfOver B S hS)ᵒᵖ ⥤ Ty
   let : (yoneda : BigFppfOver B S hS ⥤ _).Monoidal :=
     Functor.Monoidal.ofChosenFiniteProducts yoneda
   let : GrpObj (yoneda.obj I.reprX) := GrpObj.ofIso I.reprW.symm
-  change yoneda.map (Yoneda.fullyFaithful.preimage
+  show yoneda.map (Yoneda.fullyFaithful.preimage
     (Functor.OplaxMonoidal.η yoneda ≫ (η[I] ≫ I.reprW.symm.hom))) ≫ I.reprW.hom = _
   rw [Functor.FullyFaithful.map_preimage, Category.assoc, Category.assoc, Iso.symm_hom,
     Iso.inv_hom_id, Category.comp_id]
@@ -106,7 +106,7 @@ theorem yoneda_map_comp_reprW_hom_eq_one (I : (BigFppfOver B S hS)ᵒᵖ ⥤ Typ
       (toUnit_unique _ _)
   have h1 : t = toUnit V ≫ η[I.reprX] := by
     refine (fullyFaithful_overPost_bigFppfInclusion B S hS).map_injective (ht.trans ?_)
-    change toUnit _ ≫ (Functor.LaxMonoidal.ε (Over.post (X := B.obj hS) B.inclusion) ≫
+    show toUnit _ ≫ (Functor.LaxMonoidal.ε (Over.post (X := B.obj hS) B.inclusion) ≫
       (Over.post B.inclusion).map η[I.reprX]) = _
     rw [Functor.map_comp, hε, Category.assoc]
   rw [h1, Functor.map_comp, Category.assoc, yoneda_map_representingGrpObj_one, ← Category.assoc]
@@ -164,7 +164,7 @@ theorem autGroupScheme_X :
 
 /-- The automorphism group scheme belongs to the site. -/
 theorem contains_autGroupScheme_left : B.Contains (autGroupScheme (hZ := hZ) X hk hdim).X.left :=
-  (autIsomSpace (hZ := hZ) X hk hdim).reprX.left.property
+  (autIsomSpace (hZ := hZ) X hk hdim).reprX.left.2
 
 /-- **`Aut(X)` is represented by its group scheme, with the identity automorphism as unit.** When
 `Aut(X)` is a scheme, the automorphism functor of the family `X ⟶ Spec k` (Stacks 0DSW) on the big
@@ -179,14 +179,14 @@ theorem exists_yonedaIso_autFunctor :
         Space.relativeHomSections B integerBase hZ _ _ _ _ _ _ _ _ (integerSiteObject B hZ hk)
             (ε.hom.app (op (integerSiteObject B hZ hk))
               (integerSiteMap B hZ hk (contains_autGroupScheme_left (hZ := hZ) X hk hdim)
-                (η[(autGroupScheme (hZ := hZ) X hk hdim).X]).left)).val =
+                (η[(autGroupScheme (hZ := hZ) X hk hdim).X]).left)).1 =
           Space.RelativeMorphism.identity _ (𝟙 _) := by
   let := autIsomSpaceGrpObj (hZ := hZ) X hk hdim
   let I := autIsomSpace (hZ := hZ) X hk hdim
   let U := integerSiteObject B hZ hk
   let y := curveFiber (hZ := hZ) X hk hdim
   let G := (autGroupScheme (hZ := hZ) X hk hdim).X
-  have hG : B.Contains G.left := I.reprX.left.property
+  have hG : B.Contains G.left := I.reprX.left.2
   obtain ⟨e, he₁, he₂⟩ := exists_isomSpaceRelocalizeIso_autFunctor y
   let c : integerSiteObject B hZ hG ≅ (Over.map U.hom).obj I.reprX :=
     Over.isoMk (Iso.refl _) (ObjectProperty.hom_ext _ (specULiftZIsTerminal.hom_ext _ _))
@@ -207,7 +207,7 @@ theorem exists_yonedaIso_autFunctor :
     apply Over.OverMorphism.ext
     apply ObjectProperty.hom_ext
     let a : W.unop ⟶ integerSiteObject B hZ hG := α
-    change (((a.left ≫ 𝟙 _) ≫ I.reprX.hom) ≫ 𝟙 _).hom =
+    show (((a.left ≫ 𝟙 _) ≫ I.reprX.hom) ≫ 𝟙 _).hom =
       (a.left ≫ (integerSiteMap B hZ hG hk G.hom).left).hom
     rw [Category.comp_id, Category.comp_id]
     rfl
@@ -221,7 +221,7 @@ theorem exists_yonedaIso_autFunctor :
     let V : BigFppfOver B (Spec (.of k)) hk := Over.mk (a.left ≫ I.reprX.hom)
     let t : V ⟶ I.reprX := Over.homMk a.left rfl
     have hV : (a.left ≫ I.reprX.hom).hom = 𝟙 _ := by
-      change ((η[G]).left ≫ 𝟙 _) ≫ G.hom = 𝟙 _
+      show ((η[G]).left ≫ 𝟙 _) ≫ G.hom = 𝟙 _
       rw [Category.comp_id]
       exact Over.w (η[G])
     have ht : (Over.post B.inclusion).map t =
@@ -229,19 +229,19 @@ theorem exists_yonedaIso_autFunctor :
       apply Over.OverMorphism.ext
       have hu : (toUnit ((Over.post B.inclusion).obj V)).left = 𝟙 _ :=
         ((Category.comp_id _).symm.trans (Over.w (toUnit ((Over.post B.inclusion).obj V)))).trans hV
-      change (η[G]).left ≫ 𝟙 _ = (toUnit ((Over.post B.inclusion).obj V)).left ≫ (η[G]).left
+      show (η[G]).left ≫ 𝟙 _ = (toUnit ((Over.post B.inclusion).obj V)).left ≫ (η[G]).left
       rw [hu, Category.comp_id]
       exact (Category.id_comp _).symm
     have key := Space.yoneda_map_comp_reprW_hom_eq_one B (Spec (.of k)) hk I t ht
-    have hz : z.val.2.val = 𝟙 _ :=
-      (congrArg (fun s => (I.reprW.hom.app (op V) s).val) (Category.id_comp t).symm).trans
-        (congrArg (fun f => (f.app (op V) (𝟙 V)).val) key)
+    have hz : z.1.2.1 = 𝟙 _ :=
+      (congrArg (fun s => (I.reprW.hom.app (op V) s).1) (Category.id_comp t).symm).trans
+        (congrArg (fun f => (f.app (op V) (𝟙 V)).1) key)
     refine (he₂ z hz).trans ?_
-    have h2 : (Over.homMk z.val.1 (OverShriek.relocalizeFactors U.hom _ z) :
-        integerSiteObject B hZ hk ⟶ U) ≫ eqToHom y.property.symm = 𝟙 _ := by
+    have h2 : (Over.homMk z.1.1 (OverShriek.relocalizeFactors U.hom _ z) :
+        integerSiteObject B hZ hk ⟶ U) ≫ eqToHom y.2.symm = 𝟙 _ := by
       apply Over.OverMorphism.ext
       apply ObjectProperty.hom_ext
-      change (a.left ≫ I.reprX.hom ≫ 𝟙 _).hom = 𝟙 _
+      show (a.left ≫ I.reprX.hom ≫ 𝟙 _).hom = 𝟙 _
       rw [Category.comp_id]
       exact hV
     exact congrArg (Space.RelativeMorphism.identity _)

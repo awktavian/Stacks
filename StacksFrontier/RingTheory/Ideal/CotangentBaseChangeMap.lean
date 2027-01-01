@@ -93,8 +93,7 @@ lemma tensorCotangentEquivMap_tmul
     {A B : Type*} [CommRing A] [CommRing B] [Algebra A B] [Module.Flat A B]
     (I : Ideal A) (b : B) (x : I) :
     tensorCotangentEquivMap I (b ⊗ₜ[A] I.toCotangent x) =
-      b • (I.map (algebraMap A B)).toCotangent ⟨algebraMap A B x,
-          Ideal.mem_map_of_mem _ x.property⟩ := by
+      b • (I.map (algebraMap A B)).toCotangent ⟨algebraMap A B x, Ideal.mem_map_of_mem _ x.2⟩ := by
   simp only [tensorCotangentEquivMap, LinearEquiv.trans_apply, Ideal.tensorCotangentEquiv_tmul,
     map_smul]
   congr 1
@@ -152,7 +151,7 @@ noncomputable def quotientTensorCotangentEquivMap
         change e₂ (I.toCotangent m ⊗ₜ[A ⧸ I] ((1 : A ⧸ I) ⊗ₜ[A] b)) = _
         simp only [e₂, TensorProduct.AlgebraTensorModule.cancelBaseChange_tmul, one_smul]
       have he₄ : e₄ ((Ideal.Quotient.mk J b) ⊗ₜ[A ⧸ I] I.toCotangent m) =
-          b • J.toCotangent ⟨algebraMap A B m, Ideal.mem_map_of_mem _ m.property⟩ :=
+          b • J.toCotangent ⟨algebraMap A B m, Ideal.mem_map_of_mem _ m.2⟩ :=
         (congrArg (fun z => tensorCotangentEquivMap I
           (TensorProduct.comm A I.Cotangent B z)) he₃).trans
             (tensorCotangentEquivMap_tmul I b m)

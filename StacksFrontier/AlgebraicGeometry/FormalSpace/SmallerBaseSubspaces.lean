@@ -65,12 +65,13 @@ theorem completionSheafToAmbient_app_mem {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Typ
     (completionSheafToAmbient B S hS X hX' T).app U σ ∈
       (completionSubfunctor B S hS X T).obj U := by
   rw [completionSheafToAmbient_eq B S hS hX hX' T]
-  exact ((completionSheafIsoSubfunctor B S hS hX T).hom.app U σ).property
+  exact ((completionSheafIsoSubfunctor B S hS hX T).hom.app U σ).2
 
 /-- **A morphism of completions over `f` confines the points.** Let `f : X ⟶ Y` be a morphism of
 sheaves and let `m : X_{/T} ⟶ Y_{/Z}` be a morphism of completions lying over `f`. Then `f`
 carries `T` into `Z`. -/
 theorem subset_preimage_of_completionSheaf_hom {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    (hX : Presheaf.IsSheaf (BigFppfOver.topology B S hS) X)
     (hX' : Presheaf.IsSheaf (BigFppfOver.topology B S hS) (X ⋙ uliftFunctor.{u + 1}))
     (hY : Presheaf.IsSheaf (BigFppfOver.topology B S hS) Y)
     (hY' : Presheaf.IsSheaf (BigFppfOver.topology B S hS) (Y ⋙ uliftFunctor.{u + 1}))
@@ -155,7 +156,7 @@ def smallerBaseInverseYonedaIso (A : BigFppfOver B V hV) :
     yoneda.obj A ≅ smallerBaseInverse B V S hV hS g (smallerBaseYonedaOver B V S hV hS g A) :=
   NatIso.ofComponents (fun W => Equiv.toIso
     { toFun := fun f => ⟨(Over.map g).map f, Over.OverMorphism.ext (Over.w f)⟩
-      invFun := fun x => Over.homMk x.val.left (congrArg CommaMorphism.left x.property)
+      invFun := fun x => Over.homMk x.1.left (congrArg CommaMorphism.left x.2)
       left_inv := fun _ => Over.OverMorphism.ext rfl
       right_inv := fun _ => Subtype.ext (Over.OverMorphism.ext rfl) })
     (fun _ => by ext; exact Subtype.ext (Over.OverMorphism.ext rfl))
@@ -172,12 +173,10 @@ def smallerBaseInverseOpenIso
       smallerBaseInverse B V S hV hS g
         (Over.mk ((openSubspaceOfPoints B S hS X.left W).ι ≫ X.hom)) :=
   NatIso.ofComponents (fun _ => Equiv.toIso
-    { toFun := fun x => ⟨⟨x.val.val,
-        (mem_openSubspaceOfPoints_smallerBaseInverse_iff B V S hV hS g X W x.val).1 x.property⟩,
-            x.val.property⟩
-      invFun := fun y => ⟨⟨y.val.val, y.property⟩,
-        (mem_openSubspaceOfPoints_smallerBaseInverse_iff B V S hV hS g X W
-            ⟨y.val.val, y.property⟩).2 y.val.property⟩
+    { toFun := fun x => ⟨⟨x.1.1,
+        (mem_openSubspaceOfPoints_smallerBaseInverse_iff B V S hV hS g X W x.1).1 x.2⟩, x.1.2⟩
+      invFun := fun y => ⟨⟨y.1.1, y.2⟩,
+        (mem_openSubspaceOfPoints_smallerBaseInverse_iff B V S hV hS g X W ⟨y.1.1, y.2⟩).2 y.1.2⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl })
     (fun _ => rfl)
@@ -216,7 +215,7 @@ theorem smallerBaseAmbientIso_hom_naturality
   ext T p
   obtain ⟨φ, ⟨x⟩⟩ := p
   exact (congrArg ULift.up (NatTrans.naturality_apply f.left
-    (smallerBaseFactorHom B V S hV hS g (Over.w φ)).op x.val)).symm
+    (smallerBaseFactorHom B V S hV hS g (Over.w φ)).op x.1)).symm
 
 /-- **Completion over a smaller base, with the morphism into the ambient space.** The
 identification `AlgebraicGeometry.Artin.ContractionSituation.smallerBaseCompletionIso` of the
@@ -275,7 +274,7 @@ theorem smallerBaseInverseRelocalizeIso_hom_naturality
       (smallerBaseInverseRelocalizeIso B V S hV hS g X).hom ≫ f.left := by
   ext T y
   obtain ⟨⟨ψ, s⟩, hψ⟩ := y
-  exact (NatTrans.naturality_apply f.left (smallerBaseFactorHom B V S hV hS g hψ).op s.val).symm
+  exact (NatTrans.naturality_apply f.left (smallerBaseFactorHom B V S hV hS g hψ).op s.1).symm
 
 /-- The homeomorphism `AlgebraicGeometry.Space.pointsSmallerBaseInverseHomeomorph` is natural. -/
 theorem pointsSmallerBaseInverseHomeomorph_naturality

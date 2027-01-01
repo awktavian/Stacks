@@ -63,7 +63,7 @@ theorem representingMap_comp_eq_of_iso {A T Z : (BigFppfOver B S hS)ᵒᵖ ⥤ T
         (StacksRepresentableCFG.EquivalenceOver.refl _) a.hom ≫ b = c := by
   have h1 := representingMap_comp B S hS _ _ _ (StacksRepresentableCFG.EquivalenceOver.refl _)
     (StacksRepresentableCFG.EquivalenceOver.refl _)
-    (StacksRepresentableCFG.EquivalenceOver.refl _) a.hom (associatedMap B S hS b).val
+    (StacksRepresentableCFG.EquivalenceOver.refl _) a.hom (associatedMap B S hS b).1
   rw [representingMap_associatedMap] at h1
   rw [← h1]
   exact (representingMap_congr_twoIso B S hS _ _ _ _
@@ -78,29 +78,29 @@ variable {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {hY : IsAlgebraicSpace B S 
 
 /-- Restricted to `V'`, the section `x_i` lifts to the 2-fibre product `𝒳_V`. -/
 theorem StageData.exists_lift_twoFibreProduct (hV : Space.IsOpenSubspace B S hS V)
-    (D : StageData hY f W V n) (hVW : ∀ k, D.V'.val ≤ (D.Wi k).val) (i : ℕ) :
-    ∃ z : algebraicSpaceStack.{u, w} B S hS D.V'.val.toFunctor D.V'.property.1 ⟶
+    (D : StageData hY f W V n) (hVW : ∀ k, D.V'.1 ≤ (D.Wi k).1) (i : ℕ) :
+    ∃ z : algebraicSpaceStack.{u, w} B S hS D.V'.1.toFunctor D.V'.2.1 ⟶
         (twoFibreProductSquareAlgebraicStacks B S hS
           (algebraicSpaceStackMap.{u, w} B S hS hV.1 hY V.ι) f).pt,
-      Nonempty (algebraicSpaceStackMap.{u, w} B S hS D.V'.property.1 hV.1
+      Nonempty (algebraicSpaceStackMap.{u, w} B S hS D.V'.2.1 hV.1
           (Subfunctor.homOfLe D.hV'V ≫ V.fromPreimage D.p) ≅
           z ≫ (twoFibreProductSquareAlgebraicStacks B S hS
             (algebraicSpaceStackMap.{u, w} B S hS hV.1 hY V.ι) f).fst) ∧
-        Nonempty (algebraicSpaceStackMap.{u, w} B S hS D.V'.property.1 (D.Wi i).property.1
+        Nonempty (algebraicSpaceStackMap.{u, w} B S hS D.V'.2.1 (D.Wi i).2.1
           (Subfunctor.homOfLe (hVW i)) ≫ D.x i ≅
           z ≫ (twoFibreProductSquareAlgebraicStacks B S hS
             (algebraicSpaceStackMap.{u, w} B S hS hV.1 hY V.ι) f).snd) := by
-  have hq : (Subfunctor.homOfLe D.hV'V ≫ V.fromPreimage D.p) ≫ V.ι = D.V'.val.ι ≫ D.p := by
+  have hq : (Subfunctor.homOfLe D.hV'V ≫ V.fromPreimage D.p) ≫ V.ι = D.V'.1.ι ≫ D.p := by
     simp only [Category.assoc, Subfunctor.fromPreimage_ι, Subfunctor.homOfLe_ι_assoc]
-  obtain ⟨e⟩ := nonempty_comp_iso_of_iso D.V'.property.1 (D.Wi i).property.1 hY f
+  obtain ⟨e⟩ := nonempty_comp_iso_of_iso D.V'.2.1 (D.Wi i).2.1 hY f
     (Subfunctor.homOfLe (hVW i)) (D.x i) _ (D.hx i)
-  obtain ⟨e'⟩ : Nonempty (algebraicSpaceStackMap.{u, w} B S hS D.V'.property.1 hV.1
+  obtain ⟨e'⟩ : Nonempty (algebraicSpaceStackMap.{u, w} B S hS D.V'.2.1 hV.1
       (Subfunctor.homOfLe D.hV'V ≫ V.fromPreimage D.p) ≫
       algebraicSpaceStackMap.{u, w} B S hS hV.1 hY V.ι ≅
-      (algebraicSpaceStackMap.{u, w} B S hS D.V'.property.1 (D.Wi i).property.1
+      (algebraicSpaceStackMap.{u, w} B S hS D.V'.2.1 (D.Wi i).2.1
         (Subfunctor.homOfLe (hVW i)) ≫ D.x i) ≫ f) := by
     refine ⟨eqToIso ?_ ≪≫ e.symm⟩
-    rw [← algebraicSpaceStackMap_comp B S hS D.V'.property.1 hV.1 hY
+    rw [← algebraicSpaceStackMap_comp B S hS D.V'.2.1 hV.1 hY
       (Subfunctor.homOfLe D.hV'V ≫ V.fromPreimage D.p) V.ι, hq, Subfunctor.homOfLe_ι_assoc]
   let L := Bicategory.twoFibreProductPreHom
     (isTwoFibreProduct_twoFibreProductSquareAlgebraicStacks B S hS _ f) ⟨_, _, _, e'⟩
@@ -110,69 +110,68 @@ theorem StageData.exists_lift_twoFibreProduct (hV : Space.IsOpenSubspace B S hS 
 `q' : W' ⟶ V'` over `g`, then the restriction of the pulled back section `x_i` to `O` is the
 restriction of `x_i` along `c ≫ q'`. -/
 theorem StageData.pullback_x_restrict_eq (D : StageData hY f W V n)
-    (hVW : ∀ k, D.V'.val ≤ (D.Wi k).val) {Y'' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (hY'' : IsAlgebraicSpace B S hS Y'') (g : Y'' ⟶ D.Y'.obj) (hg : Space.IsProper B S hS g)
+    (hVW : ∀ k, D.V'.1 ≤ (D.Wi k).1) {Y'' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    (hY'' : IsAlgebraicSpace B S hS Y'') (g : Y'' ⟶ D.Y'.1) (hg : Space.IsProper B S hS g)
     {O : Subfunctor Y''} (hO : Space.IsOpenSubspace B S hS O)
-    (hOV : O ≤ (D.pullback hY'' g hg).V'.val) {W' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (hW' : IsAlgebraicSpace B S hS W') (ι : W' ⟶ Y'') (q' : W' ⟶ D.V'.val.toFunctor)
-    (hιg : ι ≫ g = q' ≫ D.V'.val.ι) (c : O.toFunctor ⟶ W') (hc : c ≫ ι = O.ι) (i : ℕ) :
-    algebraicSpaceStackMap.{u, w} B S hS hO.1 ((D.pullback hY'' g hg).Wi i).property.1
+    (hOV : O ≤ (D.pullback hY'' g hg).V'.1) {W' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    (hW' : IsAlgebraicSpace B S hS W') (ι : W' ⟶ Y'') (q' : W' ⟶ D.V'.1.toFunctor)
+    (hιg : ι ≫ g = q' ≫ D.V'.1.ι) (c : O.toFunctor ⟶ W') (hc : c ≫ ι = O.ι) (i : ℕ) :
+    algebraicSpaceStackMap.{u, w} B S hS hO.1 ((D.pullback hY'' g hg).Wi i).2.1
         (Subfunctor.homOfLe (hOV.trans (D.pullback_le hY'' g hg hVW i))) ≫
         (D.pullback hY'' g hg).x i =
       algebraicSpaceStackMap.{u, w} B S hS hO.1 hW' c ≫
-        (algebraicSpaceStackMap.{u, w} B S hS hW' D.V'.property.1 q' ≫
-          (algebraicSpaceStackMap.{u, w} B S hS D.V'.property.1 (D.Wi i).property.1
+        (algebraicSpaceStackMap.{u, w} B S hS hW' D.V'.2.1 q' ≫
+          (algebraicSpaceStackMap.{u, w} B S hS D.V'.2.1 (D.Wi i).2.1
             (Subfunctor.homOfLe (hVW i)) ≫ D.x i)) := by
   have hcomm : Subfunctor.homOfLe (hOV.trans (D.pullback_le hY'' g hg hVW i)) ≫
-      (D.Wi i).val.fromPreimage g = c ≫ q' ≫ Subfunctor.homOfLe (hVW i) := by
-    rw [← cancel_mono (D.Wi i).val.ι]
+      (D.Wi i).1.fromPreimage g = c ≫ q' ≫ Subfunctor.homOfLe (hVW i) := by
+    rw [← cancel_mono (D.Wi i).1.ι]
     simp only [Category.assoc, Subfunctor.homOfLe_ι]
     rw [← hιg, reassoc_of% hc]
     rfl
-  exact (stackMap_comp_comp_eq (𝒳 := 𝒳) hO.1 (D.Wi i).property.1
-      ((D.pullback hY'' g hg).Wi i).property.1 hW'
+  exact (stackMap_comp_comp_eq (𝒳 := 𝒳) hO.1 (D.Wi i).2.1 ((D.pullback hY'' g hg).Wi i).2.1 hW'
       (Subfunctor.homOfLe (hOV.trans (D.pullback_le hY'' g hg hVW i)))
-      ((D.Wi i).val.fromPreimage g) c (q' ≫ Subfunctor.homOfLe (hVW i)) hcomm (D.x i)).trans
+      ((D.Wi i).1.fromPreimage g) c (q' ≫ Subfunctor.homOfLe (hVW i)) hcomm (D.x i)).trans
     (congrArg (algebraicSpaceStackMap.{u, w} B S hS hO.1 hW' c ≫ ·)
-      (stackMap_comp_assoc (𝒳 := 𝒳) hW' D.V'.property.1 (D.Wi i).property.1 q'
+      (stackMap_comp_assoc (𝒳 := 𝒳) hW' D.V'.2.1 (D.Wi i).2.1 q'
         (Subfunctor.homOfLe (hVW i)) (D.x i)))
 
 /-- If an open immersion `ι : W' ⟶ Y''` lifts to `q' : W' ⟶ V'` over `g` and the restrictions of
 `x_0` and `x_k` along `q'` are isomorphic, then around every point of the image of `ι` there is an
 open of `V''` over which the pulled back `x_0` and `x_k` are isomorphic. -/
 theorem StageData.exists_open_iso_of_lift (D : StageData hY f W V n)
-    (hVW : ∀ k, D.V'.val ≤ (D.Wi k).val) {Y'' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (hY'' : IsAlgebraicSpace B S hS Y'') (g : Y'' ⟶ D.Y'.obj) (hg : Space.IsProper B S hS g)
+    (hVW : ∀ k, D.V'.1 ≤ (D.Wi k).1) {Y'' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    (hY'' : IsAlgebraicSpace B S hS Y'') (g : Y'' ⟶ D.Y'.1) (hg : Space.IsProper B S hS g)
     {W' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hW' : IsAlgebraicSpace B S hS W') (ι : W' ⟶ Y'')
-    (hι : Space.IsOpenImmersion B S hS ι) (q' : W' ⟶ D.V'.val.toFunctor)
-    (hιg : ι ≫ g = q' ≫ D.V'.val.ι) {k : ℕ}
-    (φ : algebraicSpaceStackMap.{u, w} B S hS hW' D.V'.property.1 q' ≫
-        (algebraicSpaceStackMap.{u, w} B S hS D.V'.property.1 (D.Wi 0).property.1
+    (hι : Space.IsOpenImmersion B S hS ι) (q' : W' ⟶ D.V'.1.toFunctor)
+    (hιg : ι ≫ g = q' ≫ D.V'.1.ι) {k : ℕ}
+    (φ : algebraicSpaceStackMap.{u, w} B S hS hW' D.V'.2.1 q' ≫
+        (algebraicSpaceStackMap.{u, w} B S hS D.V'.2.1 (D.Wi 0).2.1
           (Subfunctor.homOfLe (hVW 0)) ≫ D.x 0) ≅
-      algebraicSpaceStackMap.{u, w} B S hS hW' D.V'.property.1 q' ≫
-        (algebraicSpaceStackMap.{u, w} B S hS D.V'.property.1 (D.Wi k).property.1
+      algebraicSpaceStackMap.{u, w} B S hS hW' D.V'.2.1 q' ≫
+        (algebraicSpaceStackMap.{u, w} B S hS D.V'.2.1 (D.Wi k).2.1
           (Subfunctor.homOfLe (hVW k)) ≫ D.x k))
     {v : Space.points B S hS Y''} (hv : v ∈ Set.range (Space.pointsMap B S hS W' ι)) :
     ∃ (O : Subfunctor Y'') (hO : Space.IsOpenSubspace B S hS O)
-      (hOV : O ≤ (D.pullback hY'' g hg).V'.val),
+      (hOV : O ≤ (D.pullback hY'' g hg).V'.1),
       v ∈ Set.range (Space.pointsMap B S hS O.toFunctor O.ι) ∧
-      Nonempty (algebraicSpaceStackMap.{u, w} B S hS hO.1 ((D.pullback hY'' g hg).Wi 0).property.1
+      Nonempty (algebraicSpaceStackMap.{u, w} B S hS hO.1 ((D.pullback hY'' g hg).Wi 0).2.1
           (Subfunctor.homOfLe (hOV.trans (D.pullback_le hY'' g hg hVW 0))) ≫
           (D.pullback hY'' g hg).x 0 ≅
-        algebraicSpaceStackMap.{u, w} B S hS hO.1 ((D.pullback hY'' g hg).Wi k).property.1
+        algebraicSpaceStackMap.{u, w} B S hS hO.1 ((D.pullback hY'' g hg).Wi k).2.1
           (Subfunctor.homOfLe (hOV.trans (D.pullback_le hY'' g hg hVW k))) ≫
           (D.pullback hY'' g hg).x k) := by
   classical
   have : Mono ι := Space.mono_of_isOpenImmersion B S hS ι hι
   have hO : Space.IsOpenSubspace B S hS (Subfunctor.range ι) :=
     Space.isOpenSubspace_range_of_open B S hS ι hW' hι
-  have hOV : Subfunctor.range ι ≤ (D.pullback hY'' g hg).V'.val := by
+  have hOV : Subfunctor.range ι ≤ (D.pullback hY'' g hg).V'.1 := by
     rintro U _ ⟨a, rfl⟩
-    change g.app U (ι.app U a) ∈ D.V'.val.obj U
-    have h := congrArg (fun m : W' ⟶ D.Y'.obj => m.app U a) hιg
-    simp only [NatTrans.comp_app_apply] at h
+    show g.app U (ι.app U a) ∈ D.V'.1.obj U
+    have h := congrArg (fun m : W' ⟶ D.Y'.1 => m.app U a) hιg
+    simp only [FunctorToTypes.comp] at h
     rw [h]
-    exact (q'.app U a).property
+    exact (q'.app U a).2
   refine ⟨_, hO, hOV, by rwa [range_pointsMap_range_ι], ?_⟩
   let c : (Subfunctor.range ι).toFunctor ⟶ W' := inv (Subfunctor.toRange ι)
   have hc : c ≫ ι = (Subfunctor.range ι).ι := by
@@ -189,15 +188,15 @@ flat and locally of finite presentation by Stacks 0CPR) after pulling back along
 theorem StageData.exists_pullback_locIso (hV : Space.IsOpenSubspace B S hS V)
     (hG : IsGerbeOver B S hS (twoFibreProductSquareAlgebraicStacks B S hS
       (algebraicSpaceStackMap.{u, w} B S hS hV.1 hY V.ι) f).fst)
-    (D : StageData hY f W V n) (hVW : ∀ k, D.V'.val ≤ (D.Wi k).val) (k₀ : ℕ) :
+    (D : StageData hY f W V n) (hVW : ∀ k, D.V'.1 ≤ (D.Wi k).1) (k₀ : ℕ) :
     ∃ (Y'' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hY'' : IsAlgebraicSpace B S hS Y'')
-      (g : Y'' ⟶ D.Y'.obj) (hg : Space.IsProper B S hS g), Space.IsSurjective B S hS g ∧
+      (g : Y'' ⟶ D.Y'.1) (hg : Space.IsProper B S hS g), Space.IsSurjective B S hS g ∧
       (D.pullback hY'' g hg).LocIso (D.pullback_le hY'' g hg hVW) k₀ := by
   classical
   let Q := twoFibreProductSquareAlgebraicStacks B S hS
     (algebraicSpaceStackMap.{u, w} B S hS hV.1 hY V.ι) f
-  let Z := D.V'.val.toFunctor
-  have hZ : IsAlgebraicSpace B S hS Z := D.V'.property.1
+  let Z := D.V'.1.toFunctor
+  have hZ : IsAlgebraicSpace B S hS Z := D.V'.2.1
   choose z hzF hzS using D.exists_lift_twoFibreProduct hV hVW
   obtain ⟨e₀⟩ := hzF 0
   obtain ⟨e₁⟩ := hzF k₀
@@ -221,14 +220,14 @@ theorem StageData.exists_pullback_locIso (hV : Space.IsOpenSubspace B S hS V)
   -- Stacks 0CQ6
   obtain ⟨Y'', hY'', g, hgf, hgs, J, Wj, hWj, ιj, qj, xj, hιj, hιg, hcovj, hxj⟩ :=
     exists_finite_surjective_zariskiLocal_factorization B S hS
-      D.Y'.property D.qc D.qs D.V'.val D.V'.property D.hV'qc fT hfs
+      D.Y'.2 D.qc D.qs D.V'.1 D.V'.2 D.hV'qc fT hfs
       ((isFlat_algebraicSpaceStackMap_iff.{u, w} B S hS hT hZ proj).2 hflat)
       ((isLocallyOfFinitePresentation_algebraicSpaceStackMap_iff.{u, w} B S hS hT hZ proj).2 hlfp)
   have hg : Space.IsProper B S hS g :=
-    (Space.isProper_and_isLocallyQuasiFinite_of_isFinite B S hS hY'' D.Y'.property g hgf).1
+    (Space.isProper_and_isLocallyQuasiFinite_of_isFinite B S hS hY'' D.Y'.2 g hgf).1
   refine ⟨Y'', hY'', g, hg, hgs, fun v hv => ?_⟩
-  change v ∈ Set.range (Space.pointsMap B S hS (D.V'.val.preimage g).toFunctor
-    (D.V'.val.preimage g).ι) at hv
+  change v ∈ Set.range (Space.pointsMap B S hS (D.V'.1.preimage g).toFunctor
+    (D.V'.1.preimage g).ι) at hv
   rw [Space.range_pointsMap_preimage_ι] at hv
   obtain ⟨j, hj⟩ := hcovj v hv
   let σ := representingMap B S hS (fibredCategory B S hS (Wj j)) (fibredCategory B S hS _) (Wj j)

@@ -41,16 +41,6 @@ are theorems of `SmallSite/AlphaPCoverTriangle.lean`.
 * [Stacks Project, Tag 07Q9](https://stacks.math.columbia.edu/tag/07Q9)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Opposite
@@ -72,8 +62,6 @@ definitional identity `zariskiPushforward_comp_topSections`.  So the comparison 
 read through the two identifications, and in particular it is the canonical map. -/
 def zariskiPushforwardGlobalSectionsIso :
     zariskiPushforward S S' fX ⋙ zariskiGlobalSections S' ≅ zariskiGlobalSections S :=
-  haveI := instHasSheafifyOpensAddCommGrpCat S'
-  haveI := instHasSheafifyOpensAddCommGrpCat S
   Functor.isoWhiskerLeft (zariskiPushforward S S' fX)
       (Sheaf.ΓNatIsoSheafSections (opensTopology S') AddCommGrpCat.{u + 1}
         (isTerminalTop (α := S'.X.Opens))) ≪≫
@@ -82,10 +70,8 @@ def zariskiPushforwardGlobalSectionsIso :
 
 section Derived
 
-variable [haveI := instHasSheafifyOpensAddCommGrpCat S;
-    HasDerivedCategory.{w} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
-  [haveI := instHasSheafifyOpensAddCommGrpCat S';
-    HasDerivedCategory.{w} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})]
+variable [HasDerivedCategory.{w} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
+  [HasDerivedCategory.{w} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})]
   [HasDerivedCategory.{w'} AddCommGrpCat.{u + 1}]
 
 /-- **[Stacks, Tag 015M] for `f_{Zar}`: `RΓ(X'_Zar, -) ≅ Rf_{Zar, *} ⋙ RΓ(X_Zar, -)`.**
@@ -98,8 +84,6 @@ Unconditional. -/
 def derivedZariskiGlobalSectionsIsoPushforward :
     derivedZariskiGlobalSectionsFunctor S ≅
       derivedZariskiPushforwardFunctor S S' fX ⋙ derivedZariskiGlobalSectionsFunctor S' :=
-  haveI := instHasSheafifyOpensAddCommGrpCat S'
-  haveI := instHasSheafifyOpensAddCommGrpCat S
   (Functor.rightDerivedFunctorPlusNatIso
       (zariskiPushforwardGlobalSectionsIso S S' fX)).symm ≪≫
     Functor.rightDerivedFunctorPlusCompIso (zariskiPushforward S S' fX)

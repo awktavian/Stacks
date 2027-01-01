@@ -62,7 +62,7 @@ noncomputable def spanSingletonEquiv (ht : IsSMulRegular B t) : B ≃ₗ[B] Idea
       have h : a * t = b * t := congrArg Subtype.val hab
       exact ht (by simpa [smul_eq_mul, mul_comm] using h),
     fun x => by
-      obtain ⟨b, hb⟩ := Ideal.mem_span_singleton'.1 x.property
+      obtain ⟨b, hb⟩ := Ideal.mem_span_singleton'.1 x.2
       exact ⟨b, Subtype.ext hb⟩⟩
 
 /-- The isomorphism `spanSingletonEquiv t ht` sends `b` to `b * t`. -/
@@ -223,7 +223,7 @@ theorem periodicLength_zero_lsmul :
     S₁.moduleCatHomologyIso
   have h0 : Module.length B (K.homology 0) = Module.length B (QuotSMulTop t T) := by
     rw [e0.toLinearEquiv.length_eq]
-    change Module.length B (T ⧸ LinearMap.range S₀.f.hom) = _
+    show Module.length B (T ⧸ LinearMap.range S₀.f.hom) = _
     have hf : S₀.f.hom = LinearMap.lsmul B T t := by
       simp [S₀, K, HomologicalComplex.sc', AlgebraicGeometry.twoPeriodicComplex, htwo]
       rfl
@@ -245,14 +245,14 @@ theorem periodicLength_zero_lsmul :
       rfl
     have hf1 : S₁.moduleCatToCycles = 0 := by
       ext x
-      change S₁.f.hom x = 0
+      show S₁.f.hom x = 0
       rw [hf0]
       rfl
-    change Module.length B ((LinearMap.ker S₁.g.hom) ⧸
+    show Module.length B ((LinearMap.ker S₁.g.hom) ⧸
       LinearMap.range S₁.moduleCatToCycles) = _
     rw [hf1, LinearMap.range_zero, (Submodule.quotEquivOfEqBot _ rfl).length_eq]
     exact congrArg (fun f : T →ₗ[B] T => Module.length B (LinearMap.ker f)) hg1
-  change ((Module.length B (K.homology 0)).toNat : ℤ) -
+  show ((Module.length B (K.homology 0)).toNat : ℤ) -
     ((Module.length B (K.homology 1)).toNat : ℤ) = _
   rw [h0, h1]
 
@@ -300,7 +300,7 @@ theorem minimal_support_of_supportDim_le_one {X : Type u} [AddCommGroup X] [Modu
 theorem supportDim_nonpos_of_support_subset {X : Type u} [AddCommGroup X] [Module B X]
     (hX : Module.support B X ⊆ {IsLocalRing.closedPoint B}) : Module.supportDim B X ≤ 0 :=
   Order.krullDim_nonpos_iff_forall_isMax.mpr fun p q _ =>
-    le_of_eq (Subtype.ext ((hX q.property).trans (hX p.property).symm))
+    le_of_eq (Subtype.ext ((hX q.2).trans (hX p.2).symm))
 
 /-- A support meeting the zero locus of an element of the maximal ideal only at the closed point
 has dimension at most one. -/
@@ -326,7 +326,7 @@ variable {B : Type u} [CommRing B]
 /-- `Tor` against a zero module vanishes, on the right. -/
 theorem isZero_tor_of_isZero_right (X : ModuleCat.{u} B) {Y : ModuleCat.{u} B} (hY : IsZero Y)
     (p : ℕ) : IsZero (((Tor (ModuleCat.{u} B) p).obj X).obj Y) := by
-  change IsZero (((tensorLeft X).leftDerived p).obj Y)
+  show IsZero (((tensorLeft X).leftDerived p).obj Y)
   exact Functor.map_isZero _ hY
 
 /-- `Tor` against a zero module has length zero, on either side. -/
@@ -367,7 +367,7 @@ theorem sum_length_tor_quotSMulTop_eq (M N : ModuleCat.{u} B) [Module.Finite B M
   classical
   set P := ModuleCat.of B (B ⧸ Ideal.span {t}) with hPdef
   have hsuppP : Module.support B P = PrimeSpectrum.zeroLocus {t} := by
-    change Module.support B (B ⧸ Ideal.span {t}) = _
+    show Module.support B (B ⧸ Ideal.span {t}) = _
     rw [Module.support_eq_zeroLocus, Ideal.annihilator_quotient, PrimeSpectrum.zeroLocus_span]
   have hA := Stacks.Intersection.finsum_alternating_length_tor_assoc_of_isRegularLocalRing B M N
     P n hdim (by rw [hsuppP]; exact hsupp)

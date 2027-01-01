@@ -96,7 +96,7 @@ theorem intersection_sub_weight_le_addSlack (s : Finset (Fin T.componentCount))
   have hmul : 0 ≤ ((P.card : ℤ) - 1) * (T.weight W - 1) := mul_nonneg (by omega) (by omega)
   unfold addSlack
   rw [hcard] at h3
-  change T.intersection W j - T.weight W ≤
+  show T.intersection W j - T.weight W ≤
     ∑ j ∈ s, T.intersection W j - (P.card : ℤ) - (T.weight W - 1)
   nlinarith
 
@@ -280,25 +280,25 @@ points of the components through `x` are generizations of `x`, hence images of p
 `Spec 𝒪_{X,x}`, all of which are specializations of the image of its generic point; a generic
 point of an irreducible component has no proper generization. -/
 theorem eq_of_mem_irreducibleComponents_of_isDomain_stalk {Y : Scheme.{u}} (x : Y)
-    [IsDomain (Y.presheaf.stalk x)] {Z₁ Z₂ : irreducibleComponents Y} (h₁ : x ∈ Z₁.val)
-    (h₂ : x ∈ Z₂.val) : Z₁ = Z₂ := by
+    [IsDomain (Y.presheaf.stalk x)] {Z₁ Z₂ : irreducibleComponents Y} (h₁ : x ∈ Z₁.1)
+    (h₂ : x ∈ Z₂.1) : Z₁ = Z₂ := by
   set η := Y.fromSpecStalk x (genericPoint (Spec (Y.presheaf.stalk x)))
-  have key : ∀ Z : irreducibleComponents Y, x ∈ Z.val → closure ({η} : Set Y) = Z.val := by
+  have key : ∀ Z : irreducibleComponents Y, x ∈ Z.1 → closure ({η} : Set Y) = Z.1 := by
     intro Z hx
-    have hZc : IsClosed Z.val := isClosed_of_mem_irreducibleComponents _ Z.property
-    have hgen := Z.property.1.isGenericPoint_genericPoint_closure
+    have hZc : IsClosed Z.1 := isClosed_of_mem_irreducibleComponents _ Z.2
+    have hgen := Z.2.1.isGenericPoint_genericPoint_closure
     rw [hZc.closure_eq] at hgen
-    have hsp : Z.property.1.genericPoint ⤳ x := hgen.specializes hx
-    obtain ⟨q, hq⟩ : Z.property.1.genericPoint ∈ Set.range (Y.fromSpecStalk x) := by
+    have hsp : Z.2.1.genericPoint ⤳ x := hgen.specializes hx
+    obtain ⟨q, hq⟩ : Z.2.1.genericPoint ∈ Set.range (Y.fromSpecStalk x) := by
       rwa [Scheme.range_fromSpecStalk]
-    have hηξ : η ⤳ Z.property.1.genericPoint := by
+    have hηξ : η ⤳ Z.2.1.genericPoint := by
       rw [← hq]
       exact (genericPoint_specializes q).map (Y.fromSpecStalk x).continuous
-    have hsub : Z.val ⊆ closure ({η} : Set Y) := by
+    have hsub : Z.1 ⊆ closure ({η} : Set Y) := by
       rw [← hgen.def]
       exact closure_minimal (Set.singleton_subset_iff.mpr (specializes_iff_mem_closure.mp hηξ))
         isClosed_closure
-    exact le_antisymm (Z.property.2 isIrreducible_singleton.closure hsub) hsub
+    exact le_antisymm (Z.2.2 isIrreducible_singleton.closure hsub) hsub
   exact Subtype.ext ((key Z₁ h₁).symm.trans (key Z₂ h₂))
 
 end AlgebraicGeometry
@@ -331,11 +331,11 @@ theorem topologicalKrullDim_specialFiberComponent_eq_one
         isClosed_closure⟩ (b := ⟨Set.univ, IrreducibleSpace.isIrreducible_univ C, isClosed_univ⟩)
         fun y _ => Set.mem_univ y
     exact fun a b => (hgen a).eq (hgen b)
-  have hZsub : (Z.val : Set S.specialFiber).Subsingleton := by
+  have hZsub : (Z.1 : Set S.specialFiber).Subsingleton := by
     rw [← S.range_specialFiberComponentι Z]
     rintro _ ⟨a, rfl⟩ _ ⟨b, rfl⟩
     rw [hsub a b]
-  have hcompl : (Z.val : Set S.specialFiber)ᶜ = ⋃ W ∈ Finset.univ.erase Z, (W.val : Set _) := by
+  have hcompl : (Z.1 : Set S.specialFiber)ᶜ = ⋃ W ∈ Finset.univ.erase Z, (W.1 : Set _) := by
     ext y
     simp only [Set.mem_compl_iff, Set.mem_iUnion, Finset.mem_erase, Finset.mem_univ, and_true,
       exists_prop]
@@ -344,22 +344,21 @@ theorem topologicalKrullDim_specialFiberComponent_eq_one
       obtain ⟨W, hW⟩ := S.exists_mem_specialFiberComponent y
       exact ⟨W, fun h => hy (h ▸ hW), hW⟩
     · rintro ⟨W, hWZ, hyW⟩ hyZ
-      have hZW : (Z.val : Set S.specialFiber) ⊆ W.val := fun z hz => (hZsub hz hyZ) ▸ hyW
-      exact hWZ (Subtype.ext (le_antisymm (Z.property.2 W.property.1 hZW) hZW))
-  have hopen : IsOpen (Z.val : Set S.specialFiber) := by
+      have hZW : (Z.1 : Set S.specialFiber) ⊆ W.1 := fun z hz => (hZsub hz hyZ) ▸ hyW
+      exact hWZ (Subtype.ext (le_antisymm (Z.2.2 W.2.1 hZW) hZW))
+  have hopen : IsOpen (Z.1 : Set S.specialFiber) := by
     rw [← isClosed_compl_iff, hcompl]
-    exact isClosed_biUnion_finset fun W _ => isClosed_of_mem_irreducibleComponents _ W.property
-  have huniv := (isClopen_iff.mp
-      ⟨isClosed_of_mem_irreducibleComponents _ Z.property, hopen⟩).resolve_left
-    Z.property.1.nonempty.ne_empty
+    exact isClosed_biUnion_finset fun W _ => isClosed_of_mem_irreducibleComponents _ W.2
+  have huniv := (isClopen_iff.mp ⟨isClosed_of_mem_irreducibleComponents _ Z.2, hopen⟩).resolve_left
+    Z.2.1.nonempty.ne_empty
   have hsubX : ∀ a b : S.specialFiber, a = b := fun a b =>
     hZsub (huniv ▸ Set.mem_univ a) (huniv ▸ Set.mem_univ b)
   have hX : topologicalKrullDim S.specialFiber ≤ 0 := by
     refine Order.krullDim_nonpos_iff_forall_isMax.mpr fun A B _ => ?_
     intro y _
-    obtain ⟨a, ha⟩ := A.isIrreducible'.nonempty
+    obtain ⟨a, ha⟩ := A.2.nonempty
     exact hsubX a y ▸ ha
-  obtain ⟨w, -⟩ := Z.property.1.nonempty
+  obtain ⟨w, -⟩ := Z.2.1.nonempty
   rw [S.topologicalKrullDim_specialFiber ⟨w⟩] at hX
   exact absurd hX (by decide)
 
@@ -377,7 +376,7 @@ and the two local rings agree. -/
 theorem exists_isRationalPoint_smoothAt_specialFiberComponentToSpec (x : S.specialFiber)
     (hx : IsRationalPoint S.specialFiberToSpec x)
     (hsm : InfinitesimalLifting.SmoothAt S.specialFiberToSpec x)
-    (Z : irreducibleComponents S.specialFiber) (hxZ : x ∈ Z.val) :
+    (Z : irreducibleComponents S.specialFiber) (hxZ : x ∈ Z.1) :
     ∃ y : (S.specialFiberComponentIdeal Z).subscheme, S.specialFiberComponentι Z y = x ∧
       IsRationalPoint (S.specialFiberComponentToSpec Z) y ∧
       InfinitesimalLifting.SmoothAt (S.specialFiberComponentToSpec Z) y := by
@@ -393,7 +392,7 @@ theorem exists_isRationalPoint_smoothAt_specialFiberComponentToSpec (x : S.speci
     congr 1
     refine SetLike.coe_injective ?_
     rw [Scheme.Hom.support_ker, S.range_specialFiberComponentι]
-    exact (isClosed_of_mem_irreducibleComponents _ Z.property).closure_eq
+    exact (isClosed_of_mem_irreducibleComponents _ Z.2).closure_eq
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, -⟩ :=
     S.specialFiber.isBasis_affineOpens.exists_subset_of_mem_open
       (Set.mem_univ (S.specialFiberComponentι Z y)) isOpen_univ
@@ -412,7 +411,7 @@ theorem exists_isRationalPoint_smoothAt_specialFiberComponentToSpec (x : S.speci
     IsRegularLocalRing.of_ringEquiv
       (RingEquiv.ofBijective _ ⟨hinj, (S.specialFiberComponentι Z).stalkMap_surjective y⟩)
   exact (smoothAt_iff_isRegularLocalRing_stalk _ y
-    (isTranscendentalSeparable_residueField_of_isRationalPoint _ y hy)).mpr hregy
+    (isSeparableExtension_residueField_of_isRationalPoint _ y hy)).mpr hregy
 
 /-- The genus over `k` of a component of the special fibre is `[κ_Z : k] · g_Z`. -/
 theorem genus_specialFiberComponentToSpec (Z : irreducibleComponents S.specialFiber) :
@@ -434,7 +433,7 @@ theorem geometricGenus_eq_and_exists_componentIntersection_eq_weight
       Module.finrank S.k (cohomologyOverField S.k
         (S.specialFiber.reductionι ≫ S.specialFiberToSpec)
         (SheafOfModules.unit S.specialFiber.reduction.ringCatSheaf) 1))
-    (Z₀ : irreducibleComponents S.specialFiber) (hZ₀ : x ∈ Z₀.val) :
+    (Z₀ : irreducibleComponents S.specialFiber) (hZ₀ : x ∈ Z₀.1) :
     (∀ Z, geometricGenus S.k (S.specialFiberComponentToSpec Z) =
       S.specialFiberComponentWeight Z * S.specialFiberComponentGenus Z) ∧
     ∀ Z, Z ≠ Z₀ → ∃ W, Z ≠ W ∧
@@ -541,13 +540,13 @@ theorem smooth_of_topologicalGenus_add_geometricGenus_eq_finrank_reduction
       Module.finrank S.k (cohomologyOverField S.k
         (S.specialFiber.reductionι ≫ S.specialFiberToSpec)
         (SheafOfModules.unit S.specialFiber.reduction.ringCatSheaf) 1)) :
-    (∃! Z : irreducibleComponents S.specialFiber, x ∈ Z.val) ∧
-    (∀ Z : irreducibleComponents S.specialFiber, x ∈ Z.val →
+    (∃! Z : irreducibleComponents S.specialFiber, x ∈ Z.1) ∧
+    (∀ Z : irreducibleComponents S.specialFiber, x ∈ Z.1 →
       Smooth (S.specialFiberComponentToSpec Z) ∧
         Stacks.HProjective.IsHProjective (S.specialFiberComponentToSpec Z) ∧
         GeometricallyIrreducible (S.specialFiberComponentToSpec Z) ∧
         IsCurve S.k (S.specialFiberComponentToSpec Z)) ∧
-    (∀ Z : irreducibleComponents S.specialFiber, x ∉ Z.val →
+    (∀ Z : irreducibleComponents S.specialFiber, x ∉ Z.1 →
       letI : Field Γ((S.specialFiberComponentIdeal Z).subscheme, ⊤) :=
         (S.isField_and_finite_globalSections_specialFiberComponent Z).1.toField
       letI : Algebra S.k Γ((S.specialFiberComponentIdeal Z).subscheme, ⊤) :=
@@ -561,7 +560,7 @@ theorem smooth_of_topologicalGenus_add_geometricGenus_eq_finrank_reduction
   have hreg := isRegularLocalRing_stalk_of_smoothAt_of_isRationalPoint _ x hx hsm
   have : IsDomain (S.specialFiber.presheaf.stalk x) := IsRegularLocalRing.isDomain _
   obtain ⟨Z₀, hZ₀⟩ := S.exists_mem_specialFiberComponent x
-  have huniq : ∀ Z : irreducibleComponents S.specialFiber, x ∈ Z.val → Z = Z₀ := fun Z hZ =>
+  have huniq : ∀ Z : irreducibleComponents S.specialFiber, x ∈ Z.1 → Z = Z₀ := fun Z hZ =>
     eq_of_mem_irreducibleComponents_of_isDomain_stalk x hZ hZ₀
   obtain ⟨hgeom, hmeet⟩ :=
     S.geometricGenus_eq_and_exists_componentIntersection_eq_weight x hx n e heq Z₀ hZ₀

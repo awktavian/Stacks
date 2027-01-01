@@ -36,14 +36,14 @@ private theorem algHom_card_eq_residueField_of_finite
     intro hom
     let : (RingHom.ker hom.toRingHom).IsPrime := RingHom.ker_isPrime _
     let : (RingHom.ker hom.toRingHom).IsMaximal :=
-      Ideal.isMaximal_of_isIntegral_of_isMaximal_under
+      Ideal.isMaximal_of_isIntegral_of_isMaximal_comap
         (R := F) (RingHom.ker hom.toRingHom) (by
           have hbot : (RingHom.ker hom.toRingHom).comap (algebraMap F B) = ⊥ := by
             ext element
-            change hom (algebraMap F B element) = 0 ↔ element = 0
+            show hom (algebraMap F B element) = 0 ↔ element = 0
             rw [hom.commutes]
             exact map_eq_zero (algebraMap F K)
-          rw [Ideal.under_def, hbot]
+          rw [hbot]
           infer_instance)
     have hker : RingHom.ker hom.toRingHom = maximalIdeal B :=
       eq_maximalIdeal inferInstance
@@ -119,10 +119,10 @@ private theorem isLocalizationAtPrime_of_piAlgEquiv
   apply (isLocalization_iff _ _).mpr
   refine ⟨?_, ?_, ?_⟩
   · intro denominator
-    exact notMem_maximalIdeal.mp denominator.property
+    exact notMem_maximalIdeal.mp denominator.2
   · intro value
     refine ⟨(equiv.symm (Pi.single element value), 1), ?_⟩
-    change value * projection 1 = projection (equiv.symm (Pi.single element value))
+    show value * projection 1 = projection (equiv.symm (Pi.single element value))
     simp [projection]
   · intro numerator₁ numerator₂ heq
     change equiv numerator₁ element = equiv numerator₂ element at heq
@@ -198,7 +198,7 @@ private theorem exists_strictHenselization_of_finite_indEtale_of_isLocalization
               (maximalIdeal T).ResidueField _ closureAlgebra closure T _ _ algebra) := by
   have hunits : ∀ denominator : q.primeCompl, IsUnit (algebraMap B T denominator) := by
     intro denominator
-    exact notMem_maximalIdeal.mp fun hmem => denominator.property (hq ▸ hmem)
+    exact notMem_maximalIdeal.mp fun hmem => denominator.2 (hq ▸ hmem)
   let lift : S →+* T := IsLocalization.lift hunits
   let : Algebra S T := lift.toAlgebra
   let : IsScalarTower B S T := .of_algebraMap_eq fun element =>
@@ -361,7 +361,7 @@ theorem minimalPrime_comap_of_flat
     {R S : Type u} [CommRing R] [CommRing S] [Algebra R S] [Module.Flat R S]
     (prime : Ideal S) [prime.IsPrime] (hprime : prime ∈ minimalPrimes S) :
     prime.comap (algebraMap R S) ∈ minimalPrimes R := by
-  change IsMinimalPrime (prime.comap (algebraMap R S))
+  show IsMinimalPrime (prime.comap (algebraMap R S))
   rw [IsMinimalPrime.iff_minimal]
   refine ⟨Ideal.comap_isPrime _ _, ?_⟩
   intro smaller hsmaller hle
@@ -404,13 +404,13 @@ private theorem weightedFiberSum_of_finite_pi
     PrimeSpectrum.comap (algebraMap R B) point = closedPoint R}
   have hpoint (element : index) :
       PrimeSpectrum.comap (algebraMap R B) (point element) = closedPoint R := by
-    change PrimeSpectrum.comap (algebraMap R B)
+    show PrimeSpectrum.comap (algebraMap R B)
       (PrimeSpectrum.comap (projection element).toRingHom _) = _
     rw [← PrimeSpectrum.comap_comp_apply]
     rw [show (projection element).toRingHom.comp (algebraMap R B) =
       algebraMap R (factors element) from by ext value; exact (projection element).commutes value]
     exact PrimeSpectrum.ext (eq_maximalIdeal
-      (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := R) (maximalIdeal (factors element))))
+      (Ideal.isMaximal_comap_of_isIntegral_of_isMaximal (maximalIdeal (factors element))))
   have hinjective : Function.Injective point := by
     intro first second heq
     have heq' : PrimeSpectrum.sigmaToPi factors ⟨first, closedPoint (factors first)⟩ =
@@ -418,31 +418,30 @@ private theorem weightedFiberSum_of_finite_pi
       apply (PrimeSpectrum.comapEquiv equiv.toRingEquiv).symm.injective
       exact heq
     exact congrArg Sigma.fst (PrimeSpectrum.sigmaToPi_injective factors heq')
-  have hsurjective : ∀ target : fiber, ∃ element, point element = target.val := by
+  have hsurjective : ∀ target : fiber, ∃ element, point element = target.1 := by
     intro target
-    let mapped := (PrimeSpectrum.comapEquiv equiv.toRingEquiv) target.val
+    let mapped := (PrimeSpectrum.comapEquiv equiv.toRingEquiv) target.1
     obtain ⟨⟨element, prime⟩, hprime⟩ := PrimeSpectrum.sigmaToPi_bijective factors |>.2 mapped
     have hcomap : prime.asIdeal.comap (algebraMap R (factors element)) = maximalIdeal R := by
-      have htarget := congrArg PrimeSpectrum.asIdeal target.property
-      have hprimeTarget : PrimeSpectrum.comap (projection
-          element).toRingHom prime = target.val := by
+      have htarget := congrArg PrimeSpectrum.asIdeal target.2
+      have hprimeTarget : PrimeSpectrum.comap (projection element).toRingHom prime = target.1 := by
         have heq := congrArg (PrimeSpectrum.comap equiv.toRingHom) hprime
-        change PrimeSpectrum.comap equiv.toRingHom
-          (PrimeSpectrum.comap (Pi.evalRingHom factors element) prime) = target.val
-        exact heq.trans ((PrimeSpectrum.comapEquiv equiv.toRingEquiv).symm_apply_apply target.val)
+        show PrimeSpectrum.comap equiv.toRingHom
+          (PrimeSpectrum.comap (Pi.evalRingHom factors element) prime) = target.1
+        exact heq.trans ((PrimeSpectrum.comapEquiv equiv.toRingEquiv).symm_apply_apply target.1)
       rw [← hprimeTarget] at htarget
       simpa [Ideal.comap_comap, AlgHom.comp_algebraMap, closedPoint] using htarget
     have hmaximal : prime.asIdeal.IsMaximal :=
-      Ideal.isMaximal_of_isIntegral_of_isMaximal_under (R := R) prime.asIdeal
-        (by rw [Ideal.under_def, hcomap]; infer_instance)
+      Ideal.isMaximal_of_isIntegral_of_isMaximal_comap prime.asIdeal
+        (by rw [hcomap]; infer_instance)
     have heqprime : prime = closedPoint (factors element) :=
       PrimeSpectrum.ext (eq_maximalIdeal hmaximal)
     refine ⟨element, ?_⟩
     have heq := congrArg (PrimeSpectrum.comap equiv.toRingHom) hprime
-    change PrimeSpectrum.comap equiv.toRingHom
-      (PrimeSpectrum.comap (Pi.evalRingHom factors element) (closedPoint _)) = target.val
+    show PrimeSpectrum.comap equiv.toRingHom
+      (PrimeSpectrum.comap (Pi.evalRingHom factors element) (closedPoint _)) = target.1
     rw [← heqprime]
-    exact heq.trans ((PrimeSpectrum.comapEquiv equiv.toRingEquiv).symm_apply_apply target.val)
+    exact heq.trans ((PrimeSpectrum.comapEquiv equiv.toRingEquiv).symm_apply_apply target.1)
   let enumeration : index ≃ fiber := Equiv.ofBijective
     (fun element => ⟨point element, hpoint element⟩)
     ⟨fun _ _ heq => hinjective (congrArg Subtype.val heq), fun target => by
@@ -474,7 +473,7 @@ private theorem weightedFiberSum_of_finite_pi
     let := module_finite_residueFieldMap hom (point element)
     exact IsPurelyInseparable.finSepDegree_eq_one _ _
   unfold separableDegreeWeightedFiberSum
-  change (∑ᶠ target : PrimeSpectrum B, if PrimeSpectrum.comap (algebraMap R B) target =
+  show (∑ᶠ target : PrimeSpectrum B, if PrimeSpectrum.comap (algebraMap R B) target =
       closedPoint R then _ else 0) = _
   rw [finsum_eq_sum_of_support_subset_of_finite _ (s := Set.range point) (by
     intro target htarget
@@ -586,7 +585,7 @@ private theorem genericSeparableDegree_eq_of_affine_factor
   apply IsLocalization.ringHom_ext
     (((Spec.map (CommRingCat.ofHom (algebraMap A B))) point).asIdeal.primeCompl)
   ext value
-  change algebraMap ((Spec (.of A)).presheaf.stalk
+  show algebraMap ((Spec (.of A)).presheaf.stalk
       ((Spec.map (CommRingCat.ofHom (algebraMap A B))) point)) factor
       (algebraMap A ((Spec (.of A)).presheaf.stalk
         ((Spec.map (CommRingCat.ofHom (algebraMap A B))) point)) value) =
@@ -648,7 +647,7 @@ private theorem weightedFiberSum_eq_of_affine_strictHenselization
       (CommRingCat.isPushout_tensorProduct A Rsh B)).flip
   have hclosed : baseMap (closedPoint Rsh) = basePoint := by
     apply PrimeSpectrum.ext
-    change (maximalIdeal Rsh).comap (algebraMap A Rsh) = basePoint.asIdeal
+    show (maximalIdeal Rsh).comap (algebraMap A Rsh) = basePoint.asIdeal
     rw [IsScalarTower.algebraMap_eq A ((Spec (.of A)).presheaf.stalk basePoint) Rsh,
       ← Ideal.comap_comap, maximalIdeal_comap]
     exact IsLocalization.AtPrime.under_maximalIdeal
@@ -680,7 +679,7 @@ private theorem weightedFiberSum_eq_of_affine_strictHenselization
     let : IsScalarTower A ((Spec (.of A)).presheaf.stalk basePoint) factor :=
       IsScalarTower.to₁₂₄ A ((Spec (.of A)).presheaf.stalk basePoint) Rsh factor
     let : IsScalarTower A B factor := .of_algebraMap_eq fun value => by
-      change algebraMap Rsh factor (algebraMap A Rsh value) =
+      show algebraMap Rsh factor (algebraMap A Rsh value) =
         factorProjection (Algebra.TensorProduct.includeRight (algebraMap A B value))
       rw [Algebra.TensorProduct.includeRight.commutes]
       exact (factorProjection.commutes (algebraMap A Rsh value)).symm
@@ -688,21 +687,21 @@ private theorem weightedFiberSum_eq_of_affine_strictHenselization
       ⟨(maximalIdeal factor).comap (algebraMap B factor), Ideal.comap_isPrime _ _⟩
     have hover : original point = basePoint := by
       apply PrimeSpectrum.ext
-      change ((maximalIdeal factor).comap (algebraMap B factor)).comap
+      show ((maximalIdeal factor).comap (algebraMap B factor)).comap
         (algebraMap A B) = basePoint.asIdeal
       rw [Ideal.comap_comap, ← IsScalarTower.algebraMap_eq,
         IsScalarTower.algebraMap_eq A Rsh factor, ← Ideal.comap_comap]
       have hmax : (maximalIdeal factor).comap (algebraMap Rsh factor) =
           maximalIdeal Rsh := eq_maximalIdeal
-        (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := Rsh) (maximalIdeal factor))
+        (Ideal.isMaximal_comap_of_isIntegral_of_isMaximal (maximalIdeal factor))
       rw [hmax]
       exact congrArg PrimeSpectrum.asIdeal hclosed
-    change genericSeparableDegree original hY point = _
+    show genericSeparableDegree original hY point = _
     dsimp only [original] at hover
     cases hover
     exact genericSeparableDegree_eq_of_affine_factor A B hY point κ Rsh hRsh
       factor rfl (hindFactors element) prime hprime K
-  change (∑ element, (genericSeparableDegree original hY
+  show (∑ element, (genericSeparableDegree original hY
     (inclusion (PrimeSpectrum.comap _ (closedPoint (factors element)))) : ℤ)) = _
   simp_rw [hdegree]
   rw [← Nat.cast_sum]

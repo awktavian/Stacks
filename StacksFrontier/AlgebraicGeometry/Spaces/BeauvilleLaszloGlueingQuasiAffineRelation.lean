@@ -55,7 +55,7 @@ theorem canonical_comm {R R' : Type u} [CommRing R] [CommRing R'] (g : R →+* R
     (hX' : B.Contains (Spec (.of R'))) (hX : B.Contains (Spec (.of R))) :
     canGU g f B hU' hU ≫ canJU f B hU hX = canGX' g f B hU' hX' ≫ canJX' g B hX' hX := by
   apply ObjectProperty.hom_ext
-  change Spec.map (CommRingCat.ofHom (Localization.awayMap g f)) ≫
+  show Spec.map (CommRingCat.ofHom (Localization.awayMap g f)) ≫
       Spec.map (CommRingCat.ofHom (algebraMap R (Localization.Away f))) =
     Spec.map (CommRingCat.ofHom (algebraMap R' (Localization.Away (g f)))) ≫
       Spec.map (CommRingCat.ofHom g)
@@ -279,7 +279,7 @@ theorem chartLegs_of (q : (canonicalSpec g f B hU' hU hX' hX).functor.obj T ⟶ 
 /-- **Stacks 0F9U, steps 4–5: the relation.** The kernel pair of `q`, realized as the image of
 an affine glueable `W` with two morphisms to `T`. -/
 theorem exists_relation_data (hglue : _root_.BeauvilleLaszlo.IsGlueingPair g f)
-    (hTa : AlgebraicGeometry.Space.IsAffineSpace B (Spec (.of R)) hX T.obj)
+    (hTa : AlgebraicGeometry.Space.IsAffineSpace B (Spec (.of R)) hX T.1)
     (hTg : AlgebraicGeometry.Space.IsGlueableAlgebraicSpace g f B hX T)
     (q : (canonicalSpec g f B hU' hU hX' hX).functor.obj T ⟶ Z)
     (hqU : IsSeparatedAffineChart ((overU B _ _ _ hU' hU hX' _ _).map q))
@@ -287,7 +287,7 @@ theorem exists_relation_data (hglue : _root_.BeauvilleLaszlo.IsGlueingPair g f)
     (hqX : IsSeparatedAffineChart ((overX' B _ _ _ hU' hU hX' _ _).map q)) :
     ∃ (W : AlgebraicSpaces B (Spec (.of R)) hX) (p₀ p₁ : W ⟶ T)
       (eW : (canonicalSpec g f B hU' hU hX' hX).functor.obj W ≅ glueingDataPullback B q q),
-      AlgebraicGeometry.Space.IsAffineSpace B (Spec (.of R)) hX W.obj ∧
+      AlgebraicGeometry.Space.IsAffineSpace B (Spec (.of R)) hX W.1 ∧
       AlgebraicGeometry.Space.IsGlueableAlgebraicSpace g f B hX W ∧
       (canonicalSpec g f B hU' hU hX' hX).functor.map p₀ =
         eW.hom ≫ glueingDataPullbackFst B q q ∧
@@ -317,12 +317,12 @@ theorem exists_relation_data (hglue : _root_.BeauvilleLaszlo.IsGlueingPair g f)
 /-- **Stacks 0F9U, step 6: the projections of the relation are flat and locally of finite
 presentation** (Stacks 0F9R). -/
 theorem relation_flat (hglue : _root_.BeauvilleLaszlo.IsGlueingPair g f)
-    (hTa : AlgebraicGeometry.Space.IsAffineSpace B (Spec (.of R)) hX T.obj)
+    (hTa : AlgebraicGeometry.Space.IsAffineSpace B (Spec (.of R)) hX T.1)
     (hTg : AlgebraicGeometry.Space.IsGlueableAlgebraicSpace g f B hX T)
     (q : (canonicalSpec g f B hU' hU hX' hX).functor.obj T ⟶ Z)
     (hc : ChartLegs g f B hU' hU hX' hX q)
     {W : AlgebraicSpaces B (Spec (.of R)) hX} (p₀ p₁ : W ⟶ T)
-    (hWa : AlgebraicGeometry.Space.IsAffineSpace B (Spec (.of R)) hX W.obj)
+    (hWa : AlgebraicGeometry.Space.IsAffineSpace B (Spec (.of R)) hX W.1)
     (hk : RelationLegs g f B hU' hU hX' hX q p₀ p₁) :
     (AlgebraicGeometry.Space.IsFlat B (Spec (.of R)) hX p₀.hom ∧
       AlgebraicGeometry.Space.IsLocallyOfFinitePresentation B (Spec (.of R)) hX p₀.hom) ∧
@@ -338,11 +338,11 @@ theorem relation_flat (hglue : _root_.BeauvilleLaszlo.IsGlueingPair g f)
 
 /-- **Stacks 0F9U, step 7: the relation is a closed subspace of `T ⨯ T`** (Stacks 0F9R). -/
 theorem relation_isClosedImmersion (hglue : _root_.BeauvilleLaszlo.IsGlueingPair g f)
-    (hTa : AlgebraicGeometry.Space.IsAffineSpace B (Spec (.of R)) hX T.obj)
+    (hTa : AlgebraicGeometry.Space.IsAffineSpace B (Spec (.of R)) hX T.1)
     (q : (canonicalSpec g f B hU' hU hX' hX).functor.obj T ⟶ Z)
     (hc : ChartLegs g f B hU' hU hX' hX q)
     {W : AlgebraicSpaces B (Spec (.of R)) hX} (p₀ p₁ : W ⟶ T)
-    (hWa : AlgebraicGeometry.Space.IsAffineSpace B (Spec (.of R)) hX W.obj)
+    (hWa : AlgebraicGeometry.Space.IsAffineSpace B (Spec (.of R)) hX W.1)
     (hk : RelationLegs g f B hU' hU hX' hX q p₀ p₁) :
     AlgebraicGeometry.Space.IsClosedImmersion B (Spec (.of R)) hX (prod.lift p₀.hom p₁.hom) :=
   isClosedImmersion_of_isClosedImmersion_glueingComponents g f hglue B hU' hU hX' hX
@@ -359,12 +359,12 @@ theorem relation_isClosedImmersion (hglue : _root_.BeauvilleLaszlo.IsGlueingPair
 /-- **Stacks 0F9U, step 8: the relation is an equivalence relation**, reflected along the
 affine equivalence of Stacks 0F9Q from the kernel pair of `q`. -/
 theorem relation_isEquivalenceRelation (hglue : _root_.BeauvilleLaszlo.IsGlueingPair g f)
-    (hTa : AlgebraicGeometry.Space.IsAffineSpace B (Spec (.of R)) hX T.obj)
+    (hTa : AlgebraicGeometry.Space.IsAffineSpace B (Spec (.of R)) hX T.1)
     (hTg : AlgebraicGeometry.Space.IsGlueableAlgebraicSpace g f B hX T)
     (q : (canonicalSpec g f B hU' hU hX' hX).functor.obj T ⟶ Z)
     {W : AlgebraicSpaces B (Spec (.of R)) hX} (p₀ p₁ : W ⟶ T)
     (eW : (canonicalSpec g f B hU' hU hX' hX).functor.obj W ≅ glueingDataPullback B q q)
-    (hWa : AlgebraicGeometry.Space.IsAffineSpace B (Spec (.of R)) hX W.obj)
+    (hWa : AlgebraicGeometry.Space.IsAffineSpace B (Spec (.of R)) hX W.1)
     (hWg : AlgebraicGeometry.Space.IsGlueableAlgebraicSpace g f B hX W)
     (hp₀ : (canonicalSpec g f B hU' hU hX' hX).functor.map p₀ =
       eW.hom ≫ glueingDataPullbackFst B q q)
@@ -385,7 +385,7 @@ theorem relation_isEquivalenceRelation (hglue : _root_.BeauvilleLaszlo.IsGlueing
   let p₁C : W₀ ⟶ T₀ := ObjectProperty.homMk p₁
   have h : ∀ (p : W ⟶ T) (c), G.functor.map p = eW.hom ≫ c →
       eW.symm.hom ≫ F.map (ObjectProperty.homMk p : W₀ ⟶ T₀) = c := fun p c hp => by
-    change eW.inv ≫ G.functor.map p = _
+    show eW.inv ≫ G.functor.map p = _
     rw [hp, Iso.inv_hom_id_assoc]
   have e' : EquivalenceRelation (eW.symm.hom ≫ F.map p₀C) (eW.symm.hom ≫ F.map p₁C) := by
     rw [h p₀ _ hp₀, h p₁ _ hp₁]

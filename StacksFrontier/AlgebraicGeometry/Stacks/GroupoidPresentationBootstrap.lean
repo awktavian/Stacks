@@ -104,7 +104,7 @@ theorem isAlgebraicStack_of_smoothSurjectiveAlgebraicCover
       (Bicategory.InducedBicategory.mkHom
         (X := schemeFibredCategory B S hS U) (Y := 𝒲) a ≫ q).hom :=
     isRepresentableByAlgebraicSpaces_comp_basedFunctor B S hS a q.hom ha hq
-  refine ⟨𝒴.property, ⟨hstack, hstack.isStackInGroupoids 𝒴.property⟩, hdiagonal, U,
+  refine ⟨𝒴.2, ⟨hstack, hstack.isStackInGroupoids 𝒴.2⟩, hdiagonal, U,
     BasedFunctor.comp a q.hom, hcomp, ?_⟩
   exact hasRelativeProperty_comp.{u, u, u + 1, u} B S hS
     (Space.surjectiveMorphismProperty B S hS ⊓ Space.smoothMorphismProperty B S hS)
@@ -133,16 +133,16 @@ theorem isAlgebraicStack_of_flatPresentation
     (_h𝒳 : IsRepresentableByAlgebraicSpace B S hS 𝒳)
     (_hF : IsRepresentableByAlgebraicSpaces B S hS F.hom)
     (_hFprops : ∀ (V : BigFppfOver B S hS)
-      (y : BigFppfOver B V.left.obj V.left.property ⥤ 𝒴.val.obj)
+      (y : BigFppfOver B V.left.1 V.left.2 ⥤ 𝒴.val.obj)
       (_hy : y ⋙ 𝒴.val.p = Over.map V.hom)
-      (G : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
-      (hG : IsAlgebraicSpace B V.left.obj V.left.property G),
+      (G : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
+      (hG : IsAlgebraicSpace B V.left.1 V.left.2 G),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map V.hom) 𝒳.val.p 𝒴.val.p y
           (CatFiberedInGroupoids.homFunctor F))
         (presheafOfCategories (G ⋙ typeToCat)).p) →
       (let g := (algebraicSpaceMap B S hS V
-        ((spacesOverSmallerBaseFunctor B V.left.obj S V.left.property hS V.hom).obj ⟨G, hG⟩)).hom
+        ((spacesOverSmallerBaseFunctor B V.left.1 S V.left.2 hS V.hom).obj ⟨G, hG⟩)).hom
        Space.IsSurjective B S hS g ∧ Space.IsFlat B S hS g ∧
          Space.IsLocallyOfFinitePresentation B S hS g))
     (hdiagonal : IsRepresentableByAlgebraicSpaces B S hS (diagonalBasedFunctor B S hS 𝒴))

@@ -128,10 +128,6 @@ pullback are explicit arguments of that lemma and not instance arguments.
 * [Stacks Project, Tag 08DF](https://stacks.math.columbia.edu/tag/08DF)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace StrictlyPerfect
@@ -173,7 +169,7 @@ theorem restrictNestedIsoRestrict_hom_comp_ofRestrict (hUW : U ≤ W) :
       (nestedOpenInclusion W (nestedOpenOfLE U W))).obj ⊤ = U :=
     (opensFunctor_nestedOpenInclusion_obj_top W (nestedOpenOfLE U W)).trans
       (image_nestedOpenOfLE U W hUW)
-  change ((nestedOpenToAmbientIso W (nestedOpenOfLE U W)).hom ≫
+  show ((nestedOpenToAmbientIso W (nestedOpenOfLE U W)).hom ≫
       eqToHom (congrArg (fun O : Opens X => X.restrict O.isOpenEmbedding) hO)) ≫
         X.ofRestrict U.isOpenEmbedding = _
   rw [Category.assoc, eqToHom_restrict_comp_ofRestrict hO]
@@ -227,7 +223,7 @@ theorem exists_isPerfect_supported_restrictNested (hUW : U ≤ W) (T : Set X) (h
   have hT'Z : (Subtype.val ⁻¹' T : Set (X.restrict W.isOpenEmbedding).carrier) ⊆
       ((nestedOpenOfLE U W : Opens (X.restrict W.isOpenEmbedding)) :
         Set (X.restrict W.isOpenEmbedding).carrier) :=
-    fun y hy => hTWU ⟨hy, y.property⟩
+    fun y hy => hTWU ⟨hy, y.2⟩
   have hF' : Stacks.Cohomology.PerfectComplexes.IsPerfect
       (X := (X.restrict W.isOpenEmbedding).restrict (nestedOpenOfLE U W).isOpenEmbedding)
       ((derivedPullback (restrictNestedIsoRestrict U W hUW).hom).obj F) :=
@@ -245,7 +241,7 @@ theorem exists_isPerfect_supported_restrictNested (hUW : U ≤ W) (T : Set X) (h
         Subtype.val ⁻¹' (Subtype.val ⁻¹' T :
           Set (X.restrict W.isOpenEmbedding).carrier) := by
       ext z
-      change Subtype.val ((restrictNestedIsoRestrict U W hUW).hom.hom.base z) ∈ T ↔
+      show Subtype.val ((restrictNestedIsoRestrict U W hUW).hom.hom.base z) ∈ T ↔
         Subtype.val (Subtype.val z) ∈ T
       rw [restrictNestedIsoRestrict_base_val]
     exact hset ▸ h
@@ -262,8 +258,7 @@ theorem exists_isPerfect_supported_restrictNested (hUW : U ≤ W) (T : Set X) (h
       ((derivedPullback (restrictNestedIsoRestrict U W hUW).hom).obj F), ?_, ?_, ?_⟩
   · exact isPerfect_derivedPushforward_of_closedSupport (X.restrict W.isOpenEmbedding)
       (nestedOpenOfLE U W) _ (isClosed_image_nestedPreimage U W T hT hTWU) _
-      (derivedPushforwardUnit ((X.restrict W.isOpenEmbedding).ofRestrict
-        (nestedOpenOfLE U W).isOpenEmbedding)) _ hF' hF'T
+      (derivedPushforwardUnit _) _ hF' hF'T
   · refine @cohomologySupportedOn_derivedPushforward_of_supported
       _ (structureSheafRing (X.restrict W.isOpenEmbedding)) (nestedOpenOfLE U W) _ hT' hT'Z _ _
       (derivedPushforward ((X.restrict W.isOpenEmbedding).ofRestrict

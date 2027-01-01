@@ -5,7 +5,6 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.EtaleDescent
 public import StacksFrontier.AlgebraicGeometry.Spaces.IntegralFinite
 public import StacksFrontier.AlgebraicGeometry.Spaces.LimitClosedImmersion
 public import StacksFrontier.AlgebraicGeometry.Spaces.SurjectiveOnPoints
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Local criteria for an affine morphism of algebraic spaces

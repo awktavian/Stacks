@@ -221,10 +221,10 @@ theorem topologicalKrullDim_le_two_of_isModel (hX : IsModel c p e) :
   have : IsIntegral X := isIntegral_of_isModel c p e hX
   have : LocallyOfFiniteType p := hX.2.1
   have hR : topologicalKrullDim (Spec (.of R)) = 1 := by
-    change topologicalKrullDim (PrimeSpectrum R) = 1
+    show topologicalKrullDim (PrimeSpectrum R) = 1
     rw [PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim,
       IsDiscreteValuationRing.ringKrullDim_eq_one]
-  have hsup : (⨆ ξ : genericPoints X, residueFieldTranscendenceDegree p ξ.val) ≤ 1 := by
+  have hsup : (⨆ ξ : genericPoints X, residueFieldTranscendenceDegree p ξ.1) ≤ 1 := by
     refine iSup_le fun ξ => ?_
     obtain ⟨ξ, hξ⟩ := ξ
     rw [genericPoints_eq_singleton, Set.mem_singleton_iff] at hξ
@@ -232,11 +232,12 @@ theorem topologicalKrullDim_le_two_of_isModel (hX : IsModel c p e) :
     exact (residueFieldTranscendenceDegree_genericPoint_eq_one c p e).2.le
   calc topologicalKrullDim X
       ≤ topologicalKrullDim (Spec (.of R)) +
-        ((⨆ ξ : genericPoints X, residueFieldTranscendenceDegree p ξ.val : ℕ∞) : WithBot ℕ∞) :=
+        ((⨆ ξ : genericPoints X, residueFieldTranscendenceDegree p ξ.1 : ℕ∞) : WithBot ℕ∞) :=
         topologicalKrullDim_le_add_iSup_residueFieldTrdeg p
     _ ≤ 1 + ((1 : ℕ∞) : WithBot ℕ∞) := by
         rw [hR]
         gcongr
+        exact_mod_cast hsup
     _ = 2 := rfl
 
 /-- **The local rings of the total space of a model of a curve have dimension at most two.** -/
@@ -303,12 +304,12 @@ theorem topologicalKrullDim_eq_two_of_isModel (hX : IsModel c p e)
     constructor
     · rintro ⟨t, rfl⟩
       have := t.isPrime
-      change Ideal.comap (algebraMap R K) t.asIdeal = ⊥
+      show Ideal.comap (algebraMap R K) t.asIdeal = ⊥
       rw [Ideal.eq_bot_of_prime t.asIdeal]
       exact Ideal.comap_bot_of_injective _ (IsFractionRing.injective R K)
     · intro hs
       refine ⟨⟨⊥, Ideal.isPrime_bot⟩, PrimeSpectrum.ext ?_⟩
-      change Ideal.comap (algebraMap R K) ⊥ = s.asIdeal
+      show Ideal.comap (algebraMap R K) ⊥ = s.asIdeal
       rw [hs]
       exact Ideal.comap_bot_of_injective _ (IsFractionRing.injective R K)
   have hη0 : ringKrullDim (X.presheaf.stalk (genericPoint X)) = 0 :=
@@ -391,7 +392,7 @@ theorem exists_isResolution_of_isModel {C X : Scheme.{u}} (c : C ⟶ Spec (.of K
     have : IsOpenImmersion i₀ := genericFiberSpec_isOpenImmersion
     have hrange : j.opensRange = ⊤ := by
       refine top_unique fun x _ => ?_
-      change x ∈ Set.range j
+      show x ∈ Set.range j
       rw [Scheme.Pullback.range_fst]
       exact hk x
     have : IsIso j := isIso_of_isOpenImmersion_of_opensRange_eq_top j hrange

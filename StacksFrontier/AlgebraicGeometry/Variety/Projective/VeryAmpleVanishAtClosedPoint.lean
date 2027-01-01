@@ -64,8 +64,7 @@ Then some global section of `L` vanishes at `x` and at none of the `xs j`.
 
 This is `exists_globalSection_vanishing_at_rationalPoint` with its two hypotheses on the base
 field discharged: `x` is a rational point by `AlgebraicGeometry.isRationalPoint_of_isClosed`
-(`StacksFrontier/AlgebraicGeometry/Intersection/Projections/OffDiagonalIncidenceVariety.lean`),
-and an algebraically
+(`StacksFrontier/AlgebraicGeometry/Intersection/Projections/OffDiagonalIncidenceVariety.lean`), and an algebraically
 closed field is infinite.
 
 [Stacks, Tag 0B58] (not registered here: this is not the whole statement of the tag): the case of
@@ -101,10 +100,10 @@ theorem exists_globalSection_vanishing_at_isClosed_nonvanishing_genericPoint
         y ∈ nonvanishingLocus L s := by
   have : Finite (irreducibleComponents (X : Type u)) :=
     NoetherianSpace.finite_irreducibleComponents.to_subtype
-  let gp : (irreducibleComponents (X : Type u)) → X := fun Z => Z.property.1.genericPoint
+  let gp : (irreducibleComponents (X : Type u)) → X := fun Z => Z.2.1.genericPoint
   obtain ⟨s, hsx, hsgen⟩ := exists_globalSection_vanishing_at_isClosed f L hL x hx
     (ι := {Z : (irreducibleComponents (X : Type u)) // gp Z ≠ x})
-    (fun j => gp j.val) (fun j => j.property.symm)
+    (fun j => gp j.1) (fun j => j.2.symm)
   refine ⟨s, hsx, fun Z hZ y hy hyx => ?_⟩
   obtain rfl : gp ⟨Z, hZ⟩ = y :=
     (hZ.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents Z hZ)).eq hy

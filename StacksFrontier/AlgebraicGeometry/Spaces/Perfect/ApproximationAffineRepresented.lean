@@ -47,17 +47,6 @@ whose pullback is `AlgebraicGeometry.Space.representedDerivedAssociatedModule`.
 * [Stacks Project, Tag 08HG](https://stacks.math.columbia.edu/tag/08HG)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.additive_representedAssociatedModule
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance]
-  AlgebraicGeometry.Space.preservesFiniteColimits_representedAssociatedModule
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAssociatedModule
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -67,6 +56,8 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (U : BigFppfOver B S hS)
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -205,15 +196,14 @@ theorem approximationHolds_of_isAffine_represented
           ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS (yoneda.obj U)
             (isAlgebraicSpace_yoneda B S hS U)) i).obj E.obj)) ⊆ Z)
     (V : Fin r → {G : Subfunctor (yoneda.obj U) // IsOpenSubspace B S hS G})
-    (hV : ∀ k, IsAffineSpace B S hS (V k).val.toFunctor)
-    (hcover : ⋃ k, Set.range (pointsMap B S hS (V k).val.toFunctor (V k).val.ι) = Zᶜ) :
+    (hV : ∀ k, IsAffineSpace B S hS (V k).1.toFunctor)
+    (hcover : ⋃ k, Set.range (pointsMap B S hS (V k).1.toFunctor (V k).1.ι) = Zᶜ) :
     ApproximationHolds B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U) Z E m := by
   obtain ⟨E₀, hqc₀, ⟨eE⟩⟩ := exists_representedDerivedAssociatedModule_iso B S hS U E.obj E.property
   refine approximationHolds_of_approximationHolds_scheme B S hS U Z E m E₀ eE
     (PerfectApproximation.approximationHolds_of_affineCover _ _
-      (fun k => opensOfOpenSubspace B S hS U (V k).val (V k).property)
-      (fun k => isAffineOpen_opensOfOpenSubspace B S hS U (V k).val (V k).property (hV k)) ?_
-          E₀ m hqc₀
+      (fun k => opensOfOpenSubspace B S hS U (V k).1 (V k).2)
+      (fun k => isAffineOpen_opensOfOpenSubspace B S hS U (V k).1 (V k).2 (hV k)) ?_ E₀ m hqc₀
       ?_ fun i hi x hx => isZero_stalk_homology_of_supportOfSheaf_subset B S hS U E E₀ eE hqc₀ Z i
         (hsupp i hi) x hx)
   · rw [TopologicalSpace.Opens.coe_iSup]

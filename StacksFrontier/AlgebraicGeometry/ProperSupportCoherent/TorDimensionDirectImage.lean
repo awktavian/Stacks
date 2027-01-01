@@ -212,7 +212,7 @@ def schemeDerivedPushforwardIsoOfSuppSubset {X S : Scheme.{u}} (f : X ⟶ S) (U 
         (hom (O.ι ≫ f))).isRightAdjoint
     (((schemeDerivedPushforward (O.ι ≫ f)).map_isZero
       (isZero_restrictFunctor_mapDerivedCategory_of_forall_notMem_supp O.ι E
-        fun i y hy => hO y.property (hE i hy)))).of_iso
+        fun i y hy => hO y.2 (hE i hy)))).of_iso
       ((restrictedDerivedPushforwardRestrictFunctorIso f O.ι).app E)
   let tri := canonicalPushforwardTriangle (hom f) (hom U.ι) (hom V.ι) (hom (U ⊓ V).ι)
     (range_hom_opensι_union U V hUV) (range_hom_opensι_inter U V) E
@@ -244,7 +244,7 @@ theorem isCompact_inter_preimage_of_isProperOver {X S : Scheme.{u}} (f : X ⟶ S
   have hp : IsProper ((Scheme.IdealSheafData.vanishingIdeal T).subschemeι ≫ f) := hT
   have hc := QuasiCompact.isCompact_preimage
     (f := (Scheme.IdealSheafData.vanishingIdeal T).subschemeι ≫ f) _ (V : S.Opens).isOpen
-    V.property.isCompact
+    V.2.isCompact
   have himg := hc.image (Scheme.IdealSheafData.vanishingIdeal T).subschemeι.continuous
   convert himg using 1
   rw [Scheme.Hom.comp_base, TopCat.coe_comp, Set.preimage_comp, Set.image_preimage_eq_inter_range,
@@ -264,7 +264,7 @@ theorem exists_isCompact_opens_superset {X : Scheme.{u}} {K : Set X} (hK : IsCom
       exact Set.mem_iUnion.2 ⟨V, hV⟩)
   refine ⟨⨆ V ∈ t, (V : X.Opens), ?_, ?_⟩
   · simp only [Opens.coe_iSup]
-    exact t.isCompact_biUnion fun V _ => V.property.isCompact
+    exact t.isCompact_biUnion fun V _ => V.2.isCompact
   · simpa only [Opens.coe_iSup] using ht
 
 /-- **The Tor-dimension half of [Stacks, Tag 08EV].** Let `S` be a locally Noetherian scheme,
@@ -285,7 +285,7 @@ theorem locallyHasFiniteTorDimension_derivedPushforward_of_isProperOver
   obtain ⟨a, b, hab⟩ := htor
   open Stacks.AlgebraicGeometry.PerfectProperDirectImage in
   refine locallyHasFiniteTorDimension_of_forall_affineOpen_restrictFunctor S _ fun V => ?_
-  have : IsAffine (V : S.Opens).toScheme := V.property
+  have : IsAffine (V : S.Opens).toScheme := V.2
   let XV : X.Opens := f ⁻¹ᵁ (V : S.Opens)
   let EV := (Scheme.Modules.restrictFunctor XV.ι).mapDerivedCategory.obj E
   let TV : Set XV.toScheme := XV.ι.base ⁻¹' (T : Set X)

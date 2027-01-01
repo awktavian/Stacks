@@ -313,7 +313,7 @@ theorem cokernel_map_pullbackDualMap_eq_zero_of_factorization (e : F ⟶ F)
     cokernel.map (pullbackDualMap f F) (pullbackDualMap f F)
         ((ringedSitePullback f).map (dualModuleSheafMap Y e))
         (dualModuleSheafMap X ((ringedSitePullback f).map e))
-        (pullbackDualMap_naturality f e).symm = 0 := by
+        (pullbackDualMap_naturality f e) = 0 := by
   subst hαβ
   rw [← cancel_epi (cokernel.π (pullbackDualMap f F)), cokernel.π_desc, comp_zero]
   exact map_comp_cokernel_π_pullbackDualMap_eq_zero f hG α β
@@ -347,7 +347,7 @@ theorem cokernel_map_pullbackDualMap_eq_zero (e : F ⟶ F)
     cokernel.map (pullbackDualMap f F) (pullbackDualMap f F)
         ((ringedSitePullback f).map (dualModuleSheafMap Y e))
         (dualModuleSheafMap X ((ringedSitePullback f).map e))
-        (pullbackDualMap_naturality f e).symm = 0 := by
+        (pullbackDualMap_naturality f e) = 0 := by
   obtain ⟨r, α, β, hαβ⟩ := he
   exact cokernel_map_pullbackDualMap_eq_zero_of_factorization f e
     (isIso_pullbackDualMap_finFree f r) α β hαβ
@@ -373,14 +373,14 @@ remark's reason, and for an `(A, n, c)`-module and `a ∈ I^c` it is
 theorem kernel_map_pullbackDualMap_smul_eq_zero
     (hs : ∃ (r : ℕ) (α : F ⟶ finFreeSheaf Y r) (β : finFreeSheaf Y r ⟶ F),
       α ≫ β = (Stacks.SheafOfModules.terminalSectionToEnd
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O) T hT s).asHom.app F) :
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O) T hT s).app F) :
     kernel.map (pullbackDualMap f F) (pullbackDualMap f F)
         ((ringedSitePullback f).map (dualModuleSheafMap Y
           ((Stacks.SheafOfModules.terminalSectionToEnd
-            ((Stacks.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O) T hT s).asHom.app F)))
+            ((Stacks.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O) T hT s).app F)))
         (dualModuleSheafMap X ((ringedSitePullback f).map
           ((Stacks.SheafOfModules.terminalSectionToEnd
-            ((Stacks.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O) T hT s).asHom.app F)))
+            ((Stacks.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O) T hT s).app F)))
         (pullbackDualMap_naturality f _) = 0 :=
   kernel_map_pullbackDualMap_eq_zero f _ hs
 
@@ -390,15 +390,15 @@ of modules annihilates the cokernel of `can`.**  The cokernel half of
 theorem cokernel_map_pullbackDualMap_smul_eq_zero
     (hs : ∃ (r : ℕ) (α : F ⟶ finFreeSheaf Y r) (β : finFreeSheaf Y r ⟶ F),
       α ≫ β = (Stacks.SheafOfModules.terminalSectionToEnd
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O) T hT s).asHom.app F) :
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O) T hT s).app F) :
     cokernel.map (pullbackDualMap f F) (pullbackDualMap f F)
         ((ringedSitePullback f).map (dualModuleSheafMap Y
           ((Stacks.SheafOfModules.terminalSectionToEnd
-            ((Stacks.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O) T hT s).asHom.app F)))
+            ((Stacks.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O) T hT s).app F)))
         (dualModuleSheafMap X ((ringedSitePullback f).map
           ((Stacks.SheafOfModules.terminalSectionToEnd
-            ((Stacks.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O) T hT s).asHom.app F)))
-        (pullbackDualMap_naturality f _).symm = 0 :=
+            ((Stacks.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O) T hT s).app F)))
+        (pullbackDualMap_naturality f _) = 0 :=
   cokernel_map_pullbackDualMap_eq_zero f _ hs
 
 end Scalar

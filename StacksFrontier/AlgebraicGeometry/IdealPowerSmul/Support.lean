@@ -69,37 +69,37 @@ abbrev closedIdeal (Z : Closeds X) : X.IdealSheafData :=
   Scheme.IdealSheafData.vanishingIdeal Z
 
 /-- Every prime of the ring of functions on an affine open gives a point of that open. -/
-theorem fromSpec_mem (U : X.affineOpens) (p : PrimeSpectrum Γ(X, U.val)) :
-    U.property.fromSpec p ∈ U.val :=
-  U.property.range_fromSpec.le (Set.mem_range_self p)
+theorem fromSpec_mem (U : X.affineOpens) (p : PrimeSpectrum Γ(X, U.1)) :
+    U.2.fromSpec p ∈ U.1 :=
+  U.2.range_fromSpec.le (Set.mem_range_self p)
 
 /-- The prime attached to the point attached to a prime is that prime. -/
-theorem primeIdealOf_fromSpec (U : X.affineOpens) (p : PrimeSpectrum Γ(X, U.val)) :
-    U.property.primeIdealOf ⟨U.property.fromSpec p, fromSpec_mem U p⟩ = p :=
-  have := U.property.isOpenImmersion_fromSpec
-  U.property.fromSpec.isOpenEmbedding.injective
-    (U.property.fromSpec_primeIdealOf ⟨U.property.fromSpec p, fromSpec_mem U p⟩)
+theorem primeIdealOf_fromSpec (U : X.affineOpens) (p : PrimeSpectrum Γ(X, U.1)) :
+    U.2.primeIdealOf ⟨U.2.fromSpec p, fromSpec_mem U p⟩ = p :=
+  have := U.2.isOpenImmersion_fromSpec
+  U.2.fromSpec.isOpenEmbedding.injective
+    (U.2.fromSpec_primeIdealOf ⟨U.2.fromSpec p, fromSpec_mem U p⟩)
 
 /-- **A point of an affine open lies in a closed set exactly when the vanishing ideal of that
 closed set is contained in the corresponding prime.** -/
 theorem mem_closed_iff_vanishingIdeal_le (Z : Closeds X) (U : X.affineOpens) (x : X)
-    (hx : x ∈ U.val) :
+    (hx : x ∈ U.1) :
     x ∈ (Z : Set X) ↔
-      (closedIdeal Z).ideal U ≤ (U.property.primeIdealOf ⟨x, hx⟩).asIdeal := by
-  have hpt : U.property.fromSpec (U.property.primeIdealOf ⟨x, hx⟩) = x :=
-    U.property.fromSpec_primeIdealOf ⟨x, hx⟩
+      (closedIdeal Z).ideal U ≤ (U.2.primeIdealOf ⟨x, hx⟩).asIdeal := by
+  have hpt : U.2.fromSpec (U.2.primeIdealOf ⟨x, hx⟩) = x :=
+    U.2.fromSpec_primeIdealOf ⟨x, hx⟩
   rw [show (closedIdeal Z).ideal U = PrimeSpectrum.vanishingIdeal
-    (U.property.fromSpec ⁻¹' (Z : Set X)) from rfl]
+    (U.2.fromSpec ⁻¹' (Z : Set X)) from rfl]
   refine ⟨fun hxZ f hf ↦ (PrimeSpectrum.mem_vanishingIdeal _ _).mp hf _
     (Set.mem_preimage.mpr (by rwa [hpt])), fun hle ↦ ?_⟩
-  have h1 : U.property.primeIdealOf ⟨x, hx⟩ ∈
+  have h1 : U.2.primeIdealOf ⟨x, hx⟩ ∈
       PrimeSpectrum.zeroLocus
-        ((PrimeSpectrum.vanishingIdeal (U.property.fromSpec ⁻¹' (Z : Set X)) : Ideal Γ(X, U.val)) :
-          Set Γ(X, U.val)) :=
+        ((PrimeSpectrum.vanishingIdeal (U.2.fromSpec ⁻¹' (Z : Set X)) : Ideal Γ(X, U.1)) :
+          Set Γ(X, U.1)) :=
     (PrimeSpectrum.mem_zeroLocus _ _).mpr (SetLike.coe_subset_coe.mpr hle)
   rw [PrimeSpectrum.zeroLocus_vanishingIdeal_eq_closure] at h1
   rw [← hpt]
-  exact (Z.isClosed.preimage U.property.fromSpec.continuous).closure_subset h1
+  exact (Z.isClosed.preimage U.2.fromSpec.continuous).closure_subset h1
 
 /-! ### A power of the product of the two ideals annihilates the sections -/
 
@@ -110,21 +110,20 @@ theorem exists_pow_mul_le_annihilator_of_isLocallyNoetherian [IsLocallyNoetheria
     (Z₁ Z₂ : Closeds X)
     (hsupp : SheafOfModules.supp F ⊆ (Z₁ : Set X) ∪ (Z₂ : Set X)) (U : X.affineOpens) :
     ∃ t : ℕ, ((closedIdeal Z₁).ideal U * (closedIdeal Z₂).ideal U) ^ t ≤
-      Module.annihilator Γ(X, U.val) Γ(F, U.val) := by
-  have hNoeth : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+      Module.annihilator Γ(X, U.1) Γ(F, U.1) := by
+  have hNoeth : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
   have hFqc : F.IsQuasicoherent := isQuasicoherent_of_isCoherent F
   have hFft : F.IsFiniteType := SheafOfModules.IsCoherent.isFiniteType
-  have hMfin : Module.Finite Γ(X, U.val) Γ(F, U.val) := finite_sections F U.property
+  have hMfin : Module.Finite Γ(X, U.1) Γ(F, U.1) := finite_sections F U.2
   have hrad : (closedIdeal Z₁).ideal U * (closedIdeal Z₂).ideal U ≤
-      (Module.annihilator Γ(X, U.val) Γ(F, U.val)).radical := by
+      (Module.annihilator Γ(X, U.1) Γ(F, U.1)).radical := by
     intro f hf
     rw [Ideal.radical_eq_sInf, Submodule.mem_sInf]
     rintro p ⟨hple, hpprime⟩
-    have hxU : U.property.fromSpec (⟨p, hpprime⟩ : PrimeSpectrum
-        Γ(X, U.val)) ∈ U.val := fromSpec_mem U _
-    have hkey : U.property.primeIdealOf ⟨_, hxU⟩ = (⟨p, hpprime⟩ : PrimeSpectrum Γ(X, U.val)) :=
+    have hxU : U.2.fromSpec (⟨p, hpprime⟩ : PrimeSpectrum Γ(X, U.1)) ∈ U.1 := fromSpec_mem U _
+    have hkey : U.2.primeIdealOf ⟨_, hxU⟩ = (⟨p, hpprime⟩ : PrimeSpectrum Γ(X, U.1)) :=
       primeIdealOf_fromSpec U _
-    have hxsupp : U.property.fromSpec (⟨p, hpprime⟩ : PrimeSpectrum Γ(X, U.val)) ∈
+    have hxsupp : U.2.fromSpec (⟨p, hpprime⟩ : PrimeSpectrum Γ(X, U.1)) ∈
         SheafOfModules.supp F :=
       (Scheme.Modules.mem_support_sections_iff_mem_supp F U _ hxU).mp
         (by rw [hkey]; exact Module.mem_support_iff_of_finite.mpr hple)
@@ -144,7 +143,7 @@ theorem exists_pow_mul_le_annihilator [IsNoetherian X] (F : X.Modules) [F.IsCohe
     (Z₁ Z₂ : Closeds X)
     (hsupp : SheafOfModules.supp F ⊆ (Z₁ : Set X) ∪ (Z₂ : Set X)) (U : X.affineOpens) :
     ∃ t : ℕ, ((closedIdeal Z₁).ideal U * (closedIdeal Z₂).ideal U) ^ t ≤
-      Module.annihilator Γ(X, U.val) Γ(F, U.val) :=
+      Module.annihilator Γ(X, U.1) Γ(F, U.1) :=
   exists_pow_mul_le_annihilator_of_isLocallyNoetherian F Z₁ Z₂ hsupp U
 
 /-- **One exponent for a finite family of affine opens.** -/
@@ -153,7 +152,7 @@ theorem exists_uniform_pow_mul_le_annihilator [IsNoetherian X] (F : X.Modules) [
     (hsupp : SheafOfModules.supp F ⊆ (Z₁ : Set X) ∪ (Z₂ : Set X))
     {ι : Type*} [Finite ι] (V : ι → X.affineOpens) :
     ∃ n : ℕ, ∀ i, ((closedIdeal Z₁).ideal (V i) * (closedIdeal Z₂).ideal (V i)) ^ n ≤
-      Module.annihilator Γ(X, (V i).val) Γ(F, (V i).val) := by
+      Module.annihilator Γ(X, (V i).1) Γ(F, (V i).1) := by
   classical
   let _ := Fintype.ofFinite ι
   choose t ht using fun i ↦ exists_pow_mul_le_annihilator F Z₁ Z₂ hsupp (V i)
@@ -165,16 +164,16 @@ theorem exists_uniform_pow_mul_le_annihilator [IsNoetherian X] (F : X.Modules) [
 /-- **A point of an affine open at which a scalar outside the corresponding prime annihilates
 every section of a quasi-coherent submodule is outside its support.** -/
 theorem notMem_supp_of_smul_eq_zero (F : X.Modules) (G : F.Submodule)
-    (hG : G.toSheafOfModules.IsQuasicoherent) (U : X.affineOpens) (x : X) (hx : x ∈ U.val)
-    (r : Γ(X, U.val)) (hr : r ∉ (U.property.primeIdealOf ⟨x, hx⟩).asIdeal)
-    (hzero : ∀ m ∈ (show Submodule Γ(X, U.val) Γ(F, U.val) from G.toSubmodule.obj (op U.val)),
+    (hG : G.toSheafOfModules.IsQuasicoherent) (U : X.affineOpens) (x : X) (hx : x ∈ U.1)
+    (r : Γ(X, U.1)) (hr : r ∉ (U.2.primeIdealOf ⟨x, hx⟩).asIdeal)
+    (hzero : ∀ m ∈ (show Submodule Γ(X, U.1) Γ(F, U.1) from G.toSubmodule.obj (op U.1)),
       r • m = 0) :
     x ∉ SheafOfModules.supp G.toSheafOfModules := by
   have := hG
   intro hmem
   obtain ⟨m, hm⟩ := Module.mem_support_iff'.mp
     ((Scheme.Modules.mem_support_sections_iff_mem_supp G.toSheafOfModules U x hx).mpr hmem)
-  exact hm r hr (Subtype.ext (hzero (show Γ(F, U.val) from m.val) m.property))
+  exact hm r hr (Subtype.ext (hzero (show Γ(F, U.1) from m.1) m.2))
 
 /-- **[Stacks, Tag 01Y9] in the form the splitting of [Stacks, Tag 01YD] uses it.** For a
 coherent module whose support is contained in `Z₁ ∪ Z₂`, some power of the ideal sheaf of `Z₂`
@@ -188,16 +187,16 @@ theorem exists_supp_idealPowSmul_subset [IsNoetherian X] (F : X.Modules) [F.IsQu
   let 𝒰 := X.affineCover.finiteSubcover
   let V : 𝒰.I₀ → X.affineOpens := fun i ↦
     ⟨(𝒰.f i).opensRange, isAffineOpen_opensRange (𝒰.f i)⟩
-  have hV : ⨆ i, (V i).val = ⊤ := 𝒰.iSup_opensRange
+  have hV : ⨆ i, (V i).1 = ⊤ := 𝒰.iSup_opensRange
   obtain ⟨n, hn⟩ := exists_uniform_pow_mul_le_annihilator F Z₁ Z₂ hsupp V
   refine ⟨n, fun x hxsupp ↦ ?_⟩
   by_contra hxZ
-  obtain ⟨i, hxi⟩ := Opens.mem_iSup.mp (show x ∈ ⨆ i, (V i).val by rw [hV]; trivial)
-  obtain ⟨f, hf, hfp⟩ := IsConcreteLE.not_le_iff_exists.mp fun h ↦
+  obtain ⟨i, hxi⟩ := Opens.mem_iSup.mp (show x ∈ ⨆ i, (V i).1 by rw [hV]; trivial)
+  obtain ⟨f, hf, hfp⟩ := SetLike.not_le_iff_exists.mp fun h ↦
     hxZ ((mem_closed_iff_vanishingIdeal_le Z₁ (V i) x hxi).mpr h)
   refine notMem_supp_of_smul_eq_zero F (idealPowSmul (closedIdeal Z₂) n F)
     (isQuasicoherent_idealPowSmul _ n F) (V i) x hxi (f ^ n) ?_ ?_ hxsupp
-  · exact fun hmem ↦ hfp (((V i).property.primeIdealOf ⟨x, hxi⟩).isPrime.mem_of_pow_mem n hmem)
+  · exact fun hmem ↦ hfp (((V i).2.primeIdealOf ⟨x, hxi⟩).2.mem_of_pow_mem n hmem)
   · intro m hm
     rw [obj_idealPowSmul (closedIdeal Z₂) n F (V i)] at hm
     have hn' := hn i

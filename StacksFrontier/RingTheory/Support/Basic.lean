@@ -177,11 +177,23 @@ add_to_ega "IV 8.9.1" "closedness of Supp(F)" Module.isClosed_support
 -- `Module.support_subset_of_surjective` and `Module.support_of_exact` already carry the four
 -- clauses of `@[stacks 00L3]`.
 add_to_ega "0 1.7.2" Module.support_of_exact
-add_to_ega "0 1.7.2" "partial" Module.support_subset_of_injective
 
 -- Mathlib's `Module.support_eq_empty_iff` is the vanishing criterion of Stacks 0585.
 add_to_stacks 0585 Module.support_eq_empty_iff
 add_to_ega "0 1.7.1" "M = 0 ⇔ Supp M = ∅" Module.support_eq_empty_iff
+
+end
+
+@[expose] public section
+
+
+/-- The support of a submodule is contained in the support of the ambient module. -/
+@[stacks 00L3 "(2)", ega "0 1.7.2" "partial"]
+theorem support_submodule_subset
+    {R : Type*} {M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+    (N : Submodule R M) :
+    Module.support R N ⊆ Module.support R M :=
+  Module.support_subset_of_injective N.subtype Subtype.val_injective
 
 end
 

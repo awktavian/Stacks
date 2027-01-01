@@ -243,15 +243,15 @@ theorem chowSeriesScale_mul (a b : chowCohomologySeries C G sX) :
 constant term is multiplied by `2^0 = 1`, hence unchanged, and the Cauchy product is preserved,
 so this is a homomorphism of the commutative group of unital series. -/
 def unitalSeriesScale : UnitalSeries R →* UnitalSeries R :=
-  MonoidHom.mk' (fun a : UnitalSeries R => ⟨chowSeriesScale a.val, by
-      change ((2 : ℕ) ^ 0) • a.val 0 = R.one 0
+  MonoidHom.mk' (fun a : UnitalSeries R => ⟨chowSeriesScale a.1, by
+      change ((2 : ℕ) ^ 0) • a.1 0 = R.one 0
       rw [pow_zero, one_smul]
-      exact a.property⟩)
-    fun a b => Subtype.ext (R.chowSeriesScale_mul a.val b.val)
+      exact a.2⟩)
+    fun a b => Subtype.ext (R.chowSeriesScale_mul a.1 b.1)
 
 /-- The underlying series of `R.unitalSeriesScale a` is `chowSeriesScale a.1`. -/
 @[simp] theorem unitalSeriesScale_val (a : UnitalSeries R) :
-    (R.unitalSeriesScale a).val = chowSeriesScale a.val := rfl
+    (R.unitalSeriesScale a).1 = chowSeriesScale a.1 := rfl
 
 /-- The scaling map read on `Additive` of the group of unital series. -/
 theorem toAdditive_unitalSeriesScale_ofMul (a : UnitalSeries R) :
@@ -267,11 +267,11 @@ variable {R : ChowCohomologySeriesRing C G sX}
 /-- The constant term of the Chern class of any class in `K_0(Vect(X))` is `1`. -/
 theorem chernClassKGroup_apply_zero (D : TotalChernClassSeries C G sX R)
     (α : VectorBundleKZero X) : chernClassKGroup D α 0 = R.one 0 :=
-  (Additive.toMul (chernClassKGroupHom D α) : UnitalSeries R).property
+  (Additive.toMul (chernClassKGroupHom D α) : UnitalSeries R).2
 
 /-- The Chern class map is the underlying series of the Chern class homomorphism. -/
 theorem chernClassKGroup_eq_val (D : TotalChernClassSeries C G sX R) (α : VectorBundleKZero X) :
-    chernClassKGroup D α = (Additive.toMul (chernClassKGroupHom D α) : UnitalSeries R).val := rfl
+    chernClassKGroup D α = (Additive.toMul (chernClassKGroupHom D α) : UnitalSeries R).1 := rfl
 
 /-- The Chern class homomorphisms of `a` and `b` are related by the scaling map exactly when
 the Chern class series are. -/
@@ -398,26 +398,26 @@ theorem chernClassKGroup_pullback {P : Scheme.{u}} {sP : P ⟶ C.S} [LocallyOfFi
     (β : VectorBundleKZero X) (i : ℕ) :
     pb i (chernClassKGroup D β i) = chernClassKGroup DP (pK β) i := by
   let pbHom : UnitalSeries R →* UnitalSeries RP :=
-    MonoidHom.mk' (fun a : UnitalSeries R => ⟨fun n => pb n (a.val n), by
-        change pb 0 (a.val 0) = RP.one 0
-        rw [a.property]
+    MonoidHom.mk' (fun a : UnitalSeries R => ⟨fun n => pb n (a.1 n), by
+        show pb 0 (a.1 0) = RP.one 0
+        rw [a.2]
         exact pbOne 0⟩)
       (fun a b => Subtype.ext (by
         funext n
-        change pb n (chowSeriesMul R.gradedMul a.val b.val n) =
-          chowSeriesMul RP.gradedMul (fun k => pb k (a.val k)) (fun k => pb k (b.val k)) n
+        show pb n (chowSeriesMul R.gradedMul a.1 b.1 n) =
+          chowSeriesMul RP.gradedMul (fun k => pb k (a.1 k)) (fun k => pb k (b.1 k)) n
         rw [chowSeriesMul, chowSeriesMul, map_sum]
         refine Finset.sum_congr rfl ?_
         rintro ⟨k, l⟩ hmem
         rw [Finset.mem_antidiagonal] at hmem
-        rw [chowSeriesTerm_of_add R.gradedMul a.val b.val hmem,
-          chowSeriesTerm_of_add RP.gradedMul (fun k => pb k (a.val k)) (fun k => pb k (b.val k))
+        rw [chowSeriesTerm_of_add R.gradedMul a.1 b.1 hmem,
+          chowSeriesTerm_of_add RP.gradedMul (fun k => pb k (a.1 k)) (fun k => pb k (b.1 k))
             hmem, pbGradedMul]))
   have key : (MonoidHom.toAdditive pbHom).comp (chernClassKGroupHom D) =
       (chernClassKGroupHom DP).comp
         (pK : VectorBundleKZero X →+ VectorBundleKZero P) := by
     refine AlgebraicGeometry.VectorBundleKZero.addHom_ext fun E' hE' => ?_
-    change MonoidHom.toAdditive pbHom (chernClassKGroupHom D (classOf X E')) =
+    show MonoidHom.toAdditive pbHom (chernClassKGroupHom D (classOf X E')) =
       chernClassKGroupHom DP (pK (classOf X E'))
     rw [chernClassKGroupHom_classOf, pKClassOf E' hE', chernClassKGroupHom_classOf]
     refine congrArg Additive.ofMul (Subtype.ext ?_)

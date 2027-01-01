@@ -44,18 +44,18 @@ namespace AlgebraicGeometry
 
 attribute [local instance] compactSpace_etaleFundamentalGroup
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k))
   [IsCurve k f] [Smooth f] [GeometricallyConnected f] (kbar : Type u) [Field kbar]
   [Algebra k kbar] [IsAlgClosed kbar] [Algebra.IsAlgebraic k kbar] [IsAlgClosure k kbar]
   (Λ : Type) [Ring Λ] [Fintype Λ]
   (y : GeometricPoint (fieldBaseChange (Over.mk f) kbar)) (j : CompactificationOf (Over.mk f))
 
-omit [IsAlgClosure k kbar] [Fintype Λ] in
+omit [IsAlgClosure k kbar] in
 /-- **`H⁰_c(X_k̄, ℱ_ρ) = 0` when `X_k̄` is not proper** (Tag 03VL). -/
-theorem subsingleton_compactSupportRepresentationHomology_two_of_not_isProper [Finite Λ]
+theorem subsingleton_compactSupportRepresentationHomology_two_of_not_isProper
     (hnp : ¬ IsProper (pullback.snd (Over.mk f).hom (specAlgebraMap k kbar)))
     (M : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
       (y.map (fieldBaseChangeObjProj B X f kbar
         (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) :
     letI := connectedSpace_of_isCurve B X f
@@ -64,7 +64,7 @@ theorem subsingleton_compactSupportRepresentationHomology_two_of_not_isProper [F
   let := connectedSpace_fieldBaseChange f kbar
   have := isIntegral_fieldBaseChange f kbar
   let : ConnectedSpace (fieldBaseChangeObj B X f kbar
-      (contains_fieldBaseChange_of_isCurve B X f kbar)).obj :=
+      (contains_fieldBaseChange_of_isCurve B X f kbar)).1 :=
     connectedSpace_fieldBaseChange f kbar
   have hK := contains_fieldBaseChange_of_isCurve B X f kbar
   let N := (finiteTypeContinuousModuleRes Λ (etaleFundamentalGroupMap
@@ -93,8 +93,7 @@ theorem subsingleton_compactSupportRepresentationHomology_two_of_not_isProper [F
 
 section Proper
 
-variable [CompactSpace X.obj] [QuasiSeparatedSpace X.obj] (hn : IsUnit
-    ((Fintype.card Λ : ℕ) : kbar))
+variable [CompactSpace X.1] [QuasiSeparatedSpace X.1] (hn : IsUnit ((Fintype.card Λ : ℕ) : kbar))
   {ζ : kbar} (hζ : IsPrimitiveRoot ζ (Fintype.card Λ))
   (hcomp : letI := connectedSpace_of_isCurve B X f
     letI := connectedSpace_fieldBaseChange f kbar
@@ -103,16 +102,12 @@ variable [CompactSpace X.obj] [QuasiSeparatedSpace X.obj] (hn : IsUnit
     letI := connectedSpace_fieldBaseChange f kbar
     IsIso (geometricComparison B X Λᵐᵒᵖ f kbar (contains_fieldBaseChange_of_isCurve B X f kbar) y))
 
-omit [Fintype Λ] in
-include j in
+include hcomp j in
 /-- **`#H⁰_c(X_k̄, ℱ_M) = #M^{π₁(X_k̄)}`, finite**, for `X_k̄` proper. -/
-theorem finite_and_natCard_compactSupportRepresentationHomology_two_of_isProper [Finite Λ]
-    (hcomp : letI := connectedSpace_of_isCurve B X f
-      letI := connectedSpace_fieldBaseChange f kbar
-      IsIso (geometricComparison B X Λ f kbar (contains_fieldBaseChange_of_isCurve B X f kbar) y))
+theorem finite_and_natCard_compactSupportRepresentationHomology_two_of_isProper
     (hp : IsProper (pullback.snd (Over.mk f).hom (specAlgebraMap k kbar)))
     (M : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
       (y.map (fieldBaseChangeObjProj B X f kbar
         (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) :
     letI := connectedSpace_of_isCurve B X f
@@ -155,7 +150,7 @@ include hn hζ hcompOp j in
 theorem natCard_geometricGroupHomology_two_of_isProper
     (hp : IsProper (pullback.snd (Over.mk f).hom (specAlgebraMap k kbar)))
     (M : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
       (y.map (fieldBaseChangeObjProj B X f kbar
         (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) :
     letI := connectedSpace_of_isCurve B X f
@@ -193,13 +188,13 @@ theorem natCard_geometricGroupHomology_two_of_isProper
       (compactSupportRepresentationHomologyZeroCoinvariantsIsoApp B X f kbar Λᵐᵒᵖ y j hnOp hζOp
         DM).toLinearEquiv.toEquiv
 
-omit [Smooth f] [IsAlgClosed kbar] [IsAlgClosure k kbar] [CompactSpace X.obj]
-  [QuasiSeparatedSpace X.obj] [Fintype Λ] in
+omit [Smooth f] [IsAlgClosed kbar] [IsAlgClosure k kbar] [CompactSpace X.1]
+  [QuasiSeparatedSpace X.1] in
 /-- **`#M^{π₁(X_k̄)} = #(M^∨)_{π₁(X_k̄)}`**: invariant characters of `M^∨` are characters of its
 coinvariants, and `M ≅ (M^∨)^∨`. -/
-theorem natCard_invariants_eq_natCard_coinvariants_dual [Finite Λ]
+theorem natCard_invariants_eq_natCard_coinvariants_dual
     (M : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
       (y.map (fieldBaseChangeObjProj B X f kbar
         (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) :
     letI := connectedSpace_of_isCurve B X f
@@ -225,7 +220,7 @@ theorem natCard_invariants_eq_natCard_coinvariants_dual [Finite Λ]
   have h1 : Nat.card ((continuousModuleRingInvariants.{0, u + 1, u + 1} Λ _).obj
       ((finiteTypeContinuousModuleToRes Λ φ).obj M)) = Nat.card {v // ∀ g, σ g v = v} :=
     Nat.card_congr (Equiv.subtypeEquivRight fun _ ↦ Iff.rfl)
-  change _ = Nat.card (Stacks.Trace.coinvariants (finiteTypeContinuousModuleRepresentation Λᵐᵒᵖ _
+  show _ = Nat.card (Stacks.Trace.coinvariants (finiteTypeContinuousModuleRepresentation Λᵐᵒᵖ _
       ((finiteTypeContinuousModuleRes Λᵐᵒᵖ φ).obj
         ((finiteTypeContinuousModuleDual Λ _).obj (Opposite.op M)))))
   rw [hrep, h1]
@@ -237,7 +232,7 @@ include hn hζ hcomp hcompOp j in
 /-- **`T₂ = H⁰_c(X_k̄, -)` is coeffaceable.** -/
 theorem coeffacement_compactSupportRepresentationHomology_one
     (M : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
       (y.map (fieldBaseChangeObjProj B X f kbar
         (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) :
     letI := connectedSpace_of_isCurve B X f

@@ -41,7 +41,7 @@ left exact).
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedSite RingedToposHom)
+open AlgebraicGeometry (RingedTopos RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor inverseImageCommRingFunctor
   commRingImageAdjunction)
 open Stacks.Sheaves.ToposPullback (pullbackCommRingSheafFunctorId)
@@ -93,8 +93,8 @@ end SectionwiseIso
 
 section RelativeBase
 
-variable {X' : RingedSite.{u', v', w}}
-  {S : RingedSite.{uS, vS, w}} {S' : RingedSite.{uS', vS', w}}
+variable {X' : RingedTopos.{v', u', w}}
+  {S : RingedTopos.{vS, uS, w}} {S' : RingedTopos.{vS', uS', w}}
   [X'.J.HasSheafCompose (forget RingCat.{w})]
   [S.J.HasSheafCompose (forget RingCat.{w})] [S'.J.HasSheafCompose (forget RingCat.{w})]
   [X'.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -266,7 +266,7 @@ theorem relBaseThickening_fSharp_eq_zero_iff (U : X'.Cᵒᵖ)
     exact (Sheaf.commRingIso_hom_inv_app_apply ((pullbackCommRingSheafFunctorId X'.J).app
       (inverseImageReducedBaseRing t f')) U _).symm.trans (h.trans (map_zero _))
   · intro ha
-    change (((pullbackCommRingSheafFunctorId X'.J).inv.app
+    show (((pullbackCommRingSheafFunctorId X'.J).inv.app
       (inverseImageReducedBaseRing t f')).hom.app U).hom
         (((inverseImageBaseReduction t f').hom.app U).hom x) = 0
     rw [ha, map_zero]

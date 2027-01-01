@@ -131,7 +131,7 @@ theorem exists_coveringData (hP1 : HasAffineOpens P) {Z : Over S} (hZ : P Z)
   choose V hVaff hzV hVO hVover using fun z : Z.left =>
     exists_isAffineOverAffineOpen_nbhd Z z (O (cv z)) (hcv z)
   choose V₂ hV₂aff hzV₂ hV₂le hV₂over using fun (i j : Z.left) (k : ↥(V i ⊓ V j)) =>
-    exists_isAffineOverAffineOpen_nbhd Z k.val (V i ⊓ V j) k.property
+    exists_isAffineOverAffineOpen_nbhd Z k.1 (V i ⊓ V j) k.2
   choose A hA eA using fun z : Z.left => hP1 Z hZ ⟨V z, hVaff z⟩
   choose A₂ hA₂ eA₂ using fun (i j : Z.left) (k : ↥(V i ⊓ V j)) =>
     hP1 Z hZ ⟨V₂ i j k, hV₂aff i j k⟩
@@ -250,7 +250,7 @@ lemma exists_comp_openSubHom {Z : Over S} (hZ : P Z) {V : Z.left.Opens}
   refine ⟨ObjectProperty.homMk (X := B) (Y := A)
     (liftOverOpen (P.ι.map h) V hr ≫ e.hom), P.ι.map_injective ?_⟩
   rw [Functor.map_comp]
-  change (liftOverOpen (P.ι.map h) V hr ≫ e.hom) ≫ e.inv ≫ overOpenι Z V = P.ι.map h
+  show (liftOverOpen (P.ι.map h) V hr ≫ e.hom) ≫ e.inv ≫ overOpenι Z V = P.ι.map h
   rw [Category.assoc, Iso.hom_inv_id_assoc, liftOverOpen_comp_overOpenι]
 
 /-- **A section of `F` compatible with a section of the extension on a covering is compatible
@@ -645,7 +645,7 @@ theorem exists_unique_extension (hP1 : HasAffineOpens P)
     have hfac : α.app (op A.obj) (affineExtensionι P F A (𝟙 A.obj) y) = β'.app (op A) y := by
       have h := ConcreteCategory.congr_hom (Functor.descOfIsLeftKanExtension_fac_app
         (affineExtension P F) (affineExtensionUnit P F) F'' β' (op A)) y
-      change α.app (op A.obj) ((affineExtensionUnit P F).app (op A) y) = β'.app (op A) y
+      show α.app (op A.obj) ((affineExtensionUnit P F).app (op A) y) = β'.app (op A) y
       simpa [hα'] using h
     have h1 : affineExtensionι P F A f y
         = (affineExtension P F).map f.op (affineExtensionι P F A (𝟙 A.obj) y) := by

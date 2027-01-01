@@ -56,10 +56,8 @@ instance isEquivalence_sliceTransport : (sliceTransport X U W).IsEquivalence :=
   (Stacks.SheafOfModules.InternalHom.sliceModulesEquiv X U W).isEquivalence_inverse
 
 /-- The iterated-slice transport is additive. -/
-theorem additive_sliceTransport : (sliceTransport X U W).Additive where
+instance additive_sliceTransport : (sliceTransport X U W).Additive where
   map_add := rfl
-
-attribute [local instance] AlgebraicGeometry.RingedSite.additive_sliceTransport
 
 /-- The transport carries the structure sheaf to the structure sheaf, on the nose. -/
 theorem sliceTransport_obj_unit :
@@ -74,9 +72,9 @@ def globalSectionTransport
     (h : Presheaf.globalSections (((X.over U).over W).O.obj ⋙ forget CommRingCat.{u})) :
     Presheaf.globalSections ((X.over W.left).O.obj ⋙ forget CommRingCat.{u}) :=
   (Presheaf.globalSectionsEquivSections _).symm
-    { val := fun T => (Presheaf.globalSectionsEquivSections _ h).val
+    { val := fun T => (Presheaf.globalSectionsEquivSections _ h).1
         (op (W.iteratedSliceBackward.obj T.unop))
-      property := fun {_ _} f => (Presheaf.globalSectionsEquivSections _ h).property
+      property := fun {_ _} f => (Presheaf.globalSectionsEquivSections _ h).2
         (W.iteratedSliceBackward.map f.unop).op }
 
 /-- The value of the transported global section over `T` is the value of the original section
@@ -87,8 +85,8 @@ theorem globalSectionVal_globalSectionTransport
     (T : (Over W.left)ᵒᵖ) :
     globalSectionVal (globalSectionTransport X U W h) T =
       globalSectionVal h (op (W.iteratedSliceBackward.obj T.unop)) := by
-  change (Presheaf.globalSectionsEquivSections _
-    ((Presheaf.globalSectionsEquivSections _).symm _)).val T = _
+  show (Presheaf.globalSectionsEquivSections _
+    ((Presheaf.globalSectionsEquivSections _).symm _)).1 T = _
   rw [Equiv.apply_symm_apply]
 
 section Smul
@@ -104,7 +102,7 @@ theorem sliceTransport_map_awaySmul_app_apply (T : (Over W.left)ᵒᵖ)
     (x : (SheafOfModules.unit
       (Stacks.SheafOfModules.Tensor.ringSheaf (X.over W.left).O)).val.obj T) :
     (((sliceTransport X U W).map
-        ((awaySmul ((X.over U).over W) h).asHom.app
+        ((awaySmul ((X.over U).over W) h).app
           (SheafOfModules.unit
             (Stacks.SheafOfModules.Tensor.ringSheaf ((X.over U).over W).O)))).val.app T).hom x =
       globalSectionVal (globalSectionTransport X U W h) T • x := by
@@ -118,7 +116,7 @@ def awaySmulTransport :
     SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf (X.over W.left).O) ⟶
       SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf (X.over W.left).O) :=
   (sliceTransport X U W).map
-    ((awaySmul ((X.over U).over W) h).asHom.app
+    ((awaySmul ((X.over U).over W) h).app
       (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf ((X.over U).over W).O)))
 
 omit [HasWeakSheafify ((X.over U).over W).J CommRingCat.{u}]
@@ -134,22 +132,22 @@ theorem awaySmulTransport_app_apply (T : (Over W.left)ᵒᵖ)
 /-- The transported sequential diagram is the sequential diagram of the transported section. -/
 def awaySequenceTransportHom :
     awaySequence ((X.over U).over W)
-        ((awaySmul ((X.over U).over W) h).asHom.app
+        ((awaySmul ((X.over U).over W) h).app
           (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf ((X.over U).over W).O))) ⋙
         sliceTransport X U W ⟶
       awaySequence (X.over W.left) (awaySmulTransport X U W h) :=
   NatTrans.ofSequence (F := awaySequence ((X.over U).over W)
-        ((awaySmul ((X.over U).over W) h).asHom.app
+        ((awaySmul ((X.over U).over W) h).app
           (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf ((X.over U).over W).O))) ⋙
         sliceTransport X U W)
     (G := awaySequence (X.over W.left) (awaySmulTransport X U W h))
     (fun _ => 𝟙 _) (fun n => by
       have h₁ : (awaySequence ((X.over U).over W)
-            ((awaySmul ((X.over U).over W) h).asHom.app
+            ((awaySmul ((X.over U).over W) h).app
               (SheafOfModules.unit
                 (Stacks.SheafOfModules.Tensor.ringSheaf ((X.over U).over W).O)))).map
               (homOfLE (Nat.le_add_right n 1)) =
-          (awaySmul ((X.over U).over W) h).asHom.app
+          (awaySmul ((X.over U).over W) h).app
             (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf ((X.over U).over W).O)) :=
         awaySequence_map_succ ((X.over U).over W) _ n
       have h₂ : (awaySequence (X.over W.left) (awaySmulTransport X U W h)).map
@@ -159,29 +157,21 @@ def awaySequenceTransportHom :
       rw [h₁, h₂]
       exact (Category.comp_id _).trans (Category.id_comp _).symm)
 
-omit [HasWeakSheafify ((X.over U).over W).J CommRingCat.{u}]
-    [HasWeakSheafify (X.over W.left).J CommRingCat.{u}] in
 /-- Each component of `awaySequenceTransportHom` is an isomorphism. -/
-theorem isIso_awaySequenceTransportHom_app (n : ℕ) :
+instance isIso_awaySequenceTransportHom_app (n : ℕ) :
     IsIso ((awaySequenceTransportHom X U W h).app n) := by
   have happ : (awaySequenceTransportHom X U W h).app n = 𝟙 _ := rfl
   rw [happ]
   exact IsIso.id _
 
-attribute [local instance] AlgebraicGeometry.RingedSite.isIso_awaySequenceTransportHom_app
-
-omit [HasWeakSheafify ((X.over U).over W).J CommRingCat.{u}]
-    [HasWeakSheafify (X.over W.left).J CommRingCat.{u}] in
 /-- `awaySequenceTransportHom` is an isomorphism. -/
-theorem isIso_awaySequenceTransportHom : IsIso (awaySequenceTransportHom X U W h) :=
+instance isIso_awaySequenceTransportHom : IsIso (awaySequenceTransportHom X U W h) :=
   NatIso.isIso_of_isIso_app _
-
-attribute [local instance] AlgebraicGeometry.RingedSite.isIso_awaySequenceTransportHom
 
 /-- **The sequential diagram presenting `𝒪_f` transports to the one presenting `𝒪_{f'}`.** -/
 def awaySequenceTransportIso :
     awaySequence ((X.over U).over W)
-        ((awaySmul ((X.over U).over W) h).asHom.app
+        ((awaySmul ((X.over U).over W) h).app
           (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf ((X.over U).over W).O))) ⋙
         sliceTransport X U W ≅
       awaySequence (X.over W.left) (awaySmulTransport X U W h) :=
@@ -191,12 +181,12 @@ def awaySequenceTransportIso :
 def awayModuleTransportColimit :
     IsColimit ((sliceTransport X U W).mapCocone
       (awayModuleCocone ((X.over U).over W) h
-        ((awaySmul ((X.over U).over W) h).asHom.app
+        ((awaySmul ((X.over U).over W) h).app
           (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf ((X.over U).over W).O)))
         (fun V x => awaySmul_app_apply ((X.over U).over W) h _ V x))) :=
   isColimitOfPreserves _
     (isColimitAwayModuleCocone ((X.over U).over W) h
-      ((awaySmul ((X.over U).over W) h).asHom.app
+      ((awaySmul ((X.over U).over W) h).app
         (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf ((X.over U).over W).O)))
       (fun V x => awaySmul_app_apply ((X.over U).over W) h _ V x))
 
@@ -224,11 +214,11 @@ theorem sliceTransport_map_unitToAwayModule_comp_awayModuleTransportIso :
     (awayTransportedColimit X U W h) (awaySequenceTransportIso X U W h) 0
   have hsrc : ((sliceTransport X U W).mapCocone
         (awayModuleCocone ((X.over U).over W) h
-          ((awaySmul ((X.over U).over W) h).asHom.app
+          ((awaySmul ((X.over U).over W) h).app
             (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf ((X.over U).over W).O)))
           (fun V x => awaySmul_app_apply ((X.over U).over W) h _ V x))).ι.app 0 =
       (sliceTransport X U W).map (unitToAwayModule ((X.over U).over W) h) := by
-    change (sliceTransport X U W).map (awayModuleCoconeι ((X.over U).over W) h 0) = _
+    show (sliceTransport X U W).map (awayModuleCoconeι ((X.over U).over W) h 0) = _
     rw [awayModuleCoconeι_zero]
   have htgt : (awayModuleCocone (X.over W.left) (globalSectionTransport X U W h)
         (awaySmulTransport X U W h)
@@ -244,10 +234,6 @@ theorem sliceTransport_map_unitToAwayModule_comp_awayModuleTransportIso :
 
 end Smul
 
-attribute [local instance] AlgebraicGeometry.RingedSite.isIso_awaySequenceTransportHom
-
-attribute [local instance] AlgebraicGeometry.RingedSite.isIso_awaySequenceTransportHom_app
-
 section Prod
 
 variable [HasWeakSheafify ((X.over U).over W).J CommRingCat.{u}]
@@ -261,7 +247,7 @@ theorem globalSectionTransport_prodGlobalSection (S : Finset (Fin r)) :
     globalSectionTransport X U W (prodGlobalSection f S) =
       prodGlobalSection (fun i => globalSectionTransport X U W (f i)) S := by
   refine (Presheaf.globalSectionsEquivSections _).injective (Subtype.ext (funext fun V => ?_))
-  change globalSectionVal (globalSectionTransport X U W (prodGlobalSection f S)) V =
+  show globalSectionVal (globalSectionTransport X U W (prodGlobalSection f S)) V =
     globalSectionVal (prodGlobalSection (fun i => globalSectionTransport X U W (f i)) S) V
   rw [globalSectionVal_globalSectionTransport, globalSectionVal_prodGlobalSection,
     globalSectionVal_prodGlobalSection]
@@ -335,6 +321,12 @@ def awayLocalizationFunctorTransportIso :
       awayLocalizationFunctor (X.over W.left) (fun i ↦ globalSectionTransport X U W (f i)) :=
   NatIso.ofComponents (fun S ↦ awayModuleProdTransportIso X U W f S) fun {_S _T} g ↦
     sliceTransport_map_awayModuleTransition_comp_awayModuleProdTransportIso X U W f (leOfHom g)
+
+/-- The transport preserves the finite products forming the terms of the Čech complex: it is an
+equivalence. -/
+instance preservesFiniteProducts_sliceTransport :
+    PreservesFiniteProducts (sliceTransport X U W) :=
+  inferInstance
 
 /-- **`Č(f)` transports to `Č(f')`** along the iterated-slice transport. -/
 def extendedAlternatingCechTransportIso :

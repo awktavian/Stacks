@@ -77,7 +77,7 @@ theorem ofArrows_openChartHomOfLE_iSup_mem_topology {F : (BigFppfOver B S hS)ᵒ
   obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp hx
   obtain ⟨y, hy⟩ := (Scheme.Opens.range_ι (Ω i)).ge hi
   refine ⟨i, y, ?_⟩
-  change (chartScheme M).homOfLE (le_iSup Ω i) y = x
+  show (chartScheme M).homOfLE (le_iSup Ω i) y = x
   apply (⨆ i, Ω i).ι.isOpenEmbedding.injective
   rwa [← Scheme.Hom.comp_apply, Scheme.homOfLE_ι]
 
@@ -178,18 +178,18 @@ attribute [local instance] pointTopology
 /-- If an open `O` of a chart `M` of `X` contains every point of `M` lying over the image of
 `j : Y ⟶ X`, then the projection `M ×_X Y ⟶ M` takes every point into `O`. -/
 theorem snd_mem_of_forall_chartPointsMap {Y : AlgebraicSpaces B S hS} (j : Y ⟶ X)
-    (hrep : yoneda.relativelyRepresentable j.hom) (M : SmallEtale B S hS X.obj)
+    (hrep : yoneda.relativelyRepresentable j.hom) (M : SmallEtale B S hS X.1)
     (O : (chartScheme M).Opens)
     (hO : ∀ x : chartScheme M,
-      chartPointsMap M x ∈ Set.range (pointsMap B S hS Y.obj j.hom) → x ∈ O)
-    (y : (BigFppfOver.toScheme B S hS).obj (hrep.pullback M.obj.hom)) :
-    (BigFppfOver.toScheme B S hS).map (hrep.snd M.obj.hom) y ∈ O := by
+      chartPointsMap M x ∈ Set.range (pointsMap B S hS Y.1 j.hom) → x ∈ O)
+    (y : (BigFppfOver.toScheme B S hS).obj (hrep.pullback M.1.hom)) :
+    (BigFppfOver.toScheme B S hS).map (hrep.snd M.1.hom) y ∈ O := by
   apply hO
-  refine ⟨pointsMap B S hS _ (hrep.fst M.obj.hom)
-    ((schemePointsHomeomorph B S hS (hrep.pullback M.obj.hom)).symm y), ?_⟩
-  change pointsMap B S hS _ j.hom (pointsMap B S hS _ (hrep.fst M.obj.hom) _) =
-    pointsMap B S hS _ M.obj.hom ((schemePointsHomeomorph B S hS M.obj.left).symm _)
-  rw [← schemePointsHomeomorph_symm_naturality B S hS (hrep.snd M.obj.hom) y,
+  refine ⟨pointsMap B S hS _ (hrep.fst M.1.hom)
+    ((schemePointsHomeomorph B S hS (hrep.pullback M.1.hom)).symm y), ?_⟩
+  show pointsMap B S hS _ j.hom (pointsMap B S hS _ (hrep.fst M.1.hom) _) =
+    pointsMap B S hS _ M.1.hom ((schemePointsHomeomorph B S hS M.1.left).symm _)
+  rw [← schemePointsHomeomorph_symm_naturality B S hS (hrep.snd M.1.hom) y,
     ← pointsMap_comp_apply, ← pointsMap_comp_apply, hrep.w]
 
 end Points
@@ -198,24 +198,24 @@ end Points
 `j : Y ⟶ X`, then the base change along `j` of the inclusion of the chart cut out by `O` is an
 isomorphism of charts of `Y`. -/
 theorem isIso_smallBaseChange_map_openChartInclusion {Y : AlgebraicSpaces B S hS} (j : Y ⟶ X)
-    (hrep : yoneda.relativelyRepresentable j.hom) (M : SmallEtale B S hS X.obj)
+    (hrep : yoneda.relativelyRepresentable j.hom) (M : SmallEtale B S hS X.1)
     (O : (chartScheme M).Opens)
     (hO : ∀ x : chartScheme M,
-      chartPointsMap M x ∈ Set.range (pointsMap B S hS Y.obj j.hom) → x ∈ O) :
-    IsIso ((smallBaseChange B S hS j hrep).map (openChartInclusion B S hS X.obj M O)) := by
-  have _ := mono_openSubHom_of_opens ((SmallEtale.toOver B S hS X.obj).obj M) O
-  let a := openSubLift ((SmallEtale.toOver B S hS X.obj).obj M) O (hrep.snd M.obj.hom)
+      chartPointsMap M x ∈ Set.range (pointsMap B S hS Y.1 j.hom) → x ∈ O) :
+    IsIso ((smallBaseChange B S hS j hrep).map (openChartInclusion B S hS X.1 M O)) := by
+  have _ := mono_openSubHom_of_opens ((SmallEtale.toOver B S hS X.1).obj M) O
+  let a := openSubLift ((SmallEtale.toOver B S hS X.1).obj M) O (hrep.snd M.1.hom)
     (snd_mem_of_forall_chartPointsMap X j hrep M O hO)
-  have ha : a ≫ openSubHom _ O = hrep.snd M.obj.hom := openSubLift_comp_openSubHom _ O _ _
-  have hL : hrep.fst M.obj.hom ≫ j.hom =
-      yoneda.map a ≫ yoneda.map (openSubHom _ O) ≫ M.obj.hom := by
+  have ha : a ≫ openSubHom _ O = hrep.snd M.1.hom := openSubLift_comp_openSubHom _ O _ _
+  have hL : hrep.fst M.1.hom ≫ j.hom =
+      yoneda.map a ≫ yoneda.map (openSubHom _ O) ≫ M.1.hom := by
     rw [← Category.assoc, ← yoneda.map_comp, ha, hrep.w]
-  have h := relativelyRepresentable_lift_comp_lift B S hS hrep (openSubHom _ O) M.obj.hom a ha
-    (representablePullback_lift_cond B S hS j hrep (openChartInclusion B S hS X.obj M O)) hL
+  have h := relativelyRepresentable_lift_comp_lift B S hS hrep (openSubHom _ O) M.1.hom a ha
+    (representablePullback_lift_cond B S hS j hrep (openChartInclusion B S hS X.1 M O)) hL
   let inv : (smallBaseChange B S hS j hrep).obj M ⟶
-      (smallBaseChange B S hS j hrep).obj (openChart B S hS X.obj M O) :=
+      (smallBaseChange B S hS j hrep).obj (openChart B S hS X.1 M O) :=
     ObjectProperty.homMk (CostructuredArrow.homMk
-      (hrep.lift (hrep.fst M.obj.hom) a hL) (hrep.lift_fst _ _ _))
+      (hrep.lift (hrep.fst M.1.hom) a hL) (hrep.lift_fst _ _ _))
   exact ⟨⟨inv, ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ h.1),
     ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ h.2)⟩⟩
 
@@ -224,26 +224,26 @@ open immersion of algebraic spaces and `H` an `𝒪_Y`-module.  If an open `O` o
 `X` contains every point of `M` lying over `Y`, then restricting sections of `j_*H` from `M` to
 the chart cut out by `O` is bijective. -/
 theorem bijective_modulePushforward_map_openChartInclusion {Y : AlgebraicSpaces B S hS}
-    (j : Y ⟶ X) (hj : IsOpenImmersion B S hS j.hom) (H : Modules.{u, u} B S hS Y.obj Y.property)
-    (M : SmallEtale B S hS X.obj) (O : (chartScheme M).Opens)
+    (j : Y ⟶ X) (hj : IsOpenImmersion B S hS j.hom) (H : Modules.{u, u} B S hS Y.1 Y.2)
+    (M : SmallEtale B S hS X.1) (O : (chartScheme M).Opens)
     (hO : ∀ x : chartScheme M,
-      chartPointsMap M x ∈ Set.range (pointsMap B S hS Y.obj j.hom) → x ∈ O) :
+      chartPointsMap M x ∈ Set.range (pointsMap B S hS Y.1 j.hom) → x ∈ O) :
     Function.Bijective
-      (((modulePushforward B S hS j).obj H).val.map (openChartInclusion B S hS X.obj M O).op) := by
+      (((modulePushforward B S hS j).obj H).val.map (openChartInclusion B S hS X.1 M O).op) := by
   have hq := isIso_smallBaseChange_map_openChartInclusion X j hj.rep M O hO
   have hG : IsIso (((smallBaseChangeModulePushforward.{u, u} B S hS j hj.rep).obj
-      H).val.presheaf.map (openChartInclusion B S hS X.obj M O).op) := by
-    change IsIso (H.val.presheaf.map
-      ((smallBaseChange B S hS j hj.rep).map (openChartInclusion B S hS X.obj M O)).op)
+      H).val.presheaf.map (openChartInclusion B S hS X.1 M O).op) := by
+    show IsIso (H.val.presheaf.map
+      ((smallBaseChange B S hS j hj.rep).map (openChartInclusion B S hS X.1 M O)).op)
     exact (H.val.presheaf.mapIso (asIso ((smallBaseChange B S hS j hj.rep).map
-      (openChartInclusion B S hS X.obj M O))).op).isIso_hom
+      (openChartInclusion B S hS X.1 M O))).op).isIso_hom
   let α := (SheafOfModules.forget _ ⋙ PresheafOfModules.toPresheaf _).mapIso
     ((smallBaseChangeModulePushforwardIso B S hS j (isEtale_of_isOpenImmersion B S hS hj)
       hj.rep).app H)
   have _ : IsIso (((modulePushforward B S hS j).obj H).val.presheaf.map
-      (openChartInclusion B S hS X.obj M O).op) := (NatIso.isIso_map_iff α _).1 hG
+      (openChartInclusion B S hS X.1 M O).op) := (NatIso.isIso_map_iff α _).1 hG
   exact ConcreteCategory.bijective_of_isIso
-    (((modulePushforward B S hS j).obj H).val.presheaf.map (openChartInclusion B S hS X.obj M O).op)
+    (((modulePushforward B S hS j).obj H).val.presheaf.map (openChartInclusion B S hS X.1 M O).op)
 
 /-! ### The sheaf property on a covering family of charts -/
 
@@ -423,7 +423,7 @@ theorem exists_sectionRestrict_iSup_basicOpen_eq (hM : IsAffine (chartScheme M))
       chartSectionRestrict G a (t i) =
         chartRestrict (hF := hF) a (v i) ^ k • chartSectionRestrict G (a ≫ ιD i) (n i) := by
     intro Z i a
-    change chartSectionRestrict G a (v i ^ k • chartSectionRestrict G (ιD i) (n i)) = _
+    show chartSectionRestrict G a (v i ^ k • chartSectionRestrict G (ιD i) (n i)) = _
     rw [chartSectionRestrict_smul, map_pow, chartSectionRestrict_comp]
   obtain ⟨τ, hτ⟩ := exists_sectionRestrict_eq_of_compatible G hD
     (ofArrows_openChartHomOfLE_iSup_mem_topology B S hS M Ω) t (by
@@ -435,7 +435,7 @@ theorem exists_sectionRestrict_iSup_basicOpen_eq (hM : IsAffine (chartScheme M))
       · rw [chartRestrict_comp, RingHom.comp_apply, ← map_mul, hv i, map_one]
       · rw [hc, chartRestrict_comp, RingHom.comp_apply, ← map_mul, hv i', map_one])
   refine ⟨τ, fun i => ?_⟩
-  change chartRestrict (hF := hF) (ιD i) (g i) ^ k • chartSectionRestrict G (hD i) τ =
+  show chartRestrict (hF := hF) (ιD i) (g i) ^ k • chartSectionRestrict G (hD i) τ =
     chartSectionRestrict G (ιD i) (n i)
   rw [hτ i]
   exact (smul_smul (chartRestrict (hF := hF) (ιD i) (g i) ^ k) (v i ^ k)
@@ -472,14 +472,14 @@ end Glueing
 /-- Restriction of sections of `j_*H` from `M` to the chart cut out by the union of the basic opens
 `D(gᵢ)` is bijective when these cover every point of `M` lying over the open subspace `W`. -/
 private theorem bijective_chartSectionRestrict_modulePushforward_openSubspace
-    (W : Subfunctor X.obj) (hW : IsOpenSubspace B S hS W)
+    (W : Subfunctor X.1) (hW : IsOpenSubspace B S hS W)
     (H : Modules.{u, u} B S hS W.toFunctor hW.1)
-    (M : SmallEtale B S hS X.obj) {r : ℕ} (g : Fin r → chartRing B S hS X.obj X.property M)
+    (M : SmallEtale B S hS X.1) {r : ℕ} (g : Fin r → chartRing B S hS X.1 X.2 M)
     (hcov : ∀ x : chartScheme M, chartPointsMap M x ∈
       Set.range (pointsMap B S hS W.toFunctor W.ι) → ∃ i, x ∈ (chartScheme M).basicOpen (g i)) :
     Function.Bijective (chartSectionRestrict ((modulePushforward B S hS
       (ObjectProperty.homMk W.ι : (⟨W.toFunctor, hW.1⟩ : AlgebraicSpaces B S hS) ⟶ X)).obj H)
-      (openChartInclusion B S hS X.obj M (⨆ i, (chartScheme M).basicOpen (g i)))) := by
+      (openChartInclusion B S hS X.1 M (⨆ i, (chartScheme M).basicOpen (g i)))) := by
   let j : (⟨W.toFunctor, hW.1⟩ : AlgebraicSpaces B S hS) ⟶ X := ObjectProperty.homMk W.ι
   have hb := bijective_modulePushforward_map_openChartInclusion X j hW.2 H M
     (⨆ i, (chartScheme M).basicOpen (g i)) fun x hx =>
@@ -491,10 +491,10 @@ open subspace of `X`, `H` an `𝒪_W`-module and `M` an affine étale chart of `
 functions `g₁, …, g_r` whose basic opens contain every point of `M` lying over `W`.  A section of
 `j_*H` over `M` killed by a power of every `gᵢ` is zero. -/
 theorem eq_zero_of_forall_pow_smul_eq_zero_modulePushforward_openSubspace
-    (W : Subfunctor X.obj) (hW : IsOpenSubspace B S hS W)
+    (W : Subfunctor X.1) (hW : IsOpenSubspace B S hS W)
     (H : Modules.{u, u} B S hS W.toFunctor hW.1)
-    (M : SmallEtale B S hS X.obj) (hM : IsAffine (chartScheme M))
-    {r : ℕ} (g : Fin r → chartRing B S hS X.obj X.property M)
+    (M : SmallEtale B S hS X.1) (hM : IsAffine (chartScheme M))
+    {r : ℕ} (g : Fin r → chartRing B S hS X.1 X.2 M)
     (hcov : ∀ x : chartScheme M, chartPointsMap M x ∈
       Set.range (pointsMap B S hS W.toFunctor W.ι) → ∃ i, x ∈ (chartScheme M).basicOpen (g i))
     (s : ((modulePushforward B S hS (ObjectProperty.homMk W.ι :
@@ -509,19 +509,19 @@ an affine étale chart of `X` with regular functions `g₁, …, g_r` whose basi
 point of `M` lying over `W`.  Then a family of sections `nᵢ` of `F` over `M`, read as `nᵢ / gᵢᵏ`,
 whose members agree after inverting `gᵢgⱼ`, comes from a single section of `F` over `M`. -/
 theorem cechGlueingElementary_modulePushforward_openSubspace
-    (W : Subfunctor X.obj) (hW : IsOpenSubspace B S hS W)
+    (W : Subfunctor X.1) (hW : IsOpenSubspace B S hS W)
     (H : Modules.{u, u} B S hS W.toFunctor hW.1)
     (hF : ((modulePushforward B S hS (ObjectProperty.homMk W.ι :
       (⟨W.toFunctor, hW.1⟩ : AlgebraicSpaces B S hS) ⟶ X)).obj H).IsQuasicoherentOnSite)
-    (M : SmallEtale B S hS X.obj) (hM : IsAffine (chartScheme M))
-    {r : ℕ} (g : Fin r → chartRing B S hS X.obj X.property M)
+    (M : SmallEtale B S hS X.1) (hM : IsAffine (chartScheme M))
+    {r : ℕ} (g : Fin r → chartRing B S hS X.1 X.2 M)
     (hcov : ∀ x : chartScheme M, chartPointsMap M x ∈
       Set.range (pointsMap B S hS W.toFunctor W.ι) → ∃ i, x ∈ (chartScheme M).basicOpen (g i)) :
     FormalGlueing.CechGlueingElementary g
       (((modulePushforward B S hS (ObjectProperty.homMk W.ι :
         (⟨W.toFunctor, hW.1⟩ : AlgebraicSpaces B S hS) ⟶ X)).obj H).val.obj (op M)) := by
   exact cechGlueingElementary_of_bijective_sectionRestrict_iSup_basicOpen _ g
-    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property _ hF) hM
+    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 _ hF) hM
     (bijective_chartSectionRestrict_modulePushforward_openSubspace X W hW H M g hcov)
 
 end AlgebraicGeometry.Space

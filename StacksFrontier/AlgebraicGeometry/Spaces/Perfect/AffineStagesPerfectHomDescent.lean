@@ -46,13 +46,6 @@ name such an `e` with `have` and destructure the hypothesis.
 * [Stacks Project, Tag 09RJ](https://stacks.math.columbia.edu/tag/09RJ)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance]
-  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleModelHom
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -389,19 +382,18 @@ def stageRingSystem :
       D.toLimitSituation.Stages where
   A j := D.toLimitSituation.stagesGlobalFunctions.obj j
   φ j := CommRingCat.ofHom ((Shrink.ringEquiv _).symm.toRingHom.comp
-    ((globalFunctionsMap B S hS (D.toLimitSituation.transition j.property)).comp ψ₀))
+    ((globalFunctionsMap B S hS (D.toLimitSituation.transition j.2)).comp ψ₀))
   β h := D.toLimitSituation.stagesGlobalFunctions.map (homOfLE h)
   φ_β {i j} h := by
     refine CommRingCat.hom_ext (RingHom.ext fun x => ?_)
     change (Shrink.ringEquiv _).symm (globalFunctionsMap B S hS
         (D.toLimitSituation.transition (leOfHom (homOfLE h)))
         (Shrink.ringEquiv _ ((Shrink.ringEquiv _).symm (globalFunctionsMap B S hS
-          (D.toLimitSituation.transition i.property) (ψ₀ x))))) =
-      (Shrink.ringEquiv _).symm (globalFunctionsMap B S hS
-          (D.toLimitSituation.transition j.property)
+          (D.toLimitSituation.transition i.2) (ψ₀ x))))) =
+      (Shrink.ringEquiv _).symm (globalFunctionsMap B S hS (D.toLimitSituation.transition j.2)
         (ψ₀ x))
     rw [RingEquiv.apply_symm_apply,
-      ← D.toLimitSituation.transition_comp i.property (leOfHom (homOfLE h)) j.property,
+      ← D.toLimitSituation.transition_comp i.2 (leOfHom (homOfLE h)) j.2,
       globalFunctionsMap_comp]
     rfl
   β_β h h' := (D.toLimitSituation.stagesGlobalFunctions.map_comp (homOfLE h) (homOfLE h')).symm
@@ -412,28 +404,28 @@ def stageRingSystem :
       D.toLimitSituation.base)).comp
       ψ₀))
   γ j := CommRingCat.ofHom (σ.symm.toRingHom.comp
-    ((globalFunctionsMap B S hS (D.toLimitSituation.projection D.limitAlgebraicSpace j.val)).comp
+    ((globalFunctionsMap B S hS (D.toLimitSituation.projection D.limitAlgebraicSpace j.1)).comp
       (Shrink.ringEquiv _).toRingHom))
   φ_γ j := by
     refine CommRingCat.hom_ext (RingHom.ext fun x => ?_)
     change σ.symm (globalFunctionsMap B S hS
-        (D.toLimitSituation.projection D.limitAlgebraicSpace j.val)
+        (D.toLimitSituation.projection D.limitAlgebraicSpace j.1)
         (Shrink.ringEquiv _ ((Shrink.ringEquiv _).symm (globalFunctionsMap B S hS
-          (D.toLimitSituation.transition j.property) (ψ₀ x))))) =
+          (D.toLimitSituation.transition j.2) (ψ₀ x))))) =
       σ.symm (globalFunctionsMap B S hS
         (D.toLimitSituation.projection D.limitAlgebraicSpace D.toLimitSituation.base) (ψ₀ x))
     rw [RingEquiv.apply_symm_apply,
-      ← D.toLimitSituation.projection_comp_transition D.limitAlgebraicSpace j.property,
+      ← D.toLimitSituation.projection_comp_transition D.limitAlgebraicSpace j.2,
       globalFunctionsMap_comp]
     rfl
   β_γ {i j} h := by
     refine CommRingCat.hom_ext (RingHom.ext fun x => ?_)
     change σ.symm (globalFunctionsMap B S hS
-        (D.toLimitSituation.projection D.limitAlgebraicSpace j.val)
+        (D.toLimitSituation.projection D.limitAlgebraicSpace j.1)
         (Shrink.ringEquiv _ ((Shrink.ringEquiv _).symm (globalFunctionsMap B S hS
           (D.toLimitSituation.transition (leOfHom (homOfLE h))) (Shrink.ringEquiv _ x))))) =
       σ.symm (globalFunctionsMap B S hS
-        (D.toLimitSituation.projection D.limitAlgebraicSpace i.val) (Shrink.ringEquiv _ x))
+        (D.toLimitSituation.projection D.limitAlgebraicSpace i.1) (Shrink.ringEquiv _ x))
     rw [RingEquiv.apply_symm_apply,
       ← D.toLimitSituation.projection_comp_transition D.limitAlgebraicSpace (leOfHom (homOfLE h)),
       globalFunctionsMap_comp]
@@ -443,20 +435,20 @@ def stageRingSystem :
 of global functions of the stage. -/
 def stageRingEquiv (j : D.toLimitSituation.Stages) :
     (D.stageRingSystem ψ₀ σ).A j ≃+*
-      (SpacesEtale.structurePresheaf B S hS ⟨D.system.obj (op j.val), D.algebraicSpace j.val⟩).obj
-        (op (SpacesEtale.idObj B S hS ⟨D.system.obj (op j.val), D.algebraicSpace j.val⟩)) :=
-  Shrink.ringEquiv (globalFunctions' B S hS (D.toLimitSituation.stage j.val).obj)
+      (SpacesEtale.structurePresheaf B S hS ⟨D.system.obj (op j.1), D.algebraicSpace j.1⟩).obj
+        (op (SpacesEtale.idObj B S hS ⟨D.system.obj (op j.1), D.algebraicSpace j.1⟩)) :=
+  Shrink.ringEquiv (globalFunctions' B S hS (D.toLimitSituation.stage j.1).1)
 
 /-- The map on global functions of the transition `X_j ⟶ X₀` sends `ψ₀ a` to the image under
 `AlgebraicGeometry.Space.DescentSituation.stageRingEquiv` of the structure map `φ j` of
 `AlgebraicGeometry.Space.DescentSituation.stageRingSystem` applied to `a`. -/
 theorem globalFunctionsMap_transition_apply (j : D.toLimitSituation.Stages) (a : A₀) :
-    globalFunctionsMap B S hS (ObjectProperty.homMk (D.system.map (homOfLE j.property).op) :
-        (⟨D.system.obj (op j.val), D.algebraicSpace j.val⟩ : AlgebraicSpaces B S hS) ⟶
+    globalFunctionsMap B S hS (ObjectProperty.homMk (D.system.map (homOfLE j.2).op) :
+        (⟨D.system.obj (op j.1), D.algebraicSpace j.1⟩ : AlgebraicSpaces B S hS) ⟶
           ⟨D.system.obj (op D.base), D.algebraicSpace D.base⟩) (ψ₀ a) =
       D.stageRingEquiv ψ₀ σ j (((D.stageRingSystem ψ₀ σ).φ j).hom a) :=
   ((Shrink.ringEquiv (globalFunctions' B S hS
-    (D.toLimitSituation.stage j.val).obj)).apply_symm_apply _).symm
+    (D.toLimitSituation.stage j.1).1)).apply_symm_apply _).symm
 
 /-- The map on global functions of the projection `X ⟶ X₀` sends `ψ₀ a` to `σ (φlim a)`, where
 `φlim : A₀ ⟶ A` is the structure map of the vertex of
@@ -474,9 +466,9 @@ functions of the projection `X ⟶ X_j` is the map `γ j` of
 vertex. -/
 theorem globalFunctionsMap_stageProjection_apply (j : D.toLimitSituation.Stages)
     (x : (D.stageRingSystem ψ₀ σ).A j) :
-    globalFunctionsMap B S hS (ObjectProperty.homMk (D.limitCone.π.app (op j.val)) :
+    globalFunctionsMap B S hS (ObjectProperty.homMk (D.limitCone.π.app (op j.1)) :
         (⟨D.limitCone.pt, D.limitAlgebraicSpace⟩ : AlgebraicSpaces B S hS) ⟶
-          ⟨D.system.obj (op j.val), D.algebraicSpace j.val⟩) (D.stageRingEquiv ψ₀ σ j x) =
+          ⟨D.system.obj (op j.1), D.algebraicSpace j.1⟩) (D.stageRingEquiv ψ₀ σ j x) =
       σ (((D.stageRingSystem ψ₀ σ).γ j).hom x) :=
   (σ.apply_symm_apply _).symm
 
@@ -498,7 +490,7 @@ theorem isStagesColimit_stageRingSystem (hb : ChartsBounded B S hS D.system)
     isEtaleChart_of_isIso (B := B) (S := S) (hS := hS) (f := f₀)
   have hpb : IsPullback (𝟙 _) (yoneda.map (𝟙 ((BigAffineFppf.inclusion B S hS).obj U₀))) f₀ f₀ := by
     rw [yoneda.map_id]
-    exact @IsKernelPair.id_of_mono _ _ _ _ f₀ (IsIso.mono_of_iso f₀)
+    exact IsKernelPair.id_of_mono f₀
   have hcol := L.isStagesColimit_globalFunctions_of_chartsBounded (U₀ := U₀) (R₀ := U₀)
     D.limitAlgebraicSpace hb hf₀ (isSurjective_of_isIso B S hS f₀) hpb
   exact Stacks.IsStagesColimit.ofEquiv _ _ (fun i => (Shrink.ringEquiv _).toEquiv) σ.toEquiv
@@ -590,8 +582,10 @@ theorem exists_derivedPullback_map_eq_of_pointTensor (hb : ChartsBounded B S hS 
         (ComplexShape.up ℤ)).map u)) =
       DerivedCategory.Q.map (((spacesEtaleModelPointTensor B S hS ψL).mapHomologicalComplex
       (ComplexShape.up ℤ)).map (((ModuleCat.extendScalars.{u, u, u} α).mapHomologicalComplex
-        (ComplexShape.up ℤ)).map w)) :=
-    ((cancel_epi _).1 ((hnat w).symm.trans ((congrArg (· ≫ _) h.symm).trans (hnat u)))).symm
+        (ComplexShape.up ℤ)).map w)) := by
+    have hu := hnat u
+    rw [h, hnat w] at hu
+    exact ((cancel_epi _).1 hu).symm
   have h2 := (pointTensor_Q_map_eq_iff B S hS hA p g _ _).1 h1
   have := isKProjective_extendScalars_of_finite_projective α C b hfin hproj
   have h3 := CochainComplex.IsKProjective.quotient_map_eq_of_Q_map_eq _ _ h2
@@ -602,12 +596,12 @@ theorem exists_derivedPullback_map_eq_of_pointTensor (hb : ChartsBounded B S hS 
   obtain ⟨j, hj⟩ := RS.exists_le_Qh_map_ext_eq hcol hbd hfp u w h3
   let ψj := (D.stageRingEquiv ψ₀ σ j).toRingHom
   have hnatj := fun v => derivedPullbackPointTensorIso_hom_naturality (B := B) (S := S) (hS := hS)
-    (g := (ObjectProperty.homMk (D.system.map (homOfLE j.property).op) :
-        (⟨D.system.obj (op j.val), D.algebraicSpace j.val⟩ : AlgebraicSpaces B S hS) ⟶
+    (g := (ObjectProperty.homMk (D.system.map (homOfLE j.2).op) :
+        (⟨D.system.obj (op j.1), D.algebraicSpace j.1⟩ : AlgebraicSpaces B S hS) ⟶
           ⟨D.system.obj (op D.base), D.algebraicSpace D.base⟩))
     (ψ := ψ₀) (ψ' := ψj) (α := (RS.φ j).hom) (hψ := D.globalFunctionsMap_transition_apply ψ₀ σ j)
       v b b' hCb hbd hfin hproj hCb' hbd' hfin' hproj'
-  refine ⟨j.val, j.property, (Iso.cancel_iso_hom_right _ _ _).1
+  refine ⟨j.1, j.2, (Iso.cancel_iso_hom_right _ _ _).1
     ((hnatj u).trans (Eq.trans ?_ (hnatj w).symm))⟩
   congr 1
   exact DerivedCategory.Q_map_eq_of_homotopy _
@@ -686,21 +680,21 @@ theorem exists_derivedPullback_map_eq_comp_of_pointTensor (hb : ChartsBounded B 
   have ht := RS.exists_Qh_map_ext_eq hcol hbd hfp v
   obtain ⟨j, t, ht⟩ := ht
   have hψt := eq_derivedPullback_map_of_pointTensor
-    (ObjectProperty.homMk (D.limitCone.π.app (op j.val)) :
+    (ObjectProperty.homMk (D.limitCone.π.app (op j.1)) :
       (⟨D.limitCone.pt, D.limitAlgebraicSpace⟩ : AlgebraicSpaces B S hS) ⟶
-        ⟨D.system.obj (op j.val), D.algebraicSpace j.val⟩)
-    (ObjectProperty.homMk (D.system.map (homOfLE j.property).op) :
-      (⟨D.system.obj (op j.val), D.algebraicSpace j.val⟩ : AlgebraicSpaces B S hS) ⟶
+        ⟨D.system.obj (op j.1), D.algebraicSpace j.1⟩)
+    (ObjectProperty.homMk (D.system.map (homOfLE j.2).op) :
+      (⟨D.system.obj (op j.1), D.algebraicSpace j.1⟩ : AlgebraicSpaces B S hS) ⟶
         ⟨D.system.obj (op D.base), D.algebraicSpace D.base⟩)
     (ObjectProperty.homMk (D.limitCone.π.app (op D.base)) :
       (⟨D.limitCone.pt, D.limitAlgebraicSpace⟩ : AlgebraicSpaces B S hS) ⟶
         ⟨D.system.obj (op D.base), D.algebraicSpace D.base⟩)
-    (ObjectProperty.hom_ext _ (D.limitCone.w (homOfLE j.property).op)) (RS.φ j) (RS.γ j) RS.φlim
+    (ObjectProperty.hom_ext _ (D.limitCone.w (homOfLE j.2).op)) (RS.φ j) (RS.γ j) RS.φlim
     (RS.φ_γ j) ψ₀ (D.stageRingEquiv ψ₀ σ j).toRingHom ψL
     (D.globalFunctionsMap_transition_apply ψ₀ σ j)
     (D.globalFunctionsMap_stageProjection_apply ψ₀ σ j) hψ C C' b b' hCb hbd hfin hproj hCb' hbd'
     hfin' hproj' φ t v hv ht
-  exact ⟨j.val, j.property, hψt⟩
+  exact ⟨j.1, j.2, hψt⟩
 
 end Injectivity
 
@@ -779,7 +773,7 @@ theorem perfectHomsDescend_base_of_isAffineSpace (hb : ChartsBounded B S hS D.sy
   have hb₁' := hle C' hbd'
   obtain ⟨b', hCb'⟩ := hb₁'
   refine ⟨fun φ => ?_, fun φ ψ h => ?_⟩
-  · have hφ := D.exists_derivedPullback_map_eq_comp_of_pointTensor hA₀ p₀ g₀ C C'
+  · obtain ⟨j, hj, ψ', hψ'⟩ := D.exists_derivedPullback_map_eq_comp_of_pointTensor hA₀ p₀ g₀ C C'
       b b' hCb hbd hfin hproj hCb' hbd' hfin' hproj' hb hbase
       ((derivedPullback (spacesEtaleModelHom B S hS
           (ObjectProperty.homMk (D.limitCone.π.app (op D.base)) :
@@ -789,7 +783,6 @@ theorem perfectHomsDescend_base_of_isAffineSpace (hb : ChartsBounded B S hS D.sy
           (ObjectProperty.homMk (D.limitCone.π.app (op D.base)) :
             (⟨D.limitCone.pt, D.limitAlgebraicSpace⟩ : AlgebraicSpaces B S hS) ⟶
               ⟨D.system.obj (op D.base), D.algebraicSpace D.base⟩))).map eK.hom)
-    obtain ⟨j, hj, ψ', hψ'⟩ := hφ
     refine ⟨j, hj, (derivedPullback (spacesEtaleModelHom B S hS
         (ObjectProperty.homMk (D.system.map (homOfLE hj).op) :
           (⟨D.system.obj (op j), D.algebraicSpace j⟩ : AlgebraicSpaces B S hS) ⟶
@@ -803,10 +796,9 @@ theorem perfectHomsDescend_base_of_isAffineSpace (hb : ChartsBounded B S hS D.sy
     simp only [Functor.map_comp]
     exact Iso.eq_inv_comp_comp_hom_of_naturality _ _ _ _ (Functor.mapIso _ eE) (Functor.mapIso _ eK)
       _ _ _ φ n1 n2 hψ'
-  · have hφψ := D.exists_derivedPullback_map_eq_of_pointTensor hA₀ p₀ g₀ C C' b b' hCb
+  · obtain ⟨j, hj, hj'⟩ := D.exists_derivedPullback_map_eq_of_pointTensor hA₀ p₀ g₀ C C' b b' hCb
       hbd hfin hproj hCb' hbd' hfin' hproj' hb hbase _ _
       (Functor.map_conj_eq_of_map_eq _ eE eK φ ψ h)
-    obtain ⟨j, hj, hj'⟩ := hφψ
     exact ⟨j, hj, Functor.map_eq_of_map_conj_eq _ eE eK φ ψ hj'⟩
 
 

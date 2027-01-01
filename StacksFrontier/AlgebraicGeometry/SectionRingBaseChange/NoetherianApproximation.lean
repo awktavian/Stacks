@@ -67,12 +67,19 @@ theorem moduleFinitePresentation_of_bijective_semilinear {R R' M M' : Type u} [C
   let := ρ.toAlgebra
   let : Module R M' := Module.compHom M' ρ
   have : IsScalarTower R R' M' := ⟨fun r r' m => by
-    change (ρ r * r') • m = ρ r • (r' • m)
+    show (ρ r * r') • m = ρ r • (r' • m)
     exact mul_smul _ _ _⟩
   let L : M ≃ₗ[R] M' := { AddEquiv.ofBijective Φ hΦ with map_smul' := fun r m => hsmul r m }
   have : Module.FinitePresentation R M' := Module.FinitePresentation.of_equiv L
   have : Algebra.FiniteType R R' := RingHom.FiniteType.of_surjective ρ hρ.2
   exact Module.FinitePresentation.of_restrictScalars_of_finiteType R R' M'
+
+/-- A bijective ring homomorphism is of finite presentation. -/
+theorem finitePresentation_of_bijective {A B : Type u} [CommRing A] [CommRing B] (f : A →+* B)
+    (hf : Function.Bijective f) : f.FinitePresentation := by
+  refine RingHom.FinitePresentation.of_surjective f hf.2 ?_
+  rw [(RingHom.injective_iff_ker_eq_bot f).mp hf.1]
+  exact Submodule.fg_bot
 
 /-- **Finite presentation descends along a commutative square of ring isomorphisms.** -/
 theorem finitePresentation_of_bijective_square {A A' B B' : Type u} [CommRing A] [CommRing A']
@@ -83,8 +90,8 @@ theorem finitePresentation_of_bijective_square {A A' B B' : Type u} [CommRing A]
   have hf : f = (eΦ.symm.toRingHom.comp f').comp ρ := RingHom.ext fun a =>
     (eΦ.symm_apply_apply (f a)).symm.trans (congrArg eΦ.symm (hcomm a))
   exact hf ▸ (RingHom.FinitePresentation.comp
-    (RingHom.FinitePresentation.of_bijective (f := eΦ.symm.toRingHom) eΦ.symm.bijective) hf').comp
-      (RingHom.FinitePresentation.of_bijective (f := ρ) hρ)
+    (finitePresentation_of_bijective _ eΦ.symm.bijective) hf').comp
+      (finitePresentation_of_bijective ρ hρ)
 
 /-! ### The tail pieces as sections of the direct images -/
 
@@ -321,7 +328,7 @@ theorem finitePresentation_tailAlgebra_strHom
   have hΦ : ∀ n : ℤ, Function.Bijective (squarePieceMap (g ⁻¹ᵁ U).ι g (g ∣_ U) U.ι w M
       ((Scheme.Modules.pullback (g ⁻¹ᵁ U).ι).obj M) (Iso.refl _) U ⊤ hV n) :=
     fun n => bijective_sectionPull_of_isOpenImmersion M (g ⁻¹ᵁ U).ι n (g ⁻¹ᵁ U) hW _
-      (fun x _ => x.property) (fun _ _ => trivial)
+      (fun x _ => x.2) (fun _ _ => trivial)
   have hρ := bijective_ι_appLE_self U
   refine finitePresentation_of_bijective_square _ _ _ _ hρ ?_
     (fun r => squareRingHom_strHom (g ⁻¹ᵁ U).ι g (g ∣_ U) U.ι w M

@@ -118,7 +118,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 `𝒳` is *unramified* over the field of `x`: the condition **Stacks 0DSN**, part (1), tests. -/
 noncomputable abbrev IsUnramifiedAutomorphismGroupSpace
     (𝒳 : AlgebraicStacks.{u, w} B S hS) (x : FieldValuedPoint B S hS 𝒳.val.val) : Prop :=
-  Space.IsUnramified B x.base.left.obj x.base.left.property
+  Space.IsUnramified B x.base.left.1 x.base.left.2
     (automorphismGroupSpace B S hS 𝒳.val 𝒳.property x.base ⟨x.obj, x.over⟩).obj.X.hom
 
 /-- The automorphism group algebraic space of a field-valued point `x` of an algebraic stack
@@ -126,7 +126,7 @@ noncomputable abbrev IsUnramifiedAutomorphismGroupSpace
 tests. -/
 noncomputable abbrev IsLocallyQuasiFiniteAutomorphismGroupSpace
     (𝒳 : AlgebraicStacks.{u, w} B S hS) (x : FieldValuedPoint B S hS 𝒳.val.val) : Prop :=
-  Space.IsLocallyQuasiFinite B x.base.left.obj x.base.left.property
+  Space.IsLocallyQuasiFinite B x.base.left.1 x.base.left.2
     (automorphismGroupSpace B S hS 𝒳.val 𝒳.property x.base ⟨x.obj, x.over⟩).obj.X.hom
 
 /-! ### The locus of objects with a given automorphism property -/
@@ -140,15 +140,15 @@ variable (P : MorphismProperty Scheme.{u}) (𝒳 : AlgebraicStacks.{u, w} B S hS
 def automorphismLocus (P : MorphismProperty Scheme.{u}) (𝒳 : AlgebraicStacks.{u, w} B S hS) :
     ObjectProperty 𝒳.val.val.obj := fun x =>
   letI : 𝒳.val.val.p.IsFibered := 𝒳.val.isFiberedInGroupoids.isFibered
-  Space.HoldsOnEveryEtaleChart B (𝒳.val.val.p.obj x).left.obj (𝒳.val.val.p.obj x).left.property P
+  Space.HoldsOnEveryEtaleChart B (𝒳.val.val.p.obj x).left.1 (𝒳.val.val.p.obj x).left.2 P
     (terminal.from (isomSpace B S hS 𝒳.val (𝒳.val.val.p.obj x) (Functor.Fiber.mk rfl)
       (Functor.Fiber.mk rfl)))
 
 /-- Membership of the automorphism locus, read at an object of a fibre. -/
 theorem automorphismLocus_iff {U : BigFppfOver B S hS} (x : 𝒳.val.val.p.Fiber U) :
     letI : 𝒳.val.val.p.IsFibered := 𝒳.val.isFiberedInGroupoids.isFibered
-    automorphismLocus B S hS P 𝒳 x.val ↔
-      Space.HoldsOnEveryEtaleChart B U.left.obj U.left.property P
+    automorphismLocus B S hS P 𝒳 x.1 ↔
+      Space.HoldsOnEveryEtaleChart B U.left.1 U.left.2 P
         (terminal.from (isomSpace B S hS 𝒳.val U x x)) := by
   obtain ⟨x, rfl⟩ := x
   rfl
@@ -170,8 +170,8 @@ variable (W : ∀ (U : BigFppfOver B S hS) (_x : 𝒳.val.val.p.Fiber U),
     Subfunctor (siteTerminalSpace B S hS U))
   (hWmem : letI : 𝒳.val.val.p.IsFibered := 𝒳.val.isFiberedInGroupoids.isFibered
     ∀ (U : BigFppfOver B S hS) (x : 𝒳.val.val.p.Fiber U)
-      (X : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ) (s : (siteTerminalSpace B S hS U).obj X),
-      s ∈ (W U x).obj X ↔ Space.HoldsOnEveryEtaleChart B U.left.obj U.left.property P
+      (X : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ) (s : (siteTerminalSpace B S hS U).obj X),
+      s ∈ (W U x).obj X ↔ Space.HoldsOnEveryEtaleChart B U.left.1 U.left.2 P
         (pullback.snd (isomSpaceOver B S hS 𝒳.val U x x).hom (yonedaEquiv.symm s)))
 
 include hWmem in
@@ -181,18 +181,18 @@ automorphism group algebraic space of `x` has `P`. Then for a morphism `φ : x' 
 over `e : V ⟶ U`, the object `x'` lies in the automorphism locus exactly when the section of the
 base given by `V ⟶ U` lies in `W x`. -/
 theorem automorphismLocus_iff_mem {U : BigFppfOver B S hS} (x : 𝒳.val.val.p.Fiber U)
-    {x' : 𝒳.val.val.obj} (φ : x' ⟶ x.val) :
+    {x' : 𝒳.val.val.obj} (φ : x' ⟶ x.1) :
     automorphismLocus B S hS P 𝒳 x' ↔
-      terminal.from (Over.mk (𝒳.val.val.p.map φ ≫ eqToHom x.property).left :
-          BigFppfOver B U.left.obj U.left.property) ∈
-        (W U x).obj (Opposite.op (Over.mk (𝒳.val.val.p.map φ ≫ eqToHom x.property).left)) := by
+      terminal.from (Over.mk (𝒳.val.val.p.map φ ≫ eqToHom x.2).left :
+          BigFppfOver B U.left.1 U.left.2) ∈
+        (W U x).obj (Opposite.op (Over.mk (𝒳.val.val.p.map φ ≫ eqToHom x.2).left)) := by
   let : 𝒳.val.val.p.IsFibered := 𝒳.val.isFiberedInGroupoids.isFibered
   let p := 𝒳.val.val.p
-  let e : p.obj x' ⟶ U := p.map φ ≫ eqToHom x.property
-  have hlift : p.IsHomLift e φ := IsHomLift.of_fac' p e φ rfl x.property (by simp [e])
+  let e : p.obj x' ⟶ U := p.map φ ≫ eqToHom x.2
+  have hlift : p.IsHomLift e φ := IsHomLift.of_fac' p e φ rfl x.2 (by simp [e])
   have hm : p.IsStronglyCartesian e φ :=
     𝒳.val.isFiberedInGroupoids.isStronglyCartesian_homLift e φ
-  let c : BigFppfOver B U.left.obj U.left.property := Over.mk e.left
+  let c : BigFppfOver B U.left.1 U.left.2 := Over.mk e.left
   refine Iff.trans ?_ (hWmem U x _ (terminal.from c)).symm
   have hys : yonedaEquiv.symm (terminal.from c) = yoneda.map (terminal.from c) := by
     ext X a
@@ -210,19 +210,18 @@ theorem automorphismLocus_of_hom {x x' : 𝒳.val.val.obj} (hx : automorphismLoc
   let x₀ : p.Fiber (p.obj x) := Functor.Fiber.mk rfl
   rw [automorphismLocus_iff_mem B S hS P 𝒳 W hWmem x₀ (𝟙 x)] at hx
   rw [automorphismLocus_iff_mem B S hS P 𝒳 W hWmem x₀ φ]
-  let c : BigFppfOver B (p.obj x).left.obj (p.obj x).left.property :=
-    Over.mk (p.map φ ≫ eqToHom x₀.property).left
-  let c₀ : BigFppfOver B (p.obj x).left.obj (p.obj x).left.property :=
-    Over.mk (p.map (𝟙 x) ≫ eqToHom x₀.property).left
+  let c : BigFppfOver B (p.obj x).left.1 (p.obj x).left.2 := Over.mk (p.map φ ≫ eqToHom x₀.2).left
+  let c₀ : BigFppfOver B (p.obj x).left.1 (p.obj x).left.2 :=
+    Over.mk (p.map (𝟙 x) ≫ eqToHom x₀.2).left
   let h : c ⟶ c₀ := Over.homMk (p.map φ).left (by simp [c, c₀])
   have key : (siteTerminalSpace B S hS (p.obj x)).map h.op (terminal.from c₀) = terminal.from c :=
     terminalIsTerminal.hom_ext _ _
-  change terminal.from c ∈ (W (p.obj x) x₀).obj (Opposite.op c)
+  show terminal.from c ∈ (W (p.obj x) x₀).obj (Opposite.op c)
   rw [← key]
   exact (W (p.obj x) x₀).map h.op hx
 
 variable (hWopen : ∀ (U : BigFppfOver B S hS) (x : 𝒳.val.val.p.Fiber U),
-  Space.IsOpenSubspace B U.left.obj U.left.property (W U x))
+  Space.IsOpenSubspace B U.left.1 U.left.2 (W U x))
 
 /-- An object of the big fppf site of `X` whose morphism to the terminal object is an open
 immersion of schemes has an open immersion as structure morphism. -/
@@ -238,7 +237,7 @@ theorem isOpenImmersion_hom_of_isOpenImmersion_toScheme_map {X : Scheme.{u}} {hX
   have : IsIso t.hom.left.hom := inferInstanceAs (IsIso ((ObjectProperty.ι _).map t.hom.left))
   have : _root_.AlgebraicGeometry.IsOpenImmersion f.left.hom := hf
   rw [hV, ht]
-  change _root_.AlgebraicGeometry.IsOpenImmersion (f.left.hom ≫ t.hom.left.hom)
+  show _root_.AlgebraicGeometry.IsOpenImmersion (f.left.hom ≫ t.hom.left.hom)
   infer_instance
 
 include hWmem hWopen in
@@ -247,25 +246,23 @@ include hWmem hWopen in
 to an open subscheme of `U`: the one representing the open subspace `W` attached to the value of
 `y` at the terminal object. -/
 theorem exists_isOpenImmersion_forall_nonempty_hom_iff_automorphismLocus
-    (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒳.val.val.obj)
+    (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒳.val.val.obj)
     (hy : y ⋙ 𝒳.val.val.p = Over.map U.hom) :
-    ∃ V : BigFppfOver B U.left.obj U.left.property,
-      _root_.AlgebraicGeometry.IsOpenImmersion V.hom.hom ∧
-      ∀ T : BigFppfOver B U.left.obj U.left.property,
+    ∃ V : BigFppfOver B U.left.1 U.left.2, _root_.AlgebraicGeometry.IsOpenImmersion V.hom.hom ∧
+      ∀ T : BigFppfOver B U.left.1 U.left.2,
         Nonempty (T ⟶ V) ↔ automorphismLocus B S hS P 𝒳 (y.obj T) := by
   let p := 𝒳.val.val.p
   let x₀ : p.Fiber U := Functor.sliceValue p U y hy
   let W₀ := W U x₀
   have hrel := (hWopen U x₀).2
-  let g : yoneda.obj (⊤_ (BigFppfOver B U.left.obj U.left.property)) ⟶
-      siteTerminalSpace B S hS U := 𝟙 _
+  let g : yoneda.obj (⊤_ (BigFppfOver B U.left.1 U.left.2)) ⟶ siteTerminalSpace B S hS U := 𝟙 _
   let V := hrel.rep.pullback g
   let snd : V ⟶ ⊤_ _ := hrel.rep.snd g
   -- The open subscheme cut out by `W₀`.
-  have hmem : ∀ T : BigFppfOver B U.left.obj U.left.property,
+  have hmem : ∀ T : BigFppfOver B U.left.1 U.left.2,
       Nonempty (T ⟶ V) ↔ terminal.from T ∈ W₀.obj (Opposite.op T) := by
     refine fun T => ⟨fun ⟨k⟩ => ?_, fun hT => ?_⟩
-    · convert ((hrel.rep.fst g).app (Opposite.op T) k).property using 1
+    · convert ((hrel.rep.fst g).app (Opposite.op T) k).2 using 1
       exact terminalIsTerminal.hom_ext _ _
     · let a : yoneda.obj T ⟶ W₀.toFunctor := yonedaEquiv.symm ⟨terminal.from T, hT⟩
       have hc : a ≫ W₀.ι = yoneda.map (terminal.from T) ≫ g := by
@@ -276,17 +273,15 @@ theorem exists_isOpenImmersion_forall_nonempty_hom_iff_automorphismLocus
   refine ⟨V, isOpenImmersion_hom_of_isOpenImmersion_toScheme_map B snd (hrel.property_snd g),
     fun T => (hmem T).trans ?_⟩
   -- Compare the section at `T` with the section at the base of `y(T)`.
-  let φ : y.obj T ⟶ x₀.val := y.map (Functor.toMkId U T)
+  let φ : y.obj T ⟶ x₀.1 := y.map (Functor.toMkId U T)
   rw [automorphismLocus_iff_mem B S hS P 𝒳 W hWmem x₀ φ]
-  have hl : (Over.mk (p.map φ ≫ eqToHom x₀.property).left : BigFppfOver B U.left.obj
-      U.left.property) = T := by
+  have hl : (Over.mk (p.map φ ≫ eqToHom x₀.2).left : BigFppfOver B U.left.1 U.left.2) = T := by
     have h := Functor.congr_hom hy (Functor.toMkId U T)
     simp only [Functor.comp_map] at h
-    change Over.mk (p.map (y.map (Functor.toMkId U T)) ≫ eqToHom x₀.property).left = T
+    show Over.mk (p.map (y.map (Functor.toMkId U T)) ≫ eqToHom x₀.2).left = T
     rw [h, Functor.overMap_map_toMkId]
     have aux : ∀ {A : BigFppfOver B S hS} (e : A = (Over.map U.hom).obj T),
-        (Over.mk (eqToHom e ≫ Functor.structHom U T).left : BigFppfOver B U.left.obj
-            U.left.property) =
+        (Over.mk (eqToHom e ≫ Functor.structHom U T).left : BigFppfOver B U.left.1 U.left.2) =
           T := by
       rintro A rfl
       simp only [eqToHom_refl, Category.id_comp]
@@ -306,11 +301,11 @@ variable (P : MorphismProperty Scheme.{u}) (𝒳 : AlgebraicStacks.{u, w} B S hS
     Subfunctor (siteTerminalSpace B S hS U))
   (hWmem : letI : 𝒳.val.val.p.IsFibered := 𝒳.val.isFiberedInGroupoids.isFibered
     ∀ (U : BigFppfOver B S hS) (x : 𝒳.val.val.p.Fiber U)
-      (X : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ) (s : (siteTerminalSpace B S hS U).obj X),
-      s ∈ (W U x).obj X ↔ Space.HoldsOnEveryEtaleChart B U.left.obj U.left.property P
+      (X : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ) (s : (siteTerminalSpace B S hS U).obj X),
+      s ∈ (W U x).obj X ↔ Space.HoldsOnEveryEtaleChart B U.left.1 U.left.2 P
         (pullback.snd (isomSpaceOver B S hS 𝒳.val U x x).hom (yonedaEquiv.symm s)))
   (hWopen : ∀ (U : BigFppfOver B S hS) (x : 𝒳.val.val.p.Fiber U),
-    Space.IsOpenSubspace B U.left.obj U.left.property (W U x))
+    Space.IsOpenSubspace B U.left.1 U.left.2 (W U x))
 
 include hWmem hWopen in
 /-- The full subcategory on the automorphism locus is an algebraic stack: its inclusion is
@@ -367,7 +362,7 @@ finite type. -/
 private theorem isLocallyOfFiniteType_automorphismGroupSpace_hom
     (𝒳 : AlgebraicStacks.{u, w} B S hS) (U : BigFppfOver B S hS)
     (x : 𝒳.val.val.p.Fiber U) :
-    Space.IsLocallyOfFiniteType B U.left.obj U.left.property
+    Space.IsLocallyOfFiniteType B U.left.1 U.left.2
       (automorphismGroupSpace B S hS 𝒳.val 𝒳.property U x).obj.X.hom :=
   (holdsOnEveryEtaleChart_isomSpaceOver_hom_iff B S hS 𝒳 _ U x x).mpr
     (isLocallyOfFiniteType_isomPresheaf B S hS 𝒳.val 𝒳.property U x x)
@@ -377,36 +372,34 @@ an open subspace (**Stacks 0DSJ**), with its sections described. -/
 theorem unramifiedLocus_spec (𝒳 : AlgebraicStacks.{u, w} B S hS) :
     letI : 𝒳.val.val.p.IsFibered := 𝒳.val.isFiberedInGroupoids.isFibered
     (∀ (U : BigFppfOver B S hS) (x : 𝒳.val.val.p.Fiber U)
-      (X : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ) (s : (siteTerminalSpace B S hS U).obj X),
-      s ∈ (Space.unramifiedBaseLocus B U.left.obj U.left.property
+      (X : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ) (s : (siteTerminalSpace B S hS U).obj X),
+      s ∈ (Space.unramifiedBaseLocus B U.left.1 U.left.2
         (automorphismGroupSpace B S hS 𝒳.val 𝒳.property U x)).obj X ↔
-        Space.IsUnramified B U.left.obj U.left.property
+        Space.IsUnramified B U.left.1 U.left.2
           (pullback.snd (isomSpaceOver B S hS 𝒳.val U x x).hom (yonedaEquiv.symm s))) ∧
     ∀ (U : BigFppfOver B S hS) (x : 𝒳.val.val.p.Fiber U),
-      Space.IsOpenSubspace B U.left.obj U.left.property (Space.unramifiedBaseLocus B U.left.obj
-          U.left.property
+      Space.IsOpenSubspace B U.left.1 U.left.2 (Space.unramifiedBaseLocus B U.left.1 U.left.2
         (automorphismGroupSpace B S hS 𝒳.val 𝒳.property U x)) :=
-  ⟨fun U x _ s => Space.mem_unramifiedBaseLocus_iff B U.left.obj U.left.property _
+  ⟨fun U x _ s => Space.mem_unramifiedBaseLocus_iff B U.left.1 U.left.2 _
       (isLocallyOfFiniteType_automorphismGroupSpace_hom B S hS 𝒳 U x) s,
-    fun U _x => Space.isOpenSubspace_unramifiedBaseLocus B U.left.obj U.left.property _⟩
+    fun U _x => Space.isOpenSubspace_unramifiedBaseLocus B U.left.1 U.left.2 _⟩
 
 /-- The locally quasi-finite locus of the base of the automorphism group algebraic space of an
 object, as an open subspace (**Stacks 0DSJ**), with its sections described. -/
 theorem locallyQuasiFiniteLocus_spec (𝒳 : AlgebraicStacks.{u, w} B S hS) :
     letI : 𝒳.val.val.p.IsFibered := 𝒳.val.isFiberedInGroupoids.isFibered
     (∀ (U : BigFppfOver B S hS) (x : 𝒳.val.val.p.Fiber U)
-      (X : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ) (s : (siteTerminalSpace B S hS U).obj X),
-      s ∈ (Space.locallyQuasiFiniteBaseLocus B U.left.obj U.left.property
+      (X : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ) (s : (siteTerminalSpace B S hS U).obj X),
+      s ∈ (Space.locallyQuasiFiniteBaseLocus B U.left.1 U.left.2
         (automorphismGroupSpace B S hS 𝒳.val 𝒳.property U x)).obj X ↔
-        Space.IsLocallyQuasiFinite B U.left.obj U.left.property
+        Space.IsLocallyQuasiFinite B U.left.1 U.left.2
           (pullback.snd (isomSpaceOver B S hS 𝒳.val U x x).hom (yonedaEquiv.symm s))) ∧
     ∀ (U : BigFppfOver B S hS) (x : 𝒳.val.val.p.Fiber U),
-      Space.IsOpenSubspace B U.left.obj U.left.property (Space.locallyQuasiFiniteBaseLocus B
-          U.left.obj
-        U.left.property (automorphismGroupSpace B S hS 𝒳.val 𝒳.property U x)) :=
-  ⟨fun U x _ s => Space.mem_locallyQuasiFiniteBaseLocus_iff B U.left.obj U.left.property _
+      Space.IsOpenSubspace B U.left.1 U.left.2 (Space.locallyQuasiFiniteBaseLocus B U.left.1
+        U.left.2 (automorphismGroupSpace B S hS 𝒳.val 𝒳.property U x)) :=
+  ⟨fun U x _ s => Space.mem_locallyQuasiFiniteBaseLocus_iff B U.left.1 U.left.2 _
       (isLocallyOfFiniteType_automorphismGroupSpace_hom B S hS 𝒳 U x) s,
-    fun U x => Space.isOpenSubspace_locallyQuasiFiniteBaseLocus B U.left.obj U.left.property _
+    fun U x => Space.isOpenSubspace_locallyQuasiFiniteBaseLocus B U.left.1 U.left.2 _
       (isLocallyOfFiniteType_automorphismGroupSpace_hom B S hS 𝒳 U x)⟩
 
 variable (hZ : B.Contains (⊤_ Scheme.{u})) (𝒳 : AlgebraicStacks.{u, w} B S hS)
@@ -415,8 +408,8 @@ variable (hZ : B.Contains (⊤_ Scheme.{u})) (𝒳 : AlgebraicStacks.{u, w} B S 
 group algebraic space has `P` over the field. -/
 theorem automorphismLocus_obj_iff (P : MorphismProperty Scheme.{u})
     (x : FieldValuedPoint B S hS 𝒳.val.val) :
-    automorphismLocus B S hS P 𝒳 x.obj ↔ Space.HoldsOnEveryEtaleChart B x.base.left.obj
-      x.base.left.property P
+    automorphismLocus B S hS P 𝒳 x.obj ↔ Space.HoldsOnEveryEtaleChart B x.base.left.1
+      x.base.left.2 P
       (automorphismGroupSpace B S hS 𝒳.val 𝒳.property x.base ⟨x.obj, x.over⟩).obj.X.hom :=
   (automorphismLocus_iff B S hS P 𝒳 ⟨x.obj, x.over⟩).trans
     (holdsOnEveryEtaleChart_isomSpaceOver_hom_iff B S hS 𝒳 P x.base _ _).symm
@@ -427,13 +420,12 @@ private theorem forall_holdsOnEveryEtaleChart_isomSpaceOver_hom_iff_forall_autom
     (P : MorphismProperty Scheme.{u}) :
     letI : 𝒳.val.val.p.IsFibered := 𝒳.val.isFiberedInGroupoids.isFibered
     (∀ (U : BigFppfOver B S hS) (x : 𝒳.val.val.p.Fiber U),
-      Space.HoldsOnEveryEtaleChart B U.left.obj U.left.property P
-          (isomSpaceOver B S hS 𝒳.val U x x).hom) ↔
+      Space.HoldsOnEveryEtaleChart B U.left.1 U.left.2 P (isomSpaceOver B S hS 𝒳.val U x x).hom) ↔
       ∀ x, automorphismLocus B S hS P 𝒳 x :=
   ⟨fun h _ => (automorphismLocus_iff B S hS _ 𝒳 (Functor.Fiber.mk rfl)).mpr
       ((holdsOnEveryEtaleChart_isomSpaceOver_hom_iff B S hS 𝒳 _ _ _ _).mp (h _ _)),
     fun h _ x => (holdsOnEveryEtaleChart_isomSpaceOver_hom_iff B S hS 𝒳 _ _ _ _).mpr
-      ((automorphismLocus_iff B S hS _ 𝒳 x).mp (h x.val))⟩
+      ((automorphismLocus_iff B S hS _ 𝒳 x).mp (h x.1))⟩
 
 /-- An algebraic stack is Deligne–Mumford exactly when all its objects lie in its unramified
 automorphism locus. -/
@@ -464,11 +456,11 @@ private theorem exists_openSubstack_iff_automorphismLocus (P : MorphismProperty 
       Subfunctor (siteTerminalSpace B S hS U))
     (hWmem : letI : 𝒳.val.val.p.IsFibered := 𝒳.val.isFiberedInGroupoids.isFibered
       ∀ (U : BigFppfOver B S hS) (x : 𝒳.val.val.p.Fiber U)
-        (X : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ) (s : (siteTerminalSpace B S hS U).obj X),
-        s ∈ (W U x).obj X ↔ Space.HoldsOnEveryEtaleChart B U.left.obj U.left.property P
+        (X : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ) (s : (siteTerminalSpace B S hS U).obj X),
+        s ∈ (W U x).obj X ↔ Space.HoldsOnEveryEtaleChart B U.left.1 U.left.2 P
           (pullback.snd (isomSpaceOver B S hS 𝒳.val U x x).hom (yonedaEquiv.symm s)))
     (hWopen : ∀ (U : BigFppfOver B S hS) (x : 𝒳.val.val.p.Fiber U),
-      Space.IsOpenSubspace B U.left.obj U.left.property (W U x))
+      Space.IsOpenSubspace B U.left.1 U.left.2 (W U x))
     (X : 𝒳.val.val.obj) :
     (∃ V : OpenSubstack 𝒳, Q V.toAlgebraicStack ∧ V.property X) ↔
       automorphismLocus B S hS P 𝒳 X := by

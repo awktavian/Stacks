@@ -178,7 +178,7 @@ public theorem bijective_forgetToTop_morphism_over_openImmersion
     {Z : LocallyRingedSpace.{u}} (q : Z ⟶ X.toLocallyRingedSpace) :
     Function.Bijective
       (fun g : {g : Z ⟶ U.toLocallyRingedSpace // g ≫ j.toLRSHom = q} ↦
-        (⟨g.val.base, congrArg (fun k : Z ⟶ X.toLocallyRingedSpace ↦ k.base) g.property⟩ :
+        (⟨g.1.base, congrArg (fun k : Z ⟶ X.toLocallyRingedSpace ↦ k.base) g.2⟩ :
           {h : Z.toTopCat ⟶ U.toLocallyRingedSpace.toTopCat // h ≫ j.toLRSHom.base = q.base})) :=
   AlgebraicGeometry.ProEtale.bijective_forgetToTop_morphism_over j.toLRSHom q
 

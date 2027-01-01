@@ -216,7 +216,7 @@ namespace AlgebraicGeometry
 
 open Stacks.GroupCohomology Stacks.EtaleCohomology
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k))
   [IsCurve k f] [Smooth f] [GeometricallyConnected f] (kbar : Type u) [Field kbar]
   [Algebra k kbar] [IsAlgClosed kbar] [Algebra.IsAlgebraic k kbar] [Algebra.IsSeparable k kbar]
   [CompactSpace (kbar ≃ₐ[k] kbar)]
@@ -233,16 +233,13 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj
   [HasDerivedCategory.{w₃} (EtaleModules.{u, 0} Λᵐᵒᵖ (fieldBaseChange (Over.mk f) kbar))]
   [HasDerivedCategory.{w₄} (ModuleCat.{u + 1} Λᵐᵒᵖ)]
 
-set_option maxHeartbeats 1000000 in
--- elaborating the large naturality term `hE`, whose `rfl` arguments unify big derived-category
--- expressions
 /-- **Naturality in `M` of `E = Γ^Gal(X̄, ℋom^•_ℤ(I_M, K)) ≅ RΓ^Gal(X, ℋom_ℤ(ℱ_M, ℱ_μ))`**: for
 `π : N ⟶ M` and a morphism `φ : I_N ⟶ I_M` of injective resolutions of `(j_! ℱ_N)[0]`,
 `(j_! ℱ_M)[0]` over `(j_! ℱ_π)[0]`, the isomorphisms
 `AlgebraicGeometry.galoisHomOpECyclotomicDerivedIso` commute with precomposition by `φ` and
 `RΓ^Gal(X, -)` of `ℋom_ℤ(ℱ_π, ℱ_μ)`. -/
-theorem galoisHomOpECyclotomicDerivedIso_hom_naturality [ConnectedSpace X.obj]
-    {M N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
+theorem galoisHomOpECyclotomicDerivedIso_hom_naturality [ConnectedSpace X.1]
+    {M N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
       (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))}
     (π : N ⟶ M)
@@ -257,16 +254,16 @@ theorem galoisHomOpECyclotomicDerivedIso_hom_naturality [ConnectedSpace X.obj]
           ((representationSheaf B X (y.map (fieldBaseChangeObjProj B X f kbar
             (contains_fieldBaseChange_of_isCurve B X f kbar)).hom) Λ).obj N))))
     [K₀.cocomplex.IsStrictlyGE 0]
-    (hG'M : IsFinitePresentationLocallyConstantModuleSheaf.{u + 1, u, 0, 0} X.obj.smallEtaleTopology
-      (ZMod n) ((etaleModuleRestrictScalars (algebraMap (ZMod n) Λ) X.obj).obj
+    (hG'M : IsFinitePresentationLocallyConstantModuleSheaf.{u + 1, u, 0, 0} X.1.smallEtaleTopology
+      (ZMod n) ((etaleModuleRestrictScalars (algebraMap (ZMod n) Λ) X.1).obj
         ((representationSheaf B X (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom) Λ).obj M)))
-    (hG'N : IsFinitePresentationLocallyConstantModuleSheaf.{u + 1, u, 0, 0} X.obj.smallEtaleTopology
-      (ZMod n) ((etaleModuleRestrictScalars (algebraMap (ZMod n) Λ) X.obj).obj
+    (hG'N : IsFinitePresentationLocallyConstantModuleSheaf.{u + 1, u, 0, 0} X.1.smallEtaleTopology
+      (ZMod n) ((etaleModuleRestrictScalars (algebraMap (ZMod n) Λ) X.1).obj
         ((representationSheaf B X (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom) Λ).obj N)))
     (hω : letI := connectedSpace_of_isCurve B X f
-      Stacks.ModuleInternalHom.IsLocallyConstantInjective X.obj.smallEtaleTopology (ZMod n)
+      Stacks.ModuleInternalHom.IsLocallyConstantInjective X.1.smallEtaleTopology (ZMod n)
         ((representationSheaf B X _ (ZMod n)).obj (cyclotomicContinuousModule B X f kbar y n)))
     (φ : IN.cocomplex ⟶ IM.cocomplex)
     (hφ : IN.ι ≫ φ = (CochainComplex.singleFunctor _ 0).map
@@ -287,10 +284,10 @@ theorem galoisHomOpECyclotomicDerivedIso_hom_naturality [ConnectedSpace X.obj]
                 (cyclotomicContinuousModule B X f kbar y n)).map π.op) := by
   have hE := galoisHomOpEDerivedGlobalSectionsOverIso_hom_naturality Λ kbar
     (compactificationImmersionOverHom j) ((representationSheaf B X _ Λ).map π)
-    ((etaleModuleRestrictScalars (algebraMap (ZMod n) Λ) X.obj).obj
+    ((etaleModuleRestrictScalars (algebraMap (ZMod n) Λ) X.1).obj
         ((representationSheaf B X _ Λ).obj N))
     (Iso.refl _) hG'N
-    ((etaleModuleRestrictScalars (algebraMap (ZMod n) Λ) X.obj).obj
+    ((etaleModuleRestrictScalars (algebraMap (ZMod n) Λ) X.1).obj
         ((representationSheaf B X _ Λ).obj M))
     (Iso.refl _) hG'M _ hω K₀.cocomplex K₀.ι (hι₀ := K₀.quasiIso) (natCast_eq_zero_of_zmodAlgebra Λ)
     rfl rfl IN IM _ rfl φ _ hφ

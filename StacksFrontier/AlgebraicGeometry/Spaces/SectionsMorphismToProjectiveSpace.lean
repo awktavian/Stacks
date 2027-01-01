@@ -53,13 +53,13 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- **Projective `r`-space over an object `Y` of the site, as an object of the site.** -/
 def projectiveSpaceOverSiteObject (Y : BigFppfOver B S hS) (r : ℕ) : BigFppfOver B S hS :=
-  siteObject B S hS (contains_projectiveSpaceOver B Y.left.obj Y.left.property r)
-    ((projectiveSpaceOver r Y.left.obj ↘ Y.left.obj) ≫ Y.hom.hom)
+  siteObject B S hS (contains_projectiveSpaceOver B Y.left.1 Y.left.2 r)
+    ((projectiveSpaceOver r Y.left.1 ↘ Y.left.1) ≫ Y.hom.1)
 
 /-- The projection `ℙʳ_Y ⟶ Y`, as a morphism of the site. -/
 def projectiveSpaceOverSiteObjectProj (Y : BigFppfOver B S hS) (r : ℕ) :
     projectiveSpaceOverSiteObject B S hS Y r ⟶ Y :=
-  Over.homMk (ObjectProperty.homMk (projectiveSpaceOver r Y.left.obj ↘ Y.left.obj)) rfl
+  Over.homMk (ObjectProperty.homMk (projectiveSpaceOver r Y.left.1 ↘ Y.left.1)) rfl
 
 /-- A morphism of schemes into `ℙʳ_Y` lying over a morphism of the site into `Y`, as a morphism
 of the site. -/
@@ -70,13 +70,13 @@ def projectiveSpaceOverSiteHom {Y T : BigFppfOver B S hS} (r : ℕ) (a : T ⟶ Y
     ((BigFppfOver.toScheme B S hS).map a) g)) (by
       apply ObjectProperty.hom_ext
       change Stacks.AmpleProjectiveImmersion.liftOver ((BigFppfOver.toScheme B S hS).map a) g ≫
-        (projectiveSpaceOver r Y.left.obj ↘ Y.left.obj) ≫ Y.hom.hom = T.hom.hom
+        (projectiveSpaceOver r Y.left.1 ↘ Y.left.1) ≫ Y.hom.1 = T.hom.1
       rw [← Category.assoc]
       change (Stacks.AmpleProjectiveImmersion.liftOver ((BigFppfOver.toScheme B S hS).map a) g ≫
-        pullback.fst (terminal.from Y.left.obj)
-          (terminal.from (projectiveSpaceAtUniverse.{u} r))) ≫ Y.hom.hom = T.hom.hom
+        pullback.fst (terminal.from Y.left.1)
+          (terminal.from (projectiveSpaceAtUniverse.{u} r))) ≫ Y.hom.1 = T.hom.1
       rw [Stacks.AmpleProjectiveImmersion.liftOver_fst]
-      exact congrArg (fun k ↦ k.hom) (Over.w a))
+      exact congrArg (fun k ↦ k.1) (Over.w a))
 
 /-- **`AlgebraicGeometry.Space.projectiveSpaceOverSiteHom` is natural in the source.** -/
 theorem comp_projectiveSpaceOverSiteHom {Y T T' : BigFppfOver B S hS} (r : ℕ) (h : T' ⟶ T)
@@ -85,7 +85,7 @@ theorem comp_projectiveSpaceOverSiteHom {Y T T' : BigFppfOver B S hS} (r : ℕ) 
       projectiveSpaceOverSiteHom B S hS r (h ≫ a) ((BigFppfOver.toScheme B S hS).map h ≫ g) := by
   apply Over.OverMorphism.ext
   apply ObjectProperty.hom_ext
-  change (BigFppfOver.toScheme B S hS).map h ≫
+  show (BigFppfOver.toScheme B S hS).map h ≫
       Stacks.AmpleProjectiveImmersion.liftOver ((BigFppfOver.toScheme B S hS).map a) g =
     Stacks.AmpleProjectiveImmersion.liftOver ((BigFppfOver.toScheme B S hS).map (h ≫ a))
       ((BigFppfOver.toScheme B S hS).map h ≫ g)
@@ -167,7 +167,7 @@ theorem nonvanishingLocus_hom_app_iso {Z : Scheme.{u}} {A A' : Z.Modules} (e : A
 
 section Tuple
 
-variable {X : AlgebraicSpaces B S hS} (M : Modules.{u, u} B S hS X.obj X.property)
+variable {X : AlgebraicSpaces B S hS} (M : Modules.{u, u} B S hS X.1 X.2)
 
 /-- **The read module, as an opaque copy.** It is `AlgebraicGeometry.Space.pointModule`
 (`AlgebraicGeometry.Space.pointBundle_def`). -/
@@ -184,7 +184,7 @@ abbrev pointBundleIso (T : BigFppfOver B S hS) (k : representedAlgebraicSpace B 
 noncomputable irreducible_def pointBundleSection (T : BigFppfOver B S hS)
     (k : representedAlgebraicSpace B S hS T ⟶ X)
     (σ : (globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)).obj M) :
+      (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).obj M) :
     Γ(pointBundle B S hS M T k, ⊤) :=
   Scheme.Modules.Hom.app (pointBundleIso B S hS M T k).inv ⊤ (pointGlobalSection B S hS M T k σ)
 
@@ -192,7 +192,7 @@ noncomputable irreducible_def pointBundleSection (T : BigFppfOver B S hS)
 theorem nonvanishingLocus_pointBundleSection (T : BigFppfOver B S hS)
     (k : representedAlgebraicSpace B S hS T ⟶ X)
     (σ : (globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)).obj M) :
+      (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).obj M) :
     Stacks.Ample.nonvanishingLocus (pointBundle B S hS M T k) (pointBundleSection B S hS M T k σ) =
       Stacks.Ample.nonvanishingLocus (pointModule B S hS M T k)
         (pointGlobalSection B S hS M T k σ) := by
@@ -226,7 +226,7 @@ theorem pointModuleComparison_app_pullbackGlobalSections
     {T T' : BigFppfOver B S hS} (h : T' ⟶ T) (k : representedAlgebraicSpace B S hS T ⟶ X)
     (k' : representedAlgebraicSpace B S hS T' ⟶ X) (e : representedMap B S hS h ≫ k = k')
     (σ : (globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)).obj M) :
+      (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).obj M) :
     Scheme.Modules.Hom.app (pointModuleComparison B S hS M h k k' e) ⊤
         (pullbackGlobalSections ((BigFppfOver.toScheme B S hS).map h)
           (pointModule B S hS M T k) (pointGlobalSection B S hS M T k σ)) =
@@ -240,7 +240,7 @@ theorem pointBundleComparison_app_pullbackGlobalSections
     {T T' : BigFppfOver B S hS} (h : T' ⟶ T) (k : representedAlgebraicSpace B S hS T ⟶ X)
     (k' : representedAlgebraicSpace B S hS T' ⟶ X) (e : representedMap B S hS h ≫ k = k')
     (σ : (globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)).obj M) :
+      (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).obj M) :
     Scheme.Modules.Hom.app (pointBundleComparison B S hS M h k k' e) ⊤
         (pullbackGlobalSections ((BigFppfOver.toScheme B S hS).map h) (pointBundle B S hS M T k)
           (pointBundleSection B S hS M T k σ)) =
@@ -250,11 +250,10 @@ theorem pointBundleComparison_app_pullbackGlobalSections
     (pointBundleIso B S hS M T' k') (pointModuleComparison B S hS M h k k' e) _ _
     (pointModuleComparison_app_pullbackGlobalSections B S hS M h k k' e σ)
 
-variable (hinv : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.obj X.property).O)).property M)
+variable (hinv : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property M)
     {r : ℕ} (s : Fin (r + 1) → (globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)).obj M)
+      (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).obj M)
 
 include hinv in
 /-- An invertible module on an algebraic space is quasi-coherent on the site. -/
@@ -270,20 +269,20 @@ theorem isInvertibleModule_pointBundle (T : BigFppfOver B S hS)
   exact Stacks.SheafOfModules.Invertible.isInvertible_of_iso _ _ (pointBundleIso B S hS M T k).symm
 
 /-- The open subspace of `X` where the sections `s` have no common zero. -/
-abbrev sectionsGenerationLocus : Subfunctor X.obj :=
+abbrev sectionsGenerationLocus : Subfunctor X.1 :=
   sectionsGenerationSubfunctor B S hS M s (isQuasicoherentOnSite_of_isInvertible' B S hS M hinv)
 
 /-- The read sections at a scheme point of the generation locus generate the read module. -/
 theorem generatesStalks_pointBundleSection (T : BigFppfOver B S hS)
     (x : (sectionsGenerationLocus B S hS M hinv s).toFunctor.obj (op T)) :
     Stacks.ProjectiveFromSections.GeneratesStalks
-      (L := pointBundle B S hS M T (sectionPoint B S hS x.val))
-      (fun i ↦ pointBundleSection B S hS M T (sectionPoint B S hS x.val) (s i)) := by
-  have := isInvertibleModule_pointBundle B S hS M hinv T (sectionPoint B S hS x.val)
+      (L := pointBundle B S hS M T (sectionPoint B S hS x.1))
+      (fun i ↦ pointBundleSection B S hS M T (sectionPoint B S hS x.1) (s i)) := by
+  have := isInvertibleModule_pointBundle B S hS M hinv T (sectionPoint B S hS x.1)
   refine Stacks.AmpleImmersionReduction.generatesStalks_of_forall_exists_mem _ fun z ↦ ?_
-  obtain ⟨i, hi⟩ := x.property z
+  obtain ⟨i, hi⟩ := x.2 z
   refine ⟨i, ?_⟩
-  change z ∈ Stacks.Ample.nonvanishingLocus _ _
+  show z ∈ Stacks.Ample.nonvanishingLocus _ _
   rwa [nonvanishingLocus_pointBundleSection]
 
 /-- **The generating pair read at a scheme point of the generation locus**: the read module, which
@@ -291,9 +290,9 @@ is invertible, with the read sections, which have no common zero, hence generate
 abbrev pointGeneratingTuple (T : BigFppfOver B S hS)
     (x : (sectionsGenerationLocus B S hS M hinv s).toFunctor.obj (op T)) :
     Stacks.ProjectiveSpaceModuli.GeneratingTuple ((BigFppfOver.toScheme B S hS).obj T) r :=
-  ⟨pointBundle B S hS M T (sectionPoint B S hS x.val),
-    isInvertibleModule_pointBundle B S hS M hinv T (sectionPoint B S hS x.val),
-    fun i ↦ pointBundleSection B S hS M T (sectionPoint B S hS x.val) (s i),
+  ⟨pointBundle B S hS M T (sectionPoint B S hS x.1),
+    isInvertibleModule_pointBundle B S hS M hinv T (sectionPoint B S hS x.1),
+    fun i ↦ pointBundleSection B S hS M T (sectionPoint B S hS x.1) (s i),
     generatesStalks_pointBundleSection B S hS M hinv s T x⟩
 
 /-- **The morphism `T ⟶ ℙʳ_ℤ` classifying the generating pair read at a scheme point** (Stacks
@@ -307,9 +306,9 @@ def pointClassifyingMap (T : BigFppfOver B S hS)
 /-- The scheme point of a section of the generation locus, moved along a morphism of the site. -/
 theorem representedMap_comp_sectionPoint_map {T T' : BigFppfOver B S hS} (h : T' ⟶ T)
     (x : (sectionsGenerationLocus B S hS M hinv s).toFunctor.obj (op T)) :
-    representedMap B S hS h ≫ sectionPoint B S hS x.val = sectionPoint B S hS
-      ((sectionsGenerationLocus B S hS M hinv s).toFunctor.map h.op x).val :=
-  representedMap_comp_sectionPoint B S hS h x.val
+    representedMap B S hS h ≫ sectionPoint B S hS x.1 = sectionPoint B S hS
+      ((sectionsGenerationLocus B S hS M hinv s).toFunctor.map h.op x).1 :=
+  representedMap_comp_sectionPoint B S hS h x.1
 
 /-- **The read pair at `h ≫ t` is the pullback along `h` of the read pair at `t`**, up to the
 identification of Stacks 01NE. -/
@@ -321,15 +320,15 @@ theorem isomorphic_pullbackTuple_pointGeneratingTuple {T T' : BigFppfOver B S hS
       (pointGeneratingTuple B S hS M hinv s T'
         ((sectionsGenerationLocus B S hS M hinv s).toFunctor.map h.op x)) :=
   isomorphic_pullbackTuple_of_comparison ((BigFppfOver.toScheme B S hS).map h) _ _
-    (pointBundleComparison B S hS M h (sectionPoint B S hS x.val)
-      (sectionPoint B S hS ((sectionsGenerationLocus B S hS M hinv s).toFunctor.map h.op x).val)
+    (pointBundleComparison B S hS M h (sectionPoint B S hS x.1)
+      (sectionPoint B S hS ((sectionsGenerationLocus B S hS M hinv s).toFunctor.map h.op x).1)
       (representedMap_comp_sectionPoint_map B S hS M hinv s h x))
     (isIso_pointBundleComparison B S hS M (isQuasicoherentOnSite_of_isInvertible' B S hS M hinv)
-      h (sectionPoint B S hS x.val)
-      (sectionPoint B S hS ((sectionsGenerationLocus B S hS M hinv s).toFunctor.map h.op x).val)
+      h (sectionPoint B S hS x.1)
+      (sectionPoint B S hS ((sectionsGenerationLocus B S hS M hinv s).toFunctor.map h.op x).1)
       (representedMap_comp_sectionPoint_map B S hS M hinv s h x))
-    (fun i ↦ pointBundleComparison_app_pullbackGlobalSections B S hS M h (sectionPoint B S hS x.val)
-      (sectionPoint B S hS ((sectionsGenerationLocus B S hS M hinv s).toFunctor.map h.op x).val)
+    (fun i ↦ pointBundleComparison_app_pullbackGlobalSections B S hS M h (sectionPoint B S hS x.1)
+      (sectionPoint B S hS ((sectionsGenerationLocus B S hS M hinv s).toFunctor.map h.op x).1)
       (representedMap_comp_sectionPoint_map B S hS M hinv s h x) (s i))
 
 /-- **The classifying maps are natural in the scheme point.** -/
@@ -355,27 +354,27 @@ theorem comp_pointClassifyingMap {T T' : BigFppfOver B S hS} (h : T' ⟶ T)
 open subspace `U` where the sections `s` generate, for a morphism `g : X ⟶ h_Y`.  At a scheme
 point `t` of `U` over `T` it is the morphism `T ⟶ ℙʳ_Y` lying over `g ∘ t` whose component to
 `ℙʳ_ℤ` classifies the pair read at `t` (Stacks 01NE). -/
-def sectionsMorphismToProjectiveSpace {Y : BigFppfOver B S hS} (g : X.obj ⟶ yoneda.obj Y) :
+def sectionsMorphismToProjectiveSpace {Y : BigFppfOver B S hS} (g : X.1 ⟶ yoneda.obj Y) :
     (sectionsGenerationLocus B S hS M hinv s).toFunctor ⟶
       yoneda.obj (projectiveSpaceOverSiteObject B S hS Y r) where
-  app T := TypeCat.ofHom fun x ↦ projectiveSpaceOverSiteHom B S hS r (g.app T x.val)
+  app T := TypeCat.ofHom fun x ↦ projectiveSpaceOverSiteHom B S hS r (g.app T x.1)
     (pointClassifyingMap B S hS M hinv s T.unop x)
   naturality T T' h := by
     refine ConcreteCategory.hom_ext _ _ fun x ↦ ?_
-    change projectiveSpaceOverSiteHom B S hS r (g.app T' (X.obj.map h x.val))
+    change projectiveSpaceOverSiteHom B S hS r (g.app T' (X.1.map h x.1))
         (pointClassifyingMap B S hS M hinv s T'.unop
           ((sectionsGenerationLocus B S hS M hinv s).toFunctor.map h.unop.op x)) =
-      h.unop ≫ projectiveSpaceOverSiteHom B S hS r (g.app T x.val)
+      h.unop ≫ projectiveSpaceOverSiteHom B S hS r (g.app T x.1)
         (pointClassifyingMap B S hS M hinv s T.unop x)
     rw [comp_projectiveSpaceOverSiteHom, comp_pointClassifyingMap]
     congr 1
-    exact ConcreteCategory.congr_hom (g.naturality h) x.val
+    exact ConcreteCategory.congr_hom (g.naturality h) x.1
 
 /-- The value of `φ` at a scheme point of the generation locus. -/
-theorem sectionsMorphismToProjectiveSpace_app {Y : BigFppfOver B S hS} (g : X.obj ⟶ yoneda.obj Y)
+theorem sectionsMorphismToProjectiveSpace_app {Y : BigFppfOver B S hS} (g : X.1 ⟶ yoneda.obj Y)
     (T : BigFppfOver B S hS) (x : (sectionsGenerationLocus B S hS M hinv s).toFunctor.obj (op T)) :
     (sectionsMorphismToProjectiveSpace B S hS M hinv s g).app (op T) x =
-      projectiveSpaceOverSiteHom B S hS r (g.app (op T) x.val)
+      projectiveSpaceOverSiteHom B S hS r (g.app (op T) x.1)
         (pointClassifyingMap B S hS M hinv s T x) :=
   rfl
 

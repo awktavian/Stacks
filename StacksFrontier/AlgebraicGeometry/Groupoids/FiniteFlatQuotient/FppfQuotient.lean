@@ -241,13 +241,13 @@ private theorem exists_chart_aux (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.
     exact MorphismProperty.RespectsIso.precomp _ PXo.inv _
       (MorphismProperty.RespectsIso.precomp _ eθ.inv _ h02WU)
   · have hisoe : IsIso (Over.Hom.left (eqToHom H.objects_eq.symm)) := by
-      change IsIso ((Over.forget S).map (eqToHom H.objects_eq.symm))
+      show IsIso ((Over.forget S).map (eqToHom H.objects_eq.symm))
       infer_instance
     rw [hFc, Over.comp_left]
     exact MorphismProperty.RespectsIso.precomp (@IsFiniteLocallyFree.{u})
       (Over.Hom.left (eqToHom H.objects_eq.symm)) π.left hflfπ
   · have hisoe : IsIso (Over.Hom.left (eqToHom H.objects_eq.symm)) := by
-      change IsIso ((Over.forget S).map (eqToHom H.objects_eq.symm))
+      show IsIso ((Over.forget S).map (eqToHom H.objects_eq.symm))
       infer_instance
     have hresp : MorphismProperty.RespectsIso (@Surjective.{u}) :=
       MorphismProperty.IsStableUnderBaseChange.respectsIso
@@ -389,8 +389,7 @@ theorem exists_schemeQuotient (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Con
   -- the charts
   choose Vo Xo v c f hsz hoi hrng hpo hflf hsrj hsq using
     fun i : invariantAffineIndex G =>
-      exists_chart_of_isInvariantAffineOpen B S hS G hU (i : G.objects.left.Opens) i.property
-        i.val.property
+      exists_chart_of_isInvariantAffineOpen B S hS G hU (i : G.objects.left.Opens) i.2 i.1.2
   -- the charts cover the object scheme
   have hcovU : ∀ x : (BigFppfOver.toScheme B S hS).obj (objectsSite B S hS G hU),
       ∃ i, x ∈ Set.range ((BigFppfOver.toScheme B S hS).map (v i)).base := by

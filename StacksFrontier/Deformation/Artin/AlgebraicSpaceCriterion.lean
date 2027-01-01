@@ -84,7 +84,7 @@ theorem ofArrows_mem_etaleTopology_of_isOpenImmersion {T : BigFppfOver B S hS} {
   let E : PreZeroHypercover.{u + 1} T.left :=
     ⟨ULift.{u + 1} ι, fun i => (X i.down).left, fun i => (f i.down).left⟩
   have hE : IsEtaleCovering (⟨T.left, E⟩ : Covering B.Schemes) := by
-    change Presieve.ofArrows (fun i => B.inclusion.obj (E.X i)) (fun i => B.inclusion.map (E.f i))
+    show Presieve.ofArrows (fun i => B.inclusion.obj (E.X i)) (fun i => B.inclusion.map (E.f i))
       ∈ Scheme.etalePrecoverage (B.inclusion.obj T.left)
     refine (Scheme.ofArrows_mem_precoverage_iff (P := @Etale.{u})).2 ⟨fun x => ?_, fun i => ?_⟩
     · obtain ⟨i, hi⟩ := hcov x
@@ -222,7 +222,7 @@ theorem isSurjective_pullback_fst_of_cover {V : BigFppfOver B S hS} (a : yoneda.
   refine ⟨z.class B S hS (pullback β a), ?_⟩
   rw [Space.pointsMap_class]
   congr 1
-  change Space.FieldValuedPoint.mk _ _ _ ((pullback.fst β a).app _ (yonedaEquiv
+  show Space.FieldValuedPoint.mk _ _ _ ((pullback.fst β a).app _ (yonedaEquiv
     (pullback.lift (yoneda.map ψ) (yoneda.map g) hw))) = p
   rw [← yonedaEquiv_comp, pullback.lift_fst, yonedaEquiv_yoneda_map]
 
@@ -252,7 +252,7 @@ theorem isAlgebraicSpace_of_isRelativelySmooth_objectMorphism_of_cover
     IsAlgebraicSpace B S hS F := by
   let a : yoneda.obj V ⟶ F := yonedaEquiv.symm t
   let e := schemeToElements (B := B) (S := S) (hS := hS) V
-  let g := (Stack.associatedMap B S hS a).val
+  let g := (Stack.associatedMap B S hS a).1
   have ha := Space.isRepresentableByAlgebraicSpaces_of_diagonal B S hS hdiag
     (isAlgebraicSpace_yoneda B S hS V) a
   have hg := (Stack.isRepresentableByAlgebraicSpaces_iff_associatedMap B S hS a).mp ha
@@ -352,7 +352,7 @@ theorem exists_chart_of_model [IsLocallyNoetherian S]
         letI : Fact (IsPredeformationCategory (BasedCategory.ofFunctor
             (predeformationCategory iΛ ((Stack.fibredCategory B S hS F).val.p ⋙
               Over.post B.inclusion) x₀ hx₀).projection).p) := ⟨hD.predeformation⟩
-        letI : Fact (SchlessingerConditionS2 (Functor.Elements.π (isomorphismClasses
+        letI : Fact (SchlessingerConditionS2 (CategoryOfElements.π (isomorphismClasses
             (BasedCategory.ofFunctor (predeformationCategory iΛ
               ((Stack.fibredCategory B S hS F).val.p ⋙ Over.post B.inclusion) x₀
                 hx₀).projection)
@@ -370,47 +370,47 @@ theorem exists_chart_of_model [IsLocallyNoetherian S]
         (hx : ((Stack.fibredCategory B S hS F).val.p ⋙ Over.post B.inclusion).obj x = U)
         (u₀ : U.left), IsFiniteTypePoint u₀ →
         IsVersalAt U ((Stack.fibredCategory B S hS F).val.p ⋙ Over.post B.inclusion) u₀ x hx →
-        ∃ W : U.left.Opens, u₀ ∈ W.carrier ∧ ∀ u : U.left, u ∈ W.carrier → IsFiniteTypePoint u →
+        ∃ W : U.left.Opens, u₀ ∈ W.1 ∧ ∀ u : U.left, u ∈ W.1 → IsFiniteTypePoint u →
           IsVersalAt U ((Stack.fibredCategory B S hS F).val.p ⋙ Over.post B.inclusion) u x hx)
     (hG : ∀ s : S, IsFiniteTypePoint s → IsGRing (S.presheaf.stalk s))
-    (W : S.affineOpens) (N : AffineFiniteTypeOver (W.val : Scheme.{u}))
+    (W : S.affineOpens) (N : AffineFiniteTypeOver (W.1 : Scheme.{u}))
     (hN : B.Contains N.obj) (hfield : IsField Γ(N.obj, ⊤))
-    (xM : F.obj (op (Over.mk (⟨N.hom ≫ W.val.ι⟩ : B.obj hN ⟶ B.obj hS)))) :
+    (xM : F.obj (op (Over.mk (⟨N.hom ≫ W.1.ι⟩ : B.obj hN ⟶ B.obj hS)))) :
     ∃ (V : BigFppfOver B S hS) (t : F.obj (op V)),
       LocallyOfFiniteType (B.inclusion.map V.hom) ∧ QuasiCompact (B.inclusion.map V.hom) ∧
       Stack.IsRelativelySmooth B S hS
         (Stack.objectMorphism B S hS (Stack.fibredCategory B S hS F)
           (fibredCategoryFiberMk t)) ∧
-      ∃ g : (Over.mk (⟨N.hom ≫ W.val.ι⟩ : B.obj hN ⟶ B.obj hS) : BigFppfOver B S hS) ⟶ V,
+      ∃ g : (Over.mk (⟨N.hom ≫ W.1.ι⟩ : B.obj hN ⟶ B.obj hS) : BigFppfOver B S hS) ⟶ V,
         F.map g.op t = xM := by
   let : Field Γ(N.obj, ⊤) := hfield.toField
   let k : Type u := Γ(N.obj, ⊤)
-  let i₀ : Spec (.of k) ⟶ S := N.obj.isoSpec.inv ≫ N.hom ≫ W.val.ι
-  have : IsOpenImmersion W.val.ι := W.val.instIsOpenImmersionι
+  let i₀ : Spec (.of k) ⟶ S := N.obj.isoSpec.inv ≫ N.hom ≫ W.1.ι
+  have : IsOpenImmersion W.1.ι := W.1.instIsOpenImmersionι
   have hlft : LocallyOfFiniteType i₀ := by
-    change LocallyOfFiniteType (N.obj.isoSpec.inv ≫ N.hom ≫ W.val.ι)
+    show LocallyOfFiniteType (N.obj.isoSpec.inv ≫ N.hom ≫ W.1.ι)
     infer_instance
   have hqc : QuasiCompact i₀ := inferInstance
   have hK : B.Contains (Spec (.of k)) :=
     Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact i₀ hS
   let A : BigFppfOver B S hS := Over.mk (⟨i₀⟩ : B.obj hK ⟶ B.obj hS)
-  let M : BigFppfOver B S hS := Over.mk (⟨N.hom ≫ W.val.ι⟩ : B.obj hN ⟶ B.obj hS)
+  let M : BigFppfOver B S hS := Over.mk (⟨N.hom ≫ W.1.ι⟩ : B.obj hN ⟶ B.obj hS)
   let isoSite : A ⟶ M := BigFppfOver.homOfComp (X := A) (Y := M) N.obj.isoSpec.inv rfl
   let invSite : M ⟶ A := BigFppfOver.homOfComp (X := M) (Y := A) N.obj.isoSpec.hom
     (by
-      change N.obj.isoSpec.hom ≫ N.obj.isoSpec.inv ≫ N.hom ≫ W.val.ι = N.hom ≫ W.val.ι
+      show N.obj.isoSpec.hom ≫ N.obj.isoSpec.inv ≫ N.hom ≫ W.1.ι = N.hom ≫ W.1.ι
       rw [Iso.hom_inv_id_assoc])
   have hinv : invSite ≫ isoSite = 𝟙 M :=
     BigFppfOver.homOfComp_comp_homOfComp _ _ _ _ N.obj.isoSpec.hom_inv_id
   let x' : F.obj (op A) := F.map isoSite.op xM
   let 𝒳 := Stack.fibredCategory B S hS F
-  have hx₀ : (𝒳.val.p ⋙ Over.post B.inclusion).obj (fibredCategoryFiberMk x').val =
+  have hx₀ : (𝒳.val.p ⋙ Over.post B.inclusion).obj (fibredCategoryFiberMk x').1 =
       Over.mk i₀ := rfl
   have hs : IsFiniteTypePoint (i₀ (IsLocalRing.closedPoint k)) :=
     isFiniteTypePoint_of_locallyOfFiniteType_fieldPoint i₀ hlft
   obtain ⟨V, y, hV, hVqc, hsm, ⟨a⟩⟩ := exists_isRelativelySmooth_objectMorphism_of_fieldPoint B S hS
     𝒳 (fun V y => isRepresentableByAlgebraicSpaces_objectMorphism_of_diagonal hdiag y) hlim hRS
-    htangent heff hopen i₀ (fibredCategoryFiberMk x').val hx₀ hlft hqc (hG _ hs)
+    htangent heff hopen i₀ (fibredCategoryFiberMk x').1 hx₀ hlft hqc (hG _ hs)
   obtain ⟨t, rfl⟩ := exists_eq_fibredCategoryFiberMk y
   refine ⟨V, t, hV, hVqc, hsm, invSite ≫ 𝒳.val.p.map a, ?_⟩
   have ha : x' = F.map (𝒳.val.p.map a).op t := fiber_as_eq_of_hom a
@@ -463,7 +463,7 @@ theorem exists_chart_of_artinAxioms [IsLocallyNoetherian S]
         letI : Fact (IsPredeformationCategory (BasedCategory.ofFunctor
             (predeformationCategory iΛ ((Stack.fibredCategory B S hS F).val.p ⋙
               Over.post B.inclusion) x₀ hx₀).projection).p) := ⟨hD.predeformation⟩
-        letI : Fact (SchlessingerConditionS2 (Functor.Elements.π (isomorphismClasses
+        letI : Fact (SchlessingerConditionS2 (CategoryOfElements.π (isomorphismClasses
             (BasedCategory.ofFunctor (predeformationCategory iΛ
               ((Stack.fibredCategory B S hS F).val.p ⋙ Over.post B.inclusion) x₀
                 hx₀).projection)
@@ -481,7 +481,7 @@ theorem exists_chart_of_artinAxioms [IsLocallyNoetherian S]
         (hx : ((Stack.fibredCategory B S hS F).val.p ⋙ Over.post B.inclusion).obj x = U)
         (u₀ : U.left), IsFiniteTypePoint u₀ →
         IsVersalAt U ((Stack.fibredCategory B S hS F).val.p ⋙ Over.post B.inclusion) u₀ x hx →
-        ∃ W : U.left.Opens, u₀ ∈ W.carrier ∧ ∀ u : U.left, u ∈ W.carrier → IsFiniteTypePoint u →
+        ∃ W : U.left.Opens, u₀ ∈ W.1 ∧ ∀ u : U.left, u ∈ W.1 → IsFiniteTypePoint u →
           IsVersalAt U ((Stack.fibredCategory B S hS F).val.p ⋙ Over.post B.inclusion) u x hx)
     (hG : ∀ s : S, IsFiniteTypePoint s → IsGRing (S.presheaf.stalk s)) :
     ∃ (V : BigFppfOver B S hS) (t : F.obj (op V)),
@@ -497,35 +497,35 @@ theorem exists_chart_of_artinAxioms [IsLocallyNoetherian S]
   obtain ⟨T₀, hT₀⟩ := hsize
   let 𝒳 := Stack.fibredCategory B S hS F
   have hmodels : ∀ W : S.affineOpens, ∃ (I : Type u)
-      (M : I → AffineFiniteTypeOver (W.val : Scheme.{u})),
+      (M : I → AffineFiniteTypeOver (W.1 : Scheme.{u})),
       Cardinal.mk I ≤ Cardinal.aleph0 * 2 ^ max Cardinal.aleph0
-        (Cardinal.mk Γ((W.val : Scheme.{u}), ⊤)) ∧
-      ∀ N : AffineFiniteTypeOver (W.val : Scheme.{u}),
+        (Cardinal.mk Γ((W.1 : Scheme.{u}), ⊤)) ∧
+      ∀ N : AffineFiniteTypeOver (W.1 : Scheme.{u}),
         ∃ i, ∃ e : (M i).obj ≅ N.obj, e.hom ≫ N.hom = (M i).hom := by
     intro W
-    have : IsAffine (W.val : Scheme.{u}) := W.property
+    have : IsAffine (W.1 : Scheme.{u}) := W.2
     exact exists_index_affineFiniteTypeOver _
   choose I M hIcard hM using hmodels
   have hMc : ∀ W i, B.Contains (M W i).obj := fun W i => by
-    have : IsOpenImmersion W.val.ι := W.val.instIsOpenImmersionι
-    exact Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact ((M W i).hom ≫ W.val.ι) hS
+    have : IsOpenImmersion W.1.ι := W.1.instIsOpenImmersionι
+    exact Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact ((M W i).hom ≫ W.1.ι) hS
   let MO : ∀ W i, BigFppfOver B S hS := fun W i =>
-    Over.mk (⟨(M W i).hom ≫ W.val.ι⟩ : B.obj (hMc W i) ⟶ B.obj hS)
+    Over.mk (⟨(M W i).hom ≫ W.1.ι⟩ : B.obj (hMc W i) ⟶ B.obj hS)
   let J := Σ (W : S.affineOpens), Σ (i : I W),
     {x : F.obj (op (MO W i)) // IsField Γ((M W i).obj, ⊤)}
   have hchart : ∀ j : J, ∃ (V : BigFppfOver B S hS) (t : F.obj (op V)),
       LocallyOfFiniteType (B.inclusion.map V.hom) ∧ QuasiCompact (B.inclusion.map V.hom) ∧
       Stack.IsRelativelySmooth B S hS (Stack.objectMorphism B S hS 𝒳 (fibredCategoryFiberMk t)) ∧
-      ∃ g : MO j.1 j.2.1 ⟶ V, F.map g.op t = j.2.2.val := fun j =>
+      ∃ g : MO j.1 j.2.1 ⟶ V, F.map g.op t = j.2.2.1 := fun j =>
     exists_chart_of_model hdiag hlim hRS htangent heff hopen hG j.1 (M j.1 j.2.1) (hMc _ _)
-      j.2.2.property j.2.2.val
+      j.2.2.2 j.2.2.1
   choose V t hVlft hVqc hVsm g hg using hchart
   let κ₀ : Cardinal.{u} := max S.size ((BigFppfOver.toScheme B S hS).obj T₀).size
   let μ : Cardinal.{u} := 2 ^ κ₀
   have hκμ : κ₀ ≤ μ := (Cardinal.cantor κ₀).le
   have hSμ : S.size ≤ μ := (le_max_left _ _).trans hκμ
   have hℵ : Cardinal.aleph0 ≤ μ := S.aleph0_le_size.trans hSμ
-  have hμ : μ < B.cutoff := B.cutoff_isStrongPrelimit (max_lt hS T₀.left.property)
+  have hμ : μ < B.cutoff := B.cutoff_isStrongPrelimit (max_lt hS T₀.left.2)
   have hsizes : ∀ j, ((BigFppfOver.toScheme B S hS).obj (V j)).size ≤ μ := fun j => by
     have := hVlft j
     have := hVqc j
@@ -535,20 +535,20 @@ theorem exists_chart_of_artinAxioms [IsLocallyNoetherian S]
     intro W i
     by_cases hf : IsField Γ((M W i).obj, ⊤)
     · let : Field Γ((M W i).obj, ⊤) := hf.toField
-      have : IsOpenImmersion W.val.ι := W.val.instIsOpenImmersionι
+      have : IsOpenImmersion W.1.ι := W.1.instIsOpenImmersionι
       refine (Cardinal.mk_subtype_le _).trans ((hT₀ (MO W i) Γ((M W i).obj, ⊤)
         ⟨(M W i).obj.isoSpec⟩ ?_).trans ((le_max_right _ _).trans hκμ))
-      change LocallyOfFiniteType ((M W i).hom ≫ W.val.ι)
+      show LocallyOfFiniteType ((M W i).hom ≫ W.1.ι)
       infer_instance
-    · exact (Cardinal.mk_eq_zero_iff.mpr ⟨fun x => hf x.property⟩).le.trans (zero_le)
+    · exact (Cardinal.mk_eq_zero_iff.mpr ⟨fun x => hf x.2⟩).le.trans (zero_le)
   have hI : ∀ W, Cardinal.mk (I W) ≤ μ := by
     intro W
     refine (hIcard W).trans ?_
-    have h1 : max Cardinal.aleph0 (Cardinal.mk Γ((W.val : Scheme.{u}), ⊤)) ≤ κ₀ := by
+    have h1 : max Cardinal.aleph0 (Cardinal.mk Γ((W.1 : Scheme.{u}), ⊤)) ≤ κ₀ := by
       refine max_le (S.aleph0_le_size.trans (le_max_left _ _)) ?_
-      have : IsAffine (W.val : Scheme.{u}) := W.property
-      exact ((Scheme.mk_sections_le_size (W.val : Scheme.{u}) ⟨⊤, isAffineOpen_top _⟩).trans
-        (Scheme.size_coe_opens_le S W.val)).trans (le_max_left _ _)
+      have : IsAffine (W.1 : Scheme.{u}) := W.2
+      exact ((Scheme.mk_sections_le_size (W.1 : Scheme.{u}) ⟨⊤, isAffineOpen_top _⟩).trans
+        (Scheme.size_coe_opens_le S W.1)).trans (le_max_left _ _)
     exact (mul_le_mul' hℵ (Cardinal.power_le_power_left two_ne_zero h1)).trans
       (Cardinal.mul_eq_self hℵ).le
   have hσ : ∀ {α : Type u} {β : α → Type u}, Cardinal.mk α ≤ μ →
@@ -564,7 +564,7 @@ theorem exists_chart_of_artinAxioms [IsLocallyNoetherian S]
     ((isSheaf_iff_isSheaf_of_type _ _).mp hF) c hcoi hcdisj hccov t
   refine ⟨Z, τ, ?_, ?_⟩
   · let p := 𝒳.val.p
-    let xZ : 𝒳.val.obj := (fibredCategoryFiberMk τ).val
+    let xZ : 𝒳.val.obj := (fibredCategoryFiberMk τ).1
     let q := p ⋙ Over.post B.inclusion
     have hZlft : LocallyOfFiniteType (q.obj xZ).hom := by
       let 𝒰 : ((BigFppfOver.toScheme B S hS).obj Z).OpenCover :=
@@ -577,7 +577,7 @@ theorem exists_chart_of_artinAxioms [IsLocallyNoetherian S]
       have : IsZariskiLocalAtSource @LocallyOfFiniteType.{u} :=
         HasRingHomProperty.instIsZariskiLocalAtSource
       refine IsZariskiLocalAtSource.of_openCover (P := @LocallyOfFiniteType.{u}) 𝒰 (fun j => ?_)
-      change LocallyOfFiniteType (B.inclusion.map (c j).left ≫ B.inclusion.map Z.hom)
+      show LocallyOfFiniteType (B.inclusion.map (c j).left ≫ B.inclusion.map Z.hom)
       rw [← Functor.map_comp, Over.w (c j)]
       exact hVlft j
     have hversal : ∀ z : (q.obj xZ).left, IsFiniteTypePoint z →
@@ -594,11 +594,11 @@ theorem exists_chart_of_artinAxioms [IsLocallyNoetherian S]
       have hv : IsFiniteTypePoint v :=
         isFiniteTypePoint_of_isOpenImmersion ((BigFppfOver.toScheme B S hS).map (c j)) v hz
       have hft : LocallyOfFiniteType
-          ((q.obj (fibredCategoryFiberMk (t j)).val).left.fromSpecResidueField v ≫
-            (q.obj (fibredCategoryFiberMk (t j)).val).hom) :=
+          ((q.obj (fibredCategoryFiberMk (t j)).1).left.fromSpecResidueField v ≫
+            (q.obj (fibredCategoryFiberMk (t j)).1).hom) :=
         @locallyOfFiniteType_comp _ _ _ _ _ hv.1 (hVlft j)
       have hvers := AlgebraicGeometry.Stack.isVersalAt_of_isRelativelySmooth_objectMorphism B S hS
-        𝒳 (fibredCategoryFiberMk (t j)).val (hVsm j) v hft
+        𝒳 (fibredCategoryFiberMk (t j)).1 (hVsm j) v hft
       have h := (isVersalAt_iff_of_isOpenImmersion_map B S hS 𝒳 ρ hj v).mp hvers
       rwa [hbase] at h
     have : LocallyOfFiniteType (B.inclusion.map Z.hom) := hZlft
@@ -629,17 +629,17 @@ theorem exists_chart_of_artinAxioms [IsLocallyNoetherian S]
           Scheme.ΓSpecIso (.of K)).commRingCatIsoToRingEquiv.toMulEquiv
     let Y : BigFppfOver B S hS := Over.mk (⟨toBase⟩ : B.obj hK ⟶ B.obj hS)
     let ψ : MO ⟨W, hW⟩ i ⟶ Y := BigFppfOver.homOfComp (X := MO ⟨W, hW⟩ i) (Y := Y) e.hom (by
-      change e.hom ≫ toBase = (M ⟨W, hW⟩ i).hom ≫ W.ι
+      show e.hom ≫ toBase = (M ⟨W, hW⟩ i).hom ≫ W.ι
       rw [← hl, ← Category.assoc]
       exact congrArg (· ≫ W.ι) he)
     let φ : Y ⟶ MO ⟨W, hW⟩ i := BigFppfOver.homOfComp (X := Y) (Y := MO ⟨W, hW⟩ i) e.inv (by
-      change e.inv ≫ (M ⟨W, hW⟩ i).hom ≫ W.ι = toBase
+      show e.inv ≫ (M ⟨W, hW⟩ i).hom ≫ W.ι = toBase
       rw [← he, Category.assoc, Iso.inv_hom_id_assoc, hl])
     have hφψ : φ ≫ ψ = 𝟙 Y := BigFppfOver.homOfComp_comp_homOfComp _ _ _ _ e.inv_hom_id
     let j : J := ⟨⟨W, hW⟩, i, ⟨F.map ψ.op x, hfield⟩⟩
     refine ⟨φ ≫ g j ≫ c j, ?_⟩
     rw [map_comp_op_apply, map_comp_op_apply, hτ j, hg j]
-    change F.map φ.op (F.map ψ.op x) = x
+    show F.map φ.op (F.map ψ.op x) = x
     rw [← map_comp_op_apply, hφψ, op_id, Functor.map_id_apply]
 
 /-- **Artin's criterion for a functor to be an algebraic space** (the statement of Stacks 07Y1,
@@ -692,7 +692,7 @@ theorem isAlgebraicSpace_of_artinAxioms [IsLocallyNoetherian S]
         letI : Fact (IsPredeformationCategory (BasedCategory.ofFunctor
             (predeformationCategory iΛ ((Stack.fibredCategory B S hS F).val.p ⋙
               Over.post B.inclusion) x₀ hx₀).projection).p) := ⟨hD.predeformation⟩
-        letI : Fact (SchlessingerConditionS2 (Functor.Elements.π (isomorphismClasses
+        letI : Fact (SchlessingerConditionS2 (CategoryOfElements.π (isomorphismClasses
             (BasedCategory.ofFunctor (predeformationCategory iΛ
               ((Stack.fibredCategory B S hS F).val.p ⋙ Over.post B.inclusion) x₀
                 hx₀).projection)
@@ -710,7 +710,7 @@ theorem isAlgebraicSpace_of_artinAxioms [IsLocallyNoetherian S]
         (hx : ((Stack.fibredCategory B S hS F).val.p ⋙ Over.post B.inclusion).obj x = U)
         (u₀ : U.left), IsFiniteTypePoint u₀ →
         IsVersalAt U ((Stack.fibredCategory B S hS F).val.p ⋙ Over.post B.inclusion) u₀ x hx →
-        ∃ W : U.left.Opens, u₀ ∈ W.carrier ∧ ∀ u : U.left, u ∈ W.carrier → IsFiniteTypePoint u →
+        ∃ W : U.left.Opens, u₀ ∈ W.1 ∧ ∀ u : U.left, u ∈ W.1 → IsFiniteTypePoint u →
           IsVersalAt U ((Stack.fibredCategory B S hS F).val.p ⋙ Over.post B.inclusion) u x hx)
     (hG : ∀ s : S, IsFiniteTypePoint s → IsGRing (S.presheaf.stalk s)) :
     IsAlgebraicSpace B S hS F := by

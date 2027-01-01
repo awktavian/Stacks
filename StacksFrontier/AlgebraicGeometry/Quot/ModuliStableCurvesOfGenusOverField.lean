@@ -168,7 +168,7 @@ theorem hasUniversallyBijectiveGlobalFunctions_curveFamilyOfScheme_iff {k : Type
       (schemeSpaceFunctor B integerBase hZ).map_id _
     have hsq : IsPullback (𝟙 _) (schemeSpaceMap (integerSiteMap B hZ hX hk X.hom))
         (curveFamilyOfScheme X B hZ hk hdim).toBase (schemeSpaceMap p₀.value) := by
-      change IsPullback (𝟙 _) (schemeSpaceMap (integerSiteMap B hZ hX hk X.hom))
+      show IsPullback (𝟙 _) (schemeSpaceMap (integerSiteMap B hZ hX hk X.hom))
         (schemeSpaceMap (integerSiteMap B hZ hX hk X.hom))
         (schemeSpaceMap (𝟙 (integerSiteObject B hZ hk)))
       rw [h1]
@@ -247,7 +247,7 @@ theorem isAtWorstNodalOfRelativeDimensionOne_iff_of_field (k : Type u) [Field k]
   let φinv : CommRingCat.of ((Spec (.of k)).residueField s) ⟶ CommRingCat.of k := inv φ
   have hφinv : IsIso φinv := by dsimp only [φinv]; infer_instance
   have hinvφ : ψ ≫ Spec.map φinv = 𝟙 _ := by
-    change ψ ≫ Spec.map (inv φ) = _
+    show ψ ≫ Spec.map (inv φ) = _
     rw [← hφ, ← Spec.map_comp, IsIso.inv_hom_id, Spec.map_id]
     rfl
   have he₂ : f.fiberι s ≫ f ≫ Spec.map φinv = f.fiberToSpecResidueField s := by
@@ -372,13 +372,13 @@ theorem HasGenusTwoNoRationalTailNoRationalBridge.of_isPullback (k K : Type u) [
     inferInstanceAs (IsIso ((Scheme.ΓSpecIso (.of K)).inv ≫ f'.appTop))
   have : ConnectedSpace X := connectedSpace_of_isIso_globalSections k (X ↘ Spec (.of k))
   have : ConnectedSpace X' := connectedSpace_of_isIso_globalSections K (X' ↘ Spec (.of K))
-  have hωX : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
+  have hωX : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
       (Stacks.Duality.dualizingSheafOverField f) :=
     isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities k X hdim hnodal
-  have hωX' : AlgebraicGeometry.SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.property
+  have hωX' : AlgebraicGeometry.SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.2
       (Stacks.Duality.dualizingSheafOverField f') :=
     isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities K X' hdim' hnodal'
-  let : AlgebraicGeometry.SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.property
+  let : AlgebraicGeometry.SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.2
       ((Scheme.Modules.pullback g').obj (Stacks.Duality.dualizingSheafOverField f)) :=
     Stacks.AlgebraicGeometry.Tag09NY.isInvertible_modulePullback g' _ hωX
   have : IsAffineHom g' := MorphismProperty.of_isPullback h.flip inferInstance
@@ -545,10 +545,10 @@ theorem factors_moduliStableCurvesOfGenus_over_field_iff {g : ℕ} (hg : 2 ≤ g
     {k : Type u} [Field k] (hk : B.Contains (Spec (.of k))) (X : Over (Spec (.of k)))
     [IsProper X.hom] (hdim : topologicalKrullDim X.left ≤ 1) :
     (∀ (U : BigFppfOver B integerBase hZ)
-      (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ),
+      (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ),
       y ⋙ curvesProjectionOver B hZ = Over.map U.hom →
       (y.obj (Over.mk (𝟙 U.left)) ≅ curveFamilyOfScheme X B hZ hk hdim) →
-      ((∃ z : BigFppfOver B U.left.obj U.left.property ⥤
+      ((∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
           ObjectProperty.FullSubcategory (IsStableCurveFamilyOfFibreGenus B hZ g),
           z ⋙ ObjectProperty.ι (IsStableCurveFamilyOfFibreGenus B hZ g) = y) ↔
         letI : X.left.Over (Spec (.of k)) := ⟨X.hom⟩
@@ -576,7 +576,7 @@ theorem factors_moduliStableCurvesOfGenus_over_field_iff {g : ℕ} (hg : 2 ≤ g
           Scheme.Modules.IsAmple X.left
             (Stacks.Duality.dualizingSheafOverField (X.left ↘ Spec (.of k)))) := by
   refine ⟨fun U y hy e => ?_, ?_⟩
-  · rw [← isStableCurveFamilyOfFibreGenus_curveFamilyOfScheme_iff (hZ := hZ) hg hk X hdim]
+  · rw [← isStableCurveFamilyOfFibreGenus_curveFamilyOfScheme_iff hg hk X hdim]
     constructor
     · rintro ⟨z, rfl⟩
       exact CurveFamily.isStableCurveFamilyOfFibreGenus_of_hom B hZ e.inv (z.obj _).property

@@ -44,8 +44,6 @@ passes to composites by pasting cartesian squares and Stacks 02RD.
 
 ## Main definitions
 
-* `Stacks.Chow.BundleStep.ofEpi` — a layer of the splitting tower from a surjection onto an
-  invertible module, with the kernel sequence as its tautological sequence.
 * `Stacks.Chow.BundleStep.ofProjectiveBundle` — the projective bundle of a finite locally free
   module of rank `m + 1`, as a layer of the splitting tower.
 * `Stacks.Chow.UniversallyInjectiveFlatPullback` — flat pullback along every base change of a
@@ -70,11 +68,6 @@ base case of the induction is the identity of `X`, and no lemma here makes the i
 composite of projective bundles, H-projective. Properness is what the applications of the
 splitting principle in chapter 42 use.
 
-`Stacks.Chow.BundleStep.ofProjectiveBundle` is assembled by `Stacks.Chow.BundleStep.ofEpi`, whose
-fields are its arguments. Written as one structure instance, the kernel-sequence fields became
-auxiliary lemmas whose types spell the instances of the bundle through other auxiliary lemmas,
-and the kernel exceeded its budget comparing these with the instances of the values.
-
 ## References
 
 * [Stacks Project, Tag 02UL](https://stacks.math.columbia.edu/tag/02UL)
@@ -95,39 +88,6 @@ namespace Stacks.Chow
 
 /-! ### The projective bundle as a layer of the tower -/
 
-/-- **A layer of the splitting tower from a surjection onto an invertible module.** Given the
-geometric and Chow-theoretic fields of `Stacks.Chow.BundleStep` and an epimorphism
-`τ : π^*ℰ ⟶ ℒ` onto an invertible `𝒪_P`-module whose kernel is finite locally free of rank `r`,
-the tautological sequence is the kernel sequence `0 ⟶ ker τ ⟶ π^*ℰ ⟶ ℒ ⟶ 0` of `τ`. -/
-def BundleStep.ofEpi (C : ChowSituation.{u}) {X : Scheme.{u}} {sX : X ⟶ C.S}
-    [LocallyOfFiniteType sX] {E : X.Modules} {r : ℕ} {P : Scheme.{u}} (sP : P ⟶ C.S)
-    [LocallyOfFiniteType sP] (π : P ⟶ X) [LocallyOfFiniteType π] [Flat π] [IsProper π]
-    (hsP : π ≫ sX = sP) (relDim : AlgebraicGeometry.RelativeDimension π r)
-    (hfac : ∀ k : ℤ, FlatPullbackFactorsThroughRationalEquivalence C sP sX π hsP r relDim k)
-    (twist : ChernCapOperator C sP)
-    (hinj : ProjectiveBundleRelationInjective C sX sP π hsP (r + 1) relDim hfac twist)
-    {L : P.Modules}
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible P.presheaf P.ringCatSheaf.property L)
-    (τ : (Scheme.Modules.pullback π).obj E ⟶ L) [Epi τ]
-    (hτ : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} (kernel τ) r) :
-    BundleStep C sX E r where
-  P := P
-  sP := sP
-  π := π
-  hsP := hsP
-  relDim := relDim
-  hfac := hfac
-  twist := twist
-  hinj := hinj
-  twistModule := L
-  twistModule_isInvertible := hL
-  sub := kernel τ
-  incl := kernel.ι τ
-  quot := τ
-  incl_comp_quot := kernel.condition τ
-  shortExact := { exact := ShortComplex.exact_kernel τ }
-  sub_rank := hτ
-
 /-- **The projective bundle `π : 𝐏(ℰ) ⟶ X` of a finite locally free module of rank `m + 1`, as a
 layer of the splitting tower.** Every field is a theorem about `Stacks.Chow.bundle`: flatness,
 local finite type and relative dimension `m` are Stacks 02TX
@@ -136,8 +96,8 @@ local finite type and relative dimension `m` are Stacks 02TX
 (`Stacks.Chow.flatPullbackFactorsThroughRationalEquivalence_general`), the cap operator is
 `c₁(𝒪(1)) ∩ -`, the injectivity of the projective space bundle map is Stacks 02TX
 (`Stacks.Chow.projectiveBundleRelationInjective_bundle`), and the tautological sequence is the
-kernel sequence of the tautological surjection `π^*ℰ ⟶ 𝒪(1)` (`Stacks.Chow.BundleStep.ofEpi`),
-whose kernel is finite locally free of rank `(m + 1) - 1 = m`. -/
+kernel sequence of the tautological surjection `π^*ℰ ⟶ 𝒪(1)`, whose kernel is finite locally
+free of rank `(m + 1) - 1 = m`. -/
 @[ega "IV 19.4.11" "(ii), special case"]
 def BundleStep.ofProjectiveBundle (C : ChowSituation.{u}) {X : Scheme.{u}} (sX : X ⟶ C.S)
     [LocallyOfFiniteType sX] (E : X.Modules) (m : ℕ)
@@ -153,14 +113,25 @@ def BundleStep.ofProjectiveBundle (C : ChowSituation.{u}) {X : Scheme.{u}} (sX :
   let τ : (Scheme.Modules.pullback (bundleProj E)).obj E ⟶ bundleTwist E :=
     Stacks.ProjectiveBundleSplitting.tautologicalMap E (bundlePieces E)
   haveI hτ : Epi τ := Stacks.ProjectiveBundleSplitting.epi_tautologicalMap E (bundlePieces E)
-  BundleStep.ofEpi C (bundleProj E ≫ sX) (bundleProj E) rfl (relativeDimension_bundleProj E m)
-    (fun k ↦ flatPullbackFactorsThroughRationalEquivalence_general C _ sX _ rfl _ _ k)
-    (bundleTwistCap E C sX) (projectiveBundleRelationInjective_bundle E m C sX)
-    (isInvertible_bundleTwist E) τ
-    (Stacks.ProjectiveBundleSplitting.isFiniteLocallyFreeOfRank_kernel_of_epi τ hτ
+  { P := bundle E
+    sP := bundleProj E ≫ sX
+    π := bundleProj E
+    hsP := rfl
+    relDim := relativeDimension_bundleProj E m
+    hfac := fun k ↦ flatPullbackFactorsThroughRationalEquivalence_general C _ sX _ rfl _ _ k
+    twist := bundleTwistCap E C sX
+    hinj := projectiveBundleRelationInjective_bundle E m C sX
+    twistModule := bundleTwist E
+    twistModule_isInvertible := isInvertible_bundleTwist E
+    sub := kernel τ
+    incl := kernel.ι τ
+    quot := τ
+    incl_comp_quot := kernel.condition τ
+    shortExact := { exact := ShortComplex.exact_kernel τ }
+    sub_rank := Stacks.ProjectiveBundleSplitting.isFiniteLocallyFreeOfRank_kernel_of_epi τ hτ
       (m + 1) 1 (AlgebraicGeometry.isFiniteLocallyFreeOfRank_pullback (bundleProj E) E (m + 1))
       (Stacks.ProjectiveBundleSplitting.isFiniteLocallyFreeOfRank_one_of_isInvertible _
-        (isInvertible_bundleTwist E)))
+        (isInvertible_bundleTwist E)) }
 
 /-- The projection of the layer `Stacks.Chow.BundleStep.ofProjectiveBundle` is the projection of
 the projective bundle. -/
@@ -393,9 +364,9 @@ private theorem exists_splittingMorphism_universal_aux (C : ChowSituation.{u}) :
     have hchoose : (r i - 1).choose 2 + (r i - 1) = (r i).choose 2 := by
       obtain ⟨m, hm⟩ : ∃ m, r i = m + 1 := ⟨r i - 1, by omega⟩
       have key : (m + 1).choose 2 = m.choose 2 + m := by
-        change Nat.choose (m + 1) (1 + 1) = _
+        show Nat.choose (m + 1) (1 + 1) = _
         rw [Nat.choose_succ_succ, Nat.choose_one_right]
-        change m + Nat.choose m 2 = Nat.choose m 2 + m
+        show m + Nat.choose m 2 = Nat.choose m 2 + m
         omega
       rw [hm, Nat.add_sub_cancel, key]
     have hsplit : ∀ f : I → ℕ, ∑ j, f j = f i + ∑ j ∈ Finset.univ.erase i, f j := fun f ↦

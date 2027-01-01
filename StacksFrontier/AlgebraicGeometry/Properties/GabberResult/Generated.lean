@@ -92,10 +92,10 @@ theorem epi_freeHomEquiv_symm_mkOver (M : X.Modules) (W : X.Opens) {I : Type u} 
     have h2 := congrArg (fun f : SheafOfModules.unit (X.ringCatSheaf.over W) ⟶ M.over W =>
         f.val.app (op Z) (1 : (X.ringCatSheaf.over W).obj.obj (op Z))) h
     refine h2.trans ?_
-    change (LinearMap.ringLmapEquivSelf ((X.ringCatSheaf.over W).obj.obj (op Z)) ℤ
+    show (LinearMap.ringLmapEquivSelf ((X.ringCatSheaf.over W).obj.obj (op Z)) ℤ
       ((M.over W).val.obj (op Z))).symm ((σ i).val (op Z)) 1 = _
     simp only [Functor.comp_obj, PresheafOfModules.presheaf_obj_coe,
-      LinearMap.ringLmapEquivSelf_symm_apply, LinearMap.coe_smulRight, one_apply_eq_self,
+      LinearMap.ringLmapEquivSelf_symm_apply, LinearMap.coe_smulRight, Module.End.one_apply,
       one_smul, homOfLE_leOfHom]
     rfl
   have hsub : ∀ y ∈ Submodule.span Γ(X, V')
@@ -129,45 +129,45 @@ def generatingSectionsOfLocalSpan (M : X.Modules) (W : X.Opens) {I : Type u} (t 
 
 
 variable (F : X.Modules) [F.IsQuasicoherent]
-  (N : ∀ U : X.affineOpens, Submodule Γ(X, U.val) Γ(F, U.val)) (hN : IsCompatible F N)
+  (N : ∀ U : X.affineOpens, Submodule Γ(X, U.1) Γ(F, U.1)) (hN : IsCompatible F N)
 
 include hN in
 /-- **The subsheaf cut out by a compatible family of spans of at most `κ` sections is
 `κ`-generated.** -/
 theorem isCardinalGenerated_sheafSubmodule
-    (T : ∀ U : X.affineOpens, Set Γ(F, U.val)) (hTN : ∀ U, N U = Submodule.span Γ(X, U.val) (T U))
+    (T : ∀ U : X.affineOpens, Set Γ(F, U.1)) (hTN : ∀ U, N U = Submodule.span Γ(X, U.1) (T U))
     (κ : Cardinal.{u}) (hcard : ∀ U, Cardinal.mk (T U) ≤ κ) :
     SheafOfModules.IsCardinalGenerated.{u, u, u} (compatibleModule F N hN) κ := by
   classical
-  have hmemU : ∀ (U : X.affineOpens) (y : ↥(T U)), y.val ∈ localSections F N U.val := by
+  have hmemU : ∀ (U : X.affineOpens) (y : ↥(T U)), y.1 ∈ localSections F N U.1 := by
     intro U y
     rw [localSections_eq F N hN U, hTN U]
-    exact Submodule.subset_span y.property
-  have hloc : ∀ (U : X.affineOpens) (V : X.Opens) (hVU : V ≤ U.val)
+    exact Submodule.subset_span y.2
+  have hloc : ∀ (U : X.affineOpens) (V : X.Opens) (hVU : V ≤ U.1)
       (s : Γ(compatibleModule F N hN, V)) (x : X), x ∈ V →
       ∃ (V' : X.Opens) (hV'V : V' ≤ V), x ∈ V' ∧
         (compatibleModule F N hN).presheaf.map (homOfLE hV'V).op s ∈
           Submodule.span Γ(X, V')
             (Set.range fun y : ↥(T U) ↦ (compatibleModule F N hN).presheaf.map
               (homOfLE (hV'V.trans hVU)).op
-              (⟨y.val, hmemU U y⟩ : Γ(compatibleModule F N hN, U.val))) := by
+              (⟨y.1, hmemU U y⟩ : Γ(compatibleModule F N hN, U.1))) := by
     intro U V hVU s x hxV
     obtain ⟨-, ⟨V', hV'aff, rfl⟩, hxV', hV'V⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open (show x ∈ (V : Set X) from hxV) V.isOpen
     have hle : V' ≤ V := hV'V
     refine ⟨V', hle, hxV', ?_⟩
-    have h1 : F.presheaf.map (homOfLE hle).op (show ↥(localSections F N V) from s).val
+    have h1 : F.presheaf.map (homOfLE hle).op (show ↥(localSections F N V) from s).1
         ∈ N ⟨V', hV'aff⟩ :=
-      (show ↥(localSections F N V) from s).property ⟨V', hV'aff⟩ hle
+      (show ↥(localSections F N V) from s).2 ⟨V', hV'aff⟩ hle
     rw [hN U ⟨V', hV'aff⟩ (hle.trans hVU), hTN U,
       span_image_span F (hle.trans hVU) (T U), Set.image_eq_range] at h1
     exact mem_span_range_subtype (localSections F N V') _ _ h1
   exact ⟨{ I := X.affineOpens
-           X := fun U ↦ U.val
+           X := fun U ↦ U.1
            coversTop := (Opens.coversTop_iff (↥X) _).mpr
              (IsOpenCover.mk (iSup_affineOpens_eq_top X))
-           generators := fun U ↦ generatingSectionsOfLocalSpan (compatibleModule F N hN) U.val
-             (fun y : ↥(T U) ↦ (⟨y.val, hmemU U y⟩ : Γ(compatibleModule F N hN, U.val)))
+           generators := fun U ↦ generatingSectionsOfLocalSpan (compatibleModule F N hN) U.1
+             (fun y : ↥(T U) ↦ (⟨y.1, hmemU U y⟩ : Γ(compatibleModule F N hN, U.1)))
              (hloc U) }, hcard⟩
 
 end Stacks.AlgebraicGeometry.GabberColimit

@@ -25,11 +25,6 @@ functor.  Then `Φ(E) ⊗ᴸ Φ(K) ≅ Φ(E ⊗ᴸ_A K)`, naturally in `E` and `
   bifunctors `Φ(-) ⊗ᴸ Φ(-) ≅ Φ(- ⊗ᴸ_A -)`.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.additive_representedStalkFunctor
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
@@ -67,6 +62,8 @@ end CochainComplex.DerivedTensor
 
 namespace AlgebraicGeometry.Space
 
+attribute [local instance 5000] SheafOfModules.instAbelian
+
 attribute [local instance 10000] HasDerivedCategory.standard
 
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
@@ -82,18 +79,18 @@ every geometric point is K-flat is K-flat: the geometric points are a conservati
 (Stacks 04K5) and stalks commute with total tensor complexes (Stacks 03EL). -/
 theorem isKFlat_of_geometricStalks {X : AlgebraicSpaces B S hS}
     (K : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
-    (hK : ∀ x : GeometricPoint B S hS X.obj,
+    (hK : ∀ x : GeometricPoint B S hS X.1,
       CochainComplex.KFlat
         (((geometricStalkModuleFunctor x).mapHomologicalComplex (ComplexShape.up ℤ)).obj K)) :
-    Stacks.SheafOfModules.IsKFlat (smallEtaleRingedSite B S hS X.obj X.property).O K := by
+    Stacks.SheafOfModules.IsKFlat (smallEtaleRingedSite B S hS X.1 X.2).O K := by
   intro F hF
   refine (Stacks.acyclic_iff_forall_acyclic_sheafModuleFiberOfCommRing
     (smallEtaleRingedTopos B S hS X).O
-    (isConservativeFamilyOfPoints_etaleSitePoint B S hS X.obj X.property) _).2 fun Φ => ?_
+    (isConservativeFamilyOfPoints_etaleSitePoint B S hS X.1 X.2) _).2 fun Φ => ?_
   rcases Φ with ⟨_, ⟨x⟩⟩
   exact HomologicalComplex.Acyclic.of_iso (((stalkTensorComplexNatIso x).app F).app K).symm
     (hK x _ (Stacks.acyclic_map_sheafModuleFiberOfCommRing (smallEtaleRingedTopos B S hS X).O
-      (etaleSitePoint B S hS X.obj x X.property) hF))
+      (etaleSitePoint B S hS X.1 x X.2) hF))
 
 variable (B S hS) in
 /-- **The associated complex of a K-flat complex is K-flat.**  For a K-flat complex `P` of
@@ -125,7 +122,7 @@ theorem representedAffineAssociatedTensorIso_hom_app_unit
           Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) =
       (representedAffineAssociated B S hS U).map (λ_ N).hom ≫
         (representedAffineUnitTensorIso B S hS U _).inv := by
-  change (representedAffineAssociated B S hS U).map
+  show (representedAffineAssociated B S hS U).map
       ((representedAffineTensorSectionsNatTrans B S hS U N).app _) ≫
     (representedAffineAssociatedAdjunction B S hS U).counit.app _ = _
   rw [representedAffineTensorSectionsNatTrans_app_unit, Functor.map_comp, Category.assoc]

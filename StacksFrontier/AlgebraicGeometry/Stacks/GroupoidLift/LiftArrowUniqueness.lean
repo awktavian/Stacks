@@ -10,7 +10,7 @@ Let `r` and `r'` be two arrows over the Čech nerve `C' ⊗ C'` from the lifted 
 exactly. Their quotient `r⁻¹ r'` is an infinitesimal automorphism of the last vertex, a
 derivation in the module `N 1` of the décalage
 `AlgebraicGeometry.Stack.GroupoidLift.NerveDatum.infDecalage` twisted by `r`. It is a
-`1`-cocycle, hence a coboundary (`Stacks.Decalage.exists_diff_eq` in degree `0`): an
+`1`-cocycle, hence a coboundary (`Stacks.Decalage.Decalage.exists_diff_eq` in degree `0`): an
 infinitesimal automorphism `η` of the lifted point `u` over `C'` with `r' = η₀⁻¹ r η₁`, where
 `η₀`, `η₁` are its pullbacks to the two vertices.
 
@@ -106,7 +106,7 @@ theorem map_q_quot :
       (CategoryTheory.Groupoid.inv (G.toHom (x := ptAt (G := G) (hκ := hκ) (hC := hC) u
           (v₀ A' C' 1)) (y := ptAt (G := G) (hκ := hκ) (hC := hC) u (vₗ A' C' 1)) r hrs hrt) ≫
         G.toHom (x := ptAt (G := G) (hκ := hκ) (hC := hC) u (v₀ A' C' 1))
-          (y := ptAt (G := G) (hκ := hκ) (hC := hC) u (vₗ A' C' 1)) r' hrs' hrt').val =
+          (y := ptAt (G := G) (hκ := hκ) (hC := hC) u (vₗ A' C' 1)) r' hrs' hrt').1 =
       G.idt (D.wAt (vₗ A' C' 1)) := by
   refine (G.comp_map _ _ _ _).trans ((G.comp_eq' hrq' ((G.inv_map _ r).trans
     (congrArg G.inv hrq)) _ ?_).trans ((G.comp_inv _).trans ?_))
@@ -167,18 +167,18 @@ theorem mapPt_quot {m : ℕ} (g : cech A' C' 1 →ₐ[A'] cech A' C' m)
   (mapPt_comp (I := I) (hI := hI) g h₁ h₀ h₁ _ _).trans
     (congrArg (· ≫ _) (mapPt_inv (I := I) (hI := hI) g h₀ h₁ _))
 
-include hrq in
+include hrq hrq' in
 /-- **The quotient of two exact lifts of the descent arrow is a `1`-cocycle** of the Čech
 complex of infinitesimal automorphisms twisted by the first one. -/
 theorem diff_one_quot (hd : defectH (I := I) (hI := hI) r hrs hrt = 𝟙 _)
     (hd' : defectH (I := I) (hI := hI) r' hrs' hrt' = 𝟙 _) (E : N (hI := hI) sV tV εbar 1)
-    (hE : D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 1) E.property =
+    (hE : D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 1) E.2 =
       CategoryTheory.Groupoid.inv (G.toHom (x := ptAt (G := G) (hκ := hκ) (hC := hC) u
           (v₀ A' C' 1)) (y := ptAt (G := G) (hκ := hκ) (hC := hC) u (vₗ A' C' 1)) r hrs hrt) ≫
         G.toHom (x := ptAt (G := G) (hκ := hκ) (hC := hC) u (v₀ A' C' 1))
           (y := ptAt (G := G) (hκ := hκ) (hC := hC) u (vₗ A' C' 1)) r' hrs' hrt') :
     (D.infDecalage sV tV εbar hsV htV ε₀ hε₀ hε hb hu hrs hrt hrq).diff 1 E = 0 := by
-  rw [Stacks.Decalage.diff_one_apply]
+  rw [Stacks.Decalage.Decalage.diff_one_apply]
   have h0 : (D.infDecalage sV tV εbar hsV htV ε₀ hε₀ hε hb hu hrs hrt hrq).face 1 0 E =
       infFacePlain sV tV εbar 1 0 E :=
     congrArg (· E) (D.infFace_castSucc sV tV εbar hsV htV hε hb hu hrs hrt 1 0)
@@ -192,11 +192,11 @@ theorem diff_one_quot (hd : defectH (I := I) (hI := hI) r hrs hrt = 𝟙 _)
   have hW : ∀ (j : Fin 2) {e : C' →ₐ[A'] cech A' C' 2}
       (h₀ : (face A' C' 1 j.castSucc).comp (v₀ A' C' 1) = e)
       (h₁ : (face A' C' 1 j.castSucc).comp (vₗ A' C' 1) = vₗ A' C' 2),
-      D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 2) (infFacePlain sV tV εbar 1 j E).property =
+      D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 2) (infFacePlain sV tV εbar 1 j E).2 =
         CategoryTheory.Groupoid.inv (pullH (I := I) (hI := hI) r hrs hrt _ h₀ h₁) ≫
         pullH (I := I) (hI := hI) r' hrs' hrt' _ h₀ h₁ := fun j _ h₀ h₁ ↦ by
     refine (D.mapPt_infH sV tV εbar hsV htV hε hb hu (face A' C' 1 j.castSucc)
-      (vₗ A' C' 1) h₁ E.property _).symm.trans ?_
+      (vₗ A' C' 1) h₁ E.2 _).symm.trans ?_
     rw [hE]
     exact mapPt_quot hrs hrt hrs' hrt' _ h₀ _
   have hρ : G.toHom (x := ptAt (G := G) (hκ := hκ) (hC := hC) u
@@ -206,25 +206,24 @@ theorem diff_one_quot (hd : defectH (I := I) (hI := hI) r hrs hrt = 𝟙 _)
         q12 (I := I) (hI := hI) r hrs hrt :=
     Subtype.ext (map_Th_congr (AlgHom.ext fun _ ↦ rfl) r)
   have hW2 : D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 2)
-      (D.infFaceLast sV tV εbar hsV htV hε hb hu hrs hrt 1 E).property =
+      (D.infFaceLast sV tV εbar hsV htV hε hb hu hrs hrt 1 E).2 =
       (CategoryTheory.Groupoid.inv (q12 (I := I) (hI := hI) r hrs hrt) ≫
         (CategoryTheory.Groupoid.inv (q01 (I := I) (hI := hI) r hrs hrt) ≫
           q01 (I := I) (hI := hI) r' hrs' hrt')) ≫ q12 (I := I) (hI := hI) r hrs hrt := by
     have h := D.infH_conjK sV tV εbar hsV htV hε hb hu (src_rAt (I := I) (hI := hI) hrs 1)
-      (tgt_rAt (I := I) (hI := hI) hrt 1) (postcomp_mem_K2 sV tV _ (hv_last εbar 1) E.property)
+      (tgt_rAt (I := I) (hI := hI) hrt 1) (postcomp_mem_K2 sV tV _ (hv_last εbar 1) E.2)
     rw [← D.mapPt_infH sV tV εbar hsV htV hε hb hu (face A' C' 1 (Fin.last (1 + 1))) (vₗ A' C' 1)
-      (face_last_comp_vₗ 1) E.property, hE] at h
+      (face_last_comp_vₗ 1) E.2, hE] at h
     refine h.trans ?_
     rw [mapPt_quot hrs hrt hrs' hrt' _ (AlgHom.ext fun _ ↦ rfl) (face_last_comp_vₗ 1)]
     exact congrArg (fun t ↦ (CategoryTheory.Groupoid.inv t ≫
       (CategoryTheory.Groupoid.inv (q01 (I := I) (hI := hI) r hrs hrt) ≫
         q01 (I := I) (hI := hI) r' hrs' hrt')) ≫ t) hρ
   have key : D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 2)
-      (infFacePlain sV tV εbar 1 0 E +
-          D.infFaceLast sV tV εbar hsV htV hε hb hu hrs hrt 1 E).property =
-      D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 2) (infFacePlain sV tV εbar 1 1 E).property := by
-    refine (D.infH_comp sV tV εbar hsV htV hε hb hu _ (infFacePlain sV tV εbar 1 0 E).property
-      (D.infFaceLast sV tV εbar hsV htV hε hb hu hrs hrt 1 E).property).symm.trans ?_
+      (infFacePlain sV tV εbar 1 0 E + D.infFaceLast sV tV εbar hsV htV hε hb hu hrs hrt 1 E).2 =
+      D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 2) (infFacePlain sV tV εbar 1 1 E).2 := by
+    refine (D.infH_comp sV tV εbar hsV htV hε hb hu _ (infFacePlain sV tV εbar 1 0 E).2
+      (D.infFaceLast sV tV εbar hsV htV hε hb hu hrs hrt 1 E).2).symm.trans ?_
     rw [hW 0 (AlgHom.ext fun _ ↦ rfl) (AlgHom.ext fun _ ↦ rfl), hW2,
       hW 1 (AlgHom.ext fun _ ↦ rfl) (AlgHom.ext fun _ ↦ rfl)]
     exact CategoryTheory.Groupoid.quot_cocycle_word hd hd'
@@ -285,15 +284,15 @@ theorem exists_infH_eq_conj (hd : defectH (I := I) (hI := hI) r hrs hrt = 𝟙 _
   obtain ⟨E, hE, hEq⟩ := D.exists_infAt_eq sV tV εbar hsV htV hε hb hu (vₗ A' C' 1)
     (Groupoid.src_val _ _) (Groupoid.tgt_val _ _) hq
   let x : N (hI := hI) sV tV εbar 1 := ⟨E, hE⟩
-  have hx : D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 1) x.property =
+  have hx : D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 1) x.2 =
       CategoryTheory.Groupoid.inv (G.toHom (x := ptAt (G := G) (hκ := hκ) (hC := hC) u
           (v₀ A' C' 1)) (y := ptAt (G := G) (hκ := hκ) (hC := hC) u (vₗ A' C' 1)) r hrs hrt) ≫
         G.toHom (x := ptAt (G := G) (hκ := hκ) (hC := hC) u (v₀ A' C' 1))
           (y := ptAt (G := G) (hκ := hκ) (hC := hC) u (vₗ A' C' 1)) r' hrs' hrt' :=
     Subtype.ext hEq
   obtain ⟨y, hy⟩ := (D.infDecalage sV tV εbar hsV htV ε₀ hε₀ hε hb hu hrs hrt hrq).exists_diff_eq
-    0 x (D.diff_one_quot sV tV εbar hsV htV hε hb hu hrs hrt hrq hrs' hrt' ε₀ hε₀ hd hd' x hx)
-  rw [Stacks.Decalage.diff_zero_apply] at hy
+    0 x (D.diff_one_quot sV tV εbar hsV htV hε hb hu hrs hrt hrq hrs' hrt' hrq' ε₀ hε₀ hd hd' x hx)
+  rw [Stacks.Decalage.Decalage.diff_zero_apply] at hy
   have e0 : (D.infDecalage sV tV εbar hsV htV ε₀ hε₀ hε hb hu hrs hrt hrq).face 0 0 y =
       infFacePlain sV tV εbar 0 0 y :=
     congrArg (· y) (D.infFace_castSucc sV tV εbar hsV htV hε hb hu hrs hrt 0 0)
@@ -301,44 +300,42 @@ theorem exists_infH_eq_conj (hd : defectH (I := I) (hI := hI) r hrs hrt = 𝟙 _
       D.infFaceLast sV tV εbar hsV htV hε hb hu hrs hrt 0 y :=
     congrArg (· y) (D.infFace_last sV tV εbar hsV htV hε hb hu hrs hrt 0)
   rw [e0, e1] at hy
-  refine ⟨y.val, y.property, ?_⟩
-  have hη₁ : D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 1)
-      (infFacePlain sV tV εbar 0 0 y).property =
+  refine ⟨y.1, y.2, ?_⟩
+  have hη₁ : D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 1) (infFacePlain sV tV εbar 0 0 y).2 =
       mapPt (I := I) (hI := hI) (face A' C' 0 0) face_zero_zero_comp_vₗ face_zero_zero_comp_vₗ
-        (D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 0) y.property) :=
+        (D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 0) y.2) :=
     (D.mapPt_infH sV tV εbar hsV htV hε hb hu (face A' C' 0 (0 : Fin 1).castSucc) (vₗ A' C' 0)
-      face_zero_zero_comp_vₗ y.property _).symm
+      face_zero_zero_comp_vₗ y.2 _).symm
   have hc := D.infH_conjK sV tV εbar hsV htV hε hb hu (src_rAt (I := I) (hI := hI) hrs 0)
-    (tgt_rAt (I := I) (hI := hI) hrt 0) (postcomp_mem_K2 sV tV _ (hv_last εbar 0) y.property)
+    (tgt_rAt (I := I) (hI := hI) hrt 0) (postcomp_mem_K2 sV tV _ (hv_last εbar 0) y.2)
   rw [← D.mapPt_infH sV tV εbar hsV htV hε hb hu (face A' C' 0 (Fin.last (0 + 1))) (vₗ A' C' 0)
-    (face_last_comp_vₗ 0) y.property] at hc
+    (face_last_comp_vₗ 0) y.2] at hc
   have hρ : G.toHom (x := ptAt (G := G) (hκ := hκ) (hC := hC) u (v₀ A' C' 1))
       (y := ptAt (G := G) (hκ := hκ) (hC := hC) u (vₗ A' C' 1)) (rAt (hI := hI) r 0)
       (src_rAt (I := I) (hI := hI) hrs 0) (tgt_rAt (I := I) (hI := hI) hrt 0) =
         G.toHom r hrs hrt :=
     Subtype.ext rAt_zero
   have hc' : D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 1)
-      (D.infFaceLast sV tV εbar hsV htV hε hb hu hrs hrt 0 y).property =
+      (D.infFaceLast sV tV εbar hsV htV hε hb hu hrs hrt 0 y).2 =
       (CategoryTheory.Groupoid.inv (G.toHom r hrs hrt) ≫
         mapPt (I := I) (hI := hI) (face A' C' 0 1) face_zero_one_comp_vₗ face_zero_one_comp_vₗ
-          (D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 0) y.property)) ≫ G.toHom r hrs hrt :=
+          (D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 0) y.2)) ≫ G.toHom r hrs hrt :=
     hc.trans (congrArg (fun t ↦ (CategoryTheory.Groupoid.inv t ≫
       mapPt (I := I) (hI := hI) (face A' C' 0 1) face_zero_one_comp_vₗ face_zero_one_comp_vₗ
-          (D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 0) y.property)) ≫ t) hρ)
+          (D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 0) y.2)) ≫ t) hρ)
   have hsum : infFacePlain sV tV εbar 0 0 y =
       x + D.infFaceLast sV tV εbar hsV htV hε hb hu hrs hrt 0 y := by
     rw [← hy]
     abel
-  have key : D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 1)
-      (infFacePlain sV tV εbar 0 0 y).property =
+  have key : D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 1) (infFacePlain sV tV εbar 0 0 y).2 =
       D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 1)
-        (D.infFaceLast sV tV εbar hsV htV hε hb hu hrs hrt 0 y).property ≫
-        D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 1) x.property :=
-    (D.infH_congr sV tV εbar hsV htV hε hb hu _ _ (add_mem x.property
-      (D.infFaceLast sV tV εbar hsV htV hε hb hu hrs hrt 0 y).property)
+        (D.infFaceLast sV tV εbar hsV htV hε hb hu hrs hrt 0 y).2 ≫
+        D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 1) x.2 :=
+    (D.infH_congr sV tV εbar hsV htV hε hb hu _ _ (add_mem x.2
+      (D.infFaceLast sV tV εbar hsV htV hε hb hu hrs hrt 0 y).2)
         (congrArg Subtype.val hsum)).trans
-      (D.infH_comp sV tV εbar hsV htV hε hb hu _ x.property
-        (D.infFaceLast sV tV εbar hsV htV hε hb hu hrs hrt 0 y).property).symm
+      (D.infH_comp sV tV εbar hsV htV hε hb hu _ x.2
+        (D.infFaceLast sV tV εbar hsV htV hε hb hu hrs hrt 0 y).2).symm
   rw [hη₁, hc', hx] at key
   exact CategoryTheory.Groupoid.eq_conj_of_word key
 

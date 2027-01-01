@@ -69,9 +69,6 @@ in this directory.
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -90,7 +87,7 @@ quasi-coherent exactly when the restriction of the module to the slice at `W` is
 The pullback *is* that restriction read through the comparison equivalence of Stacks 04M0, so
 this is `AlgebraicGeometry.Space.isQuasicoherentOnSite_chartSmallEtaleRestriction_iff`. -/
 theorem isQuasicoherentOnSite_etaleModulePullback_chartToSpace_iff
-    (M : SheafOfModules.{u} (structureRingSheaf B S hS X)) (W : SmallEtale B S hS X.obj) :
+    (M : SheafOfModules.{u} (structureRingSheaf B S hS X)) (W : SmallEtale B S hS X.1) :
     ((etaleModulePullback B S hS (chartToSpace B S hS X W)
         (isEtale_chartToSpace B S hS X W)).obj M).IsQuasicoherentOnSite ↔
       (M.over W).IsQuasicoherentOnSite :=
@@ -105,28 +102,28 @@ The pullback is the restriction to the slice read through the comparison equival
 Stacks 04M0, along which a global presentation is carried by
 `Stacks.SheafOfModules.hasGlobalPresentation_map`. -/
 theorem hasGlobalPresentation_etaleModulePullback_chartToSpace
-    (M : SheafOfModules.{u} (structureRingSheaf B S hS X)) (W : SmallEtale B S hS X.obj)
+    (M : SheafOfModules.{u} (structureRingSheaf B S hS X)) (W : SmallEtale B S hS X.1)
     (h : (M.over W).HasGlobalPresentation) :
     ((etaleModulePullback B S hS (chartToSpace B S hS X W)
       (isEtale_chartToSpace B S hS X W)).obj M).HasGlobalPresentation := by
-  let E : SmallEtale B S hS (chartSpace B S hS X W).obj ≌ Over W :=
-    SmallEtale.chartLocalizationEquivalence B S hS X.obj W
+  let E : SmallEtale B S hS (chartSpace B S hS X W).1 ≌ Over W :=
+    SmallEtale.chartLocalizationEquivalence B S hS X.1 W
   have hc1 : E.functor.IsContinuous
-      (SmallEtale.topology B S hS (chartSpace B S hS X W).obj)
-      ((SmallEtale.topology B S hS X.obj).over W) :=
+      (SmallEtale.topology B S hS (chartSpace B S hS X W).1)
+      ((SmallEtale.topology B S hS X.1).over W) :=
     isContinuous_chartLocalization_chartSpace B S hS X W
   have hc2 : E.inverse.IsContinuous
-      ((SmallEtale.topology B S hS X.obj).over W)
-      (SmallEtale.topology B S hS (chartSpace B S hS X W).obj) :=
+      ((SmallEtale.topology B S hS X.1).over W)
+      (SmallEtale.topology B S hS (chartSpace B S hS X W).1) :=
     isContinuous_chartLocalizationInverse_chartSpace B S hS X W
   let RX := structureRingSheaf B S hS X
   let RW := structureRingSheaf B S hS (chartSpace B S hS X W)
   let φ : RW ⟶ (E.functor.sheafPushforwardContinuous RingCat.{u}
-      (SmallEtale.topology B S hS (chartSpace B S hS X W).obj)
-      ((SmallEtale.topology B S hS X.obj).over W)).obj (RX.over W) := 𝟙 _
+      (SmallEtale.topology B S hS (chartSpace B S hS X W).1)
+      ((SmallEtale.topology B S hS X.1).over W)).obj (RX.over W) := 𝟙 _
   let ψ : RX.over W ⟶ (E.inverse.sheafPushforwardContinuous RingCat.{u}
-      ((SmallEtale.topology B S hS X.obj).over W)
-      (SmallEtale.topology B S hS (chartSpace B S hS X W).obj)).obj RW := 𝟙 _
+      ((SmallEtale.topology B S hS X.1).over W)
+      (SmallEtale.topology B S hS (chartSpace B S hS X W).1)).obj RW := 𝟙 _
   have H₁ : Functor.whiskerRight (NatTrans.op E.counit) (RX.over W).obj =
       ψ.hom ≫ E.inverse.op.whiskerLeft φ.hom := by
     ext : 2
@@ -159,14 +156,13 @@ restriction to an étale chart whose underlying scheme is affine.
 This is `AlgebraicGeometry.Space.hasAffineChartPresentations` with the module sections in the
 universe `u` of the structure rings rather than in `max (u + 1) m`; both of its inputs are
 stated at an arbitrary module universe. -/
-theorem hasGlobalPresentation_over_of_isAffine (M : Modules.{u, u} B S hS X.obj X.property)
-    (hM : M.IsQuasicoherentOnSite) (W : (smallEtaleRingedSite B S hS X.obj X.property).C)
-    (hW : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj W))) :
+theorem hasGlobalPresentation_over_of_isAffine (M : Modules.{u, u} B S hS X.1 X.2)
+    (hM : M.IsQuasicoherentOnSite) (W : (smallEtaleRingedSite B S hS X.1 X.2).C)
+    (hW : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj W))) :
     (M.over W).HasGlobalPresentation := by
   obtain ⟨_, _, g, hcov, hbc⟩ :=
-    SmallEtale.exists_hasSectionBaseChangeOn_of_isQuasicoherentOnSite B S hS X.obj X.property M hM
-      W hW
-  exact SmallEtale.hasGlobalPresentation_of_hasSectionBaseChangeOn B S hS X.obj X.property
+    SmallEtale.exists_hasSectionBaseChangeOn_of_isQuasicoherentOnSite B S hS X.1 X.2 M hM W hW
+  exact SmallEtale.hasGlobalPresentation_of_hasSectionBaseChangeOn B S hS X.1 X.2
     (M.over W) hW g hcov hbc
 
 /-- **The pullback of a quasi-coherent module to an affine chart space is globally presented.**
@@ -179,25 +175,24 @@ global presentation on the chart space, and the small étale site of the chart s
 essentially small in the module universe, which is what turns a
 `SheafOfModules.HasGlobalPresentation` back into a `SheafOfModules.Presentation`. -/
 theorem nonempty_presentation_modulePullback_chartToSpace_of_isAffine
-    (M : Modules.{u, u} B S hS X.obj X.property) (hM : M.IsQuasicoherentOnSite)
-    (W : SmallEtale B S hS X.obj)
-    (hW : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj W))) :
+    (M : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite)
+    (W : SmallEtale B S hS X.1)
+    (hW : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj W))) :
     Nonempty ((modulePullback B S hS (chartToSpace B S hS X W)).obj M).Presentation := by
   have hws : HasWeakSheafify
-      (smallEtaleRingedSite B S hS (chartSpace B S hS X W).obj
-        (chartSpace B S hS X W).property).J AddCommGrpCat.{u} := by
-    change HasWeakSheafify (SmallEtale.topology B S hS (chartSpace B S hS X W).obj)
+      (smallEtaleRingedSite B S hS (chartSpace B S hS X W).1
+        (chartSpace B S hS X W).2).J AddCommGrpCat.{u} := by
+    show HasWeakSheafify (SmallEtale.topology B S hS (chartSpace B S hS X W).1)
       AddCommGrpCat.{u}
     infer_instance
-  have hwl : (smallEtaleRingedSite B S hS (chartSpace B S hS X W).obj
-      (chartSpace B S hS X W).property).J.WEqualsLocallyBijective AddCommGrpCat.{u} := by
-    change (SmallEtale.topology B S hS (chartSpace B S hS X W).obj).WEqualsLocallyBijective
+  have hwl : (smallEtaleRingedSite B S hS (chartSpace B S hS X W).1
+      (chartSpace B S hS X W).2).J.WEqualsLocallyBijective AddCommGrpCat.{u} := by
+    show (SmallEtale.topology B S hS (chartSpace B S hS X W).1).WEqualsLocallyBijective
       AddCommGrpCat.{u}
     infer_instance
   have hes : EssentiallySmall.{u}
-      (smallEtaleRingedSite B S hS (chartSpace B S hS X W).obj
-          (chartSpace B S hS X W).property).C := by
-    change EssentiallySmall.{u} (SmallEtale B S hS (chartSpace B S hS X W).obj)
+      (smallEtaleRingedSite B S hS (chartSpace B S hS X W).1 (chartSpace B S hS X W).2).C := by
+    show EssentiallySmall.{u} (SmallEtale B S hS (chartSpace B S hS X W).1)
     infer_instance
   obtain ⟨P⟩ := Stacks.SheafOfModules.nonempty_presentation_of_hasGlobalPresentation
     (hasGlobalPresentation_etaleModulePullback_chartToSpace B S hS X M W
@@ -216,8 +211,8 @@ family, read through the pullback rather than through restriction to a slice; th
 between the two readings is
 `AlgebraicGeometry.Space.isQuasicoherentOnSite_etaleModulePullback_chartToSpace_iff`. -/
 theorem isQuasicoherentOnSite_of_coversTop_etaleModulePullback {I : Type (u + 1)}
-    (W : I → SmallEtale B S hS X.obj)
-    (hcov : (SmallEtale.topology B S hS X.obj).CoversTop W)
+    (W : I → SmallEtale B S hS X.1)
+    (hcov : (SmallEtale.topology B S hS X.1).CoversTop W)
     (M : SheafOfModules.{u} (structureRingSheaf B S hS X))
     (h : ∀ i, ((etaleModulePullback B S hS (chartToSpace B S hS X (W i))
       (isEtale_chartToSpace B S hS X (W i))).obj M).IsQuasicoherentOnSite) :

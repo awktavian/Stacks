@@ -58,16 +58,6 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 attribute [local instance] pointTopology
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance hasPullbacks_presheaf_OffDiagonalBoundary :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_OffDiagonalBoundary
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- **Over a closed subset where `f` is an isomorphism, `U₁ ×_U U₁` is the diagonal.** Let
 `f : U₁ ⟶ U` be a morphism which is an isomorphism over the reduced closed subspace of `U` on a
 closed set `Z`. A point of `U₁ ×_U U₁` whose first coordinate maps into `Z` lies on the
@@ -91,7 +81,7 @@ theorem mem_range_diagonal_of_mem_reducedClosedSubspace {U₁ U : (BigFppfOver B
       convert hk using 1
       rw [pointsMap_class, pointsMap_class]
       congr 1
-      change (⟨c, cont, tb, yonedaEquiv (a ≫ f)⟩ : FieldValuedPoint B S hS U) =
+      show (⟨c, cont, tb, yonedaEquiv (a ≫ f)⟩ : FieldValuedPoint B S hS U) =
         ⟨c, cont, tb, f.app _ ((pullback.fst f f).app _ v)⟩
       rw [yonedaEquiv_comp, yonedaEquiv_comp, hm, Equiv.apply_symm_apply])
   have hbij : Function.Bijective ((Subfunctor.fromPreimage
@@ -113,7 +103,7 @@ theorem mem_range_diagonal_of_mem_reducedClosedSubspace {U₁ U : (BigFppfOver B
   refine ⟨(⟨c, cont, tb, yonedaEquiv a⟩ : FieldValuedPoint B S hS U₁).class B S hS U₁, ?_⟩
   rw [pointsMap_class]
   congr 1
-  change (⟨c, cont, tb, (pullback.diagonal f).app _ (yonedaEquiv a)⟩ :
+  show (⟨c, cont, tb, (pullback.diagonal f).app _ (yonedaEquiv a)⟩ :
     FieldValuedPoint B S hS _) = _
   rw [← yonedaEquiv_comp, hma, hm, Equiv.apply_symm_apply]
 
@@ -295,11 +285,8 @@ private theorem pointsMap_eq_of_pointsMap_comp_eq {P Q V W X : (BigFppfOver B S 
 
 section StepOne
 
--- Instance search for `Mono (j ≫ ψ)` (the simp lemma's side condition) times out.
-attribute [-simp] pullbackSymmetry_hom_of_mono_eq
-
 variable {X Y : AlgebraicSpaces B S hS} {π : X ⟶ Y} {V U U₁ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {ι : V ⟶ X.obj} {ψ : V ⟶ U} {q : U ⟶ Y.obj} {j : U₁ ⟶ V}
+  {ι : V ⟶ X.1} {ψ : V ⟶ U} {q : U ⟶ Y.1} {j : U₁ ⟶ V}
   {ρ : pullback (j ≫ ψ) (j ≫ ψ) ⟶ pullback π.hom π.hom}
   (hρ₁ : ρ ≫ pullback.fst π.hom π.hom = pullback.fst (j ≫ ψ) (j ≫ ψ) ≫ j ≫ ι)
   (hρ₂ : ρ ≫ pullback.snd π.hom π.hom = pullback.snd (j ≫ ψ) (j ≫ ψ) ≫ j ≫ ι)
@@ -310,7 +297,7 @@ include hρ₁ hρ₂
 theorem eq_pullbackMap_comp_of_fst_snd (h : ψ ≫ q = ι ≫ π.hom) :
     ρ = pullback.map (j ≫ ψ) (j ≫ ψ) ψ ψ j j (𝟙 U) (by simp) (by simp) ≫
       pullback.map ψ ψ (ι ≫ π.hom) π.hom (𝟙 V) ι q (by simp [h]) h ≫
-        pullback.map (ι ≫ π.hom) π.hom π.hom π.hom ι (𝟙 X.obj) (𝟙 Y.obj) (by simp) (by simp) := by
+        pullback.map (ι ≫ π.hom) π.hom π.hom π.hom ι (𝟙 X.1) (𝟙 Y.1) (by simp) (by simp) := by
   apply pullback.hom_ext
   · rw [hρ₁]; simp
   · rw [hρ₂]; simp
@@ -362,8 +349,8 @@ theorem mem_range_of_mem_closure_offDiagonal_of_fst_mem {w : points B S hS (pull
     (hw₁ : pointsMap B S hS _ (pullback.fst π.hom π.hom) w ∈ Set.range (pointsMap B S hS V ι)) :
     w ∈ Set.range (pointsMap B S hS _
       (pullback.map ψ ψ (ι ≫ π.hom) π.hom (𝟙 V) ι q (by simp [h]) h ≫
-        pullback.map (ι ≫ π.hom) π.hom π.hom π.hom ι (𝟙 X.obj) (𝟙 Y.obj) (by simp) (by simp))) := by
-  refine mem_range_of_mem_closure_of_fst_mem B S hS hV hU X.property Y.property hψ hπ hι h ?_ hw hw₁
+        pullback.map (ι ≫ π.hom) π.hom π.hom π.hom ι (𝟙 X.1) (𝟙 Y.1) (by simp) (by simp))) := by
+  refine mem_range_of_mem_closure_of_fst_mem B S hS hV hU X.2 Y.2 hψ hπ hι h ?_ hw hw₁
   rintro _ ⟨k, -, rfl⟩
   refine ⟨pointsMap B S hS _
     (pullback.map (j ≫ ψ) (j ≫ ψ) ψ ψ j j (𝟙 U) (by simp) (by simp)) k, ?_⟩
@@ -379,7 +366,7 @@ theorem mem_range_of_mem_closure_offDiagonal_of_snd_mem {w : points B S hS (pull
     (hw₂ : pointsMap B S hS _ (pullback.snd π.hom π.hom) w ∈ Set.range (pointsMap B S hS V ι)) :
     w ∈ Set.range (pointsMap B S hS _
       (pullback.map ψ ψ (ι ≫ π.hom) π.hom (𝟙 V) ι q (by simp [h]) h ≫
-        pullback.map (ι ≫ π.hom) π.hom π.hom π.hom ι (𝟙 X.obj) (𝟙 Y.obj) (by simp) (by simp))) := by
+        pullback.map (ι ≫ π.hom) π.hom π.hom π.hom ι (𝟙 X.1) (𝟙 Y.1) (by simp) (by simp))) := by
   set σ := (pullbackSymmetry π.hom π.hom).hom
   have hσσ : σ ≫ σ = 𝟙 _ := by apply pullback.hom_ext <;> simp [σ]
   have hσw : pointsMap B S hS _ σ w ∈ closure (pointsMap B S hS _ ρ ''
@@ -393,10 +380,9 @@ theorem mem_range_of_mem_closure_offDiagonal_of_snd_mem {w : points B S hS (pull
   refine ⟨pointsMap B S hS _ (pullbackSymmetry ψ ψ).hom v, ?_⟩
   have hσe : (pullbackSymmetry ψ ψ).hom ≫
       pullback.map ψ ψ (ι ≫ π.hom) π.hom (𝟙 V) ι q (by simp [h]) h ≫
-        pullback.map (ι ≫ π.hom) π.hom π.hom π.hom ι (𝟙 X.obj) (𝟙 Y.obj) (by simp) (by simp) =
+        pullback.map (ι ≫ π.hom) π.hom π.hom π.hom ι (𝟙 X.1) (𝟙 Y.1) (by simp) (by simp) =
       (pullback.map ψ ψ (ι ≫ π.hom) π.hom (𝟙 V) ι q (by simp [h]) h ≫
-        pullback.map (ι ≫ π.hom) π.hom π.hom π.hom ι (𝟙 X.obj) (𝟙 Y.obj) (by simp)
-            (by simp)) ≫ σ := by
+        pullback.map (ι ≫ π.hom) π.hom π.hom π.hom ι (𝟙 X.1) (𝟙 Y.1) (by simp) (by simp)) ≫ σ := by
     apply pullback.hom_ext <;> simp [σ]
   rw [← pointsMap_comp_apply, hσe, pointsMap_comp_apply, hv, ← pointsMap_comp_apply, hσσ,
     pointsMap_id]
@@ -422,11 +408,11 @@ theorem mem_offDiagonal_of_mem_closure (hU₁ : IsAlgebraicSpace B S hS U₁)
   have : Mono ι := mono_of_presheaf_isOpenImmersion hι
   have : Mono j := mono_of_presheaf_isOpenImmersion hj
   let a := pullback.map ψ ψ (ι ≫ π.hom) π.hom (𝟙 V) ι q (by simp [h]) h
-  let j₁ := pullback.map (ι ≫ π.hom) π.hom π.hom π.hom ι (𝟙 X.obj) (𝟙 Y.obj) (by simp) (by simp)
+  let j₁ := pullback.map (ι ≫ π.hom) π.hom π.hom π.hom ι (𝟙 X.1) (𝟙 Y.1) (by simp) (by simp)
   let m := pullback.map (j ≫ ψ) (j ≫ ψ) ψ ψ j j (𝟙 U) (by simp) (by simp)
   have hρ : ρ = m ≫ a ≫ j₁ := eq_pullbackMap_comp_of_fst_snd hρ₁ hρ₂ h
   have : Mono m := mono_pullbackMap (j ≫ ψ) (j ≫ ψ) ψ ψ j j (𝟙 U) _ _
-  have hemb := isEmbedding_pointsMap_pullbackMap_comp B S hS hV hU X.property Y.property hψ hπ hι h
+  have hemb := isEmbedding_pointsMap_pullbackMap_comp B S hS hV hU X.2 Y.2 hψ hπ hι h
   have hmemb := isOpenEmbedding_pointsMap_of_isOpenImmersion
     (isOpenImmersion_pullbackMap_of_isOpenImmersion j ψ hj)
   have hΔopen : IsOpen (Set.range (pointsMap B S hS U₁ (pullback.diagonal (j ≫ ψ)))) := by
@@ -481,7 +467,7 @@ theorem notMem_range_of_mem_closure_offDiagonal (hU₁ : IsAlgebraicSpace B S hS
   have : Mono ρ := mono_of_fst_snd hρ₁ hρ₂
   have hjinj := pointsMap_injective_of_mono B S hS j
   let e := pullback.map ψ ψ (ι ≫ π.hom) π.hom (𝟙 V) ι q (by simp [h]) h ≫
-    pullback.map (ι ≫ π.hom) π.hom π.hom π.hom ι (𝟙 X.obj) (𝟙 Y.obj) (by simp) (by simp)
+    pullback.map (ι ≫ π.hom) π.hom π.hom π.hom ι (𝟙 X.1) (𝟙 Y.1) (by simp) (by simp)
   let m := pullback.map (j ≫ ψ) (j ≫ ψ) ψ ψ j j (𝟙 U) (by simp) (by simp)
   have hρ : ρ = m ≫ e := eq_pullbackMap_comp_of_fst_snd hρ₁ hρ₂ h
   have he₁ : e ≫ pullback.fst π.hom π.hom = pullback.fst ψ ψ ≫ ι := by simp [e]

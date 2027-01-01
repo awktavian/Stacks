@@ -4,7 +4,8 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedDefiningIdealSh
 public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedModulePullbackNaturality
 public import StacksFrontier.AlgebraicGeometry.Spaces.IdealSheafMapStructureSheaf
 public import StacksFrontier.AlgebraicGeometry.Spaces.StructureProjectionComposition
-public import StacksFrontier.AlgebraicGeometry.Stacks.Quasicoherent.SmallEtaleAssociatedModuleBaseChangeComposition
+public import
+  StacksFrontier.AlgebraicGeometry.Stacks.Quasicoherent.SmallEtaleAssociatedModuleBaseChangeComposition
 
 /-!
 # The object identification of ideal sheaves on a representable algebraic space, on inclusions
@@ -267,9 +268,6 @@ comparison.  Between isomorphisms the equality is discharged by `subst` and two 
 * [Stacks Project, Tag 01R4](https://stacks.math.columbia.edu/tag/01R4)
 * [Stacks Project, Tag 06CC](https://stacks.math.columbia.edu/tag/06CC)
 -/
-
-attribute [local instance] AlgebraicGeometry.Space.additive_representedAssociatedModule
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAssociatedModule
 
 @[expose] public section
 

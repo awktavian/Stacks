@@ -78,7 +78,7 @@ variable {A B M N : Type u} {σ τ μ ν : Type u}
 /-- The denominators: a power of `a` goes to the same power of `ψ a`. -/
 public def awayDenom (a : A) : Submonoid.powers a →* Submonoid.powers (ψ a) where
   toFun s := ⟨ψ (s : A), by
-    obtain ⟨k, hk⟩ := s.property
+    obtain ⟨k, hk⟩ := s.2
     exact ⟨k, by rw [← hk, map_pow]⟩⟩
   map_one' := Subtype.ext (map_one ψ)
   map_mul' _ _ := Subtype.ext (map_mul ψ _ _)
@@ -138,7 +138,7 @@ public theorem moduleAwayMap_smul_val (a : A) (r : Away 𝒜 a) (z : LocalizedMo
     induction z using LocalizedModule.induction_on with
     | h m s =>
       rw [Stacks.AlgebraicGeometry.TwistChartLocality.awayLocMap_mk 𝒜 ℬ ψ a x t
-          (awayDenom ψ a t).property]
+          (awayDenom ψ a t).2]
       refine Eq.trans ?_ (LocalizedModule.mk_smul_mk (ψ x) (f m) (awayDenom ψ a t)
         (awayDenom ψ a s)).symm
       rw [LocalizedModule.mk_smul_mk, moduleAwayMap_mk, map_smulₛₗ, map_mul]
@@ -161,7 +161,7 @@ public theorem moduleAwayMap_mem (a : A) {z : LocalizedModule.Away (R := A) a M}
   | zero => simpa only [map_zero] using Submodule.zero_mem _
   | add z₁ z₂ _ _ h₁ h₂ => simpa only [map_add] using Submodule.add_mem _ h₁ h₂
   | smul r z₁ _ h₁ =>
-      change moduleAwayMap ψ f a (r.val • z₁) ∈ _
+      show moduleAwayMap ψ f a (r.val • z₁) ∈ _
       rw [moduleAwayMap_smul_val]
       exact Submodule.smul_mem _ (HomogeneousLocalization.Away.map ψ a r) h₁
 
@@ -171,21 +171,21 @@ denominator. It is semilinear over `HomogeneousLocalization.Away.map ψ a` by
 public def moduleDegreeZeroMap (a : A) :
     GradedModuleDegreeZeroLocalization 𝒜 𝒨 a →+
       GradedModuleDegreeZeroLocalization ℬ 𝒩 (ψ a) where
-  toFun z := ⟨moduleAwayMap ψ f a z.val, moduleAwayMap_mem ψ f hf a z.property⟩
+  toFun z := ⟨moduleAwayMap ψ f a z.1, moduleAwayMap_mem ψ f hf a z.2⟩
   map_zero' := Subtype.ext (map_zero (moduleAwayMap ψ f a))
-  map_add' z z' := Subtype.ext (map_add (moduleAwayMap ψ f a) z.val z'.val)
+  map_add' z z' := Subtype.ext (map_add (moduleAwayMap ψ f a) z.1 z'.1)
 
 /-- The chart comparison, on the underlying localized modules. -/
 public theorem moduleDegreeZeroMap_val (a : A)
     (z : GradedModuleDegreeZeroLocalization 𝒜 𝒨 a) :
-    (moduleDegreeZeroMap ψ f hf a z).val = moduleAwayMap ψ f a z.val := rfl
+    (moduleDegreeZeroMap ψ f hf a z).1 = moduleAwayMap ψ f a z.1 := rfl
 
 /-- The chart comparison is semilinear over the ring homomorphism `𝒜₍a₎ ⟶ ℬ₍ψ a₎`. -/
 public theorem moduleDegreeZeroMap_smul (a : A) (r : Away 𝒜 a)
     (z : GradedModuleDegreeZeroLocalization 𝒜 𝒨 a) :
     moduleDegreeZeroMap ψ f hf a (r • z) =
       HomogeneousLocalization.Away.map ψ a r • moduleDegreeZeroMap ψ f hf a z :=
-  Subtype.ext (moduleAwayMap_smul_val ψ f a r z.val)
+  Subtype.ext (moduleAwayMap_smul_val ψ f a r z.1)
 
 /-- **The chart comparison on a homogeneous fraction**: `m / a ^ k` goes to
 `f m / (ψ a) ^ k`. -/

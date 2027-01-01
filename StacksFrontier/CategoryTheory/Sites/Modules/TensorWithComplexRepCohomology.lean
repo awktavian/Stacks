@@ -34,9 +34,6 @@ nonzero.
 * [Stacks Project, Tag 09M5](https://stacks.math.columbia.edu/tag/09M5)
 -/
 
-attribute [local instance] AlgebraicGeometry.RingedSite.tensorWEqualsLocallyBijective
-attribute [local instance] Stacks.Sites.FibredCategory.hasSheafify_addCommGrpCat
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CochainComplex.HomComplex
@@ -68,7 +65,7 @@ theorem rep_d_eq_zero_iff (n : ℤ) (a : (Rep.{u, v, w, t, s, 0} X ℤ K).algebr
     (Rep.{u, v, w, t, s, 0} X ℤ K).algebra.d a = 0 ↔
       δ n (n + 1) ((Rep.{u, v, w, t, s, 0} X ℤ K).algebraHom n a) = 0 := by
   rw [← rep_algebraHom_d.{u, v, w, t, s} X K n (n + 1) rfl a
-      ((Rep.{u, v, w, t, s, 0} X ℤ K).algebra.d_mem n a a.property), LinearEquiv.map_eq_zero_iff]
+      ((Rep.{u, v, w, t, s, 0} X ℤ K).algebra.d_mem n a a.2), LinearEquiv.map_eq_zero_iff]
   exact ⟨fun h => Subtype.ext h, congrArg Subtype.val⟩
 
 /-- A degree-`n` element `x` of the endomorphism algebra is the differential of `c` exactly when
@@ -78,11 +75,10 @@ private theorem rep_algebraHom_eq_δ_iff (n : ℤ)
     (c : (Rep.{u, v, w, t, s, 0} X ℤ K).algebra.grading (n - 1)) :
     (Rep.{u, v, w, t, s, 0} X ℤ K).algebraHom n x =
         δ (n - 1) n ((Rep.{u, v, w, t, s, 0} X ℤ K).algebraHom (n - 1) c) ↔
-      x.val = (Rep.{u, v, w, t, s, 0} X ℤ K).algebra.d c := by
+      x.1 = (Rep.{u, v, w, t, s, 0} X ℤ K).algebra.d c := by
   have hmem : (Rep.{u, v, w, t, s, 0} X ℤ K).algebra.d c ∈
       (Rep.{u, v, w, t, s, 0} X ℤ K).algebra.grading n := by
-    simpa only [sub_add_cancel] using (Rep.{u, v, w, t, s, 0} X ℤ K).algebra.d_mem (n -
-        1) c c.property
+    simpa only [sub_add_cancel] using (Rep.{u, v, w, t, s, 0} X ℤ K).algebra.d_mem (n - 1) c c.2
   rw [← rep_algebraHom_d.{u, v, w, t, s} X K (n - 1) n (by omega) c hmem,
     EmbeddingLike.apply_eq_iff_eq]
   exact ⟨congrArg Subtype.val, fun h => Subtype.ext h⟩
@@ -91,19 +87,19 @@ private theorem rep_algebraHom_eq_δ_iff (n : ℤ)
 algebra. -/
 def repCocycle (n : ℤ) (a : (Rep.{u, v, w, t, s, 0} X ℤ K).algebra.Cocycle n) :
     Cocycle (liftComplex.{u, v, w, t, s} X K) (liftComplex.{u, v, w, t, s} X K) n :=
-  Cocycle.mk ((Rep.{u, v, w, t, s, 0} X ℤ K).algebraHom n a.val) (n + 1) rfl
-    ((rep_d_eq_zero_iff.{u, v, w, t, s} X K n a.val).1 a.property)
+  Cocycle.mk ((Rep.{u, v, w, t, s, 0} X ℤ K).algebraHom n a.1) (n + 1) rfl
+    ((rep_d_eq_zero_iff.{u, v, w, t, s} X K n a.1).1 a.2)
 
 /-- If two cocycles `a` and `b` of the endomorphism algebra differ by the coboundary `d c`, then
 the corresponding cocycles of the complex of morphisms differ by the coboundary of the cochain
 attached to `c`. -/
 theorem repCocycle_sub (n : ℤ) (a b : (Rep.{u, v, w, t, s, 0} X ℤ K).algebra.Cocycle n)
     (c : (Rep.{u, v, w, t, s, 0} X ℤ K).algebra.grading (n - 1))
-    (hc : (a.val : (Rep.{u, v, w, t, s, 0} X ℤ K).algebra.A) - b.val =
+    (hc : (a.1 : (Rep.{u, v, w, t, s, 0} X ℤ K).algebra.A) - b.1 =
       (Rep.{u, v, w, t, s, 0} X ℤ K).algebra.d c) :
-    (repCocycle.{u, v, w, t, s} X K n a).val - (repCocycle.{u, v, w, t, s} X K n b).val =
+    (repCocycle.{u, v, w, t, s} X K n a).1 - (repCocycle.{u, v, w, t, s} X K n b).1 =
       δ (n - 1) n ((Rep.{u, v, w, t, s, 0} X ℤ K).algebraHom (n - 1) c) := by
-  have := (rep_algebraHom_eq_δ_iff.{u, v, w, t, s} X K n (a.val - b.val) c).2 hc
+  have := (rep_algebraHom_eq_δ_iff.{u, v, w, t, s} X K n (a.1 - b.1) c).2 hc
   rw [map_sub] at this
   exact this
 
@@ -132,16 +128,16 @@ theorem repCohomologyToCohomologyClass_bijective (n : ℤ) :
     obtain ⟨β, hβ⟩ := h
     let c := ((Rep.{u, v, w, t, s, 0} X ℤ K).algebraHom (n - 1)).symm β
     refine Quotient.sound ⟨c, ?_⟩
-    refine (rep_algebraHom_eq_δ_iff.{u, v, w, t, s} X K n (a.val - b.val) c).1 ?_
+    refine (rep_algebraHom_eq_δ_iff.{u, v, w, t, s} X K n (a.1 - b.1) c).1 ?_
     rw [map_sub, LinearEquiv.apply_symm_apply]
     exact hβ.symm
   · obtain ⟨z, rfl⟩ := CohomologyClass.mk_surjective z
-    let a := ((Rep.{u, v, w, t, s, 0} X ℤ K).algebraHom n).symm z.val
+    let a := ((Rep.{u, v, w, t, s, 0} X ℤ K).algebraHom n).symm z.1
     have ha : (Rep.{u, v, w, t, s, 0} X ℤ K).algebra.d a = 0 := by
       rw [rep_d_eq_zero_iff, LinearEquiv.apply_symm_apply]
-      exact (Cocycle.mem_iff n (n + 1) rfl _).1 z.property
+      exact (Cocycle.mem_iff n (n + 1) rfl _).1 z.2
     refine ⟨Quotient.mk _ ⟨a, ha⟩, ?_⟩
-    change CohomologyClass.mk (repCocycle.{u, v, w, t, s} X K n ⟨a, ha⟩) = _
+    show CohomologyClass.mk (repCocycle.{u, v, w, t, s} X K n ⟨a, ha⟩) = _
     congr 1
     ext1
     exact LinearEquiv.apply_symm_apply _ _

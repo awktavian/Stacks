@@ -127,16 +127,16 @@ noncomputable def smallToposMorphism_abelianInverseImageIso (h : U ⟶ V)
     (hh : IsEtale B S hS h.hom) :
     Sites.abelianInverseImage (smallToposMorphism B S hS h) ≅
       (smallEtalePostcomp B S hS h hh).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-        (SmallEtale.topology B S hS U.obj) (SmallEtale.topology B S hS V.obj) :=
+        (SmallEtale.topology B S hS U.1) (SmallEtale.topology B S hS V.1) :=
   Functor.isoWhiskerLeft
-      (Sites.AbelianSheaf.internalSheaf.{u, u + 1, u + 1} (SmallEtale.topology B S hS V.obj))
+      (Sites.AbelianSheaf.internalSheaf.{u, u + 1, u + 1} (SmallEtale.topology B S hS V.1))
       (Functor.isoWhiskerRight
         (Functor.mapCommGrpNatIso (smallToposMorphism_inverseImageIso B S hS h hh))
         (Sites.AbelianSheaf.externalSheaf.{u, u + 1, u + 1}
-          (SmallEtale.topology B S hS U.obj))) ≪≫
+          (SmallEtale.topology B S hS U.1))) ≪≫
     Stacks.Sites.AbelianPullback.abelianSheafPushforwardIso.{u + 1, u + 1, u, u + 1, u}
-      (smallEtalePostcomp B S hS h hh) (SmallEtale.topology B S hS U.obj)
-      (SmallEtale.topology B S hS V.obj)
+      (smallEtalePostcomp B S hS h hh) (SmallEtale.topology B S hS U.1)
+      (SmallEtale.topology B S hS V.1)
 
 /-- **Stacks 03LP, the displayed formula for the inverse image, at abelian coefficients.** The
 sections of `h_{small}^{-1}G` over an étale chart `W` of `U` are the sections of `G` over the
@@ -148,12 +148,12 @@ definition. -/
 @[stacks 03LP "the displayed formula for the inverse image, at abelian coefficients"]
 noncomputable def smallToposMorphism_abelianInverseImage_obj_obj (h : U ⟶ V)
     (hh : IsEtale B S hS h.hom)
-    (G : Sheaf (SmallEtale.topology B S hS V.obj) AddCommGrpCat.{u + 1})
-    (W : SmallEtale B S hS U.obj) :
+    (G : Sheaf (SmallEtale.topology B S hS V.1) AddCommGrpCat.{u + 1})
+    (W : SmallEtale B S hS U.1) :
     (((Sites.abelianInverseImage (smallToposMorphism B S hS h)).obj G).obj.obj (.op W)) ≅
       G.obj.obj (.op ((smallEtalePostcomp B S hS h hh).obj W)) :=
-  (sheafToPresheaf (SmallEtale.topology B S hS U.obj) AddCommGrpCat.{u + 1} ⋙
-      (evaluation (SmallEtale B S hS U.obj)ᵒᵖ AddCommGrpCat.{u + 1}).obj (.op W)).mapIso
+  (sheafToPresheaf (SmallEtale.topology B S hS U.1) AddCommGrpCat.{u + 1} ⋙
+      (evaluation (SmallEtale B S hS U.1)ᵒᵖ AddCommGrpCat.{u + 1}).obj (.op W)).mapIso
     ((smallToposMorphism_abelianInverseImageIso B S hS h hh).app G)
 
 end AlgebraicGeometry.Space

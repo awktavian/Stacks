@@ -67,7 +67,7 @@ is available for an arbitrary `AlgebraicGeometry.RingedToposHom`, so nothing abo
 underlying sites is assumed.  The derived pullback exists by the file-local instance
 `Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy`.
 
-*The universe narrowing, inherited.*  Both ringed topoi are taken at `RingedSite.{u, u, u}`,
+*The universe narrowing, inherited.*  Both ringed topoi are taken at `RingedTopos.{u, u, u}`,
 because the derived tensor product of Stacks 06YU is available only there.
 
 ## References
@@ -99,7 +99,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance]
   Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
 
-variable {X Y : RingedSite.{u, u, u}}
+variable {X Y : RingedTopos.{u, u, u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -123,7 +123,7 @@ abbrev inverseImageRingMap : inverseImageRing f ⟶ X.O :=
   RingedToposHom.coefficientMap f.toModulesHom
 
 /-- The ringed topos `(Sh(C), f⁻¹O')`. -/
-abbrev inverseImageTopos : RingedSite.{u, u, u} :=
+abbrev inverseImageTopos : RingedTopos.{u, u, u} :=
   Stacks.Cohomology.ringedTopos X.J (inverseImageRing f)
 
 /-- **The inverse image of sheaves of modules** `f⁻¹`, from `O'`-modules to `f⁻¹O'`-modules
@@ -186,24 +186,14 @@ def inverseImageHom : AlgebraicGeometry.RingedToposHom (inverseImageTopos f) Y w
   toToposHom := f.toToposHom
   fSharp := (commRingImageAdjunction f.toToposHom).unit.app Y.O
 
-omit [X.J.HasSheafCompose (forget AddCommGrpCat.{u})]
-  [Y.J.HasSheafCompose (forget AddCommGrpCat.{u})]
-  [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [HasSheafify Y.J AddCommGrpCat.{u}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [HasSheafify X.J (Type u)] [HasSheafify Y.J (Type u)] in
 /-- The inverse-image form of the structure map of `inverseImageHom` is the identity. -/
 lemma inverseImageHom_fSharpInverseImage :
     (inverseImageHom f).fSharpInverseImage = 𝟙 _ := by
-  change ((commRingImageAdjunction f.toToposHom).homEquiv Y.O _).symm
+  show ((commRingImageAdjunction f.toToposHom).homEquiv Y.O _).symm
     ((commRingImageAdjunction f.toToposHom).unit.app Y.O) = 𝟙 _
   rw [Adjunction.homEquiv_counit]
   exact (commRingImageAdjunction f.toToposHom).left_triangle_components Y.O
 
-omit [X.J.HasSheafCompose (forget AddCommGrpCat.{u})]
-  [Y.J.HasSheafCompose (forget AddCommGrpCat.{u})]
-  [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [HasSheafify Y.J AddCommGrpCat.{u}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [HasSheafify X.J (Type u)] [HasSheafify Y.J (Type u)] in
 /-- The inverse-image form of the structure map of `inverseImageHom`, at the level of sheaves of
 rings along which scalars are extended, is the identity. -/
 lemma inverseImageHom_fSharpInverseImageRing :
@@ -278,9 +268,6 @@ def mixedTensorPullbackIso
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj H).mapIso
       ((pullbackIsoExtendInverseImage f).app G).symm
 
-omit [X.J.HasSheafCompose (forget AddCommGrpCat.{u})]
-  [HasSheafify Y.J AddCommGrpCat.{u}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [HasSheafify X.J (Type u)] [HasSheafify Y.J (Type u)] in
 /-- The underived identity is natural in the sheaf of `O`-modules. -/
 lemma mixedTensorPullbackIso_naturality_fst
     {H H' : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)} (φ : H ⟶ H')
@@ -295,9 +282,6 @@ lemma mixedTensorPullbackIso_naturality_fst
     (((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).map φ).naturality
       ((pullbackIsoExtendInverseImage f).inv.app G)).symm
 
-omit [X.J.HasSheafCompose (forget AddCommGrpCat.{u})]
-  [HasSheafify Y.J AddCommGrpCat.{u}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [HasSheafify X.J (Type u)] [HasSheafify Y.J (Type u)] in
 /-- The underived identity is natural in the sheaf of `O'`-modules. -/
 lemma mixedTensorPullbackIso_naturality_snd
     (H : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
@@ -367,13 +351,6 @@ def mixedTotalPullbackIso
     (fun u e ↦ mixedTensorPullbackIso_naturality_fst f u e)
     (fun a _ _ v ↦ mixedTensorPullbackIso_naturality_snd f a v) F G
 
-omit [HasSheafify X.J (Type u)] [HasSheafify Y.J (Type u)]
-  [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).Additive]
-  [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj M).Additive]
-  [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).obj M).Additive]
-  [∀ (A B : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) ℤ),
-    HomologicalComplex.HasMapBifunctor A B
-      (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O) (ComplexShape.up ℤ)] in
 /-- The identification of total complexes is natural in both complexes. -/
 lemma mixedTotalPullbackIso_hom_naturality
     {F F' : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}

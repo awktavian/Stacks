@@ -88,20 +88,6 @@ elaborate at all, and is no additional assumption.
 * [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.additive_ι_coherentModules
-attribute [local instance] AlgebraicGeometry.Space.epi_completionTermProjection
-attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
-attribute [local instance] AlgebraicGeometry.Space.isCoherent_containsZero
-attribute [local instance] AlgebraicGeometry.Space.isCoherent_isClosedUnderCokernels
-attribute [local instance] AlgebraicGeometry.Space.isCoherent_isClosedUnderFiniteProducts
-attribute [local instance] AlgebraicGeometry.Space.isCoherent_isClosedUnderIsomorphisms
-attribute [local instance] AlgebraicGeometry.Space.isCoherent_isClosedUnderKernels
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteColimits_ι_coherentModules
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_ι_coherentModules
-attribute [local instance] AlgebraicGeometry.Space.preservesZeroMorphisms_completionFunctor
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -413,7 +399,7 @@ theorem exists_comp_completionTermProjection_eq_zero_of_mono (hZ : B.Contains (�
     exact Stacks.Sites.idealPowSmul_mono_right 𝓘 (n + 1) inf_le_right
   have hzq : (g ≫ f.hom) ≫ cokernel.π (P.ι ≫ f.hom) = 0 := by
     ext X x
-    change (cokernel.π (P.ι ≫ f.hom)).val.app X ((g ≫ f.hom).val.app X x) = 0
+    show (cokernel.π (P.ι ≫ f.hom)).val.app X ((g ≫ f.hom).val.app X x) = 0
     have hx₁ : (g ≫ f.hom).val.app X x ∈ (idealPowSubmodule 𝓘 (n + 1 + c) N.obj).obj X := by
       rw [← idealPowerMultiple_eq_idealPowSubmodule, show n + 1 + c = n + c + 1 by omega]
       refine (cokernel_π_app_eq_zero_iff B S hS F hF _ X _).mp ?_
@@ -454,7 +440,7 @@ theorem preservesMonomorphisms_completionFunctor (hZ : B.Contains (⊤_ Scheme.{
   apply ObjectProperty.hom_ext
   apply NatTrans.ext
   funext n
-  change a.hom.app n = 0
+  show a.hom.app n = 0
   have hle := Nat.le_add_right n.unop c
   have hT := epi_map_of_le B S hS F hF 𝓘 T.property hle
   refine (cancel_epi (T.obj.map (homOfLE hle).op)).1 ?_
@@ -492,7 +478,7 @@ theorem preservesKernel_completionFunctor (hZ : B.Contains (⊤_ Scheme.{u}))
   have hfac : cokernel.π (kernel.ι f) ≫ Abelian.factorThruCoimage f = f :=
     Abelian.coimage.fac f
   have hcok := (CokernelCofork.isColimitMapCoconeEquiv _
-      (completionFunctor B S hS F hF 𝓘 hI)).toFun
+      (completionFunctor B S hS F hF 𝓘 hI)).1
     (isColimitOfPreserves (completionFunctor B S hS F hF 𝓘 hI)
       (cokernelIsCokernel (kernel.ι f)))
   let nm := normalMonoOfMono ((completionFunctor B S hS F hF 𝓘 hI).map (kernel.ι f))
@@ -515,7 +501,7 @@ theorem preservesKernel_completionFunctor (hZ : B.Contains (⊤_ Scheme.{u}))
       rw [← hd', ← Category.assoc, hkq, zero_comp]
     exact KernelFork.IsLimit.lift' nm.isLimit k hkg
   exact preservesLimit_of_preserves_limit_cone (kernelIsKernel f)
-    ((KernelFork.isLimitMapConeEquiv _ (completionFunctor B S hS F hF 𝓘 hI)).invFun hlim)
+    ((KernelFork.isLimitMapConeEquiv _ (completionFunctor B S hS F hF 𝓘 hI)).2 hlim)
 
 /-- The completion functor preserves homology: it preserves cokernels unconditionally and
 kernels by `AlgebraicGeometry.Space.preservesKernel_completionFunctor`. -/

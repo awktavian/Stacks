@@ -114,7 +114,7 @@ public theorem nonempty_sections_of_class_restriction_eq_zero
     (h : ((H.cohomologyPresheaf 1).map f.op)
         ((Ext.mk₀ (TerminalCohomology.freeOfTerminalIsoConstantSheaf J T hT).hom).comp
             (torsorPushoutClass H F) (zero_add 1)) = 0) :
-    Nonempty (F.val.presheaf.obj (op V)) := by
+    Nonempty (F.1.presheaf.obj (op V)) := by
   have hS : (torsorPushoutComplex H F).ShortExact := torsorPushoutComplex_shortExact H F
   have key := cohomologyPresheaf_map_apply H f
     ((Ext.mk₀ ((presheafToSheaf J AddCommGrpCat.{v}).map
@@ -151,7 +151,7 @@ Injectivity is the triviality of the kernel because the restriction map is a gro
 a class in the kernel is the class of a torsor, which the hypothesis makes trivial. -/
 public theorem injective_cohomologyPresheaf_map_of_isTrivial
     (H : Sheaf J AddCommGrpCat.{v}) {T V : C} (hT : IsTerminal T) (f : V ⟶ T)
-    (htriv : ∀ F : AbelianTorsor H, Nonempty (F.val.presheaf.obj (op V)) → F.val.IsTrivial) :
+    (htriv : ∀ F : AbelianTorsor H, Nonempty (F.1.presheaf.obj (op V)) → F.1.IsTrivial) :
     Function.Injective ((H.cohomologyPresheaf 1).map f.op) := by
   have main : ∀ x : Ext.{w} ((presheafToSheaf J AddCommGrpCat.{v}).obj
         (yoneda.obj T ⋙ AddCommGrpCat.free)) H 1,

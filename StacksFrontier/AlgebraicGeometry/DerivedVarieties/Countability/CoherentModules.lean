@@ -144,6 +144,7 @@ theorem span_restrict_eq_top (M : X.Modules) [M.IsQuasicoherent] {O W : X.Opens}
   suffices h : ∀ x, x ∈ S from eq_top_iff.mpr fun x _ => h x
   intro x
   induction x using hbc.inductionOn with
+  | zero => exact S.zero_mem
   | tmul m => exact hres m
   | smul s y hy => exact S.smul_mem s hy
   | add y z hy hz => exact S.add_mem hy hz
@@ -195,12 +196,11 @@ generator over `U i` is the combination, with coefficients `c i j W s t`, of the
 the generators over `U j`. -/
 def Relations (M : X.Modules) (n : I → ℕ)
     (π : ∀ i, (Fin (n i) → Γ(X, U i)) →ₗ[Γ(X, U i)] Γ(M, U i))
-    (c : ∀ i j, ∀ W : V i j, Fin (n i) → Fin (n j) → Γ(X, W.val.val)) : Prop :=
+    (c : ∀ i j, ∀ W : V i j, Fin (n i) → Fin (n j) → Γ(X, W.1.1)) : Prop :=
   ∀ i j (W : V i j) (s : Fin (n i)),
-    M.presheaf.map (homOfLE ((hVle i j W.val W.property).trans inf_le_left)).op (π i
-        (Pi.single s 1)) =
+    M.presheaf.map (homOfLE ((hVle i j W.1 W.2).trans inf_le_left)).op (π i (Pi.single s 1)) =
       ∑ t, c i j W s t •
-        M.presheaf.map (homOfLE ((hVle i j W.val W.property).trans inf_le_right)).op
+        M.presheaf.map (homOfLE ((hVle i j W.1 W.2).trans inf_le_right)).op
           (π j (Pi.single t 1))
 
 include hU in
@@ -209,14 +209,14 @@ theorem exists_relations (M : X.Modules) [M.IsQuasicoherent] (n : I → ℕ)
     (π : ∀ i, (Fin (n i) → Γ(X, U i)) →ₗ[Γ(X, U i)] Γ(M, U i))
     (hπ : ∀ i, Function.Surjective (π i)) :
     ∃ c, Relations U V hVle M n π c := by
-  have key : ∀ i j (W : V i j) (s : Fin (n i)), ∃ d : Fin (n j) → Γ(X, W.val.val),
-      ∑ t, d t • M.presheaf.map (homOfLE ((hVle i j W.val W.property).trans inf_le_right)).op
+  have key : ∀ i j (W : V i j) (s : Fin (n i)), ∃ d : Fin (n j) → Γ(X, W.1.1),
+      ∑ t, d t • M.presheaf.map (homOfLE ((hVle i j W.1 W.2).trans inf_le_right)).op
           (π j (Pi.single t 1)) =
-        M.presheaf.map (homOfLE ((hVle i j W.val W.property).trans inf_le_left)).op
+        M.presheaf.map (homOfLE ((hVle i j W.1 W.2).trans inf_le_left)).op
           (π i (Pi.single s 1)) := by
     intro i j W s
     rw [← Submodule.mem_span_range_iff_exists_fun,
-      span_restrict_eq_top M (hU j) W.val.property _ (π j) (hπ j)]
+      span_restrict_eq_top M (hU j) W.1.2 _ (π j) (hπ j)]
     trivial
   choose c hc using key
   exact ⟨c, fun i j W s => (hc i j W s).symm⟩
@@ -243,46 +243,45 @@ theorem exists_hom_of_relations {M N : X.Modules} [M.IsQuasicoherent] [N.IsQuasi
     {n : I → ℕ} (πM : ∀ i, (Fin (n i) → Γ(X, U i)) →ₗ[Γ(X, U i)] Γ(M, U i))
     (πN : ∀ i, (Fin (n i) → Γ(X, U i)) →ₗ[Γ(X, U i)] Γ(N, U i))
     (hπM : ∀ i, Function.Surjective (πM i))
-    {c : ∀ i j, ∀ W : V i j, Fin (n i) → Fin (n j) → Γ(X, W.val.val)}
+    {c : ∀ i j, ∀ W : V i j, Fin (n i) → Fin (n j) → Γ(X, W.1.1)}
     (hM : Relations U V hVle M n πM c) (hN : Relations U V hVle N n πN c)
     (α : ∀ i, Γ(M, U i) →ₗ[Γ(X, U i)] Γ(N, U i))
     (hα : ∀ i s, α i (πM i (Pi.single s 1)) = πN i (Pi.single s 1)) :
     ∃ φ : M ⟶ N, ∀ i s, φ.app (U i) (πM i (Pi.single s 1)) = πN i (Pi.single s 1) := by
   choose t hadd hsmul hres htop using fun i => exists_sectionFamily_of_isAffineOpen (hU i) (α i)
   -- the two families agree on the opens contained in a member `W` of the cover of an overlap
-  have hW : ∀ a b (W : V a b) (U' : X.Opens) (hU' : U' ≤ W.val.val) (m : Γ(M, U')),
-      t a U' (hU'.trans ((hVle a b W.val W.property).trans inf_le_left)) m =
-        t b U' (hU'.trans ((hVle a b W.val W.property).trans inf_le_right)) m := by
+  have hW : ∀ a b (W : V a b) (U' : X.Opens) (hU' : U' ≤ W.1.1) (m : Γ(M, U')),
+      t a U' (hU'.trans ((hVle a b W.1 W.2).trans inf_le_left)) m =
+        t b U' (hU'.trans ((hVle a b W.1 W.2).trans inf_le_right)) m := by
     intro a b W
-    have hWa := (hVle a b W.val W.property).trans inf_le_left
-    have hWb := (hVle a b W.val W.property).trans inf_le_right
-    let fa : Γ(M, W.val.val) →ₗ[Γ(X, W.val.val)] Γ(N, W.val.val) :=
-      { toFun := t a W.val.val hWa
-        map_add' := hadd a W.val.val hWa
-        map_smul' := hsmul a W.val.val hWa }
-    let fb : Γ(M, W.val.val) →ₗ[Γ(X, W.val.val)] Γ(N, W.val.val) :=
-      { toFun := t b W.val.val hWb
-        map_add' := hadd b W.val.val hWb
-        map_smul' := hsmul b W.val.val hWb }
+    have hWa := (hVle a b W.1 W.2).trans inf_le_left
+    have hWb := (hVle a b W.1 W.2).trans inf_le_right
+    let fa : Γ(M, W.1.1) →ₗ[Γ(X, W.1.1)] Γ(N, W.1.1) :=
+      { toFun := t a W.1.1 hWa
+        map_add' := hadd a W.1.1 hWa
+        map_smul' := hsmul a W.1.1 hWa }
+    let fb : Γ(M, W.1.1) →ₗ[Γ(X, W.1.1)] Γ(N, W.1.1) :=
+      { toFun := t b W.1.1 hWb
+        map_add' := hadd b W.1.1 hWb
+        map_smul' := hsmul b W.1.1 hWb }
     have hab : fa = fb := by
-      refine LinearMap.ext_on_range (span_restrict_eq_top M (hU a) W.val.property hWa
-          (πM a) (hπM a))
+      refine LinearMap.ext_on_range (span_restrict_eq_top M (hU a) W.1.2 hWa (πM a) (hπM a))
         fun s => ?_
-      change t a W.val.val hWa _ = t b W.val.val hWb _
-      have e1 := hres a W.val.val (U a) hWa le_rfl (πM a (Pi.single s 1))
+      show t a W.1.1 hWa _ = t b W.1.1 hWb _
+      have e1 := hres a W.1.1 (U a) hWa le_rfl (πM a (Pi.single s 1))
       rw [htop] at e1
       rw [e1, hα, hN a b W s, hM a b W s]
-      change _ = fb _
+      show _ = fb _
       rw [map_sum]
       refine Finset.sum_congr rfl fun r _ => ?_
       rw [map_smul]
       congr 1
-      change _ = t b W.val.val hWb _
-      have e2 := hres b W.val.val (U b) hWb le_rfl (πM b (Pi.single r 1))
+      show _ = t b W.1.1 hWb _
+      have e2 := hres b W.1.1 (U b) hWb le_rfl (πM b (Pi.single r 1))
       rw [htop] at e2
       rw [e2, hα]
     intro U' hU' m
-    refine sectionFamily_ext_of_isAffineOpen W.val.property
+    refine sectionFamily_ext_of_isAffineOpen W.1.2
       (fun U'' h => t a U'' (h.trans hWa)) (fun U'' h => t b U'' (h.trans hWb))
       (fun U'' h => hadd a U'' (h.trans hWa)) (fun U'' h => hsmul a U'' (h.trans hWa))
       (fun U₁ U₂ h₁ h₂ => hres a U₁ U₂ h₁ (h₂.trans hWa))
@@ -308,7 +307,7 @@ theorem nonempty_iso_of_relations {M N : X.Modules} [M.IsQuasicoherent] [N.IsQua
     (πN : ∀ i, (Fin (n i) → Γ(X, U i)) →ₗ[Γ(X, U i)] Γ(N, U i))
     (hπM : ∀ i, Function.Surjective (πM i)) (hπN : ∀ i, Function.Surjective (πN i))
     (hker : ∀ i v, πM i v = 0 ↔ πN i v = 0)
-    {c : ∀ i j, ∀ W : V i j, Fin (n i) → Fin (n j) → Γ(X, W.val.val)}
+    {c : ∀ i j, ∀ W : V i j, Fin (n i) → Fin (n j) → Γ(X, W.1.1)}
     (hM : Relations U V hVle M n πM c) (hN : Relations U V hVle N n πN c) :
     Nonempty (M ≅ N) := by
   -- a linear map out of `Γ(P, U i)` sending the generators of `P` to those of `Q`
@@ -366,8 +365,8 @@ theorem essentiallyCountable_coherentModules (X : Scheme.{u}) [IsNoetherian X]
       exact ⟨W, ht.mem_toFinset.mpr hW, hxW⟩
   -- a finite affine open cover `U` of `X`
   obtain ⟨s, -, hsU⟩ := hfc ⊤
-  let U : s → X.Opens := fun i => i.val.val
-  have hU : ∀ i, IsAffineOpen (U i) := fun i => i.val.property
+  let U : s → X.Opens := fun i => i.1.1
+  have hU : ∀ i, IsAffineOpen (U i) := fun i => i.1.2
   have hcov : ∀ x : X, ∃ i, x ∈ U i := fun x => by
     obtain ⟨W, hW, hx⟩ := hsU x trivial
     exact ⟨⟨W, hW⟩, hx⟩
@@ -387,13 +386,13 @@ theorem essentiallyCountable_coherentModules (X : Scheme.{u}) [IsNoetherian X]
       fun f g h => ObjectProperty.hom_ext _ h
   · -- the countable type of generators-and-relations data
     let Code := Σ n : s → ℕ, (∀ i, Submodule Γ(X, U i) (Fin (n i) → Γ(X, U i))) ×
-      (∀ i j (W : V i j), Fin (n i) → Fin (n j) → Γ(X, W.val.val))
+      (∀ i j (W : V i j), Fin (n i) → Fin (n j) → Γ(X, W.1.1))
     have : Countable Code := by
       have (i : s) : IsNoetherianRing Γ(X, U i) :=
         IsLocallyNoetherian.component_noetherian ⟨U i, hU i⟩
       have (n : s → ℕ) (i : s) : Countable (Submodule Γ(X, U i) (Fin (n i) → Γ(X, U i))) :=
         countable_submodule _ _
-      have (i j : s) (W : V i j) : Countable Γ(X, W.val.val) := hΓ _ W.val.property
+      have (i j : s) (W : V i j) : Countable Γ(X, W.1.1) := hΓ _ W.1.2
       infer_instance
     -- `M` is described by the code `τ` if it has generators with these kernels and relations
     let Describes (M : X.Modules) (τ : Code) : Prop :=

@@ -100,20 +100,20 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 zero. -/
 theorem definingIdealSheaf_top_ι (X : AlgebraicSpaces B S hS) :
     (definingIdealSheaf B S hS X ⟨⊤, isClosedSubspace_top B S hS X⟩).ι = 0 := by
-  have hret : (ObjectProperty.homMk (inv (⊤ : Subfunctor X.obj).ι) :
-      X ⟶ (⟨(⊤ : Subfunctor X.obj).toFunctor, (isClosedSubspace_top B S hS X).1⟩ :
-        AlgebraicSpaces B S hS)) ≫ ObjectProperty.homMk (⊤ : Subfunctor X.obj).ι = 𝟙 X :=
+  have hret : (ObjectProperty.homMk (inv (⊤ : Subfunctor X.1).ι) :
+      X ⟶ (⟨(⊤ : Subfunctor X.1).toFunctor, (isClosedSubspace_top B S hS X).1⟩ :
+        AlgebraicSpaces B S hS)) ≫ ObjectProperty.homMk (⊤ : Subfunctor X.1).ι = 𝟙 X :=
     ObjectProperty.hom_ext _ (IsIso.inv_hom_id _)
   ext U x
   have h1 : (definingIdealSheaf B S hS X ⟨⊤, isClosedSubspace_top B S hS X⟩).obj U ≤ ⊥ :=
     (definingIdealAt_eq_bot_of_retraction B S hS X
       ⟨⊤, isClosedSubspace_top B S hS X⟩ _ hret U).le
-  exact (Submodule.mem_bot _).mp (h1 x.property)
+  exact (Submodule.mem_bot _).mp (h1 x.2)
 
-variable {X X' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
-    (Z' : ClosedSubspaces B S hS X'.obj) (g : X ⟶ X')
-    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
+variable {X X' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
+    (Z' : ClosedSubspaces B S hS X'.1) (g : X ⟶ X')
+    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
 
 /-- **The map of defining ideal sheaves of a square whose lower edge factors through the lower
 subspace vanishes.**  If `g : X ⟶ X'` factors as `r ≫ i'` through the closed subspace `Z'` of
@@ -124,11 +124,11 @@ The implementation notes of this file record how the computation is made at the 
 `⊤`, where the target of the map is the zero ideal sheaf. -/
 theorem idealSheafMap_eq_zero_of_factorization
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' Z')
-    (r : X ⟶ (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
+    (r : X ⟶ (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
     (hr : r ≫ subspaceInclusion B S hS X' Z' = g) :
     (show (modulePullback B S hS g).obj
           (definingIdealSheaf B S hS X' Z').toSheafOfModules ⟶
-        (show Modules.{u, u} B S hS X.obj X.property from
+        (show Modules.{u, u} B S hS X.1 X.2 from
           (definingIdealSheaf B S hS X Z).toSheafOfModules) from
       idealSheafMap B S hS Z Z' g f hsq) = 0 := by
   have hsqT : subspaceInclusion B S hS X ⟨⊤, isClosedSubspace_top B S hS X⟩ ≫ g =
@@ -136,7 +136,7 @@ theorem idealSheafMap_eq_zero_of_factorization
         subspaceInclusion B S hS X' Z' := by
     rw [Category.assoc, hr]
   have keyT := idealSheafMap_comp_definingIdealSheaf_ι B S hS
-    (⟨⊤, isClosedSubspace_top B S hS X⟩ : ClosedSubspaces B S hS X.obj) Z' g
+    (⟨⊤, isClosedSubspace_top B S hS X⟩ : ClosedSubspaces B S hS X.1) Z' g
     (subspaceInclusion B S hS X ⟨⊤, isClosedSubspace_top B S hS X⟩ ≫ r) hsqT
   rw [definingIdealSheaf_top_ι] at keyT
   have key := (idealSheafMap_comp_definingIdealSheaf_ι B S hS Z Z' g f hsq).trans
@@ -151,7 +151,7 @@ the comparison isomorphism followed by the inverse image along the inclusion of 
 adjoint, hence annihilates the zero morphism. -/
 theorem conormalMap_eq_zero_of_factorization
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' Z')
-    (r : X ⟶ (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
+    (r : X ⟶ (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
     (hr : r ≫ subspaceInclusion B S hS X' Z' = g) :
     conormalMap B S hS Z Z' g f hsq = 0 := by
   have hadj : (modulePullback B S hS (subspaceInclusion B S hS X Z)).IsLeftAdjoint :=
@@ -181,14 +181,14 @@ attribute [local irreducible] modulePullback conormalModule
 spaces, together with the commutative square of Stacks 04CP it forms with the identity of the
 ambient space. -/
 theorem subspaceInclusion_homOfLe_square {X : AlgebraicSpaces B S hS}
-    (Y Z : ClosedSubspaces B S hS X.obj) (hZY : Z.val ≤ Y.val) :
+    (Y Z : ClosedSubspaces B S hS X.1) (hZY : Z.1 ≤ Y.1) :
     subspaceInclusion B S hS X Z ≫ 𝟙 X =
       (ObjectProperty.homMk (Subfunctor.homOfLe hZY) :
-          (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
-            (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS)) ≫
+          (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
+            (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS)) ≫
         subspaceInclusion B S hS X Y :=
   ObjectProperty.hom_ext _ (by
-    change Z.val.ι ≫ 𝟙 X.obj = Subfunctor.homOfLe hZY ≫ Y.val.ι
+    show Z.1.ι ≫ 𝟙 X.obj = Subfunctor.homOfLe hZY ≫ Y.1.ι
     rw [Category.comp_id]
     exact (Subfunctor.homOfLe_ι hZY).symm)
 
@@ -212,7 +212,7 @@ rectangle vanishes by
 `AlgebraicGeometry.Space.conormalMap_eq_zero_of_factorization`. -/
 @[stacks 06BD "the vanishing of the composite of the two maps of the sequence"]
 theorem conormalMap_comp_conormalMap_eq_zero {X : AlgebraicSpaces B S hS}
-    (Y Z : ClosedSubspaces B S hS X.obj) (hZY : Z.val ≤ Y.val) :
+    (Y Z : ClosedSubspaces B S hS X.1) (hZY : Z.1 ≤ Y.1) :
     (modulePullback B S hS
           (preimageProjection B S hS (subspaceInclusion B S hS X Y) Z)).map
         (conormalMap B S hS Z Y (𝟙 X)
@@ -223,13 +223,13 @@ theorem conormalMap_comp_conormalMap_eq_zero {X : AlgebraicSpaces B S hS}
         (preimageProjection B S hS (subspaceInclusion B S hS X Y) Z)
         (conormalEtaleRestrictionSquare B S hS (subspaceInclusion B S hS X Y) Z) = 0 := by
   have houter : subspaceInclusion B S hS
-          (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS)
+          (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS)
           (preimageSubspace B S hS (subspaceInclusion B S hS X Y) Z) ≫
         subspaceInclusion B S hS X Y ≫ 𝟙 X =
       (preimageProjection B S hS (subspaceInclusion B S hS X Y) Z ≫
           (ObjectProperty.homMk (Subfunctor.homOfLe hZY) :
-            (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
-              (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS))) ≫
+            (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
+              (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS))) ≫
         subspaceInclusion B S hS X Y := by
     rw [← Category.assoc,
       conormalEtaleRestrictionSquare B S hS (subspaceInclusion B S hS X Y) Z, Category.assoc,
@@ -245,7 +245,7 @@ theorem conormalMap_comp_conormalMap_eq_zero {X : AlgebraicSpaces B S hS}
     (subspaceInclusion B S hS X Y ≫ 𝟙 X)
     (preimageProjection B S hS (subspaceInclusion B S hS X Y) Z ≫
       ObjectProperty.homMk (Subfunctor.homOfLe hZY))
-    houter (𝟙 (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS))
+    houter (𝟙 (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS))
     (by rw [Category.id_comp, Category.comp_id])
   exact (Preadditive.IsIso.comp_left_eq_zero _ _).mp (hcomp.symm.trans hvanish)
 

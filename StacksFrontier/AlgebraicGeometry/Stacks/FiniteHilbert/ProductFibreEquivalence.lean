@@ -100,7 +100,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {d : ℕ}
 /-- The chosen strongly cartesian morphism from a chosen restriction of `y|_Z` to `y|_Z`. -/
 noncomputable abbrev coverTargetArrow (A : Over P.Z.left) :
     (coverTargetSlice P yZ hyZ).obj A ⟶ yZ :=
-  Functor.IsPreFibered.pullbackMap (Functor.Fiber.mk hyZ).property
+  Functor.IsPreFibered.pullbackMap (Functor.Fiber.mk hyZ).2
     ((Over.iteratedSliceBackward P.Z).obj A).hom
 
 /-- The chosen morphism out of a chosen restriction of `y|_Z` lies over the structure morphism of
@@ -108,7 +108,7 @@ the test object. -/
 theorem coverTargetArrow_over (A : Over P.Z.left) :
     𝒴.toBasedCategory.p.IsHomLift ((Over.iteratedSliceBackward P.Z).obj A).hom
       (coverTargetArrow P yZ hyZ A) :=
-  (Functor.IsPreFibered.pullbackMap.IsCartesian (Functor.Fiber.mk hyZ).property
+  (Functor.IsPreFibered.pullbackMap.IsCartesian (Functor.Fiber.mk hyZ).2
     ((Over.iteratedSliceBackward P.Z).obj A).hom).toIsHomLift
 
 /-- The chosen morphisms out of the chosen restrictions of `y|_Z` are compatible with the
@@ -245,8 +245,8 @@ private theorem isStronglyCartesian_productFamilyTargetArrow (T : Over P.U.left)
 of the universal family there. -/
 theorem isHomLift_productFibrePresheafSource_val (T : Over P.U.left)
     (ψ : (productFibrePresheafSource (F := F) P y hy yZ hyZ).obj (op T)) :
-    𝒴.toBasedCategory.p.IsHomLift (𝟙 ((productFamily P y hy).obj T).x.Z) ψ.val := by
-  have hψ := ψ.property
+    𝒴.toBasedCategory.p.IsHomLift (𝟙 ((productFamily P y hy).obj T).x.Z) ψ.1 := by
+  have hψ := ψ.2
   refine IsHomLift.of_fac' _ _ _
     (((BasedFunctor.w_obj F ((productFamily P y hy).obj T).x.x).trans
       ((productFamily P y hy).obj T).x.x_over))
@@ -255,7 +255,7 @@ theorem isHomLift_productFibrePresheafSource_val (T : Over P.U.left)
       ((productFamilyCover P y hy).obj T)).trans
       (productFamilyCover_base_obj P y hy T)) ?_
   rw [IsHomLift.fac' 𝒴.toBasedCategory.p
-    (𝟙 ((productFamilyCover P y hy ⋙ Over.map P.Z.hom).obj T)) ψ.val]
+    (𝟙 ((productFamilyCover P y hy ⋙ Over.map P.Z.hom).obj T)) ψ.1]
   simp
 
 include hφ in
@@ -274,13 +274,13 @@ noncomputable def fibreObject (T : Over P.U.left)
   y_over := (((productFamily P y hy).obj T).hy).trans (((productFamily P y hy).obj T).hx).symm
   x := ((productFamily P y hy).obj T).x.x
   x_over := ((productFamily P y hy).obj T).x.x_over
-  α := ψ.val ≫ productFamilyTargetArrow P y hy yZ hyZ φ hφ T
+  α := ψ.1 ≫ productFamilyTargetArrow P y hy yZ hyZ φ hφ T
   α_over := by
     have h₁ := isHomLift_productFibrePresheafSource_val P y hy yZ hyZ T ψ
     have h₂ := productFamilyTargetArrow_over P y hy yZ hyZ φ hφ T
     exact IsHomLift.comp_lift_id_left 𝒴.toBasedCategory.p
       ((productFamily P y hy).obj T).x.q
-      (productFamilyTargetArrow P y hy yZ hyZ φ hφ T) ψ.val
+      (productFamilyTargetArrow P y hy yZ hyZ φ hφ T) ψ.1
 
 attribute [local implicit_reducible] fibreObject
 
@@ -317,13 +317,13 @@ theorem isIso_fibreObjectHom (T : Over P.U.left)
     (ψ : (productFibrePresheafSource (F := F) P y hy yZ hyZ).obj (op T)) :
     IsIso (fibreObjectHom P y hy yZ hyZ φ hφ T ψ) := by
   have h₁ : IsIso (fibreObjectHom P y hy yZ hyZ φ hφ T ψ).hbase := by
-    change IsIso (eqToHom (((productFamily P y hy).obj T).hx).symm)
+    show IsIso (eqToHom (((productFamily P y hy).obj T).hx).symm)
     infer_instance
   have h₂ : IsIso (fibreObjectHom P y hy yZ hyZ φ hφ T ψ).a := by
-    change IsIso (𝟙 ((productFamily P y hy).obj T).x)
+    show IsIso (𝟙 ((productFamily P y hy).obj T).x)
     infer_instance
   have h₃ : IsIso (fibreObjectHom P y hy yZ hyZ φ hφ T ψ).b := by
-    change IsIso (𝟙 ((productFamily P y hy).obj T).y)
+    show IsIso (𝟙 ((productFamily P y hy).obj T).y)
     infer_instance
   exact isIso_twoFibreProductOver_hom (fibreObjectHom P y hy yZ hyZ φ hφ T ψ)
 
@@ -420,16 +420,16 @@ noncomputable def fibreMap {T T' : Over P.U.left} (f : T ⟶ T')
   a := ((productFamily P y hy).map f).a.a
   a_over := ((productFamily P y hy).map f).a.a_over
   compatible := by
-    have hfac : ψ.val ≫
+    have hfac : ψ.1 ≫
         (coverTargetSlice P yZ hyZ).map ((productFamilyCover P y hy).map f) =
-        F.toFunctor.map ((productFamily P y hy).map f).a.a ≫ ψ'.val := by
+        F.toFunctor.map ((productFamily P y hy).map f).a.a ≫ ψ'.1 := by
       rw [hψ]
       exact VertHom.restrict_fac 𝒴.isStackInGroupoids.isFiberedInGroupoids
         (productFamilySource_comp (F := F) P y hy)
         (productFamilyCoverTargetSlice_comp P y hy yZ hyZ) f ψ'
     change F.toFunctor.map ((productFamily P y hy).map f).a.a ≫
-        (ψ'.val ≫ productFamilyTargetArrow P y hy yZ hyZ φ hφ T') =
-      (ψ.val ≫ productFamilyTargetArrow P y hy yZ hyZ φ hφ T) ≫
+        (ψ'.1 ≫ productFamilyTargetArrow P y hy yZ hyZ φ hφ T') =
+      (ψ.1 ≫ productFamilyTargetArrow P y hy yZ hyZ φ hφ T) ≫
         ((productFamily P y hy).map f).b
     simp only [Category.assoc]
     rw [← productFamilyTargetArrow_naturality P y hy yZ hyZ φ hφ f, ← Category.assoc, ← hfac]
@@ -437,7 +437,7 @@ noncomputable def fibreMap {T T' : Over P.U.left} (f : T ⟶ T')
 
 /-! ### The comparison 1-morphism -/
 
-attribute [local implicit_reducible] fibreObjectIso fibreMap
+attribute [local implicit_reducible] fibreObjectIso fibreMap CategoryTheory.asIso
 
 /-- The 2-fibre product of the 1-morphism `ℋ_d(𝒳/𝒴) ⟶ ℋ_d(𝒳) × 𝒴` of Equation 05WD with the
 2-Yoneda universal family of the object `(P, y)` of the product — the fibre of Stacks 05YH. -/
@@ -578,10 +578,10 @@ sections of the fibre presheaf.** -/
 theorem productFibrePresheafSource_restrict_of_compatible {T T' : Over P.U.left} (f : T ⟶ T')
     (ψ : (productFibrePresheafSource (F := F) P y hy yZ hyZ).obj (op T))
     (ψ' : (productFibrePresheafSource (F := F) P y hy yZ hyZ).obj (op T'))
-    (h : (ψ.val ≫ productFamilyTargetArrow P y hy yZ hyZ φ hφ T) ≫
+    (h : (ψ.1 ≫ productFamilyTargetArrow P y hy yZ hyZ φ hφ T) ≫
         ((productFamily P y hy).map f).b =
       F.toFunctor.map ((productFamily P y hy).map f).a.a ≫
-        (ψ'.val ≫ productFamilyTargetArrow P y hy yZ hyZ φ hφ T')) :
+        (ψ'.1 ≫ productFamilyTargetArrow P y hy yZ hyZ φ hφ T')) :
     ψ = (productFibrePresheafSource (F := F) P y hy yZ hyZ).map f.op ψ' := by
   have hν' := productFamilyTargetArrow_over P y hy yZ hyZ φ hφ T'
   have hsc := isStronglyCartesian_productFamilyTargetArrow P y hy yZ hyZ φ hφ T'
@@ -594,15 +594,15 @@ theorem productFibrePresheafSource_restrict_of_compatible {T T' : Over P.U.left}
     exact BasedFunctor.preserves_isHomLift F ((productFamily P y hy).map f).a.cover.g
       ((productFamily P y hy).map f).a.a
   have hl₁ : 𝒴.toBasedCategory.p.IsHomLift ((productFamily P y hy).map f).a.cover.g
-      (ψ.val ≫ (productFamilyCover P y hy ⋙ coverTargetSlice P yZ hyZ).map f) :=
+      (ψ.1 ≫ (productFamilyCover P y hy ⋙ coverTargetSlice P yZ hyZ).map f) :=
     IsHomLift.comp_lift_id_left 𝒴.toBasedCategory.p
       ((productFamily P y hy).map f).a.cover.g
-      ((coverTargetSlice P yZ hyZ).map ((productFamilyCover P y hy).map f)) ψ.val
+      ((coverTargetSlice P yZ hyZ).map ((productFamilyCover P y hy).map f)) ψ.1
   have hl₂ : 𝒴.toBasedCategory.p.IsHomLift ((productFamily P y hy).map f).a.cover.g
-      ((productFamilySource (F := F) P y hy).map f ≫ ψ'.val) :=
+      ((productFamilySource (F := F) P y hy).map f ≫ ψ'.1) :=
     IsHomLift.comp_lift_id_right 𝒴.toBasedCategory.p
       ((productFamily P y hy).map f).a.cover.g
-      (F.toFunctor.map ((productFamily P y hy).map f).a.a) ψ'.val
+      (F.toFunctor.map ((productFamily P y hy).map f).a.a) ψ'.1
   refine VertHom.restrict_uniq 𝒴.isStackInGroupoids.isFiberedInGroupoids
     (productFamilySource_comp (F := F) P y hy)
     (productFamilyCoverTargetSlice_comp P y hy yZ hyZ) f ψ' ψ ?_
@@ -610,18 +610,18 @@ theorem productFibrePresheafSource_restrict_of_compatible {T T' : Over P.U.left}
     ((productFamily P y hy).obj T').x.q
     (productFamilyTargetArrow P y hy yZ hyZ φ hφ T')
     ((productFamily P y hy).map f).a.cover.g ?_
-  calc (ψ.val ≫ (productFamilyCover P y hy ⋙ coverTargetSlice P yZ hyZ).map f) ≫
+  calc (ψ.1 ≫ (productFamilyCover P y hy ⋙ coverTargetSlice P yZ hyZ).map f) ≫
         productFamilyTargetArrow P y hy yZ hyZ φ hφ T'
-      = ψ.val ≫ ((coverTargetSlice P yZ hyZ).map ((productFamilyCover P y hy).map f) ≫
+      = ψ.1 ≫ ((coverTargetSlice P yZ hyZ).map ((productFamilyCover P y hy).map f) ≫
           productFamilyTargetArrow P y hy yZ hyZ φ hφ T') := Category.assoc _ _ _
-    _ = ψ.val ≫ (productFamilyTargetArrow P y hy yZ hyZ φ hφ T ≫
+    _ = ψ.1 ≫ (productFamilyTargetArrow P y hy yZ hyZ φ hφ T ≫
           ((productFamily P y hy).map f).b) := by
         rw [productFamilyTargetArrow_naturality P y hy yZ hyZ φ hφ f]
-    _ = (ψ.val ≫ productFamilyTargetArrow P y hy yZ hyZ φ hφ T) ≫
+    _ = (ψ.1 ≫ productFamilyTargetArrow P y hy yZ hyZ φ hφ T) ≫
           ((productFamily P y hy).map f).b := (Category.assoc _ _ _).symm
     _ = F.toFunctor.map ((productFamily P y hy).map f).a.a ≫
-          (ψ'.val ≫ productFamilyTargetArrow P y hy yZ hyZ φ hφ T') := h
-    _ = ((productFamilySource (F := F) P y hy).map f ≫ ψ'.val) ≫
+          (ψ'.1 ≫ productFamilyTargetArrow P y hy yZ hyZ φ hφ T') := h
+    _ = ((productFamilySource (F := F) P y hy).map f ≫ ψ'.1) ≫
           productFamilyTargetArrow P y hy yZ hyZ φ hφ T' := (Category.assoc _ _ _).symm
 
 include hφ in
@@ -639,8 +639,8 @@ theorem productFibreFunctor_restrict_of_hom {E E' :
     congrArg (fun t => t.a) hwa
   have hcomp := χ.b.compatible
   change F.toFunctor.map χ.b.a ≫
-      (E'.fiber.as.val ≫ productFamilyTargetArrow P y hy yZ hyZ φ hφ E'.base) =
-    (E.fiber.as.val ≫ productFamilyTargetArrow P y hy yZ hyZ φ hφ E.base) ≫ χ.b.b at hcomp
+      (E'.fiber.as.1 ≫ productFamilyTargetArrow P y hy yZ hyZ φ hφ E'.base) =
+    (E.fiber.as.1 ≫ productFamilyTargetArrow P y hy yZ hyZ φ hφ E.base) ≫ χ.b.b at hcomp
   rw [← haa, ← hwb] at hcomp
   exact productFibrePresheafSource_restrict_of_compatible (T := E.base) (T' := E'.base)
     P y hy yZ hyZ φ hφ χ.a E.fiber.as E'.fiber.as hcomp.symm
@@ -846,7 +846,7 @@ theorem isHomLift_fibreObjSectionVal :
       (productFamilyTargetArrow P y hy yZ hyZ φ hφ R.x) h₁ _ _
       (𝟙 ((productFamily P y hy).obj R.x).x.Z) ((productFamily P y hy).obj R.x).x.q
       (Category.id_comp _).symm (fibreObjAlpha (F := F) P y hy R) h₂
-  change 𝒴.toBasedCategory.p.IsHomLift
+  show 𝒴.toBasedCategory.p.IsHomLift
     (𝟙 ((Over.map P.Z.hom).obj ((productFamilyCover P y hy).obj R.x)))
     (fibreObjSectionVal (F := F) P y hy yZ hyZ φ hφ R)
   rw [productFamilyCover_base_obj P y hy R.x]
@@ -943,12 +943,12 @@ theorem isIso_fibreObjMap : IsIso (fibreObjMap (F := F) P y hy yZ hyZ φ hφ R) 
 /-- `AlgebraicGeometry.Stack.fibreObjHom` is an isomorphism. -/
 theorem isIso_fibreObjHom : IsIso (fibreObjHom (F := F) P y hy yZ hyZ φ hφ R) := by
   have h₁ : IsIso (fibreObjHom (F := F) P y hy yZ hyZ φ hφ R).hbase := by
-    change IsIso (eqToHom (R.hx.symm.trans (objUniversalFamily_base_obj
+    show IsIso (eqToHom (R.hx.symm.trans (objUniversalFamily_base_obj
       isFiberedInGroupoids_absoluteHilbertTargetProductProjection
       (productPoint P y hy) R.x).symm))
     infer_instance
   have h₂ : IsIso (fibreObjHom (F := F) P y hy yZ hyZ φ hφ R).a := by
-    change IsIso (𝟙 R.x)
+    show IsIso (𝟙 R.x)
     infer_instance
   have h₃ : IsIso (fibreObjHom (F := F) P y hy yZ hyZ φ hφ R).b :=
     isIso_fibreObjMap (F := F) P y hy yZ hyZ φ hφ R

@@ -47,9 +47,9 @@ namespace WellNighAffineChart
 theorem composable_of_eq {U V : BigFppfOver B S hS} {σ τ : yoneda.obj V ⟶ yoneda.obj U}
     {s t : V ⟶ U} (hs : yoneda.map s = σ) (ht : yoneda.map t = τ) {T : (BigFppfOver B S hS)ᵒᵖ}
     (q : (Deformation.composableArrows (yoneda.obj U) (yoneda.obj V) (yoneda.map s)
-      (yoneda.map t)).obj T) : σ.app T q.val.1 = τ.app T q.val.2 := by
+      (yoneda.map t)).obj T) : σ.app T q.1.1 = τ.app T q.1.2 := by
   subst hs ht
-  exact q.property
+  exact q.2
 
 /-- A composition law on composable pairs for `(σ, τ)` with pointwise groupoid laws transports
 along equalities `yoneda.map s = σ`, `yoneda.map t = τ` to one for `(yoneda.map s, yoneda.map t)`,
@@ -65,7 +65,7 @@ theorem exists_composition_transport {U V : BigFppfOver B S hS}
         ((yoneda.map t).app T) fun p => c'.app T p)),
       ∀ T (q : (Deformation.composableArrows (yoneda.obj U) (yoneda.obj V) (yoneda.map s)
           (yoneda.map t)).obj T),
-        c'.app T q = c.app T ⟨q.val, composable_of_eq hs ht q⟩ := by
+        c'.app T q = c.app T ⟨q.1, composable_of_eq hs ht q⟩ := by
   subst hs ht
   exact ⟨c, hG, fun _ _ => rfl⟩
 
@@ -135,7 +135,7 @@ theorem ofRepresentation_props :
         ∃ g : 𝒳.val.val ⥤ᵇ (fibredCategory B S hS W.obj).val,
           BasedFunctor.comp f.hom.hom g =
             BasedFunctor.comp (sliceElementsComparison B S hS U)
-              (associatedMap B S hS φ).val.hom) ∧
+              (associatedMap B S hS φ).1.hom) ∧
     (∀ (W : AlgebraicSpaces B S hS) (D₁ D₂ : 𝒳.val.val ⥤ᵇ (fibredCategory B S hS W.obj).val),
       BasedFunctor.comp f.hom.hom D₁ = BasedFunctor.comp f.hom.hom D₂ → D₁ = D₂) := by
   classical
@@ -172,9 +172,9 @@ theorem ofRepresentation_props :
   have hset : ∀ W : AlgebraicSpaces B S hS,
       (fibredCategory B S hS W.obj).val.p.IsFiberedInSets := fun W =>
     inferInstanceAs (PresheafOfCategories.discreteProjection W.obj).IsFiberedInSets
-  have hinv : ∀ z, 𝒳.val.val.p.IsHomLift (𝟙 z.left) (P.extends_f.val.inv.app z) := fun z => by
-    have : 𝒳.val.val.p.IsHomLift (𝟙 z.left) (P.extends_f.val.app z).hom := P.extends_f.property z
-    exact IsHomLift.lift_id_inv 𝒳.val.val.p z.left (P.extends_f.val.app z)
+  have hinv : ∀ z, 𝒳.val.val.p.IsHomLift (𝟙 z.left) (P.extends_f.1.inv.app z) := fun z => by
+    have : 𝒳.val.val.p.IsHomLift (𝟙 z.left) (P.extends_f.1.app z).hom := P.extends_f.2 z
+    exact IsHomLift.lift_id_inv 𝒳.val.val.p z.left (P.extends_f.1.app z)
   have hfl : ∀ (m : V ⟶ U) (g : yoneda.obj V ⟶ yoneda.obj U), yoneda.map m = g →
       Space.IsFinite B S hS g → Space.IsFlat B S hS g →
       Space.IsLocallyOfFinitePresentation B S hS g →
@@ -188,23 +188,22 @@ theorem ofRepresentation_props :
       ⟨r.left, Discrete.mk r.hom⟩
     have h₁ : P.sourcePresentation.hom.functor.obj
         ((schemeFibredCategoryMap B S hS s).hom.obj r) =
-        (associatedMap B S hS P.groupoid.source.hom).val.hom.obj a := by
+        (associatedMap B S hS P.groupoid.source.hom).1.hom.obj a := by
       rw [hsG]; rfl
-    have h₂ : (associatedMap B S hS P.groupoid.target.hom).val.hom.obj a =
+    have h₂ : (associatedMap B S hS P.groupoid.target.hom).1.hom.obj a =
         P.sourcePresentation.hom.functor.obj
           ((schemeFibredCategoryMap B S hS t).hom.obj r) := by
       rw [htG]; rfl
-    refine ⟨P.extends_f.val.inv.app _ ≫
+    refine ⟨P.extends_f.1.inv.app _ ≫
       P.canonicalMap.toFunctor.map ((Stack.quotientStackProjection P.groupoid).toFunctor.map
           (eqToHom h₁) ≫
         (quotientStackTwoArrow P.groupoid).app a ≫
         (Stack.quotientStackProjection P.groupoid).toFunctor.map (eqToHom h₂)) ≫
-      P.extends_f.val.hom.app _, ?_⟩
+      P.extends_f.1.hom.app _, ?_⟩
     let z₁ := (schemeFibredCategoryMap B S hS s).hom.obj r
     let z₂ := (schemeFibredCategoryMap B S hS t).hom.obj r
     have hv₁ := hinv z₁
-    have hv₃ : 𝒳.val.val.p.IsHomLift (𝟙 r.left) (P.extends_f.val.hom.app
-        z₂) := P.extends_f.property z₂
+    have hv₃ : 𝒳.val.val.p.IsHomLift (𝟙 r.left) (P.extends_f.1.hom.app z₂) := P.extends_f.2 z₂
     have hqe : ∀ {a b : (fibredCategory B S hS P.groupoid.objects.obj).val.obj} (h : a = b),
         (fibredCategory B S hS P.groupoid.objects.obj).val.p.obj a = r.left →
         (Stack.quotientStack P.groupoid).p.IsHomLift (𝟙 r.left)
@@ -229,7 +228,7 @@ theorem ofRepresentation_props :
           (quotientStackTwoArrow P.groupoid).app a ≫
           (Stack.quotientStackProjection P.groupoid).toFunctor.map (eqToHom h₂))) :=
       Functor.isHomLift_map_of_comp_eq P.canonicalMap.w (𝟙 r.left) _
-    change 𝒳.val.val.p.IsHomLift (𝟙 r.left) _
+    show 𝒳.val.val.p.IsHomLift (𝟙 r.left) _
     exact @IsHomLift.comp_of_lift_id _ _ _ _ 𝒳.val.val.p r.left _ _ _ _ _ hv₁
       (@IsHomLift.comp_of_lift_id _ _ _ _ 𝒳.val.val.p r.left _ _ _ _ _ hc hv₃)
   · -- descent along the canonical morphism, an equivalence by Stacks 04WY, and Stacks 0DUH
@@ -237,7 +236,7 @@ theorem ofRepresentation_props :
     let φ' : P.groupoid.objects ⟶ W := ObjectProperty.homMk φ
     have hφ' : P.groupoid.target ≫ φ' = P.groupoid.source ≫ φ' := by
       apply ObjectProperty.hom_ext
-      change P.groupoid.target.hom ≫ φ = P.groupoid.source.hom ≫ φ
+      show P.groupoid.target.hom ≫ φ = P.groupoid.source.hom ≫ φ
       rw [hsG, htG]
       exact hφ.symm
     let D := quotientStackOfInvariant P.groupoid φ' hφ'
@@ -247,7 +246,7 @@ theorem ofRepresentation_props :
     refine Functor.IsFiberedInSets.eq_of_obj_eq _ _ _ _
       (BasedFunctor.comp f.hom.hom (BasedFunctor.comp ⟨E.inv, E.inv_over⟩ D)).w
       (BasedFunctor.comp (sliceElementsComparison B S hS U)
-        (associatedMap B S hS φ).val.hom).w (fun z => ?_)
+        (associatedMap B S hS φ).1.hom).w (fun z => ?_)
     have hproj := congrArg
       (fun L : (fibredCategory B S hS P.groupoid.objects.obj).val ⥤ᵇ
           (fibredCategory B S hS W.obj).val => L.obj (P.sourcePresentation.hom.functor.obj z))
@@ -257,18 +256,18 @@ theorem ofRepresentation_props :
       (P.sourcePresentation.hom.functor.obj z)
     have hv := hinv z
     have h₁ : (Stack.quotientStack P.groupoid).p.IsHomLift (𝟙 z.left)
-        (E.inv.map (P.extends_f.val.inv.app z)) :=
+        (E.inv.map (P.extends_f.1.inv.app z)) :=
       Functor.isHomLift_map_of_comp_eq E.inv_over (𝟙 z.left) _
     have hx : (Stack.quotientStack P.groupoid).p.obj
         ((P.canonicalMap.toFunctor ⋙ E.inv).obj y) = z.left := by
-      change ((P.canonicalMap.toFunctor ⋙ E.inv) ⋙ (Stack.quotientStack P.groupoid).p).obj y = _
+      show ((P.canonicalMap.toFunctor ⋙ E.inv) ⋙ (Stack.quotientStack P.groupoid).p).obj y = _
       rw [Functor.assoc, E.inv_over, P.canonicalMap.w]
       rfl
     have h₂ : (Stack.quotientStack P.groupoid).p.IsHomLift (𝟙 z.left) (E.unitIso.app y).hom :=
       (congrArg (fun T => (Stack.quotientStack P.groupoid).p.IsHomLift (𝟙 T)
         (E.unitIso.app y).hom) hx).mp (E.unit_vertical y)
     exact obj_eq_of_isHomLift_id_fibredCategory D
-      (E.inv.map (P.extends_f.val.inv.app z) ≫ (E.unitIso.app y).hom) (T := z.left)
+      (E.inv.map (P.extends_f.1.inv.app z) ≫ (E.unitIso.app y).hom) (T := z.left)
       (@IsHomLift.comp_of_lift_id _ _ _ _ (Stack.quotientStack P.groupoid).p z.left _ _ _ _ _
         h₁ h₂)
   · -- uniqueness: Stacks 0DUH on `[U/R]`, transported along the canonical equivalence
@@ -288,7 +287,7 @@ theorem ofRepresentation_props :
           D.obj (P.canonicalMap.toFunctor.obj
             ((Stack.quotientStackProjection P.groupoid).toFunctor.obj
               (P.sourcePresentation.hom.functor.obj o))) = D.obj (f.hom.hom.obj o) := fun D =>
-        obj_eq_of_isHomLift_id_fibredCategory D (P.extends_f.val.hom.app o) (P.extends_f.property o)
+        obj_eq_of_isHomLift_id_fibredCategory D (P.extends_f.1.hom.app o) (P.extends_f.2 o)
       exact (e D₁).trans ((congrArg (fun L => L.obj o) hD).trans (e D₂).symm)
     refine BasedCategory.BasedFunctor.ext' ?_
     refine Functor.IsFiberedInSets.eq_of_obj_eq _ _ _ _ D₁.w D₂.w (fun a => ?_)
@@ -373,7 +372,7 @@ theorem ofRepresentation_c_app (hU : IsAffine ((BigFppfOver.toScheme B S hS).obj
     (q : (Deformation.composableArrows (yoneda.obj U) (yoneda.obj V) (yoneda.map s)
       (yoneda.map t)).obj T) :
     (ofRepresentation f hsurj hflat hfin hrfp eR s t hs ht hU hV).c.app T q =
-      (relCompositionLaw f eR).app T ⟨q.val, composable_of_eq hs ht q⟩ :=
+      (relCompositionLaw f eR).app T ⟨q.1, composable_of_eq hs ht q⟩ :=
   (exists_composition_transport _ _ (relCompositionLaw f eR)
     (relCompositionLaw_pointwise f eR) s t hs ht).choose_spec.choose_spec T q
 

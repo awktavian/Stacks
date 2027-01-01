@@ -74,7 +74,7 @@ variable {f : X ⟶ S}
 /-- Two kernel sections with the same image in `𝒢` have the same underlying section. -/
 private theorem val_eq_of_ideal_app_eq (P : SquareZeroAlgebraExtension f G)
     {U : (Opens X.carrier)ᵒᵖ} {a b : kernelIdeal P.reduction.hom U}
-    (h : P.ideal.app U a = P.ideal.app U b) : a.val = b.val :=
+    (h : P.ideal.app U a = P.ideal.app U b) : a.1 = b.1 :=
   congrArg Subtype.val ((P.ideal_bijective U).1 h)
 
 /-- **The ideal `𝒢` has square zero**: the product of two local sections of `𝒪_{X'}` killed by
@@ -90,8 +90,8 @@ kernel of the second. -/
 theorem map_mem_kernelIdeal {P Q : SquareZeroAlgebraExtension f G} (N : P.sheaf ⟶ Q.sheaf)
     (hred : N ≫ Q.reduction = P.reduction) (U : (Opens X.carrier)ᵒᵖ)
     (y : kernelIdeal P.reduction.hom U) :
-    (N.hom.app U).hom y.val ∈ kernelIdeal Q.reduction.hom U :=
-  kernelIdeal_le_comap P.reduction.hom Q.reduction.hom N.hom (hom_of_comp_eq hred) U y.property
+    (N.hom.app U).hom y.1 ∈ kernelIdeal Q.reduction.hom U :=
+  kernelIdeal_le_comap P.reduction.hom Q.reduction.hom N.hom (hom_of_comp_eq hred) U y.2
 
 /-- **A morphism of extensions**: a morphism of sheaves of rings under `f⁻¹𝒪_S`, over `𝒪_X`,
 and the identity on `𝒢`. -/
@@ -105,7 +105,7 @@ structure Hom (P Q : SquareZeroAlgebraExtension f G) where
   base_hom : P.base ≫ hom = Q.base := by cat_disch
   /-- It is the identity on `𝒢`. -/
   ideal_hom : ∀ (U : (Opens X.carrier)ᵒᵖ) (y : kernelIdeal P.reduction.hom U),
-    Q.ideal.app U ⟨(hom.hom.app U).hom y.val, map_mem_kernelIdeal hom hom_reduction U y⟩ =
+    Q.ideal.app U ⟨(hom.hom.app U).hom y.1, map_mem_kernelIdeal hom hom_reduction U y⟩ =
       P.ideal.app U y
 
 attribute [reassoc (attr := simp)] Hom.hom_reduction Hom.base_hom
@@ -157,9 +157,9 @@ theorem Hom.injective (φ : P ⟶ Q) (U : (Opens X.carrier)ᵒᵖ) :
   rw [injective_iff_map_eq_zero]
   intro x hx
   have hker : x ∈ kernelIdeal P.reduction.hom U := by
-    change (P.reduction.hom.app U).hom x = 0
+    show (P.reduction.hom.app U).hom x = 0
     rw [← φ.hom_reduction]
-    change (Q.reduction.hom.app U).hom ((φ.hom.hom.app U).hom x) = 0
+    show (Q.reduction.hom.app U).hom ((φ.hom.hom.app U).hom x) = 0
     rw [show (φ.hom.hom.app U).hom x = 0 from hx, map_zero]
   have h : P.ideal.app U ⟨x, hker⟩ = P.ideal.app U 0 := by
     rw [← φ.ideal_hom U ⟨x, hker⟩, map_zero]
@@ -177,7 +177,7 @@ theorem Hom.isLocallySurjective (φ : P ⟶ Q) :
     obtain ⟨x, hx⟩ := hg
     let y' := (Q.sheaf.obj.map g.op).hom y
     have hd : y' - (φ.hom.hom.app (op V)).hom x ∈ kernelIdeal Q.reduction.hom (op V) := by
-      change (Q.reduction.hom.app (op V)).hom (y' - (φ.hom.hom.app (op V)).hom x) = 0
+      show (Q.reduction.hom.app (op V)).hom (y' - (φ.hom.hom.app (op V)).hom x) = 0
       rw [map_sub]
       have e1 : (Q.reduction.hom.app (op V)).hom ((φ.hom.hom.app (op V)).hom x) =
           (P.reduction.hom.app (op V)).hom x := by
@@ -187,11 +187,11 @@ theorem Hom.isLocallySurjective (φ : P ⟶ Q) :
         NatTrans.naturality_apply Q.reduction.hom g.op y
       rw [e1, e2, hx, sub_self]
     obtain ⟨k, hk⟩ := (P.ideal_bijective (op V)).2 (Q.ideal.app (op V) ⟨_, hd⟩)
-    have hk' : (φ.hom.hom.app (op V)).hom k.val = y' - (φ.hom.hom.app (op V)).hom x := by
+    have hk' : (φ.hom.hom.app (op V)).hom k.1 = y' - (φ.hom.hom.app (op V)).hom x := by
       have := (φ.ideal_hom (op V) k).trans hk
       exact Q.val_eq_of_ideal_app_eq this
-    refine ⟨x + k.val, ?_⟩
-    change (φ.hom.hom.app (op V)).hom (x + k.val) = y'
+    refine ⟨x + k.1, ?_⟩
+    show (φ.hom.hom.app (op V)).hom (x + k.1) = y'
     rw [map_add, hk', add_sub_cancel]
 
 /-- **Every morphism of extensions is an isomorphism of sheaves of rings.** -/
@@ -207,8 +207,8 @@ def Hom.inv (φ : P ⟶ Q) : Q ⟶ P where
   hom_reduction := (IsIso.inv_comp_eq φ.hom).2 φ.hom_reduction.symm
   base_hom := (IsIso.comp_inv_eq φ.hom).2 φ.base_hom.symm
   ideal_hom U y := by
-    have hy : (φ.hom.hom.app U).hom ((((CategoryTheory.inv φ.hom).hom.app U).hom) y.val) = y.val :=
-      congrArg (fun t : Q.sheaf ⟶ Q.sheaf ↦ (t.hom.app U).hom y.val) (IsIso.inv_hom_id φ.hom)
+    have hy : (φ.hom.hom.app U).hom ((((CategoryTheory.inv φ.hom).hom.app U).hom) y.1) = y.1 :=
+      congrArg (fun t : Q.sheaf ⟶ Q.sheaf ↦ (t.hom.app U).hom y.1) (IsIso.inv_hom_id φ.hom)
     refine (φ.ideal_hom U ⟨_, map_mem_kernelIdeal _
       ((IsIso.inv_comp_eq φ.hom).2 φ.hom_reduction.symm) U y⟩).symm.trans ?_
     exact congrArg (Q.ideal.app U) (Subtype.ext hy)
@@ -233,11 +233,11 @@ def idealEquiv : kernelIdeal P.reduction.hom U ≃+ G.val.obj U :=
 
 /-- **The inclusion `𝒢 ⟶ 𝒪_{X'}`** on sections over `U`. -/
 def incl (g : G.val.obj U) : P.sheaf.obj.obj U :=
-  ((P.idealEquiv U).symm g).val
+  ((P.idealEquiv U).symm g).1
 
 /-- The inclusion of `𝒢` lands in the kernel of the reduction. -/
 theorem incl_mem (g : G.val.obj U) : P.incl U g ∈ kernelIdeal P.reduction.hom U :=
-  ((P.idealEquiv U).symm g).property
+  ((P.idealEquiv U).symm g).2
 
 /-- The reduction `𝒪_{X'} ⟶ 𝒪_X` kills the image of `𝒢`. -/
 theorem reduction_incl (g : G.val.obj U) : (P.reduction.hom.app U).hom (P.incl U g) = 0 :=
@@ -248,7 +248,7 @@ theorem ideal_incl (g : G.val.obj U) : P.ideal.app U ⟨P.incl U g, P.incl_mem U
   (P.idealEquiv U).apply_symm_apply g
 
 /-- The inclusion of `𝒢` sends the image of a kernel section `y` back to `y`. -/
-theorem incl_ideal (y : kernelIdeal P.reduction.hom U) : P.incl U (P.ideal.app U y) = y.val :=
+theorem incl_ideal (y : kernelIdeal P.reduction.hom U) : P.incl U (P.ideal.app U y) = y.1 :=
   congrArg Subtype.val ((P.idealEquiv U).symm_apply_apply y)
 
 /-- The inclusion `𝒢 ⟶ 𝒪_{X'}` is injective on sections. -/
@@ -273,7 +273,7 @@ theorem incl_neg (g : G.val.obj U) : P.incl U (-g) = -P.incl U g :=
 
 /-- If a kernel section `y` maps to `g` in `𝒢`, then the inclusion of `g` is `y`. -/
 private theorem incl_eq_of_ideal_app_eq {y : kernelIdeal P.reduction.hom U} {g : G.val.obj U}
-    (h : P.ideal.app U y = g) : P.incl U g = y.val :=
+    (h : P.ideal.app U y = g) : P.incl U g = y.1 :=
   h ▸ P.incl_ideal U y
 
 /-- `𝒪_{X'}` acts on `𝒢` through `𝒪_X`. -/

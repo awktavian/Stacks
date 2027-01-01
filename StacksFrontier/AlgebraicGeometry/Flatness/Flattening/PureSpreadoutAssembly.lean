@@ -217,7 +217,7 @@ theorem isOpenImmersion_specMap_of_isLocalization_away {B : Type v₂} [CommRing
       CommRingCat.hom_ext (RingHom.ext fun x ↦ e.symm_apply_apply x),
       CommRingCat.hom_ext (RingHom.ext fun x ↦ e.apply_symm_apply x)⟩
   rw [hcomp]
-  change IsOpenImmersion (Spec.map
+  show IsOpenImmersion (Spec.map
     (CommRingCat.ofHom (algebraMap B (Localization.Away t)) ≫ CommRingCat.ofHom _))
   rw [Spec.map_comp]
   infer_instance
@@ -311,7 +311,7 @@ theorem nonempty_of_small [IsLocalRing Y.A] (t : Y.B) (C : Type v₂) [CommRing 
   intro s hs y hy
   exact fibre_smul_mem_of_surjective _ (ead.linearEquiv Y.A).symm.toLinearMap
     (ead.linearEquiv Y.A).symm.surjective (by simp) (T := Y.S)
-    (fun s x ↦ (ead.linearEquiv Y.B).symm.map_smul s x) (fun s x ↦ hfib s s.property x) ⟨s, hs⟩ y hy
+    (fun s x ↦ (ead.linearEquiv Y.B).symm.map_smul s x) (fun s x ↦ hfib s s.2 x) ⟨s, hs⟩ y hy
 
 end Constructor
 

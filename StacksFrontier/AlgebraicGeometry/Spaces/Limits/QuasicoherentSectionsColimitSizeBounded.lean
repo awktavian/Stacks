@@ -91,12 +91,12 @@ theorem exists_relationCover_stages_limitBridges {U₀ : BigAffineFppf B S hS}
       (t v : yoneda.obj ((BigAffineFppf.inclusion B S hS).obj W₀) ⟶
         yoneda.obj ((BigAffineFppf.inclusion B S hS).obj U₀))
       (ht : t ≫ f₀ = g₀) (hv : v ≫ f₀ = g₀),
-      (∀ (i : A.Stages) (N : Modules.{u, u} B S hS (A.stage i.val).obj (A.stage i.val).property)
-        (x : (moduleSetSheaf B S hS (A.stage i.val) N).obj.obj
+      (∀ (i : A.Stages) (N : Modules.{u, u} B S hS (A.stage i.1).obj (A.stage i.1).property)
+        (x : (moduleSetSheaf B S hS (A.stage i.1) N).obj.obj
           (op (A.stagesEtaleChart (A.chartSystem U₀ f₀) hf₀ i))),
-        (moduleSetSheaf B S hS (A.stage i.val) N).obj.map
+        (moduleSetSheaf B S hS (A.stage i.1) N).obj.map
             (A.stagesEtaleChartMap (A.chartSystem U₀ f₀) hf₀ (A.chartSystem W₀ g₀) hg₀ ht i).op x =
-          (moduleSetSheaf B S hS (A.stage i.val) N).obj.map
+          (moduleSetSheaf B S hS (A.stage i.1) N).obj.map
             (A.stagesEtaleChartMap (A.chartSystem U₀ f₀) hf₀ (A.chartSystem W₀ g₀) hg₀ hv i).op x →
         ∃ σ : N.sections, σ.val (op (A.stagesEtaleChart (A.chartSystem U₀ f₀) hf₀ i)) = x) ∧
       (∀ (hX : IsAlgebraicSpace B S hS X)
@@ -143,8 +143,8 @@ theorem exists_relationCover_stages_limitBridges {U₀ : BigAffineFppf B S hS}
       _ _ (fun {R p q} k K hkp hkq => ?_) x hx
     have hk : ∀ {m : R ⟶ A.stagesEtaleChart C hf₀ i} {τ' : _} (hτ' : τ' ≫ f₀ = g₀),
         k ≫ m = A.stagesEtaleChartMap C hf₀ E hg₀ hτ' i →
-        yoneda.map ((SmallEtale.toOver B S hS (A.stage i.val).obj).map k) ≫
-          yoneda.map ((SmallEtale.toOver B S hS (A.stage i.val).obj).map m)
+        yoneda.map ((SmallEtale.toOver B S hS (A.stage i.1).1).map k) ≫
+          yoneda.map ((SmallEtale.toOver B S hS (A.stage i.1).1).map m)
             = C.inducedPresheafMap E hτ' j := fun hτ' hm => by
       rw [← yoneda.map_comp, ← Functor.map_comp, hm]
       exact C.yoneda_map_inducedMap E hτ' j
@@ -165,14 +165,14 @@ theorem exists_relationCover_stages_limitBridges {U₀ : BigAffineFppf B S hS}
         AffineChartSystem.LimitBridge.inducedPresheafMap_comp_toBase]
     have hk : ∀ {m : R ⟶ A.limitEtaleChart C LC hf₀} {τ' : _} (hτ' : τ' ≫ f₀ = g₀),
         k ≫ m = A.limitEtaleChartMap C LC E LE hf₀ hg₀ hτ' →
-        yoneda.map ((SmallEtale.toOver B S hS (A.limitSpace hX).obj).map k) ≫
-          yoneda.map ((SmallEtale.toOver B S hS (A.limitSpace hX).obj).map m)
+        yoneda.map ((SmallEtale.toOver B S hS (A.limitSpace hX).1).map k) ≫
+          yoneda.map ((SmallEtale.toOver B S hS (A.limitSpace hX).1).map m)
             = yoneda.map (AffineChartSystem.LimitBridge.inducedMap LC LE hτ') :=
       fun hτ' hm => by
       rw [← yoneda.map_comp]
       exact congrArg yoneda.map
-        (((SmallEtale.toOver B S hS (A.limitSpace hX).obj).map_comp k _).symm.trans
-          (congrArg (SmallEtale.toOver B S hS (A.limitSpace hX).obj).map hm))
+        (((SmallEtale.toOver B S hS (A.limitSpace hX).1).map_comp k _).symm.trans
+          (congrArg (SmallEtale.toOver B S hS (A.limitSpace hX).1).map hm))
     obtain ⟨h, hsq⟩ := exists_isPullback_of_relationCover (A.π.app (op A.base))
       (A.isPullback_limitChartToSpace C LC) (A.isPullback_limitChartToSpace E LE) hT c' ht
       (A.yoneda_map_inducedMap_comp_limitChartToSpace C LC E LE ht)
@@ -207,7 +207,7 @@ theorem chartLimitCoverRestriction_chartLimitInclusion_of_limitBridge
         (A.chartLimitInclusion (A.chartSystem U₀ f₀) hf₀ F₀ LU hX i y)
       = A.chartLimitInclusion (A.chartSystem W₀ g₀) hg₀ F₀ LW hX i
           (A.chartStageCoverRestriction F₀ hf₀ hg₀ hτ i y) :=
-  chartPullbackSectionMap_naturality (A.projection hX i.val) (A.stageModule F₀ i)
+  chartPullbackSectionMap_naturality (A.projection hX i.1) (A.stageModule F₀ i)
     (A.limitModule F₀ hX) (A.stageProjectionComparison F₀ hX i)
     (A.limitChartDiagram (A.chartSystem U₀ f₀) hf₀ LU hX i)
     (A.limitChartDiagram (A.chartSystem W₀ g₀) hg₀ LW hX i)
@@ -257,7 +257,7 @@ theorem limitSectionsEquivCoverEqualizerOfLimitBridge_apply (hX : IsAlgebraicSpa
             hf₀ hg₀ hv).op x →
       ∃ σ : N.sections, σ.val (op (A.limitEtaleChart (A.chartSystem U₀ f₀) LU hf₀)) = x)
     (σ : A.limitSections F₀ hX) :
-    (A.limitSectionsEquivCoverEqualizerOfLimitBridge F₀ hf₀ hg₀ ht hv LU LW hX hsurj hglue σ).val
+    (A.limitSectionsEquivCoverEqualizerOfLimitBridge F₀ hf₀ hg₀ ht hv LU LW hX hsurj hglue σ).1
       = moduleSectionValue (A.limitModule F₀ hX) σ
           (op (A.limitEtaleChart (A.chartSystem U₀ f₀) LU hf₀)) :=
   moduleSectionsEquivCoverEqualizer_apply _ _ _ _ _ σ
@@ -346,9 +346,7 @@ elementwise form `AlgebraicGeometry.Space.LimitSituation.IsSectionsColimit`.
 The size condition, an index set below the cutoff with uniformly bounded base changes, is how the
 bounded site reads the size conventions of the source (Tag 07SD); with no size condition the
 statement is false, by `AlgebraicGeometry.Space.Refute07SI.not_forall_isSectionsColimit`. -/
-@[stacks 07SI "Situation 084R on the bounded site, with the size conventions of Tag 07SD read \
-  as an index set below the cutoff with uniformly bounded base changes of the stages; with no \
-  size condition the statement is false, Refute07SI.not_forall_isSectionsColimit"]
+@[stacks 07SI "Situation 084R on the bounded site, with the size conventions of Tag 07SD read as an index set below the cutoff with uniformly bounded base changes of the stages; with no size condition the statement is false, Refute07SI.not_forall_isSectionsColimit"]
 theorem isSectionsColimit_of_baseChangeSizeBounded (hI : #A.I < B.cutoff)
     (hB : BaseChangeSizeBounded B S hS A.system) (hF₀ : F₀.IsQuasicoherentOnSite) :
     A.IsSectionsColimit F₀ (A.isAlgebraicSpace_of_baseChangeSizeBounded hI hB) :=

@@ -100,7 +100,7 @@ theorem app_comp_eq_of_models {CY CX : Type*} [Category* CY] [Category* CX]
 
 section Generic
 
-variable {X Y : RingedSite.{u, u, u}}
+variable {X Y : RingedTopos.{u, u, u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -371,7 +371,7 @@ theorem isIso_projectionFormulaMap_iff_of_totalTensorCompat
 
 /-- **The commutativity constraint of Stacks 0FPT on the uncurried derived tensor product**, as
 an isomorphism `M ⊗^L N ≅ N ⊗^L M` natural in the pair. -/
-def braidingIso (Z : RingedSite.{u, u, u}) [HasSheafify Z.J AddCommGrpCat.{u}]
+def braidingIso (Z : RingedTopos.{u, u, u}) [HasSheafify Z.J AddCommGrpCat.{u}]
     [Z.J.WEqualsLocallyBijective AddCommGrpCat.{u}] :
     Functor.uncurry.obj (Stacks.DerivedTensor.RingedSite.derivedTensorProductFunctor Z.O) ≅
       CategoryTheory.Prod.swap _ _ ⋙
@@ -379,8 +379,8 @@ def braidingIso (Z : RingedSite.{u, u, u}) [HasSheafify Z.J AddCommGrpCat.{u}]
   haveI : ∀ P, IsIso
       ((Stacks.SheafOfModules.DerivedMonoidal.canonicalBraidingNatTrans Z.O).app P) :=
     fun P => by
-      let := Stacks.SheafOfModules.DerivedMonoidal.canonicalDerivedMonoidal Z.O
-      let := Stacks.SheafOfModules.DerivedMonoidal.canonicalDerivedSymmetric Z.O
+      letI := Stacks.SheafOfModules.DerivedMonoidal.canonicalDerivedMonoidal Z.O
+      letI := Stacks.SheafOfModules.DerivedMonoidal.canonicalDerivedSymmetric Z.O
       exact inferInstanceAs (IsIso (β_ P.1 P.2).hom)
   haveI := NatIso.isIso_of_isIso_app
     (Stacks.SheafOfModules.DerivedMonoidal.canonicalBraidingNatTrans Z.O)

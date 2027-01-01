@@ -107,7 +107,7 @@ def CohomologyTowerLimit.limitTopology (C : ℕ → Type v)
     (f : ∀ n, C (n + 1) →ₗ[A] C n) :
     TopologicalSpace (CohomologyTowerLimit C f) :=
   @TopologicalSpace.induced (CohomologyTowerLimit C f) (∀ n, C n)
-    (fun x ↦ x.val) (@Pi.topologicalSpace ℕ C (fun _ ↦ ⊥))
+    (fun x ↦ x.1) (@Pi.topologicalSpace ℕ C (fun _ ↦ ⊥))
 
 end
 
@@ -223,7 +223,7 @@ private theorem powerSheaf_scalarFactor_comp_ι (I : Ideal A) (n : ℕ)
     ext U x
     rfl
   let e := asIso ((sheafificationAdjunction _ _).counit.app F)
-  change e.inv ≫ (presheafToSheaf _ _).map η ≫ powerSheafι I n F = _
+  show e.inv ≫ (presheafToSheaf _ _).map η ≫ powerSheafι I n F = _
   rw [show powerSheafι I n F = (presheafToSheaf _ _).map ι ≫ e.hom by
     dsimp [powerSheafι, ι, e]
     rw [Adjunction.homEquiv_counit]]
@@ -255,13 +255,13 @@ def powerSheafMap (I : Ideal A) (n : ℕ) {F G : ModuleSheaf.{u, v, w} A X} (f :
 def idealMultipleSMul (I : Ideal A) (k n : ℕ) (a : ↥(I ^ k)) :
     idealMultipleFunctor.{u, v} (I ^ n) ⟶ idealMultipleFunctor (I ^ (k + n)) where
   app M := ModuleCat.ofHom
-    { toFun x := ⟨a.val • x.val, AssociatedGraded.smul_mem_power I
-        (by simpa only [AssociatedGraded.ring_power_eq] using a.property) x.property⟩
+    { toFun x := ⟨a.1 • x.1, AssociatedGraded.smul_mem_power I
+        (by simpa only [AssociatedGraded.ring_power_eq] using a.2) x.2⟩
       map_add' x y := Subtype.ext (smul_add _ _ _)
       map_smul' b x := Subtype.ext (smul_comm _ _ _) }
   naturality {M N} f := by
     ext x
-    exact Subtype.ext (f.hom.map_smul a.val x.val).symm
+    exact Subtype.ext (f.hom.map_smul a.1 x.1).symm
 
 /-- Multiplication `IⁿF → Iᵏ⁺ⁿF` by a homogeneous scalar representative. -/
 def powerSheafSMul (I : Ideal A) (k n : ℕ) (a : ↥(I ^ k)) (F : ModuleSheaf.{u, v, w} A X) :
@@ -298,7 +298,7 @@ private theorem cohomology_linear (p : ℕ) :
     intro F a
     rfl
   let : Functor.Linear A sections := by
-    change Functor.Linear A
+    show Functor.Linear A
       (sheafToPresheaf _ _ ⋙ (evaluation _ _).obj (op ⊤))
     infer_instance
   exact Stacks.DerivedLinear.rightDerived_linear (R := A)
@@ -337,11 +337,11 @@ def IsCanonicalStableImageAction (I : Ideal A) (F : ℕᵒᵖ ⥤ ModuleSheaf.{u
   ∀ (k n : ℕ) (a : ↥(I ^ k)) (x : stableImage I F p n)
     (y : (cohomology p).obj (powerSheaf I n (F.obj (op (k + n))))),
     ((cohomology p).map (powerSheafMap I n
-      (F.map (homOfLE (Nat.le_add_left n k)).op))).hom y = x.val →
+      (F.map (homOfLE (Nat.le_add_left n k)).op))).hom y = x.1 →
     stableImageSumι I F p
       (DirectSum.of (fun i => AssociatedGraded.piece (M := A) I i) k
           (AssociatedGraded.mk I k
-            ⟨a.val, by simpa only [AssociatedGraded.ring_power_eq] using a.property⟩) •
+            ⟨a.1, by simpa only [AssociatedGraded.ring_power_eq] using a.2⟩) •
         DirectSum.of (fun i => stableImage I F p i) n x) =
       DirectSum.of (fun i => (cohomology p).obj (powerSheaf I i (F.obj (op i)))) (k + n)
         (((cohomology p).map (powerSheafSMul I k n a (F.obj (op (k + n))))).hom y)
@@ -392,16 +392,16 @@ theorem powerSheafι_comp_eq_zero_iff
     rw [Adjunction.homEquiv_naturality_right]
     simp only [powerSheafι, Equiv.apply_symm_apply]
     ext U x
-    change (f.hom.app U).hom x.val = 0
+    show (f.hom.app U).hom x.1 = 0
     have hh : (I ^ n • (⊤ : Submodule A (F.obj.obj U))) ≤
         LinearMap.ker (f.hom.app U).hom := by
       apply Submodule.smul_le.mpr
       intro a ha y hy
       have h := congrArg (fun g : F ⟶ G => (g.hom.app U).hom y) (hf a ha)
-      change (f.hom.app U).hom (a • y) = 0
+      show (f.hom.app U).hom (a • y) = 0
       rw [map_smul]
       exact h
-    exact hh x.property
+    exact hh x.2
 
 /-- The inclusion `IⁿF → F` is a monomorphism. -/
 theorem powerSheafι_mono (I : Ideal A) (n : ℕ)
@@ -412,7 +412,7 @@ theorem powerSheafι_mono (I : Ideal A) (n : ℕ)
   have : Mono i := NatTrans.mono_of_mono_app i
   dsimp only [powerSheafι]
   rw [Adjunction.homEquiv_counit]
-  change Mono ((presheafToSheaf _ _).map i ≫ _)
+  show Mono ((presheafToSheaf _ _).map i ≫ _)
   infer_instance
 
 /-- The inclusions `IⁿF → F` are natural in `F`. -/
@@ -430,8 +430,8 @@ theorem powerSheafMap_ι (I : Ideal A) (n : ℕ)
 the inclusion `IⁿF → F`. -/
 theorem powerSheafSMul_ι (I : Ideal A) (k n : ℕ) (a : ↥(I ^ k))
     (F : ModuleSheaf.{u, v, w} A X) :
-    powerSheafSMul I k n a F ≫ powerSheafι I (k + n) F = a.val • powerSheafι I n F := by
-  rw [show a.val • powerSheafι I n F = powerSheafι I n F ≫ (a.val • 𝟙 F) by simp]
+    powerSheafSMul I k n a F ≫ powerSheafι I (k + n) F = a.1 • powerSheafι I n F := by
+  rw [show a.1 • powerSheafι I n F = powerSheafι I n F ≫ (a.1 • 𝟙 F) by simp]
   apply ((sheafificationAdjunction _ _).homEquiv _ F).injective
   rw [powerSheafSMul, Adjunction.homEquiv_naturality_left,
     Adjunction.homEquiv_naturality_right]
@@ -529,11 +529,11 @@ private theorem quotientTower_scalar_desc
     (I : Ideal A) (F : ℕᵒᵖ ⥤ ModuleSheaf.{u, v, w} A X)
     (hquotient : IsQuotientTower I F) (k n : ℕ) (a : ↥(I ^ k)) :
     ∃ g : F.obj (op n) ⟶ F.obj (op (k + n)),
-      F.map (homOfLE (Nat.le_add_left n k)).op ≫ g = a.val • 𝟙 _ := by
+      F.map (homOfLE (Nat.le_add_left n k)).op ≫ g = a.1 • 𝟙 _ := by
   by_cases hk : k = 0
   · subst k
     let e : op n ⟶ op (0 + n) := eqToHom (congrArg op (Nat.zero_add n).symm)
-    refine ⟨F.map e ≫ (a.val • 𝟙 _), ?_⟩
+    refine ⟨F.map e ≫ (a.1 • 𝟙 _), ?_⟩
     rw [← Category.assoc, ← F.map_comp]
     have he : (homOfLE (Nat.le_add_left n 0)).op ≫ e = 𝟙 (op (0 + n)) :=
       Subsingleton.elim _ _
@@ -543,7 +543,7 @@ private theorem quotientTower_scalar_desc
     intro b hb
     rw [smul_smul]
     apply quotientTower_annihilated I F hquotient
-    have hh := Ideal.mul_mem_mul hb a.property
+    have hh := Ideal.mul_mem_mul hb a.2
     rw [← pow_add] at hh
     convert hh using 1
     congr 1
@@ -554,31 +554,30 @@ private theorem cohomologyTowerLimit_map_coord
     (H : ℕᵒᵖ ⥤ ModuleCat.{v} A)
     (x : CohomologyTowerLimit (fun n => H.obj (op n))
       (fun n => (H.map (homOfLE (Nat.le_succ n)).op).hom))
-    (n m : ℕ) (h : n ≤ m) : (H.map (homOfLE h).op).hom (x.val m) = x.val n := by
+    (n m : ℕ) (h : n ≤ m) : (H.map (homOfLE h).op).hom (x.1 m) = x.1 n := by
   induction m, h using Nat.le_induction with
   | base => simp
   | succ m h ih =>
-    rw [← map_homOfLE_comp H (Nat.le_succ m) h, ModuleCat.hom_comp, LinearMap.comp_apply,
-        x.property m, ih]
+    rw [← map_homOfLE_comp H (Nat.le_succ m) h, ModuleCat.hom_comp, LinearMap.comp_apply, x.2 m, ih]
 
 private theorem cohomologyTowerLimit_smul_coord
     (I : Ideal A) (F : ℕᵒᵖ ⥤ ModuleSheaf.{u, v, w} A X) (p : ℕ)
     (hquotient : IsQuotientTower I F) (k n : ℕ) (a : ↥(I ^ k)) :
     ∃ g : cohomologyModule F p n →ₗ[A] cohomologyModule F p (k + n),
-      (∀ z, g (((cohomology p).map (F.map (homOfLE (Nat.le_add_left n k)).op)).hom z) = a.val • z) ∧
+      (∀ z, g (((cohomology p).map (F.map (homOfLE (Nat.le_add_left n k)).op)).hom z) = a.1 • z) ∧
       ∀ x : CohomologyTowerLimit (fun j => cohomologyModule F p j) (cohomologyTransition F p),
-        g (x.val n) = a.val • x.val (k + n) := by
+        g (x.1 n) = a.1 • x.1 (k + n) := by
   obtain ⟨g, hg⟩ := quotientTower_scalar_desc I F hquotient k n a
   let H := cohomology.{u, v, w} (A := A) (X := X) p
   have : Functor.Linear A H := cohomology_linear p
   have hz (z : cohomologyModule F p (k + n)) :
-      (H.map g).hom ((H.map (F.map (homOfLE (Nat.le_add_left n k)).op)).hom z) = a.val • z := by
-    change (H.map (F.map (homOfLE (Nat.le_add_left n k)).op) ≫ H.map g).hom z = _
+      (H.map g).hom ((H.map (F.map (homOfLE (Nat.le_add_left n k)).op)).hom z) = a.1 • z := by
+    show (H.map (F.map (homOfLE (Nat.le_add_left n k)).op) ≫ H.map g).hom z = _
     rw [← H.map_comp, hg, Functor.map_smul, H.map_id]
     rfl
   refine ⟨(H.map g).hom, hz, fun x => ?_⟩
   have hx := cohomologyTowerLimit_map_coord (F ⋙ H) x n (k + n) (Nat.le_add_left n k)
-  change (H.map (F.map (homOfLE (Nat.le_add_left n k)).op)).hom (x.val (k + n)) = x.val n at hx
+  change (H.map (F.map (homOfLE (Nat.le_add_left n k)).op)).hom (x.1 (k + n)) = x.1 n at hx
   rw [← hx]
   exact hz _
 
@@ -597,7 +596,7 @@ private theorem cohomologyTransition_idealPower_le_ker
   have hzero : H.map ι ≫ H.map (F.map (homOfLE (Nat.le_succ n)).op) = 0 := by
     rw [← H.map_comp, quotientTower_transition_comp_powerSheafι_eq_zero I F hquotient n]
     simpa using H.map_smul (R := A) (0 : A) (0 : powerSheaf I (n + 1) (F.obj (op (n + 1))) ⟶ _)
-  change (H.map (F.map (homOfLE (Nat.le_succ n)).op)).hom (a • x) = 0
+  show (H.map (F.map (homOfLE (Nat.le_succ n)).op)).hom (a • x) = 0
   rw [← show (H.map ι).hom ((H.map g).hom x) = a • x by
     simpa using congrArg (fun q => q.hom x) hfactor]
   simpa using congrArg (fun q => q.hom ((H.map g).hom x)) hzero
@@ -633,14 +632,14 @@ private theorem iInf_induced_eq_adicModuleTopology
       · intro hy
         change f n y = f n x at hy
         refine ⟨y - x, ?_, ?_⟩
-        · change f n (y - x) = 0
+        · show f n (y - x) = 0
           simp [map_sub, hy]
         · simp
       · rintro ⟨z, hz, rfl⟩
         simp [LinearMap.mem_ker.mp hz]
     have hfilter : @nhds M T₁ x = ⨅ n, Filter.principal
         ((fun y : M => x + y) '' ((f n).ker : Set M)) := by
-      change @nhds M (⨅ n, TopologicalSpace.induced (fun y : M => f n y) ⊥) x = _
+      show @nhds M (⨅ n, TopologicalSpace.induced (fun y : M => f n y) ⊥) x = _
       rw [nhds_iInf]
       congr 1
       funext n
@@ -655,7 +654,7 @@ private theorem iInf_induced_eq_adicModuleTopology
       (fun n => (fun y : M => x + y) ''
         ((I ^ n • (⊤ : Submodule R M) : Submodule R M) : Set M)) := by
     have hb := B.toAddGroupFilterBasis.nhds_hasBasis x
-    change (@nhds M (I.adicModuleTopology M) x).HasBasis _ _
+    show (@nhds M (I.adicModuleTopology M) x).HasBasis _ _
     refine hb.to_hasBasis ?_ ?_
     · intro U hU
       change (∃ n, U = ((I ^ n • (⊤ : Submodule R M) : Submodule R M) : Set M)) at hU
@@ -663,7 +662,7 @@ private theorem iInf_induced_eq_adicModuleTopology
       exact ⟨n, trivial, Set.Subset.rfl⟩
     · intro n _
       refine ⟨((I ^ n • (⊤ : Submodule R M) : Submodule R M) : Set M), ?_, Set.Subset.rfl⟩
-      change ∃ m, ((I ^ n • (⊤ : Submodule R M) : Submodule R M) : Set M) =
+      show ∃ m, ((I ^ n • (⊤ : Submodule R M) : Submodule R M) : Set M) =
         ((I ^ m • (⊤ : Submodule R M) : Submodule R M) : Set M)
       exact ⟨n, rfl⟩
   refine TopologicalSpace.ext_nhds fun x =>
@@ -680,11 +679,11 @@ private theorem cohomologyTowerLimit_proj_ker_antitone
     LinearMap.ker (CohomologyTowerLimit.proj C f j) ≤
       LinearMap.ker (CohomologyTowerLimit.proj C f i) := by
   intro x hx
-  change x.val j = 0 at hx
-  change x.val i = 0
+  change x.1 j = 0 at hx
+  show x.1 i = 0
   induction hij with
   | refl => exact hx
-  | step _ ih => exact ih (by rw [← x.property, hx, map_zero])
+  | step _ ih => exact ih (by rw [← x.2, hx, map_zero])
 
 private theorem cohomologyTowerLimit_ideal_power_le_proj_ker
     {R : Type u} [CommRing R] {C : ℕ → Type v}
@@ -695,10 +694,10 @@ private theorem cohomologyTowerLimit_ideal_power_le_proj_ker
     I ^ (n + 1) • (⊤ : Submodule R (CohomologyTowerLimit C f)) ≤
       LinearMap.ker (CohomologyTowerLimit.proj C f n) := by
   refine Submodule.smul_le.mpr fun a ha x _ => ?_
-  change a • x.val n = 0
-  rw [show x.val n = f n (x.val (n + 1)) from (x.property n).symm, ← map_smul]
+  show a • x.1 n = 0
+  rw [show x.1 n = f n (x.1 (n + 1)) from (x.2 n).symm, ← map_smul]
   apply LinearMap.mem_ker.mp
-  exact (Submodule.smul_le.mp (hkill n) a ha (x.val (n + 1)) (by simp))
+  exact (Submodule.smul_le.mp (hkill n) a ha (x.1 (n + 1)) (by simp))
 
 private theorem cohomologyTowerLimit_cohomology_ideal_power_le_proj_ker
     {X : Type w} [TopologicalSpace X] [Small.{v} A] [UnivLE.{max w v, v}]
@@ -737,18 +736,18 @@ private theorem cohomologyTowerLimit_exists_sum
     (a : ℕ → CohomologyTowerLimit C f)
     (ha : ∀ i, a i ∈ LinearMap.ker (CohomologyTowerLimit.proj C f i)) :
     ∃ s : CohomologyTowerLimit C f, ∀ j,
-      s.val j = ∑ i ∈ Finset.range (j + 1), (a i).val j := by
-  let s : ∀ j, C j := fun j => ∑ i ∈ Finset.range (j + 1), (a i).val j
+      s.1 j = ∑ i ∈ Finset.range (j + 1), (a i).1 j := by
+  let s : ∀ j, C j := fun j => ∑ i ∈ Finset.range (j + 1), (a i).1 j
   refine ⟨⟨s, ?_⟩, fun _ => rfl⟩
   intro j
-  change f j (∑ i ∈ Finset.range (j + 1 + 1), (a i).val (j + 1)) =
-    ∑ i ∈ Finset.range (j + 1), (a i).val j
+  show f j (∑ i ∈ Finset.range (j + 1 + 1), (a i).1 (j + 1)) =
+    ∑ i ∈ Finset.range (j + 1), (a i).1 j
   rw [map_sum]
-  simp only [(a _).property j]
+  simp only [(a _).2 j]
   rw [Finset.sum_range_succ]
   have hz := cohomologyTowerLimit_proj_ker_antitone f j (j + 1)
     (Nat.le_succ j) (ha (j + 1))
-  change (a (j + 1)).val j = 0 at hz
+  change (a (j + 1)).1 j = 0 at hz
   rw [hz, add_zero]
 
 /-- If every element vanishing in coordinate `n + 1` is approximated modulo coordinate `n + 2`
@@ -773,22 +772,22 @@ private theorem cohomologyTowerLimit_exists_smul_sum
   classical
   let K := fun j => LinearMap.ker (CohomologyTowerLimit.proj C f j)
   let chooseTerms : ∀ j, K (n + j + 1) → (ι → CohomologyTowerLimit C f) :=
-    fun j z => (happrox (n + j) (hn.trans (Nat.le_add_right n j)) z.val z.property).choose
+    fun j z => (happrox (n + j) (hn.trans (Nat.le_add_right n j)) z.1 z.2).choose
   have hterms (j : ℕ) (z : K (n + j + 1)) :
       (∀ i, chooseTerms j z i ∈ K (n + j)) ∧
-      z.val - ∑ i, a i • chooseTerms j z i ∈ K (n + j + 2) :=
-    (happrox (n + j) (hn.trans (Nat.le_add_right n j)) z.val z.property).choose_spec
+      z.1 - ∑ i, a i • chooseTerms j z i ∈ K (n + j + 2) :=
+    (happrox (n + j) (hn.trans (Nat.le_add_right n j)) z.1 z.2).choose_spec
   let residual : ∀ j, K (n + j + 1) := fun j => Nat.rec
     (motive := fun j => K (n + j + 1)) ⟨x, hx⟩
-    (fun j z => ⟨z.val - ∑ i, a i • chooseTerms j z i, hterms j z |>.2⟩) j
+    (fun j z => ⟨z.1 - ∑ i, a i • chooseTerms j z i, hterms j z |>.2⟩) j
   let b : ℕ → ι → CohomologyTowerLimit C f := fun j => chooseTerms j (residual j)
   have hb (j : ℕ) (i : ι) : b j i ∈ K (n + j) := (hterms j (residual j)).1 i
   have hres (j : ℕ) :
-      (residual j).val = x - ∑ k ∈ Finset.range j, ∑ i, a i • b k i := by
+      (residual j).1 = x - ∑ k ∈ Finset.range j, ∑ i, a i • b k i := by
     induction j with
     | zero => simp [residual]
     | succ j ih =>
-      change (residual j).val - ∑ i, a i • b j i = _
+      show (residual j).1 - ∑ i, a i • b j i = _
       rw [ih, Finset.sum_range_succ, sub_sub]
   have hs (i : ι) := cohomologyTowerLimit_exists_sum f (fun j => b j i)
     (fun j => cohomologyTowerLimit_proj_ker_antitone f j (n + j)
@@ -796,7 +795,7 @@ private theorem cohomologyTowerLimit_exists_smul_sum
   choose s hs using hs
   refine ⟨s, ?_, ?_⟩
   · intro i
-    change (s i).val n = 0
+    show (s i).1 n = 0
     rw [hs]
     apply Finset.sum_eq_zero
     intro j hj
@@ -805,13 +804,13 @@ private theorem cohomologyTowerLimit_exists_smul_sum
   · apply Subtype.ext
     funext j
     have hz := cohomologyTowerLimit_proj_ker_antitone f j (n + (j + 1) + 1)
-      (by omega) (residual (j + 1)).property
-    change (residual (j + 1)).val.val j = 0 at hz
+      (by omega) (residual (j + 1)).2
+    change (residual (j + 1)).1.1 j = 0 at hz
     rw [hres] at hz
-    have hz' : x.val j = ∑ k ∈ Finset.range (j + 1), ∑ i, a i • (b k i).val j := by
+    have hz' : x.1 j = ∑ k ∈ Finset.range (j + 1), ∑ i, a i • (b k i).1 j := by
       simpa only [Submodule.coe_sub, Submodule.coe_sum, Submodule.coe_smul,
         Pi.sub_apply, Finset.sum_apply, Pi.smul_apply, sub_eq_zero] using hz
-    change x.val j = (∑ i, a i • s i).val j
+    show x.1 j = (∑ i, a i • s i).1 j
     simp only [Submodule.coe_sum, Submodule.coe_smul, Finset.sum_apply, Pi.smul_apply]
     simp_rw [hs, Finset.smul_sum]
     rw [Finset.sum_comm]
@@ -876,7 +875,7 @@ theorem stableImageSumι_apply
     {X : Type w} [TopologicalSpace X] [Small.{v} A] [UnivLE.{max w v, v}]
     (I : Ideal A) (F : ℕᵒᵖ ⥤ ModuleSheaf.{u, v, w} A X) (p : ℕ)
     (x : StableImageSum I F p) (n : ℕ) :
-    (stableImageSumι I F p x) n = (x n).val := by
+    (stableImageSumι I F p x) n = (x n).1 := by
   rw [stableImageSumι_eq_lmap]
   rfl
 
@@ -897,7 +896,7 @@ private theorem canonicalStableImageAction_is_graded
     ∃ y : stableImage I F p (k + n),
       AssociatedGraded.classOfPow I k a • DirectSum.of (fun j => stableImage I F p j) n x =
         DirectSum.of (fun j => stableImage I F p j) (k + n) y := by
-  have hx := (Submodule.mem_iInf _).mp x.property (k + n)
+  have hx := (Submodule.mem_iInf _).mp x.2 (k + n)
   obtain ⟨y, hy⟩ := (Submodule.mem_iInf _).mp hx (Nat.le_add_left n k)
   let z := AssociatedGraded.classOfPow I k a • DirectSum.of (fun j => stableImage I F p j) n x
   have hz := hcanonical k n a x y hy
@@ -908,11 +907,11 @@ private theorem canonicalStableImageAction_is_graded
   rw [stableImageSumι_apply] at hv
   simp only [DirectSum.of_eq_same] at hv
   rw [hz, stableImageSumι_eq_lmap]
-  change _ = DirectSum.lmap (fun j => (stableImage I F p j).subtype)
+  show _ = DirectSum.lmap (fun j => (stableImage I F p j).subtype)
     (DirectSum.lof A ℕ _ (k + n) (z (k + n)))
   rw [DirectSum.lmap_lof]
-  change _ = DirectSum.of (fun j =>
-    ((cohomology p).obj (powerSheaf I j (F.obj (op j))))) (k + n) ((z (k + n)).val)
+  show _ = DirectSum.of (fun j =>
+    ((cohomology p).obj (powerSheaf I j (F.obj (op j))))) (k + n) ((z (k + n)).1)
   rw [hv]
 
 /-- In a commutative diagram of linear maps with exact rows, an element `s` of the lower row
@@ -933,7 +932,7 @@ private theorem mem_range_of_exact_commutative_diagram
     exact ht
   have hsz : s - b z ∈ LinearMap.range f := by
     rw [hex]
-    change g (s - b z) = 0
+    show g (s - b z) = 0
     rw [map_sub, ← LinearMap.comp_apply, hg, LinearMap.comp_apply, hz, hs, sub_self]
   obtain ⟨a, ha⟩ := hsz
   refine ⟨f' a + z, ?_⟩
@@ -1040,11 +1039,11 @@ private def rightDerivedPlusIso (F : C ⥤ D) [F.Additive] (p : ℕ) :
     F.rightDerivedPlus (p : ℤ) ≅ F.rightDerived p := by
   let R := injectiveResolutionsPlus C
   let H := DerivedCategory.Plus.homologyFunctor D (p : ℤ)
-  let η := whiskerLeft R F.rightDerivedFunctorPlusUnith
+  let η := whiskerLeft R F.rightDerivedFunctorPlusUnit
   have (X : C) : IsIso (η.app X) := by
     have : ∀ n : ℤ, Injective (((R.obj X).obj).as.X n) := fun n =>
       inferInstanceAs (Injective ((injectiveResolution X).cochainComplex.X n))
-    exact inferInstanceAs (IsIso (F.rightDerivedFunctorPlusUnith.app (R.obj X)))
+    exact inferInstanceAs (IsIso (F.rightDerivedFunctorPlusUnit.app (R.obj X)))
   have : IsIso η := NatIso.isIso_of_isIso_app η
   change DerivedCategory.Plus.singleFunctor C 0 ⋙ F.rightDerivedFunctorPlus ⋙ H ≅ _
   refine isoWhiskerRight (singleIsoInjectiveResolutionsPlus C)
@@ -1102,7 +1101,7 @@ lemma singleTrianglePlus_distinguished
     {C : Type*} [Category C] [Abelian C] [HasDerivedCategory C]
     {S : ShortComplex C} (hS : S.ShortExact) :
     singleTrianglePlus hS ∈ distTriang (DerivedCategory.Plus C) := by
-  change DerivedCategory.Plus.ι.mapTriangle.obj (singleTrianglePlus hS) ∈
+  show DerivedCategory.Plus.ι.mapTriangle.obj (singleTrianglePlus hS) ∈
     distTriang (DerivedCategory C)
   rw [ι_mapTriangle_obj_singleTrianglePlus hS]
   exact hS.singleTriangle_distinguished
@@ -1203,10 +1202,10 @@ private theorem cohomologyTowerLimit_exists_stable_lift
     (I : Ideal A) (F : ℕᵒᵖ ⥤ ModuleSheaf.{u, v, w} A X) (p : ℕ)
     (hquotient : IsQuotientTower I F) (n : ℕ)
     (x : CohomologyTowerLimit (fun j => cohomologyModule F p j) (cohomologyTransition F p))
-    (hx : x.val n = 0) :
+    (hx : x.1 n = 0) :
     ∃ s : stableImage I F p (n + 1),
-      ((cohomology p).map (powerSheafι I (n + 1) (F.obj (op (n + 1))))).hom s.val =
-        x.val (n + 1) := by
+      ((cohomology p).map (powerSheafι I (n + 1) (F.obj (op (n + 1))))).hom s.1 =
+        x.1 (n + 1) := by
   let H := cohomologyDelta (A := A) (X := X)
   have hH (q : ℕ) : H.functor q = cohomology q := rfl
   let S (m : ℕ) (hm : n + 1 ≤ m) : ShortComplex (ModuleSheaf.{u, v, w} A X) :=
@@ -1218,9 +1217,9 @@ private theorem cohomologyTowerLimit_exists_stable_lift
         LinearMap.ker (((H.functor p).map (S m hm).g).hom) :=
     (H.exact_map (hS m hm) p).moduleCat_range_eq_ker
   have hzero (m : ℕ) (hm : n + 1 ≤ m) :
-      (((H.functor p).map (S m hm).g).hom) (x.val m) = 0 :=
+      (((H.functor p).map (S m hm).g).hom) (x.1 m) = 0 :=
     (cohomologyTowerLimit_map_coord (F ⋙ cohomology p) x n m (by omega)).trans hx
-  obtain ⟨s, hs⟩ : x.val (n + 1) ∈
+  obtain ⟨s, hs⟩ : x.1 (n + 1) ∈
       LinearMap.range (((H.functor p).map (S (n + 1) le_rfl).f).hom) := by
     rw [hex (n + 1) le_rfl]
     exact hzero (n + 1) le_rfl
@@ -1241,24 +1240,24 @@ private theorem cohomologyTowerLimit_exists_stable_lift
   have hcomm : (((H.functor p).map (S (n + 1) le_rfl).f).hom).comp
         (((H.functor p).map φ.τ₁).hom) =
       (((H.functor p).map φ.τ₂).hom).comp (((H.functor p).map (S m hm).f).hom) := by
-    change ((H.functor p).map φ.τ₁ ≫ (H.functor p).map (S (n + 1) le_rfl).f).hom = _
+    show ((H.functor p).map φ.τ₁ ≫ (H.functor p).map (S (n + 1) le_rfl).f).hom = _
     rw [← Functor.map_comp, φ.comm₁₂, Functor.map_comp]
     rfl
-  have hxmap : (((H.functor p).map φ.τ₂).hom) (x.val m) =
+  have hxmap : (((H.functor p).map φ.τ₂).hom) (x.1 m) =
       (((H.functor p).map (S (n + 1) le_rfl).f).hom) s := by
     rw [hs]
     exact cohomologyTowerLimit_map_coord (F ⋙ cohomology p) x (n + 1) m hm
   cases p with
   | zero =>
     have := H.mono_map_f (hS (n + 1) le_rfl)
-    obtain ⟨z, hz⟩ : x.val m ∈ LinearMap.range
+    obtain ⟨z, hz⟩ : x.1 m ∈ LinearMap.range
         (((H.functor 0).map (S m hm).f).hom) := by
       rw [hex m hm]
       exact hzero m hm
     refine ⟨z, ?_⟩
     apply (ModuleCat.mono_iff_injective ((H.functor 0).map
       (S (n + 1) le_rfl).f)).mp (H.mono_map_f (hS (n + 1) le_rfl))
-    change (((H.functor 0).map (S (n + 1) le_rfl).f).hom)
+    show (((H.functor 0).map (S (n + 1) le_rfl).f).hom)
       ((((H.functor 0).map φ.τ₁).hom) z) =
         (((H.functor 0).map (S (n + 1) le_rfl).f).hom) s
     rw [← LinearMap.comp_apply, hcomm, LinearMap.comp_apply, hz, hxmap]
@@ -1271,7 +1270,7 @@ private theorem cohomologyTowerLimit_exists_stable_lift
       (((H.functor (p + 1)).map φ.τ₂).hom)
       (((H.functor (p + 1)).map (S m hm).g).hom)
       (H.exact_δ₂ (hS (n + 1) le_rfl) p).moduleCat_range_eq_ker
-      (hex m hm) ?_ hcomm s (x.val m) (hzero m hm) hxmap
+      (hex m hm) ?_ hcomm s (x.1 m) (hzero m hm) hxmap
     have he := H.δ_naturality (hS m hm) (hS (n + 1) le_rfl) φ p
     have hid : φ.τ₃ = 𝟙 _ := rfl
     rw [hid, (H.functor p).map_id, Category.id_comp] at he
@@ -1287,13 +1286,13 @@ private theorem canonicalStableImageAction_eval
     (hst : AssociatedGraded.classOfPow I k a • DirectSum.of (fun j => stableImage I F p j) n s =
       DirectSum.of (fun j => stableImage I F p j) (k + n) t)
     (x : CohomologyTowerLimit (fun j => cohomologyModule F p j) (cohomologyTransition F p))
-    (hs : ((cohomology p).map (powerSheafι I n (F.obj (op n)))).hom s.val = x.val n) :
-    ((cohomology p).map (powerSheafι I (k + n) (F.obj (op (k + n))))).hom t.val =
-      a.val • x.val (k + n) := by
+    (hs : ((cohomology p).map (powerSheafι I n (F.obj (op n)))).hom s.1 = x.1 n) :
+    ((cohomology p).map (powerSheafι I (k + n) (F.obj (op (k + n))))).hom t.1 =
+      a.1 • x.1 (k + n) := by
   let H := cohomology.{u, v, w} (A := A) (X := X) p
   have : Functor.Linear A H := cohomology_linear p
   obtain ⟨z, hz⟩ := (Submodule.mem_iInf _).mp
-    ((Submodule.mem_iInf _).mp s.property (k + n)) (Nat.le_add_left n k)
+    ((Submodule.mem_iInf _).mp s.2 (k + n)) (Nat.le_add_left n k)
   have ht := hcanonical k n a s z hz
   change stableImageSumι I F p
     (AssociatedGraded.classOfPow I k a • DirectSum.of (fun j => stableImage I F p j) n s) = _ at ht
@@ -1303,18 +1302,18 @@ private theorem canonicalStableImageAction_eval
   simp only [DirectSum.of_eq_same] at hval
   obtain ⟨g, hg, hgx⟩ := cohomologyTowerLimit_smul_coord I F p hquotient k n a
   have hcompat : (H.map (F.map (homOfLE (Nat.le_add_left n k)).op)).hom
-      ((H.map (powerSheafι I n (F.obj (op (k + n))))).hom z) = x.val n := by
-    change (H.map (powerSheafι I n (F.obj (op (k + n)))) ≫
+      ((H.map (powerSheafι I n (F.obj (op (k + n))))).hom z) = x.1 n := by
+    show (H.map (powerSheafι I n (F.obj (op (k + n)))) ≫
       H.map (F.map (homOfLE (Nat.le_add_left n k)).op)).hom z = _
     rw [← H.map_comp, ← powerSheafMap_ι, H.map_comp]
-    change (H.map (powerSheafι I n (F.obj (op n)))).hom
+    show (H.map (powerSheafι I n (F.obj (op n)))).hom
       ((H.map (powerSheafMap I n (F.map (homOfLE (Nat.le_add_left n k)).op))).hom z) = _
     rw [hz, hs]
-  change (H.map (powerSheafι I (k + n) _)).hom t.val = _
+  show (H.map (powerSheafι I (k + n) _)).hom t.1 = _
   rw [hval]
-  change (H.map (powerSheafSMul I k n a _) ≫ H.map (powerSheafι I (k + n) _)).hom z = _
+  show (H.map (powerSheafSMul I k n a _) ≫ H.map (powerSheafι I (k + n) _)).hom z = _
   rw [← H.map_comp, powerSheafSMul_ι, Functor.map_smul]
-  change a.val • (H.map (powerSheafι I n _)).hom z = _
+  show a.1 • (H.map (powerSheafι I n _)).hom z = _
   rw [← hg, hcompat, hgx]
 
 private theorem canonicalStableImageAction_eval_component
@@ -1324,11 +1323,10 @@ private theorem canonicalStableImageAction_eval_component
     (hcanonical : IsCanonicalStableImageAction I F p)
     (k n m : ℕ) (hm : k + n = m) (a : ↥(I ^ k)) (s : stableImage I F p n)
     (x : CohomologyTowerLimit (fun j => cohomologyModule F p j) (cohomologyTransition F p))
-    (hs : ((cohomology p).map (powerSheafι I n (F.obj (op n)))).hom s.val = x.val n) :
+    (hs : ((cohomology p).map (powerSheafι I n (F.obj (op n)))).hom s.1 = x.1 n) :
     ((cohomology p).map (powerSheafι I m (F.obj (op m)))).hom
-      ((AssociatedGraded.classOfPow I k a •
-          DirectSum.of (fun j => stableImage I F p j) n s) m).val =
-        a.val • x.val m := by
+      ((AssociatedGraded.classOfPow I k a • DirectSum.of (fun j => stableImage I F p j) n s) m).1 =
+        a.1 • x.1 m := by
   subst m
   obtain ⟨t, ht⟩ := canonicalStableImageAction_is_graded I F p hcanonical k n a s
   rw [ht, DirectSum.of_eq_same]
@@ -1340,10 +1338,10 @@ private theorem cohomologyTowerLimit_exists_approx
     ∃ (r : ℕ) (a : Fin r → A) (c : ℕ), (∀ i, a i ∈ I) ∧
       ∀ n, c ≤ n → ∀ x : CohomologyTowerLimit
         (fun j => cohomologyModule F p j) (cohomologyTransition F p),
-        x.val (n + 1) = 0 →
+        x.1 (n + 1) = 0 →
         ∃ y : Fin r → CohomologyTowerLimit
           (fun j => cohomologyModule F p j) (cohomologyTransition F p),
-          (∀ i, (y i).val n = 0) ∧ (x - ∑ i, a i • y i).val (n + 2) = 0 := by
+          (∀ i, (y i).1 n = 0) ∧ (x - ∑ i, a i • y i).1 (n + 2) = 0 := by
   classical
   obtain ⟨action, hcanonical, hnoeth⟩ := hACC
   let := action
@@ -1358,8 +1356,8 @@ private theorem cohomologyTowerLimit_exists_approx
     | 0 => ⊥
     | n + 1 => (((π n).ker.map (π (n + 1))).comap (β (n + 1))).toAddSubgroup
   have hPmem (n : ℕ) (s : B (n + 1)) : s ∈ P (n + 1) ↔
-      ∃ x : M, x.val n = 0 ∧ β (n + 1) s = x.val (n + 1) := by
-    change (∃ x : M, x ∈ (π n).ker ∧ π (n + 1) x = β (n + 1) s) ↔ _
+      ∃ x : M, x.1 n = 0 ∧ β (n + 1) s = x.1 (n + 1) := by
+    show (∃ x : M, x ∈ (π n).ker ∧ π (n + 1) x = β (n + 1) s) ↔ _
     exact exists_congr fun x => and_congr_right fun _ => eq_comm
   have hgraded := fun k (a : ↥(I ^ k)) n (x : B n) =>
     canonicalStableImageAction_is_graded I F p hcanonical k n a x
@@ -1378,9 +1376,9 @@ private theorem cohomologyTowerLimit_exists_approx
       obtain ⟨t, ht⟩ := hgraded k a (n + 1) s
       refine ⟨t, ?_, ht⟩
       apply (hPmem (k + n) t).mpr
-      refine ⟨a.val • x, ?_, ?_⟩
+      refine ⟨a.1 • x, ?_, ?_⟩
       · obtain ⟨g, hg, hgx⟩ := cohomologyTowerLimit_smul_coord I F p hquotient k n a
-        change a.val • x.val (k + n) = 0
+        show a.1 • x.1 (k + n) = 0
         rw [← hgx, hx, map_zero]
       · exact canonicalStableImageAction_eval I F p hquotient hcanonical k (n + 1) a s t ht x hsx
   let E := AssociatedGraded.homogeneousSubmodule I P hP
@@ -1389,23 +1387,23 @@ private theorem cohomologyTowerLimit_exists_approx
       ((AssociatedGraded.mem_homogeneousSubmodule I P hP x).mp hx n)
   obtain ⟨s, a, c, hc⟩ := AssociatedGraded.exists_eventual_degree_one_generators I hgraded E hhom
   let e := Fintype.equivFin s
-  refine ⟨Fintype.card s, fun i => (a (e.symm i)).val, c, ?_, ?_⟩
+  refine ⟨Fintype.card s, fun i => (a (e.symm i)).1, c, ?_, ?_⟩
   · intro i
-    simpa only [pow_one] using (a (e.symm i)).property
+    simpa only [pow_one] using (a (e.symm i)).2
   · intro n hn x hx
     obtain ⟨t, ht⟩ := cohomologyTowerLimit_exists_stable_lift I F p hquotient (n + 1) x hx
     have htE : DirectSum.of B (n + 2) t ∈ E :=
       (AssociatedGraded.of_mem_homogeneousSubmodule_iff I P hP (n + 2) t).mpr
         ((hPmem (n + 1) t).mpr ⟨x, hx, ht⟩)
     obtain ⟨z, hz, htz⟩ := hc (n + 1) (by omega) t htE
-    have hzx (i : s) : ∃ y : M, y.val n = 0 ∧ β (n + 1) (z i) = y.val (n + 1) :=
+    have hzx (i : s) : ∃ y : M, y.1 n = 0 ∧ β (n + 1) (z i) = y.1 (n + 1) :=
       (hPmem n (z i)).mp ((AssociatedGraded.of_mem_homogeneousSubmodule_iff I P hP _ _).mp (hz i))
     choose y hy hzy using hzx
     refine ⟨fun i => y (e.symm i), fun i => hy (e.symm i), ?_⟩
     have heval (i : s) :
         ((cohomology p).map (powerSheafι I (n + 2) (F.obj (op (n + 2))))).hom
-            ((AssociatedGraded.classOfPow I 1 (a i) • DirectSum.of B (n + 1) (z i)) (n + 2)).val =
-          (a i).val • (y i).val (n + 2) :=
+            ((AssociatedGraded.classOfPow I 1 (a i) • DirectSum.of B (n + 1) (z i)) (n + 2)).1 =
+          (a i).1 • (y i).1 (n + 2) :=
       canonicalStableImageAction_eval_component I F p hquotient hcanonical
         1 (n + 1) (n + 2) (by omega) (a i) (z i) (y i) (hzy i)
     let ev : StableImageSum I F p →ₗ[A] cohomologyModule F p (n + 2) :=
@@ -1413,20 +1411,20 @@ private theorem cohomologyTowerLimit_exists_approx
     have hsum := congrArg ev htz
     rw [map_sum] at hsum
     have hevt : ev (DirectSum.of B (n + 1 + 1) t) = β (n + 2) t := by
-      change β (n + 2) (DirectSum.of B (n + 2) t (n + 2)) = _
+      show β (n + 2) (DirectSum.of B (n + 2) t (n + 2)) = _
       rw [DirectSum.of_eq_same]
     rw [hevt] at hsum
     simp only [Submodule.coe_sub, Submodule.coe_sum, Submodule.coe_smul,
       Pi.sub_apply, Finset.sum_apply, Pi.smul_apply]
     apply sub_eq_zero.mpr
     rw [← ht]
-    change β (n + 2) t = _
+    show β (n + 2) t = _
     rw [hsum]
     calc
-      _ = ∑ i : s, (a i).val • (y i).val (n + 2) :=
+      _ = ∑ i : s, (a i).1 • (y i).1 (n + 2) :=
         Finset.sum_congr rfl (fun i _ => heval i)
       _ = _ := (Equiv.sum_comp e.symm
-        (fun i : s => (a i).val • (y i).val (n + 2))).symm
+        (fun i : s => (a i).1 • (y i).1 (n + 2))).symm
 
 end StableLifts
 

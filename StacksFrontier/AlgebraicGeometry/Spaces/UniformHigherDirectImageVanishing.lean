@@ -118,13 +118,11 @@ site.
 * [Stacks Project, Tag 025Z](https://stacks.math.columbia.edu/tag/025Z)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 
@@ -142,14 +140,14 @@ is isomorphic to the presheaf represented by an object of the big fppf site over
 Every such presheaf is an algebraic space, by [Stacks, Tag 025Z]; the condition is stated up to
 isomorphism because being a scheme is invariant under isomorphism of algebraic spaces. -/
 def IsRepresentableSpace (Y : AlgebraicSpaces B S hS) : Prop :=
-  ∃ T : BigFppfOver B S hS, Nonempty (Y.obj ≅ yoneda.obj T)
+  ∃ T : BigFppfOver B S hS, Nonempty (Y.1 ≅ yoneda.obj T)
 
 /-- An étale scheme chart of an algebraic space is a representable algebraic space: the presheaf
 of `AlgebraicGeometry.Space.chartSpace` is by definition the one represented by the scheme
 underlying the chart. -/
 theorem isRepresentableSpace_chartSpace (Z : AlgebraicSpaces B S hS)
-    (V : SmallEtale B S hS Z.obj) : IsRepresentableSpace B S hS (chartSpace B S hS Z V) :=
-  ⟨(SmallEtale.toOver B S hS Z.obj).obj V, ⟨Iso.refl _⟩⟩
+    (V : SmallEtale B S hS Z.1) : IsRepresentableSpace B S hS (chartSpace B S hS Z V) :=
+  ⟨(SmallEtale.toOver B S hS Z.1).obj V, ⟨Iso.refl _⟩⟩
 
 /-! ### The carried hypothesis: the vanishing bound over a scheme base -/
 
@@ -172,8 +170,8 @@ def SchemeBaseUniformVanishing {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (N :
   ∀ (Y'' X'' : AlgebraicSpaces B S hS) (g : Y'' ⟶ Y) (i : X'' ⟶ X) (f'' : X'' ⟶ Y''),
     IsPullback i f'' f g → IsRepresentableSpace B S hS Y'' →
     IsQuasiCompact B S hS f''.hom → IsQuasiSeparated B S hS f''.hom →
-    ∀ F : Modules.{u, u} B S hS X''.obj X''.property, F.IsQuasicoherentOnSite → ∀ q : ℕ, N ≤ q →
-      have := hasInjectiveResolutions_modules B S hS X''.obj X''.property
+    ∀ F : Modules.{u, u} B S hS X''.1 X''.2, F.IsQuasicoherentOnSite → ∀ q : ℕ, N ≤ q →
+      have := hasInjectiveResolutions_modules B S hS X''.1 X''.2
       IsZero (((modulePushforward B S hS f'').rightDerived q).obj F)
 
 /-! ### The reduction of an arbitrary base to a scheme base -/
@@ -205,18 +203,18 @@ theorem isZero_rightDerived_modulePushforward_of_schemeBase {X Y : AlgebraicSpac
       (etaleModulePullback.{u, u} B S hS i hi).PreservesInjectiveObjects)
     (hscheme : SchemeBaseUniformVanishing B S hS f N)
     (Y' X' : AlgebraicSpaces B S hS) (g : Y' ⟶ Y) (i' : X' ⟶ X) (f' : X' ⟶ Y')
-    (sq : IsPullback i' f' f g) (F' : Modules.{u, u} B S hS X'.obj X'.property)
+    (sq : IsPullback i' f' f g) (F' : Modules.{u, u} B S hS X'.1 X'.2)
     (hF' : F'.IsQuasicoherentOnSite) (q : ℕ) (hq : N ≤ q) :
-    have := hasInjectiveResolutions_modules B S hS X'.obj X'.property
+    have := hasInjectiveResolutions_modules B S hS X'.1 X'.2
     IsZero (((modulePushforward B S hS f').rightDerived q).obj F') := by
-  have := hasInjectiveResolutions_modules B S hS X'.obj X'.property
+  have := hasInjectiveResolutions_modules B S hS X'.1 X'.2
   rw [isZero_iff_forall_isZero_etaleModulePullback_chartToSpace]
   intro V'
   have hpaste : IsPullback (chartBaseChangeInclusion B S hS f' V' ≫ i')
       (chartBaseChangeProjection B S hS f' V') f (chartToSpace B S hS Y' V' ≫ g) :=
     (isPullback_chartBaseChangeInclusion B S hS f' V').paste_horiz sq
-  have := hasInjectiveResolutions_modules B S hS (chartBaseChangeSpace B S hS f' V').obj
-    (chartBaseChangeSpace B S hS f' V').property
+  have := hasInjectiveResolutions_modules B S hS (chartBaseChangeSpace B S hS f' V').1
+    (chartBaseChangeSpace B S hS f' V').2
   refine IsZero.of_iso ?_
     ((moduleHigherPushforwardEtaleBaseChangeIso_of_preservesInjectives B S hS
       (chartBaseChangeInclusion B S hS f' V')
@@ -258,8 +256,8 @@ theorem exists_forall_isZero_rightDerived_modulePushforward {X Y : AlgebraicSpac
     (hscheme : ∃ N : ℕ, SchemeBaseUniformVanishing B S hS f N) :
     ∃ N : ℕ, ∀ (Y' X' : AlgebraicSpaces B S hS) (g : Y' ⟶ Y) (i' : X' ⟶ X) (f' : X' ⟶ Y'),
       IsPullback i' f' f g →
-      ∀ F' : Modules.{u, u} B S hS X'.obj X'.property, F'.IsQuasicoherentOnSite → ∀ q : ℕ, N ≤ q →
-        have := hasInjectiveResolutions_modules B S hS X'.obj X'.property
+      ∀ F' : Modules.{u, u} B S hS X'.1 X'.2, F'.IsQuasicoherentOnSite → ∀ q : ℕ, N ≤ q →
+        have := hasInjectiveResolutions_modules B S hS X'.1 X'.2
         IsZero (((modulePushforward B S hS f').rightDerived q).obj F') := by
   obtain ⟨N, hN⟩ := hscheme
   exact ⟨N, fun Y' X' g i' f' sq F' hF' q hq =>
@@ -288,11 +286,11 @@ theorem isZero_rightDerived_modulePushforward_of_schemeBase_of_representable
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom) (N : ℕ)
     (hscheme : SchemeBaseUniformVanishing B S hS f N)
     (Y' X' : AlgebraicSpaces B S hS) (g : Y' ⟶ Y) (i' : X' ⟶ X) (f' : X' ⟶ Y')
-    (sq : IsPullback i' f' f g) (F' : Modules.{u, u} B S hS X'.obj X'.property)
+    (sq : IsPullback i' f' f g) (F' : Modules.{u, u} B S hS X'.1 X'.2)
     (hF' : F'.IsQuasicoherentOnSite) (q : ℕ) (hq : N ≤ q) :
-    have := hasInjectiveResolutions_modules B S hS X'.obj X'.property
+    have := hasInjectiveResolutions_modules B S hS X'.1 X'.2
     IsZero (((modulePushforward B S hS f').rightDerived q).obj F') := by
-  have := hasInjectiveResolutions_modules B S hS X'.obj X'.property
+  have := hasInjectiveResolutions_modules B S hS X'.1 X'.2
   have hf' : yoneda.relativelyRepresentable f'.hom :=
     MorphismProperty.IsStableUnderBaseChange.of_isPullback
       (AlgebraicSpaces.isPullback_hom _ _ _ sq) hf
@@ -303,8 +301,8 @@ theorem isZero_rightDerived_modulePushforward_of_schemeBase_of_representable
       (smallBaseChangeChartMap B S hS f' hf' V') f (chartToSpace B S hS Y' V' ≫ g) :=
     (isPullback_smallBaseChangeChart B S hS f' hf' V').paste_horiz sq
   have := hasInjectiveResolutions_modules B S hS
-    (chartSpace B S hS X' ((smallBaseChange B S hS f' hf').obj V')).obj
-    (chartSpace B S hS X' ((smallBaseChange B S hS f' hf').obj V')).property
+    (chartSpace B S hS X' ((smallBaseChange B S hS f' hf').obj V')).1
+    (chartSpace B S hS X' ((smallBaseChange B S hS f' hf').obj V')).2
   refine IsZero.of_iso ?_
     ((moduleHigherPushforwardChartBaseChangeIso B S hS f' hf' V' q).app F').symm
   exact hscheme (chartSpace B S hS Y' V')
@@ -337,8 +335,8 @@ theorem exists_forall_isZero_rightDerived_modulePushforward_of_representable
     (hscheme : ∃ N : ℕ, SchemeBaseUniformVanishing B S hS f N) :
     ∃ N : ℕ, ∀ (Y' X' : AlgebraicSpaces B S hS) (g : Y' ⟶ Y) (i' : X' ⟶ X) (f' : X' ⟶ Y'),
       IsPullback i' f' f g →
-      ∀ F' : Modules.{u, u} B S hS X'.obj X'.property, F'.IsQuasicoherentOnSite → ∀ q : ℕ, N ≤ q →
-        have := hasInjectiveResolutions_modules B S hS X'.obj X'.property
+      ∀ F' : Modules.{u, u} B S hS X'.1 X'.2, F'.IsQuasicoherentOnSite → ∀ q : ℕ, N ≤ q →
+        have := hasInjectiveResolutions_modules B S hS X'.1 X'.2
         IsZero (((modulePushforward B S hS f').rightDerived q).obj F') := by
   obtain ⟨N, hN⟩ := hscheme
   exact ⟨N, fun Y' X' g i' f' sq F' hF' q hq =>

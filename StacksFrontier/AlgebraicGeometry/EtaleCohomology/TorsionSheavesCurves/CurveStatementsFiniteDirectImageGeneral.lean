@@ -1,8 +1,10 @@
 module
 
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.InverseImageLocallyAnnihilated
-public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.TorsionSheavesCurves.ConstructibleBigSiteIndependence
-public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.TorsionSheavesCurves.CurveStatementsFiniteDirectImage
+public import
+ StacksFrontier.AlgebraicGeometry.EtaleCohomology.TorsionSheavesCurves.ConstructibleBigSiteIndependence
+public import
+ StacksFrontier.AlgebraicGeometry.EtaleCohomology.TorsionSheavesCurves.CurveStatementsFiniteDirectImage
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.TorsionSheavesCurves.CurveStatementsShortExactConstructible
 public import StacksFrontier.AlgebraicGeometry.Size.Cutoff
 import StacksCore.Tactic.StacksAttribute
@@ -49,10 +51,6 @@ need not be torsion.
 * [Stacks Project, Tag 095G](https://stacks.math.columbia.edu/tag/095G)
 * [Stacks Project, Tag 09BH](https://stacks.math.columbia.edu/tag/09BH)
 -/
-
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
 
 @[expose] public noncomputable section
 

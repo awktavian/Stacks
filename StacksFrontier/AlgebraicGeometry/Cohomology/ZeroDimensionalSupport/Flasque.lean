@@ -40,7 +40,7 @@ theorem isClosed_of_subset_supp_of_support_dim_le_zero
   have hyS : y ∈ SheafOfModules.supp F :=
     (SheafOfModules.isClosed_supp F).closure_subset (closure_mono hT hy)
   obtain ⟨N, hyN, hN⟩ := exists_open_neighborhood_meets_support_singleton F hF ⟨y, hyS⟩
-  obtain ⟨z, hzN, hzT⟩ := mem_closure_iff.mp hy N N.is_open' hyN
+  obtain ⟨z, hzN, hzT⟩ := mem_closure_iff.mp hy N N.2 hyN
   have hzy : z = y := hN z hzN (hT hzT)
   exact hzy ▸ hzT
 
@@ -57,7 +57,7 @@ theorem exists_restrict_eq_of_support_dim_le_zero
   have hTsub : T ⊆ S := fun _ hy => hy.1
   have hTclosed : IsClosed T := isClosed_of_subset_supp_of_support_dim_le_zero F hF hTsub
   choose N hmemN hN using fun z : T =>
-    exists_open_neighborhood_meets_support_singleton F hF ⟨(z : X), hTsub z.property⟩
+    exists_open_neighborhood_meets_support_singleton F hF ⟨(z : X), hTsub z.2⟩
   let Tc : X.Opens := ⟨Tᶜ, hTclosed.isOpen_compl⟩
   let 𝒰 : Option T → X.Opens := fun
     | none => V ⊓ Tc
@@ -71,7 +71,7 @@ theorem exists_restrict_eq_of_support_dim_le_zero
   have hsub : ∀ (z : T) (W : X.Opens), W ≤ 𝒰 none → W ≤ 𝒰 (some z) →
       Subsingleton (F.presheaf.obj (op W)) := fun z W hW₀ hWz =>
     subsingleton_sections_of_avoiding_support F W fun y hyW hyS =>
-      (hW₀ hyW).2 (hN z y (hWz hyW).1 hyS ▸ z.property)
+      (hW₀ hyW).2 (hN z y (hWz hyW).1 hyS ▸ z.2)
   have hcompat : TopCat.Presheaf.IsCompatible F.presheaf 𝒰 s𝒰 := by
     intro i j
     match i, j with
@@ -79,7 +79,7 @@ theorem exists_restrict_eq_of_support_dim_le_zero
     | none, some z => exact (hsub z _ inf_le_left inf_le_right).elim _ _
     | some z, none => exact (hsub z _ inf_le_right inf_le_left).elim _ _
     | some z, some w =>
-      change F.presheaf.map _ (F.presheaf.map _ s) = F.presheaf.map _ (F.presheaf.map _ s)
+      show F.presheaf.map _ (F.presheaf.map _ s) = F.presheaf.map _ (F.presheaf.map _ s)
       have hmaps : (homOfLE (inf_le_right : N z ⊓ U ≤ U)).op ≫
             (infLELeft (𝒰 (some z)) (𝒰 (some w))).op =
           (homOfLE (inf_le_right : N w ⊓ U ≤ U)).op ≫

@@ -146,17 +146,41 @@ The closed-point statements take the module universe equal to the ring universe,
 the supported-sections model used here with the coreflection model of [Stacks, Tag 0A6Q], which
 is where the Artinianness of [Stacks, Tag 0DX0] is available — is stated only there.
 
-### Where the assertion is proved
+### Why the assertion is still not proved
 
-Theorem [Stacks, Tag 0EIE] itself, in Situation [Stacks, Tag 0EFU] at a general
-specialization-stable `T`, is
-`Stacks.LocalCohomology.Bootstrap.essentiallyConstant_and_consequences`, in
-`StacksFrontier/RingTheory/LocalCohomology/EssentiallyConstantBootstrap.lean`. In that situation
-both
-assertions of [Stacks, Tag 0EFX] are
-`Stacks.Algebraization.isProZero_and_hasStableImage_idealPowerCohomology`, and all seven parts of
-[Stacks, Tag 0EFY], at one and the same `m₀`, are
-`Stacks.Algebraization.exists_bound_adicLocalCohomologyComparisons`.
+What the reduction leaves is the identification `H^i_T(M) = lim H^i_T(M/IⁿM)` for `i ≤ s`, which
+is part (3) of [Stacks, Tag 0EFY] and, at the closed point of a local ring, [Stacks, Tag 0EFR].
+Neither is available in the form needed:
+
+* for a general specialization-stable `T ⊆ V(I)`, part (3) of Tag 0EFY rests on the pro-zero
+  assertion of [Stacks, Tag 0EFX], whose per-prime half the library does not have: the source
+  proves it by local duality, and the library's local duality
+  (`nonempty_adicCompletion_localizedDualCohomology_linearEquiv_matlisDual`) is objectwise, not
+  natural in the module, which is exactly what transporting the vanishing of a *transition map*
+  needs. The same gap is what keeps
+  `Stacks.LocalCohomology.exists_forall_injective_localCohomologyAdicProjection_of_proZero` —
+  part (1) of Tag 0EFY — conditional;
+* at the closed point, Tag 0EFR *is* formalized, as
+  `Stacks.Algebraization.isIso_localCohomologyToAdicQuotientLimit_of_isAdicComplete`, but about
+  a different arrow: `Stacks.Algebraization.localCohomologyToAdicQuotientLimit`, built from the
+  comparison `RΓ_𝔪(M) ⟶ RΓ_𝔪(M)^∧` of [Stacks, Tag 0EFL] followed by the Milnor comparison of
+  [Stacks, Tag 0EEW], on the tower `Dualizing.adicQuotientLocalCohomologySystem`. Turning that
+  into `IsLimit (localCohomologyAdicCone)` needs an isomorphism of that tower with
+  `localCohomologyAdicTower` — available in principle, the two towers having the same objects
+  and transition maps and the two models of local cohomology agreeing — *and* the statement that
+  the arrow of Tag 0EFR is the comparison `limit.lift` induced by the quotient maps
+  `M → M/IⁿM`. `Dualizing.completedLocalCohomologyToLimit` is defined by `Classical.choose` from
+  the existential of `Dualizing.exists_milnor_shortExact_of_isDerivedLimit`, and the clause
+  characterizing its composites with the limit projections is inside that existential rather
+  than exported, so the second statement is not available either. Exporting that clause would
+  not by itself suffice: it characterizes the comparison through the map `a : K ⟶ ∏ₙ RΓ_𝔪(M/IⁿM)`
+  of the presenting triangle, and `CategoryTheory.Pretriangulated.IsDerivedLimit` quantifies
+  that map existentially — `Dualizing.isDerivedLimit_completedLocalCohomology` names no
+  projections — so nothing identifies `a ≫ Pi.π n` with `RΓ_𝔪` of the quotient map
+  `M → M/IⁿM`. The route therefore also needs Tag 0EEW part (1) for `RΓ_𝔪(M)^∧` in the
+  projection-carrying form `NoetherianAdicCompletion.IsDerivedLimitWithProjections`, with the
+  projections of `Stacks.Algebraization.localCohomologyToCompletedLocalCohomology` named, and
+  that is not what the library has.
 
 ## References
 
@@ -323,7 +347,7 @@ theorem smul_id_idealPowerQuotientTower_eq_zero (I : Ideal A) (M : ModuleCat.{ma
   apply LinearMap.ext
   intro x
   obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective (I ^ n.unop • (⊤ : Submodule A M)) x
-  change a • (Submodule.Quotient.mk y : M ⧸ (I ^ n.unop • (⊤ : Submodule A M))) = 0
+  show a • (Submodule.Quotient.mk y : M ⧸ (I ^ n.unop • (⊤ : Submodule A M))) = 0
   rw [← Submodule.Quotient.mk_smul, Submodule.Quotient.mk_eq_zero]
   exact Submodule.smul_mem_smul ha Submodule.mem_top
 
@@ -474,7 +498,7 @@ theorem exists_isEssentiallyConstantWith_localCohomologyAdicCone_of_pow_smul_top
   EssentiallyConstantPro.exists_isEssentiallyConstantWith_of_isIso_π
     (localCohomologyAdicCone.{u, v} A T I i M) N fun m hm => by
       have h := isIso_idealPowerQuotientCone_π I M hN hm
-      change IsIso ((localCohomologyWithSupportInModuleFunctor.{u, v} A T i).map
+      show IsIso ((localCohomologyWithSupportInModuleFunctor.{u, v} A T i).map
         ((idealPowerQuotientCone I M).π.app (op m)))
       infer_instance
 
@@ -629,7 +653,7 @@ theorem isIso_limitLift (_hi : i ≤ S.s) {j : ℕᵒᵖ}
     letI : HasLimit (tower.{u, v} S i) := HasLimit.mk ⟨cone.{u, v} S i, h.isLimit⟩
     IsIso (limit.lift (tower.{u, v} S i) (cone.{u, v} S i)) := by
   let : HasLimit (tower.{u, v} S i) := HasLimit.mk ⟨cone.{u, v} S i, h.isLimit⟩
-  change IsIso (limit.lift (tower.{u, v} S i) (cone.{u, v} S i))
+  show IsIso (limit.lift (tower.{u, v} S i) (cone.{u, v} S i))
   have heq : limit.lift (tower.{u, v} S i) (cone.{u, v} S i) =
       (h.isLimit.conePointUniqueUpToIso (limit.isLimit (tower.{u, v} S i))).hom := by
     apply limit.hom_ext

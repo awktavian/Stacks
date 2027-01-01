@@ -59,7 +59,7 @@ variable (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
 /-- The unit of the adjunction of the morphism of small étale topoi, followed by the direct image
 of the comparison of Stacks 03LQ, is the unit of the small étale restriction adjunction. -/
 theorem smallToposMorphismTypeU_adj_unit_comp_inverseImageIso_app
-    (P : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)) :
+    (P : Sheaf (SmallEtale.topology B S hS Y.1) (Type u)) :
     (smallToposMorphismTypeU B S hS f).adj.unit.app P ≫
         (smallToposMorphismTypeU B S hS f).pushforward.map
           ((smallToposMorphismTypeU_inverseImageIso B S hS f hf).hom.app P) =
@@ -68,8 +68,7 @@ theorem smallToposMorphismTypeU_adj_unit_comp_inverseImageIso_app
 
 /-- On underlying sheaves of sets, the unit of the extension of scalars followed by the restriction
 of scalars of the identification of Stacks 03LW is the comparison of Stacks 03LQ. -/
-private theorem extendScalarsUnit_comp_etaleRestriction (G : Modules.{u, u} B S hS Y.obj
-    Y.property) :
+private theorem extendScalarsUnit_comp_etaleRestriction (G : Modules.{u, u} B S hS Y.1 Y.2) :
     (Sheaf.moduleSheafFunctor
         (inverseImageRingSheaf.{u, u, u, u + 1, u, u + 1}
           (smallEtaleRingedToposHom B S hS f).toToposHom
@@ -100,8 +99,7 @@ private theorem extendScalarsUnit_comp_etaleRestriction (G : Modules.{u, u} B S 
 
 /-- The unit of Stacks 03D7 is the unit of the composite of the Stacks 03D3 adjunction with the
 extension-of-scalars adjunction. -/
-private theorem pullbackAdjPushforwardModules_unit_app_eq (G : Modules.{u, u} B S hS Y.obj
-    Y.property) :
+private theorem pullbackAdjPushforwardModules_unit_app_eq (G : Modules.{u, u} B S hS Y.1 Y.2) :
     ((pullbackAdjPushforwardModules (smallEtaleRingedToposModulesHom B S hS f)).unit.app G) =
       (((inverseImageAdjDirectImageModules.{u, u, u, u + 1, u, u + 1}
           (smallEtaleRingedToposHom B S hS f).toToposHom
@@ -111,8 +109,7 @@ private theorem pullbackAdjPushforwardModules_unit_app_eq (G : Modules.{u, u} B 
 
 /-- The unit of the Stacks 03D3 adjunction of modules is the unit of the underlying morphism of
 topoi, on underlying sheaves of sets. -/
-private theorem moduleSheafFunctor_map_inverseImageAdj_unit (G : Modules.{u, u} B S hS Y.obj
-    Y.property) :
+private theorem moduleSheafFunctor_map_inverseImageAdj_unit (G : Modules.{u, u} B S hS Y.1 Y.2) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)).map
       ((inverseImageAdjDirectImageModules.{u, u, u, u + 1, u, u + 1}
           (smallEtaleRingedToposHom B S hS f).toToposHom
@@ -124,7 +121,7 @@ private theorem moduleSheafFunctor_map_inverseImageAdj_unit (G : Modules.{u, u} 
 /-- The direct image of modules in front of the extension-of-scalars unit comes off as the
 direct image of sheaves of sets. -/
 private theorem moduleSheafFunctor_map_directImage_extendScalarsUnit
-    (G : Modules.{u, u} B S hS Y.obj Y.property) :
+    (G : Modules.{u, u} B S hS Y.1 Y.2) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)).map
       ((directImageModules.{u, u, u, u + 1, u, u + 1}
           (smallEtaleRingedToposHom B S hS f).toToposHom
@@ -149,7 +146,7 @@ private theorem moduleSheafFunctor_map_directImage_extendScalarsUnit
 /-- On underlying sheaves of sets, the unit of Stacks 03D7 is the unit of the morphism of small
 étale topoi followed by the direct image of the extension-of-scalars unit. -/
 private theorem moduleSheafFunctor_map_pullbackAdjPushforwardModules_unit
-    (G : Modules.{u, u} B S hS Y.obj Y.property) :
+    (G : Modules.{u, u} B S hS Y.1 Y.2) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)).map ((pullbackAdjPushforwardModules
       (smallEtaleRingedToposModulesHom B S hS f)).unit.app G) =
       ((smallToposMorphismTypeU B S hS f).adj.unit.app (moduleSetSheaf B S hS Y G)) ≫
@@ -170,7 +167,7 @@ private theorem moduleSheafFunctor_map_pullbackAdjPushforwardModules_unit
 /-- On underlying sheaves of sets, the unit of Stacks 03LU is the unit of the morphism of small
 étale topoi followed by the direct image of the extension-of-scalars unit. -/
 private theorem moduleSheafFunctor_map_modulePullbackAdjunction_unit
-    (G : Modules.{u, u} B S hS Y.obj Y.property) :
+    (G : Modules.{u, u} B S hS Y.1 Y.2) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)).map
       ((modulePullbackAdjunction B S hS f).unit.app G) =
       ((smallToposMorphismTypeU B S hS f).adj.unit.app (moduleSetSheaf B S hS Y G)) ≫
@@ -215,8 +212,7 @@ private theorem moduleSheafFunctor_map_modulePullbackAdjunction_unit
 
 /-- The extension-of-scalars unit followed by the identification of Stacks 03LW, on underlying
 sheaves of sets, is the comparison of Stacks 03LQ. -/
-private theorem moduleSheafFunctor_map_extendScalarsUnit_comp (G : Modules.{u, u} B S hS Y.obj
-    Y.property) :
+private theorem moduleSheafFunctor_map_extendScalarsUnit_comp (G : Modules.{u, u} B S hS Y.1 Y.2) :
     (Sheaf.moduleSheafFunctor
         (inverseImageRingSheaf.{u, u, u, u + 1, u, u + 1}
           (smallEtaleRingedToposHom B S hS f).toToposHom
@@ -236,7 +232,7 @@ private theorem moduleSheafFunctor_map_extendScalarsUnit_comp (G : Modules.{u, u
 /-- The same equation with its domain written in the geometric spelling of Stacks 03LQ, and its
 codomain left in the module-side spelling. -/
 private theorem moduleSheafFunctor_map_extendScalarsUnit_comp_setDomain
-    (G : Modules.{u, u} B S hS Y.obj Y.property) :
+    (G : Modules.{u, u} B S hS Y.1 Y.2) :
     (show (smallToposMorphismTypeU B S hS f).inverseImage.obj (moduleSetSheaf B S hS Y G) ⟶
       (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).obj
       ((etaleModulePullback.{u, u} B S hS f hf).obj G) from
@@ -258,7 +254,7 @@ private theorem moduleSheafFunctor_map_extendScalarsUnit_comp_setDomain
 
 /-- The direct image of the comparison of Stacks 03LQ is the direct image of the
 extension-of-scalars unit followed by the direct image of Stacks 03LW. -/
-private theorem pushforward_map_inverseImageIso_eq (G : Modules.{u, u} B S hS Y.obj Y.property) :
+private theorem pushforward_map_inverseImageIso_eq (G : Modules.{u, u} B S hS Y.1 Y.2) :
     (smallToposMorphismTypeU B S hS f).pushforward.map
       (show (smallToposMorphismTypeU B S hS f).inverseImage.obj (moduleSetSheaf B S hS Y G) ⟶
       (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).obj
@@ -296,7 +292,7 @@ private theorem pushforward_map_inverseImageIso_eq (G : Modules.{u, u} B S hS Y.
 /-- On underlying sheaves of sets, the unit of Stacks 03LU is the unit of the morphism of small
 étale topoi followed by the direct image of the extension-of-scalars unit, ascribed to the
 geometric spelling of the domain of Stacks 03LQ. -/
-private theorem unit_pushforward_extendScalarsUnit (G : Modules.{u, u} B S hS Y.obj Y.property) :
+private theorem unit_pushforward_extendScalarsUnit (G : Modules.{u, u} B S hS Y.1 Y.2) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)).map
       ((modulePullbackAdjunction B S hS f).unit.app G) =
       ((smallToposMorphismTypeU B S hS f).adj.unit.app (moduleSetSheaf B S hS Y G)) ≫
@@ -315,7 +311,7 @@ private theorem unit_pushforward_extendScalarsUnit (G : Modules.{u, u} B S hS Y.
 /-- On underlying sheaves of sets, the unit of Stacks 03LU followed by the direct image of Stacks
 03LW is the unit of the morphism of small étale topoi followed by the direct image of the
 comparison of Stacks 03LQ. -/
-private theorem unit_comp_eq_comp_inverseImageIso (G : Modules.{u, u} B S hS Y.obj Y.property) :
+private theorem unit_comp_eq_comp_inverseImageIso (G : Modules.{u, u} B S hS Y.1 Y.2) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)).map
       ((modulePullbackAdjunction B S hS f).unit.app G) ≫
       (smallToposMorphismTypeU B S hS f).pushforward.map ((Sheaf.moduleSheafFunctor
@@ -351,7 +347,7 @@ private theorem unit_comp_eq_comp_inverseImageIso (G : Modules.{u, u} B S hS Y.o
 
 /-- `smallToposMorphismTypeU_adj_unit_comp_inverseImageIso_app` at a sheaf of modules, with the
 comparison of Stacks 03LQ read with the module-side codomain. -/
-private theorem comp_inverseImageIso_eq_setUnit (G : Modules.{u, u} B S hS Y.obj Y.property) :
+private theorem comp_inverseImageIso_eq_setUnit (G : Modules.{u, u} B S hS Y.1 Y.2) :
     ((smallToposMorphismTypeU B S hS f).adj.unit.app (moduleSetSheaf B S hS Y G)) ≫
       (smallToposMorphismTypeU B S hS f).pushforward.map
       (show (smallToposMorphismTypeU B S hS f).inverseImage.obj (moduleSetSheaf B S hS Y G) ⟶

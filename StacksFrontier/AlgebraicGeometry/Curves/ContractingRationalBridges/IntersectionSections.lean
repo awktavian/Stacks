@@ -36,7 +36,7 @@ Transversality (`Stacks.Curves.stalk_intersection_bridge_eq_maximalIdeal`) says 
 `x` of `C ∩ X'` the stalk of the ideal sheaf cutting the intersection out is the whole maximal
 ideal of `𝒪_{X, x}`. So the local ring of `C ∩ X'` there is the residue field `κ(x)`, which is
 separable over `k` because `x` is a node of `X`
-(`Stacks.Curves.isTranscendentalSeparable_residueField_of_isNode`), hence geometrically reduced over
+(`Stacks.Curves.isSeparableExtension_residueField_of_isNode`), hence geometrically reduced over
 `k` by Tag 030W. Geometric reducedness of a scheme over a field is a condition on its stalks
 (Tag 035W), so `C ∩ X'` is geometrically reduced, and the global functions on a geometrically
 reduced proper scheme over a field form a finite etale algebra — clauses (1), (3) and (4) of
@@ -52,7 +52,7 @@ degree is at least one: either there is one factor, of degree two, or two factor
 
 The source makes the separability assertion by citing Tag 0C4D at the node `x`; that citation is
 used here in the form of the separability of `κ(x)/k`, which is the clause of Tag 0C4D that
-`Stacks.Curves.isTranscendentalSeparable_residueField_of_isNode` carries.
+`Stacks.Curves.isSeparableExtension_residueField_of_isNode` carries.
 
 The separability of `k'/k` comes from the same residue field: evaluation at a point of `C ∩ X'`
 takes the global functions of the bridge into `κ(x)`, injectively because `k'` is a field, so
@@ -111,7 +111,7 @@ theorem exists_fin_algEquiv_pi_of_etale
     ((Pi.evalRingHom A i).comp (e.toRingEquiv.toRingHom.comp (algebraMap K L))).toAlgebra
   have hmapA : ∀ (i : ι) (c : K), algebraMap K (A i) c = e (algebraMap K L c) i := fun i c => by
     simp only [algKA, RingHom.algebraMap_toAlgebra, RingHom.comp_apply, Pi.evalRingHom_apply,
-      RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, AlgEquiv.coe_toRingEquiv]
+      RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, AlgEquiv.coe_ringEquiv]
   let eK : L ≃ₐ[K] (∀ i, A i) :=
     { __ := e.toRingEquiv
       commutes' := fun c => funext fun i => (hmapA i c).symm }
@@ -202,10 +202,10 @@ private theorem appTop_intersection_subschemeι_comp {k : Type u} [Field k] {X :
   rw [← Scheme.Hom.comp_appTop, ← Category.assoc, Scheme.IdealSheafData.inclusion_subschemeι]
 
 /-- A separable field extension is geometrically reduced (Tag 030W). -/
-private theorem isGeometricallyReduced_of_isTranscendentalSeparable
-    (k L : Type*) [Field k] [Field L] [Algebra k L] (h : Algebra.IsTranscendentalSeparable k L) :
+private theorem isGeometricallyReduced_of_isSeparableExtension
+    (k L : Type*) [Field k] [Field L] [Algebra k L] (h : Algebra.IsSeparableExtension k L) :
     Algebra.IsGeometricallyReduced k L :=
-  ((Algebra.isTranscendentalSeparable_tfae k L (ringExpChar k)).out 1 4).mp h
+  ((Algebra.isSeparableExtension_tfae k L (ringExpChar k)).out 1 4).mp h
 
 /-! ### The local rings of the intersection -/
 
@@ -258,9 +258,9 @@ theorem maximalIdeal_stalk_intersection_bridge_eq_bot
 /-- **The residue field of the intersection of a rational bridge with the closure of its
 complement at one of its points is separable over the base field.** The point is a node of `X`,
 so the residue field of `X` there is separable over `k`
-(`Stacks.Curves.isTranscendentalSeparable_residueField_of_isNode`), and the closed immersion of the
+(`Stacks.Curves.isSeparableExtension_residueField_of_isNode`), and the closed immersion of the
 intersection into `X` identifies the two residue fields as extensions of `k`. -/
-theorem isTranscendentalSeparable_residueField_intersection_bridge
+theorem isSeparableExtension_residueField_intersection_bridge
     (hdim : topologicalKrullDim X = 1)
     (hnodal : HasAtWorstNodalSingularities k X)
     {C : X.IdealSheafData} (hC : IsRationalBridge k X C)
@@ -269,28 +269,27 @@ theorem isTranscendentalSeparable_residueField_intersection_bridge
       ((Scheme.ΓSpecIso (.of k)).inv ≫
         ((intersectionWithComplementaryCurveIdeal C).subschemeι ≫ (X ↘ Spec (.of k))).appTop ≫
           (intersectionWithComplementaryCurve C).Γevaluation w).hom.toAlgebra
-    Algebra.IsTranscendentalSeparable k
-      ((intersectionWithComplementaryCurve C).residueField w) := by
+    Algebra.IsSeparableExtension k ((intersectionWithComplementaryCurve C).residueField w) := by
   have hnode : IsNode k X ((intersectionWithComplementaryCurveIdeal C).subschemeι.base w) :=
     isNode_of_mem_intersection_bridge k X hdim hnodal C hC w
   let algX : Algebra k
       (X.residueField ((intersectionWithComplementaryCurveIdeal C).subschemeι.base w)) :=
     ((Scheme.ΓSpecIso (.of k)).inv ≫ (X ↘ Spec (.of k)).appTop ≫
       X.Γevaluation ((intersectionWithComplementaryCurveIdeal C).subschemeι.base w)).hom.toAlgebra
-  have hsepX : Algebra.IsTranscendentalSeparable k
+  have hsepX : Algebra.IsSeparableExtension k
       (X.residueField ((intersectionWithComplementaryCurveIdeal C).subschemeι.base w)) :=
-    isTranscendentalSeparable_residueField_of_isNode k X hdim _ hnode
+    isSeparableExtension_residueField_of_isNode k X hdim _ hnode
   let algW : Algebra k ((intersectionWithComplementaryCurve C).residueField w) :=
     ((Scheme.ΓSpecIso (.of k)).inv ≫
       ((intersectionWithComplementaryCurveIdeal C).subschemeι ≫ (X ↘ Spec (.of k))).appTop ≫
         (intersectionWithComplementaryCurve C).Γevaluation w).hom.toAlgebra
-  exact Algebra.IsTranscendentalSeparable.of_algEquiv
+  exact Algebra.IsSeparableExtension.of_algEquiv
     { __ := RingEquiv.ofBijective
         ((intersectionWithComplementaryCurveIdeal C).subschemeι.residueFieldMap w).hom
         (bijective_residueFieldMap_of_isClosedImmersion
           (intersectionWithComplementaryCurveIdeal C).subschemeι w)
       commutes' := fun r => by
-        simp only [algX, RingHom.algebraMap_toAlgebra,
+        simp only [algX, RingHom.algebraMap_toAlgebra, RingEquiv.coe_ofBijective,
           CommRingCat.hom_comp, RingHom.coe_comp, Function.comp_apply, Scheme.Hom.comp_appTop]
         exact Scheme.Γevaluation_naturality_apply
           (intersectionWithComplementaryCurveIdeal C).subschemeι w _ }
@@ -316,10 +315,10 @@ theorem geometricallyReduced_intersection_bridge
     ((Scheme.ΓSpecIso (.of k)).inv ≫
       ((intersectionWithComplementaryCurveIdeal C).subschemeι ≫ (X ↘ Spec (.of k))).appTop ≫
         (intersectionWithComplementaryCurve C).Γevaluation w).hom.toAlgebra
-  have hsep : Algebra.IsTranscendentalSeparable k
+  have hsep : Algebra.IsSeparableExtension k
       ((intersectionWithComplementaryCurve C).residueField w) :=
-    isTranscendentalSeparable_residueField_intersection_bridge hdim hnodal hC w
-  have hgr := isGeometricallyReduced_of_isTranscendentalSeparable k
+    isSeparableExtension_residueField_intersection_bridge hdim hnodal hC w
+  have hgr := isGeometricallyReduced_of_isSeparableExtension k
       ((intersectionWithComplementaryCurve C).residueField w) hsep
   have hinj : Function.Injective
       ((intersectionWithComplementaryCurve C).residue w).hom := by
@@ -360,7 +359,6 @@ theorem etale_intersectionSections_bridge
   exact Stacks.AlgebraicGeometry.ProperSectionsGeom.etale_globalSections_of_geometricallyReduced k
     ((intersectionWithComplementaryCurveIdeal C).subschemeι ≫ (X ↘ Spec (.of k)))
 
-omit [IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ (X ↘ Spec (.of k)).appTop)] in
 /-- **The global functions on a rational bridge sit inside those on its intersection with the
 closure of its complement as a `k`-subalgebra.** The structure morphism of the intersection over
 `k` factors through the bridge, the intersection being a closed subscheme of it. -/
@@ -407,7 +405,7 @@ bridge is a closed subscheme of `X`, hence proper over `k`.  Separability is the
 to [Stacks, Tag 0C4D] at a point `w` of `C ∩ X'`, which is nonempty
 (`Stacks.Curves.nonempty_intersection_bridge`): that point is a node of `X`, so the residue field
 there is separable over `k`
-(`Stacks.Curves.isTranscendentalSeparable_residueField_intersection_bridge`), hence geometrically
+(`Stacks.Curves.isSeparableExtension_residueField_intersection_bridge`), hence geometrically
 reduced over `k` by Tag 030W; the evaluation of global functions of the bridge at `w` embeds `k'`
 in that residue field, `k'` being a field, so `k'` is geometrically reduced over `k` too and
 therefore separable, which for the finite extension `k'/k` is separability in the sense of
@@ -442,10 +440,10 @@ theorem moduleFinite_and_isSeparable_globalSections_bridge
     ((Scheme.ΓSpecIso (.of k)).inv ≫
       ((intersectionWithComplementaryCurveIdeal C).subschemeι ≫ (X ↘ Spec (.of k))).appTop ≫
         (intersectionWithComplementaryCurve C).Γevaluation w).hom.toAlgebra
-  have hsepW : Algebra.IsTranscendentalSeparable k
+  have hsepW : Algebra.IsSeparableExtension k
       ((intersectionWithComplementaryCurve C).residueField w) :=
-    isTranscendentalSeparable_residueField_intersection_bridge hdim hnodal hC w
-  have hgrW := isGeometricallyReduced_of_isTranscendentalSeparable k
+    isSeparableExtension_residueField_intersection_bridge hdim hnodal hC w
+  have hgrW := isGeometricallyReduced_of_isSeparableExtension k
       ((intersectionWithComplementaryCurve C).residueField w) hsepW
   have hmor := appTop_intersection_subschemeι_comp (k := k) C
   let φ : Γ(C.subscheme, ⊤) →ₐ[k] (intersectionWithComplementaryCurve C).residueField w :=
@@ -458,9 +456,9 @@ theorem moduleFinite_and_isSeparable_globalSections_bridge
         rfl }
   have hgrC : Algebra.IsGeometricallyReduced k Γ(C.subscheme, ⊤) :=
     Algebra.IsGeometricallyReduced.of_injective φ φ.toRingHom.injective
-  have : Algebra.IsTranscendentalSeparable k Γ(C.subscheme, ⊤) :=
-    ((Algebra.isTranscendentalSeparable_tfae k Γ(C.subscheme, ⊤) (ringExpChar k)).out 4 1).mp hgrC
-  exact Stacks.AlgebraicGeometry.ProperSectionsGeom.isSeparable_of_isTranscendentalSeparable k
+  have : Algebra.IsSeparableExtension k Γ(C.subscheme, ⊤) :=
+    ((Algebra.isSeparableExtension_tfae k Γ(C.subscheme, ⊤) (ringExpChar k)).out 4 1).mp hgrC
+  exact Stacks.AlgebraicGeometry.ProperSectionsGeom.isSeparable_of_isSeparableExtension k
     Γ(C.subscheme, ⊤)
 
 /-- **The degree two extension `k''/k'` of [Stacks, Tag 0E3M] is either a separable field

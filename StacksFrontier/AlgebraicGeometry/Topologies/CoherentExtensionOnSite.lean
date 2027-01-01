@@ -114,7 +114,7 @@ member of it admits the restricted family. -/
 theorem coversTop_generates {P : PresheafOfModules.{m} R}
     (hP : PresheafOfModules.IsFiniteType J P) :
     J.CoversTop
-      (fun i : { U : C // ∃ (n : ℕ) (s : Fin n → P.obj (op U)), Generates J P s } ↦ i.val) := by
+      (fun i : { U : C // ∃ (n : ℕ) (s : Fin n → P.obj (op U)), Generates J P s } ↦ i.1) := by
   obtain ⟨I, U, hU, hgen⟩ := hP.exists_generators
   intro X
   refine J.superset_covering (fun V f hf ↦ ?_) (hU X)
@@ -362,7 +362,7 @@ theorem generates_middle_of_lifts {X₁ X₂ X₃ : SheafOfModules.{m} R} {ι : 
     Generates J X₂.val (Fin.append (fun i ↦ Hom.app ι.val (op U) (s₁ i)) b) := by
   let s₂ : Fin (n₁ + n₃) → X₂.val.obj (op U) :=
     Fin.append (fun i ↦ Hom.app ι.val (op U) (s₁ i)) b
-  change Generates J X₂.val s₂
+  show Generates J X₂.val s₂
   intro V f t
   let S : Sieve V :=
     { arrows := fun W g ↦ ∃ a : Fin (n₁ + n₃) → R.obj.obj (op W),
@@ -396,7 +396,7 @@ theorem generates_middle_of_lifts {X₁ X₂ X₃ : SheafOfModules.{m} R} {ι : 
   obtain ⟨S₁, hS₁, hgen₁⟩ := hs₁ W (g ≫ f) y
   refine J.superset_covering (fun Z k hk ↦ ?_) hS₁
   obtain ⟨d, hd⟩ := hgen₁ Z k hk
-  change S.arrows (k ≫ g)
+  show S.arrows (k ≫ g)
   refine ⟨Fin.append d (fun i ↦ R.obj.map k.op (c i)), ?_⟩
   simp only [Fin.sum_univ_add, Fin.append_left, Fin.append_right]
   have hleft : (∑ i, d i • X₂.val.restrictₛₗ ((k ≫ g) ≫ f).op (Hom.app ι.val (op U) (s₁ i)))
@@ -438,15 +438,15 @@ theorem presheaf_isFiniteType_X₂ {X₁ X₂ X₃ : SheafOfModules.{m} R} {ι :
   have hc₁ := coversTop_generates h₁
   have hc₃ := coversTop_generates h₃
   refine ⟨{ V : C // ∃ (n : ℕ) (s : Fin n → X₂.val.obj (op V)), Generates J X₂.val s },
-    Subtype.val, fun U ↦ ?_, fun i ↦ i.property⟩
+    Subtype.val, fun U ↦ ?_, fun i ↦ i.2⟩
   refine J.transitive (hc₁ U) _ (fun V f hf ↦ ?_)
   obtain ⟨i₁, ⟨g₁⟩⟩ := (Sieve.mem_ofObjects_iff _ f).1 hf
-  obtain ⟨n₁, u₁, hu₁⟩ := i₁.property
+  obtain ⟨n₁, u₁, hu₁⟩ := i₁.2
   have ht₁ : Generates J X₁.val (fun i ↦ X₁.val.restrictₛₗ g₁.op (u₁ i)) :=
     generates_restrict g₁ u₁ hu₁
   refine J.transitive (hc₃ V) _ (fun W g hg ↦ ?_)
   obtain ⟨i₃, ⟨g₃⟩⟩ := (Sieve.mem_ofObjects_iff _ g).1 hg
-  obtain ⟨n₃, u₃, hu₃⟩ := i₃.property
+  obtain ⟨n₃, u₃, hu₃⟩ := i₃.2
   have ht₃ : Generates J X₃.val (fun i ↦ X₃.val.restrictₛₗ g₃.op (u₃ i)) :=
     generates_restrict g₃ u₃ hu₃
   have ht₁' : Generates J X₁.val
@@ -696,10 +696,10 @@ theorem presheaf_isFiniteType_relations_X₂ {X₁ X₂ X₃ : SheafOfModules.{m
     PresheafOfModules.IsFiniteType (J.over U) (relations X₂.val s) := by
   have hc₃ := coversTop_generates (h₃.kernel_isFiniteType U n (imageSections p s))
   refine ⟨{ V : Over U // ∃ (Q : ℕ) (ρ : Fin Q → (relations X₂.val s).obj (op V)),
-      Generates (J.over U) (relations X₂.val s) ρ }, Subtype.val, fun W₀ ↦ ?_, fun i ↦ i.property⟩
+      Generates (J.over U) (relations X₂.val s) ρ }, Subtype.val, fun W₀ ↦ ?_, fun i ↦ i.2⟩
   refine (J.over U).transitive (hc₃ W₀) _ (fun W θ hθ ↦ ?_)
   obtain ⟨i₃, ⟨g₃⟩⟩ := (Sieve.mem_ofObjects_iff _ θ).1 hθ
-  obtain ⟨P, r₀, hr₀⟩ := i₃.property
+  obtain ⟨P, r₀, hr₀⟩ := i₃.2
   have hr : Generates (J.over U) (relations X₃.val (imageSections p s))
       (fun l ↦ (relations X₃.val (imageSections p s)).restrictₛₗ g₃.op (r₀ l)) :=
     generates_restrict g₃ r₀ hr₀
@@ -711,7 +711,7 @@ theorem presheaf_isFiniteType_relations_X₂ {X₁ X₂ X₃ : SheafOfModules.{m
   refine (J.over U).transitive (J.overEquiv_symm_mem_over W _ hcZ₀) _ (fun V₃ θ₃ hθ₃ ↦ ?_)
   rw [Sieve.overEquiv_symm_iff, Sieve.overEquiv_iff, Sieve.mem_ofObjects_iff] at hθ₃
   obtain ⟨iZ, ⟨η⟩⟩ := hθ₃
-  obtain ⟨Q, c₀, hc₀⟩ := iZ.property
+  obtain ⟨Q, c₀, hc₀⟩ := iZ.2
   obtain ⟨ρ, hρ⟩ := generates_relations_middle hz hι s _ hr y hy
     (fun j ↦ (relations X₁.val y).restrictₛₗ η.op (c₀ j)) (generates_restrict η c₀ hc₀)
   refine (J.over U).superset_covering (S := ⊤) (fun V₄ κ _ ↦ ?_) ((J.over U).top_mem V₃)

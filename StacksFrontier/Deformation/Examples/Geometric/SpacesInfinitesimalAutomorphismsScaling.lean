@@ -29,8 +29,6 @@ Hence `θ_b = θ_a ≫ c·`.
   of the conormal module turns `θ · c` into `(θ ≫ μ) · (a ≫ c)`.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.structureRingSheaf_isMulCommutative
-
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite
@@ -45,11 +43,10 @@ namespace AlgebraicGeometry.Space
 attribute [local irreducible] modulePullback
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-variable {X W T : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
-  (hZ : IsFirstOrderThickening B S hS X Z.val) (q : W ⟶ T)
-  (e₀ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨(topSubspace B S hS W).val.toFunctor,
-        (topSubspace B S hS W).property.1⟩ : AlgebraicSpaces B S hS))
+variable {X W T : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
+  (hZ : IsFirstOrderThickening B S hS X Z.1) (q : W ⟶ T)
+  (e₀ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨(topSubspace B S hS W).1.toFunctor, (topSubspace B S hS W).2.1⟩ : AlgebraicSpaces B S hS))
   (c : X ⟶ W)
   (hc : subspaceInclusion B S hS X Z ≫ c = e₀ ≫ subspaceInclusion B S hS W (topSubspace B S hS W))
 
@@ -103,26 +100,26 @@ variable {Aε : ArtinianLocalAlgCat.{u, u, u} Λ k}
   {xε : (spaceDeformationProjection B hΛ hSpec X hX toK).Fiber Aε}
   {g : residueFieldObject.{u, u, u} Λ k ⟶ Aε} {e : Aε ⟶ residueFieldObject.{u, u, u} Λ k}
   (hpair : IsCanonicalDualNumberPair g e)
-  (i : x₀.val ⟶ xε.val)
+  (i : x₀.1 ⟶ xε.1)
 
 /-- The space component of a self-arrow of `xε`, as a self-map of the total space. -/
-abbrev spaceSelfArrowMap (j : xε.val ⟶ xε.val) :
-    spaceTotalSpace B hΛ hSpec xε.val.left ⟶ spaceTotalSpace B hΛ hSpec xε.val.left :=
+abbrev spaceSelfArrowMap (j : xε.1 ⟶ xε.1) :
+    spaceTotalSpace B hΛ hSpec xε.1.left ⟶ spaceTotalSpace B hΛ hSpec xε.1.left :=
   ObjectProperty.homMk j.left.map
 
 /-- A self-arrow of `xε` fixing `i` does not change the retraction `π`. -/
-theorem spaceSelfArrowMap_comp_spaceRetraction (j : xε.val ⟶ xε.val) (hj0 : i ≫ j = i) :
+theorem spaceSelfArrowMap_comp_spaceRetraction (j : xε.1 ⟶ xε.1) (hj0 : i ≫ j = i) :
     spaceSelfArrowMap B hΛ hSpec X hX toK j ≫ spaceRetraction B hΛ hSpec X hX toK i =
       spaceRetraction B hΛ hSpec X hX toK i := by
   apply ObjectProperty.hom_ext
-  change j.left.map ≫ i.left.map ≫ _ = i.left.map ≫ _
+  show j.left.map ≫ i.left.map ≫ _ = i.left.map ≫ _
   rw [← Category.assoc]
-  exact congrArg (· ≫ _) (congrArg (fun m : x₀.val ⟶ xε.val => m.left.map) hj0)
+  exact congrArg (· ≫ _) (congrArg (fun m : x₀.1 ⟶ xε.1 => m.left.map) hj0)
 
 /-- A self-arrow of `xε` lies over the morphism of spectra of its base component. -/
-theorem spaceSelfArrowMap_comp_spaceTotalToBase (j : xε.val ⟶ xε.val) :
-    spaceSelfArrowMap B hΛ hSpec X hX toK j ≫ spaceTotalToBase B hΛ hSpec xε.val.left =
-      spaceTotalToBase B hΛ hSpec xε.val.left ≫
+theorem spaceSelfArrowMap_comp_spaceTotalToBase (j : xε.1 ⟶ xε.1) :
+    spaceSelfArrowMap B hΛ hSpec X hX toK j ≫ spaceTotalToBase B hΛ hSpec xε.1.left =
+      spaceTotalToBase B hΛ hSpec xε.1.left ≫
         schemeSpaceMap (spaceBaseOverMap B hΛ hSpec j.left.base) :=
   ObjectProperty.hom_ext _ j.left.cartesian.w
 
@@ -130,13 +127,13 @@ theorem spaceSelfArrowMap_comp_spaceTotalToBase (j : xε.val ⟶ xε.val) :
 `J ≫ a = a_* ≫ J`. -/
 theorem spaceSelfArrowMap_comp_spaceAutHom
     (hp : IsCofiberedInGroupoids (spaceDeformationProjection B hΛ hSpec X hX toK))
-    (s : Aε ⟶ Aε) (j : xε.val ⟶ xε.val)
+    (s : Aε ⟶ Aε) (j : xε.1 ⟶ xε.1)
     (hj : (spaceDeformationProjection B hΛ hSpec X hX toK).IsHomLift s j) (a : Aut xε) :
     spaceSelfArrowMap B hΛ hSpec X hX toK j ≫ spaceAutHom B hΛ hSpec X hX toK a =
       spaceAutHom B hΛ hSpec X hX toK (pushforwardAutomorphism hp s j hj a) ≫
         spaceSelfArrowMap B hΛ hSpec X hX toK j :=
   ObjectProperty.hom_ext _
-    (congrArg (fun m : xε.val ⟶ xε.val => m.left.map)
+    (congrArg (fun m : xε.1 ⟶ xε.1 => m.left.map)
       (hom_comp_eq_comp_pushforwardEndomorphism hp s j hj a))
 
 /-- **Pushing a fibre automorphism forward along a self-arrow over a rescaling multiplies its map
@@ -145,41 +142,41 @@ multiply the kernel of the residue map by `c'`.  Then the map `θ` of the pushfo
 automorphism `a` along `j` is the map of `a` followed by multiplication by `c'` on `𝒞_{G/X'}`. -/
 theorem spaceAutToHom_pushforwardAutomorphism
     (hp : IsCofiberedInGroupoids (spaceDeformationProjection B hΛ hSpec X hX toK))
-    (s : Aε ⟶ Aε) (j : xε.val ⟶ xε.val)
+    (s : Aε ⟶ Aε) (j : xε.1 ⟶ xε.1)
     (hj : (spaceDeformationProjection B hΛ hSpec X hX toK).IsHomLift s j) (hj0 : i ≫ j = i)
-    (c' : xε.val.left.base)
-    (hσ : ∀ x ∈ RingHom.ker xε.val.hom.base.hom.toRingHom, j.left.base.hom x = c' * x)
+    (c' : xε.1.left.base)
+    (hσ : ∀ x ∈ RingHom.ker xε.1.hom.base.hom.toRingHom, j.left.base.hom x = c' * x)
     (a : Aut xε) :
     spaceAutToHom B hΛ hSpec X hX toK hpair i (pushforwardAutomorphism hp s j hj a) =
       spaceAutToHom B hΛ hSpec X hX toK hpair i a ≫
-        familySpecialConormalSmul B hΛ hSpec xε.val.left xε.val.hom.base c' := by
+        familySpecialConormalSmul B hΛ hSpec xε.1.left xε.1.hom.base c' := by
   obtain ⟨hk, hann⟩ := (exists_epsilon_spacePoint B hΛ hSpec X hX toK hpair (xε := xε)).choose_spec
   have hG := isFirstOrderThickening_spacePointSpecial B hΛ hSpec X hX toK (xε := xε) hpair
   have hσε := hσ _ (hk ▸ Ideal.mem_span_singleton_self _)
   have hsqJ := subspaceInclusion_comp_of_fixes B hΛ hSpec X hX toK
     (spaceSelfArrowMap B hΛ hSpec X hX toK j) (spaceSpecialMap_comp B hΛ hSpec X hX toK j)
   have hcm := conormalMap_spaceSpecialSubspace_eq_map_familySpecialConormalSmul B hΛ hSpec
-    xε.val.left xε.val.hom.base _ hk hann hG
+    xε.1.left xε.1.hom.base _ hk hann hG
     (spaceSelfArrowMap_comp_spaceTotalToBase B hΛ hSpec X hX toK j) c' hσε hsqJ
     (subspaceInclusion_comp_id_special B hΛ hSpec X hX toK)
   have hJπ := spaceSelfArrowMap_comp_spaceRetraction B hΛ hSpec X hX toK i j hj0
   have hBJ := spaceSelfArrowMap_comp_spaceAutHom B hΛ hSpec X hX toK hp s j hj a
-  have hac : subspaceInclusion B (Spec (.of Λ)) hΛ (spaceTotalSpace B hΛ hSpec xε.val.left)
-        (spacePointSpecial B hΛ hSpec X hX toK xε.val) ≫ spaceSelfArrowMap B hΛ hSpec X hX toK j ≫
+  have hac : subspaceInclusion B (Spec (.of Λ)) hΛ (spaceTotalSpace B hΛ hSpec xε.1.left)
+        (spacePointSpecial B hΛ hSpec X hX toK xε.1) ≫ spaceSelfArrowMap B hΛ hSpec X hX toK j ≫
         spaceRetraction B hΛ hSpec X hX toK i =
       spaceRetractionSpecial B hΛ hSpec X hX toK i ≫
         subspaceInclusion B (Spec (.of Λ)) hΛ (spaceOf B hΛ X hX)
           (topSubspace B (Spec (.of Λ)) hΛ (spaceOf B hΛ X hX)) := by
     rw [hJπ]; exact spaceRetractionSpecial_spec B hΛ hSpec X hX toK i
   have hmove := comp_derivationMove_top_of_conormalMap_eq B (Spec (.of Λ)) hΛ
-    (X := spaceTotalSpace B hΛ hSpec xε.val.left) (W := spaceOf B hΛ X hX)
+    (X := spaceTotalSpace B hΛ hSpec xε.1.left) (W := spaceOf B hΛ X hX)
     (T := schemeSpace (spaceBaseOver B hΛ hSpec (residueFieldBase Λ k)))
-    (spaceSpecialSubspace B hΛ hSpec xε.val.left xε.val.hom.base) hG
+    (spaceSpecialSubspace B hΛ hSpec xε.1.left xε.1.hom.base) hG
     (spaceStructureMap B hΛ hSpec X hX toK)
     (spaceRetractionSpecial B hΛ hSpec X hX toK i) (spaceRetraction B hΛ hSpec X hX toK i)
     (spaceRetractionSpecial_spec B hΛ hSpec X hX toK i) (spaceSelfArrowMap B hΛ hSpec X hX toK j)
     hsqJ (subspaceInclusion_comp_id_special B hΛ hSpec X hX toK)
-    (familySpecialConormalSmul B hΛ hSpec xε.val.left xε.val.hom.base c') hcm
+    (familySpecialConormalSmul B hΛ hSpec xε.1.left xε.1.hom.base c') hcm
     (spaceAutToHom B hΛ hSpec X hX toK hpair i a) hac
   apply (spaceLiftsEquiv B hΛ hSpec X hX toK hpair i).injective
   apply TopLifts.ext
@@ -191,7 +188,7 @@ theorem spaceAutToHom_pushforwardAutomorphism
         rw [hJπ]
     _ = spaceSelfArrowMap B hΛ hSpec X hX toK j ≫
           (spaceLiftsEquiv B hΛ hSpec X hX toK hpair i
-            (spaceAutToHom B hΛ hSpec X hX toK hpair i a)).val := by
+            (spaceAutToHom B hΛ hSpec X hX toK hpair i a)).1 := by
         rw [spaceLiftsEquiv_spaceAutToHom B hΛ hSpec X hX toK hpair i a, ← Category.assoc, ← hBJ,
           Category.assoc]
     _ = _ := hmove
@@ -201,7 +198,7 @@ theorem spaceAutToHom_pushforwardAutomorphism
 
 /-- `modulePullbackHomAddEquivOfIso` sends a map `f` to its pullback `α^*f`. -/
 theorem modulePullbackHomAddEquivOfIso_apply' {Y Y' : AlgebraicSpaces B (Spec (.of Λ)) hΛ}
-    (α : Y' ≅ Y) (M N : Space.Modules.{u, u} B (Spec (.of Λ)) hΛ Y.obj Y.property) (f : M ⟶ N) :
+    (α : Y' ≅ Y) (M N : Space.Modules.{u, u} B (Spec (.of Λ)) hΛ Y.1 Y.2) (f : M ⟶ N) :
     modulePullbackHomAddEquivOfIso B hΛ α M N f =
       (modulePullback B (Spec (.of Λ)) hΛ α.hom).map f :=
   rfl
@@ -216,8 +213,8 @@ theorem homAddEquivOfIso_apply' {C : Type*} [Category C] [Preadditive C] {M M' N
 `θ ≫ μ` goes to the image of `θ` followed by `ν`, as soon as `μ ≫ tgt = tgt ≫ α^*ν`. -/
 theorem homAddEquivOfIso_trans_modulePullbackHomAddEquivOfIso_symm_comp
     {Y Y' : AlgebraicSpaces B (Spec (.of Λ)) hΛ} (α : Y' ≅ Y)
-    {M N : Space.Modules.{u, u} B (Spec (.of Λ)) hΛ Y.obj Y.property}
-    {M' C : Space.Modules.{u, u} B (Spec (.of Λ)) hΛ Y'.obj Y'.property}
+    {M N : Space.Modules.{u, u} B (Spec (.of Λ)) hΛ Y.1 Y.2}
+    {M' C : Space.Modules.{u, u} B (Spec (.of Λ)) hΛ Y'.1 Y'.2}
     (src : (modulePullback B (Spec (.of Λ)) hΛ α.hom).obj M ≅ M')
     (tgt : C ≅ (modulePullback B (Spec (.of Λ)) hΛ α.hom).obj N)
     (θ : M' ⟶ C) (μ : C ⟶ C) (ν : N ⟶ N)
@@ -255,21 +252,21 @@ theorem pullbackToGlobalFunctions_comp_spaceBaseOverMap
 
 /-- **The function `c'` on the special fibre is the function `c` pulled back from `Spec k`**, for
 `c'` of residue `c`. -/
-theorem familySpecialBaseFunction_eq_pullbackToGlobalFunctions (c' : xε.val.left.base) :
-    familySpecialBaseFunction B hΛ hSpec xε.val.left xε.val.hom.base c' =
+theorem familySpecialBaseFunction_eq_pullbackToGlobalFunctions (c' : xε.1.left.base) :
+    familySpecialBaseFunction B hΛ hSpec xε.1.left xε.1.hom.base c' =
       pullbackToGlobalFunctions B (Spec (.of Λ)) hΛ
         (spacePointSpecialSpace B hΛ hSpec X hX toK (xε := xε))
         (spaceBaseOver B hΛ hSpec (residueFieldBase Λ k))
         ((spaceSpecialIso B hΛ hSpec X hX toK i).hom ≫ spaceStructureMap B hΛ hSpec X hX toK)
-        ((Scheme.ΓSpecIso (CommRingCat.of k)).inv.hom (xε.val.hom.base.hom c')) := by
-  have hq : subspaceInclusion B (Spec (.of Λ)) hΛ (spaceTotalSpace B hΛ hSpec xε.val.left)
-        (spaceSpecialSubspace B hΛ hSpec xε.val.left xε.val.hom.base) ≫
-        spaceTotalToBase B hΛ hSpec xε.val.left =
+        ((Scheme.ΓSpecIso (CommRingCat.of k)).inv.hom (xε.1.hom.base.hom c')) := by
+  have hq : subspaceInclusion B (Spec (.of Λ)) hΛ (spaceTotalSpace B hΛ hSpec xε.1.left)
+        (spaceSpecialSubspace B hΛ hSpec xε.1.left xε.1.hom.base) ≫
+        spaceTotalToBase B hΛ hSpec xε.1.left =
       ((spaceSpecialIso B hΛ hSpec X hX toK i).hom ≫ spaceStructureMap B hΛ hSpec X hX toK) ≫
-        schemeSpaceMap (spaceBaseOverMap B hΛ hSpec xε.val.hom.base) := by
+        schemeSpaceMap (spaceBaseOverMap B hΛ hSpec xε.1.hom.base) := by
     apply ObjectProperty.hom_ext
-    refine (spacePointSpecial_ι_comp_toBase B hΛ hSpec X hX toK xε.val).trans ?_
-    refine congrArg (· ≫ yoneda.map (spaceBaseOverMap B hΛ hSpec xε.val.hom.base)) ?_
+    refine (spacePointSpecial_ι_comp_toBase B hΛ hSpec X hX toK xε.1).trans ?_
+    refine congrArg (· ≫ yoneda.map (spaceBaseOverMap B hΛ hSpec xε.1.hom.base)) ?_
     exact (spacePointSpecial_ι_comp_retraction_comp_toK B hΛ hSpec X hX toK i).symm.trans
       (Category.assoc _ _ _).symm
   unfold familySpecialBaseFunction
@@ -300,11 +297,11 @@ def spaceLiftSrcIso :
 /-- The target identification of `Deformation.Examples.spaceLiftHomAddEquiv`:
 `𝒞_{G/X'} ≅ π|_G^*𝒪_X`. -/
 def spaceLiftTgtIso :
-    conormalModule B (Spec (.of Λ)) hΛ (spaceTotalSpace B hΛ hSpec xε.val.left)
-        (spacePointSpecial B hΛ hSpec X hX toK xε.val) ≅
+    conormalModule B (Spec (.of Λ)) hΛ (spaceTotalSpace B hΛ hSpec xε.1.left)
+        (spacePointSpecial B hΛ hSpec X hX toK xε.1) ≅
       (modulePullback B (Spec (.of Λ)) hΛ (spaceSpecialIso B hΛ hSpec X hX toK i).hom).obj
         (spaceStructureModule B hΛ (spaceOf B hΛ X hX)) :=
-  spaceSpecialConormalIsoUnit B hΛ hSpec xε.val.left xε.val.hom.base
+  spaceSpecialConormalIsoUnit B hΛ hSpec xε.1.left xε.1.hom.base
       (exists_epsilon_spacePoint B hΛ hSpec X hX toK hpair (xε := xε)).choose
       (exists_epsilon_spacePoint B hΛ hSpec X hX toK hpair (xε := xε)).choose_spec.1
       (exists_epsilon_spacePoint B hΛ hSpec X hX toK hpair (xε := xε)).choose_spec.2
@@ -322,49 +319,47 @@ theorem spaceLiftHomAddEquiv_eq :
 omit [Field k] [Algebra Λ k] in
 /-- The sections of the structure sheaf of `X` commute, in the unbundled form
 `Stacks.Cohomology.SiteModules.globalSmul` takes. -/
-theorem spaceOfStructureRingSheaf_isMulCommutative
-    (U : (SmallEtale B (Spec (.of Λ)) hΛ (spaceOf B hΛ X hX).obj)ᵒᵖ) :
+instance spaceOfStructureRingSheaf_isMulCommutative
+    (U : (SmallEtale B (Spec (.of Λ)) hΛ (spaceOf B hΛ X hX).1)ᵒᵖ) :
     IsMulCommutative ((structureRingSheaf B (Spec (.of Λ)) hΛ (spaceOf B hΛ X hX)).obj.obj U) :=
   structureRingSheaf_isMulCommutative B (Spec (.of Λ)) hΛ (spaceOf B hΛ X hX) U
-
-attribute [local instance] Deformation.Examples.spaceOfStructureRingSheaf_isMulCommutative
 
 /-- **On the side of `Hom(Ω_{X/k}, 𝒪_X)`, multiplication by `c'` on `𝒞_{G/X'}` is multiplication by
 the residue of `c'`**, read through the identification
 `Deformation.Examples.spaceLiftHomAddEquiv`. -/
 theorem spaceLiftHomAddEquiv_comp_familySpecialConormalSmul
-    (θ : SpaceLiftHom B hΛ hSpec X hX toK i) (c' : xε.val.left.base) :
+    (θ : SpaceLiftHom B hΛ hSpec X hX toK i) (c' : xε.1.left.base) :
     spaceLiftHomAddEquiv B hΛ hSpec X hX toK hpair i
-        (θ ≫ familySpecialConormalSmul B hΛ hSpec xε.val.left xε.val.hom.base c') =
+        (θ ≫ familySpecialConormalSmul B hΛ hSpec xε.1.left xε.1.hom.base c') =
       spaceLiftHomAddEquiv B hΛ hSpec X hX toK hpair i θ ≫
         globalSmul (structureRingSheaf B (Spec (.of Λ)) hΛ (spaceOf B hΛ X hX))
-          (spaceResidueFieldRingHom B hΛ hSpec X hX toK (xε.val.hom.base.hom c'))
+          (spaceResidueFieldRingHom B hΛ hSpec X hX toK (xε.1.hom.base.hom c'))
           (spaceStructureModule B hΛ (spaceOf B hΛ X hX)) := by
   have hS1 := modulePullback_map_globalSmul_of_chartDiagramPullback B (Spec (.of Λ)) hΛ
     (spaceSpecialIso B hΛ hSpec X hX toK i).hom
-    (spaceResidueFieldRingHom B hΛ hSpec X hX toK (xε.val.hom.base.hom c'))
-    (familySpecialBaseFunction B hΛ hSpec xε.val.left xε.val.hom.base c')
+    (spaceResidueFieldRingHom B hΛ hSpec X hX toK (xε.1.hom.base.hom c'))
+    (familySpecialBaseFunction B hΛ hSpec xε.1.left xε.1.hom.base c')
     (fun d => by
       rw [familySpecialBaseFunction_eq_pullbackToGlobalFunctions B hΛ hSpec X hX toK i]
       exact chartDiagramPullback_pullbackToGlobalFunctions B (Spec (.of Λ)) hΛ
         (spaceSpecialIso B hΛ hSpec X hX toK i).hom
         (spaceBaseOver B hΛ hSpec (residueFieldBase Λ k)) (spaceStructureMap B hΛ hSpec X hX toK)
-        ((Scheme.ΓSpecIso (CommRingCat.of k)).inv.hom (xε.val.hom.base.hom c')) d)
+        ((Scheme.ΓSpecIso (CommRingCat.of k)).inv.hom (xε.1.hom.base.hom c')) d)
     (spaceStructureModule B hΛ (spaceOf B hΛ X hX))
-  have hμν : ∀ φ : conormalModule B (Spec (.of Λ)) hΛ (spaceTotalSpace B hΛ hSpec xε.val.left)
-        (spacePointSpecial B hΛ hSpec X hX toK xε.val) ⟶
+  have hμν : ∀ φ : conormalModule B (Spec (.of Λ)) hΛ (spaceTotalSpace B hΛ hSpec xε.1.left)
+        (spacePointSpecial B hΛ hSpec X hX toK xε.1) ⟶
       (modulePullback B (Spec (.of Λ)) hΛ (spaceSpecialIso B hΛ hSpec X hX toK i).hom).obj
         (spaceStructureModule B hΛ (spaceOf B hΛ X hX)),
-      familySpecialConormalSmul B hΛ hSpec xε.val.left xε.val.hom.base c' ≫ φ =
+      familySpecialConormalSmul B hΛ hSpec xε.1.left xε.1.hom.base c' ≫ φ =
         φ ≫ (modulePullback B (Spec (.of Λ)) hΛ (spaceSpecialIso B hΛ hSpec X hX toK i).hom).map
           (globalSmul (structureRingSheaf B (Spec (.of Λ)) hΛ (spaceOf B hΛ X hX))
-          (spaceResidueFieldRingHom B hΛ hSpec X hX toK (xε.val.hom.base.hom c'))
+          (spaceResidueFieldRingHom B hΛ hSpec X hX toK (xε.1.hom.base.hom c'))
             (spaceStructureModule B hΛ (spaceOf B hΛ X hX))) := fun φ => by
     rw [hS1]; exact (comp_globalSmul _ _ φ).symm
   rw [spaceLiftHomAddEquiv_eq]
   exact homAddEquivOfIso_trans_modulePullbackHomAddEquivOfIso_symm_comp B hΛ
     (spaceSpecialIso B hΛ hSpec X hX toK i) _ (spaceLiftTgtIso B hΛ hSpec X hX toK hpair i) θ
-    (familySpecialConormalSmul B hΛ hSpec xε.val.left xε.val.hom.base c') _ (hμν _)
+    (familySpecialConormalSmul B hΛ hSpec xε.1.left xε.1.hom.base c') _ (hμν _)
 
 omit [Algebra Λ k] in
 /-- An element of the maximal ideal of a ring with a dual-number coordinate is a multiple of `ε`

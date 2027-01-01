@@ -236,7 +236,7 @@ private lemma originRingMap_surjective (S : CoordinateAxesQuotientSetup.{u}) :
 private lemma origin_asIdeal (S : CoordinateAxesQuotientSetup.{u}) :
     (origin S).asIdeal = RingHom.ker (originRingMap S) := by
   ext a
-  change (originRingMap S) a ∈ (⊥ : Ideal S.k) ↔ (originRingMap S) a = 0
+  show (originRingMap S) a ∈ (⊥ : Ideal S.k) ↔ (originRingMap S) a = 0
   simp
 
 /-- A point of `U` containing both coordinates is the origin. -/
@@ -257,11 +257,11 @@ private lemma origin_eq_of_mem (S : CoordinateAxesQuotientSetup.{u})
       cases i
       · simp only [RingHom.comp_apply, originPolynomialMap,
           MvPolynomial.eval₂Hom_X', Pi.zero_apply, map_zero]
-        change (Ideal.Quotient.mk p.asIdeal) (xClass S.k) = 0
+        show (Ideal.Quotient.mk p.asIdeal) (xClass S.k) = 0
         exact (Ideal.Quotient.eq_zero_iff_mem).mpr hx
       · simp only [RingHom.comp_apply, originPolynomialMap,
           MvPolynomial.eval₂Hom_X', Pi.zero_apply, map_zero]
-        change (Ideal.Quotient.mk p.asIdeal) (yClass S.k) = 0
+        show (Ideal.Quotient.mk p.asIdeal) (yClass S.k) = 0
         exact (Ideal.Quotient.eq_zero_iff_mem).mpr hy
   have hle : RingHom.ker (originRingMap S) ≤ p.asIdeal := by
     intro a ha
@@ -273,7 +273,7 @@ private lemma origin_eq_of_mem (S : CoordinateAxesQuotientSetup.{u})
     simpa [hb] using this
   have hm : (RingHom.ker (originRingMap S)).IsMaximal :=
     RingHom.ker_isMaximal_of_surjective _ (originRingMap_surjective S)
-  exact PrimeSpectrum.ext ((hm.eq_of_le p.isPrime.ne_top hle).symm.trans (origin_asIdeal S).symm)
+  exact PrimeSpectrum.ext ((hm.eq_of_le p.2.ne_top hle).symm.trans (origin_asIdeal S).symm)
 
 /-- The open `D(x) ∪ D(y)` is exactly the complement of the origin in `U`. -/
 theorem coe_puncturedCoordinateAxes (S : CoordinateAxesQuotientSetup.{u}) :
@@ -283,10 +283,10 @@ theorem coe_puncturedCoordinateAxes (S : CoordinateAxesQuotientSetup.{u}) :
   have hyopen : (coordinateAxes S).basicOpen (ySection S) =
       PrimeSpectrum.basicOpen (yClass S.k) := basicOpen_eq_of_affine _
   ext p
-  change p ∈ ((coordinateAxes S).basicOpen (xSection S) ⊔
+  show p ∈ ((coordinateAxes S).basicOpen (xSection S) ⊔
     (coordinateAxes S).basicOpen (ySection S)) ↔ p ≠ origin S
   rw [TopologicalSpace.Opens.mem_sup, hxopen, hyopen]
-  change (xClass S.k ∉ p.asIdeal ∨ yClass S.k ∉ p.asIdeal) ↔ _
+  show (xClass S.k ∉ p.asIdeal ∨ yClass S.k ∉ p.asIdeal) ↔ _
   constructor
   · rintro (hx | hy) rfl
     · exact hx (by simp [origin_asIdeal, originRingMap, originPolynomialMap, xClass])
@@ -358,10 +358,10 @@ private lemma coordinateSwap_eq_origin_of_fixed (S : CoordinateAxesQuotientSetup
   have hxy : xClass S.k ∈ p.asIdeal ↔ yClass S.k ∈ p.asIdeal := by
     rw [← hswapX, ← Ideal.mem_comap (f := (swapRingEquiv S).toRingEquiv), hp']
   have hmul : xClass S.k * yClass S.k = 0 := by
-    change Ideal.Quotient.mk (nodalRelationIdeal S.k)
+    show Ideal.Quotient.mk (nodalRelationIdeal S.k)
       (xVariable S.k * yVariable S.k) = 0
     exact (Ideal.Quotient.eq_zero_iff_mem).mpr (Ideal.subset_span (by simp))
-  obtain hx | hy := Ideal.IsPrime.mem_or_mem_of_mul_eq_zero p.isPrime hmul
+  obtain hx | hy := Ideal.IsPrime.mem_or_mem_of_mul_eq_zero p.2 hmul
   · have hy : yClass S.k ∈ p.asIdeal := hxy.mp hx
     exact origin_eq_of_mem S p hx hy
   · have hx : xClass S.k ∈ p.asIdeal := hxy.mpr hy
@@ -424,7 +424,7 @@ private lemma false_of_coordinateSwap_fixed_punctured (S : CoordinateAxesQuotien
   have hm : ((puncturedCoordinateAxes S).ι b : coordinateAxes S) ∈
       ({origin S}ᶜ : Set (coordinateAxes S)) := by
     rw [← coe_puncturedCoordinateAxes S]
-    exact b.property
+    exact b.2
   exact hm (coordinateSwap_eq_origin_of_fixed S _ hfix)
 
 /-- The relation is injective on points. -/

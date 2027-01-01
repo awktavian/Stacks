@@ -45,8 +45,6 @@ component of `(a^*M)_n` is `M|_{U_{n,i}}`.
 * [Stacks Project, Tag 0D8B](https://stacks.math.columbia.edu/tag/0D8B)
 -/
 
-attribute [local instance] CategoryTheory.SimplicialSemiRepresentable.summandFunctor_isContinuous
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
@@ -81,7 +79,7 @@ end Stacks.Sheaves.ToposPullback
 
 namespace AlgebraicGeometry.RingedToposHom
 
-variable {X Y : RingedSite.{u, u, u}}
+variable {X Y : RingedTopos.{u, u, u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -259,19 +257,16 @@ def hypercoveringSummandRestriction (n : SimplexCategory)
     summandRestriction (pretopologyRingedSite J OC) H.toSimplicialObject n i
 
 /-- The inclusion of the summand `C/U_{n,i}` into the degree-`n` component is continuous. -/
-theorem summandFunctor_isContinuous_hypercovering (n : SimplexCategory)
+instance summandFunctor_isContinuous_hypercovering (n : SimplexCategory)
     (i : (H.toSimplicialObject.obj (op n)).I) :
     (summandFunctor (pretopologyRingedSite J OC) H.toSimplicialObject n i).IsContinuous
       (J.toGrothendieck.over ((H.toSimplicialObject.obj (op n)).obj i))
       ((hypercoveringSituation J H).componentTopology n) :=
   summandFunctor_isContinuous (pretopologyRingedSite J OC) H.toSimplicialObject n i
 
-attribute [local instance]
-  Stacks.CategoryTheory.Hypercovering.summandFunctor_isContinuous_hypercovering
-
 /-- The composite of the inclusion of the summand `C/U_{n,i}`, the component inclusion and
 `j_total` is continuous. -/
-theorem summandComposite_isContinuous (n : SimplexCategory)
+instance summandComposite_isContinuous (n : SimplexCategory)
     (i : (H.toSimplicialObject.obj (op n)).I) :
     (summandFunctor (pretopologyRingedSite J OC) H.toSimplicialObject n i ⋙
         componentFunctor (hypercoveringSituation J H) n ⋙ jTotal J H).IsContinuous
@@ -283,8 +278,6 @@ theorem summandComposite_isContinuous (n : SimplexCategory)
     (totalForget_isContinuous J.toGrothendieck H.toSimplicialObject)
   @Functor.isContinuous_comp _ _ _ _ _ _ _ _ _ ((hypercoveringSituation J H).componentTopology n) _
     (summandFunctor_isContinuous (pretopologyRingedSite J OC) H.toSimplicialObject n i) this
-
-attribute [local instance] Stacks.CategoryTheory.Hypercovering.summandComposite_isContinuous
 
 /-- The summand ring map, transported along `summandForgetIso`, is the identity of
 `O_C|_{U_{n,i}}`. -/
@@ -300,7 +293,7 @@ theorem hypercoveringSummandRingMap_comp (n : SimplexCategory)
       𝟙 ((Stacks.SheafOfModules.Tensor.ringSheaf OC).over
         ((H.toSimplicialObject.obj (op n)).obj i)) :=
   Sheaf.hom_ext (NatTrans.ext (funext fun W ↦ RingCat.hom_ext (RingHom.ext fun x ↦ by
-    change (Stacks.SheafOfModules.Tensor.ringSheaf OC).obj.map (𝟙 W.unop.left).op x = x
+    show (Stacks.SheafOfModules.Tensor.ringSheaf OC).obj.map (𝟙 W.unop.left).op x = x
     rw [op_id, CategoryTheory.Functor.map_id]
     rfl)))
 

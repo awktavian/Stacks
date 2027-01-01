@@ -83,7 +83,7 @@ private lemma disjoint_closure_image_support {X : Scheme.{u}} (U V : X.Opens)
   have hsub : V.ι.base '' (I.support : Set V) ⊆ (U : Set X)ᶜ := by
     rintro y ⟨z, hz, rfl⟩
     exact fun hyU ↦ (Set.disjoint_left.mp h) (show z ∈ (V.ι ⁻¹ᵁ U : Set V) from hyU) hz
-  exact closure_minimal hsub U.is_open'.isClosed_compl hxcl hxU
+  exact closure_minimal hsub U.2.isClosed_compl hxcl hxU
 
 /-- The ideal of a quasi-coherent ideal sheaf at two affine opens with equal underlying open is
 carried to the other by restriction along the equality. -/
@@ -102,14 +102,14 @@ private lemma comap_map_of_isOpenImmersion {X Y : Scheme.{u}} (f : X ⟶ Y)
   refine Scheme.IdealSheafData.ext (funext fun U ↦ ?_)
   rw [Scheme.IdealSheafData.ideal_comap_of_isOpenImmersion]
   have hpre : IsAffineOpen (f ⁻¹ᵁ (f ''ᵁ (U : X.Opens))) := by
-    rw [f.preimage_image_eq]; exact U.property
+    rw [f.preimage_image_eq]; exact U.2
   have hcomp : (CommRingCat.Hom.hom (f.app (f ''ᵁ (U : X.Opens)))).comp
         (CommRingCat.Hom.hom (f.appIso U).inv) =
       (X.presheaf.map (eqToHom (f.preimage_image_eq U)).op).hom := by
     rw [← CommRingCat.hom_comp]
     exact congrArg CommRingCat.Hom.hom (Scheme.Hom.appIso_inv_app f U)
   rw [Scheme.IdealSheafData.ideal_map I f
-    ⟨f ''ᵁ (U : X.Opens), U.property.image_of_isOpenImmersion f⟩ hpre, Ideal.comap_comap, hcomp,
+    ⟨f ''ᵁ (U : X.Opens), U.2.image_of_isOpenImmersion f⟩ hpre, Ideal.comap_comap, hcomp,
     ideal_comap_presheaf_map_eqToHom I ⟨_, hpre⟩ U (f.preimage_image_eq U)]
 
 /-- **The centre is still closed in `U ∪ V`.** The closed subscheme cut out by `I` on `V` has
@@ -130,29 +130,29 @@ private lemma isClosed_range_subschemeι_homOfLE {X : Scheme.{u}} (U V : X.Opens
     rw [hrange]
     rintro y ⟨z, hz, rfl⟩
     refine fun hy ↦ (Set.disjoint_left.mp h) (show z ∈ (V.ι ⁻¹ᵁ U : Set V) from ?_) hz
-    change (V.ι z : X) ∈ U
+    show (V.ι z : X) ∈ U
     rw [show (V.ι : V.toScheme ⟶ X) = vW ≫ W.ι by simp [hvW, Scheme.homOfLE_ι],
       Scheme.Hom.comp_apply]
     exact hy
-  have hxU : x.val ∉ U := by
+  have hxU : x.1 ∉ U := by
     intro hxU
-    refine closure_minimal (hrange ▸ hout) (W.ι ⁻¹ᵁ U).is_open'.isClosed_compl hx
+    refine closure_minimal (hrange ▸ hout) (W.ι ⁻¹ᵁ U).2.isClosed_compl hx
       (show (W.ι x : X) ∈ U from hxU)
-  have hxV : x.val ∈ V := by
-    rcases (show x.val ∈ (U : Set X) ∪ (V : Set X) from x.property) with hxU' | hxV
+  have hxV : x.1 ∈ V := by
+    rcases (show x.1 ∈ (U : Set X) ∪ (V : Set X) from x.2) with hxU' | hxV
     · exact absurd hxU' hxU
     · exact hxV
-  have hvx : vW ⟨x.val, hxV⟩ = x := Subtype.ext (by simp [hvW, Scheme.homOfLE_apply])
+  have hvx : vW ⟨x.1, hxV⟩ = x := Subtype.ext (by simp [hvW, Scheme.homOfLE_apply])
   have hpre : vW.base ⁻¹' (vW.base '' (I.support : Set V)) = (I.support : Set V) :=
     Set.preimage_image_eq _ vW.isOpenEmbedding.injective
-  have hycl : (⟨x.val, hxV⟩ : V.toScheme) ∈ (I.support : Set V) := by
-    have hmem : (⟨x.val, hxV⟩ : V.toScheme) ∈
+  have hycl : (⟨x.1, hxV⟩ : V.toScheme) ∈ (I.support : Set V) := by
+    have hmem : (⟨x.1, hxV⟩ : V.toScheme) ∈
         vW.base ⁻¹' closure (vW.base '' (I.support : Set V)) :=
       Set.mem_preimage.mpr (by rw [hvx]; exact hx)
     rw [vW.isOpenEmbedding.isOpenMap.preimage_closure_eq_closure_preimage vW.continuous, hpre,
       I.support.isClosed.closure_eq] at hmem
     exact hmem
-  exact ⟨⟨x.val, hxV⟩, hycl, hvx⟩
+  exact ⟨⟨x.1, hxV⟩, hycl, hvx⟩
 
 /-- **Two closed immersions with the same ideal sheaf over an open have the same ideal there.**
 Let `W ⊆ X` be open, `i : Z ⟶ X` and `k : Z' ⟶ W` be quasi-compact, and suppose the sections of
@@ -186,14 +186,14 @@ private lemma ker_comap_eq_of_idealSheaf_sections {X : Scheme.{u}} (W : X.Opens)
   rw [Scheme.IdealSheafData.ideal_comap_of_isOpenImmersion]
   refine Ideal.ext fun r ↦ ?_
   rw [Ideal.mem_comap,
-    ← exists_idealSheaf_section_iff_mem_ker_ideal i (W.ι ''ᵁ Q.val)
-      (Q.property.image_of_isOpenImmersion W.ι),
-    ← exists_idealSheaf_section_iff_mem_ker_ideal k Q.val Q.property]
-  have hcancel : (W.ι.appIso Q.val).hom ((W.ι.appIso Q.val).inv.hom r) = r := by
+    ← exists_idealSheaf_section_iff_mem_ker_ideal i (W.ι ''ᵁ Q.1)
+      (Q.2.image_of_isOpenImmersion W.ι),
+    ← exists_idealSheaf_section_iff_mem_ker_ideal k Q.1 Q.2]
+  have hcancel : (W.ι.appIso Q.1).hom ((W.ι.appIso Q.1).inv.hom r) = r := by
     rw [← CommRingCat.comp_apply, Iso.inv_hom_id, CommRingCat.id_apply]
-  refine ⟨fun ⟨x, hx⟩ ↦ ⟨φ Q.val x, ?_⟩, fun ⟨y, hy⟩ ↦ ⟨ψ Q.val y, ?_⟩⟩
+  refine ⟨fun ⟨x, hx⟩ ↦ ⟨φ Q.1 x, ?_⟩, fun ⟨y, hy⟩ ↦ ⟨ψ Q.1 y, ?_⟩⟩
   · rw [hφ, hx, hcancel]
-  · refine (ConcreteCategory.bijective_of_isIso (W.ι.appIso Q.val).hom).1 ?_
+  · refine (ConcreteCategory.bijective_of_isIso (W.ι.appIso Q.1).hom).1 ?_
     rw [hψ, hy, hcancel]
 
 /-- **[Stacks, Tag 01PF] for a submodule given by a monomorphism.** On a quasi-compact and

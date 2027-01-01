@@ -20,8 +20,7 @@ functions on the chart.
 
 Two identifications are involved and both are supplied.  First, the inverse image of the
 structure sheaf is the structure sheaf: `f^*𝒪_Y ≅ 𝒪_X` for a morphism of algebraic spaces, which
-is `AlgebraicGeometry.Space.modulePullbackUnitIso`, already in the library.  Second, the sections of
-the
+is `AlgebraicGeometry.Space.modulePullbackUnitIso`, already in the library.  Second, the sections of the
 module underlying the structure sheaf over an étale chart are the global functions on the chart's
 scheme — the structure sheaf of the small étale site being, by definition, global regular
 functions on the charts, this one holds by definition.
@@ -141,17 +140,17 @@ structure ring sheaf, with no transport: the sections of that module over a char
 functions on the chart's scheme by definition, and so is restriction along a morphism of charts.
 See the implementation notes. -/
 noncomputable def structureSectionsEquivEqualizer (X : AlgebraicSpaces B S hS)
-    {U R : SmallEtale B S hS X.obj} (hU : IsSurjective B S hS U.obj.hom) {t s : R ⟶ U}
+    {U R : SmallEtale B S hS X.1} (hU : IsSurjective B S hS U.1.hom) {t s : R ⟶ U}
     (hR : IsPullback ((comparisonFunctor B S hS X).map t) ((comparisonFunctor B S hS X).map s)
       ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U))
       ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U))) :
     (SheafOfModules.unit (structureRingSheaf B S hS X)).sections ≃
-      {a : (Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj U), ⊤)
+      {a : (Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj U), ⊤)
               : Type u) //
         ((BigFppfOver.toScheme B S hS).map
-            ((SmallEtale.toOver B S hS X.obj).map t)).appTop.hom a
+            ((SmallEtale.toOver B S hS X.1).map t)).appTop.hom a
           = ((BigFppfOver.toScheme B S hS).map
-            ((SmallEtale.toOver B S hS X.obj).map s)).appTop.hom a} :=
+            ((SmallEtale.toOver B S hS X.1).map s)).appTop.hom a} :=
   moduleSectionsEquivEqualizer B S hS _ hU hR
 
 /-- **The bijection of Stacks 03M8 for the structure sheaf is evaluation at the chart.**  A
@@ -162,12 +161,12 @@ chart `U`.
 This is `AlgebraicGeometry.Space.moduleSectionsEquivEqualizer_apply_val` read at the unit
 module. -/
 theorem structureSectionsEquivEqualizer_apply_val (X : AlgebraicSpaces B S hS)
-    {U R : SmallEtale B S hS X.obj} (hU : IsSurjective B S hS U.obj.hom) {t s : R ⟶ U}
+    {U R : SmallEtale B S hS X.1} (hU : IsSurjective B S hS U.1.hom) {t s : R ⟶ U}
     (hR : IsPullback ((comparisonFunctor B S hS X).map t) ((comparisonFunctor B S hS X).map s)
       ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U))
       ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U)))
     (σ : (SheafOfModules.unit (structureRingSheaf B S hS X)).sections) :
-    (structureSectionsEquivEqualizer B S hS X hU hR σ).val = σ.val (op U) :=
+    (structureSectionsEquivEqualizer B S hS X hU hR σ).1 = σ.val (op U) :=
   moduleSectionsEquivEqualizer_apply_val B S hS _ hU hR σ
 
 namespace LimitSituation
@@ -185,19 +184,18 @@ chosen stage, read as the free module of rank one over itself, the inverse image
 This is `AlgebraicGeometry.Space.modulePullbackUnitIso` at the transition morphism
 `f_{0i} : Xᵢ ⟶ X₀`, read in the opposite direction. -/
 noncomputable def stageModuleUnitIso (i : A.Stages) :
-    SheafOfModules.unit (structureRingSheaf B S hS (A.stage i.val)) ≅
+    SheafOfModules.unit (structureRingSheaf B S hS (A.stage i.1)) ≅
       A.stageModule (SheafOfModules.unit (structureRingSheaf B S hS (A.stage A.base))) i :=
-  (modulePullbackUnitIso B S hS (A.transition i.property)).symm
+  (modulePullbackUnitIso B S hS (A.transition i.2)).symm
 
 /-- **The group `Γ(Xᵢ, ℱᵢ)` of Stacks 07SI at structure-sheaf coefficients is the ring of global
 regular functions on the stage.**  This is the identification of modules
 `AlgebraicGeometry.Space.LimitSituation.stageModuleUnitIso` read on sections. -/
 noncomputable def stageSectionsEquivUnit (i : A.Stages) :
     A.stageSections (SheafOfModules.unit (structureRingSheaf B S hS (A.stage A.base))) i ≃
-      (SheafOfModules.unit (structureRingSheaf B S hS (A.stage i.val))).sections :=
+      (SheafOfModules.unit (structureRingSheaf B S hS (A.stage i.1))).sections :=
   ((SheafOfModules.sectionsFunctor
-    (structureRingSheaf B S hS (A.stage i.val))).mapIso
-        (stageModuleUnitIso B S hS A i)).toEquiv.symm
+    (structureRingSheaf B S hS (A.stage i.1))).mapIso (stageModuleUnitIso B S hS A i)).toEquiv.symm
 
 /-- **The identification of `Γ(Xᵢ, ℱᵢ)` with `Γ(Xᵢ, 𝒪_{Xᵢ})` is componentwise.**  At each étale
 chart of the stage it applies the component there of the inverse of
@@ -205,7 +203,7 @@ chart of the stage it applies the component there of the inverse of
 theorem stageSectionsEquivUnit_val (i : A.Stages)
     (σ : A.stageSections
       (SheafOfModules.unit (structureRingSheaf B S hS (A.stage A.base))) i)
-    (V : (SmallEtale B S hS (A.stage i.val).obj)ᵒᵖ) :
+    (V : (SmallEtale B S hS (A.stage i.1).obj)ᵒᵖ) :
     (stageSectionsEquivUnit B S hS A i σ).val V
       = (stageModuleUnitIso B S hS A i).inv.val.app V (σ.val V) :=
   rfl
@@ -232,23 +230,23 @@ the stage given directly rather than produced from the chart system of a chart o
 stage, and with no naturality in the stage; see the "Not proved here" section of this file's
 module documentation. -/
 noncomputable def stageSectionsEquivEqualizer (i : A.Stages)
-    {U R : SmallEtale B S hS (A.stage i.val).obj}
-    (hU : IsSurjective B S hS U.obj.hom) {t s : R ⟶ U}
-    (hR : IsPullback ((comparisonFunctor B S hS (A.stage i.val)).map t)
-      ((comparisonFunctor B S hS (A.stage i.val)).map s)
-      ((SpacesEtale.isTerminal_idObj B S hS (A.stage i.val)).from
-        ((comparisonFunctor B S hS (A.stage i.val)).obj U))
-      ((SpacesEtale.isTerminal_idObj B S hS (A.stage i.val)).from
-        ((comparisonFunctor B S hS (A.stage i.val)).obj U))) :
+    {U R : SmallEtale B S hS (A.stage i.1).obj}
+    (hU : IsSurjective B S hS U.1.hom) {t s : R ⟶ U}
+    (hR : IsPullback ((comparisonFunctor B S hS (A.stage i.1)).map t)
+      ((comparisonFunctor B S hS (A.stage i.1)).map s)
+      ((SpacesEtale.isTerminal_idObj B S hS (A.stage i.1)).from
+        ((comparisonFunctor B S hS (A.stage i.1)).obj U))
+      ((SpacesEtale.isTerminal_idObj B S hS (A.stage i.1)).from
+        ((comparisonFunctor B S hS (A.stage i.1)).obj U))) :
     A.stageSections (SheafOfModules.unit (structureRingSheaf B S hS (A.stage A.base))) i ≃
       {a : (Γ((BigFppfOver.toScheme B S hS).obj
-                ((SmallEtale.toOver B S hS (A.stage i.val).obj).obj U), ⊤) : Type u) //
+                ((SmallEtale.toOver B S hS (A.stage i.1).obj).obj U), ⊤) : Type u) //
         ((BigFppfOver.toScheme B S hS).map
-            ((SmallEtale.toOver B S hS (A.stage i.val).obj).map t)).appTop.hom a
+            ((SmallEtale.toOver B S hS (A.stage i.1).obj).map t)).appTop.hom a
           = ((BigFppfOver.toScheme B S hS).map
-            ((SmallEtale.toOver B S hS (A.stage i.val).obj).map s)).appTop.hom a} :=
+            ((SmallEtale.toOver B S hS (A.stage i.1).obj).map s)).appTop.hom a} :=
   (stageSectionsEquivUnit B S hS A i).trans
-    (structureSectionsEquivEqualizer B S hS (A.stage i.val) hU hR)
+    (structureSectionsEquivEqualizer B S hS (A.stage i.1) hU hR)
 
 /-- **The value of the stagewise equalizer presentation.**  A section of `Γ(Xᵢ, ℱᵢ)` is carried
 to its own member at the chart `Uᵢ`, read through the component at `Uᵢ` of the identification of
@@ -260,19 +258,19 @@ is natural in the stage for a formal reason, being evaluation of a compatible fa
 is left is the compatibility of the components of
 `AlgebraicGeometry.Space.LimitSituation.stageModuleUnitIso` with the transition maps. -/
 theorem stageSectionsEquivEqualizer_apply_val (i : A.Stages)
-    {U R : SmallEtale B S hS (A.stage i.val).obj}
-    (hU : IsSurjective B S hS U.obj.hom) {t s : R ⟶ U}
-    (hR : IsPullback ((comparisonFunctor B S hS (A.stage i.val)).map t)
-      ((comparisonFunctor B S hS (A.stage i.val)).map s)
-      ((SpacesEtale.isTerminal_idObj B S hS (A.stage i.val)).from
-        ((comparisonFunctor B S hS (A.stage i.val)).obj U))
-      ((SpacesEtale.isTerminal_idObj B S hS (A.stage i.val)).from
-        ((comparisonFunctor B S hS (A.stage i.val)).obj U)))
+    {U R : SmallEtale B S hS (A.stage i.1).obj}
+    (hU : IsSurjective B S hS U.1.hom) {t s : R ⟶ U}
+    (hR : IsPullback ((comparisonFunctor B S hS (A.stage i.1)).map t)
+      ((comparisonFunctor B S hS (A.stage i.1)).map s)
+      ((SpacesEtale.isTerminal_idObj B S hS (A.stage i.1)).from
+        ((comparisonFunctor B S hS (A.stage i.1)).obj U))
+      ((SpacesEtale.isTerminal_idObj B S hS (A.stage i.1)).from
+        ((comparisonFunctor B S hS (A.stage i.1)).obj U)))
     (σ : A.stageSections
       (SheafOfModules.unit (structureRingSheaf B S hS (A.stage A.base))) i) :
-    (stageSectionsEquivEqualizer B S hS A i hU hR σ).val
+    (stageSectionsEquivEqualizer B S hS A i hU hR σ).1
       = (stageModuleUnitIso B S hS A i).inv.val.app (op U) (σ.val (op U)) :=
-  structureSectionsEquivEqualizer_apply_val B S hS (A.stage i.val) hU hR _
+  structureSectionsEquivEqualizer_apply_val B S hS (A.stage i.1) hU hR _
 
 end LimitSituation
 

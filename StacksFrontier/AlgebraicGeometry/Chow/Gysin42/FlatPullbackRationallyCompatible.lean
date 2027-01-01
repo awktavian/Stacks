@@ -130,8 +130,8 @@ public theorem isRationallyEquivalentToZeroWithin_add (C : ChowSituation.{u}) {X
         Sum.elim (fun j ↦ ((W j).support : Set X)) (fun l ↦ ((V l).support : Set X)) :=
       funext fun t ↦ by cases t <;> rfl
     rw [hsets]
-    exact hLocalW.sumElim hLocalV
-  · change α.val x + β.val x = _
+    exact locallyFinite_sum_elim _ _ hLocalW hLocalV
+  · show α.1 x + β.1 x = _
     rw [hg x, hh x]
     exact (principalDivisorFamilyCoefficient_sum C p W V hW hV g h hLocalW hLocalV x).symm
 
@@ -143,7 +143,7 @@ public theorem isRationallyEquivalentToZeroWithin_neg (C : ChowSituation.{u}) {X
     IsRationallyEquivalentToZeroWithin C p k (-α) T := by
   obtain ⟨J, W, hW, hDim, hLocal, hsub, g, hg⟩ := hα
   refine ⟨J, W, hW, hDim, hLocal, hsub, fun j ↦ (g j)⁻¹, fun x ↦ ?_⟩
-  change -α.val x = principalDivisorFamilyCoefficient C p W hW (fun j ↦ (g j)⁻¹) x
+  show -α.1 x = principalDivisorFamilyCoefficient C p W hW (fun j ↦ (g j)⁻¹) x
   rw [hg x]
   unfold principalDivisorFamilyCoefficient
   rw [← finsum_neg_distrib]
@@ -215,8 +215,8 @@ public theorem flatPullback_isRationallyEquivalentToZeroWithin (C : ChowSituatio
   -- Stacks 02R9
   have hLF : LocallyFinite fun j ↦ f.base ⁻¹' ((W j).support : Set X) :=
     hLocal.preimage_continuous f.continuous
-  have hpres : ∀ x' : X', (flatPullback C sX' sX f hbase r hf k α).val x' =
-      ∑ᶠ j : J, (D j).val x' := fun x' ↦ by
+  have hpres : ∀ x' : X', (flatPullback C sX' sX f hbase r hf k α).1 x' =
+      ∑ᶠ j : J, (D j).1 x' := fun x' ↦ by
     rw [flatPullback_apply, hg (f.base x')]
     simp only [principalDivisorFamilyCoefficient]
     rw [finsum_mul]
@@ -264,10 +264,10 @@ def GysinRationallyCompatibleWithFlatPullback : Prop :=
               flatPullbackWeight C (f ≫ p) f (k + 1 + (r : ℤ)) x' *
                 (gysinComponentCycleAt C (f ≫ p) (k + (r : ℤ))
                   ((Scheme.Modules.pullback f).obj L)
-                  (AlgebraicGeometry.pullbackGlobalSections f L s) chern' x').val y') -
+                  (AlgebraicGeometry.pullbackGlobalSections f L s) chern' x').1 y') -
             (flatPullback C ((pullbackZeroScheme f L s).subschemeι ≫ (f ≫ p))
               ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) g hbase r hg k
-              (gysinComponentCycleAt C p k L s chern x)).val y' = a.val y'
+              (gysinComponentCycleAt C p k L s chern x)).1 y' = a.1 y'
 
 omit [Flat f] in
 /-- The equality of cycle coefficients over each integral component implies the rational
@@ -295,27 +295,27 @@ private theorem extendCycleGroup_flatPullback_gysin_apply
     ((gysinRule C (f ≫ p) (k + (r : ℤ)) ((Scheme.Modules.pullback f).obj L)
           (AlgebraicGeometry.pullbackGlobalSections f L s) chern').extendCycleGroup
         (hcast ▸ flatPullback C (f ≫ p) p f rfl r hf (k + 1)
-          (cycleAssociatedToClosedSubscheme C p (integralComponentAt x).subschemeι (k + 1)))).val y'
+          (cycleAssociatedToClosedSubscheme C p (integralComponentAt x).subschemeι (k + 1)))).1 y'
       = ∑ᶠ x' ∈ f.base ⁻¹' {x},
           flatPullbackWeight C (f ≫ p) f (k + 1 + (r : ℤ)) x' *
             (gysinComponentCycleAt C (f ≫ p) (k + (r : ℤ)) ((Scheme.Modules.pullback f).obj L)
-              (AlgebraicGeometry.pullbackGlobalSections f L s) chern' x').val y' := by
+              (AlgebraicGeometry.pullbackGlobalSections f L s) chern' x').1 y' := by
   set R' := gysinRule C (f ≫ p) (k + (r : ℤ)) ((Scheme.Modules.pullback f).obj L)
     (AlgebraicGeometry.pullbackGlobalSections f L s) chern' with hR'
   set α₀ := cycleAssociatedToClosedSubscheme C p (integralComponentAt x).subschemeι (k + 1)
     with hα₀
   set γ := flatPullback C (f ≫ p) p f rfl r hf (k + 1) α₀ with hγ
-  have hone : α₀.val x = 1 :=
+  have hone : α₀.1 x = 1 :=
     cycleAssociatedToClosedSubscheme_integralComponentAt_self C p x
       (schemeDeltaDimension_integralComponentAt_of_eq C p hx)
-  have hzero : ∀ z : X, z ≠ x → α₀.val z = 0 := fun z hz ↦
+  have hzero : ∀ z : X, z ≠ x → α₀.1 z = 0 := fun z hz ↦
     cycleAssociatedToClosedSubscheme_integralComponentAt_of_ne C p (k + 1) x hz
-  have h0 : (R'.extendCycleGroup (hcast ▸ γ)).val y' =
-      ∑ᶠ x' : X', γ.val x' *
+  have h0 : (R'.extendCycleGroup (hcast ▸ γ)).1 y' =
+      ∑ᶠ x' : X', γ.1 x' *
         (gysinComponentCycleAt C (f ≫ p) (k + (r : ℤ)) ((Scheme.Modules.pullback f).obj L)
-          (AlgebraicGeometry.pullbackGlobalSections f L s) chern' x').val y' := by
-    rw [show (R'.extendCycleGroup (hcast ▸ γ)).val y' =
-        R'.toComponentRule.extendCoeff (hcast ▸ γ : CycleGroup C (f ≫ p) _).val y' from rfl,
+          (AlgebraicGeometry.pullbackGlobalSections f L s) chern' x').1 y' := by
+    rw [show (R'.extendCycleGroup (hcast ▸ γ)).1 y' =
+        R'.toComponentRule.extendCoeff (hcast ▸ γ : CycleGroup C (f ≫ p) _).1 y' from rfl,
       val_cycleGroup_cast C (f ≫ p) hcast γ]
     rfl
   rw [h0, ← finsum_mem_univ, finsum_mem_inter_support_eq' _ Set.univ (f.base ⁻¹' {x}) ?_]
@@ -326,11 +326,11 @@ private theorem extendCycleGroup_flatPullback_gysin_apply
     refine ⟨fun _ ↦ ?_, fun _ ↦ Set.mem_univ x'⟩
     by_contra hne
     refine hx' ?_
-    have hγ0 : γ.val x' = 0 := by
+    have hγ0 : γ.1 x' = 0 := by
       rw [hγ, flatPullback_apply, hzero (f.base x') hne, zero_mul]
-    change γ.val x' * (gysinComponentCycleAt C (f ≫ p) (k + (r : ℤ))
+    show γ.1 x' * (gysinComponentCycleAt C (f ≫ p) (k + (r : ℤ))
       ((Scheme.Modules.pullback f).obj L)
-      (AlgebraicGeometry.pullbackGlobalSections f L s) chern' x').val y' = 0
+      (AlgebraicGeometry.pullbackGlobalSections f L s) chern' x').1 y' = 0
     rw [hγ0, zero_mul]
 
 /-! ### Stacks 0B71 at the level of cycles, up to rational equivalence -/
@@ -353,62 +353,62 @@ theorem flatPullback_gysinRule_rationallyEquivalent
       (flatPullback C ((pullbackZeroScheme f L s).subschemeι ≫ (f ≫ p))
         ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) g hbase r hg k
         ((gysinRule C p k L s chern).extendCycleGroup α)) := by
-  have hdim : ∀ i : ↥(Function.support (α.val : X → ℤ)),
+  have hdim : ∀ i : ↥(Function.support (α.1 : X → ℤ)),
       relativeDimension C.dimensionFunction p (i : X) = k + 1 := fun i ↦
-    (mem_cyclesOfDimension_iff_forall_point C p (k + 1) α.val).1 α.property i i.property
-  choose a ha hval using fun i : ↥(Function.support (α.val : X → ℤ)) ↦ hcomp (i : X) (hdim i)
+    (mem_cyclesOfDimension_iff_forall_point C p (k + 1) α.1).1 α.2 i i.2
+  choose a ha hval using fun i : ↥(Function.support (α.1 : X → ℤ)) ↦ hcomp (i : X) (hdim i)
   refine rationallyEquivalentToZero_finsum C
     ((pullbackZeroScheme f L s).subschemeι ≫ (f ≫ p)) (k + (r : ℤ))
-    (fun i : ↥(Function.support (α.val : X → ℤ)) ↦ (α.val (i : X)) • a i)
-    (fun i : ↥(Function.support (α.val : X → ℤ)) ↦
+    (fun i : ↥(Function.support (α.1 : X → ℤ)) ↦ (α.1 (i : X)) • a i)
+    (fun i : ↥(Function.support (α.1 : X → ℤ)) ↦
       (pullbackZeroScheme f L s).subschemeι.base ⁻¹' (f.base ⁻¹' closure {(i : X)})) ?_
     (fun i ↦ isRationallyEquivalentToZeroWithin_zsmul C _ _ (ha i) _) ?_
-  · exact ((locallyFinite_closure_support α.val.locallyFiniteSupport).preimage_continuous
+  · exact ((locallyFinite_closure_support α.1.locallyFiniteSupport).preimage_continuous
       f.continuous).preimage_continuous (pullbackZeroScheme f L s).subschemeι.continuous
   · intro y'
     set β := flatPullback C (f ≫ p) p f rfl r hf (k + 1) α with hβ
     set R' := gysinRule C (f ≫ p) (k + (r : ℤ)) ((Scheme.Modules.pullback f).obj L)
       (AlgebraicGeometry.pullbackGlobalSections f L s) chern' with hR'
     set R := gysinRule C p k L s chern with hR
-    set G : X' → ℤ := fun x' ↦ β.val x' *
+    set G : X' → ℤ := fun x' ↦ β.1 x' *
       (gysinComponentCycleAt C (f ≫ p) (k + (r : ℤ)) ((Scheme.Modules.pullback f).obj L)
-        (AlgebraicGeometry.pullbackGlobalSections f L s) chern' x').val y' with hG
+        (AlgebraicGeometry.pullbackGlobalSections f L s) chern' x').1 y' with hG
     -- only the components of the pulled-back cycle passing through `y'` contribute
     have hGfin : (Function.support G).Finite := by
-      refine (finite_support_inter_generalizations β.val.locallyFiniteSupport
+      refine (finite_support_inter_generalizations β.1.locallyFiniteSupport
         (isCompact_singleton (x := (pullbackZeroScheme f L s).subschemeι.base y'))).subset ?_
       intro x' hx'
-      replace hx' : β.val x' * R'.toComponentRule.cycle x' y' ≠ 0 := hx'
+      replace hx' : β.1 x' * R'.toComponentRule.cycle x' y' ≠ 0 := hx'
       exact ⟨⟨_, rfl, R'.toComponentRule.mem_closure_of_apply_ne_zero x' y'
         (right_ne_zero_of_mul hx')⟩, left_ne_zero_of_mul hx'⟩
     -- the left hand side, reindexed over the fibres of `f`
-    have hLHS : (R'.extendCycleGroup (hcast ▸ β)).val y' =
+    have hLHS : (R'.extendCycleGroup (hcast ▸ β)).1 y' =
         ∑ᶠ x : X, ∑ᶠ x' ∈ f.base ⁻¹' {x}, G x' := by
       rw [finsum_finsum_mem_fiber f.base G hGfin,
-        show (R'.extendCycleGroup (hcast ▸ β)).val y' =
-          R'.toComponentRule.extendCoeff (hcast ▸ β : CycleGroup C (f ≫ p) _).val y' from rfl,
+        show (R'.extendCycleGroup (hcast ▸ β)).1 y' =
+          R'.toComponentRule.extendCoeff (hcast ▸ β : CycleGroup C (f ≫ p) _).1 y' from rfl,
         val_cycleGroup_cast C (f ≫ p) hcast β]
       rfl
     -- the right hand side, as a locally finite sum over the points of `X`
     have hRHS : (flatPullback C ((pullbackZeroScheme f L s).subschemeι ≫ (f ≫ p))
         ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) g hbase r hg k
-        (R.extendCycleGroup α)).val y' =
-        ∑ᶠ x : X, α.val x *
+        (R.extendCycleGroup α)).1 y' =
+        ∑ᶠ x : X, α.1 x *
           (flatPullback C ((pullbackZeroScheme f L s).subschemeι ≫ (f ≫ p))
             ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) g hbase r hg k
-            (gysinComponentCycleAt C p k L s chern x)).val y' := by
+            (gysinComponentCycleAt C p k L s chern x)).1 y' := by
       rw [flatPullback_apply,
-        show (R.extendCycleGroup α).val (g.base y') =
-          ∑ᶠ x : X, α.val x * (gysinComponentCycleAt C p k L s chern x).val (g.base y') from rfl,
+        show (R.extendCycleGroup α).1 (g.base y') =
+          ∑ᶠ x : X, α.1 x * (gysinComponentCycleAt C p k L s chern x).1 (g.base y') from rfl,
         finsum_mul]
       exact finsum_congr fun x ↦ by rw [flatPullback_apply]; ring
     -- the coefficient at a point of the fibre over `x`
-    have hGval : ∀ (x : X) (x' : X'), f.base x' = x → G x' = α.val x *
+    have hGval : ∀ (x : X) (x' : X'), f.base x' = x → G x' = α.1 x *
         (flatPullbackWeight C (f ≫ p) f (k + 1 + (r : ℤ)) x' *
           (gysinComponentCycleAt C (f ≫ p) (k + (r : ℤ)) ((Scheme.Modules.pullback f).obj L)
-            (AlgebraicGeometry.pullbackGlobalSections f L s) chern' x').val y') := by
+            (AlgebraicGeometry.pullbackGlobalSections f L s) chern' x').1 y') := by
       intro x x' hx'
-      have h1 : β.val x' = α.val x * flatPullbackWeight C (f ≫ p) f (k + 1 + (r : ℤ)) x' := by
+      have h1 : β.1 x' = α.1 x * flatPullbackWeight C (f ≫ p) f (k + 1 + (r : ℤ)) x' := by
         rw [hβ, flatPullback_apply, hx']
       simp only [hG]
       rw [h1, mul_assoc]
@@ -421,20 +421,20 @@ theorem flatPullback_gysinRule_rationallyEquivalent
         by_contra hG0
         exact hcon ⟨x', hG0, hx'⟩)
     have hvfin : Function.HasFiniteSupport
-        (fun x : X ↦ α.val x *
+        (fun x : X ↦ α.1 x *
           (flatPullback C ((pullbackZeroScheme f L s).subschemeι ≫ (f ≫ p))
             ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) g hbase r hg k
-            (gysinComponentCycleAt C p k L s chern x)).val y') := by
-      refine (finite_support_inter_generalizations α.val.locallyFiniteSupport
+            (gysinComponentCycleAt C p k L s chern x)).1 y') := by
+      refine (finite_support_inter_generalizations α.1.locallyFiniteSupport
         (isCompact_singleton (x := (Stacks.Divisors.zeroScheme X L s).subschemeι.base
           (g.base y')))).subset ?_
       intro x hx
-      have hx0 : α.val x * (flatPullback C ((pullbackZeroScheme f L s).subschemeι ≫ (f ≫ p))
+      have hx0 : α.1 x * (flatPullback C ((pullbackZeroScheme f L s).subschemeι ≫ (f ≫ p))
           ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) g hbase r hg k
-          (gysinComponentCycleAt C p k L s chern x)).val y' ≠ 0 := hx
+          (gysinComponentCycleAt C p k L s chern x)).1 y' ≠ 0 := hx
       rw [flatPullback_apply] at hx0
-      replace hx0 : α.val x *
-        ((gysinComponentCycleAt C p k L s chern x).val (g.base y') *
+      replace hx0 : α.1 x *
+        ((gysinComponentCycleAt C p k L s chern x).1 (g.base y') *
           flatPullbackWeight C ((pullbackZeroScheme f L s).subschemeι ≫ (f ≫ p)) g
             (k + (r : ℤ)) y') ≠ 0 := hx0
       exact ⟨⟨_, rfl, R.toComponentRule.mem_closure_of_apply_ne_zero x (g.base y')
@@ -442,23 +442,23 @@ theorem flatPullback_gysinRule_rationallyEquivalent
     have hdiff : (R'.extendCycleGroup (hcast ▸ β) -
           flatPullback C ((pullbackZeroScheme f L s).subschemeι ≫ (f ≫ p))
             ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) g hbase r hg k
-            (R.extendCycleGroup α)).val y' =
+            (R.extendCycleGroup α)).1 y' =
         (∑ᶠ x : X, ∑ᶠ x' ∈ f.base ⁻¹' {x}, G x') -
-          ∑ᶠ x : X, α.val x *
+          ∑ᶠ x : X, α.1 x *
             (flatPullback C ((pullbackZeroScheme f L s).subschemeι ≫ (f ≫ p))
               ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) g hbase r hg k
-              (gysinComponentCycleAt C p k L s chern x)).val y' := by
+              (gysinComponentCycleAt C p k L s chern x)).1 y' := by
       rw [← hLHS, ← hRHS]; rfl
     rw [hdiff, ← finsum_sub_distrib hufin hvfin, ← finsum_mem_univ,
-      finsum_mem_inter_support_eq' _ Set.univ (Function.support (α.val : X → ℤ)) ?_,
-      ← finsum_set_coe_eq_finsum_mem (Function.support (α.val : X → ℤ))]
+      finsum_mem_inter_support_eq' _ Set.univ (Function.support (α.1 : X → ℤ)) ?_,
+      ← finsum_set_coe_eq_finsum_mem (Function.support (α.1 : X → ℤ))]
     · refine finsum_congr fun i ↦ ?_
       have h1 : ∑ᶠ x' ∈ f.base ⁻¹' {(i : X)}, G x' =
-          α.val (i : X) * ∑ᶠ x' ∈ f.base ⁻¹' {(i : X)},
+          α.1 (i : X) * ∑ᶠ x' ∈ f.base ⁻¹' {(i : X)},
             flatPullbackWeight C (f ≫ p) f (k + 1 + (r : ℤ)) x' *
               (gysinComponentCycleAt C (f ≫ p) (k + (r : ℤ))
                 ((Scheme.Modules.pullback f).obj L)
-                (AlgebraicGeometry.pullbackGlobalSections f L s) chern' x').val y' := by
+                (AlgebraicGeometry.pullbackGlobalSections f L s) chern' x').1 y' := by
         rw [mul_finsum_mem]
         exact finsum_mem_congr rfl fun x' hx' ↦ hGval (i : X) x' hx'
       rw [h1, ← mul_sub, hval i y']
@@ -467,13 +467,13 @@ theorem flatPullback_gysinRule_rationallyEquivalent
     · intro x hx
       refine ⟨fun _ ↦ ?_, fun _ ↦ Set.mem_univ x⟩
       by_contra hcon
-      replace hcon : α.val x = 0 := by
+      replace hcon : α.1 x = 0 := by
         simpa only [Function.mem_support, not_not] using hcon
       refine hx ?_
-      change (∑ᶠ x' ∈ f.base ⁻¹' {x}, G x') -
-        α.val x * (flatPullback C ((pullbackZeroScheme f L s).subschemeι ≫ (f ≫ p))
+      show (∑ᶠ x' ∈ f.base ⁻¹' {x}, G x') -
+        α.1 x * (flatPullback C ((pullbackZeroScheme f L s).subschemeι ≫ (f ≫ p))
           ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) g hbase r hg k
-          (gysinComponentCycleAt C p k L s chern x)).val y' = 0
+          (gysinComponentCycleAt C p k L s chern x)).1 y' = 0
       rw [hcon, zero_mul, sub_zero]
       exact finsum_mem_eq_zero_of_forall_eq_zero fun x' hx' ↦ by
         rw [hGval x x' hx', hcon, zero_mul]
@@ -574,17 +574,17 @@ family by Stacks 0BE1. -/
 private theorem locallyFinite_closure_genericPoint_comap (C : ChowSituation.{u})
     {X' X : Scheme.{u}} (q : X' ⟶ C.S) [LocallyOfFiniteType q] (f : X' ⟶ X) (x : X) :
     LocallyFinite fun V : irreducibleComponents ((integralComponentAt x).comap f).subscheme ↦
-      closure {((integralComponentAt x).comap f).subschemeι.base V.property.1.genericPoint} := by
+      closure {((integralComponentAt x).comap f).subschemeι.base V.2.1.genericPoint} := by
   have : IsLocallyNoetherian X' := LocallyOfFiniteType.isLocallyNoetherian q
   refine (AlgebraicGeometry.locallyFinite_irreducibleComponents_image
     ((integralComponentAt x).comap f).subschemeι).subset fun V ↦ ?_
   have hVclosed : IsClosed (V : Set ((integralComponentAt x).comap f).subscheme) :=
-    isClosed_of_mem_irreducibleComponents _ V.property
-  have hgen : closure ({V.property.1.genericPoint} :
+    isClosed_of_mem_irreducibleComponents _ V.2
+  have hgen : closure ({V.2.1.genericPoint} :
       Set ((integralComponentAt x).comap f).subscheme) =
       (V : Set ((integralComponentAt x).comap f).subscheme) :=
-    V.property.1.isGenericPoint_genericPoint hVclosed
-  refine closure_minimal (Set.singleton_subset_iff.mpr ⟨V.property.1.genericPoint, ?_, rfl⟩)
+    V.2.1.isGenericPoint_genericPoint hVclosed
+  refine closure_minimal (Set.singleton_subset_iff.mpr ⟨V.2.1.genericPoint, ?_, rfl⟩)
     (((integralComponentAt x).comap f).subschemeι.isClosedEmbedding.isClosedMap _ hVclosed)
   exact hgen.subset (subset_closure rfl)
 
@@ -722,12 +722,12 @@ private theorem gysinComponentDifference_eq_zero_of_not_le
           (gysinComponentCycleAt C (f ≫ p) (k + (r : ℤ)) ((Scheme.Modules.pullback f).obj L)
             (AlgebraicGeometry.pullbackGlobalSections f L s)
             (firstChernComponentClass C (f ≫ p) (k + (r : ℤ))
-              ((Scheme.Modules.pullback f).obj L)) x').val y') =
+              ((Scheme.Modules.pullback f).obj L)) x').1 y') =
       (flatPullback C ((pullbackZeroScheme f L s).subschemeι ≫ (f ≫ p))
         ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) (zeroSchemePullbackHom f L s)
         (zeroSchemePullbackHom_comp f L s C p (f ≫ p) rfl) r
         (relativeDimension_zeroSchemePullbackHom f L s r hf) k
-        (gysinComponentCycleAt C p k L s (firstChernComponentClass C p k L) x)).val y' := by
+        (gysinComponentCycleAt C p k L s (firstChernComponentClass C p k L) x)).1 y' := by
   have hWint : IsIntegral (integralComponentAt x).subscheme := isIntegral_integralComponentAt x
   have hWdim : schemeDeltaDimension C ((integralComponentAt x).subschemeι ≫ p)
       = ((k + 1 : ℤ) : EInt) := schemeDeltaDimension_integralComponentAt_of_eq C p hx
@@ -796,10 +796,10 @@ private theorem gysinComponentCycleAt_apply_eq_firstChernComponentCycleAt_apply
     (gysinComponentCycleAt C (f ≫ p) (k + (r : ℤ)) ((Scheme.Modules.pullback f).obj L)
         (AlgebraicGeometry.pullbackGlobalSections f L s)
         (firstChernComponentClass C (f ≫ p) (k + (r : ℤ))
-          ((Scheme.Modules.pullback f).obj L)) x').val y' =
+          ((Scheme.Modules.pullback f).obj L)) x').1 y' =
       (firstChernComponentCycleAt C (f ≫ p) (k + (r : ℤ))
         (gysinOutComponentCycleRule C (f ≫ p) (k + (r : ℤ))
-          ((Scheme.Modules.pullback f).obj L)) x').val
+          ((Scheme.Modules.pullback f).obj L)) x').1
         ((pullbackZeroScheme f L s).subschemeι.base y') := by
   have hle' : pullbackZeroScheme f L s ≤ integralComponentAt x' := by
     refine (pullbackZeroScheme_le_integralComponentAt_iff f L s x').2 ?_
@@ -821,9 +821,9 @@ private theorem flatPullback_gysinComponentCycleAt_apply_of_le
         ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) (zeroSchemePullbackHom f L s)
         (zeroSchemePullbackHom_comp f L s C p (f ≫ p) rfl) r
         (relativeDimension_zeroSchemePullbackHom f L s r hf) k
-        (gysinComponentCycleAt C p k L s (firstChernComponentClass C p k L) x)).val y' =
+        (gysinComponentCycleAt C p k L s (firstChernComponentClass C p k L) x)).1 y' =
       (flatPullback C (f ≫ p) p f rfl r hf k
-        (firstChernComponentCycleAt C p k (gysinOutComponentCycleRule C p k L) x)).val
+        (firstChernComponentCycleAt C p k (gysinOutComponentCycleRule C p k L) x)).1
         ((pullbackZeroScheme f L s).subschemeι.base y') := by
   rw [← properPushforward_gysinComponentCycleAt_eq_firstChernComponentCycleAt C p k L s x hle,
     flatPullback_properPushforward_zeroSchemePullbackHom C p f r hf k L s,
@@ -887,10 +887,10 @@ private theorem gysinComponentDifference_rationallyEquivalentToZeroWithin_of_le
       (γ : CycleGroup C (I.subschemeι ≫ (f ≫ p)) (k + (r : ℤ)))
       (y' : (pullbackZeroScheme f L s).subscheme),
       (properPushforward C (I.subschemeι ≫ (f ≫ p)) (f ≫ p) I.subschemeι rfl (k + (r : ℤ))
-          γ).val ((pullbackZeroScheme f L s).subschemeι.base y') =
+          γ).1 ((pullbackZeroScheme f L s).subschemeι.base y') =
         (properPushforward C (I.subschemeι ≫ (f ≫ p))
           ((pullbackZeroScheme f L s).subschemeι ≫ (f ≫ p))
-          (Scheme.IdealSheafData.inclusion hI) hIc (k + (r : ℤ)) γ).val y' := by
+          (Scheme.IdealSheafData.inclusion hI) hIc (k + (r : ℤ)) γ).1 y' := by
     intro I hI hIc γ y'
     have hstep : properPushforward C (I.subschemeι ≫ (f ≫ p)) (f ≫ p) I.subschemeι rfl
           (k + (r : ℤ)) γ =
@@ -962,13 +962,13 @@ private theorem gysinComponentDifference_rationallyEquivalentToZeroWithin_of_le
     exact range_inclusion_subset_preimage hD'W' (coe_support_integralComponentPreimage f x).subset
   -- the data attached to an irreducible component of `f^{-1}(W)`
   have hgpbase : ∀ V : irreducibleComponents ((integralComponentAt x).comap f).subscheme,
-      f.base (((integralComponentAt x).comap f).subschemeι.base V.property.1.genericPoint) = x := by
+      f.base (((integralComponentAt x).comap f).subschemeι.base V.2.1.genericPoint) = x := by
     intro V
     rw [base_genericPoint_irreducibleComponents_comap f (integralComponentAt x) V]
     exact subschemeι_genericPoint_integralComponentAt x
   have hgpdim : ∀ V : irreducibleComponents ((integralComponentAt x).comap f).subscheme,
       relativeDimension C.dimensionFunction (f ≫ p)
-          (((integralComponentAt x).comap f).subschemeι.base V.property.1.genericPoint)
+          (((integralComponentAt x).comap f).subschemeι.base V.2.1.genericPoint)
         = k + (r : ℤ) + 1 := by
     intro V
     have h := relativeDimension_genericPoint_irreducibleComponent C
@@ -980,17 +980,17 @@ private theorem gysinComponentDifference_rationallyEquivalentToZeroWithin_of_le
     ring
   have hgpint : ∀ V : irreducibleComponents ((integralComponentAt x).comap f).subscheme,
       IsIntegral (integralComponentAt
-        (((integralComponentAt x).comap f).subschemeι.base V.property.1.genericPoint)).subscheme :=
+        (((integralComponentAt x).comap f).subschemeι.base V.2.1.genericPoint)).subscheme :=
     fun V ↦ isIntegral_integralComponentAt _
   have hgpsdim : ∀ V : irreducibleComponents ((integralComponentAt x).comap f).subscheme,
       schemeDeltaDimension C ((integralComponentAt
             (((integralComponentAt x).comap f).subschemeι.base
-              V.property.1.genericPoint)).subschemeι ≫ (f ≫ p))
+              V.2.1.genericPoint)).subschemeι ≫ (f ≫ p))
         = ((k + (r : ℤ) + 1 : ℤ) : EInt) := fun V ↦
     schemeDeltaDimension_integralComponentAt_of_eq C (f ≫ p) (hgpdim V)
   have hgple : ∀ V : irreducibleComponents ((integralComponentAt x).comap f).subscheme,
       pullbackZeroScheme f L s ≤ integralComponentAt
-        (((integralComponentAt x).comap f).subschemeι.base V.property.1.genericPoint) := by
+        (((integralComponentAt x).comap f).subschemeι.base V.2.1.genericPoint) := by
     intro V
     refine (pullbackZeroScheme_le_integralComponentAt_iff f L s _).2 ?_
     rw [hgpbase V]
@@ -999,24 +999,24 @@ private theorem gysinComponentDifference_rationallyEquivalentToZeroWithin_of_le
       Scheme.IdealSheafData.inclusion (hgple V) ≫
         ((pullbackZeroScheme f L s).subschemeι ≫ (f ≫ p)) =
       (integralComponentAt (((integralComponentAt x).comap f).subschemeι.base
-        V.property.1.genericPoint)).subschemeι ≫ (f ≫ p) := fun V ↦ by
+        V.2.1.genericPoint)).subschemeι ≫ (f ≫ p) := fun V ↦ by
     rw [← Category.assoc, Scheme.IdealSheafData.inclusion_subschemeι]
   obtain ⟨ee, hee⟩ : ∃ ee : ∀ V : irreducibleComponents
         ((integralComponentAt x).comap f).subscheme,
         CycleGroup C ((integralComponentAt (((integralComponentAt x).comap f).subschemeι.base
-          V.property.1.genericPoint)).subschemeι ≫ (f ≫ p)) (k + (r : ℤ)),
+          V.2.1.genericPoint)).subschemeι ≫ (f ≫ p)) (k + (r : ℤ)),
       ∀ V, ee V =
         gysinOutComponentCycleRule C (f ≫ p) (k + (r : ℤ)) ((Scheme.Modules.pullback f).obj L)
             (integralComponentAt (((integralComponentAt x).comap f).subschemeι.base
-              V.property.1.genericPoint)) (hgpint V) (hgpsdim V) -
+              V.2.1.genericPoint)) (hgpint V) (hgpsdim V) -
           firstChernComponentCycleRule C (f ≫ p) (k + (r : ℤ))
             ((Scheme.Modules.pullback f).obj L)
             (integralComponentAt (((integralComponentAt x).comap f).subschemeι.base
-              V.property.1.genericPoint)) (hgpint V) (hgpsdim V) := ⟨_, fun _ ↦ rfl⟩
+              V.2.1.genericPoint)) (hgpint V) (hgpsdim V) := ⟨_, fun _ ↦ rfl⟩
   have heerat : ∀ V : irreducibleComponents ((integralComponentAt x).comap f).subscheme,
       IsRationallyEquivalentToZero C
         ((integralComponentAt (((integralComponentAt x).comap f).subschemeι.base
-          V.property.1.genericPoint)).subschemeι ≫ (f ≫ p)) (k + (r : ℤ)) (ee V) := fun V ↦ by
+          V.2.1.genericPoint)).subschemeι ≫ (f ≫ p)) (k + (r : ℤ)) (ee V) := fun V ↦ by
     rw [hee V]
     exact rationallyEquivalent_gysinOutComponentCycleRule C (f ≫ p) (k + (r : ℤ))
       ((Scheme.Modules.pullback f).obj L) _ (hgpint V) (hgpsdim V)
@@ -1024,10 +1024,10 @@ private theorem gysinComponentDifference_rationallyEquivalentToZeroWithin_of_le
         ((integralComponentAt x).comap f).subscheme →
         CycleGroup C ((pullbackZeroScheme f L s).subschemeι ≫ (f ≫ p)) (k + (r : ℤ)),
       ∀ V, Dfam V = flatPullbackWeight C (f ≫ p) f (k + 1 + (r : ℤ))
-          (((integralComponentAt x).comap f).subschemeι.base V.property.1.genericPoint) •
+          (((integralComponentAt x).comap f).subschemeι.base V.2.1.genericPoint) •
         properPushforward C ((integralComponentAt
             (((integralComponentAt x).comap f).subschemeι.base
-              V.property.1.genericPoint)).subschemeι ≫ (f ≫ p))
+              V.2.1.genericPoint)).subschemeι ≫ (f ≫ p))
           ((pullbackZeroScheme f L s).subschemeι ≫ (f ≫ p))
           (Scheme.IdealSheafData.inclusion (hgple V)) (hgpincl V) (k + (r : ℤ)) (ee V) :=
     ⟨_, fun _ ↦ rfl⟩
@@ -1035,14 +1035,13 @@ private theorem gysinComponentDifference_rationallyEquivalentToZeroWithin_of_le
       IsRationallyEquivalentToZeroWithin C
         ((pullbackZeroScheme f L s).subschemeι ≫ (f ≫ p)) (k + (r : ℤ)) (Dfam V)
         ((pullbackZeroScheme f L s).subschemeι.base ⁻¹'
-          closure {((integralComponentAt x).comap
-              f).subschemeι.base V.property.1.genericPoint}) := by
+          closure {((integralComponentAt x).comap f).subschemeι.base V.2.1.genericPoint}) := by
     intro V
     rw [hDfam V]
     refine isRationallyEquivalentToZeroWithin_zsmul C _ _
       ((properPushforward_isRationallyEquivalentToZeroWithin_of_isClosedImmersion C
         ((integralComponentAt (((integralComponentAt x).comap f).subschemeι.base
-          V.property.1.genericPoint)).subschemeι ≫ (f ≫ p))
+          V.2.1.genericPoint)).subschemeι ≫ (f ≫ p))
         ((pullbackZeroScheme f L s).subschemeι ≫ (f ≫ p))
         (Scheme.IdealSheafData.inclusion (hgple V)) (hgpincl V) (k + (r : ℤ))
         (heerat V)).mono ?_) _
@@ -1051,11 +1050,11 @@ private theorem gysinComponentDifference_rationallyEquivalentToZeroWithin_of_le
   have hEloc : LocallyFinite fun V : irreducibleComponents
       ((integralComponentAt x).comap f).subscheme ↦
       (pullbackZeroScheme f L s).subschemeι.base ⁻¹'
-        closure {((integralComponentAt x).comap f).subschemeι.base V.property.1.genericPoint} :=
+        closure {((integralComponentAt x).comap f).subschemeι.base V.2.1.genericPoint} :=
     hcl.preimage_continuous (pullbackZeroScheme f L s).subschemeι.continuous
   have hUnion : (⋃ V : irreducibleComponents ((integralComponentAt x).comap f).subscheme,
         (pullbackZeroScheme f L s).subschemeι.base ⁻¹'
-          closure {((integralComponentAt x).comap f).subschemeι.base V.property.1.genericPoint}) ⊆
+          closure {((integralComponentAt x).comap f).subschemeι.base V.2.1.genericPoint}) ⊆
       (pullbackZeroScheme f L s).subschemeι.base ⁻¹' (f.base ⁻¹' closure {x}) := by
     refine Set.iUnion_subset fun V ↦ Set.preimage_mono ?_
     refine closure_minimal (Set.singleton_subset_iff.mpr ?_) (isClosed_closure.preimage
@@ -1067,37 +1066,35 @@ private theorem gysinComponentDifference_rationallyEquivalentToZeroWithin_of_le
       Function.HasFiniteSupport fun V : irreducibleComponents
           ((integralComponentAt x).comap f).subscheme ↦
         flatPullbackWeight C (f ≫ p) f (k + 1 + (r : ℤ))
-            (((integralComponentAt x).comap f).subschemeι.base V.property.1.genericPoint) *
+            (((integralComponentAt x).comap f).subschemeι.base V.2.1.genericPoint) *
           (firstChernComponentCycleAt C (f ≫ p) (k + (r : ℤ)) R
-            (((integralComponentAt x).comap f).subschemeι.base
-                V.property.1.genericPoint)).val z := by
+            (((integralComponentAt x).comap f).subschemeι.base V.2.1.genericPoint)).1 z := by
     intro R z
     refine (hcl.point_finite z).subset fun V hV ↦ ?_
     by_contra hcon
     refine hV ?_
     have hz : z ∉ Set.range (integralComponentAt
         (((integralComponentAt x).comap f).subschemeι.base
-          V.property.1.genericPoint)).subschemeι.base := by
+          V.2.1.genericPoint)).subschemeι.base := by
       rw [Scheme.IdealSheafData.range_subschemeι, coe_support_integralComponentAt]
       exact hcon
     have h0 : (firstChernComponentCycleAt C (f ≫ p) (k + (r : ℤ)) R
-        (((integralComponentAt x).comap f).subschemeι.base
-            V.property.1.genericPoint)).val z = 0 := by
+        (((integralComponentAt x).comap f).subschemeι.base V.2.1.genericPoint)).1 z = 0 := by
       rw [firstChernComponentCycleAt_eq C (f ≫ p) (k + (r : ℤ)) R (hgpdim V)]
       exact properPushforward_apply_of_notMem_range C
         ((integralComponentAt (((integralComponentAt x).comap f).subschemeι.base
-          V.property.1.genericPoint)).subschemeι ≫ (f ≫ p)) (f ≫ p)
+          V.2.1.genericPoint)).subschemeι ≫ (f ≫ p)) (f ≫ p)
         (integralComponentAt (((integralComponentAt x).comap f).subschemeι.base
-          V.property.1.genericPoint)).subschemeι rfl (k + (r : ℤ)) _ hz
-    change flatPullbackWeight C (f ≫ p) f (k + 1 + (r : ℤ))
-        (((integralComponentAt x).comap f).subschemeι.base V.property.1.genericPoint) *
+          V.2.1.genericPoint)).subschemeι rfl (k + (r : ℤ)) _ hz
+    show flatPullbackWeight C (f ≫ p) f (k + 1 + (r : ℤ))
+        (((integralComponentAt x).comap f).subschemeι.base V.2.1.genericPoint) *
       (firstChernComponentCycleAt C (f ≫ p) (k + (r : ℤ)) R
-        (((integralComponentAt x).comap f).subschemeι.base V.property.1.genericPoint)).val z = 0
+        (((integralComponentAt x).comap f).subschemeι.base V.2.1.genericPoint)).1 z = 0
     rw [h0, mul_zero]
   -- Stacks 02RZ: the difference is `b` plus the locally finite sum of the component pieces
   have hgoal : ∀ α : CycleGroup C ((pullbackZeroScheme f L s).subschemeι ≫ (f ≫ p))
         (k + (r : ℤ)),
-      (∀ y' : (pullbackZeroScheme f L s).subscheme, (α - b).val y' = ∑ᶠ V, (Dfam V).val y') →
+      (∀ y' : (pullbackZeroScheme f L s).subscheme, (α - b).1 y' = ∑ᶠ V, (Dfam V).1 y') →
       IsRationallyEquivalentToZeroWithin C
         ((pullbackZeroScheme f L s).subschemeι ≫ (f ≫ p)) (k + (r : ℤ)) α
         ((pullbackZeroScheme f L s).subschemeι.base ⁻¹' (f.base ⁻¹' closure {x})) := by
@@ -1116,11 +1113,11 @@ private theorem gysinComponentDifference_rationallyEquivalentToZeroWithin_of_le
           (firstChernComponentClass C (f ≫ p) (k + (r : ℤ))
             ((Scheme.Modules.pullback f).obj L))).extendCycleGroup
         (hcast ▸ flatPullback C (f ≫ p) p f rfl r hf (k + 1)
-          (cycleAssociatedToClosedSubscheme C p (integralComponentAt x).subschemeι (k + 1)))).val y'
+          (cycleAssociatedToClosedSubscheme C p (integralComponentAt x).subschemeι (k + 1)))).1 y'
       = ∑ᶠ x' ∈ f.base ⁻¹' {x}, flatPullbackWeight C (f ≫ p) f (k + 1 + (r : ℤ)) x' *
           (firstChernComponentCycleAt C (f ≫ p) (k + (r : ℤ))
             (gysinOutComponentCycleRule C (f ≫ p) (k + (r : ℤ))
-              ((Scheme.Modules.pullback f).obj L)) x').val
+              ((Scheme.Modules.pullback f).obj L)) x').1
             ((pullbackZeroScheme f L s).subschemeι.base y') := by
     rw [extendCycleGroup_flatPullback_gysin_apply C p f r hf k L s
       (firstChernComponentClass C (f ≫ p) (k + (r : ℤ)) ((Scheme.Modules.pullback f).obj L))
@@ -1129,31 +1126,31 @@ private theorem gysinComponentDifference_rationallyEquivalentToZeroWithin_of_le
     rw [gysinComponentCycleAt_apply_eq_firstChernComponentCycleAt_apply C p f r k L s hle
       (show f.base x' = x from hx') y']
   have hR := flatPullback_gysinComponentCycleAt_apply_of_le C p f r hf k L s hle y'
-  have hbval : b.val y' = (properPushforward C
+  have hbval : b.1 y' = (properPushforward C
         (((integralComponentAt x).comap f).subschemeι ≫ (f ≫ p)) (f ≫ p)
-        ((integralComponentAt x).comap f).subschemeι rfl (k + (r : ℤ)) (a₀ - a₂)).val
+        ((integralComponentAt x).comap f).subschemeι rfl (k + (r : ℤ)) (a₀ - a₂)).1
         ((pullbackZeroScheme f L s).subschemeι.base y') := by
     rw [hbdef, ← hpushD' ((integralComponentAt x).comap f) hD'W' hinclW' (a₀ - a₂) y']
   have hsplitpush : (properPushforward C
         (((integralComponentAt x).comap f).subschemeι ≫ (f ≫ p)) (f ≫ p)
-        ((integralComponentAt x).comap f).subschemeι rfl (k + (r : ℤ)) (a₀ - a₂)).val
+        ((integralComponentAt x).comap f).subschemeι rfl (k + (r : ℤ)) (a₀ - a₂)).1
         ((pullbackZeroScheme f L s).subschemeι.base y') =
       (properPushforward C (((integralComponentAt x).comap f).subschemeι ≫ (f ≫ p)) (f ≫ p)
-        ((integralComponentAt x).comap f).subschemeι rfl (k + (r : ℤ)) a₀).val
+        ((integralComponentAt x).comap f).subschemeι rfl (k + (r : ℤ)) a₀).1
         ((pullbackZeroScheme f L s).subschemeι.base y') -
       (properPushforward C (((integralComponentAt x).comap f).subschemeι ≫ (f ≫ p)) (f ≫ p)
-        ((integralComponentAt x).comap f).subschemeι rfl (k + (r : ℤ)) a₂).val
+        ((integralComponentAt x).comap f).subschemeι rfl (k + (r : ℤ)) a₂).1
         ((pullbackZeroScheme f L s).subschemeι.base y') := by
     rw [properPushforward_sub]
     rfl
   have hXval : (flatPullback C (f ≫ p) p f rfl r hf k
-        (firstChernComponentCycleAt C p k (gysinOutComponentCycleRule C p k L) x)).val
+        (firstChernComponentCycleAt C p k (gysinOutComponentCycleRule C p k L) x)).1
         ((pullbackZeroScheme f L s).subschemeι.base y') -
       (flatPullback C (f ≫ p) p f rfl r hf k
-        (firstChernComponentCycleAt C p k (firstChernComponentCycleRule C p k L) x)).val
+        (firstChernComponentCycleAt C p k (firstChernComponentCycleRule C p k L) x)).1
         ((pullbackZeroScheme f L s).subschemeι.base y') =
       (properPushforward C (((integralComponentAt x).comap f).subschemeι ≫ (f ≫ p)) (f ≫ p)
-        ((integralComponentAt x).comap f).subschemeι rfl (k + (r : ℤ)) a₂).val
+        ((integralComponentAt x).comap f).subschemeι rfl (k + (r : ℤ)) a₂).1
         ((pullbackZeroScheme f L s).subschemeι.base y') := by
     rw [← hXside]
     rfl
@@ -1161,40 +1158,40 @@ private theorem gysinComponentDifference_rationallyEquivalentToZeroWithin_of_le
   have hS : (∑ᶠ x' ∈ f.base ⁻¹' {x}, flatPullbackWeight C (f ≫ p) f (k + 1 + (r : ℤ)) x' *
           (firstChernComponentCycleAt C (f ≫ p) (k + (r : ℤ))
             (gysinOutComponentCycleRule C (f ≫ p) (k + (r : ℤ))
-              ((Scheme.Modules.pullback f).obj L)) x').val
+              ((Scheme.Modules.pullback f).obj L)) x').1
             ((pullbackZeroScheme f L s).subschemeι.base y')) -
         (∑ᶠ x' ∈ f.base ⁻¹' {x}, flatPullbackWeight C (f ≫ p) f (k + 1 + (r : ℤ)) x' *
           (firstChernComponentCycleAt C (f ≫ p) (k + (r : ℤ))
             (firstChernComponentCycleRule C (f ≫ p) (k + (r : ℤ))
-              ((Scheme.Modules.pullback f).obj L)) x').val
+              ((Scheme.Modules.pullback f).obj L)) x').1
             ((pullbackZeroScheme f L s).subschemeι.base y')) =
-      ∑ᶠ V, (Dfam V).val y' := by
+      ∑ᶠ V, (Dfam V).1 y' := by
     rw [finsum_fibre_flatPullbackWeight_eq_components C (f ≫ p) f x (k + 1 + (r : ℤ))
         (fun x' ↦ (firstChernComponentCycleAt C (f ≫ p) (k + (r : ℤ))
           (gysinOutComponentCycleRule C (f ≫ p) (k + (r : ℤ))
-            ((Scheme.Modules.pullback f).obj L)) x').val
+            ((Scheme.Modules.pullback f).obj L)) x').1
           ((pullbackZeroScheme f L s).subschemeι.base y')),
       finsum_fibre_flatPullbackWeight_eq_components C (f ≫ p) f x (k + 1 + (r : ℤ))
         (fun x' ↦ (firstChernComponentCycleAt C (f ≫ p) (k + (r : ℤ))
           (firstChernComponentCycleRule C (f ≫ p) (k + (r : ℤ))
-            ((Scheme.Modules.pullback f).obj L)) x').val
+            ((Scheme.Modules.pullback f).obj L)) x').1
           ((pullbackZeroScheme f L s).subschemeι.base y')),
       ← finsum_sub_distrib (hfinsupp _ _) (hfinsupp _ _)]
     refine finsum_congr fun V ↦ ?_
     have hVdiff : (properPushforward C ((integralComponentAt
             (((integralComponentAt x).comap f).subschemeι.base
-              V.property.1.genericPoint)).subschemeι ≫ (f ≫ p))
+              V.2.1.genericPoint)).subschemeι ≫ (f ≫ p))
           ((pullbackZeroScheme f L s).subschemeι ≫ (f ≫ p))
-          (Scheme.IdealSheafData.inclusion (hgple V)) (hgpincl V) (k + (r : ℤ)) (ee V)).val y' =
+          (Scheme.IdealSheafData.inclusion (hgple V)) (hgpincl V) (k + (r : ℤ)) (ee V)).1 y' =
         (firstChernComponentCycleAt C (f ≫ p) (k + (r : ℤ))
             (gysinOutComponentCycleRule C (f ≫ p) (k + (r : ℤ))
               ((Scheme.Modules.pullback f).obj L))
-            (((integralComponentAt x).comap f).subschemeι.base V.property.1.genericPoint)).val
+            (((integralComponentAt x).comap f).subschemeι.base V.2.1.genericPoint)).1
             ((pullbackZeroScheme f L s).subschemeι.base y') -
           (firstChernComponentCycleAt C (f ≫ p) (k + (r : ℤ))
             (firstChernComponentCycleRule C (f ≫ p) (k + (r : ℤ))
               ((Scheme.Modules.pullback f).obj L))
-            (((integralComponentAt x).comap f).subschemeι.base V.property.1.genericPoint)).val
+            (((integralComponentAt x).comap f).subschemeι.base V.2.1.genericPoint)).1
             ((pullbackZeroScheme f L s).subschemeι.base y') := by
       rw [← hpushD' _ (hgple V) (hgpincl V) (ee V) y', hee V, properPushforward_sub,
         firstChernComponentCycleAt_eq C (f ≫ p) (k + (r : ℤ)) _ (hgpdim V),
@@ -1203,14 +1200,14 @@ private theorem gysinComponentDifference_rationallyEquivalentToZeroWithin_of_le
     rw [hDfam V]
     have hcoe : ∀ (n : ℤ) (c : CycleGroup C
         ((pullbackZeroScheme f L s).subschemeι ≫ (f ≫ p)) (k + (r : ℤ))),
-        (n • c).val y' = n * c.val y' := by
+        (n • c).1 y' = n * c.1 y' := by
       intro n c
       simp only [AddSubgroupClass.coe_zsmul, Function.locallyFinsuppWithin.coe_zsmul,
         Pi.smul_apply, smul_eq_mul]
     rw [hcoe, hVdiff, mul_sub]
   have hcoeff3 : ∀ α β γ : CycleGroup C
       ((pullbackZeroScheme f L s).subschemeι ≫ (f ≫ p)) (k + (r : ℤ)),
-      (α - β - γ).val y' = α.val y' - β.val y' - γ.val y' := fun _ _ _ ↦ rfl
+      (α - β - γ).1 y' = α.1 y' - β.1 y' - γ.1 y' := fun _ _ _ ↦ rfl
   rw [hcoeff3, hL, hR, hbval, hsplitpush, ← hS]
   linarith [hval₀ ((pullbackZeroScheme f L s).subschemeι.base y'), hXval]
 

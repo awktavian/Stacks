@@ -122,7 +122,7 @@ public theorem continuousInfinitesimalAutomorphisms_eq_top
     {x₀ : (continuousDeformationProjection (Λ := Λ) V ρ₀ hρ₀).Fiber A₀}
     {xε : (continuousDeformationProjection (Λ := Λ) V ρ₀ hρ₀).Fiber Aε}
     (g : A₀ ⟶ Aε) (e : Aε ⟶ A₀) (hpair : IsCanonicalDualNumberPair g e)
-    (i : x₀.val ⟶ xε.val)
+    (i : x₀.1 ⟶ xε.1)
     (hi : (continuousDeformationProjection (Λ := Λ) V ρ₀ hρ₀).IsHomLift g i) :
     infinitesimalAutomorphisms
       (continuousDeformationProjection_isCofiberedInGroupoids (Λ := Λ) V ρ₀ hρ₀)
@@ -133,11 +133,11 @@ public theorem continuousInfinitesimalAutomorphisms_eq_top
     exact MulEquiv.isField (Field.toIsField k) i₀.toMulEquiv
   have hA₀ : Limits.IsTerminal A₀ :=
     ArtinianLocalAlgCat.isTerminal_of_maximalIdeal_eq_bot A₀ hmax
-  have hx₀base : Limits.IsTerminal x₀.val.left.obj.base := by
-    rw [show x₀.val.left.obj.base = A₀ from x₀.property]
+  have hx₀base : Limits.IsTerminal x₀.1.left.obj.base := by
+    rw [show x₀.1.left.obj.base = A₀ from x₀.2]
     exact hA₀
-  have hterm : Limits.IsTerminal x₀.val :=
-    isTerminal_continuousDeformation (Λ := Λ) V ρ₀ hρ₀ x₀.val hx₀base
+  have hterm : Limits.IsTerminal x₀.1 :=
+    isTerminal_continuousDeformation (Λ := Λ) V ρ₀ hρ₀ x₀.1 hx₀base
   rw [Subgroup.eq_top_iff']
   intro a
   rw [mem_infinitesimalAutomorphisms_iff]
@@ -150,51 +150,39 @@ public theorem exists_isFirstOrderReduction_continuousDeformation
     (ρ₀ : Representation k Γ V) (hρ₀ : IsContinuousRepresentation ρ₀)
     {Aε : ArtinianLocalAlgCat.{u, w, w} Λ k}
     (xε : (continuousDeformationProjection (Λ := Λ) V ρ₀ hρ₀).Fiber Aε)
-    (eps : xε.val.left.obj.base) (hpi : ∀ a, xε.val.hom.hom.base.hom a = 0 ↔ eps ∣ a)
-    (hmul : ∀ a, eps * a = 0 ↔ eps ∣ a) :
-    IsFirstOrderReduction (κ := k) (V := V) eps
-      xε.val.hom.hom.base.hom.toRingHom xε.val.hom.hom.map := by
+    (hNE : Nonempty (xε.1.left.obj.base ≃ₐ[Λ] DualNumber k)) :
+    ∃ eps : xε.1.left.obj.base,
+      IsFirstOrderReduction (κ := k) (V := V) eps
+        xε.1.hom.hom.base.hom.toRingHom xε.1.hom.hom.map := by
   classical
-  have : Module.Free xε.val.left.obj.base xε.val.left.obj.carrier :=
+  obtain ⟨eps, hpi, hmul⟩ := ArtinianLocalAlgCat.exists_eps hNE
+    (IsLocalRing.maximalIdeal_eq_bot (R := k)) xε.1.hom.hom.base
+  refine ⟨eps, ?_⟩
+  have : Module.Free xε.1.left.obj.base xε.1.left.obj.carrier :=
     Module.free_of_flat_of_isLocalRing
-  let bM := Module.Free.chooseBasis xε.val.left.obj.base xε.val.left.obj.carrier
-  have : Finite (Module.Free.ChooseBasisIndex xε.val.left.obj.base
-      xε.val.left.obj.carrier) := Module.Finite.finite_basis bM
-  let pi : xε.val.left.obj.base →+* k := xε.val.hom.hom.base.hom.toRingHom
-  let psi : xε.val.left.obj.carrier →+ V := xε.val.hom.hom.map
-  have hsmul : ∀ (a : xε.val.left.obj.base) (mm : xε.val.left.obj.carrier),
-      psi (a • mm) = pi a • psi mm := xε.val.hom.hom.map_smul
-  let : Algebra xε.val.left.obj.base k := pi.toAlgebra
-  let : Module xε.val.left.obj.base V := Module.compHom V pi
-  have : IsScalarTower xε.val.left.obj.base k V :=
+  let bM := Module.Free.chooseBasis xε.1.left.obj.base xε.1.left.obj.carrier
+  have : Finite (Module.Free.ChooseBasisIndex xε.1.left.obj.base
+      xε.1.left.obj.carrier) := Module.Finite.finite_basis bM
+  let pi : xε.1.left.obj.base →+* k := xε.1.hom.hom.base.hom.toRingHom
+  let psi : xε.1.left.obj.carrier →+ V := xε.1.hom.hom.map
+  have hsmul : ∀ (a : xε.1.left.obj.base) (mm : xε.1.left.obj.carrier),
+      psi (a • mm) = pi a • psi mm := xε.1.hom.hom.map_smul
+  let : Algebra xε.1.left.obj.base k := pi.toAlgebra
+  let : Module xε.1.left.obj.base V := Module.compHom V pi
+  have : IsScalarTower xε.1.left.obj.base k V :=
     IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
   have hbc : IsBaseChange (k : Type w) (restrictAddHom pi psi hsmul) :=
-    xε.val.hom.hom.isBaseChange
+    xε.1.hom.hom.isBaseChange
   let bV : Module.Basis _ k V := (bM.baseChange (k : Type w)).map hbc.equiv
-  have hbV : ∀ j, bV j = xε.val.hom.hom.map (bM j) := by
+  have hbV : ∀ j, bV j = xε.1.hom.hom.map (bM j) := by
     intro j
     change hbc.equiv ((bM.baseChange (k : Type w)) j) = _
     rw [Module.Basis.baseChange_apply, IsBaseChange.equiv_tmul, one_smul]
     rfl
   exact isFirstOrderReduction_of_basis bM bV hpi hmul
     (ArtinianLocalAlgCat.hom_surjective _ _
-      (IsLocalRing.maximalIdeal_eq_bot (R := k)) xε.val.hom.hom.base)
-    xε.val.hom.hom.map_smul hbV
-
-/-- A continuous deformation of `(V, ρ₀)` over a coefficient algebra isomorphic to the dual
-numbers exhibits `V` as a first-order reduction of its module. -/
-public theorem exists_isFirstOrderReduction_continuousDeformation
-    (V : Type w) [AddCommGroup V] [Module k V] [Module.Finite k V]
-    (ρ₀ : Representation k Γ V) (hρ₀ : IsContinuousRepresentation ρ₀)
-    {Aε : ArtinianLocalAlgCat.{u, w, w} Λ k}
-    (xε : (continuousDeformationProjection (Λ := Λ) V ρ₀ hρ₀).Fiber Aε)
-    (hNE : Nonempty (xε.val.left.obj.base ≃ₐ[Λ] DualNumber k)) :
-    ∃ eps : xε.val.left.obj.base,
-      IsFirstOrderReduction (κ := k) (V := V) eps
-        xε.val.hom.hom.base.hom.toRingHom xε.val.hom.hom.map := by
-  obtain ⟨eps, hpi, hmul⟩ := ArtinianLocalAlgCat.exists_eps hNE
-    (IsLocalRing.maximalIdeal_eq_bot (R := k)) xε.val.hom.hom.base
-  exact ⟨eps, isFirstOrderReduction_continuousDeformation_of_eps V ρ₀ hρ₀ xε eps hpi hmul⟩
+      (IsLocalRing.maximalIdeal_eq_bot (R := k)) xε.1.hom.hom.base)
+    xε.1.hom.hom.map_smul hbV
 
 /-- The automorphism group of a first-order continuous deformation of `(V, ρ₀)` in its fibre is
 the multiplicative presentation of the `Γ`-equivariant endomorphisms of `V`: an automorphism is
@@ -204,38 +192,38 @@ public noncomputable def continuousAutEquivInvariants
     (ρ₀ : Representation k Γ V) (hρ₀ : IsContinuousRepresentation ρ₀)
     {Aε : ArtinianLocalAlgCat.{u, w, w} Λ k}
     (xε : (continuousDeformationProjection (Λ := Λ) V ρ₀ hρ₀).Fiber Aε)
-    (eps : xε.val.left.obj.base)
+    (eps : xε.1.left.obj.base)
     (hfo : IsFirstOrderReduction (κ := k) (V := V) eps
-      xε.val.hom.hom.base.hom.toRingHom xε.val.hom.hom.map) :
+      xε.1.hom.hom.base.hom.toRingHom xε.1.hom.hom.map) :
     Aut xε ≃* Multiplicative ↥((Representation.linHom ρ₀ ρ₀).invariants) := by
   classical
   have hequiv : ∀ φ : ↥((Representation.linHom ρ₀ ρ₀).invariants),
-      ∀ (γ : Γ) (mm : xε.val.left.obj.carrier),
-        epsEndo hfo φ.val (xε.val.left.obj.action γ mm) =
-          xε.val.left.obj.action γ (epsEndo hfo φ.val mm) := fun φ ↦
-    (epsEndo_equivariant_iff hfo xε.val.left.obj.action ρ₀
-      xε.val.hom.hom.equivariant φ.val).mpr
-      ((mem_invariants_linHom_iff ρ₀ φ.val).mp φ.property)
+      ∀ (γ : Γ) (mm : xε.1.left.obj.carrier),
+        epsEndo hfo φ.1 (xε.1.left.obj.action γ mm) =
+          xε.1.left.obj.action γ (epsEndo hfo φ.1 mm) := fun φ ↦
+    (epsEndo_equivariant_iff hfo xε.1.left.obj.action ρ₀
+      xε.1.hom.hom.equivariant φ.1).mpr
+      ((mem_invariants_linHom_iff ρ₀ φ.1).mp φ.2)
   let mkHom : ↥((Representation.linHom ρ₀ ρ₀).invariants) →
-      (xε.val.left.obj ⟶ xε.val.left.obj) := fun φ ↦
-    { base := 𝟙 xε.val.left.obj.base
-      map := (epsEndo hfo φ.val).toAddMonoidHom
-      map_smul := fun r mm ↦ (epsEndo hfo φ.val).map_smul r mm
+      (xε.1.left.obj ⟶ xε.1.left.obj) := fun φ ↦
+    { base := 𝟙 xε.1.left.obj.base
+      map := (epsEndo hfo φ.1).toAddMonoidHom
+      map_smul := fun r mm ↦ (epsEndo hfo φ.1).map_smul r mm
       equivariant := hequiv φ
       isBaseChange := IsBaseChange.ofEquiv
-        (LinearEquiv.ofBijective (epsEndo hfo φ.val) (epsEndo_bijective hfo φ.val)) }
+        (LinearEquiv.ofBijective (epsEndo hfo φ.1) (epsEndo_bijective hfo φ.1)) }
   let mkSub : ↥((Representation.linHom ρ₀ ρ₀).invariants) →
-      (xε.val.left ⟶ xε.val.left) := fun φ ↦ ObjectProperty.homMk (mkHom φ)
-  let mkOver : ↥((Representation.linHom ρ₀ ρ₀).invariants) → (xε.val ⟶ xε.val) := fun φ ↦
+      (xε.1.left ⟶ xε.1.left) := fun φ ↦ ObjectProperty.homMk (mkHom φ)
+  let mkOver : ↥((Representation.linHom ρ₀ ρ₀).invariants) → (xε.1 ⟶ xε.1) := fun φ ↦
     Over.homMk (mkSub φ) (ObjectProperty.hom_ext _
       (FiniteProjectiveRepresentation.Hom.ext (Category.id_comp _)
-        (AddMonoidHom.ext fun mm ↦ map_epsEndo hfo φ.val mm)))
+        (AddMonoidHom.ext fun mm ↦ map_epsEndo hfo φ.1 mm)))
   have hlift : ∀ φ : ↥((Representation.linHom ρ₀ ρ₀).invariants),
       (continuousDeformationProjection (Λ := Λ) V ρ₀ hρ₀).IsHomLift (𝟙 Aε) (mkOver φ) := by
     intro φ
-    refine IsHomLift.of_fac' _ (𝟙 Aε) (mkOver φ) xε.property xε.property ?_
+    refine IsHomLift.of_fac' _ (𝟙 Aε) (mkOver φ) xε.2 xε.2 ?_
     have hid : (continuousDeformationProjection (Λ := Λ) V ρ₀ hρ₀).map (mkOver φ) =
-        𝟙 ((continuousDeformationProjection (Λ := Λ) V ρ₀ hρ₀).obj xε.val) := rfl
+        𝟙 ((continuousDeformationProjection (Λ := Λ) V ρ₀ hρ₀).obj xε.1) := rfl
     rw [hid, Category.id_comp, eqToHom_trans, eqToHom_refl]
   let mkFib : ↥((Representation.linHom ρ₀ ρ₀).invariants) → (xε ⟶ xε) := fun φ ↦
     ⟨mkOver φ, hlift φ⟩
@@ -245,64 +233,64 @@ public noncomputable def continuousAutEquivInvariants
     refine Subtype.ext (Over.OverMorphism.ext (ObjectProperty.hom_ext _
       (FiniteProjectiveRepresentation.Hom.ext (Category.id_comp _)
         (AddMonoidHom.ext fun mm ↦ ?_))))
-    change epsEndo hfo φ'.val (epsEndo hfo φ.val mm) = epsEndo hfo (φ + φ').val mm
+    change epsEndo hfo φ'.1 (epsEndo hfo φ.1 mm) = epsEndo hfo (φ + φ').1 mm
     rw [epsEndo_epsEndo hfo]
-    change epsEndo hfo (φ'.val + φ.val) mm = epsEndo hfo (φ.val + φ'.val) mm
+    change epsEndo hfo (φ'.1 + φ.1) mm = epsEndo hfo (φ.1 + φ'.1) mm
     rw [add_comm]
   have hzero : mkFib 0 = 𝟙 xε := by
     refine Subtype.ext (Over.OverMorphism.ext (ObjectProperty.hom_ext _
       (FiniteProjectiveRepresentation.Hom.ext rfl (AddMonoidHom.ext fun mm ↦ ?_))))
     exact epsEndo_zero hfo mm
   let F : Multiplicative ↥((Representation.linHom ρ₀ ρ₀).invariants) →* Aut xε :=
-    { toFun := fun x ↦ Aut.of
+    { toFun := fun x ↦
         { hom := mkFib (Multiplicative.toAdd x)
           inv := mkFib (-Multiplicative.toAdd x)
           hom_inv_id := by rw [hcomp, add_neg_cancel, hzero]
           inv_hom_id := by rw [hcomp, neg_add_cancel, hzero] }
-      map_one' := Aut.ext (Iso.ext hzero)
-      map_mul' := fun x y ↦ Aut.ext (Iso.ext (by
+      map_one' := Iso.ext hzero
+      map_mul' := fun x y ↦ Iso.ext (by
         change mkFib (Multiplicative.toAdd x + Multiplicative.toAdd y) =
           mkFib (Multiplicative.toAdd y) ≫ mkFib (Multiplicative.toAdd x)
-        rw [hcomp, add_comm])) }
+        rw [hcomp, add_comm]) }
   have hFhom : ∀ (x : Multiplicative ↥((Representation.linHom ρ₀ ρ₀).invariants))
-      (mm : xε.val.left.obj.carrier), (F x).asIso.hom.val.left.hom.map mm =
-        epsEndo hfo (Multiplicative.toAdd x).val mm := fun _ _ ↦ rfl
+      (mm : xε.1.left.obj.carrier), (F x).hom.1.left.hom.map mm =
+        epsEndo hfo (Multiplicative.toAdd x).1 mm := fun _ _ ↦ rfl
   have hinj : Function.Injective F := by
     intro x y hxy
     refine Multiplicative.toAdd.injective (Subtype.ext (epsEndo_inj hfo fun mm ↦ ?_))
     rw [← hFhom x mm, ← hFhom y mm, hxy]
   have hsurj : Function.Surjective F := by
     intro a
-    have := a.asIso.hom.property
-    have hub : a.asIso.hom.val.left.hom.base = 𝟙 xε.val.left.obj.base := by
+    have := a.hom.2
+    have hub : a.hom.1.left.hom.base = 𝟙 xε.1.left.obj.base := by
       have hfac := IsHomLift.fac'
-        (continuousDeformationProjection (Λ := Λ) V ρ₀ hρ₀) (𝟙 Aε) a.asIso.hom.val
-      have h2 : (continuousDeformationProjection (Λ := Λ) V ρ₀ hρ₀).map a.asIso.hom.val =
-          𝟙 ((continuousDeformationProjection (Λ := Λ) V ρ₀ hρ₀).obj xε.val) := by
+        (continuousDeformationProjection (Λ := Λ) V ρ₀ hρ₀) (𝟙 Aε) a.hom.1
+      have h2 : (continuousDeformationProjection (Λ := Λ) V ρ₀ hρ₀).map a.hom.1 =
+          𝟙 ((continuousDeformationProjection (Λ := Λ) V ρ₀ hρ₀).obj xε.1) := by
         simp only [Category.id_comp, eqToHom_trans, eqToHom_refl] at hfac
         simpa using hfac
       exact h2
-    let χ : xε.val.left.obj.carrier →ₗ[xε.val.left.obj.base] xε.val.left.obj.carrier :=
-      { toFun := a.asIso.hom.val.left.hom.map
-        map_add' := a.asIso.hom.val.left.hom.map.map_add
+    let χ : xε.1.left.obj.carrier →ₗ[xε.1.left.obj.base] xε.1.left.obj.carrier :=
+      { toFun := a.hom.1.left.hom.map
+        map_add' := a.hom.1.left.hom.map.map_add
         map_smul' := fun r mm ↦ by
-          change a.asIso.hom.val.left.hom.map (r • mm) = r • a.asIso.hom.val.left.hom.map mm
-          rw [a.asIso.hom.val.left.hom.map_smul, hub]
+          change a.hom.1.left.hom.map (r • mm) = r • a.hom.1.left.hom.map mm
+          rw [a.hom.1.left.hom.map_smul, hub]
           rfl }
-    have hχψ : ∀ mm, xε.val.hom.hom.map (χ mm) = xε.val.hom.hom.map mm := fun mm ↦
+    have hχψ : ∀ mm, xε.1.hom.hom.map (χ mm) = xε.1.hom.hom.map mm := fun mm ↦
       congrArg
-        (fun q : FiniteProjectiveRepresentation.Hom xε.val.left.obj
+        (fun q : FiniteProjectiveRepresentation.Hom xε.1.left.obj
           (continuousSpecialFiber (Λ := Λ) V ρ₀ hρ₀).obj ↦ q.map mm)
-        (congrArg (fun q : xε.val.left ⟶ (continuousSpecialFiber (Λ := Λ) V ρ₀ hρ₀) ↦ q.hom)
-          (Over.w a.asIso.hom.val))
+        (congrArg (fun q : xε.1.left ⟶ (continuousSpecialFiber (Λ := Λ) V ρ₀ hρ₀) ↦ q.hom)
+          (Over.w a.hom.1))
     obtain ⟨φ, hφ⟩ := exists_epsEndo hfo χ hχψ
     have hφinv : φ ∈ (Representation.linHom ρ₀ ρ₀).invariants := by
       rw [mem_invariants_linHom_iff]
-      refine (epsEndo_equivariant_iff hfo xε.val.left.obj.action ρ₀
-        xε.val.hom.hom.equivariant φ).mp fun γ mm ↦ ?_
+      refine (epsEndo_equivariant_iff hfo xε.1.left.obj.action ρ₀
+        xε.1.hom.hom.equivariant φ).mp fun γ mm ↦ ?_
       rw [← hφ, ← hφ]
-      exact a.asIso.hom.val.left.hom.equivariant γ mm
-    refine ⟨Multiplicative.ofAdd ⟨φ, hφinv⟩, Aut.ext <| Iso.ext (Subtype.ext
+      exact a.hom.1.left.hom.equivariant γ mm
+    refine ⟨Multiplicative.ofAdd ⟨φ, hφinv⟩, Iso.ext (Subtype.ext
       (Over.OverMorphism.ext (ObjectProperty.hom_ext _
         (FiniteProjectiveRepresentation.Hom.ext hub.symm
           (AddMonoidHom.ext fun mm ↦ ?_)))))⟩
@@ -320,16 +308,16 @@ public noncomputable def continuousInfinitesimalAutomorphismsEquivH0
     {x₀ : (continuousDeformationProjection (Λ := Λ) V ρ₀ hρ₀).Fiber A₀}
     {xε : (continuousDeformationProjection (Λ := Λ) V ρ₀ hρ₀).Fiber Aε}
     (g : A₀ ⟶ Aε) (e : Aε ⟶ A₀) (hpair : IsCanonicalDualNumberPair g e)
-    (i : x₀.val ⟶ xε.val)
+    (i : x₀.1 ⟶ xε.1)
     (hi : (continuousDeformationProjection (Λ := Λ) V ρ₀ hρ₀).IsHomLift g i) :
     ↥(infinitesimalAutomorphisms
         (continuousDeformationProjection_isCofiberedInGroupoids (Λ := Λ) V ρ₀ hρ₀)
         g e hpair i hi) ≃*
       Multiplicative (groupCohomology (Rep.of (Representation.linHom ρ₀ ρ₀)) 0) := by
-  have hNE : Nonempty (xε.val.left.obj.base ≃ₐ[Λ] DualNumber k) := by
+  have hNE : Nonempty (xε.1.left.obj.base ≃ₐ[Λ] DualNumber k) := by
     obtain ⟨-, iε, -, -, -⟩ := hpair
     exact ⟨(ArtinianLocalAlgCat.algEquivOfEq
-      (show xε.val.left.obj.base = Aε from xε.property)).trans iε⟩
+      (show xε.1.left.obj.base = Aε from xε.2)).trans iε⟩
   have hfo := exists_isFirstOrderReduction_continuousDeformation V ρ₀ hρ₀ xε hNE
   let L : groupCohomology (Rep.of (Representation.linHom ρ₀ ρ₀)) 0 ≃ₗ[k]
       ↥((Representation.linHom ρ₀ ρ₀).invariants) :=
@@ -357,7 +345,7 @@ public theorem finiteDimensional_continuousInfinitesimalAutomorphisms
     {x₀ : (continuousDeformationProjection (Λ := Λ) V ρ₀ hρ₀).Fiber A₀}
     {xε : (continuousDeformationProjection (Λ := Λ) V ρ₀ hρ₀).Fiber Aε}
     (g : A₀ ⟶ Aε) (e : Aε ⟶ A₀) (hpair : IsCanonicalDualNumberPair g e)
-    (i : x₀.val ⟶ xε.val)
+    (i : x₀.1 ⟶ xε.1)
     (hi : (continuousDeformationProjection (Λ := Λ) V ρ₀ hρ₀).IsHomLift g i) :
     let G := ↥(infinitesimalAutomorphisms
       (continuousDeformationProjection_isCofiberedInGroupoids (Λ := Λ) V ρ₀ hρ₀)
@@ -423,7 +411,7 @@ public theorem finiteDimensional_continuousTangentSpace
       (continuousSpecialFiber (Λ := Λ) V ρ₀ hρ₀))
     let hD := isDeformationCategory_continuousDeformationCategory (Λ := Λ) V ρ₀ hρ₀
     letI : Fact (Deformation.IsPredeformationCategory 𝓕.p) := ⟨hD.predeformation⟩
-    letI : Fact (Deformation.SchlessingerConditionS2 (Functor.Elements.π
+    letI : Fact (Deformation.SchlessingerConditionS2 (CategoryOfElements.π
         (Deformation.isomorphismClasses 𝓕 hD.predeformation.cofibered))) :=
       ⟨Deformation.Artin.schlessingerConditionS2_isomorphismClasses_of_isDeformationCategory
         𝓕 hD⟩

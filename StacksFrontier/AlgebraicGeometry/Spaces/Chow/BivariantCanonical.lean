@@ -266,49 +266,49 @@ structure BivariantClassCanonical {X Y : D.Ambient} (sX : X ⟶ D.space) (hX : D
     (hX' : D.IsGood (pullback.fst f g ≫ sX))
     (L : Modules.{u, u} D.site D.base D.base_mem Y' hY'.1) (t : L.sections)
     (hL : IsInvertibleSheaf D (g ≫ sY) hY' L)
-    (hXd : D.IsGood (pullback.fst f ((vanishingLocus D (g ≫ sY) hY' L t).val.ι ≫ g) ≫ sX))
-    (iso : pullback f ((vanishingLocus D (g ≫ sY) hY' L t).val.ι ≫ g) ≅
-      (bivariantPullbackVanishingLocus D sX sY f g hY' hX' L t).val.toFunctor)
-    (_hiso : iso.hom ≫ (bivariantPullbackVanishingLocus D sX sY f g hY' hX' L t).val.ι =
-      bivariantBaseChangeMap D f g (vanishingLocus D (g ≫ sY) hY' L t).val.ι)
-    (hbase : iso.hom ≫ ((bivariantPullbackVanishingLocus D sX sY f g hY' hX' L t).val.ι ≫
+    (hXd : D.IsGood (pullback.fst f ((vanishingLocus D (g ≫ sY) hY' L t).1.ι ≫ g) ≫ sX))
+    (iso : pullback f ((vanishingLocus D (g ≫ sY) hY' L t).1.ι ≫ g) ≅
+      (bivariantPullbackVanishingLocus D sX sY f g hY' hX' L t).1.toFunctor)
+    (_hiso : iso.hom ≫ (bivariantPullbackVanishingLocus D sX sY f g hY' hX' L t).1.ι =
+      bivariantBaseChangeMap D f g (vanishingLocus D (g ≫ sY) hY' L t).1.ι)
+    (hbase : iso.hom ≫ ((bivariantPullbackVanishingLocus D sX sY f g hY' hX' L t).1.ι ≫
         pullback.fst f g ≫ sX) =
-      pullback.fst f ((vanishingLocus D (g ≫ sY) hY' L t).val.ι ≫ g) ≫ sX)
+      pullback.fst f ((vanishingLocus D (g ≫ sY) hY' L t).1.ι ≫ g) ≫ sX)
     (hisoProper : IsProper D.site D.base D.base_mem iso.hom) (k : ℤ)
     (α : CycleGroup D (g ≫ sY) (k + 1)),
     ∃ (β : CycleGroup D (pullback.fst f g ≫ sX) (k - p + 1))
-      (γ : CycleGroup D (pullback.fst f ((vanishingLocus D (g ≫ sY) hY' L t).val.ι ≫ g) ≫ sX)
+      (γ : CycleGroup D (pullback.fst f ((vanishingLocus D (g ≫ sY) hY' L t).1.ι ≫ g) ≫ sX)
         (k - p)),
       cap g hY' hX' (k + 1)
             (chowClassCanonical.{v} D (g ≫ sY) hY' (k + 1) α) =
           chowClassCanonical.{v} D (pullback.fst f g ≫ sX) hX' (k + 1 - p)
             (cycleGroupDegreeCongr D (pullback.fst f g ≫ sX) (by omega) β) ∧
-        cap ((vanishingLocus D (g ≫ sY) hY' L t).val.ι ≫ g)
+        cap ((vanishingLocus D (g ≫ sY) hY' L t).1.ι ≫ g)
               (isGood_vanishingLocus D (g ≫ sY) hY' L t) hXd k
-              (chowClassCanonical.{v} D ((vanishingLocus D (g ≫ sY) hY' L t).val.ι ≫ g ≫ sY)
+              (chowClassCanonical.{v} D ((vanishingLocus D (g ≫ sY) hY' L t).1.ι ≫ g ≫ sY)
                 (isGood_vanishingLocus D (g ≫ sY) hY' L t) k
                 (gysinCycleMap D (g ≫ sY) (vanishingLocus D (g ≫ sY) hY' L t)
                   (isGood_vanishingLocus D (g ≫ sY) hY' L t) k
                   (sectionGysinRule D (g ≫ sY) hY' L t k hL) α)) =
             chowClassCanonical.{v} D
-              (pullback.fst f ((vanishingLocus D (g ≫ sY) hY' L t).val.ι ≫ g) ≫ sX) hXd (k - p)
+              (pullback.fst f ((vanishingLocus D (g ≫ sY) hY' L t).1.ι ≫ g) ≫ sX) hXd (k - p)
               γ ∧
           chowClassCanonical.{v} D
-              ((bivariantPullbackVanishingLocus D sX sY f g hY' hX' L t).val.ι ≫
+              ((bivariantPullbackVanishingLocus D sX sY f g hY' hX' L t).1.ι ≫
                 pullback.fst f g ≫ sX)
               (isGood_vanishingLocus D (pullback.fst f g ≫ sX) hX'
                 (bivariantPullbackSheaf D sX sY f g hY' hX' L)
                 (bivariantPullbackSection D sX sY f g hY' hX' L t)) (k - p)
               (properCyclePushforward D
-                (pullback.fst f ((vanishingLocus D (g ≫ sY) hY' L t).val.ι ≫ g) ≫ sX) hXd
-                ((bivariantPullbackVanishingLocus D sX sY f g hY' hX' L t).val.ι ≫
+                (pullback.fst f ((vanishingLocus D (g ≫ sY) hY' L t).1.ι ≫ g) ≫ sX) hXd
+                ((bivariantPullbackVanishingLocus D sX sY f g hY' hX' L t).1.ι ≫
                   pullback.fst f g ≫ sX)
                 (isGood_vanishingLocus D (pullback.fst f g ≫ sX) hX'
                   (bivariantPullbackSheaf D sX sY f g hY' hX' L)
                   (bivariantPullbackSection D sX sY f g hY' hX' L t)) hbase
                 hisoProper.2.1.2 (k - p) γ) =
             chowClassCanonical.{v} D
-              ((bivariantPullbackVanishingLocus D sX sY f g hY' hX' L t).val.ι ≫
+              ((bivariantPullbackVanishingLocus D sX sY f g hY' hX' L t).1.ι ≫
                 pullback.fst f g ≫ sX)
               (isGood_vanishingLocus D (pullback.fst f g ≫ sX) hX'
                 (bivariantPullbackSheaf D sX sY f g hY' hX' L)

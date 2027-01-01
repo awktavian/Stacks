@@ -36,13 +36,6 @@ the statement that this restriction of derivations is bijective.
 * [Stacks Project, Tag 04BL](https://stacks.math.columbia.edu/tag/04BL)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.hasSheafify_representedSmallEtale_addCommGrpCat
-attribute [local instance] AlgebraicGeometry.Space.hasSheafify_representedZariski_addCommGrpCat
-attribute [local instance]
-  AlgebraicGeometry.Space.wEqualsLocallyBijective_representedSmallEtale_addCommGrpCat
-attribute [local instance]
-  AlgebraicGeometry.Space.wEqualsLocallyBijective_representedZariski_addCommGrpCat
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -62,10 +55,9 @@ values in a sheaf of `𝒪_X`-modules `T` gives the `f_0^{-1}𝒪_{Y₀}`-deriva
 def representedEpsilonDerivationRestriction
     (T : _root_.SheafOfModules.{u + 1} (Stacks.SheafOfModules.Tensor.ringSheaf
       (smallEtaleRingedTopos B S hS (representedAlgebraicSpace B S hS U)).O))
-    (D : PresheafOfModulesOfCommRing.Derivation' T.val
+    (D : T.val.Derivation'
       (smallEtaleRingedToposHom B S hS (representedSpaceMap B S hS φ)).fSharpInverseImage.hom) :
-    PresheafOfModulesOfCommRing.Derivation'
-        ((representedEpsilonModulePushforward B S hS U).obj T).val
+    ((representedEpsilonModulePushforward B S hS U).obj T).val.Derivation'
       (representedZariskiSchemeHom B S hS φ).fSharpInverseImage.hom :=
   Stacks.SheafOfModules.derivationPushforwardOfSquare.{u, u, u, u + 1, u, u} _ _ _ _ _
     (representedToZariskiRingedToposSiteHom B S hS U).u _ _ _ _ _

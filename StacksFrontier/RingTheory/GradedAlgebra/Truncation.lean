@@ -238,7 +238,7 @@ def degreeEquiv (d : ℕ) : truncation 𝒜 d ≃+ grading 𝒜 d where
   invFun x := (x : TruncationRing 𝒜) d
   left_inv a := DirectSum.of_eq_same (β := fun e ↦ ↥(truncation 𝒜 e)) d a
   right_inv x := by
-    obtain ⟨a, ha⟩ := (mem_grading_iff 𝒜).mp x.property
+    obtain ⟨a, ha⟩ := (mem_grading_iff 𝒜).mp x.2
     refine Subtype.ext ?_
     change DirectSum.of (fun e ↦ ↥(truncation 𝒜 e)) d ((x : TruncationRing 𝒜) d) =
       (x : TruncationRing 𝒜)
@@ -358,7 +358,7 @@ theorem coe_sigma_apply (a : A) (ha : a ∈ truncation 𝒜 0) :
 
 /-- The inclusion `A_d → A_{≥ d}` of a homogeneous part into the truncation it generates. -/
 def ofHomogeneous (d : ℕ) : ↥(𝒜 d) →+ ↥(truncation 𝒜 d) where
-  toFun a := ⟨a, mem_truncation_of_mem 𝒜 le_rfl a.property⟩
+  toFun a := ⟨a, mem_truncation_of_mem 𝒜 le_rfl a.2⟩
   map_zero' := rfl
   map_add' _ _ := rfl
 
@@ -413,7 +413,7 @@ def tauRingHom : TruncationRing 𝒜 →+* A :=
   DirectSum.toSemiring
     (fun d ↦ (GradedRing.proj 𝒜 d).comp (AddSubgroupClass.subtype (truncation 𝒜 d)))
     (DirectSum.decompose_of_mem_same 𝒜 (SetLike.one_mem_graded 𝒜))
-    fun a b ↦ proj_mul_of_mem_truncation 𝒜 a.property b.property
+    fun a b ↦ proj_mul_of_mem_truncation 𝒜 a.2 b.2
 
 /-- `tauRingHom` sends `a⁽ᵈ⁾` to the degree-`d` homogeneous component of `a`. -/
 @[simp]
@@ -510,9 +510,9 @@ theorem tau_comp_psi : s.tau.comp s.psi = GradedRingHom.id 𝒜 := by
     refine DirectSum.Decomposition.inductionOn 𝒜 ?_ ?_ ?_
     · rw [map_zero, map_zero]
     · intro d x
-      rw [s.psi_apply d (x : A) x.property (mem_truncation_of_mem 𝒜 le_rfl x.property),
-        s.tau_apply d (x : A) (mem_truncation_of_mem 𝒜 le_rfl x.property),
-        proj_of_mem_same 𝒜 x.property]
+      rw [s.psi_apply d (x : A) x.2 (mem_truncation_of_mem 𝒜 le_rfl x.2),
+        s.tau_apply d (x : A) (mem_truncation_of_mem 𝒜 le_rfl x.2),
+        proj_of_mem_same 𝒜 x.2]
     · intro x y hx hy
       rw [map_add, map_add, hx, hy]
   exact GradedRingHom.ext key
@@ -525,9 +525,8 @@ theorem tau_surjective : Function.Surjective s.tau := fun a ↦
 /-- `a⁽ᵈ⁾ · b⁽ᵉ⁾ = (ab)⁽ᵈ⁺ᵉ⁾`, in bundled form. -/
 theorem coe_degreeEquiv_mul' {d e : ℕ} (a : truncation 𝒜 d) (b : truncation 𝒜 e) :
     ((s.degreeEquiv d a : s.B)) * ((s.degreeEquiv e b : s.B)) =
-      ((s.degreeEquiv (d + e)
-          ⟨(a : A) * (b : A), mul_mem_truncation 𝒜 a.property b.property⟩ : s.B)) :=
-  s.degreeEquiv_mul d e a b a.property b.property _
+      ((s.degreeEquiv (d + e) ⟨(a : A) * (b : A), mul_mem_truncation 𝒜 a.2 b.2⟩ : s.B)) :=
+  s.degreeEquiv_mul d e a b a.2 b.2 _
 
 /-- `1⁽⁰⁾ = 1`: the unit of `B` is the degree-zero element attached to `1`. -/
 theorem coe_degreeEquiv_one :
@@ -569,7 +568,7 @@ theorem compareAddHom_apply (d : ℕ) (a : truncation 𝒜 d) :
     compareAddHom 𝒜 s t ((s.degreeEquiv d a : s.B)) = ((t.degreeEquiv d a : t.B)) := by
   have hd : DirectSum.decompose s.grading ((s.degreeEquiv d a : s.B)) =
       DirectSum.of (fun e ↦ ↥(s.grading e)) d (s.degreeEquiv d a) :=
-    DirectSum.decompose_of_mem s.grading (s.degreeEquiv d a).property
+    DirectSum.decompose_of_mem s.grading (s.degreeEquiv d a).2
   have h0 : compareAddHom 𝒜 s t ((s.degreeEquiv d a : s.B)) =
       DirectSum.toAddMonoid (compareSummand 𝒜 s t)
         (DirectSum.decompose s.grading ((s.degreeEquiv d a : s.B))) := rfl

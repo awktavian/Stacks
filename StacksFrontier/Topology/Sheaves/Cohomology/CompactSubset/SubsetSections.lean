@@ -123,10 +123,10 @@ theorem pullbackToGerm_neighborhoodSectionRestriction (F : X.Sheaf (Type u)) (Z 
     (pullbackToGerm (Stacks.subsetInclusion X Z) F).hom.app (op ⊤)
       (neighborhoodSectionRestriction F Z U s) =
       GermPullback.ofSection (g := ConcreteCategory.hom (Stacks.subsetInclusion X Z))
-        (W := ⊤) (V := U.obj) (fun z ↦ U.property z.val.property) s := by
+        (W := ⊤) (V := U.obj) (fun z ↦ U.property z.1.2) s := by
   set g := Stacks.subsetInclusion X Z with hg
   set W := (Opens.map g).obj U.obj with hW
-  have hle : (⊤ : Opens (TopCat.of Z)) ≤ W := fun z _ ↦ U.property z.property
+  have hle : (⊤ : Opens (TopCat.of Z)) ≤ W := fun z _ ↦ U.property z.2
   set H := restrictTypeToSubset F Z with hH
   set m := (pullbackToGerm g F).hom with hm
   set t := ((TopCat.Sheaf.pullbackPushforwardAdjunction (Type u) g).unit.app F).hom.app
@@ -137,9 +137,9 @@ theorem pullbackToGerm_neighborhoodSectionRestriction (F : X.Sheaf (Type u)) (Z 
     congrArg (fun f ↦ f t) (m.naturality (homOfLE hle).op)
   have hu : m.app (op W) t =
       GermPullback.ofSection (g := ConcreteCategory.hom g) (W := W) (V := U.obj)
-        (fun z ↦ z.property) s :=
+        (fun z ↦ z.2) s :=
     pullbackToGerm_unit g F U.obj s
-  change m.app (op ⊤) (H.obj.map (homOfLE hle).op t) = _
+  show m.app (op ⊤) (H.obj.map (homOfLE hle).op t) = _
   rw [hp, hu]
   exact GermPullback.ext fun _ ↦ rfl
 
@@ -152,7 +152,7 @@ theorem bijective_pullbackToGerm_app_top (F : X.Sheaf (Type u)) (Z : Set X) :
   have h₂ : IsIso ((TopCat.Sheaf.forget (Type u) (TopCat.of Z)).map
       (pullbackToGerm (Stacks.subsetInclusion X Z) F)) := inferInstance
   have h₃ : IsIso (pullbackToGerm (Stacks.subsetInclusion X Z) F).hom := by
-    change IsIso ((TopCat.Sheaf.forget (Type u) (TopCat.of Z)).map
+    show IsIso ((TopCat.Sheaf.forget (Type u) (TopCat.of Z)).map
       (pullbackToGerm (Stacks.subsetInclusion X Z) F))
     infer_instance
   have h₄ : IsIso ((pullbackToGerm (Stacks.subsetInclusion X Z) F).hom.app
@@ -180,10 +180,10 @@ coincide. -/
 theorem ofSection_top_map (F : X.Sheaf (Type u)) (Z : Set X)
     {U V : OpenNhdsSet Z} (a : V ⟶ U) (s : F.obj.obj (op U.obj)) :
     GermPullback.ofSection (g := ConcreteCategory.hom (Stacks.subsetInclusion X Z))
-        (W := ⊤) (V := V.obj) (fun z ↦ V.property z.val.property)
+        (W := ⊤) (V := V.obj) (fun z ↦ V.property z.1.2)
         (F.obj.map ((openNhdsSetInclusion Z).map a).op s) =
       GermPullback.ofSection (g := ConcreteCategory.hom (Stacks.subsetInclusion X Z))
-        (W := ⊤) (V := U.obj) (fun z ↦ U.property z.val.property) s := by
+        (W := ⊤) (V := U.obj) (fun z ↦ U.property z.1.2) s := by
   refine GermPullback.ext fun z ↦ ?_
   simp only [GermPullback.ofSection_val]
   exact germs_mk_germ_res F ((openNhdsSetInclusion Z).map a) _ s
@@ -254,7 +254,7 @@ private theorem pullbackToGerm_sectionsOfClosedMap_ι (F : X.Sheaf (Type u)) (Z 
     (pullbackToGerm (Stacks.subsetInclusion X Z) F).hom.app (op ⊤)
         (sectionsOfClosedMap F Z (colimit.ι (openNeighborhoodSections F Z) U s)) =
       GermPullback.ofSection (g := ConcreteCategory.hom (Stacks.subsetInclusion X Z))
-        (W := ⊤) (V := U.unop.obj) (fun z ↦ U.unop.property z.val.property) s :=
+        (W := ⊤) (V := U.unop.obj) (fun z ↦ U.unop.property z.1.2) s :=
   (congrArg _ (sectionsOfClosedMap_ι F Z U s)).trans
     (pullbackToGerm_neighborhoodSectionRestriction F Z U.unop s)
 
@@ -274,7 +274,7 @@ theorem injective_sectionsOfClosedMap (F : X.Sheaf (Type u)) (Z : Set X) :
       F.presheaf.germ (unop i).obj x ((unop i).property hx) s =
         F.presheaf.germ (unop j).obj x ((unop j).property hx) t := fun x hx ↦
     germ_eq_of_germs_mk_eq F
-      (congrArg (fun σ ↦ σ.val (⟨⟨x, hx⟩, trivial⟩ : (⊤ : Opens (TopCat.of Z)))) hg)
+      (congrArg (fun σ ↦ σ.1 (⟨⟨x, hx⟩, trivial⟩ : (⊤ : Opens (TopCat.of Z)))) hg)
   obtain ⟨A, hZA, iAU, iAV, hAeq⟩ :=
     exists_opens_restrict_eq_of_germ_eqOn F s t (unop i).property (unop j).property hgerm
   have hA : (⟨A, hZA⟩ : OpenNhdsSet Z) ⟶ unop i := ObjectProperty.homMk iAU
@@ -296,9 +296,9 @@ theorem exists_ambient_repr (F : X.Sheaf (Type u)) (Z : Set X)
       (op ⊤)) (z : Z) :
     ∃ (N : Opens X) (_ : (z : X) ∈ N) (sec : F.obj.obj (op N)),
       ∀ (w : X) (hwZ : w ∈ Z) (hwN : w ∈ N),
-        σ.val ⟨⟨w, hwZ⟩, trivial⟩ = ⟨w, F.presheaf.germ N w hwN sec⟩ := by
+        σ.1 ⟨⟨w, hwZ⟩, trivial⟩ = ⟨w, F.presheaf.germ N w hwN sec⟩ := by
   obtain ⟨W₀, hzW₀, iW, V, hV, sec, hsec⟩ := GermPullback.exists_repr σ (z := z) trivial
-  obtain ⟨O, hO, hOW⟩ := isOpen_induced_iff.mp W₀.is_open'
+  obtain ⟨O, hO, hOW⟩ := isOpen_induced_iff.mp W₀.2
   have hzO : (z : X) ∈ O := by
     have : (z : Z) ∈ Subtype.val ⁻¹' O := by rw [hOW]; exact hzW₀
     exact this
@@ -338,8 +338,8 @@ theorem surjective_sectionsOfClosedMap (F : X.Sheaf (Type u)) {Z : Set X} (hZ : 
   refine (bijective_pullbackToGerm_app_top F Z).1
     ((pullbackToGerm_sectionsOfClosedMap_ι F Z (op (⟨⨆ z, V z, hZV⟩ : OpenNhdsSet Z)) s).trans ?_)
   refine GermPullback.ext fun w ↦ ?_
-  obtain ⟨z', hz'⟩ := Opens.mem_iSup.1 (hZV w.val.property)
-  refine Eq.trans ?_ (hsec z' w.val.val w.val.property ((iVN z').le hz')).symm
+  obtain ⟨z', hz'⟩ := Opens.mem_iSup.1 (hZV w.1.2)
+  refine Eq.trans ?_ (hsec z' w.1.1 w.1.2 ((iVN z').le hz')).symm
   refine (germs_mk_germ_res F (Opens.leSupr V z') hz' s).symm.trans ?_
   rw [hs z']
   exact germs_mk_germ_res F (iVN z') hz' (sec z')

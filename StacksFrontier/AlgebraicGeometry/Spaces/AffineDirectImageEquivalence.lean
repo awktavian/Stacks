@@ -52,9 +52,6 @@ isomorphisms (`CategoryTheory.Adjunction.unit_comp_map_conjugate`,
 * `AlgebraicGeometry.Space.affineQuasicoherentDirectImageEquivalence`: the equivalence itself.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -108,10 +105,10 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 groups, over every postcomposed chart of a family of charts covering the final object, is an
 isomorphism. -/
 theorem isIso_of_isIso_toPresheaf_app_postcomp {Z : AlgebraicSpaces B S hS}
-    (R : Sheaf (SmallEtale.topology B S hS Z.obj) RingCat.{u}) {M N : SheafOfModules.{u} R}
-    (φ : M ⟶ N) {ι : Type*} (U : ι → SmallEtale B S hS Z.obj)
-    (hU : (SmallEtale.topology B S hS Z.obj).CoversTop U)
-    (h : ∀ j (W : SmallEtale B S hS (chartSpace B S hS Z (U j)).obj),
+    (R : Sheaf (SmallEtale.topology B S hS Z.1) RingCat.{u}) {M N : SheafOfModules.{u} R}
+    (φ : M ⟶ N) {ι : Type*} (U : ι → SmallEtale B S hS Z.1)
+    (hU : (SmallEtale.topology B S hS Z.1).CoversTop U)
+    (h : ∀ j (W : SmallEtale B S hS (chartSpace B S hS Z (U j)).1),
       IsIso (((PresheafOfModules.toPresheaf R.obj).map φ.val).app
         (op ((smallEtalePostcomp B S hS (chartToSpace B S hS Z (U j))
           (isEtale_chartToSpace B S hS Z (U j))).obj W)))) :
@@ -121,11 +118,11 @@ theorem isIso_of_isIso_toPresheaf_app_postcomp {Z : AlgebraicSpaces B S hS}
       ((SheafOfModules.overFunctor R (U j)).map φ)) := by
     rw [NatTrans.isIso_iff_isIso_app]
     intro T
-    let E := SmallEtale.chartLocalizationEquivalence B S hS Z.obj (U j)
+    let E := SmallEtale.chartLocalizationEquivalence B S hS Z.1 (U j)
     let e : (smallEtalePostcomp B S hS (chartToSpace B S hS Z (U j))
         (isEtale_chartToSpace B S hS Z (U j))).obj (E.inverse.obj T.unop) ≅ T.unop.left :=
       (Over.forget (U j)).mapIso (E.counitIso.app T.unop)
-    change IsIso (((PresheafOfModules.toPresheaf R.obj).map φ.val).app (op T.unop.left))
+    show IsIso (((PresheafOfModules.toPresheaf R.obj).map φ.val).app (op T.unop.left))
     rw [NatTrans.isIso_app_iff_of_iso _ e.op]
     exact h j _
   exact isIso_of_reflects_iso _ (SheafOfModules.forget _ ⋙ PresheafOfModules.toPresheaf _)
@@ -147,14 +144,14 @@ theorem isIso_toPresheaf_app_of_isIso_pushforward_map {C D : Type*} [Category C]
 restriction along postcomposition with every member of a family of charts covering the final
 object is invertible, through any ring maps, is invertible. -/
 theorem isIso_of_isIso_pushforward_postcomp {Z : AlgebraicSpaces B S hS}
-    (R : Sheaf (SmallEtale.topology B S hS Z.obj) RingCat.{u}) {M N : SheafOfModules.{u} R}
-    (φ : M ⟶ N) {ι : Type*} (U : ι → SmallEtale B S hS Z.obj)
-    (hU : (SmallEtale.topology B S hS Z.obj).CoversTop U)
-    {T : ∀ j, Sheaf (SmallEtale.topology B S hS (chartSpace B S hS Z (U j)).obj) RingCat.{u}}
+    (R : Sheaf (SmallEtale.topology B S hS Z.1) RingCat.{u}) {M N : SheafOfModules.{u} R}
+    (φ : M ⟶ N) {ι : Type*} (U : ι → SmallEtale B S hS Z.1)
+    (hU : (SmallEtale.topology B S hS Z.1).CoversTop U)
+    {T : ∀ j, Sheaf (SmallEtale.topology B S hS (chartSpace B S hS Z (U j)).1) RingCat.{u}}
     (ψ : ∀ j, T j ⟶ ((smallEtalePostcomp B S hS (chartToSpace B S hS Z (U j))
       (isEtale_chartToSpace B S hS Z (U j))).sheafPushforwardContinuous RingCat.{u}
-        (SmallEtale.topology B S hS (chartSpace B S hS Z (U j)).obj)
-        (SmallEtale.topology B S hS Z.obj)).obj R)
+        (SmallEtale.topology B S hS (chartSpace B S hS Z (U j)).1)
+        (SmallEtale.topology B S hS Z.1)).obj R)
     (h : ∀ j, IsIso ((SheafOfModules.pushforward.{u} (ψ j)).map φ)) : IsIso φ :=
   isIso_of_isIso_toPresheaf_app_postcomp B S hS R φ U hU fun j W =>
     isIso_toPresheaf_app_of_isIso_pushforward_map _ (ψ j) φ (h j) W
@@ -164,7 +161,7 @@ theorem isIso_of_isIso_pushforward_postcomp {Z : AlgebraicSpaces B S hS}
 section Chart
 
 variable {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : yoneda.relativelyRepresentable f.hom)
-  (V : SmallEtale B S hS X.obj)
+  (V : SmallEtale B S hS X.1)
 
 attribute [local instance] isContinuous_smallBaseChange
 
@@ -185,15 +182,15 @@ instance isIso_chartSquare_baseChangeTransformation :
     IsIso (ChangeOfSitesSquare.baseChangeTransformation (chartSquareAdjX B S hS V)
       (chartSquareAdjY B S hS f hf V) (chartSquareIso B S hS f hf V)) := by
   change IsIso ((mateEquiv (chartSquareAdjX B S hS V) (chartSquareAdjY B S hS f hf V)
-    (TwoSquare.mk _ _ _ _ (chartSquareMate B S hS f hf V))))
+    (TwoSquare.mk _ _ _ _ (chartSquareMate B S hS f hf V))).natTrans)
   rw [mateEquiv_chartSquareMate]
   infer_instance
 
 /-- Restriction of `u_*𝒪_Y`-modules to the chart `V`. -/
 abbrev chartSquareRestriction :=
-  ChangeOfSitesSquare.restrictionX (SmallEtale.topology B S hS X.obj)
-    (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS (chartSpace B S hS X V).obj)
-    (SmallEtale.topology B S hS (chartSpace B S hS Y (chartSquareTop B S hS f hf V)).obj)
+  ChangeOfSitesSquare.restrictionX (SmallEtale.topology B S hS X.1)
+    (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS (chartSpace B S hS X V).1)
+    (SmallEtale.topology B S hS (chartSpace B S hS Y (chartSquareTop B S hS f hf V)).1)
     (chartSquareIso B S hS f hf V) (structureRingSheaf B S hS Y)
 
 /-- Restriction to the chart `V` and base-changed chart carries invertibility of the unit and
@@ -205,9 +202,9 @@ private theorem isIso_chartSquare_map_unit_and_counit {L : _ ⥤ _}
     (∀ G : SheafOfModules.{u} (siteDirectImageRing B S hS f hf),
       IsIso (adjV.unit.app ((chartSquareRestriction B S hS f hf V).obj G)) →
       IsIso ((SheafOfModules.pushforward.{u} (ChangeOfSitesSquare.ringMapV
-        (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj)
-        (SmallEtale.topology B S hS (chartSpace B S hS X V).obj)
-        (SmallEtale.topology B S hS (chartSpace B S hS Y (chartSquareTop B S hS f hf V)).obj)
+        (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1)
+        (SmallEtale.topology B S hS (chartSpace B S hS X V).1)
+        (SmallEtale.topology B S hS (chartSpace B S hS Y (chartSquareTop B S hS f hf V)).1)
         (chartSquareIso B S hS f hf V) (structureRingSheaf B S hS Y))).map (adj.unit.app G))) ∧
     (∀ M : SheafOfModules.{u} (structureRingSheaf B S hS Y),
       IsIso (adjV.counit.app ((etaleModulePullback B S hS
@@ -216,15 +213,14 @@ private theorem isIso_chartSquare_map_unit_and_counit {L : _ ⥤ _}
       IsIso ((etaleModulePullback B S hS (chartToSpace B S hS Y (chartSquareTop B S hS f hf V))
         (isEtale_chartToSpace B S hS Y _)).map (adj.counit.app M))) := by
   let T := SmallEtale.topology B S hS
-  let aC := ChangeOfSitesSquare.adjunctionX (T X.obj) (T Y.obj) (T (chartSpace B S hS X V).obj)
-    (T (chartSpace B S hS Y (chartSquareTop B S hS f hf V)).obj) (chartSquareAdjX B S hS V)
+  let aC := ChangeOfSitesSquare.adjunctionX (T X.1) (T Y.1) (T (chartSpace B S hS X V).1)
+    (T (chartSpace B S hS Y (chartSquareTop B S hS f hf V)).1) (chartSquareAdjX B S hS V)
     (chartSquareIso B S hS f hf V) (structureRingSheaf B S hS Y)
-  let aD := ChangeOfSitesSquare.adjunctionY (T Y.obj)
-    (T (chartSpace B S hS Y (chartSquareTop B S hS f hf V)).obj)
+  let aD := ChangeOfSitesSquare.adjunctionY (T Y.1)
+    (T (chartSpace B S hS Y (chartSquareTop B S hS f hf V)).1)
     (chartSquareAdjY B S hS f hf V) (structureRingSheaf B S hS Y)
-  have hδ := ChangeOfSitesSquare.isIso_baseChangeMap (T X.obj) (T Y.obj) (T
-      (chartSpace B S hS X V).obj)
-    (T (chartSpace B S hS Y (chartSquareTop B S hS f hf V)).obj) (chartSquareAdjX B S hS V)
+  have hδ := ChangeOfSitesSquare.isIso_baseChangeMap (T X.1) (T Y.1) (T (chartSpace B S hS X V).1)
+    (T (chartSpace B S hS Y (chartSquareTop B S hS f hf V)).1) (chartSquareAdjX B S hS V)
     (chartSquareAdjY B S hS f hf V) (chartSquareIso B S hS f hf V) (structureRingSheaf B S hS Y)
   exact ⟨fun G => Adjunction.isIso_map_unit_of_isIso adj adjV aC aD _ (Iso.isIso_hom _) hδ G,
     fun M => Adjunction.isIso_map_counit_of_isIso adj adjV aC aD _ (Iso.isIso_hom _) hδ M⟩
@@ -237,9 +233,9 @@ theorem isIso_chartSquareRestriction_map_unit {L : _ ⥤ _} (adj : L ⊣ siteDir
     (G : SheafOfModules.{u} (siteDirectImageRing B S hS f hf))
     (hG : IsIso (adjV.unit.app ((chartSquareRestriction B S hS f hf V).obj G))) :
     IsIso ((SheafOfModules.pushforward.{u} (ChangeOfSitesSquare.ringMapV
-      (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj)
-      (SmallEtale.topology B S hS (chartSpace B S hS X V).obj)
-      (SmallEtale.topology B S hS (chartSpace B S hS Y (chartSquareTop B S hS f hf V)).obj)
+      (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1)
+      (SmallEtale.topology B S hS (chartSpace B S hS X V).1)
+      (SmallEtale.topology B S hS (chartSpace B S hS Y (chartSquareTop B S hS f hf V)).1)
       (chartSquareIso B S hS f hf V) (structureRingSheaf B S hS Y))).map (adj.unit.app G)) :=
   (isIso_chartSquare_map_unit_and_counit B S hS f hf V adj adjV).1 G hG
 
@@ -263,8 +259,8 @@ end Chart
 
 section ChartTarget
 
-variable {X Y' : AlgebraicSpaces B S hS} (V : SmallEtale B S hS X.obj)
-  (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj V)))
+variable {X Y' : AlgebraicSpaces B S hS} (V : SmallEtale B S hS X.1)
+  (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj V)))
   (f' : Y' ⟶ chartSpace B S hS X V) (hf' : IsAffineHom B S hS f'.hom)
 
 include hV hf' in
@@ -275,24 +271,24 @@ theorem isIso_directImageAlgebraPullbackAdjunction_unit_app_chart
     (hG : G.IsQuasicoherentOnSite) :
     IsIso ((directImageAlgebraPullbackAdjunction B S hS f').unit.app G) := by
   obtain ⟨P⟩ := nonempty_presentation_directImageAlgebra_of_isAffine B S hS
-    ((SmallEtale.toOver B S hS X.obj).obj V) hV f' hf' G hG
+    ((SmallEtale.toOver B S hS X.1).obj V) hV f' hf' G hG
   have e : directImageAlgebraPullbackAdjunction B S hS f' =
       directImageAlgebraPullbackAdjunction B S hS (Y := Y')
-        (X := schemeSpace ((SmallEtale.toOver B S hS X.obj).obj V)) f' := rfl
+        (X := schemeSpace ((SmallEtale.toOver B S hS X.1).obj V)) f' := rfl
   rw [e]
   exact isIso_directImageAlgebraPullbackAdjunction_unit_app_of_presentation B S hS
-    ((SmallEtale.toOver B S hS X.obj).obj V) f' hf' G P
+    ((SmallEtale.toOver B S hS X.1).obj V) f' hf' G P
 
 include hV hf' in
 /-- The counit of Stacks 03D4 is invertible at a quasi-coherent module, for an affine morphism
 to an affine étale chart. -/
 theorem isIso_directImageAlgebraPullbackAdjunction_counit_app_chart
-    (M : Modules.{u, u} B S hS Y'.obj Y'.property) (hM : M.IsQuasicoherentOnSite) :
+    (M : Modules.{u, u} B S hS Y'.1 Y'.2) (hM : M.IsQuasicoherentOnSite) :
     IsIso ((directImageAlgebraPullbackAdjunction B S hS f').counit.app M) := by
   obtain ⟨P⟩ := nonempty_presentation_of_isAffineHom_of_isAffine B S hS
-    ((SmallEtale.toOver B S hS X.obj).obj V) hV f' hf' M hM
+    ((SmallEtale.toOver B S hS X.1).obj V) hV f' hf' M hM
   exact isIso_directImageAlgebraPullbackAdjunction_counit_app_of_presentation B S hS
-    ((SmallEtale.toOver B S hS X.obj).obj V) f' hf' M P
+    ((SmallEtale.toOver B S hS X.1).obj V) f' hf' M P
 
 end ChartTarget
 
@@ -319,7 +315,7 @@ theorem isQuasicoherentOnSite_restrictScalarsEquivalenceOfIso_functor {C : Type 
     (M : SheafOfModules.{u} R) (hM : M.IsQuasicoherentOnSite) :
     ((Stacks.Sheaves.RingedPoint.restrictScalarsEquivalenceOfIso e).functor.obj
       M).IsQuasicoherentOnSite := by
-  change ((SheafOfModules.restrictScalars e.inv).obj M).IsQuasicoherentOnSite
+  show ((SheafOfModules.restrictScalars e.inv).obj M).IsQuasicoherentOnSite
   exact Stacks.SheafOfModules.isQuasicoherentOnSite_restrictScalars_of_isIso e.inv M hM
 
 /-- Restriction along a functor of sites through an isomorphism of sheaves of rings preserves
@@ -342,7 +338,7 @@ theorem isQuasicoherentOnSite_directImageRingEquivalence_functor (f : Y ⟶ X)
   isQuasicoherentOnSite_restrictScalarsEquivalenceOfIso_functor
     (asIso (directImageRingMap B S hS f hrep)).symm _
     (isQuasicoherentOnSite_restrictScalarsEquivalenceOfIso_functor
-      (restrictionRingIso (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj)
+      (restrictionRingIso (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1)
         (smallBaseChange B S hS f hrep) (structureRingSheaf B S hS Y)).symm G hG)
 
 /-- The inverse of `directImageRingEquivalence` preserves quasi-coherence. -/
@@ -352,7 +348,7 @@ theorem isQuasicoherentOnSite_directImageRingEquivalence_inverse (f : Y ⟶ X)
     (hG : G.IsQuasicoherentOnSite) :
     ((directImageRingEquivalence B S hS f hrep).inverse.obj G).IsQuasicoherentOnSite :=
   isQuasicoherentOnSite_restrictScalarsEquivalenceOfIso_functor
-    (restrictionRingIso (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj)
+    (restrictionRingIso (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1)
         (smallBaseChange B S hS f hrep) (structureRingSheaf B S hS Y)).symm.symm _
     (isQuasicoherentOnSite_restrictScalarsEquivalenceOfIso_functor
       (asIso (directImageRingMap B S hS f hrep)).symm.symm G hG)
@@ -362,14 +358,14 @@ variable (f : Y ⟶ X)
 /-- The base change of an affine morphism to an étale chart is affine. -/
 theorem isAffineHom_chartSquareMap (hf : IsAffineHom B S hS f.hom)
     (hrep : yoneda.relativelyRepresentable f.hom)
-    (V : SmallEtale B S hS X.obj) : IsAffineHom B S hS (chartSquareMap B S hS f hrep V).hom :=
+    (V : SmallEtale B S hS X.1) : IsAffineHom B S hS (chartSquareMap B S hS f hrep V).hom :=
   IsAffineHom.of_isPullback (isPullback_chartSquare B S hS f hrep V) hf
 
 /-- The unit of the site adjunction of the base change to an affine chart is invertible at a
 quasi-coherent module. -/
 theorem isIso_siteAdjunction_unit_app_chart (hf : IsAffineHom B S hS f.hom)
-    (hrep : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS X.obj)
-    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj V)))
+    (hrep : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS X.1)
+    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj V)))
     (G : SheafOfModules.{u} (siteDirectImageRing B S hS (chartSquareMap B S hS f hrep V)
       (relativelyRepresentable_chartSquareMap B S hS f hrep V)))
     (hG : G.IsQuasicoherentOnSite) :
@@ -391,12 +387,12 @@ quasi-coherent module. -/
 theorem isIso_chartSquareRestriction_map_siteAdjunction_unit (hf : IsAffineHom B S hS f.hom)
     (hrep : yoneda.relativelyRepresentable f.hom)
     (G : SheafOfModules.{u} (siteDirectImageRing B S hS f hrep)) (hG : G.IsQuasicoherentOnSite)
-    (V : SmallEtale B S hS X.obj)
-    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj V))) :
+    (V : SmallEtale B S hS X.1)
+    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj V))) :
     IsIso ((SheafOfModules.pushforward.{u} (ChangeOfSitesSquare.ringMapV
-      (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj)
-      (SmallEtale.topology B S hS (chartSpace B S hS X V).obj)
-      (SmallEtale.topology B S hS (chartSpace B S hS Y (chartSquareTop B S hS f hrep V)).obj)
+      (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1)
+      (SmallEtale.topology B S hS (chartSpace B S hS X V).1)
+      (SmallEtale.topology B S hS (chartSpace B S hS Y (chartSquareTop B S hS f hrep V)).1)
       (chartSquareIso B S hS f hrep V) (structureRingSheaf B S hS Y))).map
         ((siteAdjunction B S hS f hrep).unit.app G)) := by
   have hGr : ((chartSquareRestriction B S hS f hrep V).obj G).IsQuasicoherentOnSite :=
@@ -415,16 +411,14 @@ theorem isIso_siteAdjunction_unit_app (hf : IsAffineHom B S hS f.hom)
     (G : SheafOfModules.{u} (siteDirectImageRing B S hS f hrep)) (hG : G.IsQuasicoherentOnSite) :
     IsIso ((siteAdjunction B S hS f hrep).unit.app G) :=
   isIso_of_isIso_pushforward_postcomp B S hS _ _
-    (fun V : {U : SmallEtale B S hS X.obj // IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS X.obj).obj U))} => V.val)
-    (SmallEtale.coversTop_affineCharts B S hS X.obj)
-    (fun V => ChangeOfSitesSquare.ringMapV (SmallEtale.topology B S hS X.obj)
-      (SmallEtale.topology B S hS Y.obj)
-          (SmallEtale.topology B S hS (chartSpace B S hS X V.val).obj)
-      (SmallEtale.topology B S hS (chartSpace B S hS Y (chartSquareTop B S hS f hrep V.val)).obj)
-      (chartSquareIso B S hS f hrep V.val) (structureRingSheaf B S hS Y))
-    (fun V =>
-        isIso_chartSquareRestriction_map_siteAdjunction_unit B S hS f hf hrep G hG V.val V.property)
+    (fun V : {U : SmallEtale B S hS X.1 // IsAffine ((BigFppfOver.toScheme B S hS).obj
+      ((SmallEtale.toOver B S hS X.1).obj U))} => V.1)
+    (SmallEtale.coversTop_affineCharts B S hS X.1)
+    (fun V => ChangeOfSitesSquare.ringMapV (SmallEtale.topology B S hS X.1)
+      (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS (chartSpace B S hS X V.1).1)
+      (SmallEtale.topology B S hS (chartSpace B S hS Y (chartSquareTop B S hS f hrep V.1)).1)
+      (chartSquareIso B S hS f hrep V.1) (structureRingSheaf B S hS Y))
+    (fun V => isIso_chartSquareRestriction_map_siteAdjunction_unit B S hS f hf hrep G hG V.1 V.2)
 
 /-- **The unit of Stacks 03D4 is invertible at a quasi-coherent module**, for an affine
 morphism. -/
@@ -445,8 +439,8 @@ theorem isIso_directImageAlgebraPullbackAdjunction_unit_app_of_isAffineHom
 /-- The counit of the site adjunction of the base change to an affine chart is invertible at a
 quasi-coherent module. -/
 theorem isIso_siteAdjunction_counit_app_chart (hf : IsAffineHom B S hS f.hom)
-    (hrep : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS X.obj)
-    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj V)))
+    (hrep : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS X.1)
+    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj V)))
     (M : SheafOfModules.{u} (structureRingSheaf B S hS
       (chartSpace B S hS Y (chartSquareTop B S hS f hrep V))))
     (hM : M.IsQuasicoherentOnSite) :
@@ -466,15 +460,15 @@ invertible at a quasi-coherent module. -/
 theorem isIso_restriction_map_siteAdjunction_counit (hf : IsAffineHom B S hS f.hom)
     (hrep : yoneda.relativelyRepresentable f.hom)
     (M : SheafOfModules.{u} (structureRingSheaf B S hS Y)) (hM : M.IsQuasicoherentOnSite)
-    (V : SmallEtale B S hS X.obj)
-    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj V))) :
+    (V : SmallEtale B S hS X.1)
+    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj V))) :
     IsIso ((SheafOfModules.pushforward.{u}
       (F := smallEtalePostcomp B S hS (chartToSpace B S hS Y (chartSquareTop B S hS f hrep V))
         (isEtale_chartToSpace B S hS Y _))
       (𝟙 (((smallEtalePostcomp B S hS (chartToSpace B S hS Y (chartSquareTop B S hS f hrep V))
         (isEtale_chartToSpace B S hS Y _)).sheafPushforwardContinuous RingCat.{u}
-          (SmallEtale.topology B S hS (chartSpace B S hS Y (chartSquareTop B S hS f hrep V)).obj)
-          (SmallEtale.topology B S hS Y.obj)).obj (structureRingSheaf B S hS Y)))).map
+          (SmallEtale.topology B S hS (chartSpace B S hS Y (chartSquareTop B S hS f hrep V)).1)
+          (SmallEtale.topology B S hS Y.1)).obj (structureRingSheaf B S hS Y)))).map
         ((siteAdjunction B S hS f hrep).counit.app M)) := by
   have hMr := isQuasicoherentOnSite_etaleModulePullback B S hS _
     (isEtale_chartToSpace B S hS Y (chartSquareTop B S hS f hrep V)) M hM
@@ -490,15 +484,15 @@ theorem isIso_siteAdjunction_counit_app (hf : IsAffineHom B S hS f.hom)
     (M : SheafOfModules.{u} (structureRingSheaf B S hS Y)) (hM : M.IsQuasicoherentOnSite) :
     IsIso ((siteAdjunction B S hS f hrep).counit.app M) :=
   isIso_of_isIso_pushforward_postcomp B S hS _ _
-    (fun V : {V : SmallEtale B S hS X.obj // IsAffine (chartScheme V)} =>
-      (smallBaseChange B S hS f hrep).obj V.val)
+    (fun V : {V : SmallEtale B S hS X.1 // IsAffine (chartScheme V)} =>
+      (smallBaseChange B S hS f hrep).obj V.1)
     (coversTop_smallBaseChange_affineCharts B S hS f hrep) (fun _ => 𝟙 _)
-    (fun V => isIso_restriction_map_siteAdjunction_counit B S hS f hf hrep M hM V.val V.property)
+    (fun V => isIso_restriction_map_siteAdjunction_counit B S hS f hf hrep M hM V.1 V.2)
 
 /-- **The counit of Stacks 03D4 is invertible at a quasi-coherent module**, for an affine
 morphism. -/
 theorem isIso_directImageAlgebraPullbackAdjunction_counit_app_of_isAffineHom
-    (hf : IsAffineHom B S hS f.hom) (M : Modules.{u, u} B S hS Y.obj Y.property)
+    (hf : IsAffineHom B S hS f.hom) (M : Modules.{u, u} B S hS Y.1 Y.2)
     (hM : M.IsQuasicoherentOnSite) :
     IsIso ((directImageAlgebraPullbackAdjunction B S hS f).counit.app M) := by
   obtain hrep := relativelyRepresentable_hom_of_isAffineHom B S hS f hf
@@ -529,7 +523,7 @@ theorem isEquivalence_affineQuasicoherentDirectImage (hf : IsAffineHom B S hS f.
 
 /-- The equivalence of Stacks 08AI, `QCoh(𝒪_Y) ≌ QCoh(f_*𝒪_Y)`, whose functor is `ℱ ↦ f_*ℱ`. -/
 def affineQuasicoherentDirectImageEquivalence (hf : IsAffineHom B S hS f.hom) :
-    QuasicoherentSheaves.{u, u} B S hS Y.obj Y.property ≌
+    QuasicoherentSheaves.{u, u} B S hS Y.1 Y.2 ≌
       (SheafOfModules.isQuasicoherentOnSite
         (affineDirectImageAlgebra B S hS f)).FullSubcategory :=
   haveI := isEquivalence_affineQuasicoherentDirectImage B S hS f hf

@@ -88,7 +88,7 @@ public theorem ideal_map_le_presentationKernel (f : P →ₐ[s.A] s.C) :
     s.A.ideal.map (algebraMap s.A P) ≤ presentationKernel s f := by
   rw [Ideal.map_le_iff_le_comap]
   intro x hx
-  change f (algebraMap s.A P x) = 0
+  show f (algebraMap s.A P x) = 0
   rw [f.commutes]
   have hx' : algebraMap s.A s.C x ∈ s.A.ideal.map (algebraMap s.A s.C) :=
     Ideal.mem_map_of_mem (algebraMap s.A s.C) hx
@@ -101,7 +101,7 @@ public def envelopeQuotientPresentationEquiv (f : P →ₐ[s.A] s.C) :
     (presentationEnvelope s f).object ⧸ (presentationEnvelope s f).object.ideal ≃+*
       P ⧸ presentationKernel s f :=
   (envelopeQuotientEquiv (algebraMap s.A P) (presentationKernel s f)
-    (ideal_map_le_presentationKernel s f) (presentationEnvelope s f)).val
+    (ideal_map_le_presentationKernel s f) (presentationEnvelope s f)).1
 
 /-- The identification `D_0 ⧸ I_{D_0} ≅ P ⧸ J` is the identity on the image of `P`. -/
 public theorem envelopeQuotientPresentationEquiv_mk (f : P →ₐ[s.A] s.C) (y : P) :
@@ -110,7 +110,7 @@ public theorem envelopeQuotientPresentationEquiv_mk (f : P →ₐ[s.A] s.C) (y :
         ((presentationEnvelope s f).algebraMap.toRingHom y)) =
       Ideal.Quotient.mk (presentationKernel s f) y :=
   (envelopeQuotientEquiv (algebraMap s.A P) (presentationKernel s f)
-    (ideal_map_le_presentationKernel s f) (presentationEnvelope s f)).property y
+    (ideal_map_le_presentationKernel s f) (presentationEnvelope s f)).2 y
 
 /-- **The augmentation `D → C` of a completed divided power envelope.**
 
@@ -246,10 +246,10 @@ public theorem completedEnvelopeAugmentation_comp_of_dpMorphism
       (presentationEnvelope s f').algebraMap.toRingHom.comp q.toRingHom)
     (a : (completedDividedPowers (presentationEnvelope s (f'.comp q)).object.ideal
           (presentationEnvelope s (f'.comp q)).object.dividedPowers s.p
-          (presentationEnvelope_prime_nilpotent s (f'.comp q) hfq)).val.DPMorphism
+          (presentationEnvelope_prime_nilpotent s (f'.comp q) hfq)).1.DPMorphism
         (completedDividedPowers (presentationEnvelope s f').object.ideal
           (presentationEnvelope s f').object.dividedPowers s.p
-          (presentationEnvelope_prime_nilpotent s f' hf')).val)
+          (presentationEnvelope_prime_nilpotent s f' hf')).1)
     (ha : ∀ x : (presentationEnvelope s (f'.comp q)).object,
       a.toRingHom (algebraMap _ _ x) = algebraMap _ _ (rho.toRingHom x)) :
     (completedEnvelopeAugmentation s f' hf').comp a.toRingHom =
@@ -319,16 +319,16 @@ public theorem exists_presentation_completedEnvelopeRetract
       (hfq : Function.Surjective (f'.comp q))
       (a : (completedDividedPowers (presentationEnvelope s (f'.comp q)).object.ideal
             (presentationEnvelope s (f'.comp q)).object.dividedPowers s.p
-            (presentationEnvelope_prime_nilpotent s (f'.comp q) hfq)).val.DPMorphism
+            (presentationEnvelope_prime_nilpotent s (f'.comp q) hfq)).1.DPMorphism
           (completedDividedPowers (presentationEnvelope s f').object.ideal
             (presentationEnvelope s f').object.dividedPowers s.p
-            (presentationEnvelope_prime_nilpotent s f' hf')).val)
+            (presentationEnvelope_prime_nilpotent s f' hf')).1)
       (b : (completedDividedPowers (presentationEnvelope s f').object.ideal
             (presentationEnvelope s f').object.dividedPowers s.p
-            (presentationEnvelope_prime_nilpotent s f' hf')).val.DPMorphism
+            (presentationEnvelope_prime_nilpotent s f' hf')).1.DPMorphism
           (completedDividedPowers (presentationEnvelope s (f'.comp q)).object.ideal
             (presentationEnvelope s (f'.comp q)).object.dividedPowers s.p
-            (presentationEnvelope_prime_nilpotent s (f'.comp q) hfq)).val),
+            (presentationEnvelope_prime_nilpotent s (f'.comp q) hfq)).1),
       Function.Surjective q ∧
         a.comp b = DividedPowers.DPMorphism.id _ ∧
         (∀ x : (s.A : Type u), a.toRingHom (algebraMap _ _
@@ -361,10 +361,10 @@ public theorem exists_presentation_completedEnvelopeRetract
       congrArg (fun r : DividedPowers.DPMorphism
           (completedDividedPowers (presentationEnvelope s f').object.ideal
             (presentationEnvelope s f').object.dividedPowers s.p
-            (presentationEnvelope_prime_nilpotent s f' hf')).val
+            (presentationEnvelope_prime_nilpotent s f' hf')).1
           (completedDividedPowers (presentationEnvelope s f').object.ideal
             (presentationEnvelope s f').object.dividedPowers s.p
-            (presentationEnvelope_prime_nilpotent s f' hf')).val ↦ r w) hab
+            (presentationEnvelope_prime_nilpotent s f' hf')).1 ↦ r w) hab
     have h1 : completedEnvelopeAugmentation s f' hf' (a.toRingHom (b.toRingHom w)) =
         completedEnvelopeAugmentation s (f'.comp q) (hf'.comp hq) (b.toRingHom w) :=
       DFunLike.congr_fun haug (b.toRingHom w)

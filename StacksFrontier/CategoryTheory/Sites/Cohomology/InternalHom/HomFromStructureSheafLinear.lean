@@ -103,7 +103,8 @@ variable {A : Type*} [CommRing A]
   (ψ : A →+* Stacks.Cohomology.SiteModules.GlobalSectionRing
     (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
 
-omit [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).Additive]
+omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).Additive]
   [∀ A, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj A).Additive]
   [∀ (K₁ K₂ : HomologicalComplex
       (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} X.O))
@@ -122,7 +123,7 @@ theorem derivedSheafHom_map_smul_id (a : A)
   let := Stacks.SheafOfModules.linearOver.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O) ψ
   let := linearCatCenterRingSheaf X
   let c := Stacks.SheafOfModules.globalSectionToEnd (Stacks.SheafOfModules.Tensor.ringSheaf X.O)
-    ⟨(ψ a).val, (ψ a).property⟩
+    ⟨(ψ a).1, (ψ a).2⟩
   have h : ∀ B : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O),
       a • 𝟙 B = c • 𝟙 B := fun B => by
     rw [Stacks.SheafOfModules.linearOver_smul_id]

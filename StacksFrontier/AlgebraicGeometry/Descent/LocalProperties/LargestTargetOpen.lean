@@ -79,7 +79,7 @@ private theorem pullback_property (P Q : MorphismProperty Scheme.{u})
   rcases hQ with hQ | hQ | hQ | hQ
   · subst Q
     have : P.IsLocalAtTarget Scheme.fppfPrecoverage := by
-      change P.IsLocalAtTarget (Scheme.precoverage
+      show P.IsLocalAtTarget (Scheme.precoverage
         ((@Flat ⊓ @LocallyOfFinitePresentation) : MorphismProperty Scheme.{u}))
       infer_instance
     exact pullbackSnd_of_flat_locallyOfFinitePresentation P f g hf hg.1 hg.2
@@ -89,7 +89,7 @@ private theorem pullback_property (P Q : MorphismProperty Scheme.{u})
     exact pullbackSnd_of_smooth P f g hf hg
   · subst Q
     have : P.IsLocalAtTarget Scheme.etalePrecoverage := by
-      change P.IsLocalAtTarget (Scheme.precoverage (@Etale : MorphismProperty Scheme.{u}))
+      show P.IsLocalAtTarget (Scheme.precoverage (@Etale : MorphismProperty Scheme.{u}))
       infer_instance
     exact pullbackSnd_of_etale P f g hf hg
 
@@ -227,16 +227,16 @@ lemma property_largestTargetOpen (P Q : MorphismProperty Scheme.{u})
         exact openImmersion_mem Q hQ f))
   let ι : Type u := {U : Y.Opens | P (f ∣_ U)}
   let V : ι → (largestTargetOpen P f).toScheme.Opens := fun i =>
-    (largestTargetOpen P f).ι ⁻¹ᵁ i.val
+    (largestTargetOpen P f).ι ⁻¹ᵁ i.1
   have htop : ⨆ i, V i = ⊤ := by
     ext y
-    change y ∈ (⨆ i, V i) ↔ True
+    show y ∈ (⨆ i, V i) ↔ True
     rw [TopologicalSpace.Opens.mem_iSup]
     refine ⟨fun _ => trivial, fun _ => ?_⟩
-    obtain ⟨W, hW, hyW⟩ := TopologicalSpace.Opens.mem_sSup.mp y.property
+    obtain ⟨W, hW, hyW⟩ := TopologicalSpace.Opens.mem_sSup.mp y.2
     exact ⟨⟨W, hW⟩, hyW⟩
   exact IsZariskiLocalAtTarget.of_iSup_eq_top V htop fun i =>
-    restrict_of_subset P f i.val (largestTargetOpen P f) (le_sSup i.property) i.property
+    restrict_of_subset P f i.1 (largestTargetOpen P f) (le_sSup i.2) i.2
 
 /-- **Stacks Project, Tag 06QP.** Every open over which the property holds lies in the
 largest open. -/
@@ -250,7 +250,7 @@ change has the property lies in the largest open. -/
 lemma range_le_largestTargetOpen (P Q : MorphismProperty Scheme.{u})
     (hQ : IsDescentMorphismClass Q) [P.IsLocalAtTarget (Scheme.precoverage Q)]
     {X Y Y' : Scheme.{u}} (f : X ⟶ Y) (g : Y' ⟶ Y) (hg : Q g)
-    (hfg : P (pullback.snd f g)) : Set.range g ⊆ (largestTargetOpen P f).carrier := by
+    (hfg : P (pullback.snd f g)) : Set.range g ⊆ (largestTargetOpen P f).1 := by
   have hopen : IsOpenMap g := by
     rcases hQ with hQ | hQ | hQ | hQ <;> subst Q
     · have : Flat g := hg.1

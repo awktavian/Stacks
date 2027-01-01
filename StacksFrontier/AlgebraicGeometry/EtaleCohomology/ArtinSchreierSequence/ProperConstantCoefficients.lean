@@ -384,17 +384,17 @@ private lemma natCard_fixedPoints_eq {p : ℕ} [CharP k p] (hp : 0 < p) [IsAlgCl
     rw [← hN, iterateSpan_succ F hF N]
     exact Submodule.subset_span ⟨v, hv, rfl⟩
   let U := iterateSpan k F N
-  let G : U →+ U := AddMonoidHom.mk' (fun v => ⟨F v.val, hstable v.val v.property⟩)
-    (fun a b => Subtype.ext (map_add F a.val b.val))
-  have hG : ∀ (c : k) (v : U), G (c • v) = c ^ p • G v := fun c v => Subtype.ext (hF c v.val)
+  let G : U →+ U := AddMonoidHom.mk' (fun v => ⟨F v.1, hstable v.1 v.2⟩)
+    (fun a b => Subtype.ext (map_add F a.1 b.1))
+  have hG : ∀ (c : k) (v : U), G (c • v) = c ^ p • G v := fun c v => Subtype.ext (hF c v.1)
   have hGsurj : Function.Surjective G := by
     intro w
-    obtain ⟨v, hv, hvw⟩ := exists_apply_eq_of_iterateSpan_stable hp F hF hN w.property
+    obtain ⟨v, hv, hvw⟩ := exists_apply_eq_of_iterateSpan_stable hp F hF hN w.2
     exact ⟨⟨v, hv⟩, Subtype.ext hvw⟩
   have hGinj : Function.Injective G :=
     injective_of_surjective_frobeniusSemilinear hp G hG hGsurj
   have hcard := natCard_fiber_sub_id_eq p hp G hG hGinj 0
-  have hiff : ∀ x : U, G x - x = 0 ↔ F x.val = x.val := by
+  have hiff : ∀ x : U, G x - x = 0 ↔ F x.1 = x.1 := by
     intro x
     rw [sub_eq_zero, Subtype.ext_iff]
     exact Iff.rfl
@@ -404,8 +404,8 @@ private lemma natCard_fixedPoints_eq {p : ℕ} [CharP k p] (hp : 0 < p) [IsAlgCl
     rw [← hfix]
     exact mem_iterateSpan F N v
   let e : {x : U // G x - x = 0} ≃ {v : V // F v = v} :=
-    { toFun := fun x => ⟨x.val.val, (hiff x.val).mp x.property⟩
-      invFun := fun v => ⟨⟨v.val, hmem v.val v.property⟩, (hiff _).mpr v.property⟩
+    { toFun := fun x => ⟨x.1.1, (hiff x.1).mp x.2⟩
+      invFun := fun v => ⟨⟨v.1, hmem v.1 v.2⟩, (hiff _).mpr v.2⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
   rw [← Nat.card_congr e]
@@ -500,7 +500,7 @@ public theorem bijOn_fixedPoints_of_frobenius_base_change {p : ℕ} (hp : 0 < p)
   have hmaps : ∀ v : V, F v = v → F' (β v) = β v := by
     intro v hv
     rw [← hcomm, hv]
-  let g : {v : V // F v = v} → {w : V' // F' w = w} := fun v => ⟨β v.val, hmaps v.val v.property⟩
+  let g : {v : V // F v = v} → {w : V' // F' w = w} := fun v => ⟨β v.1, hmaps v.1 v.2⟩
   have hginj : Function.Injective g := fun a b hab =>
     Subtype.ext (hβinj (Subtype.ext_iff.mp hab))
   have hgbij : Function.Bijective g := by
@@ -513,7 +513,7 @@ public theorem bijOn_fixedPoints_of_frobenius_base_change {p : ℕ} (hp : 0 < p)
     exact Nat.card_le_card_of_injective g hginj
   refine ⟨fun v hv => hmaps v hv, fun a ha b hb hab => hβinj hab, fun w hw => ?_⟩
   obtain ⟨v, hv⟩ := hgbij.2 ⟨w, hw⟩
-  exact ⟨v.val, v.property, Subtype.ext_iff.mp hv⟩
+  exact ⟨v.1, v.2, Subtype.ext_iff.mp hv⟩
 
 end FixedVectors
 

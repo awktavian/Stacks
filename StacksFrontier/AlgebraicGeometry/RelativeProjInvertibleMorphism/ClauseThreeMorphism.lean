@@ -53,21 +53,20 @@ theorem image_coveringOpen_affineDatum_eq {V : S.Opens} (hV : IsAffineOpen V) :
 
 /-- The inclusion `U(ψ') ⟶ U(ψ)` over `X`. -/
 def affineDatumInclusion (V : S.affineOpens) :
-    ((P.affineDatum V.val).coveringOpen).toScheme ⟶ P.coveringOpen.toScheme :=
-  (P.pieceIso V.val V.property).inv ≫ (P.toBase ⁻¹ᵁ V.val).ι
+    ((P.affineDatum V.1).coveringOpen).toScheme ⟶ P.coveringOpen.toScheme :=
+  (P.pieceIso V.1 V.2).inv ≫ (P.toBase ⁻¹ᵁ V.1).ι
 
 /-- The inclusion `U(ψ') ⟶ U(ψ)` composed with `U(ψ) ⟶ X` is the inclusion
 `U(ψ') ⟶ f^{-1}V ⟶ X`. -/
 theorem affineDatumInclusion_ι (V : S.affineOpens) :
     P.affineDatumInclusion V ≫ P.coveringOpen.ι
-      = ((P.affineDatum V.val).coveringOpen).ι ≫ (f ⁻¹ᵁ V.val).ι := by
-  rw [affineDatumInclusion, Category.assoc, ← P.pieceIso_comp_ι V.val V.property,
-      Iso.inv_hom_id_assoc]
+      = ((P.affineDatum V.1).coveringOpen).ι ≫ (f ⁻¹ᵁ V.1).ι := by
+  rw [affineDatumInclusion, Category.assoc, ← P.pieceIso_comp_ι V.1 V.2, Iso.inv_hom_id_assoc]
 
 /-- A morphism `U(ψ') ⟶ U(ψ)` over `X` is the inclusion. -/
 theorem eq_affineDatumInclusion (V : S.affineOpens)
-    {j : ((P.affineDatum V.val).coveringOpen).toScheme ⟶ P.coveringOpen.toScheme}
-    (hj : j ≫ P.coveringOpen.ι = ((P.affineDatum V.val).coveringOpen).ι ≫ (f ⁻¹ᵁ V.val).ι) :
+    {j : ((P.affineDatum V.1).coveringOpen).toScheme ⟶ P.coveringOpen.toScheme}
+    (hj : j ≫ P.coveringOpen.ι = ((P.affineDatum V.1).coveringOpen).ι ≫ (f ⁻¹ᵁ V.1).ι) :
     j = P.affineDatumInclusion V :=
   (cancel_mono P.coveringOpen.ι).mp (hj.trans (P.affineDatumInclusion_ι V).symm)
 
@@ -76,28 +75,27 @@ the restriction of `r_{ℒ,ψ}` along `U(ψ') ⟶ U(ψ)` is the morphism of [Sta
 induced datum followed by the chart `i_V`. -/
 theorem affineDatumInclusion_globalMorphism (V : S.affineOpens) :
     P.affineDatumInclusion V ≫ P.globalMorphism rp
-      = (P.affineDatum V.val).glued ≫ rp.chart V.val V.property := by
+      = (P.affineDatum V.1).glued ≫ rp.chart V.1 V.2 := by
   rw [affineDatumInclusion, Category.assoc, ← P.pieceLeg_comp_chart rp V]
-  change (P.pieceIso V.val V.property).inv ≫ ((P.pieceIso V.val V.property).hom ≫
-      (P.affineDatum V.val).glued)
-        ≫ rp.chart V.val V.property = _
+  show (P.pieceIso V.1 V.2).inv ≫ ((P.pieceIso V.1 V.2).hom ≫ (P.affineDatum V.1).glued)
+        ≫ rp.chart V.1 V.2 = _
   rw [Category.assoc, Iso.inv_hom_id_assoc]
 
 /-- Clause (3) for the morphism, for any morphism `U(ψ') ⟶ U(ψ)` over `X`. -/
 theorem comp_globalMorphism_eq (V : S.affineOpens)
-    (j : ((P.affineDatum V.val).coveringOpen).toScheme ⟶ P.coveringOpen.toScheme)
-    (hj : j ≫ P.coveringOpen.ι = ((P.affineDatum V.val).coveringOpen).ι ≫ (f ⁻¹ᵁ V.val).ι) :
-    j ≫ P.globalMorphism rp = (P.affineDatum V.val).glued ≫ rp.chart V.val V.property := by
+    (j : ((P.affineDatum V.1).coveringOpen).toScheme ⟶ P.coveringOpen.toScheme)
+    (hj : j ≫ P.coveringOpen.ι = ((P.affineDatum V.1).coveringOpen).ι ≫ (f ⁻¹ᵁ V.1).ι) :
+    j ≫ P.globalMorphism rp = (P.affineDatum V.1).glued ≫ rp.chart V.1 V.2 := by
   rw [P.eq_affineDatumInclusion V hj, P.affineDatumInclusion_globalMorphism rp V]
 
 /-- **Uniqueness**: a morphism `U(ψ) ⟶ Proj_S(𝒜)` whose restriction along `U(ψ') ⟶ U(ψ)` is
 `i_V ∘ r_{ℒ|_{f^{-1}V}, ψ'}` for every affine open `V` of the base is `r_{ℒ,ψ}`. -/
 theorem eq_globalMorphism_of_clauseThree {R : P.coveringOpen.toScheme ⟶ rp.scheme}
     (hR : ∀ V : S.affineOpens, P.affineDatumInclusion V ≫ R
-      = (P.affineDatum V.val).glued ≫ rp.chart V.val V.property) :
+      = (P.affineDatum V.1).glued ≫ rp.chart V.1 V.2) :
     R = P.globalMorphism rp := by
   refine P.eq_globalMorphism rp fun V => ?_
-  have h := congrArg ((P.pieceIso V.val V.property).hom ≫ ·) (hR V)
+  have h := congrArg ((P.pieceIso V.1 V.2).hom ≫ ·) (hR V)
   simp only [affineDatumInclusion, Category.assoc, Iso.hom_inv_id_assoc] at h
   exact h.trans ((Category.assoc _ _ _).symm.trans (P.pieceLeg_comp_chart rp V)
     |>.trans (P.ι_globalMorphism rp V))

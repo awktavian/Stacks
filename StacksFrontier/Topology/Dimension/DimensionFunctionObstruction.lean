@@ -95,7 +95,7 @@ theorem IsImmediateSpecialization.subtype_of_isOpen {V : Set X} (hV : IsOpen V) 
   refine ⟨Topology.IsInducing.subtypeVal.specializes_iff.mp hspec,
     fun he => hne (congrArg Subtype.val he), ?_⟩
   intro z hz₁ hz₂
-  rcases hmid z.val (Topology.IsInducing.subtypeVal.specializes_iff.mpr hz₁)
+  rcases hmid z.1 (Topology.IsInducing.subtypeVal.specializes_iff.mpr hz₁)
     (Topology.IsInducing.subtypeVal.specializes_iff.mpr hz₂) with h | h
   · exact Or.inl (Subtype.ext h)
   · exact Or.inr (Subtype.ext h)
@@ -121,7 +121,7 @@ theorem DimensionFunction.comp_apply {Y : Type*} [TopologicalSpace Y] {f : Y →
 
 /-- The inclusion of one open subset of `X` into a larger one is an open embedding. -/
 theorem isOpenEmbedding_inclusion {S T : Set X} (hS : IsOpen S) (hT : IsOpen T) (h : T ⊆ S) :
-    Topology.IsOpenEmbedding (fun t : T => (⟨t.val, h t.property⟩ : S)) :=
+    Topology.IsOpenEmbedding (fun t : T => (⟨t.1, h t.2⟩ : S)) :=
   (Topology.IsOpenEmbedding.of_comp_iff _ hS.isOpenEmbedding_subtypeVal).mp
     hT.isOpenEmbedding_subtypeVal
 
@@ -130,10 +130,10 @@ open neighbourhood with the subspace gives a subspace of a Noetherian space. -/
 theorem IsLocallyNoetherianSpace.subtype (hX : IsLocallyNoetherianSpace X) (S : Set X) :
     IsLocallyNoetherianSpace S := by
   intro x
-  obtain ⟨U, hUopen, hxU, hUnoeth⟩ := hX x.val
+  obtain ⟨U, hUopen, hxU, hUnoeth⟩ := hX x.1
   refine ⟨Subtype.val ⁻¹' U, hUopen.preimage continuous_subtype_val, hxU, ?_⟩
   have hi : Topology.IsInducing
-      (fun p : (Subtype.val ⁻¹' U : Set S) => (⟨p.val.val, p.property⟩ : U)) := by
+      (fun p : (Subtype.val ⁻¹' U : Set S) => (⟨p.1.1, p.2⟩ : U)) := by
     refine Topology.IsInducing.of_comp (by fun_prop) continuous_subtype_val ?_
     have h : Topology.IsInducing ((Subtype.val : S → X) ∘
         (Subtype.val : (Subtype.val ⁻¹' U : Set S) → S)) :=
@@ -144,14 +144,14 @@ theorem IsLocallyNoetherianSpace.subtype (hX : IsLocallyNoetherianSpace X) (S : 
 /-- Restriction of a locally constant `ℤ`-valued function along an inclusion of subsets. -/
 def locallyConstantRes {S T : Set X} (h : T ⊆ S) :
     LocallyConstant S ℤ →+ LocallyConstant T ℤ where
-  toFun a := LocallyConstant.comap ⟨fun t => ⟨t.val, h t.property⟩, by fun_prop⟩ a
+  toFun a := LocallyConstant.comap ⟨fun t => ⟨t.1, h t.2⟩, by fun_prop⟩ a
   map_zero' := rfl
   map_add' _ _ := rfl
 
 /-- Restriction along `T ⊆ S` evaluates the function at the same point, viewed in `S`. -/
 @[simp]
 theorem locallyConstantRes_apply {S T : Set X} (h : T ⊆ S) (a : LocallyConstant S ℤ) (t : T) :
-    locallyConstantRes h a t = a ⟨t.val, h t.property⟩ := rfl
+    locallyConstantRes h a t = a ⟨t.1, h t.2⟩ := rfl
 
 end TopologicalSpace
 
@@ -172,7 +172,7 @@ abbrev locallyConstantIntPresheaf (X : TopCat) : TopCat.Presheaf Ab X where
 @[simp]
 theorem locallyConstantIntPresheaf_restr {X : TopCat} {V W : Opens X} (h : W ≤ V)
     (a : LocallyConstant (V : Set X) ℤ) (x : (W : Set X)) :
-    CechCochains.restr (locallyConstantIntPresheaf X) h a x = a ⟨x.val, h x.property⟩ := rfl
+    CechCochains.restr (locallyConstantIntPresheaf X) h a x = a ⟨x.1, h x.2⟩ := rfl
 
 /-! ## First Čech cohomology of an abelian presheaf -/
 
@@ -235,7 +235,7 @@ def evalAt {p : ℕ} (s : Cochain U (locallyConstantIntPresheaf X) p) (i : Fin (
 
 /-- `evalAt` at the point underlying an element of the intersection is evaluation there. -/
 theorem evalAt_val {p : ℕ} (s : Cochain U (locallyConstantIntPresheaf X) p) (i : Fin (p + 1) → I)
-    (x : (inter U i : Set X)) : evalAt U s i x.property = s i x :=
+    (x : (inter U i : Set X)) : evalAt U s i x.2 = s i x :=
   rfl
 
 /-- The value of a cochain depends only on the index tuple, not on the containment proof. -/
@@ -277,8 +277,8 @@ noncomputable def discrepancy [QuasiSober X] [T0Space X]
     (hX : IsLocallyNoetherianSpace X) (U : I → Opens X)
     (δ : ∀ i, DimensionFunction (U i : Set X)) :
     CechCochains.Cochain U (locallyConstantIntPresheaf X) 1 := fun i =>
-  { toFun := fun p => δ (i 0) ⟨p.val, CechCochains.inter_le U i 0 p.property⟩
-      - δ (i 1) ⟨p.val, CechCochains.inter_le U i 1 p.property⟩
+  { toFun := fun p => δ (i 0) ⟨p.1, CechCochains.inter_le U i 0 p.2⟩
+      - δ (i 1) ⟨p.1, CechCochains.inter_le U i 1 p.2⟩
     isLocallyConstant := by
       have hV : IsOpen (CechCochains.inter U i : Set X) := (CechCochains.inter U i).isOpen
       have : QuasiSober (CechCochains.inter U i : Set X) :=
@@ -295,8 +295,8 @@ theorem discrepancy_apply [QuasiSober X] [T0Space X] (hX : IsLocallyNoetherianSp
     (U : I → Opens X) (δ : ∀ i, DimensionFunction (U i : Set X)) (i : Fin 2 → I)
     (p : (CechCochains.inter U i : Set X)) :
     discrepancy hX U δ i p =
-      δ (i 0) ⟨p.val, CechCochains.inter_le U i 0 p.property⟩
-        - δ (i 1) ⟨p.val, CechCochains.inter_le U i 1 p.property⟩ := rfl
+      δ (i 0) ⟨p.1, CechCochains.inter_le U i 0 p.2⟩
+        - δ (i 1) ⟨p.1, CechCochains.inter_le U i 1 p.2⟩ := rfl
 
 /-- The value of the discrepancy cochain at a point. -/
 theorem evalAt_discrepancy [QuasiSober X] [T0Space X] (hX : IsLocallyNoetherianSpace X)
@@ -313,17 +313,17 @@ theorem discrepancy_mem_cocycles1 [QuasiSober X] [T0Space X] (hX : IsLocallyNoet
   rw [CechCochains.mem_cocycles1_iff]
   funext i
   refine LocallyConstant.ext fun x => ?_
-  have hx : ∀ k, x.val ∈ U (i k) := fun k => CechCochains.inter_le U i k x.property
+  have hx : ∀ k, x.1 ∈ U (i k) := fun k => CechCochains.inter_le U i k x.2
   rw [← CechCochains.evalAt_val, CechCochains.evalAt_cechD, Fin.sum_univ_three]
   have h0 : CechCochains.evalAt U (discrepancy hX U δ) (i ∘ (0 : Fin 3).succAbove)
-      (CechCochains.inter_le_omit U i 0 x.property)
-      = δ (i 1) ⟨x.val, hx 1⟩ - δ (i 2) ⟨x.val, hx 2⟩ := rfl
+      (CechCochains.inter_le_omit U i 0 x.2)
+      = δ (i 1) ⟨x.1, hx 1⟩ - δ (i 2) ⟨x.1, hx 2⟩ := rfl
   have h1 : CechCochains.evalAt U (discrepancy hX U δ) (i ∘ (1 : Fin 3).succAbove)
-      (CechCochains.inter_le_omit U i 1 x.property)
-      = δ (i 0) ⟨x.val, hx 0⟩ - δ (i 2) ⟨x.val, hx 2⟩ := rfl
+      (CechCochains.inter_le_omit U i 1 x.2)
+      = δ (i 0) ⟨x.1, hx 0⟩ - δ (i 2) ⟨x.1, hx 2⟩ := rfl
   have h2 : CechCochains.evalAt U (discrepancy hX U δ) (i ∘ (2 : Fin 3).succAbove)
-      (CechCochains.inter_le_omit U i 2 x.property)
-      = δ (i 0) ⟨x.val, hx 0⟩ - δ (i 1) ⟨x.val, hx 1⟩ := rfl
+      (CechCochains.inter_le_omit U i 2 x.2)
+      = δ (i 0) ⟨x.1, hx 0⟩ - δ (i 1) ⟨x.1, hx 1⟩ := rfl
   rw [h0, h1, h2]
   norm_num
 
@@ -352,7 +352,7 @@ theorem exists_dimensionFunction_iff_obstruction_eq_zero [QuasiSober X] [T0Space
   rw [obstruction, CechCochains.cls_eq_zero_iff]
   constructor
   · rintro ⟨d⟩
-    have hlc : ∀ k : I, IsLocallyConstant (fun p : (U k : Set X) => d p.val - δ k p) := by
+    have hlc : ∀ k : I, IsLocallyConstant (fun p : (U k : Set X) => d p.1 - δ k p) := by
       intro k
       have : QuasiSober (U k : Set X) :=
         Topology.IsOpenEmbedding.quasiSober (U k).isOpen.isOpenEmbedding_subtypeVal
@@ -363,13 +363,13 @@ theorem exists_dimensionFunction_iff_obstruction_eq_zero [QuasiSober X] [T0Space
     refine ⟨t, ?_⟩
     funext i
     refine LocallyConstant.ext fun x => ?_
-    have hx : ∀ k, x.val ∈ U (i k) := fun k => CechCochains.inter_le U i k x.property
+    have hx : ∀ k, x.1 ∈ U (i k) := fun k => CechCochains.inter_le U i k x.2
     rw [← CechCochains.evalAt_val, ← CechCochains.evalAt_val, CechCochains.evalAt_cechD,
       Fin.sum_univ_two, evalAt_discrepancy]
     have h0 : CechCochains.evalAt U t (i ∘ (0 : Fin 2).succAbove)
-        (CechCochains.inter_le_omit U i 0 x.property) = d x.val - δ (i 1) ⟨x.val, hx 1⟩ := rfl
+        (CechCochains.inter_le_omit U i 0 x.2) = d x.1 - δ (i 1) ⟨x.1, hx 1⟩ := rfl
     have h1 : CechCochains.evalAt U t (i ∘ (1 : Fin 2).succAbove)
-        (CechCochains.inter_le_omit U i 1 x.property) = d x.val - δ (i 0) ⟨x.val, hx 0⟩ := rfl
+        (CechCochains.inter_le_omit U i 1 x.2) = d x.1 - δ (i 0) ⟨x.1, hx 0⟩ := rfl
     rw [h0, h1]
     norm_num
   · rintro ⟨t, ht⟩

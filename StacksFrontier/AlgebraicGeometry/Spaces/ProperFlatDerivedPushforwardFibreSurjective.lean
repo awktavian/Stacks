@@ -41,41 +41,26 @@ has invertible transpose `Lf'^*Lg^*𝒪[0] ≅ Lg'^*𝒪_X[0]`, a nonzero object
 `A'[0] ⟶ N` with `H⁰(N) ≅ A'` is surjective on `H⁰` because `A'` is a field.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.additive_representedAffineSections
-attribute [local instance] AlgebraicGeometry.Space.etaleModulePullback_chartToSpace_additive
-attribute [local instance] AlgebraicGeometry.Space.hasRightDerivedFunctor_representedAffineSections
-attribute [local instance] AlgebraicGeometry.Space.isTriangulated_representedAffineDerivedSections
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance]
-  AlgebraicGeometry.Space.preservesFiniteColimits_etaleModulePullback_chartToSpace
-attribute [local instance]
-  AlgebraicGeometry.Space.preservesFiniteColimits_representedAffineAssociated
-attribute [local instance]
-  AlgebraicGeometry.Space.preservesFiniteLimits_etaleModulePullback_chartToSpace
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAffineAssociated
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_sheafTensor_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_sheafTensor_obj_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 -- global `HasDerivedCategory` instances in scope here (`Homology/DerivedCategory/LocallySmall` and
 -- others) compete with the standard model in which the derived functors used here are stated
 attribute [-instance] AlgebraicGeometry.RingedSpace.hasDerivedCategoryOXMod
   Stacks.ModulesOnACategory.QuasiCoherentEquivalence.derivedPresheafCategory
+  AlgebraicGeometry.SmallEtale.hasDerivedCategory_smallEtaleRingedSite
   Stacks.DerivedQCoh.hasDerivedCategoryQuasicoherent
 attribute [local instance] HasDerivedCategory.standard
 
@@ -284,7 +269,7 @@ theorem residueFieldSiteObjectRingEquivOfIsAffine_comp :
         CommRingCat.ofHom (algebraMap _ p.ResidueField) := by
     have hrw := Scheme.Spec.map_residueFieldIso_inv_eq_fromSpecResidueField
       Γ((BigFppfOver.toScheme B S hS).obj U, ⊤) (specGlobalSectionsPoint B S hS U p)
-    change ((Spec Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)).fromSpecResidueField
+    show ((Spec Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)).fromSpecResidueField
       (specGlobalSectionsPoint B S hS U p) ≫
       ((BigFppfOver.toScheme B S hS).obj U).isoSpec.inv).appTop ≫
       (Scheme.ΓSpecIso _ ≪≫
@@ -313,18 +298,17 @@ which `Rf_{V*}𝒪 ≅ 𝒪 ⊕ P` with `P` strictly perfect in degrees `≥ 1`.
 theorem exists_presieve_isStrictlyPerfect_iso_derivedModulePushforward_of_baseChange (f : X ⟶ Y)
     (hf : IsProper B S hS f.hom) (hfl : IsFlat B S hS f.hom)
     (hfp : IsFinitePresentation B S hS f.hom)
-    (h : ∀ p : FieldValuedPoint B S hS Y.obj, Function.Bijective (algebraMap p.carrier
+    (h : ∀ p : FieldValuedPoint B S hS Y.1, Function.Bijective (algebraMap p.carrier
       (globalFunctions B (Spec (.of p.carrier)) p.contained
         (fibreOverFieldValuedPoint B S hS f.hom p))))
-    (hperf : ∀ (V : SmallEtale B S hS Y.obj),
-      (smallEtaleRingedSite B S hS (chartSpace B S hS Y V).obj
-          (chartSpace B S hS Y V).property).IsPerfect
+    (hperf : ∀ (V : SmallEtale B S hS Y.1),
+      (smallEtaleRingedSite B S hS (chartSpace B S hS Y V).1 (chartSpace B S hS Y V).2).IsPerfect
         ((derivedModulePushforward B S hS (pullback.snd f (chartToSpace B S hS Y V))).obj
           ((DerivedCategory.singleFunctor _ 0).obj
             (structureModule (pullback f (chartToSpace B S hS Y V))))))
-    (hbc : ∀ (V : SmallEtale B S hS Y.obj) {U' : BigFppfOver B S hS}
+    (hbc : ∀ (V : SmallEtale B S hS Y.1) {U' : BigFppfOver B S hS}
       [IsAffine ((BigFppfOver.toScheme B S hS).obj U')]
-      (g : U' ⟶ (SmallEtale.toOver B S hS Y.obj).obj V) {X' : AlgebraicSpaces B S hS}
+      (g : U' ⟶ (SmallEtale.toOver B S hS Y.1).obj V) {X' : AlgebraicSpaces B S hS}
       (f' : X' ⟶ ⟨yoneda.obj U', isAlgebraicSpace_yoneda B S hS U'⟩) (i : X' ⟶ pullback f
         (chartToSpace B S hS Y V))
       (sq : IsPullback i f' (pullback.snd f (chartToSpace B S hS Y V))
@@ -333,15 +317,15 @@ theorem exists_presieve_isStrictlyPerfect_iso_derivedModulePushforward_of_baseCh
         (representedSpaceMap B S hS g) f' i sq.w
         ((DerivedCategory.singleFunctor _ 0).obj (structureModule (pullback f
           (chartToSpace B S hS Y V))))))
-    (U : SmallEtale B S hS Y.obj) :
-    ∃ R : Presieve U, Sieve.generate R ∈ SmallEtale.topology B S hS Y.obj U ∧
-      ∀ ⦃V : SmallEtale B S hS Y.obj⦄ (g : V ⟶ U), R g →
-        ∃ P : CochainComplex (Modules.{u, u} B S hS (chartSpace B S hS Y V).obj
-            (chartSpace B S hS Y V).property) ℤ,
+    (U : SmallEtale B S hS Y.1) :
+    ∃ R : Presieve U, Sieve.generate R ∈ SmallEtale.topology B S hS Y.1 U ∧
+      ∀ ⦃V : SmallEtale B S hS Y.1⦄ (g : V ⟶ U), R g →
+        ∃ P : CochainComplex (Modules.{u, u} B S hS (chartSpace B S hS Y V).1
+            (chartSpace B S hS Y V).2) ℤ,
           IsStrictlyPerfect.{u + 1, u, u, u}
             ((Stacks.SheafOfModules.Tensor.ringSheaf
-              (smallEtaleRingedSite B S hS (chartSpace B S hS Y V).obj
-                (chartSpace B S hS Y V).property).O)) P ∧ P.IsStrictlyGE 1 ∧
+              (smallEtaleRingedSite B S hS (chartSpace B S hS Y V).1
+                (chartSpace B S hS Y V).2).O)) P ∧ P.IsStrictlyGE 1 ∧
           Nonempty ((derivedModulePushforward B S hS
               (pullback.snd f (chartToSpace B S hS Y V))).obj
                 ((DerivedCategory.singleFunctor _ 0).obj
@@ -354,7 +338,7 @@ theorem exists_presieve_isStrictlyPerfect_iso_derivedModulePushforward_of_baseCh
   refine exists_presieve_isStrictlyPerfect_iso_derivedModulePushforward_of_affine B S hS f
     (fun V => (H _).1) (fun V => (H _).2.1) (fun V => (H _).2.2) hperf ?_ U
   intro V _ p _
-  let U₀ := (SmallEtale.toOver B S hS Y.obj).obj V
+  let U₀ := (SmallEtale.toOver B S hS Y.1).obj V
   let g := residueFieldSiteMapOfIsAffine B S hS U₀ p
   let g'' := representedSpaceMap B S hS g ≫ chartToSpace B S hS Y V
   let i : pullback f g'' ⟶ pullback f (chartToSpace B S hS Y V) :=
@@ -385,7 +369,7 @@ variable {X Y : AlgebraicSpaces B S hS}
 /-- **The restriction of `Rf_*𝒪_X` to an étale chart `V` of `Y` is `Rf_{V*}𝒪`** for the base change
 `f_V : X ×_Y V ⟶ V`, by étale base change (Stacks 08GE). -/
 def etaleRestrictDerivedModulePushforwardStructureModuleIso (f : X ⟶ Y)
-    (V : SmallEtale B S hS Y.obj) :
+    (V : SmallEtale B S hS Y.1) :
     (etaleModulePullback.{u, u} B S hS (chartToSpace B S hS Y V)
         (isEtale_chartToSpace B S hS Y V)).mapDerivedCategory.obj
         ((derivedModulePushforward B S hS f).obj
@@ -405,7 +389,7 @@ def etaleRestrictDerivedModulePushforwardStructureModuleIso (f : X ⟶ Y)
 
 /-- The étale restriction of the structure sheaf of `Y` to a chart `V` is the structure sheaf
 of `V`, in degree zero of the derived category. -/
-def etaleRestrictSingleStructureModuleIso (V : SmallEtale B S hS Y.obj) :
+def etaleRestrictSingleStructureModuleIso (V : SmallEtale B S hS Y.1) :
     (etaleModulePullback.{u, u} B S hS (chartToSpace B S hS Y V)
         (isEtale_chartToSpace B S hS Y V)).mapDerivedCategory.obj
         ((DerivedCategory.singleFunctor _ 0).obj (structureModule Y)) ≅
@@ -421,18 +405,17 @@ restriction of `Rf_*𝒪_X` to the charts of a covering family. -/
 theorem exists_presieve_isStrictlyPerfect_iso_etaleRestrict_of_baseChange (f : X ⟶ Y)
     (hf : IsProper B S hS f.hom) (hfl : IsFlat B S hS f.hom)
     (hfp : IsFinitePresentation B S hS f.hom)
-    (h : ∀ p : FieldValuedPoint B S hS Y.obj, Function.Bijective (algebraMap p.carrier
+    (h : ∀ p : FieldValuedPoint B S hS Y.1, Function.Bijective (algebraMap p.carrier
       (globalFunctions B (Spec (.of p.carrier)) p.contained
         (fibreOverFieldValuedPoint B S hS f.hom p))))
-    (hperf : ∀ (V : SmallEtale B S hS Y.obj),
-      (smallEtaleRingedSite B S hS (chartSpace B S hS Y V).obj
-          (chartSpace B S hS Y V).property).IsPerfect
+    (hperf : ∀ (V : SmallEtale B S hS Y.1),
+      (smallEtaleRingedSite B S hS (chartSpace B S hS Y V).1 (chartSpace B S hS Y V).2).IsPerfect
         ((derivedModulePushforward B S hS (pullback.snd f (chartToSpace B S hS Y V))).obj
           ((DerivedCategory.singleFunctor _ 0).obj
             (structureModule (pullback f (chartToSpace B S hS Y V))))))
-    (hbc : ∀ (V : SmallEtale B S hS Y.obj) {U' : BigFppfOver B S hS}
+    (hbc : ∀ (V : SmallEtale B S hS Y.1) {U' : BigFppfOver B S hS}
       [IsAffine ((BigFppfOver.toScheme B S hS).obj U')]
-      (g : U' ⟶ (SmallEtale.toOver B S hS Y.obj).obj V) {X' : AlgebraicSpaces B S hS}
+      (g : U' ⟶ (SmallEtale.toOver B S hS Y.1).obj V) {X' : AlgebraicSpaces B S hS}
       (f' : X' ⟶ ⟨yoneda.obj U', isAlgebraicSpace_yoneda B S hS U'⟩) (i : X' ⟶ pullback f
         (chartToSpace B S hS Y V))
       (sq : IsPullback i f' (pullback.snd f (chartToSpace B S hS Y V))
@@ -441,15 +424,15 @@ theorem exists_presieve_isStrictlyPerfect_iso_etaleRestrict_of_baseChange (f : X
         (representedSpaceMap B S hS g) f' i sq.w
         ((DerivedCategory.singleFunctor _ 0).obj (structureModule (pullback f
           (chartToSpace B S hS Y V))))))
-    (U : SmallEtale B S hS Y.obj) :
-    ∃ R : Presieve U, Sieve.generate R ∈ SmallEtale.topology B S hS Y.obj U ∧
-      ∀ ⦃V : SmallEtale B S hS Y.obj⦄ (g : V ⟶ U), R g →
-        ∃ P : CochainComplex (Modules.{u, u} B S hS (chartSpace B S hS Y V).obj
-            (chartSpace B S hS Y V).property) ℤ,
+    (U : SmallEtale B S hS Y.1) :
+    ∃ R : Presieve U, Sieve.generate R ∈ SmallEtale.topology B S hS Y.1 U ∧
+      ∀ ⦃V : SmallEtale B S hS Y.1⦄ (g : V ⟶ U), R g →
+        ∃ P : CochainComplex (Modules.{u, u} B S hS (chartSpace B S hS Y V).1
+            (chartSpace B S hS Y V).2) ℤ,
           IsStrictlyPerfect.{u + 1, u, u, u}
             ((Stacks.SheafOfModules.Tensor.ringSheaf
-              (smallEtaleRingedSite B S hS (chartSpace B S hS Y V).obj
-                (chartSpace B S hS Y V).property).O)) P ∧ P.IsStrictlyGE 1 ∧
+              (smallEtaleRingedSite B S hS (chartSpace B S hS Y V).1
+                (chartSpace B S hS Y V).2).O)) P ∧ P.IsStrictlyGE 1 ∧
           Nonempty ((etaleModulePullback.{u, u} B S hS (chartToSpace B S hS Y V)
               (isEtale_chartToSpace B S hS Y V)).mapDerivedCategory.obj
               ((derivedModulePushforward B S hS f).obj
@@ -474,16 +457,16 @@ restrictions satisfy `(Rf_*𝒪_X)|_V ≅ 𝒪_Y|_V ⊕ P`. -/
 theorem exists_presieve_isPerfect_hasTorAmplitudeGE_iso_etaleRestrict (f : X ⟶ Y)
     (hf : IsProper B S hS f.hom) (hfl : IsFlat B S hS f.hom)
     (hfp : IsFinitePresentation B S hS f.hom)
-    (h : ∀ p : FieldValuedPoint B S hS Y.obj, Function.Bijective (algebraMap p.carrier
+    (h : ∀ p : FieldValuedPoint B S hS Y.1, Function.Bijective (algebraMap p.carrier
       (globalFunctions B (Spec (.of p.carrier)) p.contained
         (fibreOverFieldValuedPoint B S hS f.hom p))))
-    (U : SmallEtale B S hS Y.obj) :
-    ∃ R : Presieve U, Sieve.generate R ∈ SmallEtale.topology B S hS Y.obj U ∧
-      ∀ ⦃V : SmallEtale B S hS Y.obj⦄ (g : V ⟶ U), R g →
-        ∃ P : DerivedCategory (Modules.{u, u} B S hS (chartSpace B S hS Y V).obj
-            (chartSpace B S hS Y V).property),
-          (smallEtaleRingedSite B S hS (chartSpace B S hS Y V).obj
-            (chartSpace B S hS Y V).property).IsPerfect P ∧
+    (U : SmallEtale B S hS Y.1) :
+    ∃ R : Presieve U, Sieve.generate R ∈ SmallEtale.topology B S hS Y.1 U ∧
+      ∀ ⦃V : SmallEtale B S hS Y.1⦄ (g : V ⟶ U), R g →
+        ∃ P : DerivedCategory (Modules.{u, u} B S hS (chartSpace B S hS Y V).1
+            (chartSpace B S hS Y V).2),
+          (smallEtaleRingedSite B S hS (chartSpace B S hS Y V).1
+            (chartSpace B S hS Y V).2).IsPerfect P ∧
           Stacks.SheafOfModules.DerivedTensorProduct.HasTorAmplitudeGE
             (smallEtaleDerivedTensorProduct B S hS (chartSpace B S hS Y V)) P 1 ∧
           Nonempty ((etaleModulePullback.{u, u} B S hS (chartToSpace B S hS Y V)
@@ -493,9 +476,8 @@ theorem exists_presieve_isPerfect_hasTorAmplitudeGE_iso_etaleRestrict (f : X ⟶
             (etaleModulePullback.{u, u} B S hS (chartToSpace B S hS Y V)
               (isEtale_chartToSpace B S hS Y V)).mapDerivedCategory.obj
               ((DerivedCategory.singleFunctor _ 0).obj (structureModule Y)) ⊞ P) := by
-  have sq := fun V : SmallEtale B S hS Y.obj => IsPullback.of_hasPullback f (chartToSpace B
-      S hS Y V)
-  have H := fun V : SmallEtale B S hS Y.obj =>
+  have sq := fun V : SmallEtale B S hS Y.1 => IsPullback.of_hasPullback f (chartToSpace B S hS Y V)
+  have H := fun V : SmallEtale B S hS Y.1 =>
     isPerfect_derivedModulePushforward_and_isIso_baseChange_of_isFlat
       (pullback.snd f (chartToSpace B S hS Y V))
       ((isProper_isStableUnderBaseChange B S hS).of_isPullback (sq V) hf)
@@ -517,7 +499,7 @@ theorem exists_presieve_isPerfect_hasTorAmplitudeGE_iso_etaleRestrict (f : X ⟶
     Stacks.SheafOfModules.DerivedTensorProduct.hasTorAmplitudeGE_of_kFlatRepresentative
       (smallEtaleDerivedTensorProduct B S hS (chartSpace B S hS Y V)) _ 1 P
       (Stacks.SheafOfModules.kFlat_of_boundedAbove_of_flat
-        (smallEtaleRingedSite B S hS (chartSpace B S hS Y V).obj (chartSpace B S hS Y V).property).O
+        (smallEtaleRingedSite B S hS (chartSpace B S hS Y V).1 (chartSpace B S hS Y V).2).O
         P ⟨r, hLE⟩ fun i => Stacks.SheafOfModules.isFlat_X_of_isStrictlyPerfect_general hP i)
       (fun i hi => P.isZero_of_isStrictlyGE 1 i hi) (Iso.refl _), e⟩
 

@@ -60,7 +60,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- `Y₀ ⊂ Y = Spec(lim Rₙ)` is a first order thickening. -/
 abbrev limitBaseThickening : Space.IsFirstOrderThickening B S hS (schemeSpace c.pt)
-    (limitBaseSubspace ξ hsurj hsq e cR hcR c eLimit hc).val :=
+    (limitBaseSubspace ξ hsurj hsq e cR hcR c eLimit hc).1 :=
   Space.isFirstOrderThickening_range_yoneda_map B S hS (c.ι.app 0)
     (isSquareZeroClosedImmersion_limitBase ξ hsurj hsq e cR hcR c eLimit hc)
 
@@ -116,7 +116,7 @@ theorem towerSolution_toBase_eq :
     (limitBaseRangeIso ξ hsurj hsq e cR hcR c eLimit hc) (towerStructureMap ξ 0)
     (schemeSpaceMap (c.ι.app 0))
     (limitBaseRangeIso_hom_comp_subspaceInclusion ξ hsurj hsq e cR hcR c eLimit hc)
-  refine (congrArg (· ≫ _) hco).trans ?_
+  refine (congrArg (· ≫ P'.baseMap) hco).trans ?_
   rfl
 
 /-- **A realization of a solution of the tower problem, as a realization of the corresponding

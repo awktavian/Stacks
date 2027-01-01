@@ -75,18 +75,16 @@ universe u
 attribute [local instance] HasDerivedCategory.standard
 attribute [local implicit_reducible] structureSheafRing
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+attribute [local instance] Stacks.Topology.RingedSpaceSheafifyOpens.opensHasSheafifyAddCommGrpCat
+  Stacks.Topology.RingedSpaceSheafifyOpens.opensWEqualsLocallyBijectiveAddCommGrpCat
 
 /-- **No instance binder of Stacks 0FP5 restricts anything.**  For an arbitrary morphism of
 ringed spaces at `RingedSpace.{u, u}` and arbitrary `K, L ∈ D(𝒪_X)`, the two instances assumed
 by `relativeCupProduct_braiding` for each of the source and the target are supplied by the
 essential smallness of the open-cover site, so the commutativity square of Stacks 0FP5 commutes
 for every morphism of ringed spaces with no instance hypothesis carried by the caller. -/
-theorem relativeCupProduct_braiding_ofArbitrary (X Y : RingedSpace.{u, u}) (f : X ⟶ Y)
-    (K L : DerivedCategory (Mod X.sheaf)) :
-    type_of% (relativeCupProduct_braiding f K L) :=
+def relativeCupProduct_braiding_ofArbitrary (X Y : RingedSpace.{u, u}) (f : X ⟶ Y)
+    (K L : DerivedCategory (Mod X.sheaf)) :=
   relativeCupProduct_braiding f K L
 
 /-! ### The instance is not degenerate -/
@@ -132,9 +130,7 @@ theorem not_isZero_derivedStructureModuleWitness :
 /-- **Every binder of Stacks 0FP5 instantiated at once**, by named terms that assume nothing:
 the ringed space `W`, its identity morphism, and `K = L = 𝒪_W[0]`, which
 `not_isZero_derivedStructureModuleWitness` shows is not a zero object. -/
-theorem relativeCupProduct_braiding_witness :
-    type_of% (relativeCupProduct_braiding (𝟙 witnessRingedSpace.{u})
-      derivedStructureModuleWitness.{u} derivedStructureModuleWitness.{u}) :=
+def relativeCupProduct_braiding_witness :=
   relativeCupProduct_braiding (𝟙 witnessRingedSpace.{u})
     derivedStructureModuleWitness.{u} derivedStructureModuleWitness.{u}
 

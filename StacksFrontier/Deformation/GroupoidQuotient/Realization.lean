@@ -342,18 +342,18 @@ theorem exists_lift_hom_of_isSmooth
     (σ : (evaluationMap H f).obj xB ⟶ zA) :
     ∃ (zB : H.Evaluation B) (hz : (evaluationMap H f).obj zB = zA) (μ : xB ⟶ zB),
       (evaluationMap H f).map μ ≫ eqToHom hz = σ := by
-  have hα := (H.evaluationArrowEquiv A ((evaluationMap H f).obj xB) zA σ).property
+  have hα := (H.evaluationArrowEquiv A ((evaluationMap H f).obj xB) zA σ).2
   obtain ⟨β, hβmap, hβsrc⟩ :=
     (isSmooth_elementsBasedFunctor_iff H.source).1 hH.1 f hf
-      (H.evaluationArrowEquiv A ((evaluationMap H f).obj xB) zA σ).val xB hα.1
+      (H.evaluationArrowEquiv A ((evaluationMap H f).obj xB) zA σ).1 xB hα.1
   have hz : (evaluationMap H f).obj (H.target.app B β) = zA := by
-    change H.objects.map f (H.target.app B β) = zA
+    show H.objects.map f (H.target.app B β) = zA
     rw [← NatTrans.naturality_apply H.target f β, hβmap]
     exact hα.2
   refine ⟨H.target.app B β, hz, H.arrowOfElem B xB (H.target.app B β) β hβsrc rfl, ?_⟩
   have harr : (H.evaluationArrowEquiv A _ _
-      ((evaluationMap H f).map (H.arrowOfElem B xB (H.target.app B β) β hβsrc rfl))).val =
-      (H.evaluationArrowEquiv A ((evaluationMap H f).obj xB) zA σ).val := by
+      ((evaluationMap H f).map (H.arrowOfElem B xB (H.target.app B β) β hβsrc rfl))).1 =
+      (H.evaluationArrowEquiv A ((evaluationMap H f).obj xB) zA σ).1 := by
     rw [evaluationMap_map_arrow, evaluationArrowEquiv_arrowOfElem, hβmap]
   have hmap := hom_eq_transport H A (x := (evaluationMap H f).obj xB)
     (x' := (evaluationMap H f).obj xB)

@@ -73,10 +73,10 @@ which is `AlgebraicGeometry.Stack.exists_reduction`, the reduced closed substack
 
 The equivalence of conditions (2) and (3) is
 `AlgebraicGeometry.Stack.hasReducedSingletonPointMonomorphism_iff_hasFlatFieldCoverMonomorphism`
-of `StacksFrontier.AlgebraicGeometry.Stacks.ResidualGerbeEquivalentConditions`, which also states
-the
-equivalences of (1) with (2) and with (3), both proved there through
-`AlgebraicGeometry.Stack.exists_reduction`.
+of `StacksFrontier.AlgebraicGeometry.Stacks.ResidualGerbeEquivalentConditions`. The equivalences of
+(1) with (2) and with (3) stated there take the existence of reductions as the argument
+`hreduction`; that argument is now the theorem `AlgebraicGeometry.Stack.exists_reduction`, and
+the statements here do without it.
 
 ## The passage to the reduction
 

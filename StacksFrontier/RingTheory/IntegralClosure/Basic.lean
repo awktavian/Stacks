@@ -327,7 +327,7 @@ theorem Cprime_le_Dsub (f : A →+* B) (g : B →+* C) :
     unfold IsIntegral
     refine .of_map (f := fCorestrict f) (Bprime f).subtype_injective ?_
     rw [fCorestrict_subtype, Subring.subtype_apply, ← mem_intClosureSubring, ← Bprime]
-    exact b.property⟩
+    exact b.2⟩
   -- Transitivity of integrality along `A → B' → C`.
   exact isIntegral_trans (R := A) c hc
 

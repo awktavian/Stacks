@@ -307,7 +307,7 @@ public theorem surjective_degreeSection_of_surjective_comp (d : ℕ)
         (degreeSection 𝒮 d a) = t := by
     refine Eq.trans (congrArg ((λ_ (twistObj 𝒮 (d : ℤ))).inv.val.app (op ⊤)).hom ha) ?_
     exact iso_hom_app_top_inv_app_top (λ_ (twistObj 𝒮 (d : ℤ))).symm t
-  refine ⟨⟨ψ a, ψ.map_mem a.property⟩, ?_⟩
+  refine ⟨⟨ψ a, ψ.map_mem a.2⟩, ?_⟩
   refine Eq.trans
     (Stacks.AlgebraicGeometry.ProjMapTwistDegreeSection.pullbackTwistIso_degreeSection
       ψ hψ hsurj hgen d a).symm ?_
@@ -331,7 +331,6 @@ open Stacks.ProjectiveCohomology (polyGrading)
 
 variable {A : Type u} [CommRing A] [IsNoetherianRing A]
 
-omit [IsNoetherianRing A] in
 /-- The canonical map `Iᑫ ⟶ Γ(X, 𝒪_X(q))` is surjective as soon as the degree-`q` section map
 of [Stacks, Tag 0AG2] for the Rees grading is: the two differ by
 `Stacks.Blowup.reesGradingEquivPow`, the identification of `Iᑫ` with the degree-`q` piece of the
@@ -394,7 +393,7 @@ public theorem exists_forall_surjective_ambientSections (I : Ideal A) :
     refine le_antisymm (Ideal.span_le.2 ?_) (hy ▸ Ideal.span_mono ?_)
     · rintro b ⟨j, rfl⟩
       refine Fin.lastCases ?_ ?_ j
-      · simp
+      · simpa using Submodule.zero_mem I
       · intro j
         simpa using hy ▸ Ideal.subset_span (Set.mem_range_self (f := y) j)
     · rintro b ⟨j, rfl⟩

@@ -136,14 +136,12 @@ missing, and the second of them is missing from the development entirely.
 * [Stacks Project, Tag 07V6](https://stacks.math.columbia.edu/tag/07V6)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open Stacks.Cohomology.SiteModules
 
+attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] HasDerivedCategory.standard
 
 noncomputable section
@@ -162,18 +160,18 @@ This is the pointwise form of `AlgebraicGeometry.Space.FirstCohomologyVanishingA
 the vanishing hypothesis of [Stacks, Tag 07UY]: that one quantifies this over the quasi-coherent
 modules. The pointwise form is what the dévissage criterion [Stacks, Tag 07UT] takes as its
 property of coherent modules. -/
-def FirstCohomologyVanishes (M : Modules.{u, u} B S hS X.obj X.property) : Prop :=
-  have := enoughInjectives_modules B S hS X.obj X.property
+def FirstCohomologyVanishes (M : Modules.{u, u} B S hS X.1 X.2) : Prop :=
+  have := enoughInjectives_modules B S hS X.1 X.2
   IsZero (((globalSectionsFunctor.{u + 1, u, u, u}
     (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X.obj X.property).O)).rightDerived 1).obj M)
+      (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerived 1).obj M)
 
 /-- The vanishing hypothesis of [Stacks, Tag 07UY] at the module universe of the structure rings
 is the pointwise vanishing `AlgebraicGeometry.Space.FirstCohomologyVanishes` quantified over the
 quasi-coherent modules. -/
 theorem firstCohomologyVanishingAtRingUniverse_iff :
     FirstCohomologyVanishingAtRingUniverse B S hS X ↔
-      ∀ M : Modules.{u, u} B S hS X.obj X.property, M.IsQuasicoherentOnSite →
+      ∀ M : Modules.{u, u} B S hS X.1 X.2, M.IsQuasicoherentOnSite →
         FirstCohomologyVanishes B S hS X M :=
   Iff.rfl
 
@@ -185,14 +183,13 @@ cohomological `δ`-functor: the long exact cohomology sequence of a short exact 
 universe absorbs the universe of the site and so cannot be the universe of the structure rings;
 see this file's implementation notes. -/
 def firstCohomologyDeltaFunctor :
-    CategoryTheory.DeltaFunctor (Modules.{u, u} B S hS X.obj X.property)
+    CategoryTheory.DeltaFunctor (Modules.{u, u} B S hS X.1 X.2)
       (ModuleCat.{u + 1} (GlobalSectionRing
-        (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS X.obj X.property).O))) :=
-  have := enoughInjectives_modules B S hS X.obj X.property
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))) :=
+  have := enoughInjectives_modules B S hS X.1 X.2
   Stacks.DerivedIndexing.rightDerivedDeltaFunctorOfEnoughInjectives
     (globalSectionsFunctor.{u + 1, u, u, u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
 
 /-- **Step (2) of the proof of [Stacks, Tag 07VP].** On a Noetherian algebraic space `X` for
 which first-cohomology vanishing has generic subsheaves — hypothesis (3) of the dévissage
@@ -208,9 +205,9 @@ This is **not** [Stacks, Tag 07VP]: the generic subsheaves are a hypothesis here
 needs besides them the passage from coherent to quasi-coherent modules and Serre's criterion for
 affineness [Stacks, Tag 07V6]. See this file's docstring for the three missing steps. -/
 theorem isZero_firstCohomology_of_isCoherent_of_hasGenericSubsheaves
-    (noeth : IsNoetherian B S hS B.contains_terminal X.obj)
+    (noeth : IsNoetherian B S hS B.contains_terminal X.1)
     (generic : HasGenericSubsheaves B S hS X (FirstCohomologyVanishes B S hS X))
-    (F : Modules.{u, u} B S hS X.obj X.property) (coherent : IsCoherent B S hS X.obj X.property F) :
+    (F : Modules.{u, u} B S hS X.1 X.2) (coherent : IsCoherent B S hS X.1 X.2 F) :
     FirstCohomologyVanishes B S hS X F := by
   refine property_of_isCoherent_of_hasGenericSubsheaves B S hS X
     (FirstCohomologyVanishes B S hS X) noeth (fun M hM => ?_) (fun E hE _ _ _ h₁ h₃ => ?_)
@@ -219,10 +216,10 @@ theorem isZero_firstCohomology_of_isCoherent_of_hasGenericSubsheaves
     exact ((firstCohomologyDeltaFunctor B S hS X).functor 1).map_isZero hM
   · exact ((firstCohomologyDeltaFunctor B S hS X).exact_map hE 1).isZero_X₂_iff.2
       ⟨h₁.eq_of_src _ _, h₃.eq_of_tgt _ _⟩
-  · have := enoughInjectives_modules B S hS X.obj X.property
+  · have := enoughInjectives_modules B S hS X.1 X.2
     set Φ := (globalSectionsFunctor.{u + 1, u, u, u}
       (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.obj X.property).O)).rightDerived 1 with hΦ
+        (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerived 1 with hΦ
     exact IsZero.of_retract h
       { i := Φ.map (biproduct.ι (fun _ : Fin r => G) ⟨0, hr⟩)
         r := Φ.map (biproduct.π (fun _ : Fin r => G) ⟨0, hr⟩)

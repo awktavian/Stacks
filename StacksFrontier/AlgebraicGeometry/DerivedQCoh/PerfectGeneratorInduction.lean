@@ -68,8 +68,7 @@ three-step argument of `Stacks.DerivedQCoh.AnyModel.RestrictComposite` — faith
 reflection of the zero object, and reflection of Hom-vanishing — for restriction along an
 isomorphism.
 
-**The model is the locally small one** of
-`StacksFrontier/Homology/DerivedCategory/LocallySmall.lean`:
+**The model is the locally small one** of `StacksFrontier/Homology/DerivedCategory/LocallySmall.lean`:
 no `CategoryTheory.HasDerivedCategory` binder appears below, so instance search supplies the
 global instances. This is forced. The base case passes through the affine derived Spec–Γ
 equivalence of [Stacks, Tag 06Z0], which is available at that model and at no other, and the
@@ -140,7 +139,7 @@ theorem isWeakTriangulatedGenerator_singleton_iff {C : Type*} [Category C] [Prea
       exact hzero n _
     exact A.ι.map_isZero hz
   · exact fun h K hK => Stacks.Duality.isZero_of_isZero_ι_obj A K
-      (h K.obj K.property ((rightOrthogonal_shiftClosure_singleton_iff_forall_hom_eq_zero _ _).1
+      (h K.obj K.2 ((rightOrthogonal_shiftClosure_singleton_iff_forall_hom_eq_zero _ _).1
         (rightOrthogonal_shiftClosure_singleton_ι A hK)))
 
 /-- **A retract in a full subcategory, from a retract of the underlying objects.** The morphisms
@@ -286,7 +285,7 @@ theorem hasPerfectGenerator_of_two_opens {Y : Scheme.{u}} [CompactSpace Y]
         (SheafOfModules.isQuasicoherent Y.ringCatSheaf))
       (DerivedCategoryB.derivedCategoryB (A := U.toScheme.Modules)
         (SheafOfModules.isQuasicoherent U.toScheme.ringCatSheaf))
-      (fun N => Stacks.Duality.OpenImmersion.derivedCategoryB_derivedRestrict U.ι N.obj N.property)
+      (fun N => Stacks.Duality.OpenImmersion.derivedCategoryB_derivedRestrict U.ι N.obj N.2)
       (fun L n => Stacks.Duality.isQuasicoherent_homology_derivedPushforward_opens U L n)
       AlgebraicGeometry.derivedCategoryB_obj₃_of_distTriang ?_ hPgen
       (Stacks.Koszul.TwoOpens.isZero_derivedRestrict_derivedPushforward_koszulObjectOn U V e f hf)
@@ -390,7 +389,7 @@ theorem hasPerfectGeneratorOn_sup {X : Scheme.{u}} [QuasiSeparatedSpace X] (U V 
         = ((h ⁻¹ᵁ U : Y.Opens) : Set Y) ∩ ((h ⁻¹ᵁ V : Y.Opens) : Set Y) := by
       simp [Set.image_preimage_eq_inter_range]
     rw [himg]
-    exact QuasiSeparatedSpace.inter_isCompact _ _ (h ⁻¹ᵁ U).is_open' hUc (h ⁻¹ᵁ V).is_open' hVc
+    exact QuasiSeparatedSpace.inter_isCompact _ _ (h ⁻¹ᵁ U).2 hUc (h ⁻¹ᵁ V).2 hVc
   have hZc : IsCompact ((((hiso ≪≫ hV.isoSpec).hom ''ᵁ
       ((h ⁻¹ᵁ V).ι ⁻¹ᵁ (h ⁻¹ᵁ U))) : (Spec Γ(X, V)).Opens) : Set (Spec Γ(X, V))) := by
     simpa [Set.image_image] using

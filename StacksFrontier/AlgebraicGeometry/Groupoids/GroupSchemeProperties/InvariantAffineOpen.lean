@@ -143,7 +143,7 @@ private theorem isUnit_of_le_basicOpen {X : Scheme.{u}} (A : X.Opens) [IsAffine 
     refine le_antisymm le_top fun z _ => ?_
     have : A.ι z ∈ A.ι ''ᵁ A.toScheme.basicOpen (A.topIso.inv s) := by
       rw [A.ι_image_basicOpen_topIso_inv]
-      exact hs z.property
+      exact hs z.2
     rwa [Scheme.Hom.apply_mem_image_iff] at this
   exact (MulEquiv.isUnit_map A.topIso.commRingCatIsoToRingEquiv.symm (x := s)).mp
     (isUnit_of_basicOpen_eq_top _ hbasic)
@@ -173,11 +173,11 @@ private theorem evaluation_appTop_ne_zero_iff_mem_image {X Z : Scheme.{u}} (W : 
 basic open of the section restricted to the open subscheme. -/
 private theorem evaluation_ι_ne_zero_iff {X : Scheme.{u}} (T : X.Opens) (s : Γ(X, T))
     (z : T.toScheme) :
-    X.evaluation T (T.ι z) z.property s ≠ 0 ↔ z ∈ T.toScheme.basicOpen (T.ι.app T s) := by
-  have hEval : (T.ι.residueFieldMap z).hom (X.evaluation T (T.ι z) z.property s) =
-      T.toScheme.evaluation (T.ι ⁻¹ᵁ T) z z.property (T.ι.app T s) :=
-    Scheme.evaluation_naturality_apply T.ι z z.property s
-  rw [← T.toScheme.evaluation_ne_zero_iff_mem_basicOpen z z.property (T.ι.app T s), ← hEval]
+    X.evaluation T (T.ι z) z.2 s ≠ 0 ↔ z ∈ T.toScheme.basicOpen (T.ι.app T s) := by
+  have hEval : (T.ι.residueFieldMap z).hom (X.evaluation T (T.ι z) z.2 s) =
+      T.toScheme.evaluation (T.ι ⁻¹ᵁ T) z z.2 (T.ι.app T s) :=
+    Scheme.evaluation_naturality_apply T.ι z z.2 s
+  rw [← T.toScheme.evaluation_ne_zero_iff_mem_basicOpen z z.2 (T.ι.app T s), ← hEval]
   exact (map_ne_zero _).symm
 
 /-- For a finite morphism carrying a norm, the norm of a section is nonzero at a point of the
@@ -196,23 +196,22 @@ theorem norm_evaluation_ne_zero_iff {X Y : Scheme.{u}} (p : X ⟶ Y) [IsFinite p
     let q := p ∣_ U
     let C : Set T.toScheme := (T.toScheme.basicOpen (T.ι.app T s) : Set T.toScheme)ᶜ
     have hclosed : IsClosed (q.base '' C) :=
-      q.isClosedMap C (T.toScheme.basicOpen (T.ι.app T s)).is_open'.isClosed_compl
+      q.isClosedMap C (T.toScheme.basicOpen (T.ι.app T s)).2.isClosed_compl
     let O0 : U.toScheme.Opens := ⟨(q.base '' C)ᶜ, hclosed.isOpen_compl⟩
     let O : Y.Opens := U.ι ''ᵁ O0
     have hyO : y ∈ O := by
-      change ∃ z : U.toScheme, z ∈ O0 ∧ U.ι z = y
+      show ∃ z : U.toScheme, z ∈ O0 ∧ U.ι z = y
       refine ⟨⟨y, hy⟩, ?_, rfl⟩
       simp only [O0]
       rintro ⟨z, hzC, hzq⟩
-      have hxy : p.base z.val = y := by
+      have hxy : p.base z.1 = y := by
         simpa [q, Scheme.Hom.comp_apply] using congrArg Subtype.val hzq
       exact absurd ((evaluation_ι_ne_zero_iff T s z).mp (h (T.ι z) hxy)) hzC
-    obtain ⟨_, ⟨V, hVaff, rfl⟩, hyV, hVO⟩ :=
-      Y.isBasis_affineOpens.exists_subset_of_mem_open hyO O.is_open'
+    obtain ⟨_, ⟨V, hVaff, rfl⟩, hyV, hVO⟩ := Y.isBasis_affineOpens.exists_subset_of_mem_open hyO O.2
     have hVle : V ≤ U := by
       intro z hz
       obtain ⟨w, -, rfl⟩ := hVO hz
-      exact w.property
+      exact w.2
     let i : V ⟶ U := homOfLE hVle
     let sV : Γ(X, p ⁻¹ᵁ V) := X.presheaf.map ((Opens.map p.base).map i).op s
     have hAT : p ⁻¹ᵁ V ≤ T := fun _ hz => hVle hz
@@ -229,7 +228,7 @@ theorem norm_evaluation_ne_zero_iff {X Y : Scheme.{u}} (p : X ⟶ Y) [IsFinite p
       have hzT : zT ∈ T.toScheme.basicOpen (T.ι.app T s) := by
         by_contra hzC
         exact hqO ⟨zT, by simpa [C] using hzC, rfl⟩
-      simpa [zT] using (X.evaluation_ne_zero_iff_mem_basicOpen (T.ι zT) zT.property s).mp
+      simpa [zT] using (X.evaluation_ne_zero_iff_mem_basicOpen (T.ι zT) zT.2 s).mp
         ((evaluation_ι_ne_zero_iff T s zT).mpr hzT)
     have hEvalV : Y.evaluation V y hyV (N.app V sV) = Y.evaluation U y hy (N.app U s) := by
       rw [N.naturality i s]
@@ -273,7 +272,7 @@ private theorem exists_isInvariantOpen_le_of_orbit_subset {S : Scheme.{u}}
   have hE := G.equivalence_sourceTargetRel
   let C : Set G.arrows.left := G.source.left.base ⁻¹' (W : Set G.objects.left)ᶜ
   have hC : IsClosed (G.target.left.base '' C) :=
-    G.target.left.isClosedMap C (W.is_open'.isClosed_compl.preimage (by fun_prop))
+    G.target.left.isClosedMap C (W.2.isClosed_compl.preimage (by fun_prop))
   refine ⟨⟨(G.target.left.base '' C)ᶜ, hC.isOpen_compl⟩, fun y hy => ?_, fun r hr => ?_,
     fun r hr => ?_⟩
   · by_contra hyW
@@ -321,7 +320,7 @@ private theorem exists_affineOpen_forall_source_mem {S : Scheme.{u}}
   let N : Stacks.Norm.MorphismNormMap q :=
     (Stacks.Divisors.finiteLocallyFreeNorm q).toMorphismNormMap
   let n : Γ(U.toScheme, ⊤) := N.app ⊤ s
-  have hqbase (b : T.toScheme) : (q b).val = G.target.left.base (T.ι b) :=
+  have hqbase (b : T.toScheme) : (q b).1 = G.target.left.base (T.ι b) :=
     morphismRestrict_base_coe G.target.left U b
   have hkey (b : T.toScheme) :
       T.toScheme.evaluation ⊤ b (by simp) s ≠ 0 ↔ G.source.left.base (T.ι b) ∈ U := by
@@ -332,7 +331,7 @@ private theorem exists_affineOpen_forall_source_mem {S : Scheme.{u}}
   · rintro ⟨yu, hyn, rfl⟩ b hb
     have hbT : G.target.left.base b ∈ U := by
       rw [hb]
-      exact yu.property
+      exact yu.2
     have hq : q ⟨b, hbT⟩ = yu := Subtype.ext ((hqbase _).trans (hb.trans (U.ι_apply yu)))
     exact (hkey _).1 ((norm_evaluation_ne_zero_iff q N ⊤ s yu (by simp)).1
       ((U.toScheme.evaluation_ne_zero_iff_mem_basicOpen yu (by simp) n).2 hyn) _ hq)
@@ -366,7 +365,7 @@ theorem exists_invariant_affine_open_of_orbit_subset_affine {S : Scheme.{u}}
   obtain ⟨W', hW'le, hW'inv, hW'orbit⟩ := exists_isInvariantOpen_le_of_orbit_subset G x W hOrbit
   have hKW' : K ⊆ W' := Set.image_subset_iff.2 fun r hr => hW'orbit r hr
   have : IsAffine W.toScheme := hWaff
-  let Kaff : Set W.toScheme := {y | y.val ∈ K}
+  let Kaff : Set W.toScheme := fun y => y.1 ∈ K
   obtain ⟨f, hKf, hfW⟩ := exists_basicOpen_of_finite_subset
     (Set.Finite.preimage (Set.injOn_of_injective Subtype.val_injective) hKfinite : Kaff.Finite)
     (W.ι ⁻¹ᵁ W') fun y hy => hKW' hy

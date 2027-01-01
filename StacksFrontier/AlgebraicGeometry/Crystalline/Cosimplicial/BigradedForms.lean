@@ -9,8 +9,7 @@ The double complex `K^{a,b} = M ⊗̂_D Ω^a_{D(b)}` of [Stacks, Proposition 60.
 the forms of the cosimplicial ring `D(*)` in *two* gradings at once: the cosimplicial degree `b`
 and the exterior degree `a`.  This file builds the bigraded family, its de Rham differential
 `Ω^a_{D(b)} → Ω^{a+1}_{D(b)}` and its wedge product from the exterior calculus of a *fixed*
-divided power ring in
-`StacksFrontier/AlgebraicGeometry/Crystalline/CompletedDividedPowerForms.lean`.
+divided power ring in `StacksFrontier/AlgebraicGeometry/Crystalline/CompletedDividedPowerForms.lean`.
 
 ## What the family is built from
 
@@ -77,13 +76,6 @@ linear over the completed ring, by `Crystalline.completedFormsShapeEquiv_smul` o
 * [Stacks Project, Lemma 60.19.1, Tag 07LA](https://stacks.math.columbia.edu/tag/07LA)
 * [Stacks Project, Tag 07HZ](https://stacks.math.columbia.edu/tag/07HZ)
 -/
-
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
 
 @[expose] public section
 

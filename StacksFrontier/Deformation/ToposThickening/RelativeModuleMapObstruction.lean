@@ -230,7 +230,7 @@ theorem pullback_retraction_iff {S : ShortComplex D} (hS : S.ShortExact) {F : D}
   · rintro ⟨r, hr⟩
     change l ≫ r = 𝟙 _ at hr
     obtain ⟨t, ht⟩ := hP.exact.desc' (s - r ≫ S.f) (by
-      change l ≫ (s - r ≫ S.f) = 0
+      show l ≫ (s - r ≫ S.f) = 0
       rw [Preadditive.comp_sub, hls, ← Category.assoc, hr, Category.id_comp, sub_self])
     change p ≫ t = s - r ≫ S.f at ht
     refine ⟨t, ?_⟩
@@ -242,7 +242,7 @@ theorem pullback_retraction_iff {S : ShortComplex D} (hS : S.ShortExact) {F : D}
       rw [Preadditive.sub_comp, Category.assoc, ht, hps, sub_self])
     refine ⟨r, ?_⟩
     apply (cancel_mono S.f).1
-    change (l ≫ r) ≫ S.f = _
+    show (l ≫ r) ≫ S.f = _
     rw [Category.assoc, hr, Preadditive.comp_sub, hls, ← Category.assoc,
       hlp, zero_comp, sub_zero, Category.id_comp]
 
@@ -290,12 +290,12 @@ end Generic
 
 section IdealAction
 
-open AlgebraicGeometry (RingedSite RingedToposHom)
+open AlgebraicGeometry (RingedTopos RingedToposHom)
 open Stacks.SheafOfModules.FlatSquareZero (multiplicationMap multiplicationMap_natural ringMap)
 
 attribute [local instance] Stacks.SheafOfModules.TensorColimits.tensorLeft_preservesColimits
 
-variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w}}
+variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -420,11 +420,11 @@ end IdealAction
 
 section Relative
 
-open AlgebraicGeometry (RingedSite RingedToposHom ClosedRingedImmersion)
+open AlgebraicGeometry (RingedTopos RingedToposHom ClosedRingedImmersion)
 open Stacks.Sheaves.RingedToposModules.RingedToposHom (pullbackModules)
 
-variable {X : RingedSite.{u, v, w}} {X' : RingedSite.{u', v', w}}
-  {S : RingedSite.{uS, vS, wS}} {S' : RingedSite.{uS', vS', wS'}}
+variable {X : RingedTopos.{v, u, w}} {X' : RingedTopos.{v', u', w}}
+  {S : RingedTopos.{vS, uS, wS}} {S' : RingedTopos.{vS', uS', wS'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [X'.J.HasSheafCompose (forget RingCat.{w})]
   [S.J.HasSheafCompose (forget RingCat.{wS})] [S'.J.HasSheafCompose (forget RingCat.{wS'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

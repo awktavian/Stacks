@@ -147,7 +147,7 @@ definition, the comparison isomorphism `AlgebraicGeometry.Space.smallBaseChangeC
 the two base changes.  The two spellings are definitionally equal, so the instance is
 `inferInstanceAs`. -/
 instance isIso_smallBaseChangeIndex_hom_unop (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj) :
+    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1) :
     IsIso (smallBaseChangeIndex B S hS f hf V).hom.unop :=
   inferInstanceAs (IsIso (smallBaseChangeComparisonIso B S hS f hf V).hom)
 
@@ -167,7 +167,7 @@ through `AlgebraicGeometry.Space.chartBaseChangeComp`.
 It is *not* the chosen initial index `AlgebraicGeometry.Space.smallBaseChangeIndex` of `h ≫ g`,
 whose chart is `V ×_C D`; it is initial all the same, by
 `AlgebraicGeometry.Space.isInitial_compChartIndex`. -/
-noncomputable abbrev compChartIndex (V : SmallEtale B S hS C.obj) :
+noncomputable abbrev compChartIndex (V : SmallEtale B S hS C.1) :
     StructuredArrow (op (chartBaseChange B S hS (h ≫ g) V)) (comparisonFunctor B S hS D).op :=
   StructuredArrow.mk
     ((chartBaseChangeComp B S hS h g V (smallBaseChangeIndex B S hS g hrepg V)).op ≫
@@ -178,7 +178,7 @@ noncomputable abbrev compChartIndex (V : SmallEtale B S hS C.obj) :
 change along `h` of the comparison isomorphism of the base changes along `g`, followed by the
 composition comparison `AlgebraicGeometry.Space.spacesBaseChange_comp` of Stacks 03G2,
 part (2). -/
-instance isIso_chartBaseChangeComp_smallBaseChangeIndex (V : SmallEtale B S hS C.obj) :
+instance isIso_chartBaseChangeComp_smallBaseChangeIndex (V : SmallEtale B S hS C.1) :
     IsIso (chartBaseChangeComp B S hS h g V (smallBaseChangeIndex B S hS g hrepg V)) := by
   rw [chartBaseChangeComp]
   infer_instance
@@ -186,7 +186,7 @@ instance isIso_chartBaseChangeComp_smallBaseChangeIndex (V : SmallEtale B S hS C
 /-- **The structure morphism of the iterated base-changed index is invertible**: it is a
 composite of the two isomorphisms above.  See the implementation notes for why the composite is
 assembled with `CategoryTheory.IsIso.comp_isIso'` rather than left to instance search. -/
-instance isIso_compChartIndex_hom_unop (V : SmallEtale B S hS C.obj) :
+instance isIso_compChartIndex_hom_unop (V : SmallEtale B S hS C.1) :
     IsIso (compChartIndex B S hS h g hreph hrepg V).hom.unop :=
   IsIso.comp_isIso'
     (isIso_smallBaseChangeIndex_hom_unop B S hS h hreph
@@ -197,7 +197,7 @@ instance isIso_compChartIndex_hom_unop (V : SmallEtale B S hS C.obj) :
 composite of two isomorphisms: the comparison isomorphism of the base changes along `h`, and the
 base change along `h` of the one along `g` followed by the composition comparison
 `AlgebraicGeometry.Space.spacesBaseChange_comp` of Stacks 03G2, part (2). -/
-noncomputable def isInitial_compChartIndex (V : SmallEtale B S hS C.obj) :
+noncomputable def isInitial_compChartIndex (V : SmallEtale B S hS C.1) :
     IsInitial (compChartIndex B S hS h g hreph hrepg V) :=
   isInitial_of_isIso_hom B S hS D (compChartIndex B S hS h g hreph hrepg V)
     (isIso_compChartIndex_hom_unop B S hS h g hreph hrepg V)
@@ -206,7 +206,7 @@ noncomputable def isInitial_compChartIndex (V : SmallEtale B S hS C.obj) :
 indices from the iterated base-changed chart to the base-changed chart of the composite, read on
 underlying charts.  Both are initial, so it is an isomorphism; what is used below is only that it
 is a morphism of indices. -/
-noncomputable def chartBaseChangeCompComparison (V : SmallEtale B S hS C.obj) :
+noncomputable def chartBaseChangeCompComparison (V : SmallEtale B S hS C.1) :
     (smallBaseChange B S hS (h ≫ g) hrephg).obj V ⟶
       (smallBaseChange B S hS h hreph).obj ((smallBaseChange B S hS g hrepg).obj V) :=
   ((isInitial_compChartIndex B S hS h g hreph hrepg V).to
@@ -216,7 +216,7 @@ noncomputable def chartBaseChangeCompComparison (V : SmallEtale B S hS C.obj) :
 the iterated base-changed chart, restricted along the comparison of charts.  This is the cone
 condition of the Kan-extension limit at the unique morphism of indices. -/
 theorem ranChartCone_π_smallBaseChangeIndex_comp
-    (F : (SmallEtale B S hS D.obj)ᵒᵖ ⥤ Type u) (V : SmallEtale B S hS C.obj)
+    (F : (SmallEtale B S hS D.1)ᵒᵖ ⥤ Type u) (V : SmallEtale B S hS C.1)
     (a : ((comparisonFunctor B S hS D).op.ran.obj F).obj
       (op (chartBaseChange B S hS (h ≫ g) V))) :
     (ranChartCone B S hS D F (chartBaseChange B S hS (h ≫ g) V)).π.app
@@ -234,7 +234,7 @@ theorem ranChartCone_π_smallBaseChangeIndex_comp
 composition comparison of Stacks 03G2, part (3), read between the Kan-extension forms of the
 direct images, is the transported identity followed by the cartesian comparison. -/
 theorem ranSpacesHom_comp_formula_id
-    (F : Sheaf (SmallEtale.topology B S hS D.obj) (Type u)) :
+    (F : Sheaf (SmallEtale.topology B S hS D.1) (Type u)) :
     (smallEtaleDirectImageRanIso B S hS g).inv.app
           ((smallEtaleDirectImage B S hS h).obj F) ≫
         (smallToposMorphismTypeU_comp B S hS h g).hom.app F ≫
@@ -252,7 +252,7 @@ theorem ranSpacesHom_comp_formula_id
 read in the Kan-extension form of the direct image along `h ≫ g`: it is the transported identity
 homomorphism, followed by restriction along the composition comparison of base changes. -/
 theorem comparisonRanIso_smallToposMorphismTypeU_comp_app
-    (F : Sheaf (SmallEtale.topology B S hS D.obj) (Type u)) (V : SmallEtale B S hS C.obj)
+    (F : Sheaf (SmallEtale.topology B S hS D.1) (Type u)) (V : SmallEtale B S hS C.1)
     (w : ((smallEtaleDirectImage B S hS g).obj
       ((smallEtaleDirectImage B S hS h).obj F)).obj.obj (op V)) :
     ((smallEtaleComparisonRanIso B S hS D).hom.app F).hom.app
@@ -291,7 +291,7 @@ part (3), is the iterated chart projection.  This is
 `AlgebraicGeometry.Space.ranProj_ranSpacesHom_comp` at the identity homomorphism and at the two
 initial indices. -/
 theorem ranChartCone_π_compChartIndex_comparison
-    (F : Sheaf (SmallEtale.topology B S hS D.obj) (Type u)) (V : SmallEtale B S hS C.obj)
+    (F : Sheaf (SmallEtale.topology B S hS D.1) (Type u)) (V : SmallEtale B S hS C.1)
     (w : ((smallEtaleDirectImage B S hS g).obj
       ((smallEtaleDirectImage B S hS h).obj F)).obj.obj (op V)) :
     (ranChartCone B S hS D F.obj (chartBaseChange B S hS (h ≫ g) V)).π.app
@@ -329,7 +329,7 @@ Both sides are sections of `F` over `V ×_C D`: the left-hand side projects a se
 over `V` first to `V ×_C A` and then to `(V ×_C A) ×_A D`, and restricts along the comparison of
 the two charts. -/
 theorem chartSetProj_smallToposMorphismTypeU_comp
-    (F : Sheaf (SmallEtale.topology B S hS D.obj) (Type u)) (V : SmallEtale B S hS C.obj)
+    (F : Sheaf (SmallEtale.topology B S hS D.1) (Type u)) (V : SmallEtale B S hS C.1)
     (w : ((smallEtaleDirectImage B S hS g).obj
       ((smallEtaleDirectImage B S hS h).obj F)).obj.obj (op V)) :
     chartSetProj B S hS (h ≫ g) hrephg F V
@@ -349,14 +349,14 @@ cartesian projections.**  This is
 composite through the middle chart, followed by the computation
 `AlgebraicGeometry.Space.chartBaseChangeMap_smallBaseChangeIndex` of the chart morphism at an
 initial index. -/
-theorem chartBaseChangeMap_compChartIndex (V : SmallEtale B S hS C.obj) :
+theorem chartBaseChangeMap_compChartIndex (V : SmallEtale B S hS C.1) :
     chartBaseChangeMap B S hS (h ≫ g) V (compChartIndex B S hS h g hreph hrepg V) =
-      hreph.snd ((smallBaseChange B S hS g hrepg).obj V).obj.hom ≫ hrepg.snd V.obj.hom := by
+      hreph.snd ((smallBaseChange B S hS g hrepg).obj V).1.hom ≫ hrepg.snd V.1.hom := by
   refine Eq.trans (chartBaseChangeMap_comp_chart B S hS h g V
     (smallBaseChangeIndex B S hS g hrepg V)
     (smallBaseChangeIndex B S hS h hreph ((smallBaseChange B S hS g hrepg).obj V))) ?_
   rw [chartBaseChangeMap_smallBaseChangeIndex B S hS g hrepg V]
-  exact congrArg (fun q ↦ q ≫ hrepg.snd V.obj.hom)
+  exact congrArg (fun q ↦ q ≫ hrepg.snd V.1.hom)
     (chartBaseChangeMap_smallBaseChangeIndex B S hS h hreph
       ((smallBaseChange B S hS g hrepg).obj V))
 
@@ -366,16 +366,16 @@ projection of the composite**, as morphisms of the big fppf site.  This is
 with `AlgebraicGeometry.Space.chartBaseChangeMap_compChartIndex` and the computation
 `AlgebraicGeometry.Space.chartBaseChangeMap_smallBaseChangeIndex` of the chart morphism at the
 initial index of the composite. -/
-theorem toOver_map_chartBaseChangeCompComparison_comp_snd (V : SmallEtale B S hS C.obj) :
-    (SmallEtale.toOver B S hS D.obj).map
+theorem toOver_map_chartBaseChangeCompComparison_comp_snd (V : SmallEtale B S hS C.1) :
+    (SmallEtale.toOver B S hS D.1).map
           (chartBaseChangeCompComparison B S hS h g hreph hrepg hrephg V) ≫
-        hreph.snd ((smallBaseChange B S hS g hrepg).obj V).obj.hom ≫ hrepg.snd V.obj.hom =
-      hrephg.snd V.obj.hom := by
+        hreph.snd ((smallBaseChange B S hS g hrepg).obj V).1.hom ≫ hrepg.snd V.1.hom =
+      hrephg.snd V.1.hom := by
   refine Eq.trans ?_ (chartBaseChangeMap_smallBaseChangeIndex B S hS (h ≫ g) hrephg V)
   refine Eq.trans ?_ (chartBaseChangeMap_comp B S hS (h ≫ g) V
     ((isInitial_compChartIndex B S hS h g hreph hrepg V).to
       (smallBaseChangeIndex B S hS (h ≫ g) hrephg V))).symm
-  exact congrArg (fun q ↦ (SmallEtale.toOver B S hS D.obj).map
+  exact congrArg (fun q ↦ (SmallEtale.toOver B S hS D.1).map
       (chartBaseChangeCompComparison B S hS h g hreph hrepg hrephg V) ≫ q)
     (chartBaseChangeMap_compChartIndex B S hS h g hreph hrepg V).symm
 
@@ -392,7 +392,7 @@ big fppf site (`AlgebraicGeometry.Space.postcompLeft_injective`), and each couni
 cartesian projection as that morphism
 (`AlgebraicGeometry.Space.smallEtalePostcompBaseChangeAdjunction_counit_left`), so this is
 `AlgebraicGeometry.Space.toOver_map_chartBaseChangeCompComparison_comp_snd`. -/
-theorem chartBaseChangeCompComparison_counit (V : SmallEtale B S hS C.obj) :
+theorem chartBaseChangeCompComparison_counit (V : SmallEtale B S hS C.1) :
     (smallEtalePostcomp B S hS (h ≫ g) hhg).map
           (chartBaseChangeCompComparison B S hS h g hreph hrepg hrephg V) ≫
         (smallEtalePostcomp B S hS g hg).map
@@ -402,7 +402,7 @@ theorem chartBaseChangeCompComparison_counit (V : SmallEtale B S hS C.obj) :
       (smallEtalePostcompBaseChangeAdjunction B S hS (h ≫ g) hhg hrephg).counit.app V := by
   refine postcompLeft_injective B S hS (h ≫ g) hhg
     ((smallBaseChange B S hS (h ≫ g) hrephg).obj V) V ?_
-  change (chartBaseChangeCompComparison B S hS h g hreph hrepg hrephg V).hom.left ≫
+  show (chartBaseChangeCompComparison B S hS h g hreph hrepg hrephg V).hom.left ≫
       ((smallEtalePostcompBaseChangeAdjunction B S hS h hh hreph).counit.app
         ((smallBaseChange B S hS g hrepg).obj V)).hom.left ≫
       ((smallEtalePostcompBaseChangeAdjunction B S hS g hg hrepg).counit.app V).hom.left =

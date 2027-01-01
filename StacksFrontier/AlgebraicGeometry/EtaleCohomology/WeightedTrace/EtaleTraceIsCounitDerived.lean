@@ -185,8 +185,8 @@ there the factorization of `𝟭` through the homotopy category cancels it. -/
 public theorem Functor.mapDerivedCategoryFactors_inv_comp_mapDerivedCategoryIdIso_hom
     (P : CochainComplex C ℤ) :
     (𝟭 C).mapDerivedCategoryFactors.inv.app P ≫
-        (Functor.mapDerivedCategoryIdIso C).hom.app (DerivedCategory.Q.obj P) = 𝟙 _ := by
-  have hnat := (Functor.mapDerivedCategoryIdIso C).hom.naturality
+        Functor.mapDerivedCategoryIdIso.hom.app (DerivedCategory.Q.obj P) = 𝟙 _ := by
+  have hnat := Functor.mapDerivedCategoryIdIso.hom.naturality
     ((DerivedCategory.quotientCompQhIso C).hom.app P)
   have hQh := Functor.mapDerivedCategoryIdIso_hom_app_Qh
     ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj P)
@@ -282,7 +282,7 @@ section Abelian
 
 variable [HasDerivedCategory.{t} (Sheaf (SmallEtale.topology B X hX) AddCommGrpCat.{u + 1})]
   [HasDerivedCategory.{t}
-    (Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) AddCommGrpCat.{u + 1})]
+    (Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) AddCommGrpCat.{u + 1})]
 
 variable (τ : ∀ F : Sheaf (SmallEtale.topology B X hX) AddCommGrpCat.{u + 1},
     (fShriekFunctor.{u, u + 1} B U.obj.hom).obj
@@ -419,7 +419,7 @@ public theorem hasWeightedTraceStalksMod_counit
     (M : ModuleSheaf.{u, u + 1, u} B (B.obj X hX) Λ) :
     HasWeightedTraceStalksMod.{u, u + 1, u} B Λ U.obj.hom modPull hpull
       (flatQuasiFiniteWeight (B.inclusion.map U.obj.hom)) M (adjMod.counit.app M) := by
-  change HasWeightedTraceStalks.{u, u + 1} B U.obj.hom _ _ _
+  show HasWeightedTraceStalks.{u, u + 1} B U.obj.hom _ _ _
   rw [hadj M]
   exact hasWeightedTraceStalks_counit B X hX U _
 

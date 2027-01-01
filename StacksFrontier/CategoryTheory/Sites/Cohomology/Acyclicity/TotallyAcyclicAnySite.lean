@@ -49,6 +49,11 @@ namespace Stacks.Cohomology
 
 section AnySite
 
+-- As in `Stacks.Cohomology.ObjectSections`: with module-universe-polymorphic `Abelian`
+-- instances on sheaves of modules in the import closure, instance search for the abelian
+-- structure at module universe `u` commits to one of those and fails on the universe constraint.
+attribute [local instance 5000] SheafOfModules.instAbelian
+
 variable {C : Type u'} [Category.{u} C] (J : GrothendieckTopology C)
   [HasSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   (R : Sheaf J RingCat.{u})

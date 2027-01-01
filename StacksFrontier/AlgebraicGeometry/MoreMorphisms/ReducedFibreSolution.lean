@@ -60,7 +60,7 @@ def algebraLocalizationAtPrimeBase :
   (IsLocalization.lift (M := (f.base x).asIdeal.primeCompl)
     (S := Localization.AtPrime (f.base x).asIdeal) (g := algebraMap A K)
     (fun y => IsLocalization.map_units K
-      ⟨y.val, Ideal.primeCompl_le_nonZeroDivisors _ y.property⟩)).toAlgebra
+      ⟨y.1, Ideal.primeCompl_le_nonZeroDivisors _ y.2⟩)).toAlgebra
 
 /-- The structure map of `K` over `A` factors through the localization of `A` at the prime
 under `x`. -/
@@ -106,7 +106,7 @@ base**, for `f` locally of finite type. -/
 lemma essFiniteType_stalkAlgebraOfSpecHom [LocallyOfFiniteType f] :
     letI := stalkAlgebraOfSpecHom f x
     Algebra.EssFiniteType (Localization.AtPrime (f.base x).asIdeal) (X.presheaf.stalk x) := by
-  change RingHom.EssFiniteType (localizationAtPrimeToStalk f x).hom
+  show RingHom.EssFiniteType (localizationAtPrimeToStalk f x).hom
   rw [localizationAtPrimeToStalk, CommRingCat.hom_comp]
   exact (RingHom.EssFiniteType.respectsIso.cancel_left_isIso
     (Spec.stalkIso (.of A) (f.base x)).inv (f.stalkMap x)).mpr

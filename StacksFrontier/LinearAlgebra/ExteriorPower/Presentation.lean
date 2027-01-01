@@ -302,7 +302,7 @@ private noncomputable def tprodAlternating {i₀ : Fin n}
   map_update_smul' m i b x := by
     -- The `DecidableEq (Fin n)` bound by the field is not the instance `smulEntry` uses.
     obtain rfl : ‹DecidableEq (Fin n)› = instDecidableEqFin n := Subsingleton.elim _ _
-    rw [RingHom.id_apply, ← map_smul, hsmul, smulSlot_tprod]
+    rw [← map_smul, hsmul, smulSlot_tprod]
     by_cases hi : i = i₀
     · rw [hi, smulEntry_update]
     · rw [Submodule.mkQ_apply, Submodule.mkQ_apply, Submodule.Quotient.eq, mem_relSpan,

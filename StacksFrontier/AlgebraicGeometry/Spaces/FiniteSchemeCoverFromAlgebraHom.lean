@@ -69,17 +69,17 @@ private theorem isAffine_pullback_of_isAffineHom {F G : (BigFppfOver B S hS)ᵒ�
 /-- **A space affine over a quasi-compact base whose direct-image algebra is finite on the affine
 étale charts is finite over the base.** -/
 theorem isFinite_of_isFinite_pushforwardAlgebra {X : AlgebraicSpaces B S hS}
-    (hXqc : IsQuasiCompactSpace B S hS X.obj) (Z : AffineOver B S hS X)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (Z : AffineOver B S hS X)
     (hfin : (pushforwardAlgebra B S hS Z.obj).IsFinite) :
     IsFinite B S hS Z.obj.hom.hom := by
   let T := BigFppfOver.toScheme B S hS
   obtain ⟨U, hUaff, husurj⟩ := exists_smallEtale_isAffine_surjective B S hS hXqc
-  have : IsAffine (T.obj U.obj.left) := hUaff
+  have : IsAffine (T.obj U.1.left) := hUaff
   have hZ : yoneda.relativelyRepresentable Z.obj.hom.hom :=
     relativelyRepresentable_of_isAffineHom B S hS Z.obj.hom Z.property
-  have : IsAffine (T.obj (hZ.pullback U.obj.hom)) :=
-    isAffine_pullback_of_isAffineHom B S hS _ Z.obj.left.property X.property Z.property hZ _ hUaff
-  have happ : RingHom.Finite (T.map (hZ.snd U.obj.hom)).appTop.hom := by
+  have : IsAffine (T.obj (hZ.pullback U.1.hom)) :=
+    isAffine_pullback_of_isAffineHom B S hS _ Z.obj.left.2 X.2 Z.property hZ _ hUaff
+  have happ : RingHom.Finite (T.map (hZ.snd U.1.hom)).appTop.hom := by
     rw [← fSharp_app_comp_pushforwardAlgebraSectionsIso B S hS Z.obj hZ U]
     have h1 : RingHom.Finite
         ((smallEtaleRingedToposHom B S hS Z.obj.hom).fSharp.hom.app (op U)).hom := hfin U hUaff
@@ -87,16 +87,16 @@ theorem isFinite_of_isFinite_pushforwardAlgebra {X : AlgebraicSpaces B S hS}
         (CommRingCat.Hom.hom (pushforwardAlgebraSectionsIso B S hS Z.obj hZ U).hom) :=
       RingHom.Finite.of_surjective _ (ConcreteCategory.bijective_of_isIso _).2
     exact h2.comp h1
-  have hfinZ : _root_.AlgebraicGeometry.IsFinite (T.map (hZ.snd U.obj.hom)) := by
+  have hfinZ : _root_.AlgebraicGeometry.IsFinite (T.map (hZ.snd U.1.hom)) := by
     have : MorphismProperty.RespectsIso
         (@_root_.AlgebraicGeometry.IsFinite.{u} : MorphismProperty Scheme.{u}) :=
       MorphismProperty.IsStableUnderBaseChange.respectsIso
     exact (MorphismProperty.arrow_mk_iso_iff _
-      (arrowIsoSpecΓOfIsAffine (T.map (hZ.snd U.obj.hom)))).2 ((IsFinite.SpecMap_iff _).2 happ)
-  refine isFinite_of_surjectiveEtaleChart B S hS Z.obj.left.property X.property _
-    ((presheafSurjective_iff_isSurjective_yoneda B S hS X.obj X.property _ U.obj.hom).1 husurj)
-    (isEtale_of_presheaf_etale B S hS U.property) ?_
-  rw [← (hZ.isPullback U.obj.hom).isoPullback_inv_snd]
+      (arrowIsoSpecΓOfIsAffine (T.map (hZ.snd U.1.hom)))).2 ((IsFinite.SpecMap_iff _).2 happ)
+  refine isFinite_of_surjectiveEtaleChart B S hS Z.obj.left.2 X.2 _
+    ((presheafSurjective_iff_isSurjective_yoneda B S hS X.1 X.2 _ U.1.hom).1 husurj)
+    (isEtale_of_presheaf_etale B S hS U.2) ?_
+  rw [← (hZ.isPullback U.1.hom).isoPullback_inv_snd]
   exact isFinite_comp B S hS (isFinite_of_isIso B S hS _)
     ((isFinite_yoneda_map_iff B S hS _).2 hfinZ)
 
@@ -104,7 +104,7 @@ theorem isFinite_of_isFinite_pushforwardAlgebra {X : AlgebraicSpaces B S hS}
 direct-image map of `g` comes from the base-change map `Y ×_X W ⟶ Z ×_X W`. -/
 private theorem mem_range_appTop_smallBaseChangeOverMap {X : AlgebraicSpaces B S hS}
     {Y Z : Over X} (g : Y ⟶ Z) (hY : yoneda.relativelyRepresentable Y.hom.hom)
-    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (W : SmallEtale B S hS X.obj)
+    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (W : SmallEtale B S hS X.1)
     {x : Γ((BigFppfOver.toScheme B S hS).obj (hY.pullback W.obj.hom), ⊤)}
     (hx : (pushforwardAlgebraSectionsIso B S hS Y hY W).inv x ∈
       Set.range ((pushforwardRingMap B S hS g).hom.app (op W))) :
@@ -113,7 +113,7 @@ private theorem mem_range_appTop_smallBaseChangeOverMap {X : AlgebraicSpaces B S
   obtain ⟨c, hc⟩ := hx
   refine ⟨(pushforwardAlgebraSectionsIso B S hS Z hZ W).hom c, ?_⟩
   rw [← pushforwardRingMap_app_eq B S hS g hY hZ W]
-  change (pushforwardAlgebraSectionsIso B S hS Y hY W).hom
+  show (pushforwardAlgebraSectionsIso B S hS Y hY W).hom
     ((pushforwardRingMap B S hS g).hom.app (op W) ((pushforwardAlgebraSectionsIso B S hS Z hZ W).inv
       ((pushforwardAlgebraSectionsIso B S hS Z hZ W).hom c))) = x
   rw [Iso.hom_inv_id_apply, hc]
@@ -123,7 +123,7 @@ private theorem mem_range_appTop_smallBaseChangeOverMap {X : AlgebraicSpaces B S
 as the direct-image map reaches generators.** -/
 theorem surjective_appTop_smallBaseChangeOverMap {X : AlgebraicSpaces B S hS} {Y Z : Over X}
     (g : Y ⟶ Z) (hY : yoneda.relativelyRepresentable Y.hom.hom)
-    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (W : SmallEtale B S hS X.obj)
+    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (W : SmallEtale B S hS X.1)
     (t : Finset Γ((BigFppfOver.toScheme B S hS).obj (hY.pullback W.obj.hom), ⊤))
     (hgen : ∀ R' : Subring Γ((BigFppfOver.toScheme B S hS).obj (hY.pullback W.obj.hom), ⊤),
       Set.range ((BigFppfOver.toScheme B S hS).map (hY.snd W.obj.hom)).appTop.hom ⊆
@@ -159,8 +159,8 @@ private theorem isEtale_fst_of_isEtale {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Typ
 theorem range_pullback_snd_eq_of_isPullback {F G H K : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {fst : K ⟶ F} {snd : K ⟶ G} {f : F ⟶ H} {g : G ⟶ H} (sq : IsPullback fst snd f g) :
     Subfunctor.range (pullback.snd f g) = Subfunctor.range snd := by
-  rw [← sq.isoPullback_inv_snd, Subfunctor.range_comp,
-    @Subfunctor.range_eq_top _ _ _ _ _ (IsIso.epi_of_iso _), Subfunctor.image_top]
+  rw [← sq.isoPullback_inv_snd, Subfunctor.range_comp, Subfunctor.range_eq_top,
+    Subfunctor.image_top]
 
 /-- The preimage of the scheme-theoretic image of a quasi-compact morphism under an étale morphism
 is the scheme-theoretic image of any morphism with the same range as the base change. -/
@@ -190,7 +190,7 @@ theorem exists_ideal_fg_finite_le_ker_of_isIntegral {R A C : Type u} [CommRing R
   · exact ⟨zs.image fun z => Polynomial.eval₂ f z (P z), by rw [Finset.coe_image]⟩
   · refine Ideal.span_le.2 ?_
     rintro _ ⟨z, -, rfl⟩
-    change h (Polynomial.eval₂ f z (P z)) = 0
+    show h (Polynomial.eval₂ f z (P z)) = 0
     rw [Polynomial.hom_eval₂]
     exact hPeval z
 
@@ -200,7 +200,7 @@ representable structure morphisms and `W` an étale chart of `X`, with the direc
 type of the functions on `Z ×_X W`, killed on `Y ×_X W`, makes the quotient finite over `W`. -/
 theorem exists_ideal_finite_le_ker_smallBaseChangeOverMap {X : AlgebraicSpaces B S hS}
     {Y Z : Over X} (g : Y ⟶ Z) (hY : yoneda.relativelyRepresentable Y.hom.hom)
-    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (W : SmallEtale B S hS X.obj)
+    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (W : SmallEtale B S hS X.1)
     (hft : RingHom.FiniteType ((pushforwardAlgebra B S hS Z).algebraMap (op W)))
     (hint : RingHom.IsIntegral
       ((BigFppfOver.toScheme B S hS).map (hY.snd W.obj.hom)).appTop.hom) :
@@ -235,35 +235,35 @@ monomorphisms covering it, surjective over `X` and finite étale over a quasi-co
 `U`, then there is a finite and finitely presented scheme cover of `X`, finite étale over `U`,
 factoring Zariski locally through `V`. -/
 theorem exists_finiteSchemeCover_of_monicEquations (hZ : B.Contains (⊤_ Scheme.{u}))
-    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.obj)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj) {Yo Zo : Over X} (g : Yo ⟶ Zo)
+    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.1)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) {Yo Zo : Over X} (g : Yo ⟶ Zo)
     (hY : yoneda.relativelyRepresentable Yo.hom.hom)
     (hZr : yoneda.relativelyRepresentable Zo.hom.hom) (hYint : IsIntegralHom B S hS Yo.hom.hom)
     (hZa : IsAffineHom B S hS Zo.hom.hom) (hZfp : IsFinitePresentation B S hS Zo.hom.hom)
-    (Vs : SmallEtale B S hS X.obj) [IsAffine ((BigFppfOver.toScheme B S hS).obj Vs.obj.left)]
+    (Vs : SmallEtale B S hS X.1) [IsAffine ((BigFppfOver.toScheme B S hS).obj Vs.obj.left)]
     (hpsurj : IsSurjective B S hS Vs.obj.hom) (hp : IsEtale B S hS Vs.obj.hom)
     (hft : RingHom.FiniteType ((pushforwardAlgebra B S hS Zo).algebraMap (op Vs)))
     {n : ℕ} {Γ : Fin n → BigFppfOver B S hS}
     (hΓ : ∀ k, CompactSpace ((BigFppfOver.toScheme B S hS).obj (Γ k)))
-    (gk : ∀ k, yoneda.obj (Γ k) ⟶ Zo.left.obj) (hgk : ∀ k, IsEtale B S hS (gk k))
+    (gk : ∀ k, yoneda.obj (Γ k) ⟶ Zo.left.1) (hgk : ∀ k, IsEtale B S hS (gk k))
     (hk : ∀ k, yoneda.obj (Γ k) ⟶ yoneda.obj Vs.obj.left)
     (hgh : ∀ k, gk k ≫ Zo.hom.hom = hk k ≫ Vs.obj.hom)
-    (C : ClosedSubspaces B S hS Zo.left.obj) (hC : IsEtaleSectionClosed B S hS gk C.val)
-    (hCsurj : IsSurjective B S hS (C.val.ι ≫ Zo.hom.hom))
-    (U : Subfunctor X.obj) (hU : IsOpenSubspace B S hS U)
+    (C : ClosedSubspaces B S hS Zo.left.1) (hC : IsEtaleSectionClosed B S hS gk C.1)
+    (hCsurj : IsSurjective B S hS (C.1.ι ≫ Zo.hom.hom))
+    (U : Subfunctor X.1) (hU : IsOpenSubspace B S hS U)
     (hUqc : IsQuasiCompactSpace B S hS U.toFunctor)
     (hUdense : Dense (Set.range (pointsMap B S hS U.toFunctor U.ι)))
-    (hCUfin : IsFinite B S hS (pullback.fst U.ι (C.val.ι ≫ Zo.hom.hom)))
-    (hCUet : IsEtale B S hS (pullback.fst U.ι (C.val.ι ≫ Zo.hom.hom)))
+    (hCUfin : IsFinite B S hS (pullback.fst U.ι (C.1.ι ≫ Zo.hom.hom)))
+    (hCUet : IsEtale B S hS (pullback.fst U.ι (C.1.ι ≫ Zo.hom.hom)))
     (hgqc : IsQuasiCompact B S hS g.left.hom)
-    (hCimg : C.val = schemeTheoreticImageSubfunctor B S hS g.left.hom) :
-    ∃ (Y' : BigFppfOver B S hS) (f : yoneda.obj Y' ⟶ X.obj),
+    (hCimg : C.1 = schemeTheoreticImageSubfunctor B S hS g.left.hom) :
+    ∃ (Y' : BigFppfOver B S hS) (f : yoneda.obj Y' ⟶ X.1),
       IsFiniteSchemeCoverFiniteEtaleOverDenseOpen B S hS Y' f U ∧
         FactorsZariskiLocallyThrough B S hS Vs.obj.hom Y' f := by
   let T := BigFppfOver.toScheme B S hS
   let p := Vs.obj.hom
   have : IsAffine (T.obj (hZr.pullback p)) :=
-    isAffine_pullback_of_isAffineHom B S hS _ Zo.left.property X.property hZa hZr p inferInstance
+    isAffine_pullback_of_isAffineHom B S hS _ Zo.left.2 X.2 hZa hZr p inferInstance
   -- `Y ×_X V ⟶ V` is integral.
   have hsch : _root_.AlgebraicGeometry.IsIntegralHom (T.map (hY.snd p)) :=
     (presheaf_isIntegralHom_of_isIntegralHom Yo.hom.hom hY hYint).property p (hY.fst p)
@@ -280,8 +280,7 @@ theorem exists_finiteSchemeCover_of_monicEquations (hZ : B.Contains (⊤_ Scheme
   let m := smallBaseChangeOverMap B S hS g hY hZr Vs
   have sqV : IsPullback (hY.fst p) (yoneda.map m) g.left.hom (hZr.fst p) :=
     isPullback_fst_smallBaseChangeOverMap B S hS g hY hZr Vs
-  have hPfst : IsEtale B S hS (hZr.fst
-      p) := isEtale_fst_of_isEtale B S hS _ Zo.left.property X.property hZr p hp
+  have hPfst : IsEtale B S hS (hZr.fst p) := isEtale_fst_of_isEtale B S hS _ Zo.left.2 X.2 hZr p hp
   have hle : Scheme.IdealSheafData.ofIdealTop I ≤ (T.map m).ker := by
     rw [Scheme.ker_of_isAffine]
     exact (map_le_map_iff (Scheme.IdealSheafData.equivOfIsAffine
@@ -290,33 +289,32 @@ theorem exists_finiteSchemeCover_of_monicEquations (hZ : B.Contains (⊤_ Scheme
     have hrV : Subfunctor.range (pullback.snd g.left.hom (hZr.fst p)) =
         Subfunctor.range (yoneda.map m) := range_pullback_snd_eq_of_isPullback B S hS sqV
     rw [le_chartKer_iff, hCimg, preimage_schemeTheoreticImageSubfunctor_eq B S hS _ _ (yoneda.map m)
-      Yo.left.property Zo.left.property (isAlgebraicSpace_yoneda B S hS _) hgqc hPfst hrV]
+      Yo.left.2 Zo.left.2 (isAlgebraicSpace_yoneda B S hS _) hgqc hPfst hrV]
     exact schemeTheoreticImageSubfunctor_le B S hS _ (isClosedSubspace_idealPoints _)
       (range_yoneda_map_le_idealPoints B S hS m _ hle)
   have hJt : (Scheme.IdealSheafData.ofIdealTop I).IsFiniteType := fun W => by
     rw [Scheme.IdealSheafData.ofIdealTop_ideal]
     exact hIfg.map _
-  exact exists_finiteSchemeCover_of_isEtaleSectionClosed B S hS hZ X.property hXqc hXqs Zo.left
+  exact exists_finiteSchemeCover_of_isEtaleSectionClosed B S hS hZ X.2 hXqc hXqs Zo.left
     Zo.hom.hom hZa hZfp p hΓ gk hgk hk hgh C hC hCsurj U hU hUqc hUdense hCUfin hCUet (hZr.fst p)
     ((isEtale_iff_presheaf_of_yoneda B S hS _).1 hPfst) _ hJt hJtC
-    (fun Tc hT =>
-        isFinite_ι_comp_of_ofIdealTop_le_chartKer B S hS X.property Zo.left Zo.hom.hom p hpsurj
+    (fun Tc hT => isFinite_ι_comp_of_ofIdealTop_le_chartKer B S hS X.2 Zo.left Zo.hom.hom p hpsurj
       hp (hZr.fst p) (hZr.snd p) (hZr.isPullback p) I hI Tc hT)
 
 /-- **A finite and finitely presented cover from a finite algebra reaching the integral cover.**
 See the module documentation. -/
 theorem exists_finiteSchemeCover_of_algebraHom (hZ : B.Contains (⊤_ Scheme.{u}))
-    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.obj)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
-    {Y : BigFppfOver B S hS} (π : yoneda.obj Y ⟶ X.obj) (hπint : IsIntegralHom B S hS π)
-    (hπsurj : IsSurjective B S hS π) (U : Subfunctor X.obj) (hU : IsOpenSubspace B S hS U)
+    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.1)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    {Y : BigFppfOver B S hS} (π : yoneda.obj Y ⟶ X.1) (hπint : IsIntegralHom B S hS π)
+    (hπsurj : IsSurjective B S hS π) (U : Subfunctor X.1) (hU : IsOpenSubspace B S hS U)
     (hUqc : IsQuasiCompactSpace B S hS U.toFunctor)
     (hUdense : Dense (Set.range (pointsMap B S hS U.toFunctor U.ι)))
     (hπUfin : IsFinite B S hS (pullback.fst U.ι π)) (hπUet : IsEtale B S hS (pullback.fst U.ι π))
     {V : BigFppfOver B S hS} (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V))
-    (p : yoneda.obj V ⟶ X.obj) (hp : IsEtale B S hS p) (hpsurj : IsSurjective B S hS p)
+    (p : yoneda.obj V ⟶ X.1) (hp : IsEtale B S hS p) (hpsurj : IsSurjective B S hS p)
     (hfac : FactorsZariskiLocallyThrough B S hS p Y π) :
-    ∃ (Vs Us : SmallEtale B S hS X.obj) (_ : IsAffine (chartScheme Vs))
+    ∃ (Vs Us : SmallEtale B S hS X.1) (_ : IsAffine (chartScheme Vs))
       (_ : IsAffine (chartScheme Us))
       (s : Finset ((pushforwardAlgebra B S hS (Over.mk (ObjectProperty.homMk π :
         (⟨yoneda.obj Y, isAlgebraicSpace_yoneda B S hS Y⟩ :
@@ -332,7 +330,7 @@ theorem exists_finiteSchemeCover_of_algebraHom (hZ : B.Contains (⊤_ Scheme.{u}
           (⟨yoneda.obj Y, isAlgebraicSpace_yoneda B S hS Y⟩ : AlgebraicSpaces B S hS) ⟶ X)),
           (s : Set _) ⊆ Set.range (φ.right.hom.app (op Vs)) →
           (s' : Set _) ⊆ Set.range (φ.right.hom.app (op Us)) →
-          ∃ (Y' : BigFppfOver B S hS) (f : yoneda.obj Y' ⟶ X.obj),
+          ∃ (Y' : BigFppfOver B S hS) (f : yoneda.obj Y' ⟶ X.1),
             IsFiniteSchemeCoverFiniteEtaleOverDenseOpen B S hS Y' f U ∧
               FactorsZariskiLocallyThrough B S hS p Y' f := by
   classical
@@ -343,26 +341,26 @@ theorem exists_finiteSchemeCover_of_algebraHom (hZ : B.Contains (⊤_ Scheme.{u}
   have hYrep : yoneda.relativelyRepresentable π :=
     relativelyRepresentable_of_isAffineHom B S hS (ObjectProperty.homMk π : Ya ⟶ X) hπaff
   -- The chart `V`.
-  let Vs : SmallEtale B S hS X.obj :=
+  let Vs : SmallEtale B S hS X.1 :=
     ⟨CostructuredArrow.mk p, (isEtale_iff_presheaf_of_yoneda B S hS p).1 hp⟩
   have : IsAffine (T.obj V) := hV
   have hWaff : IsAffine (T.obj (hYrep.pullback p)) :=
-    isAffine_pullback_of_isAffineHom B S hS π Ya.property X.property hπaff hYrep p hV
+    isAffine_pullback_of_isAffineHom B S hS π Ya.2 X.2 hπaff hYrep p hV
   have hYqc : CompactSpace (T.obj Y) :=
     compactSpace_of_isQuasiCompactSpace_yoneda_obj B S hS
-      (isQuasiCompactSpace_source_of_isQuasiCompact B S hS X.property hXqc
-        (isQuasiCompact_of_isIntegralHom π Ya.property X.property hπint))
+      (isQuasiCompactSpace_source_of_isQuasiCompact B S hS X.2 hXqc
+        (isQuasiCompact_of_isIntegralHom π Ya.2 X.2 hπint))
   obtain ⟨n, q, hqmono, hqcov⟩ := exists_basicOpens_mono_of_factorsZariskiLocallyThrough B S hS
-    X.property π hYrep hYqc p hp hWaff hfac
+    X.2 π hYrep hYqc p hp hWaff hfac
   -- The chart `U₀` of `U`, over which `π` is finite étale.
   obtain ⟨U₀, u₀, hU₀aff, hu₀s, hu₀e⟩ :=
     (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS U.toFunctor hU.1).1 hUqc
   have hu₀U : IsEtale B S hS (u₀ ≫ U.ι) := isEtale_comp B S hS hu₀e (isEtale_ι_of_isOpenSubspace hU)
-  let Us : SmallEtale B S hS X.obj :=
+  let Us : SmallEtale B S hS X.1 :=
     ⟨CostructuredArrow.mk (u₀ ≫ U.ι), (isEtale_iff_presheaf_of_yoneda B S hS _).1 hu₀U⟩
   have : IsAffine (T.obj U₀) := hU₀aff
   have hWsaff : IsAffine (T.obj (hYrep.pullback (u₀ ≫ U.ι))) :=
-    isAffine_pullback_of_isAffineHom B S hS π Ya.property X.property hπaff hYrep _ hU₀aff
+    isAffine_pullback_of_isAffineHom B S hS π Ya.2 X.2 hπaff hYrep _ hU₀aff
   have hsqU := isPullback_lift_pullback_fst B S hS π U u₀ (hYrep.fst (u₀ ≫ U.ι))
     (yoneda.map (hYrep.snd (u₀ ≫ U.ι))) (hYrep.isPullback (u₀ ≫ U.ι))
   have hWsfin : _root_.AlgebraicGeometry.IsFinite (T.map (hYrep.snd (u₀ ≫ U.ι))) :=
@@ -372,7 +370,7 @@ theorem exists_finiteSchemeCover_of_algebraHom (hZ : B.Contains (⊤_ Scheme.{u}
   have hWset : Etale (T.map (hYrep.snd (u₀ ≫ U.ι))) :=
     etale_of_isEtale_yoneda_map B S hS (isEtale_of_isPullback_of_isAlgebraicSpace B S hS hsqU.flip
       (isAlgebraicSpace_yoneda B S hS _) (isAlgebraicSpace_yoneda B S hS U₀)
-      (isAlgebraicSpace_pullback B S hS _ _ hU.1 Ya.property X.property) hU.1 hπUet)
+      (isAlgebraicSpace_pullback B S hS _ _ hU.1 Ya.2 X.2) hU.1 hπUet)
   -- Finitely many generators of the sections of `π_* 𝒪_Y` over `U₀`.
   obtain ⟨t, ht⟩ : ∃ t : Finset Γ(T.obj (hYrep.pullback (u₀ ≫ U.ι)), ⊤),
       ∀ R' : Subring Γ(T.obj (hYrep.pullback (u₀ ≫ U.ι)), ⊤),
@@ -399,22 +397,22 @@ theorem exists_finiteSchemeCover_of_algebraHom (hZ : B.Contains (⊤_ Scheme.{u}
   let g : Yo ⟶ P.obj := (overHomEquivPushforwardAlgebraHom B S hS Yo P).symm (e.hom ≫ φ)
   have hgalg : pushforwardAlgebraMap B S hS g = e.hom ≫ φ :=
     pushforwardAlgebraMap_overHomEquivPushforwardAlgebraHom_symm B S hS Yo P _
-  have hinvhom : ∀ (W : (SmallEtale B S hS X.obj)ᵒᵖ) (c : 𝒞.obj.right.obj.obj W),
+  have hinvhom : ∀ (W : (SmallEtale B S hS X.1)ᵒᵖ) (c : 𝒞.obj.right.obj.obj W),
       (e.hom.right.hom.app W) ((e.inv.right.hom.app W) c) = c := fun W c =>
     congrArg (fun k : 𝒞.obj ⟶ 𝒞.obj => (k.right.hom.app W) c) e.inv_hom_id
-  have hhominv : ∀ (W : (SmallEtale B S hS X.obj)ᵒᵖ)
+  have hhominv : ∀ (W : (SmallEtale B S hS X.1)ᵒᵖ)
       (c : (pushforwardAlgebra B S hS P.obj).right.obj.obj W),
       (e.inv.right.hom.app W) ((e.hom.right.hom.app W) c) = c := fun W c =>
     congrArg (fun k : pushforwardAlgebra B S hS P.obj ⟶ pushforwardAlgebra B S hS P.obj =>
       (k.right.hom.app W) c) e.hom_inv_id
   -- the image of `φ` lies in the image of the ring map of `g`
-  have hrange : ∀ (W : (SmallEtale B S hS X.obj)ᵒᵖ)
+  have hrange : ∀ (W : (SmallEtale B S hS X.1)ᵒᵖ)
       (x : (pushforwardAlgebra B S hS Yo).right.obj.obj W), x ∈ Set.range (φ.right.hom.app W) →
         x ∈ Set.range ((pushforwardRingMap B S hS g).hom.app W) := by
     rintro W _ ⟨c, rfl⟩
     refine ⟨(e.inv.right.hom.app W) c, ?_⟩
     rw [← pushforwardAlgebraMap_right, hgalg]
-    change (φ.right.hom.app W) ((e.hom.right.hom.app W) ((e.inv.right.hom.app W) c)) = _
+    show (φ.right.hom.app W) ((e.hom.right.hom.app W) ((e.inv.right.hom.app W) c)) = _
     rw [hinvhom]
   have hPalgfp : (pushforwardAlgebra B S hS P.obj).IsFinitePresentation := by
     intro W hW
@@ -426,15 +424,15 @@ theorem exists_finiteSchemeCover_of_algebraHom (hZ : B.Contains (⊤_ Scheme.{u}
   have hPfp : IsFinitePresentation B S hS P.obj.hom.hom :=
     isFinitePresentation_of_isFinitePresentation_pushforwardAlgebra B S hS hXqc P hPalgfp
   -- `P` and `g` over the chart `V`.
-  let qP : P.obj.left.obj ⟶ X.obj := P.obj.hom.hom
-  let gY : yoneda.obj Y ⟶ P.obj.left.obj := g.left.hom
+  let qP : P.obj.left.1 ⟶ X.1 := P.obj.hom.hom
+  let gY : yoneda.obj Y ⟶ P.obj.left.1 := g.left.hom
   have hgq : gY ≫ qP = π := by
     rw [← ObjectProperty.FullSubcategory.comp_hom]
     exact congrArg (fun m : Yo.left ⟶ X => m.hom) (Over.w g)
   have hPrep : yoneda.relativelyRepresentable qP :=
     relativelyRepresentable_of_isAffineHom B S hS P.obj.hom P.property
   have hZaff : IsAffine (T.obj (hPrep.pullback p)) :=
-    isAffine_pullback_of_isAffineHom B S hS qP P.obj.left.property X.property P.property hPrep p hV
+    isAffine_pullback_of_isAffineHom B S hS qP P.obj.left.2 X.2 P.property hPrep p hV
   let m := smallBaseChangeOverMap B S hS g hYrep hPrep Vs
   have sqV : IsPullback (hYrep.fst p) (yoneda.map m) gY (hPrep.fst p) :=
     isPullback_fst_smallBaseChangeOverMap B S hS g hYrep hPrep Vs
@@ -452,8 +450,8 @@ theorem exists_finiteSchemeCover_of_algebraHom (hZ : B.Contains (⊤_ Scheme.{u}
     rw [← hb k]
     exact Scheme.preimage_basicOpen_top (T.map m) (b k)
   have hPfst : IsEtale B S hS (hPrep.fst p) :=
-    isEtale_fst_of_isEtale B S hS _ P.obj.left.property X.property hPrep p hp
-  let gk : ∀ k, yoneda.obj (openSub _ (O k)) ⟶ P.obj.left.obj := fun k =>
+    isEtale_fst_of_isEtale B S hS _ P.obj.left.2 X.2 hPrep p hp
+  let gk : ∀ k, yoneda.obj (openSub _ (O k)) ⟶ P.obj.left.1 := fun k =>
     yoneda.map (openSubHom _ (O k)) ≫ hPrep.fst p
   let hk : ∀ k, yoneda.obj (openSub _ (O k)) ⟶ yoneda.obj V := fun k =>
     yoneda.map (openSubHom _ (O k) ≫ hPrep.snd p)
@@ -476,44 +474,41 @@ theorem exists_finiteSchemeCover_of_algebraHom (hZ : B.Contains (⊤_ Scheme.{u}
     have hsnd : pullback.snd (gk k) gY = sq.isoPullback.inv ≫
         (yoneda.map (openSubHom _ (T.map m ⁻¹ᵁ O k)) ≫ hYrep.fst p) := sq.isoPullback_inv_snd.symm
     rw [hsnd]
-    exact @mono_comp _ _ _ _ _ _ (IsIso.mono_of_iso _) _ this
+    exact mono_comp _ _
   -- The scheme-theoretic image `C` of `g`, whose points are those of `g(Y)`.
   have hgint : IsIntegralHom B S hS gY :=
     isIntegralHom_of_comp_of_isSeparated B S hS gY qP (by rwa [hgq])
-      (isSeparated_of_isAffineHom B S hS qP P.obj.left.property X.property P.property)
-  have hgqc : IsQuasiCompact B S hS gY :=
-    isQuasiCompact_of_isIntegralHom gY Ya.property P.obj.left.property hgint
-  let C : ClosedSubspaces B S hS P.obj.left.obj :=
-    schemeTheoreticImage B S hS gY P.obj.left.property
-  have hCpts : Set.range (pointsMap B S hS C.val.toFunctor C.val.ι) =
+      (isSeparated_of_isAffineHom B S hS qP P.obj.left.2 X.2 P.property)
+  have hgqc : IsQuasiCompact B S hS gY := isQuasiCompact_of_isIntegralHom gY Ya.2 P.obj.left.2 hgint
+  let C : ClosedSubspaces B S hS P.obj.left.1 := schemeTheoreticImage B S hS gY P.obj.left.2
+  have hCpts : Set.range (pointsMap B S hS C.1.toFunctor C.1.ι) =
       Set.range (pointsMap B S hS _ gY) := by
-    change Set.range (pointsMap B S hS (schemeTheoreticImageSubfunctor B S hS gY).toFunctor
+    show Set.range (pointsMap B S hS (schemeTheoreticImageSubfunctor B S hS gY).toFunctor
       (schemeTheoreticImageSubfunctor B S hS gY).ι) = _
-    rw [range_pointsMap_ι_schemeTheoreticImage_eq_closure_of_isQuasiCompact B S hS gY Ya.property
-      P.obj.left.property hgqc]
+    rw [range_pointsMap_ι_schemeTheoreticImage_eq_closure_of_isQuasiCompact B S hS gY Ya.2
+      P.obj.left.2 hgqc]
     exact (isClosed_range_pointsMap_of_isIntegralHom B S hS
       (ObjectProperty.homMk gY : Ya ⟶ P.obj.left) hgint).closure_eq
-  have hC : IsEtaleSectionClosed B S hS gk C.val := by
-    refine ⟨fun k => preimage_le_range_diagonal_of_mono_pullback_snd B S hS P.obj.left.property
-      (isAlgebraicSpace_yoneda B S hS _) (gk k) (hgk k) gY (hmono k) C.val (le_of_eq hCpts), ?_⟩
+  have hC : IsEtaleSectionClosed B S hS gk C.1 := by
+    refine ⟨fun k => preimage_le_range_diagonal_of_mono_pullback_snd B S hS P.obj.left.2
+      (isAlgebraicSpace_yoneda B S hS _) (gk k) (hgk k) gY (hmono k) C.1 (le_of_eq hCpts), ?_⟩
     intro c hc
     rw [hCpts] at hc
     obtain ⟨y, rfl⟩ := hc
     obtain ⟨k, w, hwk, hwy⟩ := hqcov y
     have hmw : (T.map m).base w ∈ O k := by
-      change w ∈ T.map m ⁻¹ᵁ O k
+      show w ∈ T.map m ⁻¹ᵁ O k
       rwa [hO k]
     obtain ⟨z, hz⟩ := exists_points_openSub_of_mem B S hS _ (O k) hmw
     refine Set.mem_iUnion.2 ⟨k, z, ?_⟩
-    change pointsMap B S hS _ (yoneda.map (openSubHom _ (O k)) ≫ hPrep.fst p) z = _
+    show pointsMap B S hS _ (yoneda.map (openSubHom _ (O k)) ≫ hPrep.fst p) z = _
     rw [pointsMap_comp_apply, hz, ← schemePointsHomeomorph_symm_naturality,
       ← pointsMap_comp_apply, ← sqV.w, pointsMap_comp_apply]
     exact congrArg _ hwy
-  have hCsurj : IsSurjective B S hS (C.val.ι ≫ qP) := by
+  have hCsurj : IsSurjective B S hS (C.1.ι ≫ qP) := by
     intro x
     obtain ⟨y, rfl⟩ := hπsurj x
-    obtain ⟨c, hc⟩ : pointsMap B S hS _ gY y ∈ Set.range (pointsMap B S hS C.val.toFunctor
-        C.val.ι) :=
+    obtain ⟨c, hc⟩ : pointsMap B S hS _ gY y ∈ Set.range (pointsMap B S hS C.1.toFunctor C.1.ι) :=
       hCpts ▸ Set.mem_range_self y
     refine ⟨c, ?_⟩
     rw [pointsMap_comp_apply, hc, ← pointsMap_comp_apply, hgq]
@@ -522,8 +517,7 @@ theorem exists_finiteSchemeCover_of_algebraHom (hZ : B.Contains (⊤_ Scheme.{u}
   have sqU : IsPullback (hYrep.fst (u₀ ≫ U.ι)) (yoneda.map ms) gY (hPrep.fst (u₀ ≫ U.ι)) :=
     isPullback_fst_smallBaseChangeOverMap B S hS g hYrep hPrep Us
   have : IsAffine (T.obj (hPrep.pullback (u₀ ≫ U.ι))) :=
-    isAffine_pullback_of_isAffineHom B S hS qP P.obj.left.property X.property P.property hPrep _
-      hU₀aff
+    isAffine_pullback_of_isAffineHom B S hS qP P.obj.left.2 X.2 P.property hPrep _ hU₀aff
   have hmsurj : Function.Surjective (T.map ms).appTop.hom :=
     surjective_appTop_smallBaseChangeOverMap B S hS g hYrep hPrep Us t ht fun x hx => by
       exact hrange _ _ (hs' (Finset.mem_coe.2 (Finset.mem_image_of_mem (fun x => σU.inv x) hx)))
@@ -539,17 +533,16 @@ theorem exists_finiteSchemeCover_of_algebraHom (hZ : B.Contains (⊤_ Scheme.{u}
       inverseImage_isStableUnderBaseChange B S hS inferInstance
     exact MorphismProperty.relative_map hmscl
   have hφs : IsEtale B S hS (hPrep.fst (u₀ ≫ U.ι)) :=
-    isEtale_fst_of_isEtale B S hS _ P.obj.left.property X.property hPrep _ hu₀U
-  have hCU : C.val.preimage (hPrep.fst (u₀ ≫ U.ι)) = Subfunctor.range (yoneda.map ms) := by
-    change (schemeTheoreticImageSubfunctor B S hS gY).preimage _ = _
-    rw [preimage_schemeTheoreticImageSubfunctor_eq B S hS gY _ (yoneda.map ms) Ya.property
-        P.obj.left.property
+    isEtale_fst_of_isEtale B S hS _ P.obj.left.2 X.2 hPrep _ hu₀U
+  have hCU : C.1.preimage (hPrep.fst (u₀ ≫ U.ι)) = Subfunctor.range (yoneda.map ms) := by
+    show (schemeTheoreticImageSubfunctor B S hS gY).preimage _ = _
+    rw [preimage_schemeTheoreticImageSubfunctor_eq B S hS gY _ (yoneda.map ms) Ya.2 P.obj.left.2
       (isAlgebraicSpace_yoneda B S hS _) hgqc hφs (range_pullback_snd_eq_of_isPullback B S hS sqU)]
     exact schemeTheoreticImageSubfunctor_eq_range_of_isClosedImmersion B S hS _
       (isAlgebraicSpace_yoneda B S hS _) hmscl'
   have hms_snd : ms ≫ hPrep.snd (u₀ ≫ U.ι) = hYrep.snd (u₀ ≫ U.ι) :=
     smallBaseChangeOverMap_snd B S hS g hYrep hPrep Us
-  obtain ⟨hCUfin, hCUet⟩ := isFinite_isEtale_pullback_fst_of_preimage_eq_range B S hS X.property
+  obtain ⟨hCUfin, hCUet⟩ := isFinite_isEtale_pullback_fst_of_preimage_eq_range B S hS X.2
     P.obj.left qP U hU u₀ (isSurjective_of_presheafSurjective B S hS u₀ hu₀s) hu₀e
     (hPrep.fst _) (hPrep.snd _) (hPrep.isPullback _) C ms
     (mono_of_isClosedImmersion B S hS _ hmscl') hCU (by rwa [hms_snd])

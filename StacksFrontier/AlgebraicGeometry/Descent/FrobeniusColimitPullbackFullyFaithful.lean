@@ -69,7 +69,6 @@ lemma pullbackComm_comp_pullbackComp {X Y Z : Scheme.{u}} (f : X ⟶ Y) (a : X �
   have : IsIso Θ := by
     dsimp only [Θ]
     infer_instance
-  have : Epi Θ := IsIso.epi_of_iso Θ
   have hR : IsCanonical (Θ ≫ RN) := by
     have : Θ ≫ RN = (pullbackCongr hL').hom := by
       simp only [Θ, RN, Category.assoc]
@@ -119,173 +118,58 @@ def vectIsoX (E : Y.Vect) :
     ((Scheme.Vect.pullback f).obj E).obj ≅ (Scheme.Modules.pullback f).obj E.obj :=
   (Scheme.Modules.pullback f).mapIso (vectIsoY E) ≪≫ (frobPullbackComp f p hY 0).app E.obj
 
-/-- The underlying morphism of the Frobenius comparison of vector bundles is the comparison of
-`AlgebraicGeometry.frobeniusModulesPullbackIso`. -/
-private lemma frobeniusVectPullbackIso_hom_app_hom' (M : Y.Vect) :
-    ((frobeniusVectPullbackIso f p hX hY).hom.app M).hom =
-      (frobeniusModulesPullbackIso f p hX hY).hom.app M.obj :=
-  rfl
-
-/-- The underlying morphism of a Frobenius pullback of a morphism of vector bundles. -/
-private lemma frobeniusPullback_map_hom' {M N : X.Vect} (φ : M ⟶ N) :
-    ((frobeniusPullback X p hX).map φ).hom =
-      (Scheme.Modules.pullback (absoluteFrobenius X p hX)).map φ.hom :=
-  rfl
-
-/-- One step of `AlgebraicGeometry.frobIso`, on the underlying morphism. -/
-private lemma frobIso_succ_hom {T : Scheme.{u}} (hT : IsInCharacteristic T p) (H : T ⟶ Y)
-    {P : T.Vect} {M : Y.Modules} (e : P.obj ≅ (Scheme.Modules.pullback H).obj M) (j : ℕ) :
-    (frobIso p hY hT H e (j + 1)).hom =
-      (Scheme.Modules.pullback (frobOf p hY (frobPow p hY H j))).map (frobIso p hY hT H e j).hom ≫
-        (Scheme.Modules.pullbackComp (frobOf p hY (frobPow p hY H j))
-          (frobPow p hY H j)).hom.app M :=
-  rfl
-
-/-- `AlgebraicGeometry.frobPullbackComp` at a successor, written with the spellings of
-`AlgebraicGeometry.Scheme.Modules.pullbackComm_comp_pullbackComp`. The two sides are compared
-as isomorphisms, never under `NatTrans.app`. -/
-private lemma frobPullbackComp_succ_hom_app (E : Y.Vect) (j : ℕ) :
-    (frobPullbackComp f p hY (j + 1)).hom.app E.obj =
-      (Scheme.Modules.pullbackComp f
-          (absoluteFrobenius Y p hY ≫ frobPow p hY (𝟙 Y) j)).hom.app E.obj ≫
-        (Scheme.Modules.pullbackCongr (f := f ≫ absoluteFrobenius Y p hY ≫ frobPow p hY (𝟙 Y) j)
-          (g := absoluteFrobenius X p hX ≫ frobPow p hY f j)
-          (comp_frobPow f (Category.comp_id f) (j + 1))).hom.app E.obj :=
-  (congrArg (fun e : Scheme.Modules.pullback (frobPow p hY (𝟙 Y) (j + 1)) ⋙
-      Scheme.Modules.pullback f ≅ Scheme.Modules.pullback (frobPow p hY f (j + 1)) ↦
-        e.hom.app E.obj)
-    (rfl : frobPullbackComp f p hY (j + 1) =
-      Scheme.Modules.pullbackComp f (absoluteFrobenius Y p hY ≫ frobPow p hY (𝟙 Y) j) ≪≫
-        Scheme.Modules.pullbackCongr (comp_frobPow f (Category.comp_id f) (j + 1)))).trans
-    (NatTrans.comp_app _ _ _)
-
-/-- The inductive step of `AlgebraicGeometry.endoIterCommIso_hom_frobIso`. -/
-private lemma endoIterCommIso_hom_frobIso_succ (E : Y.Vect) (j : ℕ)
-    (ih :
-      (endoIterCommIso (Scheme.Vect.pullback f) (frobeniusVectPullbackIso f p hX hY) j E).hom.hom ≫
-        (frobIso p hY hX f (vectIsoX f p hY E) j).hom =
-      (Scheme.Modules.pullback f).map (frobIso p hY hY (𝟙 Y) (vectIsoY E) j).hom ≫
-        (frobPullbackComp f p hY j).hom.app E.obj) :
-    (endoIterCommIso (Scheme.Vect.pullback f) (frobeniusVectPullbackIso f p hX hY) (j + 1)
-        E).hom.hom ≫
-      (frobIso p hY hX f (vectIsoX f p hY E) (j + 1)).hom =
-    (Scheme.Modules.pullback f).map (frobIso p hY hY (𝟙 Y) (vectIsoY E) (j + 1)).hom ≫
-      (frobPullbackComp f p hY (j + 1)).hom.app E.obj := by
-  -- The kernel must never compare two spellings of a `Scheme.Modules.pullbackCongr` under
-  -- `NatTrans.app`: it would evaluate the `eqToHom`, i.e. try to decide the Frobenius
-  -- naturality square by computation. So the comparisons are unfolded by rewriting with their
-  -- equation lemmas, and `pullbackComm_comp_pullbackComp` is used at the spelling of
-  -- `frobeniusModulesPullbackIso` (`absoluteFrobenius X p hX`, `absoluteFrobenius Y p hY`).
-  have hK := Scheme.Modules.pullbackComm_comp_pullbackComp f (absoluteFrobenius X p hX)
-    (absoluteFrobenius Y p hY) (absoluteFrobenius_naturality f p hX hY) (frobPow p hY (𝟙 Y) j)
-    (frobPow p hY f j) (comp_frobPow f (Category.comp_id f) j)
-    (comp_frobPow f (Category.comp_id f) (j + 1)) E.obj
-  have hn := ((Scheme.Modules.pullbackComp f (absoluteFrobenius Y p hY)).hom ≫
-    (Scheme.Modules.pullbackCongr (absoluteFrobenius_naturality f p hX hY).symm).hom ≫
-      (Scheme.Modules.pullbackComp (absoluteFrobenius X p hX) f).inv).naturality
-        (frobIso p hY hY (𝟙 Y) (vectIsoY E) j).hom
-  rw [Functor.comp_map, Functor.comp_map] at hn
-  rw [frobPullbackComp, Iso.trans_hom, NatTrans.comp_app] at ih
-  rw [frobPullbackComp_succ_hom_app f p hX hY E j, endoIterCommIso_succ, Iso.trans_hom,
-    ObjectProperty.FullSubcategory.comp_hom, Iso.app_hom, Functor.mapIso_hom,
-    frobeniusVectPullbackIso_hom_app_hom', frobeniusPullback_map_hom', frobeniusModulesPullbackIso,
-    Iso.trans_hom, Iso.trans_hom, Iso.symm_hom, frobIso_succ_hom, frobIso_succ_hom]
-  calc _ = ((Scheme.Modules.pullbackComp f (absoluteFrobenius Y p hY)).hom ≫
-          (Scheme.Modules.pullbackCongr (absoluteFrobenius_naturality f p hX hY).symm).hom ≫
-            (Scheme.Modules.pullbackComp (absoluteFrobenius X p hX) f).inv).app
-              (((frobeniusPullback Y p hY).endoIter j).obj E).obj ≫
-        (Scheme.Modules.pullback (absoluteFrobenius X p hX)).map
-          (endoIterCommIso (Scheme.Vect.pullback f) (frobeniusVectPullbackIso f p hX hY) j
-            E).hom.hom ≫
-        (Scheme.Modules.pullback (absoluteFrobenius X p hX)).map
-          (frobIso p hY hX f (vectIsoX f p hY E) j).hom ≫
-        (Scheme.Modules.pullbackComp (frobOf p hY (frobPow p hY f j))
-          (frobPow p hY f j)).hom.app E.obj := (Category.assoc _ _ _).trans rfl
-    _ = ((Scheme.Modules.pullbackComp f (absoluteFrobenius Y p hY)).hom ≫
-          (Scheme.Modules.pullbackCongr (absoluteFrobenius_naturality f p hX hY).symm).hom ≫
-            (Scheme.Modules.pullbackComp (absoluteFrobenius X p hX) f).inv).app
-              (((frobeniusPullback Y p hY).endoIter j).obj E).obj ≫
-        (Scheme.Modules.pullback (absoluteFrobenius X p hX)).map
-          ((endoIterCommIso (Scheme.Vect.pullback f) (frobeniusVectPullbackIso f p hX hY) j
-            E).hom.hom ≫ (frobIso p hY hX f (vectIsoX f p hY E) j).hom) ≫
-        (Scheme.Modules.pullbackComp (frobOf p hY (frobPow p hY f j))
-          (frobPow p hY f j)).hom.app E.obj :=
-        congrArg (((Scheme.Modules.pullbackComp f (absoluteFrobenius Y p hY)).hom ≫
-            (Scheme.Modules.pullbackCongr (absoluteFrobenius_naturality f p hX hY).symm).hom ≫
-              (Scheme.Modules.pullbackComp (absoluteFrobenius X p hX) f).inv).app
-                (((frobeniusPullback Y p hY).endoIter j).obj E).obj ≫ ·)
-          (Functor.map_comp_assoc _ _ _ _).symm
-    _ = ((Scheme.Modules.pullbackComp f (absoluteFrobenius Y p hY)).hom ≫
-          (Scheme.Modules.pullbackCongr (absoluteFrobenius_naturality f p hX hY).symm).hom ≫
-            (Scheme.Modules.pullbackComp (absoluteFrobenius X p hX) f).inv).app
-              (((frobeniusPullback Y p hY).endoIter j).obj E).obj ≫
-        (Scheme.Modules.pullback (absoluteFrobenius X p hX)).map
-          ((Scheme.Modules.pullback f).map (frobIso p hY hY (𝟙 Y) (vectIsoY E) j).hom ≫
-            (Scheme.Modules.pullbackComp f (frobPow p hY (𝟙 Y) j)).hom.app E.obj ≫
-              (Scheme.Modules.pullbackCongr (comp_frobPow f (Category.comp_id f) j)).hom.app
-                E.obj) ≫
-        (Scheme.Modules.pullbackComp (frobOf p hY (frobPow p hY f j))
-          (frobPow p hY f j)).hom.app E.obj :=
-        congrArg (fun t ↦ ((Scheme.Modules.pullbackComp f (absoluteFrobenius Y p hY)).hom ≫
-            (Scheme.Modules.pullbackCongr (absoluteFrobenius_naturality f p hX hY).symm).hom ≫
-              (Scheme.Modules.pullbackComp (absoluteFrobenius X p hX) f).inv).app
-                (((frobeniusPullback Y p hY).endoIter j).obj E).obj ≫
-          (Scheme.Modules.pullback (absoluteFrobenius X p hX)).map t ≫
-          (Scheme.Modules.pullbackComp (frobOf p hY (frobPow p hY f j))
-            (frobPow p hY f j)).hom.app E.obj) ih
-    _ = ((Scheme.Modules.pullbackComp f (absoluteFrobenius Y p hY)).hom ≫
-          (Scheme.Modules.pullbackCongr (absoluteFrobenius_naturality f p hX hY).symm).hom ≫
-            (Scheme.Modules.pullbackComp (absoluteFrobenius X p hX) f).inv).app
-              (((frobeniusPullback Y p hY).endoIter j).obj E).obj ≫
-        (Scheme.Modules.pullback (absoluteFrobenius X p hX)).map
-          ((Scheme.Modules.pullback f).map (frobIso p hY hY (𝟙 Y) (vectIsoY E) j).hom) ≫
-        (Scheme.Modules.pullback (absoluteFrobenius X p hX)).map
-          ((Scheme.Modules.pullbackComp f (frobPow p hY (𝟙 Y) j)).hom.app E.obj ≫
-            (Scheme.Modules.pullbackCongr (comp_frobPow f (Category.comp_id f) j)).hom.app
-              E.obj) ≫
-        (Scheme.Modules.pullbackComp (frobOf p hY (frobPow p hY f j))
-          (frobPow p hY f j)).hom.app E.obj :=
-        congrArg (((Scheme.Modules.pullbackComp f (absoluteFrobenius Y p hY)).hom ≫
-            (Scheme.Modules.pullbackCongr (absoluteFrobenius_naturality f p hX hY).symm).hom ≫
-              (Scheme.Modules.pullbackComp (absoluteFrobenius X p hX) f).inv).app
-                (((frobeniusPullback Y p hY).endoIter j).obj E).obj ≫ ·)
-          (Functor.map_comp_assoc _ _ _ _)
-    _ = (Scheme.Modules.pullback f).map ((Scheme.Modules.pullback (absoluteFrobenius Y p hY)).map
-          (frobIso p hY hY (𝟙 Y) (vectIsoY E) j).hom) ≫
-        ((Scheme.Modules.pullbackComp f (absoluteFrobenius Y p hY)).hom ≫
-          (Scheme.Modules.pullbackCongr (absoluteFrobenius_naturality f p hX hY).symm).hom ≫
-            (Scheme.Modules.pullbackComp (absoluteFrobenius X p hX) f).inv).app
-              ((Scheme.Modules.pullback (frobPow p hY (𝟙 Y) j)).obj E.obj) ≫
-        (Scheme.Modules.pullback (absoluteFrobenius X p hX)).map
-          ((Scheme.Modules.pullbackComp f (frobPow p hY (𝟙 Y) j)).hom.app E.obj ≫
-            (Scheme.Modules.pullbackCongr (comp_frobPow f (Category.comp_id f) j)).hom.app
-              E.obj) ≫
-        (Scheme.Modules.pullbackComp (frobOf p hY (frobPow p hY f j))
-          (frobPow p hY f j)).hom.app E.obj := ((reassoc_of% hn) _).symm
-    _ = (Scheme.Modules.pullback f).map ((Scheme.Modules.pullback (absoluteFrobenius Y p hY)).map
-          (frobIso p hY hY (𝟙 Y) (vectIsoY E) j).hom) ≫
-        (Scheme.Modules.pullback f).map ((Scheme.Modules.pullbackComp (absoluteFrobenius Y p hY)
-          (frobPow p hY (𝟙 Y) j)).hom.app E.obj) ≫
-        (Scheme.Modules.pullbackComp f
-          (absoluteFrobenius Y p hY ≫ frobPow p hY (𝟙 Y) j)).hom.app E.obj ≫
-        (Scheme.Modules.pullbackCongr (f := f ≫ absoluteFrobenius Y p hY ≫ frobPow p hY (𝟙 Y) j)
-          (g := absoluteFrobenius X p hX ≫ frobPow p hY f j)
-          (comp_frobPow f (Category.comp_id f) (j + 1))).hom.app E.obj :=
-        congrArg ((Scheme.Modules.pullback f).map
-          ((Scheme.Modules.pullback (absoluteFrobenius Y p hY)).map
-            (frobIso p hY hY (𝟙 Y) (vectIsoY E) j).hom) ≫ ·) hK
-    _ = _ := (Functor.map_comp_assoc _ _ _ _).symm.trans rfl
-
 /-- **The iterated commutation of `f^*` with the Frobenius is the canonical comparison.** -/
 lemma endoIterCommIso_hom_frobIso (E : Y.Vect) : ∀ j,
     (endoIterCommIso (Scheme.Vect.pullback f) (frobeniusVectPullbackIso f p hX hY) j E).hom.hom ≫
       (frobIso p hY hX f (vectIsoX f p hY E) j).hom =
     (Scheme.Modules.pullback f).map (frobIso p hY hY (𝟙 Y) (vectIsoY E) j).hom ≫
-      (frobPullbackComp f p hY j).hom.app E.obj := by
-  intro j
-  induction j with
-  | zero => exact Category.id_comp _
-  | succ j ih => exact endoIterCommIso_hom_frobIso_succ f p hX hY E j ih
+      (frobPullbackComp f p hY j).hom.app E.obj
+  | 0 => Category.id_comp _
+  | j + 1 => by
+    have ih := endoIterCommIso_hom_frobIso E j
+    let FX := frobOf p hY (frobPow p hY f j)
+    let FY := frobOf p hY (frobPow p hY (𝟙 Y) j)
+    have hab : FX ≫ f = f ≫ FY := absoluteFrobenius_naturality f p _ _
+    let eM : Scheme.Modules.pullback FY ⋙ Scheme.Modules.pullback f ⟶
+        Scheme.Modules.pullback f ⋙ Scheme.Modules.pullback FX :=
+      (Scheme.Modules.pullbackComp f FY).hom ≫ (Scheme.Modules.pullbackCongr hab.symm).hom ≫
+        (Scheme.Modules.pullbackComp FX f).inv
+    let g := (frobIso p hY hY (𝟙 Y) (vectIsoY E) j).hom
+    let A := (((frobeniusPullback Y p hY).endoIter j).obj E).obj
+    let c := (endoIterCommIso (Scheme.Vect.pullback f) (frobeniusVectPullbackIso f p hX hY) j
+      E).hom.hom
+    let x := (frobIso p hY hX f (vectIsoX f p hY E) j).hom
+    let P := (Scheme.Modules.pullbackComp FX (frobPow p hY f j)).hom.app E.obj
+    let γ := (frobPullbackComp f p hY j).hom.app E.obj
+    show eM.app A ≫ (Scheme.Modules.pullback FX).map c ≫ (Scheme.Modules.pullback FX).map x ≫ P =
+      (Scheme.Modules.pullback f).map ((Scheme.Modules.pullback FY).map g ≫
+        (Scheme.Modules.pullbackComp FY (frobPow p hY (𝟙 Y) j)).hom.app E.obj) ≫
+      (Scheme.Modules.pullbackComp f (FY ≫ frobPow p hY (𝟙 Y) j)).hom.app E.obj ≫
+        (Scheme.Modules.pullbackCongr (comp_frobPow f (Category.comp_id f) (j + 1))).hom.app E.obj
+    have hn : (Scheme.Modules.pullback f).map ((Scheme.Modules.pullback FY).map g) ≫
+        eM.app ((Scheme.Modules.pullback (frobPow p hY (𝟙 Y) j)).obj E.obj) =
+        eM.app A ≫ (Scheme.Modules.pullback FX).map ((Scheme.Modules.pullback f).map g) :=
+      eM.naturality g
+    have hK := Scheme.Modules.pullbackComm_comp_pullbackComp f FX FY hab (frobPow p hY (𝟙 Y) j)
+      (frobPow p hY f j) (comp_frobPow f (Category.comp_id f) j)
+      (comp_frobPow f (Category.comp_id f) (j + 1)) E.obj
+    calc eM.app A ≫ (Scheme.Modules.pullback FX).map c ≫ (Scheme.Modules.pullback FX).map x ≫ P
+        = eM.app A ≫ (Scheme.Modules.pullback FX).map (c ≫ x) ≫ P :=
+          congrArg (eM.app A ≫ ·) (Functor.map_comp_assoc _ _ _ _).symm
+      _ = eM.app A ≫ (Scheme.Modules.pullback FX).map
+            ((Scheme.Modules.pullback f).map g ≫ γ) ≫ P :=
+          congrArg (fun t ↦ eM.app A ≫ (Scheme.Modules.pullback FX).map t ≫ P) ih
+      _ = (eM.app A ≫ (Scheme.Modules.pullback FX).map ((Scheme.Modules.pullback f).map g)) ≫
+            (Scheme.Modules.pullback FX).map γ ≫ P := by
+          rw [Functor.map_comp, Category.assoc, Category.assoc]
+      _ = (Scheme.Modules.pullback f).map ((Scheme.Modules.pullback FY).map g) ≫
+            (eM.app ((Scheme.Modules.pullback (frobPow p hY (𝟙 Y) j)).obj E.obj) ≫
+              (Scheme.Modules.pullback FX).map γ ≫ P) :=
+          (congrArg (· ≫ (Scheme.Modules.pullback FX).map γ ≫ P) hn.symm).trans
+            (Category.assoc _ _ _)
+      _ = _ := (congrArg ((Scheme.Modules.pullback f).map
+            ((Scheme.Modules.pullback FY).map g) ≫ ·) hK).trans
+          (Functor.map_comp_assoc _ _ _ _).symm
 
 /-- Conjugations by two factorizations of the same isomorphisms agree. -/
 lemma conj_eq_of_comp_eq {C : Type*} [Category C] {A₁ A₂ B₁ B₂ D₁ D₂ : C} (a₁ : A₁ ≅ B₁)

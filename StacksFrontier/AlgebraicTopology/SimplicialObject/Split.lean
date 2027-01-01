@@ -11,7 +11,6 @@ public import Mathlib.Basic.Finite.Sigma
 public import Mathlib.CategoryTheory.Sites.LocalSite
 public import Mathlib.Combinatorics.Quiver.ReflQuiver
 public import StacksCore.CategoryTheory.Subobject.Limits
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Splittings of simplicial objects
@@ -592,7 +591,7 @@ and `Subtype.val` to `X _⦋n⦌`. -/
 @[stacks 017R]
 public theorem Splitting.existsUnique_equiv_nonDegenerate (s : X.Splitting) (n : ℕ) :
     ∃! e : s.N n ≃ X.nonDegenerate n, ∀ x, (e x : X _⦋n⦌) = s.ι n x :=
-  ⟨(Equiv.ofInjective _ (ι_injective s n)).trans (Set.equivOfEq (range_ι s n)),
+  ⟨(Equiv.ofInjective _ (ι_injective s n)).trans (Equiv.subtypeEquivProp (range_ι s n)),
     fun _ => rfl, fun _ he => Equiv.ext fun x => Subtype.ext (he x)⟩
 
 end Statement
@@ -855,7 +854,7 @@ theorem normalizedMoore_factors_arrow_comp_δ_last (U : SimplicialObject C) (n :
       rw [normalizedMoore]
       exact Subobject.top_factors _
   | succ n =>
-      change (Finset.univ.inf (fun i : Fin (n + 1) =>
+      show (Finset.univ.inf (fun i : Fin (n + 1) =>
           kernelSubobject (U.δ i.castSucc))).Factors
         ((Finset.univ.inf (fun j : Fin (n + 2) =>
           kernelSubobject (U.δ j.castSucc))).arrow ≫ U.δ (Fin.last (n + 2)))

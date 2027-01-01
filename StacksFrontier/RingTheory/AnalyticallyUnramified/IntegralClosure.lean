@@ -63,10 +63,9 @@ theorem finite_integralClosure_of_faithfullyFlat
     [Algebra R S] [Algebra R L] [Module.FaithfullyFlat R S]
     [Algebra.EssFiniteType R L] [IsReduced (S ⊗[R] L)]
     (hS : IsNagataRing S) : Module.Finite R (integralClosure R L) := by
-  have : IsNoetherianRing S := hS.isNoetherianRing
+  have : IsNoetherianRing S := hS.1
   have : Module.Finite S (integralClosure S (S ⊗[R] L)) :=
-    IsIntegralClosure.finite_of_essFiniteType_of_isReduced (S :=
-        S ⊗[R] L) hS.isJapaneseRing_quotient
+    IsIntegralClosure.finite_of_essFiniteType_of_isReduced (S := S ⊗[R] L) hS.2
   have : Module.Finite S (S ⊗[R] integralClosure R L) :=
     Module.Finite.of_injective (TensorProduct.toIntegralClosure R S L).toLinearMap
       TensorProduct.toIntegralClosure_injective_of_flat
@@ -122,7 +121,7 @@ theorem finite_integralClosure_of_essentiallyEtale
       (IsLocalRing.maximalIdeal A) (by rw [IsLocalRing.ringJacobson_eq_maximalIdeal])
   have : IsReduced S := hA
   have hS : IsNagataRing S := adicCompletion_isNagata A
-  have : IsNoetherianRing S := hS.isNoetherianRing
+  have : IsNoetherianRing S := hS.1
   have : IsReduced (S ⊗[A] L) := isReduced_of_formallyUnramified_of_flat S (S ⊗[A] L)
   exact finite_integralClosure_of_reduced_baseChange (A := A) (S := S) hS
 

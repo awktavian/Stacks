@@ -90,7 +90,8 @@ namespace Stacks.AlgebraicGeometry.ProjSerreCorrespondence
 
 universe u
 
-attribute [local implicit_reducible] AlgebraicGeometry.Proj
+attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
 
 variable {A : Type u} {σ : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClass σ A]
   (𝒜 : ℕ → σ) [GradedRing 𝒜] [IsNoetherianRing (𝒜 0)] {n : ℕ} (x : Fin n → A)

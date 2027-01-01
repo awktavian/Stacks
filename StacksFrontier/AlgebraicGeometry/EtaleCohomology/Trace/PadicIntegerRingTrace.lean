@@ -45,7 +45,7 @@ public theorem algebraMap_trace_padicIntegerRing {d : ℕ} (b : Basis (Fin d) �
     ext l l'
     rw [Matrix.map_apply, Algebra.leftMulMatrix_eq_repr_mul, Algebra.leftMulMatrix_eq_repr_mul,
       padicIntegerRingBasisRatOf_apply]
-    change (padicIntegerRingBasisRatOf b).repr ((z * padicIntegerRingBasisOf b l' : 𝒪) : E) l = _
+    show (padicIntegerRingBasisRatOf b).repr ((z * padicIntegerRingBasisOf b l' : 𝒪) : E) l = _
     rw [padicIntegerRingBasisRatOf_repr]
     rfl
   rw [h]
@@ -77,7 +77,7 @@ public theorem exists_smul_mem_conjIntegralSubring_padicIntegerRing {r : ℕ}
   obtain ⟨N, hN⟩ := exists_pow_mul_mem_conjIntegralSubring P α e
   obtain ⟨⟨x, s⟩, hx⟩ := IsLocalization.surj
     (Algebra.algebraMapSubmonoid 𝒪 (nonZeroDivisors ℤ_[ℓ])) e
-  obtain ⟨s0, hs0, hs⟩ := s.property
+  obtain ⟨s0, hs0, hs⟩ := s.2
   have hs0' : s0 ≠ 0 := nonZeroDivisors.ne_zero hs0
   have hse : ((s : 𝒪) : E) = algebraMap ℚ_[ℓ] E (s0 : ℚ_[ℓ]) := by
     rw [← hs]
@@ -90,15 +90,15 @@ public theorem exists_smul_mem_conjIntegralSubring_padicIntegerRing {r : ℕ}
   · rw [h]
     exact mul_mem (algebraMap_mem_conjIntegralSubring P α s0) hN
   · have h' : ((s0 : ℚ_[ℓ]) * (ℓ : ℚ_[ℓ]) ^ N) • e = (ℓ : E) ^ N * ((x : 𝒪) : E) := by
-      change _ = (ℓ : E) ^ N * algebraMap 𝒪 E x
+      show _ = (ℓ : E) ^ N * algebraMap 𝒪 E x
       rw [h, ← hx, ← hse]
-      change _ = (ℓ : E) ^ N * (e * ((s : 𝒪) : E))
+      show _ = (ℓ : E) ^ N * (e * ((s : 𝒪) : E))
       ring
     rw [h']
     have hl : IsIntegral ℤ_[ℓ] (ℓ : E) := by
       rw [← map_natCast (algebraMap ℤ_[ℓ] E) ℓ]
       exact isIntegral_algebraMap
-    exact (hl.pow N).mul x.property
+    exact (hl.pow N).mul x.2
 
 end Stacks.EtaleCohomology
 

@@ -9,7 +9,7 @@ public import StacksFrontier.AlgebraicGeometry.Perfect.DerivedStalk.DerivedPullb
 public import StacksFrontier.AlgebraicGeometry.Scheme.QuasiCoherent.AffineTildeComplexes
 public import StacksFrontier.Homology.KFlat.Flat
 public import
-StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.DerivedPullbackCompositionCanonical
+  StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.DerivedPullbackCompositionCanonical
 
 /-!
 # The affine chart model under a morphism of affine charts
@@ -34,12 +34,6 @@ and let `P` be a bounded above complex of finite free `A`-modules. The derived p
 * [Stacks Project, Tag 01I9](https://stacks.math.columbia.edu/tag/01I9)
 * [Stacks Project, Tag 06YY](https://stacks.math.columbia.edu/tag/06YY)
 -/
-
-attribute [local instance] AlgebraicGeometry.Space.additive_representedAssociatedModule
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance]
-  AlgebraicGeometry.Space.preservesFiniteColimits_representedAssociatedModule
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAssociatedModule
 
 @[expose] public noncomputable section
 
@@ -134,9 +128,7 @@ variable {B S hS} in
 /-- The étale pullback of an object of `D(𝒪_X)` along an étale morphism is its derived pullback
 (Stacks 03LW). -/
 theorem nonempty_etaleModulePullback_mapDerivedCategory_iso {X Y : AlgebraicSpaces B S hS}
-    (f : Y ⟶
-        X) (hf : IsEtale B S hS f.hom) (E : DerivedCategory
-        (Modules.{u, u} B S hS X.obj X.property)) :
+    (f : Y ⟶ X) (hf : IsEtale B S hS f.hom) (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :
     letI := etaleModulePullback_additive.{u, u} B S hS f hf
     letI := preservesFiniteLimits_etaleModulePullback B S hS f hf
     letI := preservesFiniteColimits_etaleModulePullback B S hS f hf
@@ -169,7 +161,7 @@ theorem nonempty_etaleModulePullback_derivedPullback_chartModel_iso {X X₀ : Al
     (φ₀ : (⟨yoneda.obj (specFppfOver B S hS hA₀ gA₀), isAlgebraicSpace_yoneda B S hS _⟩ :
       AlgebraicSpaces B S hS) ⟶ X₀) (hφ₀ : IsEtale B S hS φ₀.hom)
     (hcomm : φ₀ ≫ i = representedSpaceMap B S hS (specFppfOverMap B S hS hA gA hA₀ gA₀ w) ≫ φ)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
     (P : CochainComplex (ModuleCat.{u} A) ℤ)
     (hP : StacksDraft.PseudoCoherence.IsBoundedAboveFiniteFree P)
     (eP : letI := etaleModulePullback_additive.{u, u} B S hS φ hφ

@@ -69,12 +69,9 @@ abbrev smallModelHasDerivedCategory :
 
 attribute [local instance] smallModelHasDerivedCategory
 
-omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- The Comparison Lemma is additive, being an equivalence of preadditive categories. -/
-theorem smallModelModulesEquiv_functor_additive : (smallModelModulesEquiv X).functor.Additive :=
+instance smallModelModulesEquiv_functor_additive : (smallModelModulesEquiv X).functor.Additive :=
   Functor.additive_of_preserves_binary_products _
-
-attribute [local instance] AlgebraicGeometry.RingedSite.smallModelModulesEquiv_functor_additive
 
 variable [HasDerivedCategory.{d} (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))]
 

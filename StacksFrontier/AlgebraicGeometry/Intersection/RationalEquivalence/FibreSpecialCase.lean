@@ -148,7 +148,7 @@ theorem torFormulaCycleIntersectionProduct_single_eq :
     letI : IsLocallyNoetherian X := isLocallyNoetherian_of_isRegular hX
     torFormulaCycleIntersectionProduct (fieldChowSituation k) f hX n
         (Function.locallyFinsuppWithin.single v 1)
-        (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f Z.subschemeι s).val =
+        (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f Z.subschemeι s).1 =
       intersectionProductCycle (fieldChowSituation k) f hX (structureSheafAt v)
         (subschemeStructureSheaf Z) (isCoherent_structureSheafAt v)
         (isCoherent_subschemeStructureSheaf Z) n
@@ -174,7 +174,7 @@ theorem torFormulaCycleIntersectionProduct_single_eq :
       fun w => hZ _ (by rw [← Scheme.IdealSheafData.range_subschemeι]; exact ⟨w, rfl⟩)
   have h02 := cycleAssociatedToClosedSubscheme_eq_cycleAssociatedToCoherentSheaf
       (fieldChowSituation k) f Z.subschemeι s hZb
-  have hZs : (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f Z.subschemeι s).val =
+  have hZs : (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f Z.subschemeι s).1 =
       coherentSheafCycle (fieldChowSituation k) f (subschemeStructureSheaf Z) s
         (schemeDeltaDimension_reducedSupport_le (fieldChowSituation k) f _ hs) :=
     congrArg Subtype.val h02
@@ -190,7 +190,7 @@ theorem torFormulaCycleIntersectionProduct_single_apply (d : ℕ)
     letI : IsLocallyNoetherian X := isLocallyNoetherian_of_isRegular hX
     torFormulaCycleIntersectionProduct (fieldChowSituation k) f hX n
         (Function.locallyFinsuppWithin.single v 1)
-        (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f Z.subschemeι s).val x =
+        (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f Z.subschemeι s).1 x =
       ∑ i ∈ Finset.range (d + 2), (-1 : ℤ) ^ i * ((Module.length (X.presheaf.stalk x)
         (((Tor (ModuleCat.{u} (X.presheaf.stalk x)) i).obj
           (ModuleCat.of (X.presheaf.stalk x)
@@ -221,7 +221,7 @@ theorem torFormulaCycleIntersectionProduct_single_apply_eq_zero {x : X}
     letI : IsLocallyNoetherian X := isLocallyNoetherian_of_isRegular hX
     torFormulaCycleIntersectionProduct (fieldChowSituation k) f hX n
         (Function.locallyFinsuppWithin.single v 1)
-        (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f Z.subschemeι s).val x = 0 := by
+        (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f Z.subschemeι s).1 x = 0 := by
   let : IsLocallyNoetherian X := isLocallyNoetherian_of_isRegular hX
   rw [torFormulaCycleIntersectionProduct_single_eq k f hX r s n dX hdX hrs v hv Z hZ hn]
   have hreg : ∀ y : X, IsRegularLocalRing (X.presheaf.stalk y) :=
@@ -496,7 +496,7 @@ theorem isGenericPoint_fromSpecStalk_idealStalk (W : P.IdealSheafData) [IsIntegr
   have h2 : Qη.asIdeal ≤ Qw.asIdeal := by
     rw [← fromSpecStalk_specializes_iff, hQη]
     exact hηz
-  change IsGenericPoint (P.fromSpecStalk y Qw) _
+  show IsGenericPoint (P.fromSpecStalk y Qw) _
   rwa [← PrimeSpectrum.ext (le_antisymm h2 h1), hQη]
 
 /-- If an integral `W` through `y` is not contained in the closed set `T` and `t` lies only in
@@ -612,10 +612,10 @@ theorem torFormulaCycleIntersectionProduct_fibre_apply (x : X)
     letI : IsLocallyNoetherian X := isLocallyNoetherian_of_isRegular hX
     torFormulaCycleIntersectionProduct (fieldChowSituation k) f hX n
         (Function.locallyFinsuppWithin.single v 1)
-        (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f (W.comap σ).subschemeι s).val x =
+        (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f (W.comap σ).subschemeι s).1 x =
       ∑ z ∈ Zf, componentWeight k f v W d z *
         (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f
-          ((integralComponentAt z).comap σ).subschemeι n).val x := by
+          ((integralComponentAt z).comap σ).subschemeι n).1 x := by
   let : IsLocallyNoetherian X := isLocallyNoetherian_of_isRegular hX
   classical
   set pr := pullback.fst f (relativeProjectiveLine (Spec (.of k)) ↘ Spec (.of k)) with hpr
@@ -644,7 +644,7 @@ theorem torFormulaCycleIntersectionProduct_fibre_apply (x : X)
   -- the coefficient of `[Z_σ]_n` vanishes off `σ⁻¹(Z)`
   have hcoeff0 : ∀ z ∈ Zf, ¬ σ.base x ∈ closure ({z} : Set (projectiveLineProduct f)) →
       (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f
-        ((integralComponentAt z).comap σ).subschemeι n).val x = 0 := by
+        ((integralComponentAt z).comap σ).subschemeι n).1 x = 0 := by
     intro z _ hxz
     refine cycleAssociatedToClosedSubscheme_apply_eq_zero_of_notMem_range (fieldChowSituation k) f
       _ n ?_
@@ -787,7 +787,7 @@ theorem torFormulaCycleIntersectionProduct_fibre_apply (x : X)
   have hterm : ∀ Q ∈ Iset, componentWeight k f v W d ((projectiveLineProduct f).fromSpecStalk y Q) *
       (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f
         ((integralComponentAt ((projectiveLineProduct f).fromSpecStalk y Q)).comap
-          σ).subschemeι n).val x =
+          σ).subschemeι n).1 x =
       ((Ring.ord ((projectiveLineProduct f).presheaf.stalk y ⧸ Q.asIdeal)
           (Ideal.Quotient.mk Q.asIdeal t)).toNat : ℤ) *
         ∑ j ∈ Finset.range (d + 2), (-1 : ℤ) ^ j *
@@ -840,15 +840,15 @@ theorem torFormulaCycleIntersectionProduct_fibre_apply (x : X)
   symm
   calc (∑ᶠ z ∈ (Zf : Set (projectiveLineProduct f)), componentWeight k f v W d z *
         (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f
-          ((integralComponentAt z).comap σ).subschemeι n).val x)
+          ((integralComponentAt z).comap σ).subschemeι n).1 x)
       = ∑ᶠ z ∈ {z | z ∈ Zf ∧ z ⤳ y}, componentWeight k f v W d z *
         (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f
-          ((integralComponentAt z).comap σ).subschemeι n).val x := by
+          ((integralComponentAt z).comap σ).subschemeι n).1 x := by
         refine finsum_mem_inter_support_eq' _ _ _ fun z hz => ⟨fun hzZ => ⟨hzZ, ?_⟩,
           fun h => h.1⟩
         by_contra hzy
         apply hz
-        change componentWeight k f v W d z * _ = 0
+        show componentWeight k f v W d z * _ = 0
         rw [hcoeff0 z hzZ (fun h => hzy (specializes_iff_mem_closure.mpr h)), mul_zero]
     _ = _ := (finsum_mem_eq_of_bijOn _ hbij fun Q hQ => (hterm Q hQ).symm).symm
 
@@ -859,10 +859,10 @@ theorem torFormulaCycleIntersectionProduct_fibre_eq :
     letI : IsLocallyNoetherian X := isLocallyNoetherian_of_isRegular hX
     torFormulaCycleIntersectionProduct (fieldChowSituation k) f hX n
         (Function.locallyFinsuppWithin.single v 1)
-        (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f (W.comap σ).subschemeι s).val =
+        (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f (W.comap σ).subschemeι s).1 =
       ∑ z ∈ Zf, componentWeight k f v W d z •
         (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f
-          ((integralComponentAt z).comap σ).subschemeι n).val := by
+          ((integralComponentAt z).comap σ).subschemeι n).1 := by
   let : IsLocallyNoetherian X := isLocallyNoetherian_of_isRegular hX
   apply Function.locallyFinsuppWithin.ext
   intro x
@@ -877,7 +877,7 @@ theorem torFormulaCycleIntersectionProduct_fibre_eq :
     rw [hzero _ (torFormulaCycleIntersectionProduct_mem_cyclesOfDimension
       (fieldChowSituation k) f hX n _ _)]
     refine (Finset.sum_eq_zero fun z _ => ?_).symm
-    rw [hzero _ (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f _ n).property, mul_zero]
+    rw [hzero _ (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f _ n).2, mul_zero]
 
 end Key
 
@@ -941,27 +941,27 @@ ideal theorem the local ring of `W` at `σ x` has dimension at most one (Tag 02R
 theorem relativeDimension_genericPoints_comap_eq
     (ξ : genericPoints (W.comap σ).subscheme) :
     relativeDimension (fieldChowSituation k).dimensionFunction f
-      ((W.comap σ).subschemeι.base ξ.val) = s := by
+      ((W.comap σ).subschemeι.base ξ.1) = s := by
   classical
   set pr := pullback.fst f (relativeProjectiveLine (Spec (.of k)) ↘ Spec (.of k)) with hpr
-  set x := (W.comap σ).subschemeι.base ξ.val with hxdef
+  set x := (W.comap σ).subschemeι.base ξ.1 with hxdef
   set η := W.subschemeι.base (genericPoint W.subscheme) with hη
   have hprσ : ∀ x' : X, pr.base (σ.base x') = x' := retraction_apply_section σ pr hσ
   have hxW : x ∈ ((W.comap σ).support : Set X) := by
-    rw [← Scheme.IdealSheafData.range_subschemeι]; exact ⟨ξ.val, rfl⟩
+    rw [← Scheme.IdealSheafData.range_subschemeι]; exact ⟨ξ.1, rfl⟩
   -- `x` is a maximal point of the support of `W_σ`
   have hxmax : ∀ x' ∈ ((W.comap σ).support : Set X), x' ⤳ x → x' = x := by
     intro x' hx' hx'x
     rw [← Scheme.IdealSheafData.range_subschemeι] at hx'
     obtain ⟨w', rfl⟩ := hx'
-    have hw' : w' ⤳ ξ.val :=
+    have hw' : w' ⤳ ξ.1 :=
       ((W.comap σ).subschemeι.isClosedEmbedding.isInducing.specializes_iff).mp hx'x
-    have hcomp : closure ({ξ.val} : Set (W.comap σ).subscheme) ∈
-        irreducibleComponents (W.comap σ).subscheme := ξ.property
-    have hsub : closure ({ξ.val} : Set (W.comap σ).subscheme) ⊆ closure {w'} :=
+    have hcomp : closure ({ξ.1} : Set (W.comap σ).subscheme) ∈
+        irreducibleComponents (W.comap σ).subscheme := ξ.2
+    have hsub : closure ({ξ.1} : Set (W.comap σ).subscheme) ⊆ closure {w'} :=
       closure_minimal (Set.singleton_subset_iff.mpr hw'.mem_closure) isClosed_closure
     have heq := hcomp.2 isIrreducible_singleton.closure hsub
-    have hξw : ξ.val ⤳ w' := specializes_iff_mem_closure.mpr (heq (subset_closure rfl))
+    have hξw : ξ.1 ⤳ w' := specializes_iff_mem_closure.mpr (heq (subset_closure rfl))
     exact congrArg _ (hw'.antisymm hξw).eq
   set y := σ.base x with hy
   have hyW : y ∈ (W.support : Set (projectiveLineProduct f)) := (mem_support_comap_iff σ W x).mp hxW
@@ -1002,11 +1002,11 @@ omit [IsAlgClosed k] in
 include hσ hD hηδ hWs in
 /-- Off the dimension `s` of its components, the cycle of the fibre `W_σ` vanishes. -/
 theorem cycleAssociatedToClosedSubscheme_comap_eq_zero {r : ℤ} (hrs : r ≠ s) :
-    (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f (W.comap σ).subschemeι r).val =
+    (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f (W.comap σ).subschemeι r).1 =
       0 := by
   apply Function.locallyFinsuppWithin.ext
   intro x
-  change closedSubschemeCycleCoeff (fieldChowSituation k) f _ r x = 0
+  show closedSubschemeCycleCoeff (fieldChowSituation k) f _ r x = 0
   unfold closedSubschemeCycleCoeff
   rw [dite_eq_right]
   rintro ⟨ξ, hξ, hδ⟩
@@ -1141,7 +1141,7 @@ theorem finite_setOf_generic_mem_support (J : (projectiveLineProduct f).IdealShe
   refine (hgen.image J.subschemeι.base).subset fun z hz => ?_
   obtain ⟨w, hw⟩ := exists_genericPoints_subschemeι_eq_of_mem_componentGenericPointsThrough
     (fieldChowSituation k) f J (ξ := z) ⟨hz.1, specializes_refl z, hz.2⟩
-  exact ⟨w.val, w.property, hw⟩
+  exact ⟨w.1, w.2, hw⟩
 
 /-! ### Tag 0B60 -/
 
@@ -1181,13 +1181,13 @@ theorem rationallyEquivalent_intersectionProduct_fibreCycle [DecidableEq X] (hX 
       ⟨torFormulaCycleIntersectionProduct (fieldChowSituation k) f hX ((r : ℤ) + s - dX)
           (Function.locallyFinsuppWithin.single v 1)
           (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f
-            (W.comap (closedPointSection k rfl a ha f)).subschemeι s).val,
+            (W.comap (closedPointSection k rfl a ha f)).subschemeι s).1,
         torFormulaCycleIntersectionProduct_mem_cyclesOfDimension
           (fieldChowSituation k) f hX _ _ _⟩
       ⟨torFormulaCycleIntersectionProduct (fieldChowSituation k) f hX ((r : ℤ) + s - dX)
           (Function.locallyFinsuppWithin.single v 1)
           (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f
-            (W.comap (closedPointSection k rfl b hb f)).subschemeι s).val,
+            (W.comap (closedPointSection k rfl b hb f)).subschemeι s).1,
         torFormulaCycleIntersectionProduct_mem_cyclesOfDimension
           (fieldChowSituation k) f hX _ _ _⟩ := by
   let : IsLocallyNoetherian X := isLocallyNoetherian_of_isRegular hX
@@ -1282,11 +1282,11 @@ theorem rationallyEquivalent_intersectionProduct_fibreCycle [DecidableEq X] (hX 
   rw [RationallyEquivalent]
   have hdiff : (⟨torFormulaCycleIntersectionProduct (fieldChowSituation k) f hX n
           (Function.locallyFinsuppWithin.single v 1)
-          (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f (W.comap σa).subschemeι s).val,
+          (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f (W.comap σa).subschemeι s).1,
         torFormulaCycleIntersectionProduct_mem_cyclesOfDimension
           (fieldChowSituation k) f hX _ _ _⟩ - ⟨torFormulaCycleIntersectionProduct
           (fieldChowSituation k) f hX n (Function.locallyFinsuppWithin.single v 1)
-          (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f (W.comap σb).subschemeι s).val,
+          (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f (W.comap σb).subschemeι s).1,
         torFormulaCycleIntersectionProduct_mem_cyclesOfDimension
           (fieldChowSituation k) f hX _ _ _⟩ : CycleGroup (fieldChowSituation k) f n) =
       ∑ z ∈ Zf, componentWeight k f v W d z •
@@ -1296,14 +1296,13 @@ theorem rationallyEquivalent_intersectionProduct_fibreCycle [DecidableEq X] (hX 
             ((integralComponentAt z).comap σb).subschemeι n) := by
     apply Subtype.ext
     rw [AddSubgroup.coe_sub, AddSubgroup.val_finsetSum]
-    change torFormulaCycleIntersectionProduct (fieldChowSituation k) f hX n
+    show torFormulaCycleIntersectionProduct (fieldChowSituation k) f hX n
           (Function.locallyFinsuppWithin.single v 1)
-          (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f
-              (W.comap σa).subschemeι s).val -
+          (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f (W.comap σa).subschemeι s).1 -
         torFormulaCycleIntersectionProduct (fieldChowSituation k) f hX n
           (Function.locallyFinsuppWithin.single v 1)
           (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f
-            (W.comap σb).subschemeι s).val = _
+            (W.comap σb).subschemeι s).1 = _
     rw [hKa, hKb, ← Finset.sum_sub_distrib]
     refine Finset.sum_congr rfl fun z _ => ?_
     rw [AddSubgroup.coe_zsmul, AddSubgroup.coe_sub, smul_sub]
@@ -1314,7 +1313,7 @@ theorem rationallyEquivalent_intersectionProduct_fibreCycle [DecidableEq X] (hX 
     rw [Scheme.IdealSheafData.range_subschemeι, coe_support_integralComponentAt]
     exact subset_closure rfl
   exact sub_cycleAssociatedToClosedSubscheme_comap_mem_rationalEquivalences (fieldChowSituation k)
-    f n (isPresentedSection_closedPointSection k f a ha)
+    f k rfl n (isPresentedSection_closedPointSection k f a ha)
     (isPresentedSection_closedPointSection k f b hb) (integralComponentAt z)
     (relativeDimension_familyBase_integralComponentAt_genericPoints (fieldChowSituation k) f z
       (hZδ z hz))
@@ -1349,13 +1348,13 @@ theorem rationallyEquivalent_intersectionProduct_fibreCycle_dimension_r [Decidab
       ⟨torFormulaCycleIntersectionProduct (fieldChowSituation k) f hX ((r : ℤ) + r - dX)
           (Function.locallyFinsuppWithin.single v 1)
           (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f
-            (W.comap (closedPointSection k rfl a ha f)).subschemeι r).val,
+            (W.comap (closedPointSection k rfl a ha f)).subschemeι r).1,
         torFormulaCycleIntersectionProduct_mem_cyclesOfDimension
           (fieldChowSituation k) f hX _ _ _⟩
       ⟨torFormulaCycleIntersectionProduct (fieldChowSituation k) f hX ((r : ℤ) + r - dX)
           (Function.locallyFinsuppWithin.single v 1)
           (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f
-            (W.comap (closedPointSection k rfl b hb f)).subschemeι r).val,
+            (W.comap (closedPointSection k rfl b hb f)).subschemeι r).1,
         torFormulaCycleIntersectionProduct_mem_cyclesOfDimension
           (fieldChowSituation k) f hX _ _ _⟩ := by
   let : IsLocallyNoetherian X := isLocallyNoetherian_of_isRegular hX
@@ -1373,7 +1372,7 @@ theorem rationallyEquivalent_intersectionProduct_fibreCycle_dimension_r [Decidab
     relativeDimension_le_of_mem_support_comap_closedPointSection k f W s hηδ c hc (hWσ c hc)
   have hzero : ∀ (c : relativeProjectiveLine (Spec (.of k))) (hc : IsClosed {c}),
       (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f
-        (W.comap (closedPointSection k rfl c hc f)).subschemeι r).val = 0 := by
+        (W.comap (closedPointSection k rfl c hc f)).subschemeι r).1 = 0 := by
     intro c hc
     have := isClosedImmersion_closedPointSection k f c hc
     exact cycleAssociatedToClosedSubscheme_comap_eq_zero k f _
@@ -1383,24 +1382,24 @@ theorem rationallyEquivalent_intersectionProduct_fibreCycle_dimension_r [Decidab
   have heq : (⟨torFormulaCycleIntersectionProduct (fieldChowSituation k) f hX ((r : ℤ) + r - dX)
           (Function.locallyFinsuppWithin.single v 1)
           (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f
-            (W.comap (closedPointSection k rfl a ha f)).subschemeι r).val,
+            (W.comap (closedPointSection k rfl a ha f)).subschemeι r).1,
         torFormulaCycleIntersectionProduct_mem_cyclesOfDimension
           (fieldChowSituation k) f hX _ _ _⟩ : CycleGroup (fieldChowSituation k) f _) =
       ⟨torFormulaCycleIntersectionProduct (fieldChowSituation k) f hX ((r : ℤ) + r - dX)
           (Function.locallyFinsuppWithin.single v 1)
           (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f
-            (W.comap (closedPointSection k rfl b hb f)).subschemeι r).val,
+            (W.comap (closedPointSection k rfl b hb f)).subschemeι r).1,
         torFormulaCycleIntersectionProduct_mem_cyclesOfDimension
           (fieldChowSituation k) f hX _ _ _⟩ := by
     apply Subtype.ext
-    change torFormulaCycleIntersectionProduct (fieldChowSituation k) f hX ((r : ℤ) + r - dX)
+    show torFormulaCycleIntersectionProduct (fieldChowSituation k) f hX ((r : ℤ) + r - dX)
           (Function.locallyFinsuppWithin.single v 1)
           (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f
-            (W.comap (closedPointSection k rfl a ha f)).subschemeι r).val =
+            (W.comap (closedPointSection k rfl a ha f)).subschemeι r).1 =
         torFormulaCycleIntersectionProduct (fieldChowSituation k) f hX ((r : ℤ) + r - dX)
           (Function.locallyFinsuppWithin.single v 1)
           (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f
-            (W.comap (closedPointSection k rfl b hb f)).subschemeι r).val
+            (W.comap (closedPointSection k rfl b hb f)).subschemeι r).1
     rw [hzero a ha, hzero b hb]
   rw [RationallyEquivalent, heq, sub_self]
   exact AddSubgroup.zero_mem _

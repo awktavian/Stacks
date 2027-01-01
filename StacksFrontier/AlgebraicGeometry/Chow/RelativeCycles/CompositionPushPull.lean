@@ -81,7 +81,7 @@ read at a point of the target. -/
 theorem properPushforward_apply_of_isIso_inv (C : ChowSituation.{u}) {A B : Scheme.{u}}
     (sA : A ⟶ C.S) [LocallyOfFiniteType sA] (sB : B ⟶ C.S) [LocallyOfFiniteType sB] (i : A ≅ B)
     (hi : i.hom ≫ sB = sA) (k : ℤ) (c : CycleGroup C sA k) (b : B) :
-    (properPushforward C sA sB i.hom hi k c).val b = c.val (i.inv b) := by
+    (properPushforward C sA sB i.hom hi k c).1 b = c.1 (i.inv b) := by
   have h := properPushforward_apply_of_isIso C sA sB i.hom hi k c (i.inv b)
   rwa [Scheme.inv_hom_apply] at h
 
@@ -93,9 +93,9 @@ theorem properPushforward_val_comp (C : ChowSituation.{u}) {A B D : Scheme.{u}}
     AlgebraicCycle.map b (relativeDimension C.dimensionFunction sB)
         (relativeDimension C.dimensionFunction sD)
         (AlgebraicCycle.map a (relativeDimension C.dimensionFunction sA)
-          (relativeDimension C.dimensionFunction sB) c.val) =
+          (relativeDimension C.dimensionFunction sB) c.1) =
       AlgebraicCycle.map (a ≫ b) (relativeDimension C.dimensionFunction sA)
-        (relativeDimension C.dimensionFunction sD) c.val :=
+        (relativeDimension C.dimensionFunction sD) c.1 :=
   congrArg Subtype.val (congrFun (properPushforward_comp C sA sB sD a b ha hb k) c)
 
 /-- **Proper pushforward across a relabelling of a square by isomorphisms.** Given two proper
@@ -111,22 +111,22 @@ theorem properPushforward_congr_iso (C : ChowSituation.{u}) {A B A' B' : Scheme.
     (a : A ⟶ B) [IsProper a] (a' : A' ⟶ B') [IsProper a'] (ha : a ≫ sB = sA)
     (ha' : a' ≫ sB' = sA') (i : A ≅ A') (j : B ≅ B') (hi : i.hom ≫ sA' = sA)
     (hj : j.hom ≫ sB' = sB) (hij : a ≫ j.hom = i.hom ≫ a') (k k' : ℤ)
-    (c : CycleGroup C sA k) (c' : CycleGroup C sA' k') (hc : ∀ x, c.val x = c'.val (i.hom x))
+    (c : CycleGroup C sA k) (c' : CycleGroup C sA' k') (hc : ∀ x, c.1 x = c'.1 (i.hom x))
     (y : B) :
-    (properPushforward C sA sB a ha k c).val y =
-      (properPushforward C sA' sB' a' ha' k' c').val (j.hom y) := by
-  have hci : (properPushforward C sA sA' i.hom hi k c).val = c'.val := by
+    (properPushforward C sA sB a ha k c).1 y =
+      (properPushforward C sA' sB' a' ha' k' c').1 (j.hom y) := by
+  have hci : (properPushforward C sA sA' i.hom hi k c).1 = c'.1 := by
     ext x
     rw [properPushforward_apply_of_isIso_inv, hc]
     simp [← Scheme.Hom.comp_apply]
   have hmap : (properPushforward C sB sB' j.hom hj k
-        (properPushforward C sA sB a ha k c)).val =
-      (properPushforward C sA' sB' a' ha' k' c').val := by
-    change AlgebraicCycle.map j.hom _ _ (AlgebraicCycle.map a _ _ c.val) = _
+        (properPushforward C sA sB a ha k c)).1 =
+      (properPushforward C sA' sB' a' ha' k' c').1 := by
+    show AlgebraicCycle.map j.hom _ _ (AlgebraicCycle.map a _ _ c.1) = _
     rw [properPushforward_val_comp C sA sB sB' a j.hom ha hj k c]
     simp only [hij]
     rw [← properPushforward_val_comp C sA sA' sB' i.hom a' hi ha' k c]
-    change AlgebraicCycle.map a' _ _ (properPushforward C sA sA' i.hom hi k c).val = _
+    show AlgebraicCycle.map a' _ _ (properPushforward C sA sA' i.hom hi k c).1 = _
     rw [hci]
     rfl
   have heval := congrArg (fun z : AlgebraicCycle B' ℤ => z (j.hom y)) hmap
@@ -140,7 +140,7 @@ fibres. -/
 theorem capCoeff_congr_fiberRestrict {X Y U : Scheme.{u}} (f : X ⟶ Y) [LocallyOfFiniteType f]
     (fU : U ⟶ Y) [LocallyOfFiniteType fU] (i : U ⟶ X) (hi : i ≫ f = fU) {r : ℕ}
     (α : FamilyOfCycles f r) (α' : FamilyOfCycles fU r)
-    (hα : ∀ (y : Y) (ξ : fU.fiber y), (α' y).val ξ = (α y).val (fiberRestrict f fU i hi y ξ))
+    (hα : ∀ (y : Y) (ξ : fU.fiber y), (α' y).1 ξ = (α y).1 (fiberRestrict f fU i hi y ξ))
     (β : AlgebraicCycle Y ℤ) (x : U) :
     capCoeff fU α' β x = capCoeff f α β (i x) := by
   have hbase : f (i x) = fU x := by
@@ -197,7 +197,7 @@ theorem compFamily_apply_cap {X Y S : Scheme.{u}} (f : X ⟶ Y) [LocallyOfFinite
       inferInstanceAs (LocallyOfFiniteType (pullback.snd g (S.fromSpecResidueField s)))
     (compFamily f g r e α β s : AlgebraicCycle ((f ≫ g).fiber s) ℤ) x =
       (cap (fieldChowSituation (S.residueField s)) (g.fiberToSpecResidueField s)
-          (pullback.snd f (g.fiberι s)) (baseChangeFamily f (g.fiberι s) r α) (β s)).val
+          (pullback.snd f (g.fiberι s)) (baseChangeFamily f (g.fiberι s) r α) (β s)).1
         ((compFiberIso f g s).inv x) := by
   let : LocallyOfFiniteType (g.fiberToSpecResidueField s) :=
     inferInstanceAs (LocallyOfFiniteType (pullback.snd g (S.fromSpecResidueField s)))
@@ -356,7 +356,7 @@ theorem properPushforwardFamily_compFamily_baseChangeFamily {X Y Y' S : Scheme.{
         (pullback.snd (pullback.snd p (sY.fiberι s)) (inducedFiberMap sY' sY g hg s) ≫
           sY'.fiberToSpecResidueField s) =
       (pullback.snd p g ≫ sY').fiberToSpecResidueField s := by
-    change (compFiberIso (pullback.snd p g) sY' s).inv ≫ (fibreSquareIso sY sY' p g hg s).hom ≫
+    show (compFiberIso (pullback.snd p g) sY' s).inv ≫ (fibreSquareIso sY sY' p g hg s).hom ≫
       pullback.snd (pullback.snd p (sY.fiberι s)) (inducedFiberMap sY' sY g hg s) ≫
         sY'.fiberToSpecResidueField s = _
     rw [← Category.assoc (fibreSquareIso sY sY' p g hg s).hom, fibreSquareIso_hom_snd]
@@ -373,11 +373,11 @@ theorem properPushforwardFamily_compFamily_baseChangeFamily {X Y Y' S : Scheme.{
       Iso.trans_hom, Iso.symm_hom] using congrArg (fun q ↦
         (compFiberIso (pullback.snd p g) sY' s).inv ≫ q ≫ (compFiberIso p sY s).inv) hmap
   have hsource : ∀ z : (pullback.snd p g ≫ sY').fiber s,
-      (compFamily (pullback.snd p g) sY' r e (baseChangeFamily p g r α) β' s).val z =
+      (compFamily (pullback.snd p g) sY' r e (baseChangeFamily p g r α) β' s).1 z =
         (cap (fieldChowSituation (S.residueField s)) (sY'.fiberToSpecResidueField s)
           (pullback.snd (pullback.snd p (sY.fiberι s)) (inducedFiberMap sY' sY g hg s))
           (baseChangeFamily (pullback.snd p (sY.fiberι s)) (inducedFiberMap sY' sY g hg s) r
-            (baseChangeFamily p (sY.fiberι s) r α)) (β' s)).val
+            (baseChangeFamily p (sY.fiberι s) r α)) (β' s)).1
           (((compFiberIso (pullback.snd p g) sY' s).symm ≪≫
             fibreSquareIso sY sY' p g hg s).hom z) := by
     intro z
@@ -385,20 +385,20 @@ theorem properPushforwardFamily_compFamily_baseChangeFamily {X Y Y' S : Scheme.{
       cap_apply, cap_apply,
       capCoeff_baseChangeFamily_comp p g (sY'.fiberι s) r α
         (baseChangeFamily_baseChangeFamily_of_residueIso p g (sY'.fiberι s)
-          (fun w ↦ isIso_residueFieldMap_of_isPreimmersion (sY'.fiberι s) w) r α) (β' s).val
+          (fun w ↦ isIso_residueFieldMap_of_isPreimmersion (sY'.fiberι s) w) r α) (β' s).1
         ((compFiberIso (pullback.snd p g) sY' s).inv z),
       capCoeff_baseChangeFamily_comp p (sY.fiberι s) (inducedFiberMap sY' sY g hg s) r α
         (baseChangeFamily_baseChangeFamily p (sY.fiberι s) (inducedFiberMap sY' sY g hg s)
-          (fun w ↦ isIso_residueFieldMap_of_isPreimmersion (sY.fiberι s) w) r α) (β' s).val
+          (fun w ↦ isIso_residueFieldMap_of_isPreimmersion (sY.fiberι s) w) r α) (β' s).1
         (((compFiberIso (pullback.snd p g) sY' s).symm ≪≫ fibreSquareIso sY sY' p g hg s).hom z),
       capCoeff_baseChangeFamily_congr p (sY'.fiberι s ≫ g)
         (inducedFiberMap sY' sY g hg s ≫ sY.fiberι s)
-        (inducedFiberMap_fiberι sY' sY g hg s).symm r α (β' s).val
+        (inducedFiberMap_fiberι sY' sY g hg s).symm r α (β' s).1
         ((pullbackLeftPullbackSndIso p g (sY'.fiberι s)).hom
           ((compFiberIso (pullback.snd p g) sY' s).inv z))]
     refine congrArg (capCoeff
       (pullback.snd p (inducedFiberMap sY' sY g hg s ≫ sY.fiberι s))
-      (baseChangeFamily p (inducedFiberMap sY' sY g hg s ≫ sY.fiberι s) r α) (β' s).val) ?_
+      (baseChangeFamily p (inducedFiberMap sY' sY g hg s ≫ sY.fiberι s) r α) (β' s).1) ?_
     have h := congrArg (fun m : pullback (pullback.snd p g) (sY'.fiberι s) ⟶
         pullback p (inducedFiberMap sY' sY g hg s ≫ sY.fiberι s) ↦
       m ((compFiberIso (pullback.snd p g) sY' s).inv z))

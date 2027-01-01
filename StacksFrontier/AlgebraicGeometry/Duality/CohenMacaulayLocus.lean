@@ -74,8 +74,8 @@ Cohen–Macaulay module in the sense of [Stacks, Tag 0343], i.e. that `ω_{X,x}`
 `Stacks.Duality.exists_coherent_iso_single_of_connected`, whose conclusion is coherence of `ω_X`
 and the isomorphism `ω_X^• ≅ ω_X[-n]`. It is **no longer missing from the development**: it is
 `Stacks.Duality.sheafIsCohenMacaulay_homology_of_concentrated` of
-`StacksFrontier/AlgebraicGeometry/Duality/CohenMacaulayDualizingModule.lean`, and the final
-assertion with that clause included is
+`StacksFrontier/AlgebraicGeometry/Duality/CohenMacaulayDualizingModule.lean`, and the final assertion
+with that clause included is
 `Stacks.Duality.exists_coherent_cohenMacaulay_iso_single_of_connected` there. The note below
 describing the identification it needs as the real content of the clause and as not done is
 corrected at its last bullet.
@@ -394,16 +394,14 @@ public theorem isOpen_setOf_isCohenMacaulayLocalRing {X : Scheme.{u}} [IsLocally
     with hWdef
   have hWopen : IsOpen W := isOpen_isCohenMacaulayLocalRing_localization ω hω
   -- Cohen–Macaulayness of the stalk at a point of `V` is a statement about the prime it defines.
-  have hstalk : ∀ y : V, IsCohenMacaulayLocalRing (X.presheaf.stalk y.val) ↔
-      hV.primeIdealOf y ∈ W := fun y =>
-    isCohenMacaulayLocalRing_stalk_iff_localization hV y.property
+  have hstalk : ∀ y : V, IsCohenMacaulayLocalRing (X.presheaf.stalk y.1) ↔
+      hV.primeIdealOf y ∈ W := fun y => isCohenMacaulayLocalRing_stalk_iff_localization hV y.2
   -- Transport `W` back to an open subset of `V`, then to an open subset of `X`.
-  have hpre : IsOpen (hV.isoSpec.hom.base ⁻¹'
-      W) := hWopen.preimage hV.isoSpec.hom.base.hom.continuous_toFun
+  have hpre : IsOpen (hV.isoSpec.hom.base ⁻¹' W) := hWopen.preimage hV.isoSpec.hom.base.hom.2
   refine ⟨Subtype.val '' (hV.isoSpec.hom.base ⁻¹' W), ?_, ?_, ?_⟩
   · rintro z ⟨y, hy, rfl⟩
     exact (hstalk y).mpr hy
-  · exact V.is_open'.isOpenMap_subtype_val _ hpre
+  · exact V.2.isOpenMap_subtype_val _ hpre
   · exact ⟨⟨x, hxV⟩, (hstalk ⟨x, hxV⟩).mp hx, rfl⟩
 
 /-- The Cohen–Macaulay locus of a locally Noetherian scheme carrying a dualizing complex, as an
@@ -431,7 +429,7 @@ public theorem isCohenMacaulay_cohenMacaulayLocus {X : Scheme.{u}} [IsLocallyNoe
     AlgebraicGeometry.IsCohenMacaulay (cohenMacaulayLocus K hK).toScheme := by
   exact isCohenMacaulay_of_forall_isCohenMacaulayLocalRing_stalk fun x =>
     (_root_.isCohenMacaulayLocalRing_iff_of_ringEquiv
-      ((cohenMacaulayLocus K hK).stalkIso x).commRingCatIsoToRingEquiv).mpr x.property
+      ((cohenMacaulayLocus K hK).stalkIso x).commRingCatIsoToRingEquiv).mpr x.2
 
 section StalkwiseCriterion
 
@@ -685,12 +683,11 @@ private lemma exists_nhds_unique_nonzero_homology {X : Scheme.{u}} [IsLocallyNoe
     ((isCohenMacaulayLocalRing_stalk_iff_localization hU hxU).mp hx)
   obtain ⟨W, hWopen, hpW, hWall⟩ :=
     exists_isOpen_subsingleton_localized ω hω (hU.primeIdealOf ⟨x, hxU⟩) n hn
-  have hpre : IsOpen (hU.isoSpec.hom.base ⁻¹'
-      W) := hWopen.preimage hU.isoSpec.hom.base.hom.continuous_toFun
-  refine ⟨⟨Subtype.val '' (hU.isoSpec.hom.base ⁻¹' W), U.is_open'.isOpenMap_subtype_val _ hpre⟩,
+  have hpre : IsOpen (hU.isoSpec.hom.base ⁻¹' W) := hWopen.preimage hU.isoSpec.hom.base.hom.2
+  refine ⟨⟨Subtype.val '' (hU.isoSpec.hom.base ⁻¹' W), U.2.isOpenMap_subtype_val _ hpre⟩,
     ⟨⟨x, hxU⟩, hpW, rfl⟩, n, fun i hi y hy => ?_⟩
   obtain ⟨z, hz, rfl⟩ := hy
-  exact (htr i z.val z.property).mpr (hWall _ hz i hi)
+  exact (htr i z.1 z.2).mpr (hWall _ hz i hi)
 
 /-- **Stacks Project, Tag 0AWT, clause (1).** A locally Noetherian scheme carrying a dualizing
 complex `K` is Cohen–Macaulay exactly when `K` locally has a single nonzero cohomology sheaf:
@@ -795,7 +792,7 @@ public theorem exists_coherent_iso_single_of_connected {X : Scheme.{u}}
     obtain ⟨V, hyV, m', hm'⟩ := exists_nhds_unique_nonzero_homology K hK y (hCMx y)
     have hmm : m' = m := unique_concentration_degree hK y (fun i hi => hm' i hi y hyV) hy
     subst hmm
-    exact ⟨V, fun z hz i hi => hm' i hi z hz, V.is_open', hyV⟩
+    exact ⟨V, fun z hz i hi => hm' i hi z hz, V.2, hyV⟩
   obtain ⟨x₀⟩ : Nonempty X := inferInstance
   obtain ⟨n, hn⟩ := hcover x₀
   have hclopen : IsClopen (D n) := by

@@ -132,6 +132,7 @@ theorem hilbertSamuelMultiplicity_eq_factorial_mul_coeff (I : Ideal R) (M : Type
   classical
   have hex : ∃ Q : ℚ[X], ComputesHilbertSamuelPoly I M Q := ⟨P, hP⟩
   rw [Ideal.hilbertSamuelMultiplicity, dite_eq_left hex]
-  rw [ComputesHilbertSamuelPoly.unique hex.choose_spec hP]
+  congr 2
+  exact ComputesHilbertSamuelPoly.unique hex.choose_spec hP
 
 end Ideal

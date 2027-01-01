@@ -58,8 +58,6 @@ morphism is exact and preserves injectives ([Stacks, Tag 03F3]) and `Γ(W, j_{Y,
 * [Stacks Project, Tag 03F3](https://stacks.math.columbia.edu/tag/03F3)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -107,7 +105,7 @@ theorem whiskerRight_biprodLift_comp_biprodDiff :
     Functor.whiskerRight (Functor.pointwiseBiprod.lift ΦU ΦV ηU ηV) Γ ≫
       Functor.whiskerRight (Functor.pointwiseBiprod.desc ΦU ΦV cU (-cV)) Γ = 0 := by
   ext X
-  change Γ.map (biprod.lift (ηU.app X) (ηV.app X)) ≫ Γ.map (biprod.desc (cU.app X) (-cV.app X))
+  show Γ.map (biprod.lift (ηU.app X) (ηV.app X)) ≫ Γ.map (biprod.desc (cU.app X) (-cV.app X))
     = 0
   rw [← Γ.map_comp, hzero X, Γ.map_zero]
 
@@ -240,7 +238,7 @@ theorem epi_rightDerived_whiskerRight_of_natural_shortExact (X : A) (n : ℕ)
   obtain ⟨y, hy⟩ := hV ((NatTrans.rightDerived (Functor.whiskerRight cU Γ) n).app X x)
   obtain ⟨w, hw⟩ := hex ((NatTrans.rightDerived (Functor.whiskerRight inU Γ) n).app X x -
       (NatTrans.rightDerived (Functor.whiskerRight inV Γ) n).app X y) (by
-    change (NatTrans.rightDerived (Functor.whiskerRight
+    show (NatTrans.rightDerived (Functor.whiskerRight
       (Functor.pointwiseBiprod.desc ΦU ΦV cU (-cV)) Γ) n).app X _ = 0
     rw [map_sub, R, R, h4, h5, hy, sub_self])
   refine ⟨w, ?_⟩
@@ -262,6 +260,10 @@ namespace AlgebraicGeometry.Space
 
 open CategoryTheory.PushforwardMayerVietoris
 
+-- Instance search otherwise tries the abelian structure of module sheaves at a module universe
+-- `max (u + 1) ?w` first and gets stuck on the universe constraint.
+attribute [local instance 5000] SheafOfModules.instAbelian
+
 attribute [local instance] etaleModulePullback_additive
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
   HasDerivedCategory.standard
@@ -281,8 +283,7 @@ variable {Y W : AlgebraicSpaces B S hS} (j : Y ⟶ W) (hj : IsEtale B S hS j.hom
 /-- **Cohomology of a restriction, read on the ambient space.**  For an étale morphism
 `j : Y ⟶ W` the right derived functors of `F ↦ Γ(W, j_*(F|_Y))` are the cohomology of the
 restriction: `Rⁿ(Γ(W, j_*(-)|_Y))(F) ≅ Hⁿ(Y, F|_Y)`. -/
-def rightDerivedGlobalSectionsAbRestrictPushIso (F : Modules.{u, u} B S hS W.obj
-    W.property) (n : ℕ) :
+def rightDerivedGlobalSectionsAbRestrictPushIso (F : Modules.{u, u} B S hS W.1 W.2) (n : ℕ) :
     (((etaleModulePullback.{u, u} B S hS j hj ⋙ modulePushforward B S hS j) ⋙
         globalSectionsAb B S hS W).rightDerived n).obj F ≅
       ((globalSectionsAb B S hS Y).rightDerived n).obj
@@ -302,16 +303,15 @@ end Restriction
 section Square
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
+  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
 
 /-- **Mayer–Vietoris vanishing for an elementary distinguished square.**  Let
 `(U ⊆ W, j_V : V ⟶ W)` be an elementary distinguished square with intersection
 `P = U ×_W V` and let `F` be an `𝒪_W`-module.  Then `Hⁿ⁺¹(W, F) = 0` as soon as the right
 derived functors of `Γ(W, j_{Y,*}(-)|_Y)` vanish at `F` in degree `n + 1` for `Y = U, V` and in
 degree `n` for `Y = P`. -/
-theorem isZero_rightDerived_globalSectionsAb_succ_of_eds (F : Modules.{u, u} B S hS W.obj
-    W.property)
+theorem isZero_rightDerived_globalSectionsAb_succ_of_eds (F : Modules.{u, u} B S hS W.1 W.2)
     (n : ℕ)
     (hU : IsZero (((edsRestrictPushOpen B S hS hsq ⋙ globalSectionsAb B S hS W).rightDerived
         (n + 1)).obj F))

@@ -42,12 +42,6 @@ through the structure morphism `X ⟶ Spec k`:
 * [Stacks Project, Tag 06JV](https://stacks.math.columbia.edu/tag/06JV)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.derivationAddCommGroupModules
-attribute [local instance] AlgebraicGeometry.Space.derivationGlobalSectionModule
-attribute [local instance] AlgebraicGeometry.Space.modulesGlobalSectionLinear
-attribute [local instance] AlgebraicGeometry.Space.structureRingSheaf_isMulCommutative
-attribute [local instance] Deformation.Examples.spaceOfStructureRingSheaf_isMulCommutative
-
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite
@@ -73,7 +67,7 @@ variable {Aε : ArtinianLocalAlgCat.{u, u, u} Λ k}
   {xε : (spaceDeformationProjection B hΛ hSpec X hX toK).Fiber Aε}
   {g : residueFieldObject.{u, u, u} Λ k ⟶ Aε} {e : Aε ⟶ residueFieldObject.{u, u, u} Λ k}
   (hpair : IsCanonicalDualNumberPair g e)
-  (i : x₀.val ⟶ xε.val)
+  (i : x₀.1 ⟶ xε.1)
 
 /-- The first identification of the first display, unfolded. -/
 theorem spaceInfinitesimalAutomorphismGroupMulEquivDerivations_apply
@@ -84,7 +78,7 @@ theorem spaceInfinitesimalAutomorphismGroupMulEquivDerivations_apply
       Multiplicative.ofAdd (differentialsHomAddEquiv B (Spec (.of Λ)) hΛ
         (spaceStructureMap B hΛ hSpec X hX toK) (spaceStructureModule B hΛ (spaceOf B hΛ X hX))
         (spaceLiftHomAddEquiv B hΛ hSpec X hX toK hpair i
-          (spaceAutToHom B hΛ hSpec X hX toK hpair i a.val))) := by
+          (spaceAutToHom B hΛ hSpec X hX toK hpair i a.1))) := by
   rw [spaceInfinitesimalAutomorphismGroupMulEquivDerivations, MulEquiv.trans_apply,
     spaceInfinitesimalAutomorphismGroupMulEquivDifferentialsHom, MulEquiv.trans_apply,
     MulEquiv.trans_apply]
@@ -132,7 +126,7 @@ theorem spaceInfinitesimalAutomorphismGroupMulEquivDerivations_pushforward
       (∀ t : Aε, (φ t).1 = Aε.residueEquiv (IsLocalRing.residue Aε t)) ∧
       (∀ t : k, φ (s.hom (φ.symm (TrivSqZeroExt.inl t))) = TrivSqZeroExt.inl t) ∧
       φ (s.hom (φ.symm DualNumber.eps)) = c • DualNumber.eps)
-    (j : xε.val ⟶ xε.val) (hj : (spaceDeformationProjection B hΛ hSpec X hX toK).IsHomLift s j)
+    (j : xε.1 ⟶ xε.1) (hj : (spaceDeformationProjection B hΛ hSpec X hX toK).IsHomLift s j)
     (hj0 : i ≫ j = i) (a : infinitesimalAutomorphismGroup hp g e hpair i hi) :
     letI : Module k (SpaceDerivations B hΛ (spaceStructureMap B hΛ hSpec X hX toK)) :=
       derivationModuleOfRingHom B (Spec (.of Λ)) hΛ (X := spaceOf B hΛ X hX)
@@ -149,24 +143,24 @@ theorem spaceInfinitesimalAutomorphismGroupMulEquivDerivations_pushforward
   obtain ⟨c₁, hres₁, hmul₁⟩ := exists_mul_of_dualNumberScaling c s hs
   obtain ⟨c'', hres', hmul'⟩ := exists_mul_of_eq
     (IsHomLift.domain_eq (spaceDeformationProjection B hΛ hSpec X hX toK) s j) s c hres₁ hmul₁
-  let c' : xε.val.left.base := c''
+  let c' : xε.1.left.base := c''
   have hker := ker_eq_maximalIdeal_of_hom_residueFieldBase
-    (spacePointResidue B hΛ hSpec X hX toK xε.val)
-  have hσ : ∀ x ∈ RingHom.ker xε.val.hom.base.hom.toRingHom, j.left.base.hom x = c' * x := by
+    (spacePointResidue B hΛ hSpec X hX toK xε.1)
+  have hσ : ∀ x ∈ RingHom.ker xε.1.hom.base.hom.toRingHom, j.left.base.hom x = c' * x := by
     intro x hx
     rw [show j.left.base = _ from
       IsHomLift.fac' (spaceDeformationProjection B hΛ hSpec X hX toK) s j]
     exact hmul' x ((congrArg (x ∈ ·) hker).mp hx)
-  have hc : xε.val.hom.base.hom c' = c :=
-    (residueFieldBase_residueEquiv_residue Λ k (xε.val.hom.base.hom c')).symm.trans
-      (((spacePointResidue B hΛ hSpec X hX toK xε.val).residue_comm c').trans hres')
+  have hc : xε.1.hom.base.hom c' = c :=
+    (residueFieldBase_residueEquiv_residue Λ k (xε.1.hom.base.hom c')).symm.trans
+      (((spacePointResidue B hΛ hSpec X hX toK xε.1).residue_comm c').trans hres')
   refine ⟨⟨pushforwardAutomorphismHom hp.cofibered s j hj a.val, by
     have htop := infinitesimalAutomorphisms_spaceDeformation_eq_top B hΛ hSpec X hX toK
       hp.cofibered g e hpair i hi
     exact (SetLike.ext_iff.mp htop _).mpr (Subgroup.mem_top _)⟩, rfl, ?_⟩
   rw [spaceInfinitesimalAutomorphismGroupMulEquivDerivations_apply,
     spaceInfinitesimalAutomorphismGroupMulEquivDerivations_apply]
-  change differentialsHomAddEquiv B (Spec (.of Λ)) hΛ (spaceStructureMap B hΛ hSpec X hX toK)
+  show differentialsHomAddEquiv B (Spec (.of Λ)) hΛ (spaceStructureMap B hΛ hSpec X hX toK)
       (spaceStructureModule B hΛ (spaceOf B hΛ X hX))
       (spaceLiftHomAddEquiv B hΛ hSpec X hX toK hpair i
         (spaceAutToHom B hΛ hSpec X hX toK hpair i
@@ -176,10 +170,6 @@ theorem spaceInfinitesimalAutomorphismGroupMulEquivDerivations_pushforward
   exact differentialsHomAddEquiv_comp_globalSmul B hΛ hSpec X hX toK _ c
 
 section Linear
-
--- Lean 4.35: the search for `AddCommMonoid (Additive Inf)` through `CommMonoid Inf` times out
--- before reaching the `letI` structure below.
-attribute [-instance] Additive.addCommMonoid Additive.addCommGroup
 
 variable (hp : IsPredeformationCategory (spaceDeformationProjection B hΛ hSpec X hX toK))
   (hi : (spaceDeformationProjection B hΛ hSpec X hX toK).IsHomLift g i)
@@ -248,8 +238,8 @@ def spaceInfinitesimalAutomorphismLinearEquivDerivations :
     derivationModuleOfRingHom B (Spec (.of Λ)) hΛ (X := spaceOf B hΛ X hX)
       (spaceResidueFieldRingHom B hΛ hSpec X hX toK)
       (spaceStructureMap B hΛ hSpec X hX toK) (spaceStructureModule B hΛ (spaceOf B hΛ X hX))
-  (spaceInfinitesimalAutomorphismAddEquivDerivations B hΛ hSpec X hX toK hpair i hp
-    hi).toLinearEquiv fun _ _ => AddEquiv.apply_symm_apply _ _
+  { spaceInfinitesimalAutomorphismAddEquivDerivations B hΛ hSpec X hX toK hpair i hp hi with
+    map_smul' := fun _ _ => AddEquiv.apply_symm_apply _ _ }
 
 /-- The `k`-linear identification is the first identification of the first display. -/
 theorem spaceInfinitesimalAutomorphismLinearEquivDerivations_apply
@@ -278,7 +268,7 @@ theorem spaceInfinitesimalAutomorphismModule_smul_eq (c : k) (s : Aε ⟶ Aε)
       (∀ t : Aε, (φ t).1 = Aε.residueEquiv (IsLocalRing.residue Aε t)) ∧
       (∀ t : k, φ (s.hom (φ.symm (TrivSqZeroExt.inl t))) = TrivSqZeroExt.inl t) ∧
       φ (s.hom (φ.symm DualNumber.eps)) = c • DualNumber.eps)
-    (j : xε.val ⟶ xε.val) (hj : (spaceDeformationProjection B hΛ hSpec X hX toK).IsHomLift s j)
+    (j : xε.1 ⟶ xε.1) (hj : (spaceDeformationProjection B hΛ hSpec X hX toK).IsHomLift s j)
     (hj0 : i ≫ j = i) (a : infinitesimalAutomorphismGroup hp g e hpair i hi) :
     letI := spaceInfinitesimalAutomorphismAddCommGroup B hΛ hSpec X hX toK hpair i hp hi
     letI := spaceInfinitesimalAutomorphismModule B hΛ hSpec X hX toK hpair i hp hi
@@ -330,8 +320,7 @@ theorem spaceInfinitesimalAutomorphismGroup_linearEquivDerivations :
             (∀ t : Aε, (φ t).1 = Aε.residueEquiv (IsLocalRing.residue Aε t)) ∧
             (∀ t : k, φ (s.hom (φ.symm (TrivSqZeroExt.inl t))) = TrivSqZeroExt.inl t) ∧
             φ (s.hom (φ.symm DualNumber.eps)) = c • DualNumber.eps) →
-          ∀ (j : xε.val ⟶ xε.val)
-              (hj : (spaceDeformationProjection B hΛ hSpec X hX toK).IsHomLift s j),
+          ∀ (j : xε.1 ⟶ xε.1) (hj : (spaceDeformationProjection B hΛ hSpec X hX toK).IsHomLift s j),
             i ≫ j = i → ∀ a : infinitesimalAutomorphismGroup hp g e hpair i hi,
               ∃ b : infinitesimalAutomorphismGroup hp g e hpair i hi,
                 b.val = pushforwardAutomorphismHom hp.cofibered s j hj a.val ∧

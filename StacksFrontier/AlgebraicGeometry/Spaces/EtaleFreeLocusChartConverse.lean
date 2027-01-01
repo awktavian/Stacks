@@ -78,7 +78,7 @@ scheme, read as a chart of `X` by `AlgebraicGeometry.Space.chartOfEtaleSource`, 
 lift of the geometric point is unchanged, because the image geometric point has the same field
 spectrum and its section is the image of the section of `v̄`. -/
 def SmallEtaleNeighborhood.ofEtaleSource {X V : AlgebraicSpaces B S hS} {a : V ⟶ X}
-    (ha : IsEtale B S hS a.hom) {vbar : GeometricPoint B S hS V.obj}
+    (ha : IsEtale B S hS a.hom) {vbar : GeometricPoint B S hS V.1}
     (N : SmallEtaleNeighborhood vbar) :
     SmallEtaleNeighborhood (geometricPointMap a.hom vbar) where
   chart := chartOfEtaleSource B S hS ha N.chart
@@ -86,12 +86,12 @@ def SmallEtaleNeighborhood.ofEtaleSource {X V : AlgebraicSpaces B S hS} {a : V �
   point_comp := by
     change (N.chart.obj.hom ≫ a.hom).app (Opposite.op vbar.val.siteObject) N.point =
       a.hom.app (Opposite.op vbar.val.siteObject) vbar.val.value
-    rw [NatTrans.comp_app_apply, N.point_comp]
+    rw [FunctorToTypes.comp, N.point_comp]
 
 /-- The chart of a small étale neighbourhood read along an étale morphism is the chart read along
 that morphism. -/
 theorem SmallEtaleNeighborhood.ofEtaleSource_chart {X V : AlgebraicSpaces B S hS} {a : V ⟶ X}
-    (ha : IsEtale B S hS a.hom) {vbar : GeometricPoint B S hS V.obj}
+    (ha : IsEtale B S hS a.hom) {vbar : GeometricPoint B S hS V.1}
     (N : SmallEtaleNeighborhood vbar) :
     (SmallEtaleNeighborhood.ofEtaleSource B S hS ha N).chart =
       chartOfEtaleSource B S hS ha N.chart :=
@@ -107,14 +107,14 @@ image of `M` is finite free in the sense of Stacks 03DE (2).  Then there is a ge
 of `X` above `x` at which `M` is finite free in an étale neighbourhood in the source's own
 Zariski-chart sense, `AlgebraicGeometry.Space.IsFiniteFreeNearGeometricPoint`. -/
 theorem exists_isFiniteFreeNearGeometricPoint_of_mem_etaleFiniteFreeLocus
-    {X : AlgebraicSpaces B S hS} (M : Modules.{u, u} B S hS X.obj X.property)
-    (hM : M.IsQuasicoherentOnSite) {x : points B S hS X.obj}
+    {X : AlgebraicSpaces B S hS} (M : Modules.{u, u} B S hS X.1 X.2)
+    (hM : M.IsQuasicoherentOnSite) {x : points B S hS X.1}
     (hx : x ∈ etaleFiniteFreeLocus B S hS M) :
-    ∃ xbar : GeometricPoint B S hS X.obj, xbar.image = x ∧
+    ∃ xbar : GeometricPoint B S hS X.1, xbar.image = x ∧
       IsFiniteFreeNearGeometricPoint B S hS xbar M := by
   obtain ⟨V, a, hae, ⟨v, hv⟩, hff⟩ := hx
-  obtain ⟨vbar, hvbar⟩ := exists_geometricRepresentative B S hS V.obj v
-  obtain ⟨N⟩ := nonempty_smallEtaleNeighborhood V.property vbar
+  obtain ⟨vbar, hvbar⟩ := exists_geometricRepresentative B S hS V.1 v
+  obtain ⟨N⟩ := nonempty_smallEtaleNeighborhood V.2 vbar
   have hGqc : ((modulePullback B S hS a).obj M).IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS a M hM
   have hpull := isFiniteFreeModule_modulePullback B S hS (chartToSpace B S hS V N.chart)
@@ -131,7 +131,7 @@ theorem exists_isFiniteFreeNearGeometricPoint_of_mem_etaleFiniteFreeLocus
     (Stacks.SheafOfModules.isFiniteFree_of_iso ei.symm hpull)
   have hX : SheafOfModules.IsFiniteFree
       (chartScheme (chartOfEtaleSource B S hS hae N.chart)).ringCatSheaf
-      (restrictToChart B S hS X.property M (chartOfEtaleSource B S hS hae N.chart)) :=
+      (restrictToChart B S hS X.2 M (chartOfEtaleSource B S hS hae N.chart)) :=
     Stacks.SheafOfModules.isFiniteFree_of_iso
       (restrictToChartEtaleSourceIso B S hS hae M hM N.chart).symm
       (Stacks.SheafOfModules.isFiniteFree_of_iso
@@ -139,7 +139,7 @@ theorem exists_isFiniteFreeNearGeometricPoint_of_mem_etaleFiniteFreeLocus
           N.chart).symm hsch)
   obtain ⟨r, ⟨e⟩⟩ := Stacks.SheafOfModules.exists_nonempty_iso_freeULift_of_isFiniteFree _ _
     (Stacks.SheafOfModules.isFiniteFree_over
-      (restrictToChart B S hS X.property M (chartOfEtaleSource B S hS hae N.chart)) ⊤ hX)
+      (restrictToChart B S hS X.2 M (chartOfEtaleSource B S hS hae N.chart)) ⊤ hX)
   exact ⟨geometricPointMap a.hom vbar, by rw [geometricPointMap_image, hvbar, hv],
     SmallEtaleNeighborhood.ofEtaleSource B S hS hae N, r, ⊤, trivial, ⟨e⟩⟩
 
@@ -164,12 +164,12 @@ The locus here is the finite-free reading of Stacks 03DE (2), not the plain free
 Stacks 0CZT defines its locus. -/
 theorem etaleFiniteFreeLocus_modulePullback_eq_preimage_of_isPullback
     {X Y X' Y' : AlgebraicSpaces B S hS} {g' : X' ⟶ X} {f' : X' ⟶ Y'} {f : X ⟶ Y} {g : Y' ⟶ Y}
-    (hpb : IsPullback g' f' f g) (F : Modules.{u, u} B S hS X.obj X.property)
+    (hpb : IsPullback g' f' f g) (F : Modules.{u, u} B S hS X.1 X.2)
     [F.IsQuasicoherentOnSite] (hf : IsLocallyOfFinitePresentation B S hS f.hom)
-    (hfp : IsFinitePresentationOnCharts B S hS X.property F)
-    (hF : IsFlatOver B S hS X.property f.hom F) :
+    (hfp : IsFinitePresentationOnCharts B S hS X.2 F)
+    (hF : IsFlatOver B S hS X.2 f.hom F) :
     etaleFiniteFreeLocus B S hS ((modulePullback B S hS g').obj F) =
-      pointsMap B S hS X'.obj g'.hom ⁻¹' etaleFiniteFreeLocus B S hS F := by
+      pointsMap B S hS X'.1 g'.hom ⁻¹' etaleFiniteFreeLocus B S hS F := by
   refine Set.Subset.antisymm (fun x' hx' => ?_)
     (preimage_etaleFiniteFreeLocus_subset_etaleFiniteFreeLocus_modulePullback B S hS g' F)
   obtain ⟨xbar', hxbar', hnear⟩ :=

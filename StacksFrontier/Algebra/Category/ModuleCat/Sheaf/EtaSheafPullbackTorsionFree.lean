@@ -65,6 +65,9 @@ equality is crossed by `isSMulRegular_congr_module` at each end.
 
 @[expose] public section
 
+attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.TensorSheafification.structureSheaf
+
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite
 
 open RingedSpaceModuleAdjunction (opensMap)
@@ -135,7 +138,7 @@ private theorem generatesStalkIdeal_germ (Z : RingedSpace.{u})
   have hsmul : idealSection Z i (op W) bW = r' * idealSection Z i (op W) aW := by
     have hr' : bW = r' • aW := hr
     rw [hr']
-    change (i.val.app (op W)).hom (r' • aW) = _
+    show (i.val.app (op W)).hom (r' • aW) = _
     rw [map_smul]
     rfl
   calc c = ringGerm Z z V hzV (idealSection Z i (op V) b) := hb.symm

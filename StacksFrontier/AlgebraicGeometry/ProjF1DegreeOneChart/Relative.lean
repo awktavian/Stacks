@@ -41,8 +41,7 @@ of `Stacks.AlgebraicGeometry.RelativeProj.relativeProj`.
 
 ## Implementation notes
 
-**What this does not do, and why Tag 01O4 is not yet proved.** These are morphisms into relative
-Proj
+**What this does not do, and why Tag 01O4 is not yet proved.** These are morphisms into relative Proj
 built from data over *one* affine open of the base and from *one* homogeneous section inverted on
 all of the test scheme. Tag 01O4's bijection needs, in addition: the dehomogenization that turns
 an invertible degree-one quotient into such a ring map (which is where the hypothesis that `A` is
@@ -76,13 +75,13 @@ classifies a morphism to the chart of relative Proj over `U`, hence one into rel
 public def toRelativeProj (hr : r ∈ A.grading U d) (hd : 0 < d)
     (ρ : CommRingCat.of (HomogeneousLocalization.Away (A.grading U) r) ⟶ Γ(X, ⊤)) :
     X ⟶ (relativeProj A).scheme :=
-  ((chartHomEquiv (A.grading U) hr hd X).symm ρ).val ≫ (relativeProj A).chart U hU
+  ((chartHomEquiv (A.grading U) hr hd X).symm ρ).1 ≫ (relativeProj A).chart U hU
 
 /-- The morphism of `toRelativeProj` lies over the affine open it was built on. -/
 public theorem toRelativeProj_comp_toBase (hr : r ∈ A.grading U d) (hd : 0 < d)
     (ρ : CommRingCat.of (HomogeneousLocalization.Away (A.grading U) r) ⟶ Γ(X, ⊤)) :
     toRelativeProj A U hU hr hd ρ ≫ (relativeProj A).toBase =
-      ((chartHomEquiv (A.grading U) hr hd X).symm ρ).val ≫
+      ((chartHomEquiv (A.grading U) hr hd X).symm ρ).1 ≫
         projInclusionToOpen A U hU ≫ U.ι := by
   rw [toRelativeProj, Category.assoc, ((relativeProj A).chart_isPullback U hU).w]
 

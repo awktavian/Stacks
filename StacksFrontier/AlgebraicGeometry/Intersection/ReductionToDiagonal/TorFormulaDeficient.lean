@@ -161,17 +161,16 @@ theorem relativeDimension_genericPoint_of_irreducibleSpace (C : ChowSituation.{u
     {Y : Scheme.{u}} (g : Y ⟶ C.S) [LocallyOfFiniteType g] [IrreducibleSpace Y] {n : ℤ}
     (hn : relativeDimension C.dimensionFunction g (genericPoint Y) = n)
     (W : irreducibleComponents Y) :
-    relativeDimension C.dimensionFunction g W.property.1.genericPoint = n := by
+    relativeDimension C.dimensionFunction g W.2.1.genericPoint = n := by
   have hW : (W : Set Y) = Set.univ := by
     have h : (W : Set Y) ∈ ({Set.univ} : Set (Set Y)) := by
       rw [← irreducibleComponents_eq_singleton (X := Y)]
-      exact W.property
+      exact W.2
     exact Set.mem_singleton_iff.mp h
-  have h1 : IsGenericPoint W.property.1.genericPoint (W : Set Y) :=
-    W.property.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents (W : Set Y)
-        W.property)
-  have h1' : IsGenericPoint W.property.1.genericPoint (Set.univ : Set Y) := h1.trans hW
-  have h2 : W.property.1.genericPoint = genericPoint Y := h1'.eq (genericPoint_spec Y)
+  have h1 : IsGenericPoint W.2.1.genericPoint (W : Set Y) :=
+    W.2.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents (W : Set Y) W.2)
+  have h1' : IsGenericPoint W.2.1.genericPoint (Set.univ : Set Y) := h1.trans hW
+  have h2 : W.2.1.genericPoint = genericPoint Y := h1'.eq (genericPoint_spec Y)
   rw [h2]
   exact hn
 
@@ -368,7 +367,7 @@ theorem torSubvarietyProductOfBound_eq_zero_of_lt (k : Type u) [Field k] [IsAlgC
   have hgenJ : genericPointOf (integralComponentAt b) hJ = b :=
     genericPointOf_integralComponentAt b
   refine Function.locallyFinsuppWithin.ext fun z => ?_
-  change TorFormula.torSubvarietyProductOfBound (fieldChowSituation k) f hX n hab z = 0
+  show TorFormula.torSubvarietyProductOfBound (fieldChowSituation k) f hX n hab z = 0
   by_cases hzn : relativeDimension (fieldChowSituation k).dimensionFunction f z = n
   · by_cases hzab : z ∈ closure ({a} : Set X) ∩ closure ({b} : Set X)
     · have hzsup : z ∈ (((integralComponentAt a ⊔ integralComponentAt b).support :
@@ -378,7 +377,7 @@ theorem torSubvarietyProductOfBound_eq_zero_of_lt (k : Type u) [Field k] [IsAlgC
           (fieldChowSituation k) f hX n hab dX hdX.le hzn hzab.1 hzab.2
       have hzero : (TorFormula.localIdealAt a z).localIntersectionMultiplicity
           (X.presheaf.stalk z ⧸ TorFormula.localIdealAt b z) = 0 := by
-        change Ideal.localIntersectionMultiplicity
+        show Ideal.localIntersectionMultiplicity
             (AlgebraicGeometry.IdealSheafData.stalk (integralComponentAt a) z)
             (X.presheaf.stalk z ⧸
               AlgebraicGeometry.IdealSheafData.stalk (integralComponentAt b) z) = 0

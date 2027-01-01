@@ -84,8 +84,7 @@ universe u
 namespace AlgebraicGeometry
 
 -- Stacks 0EZF (2), `Stacks.ComparingTopologies.isIso_derivedComparisonBaseChange_app`
--- (`StacksFrontier/CategoryTheory/Sites/Cohomology/ChangeOfTopology/`
--- `HigherDirectImageVanishing.lean:89`), and Stacks 0DDJ (2),
+-- (`StacksFrontier/CategoryTheory/Sites/Cohomology/ChangeOfTopology/HigherDirectImageVanishing.lean:89`), and Stacks 0DDJ (2),
 -- `AlgebraicGeometry.isIso_bigSmallEtaleDerivedBaseChange_app_of_isProper`
 -- (`ComparingBigSmall/ProperDirectImageCommutation.lean:124`), are stated in the standard model.
 attribute [local instance] HasDerivedCategory.standard smallEtaleSheaf_isGrothendieckAbelian
@@ -240,14 +239,13 @@ variable {B}
 Stacks 0F0H: they are `π_X⁻¹H^n(L)`. -/
 theorem fppfEtaleWeakSerre_homology_sheafPullback (X : B.Schemes)
     (L : DerivedCategory.Plus
-      (Sheaf (SmallEtale.topology (associatedBigEtaleSite B) X.obj X.property)
-          Ab.{u + 1})) (n : ℤ) :
+      (Sheaf (SmallEtale.topology (associatedBigEtaleSite B) X.1 X.2) Ab.{u + 1})) (n : ℤ) :
     fppfEtaleWeakSerre B X ((DerivedCategory.Plus.homologyFunctor _ n).obj
-      (((SmallEtale.inclusion (associatedBigEtaleSite B) X.obj X.property).sheafPullback Ab.{u + 1}
-        (SmallEtale.topology (associatedBigEtaleSite B) X.obj X.property)
+      (((SmallEtale.inclusion (associatedBigEtaleSite B) X.1 X.2).sheafPullback Ab.{u + 1}
+        (SmallEtale.topology (associatedBigEtaleSite B) X.1 X.2)
         ((associatedBigEtaleSite B).topology.over X)).mapDerivedCategoryPlus.obj L)) := by
-  let π := (SmallEtale.inclusion (associatedBigEtaleSite B) X.obj X.property).sheafPullback
-    Ab.{u + 1} (SmallEtale.topology (associatedBigEtaleSite B) X.obj X.property)
+  let π := (SmallEtale.inclusion (associatedBigEtaleSite B) X.1 X.2).sheafPullback Ab.{u + 1}
+    (SmallEtale.topology (associatedBigEtaleSite B) X.1 X.2)
     ((associatedBigEtaleSite B).topology.over X)
   have e : (DerivedCategory.Plus.homologyFunctor
       (Sheaf ((associatedBigEtaleSite B).topology.over X) Ab.{u + 1}) n).obj
@@ -269,27 +267,25 @@ square is pasted from: `ε_Y⁻¹` applied to the base change map
 `Stacks.ComparingTopologies.derivedComparisonBaseChange`. -/
 def fppfSmallEtaleDerivedDirectImageBaseChange {X Y : B.Schemes} (f : X ⟶ Y)
     (K : DerivedCategory.Plus
-      (Sheaf (SmallEtale.topology (associatedBigEtaleSite B) X.obj X.property) Ab.{u + 1})) :
+      (Sheaf (SmallEtale.topology (associatedBigEtaleSite B) X.1 X.2) Ab.{u + 1})) :
     (fppfBigEtaleAbelianPullback B Y).rightDerivedFunctorPlus.obj
-        (((SmallEtale.inclusion (associatedBigEtaleSite B) Y.obj Y.property).sheafPullback
-            Ab.{u + 1}
-          (SmallEtale.topology (associatedBigEtaleSite B) Y.obj Y.property)
+        (((SmallEtale.inclusion (associatedBigEtaleSite B) Y.1 Y.2).sheafPullback Ab.{u + 1}
+          (SmallEtale.topology (associatedBigEtaleSite B) Y.1 Y.2)
           ((associatedBigEtaleSite B).topology.over Y)).mapDerivedCategoryPlus.obj
           (((associatedBigEtaleSite B).smallPushforward f Ab.{u + 1}).rightDerivedFunctorPlus.obj
             K)) ⟶
       (overPushforward B.precoverage.toGrothendieck f).rightDerivedFunctorPlus.obj
         ((fppfBigEtaleAbelianPullback B X).rightDerivedFunctorPlus.obj
-          (((SmallEtale.inclusion (associatedBigEtaleSite B) X.obj X.property).sheafPullback
-              Ab.{u + 1}
-            (SmallEtale.topology (associatedBigEtaleSite B) X.obj X.property)
+          (((SmallEtale.inclusion (associatedBigEtaleSite B) X.1 X.2).sheafPullback Ab.{u + 1}
+            (SmallEtale.topology (associatedBigEtaleSite B) X.1 X.2)
             ((associatedBigEtaleSite B).topology.over X)).mapDerivedCategoryPlus.obj K)) :=
   (fppfBigEtaleAbelianPullback B Y).rightDerivedFunctorPlus.map
       (bigSmallEtaleDerivedPlusBaseChange (associatedBigEtaleSite B) f
         (bigEtaleOver_topology_eq_of_obj (associatedBigEtaleSite B) X)
         (bigEtaleOver_topology_eq_of_obj (associatedBigEtaleSite B) Y) K) ≫
     (derivedComparisonBaseChange (fppfEtaleCohomologyComparison B) f).app
-      (((SmallEtale.inclusion (associatedBigEtaleSite B) X.obj X.property).sheafPullback Ab.{u + 1}
-        (SmallEtale.topology (associatedBigEtaleSite B) X.obj X.property)
+      (((SmallEtale.inclusion (associatedBigEtaleSite B) X.1 X.2).sheafPullback Ab.{u + 1}
+        (SmallEtale.topology (associatedBigEtaleSite B) X.1 X.2)
         ((associatedBigEtaleSite B).topology.over X)).mapDerivedCategoryPlus.obj K)
 
 /-- The base change map `a_Y⁻¹(Rf_{small,*}K) ⟶ Rf_{big,fppf,*}(a_X⁻¹K)` is an isomorphism as
@@ -298,15 +294,15 @@ base change map of the change of topology at `π_X⁻¹K`, is invertible by Stac
 cohomology sheaves of `π_X⁻¹K` lying in `𝒜'_X`. -/
 theorem isIso_fppfSmallEtaleDerivedDirectImageBaseChange_of_isIso {X Y : B.Schemes} (f : X ⟶ Y)
     (K : DerivedCategory.Plus
-      (Sheaf (SmallEtale.topology (associatedBigEtaleSite B) X.obj X.property) Ab.{u + 1}))
+      (Sheaf (SmallEtale.topology (associatedBigEtaleSite B) X.1 X.2) Ab.{u + 1}))
     (h : IsIso (bigSmallEtaleDerivedPlusBaseChange (associatedBigEtaleSite B) f
         (bigEtaleOver_topology_eq_of_obj (associatedBigEtaleSite B) X)
         (bigEtaleOver_topology_eq_of_obj (associatedBigEtaleSite B) Y) K)) :
     IsIso (fppfSmallEtaleDerivedDirectImageBaseChange f K) :=
   @IsIso.comp_isIso _ _ _ _ _ _ _ (Functor.map_isIso _ _)
     (isIso_derivedComparisonBaseChange_app (fppfEtaleCohomologyComparison B) f
-      (((SmallEtale.inclusion (associatedBigEtaleSite B) X.obj X.property).sheafPullback Ab.{u + 1}
-        (SmallEtale.topology (associatedBigEtaleSite B) X.obj X.property)
+      (((SmallEtale.inclusion (associatedBigEtaleSite B) X.1 X.2).sheafPullback Ab.{u + 1}
+        (SmallEtale.topology (associatedBigEtaleSite B) X.1 X.2)
         ((associatedBigEtaleSite B).topology.over X)).mapDerivedCategoryPlus.obj K)
       (fppfEtaleWeakSerre_homology_sheafPullback X K))
 
@@ -320,7 +316,7 @@ isomorphism. -/
 theorem isIso_fppfSmallEtaleDerivedDirectImageBaseChange_of_isFinite {X Y : B.Schemes}
     (f : X ⟶ Y) [IsFinite (B.inclusion.map f)]
     (K : DerivedCategory.Plus
-      (Sheaf (SmallEtale.topology (associatedBigEtaleSite B) X.obj X.property) Ab.{u + 1})) :
+      (Sheaf (SmallEtale.topology (associatedBigEtaleSite B) X.1 X.2) Ab.{u + 1})) :
     IsIso (fppfSmallEtaleDerivedDirectImageBaseChange f K) :=
   isIso_fppfSmallEtaleDerivedDirectImageBaseChange_of_isIso f K
     (isIso_bigSmallEtaleDerivedPlusBaseChange_of_isFinite (associatedBigEtaleSite B) f
@@ -339,9 +335,9 @@ second by Stacks 0EZF (2). -/
 theorem isIso_fppfSmallEtaleDerivedDirectImageBaseChange_of_isProper {X Y : B.Schemes}
     (f : X ⟶ Y) [IsProper (B.inclusion.map f)]
     (K : DerivedCategory.Plus
-      (Sheaf (SmallEtale.topology (associatedBigEtaleSite B) X.obj X.property) Ab.{u + 1}))
+      (Sheaf (SmallEtale.topology (associatedBigEtaleSite B) X.1 X.2) Ab.{u + 1}))
     (hK : ∀ i : ℤ, Stacks.Torsion.torsionSheafProperty.{u + 1}
-      (SmallEtale.topology (associatedBigEtaleSite B) X.obj X.property)
+      (SmallEtale.topology (associatedBigEtaleSite B) X.1 X.2)
       ((DerivedCategory.Plus.homologyFunctor _ i).obj K)) :
     IsIso (fppfSmallEtaleDerivedDirectImageBaseChange f K) :=
   isIso_fppfSmallEtaleDerivedDirectImageBaseChange_of_isIso f K
@@ -358,25 +354,22 @@ through the canonical identifications `R^iw(F) = H^i(R⁺w(F[0]))`
 `H^i(R⁺ε_Y⁻¹N) = ε_Y⁻¹H^i(N)` and `R⁺ε_X⁻¹(π_X⁻¹(F[0])) = (ε_X⁻¹π_X⁻¹F)[0]` for the exact functors
 `π⁻¹` and `ε⁻¹`. -/
 def fppfSmallEtaleHigherDirectImageBaseChange {X Y : B.Schemes} (f : X ⟶ Y)
-    (F : Sheaf (SmallEtale.topology (associatedBigEtaleSite B) X.obj X.property)
-        Ab.{u + 1}) (i : ℕ) :
+    (F : Sheaf (SmallEtale.topology (associatedBigEtaleSite B) X.1 X.2) Ab.{u + 1}) (i : ℕ) :
     (fppfBigEtaleAbelianPullback B Y).obj
-        (((SmallEtale.inclusion (associatedBigEtaleSite B) Y.obj Y.property).sheafPullback
-            Ab.{u + 1}
-          (SmallEtale.topology (associatedBigEtaleSite B) Y.obj Y.property)
+        (((SmallEtale.inclusion (associatedBigEtaleSite B) Y.1 Y.2).sheafPullback Ab.{u + 1}
+          (SmallEtale.topology (associatedBigEtaleSite B) Y.1 Y.2)
           ((associatedBigEtaleSite B).topology.over Y)).obj
           ((((associatedBigEtaleSite B).smallPushforward f Ab.{u + 1}).rightDerived i).obj F)) ⟶
       ((overPushforward B.precoverage.toGrothendieck f).rightDerived i).obj
         ((fppfBigEtaleAbelianPullback B X).obj
-          (((SmallEtale.inclusion (associatedBigEtaleSite B) X.obj X.property).sheafPullback
-              Ab.{u + 1}
-            (SmallEtale.topology (associatedBigEtaleSite B) X.obj X.property)
+          (((SmallEtale.inclusion (associatedBigEtaleSite B) X.1 X.2).sheafPullback Ab.{u + 1}
+            (SmallEtale.topology (associatedBigEtaleSite B) X.1 X.2)
             ((associatedBigEtaleSite B).topology.over X)).obj F)) :=
-  let πX := (SmallEtale.inclusion (associatedBigEtaleSite B) X.obj X.property).sheafPullback
-    Ab.{u + 1} (SmallEtale.topology (associatedBigEtaleSite B) X.obj X.property)
+  let πX := (SmallEtale.inclusion (associatedBigEtaleSite B) X.1 X.2).sheafPullback Ab.{u + 1}
+    (SmallEtale.topology (associatedBigEtaleSite B) X.1 X.2)
     ((associatedBigEtaleSite B).topology.over X)
-  let πY := (SmallEtale.inclusion (associatedBigEtaleSite B) Y.obj Y.property).sheafPullback
-    Ab.{u + 1} (SmallEtale.topology (associatedBigEtaleSite B) Y.obj Y.property)
+  let πY := (SmallEtale.inclusion (associatedBigEtaleSite B) Y.1 Y.2).sheafPullback Ab.{u + 1}
+    (SmallEtale.topology (associatedBigEtaleSite B) Y.1 Y.2)
     ((associatedBigEtaleSite B).topology.over Y)
   let S := fppfEtaleCohomologyComparison B
   let εX := abelianComparisonPullback S.fineCoverage S.coarseCoverage X
@@ -412,8 +405,7 @@ degree zero, read through isomorphisms. -/
 @[stacks 0DDS "(2)"]
 theorem isIso_fppfSmallEtaleHigherDirectImageBaseChange_of_isFinite {X Y : B.Schemes}
     (f : X ⟶ Y) [IsFinite (B.inclusion.map f)]
-    (F : Sheaf (SmallEtale.topology (associatedBigEtaleSite B) X.obj X.property)
-        Ab.{u + 1}) (i : ℕ) :
+    (F : Sheaf (SmallEtale.topology (associatedBigEtaleSite B) X.1 X.2) Ab.{u + 1}) (i : ℕ) :
     IsIso (fppfSmallEtaleHigherDirectImageBaseChange f F i) := by
   have h := isIso_fppfSmallEtaleDerivedDirectImageBaseChange_of_isFinite f
     ((DerivedCategory.Plus.singleFunctor _ 0).obj F)
@@ -432,7 +424,7 @@ the unit `π_X⁻¹F ⟶ ε_{X,*}ε_X⁻¹π_X⁻¹F = ε_{X,*}a_X⁻¹F` of `ε
 the higher right derived functors of `ε_{X,*}` vanish at `a_X⁻¹F`. -/
 @[stacks 0DDS "(1)"]
 theorem fppfSmallEtale_projectionPullback_comparison (X : B.Schemes)
-    (F : Sheaf (SmallEtale.topology (associatedBigEtaleSite B) X.obj X.property) Ab.{u + 1}) :
+    (F : Sheaf (SmallEtale.topology (associatedBigEtaleSite B) X.1 X.2) Ab.{u + 1}) :
     IsIso ((fppfBigEtaleAbelianAdjunction B X).unit.app ((fppfEtaleProjectionPullback B X).obj F)) ∧
       ∀ i : ℕ, 0 < i → IsZero (((fppfBigEtaleAbelianPushforward B X).rightDerived i).obj
         ((fppfSmallEtaleAbelianPullback B X).obj F)) :=

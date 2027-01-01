@@ -56,7 +56,8 @@ namespace Stacks.AlgebraicGeometry.ProjCoherentII
 
 universe u
 
-attribute [local implicit_reducible] AlgebraicGeometry.Proj
+attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
   Stacks.SheafOfModules.TensorSheafification.structureSheaf
 
 variable {S M : Type u} {σ τ : Type u}
@@ -106,16 +107,16 @@ public theorem exists_forall_lt_eq_zero_of_moduleFinite [Module.Finite S M] :
   let P : Submodule S M :=
     { P₀ with
       smul_mem' := fun c m hm => by
-        change c • m ∈ P₀
+        show c • m ∈ P₀
         rw [← DirectSum.sum_support_decompose 𝒨 m, ← DirectSum.sum_support_decompose 𝒮 c,
           Finset.sum_smul]
         refine AddSubmonoid.sum_mem _ fun i _ => ?_
         rw [Finset.smul_sum]
         refine AddSubmonoid.sum_mem _ fun j hj => hhom ?_
-          (SetLike.GradedSMul.smul_mem (A := 𝒮) (B := 𝒨) (DirectSum.decompose 𝒮 c i).property
-            (DirectSum.decompose 𝒨 m j).property)
+          (SetLike.GradedSMul.smul_mem (A := 𝒮) (B := 𝒨) (DirectSum.decompose 𝒮 c i).2
+            (DirectSum.decompose 𝒨 m j).2)
         have := hsupp m hm j hj
-        change k₀ ≤ (i : ℤ) + j
+        show k₀ ≤ (i : ℤ) + j
         omega }
   have htop : (⊤ : Submodule S M) ≤ P := by
     rw [← hs, Submodule.span_le]

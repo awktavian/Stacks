@@ -110,14 +110,14 @@ private lemma etale_appTop_of_affine {X S : Scheme.{u}} [IsAffine X] [IsAffine S
 /-- An étale neighbourhood admits an affine chart around the distinguished point lying over an
 affine open of the base, on which its structure morphism is an étale ring map. -/
 private lemma exists_affine_etale_chart {S : Scheme.{u}} {s : S} (U : EtaleNeighborhood S s) :
-    ∃ (V : S.affineOpens) (_ : s ∈ V.val) (A : U.scheme.affineOpens) (_ : U.point ∈ A.val)
-      (hAV : A.val ≤ U.toBase ⁻¹ᵁ V.val), (U.toBase.appLE V.val A.val hAV).hom.Etale := by
+    ∃ (V : S.affineOpens) (_ : s ∈ V.1) (A : U.scheme.affineOpens) (_ : U.point ∈ A.1)
+      (hAV : A.1 ≤ U.toBase ⁻¹ᵁ V.1), (U.toBase.appLE V.1 A.1 hAV).hom.Etale := by
   obtain ⟨-, ⟨V, hV, rfl⟩, hs, -⟩ :=
     S.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ s) isOpen_univ
   have huV : U.toBase U.point ∈ V := by simpa [U.map_point] using hs
   obtain ⟨-, ⟨A, hA, rfl⟩, hu, hAV⟩ :=
     U.scheme.isBasis_affineOpens.exists_subset_of_mem_open huV
-      (V.is_open'.preimage U.toBase.continuous)
+      (V.2.preimage U.toBase.continuous)
   exact ⟨⟨V, hV⟩, hs, ⟨A, hA⟩, hu, hAV, U.toBase.etale_appLE hV hA hAV⟩
 
 /-- **Stacks Project, Tag 00UF, for an arbitrary étale algebra.** Let `B` be an étale
@@ -169,7 +169,7 @@ private lemma exists_finite_faithfullyFlat_local_maps
 at `f x`. -/
 private lemma comap_isoSpec_hom_apply {X Y : Scheme.{u}} [IsAffine X] [IsAffine Y] (f : X ⟶ Y)
     (x : X) : (X.isoSpec.hom x).asIdeal.comap f.appTop.hom = (Y.isoSpec.hom (f x)).asIdeal := by
-  change (Spec.map f.appTop (X.isoSpec.hom x)).asIdeal = _
+  show (Spec.map f.appTop (X.isoSpec.hom x)).asIdeal = _
   rw [← Scheme.Hom.comp_apply, Scheme.isoSpec_hom_naturality, Scheme.Hom.comp_apply]
 
 /-- Under `basicOpenIsoSpecAway`, a point `t` of `D(g) ⊆ Spec R` corresponds to the prime
@@ -177,14 +177,14 @@ private lemma comap_isoSpec_hom_apply {X Y : Scheme.{u}} [IsAffine X] [IsAffine 
 private lemma basicOpenIsoSpecAway_hom_apply_asIdeal {R : CommRingCat.{u}} (g : R)
     (t : Scheme.Opens.toScheme (X := Spec R) (PrimeSpectrum.basicOpen g)) :
     ((basicOpenIsoSpecAway g).hom t).asIdeal =
-      t.val.asIdeal.map (algebraMap R (Localization.Away g)) := by
-  have := t.val.isPrime
+      t.1.asIdeal.map (algebraMap R (Localization.Away g)) := by
+  have := t.1.isPrime
   have ep : Spec.map (CommRingCat.ofHom (algebraMap R (Localization.Away g)))
-      ((basicOpenIsoSpecAway g).hom t) = t.val := by
+      ((basicOpenIsoSpecAway g).hom t) = t.1 := by
     rw [← Scheme.Hom.comp_apply, basicOpenIsoSpecAway_hom_SpecMap]
     rfl
-  have hd : Disjoint (Submonoid.powers g : Set R) t.val.asIdeal :=
-    (Ideal.disjoint_powers_iff_notMem_of_isPrime g).mpr t.property
+  have hd : Disjoint (Submonoid.powers g : Set R) t.1.asIdeal :=
+    (Ideal.disjoint_powers_iff_notMem_of_isPrime g).mpr t.2
   exact (IsLocalization.orderEmbedding (.powers g) (Localization.Away g)).injective <|
     (congrArg PrimeSpectrum.asIdeal ep).trans
       (IsLocalization.under_map_of_isPrime_disjoint (.powers g) _ inferInstance hd).symm
@@ -219,14 +219,14 @@ the prime of `x`. -/
 private lemma basicOpenIsoSpecAway_comp_apply_eq {X : Scheme.{u}} [IsAffine X] {C : Type u}
     [CommRing C] (g : C) (φ : Γ(X, ⊤) →+* Localization.Away g) (x : X)
     (t : Scheme.Opens.toScheme (X := Spec (CommRingCat.of C)) (PrimeSpectrum.basicOpen g))
-    (hφ : (t.val.asIdeal.map (algebraMap C (Localization.Away g))).comap φ =
+    (hφ : (t.1.asIdeal.map (algebraMap C (Localization.Away g))).comap φ =
       (X.isoSpec.hom x).asIdeal) :
     ((basicOpenIsoSpecAway (R := CommRingCat.of C) g).hom ≫
       Spec.map (CommRingCat.ofHom φ) ≫ X.isoSpec.inv) t = x := by
   have h : Spec.map (CommRingCat.ofHom φ) ((basicOpenIsoSpecAway (R := CommRingCat.of C) g).hom t) =
       X.isoSpec.hom x := by
     apply PrimeSpectrum.ext
-    change ((basicOpenIsoSpecAway (R := CommRingCat.of C) g).hom t).asIdeal.comap φ = _
+    show ((basicOpenIsoSpecAway (R := CommRingCat.of C) g).hom t).asIdeal.comap φ = _
     rwa [basicOpenIsoSpecAway_hom_apply_asIdeal]
   rw [Scheme.Hom.comp_apply, Scheme.Hom.comp_apply, h]
   simp
@@ -237,40 +237,40 @@ point, by a surjective finite locally free morphism. -/
 @[stacks 02LG]
 theorem exists_isFiniteLocallyFree_surjective_locally_lift_etaleNeighborhood
     {S : Scheme.{u}} {s : S} (U : EtaleNeighborhood S s) :
-    ∃ (V : S.affineOpens) (hs : s ∈ V.val) (T : Scheme.{u}) (π : T ⟶ V.val)
+    ∃ (V : S.affineOpens) (hs : s ∈ V.1) (T : Scheme.{u}) (π : T ⟶ V.1)
       (_ : Surjective π) (_ : Stacks.Morphisms.IsFiniteLocallyFree π),
       ∀ (t : T) (_ : π t = ⟨s, hs⟩),
         ∃ (W : T.Opens) (ht : t ∈ W) (h : (W : Scheme.{u}) ⟶ U.scheme),
-          W.ι ≫ π ≫ V.val.ι = h ≫ U.toBase ∧ h ⟨t, ht⟩ = U.point := by
+          W.ι ≫ π ≫ V.1.ι = h ≫ U.toBase ∧ h ⟨t, ht⟩ = U.point := by
   obtain ⟨V, hs, A, hu, hAV, -⟩ := exists_affine_etale_chart U
-  let f : (A.val : Scheme.{u}) ⟶ (V.val : Scheme.{u}) := U.toBase.resLE V.val A.val hAV
+  let f : (A.1 : Scheme.{u}) ⟶ (V.1 : Scheme.{u}) := U.toBase.resLE V.1 A.1 hAV
   have : Etale f := inferInstance
-  let : Algebra Γ(V.val, ⊤) Γ(A.val, ⊤) := f.appTop.hom.toAlgebra
-  let : Algebra.Etale Γ(V.val, ⊤) Γ(A.val, ⊤) := (etale_appTop_of_affine f).toAlgebra
-  let x : (A.val : Scheme.{u}) := ⟨U.point, hu⟩
-  let y : (V.val : Scheme.{u}) := ⟨s, hs⟩
-  let q : Ideal Γ(A.val, ⊤) := ((A.val : Scheme.{u}).isoSpec.hom x).asIdeal
-  let : q.IsPrime := ((A.val : Scheme.{u}).isoSpec.hom x).isPrime
+  let : Algebra Γ(V.1, ⊤) Γ(A.1, ⊤) := f.appTop.hom.toAlgebra
+  let : Algebra.Etale Γ(V.1, ⊤) Γ(A.1, ⊤) := (etale_appTop_of_affine f).toAlgebra
+  let x : (A.1 : Scheme.{u}) := ⟨U.point, hu⟩
+  let y : (V.1 : Scheme.{u}) := ⟨s, hs⟩
+  let q : Ideal Γ(A.1, ⊤) := ((A.1 : Scheme.{u}).isoSpec.hom x).asIdeal
+  let : q.IsPrime := ((A.1 : Scheme.{u}).isoSpec.hom x).isPrime
   obtain ⟨C, hC, hRC, hfin, hfp, hff, H⟩ :=
-    exists_finite_faithfullyFlat_local_maps Γ(V.val, ⊤) Γ(A.val, ⊤) q
+    exists_finite_faithfullyFlat_local_maps Γ(V.1, ⊤) Γ(A.1, ⊤) q
   let := hC
   let := hRC
   have := hfin
   have := hfp
   have := hff
   let T : Scheme.{u} := Spec (CommRingCat.of C)
-  let π : T ⟶ (V.val : Scheme.{u}) :=
-    Spec.map (CommRingCat.ofHom (algebraMap Γ(V.val, ⊤) C)) ≫ (V.val : Scheme.{u}).isoSpec.inv
-  obtain ⟨hπsurj, hπflf⟩ := finiteLocallyFree_cover_of_affine (S := V.val) (C := C)
+  let π : T ⟶ (V.1 : Scheme.{u}) :=
+    Spec.map (CommRingCat.ofHom (algebraMap Γ(V.1, ⊤) C)) ≫ (V.1 : Scheme.{u}).isoSpec.inv
+  obtain ⟨hπsurj, hπflf⟩ := finiteLocallyFree_cover_of_affine (S := V.1) (C := C)
   refine ⟨V, hs, T, π, hπsurj, hπflf, fun t ht ↦ ?_⟩
   let q' : Ideal C := t.asIdeal
   let : q'.IsPrime := t.isPrime
-  have hqR : q.under Γ(V.val, ⊤) = q'.under Γ(V.val, ⊤) := by
+  have hqR : q.under Γ(V.1, ⊤) = q'.under Γ(V.1, ⊤) := by
     refine (comap_isoSpec_hom_apply f x).trans ?_
-    change _ = ((Spec.map (CommRingCat.ofHom (algebraMap Γ(V.val, ⊤) C))) t).asIdeal
+    show _ = ((Spec.map (CommRingCat.ofHom (algebraMap Γ(V.1, ⊤) C))) t).asIdeal
     congr 1
     calc
-      _ = (π ≫ (V.val : Scheme.{u}).isoSpec.hom) t := by
+      _ = (π ≫ (V.1 : Scheme.{u}).isoSpec.hom) t := by
         rw [Scheme.Hom.comp_apply, ht,
           show f x = y from Subtype.ext (by simp [f, x, y, U.map_point])]
       _ = _ := by
@@ -279,15 +279,14 @@ theorem exists_isFiniteLocallyFree_surjective_locally_lift_etaleNeighborhood
   obtain ⟨g', hg', φ, hφ, hqφ⟩ := H q' inferInstance hqR
   let W : T.Opens := PrimeSpectrum.basicOpen g'
   have htW : t ∈ W := hg'
-  let hA : (W : Scheme.{u}) ⟶ (A.val : Scheme.{u}) :=
+  let hA : (W : Scheme.{u}) ⟶ (A.1 : Scheme.{u}) :=
     (basicOpenIsoSpecAway (R := CommRingCat.of C) g').hom ≫
-      Spec.map (CommRingCat.ofHom φ) ≫ (A.val : Scheme.{u}).isoSpec.inv
-  refine ⟨W, htW, hA ≫ A.val.ι, ?_, ?_⟩
-  · calc W.ι ≫ π ≫ V.val.ι = hA ≫ f ≫ V.val.ι := congrArg (· ≫
-      V.val.ι) (basicOpen_ι_comp_eq f g' φ hφ)
-      _ = hA ≫ A.val.ι ≫ U.toBase := by simp [f, Scheme.Hom.resLE_comp_ι]
-      _ = (hA ≫ A.val.ι) ≫ U.toBase := rfl
-  · change (A.val.ι) (hA ⟨t, htW⟩) = U.point
+      Spec.map (CommRingCat.ofHom φ) ≫ (A.1 : Scheme.{u}).isoSpec.inv
+  refine ⟨W, htW, hA ≫ A.1.ι, ?_, ?_⟩
+  · calc W.ι ≫ π ≫ V.1.ι = hA ≫ f ≫ V.1.ι := congrArg (· ≫ V.1.ι) (basicOpen_ι_comp_eq f g' φ hφ)
+      _ = hA ≫ A.1.ι ≫ U.toBase := by simp [f, Scheme.Hom.resLE_comp_ι]
+      _ = (hA ≫ A.1.ι) ≫ U.toBase := rfl
+  · show (A.1.ι) (hA ⟨t, htW⟩) = U.point
     rw [basicOpenIsoSpecAway_comp_apply_eq g' φ x ⟨t, htW⟩ hqφ, Scheme.Opens.ι_apply]
 
 end Stacks.Topologies.Etale

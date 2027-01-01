@@ -71,10 +71,6 @@ isomorphisms with the composition isomorphisms of Tag 0F7J, the second assertion
 * [Stacks Project, Tag 03S6](https://stacks.math.columbia.edu/tag/03S6)
 -/
 
-attribute [local instance high]
-  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
-  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -159,7 +155,7 @@ theorem isIso_derivedLowerShriekBaseChange_app_of_cohomologyCommutesWithBaseChan
     (IsPullback.of_hasPullback j.toBase g)
     ((etaleModuleDerivedExtensionByZeroUnbounded.{u, r} Λ j.immersion).obj K) n
     (torsionCohomologyProperty_etaleModuleForgetDerived_extensionByZero.{u, r} Λ j.immersion K hK)
-  change IsIso ((Functor.associator _ _ _).hom.app K ≫
+  show IsIso ((Functor.associator _ _ _).hom.app K ≫
     (etaleModuleDerivedBaseChangeGeneral.{u, r} Λ j.toBase g (pullback.fst j.toBase g)
       (pullback.snd j.toBase g) pullback.condition).app
         ((etaleModuleDerivedExtensionByZeroUnbounded.{u, r} Λ j.immersion).obj K) ≫

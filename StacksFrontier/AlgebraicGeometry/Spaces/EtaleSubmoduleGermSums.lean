@@ -86,7 +86,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 section Transport
 
 variable {X Y : AlgebraicSpaces B S hS} (g : Y ⟶ X) (hg : IsEtale B S hS g.hom)
-  {M : Modules.{u, u} B S hS X.obj X.property}
+  {M : Modules.{u, u} B S hS X.1 X.2}
 
 /-- **The germ set of `N ⊆ M|_Y` at a lift is the transported germ set at the lifted point.**
 The germ set of `N` at a lift `t` of a geometric point of `X` is the image, under the
@@ -94,18 +94,18 @@ identification of fibres of Stacks' Equation 08GT, of the germ set of `N` at the
 of `Y` which `t` determines. -/
 theorem etaleGermSet_eq_image_submoduleGermSet
     (N : ((etaleModulePullback.{u, u} B S hS g hg).obj M).Submodule)
-    {x : GeometricPoint B S hS X.obj} (t : GeometricPointLift B S hS g.hom x) :
+    {x : GeometricPoint B S hS X.1} (t : GeometricPointLift B S hS g.hom x) :
     etaleGermSet B S hS g hg N t =
       ((restrictionPresheafFiberIso (A := Type u) B S hS g hg t).app
         (etaleModuleSectionsPresheaf B S hS M)).hom ''
         submoduleGermSet B S hS N (liftGeometricPoint B S hS g t) := by
-  have hι : ∀ (V : SmallEtale B S hS Y.obj) (w : (liftSitePoint B S hS g t).fiber.obj V)
+  have hι : ∀ (V : SmallEtale B S hS Y.1) (w : (liftSitePoint B S hS g t).fiber.obj V)
       (n : M.val.obj (op ((smallEtalePostcomp B S hS g hg).obj V))),
       ((restrictionPresheafFiberIso (A := Type u) B S hS g hg t).app
         (etaleModuleSectionsPresheaf B S hS M)).hom
           ((liftSitePoint B S hS g t).toPresheafFiber V w
             ((smallEtalePostcomp B S hS g hg).op ⋙ etaleModuleSectionsPresheaf B S hS M) n) =
-        (etaleSitePoint B S hS X.obj x X.property).toPresheafFiber
+        (etaleSitePoint B S hS X.1 x X.2).toPresheafFiber
           ((smallEtalePostcomp B S hS g hg).obj V) (pushLift B S hS g hg V t w)
           (etaleModuleSectionsPresheaf B S hS M) n := fun V w n => by
     have := ConcreteCategory.congr_hom
@@ -123,40 +123,39 @@ end Transport
 
 section Locality
 
-variable {X : AlgebraicSpaces B S hS} {M : Modules.{u, u} B S hS X.obj X.property}
+variable {X : AlgebraicSpaces B S hS} {M : Modules.{u, u} B S hS X.1 X.2}
 
 /-- **A section whose germ lies in the germ set of a submodule lies in it near the point.**  If
 the germ of a section `s` over a chart `V` at a lift `p` of a geometric point lies in the germ
 set of a submodule `N`, then over some chart `V' ⟶ V` through which `p` lifts the restriction of
 `s` is a section of `N`. -/
 theorem exists_map_mem_of_toPresheafFiber_mem_submoduleGermSet (N : M.Submodule)
-    {x : GeometricPoint B S hS X.obj} {V : SmallEtale B S hS X.obj}
-    (p : (etaleSitePoint B S hS X.obj x X.property).fiber.obj V) (s : M.val.obj (op V))
-    (h : (etaleSitePoint B S hS X.obj x X.property).toPresheafFiber V p
+    {x : GeometricPoint B S hS X.1} {V : SmallEtale B S hS X.1}
+    (p : (etaleSitePoint B S hS X.1 x X.2).fiber.obj V) (s : M.val.obj (op V))
+    (h : (etaleSitePoint B S hS X.1 x X.2).toPresheafFiber V p
       (etaleModuleSectionsPresheaf B S hS M) s ∈ submoduleGermSet B S hS N x) :
-    ∃ (V' : SmallEtale B S hS X.obj) (ψ : V' ⟶ V)
-      (p' : (etaleSitePoint B S hS X.obj x X.property).fiber.obj V'),
-      (etaleSitePoint B S hS X.obj x X.property).fiber.map ψ p' = p ∧ M.val.map ψ.op s ∈ N.obj (op
-          V') := by
+    ∃ (V' : SmallEtale B S hS X.1) (ψ : V' ⟶ V)
+      (p' : (etaleSitePoint B S hS X.1 x X.2).fiber.obj V'),
+      (etaleSitePoint B S hS X.1 x X.2).fiber.map ψ p' = p ∧ M.val.map ψ.op s ∈ N.obj (op V') := by
   obtain ⟨V', w', n, hn, he⟩ := h
-  let Φ := etaleSitePoint B S hS X.obj x X.property
+  let Φ := etaleSitePoint B S hS X.1 x X.2
   let P := etaleModuleSectionsPresheaf B S hS M
-  obtain ⟨@⟨V₀, w₀⟩, a, b, -⟩ := IsCofilteredOrEmpty.cone_objs
-    (C := Φ.fiber.Elements) (Φ.fiber.elementsMk V p) (Φ.fiber.elementsMk V' w')
-  have ha := Φ.toPresheafFiber_w_apply a.hom w₀ P s
-  have hb := Φ.toPresheafFiber_w_apply b.hom w₀ P n
-  rw [a.map_val] at ha
-  rw [b.map_val] at hb
+  obtain ⟨⟨V₀, w₀⟩, a, b, -⟩ := IsCofilteredOrEmpty.cone_objs
+    (C := Φ.fiber.Elements) ⟨V, p⟩ ⟨V', w'⟩
+  have ha := Φ.toPresheafFiber_w_apply a.1 w₀ P s
+  have hb := Φ.toPresheafFiber_w_apply b.1 w₀ P n
+  rw [a.2] at ha
+  rw [b.2] at hb
   have heq := he.symm
   rw [← ha, ← hb] at heq
   obtain ⟨V₁, c, w₁, hc, hcs⟩ := (Φ.toPresheafFiber_eq_iff' V₀ w₀ _ _).1 heq
-  refine ⟨V₁, c ≫ a.hom, w₁, ?_, ?_⟩
-  · change Φ.fiber.map (c ≫ a.hom) w₁ = p
-    rw [Functor.map_comp, types_comp_apply, hc, a.map_val]
-  · have hn' := N.map_mem (c ≫ b.hom).op hn
-    have e : M.val.map (c ≫ a.hom).op s = M.val.map (c ≫ b.hom).op n := by
-      have e1 := PresheafOfModules.map_comp_apply M.val a.hom.op c.op s
-      have e2 := PresheafOfModules.map_comp_apply M.val b.hom.op c.op n
+  refine ⟨V₁, c ≫ a.1, w₁, ?_, ?_⟩
+  · change Φ.fiber.map (c ≫ a.1) w₁ = p
+    rw [Functor.map_comp, types_comp_apply, hc, a.2]
+  · have hn' := N.map_mem (c ≫ b.1).op hn
+    have e : M.val.map (c ≫ a.1).op s = M.val.map (c ≫ b.1).op n := by
+      have e1 := PresheafOfModules.map_comp_apply M.val a.1.op c.op s
+      have e2 := PresheafOfModules.map_comp_apply M.val b.1.op c.op n
       exact e1.trans (hcs.trans e2.symm)
     rw [e]
     exact hn'
@@ -166,29 +165,29 @@ end Locality
 section Sums
 
 variable {X Y : AlgebraicSpaces B S hS} (g : Y ⟶ X) (hg : IsEtale B S hS g.hom)
-  {M : Modules.{u, u} B S hS X.obj X.property}
+  {M : Modules.{u, u} B S hS X.1 X.2}
 
 /-- The germ at a pushed lift of the restriction of a section of `M|_Y` along a morphism of the
 fibre category of the point of `Y` is the germ of the section itself. -/
-theorem toPresheafFiber_pushLift_map {x : GeometricPoint B S hS X.obj}
+theorem toPresheafFiber_pushLift_map {x : GeometricPoint B S hS X.1}
     (t : GeometricPointLift B S hS g.hom x)
-    {V₀ V₁ : SmallEtale B S hS Y.obj} {w₀ : (liftSitePoint B S hS g t).fiber.obj V₀}
+    {V₀ V₁ : SmallEtale B S hS Y.1} {w₀ : (liftSitePoint B S hS g t).fiber.obj V₀}
     {w₁ : (liftSitePoint B S hS g t).fiber.obj V₁} (a : V₀ ⟶ V₁)
     (ha : (liftSitePoint B S hS g t).fiber.map a w₀ = w₁)
     (n : ((etaleModulePullback.{u, u} B S hS g hg).obj M).val.obj (op V₁)) :
-    (etaleSitePoint B S hS X.obj x X.property).toPresheafFiber _ (pushLift B S hS g hg V₀ t w₀)
+    (etaleSitePoint B S hS X.1 x X.2).toPresheafFiber _ (pushLift B S hS g hg V₀ t w₀)
         (etaleModuleSectionsPresheaf B S hS M)
         (((etaleModulePullback.{u, u} B S hS g hg).obj M).val.map a.op n) =
-      (etaleSitePoint B S hS X.obj x X.property).toPresheafFiber _ (pushLift B S hS g hg V₁ t w₁)
+      (etaleSitePoint B S hS X.1 x X.2).toPresheafFiber _ (pushLift B S hS g hg V₁ t w₁)
         (etaleModuleSectionsPresheaf B S hS M) n := by
-  refine ((etaleSitePoint B S hS X.obj x X.property).toPresheafFiber_w_apply
+  refine ((etaleSitePoint B S hS X.1 x X.2).toPresheafFiber_w_apply
     ((smallEtalePostcomp B S hS g hg).map a) (pushLift B S hS g hg V₀ t w₀)
     (etaleModuleSectionsPresheaf B S hS M) n).trans ?_
   rw [pushLift_map, ha]
 
 /-- The sum of two sections of a submodule of `M|_Y`, as a section of `M`. -/
 theorem add_mem_etaleSubmodule_obj
-    (N : ((etaleModulePullback.{u, u} B S hS g hg).obj M).Submodule) {V : SmallEtale B S hS Y.obj}
+    (N : ((etaleModulePullback.{u, u} B S hS g hg).obj M).Submodule) {V : SmallEtale B S hS Y.1}
     (n₁ n₂ : ((etaleModulePullback.{u, u} B S hS g hg).obj M).val.obj (op V))
     (h₁ : n₁ ∈ N.obj (op V)) (h₂ : n₂ ∈ N.obj (op V)) :
     ((n₁ : M.val.obj (op ((smallEtalePostcomp B S hS g hg).obj V))) + n₂) ∈ N.obj (op V) :=
@@ -198,29 +197,27 @@ theorem add_mem_etaleSubmodule_obj
 common chart lie in the germ set of `N ⊆ M|_Y` at a lift, so does the germ of their sum. -/
 theorem toPresheafFiber_add_mem_etaleGermSet
     (N : ((etaleModulePullback.{u, u} B S hS g hg).obj M).Submodule)
-    {x : GeometricPoint B S hS X.obj} (t : GeometricPointLift B S hS g.hom x)
-    {Z : SmallEtale B S hS X.obj} (z : (etaleSitePoint B S hS X.obj x X.property).fiber.obj Z)
+    {x : GeometricPoint B S hS X.1} (t : GeometricPointLift B S hS g.hom x)
+    {Z : SmallEtale B S hS X.1} (z : (etaleSitePoint B S hS X.1 x X.2).fiber.obj Z)
     (s₁ s₂ : M.val.obj (op Z))
-    (h₁ : (etaleSitePoint B S hS X.obj x X.property).toPresheafFiber Z z
+    (h₁ : (etaleSitePoint B S hS X.1 x X.2).toPresheafFiber Z z
       (etaleModuleSectionsPresheaf B S hS M) s₁ ∈ etaleGermSet B S hS g hg N t)
-    (h₂ : (etaleSitePoint B S hS X.obj x X.property).toPresheafFiber Z z
+    (h₂ : (etaleSitePoint B S hS X.1 x X.2).toPresheafFiber Z z
       (etaleModuleSectionsPresheaf B S hS M) s₂ ∈ etaleGermSet B S hS g hg N t) :
-    (etaleSitePoint B S hS X.obj x X.property).toPresheafFiber Z z
+    (etaleSitePoint B S hS X.1 x X.2).toPresheafFiber Z z
       (etaleModuleSectionsPresheaf B S hS M) (s₁ + s₂) ∈ etaleGermSet B S hS g hg N t := by
   obtain ⟨V₁, w₁, n₁, hn₁, he₁⟩ := h₁
   obtain ⟨V₂, w₂, n₂, hn₂, he₂⟩ := h₂
-  obtain ⟨@⟨V₀, w₀⟩, a, b, -⟩ := IsCofilteredOrEmpty.cone_objs
-    (C := (liftSitePoint B S hS g t).fiber.Elements)
-      ((liftSitePoint B S hS g t).fiber.elementsMk V₁ w₁)
-      ((liftSitePoint B S hS g t).fiber.elementsMk V₂ w₂)
+  obtain ⟨⟨V₀, w₀⟩, a, b, -⟩ := IsCofilteredOrEmpty.cone_objs
+    (C := (liftSitePoint B S hS g t).fiber.Elements) ⟨V₁, w₁⟩ ⟨V₂, w₂⟩
   exact ⟨V₀, w₀, _, add_mem_etaleSubmodule_obj B S hS g hg N _ _
-      (N.map_mem a.hom.op hn₁) (N.map_mem b.hom.op hn₂),
-    (etaleSitePoint B S hS X.obj x X.property).toPresheafFiber_add M.val _ z _ _ s₁ s₂
-      ((toPresheafFiber_pushLift_map B S hS g hg t a.hom a.map_val n₁).trans he₁)
-      ((toPresheafFiber_pushLift_map B S hS g hg t b.hom b.map_val n₂).trans he₂)⟩
+      (N.map_mem a.1.op hn₁) (N.map_mem b.1.op hn₂),
+    (etaleSitePoint B S hS X.1 x X.2).toPresheafFiber_add M.val _ z _ _ s₁ s₂
+      ((toPresheafFiber_pushLift_map B S hS g hg t a.1 a.2 n₁).trans he₁)
+      ((toPresheafFiber_pushLift_map B S hS g hg t b.1 b.2 n₂).trans he₂)⟩
 
 /-- The sum of two sections of the étale pullback `M|_Y` is their sum as sections of `M`. -/
-theorem etaleModulePullback_add_eq {V : SmallEtale B S hS Y.obj}
+theorem etaleModulePullback_add_eq {V : SmallEtale B S hS Y.1}
     (a b : ((etaleModulePullback.{u, u} B S hS g hg).obj M).val.obj (op V)) :
     (a + b : ((etaleModulePullback.{u, u} B S hS g hg).obj M).val.obj (op V)) =
       ((a : M.val.obj (op ((smallEtalePostcomp B S hS g hg).obj V))) + b) := rfl
@@ -230,15 +227,15 @@ over a chart of `Y`, summed in `M|_Y`. -/
 theorem toPresheafFiber_add_mem_etaleGermSet_of_pullback {Y' : AlgebraicSpaces B S hS}
     (g' : Y' ⟶ X) (hg' : IsEtale B S hS g'.hom)
     (Q : ((etaleModulePullback.{u, u} B S hS g' hg').obj M).Submodule)
-    {x : GeometricPoint B S hS X.obj} (t : GeometricPointLift B S hS g.hom x)
-    (t' : GeometricPointLift B S hS g'.hom x) {V : SmallEtale B S hS Y.obj}
+    {x : GeometricPoint B S hS X.1} (t : GeometricPointLift B S hS g.hom x)
+    (t' : GeometricPointLift B S hS g'.hom x) {V : SmallEtale B S hS Y.1}
     (w : (liftSitePoint B S hS g t).fiber.obj V)
     (a b : ((etaleModulePullback.{u, u} B S hS g hg).obj M).val.obj (op V))
-    (ha : (etaleSitePoint B S hS X.obj x X.property).toPresheafFiber _ (pushLift B S hS g hg V t w)
+    (ha : (etaleSitePoint B S hS X.1 x X.2).toPresheafFiber _ (pushLift B S hS g hg V t w)
       (etaleModuleSectionsPresheaf B S hS M) a ∈ etaleGermSet B S hS g' hg' Q t')
-    (hb : (etaleSitePoint B S hS X.obj x X.property).toPresheafFiber _ (pushLift B S hS g hg V t w)
+    (hb : (etaleSitePoint B S hS X.1 x X.2).toPresheafFiber _ (pushLift B S hS g hg V t w)
       (etaleModuleSectionsPresheaf B S hS M) b ∈ etaleGermSet B S hS g' hg' Q t') :
-    (etaleSitePoint B S hS X.obj x X.property).toPresheafFiber _ (pushLift B S hS g hg V t w)
+    (etaleSitePoint B S hS X.1 x X.2).toPresheafFiber _ (pushLift B S hS g hg V t w)
       (etaleModuleSectionsPresheaf B S hS M) (a + b) ∈ etaleGermSet B S hS g' hg' Q t' := by
   rw [etaleModulePullback_add_eq]
   exact toPresheafFiber_add_mem_etaleGermSet B S hS g' hg' Q t' (pushLift B S hS g hg V t w)
@@ -252,7 +249,7 @@ theorem etaleGermSet_sup_subset {Y' : AlgebraicSpaces B S hS} (g' : Y' ⟶ X)
     (hg' : IsEtale B S hS g'.hom)
     (N₁ N₂ : ((etaleModulePullback.{u, u} B S hS g hg).obj M).Submodule)
     (Q : ((etaleModulePullback.{u, u} B S hS g' hg').obj M).Submodule)
-    {x : GeometricPoint B S hS X.obj} (t : GeometricPointLift B S hS g.hom x)
+    {x : GeometricPoint B S hS X.1} (t : GeometricPointLift B S hS g.hom x)
     (t' : GeometricPointLift B S hS g'.hom x)
     (h₁ : etaleGermSet B S hS g hg N₁ t ⊆ etaleGermSet B S hS g' hg' Q t')
     (h₂ : etaleGermSet B S hS g hg N₂ t ⊆ etaleGermSet B S hS g' hg' Q t') :

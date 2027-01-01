@@ -59,8 +59,7 @@ theorem exists_isResolution_of_forall_eq_bot_or_eq_top
       ringKrullDim A = 2 → (letI := IsRegularLocalRing.isDomain A; DefinesRationalSingularity A))
     (hgorenstein : ∀ (A : Type u) [CommRing A] [IsLocalRing A] [IsNormalDomain A]
       (hN : IsNagataRing A), ringKrullDim A = 2 → DefinesRationalSingularity A →
-      (letI := hN.isNoetherianRing;
-        ∃ K : DerivedCategory (ModuleCat.{u} A), Dualizing.IsDualizingComplex K) →
+      (letI := hN.1; ∃ K : DerivedCategory (ModuleCat.{u} A), Dualizing.IsDualizingComplex K) →
       ∃ (Y : Scheme.{u}) (f : Y ⟶ Spec (.of A)),
         Stacks.ResolutionOfSurfaces.NormalizedPointBlowupChain (Spec (.of A))
           {IsLocalRing.closedPoint A} Y f ∧
@@ -69,7 +68,7 @@ theorem exists_isResolution_of_forall_eq_bot_or_eq_top
     (hdoublePoint : ∀ (A : Type u) [CommRing A] [IsLocalRing A] [IsNormalDomain A]
       (hN : IsNagataRing A), ringKrullDim A = 2 → DefinesRationalSingularity A →
       IsNormalRing (AdicCompletion (maximalIdeal A) A) →
-      (letI := hN.isNoetherianRing; Dualizing.IsGorensteinLocalRing A) →
+      (letI := hN.1; Dualizing.IsGorensteinLocalRing A) →
       ∃ (Y : Scheme.{u}) (f : Y ⟶ Spec (.of A)),
         Stacks.ResolutionOfSurfaces.NormalizedPointBlowupChain (Spec (.of A))
           {IsLocalRing.closedPoint A} Y f ∧ IsRegular Y)
@@ -94,8 +93,8 @@ theorem exists_isResolution_of_forall_eq_bot_or_eq_top
        Module.finrank (FractionRing R) (FractionRing A) = p ∧
         ¬ Algebra.IsSeparable (FractionRing R) (FractionRing A)) →
       IsReductionToRationalSingularitiesPossible A)
-    (hreduction : ∀ (A : Type u) [CommRing A] [IsLocalRing A] [IsNormalDomain A],
-      IsNagataRing A → ringKrullDim A = 2 → IsReductionToRationalSingularitiesPossible A →
+    (hreduction : ∀ (A : Type u) [CommRing A] [IsLocalRing A] [IsNormalDomain A]
+      (hN : IsNagataRing A), ringKrullDim A = 2 → IsReductionToRationalSingularitiesPossible A →
       ∃ (X : Scheme.{u}) (f : X ⟶ Spec (.of A)),
         Stacks.ResolutionOfSurfaces.NormalizedPointBlowupChain (Spec (.of A))
           {IsLocalRing.closedPoint A} X f ∧

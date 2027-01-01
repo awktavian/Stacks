@@ -12,6 +12,8 @@ isomorphism, and that the property is preserved by the comparison `boxSheafHomMa
 
 ## Main results
 
+* `CategoryTheory.isIso_of_bijective_precomp`: a morphism precomposition with which is bijective
+  onto every object is an isomorphism.
 * `Stacks.Cohomology.DerivedKunnethExt.isIso_sheafHomEvalEquiv_of_bijective`: the transpose of `x`
   is an isomorphism as soon as `φ ↦ x ≫ R𝓗om(K, φ)` is a bijection onto every target.
 * `Stacks.Cohomology.DerivedKunnethExt.injective_comp_map_of_isIso`: if the transpose of `s` is an
@@ -29,10 +31,22 @@ open Stacks.SheafOfModules.DerivedMonoidal
 
 universe u
 
+namespace CategoryTheory
+
+/-- **A morphism precomposition with which is bijective onto every object is an isomorphism.** -/
+theorem isIso_of_bijective_precomp {C : Type*} [Category C] {A B : C} (θ : A ⟶ B)
+    (h : ∀ T : C, Function.Bijective (fun φ : B ⟶ T => θ ≫ φ)) : IsIso θ := by
+  obtain ⟨g, hg⟩ := (h A).2 (𝟙 A)
+  have hg' : θ ≫ g = 𝟙 A := hg
+  exact ⟨⟨g, hg', (h B).1 (by simp [reassoc_of% hg'])⟩⟩
+
+end CategoryTheory
+
 namespace Stacks.Cohomology.DerivedKunnethExt
 
 attribute [local instance] HasDerivedCategory.standard
 
+attribute [local implicit_reducible] CategoryTheory.sheafCompose
 
 attribute [local instance_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
 
@@ -49,7 +63,7 @@ theorem isIso_sheafHomEvalEquiv_of_bijective {C K : DerivedCategory (Mod Z.sheaf
     (hx : ∀ T : DerivedCategory (Mod Z.sheaf), Function.Bijective (fun φ : K ⟶ T =>
       x ≫ ((Stacks.SheafOfModules.derivedSheafHom Z.sheaf).obj (op K)).map φ)) :
     IsIso (sheafHomEvalEquiv Z C K K x) := by
-  refine isIso_of_coyoneda_map_bijective _ fun T => ?_
+  refine CategoryTheory.isIso_of_bijective_precomp _ fun T => ?_
   have hf : (fun φ : K ⟶ T => sheafHomEvalEquiv Z C K K x ≫ φ) = sheafHomEvalEquiv Z C K T ∘
       fun φ => x ≫ ((Stacks.SheafOfModules.derivedSheafHom Z.sheaf).obj (op K)).map φ := by
     funext φ
@@ -82,8 +96,8 @@ theorem comp_map_add {C Z₀ Z' : DerivedCategory (Mod Z.sheaf)} (s : C ⟶ shea
 /-- The flip of the middle two factors is an isomorphism. -/
 instance isIso_middleFour (H G A B : DerivedCategory (Mod Z.sheaf)) :
     IsIso (middleFour Z H G A B) := by
-  let := canonicalDerivedMonoidal Z.sheaf
-  let := canonicalDerivedSymmetric Z.sheaf
+  letI := canonicalDerivedMonoidal Z.sheaf
+  letI := canonicalDerivedSymmetric Z.sheaf
   exact ⟨⟨tensorδ H G A B, tensorμ_tensorδ H G A B, tensorδ_tensorμ H G A B⟩⟩
 
 end OneSpace

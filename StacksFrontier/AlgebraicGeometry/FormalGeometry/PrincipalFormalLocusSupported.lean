@@ -62,7 +62,7 @@ lie in `V(I)`, the comparison map `colim_V Γ(V, F) ⟶ lim Γ(U, F / Iⁿ F)` o
 isomorphism. -/
 theorem isIso_comparisonMap_of_associatedPoints_le [IsNoetherianRing A]
     (F : (complementZeroLocus A a : Scheme).Modules) [F.IsCoherent]
-    (hAss : ∀ x ∈ Stacks.Divisors.associatedPoints F, I ≤ x.val.asIdeal) :
+    (hAss : ∀ x ∈ Stacks.Divisors.associatedPoints F, I ≤ x.1.asIdeal) :
     IsIso (comparisonMap A I a F) := by
   set J := idealSheafNearVanishing A I a with hJ
   have hqf := Stacks.AlgebraicGeometry.CoherentTFAE.isQuasicoherent_isFiniteType_of_isCoherent F
@@ -104,7 +104,7 @@ theorem isIso_comparisonMap_of_associatedPoints_le [IsNoetherianRing A]
         (ConcreteCategory.hom (projNearVanishing A I a F T n) t') := by
     rw [← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply, comparisonAt_π]
   rw [hc, hinv]
-  change ConcreteCategory.hom ((adicProj J F n).app ⊤) t = _
+  show ConcreteCategory.hom ((adicProj J F n).app ⊤) t = _
   rcases le_total n.unop N with hn | hn
   · have h : op N ⟶ n := (homOfLE hn).op
     rw [← adicProj_comp_map J F h, Scheme.Modules.Hom.comp_app, ConcreteCategory.comp_apply, ht,

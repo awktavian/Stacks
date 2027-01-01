@@ -155,7 +155,7 @@ lemma mapHomotopyCategoryPlusIsoOfCompIso_hom_app_quotient (F : C ⥤ D) (G : D 
         (ObjectProperty.homMk ((NatTrans.mapHomologicalComplex e.hom _).app K.obj) :
           (F ⋙ G).mapCochainComplexPlus.obj K ⟶ H.mapCochainComplexPlus.obj K) := by
   ext : 1
-  change (HomotopyCategory.quotient E _).map
+  show (HomotopyCategory.quotient E _).map
       ((mapHomologicalComplexCompIso (Iso.refl (F ⋙ G)) _).inv.app K.obj) ≫
     (HomotopyCategory.quotient E _).map
       ((mapHomologicalComplexCompIso e _).hom.app K.obj) = _
@@ -163,6 +163,7 @@ lemma mapHomotopyCategoryPlusIsoOfCompIso_hom_app_quotient (F : C ⥤ D) (G : D 
   congr 1
   ext n
   simp [mapHomologicalComplexCompIso]
+  rfl
 
 /-- Pasting three commutative squares. -/
 lemma comp_eq_of_three_squares {A : Type*} [Category* A]
@@ -193,7 +194,7 @@ lemma mapCochainComplexPlusDerivedUnit_app_comp_rightDerivedFunctorPlusIsoOfComp
     (ObjectProperty.homMk ((NatTrans.mapHomologicalComplex e.hom _).app K.obj) :
       (F ⋙ G).mapCochainComplexPlus.obj K ⟶ H.mapCochainComplexPlus.obj K)
   have hfac := rightDerivedNatTrans_app (F ⋙ G).rightDerivedFunctorPlus H.rightDerivedFunctorPlus
-    (F ⋙ G).rightDerivedFunctorPlusUnith H.rightDerivedFunctorPlusUnith
+    (F ⋙ G).rightDerivedFunctorPlusUnit H.rightDerivedFunctorPlusUnit
     (HomotopyCategory.Plus.quasiIso C)
     (isoWhiskerRight (Stacks.EtaleCohomology.mapHomotopyCategoryPlusIsoOfCompIso F G H e)
       DerivedCategory.Plus.Qh).hom ((HomotopyCategory.Plus.quotient C).obj K)
@@ -392,12 +393,12 @@ lemma twistResolutionIso_hom_comp [F₁.PreservesInjectiveObjects] {K T : Cochai
         DerivedCategory.Plus.Q.map (twistChainEndo P F₁ F₂ θ T g) := by
     rw [IsIso.eq_inv_comp, ← Category.assoc, hc, Category.assoc, IsIso.hom_inv_id,
       Category.comp_id]
-  change DerivedCategory.Plus.ι.map _ ≫ DerivedCategory.Plus.ι.map _ =
+  show DerivedCategory.Plus.ι.map _ ≫ DerivedCategory.Plus.ι.map _ =
     DerivedCategory.Plus.ι.map _ ≫ DerivedCategory.Plus.ι.map
       (DerivedCategory.Plus.Q.map (twistChainEndo P F₁ F₂ θ T g))
   rw [← Functor.map_comp, ← Functor.map_comp]
   congr 1
-  change derivedTwistEndo P F₁ F₂ θ K τ ≫ (F₂.rightDerivedFunctorPlus.map
+  show derivedTwistEndo P F₁ F₂ θ K τ ≫ (F₂.rightDerivedFunctorPlus.map
       (F₁.rightDerivedFunctorPlus.map (DerivedCategory.Plus.Q.map ψ)) ≫
         CategoryTheory.inv (twistComparison F₁ F₂ T)) =
     (F₂.rightDerivedFunctorPlus.map
@@ -426,12 +427,12 @@ lemma twistResolutionIso_naturality [F₁.PreservesInjectiveObjects]
           (F₁.rightDerivedFunctorPlus.map (DerivedCategory.Plus.Q.map φ')) ≫
         CategoryTheory.inv (twistComparison F₁ F₂ T') := by
     rw [IsIso.inv_comp_eq, ← reassoc_of% hn, IsIso.hom_inv_id, Category.comp_id]
-  change DerivedCategory.Plus.ι.map _ ≫ DerivedCategory.Plus.ι.map _ =
+  show DerivedCategory.Plus.ι.map _ ≫ DerivedCategory.Plus.ι.map _ =
     DerivedCategory.Plus.ι.map _ ≫ DerivedCategory.Plus.ι.map
       (DerivedCategory.Plus.Q.map (F₂.mapCochainComplexPlus.map (F₁.mapCochainComplexPlus.map φ')))
   rw [← Functor.map_comp, ← Functor.map_comp]
   congr 1
-  change F₂.rightDerivedFunctorPlus.map
+  show F₂.rightDerivedFunctorPlus.map
       (F₁.rightDerivedFunctorPlus.map (DerivedCategory.Plus.Q.map φ)) ≫
       (F₂.rightDerivedFunctorPlus.map
         (F₁.rightDerivedFunctorPlus.map (DerivedCategory.Plus.Q.map ψ')) ≫
@@ -577,7 +578,7 @@ theorem TwistResolution.nonempty {S : ShortComplex (CochainComplex C ℤ)} (hS :
   obtain ⟨e₁, e₂, e₃⟩ := Q_map_τ_eq_of_Qh_map_twoStepComplexMap_eq hS hT' hTinj _ _ hg
   have q₁ : QuasiIso ψ.τ₁ := inferInstanceAs (QuasiIso R₁.ι)
   have q₃ : QuasiIso ψ.τ₃ := by
-    change QuasiIso (resτ₃ R₃.ι)
+    show QuasiIso (resτ₃ R₃.ι)
     unfold resτ₃
     infer_instance
   exact ⟨⟨T, sp, hT, hT₁, plus_X₂_of_shortExact hT hT₁ hT₃, hT₃, i₁, i₂, i₃, ψ, q₁,

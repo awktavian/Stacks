@@ -58,15 +58,15 @@ variable {X : Scheme.{u}} (I : X.IdealSheafData) (U : X.affineOpens) (a : I.idea
 /-- **The image of the standard affine chart at `a` is the relative-`Proj` chart's image of the
 standard open of the degree-one generator of `a`.** -/
 theorem chartOpen_eq_image :
-    (chartOpen I U a).val =
+    (chartOpen I U a).1 =
       Situation.relativeProjChart (reesSituation I) U ''ᵁ
-        Proj.basicOpen ((reesSituation I).sectionRingGrading U.val) (reesDegreeOne I U a).val := by
+        Proj.basicOpen ((reesSituation I).sectionRingGrading U.1) (reesDegreeOne I U a).1 := by
   refine TopologicalSpace.Opens.ext ?_
-  change Set.range (chart I U a) = _
+  show Set.range (chart I U a) = _
   rw [range_chart I U a]
   refine Set.ext fun z => ⟨?_, ?_⟩
   · rintro ⟨y, rfl⟩
-    exact ⟨y.val, y.property, rfl⟩
+    exact ⟨y.1, y.2, rfl⟩
   · rintro ⟨w, hw, rfl⟩
     exact ⟨⟨w, hw⟩, rfl⟩
 
@@ -74,8 +74,8 @@ theorem chartOpen_eq_image :
 under the relative-`Proj` chart over `U`, of the image of the standard affine chart at `a` is the
 standard open of the degree-one generator of `a`. -/
 theorem preimage_relativeProjChart_chartOpen :
-    Situation.relativeProjChart (reesSituation I) U ⁻¹ᵁ (chartOpen I U a).val =
-      Proj.basicOpen ((reesSituation I).sectionRingGrading U.val) (reesDegreeOne I U a).val := by
+    Situation.relativeProjChart (reesSituation I) U ⁻¹ᵁ (chartOpen I U a).1 =
+      Proj.basicOpen ((reesSituation I).sectionRingGrading U.1) (reesDegreeOne I U a).1 := by
   rw [chartOpen_eq_image I U a, Scheme.Hom.preimage_image_eq]
 
 end Stacks.BlowUpChartCover

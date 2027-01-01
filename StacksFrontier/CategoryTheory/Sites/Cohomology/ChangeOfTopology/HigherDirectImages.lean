@@ -6,7 +6,6 @@ public import StacksFrontier.Algebra.Homology.RightDerivedCoEdge
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.Localization.AbelianSheavesOnALocalizedSite
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.ChangeOfTopology.ComparisonClass
 import StacksCore.Tactic.StacksAttribute
-public import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-! # Higher direct images under a change of topology
 

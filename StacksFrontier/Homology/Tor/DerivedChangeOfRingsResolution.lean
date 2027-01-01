@@ -77,15 +77,15 @@ universe uR uA uM wR wA
 
 /-- **Stacks 06Y4 at the universes of the extension-of-scalars adjunction.** Every object of
 `D(R)` is isomorphic to `DerivedCategory.Q` of a K-flat complex, with the K-flatness spelled as
-`CochainComplex.KFlat.{uR, uM}`. -/
+`CochainComplex.KFlat.{uR, max uM uA}`. -/
 theorem exists_kFlat_model {R : Type uR} [CommRing R]
-    [HasDerivedCategory.{wR} (ModuleCat.{max uR uM} R)]
-    (Z : DerivedCategory (ModuleCat.{max uR uM} R)) :
-    ∃ X : CochainComplex (ModuleCat.{max uR uM} R) ℤ,
-      CochainComplex.KFlat.{uR, uM} X ∧ Nonempty (Z ≅ DerivedCategory.Q.obj X) := by
+    [HasDerivedCategory.{wR} (ModuleCat.{max uR uA uM} R)]
+    (Z : DerivedCategory (ModuleCat.{max uR uA uM} R)) :
+    ∃ X : CochainComplex (ModuleCat.{max uR uA uM} R) ℤ,
+      CochainComplex.KFlat.{uR, max uM uA} X ∧ Nonempty (Z ≅ DerivedCategory.Q.obj X) := by
   obtain ⟨M, ⟨e⟩⟩ := Functor.EssSurj.mem_essImage
-    (F := DerivedCategory.Q (C := ModuleCat.{max uR uM} R)) Z
-  obtain ⟨X, q, hX, -, hq, -⟩ := CochainComplex.KFlat.exists_kFlat_resolution.{uR, uM} M
+    (F := DerivedCategory.Q (C := ModuleCat.{max uR uA uM} R)) Z
+  obtain ⟨X, q, hX, -, hq, -⟩ := CochainComplex.KFlat.exists_kFlat_resolution.{uR, max uM uA} M
   have := hq
   exact ⟨X, hX, ⟨e.symm ≪≫ (asIso (DerivedCategory.Q.map q)).symm⟩⟩
 

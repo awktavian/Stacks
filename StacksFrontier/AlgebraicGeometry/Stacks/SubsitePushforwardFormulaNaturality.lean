@@ -113,15 +113,15 @@ lemma ranCounit_ran_map_apply (L : C ⥤ D) (ℋ 𝒢 : Cᵒᵖ ⥤ Type w)
 category of structured arrows to the opposite of the index category of costructured arrows. -/
 lemma pushforwardCostrSectionsEquiv_val (g : C ⥤ D) (Y : D) (ℱ : Cᵒᵖ ⥤ Type w)
     (σ : (StructuredArrow.proj (op Y) g.op ⋙ ℱ).sections) (c : C) (b : g.obj c ⟶ Y) :
-    (Presheaf.pushforwardCostrSectionsEquiv g Y ℱ σ).val (op (CostructuredArrow.mk b)) =
-      σ.val (StructuredArrow.mk (Y := op c) b.op) :=
+    (Presheaf.pushforwardCostrSectionsEquiv g Y ℱ σ).1 (op (CostructuredArrow.mk b)) =
+      σ.1 (StructuredArrow.mk (Y := op c) b.op) :=
   rfl
 
 /-- The inverse transport, read at an arrow `b : g.obj c ⟶ Y`. -/
 lemma pushforwardCostrSectionsEquiv_symm_val (g : C ⥤ D) (Y : D) (ℱ : Cᵒᵖ ⥤ Type w)
     (τ : ((CostructuredArrow.proj g Y).op ⋙ ℱ).sections) (c : C) (b : g.obj c ⟶ Y) :
-    ((Presheaf.pushforwardCostrSectionsEquiv g Y ℱ).symm τ).val
-        (StructuredArrow.mk (Y := op c) b.op) = τ.val (op (CostructuredArrow.mk b)) := by
+    ((Presheaf.pushforwardCostrSectionsEquiv g Y ℱ).symm τ).1
+        (StructuredArrow.mk (Y := op c) b.op) = τ.1 (op (CostructuredArrow.mk b)) := by
   conv_rhs => rw [← Equiv.apply_symm_apply (Presheaf.pushforwardCostrSectionsEquiv g Y ℱ) τ]
   exact (pushforwardCostrSectionsEquiv_val g Y ℱ _ c b).symm
 
@@ -199,7 +199,7 @@ theorem subsitePushforwardSectionsEquiv_apply
     (s : ((subsiteFunctor f P hPQ).op.ran.obj ℋ).obj (op y))
     (T : primedTwoFibreProduct p𝒳 p𝒴 f P c y) :
     ((Presheaf.globalSectionsEquivSections ((primedProjection p𝒳 p𝒴 f P c y).op ⋙ ℋ))
-        (subsitePushforwardSectionsEquiv p𝒳 p𝒴 f P hPQ h𝒴 hf c y ℋ s)).val (op T) =
+        (subsitePushforwardSectionsEquiv p𝒳 p𝒴 f P hPQ h𝒴 hf c y ℋ s)).1 (op T) =
       ((subsiteFunctor f P hPQ).op.ranCounit.app ℋ).app
           (op ((primedProjection p𝒳 p𝒴 f P c y).obj T))
         (((subsiteFunctor f P hPQ).op.ran.obj ℋ).map
@@ -226,9 +226,9 @@ theorem subsitePushforwardSectionsEquiv_naturality (η : ℋ ⟶ 𝒢)
   intro T
   rw [subsitePushforwardSectionsEquiv_apply (T := T.unop),
     Presheaf.globalSectionsEquivSections_naturality]
-  change _ = ((primedProjection p𝒳 p𝒴 f P c y).op.whiskerLeft η).app T
+  show _ = ((primedProjection p𝒳 p𝒴 f P c y).op.whiskerLeft η).app T
     (((Presheaf.globalSectionsEquivSections ((primedProjection p𝒳 p𝒴 f P c y).op ⋙ ℋ))
-      (subsitePushforwardSectionsEquiv p𝒳 p𝒴 f P hPQ h𝒴 hf c y ℋ s)).val T)
+      (subsitePushforwardSectionsEquiv p𝒳 p𝒴 f P hPQ h𝒴 hf c y ℋ s)).1 T)
   rw [subsitePushforwardSectionsEquiv_apply]
   exact ranCounit_ran_map_apply (subsiteFunctor f P hPQ) ℋ 𝒢 η s _ _
 
@@ -260,7 +260,7 @@ theorem primedPushforwardSectionsEquiv_apply
     (s : ((primedSiteFunctor B S hS f hf).op.ran.obj ℋ).obj (op y))
     (T : primedTwoFibreProduct B S hS f y) :
     ((Presheaf.globalSectionsEquivSections ((primedProjection B S hS f y).op ⋙ ℋ))
-        (primedPushforwardSectionsEquiv B S hS f hf y ℋ s)).val (op T) =
+        (primedPushforwardSectionsEquiv B S hS f hf y ℋ s)).1 (op T) =
       ((primedSiteFunctor B S hS f hf).op.ranCounit.app ℋ).app
           (op ((primedProjection B S hS f y).obj T))
         (((primedSiteFunctor B S hS f hf).op.ran.obj ℋ).map
@@ -302,7 +302,7 @@ theorem primedPushforwardSectionsEquiv_apply
     (s : ((primedSiteFunctor.{u, w} B S hS f hf).op.ran.obj ℋ).obj (op y))
     (T : primedTwoFibreProduct B S hS f y) :
     ((Presheaf.globalSectionsEquivSections ((primedProjection B S hS f y).op ⋙ ℋ))
-        (primedPushforwardSectionsEquiv B S hS f hf y ℋ s)).val (op T) =
+        (primedPushforwardSectionsEquiv B S hS f hf y ℋ s)).1 (op T) =
       ((primedSiteFunctor.{u, w} B S hS f hf).op.ranCounit.app ℋ).app
           (op ((primedProjection B S hS f y).obj T))
         (((primedSiteFunctor.{u, w} B S hS f hf).op.ran.obj ℋ).map

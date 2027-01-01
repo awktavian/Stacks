@@ -86,7 +86,7 @@ theorem topologicalKrullDim_supp_inter_pullback_add_le (K : Type u) [Field K]
     rw [hX, (topologicalKrullDim_eq_bot_iff_isEmpty _).2 inferInstance, WithBot.bot_add]
     exact bot_le
   · have : Nonempty (SheafOfModules.supp F ∩ SheafOfModules.supp G : Set Y) :=
-      (Set.ne_empty_iff_nonempty.1 hS).to_subtype
+      (Set.nonempty_iff_ne_empty.2 hS).to_subtype
     obtain ⟨m, hm, hmd⟩ := exists_nat_topologicalKrullDim_le_of_add_le
       (T := (SheafOfModules.supp F ∩ SheafOfModules.supp G : Set Y)) (N := r + s)
       (by push_cast; exact hFG)
@@ -112,7 +112,7 @@ private theorem flatPullback_torFormulaCycleIntersectionProduct_eq_zero_of_neg (
         (relativeDimension_of_flat_of_isVariety K sX sY f hbase e he) d
         ⟨torFormulaCycleIntersectionProduct (fieldChowSituation K) sY hY d a b,
           torFormulaCycleIntersectionProduct_mem_cyclesOfDimension (fieldChowSituation K) sY hY
-            d a b⟩).val = 0 := by
+            d a b⟩).1 = 0 := by
   let : LocallyOfFiniteType f := locallyOfFiniteType_of_isVariety_comp K sX sY f hbase
   let : IsLocallyNoetherian Y := LocallyOfFiniteType.isLocallyNoetherian sY
   let : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian sX
@@ -169,7 +169,7 @@ theorem flatPullback_coherentSheafCycleProduct_of_add_eq (K : Type u) [Field K] 
               (coherentSheafCycle (fieldChowSituation K) sY F (r : ℤ) hFrY)
               (coherentSheafCycle (fieldChowSituation K) sY G (s : ℤ) hGsY),
             torFormulaCycleIntersectionProduct_mem_cyclesOfDimension (fieldChowSituation K) sY hY
-              n _ _⟩).val =
+              n _ _⟩).1 =
         torFormulaCycleIntersectionProduct (fieldChowSituation K) sX hX (n + (e : ℤ))
           (coherentSheafCycle (fieldChowSituation K) sX ((Scheme.Modules.pullback f).obj F)
             ((r + e : ℕ) : ℤ) hFrX)
@@ -232,11 +232,7 @@ the source's own three dimension bounds on `Supp ℱ`, `Supp 𝒢` and their int
 `dim(Supp ℱ ∩ Supp 𝒢) + dim Y ≤ r + s`, as proper intersection is in Tag 0AZQ, and the \
 products are taken in the integer dimensions `(r : ℤ) + s - dim Y` and `(r : ℤ) + s - dim Y + e`. \
 Both products are the Section 43.17 product of cycles \
-`AlgebraicGeometry.TorFormula.torFormulaCycleIntersectionProduct` (Tag 0B08). The proof is the \
-source's: Tag 0B0W downstairs and upstairs, Tag 0AZF on each Tor summand, and the comparison \
-`f^*Torᵢ(ℱ, 𝒢) ≅ Torᵢ(f^*ℱ, f^*𝒢)` from Tag 079U and the exactness of `f^*`, which is \
-`AlgebraicGeometry.TorFormula.pullbackTorSheafIso`, proved in this library, so the statement \
-carries no hypothesis beyond the source's."]
+`AlgebraicGeometry.TorFormula.torFormulaCycleIntersectionProduct` (Tag 0B08)."]
 theorem flatPullback_coherentSheafCycleProduct_integerDimension (K : Type u) [Field K]
     [IsAlgClosed K] {X Y : Scheme.{u}} (sX : X ⟶ Spec (.of K)) (sY : Y ⟶ Spec (.of K))
     [IsVariety K sX] [IsVariety K sY] (hX : AlgebraicGeometry.IsRegular X)
@@ -277,7 +273,7 @@ theorem flatPullback_coherentSheafCycleProduct_integerDimension (K : Type u) [Fi
               (coherentSheafCycle (fieldChowSituation K) sY F (r : ℤ) hFrY)
               (coherentSheafCycle (fieldChowSituation K) sY G (s : ℤ) hGsY),
             torFormulaCycleIntersectionProduct_mem_cyclesOfDimension (fieldChowSituation K) sY hY
-              ((r : ℤ) + s - dY) _ _⟩).val =
+              ((r : ℤ) + s - dY) _ _⟩).1 =
         torFormulaCycleIntersectionProduct (fieldChowSituation K) sX hX ((r : ℤ) + s - dY + e)
           (coherentSheafCycle (fieldChowSituation K) sX ((Scheme.Modules.pullback f).obj F)
             ((r + e : ℕ) : ℤ) hFrX)
@@ -326,7 +322,7 @@ theorem flatPullback_coherentSheafCycleProduct_eq_zero_of_add_lt (K : Type u) [F
               (coherentSheafCycle (fieldChowSituation K) sY F (r : ℤ) hFrY)
               (coherentSheafCycle (fieldChowSituation K) sY G (s : ℤ) hGsY),
             torFormulaCycleIntersectionProduct_mem_cyclesOfDimension (fieldChowSituation K) sY hY
-              ((r : ℤ) + s - dY) _ _⟩).val = 0 ∧
+              ((r : ℤ) + s - dY) _ _⟩).1 = 0 ∧
         torFormulaCycleIntersectionProduct (fieldChowSituation K) sX hX ((r : ℤ) + s - dY + e)
           (coherentSheafCycle (fieldChowSituation K) sX ((Scheme.Modules.pullback f).obj F)
             ((r + e : ℕ) : ℤ) hFrX)
@@ -377,11 +373,11 @@ theorem torFormulaCycleIntersectionProduct_flatPullback_primeCycle_of_add_eq (K 
         (flatPullback (fieldChowSituation K) sX sY f hbase e
           (relativeDimension_of_flat_of_isVariety K sX sY f hbase e he) (r : ℤ)
           (cycleAssociatedToClosedSubscheme (fieldChowSituation K) sY
-            (integralComponentAt v).subschemeι (r : ℤ))).val
+            (integralComponentAt v).subschemeι (r : ℤ))).1
         (flatPullback (fieldChowSituation K) sX sY f hbase e
           (relativeDimension_of_flat_of_isVariety K sX sY f hbase e he) (s : ℤ)
           (cycleAssociatedToClosedSubscheme (fieldChowSituation K) sY
-            (integralComponentAt w).subschemeι (s : ℤ))).val =
+            (integralComponentAt w).subschemeι (s : ℤ))).1 =
       flatPullbackSubvarietyProductTotal K sX sY hX hY f hbase e he n v w := by
   let : LocallyOfFiniteType f := locallyOfFiniteType_of_isVariety_comp K sX sY f hbase
   let : IsLocallyNoetherian Y := LocallyOfFiniteType.isLocallyNoetherian sY
@@ -453,25 +449,25 @@ theorem flatPullback_torFormulaCycleIntersectionProduct_eq_of_add_eq
     (hrs : (r : ℤ) + s = dY + n)
     (α : CycleGroup (fieldChowSituation K) sY (r : ℤ))
     (β : CycleGroup (fieldChowSituation K) sY (s : ℤ))
-    (hαβ : AlgebraicCycle.IntersectProperly α.val β.val) :
+    (hαβ : AlgebraicCycle.IntersectProperly α.1 β.1) :
     letI : LocallyOfFiniteType f := locallyOfFiniteType_of_isVariety_comp K sX sY f hbase
     letI : IsLocallyNoetherian Y := LocallyOfFiniteType.isLocallyNoetherian sY
     letI : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian sX
     AlgebraicCycle.IntersectProperly
         (flatPullback (fieldChowSituation K) sX sY f hbase e
-          (relativeDimension_of_flat_of_isVariety K sX sY f hbase e he) (r : ℤ) α).val
+          (relativeDimension_of_flat_of_isVariety K sX sY f hbase e he) (r : ℤ) α).1
         (flatPullback (fieldChowSituation K) sX sY f hbase e
-          (relativeDimension_of_flat_of_isVariety K sX sY f hbase e he) (s : ℤ) β).val ∧
+          (relativeDimension_of_flat_of_isVariety K sX sY f hbase e he) (s : ℤ) β).1 ∧
       (flatPullback (fieldChowSituation K) sX sY f hbase e
           (relativeDimension_of_flat_of_isVariety K sX sY f hbase e he) n
-          ⟨torFormulaCycleIntersectionProduct (fieldChowSituation K) sY hY n α.val β.val,
+          ⟨torFormulaCycleIntersectionProduct (fieldChowSituation K) sY hY n α.1 β.1,
             torFormulaCycleIntersectionProduct_mem_cyclesOfDimension (fieldChowSituation K) sY hY
-              n α.val β.val⟩).val =
+              n α.1 β.1⟩).1 =
         torFormulaCycleIntersectionProduct (fieldChowSituation K) sX hX (n + (e : ℤ))
           (flatPullback (fieldChowSituation K) sX sY f hbase e
-            (relativeDimension_of_flat_of_isVariety K sX sY f hbase e he) (r : ℤ) α).val
+            (relativeDimension_of_flat_of_isVariety K sX sY f hbase e he) (r : ℤ) α).1
           (flatPullback (fieldChowSituation K) sX sY f hbase e
-            (relativeDimension_of_flat_of_isVariety K sX sY f hbase e he) (s : ℤ) β).val := by
+            (relativeDimension_of_flat_of_isVariety K sX sY f hbase e he) (s : ℤ) β).1 := by
   classical
   let : LocallyOfFiniteType f := locallyOfFiniteType_of_isVariety_comp K sX sY f hbase
   let : IsLocallyNoetherian Y := LocallyOfFiniteType.isLocallyNoetherian sY
@@ -483,17 +479,17 @@ theorem flatPullback_torFormulaCycleIntersectionProduct_eq_of_add_eq
   set P : ∀ d : ℤ, Y → CycleGroup (fieldChowSituation K) sY d := fun d v =>
     cycleAssociatedToClosedSubscheme (fieldChowSituation K) sY
       (integralComponentAt v).subschemeι d with hPdef
-  have hα : (Function.support α.val).Finite := finite_support_of_compactSpace α.val
-  have hβ : (Function.support β.val).Finite := finite_support_of_compactSpace β.val
+  have hα : (Function.support α.1).Finite := finite_support_of_compactSpace α.1
+  have hβ : (Function.support β.1).Finite := finite_support_of_compactSpace β.1
   -- a cycle's flat pullback, as a finite sum of cycles of pulled-back structure sheaves
   have hpull : ∀ (d : ℤ) (γ : CycleGroup (fieldChowSituation K) sY d)
-      (hγ : (Function.support γ.val).Finite),
-      (flatPullback (fieldChowSituation K) sX sY f hbase e hrel d γ).val =
-        ∑ v ∈ hγ.toFinset, γ.val v •
-          (flatPullback (fieldChowSituation K) sX sY f hbase e hrel d (P d v)).val := by
+      (hγ : (Function.support γ.1).Finite),
+      (flatPullback (fieldChowSituation K) sX sY f hbase e hrel d γ).1 =
+        ∑ v ∈ hγ.toFinset, γ.1 v •
+          (flatPullback (fieldChowSituation K) sX sY f hbase e hrel d (P d v)).1 := by
     intro d γ hγ
     have h1 : flatPullback (fieldChowSituation K) sX sY f hbase e hrel d γ =
-        ∑ v ∈ hγ.toFinset, γ.val v •
+        ∑ v ∈ hγ.toFinset, γ.1 v •
           flatPullback (fieldChowSituation K) sX sY f hbase e hrel d (P d v) := by
       conv_lhs => rw [cycle_eq_sum_zsmul_primeCycles γ hγ]
       rw [map_sum]
@@ -503,26 +499,24 @@ theorem flatPullback_torFormulaCycleIntersectionProduct_eq_of_add_eq
   -- the pairwise identity at each pair of components
   have hpair : ∀ v ∈ hα.toFinset, ∀ w ∈ hβ.toFinset,
       torFormulaCycleIntersectionProduct (fieldChowSituation K) sX hX (n + (e : ℤ))
-          (flatPullback (fieldChowSituation K) sX sY f hbase e hrel (r : ℤ) (P r v)).val
-          (flatPullback (fieldChowSituation K) sX sY f hbase e hrel (s : ℤ) (P s w)).val =
+          (flatPullback (fieldChowSituation K) sX sY f hbase e hrel (r : ℤ) (P r v)).1
+          (flatPullback (fieldChowSituation K) sX sY f hbase e hrel (s : ℤ) (P s w)).1 =
         flatPullbackSubvarietyProductTotal K sX sY hX hY f hbase e he n v w :=
     fun v hv w hw => torFormulaCycleIntersectionProduct_flatPullback_primeCycle_of_add_eq K sX sY hX
       hY f hbase e dY r s n hdY he hrs v w
-      ((mem_cyclesOfDimension_iff_forall_point (fieldChowSituation K) sY (r : ℤ) α.val).1
-          α.property v
+      ((mem_cyclesOfDimension_iff_forall_point (fieldChowSituation K) sY (r : ℤ) α.1).1 α.2 v
         (hα.mem_toFinset.1 hv))
-      ((mem_cyclesOfDimension_iff_forall_point (fieldChowSituation K) sY (s : ℤ) β.val).1
-          β.property w
+      ((mem_cyclesOfDimension_iff_forall_point (fieldChowSituation K) sY (s : ℤ) β.1).1 β.2 w
         (hβ.mem_toFinset.1 hw))
       (hαβ _ _ (by rw [genericPoint_closure_singleton]; exact hα.mem_toFinset.1 hv)
         (by rw [genericPoint_closure_singleton]; exact hβ.mem_toFinset.1 hw))
   -- the right-hand side, expanded by bilinearity
   have hRHS : torFormulaCycleIntersectionProduct (fieldChowSituation K) sX hX (n + (e : ℤ))
-        (flatPullback (fieldChowSituation K) sX sY f hbase e hrel (r : ℤ) α).val
-        (flatPullback (fieldChowSituation K) sX sY f hbase e hrel (s : ℤ) β).val =
-      ∑ v ∈ hα.toFinset, ∑ w ∈ hβ.toFinset, (α.val v * β.val w) •
+        (flatPullback (fieldChowSituation K) sX sY f hbase e hrel (r : ℤ) α).1
+        (flatPullback (fieldChowSituation K) sX sY f hbase e hrel (s : ℤ) β).1 =
+      ∑ v ∈ hα.toFinset, ∑ w ∈ hβ.toFinset, (α.1 v * β.1 w) •
         flatPullbackSubvarietyProductTotal K sX sY hX hY f hbase e he n v w := by
-    change cycleIntersectionProduct (torFormulaSubvarietyProductTotal (fieldChowSituation K) sX hX
+    show cycleIntersectionProduct (torFormulaSubvarietyProductTotal (fieldChowSituation K) sX hX
         (n + (e : ℤ))) _ _ = _
     rw [hpull _ α hα, hpull _ β hβ, cycleIntersectionProduct_sum_left]
     refine Finset.sum_congr rfl fun v hv => ?_
@@ -531,9 +525,9 @@ theorem flatPullback_torFormulaCycleIntersectionProduct_eq_of_add_eq
     refine Finset.sum_congr rfl fun w hw => ?_
     rw [cycleIntersectionProduct_zsmul_right _ _ (finite_support_of_compactSpace _)
       (finite_support_of_compactSpace _), smul_smul]
-    exact congrArg (fun z => (α.val v * β.val w) • z) (hpair v hv w hw)
+    exact congrArg (fun z => (α.1 v * β.1 w) • z) (hpair v hv w hw)
   -- the left-hand side, from the double sum over pairs downstairs
-  have hsub : Function.support (fun q : Y × Y => (α.val q.1 * β.val q.2) •
+  have hsub : Function.support (fun q : Y × Y => (α.1 q.1 * β.1 q.2) •
       flatPullbackSubvarietyProductTotal K sX sY hX hY f hbase e he n q.1 q.2) ⊆
       ↑(hα.toFinset ×ˢ hβ.toFinset) := by
     intro q hq
@@ -542,7 +536,7 @@ theorem flatPullback_torFormulaCycleIntersectionProduct_eq_of_add_eq
     · exact fun h0 => hq (by rw [h0, zero_mul, zero_smul])
     · exact fun h0 => hq (by rw [h0, mul_zero, zero_smul])
   rw [hRHS, flatPullback_torFormulaCycleIntersectionProduct K sX sY hX hY f hbase e he n
-    α.val β.val, finsum_eq_sum_of_support_subset _ hsub, Finset.sum_product]
+    α.1 β.1, finsum_eq_sum_of_support_subset _ hsub, Finset.sum_product]
 
 /-- **Stacks Project, Tag 0B0Z**, with the expected dimension an integer. Let `f : X ⟶ Y` be a
 flat morphism of nonsingular varieties over an algebraically closed field `K` — the chapter's
@@ -571,26 +565,26 @@ theorem flatPullback_torFormulaCycleIntersectionProduct_eq_integerDimension
     (he : topologicalKrullDim X = topologicalKrullDim Y + (e : WithBot ℕ∞))
     (α : CycleGroup (fieldChowSituation K) sY (r : ℤ))
     (β : CycleGroup (fieldChowSituation K) sY (s : ℤ))
-    (hαβ : AlgebraicCycle.IntersectProperly α.val β.val) :
+    (hαβ : AlgebraicCycle.IntersectProperly α.1 β.1) :
     letI : LocallyOfFiniteType f := locallyOfFiniteType_of_isVariety_comp K sX sY f hbase
     letI : IsLocallyNoetherian Y := LocallyOfFiniteType.isLocallyNoetherian sY
     letI : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian sX
     AlgebraicCycle.IntersectProperly
         (flatPullback (fieldChowSituation K) sX sY f hbase e
-          (relativeDimension_of_flat_of_isVariety K sX sY f hbase e he) (r : ℤ) α).val
+          (relativeDimension_of_flat_of_isVariety K sX sY f hbase e he) (r : ℤ) α).1
         (flatPullback (fieldChowSituation K) sX sY f hbase e
-          (relativeDimension_of_flat_of_isVariety K sX sY f hbase e he) (s : ℤ) β).val ∧
+          (relativeDimension_of_flat_of_isVariety K sX sY f hbase e he) (s : ℤ) β).1 ∧
       (flatPullback (fieldChowSituation K) sX sY f hbase e
           (relativeDimension_of_flat_of_isVariety K sX sY f hbase e he) ((r : ℤ) + s - dY)
           ⟨torFormulaCycleIntersectionProduct (fieldChowSituation K) sY hY ((r : ℤ) + s - dY)
-              α.val β.val,
+              α.1 β.1,
             torFormulaCycleIntersectionProduct_mem_cyclesOfDimension (fieldChowSituation K) sY hY
-              ((r : ℤ) + s - dY) α.val β.val⟩).val =
+              ((r : ℤ) + s - dY) α.1 β.1⟩).1 =
         torFormulaCycleIntersectionProduct (fieldChowSituation K) sX hX ((r : ℤ) + s - dY + e)
           (flatPullback (fieldChowSituation K) sX sY f hbase e
-            (relativeDimension_of_flat_of_isVariety K sX sY f hbase e he) (r : ℤ) α).val
+            (relativeDimension_of_flat_of_isVariety K sX sY f hbase e he) (r : ℤ) α).1
           (flatPullback (fieldChowSituation K) sX sY f hbase e
-            (relativeDimension_of_flat_of_isVariety K sX sY f hbase e he) (s : ℤ) β).val :=
+            (relativeDimension_of_flat_of_isVariety K sX sY f hbase e he) (s : ℤ) β).1 :=
   flatPullback_torFormulaCycleIntersectionProduct_eq_of_add_eq K sX sY hX hY f hbase e dY r s _
     hdY he (by ring) α β hαβ
 
@@ -606,26 +600,26 @@ theorem flatPullback_torFormulaCycleIntersectionProduct_eq_zero_of_add_lt
     (he : topologicalKrullDim X = topologicalKrullDim Y + (e : WithBot ℕ∞))
     (α : CycleGroup (fieldChowSituation K) sY (r : ℤ))
     (β : CycleGroup (fieldChowSituation K) sY (s : ℤ))
-    (hαβ : AlgebraicCycle.IntersectProperly α.val β.val) (hlt : r + s < dY) :
+    (hαβ : AlgebraicCycle.IntersectProperly α.1 β.1) (hlt : r + s < dY) :
     letI : LocallyOfFiniteType f := locallyOfFiniteType_of_isVariety_comp K sX sY f hbase
     letI : IsLocallyNoetherian Y := LocallyOfFiniteType.isLocallyNoetherian sY
     letI : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian sX
     (flatPullback (fieldChowSituation K) sX sY f hbase e
         (relativeDimension_of_flat_of_isVariety K sX sY f hbase e he) ((r : ℤ) + s - dY)
         ⟨torFormulaCycleIntersectionProduct (fieldChowSituation K) sY hY ((r : ℤ) + s - dY)
-            α.val β.val,
+            α.1 β.1,
           torFormulaCycleIntersectionProduct_mem_cyclesOfDimension (fieldChowSituation K) sY hY
-            ((r : ℤ) + s - dY) α.val β.val⟩).val = 0 ∧
+            ((r : ℤ) + s - dY) α.1 β.1⟩).1 = 0 ∧
       torFormulaCycleIntersectionProduct (fieldChowSituation K) sX hX ((r : ℤ) + s - dY + e)
           (flatPullback (fieldChowSituation K) sX sY f hbase e
-            (relativeDimension_of_flat_of_isVariety K sX sY f hbase e he) (r : ℤ) α).val
+            (relativeDimension_of_flat_of_isVariety K sX sY f hbase e he) (r : ℤ) α).1
           (flatPullback (fieldChowSituation K) sX sY f hbase e
-            (relativeDimension_of_flat_of_isVariety K sX sY f hbase e he) (s : ℤ) β).val = 0 := by
+            (relativeDimension_of_flat_of_isVariety K sX sY f hbase e he) (s : ℤ) β).1 = 0 := by
   let : LocallyOfFiniteType f := locallyOfFiniteType_of_isVariety_comp K sX sY f hbase
   let : IsLocallyNoetherian Y := LocallyOfFiniteType.isLocallyNoetherian sY
   let : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian sX
   have hLHS := flatPullback_torFormulaCycleIntersectionProduct_eq_zero_of_neg K sX sY hY f hbase
-    e he ((r : ℤ) + s - dY) (by omega) α.val β.val
+    e he ((r : ℤ) + s - dY) (by omega) α.1 β.1
   obtain ⟨-, hid⟩ := flatPullback_torFormulaCycleIntersectionProduct_eq_integerDimension K sX
     sY hX hY f hbase e dY r s hdY he α β hαβ
   exact ⟨hLHS, hid ▸ hLHS⟩

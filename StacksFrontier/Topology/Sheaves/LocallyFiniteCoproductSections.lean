@@ -1,6 +1,5 @@
 module
 
-public import Mathlib.Algebra.Category.Grp.FilteredColimits
 public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
 public import Mathlib.CategoryTheory.Sites.LeftExact
 public import Mathlib.CategoryTheory.Sites.LocallyBijective
@@ -199,7 +198,7 @@ theorem isZero_pushforwardOpen_obj (V : Opens X) (i : I)
     IsZero ((pushforwardOpen U F i).obj.obj (op V)) := by
   have hb : (Opens.map (U i).inclusion').obj V = ⊥ :=
     Opens.ext <| Set.eq_empty_iff_forall_notMem.mpr fun y hy =>
-      Set.eq_empty_iff_forall_notMem.mp h y.val ⟨hy, y.property⟩
+      Set.eq_empty_iff_forall_notMem.mp h y.1 ⟨hy, y.2⟩
   change IsZero ((F i).obj.obj (op ((Opens.map (U i).inclusion').obj V)))
   rw [hb]
   exact IsZero.of_iso (isZero_zero _)
@@ -331,7 +330,7 @@ the comparison map of presheaves. -/
 noncomputable def sheafifiedSumToProduct :
     (presheafToSheaf (site X) AddCommGrpCat.{u}).obj (sumPresheaf U F) ⟶
       (∏ᶜ fun i => pushforwardOpen U F i) :=
-  ⟨sheafifyLift (site X) (sumToProduct U F) (∏ᶜ fun i => pushforwardOpen U F i).property⟩
+  ⟨sheafifyLift (site X) (sumToProduct U F) (∏ᶜ fun i => pushforwardOpen U F i).2⟩
 
 /-- For a locally finite family the sheafification of the presheaf direct sum is the product
 sheaf: the induced map is an isomorphism, because both the comparison map of presheaves and
@@ -363,7 +362,7 @@ noncomputable def sheafifiedSumDesc (T : Sheaf (site X) AddCommGrpCat.{u})
     (g : ∀ i, pushforwardOpen U F i ⟶ T) :
     (presheafToSheaf (site X) AddCommGrpCat.{u}).obj (sumPresheaf U F) ⟶ T :=
   ⟨sheafifyLift (site X) (colimit.desc _
-    ((sheafToPresheaf (site X) AddCommGrpCat.{u}).mapCocone (Cofan.mk T g))) T.property⟩
+    ((sheafToPresheaf (site X) AddCommGrpCat.{u}).mapCocone (Cofan.mk T g))) T.2⟩
 
 /-- The defining property of `sheafifiedSumDesc`: it restricts to the given family along the
 canonical maps. -/
@@ -375,8 +374,7 @@ theorem toSheafifiedSum_comp_sheafifiedSumDesc (T : Sheaf (site X) AddCommGrpCat
         sheafToPresheaf (site X) AddCommGrpCat.{u}) ⟨i⟩ ≫
       toSheafify (site X) (sumPresheaf U F)) ≫
       sheafifyLift (site X) (colimit.desc _
-        ((sheafToPresheaf (site X) AddCommGrpCat.{u}).mapCocone (Cofan.mk T g))) T.property =
-        (g i).hom
+        ((sheafToPresheaf (site X) AddCommGrpCat.{u}).mapCocone (Cofan.mk T g))) T.2 = (g i).hom
   rw [Category.assoc, toSheafify_sheafifyLift, colimit.ι_desc]
   rfl
 
@@ -409,10 +407,10 @@ noncomputable def isColimitCofanProduct (_hcov : IsOpenCover U)
   · have hm' : ∀ j, deltaInj U F j ≫ m = t.inj j := fun j => hm j
     have key : sheafifiedSumToProduct U F ≫ m = sheafifiedSumDesc U F t.pt t.inj := by
       apply Sheaf.hom_ext
-      refine sheafifyLift_unique (site X) _ t.pt.property _ ?_
+      refine sheafifyLift_unique (site X) _ t.pt.2 _ ?_
       change toSheafify (site X) (sumPresheaf U F) ≫
         sheafifyLift (site X) (sumToProduct U F)
-          (∏ᶜ fun i => pushforwardOpen U F i).property ≫ m.hom = _
+          (∏ᶜ fun i => pushforwardOpen U F i).2 ≫ m.hom = _
       rw [← Category.assoc, toSheafify_sheafifyLift]
       refine colimit.hom_ext fun j => ?_
       rw [← Category.assoc, ι_comp_sumToProduct, colimit.ι_desc]

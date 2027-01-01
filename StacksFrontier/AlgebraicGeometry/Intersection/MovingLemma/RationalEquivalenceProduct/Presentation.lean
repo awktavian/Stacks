@@ -81,13 +81,13 @@ theorem topologicalKrullDim_add_le_of_subset_sUnion [QuasiSober T] {S : Set T} (
     have hle : topologicalKrullDim ↥S ≤
         (Finset.univ : Finset ↥𝒜).sup (fun A => topologicalKrullDim ↥(S ∩ (A : Set T))) := by
       refine topologicalKrullDim_le_of_subset_biUnion (Finset.univ : Finset ↥𝒜) hS
-        (fun A => hA A.val A.property) ?_ fun A hAt =>
+        (fun A => hA A.1 A.2) ?_ fun A hAt =>
           Finset.le_sup (f := fun A : ↥𝒜 => topologicalKrullDim ↥(S ∩ (A : Set T))) hAt
       intro x hx
       obtain ⟨A, hA𝒜, hxA⟩ := hSA hx
       exact Set.mem_biUnion (Finset.mem_univ (⟨A, hA𝒜⟩ : ↥𝒜)) hxA
     rw [hsup] at hle
-    exact (add_le_add_left hle _).trans (hc A₀.val A₀.property)
+    exact (add_le_add_left hle _).trans (hc A₀.1 A₀.2)
 
 end Topology
 
@@ -105,7 +105,6 @@ def fibreComponentSets {ι : Type*} (W : ι → (projectiveLineProduct p).IdealS
 
 variable {k p}
 
-omit [IsAlgClosed k] in
 /-- For a finite family `W`, the set `fibreComponentSets k p W` is finite. -/
 theorem finite_fibreComponentSets {ι : Type*} [Finite ι]
     (W : ι → (projectiveLineProduct p).IdealSheafData) : (fibreComponentSets k p W).Finite := by
@@ -114,7 +113,6 @@ theorem finite_fibreComponentSets {ι : Type*} [Finite ι]
   have : IsNoetherian X := ⟨⟩
   exact Set.finite_iUnion fun i => (finite_componentSets _).union (finite_componentSets _)
 
-omit [IsAlgClosed k] [IsVariety k p] in
 /-- Every member of `fibreComponentSets k p W` is closed in `X`. -/
 theorem isClosed_of_mem_fibreComponentSets {ι : Type*}
     {W : ι → (projectiveLineProduct p).IdealSheafData} {A : Set X}
@@ -124,7 +122,6 @@ theorem isClosed_of_mem_fibreComponentSets {ι : Type*}
   · exact isClosed_of_mem_componentSets (zeroFiber p (W i)).support.isClosed hi
   · exact isClosed_of_mem_componentSets (infinityFiber p (W i)).support.isClosed hi
 
-omit [IsAlgClosed k] [IsVariety k p] in
 /-- Every member of `fibreComponentSets k p W` is irreducible. -/
 theorem isIrreducible_of_mem_fibreComponentSets {ι : Type*}
     {W : ι → (projectiveLineProduct p).IdealSheafData} {A : Set X}
@@ -134,19 +131,18 @@ theorem isIrreducible_of_mem_fibreComponentSets {ι : Type*}
   · exact isIrreducible_of_mem_componentSets hi
   · exact isIrreducible_of_mem_componentSets hi
 
-omit [IsAlgClosed k] in
 /-- **Every member of the family has dimension `r`.** -/
 theorem topologicalKrullDim_of_mem_fibreComponentSets {ι : Type*}
     {W : ι → (projectiveLineProduct p).IdealSheafData} [∀ i, IsIntegral (W i).subscheme] {r : ℕ}
     (hDim : ∀ i, ∀ ξ : genericPoints (W i).subscheme,
-      relativeDimension (fieldChowSituation k).dimensionFunction (familyBase p (W i)) ξ.val = r + 1)
+      relativeDimension (fieldChowSituation k).dimensionFunction (familyBase p (W i)) ξ.1 = r + 1)
     (h₀ : ∀ i, ¬ Set.range (W i).subschemeι ⊆ Set.range (zeroSection p))
     (hInf : ∀ i, ¬ Set.range (W i).subschemeι ⊆ Set.range (infinitySection p))
     {A : Set X} (hA : A ∈ fibreComponentSets k p W) :
     topologicalKrullDim ↥A = (r : WithBot ℕ∞) := by
   obtain ⟨i, hi⟩ := Set.mem_iUnion.mp hA
   have hDim' : ∀ ξ : genericPoints (W i).subscheme,
-      relativeDimension (fieldChowSituation k).dimensionFunction (familyBase p (W i)) ξ.val =
+      relativeDimension (fieldChowSituation k).dimensionFunction (familyBase p (W i)) ξ.1 =
         (r : ℤ) + 1 := hDim i
   rcases hi with ⟨c, hc, rfl⟩ | ⟨c, hc, rfl⟩
   · simpa using topologicalKrullDim_component_zeroFiber k p (W i) hDim' (h₀ i) hc
@@ -161,7 +157,7 @@ theorem torFormulaCycleIntersectionProduct_sum_mem_ratCycles (n r s : ℕ)
     (hn : topologicalKrullDim X = (n : WithBot ℕ∞)) {ι : Type*} [Fintype ι]
     (W : ι → (projectiveLineProduct p).IdealSheafData) [∀ i, IsIntegral (W i).subscheme]
     (hDim : ∀ i, ∀ ξ : genericPoints (W i).subscheme,
-      relativeDimension (fieldChowSituation k).dimensionFunction (familyBase p (W i)) ξ.val = r + 1)
+      relativeDimension (fieldChowSituation k).dimensionFunction (familyBase p (W i)) ξ.1 = r + 1)
     (h₀ : ∀ i, ¬ Set.range (W i).subschemeι ⊆ Set.range (zeroSection p))
     (hInf : ∀ i, ¬ Set.range (W i).subschemeι ⊆ Set.range (infinitySection p))
     (c : ι → ℤ) (z : X) (hz : topologicalKrullDim (closure ({z} : Set X)) = (s : WithBot ℕ∞))
@@ -171,15 +167,15 @@ theorem torFormulaCycleIntersectionProduct_sum_mem_ratCycles (n r s : ℕ)
     haveI : IsLocallyNoetherian X := isLocallyNoetherian_of_isRegular hX
     torFormulaCycleIntersectionProduct (fieldChowSituation k) p hX ((r : ℤ) + s - n)
         (∑ i, c i • ((cycleAssociatedToClosedSubscheme (fieldChowSituation k) p
-            (zeroFiber p (W i)).subschemeι r).val -
+            (zeroFiber p (W i)).subschemeι r).1 -
           (cycleAssociatedToClosedSubscheme (fieldChowSituation k) p
-            (infinityFiber p (W i)).subschemeι r).val))
+            (infinityFiber p (W i)).subschemeι r).1))
         (Function.locallyFinsuppWithin.single z 1) ∈
       ratCycles (fieldChowSituation k) p ((r : ℤ) + s - n) := by
   have : IsLocallyNoetherian X := isLocallyNoetherian_of_isRegular hX
   have : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace p
   have : IsNoetherian X := ⟨⟩
-  change cycleIntersectionProductLeftHom (torFormulaSubvarietyProductTotal (fieldChowSituation k)
+  show cycleIntersectionProductLeftHom (torFormulaSubvarietyProductTotal (fieldChowSituation k)
     p hX ((r : ℤ) + s - n)) (Function.locallyFinsuppWithin.single z 1) _ ∈ _
   rw [map_sum]
   refine AddSubgroup.sum_mem _ fun i _ => ?_
@@ -196,7 +192,7 @@ theorem torFormulaCycleIntersectionProduct_sum_mem_ratCycles (n r s : ℕ)
     refine le_trans (add_le_add_left (topologicalKrullDim_le_of_subset ?_) _) (hT A (hsub hA))
     exact Set.inter_subset_inter_left _ Set.inter_subset_left
   have hDim' : ∀ ξ : genericPoints (W i).subscheme,
-      relativeDimension (fieldChowSituation k).dimensionFunction (familyBase p (W i)) ξ.val =
+      relativeDimension (fieldChowSituation k).dimensionFunction (familyBase p (W i)) ξ.1 =
         r + 1 := hDim i
   exact torFormulaCycleIntersectionProduct_fibreDifference_mem_ratCycles k p hX n r s hn (W i)
     hDim' (h₀ i) (hInf i) z hz

@@ -97,9 +97,9 @@ private theorem restrictedIdealClosure_basis
     (restrictedPolynomialRingFilterBasis A σ).toAddGroupFilterBasis
       |>.nhds_zero_hasBasis.mem_iff.mp hpre
   rcases hW with ⟨J, rfl⟩
-  refine ⟨J.val, J.property, ?_⟩
-  change closure ((polynomialToRestrictedPowerSeries A σ) ''
-    (J.val.map (MvPolynomial.C : A →+* MvPolynomial σ A) : Set _)) ⊆ U
+  refine ⟨J.1, J.2, ?_⟩
+  show closure ((polynomialToRestrictedPowerSeries A σ) ''
+    (J.1.map (MvPolynomial.C : A →+* MvPolynomial σ A) : Set _)) ⊆ U
   exact (closure_minimal (Set.image_subset_iff.mpr hWV) hVc).trans hVU
 
 /-- Two continuous maps from `A{x_σ}` to a Hausdorff space agree if they agree on polynomials. -/
@@ -198,7 +198,7 @@ private theorem taylor_remainder_mem_sq
       simp
     exact DFunLike.congr_fun he f
   apply (Ideal.Quotient.eq_zero_iff_mem).mp
-  change q _ = 0
+  show q _ = 0
   simp only [map_sub, map_sum, map_mul, hq]
   have hxy : ∀ i j, (q (x i) - q (y i)) * (q (x j) - q (y j)) = 0 := by
     intro i j
@@ -253,7 +253,7 @@ theorem exists_taylor_remainder_linearMap
   let F' := F.codRestrict (U.restrictScalars A) hFU
   have hsurj : Function.Surjective F' := by
     intro z
-    obtain ⟨c, hc⟩ := Ideal.mem_span_range_iff_exists_fun.mp z.property
+    obtain ⟨c, hc⟩ := Ideal.mem_span_range_iff_exists_fun.mp z.2
     exact ⟨c, Subtype.ext ((hF c).trans hc)⟩
   obtain ⟨L, hL⟩ :=
     Module.projective_lifting_property F' (E.codRestrict (U.restrictScalars A) hEU) hsurj
@@ -303,9 +303,9 @@ private theorem cotangentMapOfAlgHom_mk
     (P Q : Algebra.Extension R S) (f : P.Ring →ₐ[R] Q.Ring)
     (hf : ∀ x, algebraMap Q.Ring S (f x) = algebraMap P.Ring S x) (x : P.ker) :
     cotangentMapOfAlgHom P Q f hf (Algebra.Extension.Cotangent.mk x) =
-      Algebra.Extension.Cotangent.mk ⟨f x.val, by
-        change algebraMap Q.Ring S (f x.val) = 0
-        rw [hf]; exact x.property⟩ :=
+      Algebra.Extension.Cotangent.mk ⟨f x.1, by
+        change algebraMap Q.Ring S (f x.1) = 0
+        rw [hf]; exact x.2⟩ :=
   Algebra.Extension.Cotangent.map_mk _ x
 
 private def extensionCotangentEquivOfAlgEquiv
@@ -321,18 +321,18 @@ private def extensionCotangentEquivOfAlgEquiv
       intro x
       obtain ⟨z, rfl⟩ := Algebra.Extension.Cotangent.mk_surjective x
       change Algebra.Extension.Cotangent.mk
-        ⟨e.symm (e z.val), by simpa only [e.symm_apply_apply] using z.property⟩ =
+        ⟨e.symm (e z.1), by simpa only [e.symm_apply_apply] using z.2⟩ =
           Algebra.Extension.Cotangent.mk z
       congr 1
-      exact Subtype.ext (e.symm_apply_apply z.val)
+      exact Subtype.ext (e.symm_apply_apply z.1)
     right_inv := by
       intro x
       obtain ⟨z, rfl⟩ := Algebra.Extension.Cotangent.mk_surjective x
       change Algebra.Extension.Cotangent.mk
-        ⟨e (e.symm z.val), by simpa only [e.apply_symm_apply] using z.property⟩ =
+        ⟨e (e.symm z.1), by simpa only [e.apply_symm_apply] using z.2⟩ =
           Algebra.Extension.Cotangent.mk z
       congr 1
-      exact Subtype.ext (e.apply_symm_apply z.val) }
+      exact Subtype.ext (e.apply_symm_apply z.1) }
 
 private def doubleIso {C : Type*} [Category C] [Preadditive C] [Limits.HasZeroObject C]
     {X₀ X₁ Y₀ Y₁ : C} (d : X₀ ⟶ X₁) (e : Y₀ ⟶ Y₁)
@@ -424,7 +424,7 @@ private theorem continuous_restrictedLimitCoefficients
   intro n hn
   refine ⟨n, trivial, ?_⟩
   intro a ha
-  change _root_.RestrictedPowerSeries.adicCompletionAlgEquiv I σ
+  show _root_.RestrictedPowerSeries.adicCompletionAlgEquiv I σ
     (algebraMap A _ a) ∈ (I.map (algebraMap A
       (AdicCompletion (I.map (MvPolynomial.C : A →+* MvPolynomial σ A))
         (MvPolynomial σ A)))) ^ n
@@ -550,12 +550,11 @@ public structure NoetherianPresentationComparison
         (K.degreeNegOneIso.inv (ULift.up (Algebra.Extension.Cotangent.mk g))) =
       (Rig.completedNaiveCotangentComplex
           (AdicFiniteTypeAlgebra.of C hc) Q).degreeNegOneIso.inv
-        (ULift.up (Algebra.Extension.Cotangent.mk ⟨ringEquiv g.val, by
-          change Q.toAlgHom (ringEquiv g.val) = 0
-          rw [show Q.toAlgHom (ringEquiv g.val) =
-            (Q.toAlgHom.comp ringEquiv.toAlgHom) g.val from rfl,
+        (ULift.up (Algebra.Extension.Cotangent.mk ⟨ringEquiv g.1, by
+          change Q.toAlgHom (ringEquiv g.1) = 0
+          rw [show Q.toAlgHom (ringEquiv g.1) = (Q.toAlgHom.comp ringEquiv.toAlgHom) g.1 from rfl,
             commutes]
-          exact g.property⟩))
+          exact g.2⟩))
   /-- In degree `0` it is the identity on the shared set of variables. -/
   free_apply : ∀ v : Fin P.variableCount → C,
     equiv.hom.f 0 (K.degreeZeroIso.inv (ULift.up v)) =
@@ -597,7 +596,7 @@ public theorem exists_noetherianPresentationComparison
   have hep (p : MvPolynomial (Fin P.variableCount) A) :
       e (polynomialToRestrictedPowerSeries A (Fin P.variableCount) p) =
         algebraMap (MvPolynomial (Fin P.variableCount) A) T p := by
-    change _root_.RestrictedPowerSeries.adicCompletionAlgEquiv I
+    show _root_.RestrictedPowerSeries.adicCompletionAlgEquiv I
       (Fin P.variableCount) (e₀ (polynomialToRestrictedPowerSeries A _ p)) = _
     rw [he₀p]
     exact _root_.RestrictedPowerSeries.adicCompletionEquiv_polynomialRingHom I _ p
@@ -622,15 +621,15 @@ public theorem exists_noetherianPresentationComparison
   let m : P.extension.Cotangent ≃ₗ[C] Q.extension.Cotangent :=
     extensionCotangentEquivOfAlgEquiv P.extension Q.extension e he
   have hm (g : P.extension.ker) : m (Algebra.Extension.Cotangent.mk g) =
-      Algebra.Extension.Cotangent.mk ⟨e g.val, (he g.val).trans g.property⟩ :=
+      Algebra.Extension.Cotangent.mk ⟨e g.1, (he g.1).trans g.2⟩ :=
     cotangentMapOfAlgHom_mk P.extension Q.extension e.toAlgHom he g
   have hdm : L.differential.comp m.toLinearMap = K.differential := by
     refine LinearMap.ext fun x => ?_
     obtain ⟨g, rfl⟩ := Algebra.Extension.Cotangent.mk_surjective x
-    change L.differential (m (Algebra.Extension.Cotangent.mk g)) = _
+    show L.differential (m (Algebra.Extension.Cotangent.mk g)) = _
     rw [hm, L.differential_mk, K.differential_mk g]
     funext i
-    exact (congrArg Q.toAlgHom (hd i g.val)).trans (he _)
+    exact (congrArg Q.toAlgHom (hd i g.1)).trans (he _)
   let a : ModuleCat.of C (RestrictedNaiveCotangentComplex.LiftedCotangent (P := P)) ≅
       ModuleCat.of C (Rig.CompletedNaiveCotangentComplex.LiftedCotangent (P := Q)) :=
     (ULift.moduleEquiv.trans (m.trans ULift.moduleEquiv.symm)).toModuleIso
@@ -640,7 +639,7 @@ public theorem exists_noetherianPresentationComparison
     L.liftedDifferential
   have hab : a.hom ≫ ModuleCat.ofHom d' = ModuleCat.ofHom d ≫ 𝟙 _ := by
     refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
-    change ULift.up (L.differential (m x.down)) = ULift.up (K.differential x.down)
+    show ULift.up (L.differential (m x.down)) = ULift.up (K.differential x.down)
     exact congrArg ULift.up (DFunLike.congr_fun hdm x.down)
   let E : K.cochainComplex ≅ L.cochainComplex :=
     doubleIso (ModuleCat.ofHom d) (ModuleCat.ofHom d') a (Iso.refl _) hab
@@ -649,17 +648,17 @@ public theorem exists_noetherianPresentationComparison
                 equiv := HomotopyEquiv.ofIso E
                 conormal_mk := ?_, free_apply := ?_ }⟩⟩
   · intro g
-    change (doubleMap (ModuleCat.ofHom d) (ModuleCat.ofHom d') a.hom (𝟙 _) hab).f (-1) _ = _
+    show (doubleMap (ModuleCat.ofHom d) (ModuleCat.ofHom d') a.hom (𝟙 _) hab).f (-1) _ = _
     simp only [doubleMap, mkHomFromDouble_f₀]
-    change L.degreeNegOneIso.inv (a.hom
+    show L.degreeNegOneIso.inv (a.hom
       (K.degreeNegOneIso.hom (K.degreeNegOneIso.inv (ULift.up _)))) = _
     rw [Iso.inv_hom_id_apply]
-    change L.degreeNegOneIso.inv (ULift.up (m (Algebra.Extension.Cotangent.mk g))) = _
+    show L.degreeNegOneIso.inv (ULift.up (m (Algebra.Extension.Cotangent.mk g))) = _
     rw [hm]
   · intro v
-    change (doubleMap (ModuleCat.ofHom d) (ModuleCat.ofHom d') a.hom (𝟙 _) hab).f 0 _ = _
+    show (doubleMap (ModuleCat.ofHom d) (ModuleCat.ofHom d') a.hom (𝟙 _) hab).f 0 _ = _
     simp only [doubleMap, mkHomFromDouble_f₁]
-    change L.degreeZeroIso.inv (K.degreeZeroIso.hom
+    show L.degreeZeroIso.inv (K.degreeZeroIso.hom
       (K.degreeZeroIso.inv (ULift.up v))) = _
     rw [Iso.inv_hom_id_apply]
     rfl

@@ -158,34 +158,34 @@ about the `ℤ`-indexed power of Tag 01CU; see the implementation notes. The thr
 three cases of the definition: the zeroth power is the structure sheaf, the first is the sheaf
 itself, and a power at least two is a tensor product of invertible sheaves by Tag 01CT. -/
 public theorem isInvertible_tensorPowerNat {X : Scheme.{u}} (L : X.Modules)
-    (hL : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L) :
-    ∀ n : ℕ, Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
+    (hL : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L) :
+    ∀ n : ℕ, Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
       (SheafOfModules.tensorPower (Opens.grothendieckTopology ↥X) L n)
   | 0 => Stacks.SheafOfModules.isInvertible_unit _ _
   | 1 => hL
   | (n + 2) =>
-      @Stacks.SheafOfModules.isInvertible_tensorSheaf _ _ _ X.presheaf X.ringCatSheaf.property _ _
+      @Stacks.SheafOfModules.isInvertible_tensorSheaf _ _ _ X.presheaf X.ringCatSheaf.2 _ _
         L (SheafOfModules.tensorPower (Opens.grothendieckTopology ↥X) L (n + 1)) hL
         (isInvertible_tensorPowerNat L hL (n + 1))
 
 /-- **Every nonnegative homogeneous piece of the tensor algebra of an invertible sheaf is
 invertible**, transported from the tensor power along the bundle's degree-`n` identification. -/
 public theorem isInvertible_tensorPiece {X : Scheme.{u}} (TA : TensorAlgebras.{u}) (L : X.Modules)
-    (hL : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L) (n : ℕ) :
-    Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
+    (hL : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L) (n : ℕ) :
+    Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
       ((TA X L).tensor.piece (n : ℤ)) :=
-  @Stacks.SheafOfModules.isInvertible_of_iso _ _ _ X.presheaf X.ringCatSheaf.property _ _ _ _
+  @Stacks.SheafOfModules.isInvertible_of_iso _ _ _ X.presheaf X.ringCatSheaf.2 _ _ _ _
     ((TA X L).tensorPieceIso n).symm (isInvertible_tensorPowerNat L hL n)
 
 /-- `isInvertible_tensorPiece` in the repository's *other* class realising Tag 01CS, which is the
 one the epimorphism criterion consumes. -/
 public theorem isInvertibleModule_tensorPiece {X : Scheme.{u}} (TA : TensorAlgebras.{u})
-    (L : X.Modules) (hL : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L)
+    (L : X.Modules) (hL : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L)
     (n : ℕ) :
-    AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
+    AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
       ((TA X L).tensor.piece (n : ℤ)) :=
   (Stacks.InvertiblePullback.stacksIsInvertible_iff_algebraicGeometryIsInvertible
-    X.presheaf X.ringCatSheaf.property _).mp (isInvertible_tensorPiece TA L hL n)
+    X.presheaf X.ringCatSheaf.2 _).mp (isInvertible_tensorPiece TA L hL n)
 
 /-! ### The comparison: from isomorphy to epimorphy -/
 
@@ -239,8 +239,8 @@ variable {R : Type u} {σ : Type w} [CommRing R] [SetLike σ R] [AddSubgroupClas
 is an isomorphism**, in all integer degrees: `𝒪(n) ⊗ 𝒪(m) ⟶ 𝒪(n + m)`.
 
 Generation in degree one makes the degree-one ratio locus the whole of `Proj`, and the
-multiplication maps are isomorphisms over the ratio locus. Both halves are proved elsewhere; this
-composes them. The transport is the substitution of `1 * n` for `n`,
+multiplication maps are isomorphisms over the ratio locus. Both halves are proved elsewhere; this composes
+them. The transport is the substitution of `1 * n` for `n`,
 done after `revert` because the index occurs in the type of the morphism. -/
 public theorem isIso_twistMultiplicationMap_of_adjoin
     (hgen : Algebra.adjoin (𝒜 0) (𝒜 1 : Set R) = ⊤) (n m : ℤ) :
@@ -266,7 +266,7 @@ public theorem iSup_basicOpen_degreeOne_eq_top
     (hgen : Algebra.adjoin (𝒜 0) (𝒜 1 : Set R) = ⊤) :
     (⨆ f : 𝒜 1, AlgebraicGeometry.Proj.basicOpen 𝒜 (f : R)) = ⊤ :=
   AlgebraicGeometry.Proj.iSup_basicOpen_eq_top' 𝒜 (fun f : 𝒜 1 => (f : R))
-    (fun f => ⟨1, f.property⟩)
+    (fun f => ⟨1, f.2⟩)
     (by rw [Stacks.AlgebraicGeometry.ProjTwistMono.range_coe_degree_one]; exact hgen)
 
 end Absolute

@@ -79,7 +79,7 @@ theorem abelianLowerShriek_hasPointwiseLeftDerivedFunctor :
     ((abelianLowerShriek B S hS 𝒳 flatClosure).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         DerivedCategory.Qh).HasPointwiseLeftDerivedFunctor
       (HomotopyCategory.quasiIso
-        (Sheaf (inclusionTopology B S hS 𝒳) Ab.{u + 1}) (ComplexShape.up ℤ)) :=
+        (Sheaf (inclusionTopology B S hS 𝒳) AbCat.{u, u + 1}) (ComplexShape.up ℤ)) :=
   hasPointwiseLeftDerivedFunctor_abelianLowerShriek B S hS 𝒳
     (abelianLowerShriekAcyclic B S hS 𝒳)
 
@@ -102,14 +102,14 @@ theorem abelianLowerShriek_hasLeftDerivedFunctor :
     ((abelianLowerShriek B S hS 𝒳 flatClosure).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         DerivedCategory.Qh).HasLeftDerivedFunctor
       (HomotopyCategory.quasiIso
-        (Sheaf (inclusionTopology B S hS 𝒳) Ab.{u + 1}) (ComplexShape.up ℤ)) :=
+        (Sheaf (inclusionTopology B S hS 𝒳) AbCat.{u, u + 1}) (ComplexShape.up ℤ)) :=
   hasLeftDerivedFunctor_abelianLowerShriek B S hS 𝒳 (abelianLowerShriekAcyclic B S hS 𝒳)
 
 /-- **The unbounded total left derived lower-shriek functor `Lg_!` on abelian sheaves** for the
 flat-fppf site of an algebraic stack, with no hypothesis. -/
 abbrev derivedAbelianLowerShriekFunctor :
-    DerivedCategory (Sheaf (inclusionTopology B S hS 𝒳) Ab.{u + 1}) ⥤
-      DerivedCategory (Sheaf (fppfTopology B S hS 𝒳) Ab.{u + 1}) :=
+    DerivedCategory (Sheaf (inclusionTopology B S hS 𝒳) AbCat.{u, u + 1}) ⥤
+      DerivedCategory (Sheaf (fppfTopology B S hS 𝒳) AbCat.{u, u + 1}) :=
   derivedAbelianLowerShriek B S hS 𝒳 (abelianLowerShriekAcyclic B S hS 𝒳)
 
 /-- **Stacks 07AS (3), adjointness, for every algebraic stack.** The unbounded derived
@@ -130,7 +130,7 @@ hypothesis: the acyclicity statement of Tag 07AC that \
 discharged by `AlgebraicGeometry.Stack.FlatFppf.abelianLowerShriekAcyclic`. Only part (3)"]
 def derivedAbelianLowerShriekFunctorRestrictionIso :
     derivedAbelianLowerShriekFunctor B S hS 𝒳 ⋙ derivedAbelianRestriction B S hS 𝒳 ≅
-      𝟭 (DerivedCategory (Sheaf (inclusionTopology B S hS 𝒳) Ab.{u + 1})) :=
+      𝟭 (DerivedCategory (Sheaf (inclusionTopology B S hS 𝒳) AbCat.{u, u + 1})) :=
   derivedAbelianLowerShriekRestrictionIso B S hS 𝒳 (abelianLowerShriekAcyclic B S hS 𝒳)
 
 end AlgebraicGeometry.Stack.FlatFppf

@@ -59,12 +59,6 @@ Nothing here is registered.
 * [Stacks Project, Tag 08JL](https://stacks.math.columbia.edu/tag/08JL)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -73,6 +67,11 @@ open Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces (derivedPullback)
 universe u
 
 namespace AlgebraicGeometry.Space
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -99,7 +98,7 @@ Stacks 0DKQ itself is registered on
 `AlgebraicGeometry.Space.isPerfectRelativeToCanonical_tfae_chartDiagram`. -/
 def RelativelyPerfectRepresentedChart : Prop :=
   ∀ {T T' : BigFppfOver B S hS} {Y : AlgebraicSpaces B S hS} (g : T ⟶ T')
-    (b : yoneda.obj T' ⟶ Y.obj) (f : yoneda.obj T ⟶ Y.obj), IsEtale B S hS b →
+    (b : yoneda.obj T' ⟶ Y.1) (f : yoneda.obj T ⟶ Y.1), IsEtale B S hS b →
     yoneda.map g ≫ b = f → ∀ (hfl : IsFlat B S hS f) (hlfp : IsLocallyOfFinitePresentation B S hS f)
       [Flat ((BigFppfOver.toScheme B S hS).map g)]
       [LocallyOfFinitePresentation ((BigFppfOver.toScheme B S hS).map g)]
@@ -150,7 +149,7 @@ private theorem toScheme_map_of_holdsOnEveryEtaleChart {P : MorphismProperty Sch
     (hw : IsEtale B S hS w) (hgw : yoneda.map g ≫ w = f) :
     P ((BigFppfOver.toScheme B S hS).map g) :=
   holdsOnEveryEtaleChart_apply_of_isEtale hf (isEtale_of_isIso B S hS (𝟙 _)) hw
-    (hgw.trans (Category.id_comp f).symm) (Iso.refl _) (Iso.refl _) _ (Category.id_comp _).symm
+    (by simpa using hgw) (Iso.refl _) (Iso.refl _) _ (Category.id_comp _).symm
 
 include hw' in
 /-- **The limit side of the affine case**: a `Y`-perfect object `E` over the limit of the model is
@@ -227,13 +226,13 @@ theorem flat_toScheme_mapOfComp (j : D.LaterIndex) :
 /-- The transport to the model of a relatively perfect object at a stage of the chart situation
 is perfect relative to `W_j ⟶ W_{V',j}`. -/
 theorem isPerfectRelativeTo_chartStage (j : (RV.chartSituation hRV t' hflat hlfp).LaterIndex)
-    [hfj : Flat ((BigFppfOver.toScheme B S hS).map (RV.mapOfComp R t' ht' j.val))]
+    [hfj : Flat ((BigFppfOver.toScheme B S hS).map (RV.mapOfComp R t' ht' j.1))]
     [hlj : LocallyOfFinitePresentation
-      ((BigFppfOver.toScheme B S hS).map (RV.mapOfComp R t' ht' j.val))]
+      ((BigFppfOver.toScheme B S hS).map (RV.mapOfComp R t' ht' j.1))]
     (Ej : DerivedCategory (StrictlyPerfect.OXMod.{u, u}
       ((RV.chartSituation hRV t' hflat hlfp).schemeAt j).toRingedSpace))
     (hEj : (RV.chartSituation hRV t' hflat hlfp).IsPerfectAt j Ej) :
-    ((BigFppfOver.toScheme B S hS).map (RV.mapOfComp R t' ht' j.val)).IsPerfectRelativeTo
+    ((BigFppfOver.toScheme B S hS).map (RV.mapOfComp R t' ht' j.1)).IsPerfectRelativeTo
       (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily.{u + 1, u} _)
       ((derivedPullback (RV.chartStageIso hRV t' hflat hlfp ht' R j).hom.toLRSHom.toShHom).obj
         Ej) := by
@@ -246,11 +245,11 @@ theorem isPerfectRelativeTo_chartStage (j : (RV.chartSituation hRV t' hflat hlfp
   have hst' : LocallyOfFinitePresentation
       (pullback.snd (RV.chartSituation hRV t' hflat hlfp).X₀.hom
         ((RV.chartSituation hRV t' hflat hlfp).baseMap j)) := inferInstance
-  have := R.isAffine_W j.val
+  have := R.isAffine_W j.1
   exact (@Scheme.Hom.isPerfectRelativeTo_iso_over_iff _ _ _
     (pullback.snd (RV.chartSituation hRV t' hflat hlfp).X₀.hom
       ((RV.chartSituation hRV t' hflat hlfp).baseMap j))
-    ((BigFppfOver.toScheme B S hS).map (RV.mapOfComp R t' ht' j.val)) hst hst' hfj hlj _
+    ((BigFppfOver.toScheme B S hS).map (RV.mapOfComp R t' ht' j.1)) hst hst' hfj hlj _
     (RV.chartStageIso hRV t' hflat hlfp ht' R j)
     (RV.chartStageIso_hom_snd hRV t' hflat hlfp ht' R j) Ej).2 hEj
 
@@ -262,15 +261,15 @@ theorem isStagePerfect_of_isPerfectAt_chart (hchart : RelativelyPerfectRepresent
     (Ej : DerivedCategory (StrictlyPerfect.OXMod.{u, u}
       ((RV.chartSituation hRV t' hflat hlfp).schemeAt j).toRingedSpace))
     (hEj : (RV.chartSituation hRV t' hflat hlfp).IsPerfectAt j Ej) :
-    (D.withSource (modelSourceData F e₀ R)).IsStagePerfect j.val ((zariskiEtaleDerived B S hS _).obj
+    (D.withSource (modelSourceData F e₀ R)).IsStagePerfect j.1 ((zariskiEtaleDerived B S hS _).obj
       ((derivedPullback (RV.chartStageIso hRV t' hflat hlfp ht' R j).hom.toLRSHom.toShHom).obj
         Ej)) := by
-  obtain ⟨hfj, hlj⟩ := D.flat_toScheme_mapOfComp (R := R) hw' ht' RV j.val
+  obtain ⟨hfj, hlj⟩ := D.flat_toScheme_mapOfComp (R := R) hw' ht' RV j.1
   have hEj' := D.isPerfectRelativeTo_chartStage (R := R) ht' hflat hlfp RV hRV j Ej hEj
-  exact (hchart (Y := (D.withSource (modelSourceData F e₀ R)).stageTarget j.val)
-    (RV.mapOfComp R t' ht' j.val) (RV.p j.val) (R.p j.val)
-    (isEtale_of_isPullback_yoneda B S hS (RV.isPullback j.val).flip hw')
-    (RV.mapOfComp_p R t' ht' j.val) _ _ _).2 hEj'
+  exact (hchart (Y := (D.withSource (modelSourceData F e₀ R)).stageTarget j.1)
+    (RV.mapOfComp R t' ht' j.1) (RV.p j.1) (R.p j.1)
+    (isEtale_of_isPullback_yoneda B S hS (RV.isPullback j.1).flip hw')
+    (RV.mapOfComp_p R t' ht' j.1) _ _ _).2 hEj'
 
 /-- **The comparison of the affine case**: the derived pullback to the limit of the model of the
 object of `isStagePerfect_of_isPerfectAt_chart` is `ε^*E₀`, through the comparison `Φ` of the
@@ -286,14 +285,14 @@ def chartStageComparison {P : DerivedPullbackComposition B S hS}
     (φ : (derivedPullback
         ((RV.chartSituation hRV t' hflat hlfp).projection j).toLRSHom.toShHom).obj Ej ≅
       (derivedPullback (RV.chartLimitIso hRV t' hflat hlfp ht' R).inv.toLRSHom.toShHom).obj E₀) :
-    (smallEtaleDerivedModulePullback B S hS (representedSpaceMap B S hS (R.c.π.app (op j.val)))).obj
+    (smallEtaleDerivedModulePullback B S hS (representedSpaceMap B S hS (R.c.π.app (op j.1)))).obj
         ((zariskiEtaleDerived B S hS _).obj
           ((derivedPullback (RV.chartStageIso hRV t' hflat hlfp ht' R j).hom.toLRSHom.toShHom).obj
             Ej)) ≅
       (zariskiEtaleDerived B S hS R.c.pt).obj E₀ :=
-  (Φ.iso (R.c.π.app (op j.val))).app _ ≪≫ (zariskiEtaleDerived B S hS _).mapIso
+  (Φ.iso (R.c.π.app (op j.1))).app _ ≪≫ (zariskiEtaleDerived B S hS _).mapIso
     (((Stacks.DerivedPullback.schemeFactorSquareIso
-        ((BigFppfOver.toScheme B S hS).map (R.c.π.app (op j.val)))
+        ((BigFppfOver.toScheme B S hS).map (R.c.π.app (op j.1)))
         (RV.chartStageIso hRV t' hflat hlfp ht' R j).hom
         (RV.chartLimitIso hRV t' hflat hlfp ht' R).hom
         ((RV.chartSituation hRV t' hflat hlfp).projection j)
@@ -336,7 +335,7 @@ theorem relativelyPerfectEssentiallySurjective_modelSourceData
   subst hE
   obtain ⟨E₀, α, j, Ej, hEj, ⟨φ⟩⟩ :=
     D.exists_chartStage_of_isLimitPerfect hw' ht' hflat hlfp RV hRV hchart E hE₁
-  exact ⟨j.val, _, D.isStagePerfect_of_isPerfectAt_chart hw' ht' hflat hlfp RV hRV hchart j Ej hEj,
+  exact ⟨j.1, _, D.isStagePerfect_of_isPerfectAt_chart hw' ht' hflat hlfp RV hRV hchart j Ej hEj,
     ⟨D.chartStageComparison ht' hflat hlfp RV hRV Φ E₀ j Ej φ ≪≫ α⟩⟩
 
 /-- **The affine case of the essential surjectivity in Stacks 0DKW, from Stacks 0DI8.**  For a

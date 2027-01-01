@@ -117,7 +117,7 @@ public theorem finite_puncturedSections_of_isInvertible (A : Type u) [CommRing A
     [IsNoetherianRing A] (F : (Stacks.Divisors.puncturedSpectrum A).toScheme.Modules)
     [AlgebraicGeometry.SheafOfModules.IsInvertible
       (Stacks.Divisors.puncturedSpectrum A).toScheme.presheaf
-      (Stacks.Divisors.puncturedSpectrum A).toScheme.ringCatSheaf.property F]
+      (Stacks.Divisors.puncturedSpectrum A).toScheme.ringCatSheaf.2 F]
     (hdepth : 2 ≤ Module.depth A (IsLocalRing.maximalIdeal A) A) :
     letI := puncturedSectionsModule A F
     Module.Finite A Γ(F, ⊤) := by
@@ -138,7 +138,7 @@ public theorem two_le_depth_puncturedSections_of_isInvertible (A : Type u) [Comm
     (F : (Stacks.Divisors.puncturedSpectrum A).toScheme.Modules)
     [AlgebraicGeometry.SheafOfModules.IsInvertible
       (Stacks.Divisors.puncturedSpectrum A).toScheme.presheaf
-      (Stacks.Divisors.puncturedSpectrum A).toScheme.ringCatSheaf.property F]
+      (Stacks.Divisors.puncturedSpectrum A).toScheme.ringCatSheaf.2 F]
     (hdepth : 2 ≤ Module.depth A (IsLocalRing.maximalIdeal A) A) :
     letI := puncturedSectionsModule A F
     2 ≤ Module.depth A (IsLocalRing.maximalIdeal A) Γ(F, ⊤) := by
@@ -166,7 +166,7 @@ public theorem isSMulRegular_puncturedSections (A : Type u) [CommRing A] [IsLoca
     (F : (Stacks.Divisors.puncturedSpectrum A).toScheme.Modules)
     [AlgebraicGeometry.SheafOfModules.IsInvertible
       (Stacks.Divisors.puncturedSpectrum A).toScheme.presheaf
-      (Stacks.Divisors.puncturedSpectrum A).toScheme.ringCatSheaf.property F] :
+      (Stacks.Divisors.puncturedSpectrum A).toScheme.ringCatSheaf.2 F] :
     letI := puncturedSectionsModule A F
     IsSMulRegular Γ(F, ⊤) f := by
   let := puncturedSectionsModule A F
@@ -187,7 +187,7 @@ private theorem puncturedClosedFibreScalars_self (A : Type u) [CommRing A] [IsLo
   have h2 : (closedImmersion A f).appTop ((Scheme.ΓSpecIso (CommRingCat.of A)).inv f) = 0 := by
     rw [← closedFibreScalars_eq A f f,
       Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_span_singleton_self f), map_zero]
-  change (puncturedClosedFibre A f).ι.appTop
+  show (puncturedClosedFibre A f).ι.appTop
       ((closedImmersion A f).appTop ((Scheme.ΓSpecIso (CommRingCat.of A)).inv f)) = 0
   rw [h2, map_zero]
 
@@ -213,9 +213,9 @@ public theorem ker_globalSectionsMap (A : Type u) [CommRing A] [IsLocalRing A]
     (T : CoherentTriple A f)
     [AlgebraicGeometry.SheafOfModules.IsInvertible
       (Stacks.Divisors.puncturedSpectrum A).toScheme.presheaf
-      (Stacks.Divisors.puncturedSpectrum A).toScheme.ringCatSheaf.property T.F]
+      (Stacks.Divisors.puncturedSpectrum A).toScheme.ringCatSheaf.2 T.F]
     [AlgebraicGeometry.SheafOfModules.IsInvertible (closedFibre A f).presheaf
-      (closedFibre A f).ringCatSheaf.property T.F₀]
+      (closedFibre A f).ringCatSheaf.2 T.F₀]
     (hdepth : 3 ≤ Module.depth A (IsLocalRing.maximalIdeal A) A) :
     letI := puncturedSectionsModule A T.F
     letI := puncturedClosedFibreSectionsModule A f
@@ -274,7 +274,7 @@ public theorem ker_globalSectionsMap (A : Type u) [CommRing A] [IsLocalRing A]
       obtain ⟨s, hs⟩ := (bijective_pullbackGlobalSections_of_isIso_unit
         (Stacks.Divisors.puncturedSpectrum A).ι P.F').surjective (P.alpha'.inv.app ⊤ y)
       refine ⟨s, ?_⟩
-      change P.alpha'.hom.app ⊤
+      show P.alpha'.hom.app ⊤
         (pullbackGlobalSections (Stacks.Divisors.puncturedSpectrum A).ι P.F' s) = y
       rw [hs]
       exact AlgebraicGeometry.SectionsEqualizer.moduleIso_hom_inv_app P.alpha' y
@@ -321,7 +321,7 @@ public theorem ker_globalSectionsMap (A : Type u) [CommRing A] [IsLocalRing A]
     intro x hx
     refine (Submodule.Quotient.mk_eq_zero _).mp (hbar ?_)
     rw [map_zero]
-    change E (ρ x) = 0
+    show E (ρ x) = 0
     rw [LinearMap.mem_ker.mp hx, map_zero]
   -- the comparison of the two routes on global sections
   have hkey : ∀ s : ((moduleSpecΓFunctor (R := CommRingCat.of A)).obj P.F' : Type u),
@@ -350,7 +350,7 @@ public theorem ker_globalSectionsMap (A : Type u) [CommRing A] [IsLocalRing A]
     have h4 := Submodule.mem_map_of_mem (f := Φ.toLinearMap) h3
     rwa [Submodule.map_pointwise_smul, Submodule.map_top, LinearEquiv.range] at h4
   · refine smul_top_le_ker_of_smul_eq_zero f _ fun y => ?_
-    change puncturedClosedFibreScalars A f f • globalSectionsMap A f T y = 0
+    show puncturedClosedFibreScalars A f f • globalSectionsMap A f T y = 0
     rw [puncturedClosedFibreScalars_self, zero_smul]
 
 end Stacks.Algebraization

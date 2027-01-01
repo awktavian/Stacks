@@ -60,8 +60,6 @@ attribute [local instance] isContinuous_levelEtale isContinuous_levelToLimit
   isIso_limitAdj_counit additive_limitAdj_left preservesFiniteLimits_limitAdj_left
   preservesFiniteColimits_limitAdj_left
 
-attribute [local instance high] hasSheafify_smallEtaleTopology_succ
-
 /-- The arrow `a : j ⟶ k` as an object of `Over k`. -/
 abbrev overOf {j k : (sys D c B hD hX hc).I} (a : j ⟶ k) : Over k := Over.mk a
 
@@ -142,7 +140,8 @@ theorem throughLevel_spec (j : (sys D c B hD hX hc).I) :
       coneProj E k ≫ stageProj E d k = coneProj E m ≫ stageProj E d m := by
     intro m k a
     rw [coneProj_eq E a, stageProj_eq E d a, Category.assoc]
-  obtain ⟨m, ⟨a⟩, ⟨b⟩⟩ := system_I_cofiltered E
+  obtain ⟨m, ⟨a⟩, ⟨b⟩⟩ := system_I_cofiltered
+    (hequivL := isEquivalence_limitMathlibRestrict D c B hX) E
     (E.indexEquiv.inverse.obj (Opposite.op (Classical.arbitrary I))) j
   exact (key a).trans (key b).symm
 
@@ -284,29 +283,29 @@ the restriction maps forming a colimit cocone. -/
 theorem nonempty_isColimit_stageExtCocone (i₀ : (sys D c B hD hX hc).I)
     [CompactSpace (levelScheme D c B hD hX hc i₀)]
     [QuasiSeparatedSpace (levelScheme D c B hD hX hc i₀)] (n : ℕ) :
-    Nonempty (IsColimit (stageExtCocone D c B hD hX hc d p hp (constZ d.pt) 𝓜 n)) := by
+    Nonempty (IsColimit (stageExtCocone D c B hD hX hc d p hp (constZ.{v, u} d.pt) 𝓜 n)) := by
   obtain ⟨hcol⟩ := nonempty_isColimit_levelFirstVariable D c B hD hX hc d p hp i₀ 𝓜 n
-  let α := levelExtDiagramIso D c B hD hX hc d p hp (constZ d.pt) 𝓜 i₀ n
-  let c₂ := (stageExtCocone D c B hD hX hc d p hp (constZ d.pt) 𝓜 n).whisker
+  let α := levelExtDiagramIso D c B hD hX hc d p hp (constZ.{v, u} d.pt) 𝓜 i₀ n
+  let c₂ := (stageExtCocone D c B hD hX hc d p hp (constZ.{v, u} d.pt) 𝓜 n).whisker
     (Over.forget i₀).op
   have e : (Cocone.precompose α.hom).obj c₂ ≅
-      extCocone (levelFirstVariable D c B hD hX hc d p hp (constZ d.pt) i₀)
+      extCocone (levelFirstVariable D c B hD hX hc d p hp (constZ.{v, u} d.pt) i₀)
         (levelSystem (affineEtaleSiteColimit D c B hD hX hc) d 𝓜)
         (levelLegSite D c B hD hX hc d p hp 𝓜) n
         (isColimitPresentation_levelLegSite D c B hD hX hc d p hp 𝓜).1 :=
-    Cocone.ext (limitExtCompareIso D c B hD hX hc d p hp (constZ d.pt) 𝓜 n).symm
+    Cocones.ext (limitExtCompareIso D c B hD hX hc d p hp (constZ.{v, u} d.pt) 𝓜 n).symm
       (fun A => by
         ext x
         have key :=
-          levelExtCompare_extLeg D c B hD hX hc d p hp (constZ d.pt) 𝓜 i₀ A.unop n x
-        change (limitExtCompareIso D c B hD hX hc d p hp (constZ d.pt) 𝓜 n).inv
-          (stageExtLeg D c B hD hX hc d p hp (constZ d.pt) 𝓜 A.unop.left n
-            (levelExtCompare D c B hD hX hc d (constZ d.pt) 𝓜 A.unop.left n x)) = _
+          levelExtCompare_extLeg D c B hD hX hc d p hp (constZ.{v, u} d.pt) 𝓜 i₀ A.unop n x
+        show (limitExtCompareIso D c B hD hX hc d p hp (constZ.{v, u} d.pt) 𝓜 n).inv
+          (stageExtLeg D c B hD hX hc d p hp (constZ.{v, u} d.pt) 𝓜 A.unop.left n
+            (levelExtCompare D c B hD hX hc d (constZ.{v, u} d.pt) 𝓜 A.unop.left n x)) = _
         rw [← key]
         exact Iso.hom_inv_id_apply
-          (limitExtCompareIso D c B hD hX hc d p hp (constZ d.pt) 𝓜 n) _)
-  exact ⟨(Functor.Final.isColimitWhiskerEquiv (Over.forget i₀).op _).toFun
-    ((IsColimit.precomposeHomEquiv α c₂).toFun (hcol.ofIsoColimit e.symm))⟩
+          (limitExtCompareIso D c B hD hX hc d p hp (constZ.{v, u} d.pt) 𝓜 n) _)
+  exact ⟨(Functor.Final.isColimitWhiskerEquiv (Over.forget i₀).op _).1
+    ((IsColimit.precomposeHomEquiv α c₂).1 (hcol.ofIsoColimit e.symm))⟩
 
 end Colimit
 

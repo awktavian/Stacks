@@ -235,8 +235,62 @@ public theorem rightAcyclic_modulePushforward_of_isQuasicoherent {X Y : Scheme.{
 
 /-! ### The stupid truncation triangle -/
 
+section StupidTrunc
+
+variable {A : Type*} [Category* A] [Preadditive A] [HasZeroObject A]
+
+/-- The short complex `σ_{≥ n+1}K ⟶ K ⟶ σ_{≤ n}K` of stupid truncations of a cochain complex. -/
+private def stupidTruncShortComplex (K : CochainComplex A ℤ) (n : ℤ) :
+    ShortComplex (CochainComplex A ℤ) :=
+  ShortComplex.mk (K.ιStupidTrunc (ComplexShape.embeddingUpIntGE (n + 1)))
+    (K.πStupidTrunc (ComplexShape.embeddingUpIntLE n)) (by
+      ext i
+      simp only [HomologicalComplex.comp_f, HomologicalComplex.zero_f]
+      by_cases hi : ∃ j : ℕ, (ComplexShape.embeddingUpIntGE (n + 1)).f j = i
+      · obtain ⟨j, hj⟩ := hi
+        refine (K.isZero_stupidTrunc_X (ComplexShape.embeddingUpIntLE n) i ?_).eq_of_tgt _ _
+        rw [ComplexShape.notMem_range_embeddingUpIntLE_iff, ← hj]
+        change n < n + 1 + (j : ℤ)
+        omega
+      · exact (K.isZero_stupidTrunc_X (ComplexShape.embeddingUpIntGE (n + 1)) i
+          (by simpa using hi)).eq_of_src _ _)
+
+/-- The stupid truncation short complex is split in every degree: above the cut the first map is
+invertible and the third object vanishes, below the cut the other way round. -/
+private def stupidTruncSplitting (K : CochainComplex A ℤ) (n i : ℤ) :
+    ((stupidTruncShortComplex K n).map (HomologicalComplex.eval A _ i)).Splitting := by
+  by_cases h : n < i
+  · exact ShortComplex.Splitting.ofIsIsoOfIsZero _
+      (K.isIso_ιStupidTrunc_f (ComplexShape.embeddingUpIntGE (n + 1))
+        (i := (i - (n + 1)).toNat) (by change n + 1 + ((i - (n + 1)).toNat : ℤ) = i; omega))
+      (K.isZero_stupidTrunc_X (ComplexShape.embeddingUpIntLE n) i
+        (by rw [ComplexShape.notMem_range_embeddingUpIntLE_iff]; omega))
+  · exact ShortComplex.Splitting.ofIsZeroOfIsIso _
+      (K.isZero_stupidTrunc_X (ComplexShape.embeddingUpIntGE (n + 1)) i
+        (by rw [ComplexShape.notMem_range_embeddingUpIntGE_iff]; omega))
+      (K.isIso_πStupidTrunc_f (ComplexShape.embeddingUpIntLE n)
+        (i := (n - i).toNat) (by change n - ((n - i).toNat : ℤ) = i; omega))
+
+/-- Above the cut the inclusion of a stupid truncation from below is invertible in each degree. -/
+private alias isIso_ιStupidTrunc_f := Stacks.DerivedAcyclic.isIso_ιStupidTrunc_f
+
 /-- A stupid truncation from below is bounded below. -/
 private alias plus_stupidTruncGE := Stacks.DerivedAcyclic.plus_stupidTruncGE
+
+variable [HasBinaryBiproducts A]
+
+/-- The distinguished triangle `σ_{≥ n+1}K ⟶ K ⟶ σ_{≤ n}K ⟶ (σ_{≥ n+1}K)[1]` of `K(A)`. -/
+private def stupidTruncTriangleh (K : CochainComplex A ℤ) (n : ℤ) :
+    Triangle (HomotopyCategory A (ComplexShape.up ℤ)) :=
+  CochainComplex.trianglehOfDegreewiseSplit
+    (stupidTruncShortComplex K n) (stupidTruncSplitting K n)
+
+private lemma stupidTruncTriangleh_distinguished (K : CochainComplex A ℤ) (n : ℤ) :
+    stupidTruncTriangleh K n ∈ distTriang (HomotopyCategory A (ComplexShape.up ℤ)) :=
+  (HomotopyCategory.distinguished_iff_iso_trianglehOfDegreewiseSplit _).2
+    ⟨_, _, ⟨Iso.refl _⟩⟩
+
+end StupidTrunc
 
 /-- The object of the derived category represented by a stupid truncation from above lives in
 degrees `≤ a`. -/
@@ -250,7 +304,7 @@ private lemma prop_stupidTruncLE_X {A : Type*} [Category* A] [Abelian A] (P : Ob
     P ((K.stupidTrunc (ComplexShape.embeddingUpIntLE a)).X i) := by
   by_cases hi : i ≤ a
   · have heq : (ComplexShape.embeddingUpIntLE a).f (a - i).toNat = i := by
-      change a - ((a - i).toNat : ℤ) = i
+      show a - ((a - i).toNat : ℤ) = i
       omega
     exact P.prop_of_iso (K.stupidTruncXIso (ComplexShape.embeddingUpIntLE a) heq).symm (hK i)
   · exact P.prop_of_isZero (K.isZero_stupidTrunc_X (ComplexShape.embeddingUpIntLE a) i
@@ -288,6 +342,39 @@ private lemma isIso_homologyFunctor_map_Q_map_iff {A : Type*} [Category* A] [Abe
   rw [← isIso_comp_right_iff _ ((DerivedCategory.homologyFunctorFactors A q).hom.app L),
     hnat, isIso_comp_left_iff]
   rfl
+
+/-- The image of a stupid truncation from below under an additive functor is invertible on `H^q`
+above the cut: it is invertible in degrees `≥ a`, so in particular in degrees `q - 1`, `q` and
+`q + 1`. -/
+private lemma isIso_homologyMap_map_ιStupidTrunc {A B : Type*} [Category* A] [Abelian A]
+    [Category* B] [Abelian B] (F : A ⥤ B) [F.Additive] (K : CochainComplex A ℤ) (a q : ℤ)
+    (ha : a < q) :
+    IsIso (HomologicalComplex.homologyMap
+      ((F.mapHomologicalComplex (ComplexShape.up ℤ)).map
+        (K.ιStupidTrunc (ComplexShape.embeddingUpIntGE a))) q) := by
+  let g := (F.mapHomologicalComplex (ComplexShape.up ℤ)).map
+    (K.ιStupidTrunc (ComplexShape.embeddingUpIntGE a))
+  show IsIso (ShortComplex.homologyMap
+    ((HomologicalComplex.shortComplexFunctor B (ComplexShape.up ℤ) q).map g))
+  apply ShortComplex.isIso_homologyMap_of_epi_of_isIso_of_mono'
+  · show Epi (g.f ((ComplexShape.up ℤ).prev q))
+    have : IsIso (g.f ((ComplexShape.up ℤ).prev q)) := by
+      rw [CochainComplex.prev]
+      dsimp only [g, Functor.mapHomologicalComplex_map_f]
+      have := isIso_ιStupidTrunc_f K a (q - 1) (by omega)
+      infer_instance
+    exact IsIso.epi_of_iso _
+  · show IsIso (g.f q)
+    dsimp only [g, Functor.mapHomologicalComplex_map_f]
+    have := isIso_ιStupidTrunc_f K a q (by omega)
+    infer_instance
+  · show Mono (g.f ((ComplexShape.up ℤ).next q))
+    have : IsIso (g.f ((ComplexShape.up ℤ).next q)) := by
+      rw [CochainComplex.next]
+      dsimp only [g, Functor.mapHomologicalComplex_map_f]
+      have := isIso_ιStupidTrunc_f K a (q + 1) (by omega)
+      infer_instance
+    exact IsIso.mono_of_iso _
 
 /-- The functor induced on homotopy categories by an additive functor, evaluated at the image of
 a map of cochain complexes, is the image of the degreewise application of the functor. Both sides
@@ -358,11 +445,11 @@ private theorem isIso_homologyFunctor_map_derivedPushforwardUnit_app {X Y : Sche
       ((DerivedCategory.Qh ⋙ derivedPushforward f.toLRSHom.toShHom).map
         ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map ι))) := by
     let T := (DerivedCategory.Qh ⋙ derivedPushforward f.toLRSHom.toShHom).mapTriangle.obj
-      (Functor.stupidTruncTriangleh K c)
+      (stupidTruncTriangleh K c)
     have hT : T ∈ distTriang
         (DerivedCategory (SheafOfModules.{u} (structureSheafRing Y.toRingedSpace))) :=
       (DerivedCategory.Qh ⋙ derivedPushforward f.toLRSHom.toShHom).map_distinguished _
-        (Functor.stupidTruncTriangleh_distinguished K c)
+        (stupidTruncTriangleh_distinguished K c)
     have hcohLE : ∀ j : ℤ, PX ((DerivedCategory.homologyFunctor
         (SheafOfModules.{u} (structureSheafRing X.toRingedSpace)) j).obj
         (DerivedCategory.Q.obj KLE)) := fun j =>
@@ -404,7 +491,7 @@ private theorem isIso_homologyFunctor_map_derivedPushforwardUnit_app {X Y : Sche
         ((HomotopyCategory.quotient
           (SheafOfModules.{u} (structureSheafRing X.toRingedSpace))
             (ComplexShape.up ℤ)).map ι))) := by
-    change IsIso ((DerivedCategory.homologyFunctor
+    show IsIso ((DerivedCategory.homologyFunctor
       (SheafOfModules.{u} (structureSheafRing Y.toRingedSpace)) q).map
       (DerivedCategory.Qh.map
         (((modulePushforward f.toLRSHom.toShHom).mapHomotopyCategory (ComplexShape.up ℤ)).map
@@ -414,8 +501,8 @@ private theorem isIso_homologyFunctor_map_derivedPushforwardUnit_app {X Y : Sche
     exact (isIso_homologyFunctor_map_Qh_quotient_map_iff
       (((modulePushforward f.toLRSHom.toShHom).mapHomologicalComplex
         (ComplexShape.up ℤ)).map ι) q).2
-      (Stacks.DerivedAcyclic.isIso_homologyMap_map_ιStupidTrunc
-        (modulePushforward f.toLRSHom.toShHom) K (c + 1) q (by omega))
+      (isIso_homologyMap_map_ιStupidTrunc (modulePushforward f.toLRSHom.toShHom) K
+        (c + 1) q (by omega))
   -- Assemble the naturality square.
   have hnat := α.naturality ((HomotopyCategory.quotient
     (SheafOfModules.{u} (structureSheafRing X.toRingedSpace)) (ComplexShape.up ℤ)).map ι)

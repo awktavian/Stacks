@@ -117,7 +117,7 @@ theorem blowupPairing_blowupHomOfUnit {E H : (blowupScheme I).Modules} (φ : E �
 /-- `φ ↦ (𝒪_X ⟶ SheafHom(E, H))` is injective. -/
 theorem blowupHomOfUnit_injective {E H : (blowupScheme I).Modules} :
     Function.Injective (blowupHomOfUnit I (E := E) (H := H)) := fun _ _ h =>
-  ((λ_ E).cancel_iso_hom_left _ _).1 ((blowupCurry I).injective h)
+  (cancel_epi (λ_ E).hom).1 ((blowupCurry I).injective h)
 
 /-- `φ ↦ (𝒪_X ⟶ SheafHom(E, H))` is additive. -/
 theorem blowupHomOfUnit_add {E H : (blowupScheme I).Modules} (φ ψ : E ⟶ H) :
@@ -187,7 +187,7 @@ variable {N : ModuleCat.{u} (A ⧸ I ^ n)}
 /-- `A → M`, `1 ↦ z`, sends `1` to `z`. -/
 theorem resModulePointMap_apply_one (z : resModule I n N) :
     (resModulePointMap I n N z).hom (1 : A) = z := by
-  change (Ideal.Quotient.mk (I ^ n) (1 : A)) • (z : (N : Type u)) = z
+  show (Ideal.Quotient.mk (I ^ n) (1 : A)) • (z : (N : Type u)) = z
   rw [map_one, one_smul]
 
 /-- `p^*(1 ↦ z) = p^*(A~) ≅ 𝒪_X --p^*z--> p^*M`. -/
@@ -322,7 +322,7 @@ theorem blowupPointSection_comp_homEquiv_symm {E : (blowupScheme I).Modules}
     apply ((blowupPullbackAdjunction I).homEquiv _ _).injective
     rw [blowupPullbackAdjunction_homEquiv_naturality_left, Equiv.apply_symm_apply]
     refine ModuleCat.hom_ext (LinearMap.ext_ring ?_)
-    change blowupLiftSections I n e he_add he_smul ((resModulePointMap I n N z).hom 1) =
+    show blowupLiftSections I n e he_add he_smul ((resModulePointMap I n N z).hom 1) =
       ((blowupPullbackAdjunction I).homEquiv _ _
         ((blowupPullbackSelfIso I).hom ≫ blowupHomOfUnit I (e z))).hom (1 : A)
     rw [resModulePointMap_apply_one, blowupPullbackAdjunction_homEquiv_selfIso_apply_one]
@@ -383,19 +383,12 @@ def blowupCan (N : ModuleCat.{u} (A ⧸ I ^ n)) :
     (thickeningPullback I n).obj (modDual I n N) ⟶ blowupDual I n N :=
   blowupDualLift I n (blowupCanEval I n N) (blowupCanEval_add I n N) (blowupCanEval_smul I n N)
 
-/-- `blowupCan` is the lift `blowupDualLift` of the evaluations `blowupCanEval`. -/
-theorem blowupCan_eq_blowupDualLift (N : ModuleCat.{u} (A ⧸ I ^ n)) :
-    blowupCan I n N = blowupDualLift I n (blowupCanEval I n N) (blowupCanEval_add I n N)
-      (blowupCanEval_smul I n N) :=
-  rfl
-
 /-- **The commuting square of the proof of Tag 0GAC**: `e_{p^*z} ∘ can = p^*(e_z)`; evaluating
 `can(t)` against `z` is evaluating `t` against `z`. -/
 theorem blowupDualEval_comp_blowupCan (N : ModuleCat.{u} (A ⧸ I ^ n)) (z : resModule I n N) :
     blowupCan I n N ≫ blowupDualEval I n N z =
-      (thickeningPullback I n).map (dualEvalAt I N z) ≫ (thickeningPullbackUnitIso I n).hom := by
-  rw [blowupCan_eq_blowupDualLift]
-  exact blowupDualLift_comp_blowupDualEval I n _ _ _ z
+      (thickeningPullback I n).map (dualEvalAt I N z) ≫ (thickeningPullbackUnitIso I n).hom :=
+  blowupDualLift_comp_blowupDualEval I n _ _ _ z
 
 /-- **`can` is functorial in `M`** ([Stacks, Tag 0GAB]): for `u : M ⟶ M'`,
 `can_M ∘ p^*(u^∨) = (p^*u)^∨ ∘ can_{M'}`. -/
@@ -437,44 +430,12 @@ theorem blowupDualMap_add {N N' : ModuleCat.{u} (A ⧸ I ^ n)} (f g : N ⟶ N') 
 instance additive_blowupDualFunctor : (blowupDualFunctor I n).Additive where
   map_add {_ _ f g} := blowupDualMap_add I n f.unop g.unop
 
-/-- **`can` is functorial in `M`**, for a morphism `f : M ⟶ M'` of `(Mod(A/Iⁿ))ᵒᵖ`, in the
-spelling of the naturality square of `blowupCanNatTrans`: `blowupCan_naturality` at `f.unop`. -/
-theorem blowupCan_naturality_op {N N' : (ModuleCat.{u} (A ⧸ I ^ n))ᵒᵖ} (f : N ⟶ N') :
-    (moduleDual (A ⧸ I ^ n) ⋙ thickeningPullback I n).map f ≫ blowupCan I n N'.unop =
-      blowupCan I n N.unop ≫ (blowupDualFunctor I n).map f :=
-  blowupCan_naturality I n f.unop
-
-/-- `can` at an object of `(Mod(A/Iⁿ))ᵒᵖ`, typed as a component of a natural transformation
-`moduleDual ⋙ thickeningPullback ⟶ blowupDualFunctor`: the components of `blowupCanNatTrans`.
-
-`blowupCanNatTrans` takes this family, with `blowupCanApp_naturality` stated at it, rather than
-`fun N ↦ blowupCan I n N.unop`. The naturality square of `CategoryTheory.NatTrans.mk` is its field
-type instantiated at the family; at that `fun` it has a `β`-redex beside `blowupCan` in each
-composite and the objects of the composites spelled through the two functors, and the kernel
-matches it against the composites of the proof of naturality by evaluating `blowupCan` (a kernel
-deterministic timeout on Mathlib's v4.36 pin, against about 600 heartbeats for this family). -/
-def blowupCanApp (N : (ModuleCat.{u} (A ⧸ I ^ n))ᵒᵖ) :
-    (moduleDual (A ⧸ I ^ n) ⋙ thickeningPullback I n).obj N ⟶ (blowupDualFunctor I n).obj N :=
-  blowupCan I n N.unop
-
-/-- The component `blowupCanApp` at `N` is `can` at `N.unop`. -/
-theorem blowupCanApp_eq (N : (ModuleCat.{u} (A ⧸ I ^ n))ᵒᵖ) :
-    blowupCanApp I n N = blowupCan I n N.unop :=
-  rfl
-
-/-- The components `blowupCanApp` are natural. -/
-theorem blowupCanApp_naturality {N N' : (ModuleCat.{u} (A ⧸ I ^ n))ᵒᵖ} (f : N ⟶ N') :
-    (moduleDual (A ⧸ I ^ n) ⋙ thickeningPullback I n).map f ≫ blowupCanApp I n N' =
-      blowupCanApp I n N ≫ (blowupDualFunctor I n).map f := by
-  rw [blowupCanApp_eq, blowupCanApp_eq]
-  exact blowupCan_naturality_op I n f
-
 /-- **`can` as a natural transformation** `M ↦ p^*(M^∨)` to `M ↦ (p^*M)^∨` of functors
 `(Mod(A/Iⁿ))ᵒᵖ ⥤ Mod(𝒪_X)`. -/
 def blowupCanNatTrans :
     moduleDual (A ⧸ I ^ n) ⋙ thickeningPullback I n ⟶ blowupDualFunctor I n where
-  app := blowupCanApp I n
-  naturality _ _ f := blowupCanApp_naturality I n f
+  app N := blowupCan I n N.unop
+  naturality _ _ f := blowupCan_naturality I n f.unop
 
 /-- The component of `blowupCanNatTrans` at `M` is `can` at `M`. -/
 theorem blowupCanNatTrans_app (N : ModuleCat.{u} (A ⧸ I ^ n)) :
@@ -485,9 +446,7 @@ theorem blowupCanNatTrans_app (N : ModuleCat.{u} (A ⧸ I ^ n)) :
 `p^*(e_1) : p^*((A/Iⁿ)^∨) ⟶ 𝒪_{Yₙ}`, which is invertible as `e_1 : (A/Iⁿ)^∨ → A/Iⁿ` is. -/
 theorem isIso_blowupCan_self :
     IsIso (blowupCan I n (ModuleCat.of (A ⧸ I ^ n) (A ⧸ I ^ n))) := by
-  -- `set`, so that the goal names `R` as the lemmas below do: with a `let`, the kernel matches
-  -- `blowupCan` at `R` against `blowupCan` at its value by evaluating it
-  set R := ModuleCat.of (A ⧸ I ^ n) (A ⧸ I ^ n)
+  let R := ModuleCat.of (A ⧸ I ^ n) (A ⧸ I ^ n)
   let one : resModule I n R := (1 : A ⧸ I ^ n)
   have hiso : IsIso (dualEvalAt I R one) :=
     (LinearMap.ringLmapEquivSelf (A ⧸ I ^ n) (A ⧸ I ^ n) (A ⧸ I ^ n)).toModuleIso.isIso_hom
@@ -523,10 +482,8 @@ theorem isIso_blowupCan_self :
 `A/Iⁿ` and both sides are additive in `M`. -/
 theorem isIso_blowupCan_finFree (r : ℕ) :
     IsIso (blowupCan I n (finFreeModule (A ⧸ I ^ n) r)) := by
-  have : IsIso ((blowupCanNatTrans I n).app (op (ModuleCat.of (A ⧸ I ^ n) (A ⧸ I ^ n)))) := by
-    rw [blowupCanNatTrans_app]
-    exact isIso_blowupCan_self I n
-  rw [← blowupCanNatTrans_app]
+  have : IsIso ((blowupCanNatTrans I n).app (op (ModuleCat.of (A ⧸ I ^ n) (A ⧸ I ^ n)))) :=
+    isIso_blowupCan_self I n
   exact isIso_app_of_sum_id (blowupCanNatTrans I n)
     (fun i => (finFreeIncl (A ⧸ I ^ n) r i).op) (fun i => (finFreeProj (A ⧸ I ^ n) r i).op)
     (by
@@ -552,9 +509,7 @@ private theorem exists_blowupCan_factorization {M : ModuleCat.{u} (A ⧸ I ^ n)}
         β.op ≫ α.op = ((Ideal.Quotient.mk (I ^ n) a) • 𝟙 M).op := by
   obtain ⟨r, α, β, hαβ⟩ := hM.exists_finFree_factorization
     (Ideal.mem_map_of_mem (Ideal.Quotient.mk (I ^ n)) ha)
-  refine ⟨r, α, β, ?_, by rw [← op_comp, hαβ]⟩
-  rw [blowupCanNatTrans_app]
-  exact isIso_blowupCan_finFree I n r
+  exact ⟨r, α, β, isIso_blowupCan_finFree I n r, by rw [← op_comp, hαβ]⟩
 
 /-- **The kernel of `can` is killed by `I^c`** ([Stacks, Tag 0GAB]): for an `(A, n, c)`-module
 `M` and `a ∈ I^c`, multiplication by `a` is zero on `ker(can_M)`. The source's argument:
@@ -564,8 +519,6 @@ theorem globalSmulCenter_app_kernel_blowupCan {M : ModuleCat.{u} (A ⧸ I ^ n)}
     (globalSmulCenter (blowupScheme I) (pullbackCoeff I a)).app (kernel (blowupCan I n M)) = 0 := by
   obtain ⟨r, α, β, _, e⟩ := exists_blowupCan_factorization hM ha
   have h := kernel_ι_comp_map_eq_zero (blowupCanNatTrans I n) β.op α.op
-  -- read `h` at `blowupCan`, the spelling of the goal
-  rw [blowupCanNatTrans_app] at h
   have h2 : (moduleDual (A ⧸ I ^ n) ⋙ thickeningPullback I n).map
       ((Ideal.Quotient.mk (I ^ n) a) • 𝟙 M).op =
       (globalSmulCenter (blowupScheme I) (pullbackCoeff I a)).app _ :=
@@ -585,8 +538,6 @@ theorem globalSmulCenter_app_cokernel_blowupCan {M : ModuleCat.{u} (A ⧸ I ^ n)
       (cokernel (blowupCan I n M)) = 0 := by
   obtain ⟨r, α, β, _, e⟩ := exists_blowupCan_factorization hM ha
   have h := map_comp_cokernel_π_eq_zero (blowupCanNatTrans I n) β.op α.op
-  -- read `h` at `blowupCan`, the spelling of the goal
-  rw [blowupCanNatTrans_app] at h
   have h2 : (blowupDualFunctor I n).map ((Ideal.Quotient.mk (I ^ n) a) • 𝟙 M).op =
       (globalSmulCenter (blowupScheme I) (pullbackCoeff I a)).app (blowupDual I n M) :=
     blowupDualMap_smul_id I n M a

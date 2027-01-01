@@ -94,11 +94,11 @@ instance surjectiveMorphismProperty_isStableUnderComposition :
 
 /-- An isomorphism of algebraic spaces is surjective on points. -/
 private theorem pointsMap_surjective_of_iso {X Y : AlgebraicSpaces B S hS} (e : X ≅ Y) :
-    Function.Surjective (pointsMap B S hS X.obj e.hom.hom) := by
+    Function.Surjective (pointsMap B S hS X.1 e.hom.hom) := by
   intro y
-  refine ⟨pointsMap B S hS Y.obj e.inv.hom y, ?_⟩
-  have he : e.inv.hom ≫ e.hom.hom = 𝟙 Y.obj := congrArg (fun k => k.hom) e.inv_hom_id
-  change (pointsMap B S hS X.obj e.hom.hom ∘ pointsMap B S hS Y.obj e.inv.hom) y = y
+  refine ⟨pointsMap B S hS Y.1 e.inv.hom y, ?_⟩
+  have he : e.inv.hom ≫ e.hom.hom = 𝟙 Y.1 := congrArg (fun k => k.hom) e.inv_hom_id
+  show (pointsMap B S hS X.1 e.hom.hom ∘ pointsMap B S hS Y.1 e.inv.hom) y = y
   rw [← pointsMap_comp, he, pointsMap_id]
   rfl
 
@@ -108,8 +108,8 @@ instance surjectiveMorphismProperty_respectsIso :
     (surjectiveMorphismProperty B S hS).RespectsIso :=
   MorphismProperty.RespectsIso.mk _
     (fun {X Y Z} e f hf => by
-      change Function.Surjective (pointsMap B S hS Y.obj f.hom) at hf
-      change Function.Surjective (pointsMap B S hS X.obj (e.hom.hom ≫ f.hom))
+      change Function.Surjective (pointsMap B S hS Y.1 f.hom) at hf
+      change Function.Surjective (pointsMap B S hS X.1 (e.hom.hom ≫ f.hom))
       intro z
       obtain ⟨y, hy⟩ := hf z
       obtain ⟨x, hx⟩ := pointsMap_surjective_of_iso B S hS e y
@@ -117,8 +117,8 @@ instance surjectiveMorphismProperty_respectsIso :
       rw [pointsMap_comp]
       simp only [Function.comp_apply, hx, hy])
     (fun {X Y Z} e f hf => by
-      change Function.Surjective (pointsMap B S hS X.obj f.hom) at hf
-      change Function.Surjective (pointsMap B S hS X.obj (f ≫ e.hom).hom)
+      change Function.Surjective (pointsMap B S hS X.1 f.hom) at hf
+      change Function.Surjective (pointsMap B S hS X.1 (f ≫ e.hom).hom)
       intro z
       obtain ⟨y, hy⟩ := pointsMap_surjective_of_iso B S hS e z
       obtain ⟨x, hx⟩ := hf y
@@ -142,7 +142,7 @@ private theorem exists_point_of_fpqcCovering
     obtain ⟨U, _, hfpqc, hfac⟩ := hc.2 T η
     let TS := (BigAffineFppf.toScheme B S hS).obj T
     have : Unique TS := by
-      change Unique (Spec (.of p.carrier))
+      show Unique (Spec (.of p.carrier))
       infer_instance
     let xT : TS := default
     have hfamily : Presieve.ofArrows
@@ -189,17 +189,17 @@ private theorem exists_point_of_fpqcCovering
     let k := qmap ≫ ((BigAffineFppf.inclusion B S hS).map (U.f j))
     refine ⟨i, xp.class B S hS (Yi i), ?_⟩
     rw [pointsMap_class]
-    change fpoint.class B S hS Y = p.class B S hS Y
+    show fpoint.class B S hS Y = p.class B S hS Y
     apply FieldValuedPoint.class_eq_class_of_hasCommonExtension
     refine ⟨fpoint, FieldValuedPoint.dominates_refl B S hS Y fpoint, k, ?_⟩
-    change Y.map k.op p.value = fpoint.value
+    show Y.map k.op p.value = fpoint.value
     calc
       Y.map k.op p.value = Y.map k.op (yonedaEquiv η) := by simp [η]
       _ = yonedaEquiv (yoneda.map k ≫ η) := yonedaEquiv_naturality η k
       _ = η.app (Opposite.op qpt.siteObject) (yonedaEquiv (yoneda.map k)) :=
         yonedaEquiv_comp (yoneda.map k) η
       _ = fpoint.value := by
-        change _ = (a ≫ g i).app (Opposite.op qpt.siteObject) qpt.value
+        show _ = (a ≫ g i).app (Opposite.op qpt.siteObject) qpt.value
         rw [hafac, hqpt]
         simp [k, Functor.map_comp, yonedaEquiv]
 
@@ -228,20 +228,20 @@ instance surjective_isLocalAtTarget_fpqc :
     (K := Topology.precoverage.{u, v} .fpqc B S hS) ?_
   intro X Y f R hR
   refine ⟨fun hf _ g _ _ => MorphismProperty.pullback_snd f g hf, fun h => ?_⟩
-  change Function.Surjective (pointsMap B S hS X.obj f.hom)
+  change Function.Surjective (pointsMap B S hS X.1 f.hom)
   obtain ⟨I, Yi, g, hR, -, -, hcover⟩ := hR
   intro y
   obtain ⟨i, yi, hyi⟩ := exists_point_of_fpqcCovering B S hS
     (fun i => (g i).hom) hcover y
   have hloc := h (g i) (by rw [hR]; exact ⟨i⟩)
   change Function.Surjective
-    (pointsMap B S hS (pullback f (g i)).obj (pullback.snd f (g i)).hom) at hloc
+    (pointsMap B S hS (pullback f (g i)).1 (pullback.snd f (g i)).hom) at hloc
   obtain ⟨w, hw⟩ := hloc yi
   have hsq : (pullback.fst f (g i)).hom ≫ f.hom =
       (pullback.snd f (g i)).hom ≫ (g i).hom := by
     simpa only [ObjectProperty.FullSubcategory.comp_hom] using
       congrArg (fun k => k.hom) (IsPullback.of_hasPullback f (g i)).w
-  refine ⟨pointsMap B S hS (pullback f (g i)).obj (pullback.fst f (g i)).hom w, ?_⟩
+  refine ⟨pointsMap B S hS (pullback f (g i)).1 (pullback.fst f (g i)).hom w, ?_⟩
   rw [pointsMap_apply_comm B S hS hsq, hw, hyi]
 
 /-- **Stacks 041Q** at the fppf precoverage: surjectivity of morphisms of algebraic spaces over

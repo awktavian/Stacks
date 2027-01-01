@@ -54,7 +54,7 @@ theorem subsingleton_moduleFiber_of_isIPowerTorsion
     (htor : IsIPowerTorsion S M (HomogeneousIdeal.irrelevant 𝒜).toIdeal)
     (x : ProjectiveSpectrum.top 𝒜) :
     Subsingleton (ModuleFiber (M := M) 𝒜 x) := by
-  obtain ⟨f, hfI, hfx⟩ := IsConcreteLE.not_le_iff_exists.mp x.not_irrelevant_le
+  obtain ⟨f, hfI, hfx⟩ := SetLike.not_le_iff_exists.mp x.not_irrelevant_le
   refine LocalizedModule.subsingleton_iff.mpr fun m => ?_
   obtain ⟨n, -, hn⟩ := htor m
   exact ⟨f ^ n, x.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem hfx n,
@@ -65,7 +65,7 @@ theorem subsingleton_moduleSections_of_subsingleton_moduleFiber
     (hfib : ∀ x : ProjectiveSpectrum.top 𝒜, Subsingleton (ModuleFiber (M := M) 𝒜 x))
     (U : Opens (ProjectiveSpectrum.top 𝒜)) :
     Subsingleton (moduleSections 𝒜 𝒨 U) :=
-  ⟨fun _ _ => Subtype.ext (funext fun x => (hfib x.val).elim _ _)⟩
+  ⟨fun _ _ => Subtype.ext (funext fun x => (hfib x.1).elim _ _)⟩
 
 /-- If every fiber is trivial then the associated sheaf is a zero object. -/
 theorem isZero_associatedModuleSheaf_of_subsingleton_moduleFiber
@@ -116,7 +116,7 @@ theorem subsingleton_moduleFiber_of_eventually_eq_zero [DirectSum.Decomposition 
         nlinarith
       · have hpow : g ^ (N - i).toNat ∈ 𝒜 ((N - i).toNat • d) :=
           SetLike.pow_mem_graded _ hg
-        have hmem := SetLike.GradedSMul.smul_mem (A := 𝒜) (B := 𝒨) hpow m.property
+        have hmem := SetLike.GradedSMul.smul_mem (A := 𝒜) (B := 𝒨) hpow m.2
         rw [smul_eq_mul] at hmem
         exact hmem
   | add m m' hm hm' =>

@@ -38,6 +38,9 @@ open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 namespace AlgebraicGeometry.Space.SimplicialSpacesEtaleSite
 
 section Pullbacks
@@ -153,8 +156,7 @@ local instance preservesFiniteLimits_degreeRestrictModules :
     PreservesFiniteLimits (degreeRestrictModules (U := U) n) :=
   haveI : (degreeRestrictModules (U := U) n).IsRightAdjoint :=
     Stacks.Sheaves.ToposPullback.isRightAdjoint_restrictionModules _ _ _ _
-  ⟨fun _ _ _ => (Adjunction.ofIsRightAdjoint
-    (degreeRestrictModules (U := U) n)).rightAdjoint_preservesLimits.preservesLimitsOfShape⟩
+  inferInstance
 
 /-- Restriction of modules to degree `n` is right exact: the inclusion of the degree is
 cocontinuous, so restriction is a left adjoint. -/
@@ -164,8 +166,7 @@ local instance preservesFiniteColimits_degreeRestrictModules :
     ((ringedSite U).restrictModulesAdjunctionRestrictionSquarePullbackMate
       (SpacesEtale.topology T.schemeSite S T.scheme_mem (U.obj (op n)))
       (degreeInclusion U n)).isLeftAdjoint
-  ⟨fun _ _ _ => (Adjunction.ofIsLeftAdjoint
-    (degreeRestrictModules (U := U) n)).leftAdjoint_preservesColimits.preservesColimitsOfShape⟩
+  inferInstance
 
 /-- **The restriction to degree `n` of an injective `𝒪_U`-module has no higher cohomology over
 any object of `(U_n)_{spaces,étale}`** (Stacks 0D6X for the inclusion of the degree, which is

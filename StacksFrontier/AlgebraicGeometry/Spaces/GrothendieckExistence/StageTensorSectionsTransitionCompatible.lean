@@ -37,9 +37,6 @@ The statement in the situation is an instance of the statement for variable spac
 base objects, the spaces and `(B, S, hS)` passed as named arguments.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -48,7 +45,9 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance] HasDerivedCategory.standard
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+attribute [local instance] HasDerivedCategory.standard SheafOfModules.instAbelian
 
 namespace FlatSheafExistenceSituation
 

@@ -135,13 +135,14 @@ clause by the same route the other two clauses take: the object-level square of 
 transported at both ends by the naturality of Stacks 08JA,
 `derivedSheafHomGlobalSectionsEquiv_naturality`.
 
-*A ringed topos is the ringed site presenting it*, and the adjunction of Stacks 08J8, stated
-for a ringed site, is applied to the two ringed topoi as they stand, exactly as in
+*A ringed topos and a ringed site carry the same data*, and the adjunction of Stacks 08J8 is
+stated for a ringed site, so it is read off the presenting ringed sites
+`AlgebraicGeometry.RingedTopos.toRingedSite`, exactly as in
 `StacksFrontier.CategoryTheory.Sites.Cohomology.InternalHom.DerivedPullbackOfInternalHom`.  Nothing
-is transported: the structure sheaf is the same, hence so are the sheaf of rings and the
-category of modules.
+is transported: the two structures have the same structure sheaf, hence the same sheaf of rings
+and the same category of modules.
 
-*Universes.*  Both ringed topoi are taken at `RingedSite.{u, u, u}`, the narrowing carried by
+*Universes.*  Both ringed topoi are taken at `RingedTopos.{u, u, u}`, the narrowing carried by
 Stacks 07A4 and by Stacks 08J8 in this development, which inherit it from the K-flat resolutions
 of Stacks 06YS behind the derived tensor product of Stacks 06YU.  The derived categories' own
 hom universe is the standard one.
@@ -177,7 +178,7 @@ attribute [local instance] HasDerivedCategory.standard
 
 namespace Stacks.Cohomology.DerivedInternalHomPushforward
 
-variable {X Y : RingedSite.{u, u, u}}
+variable {X Y : RingedTopos.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -241,10 +242,10 @@ this file. -/
 def derivedPullbackTensorSheafHomAdjunction :
     derivedPullback f ⋙
         (derivedTensorProductFunctor X.O).obj ((derivedPullback f).obj A) ⊣
-      (RingedSite.derivedSheafHomBifunctor X).obj
+      (RingedSite.derivedSheafHomBifunctor (RingedTopos.toRingedSite X)).obj
           (op ((derivedPullback f).obj A)) ⋙ derivedPushforward f :=
   (derivedAdjunction f hmos).comp
-    (RingedSite.interfaceDerivedTensorSheafHomAdjunction X
+    (RingedSite.interfaceDerivedTensorSheafHomAdjunction (RingedTopos.toRingedSite X)
       ((derivedPullback f).obj A))
 
 /-- The composite of the tensor–internal-hom adjunction of Stacks 08J8 on the target topos with
@@ -257,8 +258,8 @@ file. -/
 def derivedTensorPullbackSheafHomAdjunction :
     (derivedTensorProductFunctor Y.O).obj A ⋙ derivedPullback f ⊣
       derivedPushforward f ⋙
-        (RingedSite.derivedSheafHomBifunctor Y).obj (op A) :=
-  (RingedSite.interfaceDerivedTensorSheafHomAdjunction Y A).comp
+        (RingedSite.derivedSheafHomBifunctor (RingedTopos.toRingedSite Y)).obj (op A) :=
+  (RingedSite.interfaceDerivedTensorSheafHomAdjunction (RingedTopos.toRingedSite Y) A).comp
     (derivedAdjunction f hmos)
 
 /-- `derivedTensorPullbackSheafHomAdjunction` transported along Stacks 07A4 so that it has the
@@ -267,7 +268,7 @@ def derivedTensorPullbackSheafHomAdjunction' :
     derivedPullback f ⋙
         (derivedTensorProductFunctor X.O).obj ((derivedPullback f).obj A) ⊣
       derivedPushforward f ⋙
-        (RingedSite.derivedSheafHomBifunctor Y).obj (op A) :=
+        (RingedSite.derivedSheafHomBifunctor (RingedTopos.toRingedSite Y)).obj (op A) :=
   Adjunction.ofNatIsoLeft (derivedTensorPullbackSheafHomAdjunction f hmos A)
     (derivedPullbackTensorIsoFixedSource f hmos A)
 
@@ -287,10 +288,10 @@ source topos, the second by composing them the other way round and transporting 
 monoidality of derived pullback, Stacks 07A4.  The isomorphism is the uniqueness of right
 adjoints, so it is not an unconstrained morphism between the two functors. -/
 def derivedPushforwardSheafHomIso :
-    (RingedSite.derivedSheafHomBifunctor X).obj
+    (RingedSite.derivedSheafHomBifunctor (RingedTopos.toRingedSite X)).obj
           (op ((derivedPullback f).obj A)) ⋙ derivedPushforward f ≅
       derivedPushforward f ⋙
-        (RingedSite.derivedSheafHomBifunctor Y).obj (op A) :=
+        (RingedSite.derivedSheafHomBifunctor (RingedTopos.toRingedSite Y)).obj (op A) :=
   Adjunction.rightAdjointUniq (derivedPullbackTensorSheafHomAdjunction f hmos A)
     (derivedTensorPullbackSheafHomAdjunction' f hmos A)
 
@@ -299,9 +300,9 @@ the value of `derivedPushforwardSheafHomIso`. -/
 def derivedPushforwardSheafHomObjIso
     (M : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))) :
     (derivedPushforward f).obj
-        (((RingedSite.derivedSheafHomBifunctor X).obj
+        (((RingedSite.derivedSheafHomBifunctor (RingedTopos.toRingedSite X)).obj
           (op ((derivedPullback f).obj A))).obj M) ≅
-      ((RingedSite.derivedSheafHomBifunctor Y).obj (op A)).obj
+      ((RingedSite.derivedSheafHomBifunctor (RingedTopos.toRingedSite Y)).obj (op A)).obj
         ((derivedPushforward f).obj M) :=
   (derivedPushforwardSheafHomIso f hmos A).app M
 
@@ -310,11 +311,11 @@ theorem derivedPushforwardSheafHomObjIso_naturality
     {M M' : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))}
     (g : M ⟶ M') :
     (derivedPushforward f).map
-          (((RingedSite.derivedSheafHomBifunctor X).obj
+          (((RingedSite.derivedSheafHomBifunctor (RingedTopos.toRingedSite X)).obj
             (op ((derivedPullback f).obj A))).map g) ≫
         (derivedPushforwardSheafHomObjIso f hmos A M').hom =
       (derivedPushforwardSheafHomObjIso f hmos A M).hom ≫
-        ((RingedSite.derivedSheafHomBifunctor Y).obj (op A)).map
+        ((RingedSite.derivedSheafHomBifunctor (RingedTopos.toRingedSite Y)).obj (op A)).map
           ((derivedPushforward f).map g) :=
   (derivedPushforwardSheafHomIso f hmos A).hom.naturality g
 
@@ -537,7 +538,7 @@ end AlgebraicGeometry.RingedSite
 
 namespace Stacks.Cohomology.DerivedInternalHomPushforward
 
-variable {X Y : RingedSite.{u, u, u}}
+variable {X Y : RingedTopos.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -601,7 +602,7 @@ def derivedPullbackTensorSheafHomParametrizedAdjunction :
           (DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))).obj
             (derivedPullback f)) ⊣₂
       (((derivedPullback f).op ⋙
-          RingedSite.derivedSheafHomBifunctor X) ⋙
+          RingedSite.derivedSheafHomBifunctor (RingedTopos.toRingedSite X)) ⋙
         (Functor.whiskeringRight
           (DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
           (DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
@@ -609,7 +610,7 @@ def derivedPullbackTensorSheafHomParametrizedAdjunction :
             (derivedPushforward f)) :=
   Stacks.Duality.parametrizedCompSource
     (Stacks.Duality.parametrizedCompParam
-      (RingedSite.derivedTensorSheafHomParametrizedAdjunction X)
+      (RingedSite.derivedTensorSheafHomParametrizedAdjunction (RingedTopos.toRingedSite X))
       (derivedPullback f))
     (derivedAdjunction f hmos)
 
@@ -622,14 +623,14 @@ def derivedTensorPullbackSheafHomParametrizedAdjunction :
           (DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)))
           (DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))).obj
             (derivedPullback f)) ⊣₂
-      (RingedSite.derivedSheafHomBifunctor Y ⋙
+      (RingedSite.derivedSheafHomBifunctor (RingedTopos.toRingedSite Y) ⋙
         (Functor.whiskeringLeft
           (DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
           (DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)))
           (DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)))).obj
             (derivedPushforward f)) :=
   Stacks.Duality.parametrizedCompTarget
-    (RingedSite.derivedTensorSheafHomParametrizedAdjunction Y)
+    (RingedSite.derivedTensorSheafHomParametrizedAdjunction (RingedTopos.toRingedSite Y))
     (derivedAdjunction f hmos)
 
 /-- **`Rf_* RSheafHom_{O'}(Lf^*A, M) ≅ RSheafHom_O(A, Rf_*M)`, naturally in `A` and in `M`.**
@@ -647,13 +648,13 @@ reduced to the naturality of Stacks 08J8 in its middle object, which is what
 `AlgebraicGeometry.RingedSite.derivedTensorSheafHomParametrizedAdjunction` packages. -/
 def derivedPushforwardSheafHomBifunctorIso :
     (((derivedPullback f).op ⋙
-          RingedSite.derivedSheafHomBifunctor X) ⋙
+          RingedSite.derivedSheafHomBifunctor (RingedTopos.toRingedSite X)) ⋙
         (Functor.whiskeringRight
           (DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
           (DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
           (DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)))).obj
             (derivedPushforward f)) ≅
-      (RingedSite.derivedSheafHomBifunctor Y ⋙
+      (RingedSite.derivedSheafHomBifunctor (RingedTopos.toRingedSite Y) ⋙
         (Functor.whiskeringLeft
           (DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
           (DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)))
@@ -676,9 +677,9 @@ which a derived-limit argument consumes the formula. -/
 def derivedPushforwardSheafHomIsoOfObj
     (M : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))) :
     (derivedPullback f).op ⋙
-        (RingedSite.derivedSheafHomBifunctor X).flip.obj M ⋙
+        (RingedSite.derivedSheafHomBifunctor (RingedTopos.toRingedSite X)).flip.obj M ⋙
           derivedPushforward f ≅
-      (RingedSite.derivedSheafHomBifunctor Y).flip.obj
+      (RingedSite.derivedSheafHomBifunctor (RingedTopos.toRingedSite Y)).flip.obj
         ((derivedPushforward f).obj M) :=
   NatIso.ofComponents
     (fun A => ((derivedPushforwardSheafHomBifunctorIso f hmos).app A).app M)

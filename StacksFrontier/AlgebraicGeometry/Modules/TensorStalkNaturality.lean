@@ -77,7 +77,9 @@ theorem stalkLinearMap_tensorRightMap_tensorSheafGerm {A B : X.Modules} (f : A �
   (stalkLinearMap_germ (Scheme.Modules.tensorObj A G) (Scheme.Modules.tensorObj B G)
       (Scheme.Modules.tensorRightMap f G) U x hx _).trans
     (congrArg (ConcreteCategory.hom ((Scheme.Modules.tensorObj B G).presheaf.germ U x hx))
-      ((Stacks.SheafOfModules.Tensor.unit_naturality_apply (R := X.sheaf)
+      ((PresheafOfModules.unit_naturality_apply
+        (R := Stacks.SheafOfModules.Tensor.ringSheaf X.sheaf)
+        (α := 𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf X.sheaf).obj)
         (PresheafOfModules.tensorHom (O := X.presheaf) f.val (𝟙 G.val))
         (op U) (m ⊗ₜ n)).trans
         (congrArg ((PresheafOfModules.tensorSheafUnit B G).app (op U))
@@ -95,7 +97,8 @@ theorem tensorStalkEquiv_tensorRightMap {A B : X.Modules} (f : A ⟶ B) (G : X.M
   obtain ⟨w, rfl⟩ : ∃ w, (tensorStalkEquiv A G x).symm w = z :=
     ⟨tensorStalkEquiv A G x z, (tensorStalkEquiv A G x).symm_apply_apply z⟩
   rw [LinearEquiv.apply_symm_apply]
-  induction w using TensorProduct.inductionOn with
+  induction w using TensorProduct.induction_on with
+  | zero => simp
   | add a b ha hb => rw [map_add, map_add, map_add, map_add, ha, hb]
   | tmul p q =>
       obtain ⟨U, hxU, m, hm⟩ := A.presheaf.exists_germ_eq p

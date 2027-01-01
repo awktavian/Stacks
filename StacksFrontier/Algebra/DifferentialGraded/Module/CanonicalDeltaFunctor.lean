@@ -191,15 +191,14 @@ private theorem exact_gradedMap_coneDescSequence (n : ℤ)
   intro x
   constructor
   · intro hx
-    have hx' : S.g.toFun (x.val : (coneObject S.f).M).1 = 0 := by
+    have hx' : S.g.toFun (x.1 : (coneObject S.f).M).1 = 0 := by
       have h := congrArg Subtype.val hx
-      change (coneDescShortComplex S).toFun x.val = 0 at h
+      change (coneDescShortComplex S).toFun x.1 = 0 at h
       rwa [coneDescShortComplex_toFun_apply] at h
-    obtain ⟨a, ha⟩ := (hex ⟨(x.val : (coneObject S.f).M).1,
-      ((coneGrading_mem n _).mp x.property).1⟩).mp (Subtype.ext hx')
-    refine ⟨⟨((a : S.X₁.M), (x.val : (coneObject S.f).M).2),
-      (coneGrading_mem n _).mpr ⟨a.property, ((coneGrading_mem n _).mp x.property).2⟩⟩,
-          Subtype.ext ?_⟩
+    obtain ⟨a, ha⟩ := (hex ⟨(x.1 : (coneObject S.f).M).1,
+      ((coneGrading_mem n _).mp x.2).1⟩).mp (Subtype.ext hx')
+    refine ⟨⟨((a : S.X₁.M), (x.1 : (coneObject S.f).M).2),
+      (coneGrading_mem n _).mpr ⟨a.2, ((coneGrading_mem n _).mp x.2).2⟩⟩, Subtype.ext ?_⟩
     change (coneIdToConeShortComplex S).toFun _ = _
     rw [coneIdToConeShortComplex_toFun_apply]
     exact Prod.ext (congrArg Subtype.val ha) rfl
@@ -227,7 +226,7 @@ theorem shortExact_map_coneDescSequence (hS : S.ShortExact) :
     change Function.Injective ((coneIdToConeShortComplex S).gradedMap n)
     intro x y hxy
     have h := congrArg Subtype.val hxy
-    change (coneIdToConeShortComplex S).toFun x.val = (coneIdToConeShortComplex S).toFun y.val at h
+    change (coneIdToConeShortComplex S).toFun x.1 = (coneIdToConeShortComplex S).toFun y.1 at h
     rw [coneIdToConeShortComplex_toFun_apply, coneIdToConeShortComplex_toFun_apply,
       Prod.ext_iff] at h
     exact Subtype.ext (Prod.ext (Hom.injective_of_mono A S.f h.1) h.2)
@@ -238,7 +237,7 @@ theorem shortExact_map_coneDescSequence (hS : S.ShortExact) :
       (ModuleCat.epi_iff_surjective _).mp (hSdeg n).epi_g
     obtain ⟨l, hl⟩ := hsurj y
     refine ⟨⟨((l : S.X₂.M), (0 : S.X₁.M)),
-      (coneGrading_mem n _).mpr ⟨l.property, (S.X₁.grading (n + 1)).zero_mem⟩⟩, Subtype.ext ?_⟩
+      (coneGrading_mem n _).mpr ⟨l.2, (S.X₁.grading (n + 1)).zero_mem⟩⟩, Subtype.ext ?_⟩
     change (coneDescShortComplex S).toFun _ = _
     rw [coneDescShortComplex_toFun_apply]
     exact congrArg Subtype.val hl

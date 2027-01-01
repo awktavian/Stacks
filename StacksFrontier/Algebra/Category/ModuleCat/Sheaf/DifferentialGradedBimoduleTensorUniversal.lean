@@ -258,9 +258,9 @@ variable [J.WEqualsLocallyBijective AddCommGrpCat.{max u v}]
 /-- Local sections `x ⊗ y` of propositionally equal total degrees, with corresponding indices
 and heterogeneously equal arguments, are heterogeneously equal. -/
 theorem tmul_heq {n n' : ℤ} (hn : n = n') {p : TensorIndex n} {p' : TensorIndex n'}
-    (hp : p.val = p'.val) (X : Cᵒᵖ) {x : (P.piece p.val.1).val.obj X}
-    {x' : (P.piece p'.val.1).val.obj X} (hx : HEq x x') {y : (N.piece p.val.2).val.obj X}
-    {y' : (N.piece p'.val.2).val.obj X} (hy : HEq y y') :
+    (hp : p.1 = p'.1) (X : Cᵒᵖ) {x : (P.piece p.1.1).val.obj X}
+    {x' : (P.piece p'.1.1).val.obj X} (hx : HEq x x') {y : (N.piece p.1.2).val.obj X}
+    {y' : (N.piece p'.1.2).val.obj X} (hy : HEq y y') :
     HEq (tmul P N n p X x y) (tmul P N n' p' X x' y') := by
   subst hn
   obtain rfl : p = p' := Subtype.ext hp
@@ -526,9 +526,9 @@ family. -/
 noncomputable def balZ (α : LocalBalancedBilinear M N L n U) (m d : ℤ) (hd : m + n = d) :
     Balanced (gP M) N.toGradedBimodule.toLeftGradedModule
       (sliceFamily (L.complex.X d).val U) m where
-  app p := balZBil α p.val.1 p.val.2 d (by have := p.property; omega)
+  app p := balZBil α p.1.1 p.1.2 d (by have := p.2; omega)
   balanced i X x a y :=
-    balZApp_balanced α i.val.1 i.val.2.1 i.val.2.2 d (by have := i.property; omega) X x a y
+    balZApp_balanced α i.1.1 i.1.2.1 i.1.2.2 d (by have := i.2; omega) X x a y
 
 /-- Restriction of presheaves of modules to the slice site over `U`. -/
 noncomputable abbrev sliceRestrict (U : C) :
@@ -597,11 +597,11 @@ omit [J.WEqualsLocallyBijective AddCommGrpCat.{max u v}]
 /-- The descent `descZ α m d hd` sends the presheaf-level pure tensor `x ⊗ y` at the index `p`
 to the slice family `balZApp α p.1.1 p.1.2 d _ X x y`. -/
 theorem descZ_tmulPre (α : LocalBalancedBilinear M N L n U) (m d : ℤ) (hd : m + n = d)
-    (p : TensorIndex m) (X : Cᵒᵖ) (x : ((gP M).piece p.val.1).val.obj X)
-    (y : (N.toGradedBimodule.toLeftGradedModule.piece p.val.2).val.obj X) :
+    (p : TensorIndex m) (X : Cᵒᵖ) (x : ((gP M).piece p.1.1).val.obj X)
+    (y : (N.toGradedBimodule.toLeftGradedModule.piece p.1.2).val.obj X) :
     PresheafOfModules.Hom.app (descZ α m d hd) X
         (tmulPre (gP M) N.toGradedBimodule m p X x y) =
-      balZApp α p.val.1 p.val.2 d (by have := p.property; omega) X x y :=
+      balZApp α p.1.1 p.1.2 d (by have := p.2; omega) X x y :=
   (PresheafOfModules.hom_congr_apply (balZ α m d hd).gradedTensorπ_descPre X _).trans
     ((balZ α m d hd).tensorSumDesc_tmul p X x y)
 
@@ -610,16 +610,16 @@ omit [J.WEqualsLocallyBijective AddCommGrpCat.{max u v}]
 /-- The component at `k : X ⟶ Y` and `g : Y ⟶ U` of the descent of the presheaf-level pure
 tensor `x ⊗ y` is the value of `α` at `g` on the restrictions of `x` and `y` along `k`. -/
 theorem zApp_descZ_tmulPre (α : LocalBalancedBilinear M N L n U) (m d : ℤ) (hd : m + n = d)
-    (p : TensorIndex m) (X : Cᵒᵖ) (x : ((gP M).piece p.val.1).val.obj X)
-    (y : (N.toGradedBimodule.toLeftGradedModule.piece p.val.2).val.obj X) {Y : Cᵒᵖ} (k : X ⟶ Y)
+    (p : TensorIndex m) (X : Cᵒᵖ) (x : ((gP M).piece p.1.1).val.obj X)
+    (y : (N.toGradedBimodule.toLeftGradedModule.piece p.1.2).val.obj X) {Y : Cᵒᵖ} (k : X ⟶ Y)
     (g : Y.unop ⟶ U) :
     zApp (PresheafOfModules.Hom.app (descZ α m d hd) X
         (tmulPre (gP M) N.toGradedBimodule m p X x y)) k g =
-      α.app p.val.1 p.val.2 d (by have := p.property; omega) (Over.mk g)
-        (Stacks.restr (M.complex.X p.val.1).val k x)
-        (Stacks.restr (N.complex.X p.val.2).val k y) :=
+      α.app p.1.1 p.1.2 d (by have := p.2; omega) (Over.mk g)
+        (Stacks.restr (M.complex.X p.1.1).val k x)
+        (Stacks.restr (N.complex.X p.1.2).val k y) :=
   Eq.trans (congrArg (fun z => zApp z k g) (descZ_tmulPre α m d hd p X x y))
-    (zApp_balZApp α p.val.1 p.val.2 d (by have := p.property; omega) X x y k g)
+    (zApp_balZApp α p.1.1 p.1.2 d (by have := p.2; omega) X x y k g)
 
 /-- The morphism of presheaves of modules on the slice site over `U` out of the restriction of
 degree `m` of the presheaf-level tensor product into the restriction of `L` in degree `d`. -/
@@ -657,11 +657,11 @@ theorem descSlice_unit (α : LocalBalancedBilinear M N L n U) (m d : ℤ) (hd : 
 bilinear family. -/
 theorem descSlice_tmul (α : LocalBalancedBilinear M N L n U) (m d : ℤ) (hd : m + n = d)
     (p : TensorIndex m) (V : Over U)
-    (x : (M.complex.X p.val.1).val.obj (Opposite.op V.left))
-    (y : (N.complex.X p.val.2).val.obj (Opposite.op V.left)) :
+    (x : (M.complex.X p.1.1).val.obj (Opposite.op V.left))
+    (y : (N.complex.X p.1.2).val.obj (Opposite.op V.left)) :
     PresheafOfModules.Hom.app (descSlice α m d hd) (Opposite.op V)
         (tmul (gP M) N.toGradedBimodule.toLeftGradedModule m p (Opposite.op V.left) x y) =
-      α.app p.val.1 p.val.2 d (by have := p.property; omega) V x y := by
+      α.app p.1.1 p.1.2 d (by have := p.2; omega) V x y := by
   refine Eq.trans (descSlice_unit α m d hd V
     (tmulPre (gP M) N.toGradedBimodule m p (Opposite.op V.left) x y)) ?_
   refine Eq.trans (zApp_descZ_tmulPre α m d hd p (Opposite.op V.left) x y
@@ -692,15 +692,15 @@ theorem actPre_comp_descZ (α : LocalBalancedBilinear M N L n U) (i j p : ℤ)
     (Limits.Sigma.hom_ext _ _ fun q => ?_)
   refine PresheafOfModules.tensorObj_hom_ext fun X x y => ?_
   refine hApp_ext fun W f b => ?_
-  change PresheafOfModules.Hom.app (descZ α (i + p) (j + p) (by omega)) W
+  show PresheafOfModules.Hom.app (descZ α (i + p) (j + p) (by omega)) W
       (hApp (PresheafOfModules.Hom.app (actPre (gP M) N.toGradedBimodule i p (i + p) rfl) X
         (tmulPre (gP M) N.toGradedBimodule i q X x y)) f b) =
     (sliceFamilyBil (L.mul j p) U).app W (PresheafOfModules.Hom.app (descZ α i j hj) W
       (Stacks.restr (gradedTensorPre (gP M) N.toGradedBimodule.toLeftGradedModule i) f
         (tmulPre (gP M) N.toGradedBimodule i q X x y))) b
   rw [actPre_tmulPre, tmulPre_restr, descZ_tmulPre, descZ_tmulPre]
-  exact balZApp_rightMul α q.val.1 q.val.2 p j (by have := q.property; omega) W
-    (Stacks.restr (M.complex.X q.val.1).val f x) (Stacks.restr (N.complex.X q.val.2).val f y) b
+  exact balZApp_rightMul α q.1.1 q.1.2 p j (by have := q.2; omega) W
+    (Stacks.restr (M.complex.X q.1.1).val f x) (Stacks.restr (N.complex.X q.1.2).val f y) b
 
 omit [J.WEqualsLocallyBijective AddCommGrpCat.{max u v}]
   [HasWeakSheafify J AddCommGrpCat.{max u v}] in
@@ -735,7 +735,7 @@ theorem descSlice_smul (α : LocalBalancedBilinear M N L n U) (i j p : ℤ) (hj 
       (descSlice α (i + p) (j + p) (by omega)))
     ((bilOver (L.mul j p) U).compLeft (descSlice α i j hj)) ?_ (Opposite.op V) s b
   intro W z b'
-  change PresheafOfModules.Hom.app (descSlice α (i + p) (j + p) (by omega))
+  show PresheafOfModules.Hom.app (descSlice α (i + p) (j + p) (by omega))
       (Opposite.op W.unop)
       ((gradedTensorRight (gP M) N.toGradedBimodule).smul i p (Opposite.op W.unop.left)
         (PresheafOfModules.Hom.app
@@ -976,17 +976,17 @@ theorem descZ_compTmul (f : LocalHom (dgTensorRight M N) L n U) (i j : ℤ) (hij
   refine (cancel_epi (gradedTensorπ (gP M) N.toGradedBimodule.toLeftGradedModule i)).mp
     (Limits.Sigma.hom_ext _ _ fun q => ?_)
   refine PresheafOfModules.tensorObj_hom_ext fun X x y => ?_
-  change PresheafOfModules.Hom.app (descZ (compTmul f) i j hij) X
+  show PresheafOfModules.Hom.app (descZ (compTmul f) i j hij) X
       (tmulPre (gP M) N.toGradedBimodule i q X x y) =
     psiZApp f i j hij X (tmulPre (gP M) N.toGradedBimodule i q X x y)
   refine zApp_ext fun Y k g => ?_
   refine Eq.trans (zApp_descZ_tmulPre (compTmul f) i j hij q X x y k g) ?_
   refine Eq.trans ?_ (zApp_psiZApp f i j hij X
     (tmulPre (gP M) N.toGradedBimodule i q X x y) k g).symm
-  refine Eq.trans (LocalGradedHom.app_heq_congr f.toLocalGradedHom q.property
-    (by have := q.property; omega) hij (Over.mk g)
+  refine Eq.trans (LocalGradedHom.app_heq_congr f.toLocalGradedHom q.2
+    (by have := q.2; omega) hij (Over.mk g)
     (tmul_heq (gP M) N.toGradedBimodule.toLeftGradedModule
-      (p := tensorIndexPair q.val.1 q.val.2) (p' := q) q.property rfl Y HEq.rfl HEq.rfl)) ?_
+      (p := tensorIndexPair q.1.1 q.1.2) (p' := q) q.2 rfl Y HEq.rfl HEq.rfl)) ?_
   exact congrArg (f.app i j hij (Over.mk g))
     (congrArg (PresheafOfModules.Hom.app
         (gradedTensorUnit (gP M) N.toGradedBimodule.toLeftGradedModule i) Y)
@@ -1054,13 +1054,13 @@ omit [J.WEqualsLocallyBijective AddCommGrpCat.{max u v}]
   [HasWeakSheafify J AddCommGrpCat.{max u v}] in
 /-- The functoriality of the presheaf-level tensor product, on a local section `x ⊗ y`. -/
 theorem mapPreRight_tmulPre (hh : gP M ⟶ gP M') (m : ℤ) (q : TensorIndex m) (X : Cᵒᵖ)
-    (x : ((gP M).piece q.val.1).val.obj X)
-    (y : (N.toGradedBimodule.toLeftGradedModule.piece q.val.2).val.obj X) :
+    (x : ((gP M).piece q.1.1).val.obj X)
+    (y : (N.toGradedBimodule.toLeftGradedModule.piece q.1.2).val.obj X) :
     PresheafOfModules.Hom.app
         (gradedTensorMapPreRight hh N.toGradedBimodule.toLeftGradedModule m) X
         (tmulPre (gP M) N.toGradedBimodule m q X x y) =
       tmulPre (gP M') N.toGradedBimodule m q X
-        (PresheafOfModules.Hom.app (hh.app q.val.1).val X x) y :=
+        (PresheafOfModules.Hom.app (hh.app q.1.1).val X x) y :=
   Eq.trans (PresheafOfModules.hom_congr_apply'
       (gradedTensorπ_gradedTensorMapPreRight hh N.toGradedBimodule.toLeftGradedModule m) X _)
     (congrArg (PresheafOfModules.Hom.app
@@ -1081,7 +1081,7 @@ theorem actPre_comp_mapPreRight (hh : gP M ⟶ gP M') (m i : ℤ) :
     (Limits.Sigma.hom_ext _ _ fun q => ?_)
   refine PresheafOfModules.tensorObj_hom_ext fun X x y => ?_
   refine hApp_ext fun V f b => ?_
-  change PresheafOfModules.Hom.app
+  show PresheafOfModules.Hom.app
       (gradedTensorMapPreRight hh N.toGradedBimodule.toLeftGradedModule (m + i)) V
       (hApp (PresheafOfModules.Hom.app
         (actPre.{t, v, u, max u v} (gP M) N.toGradedBimodule m i (m + i) rfl) X
@@ -1092,7 +1092,7 @@ theorem actPre_comp_mapPreRight (hh : gP M ⟶ gP M') (m i : ℤ) :
         (gradedTensorMapPreRight hh N.toGradedBimodule.toLeftGradedModule m) X
         (tmulPre (gP M) N.toGradedBimodule m q X x y))) f b
   rw [actPre_tmulPre, mapPreRight_tmulPre, mapPreRight_tmulPre, actPre_tmulPre,
-    Stacks.restr_app (hh.app q.val.1).val f x]
+    Stacks.restr_app (hh.app q.1.1).val f x]
 
 /-- The functoriality of the tensor product, on a local section coming from the presheaf
 level. -/
@@ -1131,7 +1131,7 @@ theorem gradedTensorMapRight_smul (hh : gP M ⟶ gP M') (m i : ℤ) (X : Cᵒᵖ
     (((gradedTensorRight (gP M') N.toGradedBimodule).smulBil m i).compLeft
       (gradedTensorMapRight hh N.toGradedBimodule.toLeftGradedModule m).val) ?_ X s b
   intro W z b'
-  change PresheafOfModules.Hom.app
+  show PresheafOfModules.Hom.app
       (gradedTensorMapRight hh N.toGradedBimodule.toLeftGradedModule (m + i)).val W
       ((gradedTensorRight (gP M) N.toGradedBimodule).smul m i W
         (PresheafOfModules.Hom.app

@@ -57,12 +57,6 @@ at `𝓘_D`, an equivalence by `Stacks.SheafOfModules.TensorPower.isEquivalence_
 so its full faithfulness is used directly. Uniqueness follows by cancelling the evaluation
 isomorphism.
 
-The presheaf tensor product maps into the sheaf tensor product by
-`AlgebraicGeometry.Space.sheafTensorUnit`, the unit of the sealed sheafification
-`Stacks.SheafOfModules.Tensor.sheafification`; the isomorphism criteria on presheaves are phrased
-with Mathlib's sheafification `Stacks.SheafOfModules.TensorSheafification.sheafify`, which inverts
-that unit (`AlgebraicGeometry.Space.isIso_sheafify_map_sheafTensorUnit`).
-
 ## References
 
 * [Stacks Project, Tag 0842](https://stacks.math.columbia.edu/tag/0842)
@@ -78,37 +72,8 @@ that unit (`AlgebraicGeometry.Space.isIso_sheafify_map_sheafTensorUnit`).
 open CategoryTheory MonoidalCategory Opposite
 open Stacks.PresheafOfModules.TensorInternalHom
 open Stacks.SheafOfModules.Invertible
-open Stacks.SheafOfModules.TensorSheafification (sheafify)
+open Stacks.SheafOfModules.TensorSheafification (sheafify toSheafify sheafifyAdjunction)
 
-
-universe w
-
-namespace Stacks.SheafOfModules.Tensor
-
-variable {C : Type*} [Category C] {J : GrothendieckTopology C} (R : Sheaf J CommRingCat.{w})
-  [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
-
-/-- Mathlib's sheafification inverts the unit of `sheafificationForgetAdjunction R`. -/
-private theorem isIso_sheafification_map_sheafificationForgetAdjunction_unit_app
-    (M : PresheafOfModules.{w} (ringSheaf R).obj) :
-    IsIso ((PresheafOfModules.sheafification (𝟙 (ringSheaf R).obj)).map
-      ((sheafificationForgetAdjunction R).unit.app M)) := by
-  rw [← isIso_sheafification_map_iff, sheafificationForgetAdjunction_unit_app, Functor.map_comp]
-  infer_instance
-
-/-- A morphism out of the sealed sheafification, adjoint to a morphism of presheaves which
-Mathlib's sheafification inverts, is an isomorphism. -/
-private theorem isIso_sheafificationForgetAdjunction_homEquiv_symm
-    {P : PresheafOfModules.{w} (ringSheaf R).obj} {N : SheafOfModules.{w} (ringSheaf R)}
-    (φ : P ⟶ (SheafOfModules.forget (ringSheaf R)).obj N)
-    (hφ : IsIso ((PresheafOfModules.sheafification (𝟙 (ringSheaf R).obj)).map φ)) :
-    IsIso (((sheafificationForgetAdjunction R).homEquiv P N).symm φ) := by
-  have := (isIso_sheafification_map_iff φ).2 hφ
-  have := (sheafificationForgetAdjunction R).counit_isIso_of_R_fully_faithful
-  rw [Adjunction.homEquiv_counit]
-  infer_instance
-
-end Stacks.SheafOfModules.Tensor
 
 namespace AlgebraicGeometry.Space
 
@@ -117,44 +82,11 @@ universe u
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
 
 
-/-- Mathlib's sheafification inverts the unit of the sealed sheafification
-`Stacks.SheafOfModules.Invertible.structureSheafification`, the last factor of the sheaf tensor
-product. -/
-theorem isIso_sheafify_map_structureSheafificationUnit
-    (P : PresheafOfModules.{u} (Oforget (structureCommRings B S hS X))) :
-    IsIso ((sheafify (structureCommRings B S hS X) (structureRingSheaf B S hS X).property).map
-      ((structureSheafificationAdjunction (structureCommRings B S hS X)
-        (structureRingSheaf B S hS X).property).unit.app P)) :=
-  Stacks.SheafOfModules.Tensor.isIso_sheafification_map_sheafificationForgetAdjunction_unit_app
-    ⟨structureCommRings B S hS X, Presheaf.isSheaf_of_isSheaf_comp _ (structureCommRings B S hS X)
-      (forget₂ CommRingCat RingCat) (structureRingSheaf B S hS X).property⟩ P
-
-/-- The unit of the sealed sheafification on the tensor product of the underlying presheaves of
-two sheaves of `𝒪_X`-modules, landing in their sheaf tensor product. -/
-def sheafTensorUnit (M N : SheafOfModules.{u} (structureRingSheaf B S hS X)) :
-    modulePresheaf B S hS X M ⊗ modulePresheaf B S hS X N ⟶
-      modulePresheaf B S hS X
-        (((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-          ⟨structureCommRings B S hS X, Presheaf.isSheaf_of_isSheaf_comp _
-            (structureCommRings B S hS X) (forget₂ CommRingCat RingCat)
-            (structureRingSheaf B S hS X).property⟩).obj M).obj N) :=
-  (structureSheafificationAdjunction (structureCommRings B S hS X)
-    (structureRingSheaf B S hS X).property).unit.app
-      (modulePresheaf B S hS X M ⊗ modulePresheaf B S hS X N :
-        PresheafOfModules.{u} (Oforget (structureCommRings B S hS X)))
-
-/-- Mathlib's sheafification inverts `AlgebraicGeometry.Space.sheafTensorUnit`. -/
-theorem isIso_sheafify_map_sheafTensorUnit
-    (M N : SheafOfModules.{u} (structureRingSheaf B S hS X)) :
-    IsIso ((sheafify (structureCommRings B S hS X) (structureRingSheaf B S hS X).property).map
-      (sheafTensorUnit B S hS X M N)) :=
-  isIso_sheafify_map_structureSheafificationUnit B S hS X _
-
 /-! ### The evaluation pairing of the tensor product of the two invertible sheaves -/
 
 section Evaluation
 
-variable (D₁ D₂ : ClosedSubspaces B S hS X.obj)
+variable (D₁ D₂ : ClosedSubspaces B S hS X.1)
     (hD₁ : IsEffectiveCartierDivisor B S hS X D₁)
     (hD₂ : IsEffectiveCartierDivisor B S hS X D₂)
 
@@ -183,7 +115,7 @@ def tensorEvaluationPresheafPairing :
 
 /-- The pairing of the tensor products takes a pure tensor to the product of the values of the
 two evaluation pairings. -/
-theorem tensorEvaluationPresheafPairing_tmul (W : (SmallEtale B S hS X.obj)ᵒᵖ)
+theorem tensorEvaluationPresheafPairing_tmul (W : (SmallEtale B S hS X.1)ᵒᵖ)
     (x₁ : (modulePresheaf B S hS X (associatedInvertibleSheaf B S hS X D₁ hD₁)).obj W)
     (x₂ : (modulePresheaf B S hS X (associatedInvertibleSheaf B S hS X D₂ hD₂)).obj W)
     (t₁ : (modulePresheaf B S hS X (idealSheafOfModules B S hS X D₁)).obj W)
@@ -212,7 +144,7 @@ which is a unit of sheafification followed by an isomorphism, followed by a unit
 theorem isIso_sheafify_map_tensorEvaluationPresheafPairing :
     IsIso ((sheafify (structureCommRings B S hS X) (structureRingSheaf B S hS X).property).map
       (tensorEvaluationPresheafPairing B S hS X D₁ D₂ hD₁ hD₂)) := by
-  have hpair : ∀ (D : ClosedSubspaces B S hS X.obj) (hD : IsEffectiveCartierDivisor B S hS X D),
+  have hpair : ∀ (D : ClosedSubspaces B S hS X.1) (hD : IsEffectiveCartierDivisor B S hS X D),
       IsIso ((sheafify (structureCommRings B S hS X)
         (structureRingSheaf B S hS X).property).map
         (tensorPairing (structureCommRings B S hS X) (structureRingSheaf B S hS X).property
@@ -220,7 +152,7 @@ theorem isIso_sheafify_map_tensorEvaluationPresheafPairing :
           (SheafOfModules.unit (structureRingSheaf B S hS X))
           (associatedInvertibleSheafEvaluation B S hS X D hD))) := fun D hD =>
     Stacks.SheafOfModules.isIso_sheafify_map_comp _ _ _ _
-      (isIso_sheafify_map_structureSheafificationUnit B S hS X _)
+      (Stacks.SheafOfModules.TensorSheafification.isIso_sheafify_map_toSheafify _ _ _)
       (Stacks.SheafOfModules.isIso_sheafify_map_of_isIso _ _ _
         (Stacks.SheafOfModules.isIso_val_of_iso _))
   have htμ : IsIso (MonoidalCategory.tensorμ
@@ -251,7 +183,7 @@ theorem isIso_sheafify_map_idealMulToSumPresheaf :
   rw [← toSheafify_comp_sumIdealHom B S hS X D₁ D₂]
   have := isIso_sumIdealHom B S hS X D₁ D₂ hD₂
   exact Stacks.SheafOfModules.isIso_sheafify_map_comp _ _ _ _
-    (isIso_sheafify_map_structureSheafificationUnit B S hS X _)
+    (Stacks.SheafOfModules.TensorSheafification.isIso_sheafify_map_toSheafify _ _ _)
     (Stacks.SheafOfModules.isIso_sheafify_map_of_isIso _ _ _
       (Stacks.SheafOfModules.isIso_val_of_iso (asIso (sumIdealHom B S hS X D₁ D₂))))
 
@@ -308,20 +240,22 @@ def sumInvertibleEvaluationPresheafPairing :
       modulePresheaf B S hS X (SheafOfModules.unit (structureRingSheaf B S hS X)) :=
   Stacks.SheafOfModules.liftAlongSheafifyIso (structureCommRings B S hS X)
     (structureRingSheaf B S hS X).property
-    (sheafTensorUnit B S hS X (associatedInvertibleSheaf B S hS X D₁ hD₁)
-        (associatedInvertibleSheaf B S hS X D₂ hD₂) ▷
+    (toSheafify (structureCommRings B S hS X) (structureRingSheaf B S hS X).property
+        (modulePresheaf B S hS X (associatedInvertibleSheaf B S hS X D₁ hD₁) ⊗
+          modulePresheaf B S hS X (associatedInvertibleSheaf B S hS X D₂ hD₂)) ▷
       modulePresheaf B S hS X
         (idealSheafOfModules B S hS X (sumClosedSubspaces B S hS X D₁ D₂)))
     (Stacks.SheafOfModules.TensorSheafification.isIso_sheafify_map_whiskerRight _ _ _ _
-      (isIso_sheafify_map_sheafTensorUnit B S hS X _ _))
+      (Stacks.SheafOfModules.TensorSheafification.isIso_sheafify_map_toSheafify _ _ _))
     (SheafOfModules.unit (structureRingSheaf B S hS X))
     (idealSumEvaluationPresheafPairing B S hS X D₁ D₂ hD₁ hD₂)
 
 /-- The pairing on the sheafified tensor product restricts, along the unit of sheafification, to
 the pairing on the tensor product of presheaves. -/
 theorem whiskerRight_comp_sumInvertibleEvaluationPresheafPairing :
-    (sheafTensorUnit B S hS X (associatedInvertibleSheaf B S hS X D₁ hD₁)
-        (associatedInvertibleSheaf B S hS X D₂ hD₂) ▷
+    (toSheafify (structureCommRings B S hS X) (structureRingSheaf B S hS X).property
+        (modulePresheaf B S hS X (associatedInvertibleSheaf B S hS X D₁ hD₁) ⊗
+          modulePresheaf B S hS X (associatedInvertibleSheaf B S hS X D₂ hD₂)) ▷
       modulePresheaf B S hS X
         (idealSheafOfModules B S hS X (sumClosedSubspaces B S hS X D₁ D₂))) ≫
       sumInvertibleEvaluationPresheafPairing B S hS X D₁ D₂ hD₁ hD₂ =
@@ -334,12 +268,13 @@ theorem isIso_sheafify_map_sumInvertibleEvaluationPresheafPairing :
       (sumInvertibleEvaluationPresheafPairing B S hS X D₁ D₂ hD₁ hD₂)) :=
   Stacks.SheafOfModules.isIso_sheafify_map_liftAlongSheafifyIso (structureCommRings B S hS X)
     (structureRingSheaf B S hS X).property
-    (sheafTensorUnit B S hS X (associatedInvertibleSheaf B S hS X D₁ hD₁)
-        (associatedInvertibleSheaf B S hS X D₂ hD₂) ▷
+    (toSheafify (structureCommRings B S hS X) (structureRingSheaf B S hS X).property
+        (modulePresheaf B S hS X (associatedInvertibleSheaf B S hS X D₁ hD₁) ⊗
+          modulePresheaf B S hS X (associatedInvertibleSheaf B S hS X D₂ hD₂)) ▷
       modulePresheaf B S hS X
         (idealSheafOfModules B S hS X (sumClosedSubspaces B S hS X D₁ D₂)))
     (Stacks.SheafOfModules.TensorSheafification.isIso_sheafify_map_whiskerRight _ _ _ _
-      (isIso_sheafify_map_sheafTensorUnit B S hS X _ _))
+      (Stacks.SheafOfModules.TensorSheafification.isIso_sheafify_map_toSheafify _ _ _))
     (SheafOfModules.unit (structureRingSheaf B S hS X))
     (idealSumEvaluationPresheafPairing B S hS X D₁ D₂ hD₁ hD₂)
     (isIso_sheafify_map_idealSumEvaluationPresheafPairing B S hS X D₁ D₂ hD₁ hD₂)
@@ -359,7 +294,7 @@ def sumInvertibleEvaluationHom :
         ((associatedInvertibleSheaf B S hS X D₂ hD₂)))))).obj
         ((idealSheafOfModules B S hS X (sumClosedSubspaces B S hS X D₁ D₂)))) ⟶
       SheafOfModules.unit (structureRingSheaf B S hS X) :=
-  ((structureSheafificationAdjunction (structureCommRings B S hS X)
+  ((sheafifyAdjunction (structureCommRings B S hS X)
     (structureRingSheaf B S hS X).property).homEquiv _
       (SheafOfModules.unit (structureRingSheaf B S hS X))).symm
       (sumInvertibleEvaluationPresheafPairing B S hS X D₁ D₂ hD₁ hD₂)
@@ -369,9 +304,7 @@ the two evaluation pairings `𝒪_X(Dᵢ) ⊗ 𝓘_{Dᵢ} ≅ 𝒪_X` is one and
 `𝓘_{D₁} ⊗ 𝓘_{D₂} ≅ 𝓘_{D₁+D₂}`. -/
 theorem isIso_sumInvertibleEvaluationHom :
     IsIso (sumInvertibleEvaluationHom B S hS X D₁ D₂ hD₁ hD₂) :=
-  Stacks.SheafOfModules.Tensor.isIso_sheafificationForgetAdjunction_homEquiv_symm
-    ⟨structureCommRings B S hS X, Presheaf.isSheaf_of_isSheaf_comp _ (structureCommRings B S hS X)
-      (forget₂ CommRingCat RingCat) (structureRingSheaf B S hS X).property⟩ _
+  Stacks.SheafOfModules.isIso_of_isIso_sheafify_map_homEquiv _ _ _
     (isIso_sheafify_map_sumInvertibleEvaluationPresheafPairing B S hS X D₁ D₂ hD₁ hD₂)
 
 /-- **The evaluation pairing `(𝒪_X(D₁) ⊗ 𝒪_X(D₂)) ⊗ 𝓘_{D₁+D₂} ≅ 𝒪_X`.** -/
@@ -405,13 +338,14 @@ theorem tensorPairing_sumInvertibleEvaluation :
         (SheafOfModules.unit (structureRingSheaf B S hS X))
         (sumInvertibleEvaluation B S hS X D₁ D₂ hD₁ hD₂) =
       sumInvertibleEvaluationPresheafPairing B S hS X D₁ D₂ hD₁ hD₂ :=
-  ((structureSheafificationAdjunction (structureCommRings B S hS X)
-    (structureRingSheaf B S hS X).property).homEquiv_unit _ _ _).symm.trans
-      (Equiv.apply_symm_apply _ _)
+  ((sheafifyAdjunction (structureCommRings B S hS X)
+    (structureRingSheaf B S hS X).property).homEquiv _
+      (SheafOfModules.unit (structureRingSheaf B S hS X))).apply_symm_apply
+    (sumInvertibleEvaluationPresheafPairing B S hS X D₁ D₂ hD₁ hD₂)
 
 /-- The restriction maps of `𝒪_X` as a module over itself are the restriction maps of the
 structure sheaf. -/
-theorem unitSectionOf_restrictₛₗ {U V : (SmallEtale B S hS X.obj)ᵒᵖ} (f : U ⟶ V)
+theorem unitSectionOf_restrictₛₗ {U V : (SmallEtale B S hS X.1)ᵒᵖ} (f : U ⟶ V)
     (z : (modulePresheaf B S hS X
       (SheafOfModules.unit (structureRingSheaf B S hS X))).obj U) :
     unitSectionOf B S hS X
@@ -437,17 +371,21 @@ def tensorCanonicalSection :
           ((structureRingSheaf B S hS X).property)⟩).obj
           ((associatedInvertibleSheaf B S hS X D₁ hD₁))).obj
           ((associatedInvertibleSheaf B S hS X D₂ hD₂)))))
-    (fun U ↦ ((sheafTensorUnit B S hS X (associatedInvertibleSheaf B S hS X D₁ hD₁)
-        (associatedInvertibleSheaf B S hS X D₂ hD₂)).app U).hom
+    (fun U ↦ ((toSheafify (structureCommRings B S hS X) (structureRingSheaf B S hS X).property
+        (modulePresheaf B S hS X (associatedInvertibleSheaf B S hS X D₁ hD₁) ⊗
+          modulePresheaf B S hS X (associatedInvertibleSheaf B S hS X D₂ hD₂))).app U).hom
       ((canonicalSection B S hS X D₁ hD₁).val U ⊗ₜ (canonicalSection B S hS X D₂ hD₂).val U))
     (fun {U V} f ↦ by
       refine Eq.trans (PresheafOfModules.naturality_apply
-        (sheafTensorUnit B S hS X (associatedInvertibleSheaf B S hS X D₁ hD₁)
-            (associatedInvertibleSheaf B S hS X D₂ hD₂)) f
+        (toSheafify (structureCommRings B S hS X) (structureRingSheaf B S hS X).property
+          (modulePresheaf B S hS X (associatedInvertibleSheaf B S hS X D₁ hD₁) ⊗
+            modulePresheaf B S hS X (associatedInvertibleSheaf B S hS X D₂ hD₂))) f
         ((canonicalSection B S hS X D₁ hD₁).val U ⊗ₜ
           (canonicalSection B S hS X D₂ hD₂).val U)).symm ?_
-      refine congrArg ((sheafTensorUnit B S hS X (associatedInvertibleSheaf B S hS X D₁ hD₁)
-          (associatedInvertibleSheaf B S hS X D₂ hD₂)).app V).hom ?_
+      refine congrArg ((toSheafify (structureCommRings B S hS X)
+        (structureRingSheaf B S hS X).property
+        (modulePresheaf B S hS X (associatedInvertibleSheaf B S hS X D₁ hD₁) ⊗
+          modulePresheaf B S hS X (associatedInvertibleSheaf B S hS X D₂ hD₂))).app V).hom ?_
       have h1 : (modulePresheaf B S hS X
             (associatedInvertibleSheaf B S hS X D₁ hD₁)).restrictₛₗ f
             ((canonicalSection B S hS X D₁ hD₁).val U) =
@@ -459,11 +397,11 @@ def tensorCanonicalSection :
           (canonicalSection B S hS X D₂ hD₂).val V :=
         PresheafOfModules.sections_property (canonicalSection B S hS X D₂ hD₂) f
       rw [← h1, ← h2]
-      exact PresheafOfModulesOfCommRing.Monoidal.tensorObj_map_tmul f _ _)
+      exact PresheafOfModules.Monoidal.tensorObj_map_tmul f _ _)
 
 /-- The pure tensor of the two canonical sections pairs with a product of local sections of the
 two defining ideal sheaves to give that product. -/
-theorem tensorHomAt_idealSumEvaluationPresheafPairing_mul (V : (SmallEtale B S hS X.obj)ᵒᵖ)
+theorem tensorHomAt_idealSumEvaluationPresheafPairing_mul (V : (SmallEtale B S hS X.1)ᵒᵖ)
     (t₁ : (modulePresheaf B S hS X (idealSheafOfModules B S hS X D₁)).obj V)
     (t₂ : (modulePresheaf B S hS X (idealSheafOfModules B S hS X D₂)).obj V) :
     unitSectionOf B S hS X
@@ -503,7 +441,7 @@ theorem tensorHomAt_idealSumEvaluationPresheafPairing_mul (V : (SmallEtale B S h
 
 /-- Pairing a fixed local section of `𝒪_X(D₁) ⊗ 𝒪_X(D₂)` against the local sections of
 `𝓘_{D₁+D₂}`, as a linear map on the sections over an étale chart. -/
-def idealSumEvaluationAt (W : (SmallEtale B S hS X.obj)ᵒᵖ)
+def idealSumEvaluationAt (W : (SmallEtale B S hS X.1)ᵒᵖ)
     (w : (modulePresheaf B S hS X (associatedInvertibleSheaf B S hS X D₁ hD₁) ⊗
       modulePresheaf B S hS X (associatedInvertibleSheaf B S hS X D₂ hD₂)).obj W) :
     (modulePresheaf B S hS X
@@ -515,7 +453,7 @@ def idealSumEvaluationAt (W : (SmallEtale B S hS X.obj)ᵒᵖ)
       (TensorProduct.mk _ _ _ w)
 
 /-- The pairing against a fixed local section is the value of the pairing on the pure tensor. -/
-theorem idealSumEvaluationAt_apply (W : (SmallEtale B S hS X.obj)ᵒᵖ)
+theorem idealSumEvaluationAt_apply (W : (SmallEtale B S hS X.1)ᵒᵖ)
     (w : (modulePresheaf B S hS X (associatedInvertibleSheaf B S hS X D₁ hD₁) ⊗
       modulePresheaf B S hS X (associatedInvertibleSheaf B S hS X D₂ hD₂)).obj W)
     (t : (modulePresheaf B S hS X
@@ -526,7 +464,7 @@ theorem idealSumEvaluationAt_apply (W : (SmallEtale B S hS X.obj)ᵒᵖ)
   rfl
 
 /-- The canonical pure tensor `1_{D₁} ⊗ 1_{D₂}` of local sections over an étale chart. -/
-def canonicalTensorAt (W : (SmallEtale B S hS X.obj)ᵒᵖ) :
+def canonicalTensorAt (W : (SmallEtale B S hS X.1)ᵒᵖ) :
     (modulePresheaf B S hS X (associatedInvertibleSheaf B S hS X D₁ hD₁) ⊗
       modulePresheaf B S hS X (associatedInvertibleSheaf B S hS X D₂ hD₂)).obj W :=
   (canonicalSection B S hS X D₁ hD₁).val W ⊗ₜ (canonicalSection B S hS X D₂ hD₂).val W
@@ -537,8 +475,8 @@ a local section of `𝓘_{D₁+D₂}` to give that section.** There the defining
 the product of the two defining ideals, so such a section is a sum of products of local sections
 of `𝓘_{D₁}` and `𝓘_{D₂}`. -/
 theorem idealSumEvaluationAt_canonicalTensorAt_of_isAffine
-    (A : SmallEtale B S hS X.obj)
-    (hA : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj A)))
+    (A : SmallEtale B S hS X.1)
+    (hA : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj A)))
     (mA : A ⟶ sumAtlasChart B S hS X)
     (t : (modulePresheaf B S hS X
       (idealSheafOfModules B S hS X (sumClosedSubspaces B S hS X D₁ D₂))).obj (op A)) :
@@ -549,7 +487,7 @@ theorem idealSumEvaluationAt_canonicalTensorAt_of_isAffine
         (((valPresheafMap (structureCommRings B S hS X) (structureRingSheaf B S hS X).property
           (definingIdealSheaf B S hS X (sumClosedSubspaces B S hS X D₁ D₂)).ι).app (op A)).hom
             t) := by
-  have hAff : IsAffine ((BigFppfOver.toScheme B S hS).obj A.obj.left) := hA
+  have hAff : IsAffine ((BigFppfOver.toScheme B S hS).obj A.1.left) := hA
   have heq : definingIdealAt B S hS X (sumClosedSubspaces B S hS X D₁ D₂) (op A) =
       definingIdealAt B S hS X D₁ (op A) * definingIdealAt B S hS X D₂ (op A) :=
     definingIdealAt_sumClosedSubspaces_of_isAffine B S hS X D₁ D₂ A mA
@@ -586,10 +524,10 @@ theorem idealSumEvaluationAt_canonicalTensorAt_of_isAffine
               (sumClosedSubspaces B S hS X D₁ D₂))).obj (op A)))) ?_
       refine Eq.trans (unitSectionOf_add B S hS X _ _) ?_
       exact congrArg₂ (· + ·) ihy ihz
-  exact key t.val (heq.le t.property)
+  exact key t.1 (heq.le t.2)
 
 /-- The pure tensor `1_{D₁} ⊗ 1_{D₂}` restricts to the pure tensor over a smaller chart. -/
-theorem canonicalTensorAt_restrict {V W : (SmallEtale B S hS X.obj)ᵒᵖ} (k : V ⟶ W) :
+theorem canonicalTensorAt_restrict {V W : (SmallEtale B S hS X.1)ᵒᵖ} (k : V ⟶ W) :
     (modulePresheaf B S hS X (associatedInvertibleSheaf B S hS X D₁ hD₁) ⊗
           modulePresheaf B S hS X (associatedInvertibleSheaf B S hS X D₂ hD₂)).restrictₛₗ k
         (canonicalTensorAt B S hS X D₁ D₂ hD₁ hD₂ V) =
@@ -611,7 +549,7 @@ theorem canonicalTensorAt_restrict {V W : (SmallEtale B S hS X.obj)ᵒᵖ} (k : 
             ((canonicalSection B S hS X D₁ hD₁).val V) ⊗ₜ
         (modulePresheaf B S hS X (associatedInvertibleSheaf B S hS X D₂ hD₂)).restrictₛₗ k
           ((canonicalSection B S hS X D₂ hD₂).val V) :=
-    PresheafOfModulesOfCommRing.Monoidal.tensorObj_map_tmul k _ _
+    PresheafOfModules.Monoidal.tensorObj_map_tmul k _ _
   rw [e, h1, h2]
   rfl
 
@@ -619,7 +557,7 @@ include hD₁ hD₂ in
 /-- **`1_{D₁} ⊗ 1_{D₂}` pairs with every local section of `𝓘_{D₁+D₂}` to give that section.**
 Both sides are sections of `𝒪_X`, so the identity is local, and it holds on the affine charts
 over the chart on which the sum is formed. -/
-theorem idealSumEvaluationAt_canonicalTensorAt (V : (SmallEtale B S hS X.obj)ᵒᵖ)
+theorem idealSumEvaluationAt_canonicalTensorAt (V : (SmallEtale B S hS X.1)ᵒᵖ)
     (t : (modulePresheaf B S hS X
       (idealSheafOfModules B S hS X (sumClosedSubspaces B S hS X D₁ D₂))).obj V) :
     unitSectionOf B S hS X
@@ -673,7 +611,7 @@ end Evaluation
 
 section TensorIso
 
-variable (D₁ D₂ : ClosedSubspaces B S hS X.obj)
+variable (D₁ D₂ : ClosedSubspaces B S hS X.1)
     (hD₁ : IsEffectiveCartierDivisor B S hS X D₁)
     (hD₂ : IsEffectiveCartierDivisor B S hS X D₂)
     (hD : IsEffectiveCartierDivisor B S hS X (sumClosedSubspaces B S hS X D₁ D₂))
@@ -683,7 +621,7 @@ of the unit section. -/
 theorem unitEndo_app_apply
     (g : SheafOfModules.unit (structureRingSheaf B S hS X) ⟶
       SheafOfModules.unit (structureRingSheaf B S hS X))
-    (V : (SmallEtale B S hS X.obj)ᵒᵖ)
+    (V : (SmallEtale B S hS X.1)ᵒᵖ)
     (y : (modulePresheaf B S hS X (SheafOfModules.unit (structureRingSheaf B S hS X))).obj V) :
     unitSectionOf B S hS X ((g.val.app V).hom y) =
       unitSectionOf B S hS X y *
@@ -695,7 +633,7 @@ theorem unitEndo_app_apply
 
 /-- A local section of `𝒪_X`, regarded as a module over itself, read as a scalar acting on the
 `𝒪_X`-modules. -/
-def unitScalarOf {U : (SmallEtale B S hS X.obj)ᵒᵖ}
+def unitScalarOf {U : (SmallEtale B S hS X.1)ᵒᵖ}
     (z : (modulePresheaf B S hS X (SheafOfModules.unit (structureRingSheaf B S hS X))).obj U) :
     ToType ((Oforget (structureCommRings B S hS X)).obj U) := z
 
@@ -717,16 +655,21 @@ def whiskerSumIdeal
 sheafification gives the tensor product of the morphism of underlying presheaves. -/
 theorem toSheafify_comp_tensorSheafMapOnSite
     {N N' : SheafOfModules.{u} (structureRingSheaf B S hS X)} (θ : N ⟶ N') :
-    sheafTensorUnit B S hS X N (idealSheafOfModules B S hS X (sumClosedSubspaces B S hS X D₁ D₂)) ≫
+    toSheafify (structureCommRings B S hS X) (structureRingSheaf B S hS X).property
+          (modulePresheaf B S hS X N ⊗
+            modulePresheaf B S hS X
+              (idealSheafOfModules B S hS X (sumClosedSubspaces B S hS X D₁ D₂))) ≫
         ((((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
             ⟨(structureCommRings B S hS X), Presheaf.isSheaf_of_isSheaf_comp _
             (structureCommRings B S hS X) (forget₂ CommRingCat RingCat)
             (structureRingSheaf B S hS X).property⟩).map θ).app
             (idealSheafOfModules B S hS X (sumClosedSubspaces B S hS X D₁ D₂)))).val =
       whiskerSumIdeal B S hS X D₁ D₂ θ ≫
-        sheafTensorUnit B S hS X N'
-            (idealSheafOfModules B S hS X (sumClosedSubspaces B S hS X D₁ D₂)) :=
-  ((structureSheafificationAdjunction (structureCommRings B S hS X)
+        toSheafify (structureCommRings B S hS X) (structureRingSheaf B S hS X).property
+          (modulePresheaf B S hS X N' ⊗
+            modulePresheaf B S hS X
+              (idealSheafOfModules B S hS X (sumClosedSubspaces B S hS X D₁ D₂))) :=
+  ((sheafifyAdjunction (structureCommRings B S hS X)
     (structureRingSheaf B S hS X).property).unit.naturality
       (whiskerSumIdeal B S hS X D₁ D₂ θ)).symm
 
@@ -750,10 +693,14 @@ private theorem whiskerSumIdeal_comp_toSheafify_comp
         ((structureRingSheaf B S hS X).property)⟩).map θ).app
         (idealSheafOfModules B S hS X (sumClosedSubspaces B S hS X D₁ D₂))) ≫ ψ = φ) :
     whiskerSumIdeal B S hS X D₁ D₂ θ ≫
-        sheafTensorUnit B S hS X N'
-            (idealSheafOfModules B S hS X (sumClosedSubspaces B S hS X D₁ D₂)) ≫ ψ.val =
-      sheafTensorUnit B S hS X N
-          (idealSheafOfModules B S hS X (sumClosedSubspaces B S hS X D₁ D₂)) ≫ φ.val := by
+        toSheafify (structureCommRings B S hS X) (structureRingSheaf B S hS X).property
+          (modulePresheaf B S hS X N' ⊗
+            modulePresheaf B S hS X
+              (idealSheafOfModules B S hS X (sumClosedSubspaces B S hS X D₁ D₂))) ≫ ψ.val =
+      toSheafify (structureCommRings B S hS X) (structureRingSheaf B S hS X).property
+          (modulePresheaf B S hS X N ⊗
+            modulePresheaf B S hS X
+              (idealSheafOfModules B S hS X (sumClosedSubspaces B S hS X D₁ D₂))) ≫ φ.val := by
   subst h
   exact (Category.assoc _ _ _).symm.trans
     ((congrArg (· ≫ ψ.val) (toSheafify_comp_tensorSheafMapOnSite B S hS X D₁ D₂ θ).symm).trans
@@ -763,7 +710,7 @@ include hD₁ hD₂ in
 /-- **`1_{D₁} ⊗ 1_{D₂}` pairs with a local section of `𝓘_{D₁+D₂}` to give that section**, for
 the evaluation pairing of `AlgebraicGeometry.Space.sumInvertibleEvaluation`. -/
 theorem tensorHomAt_sumInvertibleEvaluation_tensorCanonicalSection
-    (V : (SmallEtale B S hS X.obj)ᵒᵖ)
+    (V : (SmallEtale B S hS X.1)ᵒᵖ)
     (t : (modulePresheaf B S hS X
       (idealSheafOfModules B S hS X (sumClosedSubspaces B S hS X D₁ D₂))).obj V) :
     tensorHomAt (structureCommRings B S hS X) _ _ _
@@ -838,7 +785,7 @@ theorem tensorHomAt_tensorPairing_of_map_eq
       SheafOfModules.unit (structureRingSheaf B S hS X))
     (hg : mapTensorEvaluation B S hS X D₁ D₂ hD₁ hD₂ hD θ =
       (sumInvertibleEvaluation B S hS X D₁ D₂ hD₁ hD₂).hom ≫ g)
-    (V : (SmallEtale B S hS X.obj)ᵒᵖ)
+    (V : (SmallEtale B S hS X.1)ᵒᵖ)
     (x : (modulePresheaf B S hS X
       ((((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
           ⟨(structureCommRings B S hS X), Presheaf.isSheaf_of_isSheaf_comp _
@@ -895,7 +842,7 @@ theorem tensorHomAt_tensorPairing_of_map_eq
 against `𝓘_{D₁+D₂}` through the evaluation pairing of `𝒪_X(D₁+D₂)`, is the multiplication of
 `𝒪_X`: this is the content of Stacks 0847 (1) at the level of sections. -/
 theorem tensorHomAt_tensorPairing_canonicalSectionHom
-    (V : (SmallEtale B S hS X.obj)ᵒᵖ)
+    (V : (SmallEtale B S hS X.1)ᵒᵖ)
     (y : (modulePresheaf B S hS X (SheafOfModules.unit (structureRingSheaf B S hS X))).obj V)
     (t : (modulePresheaf B S hS X
       (idealSheafOfModules B S hS X (sumClosedSubspaces B S hS X D₁ D₂))).obj V) :
@@ -949,10 +896,10 @@ theorem tensorHomAt_tensorPairing_canonicalSectionHom
 
 /-- The coefficient of the section of `𝒪_X(D₁+D₂)` corresponding to `s` is the evaluation pairing
 of any section `s'` equal to its restriction with `t`. -/
-private theorem homSectionCoeff_associatedInvertibleSheafHomEquiv_eq (U : SmallEtale B S hS X.obj)
+private theorem homSectionCoeff_associatedInvertibleSheafHomEquiv_eq (U : SmallEtale B S hS X.1)
     (s : (modulePresheaf B S hS X
       (associatedInvertibleSheaf B S hS X (sumClosedSubspaces B S hS X D₁ D₂) hD)).obj (op U))
-    (V : (SmallEtale B S hS X.obj)ᵒᵖ) (f : V.unop ⟶ U)
+    (V : (SmallEtale B S hS X.1)ᵒᵖ) (f : V.unop ⟶ U)
     (s' : (modulePresheaf B S hS X
       (associatedInvertibleSheaf B S hS X (sumClosedSubspaces B S hS X D₁ D₂) hD)).obj V)
     (t : (modulePresheaf B S hS X
@@ -989,7 +936,7 @@ theorem homSectionCoeff_map_tensorCanonicalSection
       SheafOfModules.unit (structureRingSheaf B S hS X))
     (hg : mapTensorEvaluation B S hS X D₁ D₂ hD₁ hD₂ hD θ =
       (sumInvertibleEvaluation B S hS X D₁ D₂ hD₁ hD₂).hom ≫ g)
-    (U : SmallEtale B S hS X.obj) (V : (SmallEtale B S hS X.obj)ᵒᵖ) (f : V.unop ⟶ U)
+    (U : SmallEtale B S hS X.1) (V : (SmallEtale B S hS X.1)ᵒᵖ) (f : V.unop ⟶ U)
     (t : (modulePresheaf B S hS X
       (idealSheafOfModules B S hS X (sumClosedSubspaces B S hS X D₁ D₂))).obj V) :
     homSectionCoeff (structureCommRings B S hS X) _ _ U
@@ -1024,7 +971,7 @@ multiples of `1_{D₁+D₂}`; that section is regular by Stacks 0847 (1). -/
 theorem eq_id_of_app_ι_eq
     (g : SheafOfModules.unit (structureRingSheaf B S hS X) ⟶
       SheafOfModules.unit (structureRingSheaf B S hS X))
-    (hid : ∀ (V : (SmallEtale B S hS X.obj)ᵒᵖ)
+    (hid : ∀ (V : (SmallEtale B S hS X.1)ᵒᵖ)
       (t : (modulePresheaf B S hS X
         (idealSheafOfModules B S hS X (sumClosedSubspaces B S hS X D₁ D₂))).obj V),
       (g.val.app V).hom
@@ -1097,7 +1044,7 @@ include hD in
 `𝒪_X(D₁+D₂)` with `SheafHom_{𝒪_X}(𝓘_{D₁+D₂}, 𝒪_X)` the canonical section corresponds to the
 inclusion `𝓘_{D₁+D₂} ⟶ 𝒪_X`. -/
 theorem homSectionCoeff_canonicalSection :
-    ∀ (U : SmallEtale B S hS X.obj) (V : (SmallEtale B S hS X.obj)ᵒᵖ) (f : V.unop ⟶ U)
+    ∀ (U : SmallEtale B S hS X.1) (V : (SmallEtale B S hS X.1)ᵒᵖ) (f : V.unop ⟶ U)
     (t : (modulePresheaf B S hS X
       (idealSheafOfModules B S hS X (sumClosedSubspaces B S hS X D₁ D₂))).obj V),
     homSectionCoeff (structureCommRings B S hS X) _ _ U
@@ -1130,7 +1077,7 @@ theorem map_tensorCanonicalSection_eq_canonicalSection :
       SheafOfModules.unit (structureRingSheaf B S hS X)),
     (mapTensorEvaluation B S hS X D₁ D₂ hD₁ hD₂ hD θ =
       (sumInvertibleEvaluation B S hS X D₁ D₂ hD₁ hD₂).hom ≫ g) →
-    (∀ (V : (SmallEtale B S hS X.obj)ᵒᵖ)
+    (∀ (V : (SmallEtale B S hS X.1)ᵒᵖ)
       (t : (modulePresheaf B S hS X
         (idealSheafOfModules B S hS X (sumClosedSubspaces B S hS X D₁ D₂))).obj V),
       (g.val.app V).hom
@@ -1142,7 +1089,7 @@ theorem map_tensorCanonicalSection_eq_canonicalSection :
           (structureRingSheaf B S hS X).property
           (definingIdealSheaf B S hS X
             (sumClosedSubspaces B S hS X D₁ D₂)).ι).app V).hom t) →
-    ∀ U : (SmallEtale B S hS X.obj)ᵒᵖ,
+    ∀ U : (SmallEtale B S hS X.1)ᵒᵖ,
       (θ.val.app U).hom ((tensorCanonicalSection B S hS X D₁ D₂ hD₁ hD₂).val U) =
         (canonicalSection B S hS X (sumClosedSubspaces B S hS X D₁ D₂)
           hD).val U := by
@@ -1263,7 +1210,7 @@ theorem existsUnique_tensorInvertibleSheafIso_of_isEffectiveCartierDivisor :
         ((associatedInvertibleSheaf B S hS X D₂ hD₂))) ≅
         associatedInvertibleSheaf B S hS X (sumClosedSubspaces B S hS X D₁ D₂)
           hD,
-      ∀ U : (SmallEtale B S hS X.obj)ᵒᵖ,
+      ∀ U : (SmallEtale B S hS X.1)ᵒᵖ,
         (e.hom.val.app U).hom
             ((tensorCanonicalSection B S hS X D₁ D₂ hD₁ hD₂).val U) =
           (canonicalSection B S hS X (sumClosedSubspaces B S hS X D₁ D₂)
@@ -1320,7 +1267,7 @@ theorem existsUnique_tensorInvertibleSheafIso_of_isEffectiveCartierDivisor :
         (Eq.trans (congrArg (fun z => z ≫ mapTensorEvaluation B S hS X D₁ D₂ hD₁ hD₂ hD e'.hom)
           (Iso.hom_inv_id (sumInvertibleEvaluation B S hS X D₁ D₂ hD₁ hD₂)).symm)
           (Category.assoc _ _ _))
-    have hid : ∀ (V : (SmallEtale B S hS X.obj)ᵒᵖ)
+    have hid : ∀ (V : (SmallEtale B S hS X.1)ᵒᵖ)
         (t : (modulePresheaf B S hS X
           (idealSheafOfModules B S hS X (sumClosedSubspaces B S hS X D₁ D₂))).obj V),
         (((sumInvertibleEvaluation B S hS X D₁ D₂ hD₁ hD₂).inv ≫
@@ -1369,7 +1316,7 @@ theorem existsUnique_tensorInvertibleSheafIso :
         ((associatedInvertibleSheaf B S hS X D₂ hD₂))) ≅
         associatedInvertibleSheaf B S hS X (sumClosedSubspaces B S hS X D₁ D₂)
           (isEffectiveCartierDivisor_sumClosedSubspaces B S hS X D₁ D₂ hD₁ hD₂),
-      ∀ U : (SmallEtale B S hS X.obj)ᵒᵖ,
+      ∀ U : (SmallEtale B S hS X.1)ᵒᵖ,
         (e.hom.val.app U).hom
             ((tensorCanonicalSection B S hS X D₁ D₂ hD₁ hD₂).val U) =
           (canonicalSection B S hS X (sumClosedSubspaces B S hS X D₁ D₂)

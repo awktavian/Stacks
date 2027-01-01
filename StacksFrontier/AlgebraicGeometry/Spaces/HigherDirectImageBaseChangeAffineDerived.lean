@@ -36,14 +36,6 @@ carries the quasi-isomorphism across them and concludes.
 * [Stacks Project, Tag 0736](https://stacks.math.columbia.edu/tag/0736)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.additive_modulePullback
-attribute [local instance] AlgebraicGeometry.Space.additive_modulePushforward
-attribute [local instance] AlgebraicGeometry.Space.additive_toposModulePushforward
-attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
-attribute [local instance] AlgebraicGeometry.Space.modules_enoughInjectives
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -58,6 +50,7 @@ namespace BaseChangeDiagram
 
 variable (D : BaseChangeDiagram B S hS)
 
+attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 10000] spaceModulesAbelianWrittenOut
 attribute [local instance] hasInjectiveResolutions_modules enoughInjectives_modules
 attribute [local instance] degreewiseBaseChangeHasDerivedCategory
@@ -72,11 +65,10 @@ theorem isIso_toposModuleDerivedBaseChangeMap_app_single_of_affine
     [PreservesFiniteColimits (modulePullback B S hS D.g)]
     (hg : IsFlat B S hS D.g.hom)
     (hqc : IsQuasiCompact B S hS D.f.hom) (hqs : IsQuasiSeparated B S hS D.f.hom)
-    (V₀ : SmallEtale B S hS D.Y.obj) [IsIso V₀.obj.hom] [IsAffine (chartScheme V₀)]
-    (V₀' : SmallEtale B S hS D.Y'.obj) [IsIso V₀'.obj.hom] [IsAffine (chartScheme V₀')] :
+    (V₀ : SmallEtale B S hS D.Y.1) [IsIso V₀.obj.hom] [IsAffine (chartScheme V₀)]
+    (V₀' : SmallEtale B S hS D.Y'.1) [IsIso V₀'.obj.hom] [IsAffine (chartScheme V₀')] :
     IsIso ((toposModuleDerivedBaseChangeMap D.f D.g D.f' D.g' D.isPullback.w).app
-      ((DerivedCategory.Plus.singleFunctor (Modules.{u, u} B S hS D.X.obj D.X.property) 0).obj
-          D.F)) := by
+      ((DerivedCategory.Plus.singleFunctor (Modules.{u, u} B S hS D.X.1 D.X.2) 0).obj D.F)) := by
   have := D.preservesFiniteLimits_pullback_g' hg
   have := preservesFiniteColimits_modulePullback_smallEtale B S hS D.g'
   have := D.quasiIso_resolutionComparison hg
@@ -91,7 +83,7 @@ theorem isIso_toposModuleDerivedBaseChangeMap_app_single_of_affine
     Stacks.Cohomology.RightDerivedCoEdge.isIso_derived_app_single_of_quasiIso_baseChangeComplexMap
       (toposModulePushforward D.f) (toposModulePushforward D.f') (modulePullback B S hS D.g)
       (modulePullback B S hS D.g') (toposModuleBaseChangeMap D.f D.g D.f' D.g' D.isPullback.w)
-      (asIso (modulePullback B S hS D.g).rightDerivedFunctorPlusUnith)
+      (asIso (modulePullback B S hS D.g).rightDerivedFunctorPlusUnit)
       (modulePullbackAdjunction B S hS D.g) (modulePullbackAdjunction B S hS D.g')
       (modulePushforwardSquareComparisonIso D.f D.g D.f' D.g' D.isPullback.w)
       (toposModulePushforwardIsoModulePushforward D.f)

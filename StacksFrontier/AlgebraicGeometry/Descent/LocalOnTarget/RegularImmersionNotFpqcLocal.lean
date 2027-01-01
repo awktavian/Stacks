@@ -141,7 +141,7 @@ theorem kerGeneratedBy_specMap_toZMod
   refine ⟨⟨⊤, isAffineOpen_top _⟩, trivial, 1, fun _ => e.inv.hom ((p : ℕ) : ℤ_[p]), ?_,
     hSeq e.inv.hom (RingHom.Flat.of_bijective
       (ConcreteCategory.bijective_of_isIso e.inv)) _ hp⟩
-  change RingHom.ker (Spec.map _).appTop.hom = _
+  show RingHom.ker (Spec.map _).appTop.hom = _
   rw [ker_appTop_Spec_map, CommRingCat.hom_ofHom, PadicInt.ker_toZMod,
     PadicInt.maximalIdeal_eq_span_p, Ideal.map_span, Set.image_singleton, Set.range_const]
 
@@ -210,7 +210,7 @@ theorem isRegular_ofFn_padicInt_p (p : Nat.Primes) :
       rw [List.mem_singleton.mp hr, PadicInt.maximalIdeal_eq_span_p]
       exact Ideal.mem_span_singleton_self _),
     RingTheory.Sequence.isWeaklyRegular_singleton_iff]
-  exact IsSMulRegular.of_ne_zero (M := ℤ_[p]) (Nat.cast_ne_zero.mpr p.property.ne_zero)
+  exact IsSMulRegular.of_ne_zero (M := ℤ_[p]) (Nat.cast_ne_zero.mpr p.2.ne_zero)
 
 /-- `p` is a Koszul-regular sequence of length one in `ℤₚ`. -/
 theorem isKoszulRegular_padicInt_p (p : Nat.Primes) :

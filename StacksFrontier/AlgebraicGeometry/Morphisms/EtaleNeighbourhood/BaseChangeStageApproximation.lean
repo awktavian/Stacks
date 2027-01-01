@@ -118,7 +118,7 @@ theorem exists_etaleApproximation_of_ringHom_completion {R E : Type u} [CommRing
   -- Away from `𝔮` the map `ρ` takes unit values, so it lifts across the localization.
   have hu : ∀ y : q.primeCompl, IsUnit (ρ (y : E)) := by
     intro y
-    exact notMem_maximalIdeal.mp fun hmem => y.property (Ideal.mem_comap.mpr hmem)
+    exact notMem_maximalIdeal.mp fun hmem => y.2 (Ideal.mem_comap.mpr hmem)
   set φ : Localization.AtPrime q →+* Completion p :=
     IsLocalization.lift (S := Localization.AtPrime q) hu with hφdef
   have hφapply : ∀ e : E, φ (algebraMap E (Localization.AtPrime q) e) = ρ e := fun e =>
@@ -128,7 +128,7 @@ theorem exists_etaleApproximation_of_ringHom_completion {R E : Type u} [CommRing
   have hbase : φ.comp ((algebraMap E (Localization.AtPrime q)).comp (algebraMap R E)) =
       (toCompletion p).comp (algebraMap R R) := by
     refine RingHom.ext fun r => ?_
-    change φ (algebraMap E (Localization.AtPrime q) (algebraMap R E r)) = toCompletion p r
+    show φ (algebraMap E (Localization.AtPrime q) (algebraMap R E r)) = toCompletion p r
     rw [hφapply]
     exact RingHom.congr_fun hρ r
   exact ⟨q, hqprime, hqdef, φ, hφapply,

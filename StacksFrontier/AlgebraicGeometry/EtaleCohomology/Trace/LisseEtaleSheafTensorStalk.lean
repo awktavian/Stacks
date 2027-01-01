@@ -50,26 +50,26 @@ local instance lisseEtaleSheafTensorStalk_hasColimitsOfSize (Λ : Type) [Ring Λ
     HasColimitsOfSize.{u, u} (ModuleCat.{u + 1} Λ) :=
   ModuleCat.hasColimitsOfSize.{u + 1, 0, u, u} Λ
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
-  (Λ : Type) [CommRing Λ] [Finite Λ] {s : GeometricPoint X.obj}
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (x : GeometricPoint X.1)
+  (Λ : Type) [CommRing Λ] [Finite Λ] {s : GeometricPoint X.1}
   (t : finiteEtaleFiberFunctor s ≅ finiteEtaleFiberFunctor x)
 
 /-- **The stalk at `s̄` of `ℱ_P` on Mathlib's small étale site is `P`**, as sets, along a path `t`
 from `s̄` to `x̄`: the comparison of the stalks of the two small étale sites followed by the
 counit of Tag 0DV5 (`Stacks.EtaleCohomology.finiteLocallyConstantAbelianStalkCounit`). -/
 def lisseEtaleSheafStalkCounit
-    (P : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x))
+    (P : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x))
     (z : (Scheme.pointSmallEtale s.hom).sheafFiber (A := ModuleCat.{u + 1} Λ) |>.obj
       ((lisseEtaleSheaf B X x Λ).obj P)) :
     P.obj.obj.obj.V :=
   finiteLocallyConstantAbelianStalkCounit B X t
-    ((finiteTypeContinuousModuleForgetAbelian Λ (EtaleFundamentalGroup X.obj x)).obj P)
+    ((finiteTypeContinuousModuleForgetAbelian Λ (EtaleFundamentalGroup X.1 x)).obj P)
     (lisseSheafForget₂StalkAddEquiv B X x Λ s P
       ((sheafEquivCompSheafFiberIso.{u, u + 1, 0} B X Λ s).hom.app ((lisseSheaf B X x Λ).obj P) z))
 
 /-- `lisseEtaleSheafStalkCounit` is a bijection. -/
 theorem lisseEtaleSheafStalkCounit_bijective
-    (P : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x)) :
+    (P : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x)) :
     Function.Bijective (lisseEtaleSheafStalkCounit B X x Λ t P) :=
   (finiteLocallyConstantAbelianStalkCounit_bijective B X t _).comp
     ((lisseSheafForget₂StalkAddEquiv B X x Λ s P).bijective.comp
@@ -79,75 +79,74 @@ theorem lisseEtaleSheafStalkCounit_bijective
 /-- The germ of the section of the small étale sheaf corresponding to `a` is the image under the
 inverse comparison of the germ of `a` at `s̄` on Mathlib's site. -/
 private theorem toPresheafFiber_unit_eq_inv_app (B : BigEtaleSite.{u}) (X : B.Scheme)
-    (Λ : Type) [CommRing Λ] (s : GeometricPoint X.obj)
-    (F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} Λ))
-    (U : (geometricPointFiber B X.obj X.property s).Elements) (a : F.obj.obj (op U.obj)) :
+    (Λ : Type) [CommRing Λ] (s : GeometricPoint X.1)
+    (F : Sheaf (SmallEtale.topology B X.1 X.2) (ModuleCat.{u + 1} Λ))
+    (U : (geometricPointFiber B X.1 X.2 s).Elements) (a : F.obj.obj (op U.1)) :
     (Scheme.pointSmallEtale s.hom).toPresheafFiber
-        ((SmallEtale.toEtaleSite B X.obj X.property).obj U.obj)
-        ((toEtaleSiteFiberIso B X.obj X.property s).inv.app U.obj U.val)
-        ((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} Λ)).functor.obj F).obj
-        ((((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} Λ)).unit.app F).hom.app
-          (op U.obj)).hom a) =
+        ((SmallEtale.toEtaleSite B X.1 X.2).obj U.1)
+        ((toEtaleSiteFiberIso B X.1 X.2 s).inv.app U.1 U.2)
+        ((SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{u + 1} Λ)).functor.obj F).obj
+        ((((SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{u + 1} Λ)).unit.app F).hom.app
+          (op U.1)).hom a) =
       (sheafEquivCompSheafFiberIso.{u, u + 1, 0} B X Λ s).inv.app F
-        ((geometricSitePoint B X s).toPresheafFiber U.obj U.val F.obj a) :=
+        ((geometricSitePoint B X s).toPresheafFiber U.1 U.2 F.obj a) :=
   (ConcreteCategory.congr_hom
-    (toPresheafFiber_sheafEquivCompSheafFiberIso_inv B X Λ s F U.obj U.val) a).symm
+    (toPresheafFiber_sheafEquivCompSheafFiberIso_inv B X Λ s F U.1 U.2) a).symm
 
 /-- `lisseEtaleSheafStalkCounit` on the germ of a section coming from the small étale category of
 Stacks 021B. -/
 theorem lisseEtaleSheafStalkCounit_germ
-    (P : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x))
-    (U : (geometricPointFiber B X.obj X.property s).Elements)
-    (a : ((lisseSheaf B X x Λ).obj P).obj.obj (op U.obj)) :
+    (P : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x))
+    (U : (geometricPointFiber B X.1 X.2 s).Elements)
+    (a : ((lisseSheaf B X x Λ).obj P).obj.obj (op U.1)) :
     lisseEtaleSheafStalkCounit B X x Λ t P
         ((Scheme.pointSmallEtale s.hom).toPresheafFiber
-          ((SmallEtale.toEtaleSite B X.obj X.property).obj U.obj)
-          ((toEtaleSiteFiberIso B X.obj X.property s).inv.app U.obj U.val)
+          ((SmallEtale.toEtaleSite B X.1 X.2).obj U.1)
+          ((toEtaleSiteFiberIso B X.1 X.2 s).inv.app U.1 U.2)
           ((lisseEtaleSheaf B X x Λ).obj P).obj
-          ((((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} Λ)).unit.app
-            ((lisseSheaf B X x Λ).obj P)).hom.app (op U.obj)).hom a)) =
+          ((((SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{u + 1} Λ)).unit.app
+            ((lisseSheaf B X x Λ).obj P)).hom.app (op U.1)).hom a)) =
       finiteLocallyConstantAbelianStalkCounit B X t
-        ((finiteTypeContinuousModuleForgetAbelian Λ (EtaleFundamentalGroup X.obj x)).obj P)
-        (abelianEtaleStalkGerm.{u, u + 1} B X.obj X.property s
+        ((finiteTypeContinuousModuleForgetAbelian Λ (EtaleFundamentalGroup X.1 x)).obj P)
+        (abelianEtaleStalkGerm.{u, u + 1} B X.1 X.2 s
           ((canonicalFiniteLocallyConstantAbelianSheafEquivalence B X x).inverse.obj
-            ((finiteTypeContinuousModuleForgetAbelian Λ (EtaleFundamentalGroup X.obj x)).obj P)).obj
+            ((finiteTypeContinuousModuleForgetAbelian Λ (EtaleFundamentalGroup X.1 x)).obj P)).obj
           U a) := by
   let F := (lisseSheaf B X x Λ).obj P
   let e := sheafEquivCompSheafFiberIso.{u, u + 1, 0} B X Λ s
   let c := finiteLocallyConstantAbelianStalkCounit B X t
-    ((finiteTypeContinuousModuleForgetAbelian Λ (EtaleFundamentalGroup X.obj x)).obj P)
+    ((finiteTypeContinuousModuleForgetAbelian Λ (EtaleFundamentalGroup X.1 x)).obj P)
   have h1 := toPresheafFiber_unit_eq_inv_app B X Λ s F U a
-  have h2 :
-      e.hom.app F (e.inv.app F ((geometricSitePoint B X s).toPresheafFiber U.obj U.val F.obj a)) =
-        (geometricSitePoint B X s).toPresheafFiber U.obj U.val F.obj a :=
+  have h2 : e.hom.app F (e.inv.app F ((geometricSitePoint B X s).toPresheafFiber U.1 U.2 F.obj a)) =
+      (geometricSitePoint B X s).toPresheafFiber U.1 U.2 F.obj a :=
     ConcreteCategory.congr_hom (e.inv_hom_id_app F) _
   have h3 : lisseSheafForget₂StalkAddEquiv B X x Λ s P
-      ((geometricSitePoint B X s).toPresheafFiber U.obj U.val F.obj a) =
-      abelianEtaleStalkGerm.{u, u + 1} B X.obj X.property s (lisseSheafAbelian B X x Λ P).obj U a :=
+      ((geometricSitePoint B X s).toPresheafFiber U.1 U.2 F.obj a) =
+      abelianEtaleStalkGerm.{u, u + 1} B X.1 X.2 s (lisseSheafAbelian B X x Λ P).obj U a :=
     ConcreteCategory.congr_hom (ι_preservesColimitIso_hom
       (forget₂ (ModuleCat.{u + 1} Λ) AddCommGrpCat.{u + 1})
-      ((Functor.Elements.π (geometricPointFiber B X.obj X.property s)).op ⋙ F.obj) (op U)) a
+      ((CategoryOfElements.π (geometricPointFiber B X.1 X.2 s)).op ⋙ F.obj) (op U)) a
   exact (congrArg (fun z => c (lisseSheafForget₂StalkAddEquiv B X x Λ s P (e.hom.app F z)))
     h1).trans
     ((congrArg (fun z => c (lisseSheafForget₂StalkAddEquiv B X x Λ s P z)) h2).trans
       (congrArg c h3))
 
-omit [ConnectedSpace X.obj] [Finite Λ] in
+omit [ConnectedSpace X.1] [Finite Λ] in
 /-- A germ at `s̄` on Mathlib's site whose comparison is the germ of a section `a` over an object
 of the small étale category of Stacks 021B is the germ of the section corresponding to `a`. -/
 theorem eq_toPresheafFiber_unit_of_sheafEquivCompSheafFiberIso_hom
-    (F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} Λ))
+    (F : Sheaf (SmallEtale.topology B X.1 X.2) (ModuleCat.{u + 1} Λ))
     (z : (Scheme.pointSmallEtale s.hom).sheafFiber (A := ModuleCat.{u + 1} Λ) |>.obj
-      ((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} Λ)).functor.obj F))
-    (U : (geometricPointFiber B X.obj X.property s).Elements) (a : F.obj.obj (op U.obj))
-    (h : (geometricSitePoint B X s).toPresheafFiber U.obj U.val F.obj a =
+      ((SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{u + 1} Λ)).functor.obj F))
+    (U : (geometricPointFiber B X.1 X.2 s).Elements) (a : F.obj.obj (op U.1))
+    (h : (geometricSitePoint B X s).toPresheafFiber U.1 U.2 F.obj a =
       (sheafEquivCompSheafFiberIso.{u, u + 1, 0} B X Λ s).hom.app F z) :
     z = (Scheme.pointSmallEtale s.hom).toPresheafFiber
-        ((SmallEtale.toEtaleSite B X.obj X.property).obj U.obj)
-        ((toEtaleSiteFiberIso B X.obj X.property s).inv.app U.obj U.val)
-        ((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} Λ)).functor.obj F).obj
-        ((((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} Λ)).unit.app F).hom.app
-          (op U.obj)).hom a) := by
+        ((SmallEtale.toEtaleSite B X.1 X.2).obj U.1)
+        ((toEtaleSiteFiberIso B X.1 X.2 s).inv.app U.1 U.2)
+        ((SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{u + 1} Λ)).functor.obj F).obj
+        ((((SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{u + 1} Λ)).unit.app F).hom.app
+          (op U.1)).hom a) := by
   let e := sheafEquivCompSheafFiberIso.{u, u + 1, 0} B X Λ s
   have h0 : e.inv.app F (e.hom.app F z) = z := ConcreteCategory.congr_hom (e.hom_inv_id_app F) z
   exact h0.symm.trans ((congrArg (e.inv.app F) h.symm).trans
@@ -157,11 +156,10 @@ attribute [local instance] Sheaf.monoidalCategory isMonoidal_W_etaleModules
   AlgebraicGeometry.moduleCat_preservesColimits_tensorLeft
   AlgebraicGeometry.moduleCat_preservesColimits_tensorRight
 
-variable {P Q R : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x)}
+variable {P Q R : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x)}
   (μ : P.obj.obj.obj.V →ₗ[Λ] Q.obj.obj.obj.V →ₗ[Λ] R.obj.obj.obj.V)
-  (hμ : ∀ (g : EtaleFundamentalGroup X.obj x) (a : P.obj.obj.obj.V) (b : Q.obj.obj.obj.V),
-    μ ((P.obj.obj.obj.ρ g).asHom.hom a) ((Q.obj.obj.obj.ρ g).asHom.hom b) =
-      (R.obj.obj.obj.ρ g).asHom.hom (μ a b))
+  (hμ : ∀ (g : EtaleFundamentalGroup X.1 x) (a : P.obj.obj.obj.V) (b : Q.obj.obj.obj.V),
+    μ ((P.obj.obj.obj.ρ g).hom a) ((Q.obj.obj.obj.ρ g).hom b) = (R.obj.obj.obj.ρ g).hom (μ a b))
 
 /-- **On stalks, the morphism `ℱ_P ⊗ ℱ_Q ⟶ ℱ_R` attached to `μ` is `μ`**: under the
 identifications `lisseEtaleSheafStalkCounit` of the stalks at `s̄` with `P`, `Q`, `R`, the image of
@@ -189,24 +187,21 @@ theorem lisseEtaleSheafStalkCounit_tensorHom
   have hT := Sheaf.sheafFiber_tensorDesc_tmul (Scheme.pointSmallEtale s.hom)
     (lisseEtaleSheafBilinear B X x Λ μ hμ)
     (fun f a b => lisseEtaleSheafBilinear_naturality B X x Λ μ hμ f a b)
-    ((SmallEtale.toEtaleSite B X.obj X.property).obj
-        U.obj) ((toEtaleSiteFiberIso B X.obj X.property s).inv.app U.obj U.val)
-    ((((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} Λ)).unit.app
-      ((lisseSheaf B X x Λ).obj P)).hom.app (op U.obj)).hom a)
-    ((((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} Λ)).unit.app
-      ((lisseSheaf B X x Λ).obj Q)).hom.app (op U.obj)).hom b)
+    ((SmallEtale.toEtaleSite B X.1 X.2).obj U.1) ((toEtaleSiteFiberIso B X.1 X.2 s).inv.app U.1 U.2)
+    ((((SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{u + 1} Λ)).unit.app
+      ((lisseSheaf B X x Λ).obj P)).hom.app (op U.1)).hom a)
+    ((((SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{u + 1} Λ)).unit.app
+      ((lisseSheaf B X x Λ).obj Q)).hom.app (op U.1)).hom b)
   refine (congrArg (lisseEtaleSheafStalkCounit B X x Λ t R) hT).trans ?_
   refine (congrArg (fun w => lisseEtaleSheafStalkCounit B X x Λ t R
-    ((Scheme.pointSmallEtale s.hom).toPresheafFiber
-      ((SmallEtale.toEtaleSite B X.obj X.property).obj U.obj)
-      ((toEtaleSiteFiberIso B X.obj X.property s).inv.app U.obj U.val)
-      ((lisseEtaleSheaf B X x Λ).obj R).obj w))
-    (lisseEtaleSheafBilinear_unit B X x Λ μ hμ (op U.obj) a b)).trans ?_
+    ((Scheme.pointSmallEtale s.hom).toPresheafFiber ((SmallEtale.toEtaleSite B X.1 X.2).obj U.1)
+      ((toEtaleSiteFiberIso B X.1 X.2 s).inv.app U.1 U.2) ((lisseEtaleSheaf B X x Λ).obj R).obj w))
+    (lisseEtaleSheafBilinear_unit B X x Λ μ hμ (op U.1) a b)).trans ?_
   refine (lisseEtaleSheafStalkCounit_germ B X x Λ t R U _).trans ?_
   refine (finiteLocallyConstantAbelianStalkCounit_germ_pairing B X t
-    ((finiteTypeContinuousModuleForgetAbelian Λ (EtaleFundamentalGroup X.obj x)).obj P)
-    ((finiteTypeContinuousModuleForgetAbelian Λ (EtaleFundamentalGroup X.obj x)).obj Q)
-    ((finiteTypeContinuousModuleForgetAbelian Λ (EtaleFundamentalGroup X.obj x)).obj R)
+    ((finiteTypeContinuousModuleForgetAbelian Λ (EtaleFundamentalGroup X.1 x)).obj P)
+    ((finiteTypeContinuousModuleForgetAbelian Λ (EtaleFundamentalGroup X.1 x)).obj Q)
+    ((finiteTypeContinuousModuleForgetAbelian Λ (EtaleFundamentalGroup X.1 x)).obj R)
     (finiteTypeContinuousModuleBilinearAddHom Λ μ) hμ U a b).trans ?_
   exact congrArg₂ (fun p q => μ p q) (lisseEtaleSheafStalkCounit_germ B X x Λ t P U a).symm
     (lisseEtaleSheafStalkCounit_germ B X x Λ t Q U b).symm
@@ -220,7 +215,7 @@ theorem isIso_lisseEtaleSheafTensorHom (hsurj : ∀ r : R.obj.obj.obj.V, ∃ p q
       Nat.card R.obj.obj.obj.V) :
     IsIso (lisseEtaleSheafTensorHom B X x Λ μ hμ) := by
   refine isIso_of_forall_isIso_etaleModuleSheafFiber_map _ fun s => ?_
-  obtain ⟨t⟩ := nonempty_finiteEtaleFiberFunctorIso (X := X.obj) (x := s) (x' := x)
+  obtain ⟨t⟩ := nonempty_finiteEtaleFiberFunctorIso (X := X.1) (x := s) (x' := x)
   let Φ := (Scheme.pointSmallEtale s.hom).sheafFiber (A := ModuleCat.{u + 1} Λ)
   let m := Functor.LaxMonoidal.μ Φ ((lisseEtaleSheaf B X x Λ).obj P)
     ((lisseEtaleSheaf B X x Λ).obj Q) ≫ Φ.map (lisseEtaleSheafTensorHom B X x Λ μ hμ)

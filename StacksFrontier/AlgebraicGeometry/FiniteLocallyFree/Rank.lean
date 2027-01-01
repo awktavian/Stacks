@@ -5,7 +5,6 @@ public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.LocallyFreeRank
 public import StacksFrontier.AlgebraicGeometry.FiniteLocallyFree.Sheaf
 public import StacksFrontier.AlgebraicGeometry.Morphisms.FiniteLocallyFree.FreeOnAffineOpen
 import StacksCore.Tactic.EgaSgaAttribute
-public import Mathlib.CategoryTheory.ExtremalEpi
 
 /-!
 # The rank of a finite locally free sheaf and of a finite locally free morphism
@@ -200,7 +199,7 @@ modules on a scheme is always defined. -/
 theorem scheme_stalksNontrivial (S : Scheme.{u}) : StalksNontrivial S.toTopCat S.sheaf := by
   intro x
   let _ : IsLocalRing (S.presheaf.stalk x) := S.isLocalRing x
-  change Nontrivial (S.presheaf.stalk x)
+  show Nontrivial (S.presheaf.stalk x)
   infer_instance
 
 /-- The generating sections transported along an isomorphism out of a free sheaf of modules
@@ -268,7 +267,7 @@ noncomputable def isoOverPullbackOpen (U : S.Opens) (F : S.Modules) (W : S.Opens
   have hsubset : Set.range (jV ≫ jU).base ⊆ Set.range jW.base := by
     intro y hy
     rcases hy with ⟨z, rfl⟩
-    have hz : (z.val : U) ∈ (Opens.map U.ι.base).obj W := by rw [← hV]; exact z.property
+    have hz : (z.1 : U) ∈ (Opens.map U.ι.base).obj W := by rw [← hV]; exact z.property
     change jU (jV z) ∈ W at hz
     exact ⟨⟨jU (jV z), hz⟩, rfl⟩
   let l : (V : Scheme) ⟶ (W : Scheme) := IsOpenImmersion.lift jW (jV ≫ jU) hsubset

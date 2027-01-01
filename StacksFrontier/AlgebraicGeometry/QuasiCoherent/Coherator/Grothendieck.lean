@@ -83,7 +83,7 @@ theorem quasicoherent_hasSeparator (X : Scheme.{u}) :
   obtain ⟨Q, hQsmall, hQP, hPQ⟩ := ObjectProperty.EssentiallySmall.exists_small_le.{u} P
   let Qc : ObjectProperty C := fun M ↦ Q M.obj
   have hQcSmall : ObjectProperty.Small.{u} Qc := by
-    apply small_of_injective (f := fun M : Subtype Qc ↦ (⟨M.val.obj, M.property⟩ : Subtype Q))
+    apply small_of_injective (f := fun M : Subtype Qc ↦ (⟨M.1.obj, M.2⟩ : Subtype Q))
     intro M N h
     apply Subtype.ext
     apply ObjectProperty.FullSubcategory.ext
@@ -107,7 +107,7 @@ theorem quasicoherent_hasSeparator (X : Scheme.{u}) :
       exact ⟨⟨Y, (hQP Y hY).1⟩, hY,
         ⟨(SheafOfModules.isQuasicoherent X.ringCatSheaf).isoMk e⟩⟩)
   let β := Shrink.{u} (Subtype Qc)
-  let f : β → C := fun b ↦ ((equivShrink.{u} (Subtype Qc)).symm b).val
+  let f : β → C := fun b ↦ ((equivShrink.{u} (Subtype Qc)).symm b).1
   have hQcSep : Qc.IsSeparating := by
     intro A B f g hfg
     apply hRsep f g
@@ -121,11 +121,6 @@ theorem quasicoherent_hasSeparator (X : Scheme.{u}) :
     refine ⟨equivShrink.{u} (Subtype Qc) ⟨A, hA⟩, ?_⟩
     simp [f]
   have : HasColimitsOfShape (Discrete β) (X.Modules) := inferInstance
-  have : (SheafOfModules.isQuasicoherent X.ringCatSheaf).IsClosedUnderColimitsOfShape
-      (Discrete β) :=
-    Stacks.AlgebraicGeometry.QuasicoherentColimits.isClosedUnderColimitsOfShape X
-  have : HasColimitsOfShape (Discrete β) C :=
-    Limits.hasColimitsOfShape_of_closedUnderColimits (Discrete β) _
   have : HasCoproduct f := by infer_instance
   exact ⟨∐ f, (isSeparator_sigma f).2 (ObjectProperty.IsSeparating.of_le hQcSep hOf)⟩
 

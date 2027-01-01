@@ -28,8 +28,8 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.ModulePullbackSectionChart
 /-!
 # Stacks 0ERC over the constructed Chow groups
 
-A part of `StacksFrontier.AlgebraicGeometry.Spaces.Chow.GysinBivariantClass`: proper pushforward
-along a closed immersion is the pushforward of the localization sequence, Stacks 0ERC over the
+A part of `StacksFrontier.AlgebraicGeometry.Spaces.Chow.GysinBivariantClass`: proper pushforward along
+a closed immersion is the pushforward of the localization sequence, Stacks 0ERC over the
 constructed Chow groups, and the bookkeeping of proper pushforwards of classes used for axiom (3)
 of Stacks 0ERJ.
 -/
@@ -41,6 +41,9 @@ open CategoryTheory Opposite TensorProduct
 universe u
 
 namespace AlgebraicGeometry.Space
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance] chartMeromorphicAlgebra
 attribute [local instance] pointTopology
@@ -99,8 +102,8 @@ theorem properCyclePushforward_eq_cycleGroupClosedPushforward {A B : D.Ambient}
   classical
   subst hfB
   refine Subtype.ext (funext fun Z => ?_)
-  change properCyclePushforwardCoeff D (f ≫ sB) hA sB hB f c.val Z =
-    cycleClosedPushforward D hB.1 hA.1 (D.isDecentSpace_of_isGood sB hB) hf c.val Z
+  change properCyclePushforwardCoeff D (f ≫ sB) hA sB hB f c.1 Z =
+    cycleClosedPushforward D hB.1 hA.1 (D.isDecentSpace_of_isGood sB hB) hf c.1 Z
   by_cases hex : ∃ V, IntegralClosedSubspace.pushforward D.site D.base D.base_mem hB.1 hA.1
       (D.isDecentSpace_of_isGood sB hB) hf V = Z
   · obtain ⟨V₀, rfl⟩ := hex
@@ -112,7 +115,7 @@ theorem properCyclePushforward_eq_cycleGroupClosedPushforward {A B : D.Ambient}
           (D.isDecentSpace_of_isGood sB hB) hf h), mul_zero]
     · rw [properCycleMult_of_isClosedImmersion D sB hB hf hA V₀, ite_eq_left rfl, mul_one]
   · rw [cycleClosedPushforward_apply_of_forall_ne D hB.1 hA.1 (D.isDecentSpace_of_isGood sB hB)
-      hf c.val Z fun V hV => hex ⟨V, hV⟩, properCyclePushforwardCoeff]
+      hf c.1 Z fun V hV => hex ⟨V, hV⟩, properCyclePushforwardCoeff]
     refine finsum_eq_zero_of_forall_eq_zero fun V => ?_
     rw [properCycleMult_of_isClosedImmersion D sB hB hf hA V, ite_eq_right fun h => hex ⟨V, h⟩,
       mul_zero]
@@ -176,32 +179,32 @@ pushforward of the localization sequence, and the statement is Stacks 0ERC over 
 constructed Chow groups,
 `AlgebraicGeometry.Space.chowClassCanonical_gysinCycleMap_gysinCycleMap_comm`. -/
 theorem chowClassCanonical_properCyclePushforward_gysin_gysin_eq
-    (h : (ℤ₁).val.toFunctor ⟶ (ℤ₂).val.toFunctor)
-    (hh : h ≫ (ℤ₂).val.ι ≫ (𝔽τ).val.ι = (ℤ₁).val.ι ≫ (𝔼σ).val.ι)
+    (h : (ℤ₁).1.toFunctor ⟶ (ℤ₂).1.toFunctor)
+    (hh : h ≫ (ℤ₂).1.ι ≫ (𝔽τ).1.ι = (ℤ₁).1.ι ≫ (𝔼σ).1.ι)
     (hhp : IsProper D.site D.base D.base_mem h) (α : CycleGroup D p (k + 1 + 1)) :
-    chowClassCanonical.{u + 1} D ((ℤ₂).val.ι ≫ (𝔽τ).val.ι ≫ p)
+    chowClassCanonical.{u + 1} D ((ℤ₂).1.ι ≫ (𝔽τ).1.ι ≫ p)
         (isGood_vanishingLocus D _ (isGood_vanishingLocus D p hp N τ) 𝕃F σF) k
-        (properCyclePushforward D ((ℤ₁).val.ι ≫ (𝔼σ).val.ι ≫ p)
+        (properCyclePushforward D ((ℤ₁).1.ι ≫ (𝔼σ).1.ι ≫ p)
           (isGood_vanishingLocus D _ (isGood_vanishingLocus D p hp L σ) ℕE τE)
-          ((ℤ₂).val.ι ≫ (𝔽τ).val.ι ≫ p)
+          ((ℤ₂).1.ι ≫ (𝔽τ).1.ι ≫ p)
           (isGood_vanishingLocus D _ (isGood_vanishingLocus D p hp N τ) 𝕃F σF)
           (by simpa only [Category.assoc] using congrArg (· ≫ p) hh) hhp.2.1.2 k
-          (gysinCycleMap D ((𝔼σ).val.ι ≫ p) ℤ₁
+          (gysinCycleMap D ((𝔼σ).1.ι ≫ p) ℤ₁
             (isGood_vanishingLocus D _ (isGood_vanishingLocus D p hp L σ) ℕE τE) k
-            (sectionGysinRule D ((𝔼σ).val.ι ≫ p) (isGood_vanishingLocus D p hp L σ) ℕE τE k
+            (sectionGysinRule D ((𝔼σ).1.ι ≫ p) (isGood_vanishingLocus D p hp L σ) ℕE τE k
               (isInvertibleSheaf_pullbackSheaf D p hp _ _ _ N hN))
             (gysinCycleMap D p 𝔼σ (isGood_vanishingLocus D p hp L σ) (k + 1)
               (sectionGysinRule D p hp L σ (k + 1) hL) α))) =
-      chowClassCanonical.{u + 1} D ((ℤ₂).val.ι ≫ (𝔽τ).val.ι ≫ p)
+      chowClassCanonical.{u + 1} D ((ℤ₂).1.ι ≫ (𝔽τ).1.ι ≫ p)
         (isGood_vanishingLocus D _ (isGood_vanishingLocus D p hp N τ) 𝕃F σF) k
-        (gysinCycleMap D ((𝔽τ).val.ι ≫ p) ℤ₂
+        (gysinCycleMap D ((𝔽τ).1.ι ≫ p) ℤ₂
           (isGood_vanishingLocus D _ (isGood_vanishingLocus D p hp N τ) 𝕃F σF) k
-          (sectionGysinRule D ((𝔽τ).val.ι ≫ p) (isGood_vanishingLocus D p hp N τ) 𝕃F σF k
+          (sectionGysinRule D ((𝔽τ).1.ι ≫ p) (isGood_vanishingLocus D p hp N τ) 𝕃F σF k
             (isInvertibleSheaf_pullbackSheaf D p hp _ _ _ L hL))
           (gysinCycleMap D p 𝔽τ (isGood_vanishingLocus D p hp N τ) (k + 1)
             (sectionGysinRule D p hp N τ (k + 1) hN) α)) := by
   have he : h = vanishingLocusIntersectionComparison D p hp σ τ hL hN :=
-    (cancel_mono ((ℤ₂).val.ι ≫ (𝔽τ).val.ι)).1
+    (cancel_mono ((ℤ₂).1.ι ≫ (𝔽τ).1.ι)).1
       (hh.trans (vanishingLocusIntersectionComparison_comp_ι D p hp σ τ hL hN).symm)
   have hci : IsClosedImmersion D.site D.base D.base_mem h :=
     he ▸ isClosedImmersion_vanishingLocusIntersectionComparison D p hp σ τ hL hN
@@ -214,8 +217,8 @@ include hL hN in
 /-- The two readings `Z(τ|_D)` and `Z(σ|_{D'})` of `D ∩ D'` are identified over `X`, by
 `AlgebraicGeometry.Space.vanishingLocusIntersectionComparison`. -/
 theorem exists_gysinComm_hom :
-    ∃ h : (ℤ₁).val.toFunctor ⟶ (ℤ₂).val.toFunctor,
-      h ≫ (ℤ₂).val.ι ≫ (𝔽τ).val.ι = (ℤ₁).val.ι ≫ (𝔼σ).val.ι ∧ IsProper D.site D.base D.base_mem h :=
+    ∃ h : (ℤ₁).1.toFunctor ⟶ (ℤ₂).1.toFunctor,
+      h ≫ (ℤ₂).1.ι ≫ (𝔽τ).1.ι = (ℤ₁).1.ι ≫ (𝔼σ).1.ι ∧ IsProper D.site D.base D.base_mem h :=
   ⟨vanishingLocusIntersectionComparison D p hp σ τ hL hN,
     vanishingLocusIntersectionComparison_comp_ι D p hp σ τ hL hN,
     isProper_of_isIso D.site D.base D.base_mem
@@ -327,20 +330,20 @@ theorem exists_properCyclePushforward_gysinCycleMap_structure_eq {Y Y'' : D.Ambi
     (h₁ : D.IsGood s₁) (h₂ : D.IsGood s₂) (h : s₁ = s₂) (k : ℤ) (x₁ : CycleGroup D s₁ (k + 1))
     (x₂ : CycleGroup D s₂ (k + 1)) (hx : HEq x₁ x₂) :
     ∃ (δ : (vanishingLocus D s₁ h₁ (pullbackSheaf D s hs s₁ h₁ (ObjectProperty.homMk q) N)
-          (pullbackGlobalSection D s hs s₁ h₁ (ObjectProperty.homMk q) N τ)).val.toFunctor ⟶
+          (pullbackGlobalSection D s hs s₁ h₁ (ObjectProperty.homMk q) N τ)).1.toFunctor ⟶
         (vanishingLocus D s₂ h₂ (pullbackSheaf D s hs s₂ h₂ (ObjectProperty.homMk q) N)
-          (pullbackGlobalSection D s hs s₂ h₂ (ObjectProperty.homMk q) N τ)).val.toFunctor)
+          (pullbackGlobalSection D s hs s₂ h₂ (ObjectProperty.homMk q) N τ)).1.toFunctor)
       (hδ : δ ≫ (vanishingLocus D s₂ h₂ (pullbackSheaf D s hs s₂ h₂ (ObjectProperty.homMk q) N)
-          (pullbackGlobalSection D s hs s₂ h₂ (ObjectProperty.homMk q) N τ)).val.ι =
+          (pullbackGlobalSection D s hs s₂ h₂ (ObjectProperty.homMk q) N τ)).1.ι =
         (vanishingLocus D s₁ h₁ (pullbackSheaf D s hs s₁ h₁ (ObjectProperty.homMk q) N)
-          (pullbackGlobalSection D s hs s₁ h₁ (ObjectProperty.homMk q) N τ)).val.ι)
+          (pullbackGlobalSection D s hs s₁ h₁ (ObjectProperty.homMk q) N τ)).1.ι)
       (hδp : IsProper D.site D.base D.base_mem δ),
       properCyclePushforward D
           ((vanishingLocus D s₁ h₁ (pullbackSheaf D s hs s₁ h₁ (ObjectProperty.homMk q) N)
-            (pullbackGlobalSection D s hs s₁ h₁ (ObjectProperty.homMk q) N τ)).val.ι ≫ s₁)
+            (pullbackGlobalSection D s hs s₁ h₁ (ObjectProperty.homMk q) N τ)).1.ι ≫ s₁)
           (isGood_vanishingLocus D s₁ h₁ _ _)
           ((vanishingLocus D s₂ h₂ (pullbackSheaf D s hs s₂ h₂ (ObjectProperty.homMk q) N)
-            (pullbackGlobalSection D s hs s₂ h₂ (ObjectProperty.homMk q) N τ)).val.ι ≫ s₂)
+            (pullbackGlobalSection D s hs s₂ h₂ (ObjectProperty.homMk q) N τ)).1.ι ≫ s₂)
           (isGood_vanishingLocus D s₂ h₂ _ _) (by rw [← Category.assoc δ, hδ, ← h]) hδp.2.1.2 k
           (gysinCycleMap D s₁
             (vanishingLocus D s₁ h₁ (pullbackSheaf D s hs s₁ h₁ (ObjectProperty.homMk q) N)

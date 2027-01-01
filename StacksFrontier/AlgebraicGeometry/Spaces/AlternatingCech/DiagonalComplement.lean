@@ -114,7 +114,7 @@ def permProd (σ : Equiv.Perm (Fin n)) : (∏ᶜ fun _ : Fin n => U) ⟶ ∏ᶜ 
 @[simp]
 theorem permProd_π (σ : Equiv.Perm (Fin n)) (i : Fin n) :
     permProd U n σ ≫ Pi.π (fun _ : Fin n => U) i = Pi.π (fun _ : Fin n => U) (σ⁻¹ i) :=
-  Pi.lift_comp_π _ i
+  Pi.lift_π _ i
 
 /-- The identity permutation acts as the identity. -/
 @[simp]
@@ -133,18 +133,18 @@ theorem permProd_comp (σ τ : Equiv.Perm (Fin n)) :
 by permuting the factors. -/
 @[sga "3 VIIA 4.2" "partial", sga "3 VIIA 6.3" "partial"]
 def permProdAut : Equiv.Perm (Fin n) →* Aut (∏ᶜ fun _ : Fin n => U) where
-  toFun σ := .of
+  toFun σ :=
     { hom := permProd U n σ
       inv := permProd U n σ⁻¹
       hom_inv_id := by rw [permProd_comp, inv_mul_cancel, permProd_one]
       inv_hom_id := by rw [permProd_comp, mul_inv_cancel, permProd_one] }
-  map_one' := Aut.ext (Iso.ext (permProd_one U n))
-  map_mul' σ τ := Aut.ext (Iso.ext (permProd_comp U n τ σ).symm)
+  map_one' := Iso.ext (permProd_one U n)
+  map_mul' σ τ := Iso.ext (permProd_comp U n τ σ).symm
 
 /-- The automorphism `permProdAut U n σ` has `permProd U n σ` as its underlying morphism. -/
 @[simp]
 theorem permProdAut_hom (σ : Equiv.Perm (Fin n)) :
-    (permProdAut U n σ).asIso.hom = permProd U n σ :=
+    (permProdAut U n σ).hom = permProd U n σ :=
   rfl
 
 end CategoryTheory.Limits
@@ -155,16 +155,6 @@ attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS)
-
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
-without this shortcut). -/
-instance hasPullbacks_presheaf_diagonalComplement :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-instance (priority := high) hasPullback_presheaf_diagonalComplement
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
 
 /-- The image of a closed set of points under an isomorphism of presheaves on the big fppf
 site of `S` is closed: an isomorphism induces a bijection on points whose inverse is
@@ -206,7 +196,7 @@ instance hasFiniteLimits : HasFiniteLimits (SpacesEtale B S hS X) :=
 /-- The compatibility of a morphism of the spaces-étale site of `X` with the structure
 morphisms, read on presheaves. -/
 theorem hom_toSpaces_map_comp_structure {V U : SpacesEtale B S hS X} (f : V ⟶ U) :
-    ((toSpaces B S hS X).map f).hom ≫ U.obj.hom.hom = V.obj.hom.hom :=
+    ((toSpaces B S hS X).map f).hom ≫ U.1.hom.hom = V.1.hom.hom :=
   congrArg (fun k : underlying B S hS X V ⟶ X => k.hom)
     (toSpaces_map_comp_structure B S hS X f)
 
@@ -220,16 +210,16 @@ theorem hom_toSpaces_map_comp {V W Z : SpacesEtale B S hS X} (f : V ⟶ W) (g : 
 
 /-- The map on points of a composite of morphisms of the spaces-étale site of `X`. -/
 theorem pointsMap_toSpaces_map_comp {V W Z : SpacesEtale B S hS X} (f : V ⟶ W) (g : W ⟶ Z)
-    (y : points B S hS (underlying B S hS X V).obj) :
-    pointsMap B S hS (underlying B S hS X V).obj ((toSpaces B S hS X).map (f ≫ g)).hom y =
-      pointsMap B S hS (underlying B S hS X W).obj ((toSpaces B S hS X).map g).hom
-        (pointsMap B S hS (underlying B S hS X V).obj ((toSpaces B S hS X).map f).hom y) := by
+    (y : points B S hS (underlying B S hS X V).1) :
+    pointsMap B S hS (underlying B S hS X V).1 ((toSpaces B S hS X).map (f ≫ g)).hom y =
+      pointsMap B S hS (underlying B S hS X W).1 ((toSpaces B S hS X).map g).hom
+        (pointsMap B S hS (underlying B S hS X V).1 ((toSpaces B S hS X).map f).hom y) := by
   rw [hom_toSpaces_map_comp, pointsMap_comp_apply]
 
 /-- The morphism of algebraic spaces underlying the unique morphism to the final object of the
 spaces-étale site of `X` is the structure morphism: the final object is the identity of `X`. -/
 theorem toSpaces_map_to_final (U : SpacesEtale B S hS X) (t : U ⟶ final B S hS X) :
-    (toSpaces B S hS X).map t = U.obj.hom :=
+    (toSpaces B S hS X).map t = U.1.hom :=
   (Category.comp_id _).symm.trans (Over.w ((inclusion B S hS X).map t))
 
 /-- The `n`-fold self-product `U^n = U ×_X ⋯ ×_X U` of an object of the spaces-étale site of
@@ -307,29 +297,29 @@ theorem comp_projPair_eq (U : SpacesEtale B S hS X) (n : ℕ) {V : SpacesEtale B
 /-- The fibre square `U ×_X U` of an object of the spaces-étale site of `X`, as the chosen
 fibre product of algebraic spaces over `S`. -/
 abbrev fibreSquare (U : SpacesEtale B S hS X) : AlgebraicSpaces B S hS :=
-  AlgebraicSpaces.fiberProduct B S hS U.obj.hom U.obj.hom
+  AlgebraicSpaces.fiberProduct B S hS U.1.hom U.1.hom
 
 /-- The relative diagonal of the structure morphism of an object of the spaces-étale site of
 `X`, read as a morphism of algebraic spaces over `S` into the chosen fibre square. -/
 def diagMk (U : SpacesEtale B S hS X) :
     underlying B S hS X U ⟶ fibreSquare B S hS X U :=
-  ObjectProperty.homMk (pullback.diagonal U.obj.hom.hom)
+  ObjectProperty.homMk (pullback.diagonal U.1.hom.hom)
 
 /-- The relative diagonal followed by the first projection of the fibre square is the
 identity. -/
 @[simp]
 theorem diagMk_comp_fst (U : SpacesEtale B S hS X) :
-    diagMk B S hS X U ≫ (ObjectProperty.homMk (pullback.fst U.obj.hom.hom U.obj.hom.hom) :
+    diagMk B S hS X U ≫ (ObjectProperty.homMk (pullback.fst U.1.hom.hom U.1.hom.hom) :
       fibreSquare B S hS X U ⟶ underlying B S hS X U) = 𝟙 _ :=
-  ObjectProperty.hom_ext _ (pullback.diagonal_fst U.obj.hom.hom)
+  ObjectProperty.hom_ext _ (pullback.diagonal_fst U.1.hom.hom)
 
 /-- The relative diagonal followed by the second projection of the fibre square is the
 identity. -/
 @[simp]
 theorem diagMk_comp_snd (U : SpacesEtale B S hS X) :
-    diagMk B S hS X U ≫ (ObjectProperty.homMk (pullback.snd U.obj.hom.hom U.obj.hom.hom) :
+    diagMk B S hS X U ≫ (ObjectProperty.homMk (pullback.snd U.1.hom.hom U.1.hom.hom) :
       fibreSquare B S hS X U ⟶ underlying B S hS X U) = 𝟙 _ :=
-  ObjectProperty.hom_ext _ (pullback.diagonal_snd U.obj.hom.hom)
+  ObjectProperty.hom_ext _ (pullback.diagonal_snd U.1.hom.hom)
 
 /-- The algebraic space underlying `U ×_X U` is the fibre product over `X` of the algebraic
 space underlying `U` with itself: the inclusion of the spaces-étale site of `X` into the slice
@@ -339,7 +329,7 @@ theorem isPullback_toSpaces_prodTwo (U : SpacesEtale B S hS X) :
     IsPullback ((toSpaces B S hS X).map
         (pullback.fst (toFinal B S hS U) (toFinal B S hS U)))
       ((toSpaces B S hS X).map (pullback.snd (toFinal B S hS U) (toFinal B S hS U)))
-      U.obj.hom U.obj.hom := by
+      U.1.hom U.1.hom := by
   have h := (IsPullback.of_hasPullback (toFinal B S hS U)
     (toFinal B S hS U)).map (toSpaces B S hS X)
   rw [toSpaces_map_to_final] at h
@@ -349,7 +339,7 @@ theorem isPullback_toSpaces_prodTwo (U : SpacesEtale B S hS X) :
 `U` and the algebraic space underlying `U ×_X U`. -/
 abbrev fibreSquareIso (U : SpacesEtale B S hS X) :
     fibreSquare B S hS X U ≅ underlying B S hS X (prodTwo B S hS X U) :=
-  (AlgebraicSpaces.isPullback_fiberProduct B S hS U.obj.hom U.obj.hom).isoIsPullback
+  (AlgebraicSpaces.isPullback_fiberProduct B S hS U.1.hom U.1.hom).isoIsPullback
     _ _ (isPullback_toSpaces_prodTwo B S hS X U)
 
 /-- The diagonal of `U ×_X U` is the relative diagonal of the structure morphism of `U`,
@@ -358,7 +348,7 @@ theorem toSpaces_map_diagTwo (U : SpacesEtale B S hS X) :
     (toSpaces B S hS X).map (diagTwo B S hS X U) =
       diagMk B S hS X U ≫ (fibreSquareIso B S hS X U).hom := by
   have hsq := isPullback_toSpaces_prodTwo B S hS X U
-  have hfp := AlgebraicSpaces.isPullback_fiberProduct B S hS U.obj.hom U.obj.hom
+  have hfp := AlgebraicSpaces.isPullback_fiberProduct B S hS U.1.hom U.1.hom
   refine hsq.hom_ext ?_ ?_
   · rw [Category.assoc, hfp.isoIsPullback_hom_fst, ← Functor.map_comp, diagTwo_comp_fst,
       CategoryTheory.Functor.map_id]
@@ -371,31 +361,31 @@ theorem toSpaces_map_diagTwo (U : SpacesEtale B S hS X) :
 the diagonal is a morphism of the spaces-étale site of `X`, hence étale, hence open on
 points. -/
 theorem isOpen_range_pointsMap_diagTwo (U : SpacesEtale B S hS X) :
-    IsOpen (Set.range (pointsMap B S hS (underlying B S hS X U).obj
+    IsOpen (Set.range (pointsMap B S hS (underlying B S hS X U).1
       ((toSpaces B S hS X).map (diagTwo B S hS X U)).hom)) := by
   rw [← Set.image_univ]
-  exact isOpenMap_pointsMap_of_isEtale B S hS _ (underlying B S hS X U).property
-    (underlying B S hS X (prodTwo B S hS X U)).property
+  exact isOpenMap_pointsMap_of_isEtale B S hS _ (underlying B S hS X U).2
+    (underlying B S hS X (prodTwo B S hS X U)).2
     (isEtale_toSpaces_map B S hS X (diagTwo B S hS X U)) _ isOpen_univ
 
 /-- The point set of the diagonal of `U ×_X U` is closed when the structure morphism of `U` is
 separated: separatedness is the statement that the relative diagonal is a closed immersion, and
 a closed immersion has closed point set by Stacks 04CD. -/
 theorem isClosed_range_pointsMap_diagTwo (U : SpacesEtale B S hS X)
-    (hsep : IsSeparated B S hS U.obj.hom.hom) :
-    IsClosed (Set.range (pointsMap B S hS (underlying B S hS X U).obj
+    (hsep : IsSeparated B S hS U.1.hom.hom) :
+    IsClosed (Set.range (pointsMap B S hS (underlying B S hS X U).1
       ((toSpaces B S hS X).map (diagTwo B S hS X U)).hom)) := by
-  have hcl := isClosed_range_pointsMap_of_isClosedImmersion B S hS (fibreSquare B S hS X U).property
-    (pullback.diagonal U.obj.hom.hom) hsep
+  have hcl := isClosed_range_pointsMap_of_isClosedImmersion B S hS (fibreSquare B S hS X U).2
+    (pullback.diagonal U.1.hom.hom) hsep
   have hcomp : ((toSpaces B S hS X).map (diagTwo B S hS X U)).hom =
-      pullback.diagonal U.obj.hom.hom ≫ (fibreSquareIso B S hS X U).hom.hom :=
+      pullback.diagonal U.1.hom.hom ≫ (fibreSquareIso B S hS X U).hom.hom :=
     congrArg (fun k => k.hom) (toSpaces_map_diagTwo B S hS X U)
-  have h1 : pointsMap B S hS (underlying B S hS X U).obj
+  have h1 : pointsMap B S hS (underlying B S hS X U).1
         ((toSpaces B S hS X).map (diagTwo B S hS X U)).hom =
-      pointsMap B S hS (fibreSquare B S hS X U).obj (fibreSquareIso B S hS X U).hom.hom ∘
-        pointsMap B S hS (underlying B S hS X U).obj (pullback.diagonal U.obj.hom.hom) :=
-    (congrArg (fun k => pointsMap B S hS (underlying B S hS X U).obj k) hcomp).trans
-      (pointsMap_comp B S hS (underlying B S hS X U).obj (pullback.diagonal U.obj.hom.hom)
+      pointsMap B S hS (fibreSquare B S hS X U).1 (fibreSquareIso B S hS X U).hom.hom ∘
+        pointsMap B S hS (underlying B S hS X U).1 (pullback.diagonal U.1.hom.hom) :=
+    (congrArg (fun k => pointsMap B S hS (underlying B S hS X U).1 k) hcomp).trans
+      (pointsMap_comp B S hS (underlying B S hS X U).1 (pullback.diagonal U.1.hom.hom)
         (fibreSquareIso B S hS X U).hom.hom)
   rw [h1, Set.range_comp]
   exact isClosed_image_pointsMap_of_iso B S hS
@@ -406,22 +396,22 @@ theorem isClosed_range_pointsMap_diagTwo (U : SpacesEtale B S hS X)
 /-- The locus in `U^n` where the factors of index `i` and `j` agree: the preimage, under the
 pair of projections to `U ×_X U`, of the point set of the diagonal. -/
 def collisionPoints (U : SpacesEtale B S hS X) (n : ℕ) (i j : Fin n) :
-    Set (points B S hS (underlying B S hS X (selfProd B S hS X U n)).obj) :=
-  pointsMap B S hS (underlying B S hS X (selfProd B S hS X U n)).obj
+    Set (points B S hS (underlying B S hS X (selfProd B S hS X U n)).1) :=
+  pointsMap B S hS (underlying B S hS X (selfProd B S hS X U n)).1
       ((toSpaces B S hS X).map (projPair B S hS X U n i j)).hom ⁻¹'
-    Set.range (pointsMap B S hS (underlying B S hS X U).obj
+    Set.range (pointsMap B S hS (underlying B S hS X U).1
       ((toSpaces B S hS X).map (diagTwo B S hS X U)).hom)
 
 /-- A point of `V` is sent by `f : V ⟶ U^n` into the locus where two factors agree exactly when it
 is sent by `f ≫ projPair U n i j` into the point set of the diagonal. -/
 private theorem pointsMap_mem_collisionPoints_iff (U : SpacesEtale B S hS X) (n : ℕ)
     {V : SpacesEtale B S hS X} (f : V ⟶ selfProd B S hS X U n) (i j : Fin n)
-    (y : points B S hS (underlying B S hS X V).obj) :
-    pointsMap B S hS (underlying B S hS X V).obj ((toSpaces B S hS X).map f).hom y ∈
+    (y : points B S hS (underlying B S hS X V).1) :
+    pointsMap B S hS (underlying B S hS X V).1 ((toSpaces B S hS X).map f).hom y ∈
         collisionPoints B S hS X U n i j ↔
-      pointsMap B S hS (underlying B S hS X V).obj
+      pointsMap B S hS (underlying B S hS X V).1
         ((toSpaces B S hS X).map (f ≫ projPair B S hS X U n i j)).hom y ∈
-      Set.range (pointsMap B S hS (underlying B S hS X U).obj
+      Set.range (pointsMap B S hS (underlying B S hS X U).1
         ((toSpaces B S hS X).map (diagTwo B S hS X U)).hom) := by
   rw [pointsMap_toSpaces_map_comp]
   exact Iff.rfl
@@ -434,49 +424,49 @@ theorem isOpen_collisionPoints (U : SpacesEtale B S hS X) (n : ℕ) (i j : Fin n
 /-- The locus where two prescribed factors of `U^n` agree is closed when the structure
 morphism of `U` is separated. -/
 theorem isClosed_collisionPoints (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom) (i j : Fin n) :
+    (hsep : IsSeparated B S hS U.1.hom.hom) (i j : Fin n) :
     IsClosed (collisionPoints B S hS X U n i j) :=
   (isClosed_range_pointsMap_diagTwo B S hS X U hsep).preimage (continuous_pointsMap B S hS _)
 
 /-- The points of `U^n` avoiding all the diagonals: those at which no two factors of distinct
 indices agree. -/
 def diagonalComplementPoints (U : SpacesEtale B S hS X) (n : ℕ) :
-    Set (points B S hS (underlying B S hS X (selfProd B S hS X U n)).obj) :=
-  ⋂ p : {p : Fin n × Fin n // p.1 ≠ p.2}, (collisionPoints B S hS X U n p.val.1 p.val.2)ᶜ
+    Set (points B S hS (underlying B S hS X (selfProd B S hS X U n)).1) :=
+  ⋂ p : {p : Fin n × Fin n // p.1 ≠ p.2}, (collisionPoints B S hS X U n p.1.1 p.1.2)ᶜ
 
 /-- A point of `U^n` avoids all the diagonals exactly when it avoids the locus where the
 factors of index `i` and `j` agree for every pair of distinct indices. -/
 theorem mem_diagonalComplementPoints_iff (U : SpacesEtale B S hS X) (n : ℕ)
-    (x : points B S hS (underlying B S hS X (selfProd B S hS X U n)).obj) :
+    (x : points B S hS (underlying B S hS X (selfProd B S hS X U n)).1) :
     x ∈ diagonalComplementPoints B S hS X U n ↔
       ∀ i j : Fin n, i ≠ j → x ∉ collisionPoints B S hS X U n i j := by
   simp only [diagonalComplementPoints, Set.mem_iInter, Set.mem_compl_iff]
-  exact ⟨fun h i j hij => h ⟨(i, j), hij⟩, fun h p => h p.val.1 p.val.2 p.property⟩
+  exact ⟨fun h i j hij => h ⟨(i, j), hij⟩, fun h p => h p.1.1 p.1.2 p.2⟩
 
 /-- The complement of all the diagonals in `U^n` is open when the structure morphism of `U` is
 separated: it is the intersection of the complements of finitely many closed loci. -/
 theorem isOpen_diagonalComplementPoints (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom) :
+    (hsep : IsSeparated B S hS U.1.hom.hom) :
     IsOpen (diagonalComplementPoints B S hS X U n) :=
   isOpen_iInter_of_finite fun p =>
-    (isClosed_collisionPoints B S hS X U n hsep p.val.1 p.val.2).isOpen_compl
+    (isClosed_collisionPoints B S hS X U n hsep p.1.1 p.1.2).isOpen_compl
 
 /-- The complement of all the diagonals in `U^n` is closed: it is the intersection of the
 complements of open loci. -/
 theorem isClosed_diagonalComplementPoints (U : SpacesEtale B S hS X) (n : ℕ) :
     IsClosed (diagonalComplementPoints B S hS X U n) :=
-  isClosed_iInter fun p => (isOpen_collisionPoints B S hS X U n p.val.1 p.val.2).isClosed_compl
+  isClosed_iInter fun p => (isOpen_collisionPoints B S hS X U n p.1.1 p.1.2).isClosed_compl
 
 /-- The complement of all the diagonals in `U^n`, as an open subspace of the algebraic space
 underlying `U^n`. -/
 def diagonalComplementSubspace (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom) :
-    {W : Subfunctor (underlying B S hS X (selfProd B S hS X U n)).obj //
+    (hsep : IsSeparated B S hS U.1.hom.hom) :
+    {W : Subfunctor (underlying B S hS X (selfProd B S hS X U n)).1 //
       IsOpenSubspace B S hS W} :=
-  ⟨openSubspaceOfPoints B S hS (underlying B S hS X (selfProd B S hS X U n)).obj
+  ⟨openSubspaceOfPoints B S hS (underlying B S hS X (selfProd B S hS X U n)).1
       (diagonalComplementPoints B S hS X U n),
     isOpenSubspace_openSubspaceOfPoints B S hS
-      (underlying B S hS X (selfProd B S hS X U n)).property _
+      (underlying B S hS X (selfProd B S hS X U n)).2 _
       (isOpen_diagonalComplementPoints B S hS X U n hsep)⟩
 
 /-- **Stacks 0726.** The space `W = U ×_X ⋯ ×_X U ∖ (all diagonals)` with `n` factors, as an
@@ -484,31 +474,31 @@ object of the spaces-étale site of `X`: the complement of the diagonals is an o
 `U^n`, and an open subspace of an object of the site is again one. -/
 @[stacks 0726 "the space W_p"]
 def diagonalComplement (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom) : SpacesEtale B S hS X :=
+    (hsep : IsSeparated B S hS U.1.hom.hom) : SpacesEtale B S hS X :=
   openSubspaceObject B S hS X (selfProd B S hS X U n)
     (diagonalComplementSubspace B S hS X U n hsep)
 
 /-- The inclusion of `W` into `U^n`. -/
 def diagonalComplementι (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom) :
+    (hsep : IsSeparated B S hS U.1.hom.hom) :
     diagonalComplement B S hS X U n hsep ⟶ selfProd B S hS X U n :=
   openSubspaceInclusion B S hS X (selfProd B S hS X U n)
     (diagonalComplementSubspace B S hS X U n hsep)
 
 /-- The point set of `W` is the complement of all the diagonals in `U^n`. -/
 theorem range_pointsMap_diagonalComplementι (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom) :
+    (hsep : IsSeparated B S hS U.1.hom.hom) :
     Set.range (pointsMap B S hS
-        (underlying B S hS X (diagonalComplement B S hS X U n hsep)).obj
+        (underlying B S hS X (diagonalComplement B S hS X U n hsep)).1
         ((toSpaces B S hS X).map (diagonalComplementι B S hS X U n hsep)).hom) =
       diagonalComplementPoints B S hS X U n :=
   range_pointsMap_ι_openSubspaceOfPoints B S hS (diagonalComplementPoints B S hS X U n)
 
 /-- Every point of `W` avoids all the diagonals of `U^n`. -/
 theorem mem_diagonalComplementPoints_pointsMap_diagonalComplementι
-    (U : SpacesEtale B S hS X) (n : ℕ) (hsep : IsSeparated B S hS U.obj.hom.hom)
-    (y : points B S hS (underlying B S hS X (diagonalComplement B S hS X U n hsep)).obj) :
-    pointsMap B S hS (underlying B S hS X (diagonalComplement B S hS X U n hsep)).obj
+    (U : SpacesEtale B S hS X) (n : ℕ) (hsep : IsSeparated B S hS U.1.hom.hom)
+    (y : points B S hS (underlying B S hS X (diagonalComplement B S hS X U n hsep)).1) :
+    pointsMap B S hS (underlying B S hS X (diagonalComplement B S hS X U n hsep)).1
         ((toSpaces B S hS X).map (diagonalComplementι B S hS X U n hsep)).hom y ∈
       diagonalComplementPoints B S hS X U n := by
   rw [← range_pointsMap_diagonalComplementι B S hS X U n hsep]
@@ -517,34 +507,34 @@ theorem mem_diagonalComplementPoints_pointsMap_diagonalComplementι
 /-- Two morphisms into `W` agreeing after the inclusion into `U^n` are equal: the inclusion of
 an open subspace is a monomorphism. -/
 theorem diagonalComplement_hom_ext (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom) {V : SpacesEtale B S hS X}
+    (hsep : IsSeparated B S hS U.1.hom.hom) {V : SpacesEtale B S hS X}
     {a b : V ⟶ diagonalComplement B S hS X U n hsep}
     (h : a ≫ diagonalComplementι B S hS X U n hsep =
       b ≫ diagonalComplementι B S hS X U n hsep) : a = b := by
   refine ObjectProperty.hom_ext _ (Over.OverMorphism.ext (ObjectProperty.hom_ext _ ?_))
-  refine (cancel_mono (diagonalComplementSubspace B S hS X U n hsep).val.ι).1 ?_
+  refine (cancel_mono (diagonalComplementSubspace B S hS X U n hsep).1.ι).1 ?_
   exact congrArg (fun k => ((toSpaces B S hS X).map k).hom) h
 
 /-- A morphism into `U^n` all of whose points avoid the diagonals has image inside the
 subfunctor of `U^n` that `W` is. -/
 theorem range_le_diagonalComplementSubspace (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom) {V : SpacesEtale B S hS X}
+    (hsep : IsSeparated B S hS U.1.hom.hom) {V : SpacesEtale B S hS X}
     (f : V ⟶ selfProd B S hS X U n)
-    (hf : ∀ y : points B S hS (underlying B S hS X V).obj,
-      pointsMap B S hS (underlying B S hS X V).obj ((toSpaces B S hS X).map f).hom y ∈
+    (hf : ∀ y : points B S hS (underlying B S hS X V).1,
+      pointsMap B S hS (underlying B S hS X V).1 ((toSpaces B S hS X).map f).hom y ∈
         diagonalComplementPoints B S hS X U n) :
     Subfunctor.range ((toSpaces B S hS X).map f).hom ≤
-      (diagonalComplementSubspace B S hS X U n hsep).val :=
+      (diagonalComplementSubspace B S hS X U n hsep).1 :=
   range_le_openSubspaceOfPoints B S hS ((toSpaces B S hS X).map f).hom
     (diagonalComplementPoints B S hS X U n) hf
 
 /-- A morphism into `U^n` all of whose points avoid the diagonals factors through `W`; this is
 the factorization. -/
 def diagonalComplementLift (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom) {V : SpacesEtale B S hS X}
+    (hsep : IsSeparated B S hS U.1.hom.hom) {V : SpacesEtale B S hS X}
     (f : V ⟶ selfProd B S hS X U n)
-    (hf : ∀ y : points B S hS (underlying B S hS X V).obj,
-      pointsMap B S hS (underlying B S hS X V).obj ((toSpaces B S hS X).map f).hom y ∈
+    (hf : ∀ y : points B S hS (underlying B S hS X V).1,
+      pointsMap B S hS (underlying B S hS X V).1 ((toSpaces B S hS X).map f).hom y ∈
         diagonalComplementPoints B S hS X U n) :
     V ⟶ diagonalComplement B S hS X U n hsep :=
   have hle := range_le_diagonalComplementSubspace B S hS X U n hsep f hf
@@ -552,8 +542,8 @@ def diagonalComplementLift (U : SpacesEtale B S hS X) (n : ℕ)
     (ObjectProperty.homMk (Subfunctor.lift ((toSpaces B S hS X).map f).hom hle))
     (ObjectProperty.hom_ext _ (by
       change Subfunctor.lift ((toSpaces B S hS X).map f).hom hle ≫
-          ((diagonalComplementSubspace B S hS X U n hsep).val.ι ≫
-            (selfProd B S hS X U n).obj.hom.hom) = V.obj.hom.hom
+          ((diagonalComplementSubspace B S hS X U n hsep).1.ι ≫
+            (selfProd B S hS X U n).1.hom.hom) = V.1.hom.hom
       rw [← Category.assoc, Subfunctor.lift_ι]
       exact hom_toSpaces_map_comp_structure B S hS X f)))
 
@@ -561,10 +551,10 @@ def diagonalComplementLift (U : SpacesEtale B S hS X) (n : ℕ)
 original morphism. -/
 @[simp]
 theorem diagonalComplementLift_ι (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom) {V : SpacesEtale B S hS X}
+    (hsep : IsSeparated B S hS U.1.hom.hom) {V : SpacesEtale B S hS X}
     (f : V ⟶ selfProd B S hS X U n)
-    (hf : ∀ y : points B S hS (underlying B S hS X V).obj,
-      pointsMap B S hS (underlying B S hS X V).obj ((toSpaces B S hS X).map f).hom y ∈
+    (hf : ∀ y : points B S hS (underlying B S hS X V).1,
+      pointsMap B S hS (underlying B S hS X V).1 ((toSpaces B S hS X).map f).hom y ∈
         diagonalComplementPoints B S hS X U n) :
     diagonalComplementLift B S hS X U n hsep f hf ≫
       diagonalComplementι B S hS X U n hsep = f :=
@@ -579,9 +569,9 @@ permutation turns the locus where the factors of index `i` and `j` agree into th
 the factors of index `σ⁻¹ i` and `σ⁻¹ j` agree. -/
 theorem diagonalComplementPoints_pointsMap_permProd (U : SpacesEtale B S hS X) (n : ℕ)
     (σ : Equiv.Perm (Fin n))
-    {x : points B S hS (underlying B S hS X (selfProd B S hS X U n)).obj}
+    {x : points B S hS (underlying B S hS X (selfProd B S hS X U n)).1}
     (hx : x ∈ diagonalComplementPoints B S hS X U n) :
-    pointsMap B S hS (underlying B S hS X (selfProd B S hS X U n)).obj
+    pointsMap B S hS (underlying B S hS X (selfProd B S hS X U n)).1
         ((toSpaces B S hS X).map (permProd U n σ)).hom x ∈
       diagonalComplementPoints B S hS X U n := by
   rw [mem_diagonalComplementPoints_iff]
@@ -593,7 +583,7 @@ theorem diagonalComplementPoints_pointsMap_permProd (U : SpacesEtale B S hS X) (
 
 /-- The automorphism of `W` permuting the factors of `U^n` by `σ`. -/
 def diagonalComplementPerm (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom) (σ : Equiv.Perm (Fin n)) :
+    (hsep : IsSeparated B S hS U.1.hom.hom) (σ : Equiv.Perm (Fin n)) :
     diagonalComplement B S hS X U n hsep ⟶ diagonalComplement B S hS X U n hsep :=
   diagonalComplementLift B S hS X U n hsep
     (diagonalComplementι B S hS X U n hsep ≫ permProd U n σ) (by
@@ -606,14 +596,14 @@ def diagonalComplementPerm (U : SpacesEtale B S hS X) (n : ℕ)
 factors of `U^n` by `σ`. -/
 @[simp]
 theorem diagonalComplementPerm_ι (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom) (σ : Equiv.Perm (Fin n)) :
+    (hsep : IsSeparated B S hS U.1.hom.hom) (σ : Equiv.Perm (Fin n)) :
     diagonalComplementPerm B S hS X U n hsep σ ≫ diagonalComplementι B S hS X U n hsep =
       diagonalComplementι B S hS X U n hsep ≫ permProd U n σ :=
   diagonalComplementLift_ι B S hS X U n hsep _ _
 
 /-- Permuting the factors of `W` by `σ` and then by `τ` permutes them by `τ * σ`. -/
 theorem diagonalComplementPerm_comp (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom) (σ τ : Equiv.Perm (Fin n)) :
+    (hsep : IsSeparated B S hS U.1.hom.hom) (σ τ : Equiv.Perm (Fin n)) :
     diagonalComplementPerm B S hS X U n hsep σ ≫
         diagonalComplementPerm B S hS X U n hsep τ =
       diagonalComplementPerm B S hS X U n hsep (τ * σ) := by
@@ -624,7 +614,7 @@ theorem diagonalComplementPerm_comp (U : SpacesEtale B S hS X) (n : ℕ)
 /-- The identity permutation acts on `W` as the identity. -/
 @[simp]
 theorem diagonalComplementPerm_one (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom) :
+    (hsep : IsSeparated B S hS U.1.hom.hom) :
     diagonalComplementPerm B S hS X U n hsep 1 = 𝟙 _ := by
   refine diagonalComplement_hom_ext B S hS X U n hsep ?_
   rw [diagonalComplementPerm_ι, permProd_one, Category.comp_id, Category.id_comp]
@@ -634,24 +624,24 @@ factors of `U^n`.  It is an action over `X` because `W` and the permutations of 
 live in the spaces-étale site of `X`. -/
 @[stacks 0726 "the action of S_{p+1} on W_p over X"]
 def diagonalComplementAut (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom) :
+    (hsep : IsSeparated B S hS U.1.hom.hom) :
     Equiv.Perm (Fin n) →* Aut (diagonalComplement B S hS X U n hsep) where
-  toFun σ := .of
+  toFun σ :=
     { hom := diagonalComplementPerm B S hS X U n hsep σ
       inv := diagonalComplementPerm B S hS X U n hsep σ⁻¹
       hom_inv_id := by
         rw [diagonalComplementPerm_comp, inv_mul_cancel, diagonalComplementPerm_one]
       inv_hom_id := by
         rw [diagonalComplementPerm_comp, mul_inv_cancel, diagonalComplementPerm_one] }
-  map_one' := Aut.ext (Iso.ext (diagonalComplementPerm_one B S hS X U n hsep))
-  map_mul' σ τ := Aut.ext (Iso.ext (diagonalComplementPerm_comp B S hS X U n hsep τ σ).symm)
+  map_one' := Iso.ext (diagonalComplementPerm_one B S hS X U n hsep)
+  map_mul' σ τ := Iso.ext (diagonalComplementPerm_comp B S hS X U n hsep τ σ).symm
 
 /-- The automorphism `diagonalComplementAut U n hsep σ` has `diagonalComplementPerm U n hsep σ`
 as its underlying morphism. -/
 @[simp]
 theorem diagonalComplementAut_hom (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom) (σ : Equiv.Perm (Fin n)) :
-    (diagonalComplementAut B S hS X U n hsep σ).asIso.hom =
+    (hsep : IsSeparated B S hS U.1.hom.hom) (σ : Equiv.Perm (Fin n)) :
+    (diagonalComplementAut B S hS X U n hsep σ).hom =
       diagonalComplementPerm B S hS X U n hsep σ :=
   rfl
 
@@ -665,7 +655,7 @@ theorem nonempty_of_presieve₀ (V : SpacesEtale B S hS X) (E : PreZeroHypercove
 /-- An object of the spaces-étale site of `X` with no points is covered by the empty family,
 hence by the empty sieve. -/
 theorem bot_mem_topology_of_isEmpty_points (V : SpacesEtale B S hS X)
-    (hV : IsEmpty (points B S hS (underlying B S hS X V).obj)) :
+    (hV : IsEmpty (points B S hS (underlying B S hS X V).1)) :
     (⊥ : Sieve V) ∈ topology B S hS X V := by
   let E : PreZeroHypercover.{u + 1} V :=
     ⟨PEmpty.{u + 2}, fun i => i.elim, fun i => i.elim⟩
@@ -679,7 +669,7 @@ theorem bot_mem_topology_of_isEmpty_points (V : SpacesEtale B S hS X)
 /-- Permuting `W` by `σ` and then projecting its inclusion into `U^n` to the factor of index `i`
 is projecting to the factor of index `σ⁻¹ i`. -/
 private theorem diagonalComplementPerm_comp_ι_π (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom) (σ : Equiv.Perm (Fin n)) (i : Fin n) :
+    (hsep : IsSeparated B S hS U.1.hom.hom) (σ : Equiv.Perm (Fin n)) (i : Fin n) :
     diagonalComplementPerm B S hS X U n hsep σ ≫
         diagonalComplementι B S hS X U n hsep ≫ Pi.π (fun _ : Fin n => U) i =
       diagonalComplementι B S hS X U n hsep ≫ Pi.π (fun _ : Fin n => U) (σ⁻¹ i) := by
@@ -692,10 +682,10 @@ Pick `i` with `σ⁻¹ i ≠ i`.  A point of `V` would give a point of `U^n` at 
 index `i` and `σ⁻¹ i` agree, whereas the points of `W` avoid all the diagonals. -/
 @[stacks 0726 "freeness of the action of S_{p+1} on W_p: a fixed morphism has empty source"]
 theorem isEmpty_points_of_comp_diagonalComplementAut (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom) {V : SpacesEtale B S hS X}
+    (hsep : IsSeparated B S hS U.1.hom.hom) {V : SpacesEtale B S hS X}
     (φ : V ⟶ diagonalComplement B S hS X U n hsep) (σ : Equiv.Perm (Fin n)) (hσ : σ ≠ 1)
-    (hφ : φ ≫ (diagonalComplementAut B S hS X U n hsep σ).asIso.hom = φ) :
-    IsEmpty (points B S hS (underlying B S hS X V).obj) := by
+    (hφ : φ ≫ (diagonalComplementAut B S hS X U n hsep σ).hom = φ) :
+    IsEmpty (points B S hS (underlying B S hS X V).1) := by
   refine ⟨fun y => ?_⟩
   obtain ⟨i, hi⟩ : ∃ i : Fin n, σ⁻¹ i ≠ i := by
     by_contra hall
@@ -707,7 +697,7 @@ theorem isEmpty_points_of_comp_diagonalComplementAut (U : SpacesEtale B S hS X) 
       ← diagonalComplementPerm_comp_ι_π B S hS X U n hsep σ i, ← diagonalComplementAut_hom]
     exact ((congrArg (· ≫ diagonalComplementι B S hS X U n hsep ≫ Pi.π (fun _ : Fin n => U) i)
       hφ).symm).trans (Category.assoc _ _ _)
-  have hmemW : pointsMap B S hS (underlying B S hS X V).obj
+  have hmemW : pointsMap B S hS (underlying B S hS X V).1
       ((toSpaces B S hS X).map ψ).hom y ∈ diagonalComplementPoints B S hS X U n := by
     rw [hψ, pointsMap_toSpaces_map_comp]
     exact mem_diagonalComplementPoints_pointsMap_diagonalComplementι B S hS X U n hsep _
@@ -721,9 +711,9 @@ site-theoretic notion of a torsor asks for: a morphism `φ : V ⟶ W` fixed by `
 unless the empty sieve covers `V`. -/
 @[stacks 0726 "freeness of the action of S_{p+1} on W_p"]
 theorem eq_one_of_comp_diagonalComplementAut (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom) {V : SpacesEtale B S hS X}
+    (hsep : IsSeparated B S hS U.1.hom.hom) {V : SpacesEtale B S hS X}
     (φ : V ⟶ diagonalComplement B S hS X U n hsep) (σ : Equiv.Perm (Fin n))
-    (hφ : φ ≫ (diagonalComplementAut B S hS X U n hsep σ).asIso.hom = φ) :
+    (hφ : φ ≫ (diagonalComplementAut B S hS X U n hsep σ).hom = φ) :
     (⊥ : Sieve V) ∈ topology B S hS X V ∨ σ = 1 := by
   by_cases hσ : σ = 1
   · exact Or.inr hσ
@@ -735,7 +725,7 @@ theorem eq_one_of_comp_diagonalComplementAut (U : SpacesEtale B S hS X) (n : ℕ
 /-- The wedge `φ_0 ∧ ⋯ ∧ φ_{n-1}` of the `n` components `V ⟶ U` of a morphism `V ⟶ W`, an
 element of the `n`-th exterior power of the free abelian group on the morphisms `V ⟶ U`. -/
 def signTwistWedge (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom) {V : SpacesEtale B S hS X}
+    (hsep : IsSeparated B S hS U.1.hom.hom) {V : SpacesEtale B S hS X}
     (φ : V ⟶ diagonalComplement B S hS X U n hsep) :
     ⋀[ℤ]^n (FreeAbelianGroup (V ⟶ U)) :=
   exteriorPower.ιMulti ℤ n fun i =>
@@ -745,9 +735,9 @@ def signTwistWedge (U : SpacesEtale B S hS X) (n : ℕ)
 /-- Translating a morphism `V ⟶ W` by `σ` permutes its components: the component of index `i`
 of the translate is the component of index `σ⁻¹ i` of the original. -/
 theorem comp_diagonalComplementAut_comp_π (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom) {V : SpacesEtale B S hS X}
+    (hsep : IsSeparated B S hS U.1.hom.hom) {V : SpacesEtale B S hS X}
     (φ : V ⟶ diagonalComplement B S hS X U n hsep) (σ : Equiv.Perm (Fin n)) (i : Fin n) :
-    (φ ≫ (diagonalComplementAut B S hS X U n hsep σ).asIso.hom) ≫
+    (φ ≫ (diagonalComplementAut B S hS X U n hsep σ).hom) ≫
         diagonalComplementι B S hS X U n hsep ≫ Pi.π (fun _ : Fin n => U) i =
       φ ≫ diagonalComplementι B S hS X U n hsep ≫ Pi.π (fun _ : Fin n => U) (σ⁻¹ i) := by
   rw [Category.assoc, diagonalComplementAut_hom, diagonalComplementPerm_comp_ι_π]
@@ -755,13 +745,13 @@ theorem comp_diagonalComplementAut_comp_π (U : SpacesEtale B S hS X) (n : ℕ)
 /-- Translating a morphism `V ⟶ W` by `σ` multiplies the wedge of its components by the sign
 of `σ`: the wedge is alternating and translation permutes the components. -/
 theorem signTwistWedge_comp_diagonalComplementAut (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom) {V : SpacesEtale B S hS X}
+    (hsep : IsSeparated B S hS U.1.hom.hom) {V : SpacesEtale B S hS X}
     (φ : V ⟶ diagonalComplement B S hS X U n hsep) (σ : Equiv.Perm (Fin n)) :
     signTwistWedge B S hS X U n hsep
-        (φ ≫ (diagonalComplementAut B S hS X U n hsep σ).asIso.hom) =
+        (φ ≫ (diagonalComplementAut B S hS X U n hsep σ).hom) =
       ((Equiv.Perm.sign σ : ℤˣ) : ℤ) • signTwistWedge B S hS X U n hsep φ := by
   have hfam : (fun i => FreeAbelianGroup.of
-        ((φ ≫ (diagonalComplementAut B S hS X U n hsep σ).asIso.hom) ≫
+        ((φ ≫ (diagonalComplementAut B S hS X U n hsep σ).hom) ≫
           diagonalComplementι B S hS X U n hsep ≫ Pi.π (fun _ : Fin n => U) i)) =
       (fun i => FreeAbelianGroup.of (φ ≫ diagonalComplementι B S hS X U n hsep ≫
         Pi.π (fun _ : Fin n => U) i)) ∘ (σ⁻¹ : Equiv.Perm (Fin n)) :=
@@ -778,7 +768,7 @@ theorem signTwistWedge_comp_diagonalComplementAut (U : SpacesEtale B S hS X) (n 
 /-- The free abelian presheaf on `W` divided by the relations imposed by the sign character of
 the action of the symmetric group: the presheaf whose sheafification is `ℤ(sign)`. -/
 abbrev signTwistPresheaf (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom) :
+    (hsep : IsSeparated B S hS U.1.hom.hom) :
     (SpacesEtale B S hS X)ᵒᵖ ⥤ AddCommGrpCat.{u + 1} :=
   characterTwistPresheaf (diagonalComplement B S hS X U n hsep)
     (diagonalComplementAut B S hS X U n hsep) Equiv.Perm.sign
@@ -787,7 +777,7 @@ abbrev signTwistPresheaf (U : SpacesEtale B S hS X) (n : ℕ)
 the free abelian presheaf on `U`, read on one object of the site: the class of a morphism
 `V ⟶ W` goes to the wedge of its components. -/
 def signTwistToExteriorPowerApp (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom) (V : (SpacesEtale B S hS X)ᵒᵖ) :
+    (hsep : IsSeparated B S hS U.1.hom.hom) (V : (SpacesEtale B S hS X)ᵒᵖ) :
     (signTwistPresheaf B S hS X U n hsep).obj V ⟶
       (AddCommGrpCat.presheafExteriorPower
         (freeAbelianRepresentablePresheaf B S hS X U) n).obj V :=
@@ -809,7 +799,7 @@ def signTwistToExteriorPowerApp (U : SpacesEtale B S hS X) (n : ℕ)
 of its components. -/
 @[simp]
 theorem signTwistToExteriorPowerApp_twistedGenerator (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom) (V : (SpacesEtale B S hS X)ᵒᵖ)
+    (hsep : IsSeparated B S hS U.1.hom.hom) (V : (SpacesEtale B S hS X)ᵒᵖ)
     (φ : V.unop ⟶ diagonalComplement B S hS X U n hsep) :
     (signTwistToExteriorPowerApp B S hS X U n hsep V)
         (twistedGenerator (diagonalComplement B S hS X U n hsep)
@@ -821,7 +811,7 @@ theorem signTwistToExteriorPowerApp_twistedGenerator (U : SpacesEtale B S hS X) 
 the free abelian presheaf on `U`: the class of a morphism `V ⟶ W` goes to the wedge of its
 components. -/
 def signTwistToExteriorPower (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom) :
+    (hsep : IsSeparated B S hS U.1.hom.hom) :
     signTwistPresheaf B S hS X U n hsep ⟶
       AddCommGrpCat.presheafExteriorPower (freeAbelianRepresentablePresheaf B S hS X U) n where
   app := signTwistToExteriorPowerApp B S hS X U n hsep
@@ -854,7 +844,7 @@ def signTwistToExteriorPower (U : SpacesEtale B S hS X) (n : ℕ)
 /-- The sheaf `ℤ(sign)` on the spaces-étale site of `X`: the twist of the integers by the sign
 character of the action of the symmetric group on `W`. -/
 abbrev signTwist (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom) :
+    (hsep : IsSeparated B S hS U.1.hom.hom) :
     Sheaf (topology B S hS X) AddCommGrpCat.{u + 1} :=
   characterTwist (diagonalComplement B S hS X U n hsep)
     (diagonalComplementAut B S hS X U n hsep) Equiv.Perm.sign (topology B S hS X)
@@ -864,7 +854,7 @@ abbrev signTwist (U : SpacesEtale B S hS X) (n : ℕ)
 map sending the class of a morphism `V ⟶ W_p` to the wedge of its `p + 1` components. -/
 @[stacks 0726 "the canonical map ℤ(sign) ⟶ K^p"]
 def signTwistToKoszul (U : SpacesEtale B S hS X) (p : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom) :
+    (hsep : IsSeparated B S hS U.1.hom.hom) :
     signTwist B S hS X U (p + 1) hsep ⟶ (koszulComplex B S hS X U).X p :=
   (presheafToSheaf (topology B S hS X) AddCommGrpCat.{u + 1}).map
     (signTwistToExteriorPower B S hS X U (p + 1) hsep)
@@ -876,7 +866,7 @@ sections of `ℱ` over `W_p`: precompose with `ℤ(sign) ⟶ K^p` and use that a
 Stacks 0726 asserts in addition that this map is bijective, which is not proved here. -/
 @[stacks 0726 "the map Hom(K^p, F) ⟶ S_{p+1}-anti-invariant sections of F over W_p"]
 def koszulHomToSignSections (U : SpacesEtale B S hS X) (p : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom)
+    (hsep : IsSeparated B S hS U.1.hom.hom)
     (F : Sheaf (topology B S hS X) AddCommGrpCat.{u + 1}) :
     AddCommGrpCat.of ((koszulComplex B S hS X U).X p ⟶ F) ⟶
       AddCommGrpCat.of (characterSections (diagonalComplement B S hS X U (p + 1) hsep)
@@ -895,13 +885,13 @@ over `W_p` is functorial in `ℱ`: composing a map `K^p ⟶ ℱ` with `ℱ ⟶ �
 corresponding section to its image over `W_p`. -/
 @[stacks 0726 "functoriality in F of the map Hom(K^p, F) ⟶ anti-invariant sections"]
 theorem koszulHomToSignSections_naturality (U : SpacesEtale B S hS X) (p : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom)
+    (hsep : IsSeparated B S hS U.1.hom.hom)
     {F F' : Sheaf (topology B S hS X) AddCommGrpCat.{u + 1}} (k : F ⟶ F')
     (g : (koszulComplex B S hS X U).X p ⟶ F) :
-    (((koszulHomToSignSections B S hS X U p hsep F').hom (g ≫ k)).val :
+    (((koszulHomToSignSections B S hS X U p hsep F').hom (g ≫ k)).1 :
         F'.obj.obj (op (diagonalComplement B S hS X U (p + 1) hsep))) =
       k.hom.app (op (diagonalComplement B S hS X U (p + 1) hsep))
-        (((koszulHomToSignSections B S hS X U p hsep F).hom g).val) := by
+        (((koszulHomToSignSections B S hS X U p hsep F).hom g).1) := by
   have h := characterTwistHomEquiv_comp (diagonalComplement B S hS X U (p + 1) hsep)
     (diagonalComplementAut B S hS X U (p + 1) hsep) Equiv.Perm.sign (topology B S hS X)
     (signTwistToKoszul B S hS X U p hsep ≫ g) k

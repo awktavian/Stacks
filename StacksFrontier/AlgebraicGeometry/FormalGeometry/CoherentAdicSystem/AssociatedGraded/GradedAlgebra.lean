@@ -81,11 +81,11 @@ private abbrev conormalPushforward {X : Scheme.{u}} (I : X.IdealSheafData) :=
 /-- The affine-local presentation of a homogeneous piece of the associated graded algebra. -/
 private def conormalLocalMap {X : Scheme.{u}} (I : X.IdealSheafData)
     (U : X.affineOpens) (n : ℕ) :
-    AssociatedGraded.power (M := Γ(X, U.val)) (I.ideal U) n →ₗ[Γ(X, U.val)]
-      ((conormalPushforward I).piece (n : ℤ)).val.obj (op U.val) := by
+    AssociatedGraded.power (M := Γ(X, U.1)) (I.ideal U) n →ₗ[Γ(X, U.1)]
+      ((conormalPushforward I).piece (n : ℤ)).val.obj (op U.1) := by
   let C := Stacks.Conormal.conormalAlgebra I.subschemeι
   have hI : Stacks.Conormal.chartIdeal I.subschemeι U = I.ideal U := I.ker_subschemeι_app U
-  let e : AssociatedGraded.power (M := Γ(X, U.val)) (I.ideal U) n ≃ₗ[Γ(X, U.val)]
+  let e : AssociatedGraded.power (M := Γ(X, U.1)) (I.ideal U) n ≃ₗ[Γ(X, U.1)]
       ↥(Stacks.Conormal.chartIdeal I.subschemeι U ^ n) :=
     LinearEquiv.ofEq _ _ (by simp [hI])
   refine { toFun := fun a => C.localMap U inferInstance n (e a)
@@ -97,9 +97,9 @@ private def conormalLocalMap {X : Scheme.{u}} (I : X.IdealSheafData)
 /-- Membership in a power of the chart ideal is membership in the corresponding power of the
 ideal of `I`. -/
 private lemma mem_chartIdeal_pow_iff {X : Scheme.{u}} (I : X.IdealSheafData)
-    (U : X.affineOpens) (n : ℕ) (a : Γ(X, U.val)) :
+    (U : X.affineOpens) (n : ℕ) (a : Γ(X, U.1)) :
     a ∈ Stacks.Conormal.chartIdeal I.subschemeι U ^ n ↔
-      a ∈ AssociatedGraded.power (M := Γ(X, U.val)) (I.ideal U) n := by
+      a ∈ AssociatedGraded.power (M := Γ(X, U.1)) (I.ideal U) n := by
   simp [Stacks.Conormal.chartIdeal, I.ker_subschemeι_app]
 
 private lemma conormalLocalMap_surjective {X : Scheme.{u}} (I : X.IdealSheafData)
@@ -112,52 +112,52 @@ private lemma conormalLocalMap_surjective {X : Scheme.{u}} (I : X.IdealSheafData
 private lemma conormalLocalMap_ker {X : Scheme.{u}} (I : X.IdealSheafData)
     (U : X.affineOpens) (n : ℕ) :
     (conormalLocalMap I U n).ker =
-      (AssociatedGraded.power (M := Γ(X, U.val)) (I.ideal U) (n + 1)).comap
-        (AssociatedGraded.power (M := Γ(X, U.val)) (I.ideal U) n).subtype := by
+      (AssociatedGraded.power (M := Γ(X, U.1)) (I.ideal U) (n + 1)).comap
+        (AssociatedGraded.power (M := Γ(X, U.1)) (I.ideal U) n).subtype := by
   ext a
-  change conormalLocalMap I U n a = 0 ↔ _
+  show conormalLocalMap I U n a = 0 ↔ _
   let b : ↥(Stacks.Conormal.chartIdeal I.subschemeι U ^ n) :=
     ⟨a, (mem_chartIdeal_pow_iff I U n a).2 a.property⟩
   have h := (Stacks.Conormal.conormalAlgebra I.subschemeι).localMap_eq_zero_iff
     U inferInstance n b
-  change (Stacks.Conormal.conormalAlgebra I.subschemeι).localMap U _ n b = 0 ↔
-    (a : Γ(X, U.val)) ∈ AssociatedGraded.power (M := Γ(X, U.val)) (I.ideal U) (n + 1)
+  show (Stacks.Conormal.conormalAlgebra I.subschemeι).localMap U _ n b = 0 ↔
+    (a : Γ(X, U.1)) ∈ AssociatedGraded.power (M := Γ(X, U.1)) (I.ideal U) (n + 1)
   simpa [Stacks.Conormal.chartIdeal, I.ker_subschemeι_app, b] using h
 
 /-- On an affine open, the degree-`n` piece of the associated graded algebra is `I ⁿ / I ⁿ⁺¹`. -/
 private def conormalPieceEquiv {X : Scheme.{u}} (I : X.IdealSheafData)
     (U : X.affineOpens) (n : ℕ) :
-    ((conormalPushforward I).piece (n : ℤ)).val.obj (op U.val) ≃ₗ[Γ(X, U.val)]
-      AssociatedGraded.piece (M := Γ(X, U.val)) (I.ideal U) n :=
+    ((conormalPushforward I).piece (n : ℤ)).val.obj (op U.1) ≃ₗ[Γ(X, U.1)]
+      AssociatedGraded.piece (M := Γ(X, U.1)) (I.ideal U) n :=
   ((Submodule.quotEquivOfEq _ _ (conormalLocalMap_ker I U n).symm) ≪≫ₗ
     (conormalLocalMap I U n).quotKerEquivOfSurjective
       (conormalLocalMap_surjective I U n)).symm
 
 private lemma conormalPieceEquiv_symm_mk {X : Scheme.{u}} (I : X.IdealSheafData)
     (U : X.affineOpens) (n : ℕ)
-    (a : AssociatedGraded.power (M := Γ(X, U.val)) (I.ideal U) n) :
+    (a : AssociatedGraded.power (M := Γ(X, U.1)) (I.ideal U) n) :
     (conormalPieceEquiv I U n).symm (AssociatedGraded.mk (I.ideal U) n a) =
       conormalLocalMap I U n a := rfl
 
 private lemma conormalPieceEquiv_localMap {X : Scheme.{u}} (I : X.IdealSheafData)
     (U : X.affineOpens) (n : ℕ)
-    (a : AssociatedGraded.power (M := Γ(X, U.val)) (I.ideal U) n) :
+    (a : AssociatedGraded.power (M := Γ(X, U.1)) (I.ideal U) n) :
     conormalPieceEquiv I U n (conormalLocalMap I U n a) =
       AssociatedGraded.mk (I.ideal U) n a := by
   rw [← conormalPieceEquiv_symm_mk]
   exact (conormalPieceEquiv I U n).apply_symm_apply _
 
 private lemma idealPower_restrict_mem {X : Scheme.{u}} (I : X.IdealSheafData)
-    (n : ℕ) (U V : X.affineOpens) (h : V.val ≤ U.val)
-    (a : AssociatedGraded.power (M := Γ(X, U.val)) (I.ideal U) n) :
-    X.presheaf.map (homOfLE h).op (a : Γ(X, U.val)) ∈
-      AssociatedGraded.power (M := Γ(X, V.val)) (I.ideal V) n := by
+    (n : ℕ) (U V : X.affineOpens) (h : V.1 ≤ U.1)
+    (a : AssociatedGraded.power (M := Γ(X, U.1)) (I.ideal U) n) :
+    X.presheaf.map (homOfLE h).op (a : Γ(X, U.1)) ∈
+      AssociatedGraded.power (M := Γ(X, V.1)) (I.ideal V) n := by
   rw [AssociatedGraded.ring_power_eq, ← I.map_ideal h, ← Ideal.map_pow]
   exact Ideal.mem_map_of_mem _ (by simpa using a.property)
 
 private lemma conormalLocalMap_restrict {X : Scheme.{u}} (I : X.IdealSheafData)
-    (n : ℕ) (U V : X.affineOpens) (h : V.val ≤ U.val)
-    (a : AssociatedGraded.power (M := Γ(X, U.val)) (I.ideal U) n) :
+    (n : ℕ) (U V : X.affineOpens) (h : V.1 ≤ U.1)
+    (a : AssociatedGraded.power (M := Γ(X, U.1)) (I.ideal U) n) :
     ((conormalPushforward I).piece (n : ℤ)).val.map (homOfLE h).op
       (conormalLocalMap I U n a) =
     conormalLocalMap I V n
@@ -167,31 +167,31 @@ private lemma conormalLocalMap_restrict {X : Scheme.{u}} (I : X.IdealSheafData)
 
 /-- Restriction between affine opens, read through the local presentations. -/
 private def conormalRestriction {X : Scheme.{u}} (I : X.IdealSheafData)
-    (n : ℕ) (U V : X.affineOpens) (h : V.val ≤ U.val) :
-    AssociatedGraded.piece (M := Γ(X, U.val)) (I.ideal U) n →+
-      AssociatedGraded.piece (M := Γ(X, V.val)) (I.ideal V) n :=
+    (n : ℕ) (U V : X.affineOpens) (h : V.1 ≤ U.1) :
+    AssociatedGraded.piece (M := Γ(X, U.1)) (I.ideal U) n →+
+      AssociatedGraded.piece (M := Γ(X, V.1)) (I.ideal V) n :=
   (conormalPieceEquiv I V n).toAddMonoidHom.comp
     (((conormalPushforward I).piece (n : ℤ)).val.map (homOfLE h).op).hom.toAddMonoidHom |>.comp
       (conormalPieceEquiv I U n).symm.toAddMonoidHom
 
 private lemma conormalRestriction_mk {X : Scheme.{u}} (I : X.IdealSheafData)
-    (n : ℕ) (U V : X.affineOpens) (h : V.val ≤ U.val)
-    (a : AssociatedGraded.power (M := Γ(X, U.val)) (I.ideal U) n) :
+    (n : ℕ) (U V : X.affineOpens) (h : V.1 ≤ U.1)
+    (a : AssociatedGraded.power (M := Γ(X, U.1)) (I.ideal U) n) :
     conormalRestriction I n U V h (AssociatedGraded.mk (I.ideal U) n a) =
       AssociatedGraded.mk (I.ideal V) n
         ⟨X.presheaf.map (homOfLE h).op a, idealPower_restrict_mem I n U V h a⟩ := by
-  change conormalPieceEquiv I V n
+  show conormalPieceEquiv I V n
     (((conormalPushforward I).piece (n : ℤ)).val.map (homOfLE h).op
       ((conormalPieceEquiv I U n).symm (AssociatedGraded.mk (I.ideal U) n a))) = _
   rw [conormalPieceEquiv_symm_mk, conormalLocalMap_restrict, conormalPieceEquiv_localMap]
 
 private lemma conormalPieceEquiv_naturality {X : Scheme.{u}} (I : X.IdealSheafData)
-    (n : ℕ) (U V : X.affineOpens) (h : V.val ≤ U.val)
-    (a : ((conormalPushforward I).piece (n : ℤ)).val.obj (op U.val)) :
+    (n : ℕ) (U V : X.affineOpens) (h : V.1 ≤ U.1)
+    (a : ((conormalPushforward I).piece (n : ℤ)).val.obj (op U.1)) :
     conormalPieceEquiv I V n
       (((conormalPushforward I).piece (n : ℤ)).val.map (homOfLE h).op a) =
       conormalRestriction I n U V h (conormalPieceEquiv I U n a) := by
-  change conormalPieceEquiv I V n
+  show conormalPieceEquiv I V n
     (((conormalPushforward I).piece (n : ℤ)).val.map (homOfLE h).op a) =
       conormalPieceEquiv I V n
         (((conormalPushforward I).piece (n : ℤ)).val.map (homOfLE h).op
@@ -200,22 +200,22 @@ private lemma conormalPieceEquiv_naturality {X : Scheme.{u}} (I : X.IdealSheafDa
 
 private lemma conormalLocalMap_mul {X : Scheme.{u}} (I : X.IdealSheafData)
     (U : X.affineOpens) (n m : ℕ)
-    (a : AssociatedGraded.power (M := Γ(X, U.val)) (I.ideal U) n)
-    (b : AssociatedGraded.power (M := Γ(X, U.val)) (I.ideal U) m) :
-    ((conormalPushforward I).mul (n : ℤ) (m : ℤ)).app (op U.val)
+    (a : AssociatedGraded.power (M := Γ(X, U.1)) (I.ideal U) n)
+    (b : AssociatedGraded.power (M := Γ(X, U.1)) (I.ideal U) m) :
+    ((conormalPushforward I).mul (n : ℤ) (m : ℤ)).app (op U.1)
       (conormalLocalMap I U n a) (conormalLocalMap I U m b) =
     conormalLocalMap I U (n + m)
-      ⟨(a : Γ(X, U.val)) • (b : Γ(X, U.val)),
+      ⟨(a : Γ(X, U.1)) • (b : Γ(X, U.1)),
         AssociatedGraded.smul_mem_power (I.ideal U) a.property b.property⟩ :=
   ((Stacks.Conormal.conormalAlgebra I.subschemeι).localMap_mul U
     inferInstance n m _ _ _ rfl).symm
 
 private lemma conormalPieceEquiv_mul {X : Scheme.{u}} (I : X.IdealSheafData)
     (U : X.affineOpens) (n m : ℕ)
-    (a : ((conormalPushforward I).piece (n : ℤ)).val.obj (op U.val))
-    (b : ((conormalPushforward I).piece (m : ℤ)).val.obj (op U.val)) :
+    (a : ((conormalPushforward I).piece (n : ℤ)).val.obj (op U.1))
+    (b : ((conormalPushforward I).piece (m : ℤ)).val.obj (op U.1)) :
     HEq (conormalPieceEquiv I U (n + m)
-      (((conormalPushforward I).mul (n : ℤ) (m : ℤ)).app (op U.val) a b))
+      (((conormalPushforward I).mul (n : ℤ) (m : ℤ)).app (op U.1) a b))
       (AssociatedGraded.homogeneousSMul (I.ideal U)
         (conormalPieceEquiv I U n a) (conormalPieceEquiv I U m b)) := by
   obtain ⟨a, rfl⟩ := conormalLocalMap_surjective I U n a
@@ -236,20 +236,20 @@ private lemma conormalPushforward_quasicoherent {X : Scheme.{u}} (I : X.IdealShe
 
 private lemma conormalLocalMap_one {X : Scheme.{u}} (I : X.IdealSheafData)
     (U : X.affineOpens) :
-    conormalLocalMap I U 0 ⟨1, by simp⟩ = (conormalPushforward I).one.eval (op U.val) :=
+    conormalLocalMap I U 0 ⟨1, by simp⟩ = (conormalPushforward I).one.eval (op U.1) :=
   (Stacks.Conormal.conormalAlgebra I.subschemeι).localMap_one U inferInstance _ rfl
 
 /-- The affine identification of a conormal piece with the associated graded piece of the
 ideal, as an additive equivalence. -/
 private def conormalPieceAddEquiv {X : Scheme.{u}} (I : X.IdealSheafData)
     (U : X.affineOpens) (n : ℕ) :
-    ((conormalPushforward I).piece (n : ℤ)).val.obj (op U.val) ≃+
-      AssociatedGraded.piece (M := Γ(X, U.val)) (I.ideal U) n :=
+    ((conormalPushforward I).piece (n : ℤ)).val.obj (op U.1) ≃+
+      AssociatedGraded.piece (M := Γ(X, U.1)) (I.ideal U) n :=
   (conormalPieceEquiv I U n).toAddEquiv
 
 private lemma conormalPieceAddEquiv_localMap {X : Scheme.{u}} (I : X.IdealSheafData)
     (U : X.affineOpens) (n : ℕ)
-    (a : AssociatedGraded.power (M := Γ(X, U.val)) (I.ideal U) n) :
+    (a : AssociatedGraded.power (M := Γ(X, U.1)) (I.ideal U) n) :
     conormalPieceAddEquiv I U n (conormalLocalMap I U n a) =
       AssociatedGraded.mk (I.ideal U) n a :=
   conormalPieceEquiv_localMap I U n a

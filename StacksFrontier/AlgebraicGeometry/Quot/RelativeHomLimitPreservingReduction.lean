@@ -83,7 +83,7 @@ theorem nonempty_isColimit_mapCocone_of_overStage (h : IsColimit (P'.mapCocone c
     fun k z ↦ NatTrans.naturality_apply e.hom k.op z
   have comp : ∀ {X Y Z : C} (k : X ⟶ Y) (l : Y ⟶ Z) (z : P.obj (op Z)),
       P.map k.op (P.map l.op z) = P.map (k ≫ l).op z := fun k l z ↦ by
-    rw [op_comp, Functor.map_comp_apply]
+    rw [op_comp, FunctorToTypes.map_comp_apply]
   have hinv : ∀ {X : C'} (z : P.obj (op (Φ.obj X))), e.hom.app (op X) (e.inv.app (op X) z) = z :=
     fun z ↦ Iso.inv_hom_id_apply (e.app _) z
   have hφ' : ∀ A : Over i₀, c.π.app A.left ≫ ψ.inv.app A = φ.inv ≫ Φ.map (c'.π.app A) := by
@@ -189,7 +189,7 @@ theorem limitPreserving_homFunctor_of_stages
         { app := fun A => Over.homMk (c.π.app A.left) (c.w A.hom)
           naturality := fun A A' k => by
             apply Over.OverMorphism.ext
-            change 𝟙 c.pt ≫ c.π.app A'.left = c.π.app A.left ≫ E.map k.left
+            show 𝟙 c.pt ≫ c.π.app A'.left = c.π.app A.left ≫ E.map k.left
             rw [Category.id_comp, c.w k.left] } }
   let E' := Over.post E ⋙ s.overStageSection T₀
   let c' := (s.overStageSection T₀).mapCone K
@@ -200,13 +200,13 @@ theorem limitPreserving_homFunctor_of_stages
     (s.homFunctorBaseChange T₀.hom) E c i₀ E' c'
     (Functor.associator _ _ _ ≪≫ Functor.isoWhiskerLeft (Over.post E) (s.overStageSectionIso T₀))
     (CostructuredArrow.isoMk (Iso.refl _) ?_) ?_ hcol
-  · change (schemeSpaceFunctor B S hS).map (𝟙 _) ≫ c.pt.hom =
+  · show (schemeSpaceFunctor B S hS).map (𝟙 _) ≫ c.pt.hom =
       (schemeSpaceFunctor B S hS).map (c.π.app i₀).left ≫ T₀.hom
     rw [CategoryTheory.Functor.map_id, Category.id_comp]
     exact (CostructuredArrow.w (c.π.app i₀)).symm
   · intro A
     refine CostructuredArrow.hom_ext _ _ ?_
-    change (c.π.app A.left).left ≫ 𝟙 _ = 𝟙 _ ≫ (c.π.app A.left).left
+    show (c.π.app A.left).left ≫ 𝟙 _ = 𝟙 _ ≫ (c.π.app A.left).left
     rw [Category.comp_id, Category.id_comp]
 
 end Stages
@@ -217,14 +217,14 @@ section AffineBase
 
 /-- A quasi-compact algebraic space has an affine étale surjective chart from the site. -/
 private theorem exists_affine_etale_surjective_chart (X : AlgebraicSpaces B S hS)
-    (h : IsQuasiCompactSpace B S hS X.obj) :
+    (h : IsQuasiCompactSpace B S hS X.1) :
     ∃ (U : BigFppfOver B S hS) (a : (schemeSpaceFunctor B S hS).obj U ⟶ X),
       IsAffine ((BigFppfOver.toScheme B S hS).obj U) ∧ IsEtale B S hS a.hom ∧
         IsSurjective B S hS a.hom := by
   obtain ⟨U, p, hU, hpsurj, hpet⟩ :=
-    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.obj X.property).1 h
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.1 X.2).1 h
   exact ⟨U, ObjectProperty.homMk p, hU, hpet,
-    (surjective_iff_surjective_pointsMap B S hS X.obj X.property U p).1 hpsurj⟩
+    (surjective_iff_surjective_pointsMap B S hS X.1 X.2 U p).1 hpsurj⟩
 
 /-- **The chart step of Stacks 08K4 over an affine base.**  Let `f : X ⟶ T₀` be a quasi-compact
 and quasi-separated morphism to the algebraic space of an affine scheme `T₀` of the site, and let
@@ -234,13 +234,13 @@ source module is of finite presentation is. -/
 theorem limitPreserving_homFunctor_of_affineBase {T₀ : BigFppfOver B S hS}
     (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀))
     (X : AlgebraicSpaces B S hS) (f : X ⟶ (schemeSpaceFunctor B S hS).obj T₀)
-    (F G : Modules.{u, u} B S hS X.obj X.property) (hFq : F.IsQuasicoherentOnSite)
+    (F G : Modules.{u, u} B S hS X.1 X.2) (hFq : F.IsQuasicoherentOnSite)
     (hGq : G.IsQuasicoherentOnSite) (hF : F.IsFinitePresentationOnSite)
     (hqc : IsQuasiCompact B S hS f.hom) (hqs : IsQuasiSeparated B S hS f.hom)
     (haff : ∀ (U : BigFppfOver B S hS), IsAffine ((BigFppfOver.toScheme B S hS).obj U) →
       ∀ (fU : (schemeSpaceFunctor B S hS).obj U ⟶ (schemeSpaceFunctor B S hS).obj T₀)
-        (F' G' : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj U).obj
-          ((schemeSpaceFunctor B S hS).obj U).property)
+        (F' G' : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj U).1
+          ((schemeSpaceFunctor B S hS).obj U).2)
         (hF'q : F'.IsQuasicoherentOnSite) (hG'q : G'.IsQuasicoherentOnSite),
         F'.IsFinitePresentationOnSite →
           LimitPreserving.{u, u + 1, u, u}
@@ -252,14 +252,14 @@ theorem limitPreserving_homFunctor_of_affineBase {T₀ : BigFppfOver B S hS}
       ((HomSituation.mk X _ f F G hFq hGq).homFunctor (modulePushforwardCoherence B S hS)) := by
   set s : HomSituation B S hS := HomSituation.mk X _ f F G hFq hGq with hs
   have hT₀sp : IsAffineSpace B S hS (yoneda.obj T₀) := ⟨T₀, hT₀, ⟨Iso.refl _⟩⟩
-  have hXqc : IsQuasiCompactSpace B S hS X.obj :=
+  have hXqc : IsQuasiCompactSpace B S hS X.1 :=
     isQuasiCompactSpace_of_isQuasiCompact_of_isAffineSpace B S hS f.hom hT₀sp hqc
   obtain ⟨U, a, hU, hpet, ha'⟩ := exists_affine_etale_surjective_chart X hXqc
   have hUqc : IsQuasiCompactSpace B S hS (yoneda.obj U) :=
     isQuasiCompactSpace_yoneda_of_isAffine B S hS U hU
   have hpf : IsQuasiCompact B S hS (a.hom ≫ f.hom) :=
     isQuasiCompact_yoneda_of_isAffine B S hS (a.hom ≫ f.hom) hU hT₀
-  have hRqc :=
+  have hRqc : IsQuasiCompactSpace B S hS (pullback a.hom a.hom) :=
     isQuasiCompactSpace_selfPullback B S hS a.hom f.hom (isAlgebraicSpace_yoneda B S hS U)
       (isAlgebraicSpace_yoneda B S hS T₀) hUqc hqs hpf
   let R := overlapSpace (fun _ : PUnit.{1} ↦ a) PUnit.unit PUnit.unit
@@ -284,8 +284,8 @@ theorem limitPreserving_homFunctor_of_affineCase (s : HomSituation B S hS)
     (haff : ∀ (U T₀ : BigFppfOver B S hS), IsAffine ((BigFppfOver.toScheme B S hS).obj U) →
       IsAffine ((BigFppfOver.toScheme B S hS).obj T₀) →
       ∀ (fU : (schemeSpaceFunctor B S hS).obj U ⟶ (schemeSpaceFunctor B S hS).obj T₀)
-        (F' G' : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj U).obj
-          ((schemeSpaceFunctor B S hS).obj U).property)
+        (F' G' : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj U).1
+          ((schemeSpaceFunctor B S hS).obj U).2)
         (hF'q : F'.IsQuasicoherentOnSite) (hG'q : G'.IsQuasicoherentOnSite),
         F'.IsFinitePresentationOnSite →
           LimitPreserving.{u, u + 1, u, u}

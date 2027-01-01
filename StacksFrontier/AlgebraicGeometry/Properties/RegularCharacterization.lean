@@ -74,9 +74,9 @@ private lemma regular_stalk_of_regular_affine {X : Scheme.{u}} (U : X.affineOpen
     (hU : IsRegularRing Γ(X, U)) {x : X} (hxU : x ∈ U.val) :
     IsRegularLocalRing (X.presheaf.stalk x) := by
   let := X.presheaf.algebra_section_stalk ⟨x, hxU⟩
-  have := U.property.isLocalization_stalk ⟨x, hxU⟩
+  have := U.2.isLocalization_stalk ⟨x, hxU⟩
   exact IsRegularRing.isRegularLocalRing_of_isLocalization
-    (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal (X.presheaf.stalk x)
+    (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal (X.presheaf.stalk x)
 
 /-- Every stalk of a regular scheme is a regular local ring. -/
 private lemma regular_stalk_of_isRegular (X : Scheme.{u})
@@ -95,13 +95,13 @@ private lemma regular_affine_of_regular_stalk (X : Scheme.{u})
   rw [isRegularRing_iff]
   intro p hp
   let z : PrimeSpectrum Γ(X, U) := ⟨p, hp⟩
-  let x : X := U.property.fromSpec z
+  let x : X := U.2.fromSpec z
   have hx : x ∈ U.val := by
-    change z ∈ U.property.fromSpec ⁻¹ᵁ (U : X.Opens)
-    rw [U.property.fromSpec_preimage_self]
+    show z ∈ U.2.fromSpec ⁻¹ᵁ (U : X.Opens)
+    rw [U.2.fromSpec_preimage_self]
     trivial
   let := X.presheaf.algebra_section_stalk ⟨x, hx⟩
-  have : IsLocalization.AtPrime (X.presheaf.stalk x) p := U.property.isLocalization_stalk' z hx
+  have : IsLocalization.AtPrime (X.presheaf.stalk x) p := U.2.isLocalization_stalk' z hx
   have := hX x
   exact IsRegularLocalRing.of_ringEquiv
     ((IsLocalization.algEquiv p.primeCompl (Localization.AtPrime p)
@@ -116,8 +116,8 @@ public lemma regular_atPrime_of_le {R : Type u} [CommRing R] [IsNoetherianRing R
   have : IsRegularRing (Localization.AtPrime q) :=
     ((IsLocalRing.isRegularRing_tfae (R := Localization.AtPrime q)).out 1 3).mp hq
   let e := IsLocalization.AtPrime.orderIsoOfPrime (Localization.AtPrime q) q
-  let Q : Ideal (Localization.AtPrime q) := (e.symm ⟨p, inferInstance, hpq⟩).val
-  have : Q.IsPrime := (e.symm ⟨p, inferInstance, hpq⟩).property
+  let Q : Ideal (Localization.AtPrime q) := (e.symm ⟨p, inferInstance, hpq⟩).1
+  have : Q.IsPrime := (e.symm ⟨p, inferInstance, hpq⟩).2
   have : IsRegularLocalRing (Localization.AtPrime Q) :=
     IsRegularRing.isRegularLocalRing_of_isLocalization Q (Localization.AtPrime Q)
   have hQ : Q.comap (algebraMap R (Localization.AtPrime q)) = p :=
@@ -135,7 +135,7 @@ public lemma regular_atPrime_of_le {R : Type u} [CommRing R] [IsNoetherianRing R
   exact IsRegularLocalRing.of_ringEquiv
     (Localization.localRingEquiv
       (Q.comap (algebraMap R (Localization.AtPrime q))) p (RingEquiv.refl R) (by
-        change Q.comap (algebraMap R (Localization.AtPrime q)) = p.comap (RingHom.id R)
+        show Q.comap (algebraMap R (Localization.AtPrime q)) = p.comap (RingHom.id R)
         simpa using hQ))
 
 /-- A scheme is regular if and only if it is locally Noetherian with regular local rings at
@@ -159,17 +159,17 @@ theorem isRegular_tfae (X : Scheme.{u}) :
       obtain ⟨y, hyclosed, hxy⟩ := exists_specializes_closedPoint X x
       obtain ⟨V, hyV⟩ : ∃ V : X.affineOpens, y ∈ V.val := by
         rw [← Opens.mem_iSup, iSup_affineOpens_eq_top]; trivial
-      have hxV : x ∈ V.val := hxy.mem_open V.val.is_open' hyV
-      let px := V.property.primeIdealOf ⟨x, hxV⟩
-      let py := V.property.primeIdealOf ⟨y, hyV⟩
+      have hxV : x ∈ V.val := hxy.mem_open V.1.2 hyV
+      let px := V.2.primeIdealOf ⟨x, hxV⟩
+      let py := V.2.primeIdealOf ⟨y, hyV⟩
       have hpxy : px ≤ py := by
         rw [PrimeSpectrum.le_iff_specializes]
-        change V.property.isoSpec.hom ⟨x, hxV⟩ ⤳ V.property.isoSpec.hom ⟨y, hyV⟩
-        exact V.property.isoSpec.hom.base.hom.map_specializes
+        show V.2.isoSpec.hom ⟨x, hxV⟩ ⤳ V.2.isoSpec.hom ⟨y, hyV⟩
+        exact V.2.isoSpec.hom.base.hom.map_specializes
           (Topology.IsInducing.subtypeVal.specializes_iff.mp hxy)
       have : IsNoetherianRing Γ(X, V) := IsLocallyNoetherian.component_noetherian V
       let := X.presheaf.algebra_section_stalk ⟨y, hyV⟩
-      have := V.property.isLocalization_stalk ⟨y, hyV⟩
+      have := V.2.isLocalization_stalk ⟨y, hyV⟩
       have := hclosed y hyclosed
       have hpy : IsRegularLocalRing (Localization.AtPrime py.asIdeal) :=
         IsRegularLocalRing.of_ringEquiv
@@ -178,7 +178,7 @@ theorem isRegular_tfae (X : Scheme.{u}) :
       have hpx : IsRegularLocalRing (Localization.AtPrime px.asIdeal) :=
         regular_atPrime_of_le px.asIdeal py.asIdeal hpxy hpy
       let := X.presheaf.algebra_section_stalk ⟨x, hxV⟩
-      have := V.property.isLocalization_stalk ⟨x, hxV⟩
+      have := V.2.isLocalization_stalk ⟨x, hxV⟩
       exact @IsRegularLocalRing.of_ringEquiv (Localization.AtPrime px.asIdeal) _ hpx _ _
         (IsLocalization.algEquiv px.asIdeal.primeCompl
           (Localization.AtPrime px.asIdeal) (X.presheaf.stalk x)).toRingEquiv
@@ -194,7 +194,7 @@ section Cover
 that point, so regularity of the one is regularity of the other. -/
 private lemma isRegularLocalRing_restrict_stalk_iff {X : Scheme.{u}} (U : X.Opens) (x : U) :
     IsRegularLocalRing (U.toScheme.presheaf.stalk x) ↔
-      IsRegularLocalRing (X.presheaf.stalk x.val) :=
+      IsRegularLocalRing (X.presheaf.stalk x.1) :=
   ⟨fun _ ↦ .of_ringEquiv (U.stalkIso x).commRingCatIsoToRingEquiv,
     fun _ ↦ .of_ringEquiv (U.stalkIso x).commRingCatIsoToRingEquiv.symm⟩
 
@@ -246,7 +246,7 @@ private lemma exists_open_cover_isRegular_iff (X : Scheme.{u}) :
   · rintro ⟨_, hstalk⟩
     refine ⟨X.affineOpens, fun U ↦ (U : X.Opens), iSup_affineOpens_eq_top X, fun U ↦ ?_⟩
     exact ((isRegular_tfae (U : X.Opens).toScheme).out 2 1 rfl rfl).mp
-      ⟨inferInstance, fun x ↦ (isRegularLocalRing_restrict_stalk_iff _ x).mpr (hstalk x.val)⟩
+      ⟨inferInstance, fun x ↦ (isRegularLocalRing_restrict_stalk_iff _ x).mpr (hstalk x.1)⟩
 
 /-- **Stacks Project, Tag 02IU.** A scheme is regular if and only if the ring of sections is
 regular on every affine open, if and only if it is regular on the members of one affine open
@@ -278,7 +278,7 @@ theorem IsRegular.restrict {X : Scheme.{u}} (hX : IsRegular X) (U : X.Opens) :
   have hLocX := ((isRegular_tfae X).out 1 2 rfl rfl).mp hX
   have := hLocX.1
   exact ((isRegular_tfae U.toScheme).out 2 1 rfl rfl).mp
-    ⟨inferInstance, fun x ↦ (isRegularLocalRing_restrict_stalk_iff U x).mpr (hLocX.2 x.val)⟩
+    ⟨inferInstance, fun x ↦ (isRegularLocalRing_restrict_stalk_iff U x).mpr (hLocX.2 x.1)⟩
 
 end Cover
 

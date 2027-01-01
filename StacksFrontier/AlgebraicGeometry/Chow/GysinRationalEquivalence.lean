@@ -50,26 +50,43 @@ class (Stacks 02SO, whose factoring through rational equivalence is Stacks 02TI)
 
 ## Implementation notes
 
-### Why the vanishing is an argument here
+### Why the vanishing is a hypothesis
 
-The Gysin map of Stacks 02T8 is built in this file from an arbitrary
-`Stacks.Chow.FirstChernComponentClassRule`, and its values on components contained in the zero
-scheme are whatever that rule says, so it has no reason to kill rational equivalences unless the
-rule really is the first Chern class. So for an arbitrary `chern` the vanishing
-`Stacks.Chow.GysinFactorsThroughRationalEquivalence` is a `Prop` taken as an argument, not a
-theorem.
+The proof of Stacks 02TO reduces, by proper pushforward along `⨿ W_j ⟶ X`, to the case of a
+single integral `X` and `α = div(f)`, and then evaluates the two sides with the key formula.
+Precisely, it uses
 
-### Where Stacks 02TO is proved
+* Stacks 02TA, that the Gysin map commutes with proper pushforward — unformalized, and stated in
+  terms of proper pushforward on *Chow* groups (Stacks 0GU8), which this repository does not have
+  either, since that rests on Stacks 02S2;
+* Stacks 02S2, that proper pushforward preserves rational equivalence — unformalized;
+* Stacks 02TM, that `i^* div_N(t) = c_1(N|_D) ∩ [D]_{n-1}` — unformalized, and resting on the key
+  formula of Stacks 0AYC, on Stacks 02SJ (the divisor of a meromorphic section) and on Stacks
+  02SK;
+* Stacks 02TI and 02SP, both of which are statements about the first Chern class cap product of
+  Stacks 02SO, which is likewise not in this repository.
 
-At the first Chern class component rule of `L` the vanishing is
-`Stacks.Chow.GysinOfInvertibleFactorsThroughRationalEquivalence`, stated in
-`StacksFrontier.AlgebraicGeometry.Chow.GysinRationalEquivalenceInvertible`. It is proved with no
-hypothesis, following the source's proof (a reduction to a single integral component in
-`StacksFrontier.AlgebraicGeometry.Chow.GysinRationalEquivalenceReduction`, and the integral case
-from
-the key formula of Stacks 0AYC), as `Stacks.Chow.gysinOfInvertibleFactorsThroughRationalEquivalence`
-in `StacksFrontier.AlgebraicGeometry.Chow.KeyFormula.GysinComponentDischarge`, where Stacks 02TO is
-registered together with the descended map `Stacks.Chow.gysinChowOfInvertible`.
+Every one of these is a genuine gap, not a matter of effort here. So the vanishing is carried as
+an explicit hypothesis `Stacks.Chow.GysinFactorsThroughRationalEquivalence`, in the same way that
+`StacksFrontier.AlgebraicGeometry.Chow.Vocabulary` carries the dimension function of the missing
+Stacks 02JW as an explicit hypothesis, and that
+`StacksFrontier.AlgebraicGeometry.Chow.GysinConstruction` carries the first Chern class of the
+missing Stacks 02SO as the explicit argument `chern`. Whoever proves Stacks 02TO discharges the
+hypothesis and recovers the unconditional statements; until then nothing below is tainted.
+
+The hypothesis is genuinely needed for an arbitrary `chern`: the Gysin map of Stacks 02T8 is
+built here from an arbitrary `Stacks.Chow.FirstChernComponentClassRule`, and its values on
+components contained in the zero scheme are whatever that rule says, so it has no reason to kill
+rational equivalences unless the rule really is the first Chern class.
+
+### Where Stacks 02TO is carried
+
+The declarations below quantify over the `chern` parameter of Stacks 02T8, so they are statements
+about an arbitrary rule on integral components rather than about `L` and `s`. The tag is carried
+two steps further on, in
+`StacksFrontier.AlgebraicGeometry.Chow.GysinRationalEquivalenceReduction`: there `chern` is the first
+Chern class component rule of `L`, the vanishing is *derived* rather than assumed, and what is
+granted in its place is the single-component statement the source's proof reduces to.
 
 ## References
 
@@ -228,15 +245,15 @@ theorem gysinHomomorphismOnChow_finsum
     (hDim : ∀ j, schemeDeltaDimension C ((W j).subschemeι ≫ p) = ((k + 1 : ℤ) : EInt))
     (hLocal : LocallyFinite (fun j ↦ ((W j).support : Set X))) (n : J → ℤ)
     (α : CycleGroup C p (k + 1))
-    (hα : ∀ x : X, α.val x = ∑ᶠ j : J, n j *
-      (cycleAssociatedToClosedSubscheme C p (W j).subschemeι (k + 1)).val x) :
+    (hα : ∀ x : X, α.1 x = ∑ᶠ j : J, n j *
+      (cycleAssociatedToClosedSubscheme C p (W j).subschemeι (k + 1)).1 x) :
     ∃ β : CycleGroup C ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) k,
       gysinHomomorphismOnChow C p k L s chern h
           (QuotientAddGroup.mk' (rationalEquivalences C p (k + 1)) α) =
         QuotientAddGroup.mk β ∧
       ∀ x : (Stacks.Divisors.zeroScheme X L s).subscheme,
-        β.val x = ∑ᶠ j : J, n j *
-          (gysinComponentCycle C p k L s chern (W j) (hW j) (hDim j)).val x := by
+        β.1 x = ∑ᶠ j : J, n j *
+          (gysinComponentCycle C p k L s chern (W j) (hW j) (hDim j)).1 x := by
   obtain ⟨β, hβ, hcoeff⟩ := gysinHomomorphism_finsum C p k L s chern W hW hDim hLocal n α hα
   exact ⟨β, by rw [gysinHomomorphismOnChow_mk, hβ], hcoeff⟩
 

@@ -6,7 +6,6 @@ public import Mathlib.RingTheory.QuasiFinite.Basic
 public import Mathlib.RingTheory.RingHom.Etale
 public import Mathlib.RingTheory.RingHom.Flat
 public import Mathlib.RingTheory.Unramified.LocalRing
-public import Mathlib.RingTheory.LocalProperties.Reduced
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.RingTheory.AdicCompletion.Finiteness
 public import StacksFrontier.RingTheory.Rig.AdicBasic
@@ -82,6 +81,20 @@ private lemma finite_of_etale_over_isArtinianRing
     exact Module.Finite.of_surjective eL.symm.toLinearMap eL.symm.surjective
   exact Module.Finite.of_quasiFinite
 
+/-- The image of an ideal inside the Jacobson radical under a surjection is again inside the
+Jacobson radical. -/
+private lemma map_le_jacobson_of_surjective
+    {R S : Type*} [CommRing R] [CommRing S]
+    (f : R →+* S) (hf : Function.Surjective f) (J : Ideal R)
+    (hJ : J ≤ (⊥ : Ideal R).jacobson) :
+    J.map f ≤ (⊥ : Ideal S).jacobson := by
+  rw [Ideal.map_le_iff_le_comap]
+  intro x hx
+  apply Ideal.mem_jacobson_bot.mpr
+  intro y
+  obtain ⟨y, rfl⟩ := hf y
+  simpa using f.isUnit_map (Ideal.mem_jacobson_bot.mp (hJ hx) y)
+
 /-- **Stacks 0GGI.** Let `φ : A → B` be an adic morphism of Noetherian weakly admissible
 topological rings which is topologically of finite type and flat and whose reduction modulo an
 ideal of definition `I ⊆ A` is étale.  If `q ⊆ B` is a rig-closed prime whose contraction to `A`
@@ -146,27 +159,25 @@ public lemma map_comap_eq_map_of_rigPoint_of_etale_quotient
   let : IsUniformAddGroup B := isUniformAddGroup_of_addCommGroup (G := B)
   have hBcomplete : IsAdicComplete (I₀.map φ) B :=
     hJ₀.isAdicComplete_iff.mpr ⟨hB.2.1, hB.2.2⟩
-  have hIimageJac : I.map φ ≤ Ring.jacobson B := by
+  have hIimageJac : I.map φ ≤ (⊥ : Ideal B).jacobson := by
     refine Ideal.map_le_iff_le_comap.mpr fun a ha ↦ ?_
     have htn : IsTopologicallyNilpotent (φ a) :=
       (isTopologicallyNilpotent_of_mem_isIdealOfDefinition hI ha).map hφ
     have hJopen : IsOpen ((I₀.map φ : Ideal B) : Set B) := by
       simpa using (isAdic_iff.mp hJ₀).1 1
     obtain ⟨n, hn⟩ := htn.exists_pow_mem_of_mem_nhds (hJopen.mem_nhds (Ideal.zero_mem _))
-    have hrad : (Ring.jacobson B).IsRadical := by
-      simpa only [Ideal.jacobson_bot] using Ideal.isRadical_jacobson (⊥ : Ideal B)
-    exact ((Ideal.radical_mono (IsAdicComplete.le_jacobson (I₀.map φ))).trans hrad)
-      (Ideal.mem_radical_iff.mpr ⟨n, hn⟩)
+    exact ((Ideal.radical_mono (IsAdicComplete.le_jacobson_bot (I₀.map φ))).trans
+      (Ideal.isRadical_jacobson (⊥ : Ideal B))) (Ideal.mem_radical_iff.mpr ⟨n, hn⟩)
   let fbar : R →+* C := Ideal.quotientMap P φ Ideal.le_comap_map
   let : Algebra R C := fbar.toAlgebra
   have hfbar : fbar.comp (Ideal.Quotient.mk p) = (Ideal.Quotient.mk P).comp φ :=
     Ideal.quotientMap_comp_mk Ideal.le_comap_map
   have hJmap : (I.map φ).map (Ideal.Quotient.mk P) = Ibar.map fbar := by
     rw [Ideal.map_map, Ideal.map_map, ← hfbar]
-  have hIbarJac : Ibar.map fbar ≤ Ring.jacobson C := by
+  have hIbarJac : Ibar.map fbar ≤ (⊥ : Ideal C).jacobson := by
     rw [← hJmap]
-    exact Ideal.map_le_iff_le_comap.mpr
-      (hIimageJac.trans (Ring.le_comap_jacobson (Ideal.Quotient.mk P)))
+    exact map_le_jacobson_of_surjective (Ideal.Quotient.mk P)
+      Ideal.Quotient.mk_surjective (I.map φ) hIimageJac
   have hCsep : ⨅ n : ℕ, Ibar ^ n • (⊤ : Submodule R C) = ⊥ := by
     let : IsNoetherianRing C := inferInstance
     have hHausC : IsHausdorff (Ibar.map fbar) C := IsHausdorff.of_le_jacobson _ _ hIbarJac
@@ -190,7 +201,7 @@ public lemma map_comap_eq_map_of_rigPoint_of_etale_quotient
   let gR : R →+* Q := (Ideal.Quotient.mk K).comp fbar
   have hkillIbar : Ibar ≤ RingHom.ker gR := by
     intro x hx
-    change Ideal.Quotient.mk K (fbar x) = 0
+    show Ideal.Quotient.mk K (fbar x) = 0
     exact Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_map_of_mem fbar hx)
   let tmap : T →+* Q := Ideal.Quotient.lift Ibar gR hkillIbar
   let gB : B →+* Q := (Ideal.Quotient.mk K).comp (Ideal.Quotient.mk P)
@@ -200,7 +211,7 @@ public lemma map_comap_eq_map_of_rigPoint_of_etale_quotient
   have hcompTD : tmap.comp eToT = dmap.comp fAD := by
     refine RingHom.ext fun x ↦ ?_
     obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective x
-    change (Ideal.Quotient.mk K) (fbar (Ideal.Quotient.mk p a)) =
+    show (Ideal.Quotient.mk K) (fbar (Ideal.Quotient.mk p a)) =
       (Ideal.Quotient.mk K) (Ideal.Quotient.mk P (φ a))
     exact congrArg (Ideal.Quotient.mk K) (congrArg (fun f : A →+* C ↦ f a) hfbar)
   let : Algebra T Q := tmap.toAlgebra
@@ -211,7 +222,7 @@ public lemma map_comap_eq_map_of_rigPoint_of_etale_quotient
     { toRingHom := dmap
       commutes' := by
         intro x
-        change dmap (fAD x) = (tmap.comp eToT) x
+        show dmap (fAD x) = (tmap.comp eToT) x
         exact (congrArg (fun f : E →+* Q ↦ f x) hcompTD).symm }
   let hcomm : ∀ x y, Commute (fAlg x) (dAlg y) := fun _ _ ↦ Commute.all _ _
   let tensMap := Algebra.TensorProduct.lift fAlg dAlg hcomm
@@ -241,9 +252,9 @@ public lemma map_comap_eq_map_of_rigPoint_of_etale_quotient
       (C ⧸ (Ibar • (⊤ : Submodule R C))) (Ibar : Set R) := by
     intro x r
     refine Submodule.Quotient.induction_on _ x fun c ↦ ?_
-    change Submodule.Quotient.mk (p := Ibar • (⊤ : Submodule R C)) (r • c) = 0
+    show Submodule.Quotient.mk (p := Ibar • (⊤ : Submodule R C)) (r • c) = 0
     rw [Submodule.Quotient.mk_eq_zero]
-    exact Submodule.smul_mem_smul r.property Submodule.mem_top
+    exact Submodule.smul_mem_smul r.2 Submodule.mem_top
   let : Module T (C ⧸ (Ibar • (⊤ : Submodule R C))) := hFiberTorsion.module
   have : IsScalarTower R T (C ⧸ (Ibar • (⊤ : Submodule R C))) :=
     hFiberTorsion.isScalarTower
@@ -263,10 +274,10 @@ public lemma map_comap_eq_map_of_rigPoint_of_etale_quotient
   have hpushCT : Algebra.IsPushout R C T Q := by
     refine ⟨IsBaseChange.of_equiv eCQ.symm.toLinearEquiv fun x ↦ ?_⟩
     obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective x
-    change (Algebra.TensorProduct.quotIdealMapEquivTensorQuot C Ibar).symm
+    show (Algebra.TensorProduct.quotIdealMapEquivTensorQuot C Ibar).symm
       (1 ⊗ₜ[R] (r : R ⧸ Ibar)) = tmap (Ideal.Quotient.mk Ibar r)
     rw [Algebra.TensorProduct.quotIdealMapEquivTensorQuot_symm_tmul]
-    change Ideal.Quotient.mk K (fbar r * 1) =
+    show Ideal.Quotient.mk K (fbar r * 1) =
       Ideal.Quotient.lift Ibar gR hkillIbar (Ideal.Quotient.mk Ibar r)
     rw [mul_one]
     rfl
@@ -281,10 +292,10 @@ public lemma map_comap_eq_map_of_rigPoint_of_etale_quotient
     ⟨fun x y ↦ eOmegaQuot.symm.injective (hOmegaTensorSubsingleton.elim _ _)⟩
   have hOmegaSpan : Ibar • (⊤ : Submodule R Ω[C⁄R]) = ⊤ :=
     Submodule.Quotient.subsingleton_iff.mp hOmegaQuotSubsingleton
-  have hIbarJacR : Ibar ≤ Ring.jacobson R :=
-    hIbarle.trans (IsLocalRing.ringJacobson_eq_maximalIdeal R).ge
+  have hIbarJacR : Ibar ≤ (⊥ : Ideal R).jacobson :=
+    hIbarle.trans (IsLocalRing.maximalIdeal_le_jacobson ⊥)
   have hOmegaBot : (⊤ : Submodule R Ω[C⁄R]) = ⊥ := by
-    apply Submodule.eq_bot_of_le_smul_of_le_jacobson Ibar ⊤
+    apply Submodule.eq_bot_of_le_smul_of_le_jacobson_bot Ibar ⊤
       (Module.finite_def.mp hfiniteOmegaR) ?_ hIbarJacR
     rw [hOmegaSpan]
   have hOmegaZero (x : Ω[C⁄R]) : x = 0 := (Submodule.mem_bot R).mp (hOmegaBot ▸ Submodule.mem_top)
@@ -308,10 +319,10 @@ public lemma map_comap_eq_map_of_rigPoint_of_etale_quotient
   have hqCPrime : qC.IsPrime := Ideal.isPrime_map_quotientMk_of_isPrime hPq
   have hqCcomap : qC.comap (Ideal.Quotient.mk P) = q := Ideal.comap_map_mk hPq
   have hqCunder : qC.under R = ⊥ := by
-    change qC.comap (algebraMap R C) = ⊥
+    show qC.comap (algebraMap R C) = ⊥
     apply Ideal.comap_injective_of_surjective (Ideal.Quotient.mk p)
       Ideal.Quotient.mk_surjective
-    change qC.comap (fbar.comp (Ideal.Quotient.mk p)) =
+    show qC.comap (fbar.comp (Ideal.Quotient.mk p)) =
       (⊥ : Ideal R).comap (Ideal.Quotient.mk p)
     rw [hfbar, ← Ideal.comap_comap, hqCcomap, ← RingHom.ker_eq_comap_bot, Ideal.mk_ker]
   let : Algebra.IsIntegral R C := inferInstance
@@ -344,7 +355,7 @@ public lemma map_comap_eq_map_of_rigPoint_of_etale_quotient
     rw [Ideal.map_map, ← hcomp, ← Ideal.map_map]
     exact hqCmapZero
   have hIqLeq : Iq ≤ q.map (algebraMap B L) := Ideal.map_mono hPq
-  change p.map ((algebraMap B L).comp φ) = q.map (algebraMap B L)
+  show p.map ((algebraMap B L).comp φ) = q.map (algebraMap B L)
   rw [← Ideal.map_map]
   exact le_antisymm hIqLeq hqLeIq
 

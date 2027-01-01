@@ -88,7 +88,7 @@ theorem locRestrictScalarsEquiv_fLoc (d : M →ₗ[B] N) (d' : M →ₗ[A] N) (h
     refine IsLocalizedModule.ext (Submonoid.powers c)
       (LocalizedModule.mkLinearMap (Submonoid.powers c) M)
       (isUnit_algebraMap_loc c N) (LinearMap.ext fun m => ?_)
-    change locRestrictScalarsEquiv (B := B) c N (EtaPow.fLoc c d' (EtaPow.toLoc c M m)) =
+    show locRestrictScalarsEquiv (B := B) c N (EtaPow.fLoc c d' (EtaPow.toLoc c M m)) =
       EtaPow.fLoc (algebraMap A B c) d (locRestrictScalarsEquiv (B := B) c M (EtaPow.toLoc c M m))
     rw [EtaPow.fLoc_toLoc, locRestrictScalarsEquiv_toLoc, locRestrictScalarsEquiv_toLoc,
       EtaPow.fLoc_toLoc, hd]
@@ -184,24 +184,23 @@ def etaTermRestrictScalarsEquiv (C : CochainComplex (ModuleCat.{u} B) ℤ) (i : 
       (ModuleCat.restrictScalars (algebraMap A B)).obj
         (ModuleCat.of B (term (algebraMap A B c) C i)) where
   toFun x := ⟨locRestrictScalarsEquiv (B := B) c
-      (((restrictScalarsComplex (A := A)).obj C).X i) x.val,
+      (((restrictScalarsComplex (A := A)).obj C).X i) x.1,
     (mem_fetaTerm_locRestrictScalarsEquiv_iff c (restrictedD (A := A) C i)
-      ((restrictScalarsComplex (A := A)).obj C |>.d i (i + 1)).hom (fun _ => rfl) i x.val).mpr
-          x.property⟩
+      ((restrictScalarsComplex (A := A)).obj C |>.d i (i + 1)).hom (fun _ => rfl) i x.1).mpr x.2⟩
   invFun y := ⟨(locRestrictScalarsEquiv (B := B) c
       (((restrictScalarsComplex (A := A)).obj C).X i)).symm
-      (show term (algebraMap A B c) C i from y).val, by
+      (show term (algebraMap A B c) C i from y).1, by
     refine (mem_fetaTerm_locRestrictScalarsEquiv_iff c (restrictedD (A := A) C i)
       ((restrictScalarsComplex (A := A)).obj C |>.d i (i + 1)).hom (fun _ => rfl) i _).mp ?_
     exact (congrArg (fun z => z ∈ EtaPow.fetaTerm (algebraMap A B c) (restrictedD (A := A) C i) i)
-      (LinearEquiv.apply_symm_apply _ (show term (algebraMap A B c) C i from y).val)).mpr
-        (show term (algebraMap A B c) C i from y).property⟩
+      (LinearEquiv.apply_symm_apply _ (show term (algebraMap A B c) C i from y).1)).mpr
+        (show term (algebraMap A B c) C i from y).2⟩
   left_inv x := Subtype.ext (LinearEquiv.symm_apply_apply _ _)
   right_inv y := Subtype.ext (LinearEquiv.apply_symm_apply _ _)
   map_add' x y := Subtype.ext (map_add _ _ _)
   map_smul' a x := Subtype.ext
     (((locRestrictScalarsEquiv (B := B) c (((restrictScalarsComplex (A := A)).obj C).X i)).map_smul
-      a x.val).trans (algebraMap_smul B a _).symm)
+      a x.1).trans (algebraMap_smul B a _).symm)
 
 /-- **The décalage commutes with restriction of scalars.**  For an `A`-algebra `B`, `c ∈ A` and a
 complex `C^•` of `B`-modules, the décalage with respect to `c` of `C^•` read over `A` is the
@@ -220,7 +219,7 @@ def etaObjectRestrictScalarsIso (C : CochainComplex (ModuleCat.{u} B) ℤ) :
       exact (etaDifferential_val _ _ _ _).trans
         ((locRestrictScalarsEquiv_fLoc c (restrictedD (A := A) C i)
           ((restrictScalarsComplex (A := A)).obj C |>.d i (i + 1)).hom (fun _ => rfl)
-          x.val).symm.trans
+          x.1).symm.trans
           (congrArg (locRestrictScalarsEquiv (B := B) c
             (((restrictScalarsComplex (A := A)).obj C).X (i + 1)))
             (etaDifferential_val _ _ _ _).symm)))

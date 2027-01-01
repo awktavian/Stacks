@@ -45,7 +45,9 @@ universe u w
 variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
 
-attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+  Stacks.SheafOfModules.TensorSheafification.structureSheaf
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 /-! ### The standard opens of the ratio locus, as a single indexed family -/
 
@@ -73,7 +75,7 @@ theorem iSup_ratioCover {d : ℕ} {U : (AlgebraicGeometry.Proj 𝒮).Opens}
   obtain ⟨e, f, g, hf, hg, hfx, hgx⟩ :=
     (ProjShared.mem_ratioLocus_iff 𝒮 d (U.ι.base y)).mp (hU hmem)
   refine Opens.mem_iSup.mpr ⟨⟨e, ⟨⟨f, hf⟩, ⟨g, hg⟩⟩⟩, ?_⟩
-  change U.ι.base y ∈ AlgebraicGeometry.Proj.basicOpen 𝒮 (f * g)
+  show U.ι.base y ∈ AlgebraicGeometry.Proj.basicOpen 𝒮 (f * g)
   rw [AlgebraicGeometry.Proj.mem_basicOpen]
   exact fun hmul => ((U.ι.base y).isPrime.mem_or_mem hmul).elim hfx hgx
 
@@ -86,18 +88,18 @@ trivialization on the site of opens of `Proj S`. -/
 def ratioTriv (hp : p ∈ 𝒮 (e + d)) (hq : q ∈ 𝒮 e) {n c : ℤ} (hc : (n : ℤ) * d = c) :
     Stacks.SheafDescent.Trivialization (AlgebraicGeometry.Proj 𝒮).presheaf
       (twistingSheaf 𝒮 c).val (AlgebraicGeometry.Proj.basicOpen 𝒮 (p * q)) :=
-  Stacks.SheafDescent.Trivialization.ofIso _ (AlgebraicGeometry.Proj 𝒮).ringCatSheaf.property
+  Stacks.SheafDescent.Trivialization.ofIso _ (AlgebraicGeometry.Proj 𝒮).ringCatSheaf.2
     (ratioOverIsoUnit 𝒮 hp hq hc)
 
 /-- The twists `𝒪(dn)` become invertible after restriction to any open contained in the union of
 the standard opens `D₊(fg)` with `deg f = deg g + d`. -/
 theorem isInvertible_pullback_twistingSheaf_of_le_ratioLocus
     {U : (AlgebraicGeometry.Proj 𝒮).Opens} (hU : U ≤ ProjShared.ratioLocus 𝒮 d) (n : ℤ) :
-    SheafOfModules.IsInvertible U.toScheme.presheaf U.toScheme.ringCatSheaf.property
+    SheafOfModules.IsInvertible U.toScheme.presheaf U.toScheme.ringCatSheaf.2
       ((Scheme.Modules.pullback U.ι).obj (twistingSheaf 𝒮 ((d : ℤ) * n))) :=
   isInvertible_pullback_of_trivializing_cover U (twistingSheaf 𝒮 ((d : ℤ) * n))
     (ratioCover 𝒮 d U) (iSup_ratioCover 𝒮 hU) (ratioOpen 𝒮 d) (fun _ => le_rfl)
-    fun i => ratioTriv 𝒮 i.2.1.property i.2.2.property (mul_comm (n : ℤ) (d : ℤ))
+    fun i => ratioTriv 𝒮 i.2.1.2 i.2.2.2 (mul_comm (n : ℤ) (d : ℤ))
 
 /-! ### The multiplication maps on an open of the ratio locus -/
 

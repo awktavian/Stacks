@@ -162,7 +162,7 @@ def Restriction.objectsCompInv : R.groupoid.objects ⟶ R'.groupoid.objects :=
 theorem Restriction.objectsCompHom_comp_objectsCompInv :
     Restriction.objectsCompHom E R R' ≫ Restriction.objectsCompInv E R R' =
       𝟙 R'.groupoid.objects := by
-  change (eqToHom R'.objects_eq ≫ E.hom ≫ eqToHom R.objects_eq.symm) ≫
+  show (eqToHom R'.objects_eq ≫ E.hom ≫ eqToHom R.objects_eq.symm) ≫
     eqToHom R.objects_eq ≫ E.inv ≫ eqToHom R'.objects_eq.symm = 𝟙 _
   simp
 
@@ -301,7 +301,7 @@ theorem OpenFiniteSubgroupoid.compIso_mem (P : OpenFiniteSubgroupoid R.groupoid)
           (P.arrows.ι ≫ R.groupoid.source.hom)
           (P.arrows.ι ≫ R.groupoid.target.hom)).obj T from
         ⟨(⟨_, ha⟩, ⟨_, hb⟩), h'⟩)) ∈ P.arrows.obj T :=
-    (P.comp.app T ⟨(⟨_, ha⟩, ⟨_, hb⟩), h'⟩).property
+    (P.comp.app T ⟨(⟨_, ha⟩, ⟨_, hb⟩), h'⟩).2
   rw [P.comp_restricts T ⟨(⟨_, ha⟩, ⟨_, hb⟩), h'⟩] at hp
   rw [Restriction.arrowsCompIso_hom_compose E R R' T a b h h']
   exact hp
@@ -317,7 +317,7 @@ def OpenFiniteSubgroupoid.compIsoComposable (P : OpenFiniteSubgroupoid R.groupoi
           R'.groupoid.target.hom) ⟶
       Deformation.composableArrows R'.groupoid.objects.obj R'.groupoid.arrows.obj
         R'.groupoid.source.hom R'.groupoid.target.hom where
-  app T := ↾fun p => ⟨(p.val.1.val, p.val.2.val), p.property⟩
+  app T := ↾fun p => ⟨(p.1.1.1, p.1.2.1), p.2⟩
   naturality T T' f := by
     ext p
     rfl
@@ -330,11 +330,9 @@ theorem OpenFiniteSubgroupoid.range_compIsoComposable_le
       P.arrows.preimage (Restriction.arrowsCompIso E R R').hom.hom := by
   intro T x hx
   obtain ⟨p, rfl⟩ := hx
-  change (Restriction.arrowsCompIso E R R').hom.hom.app T
-      (R'.groupoid.toGroupoidInFunctors.compose T p.val.1.val p.val.2.val
-          p.property) ∈ P.arrows.obj T
-  exact OpenFiniteSubgroupoid.compIso_mem E R R' P T p.val.1.val p.val.2.val p.val.1.property
-    p.val.2.property p.property
+  show (Restriction.arrowsCompIso E R R').hom.hom.app T
+      (R'.groupoid.toGroupoidInFunctors.compose T p.1.1.1 p.1.2.1 p.2) ∈ P.arrows.obj T
+  exact OpenFiniteSubgroupoid.compIso_mem E R R' P T p.1.1.1 p.1.2.1 p.1.1.2 p.1.2.2 p.2
 
 /-- Finiteness of a restricted endpoint map of the subgroupoid transfers to its preimage, for any
 pair of maps to the object spaces matched by the comparisons. -/
@@ -380,14 +378,14 @@ def OpenFiniteSubgroupoid.compIsoArrows (P : OpenFiniteSubgroupoid R.groupoid)
     (T : (BigFppfOver C S hS)ᵒᵖ) :
     P.arrows.toFunctor.obj T ≃
       (P.arrows.preimage (Restriction.arrowsCompIso E R R').hom.hom).toFunctor.obj T where
-  toFun a := ⟨(Restriction.arrowsCompIso E R R').inv.hom.app T a.val, by
+  toFun a := ⟨(Restriction.arrowsCompIso E R R').inv.hom.app T a.1, by
     change (Restriction.arrowsCompIso E R R').hom.hom.app T
-        ((Restriction.arrowsCompIso E R R').inv.hom.app T a.val) ∈ P.arrows.obj T
+        ((Restriction.arrowsCompIso E R R').inv.hom.app T a.1) ∈ P.arrows.obj T
     rw [Restriction.arrowsCompIso_hom_inv_app]
-    exact a.property⟩
-  invFun b := ⟨(Restriction.arrowsCompIso E R R').hom.hom.app T b.val, b.property⟩
-  left_inv a := Subtype.ext (Restriction.arrowsCompIso_hom_inv_app E R R' T a.val)
-  right_inv b := Subtype.ext (Restriction.arrowsCompIso_inv_hom_app E R R' T b.val)
+    exact a.2⟩
+  invFun b := ⟨(Restriction.arrowsCompIso E R R').hom.hom.app T b.1, b.2⟩
+  left_inv a := Subtype.ext (Restriction.arrowsCompIso_hom_inv_app E R R' T a.1)
+  right_inv b := Subtype.ext (Restriction.arrowsCompIso_inv_hom_app E R R' T b.1)
 
 /-- The comparison of the object spaces carries the source of the preimage of an arrow of the
 subgroupoid to the source of that arrow. -/
@@ -396,11 +394,11 @@ theorem OpenFiniteSubgroupoid.objectsCompHom_source_compIsoArrows
     (a : P.arrows.toFunctor.obj T) :
     (Restriction.objectsCompHom E R R').hom.app T
         (R'.groupoid.source.hom.app T
-          ((Restriction.arrowsCompIso E R R').inv.hom.app T a.val)) =
-      R.groupoid.source.hom.app T a.val :=
+          ((Restriction.arrowsCompIso E R R').inv.hom.app T a.1)) =
+      R.groupoid.source.hom.app T a.1 :=
   (Restriction.arrowsCompIso_app_source E R R' T _).symm.trans
     (congrArg (R.groupoid.source.hom.app T)
-      (Restriction.arrowsCompIso_hom_inv_app E R R' T a.val))
+      (Restriction.arrowsCompIso_hom_inv_app E R R' T a.1))
 
 /-- The comparison of the object spaces carries the target of the preimage of an arrow of the
 subgroupoid to the target of that arrow. -/
@@ -409,21 +407,21 @@ theorem OpenFiniteSubgroupoid.objectsCompHom_target_compIsoArrows
     (a : P.arrows.toFunctor.obj T) :
     (Restriction.objectsCompHom E R R').hom.app T
         (R'.groupoid.target.hom.app T
-          ((Restriction.arrowsCompIso E R R').inv.hom.app T a.val)) =
-      R.groupoid.target.hom.app T a.val :=
+          ((Restriction.arrowsCompIso E R R').inv.hom.app T a.1)) =
+      R.groupoid.target.hom.app T a.1 :=
   (Restriction.arrowsCompIso_app_target E R R' T _).symm.trans
     (congrArg (R.groupoid.target.hom.app T)
-      (Restriction.arrowsCompIso_hom_inv_app E R R' T a.val))
+      (Restriction.arrowsCompIso_hom_inv_app E R R' T a.1))
 
 /-- An arrow of the subgroupoid has source the image of a section exactly when its preimage has
 source that section. -/
 theorem OpenFiniteSubgroupoid.compIsoArrows_source_iff
     (P : OpenFiniteSubgroupoid R.groupoid) (T : (BigFppfOver C S hS)ᵒᵖ)
     (a : P.arrows.toFunctor.obj T) (x : R'.groupoid.objects.obj.obj T) :
-    R.groupoid.source.hom.app T a.val =
+    R.groupoid.source.hom.app T a.1 =
         (Restriction.objectsCompHom E R R').hom.app T x ↔
       R'.groupoid.source.hom.app T
-        ((Restriction.arrowsCompIso E R R').inv.hom.app T a.val) = x := by
+        ((Restriction.arrowsCompIso E R R').inv.hom.app T a.1) = x := by
   rw [← OpenFiniteSubgroupoid.objectsCompHom_source_compIsoArrows E R R' P T a]
   exact (Restriction.objectsCompHom_app_injective E R R' T).eq_iff
 
@@ -432,10 +430,10 @@ target that section. -/
 theorem OpenFiniteSubgroupoid.compIsoArrows_target_iff
     (P : OpenFiniteSubgroupoid R.groupoid) (T : (BigFppfOver C S hS)ᵒᵖ)
     (a : P.arrows.toFunctor.obj T) (y : R'.groupoid.objects.obj.obj T) :
-    R.groupoid.target.hom.app T a.val =
+    R.groupoid.target.hom.app T a.1 =
         (Restriction.objectsCompHom E R R').hom.app T y ↔
       R'.groupoid.target.hom.app T
-        ((Restriction.arrowsCompIso E R R').inv.hom.app T a.val) = y := by
+        ((Restriction.arrowsCompIso E R R').inv.hom.app T a.1) = y := by
   rw [← OpenFiniteSubgroupoid.objectsCompHom_target_compIsoArrows E R R' P T a]
   exact (Restriction.objectsCompHom_app_injective E R R' T).eq_iff
 
@@ -521,7 +519,7 @@ theorem OpenFiniteSubgroupoid.compIsoComp_app (P : OpenFiniteSubgroupoid R.group
   refine Subtype.ext (Eq.symm ?_)
   refine (congrArg (fun w => (Restriction.arrowsCompIso E R R').inv.hom.app T w)
     ((P.comp_restricts T ⟨(a, b), h⟩).trans
-      (Restriction.arrowsCompIso_hom_compose_inv E R R' T a.val b.val h₀ h).symm)).trans ?_
+      (Restriction.arrowsCompIso_hom_compose_inv E R R' T a.1 b.1 h₀ h).symm)).trans ?_
   exact Restriction.arrowsCompIso_inv_hom_app E R R' T _
 
 /-- **Evaluating the preimage of an open finite subgroupoid gives a groupoid.**  It is the
@@ -557,8 +555,8 @@ restriction along `g` is an open finite subgroupoid of a realization of the rest
 def OpenFiniteSubgroupoid.compIso (P : OpenFiniteSubgroupoid R.groupoid) :
     OpenFiniteSubgroupoid R'.groupoid where
   arrows := P.arrows.preimage (Restriction.arrowsCompIso E R R').hom.hom
-  arrows_open := Space.isOpenSubspace_preimage C S hS _ _ R.groupoid.arrows.property
-    R'.groupoid.arrows.property P.arrows_open
+  arrows_open := Space.isOpenSubspace_preimage C S hS _ _ R.groupoid.arrows.2
+    R'.groupoid.arrows.2 P.arrows_open
   source_finite := OpenFiniteSubgroupoid.isFinite_compIso_source E R R' P
   target_finite := OpenFiniteSubgroupoid.isFinite_compIso_target E R R' P
   comp := OpenFiniteSubgroupoid.compIsoComp E R R' P

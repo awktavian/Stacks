@@ -50,16 +50,16 @@ namespace Stacks.Curves
 /-- On the blow-up chart `R[I/y] = y⁻¹ I`, multiplication by `y` lands in the image of `R`. -/
 public theorem mul_generator_mem_range_algebraMap_stableIdealQuotient
     {R Q : Type*} [CommRing R] [CommRing Q] [Algebra R Q]
-    (I : Ideal R) (y : I) (u : Qˣ) (hu : (u : Q) = algebraMap R Q y.val)
-    (hI : I * I = Ideal.span {y.val} * I)
+    (I : Ideal R) (y : I) (u : Qˣ) (hu : (u : Q) = algebraMap R Q y.1)
+    (hI : I * I = Ideal.span {y.1} * I)
     (z : stableIdealQuotient I y u hu hI) :
-    algebraMap R ↥(stableIdealQuotient I y u hu hI) y.val * z ∈
+    algebraMap R ↥(stableIdealQuotient I y u hu hI) y.1 * z ∈
       LinearMap.range (Algebra.linearMap R ↥(stableIdealQuotient I y u hu hI)) := by
-  obtain ⟨w, hw, hwz⟩ := z.property
+  obtain ⟨w, hw, hwz⟩ := z.2
   refine ⟨w, Subtype.ext ?_⟩
-  change algebraMap R Q w = algebraMap R Q y.val * (z : Q)
+  show algebraMap R Q w = algebraMap R Q y.1 * (z : Q)
   rw [← hwz]
-  change algebraMap R Q w = algebraMap R Q y.val * (↑(u⁻¹) * algebraMap R Q w)
+  show algebraMap R Q w = algebraMap R Q y.1 * (↑(u⁻¹) * algebraMap R Q w)
   rw [← hu, Units.mul_inv_cancel_left]
 
 /-! ### The conductor of a node contains its maximal ideal -/
@@ -82,16 +82,16 @@ public theorem map_maximalIdeal_le_range_algebraMap_integralClosure
   have hxy := maximalIdeal_eq_span_of_cotangent_basis x y e hx hy
   have hm := maximalIdeal_sq_eq_span_mul_of_quadratic_relation x y hxy a b c
     ((residue_ne_zero_iff_isUnit a).mp ha) hrel
-  have hy0 : y.val ≠ 0 := by
+  have hy0 : y.1 ≠ 0 := by
     intro hz
     apply e.ne_zero ⟨1⟩
     rw [hy, show y = 0 from Subtype.ext hz, map_zero]
   have : IsReduced A := hA.2.1
-  have hyr := mem_nonZeroDivisors_of_maximalIdeal_sq_eq_span_mul y.val hy0 hm
+  have hyr := mem_nonZeroDivisors_of_maximalIdeal_sq_eq_span_mul y.1 hy0 hm
   let Q := FractionRing A
-  let u : Qˣ := (IsLocalization.map_units Q (⟨y.val, hyr⟩ : nonZeroDivisors A)).unit
-  have hu : (u : Q) = algebraMap A Q y.val := IsUnit.unit_spec _
-  have hm' : maximalIdeal A * maximalIdeal A = Ideal.span {y.val} * maximalIdeal A := by
+  let u : Qˣ := (IsLocalization.map_units Q (⟨y.1, hyr⟩ : nonZeroDivisors A)).unit
+  have hu : (u : Q) = algebraMap A Q y.1 := IsUnit.unit_spec _
+  have hm' : maximalIdeal A * maximalIdeal A = Ideal.span {y.1} * maximalIdeal A := by
     simpa only [pow_two] using hm
   have hinj : Function.Injective (algebraMap A Q) := IsFractionRing.injective A Q
   let B := stableIdealQuotient (maximalIdeal A) y u hu hm'
@@ -105,9 +105,9 @@ public theorem map_maximalIdeal_le_range_algebraMap_integralClosure
     isReduced_adjoinRoot_quadratic _ _ _ hd
   have hred : IsReduced (B ⧸ J) :=
     ⟨fun z hz => eB.injective (by rw [map_zero]; exact (hz.map eB.toRingHom).eq_zero)⟩
-  have hspan : J = Ideal.span {algebraMap A B y.val} :=
+  have hspan : J = Ideal.span {algebraMap A B y.1} :=
     stableIdealQuotient_map_eq_span (maximalIdeal A) y u hu hm' hinj
-  have hrad : (Ideal.span {algebraMap A B y.val}).IsRadical :=
+  have hrad : (Ideal.span {algebraMap A B y.1}).IsRadical :=
     hspan ▸ (Ideal.isRadical_iff_quotient_reduced J).mpr hred
   have : Module.Finite A B := stableIdealQuotient_finite _ _ _ _ _
     (maximalIdeal A).fg_of_isNoetherianRing
@@ -174,7 +174,7 @@ public theorem isCoatom_range_algebraMap_of_finrank_eq_two
     rw [hsurj1, finrank_top, hrank] at hspan1
     omega
   · intro P hP
-    obtain ⟨t, htP, htN⟩ := IsConcreteLE.exists_of_lt hP
+    obtain ⟨t, htP, htN⟩ := SetLike.exists_of_lt hP
     have hnot : π t ∉ Submodule.span (ResidueField A) {(1 : T)} := fun hc => htN (hmem t hc)
     have hlt : Submodule.span (ResidueField A) {(1 : T)} <
         Submodule.span (ResidueField A) {(1 : T), π t} := by

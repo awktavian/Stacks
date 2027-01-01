@@ -94,7 +94,7 @@ private lemma countable_evSeq : Countable EvSeq.{u} := by
     refine Subtype.ext (funext fun k => ?_)
     by_cases hk : k ∈ p.1
     · exact congrFun h ⟨k, hk⟩
-    · rw [f1.property k hk, f2.property k hk]
+    · rw [f1.2 k hk, f2.2 k hk]
   exact hcount.to_subtype
 
 private lemma pow_ne_zero_of_ne_zero {a : ULift.{u} (ZMod 2)} (ha : a ≠ 0) (k : ℕ) :
@@ -202,7 +202,7 @@ private lemma projective_summandIdeal (n : ℕ) :
       map_add' := fun a b => Subtype.ext (by simp [mul_add])
       map_smul' := fun a b => Subtype.ext (by simp [smul_eq_mul, mul_left_comm]) }
   refine Module.Projective.of_split (Submodule.subtype _) s ?_
-  exact LinearMap.ext fun x => Subtype.ext (unitIdem_mul_of_mem x.property)
+  exact LinearMap.ext fun x => Subtype.ext (unitIdem_mul_of_mem x.2)
 
 /-- A finite projective module is finite locally free; this is Stacks 00NX. -/
 private theorem isFiniteLocallyFree_of_finite_projective {R : Type u} [CommRing R] (M : Type u)
@@ -211,7 +211,7 @@ private theorem isFiniteLocallyFree_of_finite_projective {R : Type u} [CommRing 
   have h2 : Module.Finite R M ∧ Module.Projective R M := ⟨inferInstance, inferInstance⟩
   obtain ⟨s, hs, hfree⟩ := ((Module.finite_projective_tfae R M).out 2 7).mp h2
   unfold Module.IsFiniteLocallyFree
-  exact ⟨s, Subtype.val, by simpa using hs, fun f => hfree f.val f.property⟩
+  exact ⟨s, Subtype.val, by simpa using hs, fun f => hfree f.1 f.2⟩
 
 /-! ### Failure of local freeness -/
 
@@ -246,7 +246,7 @@ private lemma unitIdem_smul_eq_zero {m : totalModule.{u}} {n : ℕ} (hn : m n = 
   by_cases h : j = n
   · subst h; rw [hn, smul_zero]
   · refine Subtype.ext ?_
-    simpa [smul_eq_mul] using unitIdem_mul_of_mem_ne (Ne.symm h) (m j).property
+    simpa [smul_eq_mul] using unitIdem_mul_of_mem_ne (Ne.symm h) (m j).2
 
 private theorem not_free_localization {g : EvSeq.{u}} (hg : g ∉ evZeroIdeal.{u}) :
     ¬ Module.Free (Localization.Away g)
@@ -267,7 +267,7 @@ private theorem not_free_localization {g : EvSeq.{u}} (hg : g ∉ evZeroIdeal.{u
     rw [DirectSum.component.lof_self, map_zero] at hz
     have hz' : (u : EvSeq.{u}) * unitIdem.{u} n = 0 := by
       simpa [smul_eq_mul] using congrArg Subtype.val hz
-    exact mul_unitIdem_ne_zero_of_mem_powers hn u.property hz'
+    exact mul_unitIdem_ne_zero_of_mem_powers hn u.2 hz'
   refine not_free_of_forall_exists_smul_eq_zero fun x => ?_
   induction x using LocalizedModule.induction_on with
   | _ m s =>
@@ -275,7 +275,7 @@ private theorem not_free_localization {g : EvSeq.{u}} (hg : g ∉ evZeroIdeal.{u
     refine ⟨algebraMap EvSeq.{u} (Localization.Away g) (unitIdem.{u} n), ?_, ?_⟩
     · rw [Ne, IsLocalization.map_eq_zero_iff (Submonoid.powers g)]
       rintro ⟨u, hu⟩
-      exact mul_unitIdem_ne_zero_of_mem_powers hn u.property hu
+      exact mul_unitIdem_ne_zero_of_mem_powers hn u.2 hu
     · rw [algebraMap_smul, LocalizedModule.smul'_mk,
         unitIdem_smul_eq_zero (not_not.mp hmn), LocalizedModule.zero_mk]
 

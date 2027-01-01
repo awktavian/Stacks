@@ -65,7 +65,7 @@ theorem exists_hom_projInclusionToOpen (s : Situation.{u}) {U : s.base.Opens}
         s.sectionRingBaseMap U x :=
       congrArg Subtype.val (GradedRing.projZeroRingHom'_apply_coe _
         ⟨_, sectionRingBaseMap_mem_zero s U x⟩)
-    change ψ ((GradedRing.projZeroRingHom' (s.sectionRingGrading U)
+    show ψ ((GradedRing.projZeroRingHom' (s.sectionRingGrading U)
         (s.sectionRingBaseMap U x) : ↥(s.sectionRingGrading U 0)) : s.sectionRing U) = _
     rw [hcoe]
     exact hψ0 x
@@ -85,12 +85,12 @@ ideal is the unit ideal, gives a morphism `W ⟶ Proj_S(𝒜)` whose composite w
 morphism is `r` followed by the inclusion of `U`. -/
 theorem exists_hom_relativeProjToBase (s : Situation.{u}) (U : s.base.affineOpens)
     {W : Scheme.{u}} (r : W ⟶ (U : s.base.Opens).toScheme)
-    (ψ : s.sectionRing U.val →+* Γ(W, ⊤))
-    (hψ0 : ∀ x : Γ(s.base, U.val),
-      ψ (s.sectionRingBaseMap U.val x) = (U.val.topIso.inv ≫ r.appTop).hom x)
-    (hψtop : (HomogeneousIdeal.irrelevant (s.sectionRingGrading U.val)).toIdeal.map ψ = ⊤) :
-    ∃ g : W ⟶ relativeProj s, g ≫ relativeProjToBase s = r ≫ U.val.ι := by
-  obtain ⟨h, hh⟩ := exists_hom_projInclusionToOpen s U.property r ψ hψ0 hψtop
+    (ψ : s.sectionRing U.1 →+* Γ(W, ⊤))
+    (hψ0 : ∀ x : Γ(s.base, U.1),
+      ψ (s.sectionRingBaseMap U.1 x) = (U.1.topIso.inv ≫ r.appTop).hom x)
+    (hψtop : (HomogeneousIdeal.irrelevant (s.sectionRingGrading U.1)).toIdeal.map ψ = ⊤) :
+    ∃ g : W ⟶ relativeProj s, g ≫ relativeProjToBase s = r ≫ U.1.ι := by
+  obtain ⟨h, hh⟩ := exists_hom_projInclusionToOpen s U.2 r ψ hψ0 hψtop
   refine ⟨h ≫ relativeProjChart s U, ?_⟩
   rw [Category.assoc, (relativeProjChart_isPullback s U).w, ← Category.assoc, hh]
 
@@ -102,23 +102,23 @@ the image of the degree-one part, then there is a morphism `W ⟶ Proj_S(𝒜)` 
 the structure morphism is `r` followed by the inclusion of `U`. -/
 theorem exists_hom_relativeProjToBase_of_dvd (s : Situation.{u}) (U : s.base.affineOpens)
     {W : Scheme.{u}} (r : W ⟶ (U : s.base.Opens).toScheme)
-    (π : s.sectionRing U.val →+* Γ(W, ⊤)) (t : Γ(W, ⊤)) (ht : t ∈ nonZeroDivisors Γ(W, ⊤))
-    (hdvd : ∀ (n : ℕ) (a : s.sectionPieces U.val n),
-      ∃ c : Γ(W, ⊤), π (DirectSum.of (s.sectionPieces U.val) n a) = t ^ n * c)
-    (hπ0 : ∀ x : Γ(s.base, U.val),
-      π (s.sectionRingBaseMap U.val x) = (U.val.topIso.inv ≫ r.appTop).hom x)
+    (π : s.sectionRing U.1 →+* Γ(W, ⊤)) (t : Γ(W, ⊤)) (ht : t ∈ nonZeroDivisors Γ(W, ⊤))
+    (hdvd : ∀ (n : ℕ) (a : s.sectionPieces U.1 n),
+      ∃ c : Γ(W, ⊤), π (DirectSum.of (s.sectionPieces U.1) n a) = t ^ n * c)
+    (hπ0 : ∀ x : Γ(s.base, U.1),
+      π (s.sectionRingBaseMap U.1 x) = (U.1.topIso.inv ≫ r.appTop).hom x)
     (hgen : t ∈ Ideal.span
-      (Set.range fun a : s.sectionPieces U.val 1 =>
-        π (DirectSum.of (s.sectionPieces U.val) 1 a))) :
-    ∃ g : W ⟶ relativeProj s, g ≫ relativeProjToBase s = r ≫ U.val.ι := by
+      (Set.range fun a : s.sectionPieces U.1 1 =>
+        π (DirectSum.of (s.sectionPieces U.1) 1 a))) :
+    ∃ g : W ⟶ relativeProj s, g ≫ relativeProjToBase s = r ≫ U.1.ι := by
   obtain ⟨ψ, hψ⟩ := Stacks.GradedDivision.exists_ringHom_pow_mul_eq π t ht hdvd
-  set J := (HomogeneousIdeal.irrelevant (s.sectionRingGrading U.val)).toIdeal.map ψ
-  have hmemJ (a : s.sectionPieces U.val 1) :
-      ψ (DirectSum.of (s.sectionPieces U.val) 1 a) ∈ J :=
+  set J := (HomogeneousIdeal.irrelevant (s.sectionRingGrading U.1)).toIdeal.map ψ
+  have hmemJ (a : s.sectionPieces U.1 1) :
+      ψ (DirectSum.of (s.sectionPieces U.1) 1 a) ∈ J :=
     Ideal.mem_map_of_mem _
-      (HomogeneousIdeal.mem_irrelevant_of_mem (s.sectionRingGrading U.val) Nat.one_pos ⟨a, rfl⟩)
-  have hdeg1 (a : s.sectionPieces U.val 1) :
-      π (DirectSum.of (s.sectionPieces U.val) 1 a) ∈ Ideal.span {t} * J := by
+      (HomogeneousIdeal.mem_irrelevant_of_mem (s.sectionRingGrading U.1) Nat.one_pos ⟨a, rfl⟩)
+  have hdeg1 (a : s.sectionPieces U.1 1) :
+      π (DirectSum.of (s.sectionPieces U.1) 1 a) ∈ Ideal.span {t} * J := by
     refine Submodule.mem_span_singleton_mul.mpr ⟨_, hmemJ a, ?_⟩
     simpa using hψ 1 a
   have htopJ : J = ⊤ := by
@@ -126,11 +126,11 @@ theorem exists_hom_relativeProjToBase_of_dvd (s : Situation.{u}) (U : s.base.aff
     refine Ideal.span_le.mpr ?_ hgen
     rintro _ ⟨a, rfl⟩
     exact hdeg1 a
-  have hψ0 (x : Γ(s.base, U.val)) :
-      ψ (s.sectionRingBaseMap U.val x) = (U.val.topIso.inv ≫ r.appTop).hom x := by
-    obtain ⟨a, ha⟩ : ∃ a : s.sectionPieces U.val 0,
-        DirectSum.of (s.sectionPieces U.val) 0 a = s.sectionRingBaseMap U.val x :=
-      sectionRingBaseMap_mem_zero s U.val x
+  have hψ0 (x : Γ(s.base, U.1)) :
+      ψ (s.sectionRingBaseMap U.1 x) = (U.1.topIso.inv ≫ r.appTop).hom x := by
+    obtain ⟨a, ha⟩ : ∃ a : s.sectionPieces U.1 0,
+        DirectSum.of (s.sectionPieces U.1) 0 a = s.sectionRingBaseMap U.1 x :=
+      sectionRingBaseMap_mem_zero s U.1 x
     rw [← ha, ← hπ0 x, ← ha, ← hψ 0 a, pow_zero, one_mul]
   exact exists_hom_relativeProjToBase s U r ψ hψ0 htopJ
 

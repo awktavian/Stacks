@@ -109,7 +109,7 @@ theorem chartToProj_comp_projInclusionToOpen_ι
           Spec.map (A.toGradedAlgebra.strZero ⟨V, hV⟩) ≫ hV.fromSpec :=
     GradedAlgebra.toOpen_ι _ _
   rw [hR, hL]
-  change ((ψ.homogeneousRatios hg hW).toSpecAway he ≫
+  show ((ψ.homogeneousRatios hg hW).toSpecAway he ≫
       AlgebraicGeometry.Proj.awayι (A.grading V) g hg he) ≫ _ = _
   rw [Category.assoc, ← Category.assoc (AlgebraicGeometry.Proj.awayι _ _ _ _),
     AlgebraicGeometry.Proj.awayι_toSpecZero,
@@ -120,22 +120,21 @@ theorem chartToProj_comp_projInclusionToOpen_ι
   have hstr : A.toGradedAlgebra.strZero ⟨V, hV⟩ s = A.gradeZeroHom V s :=
     Subtype.ext (GradedAlgebra.coe_strZero_apply _ _ _)
   have hz : ((A.gradeZeroHom V s : A.grading V 0) : A.sectionRing V)
-      ∈ A.grading V (0 • e) := by simpa using (A.gradeZeroHom V s).property
+      ∈ A.grading V (0 • e) := by simpa using (A.gradeZeroHom V s).2
   have h1 : (1 : A.sectionRing V) ∈ A.grading V 0 := SetLike.one_mem_graded _
   have hW1 : W ≤ nonvanishingOpen Y (natTensorPow L 0) (ψ.toFun 0 ⟨1, h1⟩) :=
     (ψ.le_nonvanishingOpen_pow hg hW 0).trans
       (le_of_eq (ψ.nonvanishingOpen_congr _ h1 (Nat.zero_mul e) (pow_zero g)))
-  change (ψ.homogeneousRatios hg hW).lift he
+  show (ψ.homogeneousRatios hg hW).lift he
       (fromZeroRingHom (A.grading V) (Submonoid.powers g)
         (A.toGradedAlgebra.strZero ⟨V, hV⟩ s)) = F.appLE V W hWF s
   rw [hstr, Stacks.AlgebraicGeometry.ProjTripleStructureMorphism.fromZeroRingHom_eq_awayMk
       (A.grading V) hg _ hz,
     (ψ.homogeneousRatios hg hW).lift_mk he 0 _ hz ⟨_, hz⟩ rfl,
     GradedSections.homogeneousRatios_toFun,
-    ratioOf_toFun_congr ψ _ _ h1 (A.gradeZeroHom V s).property _ hW1 (Nat.zero_mul e)
-        (pow_zero g) rfl]
+    ratioOf_toFun_congr ψ _ _ h1 (A.gradeZeroHom V s).2 _ hW1 (Nat.zero_mul e) (pow_zero g) rfl]
   refine ratioOf_eq_of_resTop_eq L _ hW1 ?_
-  rw [show (⟨_, (A.gradeZeroHom V s).property⟩ : A.grading V 0) = A.gradeZeroHom V s from rfl, hq s,
+  rw [show (⟨_, (A.gradeZeroHom V s).2⟩ : A.grading V 0) = A.gradeZeroHom V s from rfl, hq s,
     Stacks.TensorPowerTrivialize.resTop, Scheme.Modules.map_smul]
   congr 1
   exact congrArg (fun φ => φ s) (congrArg CommRingCat.Hom.hom
@@ -161,7 +160,7 @@ theorem glued_comp_projInclusionToOpen_ι
           projInclusionToOpen A V hV ≫ V.ι := (Category.assoc _ _ _).symm
     _ = (ψ.nonvanishingOpenAt (e + 1) g).ι ≫ F := by
         rw [ψ.homOfLE_glued ⟨e, g⟩]
-        exact chartToProj_comp_projInclusionToOpen_ι hV ψ F hF hq g.property (Nat.succ_pos e) _
+        exact chartToProj_comp_projInclusionToOpen_ι hV ψ F hF hq g.2 (Nat.succ_pos e) _
     _ = (Y.homOfLE (ψ.nonvanishingOpenAt_le_coveringOpen e g) ≫ ψ.coveringOpen.ι) ≫ F := by
         rw [Scheme.homOfLE_ι]
     _ = _ := Category.assoc _ _ _
@@ -221,14 +220,14 @@ theorem affineDatum_toFun_gradeZeroHom (V : S.Opens) (s : Γ(S, V)) :
       = ((f ⁻¹ᵁ V).ι ≫ f).appLE V ⊤ (preimage_ι_comp_eq_top f V).ge s •
           (P.affineDatum V).toFun 0 ⟨1, SetLike.one_mem_graded _⟩ := by
   have hc : A.componentEquiv V 0 (A.gradeZeroHom V s) = s • A.one V := by
-    change (DirectSum.of (A.sectionPieces V) 0 (s • A.one V)) 0 = s • A.one V
+    show (DirectSum.of (A.sectionPieces V) 0 (s • A.one V)) 0 = s • A.one V
     exact DirectSum.of_eq_same _ _
   have h1 : A.componentEquiv V 0 ⟨1, SetLike.one_mem_graded _⟩ = A.one V := by
-    change (1 : A.sectionRing V) 0 = A.one V
+    show (1 : A.sectionRing V) 0 = A.one V
     rw [DirectSum.one_def]
     exact DirectSum.of_eq_same _ _
   rw [affineDatum_toFun_apply, affineDatum_toFun_apply, hc, h1]
-  change Stacks.AlgebraicGeometry.ProjChartRatioPullbackLocalMul.restrictPowSection P.L
+  show Stacks.AlgebraicGeometry.ProjChartRatioPullbackLocalMul.restrictPowSection P.L
       (f ⁻¹ᵁ V) 0 (P.value 0 V (s • A.one V)) = _
   rw [P.value_smul 0 V s (A.one V), restrictPowSection_smul]
   congr 1
@@ -247,29 +246,25 @@ variable (rp : RelativeProjData A)
 the relative homogeneous spectrum. -/
 theorem globalMorphism_comp_toBase : P.globalMorphism rp ≫ rp.toBase = P.toBase := by
   refine Scheme.hom_ext_of_affinePreimages P.toBase fun V => ?_
-  have e0 : (P.toBase ⁻¹ᵁ V.val).ι ≫ P.globalMorphism rp ≫ rp.toBase = P.piece rp V ≫ rp.toBase :=
+  have e0 : (P.toBase ⁻¹ᵁ V.1).ι ≫ P.globalMorphism rp ≫ rp.toBase = P.piece rp V ≫ rp.toBase :=
     (Category.assoc _ _ _).symm.trans (congrArg (· ≫ rp.toBase) (P.ι_globalMorphism rp V))
   have e1 : P.piece rp V ≫ rp.toBase
-      = (P.toBaseIso V.val V.property).hom ≫ (P.datumIso V.val).inv ≫
-          ((P.affineDatum V.val).glued ≫ projInclusionToOpen A V.val V.property ≫
-              (V.val : S.Opens).ι) := by
+      = (P.toBaseIso V.1 V.2).hom ≫ (P.datumIso V.1).inv ≫
+          ((P.affineDatum V.1).glued ≫ projInclusionToOpen A V.1 V.2 ≫ (V.1 : S.Opens).ι) := by
     simp only [piece, chartOver, Category.assoc]
-    exact congrArg (fun k => (P.toBaseIso V.val V.property).hom ≫ (P.datumIso V.val).inv ≫ k)
-      (Stacks.AlgebraicGeometry.RelativeProjFromSections.relativeChart_comp_toBase rp V.val
-          V.property
-        (P.affineDatum V.val))
-  have e4 : (P.toBaseIso V.val V.property).hom ≫ (P.datumIso V.val).inv = (P.pieceIso V.val
-      V.property).hom := rfl
-  calc (P.toBase ⁻¹ᵁ V.val).ι ≫ P.globalMorphism rp ≫ rp.toBase
-      = (P.toBaseIso V.val V.property).hom ≫ (P.datumIso V.val).inv ≫
-          ((P.affineDatum V.val).coveringOpen.ι ≫ (f ⁻¹ᵁ V.val).ι ≫ f) := by
-        rw [e0, e1, P.affineDatum_glued_comp_projInclusionToOpen_ι V.val V.property]
-    _ = ((P.pieceIso V.val V.property).hom ≫ (P.affineDatum V.val).coveringOpen.ι ≫
-        (f ⁻¹ᵁ V.val).ι) ≫ f := by
+    exact congrArg (fun k => (P.toBaseIso V.1 V.2).hom ≫ (P.datumIso V.1).inv ≫ k)
+      (Stacks.AlgebraicGeometry.RelativeProjFromSections.relativeChart_comp_toBase rp V.1 V.2
+        (P.affineDatum V.1))
+  have e4 : (P.toBaseIso V.1 V.2).hom ≫ (P.datumIso V.1).inv = (P.pieceIso V.1 V.2).hom := rfl
+  calc (P.toBase ⁻¹ᵁ V.1).ι ≫ P.globalMorphism rp ≫ rp.toBase
+      = (P.toBaseIso V.1 V.2).hom ≫ (P.datumIso V.1).inv ≫
+          ((P.affineDatum V.1).coveringOpen.ι ≫ (f ⁻¹ᵁ V.1).ι ≫ f) := by
+        rw [e0, e1, P.affineDatum_glued_comp_projInclusionToOpen_ι V.1 V.2]
+    _ = ((P.pieceIso V.1 V.2).hom ≫ (P.affineDatum V.1).coveringOpen.ι ≫ (f ⁻¹ᵁ V.1).ι) ≫ f := by
         rw [← e4]
         simp only [Category.assoc]
-    _ = (P.toBase ⁻¹ᵁ V.val).ι ≫ P.toBase := by
-        rw [P.pieceIso_comp_ι V.val V.property]
+    _ = (P.toBase ⁻¹ᵁ V.1).ι ≫ P.toBase := by
+        rw [P.pieceIso_comp_ι V.1 V.2]
         rfl
 
 end GradedPowerMap

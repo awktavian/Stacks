@@ -46,21 +46,21 @@ universe u v w x
 
 namespace Stacks.PseudoCoherent.DerivedInverseLimit
 
-variable (R : Type u) [CommRing R] [Small.{v} R]
+variable (R : Type u) [CommRing R] [Small.{max v w} R]
 
 /-- The countable products determined by a simultaneous choice of products in `D(R)`. -/
-theorem hasProductsOfShapeNat (P : DerivedProducts.{u, v} R) :
-    HasProductsOfShape ℕ (D.{u, v} R) := by
-  have : HasProductsOfShape (ULift.{v} ℕ) (D.{u, v} R) :=
+theorem hasProductsOfShapeNat (P : DerivedProducts.{u, v, w} R) :
+    HasProductsOfShape ℕ (D.{u, v, w} R) := by
+  have : HasProductsOfShape (ULift.{max v w} ℕ) (D.{u, v, w} R) :=
     ⟨fun F => by
-      have := P.hasProduct (ULift.{v} ℕ) (F.obj ∘ Discrete.mk)
+      have := P.hasProduct (ULift.{max v w} ℕ) (F.obj ∘ Discrete.mk)
       exact hasLimit_of_iso (Discrete.natIsoFunctor (F := F)).symm⟩
   exact hasLimitsOfShape_of_equivalence (Discrete.equivalence Equiv.ulift)
 
 /-- The canonical morphism `K ⊗ᴸ (∏ a, E a) ⟶ ∏ a, (K ⊗ᴸ E a)`. -/
 noncomputable def derivedTensorProductComparison
-    (T : DerivedTensorProduct.{u, v} R) (K : D.{u, v} R) {A : Type x}
-    (E : A → D.{u, v} R)
+    (T : DerivedTensorProduct.{u, v, w} R) (K : D.{u, v, w} R) {A : Type x}
+    (E : A → D.{u, v, w} R)
     [HasProduct E] [HasProduct (fun a => (T.tensor.obj K).obj (E a))] :
     (T.tensor.obj K).obj (∏ᶜ E) ⟶ ∏ᶜ fun a => (T.tensor.obj K).obj (E a) :=
   Pi.lift fun a => (T.tensor.obj K).map (Pi.π E a)
@@ -69,8 +69,8 @@ noncomputable def derivedTensorProductComparison
 projection `∏ a, E a ⟶ E a`. -/
 @[reassoc]
 theorem derivedTensorProductComparison_π
-    (T : DerivedTensorProduct.{u, v} R) (K : D.{u, v} R) {A : Type x}
-    (E : A → D.{u, v} R)
+    (T : DerivedTensorProduct.{u, v, w} R) (K : D.{u, v, w} R) {A : Type x}
+    (E : A → D.{u, v, w} R)
     [HasProduct E] [HasProduct (fun a => (T.tensor.obj K).obj (E a))] (a : A) :
     derivedTensorProductComparison R T K E ≫ Pi.π _ a =
       (T.tensor.obj K).map (Pi.π E a) := by
@@ -79,11 +79,11 @@ theorem derivedTensorProductComparison_π
 /-- For modules in degree zero, the Milnor-triangle comparison is exactly the comparison
 of Tag 0CYB, using the same products in the derived category. -/
 theorem derivedTensorProductComparison_single
-    (T : DerivedTensorProduct.{u, v} R)
-    (P : DerivedProducts.{u, v} R) (K : D.{u, v} R)
-    (A : Type v) (Q : A → ModuleCat.{v} (SmallRing.{u, v} R)) :
+    (T : DerivedTensorProduct.{u, v, w} R)
+    (P : DerivedProducts.{u, v, w} R) (K : D.{u, v, w} R)
+    (A : Type (max v w)) (Q : A → ModuleCat.{max v w} (SmallRing.{u, v, w} R)) :
     let S := DerivedCategory.singleFunctor
-      (ModuleCat.{v} (SmallRing.{u, v} R)) 0
+      (ModuleCat.{max v w} (SmallRing.{u, v, w} R)) 0
     letI := P.hasProduct A (fun a => S.obj (Q a))
     letI := P.hasProduct A (fun a => (T.tensor.obj K).obj (S.obj (Q a)))
     derivedTensorProductComparison R T K (fun a => S.obj (Q a)) =
@@ -102,32 +102,32 @@ private noncomputable def productULiftIso {C : Type*} [Category C] (X : ℕ → 
 /-- For pseudo-coherent `K`, the functor `K ⊗ᴸ -` commutes with countable products of
 modules in degree zero. -/
 theorem isIso_derivedTensorProductComparison_nat
-    (T : DerivedTensorProduct.{u, v} R)
-    (P : DerivedProducts.{u, v} R)
-    (K : D.{u, v} R) (hK : IsPseudoCoherent K)
-    (M : ℕ → ModuleCat.{v} (SmallRing.{u, v} R)) :
+    (T : DerivedTensorProduct.{u, v, w} R)
+    (P : DerivedProducts.{u, v, w} R)
+    (K : D.{u, v, w} R) (hK : IsPseudoCoherent K)
+    (M : ℕ → ModuleCat.{max v w} (SmallRing.{u, v, w} R)) :
     letI := hasProductsOfShapeNat R P
-    let S := DerivedCategory.singleFunctor (ModuleCat.{v} (SmallRing.{u, v} R)) 0
+    let S := DerivedCategory.singleFunctor (ModuleCat.{max v w} (SmallRing.{u, v, w} R)) 0
     IsIso (derivedTensorProductComparison R T K fun n => S.obj (M n)) := by
   have := hasProductsOfShapeNat R P
   dsimp only
   let S := DerivedCategory.singleFunctor
-    (ModuleCat.{v} (SmallRing.{u, v} R)) 0
+    (ModuleCat.{max v w} (SmallRing.{u, v, w} R)) 0
   let F := T.tensor.obj K
   let c := derivedTensorProductComparison R T K (fun n => S.obj (M n))
-  change IsIso c
+  show IsIso c
   obtain ⟨E, hE, ⟨eK⟩⟩ := id hK
   obtain ⟨b, hb⟩ := hE.upperBound
   let Kminus : DerivedCategory.Minus
-      (ModuleCat.{v} (SmallRing.{u, v} R)) :=
+      (ModuleCat.{max v w} (SmallRing.{u, v, w} R)) :=
     ⟨K, ⟨b, DerivedCategory.TStructure.t.isLE_of_iso eK b⟩⟩
-  let A := ULift.{v} ℕ
-  let EU : A → D.{u, v} R := fun a => S.obj (M a.down)
+  let A := ULift.{max v w} ℕ
+  let EU : A → D.{u, v, w} R := fun a => S.obj (M a.down)
   let := P.hasProduct A EU
   let := P.hasProduct A (fun a => F.obj (EU a))
   let cU := derivedTensorProductComparison R T K EU
   have : IsIso cU := by
-    change IsIso (derivedTensorProductComparison R T K (fun a : A => S.obj (M a.down)))
+    show IsIso (derivedTensorProductComparison R T K (fun a : A => S.obj (M a.down)))
     rw [derivedTensorProductComparison_single R T P K A (fun a => M a.down)]
     have hprod := (pseudoCoherent_iff_derivedTensor_preserves_products T P Kminus 0).1.out 1 2
     exact hprod.mp hK A (fun a => M a.down)
@@ -138,9 +138,9 @@ theorem isIso_derivedTensorProductComparison_nat
     intro n
     have heFE : eFE.inv ≫ Pi.π (fun n => F.obj (S.obj (M n))) n =
         Pi.π (fun a => F.obj (EU a)) (ULift.up n) :=
-      Pi.lift_comp_π _ _
+      Pi.lift_π _ _
     have heE : eE.hom ≫ Pi.π EU (ULift.up n) = Pi.π (fun n => S.obj (M n)) n :=
-      Pi.lift_comp_π _ _
+      Pi.lift_π _ _
     have hcUπ : cU ≫ Pi.π (fun a => F.obj (EU a)) (ULift.up n) =
         F.map (Pi.π EU (ULift.up n)) := by
       simpa [cU, F] using derivedTensorProductComparison_π R T K EU (ULift.up n)
@@ -154,8 +154,8 @@ theorem isIso_derivedTensorProductComparison_nat
 /-- The comparison `derivedTensorProductComparison` intertwines the Milnor maps of `(Eₙ)` and
 of `(K ⊗ᴸ Eₙ)`. -/
 theorem derivedTensorProductComparison_milnorMap
-    (T : DerivedTensorProduct.{u, v} R) (K : D.{u, v} R)
-    [HasProductsOfShape ℕ (D.{u, v} R)] (E : ℕ → D.{u, v} R)
+    (T : DerivedTensorProduct.{u, v, w} R) (K : D.{u, v, w} R)
+    [HasProductsOfShape ℕ (D.{u, v, w} R)] (E : ℕ → D.{u, v, w} R)
     (f : ∀ n, E (n + 1) ⟶ E n) :
     (T.tensor.obj K).map (milnorMap E f) ≫ derivedTensorProductComparison R T K E =
       derivedTensorProductComparison R T K E ≫
@@ -166,8 +166,8 @@ theorem derivedTensorProductComparison_milnorMap
   apply Pi.hom_ext
   intro n
   rw [Category.assoc, derivedTensorProductComparison_π, ← F.map_comp]
-  simp only [milnorMap, Pi.lift_comp_π, F.map_sub, F.map_comp]
-  rw [Category.assoc, Pi.lift_comp_π, Preadditive.comp_sub,
+  simp only [milnorMap, Pi.lift_π, F.map_sub, F.map_comp]
+  rw [Category.assoc, Pi.lift_π, Preadditive.comp_sub,
     derivedTensorProductComparison_π, derivedTensorProductComparison_π_assoc]
 
 /-- **Stacks Project, Tag 0D2L.** Let `K` be pseudo-coherent and `(Mₙ)` an inverse
@@ -177,21 +177,21 @@ system of modules. If `L` and `L'` are derived inverse limits of `(Mₙ)` and
 comparison induced by the two Milnor triangles. -/
 @[stacks 0D2L]
 theorem derivedLimit_tensor_iso
-    (T : DerivedTensorProduct.{u, v} R)
-    (P : DerivedProducts.{u, v} R)
-    (K : D.{u, v} R) (hK : IsPseudoCoherent K)
-    (M : ℕ → ModuleCat.{v} (SmallRing.{u, v} R))
+    (T : DerivedTensorProduct.{u, v, w} R)
+    (P : DerivedProducts.{u, v, w} R)
+    (K : D.{u, v, w} R) (hK : IsPseudoCoherent K)
+    (M : ℕ → ModuleCat.{max v w} (SmallRing.{u, v, w} R))
     (t : ∀ n, M (n + 1) ⟶ M n) :
     letI := hasProductsOfShapeNat R P
-    let S := DerivedCategory.singleFunctor (ModuleCat.{v} (SmallRing.{u, v} R)) 0
-    ∀ (L : D.{u, v} R) (ι : L ⟶ ∏ᶜ fun n => S.obj (M n))
+    let S := DerivedCategory.singleFunctor (ModuleCat.{max v w} (SmallRing.{u, v, w} R)) 0
+    ∀ (L : D.{u, v, w} R) (ι : L ⟶ ∏ᶜ fun n => S.obj (M n))
       (δ : (∏ᶜ fun n => S.obj (M n)) ⟶ L⟦(1 : ℤ)⟧)
-      (_ : IsMilnorTriangle (A := SmallRing.{u, v} R) (fun n => S.obj (M n))
+      (_ : IsMilnorTriangle (A := SmallRing.{u, v, w} R) (fun n => S.obj (M n))
         (fun n => S.map (t n)) L ι δ)
-      (L' : D.{u, v} R)
+      (L' : D.{u, v, w} R)
       (ι' : L' ⟶ ∏ᶜ fun n => (T.tensor.obj K).obj (S.obj (M n)))
       (δ' : (∏ᶜ fun n => (T.tensor.obj K).obj (S.obj (M n))) ⟶ L'⟦(1 : ℤ)⟧)
-      (_ : IsMilnorTriangle (A := SmallRing.{u, v} R)
+      (_ : IsMilnorTriangle (A := SmallRing.{u, v, w} R)
         (fun n => (T.tensor.obj K).obj (S.obj (M n)))
         (fun n => (T.tensor.obj K).map (S.map (t n))) L' ι' δ'),
       ∃ e : L' ≅ (T.tensor.obj K).obj L,
@@ -201,7 +201,7 @@ theorem derivedLimit_tensor_iso
   dsimp only
   intro L ι δ hL L' ι' δ' hL'
   let S := DerivedCategory.singleFunctor
-    (ModuleCat.{v} (SmallRing.{u, v} R)) 0
+    (ModuleCat.{max v w} (SmallRing.{u, v, w} R)) 0
   let F := T.tensor.obj K
   let c := derivedTensorProductComparison R T K (fun n => S.obj (M n))
   have hc : IsIso c := isIso_derivedTensorProductComparison_nat R T P K hK M
@@ -235,7 +235,7 @@ theorem derivedLimit_tensor_iso
   refine ⟨asIso f, ?_⟩
   unfold Functor.mapTriangle at hf
   change ι' ≫ cinv = f ≫ F.map ι at hf
-  change f ≫ F.map ι ≫ c = ι'
+  show f ≫ F.map ι ≫ c = ι'
   rw [← Category.assoc, ← hf, Category.assoc, hc₂, Category.comp_id]
 
 end Stacks.PseudoCoherent.DerivedInverseLimit

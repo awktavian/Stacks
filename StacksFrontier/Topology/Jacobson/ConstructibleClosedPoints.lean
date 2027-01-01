@@ -227,7 +227,7 @@ commutes with unions and complements. -/
 theorem restrictToClosedPoints_bijective [JacobsonSpace X] :
     Function.Bijective
       (fun E : {E : Set X // IsConstructible E} =>
-        (⟨restrictToClosedPoints E.val, isConstructible_restrictToClosedPoints E.property⟩ :
+        (⟨restrictToClosedPoints E.1, isConstructible_restrictToClosedPoints E.2⟩ :
           {F : Set (closedPoints X) // IsConstructible F})) := by
   constructor
   · rintro ⟨E, hE⟩ ⟨F, hF⟩ heq

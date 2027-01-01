@@ -55,7 +55,7 @@ universe u c c' c''
 
 attribute [local instance 2000] CategoryTheory.Abelian.hasBinaryBiproducts
 
-variable {X : RingedSite.{c, u, u}} {Y : RingedSite.{c', u, u}} {Z : RingedSite.{c'', u, u}}
+variable {X : RingedTopos.{u, c, u}} {Y : RingedTopos.{u, c', u}} {Z : RingedTopos.{u, c'', u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [Z.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -183,8 +183,8 @@ lemma comp_hom_hom_of_eq_inv {C : Type*} [Category C] {P Q Q' R S T : C}
 
 section Model
 
-variable (TX : Stacks.SheafOfModules.DerivedTensorProduct.{c, u, u} X)
-  (TY : Stacks.SheafOfModules.DerivedTensorProduct.{c', u, u} Y)
+variable (TX : Stacks.SheafOfModules.DerivedTensorProduct.{c, u, u} X.toRingedSite)
+  (TY : Stacks.SheafOfModules.DerivedTensorProduct.{c', u, u} Y.toRingedSite)
 
 /-- **Stacks 07A4 at a pair of K-flat complexes with flat terms**, followed by the
 identifications `Lf^*(QK) ≅ Q(f^*K)` and the K-flat comparison of Stacks 06YU: it is the K-flat
@@ -226,14 +226,13 @@ lemma map_comp_eq_map_comp₃ {C D : Type*} [Category C] [Category D] (F : C ⥤
 
 section Composite
 
-variable (TX : Stacks.SheafOfModules.DerivedTensorProduct.{c, u, u} X)
-  (TY : Stacks.SheafOfModules.DerivedTensorProduct.{c', u, u} Y)
-  (TZ : Stacks.SheafOfModules.DerivedTensorProduct.{c'', u, u} Z)
+variable (TX : Stacks.SheafOfModules.DerivedTensorProduct.{c, u, u} X.toRingedSite)
+  (TY : Stacks.SheafOfModules.DerivedTensorProduct.{c', u, u} Y.toRingedSite)
+  (TZ : Stacks.SheafOfModules.DerivedTensorProduct.{c'', u, u} Z.toRingedSite)
 
 open Stacks.Cohomology.DerivedPullbackCompositionOfToposHom
   Stacks.Sheaves.DerivedPullback.KFlatPullbackOfToposHom
 
-omit [HasSheafify X.J (Type u)] [HasSheafify Y.J (Type u)] [HasSheafify Z.J (Type u)] in
 /-- The compatibility of the comparison of total tensor complexes with the compositor,
 `pullbackTensorTotalComplexIso_comp`, read in the derived category. -/
 lemma Q_map_pullbackTensorTotalComplexIso_comp
@@ -246,7 +245,7 @@ lemma Q_map_pullbackTensorTotalComplexIso_comp
         ((pullbackComplex g).obj L)).hom ≫
       DerivedCategory.Q.map (HomologicalComplex.mapBifunctorMap
         (pullbackComplexCompIso f g K).hom (pullbackComplexCompIso f g L).hom
-        (Stacks.SheafOfModules.Tensor.sheafTensor X.O) (ComplexShape.up ℤ)) :=
+        (Stacks.SheafOfModules.Tensor.sheafTensor X.toRingedSite.O) (ComplexShape.up ℤ)) :=
   map_comp_eq_map_comp₃ DerivedCategory.Q (pullbackTensorTotalComplexIso_comp f g K L)
 
 /-- The K-flat comparison of Stacks 06YU on the source is natural along the compositor of
@@ -271,7 +270,7 @@ lemma comparison_naturality_pullbackComplexCompIso
           (isFlat_pullbackComplex_X g L hflatL))).hom ≫
       DerivedCategory.Q.map (HomologicalComplex.mapBifunctorMap
         (pullbackComplexCompIso f g K).hom (pullbackComplexCompIso f g L).hom
-        (Stacks.SheafOfModules.Tensor.sheafTensor X.O) (ComplexShape.up ℤ)) :=
+        (Stacks.SheafOfModules.Tensor.sheafTensor X.toRingedSite.O) (ComplexShape.up ℤ)) :=
   (Category.assoc _ _ _).trans (TX.comparison_naturality (pullbackComplexCompIso f g K).hom
     (pullbackComplexCompIso f g L).hom _ _ _ _)
 
@@ -358,7 +357,7 @@ theorem derivedPullbackTensorIso_comp_app_model
     (κM := DerivedCategory.Q.map (pullbackComplexCompIso f g _).hom)
     (κT := DerivedCategory.Q.map (HomologicalComplex.mapBifunctorMap
       (pullbackComplexCompIso f g K).hom (pullbackComplexCompIso f g L).hom
-      (Stacks.SheafOfModules.Tensor.sheafTensor X.O) (ComplexShape.up ℤ)))
+      (Stacks.SheafOfModules.Tensor.sheafTensor X.toRingedSite.O) (ComplexShape.up ℤ)))
     (derivedPullbackCompIso f g).hom (derivedPullbackTensorIso g TY TZ).hom
     (derivedPullbackTensorIso f TX TY).hom (derivedPullbackTensorIso (g.comp f) TX TZ).hom
     _ _ (inferInstanceAs (Mono ((Functor.uncurry.obj TX.tensor).mapIso
@@ -405,8 +404,8 @@ open Stacks.Cohomology.DerivedPullbackCompositionOfToposHom
 
 universe d d' e e'
 
-variable {X' : RingedSite.{d, u, u}} {X₁ : RingedSite.{d', u, u}} {Y' : RingedSite.{e, u, u}}
-  {Y₁ : RingedSite.{e', u, u}}
+variable {X' : RingedTopos.{u, d, u}} {X₁ : RingedTopos.{u, d', u}} {Y' : RingedTopos.{u, e, u}}
+  {Y₁ : RingedTopos.{u, e', u}}
   [X'.J.HasSheafCompose (forget RingCat.{u})] [X₁.J.HasSheafCompose (forget RingCat.{u})]
   [Y'.J.HasSheafCompose (forget RingCat.{u})] [Y₁.J.HasSheafCompose (forget RingCat.{u})]
   [X'.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -425,10 +424,10 @@ variable {X' : RingedSite.{d, u, u}} {X₁ : RingedSite.{d', u, u}} {Y' : Ringed
   [HasSheafify Y₁.J (Type u)]
   (f : RingedToposHom X₁ Y₁) (g' : RingedToposHom X' X₁) (f' : RingedToposHom X' Y')
   (g : RingedToposHom Y' Y₁) (h : g.comp f' = f.comp g')
-  (TX' : Stacks.SheafOfModules.DerivedTensorProduct.{d, u, u} X')
-  (TX : Stacks.SheafOfModules.DerivedTensorProduct.{d', u, u} X₁)
-  (TY' : Stacks.SheafOfModules.DerivedTensorProduct.{e, u, u} Y')
-  (TY : Stacks.SheafOfModules.DerivedTensorProduct.{e', u, u} Y₁)
+  (TX' : Stacks.SheafOfModules.DerivedTensorProduct.{d, u, u} X'.toRingedSite)
+  (TX : Stacks.SheafOfModules.DerivedTensorProduct.{d', u, u} X₁.toRingedSite)
+  (TY' : Stacks.SheafOfModules.DerivedTensorProduct.{e, u, u} Y'.toRingedSite)
+  (TY : Stacks.SheafOfModules.DerivedTensorProduct.{e', u, u} Y₁.toRingedSite)
 
 /-- **The four isomorphisms of Stacks 07A4 around a commutative square of ringed topoi are
 compatible.** For a commutative square `g ∘ f' = f ∘ g'` of morphisms of ringed topoi, the two

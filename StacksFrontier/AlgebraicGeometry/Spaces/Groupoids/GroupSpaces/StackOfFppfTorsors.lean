@@ -95,8 +95,8 @@ theorem isFppfTorsor_of_hom_comparison {T : SheafTorsors G.obj} {T' : FppfTorsor
       AlgebraicSpaces 𝒞 S hS) ⟶ Utgt := ObjectProperty.homMk (yoneda.map b)
   let fA (i : I) : A i ⟶ Utgt := ObjectProperty.homMk (f i)
   let A' (i : I) : AlgebraicSpaces 𝒞 S hS := AlgebraicSpaces.fiberProduct 𝒞 S hS g (fA i)
-  let f' (i : I) : (A' i).obj ⟶ yoneda.obj T.base := pullback.fst g.hom (fA i).hom
-  refine ⟨T.isPseudoTorsor, I, (fun i => (A' i).obj), f', (fun i => (A' i).property),
+  let f' (i : I) : (A' i).1 ⟶ yoneda.obj T.base := pullback.fst g.hom (fA i).hom
+  refine ⟨T.isPseudoTorsor, I, (fun i => (A' i).1), f', (fun i => (A' i).property),
     isFppfCovering_fibreProduct 𝒞 S hS A fA g hcover, ?_⟩
   intro i
   obtain ⟨s⟩ := hsections i
@@ -258,7 +258,7 @@ private theorem comparisonRestriction_isRestrictionOf {W V Ux Uy : BigFppfOver �
     Functor.IsRestrictionOf _ g hfx hfy (comparisonRestriction fx hx xr)
       (comparisonRestriction fy hy yr) (comparisonRestriction mx hx xs)
       (comparisonRestriction my hy ys) ((comparison hB G).map α) ((comparison hB G).map β) := by
-  change (comparison hB G).map β ≫ _ = _ ≫ (comparison hB G).map α
+  show (comparison hB G).map β ≫ _ = _ ≫ (comparison hB G).map α
   rw [← comparisonRestriction_compTo g fy hfy yr ys,
     ← comparisonRestriction_compTo g fx hfx xr xs]
   exact map_comp_eq_map_comp (comparison hB G) h

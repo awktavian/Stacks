@@ -115,18 +115,6 @@ namespace AlgebraicGeometry.Space.SpacesEtale
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS)
 
-/-- Presheaves of types on the big fppf site of `S` have pullbacks. Recorded here because
-instance search for it times out at the default budget under this file's imports. -/
-private instance hasPullbacksPresheaf : HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  inferInstance
-
-/-- Any cospan of presheaves of types on the big fppf site of `S` has a limit, read off
-`hasPullbacksPresheaf` so that instance search does not have to find it. -/
-private instance (priority := high) hasLimitCospanPresheaf
-    {F G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : F ⟶ H) (g : G ⟶ H) :
-    HasLimit (cospan f g) :=
-  (hasPullbacksPresheaf B S hS).has_limit (cospan f g)
-
 /-! ### Morphisms of the spaces-étale site -/
 
 /-- A morphism of the spaces-étale site of `X` is étale as a morphism of algebraic spaces:
@@ -239,10 +227,10 @@ spaces étale over `X` is étale, and joint surjectivity on points is the coveri
 itself. -/
 theorem isEtaleCovering_of_isCovering {V : SpacesEtale B S hS X}
     {I : Type (u + 1)} (Xi : I → SpacesEtale B S hS X) (f : ∀ i, Xi i ⟶ V)
-    (hf : ∀ x : points B S hS ((toSpaces B S hS X).obj V).obj, ∃ i, ∃ y,
-      pointsMap B S hS ((toSpaces B S hS X).obj (Xi i)).obj
+    (hf : ∀ x : points B S hS ((toSpaces B S hS X).obj V).1, ∃ i, ∃ y,
+      pointsMap B S hS ((toSpaces B S hS X).obj (Xi i)).1
         ((toSpaces B S hS X).map (f i)).hom y = x) :
-    IsEtaleCovering B S hS (fun i => ((toSpaces B S hS X).obj (Xi i)).obj)
+    IsEtaleCovering B S hS (fun i => ((toSpaces B S hS X).obj (Xi i)).1)
       (fun i => ((toSpaces B S hS X).map (f i)).hom) := by
   refine ⟨((toSpaces B S hS X).obj V).property,
     fun i => ((toSpaces B S hS X).obj (Xi i)).property,
@@ -256,7 +244,7 @@ for a covering family of the spaces-étale site of `X`. -/
 private theorem isSheafFor_yoneda_of_spacesEtaleCovering
     {V : SpacesEtale B S hS X} {I : Type (u + 1)} (Xi : I → SpacesEtale B S hS X)
     (f : ∀ i, Xi i ⟶ V)
-    (hf : IsEtaleCovering B S hS (fun i => ((toSpaces B S hS X).obj (Xi i)).obj)
+    (hf : IsEtaleCovering B S hS (fun i => ((toSpaces B S hS X).obj (Xi i)).1)
       (fun i => ((toSpaces B S hS X).map (f i)).hom))
     (A : BigFppfOver B S hS) :
     Presieve.IsSheafFor
@@ -277,7 +265,7 @@ theorem isSheaf_yoneda (A : BigFppfOver B S hS) :
   rw [Precoverage.isSheaf_toGrothendieck_iff]
   intro V W g R hR
   obtain ⟨E, rfl, hE⟩ := hR
-  have hcov : IsEtaleCovering B S hS (fun i => ((toSpaces B S hS X).obj (E.X i)).obj)
+  have hcov : IsEtaleCovering B S hS (fun i => ((toSpaces B S hS X).obj (E.X i)).1)
       (fun i => ((toSpaces B S hS X).map (E.f i)).hom) :=
     isEtaleCovering_of_isCovering B S hS X E.X E.f hE
   have hpb (i : E.I₀) : IsPullback (pbFst g (E.f i)) (pbSnd g (E.f i)) g (E.f i) :=
@@ -342,7 +330,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The ringed site `(X_{spaces,étale}, 𝒪_X)` of an algebraic space `X`: its spaces-étale site
 of Stacks 03G0, together with the sheaf of global regular functions. -/
-noncomputable abbrev spacesEtaleRingedTopos (X : AlgebraicSpaces B S hS) : RingedSite where
+noncomputable abbrev spacesEtaleRingedTopos (X : AlgebraicSpaces B S hS) : RingedTopos where
   C := SpacesEtale B S hS X
   J := SpacesEtale.topology B S hS X
   O := SpacesEtale.structureSheaf B S hS X
@@ -363,7 +351,7 @@ attribute [local instance] spacesEtaleLocalization_isContinuous
 /-- The localized ringed site `(Y_{spaces,étale}/X, 𝒪_Y|_{Y_{spaces,étale}/X})` of an étale
 morphism `f : X ⟶ Y`: the localization of the spaces-étale site of `Y` at the object `f`,
 with the restriction of the structure sheaf of `Y`. -/
-noncomputable abbrev spacesEtaleRingedToposOver : RingedSite where
+noncomputable abbrev spacesEtaleRingedToposOver : RingedTopos where
   C := Over (etaleObject B S hS f hf)
   J := (SpacesEtale.topology B S hS Y).over (etaleObject B S hS f hf)
   O := (SpacesEtale.structureSheaf B S hS Y).over (etaleObject B S hS f hf)
@@ -377,7 +365,7 @@ theorem spacesEtaleLocalization_toSpaces :
       SpacesEtale.toSpaces B S hS X := by
   rw [← Over.post_forget_eq_forget_comp (SpacesEtale.toSpaces B S hS Y)
     (etaleObject B S hS f hf)]
-  change ((spacesEtaleLocalization B S hS f hf).functor ⋙
+  show ((spacesEtaleLocalization B S hS f hf).functor ⋙
     Over.post (SpacesEtale.toSpaces B S hS Y)) ⋙ Over.forget X = _
   rw [spacesEtaleLocalization_slice B S hS f hf]
   rfl

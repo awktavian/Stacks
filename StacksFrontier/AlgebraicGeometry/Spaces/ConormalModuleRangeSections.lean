@@ -60,6 +60,11 @@ open CategoryTheory
 
 universe u
 
+/- The global instance `Abelian (SheafOfModules.{max u v r w} O)` leaves a stuck universe
+constraint against the `𝒪_X`-modules at the universe of the schemes. -/
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -119,7 +124,7 @@ theorem baseRingTensorSection_eqToHom (X : AlgebraicSpaces B S hS) {R : Type u} 
 /-- Pulling back sections along equal morphisms, read through the identification of the
 pulled-back modules. -/
 theorem modulePullbackGlobalSection_eqToHom_obj {X Y : AlgebraicSpaces B S hS} {f f' : X ⟶ Y}
-    (h : f = f') {M : Modules.{u, u} B S hS Y.obj Y.property}
+    (h : f = f') {M : Modules.{u, u} B S hS Y.1 Y.2}
     (s : SheafOfModules.unit (structureRingSheaf B S hS Y) ⟶ M) :
     modulePullbackGlobalSection B S hS f s ≫
         eqToHom (congrArg (fun f => (modulePullback B S hS f).obj M) h) =
@@ -129,7 +134,7 @@ theorem modulePullbackGlobalSection_eqToHom_obj {X Y : AlgebraicSpaces B S hS} {
 
 /-- Pulling back twice, read on the pullback along the composite. -/
 theorem modulePullbackGlobalSection_comp_modulePullbackCompIso_inv {X Y Z : AlgebraicSpaces B S hS}
-    (g : Z ⟶ X) (f : X ⟶ Y) {M : Modules.{u, u} B S hS Y.obj Y.property}
+    (g : Z ⟶ X) (f : X ⟶ Y) {M : Modules.{u, u} B S hS Y.1 Y.2}
     (s : SheafOfModules.unit (structureRingSheaf B S hS Y) ⟶ M) :
     modulePullbackGlobalSection B S hS (g ≫ f) s ≫ (modulePullbackCompIso B S hS g f).inv.app M =
       modulePullbackGlobalSection B S hS g (modulePullbackGlobalSection B S hS f s) :=
@@ -139,8 +144,7 @@ theorem modulePullbackGlobalSection_comp_modulePullbackCompIso_inv {X Y Z : Alge
 /-- `AlgebraicGeometry.Space.modulePullbackGlobalSection_comp_modulePullbackCompIso_inv`, with the
 inverse of the component isomorphism. -/
 theorem modulePullbackGlobalSection_comp_modulePullbackCompIso_app_inv
-    {X Y Z : AlgebraicSpaces B S hS} (g : Z ⟶ X) (f : X ⟶
-        Y) {M : Modules.{u, u} B S hS Y.obj Y.property}
+    {X Y Z : AlgebraicSpaces B S hS} (g : Z ⟶ X) (f : X ⟶ Y) {M : Modules.{u, u} B S hS Y.1 Y.2}
     (s : SheafOfModules.unit (structureRingSheaf B S hS Y) ⟶ M) :
     modulePullbackGlobalSection B S hS (g ≫ f) s ≫ ((modulePullbackCompIso B S hS g f).app M).inv =
       modulePullbackGlobalSection B S hS g (modulePullbackGlobalSection B S hS f s) :=
@@ -149,8 +153,7 @@ theorem modulePullbackGlobalSection_comp_modulePullbackCompIso_app_inv
 /-- `AlgebraicGeometry.Space.modulePullbackGlobalSection_modulePullbackGlobalSection`, with the
 component isomorphism of the comparison. -/
 theorem modulePullbackGlobalSection_comp_modulePullbackCompIso_app_hom
-    {X Y Z : AlgebraicSpaces B S hS} (g : Z ⟶ X) (f : X ⟶
-        Y) {M : Modules.{u, u} B S hS Y.obj Y.property}
+    {X Y Z : AlgebraicSpaces B S hS} (g : Z ⟶ X) (f : X ⟶ Y) {M : Modules.{u, u} B S hS Y.1 Y.2}
     (s : SheafOfModules.unit (structureRingSheaf B S hS Y) ⟶ M) :
     modulePullbackGlobalSection B S hS g (modulePullbackGlobalSection B S hS f s) ≫
         ((modulePullbackCompIso B S hS g f).app M).hom =
@@ -160,7 +163,7 @@ theorem modulePullbackGlobalSection_comp_modulePullbackCompIso_app_hom
 section Ideal
 
 variable {W : AlgebraicSpaces B S hS} {T : BigFppfOver B S hS} (g : W ⟶ schemeSpace T)
-  (Z : ClosedSubspaces B S hS (schemeSpace T).obj)
+  (Z : ClosedSubspaces B S hS (schemeSpace T).1)
 
 /-- **The section `1 ⊗ a` of `𝒪_W ⊗_R I` goes to the section `g^♯ a` of the ideal of
 `g⁻¹(Z)`.** -/
@@ -184,7 +187,7 @@ variable {T T' : BigFppfOver B S hS} (j : T ⟶ T')
 /-- The global section `c` of the defining ideal sheaf of a closed subspace `T ⊆ T'`, `c` a
 function on `T'` vanishing on `T`. -/
 abbrev rangeIdealSection (c : closedSubspaceBaseIdeal B S hS (rangeSubspace B S hS j hj)) :
-    unitModule B S hS (schemeSpace T').property ⟶
+    unitModule B S hS (schemeSpace T').2 ⟶
       (definingIdealSheaf B S hS (schemeSpace T') (rangeSubspace B S hS j hj)).toSheafOfModules :=
   preimageIdealSection B S hS (𝟙 (schemeSpace T')) (rangeSubspace B S hS j hj) c ≫
     eqToHom (congrArg (fun Z => (definingIdealSheaf B S hS (schemeSpace T') Z).toSheafOfModules)
@@ -194,14 +197,14 @@ abbrev rangeIdealSection (c : closedSubspaceBaseIdeal B S hS (rangeSubspace B S 
 `AlgebraicGeometry.Space.rangeSubspace`, typed as a module on
 `AlgebraicGeometry.Space.closedSubspaceRangeSpace`. -/
 def rangeConormalModule :
-    Modules.{u, u} B S hS (closedSubspaceRangeSpace B S hS j hj).obj
-      (closedSubspaceRangeSpace B S hS j hj).property :=
+    Modules.{u, u} B S hS (closedSubspaceRangeSpace B S hS j hj).1
+      (closedSubspaceRangeSpace B S hS j hj).2 :=
   conormalModule B S hS (schemeSpace T') (rangeSubspace B S hS j hj)
 
 /-- **The class of `c` in the conormal module of `T ⊆ T'`**: the pullback of the section `c` of
 the defining ideal sheaf to the closed subspace, `c` a function on `T'` vanishing on `T`. -/
 def rangeConormalSection (c : closedSubspaceBaseIdeal B S hS (rangeSubspace B S hS j hj)) :
-    unitModule B S hS (closedSubspaceRangeSpace B S hS j hj).property ⟶
+    unitModule B S hS (closedSubspaceRangeSpace B S hS j hj).2 ⟶
       rangeConormalModule B S hS j hj :=
   modulePullbackGlobalSection B S hS
     (subspaceInclusion B S hS (schemeSpace T') (rangeSubspace B S hS j hj))

@@ -127,14 +127,16 @@ universe u u' w w'
 variable {R : Type u} {σ : Type w} [CommRing R] [SetLike σ R] [AddSubgroupClass σ R]
   {𝒜 : ℕ → σ} [GradedRing 𝒜]
 
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 attribute [local implicit_reducible]
   Stacks.SheafOfModules.TensorSheafification.structureSheaf
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 /-- The product of two fractions with denominator `1`. -/
 public theorem mkOne_mul_mkOne (P : Submonoid R) (a b : R) :
     LocalizedModule.mk a (1 : P) * LocalizedModule.mk b (1 : P)
       = LocalizedModule.mk (a * b) (1 : P) := by
-  change Localization.mk a (1 : P) * Localization.mk b (1 : P) = Localization.mk (a * b) (1 : P)
+  show Localization.mk a (1 : P) * Localization.mk b (1 : P) = Localization.mk (a * b) (1 : P)
   rw [Localization.mk_mul]
   exact Localization.mk_eq_mk_iff.mpr (Localization.r_of_eq (by simp))
 
@@ -153,13 +155,13 @@ public theorem app_eq_self_of_values_mkOne' {m : ℤ} {N : ℕ} (hm : (N : ℤ) 
     (hfix : (α (N : ℤ)).val.app (op ⊤) (degreeSection 𝒜 N ⟨a, ha⟩) = degreeSection 𝒜 N ⟨a, ha⟩)
     (W : Opens (ProjectiveSpectrum.top 𝒜)) (s : (twistingSheaf 𝒜 m).val.obj (op W))
     (hs : ∀ y : W,
-      s.val y = LocalizedModule.mk a (1 : y.val.asHomogeneousIdeal.toIdeal.primeCompl)) :
+      s.1 y = LocalizedModule.mk a (1 : y.1.asHomogeneousIdeal.toIdeal.primeCompl)) :
     (α m).val.app (op W) s = s := by
   subst hm
   have hres : (twistingSheaf 𝒜 (N : ℤ)).val.map (homOfLE (le_top : W ≤ ⊤)).op
       (degreeSection 𝒜 N ⟨a, ha⟩) = s :=
     Subtype.ext (funext fun y =>
-      (degreeSection_apply 𝒜 N ⟨a, ha⟩ ⟨y.val, trivial⟩).trans (hs y).symm)
+      (degreeSection_apply 𝒜 N ⟨a, ha⟩ ⟨y.1, trivial⟩).trans (hs y).symm)
   rw [← hres, PresheafOfModules.naturality_apply, hfix]
 
 /-- **The cancellation step of relative rigidity.** -/
@@ -171,30 +173,30 @@ public theorem app_degreeSection_apply (hmul : IsMultiplicative α) (k : ℕ) (a
     (hfixag : (α (k : ℤ)).val.app (op ⊤) (degreeSection 𝒜 k ⟨(a : R) * g, hag⟩)
       = degreeSection 𝒜 k ⟨(a : R) * g, hag⟩)
     (x : (⊤ : Opens (ProjectiveSpectrum.top 𝒜)))
-    (hx : g ∉ x.val.asHomogeneousIdeal) :
-    ((α (k : ℤ)).val.app (op ⊤) (degreeSection 𝒜 k a)).val x = (degreeSection 𝒜 k a).val x := by
+    (hx : g ∉ x.1.asHomogeneousIdeal) :
+    ((α (k : ℤ)).val.app (op ⊤) (degreeSection 𝒜 k a)).1 x = (degreeSection 𝒜 k a).1 x := by
   have hs : ∀ y : (⊤ : Opens (ProjectiveSpectrum.top 𝒜)),
       (absoluteTwistProduct 𝒜 (k : ℤ) ((0 : ℕ) : ℤ) ⊤ (degreeSection 𝒜 k a)
-        (degreeSection 𝒜 0 ⟨g, hg⟩)).val y =
+        (degreeSection 𝒜 0 ⟨g, hg⟩)).1 y =
       LocalizedModule.mk ((a : R) * g)
-        (1 : y.val.asHomogeneousIdeal.toIdeal.primeCompl) := by
+        (1 : y.1.asHomogeneousIdeal.toIdeal.primeCompl) := by
     intro y
     refine Eq.trans (absoluteTwistProduct_apply 𝒜 (k : ℤ) ((0 : ℕ) : ℤ) ⊤ _ _ y) ?_
-    rw [degreeSection_apply 𝒜 k a ⟨y.val, trivial⟩,
-      degreeSection_apply 𝒜 0 ⟨g, hg⟩ ⟨y.val, trivial⟩]
+    rw [degreeSection_apply 𝒜 k a ⟨y.1, trivial⟩,
+      degreeSection_apply 𝒜 0 ⟨g, hg⟩ ⟨y.1, trivial⟩]
     exact mkOne_mul_mkOne _ _ _
   have h1 := app_eq_self_of_values_mkOne' (α := α)
     (m := (k : ℤ) + ((0 : ℕ) : ℤ)) (N := k) (by simp) hag hfixag ⊤ _ hs
   have h2 := hmul (k : ℤ) ((0 : ℕ) : ℤ) ⊤ (degreeSection 𝒜 k a) (degreeSection 𝒜 0 ⟨g, hg⟩)
-  have h4 : ((α (k : ℤ)).val.app (op ⊤) (degreeSection 𝒜 k a)).val x *
-        ((α ((0 : ℕ) : ℤ)).val.app (op ⊤) (degreeSection 𝒜 0 ⟨g, hg⟩)).val x =
-      (degreeSection 𝒜 k a).val x * (degreeSection 𝒜 0 ⟨g, hg⟩).val x :=
+  have h4 : ((α (k : ℤ)).val.app (op ⊤) (degreeSection 𝒜 k a)).1 x *
+        ((α ((0 : ℕ) : ℤ)).val.app (op ⊤) (degreeSection 𝒜 0 ⟨g, hg⟩)).1 x =
+      (degreeSection 𝒜 k a).1 x * (degreeSection 𝒜 0 ⟨g, hg⟩).1 x :=
     (absoluteTwistProduct_apply 𝒜 (k : ℤ) ((0 : ℕ) : ℤ) ⊤ _ _ x).symm.trans
       ((twist_val_congr 𝒜 (h2.symm.trans h1) x).trans
         (absoluteTwistProduct_apply 𝒜 (k : ℤ) ((0 : ℕ) : ℤ) ⊤ _ _ x))
-  have hax : (degreeSection 𝒜 0 ⟨g, hg⟩).val x =
-      LocalizedModule.mk g (1 : x.val.asHomogeneousIdeal.toIdeal.primeCompl) :=
-    degreeSection_apply 𝒜 0 ⟨g, hg⟩ ⟨x.val, trivial⟩
+  have hax : (degreeSection 𝒜 0 ⟨g, hg⟩).1 x =
+      LocalizedModule.mk g (1 : x.1.asHomogeneousIdeal.toIdeal.primeCompl) :=
+    degreeSection_apply 𝒜 0 ⟨g, hg⟩ ⟨x.1, trivial⟩
   refine eq_of_mul_mkOne_eq _ hx ?_
   exact (congrArg (HMul.hMul _) ((twist_val_congr 𝒜 hfixg x).trans hax)).symm.trans
     (h4.trans (congrArg (HMul.hMul _) hax))
@@ -202,7 +204,7 @@ public theorem app_degreeSection_apply (hmul : IsMultiplicative α) (k : ℕ) (a
 /-- Fixing the homogeneous global sections is a pointwise condition. -/
 public theorem fixesDegreeSections_of_apply
     (hpt : ∀ (k : ℕ) (a : 𝒜 k) (x : (⊤ : Opens (ProjectiveSpectrum.top 𝒜))),
-      ((α (k : ℤ)).val.app (op ⊤) (degreeSection 𝒜 k a)).val x = (degreeSection 𝒜 k a).val x) :
+      ((α (k : ℤ)).val.app (op ⊤) (degreeSection 𝒜 k a)).1 x = (degreeSection 𝒜 k a).1 x) :
     FixesDegreeSections α :=
   fun k c => Subtype.ext (funext fun x => hpt k c x)
 
@@ -222,7 +224,7 @@ public theorem fixesDegreeSections_of_forall_point (hmul : IsMultiplicative α)
           degreeSection 𝒜 k ⟨(a : R) * g, hag⟩) :
     FixesDegreeSections α := by
   refine fixesDegreeSections_of_apply fun k a x => ?_
-  obtain ⟨g, hg, hag, hnv, hfixg, hfixag⟩ := hgen k a x.val
+  obtain ⟨g, hg, hag, hnv, hfixg, hfixag⟩ := hgen k a x.1
   exact app_degreeSection_apply hmul k a hg hfixg hag hfixag x hnv
 
 /-! ### Rigidity relative to a graded ring homomorphism -/
@@ -235,8 +237,8 @@ variable {R' : Type u'} {σ' : Type w'} [CommRing R'] [SetLike σ' R'] [AddSubgr
 public def FixesResDegreeSections (ψ : ℬ →+*ᵍ 𝒜)
     (α : ∀ n : ℤ, twistingSheaf 𝒜 n ⟶ twistingSheaf 𝒜 n) : Prop :=
   ∀ (k : ℕ) (c : ℬ k),
-    (α (k : ℤ)).val.app (op ⊤) (degreeSection 𝒜 k ⟨ψ c, ψ.map_mem c.property⟩) =
-      degreeSection 𝒜 k ⟨ψ c, ψ.map_mem c.property⟩
+    (α (k : ℤ)).val.app (op ⊤) (degreeSection 𝒜 k ⟨ψ c, ψ.map_mem c.2⟩) =
+      degreeSection 𝒜 k ⟨ψ c, ψ.map_mem c.2⟩
 
 /-- **Pointwise degreewise generation.** Every homogeneous element of `𝒜` becomes an image of
 `ψ` after multiplication by a degree-zero image of `ψ` which, at a prescribed point of
@@ -252,7 +254,7 @@ omit [AddSubgroupClass σ' R'] [GradedRing ℬ] in
 public theorem fixes_of_eq_res {ψ : ℬ →+*ᵍ 𝒜} (hfix : FixesResDegreeSections ψ α) (k : ℕ)
     (c : ℬ k) (w : 𝒜 k) (hwc : (w : R) = ψ (c : R')) :
     (α (k : ℤ)).val.app (op ⊤) (degreeSection 𝒜 k w) = degreeSection 𝒜 k w := by
-  obtain rfl : w = ⟨ψ c, ψ.map_mem c.property⟩ := Subtype.ext hwc
+  obtain rfl : w = ⟨ψ c, ψ.map_mem c.2⟩ := Subtype.ext hwc
   exact hfix k c
 
 omit [AddSubgroupClass σ' R'] [GradedRing ℬ] in
@@ -262,8 +264,8 @@ public theorem fixesDegreeSections {ψ : ℬ →+*ᵍ 𝒜} (hmul : IsMultiplica
     (hgen : Generates ψ) (hfix : FixesResDegreeSections ψ α) : FixesDegreeSections α := by
   refine fixesDegreeSections_of_forall_point hmul fun k a x => ?_
   obtain ⟨d, c, hnv, heq⟩ := hgen k a x
-  have hag : (a : R) * ψ (d : R') ∈ 𝒜 k := heq ▸ ψ.map_mem c.property
-  exact ⟨ψ (d : R'), ψ.map_mem d.property, hag, hnv, hfix 0 d,
+  have hag : (a : R) * ψ (d : R') ∈ 𝒜 k := heq ▸ ψ.map_mem c.2
+  exact ⟨ψ (d : R'), ψ.map_mem d.2, hag, hnv, hfix 0 d,
     fixes_of_eq_res hfix k c ⟨(a : R) * ψ (d : R'), hag⟩ heq⟩
 
 omit [AddSubgroupClass σ' R'] [GradedRing ℬ] in

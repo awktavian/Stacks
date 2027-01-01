@@ -52,14 +52,6 @@ two, at the universes of the small étale site.
 * [Stacks Project, Tag 0DMY](https://stacks.math.columbia.edu/tag/0DMY)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -78,8 +70,7 @@ sections of an `O`-module to its sections at `X` (any universes). -/
 def sectionsEquivEvalOfIsInitial (M : SheafOfModules.{w'} O) (X : Cᵒᵖ) (hX : IsInitial X) :
     M.sections ≃ M.val.obj X := by
   refine Equiv.ofBijective (fun s => s.eval X) ⟨fun s t hst => Subtype.ext <| funext fun Y =>
-    (s.property (hX.to Y)).symm.trans
-      ((congrArg (M.val.map (hX.to Y)) hst).trans (t.property (hX.to Y))),
+    (s.2 (hX.to Y)).symm.trans ((congrArg (M.val.map (hX.to Y)) hst).trans (t.2 (hX.to Y))),
     fun a => ⟨⟨fun Y => M.val.map (hX.to Y) a, ?_⟩, ?_⟩⟩
   · intro Y Z f
     change M.val.map f (M.val.map (hX.to Y) a) = _
@@ -105,7 +96,7 @@ theorem finrank_globalSections_eq_finrank_eval_of_isInitial {A : Type*} [Field A
         sectionsEquivEvalOfIsInitial O M X hX) with
       map_add' := fun _ _ => rfl
       map_smul' := fun a s => by
-        change (ρ a • s).eval X = σ a • s.eval X
+        show (ρ a • s).eval X = σ a • s.eval X
         rw [← hρσ]
         rfl }
   exact e.finrank_eq
@@ -115,6 +106,7 @@ end Stacks.Cohomology.SiteModules
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] HasDerivedCategory.standard
+attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 attribute [local instance] isGrothendieckAbelian_modules
 
@@ -125,19 +117,17 @@ cohomology and base change (Stacks 0CTM): it is the dimension over `k` of the gl
 `H⁰(Rf_{k,*}𝒪_{X_k})` on `Spec k`, for the fibre `f_k : X_k ⟶ Spec k`. -/
 theorem derivedFibreBettiAt_zero_derivedModulePushforward_eq (f : X ⟶ Y)
     (hf : IsProper B S hS f.hom) (hfl : IsFlat B S hS f.hom)
-    (hfp : IsFinitePresentation B S hS f.hom) (p : FieldValuedPoint B S hS Y.obj) :
+    (hfp : IsFinitePresentation B S hS f.hom) (p : FieldValuedPoint B S hS Y.1) :
     derivedFibreBettiAt Y ((derivedModulePushforward B S hS f).obj
         ((DerivedCategory.singleFunctor _ 0).obj (SheafOfModules.unit _))) 0 p =
       Module.finrank p.carrier ((ModuleCat.restrictScalars
-        ((globalSectionsRingHom B S hS (schemeSpace p.siteObject).obj
-            (schemeSpace p.siteObject).property
+        ((globalSectionsRingHom B S hS (schemeSpace p.siteObject).1 (schemeSpace p.siteObject).2
           (𝟙 _)).comp (Scheme.ΓSpecIso (.of p.carrier)).inv.hom)).obj
         ((Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
           (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-            (schemeSpace p.siteObject).obj (schemeSpace p.siteObject).property).O)).obj
+            (schemeSpace p.siteObject).1 (schemeSpace p.siteObject).2).O)).obj
           ((DerivedCategory.homologyFunctor
-            (Modules.{u, u} B S hS (schemeSpace p.siteObject).obj
-                (schemeSpace p.siteObject).property) 0).obj
+            (Modules.{u, u} B S hS (schemeSpace p.siteObject).1 (schemeSpace p.siteObject).2) 0).obj
             ((Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS
               (ObjectProperty.homMk (pullback.snd f.hom p.toSpace.hom) :
                 AlgebraicSpaces.fiberProduct B S hS f p.toSpace ⟶ schemeSpace p.siteObject))).obj
@@ -157,7 +147,7 @@ theorem derivedFibreBettiAt_zero_derivedModulePushforward_eq (f : X ⟶ Y)
     (derivedModulePushforward B S hS f').mapIso (smallEtaleDerivedModulePullbackUnitIso g') ≪≫
     (smallEtaleDerivedModulePushforwardIso B S hS f').app _
   have hρσ : (Stacks.Cohomology.SiteModules.globalSectionEval _ (op (idChart B S hS V))).comp
-      ((globalSectionsRingHom B S hS (schemeSpace V).obj (schemeSpace V).property (𝟙 _)).comp
+      ((globalSectionsRingHom B S hS (schemeSpace V).1 (schemeSpace V).2 (𝟙 _)).comp
         (Scheme.ΓSpecIso (.of p.carrier)).inv.hom) = p.fieldToSections.hom := by
     ext a
     rfl
@@ -176,18 +166,17 @@ ring of global sections, as a module over itself. -/
 def uliftStructureSheafModuleSectionsLinearEquiv (Z : AlgebraicSpaces B S hS) :
     (SheafOfModules.uliftForPresentation.{u + 1, u, u, u, u + 1}
         (structureSheafModule B S hS Z)).sections ≃ₗ[Stacks.Cohomology.SiteModules.GlobalSectionRing
-          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.obj Z.property).O)]
+          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O)]
       Stacks.Cohomology.SiteModules.GlobalSectionRing
-        (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS Z.obj Z.property).O) where
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O) where
   toFun s := ⟨fun U => (s.eval U).down, by
     intro U V f
     exact congrArg ULift.down
       ((SheafOfModules.uliftForPresentation.{u + 1, u, u, u, u + 1}
         (structureSheafModule B S hS Z)).val.sections_property s f)⟩
-  invFun s := ⟨fun U => ULift.up (s.val U), by
+  invFun s := ⟨fun U => ULift.up (s.1 U), by
     intro U V f
-    exact ULift.ext (s.property f)⟩
+    exact ULift.ext _ _ (s.2 f)⟩
   left_inv _ := rfl
   right_inv _ := rfl
   map_add' _ _ := rfl
@@ -196,31 +185,28 @@ def uliftStructureSheafModuleSectionsLinearEquiv (Z : AlgebraicSpaces B S hS) :
 /-- **`dim_k H⁰(Z, 𝒪_Z) = dim_k Γ(Z, 𝒪_Z)`**, for any ring map `k ⟶ Γ(Z, 𝒪_Z)` from a field. -/
 theorem finrank_globalModuleCohomology_zero_structureSheafModule (Z : AlgebraicSpaces B S hS)
     {A : Type*} [Field A] (ρ : A →+* Stacks.Cohomology.SiteModules.GlobalSectionRing
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.obj Z.property).O)) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O)) :
     Module.finrank A ((ModuleCat.restrictScalars ρ).obj
         ((Stacks.Cohomology.SiteModules.globalModuleCohomology.{u + 1, u, u, u + 1}
-          (Stacks.SheafOfModules.Tensor.ringSheaf
-              (smallEtaleRingedSite B S hS Z.obj Z.property).O) 0).obj
+          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O) 0).obj
           (SheafOfModules.uliftForPresentation.{u + 1, u, u, u, u + 1}
             (structureSheafModule B S hS Z)))) =
       (letI := ρ.toAlgebra; Module.finrank A (Stacks.Cohomology.SiteModules.GlobalSectionRing
-        (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Z.obj Z.property).O))) := by
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O))) := by
   let := ρ.toAlgebra
   let e0 := ((ModuleCat.restrictScalars ρ).mapIso
     ((Stacks.Cohomology.SiteModules.globalModuleCohomologyZeroIso.{u + 1, u, u, u + 1}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.obj Z.property).O)).app
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O)).app
       (SheafOfModules.uliftForPresentation.{u + 1, u, u, u, u + 1}
         (structureSheafModule B S hS Z)))).toLinearEquiv
   let e1 := uliftStructureSheafModuleSectionsLinearEquiv (B := B) (S := S) (hS := hS) Z
   let e2 : ((ModuleCat.restrictScalars ρ).obj
       ((Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u + 1}
-        (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Z.obj Z.property).O)).obj
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O)).obj
         (SheafOfModules.uliftForPresentation.{u + 1, u, u, u, u + 1}
           (structureSheafModule B S hS Z))) : Type _) ≃ₗ[A]
       Stacks.Cohomology.SiteModules.GlobalSectionRing
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.obj Z.property).O) :=
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O) :=
     { e1.toAddEquiv with
       map_smul' := fun a s => e1.map_smul (ρ a) s }
   exact (e0.trans e2).finrank_eq
@@ -230,17 +216,17 @@ flat and of finite presentation and a field-valued point `p : Spec k ⟶ Y`, wit
 `Γ(X_k, 𝒪)` by pullback along `X_k ⟶ Spec k`. -/
 theorem derivedFibreBettiAt_zero_eq_finrank_globalSectionRing (f : X ⟶ Y)
     (hf : IsProper B S hS f.hom) (hfl : IsFlat B S hS f.hom)
-    (hfp : IsFinitePresentation B S hS f.hom) (p : FieldValuedPoint B S hS Y.obj) :
+    (hfp : IsFinitePresentation B S hS f.hom) (p : FieldValuedPoint B S hS Y.1) :
     derivedFibreBettiAt Y ((derivedModulePushforward B S hS f).obj
         ((DerivedCategory.singleFunctor _ 0).obj (SheafOfModules.unit _))) 0 p =
-      (letI := ((globalSectionsRingHom B S hS (AlgebraicSpaces.fiberProduct B S hS f p.toSpace).obj
-          (AlgebraicSpaces.fiberProduct B S hS f p.toSpace).property
+      (letI := ((globalSectionsRingHom B S hS (AlgebraicSpaces.fiberProduct B S hS f p.toSpace).1
+          (AlgebraicSpaces.fiberProduct B S hS f p.toSpace).2
           (pullback.snd f.hom p.toSpace.hom)).comp
             (Scheme.ΓSpecIso (.of p.carrier)).inv.hom).toAlgebra;
         Module.finrank p.carrier (Stacks.Cohomology.SiteModules.GlobalSectionRing
           (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-            (AlgebraicSpaces.fiberProduct B S hS f p.toSpace).obj
-            (AlgebraicSpaces.fiberProduct B S hS f p.toSpace).property).O))) :=
+            (AlgebraicSpaces.fiberProduct B S hS f p.toSpace).1
+            (AlgebraicSpaces.fiberProduct B S hS f p.toSpace).2).O))) :=
   by
   have h1 := derivedFibreBettiAt_zero_derivedModulePushforward_eq f hf hfl hfp p
   have h2 := finrank_globalSectionsHomologyDerivedModulePushforward_eq B S hS p.carrier
@@ -251,8 +237,8 @@ theorem derivedFibreBettiAt_zero_eq_finrank_globalSectionRing (f : X ⟶ Y)
     (structureSheafModule B S hS (AlgebraicSpaces.fiberProduct B S hS f p.toSpace)) 0
   have h3 := finrank_globalModuleCohomology_zero_structureSheafModule
     (AlgebraicSpaces.fiberProduct B S hS f p.toSpace)
-    ((globalSectionsRingHom B S hS (AlgebraicSpaces.fiberProduct B S hS f p.toSpace).obj
-      (AlgebraicSpaces.fiberProduct B S hS f p.toSpace).property
+    ((globalSectionsRingHom B S hS (AlgebraicSpaces.fiberProduct B S hS f p.toSpace).1
+      (AlgebraicSpaces.fiberProduct B S hS f p.toSpace).2
       (pullback.snd f.hom p.toSpace.hom)).comp (Scheme.ΓSpecIso (.of p.carrier)).inv.hom)
   exact h1.trans (h2.trans h3)
 
@@ -267,7 +253,7 @@ variable {U : BigFppfOver B S hS} (f : X ⟶ schemeSpace U)
 chart, pullback along the chart of the fibre. -/
 theorem h0FibreAlgebraMap_val (c : p.carrier) :
     (h0FibreAlgebraMap B S hS f p c).val =
-      (((globalSectionsRingHom B S hS (h0Fibre B S hS f p).obj (h0Fibre B S hS f p).property
+      (((globalSectionsRingHom B S hS (h0Fibre B S hS f p).1 (h0Fibre B S hS f p).2
         (pullback.snd f.hom (schemeSpaceMap p.value).hom)).comp
           (Scheme.ΓSpecIso (.of p.carrier)).inv.hom) c).val := by
   funext W
@@ -278,7 +264,7 @@ theorem h0FibreAlgebraMap_val (c : p.carrier) :
       (idEtaleChart B S hS p.siteObject)).hom =
       ((SmallEtale.inclusion B S hS (h0Fibre B S hS f p).obj).obj W.unop).hom ≫
         (h0FibreProj B S hS f p).hom := by
-    change yoneda.map ψ ≫ 𝟙 _ = _
+    show yoneda.map ψ ≫ 𝟙 _ = _
     rw [Category.comp_id]
     exact Functor.FullyFaithful.map_preimage _ _
   have hs : ((globalFunctionsYonedaRingEquiv B S hS p.siteObject).symm a).val
@@ -298,11 +284,11 @@ theorem h0FibreAlgebraMap_eq_pullbackToGlobalFunctions :
   RingHom.ext fun c => Subtype.ext <| (h0FibreAlgebraMap_val f p c).trans <| funext fun W => by
     have hc : chartToScheme B S hS (h0Fibre B S hS f p).obj
         (pullback.snd f.hom (schemeSpaceMap p.value).hom) W.unop =
-        yoneda.preimage (W.unop.obj.hom ≫ (h0FibreProj B S hS f p).hom) :=
+        yoneda.preimage (W.unop.1.hom ≫ (h0FibreProj B S hS f p).hom) :=
       yoneda.map_injective ((Functor.FullyFaithful.map_preimage _ _).trans
         (Functor.map_preimage _ _).symm)
     refine Eq.trans ?_ (pullbackToGlobalFunctions_apply_chart B S hS _ _ _ W.unop _).symm
-    change (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (chartToScheme B S hS
+    show (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (chartToScheme B S hS
       (h0Fibre B S hS f p).obj (pullback.snd f.hom (schemeSpaceMap p.value).hom) W.unop)).op).hom
         _ = _
     rw [hc]
@@ -337,7 +323,7 @@ theorem moduleFinite_h0Fibre (hf : IsProper B S hS f.hom) :
   have : IsScalarTower p.carrier Γ((BigFppfOver.toScheme B S hS).obj p.siteObject, ⊤)
       (globalFunctions' B S hS (h0Fibre B S hS f p).obj) := by
     refine ⟨fun c r m => ?_⟩
-    change pullbackToGlobalFunctions B S hS (h0Fibre B S hS f p) p.siteObject
+    show pullbackToGlobalFunctions B S hS (h0Fibre B S hS f p) p.siteObject
         (h0FibreProj B S hS f p) (ψ c * r) * m =
       h0FibreAlgebraMap B S hS f p c * (pullbackToGlobalFunctions B S hS (h0Fibre B S hS f p)
         p.siteObject (h0FibreProj B S hS f p) r * m)
@@ -348,11 +334,10 @@ theorem moduleFinite_h0Fibre (hf : IsProper B S hS f.hom) :
 global regular functions. -/
 def globalSectionRingEquivGlobalFunctions (Z : AlgebraicSpaces B S hS) :
     Stacks.Cohomology.SiteModules.GlobalSectionRing
-        (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS Z.obj Z.property).O) ≃+*
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O) ≃+*
       globalFunctions' B S hS Z.obj where
-  toFun b := ⟨b.val, b.property⟩
-  invFun b := ⟨b.val, b.property⟩
+  toFun b := ⟨b.1, b.2⟩
+  invFun b := ⟨b.1, b.2⟩
   left_inv _ := rfl
   right_inv _ := rfl
   map_mul' _ _ := rfl
@@ -372,7 +357,7 @@ theorem h0FibreRank_eq_derivedFibreBettiAt (hf : IsProper B S hS f.hom)
   rw [← Module.finrank_eq_rank, Cardinal.toENat_nat]
   congr 1
   let τ := globalSectionRingEquivGlobalFunctions (B := B) (S := S) (hS := hS) (h0Fibre B S hS f p)
-  let ρ := (globalSectionsRingHom B S hS (h0Fibre B S hS f p).obj (h0Fibre B S hS f p).property
+  let ρ := (globalSectionsRingHom B S hS (h0Fibre B S hS f p).1 (h0Fibre B S hS f p).2
     (pullback.snd f.hom (schemeSpaceMap p.value).hom)).comp
       (Scheme.ΓSpecIso (.of p.carrier)).inv.hom
   let := ρ.toAlgebra
@@ -380,11 +365,11 @@ theorem h0FibreRank_eq_derivedFibreBettiAt (hf : IsProper B S hS f.hom)
     Subtype.ext (h0FibreAlgebraMap_val f p c).symm
   let L : Stacks.Cohomology.SiteModules.GlobalSectionRing
       (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-        (h0Fibre B S hS f p).obj (h0Fibre B S hS f p).property).O) ≃ₗ[p.carrier]
+        (h0Fibre B S hS f p).1 (h0Fibre B S hS f p).2).O) ≃ₗ[p.carrier]
       globalFunctions' B S hS (h0Fibre B S hS f p).obj :=
     { τ.toAddEquiv with
       map_smul' := fun c x => by
-        change τ (ρ c * x) = h0FibreAlgebraMap B S hS f p c * τ x
+        show τ (ρ c * x) = h0FibreAlgebraMap B S hS f p c * τ x
         rw [map_mul, hτ] }
   exact L.finrank_eq.symm
 
@@ -414,10 +399,10 @@ theorem exists_upperSemicontinuous_h0FibreRank (hf : IsProper B S hS f.hom)
     exact lt_of_le_of_lt (Nat.cast_le.mpr (Nat.lt_succ_iff.mp hy')) hn
   · have hq : e.symm (schemePoint B S hS U q) = q.class B S hS (yoneda.obj U) :=
       e.symm_apply_eq.2 (pointsToScheme_class B S hS U q).symm
-    change _ = ((β (e.symm (schemePoint B S hS U q)) : ℕ) : ℕ∞)
+    show _ = ((β (e.symm (schemePoint B S hS U q)) : ℕ) : ℕ∞)
     rw [hq, h0FibreRank_eq_derivedFibreBettiAt f q hf hfl hfp]
     congr 1
-    change _ = geometricFibreBettiFunction B S hS E 0 (q.class B S hS (schemeSpace U).obj)
+    show _ = geometricFibreBettiFunction B S hS E 0 (q.class B S hS (schemeSpace U).1)
     rw [geometricFibreBettiFunction_eq_derivedFibreBetti B S hS E hEpc 0]
     exact (derivedFibreBetti_class B S hS (schemeSpace U) E
       (derivedCategoryB_of_isPerfect B S hS _ E hE) 0 q).symm

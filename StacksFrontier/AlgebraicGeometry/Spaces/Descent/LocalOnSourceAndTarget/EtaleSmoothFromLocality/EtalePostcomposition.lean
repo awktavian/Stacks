@@ -46,7 +46,7 @@ private theorem etale_compact_hasUniversallyBoundedFibers
       have : Algebra.Etale _ _ := hφ.toAlgebra
       have : Algebra.EssFiniteType (Γ(Z, U)) (Γ(Y, V)) :=
         Algebra.EssFiniteType.of_finiteType (Γ(Z, U)) (Γ(Y, V))
-      change Algebra.QuasiFinite _ _
+      show Algebra.QuasiFinite _ _
       infer_instance
   }
   exact hasUniversallyBoundedFibers_of_locallyQuasiFinite_of_compactSpace g
@@ -97,7 +97,7 @@ private theorem card_compl_nonempty_le {α : Type u} [Fintype α]
 complement of the diagonal maps to the diagonal point of the full fibre. -/
 private lemma pullback_diagonal_compl_fiber_ne
     {Y Z : Scheme.{u}} (g : Y ⟶ Z) (U : (Limits.pullback.diagonalObj g).Opens)
-    (hU : U.carrier = (Set.range (Limits.pullback.diagonal g).base)ᶜ)
+    (hU : U.1 = (Set.range (Limits.pullback.diagonal g).base)ᶜ)
     (K : Type u) [Field K] (z : Spec (.of K) ⟶ Y)
     (x : (Limits.pullback z (U.ι ≫ Limits.pullback.snd g g) : Scheme.{u})) :
     ((pullbackLeftPullbackSndIso z (Limits.pullback.snd g g) U.ι).inv ≫
@@ -115,8 +115,8 @@ private lemma pullback_diagonal_compl_fiber_ne
     (IsLocalRing.closedPoint K)
   intro hx
   change j.base x = x₀ at hx
-  have hUmem : U.ι.base (Limits.pullback.snd z q x) ∈ U.carrier := by
-    change U.ι.base (Limits.pullback.snd z q x) ∈ U
+  have hUmem : U.ι.base (Limits.pullback.snd z q x) ∈ U.1 := by
+    show U.ι.base (Limits.pullback.snd z q x) ∈ U
     exact (Limits.pullback.snd z q x).property
   have heq : U.ι.base (Limits.pullback.snd z q x) =
       d.base (z.base (IsLocalRing.closedPoint K)) := by
@@ -142,7 +142,7 @@ private lemma pullback_diagonal_compl_fiber_ne
                 Limits.pullback.lift (𝟙 _) (z ≫ d) (by simp [d, p]) ≫
                   Limits.pullback.snd z p = z ≫ d :=
               Limits.pullback.lift_snd (𝟙 _) (z ≫ d) (by simp [d, p])
-            change (Limits.pullback.snd z p)
+            show (Limits.pullback.snd z p)
                 ((Limits.pullback.lift (𝟙 _) (z ≫ d) (by simp [d, p]))
                   (IsLocalRing.closedPoint K)) = _
             exact congrArg (fun t : Spec (.of K) ⟶ Limits.pullback g g =>
@@ -161,7 +161,7 @@ private theorem etale_diagonal_complement_bounds
     [IsAffine (Limits.pullback g g)] [Etale g]
     (n : ℕ) (h : BoundsFiberDegrees g (n : ℤ)) :
     ∃ U : (Limits.pullback.diagonalObj g).Opens,
-      U.carrier = (Set.range (Limits.pullback.diagonal g).base)ᶜ ∧ IsAffine U.toScheme ∧
+      U.1 = (Set.range (Limits.pullback.diagonal g).base)ᶜ ∧ IsAffine U.toScheme ∧
       BoundsFiberDegrees (U.ι ≫ Limits.pullback.snd g g) ((n - 1 : ℕ) : ℤ) := by
   classical
   have : Unramified g := unramified_of_etale g
@@ -218,7 +218,7 @@ attribute [local instance] bounded_openCover
 covers the fibre product. -/
 private noncomputable def diagonalComplementCover {Y Z : Scheme.{u}} (g : Y ⟶ Z)
     [IsOpenImmersion (Limits.pullback.diagonal g)] (U : (Limits.pullback.diagonalObj g).Opens)
-    (hU : U.carrier = (Set.range (Limits.pullback.diagonal g).base)ᶜ) :
+    (hU : U.1 = (Set.range (Limits.pullback.diagonal g).base)ᶜ) :
     (Limits.pullback.diagonalObj g).OpenCover :=
   Scheme.Cover.mkOfCovers Bool
     (fun b => match b with | false => Y | true => U.toScheme)
@@ -228,7 +228,7 @@ private noncomputable def diagonalComplementCover {Y Z : Scheme.{u}} (g : Y ⟶ 
       by_cases ht : t ∈ Set.range (Limits.pullback.diagonal g).base
       · obtain ⟨y, hy⟩ := ht
         exact ⟨false, y, hy⟩
-      · have htu : t ∈ U.carrier := by
+      · have htu : t ∈ U.1 := by
           rw [hU]
           simpa using ht
         exact ⟨true, ⟨t, htu⟩, rfl⟩)
@@ -265,7 +265,7 @@ private theorem relative_of_pullback_snd_comp_etale
     rw [Category.assoc, Scheme.Hom.resLE_comp_ι, ← Category.assoc,
       Scheme.toIso_inv_ι, Category.id_comp]
   have : gO.IsOver S := ⟨by
-    change gO ≫ (O.ι ≫ Z ↘ S) = Y ↘ S
+    show gO ≫ (O.ι ≫ Z ↘ S) = Y ↘ S
     rw [← Category.assoc, hgOι, comp_over]⟩
   have hrOι : rO ≫ O.ι = r := by simp [rO, r, Category.assoc, hgOι]
   have hpb : IsPullback (pullback.fst rO gO) (pullback.snd rO gO) r g := by
@@ -279,7 +279,7 @@ private theorem relative_of_pullback_snd_comp_etale
     exact (relative_cancel_left_iso B S hS P e.hom _).mp (heq ▸ hpull)
   have : Surjective gO := ⟨by
     intro z
-    obtain ⟨y, hy⟩ := z.property
+    obtain ⟨y, hy⟩ := z.2
     exact ⟨y, O.ι.isOpenEmbedding.injective
       ((congrArg (fun a : Y ⟶ Z => a y) hgOι).trans hy)⟩⟩
   simpa only [hrOι] using
@@ -294,7 +294,7 @@ private theorem relative_postcomp_etale_affine_bound
     (f : X ⟶ Y) (hf : R f) (g : Y ⟶ Z) [g.IsOver S] [Etale g]
     (n : ℕ) (hn : BoundsFiberDegrees g (n : ℤ)) : R (f ≫ g) := by
   induction n using Nat.strong_induction_on generalizing X Y Z f g with
-  | ind n ih =>
+  | h n ih =>
     by_cases hn0 : n = 0
     · subst n
       have hEmpty : IsEmpty Y := etale_bounds_zero_source_isEmpty g (by simpa using hn)
@@ -305,7 +305,7 @@ private theorem relative_postcomp_etale_affine_bound
       let p₂ : T ⟶ Y := pullback.snd g g
       let d : Y ⟶ T := pullback.diagonal g
       have : d.IsOver S := ⟨by
-        change d ≫ (p₂ ≫ Y ↘ S) = Y ↘ S
+        show d ≫ (p₂ ≫ Y ↘ S) = Y ↘ S
         rw [← Category.assoc, show d ≫ p₂ = 𝟙 Y from pullback.diagonal_snd g,
           Category.id_comp]⟩
       obtain ⟨U, hU, hUA, hq⟩ := etale_diagonal_complement_bounds g n hn
@@ -321,7 +321,7 @@ private theorem relative_postcomp_etale_affine_bound
         intro b
         cases b
         · have hcomp : W.f false ≫ (k ≫ p₂) = pullback.snd k d := by
-            change (pullback.fst k d ≫ k ≫ p₂) = _
+            show (pullback.fst k d ≫ k ≫ p₂) = _
             rw [← Category.assoc, pullback.condition, Category.assoc]
             simp [d, p₂]
           rw [hcomp]
@@ -330,7 +330,7 @@ private theorem relative_postcomp_etale_affine_bound
           have hc : R c := relative_pullback_snd B S hS P k U.ι hk
           have : IsAffine U.toScheme := hUA
           have hcomp : W.f true ≫ (k ≫ p₂) = c ≫ q := by
-            change (pullback.fst k U.ι ≫ k ≫ p₂) = c ≫ q
+            show (pullback.fst k U.ι ≫ k ≫ p₂) = c ≫ q
             rw [← Category.assoc, pullback.condition, Category.assoc]
           rw [hcomp]
           exact ih (n - 1) (by omega) c hc q hq
@@ -398,7 +398,7 @@ private theorem relative_postcomp_etale
         m (etale_compact_hasUniversallyBoundedFibers m)
       exact relative_postcomp_etale_affine_bound B S hS P aQ haQ m n hn
     have hcomp : 𝒲.f j ≫ s = aQ ≫ m := by
-      change aC ≫ cQ ≫ qO = aQ ≫ v ≫ qO
+      show aC ≫ cQ ≫ qO = aQ ≫ v ≫ qO
       rw [← Category.assoc, pullback.condition, Category.assoc]
     rwa [hcomp]
   let e := pullbackRightPullbackFstIso g b f
@@ -435,7 +435,7 @@ private theorem relativeLargestOpen_postcomp_etale
   unfold relativeLargestOpen
   congr 1
   ext U
-  change R (U.ι ≫ (f ≫ g)) ↔ R (U.ι ≫ f)
+  show R (U.ι ≫ (f ≫ g)) ↔ R (U.ι ≫ f)
   rw [← Category.assoc]
   exact ⟨relative_cancel_postcomp_etale B S hS P _ g,
     fun h => relative_postcomp_etale B S hS P _ h g⟩
@@ -473,7 +473,7 @@ theorem mem_relativeLargestOpen_etaleAt
   have hAV : A ≤ f' ⁻¹ᵁ V := inf_le_right
   let h : A.toScheme ⟶ V.toScheme := f'.resLE V A hAV
   have : Etale a := by
-    change Etale (A.ι ≫ g')
+    show Etale (A.ι ≫ g')
     rw [← Scheme.homOfLE_ι X' (inf_le_left : A ≤ U), Category.assoc]
     have : Etale (U.ι ≫ g') := hU
     infer_instance
@@ -486,7 +486,7 @@ theorem mem_relativeLargestOpen_etaleAt
   have hrestr : i ≫ f' = h ≫ V.ι := (Scheme.Hom.resLE_comp_ι f' hAV).symm
   have hsource := preimage_relativeLargestOpen_etale B S hS P i f'
   have htarget := relativeLargestOpen_postcomp_etale B S hS P h V.ι
-  change a.base z ∈ W f ↔ i.base z ∈ W f'
+  show a.base z ∈ W f ↔ i.base z ∈ W f'
   change (a.base z ∈ W f) = (z ∈ W h) at hsq
   rw [Iff.of_eq hsq, ← htarget, ← hrestr, ← hsource]
   rfl

@@ -79,7 +79,7 @@ because a graded homomorphism commutes with the graded decomposition. -/
 theorem gradedAddHom_surjective_of_surjective (f : 𝒜 →+*ᵍ ℬ) (hf : Function.Surjective f)
     (i : ℕ) : Function.Surjective (f.gradedAddHom i) := by
   intro b
-  obtain ⟨a, ha, hab⟩ := exists_mem_map_eq_of_surjective f hf b.property
+  obtain ⟨a, ha, hab⟩ := exists_mem_map_eq_of_surjective f hf b.2
   exact ⟨⟨a, ha⟩, Subtype.ext hab⟩
 
 /-- **A surjective graded ring homomorphism satisfies the hypothesis of
@@ -131,9 +131,8 @@ theorem isClosedImmersion_map_of_surjective' (f : 𝒜 →+*ᵍ ℬ) (hf : Funct
     (Proj.affineOpenCover 𝒜).openCover ?_
   rintro ⟨i, a⟩
   exact pullback_snd_of_isPullback
-    (Proj.isPullback_awayι_map f (irrelevant_le_map_of_surjective f hf) i.property (a : A)
-        a.property).flip
-    (IsClosedImmersion.spec_of_surjective _ (away_map_surjective_of_surjective f hf a.property))
+    (Proj.isPullback_awayι_map f (irrelevant_le_map_of_surjective f hf) i.2 (a : A) a.2).flip
+    (IsClosedImmersion.spec_of_surjective _ (away_map_surjective_of_surjective f hf a.2))
 
 end AlgebraicGeometry.Proj
 

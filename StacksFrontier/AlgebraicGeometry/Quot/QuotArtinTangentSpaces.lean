@@ -33,20 +33,17 @@ because `𝒦₀` is coherent and `F_k/𝒦₀` is coherent with support proper 
 * [Stacks Project, Tag 0CZV](https://stacks.math.columbia.edu/tag/0CZV)
 -/
 
-attribute [local instance 10000]
-  AlgebraicGeometry.Space.hasKernel_modules_CoherentCompletionExistence
-attribute [local instance]
-  AlgebraicGeometry.Space.isClosedUnderKernels_quasicoherentSheaves_algebraicSpace
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Deformation Deformation.Artin
 
 attribute [local instance 2000] CategoryTheory.instHasWeakSheafifyOfHasSheafify
 attribute [local instance 6000] IsIso.epi_of_iso IsIso.mono_of_iso
+attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] Abelian.has_kernels Abelian.has_cokernels
 attribute [-instance] CategoryTheory.IsGrothendieckAbelian.hasExt
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 universe u
 
@@ -76,43 +73,43 @@ theorem ofQuot_kerOf {A : BigFppfOver B S hS} (z : M.presheaf.obj (op A)) :
 
 /-- Two sections naming the same quotient are equal. -/
 theorem kerOf_injective {A : BigFppfOver B S hS} {z w : M.presheaf.obj (op A)}
-    (h : (D.kerOf ι M z).val = (D.kerOf ι M w).val) : z = w := by
+    (h : (D.kerOf ι M z).1 = (D.kerOf ι M w).1) : z = w := by
   apply M.iso_hom_app_injective (op A)
-  change M.iso.hom.app (op A) ⟨z⟩ = M.iso.hom.app (op A) ⟨w⟩
+  show M.iso.hom.app (op A) ⟨z⟩ = M.iso.hom.app (op A) ⟨w⟩
   rw [← D.ofQuot_kerOf ι M z, ← D.ofQuot_kerOf ι M w, Subtype.ext h]
 
 include hY in
 /-- **The quotient named by a restriction is the pullback.** -/
 theorem kerOf_map {A A' : BigFppfOver B S hS} (g : A' ⟶ A) (z : M.presheaf.obj (op A)) :
-    (D.kerOf ι M (M.presheaf.map g.op z)).val =
-      D.quotientPullback (D.testHom ι g) (D.kerOf ι M z).val := by
+    (D.kerOf ι M (M.presheaf.map g.op z)).1 =
+      D.quotientPullback (D.testHom ι g) (D.kerOf ι M z).1 := by
   have h1 := D.ofQuot_kerOf ι M (M.presheaf.map g.op z)
   rw [M.iso_hom_app_map g z, ← D.ofQuot_kerOf ι M z] at h1
   have h2 := D.baseChange_ofQuot ι g (D.kerOf ι M z)
   exact congrArg Subtype.val (D.ofQuot_injective ι A' (h1.trans h2))
 
 variable {k : Type u} [Field k] (toS : Spec (.of k) ⟶ S) (hk : B.Contains (Spec (.of k)))
-  (hF : IsFlatOver B S hS D.X.property D.f.hom D.F)
+  (hF : IsFlatOver B S hS D.X.2 D.f.hom D.F)
   (z₀ : M.presheaf.obj (op (algebraOver k B S hS toS hk)))
 
 /-! ### The lift attached to a section over `k[V]` -/
 
 /-- The kernel `𝒦₀` of the quotient of `F_k` named by `z₀`. -/
-def ker₀ : Subobject (D.baseChangeModule (D.sq₀ ι toS hk)) := (D.kerOf ι M z₀).val
+def ker₀ : Subobject (D.baseChangeModule (D.sq₀ ι toS hk)) := (D.kerOf ι M z₀).1
 
 /-- The quotient `F_k/𝒦₀` named by `z₀` is a properly supported quotient. -/
 theorem ker₀_mem : D.ker₀ ι M toS hk z₀ ∈ D.properlySupportedQuotients (D.sq₀ ι toS hk) :=
-  (D.kerOf ι M z₀).property
+  (D.kerOf ι M z₀).2
 
 /-- The kernel of the quotient of `F_{k[V]}` named by a section over `k[V]`. -/
 def kerAt (V : FGModuleCat.{u} k) (z : M.presheaf.obj (op (sqObj hS toS hk V))) :
-    Subobject (D.baseChangeModule (D.sqT ι toS hk V)) := (D.kerOf ι M z).val
+    Subobject (D.baseChangeModule (D.sqT ι toS hk V)) := (D.kerOf ι M z).1
 
 /-- The quotient of `F_{k[V]}` named by a section over `k[V]` is a properly supported
 quotient. -/
 theorem kerAt_mem (V : FGModuleCat.{u} k) (z : M.presheaf.obj (op (sqObj hS toS hk V))) :
     D.kerAt ι M toS hk V z ∈ D.properlySupportedQuotients (D.sqT ι toS hk V) :=
-  (D.kerOf ι M z).property
+  (D.kerOf ι M z).2
 
 /-- Two sections over `k[V]` with the same kernel are equal. -/
 theorem kerAt_injective (V : FGModuleCat.{u} k) {z w : M.presheaf.obj (op (sqObj hS toS hk V))}
@@ -125,7 +122,7 @@ include hY in
 theorem kerAt_sqArrow (V : FGModuleCat.{u} k) (z : M.presheaf.obj (op (sqObj hS toS hk V)))
     (hz : M.presheaf.map (sqArrow hS toS hk V).op z = z₀) :
     D.quotientPullback (D.sqβ ι toS hk V) (D.kerAt ι M toS hk V z) = D.ker₀ ι M toS hk z₀ :=
-  (D.kerOf_map ι M (sqArrow hS toS hk V) z).symm.trans (congrArg (fun w => (D.kerOf ι M w).val) hz)
+  (D.kerOf_map ι M (sqArrow hS toS hk V) z).symm.trans (congrArg (fun w => (D.kerOf ι M w).1) hz)
 
 include hY in
 /-- For `f : V ⟶ W`, the pullback of the kernel named by `z` along the map induced by
@@ -153,8 +150,8 @@ omit hY in
 /-- The trivial lift of `z₀` over `k[V]` restricts to `z₀`. -/
 theorem trivElem_sqArrow (V : FGModuleCat.{u} k) :
     M.presheaf.map (sqArrow hS toS hk V).op (D.trivElem M toS hk z₀ V) = z₀ := by
-  rw [trivElem, ← Functor.map_comp_apply, ← op_comp, sqArrow_sqRetraction, op_id,
-    Functor.map_id_apply]
+  rw [trivElem, ← FunctorToTypes.map_comp_apply, ← op_comp, sqArrow_sqRetraction, op_id,
+    FunctorToTypes.map_id_apply]
 
 omit hY in
 /-- For `f : V ⟶ W`, the restriction of the trivial lift over `k[V]` along `k[V] ⟶ k[W]` is the
@@ -162,7 +159,7 @@ trivial lift over `k[W]`. -/
 theorem trivElem_sqMap {V W : FGModuleCat.{u} k} (f : V ⟶ W) :
     M.presheaf.map (sqMap hS toS hk f).op (D.trivElem M toS hk z₀ V) =
       D.trivElem M toS hk z₀ W := by
-  rw [trivElem, trivElem, ← Functor.map_comp_apply, ← op_comp, sqMap_sqRetraction]
+  rw [trivElem, trivElem, ← FunctorToTypes.map_comp_apply, ← op_comp, sqMap_sqRetraction]
 
 omit hY in
 /-- For `f : V ⟶ W`, a section over `k[V]` restricting to `z₀` has restriction along
@@ -171,16 +168,14 @@ theorem sqMap_sqArrow_apply {V W : FGModuleCat.{u} k} (f : V ⟶ W)
     (z : M.presheaf.obj (op (sqObj hS toS hk V)))
     (hz : M.presheaf.map (sqArrow hS toS hk V).op z = z₀) :
     M.presheaf.map (sqArrow hS toS hk W).op (M.presheaf.map (sqMap hS toS hk f).op z) = z₀ := by
-  rw [← Functor.map_comp_apply, ← op_comp, sqArrow_sqMap, hz]
+  rw [← FunctorToTypes.map_comp_apply, ← op_comp, sqArrow_sqMap, hz]
 
 /-- The underlying module of `𝒦₀`. -/
-abbrev kerMod₀ : Modules.{u, u} B S hS (D.space (D.sq₀ ι toS hk)).obj (D.space
-    (D.sq₀ ι toS hk)).property :=
+abbrev kerMod₀ : Modules.{u, u} B S hS (D.space (D.sq₀ ι toS hk)).1 (D.space (D.sq₀ ι toS hk)).2 :=
   Subobject.underlying.obj (D.ker₀ ι M toS hk z₀)
 
 /-- The quotient `F_k/𝒦₀`. -/
-abbrev quotMod₀ : Modules.{u, u} B S hS (D.space (D.sq₀ ι toS hk)).obj (D.space
-    (D.sq₀ ι toS hk)).property :=
+abbrev quotMod₀ : Modules.{u, u} B S hS (D.space (D.sq₀ ι toS hk)).1 (D.space (D.sq₀ ι toS hk)).2 :=
   D.quotientModule (D.sq₀ ι toS hk) (D.ker₀ ι M toS hk z₀)
 
 /-- **The class of a section over `k[V]` restricting to `z₀`**: the difference of its lift with
@@ -241,7 +236,7 @@ theorem kerAt_le_of_sqClass_eq (V : FGModuleCat.{u} k)
     ObjectProperty.prop_kernel (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u} _) qz
       (D.isQuasicoherentOnSite_baseChangeModule _) (D.kerAt_mem ι M toS hk V z).1.1.1
   have hφ : R.map (kernel.ι qz) ≫ (D.elemLift ι M toS hk hF z₀ V z hz).g = 0 := by
-    change R.map (kernel.ι qz) ≫ R.map qz = 0
+    show R.map (kernel.ι qz) ≫ R.map qz = 0
     rw [← Functor.map_comp, kernel.condition, Functor.map_zero]
   have h0 := ModuleDeformation.CopowerQuotientLift.comp_g_eq_zero_of_difference_eq _ _ _ _ _ h
     (R.map (kernel.ι qz)) hφ
@@ -281,20 +276,20 @@ variable (hFfp : D.F.IsFinitePresentationOnSite)
 include hFfp in
 /-- For `F` of finite presentation, `𝒦₀` and `F_k/𝒦₀` are coherent. -/
 theorem isCoherent_kerMod₀_and_quotMod₀ :
-    IsCoherent B S hS (D.space (D.sq₀ ι toS hk)).obj (D.space (D.sq₀ ι toS hk)).property
+    IsCoherent B S hS (D.space (D.sq₀ ι toS hk)).1 (D.space (D.sq₀ ι toS hk)).2
         (D.kerMod₀ ι M toS hk z₀) ∧
-      IsCoherent B S hS (D.space (D.sq₀ ι toS hk)).obj (D.space (D.sq₀ ι toS hk)).property
+      IsCoherent B S hS (D.space (D.sq₀ ι toS hk)).1 (D.space (D.sq₀ ι toS hk)).2
         (D.quotMod₀ ι M toS hk z₀) := by
-  have : Fact (HasEtaleLocalProperty B S hS (D.space (D.sq₀ ι toS hk)).obj
+  have : Fact (HasEtaleLocalProperty B S hS (D.space (D.sq₀ ι toS hk)).1
       (fun V : Scheme.{u} => IsLocallyNoetherian V)) :=
     ⟨hasEtaleLocalProperty_isLocallyNoetherian_of_toScheme_eq (D.space (D.sq₀ ι toS hk))
       (D.projection (D.sq₀ ι toS hk)) (D.isLocallyOfFiniteType_projection _)
       (D.toScheme_sq₀ ι toS hk)⟩
-  have hF₀ : IsCoherent B S hS (D.space (D.sq₀ ι toS hk)).obj (D.space (D.sq₀ ι toS hk)).property
+  have hF₀ : IsCoherent B S hS (D.space (D.sq₀ ι toS hk)).1 (D.space (D.sq₀ ι toS hk)).2
       (D.baseChangeModule (D.sq₀ ι toS hk)) :=
     (isCoherent_iff_isFinitePresentationOnSite B S hS _ _ _).2
       (isFinitePresentationOnSite_modulePullback B S hS (D.sourceProjection _) D.F hFfp)
-  have hQ₀ : IsCoherent B S hS (D.space (D.sq₀ ι toS hk)).obj (D.space (D.sq₀ ι toS hk)).property
+  have hQ₀ : IsCoherent B S hS (D.space (D.sq₀ ι toS hk)).1 (D.space (D.sq₀ ι toS hk)).2
       (D.quotMod₀ ι M toS hk z₀) :=
     (isCoherent_iff_isFinitePresentationOnSite B S hS _ _ _).2 (D.ker₀_mem ι M toS hk z₀).1.2
   refine ⟨?_, hQ₀⟩
@@ -315,8 +310,8 @@ theorem finiteDimensional_hom₀ :
     (D.isCoherent_kerMod₀_and_quotMod₀ ι M toS hk z₀ hFfp).2 (D.ker₀_mem ι M toS hk z₀).2
 
 /-- The `Ext` groups of the modules of `X_k`. -/
-abbrev sqHasExt : HasExt.{u + 1} (Modules.{u, u} B S hS (D.space (D.sq₀ ι toS hk)).obj
-    (D.space (D.sq₀ ι toS hk)).property) :=
+abbrev sqHasExt : HasExt.{u + 1} (Modules.{u, u} B S hS (D.space (D.sq₀ ι toS hk)).1
+    (D.space (D.sq₀ ι toS hk)).2) :=
   HasExt.standard _
 
 /-- **The functor `V ↦ Hom(𝒦₀, (F_k/𝒦₀) ⊗ V)`**, as `Ext⁰`. -/
@@ -325,6 +320,18 @@ abbrev tangentBound : FGModuleCat.{u} k ⥤ ModuleCat.{u + 1} k :=
   letI := D.sqHasExt ι toS hk
   ModuleDeformation.extCoefficientFunctor (D.kerMod₀ ι M toS hk z₀)
     (ModuleDeformation.copowerFunctor (k := k) (D.quotMod₀ ι M toS hk z₀)) 0
+
+/-- The functor `V ↦ Hom(𝒦₀, (F_k/𝒦₀) ⊗ V)` is additive. -/
+instance : (D.tangentBound ι M toS hk z₀).Additive := by
+  let := D.sqLinear ι toS hk
+  let := D.sqHasExt ι toS hk
+  infer_instance
+
+/-- The functor `V ↦ Hom(𝒦₀, (F_k/𝒦₀) ⊗ V)` is `k`-linear. -/
+instance : (D.tangentBound ι M toS hk z₀).Linear k := by
+  let := D.sqLinear ι toS hk
+  let := D.sqHasExt ι toS hk
+  infer_instance
 
 include hFfp in
 /-- For `F` of finite presentation, `Hom(𝒦₀, (F_k/𝒦₀) ⊗ k)` is finite-dimensional over `k`. -/
@@ -388,7 +395,7 @@ theorem liftSec_of_isPullback {V W : FGModuleCat.{u} k} (f : V ⟶ W)
       M.presheaf.map (sqMap hS toS hk f).op (D.liftSec M toS hk x hx V a) := by
   obtain ⟨a', b', rfl, rfl, φ, hφ, -⟩ := h
   exact (Stack.presheafFiberElement_map B S hS M.presheaf (sqMap hS toS hk f)
-    ⟨b'.val.right, underFiber_right_obj _ hx _ b'⟩ ⟨a'.val.right, underFiber_right_obj _ hx _ a'⟩ φ
+    ⟨b'.1.right, underFiber_right_obj _ hx _ b'⟩ ⟨a'.1.right, underFiber_right_obj _ hx _ a'⟩ φ
     hφ.toIsHomLift).symm
 
 /-- **The class of a lift class**, in `Hom(𝒦₀, (F_k/𝒦₀) ⊗ V)`. -/
@@ -436,7 +443,7 @@ include ι hY in
 /-- **Axiom [3] for a model of the Quot presheaf over a base with a unique point over every
 scheme of the site**, for `F` of finite presentation and flat over the base, granted (RS*). -/
 theorem hasFiniteDimensionalTangentSpaces_of_model
-    (hF : IsFlatOver B S hS D.X.property D.f.hom D.F) (hFfp : D.F.IsFinitePresentationOnSite)
+    (hF : IsFlatOver B S hS D.X.2 D.f.hom D.F) (hFfp : D.F.IsFinitePresentationOnSite)
     (hRS : SatisfiesRSStar B S hS (Stack.fibredCategory B S hS M.presheaf).val.p
       (Stack.fibredCategory B S hS M.presheaf).isFiberedInGroupoids) :
     Stack.HasFiniteDimensionalTangentSpaces B S hS (Stack.fibredCategory B S hS M.presheaf) := by
@@ -469,7 +476,7 @@ end QuotSituation
 section OverBase
 
 variable (X : AlgebraicSpaces B S hS) (f : X ⟶ schemeSpace (BigFppfOver.terminalObj B S hS))
-  (hf : IsFinitePresentation B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
+  (hf : IsFinitePresentation B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
   (hF : F.IsQuasicoherentOnSite)
 
 /-- **Stacks 0CZW, axiom [3].** In the situation of the remark, with `F` of finite presentation
@@ -484,7 +491,7 @@ determining the lift, so the tangent space embeds `k`-linearly into `Hom(𝒦₀
 @[stacks 0CZW "axiom [3]: the tangent spaces of Quot_{F/X/S} at finite type points are finite \
 dimensional"]
 theorem hasFiniteDimensionalTangentSpaces_quotOverBase (hFfp : F.IsFinitePresentationOnSite)
-    (hflat : IsFlatOver B S hS X.property f.hom F) :
+    (hflat : IsFlatOver B S hS X.2 f.hom F) :
     Stack.HasFiniteDimensionalTangentSpaces B S hS
       (Stack.fibredCategory B S hS (quotOverBasePresheaf X f hf F hF)) :=
   (quotOverBase X f hf F hF).hasFiniteDimensionalTangentSpaces_of_model

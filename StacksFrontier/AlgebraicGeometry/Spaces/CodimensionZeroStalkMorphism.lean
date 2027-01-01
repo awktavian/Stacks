@@ -1,7 +1,7 @@
 module
 
-public import Mathlib.AlgebraicGeometry.PullbackCarrier
 public import StacksFrontier.AlgebraicGeometry.MeromorphicGenericPointDecomposition.DiscreteFibre
+public import StacksFrontier.AlgebraicGeometry.Scheme.IsPullbackPoint
 public import StacksFrontier.AlgebraicGeometry.Spaces.CodimensionZeroSchematicLocus
 public import StacksFrontier.AlgebraicGeometry.Spaces.PointsRepresented
 public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleBaseChange
@@ -80,7 +80,7 @@ theorem presheaf_isOpenImmersion_chart :
       (BigFppfOver.toScheme B S hS)).presheaf P.iso.hom := by
     have hrep := Functor.relativelyRepresentable.of_isIso yoneda P.iso.hom
     refine MorphismProperty.relative_of_snd hrep fun A g => ?_
-    change @AlgebraicGeometry.IsOpenImmersion.{u} _ _
+    show @AlgebraicGeometry.IsOpenImmersion.{u} _ _
       ((BigFppfOver.toScheme B S hS).map (hrep.snd g))
     have : IsIso (yoneda.map (hrep.snd g)) := (hrep.isPullback g).isIso_snd_of_isIso
     let : IsIso (hrep.snd g) := Yoneda.fullyFaithful.isIso_of_isIso_map _
@@ -93,7 +93,7 @@ theorem isEtale_chart : IsEtale B S hS P.chart := by
     ((MorphismProperty.relative_monotone (F := yoneda) ?_) _ P.presheaf_isOpenImmersion_chart)
   intro A C f hf
   change @AlgebraicGeometry.IsOpenImmersion.{u} _ _ ((BigFppfOver.toScheme B S hS).map f) at hf
-  change Etale ((BigFppfOver.toScheme B S hS).map f)
+  show Etale ((BigFppfOver.toScheme B S hS).map f)
   let := hf
   infer_instance
 
@@ -141,7 +141,7 @@ theorem relative_fromSpecStalk (Q : MorphismProperty Scheme.{u}) [Q.IsStableUnde
   have hchart : R.presheaf P.chart :=
     (MorphismProperty.relative_monotone (F := yoneda) hle) _ P.presheaf_isOpenImmersion_chart
   have hstalk' : R (P.specStalkToScheme hx) := by
-    change Q ((BigFppfOver.toScheme B S hS).map (P.specStalkToScheme hx))
+    show Q ((BigFppfOver.toScheme B S hS).map (P.specStalkToScheme hx))
     rw [P.toScheme_map_specStalkToScheme hx]
     exact hstalk
   exact MorphismProperty.comp_mem _ _ _ (MorphismProperty.relative_map hstalk') hchart
@@ -213,11 +213,11 @@ theorem ringKrullDim_stalk_specStalkChart (hX : IsAlgebraicSpace B S hS X)
     (BigFppfOver.toScheme B S hS)
   have : Q.IsStableUnderBaseChange :=
     BigFppfOver.isStableUnderBaseChange_inverseImage B S hS @AlgebraicGeometry.Etale.{u}
-  have hg : Q (yoneda.preimage W.obj.hom) :=
-    (MorphismProperty.relative_map_iff (F := yoneda) (P := Q)).mp (by simpa using W.property)
-  let : Etale ((BigFppfOver.toScheme B S hS).map (yoneda.preimage W.obj.hom)) := hg
+  have hg : Q (yoneda.preimage W.1.hom) :=
+    (MorphismProperty.relative_map_iff (F := yoneda) (P := Q)).mp (by simpa using W.2)
+  let : Etale ((BigFppfOver.toScheme B S hS).map (yoneda.preimage W.1.hom)) := hg
   refine (ringKrullDim_stalk_eq_of_etale
-    ((BigFppfOver.toScheme B S hS).map (yoneda.preimage W.obj.hom)) z).trans ?_
+    ((BigFppfOver.toScheme B S hS).map (yoneda.preimage W.1.hom)) z).trans ?_
   refine (ringKrullDim_stalk_eq_zero_iff_mem_genericPoints _ _).mpr ?_
   refine (mem_genericPoints_iff_isMax _ _).mpr fun y _ => ?_
   exact le_of_eq (Subsingleton.elim _ _)

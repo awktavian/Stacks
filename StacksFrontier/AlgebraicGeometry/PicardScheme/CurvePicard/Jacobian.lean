@@ -70,10 +70,10 @@ def degreeZeroAddSubgroup (T : BigFppfOver B (Spec (.of k)) hk) :
 /-- Restriction of degree-zero points along a morphism of test schemes, as a homomorphism. -/
 def degreeZeroMap {T T' : BigFppfOver B (Spec (.of k)) hk} (g : T' ⟶ T) :
     degreeZeroAddSubgroup B hX hk f σ hσ T →+ degreeZeroAddSubgroup B hX hk f σ hσ T' where
-  toFun x := ⟨(picardFunctor B hX hk f).map g.op x.val,
-    (curveDegreeSubfunctor B hX hk f σ hσ 0).map g.op x.property⟩
+  toFun x := ⟨(picardFunctor B hX hk f).map g.op x.1,
+    (curveDegreeSubfunctor B hX hk f σ hσ 0).map g.op x.2⟩
   map_zero' := Subtype.ext (picardFunctor_map_zero B hX hk f g)
-  map_add' x y := Subtype.ext (picardFunctor_map_add B hX hk f g x.val y.val)
+  map_add' x y := Subtype.ext (picardFunctor_map_add B hX hk f g x.1 y.1)
 
 /-- **The degree-zero points of the Picard functor, as a presheaf of groups** (written
 multiplicatively). -/
@@ -82,10 +82,10 @@ def degreeZeroGrpFunctor : (BigFppfOver B (Spec (.of k)) hk)ᵒᵖ ⥤ GrpCat.{u
   map {T T'} g := GrpCat.ofHom (degreeZeroMap B hX hk f σ hσ g.unop).toMultiplicative
   map_id T := by
     ext x
-    exact Subtype.ext ((picardFunctor B hX hk f).map_id_apply _ _)
+    exact Subtype.ext (FunctorToTypes.map_id_apply (picardFunctor B hX hk f) _)
   map_comp g g' := by
     ext x
-    exact Subtype.ext ((picardFunctor B hX hk f).map_comp_apply g g' _)
+    exact Subtype.ext (FunctorToTypes.map_comp_apply (picardFunctor B hX hk f) g g' _)
 
 /-- The underlying presheaf of sets of the degree-zero group presheaf is the degree-zero
 subfunctor. -/
@@ -93,9 +93,9 @@ def degreeZeroGrpFunctorForgetIso :
     degreeZeroGrpFunctor B hX hk f σ hσ ⋙ forget GrpCat ≅
       (curveDegreeSubfunctor B hX hk f σ hσ 0).toFunctor :=
   NatIso.ofComponents (fun T => Equiv.toIso
-    { toFun := fun x => ⟨(Multiplicative.toAdd x).val, (Multiplicative.toAdd x).property⟩
+    { toFun := fun x => ⟨(Multiplicative.toAdd x).1, (Multiplicative.toAdd x).2⟩
       invFun := fun y => Multiplicative.ofAdd
-        (⟨y.val, y.property⟩ : degreeZeroAddSubgroup B hX hk f σ hσ T.unop)
+        (⟨y.1, y.2⟩ : degreeZeroAddSubgroup B hX hk f σ hσ T.unop)
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl })
     (fun _ => rfl)

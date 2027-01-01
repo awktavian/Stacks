@@ -73,8 +73,7 @@ The limit construction is stated for an arbitrary diagram, not only for a kernel
 finite products of the category are an instance of it as well: there the required preservation is
 free, an additive functor preserving finite products.  It is the exact dual of
 `AlgebraicGeometry.Space.QuasicoherentModule.colimitTransition` of
-`StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/QuasicoherentColimits.lean`, whose shape
-universes
+`StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/QuasicoherentColimits.lean`, whose shape universes
 are those of the schemes and so does not cover the two-object shape of a cokernel; the cokernel is
 therefore built here directly on a cofork, which is also what makes the forgetful functor's
 preservation of it immediate.
@@ -111,10 +110,6 @@ identity.  Flatness of `t` is not used: in a groupoid it is equivalent to flatne
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -127,12 +122,10 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {A : AlgebraicSpaces B S hS}
 
 /-- The inverse image of `𝒪`-modules along a morphism of algebraic spaces is additive. -/
-theorem modulePullback_additive {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
+instance modulePullback_additive {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
     (modulePullback B S hS f).Additive := by
   have := preservesBinaryBiproducts_of_preservesBinaryCoproducts (modulePullback B S hS f)
   exact Functor.additive_of_preservesBinaryBiproducts _
-
-attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
 
 namespace QuasicoherentModule
 
@@ -144,8 +137,7 @@ def homAddSubgroup (M N : QuasicoherentModule B S hS G) :
     AddSubgroup (M.F.obj ⟶ N.F.obj) where
   carrier := {h | M.alpha ≫ (modulePullback B S hS G.source).map h =
     (modulePullback B S hS G.target).map h ≫ N.alpha}
-  zero_mem' := by
-    simp only [Set.mem_ofPred_eq, Functor.map_zero, Limits.comp_zero, Limits.zero_comp]
+  zero_mem' := by simp
   add_mem' {a b} ha hb := by
     simp only [Set.mem_ofPred_eq, Functor.map_add, Preadditive.comp_add,
       Preadditive.add_comp] at ha hb ⊢
@@ -159,7 +151,7 @@ def homAddSubgroup (M N : QuasicoherentModule B S hS G) :
 a compatible morphism of the underlying `𝒪_U`-modules. -/
 def homEquiv (M N : QuasicoherentModule B S hS G) : (M ⟶ N) ≃ homAddSubgroup M N where
   toFun f := ⟨f.hom, f.comm⟩
-  invFun h := ⟨h.val, h.property⟩
+  invFun h := ⟨h.1, h.2⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -186,11 +178,9 @@ theorem hom_zero (M N : QuasicoherentModule B S hS G) :
   rfl
 
 /-- The forgetful functor to the `𝒪_U`-modules is additive. -/
-theorem forget_additive (G : GroupoidInAlgebraicSpaces B S hS A) :
+instance forget_additive (G : GroupoidInAlgebraicSpaces B S hS A) :
     (QuasicoherentModule.forget G).Additive where
   map_add := rfl
-
-attribute [local instance] AlgebraicGeometry.Space.QuasicoherentModule.forget_additive
 
 section Limit
 
@@ -258,8 +248,8 @@ theorem limitTransition_unit
   rw [← groupoidPullbackTransition_naturality B S hS G (M := c.pt) (N := (D.obj j).F.obj)
       (c.π.app j) (limitTransition_π D c hc j) (identityArrow G),
     (D.obj j).unit,
-    ← comp₂_eq (C := Modules.{u, u} B S hS G.objects.obj G.objects.property),
-    ← comp₂_eq (C := Modules.{u, u} B S hS G.objects.obj G.objects.property)]
+    ← comp₂_eq (C := Modules.{u, u} B S hS G.objects.1 G.objects.2),
+    ← comp₂_eq (C := Modules.{u, u} B S hS G.objects.1 G.objects.2)]
   exact (pullbackTransport_naturality₂ (M := c.pt) (N := (D.obj j).F.obj) (c.π.app j)
     ((identityArrow_comp_target G).trans (identityArrow_comp_source G).symm)).symm
 
@@ -286,8 +276,7 @@ def liftedLimitCone (hqc : c.pt.IsQuasicoherentOnSite) : Cone D where
         intro i j f
         apply QuasicoherentModule.Hom.ext
         change 𝟙 c.pt ≫ c.π.app j = c.π.app i ≫ (D.map f).hom
-        rw [Category.id_comp]
-        exact (c.w f).symm }
+        simpa using (c.w f).symm }
 
 /-- The underlying module of the limit quasi-coherent module is the limit of the underlying
 modules. -/
@@ -397,8 +386,8 @@ theorem cokernelTransition_unit :
   simp only [CokernelCofork.map_π]
   rw [groupoidPullbackTransition_naturality B S hS G (M := Q.F.obj) (N := c.pt) (Cofork.π c)
       (cokernelTransition_π φ c hc).symm (identityArrow G),
-    Q.unit, ← comp₂_eq (C := Modules.{u, u} B S hS G.objects.obj G.objects.property),
-    ← comp₂_eq (C := Modules.{u, u} B S hS G.objects.obj G.objects.property)]
+    Q.unit, ← comp₂_eq (C := Modules.{u, u} B S hS G.objects.1 G.objects.2),
+    ← comp₂_eq (C := Modules.{u, u} B S hS G.objects.1 G.objects.2)]
   exact pullbackTransport_naturality₂ (M := Q.F.obj) (N := c.pt) (Cofork.π c)
     ((identityArrow_comp_target G).trans (identityArrow_comp_source G).symm)
 
@@ -534,14 +523,8 @@ instance forget_reflectsIsomorphisms :
       rw [← Category.assoc, ← f.comm, Category.assoc, ← Functor.map_comp, IsIso.hom_inv_id,
         CategoryTheory.Functor.map_id, Category.comp_id, ← Category.assoc,
         ← Functor.map_comp, IsIso.hom_inv_id, CategoryTheory.Functor.map_id, Category.id_comp]
-    have hepi : Epi ((modulePullback B S hS G.target).map f.hom) :=
-      @IsIso.epi_of_iso _ _ _ _ _ (Functor.map_isIso _ f.hom)
-    refine ⟨{ hom := inv f.hom, comm := (cancel_epi _).1 h },
-      QuasicoherentModule.Hom.ext ?_, QuasicoherentModule.Hom.ext ?_⟩
-    · rw [comp_hom, id_hom]
-      exact IsIso.hom_inv_id f.hom
-    · rw [comp_hom, id_hom]
-      exact IsIso.inv_hom_id f.hom
+    exact ⟨{ hom := inv f.hom, comm := (cancel_epi _).1 h },
+      QuasicoherentModule.Hom.ext (by simp), QuasicoherentModule.Hom.ext (by simp)⟩
 
 /-- The forgetful functor preserves the limits that it lifts: the underlying cone of the lifted
 limit cone is the limit cone it was lifted from. -/
@@ -576,7 +559,7 @@ in algebraic spaces is quasi-coherent, by the kernel clause of Stacks 03M1(3). -
 theorem isQuasicoherentOnSite_limit_parallelPair
     [ObjectProperty.IsClosedUnderKernels (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS G.objects.obj G.objects.property).O)))]
+        (smallEtaleRingedSite B S hS G.objects.1 G.objects.2).O)))]
     {M N : QuasicoherentModule B S hS G} (φ : M ⟶ N) :
     (limit (parallelPair φ 0 ⋙ QuasicoherentModule.forget G)).IsQuasicoherentOnSite := by
   have hiso : limit (parallelPair φ 0 ⋙ QuasicoherentModule.forget G) ≅
@@ -593,7 +576,7 @@ are left exact — which is what flatness of the source and the target supplies.
 theorem hasKernels_of_closure
     [ObjectProperty.IsClosedUnderKernels (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS G.objects.obj G.objects.property).O)))]
+        (smallEtaleRingedSite B S hS G.objects.1 G.objects.2).O)))]
     [PreservesFiniteLimits (modulePullback B S hS G.source)]
     [PreservesFiniteLimits (modulePullback B S hS (G.comp ≫ G.source))]
     [PreservesFiniteLimits (modulePullback B S hS (identityArrow G ≫ G.source))] :
@@ -608,7 +591,7 @@ is needed, because every inverse image of `𝒪`-modules is a left adjoint and s
 theorem hasCokernels_of_closure
     [ObjectProperty.IsClosedUnderCokernels (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS G.objects.obj G.objects.property).O)))] :
+        (smallEtaleRingedSite B S hS G.objects.1 G.objects.2).O)))] :
     HasCokernels (QuasicoherentModule B S hS G) where
   has_colimit {M N} φ :=
     ⟨⟨liftedCokernelCofork φ _ (cokernelIsCokernel _)
@@ -640,20 +623,18 @@ not used, being equivalent to that of `s` in a groupoid. -/
 noncomputable def abelian_of_closure (hs : IsFlat B S hS G.source.hom)
     (_ht : IsFlat B S hS G.target.hom) :
     Abelian (QuasicoherentModule B S hS G) := by
-  letI :=
-    isClosedUnderKernels_quasicoherentSheaves_schemeUniverse B S hS G.objects.obj G.objects.property
-  letI := isClosedUnderCokernels_quasicoherentSheaves B S hS G.objects.obj G.objects.property
+  letI := isClosedUnderKernels_quasicoherentSheaves_schemeUniverse B S hS G.objects.1 G.objects.2
+  letI := isClosedUnderCokernels_quasicoherentSheaves B S hS G.objects.1 G.objects.2
   have hc : IsFlat B S hS G.comp.hom :=
     (isFlat_isStableUnderBaseChange B S hS).of_isPullback (Space.isPullback_comp_source G).flip hs
   haveI := preservesFiniteLimits_modulePullback_of_isFlat_hom B S hS G.source hs
   haveI := preservesFiniteLimits_modulePullback_of_isFlat_hom B S hS (G.comp ≫ G.source)
-    (isFlat_comp B S hS (AlgebraicSpaces.fiberProduct B S hS G.source G.target).property
-        G.arrows.property
-      G.objects.property G.comp.hom G.source.hom hc hs)
+    (isFlat_comp B S hS (AlgebraicSpaces.fiberProduct B S hS G.source G.target).2 G.arrows.2
+      G.objects.2 G.comp.hom G.source.hom hc hs)
   haveI := preservesFiniteLimits_modulePullback_of_isFlat_hom B S hS (identityArrow G ≫ G.source)
     (by
       rw [identityArrow_comp_source]
-      exact isFlat_id B S hS G.objects.property)
+      exact isFlat_id B S hS G.objects.2)
   letI := hasKernels_of_closure G
   letI := hasCokernels_of_closure G
   letI := hasFiniteProducts G

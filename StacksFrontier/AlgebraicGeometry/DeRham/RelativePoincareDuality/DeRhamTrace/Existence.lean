@@ -17,10 +17,6 @@ perfect pairings of [Stacks, Tag 0G8I] on the graded pieces.
 * [Stacks Project, Tag 0G8I](https://stacks.math.columbia.edu/tag/0G8I)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -63,7 +59,7 @@ theorem isDeRhamPoincareTrace_of_topInclusion_comp
   refine (D.isDeRhamPoincareTrace_iff s).2 ⟨hP, ?_, ?_⟩
   · let := Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforwardCommShift
       (inverseImageBaseProjection D.f)
-    exact Stacks.Cohomology.PerfectComplexTriangles.isPerfect_of_iso (X := D.S.toRingedSpace)
+    exact Stacks.Cohomology.PerfectComplexTriangles.isPerfect_of_iso
       (((derivedPushforward (inverseImageBaseProjection D.f)).commShiftIso (2 * D.n : ℤ)).app
         (Scheme.deRhamDerived D.f)).symm
       (Stacks.Cohomology.PerfectComplexTriangles.isPerfect_shift hP _)

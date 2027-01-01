@@ -74,7 +74,7 @@ epimorphism of `(f')^*𝒥 ⟶ I` of Stacks 08M9 in the presentation of Situatio
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedSite RingedToposHom)
+open AlgebraicGeometry (RingedTopos RingedToposHom)
 open Stacks.SheafOfModules.FlatSquareZero (multiplicationMap)
 open Stacks.Sheaves.RingedToposModules.RingedToposHom (pullbackModules)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor pushforwardModuleFunctor)
@@ -85,8 +85,8 @@ namespace Deformation.ToposThickening
 
 section Relative
 
-variable {X : RingedSite.{u, v, w}} {X' : RingedSite.{u', v', w}}
-  {S : RingedSite.{uS, vS, wS}} {S' : RingedSite.{uS', vS', wS'}}
+variable {X : RingedTopos.{v, u, w}} {X' : RingedTopos.{v', u', w}}
+  {S : RingedTopos.{vS, uS, wS}} {S' : RingedTopos.{vS', uS', wS'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [X'.J.HasSheafCompose (forget RingCat.{w})]
   [S.J.HasSheafCompose (forget RingCat.{wS})] [S'.J.HasSheafCompose (forget RingCat.{wS'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -147,7 +147,7 @@ theorem isIdealActionMono (F' : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor
     (key.2 (key.1.mp hflat)).2
   have := isIso_reductionTensorMap_thickening i hi (pullbackModuleOverThickened i F') F'
     (i.pullbackAdjPushforwardModulesViaComparison.unit.app F') hq hqex
-  change Mono (multiplicationMap i.fSharp hi.I F' hi.incl)
+  show Mono (multiplicationMap i.fSharp hi.I F' hi.incl)
   rw [← reductionTensorMap_comp_canonicalSecondFactor i hi (pullbackModuleOverThickened i F') F'
     (i.pullbackAdjPushforwardModulesViaComparison.unit.app F') hq hqex]
   infer_instance
@@ -293,7 +293,7 @@ theorem relativeModuleMapObstructionClass_eq_zero_iff
       (idealProductTensorIso i t f f' hi ht comm G' hstrict hG).symm ≪≫
       (Stacks.SheafOfModules.FlatSquareZero.tensorLeftIsoTensorRight X.O
         (basePullbackIdeal t f ht)).app (L.obj G')
-  change hLP.extClass.comp (Abelian.Ext.mk₀ ξ.hom) (add_zero 1) = 0 ↔ _
+  show hLP.extClass.comp (Abelian.Ext.mk₀ ξ.hom) (add_zero 1) = 0 ↔ _
   rw [extClass_comp_mk₀_eq_zero_iff hLP ξ.hom]
   exact (exists_comp_eq_iso_iff_exists_retraction _ ξ).trans
     ((exists_retraction_map_iff adj _).trans

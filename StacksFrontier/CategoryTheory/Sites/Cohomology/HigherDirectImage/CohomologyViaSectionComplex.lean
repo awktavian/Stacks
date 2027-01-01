@@ -3,7 +3,6 @@ module
 public import Mathlib.CategoryTheory.Sites.LocallySurjective
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.ChangeOfTopology.Cohomology
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.HigherDirectImage.CohomologyPresheafLocallyZero
-public import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-!
 # Sheaf cohomology computed on an injective resolution
@@ -95,7 +94,7 @@ lemma sectionHomologyIso_naturality (J : GrothendieckTopology C) [HasSheafify J 
   let m := (HomologicalComplex.homologyFunctor Ab.{max u v} (ComplexShape.up ℕ) n).map
     ((NatTrans.mapHomologicalComplex ((sheafSections J Ab.{max u v}).map f.op)
       (ComplexShape.up ℕ)).app I.cocomplex)
-  change (NatTrans.rightDerived ((sheafSections J Ab.{max u v}).map f.op) n).app F ≫
+  show (NatTrans.rightDerived ((sheafSections J Ab.{max u v}).map f.op) n).app F ≫
     (e₀U ≪≫ e₁U).hom = (e₀V ≪≫ e₁V).hom ≫ (K.homology n).map f.op
   calc
     _ = e₀V.hom ≫ m ≫ e₀U.inv ≫ (e₀U ≪≫ e₁U).hom := by
@@ -121,8 +120,7 @@ lemma section_eq_zero_of_cover (J : GrothendieckTopology C) (G : Cᵒᵖ ⥤ Ab.
     (hG : Presheaf.IsSheaf J G) {U : C} (R : J.Cover U) (x : G.obj (op U))
     (hx : ∀ g : R.Arrow, G.map g.f.op x = 0) : x = 0 := by
   have h := (Presheaf.isSheaf_iff_isSheaf_forget J G (forget Ab.{max u v})).mp hG
-  exact ((isSheaf_iff_isSheaf_of_type J _).mp h R.val
-      R.property).isSeparatedFor.ext fun V g hg => by
+  exact ((isSheaf_iff_isSheaf_of_type J _).mp h R.1 R.2).isSeparatedFor.ext fun V g hg => by
     simpa using hx ⟨V, g, hg⟩
 
 /-- A sheaf of abelian groups all of whose groups of sections are zero is a zero object. -/
@@ -147,7 +145,7 @@ lemma isZero_presheafToSheaf_of_locally_zero (J : GrothendieckTopology C)
       refine J.transitive (Presheaf.imageSieve_mem J (toSheafify J P) y) _ ?_
       rintro W g ⟨t, ht⟩
       obtain ⟨R, hR⟩ := hP W t
-      refine J.superset_covering ?_ R.property
+      refine J.superset_covering ?_ R.2
       intro Z k hk
       have hzero : (sheafify J P).map (k ≫ g).op y = 0 := by
         rw [op_comp, (sheafify J P).map_comp, ConcreteCategory.comp_apply, ← ht,

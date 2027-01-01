@@ -139,12 +139,12 @@ public lemma adicCompletionMapₛₗ_smul {P Q : Type*} [AddCommGroup P] [Module
       adicCompletionRingMap σ h r • adicCompletionMapₛₗ g h x := by
   apply AdicCompletion.ext
   intro n
-  change adicQuotientMap g h n (r.val n • x.val n) =
+  show adicQuotientMap g h n (r.val n • x.val n) =
     adicQuotientMap (ringHomₛₗ σ) h n (r.val n) • adicQuotientMap g h n (x.val n)
   obtain ⟨a, ha⟩ := Submodule.mkQ_surjective _ (r.val n)
   obtain ⟨b, hb⟩ := Submodule.mkQ_surjective _ (x.val n)
   rw [← ha, ← hb]
-  change Submodule.Quotient.mk (g (a • b)) =
+  show Submodule.Quotient.mk (g (a • b)) =
     (Submodule.Quotient.mk (σ a • g b) : Q ⧸ J ^ n • (⊤ : Submodule S Q))
   rw [g.map_smulₛₗ]
 
@@ -198,8 +198,8 @@ public lemma adicCompletionRingMap_isDPMorphism {I : Ideal R} {J : Ideal S}
     (hR : IsNilpotent (Ideal.Quotient.mk I (p : R)))
     (hS : IsNilpotent (Ideal.Quotient.mk J (p : S)))
     (σ : DividedPowers.DPMorphism δ ε) :
-    DividedPowers.IsDPMorphism (DividedPowers.completedDividedPowers I δ p hR).val
-      (DividedPowers.completedDividedPowers J ε p hS).val
+    DividedPowers.IsDPMorphism (DividedPowers.completedDividedPowers I δ p hR).1
+      (DividedPowers.completedDividedPowers J ε p hS).1
       (adicCompletionRingMap σ.toRingHom (map_pAdicIdeal_le p σ.toRingHom)) := by
   have hc : ∀ (x) (hx : x ∈ DividedPowers.completionIdeal I p hR),
       AdicCompletion.map (DividedPowers.pAdicIdeal p) I.subtype
@@ -209,17 +209,17 @@ public lemma adicCompletionRingMap_isDPMorphism {I : Ideal R} {J : Ideal S}
   constructor
   · rw [Ideal.map_le_iff_le_comap]
     intro x hx
-    change adicCompletionRingMap σ.toRingHom _ x ∈ DividedPowers.completionIdeal J p hS
+    show adicCompletionRingMap σ.toRingHom _ x ∈ DividedPowers.completionIdeal J p hS
     rw [← hc x hx, adicCompletionRingMap_idealSequence p σ.toRingHom σ.ideal_comp]
     exact DividedPowers.completion_map_subtype_mem J p hS _
   · intro n x hx
-    change DividedPowers.completedDpowAux J ε p hS n (adicCompletionRingMap σ.toRingHom _ x) =
+    show DividedPowers.completedDpowAux J ε p hS n (adicCompletionRingMap σ.toRingHom _ x) =
       adicCompletionRingMap σ.toRingHom _ (DividedPowers.completedDpowAux I δ p hR n x)
     rw [← hc x hx, adicCompletionRingMap_idealSequence p σ.toRingHom σ.ideal_comp,
       DividedPowers.completedDpowAux_of_rep, DividedPowers.completedDpowAux_of_rep]
     apply AdicCompletion.ext
     intro k
-    change (DividedPowers.pAdicIdeal (A := S) p ^ k • (⊤ : Ideal S)).mkQ
+    show (DividedPowers.pAdicIdeal (A := S) p ^ k • (⊤ : Ideal S)).mkQ
         (ε.dpow n (σ (DividedPowers.completionIdealRepSequence I p hR ⟨x, hx⟩ k))) =
       (DividedPowers.pAdicIdeal (A := S) p ^ k • (⊤ : Ideal S)).mkQ
         (σ (δ.dpow n (DividedPowers.completionIdealRepSequence I p hR ⟨x, hx⟩ k)))
@@ -268,7 +268,7 @@ public lemma ideal_map_le_ker_presentation :
     s.A.ideal.map (algebraMap s.A (MvPolynomial ι s.A)) ≤ RingHom.ker f.toRingHom := by
   rw [Ideal.map_le_iff_le_comap]
   intro x hx
-  change f (algebraMap s.A (MvPolynomial ι s.A) x) = 0
+  show f (algebraMap s.A (MvPolynomial ι s.A) x) = 0
   rw [f.commutes]
   have hx' : algebraMap s.A s.C x ∈ s.A.ideal.map (algebraMap s.A s.C) :=
     Ideal.mem_map_of_mem (algebraMap s.A s.C) hx
@@ -326,7 +326,7 @@ public lemma polynomialEnvelopeMap_polynomial {κ : Type w}
     (g : MvPolynomial κ s.A →ₐ[s.A] s.C)
     (r : MvPolynomial ι s.A →ₐ[s.A] MvPolynomial κ s.A) (hr : g.comp r = f)
     (x : MvPolynomial ι s.A) :
-    (polynomialEnvelopeMap s f g r hr).val
+    (polynomialEnvelopeMap s f g r hr).1
         ((polynomialDividedPowerEnvelope s f).algebraMap.toRingHom x) =
       (polynomialDividedPowerEnvelope s g).algebraMap.toRingHom (r x) := by
   have hsymm := ((polynomialDividedPowerEnvelope s f).homEquiv
@@ -337,7 +337,7 @@ public lemma polynomialEnvelopeMap_polynomial {κ : Type w}
     (polynomialDividedPowerEnvelope s g).object
     (polynomialDividedPowerEnvelope s g).structureMap (polynomialEnvelopeMap s f g r hr)
   have hcomp : IdealPair.Hom.comp
-      (IdealPair.Hom.ofDPMorphism (polynomialEnvelopeMap s f g r hr).val)
+      (IdealPair.Hom.ofDPMorphism (polynomialEnvelopeMap s f g r hr).1)
       (polynomialDividedPowerEnvelope s f).algebraMap =
       IdealPair.Hom.comp (polynomialDividedPowerEnvelope s g).algebraMap
         (renameKerHom s f g r hr) :=
@@ -396,7 +396,7 @@ public noncomputable def envelopeReindex {n m : SimplexCategory} (φ : n ⟶ m) 
 /-- The reindexing morphism renames the variables on the image of the polynomial algebra. -/
 public lemma envelopeReindex_polynomial {n m : SimplexCategory} (φ : n ⟶ m)
     (x : MvPolynomial (Fin (n.len + 1) × ι) s.A) :
-    (envelopeReindex s f φ).val ((tensorPowerEnvelope s f n.len).algebraMap.toRingHom x) =
+    (envelopeReindex s f φ).1 ((tensorPowerEnvelope s f n.len).algebraMap.toRingHom x) =
       (tensorPowerEnvelope s f m.len).algebraMap.toRingHom
         (MvPolynomial.rename (simplexVariableMap (ι := ι) φ) x) :=
   polynomialEnvelopeMap_polynomial s _ _ _ _ x
@@ -404,12 +404,12 @@ public lemma envelopeReindex_polynomial {n m : SimplexCategory} (φ : n ⟶ m)
 /-- The reindexing morphism along an identity is the identity. -/
 public lemma envelopeReindex_id (n : SimplexCategory)
     (x : (tensorPowerEnvelope s f n.len).object) :
-    (envelopeReindex s f (𝟙 n)).val x = x := by
-  have h : (envelopeReindex s f (𝟙 n)).val =
+    (envelopeReindex s f (𝟙 n)).1 x = x := by
+  have h : (envelopeReindex s f (𝟙 n)).1 =
       DividedPowers.DPMorphism.id (tensorPowerEnvelope s f n.len).object.dividedPowers := by
     apply polynomialEnvelopeMap_ext s (tensorPowerPresentation s f n.len)
       (tensorPowerPresentation s f n.len)
-    · exact (envelopeReindex s f (𝟙 n)).property
+    · exact (envelopeReindex s f (𝟙 n)).2
     · ext a
       rfl
     · intro a
@@ -422,21 +422,21 @@ public lemma envelopeReindex_id (n : SimplexCategory)
 /-- The reindexing morphisms compose. -/
 public lemma envelopeReindex_comp {n m k : SimplexCategory} (φ : n ⟶ m) (ψ : m ⟶ k)
     (x : (tensorPowerEnvelope s f n.len).object) :
-    (envelopeReindex s f (φ ≫ ψ)).val x =
-      (envelopeReindex s f ψ).val ((envelopeReindex s f φ).val x) := by
-  have h : (envelopeReindex s f (φ ≫ ψ)).val =
-      (envelopeReindex s f ψ).val.comp (envelopeReindex s f φ).val := by
+    (envelopeReindex s f (φ ≫ ψ)).1 x =
+      (envelopeReindex s f ψ).1 ((envelopeReindex s f φ).1 x) := by
+  have h : (envelopeReindex s f (φ ≫ ψ)).1 =
+      (envelopeReindex s f ψ).1.comp (envelopeReindex s f φ).1 := by
     apply polynomialEnvelopeMap_ext s (tensorPowerPresentation s f n.len)
       (tensorPowerPresentation s f k.len)
-    · exact (envelopeReindex s f (φ ≫ ψ)).property
-    · have hφ := (envelopeReindex s f φ).property
-      have hψ := (envelopeReindex s f ψ).property
+    · exact (envelopeReindex s f (φ ≫ ψ)).2
+    · have hφ := (envelopeReindex s f φ).2
+      have hψ := (envelopeReindex s f ψ).2
       ext a
-      exact (congrArg (fun q => (envelopeReindex s f ψ).val (q a)) hφ).trans
+      exact (congrArg (fun q => (envelopeReindex s f ψ).1 (q a)) hφ).trans
         (congrArg (fun q => q a) hψ)
     · intro a
-      change (envelopeReindex s f (φ ≫ ψ)).val _ =
-        (envelopeReindex s f ψ).val ((envelopeReindex s f φ).val _)
+      show (envelopeReindex s f (φ ≫ ψ)).1 _ =
+        (envelopeReindex s f ψ).1 ((envelopeReindex s f φ).1 _)
       rw [envelopeReindex_polynomial, envelopeReindex_polynomial, envelopeReindex_polynomial,
         MvPolynomial.rename_rename]
       rfl
@@ -456,7 +456,7 @@ envelopes of the kernels of the surjections `P ⊗_A ⋯ ⊗_A P → C`: a map o
 the completion of the divided power morphism which reindexes the variables. -/
 public noncomputable def cosimplicialEnvelopeRing : CosimplicialObject CommRingCat.{max u w} where
   obj n := CommRingCat.of (pAdicCompletedTensorPowerEnvelope s f hf n.len)
-  map φ := CommRingCat.ofHom (adicCompletionRingMap (envelopeReindex s f φ).val.toRingHom
+  map φ := CommRingCat.ofHom (adicCompletionRingMap (envelopeReindex s f φ).1.toRingHom
     (map_pAdicIdeal_le s.p _))
   map_id n := by
     ext x
@@ -471,7 +471,7 @@ public lemma cosimplicialEnvelopeRing_map_polynomial {n m : SimplexCategory} (φ
     (cosimplicialEnvelopeRing s f hf).map φ (tensorPowerEnvelopeMap s f hf n.len q) =
       tensorPowerEnvelopeMap s f hf m.len
         (MvPolynomial.rename (simplexVariableMap (ι := ι) φ) q) := by
-  change adicCompletionRingMap (envelopeReindex s f φ).val.toRingHom _
+  show adicCompletionRingMap (envelopeReindex s f φ).1.toRingHom _
     (AdicCompletion.of _ _ ((tensorPowerEnvelope s f n.len).algebraMap.toRingHom q)) = _
   rw [adicCompletionRingMap_of]
   exact congrArg (AdicCompletion.of _ _) (envelopeReindex_polynomial s f φ q)
@@ -486,7 +486,7 @@ public lemma cosimplicialEnvelopeRing_isDPMorphism {n m : SimplexCategory} (φ :
   adicCompletionRingMap_isDPMorphism _ _ s.p
     (completedTensorPowerDifferential s f hf n.len).1
     (completedTensorPowerDifferential s f hf m.len).1
-    (envelopeReindex s f φ).val
+    (envelopeReindex s f φ).1
 
 end CosimplicialRing
 
@@ -518,24 +518,24 @@ base of the situation. -/
 public noncomputable def envelopeReindexAlgHom {n m : SimplexCategory} (φ : n ⟶ m) :
     (tensorPowerEnvelope s f n.len).object →ₐ[(s.A : Type u)]
       (tensorPowerEnvelope s f m.len).object where
-  __ := (envelopeReindex s f φ).val.toRingHom
-  commutes' a := congrArg (fun q => q a) (envelopeReindex s f φ).property
+  __ := (envelopeReindex s f φ).1.toRingHom
+  commutes' a := congrArg (fun q => q a) (envelopeReindex s f φ).2
 
 /-- The map induced on the divided power differentials of the envelopes by the reindexing
 morphism, semilinear over it. -/
 public noncomputable def envelopeDifferentialsMap {n m : SimplexCategory} (φ : n ⟶ m) :
-    envelopeDifferentials s f n.len →ₛₗ[(envelopeReindex s f φ).val.toRingHom]
+    envelopeDifferentials s f n.len →ₛₗ[(envelopeReindex s f φ).1.toRingHom]
       envelopeDifferentials s f m.len where
   __ := mapDifferentialsOfDPMorphism
     (J := (tensorPowerEnvelope s f n.len).object.ideal)
     (delta := (tensorPowerEnvelope s f n.len).object.dividedPowers)
     (tensorPowerEnvelope s f m.len).object.dividedPowers (envelopeReindexAlgHom s f φ)
-    (envelopeReindex s f φ).val.isDPMorphism
+    (envelopeReindex s f φ).1.isDPMorphism
   map_smul' := mapDifferentialsOfDPMorphism_smul
     (J := (tensorPowerEnvelope s f n.len).object.ideal)
     (delta := (tensorPowerEnvelope s f n.len).object.dividedPowers)
     (tensorPowerEnvelope s f m.len).object.dividedPowers (envelopeReindexAlgHom s f φ)
-    (envelopeReindex s f φ).val.isDPMorphism
+    (envelopeReindex s f φ).1.isDPMorphism
 
 /-- The induced map on divided power differentials takes the universal differential of an element
 to the universal differential of its image. -/
@@ -545,9 +545,9 @@ public lemma envelopeDifferentialsMap_d {n m : SimplexCategory} (φ : n ⟶ m)
         (dividedPowerDifferential (A := (s.A : Type u))
           (tensorPowerEnvelope s f n.len).object.dividedPowers x) =
       dividedPowerDifferential (A := (s.A : Type u))
-        (tensorPowerEnvelope s f m.len).object.dividedPowers ((envelopeReindex s f φ).val x) :=
+        (tensorPowerEnvelope s f m.len).object.dividedPowers ((envelopeReindex s f φ).1 x) :=
   mapDifferentialsOfDPMorphism_d (J := _) (delta := _) _ _
-    (envelopeReindex s f φ).val.isDPMorphism x
+    (envelopeReindex s f φ).1.isDPMorphism x
 
 /-- The induced map along an identity is the identity. -/
 public lemma envelopeDifferentialsMap_id (n : SimplexCategory)
@@ -556,8 +556,8 @@ public lemma envelopeDifferentialsMap_id (n : SimplexCategory)
   have h : (envelopeDifferentialsMap s f (𝟙 n)).toAddMonoidHom = AddMonoidHom.id _ := by
     apply differentials_hom_ext _ _ (RingHom.id _)
     · intro r y
-      change envelopeDifferentialsMap s f (𝟙 n) (r • y) = r • _
-      rw [LinearMap.map_smulₛₗ, show (envelopeReindex s f (𝟙 n)).val.toRingHom r = r from
+      show envelopeDifferentialsMap s f (𝟙 n) (r • y) = r • _
+      rw [LinearMap.map_smulₛₗ, show (envelopeReindex s f (𝟙 n)).1.toRingHom r = r from
         envelopeReindex_id s f n r]
       rfl
     · intro r y
@@ -576,15 +576,15 @@ public lemma envelopeDifferentialsMap_comp {n m k : SimplexCategory} (φ : n ⟶
   have h : (envelopeDifferentialsMap s f (φ ≫ ψ)).toAddMonoidHom =
       (envelopeDifferentialsMap s f ψ).toAddMonoidHom.comp
         (envelopeDifferentialsMap s f φ).toAddMonoidHom := by
-    apply differentials_hom_ext _ _ (envelopeReindex s f (φ ≫ ψ)).val.toRingHom
+    apply differentials_hom_ext _ _ (envelopeReindex s f (φ ≫ ψ)).1.toRingHom
     · exact (envelopeDifferentialsMap s f (φ ≫ ψ)).map_smulₛₗ
     · intro r y
-      change envelopeDifferentialsMap s f ψ (envelopeDifferentialsMap s f φ (r • y)) = _
+      show envelopeDifferentialsMap s f ψ (envelopeDifferentialsMap s f φ (r • y)) = _
       rw [LinearMap.map_smulₛₗ, LinearMap.map_smulₛₗ]
       exact congrArg (fun z => z • envelopeDifferentialsMap s f ψ
         (envelopeDifferentialsMap s f φ y)) (envelopeReindex_comp s f φ ψ r).symm
     · intro r
-      change envelopeDifferentialsMap s f (φ ≫ ψ) _ =
+      show envelopeDifferentialsMap s f (φ ≫ ψ) _ =
         envelopeDifferentialsMap s f ψ (envelopeDifferentialsMap s f φ _)
       rw [envelopeDifferentialsMap_d, envelopeDifferentialsMap_d, envelopeDifferentialsMap_d,
         envelopeReindex_comp]
@@ -597,7 +597,7 @@ the map induced on the divided power differentials of the envelopes, semilinear 
 corresponding structure map of `D(*)`. -/
 public noncomputable def completedEnvelopeDifferentialsMap {n m : SimplexCategory} (φ : n ⟶ m) :
     completedTensorPowerDifferentials s f n.len →ₛₗ[adicCompletionRingMap
-        (envelopeReindex s f φ).val.toRingHom (map_pAdicIdeal_le s.p _)]
+        (envelopeReindex s f φ).1.toRingHom (map_pAdicIdeal_le s.p _)]
       completedTensorPowerDifferentials s f m.len where
   toFun := adicCompletionMapₛₗ (envelopeDifferentialsMap s f φ) (map_pAdicIdeal_le s.p _)
   map_add' := map_add _
@@ -609,7 +609,7 @@ public lemma tensorPowerDerivation_of (n : ℕ) (x : (tensorPowerEnvelope s f n)
     tensorPowerDerivation s f hf n (AdicCompletion.of _ _ x) =
       AdicCompletion.of _ _ (dividedPowerDifferential (A := (s.A : Type u))
         (tensorPowerEnvelope s f n).object.dividedPowers x) :=
-  (completedTensorPowerDifferential s f hf n).2.property x
+  (completedTensorPowerDifferential s f hf n).2.2 x
 
 /-- **The structure maps of `Ω_{D(*)}` are compatible with the universal derivations.**  Both
 sides are additive maps between `p`-adic completions, hence adically continuous, and they agree
@@ -621,9 +621,9 @@ public lemma completedEnvelopeDifferentialsMap_derivation {n m : SimplexCategory
       tensorPowerDerivation s f hf m.len
         ((cosimplicialEnvelopeRing s f hf).map φ x) := by
   let q := adicCompletionMapₛₗ (envelopeDifferentialsMap s f φ) (map_pAdicIdeal_le s.p
-    (envelopeReindex s f φ).val.toRingHom)
-  let r := adicCompletionRingMap (envelopeReindex s f φ).val.toRingHom
-    (map_pAdicIdeal_le s.p (envelopeReindex s f φ).val.toRingHom)
+    (envelopeReindex s f φ).1.toRingHom)
+  let r := adicCompletionRingMap (envelopeReindex s f φ).1.toRingHom
+    (map_pAdicIdeal_le s.p (envelopeReindex s f φ).1.toRingHom)
   let l := q.toAddMonoidHom.comp
     (tensorPowerDerivation s f hf n.len).toDerivation.toLinearMap.toAddMonoidHom
   let r' := (tensorPowerDerivation s f hf m.len).toDerivation.toLinearMap.toAddMonoidHom.comp
@@ -632,22 +632,22 @@ public lemma completedEnvelopeDifferentialsMap_derivation {n m : SimplexCategory
     adicCompletion_addMonoidHom_ext (pAdicIdeal_adicContinuous s.p l)
       (pAdicIdeal_adicContinuous s.p r') (by
         intro y
-        change adicCompletionMapₛₗ (envelopeDifferentialsMap s f φ) _
+        show adicCompletionMapₛₗ (envelopeDifferentialsMap s f φ) _
             (tensorPowerDerivation s f hf n.len (AdicCompletion.of _ _ y)) =
           tensorPowerDerivation s f hf m.len
-            (adicCompletionRingMap (envelopeReindex s f φ).val.toRingHom _
+            (adicCompletionRingMap (envelopeReindex s f φ).1.toRingHom _
               (AdicCompletion.of _ _ y))
         refine Eq.trans ?_ (congrArg (fun z => tensorPowerDerivation s f hf m.len z)
-          (adicCompletionRingMap_of (envelopeReindex s f φ).val.toRingHom
-            (map_pAdicIdeal_le s.p (envelopeReindex s f φ).val.toRingHom) y)).symm
+          (adicCompletionRingMap_of (envelopeReindex s f φ).1.toRingHom
+            (map_pAdicIdeal_le s.p (envelopeReindex s f φ).1.toRingHom) y)).symm
         refine Eq.trans ?_ (tensorPowerDerivation_of s f hf m.len
-          ((envelopeReindex s f φ).val y)).symm
+          ((envelopeReindex s f φ).1 y)).symm
         refine Eq.trans (congrArg
           (fun z => adicCompletionMapₛₗ (envelopeDifferentialsMap s f φ)
-            (map_pAdicIdeal_le s.p (envelopeReindex s f φ).val.toRingHom) z)
+            (map_pAdicIdeal_le s.p (envelopeReindex s f φ).1.toRingHom) z)
           (tensorPowerDerivation_of s f hf n.len y)) ?_
         refine Eq.trans (adicCompletionMapₛₗ_of (envelopeDifferentialsMap s f φ)
-          (map_pAdicIdeal_le s.p (envelopeReindex s f φ).val.toRingHom) _) ?_
+          (map_pAdicIdeal_le s.p (envelopeReindex s f φ).1.toRingHom) _) ?_
         exact congrArg (AdicCompletion.of _ _) (envelopeDifferentialsMap_d s f φ y))
   exact DFunLike.congr_fun h x
 

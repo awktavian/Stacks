@@ -109,7 +109,7 @@ private theorem exists_mem_ker_tmul_D_ne_zero
   obtain ⟨w, hw⟩ :=
     (KaehlerDifferential.exact_kerCotangentToTensor_mapBaseChange k R κ hsurj v).mp hvker
   obtain ⟨i, hi⟩ := Ideal.toCotangent_surjective (RingHom.ker (algebraMap R κ)) w
-  refine ⟨i.val, RingHom.mem_ker.mp i.property, fun hzero => hvne ?_⟩
+  refine ⟨i.1, RingHom.mem_ker.mp i.2, fun hzero => hvne ?_⟩
   rwa [← hw, ← hi, KaehlerDifferential.kerCotangentToTensor_toCotangent]
 
 /-- **The map `𝒪_{X,x} → 𝒪_{X_s,x}` induced by the inclusion of the fibre is surjective.**  It
@@ -195,7 +195,7 @@ public theorem algebraMap_fiberStalk_comp_eq_residueFieldMap :
     (IsScalarTower.algebraMap_apply (ToType (X.sheaf.presheaf.stalk x))
       (ToType ((f.fiber (f x)).sheaf.presheaf.stalk (fiberPoint f x)))
       (ToType (X.residueField x)) ((f.stalkMap x).hom a)).symm
-  change RingHom.comp _ _ _ = _
+  show RingHom.comp _ _ _ = _
   rw [RingHom.comp_apply]
   exact (congrArg (algebraMap _ (ToType (X.residueField x))) h1).trans
     (h2.trans (ConcreteCategory.congr_hom (Scheme.residue_residueFieldMap f x) a).symm)
@@ -329,11 +329,11 @@ zero. -/
 private theorem mapBaseChange_not_injective_of_pos_ringKrullDim
     (k R κ : Type*) [Field k] [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
     [Field κ] [Algebra k R] [Algebra R κ] [Algebra k κ] [IsScalarTower k R κ]
-    [Algebra.EssFiniteType k κ] [Algebra.IsTranscendentalSeparable k κ]
+    [Algebra.EssFiniteType k κ] [Algebra.IsSeparableExtension k κ]
     (hsurj : Function.Surjective (algebraMap R κ)) (hdim : 0 < ringKrullDim R) :
     ¬ Function.Injective (KaehlerDifferential.mapBaseChange k R κ) := by
   intro hinj
-  have hcot := KaehlerDifferential.kerCotangentToTensor_injective_of_isTranscendentalSeparable
+  have hcot := KaehlerDifferential.kerCotangentToTensor_injective_of_isSeparableExtension
     k R κ hsurj
   have hex := KaehlerDifferential.exact_kerCotangentToTensor_mapBaseChange k R κ hsurj
   have hzero (a : (RingHom.ker (algebraMap R κ)).Cotangent) : a = 0 := by
@@ -361,11 +361,11 @@ private theorem pos_ringKrullDim_fiberStalk_of_notMem_genericPoints
       ⟨irreducibleComponent (fiberPoint f x),
         irreducibleComponent_mem_irreducibleComponents _⟩
     let η := genericPoints.ofComponent Z
-    have hηx : fiberPoint f x ≤ η.val := Scheme.le_iff_specializes.mpr
+    have hηx : fiberPoint f x ≤ η.1 := Scheme.le_iff_specializes.mpr
       ((genericPoints.isGenericPoint_ofComponent Z).specializes mem_irreducibleComponent)
-    have heq : fiberPoint f x = η.val := (inseparable_iff_specializes_and.mpr
+    have heq : fiberPoint f x = η.1 := (inseparable_iff_specializes_and.mpr
       ⟨Scheme.le_iff_specializes.mp (hmax hηx), Scheme.le_iff_specializes.mp hηx⟩).eq
-    exact hngen' (heq ▸ η.property)
+    exact hngen' (heq ▸ η.2)
   rw [AlgebraicGeometry.ringKrullDim_stalk_eq_coheight]
   exact_mod_cast Order.coheight_pos.mpr hnotmax
 
@@ -465,7 +465,7 @@ the residue field extension `κ(x)/κ(s)` is separable and `x` is not a generic 
 public theorem exists_smooth_divisor_of_separable_residueField
     (hf : InfinitesimalLifting.SmoothAt f x)
     (hsep : letI := (f.residueFieldMap x).hom.toAlgebra
-      Algebra.IsTranscendentalSeparable (ToType (S.residueField (f x)))
+      Algebra.IsSeparableExtension (ToType (S.residueField (f x)))
         (ToType (X.residueField x)))
     (hngen : f.asFiber x ∉ genericPoints (f.fiber (f x))) :
     ∃ (U : X.Opens) (_hU : IsAffineOpen U) (hxU : x ∈ U)
@@ -486,7 +486,7 @@ public theorem exists_smooth_divisor_of_separable_residueField
     isNoetherianRing_fiberStalk_of_smoothAt f x hf
   let _ : Algebra.EssFiniteType (targetResidue f x) (ToType (X.residueField x)) :=
     essFiniteType_residueFieldMap_of_smoothAt f x hf
-  let _ : Algebra.IsTranscendentalSeparable (targetResidue f x) (ToType (X.residueField x)) :=
+  let _ : Algebra.IsSeparableExtension (targetResidue f x) (ToType (X.residueField x)) :=
     hsep
   exact exists_smooth_divisor_of_nonzero_differential_kernel f x hf
     (mapBaseChange_not_injective_of_pos_ringKrullDim (targetResidue f x)

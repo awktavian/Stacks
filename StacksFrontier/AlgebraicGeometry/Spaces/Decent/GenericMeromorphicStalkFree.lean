@@ -85,13 +85,13 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 section Generic
 
 variable (R : Type u) [CommRing R] [IsLocalRing R]
-  [Algebra ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
+  [Algebra ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
     (Z.genericChart B S hS hX hdec).point) R]
   [IsLocalRing.IsHenselization
-    ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
+    ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
       (Z.genericChart B S hS hX hdec).point)
     (IsLocalRing.ResidueField
-      ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
+      ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
         (Z.genericChart B S hS hX hdec).point)) R]
   (hR : B.Contains (Spec (.of R)))
 
@@ -124,18 +124,18 @@ theorem PrimeDivisor.nonempty_uliftUnit_iso_genericMeromorphicSectionSheaf
       (Z.genericHenselianPullback B S hS hX hdec R hR L) :=
     modulePullbackInvertible (Z.genericHenselianMorphism B S hS hX hdec R hR) L hL
   have hτ : (η : CodimensionZeroPresentation.CodimensionZeroPoints B S hS
-        (Z.genericHenselianSpace B S hS hX hdec R hR).obj) →
-      P.genericPointPullback (X := Z.genericHenselianSpace B S hS hX hdec R hR) η.property
+        (Z.genericHenselianSpace B S hS hX hdec R hR).1) →
+      P.genericPointPullback (X := Z.genericHenselianSpace B S hS hX hdec R hR) η.2
           (Z.genericHenselianPullback B S hS hX hdec R hR L) ≅
         SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS (P.specStalkSpace η.property).obj
-            (P.specStalkSpace η.property).property).O) :=
-    fun η => (P.nonempty_iso_unit_of_isInvertibleModule η.val η.property _
-      (modulePullbackInvertible (P.genericMorphism η.property
-        (Z.genericHenselianSpace B S hS hX hdec R hR).property) _ hM)).some
+          (smallEtaleRingedSite B S hS (P.specStalkSpace η.2).1
+            (P.specStalkSpace η.2).2).O) :=
+    fun η => (P.nonempty_iso_unit_of_isInvertibleModule η.1 η.2 _
+      (modulePullbackInvertible (P.genericMorphism η.2
+        (Z.genericHenselianSpace B S hS hX hdec R hR).2) _ hM)).some
   exact P.nonempty_uliftUnit_iso_meromorphicSectionSheaf
     (X := Z.genericHenselianSpace B S hS hX hdec R hR) _ hτ
-    (Z.forall_localRingDimension_genericHenselianSpace_eq_zero B S hS hX hdec R hR hred)
+    (Z.forall_localRingDimension_genericHenselianSpace_eq_zero B S hS hX hdec hInt R hR hred)
     (Z.hasLocallyFiniteIrreducibleComponents_genericHenselianSpace B S hS hX hdec R hR hnoeth)
     (Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ _ hM)
 
@@ -219,7 +219,7 @@ theorem PrimeDivisor.bijective_smul_toMeromorphicSectionValue
       (Z.genericHenselianChart B S hS hX hdec R hR) t with hw
   let : Algebra R K := (Z.genericToMeromorphicFunctions B S hS hX hdec R hR).toAlgebra
   have : IsFractionRing R K :=
-    Z.isFractionRing_genericMeromorphicChartRing B S hS hX hdec R hR
+    Z.isFractionRing_genericMeromorphicChartRing B S hS hX hdec hInt R hR
       (Z.isReduced_genericHenselization B S hS hX hdec hInt hN R)
       (Z.isNoetherianRing_genericHenselization B S hS hX hdec hInt hN R)
   have hMinv : AlgebraicGeometry.SheafOfModules.IsInvertible

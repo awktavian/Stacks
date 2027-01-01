@@ -109,7 +109,7 @@ lemma exists_extend_of_isCompl {U₁ U₂ : Y.Opens} (hinf : U₁ ⊓ U₂ = ⊥
     ∃ σ : ToType (N.val.presheaf.obj (op ⊤)), N.val.presheaf.map (homOfLE le_top).op σ = τ := by
   let S : TopCat.Sheaf AddCommGrpCat.{u} Y.carrier := ⟨N.val.presheaf, N.isSheaf⟩
   let U : Bool → Y.Opens := fun b => cond b U₁ U₂
-  let sf : ∀ b, ToType (S.obj.obj (op (U b))) := fun b => match b with
+  let sf : ∀ b, ToType (S.1.obj (op (U b))) := fun b => match b with
     | true => τ
     | false => 0
   obtain ⟨σ, hσ, -⟩ := S.existsUnique_gluing' ⊤ (U := U) (fun _ => homOfLE le_top)
@@ -145,7 +145,7 @@ lemma span_germTop_pullback_eq_top_of_isCompl {X : Scheme.{u}} (p : Y ⟶ X) (M 
   obtain ⟨σ, hσ⟩ := exists_extend_of_isCompl P hinf hsup τ
   have hgerm : germTop P y σ = TopCat.Presheaf.germ P.val.presheaf (p ⁻¹ᵁ V) y (hU hy)
       (Stacks.AlgebraicGeometry.SectionsBaseChange.pullbackUnitSections p M V s) := by
-    change TopCat.Presheaf.germ P.val.presheaf ⊤ y trivial σ = _
+    show TopCat.Presheaf.germ P.val.presheaf ⊤ y trivial σ = _
     rw [← TopCat.Presheaf.germ_res_apply P.val.presheaf (homOfLE le_top) y hy σ, hσ]
     exact TopCat.Presheaf.germ_res_apply P.val.presheaf (homOfLE hU) y hy _
   let e' : ToType (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) P.val.presheaf y)
@@ -160,7 +160,8 @@ lemma span_germTop_pullback_eq_top_of_isCompl {X : Scheme.{u}} (p : Y ⟶ X) (M 
     suffices h : ∀ t, t ∈ Submodule.span (ToType (Y.presheaf.stalk y)) {e' (germTop P y σ)} from
       eq_top_iff.mpr fun t _ => h t
     intro t
-    induction t using TensorProduct.inductionOn with
+    induction t using TensorProduct.induction_on with
+    | zero => exact zero_mem _
     | add t t' ht ht' => exact add_mem ht ht'
     | tmul a m =>
         obtain ⟨r, rfl⟩ := Submodule.mem_span_singleton.mp
@@ -373,7 +374,7 @@ lemma fst_eq_snd_of_forall_mem_ringC {ℓ : ringL.{u}}
     (ℓ : K.{u} × K.{u}).1 = (ℓ : K.{u} × K.{u}).2 := by
   refine sub_eq_zero.mp (eq_zero_of_forall_mem_pow_three_mul fun m => ?_)
   obtain ⟨c, hc⟩ := h m
-  obtain ⟨-, -, y, hy, hc'⟩ := c.property
+  obtain ⟨-, -, y, hy, hc'⟩ := c.2
   refine ⟨y, hy, ?_⟩
   rw [← hc]
   exact hc'
@@ -387,7 +388,7 @@ def idealP : Ideal ringR.{u} where
   zero_mem' := ⟨0, zero_mem _, by simp⟩
   smul_mem' := by
     rintro c a ⟨y, hy, ha⟩
-    exact ⟨(c : K × K).2 * y, mul_mem c.property.2 hy, by
+    exact ⟨(c : K × K).2 * y, mul_mem c.2.2 hy, by
       simp only [smul_eq_mul, Subring.coe_mul, Prod.snd_mul, ha]; ring⟩
 
 /-- `x / 3^n ∈ 2 ℤ[1/3]` exactly when `2 ∣ x`. -/
@@ -415,7 +416,7 @@ lemma two_mul_mem_zInv_three_iff {x : ℤ} {n : ℕ} :
 lemma exists_eq_div_of_mem_zInv_three {q : K.{u}} (h : q ∈ zInv 3) :
     ∃ x : ℤ, ∃ n : ℕ, q = ⟨(x : ℚ) / 3 ^ n⟩ := by
   obtain ⟨n, x, hx⟩ := h
-  refine ⟨x, n, ULift.ext ?_⟩
+  refine ⟨x, n, ULift.ext _ _ ?_⟩
   simp only [Nat.cast_ofNat] at hx
   rw [← hx]
   field_simp
@@ -433,8 +434,8 @@ instance : idealP.{u}.IsPrime where
     norm_num at this
   mem_or_mem' := by
     rintro a b ⟨y, hy, hab⟩
-    obtain ⟨x, n, hxa⟩ := exists_eq_div_of_mem_zInv_three a.property.2
-    obtain ⟨x', n', hxb⟩ := exists_eq_div_of_mem_zInv_three b.property.2
+    obtain ⟨x, n, hxa⟩ := exists_eq_div_of_mem_zInv_three a.2.2
+    obtain ⟨x', n', hxb⟩ := exists_eq_div_of_mem_zInv_three b.2.2
     have hprod : (⟨((x * x' : ℤ) : ℚ) / 3 ^ (n + n')⟩ : K.{u}) = 2 * y := by
       rw [← hab]
       simp only [Subring.coe_mul, Prod.snd_mul, hxa, hxb]
@@ -718,7 +719,7 @@ lemma readV_ε : readV.{u} le_rfl ε = ε₀ := by
   have h1 : (ιV.appIso ⊤).inv ≫ ιV.appLE Vo ⊤ (top_le_preimage_of_Vo_le le_rfl) = 𝟙 _ := by
     rw [Scheme.Hom.appIso_inv_appLE]
     exact specL.presheaf.map_id _
-  change ((ιV.appIso ⊤).inv ≫ ιV.appLE Vo ⊤ _ ≫ (Scheme.ΓSpecIso _).hom).hom
+  show ((ιV.appIso ⊤).inv ≫ ιV.appLE Vo ⊤ _ ≫ (Scheme.ΓSpecIso _).hom).hom
     ((Scheme.ΓSpecIso _).inv.hom ε₀) = ε₀
   rw [← Category.assoc, h1, Category.id_comp]
   exact Iso.inv_hom_id_apply (Scheme.ΓSpecIso (CommRingCat.of ringL.{u})) ε₀
@@ -938,7 +939,7 @@ lemma readR_mem_idealP (σ : ToType (Fs.{u}.val.obj (op ⊤)))
   rw [hcoeff, show readV Vo_le_W₁ (toΓ c₁) = readV (Vo_le_W₁.trans le_rfl) (toΓ c₁) from rfl,
     readV_eq_readR (le_refl W₁)] at hdiag
   refine ⟨((readR le_rfl (toΓ c₁) : ringR.{u}) : K.{u} × K.{u}).1,
-    (readR le_rfl (toΓ c₁)).property.1, ?_⟩
+    (readR le_rfl (toΓ c₁)).2.1, ?_⟩
   have : ((readR le_rfl (toΓ c₁) : ringR.{u}) : K.{u} × K.{u}).1 * 2 =
       ((readR le_rfl (toΓ c₁) : ringR.{u}) : K.{u} × K.{u}).2 * 1 := hdiag
   rw [mul_one] at this
@@ -1078,7 +1079,7 @@ lemma flat_pi_factor : @Module.Flat (ULift.{u} ℤ) (∀ b, factor.{u} b) _ _ Al
 lemma faithfullyFlat_φ : φ.{u}.hom.FaithfullyFlat := by
   rw [RingHom.FaithfullyFlat.iff_flat_and_comap_surjective]
   refine ⟨?_, fun P => ?_⟩
-  · change (algebraMap (ULift.{u} ℤ) _).Flat
+  · show (algebraMap (ULift.{u} ℤ) _).Flat
     rw [RingHom.flat_algebraMap_iff]
     exact flat_pi_factor
   · obtain ⟨b, hb⟩ : ∃ b : Bool, cond b (3 : ULift.{u} ℤ) 2 ∉ P.asIdeal := by

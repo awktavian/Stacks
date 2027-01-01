@@ -78,7 +78,7 @@ abbrev abelianSheaf : TopCat.Sheaf AddCommGrpCat.{u} X :=
 def moduleClassOfCocycle {I : Type u} (Ui : I → Opens X) (hUi : ⊤ = ⨆ i, Ui i)
     (z : CechCochains.cocycles1 Ui (abelianSheaf F).presheaf) :
     hypercohomology O (singlePlus O F 0) 1 :=
-  cechCocycleClass Ui hUi F z.val ((CechCochains.mem_cocycles1_iff _ _ _).mp z.property)
+  cechCocycleClass Ui hUi F z.val ((CechCochains.mem_cocycles1_iff _ _ _).mp z.2)
 
 /-- **Cocycles with the same abelian-sheaf class have the same class in `H¹(X, ℱ)`.** Both are
 refined to the common refinement of the two coverings, where their abelian-sheaf classes agree,
@@ -112,14 +112,14 @@ theorem moduleClassOfCocycle_eq {I J : Type u} (Ui : I → Opens X) (hUi : ⊤ =
     rw [CechCochains.cls, QuotientAddGroup.mk_sub]
     exact sub_eq_zero.mpr hab)
   have hrefa := cechCocycleClass_refinement Ui hUi F W hW Prod.fst h₁ z.val
-    ((CechCochains.mem_cocycles1_iff _ _ _).mp z.property)
+    ((CechCochains.mem_cocycles1_iff _ _ _).mp z.2)
   have hrefb := cechCocycleClass_refinement Vj hVj F W hW Prod.snd h₂ z'.val
-    ((CechCochains.mem_cocycles1_iff _ _ _).mp z'.property)
+    ((CechCochains.mem_cocycles1_iff _ _ _).mp z'.2)
   unfold moduleClassOfCocycle
   rw [← hrefa, ← hrefb]
   refine cechCocycleClass_eq_of_eq_add W hW F _ _ _ _ t ?_
   rw [ht]
-  change a.val = b.val + (a - b).val
+  show a.val = b.val + (a - b).val
   rw [AddSubgroup.coe_sub]
   abel
 

@@ -40,6 +40,20 @@ sees the site. A declaration named with the suffix `General` (definitions) or `_
 * `CanonicalDerivedTensorGeneral/Existence.lean` — compatibility with the shifts, exactness in
   each variable, and existence (Stacks 06YU).
 
+## Implementation notes
+
+The `HasMapBifunctor` hypothesis of every section is spelled with
+`HomologicalComplex.HasMapBifunctorReg`, the copy of Mathlib's `abbrev` with a regular kernel
+reducibility hint, as the hypotheses of `Stacks.SheafOfModules.Tensor.tensorComplex` and
+`Stacks.SheafOfModules.IsKFlat` are, so that the kernel does not compare two spellings of the
+hypothesis at every use of either. The shifts on `tensorComplex` are likewise those of the copy
+`CategoryTheory.Functor.map₂HomologicalComplexReg` that `tensorComplex` unfolds to. The exactness
+proofs compare them with the shifts of Mathlib's `CategoryTheory.Functor.map₂HomologicalComplex`
+that `Stacks.SheafOfModules.Tensor.Reduction.bifunctorPhiFactors` and `bifunctorPhiRFactors`
+carry, through `Stacks.SheafOfModules.Tensor.Reduction.bifunctorPhiFactors_commShift_reg` and
+`bifunctorPhiRFactors_commShift_reg` of `StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/BifunctorCommShiftTwo.lean`, which are
+stated for an arbitrary bifunctor, where the kernel has no tensor product to unfold.
+
 ## References
 
 * [Stacks Project, Tag 06YS](https://stacks.math.columbia.edu/tag/06YS)

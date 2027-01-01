@@ -133,17 +133,14 @@ instance totalRestrictionModules_additive : (totalRestrictionModules P K OC).Add
   ⟨by intros; ext; rfl⟩
 
 /-- Restriction of sheaves of modules along `j_total` preserves finite limits. -/
-theorem totalRestrictionModules_preservesFiniteLimits :
+instance totalRestrictionModules_preservesFiniteLimits :
     PreservesFiniteLimits (totalRestrictionModules P K OC) :=
   haveI := AlgebraicGeometry.RingedToposHom.pullbackModules_preservesFiniteLimits_of_isIso_fSharp
     (structureSheafAugmentation P K OC).totalRingedHom
   preservesFiniteLimits_of_natIso (pullbackModulesIsoTotalRestriction P K OC)
 
-attribute [local instance]
-  CategoryTheory.SimplicialSemiRepresentable.totalRestrictionModules_preservesFiniteLimits
-
 /-- Restriction of sheaves of modules along `j_total` preserves finite colimits. -/
-theorem totalRestrictionModules_preservesFiniteColimits :
+instance totalRestrictionModules_preservesFiniteColimits :
     PreservesFiniteColimits (totalRestrictionModules P K OC) :=
   haveI := AlgebraicGeometry.RingedToposHom.pullbackModules_preservesFiniteColimits_of_adjunction
     (structureSheafAugmentation P K OC).totalRingedHom
@@ -151,15 +148,9 @@ theorem totalRestrictionModules_preservesFiniteColimits :
 
 end CategoryTheory.SimplicialSemiRepresentable
 
-attribute [local instance]
-  CategoryTheory.SimplicialSemiRepresentable.totalRestrictionModules_preservesFiniteColimits
-
-attribute [local instance]
-  CategoryTheory.SimplicialSemiRepresentable.totalRestrictionModules_preservesFiniteLimits
-
 namespace AlgebraicGeometry.RingedToposHom
 
-variable {X Y : RingedSite.{u, u, u}}
+variable {X Y : RingedTopos.{u, u, u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]

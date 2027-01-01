@@ -3,7 +3,7 @@ module
 public import StacksFrontier.AlgebraicGeometry.Duality.CurveFamilyDualizing.TransitionEtaleCriterion
 public import StacksFrontier.AlgebraicGeometry.Duality.CurveFamilyDualizing.TransitionTransport
 public import
-StacksFrontier.AlgebraicGeometry.Duality.RightAdjointLemmas.ExactSupportFlatBaseChangeLocallyBounded
+  StacksFrontier.AlgebraicGeometry.Duality.RightAdjointLemmas.ExactSupportFlatBaseChangeLocallyBounded
 public import StacksFrontier.AlgebraicGeometry.Duality.RelativeDualizingComplexCompositeGlue
 
 /-!
@@ -48,6 +48,8 @@ open Stacks.Duality.TwistedInverseImageDuality
 open Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces (derivedPullback derivedPushforward)
 
 universe u
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 /-- **The adjunct of a transported map**, with every object a variable. For adjunctions
 `F ⊣ R`, `F' ⊣ R'`, functors `Lf`, `Lg` and an identification `ε : Lg ⋙ F' ≅ F ⋙ Lf`, the

@@ -3,7 +3,8 @@ module
 public import Mathlib.RingTheory.Flat.Basic
 public import Mathlib.RingTheory.KrullDimension.NonZeroDivisors
 public import StacksCore.Tactic.StacksAttribute
-public import StacksFrontier.AlgebraicGeometry.LocalCohomology.CodimensionOneObstruction.CompletedLocalBaseChange
+public import
+  StacksFrontier.AlgebraicGeometry.LocalCohomology.CodimensionOneObstruction.CompletedLocalBaseChange
 
 /-!
 # Non-coherence of `j_* 𝒪_U` from an associated prime of dimension at most one
@@ -97,11 +98,11 @@ theorem maximalIdeal_stalk_ne_bot_of_notMem {X : Scheme.{u}} [IsIntegral X] {U :
   have hxU : genericPoint X ∈ U :=
     ((genericPoint_spec X).mem_open_set_iff U.isOpen).mpr (by simpa using hne)
   obtain ⟨s⟩ := nonempty_preimage_fromSpecStalk_of_specializes (genericPoint_specializes z) hxU
-  have hs : s.val ∈ puncturedSpectrum (X.presheaf.stalk z) :=
-    preimage_le_puncturedSpectrum hzU s.property
+  have hs : s.1 ∈ puncturedSpectrum (X.presheaf.stalk z) :=
+    preimage_le_puncturedSpectrum hzU s.2
   refine (Stacks.LocalCohomology.mem_puncturedSpectrumOpens_iff (A := ToType _) _).mp hs
     (PrimeSpectrum.ext (le_antisymm ?_ ?_))
-  · exact le_maximalIdeal s.val.isPrime.ne_top
+  · exact le_maximalIdeal s.1.isPrime.ne_top
   · exact (le_of_eq hbot).trans bot_le
 
 /-! ### The maximal ideal of the completed local ring -/

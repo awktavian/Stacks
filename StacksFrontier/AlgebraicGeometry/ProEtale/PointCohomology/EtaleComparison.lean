@@ -106,8 +106,8 @@ def presheafFunctorIsoDisc : presheafFunctor K Λ ≅ discSheafFunctor Λ ⋙
     sheafToPresheaf (Scheme.ProEt.topology (base K)) (ModuleCat.{max (u + 1) r w} Λ) ⋙
       (Functor.whiskeringLeft _ _ _).obj (base K).etaleToProetale.op :=
   NatIso.ofComponents (fun N ↦ NatIso.ofComponents (fun U ↦ LinearEquiv.toModuleIso
-    { toFun a := ⟨⟨a.down.val, mem_contSections_of_etale N U.unop a.down.val a.down.property⟩⟩
-      invFun b := ⟨⟨b.down.val, b.down.property.1⟩⟩
+    { toFun a := ⟨⟨a.down.1, mem_contSections_of_etale N U.unop a.down.1 a.down.2⟩⟩
+      invFun b := ⟨⟨b.down.1, b.down.2.1⟩⟩
       map_add' _ _ := rfl
       map_smul' _ _ := rfl
       left_inv _ := rfl
@@ -210,10 +210,10 @@ lemma exists_lanElt_counit_eq {A : (base K).ProEt} [IsAffine A.left]
   let : TopologicalSpace N := ⊥
   have : DiscreteTopology N := ⟨rfl⟩
   have : ContinuousConstSMul Λ N := ⟨fun _ ↦ continuous_of_discreteTopology⟩
-  let f : GeomPt K A → N := s.down.val
+  let f : GeomPt K A → N := s.down.1
   have hfc : Continuous f := by
-    have := s.down.property.2 A (𝟙 A) ‹_›
-    rwa [show s.down.val ∘ GeomPt.map (𝟙 A) = s.down.val from funext fun φ ↦ by simp] at this
+    have := s.down.2.2 A (𝟙 A) ‹_›
+    rwa [show s.down.1 ∘ GeomPt.map (𝟙 A) = s.down.1 from funext fun φ ↦ by simp] at this
   obtain ⟨B, hB, hfac⟩ :=
     GeomPt.exists_fg_factor f ((IsLocallyConstant.iff_continuous f).2 hfc)
   have := etale_of_fg A B hB
@@ -225,10 +225,10 @@ lemma exists_lanElt_counit_eq {A : (base K).ProEt} [IsAffine A.left]
     intro g ψ
     obtain ⟨φ, rfl⟩ := hsurj ψ
     rw [← GeomPt.map_smul, ht, ht]
-    exact s.down.property.1 g φ
+    exact s.down.2.1 g φ
   exact ⟨specEtObj B, toSpecSub A B, ⟨⟨t, mem_contSections_of_etale N (specEtObj B) t hteq⟩⟩,
     (counit_lanElt (discSheaf N).obj (specEtObj B) (toSpecSub A B) _).trans
-      (ULift.ext (Subtype.ext (funext ht)))⟩
+      (ULift.ext _ _ (Subtype.ext (funext ht)))⟩
 
 /-- The zero section over an étale object gives the zero section of the left Kan extension. -/
 lemma lanElt_zero {V : (base K).ProEt} (Q : (base K).ProEtᵒᵖ ⥤ ModuleCat.{max (u + 1) r w} Λ)
@@ -245,10 +245,10 @@ lemma lanElt_eq_zero {V : (base K).ProEt} [IsAffine V.left] (U : (base K).Etale)
   have := etale_of_fg V B hB
   rw [← hm, lanElt_comp]
   have h0 : ((discSheaf N).obj.map ((etaleInc K).map m).op).hom t = 0 := by
-    refine ULift.ext (Subtype.ext (funext fun ψ ↦ ?_))
+    refine ULift.ext _ _ (Subtype.ext (funext fun ψ ↦ ?_))
     obtain ⟨φ, rfl⟩ := GeomPt.map_toSpecSub_surjective (V := V) B ψ
-    have := congrArg (fun a : (discSheaf N).obj.obj (op V) ↦ a.down.val φ) ht
-    change t.down.val (GeomPt.map ((etaleInc K).map m) (GeomPt.map (toSpecSub V B) φ)) = 0
+    have := congrArg (fun a : (discSheaf N).obj.obj (op V) ↦ a.down.1 φ) ht
+    change t.down.1 (GeomPt.map ((etaleInc K).map m) (GeomPt.map (toSpecSub V B) φ)) = 0
     rwa [← GeomPt.map_comp, hm]
   rw [h0, lanElt_zero]
 

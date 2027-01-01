@@ -52,8 +52,6 @@ comparison of the objectwise differentials with the sheaf of differentials (Stac
 * [Stacks Project, Tag 0D0V](https://stacks.math.columbia.edu/tag/0D0V)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.additive_chartModuleLift
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.GrothendieckTopology Opposite
@@ -61,12 +59,16 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.GrothendieckTopology Op
 
 universe u
 
-attribute [local instance 1] Sheaf.hasWeakSheafifyCommRingCat
+attribute [local instance 1]
+  Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Sheaf.hasWeakSheafifyCommRingCat
+  Sheaf.hasSheafifyAddCommGrpCat
+  Sheaf.wEqualsLocallyBijectiveAddCommGrpCat
 
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+  {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (d : ChartDiagram B S hS X.1 Y.1 f.hom)
 
 /-! ### `Ω_{A/R}` and `𝒪_X(U) ⊗_Γ Ω_{A/R} = 𝒪_X(U) ⊗_A Ω_{A/R}` -/
 
@@ -174,7 +176,8 @@ theorem chartKaehlerTensorToLocal_ofLocal (U : Over d.U)
     chartKaehlerTensorToLocal B S hS f d U (chartKaehlerTensorOfLocal B S hS f d U t) = t := by
   let := chartDiagramAlgebraInst B S hS f d
   let := chartDiagramRestrictAlgebra B S hS f d U
-  induction t using TensorProduct.inductionOn with
+  induction t using TensorProduct.induction_on with
+  | zero => simp only [map_zero]
   | tmul s ω => rfl
   | add a b ha hb => simp only [map_add, ha, hb]
 
@@ -280,7 +283,7 @@ theorem objectwiseDifferentials_map_chartObjectwiseUp {U₁ U₂ : Over d.U} (g 
     refine Eq.trans ?_ (congrArg (chartObjectwiseUp B S hS f d)
       (chartSectionsKaehlerRestrict_D B S hS f d g b).symm)
     exact congrArg ULift.up
-      (PresheafOfModulesOfCommRing.DifferentialsConstruction.relativeDifferentials'_map_d
+      (PresheafOfModules.DifferentialsConstruction.relativeDifferentials'_map_d
         (structureSharpInverseImage B S hS f).hom g.left.op b)
   | zero =>
     refine (map_zero _).trans ?_
@@ -383,8 +386,7 @@ def chartKaehlerPresheafHom :
 
 /-- The unit of sheafification followed by `ψ` is the presheaf-level comparison. -/
 theorem chartKaehlerTensorHom_fac :
-    (PresheafOfModules.sheafificationAdjunction.{u + 1}
-        (𝟙 (chartSliceRingSheaf B S hS f d).obj)).unit.app
+    (PresheafOfModules.sheafificationAdjunction (𝟙 (chartSliceRingSheaf B S hS f d).obj)).unit.app
         (sectionTensorPresheaf (O := chartSliceRing B S hS f d)
           ((chartModuleLift B S hS f d).obj (chartKaehlerModule B S hS f d))) ≫
       (chartKaehlerTensorHom B S hS f d).val = chartKaehlerPresheafHom B S hS f d := by
@@ -398,8 +400,7 @@ theorem chartKaehlerTensorHom_fac :
   have h2 := (sectionTensorPresheafHomEquiv.{u + 1, u, u, u}
     ((chartModuleLift B S hS f d).obj (chartKaehlerModule B S hS f d))
     (chartSliceModule B S hS f d (spaceDifferentials B S hS f))).left_inv
-    ((PresheafOfModules.sheafificationAdjunction.{u + 1}
-        (𝟙 (chartSliceRingSheaf B S hS f d).obj)).unit.app
+    ((PresheafOfModules.sheafificationAdjunction (𝟙 (chartSliceRingSheaf B S hS f d).obj)).unit.app
         (sectionTensorPresheaf (O := chartSliceRing B S hS f d)
           ((chartModuleLift B S hS f d).obj (chartKaehlerModule B S hS f d))) ≫
       (_root_.SheafOfModules.forget _ ⋙ PresheafOfModules.restrictScalars
@@ -438,8 +439,8 @@ theorem chartKaehlerPresheafHom_app (U : Over d.U) (t : chartGlobalKaehlerTensor
 
 /-! ### Local bijectivity of `ψ` -/
 
-variable (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-  (hW : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V))
+variable (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+  (hW : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V))
 
 include hU hW in
 /-- **Local injectivity of `ψ`**: an element of `𝒪_X(U) ⊗_Γ Ω_{A/R}` killed by `ψ` restricts,
@@ -448,7 +449,7 @@ theorem chartKaehlerTensorVanishingSieve_mem_of_presheafHom (U : Over d.U)
     (t : chartGlobalKaehlerTensor B S hS f d U)
     (ht : ((chartKaehlerPresheafHom B S hS f d).app (op U)).hom t = 0) :
     chartKaehlerTensorVanishingSieve B S hS f d U (chartKaehlerTensorToLocal B S hS f d U t) ∈
-      (SmallEtale.topology B S hS X.obj).over d.U U := by
+      (SmallEtale.topology B S hS X.1).over d.U U := by
   let t' := chartKaehlerTensorToLocal B S hS f d U t
   have h1 : ((spaceObjectwiseDifferentialsToSheaf B S hS f).app (op U.left)).hom
       (chartObjectwiseUp B S hS f d (chartKaehlerTensor B S hS f d U t')) =
@@ -457,7 +458,7 @@ theorem chartKaehlerTensorVanishingSieve_mem_of_presheafHom (U : Over d.U)
   have := AlgebraicGeometry.SheafOfModules.isLocallyInjective_objectwiseDifferentialsToSheaf.{u}
     (inverseImageStructureSheaf B S hS f) (smallEtaleRingedTopos B S hS X).O
     (structureSharpInverseImage B S hS f)
-  have hS1 := Presheaf.equalizerSieve_mem (SmallEtale.topology B S hS X.obj)
+  have hS1 := Presheaf.equalizerSieve_mem (SmallEtale.topology B S hS X.1)
     ((PresheafOfModules.toPresheaf _).map (spaceObjectwiseDifferentialsToSheaf B S hS f))
     (X := op U.left) (chartObjectwiseUp B S hS f d (chartKaehlerTensor B S hS f d U t')) 0 h1
   refine GrothendieckTopology.transitive _ (overEquiv_symm_mem_over _ U _ hS1) _
@@ -483,11 +484,11 @@ theorem chartKaehlerPresheafHom_imageSieve_mem (U : Over d.U)
         (show ToType (((PresheafOfModules.toPresheaf _).obj
           (underlyingPresheaf.{u + 1, u, u, u} (O := chartSliceRing B S hS f d)
             (chartSliceModule B S hS f d (spaceDifferentials B S hS f)))).obj (op U)) from z) ∈
-      (SmallEtale.topology B S hS X.obj).over d.U U := by
+      (SmallEtale.topology B S hS X.1).over d.U U := by
   have := AlgebraicGeometry.SheafOfModules.isLocallySurjective_objectwiseDifferentialsToSheaf.{u}
     (inverseImageStructureSheaf B S hS f) (smallEtaleRingedTopos B S hS X).O
     (structureSharpInverseImage B S hS f)
-  have hS1 := Presheaf.imageSieve_mem (SmallEtale.topology B S hS X.obj)
+  have hS1 := Presheaf.imageSieve_mem (SmallEtale.topology B S hS X.1)
     ((PresheafOfModules.toPresheaf _).map (spaceObjectwiseDifferentialsToSheaf B S hS f))
     (U := op U.left) z
   refine GrothendieckTopology.transitive _ (overEquiv_symm_mem_over _ U _ hS1) _
@@ -510,7 +511,7 @@ theorem chartKaehlerPresheafHom_imageSieve_mem (U : Over d.U)
 include hU hW in
 /-- The presheaf-level comparison underlying `ψ` is locally injective. -/
 theorem chartKaehlerPresheafHom_isLocallyInjective :
-    PresheafOfModules.IsLocallyInjective ((SmallEtale.topology B S hS X.obj).over d.U)
+    PresheafOfModules.IsLocallyInjective ((SmallEtale.topology B S hS X.1).over d.U)
       (chartKaehlerPresheafHom B S hS f d) := by
   refine ⟨fun {U} x y hxy => ?_⟩
   let x' : chartGlobalKaehlerTensor B S hS f d U.unop := x
@@ -544,7 +545,7 @@ theorem chartKaehlerPresheafHom_isLocallyInjective :
 include hU hW in
 /-- The presheaf-level comparison underlying `ψ` is locally surjective. -/
 theorem chartKaehlerPresheafHom_isLocallySurjective :
-    PresheafOfModules.IsLocallySurjective ((SmallEtale.topology B S hS X.obj).over d.U)
+    PresheafOfModules.IsLocallySurjective ((SmallEtale.topology B S hS X.1).over d.U)
       (chartKaehlerPresheafHom B S hS f d) :=
   ⟨fun {U} z => chartKaehlerPresheafHom_imageSieve_mem B S hS f d hU hW U z⟩
 
@@ -553,15 +554,15 @@ include hU hW in
 theorem isIso_chartKaehlerTensorHom : IsIso (chartKaehlerTensorHom B S hS f d) := by
   have := chartKaehlerPresheafHom_isLocallyInjective B S hS f d hU hW
   have := chartKaehlerPresheafHom_isLocallySurjective B S hS f d hU hW
-  have hi : PresheafOfModules.IsLocallyInjective ((SmallEtale.topology B S hS X.obj).over d.U)
-      ((PresheafOfModules.sheafificationAdjunction.{u + 1}
+  have hi : PresheafOfModules.IsLocallyInjective ((SmallEtale.topology B S hS X.1).over d.U)
+      ((PresheafOfModules.sheafificationAdjunction
         (𝟙 (chartSliceRingSheaf B S hS f d).obj)).unit.app
         (sectionTensorPresheaf.{u + 1, u, u, u + 1} (O := chartSliceRing B S hS f d)
           ((chartModuleLift B S hS f d).obj (chartKaehlerModule B S hS f d)))) := by
     change Presheaf.IsLocallyInjective _ (CategoryTheory.toSheafify _ _)
     exact Presheaf.isLocallyInjective_toSheafify'.{u + 1, u, u + 2, u + 1, u + 1} _ _
-  have hs : PresheafOfModules.IsLocallySurjective ((SmallEtale.topology B S hS X.obj).over d.U)
-      ((PresheafOfModules.sheafificationAdjunction.{u + 1}
+  have hs : PresheafOfModules.IsLocallySurjective ((SmallEtale.topology B S hS X.1).over d.U)
+      ((PresheafOfModules.sheafificationAdjunction
         (𝟙 (chartSliceRingSheaf B S hS f d).obj)).unit.app
         (sectionTensorPresheaf.{u + 1, u, u, u + 1} (O := chartSliceRing B S hS f d)
           ((chartModuleLift B S hS f d).obj (chartKaehlerModule B S hS f d)))) := by
@@ -579,7 +580,7 @@ open Stacks.Sites.FreeAlgebra Stacks.Sites.Conormal
 /-- Transport of the universal derivation along an equality of ring maps. -/
 theorem eqToHom_universalDerivationOfSite_d
     {φ₁ φ₂ : inverseImageStructureSheaf B S hS f ⟶ (smallEtaleRingedTopos B S hS X).O}
-    (e : φ₁ = φ₂) (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+    (e : φ₁ = φ₂) (U : (SmallEtale B S hS X.1)ᵒᵖ)
     (b : ToType ((smallEtaleRingedTopos B S hS X).O.obj.obj U)) :
     (eqToHom (congrArg (fun φ => AlgebraicGeometry.SheafOfModules.moduleOfDifferentialsOfSite.{
         u, u + 1, u, u} (inverseImageStructureSheaf B S hS f)
@@ -611,7 +612,7 @@ def naiveCotangentDifferentialsHom :
 
 /-- The map `𝒪_X ⊗ Ω ⟶ Ω_{X/Y}` sends the local section `1 ⊗ d p` to `d` of the image of
 `p`. -/
-theorem naiveCotangentDifferentialsHom_tensorDifferential (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+theorem naiveCotangentDifferentialsHom_tensorDifferential (U : (SmallEtale B S hS X.1)ᵒᵖ)
     (p : ToType ((freeAlgebraSheaf _ (inverseImageStructureSheaf B S hS f)
         (underlyingPresheaf _ (smallEtaleRingedTopos B S hS X).O)).obj.obj U)) :
     ((chartCS B S hS f).g ≫ naiveCotangentDifferentialsHom B S hS f).val.app U
@@ -695,11 +696,9 @@ def chartTensorToKaehlerIsColimit :
 
 /-- The identification of the right-hand term of the conormal sequence with `Ω_{X/Y}` is an
 isomorphism. -/
-theorem isIso_naiveCotangentDifferentialsHom : IsIso (naiveCotangentDifferentialsHom B S hS f) := by
+instance : IsIso (naiveCotangentDifferentialsHom B S hS f) := by
   dsimp only [naiveCotangentDifferentialsHom]
   infer_instance
-
-attribute [local instance] AlgebraicGeometry.Space.isIso_naiveCotangentDifferentialsHom
 
 /-- The differential of `NL_{X/Y}` followed by the projection to `Ω_{X/Y}` vanishes. -/
 theorem chartCS_f_differentials :
@@ -909,7 +908,7 @@ theorem chartCokernelMap_eq :
         (nlModD (chartCanonicalGenerators B S hS f d)))
       ((_root_.SheafOfModules.overFunctor _ d.U).map (chartCS B S hS f).f)
       (chartConormalTensorHom B S hS f d) (chartTensorTensorHom B S hS f d)
-      (chartTensorHom_comm B S hS f d).symm =
+      (chartTensorHom_comm B S hS f d) =
     (chartTensorCokernelIso B S hS f d).hom ≫ chartKaehlerTensorHom B S hS f d ≫
       (chartDifferentialsCokernelIso B S hS f d).inv := by
   refine (cancel_epi (cokernel.π _)).1 ?_
@@ -938,7 +937,7 @@ theorem isIso_chartCokernelMap :
         (nlModD (chartCanonicalGenerators B S hS f d)))
       ((_root_.SheafOfModules.overFunctor _ d.U).map (chartCS B S hS f).f)
       (chartConormalTensorHom B S hS f d) (chartTensorTensorHom B S hS f d)
-      (chartTensorHom_comm B S hS f d).symm) := by
+      (chartTensorHom_comm B S hS f d)) := by
   have := isIso_chartKaehlerTensorHom B S hS f d hU hW
   rw [chartCokernelMap_eq]
   infer_instance

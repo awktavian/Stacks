@@ -143,13 +143,6 @@ choice of it, the source's included.
 * [Stacks Project, Tag 02N0](https://stacks.math.columbia.edu/tag/02N0)
 -/
 
-attribute [local instance high]
-  AlgebraicGeometry.RingedSite.moduleHasSheafify
-  AlgebraicGeometry.RingedSite.moduleWEqualsLocallyBijective
-
-attribute [local instance]
-  AlgebraicGeometry.ProEtale.completedConstantCoefficientSheafFunctor_additive
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -204,10 +197,6 @@ def constantSheafOverCoefficients :
 `Λ`-modules: there is a complex of sheaves of coefficient modules, with arbitrary
 differentials, each of whose terms is the constant sheaf of a `Λ`-module. -/
 def IsConstantSheafComplexModel (L : DerivedSheaves.{u, r, w} X Λ) : Prop :=
-  haveI := RingedSite.moduleHasSheafify.{u + 1, u, max (u + 1) r w}
-    (constantCoefficientRingedSite.{u, r, w} X Λ).J
-  haveI := RingedSite.moduleWEqualsLocallyBijective.{u + 1, u, max (u + 1) r w}
-    (constantCoefficientRingedSite.{u, r, w} X Λ).J
   ∃ C : CochainComplex (RingedSite.Modules.{u + 1, u, max (u + 1) r w}
       (constantCoefficientRingedSite.{u, r, w} X Λ)) ℤ,
     (∀ k : ℤ, ∃ E : ModuleCat.{max (u + 1) r w} Λ,
@@ -225,10 +214,6 @@ This is weaker than `AlgebraicGeometry.ProEtale.IsAdicLisseDerivedSheaf` of Stac
 two ways: the isomorphism is global rather than pro-étale local, and the differentials are not
 required to be the constant ones induced by a complex of `Λ^∧`-modules. -/
 def IsCompletedConstantComplexModel (L : DerivedSheaves.{u, r, w} X Λ) : Prop :=
-  haveI := RingedSite.moduleHasSheafify.{u + 1, u, max (u + 1) r w}
-    (constantCoefficientRingedSite.{u, r, w} X Λ).J
-  haveI := RingedSite.moduleWEqualsLocallyBijective.{u + 1, u, max (u + 1) r w}
-    (constantCoefficientRingedSite.{u, r, w} X Λ).J
   ∃ (a b : ℤ) (C : CochainComplex (RingedSite.Modules.{u + 1, u, max (u + 1) r w}
       (constantCoefficientRingedSite.{u, r, w} X Λ)) ℤ),
     C.IsStrictlyGE a ∧ C.IsStrictlyLE b ∧
@@ -252,10 +237,6 @@ pro-étale site of the degree-zero cohomology sheaf of the derived reduction of 
 read as a `Λ`-module by restricting scalars along `Λ → Λ/Iⁿ`. -/
 def reductionSectionsObj (Tn : ∀ n : ℕ, DerivedReduction.{u, r, w} X Λ (I ^ n))
     (K : DerivedSheaves.{u, r, w} X Λ) (n : ℕ) : ModuleCat.{max (u + 1) r w} Λ :=
-  haveI := RingedSite.moduleHasSheafify.{u + 1, u, max (u + 1) r w}
-    (constantCoefficientRingedSite.{u, r, w} X (Λ ⧸ I ^ n)).J
-  haveI := RingedSite.moduleWEqualsLocallyBijective.{u + 1, u, max (u + 1) r w}
-    (constantCoefficientRingedSite.{u, r, w} X (Λ ⧸ I ^ n)).J
   (ModuleCat.restrictScalars (Ideal.Quotient.mk (I ^ n))).obj
     (((sheafSections (Scheme.ProEt.topology X)
         (ModuleCat.{max (u + 1) r w} (Λ ⧸ I ^ n))).obj (op (⊤_ X.ProEt))).obj
@@ -283,27 +264,13 @@ variable [IsNoetherianRing Λ]
   [∀ U : X.ProEt,
     HasWeakSheafify ((Scheme.ProEt.topology X).over U) (ModuleCat.{max (u + 1) r w} (Λ ⧸ I))]
   [∀ U : (constantCoefficientRingedSite.{u, r, w} X (Λ ⧸ I)).C,
-    haveI := RingedSite.moduleHasSheafify.{u + 1, u, max (u + 1) r w}
-      ((constantCoefficientRingedSite.{u, r, w} X (Λ ⧸ I)).over U).J
-    haveI := RingedSite.moduleWEqualsLocallyBijective.{u + 1, u, max (u + 1) r w}
-      ((constantCoefficientRingedSite.{u, r, w} X (Λ ⧸ I)).over U).J
-    (Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, max (u + 1) r w, max (u + 1) r w,
-      max (u + 1) r w}
+    (Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, max (u + 1) r w, max (u + 1) r w, max (u + 1) r w}
       ((constantCoefficientRingedSite.{u, r, w} X (Λ ⧸ I)).over U).O).Additive]
-  [∀ (U : (constantCoefficientRingedSite.{u, r, w} X (Λ ⧸ I)).C),
-    haveI := RingedSite.moduleHasSheafify.{u + 1, u, max (u + 1) r w}
-      ((constantCoefficientRingedSite.{u, r, w} X (Λ ⧸ I)).over U).J
-    haveI := RingedSite.moduleWEqualsLocallyBijective.{u + 1, u, max (u + 1) r w}
-      ((constantCoefficientRingedSite.{u, r, w} X (Λ ⧸ I)).over U).J
-    ∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, max (u + 1) r w, max (u + 1) r w,
-      max (u + 1) r w}
+  [∀ (U : (constantCoefficientRingedSite.{u, r, w} X (Λ ⧸ I)).C) M,
+    ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, max (u + 1) r w, max (u + 1) r w, max (u + 1) r w}
       ((constantCoefficientRingedSite.{u, r, w} X (Λ ⧸ I)).over U).O).obj M).Additive]
-  [∀ (U : (constantCoefficientRingedSite.{u, r, w} X (Λ ⧸ I)).C),
-    haveI := RingedSite.moduleHasSheafify.{u + 1, u, max (u + 1) r w}
-      ((constantCoefficientRingedSite.{u, r, w} X (Λ ⧸ I)).over U).J
-    haveI := RingedSite.moduleWEqualsLocallyBijective.{u + 1, u, max (u + 1) r w}
-      ((constantCoefficientRingedSite.{u, r, w} X (Λ ⧸ I)).over U).J
-    ∀ (P Q : CochainComplex (RingedSite.Modules.{u + 1, u, max (u + 1) r w}
+  [∀ (U : (constantCoefficientRingedSite.{u, r, w} X (Λ ⧸ I)).C)
+    (P Q : CochainComplex (RingedSite.Modules.{u + 1, u, max (u + 1) r w}
       ((constantCoefficientRingedSite.{u, r, w} X (Λ ⧸ I)).over U)) ℤ),
     HomologicalComplex.HasMapBifunctor P Q
       (Stacks.SheafOfModules.Tensor.sheafTensor
@@ -328,33 +295,19 @@ theorem hasFiniteDisjointCompletedConstantModel_of_constantDifferentialModel [Is
     (_hX : ProetaleWContractible.IsWeaklyContractibleObj X)
     (T : DerivedReduction.{u, r, w} X Λ I)
     (D : ∀ U : (constantCoefficientRingedSite.{u, r, w} X (Λ ⧸ I)).C,
-      haveI := RingedSite.moduleHasSheafify.{u + 1, u, max (u + 1) r w}
-        ((constantCoefficientRingedSite.{u, r, w} X (Λ ⧸ I)).over U).J
-      haveI := RingedSite.moduleWEqualsLocallyBijective.{u + 1, u, max (u + 1) r w}
-        ((constantCoefficientRingedSite.{u, r, w} X (Λ ⧸ I)).over U).J
       Stacks.SheafOfModules.DerivedTensorProduct.{u + 1, u, max (u + 1) r w,
           max (u + 1) r w + 1}
         ((constantCoefficientRingedSite.{u, r, w} X (Λ ⧸ I)).over U))
     (K : DerivedSheaves.{u, r, w} X Λ)
     (_hK : IsConstructibleDerivedSheaf.{u, r, w} X Λ I T D K)
-    (_hloc :
-      haveI := RingedSite.moduleHasSheafify.{u + 1, u, max (u + 1) r w}
-        (constantCoefficientRingedSite.{u, r, w} X (Λ ⧸ I)).J
-      haveI := RingedSite.moduleWEqualsLocallyBijective.{u + 1, u, max (u + 1) r w}
-        (constantCoefficientRingedSite.{u, r, w} X (Λ ⧸ I)).J
-      ∀ i : ℤ, Stacks.ConstantSheaf.IsLocallyConstant (Scheme.ProEt.topology X)
-        ((toCoefficientModuleSheaf.{u, r, w} X (Λ ⧸ I)).obj
-          ((DerivedCategory.homologyFunctor
-            (RingedSite.Modules.{u + 1, u, max (u + 1) r w}
-              (constantCoefficientRingedSite.{u, r, w} X (Λ ⧸ I))) i).obj (T.baseChange.obj K))))
+    (_hloc : ∀ i : ℤ, Stacks.ConstantSheaf.IsLocallyConstant (Scheme.ProEt.topology X)
+      ((toCoefficientModuleSheaf.{u, r, w} X (Λ ⧸ I)).obj
+        ((DerivedCategory.homologyFunctor
+          (RingedSite.Modules.{u + 1, u, max (u + 1) r w}
+            (constantCoefficientRingedSite.{u, r, w} X (Λ ⧸ I))) i).obj (T.baseChange.obj K))))
     (hmodel : ∃ (n : ℕ) (U : Fin n → X.Opens),
       Pairwise (fun i j => Disjoint (U i) (U j)) ∧ ⨆ i, U i = ⊤ ∧
-      ∀ i,
-        haveI := RingedSite.moduleHasSheafify.{u + 1, u, max (u + 1) r w}
-          (constantCoefficientRingedSite.{u, r, w} (U i).toScheme Λ).J
-        haveI := RingedSite.moduleWEqualsLocallyBijective.{u + 1, u, max (u + 1) r w}
-          (constantCoefficientRingedSite.{u, r, w} (U i).toScheme Λ).J
-        ∃ ρ : CoefficientRestriction.{u, r, w} Λ (U i).ι,
+      ∀ i, ∃ ρ : CoefficientRestriction.{u, r, w} Λ (U i).ι,
         ∃ (a b : ℤ) (M : CochainComplex
             (ModuleCat.{max (u + 1) r w} (AdicCompletion I Λ)) ℤ),
           M.IsStrictlyGE a ∧ M.IsStrictlyLE b ∧
@@ -415,26 +368,14 @@ theorem isMittagLefflerCategorical_reductionSectionsSystem [IsAffine X]
     (_hX : ProetaleWContractible.IsWeaklyContractibleObj X)
     (T : DerivedReduction.{u, r, w} X Λ I)
     (D : ∀ U : (constantCoefficientRingedSite.{u, r, w} X (Λ ⧸ I)).C,
-      haveI := RingedSite.moduleHasSheafify.{u + 1, u, max (u + 1) r w}
-        ((constantCoefficientRingedSite.{u, r, w} X (Λ ⧸ I)).over U).J
-      haveI := RingedSite.moduleWEqualsLocallyBijective.{u + 1, u, max (u + 1) r w}
-        ((constantCoefficientRingedSite.{u, r, w} X (Λ ⧸ I)).over U).J
       Stacks.SheafOfModules.DerivedTensorProduct.{u + 1, u, max (u + 1) r w,
           max (u + 1) r w + 1}
         ((constantCoefficientRingedSite.{u, r, w} X (Λ ⧸ I)).over U))
     (K : DerivedSheaves.{u, r, w} X Λ)
     (_hK : IsConstructibleDerivedSheaf.{u, r, w} X Λ I T D K)
     (Tn : ∀ n : ℕ, DerivedReduction.{u, r, w} X Λ (I ^ n))
-    (_hconstant : ∀ n : ℕ,
-      haveI := RingedSite.moduleHasSheafify.{u + 1, u, max (u + 1) r w}
-        (constantCoefficientRingedSite.{u, r, w} X Λ).J
-      haveI := RingedSite.moduleWEqualsLocallyBijective.{u + 1, u, max (u + 1) r w}
-        (constantCoefficientRingedSite.{u, r, w} X Λ).J
-      haveI := RingedSite.moduleHasSheafify.{u + 1, u, max (u + 1) r w}
-        (constantCoefficientRingedSite.{u, r, w} X (Λ ⧸ I ^ n)).J
-      haveI := RingedSite.moduleWEqualsLocallyBijective.{u + 1, u, max (u + 1) r w}
-        (constantCoefficientRingedSite.{u, r, w} X (Λ ⧸ I ^ n)).J
-      IsConstantSheafComplexModel.{u, r, w} X (Λ ⧸ I ^ n) ((Tn n).baseChange.obj K))
+    (_hconstant : ∀ n : ℕ, IsConstantSheafComplexModel.{u, r, w} X (Λ ⧸ I ^ n)
+      ((Tn n).baseChange.obj K))
     (t : ∀ n : ℕ, reductionSectionsObj.{u, r, w} X Λ I Tn K (n + 1) ⟶
       reductionSectionsObj.{u, r, w} X Λ I Tn K n)
     (N : ModuleCat.{max (u + 1) r w} Λ) (c : ℕ)

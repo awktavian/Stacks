@@ -383,6 +383,7 @@ private lemma derivedTensorProduct_isLE
     fun P Q eP eQ _ hQ => derivedTensorProduct_obj_iso_tensor K L P Q eP eQ hQ
 
 
+set_option backward.isDefEq.respectTransparency false in
 private theorem isZero_tensorSingle_summand {R : Type u} [CommRing R] (N : ModuleCat.{u} R)
     (C : CochainComplex (ModuleCat.{u} R) ℤ) (i₁ i₂ : ℤ) (h : i₁ ≠ 0) :
     Limits.IsZero
@@ -392,17 +393,18 @@ private theorem isZero_tensorSingle_summand {R : Type u} [CommRing R] (N : Modul
   have hz : Limits.IsZero
       (((CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj N).X i₁) :=
     HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) 0 N i₁ h
-  change Limits.IsZero (((curriedTensor (ModuleCat.{u} R)).obj
+  show Limits.IsZero (((curriedTensor (ModuleCat.{u} R)).obj
       (((CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj N).X i₁)).obj (C.X i₂))
   rw [ModuleCat.isZero_iff_subsingleton] at hz ⊢
   exact (Unique.instSubsingleton : Subsingleton (TensorProduct R
       (↥(((CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj N).X i₁)) (↥(C.X i₂))))
 
 
+set_option backward.isDefEq.respectTransparency false in
 private theorem tensorSingle_surviving_summand {R : Type u} [CommRing R]
     (N : ModuleCat.{u} R)
     (C : CochainComplex (ModuleCat.{u} R) ℤ) (j : ℤ)
-    (b : ↑((fun x : ℤ × ℤ => x.1 + x.2) ⁻¹' {j})) (hi : b.val.1 = 0) :
+    (b : ↑((fun x : ℤ × ℤ => x.1 + x.2) ⁻¹' {j})) (hi : b.1.1 = 0) :
     (((GradedObject.mapBifunctor (curriedTensor (ModuleCat.{u} R)) ℤ ℤ).obj
       ((CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj N).X).obj C.X).mapObjFun
         (fun x => x.1 + x.2) j b
@@ -432,7 +434,7 @@ private noncomputable def tensorSingleXIso {R : Type u} [CommRing R] (N : Module
   have iLHS : IsColimit (Z.cofanMapObj p j) := Z.isColimitCofanMapObj p j
   have h0 : p (0, j) = j := by change (0:ℤ) + j = j; ring
   let injFn : (b : ↑(p ⁻¹' {j})) → Z.mapObjFun p j b ⟶ RHS :=
-    fun b => if hi : b.val.1 = 0 then eqToHom (tensorSingle_surviving_summand N C j b hi) else 0
+    fun b => if hi : b.1.1 = 0 then eqToHom (tensorSingle_surviving_summand N C j b hi) else 0
   refine
     { hom := Cofan.IsColimit.desc iLHS injFn
       inv := Z.ιMapObj p (0, j) j h0
@@ -442,7 +444,7 @@ private noncomputable def tensorSingleXIso {R : Type u} [CommRing R] (N : Module
     intro b
     rw [← Category.assoc, Cofan.IsColimit.fac iLHS injFn b]
     erw [Category.comp_id]
-    by_cases hi : b.val.1 = 0
+    by_cases hi : b.1.1 = 0
     · obtain ⟨⟨i₁, i₂⟩, hb⟩ := b
       simp only [Set.mem_preimage, Set.mem_singleton_iff] at hb
       dsimp only [p] at hb
@@ -455,7 +457,7 @@ private noncomputable def tensorSingleXIso {R : Type u} [CommRing R] (N : Module
       rw [show (eqToHom (tensorSingle_surviving_summand N C i₂ ⟨(0,i₂), hb⟩ rfl)) = 𝟙 _ from rfl,
           Category.id_comp]
       rfl
-    · exact (isZero_tensorSingle_summand N C b.val.1 b.val.2 hi).eq_of_src _ _
+    · exact (isZero_tensorSingle_summand N C b.1.1 b.1.2 hi).eq_of_src _ _
   · rw [show Z.ιMapObj p (0, j) j h0 = (Z.cofanMapObj p j).inj ⟨(0,j), h0⟩ from rfl,
       Cofan.IsColimit.fac iLHS injFn ⟨(0,j), h0⟩]
     change injFn ⟨(0,j), h0⟩ = 𝟙 RHS
@@ -478,7 +480,7 @@ private theorem tensorSingleXIso_hom_comm {R : Type u} [CommRing R] (N : ModuleC
   have iLHS : IsColimit (Z.cofanMapObj p i) := Z.isColimitCofanMapObj p i
   apply Cofan.IsColimit.hom_ext iLHS
   intro b
-  by_cases hi : b.val.1 = 0
+  by_cases hi : b.1.1 = 0
   · obtain ⟨⟨i₁, i₂⟩, hb⟩ := b
     simp only [Set.mem_preimage, Set.mem_singleton_iff] at hb
     dsimp only [p] at hb
@@ -508,10 +510,10 @@ private theorem tensorSingleXIso_hom_comm {R : Type u} [CommRing R] (N : ModuleC
     have hrel2 : (ComplexShape.up ℤ).Rel i₂ (i₂+1) := by change i₂+1 = i₂+1; ring
     have hπ1 :
         (ComplexShape.up ℤ).π (ComplexShape.up ℤ) (ComplexShape.up ℤ) ((0:ℤ)+1, i₂) = i₂+1 := by
-      change (1:ℤ) + i₂ = i₂+1; ring
+      show (1:ℤ) + i₂ = i₂+1; ring
     have hπ2 :
         (ComplexShape.up ℤ).π (ComplexShape.up ℤ) (ComplexShape.up ℤ) ((0:ℤ), i₂+1) = i₂+1 := by
-      change (0:ℤ) + (i₂+1) = i₂+1; ring
+      show (0:ℤ) + (i₂+1) = i₂+1; ring
     rw [HomologicalComplex.mapBifunctor.d_eq, Preadditive.comp_add,
         HomologicalComplex.mapBifunctor.ι_D₁, HomologicalComplex.mapBifunctor.ι_D₂,
         HomologicalComplex.mapBifunctor.d₁_eq _ _ _ _ hrel1 i₂ (i₂+1) hπ1,
@@ -526,8 +528,9 @@ private theorem tensorSingleXIso_hom_comm {R : Type u} [CommRing R] (N : ModuleC
           ≫ (tensorSingleXIso N C (i₂+1)).hom = 𝟙 _ from (tensorSingleXIso N C (i₂+1)).inv_hom_id,
         Category.comp_id]
     rfl
-  · exact (isZero_tensorSingle_summand N C b.val.1 b.val.2 hi).eq_of_src _ _
+  · exact (isZero_tensorSingle_summand N C b.1.1 b.1.2 hi).eq_of_src _ _
 
+set_option backward.isDefEq.respectTransparency false in
 private theorem tensorSingleIso {R : Type u} [CommRing R] (N : ModuleCat.{u} R)
     (C : CochainComplex (ModuleCat.{u} R) ℤ) :
     Nonempty ((TleftCochain ((CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj
@@ -587,6 +590,7 @@ private lemma isPseudoCoherentFrom_restrictScalars_derivedTensorProduct
   have hunit := isPseudoCoherentFrom_of_iso hK (G.mapDerivedCategory.mapIso e.symm)
   exact isPseudoCoherentFrom_map_of_modulePseudoCoherent F a m hF hunit M hM
 
+set_option backward.isDefEq.respectTransparency false in
 private lemma derivedExtensionScalars_restrictIso
     {A B : Type u} [CommRing A] [CommRing B] (f : A →+* B)
     (K : DerivedCategory (ModuleCat.{u} A)) (a : ℤ) [K.IsLE a] :
@@ -598,7 +602,7 @@ private lemma derivedExtensionScalars_restrictIso
   let G := ModuleCat.restrictScalars.{u} f
   let E := ModuleCat.extendScalars.{u, u, u} f
   let : E.IsLeftAdjoint := (ModuleCat.extendRestrictScalarsAdj f).isLeftAdjoint
-  have : E.Additive := CategoryTheory.preservesFiniteColimits_le_additiveFunctor _ _ _
+  have : E.Additive := CategoryTheory.rightExactFunctor_le_additiveFunctor _ _ _
     (by change PreservesFiniteColimits E; infer_instance)
   let M := G.obj (ModuleCat.of B B)
   let B' := (ModuleCat.restrictScalars.{u} f).obj (ModuleCat.of B B)
@@ -680,7 +684,7 @@ private lemma derivedExtensionScalars_comp_obj
   obtain ⟨P, hP, hPa, ⟨eP⟩⟩ := exists_projective_representative K a
   let F := ModuleCat.extendScalars.{u, u, u} f
   let : F.IsLeftAdjoint := (ModuleCat.extendRestrictScalarsAdj f).isLeftAdjoint
-  have : F.Additive := CategoryTheory.preservesFiniteColimits_le_additiveFunctor _ _ _
+  have : F.Additive := CategoryTheory.rightExactFunctor_le_additiveFunctor _ _ _
     (by change PreservesFiniteColimits F; infer_instance)
   let PA : CochainComplex (ModuleCat.{u} A) ℤ :=
     (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj P
@@ -688,7 +692,7 @@ private lemma derivedExtensionScalars_comp_obj
   let : Algebra R A := f.toAlgebra
   have : ∀ i, Projective (PA.X i) := fun i ↦ by
     have := hP i
-    change Projective (ModuleCat.of A (TensorProduct R A (P.X i)))
+    show Projective (ModuleCat.of A (TensorProduct R A (P.X i)))
     infer_instance
   let Df := derivedExtensionScalarsGeneral.{u, u, u} f
   let Dg := derivedExtensionScalarsGeneral.{u, u, u} g
@@ -832,7 +836,7 @@ private lemma polynomialTensorPresentation_comp_includeRight
           (A := MvPolynomial (Fin k) R) (B := A)).toRingHom = algebraMap A B := by
   apply RingHom.ext
   intro a
-  change β ((MvPolynomial.algebraTensorAlgEquiv (σ := Fin k) R A)
+  show β ((MvPolynomial.algebraTensorAlgEquiv (σ := Fin k) R A)
     (algebraMap A (A ⊗[R] MvPolynomial (Fin k) R) a)) = _
   rw [AlgEquiv.commutes]
   exact β.commutes a
@@ -893,7 +897,7 @@ private lemma isRelativelyPseudoCoherentFrom_derivedExtensionScalars_polynomialT
   have : IsScalarTower R R' B := IsScalarTower.of_algebraMap_eq' (by
     apply RingHom.ext
     intro r
-    change algebraMap R B r = g (algebraMap R' C (algebraMap R R' r))
+    show algebraMap R B r = g (algebraMap R' C (algebraMap R R' r))
     rw [← IsScalarTower.algebraMap_apply R R' C, g.commutes])
   have : Algebra.FiniteType R' B := Algebra.FiniteType.of_surjective g' hg
   exact isRelativelyPseudoCoherentFrom_of_polynomial_base (R := R) (B := B) k _ m

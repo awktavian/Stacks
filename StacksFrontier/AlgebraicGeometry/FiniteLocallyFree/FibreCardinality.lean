@@ -64,11 +64,12 @@ private lemma finite_residueField_of_finite_over_field
   let : Algebra k (Z.residueField z) :=
     ((Scheme.ΓSpecIso (.of k)).inv ≫ p.appTop ≫ Z.Γevaluation z).hom.toAlgebra
   let : Algebra.FiniteType k (Z.residueField z) := by
-    change RingHom.FiniteType (algebraMap k (Z.residueField z))
+    show RingHom.FiniteType (algebraMap k (Z.residueField z))
     convert hcomp using 1
-    simp only [RingHom.algebraMap_toAlgebra]
-    rw [← Scheme.Γevaluation_naturality]
-    simp only [Scheme.Γevaluation, Scheme.evaluation, Category.assoc]
+    · rfl
+    · simp only [RingHom.algebraMap_toAlgebra]
+      rw [← Scheme.Γevaluation_naturality]
+      simp only [Scheme.Γevaluation, Scheme.evaluation, Category.assoc]
   exact finite_of_finite_type_of_isJacobsonRing _ _
 
 /-- **Stacks Project, Tag 03J5.** If all field-valued base changes of a morphism are finite of

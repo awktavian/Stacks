@@ -3,7 +3,6 @@ module
 public import Mathlib.RingTheory.Henselian
 public import Mathlib.RingTheory.SimpleRing.Principal
 public import Mathlib.RingTheory.MvPowerSeries.Inverse
-public import Mathlib.LinearAlgebra.Dimension.OrzechProperty
 
 public import StacksFrontier.RingTheory.CohenRing
 public import StacksFrontier.RingTheory.RegularLocalRing.SystemOfParameters
@@ -51,7 +50,7 @@ theorem hasSubst_of_mem_maximalIdeal {K : Type*} [Field K] {n : ℕ}
     (y : Fin n → maximalIdeal (MvPowerSeries (Fin n) K)) :
     MvPowerSeries.HasSubst (fun i => (y i : MvPowerSeries (Fin n) K)) :=
   MvPowerSeries.hasSubst_of_constantCoeff_zero fun i =>
-    constantCoeff_eq_zero_of_mem_maximalIdeal (y i).property
+    constantCoeff_eq_zero_of_mem_maximalIdeal (y i).2
 
 /-- The degree-1 coefficient of a product `g * h` splits as the two boundary terms
 `constantCoeff g * coeff₁ h + coeff₁ g * constantCoeff h`. -/
@@ -214,7 +213,7 @@ private theorem isUnit_det_of_span_eq_top {κ V : Type*} [Field κ] [AddCommGrou
       Submodule.span_le]
     rintro _ ⟨j, rfl⟩
     exact ⟨v j, by rw [hv j, Pi.basisFun_apply]⟩
-  rw [← Matrix.isUnit_iff_isUnit_det, ← Matrix.linearIndependent_row_iff_isUnit]
+  rw [← Matrix.isUnit_iff_isUnit_det, ← Matrix.linearIndependent_rows_iff_isUnit]
   refine linearIndependent_of_top_le_span_of_card_eq_finrank ?_ (by simp)
   change ⊤ ≤ Submodule.span κ (Set.range fun j => f (w j))
   rw [show (Set.range fun j => f (w j)) = f '' Set.range w by rw [← Set.range_comp]; rfl,
@@ -254,7 +253,7 @@ theorem isUnit_det_jacobian_of_rsop {K : Type*} [Field K] {n : ℕ}
       map_smul' := by
         intro a f; funext i
         simp only [RingHom.id_apply, Pi.smul_apply]
-        have hf : MvPowerSeries.constantCoeff (f : A) = 0 := aux_cc0 _ f.property
+        have hf : MvPowerSeries.constantCoeff (f : A) = 0 := aux_cc0 _ f.2
         rw [show ((a • f : m) : A) = a * f from rfl, aux_coeff_smul i a f hf, map_mul, map_mul,
           Algebra.smul_def, ← residue_eq_residue_C_constantCoeff a]
         rfl }
@@ -269,7 +268,7 @@ theorem isUnit_det_jacobian_of_rsop {K : Type*} [Field K] {n : ℕ}
     rw [LinearMap.mem_ker]
     funext i
     rw [Λ₀_apply, show ((r • x : m) : A) = r * x from rfl,
-      coeff_single_one_mul, aux_cc0 _ hr, aux_cc0 _ x.property]
+      coeff_single_one_mul, aux_cc0 _ hr, aux_cc0 _ x.2]
     simp
   let ΛA : CotangentSpace A →ₗ[A] (Fin n → κ) := Submodule.liftQ _ Λ₀ Λ₀_kill
   let Λκ : CotangentSpace A →ₗ[κ] (Fin n → κ) :=
@@ -742,7 +741,7 @@ theorem exists_right_inverse_of_jacobian_isUnit {K : Type*} [CommRing K] [IsDoma
         Finsupp.degree e ≤ q → MvPowerSeries.coeff e bi = MvPowerSeries.coeff e (B (q + 1) i) := by
       intro e he
       rw [MvPowerSeries.coeff_apply, hbidef]
-      change B (Finsupp.degree e + 1) i e = MvPowerSeries.coeff e (B (q + 1) i)
+      show B (Finsupp.degree e + 1) i e = MvPowerSeries.coeff e (B (q + 1) i)
       rw [MvPowerSeries.coeff_apply]
       have hst := hstab (Finsupp.degree e + 1) (q + 1) i (by omega) e (by omega)
       rw [MvPowerSeries.coeff_apply, MvPowerSeries.coeff_apply] at hst
@@ -778,7 +777,7 @@ theorem exists_right_inverse_subst_field {K : Type*} [Field K] {n : ℕ}
           MvPowerSeries.subst (fun j => (y j : MvPowerSeries (Fin n) K)) (b i) =
             MvPowerSeries.X i) :=
   exists_right_inverse_of_jacobian_isUnit y
-    (fun j => constantCoeff_eq_zero_of_mem_maximalIdeal (y j).property)
+    (fun j => constantCoeff_eq_zero_of_mem_maximalIdeal (y j).2)
     (isUnit_det_jacobian_of_rsop y hy)
 
 /-- If substitution along `b` is a right inverse of substitution along `a` on the variables
@@ -936,7 +935,7 @@ theorem engine_one_injective {K : Type*} [Field K] {n : ℕ}
   obtain ⟨b, hb0, hkey⟩ := exists_right_inverse_subst_field y hy
   rw [MvPowerSeries.coe_substAlgHom]
   exact injective_subst_of_right_inverse y
-    (fun j => constantCoeff_eq_zero_of_mem_maximalIdeal (y j).property) b hb0 hkey
+    (fun j => constantCoeff_eq_zero_of_mem_maximalIdeal (y j).2) b hb0 hkey
 
 /-! ## Engine 2 (statement 3): the comparison map is an isomorphism over a Cohen ring. -/
 
@@ -991,9 +990,9 @@ theorem isUnit_det_jacobian_of_rsop_cohen {Λ : Type*} [CommRing Λ] [IsDomain �
     rw [hunif, Ideal.mem_span_singleton'] at this
     obtain ⟨a, ha⟩ := this
     exact ⟨a, by rw [← ha, mul_comm]⟩
-  let dvp : m → Λ := fun f => (hdiv (f : B) f.property).choose
+  let dvp : m → Λ := fun f => (hdiv (f : B) f.2).choose
   have hdvp : ∀ (f : m), MvPowerSeries.constantCoeff (f : B) = p₀ * dvp f := fun f =>
-    (hdiv (f : B) f.property).choose_spec
+    (hdiv (f : B) f.2).choose_spec
   have hdvp_add : ∀ (f g : m), dvp (f + g) = dvp f + dvp g := by
     intro f g
     refine mul_left_cancel₀ hp0ne ?_
@@ -1041,7 +1040,7 @@ theorem isUnit_det_jacobian_of_rsop_cohen {Λ : Type*} [CommRing Λ] [IsDomain �
                   MvPowerSeries.coeff (Finsupp.single i 1) b *
                     MvPowerSeries.constantCoeff (f : B))) =
               0 :=
-            hC_residue0 _ (Ideal.mul_mem_left _ _ (aux_cc0 _ f.property))
+            hC_residue0 _ (Ideal.mul_mem_left _ _ (aux_cc0 _ f.2))
           rw [hterm2, add_zero, map_mul, map_mul]
           rw [Algebra.smul_def, ← residue_eq_residue_C_constantCoeff b]
           rfl }
@@ -1069,7 +1068,7 @@ theorem isUnit_det_jacobian_of_rsop_cohen {Λ : Type*} [CommRing Λ] [IsDomain �
     · rw [Λ₀_apply0]
       apply hC_residue0
       rw [hunif, Ideal.mem_span_singleton']
-      obtain ⟨a, ha⟩ := (hdiv r hr); obtain ⟨b, hb⟩ := (hdiv (x : B) x.property)
+      obtain ⟨a, ha⟩ := (hdiv r hr); obtain ⟨b, hb⟩ := (hdiv (x : B) x.2)
       refine ⟨a * b, ?_⟩
       refine mul_left_cancel₀ hp0ne ?_
       rw [← hdvp (r • x)]
@@ -1082,7 +1081,7 @@ theorem isUnit_det_jacobian_of_rsop_cohen {Λ : Type*} [CommRing Λ] [IsDomain �
       rw [hcoe]
       exact
         coeff_single_one_mul_mem_of_constantCoeff_mem i r (x : B) (maximalIdeal Λ) (aux_cc0 _ hr)
-          (aux_cc0 _ x.property)
+          (aux_cc0 _ x.2)
   let ΛA : CotangentSpace B →ₗ[B] (Fin (n + 1) → κ) := Submodule.liftQ _ Λ₀ Λ₀_kill
   let Λκ : CotangentSpace B →ₗ[κ] (Fin (n + 1) → κ) :=
     LinearMap.extendScalarsOfSurjective Ideal.Quotient.mk_surjective ΛA
@@ -1110,7 +1109,7 @@ theorem isUnit_det_jacobian_of_rsop_cohen {Λ : Type*} [CommRing Λ] [IsDomain �
         have hdvp1 : dvp ⟨MvPowerSeries.C p₀, hpmem⟩ = 1 := by
           refine mul_left_cancel₀ hp0ne ?_
           rw [← hdvp ⟨MvPowerSeries.C p₀, hpmem⟩]
-          change MvPowerSeries.constantCoeff (MvPowerSeries.C p₀ : B) = _
+          show MvPowerSeries.constantCoeff (MvPowerSeries.C p₀ : B) = _
           rw [MvPowerSeries.constantCoeff_C, mul_one]
         rw [hdvp1, MvPowerSeries.C.map_one, map_one, Pi.single_eq_same]
       · intro i
@@ -1137,7 +1136,7 @@ theorem isUnit_det_jacobian_of_rsop_cohen {Λ : Type*} [CommRing Λ] [IsDomain �
         have hdvp0 : dvp ⟨MvPowerSeries.X i, hXmem i⟩ = 0 := by
           refine mul_left_cancel₀ hp0ne ?_
           rw [← hdvp ⟨MvPowerSeries.X i, hXmem i⟩]
-          change MvPowerSeries.constantCoeff (MvPowerSeries.X i : B) = _
+          show MvPowerSeries.constantCoeff (MvPowerSeries.X i : B) = _
           rw [MvPowerSeries.constantCoeff_X, mul_zero]
         rw [hdvp0, MvPowerSeries.C.map_zero, map_zero]
         rw [Pi.single_eq_of_ne (Fin.succ_ne_zero i).symm]
@@ -1160,7 +1159,7 @@ theorem isUnit_det_jacobian_of_rsop_cohen {Λ : Type*} [CommRing Λ] [IsDomain �
   -- Row 0 of T.
   have hTrow0 : T 0 = Pi.single 0 1 := by
     rw [hTrow]
-    change Λκ (m.toCotangent ((Fin.cons p y : Fin (n + 1) → maximalIdeal B) 0)) = _
+    show Λκ (m.toCotangent ((Fin.cons p y : Fin (n + 1) → maximalIdeal B) 0)) = _
     rw [Fin.cons_zero]
     have hpeq : m.toCotangent p = m.toCotangent ⟨MvPowerSeries.C p₀, hpmem⟩ := by
       congr 1; exact Subtype.ext hpC
@@ -1173,7 +1172,7 @@ theorem isUnit_det_jacobian_of_rsop_cohen {Λ : Type*} [CommRing Λ] [IsDomain �
       T i.succ k = (Fin.cons (0 : κ) (fun j => Mbar i j) : Fin (n + 1) → κ) k := by
     intro i k
     rw [hTrow]
-    change Λκ (m.toCotangent ((Fin.cons p y : Fin (n + 1) → maximalIdeal B) i.succ)) k = _
+    show Λκ (m.toCotangent ((Fin.cons p y : Fin (n + 1) → maximalIdeal B) i.succ)) k = _
     rw [Fin.cons_succ, Λκ_toCotangent]
     refine Fin.cases ?_ ?_ k
     · rw [Λ₀_apply0, Fin.cons_zero]

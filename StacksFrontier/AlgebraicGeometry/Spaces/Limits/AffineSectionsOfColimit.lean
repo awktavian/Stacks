@@ -34,9 +34,6 @@ itself is Descent, Proposition 03DW, in the form
   case.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -117,7 +114,7 @@ theorem exists_eq_of_isColimit_of_isQuasicoherentOnSite {K : Type w} [Category.{
       have : φ.app k = D.map g ≫ φ.app k' := by
         rw [φ.naturality]
         exact (Category.comp_id _).symm
-      change imageSubobject (φ.app k) ≤ imageSubobject (φ.app k')
+      show imageSubobject (φ.app k) ≤ imageSubobject (φ.app k')
       rw [this]
       exact imageSubobject_comp_le _ _
     refine ⟨(Subobject.ofLE _ _ hI).val.app X z, ?_⟩

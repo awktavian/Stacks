@@ -6,7 +6,7 @@ public import StacksFrontier.AlgebraicGeometry.ProjectiveSpace.Cohomology.ChartS
 public import StacksFrontier.AlgebraicGeometry.ProjectiveSpace.Cohomology.OrderedCechMonomialModel
 public import StacksFrontier.AlgebraicGeometry.ProjectiveSpace.Cohomology.TwistCechComplex
 public import
- StacksFrontier.Topology.Sheaves.Cohomology.CechOfSheavesOfModules.ModuleValuedAlternatingComparison
+  StacksFrontier.Topology.Sheaves.Cohomology.CechOfSheavesOfModules.ModuleValuedAlternatingComparison
 public import StacksFrontier.Topology.Sheaves.Cohomology.CechOfSheavesOfModules.SliceScalarAction
 import StacksCore.Tactic.EgaSgaAttribute
 
@@ -160,32 +160,32 @@ monomial chart of the set of values of the tuple carries the action of the pullb
 multiplication by `r` on Laurent coefficients. -/
 theorem ordInterChartAddEquiv_coeffScalar_smul (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) (p : ℕ)
     (i : CechCochains.OrdIndex (I := ULift.{u} (Fin (n + 1))) p) (r : R)
-    (u : twistInterSections R n d i.val) :
+    (u : twistInterSections R n d i.1) :
     letI := sectionsModuleOfLE (⊤ : Opens ↑(ProjectiveSpectrum.top (polyGrading R n)))
       (ProjectiveSpectrum.Proj.twistingSheaf (polyGrading R n) d)
       (W := CechCochains.inter (X := TopCat.of (AlgebraicGeometry.Proj (polyGrading R n)))
-        (basicOpenXAtUniverse R n) i.val) le_top
+        (basicOpenXAtUniverse R n) i.1) le_top
     ordInterChartAddEquiv R n d p i (coeffScalar R n r • u)
       = r • ordInterChartAddEquiv R n d p i u := by
   have hres := res_smul (⊤ : Opens ↑(ProjectiveSpectrum.top (polyGrading R n)))
     (ProjectiveSpectrum.Proj.twistingSheaf (polyGrading R n) d)
     (W := ProjectiveSpectrum.basicOpen (polyGrading R n)
-      (chartDenom R n (Finset.image (chartIndices i.val) Finset.univ)))
+      (chartDenom R n (Finset.image (chartIndices i.1) Finset.univ)))
     (W' := CechCochains.inter (X := TopCat.of (AlgebraicGeometry.Proj (polyGrading R n)))
-      (basicOpenXAtUniverse R n) i.val)
+      (basicOpenXAtUniverse R n) i.1)
     le_top le_top
-    (inter_eq_basicOpen_chartDenom R n p i.val (strictMono_chartIndices i.property).injective).ge
+    (inter_eq_basicOpen_chartDenom R n p i.1 (strictMono_chartIndices i.2).injective).ge
     (coeffScalar R n r) u
-  let e : twistChart R n d (↑(Finset.image (chartIndices i.val) Finset.univ) : Set (Fin (n + 1)))
-      ≃ₗ[R] twistChart R n d (Set.range (chartIndices i.val)) :=
+  let e : twistChart R n d (↑(Finset.image (chartIndices i.1) Finset.univ) : Set (Fin (n + 1)))
+      ≃ₗ[R] twistChart R n d (Set.range (chartIndices i.1)) :=
     LinearEquiv.ofEq _ _ (congrArg (twistChart R n d)
-      (coe_image_univ_eq_range (chartIndices i.val)))
+      (coe_image_univ_eq_range (chartIndices i.1)))
   exact (congrArg e ((congrArg (chartSectionsAddEquivTwistChart R n d
-        (Finset.image (chartIndices i.val) Finset.univ)
-        (image_univ_nonempty (chartIndices i.val))) hres).trans
+        (Finset.image (chartIndices i.1) Finset.univ)
+        (image_univ_nonempty (chartIndices i.1))) hres).trans
       (chartSectionsAddEquivTwistChart_coeffScalar_smul R n d
-        (Finset.image (chartIndices i.val) Finset.univ)
-        (image_univ_nonempty (chartIndices i.val)) r _))).trans (e.map_smul r _)
+        (Finset.image (chartIndices i.1) Finset.univ)
+        (image_univ_nonempty (chartIndices i.1)) r _))).trans (e.map_smul r _)
 
 /-- **The degree-`p` ordered Čech cochains of `𝒪(d)` for the standard cover are the degree-`p`
 monomial Čech cochains, `R`-linearly.** The underlying additive equivalence is

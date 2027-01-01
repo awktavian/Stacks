@@ -154,12 +154,12 @@ adjunctions. -/
 theorem homotopyPushforwardComparisonSquare_eq_conjugateEquiv :
     (mateEquiv (homotopyPullbackPushforwardAdjunction g')
           (homotopyPullbackPushforwardAdjunction g)
-          (homotopyBaseChangeSquare g' f' f g sq)) =
+          (homotopyBaseChangeSquare g' f' f g sq)).natTrans =
       conjugateEquiv ((homotopyPullbackPushforwardAdjunction f).comp
           (homotopyPullbackPushforwardAdjunction g'))
         ((homotopyPullbackPushforwardAdjunction g).comp
           (homotopyPullbackPushforwardAdjunction f'))
-        (homotopyPullbackSquare g' f' f g sq) :=
+        (homotopyPullbackSquare g' f' f g sq).natTrans :=
   iterated_mateEquiv_conjugateEquiv (homotopyPullbackPushforwardAdjunction f)
     (homotopyPullbackPushforwardAdjunction f') (homotopyPullbackPushforwardAdjunction g)
     (homotopyPullbackPushforwardAdjunction g') (homotopyPullbackSquare g' f' f g sq)

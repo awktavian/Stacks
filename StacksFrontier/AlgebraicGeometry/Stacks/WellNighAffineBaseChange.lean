@@ -58,11 +58,11 @@ theorem isCategoricalModuliSpaceIn_of_isTwoFibreProduct
   refine ⟨hc.1, fun W hW g => ?_⟩
   obtain ⟨k, ⟨hk⟩, hu⟩ := hc.2 W hW (N.hom ≫ g)
   refine ⟨k, ⟨?_⟩, ?_⟩
-  · exact Bicategory.whiskerRightIso L.isoFst (associatedMap B S hS k.hom).val ≪≫
+  · exact Bicategory.whiskerRightIso L.isoFst (associatedMap B S hS k.hom).1 ≪≫
       Bicategory.whiskerLeftIso L.hom hk ≪≫
       Bicategory.whiskerRightIso e g ≪≫ Bicategory.leftUnitor g
   · rintro k' ⟨hk'⟩
-    exact hu k' ⟨Bicategory.whiskerRightIso N.isoFst (associatedMap B S hS k'.hom).val ≪≫
+    exact hu k' ⟨Bicategory.whiskerRightIso N.isoFst (associatedMap B S hS k'.hom).1 ≪≫
       Bicategory.whiskerLeftIso N.hom hk'⟩
 
 /-- A morphism of the category of elements of a presheaf lying over `k : V ⟶ U`, from the
@@ -130,7 +130,7 @@ theorem exists_sieve_lift (V : BigFppfOver B S hS) (y : 𝒳.val.val.p.Fiber V) 
     ∃ R ∈ BigFppfOver.topology B S hS V,
       ∀ ⦃V' : BigFppfOver B S hS⦄ ⦃k : V' ⟶ V⦄, R.arrows k →
         ∃ (z : (schemeFibredCategory B S hS K.U).val.obj)
-          (φ : K.chart.hom.hom.obj z ⟶ y.val), 𝒳.val.val.p.IsHomLift k φ := by
+          (φ : K.chart.hom.hom.obj z ⟶ y.1), 𝒳.val.val.p.IsHomLift k φ := by
   obtain ⟨hrep, hfin⟩ := K.isFinite_chart
   obtain ⟨-, hfp⟩ := K.isRelativelyFinitePresentation_chart
   have hflatP : HasRelativeProperty.{u, u, u + 1, u} B S hS
@@ -158,7 +158,7 @@ variable {T : BigFppfOver B S hS} {a₀ : T ⟶ K.moduliObject}
 noncomputable def baseFst :
     (schemeFibredCategory B S hS U').val ⥤ᵇ (fibredCategory B S hS Y'.obj).val :=
   BasedFunctor.comp (sliceElementsComparison B S hS U')
-    (associatedMap B S hS (yoneda.map pr₁ ≫ e.inv)).val.hom
+    (associatedMap B S hS (yoneda.map pr₁ ≫ e.inv)).1.hom
 
 /-- The second leg `U' ⟶ U ⟶ 𝒳` of the square of the base-changed chart. -/
 noncomputable def baseSnd : (schemeFibredCategory B S hS U').val ⥤ᵇ 𝒳.val.val :=
@@ -169,28 +169,28 @@ variable {pr₁ pr₂ e a}
 /-- The square of the base-changed chart commutes on the nose. -/
 theorem baseFst_comp_eq (ha : e.inv ≫ a.hom = yoneda.map a₀)
     (hcomm : pr₂ ≫ K.quotientMap = pr₁ ≫ a₀) :
-    BasedFunctor.comp (baseFst pr₁ e) (associatedMap B S hS a.hom).val.hom =
+    BasedFunctor.comp (baseFst pr₁ e) (associatedMap B S hS a.hom).1.hom =
       BasedFunctor.comp (K.baseSnd pr₂) K.moduliMap.hom.hom := by
   refine BasedCategory.BasedFunctor.ext' ?_
   refine Functor.IsFiberedInSets.eq_of_obj_eq _ _ _ _
-    (BasedFunctor.comp (baseFst pr₁ e) (associatedMap B S hS a.hom).val.hom).w
+    (BasedFunctor.comp (baseFst pr₁ e) (associatedMap B S hS a.hom).1.hom).w
     (BasedFunctor.comp (K.baseSnd pr₂) K.moduliMap.hom.hom).w (fun z => ?_)
   have hR := congrArg (fun L : (schemeFibredCategory B S hS K.U).val ⥤ᵇ
       (fibredCategory B S hS K.moduliSpace.obj).val =>
         L.obj ((schemeFibredCategoryMap B S hS pr₂).hom.obj z)) K.chart_comp_moduliMap
   refine Eq.trans ?_ hR.symm
   let z' : Over U' := z
-  change (associatedMap B S hS a.hom).val.hom.obj
-      ((associatedMap B S hS (yoneda.map pr₁ ≫ e.inv)).val.hom.obj
+  show (associatedMap B S hS a.hom).1.hom.obj
+      ((associatedMap B S hS (yoneda.map pr₁ ≫ e.inv)).1.hom.obj
       ((sliceElementsComparison B S hS U').obj z)) =
-    (associatedMap B S hS (yoneda.map K.quotientMap)).val.hom.obj
+    (associatedMap B S hS (yoneda.map K.quotientMap)).1.hom.obj
       ((sliceElementsComparison B S hS K.U).obj ((schemeFibredCategoryMap B S hS pr₂).hom.obj z))
   rw [associatedMap_obj, associatedMap_obj, associatedMap_obj]
   have h₁ := congrArg (fun φ => φ.app (op z'.left) (z'.hom ≫ pr₁)) ha
   have hval : a.hom.app (op z'.left) (e.inv.app (op z'.left) (z'.hom ≫ pr₁)) =
       (z'.hom ≫ pr₂) ≫ K.quotientMap := by
     refine h₁.trans ?_
-    change (z'.hom ≫ pr₁) ≫ a₀ = _
+    show (z'.hom ≫ pr₁) ≫ a₀ = _
     rw [Category.assoc, Category.assoc, hcomm]
   exact congrArg (fun x => (⟨z'.left, Discrete.mk x⟩ :
     (fibredCategory B S hS K.moduliSpace.obj).val.obj)) hval
@@ -198,7 +198,7 @@ theorem baseFst_comp_eq (ha : e.inv ≫ a.hom = yoneda.map a₀)
 /-- **The square of the base-changed chart**: `U' ⟶ T ≅ Y'` and `U' ⟶ U ⟶ 𝒳` over `M`. -/
 noncomputable def baseSquare (ha : e.inv ≫ a.hom = yoneda.map a₀)
     (hcomm : pr₂ ≫ K.quotientMap = pr₁ ≫ a₀) :
-    Bicategory.TwoCommSq (associatedMap B S hS a.hom).val K.moduliMap.hom where
+    Bicategory.TwoCommSq (associatedMap B S hS a.hom).1 K.moduliMap.hom where
   pt := schemeFibredCategory B S hS U'
   fst := Bicategory.InducedBicategory.mkHom (baseFst pr₁ e)
   snd := Bicategory.InducedBicategory.mkHom (K.baseSnd pr₂)
@@ -209,7 +209,7 @@ noncomputable def baseChart (ha : e.inv ≫ a.hom = yoneda.map a₀)
     (hcomm : pr₂ ≫ K.quotientMap = pr₁ ≫ a₀) :
     schemeFibredCategory B S hS U' ⟶
       (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
-        (associatedMap B S hS a.hom).val K.moduliMap.hom).pt :=
+        (associatedMap B S hS a.hom).1 K.moduliMap.hom).pt :=
   CatFiberedInGroupoids.liftTwoFibreProductSquare.{u, u, u + 1, u + 1} _ _
     (K.baseSquare ha hcomm)
 
@@ -240,7 +240,7 @@ theorem baseChart_obj_y (z : Over U') :
 `z : Over U'` to `z.left`. -/
 theorem baseChart_p_obj (z : Over U') :
     (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
-        (associatedMap B S hS a.hom).val K.moduliMap.hom).pt.val.p.obj
+        (associatedMap B S hS a.hom).1 K.moduliMap.hom).pt.val.p.obj
       ((K.baseChart ha hcomm).hom.obj z) = z.left := rfl
 
 /-- `baseFst` sends `z : Over U'` to the element `e⁻¹ (z.hom ≫ pr₁)` of `Y'` over `z.left`. -/
@@ -259,16 +259,16 @@ end BaseChartObj
 morphism. -/
 theorem twoFibreProductSquare_p_map {Y' : AlgebraicSpaces B S hS} {a : Y' ⟶ K.moduliSpace}
     {ζ ξ : (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
-      (associatedMap B S hS a.hom).val K.moduliMap.hom).pt.val.obj} (m : ζ ⟶ ξ) :
+      (associatedMap B S hS a.hom).1 K.moduliMap.hom).pt.val.obj} (m : ζ ⟶ ξ) :
     (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
-        (associatedMap B S hS a.hom).val K.moduliMap.hom).pt.val.p.map m = m.hbase := rfl
+        (associatedMap B S hS a.hom).1 K.moduliMap.hom).pt.val.p.map m = m.hbase := rfl
 
 /-- The structure functor of the canonical 2-fibre product sends an object to its base. -/
 theorem twoFibreProductSquare_p_obj {Y' : AlgebraicSpaces B S hS} {a : Y' ⟶ K.moduliSpace}
     (ζ : (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
-      (associatedMap B S hS a.hom).val K.moduliMap.hom).pt.val.obj) :
+      (associatedMap B S hS a.hom).1 K.moduliMap.hom).pt.val.obj) :
     (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
-        (associatedMap B S hS a.hom).val K.moduliMap.hom).pt.val.p.obj ζ = ζ.base := rfl
+        (associatedMap B S hS a.hom).1 K.moduliMap.hom).pt.val.p.obj ζ = ζ.base := rfl
 
 
 section BaseChartProperties
@@ -305,7 +305,7 @@ theorem exists_vertical_baseChart {V' : BigFppfOver B S hS} (s' t' : V' ⟶ U') 
     ∃ φ : (K.baseChart ha hcomm).hom.obj (Over.mk s') ⟶
         (K.baseChart ha hcomm).hom.obj (Over.mk t'),
       (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
-        (associatedMap B S hS a.hom).val K.moduliMap.hom).pt.val.p.IsHomLift (𝟙 V') φ := by
+        (associatedMap B S hS a.hom).1 K.moduliMap.hom).pt.val.p.IsHomLift (𝟙 V') φ := by
   have hxeq : (baseFst pr₁ e).obj (Over.mk s') = (baseFst pr₁ e).obj (Over.mk t') :=
     (baseFst_obj (Over.mk s')).trans ((congrArg (fun v : V' ⟶ T =>
       (⟨V', Discrete.mk (e.inv.app (op V') v)⟩ : (fibredCategory B S hS Y'.obj).val.obj)) hpr).trans
@@ -337,7 +337,7 @@ theorem exists_vertical_baseChart {V' : BigFppfOver B S hS} (s' t' : V' ⟶ U') 
     rwa [IsHomLift.comp_eqToHom_lift_iff, IsHomLift.eqToHom_comp_lift_iff]
   refine ⟨⟨𝟙 V', eqToHom hx', eqToHom hy₁' ≫ ψ ≫ eqToHom hy₂', ha', hb', ?_⟩, ?_⟩
   · exact elements_comp_eq_comp_of_isHomLift K.moduliSpace.obj (𝟙 V') _ _ _ _
-      (Functor.isHomLift_map_of_comp_eq (associatedMap B S hS a.hom).val.hom.w (𝟙 V') _)
+      (Functor.isHomLift_map_of_comp_eq (associatedMap B S hS a.hom).1.hom.w (𝟙 V') _)
       (K.isHomLift_baseChart_obj_iso_hom ha hcomm (Over.mk t'))
       (K.isHomLift_baseChart_obj_iso_hom ha hcomm (Over.mk s'))
       (Functor.isHomLift_map_of_comp_eq K.moduliMap.hom.hom.w (𝟙 V') _)
@@ -351,8 +351,7 @@ include ha in
 `T`-component in `M`.** -/
 theorem quotientMap_eq_of_isHomLift {xb : BigFppfOver B S hS} (xe : Y'.obj.obj (op xb))
     (y : 𝒳.val.val.obj)
-    (iso : (associatedMap B S hS a.hom).val.hom.obj ⟨xb, Discrete.mk xe⟩ ≅
-        K.moduliMap.hom.hom.obj y)
+    (iso : (associatedMap B S hS a.hom).1.hom.obj ⟨xb, Discrete.mk xe⟩ ≅ K.moduliMap.hom.hom.obj y)
     (vert : (fibredCategory B S hS K.moduliSpace.obj).val.p.IsHomLift (𝟙 xb) iso.hom)
     (hy : 𝒳.val.val.p.obj y = xb) (z : Over K.U) (k : z.left ⟶ xb)
     (φ : K.chart.hom.hom.obj z ⟶ y) (hφ : 𝒳.val.val.p.IsHomLift k φ) :
@@ -361,12 +360,12 @@ theorem quotientMap_eq_of_isHomLift {xb : BigFppfOver B S hS} (xe : Y'.obj.obj (
       (𝟙 (K.moduliMap.hom.hom.obj y)) :=
     IsHomLift.id (p := (fibredCategory B S hS K.moduliSpace.obj).val.p)
       ((Functor.congr_obj K.moduliMap.hom.hom.w y).trans hy)
-  have hFG : (associatedMap B S hS a.hom).val.hom.obj ⟨xb, Discrete.mk xe⟩ =
+  have hFG : (associatedMap B S hS a.hom).1.hom.obj ⟨xb, Discrete.mk xe⟩ =
       K.moduliMap.hom.hom.obj y :=
     (@Functor.IsFiberedInSets.eq_of_isHomLift _ _ _ _
       (fibredCategory B S hS K.moduliSpace.obj).val.p _ _ _ (𝟙 xb) _ _ _ iso.hom
       (𝟙 (K.moduliMap.hom.hom.obj y)) vert h₂).1
-  have hF : (associatedMap B S hS a.hom).val.hom.obj ⟨xb, Discrete.mk xe⟩ =
+  have hF : (associatedMap B S hS a.hom).1.hom.obj ⟨xb, Discrete.mk xe⟩ =
       ⟨xb, Discrete.mk (a.hom.app (op xb) xe)⟩ := associatedMap_obj B S hS a.hom _
   have hG : K.moduliMap.hom.hom.obj (K.chart.hom.hom.obj z) =
       ⟨z.left, Discrete.mk (z.hom ≫ K.quotientMap)⟩ :=
@@ -392,7 +391,7 @@ include ha in
 of `T ×_M 𝒳` together with its `T`-component. -/
 theorem exists_point_baseChart (hpb : IsPullback pr₂ pr₁ K.quotientMap a₀)
     (ζ : (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
-        (associatedMap B S hS a.hom).val K.moduliMap.hom).pt.val.obj)
+        (associatedMap B S hS a.hom).1 K.moduliMap.hom).pt.val.obj)
     (z : Over K.U) (k : z.left ⟶ ζ.base) (φ : K.chart.hom.hom.obj z ⟶ ζ.y)
     (hφ : 𝒳.val.val.p.IsHomLift k φ) :
     ∃ u₀ : z.left ⟶ U', u₀ ≫ pr₂ = z.hom ∧
@@ -411,13 +410,13 @@ theorem exists_point_baseChart (hpb : IsPullback pr₂ pr₁ K.quotientMap a₀)
 `𝒳`-component**, given the corresponding point of `U'`. -/
 theorem exists_hom_baseChart (hpb : IsPullback pr₂ pr₁ K.quotientMap a₀)
     (ζ : (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
-        (associatedMap B S hS a.hom).val K.moduliMap.hom).pt.val.obj)
+        (associatedMap B S hS a.hom).1 K.moduliMap.hom).pt.val.obj)
     (z : Over K.U) (k : z.left ⟶ ζ.base) (φ : K.chart.hom.hom.obj z ⟶ ζ.y)
     (hφ : 𝒳.val.val.p.IsHomLift k φ) (u₀ : z.left ⟶ U') (h₂ : u₀ ≫ pr₂ = z.hom)
     (h₁ : u₀ ≫ pr₁ = (k ≫ eqToHom ζ.hx.symm) ≫ e.hom.app (op ζ.x.base) ζ.x.fiber.as) :
     ∃ m : (K.baseChart ha hpb.w).hom.obj (Over.mk u₀) ⟶ ζ,
       (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
-        (associatedMap B S hS a.hom).val K.moduliMap.hom).pt.val.p.IsHomLift k m := by
+        (associatedMap B S hS a.hom).1 K.moduliMap.hom).pt.val.p.IsHomLift k m := by
   have hX : ζ.x.base = ζ.base := ζ.hx
   let kX : z.left ⟶ ζ.x.base := k ≫ eqToHom hX.symm
   have hA : ((K.baseChart ha hpb.w).hom.obj (Over.mk u₀)).x =
@@ -438,13 +437,13 @@ theorem exists_hom_baseChart (hpb : IsPullback pr₂ pr₁ K.quotientMap a₀)
     (IsHomLift.comp_eqToHom_lift_iff _ _ _ _).2 hφ
   refine ⟨⟨k, eqToHom hA ≫ elementsRestrictionHom' Y'.obj ζ.x kX, eqToHom hB ≫ φ, hma, hmb,
     elements_comp_eq_comp_of_isHomLift K.moduliSpace.obj k _ _ _ _
-      (Functor.isHomLift_map_of_comp_eq (associatedMap B S hS a.hom).val.hom.w k _) ζ.vertical
+      (Functor.isHomLift_map_of_comp_eq (associatedMap B S hS a.hom).1.hom.w k _) ζ.vertical
       (K.isHomLift_baseChart_obj_iso_hom ha hpb.w (Over.mk u₀))
       (Functor.isHomLift_map_of_comp_eq K.moduliMap.hom.hom.w k _)⟩, ?_⟩
   refine IsHomLift.of_fac' _ k _ (K.baseChart_p_obj ha hpb.w (Over.mk u₀))
     (K.twoFibreProductSquare_p_obj ζ) ?_
   refine (K.twoFibreProductSquare_p_map _).trans ?_
-  change k = eqToHom rfl ≫ k ≫ eqToHom rfl
+  show k = eqToHom rfl ≫ k ≫ eqToHom rfl
   simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
 
 /-- **Every object of `T ×_M 𝒳` comes from the base-changed chart after restriction to a
@@ -453,12 +452,12 @@ surjective, flat and locally of finite presentation), and the lift together with
 `T`-component meets in `U' = T ×_M U`. -/
 theorem exists_sieve_lift_baseChart (hpb : IsPullback pr₂ pr₁ K.quotientMap a₀)
     (ζ : (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
-        (associatedMap B S hS a.hom).val K.moduliMap.hom).pt.val.obj) :
+        (associatedMap B S hS a.hom).1 K.moduliMap.hom).pt.val.obj) :
     ∃ R ∈ BigFppfOver.topology B S hS ζ.base,
       ∀ ⦃V : BigFppfOver B S hS⦄ ⦃k : V ⟶ ζ.base⦄, R.arrows k →
         ∃ (u : Over U') (m : (K.baseChart ha hpb.w).hom.obj u ⟶ ζ),
           (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
-            (associatedMap B S hS a.hom).val K.moduliMap.hom).pt.val.p.IsHomLift k m := by
+            (associatedMap B S hS a.hom).1 K.moduliMap.hom).pt.val.p.IsHomLift k m := by
   obtain ⟨R, hR, hr⟩ := K.exists_sieve_lift ζ.base ⟨ζ.y, ζ.hy⟩
   refine ⟨R, hR, fun V k hk => ?_⟩
   obtain ⟨z, φ, hφ⟩ := hr hk
@@ -474,8 +473,7 @@ theorem exists_sieve_lift_baseChart (hpb : IsPullback pr₂ pr₁ K.quotientMap 
 the base-changed chart.** -/
 theorem baseChart_ext (hpb : IsPullback pr₂ pr₁ K.quotientMap a₀) {W : AlgebraicSpaces B S hS}
     (g₁ g₂ : (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
-        (associatedMap B S hS a.hom).val K.moduliMap.hom).pt.val ⥤ᵇ
-            (fibredCategory B S hS W.obj).val)
+        (associatedMap B S hS a.hom).1 K.moduliMap.hom).pt.val ⥤ᵇ (fibredCategory B S hS W.obj).val)
     (h : BasedFunctor.comp (K.baseChart ha hpb.w).hom g₁ =
       BasedFunctor.comp (K.baseChart ha hpb.w).hom g₂) : g₁ = g₂ := by
   refine BasedCategory.BasedFunctor.ext' ?_
@@ -491,7 +489,7 @@ theorem baseChart_ext (hpb : IsPullback pr₂ pr₁ K.quotientMap a₀) {W : Alg
     have hu : ((K.baseChart ha hpb.w).hom.obj u).base = V :=
       (K.baseChart_obj_base ha hpb.w u).trans
         (IsHomLift.domain_eq (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
-          (associatedMap B S hS a.hom).val K.moduliMap.hom).pt.val.p k m)
+          (associatedMap B S hS a.hom).1 K.moduliMap.hom).pt.val.p k m)
     have hg (g : type_of% g₁) := PresheafOfCategories.discreteFiberEquiv_eq_map_of_isHomLift
       W.obj k ⟨g.obj ζ, Functor.congr_obj g.w ζ⟩
       ⟨g.obj ((K.baseChart ha hpb.w).hom.obj u), (Functor.congr_obj g.w _).trans hu⟩

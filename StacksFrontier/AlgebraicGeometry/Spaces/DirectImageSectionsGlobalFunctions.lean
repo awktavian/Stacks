@@ -116,16 +116,16 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- An étale scheme chart of `X ×_Y V` is an étale scheme chart of `X`: its structure morphism
 is composed with the étale structure morphism of `X ×_Y V` over `X`. -/
-noncomputable def baseChangeSpaceChart (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
-    (c : SmallEtale B S hS (chartBaseChangeSpace B S hS f V).obj) : SmallEtale B S hS X.obj :=
+noncomputable def baseChangeSpaceChart (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
+    (c : SmallEtale B S hS (chartBaseChangeSpace B S hS f V).obj) : SmallEtale B S hS X.1 :=
   ⟨CostructuredArrow.mk (c.obj.hom ≫
       ((SpacesEtale.inclusion B S hS X).obj (chartBaseChange B S hS f V)).hom.hom),
     presheaf_etale_of_isEtale B S hS (isEtale_comp B S hS
-      (isEtale_of_presheaf_etale B S hS c.property) (chartBaseChange B S hS f V).property)⟩
+      (isEtale_of_presheaf_etale B S hS c.2) (chartBaseChange B S hS f V).property)⟩
 
 /-- The morphism of algebraic spaces over `X` from the chart of `X` attached to an étale
 scheme chart of `X ×_Y V` to `X ×_Y V`. -/
-noncomputable def baseChangeSpaceChartHom (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
+noncomputable def baseChangeSpaceChartHom (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     (c : SmallEtale B S hS (chartBaseChangeSpace B S hS f V).obj) :
     (comparisonFunctor B S hS X).obj (baseChangeSpaceChart B S hS f V c) ⟶
       chartBaseChange B S hS f V :=
@@ -133,14 +133,14 @@ noncomputable def baseChangeSpaceChartHom (f : X ⟶ Y) (V : SmallEtale B S hS Y
 
 /-- The index object of the limit of chart sections attached to an étale scheme chart of
 `X ×_Y V`. -/
-noncomputable def baseChangeSpaceChartIndex (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
+noncomputable def baseChangeSpaceChartIndex (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     (c : SmallEtale B S hS (chartBaseChangeSpace B S hS f V).obj) :
     StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op :=
   StructuredArrow.mk (baseChangeSpaceChartHom B S hS f V c).op
 
 /-- A morphism of étale scheme charts of `X ×_Y V`, read as a morphism of the corresponding
 étale scheme charts of `X`. -/
-noncomputable def baseChangeSpaceChartMap (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
+noncomputable def baseChangeSpaceChartMap (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     {c c' : SmallEtale B S hS (chartBaseChangeSpace B S hS f V).obj} (g : c ⟶ c') :
     baseChangeSpaceChart B S hS f V c ⟶ baseChangeSpaceChart B S hS f V c' :=
   ObjectProperty.homMk (CostructuredArrow.homMk
@@ -152,21 +152,21 @@ noncomputable def baseChangeSpaceChartMap (f : X ⟶ Y) (V : SmallEtale B S hS Y
 
 /-- Reading a morphism of charts of `X ×_Y V` as a morphism of charts of `X` leaves the
 underlying morphism of the big fppf category unchanged. -/
-theorem toOver_map_baseChangeSpaceChartMap (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
+theorem toOver_map_baseChangeSpaceChartMap (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     {c c' : SmallEtale B S hS (chartBaseChangeSpace B S hS f V).obj} (g : c ⟶ c') :
-    (SmallEtale.toOver B S hS X.obj).map (baseChangeSpaceChartMap B S hS f V g) =
+    (SmallEtale.toOver B S hS X.1).map (baseChangeSpaceChartMap B S hS f V g) =
       (SmallEtale.toOver B S hS (chartBaseChangeSpace B S hS f V).obj).map g :=
   rfl
 
 /-- The morphisms to `X ×_Y V` attached to two charts of `X ×_Y V` are compatible with a
 morphism of those charts. -/
 theorem comparisonFunctor_map_baseChangeSpaceChartMap_comp (f : X ⟶ Y)
-    (V : SmallEtale B S hS Y.obj)
+    (V : SmallEtale B S hS Y.1)
     {c c' : SmallEtale B S hS (chartBaseChangeSpace B S hS f V).obj} (g : c ⟶ c') :
     (comparisonFunctor B S hS X).map (baseChangeSpaceChartMap B S hS f V g) ≫
         baseChangeSpaceChartHom B S hS f V c' = baseChangeSpaceChartHom B S hS f V c := by
   refine ObjectProperty.hom_ext _ (Over.OverMorphism.ext (ObjectProperty.hom_ext _ ?_))
-  change ((SpacesEtale.toSpaces B S hS X).map
+  show ((SpacesEtale.toSpaces B S hS X).map
       ((comparisonFunctor B S hS X).map (baseChangeSpaceChartMap B S hS f V g))).hom ≫
     c'.obj.hom = c.obj.hom
   rw [toSpaces_comparisonFunctor_map_hom B S hS X (baseChangeSpaceChartMap B S hS f V g),
@@ -175,7 +175,7 @@ theorem comparisonFunctor_map_baseChangeSpaceChartMap_comp (f : X ⟶ Y)
 
 /-- The morphism of index objects attached to a morphism of étale scheme charts of
 `X ×_Y V`. -/
-noncomputable def baseChangeSpaceChartIndexMap (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
+noncomputable def baseChangeSpaceChartIndexMap (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     {c c' : SmallEtale B S hS (chartBaseChangeSpace B S hS f V).obj} (g : c ⟶ c') :
     baseChangeSpaceChartIndex B S hS f V c' ⟶ baseChangeSpaceChartIndex B S hS f V c :=
   StructuredArrow.homMk (baseChangeSpaceChartMap B S hS f V g).op
@@ -185,11 +185,11 @@ noncomputable def baseChangeSpaceChartIndexMap (f : X ⟶ Y) (V : SmallEtale B S
 /-- **The chart projections of the direct image are natural in the chart of `X`.**  This is
 `AlgebraicGeometry.Space.chartProjection_naturality` for
 `AlgebraicGeometry.Space.smallEtaleDirectImage` rather than its Kan extension form. -/
-theorem directImageChartProjection_naturality (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
+theorem directImageChartProjection_naturality (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     {j₁ j₂ : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op}
     (φ : j₁ ⟶ j₂)
     (a : (smallEtaleDirectImage B S hS f ⋙
-      Sheaf.sectionsFunctor (SmallEtale.topology B S hS Y.obj) (op V)).obj
+      Sheaf.sectionsFunctor (SmallEtale.topology B S hS Y.1) (op V)).obj
         (structureSetSheaf B S hS X)) :
     (structureSetSheaf B S hS X).obj.map φ.right
         ((directImageChartProjection B S hS f V j₁).app (structureSetSheaf B S hS X) a) =
@@ -199,7 +199,7 @@ theorem directImageChartProjection_naturality (f : X ⟶ Y) (V : SmallEtale B S 
 
 /-- **A surjective étale scheme chart of `X ×_Y V` covers it in the spaces-étale site of `X`.**
 This is the singleton-family form of Stacks 03H7 for the chart attached to an atlas. -/
-theorem singleton_baseChangeSpaceChartHom_mem_topology (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
+theorem singleton_baseChangeSpaceChartHom_mem_topology (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     (c : SmallEtale B S hS (chartBaseChangeSpace B S hS f V).obj)
     (hc : IsSurjective B S hS c.obj.hom) :
     Sieve.generate (Presieve.singleton (baseChangeSpaceChartHom B S hS f V c)) ∈
@@ -218,14 +218,14 @@ theorem singleton_baseChangeSpaceChartHom_mem_topology (f : X ⟶ Y) (V : SmallE
 /-- **A section of `f_*𝒪_X` over an étale chart of `Y` is determined by one covering chart of
 `X` above `X ×_Y V`**, for the direct image rather than its Kan extension form. -/
 theorem injective_directImageChartProjection_of_singleton_covering (f : X ⟶ Y)
-    (V : SmallEtale B S hS Y.obj)
+    (V : SmallEtale B S hS Y.1)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
     (hj : Sieve.generate (Presieve.singleton j.hom.unop) ∈
       SpacesEtale.topology B S hS X (chartBaseChange B S hS f V)) :
     Function.Injective ((directImageChartProjection B S hS f V j).app
       (structureSetSheaf B S hS X)) := by
   have hcancel : ∀ z : (smallEtaleDirectImage B S hS f ⋙
-      Sheaf.sectionsFunctor (SmallEtale.topology B S hS Y.obj) (op V)).obj
+      Sheaf.sectionsFunctor (SmallEtale.topology B S hS Y.1) (op V)).obj
         (structureSetSheaf B S hS X),
       ((smallEtaleDirectImageRanIso B S hS f).inv.app (structureSetSheaf B S hS X)).hom.app
           (op V)
@@ -245,7 +245,7 @@ regular functions on the étale scheme charts of `X` above `X ×_Y V`, and the �
 charts of the algebraic space `X ×_Y V` are among those, so a section restricts to a compatible
 family of regular functions on them, which is a global regular function on `X ×_Y V`. -/
 noncomputable def directImageSectionsToGlobalFunctions (f : X ⟶ Y)
-    (V : SmallEtale B S hS Y.obj) :
+    (V : SmallEtale B S hS Y.1) :
     (pushforwardAlgebra B S hS (Over.mk f)).right.obj.obj (op V) →+*
       globalFunctions B S hS (chartBaseChangeSpace B S hS f V).obj where
   toFun a := ⟨fun c => (directImageChartProjectionRingHom B S hS f V
@@ -260,7 +260,7 @@ noncomputable def directImageSectionsToGlobalFunctions (f : X ⟶ Y)
 /-- On an étale scheme chart of `X ×_Y V` the bridge is the chart projection of the direct
 image at the corresponding chart of `X`. -/
 @[simp]
-theorem directImageSectionsToGlobalFunctions_val (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
+theorem directImageSectionsToGlobalFunctions_val (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     (a : (pushforwardAlgebra B S hS (Over.mk f)).right.obj.obj (op V))
     (c : (SmallEtale B S hS (chartBaseChangeSpace B S hS f V).obj)ᵒᵖ) :
     (directImageSectionsToGlobalFunctions B S hS f V a).val c =
@@ -272,7 +272,7 @@ theorem directImageSectionsToGlobalFunctions_val (f : X ⟶ Y) (V : SmallEtale B
 `X ×_Y V`**: a surjective étale scheme chart of `X ×_Y V` covers it, and a section of the
 direct image is determined by its projection to a covering chart. -/
 theorem injective_directImageSectionsToGlobalFunctions (f : X ⟶ Y)
-    (V : SmallEtale B S hS Y.obj) :
+    (V : SmallEtale B S hS Y.1) :
     Function.Injective (directImageSectionsToGlobalFunctions B S hS f V) := by
   obtain ⟨T, a, hsurj, hetale⟩ := (chartBaseChangeSpace B S hS f V).property.exists_atlas
   obtain ⟨c₀, hc₀⟩ : ∃ c : SmallEtale B S hS (chartBaseChangeSpace B S hS f V).obj,
@@ -288,7 +288,7 @@ theorem injective_directImageSectionsToGlobalFunctions (f : X ⟶ Y)
 
 /-- The morphism of charts `c ⟶ V` attached to an index object coming from an étale scheme
 chart `c` of `X ×_Y V` is the one induced by the projection `X ×_Y V ⟶ V`. -/
-theorem chartBaseChangeMap_baseChangeSpaceChartIndex (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
+theorem chartBaseChangeMap_baseChangeSpaceChartIndex (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     (c : SmallEtale B S hS (chartBaseChangeSpace B S hS f V).obj) :
     chartBaseChangeMap B S hS f V (baseChangeSpaceChartIndex B S hS f V c) =
       smallEtaleChartMapToBase B S hS (chartBaseChangeProjection B S hS f V).hom c :=
@@ -297,16 +297,16 @@ theorem chartBaseChangeMap_baseChangeSpaceChartIndex (f : X ⟶ Y) (V : SmallEta
 /-- **The structure-algebra map of `f_*𝒪_X` on the chart `V`, read as a global function on
 `X ×_Y V`, is pullback of functions along the projection.** -/
 theorem directImageSectionsToGlobalFunctions_algebraMap (f : X ⟶ Y)
-    (V : SmallEtale B S hS Y.obj)
+    (V : SmallEtale B S hS Y.1)
     (c : SmallEtale B S hS (chartBaseChangeSpace B S hS f V).obj)
-    (r : (structureSheaf B S hS Y.obj Y.property).obj.obj (op V)) :
+    (r : (structureSheaf B S hS Y.1 Y.2).obj.obj (op V)) :
     (directImageSectionsToGlobalFunctions B S hS f V
         ((pushforwardAlgebra B S hS (Over.mk f)).algebraMap (op V) r)).val (op c) =
       ((BigFppfOver.toScheme B S hS).map (smallEtaleChartMapToBase B S hS
         (chartBaseChangeProjection B S hS f V).hom c)).appTop.hom r := by
   have h1 : (pushforwardAlgebra B S hS (Over.mk f)).algebraMap (op V) r =
       ((structureSharp B S hS f).hom.app (op V)).hom r :=
-    (congrArg (fun φ : (structureSheaf B S hS Y.obj Y.property).obj.obj (op V) →+*
+    (congrArg (fun φ : (structureSheaf B S hS Y.1 Y.2).obj.obj (op V) →+*
         (pushforwardAlgebra B S hS (Over.mk f)).right.obj.obj (op V) => φ r)
       (pushforwardAlgebra_algebraMap B S hS (Over.mk f) (op V))).trans
       (fSharp_app_apply B S hS f (op V) r)
@@ -322,7 +322,7 @@ theorem directImageSectionsToGlobalFunctions_algebraMap (f : X ⟶ Y)
 /-- **The projection `X ×_Y V ⟶ V` of a universally closed morphism is universally closed**:
 it is a base change of `f`, by Stacks 03G2, part (1), and universal closedness is stable under
 base change by Stacks 03IS. -/
-theorem universallyClosed_chartBaseChangeProjection (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
+theorem universallyClosed_chartBaseChangeProjection (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     (huc : UniversallyClosed B S hS f.hom) :
     UniversallyClosed B S hS (chartBaseChangeProjection B S hS f V).hom :=
   universallyClosed_of_isPullback B S hS (chartBaseChangeSpace B S hS f V).property
@@ -348,7 +348,7 @@ theorem isIntegral_pushforwardAlgebra_of_universallyClosed (f : X ⟶ Y)
   refine RingHom.IsIntegral.tower_bot _ (directImageSectionsToGlobalFunctions B S hS f V)
     (injective_directImageSectionsToGlobalFunctions B S hS f V) ?_
   refine isIntegral_globalFunctions_of_universallyClosed B S hS
-    (W := chartBaseChangeSpace B S hS f V) (V := (SmallEtale.toOver B S hS Y.obj).obj V) hV
+    (W := chartBaseChangeSpace B S hS f V) (V := (SmallEtale.toOver B S hS Y.1).obj V) hV
     (chartBaseChangeProjection B S hS f V).hom
     (universallyClosed_chartBaseChangeProjection B S hS f V huc) _ ?_
   intro c

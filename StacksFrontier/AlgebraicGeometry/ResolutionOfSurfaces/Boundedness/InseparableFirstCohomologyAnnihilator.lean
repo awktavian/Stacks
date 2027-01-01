@@ -70,7 +70,7 @@ theorem exists_theta_section (V : X.Opens) (hV : V ≤ U) (t : Γ(X, V)) :
   · have : Nonempty V := ⟨⟨_, hη⟩⟩
     obtain ⟨t', ht'⟩ := exists_germToFunctionField_eq_of_forall_mem_range X V
       (θ (X.germToFunctionField V t)) fun x => by
-        obtain ⟨b, hb⟩ := hθ x.val (hV x.property) (X.presheaf.germ V x.val x.property t)
+        obtain ⟨b, hb⟩ := hθ x.1 (hV x.2) (X.presheaf.germ V x.1 x.2 t)
         exact ⟨b, by rw [hb, X.algebraMap_germ_eq_germToFunctionField]⟩
     exact ⟨t', fun _ => ht'⟩
   · exact ⟨0, fun h => absurd h hη⟩
@@ -162,7 +162,7 @@ theorem smulEnd_comp_toRestrictExtend_eq_sum {n : ℕ} (b e : Fin n → Γ(Y, �
       dominantFunctionFieldMap π (X.presheaf.germ ⊤ (genericPoint X) trivial d) * σ =
         ∑ i, dominantFunctionFieldMap π (θ (k i)) *
           Y.presheaf.germ ⊤ (genericPoint Y) trivial (e i)) :
-    (SheafOfModules.toSheaf X.ringCatSheaf).map ((Scheme.smulEnd X d).asHom.app
+    (SheafOfModules.toSheaf X.ringCatSheaf).map ((Scheme.smulEnd X d).app
         ((Scheme.Modules.pushforward π).obj (SheafOfModules.unit Y.ringCatSheaf))) ≫
       (Opens.toRestrictExtend U AddCommGrpCat.{u}).app (pushforwardUnitAb π) =
     ∑ i, ((SheafOfModules.toSheaf X.ringCatSheaf).map (pushMulHom π (b i)) ≫
@@ -175,7 +175,7 @@ theorem smulEnd_comp_toRestrictExtend_eq_sum {n : ℕ} (b e : Fin n → Γ(Y, �
   have hVW : V ≤ W.unop := Opens.openIntersection_obj_le U W.unop
   have hVU : V ≤ U := Opens.openIntersection_obj_le_right U W.unop
   let s : Γ(Y, π ⁻¹ᵁ W.unop) := s₀
-  change Y.presheaf.map (homOfLE (preimage_openIntersection_le π U W.unop)).op
+  show Y.presheaf.map (homOfLE (preimage_openIntersection_le π U W.unop)).op
       (π.app W.unop (resTop X W.unop d) * s) =
     ∑ i, π.app V (thetaApp U θ hθ V hVU (X.presheaf.map (homOfLE hVW).op
       (frobeniusApp π p hpow W.unop (resTop Y (π ⁻¹ᵁ W.unop) (b i) * s)))) *
@@ -213,7 +213,7 @@ theorem rightDerived_map_toSheaf_smulEnd_eq_zero [IsNormal Y] {n : ℕ} (b e : F
     (hX : IsZero (((sectionsAb X).rightDerived 1).obj (unitAb X)))
     (hext : Function.Surjective (X.presheaf.map (homOfLE (le_top : U ≤ ⊤)).op)) :
     ((sectionsAb X).rightDerived 1).map ((SheafOfModules.toSheaf X.ringCatSheaf).map
-      ((Scheme.smulEnd X d).asHom.app
+      ((Scheme.smulEnd X d).app
         ((Scheme.Modules.pushforward π).obj (SheafOfModules.unit Y.ringCatSheaf)))) = 0 := by
   have : ((sectionsAb X).rightDerived 1).Additive :=
     (Stacks.DerivedIndexing.rightDerivedDeltaFunctorOfEnoughInjectives (sectionsAb X)).additive 1
@@ -250,10 +250,7 @@ theorem rightDerived_map_eq_zero_of_toSheaf {M N : SheafOfModules.{u} X.ringCatS
   apply (forget₂ (ModuleCat.{u} (Scheme.sectionsRing X)) AddCommGrpCat.{u}).map_injective
   have hn := (firstCohomologyForgetIso X).hom.naturality φ
   simp only [Functor.comp_map] at hn
-  have : Mono ((firstCohomologyForgetIso X).hom.app N) :=
-    inferInstanceAs (Mono ((firstCohomologyForgetIso X).app N).hom)
-  rw [(forget₂ (ModuleCat.{u} (Scheme.sectionsRing X)) AddCommGrpCat.{u}).map_zero,
-    ← cancel_mono ((firstCohomologyForgetIso X).hom.app N), hn, h, comp_zero,
+  rw [Functor.map_zero, ← cancel_mono ((firstCohomologyForgetIso X).hom.app N), hn, h, comp_zero,
     zero_comp]
 
 /-- `H¹(X, 𝒪_X) = 0` in the module-valued cohomology gives it in abelian sheaf cohomology. -/

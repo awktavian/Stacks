@@ -4,7 +4,6 @@ public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Spaces.SmallerBase
 public import StacksFrontier.CategoryTheory.Sites.Localization.RelocalizeRepresentable
 public import StacksFrontier.AlgebraicGeometry.Spaces.SchemeAsSpace
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Properties of morphisms viewed over a larger base

@@ -32,17 +32,6 @@ section Generic
 variable {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S}
   {B : AlgebraicSpaces C S hS} {G : GroupoidInAlgebraicSpaces C S hS B}
 
-/-- Pullbacks of presheaves on `BigFppfOver C S hS`, given directly: instance search for them
-times out under Lean v4.35.0. -/
-local instance (priority := high) hasPullbacks_presheaf_SectionContainment :
-    HasPullbacks ((BigFppfOver C S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-local instance (priority := high) hasPullback_presheaf_SectionContainment
-    {X Y Z : (BigFppfOver C S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- Transfer of lifts along a base-change square of finite open subspaces: if the open
 subspace of `q` is cartesian over the open subspace of `p` along `g`, compatibly with the
 second projections, then a section of the ambient fibre product of `q` factors through the
@@ -160,7 +149,7 @@ theorem objectsPair_isBaseChange (F : FinitePartUniversalOpen G)
             pullback.snd F.universalOpen.toBase.hom G.source.hom =
           (F.objectsPair V m).subspace.ι ≫
             pullback.snd (F.objectsPair V m).toBase.hom G.source.hom := by
-  have spec := (finiteOpenSubspaceEquiv C S hS G.source F.objects).property F.objectsInclusion V m
+  have spec := (finiteOpenSubspaceEquiv C S hS G.source F.objects).2 F.objectsInclusion V m
   rwa [F.objectsInclusion_spec] at spec
 
 /-- The base of the pair named at a section of the object space. -/
@@ -322,14 +311,8 @@ theorem exists_arrows_of_cutsOut (F : FinitePartUniversalOpen G)
     ∃ a : yoneda.obj V' ⟶ F.arrows.obj,
       a ≫ F.source.hom = μ ∧ a ≫ F.arrowMap.hom = ψ := by
   obtain ⟨n, hn⟩ := (hm V' μ ψ φ hμ hs.symm).2 hP
-  exact ⟨n, by
-      rw [← pullback.lift_fst μ ψ hs.symm, ← hn, Category.assoc]
-      first
-        | (unfold FinitePartUniversalOpen.source; rfl),
-    by
-      rw [← pullback.lift_snd μ ψ hs.symm, ← hn, Category.assoc]
-      first
-        | (unfold FinitePartUniversalOpen.arrowMap; rfl)⟩
+  exact ⟨n, by rw [← pullback.lift_fst μ ψ hs.symm, ← hn, Category.assoc]; rfl,
+    by rw [← pullback.lift_snd μ ψ hs.symm, ← hn, Category.assoc]; rfl⟩
 
 /-! ### The target of a lift -/
 
@@ -357,8 +340,8 @@ theorem targetPairAt_isBaseChange (F : FinitePartUniversalOpen G)
             pullback.snd F.targetPair.toBase.hom G.source.hom =
           (F.targetPairAt V a).subspace.ι ≫
             pullback.snd (F.targetPairAt V a).toBase.hom G.source.hom := by
-  have spec := (finiteOpenSubspaceEquiv C S hS G.source F.arrows).property F.targetClassify V a
-  rwa [show (finiteOpenSubspaceEquiv C S hS G.source F.arrows).val F.targetClassify =
+  have spec := (finiteOpenSubspaceEquiv C S hS G.source F.arrows).2 F.targetClassify V a
+  rwa [show (finiteOpenSubspaceEquiv C S hS G.source F.arrows).1 F.targetClassify =
     F.targetPair from Equiv.apply_symm_apply _ _] at spec
 
 /-- **The target of a lift to `Z_univ` is the prescribed target section.**  Let `P` be a

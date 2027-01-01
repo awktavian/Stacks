@@ -50,16 +50,6 @@ cohomology, kernels and cokernels are compared elementwise (`AnnihilatedKerCoker
 * [Stacks Project, Tag 07QB](https://stacks.math.columbia.edu/tag/07QB)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
@@ -253,10 +243,8 @@ variable {S S' : GlobalCrystallineSituation.{u}} (fS : S.S ⟶ S'.S) (fX : S.X �
   [HasDerivedCategory.{wA} (ModuleCat.{u + 1} Γ(S'.S.scheme, ⊤))]
   [HasDerivedCategory.{w} (Sheaf (smallTopology S) AddCommGrpCat.{u + 1})]
   [HasDerivedCategory.{w} (Sheaf (smallTopology S') AddCommGrpCat.{u + 1})]
-  [haveI := instHasSheafifyOpensAddCommGrpCat S;
-    HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
-  [haveI := instHasSheafifyOpensAddCommGrpCat S';
-    HasDerivedCategory.{w'} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})]
+  [HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
+  [HasDerivedCategory.{w'} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})]
   [HasDerivedCategory.{w'} AddCommGrpCat.{u + 1}]
   [HasDerivedCategory.{wS} (ModuleSheaf S)] [HasDerivedCategory.{wS} (ModuleSheaf S')]
 
@@ -277,10 +265,6 @@ private lemma map_comm_of_eq {𝒦 𝒦' : Type*} [Category* 𝒦] [Category* �
   rw [← G.map_comp, ← G.map_comp, ← Category.assoc, h, Category.assoc, Category.assoc,
     f.hom_inv_id, Category.comp_id, G.map_comp]
 
-omit [haveI := instHasSheafifyOpensAddCommGrpCat S;
-    HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
-  [haveI := instHasSheafifyOpensAddCommGrpCat S';
-    HasDerivedCategory.{w'} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})] in
 /-- **The kernel and the cokernel of the cohomology of the derived comparison along a change of
 divided power base are annihilated by `m` as soon as those of the map of [Stacks, Tag 07QA]
 are**, for a sheaf of modules `N` at which `lowerShriekCounitPullback` is invertible. -/
@@ -330,11 +314,9 @@ variable (T : Crystalline.FCrystalSituation.{u})
   [HasDerivedCategory.{w} (Sheaf (smallTopology T.global) AddCommGrpCat.{u + 1})]
   [HasDerivedCategory.{w}
     (Sheaf (smallTopology (T.global.frobeniusTwistSituation T.prime_mem)) AddCommGrpCat.{u + 1})]
-  [haveI := instHasSheafifyOpensAddCommGrpCat T.global;
-    HasDerivedCategory.{w'} (Sheaf (opensTopology T.global) AddCommGrpCat.{u + 1})]
-  [haveI := instHasSheafifyOpensAddCommGrpCat (T.global.frobeniusTwistSituation T.prime_mem);
-    HasDerivedCategory.{w'}
-      (Sheaf (opensTopology (T.global.frobeniusTwistSituation T.prime_mem)) AddCommGrpCat.{u + 1})]
+  [HasDerivedCategory.{w'} (Sheaf (opensTopology T.global) AddCommGrpCat.{u + 1})]
+  [HasDerivedCategory.{w'}
+    (Sheaf (opensTopology (T.global.frobeniusTwistSituation T.prime_mem)) AddCommGrpCat.{u + 1})]
   [HasDerivedCategory.{w'} AddCommGrpCat.{u + 1}]
 
 /-- The two constructions of `X^{(1)}/S` agree, so the derived category of abelian sheaves on its
@@ -348,10 +330,8 @@ local instance arrowTwo_hasDerivedCategory_twistSmall :
 /-- The two constructions of `X^{(1)}/S` agree, so the derived category of abelian sheaves on its
 Zariski site is the one assumed. -/
 local instance arrowTwo_hasDerivedCategory_twistOpens :
-    haveI := instHasSheafifyOpensAddCommGrpCat T.frobeniusTwistSituation
     HasDerivedCategory.{w'}
       (Sheaf (opensTopology T.frobeniusTwistSituation) AddCommGrpCat.{u + 1}) :=
-  haveI := instHasSheafifyOpensAddCommGrpCat (T.global.frobeniusTwistSituation T.prime_mem)
   inferInstanceAs (HasDerivedCategory.{w'}
     (Sheaf (opensTopology (T.global.frobeniusTwistSituation T.prime_mem)) AddCommGrpCat.{u + 1}))
 
@@ -384,11 +364,9 @@ omit [HasDerivedCategory.{wS} (ModuleSheaf T.global)]
   [HasDerivedCategory.{w} (Sheaf (smallTopology T.global) AddCommGrpCat.{u + 1})]
   [HasDerivedCategory.{w}
     (Sheaf (smallTopology (T.global.frobeniusTwistSituation T.prime_mem)) AddCommGrpCat.{u + 1})]
-  [haveI := instHasSheafifyOpensAddCommGrpCat T.global;
-    HasDerivedCategory.{w'} (Sheaf (opensTopology T.global) AddCommGrpCat.{u + 1})]
-  [haveI := instHasSheafifyOpensAddCommGrpCat (T.global.frobeniusTwistSituation T.prime_mem);
-    HasDerivedCategory.{w'}
-      (Sheaf (opensTopology (T.global.frobeniusTwistSituation T.prime_mem)) AddCommGrpCat.{u + 1})]
+  [HasDerivedCategory.{w'} (Sheaf (opensTopology T.global) AddCommGrpCat.{u + 1})]
+  [HasDerivedCategory.{w'}
+    (Sheaf (opensTopology (T.global.frobeniusTwistSituation T.prime_mem)) AddCommGrpCat.{u + 1})]
   [HasDerivedCategory.{w'} AddCommGrpCat.{u + 1}] in
 /-- The counit of `i_! ⊣ i^{-1}` pulled back along the relative Frobenius is invertible at the
 base change `E^{(1)}` of an `F`-crystal, `E^{(1)}` being quasi-coherent on the big site. -/
@@ -417,12 +395,6 @@ theorem isIso_lowerShriekCounitPullback_sigmaModulePullback (E : Crystalline.FCr
   exact @IsIso.comp_isIso _ _ _ _ _ _ _ (@IsIso.comp_isIso _ _ _ _ _ _ _ h₁ this)
     ((crisRestrictModulesIsoModuleRestrictι T.global).app _).isIso_hom
 
-omit [haveI := instHasSheafifyOpensAddCommGrpCat T.global;
-    HasDerivedCategory.{w'} (Sheaf (opensTopology T.global) AddCommGrpCat.{u + 1})]
-  [haveI := instHasSheafifyOpensAddCommGrpCat (T.global.frobeniusTwistSituation T.prime_mem);
-    HasDerivedCategory.{w'}
-      (Sheaf (opensTopology (T.global.frobeniusTwistSituation T.prime_mem))
-        AddCommGrpCat.{u + 1})] in
 /-- **Arrow 2 in a nonnegative degree `i`**: the kernel and the cokernel of the map of abelian
 groups underlying `H^i` of `...SmallSite.relativeFrobeniusArrow07N6` are annihilated by `m` as soon
 as those of the map of [Stacks, Tag 07QA] for the relative Frobenius at `E^{(1)}` are. -/
@@ -461,12 +433,6 @@ theorem annihilatedKerCoker_homology_relativeFrobeniusArrow07N6 (E : Crystalline
       ((frobeniusBigModulePullbackIso T).app _)))
       (Iso.isIso_hom (derivedRestrictModuleGlobalSectionsULiftIso T.global _)))
 
-omit [haveI := instHasSheafifyOpensAddCommGrpCat T.global;
-    HasDerivedCategory.{w'} (Sheaf (opensTopology T.global) AddCommGrpCat.{u + 1})]
-  [haveI := instHasSheafifyOpensAddCommGrpCat (T.global.frobeniusTwistSituation T.prime_mem);
-    HasDerivedCategory.{w'}
-      (Sheaf (opensTopology (T.global.frobeniusTwistSituation T.prime_mem))
-        AddCommGrpCat.{u + 1})] in
 /-- **Arrow 2 of the proof of [Stacks, Tag 07N5] inherits the bound of [Stacks, Tag 07QB].**  If
 in every degree some power of `p` annihilates the kernel and the cokernel of the map of
 [Stacks, Tag 07QA] for the relative Frobenius `F_{X/S₀} : X ⟶ X^{(1)}` at the restriction of

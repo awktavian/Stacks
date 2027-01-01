@@ -28,15 +28,30 @@ triangle the library can offer.
 *The vanishing hypothesis is the real one.* In the first form the hypothesis is
 `IsZero (CommAlgCat.fundamentalVertex₃ B C)`, and `CommAlgCat.fundamentalVertex₃` is
 `L_{C/B} = DerivedCategory.Q.obj (CommAlgCat.cotangentComplex B (CommAlgCat.of B C))`, the
-cotangent complex of `B → C` as an object of `D(C)`. It is the input to
-`CategoryTheory.Pretriangulated.Triangle.isZero₃_iff_isIso₁`, which is the source's proof ("a
-trivial consequence of the distinguished triangle").
+cotangent complex of `B → C` as an object of `D(C)`; so the hypothesis is the vanishing of that
+object in the derived category and not of some auxiliary zero object. It is load-bearing: it is
+the input to `CategoryTheory.Pretriangulated.Triangle.isZero₃_iff_isIso₁`, which is the whole of
+the source's proof ("a trivial consequence of the distinguished triangle"). The conclusion is
+stronger than an abstract isomorphism, being that *the first arrow of the given triangle* is
+invertible.
 
-*Why the triangle is an argument here.* These statements are proved before the triangle of
-Proposition 08QX is constructed (`StacksFrontier/Cotangent/Triangle/ProductDescent.lean` imports
-this
-file), so they take a distinguished triangle on the display's vertices as an argument; several
-files apply them to towers whose triangle they obtain elsewhere.
+*Why the triangle is a hypothesis in the first form.* Proposition 08QX — that the three vertices
+of the display form a distinguished triangle for arbitrary ring maps `A → B → C` — is not
+formalized in this library; see the `No @[stacks 08QX]` section of
+`StacksFrontier.Cotangent.Triangle.Distinguished` for the three steps that are missing. It is
+therefore carried as the hypothesis `hT`, in the shape Proposition 08QX gives it. This is the
+pattern `CommAlgCat.exists_tensorProduct_nine_diagram` already uses for Tag 09D9 in
+`StacksFrontier.Cotangent.TensorProduct`: the fundamental triangles of the two towers are
+hypotheses, and what is proved is the consequence drawn from them.
+
+*What the second form costs instead.* The triangle the library does prove, Tag 08SD
+(`CommAlgCat.exists_distinguished_derivedBaseChange_cotangentTriangle`), needs `f : B ⟶ C` to be
+injective and has as its third vertex the complex of the base-changed relative differentials
+rather than `L_{C/B}`; identifying the two is the "key fact" of Tag 08SD, which rests on Tag 08RX
+and is not available. So the second form assumes injectivity and reads the source's hypothesis
+`L_{C/B} = 0` as the vanishing of `(CommAlgCat.cotangentTriangle A f hf).obj₃`. Nothing is
+carried: the triangle comes from the library. The two forms are the same statement of Tag 08R3
+under the two hypothesis shapes, and neither subsumes the other.
 
 ## References
 
@@ -58,7 +73,7 @@ namespace CommAlgCat
 section Display
 
 variable (A : Type u) [CommRing A] (B : Type (max u v)) [CommRing B] [Algebra A B]
-  (C : Type (max u v)) [CommRing C] [Algebra A C] [Algebra B C]
+  (C : Type (max u v)) [CommRing C] [Algebra A C] [Algebra B C] [IsScalarTower A B C]
   [HasDerivedCategory.{wB} (ModuleCat.{max u v} B)]
   [HasDerivedCategory.{wC} (ModuleCat.{max u v} C)]
 
@@ -80,10 +95,10 @@ conclusion is that the first arrow `L_{B/A} ⊗^𝐋_B C ⟶ L_{C/A}` of the giv
 isomorphism"]
 theorem isIso_of_isZero_fundamentalVertex₃
     {α : fundamentalVertex₁.{u, v, wB, wC} A B C ⟶ fundamentalVertex₂.{u, v, wC} A C}
-    {β : fundamentalVertex₂.{u, v, wC} A C ⟶ fundamentalVertex₃.{max u v, wC} B C}
-    {γ : fundamentalVertex₃.{max u v, wC} B C ⟶ (fundamentalVertex₁.{u, v, wB, wC} A B C)⟦(1 : ℤ)⟧}
+    {β : fundamentalVertex₂.{u, v, wC} A C ⟶ fundamentalVertex₃.{u, v, wC} B C}
+    {γ : fundamentalVertex₃.{u, v, wC} B C ⟶ (fundamentalVertex₁.{u, v, wB, wC} A B C)⟦(1 : ℤ)⟧}
     (hT : Triangle.mk α β γ ∈ distTriang (DerivedCategory (ModuleCat.{max u v} C)))
-    (h : IsZero (fundamentalVertex₃.{max u v, wC} B C)) : IsIso α :=
+    (h : IsZero (fundamentalVertex₃.{u, v, wC} B C)) : IsIso α :=
   (Triangle.isZero₃_iff_isIso₁ _ hT).1 h
 
 /-- **Stacks Project, Tag 08R3**, as an isomorphism. Let `A → B → C` be ring maps with
@@ -93,10 +108,10 @@ theorem isIso_of_isZero_fundamentalVertex₃
 `CommAlgCat.isIso_of_isZero_fundamentalVertex₃`"]
 theorem nonempty_fundamentalVertex₁_iso_fundamentalVertex₂_of_isZero
     {α : fundamentalVertex₁.{u, v, wB, wC} A B C ⟶ fundamentalVertex₂.{u, v, wC} A C}
-    {β : fundamentalVertex₂.{u, v, wC} A C ⟶ fundamentalVertex₃.{max u v, wC} B C}
-    {γ : fundamentalVertex₃.{max u v, wC} B C ⟶ (fundamentalVertex₁.{u, v, wB, wC} A B C)⟦(1 : ℤ)⟧}
+    {β : fundamentalVertex₂.{u, v, wC} A C ⟶ fundamentalVertex₃.{u, v, wC} B C}
+    {γ : fundamentalVertex₃.{u, v, wC} B C ⟶ (fundamentalVertex₁.{u, v, wB, wC} A B C)⟦(1 : ℤ)⟧}
     (hT : Triangle.mk α β γ ∈ distTriang (DerivedCategory (ModuleCat.{max u v} C)))
-    (h : IsZero (fundamentalVertex₃.{max u v, wC} B C)) :
+    (h : IsZero (fundamentalVertex₃.{u, v, wC} B C)) :
     Nonempty (fundamentalVertex₁.{u, v, wB, wC} A B C ≅ fundamentalVertex₂.{u, v, wC} A C) :=
   have := isIso_of_isZero_fundamentalVertex₃.{u, v, wB, wC} A B C hT h
   ⟨asIso α⟩

@@ -65,7 +65,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {d : ℕ}
 for a point `a` of the cover attached to the `i`-th member of the generating family and a point
 `b` of the `j`-th source, to the corresponding equation of morphisms of schemes. -/
 theorem toScheme_comp_fiberCoverHom_comp {i j : ι} {Q : BigFppfOver B S hS}
-    (a : Q ⟶ (D.obj (g i) (Sieve.ofArrows_mk X g i)).val.Z) (b : Q ⟶ X j)
+    (a : Q ⟶ (D.obj (g i) (Sieve.ofArrows_mk X g i)).1.Z) (b : Q ⟶ X j)
     (hab : a ≫ fiberCoverHom (D.obj (g i) (Sieve.ofArrows_mk X g i)) ≫ g i = b ≫ g j) :
     (BigFppfOver.toScheme B S hS).map a ≫
         (BigFppfOver.toScheme B S hS).map
@@ -209,7 +209,7 @@ theorem fibreCocycle_datumSchemeGluing :
     (fun i j ↦ (datumSchemeGluing D i j).hom)
   intro i j k Z v x y hv hw hvx
   obtain ⟨P, p₁, p₂, hP⟩ : ∃ (P : BigFppfOver B S hS)
-      (p₁ : P ⟶ (D.obj (g i) (Sieve.ofArrows_mk X g i)).val.Z) (p₂ : P ⟶ X j),
+      (p₁ : P ⟶ (D.obj (g i) (Sieve.ofArrows_mk X g i)).1.Z) (p₂ : P ⟶ X j),
       IsPullback p₁ p₂ (fiberCoverHom (D.obj (g i) (Sieve.ofArrows_mk X g i)) ≫ g i) (g j) :=
     ⟨_, _, _, IsPullback.of_hasPullback _ _⟩
   obtain ⟨Q, q₁, q₂, hQ⟩ : ∃ (Q : BigFppfOver B S hS) (q₁ : Q ⟶ P) (q₂ : Q ⟶ X k),
@@ -345,7 +345,7 @@ theorem exists_descendedCover_compat
       (fun i ↦ (BigFppfOver.toScheme B S hS).map (g i)) ∈
         Scheme.fpqcPrecoverage ((BigFppfOver.toScheme B S hS).obj T)) :
     ∃ (W : BigFppfOver B S hS) (w : W ⟶ T)
-      (ν : ∀ i, (D.obj (g i) (Sieve.ofArrows_mk X g i)).val.Z ⟶ W),
+      (ν : ∀ i, (D.obj (g i) (Sieve.ofArrows_mk X g i)).1.Z ⟶ W),
       Stacks.Morphisms.IsFiniteLocallyFreeOfRank
           ((BigFppfOver.toScheme B S hS).map w) d ∧
         (∀ i, IsPullback (ν i)
@@ -359,7 +359,7 @@ theorem exists_descendedCover_compat
     (isFamilyEffective_datumSchemeDescentData D hcov)
   obtain ⟨W, w, pr, e, hw, -, hpre, hsq⟩ :=
     exists_objectOver_isPullback_of_isPullback_toScheme (d := d)
-      (X := X) (Zo := fun i ↦ (D.obj (g i) (Sieve.ofArrows_mk X g i)).val.Z) (g := g)
+      (X := X) (Zo := fun i ↦ (D.obj (g i) (Sieve.ofArrows_mk X g i)).1.Z) (g := g)
       (c := fun i ↦ fiberCoverHom (D.obj (g i) (Sieve.ofArrows_mk X g i)))
       (fun i ↦ isFiniteLocallyFreeOfRank_fiberCoverHom _) hcov C.base.hom C.proj C.isPullback
   refine ⟨W, w, pr, hw, hsq, ?_⟩
@@ -444,9 +444,9 @@ of a cover is a morphism of `ℋ_d` over the base morphism.** Its base component
 `eqToHom x.2 ≫ f`, the base object of an object of the fibre over `V` being only equal to `V`. -/
 def fiberHomOfIsPullback {V : BigFppfOver B S hS}
     (x : (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)).Fiber V)
-    (Q : FiniteCover B S hS d) (f : V ⟶ Q.U) (ν : x.val.Z ⟶ Q.Z)
-    (hsq : IsPullback ν (fiberCoverHom x) Q.q f) : x.val ⟶ Q :=
-  ⟨eqToHom x.property ≫ f, ν, by
+    (Q : FiniteCover B S hS d) (f : V ⟶ Q.U) (ν : x.1.Z ⟶ Q.Z)
+    (hsq : IsPullback ν (fiberCoverHom x) Q.q f) : x.1 ⟶ Q :=
+  ⟨eqToHom x.2 ≫ f, ν, by
     obtain ⟨Px, hPx⟩ := x
     subst hPx
     simpa using hsq⟩
@@ -455,28 +455,28 @@ def fiberHomOfIsPullback {V : BigFppfOver B S hS}
 @[simp]
 theorem fiberHomOfIsPullback_f {V : BigFppfOver B S hS}
     (x : (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)).Fiber V)
-    (Q : FiniteCover B S hS d) (f : V ⟶ Q.U) (ν : x.val.Z ⟶ Q.Z)
+    (Q : FiniteCover B S hS d) (f : V ⟶ Q.U) (ν : x.1.Z ⟶ Q.Z)
     (hsq : IsPullback ν (fiberCoverHom x) Q.q f) :
-    (fiberHomOfIsPullback x Q f ν hsq).f = eqToHom x.property ≫ f := rfl
+    (fiberHomOfIsPullback x Q f ν hsq).f = eqToHom x.2 ≫ f := rfl
 
 /-- The cover component of `fiberHomOfIsPullback x Q f ν hsq` is `ν`. -/
 @[simp]
 theorem fiberHomOfIsPullback_g {V : BigFppfOver B S hS}
     (x : (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)).Fiber V)
-    (Q : FiniteCover B S hS d) (f : V ⟶ Q.U) (ν : x.val.Z ⟶ Q.Z)
+    (Q : FiniteCover B S hS d) (f : V ⟶ Q.U) (ν : x.1.Z ⟶ Q.Z)
     (hsq : IsPullback ν (fiberCoverHom x) Q.q f) :
     (fiberHomOfIsPullback x Q f ν hsq).g = ν := rfl
 
 /-- `AlgebraicGeometry.Stack.fiberHomOfIsPullback` is cartesian over the base morphism `f`. -/
 theorem isCartesian_fiberHomOfIsPullback {V : BigFppfOver B S hS}
     (x : (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)).Fiber V)
-    (Q : FiniteCover B S hS d) (f : V ⟶ Q.U) (ν : x.val.Z ⟶ Q.Z)
+    (Q : FiniteCover B S hS d) (f : V ⟶ Q.U) (ν : x.1.Z ⟶ Q.Z)
     (hsq : IsPullback ν (fiberCoverHom x) Q.q f) :
     (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)).IsCartesian f
       (fiberHomOfIsPullback x Q f ν hsq) :=
   isCartesian_of_isHomLift f _ (CategoryTheory.IsHomLift.of_fac'
-    (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)) f _ x.property rfl (by
-      change eqToHom x.property ≫ f = eqToHom x.property ≫ f ≫ eqToHom rfl
+    (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)) f _ x.2 rfl (by
+      show eqToHom x.2 ≫ f = eqToHom x.2 ≫ f ≫ eqToHom rfl
       simp))
 
 /-- **The cover attached by the datum to an arbitrary arrow of the sieve is a base change of the
@@ -486,7 +486,7 @@ isomorphisms, the cover attached to an arrow `f` of the sieve is the base change
 by a morphism `νf` compatible with the gluing isomorphism at every factorization of a morphism
 `ε ≫ f` through a member of the family. -/
 theorem exists_descent_of_arrow {W : BigFppfOver B S hS} {w : W ⟶ T}
-    (ν : ∀ i, (D.obj (g i) (Sieve.ofArrows_mk X g i)).val.Z ⟶ W)
+    (ν : ∀ i, (D.obj (g i) (Sieve.ofArrows_mk X g i)).1.Z ⟶ W)
     (hsq : ∀ i, IsPullback (ν i)
       (fiberCoverHom (D.obj (g i) (Sieve.ofArrows_mk X g i))) w (g i))
     (hcompat : ∀ (i j : ι) ⦃Z : BigFppfOver B S hS⦄ (ε : Z ⟶ X i) (ε' : Z ⟶ X j)
@@ -495,7 +495,7 @@ theorem exists_descent_of_arrow {W : BigFppfOver B S hS} {w : W ⟶ T}
           pullback.fst (fiberCoverHom (D.obj (g j) (Sieve.ofArrows_mk X g j))) ε' ≫ ν j =
         pullback.fst (fiberCoverHom (D.obj (g i) (Sieve.ofArrows_mk X g i))) ε ≫ ν i)
     {V : BigFppfOver B S hS} (f : V ⟶ T) (hf : (Sieve.ofArrows X g).arrows f) :
-    ∃ νf : (D.obj f hf).val.Z ⟶ W,
+    ∃ νf : (D.obj f hf).1.Z ⟶ W,
       IsPullback νf (fiberCoverHom (D.obj f hf)) w f ∧
         ∀ ⦃Z : BigFppfOver B S hS⦄ (ε : Z ⟶ V) (i : ι) (η : Z ⟶ X i) (hη : ε ≫ f = η ≫ g i),
           pullback.fst (fiberCoverHom (D.obj f hf)) ε ≫ νf =
@@ -553,7 +553,7 @@ every gluing isomorphism of the datum. -/
 theorem isEffective_of_isPullback_of_compat {W : BigFppfOver B S hS} {w : W ⟶ T}
     (hw : Stacks.Morphisms.IsFiniteLocallyFreeOfRank
       ((BigFppfOver.toScheme B S hS).map w) d)
-    (ν : ∀ i, (D.obj (g i) (Sieve.ofArrows_mk X g i)).val.Z ⟶ W)
+    (ν : ∀ i, (D.obj (g i) (Sieve.ofArrows_mk X g i)).1.Z ⟶ W)
     (hsq : ∀ i, IsPullback (ν i)
       (fiberCoverHom (D.obj (g i) (Sieve.ofArrows_mk X g i))) w (g i))
     (hcompat : ∀ (i j : ι) ⦃Z : BigFppfOver B S hS⦄ (ε : Z ⟶ X i) (ε' : Z ⟶ X j)
@@ -564,7 +564,7 @@ theorem isEffective_of_isPullback_of_compat {W : BigFppfOver B S hS} {w : W ⟶ 
     D.IsEffective := by
   classical
   obtain ⟨νν, hνν₁, hνν₂⟩ : ∃ νν : ∀ {V : BigFppfOver B S hS} (f : V ⟶ T)
-        (hf : (Sieve.ofArrows X g).arrows f), (D.obj f hf).val.Z ⟶ W,
+        (hf : (Sieve.ofArrows X g).arrows f), (D.obj f hf).1.Z ⟶ W,
       (∀ {V : BigFppfOver B S hS} (f : V ⟶ T) (hf : (Sieve.ofArrows X g).arrows f),
           IsPullback (νν f hf) (fiberCoverHom (D.obj f hf)) w f) ∧
         ∀ {V : BigFppfOver B S hS} (f : V ⟶ T) (hf : (Sieve.ofArrows X g).arrows f)
@@ -605,21 +605,21 @@ theorem isEffective_of_isPullback_of_compat {W : BigFppfOver B S hS} {w : W ⟶ 
       (datumCoverIso D hf₁ hf₂ (pullback.fst f₁ f₂) (pullback.snd f₁ f₂)
         pullback.condition).hom
     have h2 : (fiberPointHom (D.obj f₂ hf₂) (Over.mk (pullback.snd f₁ f₂))).f ≫
-          (eqToHom (D.obj f₂ hf₂).property ≫ f₂) =
+          (eqToHom (D.obj f₂ hf₂).2 ≫ f₂) =
         (fiberPointHom (D.obj f₁ hf₁) (Over.mk (pullback.fst f₁ f₂))).f ≫
-          (eqToHom (D.obj f₁ hf₁).property ≫ f₁) := by
+          (eqToHom (D.obj f₁ hf₁).2 ≫ f₁) := by
       simp only [fiberPointHom_f, Over.mk_hom, Category.assoc, eqToHom_trans_assoc,
         eqToHom_refl, Category.id_comp]
       exact (pullback.condition (f := f₁) (g := f₂)).symm
-    change (Subtype.val (datumCoverIso D hf₁ hf₂ (pullback.fst f₁ f₂) (pullback.snd f₁ f₂)
+    show (Subtype.val (datumCoverIso D hf₁ hf₂ (pullback.fst f₁ f₂) (pullback.snd f₁ f₂)
             pullback.condition).hom).f ≫
           ((fiberPointHom (D.obj f₂ hf₂) (Over.mk (pullback.snd f₁ f₂))).f ≫
-            (eqToHom (D.obj f₂ hf₂).property ≫ f₂)) =
+            (eqToHom (D.obj f₂ hf₂).2 ≫ f₂)) =
         (fiberPointHom (D.obj f₁ hf₁) (Over.mk (pullback.fst f₁ f₂))).f ≫
-          (eqToHom (D.obj f₁ hf₁).property ≫ f₁)
+          (eqToHom (D.obj f₁ hf₁).2 ≫ f₁)
     rw [h1]
     exact (Category.id_comp _).trans h2
-  · change (Subtype.val (datumCoverIso D hf₁ hf₂ (pullback.fst f₁ f₂) (pullback.snd f₁ f₂)
+  · show (Subtype.val (datumCoverIso D hf₁ hf₂ (pullback.fst f₁ f₂) (pullback.snd f₁ f₂)
             pullback.condition).hom).g ≫
           ((fiberPointHom (D.obj f₂ hf₂) (Over.mk (pullback.snd f₁ f₂))).g ≫ νν f₂ hf₂) =
         (fiberPointHom (D.obj f₁ hf₁) (Over.mk (pullback.fst f₁ f₂))).g ≫ νν f₁ hf₁

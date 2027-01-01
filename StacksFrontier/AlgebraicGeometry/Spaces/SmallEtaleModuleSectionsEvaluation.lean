@@ -93,7 +93,7 @@ a chart `V` of the compatible family `AlgebraicGeometry.Space.restrictSectionsTo
 from a section over the terminal object of the spaces-étale site is the restriction of that
 section along the unique morphism of the site out of `V`. -/
 theorem restrictSectionsToCharts_val (P : (SpacesEtale B S hS X)ᵒᵖ ⥤ Type u)
-    (x : P.obj (op (SpacesEtale.idObj B S hS X))) (V : SmallEtale B S hS X.obj) :
+    (x : P.obj (op (SpacesEtale.idObj B S hS X))) (V : SmallEtale B S hS X.1) :
     (restrictSectionsToCharts B S hS P x).val (op V)
       = P.map ((SpacesEtale.isTerminal_idObj B S hS X).from
           ((comparisonFunctor B S hS X).obj V)).op x :=
@@ -110,12 +110,12 @@ restriction, to `U`, of the global section the family comes from — and that is
 member at `U`, by the defining property of the comparison bijection. -/
 theorem sectionsComparisonEquivEqualizer_apply_val (P : (SpacesEtale B S hS X)ᵒᵖ ⥤ Type u)
     (hP : Presheaf.IsSheaf (SpacesEtale.topology B S hS X) P)
-    {U R : SmallEtale B S hS X.obj} (hU : IsSurjective B S hS U.obj.hom) {t s : R ⟶ U}
+    {U R : SmallEtale B S hS X.1} (hU : IsSurjective B S hS U.1.hom) {t s : R ⟶ U}
     (hR : IsPullback ((comparisonFunctor B S hS X).map t) ((comparisonFunctor B S hS X).map s)
       ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U))
       ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U)))
     (σ : ((comparisonFunctor B S hS X).op ⋙ P).sections) :
-    (sectionsComparisonEquivEqualizer B S hS P hP hU hR σ).val = σ.val (op U) := by
+    (sectionsComparisonEquivEqualizer B S hS P hP hU hR σ).1 = σ.val (op U) := by
   conv_rhs => rw [← (equivSectionsComparison B S hS P hP hU).apply_symm_apply σ]
   rfl
 
@@ -130,20 +130,20 @@ left one applies its inverse at every chart, and the right one applies the couni
 In between is
 `AlgebraicGeometry.Space.sectionsComparisonEquivEqualizer_apply_val`. -/
 theorem smallEtaleSectionsEquivEqualizer_apply_val
-    (G : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
-    {U R : SmallEtale B S hS X.obj} (hU : IsSurjective B S hS U.obj.hom) {t s : R ⟶ U}
+    (G : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
+    {U R : SmallEtale B S hS X.1} (hU : IsSurjective B S hS U.1.hom) {t s : R ⟶ U}
     (hR : IsPullback ((comparisonFunctor B S hS X).map t) ((comparisonFunctor B S hS X).map s)
       ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U))
       ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U)))
     (σ : G.obj.sections) :
-    (smallEtaleSectionsEquivEqualizer B S hS G hU hR σ).val = σ.val (op U) := by
+    (smallEtaleSectionsEquivEqualizer B S hS G hU hR σ).1 = σ.val (op U) := by
   let P := (smallEtaleComparisonRestriction B S hS X).asEquivalence.inverse.obj G
   let e : (comparisonFunctor B S hS X).op ⋙ P.obj ≅ G.obj :=
-    (sheafToPresheaf (SmallEtale.topology B S hS X.obj) (Type u)).mapIso
+    (sheafToPresheaf (SmallEtale.topology B S hS X.1) (Type u)).mapIso
       ((smallEtaleComparisonRestriction B S hS X).asEquivalence.counitIso.app G)
-  change (e.app (op U)).toEquiv
+  show (e.app (op U)).toEquiv
       (sectionsComparisonEquivEqualizer B S hS P.obj P.property hU hR
-        ((Functor.sectionsEquivOfIso e).symm σ)).val = σ.val (op U)
+        ((Functor.sectionsEquivOfIso e).symm σ)).1 = σ.val (op U)
   rw [sectionsComparisonEquivEqualizer_apply_val,
     Functor.sectionsEquivOfIso_symm_apply_val]
   exact (e.app (op U)).toEquiv.apply_symm_apply (σ.val (op U))
@@ -155,15 +155,15 @@ bijection sends a global section of the module `M` — a compatible family of se
 
 This is `AlgebraicGeometry.Space.smallEtaleSectionsEquivEqualizer_apply_val` at the sheaf of
 sets underlying `M`; the module bijection adds no transport of its own. -/
-theorem moduleSectionsEquivEqualizer_apply_val (M : Modules.{u, u} B S hS X.obj X.property)
-    {U R : SmallEtale B S hS X.obj} (hU : IsSurjective B S hS U.obj.hom) {t s : R ⟶ U}
+theorem moduleSectionsEquivEqualizer_apply_val (M : Modules.{u, u} B S hS X.1 X.2)
+    {U R : SmallEtale B S hS X.1} (hU : IsSurjective B S hS U.1.hom) {t s : R ⟶ U}
     (hR : IsPullback ((comparisonFunctor B S hS X).map t) ((comparisonFunctor B S hS X).map s)
       ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U))
       ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U)))
     (σ : (Sheaf.moduleSheaf.{u, u, u + 1}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
         M).obj.sections) :
-    (moduleSectionsEquivEqualizer B S hS M hU hR σ).val = σ.val (op U) :=
+    (moduleSectionsEquivEqualizer B S hS M hU hR σ).1 = σ.val (op U) :=
   smallEtaleSectionsEquivEqualizer_apply_val B S hS _ hU hR σ
 
 end AlgebraicGeometry.Space

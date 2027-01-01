@@ -99,7 +99,7 @@ torsor is zero, and two torsors have the same class exactly when they are isomor
 03AJ. -/
 public lemma torsorPushoutClass_eq_zero_iff (H : Sheaf J AddCommGrpCat.{t})
     (F : AbelianTorsor H) :
-    torsorPushoutClass H F = 0 ↔ Nonempty (GlobalSections F.val.presheaf) := by
+    torsorPushoutClass H F = 0 ↔ Nonempty (GlobalSections F.1.presheaf) := by
   rw [← torsor_class_eq_trivial_iff H F]
   exact ⟨fun h => (torsorIsoClassesEquivH1 H).injective
       ((torsorIsoClassesEquivH1_trivial H).trans h.symm),
@@ -163,12 +163,12 @@ torsor is characterized among all short exact sequences by
 `Stacks.Cohomology.Torsors.torsorPushout_extClass_eq_boundary`. -/
 public lemma siteChangeH1_torsorPushoutClass_of_embedding
     (H : Sheaf J AddCommGrpCat.{t}) (F : AbelianTorsor H) (G : AbelianTorsor (Φ.obj H))
-    (i : G.val.presheaf ⟶ (Φ.obj (torsorPushoutMiddle H F)).obj ⋙ forget AddCommGrpCat.{t})
-    (hi : ∀ (U : Dᵒᵖ) (h : (Φ.obj H).obj.obj U) (s : G.val.presheaf.obj U),
-      let iU : G.val.presheaf.obj U → (Φ.obj (torsorPushoutMiddle H F)).obj.obj U := i.app U
-      iU (G.val.act U (Multiplicative.ofAdd h) s) =
+    (i : G.1.presheaf ⟶ (Φ.obj (torsorPushoutMiddle H F)).obj ⋙ forget AddCommGrpCat.{t})
+    (hi : ∀ (U : Dᵒᵖ) (h : (Φ.obj H).obj.obj U) (s : G.1.presheaf.obj U),
+      let iU : G.1.presheaf.obj U → (Φ.obj (torsorPushoutMiddle H F)).obj.obj U := i.app U
+      iU (G.1.act U (Multiplicative.ofAdd h) s) =
         (Φ.map (torsorPushoutComplex H F).f).hom.app U h + iU s)
-    (hiFiber : ∀ (U : Dᵒᵖ) (s : G.val.presheaf.obj U),
+    (hiFiber : ∀ (U : Dᵒᵖ) (s : G.1.presheaf.obj U),
       (Φ.map (torsorPushoutComplex H F).g).hom.app U (i.app U s) =
         (siteChangeUnit Φ e).app U ⟨1⟩) :
     siteChangeH1 Φ e H (torsorPushoutClass H F) = torsorPushoutClass (Φ.obj H) G := by
@@ -176,7 +176,7 @@ public lemma siteChangeH1_torsorPushoutClass_of_embedding
     ((torsorPushoutComplex_shortExact H F).map_of_exact Φ)
     ((sheafificationAdjunction K AddCommGrpCat.{t}).homEquiv _ _ e.inv) G i hi hiFiber
   rw [Equiv.symm_apply_apply] at hbdry
-  change (Abelian.Ext.mk₀ e.inv).comp
+  show (Abelian.Ext.mk₀ e.inv).comp
       ((torsorPushoutComplex_shortExact H F).extClass.mapExactFunctor Φ) (Nat.zero_add 1) =
     (torsorPushoutComplex_shortExact (Φ.obj H) G).extClass
   rw [Abelian.Ext.mapExactFunctor_extClass Φ (torsorPushoutComplex_shortExact H F), hbdry]
@@ -198,7 +198,7 @@ public lemma siteChangeH1_torsorPushoutClass
     (fiberInclusion ((torsorPushoutComplex H F).map Φ) (siteChangeUnit Φ e))
     (fiberInclusion_spec ((torsorPushoutComplex H F).map Φ)
       ((torsorPushoutComplex_shortExact H F).map_of_exact Φ) (siteChangeUnit Φ e)).1
-    (fun _ s => s.property)
+    (fun _ s => s.2)
 
 /-- **The site-change bridge through the bijection of Tag 03AJ.** The change-of-site map on first
 cohomology, read on both sides as a map of isomorphism classes of torsors, sends the class of `F`
@@ -223,7 +223,7 @@ public lemma siteChangeH1_torsorPushoutClass_eq_zero_iff
       Nonempty (GlobalSections
         (fiberTorsor ((torsorPushoutComplex H F).map Φ)
           ((torsorPushoutComplex_shortExact H F).map_of_exact Φ)
-          (siteChangeUnit Φ e)).val.presheaf) := by
+          (siteChangeUnit Φ e)).1.presheaf) := by
   rw [siteChangeH1_torsorPushoutClass, torsorPushoutClass_eq_zero_iff]
 
 end SiteChange

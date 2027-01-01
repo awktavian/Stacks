@@ -81,10 +81,6 @@ public def InjectiveBaseChangeAcyclic {X Y : Scheme.{u}} (f : X ⟶ Y) : Prop :=
         (zmodRingSheaf.{max (u + 1) v} X.smallEtaleTopology ℓ)), Injective I →
     ∀ ⦃X' Y' : Scheme.{u}⦄ (g : Y' ⟶ Y) (g' : X' ⟶ X) (f' : X' ⟶ Y'),
       IsPullback g' f' f g →
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
     ∀ q : ℤ, 0 < q →
       IsZero ((DerivedCategory.homologyFunctor
         (Sheaf Y'.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) q).obj
@@ -116,18 +112,12 @@ public theorem isZero_homology_etaleAbelianDerivedDirectImage_single_toSheaf_of_
     (f : X ⟶ Y) (ℓ : ℕ)
     (I : SheafOfModules.{max (u + 1) v} (zmodRingSheaf.{max (u + 1) v} X.smallEtaleTopology ℓ))
     [Injective I] (q : ℤ) (hq : 0 < q) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
     IsZero ((DerivedCategory.homologyFunctor
         (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) q).obj
         ((etaleAbelianDerivedDirectImage.{u, v} f).obj
           ((DerivedCategory.singleFunctor
               (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) 0).obj
-              ((SheafOfModules.toSheaf _).obj I)))) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-  haveI := Scheme.wEqualsLocallyBijective_smallEtaleTopology.{u, v} X
-  by
+              ((SheafOfModules.toSheaf _).obj I)))) := by
   have : HasExt.{max (u + 1) v} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :=
     Stacks.Cohomology.SiteModules.site_hasExt_addCommGrp.{u + 1, u, v}
   obtain ⟨p, rfl⟩ : ∃ p : ℕ, q = ((p + 1 : ℕ) : ℤ) := ⟨q.toNat - 1, by omega⟩
@@ -154,30 +144,18 @@ does `H^q(Rf'_* (g')⁻¹ G[0])`: it is `H^q(g⁻¹ Rf_* G[0]) = g⁻¹ H^q(Rf_*
 public theorem isZero_homology_etaleAbelianDerivedDirectImage_inverseImage_of_isIso
     {X X' Y Y' : Scheme.{u}} (f : X ⟶ Y) (g : Y' ⟶ Y) (g' : X' ⟶ X) (f' : X' ⟶ Y')
     (h : g' ≫ f = f' ≫ g) (G : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})
-    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y';
-      IsIso (etaleAbelianSheafDerivedBaseChange.{u, v} f g g' f' h G)] (q : ℤ)
-    (hG : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-      haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-      IsZero ((DerivedCategory.homologyFunctor
+    [IsIso (etaleAbelianSheafDerivedBaseChange.{u, v} f g g' f' h G)] (q : ℤ)
+    (hG : IsZero ((DerivedCategory.homologyFunctor
         (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) q).obj
         ((etaleAbelianDerivedDirectImage.{u, v} f).obj
           ((DerivedCategory.singleFunctor
               (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) 0).obj G)))) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
     IsZero ((DerivedCategory.homologyFunctor
         (Sheaf Y'.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) q).obj
         ((etaleAbelianDerivedDirectImage.{u, v} f').obj
           ((etaleAbelianDerivedInverseImage.{u, v} g').obj
             ((DerivedCategory.singleFunctor
-              (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) 0).obj G)))) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
-  by
+              (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) 0).obj G)))) := by
   refine IsZero.of_iso ?_ ((DerivedCategory.homologyFunctor _ q).mapIso
     (asIso (etaleAbelianSheafDerivedBaseChange.{u, v} f g g' f' h G))).symm
   exact IsZero.of_iso (Functor.map_isZero (etaleAbelianInverseImage.{u, v} g) hG)
@@ -189,10 +167,7 @@ public theorem isZero_homology_etaleAbelianDerivedDirectImage_inverseImage_of_is
 positive degrees ([Stacks, Tag 03FD]). -/
 public theorem InjectiveBaseChangeIso.injectiveBaseChangeAcyclic {X Y : Scheme.{u}}
     {f : X ⟶ Y} (hf : InjectiveBaseChangeIso.{u, v} f) :
-    InjectiveBaseChangeAcyclic.{u, v} f :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-  by
+    InjectiveBaseChangeAcyclic.{u, v} f := by
   intro ℓ hℓ I hI X' Y' g g' f' sq q hq
   have := hf ℓ hℓ I hI g g' f' sq
   exact isZero_homology_etaleAbelianDerivedDirectImage_inverseImage_of_isIso f g g' f' sq.w _ q
@@ -205,7 +180,7 @@ public theorem CohomologyCommutesWithBaseChange.injectiveBaseChangeAcyclic {X Y 
     {f : X ⟶ Y} (hf : CohomologyCommutesWithBaseChange.{u, v} f) :
     InjectiveBaseChangeAcyclic.{u, v} f :=
   InjectiveBaseChangeIso.injectiveBaseChangeAcyclic fun ℓ hℓ I _ _ _ g g' f' sq ↦
-    hf g g' f' sq _ (torsionSheafProperty_toSheaf_zmod (ℓ := ℓ) hℓ.pos I)
+    hf g g' f' sq _ (torsionSheafProperty_toSheaf_zmod hℓ.pos I)
 
 end Stacks.EtaleCohomology
 

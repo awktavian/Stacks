@@ -257,7 +257,7 @@ theorem exists_irreducible_of_chartFraction_mem (hx : ∀ i, x i ∈ maximalIdea
     obtain ⟨Q, rfl⟩ := hρ Qbar
     have hdiff : (P - Pl * Q).map (residue A) = 0 := by
       rw [Polynomial.map_sub, Polynomial.map_mul]
-      change P.map (residue A) - ρ Pl * ρ Q = 0
+      show P.map (residue A) - ρ Pl * ρ Q = 0
       rw [hPl, ← hQbar, sub_self]
     have h1 := aeval_mem_span_of_map_eq_zero S hx hdiff
     have hz' : z = (z - aeval (chartFraction S hx 1) P) +
@@ -312,7 +312,7 @@ theorem eq_zero_of_sq_dvd_taylor {k : Type*} [Field k] {H T : k[X]} {c c₀ d₀
     norm_num
   have hc₀ : c₀ = 0 := by simpa using congrArg (Polynomial.eval c) h0
   refine ⟨hc₀, ?_⟩
-  simpa [hc₀, coeff_C, mul_sub, coeff_C_mul] using congrArg (fun P : k[X] => P.coeff 1) h0
+  simpa [hc₀, coeff_C, mul_sub, coeff_C_mul] using congrArg (fun P => Polynomial.coeff P 1) h0
 
 variable {B : Type*} [CommRing B] [IsLocalRing B]
 
@@ -408,7 +408,6 @@ theorem hasDoubleLineRelation_of_taylor {A : Type*} [CommRing A] [IsLocalRing A]
     rwa [sub_add_cancel] at this
   · simpa using hFrest
 
-omit [IsLocalRing B] in
 /-- A polynomial whose coefficients lie in `𝔪_A`, evaluated along `g`, lies in `(W)` when
 `g(𝔪_A) ⊆ (W)`. -/
 theorem eval₂_mem_span_of_map_eq_zero {A : Type*} [CommRing A] [IsLocalRing A] (g : A →+* B)
@@ -766,7 +765,7 @@ theorem taylor_two_eq_C_of_quadratic {R : Type*} [CommRing R] [Nontrivial R]
     omega
   rw [eq_C_of_natDegree_eq_zero hT0] at h ⊢
   congr 1
-  have := congrArg (fun P : R[X] => P.coeff 2) h
+  have := congrArg (fun P => Polynomial.coeff P 2) h
   simp only [coeff_add, coeff_C_mul, coeff_X_pow, coeff_C, coeff_X] at this
   have hsq : ((Polynomial.X - Polynomial.C c) ^ 2 * Polynomial.C (T.coeff 0) : R[X]) =
       Polynomial.C (T.coeff 0) * Polynomial.X ^ 2 - Polynomial.C (2 * c * T.coeff 0) *
@@ -794,7 +793,7 @@ theorem false_of_mul_self_mem_pow_three {b : A} (hb : b ∈ maximalIdeal A)
   have hreg := (Stacks.Blowup.isRegular_algebraMap_affineBlowupAlgebra (maximalIdeal A) b T).left
   have h1 : algebraMap A (affineBlowupAlgebra (maximalIdeal A) b T) b * t = 1 := by
     refine hreg (hreg ?_)
-    change _ * (_ * (_ * t)) = _ * (_ * 1)
+    show _ * (_ * (_ * t)) = _ * (_ * 1)
     rw [mul_one, ← map_mul, ← ht]
     ring
   refine hM.ne_top ((Ideal.eq_top_iff_one M).mpr ?_)

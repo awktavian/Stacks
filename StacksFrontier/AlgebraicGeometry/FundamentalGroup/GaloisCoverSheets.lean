@@ -88,7 +88,7 @@ theorem Scheme.Hom.agreeLocus_ι_comp :
     (Scheme.Hom.agreeLocus f a b h).ι ≫ a = (Scheme.Hom.agreeLocus f a b h).ι ≫ b := by
   have hsub : Set.range ((Scheme.Hom.agreeLocus f a b h).ι ≫ pullback.lift a b h).base ⊆
       Set.range (pullback.diagonal f).base :=
-    Set.range_subset_iff.mpr fun w => w.property
+    Set.range_subset_iff.mpr fun w => w.2
   have hl := IsOpenImmersion.lift_fac (pullback.diagonal f) _ hsub
   have h1 := congrArg (· ≫ pullback.fst f f) hl
   have h2 := congrArg (· ≫ pullback.snd f f) hl
@@ -101,7 +101,7 @@ equalizes the two morphisms.** -/
 theorem Scheme.Hom.mem_agreeLocus_of_comp_eq {T : Scheme.{u}} (g : T ⟶ W) (hg : g ≫ a = g ≫ b)
     (t : T) : g.base t ∈ Scheme.Hom.agreeLocus f a b h := by
   have hfac : g ≫ pullback.lift a b h = (g ≫ a) ≫ pullback.diagonal f :=
-    pullback.hom_ext (by simp) (by simp [hg])
+    pullback.hom_ext (by simp [pullback.lift_fst]) (by simp [pullback.lift_snd, hg])
   refine ⟨(g ≫ a).base t, ?_⟩
   simpa using (congrArg (fun k => k.base t) hfac).symm
 
@@ -150,7 +150,7 @@ composition. -/
 theorem finiteEtaleFiberFintypeFunctor_map_fiberPointOfComp {W : Scheme.{u}} (w : W)
     {A : FiniteEtaleOver X} (c : W ⟶ A.left) (τ : A ⟶ A) :
     ((finiteEtaleFiberFintypeFunctor X ((W.algClosedPoint w).map (c ≫ A.hom))).map τ
-        (fiberPointOfComp w c)).val = (W.algClosedPoint w).hom ≫ c ≫ τ.left :=
+        (fiberPointOfComp w c)).1 = (W.algClosedPoint w).hom ≫ c ≫ τ.left :=
   Category.assoc _ _ _
 
 /-- **An automorphism of a connected finite étale cover is determined by one composite.** If `A`
@@ -159,15 +159,14 @@ automorphisms of `A` over `X`, then `τ = τ'`: the element of the geometric fib
 a geometric point of `V` is fixed by `τ⁻¹ τ'`, and `Aut A` acts freely on the fibres of a
 connected object. -/
 theorem aut_eq_of_comp_eq {A : FiniteEtaleOver X} [IsConnected A] {V : Scheme.{u}} [Nonempty V]
-    (c : V ⟶ A.left) {τ τ' : Aut A} (h : c ≫ τ.asIso.hom.left = c ≫ τ'.asIso.hom.left) :
-    τ = τ' := by
+    (c : V ⟶ A.left) {τ τ' : Aut A} (h : c ≫ τ.hom.left = c ≫ τ'.hom.left) : τ = τ' := by
   let v : V := Classical.arbitrary V
   let x' := (V.algClosedPoint v).map (c ≫ A.hom)
   refine evaluation_aut_injective_of_isConnected (finiteEtaleFiberFintypeFunctor X x') A
     (fiberPointOfComp v c) ?_
   apply Subtype.ext
-  change ((finiteEtaleFiberFintypeFunctor X x').map τ.asIso.hom (fiberPointOfComp v c)).val =
-    ((finiteEtaleFiberFintypeFunctor X x').map τ'.asIso.hom (fiberPointOfComp v c)).val
+  change ((finiteEtaleFiberFintypeFunctor X x').map τ.hom (fiberPointOfComp v c)).1 =
+    ((finiteEtaleFiberFintypeFunctor X x').map τ'.hom (fiberPointOfComp v c)).1
   rw [finiteEtaleFiberFintypeFunctor_map_fiberPointOfComp,
     finiteEtaleFiberFintypeFunctor_map_fiberPointOfComp, h]
 
@@ -178,8 +177,8 @@ at the geometric point of `W` at `w`, the composites with `a` and `b` are two el
 geometric fibre of `A`, on which `Aut A` acts transitively. -/
 theorem exists_aut_mem_agreeLocus {A : FiniteEtaleOver X} [IsGalois A] {W : Scheme.{u}}
     (a b : W ⟶ A.left) (hab : a ≫ A.hom = b ≫ A.hom) (w : W) :
-    ∃ (τ : Aut A) (h : (a ≫ τ.asIso.hom.left) ≫ A.hom = b ≫ A.hom),
-      w ∈ Scheme.Hom.agreeLocus A.hom (a ≫ τ.asIso.hom.left) b h := by
+    ∃ (τ : Aut A) (h : (a ≫ τ.hom.left) ≫ A.hom = b ≫ A.hom),
+      w ∈ Scheme.Hom.agreeLocus A.hom (a ≫ τ.hom.left) b h := by
   let x' := (W.algClosedPoint w).map (a ≫ A.hom)
   let F := finiteEtaleFiberFintypeFunctor X x'
   let ea : F.obj A := fiberPointOfComp w a
@@ -187,10 +186,10 @@ theorem exists_aut_mem_agreeLocus {A : FiniteEtaleOver X} [IsGalois A] {W : Sche
       rw [Category.assoc, ← hab]
       rfl⟩ : finiteEtaleFiber x' A)
   obtain ⟨τ, hτ⟩ := MulAction.exists_smul_eq (Aut A) ea eb
-  have hτ' : (W.algClosedPoint w).hom ≫ a ≫ τ.asIso.hom.left = (W.algClosedPoint w).hom ≫ b := by
+  have hτ' : (W.algClosedPoint w).hom ≫ a ≫ τ.hom.left = (W.algClosedPoint w).hom ≫ b := by
     rw [← finiteEtaleFiberFintypeFunctor_map_fiberPointOfComp]
     exact congrArg Subtype.val hτ
-  have hw : (a ≫ τ.asIso.hom.left) ≫ A.hom = b ≫ A.hom := by
+  have hw : (a ≫ τ.hom.left) ≫ A.hom = b ≫ A.hom := by
     rw [Category.assoc, MorphismProperty.Over.w, hab]
   refine ⟨τ, hw, ?_⟩
   rw [← Scheme.algClosedPointHom_apply W w default]

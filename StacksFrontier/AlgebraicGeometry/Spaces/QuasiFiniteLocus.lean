@@ -159,17 +159,6 @@ attribute [local instance] pointTopology
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
-times out under Lean v4.35.0. -/
-local instance (priority := high) hasPullbacks_presheaf_QuasiFiniteLocus :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-local instance (priority := high) hasPullback_presheaf_QuasiFiniteLocus
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  (hasPullbacks_presheaf_QuasiFiniteLocus B S hS).has_limit _
-
 /-- The set of points at which a morphism of algebraic spaces over `S` is quasi-finite is the
 union of the point sets of those open subspaces of the source which are locally quasi-finite
 over the target. -/
@@ -177,14 +166,14 @@ theorem setOf_isQuasiFiniteAt_eq_iUnion (f : X ⟶ Y) :
     {x | IsQuasiFiniteAt B S hS f x} =
       ⋃ U : {U : Subfunctor X // IsOpenSubspace B S hS U ∧
           IsLocallyQuasiFinite B S hS (U.ι ≫ f)},
-        Set.range (pointsMap B S hS U.val.toFunctor U.val.ι) := by
+        Set.range (pointsMap B S hS U.1.toFunctor U.1.ι) := by
   ext x
   constructor
   · rintro ⟨U, hU, x', hx', hqf⟩
     exact Set.mem_iUnion.2 ⟨⟨U, hU, hqf⟩, x', hx'⟩
   · intro hx
     obtain ⟨U, x', hx'⟩ := Set.mem_iUnion.1 hx
-    exact ⟨U.val, U.property.1, x', hx', U.property.2⟩
+    exact ⟨U.1, U.2.1, x', hx', U.2.2⟩
 
 /-- **Stacks 0ABM, part (1).** The set of points at which a morphism of algebraic spaces over
 `S` is quasi-finite is open in the point space of Tag 03BU. Applied to a base change `f'` of
@@ -196,7 +185,7 @@ theorem isOpen_setOf_isQuasiFiniteAt (f : X ⟶ Y) :
     IsOpen {x | IsQuasiFiniteAt B S hS f x} := by
   rw [setOf_isQuasiFiniteAt_eq_iUnion]
   exact isOpen_iUnion fun U ↦
-    isOpen_range_pointsMap_of_isOpenImmersion B S hS U.val.ι U.property.1.2
+    isOpen_range_pointsMap_of_isOpenImmersion B S hS U.1.ι U.2.1.2
 
 /-! ### The locus commutes with base change -/
 
@@ -240,7 +229,7 @@ theorem setOf_isQuasiFiniteAt_eq_preimage_of_isPullback
     {g : Y₁ ⟶ Y₀} (sq : IsPullback g' f' f g)
     (hf : IsLocallyOfFiniteType B S hS f.hom) :
     {x' | IsQuasiFiniteAt B S hS f'.hom x'} =
-      pointsMap B S hS X₁.obj g'.hom ⁻¹' {x | IsQuasiFiniteAt B S hS f.hom x} := by
+      pointsMap B S hS X₁.1 g'.hom ⁻¹' {x | IsQuasiFiniteAt B S hS f.hom x} := by
   let T := BigFppfOver.toScheme B S hS
   have _ : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u}) T).IsStableUnderComposition :=
@@ -257,7 +246,7 @@ theorem setOf_isQuasiFiniteAt_eq_preimage_of_isPullback
   -- the comparison of the given cartesian square with the chosen fibre product
   let eAs : X₁ ≅ AlgebraicSpaces.fiberProduct B S hS f g :=
     sq.isoIsPullback _ _ (AlgebraicSpaces.isPullback_fiberProduct B S hS f g)
-  let e : X₁.obj ≅ pullback f.hom g.hom :=
+  let e : X₁.1 ≅ pullback f.hom g.hom :=
     { hom := eAs.hom.hom
       inv := eAs.inv.hom
       hom_inv_id := congrArg (fun k => k.hom) eAs.hom_inv_id
@@ -304,12 +293,12 @@ theorem setOf_isQuasiFiniteAt_eq_preimage_of_isPullback
     isAlgebraicSpace_pullback B S hS f.hom g.hom X₀.property Y₁.property Y₀.property
   obtain ⟨z, hz⟩ :=
     (surjective_iff_surjective_pointsMap B S hS (pullback f.hom g.hom) hPull U' c).mp hcSurj
-      (pointsMap B S hS X₁.obj e.hom x')
+      (pointsMap B S hS X₁.1 e.hom x')
   obtain ⟨r, rfl⟩ := Quot.exists_rep z
   have hz' : pointsMap B S hS (yoneda.obj U') c (r.class B S hS (yoneda.obj U')) =
-      pointsMap B S hS X₁.obj e.hom x' := hz
+      pointsMap B S hS X₁.1 e.hom x' := hz
   -- the two pointed charts
-  let chartF : EtaleChartAtPoint B S hS f.hom (pointsMap B S hS X₁.obj g'.hom x') :=
+  let chartF : EtaleChartAtPoint B S hS f.hom (pointsMap B S hS X₁.1 g'.hom x') :=
     { U := U
       V := V
       a := a ≫ pullback.snd v f.hom
@@ -331,9 +320,9 @@ theorem setOf_isQuasiFiniteAt_eq_preimage_of_isPullback
             pointsMap B S hS (pullback f.hom g.hom) (pullback.fst f.hom g.hom)
               (pointsMap B S hS (yoneda.obj U') c (r.class B S hS (yoneda.obj U'))) := rfl
         have h₃ : pointsMap B S hS (pullback f.hom g.hom) (pullback.fst f.hom g.hom)
-            (pointsMap B S hS X₁.obj e.hom x') =
-            pointsMap B S hS X₁.obj (e.hom ≫ pullback.fst f.hom g.hom) x' :=
-          (congrFun (pointsMap_comp B S hS X₁.obj e.hom (pullback.fst f.hom g.hom)) x').symm
+            (pointsMap B S hS X₁.1 e.hom x') =
+            pointsMap B S hS X₁.1 (e.hom ≫ pullback.fst f.hom g.hom) x' :=
+          (congrFun (pointsMap_comp B S hS X₁.1 e.hom (pullback.fst f.hom g.hom)) x').symm
         rw [h₁, ← hcX, h₂, hz', h₃, heFst] }
   let chartF' : EtaleChartAtPoint B S hS f'.hom x' :=
     { U := U'
@@ -352,12 +341,12 @@ theorem setOf_isQuasiFiniteAt_eq_preimage_of_isPullback
             pointsMap B S hS (pullback f.hom g.hom) e.inv
               (pointsMap B S hS (yoneda.obj U') c (r.class B S hS (yoneda.obj U'))) := rfl
         have h₂ : pointsMap B S hS (pullback f.hom g.hom) e.inv
-            (pointsMap B S hS X₁.obj e.hom x') =
-            pointsMap B S hS X₁.obj (e.hom ≫ e.inv) x' :=
-          (congrFun (pointsMap_comp B S hS X₁.obj e.hom e.inv) x').symm
+            (pointsMap B S hS X₁.1 e.hom x') =
+            pointsMap B S hS X₁.1 (e.hom ≫ e.inv) x' :=
+          (congrFun (pointsMap_comp B S hS X₁.1 e.hom e.inv) x').symm
         rw [h₁, hz', h₂, e.hom_inv_id, pointsMap_id, id_eq] }
   have hsource : chartF.sourcePoint B S hS = T.map pU (chartF'.sourcePoint B S hS) := by
-    change (T.map (r.value ≫ pU)) (IsLocalRing.closedPoint r.carrier) =
+    show (T.map (r.value ≫ pU)) (IsLocalRing.closedPoint r.carrier) =
       T.map pU ((T.map r.value) (IsLocalRing.closedPoint r.carrier))
     rw [Functor.map_comp]
     exact Scheme.Hom.comp_apply _ _ _
@@ -372,8 +361,8 @@ theorem setOf_isQuasiFiniteAt_eq_preimage_of_isPullback
 quasi-finiteness as soon as its image in the source of the morphism is. -/
 private theorem isQuasiFiniteAt_of_isPullback {X₁ X₀ Y₁ Y₀ : AlgebraicSpaces B S hS}
     {g' : X₁ ⟶ X₀} {f' : X₁ ⟶ Y₁} {f : X₀ ⟶ Y₀} {g : Y₁ ⟶ Y₀} (sq : IsPullback g' f' f g)
-    (hf : IsLocallyOfFiniteType B S hS f.hom) (v : points B S hS X₁.obj)
-    (hv : IsQuasiFiniteAt B S hS f.hom (pointsMap B S hS X₁.obj g'.hom v)) :
+    (hf : IsLocallyOfFiniteType B S hS f.hom) (v : points B S hS X₁.1)
+    (hv : IsQuasiFiniteAt B S hS f.hom (pointsMap B S hS X₁.1 g'.hom v)) :
     IsQuasiFiniteAt B S hS f'.hom v := by
   exact (Set.ext_iff.1 (setOf_isQuasiFiniteAt_eq_preimage_of_isPullback B S hS sq hf) v).2 hv
 
@@ -436,13 +425,13 @@ theorem finite_setOf_mapsTo_and_isQuasiFiniteAt
       (P := fun ⦃A C : AlgebraicSpaces B S hS⦄ (k : A ⟶ C) => IsFiniteType B S hS k.hom)
       hsqF hf
   -- the second base change, along the identity, which has quasi-compact source
-  let idAK : AK ⟶ AK := ObjectProperty.homMk (𝟙 AK.obj)
+  let idAK : AK ⟶ AK := ObjectProperty.homMk (𝟙 AK.1)
   let P : AlgebraicSpaces B S hS := AlgebraicSpaces.fiberProduct B S hS idAK qF
   let pP : P ⟶ AK := ObjectProperty.homMk (pullback.fst idAK.hom qF.hom)
   let qP : P ⟶ F := ObjectProperty.homMk (pullback.snd idAK.hom qF.hom)
   have hsqP : IsPullback pP qP idAK qF := AlgebraicSpaces.isPullback_fiberProduct B S hS idAK qF
-  have hPqc : IsQuasiCompactSpace B S hS P.obj := by
-    have h := hqFft.2 AK.obj AK.property (isQuasiCompactSpace_yoneda_obj B S hS hKcpt) (𝟙 AK.obj)
+  have hPqc : IsQuasiCompactSpace B S hS P.1 := by
+    have h := hqFft.2 AK.1 AK.property (isQuasiCompactSpace_yoneda_obj B S hS hKcpt) (𝟙 AK.1)
     simpa [P, idAK, AlgebraicSpaces.fiberProduct] using h
   have hqPft : IsFiniteType B S hS pP.hom :=
     MorphismProperty.IsStableUnderBaseChange.of_isPullback
@@ -450,9 +439,9 @@ theorem finite_setOf_mapsTo_and_isQuasiFiniteAt
       hsqP.flip hqFft
   -- an affine surjective étale chart of the fibre
   obtain ⟨U, a, hUaff, hAsurj, hAetale⟩ :=
-    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS P.obj P.property).mp hPqc
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS P.1 P.property).mp hPqc
   have hAsurjPts : Function.Surjective (pointsMap B S hS (yoneda.obj U) a) :=
-    (surjective_iff_surjective_pointsMap B S hS P.obj P.property U a).mp hAsurj
+    (surjective_iff_surjective_pointsMap B S hS P.1 P.property U a).mp hAsurj
   have haEtale := (isEtale_iff_presheaf_of_yoneda B S hS a).1 hAetale
   have hidK : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
@@ -481,8 +470,8 @@ theorem finite_setOf_mapsTo_and_isQuasiFiniteAt
     ((pointsEquivScheme B S hS U).symm w)).subset ?_
   rintro x ⟨hxy, hxf⟩
   -- lift `x` through the two cartesian squares
-  have hcomm : pointsMap B S hS AX.obj fsp.hom x = pointsMap B S hS AK.obj gsp.hom z := by
-    change pointsMap B S hS X f x = pointsMap B S hS (yoneda.obj K) α z
+  have hcomm : pointsMap B S hS AX.1 fsp.hom x = pointsMap B S hS AK.1 gsp.hom z := by
+    show pointsMap B S hS X f x = pointsMap B S hS (yoneda.obj K) α z
     rw [hzy]; exact hxy
   obtain ⟨v, hvX, hvK⟩ := exists_point_of_isPullback B S hS hsqF x z hcomm
   have hqFqf : IsQuasiFiniteAt B S hS qF.hom v :=
@@ -513,11 +502,11 @@ theorem finite_setOf_mapsTo_and_isQuasiFiniteAt
       ru.class B S hS (yoneda.obj U) :=
     (pointsEquivScheme B S hS U).injective (by rw [Equiv.apply_symm_apply]; rfl)
   have hsplit : pointsMap B S hS (yoneda.obj U) (a ≫ qP.hom ≫ pF.hom) wU =
-      pointsMap B S hS F.obj pF.hom
-        (pointsMap B S hS P.obj qP.hom (pointsMap B S hS (yoneda.obj U) a wU)) :=
+      pointsMap B S hS F.1 pF.hom
+        (pointsMap B S hS P.1 qP.hom (pointsMap B S hS (yoneda.obj U) a wU)) :=
     (congrFun (pointsMap_comp B S hS (yoneda.obj U) a (qP.hom ≫ pF.hom)) wU).trans
-      (congrFun (pointsMap_comp B S hS P.obj qP.hom pF.hom) _)
-  change pointsMap B S hS (yoneda.obj U) (a ≫ qP.hom ≫ pF.hom)
+      (congrFun (pointsMap_comp B S hS P.1 qP.hom pF.hom) _)
+  show pointsMap B S hS (yoneda.obj U) (a ≫ qP.hom ≫ pF.hom)
     ((pointsEquivScheme B S hS U).symm (schemePoint B S hS U ru)) = x
   rw [hclass, hru', hsplit, hwU, hwF, hvX]
 

@@ -40,12 +40,6 @@ pullback, which carries `K_n̲` on `𝒞` to `K_n̲` on `𝒟`
 * [Stacks Project, Tag 099N](https://stacks.math.columbia.edu/tag/099N)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance] MorphismOfTopoi.additive_constantRingedToposHom_pullbackModules
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
@@ -80,10 +74,9 @@ namespace AlgebraicGeometry.RingedToposHom
 open Stacks.Cohomology.DerivedPullbackOfToposHom
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance]
-  Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
+attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy
 
-variable {X Y : RingedSite.{u, u, u}}
+variable {X Y : RingedTopos.{u, u, u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -133,43 +126,36 @@ variable {C : Type u} [Category.{u} C] {J : GrothendieckTopology C}
 
 /-- `Lf^*` exists along `MorphismOfTopoi.constantRingedToposHom`, as it does along every morphism
 of ringed topoi. -/
-theorem hasLeftDerivedFunctor_pullbackOnHomotopy_constantRingedToposHom :
+instance hasLeftDerivedFunctor_pullbackOnHomotopy_constantRingedToposHom :
     (pullbackOnHomotopy (constantRingedToposHom Λ f)).HasLeftDerivedFunctor
-      (quasiIsoTarget (Y := RingedSite.constant J Λ)) :=
+      (quasiIsoTarget (Y := RingedTopos.constant J Λ)) :=
   hasLeftDerivedFunctor_pullbackOnHomotopy (constantRingedToposHom Λ f)
-
-attribute [local instance]
-  MorphismOfTopoi.hasLeftDerivedFunctor_pullbackOnHomotopy_constantRingedToposHom
 
 /-- **The derived pullback `Lf^* : D(𝒞, Λ) ⥤ D(𝒟, Λ)`** along
 `MorphismOfTopoi.constantRingedToposHom`. -/
 abbrev constantDerivedPullback :
     DerivedCategory (SheafOfModules.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (RingedSite.constant J Λ).O)) ⥤
+      (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.constant J Λ).O)) ⥤
     DerivedCategory (SheafOfModules.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (RingedSite.constant K Λ).O)) :=
-  derivedPullback (X := RingedSite.constant K Λ) (Y := RingedSite.constant J Λ)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.constant K Λ).O)) :=
+  derivedPullback (X := RingedTopos.constant K Λ) (Y := RingedTopos.constant J Λ)
     (constantRingedToposHom Λ f)
 
 /-- `Lf^*` commutes with the shift. -/
-@[instance_reducible]
-noncomputable def commShift_constantDerivedPullback :
+noncomputable instance commShift_constantDerivedPullback :
     (constantDerivedPullback Λ f).CommShift ℤ :=
   derivedPullback_commShift (constantRingedToposHom Λ f)
-
-attribute [local instance] MorphismOfTopoi.commShift_constantDerivedPullback
 
 /-- The dual Koszul complexes on the constant site are K-flat with flat terms. -/
 theorem isKFlat_koszulPowerDualComplex {r : ℕ} (x : Fin r → Λ) (n : ℕ) :
     Stacks.Cohomology.DerivedPullbackPushforwardAdjunction.IsKFlat
-      (Y := RingedSite.constant J Λ)
+      (Y := RingedTopos.constant J Λ)
       ((HomotopyCategory.quotient _ _).obj (RingedSite.koszulPowerDualComplex
         (RingedSite.constant J Λ) (fun i => RingedSite.constantGlobalSection J Λ (x i)) n)) :=
   ⟨RingedSite.kFlat_of_isStrictlyPerfect (RingedSite.constant J Λ) _
       (RingedSite.isStrictlyPerfect_koszulPowerDualComplex (RingedSite.constant J Λ) _ n),
     fun i => Stacks.SheafOfModules.isFlat_X_of_isStrictlyPerfect
-      (Y := RingedSite.constant J Λ) (RingedSite.isStrictlyPerfect_koszulPowerDualComplex
-        (RingedSite.constant J Λ) (fun i => RingedSite.constantGlobalSection J Λ (x i)) n) i⟩
+      (Y := RingedSite.constant J Λ) (RingedSite.isStrictlyPerfect_koszulPowerDualComplex _ _ n) i⟩
 
 /-- `Lf^*` on the tower of dual Koszul complexes on `(𝒞, Λ̲)` is the degreewise pullback. -/
 def koszulPowerDualComplexSystemDerivedPullbackIso {r : ℕ} (x : Fin r → Λ) :
@@ -236,27 +222,27 @@ theorem nonempty_proIso_constantAdicTower_derivedPullback [IsNoetherianRing Λ] 
 `MorphismOfTopoi.constantRingedToposHom`. -/
 abbrev constantDerivedPushforward :
     DerivedCategory (SheafOfModules.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (RingedSite.constant K Λ).O)) ⥤
+      (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.constant K Λ).O)) ⥤
     DerivedCategory (SheafOfModules.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (RingedSite.constant J Λ).O)) :=
-  Stacks.Cohomology.DerivedPushforward.derivedPushforward (X := RingedSite.constant K Λ)
-    (Y := RingedSite.constant J Λ) (constantRingedToposHom Λ f)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.constant J Λ).O)) :=
+  Stacks.Cohomology.DerivedPushforward.derivedPushforward (X := RingedTopos.constant K Λ)
+    (Y := RingedTopos.constant J Λ) (constantRingedToposHom Λ f)
 
 /-- **The projection formula along the tower of dual Koszul complexes**:
 `Rf_*E ⊗^𝐋 K_n^∨ ≅ Rf_*(E ⊗^𝐋 Lf^*K_n^∨)`, naturally in `n`, by [Stacks, Tag 0944] at the strictly
 perfect complexes representing `K_n^∨`. -/
 def koszulPowerDualSystemProjectionFormulaIso {r : ℕ} (x : Fin r → Λ)
     (E : DerivedCategory (SheafOfModules.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (RingedSite.constant K Λ).O))) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.constant K Λ).O))) :
     RingedSite.koszulPowerDualSystem (RingedSite.constant J Λ)
         (fun i => RingedSite.constantGlobalSection J Λ (x i)) ⋙
       (Stacks.DerivedTensor.RingedSite.derivedTensorProductFunctor
-        (RingedSite.constant J Λ).O).obj ((constantDerivedPushforward Λ f).obj E) ≅
+        (RingedTopos.constant J Λ).O).obj ((constantDerivedPushforward Λ f).obj E) ≅
     RingedSite.koszulPowerDualSystem (RingedSite.constant J Λ)
         (fun i => RingedSite.constantGlobalSection J Λ (x i)) ⋙
       (constantDerivedPullback Λ f ⋙
         (Stacks.DerivedTensor.RingedSite.derivedTensorProductFunctor
-          (RingedSite.constant K Λ).O).obj E ⋙ constantDerivedPushforward Λ f) :=
+          (RingedTopos.constant K Λ).O).obj E ⋙ constantDerivedPushforward Λ f) :=
   haveI : ∀ n, IsIso ((Functor.whiskerLeft (RingedSite.koszulPowerDualSystem
       (RingedSite.constant J Λ) (fun i => RingedSite.constantGlobalSection J Λ (x i)))
       (Stacks.Cohomology.ProjectionFormulaOfToposHom.projectionFormulaNatTrans
@@ -279,7 +265,7 @@ def koszulPowerDualSystemProjectionFormulaIso {r : ℕ} (x : Fin r → Λ)
 `n ↦ Rf_*(E ⊗^𝐋_Λ (Λ/Iⁿ)̲)`**, in `D(𝒞, Λ)`, for every `E` in `D(𝒟, Λ)`. -/
 theorem nonempty_proIso_constantAdicTower_derivedPushforward [IsNoetherianRing Λ]
     (I : Ideal Λ) (E : DerivedCategory (SheafOfModules.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (RingedSite.constant K Λ).O))) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.constant K Λ).O))) :
     Nonempty (InverseSequence.ProIso
       (RingedSite.constantAdicTower J Λ I ((constantDerivedPushforward Λ f).obj E))
       (RingedSite.constantAdicTower K Λ I E ⋙ constantDerivedPushforward Λ f)) := by
@@ -296,10 +282,10 @@ theorem nonempty_proIso_constantAdicTower_derivedPushforward [IsNoetherianRing �
   let SC := (Stacks.SheafOfModules.derivedTensorProductFunctor (RingedSite.constant J Λ)).obj
     ((constantDerivedPushforward Λ f).obj E)
   let OC := (Stacks.DerivedTensor.RingedSite.derivedTensorProductFunctor
-    (RingedSite.constant J Λ).O).obj ((constantDerivedPushforward Λ f).obj E)
+    (RingedTopos.constant J Λ).O).obj ((constantDerivedPushforward Λ f).obj E)
   let SD := (Stacks.SheafOfModules.derivedTensorProductFunctor (RingedSite.constant K Λ)).obj E
   let OD := (Stacks.DerivedTensor.RingedSite.derivedTensorProductFunctor
-    (RingedSite.constant K Λ).O).obj E
+    (RingedTopos.constant K Λ).O).obj E
   let R := constantDerivedPushforward Λ f
   let p₁ : InverseSequence.ProIso (AC ⋙ SC) (KC ⋙ SC) :=
     (RingedSite.koszulPowerDualSystemProIso J Λ x I hx).symm.whiskerRight SC

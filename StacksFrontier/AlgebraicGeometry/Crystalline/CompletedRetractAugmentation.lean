@@ -105,7 +105,7 @@ public theorem exists_sub_algebraMap_mem_completionIdeal
 /-- A divided power morphism between the two completions carries the completed divided power
 ideal into the completed divided power ideal, so it preserves congruence modulo them. -/
 public theorem sub_mem_completionIdeal_map
-    (a : DPMorphism (completedDividedPowers I γ p hp).val (completedDividedPowers I' γ' p hp').val)
+    (a : DPMorphism (completedDividedPowers I γ p hp).1 (completedDividedPowers I' γ' p hp').1)
     {z w : AdicCompletion (pAdicIdeal (A := A) p) A} (h : z - w ∈ completionIdeal I p hp) :
     a.toRingHom z - a.toRingHom w ∈ completionIdeal I' p hp' := by
   rw [← map_sub]
@@ -113,8 +113,8 @@ public theorem sub_mem_completionIdeal_map
 
 /-! ### The map induced on the augmentation targets by the completion of `ρ` -/
 
-variable (a : DPMorphism (completedDividedPowers I γ p hp).val
-    (completedDividedPowers I' γ' p hp').val) (rho : γ.DPMorphism γ')
+variable (a : DPMorphism (completedDividedPowers I γ p hp).1
+    (completedDividedPowers I' γ' p hp').1) (rho : γ.DPMorphism γ')
 
 /-- **The reduction of `a z` is the reduction of `ρ u` for any `u : A` representing `z`.**  This
 is the statement that the map `A ⧸ I → A' ⧸ I'` induced by `ρ` is the map `Â ⧸ Î → Â' ⧸ Î'`
@@ -159,8 +159,8 @@ public theorem completionToQuotient_eq_of_dpMorphism_apply_eq
 
 /-! ### The round trip -/
 
-variable (b : DPMorphism (completedDividedPowers I' γ' p hp').val
-  (completedDividedPowers I γ p hp).val)
+variable (b : DPMorphism (completedDividedPowers I' γ' p hp').1
+  (completedDividedPowers I γ p hp).1)
 
 /-- **The round trip `b ∘ a` of a completed retract is compatible with the augmentation.**
 
@@ -176,7 +176,7 @@ latter gives `a ((b ∘ a) z) = a z` outright, and the former turns that into
 No compatibility of `b` with a base is used, and the only hypothesis on `ρ` is that `I` is the
 full preimage of `I'`. -/
 public theorem isAugmentationCompatible_comp_of_retract
-    (hab : a.comp b = DPMorphism.id (completedDividedPowers I' γ' p hp').val)
+    (hab : a.comp b = DPMorphism.id (completedDividedPowers I' γ' p hp').1)
     (haρ : ∀ x : A, a.toRingHom (algebraMap A (AdicCompletion (pAdicIdeal (A := A) p) A) x) =
       algebraMap A' (AdicCompletion (pAdicIdeal (A := A') p) A') (rho.toRingHom x))
     (hρI : ∀ u : A, rho.toRingHom u ∈ I' → u ∈ I) :
@@ -185,8 +185,8 @@ public theorem isAugmentationCompatible_comp_of_retract
   refine sub_mem_completionIdeal_of_completionToQuotient_eq I p hp
     (completionToQuotient_eq_of_dpMorphism_apply_eq I γ I' γ' p hp hp' a rho haρ hρI ?_)
   have hid : a.toRingHom (b.toRingHom (a.toRingHom z)) = a.toRingHom z :=
-    congrArg (fun r : DPMorphism (completedDividedPowers I' γ' p hp').val
-      (completedDividedPowers I' γ' p hp').val ↦ r (a.toRingHom z)) hab
+    congrArg (fun r : DPMorphism (completedDividedPowers I' γ' p hp').1
+      (completedDividedPowers I' γ' p hp').1 ↦ r (a.toRingHom z)) hab
   exact congrArg (completionToQuotient I' p hp') hid
 
 variable {A₀ : Type u} [CommRing A₀] (sm : A₀ →+* A) (sm' : A₀ →+* A')
@@ -211,7 +211,7 @@ public theorem map_algebraMap_comp_of_retract
     (b.comp a).toRingHom
         (algebraMap A (AdicCompletion (pAdicIdeal (A := A) p) A) (sm y)) =
       algebraMap A (AdicCompletion (pAdicIdeal (A := A) p) A) (sm y) := by
-  change b.toRingHom (a.toRingHom
+  show b.toRingHom (a.toRingHom
     (algebraMap A (AdicCompletion (pAdicIdeal (A := A) p) A) (sm y))) = _
   rw [haρ (sm y), show rho.toRingHom (sm y) = sm' y from
     congrArg (fun r : A₀ →+* A' ↦ r y) hsm, hb y]

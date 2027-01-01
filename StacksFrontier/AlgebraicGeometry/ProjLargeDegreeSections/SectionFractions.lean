@@ -61,6 +61,8 @@ namespace Stacks.AlgebraicGeometry.ProjLargeDegreeSections
 universe u v w t
 
 attribute [local instance] ProjectiveSpectrum.isPrime
+attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable {S : Type u} {M : Type v} {σ : Type w} {τ : Type t}
   [CommRing S] [AddCommGroup M] [Module S M]
@@ -92,7 +94,7 @@ abbrev frac {f : S} (hf : f ∈ 𝒮 1) (n : ℤ) (s : shiftedSectionsComponent 
 theorem moduleToFiber_coe_fracDeg {f : S} {d : ℕ} (hf : f ∈ 𝒮 d) (hd : 0 < d) (n : ℤ)
     (s : shiftedSectionsComponent 𝒮 𝒨 n) (x : ProjectiveSpectrum.basicOpen 𝒮 f) :
     moduleToFiber (M := M) 𝒮 f x (fracDeg 𝒮 𝒨 hf hd n s : LocalizedModule.Away f M) =
-      s.val ⟨x.val, trivial⟩ :=
+      s.1 ⟨x.1, trivial⟩ :=
   congrFun (congrArg Subtype.val
     (degreeZeroToSection_associatedModuleSheafStandardOpenEquiv 𝒮 (shiftedGrading 𝒨 n) hf hd _)) x
 
@@ -122,8 +124,8 @@ theorem eq_zero_of_forall_coe_frac_eq_zero {ι : Type*} (fam : ι → S) (hfam :
     (s : shiftedSectionsComponent 𝒮 𝒨 n)
     (h : ∀ i, (frac 𝒮 𝒨 (hfam i) n s : LocalizedModule.Away (fam i) M) = 0) : s = 0 := by
   refine Subtype.ext (funext fun x => ?_)
-  obtain ⟨i, hi⟩ := exists_mem_basicOpen 𝒮 fam hspan x.val
-  have hval := moduleToFiber_coe_fracDeg 𝒮 𝒨 (hfam i) Nat.one_pos n s ⟨x.val, hi⟩
+  obtain ⟨i, hi⟩ := exists_mem_basicOpen 𝒮 fam hspan x.1
+  have hval := moduleToFiber_coe_fracDeg 𝒮 𝒨 (hfam i) Nat.one_pos n s ⟨x.1, hi⟩
   rw [h i, map_zero] at hval
   exact hval.symm
 
@@ -151,7 +153,7 @@ theorem coe_frac_degreeNToGlobalSections {f : S} (hf : f ∈ 𝒮 1) (n : ℤ) (
     (frac 𝒮 𝒨 hf n (degreeNToGlobalSections 𝒮 𝒨 n m) : LocalizedModule.Away f M) =
       LocalizedModule.mk (m : M) ⟨f ^ 0, by exact ⟨0, rfl⟩⟩ :=
   congrArg Subtype.val (degreeZeroToGlobalSections_basicOpen 𝒮 (shiftedGrading 𝒨 n) hf
-    Nat.one_pos ⟨(m : M), by simpa only [shiftedGrading, zero_add] using m.property⟩)
+    Nat.one_pos ⟨(m : M), by simpa only [shiftedGrading, zero_add] using m.2⟩)
 
 /-- A homogeneous scalar of degree `e` maps degree `i` into any degree equal to `e + i`. -/
 private theorem smul_mem_of_add_eq {R N A B : Type*} [SMul R N] [SetLike A R] [SetLike B N]
@@ -170,10 +172,10 @@ theorem coe_frac_homogeneousScalarGlobalSections {f : S} (hf : f ∈ 𝒮 1) (n 
       LocalizedModule.mk ((b : S) • m) ⟨f ^ a, by exact ⟨a, rfl⟩⟩ := by
   refine coe_eq_of_forall_moduleToFiber_eq 𝒮 𝒨 hf Nat.one_pos ((e : ℤ) + n) _
     ⟨_, mk_mem_degreeZeroLocalization_shifted 𝒮 𝒨 hf ((e : ℤ) + n) a
-      (smul_mem_of_add_eq 𝒮 𝒨 b.property hm (by ring))⟩ fun x => ?_
-  rw [moduleToFiber_coe_fracDeg, show ((homogeneousScalarGlobalSections 𝒮 𝒨 e n b s) : _).val
-    ⟨x.val, trivial⟩ = (b : S) • (s : _).val ⟨x.val, trivial⟩ from
-      homogeneousScalarGlobalSections_apply 𝒮 𝒨 e n b s ⟨x.val, trivial⟩,
+      (smul_mem_of_add_eq 𝒮 𝒨 b.2 hm (by ring))⟩ fun x => ?_
+  rw [moduleToFiber_coe_fracDeg, show ((homogeneousScalarGlobalSections 𝒮 𝒨 e n b s) : _).1
+    ⟨x.1, trivial⟩ = (b : S) • (s : _).1 ⟨x.1, trivial⟩ from
+      homogeneousScalarGlobalSections_apply 𝒮 𝒨 e n b s ⟨x.1, trivial⟩,
     ← moduleToFiber_coe_fracDeg 𝒮 𝒨 hf Nat.one_pos n s x, hfrac]
   simp only [moduleToFiber_mk]
   rw [LocalizedModule.smul'_mk]
@@ -193,9 +195,9 @@ theorem eq_of_forall_coe_frac_eq {ι : Type*} (fam : ι → S) (hfam : ∀ i, fa
     (h : ∀ i, (frac 𝒮 𝒨 (hfam i) n s : LocalizedModule.Away (fam i) M) =
       (frac 𝒮 𝒨 (hfam i) n t : LocalizedModule.Away (fam i) M)) : s = t := by
   refine Subtype.ext (funext fun x => ?_)
-  obtain ⟨i, hi⟩ := exists_mem_basicOpen 𝒮 fam hspan x.val
-  have hs := moduleToFiber_coe_fracDeg 𝒮 𝒨 (hfam i) Nat.one_pos n s ⟨x.val, hi⟩
-  have ht := moduleToFiber_coe_fracDeg 𝒮 𝒨 (hfam i) Nat.one_pos n t ⟨x.val, hi⟩
+  obtain ⟨i, hi⟩ := exists_mem_basicOpen 𝒮 fam hspan x.1
+  have hs := moduleToFiber_coe_fracDeg 𝒮 𝒨 (hfam i) Nat.one_pos n s ⟨x.1, hi⟩
+  have ht := moduleToFiber_coe_fracDeg 𝒮 𝒨 (hfam i) Nat.one_pos n t ⟨x.1, hi⟩
   rw [h i] at hs
   exact hs.symm.trans ht
 
@@ -245,9 +247,9 @@ private theorem coe_fracDeg_eq_of_eq_mul {p h c : S} (hh : h ∈ 𝒮 1) (hc : c
   refine coe_eq_of_forall_moduleToFiber_eq 𝒮 𝒨 hp two_pos n _
     ⟨_, Stacks.SheafOfModules.mk_mem_degreeZeroLocalization_of_degree 𝒮
       (shiftedGrading 𝒨 n) hp a _ hcm⟩ fun x => ?_
-  have hx : x.val ∈ ProjectiveSpectrum.basicOpen 𝒮 h :=
-    ProjectiveSpectrum.basicOpen_mul_le_left 𝒮 h c x.property
-  rw [moduleToFiber_coe_fracDeg, ← moduleToFiber_coe_fracDeg 𝒮 𝒨 hh Nat.one_pos n s ⟨x.val, hx⟩,
+  have hx : x.1 ∈ ProjectiveSpectrum.basicOpen 𝒮 h :=
+    ProjectiveSpectrum.basicOpen_mul_le_left 𝒮 h c x.2
+  rw [moduleToFiber_coe_fracDeg, ← moduleToFiber_coe_fracDeg 𝒮 𝒨 hh Nat.one_pos n s ⟨x.1, hx⟩,
     hfrac, moduleToFiber_mk, moduleToFiber_mk]
   refine (LocalizedModule.mk_eq).mpr ⟨1, ?_⟩
   simp only [Submonoid.smul_def, one_smul]
@@ -333,7 +335,7 @@ theorem exists_pow_smul_eq_zero_of_coe_frac_eq_zero {ι : Type*} [Finite ι] (fa
       (powDegOne 𝒮 hg l) t hw hfr
     rw [hfrl, mk_eq_zero_iff_exists_pow_smul]
     refine ⟨N, ?_⟩
-    change fam i ^ N • (g ^ l • w) = 0
+    show fam i ^ N • (g ^ l • w) = 0
     rw [show l = l - (N + a) + N + a by omega, pow_add, pow_add, mul_smul, mul_smul,
       smul_comm (fam i ^ N), ← mul_smul (fam i ^ N), ← mul_pow, hN, smul_zero]
   choose p hp using key
@@ -376,7 +378,7 @@ theorem homogeneousScalarGlobalSections_smul_eq_zero {ι : Type*} (fam : ι → 
   obtain ⟨a, w, hw, hfr⟩ := exists_mk_coe_frac 𝒮 𝒨 (hfam i) n s
   have h1 := coe_frac_homogeneousScalarGlobalSections 𝒮 𝒨 (hfam i) n e c s hw hfr
   have h2 := coe_frac_homogeneousScalarGlobalSections 𝒮 𝒨 (hfam i) ((e : ℤ) + n) 1 ⟨b, hb⟩ _
-    (smul_mem_of_add_eq 𝒮 𝒨 c.property hw (by ring)) h1
+    (smul_mem_of_add_eq 𝒮 𝒨 c.2 hw (by ring)) h1
   obtain ⟨k, hk⟩ := exists_pow_smul_smul_eq_zero 𝒮 𝒨 (hfam i) hb n s hbs hw hfr
   rw [h2, mk_eq_zero_iff_exists_pow_smul]
   exact ⟨k, by rw [smul_comm b, smul_comm (fam i ^ k), hk, smul_zero]⟩

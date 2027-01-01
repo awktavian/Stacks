@@ -69,12 +69,9 @@ abbrev moduleSections (V : SmallEtale B S hS X.obj) : Type (u + 1) :=
 
 /-- The sections of `G` over a chart are a module over the coordinate ring of the chart's
 scheme, which is the ring of sections of the structure sheaf over the chart. -/
-@[instance_reducible]
-def moduleModuleSections (V : SmallEtale B S hS X.obj) :
+instance moduleModuleSections (V : SmallEtale B S hS X.obj) :
     Module (Γ(chartScheme V, ⊤) : Type u) (moduleSections B S hS X G V) :=
   inferInstanceAs (Module (chartRing B S hS X.obj X.property V) (G.val.obj (op V)))
-
-attribute [local instance] AlgebraicGeometry.Space.SmallEtale.moduleModuleSections
 
 /-- Restriction of sections of `G` along a morphism of étale charts. -/
 def moduleSectionsRestrict {V V' : SmallEtale B S hS X.obj} (g : V' ⟶ V) :
@@ -93,7 +90,7 @@ theorem moduleSectionsRestrict_comp {V V' V'' : SmallEtale B S hS X.obj} (g : V'
     (h : V'' ⟶ V') (m : moduleSections B S hS X G V) :
     moduleSectionsRestrict B S hS X G h (moduleSectionsRestrict B S hS X G g m) =
       moduleSectionsRestrict B S hS X G (h ≫ g) m := by
-  change ((moduleCoefficients B S hS X G).map g.op ≫
+  show ((moduleCoefficients B S hS X G).map g.op ≫
     (moduleCoefficients B S hS X G).map h.op) m = _
   rw [← (moduleCoefficients B S hS X G).map_comp, ← op_comp]
   rfl
@@ -118,13 +115,10 @@ local instance moduleTerminalOverModuleSections :
 
 /-- The module structure on the sections over an object of the slice, in the coordinate-algebra
 spelling. -/
-@[instance_reducible]
-def moduleSliceAlgModuleSections (Zo : (Over W)ᵒᵖ) :
+instance moduleSliceAlgModuleSections (Zo : (Over W)ᵒᵖ) :
     Module (sliceAlg (B := B) (S := S) (hS := hS) (Y := X) Zo : Type u)
       (moduleSections B S hS X G Zo.unop.left) :=
   moduleModuleSections B S hS X G Zo.unop.left
-
-attribute [local instance] AlgebraicGeometry.Space.SmallEtale.moduleSliceAlgModuleSections
 
 /-- The bilinear data of the comparison: `(a, x) ↦ a • x|_V`. -/
 def moduleBaseChangeBilin (Zo : (Over W)ᵒᵖ) :
@@ -260,8 +254,6 @@ theorem isIso_moduleBaseChangeComparisonApp (hG : G.IsQuasicoherentOnSite)
     (bijective_moduleBaseChangeComparisonApp B S hS X G hG Zo hZ)
 
 end Slice
-
-attribute [local instance] AlgebraicGeometry.Space.SmallEtale.moduleSliceAlgModuleSections
 
 /-- **The Čech cohomology of a quasi-coherent module with sections in the universe of the étale
 charts vanishes in positive degrees on a finite affine covering family of an affine chart.** -/

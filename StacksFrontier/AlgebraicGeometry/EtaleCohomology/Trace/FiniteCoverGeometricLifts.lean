@@ -37,8 +37,8 @@ variable {X Y : Scheme.{u}} (f : X ⟶ Y) (y : Y)
 
 /-- `κ(x)` as an algebra over `κ(y)`, for a point `x` of `X` with `f(x) = y`. -/
 public abbrev fiberResidueAlgebra (x : {x : X // f x = y}) :
-    Algebra (Y.residueField y) (X.residueField x.val) :=
-  ((Y.residueFieldCongr x.property.symm).hom ≫ f.residueFieldMap x.val).hom.toAlgebra
+    Algebra (Y.residueField y) (X.residueField x.1) :=
+  ((Y.residueFieldCongr x.2.symm).hom ≫ f.residueFieldMap x.1).hom.toAlgebra
 
 /-- The lifts through `f` of the geometric point `ȳ = geometricPointAt Y y`. -/
 public abbrev PointLifts :=
@@ -47,15 +47,15 @@ public abbrev PointLifts :=
 /-- The `κ(y)`-embeddings `κ(x) → κ(y)‾`, for a point `x` over `y`. -/
 public abbrev FiberEmbeddings (x : {x : X // f x = y}) : Type u :=
   letI := fiberResidueAlgebra f y x
-  X.residueField x.val →ₐ[Y.residueField y] AlgebraicClosure (Y.residueField y)
+  X.residueField x.1 →ₐ[Y.residueField y] AlgebraicClosure (Y.residueField y)
 
 /-- The lift of `ȳ` attached to a `κ(y)`-embedding `κ(x) → κ(y)‾`. -/
 public def liftOfEmbedding (x : {x : X // f x = y}) (ι : FiberEmbeddings f y x) :
     PointLifts f y :=
   letI := fiberResidueAlgebra f y x
-  ⟨Spec.map (CommRingCat.ofHom ι.toRingHom) ≫ X.fromSpecResidueField x.val, by
+  ⟨Spec.map (CommRingCat.ofHom ι.toRingHom) ≫ X.fromSpecResidueField x.1, by
     rw [Category.assoc, ← Scheme.Hom.SpecMap_residueFieldMap_fromSpecResidueField,
-      ← Scheme.residueFieldCongr_fromSpecResidueField x.property.symm, ← Spec.map_comp_assoc,
+      ← Scheme.residueFieldCongr_fromSpecResidueField x.2.symm, ← Spec.map_comp_assoc,
       ← Spec.map_comp_assoc]
     change _ = Spec.map (CommRingCat.ofHom (algebraMap (Y.residueField y)
       (AlgebraicClosure (Y.residueField y)))) ≫ Y.fromSpecResidueField y
@@ -66,14 +66,14 @@ public def liftOfEmbedding (x : {x : X // f x = y}) (ι : FiberEmbeddings f y x)
 /-- The lift attached to an embedding is the morphism attached by `Scheme.SpecToEquivOfField` to
 the point and the embedding. -/
 public theorem liftOfEmbedding_eq (x : {x : X // f x = y}) (ι : FiberEmbeddings f y x) :
-    (liftOfEmbedding f y x ι).val = (Scheme.SpecToEquivOfField _ X).symm
-      ⟨x.val, letI := fiberResidueAlgebra f y x; CommRingCat.ofHom ι.toRingHom⟩ :=
+    (liftOfEmbedding f y x ι).1 = (Scheme.SpecToEquivOfField _ X).symm
+      ⟨x.1, letI := fiberResidueAlgebra f y x; CommRingCat.ofHom ι.toRingHom⟩ :=
   rfl
 
 /-- The lift attached to an embedding passes through the point. -/
 public theorem liftOfEmbedding_apply (x : {x : X // f x = y}) (ι : FiberEmbeddings f y x)
-    (s : (geometricPointAt Y y).source) : (liftOfEmbedding f y x ι).val s = x.val := by
-  change (X.fromSpecResidueField x.val) _ = x.val
+    (s : (geometricPointAt Y y).source) : (liftOfEmbedding f y x ι).1 s = x.1 := by
+  show (X.fromSpecResidueField x.1) _ = x.1
   exact Scheme.fromSpecResidueField_apply _ _
 
 /-- Distinct embeddings give distinct lifts. -/
@@ -91,12 +91,12 @@ public theorem liftOfEmbedding_injective (x : {x : X // f x = y}) :
 /-- **Every lift is attached to an embedding.** -/
 public theorem exists_liftOfEmbedding (ℓ : PointLifts f y) :
     ∃ (x : {x : X // f x = y}) (ι : FiberEmbeddings f y x), liftOfEmbedding f y x ι = ℓ := by
-  set e := Scheme.SpecToEquivOfField _ X ℓ.val with he
-  have hℓ : ℓ.val = Spec.map e.2 ≫ X.fromSpecResidueField e.1 :=
-    ((Scheme.SpecToEquivOfField _ X).symm_apply_apply ℓ.val).symm
-  have hcomp : Scheme.SpecToEquivOfField _ Y (ℓ.val ≫ f) =
-      Scheme.SpecToEquivOfField _ Y (geometricPointAt Y y).hom := congrArg _ ℓ.property
-  have h1 : ℓ.val ≫ f =
+  set e := Scheme.SpecToEquivOfField _ X ℓ.1 with he
+  have hℓ : ℓ.1 = Spec.map e.2 ≫ X.fromSpecResidueField e.1 :=
+    ((Scheme.SpecToEquivOfField _ X).symm_apply_apply ℓ.1).symm
+  have hcomp : Scheme.SpecToEquivOfField _ Y (ℓ.1 ≫ f) =
+      Scheme.SpecToEquivOfField _ Y (geometricPointAt Y y).hom := congrArg _ ℓ.2
+  have h1 : ℓ.1 ≫ f =
       (Scheme.SpecToEquivOfField _ Y).symm ⟨f e.1, f.residueFieldMap e.1 ≫ e.2⟩ := by
     rw [hℓ, Category.assoc, ← Scheme.Hom.SpecMap_residueFieldMap_fromSpecResidueField,
       ← Spec.map_comp_assoc]
@@ -115,7 +115,7 @@ public theorem exists_liftOfEmbedding (ℓ : PointLifts f y) :
       commutes' := fun z => by
         have hz := congrArg (fun g => g.hom ((Y.residueFieldCongr hp).inv z)) hφ
         simp only [CommRingCat.hom_comp, RingHom.comp_apply] at hz
-        change e.2.hom (f.residueFieldMap e.1 ((Y.residueFieldCongr hp.symm).hom z)) = _
+        show e.2.hom (f.residueFieldMap e.1 ((Y.residueFieldCongr hp.symm).hom z)) = _
         exact hz.trans (congrArg
           (algebraMap (Y.residueField y) (AlgebraicClosure (Y.residueField y)))
           (Iso.inv_hom_id_apply (Y.residueFieldCongr hp) z)) }
@@ -134,11 +134,11 @@ public def FiberEmbeddings.comp (x : {x : X // f x = y})
 private theorem spec_comp_liftOfEmbedding (x : {x : X // f x = y})
     (τ : AlgebraicClosure (Y.residueField y) ≃ₐ[Y.residueField y]
       AlgebraicClosure (Y.residueField y)) (ι : FiberEmbeddings f y x) :
-    Spec.map (CommRingCat.ofHom τ.toAlgHom.toRingHom) ≫ (liftOfEmbedding f y x ι).val =
-      (liftOfEmbedding f y x (FiberEmbeddings.comp f y x τ ι)).val := by
+    Spec.map (CommRingCat.ofHom τ.toAlgHom.toRingHom) ≫ (liftOfEmbedding f y x ι).1 =
+      (liftOfEmbedding f y x (FiberEmbeddings.comp f y x τ ι)).1 := by
   let := fiberResidueAlgebra f y x
-  change Spec.map _ ≫ Spec.map _ ≫ X.fromSpecResidueField x.val =
-    Spec.map _ ≫ X.fromSpecResidueField x.val
+  show Spec.map _ ≫ Spec.map _ ≫ X.fromSpecResidueField x.1 =
+    Spec.map _ ≫ X.fromSpecResidueField x.1
   rw [← Spec.map_comp_assoc]
   rfl
 
@@ -146,9 +146,9 @@ private theorem spec_comp_liftOfEmbedding (x : {x : X // f x = y})
 to `ι` with the geometric Frobenius of `ȳ` gives the lift attached to `σ ∘ ι`. -/
 public theorem frobeniusPointHom_comp_liftOfEmbedding [Finite (Y.residueField y)]
     (x : {x : X // f x = y}) (ι : FiberEmbeddings f y x) :
-    (frobeniusPointHom Y y).hom ≫ (liftOfEmbedding f y x ι).val =
+    (frobeniusPointHom Y y).hom ≫ (liftOfEmbedding f y x ι).1 =
       (liftOfEmbedding f y x
-        (FiberEmbeddings.comp f y x (residueGeometricFrobenius Y y) ι)).val := by
+        (FiberEmbeddings.comp f y x (residueGeometricFrobenius Y y) ι)).1 := by
   rw [frobeniusPointHom_hom]
   exact spec_comp_liftOfEmbedding f y x _ ι
 
@@ -157,8 +157,8 @@ public theorem galoisPointHom_comp_liftOfEmbedding (x : {x : X // f x = y})
     (τ : AlgebraicClosure (Y.residueField y) ≃ₐ[Y.residueField y]
       AlgebraicClosure (Y.residueField y)) (ι : FiberEmbeddings f y x) :
     (galoisPointHom (AlgebraicClosure (Y.residueField y)) τ (Y.fromSpecResidueField y)).hom ≫
-        (liftOfEmbedding f y x ι).val =
-      (liftOfEmbedding f y x (FiberEmbeddings.comp f y x τ ι)).val := by
+        (liftOfEmbedding f y x ι).1 =
+      (liftOfEmbedding f y x (FiberEmbeddings.comp f y x τ ι)).1 := by
   rw [galoisPointHom_hom]
   exact spec_comp_liftOfEmbedding f y x τ ι
 
@@ -183,7 +183,7 @@ public theorem GeometricPoint.Hom.ext_of_hom {s t : GeometricPoint S}
 public theorem galoisPointHom_comp (σ τ : K ≃ₐ[k] K) :
     (galoisPointHom K σ s).comp (galoisPointHom K τ s) = galoisPointHom K (σ * τ) s := by
   refine GeometricPoint.Hom.ext_of_hom ?_
-  change Spec.map _ ≫ Spec.map _ = Spec.map _
+  show Spec.map _ ≫ Spec.map _ = Spec.map _
   rw [← Spec.map_comp]
   rfl
 

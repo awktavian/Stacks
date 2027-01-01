@@ -78,7 +78,7 @@ theorem isUnit_of_isRegularSectionOn_top_of_ringKrullDim_stalk_eq_zero (X : Sche
   refine isUnit_of_mem_nonZeroDivisors_of_subsingleton_primeSpectrum _
     (mem_nonZeroDivisors_iff.mpr ⟨fun a ha => hreg ?_, fun a ha => hreg ?_⟩)
   all_goals
-    change _ • a = _ • (0 : X.presheaf.stalk x)
+    show _ • a = _ • (0 : X.presheaf.stalk x)
     simpa only [smul_eq_mul, mul_comm, mul_zero, zero_mul] using ha
 
 /-- **A flat preimmersion from a scheme with zero-dimensional local rings lands in the generic
@@ -133,7 +133,7 @@ theorem bijective_pi_germ_of_discreteTopology (X : Scheme.{u}) [DiscreteTopology
     · rfl
     · have he : V x ⊓ V y = ⊥ := by
         ext z
-        change (z = x ∧ z = y) ↔ False
+        show (z = x ∧ z = y) ↔ False
         exact ⟨fun h => hxy (h.1.symm.trans h.2), False.elim⟩
       have : Subsingleton Γ(X, V x ⊓ V y) := by
         rw [he]
@@ -144,7 +144,7 @@ theorem bijective_pi_germ_of_discreteTopology (X : Scheme.{u}) [DiscreteTopology
   obtain ⟨g, hg, -⟩ := X.sheaf.existsUnique_gluing' V ⊤
     (fun x => homOfLE le_top) hcover s hcompat
   refine ⟨g, funext fun x => ?_⟩
-  change (X.presheaf.germ ⊤ x trivial) g = t x
+  show (X.presheaf.germ ⊤ x trivial) g = t x
   calc _ = X.presheaf.germ (V x) x (hV x)
           (X.presheaf.map (homOfLE (show V x ≤ ⊤ from le_top)).op g) :=
         (X.presheaf.germ_res_apply (homOfLE (show V x ≤ ⊤ from le_top)) x (hV x) g).symm
@@ -166,21 +166,20 @@ open.  This is `AlgebraicGeometry.isLocalization_pi_stalk_genericPoints` on the 
 theorem isLocalization_pi_stalk_genericPoints_top {X : Scheme.{u}} [IsAffine X]
     (hass : Stacks.Divisors.schemeWeaklyAssociatedPoints X ⊆ genericPoints X)
     (hfinite : ∀ V : X.Opens, IsCompact (V : Set X) → (irreducibleComponents V).Finite) :
-    letI : ∀ η : genericPoints X, Algebra Γ(X, ⊤) (X.presheaf.stalk η.val) := fun η =>
-      X.presheaf.algebra_section_stalk (U := ⊤) ⟨η.val, trivial⟩
-    IsLocalization (nonZeroDivisors Γ(X, ⊤)) (∀ η : genericPoints X, X.presheaf.stalk η.val) := by
-  let _ : ∀ η : genericPoints X, Algebra Γ(X, ⊤) (X.presheaf.stalk η.val) := fun η =>
-    X.presheaf.algebra_section_stalk (U := ⊤) ⟨η.val, trivial⟩
-  let _ : ∀ η : {η : genericPoints X // η.val ∈ (⊤ : X.Opens)},
-      Algebra Γ(X, ⊤) (X.presheaf.stalk η.val.val) := fun η =>
-    X.presheaf.algebra_section_stalk ⟨η.val.val, η.property⟩
+    letI : ∀ η : genericPoints X, Algebra Γ(X, ⊤) (X.presheaf.stalk η.1) := fun η =>
+      X.presheaf.algebra_section_stalk (U := ⊤) ⟨η.1, trivial⟩
+    IsLocalization (nonZeroDivisors Γ(X, ⊤)) (∀ η : genericPoints X, X.presheaf.stalk η.1) := by
+  let _ : ∀ η : genericPoints X, Algebra Γ(X, ⊤) (X.presheaf.stalk η.1) := fun η =>
+    X.presheaf.algebra_section_stalk (U := ⊤) ⟨η.1, trivial⟩
+  let _ : ∀ η : {η : genericPoints X // η.1 ∈ (⊤ : X.Opens)},
+      Algebra Γ(X, ⊤) (X.presheaf.stalk η.1.1) := fun η =>
+    X.presheaf.algebra_section_stalk ⟨η.1.1, η.2⟩
   have := isLocalization_pi_stalk_genericPoints hass hfinite (isAffineOpen_top X)
   exact IsLocalization.isLocalization_of_algEquiv (nonZeroDivisors Γ(X, ⊤))
-    (show (∀ η : {η : genericPoints X // η.val ∈ (⊤ : X.Opens)}, X.presheaf.stalk η.val.val)
-        ≃ₐ[Γ(X, ⊤)]
-        (∀ η : genericPoints X, X.presheaf.stalk η.val) from
+    (show (∀ η : {η : genericPoints X // η.1 ∈ (⊤ : X.Opens)}, X.presheaf.stalk η.1.1) ≃ₐ[Γ(X, ⊤)]
+        (∀ η : genericPoints X, X.presheaf.stalk η.1) from
       { toFun := fun s η => s ⟨η, trivial⟩
-        invFun := fun s η => s η.val
+        invFun := fun s η => s η.1
         left_inv := fun _ => rfl
         right_inv := fun _ => rfl
         map_mul' := fun _ _ => rfl
@@ -206,32 +205,32 @@ theorem isLocalization_pi_sections_of_genericPoints {ι : Type*} (X : Scheme.{u}
     IsLocalization (nonZeroDivisors Γ(X, ⊤)) (∀ i, Γ(T i, ⊤)) := by
   classical
   let (i : ι) : Algebra Γ(X, ⊤) Γ(T i, ⊤) := (f i).appTop.hom.toAlgebra
-  let _ : ∀ η : genericPoints X, Algebra Γ(X, ⊤) (X.presheaf.stalk η.val) := fun η =>
-    X.presheaf.algebra_section_stalk (U := ⊤) ⟨η.val, trivial⟩
+  let _ : ∀ η : genericPoints X, Algebra Γ(X, ⊤) (X.presheaf.stalk η.1) := fun η =>
+    X.presheaf.algebra_section_stalk (U := ⊤) ⟨η.1, trivial⟩
   have : IsLocalization (nonZeroDivisors Γ(X, ⊤))
-      (∀ η : genericPoints X, X.presheaf.stalk η.val) :=
+      (∀ η : genericPoints X, X.presheaf.stalk η.1) :=
     isLocalization_pi_stalk_genericPoints_top hass hfinite
   let e : (Σ i, T i) ≃ genericPoints X := Equiv.ofBijective _ hb
   let g : (∀ i, Γ(T i, ⊤)) →+* (∀ z : Σ i, T i, (T z.1).presheaf.stalk z.2) :=
     RingHom.pi fun z => ((T z.1).presheaf.germ ⊤ z.2 trivial).hom.comp
       (Pi.evalRingHom (fun i => Γ(T i, ⊤)) z.1)
   let G := RingEquiv.ofBijective g (bijective_germ_family_of_discreteTopology T)
-  let a : (∀ η : genericPoints X, X.presheaf.stalk η.val) →+*
+  let a : (∀ η : genericPoints X, X.presheaf.stalk η.1) →+*
       (∀ z : Σ i, T i, (T z.1).presheaf.stalk z.2) :=
     RingHom.pi fun z => ((f z.1).stalkMap z.2).hom.comp
-      (Pi.evalRingHom (fun η : genericPoints X => X.presheaf.stalk η.val) (e z))
+      (Pi.evalRingHom (fun η : genericPoints X => X.presheaf.stalk η.1) (e z))
   have ha : Function.Bijective a := by
     have (z : Σ i, T i) : IsIso ((f z.1).stalkMap z.2) :=
       isIso_stalkMap_of_flat_isPreimmersion (f z.1) z.2
     exact (Function.Bijective.piMap fun z : Σ i, T i =>
       ConcreteCategory.bijective_of_isIso ((f z.1).stalkMap z.2)).comp
-        (RingEquiv.piCongrLeft (fun η : genericPoints X => X.presheaf.stalk η.val) e).symm.bijective
+        (RingEquiv.piCongrLeft (fun η : genericPoints X => X.presheaf.stalk η.1) e).symm.bijective
   exact IsLocalization.isLocalization_of_algEquiv (nonZeroDivisors Γ(X, ⊤))
     { __ := (RingEquiv.ofBijective a ha).trans G.symm
       commutes' := by
         intro r
         refine G.injective ?_
-        change G (G.symm (a (algebraMap Γ(X, ⊤) _ r))) = G (algebraMap Γ(X, ⊤) _ r)
+        show G (G.symm (a (algebraMap Γ(X, ⊤) _ r))) = G (algebraMap Γ(X, ⊤) _ r)
         rw [G.apply_symm_apply]
         funext z
         exact (f z.1).germ_stalkMap_apply ⊤ z.2 trivial r }

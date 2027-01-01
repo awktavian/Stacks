@@ -161,7 +161,7 @@ private theorem rInd (A : Type u) [Ring A] (X : ModuleCat.{max u v} A) :
     naturality := by
       intro i j f
       ext Z g
-      change P.ι.map (g ≫ D.map f) ≫ p.ι.app j = P.ι.map g ≫ p.ι.app i
+      show P.ι.map (g ≫ D.map f) ≫ p.ι.app j = P.ι.map g ≫ p.ι.app i
       rw [Functor.map_comp, ObjectProperty.ι_obj_lift_map, Category.assoc, p.w f] }
   let hc : IsColimit (Cocone.mk _ hι) := by
     apply evaluationJointlyReflectsColimits
@@ -185,10 +185,10 @@ private theorem rInd (A : Type u) [Ring A] (X : ModuleCat.{max u v} A) :
       (by
         intro i j f
         ext g
-        change P.ι.map (g ≫ D.map f) = P.ι.map g ≫ p.diag.map f
+        show P.ι.map (g ≫ D.map f) = P.ι.map g ≫ p.diag.map f
         rw [Functor.map_comp, ObjectProperty.ι_obj_lift_map])
     exact ((IsColimit.precomposeHomEquiv e
-      ((coyoneda.obj (Opposite.op (P.ι.obj Z.unop))).mapCocone p.cocone)).invFun hcol).ofIsoColimit
+      ((coyoneda.obj (Opposite.op (P.ι.obj Z.unop))).mapCocone p.cocone)).2 hcol).ofIsoColimit
       (Cocone.ext (Iso.refl _) fun _ => by ext; rfl)
   exact IsIndObject.mk ⟨I, D, hι, hc⟩
 
@@ -270,7 +270,7 @@ private noncomputable def moduleCoconeOfYoneda_isColimit (A : Type u) [Ring A]
       ext g
       exact map_comp_homOfRestrictedYoneda A (η.app i) g)
   exact moduleColimit_of_freeCoyoneda_colimit A
-    ((IsColimit.precomposeHomEquiv e cR).toFun (hEval.ofIsoColimit ec.symm))
+    ((IsColimit.precomposeHomEquiv e cR).1 (hEval.ofIsoColimit ec.symm))
 
 private lemma moduleStageMapCommutes (A : Type u) [Ring A]
     {X Y : ModuleCat.{max u v} A}
@@ -294,7 +294,7 @@ private lemma moduleStageMapCommutes (A : Type u) [Ring A]
   have hL : yonedaEquiv (P.ι₁.app i ≫ (fpYoneda.{u, v} A).map f₀) =
       homOfRestrictedYoneda A (P.ι₁.app i) ≫ f₀ := by
     rw [yonedaEquiv_comp]
-    change ((fpYoneda.{u, v} A).map f₀).app (Opposite.op (P.F₁.obj i))
+    show ((fpYoneda.{u, v} A).map f₀).app (Opposite.op (P.F₁.obj i))
       (homOfRestrictedYoneda A (P.ι₁.app i)) = _
     simp [fpYoneda, homOfRestrictedYoneda]
     rfl
@@ -470,9 +470,9 @@ public lemma filteredColimitExtension_preservesFiniteColimits
       have hG : PreservesColimit G F := by infer_instance
       have hGE : PreservesColimit G (ι ⋙ E.functor) :=
         preservesColimit_of_natIso G E.iso.symm
-      change IsIso (colimit.post (K.obj i) E.functor)
+      show IsIso (colimit.post (K.obj i) E.functor)
       have hK : PreservesColimit (K.obj i) E.functor := by
-        change PreservesColimit (G ⋙ ι) E.functor
+        show PreservesColimit (G ⋙ ι) E.functor
         let φ := G.map WalkingParallelPairHom.left
         let ψ := G.map WalkingParallelPairHom.right
         let φM := ι.map φ
@@ -481,7 +481,7 @@ public lemma filteredColimitExtension_preservesFiniteColimits
         let q := (G.obj WalkingParallelPair.one).obj ⧸ LinearMap.range δM.hom
         let Q : FPCat.{u, v} A :=
           ⟨ModuleCat.of A q, by
-            change Module.FinitePresentation A q
+            show Module.FinitePresentation A q
             let : Module.FinitePresentation A
                 (ι.obj (G.obj WalkingParallelPair.zero)) :=
               (G.obj WalkingParallelPair.zero).property
@@ -497,7 +497,7 @@ public lemma filteredColimitExtension_preservesFiniteColimits
         let cG : Cocone G := Preadditive.coforkOfCokernelCofork
           (CokernelCofork.ofπ π (by
           apply ObjectProperty.hom_ext
-          change δM ≫ cokerCocone.π = 0
+          show δM ≫ cokerCocone.π = 0
           exact cokerCocone.condition))
         let cPair : Cocone (parallelPair φM ψM) :=
           Preadditive.coforkOfCokernelCofork cokerCocone
@@ -509,22 +509,22 @@ public lemma filteredColimitExtension_preservesFiniteColimits
           (by intro j k h; cases h <;> simp [φM, ψM, φ, ψ])
         let cM : Cocone (G ⋙ ι) := (Cocone.precompose e.hom).obj cPair
         have hcM : IsColimit cM :=
-          (IsColimit.precomposeHomEquiv e cPair).invFun hcPair
+          (IsColimit.precomposeHomEquiv e cPair).2 hcPair
         have he : ι.mapCocone cG ≅ cM := Cocone.ext (Iso.refl _) (by
           intro j
           cases j with
           | zero =>
-              change ι.map (φ ≫ π) = φM ≫ cokerCocone.π
+              show ι.map (φ ≫ π) = φM ≫ cokerCocone.π
               rw [Functor.map_comp]
               rfl
           | one =>
-              change ι.map π = cokerCocone.π
+              show ι.map π = cokerCocone.π
               rfl)
         have hcG : IsColimit cG :=
           isColimitOfReflects ι (IsColimit.ofIsoColimit hcM he.symm)
         let : PreservesColimit G (ι ⋙ E.functor) := hGE
         have hcE : IsColimit (E.functor.mapCocone (ι.mapCocone cG)) := by
-          change IsColimit ((ι ⋙ E.functor).mapCocone cG)
+          show IsColimit ((ι ⋙ E.functor).mapCocone cG)
           exact isColimitOfPreserves (ι ⋙ E.functor) hcG
         have hcE' : IsColimit (E.functor.mapCocone cM) := by
           let heE := (Cocone.functoriality (G ⋙ ι) E.functor).mapIso he
@@ -538,7 +538,7 @@ public lemma filteredColimitExtension_preservesFiniteColimits
     have hW : PreservesColimitsOfShape P.I W := by
       apply preservesColimitsOfShape_of_evaluation W P.I
       intro j
-      change PreservesColimitsOfShape P.I
+      show PreservesColimitsOfShape P.I
         ((evaluation WalkingParallelPair (ModuleCat.{max u v} A)).obj j ⋙ E.functor)
       infer_instance
     let : PreservesColimitsOfShape P.I W := hW
@@ -557,7 +557,7 @@ public lemma filteredColimitExtension_preservesFiniteColimits
     let ι := finitelyPresentedModule.{u, max u v} A |>.ι
     let Z : FinitelyPresentedModuleCat.{u, max u v} A :=
       ⟨ModuleCat.of A PUnit, by
-        change Module.FinitePresentation A PUnit
+        show Module.FinitePresentation A PUnit
         infer_instance⟩
     have hZ : IsInitial Z := IsInitial.ofUniqueHom
       (fun Y => ObjectProperty.homMk (0 : Z.obj ⟶ Y.obj))

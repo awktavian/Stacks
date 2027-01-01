@@ -209,21 +209,20 @@ theorem irreducibleComponents_eq_of_stalkDomain {X : Scheme.{u}} [IsLocallyNoeth
 private theorem exists_mem_irreducibleComponents_of_mem_support_vanishingIdeal
     {X : Scheme.{u}} [IsLocallyNoetherian X] (P : Set X → Prop) {x : X}
     (hx : x ∈ (Scheme.IdealSheafData.vanishingIdeal
-      (⨆ C : {C : Set X // C ∈ irreducibleComponents X ∧ P C}, Closeds.closure C.val)).support) :
+      (⨆ C : {C : Set X // C ∈ irreducibleComponents X ∧ P C}, Closeds.closure C.1)).support) :
     ∃ C ∈ irreducibleComponents X, P C ∧ x ∈ C := by
   let S := {C : Set X // C ∈ irreducibleComponents X ∧ P C}
   have hcomponents : LocallyFinite (fun C : irreducibleComponents X => (C : Set X)) := by
     simpa using locallyFinite_irreducibleComponents_image (𝟙 X)
-  have hclosed : IsClosed (⋃ C : S, (C.val : Set X)) :=
+  have hclosed : IsClosed (⋃ C : S, (C.1 : Set X)) :=
     (locallyFinite_component_subfamily hcomponents P).isClosed_iUnion fun C =>
-      isClosed_of_mem_irreducibleComponents C.val C.property.1
+      isClosed_of_mem_irreducibleComponents C.1 C.2.1
   change x ∈ ((Scheme.IdealSheafData.vanishingIdeal
-    (⨆ C : S, Closeds.closure C.val)).support : Set X) at hx
+    (⨆ C : S, Closeds.closure C.1)).support : Set X) at hx
   rw [Scheme.IdealSheafData.coe_support_vanishingIdeal, coe_iSup_closure_eq_iUnion_of_isClosed
-    (fun C : S => C.val) (fun C => isClosed_of_mem_irreducibleComponents C.val C.property.1)
-        hclosed] at hx
+    (fun C : S => C.1) (fun C => isClosed_of_mem_irreducibleComponents C.1 C.2.1) hclosed] at hx
   obtain ⟨C, hxC⟩ := Set.mem_iUnion.mp hx
-  exact ⟨C.val, C.property.1, C.property.2, hxC⟩
+  exact ⟨C.1, C.2.1, C.2.2, hxC⟩
 
 /-- **Stacks Project, Tag 0E38.** Every point where a reduced equidimensional closed subcurve
 meets the scheme-theoretic closure of its complement, in a one-dimensional equidimensional curve
@@ -243,14 +242,14 @@ theorem isNode_of_mem_intersection_complementaryCurve
   intro U y
   let x := (I ⊔ U.ι.ker).subschemeι.base y
   have hx : x ∈ (I ⊔ U.ι.ker).support := by
-    change x ∈ ((I ⊔ U.ι.ker).support : Set X)
+    show x ∈ ((I ⊔ U.ι.ker).support : Set X)
     rw [← Scheme.IdealSheafData.range_subschemeι]
     exact ⟨y, rfl⟩
   have hx_inter : x ∈ I.support ⊓ U.ι.ker.support := by
     simpa only [Scheme.IdealSheafData.support_sup] using hx
   have hZcomp : U.ι.ker = Scheme.IdealSheafData.vanishingIdeal
       (⨆ C : {C : Set X // C ∈ irreducibleComponents X ∧ ¬ C ⊆ (I.support : Set X)},
-        Closeds.closure C.val) :=
+        Closeds.closure C.1) :=
     complementaryCurveIdeal_eq_union_irreducibleComponents hX_nodal I
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (X ↘ Spec (.of k))
   obtain ⟨C, hC, hCI, hxC⟩ := exists_mem_irreducibleComponents_of_mem_support_vanishingIdeal

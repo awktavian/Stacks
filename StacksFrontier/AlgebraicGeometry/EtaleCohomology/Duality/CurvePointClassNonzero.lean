@@ -152,9 +152,8 @@ private theorem isAffine_of_irreducibleSpace_of_not_isProper {k : Type u} [Field
   refine
     Stacks.AffineNoProperComponent.isAffine_of_topologicalKrullDim_le_one_of_forall_not_isProper
       k g hdim fun Z _ hP ↦ hg ?_
-  have hZ : Z.val = Set.univ :=
-    Set.eq_univ_of_univ_subset (Z.property.2 (IrreducibleSpace.isIrreducible_univ _)
-        (Set.subset_univ _))
+  have hZ : Z.1 = Set.univ :=
+    Set.eq_univ_of_univ_subset (Z.2.2 (IrreducibleSpace.isIrreducible_univ _) (Set.subset_univ _))
   have : Surjective (Stacks.AffineNoProperComponent.componentIdealSheafData Z).subschemeι := by
     rw [surjective_iff, ← Set.range_eq_univ,
       Stacks.AffineNoProperComponent.range_subschemeι_componentIdealSheafData, hZ]
@@ -398,7 +397,7 @@ private theorem pointClassNonzeroAt_of_opens {k : Type u} [Field k] [IsAlgClosed
   have hxw : (Ext.mk₀ (eY.inv ≫ S.g ≫ eC.hom)).comp ((Ext.mk₀ eC.inv).comp x₃ (zero_add 2))
       (zero_add 2) = zz := by
     rw [← hx₂, ← hx₃]
-    change (Ext.mk₀ (eY.inv ≫ S.g ≫ eC.hom)).comp ((Ext.mk₀ eC.inv).comp x₃ (zero_add 2))
+    show (Ext.mk₀ (eY.inv ≫ S.g ≫ eC.hom)).comp ((Ext.mk₀ eC.inv).comp x₃ (zero_add 2))
       (zero_add 2) = (Ext.mk₀ eY.inv).comp ((Ext.mk₀ S.g).comp x₃ (zero_add 2)) (zero_add 2)
     rw [Ext.mk₀_comp_mk₀_assoc, Ext.mk₀_comp_mk₀_assoc, Category.assoc, Category.assoc,
       Iso.hom_inv_id, Category.comp_id]

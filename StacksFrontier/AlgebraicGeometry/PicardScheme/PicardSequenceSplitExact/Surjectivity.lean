@@ -62,7 +62,7 @@ theorem schemePullbackClass_baseChangeSection_normalizedClass (T : BigFppfOver B
       (normalizedClass B hX hS f σ hσ T x) = 0 := by
   have hsplit := schemePullbackClass_baseChangeSection_baseChangeProj B hX hS f σ hσ T
     (Stacks.Picard.schemePullbackClassHom (baseChangeSection B hX hS f σ hσ T) x)
-  change Stacks.Picard.schemePullbackClassHom (baseChangeSection B hX hS f σ hσ T)
+  show Stacks.Picard.schemePullbackClassHom (baseChangeSection B hX hS f σ hσ T)
     (normalizedClass B hX hS f σ hσ T x) = 0
   exact (map_sub _ _ _).trans (sub_eq_zero.2 hsplit.symm)
 
@@ -324,7 +324,7 @@ private theorem exists_quasicoherentDescentData
   classical
   have hLinv : ∀ i, Stacks.SheafOfModules.IsInvertible
       (baseChange B hX hS f (E.X i)).presheaf
-      (baseChange B hX hS f (E.X i)).ringCatSheaf.property
+      (baseChange B hX hS f (E.X i)).ringCatSheaf.2
       (Stacks.Picard.picardRepresentative
         (baseChange B hX hS f (E.X i)).toRingedSpace (x i)).obj := fun i =>
     (Stacks.Picard.picardRepresentative
@@ -424,7 +424,7 @@ theorem surjective_toPicardFunctorHom
   obtain ⟨M, hMqc, hMiso⟩ := Stacks.Picard.exists_isQuasicoherent_nonempty_iso_component
     (baseChangeHypercover B hX hS f T E) h𝒰 D
   have hMinv : Stacks.SheafOfModules.IsInvertible (baseChange B hX hS f T).presheaf
-      (baseChange B hX hS f T).ringCatSheaf.property M := by
+      (baseChange B hX hS f T).ringCatSheaf.2 M := by
     refine Stacks.Picard.isInvertible_of_pullback_fpqcCover M hMqc
       ⟨baseChangeHypercover B hX hS f T E, h𝒰⟩ fun i => ?_
     refine Stacks.Picard.isInvertible_of_iso (((hMiso i).some.trans (hD i).some).symm) ?_
@@ -432,7 +432,7 @@ theorem surjective_toPicardFunctorHom
       (baseChange B hX hS f (E.X i)).toRingedSpace (x i)).property
   set c : picardAt B hX hS f T :=
     Stacks.SheafOfModules.picardClass (baseChange B hX hS f T).presheaf
-      (baseChange B hX hS f T).ringCatSheaf.property M hMinv with hc
+      (baseChange B hX hS f T).ringCatSheaf.2 M hMinv with hc
   refine ⟨c, ?_⟩
   refine eq_of_isCovering B hS (isSheaf_picardFunctor B hX hS f) T E hE fun i => ?_
   have hclass : picardMap B hX hS f (E.f i) c = x i :=

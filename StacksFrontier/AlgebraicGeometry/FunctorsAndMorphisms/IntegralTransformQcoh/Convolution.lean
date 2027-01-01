@@ -180,7 +180,7 @@ def convolutionIntegrand (K : (pullback X.hom Y.hom).Modules)
   (((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
       ⟨(fourierMukaiTripleProduct X.hom Y.hom Z.hom).presheaf, Presheaf.isSheaf_of_isSheaf_comp _
       ((fourierMukaiTripleProduct X.hom Y.hom Z.hom).presheaf) (forget₂ CommRingCat RingCat)
-      ((fourierMukaiTripleProduct X.hom Y.hom Z.hom).ringCatSheaf.property)⟩).obj
+      ((fourierMukaiTripleProduct X.hom Y.hom Z.hom).ringCatSheaf.2)⟩).obj
       (((Scheme.Modules.pullback (fourierMukaiPr12 X.hom Y.hom Z.hom)).obj K)))).obj
     ((Scheme.Modules.pullback (fourierMukaiPr23 X.hom Y.hom Z.hom)).obj L)
 
@@ -203,7 +203,7 @@ theorem isQuasicoherent_convolutionIntegrand (K : (pullback X.hom Y.hom).Modules
     (convolutionIntegrand R X Y Z K L).IsQuasicoherent := by
   have hK' := isQuasicoherent_pullback_fourierMukaiPr12 R X Y Z K hK
   have hL' := isQuasicoherent_pullback_fourierMukaiPr23 R X Y Z L hL
-  change ((((Stacks.SheafOfModules.Tensor.sheafTensor
+  show ((((Stacks.SheafOfModules.Tensor.sheafTensor
       ⟨(((fourierMukaiTripleProduct X.hom Y.hom Z.hom).toRingedSpace)).presheaf,
         (((fourierMukaiTripleProduct X.hom Y.hom Z.hom).toRingedSpace)).IsSheaf⟩).obj
       (((Scheme.Modules.pullback (fourierMukaiPr12 X.hom Y.hom Z.hom)).obj K))).obj
@@ -252,25 +252,23 @@ module with `B`. -/
 def tensorLeftFunctorMiddleIso (P : Scheme.{u}) (A B : P.Modules) :
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} ⟨P.presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ (P.presheaf) (forget₂ CommRingCat RingCat)
-        (P.ringCatSheaf.property)⟩).obj (A)) ⋙
+        (P.ringCatSheaf.2)⟩).obj (A)) ⋙
         ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} ⟨(P.toRingedSpace).presheaf,
             (P.toRingedSpace).IsSheaf⟩).flip.obj (B)) ≅
       ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} ⟨P.presheaf,
           Presheaf.isSheaf_of_isSheaf_comp _ (P.presheaf) (forget₂ CommRingCat RingCat)
-          (P.ringCatSheaf.property)⟩).obj
-              (((((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
+          (P.ringCatSheaf.2)⟩).obj (((((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
           ⟨P.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ (P.presheaf) (forget₂ CommRingCat RingCat)
-          (P.ringCatSheaf.property)⟩).obj (A))).obj B))) :=
+          (P.ringCatSheaf.2)⟩).obj (A))).obj B))) :=
   Functor.isoWhiskerLeft
       (((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} ⟨P.presheaf,
           Presheaf.isSheaf_of_isSheaf_comp _ (P.presheaf) (forget₂ CommRingCat RingCat)
-          (P.ringCatSheaf.property)⟩).obj (A)))
-      ((Stacks.SheafOfModules.TensorPower.tensorLeftIsoTensorRight (P).presheaf
-          (P).ringCatSheaf.property
+          (P.ringCatSheaf.2)⟩).obj (A)))
+      ((Stacks.SheafOfModules.TensorPower.tensorLeftIsoTensorRight (P).presheaf (P).ringCatSheaf.2
           (B))).symm ≪≫
     (Stacks.SheafOfModules.tensorLeftFunctorObjIso P.presheaf
-      P.ringCatSheaf.property B A).symm ≪≫
-    Stacks.SheafOfModules.Invertible.tensorLeftFunctorCongr P.presheaf P.ringCatSheaf.property
+      P.ringCatSheaf.2 B A).symm ≪≫
+    Stacks.SheafOfModules.Invertible.tensorLeftFunctorCongr P.presheaf P.ringCatSheaf.2
       (tensorSheafSwap P.toRingedSpace B A)
 
 /-! ### Composites of exact linear direct-sum-preserving functors -/
@@ -319,11 +317,11 @@ def projectionFormulaTargetIsoOfFunctor {C : Type v} [Category.{w} C] {T S : Sch
     (hpf : ∀ A, IsIso ((projectionFormulaTargetNatTrans h G).app (F.obj A))) :
     F ⋙ ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} ⟨S.presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ (S.presheaf) (forget₂ CommRingCat RingCat)
-        (S.ringCatSheaf.property)⟩).obj (((Scheme.Modules.pushforward h).obj G))) ≅
+        (S.ringCatSheaf.2)⟩).obj (((Scheme.Modules.pushforward h).obj G))) ≅
       F ⋙ Scheme.Modules.pullback h ⋙
         ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} ⟨T.presheaf,
             Presheaf.isSheaf_of_isSheaf_comp _ (T.presheaf) (forget₂ CommRingCat RingCat)
-            (T.ringCatSheaf.property)⟩).obj (G)) ⋙
+            (T.ringCatSheaf.2)⟩).obj (G)) ⋙
           Scheme.Modules.pushforward h :=
   NatIso.ofComponents
     (fun A => @asIso _ _ _ _ ((projectionFormulaTargetNatTrans h G).app (F.obj A)) (hpf A))
@@ -347,8 +345,7 @@ theorem isQuasicoherent_integrand_pullback_pr12
         Scheme.Modules.pullback (pullback.fst X.hom Y.hom) ⋙
         ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} ⟨(pullback X.hom Y.hom).presheaf,
             Presheaf.isSheaf_of_isSheaf_comp _ ((pullback X.hom Y.hom).presheaf)
-            (forget₂ CommRingCat RingCat) ((pullback X.hom Y.hom).ringCatSheaf.property)⟩).obj
-                (K.obj)) ⋙
+            (forget₂ CommRingCat RingCat) ((pullback X.hom Y.hom).ringCatSheaf.2)⟩).obj (K.obj)) ⋙
         Scheme.Modules.pullback (fourierMukaiPr12 X.hom Y.hom Z.hom)).obj M)).IsQuasicoherent :=
   Stacks.Modules.isQuasicoherent_pullback _ _
     (isQuasicoherent_tensorLeftFunctor_pullback R X Y K M)
@@ -370,8 +367,7 @@ def convolutionTripleIso (hL : PreservesFiniteLimits (quasicoherentIntegralTrans
         Scheme.Modules.pullback (pullback.fst Y.hom Z.hom) ⋙
         ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} ⟨(pullback Y.hom Z.hom).presheaf,
             Presheaf.isSheaf_of_isSheaf_comp _ ((pullback Y.hom Z.hom).presheaf)
-            (forget₂ CommRingCat RingCat) ((pullback Y.hom Z.hom).ringCatSheaf.property)⟩).obj
-                (L.obj)) ⋙
+            (forget₂ CommRingCat RingCat) ((pullback Y.hom Z.hom).ringCatSheaf.2)⟩).obj (L.obj)) ⋙
         Scheme.Modules.pushforward (pullback.snd Y.hom Z.hom) ≅
       (SheafOfModules.isQuasicoherent X.left.ringCatSheaf).ι ⋙
         pullbackTargetFunctor (fourierMukaiPr13 X.hom Y.hom Z.hom)
@@ -380,7 +376,7 @@ def convolutionTripleIso (hL : PreservesFiniteLimits (quasicoherentIntegralTrans
       X.left.ringCatSheaf).ι ⋙ Scheme.Modules.pullback (pullback.fst X.hom Y.hom) ⋙
       ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} ⟨(pullback X.hom Y.hom).presheaf,
           Presheaf.isSheaf_of_isSheaf_comp _ ((pullback X.hom Y.hom).presheaf)
-          (forget₂ CommRingCat RingCat) ((pullback X.hom Y.hom).ringCatSheaf.property)⟩).obj
+          (forget₂ CommRingCat RingCat) ((pullback X.hom Y.hom).ringCatSheaf.2)⟩).obj
           (K.obj))) (pr23ComparisonNatTrans L.obj)).app M) :=
     fun M => isIso_pr23ComparisonNatTrans_app L hL
       ⟨_, isQuasicoherent_tensorLeftFunctor_pullback R X Y K M⟩
@@ -388,7 +384,7 @@ def convolutionTripleIso (hL : PreservesFiniteLimits (quasicoherentIntegralTrans
       Scheme.Modules.pullback (pullback.fst X.hom Y.hom) ⋙
       ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} ⟨(pullback X.hom Y.hom).presheaf,
           Presheaf.isSheaf_of_isSheaf_comp _ ((pullback X.hom Y.hom).presheaf)
-          (forget₂ CommRingCat RingCat) ((pullback X.hom Y.hom).ringCatSheaf.property)⟩).obj
+          (forget₂ CommRingCat RingCat) ((pullback X.hom Y.hom).ringCatSheaf.2)⟩).obj
           (K.obj))) (pr23ComparisonNatTrans L.obj))
       (@NatIso.isIso_of_isIso_app _ _ _ _ _ _ _ happ) ≪≫
     Functor.isoWhiskerLeft
@@ -396,8 +392,7 @@ def convolutionTripleIso (hL : PreservesFiniteLimits (quasicoherentIntegralTrans
         Scheme.Modules.pullback (pullback.fst X.hom Y.hom) ⋙
         ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} ⟨(pullback X.hom Y.hom).presheaf,
             Presheaf.isSheaf_of_isSheaf_comp _ ((pullback X.hom Y.hom).presheaf)
-            (forget₂ CommRingCat RingCat) ((pullback X.hom Y.hom).ringCatSheaf.property)⟩).obj
-                (K.obj)) ⋙
+            (forget₂ CommRingCat RingCat) ((pullback X.hom Y.hom).ringCatSheaf.2)⟩).obj (K.obj)) ⋙
         Scheme.Modules.pullback (fourierMukaiPr12 X.hom Y.hom Z.hom) ⋙
         ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
             ⟨((fourierMukaiTripleProduct X.hom Y.hom Z.hom).toRingedSpace).presheaf,
@@ -432,7 +427,7 @@ def convolutionTripleIso (hL : PreservesFiniteLimits (quasicoherentIntegralTrans
           ⟨(fourierMukaiTripleProduct X.hom Y.hom Z.hom).presheaf,
           Presheaf.isSheaf_of_isSheaf_comp _
             ((fourierMukaiTripleProduct X.hom Y.hom Z.hom).presheaf) (forget₂ CommRingCat RingCat)
-          ((fourierMukaiTripleProduct X.hom Y.hom Z.hom).ringCatSheaf.property)⟩).obj
+          ((fourierMukaiTripleProduct X.hom Y.hom Z.hom).ringCatSheaf.2)⟩).obj
           (((Scheme.Modules.pullback (fourierMukaiPr12 X.hom Y.hom Z.hom)).obj K.obj))) ⋙
         ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
             ⟨((fourierMukaiTripleProduct X.hom Y.hom Z.hom).toRingedSpace).presheaf,
@@ -460,8 +455,7 @@ def integralTransformCompFormulaIso :
         Scheme.Modules.pullback (pullback.fst Y.hom Z.hom) ⋙
         ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} ⟨(pullback Y.hom Z.hom).presheaf,
             Presheaf.isSheaf_of_isSheaf_comp _ ((pullback Y.hom Z.hom).presheaf)
-            (forget₂ CommRingCat RingCat) ((pullback Y.hom Z.hom).ringCatSheaf.property)⟩).obj
-                (L.obj)) ⋙
+            (forget₂ CommRingCat RingCat) ((pullback Y.hom Z.hom).ringCatSheaf.2)⟩).obj (L.obj)) ⋙
         Scheme.Modules.pushforward (pullback.snd Y.hom Z.hom) :=
   Functor.isoWhiskerLeft (quasicoherentIntegralTransform R X Y K)
       (quasicoherentIntegralTransformData R Y Z L).comparison ≪≫
@@ -469,8 +463,7 @@ def integralTransformCompFormulaIso :
       (Scheme.Modules.pullback (pullback.fst Y.hom Z.hom) ⋙
         ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} ⟨(pullback Y.hom Z.hom).presheaf,
             Presheaf.isSheaf_of_isSheaf_comp _ ((pullback Y.hom Z.hom).presheaf)
-            (forget₂ CommRingCat RingCat) ((pullback Y.hom Z.hom).ringCatSheaf.property)⟩).obj
-                (L.obj)) ⋙
+            (forget₂ CommRingCat RingCat) ((pullback Y.hom Z.hom).ringCatSheaf.2)⟩).obj (L.obj)) ⋙
         Scheme.Modules.pushforward (pullback.snd Y.hom Z.hom))
 
 attribute [local instance] isAffineHom_ι_affineOpens in
@@ -498,7 +491,7 @@ theorem isIso_projectionFormulaMap_convolution
     (isQuasicoherent_convolutionIntegrand R X Y Z K.obj L.obj K.property L.property)
     (fun U => ?_) M.obj M.property
   let X' := sourceOver R X (U : X.left.Opens).ι
-  have : IsAffine X'.left := U.property
+  have : IsAffine X'.left := U.2
   have : IsAffineHom (sourceOverHom R X (U : X.left.Opens).ι).left :=
     isAffineHom_ι_affineOpens U
   have hK' := preservesFiniteColimits_quasicoherentIntegralTransform R X' Y
@@ -530,8 +523,7 @@ def integralTransformFormulaConvolutionIso
         Scheme.Modules.pullback (pullback.fst Y.hom Z.hom) ⋙
         ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} ⟨(pullback Y.hom Z.hom).presheaf,
             Presheaf.isSheaf_of_isSheaf_comp _ ((pullback Y.hom Z.hom).presheaf)
-            (forget₂ CommRingCat RingCat) ((pullback Y.hom Z.hom).ringCatSheaf.property)⟩).obj
-                (L.obj)) ⋙
+            (forget₂ CommRingCat RingCat) ((pullback Y.hom Z.hom).ringCatSheaf.2)⟩).obj (L.obj)) ⋙
         Scheme.Modules.pushforward (pullback.snd Y.hom Z.hom) ≅
       integralTransformFormula R X Z (convolutionKernel R X Y Z K L).obj :=
   convolutionTripleIso R X Y Z K L ((exactFunctor_iff _).mp hL).1 ≪≫

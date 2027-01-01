@@ -1,6 +1,5 @@
 module
 
-public import Mathlib.Topology.Spectral.Basic
 public import Mathlib.Topology.Spectral.ConstructibleTopology
 import StacksFrontier.Topology.Spectral.ConstructibleTopology
 
@@ -38,6 +37,16 @@ open Set Topology
 namespace Topology
 
 variable {X : Type*} [TopologicalSpace X]
+
+/-- A quasi-compact open subset of `X` is closed for the constructible topology: it is closed
+with quasi-compact complement *after* passing to complements, so `Uᶜ` is a subbasic
+constructible open. -/
+lemma isClosed_constructibleTopology_of_isCompact_of_isOpen {U : Set X}
+    (hUc : IsCompact U) (hUo : IsOpen U) :
+    IsClosed[constructibleTopology X] U :=
+  (@isOpen_compl_iff X U (constructibleTopology X)).mp <|
+    IsCompact.isOpen_constructibleTopology_of_isClosed (s := Uᶜ)
+      (by rwa [compl_compl]) hUo.isClosed_compl
 
 /-- If `z` belongs to every quasi-compact open neighbourhood of `x`, then `z` specializes to
 `x`. Only the fact that the quasi-compact opens form a basis is used. -/
@@ -91,7 +100,7 @@ theorem exists_specializes_or_exists_disjoint_nhds [SpectralSpace X] (x y : X) :
     exact not_disjoint_iff_nonempty_inter.mp (h U V hUo hUc hxU hVo hVc hyV)
   have hFclosed : ∀ i : ι, IsClosed[constructibleTopology X] (F i) := by
     rintro ⟨⟨U, V⟩, hUo, hUc, -, hVo, hVc, -⟩
-    exact IsCompact.isClosed_constructibleTopology_of_isOpen
+    exact isClosed_constructibleTopology_of_isCompact_of_isOpen
       (QuasiSeparatedSpace.inter_isCompact U V hUo hUc hVo hVc) (hUo.inter hVo)
   have hFdir : Directed (· ⊇ ·) F := by
     rintro ⟨⟨U₁, V₁⟩, hU₁o, hU₁c, hxU₁, hV₁o, hV₁c, hyV₁⟩

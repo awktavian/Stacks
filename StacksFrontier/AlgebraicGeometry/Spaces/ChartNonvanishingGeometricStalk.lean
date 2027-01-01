@@ -176,7 +176,7 @@ theorem chartZariskiStalkAddEquiv_germ (W : (chartScheme V.chart).Opens)
           (restrictToChart B S hS hX F V.chart) W ⟨⟨hw⟩⟩ t) =
       TopCat.Presheaf.germ (restrictToChart B S hS hX F V.chart).val.presheaf W
         (chartPoint B S hS X V) hw t := by
-  change Opens.pointFiberStalkHom (chartPoint B S hS X V)
+  show Opens.pointFiberStalkHom (chartPoint B S hS X V)
       (restrictToChart B S hS hX F V.chart).val.presheaf
       (Stacks.moduleStalkLargeFiberAddEquiv (chartZariskiPoint B S hS X V)
         (chartZariskiSheaf B S hS V) (restrictToChart B S hS hX F V.chart)
@@ -196,44 +196,44 @@ variable (X : AlgebraicSpaces B S hS)
 
 /-- The restriction `F|_V` of an `𝒪_X`-module to the scheme of an étale chart,
 `AlgebraicGeometry.Space.restrictToChart`, read as an `𝒪_V`-module of the scheme. -/
-noncomputable def chartRestrictionSchemeModule (F : Modules.{u, u} B S hS X.obj X.property)
-    (V : SmallEtale B S hS X.obj) : (chartScheme V).Modules :=
-  restrictToChart.{u, u} B S hS X.property F V
+noncomputable def chartRestrictionSchemeModule (F : Modules.{u, u} B S hS X.1 X.2)
+    (V : SmallEtale B S hS X.1) : (chartScheme V).Modules :=
+  restrictToChart.{u, u} B S hS X.2 F V
 
 /-- **The global section of the chart restriction attached to a section over the chart.** A
 section `σ` of `F` over an étale chart `V` restricts to the chart cut out by the whole of the
 scheme of `V`, and the sheafification unit of `AlgebraicGeometry.Space.restrictToChart` carries
 it to a global section of `F|_V`. -/
-noncomputable def chartRestrictionTopSection (F : Modules.{u, u} B S hS X.obj X.property)
-    (V : SmallEtale B S hS X.obj) (σ : F.val.obj (op V)) :
+noncomputable def chartRestrictionTopSection (F : Modules.{u, u} B S hS X.1 X.2)
+    (V : SmallEtale B S hS X.1) (σ : F.val.obj (op V)) :
     Γ(chartRestrictionSchemeModule B S hS X F V, ⊤) := by
   let J := Opens.grothendieckTopology (chartScheme V)
   letI : HasSheafify J AddCommGrpCat.{u} :=
     hasSheafifyEssentiallySmallSite.{_, _, _, _, u} _ _
   letI : J.WEqualsLocallyBijective AddCommGrpCat.{u} :=
     GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall.{_, _, _, _, u} _
-  exact (CategoryTheory.toSheafify J (chartRestrictionPresheaf B S hS X.property F V).presheaf).app
+  exact (CategoryTheory.toSheafify J (chartRestrictionPresheaf B S hS X.2 F V).presheaf).app
     (op ⊤) (ULift.up (F.val.map (chartOpensTopHom B S hS X V).op σ))
 
 /-- **Every global section of the chart restriction comes from a section over the chart**: the
 presheaf which `AlgebraicGeometry.Space.restrictToChart` sheafifies is already a sheaf, so its
 sheafification unit is bijective, and the chart cut out by the whole scheme is the chart. -/
-theorem surjective_chartRestrictionTopSection (F : Modules.{u, u} B S hS X.obj X.property)
-    (V : SmallEtale B S hS X.obj) :
+theorem surjective_chartRestrictionTopSection (F : Modules.{u, u} B S hS X.1 X.2)
+    (V : SmallEtale B S hS X.1) :
     Function.Surjective (chartRestrictionTopSection B S hS X F V) := by
   let J := Opens.grothendieckTopology (chartScheme V)
   let : HasSheafify J AddCommGrpCat.{u} :=
     hasSheafifyEssentiallySmallSite.{_, _, _, _, u} _ _
   let : J.WEqualsLocallyBijective AddCommGrpCat.{u} :=
     GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall.{_, _, _, _, u} _
-  have hP : Presheaf.IsSheaf J (chartRestrictionPresheaf B S hS X.property F V).presheaf :=
+  have hP : Presheaf.IsSheaf J (chartRestrictionPresheaf B S hS X.2 F V).presheaf :=
     (chartRestrictionSheaf B S hS X F V).isSheaf
   have := isIso_toSheafify J hP
   have hbij : Function.Bijective
-      ((CategoryTheory.toSheafify J (chartRestrictionPresheaf B S hS X.property F V).presheaf).app
+      ((CategoryTheory.toSheafify J (chartRestrictionPresheaf B S hS X.2 F V).presheaf).app
         (op ⊤)) :=
     ConcreteCategory.bijective_of_isIso
-      ((CategoryTheory.toSheafify J (chartRestrictionPresheaf B S hS X.property F V).presheaf).app
+      ((CategoryTheory.toSheafify J (chartRestrictionPresheaf B S hS X.2 F V).presheaf).app
         (op ⊤))
   intro t
   obtain ⟨⟨s⟩, hs⟩ := hbij.2 t
@@ -247,7 +247,7 @@ theorem surjective_chartRestrictionTopSection (F : Modules.{u, u} B S hS X.obj X
       (chartOpensTopHom B S hS X V).op s).symm.trans
       ((PresheafOfModules.congr_map_apply F.val hh s).trans
         (ConcreteCategory.congr_hom (F.val.presheaf.map_id _) s))
-  change (CategoryTheory.toSheafify J (chartRestrictionPresheaf B S hS X.property F V).presheaf).app
+  show (CategoryTheory.toSheafify J (chartRestrictionPresheaf B S hS X.2 F V).presheaf).app
     (op ⊤) (ULift.up (F.val.map (chartOpensTopHom B S hS X V).op
       (F.val.map (inv (chartOpensTopHom B S hS X V)).op s))) = t
   rwa [e]
@@ -255,12 +255,12 @@ theorem surjective_chartRestrictionTopSection (F : Modules.{u, u} B S hS X.obj X
 /-- The Zariski germ, at the point under the chosen lift of a geometric point, of the global
 section attached to a section over the chart is the germ of the section over the whole scheme
 of the chart. -/
-theorem chartZariskiSectionGerm_top {x : GeometricPoint B S hS X.obj} (N : SmallEtaleNeighborhood x)
-    (F : Modules.{u, u} B S hS X.obj X.property) (σ : F.val.obj (op N.chart)) :
-    Stacks.moduleStalkLargeGerm (chartZariskiPoint B S hS X.obj N) (chartZariskiSheaf B S hS N)
-        (restrictToChart B S hS X.property F N.chart) ⊤ ⟨⟨trivial⟩⟩
+theorem chartZariskiSectionGerm_top {x : GeometricPoint B S hS X.1} (N : SmallEtaleNeighborhood x)
+    (F : Modules.{u, u} B S hS X.1 X.2) (σ : F.val.obj (op N.chart)) :
+    Stacks.moduleStalkLargeGerm (chartZariskiPoint B S hS X.1 N) (chartZariskiSheaf B S hS N)
+        (restrictToChart B S hS X.2 F N.chart) ⊤ ⟨⟨trivial⟩⟩
         (chartRestrictionTopSection B S hS X F N.chart σ) =
-      chartZariskiSectionGerm B S hS X.property N F ⊤ trivial
+      chartZariskiSectionGerm B S hS X.2 N F ⊤ trivial
         (F.val.map (chartOpensTopHom B S hS X N.chart).op σ) :=
   rfl
 
@@ -276,93 +276,93 @@ The Zariski stalk `(F|_V)_v` base changes to `F_{x̄}` (Stacks 05VP,
 `AlgebraicGeometry.Space.isIso_chartStalkTensorComparison`) along the local homomorphism
 `𝒪_{V, v} ⟶ 𝒪_{X, x̄}`, carrying germs to germs, and membership in `𝔪 M` is detected after a
 local base change (`ModuleCat.one_tmul_mem_maximalIdeal_smul_top_iff`). -/
-theorem mem_nonvanishingLocus_chartRestrictionTopSection_iff {x : GeometricPoint B S hS X.obj}
-    (N : SmallEtaleNeighborhood x) (F : Modules.{u, u} B S hS X.obj X.property)
+theorem mem_nonvanishingLocus_chartRestrictionTopSection_iff {x : GeometricPoint B S hS X.1}
+    (N : SmallEtaleNeighborhood x) (F : Modules.{u, u} B S hS X.1 X.2)
     [F.IsQuasicoherentOnSite] (σ : F.val.obj (op N.chart)) :
-    letI : IsLocalRing ↥(etaleLocalRing B S hS X.obj x) :=
-      isLocalRing_etaleLocalRing B S hS X.obj X.property x
-    chartPoint B S hS X.obj N ∈ Stacks.Ample.nonvanishingLocus
+    letI : IsLocalRing ↥(etaleLocalRing B S hS X.1 x) :=
+      isLocalRing_etaleLocalRing B S hS X.1 X.2 x
+    chartPoint B S hS X.1 N ∈ Stacks.Ample.nonvanishingLocus
         (chartRestrictionSchemeModule B S hS X F N.chart)
         (chartRestrictionTopSection B S hS X F N.chart σ) ↔
       geometricModuleStalkGerm B S hS X x F N σ ∉
-        (IsLocalRing.maximalIdeal ↥(etaleLocalRing B S hS X.obj x) • ⊤ :
-          Submodule ↥(etaleLocalRing B S hS X.obj x) (geometricModuleStalk B S hS X x F)) := by
-  let : IsLocalRing ↥(etaleLocalRing B S hS X.obj x) :=
-    isLocalRing_etaleLocalRing B S hS X.obj X.property x
-  have := isLocalHom_chartLocalRingToEtaleLocalRing B S hS X.obj X.property N
+        (IsLocalRing.maximalIdeal ↥(etaleLocalRing B S hS X.1 x) • ⊤ :
+          Submodule ↥(etaleLocalRing B S hS X.1 x) (geometricModuleStalk B S hS X x F)) := by
+  let : IsLocalRing ↥(etaleLocalRing B S hS X.1 x) :=
+    isLocalRing_etaleLocalRing B S hS X.1 X.2 x
+  have := isLocalHom_chartLocalRingToEtaleLocalRing B S hS X.1 X.2 N
   set s₀ := F.val.map (chartOpensTopHom B S hS X N.chart).op σ with hs₀
-  set w := chartZariskiSectionGerm B S hS X.property N F ⊤ trivial s₀ with hw
+  set w := chartZariskiSectionGerm B S hS X.2 N F ⊤ trivial s₀ with hw
   -- the Zariski stalk at the point of the site, read as the ordinary stalk
-  let e' : chartZariskiModuleStalk B S hS X.obj X.property N F ≃ₗ[chartLocalRing B S hS X.obj N]
+  let e' : chartZariskiModuleStalk B S hS X.1 X.2 N F ≃ₗ[chartLocalRing B S hS X.1 N]
       TopCat.Presheaf.stalk (C := Ab.{u}) (chartRestrictionSchemeModule B S hS X F N.chart).presheaf
-        (chartPoint B S hS X.obj N) :=
-    { toFun := chartZariskiStalkAddEquiv B S hS X.property N F
-      invFun := (chartZariskiStalkAddEquiv B S hS X.property N F).symm
-      map_add' := map_add (chartZariskiStalkAddEquiv B S hS X.property N F)
-      map_smul' := chartZariskiStalkAddEquiv_smul B S hS X.property N F
-      left_inv := (chartZariskiStalkAddEquiv B S hS X.property N F).left_inv
-      right_inv := (chartZariskiStalkAddEquiv B S hS X.property N F).right_inv }
+        (chartPoint B S hS X.1 N) :=
+    { toFun := chartZariskiStalkAddEquiv B S hS X.2 N F
+      invFun := (chartZariskiStalkAddEquiv B S hS X.2 N F).symm
+      map_add' := map_add (chartZariskiStalkAddEquiv B S hS X.2 N F)
+      map_smul' := chartZariskiStalkAddEquiv_smul B S hS X.2 N F
+      left_inv := (chartZariskiStalkAddEquiv B S hS X.2 N F).left_inv
+      right_inv := (chartZariskiStalkAddEquiv B S hS X.2 N F).right_inv }
   -- the germ of the global section is the image of `w` in the ordinary stalk
   have hgerm : ((chartRestrictionSchemeModule B S hS X F N.chart).presheaf.Γgerm
-      (chartPoint B S hS X.obj N)).hom (chartRestrictionTopSection B S hS X F N.chart σ) = e' w :=
-    (chartZariskiStalkAddEquiv_germ B S hS X.property N F ⊤ trivial
+      (chartPoint B S hS X.1 N)).hom (chartRestrictionTopSection B S hS X F N.chart σ) = e' w :=
+    (chartZariskiStalkAddEquiv_germ B S hS X.2 N F ⊤ trivial
       (chartRestrictionTopSection B S hS X F N.chart σ)).symm
   -- the geometric germ is the comparison of Stacks 05VP applied to `1 ⊗ w`
-  have hcmp : chartStalkTensorComparison B S hS X.property N F
-      ((1 : ↥(etaleLocalRing B S hS X.obj x)) ⊗ₜ[↥(chartLocalRing B S hS X.obj N),
-        chartLocalRingToEtaleLocalRing B S hS X.obj X.property N] w) =
+  have hcmp : chartStalkTensorComparison B S hS X.2 N F
+      ((1 : ↥(etaleLocalRing B S hS X.1 x)) ⊗ₜ[↥(chartLocalRing B S hS X.1 N),
+        chartLocalRingToEtaleLocalRing B S hS X.1 X.2 N] w) =
       geometricModuleStalkGerm B S hS X x F N σ :=
-    (chartStalkTensorComparison_germ B S hS X.property N F ⊤ trivial s₀).trans
+    (chartStalkTensorComparison_germ B S hS X.2 N F ⊤ trivial s₀).trans
       (geometricModuleStalkGerm_map B S hS X x F (chartOpenNeighborhoodHom B S hS N ⊤ trivial) σ)
-  have := isIso_chartStalkTensorComparison B S hS X.property N F
-  let c := (asIso (chartStalkTensorComparison B S hS X.property N F)).toLinearEquiv
+  have := isIso_chartStalkTensorComparison B S hS X.2 N F
+  let c := (asIso (chartStalkTensorComparison B S hS X.2 N F)).toLinearEquiv
   rw [Stacks.Ample.mem_nonvanishingLocus_iff, hgerm, ← hcmp]
   exact not_congr ((LinearEquiv.mem_smul_top_iff e' _ w).trans
     ((ModuleCat.one_tmul_mem_maximalIdeal_smul_top_iff
-      (chartLocalRingToEtaleLocalRing B S hS X.obj X.property N) w).symm.trans
+      (chartLocalRingToEtaleLocalRing B S hS X.1 X.2 N) w).symm.trans
       (LinearEquiv.mem_smul_top_iff c _ _).symm))
 
 /-! ### Stability under morphisms of étale charts -/
 
 /-- The small étale neighbourhood obtained by pushing a neighbourhood forward along a morphism
 of étale charts. -/
-noncomputable def SmallEtaleNeighborhood.push {x : GeometricPoint B S hS X.obj}
-    (N : SmallEtaleNeighborhood x) {W : SmallEtale B S hS X.obj} (h : N.chart ⟶ W) :
+noncomputable def SmallEtaleNeighborhood.push {x : GeometricPoint B S hS X.1}
+    (N : SmallEtaleNeighborhood x) {W : SmallEtale B S hS X.1} (h : N.chart ⟶ W) :
     SmallEtaleNeighborhood x where
   chart := W
-  point := N.point ≫ (SmallEtale.toOver B S hS X.obj).map h
-  point_comp := (congrArg (fun k : yoneda.obj N.chart.obj.left ⟶ X.obj => k.app _ N.point)
+  point := N.point ≫ (SmallEtale.toOver B S hS X.1).map h
+  point_comp := (congrArg (fun k : yoneda.obj N.chart.obj.left ⟶ X.1 => k.app _ N.point)
     (CostructuredArrow.w h.hom)).trans N.point_comp
 
 /-- The morphism of small étale neighbourhoods into the pushed neighbourhood. -/
-noncomputable def SmallEtaleNeighborhood.toPush {x : GeometricPoint B S hS X.obj}
-    (N : SmallEtaleNeighborhood x) {W : SmallEtale B S hS X.obj} (h : N.chart ⟶ W) :
+noncomputable def SmallEtaleNeighborhood.toPush {x : GeometricPoint B S hS X.1}
+    (N : SmallEtaleNeighborhood x) {W : SmallEtale B S hS X.1} (h : N.chart ⟶ W) :
     N ⟶ SmallEtaleNeighborhood.push B S hS X N h where
   hom := h
   point_comp := rfl
 
 /-- The point of the pushed neighbourhood is the image of the point of the neighbourhood. -/
-theorem chartPoint_push {x : GeometricPoint B S hS X.obj} (N : SmallEtaleNeighborhood x)
-    {W : SmallEtale B S hS X.obj} (h : N.chart ⟶ W) :
-    chartPoint B S hS X.obj (SmallEtaleNeighborhood.push B S hS X N h) =
-      ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map h)).base
-        (chartPoint B S hS X.obj N) := by
-  change ((BigFppfOver.toScheme B S hS).map (N.point ≫ _)).base _ = _
+theorem chartPoint_push {x : GeometricPoint B S hS X.1} (N : SmallEtaleNeighborhood x)
+    {W : SmallEtale B S hS X.1} (h : N.chart ⟶ W) :
+    chartPoint B S hS X.1 (SmallEtaleNeighborhood.push B S hS X N h) =
+      ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map h)).base
+        (chartPoint B S hS X.1 N) := by
+  show ((BigFppfOver.toScheme B S hS).map (N.point ≫ _)).base _ = _
   rw [Functor.map_comp]
   rfl
 
 /-- Every point of the scheme of an étale chart is the point of a small étale neighbourhood
 obtained from a geometric representative. -/
-private theorem exists_chartPoint_ofChartGeometricPoint_eq (V : SmallEtale B S hS X.obj)
+private theorem exists_chartPoint_ofChartGeometricPoint_eq (V : SmallEtale B S hS X.1)
     (z : chartScheme V) :
-    ∃ ybar, chartPoint B S hS X.obj
+    ∃ ybar, chartPoint B S hS X.1
       (SmallEtaleNeighborhood.ofChartGeometricPoint B S hS X V ybar) = z := by
   obtain ⟨ybar, hybar⟩ := exists_geometricRepresentative B S hS
-    (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V))
-    ((pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.obj).obj V)).symm z)
+    (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V))
+    ((pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.1).obj V)).symm z)
   refine ⟨ybar, ?_⟩
   rw [chartPoint_ofChartGeometricPoint, hybar]
-  exact (pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.obj).obj V)).apply_symm_apply z
+  exact (pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.1).obj V)).apply_symm_apply z
 
 /-- **The nonvanishing locus of a restricted section is the inverse image of the nonvanishing
 locus.** For a quasi-coherent `F`, a morphism `h : Z ⟶ W` of étale charts and a section `σ` of
@@ -372,12 +372,11 @@ geometric stalk at one geometric point over `z`
 (`AlgebraicGeometry.Space.mem_nonvanishingLocus_chartRestrictionTopSection_iff`), where the two
 germs agree. -/
 theorem mem_nonvanishingLocus_chartRestrictionTopSection_map_iff
-    (F : Modules.{u, u} B S hS X.obj
-        X.property) [F.IsQuasicoherentOnSite] {Z W : SmallEtale B S hS X.obj}
+    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite] {Z W : SmallEtale B S hS X.1}
     (h : Z ⟶ W) (σ : F.val.obj (op W)) (z : chartScheme Z) :
     z ∈ Stacks.Ample.nonvanishingLocus (chartRestrictionSchemeModule B S hS X F Z)
         (chartRestrictionTopSection B S hS X F Z (F.val.map h.op σ)) ↔
-      ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map h)).base z ∈
+      ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map h)).base z ∈
         Stacks.Ample.nonvanishingLocus (chartRestrictionSchemeModule B S hS X F W)
           (chartRestrictionTopSection B S hS X F W σ) := by
   obtain ⟨ybar, hz⟩ := exists_chartPoint_ofChartGeometricPoint_eq B S hS X Z z
@@ -386,8 +385,8 @@ theorem mem_nonvanishingLocus_chartRestrictionTopSection_map_iff
     (F.val.map h.op σ)
   have h2 := mem_nonvanishingLocus_chartRestrictionTopSection_iff B S hS X
     (SmallEtaleNeighborhood.push B S hS X N h) F σ
-  have hz2 : chartPoint B S hS X.obj (SmallEtaleNeighborhood.push B S hS X N h) =
-      ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map h)).base z := by
+  have hz2 : chartPoint B S hS X.1 (SmallEtaleNeighborhood.push B S hS X N h) =
+      ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map h)).base z := by
     rw [← hz]
     exact chartPoint_push B S hS X N h
   rw [hz] at h1
@@ -400,18 +399,17 @@ theorem mem_nonvanishingLocus_chartRestrictionTopSection_map_iff
 chart is that chart, and a section lies in the nonvanishing locus there exactly when its germ at
 the geometric point of that neighbourhood is not in `𝔪_{x̄} F_{x̄}`. -/
 theorem exists_mem_nonvanishingLocus_chartRestrictionTopSection_iff
-    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite] (V : SmallEtale B S
-        hS X.obj)
+    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite] (V : SmallEtale B S hS X.1)
     (z : chartScheme V) :
-    ∃ (x : GeometricPoint B S hS X.obj) (N : SmallEtaleNeighborhood x) (e : N.chart = V),
-      letI : IsLocalRing ↥(etaleLocalRing B S hS X.obj x) :=
-        isLocalRing_etaleLocalRing B S hS X.obj X.property x
+    ∃ (x : GeometricPoint B S hS X.1) (N : SmallEtaleNeighborhood x) (e : N.chart = V),
+      letI : IsLocalRing ↥(etaleLocalRing B S hS X.1 x) :=
+        isLocalRing_etaleLocalRing B S hS X.1 X.2 x
       ∀ σ : F.val.obj (op V),
         z ∈ Stacks.Ample.nonvanishingLocus (chartRestrictionSchemeModule B S hS X F V)
             (chartRestrictionTopSection B S hS X F V σ) ↔
           geometricModuleStalkGerm B S hS X x F N (e ▸ σ) ∉
-            (IsLocalRing.maximalIdeal ↥(etaleLocalRing B S hS X.obj x) • ⊤ :
-              Submodule ↥(etaleLocalRing B S hS X.obj x) (geometricModuleStalk B S hS X x F)) := by
+            (IsLocalRing.maximalIdeal ↥(etaleLocalRing B S hS X.1 x) • ⊤ :
+              Submodule ↥(etaleLocalRing B S hS X.1 x) (geometricModuleStalk B S hS X x F)) := by
   obtain ⟨ybar, hz⟩ := exists_chartPoint_ofChartGeometricPoint_eq B S hS X V z
   refine ⟨_, SmallEtaleNeighborhood.ofChartGeometricPoint B S hS X V ybar, rfl, fun σ => ?_⟩
   have h1 := mem_nonvanishingLocus_chartRestrictionTopSection_iff B S hS X
@@ -421,8 +419,7 @@ theorem exists_mem_nonvanishingLocus_chartRestrictionTopSection_iff
 /-- **A sum of sections can only fail to vanish where one of the summands does**, on an étale
 chart. -/
 theorem nonvanishingLocus_chartRestrictionTopSection_add_subset
-    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite] (V : SmallEtale B S
-        hS X.obj)
+    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite] (V : SmallEtale B S hS X.1)
     (σ τ : F.val.obj (op V)) :
     Stacks.Ample.nonvanishingLocus (chartRestrictionSchemeModule B S hS X F V)
         (chartRestrictionTopSection B S hS X F V (σ + τ)) ⊆
@@ -441,10 +438,8 @@ theorem nonvanishingLocus_chartRestrictionTopSection_add_subset
 /-- **A multiple of a section can only fail to vanish where the section does**, on an étale
 chart. -/
 theorem nonvanishingLocus_chartRestrictionTopSection_smul_subset
-    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite] (V : SmallEtale B S
-        hS X.obj)
-    (r : ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.obj X.property).O)).obj.obj
+    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite] (V : SmallEtale B S hS X.1)
+    (r : ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).obj.obj
       (op V)) (σ : F.val.obj (op V)) :
     Stacks.Ample.nonvanishingLocus (chartRestrictionSchemeModule B S hS X F V)
         (chartRestrictionTopSection B S hS X F V (r • σ)) ⊆
@@ -459,8 +454,7 @@ theorem nonvanishingLocus_chartRestrictionTopSection_smul_subset
 
 /-- The zero section vanishes everywhere, on an étale chart. -/
 theorem nonvanishingLocus_chartRestrictionTopSection_zero
-    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite] (V : SmallEtale B S
-        hS X.obj) :
+    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite] (V : SmallEtale B S hS X.1) :
     Stacks.Ample.nonvanishingLocus (chartRestrictionSchemeModule B S hS X F V)
         (chartRestrictionTopSection B S hS X F V 0) = ∅ := by
   refine Set.eq_empty_of_forall_notMem fun z hz => ?_
@@ -472,12 +466,10 @@ theorem nonvanishingLocus_chartRestrictionTopSection_zero
 /-- **A linear combination of sections can only fail to vanish where one of them does**, on an
 étale chart. -/
 theorem nonvanishingLocus_chartRestrictionTopSection_sum_subset
-    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite] (V : SmallEtale B S
-        hS X.obj)
+    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite] (V : SmallEtale B S hS X.1)
     {ι : Type*} (s : Finset ι)
     (r : ι →
-      ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.obj X.property).O)).obj.obj
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).obj.obj
         (op V)) (σ : ι → F.val.obj (op V)) :
     Stacks.Ample.nonvanishingLocus (chartRestrictionSchemeModule B S hS X F V)
         (chartRestrictionTopSection B S hS X F V (∑ i ∈ s, r i • σ i)) ⊆

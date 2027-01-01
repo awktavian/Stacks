@@ -206,7 +206,7 @@ theorem isomSection_eq_of_isomSpaceToRelationSpace_app_eq (W : BigFppfOver B S h
         𝒳.val x.hom.hom).val.p
       ((isomToRelation B S hS Z hZ x).toFunctor.obj ⟨W, Discrete.mk s⟩)
       ((isomToRelation B S hS Z hZ x).toFunctor.obj ⟨W, Discrete.mk s'⟩)
-      (𝟙 W) (Functor.Fiber.fiberInclusion.map i.hom) i.hom.property
+      (𝟙 W) (Functor.Fiber.fiberInclusion.map i.hom) i.hom.2
   have hgb : g.base = 𝟙 W :=
     (isomToRelation_map_hbase B S hS Z hZ x g).symm.trans hhb.symm
   have hsec : s = (isomSpaceOverSpace B S hS Z hZ x x).map (𝟙 W).op s' := by
@@ -271,7 +271,7 @@ theorem isomSpaceToRelationSpace_comp_relationSourceMap :
       isomSpaceOverSpaceProj B S hS Z hZ x x := by
   refine Functor.presheafHom_ext fun V s => ?_
   obtain ⟨V⟩ := V
-  change (SelfIntersection.relationSourceMap
+  show (SelfIntersection.relationSourceMap
         (algebraicSpaceStackTautologicalPresentation.{u, w} B S hS Z hZ) eR).app (op V)
       ((isomSpaceToRelationSpace B S hS Z hZ x eR).app (op V) s) =
     (isomSpaceOverSpaceProj B S hS Z hZ x x).app (op V) s

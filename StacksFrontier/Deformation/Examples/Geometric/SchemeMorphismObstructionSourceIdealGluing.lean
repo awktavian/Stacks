@@ -52,12 +52,12 @@ variable {X : TopCat.{u}} {A B : Sheaf (Opens.grothendieckTopology X) CommRingCa
 /-- The restriction of a section of the kernel ideal of `φ` to a smaller open. -/
 def kernelRes {U V : Opens X} (h : V ≤ U) (a : ↥(kernelIdeal φ.hom (op U))) :
     ↥(kernelIdeal φ.hom (op V)) :=
-  ⟨(A.obj.map (homOfLE h).op).hom a.val, map_kernel φ.hom (homOfLE h).op a.property⟩
+  ⟨(A.obj.map (homOfLE h).op).hom a.1, map_kernel φ.hom (homOfLE h).op a.2⟩
 
 variable {φ} in
 /-- The underlying section of a restricted kernel section is the restriction in `𝒜`. -/
 @[simp] theorem kernelRes_val {U V : Opens X} (h : V ≤ U) (a : ↥(kernelIdeal φ.hom (op U))) :
-    (kernelRes φ h a).val = (A.obj.map (homOfLE h).op).hom a.val :=
+    (kernelRes φ h a).1 = (A.obj.map (homOfLE h).op).hom a.1 :=
   rfl
 
 variable {φ} in
@@ -66,8 +66,8 @@ theorem kernelRes_kernelRes {U V W : Opens X} (h : V ≤ U) (h' : W ≤ V)
     (a : ↥(kernelIdeal φ.hom (op U))) :
     kernelRes φ h' (kernelRes φ h a) = kernelRes φ (h'.trans h) a := by
   refine Subtype.ext ?_
-  change (A.obj.map (homOfLE h').op).hom ((A.obj.map (homOfLE h).op).hom a.val) =
-    (A.obj.map (homOfLE (h'.trans h)).op).hom a.val
+  show (A.obj.map (homOfLE h').op).hom ((A.obj.map (homOfLE h).op).hom a.1) =
+    (A.obj.map (homOfLE (h'.trans h)).op).hom a.1
   rw [← CommRingCat.comp_apply, ← Functor.map_comp]
   rfl
 
@@ -75,14 +75,14 @@ variable {φ} in
 /-- Restriction of kernel sections is additive. -/
 theorem kernelRes_add {U V : Opens X} (h : V ≤ U) (a b : ↥(kernelIdeal φ.hom (op U))) :
     kernelRes φ h (a + b) = kernelRes φ h a + kernelRes φ h b :=
-  Subtype.ext (map_add (A.obj.map (homOfLE h).op).hom a.val b.val)
+  Subtype.ext (map_add (A.obj.map (homOfLE h).op).hom a.1 b.1)
 
 variable {φ} in
 /-- Restricting `r • a` gives the restriction of `r` acting on the restriction of `a`. -/
 theorem kernelRes_smul {U V : Opens X} (h : V ≤ U) (r : ↥(A.obj.obj (op U)))
     (a : ↥(kernelIdeal φ.hom (op U))) :
     kernelRes φ h (r • a) = (A.obj.map (homOfLE h).op).hom r • kernelRes φ h a :=
-  Subtype.ext (map_mul (A.obj.map (homOfLE h).op).hom r a.val)
+  Subtype.ext (map_mul (A.obj.map (homOfLE h).op).hom r a.1)
 
 variable {G} in
 /-- Restricting a section of `𝒢` twice is restricting it once. -/
@@ -120,7 +120,7 @@ theorem presentationScalar_res {U V W : Opens X} (hV : V ≤ U) (hW : W ≤ V)
         (presentationScalar φ (op U) r) =
       ((Stacks.SheafOfModules.Tensor.ringSheaf B).obj.map (homOfLE hW).op).hom
         (presentationScalar φ (op V) ((A.obj.map (homOfLE hV).op).hom r)) := by
-  change (B.obj.map (homOfLE (hW.trans hV)).op).hom ((φ.hom.app (op U)).hom r) =
+  show (B.obj.map (homOfLE (hW.trans hV)).op).hom ((φ.hom.app (op U)).hom r) =
     (B.obj.map (homOfLE hW).op).hom ((φ.hom.app (op V)).hom ((A.obj.map (homOfLE hV).op).hom r))
   rw [← CommRingCat.comp_apply, ← CommRingCat.comp_apply, ← CommRingCat.comp_apply,
     ← φ.hom.naturality, ← φ.hom.naturality, ← Category.assoc, ← Functor.map_comp]
@@ -157,29 +157,28 @@ abbrev abSheaf : TopCat.Sheaf AddCommGrpCat.{u} X := ⟨G.val.presheaf, G.isShea
 
 /-- The open around a point of `U` on which a kernel section has a chosen value. -/
 def localOpen {U : Opens X} (a : ↥(kernelIdeal φ.hom (op U))) (x : U) : Opens X :=
-  Classical.choose (L.exists_local a x.val x.property)
+  Classical.choose (L.exists_local a x.1 x.2)
 
 /-- The open `localOpen a x` is contained in `U`. -/
 theorem localOpen_le {U : Opens X} (a : ↥(kernelIdeal φ.hom (op U))) (x : U) :
     L.localOpen a x ≤ U :=
-  Classical.choose (Classical.choose_spec (L.exists_local a x.val x.property))
+  Classical.choose (Classical.choose_spec (L.exists_local a x.1 x.2))
 
 /-- The point `x` lies in `localOpen a x`. -/
 theorem mem_localOpen {U : Opens X} (a : ↥(kernelIdeal φ.hom (op U))) (x : U) :
-    x.val ∈ L.localOpen a x :=
-  (Classical.choose_spec (Classical.choose_spec (L.exists_local a x.val x.property))).1
+    x.1 ∈ L.localOpen a x :=
+  (Classical.choose_spec (Classical.choose_spec (L.exists_local a x.1 x.2))).1
 
 /-- The chosen value of a kernel section near a point. -/
 def localValue {U : Opens X} (a : ↥(kernelIdeal φ.hom (op U))) (x : U) :
     ↥(G.val.obj (op (L.localOpen a x))) :=
-  Classical.choose (Classical.choose_spec
-      (Classical.choose_spec (L.exists_local a x.val x.property))).2
+  Classical.choose (Classical.choose_spec (Classical.choose_spec (L.exists_local a x.1 x.2))).2
 
 /-- The chosen value `localValue a x` is a value of the restriction of `a` to `localOpen a x`. -/
 theorem localValue_spec {U : Opens X} (a : ↥(kernelIdeal φ.hom (op U))) (x : U) :
     L.R _ (kernelRes φ (L.localOpen_le a x) a) (L.localValue a x) :=
   Classical.choose_spec
-    (Classical.choose_spec (Classical.choose_spec (L.exists_local a x.val x.property))).2
+    (Classical.choose_spec (Classical.choose_spec (L.exists_local a x.1 x.2))).2
 
 /-- A value of a restricted kernel section restricts to a value of the doubly restricted one. -/
 private theorem R_res_res {U V W : Opens X} {a : ↥(kernelIdeal φ.hom (op U))}
@@ -201,7 +200,7 @@ on each `localOpen a x`. -/
 theorem exists_glue {U : Opens X} (a : ↥(kernelIdeal φ.hom (op U))) :
     ∃! s : ↥(G.val.obj (op U)), ∀ x : U,
       G.val.map (homOfLE (L.localOpen_le a x)).op s = L.localValue a x := by
-  have hc : TopCat.Presheaf.IsCompatible (abSheaf (G := G)).obj (fun x : U => L.localOpen a x)
+  have hc : TopCat.Presheaf.IsCompatible (abSheaf (G := G)).1 (fun x : U => L.localOpen a x)
       (fun x => L.localValue a x) := fun x y =>
     L.res_eq_of_R a _ _ inf_le_left inf_le_right (L.localValue_spec a x) (L.localValue_spec a y)
   exact TopCat.Sheaf.existsUnique_gluing' (abSheaf (G := G)) (fun x : U => L.localOpen a x) U
@@ -234,12 +233,12 @@ theorem glue_eq_of_locally {U : Opens X} (a : ↥(kernelIdeal φ.hom (op U)))
   choose V hV hxV hR using hs
   choose V' hV' hxV' hR' using L.exists_R_glue a
   refine TopCat.Sheaf.eq_of_locally_eq' (abSheaf (G := G))
-    (fun x : U => V x.val x.property ⊓ V' x.val x.property) U
-    (fun x => homOfLE (inf_le_left.trans (hV x.val x.property)))
+    (fun x : U => V x.1 x.2 ⊓ V' x.1 x.2) U
+    (fun x => homOfLE (inf_le_left.trans (hV x.1 x.2)))
     (fun x hx => Opens.mem_iSup.2 ⟨⟨x, hx⟩, ⟨hxV x hx, hxV' x hx⟩⟩) _ _ (fun x => ?_)
-  have e := L.res_eq_of_R a (hV' x.val x.property) (hV x.val x.property) inf_le_right inf_le_left
-    (hR' x.val x.property) (hR x.val x.property)
-  change G.val.map _ (L.glue a) = G.val.map _ s
+  have e := L.res_eq_of_R a (hV' x.1 x.2) (hV x.1 x.2) inf_le_right inf_le_left
+    (hR' x.1 x.2) (hR x.1 x.2)
+  show G.val.map _ (L.glue a) = G.val.map _ s
   rwa [sectionRes_sectionRes, sectionRes_sectionRes] at e
 
 /-- A value of a kernel section is its glued value. -/

@@ -136,29 +136,29 @@ product of a section of `Iⁿ ⊗_{𝒪_X} G` lies in `Iⁿ G`, so each summand 
 `I(V)ᵐ I(V)ⁿ Γ(G, V)`. -/
 public theorem mem_tensorMultipleToModule (I : X.IdealSheafData) (n m : ℕ) (G : X.Modules)
     [G.IsQuasicoherent] (V : X.affineOpens)
-    (x : Γ(idealPowSmul I m (tensorModules (idealPow I n) G), V.val)) :
-    (tensorMultipleToModule I n m G).app V.val x ∈
-      (idealPowerMultiple I (n + m) G).toSubmodule.obj (op V.val) := by
-  have hx : (x.val : Γ(tensorModules (idealPow I n) G, V.val)) ∈
-      I.ideal V ^ m • (⊤ : Submodule Γ(X, V.val) Γ(tensorModules (idealPow I n) G, V.val)) :=
-    (idealPowerMultiple_obj_affineOpen I m (tensorModules (idealPow I n) G) V).le x.property
+    (x : Γ(idealPowSmul I m (tensorModules (idealPow I n) G), V.1)) :
+    (tensorMultipleToModule I n m G).app V.1 x ∈
+      (idealPowerMultiple I (n + m) G).toSubmodule.obj (op V.1) := by
+  have hx : (x.1 : Γ(tensorModules (idealPow I n) G, V.1)) ∈
+      I.ideal V ^ m • (⊤ : Submodule Γ(X, V.1) Γ(tensorModules (idealPow I n) G, V.1)) :=
+    (idealPowerMultiple_obj_affineOpen I m (tensorModules (idealPow I n) G) V).le x.2
   obtain ⟨k, a, t, ha, hsum⟩ := Submodule.exists_sum_smul_of_mem_smul
-    (M := Γ(tensorModules (idealPow I n) G, V.val)) hx
-  have hmem : ∀ j : Fin k, (idealPowTensorToModule I n G).app V.val (t j) ∈
-      I.ideal V ^ n • (⊤ : Submodule Γ(X, V.val) Γ(G, V.val)) := fun j ↦
+    (M := Γ(tensorModules (idealPow I n) G, V.1)) hx
+  have hmem : ∀ j : Fin k, (idealPowTensorToModule I n G).app V.1 (t j) ∈
+      I.ideal V ^ n • (⊤ : Submodule Γ(X, V.1) Γ(G, V.1)) := fun j ↦
     (idealPowerMultiple_obj_affineOpen I n G V).le
-      ((val_idealPowTensorToSmul_app I n G V.val (t j)) ▸
-        ((idealPowTensorToSmul I n G).app V.val (t j)).property)
+      ((val_idealPowTensorToSmul_app I n G V.1 (t j)) ▸
+        ((idealPowTensorToSmul I n G).app V.1 (t j)).2)
   rw [idealPowerMultiple_obj_affineOpen I (n + m) G V]
-  have hgoal : (tensorMultipleToModule I n m G).app V.val x
-      = ∑ j, a j • (idealPowTensorToModule I n G).app V.val (t j) := by
-    change (idealPowTensorToModule I n G).app V.val (x.val) = _
+  have hgoal : (tensorMultipleToModule I n m G).app V.1 x
+      = ∑ j, a j • (idealPowTensorToModule I n G).app V.1 (t j) := by
+    show (idealPowTensorToModule I n G).app V.1 (x.1) = _
     rw [hsum, map_sum]
     exact Finset.sum_congr rfl fun j _ ↦ Scheme.Modules.Hom.app_smul _ _ _
   rw [hgoal]
   refine Submodule.sum_mem _ fun j _ ↦ ?_
-  have hterm : a j • (idealPowTensorToModule I n G).app V.val (t j) ∈
-      I.ideal V ^ m • (I.ideal V ^ n • (⊤ : Submodule Γ(X, V.val) Γ(G, V.val))) :=
+  have hterm : a j • (idealPowTensorToModule I n G).app V.1 (t j) ∈
+      I.ideal V ^ m • (I.ideal V ^ n • (⊤ : Submodule Γ(X, V.1) Γ(G, V.1))) :=
     Submodule.smul_mem_smul (ha j) (hmem j)
   rwa [← Submodule.smul_assoc, Ideal.smul_eq_mul, ← pow_add, Nat.add_comm m n] at hterm
 
@@ -175,14 +175,14 @@ section of `G` it is the product of the factors. -/
 public theorem val_idealPowSmulTensorToSmul_app (I : X.IdealSheafData) (n m : ℕ) (G : X.Modules)
     [G.IsQuasicoherent] (V : X.Opens)
     (z : Γ(idealPowSmul I m (tensorModules (idealPow I n) G), V)) :
-    (((idealPowSmulTensorToSmul I n m G).app V z).val : Γ(G, V)) =
+    (((idealPowSmulTensorToSmul I n m G).app V z).1 : Γ(G, V)) =
       (tensorMultipleToModule I n m G).app V z := rfl
 
 /-! ### The morphism is an epimorphism -/
 
 /-- Every point of an open `W` has an affine open neighbourhood contained in `W`. -/
 private theorem exists_affineOpen_mem_le (W : X.Opens) {p : X} (hp : p ∈ W) :
-    ∃ V : X.affineOpens, p ∈ V.val ∧ V.val ≤ W := by
+    ∃ V : X.affineOpens, p ∈ V.1 ∧ V.1 ≤ W := by
   obtain ⟨-, ⟨V, hVaff, rfl⟩, hpV, hVW⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open (show p ∈ (W : Set X) from hp) W.isOpen
   exact ⟨⟨V, hVaff⟩, hpV, hVW⟩
@@ -191,27 +191,27 @@ private theorem exists_affineOpen_mem_le (W : X.Opens) {p : X} (hp : p ∈ W) :
 sections on `Iᵐ(Iⁿ ⊗_{𝒪_X} G)`**, over an affine open: the section `c (b ⊗ g)` of the tensor
 product lies in `Iᵐ(Iⁿ ⊗_{𝒪_X} G)` and multiplies out to `(b c) g`. -/
 public theorem exists_preimage_mul_smul (I : X.IdealSheafData) (n m : ℕ) (G : X.Modules)
-    [G.IsQuasicoherent] (V : X.affineOpens) {b c : Γ(X, V.val)} (hb : b ∈ I.ideal V ^ n)
-    (hc : c ∈ I.ideal V ^ m) (y : Γ(G, V.val)) :
-    ∃ z : Γ(idealPowSmul I m (tensorModules (idealPow I n) G), V.val),
-      (tensorMultipleToModule I n m G).app V.val z = (b * c) • y := by
-  have hb' : b ∈ (idealPowerMultiple I n (structureModule X)).toSubmodule.obj (op V.val) :=
+    [G.IsQuasicoherent] (V : X.affineOpens) {b c : Γ(X, V.1)} (hb : b ∈ I.ideal V ^ n)
+    (hc : c ∈ I.ideal V ^ m) (y : Γ(G, V.1)) :
+    ∃ z : Γ(idealPowSmul I m (tensorModules (idealPow I n) G), V.1),
+      (tensorMultipleToModule I n m G).app V.1 z = (b * c) • y := by
+  have hb' : b ∈ (idealPowerMultiple I n (structureModule X)).toSubmodule.obj (op V.1) :=
     (obj_idealPow_affineOpen I n V).ge hb
-  obtain ⟨pt, hpt⟩ : ∃ pt : Γ(tensorModules (idealPow I n) G, V.val),
+  obtain ⟨pt, hpt⟩ : ∃ pt : Γ(tensorModules (idealPow I n) G, V.1),
       Stacks.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection X.toRingedSpace (idealPow I
-      n) G (op V.val)
-        ((⟨b, hb'⟩ : Γ(idealPow I n, V.val)) ⊗ₜ[X.presheaf.obj (op V.val)] y) = pt := ⟨_, rfl⟩
-  have hval : (idealPowTensorToModule I n G).app V.val pt = b • y :=
-    (congrArg (ConcreteCategory.hom ((idealPowTensorToModule I n G).app V.val)) hpt).symm.trans
-      (smulToModule_app_toTensorSheafSection (idealPowInclusion I n) G V.val ⟨b, hb'⟩ y b rfl)
+      n) G (op V.1)
+        ((⟨b, hb'⟩ : Γ(idealPow I n, V.1)) ⊗ₜ[X.presheaf.obj (op V.1)] y) = pt := ⟨_, rfl⟩
+  have hval : (idealPowTensorToModule I n G).app V.1 pt = b • y :=
+    (congrArg (ConcreteCategory.hom ((idealPowTensorToModule I n G).app V.1)) hpt).symm.trans
+      (smulToModule_app_toTensorSheafSection (idealPowInclusion I n) G V.1 ⟨b, hb'⟩ y b rfl)
   have hmem : c • pt ∈ I.ideal V ^ m •
-      (⊤ : Submodule Γ(X, V.val) Γ(tensorModules (idealPow I n) G, V.val)) :=
+      (⊤ : Submodule Γ(X, V.1) Γ(tensorModules (idealPow I n) G, V.1)) :=
     Submodule.smul_mem_smul hc Submodule.mem_top
   refine ⟨⟨_, (idealPowerMultiple_obj_affineOpen I m
     (tensorModules (idealPow I n) G) V).ge hmem⟩, ?_⟩
   refine Eq.trans (Scheme.Modules.Hom.app_smul (idealPowTensorToModule I n G) c pt) ?_
-  refine Eq.trans (congrArg (fun w : Γ(G, V.val) ↦ c • w) hval) ?_
-  exact (smul_smul c b y).trans (congrArg (fun r : Γ(X, V.val) ↦ r • y) (mul_comm c b))
+  refine Eq.trans (congrArg (fun w : Γ(G, V.1) ↦ c • w) hval) ?_
+  exact (smul_smul c b y).trans (congrArg (fun r : Γ(X, V.1) ↦ r • y) (mul_comm c b))
 
 /-- **Every section of `I^{n+m} G` over an affine open is the image of a section of
 `Iᵐ(Iⁿ ⊗_{𝒪_X} G)` over the same open.**  The sections of `I^{n+m} G` over an affine open `V`
@@ -219,10 +219,10 @@ are `I(V)^{n+m} Γ(G, V)`, and `I(V)^{n+m}` is `I(V)ⁿ I(V)ᵐ`, so each genera
 `exists_preimage_mul_smul`. -/
 public theorem exists_preimage_idealPowSmulTensorToSmul (I : X.IdealSheafData) (n m : ℕ)
     (G : X.Modules) [G.IsQuasicoherent] (V : X.affineOpens)
-    (y : Γ(idealPowSmul I (n + m) G, V.val)) :
-    ∃ z, (idealPowSmulTensorToSmul I n m G).app V.val z = y := by
-  have hle : I.ideal V ^ (n + m) • (⊤ : Submodule Γ(X, V.val) Γ(G, V.val)) ≤
-      LinearMap.range (QcohLimits.appₗ (tensorMultipleToModule I n m G) V.val) := by
+    (y : Γ(idealPowSmul I (n + m) G, V.1)) :
+    ∃ z, (idealPowSmulTensorToSmul I n m G).app V.1 z = y := by
+  have hle : I.ideal V ^ (n + m) • (⊤ : Submodule Γ(X, V.1) Γ(G, V.1)) ≤
+      LinearMap.range (QcohLimits.appₗ (tensorMultipleToModule I n m G) V.1) := by
     refine Submodule.smul_le.mpr fun r hr y' _ ↦ ?_
     refine Submodule.mul_induction_on
       (show r ∈ I.ideal V ^ n * I.ideal V ^ m from pow_add (I.ideal V) n m ▸ hr)
@@ -230,8 +230,8 @@ public theorem exists_preimage_idealPowSmulTensorToSmul (I : X.IdealSheafData) (
       fun u v hu hv ↦ ?_
     rw [add_smul]
     exact Submodule.add_mem _ hu hv
-  obtain ⟨z, hz⟩ := hle ((idealPowerMultiple_obj_affineOpen I (n + m) G V).le y.property)
-  exact ⟨z, Subtype.ext ((val_idealPowSmulTensorToSmul_app I n m G V.val z).trans hz)⟩
+  obtain ⟨z, hz⟩ := hle ((idealPowerMultiple_obj_affineOpen I (n + m) G V).le y.2)
+  exact ⟨z, Subtype.ext ((val_idealPowSmulTensorToSmul_app I n m G V.1 z).trans hz)⟩
 
 /-- **The morphism `Iᵐ(Iⁿ ⊗_{𝒪_X} G) ⟶ I^{n+m} G` is an epimorphism**, for every `m` and every
 quasi-coherent `G`. -/
@@ -257,10 +257,10 @@ public noncomputable abbrev tensorKer (I : X.IdealSheafData) (n : ℕ) (G : X.Mo
 `I(V)ⁿ 𝒦(V)` vanishes, each generator `a k` of that submodule doing so by
 `smul_eq_zero_of_idealPowTensorToSmul_eq_zero`. -/
 public theorem eq_zero_of_mem_idealPow_smul_tensorKer (I : X.IdealSheafData) (n : ℕ)
-    (G : X.Modules) (V : X.affineOpens) {x : Γ(tensorModules (idealPow I n) G, V.val)}
+    (G : X.Modules) (V : X.affineOpens) {x : Γ(tensorModules (idealPow I n) G, V.1)}
     (hx : x ∈ I.ideal V ^ n •
-      (show Submodule Γ(X, V.val) Γ(tensorModules (idealPow I n) G, V.val) from
-        (tensorKer I n G).toSubmodule.obj (op V.val))) : x = 0 := by
+      (show Submodule Γ(X, V.1) Γ(tensorModules (idealPow I n) G, V.1) from
+        (tensorKer I n G).toSubmodule.obj (op V.1))) : x = 0 := by
   refine Submodule.smul_induction_on hx (fun a ha k hk ↦ ?_) fun u v hu hv ↦ ?_
   · exact smul_eq_zero_of_idealPowTensorToSmul_eq_zero I n G
       ((obj_idealPow_affineOpen I n V).ge ha) hk
@@ -273,10 +273,10 @@ public theorem mem_tensorKer_of_app_eq_zero (I : X.IdealSheafData) (n m : ℕ) (
     [G.IsQuasicoherent] (V : X.Opens)
     (z : Γ(idealPowSmul I m (tensorModules (idealPow I n) G), V))
     (hz : (idealPowSmulTensorToSmul I n m G).app V z = 0) :
-    (z.val : Γ(tensorModules (idealPow I n) G, V)) ∈ (tensorKer I n G).toSubmodule.obj (op V) := by
-  have h1 : ((idealPowSmulTensorToSmul I n m G).app V z).val = (0 : Γ(G, V)) :=
-    congrArg (fun w : Γ(idealPowSmul I (n + m) G, V) ↦ (w.val : Γ(G, V))) hz
-  exact Subtype.ext ((val_idealPowTensorToSmul_app I n G V z.val).trans h1)
+    (z.1 : Γ(tensorModules (idealPow I n) G, V)) ∈ (tensorKer I n G).toSubmodule.obj (op V) := by
+  have h1 : ((idealPowSmulTensorToSmul I n m G).app V z).1 = (0 : Γ(G, V)) :=
+    congrArg (fun w : Γ(idealPowSmul I (n + m) G, V) ↦ (w.1 : Γ(G, V))) hz
+  exact Subtype.ext ((val_idealPowTensorToSmul_app I n G V z.1).trans h1)
 
 /-! ### The morphism is a monomorphism for large `m` -/
 
@@ -287,8 +287,8 @@ in `Iⁿ 𝒦`, which is zero. -/
 public theorem exists_eq_zero_of_app_eq_zero_affine [IsNoetherian X] (I : X.IdealSheafData)
     (n : ℕ) (G : X.Modules) [G.IsQuasicoherent] (hG : G.IsCoherent) :
     ∃ c : ℕ, ∀ m : ℕ, c ≤ m → ∀ (V : X.affineOpens)
-      (z : Γ(idealPowSmul I m (tensorModules (idealPow I n) G), V.val)),
-      (idealPowSmulTensorToSmul I n m G).app V.val z = 0 → z = 0 := by
+      (z : Γ(idealPowSmul I m (tensorModules (idealPow I n) G), V.1)),
+      (idealPowSmulTensorToSmul I n m G).app V.1 z = 0 → z = 0 := by
   let : (tensorModules (idealPow I n) G).IsCoherent :=
     isCoherent_tensorModules_idealPow I n G hG
   obtain ⟨c, hc⟩ := exists_ideal_pow_smul_inf_eq_ideal (tensorModules (idealPow I n) G)
@@ -296,12 +296,12 @@ public theorem exists_eq_zero_of_app_eq_zero_affine [IsNoetherian X] (I : X.Idea
   refine ⟨c + n, fun m hm V z hz ↦ ?_⟩
   have hcm : c ≤ m := by omega
   have hnm : n ≤ m - c := by omega
-  have hzm : (z.val : Γ(tensorModules (idealPow I n) G, V.val)) ∈
-      I.ideal V ^ m • (⊤ : Submodule Γ(X, V.val) Γ(tensorModules (idealPow I n) G, V.val)) :=
-    (idealPowerMultiple_obj_affineOpen I m (tensorModules (idealPow I n) G) V).le z.property
+  have hzm : (z.1 : Γ(tensorModules (idealPow I n) G, V.1)) ∈
+      I.ideal V ^ m • (⊤ : Submodule Γ(X, V.1) Γ(tensorModules (idealPow I n) G, V.1)) :=
+    (idealPowerMultiple_obj_affineOpen I m (tensorModules (idealPow I n) G) V).le z.2
   exact Subtype.ext (eq_zero_of_mem_idealPow_smul_tensorKer I n G V
     (Submodule.smul_mono (Ideal.pow_le_pow_right hnm) inf_le_right
-      ((hc m hcm V).ge ⟨hzm, mem_tensorKer_of_app_eq_zero I n m G V.val z hz⟩)))
+      ((hc m hcm V).ge ⟨hzm, mem_tensorKer_of_app_eq_zero I n m G V.1 z hz⟩)))
 
 /-- **For all large `m` the morphism `Iᵐ(Iⁿ ⊗_{𝒪_X} G) ⟶ I^{n+m} G` is injective on sections
 over every open.**  A section killed by it is killed on an affine neighbourhood of each point of

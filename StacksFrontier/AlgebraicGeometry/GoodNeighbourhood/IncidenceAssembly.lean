@@ -51,11 +51,11 @@ theorem etaleAt_of_mem_smoothLocus_of_fiberDimensionAt_eq_zero {Y S : Scheme.{u}
     isOpen_setOf_mem_smoothLocus_fiberDimensionAt_eq f 0⟩
   have : Smooth (G₀.ι ≫ f) := by
     rw [← Scheme.Hom.smoothLocus_eq_top_iff, ← Scheme.Hom.preimage_smoothLocus_eq]
-    exact eq_top_iff.2 fun x _ => x.property.1
+    exact eq_top_iff.2 fun x _ => x.2.1
   have : SmoothOfRelativeDimension 0 (G₀.ι ≫ f) :=
     Stacks.Smooth.smoothOfRelativeDimension_of_fiberDimensionAt_eq _ 0 fun x => by
       rw [fiberDimensionAt_comp_openImmersion]
-      exact x.property.2
+      exact x.2.2
   have : Etale (G₀.ι ≫ f) := (Etale.iff_smoothOfRelativeDimension_zero _).2 inferInstance
   exact Stacks.FundamentalGroup.ExtendedEtaleFold.etaleAt_of_etaleAt_isOpenImmersion_comp G₀.ι f
     ⟨y, h₁, h₂⟩ ((etale_iff_forall_etaleAt _).1 inferInstance _)
@@ -255,7 +255,7 @@ theorem incidenceFromGoodSections (k : Type u) [Field k] [IsAlgClosed k] :
     have hx'V : x' ∉ (V : Set X) := by
       have h := ((hrange (ι x')).1 (by rw [hx']; exact ⟨z, rfl⟩)).2
       rwa [hιfst] at h
-    change EtaleAt (i ≫ I.subschemeι ≫ pr₂) z
+    show EtaleAt (i ≫ I.subschemeι ≫ pr₂) z
     rw [← Category.assoc]
     by_cases hxw' : x' ∈ ((zeroScheme X L w₀).support : Set X)
     · obtain ⟨hxW', hsm0⟩ := h4 x' hx'C hxw'
@@ -293,7 +293,7 @@ theorem incidenceFromGoodSections (k : Type u) [Field k] [IsAlgClosed k] :
           exact hqV ⟨hqW, hc⟩
         · rintro ⟨⟨hq, hqs⟩, hqW⟩
           exact ⟨⟨hq, fun hV => hV.2 hqs⟩, hqW⟩
-      · change pr₁ (I.subschemeι (i z)) ∈ W
+      · show pr₁ (I.subschemeι (i z)) ∈ W
         rw [← hx', hιfst]
         exact hxW'
     · have hx'W : x' ∉ (W : Set X) := fun h => hx'V ⟨h, hxw'⟩
@@ -306,7 +306,7 @@ theorem incidenceFromGoodSections (k : Type u) [Field k] [IsAlgClosed k] :
       have hYsupp : ∀ q, q ∈ (I₀.support : Set _) ↔ pr₁ q ∉ (W : Set X) := by
         intro q
         rw [Scheme.IdealSheafData.support_comap]
-        change pr₁ q ∈ (Yv.support : Set X) ↔ _
+        show pr₁ q ∈ (Yv.support : Set X) ↔ _
         rw [Scheme.IdealSheafData.coe_support_vanishingIdeal]
         rfl
       have h₀ : ∃ (Q : Scheme.{u}) (o : Q ⟶ I₀.subscheme), IsOpenImmersion o ∧
@@ -340,7 +340,7 @@ theorem incidenceFromGoodSections (k : Type u) [Field k] [IsAlgClosed k] :
           exact ⟨⟨fun hW' => hqV ⟨hW', hqN⟩, hq⟩, hqN⟩
         · rintro ⟨⟨hqW, hq⟩, hqN⟩
           exact ⟨⟨hq, fun hV => hqW hV.1⟩, hqN⟩
-      · change pr₁ (I.subschemeι (i z)) ∈ N
+      · show pr₁ (I.subschemeι (i z)) ∈ N
         rw [← hx', hιfst]
         exact hxw'
   obtain ⟨e₁, he₁C, he₁w⟩ := h5
@@ -348,7 +348,7 @@ theorem incidenceFromGoodSections (k : Type u) [Field k] [IsAlgClosed k] :
     obtain ⟨z, hz⟩ := (hrange (ι e₁)).2 ⟨(hCι e₁).2 he₁C, by
       rw [hιfst]; exact fun h => h.2 he₁w⟩
     refine ⟨z, ?_⟩
-    change pr₂ ((i ≫ I.subschemeι) z) = s
+    show pr₂ ((i ≫ I.subschemeι) z) = s
     rw [hz]
     exact hιs e₁
   have : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace p
@@ -379,13 +379,13 @@ theorem incidenceFromGoodSections (k : Type u) [Field k] [IsAlgClosed k] :
     have hej : e ∈ ((zeroScheme X L (v j)).support : Set X) :=
       Scheme.IdealSheafData.support_antitone
         (le_iSup₂_of_le (f := fun (j : Fin (d - 1)) (_ : j.val < d - 1) => zeroScheme X L (v j))
-          j j.isLt le_rfl) heC
+          j j.2 le_rfl) heC
     rw [incidenceSection, map_sub, SectionsEqualizer.pullbackGlobalSections_smul, hσ₀z _ hej,
       hσ₀z _ hew, smul_zero, sub_zero]
   let σ' : T ⟶ I.subscheme :=
     IsClosedImmersion.lift I.subschemeι σ (by rw [I.ker_subschemeι]; exact hσker)
   have hσ' : σ' ≫ π = 𝟙 T := by
-    change σ' ≫ I.subschemeι ≫ pr₂ = 𝟙 T
+    show σ' ≫ I.subschemeι ≫ pr₂ = 𝟙 T
     rw [← Category.assoc, IsClosedImmersion.lift_fac, hσ₂]
   have hjx : π (j ⟨x, hxV⟩) = s := by
     obtain ⟨y, hy⟩ : ι x ∈ Set.range I.subschemeι.base := by
@@ -393,7 +393,7 @@ theorem incidenceFromGoodSections (k : Type u) [Field k] [IsAlgClosed k] :
       exact (hCι x).2 hxC
     have hyj : y ∉ (Set.range j.base)ᶜ := by
       rw [Set.mem_compl_iff, not_not, hjr]
-      change pr₁ (I.subschemeι y) ∈ V
+      show pr₁ (I.subschemeι y) ∈ V
       rw [hy, hιfst]
       exact hxV
     obtain ⟨u, hu⟩ := not_not.mp hyj
@@ -404,7 +404,7 @@ theorem incidenceFromGoodSections (k : Type u) [Field k] [IsAlgClosed k] :
       rw [← h, hu, hy, hιfst]
       rfl
     rw [← hux]
-    change pr₂ (I.subschemeι (j u)) = s
+    show pr₂ (I.subschemeι (j u)) = s
     rw [hu, hy]
     exact hιs x
   have hjτ : j ≫ π ≫ τ = V.ι ≫ p := by
@@ -427,10 +427,10 @@ theorem incidenceFromGoodSections (k : Type u) [Field k] [IsAlgClosed k] :
   refine ⟨(e₀ ≫ V.ι).opensRange, S₀.toScheme, S₀.ι ≫ τ, φ.inv ≫ f₀, ?_, ?_,
     hf₀.precomp_iso φ.symm, hq, inferInstance, inferInstance, ?_⟩
   · rintro _ ⟨u, rfl⟩
-    exact (e₀ u).property.1
+    exact (e₀ u).2.1
   · have hv : (⟨x, hxV⟩ : V.toScheme) ∈ Set.range e₀.base := by
       rw [hrange']
-      change π (j ⟨x, hxV⟩) ∈ (S₀ : Set T)
+      show π (j ⟨x, hxV⟩) ∈ (S₀ : Set T)
       rw [hjx]
       exact hsS₀
     obtain ⟨u₀, hu₀⟩ := hv

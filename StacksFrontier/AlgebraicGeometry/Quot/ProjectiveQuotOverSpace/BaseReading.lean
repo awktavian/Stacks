@@ -44,6 +44,8 @@ represented by `a : T ⟶ W`, the reading of `F_T` on `ℙⁿ_T` is the inverse 
 
 open CategoryTheory CategoryTheory.Limits
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+
 namespace AlgebraicGeometry.ProjectiveQuotOverSpace
 
 open ProjectiveQuot
@@ -88,7 +90,7 @@ theorem baseSpaceIso_hom_f :
 
 /-- **The reading on `ℙⁿ_W` of a module on `X`.** -/
 abbrev baseReading :
-    Space.Modules.{u, u} B integerBase B.contains_integerBase D.X.obj D.X.property ⥤
+    Space.Modules.{u, u} B integerBase B.contains_integerBase D.X.1 D.X.2 ⥤
       ((𝒯).obj (projectiveSite B n W)).Modules :=
   isoReading (baseSpaceIso E φ)
 
@@ -107,7 +109,7 @@ theorem spaceIso_hom_sourceProjection_eq :
   · rw [Category.assoc, spaceIso_hom_sourceProjection_toProjective, Category.assoc,
       baseSpaceIso_hom_toProjective]
     refine ObjectProperty.hom_ext _ ?_
-    change yoneda.map _ = yoneda.map _ ≫ yoneda.map _
+    show yoneda.map _ = yoneda.map _ ≫ yoneda.map _
     rw [← Functor.map_comp, ← projectiveSiteMap_comp]
     exact congrArg (fun k => yoneda.map (projectiveSiteMap B n k))
       ((isTerminal_siteBase B).hom_ext _ _)
@@ -117,7 +119,7 @@ theorem spaceIso_hom_sourceProjection_eq :
     have key : schemeSpaceMap (projectiveSiteStructure B n T.left) ≫ schemeSpaceMap a =
         schemeSpaceMap (projectiveSiteMap B n a) ≫ schemeSpaceMap (projectiveSiteStructure B n W) :=
       ObjectProperty.hom_ext _ (by
-        change yoneda.map _ ≫ yoneda.map _ = yoneda.map _ ≫ yoneda.map _
+        show yoneda.map _ ≫ yoneda.map _ = yoneda.map _ ≫ yoneda.map _
         rw [← Functor.map_comp, ← Functor.map_comp, (isPullback_projectiveSite B n a).w])
     rw [Category.assoc, hw, spaceIso_hom_projection_assoc, ha, Category.assoc,
       baseSpaceIso_hom_f]
@@ -154,7 +156,7 @@ end TestScheme
 
 /-- The reading of a quasi-coherent module on `X` is quasi-coherent. -/
 theorem isQuasicoherent_baseReading_obj
-    (A : Space.Modules.{u, u} B integerBase B.contains_integerBase D.X.obj D.X.property)
+    (A : Space.Modules.{u, u} B integerBase B.contains_integerBase D.X.1 D.X.2)
     (hA : A.IsQuasicoherentOnSite) : SheafOfModules.IsQuasicoherent ((baseReading E φ).obj A) :=
   isQuasicoherent_isoReading_obj (baseSpaceIso E φ) A hA
 
@@ -165,7 +167,7 @@ theorem isQuasicoherent_baseReading_F :
 
 /-- **A module on `ℙⁿ_W` read back on `X`**: the left adjoint of the reading. -/
 abbrev baseLift : ((𝒯).obj (projectiveSite B n W)).Modules ⥤
-    Space.Modules.{u, u} B integerBase B.contains_integerBase D.X.obj D.X.property :=
+    Space.Modules.{u, u} B integerBase B.contains_integerBase D.X.1 D.X.2 :=
   isoReadingLeft (baseSpaceIso E φ)
 
 /-- The read-back of a quasi-coherent module is quasi-coherent. -/
@@ -183,8 +185,7 @@ theorem isIso_baseReading_unit_app (G : ((𝒯).obj (projectiveSite B n W)).Modu
 
 /-- **Reading and reading back recovers a quasi-coherent module on `X`** (the counit of the
 reading adjunction, Stacks 03DX). -/
-def baseLiftReadingIso (A : Space.Modules.{u, u} B integerBase B.contains_integerBase D.X.obj
-    D.X.property)
+def baseLiftReadingIso (A : Space.Modules.{u, u} B integerBase B.contains_integerBase D.X.1 D.X.2)
     (hA : A.IsQuasicoherentOnSite) :=
   @asIso _ _ _ _ (((zariskiAdjunction B (projectiveSite B n W)).comp
     (isoReadingEquivalence (baseSpaceIso E φ)).symm.toAdjunction).counit.app A)

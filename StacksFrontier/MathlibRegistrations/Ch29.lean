@@ -135,6 +135,9 @@ add_to_stacks 01QV "the forward implication"
 add_to_stacks 01RJ AlgebraicGeometry.IsDominant
 add_to_stacks 01RS "(1) a morphism defined on a dense open subscheme"
   AlgebraicGeometry.Scheme.PartialMap
+add_to_stacks 01RS "(1) equivalence" AlgebraicGeometry.Scheme.PartialMap.equiv
+add_to_stacks 01RS "(2) rational map" AlgebraicGeometry.Scheme.RationalMap
+add_to_stacks 01RS "(3) S-rational map" AlgebraicGeometry.Scheme.RationalMap.IsOver
 add_to_stacks 01RZ AlgebraicGeometry.Surjective
 add_to_stacks 01S0 AlgebraicGeometry.instSurjectiveCompScheme
 add_to_stacks 01S1 AlgebraicGeometry.Surjective.instIsStableUnderBaseChangeScheme
@@ -259,16 +262,13 @@ add_to_stacks 01W1 AlgebraicGeometry.IsProper
 add_to_stacks 01WH "(1) integral morphism" AlgebraicGeometry.IsIntegralHom
 add_to_stacks 01WH "(2) finite morphism" AlgebraicGeometry.IsFinite
 
+add_to_stacks 0A1X "the domain of definition" AlgebraicGeometry.Scheme.RationalMap.domain
 add_to_stacks 0A1X "a point is in it iff some representative is defined there"
   AlgebraicGeometry.Scheme.RationalMap.mem_domain
 
-run_cmd do
-  let decl := Lean.mkIdent <| .str `AlgebraicGeometry.IsFinite <|
-    "instHasAffinePropertyAndIsAffineFiniteCarrierObjOppositeOpens" ++
-      "CarrierCarrierCommRingCatPresheafOpOpensTopHomAppTop"
-  Lean.Elab.Command.elabCommand
-    (← `(command| add_to_stacks 01WI "(1) ⟺ (2): being finite is the affine-local property \
-      `X` affine with a finite ring map on global sections" $decl:ident))
+add_to_stacks 01WI "(1) ⟺ (2): being finite is the affine-local property `X` affine with a finite \
+  ring map on global sections"
+  AlgebraicGeometry.IsFinite.instHasAffinePropertyAndIsAffineFiniteCarrierObjOppositeOpensCarrierCarrierCommRingCatPresheafOpOpensTopHomAppTop
 add_to_stacks 01WI "(1) ⟺ (2), checked on an affine open cover of the target, applied to IsFinite"
   AlgebraicGeometry.HasAffineProperty.iff_of_openCover
 add_to_stacks 01WI "(1) ⟺ (3), checked on an open cover of the target, applied to IsFinite"

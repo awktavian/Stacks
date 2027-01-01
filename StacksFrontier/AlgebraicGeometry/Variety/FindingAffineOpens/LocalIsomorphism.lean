@@ -44,7 +44,7 @@ private theorem isOpenImmersion_of_section_of_formallyUnramified
   have : IsIso (pullback.snd (g ≫ f) f) :=
     (IsPullback.of_hasPullback (g ≫ f) f).isIso_snd_of_isIso
   have hcomp : (pullback.lift (𝟙 S) g (by simp) : S ⟶ pullback (g ≫ f) f) ≫
-      pullback.snd (g ≫ f) f = g := by simp
+      pullback.snd (g ≫ f) f = g := by simp [pullback.lift_snd]
   rw [← hcomp]
   infer_instance
 
@@ -91,7 +91,7 @@ public theorem exists_isOpenImmersion_res_of_isIso_stalkMap
   let φ : Spec (S.presheaf.stalk s) ⟶ X :=
     Spec.map (asIso (f.stalkMap x)).inv ≫ X.fromSpecStalk x
   have hφ : φ ≫ f = S.fromSpecStalk s := by
-    change Spec.map (asIso (f.stalkMap x)).inv ≫
+    show Spec.map (asIso (f.stalkMap x)).inv ≫
       X.fromSpecStalk x ≫ f = S.fromSpecStalk (f x)
     rw [← Scheme.SpecMap_stalkMap_fromSpecStalk f (x := x)]
     simp
@@ -99,13 +99,13 @@ public theorem exists_isOpenImmersion_res_of_isIso_stalkMap
     AlgebraicGeometry.spread_out_of_isGermInjective' (sX := 𝟙 S) (sY := f) φ (by simpa using hφ)
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open (show x ∈ f ⁻¹ᵁ W₀ from hsW₀)
-      (f ⁻¹ᵁ W₀).is_open'
+      (f ⁻¹ᵁ W₀).2
   let φR := (f.appLE W₀ V hVU).hom
   let : Algebra Γ(S, W₀) Γ(X, V) := φR.toAlgebra
   let p := (hW₀.primeIdealOf ⟨s, hsW₀⟩).asIdeal
   let q := (hV.primeIdealOf ⟨x, hxV⟩).asIdeal
   have hqp : p = q.comap φR :=
-    congr($(IsAffineOpen.comap_primeIdealOf_appLE W₀ hW₀ V hV hVU hxV).asIdeal).symm
+    congr($(IsAffineOpen.comap_primeIdealOf_appLE W₀ hW₀ V hV hVU hxV).1).symm
   have hloc : IsIso (CommRingCat.ofHom
       (Localization.localRingHom p q φR hqp)) :=
     (MorphismProperty.isomorphisms CommRingCat).arrow_mk_iso_iff
@@ -121,7 +121,7 @@ public theorem exists_isOpenImmersion_res_of_isIso_stalkMap
   have hV₁ : IsAffineOpen V₁ := hV.basicOpen d
   have hV₁V : V₁ ≤ V := Scheme.basicOpen_le X d
   have hxV₁ : x ∈ V₁ := by
-    change x ∈ X.basicOpen d
+    show x ∈ X.basicOpen d
     rw [← hV.fromSpec_image_basicOpen]
     exact ⟨hV.primeIdealOf ⟨x, hxV⟩, hdq, hV.fromSpec_primeIdealOf ⟨x, hxV⟩⟩
   have hV₁U : V₁ ≤ f ⁻¹ᵁ W₀ := hV₁V.trans hVU
@@ -133,12 +133,12 @@ public theorem exists_isOpenImmersion_res_of_isIso_stalkMap
   let F := ρ.comp φR
   let G := (algebraMap Γ(X, V) (Localization.Away d)).comp φR
   have hformalG : RingHom.FormallyUnramified G := by
-    change RingHom.FormallyUnramified (algebraMap Γ(S, W₀) (Localization.Away d))
+    show RingHom.FormallyUnramified (algebraMap Γ(S, W₀) (Localization.Away d))
     rw [RingHom.formallyUnramified_algebraMap]
     exact hdunram.formallyUnramified
   have hfg : CommRingCat.ofHom F ≫ eB.toCommRingCatIso.hom = CommRingCat.ofHom G := by
     ext a
-    change eB (ρ (φR a)) = algebraMap Γ(X, V) (Localization.Away d) (φR a)
+    show eB (ρ (φR a)) = algebraMap Γ(X, V) (Localization.Away d) (φR a)
     simpa only [RingHom.algebraMap_toAlgebra] using eB.commutes (φR a)
   have hformalComp : RingHom.FormallyUnramified F := by
     let ee : Arrow.mk (CommRingCat.ofHom F) ≅ Arrow.mk (CommRingCat.ofHom G) :=
@@ -147,7 +147,7 @@ public theorem exists_isOpenImmersion_res_of_isIso_stalkMap
   let φR₁ := (f.appLE W₀ V₁ hV₁U).hom
   have hφR₁ : φR₁ = ρ.comp φR := by
     ext a
-    change (f.appLE W₀ V₁ hV₁U) a = ρ (φR a)
+    show (f.appLE W₀ V₁ hV₁U) a = ρ (φR a)
     simpa [ρ, φR] using congrArg (fun f => f a)
       (Scheme.Hom.appLE_map (f := f) hVU (homOfLE hV₁V).op).symm
   have hformalApp : RingHom.FormallyUnramified φR₁ := hφR₁ ▸ hformalComp
@@ -181,11 +181,11 @@ public theorem exists_isOpenImmersion_res_of_isIso_stalkMap
       have hclosed : Spec.map (asIso (f.stalkMap x)).inv c =
           (IsLocalRing.closedPoint (X.presheaf.stalk x) : Spec (X.presheaf.stalk x)) := by
         simpa [c, s] using (Spec_closedPoint (f := (asIso (f.stalkMap x)).inv))
-      change X.fromSpecStalk x (Spec.map (asIso (f.stalkMap x)).inv c) = x
+      show X.fromSpecStalk x (Spec.map (asIso (f.stalkMap x)).inv c) = x
       rw [hclosed, Scheme.fromSpecStalk_closedPoint]
     have hWc : W.fromSpecStalkOfMem s hsW c = ⟨s, hsW⟩ := by
       apply Subtype.ext
-      change (W.fromSpecStalkOfMem s hsW ≫ W.ι) c = s
+      show (W.fromSpecStalkOfMem s hsW ≫ W.ι) c = s
       rw [W.fromSpecStalkOfMem_ι]
       simp [c]
     have h := congrArg (fun k : Spec (S.presheaf.stalk s) ⟶ X => k c) hgφ
@@ -194,11 +194,11 @@ public theorem exists_isOpenImmersion_res_of_isIso_stalkMap
     exact h.symm
   let H : W.toScheme.Opens := g ⁻¹ᵁ V₁
   have hsH : (⟨s, hsW⟩ : W.toScheme) ∈ H := by
-    change g ⟨s, hsW⟩ ∈ V₁
+    show g ⟨s, hsW⟩ ∈ V₁
     rwa [hgs]
   have hrange : Set.range (H.ι ≫ g) ⊆ Set.range V₁.ι := by
     rintro y ⟨z, rfl⟩
-    exact ⟨⟨g z.val, z.property⟩, rfl⟩
+    exact ⟨⟨g z.1, z.2⟩, rfl⟩
   let gH : H.toScheme ⟶ V₁.toScheme := IsOpenImmersion.lift V₁.ι (H.ι ≫ g) hrange
   have hsec : gH ≫ (V₁.ι ≫ f) = H.ι ≫ W.ι := by
     rw [← Category.assoc, IsOpenImmersion.lift_fac]
@@ -231,7 +231,7 @@ public theorem exists_isOpenImmersion_res_of_isIso_stalkMap
     simp [jX, jBase, Category.assoc, hgf]
   let U : X.Opens := jX.opensRange
   have hxU : x ∈ U := by
-    change x ∈ jX.opensRange
+    show x ∈ jX.opensRange
     rw [Scheme.Hom.mem_opensRange]
     exact ⟨⟨⟨s, hsW⟩, hsH⟩, hgs⟩
   refine ⟨U, hxU, ?_⟩

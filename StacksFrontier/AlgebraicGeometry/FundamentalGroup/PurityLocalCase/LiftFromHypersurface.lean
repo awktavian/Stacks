@@ -121,7 +121,7 @@ private lemma henselianPair_of_isAdicComplete (A : Type u) [CommRing A] (I : Ide
     [IsAdicComplete I A] : HenselianPair A I := by
   let : HenselianRing A I := IsAdicComplete.henselianRing A I
   apply ((henselianPair_tfae.{u, u} A I).out 5 1).mp
-  refine ⟨HenselianRing.jac.trans_eq Ideal.jacobson_bot.symm, ?_⟩
+  refine ⟨HenselianRing.jac, ?_⟩
   intro f hf n hn a hfa
   have hf1 : f.eval 1 ∈ I := by
     rw [hfa]
@@ -170,7 +170,7 @@ private lemma henselianPair_of_isAdicComplete (A : Type u) [CommRing A] (I : Ide
     linear_combination -hk
   have hunit : IsUnit (f.derivative.eval α + k * y) := by
     let : IsLocalHom (Ideal.Quotient.mk I) :=
-      isLocalHom_of_le_jacobson HenselianRing.jac
+      isLocalHom_of_le_jacobson_bot I HenselianRing.jac
     apply IsUnit.of_map (Ideal.Quotient.mk I)
     have hαeq : Ideal.Quotient.mk I α = Ideal.Quotient.mk I 1 := by
       rw [← sub_eq_zero, ← map_sub, Ideal.Quotient.eq_zero_iff_mem]

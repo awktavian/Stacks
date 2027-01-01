@@ -88,7 +88,9 @@ open AlgebraicGeometry CategoryTheory TopologicalSpace Opposite
 open AlgebraicGeometry.ProjectiveSpectrum.Proj
 open RingedSpaceModuleAdjunction
 
-attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+  Stacks.SheafOfModules.TensorSheafification.structureSheaf
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 universe u
 

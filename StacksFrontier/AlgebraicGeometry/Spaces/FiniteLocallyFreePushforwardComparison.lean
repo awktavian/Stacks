@@ -131,11 +131,9 @@ and the underlying scheme of a chart is unchanged. -/
 theorem etaleModulePullback_obj_unit (hi : IsEtale B S hS i.hom) :
     (etaleModulePullback B S hS i hi).obj
         (SheafOfModules.unit
-          (Stacks.SheafOfModules.Tensor.ringSheaf
-              (smallEtaleRingedSite B S hS X.obj X.property).O)) =
+          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)) =
       SheafOfModules.unit
-        (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS X'.obj X'.property).O) :=
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O) :=
   rfl
 
 /-- **The direct image of the structure sheaf commutes with étale base change.** For a
@@ -151,8 +149,7 @@ noncomputable def pushforwardStructureModuleEtaleBaseChangeIso
       pushforwardStructureModule B S hS f' :=
   ((modulePushforwardEtaleBaseChangeIso B S hS i f' f g sq hg).app
       (SheafOfModules.unit
-        (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS X.obj X.property).O))).symm ≪≫
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))).symm ≪≫
     eqToIso (congrArg (modulePushforward B S hS f').obj
       (etaleModulePullback_obj_unit B S hS i
         (isEtale_of_isPullback B S hS f' i g f sq.flip hg)))
@@ -181,9 +178,9 @@ This is the rank clause of Stacks 03ZV for `f'`, read on `Y'` through
 `AlgebraicGeometry.Space.pushforwardStructureModuleEtaleBaseChangeIso`. -/
 theorem isFiniteLocallyFreeOfRank_pushforwardStructureModule_baseChange_iff
     (sq : IsPullback i f' f g) (hg : IsEtale B S hS g.hom) (r : ℕ) :
-    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Y'.obj Y'.property)
+    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Y'.1 Y'.2)
         (pushforwardStructureModule B S hS f') r ↔
-      RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Y'.obj Y'.property)
+      RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Y'.1 Y'.2)
         ((etaleModulePullback B S hS g hg).obj (pushforwardStructureModule B S hS f)) r :=
   ⟨RingedSite.IsFiniteLocallyFreeOfRank.of_iso _ _
       (pushforwardStructureModuleEtaleBaseChangeIso B S hS i f' f g sq hg).symm,
@@ -209,7 +206,7 @@ theorem isFiniteLocallyFreeOfRank_baseChange_iff (sq : IsPullback i f' f g)
     (hg : IsEtale B S hS g.hom) (r : ℕ) :
     IsFiniteLocallyFreeOfRank B S hS f' r ↔
       IsAffineHom B S hS f'.hom ∧
-        RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Y'.obj Y'.property)
+        RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Y'.1 Y'.2)
           ((etaleModulePullback B S hS g hg).obj (pushforwardStructureModule B S hS f)) r := by
   rw [isFiniteLocallyFreeOfRank_iff]
   exact and_congr_right fun _ =>

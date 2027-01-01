@@ -77,7 +77,7 @@ theorem fiberRank_eq_one_of_mem_sectionIsomorphismOpen {z : X}
 theorem genericPoint_mem_sectionIsomorphismOpen
     [hU : Nonempty (AlgebraicGeometry.sectionIsomorphismOpen X F s).toScheme] :
     genericPoint X ∈ AlgebraicGeometry.sectionIsomorphismOpen X F s :=
-  genericPoint_mem_of_mem _ hU.some.property
+  genericPoint_mem_of_mem _ hU.some.2
 
 /-- If the isomorphism locus of `s` is nonempty, the fibre rank of `ℱ` at the generic point is
 one. -/
@@ -97,7 +97,7 @@ theorem codimension_closureSingleton_genericPoint {T : Type u} [TopologicalSpace
     codimension (IrreducibleCloseds.closureSingleton (genericPoint T)) = 0 := by
   rw [codimension_eq_coheight]
   refine Order.coheight_eq_zero.mpr fun A hA => ?_
-  change (A : Set T) ⊆ (IrreducibleCloseds.closureSingleton (genericPoint T) : Set T)
+  show (A : Set T) ⊆ (IrreducibleCloseds.closureSingleton (genericPoint T) : Set T)
   rw [show (IrreducibleCloseds.closureSingleton (genericPoint T) : Set T) = Set.univ from
     genericPoint_spec T]
   exact Set.subset_univ _

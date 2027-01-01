@@ -10,10 +10,7 @@ public import Mathlib.Topology.Algebra.FilterBasis
 public import Mathlib.Topology.Algebra.GroupCompletion
 public import Mathlib.Topology.Algebra.LinearMapCompletion
 public import Mathlib.Topology.Algebra.LinearTopology
-public import Mathlib.Topology.Algebra.Module.Equiv.Basic
-public import Mathlib.Topology.Algebra.Module.Equiv.Pi
-public import Mathlib.Topology.Algebra.Module.Equiv.Prod
-public import Mathlib.Topology.Algebra.Module.Equiv.Submodule
+public import Mathlib.Topology.Algebra.Module.Equiv
 public import Mathlib.Topology.Algebra.UniformRing
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.Topology.Algebra.AdicTopology.WeaklyAdmissible
@@ -79,7 +76,7 @@ abbrev TensorProductSubmoduleIndex := OpenSubmodule R M × OpenSubmodule R N
 def tensorProductSubmoduleBasis
     (i : TensorProductSubmoduleIndex (R := R) (M := M) (N := N)) :
     Submodule R (M ⊗[R] N) :=
-  tensorProductSubmodule i.1.val i.2.val
+  tensorProductSubmodule i.1.1 i.2.1
 
 /-- A quotient occurring in the first inverse limit in Tag 0AMU. -/
 abbrev TensorProductQuotient
@@ -89,11 +86,11 @@ abbrev TensorProductQuotient
 /-- The transition map between two quotients of the usual tensor product. -/
 def tensorProductQuotientTransition
     (i j : TensorProductSubmoduleIndex (R := R) (M := M) (N := N))
-    (hM : i.1.val ≤ j.1.val) (hN : i.2.val ≤ j.2.val) :
+    (hM : i.1.1 ≤ j.1.1) (hN : i.2.1 ≤ j.2.1) :
     TensorProductQuotient i →ₗ[R] TensorProductQuotient j :=
   (tensorProductSubmoduleBasis i).mapQ (tensorProductSubmoduleBasis j) LinearMap.id
     (by
-      change tensorProductSubmodule i.1.val i.2.val ≤ tensorProductSubmodule j.1.val j.2.val
+      change tensorProductSubmodule i.1.1 i.2.1 ≤ tensorProductSubmodule j.1.1 j.2.1
       exact tensorProductSubmodule_mono hM hN)
 
 /-- Compatible families in the quotients
@@ -120,16 +117,16 @@ abbrev TensorProductQuotientLimit :=
 limit in Tag 0AMU. -/
 abbrev QuotientTensorProduct
     (i : TensorProductSubmoduleIndex (R := R) (M := M) (N := N)) :=
-  (M ⧸ i.1.val) ⊗[R] (N ⧸ i.2.val)
+  (M ⧸ i.1.1) ⊗[R] (N ⧸ i.2.1)
 
 /-- The transition map between tensor products of quotient modules. -/
 def quotientTensorProductTransition
     (i j : TensorProductSubmoduleIndex (R := R) (M := M) (N := N))
-    (hM : i.1.val ≤ j.1.val) (hN : i.2.val ≤ j.2.val) :
+    (hM : i.1.1 ≤ j.1.1) (hN : i.2.1 ≤ j.2.1) :
     QuotientTensorProduct i →ₗ[R] QuotientTensorProduct j :=
   TensorProduct.map
-    (i.1.val.mapQ j.1.val LinearMap.id (by simpa using hM))
-    (i.2.val.mapQ j.2.val LinearMap.id (by simpa using hN))
+    (i.1.1.mapQ j.1.1 LinearMap.id (by simpa using hM))
+    (i.2.1.mapQ j.2.1 LinearMap.id (by simpa using hN))
 
 /-- Compatible families in the tensor products `(M/P) ⊗[R] (N/Q)`. -/
 def quotientTensorProductLimitSubmodule :
@@ -181,8 +178,8 @@ def tensorProductAddGroupFilterBasis : AddGroupFilterBasis (M ⊗[R] N) :=
     (by
       rintro _ _ ⟨i, rfl⟩ ⟨j, rfl⟩
       let k : TensorProductSubmoduleIndex (R := R) (M := M) (N := N) :=
-        (⟨i.1.val ⊓ j.1.val, i.1.property.inter j.1.property⟩,
-          ⟨i.2.val ⊓ j.2.val, i.2.property.inter j.2.property⟩)
+        (⟨i.1.1 ⊓ j.1.1, i.1.2.inter j.1.2⟩,
+          ⟨i.2.1 ⊓ j.2.1, i.2.2.inter j.2.2⟩)
       refine ⟨(tensorProductSubmoduleBasis k : Set (M ⊗[R] N)), ⟨k, rfl⟩, ?_⟩
       change ∀ x, x ∈ tensorProductSubmoduleBasis k →
         x ∈ tensorProductSubmoduleBasis i ∧ x ∈ tensorProductSubmoduleBasis j
@@ -241,12 +238,12 @@ lemma continuous_tmul_const [IsTopologicalAddGroup M] (n : N) :
       (fun m => m ⊗ₜ[R] n) := by
   let _ := tensorProductTopology (R := R) (M := M) (N := N)
   apply continuous_of_continuousAt_zero ((TensorProduct.mk R M N).flip n)
-  change Tendsto (fun m => m ⊗ₜ[R] n) (𝓝 0) (𝓝 (0 ⊗ₜ[R] n))
+  show Tendsto (fun m => m ⊗ₜ[R] n) (𝓝 0) (𝓝 (0 ⊗ₜ[R] n))
   rw [TensorProduct.zero_tmul]
   apply hasBasis_tensorProductTopology.tendsto_right_iff.mpr
   intro i _
-  filter_upwards [i.1.property.mem_nhds i.1.val.zero_mem] with m hm
-  exact Submodule.mem_sup_left ⟨(⟨m, hm⟩ : i.1.val) ⊗ₜ[R] n, rfl⟩
+  filter_upwards [i.1.2.mem_nhds i.1.1.zero_mem] with m hm
+  exact Submodule.mem_sup_left ⟨(⟨m, hm⟩ : i.1.1) ⊗ₜ[R] n, rfl⟩
 
 /-- Tensoring with a fixed element of the first factor is continuous. -/
 lemma continuous_const_tmul [IsTopologicalAddGroup N] (m : M) :
@@ -254,12 +251,12 @@ lemma continuous_const_tmul [IsTopologicalAddGroup N] (m : M) :
       (fun n => m ⊗ₜ[R] n) := by
   let _ := tensorProductTopology (R := R) (M := M) (N := N)
   apply continuous_of_continuousAt_zero (TensorProduct.mk R M N m)
-  change Tendsto (fun n => m ⊗ₜ[R] n) (𝓝 0) (𝓝 (m ⊗ₜ[R] 0))
+  show Tendsto (fun n => m ⊗ₜ[R] n) (𝓝 0) (𝓝 (m ⊗ₜ[R] 0))
   rw [TensorProduct.tmul_zero]
   apply hasBasis_tensorProductTopology.tendsto_right_iff.mpr
   intro i _
-  filter_upwards [i.2.property.mem_nhds i.2.val.zero_mem] with n hn
-  exact Submodule.mem_sup_right ⟨m ⊗ₜ[R] (⟨n, hn⟩ : i.2.val), rfl⟩
+  filter_upwards [i.2.2.mem_nhds i.2.1.zero_mem] with n hn
+  exact Submodule.mem_sup_right ⟨m ⊗ₜ[R] (⟨n, hn⟩ : i.2.1), rfl⟩
 
 /-- The canonical uniformity of the additive group carrying the tensor product
 topology. -/
@@ -363,9 +360,9 @@ instance tensorProduct_isLinearTopologyRing :
     refine (hasBasis_tensorProductTopology (R := R) (M := A) (N := B)).to_hasBasis ?_ ?_
     · intro i _
       obtain ⟨I, hI, hIP⟩ := IsLinearTopology.hasBasis_open_ideal.mem_iff.mp
-        (i.1.property.mem_nhds i.1.val.zero_mem)
+        (i.1.2.mem_nhds i.1.1.zero_mem)
       obtain ⟨J, hJ, hJQ⟩ := IsLinearTopology.hasBasis_open_ideal.mem_iff.mp
-        (i.2.property.mem_nhds i.2.val.zero_mem)
+        (i.2.2.mem_nhds i.2.1.zero_mem)
       exact ⟨(I, J), ⟨hI, hJ⟩, tensorProductSubmodule_mono hIP hJQ⟩
     · intro ij hij
       exact ⟨(⟨ij.1.restrictScalars R, hij.1⟩, ⟨ij.2.restrictScalars R, hij.2⟩),
@@ -409,20 +406,20 @@ public lemma completion_linearTopology_ring
   let C := UniformSpace.Completion S
   let : IsLinearTopology S C := completion_linearTopology_module
   let K (P : OpenSubmodule S C) : Ideal C :=
-    { P.val.toAddSubmonoid with
+    { P.1.toAddSubmonoid with
       smul_mem' := by
         intro x y hy
         refine UniformSpace.Completion.induction_on x
-          ((P.val.toAddSubgroup.isClosed_of_isOpen P.property).preimage (continuous_mul_const y)) ?_
+          ((P.1.toAddSubgroup.isClosed_of_isOpen P.2).preimage (continuous_mul_const y)) ?_
         intro r
-        change (r : UniformSpace.Completion S) * y ∈ P.val
+        show (r : UniformSpace.Completion S) * y ∈ P.1
         simpa only [Algebra.smul_def,
           show algebraMap S C r = (r : UniformSpace.Completion S) from rfl]
-          using P.val.smul_mem r hy }
+          using P.1.smul_mem r hy }
   apply IsLinearTopology.mk_of_hasBasis C (s := K) (p := fun _ => True)
   exact (IsLinearTopology.hasBasis_open_submodule S).to_hasBasis
     (fun P hP => ⟨⟨P, hP⟩, trivial, Subset.rfl⟩)
-    (fun P _ => ⟨P.val, P.property, Subset.rfl⟩)
+    (fun P _ => ⟨P.1, P.2, Subset.rfl⟩)
 
 /-- The completed tensor product of linearly topologized algebras is linearly
 topologized as a ring, as well as as an `R`-module. -/
@@ -465,11 +462,11 @@ end TopologicalAlgebras
 noncomputable abbrev quotientTensorQuotientComponentEquiv
     (i : TensorProductSubmoduleIndex (R := R) (M := M) (N := N)) :
     QuotientTensorProduct i ≃ₗ[R] TensorProductQuotient i :=
-  TensorProduct.quotientTensorQuotientEquiv i.1.val i.2.val
+  TensorProduct.quotientTensorQuotientEquiv i.1.1 i.2.1
 
 private lemma quotientTensorQuotientEquiv_naturality
     (i j : TensorProductSubmoduleIndex (R := R) (M := M) (N := N))
-    (hM : i.1.val ≤ j.1.val) (hN : i.2.val ≤ j.2.val) :
+    (hM : i.1.1 ≤ j.1.1) (hN : i.2.1 ≤ j.2.1) :
     (tensorProductQuotientTransition i j hM hN).comp
         (quotientTensorQuotientComponentEquiv i).toLinearMap =
       (quotientTensorQuotientComponentEquiv j).toLinearMap.comp
@@ -491,8 +488,8 @@ noncomputable def quotientTensorProductLimitLinearEquiv :
         (quotientTensorQuotientEquiv_naturality i j hM hN)
           ((x : ∀ i, QuotientTensorProduct i) i) |>.trans
           (congr_arg
-            (TensorProduct.quotientTensorQuotientEquiv j.1.val j.2.val)
-            (x.property i j hM hN))⟩
+            (TensorProduct.quotientTensorQuotientEquiv j.1.1 j.2.1)
+            (x.2 i j hM hN))⟩
   invFun x :=
     ⟨fun i => (quotientTensorQuotientComponentEquiv i).symm
         ((x : ∀ i, TensorProductQuotient i) i), by
@@ -518,7 +515,7 @@ noncomputable def quotientTensorProductLimitLinearEquiv :
         _ = tensorProductQuotientTransition i j hM hN
               ((x : ∀ i, TensorProductQuotient i) i) := by
             rw [LinearEquiv.apply_symm_apply]
-        _ = (x : ∀ i, TensorProductQuotient i) j := x.property i j hM hN⟩
+        _ = (x : ∀ i, TensorProductQuotient i) j := x.2 i j hM hN⟩
   left_inv x := by
     ext i
     exact LinearEquiv.symm_apply_apply _ _
@@ -543,7 +540,7 @@ private lemma continuous_quotientTensorProductLimitLinearEquiv :
       DiscreteTopology (QuotientTensorProduct i) := fun _ => ⟨rfl⟩
   rw [continuous_induced_rng]
   refine continuous_pi fun i => ?_
-  change Continuous (fun x : QuotientTensorProductLimit (R := R) (M := M) (N := N) =>
+  show Continuous (fun x : QuotientTensorProductLimit (R := R) (M := M) (N := N) =>
     quotientTensorQuotientComponentEquiv i ((x : ∀ i, QuotientTensorProduct i) i))
   exact continuous_of_discreteTopology.comp
     ((continuous_apply i).comp continuous_subtype_val)
@@ -559,7 +556,7 @@ private lemma continuous_quotientTensorProductLimitLinearEquiv_symm :
       DiscreteTopology (TensorProductQuotient i) := fun _ => ⟨rfl⟩
   rw [continuous_induced_rng]
   refine continuous_pi fun i => ?_
-  change Continuous (fun x : TensorProductQuotientLimit (R := R) (M := M) (N := N) =>
+  show Continuous (fun x : TensorProductQuotientLimit (R := R) (M := M) (N := N) =>
     (quotientTensorQuotientComponentEquiv i).symm
       ((x : ∀ i, TensorProductQuotient i) i))
   exact continuous_of_discreteTopology.comp
@@ -581,7 +578,7 @@ noncomputable def quotientTensorProductLimitIdentification :
           ((e x : TensorProductQuotientLimit (R := R) (M := M) (N := N)) :
               ∀ j : TensorProductSubmoduleIndex (R := R) (M := M) (N := N),
                 TensorProductQuotient j) i =
-            TensorProduct.quotientTensorQuotientEquiv i.1.val i.2.val
+            TensorProduct.quotientTensorQuotientEquiv i.1.1 i.2.1
               (((x : QuotientTensorProductLimit (R := R) (M := M) (N := N)) :
                   ∀ j : TensorProductSubmoduleIndex (R := R) (M := M) (N := N),
                     QuotientTensorProduct j) i) } :=
@@ -593,7 +590,7 @@ noncomputable def quotientTensorProductLimitIdentification :
 /-- The continuous linear equivalence underlying
 `quotientTensorProductLimitIdentification`. -/
 noncomputable abbrev quotientTensorProductLimitEquiv :=
-  (quotientTensorProductLimitIdentification (R := R) (M := M) (N := N)).val
+  (quotientTensorProductLimitIdentification (R := R) (M := M) (N := N)).1
 
 private def tensorProductToQuotientLimit :
     (M ⊗[R] N) →ₗ[R] TensorProductQuotientLimit (R := R) (M := M) (N := N) where
@@ -626,7 +623,7 @@ private lemma quotientLimit_isClosed :
       TopologicalSpace (TensorProductQuotient i) := fun _ => ⊥
   let : ∀ i : TensorProductSubmoduleIndex (R := R) (M := M) (N := N),
       DiscreteTopology (TensorProductQuotient i) := fun _ => ⟨rfl⟩
-  change IsClosed {x : ∀ i : TensorProductSubmoduleIndex (R := R) (M := M) (N := N),
+  show IsClosed {x : ∀ i : TensorProductSubmoduleIndex (R := R) (M := M) (N := N),
       TensorProductQuotient i |
     ∀ i j hM hN, tensorProductQuotientTransition i j hM hN (x i) = x j}
   simp only [Set.ofPred_forall]
@@ -657,7 +654,7 @@ private instance quotientLimit_t0Space :
 private lemma quotientLimit_commonRefinement
     (s : Finset (TensorProductSubmoduleIndex (R := R) (M := M) (N := N))) :
     ∃ k : TensorProductSubmoduleIndex (R := R) (M := M) (N := N),
-      ∀ i ∈ s, k.1.val ≤ i.1.val ∧ k.2.val ≤ i.2.val := by
+      ∀ i ∈ s, k.1.1 ≤ i.1.1 ∧ k.2.1 ≤ i.2.1 := by
   classical
   induction s using Finset.induction_on with
   | empty =>
@@ -665,8 +662,8 @@ private lemma quotientLimit_commonRefinement
   | @insert i s hi ih =>
       obtain ⟨k, hk⟩ := ih
       let l : TensorProductSubmoduleIndex (R := R) (M := M) (N := N) :=
-        (⟨i.1.val ⊓ k.1.val, i.1.property.inter k.1.property⟩,
-         ⟨i.2.val ⊓ k.2.val, i.2.property.inter k.2.property⟩)
+        (⟨i.1.1 ⊓ k.1.1, i.1.2.inter k.1.2⟩,
+         ⟨i.2.1 ⊓ k.2.1, i.2.2.inter k.2.2⟩)
       refine ⟨l, ?_⟩
       intro j hj
       rcases Finset.mem_insert.mp hj with rfl | hj
@@ -680,14 +677,14 @@ private lemma quotientLimit_finiteApprox
     ∃ z : M ⊗[R] N, ∀ i ∈ s,
       ((tensorProductToQuotientLimit (R := R) (M := M) (N := N) z :
           TensorProductQuotientLimit (R := R) (M := M) (N := N)) :
-          ∀ j, TensorProductQuotient j) i = x.val i := by
+          ∀ j, TensorProductQuotient j) i = x.1 i := by
   obtain ⟨k, hk⟩ := quotientLimit_commonRefinement s
-  obtain ⟨z, hz⟩ := (tensorProductSubmoduleBasis k).mkQ_surjective (x.val k)
+  obtain ⟨z, hz⟩ := (tensorProductSubmoduleBasis k).mkQ_surjective (x.1 k)
   refine ⟨z, ?_⟩
   intro i hi
   obtain ⟨hM, hN⟩ := hk i hi
   simpa [tensorProductToQuotientLimit, tensorProductQuotientTransition, ← hz] using
-    x.property k i hM hN
+    x.2 k i hM hN
 
 private lemma quotientLimit_denseRange :
     DenseRange (tensorProductToQuotientLimit (R := R) (M := M) (N := N)) := by
@@ -697,7 +694,7 @@ private lemma quotientLimit_denseRange :
   apply mem_closure_iff.mpr
   intro o ho hxo
   obtain ⟨u, hu, rfl⟩ := isOpen_induced_iff.mp ho
-  obtain ⟨s, v, hv, hsub⟩ := isOpen_pi_iff.mp hu x.val hxo
+  obtain ⟨s, v, hv, hsub⟩ := isOpen_pi_iff.mp hu x.1 hxo
   obtain ⟨z, hz⟩ := quotientLimit_finiteApprox x s
   refine ⟨tensorProductToQuotientLimit z, ?_, ⟨z, rfl⟩⟩
   apply hsub
@@ -714,7 +711,7 @@ private lemma continuous_tensorProductQuotientMap
   let : TopologicalSpace (TensorProductQuotient i) := ⊥
   let : DiscreteTopology (TensorProductQuotient i) := ⟨rfl⟩
   apply continuous_of_continuousAt_zero (tensorProductSubmoduleBasis i).mkQ
-  change Tendsto (fun z : M ⊗[R] N => Submodule.Quotient.mk z)
+  show Tendsto (fun z : M ⊗[R] N => Submodule.Quotient.mk z)
     (𝓝 0) (𝓝 (0 : TensorProductQuotient i))
   rw [show 𝓝 (0 : TensorProductQuotient i) = pure 0 from
     congrFun (nhds_discrete (TensorProductQuotient i)) 0, tendsto_pure]
@@ -765,9 +762,9 @@ private lemma quotientLimit_isInducing :
     obtain ⟨i, _, hi⟩ :=
       (hasBasis_tensorProductTopology (R := R) (M := M) (N := N)).mem_iff.mp hU
     let V : Set (TensorProductQuotientLimit (R := R) (M := M) (N := N)) :=
-      {x | x.val i = 0}
+      {x | x.1 i = 0}
     have hproj : Continuous (fun x : TensorProductQuotientLimit (R := R) (M := M) (N := N) =>
-        x.val i) := (continuous_apply i).comp continuous_subtype_val
+        x.1 i) := (continuous_apply i).comp continuous_subtype_val
     have hV : V ∈ 𝓝 (0 : TensorProductQuotientLimit (R := R) (M := M) (N := N)) :=
       ((isOpen_discrete {0}).preimage hproj).mem_nhds (by simp)
     apply Filter.mem_of_superset (Filter.mem_comap.mpr ⟨V, hV, ?_⟩) hi
@@ -800,7 +797,7 @@ private instance quotientLimit_continuousConstSMul :
   rw [continuous_induced_rng]
   refine continuous_pi fun i => ?_
   change Continuous (fun x : TensorProductQuotientLimit (R := R) (M := M) (N := N) =>
-    r • x.val i)
+    r • x.1 i)
   exact continuous_of_discreteTopology.comp
     ((continuous_apply i).comp continuous_subtype_val)
 
@@ -817,7 +814,7 @@ private instance quotientLimit_continuousAdd :
   refine continuous_pi fun i => ?_
   change Continuous (fun p :
     TensorProductQuotientLimit (R := R) (M := M) (N := N) ×
-      TensorProductQuotientLimit (R := R) (M := M) (N := N) => p.1.val i + p.2.val i)
+      TensorProductQuotientLimit (R := R) (M := M) (N := N) => p.1.1 i + p.2.1 i)
   exact (((continuous_apply i).comp continuous_subtype_val).comp continuous_fst).add
     (((continuous_apply i).comp continuous_subtype_val).comp continuous_snd)
 
@@ -911,7 +908,7 @@ noncomputable def completedTensorProductLimitIdentification :
 `completedTensorProductLimitIdentification`. -/
 @[sga "3 VIIB 0.3" "partial"]
 noncomputable abbrev completedTensorProductEquivQuotientLimit :=
-  (completedTensorProductLimitIdentification (R := R) (M := M) (N := N)).val
+  (completedTensorProductLimitIdentification (R := R) (M := M) (N := N)).1
 
 /-- The canonical projection from the completed tensor product to one of its
 discrete tensor-product quotients. -/
@@ -934,7 +931,7 @@ theorem completedTensorProductQuotientMap_coe
     completedTensorProductQuotientMap (R := R) (M := M) (N := N) i
         (↑z : CompletedTensorProduct (R := R) (M := M) (N := N)) =
       Submodule.Quotient.mk z :=
-  (completedTensorProductLimitIdentification (R := R) (M := M) (N := N)).property z i
+  (completedTensorProductLimitIdentification (R := R) (M := M) (N := N)).2 z i
 
 /-- A quotient projection sends the dense image of a pure tensor to its
 residue class. -/
@@ -950,13 +947,13 @@ theorem completedTensorProductQuotientMap_coe_tmul
 /-- The quotient projections from the completion form a compatible family. -/
 theorem completedTensorProductQuotientMap_compatible
     (i j : TensorProductSubmoduleIndex (R := R) (M := M) (N := N))
-    (hM : i.1.val ≤ j.1.val) (hN : i.2.val ≤ j.2.val) :
+    (hM : i.1.1 ≤ j.1.1) (hN : i.2.1 ≤ j.2.1) :
     (tensorProductQuotientTransition i j hM hN).comp
         (completedTensorProductQuotientMap (R := R) (M := M) (N := N) i) =
       completedTensorProductQuotientMap (R := R) (M := M) (N := N) j := by
   ext x
   exact (completedTensorProductEquivQuotientLimit
-    (R := R) (M := M) (N := N) x).property i j hM hN
+    (R := R) (M := M) (N := N) x).2 i j hM hN
 
 /-- The canonical quotient projections are continuous for the discrete
 topology on the quotients. -/
@@ -1004,7 +1001,7 @@ theorem completedTensorProductTensorQuotientMap_coe_tmul
     completedTensorProductTensorQuotientMap (R := R) (M := M) (N := N) i
         (↑(x ⊗ₜ[R] y) : CompletedTensorProduct (R := R) (M := M) (N := N)) =
       Submodule.Quotient.mk x ⊗ₜ[R] Submodule.Quotient.mk y := by
-  change (quotientTensorQuotientComponentEquiv i).symm
+  show (quotientTensorQuotientComponentEquiv i).symm
       (completedTensorProductQuotientMap i ↑(x ⊗ₜ[R] y)) = _
   rw [completedTensorProductQuotientMap_coe_tmul]
   exact TensorProduct.quotientTensorQuotientEquiv_symm_apply_mk_tmul _ _ _ _
@@ -1023,13 +1020,13 @@ theorem completedTensorProductEquivQuotientTensorLimit_apply
 /-- The projections to tensor products of quotients form a compatible family. -/
 theorem completedTensorProductTensorQuotientMap_compatible
     (i j : TensorProductSubmoduleIndex (R := R) (M := M) (N := N))
-    (hM : i.1.val ≤ j.1.val) (hN : i.2.val ≤ j.2.val) :
+    (hM : i.1.1 ≤ j.1.1) (hN : i.2.1 ≤ j.2.1) :
     (quotientTensorProductTransition i j hM hN).comp
         (completedTensorProductTensorQuotientMap (R := R) (M := M) (N := N) i) =
       completedTensorProductTensorQuotientMap (R := R) (M := M) (N := N) j := by
   ext x
   exact (completedTensorProductEquivQuotientTensorLimit
-    (R := R) (M := M) (N := N) x).property i j hM hN
+    (R := R) (M := M) (N := N) x).2 i j hM hN
 
 end
 
@@ -1052,7 +1049,7 @@ private lemma completedTensorProduct_component_eq_zero_of_mem
         (Submodule.Quotient.mk (p := Q) (Ideal.Quotient.mk I (1 : A)))).comp P.mkQ)
   have hP : P ≤ LinearMap.ker φ := by
     intro x hx
-    change φ x = 0
+    show φ x = 0
     have hmk : P.mkQ x = 0 := by
       rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
       exact hx
@@ -1060,8 +1057,8 @@ private lemma completedTensorProduct_component_eq_zero_of_mem
   have hI : (I • (⊤ : Submodule A B)) ≤ LinearMap.ker φ := by
     rw [Submodule.smul_le]
     intro a ha x hx
-    change φ (a • x) = 0
-    change TensorProduct.comm A ((A ⧸ I) ⧸ Q) (B ⧸ P)
+    show φ (a • x) = 0
+    show TensorProduct.comm A ((A ⧸ I) ⧸ Q) (B ⧸ P)
       ((Submodule.Quotient.mk (p := Q) (Ideal.Quotient.mk I (1 : A))) ⊗ₜ[A]
         Submodule.Quotient.mk (p := P) (a • x)) = 0
     rw [Submodule.Quotient.mk_smul, TensorProduct.comm_tmul]
@@ -1095,7 +1092,7 @@ private lemma mem_sup_of_tensor_quotient_eq_zero
   have heQ : eQ (Submodule.Quotient.mk (p := Ideal.map (Ideal.Quotient.mk I) L)
       (Ideal.Quotient.mk I (1 : A))) =
       Ideal.Quotient.mk (I ⊔ L) (1 : A) := by
-    change (DoubleQuot.quotQuotEquivQuotSup I L) ((DoubleQuot.quotQuotMk I L) 1) = _
+    show (DoubleQuot.quotQuotEquivQuotSup I L) ((DoubleQuot.quotQuotMk I L) 1) = _
     exact DoubleQuot.quotQuotEquivQuotSup_quotQuotMk I L 1
   have htransport : eT ((Submodule.Quotient.mk b : B ⧸ J) ⊗ₜ[A]
       (Submodule.Quotient.mk (p := Ideal.map (Ideal.Quotient.mk I) L)
@@ -1103,7 +1100,7 @@ private lemma mem_sup_of_tensor_quotient_eq_zero
         (A ⧸ I) ⧸ Ideal.map (Ideal.Quotient.mk I) L)) =
         (Submodule.Quotient.mk b : B ⧸ J) ⊗ₜ[A]
           (Ideal.Quotient.mk (I ⊔ L) (1 : A)) := by
-    change (TensorProduct.congr (LinearEquiv.refl A (B ⧸ J)) eQ.toLinearEquiv)
+    show (TensorProduct.congr (LinearEquiv.refl A (B ⧸ J)) eQ.toLinearEquiv)
       ((Submodule.Quotient.mk b : B ⧸ J) ⊗ₜ[A]
         Submodule.Quotient.mk (p := Ideal.map (Ideal.Quotient.mk I) L)
           (Ideal.Quotient.mk I (1 : A))) = _
@@ -1132,7 +1129,7 @@ private lemma mem_sup_of_tensor_quotient_eq_zero
     rw [hAlg, Ideal.map_map]
   have hbcomap : b ∈ (Ideal.map (Ideal.Quotient.mk J)
       (Ideal.map (algebraMap A B) (I ⊔ L))).comap (Ideal.Quotient.mk J) := by
-    change (Ideal.Quotient.mk J) b ∈ Ideal.map (Ideal.Quotient.mk J)
+    show (Ideal.Quotient.mk J) b ∈ Ideal.map (Ideal.Quotient.mk J)
       (Ideal.map (algebraMap A B) (I ⊔ L))
     rwa [← hmapcomp]
   rw [Ideal.comap_map_of_surjective (Ideal.Quotient.mk J) Ideal.Quotient.mk_surjective,
@@ -1173,20 +1170,20 @@ public theorem closure_map_eq_ker_completedTensorProduct
     funext i
     rw [TopologicalRing.completedTensorProductEquivQuotientTensorLimit_apply]
     rw [TopologicalRing.completedTensorProductTensorQuotientMap_coe_tmul]
-    have hPnhds : (i.1.val : Set B) ∈ 𝓝 (0 : B) :=
-      i.1.property.mem_nhds (zero_mem i.1.val)
+    have hPnhds : (i.1.1 : Set B) ∈ 𝓝 (0 : B) :=
+      i.1.2.mem_nhds (zero_mem i.1.1)
     obtain ⟨J, hJopen, hJP⟩ :=
       hBasisB.mem_iff.mp hPnhds
-    have hbP : b ∈ (K : Set B) + (i.1.val : Set B) := by
+    have hbP : b ∈ (K : Set B) + (i.1.1 : Set B) := by
       rcases Set.mem_add.mp (hbOpen J hJopen) with ⟨x, hx, y, hy, rfl⟩
       exact Set.mem_add.mpr ⟨x, hx, y, hJP hy, rfl⟩
-    have hbP' : b ∈ Submodule.restrictScalars A (Ideal.map (algebraMap A B) I) ⊔ i.1.val := by
+    have hbP' : b ∈ Submodule.restrictScalars A (Ideal.map (algebraMap A B) I) ⊔ i.1.1 := by
       rcases Set.mem_add.mp hbP with ⟨x, hx, y, hy, hxy⟩
       have hx' : x ∈ Submodule.restrictScalars A (Ideal.map (algebraMap A B) I) := by
         simpa [K] using hx
       exact Submodule.mem_sup.mpr ⟨x, hx', y, hy, hxy⟩
     calc
-      _ = 0 := completedTensorProduct_component_eq_zero_of_mem I i.1.val i.2.val b hbP'
+      _ = 0 := completedTensorProduct_component_eq_zero_of_mem I i.1.1 i.2.1 b hbP'
       _ = ((TopologicalRing.completedTensorProductEquivQuotientTensorLimit
           (R := A) (M := B) (N := A ⧸ I) 0 :
           TopologicalRing.QuotientTensorProductLimit (R := A) (M := B) (N := A ⧸ I)) :
@@ -1200,7 +1197,7 @@ public theorem closure_map_eq_ker_completedTensorProduct
     let Q : Ideal (A ⧸ I) := Ideal.map (Ideal.Quotient.mk I) L
     have hQimage : (Q : Set (A ⧸ I)) = Ideal.Quotient.mk I '' (L : Set A) := by
       ext y
-      change y ∈ Ideal.map (Ideal.Quotient.mk I) L ↔ y ∈ Ideal.Quotient.mk I '' (L : Set A)
+      show y ∈ Ideal.map (Ideal.Quotient.mk I) L ↔ y ∈ Ideal.Quotient.mk I '' (L : Set A)
       rw [Ideal.mem_map_iff_of_surjective (Ideal.Quotient.mk I)
         Ideal.Quotient.mk_surjective]
       rfl

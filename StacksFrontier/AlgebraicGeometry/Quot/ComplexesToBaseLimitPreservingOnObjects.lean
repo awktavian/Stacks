@@ -32,11 +32,11 @@ of finite presentation once `Complexes_{X/B}` is algebraic.
 * [Stacks Project, Tag 0DLC](https://stacks.math.columbia.edu/tag/0DLC)
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u w
 
@@ -82,10 +82,10 @@ theorem isLimitPreservingOnObjects_complexesToBaseCFG (D : ComplexesSituation B 
   let d := D.stageCone Dg c i g A.T rfl hg
   have hd := D.isLimitStageCone Dg hc i g A.T rfl hg
   obtain ⟨hobj, -, -⟩ := D.relativelyPerfectColimit_baseChanges (Over i) F d hd
-    (fun j => (Dg.obj j.left).property) c.pt.property
+    (fun j => (Dg.obj j.left).2) c.pt.2
   obtain ⟨k, Ek, hEk, ⟨e⟩⟩ := hobj E hperf
   obtain ⟨W, hW⟩ := D.fibreExtLocusIsOpen_of_existsNegativeExtLocus
-    (existsNegativeExtLocus_proved B S hS) (F.obj k) Ek (Dg.obj k.left).property hEk
+    (existsNegativeExtLocus_proved B S hS) (F.obj k) Ek (Dg.obj k.left).2 hEk
   have hTW : ((BigAffineFppf.toScheme B S hS).mapCone c).π.app k.left ⁻¹ᵁ W = ⊤ := by
     refine top_unique (fun t _ => ?_)
     obtain ⟨T₀, y, hT₀, ⟨t₀, rfl⟩⟩ := D.exists_fieldPoint A.T t
@@ -95,14 +95,14 @@ theorem isLimitPreservingOnObjects_complexesToBaseCFG (D : ComplexesSituation B 
     have e₁ : (BigFppfOver.toScheme B S hS).map (y ≫ d.π.app k).left =
         (BigFppfOver.toScheme B S hS).map y.left ≫
           ((BigAffineFppf.toScheme B S hS).mapCone c).π.app k.left := by
-      change (BigFppfOver.toScheme B S hS).map (y.left ≫ eqToHom rfl ≫ _) = _
+      show (BigFppfOver.toScheme B S hS).map (y.left ≫ eqToHom rfl ≫ _) = _
       simp only [eqToHom_refl, Functor.map_comp]
       rfl
-    change ((BigFppfOver.toScheme B S hS).map y.left ≫
+    show ((BigFppfOver.toScheme B S hS).map y.left ≫
       ((BigAffineFppf.toScheme B S hS).mapCone c).π.app k.left) t₀ ∈ W
     rw [← e₁]
     exact hsub ⟨t₀, rfl⟩
-  have : ∀ j, IsAffine ((Dg ⋙ BigAffineFppf.toScheme B S hS).obj j) := fun j => (Dg.obj j).property
+  have : ∀ j, IsAffine ((Dg ⋙ BigAffineFppf.toScheme B S hS).obj j) := fun j => (Dg.obj j).2
   have : ∀ j, CompactSpace ((Dg ⋙ BigAffineFppf.toScheme B S hS).obj j) := fun j =>
     (inferInstance : CompactSpace ((BigAffineFppf.toScheme B S hS).obj (Dg.obj j)))
   have : ∀ {j j' : I} (f : j ⟶ j'),
@@ -124,7 +124,7 @@ theorem isLimitPreservingOnObjects_complexesToBaseCFG (D : ComplexesSituation B 
     ⟨d.π.app j', (D.coneStageComparison d s' Ek ≪≫ e).hom, Iso.isIso_hom _⟩
   have hδ : p.IsHomLift (incl.map (c.π.app j)) (δ : A ⟶ xj) := by
     refine IsHomLift.of_fac' _ _ _ rfl rfl ?_
-    change eqToHom rfl ≫ _ = eqToHom rfl ≫ _ ≫ eqToHom rfl
+    show eqToHom rfl ≫ _ = eqToHom rfl ≫ _ ≫ eqToHom rfl
     simp only [eqToHom_refl]
     exact (Category.id_comp _).trans (Category.comp_id _).symm
   have hcart : ∀ {R T : BigFppfOver B S hS} (f : R ⟶ T) {a b : ComplexesObject D} (φ : a ⟶ b),
@@ -137,9 +137,9 @@ theorem isLimitPreservingOnObjects_complexesToBaseCFG (D : ComplexesSituation B 
     ULift.up (CostructuredArrow.homMk (incl.map (Dg.map j'.hom)) rfl)
   have hγ' : q.IsStronglyCartesian (incl.map (Dg.map j'.hom)) γ' := hq.isStronglyCartesian γ'
   have hsq : (complexesToBase D).map (δ : A ⟶ xj) ≫ γ' = (complexesToBase D).map (𝟙 A) ≫ γ := by
-    refine ULift.ext (CostructuredArrow.hom_ext _ _ ?_)
-    change (d.π.app j' ≫ γ'.down).left = (𝟙 A.T ≫ γ₀).left
-    change (eqToHom rfl ≫ incl.map (c.π.app j)) ≫ incl.map (Dg.map j'.hom) = (𝟙 A.T ≫ γ₀).left
+    refine ULift.ext _ _ (CostructuredArrow.hom_ext _ _ ?_)
+    show (d.π.app j' ≫ γ'.down).left = (𝟙 A.T ≫ γ₀).left
+    show (eqToHom rfl ≫ incl.map (c.π.app j)) ≫ incl.map (Dg.map j'.hom) = (𝟙 A.T ≫ γ₀).left
     rw [Category.id_comp, hγl, Category.assoc, ← Functor.map_comp, Cone.w]
   exact ⟨j, j'.hom, ⟨xj, rfl⟩, ⟨A, rfl⟩, δ, 𝟙 A, γ', hcart _ _ hδ, IsHomLift.id rfl,
     IsIso.id _, hγ', hsq⟩

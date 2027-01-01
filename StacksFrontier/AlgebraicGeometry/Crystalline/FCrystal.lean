@@ -20,16 +20,7 @@ induces the Frobenius endomorphism `(F_X)_cris` of the crystalline topos.  An *F
 `X/S` relative to `σ` is a crystal `E` in finite locally free `𝒪_{X/S}`-modules together with a
 map `F_E : (F_X)_cris^* E ⟶ E`.
 
-The source reads that definition on the **small** crystalline site `Cris(X/S)`, with
-`(F_X)_cris = π_X ∘ (F_X)_CRIS ∘ i_X` the endomorphism of the small crystalline topos of
-[Stacks, Tag 07IK]; that notion is `Crystalline.SmallFCrystal` of
-`StacksFrontier.AlgebraicGeometry.Crystalline.SmallSite.FCrystal`, where the tag is registered.
-This
-file builds the analogue `Crystalline.FCrystal` on the **big** crystalline site `CRIS(X/S)`, with
-the Frobenius `(F_X)_CRIS` of the big crystalline topos; its restriction to `Cris(X/S)` carries the
-Frobenius structure `Crystalline.FCrystal.smallFrobenius` of that file.
-
-Two things have to be put in place before the big-site definition can be read.
+Two things have to be put in place before that definition can be read.
 
 First, the *crystal* condition.  A sheaf of `𝒪_{X/S}`-modules `E` assigns to every object
 `(U, T, δ)` of the big crystalline site an `𝒪_T`-module `E_T`, and to every morphism

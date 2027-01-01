@@ -40,50 +40,16 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X Y U : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
-  (hZ : IsFirstOrderThickening B S hS X Z.val)
-  (ρ : U ≅ (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS)) (h : X ⟶ Y)
+  {X Y U : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
+  (hZ : IsFirstOrderThickening B S hS X Z.1)
+  (ρ : U ≅ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS)) (h : X ⟶ Y)
 
 /-- The postcomposition functor along `ρ` between small étale sites is continuous. -/
 local instance instIsContinuousSmallEtalePostcompRestrictedFirstOrderExtensionSectionSets :
     (smallEtalePostcomp B S hS ρ.hom (isEtale_hom_of_iso B S hS _)).IsContinuous
-    (SmallEtale.topology B S hS U.obj)
-    (SmallEtale.topology B S hS (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS).obj) :=
+    (SmallEtale.topology B S hS U.1)
+    (SmallEtale.topology B S hS (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS).1) :=
   smallEtalePostcomp_isContinuous B S hS _ _
-
-/-- Discrete limits of presheaves of sets on the small étale site (instance search times out
-without this shortcut). -/
-local instance (priority := high)
-    hasLimitsOfShape_discrete_RestrictedFirstOrderExtensionSectionSets
-    (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (J : Type u) :
-    HasLimitsOfShape (Discrete J) ((SmallEtale B S hS F)ᵒᵖ ⥤ Type u) :=
-  inferInstance
-
-/-- Discrete limits indexed by `Type` of presheaves of sets on the small étale site (instance
-search times out without this shortcut). -/
-local instance (priority := high)
-    hasLimitsOfShape_discrete₀_RestrictedFirstOrderExtensionSectionSets
-    (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (J : Type) :
-    HasLimitsOfShape (Discrete J) ((SmallEtale B S hS F)ᵒᵖ ⥤ Type u) :=
-  inferInstance
-
-/-- Discrete limits in presheaves of types, supplied directly: the instance search for them
-times out on the small étale sites of this file. -/
-local instance (priority := high)
-    hasLimitsOfShape_discrete_presheaf_RestrictedFirstOrderExtensionSectionSets.{w, w', v'}
-    {C : Type w'} [Category.{v'} C] {J : Type w} [Small.{u} J] :
-    HasLimitsOfShape (Discrete J) (C ⥤ Type u) :=
-  haveI : HasLimitsOfShape (Discrete J) (Type u) := Types.hasLimitsOfShape
-  functorCategoryHasLimitsOfShape
-
-/-- Discrete limits in sheaves of types, supplied directly from those of presheaves: the instance
-search for them times out on the small étale sites of this file. -/
-local instance (priority := high)
-    hasLimitsOfShape_discrete_sheaf_RestrictedFirstOrderExtensionSectionSets.{w, w', v'}
-    {C : Type w'} [Category.{v'} C] (T : GrothendieckTopology C) {J : Type w} [Small.{u} J] :
-    HasLimitsOfShape (Discrete J) (Sheaf T (Type u)) :=
-  haveI : HasLimitsOfShape (Discrete J) (Type u) := Types.hasLimitsOfShape
-  hasLimitsOfShape_of_hasLimitsOfShape_createsLimitsOfShape (sheafToPresheaf T (Type u))
 
 /-- **The class of a global section of the ideal in the restricted extension, sectionwise**: for
 a first order thickening `i : Z ⟶ X`, `ρ : U ≅ Z` and a global section `s` of the ideal of `Z`
@@ -96,8 +62,8 @@ theorem restrictedFirstOrderExtension_incl_modulePullbackGlobalSection
     {r : SheafOfModules.unit (structureRingSheaf B S hS X) ⟶
       SheafOfModules.unit (structureRingSheaf B S hS X)}
     (hs : s ≫ (definingIdealSheaf B S hS X Z).ι = r)
-    (V : (SmallEtale B S hS U.obj)ᵒᵖ)
-    (p : (sectionsFunctor _ V).obj (⊤_ Sheaf (SmallEtale.topology B S hS U.obj) (Type u))) :
+    (V : (SmallEtale B S hS U.1)ᵒᵖ)
+    (p : (sectionsFunctor _ V).obj (⊤_ Sheaf (SmallEtale.topology B S hS U.1) (Type u))) :
     (restrictedFirstOrderExtension B S hS Z hZ ρ h).incl
         ((modulePullbackGlobalSection B S hS ρ.hom
             (modulePullbackGlobalSection B S hS (subspaceInclusion B S hS X Z) s :
@@ -180,8 +146,8 @@ section Range
 
 variable {T T' : BigFppfOver B S hS} (j : T ⟶ T')
   (hj : AlgebraicGeometry.IsClosedImmersion ((BigFppfOver.toScheme B S hS).map j))
-  (hZr : IsFirstOrderThickening B S hS (schemeSpace T') (rangeSubspace B S hS j hj).val)
-  (ρr : U ≅ (⟨(rangeSubspace B S hS j hj).val.toFunctor, (rangeSubspace B S hS j hj).property.1⟩ :
+  (hZr : IsFirstOrderThickening B S hS (schemeSpace T') (rangeSubspace B S hS j hj).1)
+  (ρr : U ≅ (⟨(rangeSubspace B S hS j hj).1.toFunctor, (rangeSubspace B S hS j hj).2.1⟩ :
     AlgebraicSpaces B S hS)) (hr : schemeSpace T' ⟶ Y)
 
 /-- The class of `c` restricted to `U ≅ (T ⊆ T')` is the restriction of the pullback of the
@@ -218,7 +184,7 @@ theorem
         (subspaceInclusion B S hS (schemeSpace T') (rangeSubspace B S hS j hj))
         (rangeIdealSection B S hS j hj c) := rfl
   exact h1.trans (congrArg (fun s : SheafOfModules.unit (structureRingSheaf B S hS
-      (⟨(rangeSubspace B S hS j hj).val.toFunctor, (rangeSubspace B S hS j hj).property.1⟩ :
+      (⟨(rangeSubspace B S hS j hj).1.toFunctor, (rangeSubspace B S hS j hj).2.1⟩ :
         AlgebraicSpaces B S hS)) ⟶
         conormalModule B S hS (schemeSpace T') (rangeSubspace B S hS j hj) =>
     modulePullbackGlobalSection B S hS ρr.hom s ≫
@@ -244,7 +210,7 @@ theorem ringOneHom_comp_map_rangeConormalSection_comp_restrictedFirstOrderExtens
           (ringOneHom (structureRingSheaf B S hS (schemeSpace T')) ≫
             (moduleSheafFunctor (structureRingSheaf B S hS (schemeSpace T'))).map
               (unitModuleMul B S hS (schemeSpace T')
-                (globalFunctionsOfMap (𝟙 (schemeSpace T')) c.val)))) :=
+                (globalFunctionsOfMap (𝟙 (schemeSpace T')) c.1)))) :=
   (congrArg (fun σ : SheafOfModules.unit (structureRingSheaf B S hS U) ⟶
       restrictedConormalModule B S hS (rangeSubspace B S hS j hj) ρr =>
     ringOneHom (structureRingSheaf B S hS U) ≫

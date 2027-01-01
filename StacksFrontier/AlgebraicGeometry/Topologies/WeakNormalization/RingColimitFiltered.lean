@@ -91,13 +91,13 @@ theorem exists_cocone_maps_absoluteWeakNormalization
   have hftX : Algebra.FiniteType A (X.obj : Type u) := Algebra.FiniteType.of_finitePresentation
   obtain ⟨s, hs⟩ := hftX.out
   let I : Ideal (Y.obj : Type u) := Ideal.span
-    (Set.range fun b : {x : (X.obj : Type u) // x ∈ s} => f.hom.hom b.val - g.hom.hom b.val)
+    (Set.range fun b : {x : (X.obj : Type u) // x ∈ s} => f.hom.hom b.1 - g.hom.hom b.1)
   have hI_fg : I.FG := Submodule.fg_span (Set.finite_range _)
   have hIle : I ≤ nilradical (Y.obj : Type u) := by
     refine Ideal.span_le.mpr ?_
     rintro _ ⟨b, rfl⟩
     exact mem_nilradical.2 (isNilpotent_sub_of_universalHomeomorphism A
-      (X.obj : Type u) (Y.obj : Type u) X.property.2 f.hom.hom g.hom.hom b.val)
+      (X.obj : Type u) (Y.obj : Type u) X.property.2 f.hom.hom g.hom.hom b.1)
   have hI_nil : ∀ x ∈ I, IsNilpotent x := fun _ hx => mem_nilradical.1 (hIle hx)
   have hfpE : Algebra.FinitePresentation A ((Y.obj : Type u) ⧸ I) :=
     Algebra.FinitePresentation.quotient hI_fg
@@ -111,7 +111,7 @@ theorem exists_cocone_maps_absoluteWeakNormalization
     ⟨CommAlgCat.ofHom qalg⟩, ?_⟩
   apply InducedCategory.hom_ext
   apply CommAlgCat.hom_ext
-  change qalg.comp f.hom.hom = qalg.comp g.hom.hom
+  show qalg.comp f.hom.hom = qalg.comp g.hom.hom
   apply AlgHom.ext_of_adjoin_eq_top hs
   intro b hb
   have hgen : f.hom.hom b - g.hom.hom b ∈ I := Ideal.subset_span ⟨⟨b, hb⟩, rfl⟩

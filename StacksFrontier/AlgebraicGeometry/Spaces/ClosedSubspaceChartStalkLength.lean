@@ -79,10 +79,10 @@ variable {Z X : AlgebraicSpaces B S hS}
 
 /-- **The chosen lift into a base-changed chart projects to the chosen lift.** -/
 theorem snd_point_baseChange (i : Z ⟶ X) (hi : yoneda.relativelyRepresentable i.hom)
-    (z : GeometricPoint B S hS Z.obj)
+    (z : GeometricPoint B S hS Z.1)
     (A : SmallEtaleNeighborhood (geometricPointMap i.hom z)) :
     ((SmallEtaleNeighborhood.baseChange B S hS i hi z).obj A).point ≫
-        hi.snd A.chart.obj.hom = A.point :=
+        hi.snd A.chart.1.hom = A.point :=
   congrArg Subtype.val
     (smallBaseChangeFiberMap_smallBaseChangeFiberInv B S hS i hi z A.chart
       ⟨A.point, A.point_comp⟩)
@@ -90,23 +90,23 @@ theorem snd_point_baseChange (i : Z ⟶ X) (hi : yoneda.relativelyRepresentable 
 /-- **The cartesian projection carries the marked point of the base-changed chart to the marked
 point of the chart.** -/
 theorem chartPoint_baseChange (i : Z ⟶ X) (hi : yoneda.relativelyRepresentable i.hom)
-    (z : GeometricPoint B S hS Z.obj)
+    (z : GeometricPoint B S hS Z.1)
     (A : SmallEtaleNeighborhood (geometricPointMap i.hom z)) :
-    ((BigFppfOver.toScheme B S hS).map (hi.snd A.chart.obj.hom)).base
-        (chartPoint B S hS Z.obj ((SmallEtaleNeighborhood.baseChange B S hS i hi z).obj A)) =
-      chartPoint B S hS X.obj A := by
+    ((BigFppfOver.toScheme B S hS).map (hi.snd A.chart.1.hom)).base
+        (chartPoint B S hS Z.1 ((SmallEtaleNeighborhood.baseChange B S hS i hi z).obj A)) =
+      chartPoint B S hS X.1 A := by
   have hcomp := snd_point_baseChange B S hS i hi z A
   have hmap : (BigFppfOver.toScheme B S hS).map
         (((SmallEtaleNeighborhood.baseChange B S hS i hi z).obj A).point ≫
-          hi.snd A.chart.obj.hom) =
+          hi.snd A.chart.1.hom) =
       (BigFppfOver.toScheme B S hS).map
           ((SmallEtaleNeighborhood.baseChange B S hS i hi z).obj A).point ≫
-        (BigFppfOver.toScheme B S hS).map (hi.snd A.chart.obj.hom) :=
+        (BigFppfOver.toScheme B S hS).map (hi.snd A.chart.1.hom) :=
     (BigFppfOver.toScheme B S hS).map_comp _ _
   have hA := (congrArg (BigFppfOver.toScheme B S hS).map hcomp).symm.trans hmap
-  change ((BigFppfOver.toScheme B S hS).map
+  show ((BigFppfOver.toScheme B S hS).map
       ((SmallEtaleNeighborhood.baseChange B S hS i hi z).obj A).point ≫
-      (BigFppfOver.toScheme B S hS).map (hi.snd A.chart.obj.hom)).base _ = _
+      (BigFppfOver.toScheme B S hS).map (hi.snd A.chart.1.hom)).base _ = _
   rw [← hA]
   exact congrArg ((BigFppfOver.toScheme B S hS).map A.point).base
     (Subsingleton.elim (α := PrimeSpectrum (geometricPointMap i.hom z).val.carrier) _ _)
@@ -119,32 +119,32 @@ Here `a` is the point of the ambient chart scheme which, by `ha`, is the image o
 point of the base change; `AlgebraicGeometry.Space.chartPoint_baseChange` supplies `ha` when `a`
 is the marked point of `A`. -/
 theorem length_chartLocalRing_baseChange (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom)
-    (z : GeometricPoint B S hS Z.obj)
+    (z : GeometricPoint B S hS Z.1)
     (A : SmallEtaleNeighborhood (geometricPointMap i.hom z))
     (a : chartScheme A.chart)
-    (ha : ((BigFppfOver.toScheme B S hS).map (hi.rep.snd A.chart.obj.hom)).base
-      (chartPoint B S hS Z.obj
+    (ha : ((BigFppfOver.toScheme B S hS).map (hi.rep.snd A.chart.1.hom)).base
+      (chartPoint B S hS Z.1
         ((SmallEtaleNeighborhood.baseChange B S hS i hi.rep z).obj A)) = a)
     (U : (chartScheme A.chart).Opens) (hU : IsAffineOpen U) (hmem : a ∈ U) :
     letI : AlgebraicGeometry.IsClosedImmersion
-        ((BigFppfOver.toScheme B S hS).map (hi.rep.snd A.chart.obj.hom)) :=
-      hi.property_snd A.chart.obj.hom
+        ((BigFppfOver.toScheme B S hS).map (hi.rep.snd A.chart.1.hom)) :=
+      hi.property_snd A.chart.1.hom
     Module.length
-        ↥(chartLocalRing B S hS Z.obj
+        ↥(chartLocalRing B S hS Z.1
           ((SmallEtaleNeighborhood.baseChange B S hS i hi.rep z).obj A))
-        ↥(chartLocalRing B S hS Z.obj
+        ↥(chartLocalRing B S hS Z.1
           ((SmallEtaleNeighborhood.baseChange B S hS i hi.rep z).obj A)) =
       Module.length ↥((chartScheme A.chart).presheaf.stalk a)
         (↥((chartScheme A.chart).presheaf.stalk a) ⧸
           AlgebraicGeometry.IdealSheafData.stalk
-            ((BigFppfOver.toScheme B S hS).map (hi.rep.snd A.chart.obj.hom)).ker a) := by
+            ((BigFppfOver.toScheme B S hS).map (hi.rep.snd A.chart.1.hom)).ker a) := by
   let : AlgebraicGeometry.IsClosedImmersion
-      ((BigFppfOver.toScheme B S hS).map (hi.rep.snd A.chart.obj.hom)) :=
-    hi.property_snd A.chart.obj.hom
+      ((BigFppfOver.toScheme B S hS).map (hi.rep.snd A.chart.1.hom)) :=
+    hi.property_snd A.chart.1.hom
   subst ha
   exact AlgebraicGeometry.length_stalk_self_eq_length_quotient_stalk_ker
-    ((BigFppfOver.toScheme B S hS).map (hi.rep.snd A.chart.obj.hom))
-    (chartPoint B S hS Z.obj ((SmallEtaleNeighborhood.baseChange B S hS i hi.rep z).obj A))
+    ((BigFppfOver.toScheme B S hS).map (hi.rep.snd A.chart.1.hom))
+    (chartPoint B S hS Z.1 ((SmallEtaleNeighborhood.baseChange B S hS i hi.rep z).obj A))
     U hU hmem
 
 end AlgebraicGeometry.Space

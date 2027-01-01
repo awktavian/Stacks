@@ -107,8 +107,7 @@ theorem IsLocalEquation.diff_range_subset_basicOpen {V : U.Opens} {t : Γ(U, V)}
   rintro x ⟨hxV, hxi⟩
   let O : U.Opens := V ⊓ ⟨(Set.range i.base)ᶜ, i.isClosedEmbedding.isClosed_range.isOpen_compl⟩
   obtain ⟨_, ⟨W, hW, rfl⟩, hxW, hWO⟩ :=
-    U.isBasis_affineOpens.exists_subset_of_mem_open (show x ∈ (O : Set U) from ⟨hxV, hxi⟩)
-      O.is_open'
+    U.isBasis_affineOpens.exists_subset_of_mem_open (show x ∈ (O : Set U) from ⟨hxV, hxi⟩) O.2
   have hWV : W ≤ V := fun y hy => (hWO hy).1
   have hdisj : Disjoint (W : Set U) (Set.range i.base) :=
     Set.disjoint_left.2 fun y hy => (hWO hy).2
@@ -129,8 +128,7 @@ theorem IsLocalEquation.exists_eq_unit_mul_or_eq_zero {V : U.Opens} {t₁ t₂ :
       ((∃ c : Γ(U, O), IsUnit c ∧
           U.presheaf.map (homOfLE hO).op t₁ = c * U.presheaf.map (homOfLE hO).op t₂) ∨
         U.presheaf.map (homOfLE hO).op t₁ = 0) := by
-  obtain ⟨_, ⟨W, hW, rfl⟩, hxW, hWV⟩ :=
-    U.isBasis_affineOpens.exists_subset_of_mem_open hx V.is_open'
+  obtain ⟨_, ⟨W, hW, rfl⟩, hxW, hWV⟩ := U.isBasis_affineOpens.exists_subset_of_mem_open hx V.2
   have hWV' : W ≤ V := hWV
   set a := U.presheaf.map (homOfLE hWV').op t₁ with ha
   set b := U.presheaf.map (homOfLE hWV').op t₂ with hb
@@ -170,7 +168,7 @@ theorem origin_appTop_eq_zero_iff (a : Γ(affineLine k, ⊤)) :
     (origin k).appTop a = 0 ↔ MvPolynomial.constantCoeff (globalSectionsEquiv k a) = 0 := by
   have key : (Scheme.ΓSpecIso (.of k)).hom ((origin k).appTop a) =
       MvPolynomial.constantCoeff (globalSectionsEquiv k a) := by
-    change ((Spec.map (CommRingCat.ofHom (MvPolynomial.constantCoeff :
+    show ((Spec.map (CommRingCat.ofHom (MvPolynomial.constantCoeff :
         MvPolynomial (ULift.{u} (Fin 1)) k →+* k))).appTop ≫ (Scheme.ΓSpecIso (.of k)).hom)
         ((AffineSpace.SpecIso (ULift.{u} (Fin 1)) (.of k)).inv.appTop a) = _
     rw [Scheme.ΓSpecIso_naturality]
@@ -192,7 +190,7 @@ theorem ker_origin_ideal_top :
   have := isClosedImmersion_origin k
   rw [Scheme.Hom.ker_apply]
   ext a
-  change (origin k).appTop a = 0 ↔ _
+  show (origin k).appTop a = 0 ↔ _
   rw [origin_appTop_eq_zero_iff, ← RingHom.mem_ker, ker_constantCoeff_eq_span,
     ← globalSectionsEquiv_coordinate, Ideal.mem_span_singleton', Ideal.mem_span_singleton']
   constructor

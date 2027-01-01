@@ -73,10 +73,6 @@ identifications of [Stacks, Tag 09Z2] natural as well:
 * [Stacks Project, Tag 04C2](https://stacks.math.columbia.edu/tag/04C2)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -100,7 +96,7 @@ universes pinned to the convention of this namespace; its value at a sheaf is
 @[sga "4 VII 1.3"]
 public abbrev sheafHFunctor (Y : Scheme.{u}) (q : ℕ) :
     Sheaf (smallEtaleTopology Y) Ab.{u + 1} ⥤ AddCommGrpCat.{u + 1} :=
-  Sheaf.functorH.{u + 1, u + 1} (smallEtaleTopology Y) q
+  Sheaf.functorH (smallEtaleTopology Y) q
 
 /-- The value of `Stacks.EtaleCohomology.sheafHFunctor` is the étale cohomology group it is named
 for. -/
@@ -149,7 +145,7 @@ public lemma sheafHAddEquivZExt_naturality {Y : Scheme.{u}}
       sheafHAddEquivZExt F q α ≫
         ((DerivedCategory.singleFunctor (Sheaf (smallEtaleTopology Y) Ab.{u + 1}) 0).map
           φ)⟦(q : ℤ)⟧' := by
-  change (Abelian.Ext.comp α (Abelian.Ext.mk₀ φ) (add_zero q)).hom =
+  show (Abelian.Ext.comp α (Abelian.Ext.mk₀ φ) (add_zero q)).hom =
     Abelian.Ext.hom α ≫
       ((DerivedCategory.singleFunctor (Sheaf (smallEtaleTopology Y) Ab.{u + 1}) 0).map
         φ)⟦(q : ℤ)⟧'
@@ -184,8 +180,8 @@ public def sheafHPushforwardNatIso {W Y : Scheme.{u}} (g : W ⟶ Y) [IsIntegralH
   let : ((smallEtaleBaseChange g).sheafPushforwardContinuous Ab.{u + 1}
       (smallEtaleTopology Y) (smallEtaleTopology W)).PreservesInjectiveObjects :=
     smallEtalePushforwardAb_preservesInjectiveObjects g
-  (Stacks.Cohomology.BiggerSite.sheafCohomologyIso.{u + 1, u, u, u + 1}
-    (smallEtaleTopology Y) (smallEtaleTopology W) (smallEtaleBaseChange g) terminalIsTerminal
+  (Stacks.Cohomology.BiggerSite.sheafCohomologyIso (smallEtaleTopology Y)
+    (smallEtaleTopology W) (smallEtaleBaseChange g) terminalIsTerminal
     (isTerminalSmallEtaleBaseChangeObj g terminalIsTerminal) rfl q).symm
 
 /-! ### The spectral sequence as a functor -/
@@ -288,7 +284,7 @@ public def cechSpectralSequenceFirstPageNatIso [IsFinite f] (p q : ℕ) :
 
 section Abutment
 
-variable [Surjective f]
+variable [IsFinite f] [Surjective f]
 
 /-- Inverse image along `f` reflects exactness of short complexes of abelian étale sheaves, for
 `f` surjective. This is the hypothesis `Stacks.Cobar.quasiIso_cobarAugmentation` asks for. -/
@@ -302,7 +298,7 @@ This is the other hypothesis `Stacks.Cobar.quasiIso_cobarAugmentation` asks for.
 public lemma cobar_hmono :
     ∀ {P Q : Sheaf (smallEtaleTopology Y) Ab.{u + 1}} (φ : P ⟶ Q),
       Mono ((smallEtalePullbackAb f).map φ) → Mono φ :=
-  fun φ hφ => mono_of_mono_smallEtalePullbackAb_map f φ hφ
+  fun {_ _} φ hφ => mono_of_mono_smallEtalePullbackAb_map f φ hφ
 
 /-- **The cobar resolution computes the coefficient sheaf in the derived category, naturally in
 the sheaf.** The augmentation `F[0] ⟶ cobar F` is a transformation of functors
@@ -322,7 +318,7 @@ public def cobarQNatIso :
       exact asIso (DerivedCategory.Q.map
         ((Stacks.Cobar.cobarAugmentation (smallEtaleAdjunctionAb f)).app F)))
     (fun {F G} φ => by
-      change DerivedCategory.Q.map ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).map φ) ≫
+      show DerivedCategory.Q.map ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).map φ) ≫
           DerivedCategory.Q.map
             ((Stacks.Cobar.cobarAugmentation (smallEtaleAdjunctionAb f)).app G) =
         DerivedCategory.Q.map

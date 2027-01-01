@@ -60,6 +60,9 @@ that theorem are discharged as follows.
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 namespace AlgebraicGeometry.Stack
 
 universe u t v v'
@@ -91,10 +94,10 @@ theorem exists_isCover_etale_of_mem (hp : p.IsFiberedInGroupoids)
       · obtain ⟨E, hfin, haff, hcov, hle⟩ :=
           BigFppfOver.exists_finite_affine_etaleCovering_refinement B S hS hU hR
         exact ⟨E, fun _ => ⟨hfin, haff, hcov⟩, hle⟩
-      · refine ⟨⟨Σ V : BigFppfOver B S hS, {g : V ⟶ U // R g}, fun i => i.1, fun i => i.2.val⟩,
+      · refine ⟨⟨Σ V : BigFppfOver B S hS, {g : V ⟶ U // R g}, fun i => i.1, fun i => i.2.1⟩,
           fun h => absurd h hU, ?_⟩
         rw [PreZeroHypercover.presieve₀, Presieve.ofArrows_le_iff]
-        exact fun i => i.2.property)
+        exact fun i => i.2.2)
     hp T hT
   obtain ⟨hfin, haff, hcov⟩ := hE X.property
   have hmem : ((E.map p).map (BigFppfOver.forget B S hS)).presieve₀ ∈
@@ -189,7 +192,7 @@ theorem coversAreCovering :
     refine Precoverage.generate_mem_toGrothendieck
       ⟨fun _ q _ => 𝒳.val.isFiberedInGroupoids.isStronglyCartesian q, ?_⟩
     rw [GrothendieckTopology.mem_toPrecoverage_iff, Presieve.map_ofArrows]
-    change Sieve.ofArrows _ _ ∈ (etaleTopology B).over (B.obj hS) _
+    show Sieve.ofArrows _ _ ∈ (etaleTopology B).over (B.obj hS) _
     rw [GrothendieckTopology.mem_over_iff, Sieve.overEquiv_ofArrows]
     refine Precoverage.generate_mem_toGrothendieck ?_
     rw [etalePrecoverage_eq_comap, Precoverage.mem_comap_iff, Presieve.map_ofArrows]

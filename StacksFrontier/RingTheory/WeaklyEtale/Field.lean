@@ -7,7 +7,6 @@ public import Mathlib.RingTheory.Etale.Field
 public import Mathlib.RingTheory.Etale.Finite
 public import Mathlib.RingTheory.FiniteType
 public import Mathlib.RingTheory.Ideal.Maps
-public import Mathlib.RingTheory.Ideal.IdempotentFG
 public import Mathlib.RingTheory.Ideal.MinimalPrime.Localization
 public import Mathlib.RingTheory.Jacobson.Artinian
 public import Mathlib.RingTheory.Unramified.Field
@@ -232,6 +231,7 @@ private theorem localization_isField
     (forall_flat_tfae B).out 1 3
   exact (hiff.mp hB) q
 
+set_option backward.isDefEq.respectTransparency false in
 private theorem localization_isSeparable
     (hμ : (Algebra.TensorProduct.lmul' K (S := B)).Flat)
     (q : Ideal B) [q.IsPrime] : Algebra.IsSeparable K (Localization.AtPrime q) := by
@@ -253,7 +253,7 @@ private theorem ker_localization_atPrime
   let : Field (Localization.AtPrime q) :=
     (localization_isField K B hμ q).toField
   ext x
-  change (algebraMap B (Localization.AtPrime q)) x = 0 ↔ x ∈ q
+  show (algebraMap B (Localization.AtPrime q)) x = 0 ↔ x ∈ q
   simpa [IsLocalRing.maximalIdeal_eq_bot] using
     IsLocalization.AtPrime.to_map_mem_maximal_iff (Localization.AtPrime q) q x
 
@@ -277,9 +277,9 @@ private theorem minimalPrime_isMaximal_and_isSeparable
     (IsScalarTower.toAlgHom K B (Localization.AtPrime q)).comp A.val
   have hfker : RingHom.ker (f : A →+* Localization.AtPrime q) = p := by
     ext x
-    change (algebraMap B (Localization.AtPrime q)) (x : B) = 0 ↔ x ∈ p
+    show (algebraMap B (Localization.AtPrime q)) (x : B) = 0 ↔ x ∈ p
     rw [← hqp]
-    change (algebraMap B (Localization.AtPrime q)) (x : B) = 0 ↔
+    show (algebraMap B (Localization.AtPrime q)) (x : B) = 0 ↔
       (A.val x) ∈ q
     simpa only [Subalgebra.val_apply, RingHom.mem_ker] using
       (congrArg (fun I : Ideal B => (x : B) ∈ I)
@@ -289,7 +289,7 @@ private theorem minimalPrime_isMaximal_and_isSeparable
       intro x hx
       exact (RingHom.mem_ker).mp (hfker.symm ▸ hx))
   have hg : Function.Injective g := by
-    change Function.Injective (Ideal.Quotient.lift p (f : A →+* Localization.AtPrime q) _)
+    show Function.Injective (Ideal.Quotient.lift p (f : A →+* Localization.AtPrime q) _)
     exact RingHom.lift_injective_of_ker_le_ideal p _ (le_of_eq hfker)
   have : Algebra.IsSeparable K (Localization.AtPrime q) :=
     localization_isSeparable K B hμ q
@@ -419,21 +419,21 @@ private lemma ideal_isIdempotentElem_pi_fields {ι : Type v} [Finite ι]
     simp [e]
   · apply Ideal.piOrderIso.injective
     funext i
-    change (Ideal.piOrderIso I) i = (Ideal.piOrderIso ((∀ i, L i) ∙ e)) i
-    change I.map (Pi.evalRingHom L i) =
+    show (Ideal.piOrderIso I) i = (Ideal.piOrderIso ((∀ i, L i) ∙ e)) i
+    show I.map (Pi.evalRingHom L i) =
       ((Ideal.span {e} : Ideal (∀ i, L i)).map (Pi.evalRingHom L i))
     rw [Ideal.map_span]
     by_cases hi : (Ideal.piOrderIso I) i = ⊤
     · have he : e i = 1 := ite_eq_left hi
       change I.map (Pi.evalRingHom L i) = ⊤ at hi
       rw [hi, Set.image_singleton]
-      change (⊤ : Ideal (L i)) = Ideal.span {e i}
+      show (⊤ : Ideal (L i)) = Ideal.span {e i}
       rw [he, Ideal.span_singleton_one]
     · have hi' : (Ideal.piOrderIso I) i = ⊥ :=
         (Ideal.eq_bot_or_top ((Ideal.piOrderIso I) i)).resolve_right hi
       change I.map (Pi.evalRingHom L i) = ⊥ at hi'
       rw [hi', Set.image_singleton]
-      change (⊥ : Ideal (L i)) = Ideal.span {e i}
+      show (⊥ : Ideal (L i)) = Ideal.span {e i}
       have he : e i = 0 := ite_eq_right hi
       rw [he, Ideal.span_singleton_zero]
 
@@ -541,7 +541,7 @@ private lemma subsingleton_or_isField_iff_idempotent
     refine ⟨⟨0, 1, zero_ne_one⟩, mul_comm, fun {x} hx ↦ ?_⟩
     obtain ⟨y, hy⟩ := exists_mul_mul_eq_self_of_fg_etale K B (fg_subalgebra_etale K B hB) x
     have he : IsIdempotentElem (x * y) := by
-      change (x * y) * (x * y) = x * y
+      show (x * y) * (x * y) = x * y
       linear_combination y * hy
     rcases hid _ he with h0 | h1
     · exact (hx (by linear_combination x * h0 - hy)).elim
@@ -550,14 +550,14 @@ private lemma subsingleton_or_isField_iff_idempotent
 private lemma isSeparable_of_weaklyEtale_of_isField
     (K : Type u) (B : Type v) [Field K] [CommRing B] [Algebra K B]
     (hB : Algebra.WeaklyEtale K B) (hf : IsField B) : Algebra.IsSeparable K B := by
-  have : IsDomain B := hf.isDomain
+  let : Field B := hf.toField
   refine ⟨fun x ↦ ?_⟩
   obtain ⟨A, _, hxA⟩ := exists_etale_subalgebra_mem K B (fg_subalgebra_etale K B hB) x
   have : Module.Finite K A := Algebra.FormallyUnramified.finite_of_free K A
-  have hsep : Algebra.IsSeparable K A := by
-    let : Field A := (IsField.of_isDomain_of_finite K A).toField
-    exact (Algebra.FormallyEtale.iff_isSeparable K A).mp inferInstance
-  exact Subalgebra.isSeparable_iff.mp hsep x hxA
+  let : Field A := (IsField.of_isDomain_of_finite K A).toField
+  have : Algebra.IsSeparable K A :=
+    (Algebra.FormallyEtale.iff_isSeparable K A).mp inferInstance
+  exact (Algebra.IsSeparable.isSeparable K (⟨x, hxA⟩ : A)).map A.val Subtype.val_injective
 
 /-- A weakly étale algebra `B` over a field `K` is reduced and integral. Every finitely
 generated `K`-subalgebra is a finite product of finite separable extensions of `K`. Moreover,

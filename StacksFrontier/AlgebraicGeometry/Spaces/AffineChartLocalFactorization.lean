@@ -74,13 +74,13 @@ theorem exists_affine_etale_nbhd_through_atlas {X : (BigFppfOver B S hS)ᵒᵖ �
   have := hj i
   obtain ⟨Vo, hVo, hpV, hVsub⟩ := exists_isAffineOpen_mem_and_subset (X := G.obj P) (x := p)
     (U := (G.map q') ⁻¹ᵁ (G.map (j i)).opensRange) ⟨w, hw⟩
-  have hcont : B.Contains Vo.toScheme := Scheme.size_lt_of_isOpenImmersion Vo.ι P.left.property
+  have hcont : B.Contains Vo.toScheme := Scheme.size_lt_of_isOpenImmersion Vo.ι P.left.2
   let V : BigFppfOver B S hS := BigFppfOver.mk B S hS hcont (Vo.ι ≫ B.inclusion.map P.hom)
   let vP : V ⟶ P := Over.homMk (ObjectProperty.homMk Vo.ι) (by apply ObjectProperty.hom_ext; rfl)
   have hGvP : G.map vP = Vo.ι := rfl
   have hrange : Set.range (Vo.ι ≫ G.map q') ⊆ Set.range (G.map (j i)) := by
     rintro _ ⟨v, rfl⟩
-    exact hVsub v.property
+    exact hVsub v.2
   let mS : Vo.toScheme ⟶ G.obj (W i) :=
     AlgebraicGeometry.IsOpenImmersion.lift (G.map (j i)) (Vo.ι ≫ G.map q') hrange
   have hmS : mS ≫ G.map (j i) = Vo.ι ≫ G.map q' := AlgebraicGeometry.IsOpenImmersion.lift_fac _ _ _
@@ -108,7 +108,7 @@ theorem exists_affine_etale_nbhd_through_atlas {X : (BigFppfOver B S hS)ᵒᵖ �
     have e1 : f.app (op V) (vP ≫ q') = X.map vP.op (f.app (op P) q') :=
       NatTrans.naturality_apply f vP.op q'
     have e2 : q.app (op P) (𝟙 P) = q' := by rw [← hq']; simp
-    rw [e1, ← e2, htaut, op_comp, Functor.map_comp_apply]
+    rw [e1, ← e2, htaut, op_comp, FunctorToTypes.map_comp_apply]
 
 /-- Two sections of an algebraic space over a coproduct of the big fppf site agree as soon as
 their restrictions to every summand agree. -/
@@ -121,7 +121,7 @@ theorem eq_of_map_sigmaIncl_op_eq {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (BigFppfOver.sieve_sigmaCofan_mem_topology B S hS V)).isSeparatedFor.ext fun _ g hg => ?_
   obtain ⟨_, g', _, ⟨k⟩, rfl⟩ := hg
   have e₁ := congrArg (X.map g'.op) (h k)
-  rwa [← Functor.map_comp_apply, ← op_comp, ← Functor.map_comp_apply,
+  rwa [← FunctorToTypes.map_comp_apply, ← op_comp, ← FunctorToTypes.map_comp_apply,
     ← op_comp] at e₁
 
 /-- A finite coproduct of affine objects of the big fppf site is affine. -/
@@ -165,24 +165,24 @@ theorem exists_affine_etale_cover_through_affine_chart {X : (BigFppfOver B S hS)
     (fun t => Set.range (G.map (ev t))) (fun t => (G.map (ev t)).isOpenMap.isOpen_range)
     (fun t _ => Set.mem_iUnion.2 ⟨t, hevt t⟩)
   let K := ↥s
-  let Vk : K → BigFppfOver B S hS := fun k => V k.val
-  let Wk : K → BigFppfOver B S hS := fun k => W (i k.val)
+  let Vk : K → BigFppfOver B S hS := fun k => V k.1
+  let Wk : K → BigFppfOver B S hS := fun k => W (i k.1)
   let T₁ := BigFppfOver.sigmaObj B S hS Vk
   let U₀ := BigFppfOver.sigmaObj B S hS Wk
-  obtain ⟨w, hw⟩ := exists_sigmaIncl_comp_eq Vk fun k => ev k.val
+  obtain ⟨w, hw⟩ := exists_sigmaIncl_comp_eq Vk fun k => ev k.1
   obtain ⟨g, hg⟩ := exists_sigmaIncl_comp_eq Vk fun k =>
-    m k.val ≫ BigFppfOver.sigmaIncl B S hS Wk k
-  obtain ⟨σ, hσ⟩ := exists_sigmaIncl_comp_eq Wk fun k => j (i k.val)
+    m k.1 ≫ BigFppfOver.sigmaIncl B S hS Wk k
+  obtain ⟨σ, hσ⟩ := exists_sigmaIncl_comp_eq Wk fun k => j (i k.1)
   have hσE : Etale (G.map σ) := by
     refine etale_toScheme_of_sigmaIncl B S hS Wk σ fun k => ?_
     rw [hσ]
-    have := hjopen (i k.val)
+    have := hjopen (i k.1)
     infer_instance
-  refine ⟨T₁, U₀, w, g, yoneda.map σ ≫ f, isAffine_toScheme_sigmaObj fun k => hVaff k.val,
-    isAffine_toScheme_sigmaObj fun k => hWaff (i k.val), ?_, ?_, ?_, ?_⟩
+  refine ⟨T₁, U₀, w, g, yoneda.map σ ≫ f, isAffine_toScheme_sigmaObj fun k => hVaff k.1,
+    isAffine_toScheme_sigmaObj fun k => hWaff (i k.1), ?_, ?_, ?_, ?_⟩
   · refine etale_toScheme_of_sigmaIncl B S hS Vk w fun k => ?_
     rw [hw]
-    exact hevE k.val
+    exact hevE k.1
   · refine ⟨fun t => ?_⟩
     obtain ⟨t', ht's, v, rfl⟩ := Set.mem_iUnion₂.1 (hs (Set.mem_univ t))
     let k : K := ⟨t', ht's⟩
@@ -191,10 +191,10 @@ theorem exists_affine_etale_cover_through_affine_chart {X : (BigFppfOver B S hS)
   · exact MorphismProperty.comp_mem _ _ _
       ((BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS (@Etale.{u}) σ).2 hσE) hfE
   · refine eq_of_map_sigmaIncl_op_eq hX fun k => ?_
-    rw [← NatTrans.naturality_apply, ← Functor.map_comp_apply, ← op_comp, hw]
+    rw [← NatTrans.naturality_apply, ← FunctorToTypes.map_comp_apply, ← op_comp, hw]
     change f.app _ ((BigFppfOver.sigmaIncl B S hS Vk k ≫ g) ≫ σ) = _
     rw [hg, Category.assoc, hσ]
-    exact hfac k.val
+    exact hfac k.1
 
 end AlgebraicGeometry.Space
 

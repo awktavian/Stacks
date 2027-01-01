@@ -30,14 +30,19 @@ be transported across the square is the mere *existence* of an isomorphism of ob
 assembly of equivalences provides, and no compatibility between that isomorphism and the
 canonical map is needed.
 
-## The two instance obligations
+## The two instance obligations, discharged
 
-`PushforwardCommutesCompletionToposCriterion.lean` records the two instances this transport
-needs.
+`PushforwardCommutesCompletionToposCriterion.lean` records two concrete gaps that stood in the way
+of this transport. Both are discharged here.
 
-* `ObjectProperty.IsStableUnderShift (RingedSite.IsDerivedComplete X I) ℤ` is the instance that
-  `CompleteShift.lean` declares at an `AlgebraicGeometry.RingedSite`; instance search finds it at
-  a ringed topos, which is the ringed site presenting it.
+* `ObjectProperty.IsStableUnderShift (RingedSite.IsDerivedComplete X.toRingedSite I) ℤ` is not
+  found by instance search at a ringed site presented as `X.toRingedSite`, although
+  `CompleteShift.lean` declares it at a bare `AlgebraicGeometry.RingedSite`: `toRingedSite` is a
+  reducible abbreviation for a structure literal, whose fields reduce away under the reducible
+  transparency of the discrimination tree. `isStableUnderShift_isDerivedComplete_toRingedSite`
+  restates it in that shape, from the general theorem
+  `AlgebraicGeometry.RingedSite.isDerivedComplete_shiftFunctor_obj`, exactly as
+  `PushforwardCompletionTopos.lean` does for [Stacks, Tag 099F]'s reflector.
 * `Rf_*` for a `RingedToposHom` has no `CategoryTheory.Functor.IsTriangulated` instance at an
   arbitrary `f`. The generic `Stacks.Injectives.rightDerivedFunctor_isTriangulated` applies, at
   the degreewise direct image `AlgebraicGeometry.RingedToposHom.pushforwardModules` and the unit
@@ -80,11 +85,25 @@ namespace AlgebraicGeometry.RingedToposHom
 
 attribute [local instance 100000] HasDerivedCategory.standard
 
-variable {X Y : RingedSite.{u, u, u}} (f : RingedToposHom X Y)
+/-- **Derived completeness at a ringed site presented as `X.toRingedSite` is stable under the
+shift.** This is `AlgebraicGeometry.RingedSite.isDerivedComplete_shiftFunctor_obj`, packaged as the
+instance `CategoryTheory.ObjectProperty.IsStableUnderShift`. The instance declared in
+`CompleteShift.lean` at a bare `AlgebraicGeometry.RingedSite` is not found at a site of this shape,
+because `AlgebraicGeometry.RingedTopos.toRingedSite` is a reducible abbreviation for a structure
+literal whose fields reduce away in the discrimination tree. -/
+instance isStableUnderShift_isDerivedComplete_toRingedSite (Z : RingedTopos.{u, u, u})
+    (J : SheafOfModules.Submodule
+      (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf Z.toRingedSite.O)))) :
+    ObjectProperty.IsStableUnderShift
+      (RingedSite.IsDerivedComplete.{u, u, u, u} Z.toRingedSite J) ℤ where
+  isStableUnderShiftBy n :=
+    ⟨fun _ hK ↦ RingedSite.isDerivedComplete_shiftFunctor_obj Z.toRingedSite J n hK⟩
+
+variable {X Y : RingedTopos.{u, u, u}} (f : RingedToposHom X Y)
   (I : SheafOfModules.Submodule
-    (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf Y.O))))
+    (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf Y.toRingedSite.O))))
   (I' : SheafOfModules.Submodule
-    (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))))
+    (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf X.toRingedSite.O))))
 
 /-- **`Rf_*` is triangulated**, for an arbitrary morphism of ringed topoi, relative to the
 `CategoryTheory.Functor.CommShift` structure that its universal property as a right derived
@@ -96,10 +115,8 @@ functor provides. Sheaves of `𝒪'`-modules form a Grothendieck abelian categor
 The name records where it comes from, because there is a second route to the same conclusion under
 a hypothesis this one does not need:
 `AlgebraicGeometry.RingedToposHom.isTriangulated_derivedPushforward` of
-`HypercoveringModuleBoundedBelowEquivalence.lean` (in
-`StacksFrontier/AlgebraicGeometry/Simplicial/ComponentRingedTopos/`) gets it from `Rf_*` being a
-right *adjoint*, and so holds only when `f^♯` is invertible. This statement is for an arbitrary
-morphism. -/
+`StacksFrontier/AlgebraicGeometry/Simplicial/ComponentRingedTopos/HypercoveringModuleBoundedBelowEquivalence.lean` gets it from `Rf_*` being a right *adjoint*, and
+so holds only when `f^♯` is invertible. This statement is for an arbitrary morphism. -/
 theorem isTriangulated_derivedPushforward_rightDerivedFunctor :
     letI := Functor.IsRightDerivedFunctor.commShift
       (DerivedPushforward.derivedPushforward.{u, u, u, u, u, u} f)
@@ -116,8 +133,8 @@ theorem isTriangulated_derivedPushforward_rightDerivedFunctor :
 section Commutation
 
 variable (hI : IdealCompatible f I I')
-  [(ObjectProperty.ι (RingedSite.IsDerivedComplete.{u, u, u, u} X I')).IsRightAdjoint]
-  [(ObjectProperty.ι (RingedSite.IsDerivedComplete.{u, u, u, u} Y I)).IsRightAdjoint]
+  [(ObjectProperty.ι (RingedSite.IsDerivedComplete.{u, u, u, u} X.toRingedSite I')).IsRightAdjoint]
+  [(ObjectProperty.ι (RingedSite.IsDerivedComplete.{u, u, u, u} Y.toRingedSite I)).IsRightAdjoint]
 
 /-- **`Rf_*` carries an object orthogonal to the derived-complete objects of `D(𝒪')` to one
 orthogonal to the derived-complete objects of `D(𝒪)`**, for a morphism of ringed topoi, as soon as
@@ -131,16 +148,16 @@ quantified over all objects in the consumer below rather than over one. -/
 theorem leftOrthogonal_isDerivedComplete_derivedPushforward
     [(DerivedPushforward.derivedPushforward.{u, u, u, u, u, u} f).PreservesZeroMorphisms]
     (habs : ∀ D : DerivedCategory
-        (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))),
+        (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.toRingedSite.O))),
       Nonempty ((DerivedPushforward.derivedPushforward (X := X) (Y := Y) f).obj
-          ((RingedSite.derivedCompletion X I').obj D) ≅
-        (RingedSite.derivedCompletion Y I).obj
+          ((RingedSite.derivedCompletion X.toRingedSite I').obj D) ≅
+        (RingedSite.derivedCompletion Y.toRingedSite I).obj
           ((DerivedPushforward.derivedPushforward (X := X) (Y := Y) f).obj D)))
     {D : DerivedCategory
-      (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)))}
+      (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.toRingedSite.O)))}
     (hD : ObjectProperty.leftOrthogonal
-      (RingedSite.IsDerivedComplete.{u, u, u, u} X I') D) :
-    ObjectProperty.leftOrthogonal (RingedSite.IsDerivedComplete.{u, u, u, u} Y I)
+      (RingedSite.IsDerivedComplete.{u, u, u, u} X.toRingedSite I') D) :
+    ObjectProperty.leftOrthogonal (RingedSite.IsDerivedComplete.{u, u, u, u} Y.toRingedSite I)
       ((DerivedPushforward.derivedPushforward (X := X) (Y := Y) f).obj D) := by
   rw [RingedSite.leftOrthogonal_isDerivedComplete_iff_isZero_derivedCompletion] at hD ⊢
   obtain ⟨e⟩ := habs D
@@ -172,13 +189,13 @@ The sheaves of ideals are arbitrary, subject only to `hI`, the relation of [Stac
 between them, which the comparison map needs in order to exist. -/
 theorem isIso_derivedCompletionPushforwardComparison_of_nonempty_iso
     (habs : ∀ D : DerivedCategory
-        (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))),
+        (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.toRingedSite.O))),
       Nonempty ((DerivedPushforward.derivedPushforward (X := X) (Y := Y) f).obj
-          ((RingedSite.derivedCompletion X I').obj D) ≅
-        (RingedSite.derivedCompletion Y I).obj
+          ((RingedSite.derivedCompletion X.toRingedSite I').obj D) ≅
+        (RingedSite.derivedCompletion Y.toRingedSite I).obj
           ((DerivedPushforward.derivedPushforward (X := X) (Y := Y) f).obj D)))
     (K : DerivedCategory
-      (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)))) :
+      (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.toRingedSite.O)))) :
     IsIso ((derivedCompletionPushforwardComparison f I I' hI).app K) := by
   let _ := Functor.IsRightDerivedFunctor.commShift
     (DerivedPushforward.derivedPushforward.{u, u, u, u, u, u} f)
@@ -190,22 +207,22 @@ theorem isIso_derivedCompletionPushforwardComparison_of_nonempty_iso
   rw [isIso_derivedCompletionPushforwardComparison_iff_bijective f I I' hI K]
   intro N hN
   obtain ⟨Cn, v, w, hT⟩ :=
-    distinguished_cocone_triangle ((RingedSite.derivedCompletionUnit X I').app K)
+    distinguished_cocone_triangle ((RingedSite.derivedCompletionUnit X.toRingedSite I').app K)
   have hPC : ObjectProperty.leftOrthogonal
-      (RingedSite.IsDerivedComplete.{u, u, u, u} Y I)
+      (RingedSite.IsDerivedComplete.{u, u, u, u} Y.toRingedSite I)
       ((DerivedPushforward.derivedPushforward (X := X) (Y := Y) f).obj Cn) :=
     leftOrthogonal_isDerivedComplete_derivedPushforward f I I' habs
       (RingedSite.leftOrthogonal_isDerivedComplete_cone_derivedCompletionUnit
-        X I' v w hT)
+        X.toRingedSite I' v w hT)
   have hPC' : ObjectProperty.leftOrthogonal
-      (RingedSite.IsDerivedComplete.{u, u, u, u} Y I)
+      (RingedSite.IsDerivedComplete.{u, u, u, u} Y.toRingedSite I)
       (((DerivedPushforward.derivedPushforward (X := X) (Y := Y) f).obj Cn)⟦(-1 : ℤ)⟧) :=
     ObjectProperty.le_shift _ (-1 : ℤ) _ hPC
   have hS := (DerivedPushforward.derivedPushforward.{u, u, u, u, u, u} f).map_distinguished _ hT
   have key : ∀ φ : (DerivedPushforward.derivedPushforward (X := X) (Y := Y) f).obj
-        ((RingedSite.derivedCompletion X I').obj K) ⟶ N,
+        ((RingedSite.derivedCompletion X.toRingedSite I').obj K) ⟶ N,
       (DerivedPushforward.derivedPushforward (X := X) (Y := Y) f).map
-          ((RingedSite.derivedCompletionUnit X I').app K) ≫ φ = 0 → φ = 0 := by
+          ((RingedSite.derivedCompletionUnit X.toRingedSite I').app K) ≫ φ = 0 → φ = 0 := by
     intro φ hφ0
     obtain ⟨g, hg⟩ := Triangle.yoneda_exact₂ _ hS φ hφ0
     rw [hg, hPC g hN]

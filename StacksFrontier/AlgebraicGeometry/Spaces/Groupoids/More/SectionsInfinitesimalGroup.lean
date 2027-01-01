@@ -105,19 +105,6 @@ namespace AlgebraicGeometry.GroupoidInAlgebraicSpaces
 
 open AlgebraicGeometry.Space
 
-/-- Pullbacks of presheaves on the big fppf site over `S`, given directly: instance search for
-them times out under Lean v4.35.0. -/
-local instance (priority := high) hasPullbacks_presheaf_sectionsInfinitesimalGroup
-    {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S} :
-    HasPullbacks ((BigFppfOver C S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-local instance (priority := high) hasPullback_presheaf_sectionsInfinitesimalGroup
-    {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S}
-    {X Y Z : (BigFppfOver C S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  hasPullbacks_presheaf_sectionsInfinitesimalGroup.has_limit _
-
 variable {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S}
   {Bas : AlgebraicSpaces C S hS} (G : GroupoidInAlgebraicSpaces C S hS Bas)
 
@@ -125,14 +112,14 @@ variable {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S}
 
 /-- The pair `(δ ∘ t, id_R)` is composable: the source of `δ(t(r))` is `t(r)`. -/
 theorem target_comp_section_comp_source (δ : Section G) :
-    (G.target.hom ≫ δ.val.hom) ≫ G.source.hom = 𝟙 G.arrows.obj ≫ G.target.hom := by
-  have h : δ.val.hom ≫ G.source.hom = 𝟙 G.objects.obj := congrArg (fun f => f.hom) δ.property
+    (G.target.hom ≫ δ.1.hom) ≫ G.source.hom = 𝟙 G.arrows.obj ≫ G.target.hom := by
+  have h : δ.1.hom ≫ G.source.hom = 𝟙 G.objects.obj := congrArg (fun f => f.hom) δ.2
   rw [Category.assoc, h, Category.comp_id, Category.id_comp]
 
 /-- **The left translation `λ_δ : R ⟶ R` by a section `δ` of the source**,
 `r ↦ c(δ(t(r)), r)`: the groupoid composition applied to the composable pair `(δ ∘ t, id_R)`. -/
 def sectionTranslation (δ : Section G) : G.arrows ⟶ G.arrows :=
-  (ObjectProperty.homMk (pullback.lift (G.target.hom ≫ δ.val.hom) (𝟙 G.arrows.obj)
+  (ObjectProperty.homMk (pullback.lift (G.target.hom ≫ δ.1.hom) (𝟙 G.arrows.obj)
       (target_comp_section_comp_source G δ)) :
     G.arrows ⟶ AlgebraicSpaces.fiberProduct C S hS G.source G.target) ≫ G.comp
 
@@ -140,86 +127,86 @@ def sectionTranslation (δ : Section G) : G.arrows ⟶ G.arrows :=
 assigns to the target of `r`. -/
 theorem sectionTranslation_hom_app (δ : Section G) (T : (BigFppfOver C S hS)ᵒᵖ)
     (r : G.arrows.obj.obj T)
-    (h : G.source.hom.app T (δ.val.hom.app T (G.target.hom.app T r)) = G.target.hom.app T r) :
+    (h : G.source.hom.app T (δ.1.hom.app T (G.target.hom.app T r)) = G.target.hom.app T r) :
     (sectionTranslation G δ).hom.app T r =
-      G.toGroupoidInFunctors.compose T (δ.val.hom.app T (G.target.hom.app T r)) r h :=
-  composeMor_app G (G.target.hom ≫ δ.val.hom) (𝟙 G.arrows.obj)
+      G.toGroupoidInFunctors.compose T (δ.1.hom.app T (G.target.hom.app T r)) r h :=
+  composeMor_app G (G.target.hom ≫ δ.1.hom) (𝟙 G.arrows.obj)
     (target_comp_section_comp_source G δ) T r h
 
 /-- A section of the source is a right inverse of the source pointwise. -/
 private theorem source_hom_app_section (δ : Section G) (T : (BigFppfOver C S hS)ᵒᵖ)
-    (z : G.objects.obj.obj T) : G.source.hom.app T (δ.val.hom.app T z) = z :=
-  congrArg (fun m : G.objects ⟶ G.objects => m.hom.app T z) δ.property
+    (z : G.objects.obj.obj T) : G.source.hom.app T (δ.1.hom.app T z) = z :=
+  congrArg (fun m : G.objects ⟶ G.objects => m.hom.app T z) δ.2
 
 /-- **`δ₁ ∘ δ₂ = λ_{δ₁} ∘ δ₂`:** the composite of two sections of [Stacks Project, Tag 0CKC] is
 the second followed by the left translation by the first. -/
 theorem sectionCompHom_eq_comp_sectionTranslation (δ₁ δ₂ : Section G) :
-    sectionCompHom G δ₁ δ₂ = δ₂.val ≫ sectionTranslation G δ₁ := by
+    sectionCompHom G δ₁ δ₂ = δ₂.1 ≫ sectionTranslation G δ₁ := by
   apply ObjectProperty.hom_ext
   ext T y
-  change (sectionCompHom G δ₁ δ₂).hom.app T y =
-    (sectionTranslation G δ₁).hom.app T (δ₂.val.hom.app T y)
+  show (sectionCompHom G δ₁ δ₂).hom.app T y =
+    (sectionTranslation G δ₁).hom.app T (δ₂.1.hom.app T y)
   rw [sectionCompHom_hom_app G δ₁ δ₂ T y (source_hom_app_section G δ₁ _ _),
     sectionTranslation_hom_app G δ₁ T _ (source_hom_app_section G δ₁ _ _)]
 
 /-- **`λ_δ ∘ e = δ`:** the left translation by `δ` of the unit is `δ`, by the right unit law of
 the groupoid. -/
 theorem identityArrow_comp_sectionTranslation (δ : Section G) :
-    identityArrow G ≫ sectionTranslation G δ = δ.val := by
+    identityArrow G ≫ sectionTranslation G δ = δ.1 := by
   apply ObjectProperty.hom_ext
   ext T y
-  change (sectionTranslation G δ).hom.app T ((identityArrow G).hom.app T y) = δ.val.hom.app T y
+  show (sectionTranslation G δ).hom.app T ((identityArrow G).hom.app T y) = δ.1.hom.app T y
   have hide : (identityArrow G).hom.app T y = G.toGroupoidInFunctors.identity T y :=
     identityArrow_hom_app G T y
   have htgt : G.target.hom.app T ((identityArrow G).hom.app T y) = y := by
     rw [hide]
     exact target_identity_app G T y
-  have ha : δ.val.hom.app T (G.target.hom.app T ((identityArrow G).hom.app T y)) =
-      δ.val.hom.app T y := by
+  have ha : δ.1.hom.app T (G.target.hom.app T ((identityArrow G).hom.app T y)) =
+      δ.1.hom.app T y := by
     rw [htgt]
   have hb : (identityArrow G).hom.app T y =
-      G.toGroupoidInFunctors.identity T (G.source.hom.app T (δ.val.hom.app T y)) := by
+      G.toGroupoidInFunctors.identity T (G.source.hom.app T (δ.1.hom.app T y)) := by
     rw [source_hom_app_section, hide]
-  have h' : G.source.hom.app T (δ.val.hom.app T y) =
+  have h' : G.source.hom.app T (δ.1.hom.app T y) =
       G.target.hom.app T
-        (G.toGroupoidInFunctors.identity T (G.source.hom.app T (δ.val.hom.app T y))) :=
+        (G.toGroupoidInFunctors.identity T (G.source.hom.app T (δ.1.hom.app T y))) :=
     (target_identity_app G T _).symm
   rw [sectionTranslation_hom_app G δ T _ (source_hom_app_section G δ _ _),
     compose_congr G T ha hb (source_hom_app_section G δ _ _) h']
-  exact compose_identity_right_app G T (δ.val.hom.app T y) h'
+  exact compose_identity_right_app G T (δ.1.hom.app T y) h'
 
-variable (U₀ : ClosedSubspaces C S hS G.objects.obj)
+variable (U₀ : ClosedSubspaces C S hS G.objects.1)
 
 /-- **The left translation by an element of `Γ₀` is the identity on `R₀`, when `U₀` is
 invariant.**  For `r ∈ R₀ = s^{-1}(U₀) = t^{-1}(U₀)` the target `t(r)` lies in `U₀`, so
 `δ(t(r)) = e(t(r))`, and `c(e(t(r)), r) = r` by the left unit law of the groupoid. -/
 theorem subspaceInclusion_comp_sectionTranslation
-    (hinv : U₀.val.preimage G.target.hom = U₀.val.preimage G.source.hom)
+    (hinv : U₀.1.preimage G.target.hom = U₀.1.preimage G.source.hom)
     (δ : InfinitesimalSections G U₀) :
     subspaceInclusion C S hS G.arrows (preimageSubspace C S hS G.source U₀) ≫
-        sectionTranslation G δ.val =
+        sectionTranslation G δ.1 =
       subspaceInclusion C S hS G.arrows (preimageSubspace C S hS G.source U₀) := by
   apply ObjectProperty.hom_ext
   ext T r
-  change (sectionTranslation G δ.val).hom.app T r.val = r.val
-  have hmem : G.target.hom.app T r.val ∈ U₀.val.obj T := by
-    have hr : r.val ∈ (U₀.val.preimage G.target.hom).obj T := by
+  show (sectionTranslation G δ.1).hom.app T r.val = r.val
+  have hmem : G.target.hom.app T r.val ∈ U₀.1.obj T := by
+    have hr : r.val ∈ (U₀.1.preimage G.target.hom).obj T := by
       rw [hinv]
       exact r.property
     exact hr
-  have hres : δ.val.val.hom.app T (G.target.hom.app T r.val) =
+  have hres : δ.1.1.hom.app T (G.target.hom.app T r.val) =
       (identityArrow G).hom.app T (G.target.hom.app T r.val) :=
-    congrArg (fun m : (⟨U₀.val.toFunctor, U₀.property.1⟩ : AlgebraicSpaces C S hS) ⟶ G.arrows =>
-      m.hom.app T ⟨G.target.hom.app T r.val, hmem⟩) δ.property
-  have ha : δ.val.val.hom.app T (G.target.hom.app T r.val) =
+    congrArg (fun m : (⟨U₀.1.toFunctor, U₀.2.1⟩ : AlgebraicSpaces C S hS) ⟶ G.arrows =>
+      m.hom.app T ⟨G.target.hom.app T r.val, hmem⟩) δ.2
+  have ha : δ.1.1.hom.app T (G.target.hom.app T r.val) =
       G.toGroupoidInFunctors.identity T (G.target.hom.app T r.val) :=
     hres.trans (identityArrow_hom_app G T _)
   have h' : G.source.hom.app T
       (G.toGroupoidInFunctors.identity T (G.target.hom.app T r.val)) =
         G.target.hom.app T r.val :=
     source_identity_app G T _
-  rw [sectionTranslation_hom_app G δ.val T r.val (source_hom_app_section G δ.val _ _),
-    compose_congr G T ha rfl (source_hom_app_section G δ.val _ _) h']
+  rw [sectionTranslation_hom_app G δ.1 T r.val (source_hom_app_section G δ.1 _ _),
+    compose_congr G T ha rfl (source_hom_app_section G δ.1 _ _) h']
   exact compose_identity_app G T r.val h'
 
 /-! ### The difference is unchanged by an endomorphism fixing `R₀` -/
@@ -227,10 +214,10 @@ theorem subspaceInclusion_comp_sectionTranslation
 /-- The transported comorphism depends on the morphism only, not on the proof that its
 restriction to the thickening factors through `R₀`. -/
 private theorem restrictedSharpThroughThickening_congr {X W : AlgebraicSpaces C S hS}
-    (Z : ClosedSubspaces C S hS X.obj) (W₀ : ClosedSubspaces C S hS W.obj) {c c' : X ⟶ W}
+    (Z : ClosedSubspaces C S hS X.1) (W₀ : ClosedSubspaces C S hS W.1) {c c' : X ⟶ W}
     (hc : c = c')
-    (e₀ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS) ⟶
-      (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces C S hS))
+    (e₀ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS) ⟶
+      (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces C S hS))
     (h : subspaceInclusion C S hS X Z ≫ c = e₀ ≫ subspaceInclusion C S hS W W₀)
     (h' : subspaceInclusion C S hS X Z ≫ c' = e₀ ≫ subspaceInclusion C S hS W W₀) :
     restrictedSharpThroughThickening C S hS Z W₀ c e₀ h =
@@ -238,7 +225,7 @@ private theorem restrictedSharpThroughThickening_congr {X W : AlgebraicSpaces C 
   subst hc
   rfl
 
-variable (hU₀ : IsFirstOrderThickening C S hS G.objects U₀.val)
+variable (hU₀ : IsFirstOrderThickening C S hS G.objects U₀.1)
 
 include hU₀ in
 /-- **The difference of two elements of `Γ₀` is unchanged when both are followed by an
@@ -255,29 +242,29 @@ theorem infinitesimalSectionDiff_comp_eq (a b a' b' : InfinitesimalSections G U�
     (l : G.arrows ⟶ G.arrows)
     (hl : subspaceInclusion C S hS G.arrows (preimageSubspace C S hS G.source U₀) ≫ l =
       subspaceInclusion C S hS G.arrows (preimageSubspace C S hS G.source U₀))
-    (ha : a'.val.val = a.val.val ≫ l) (hb : b'.val.val = b.val.val ≫ l) :
+    (ha : a'.1.1 = a.1.1 ≫ l) (hb : b'.1.1 = b.1.1 ≫ l) :
     infinitesimalSectionDiff G U₀ hU₀ a' b' = infinitesimalSectionDiff G U₀ hU₀ a b := by
-  have hres : ∀ δ δ' : InfinitesimalSections G U₀, δ'.val.val = δ.val.val ≫ l →
+  have hres : ∀ δ δ' : InfinitesimalSections G U₀, δ'.1.1 = δ.1.1 ≫ l →
       restrictedSharpThroughThickening C S hS U₀ (preimageSubspace C S hS G.source U₀)
-          δ'.val.val (restrictedUnit G U₀) (comp_eq_restrictedUnit_comp G U₀ δ'.property) =
+          δ'.1.1 (restrictedUnit G U₀) (comp_eq_restrictedUnit_comp G U₀ δ'.2) =
         restrictedEndomorphismSharp C S hS (preimageSubspace C S hS G.source U₀) l hl ≫
           restrictedSharpThroughThickening C S hS U₀ (preimageSubspace C S hS G.source U₀)
-            δ.val.val (restrictedUnit G U₀) (comp_eq_restrictedUnit_comp G U₀ δ.property) := by
+            δ.1.1 (restrictedUnit G U₀) (comp_eq_restrictedUnit_comp G U₀ δ.2) := by
     intro δ δ' hδ
-    have h' : subspaceInclusion C S hS G.objects U₀ ≫ δ.val.val ≫ l =
+    have h' : subspaceInclusion C S hS G.objects U₀ ≫ δ.1.1 ≫ l =
         restrictedUnit G U₀ ≫
           subspaceInclusion C S hS G.arrows (preimageSubspace C S hS G.source U₀) :=
       (congrArg (subspaceInclusion C S hS G.objects U₀ ≫ ·) hδ).symm.trans
-        (comp_eq_restrictedUnit_comp G U₀ δ'.property)
+        (comp_eq_restrictedUnit_comp G U₀ δ'.2)
     exact (restrictedSharpThroughThickening_congr U₀ (preimageSubspace C S hS G.source U₀) hδ
       (restrictedUnit G U₀) _ h').trans
       (restrictedSharpThroughThickening_comp_endomorphism C S hS
-        (preimageSubspace C S hS G.source U₀) U₀ δ.val.val (restrictedUnit G U₀)
-        (comp_eq_restrictedUnit_comp G U₀ δ.property) l hl h')
+        (preimageSubspace C S hS G.source U₀) U₀ δ.1.1 (restrictedUnit G U₀)
+        (comp_eq_restrictedUnit_comp G U₀ δ.2) l hl h')
   have := isLocallySurjective_restrictedArrowsSharp G U₀
   have hd : ∀ (V : (Space.SmallEtale C S hS
-        (⟨(preimageSubspace C S hS G.source U₀).val.toFunctor,
-          (preimageSubspace C S hS G.source U₀).property.1⟩ : AlgebraicSpaces C S hS).obj)ᵒᵖ)
+        (⟨(preimageSubspace C S hS G.source U₀).1.toFunctor,
+          (preimageSubspace C S hS G.source U₀).2.1⟩ : AlgebraicSpaces C S hS).1)ᵒᵖ)
       (x : ToType ((structureRingSheafInverseImage C S hS
         (subspaceInclusion C S hS G.arrows
           (preimageSubspace C S hS G.source U₀))).obj.obj V)),
@@ -285,7 +272,7 @@ theorem infinitesimalSectionDiff_comp_eq (a b a' b' : InfinitesimalSections G U�
         (infinitesimalSectionLiftDifferenceData G U₀ hU₀ a b).toQuotientDerivation.d x +
           (infinitesimalSectionLiftDifferenceData G U₀ hU₀ b b).toQuotientDerivation.d x := by
     intro V x
-    change (infinitesimalSectionLiftDifferenceData G U₀ hU₀ a' b').diff x =
+    show (infinitesimalSectionLiftDifferenceData G U₀ hU₀ a' b').diff x =
       (infinitesimalSectionLiftDifferenceData G U₀ hU₀ a b).diff x +
         (infinitesimalSectionLiftDifferenceData G U₀ hU₀ b b).diff x
     rw [Stacks.Sites.LiftDifferenceData.diff_eq_zero_of_eq _
@@ -362,7 +349,7 @@ bijection is an isomorphism of groups. -/
 @[stacks 0CKF "the bijection theta |-> theta . e of (0CKE) carries the sum of two linear maps \
 e_0^*Omega_{R_0/U_0} -> C_{U_0/U} to the composite of the two sections in Gamma_0, for an \
 R-invariant first order thickening U_0 of U"]
-theorem unitVAddEquiv_add (hinv : U₀.val.preimage G.target.hom = U₀.val.preimage G.source.hom)
+theorem unitVAddEquiv_add (hinv : U₀.1.preimage G.target.hom = U₀.1.preimage G.source.hom)
     (θ₁ θ₂ : InfinitesimalSectionsHom G U₀) :
     unitVAddEquiv G U₀ hU₀ (θ₁ + θ₂) =
       infinitesimalSectionComp G U₀ (unitVAddEquiv G U₀ hU₀ θ₁) (unitVAddEquiv G U₀ hU₀ θ₂) := by
@@ -381,10 +368,10 @@ theorem unitVAddEquiv_add (hinv : U₀.val.preimage G.target.hom = U₀.val.prei
     rw [← hsymm, Equiv.symm_apply_apply]
   have h₁₂ : infinitesimalSectionDiff G U₀ hU₀ δ₁ (infinitesimalSectionComp G U₀ δ₁ δ₂) =
       infinitesimalSectionDiff G U₀ hU₀ (unitInfinitesimalSection G U₀) δ₂ :=
-    infinitesimalSectionDiff_comp_eq G U₀ hU₀ _ _ _ _ (sectionTranslation G δ₁.val)
+    infinitesimalSectionDiff_comp_eq G U₀ hU₀ _ _ _ _ (sectionTranslation G δ₁.1)
       (subspaceInclusion_comp_sectionTranslation G U₀ hinv δ₁)
-      (identityArrow_comp_sectionTranslation G δ₁.val).symm
-      (sectionCompHom_eq_comp_sectionTranslation G δ₁.val δ₂.val)
+      (identityArrow_comp_sectionTranslation G δ₁.1).symm
+      (sectionCompHom_eq_comp_sectionTranslation G δ₁.1 δ₂.1)
   rw [h₁₂, h₁, h₂]
 
 include hU₀ in
@@ -397,7 +384,7 @@ multiplicatively) onto `Γ₀` with the composition of [Stacks Project, Tag 0CKC
 as an isomorphism from the additive group of linear maps onto Gamma_0 with its composition, for \
 an R-invariant first order thickening U_0 of U"]
 noncomputable def unitVAddMulEquiv
-    (hinv : U₀.val.preimage G.target.hom = U₀.val.preimage G.source.hom) :
+    (hinv : U₀.1.preimage G.target.hom = U₀.1.preimage G.source.hom) :
     Multiplicative (InfinitesimalSectionsHom G U₀) ≃* InfinitesimalSections G U₀ where
   toEquiv := Multiplicative.toAdd.trans (unitVAddEquiv G U₀ hU₀)
   map_mul' θ₁ θ₂ := unitVAddEquiv_add G U₀ hU₀ hinv θ₁.toAdd θ₂.toAdd
@@ -405,7 +392,7 @@ noncomputable def unitVAddMulEquiv
 include hU₀ in
 /-- The underlying function of `unitVAddMulEquiv` is the bijection of Equation (0CKE). -/
 theorem unitVAddMulEquiv_apply
-    (hinv : U₀.val.preimage G.target.hom = U₀.val.preimage G.source.hom)
+    (hinv : U₀.1.preimage G.target.hom = U₀.1.preimage G.source.hom)
     (θ : Multiplicative (InfinitesimalSectionsHom G U₀)) :
     unitVAddMulEquiv G U₀ hU₀ hinv θ = unitVAddEquiv G U₀ hU₀ θ.toAdd := rfl
 
@@ -413,7 +400,7 @@ include hU₀ in
 /-- The bijection of Equation (0CKE) sends the zero map to the unit, as a statement about
 `unitVAddMulEquiv`. -/
 theorem unitVAddMulEquiv_one
-    (hinv : U₀.val.preimage G.target.hom = U₀.val.preimage G.source.hom) :
+    (hinv : U₀.1.preimage G.target.hom = U₀.1.preimage G.source.hom) :
     unitVAddMulEquiv G U₀ hU₀ hinv 1 = unitInfinitesimalSection G U₀ :=
   (infinitesimalSectionDifference G U₀ hU₀).unitVAddEquiv_zero
 
@@ -424,7 +411,7 @@ Equation (0CKE), whose multiplication *is* the composition of sections, by
 `AlgebraicGeometry.GroupoidInAlgebraicSpaces.unitVAddEquiv_add`.  The inverse of `δ = θ · e` is
 `(-θ) · e`. -/
 @[reducible] noncomputable def infinitesimalSectionsGroup
-    (hinv : U₀.val.preimage G.target.hom = U₀.val.preimage G.source.hom) :
+    (hinv : U₀.1.preimage G.target.hom = U₀.1.preimage G.source.hom) :
     Group (InfinitesimalSections G U₀) where
   mul := infinitesimalSectionComp G U₀
   one := unitInfinitesimalSection G U₀
@@ -454,14 +441,14 @@ Equation (0CKE), whose multiplication *is* the composition of sections, by
 
 /-- The multiplication of the group `Γ₀` is the composition of sections. -/
 theorem infinitesimalSectionsGroup_mul
-    (hinv : U₀.val.preimage G.target.hom = U₀.val.preimage G.source.hom)
+    (hinv : U₀.1.preimage G.target.hom = U₀.1.preimage G.source.hom)
     (δ₁ δ₂ : InfinitesimalSections G U₀) :
     letI := infinitesimalSectionsGroup G U₀ hU₀ hinv
     δ₁ * δ₂ = infinitesimalSectionComp G U₀ δ₁ δ₂ := rfl
 
 /-- The identity of the group `Γ₀` is the unit section. -/
 theorem infinitesimalSectionsGroup_one
-    (hinv : U₀.val.preimage G.target.hom = U₀.val.preimage G.source.hom) :
+    (hinv : U₀.1.preimage G.target.hom = U₀.1.preimage G.source.hom) :
     letI := infinitesimalSectionsGroup G U₀ hU₀ hinv
     (1 : InfinitesimalSections G U₀) = unitInfinitesimalSection G U₀ := rfl
 

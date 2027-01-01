@@ -55,7 +55,7 @@ theorem mem_propQCPrecoverage_of_refinement {P Q : MorphismProperty Scheme.{u}} 
   obtain ⟨hqc, hcov⟩ := hR'
   have hE : ∀ S : Presieve X, S = S.preZeroHypercover.presieve₀ :=
     fun S ↦ (Presieve.presieve₀_preZeroHypercover S).symm
-  choose Y f e hf he using fun (i : R'.preZeroHypercover.I₀) ↦ hfac i.val.2 i.property
+  choose Y f e hf he using fun (i : R'.preZeroHypercover.I₀) ↦ hfac i.1.2 i.2
   let φ : R'.preZeroHypercover.Hom R.preZeroHypercover :=
     { s₀ := fun i ↦ ⟨⟨Y i, f i⟩, hf i⟩
       h₀ := fun i ↦ e i
@@ -66,10 +66,10 @@ theorem mem_propQCPrecoverage_of_refinement {P Q : MorphismProperty Scheme.{u}} 
     exact QuasiCompactCover.of_hom φ
   · rw [hE R, PreZeroHypercover.presieve₀, ofArrows_mem_precoverage_iff]
     rw [hE R', PreZeroHypercover.presieve₀, ofArrows_mem_precoverage_iff] at hcov
-    refine ⟨fun x ↦ ?_, fun i ↦ hP _ i.property⟩
+    refine ⟨fun x ↦ ?_, fun i ↦ hP _ i.2⟩
     obtain ⟨i, z, rfl⟩ := hcov.1 x
     refine ⟨φ.s₀ i, e i z, ?_⟩
-    change (φ.h₀ i ≫ R.preZeroHypercover.f (φ.s₀ i)) z = _
+    show (φ.h₀ i ≫ R.preZeroHypercover.f (φ.s₀ i)) z = _
     rw [φ.w₀ i]
 
 /-- A family of `P`-morphisms from quasi-compact schemes whose images are open and form a basis
@@ -81,7 +81,7 @@ theorem ofArrows_mem_propQCPrecoverage_of_isBasis {P : MorphismProperty Scheme.{
     Presieve.ofArrows Y f ∈ propQCPrecoverage P X := by
   let E : PreZeroHypercover X := ⟨ι, Y, f⟩
   refine ⟨?_, ?_⟩
-  · change E.presieve₀ ∈ _
+  · show E.presieve₀ ∈ _
     rw [presieve₀_mem_qcPrecoverage_iff]
     refine ⟨fun {V} hV ↦ ?_⟩
     refine IsCompactOpenCovered.of_isCompact_of_forall_exists_isCompactOpenCovered hV.isCompact
@@ -120,28 +120,27 @@ theorem exists_weaklyEtale_affine_cover_of_flat {T U W : Scheme.{u}} (a : U ⟶ 
     MorphismProperty.of_postcomp (W' := @WeaklyEtale) _ φ a inferInstance hcomp
   let ι := {p : W.affineOpens × U.affineOpens // (p.1 : W.Opens) ≤ φ ⁻¹ᵁ (p.2 : U.Opens)}
   have key : ∀ i : ι, ∃ (U' : Scheme.{u}) (_ : IsAffine U')
-      (h' : U' ⟶ (i.val.2 : U.Opens).toScheme), WeaklyEtale h' ∧
-      IsAffine (pullback (φ.resLE _ _ i.property) h') ∧
-        Surjective (pullback.fst (φ.resLE _ _ i.property) h') ∧
-          Surjective (pullback.snd (φ.resLE _ _ i.property) h') ∧ U'.size ≤ U.size := by
+      (h' : U' ⟶ (i.1.2 : U.Opens).toScheme), WeaklyEtale h' ∧
+      IsAffine (pullback (φ.resLE _ _ i.2) h') ∧
+        Surjective (pullback.fst (φ.resLE _ _ i.2) h') ∧
+          Surjective (pullback.snd (φ.resLE _ _ i.2) h') ∧ U'.size ≤ U.size := by
     intro i
-    have : IsAffine (i.val.1 : W.Opens).toScheme := i.val.1.property
-    have : IsAffine (i.val.2 : U.Opens).toScheme := i.val.2.property
+    have : IsAffine (i.1.1 : W.Opens).toScheme := i.1.1.2
+    have : IsAffine (i.1.2 : U.Opens).toScheme := i.1.2.2
     obtain ⟨U'', hU'', h'', hwe, hpaff, -, hfst, hsnd, hsize⟩ :=
-      exists_weaklyEtale_affine_surjective_pullback_and_size_le (𝟙 _) (φ.resLE _ _ i.property)
-        (φ.resLE _ _ i.property) (Category.comp_id _)
+      exists_weaklyEtale_affine_surjective_pullback_and_size_le (𝟙 _) (φ.resLE _ _ i.2)
+        (φ.resLE _ _ i.2) (Category.comp_id _)
     refine ⟨U'', hU'', h'', by simpa using hwe, hpaff, hfst, hsnd,
-      hsize.trans (Scheme.size_le_of_isOpenImmersion (i.val.2 : U.Opens).ι)⟩
+      hsize.trans (Scheme.size_le_of_isOpenImmersion (i.1.2 : U.Opens).ι)⟩
   choose U' hU' h' hwe hpaff hfst hsnd hsize using key
-  have hsq : ∀ i : ι, φ.resLE _ _ i.property ≫ (i.val.2 : U.Opens).ι = (i.val.1 : W.Opens).ι ≫ φ :=
+  have hsq : ∀ i : ι, φ.resLE _ _ i.2 ≫ (i.1.2 : U.Opens).ι = (i.1.1 : W.Opens).ι ≫ φ :=
     fun i ↦ Scheme.Hom.resLE_comp_ι _ _
-  have hpb : ∀ i : ι, IsPullback (pullback.fst (φ.resLE _ _ i.property) (h' i))
-      (pullback.snd (φ.resLE _ _ i.property) (h' i)) ((i.val.1 : W.Opens).ι ≫ φ)
-      (h' i ≫ (i.val.2 : U.Opens).ι) := fun i ↦ by
+  have hpb : ∀ i : ι, IsPullback (pullback.fst (φ.resLE _ _ i.2) (h' i))
+      (pullback.snd (φ.resLE _ _ i.2) (h' i)) ((i.1.1 : W.Opens).ι ≫ φ)
+      (h' i ≫ (i.1.2 : U.Opens).ι) := fun i ↦ by
     rw [← hsq i]
     exact IsPullback.of_isLimit (pullbackIsPullbackOfCompMono _ _ _)
-  refine ⟨ι, fun i ↦ i.val.1, U', fun i ↦ h' i ≫ (i.val.2 : U.Opens).ι,
-      fun i ↦ i.val.1.property, hU',
+  refine ⟨ι, fun i ↦ i.1.1, U', fun i ↦ h' i ≫ (i.1.2 : U.Opens).ι, fun i ↦ i.1.1.2, hU',
     fun i ↦ by have := hwe i; infer_instance, hsize, fun i ↦ ?_, fun i ↦ ?_, fun i ↦ ?_, ?_⟩
   · have := hpaff i
     exact IsAffine.of_isIso (hpb i).isoPullback.inv

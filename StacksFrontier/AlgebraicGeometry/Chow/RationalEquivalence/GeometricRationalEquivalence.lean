@@ -118,7 +118,7 @@ def fibreDifferences (C : ChowSituation.{u}) {X : Scheme.{u}} (p : X ⟶ C.S)
   {γ | ∃ W : (projectiveLineProduct p).IdealSheafData,
     IsIntegral W.subscheme ∧
     (∀ ξ : genericPoints W.subscheme,
-      relativeDimension C.dimensionFunction (familyBase p W) ξ.val = k + 1) ∧
+      relativeDimension C.dimensionFunction (familyBase p W) ξ.1 = k + 1) ∧
     (¬ Set.range W.subschemeι ⊆ Set.range (zeroSection p)) ∧
     (¬ Set.range W.subschemeι ⊆ Set.range (infinitySection p)) ∧
     γ = cycleAssociatedToClosedSubscheme C p (zeroFiber p W).subschemeι k -
@@ -144,7 +144,7 @@ theorem sub_cycleAssociatedToFibres_mem_rationalEquivalencesByFibres (C : ChowSi
     {X : Scheme.{u}} (p : X ⟶ C.S) [LocallyOfFiniteType p] (k : ℤ)
     (W : (projectiveLineProduct p).IdealSheafData) (hW : IsIntegral W.subscheme)
     (hDim : ∀ ξ : genericPoints W.subscheme,
-      relativeDimension C.dimensionFunction (familyBase p W) ξ.val = k + 1)
+      relativeDimension C.dimensionFunction (familyBase p W) ξ.1 = k + 1)
     (h₀ : ¬ Set.range W.subschemeι ⊆ Set.range (zeroSection p))
     (hInf : ¬ Set.range W.subschemeι ⊆ Set.range (infinitySection p)) :
     cycleAssociatedToClosedSubscheme C p (zeroFiber p W).subschemeι k -
@@ -183,8 +183,8 @@ theorem rationalEquivalences_eq_rationalEquivalencesByFibres (K : Type u) [Field
     have hval : α = ∑ j, γ j := by
       refine Subtype.ext (Function.locallyFinsuppWithin.ext fun x ↦ ?_)
       have hrhs : ((∑ j, γ j : CycleGroup C p k) : AlgebraicCycle X ℤ) x =
-          ∑ j, ((cycleAssociatedToClosedSubscheme C p (zeroFiber p (W j)).subschemeι k).val x -
-            (cycleAssociatedToClosedSubscheme C p (infinityFiber p (W j)).subschemeι k).val x) := by
+          ∑ j, ((cycleAssociatedToClosedSubscheme C p (zeroFiber p (W j)).subschemeι k).1 x -
+            (cycleAssociatedToClosedSubscheme C p (infinityFiber p (W j)).subschemeι k).1 x) := by
         simp [hγdef]
       rw [hrhs, hCoeff x, familyFibreDifferenceCoefficient,
         finsum_eq_sum_of_support_subset _ (s := Finset.univ) (by intro j _; simp)]

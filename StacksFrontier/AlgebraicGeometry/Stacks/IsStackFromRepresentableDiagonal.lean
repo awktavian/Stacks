@@ -91,17 +91,16 @@ theorem isSheaf_isomPresheaf_of_isAlgebraicSpaceIsomPresheaf
   intro U x y
   obtain ⟨F, hF, ⟨i⟩⟩ := h U x y
   have hcont : (Over.iteratedSliceForward U).IsContinuous
-      ((BigFppfOver.topology B S hS).over U) (BigFppfOver.topology B U.left.obj
-          U.left.property) := by
-    change (Over.iteratedSliceForward U).IsContinuous
+      ((BigFppfOver.topology B S hS).over U) (BigFppfOver.topology B U.left.1 U.left.2) := by
+    show (Over.iteratedSliceForward U).IsContinuous
       ((B.topology.over (B.obj hS)).over U) (B.topology.over U.left)
     infer_instance
-  have h1 : Presheaf.IsSheaf (BigFppfOver.topology B U.left.obj U.left.property)
+  have h1 : Presheaf.IsSheaf (BigFppfOver.topology B U.left.1 U.left.2)
       (F ⋙ uliftFunctor.{v, u}) := by
     rw [isSheaf_iff_isSheaf_of_type, Presieve.isSheaf_comp_uliftFunctor_iff,
       ← isSheaf_iff_isSheaf_of_type]
     exact hF.isSheaf
-  have h2 : Presieve.IsSheaf (BigFppfOver.topology B U.left.obj U.left.property)
+  have h2 : Presieve.IsSheaf (BigFppfOver.topology B U.left.1 U.left.2)
       ((Over.iteratedSliceBackward U).op ⋙
         (𝒳.val.p.isomPresheaf x y ⋙ uliftFunctor.{u, v})) :=
     (isSheaf_iff_isSheaf_of_type _ _).mp ((Presheaf.isSheaf_of_iso_iff i).mp h1)
@@ -110,7 +109,7 @@ theorem isSheaf_isomPresheaf_of_isAlgebraicSpaceIsomPresheaf
         (𝒳.val.p.isomPresheaf x y ⋙ uliftFunctor.{u, v}))) :=
     (Over.iteratedSliceForward U).op_comp_isSheaf_of_isSheaf_type
       (J := (BigFppfOver.topology B S hS).over U)
-      (K := BigFppfOver.topology B U.left.obj U.left.property) h2
+      (K := BigFppfOver.topology B U.left.1 U.left.2) h2
   have h4 : Presieve.IsSheaf ((BigFppfOver.topology B S hS).over U)
       (𝒳.val.p.isomPresheaf x y ⋙ uliftFunctor.{u, v}) :=
     Presieve.isSheaf_iso _

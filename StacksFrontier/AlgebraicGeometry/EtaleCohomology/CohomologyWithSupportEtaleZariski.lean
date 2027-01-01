@@ -7,9 +7,9 @@ public import Mathlib.CategoryTheory.Adjunction.Evaluation
 public import Mathlib.CategoryTheory.Preadditive.Injective.Preserves
 public import StacksCore.Tactic.StacksAttribute
 public import
-StacksFrontier.AlgebraicGeometry.EtaleCohomology.CechComparison.SmallEtaleAssociatedSheafRestriction
+  StacksFrontier.AlgebraicGeometry.EtaleCohomology.CechComparison.SmallEtaleAssociatedSheafRestriction
 public import
-StacksFrontier.AlgebraicGeometry.EtaleCohomology.CechComparison.SmallEtaleHigherDirectImageVanishing
+  StacksFrontier.AlgebraicGeometry.EtaleCohomology.CechComparison.SmallEtaleHigherDirectImageVanishing
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.CohomologyWithSupportComparison
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.EtaleZariskiCohomology
 public import StacksFrontier.AlgebraicGeometry.Topologies.SmallEtaleAbelianSheaves
@@ -127,7 +127,7 @@ Its left adjoint is lower shriek along `AlgebraicGeometry.opensToEtale`, which i
 the opens of `X` have fibre products and equalizers and `opensToEtale` preserves them. -/
 public instance smallEtaleZariskiPushforward_preservesInjectiveObjects :
     (smallEtaleZariskiPushforward X).PreservesInjectiveObjects :=
-  Stacks.Cohomology.BiggerSite.preservesInjectiveObjects_sheafPushforwardContinuous.{u}
+  Stacks.Cohomology.BiggerSite.preservesInjectiveObjects_sheafPushforwardContinuous
     (Opens.grothendieckTopology ↥X) (Scheme.smallEtaleTopology X) (opensToEtale X)
 
 /-- The direct image `ε_*` is left exact, being a right adjoint. -/

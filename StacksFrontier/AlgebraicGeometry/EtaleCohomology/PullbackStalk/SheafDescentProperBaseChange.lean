@@ -168,10 +168,10 @@ public theorem mateEquiv_commSqTwoSquare_smallEtaleSheafInverseImagePseudofuncto
     (i : X' ⟶ X) (f' : X' ⟶ Y') (f : X ⟶ Y) (g : Y' ⟶ Y) (w : i ≫ f = f' ≫ g) :
     (mateEquiv (smallEtaleSheafPseudofunctorAdjunction B f)
         (smallEtaleSheafPseudofunctorAdjunction B f')
-        (Pseudofunctor.commSqTwoSquare (smallEtaleSheafInverseImagePseudofunctor B) w)) =
+        (Pseudofunctor.commSqTwoSquare (smallEtaleSheafInverseImagePseudofunctor B) w)).natTrans =
       smallEtaleBaseChangeNatTrans.{u} B i f' f g w := by
   rw [smallEtaleBaseChangeNatTrans]
-  refine (Equiv.eq_symm_apply _).2 ?_
+  refine congrArg TwoSquare.natTrans ((Equiv.eq_symm_apply _).2 ?_)
   refine (iterated_mateEquiv_conjugateEquiv
     (smallEtaleSheafPseudofunctorAdjunction B f) (smallEtaleSheafPseudofunctorAdjunction B f')
     (smallEtaleSheafPseudofunctorAdjunction B g) (smallEtaleSheafPseudofunctorAdjunction B i)
@@ -247,9 +247,9 @@ public theorem
       ZZ.condition).app N)) :
     (smallEtaleSheafInverseImageDescentFunctor B f).IsEquivalence := by
   have : HasEqualizers ((smallEtaleSheafInverseImagePseudofunctor B).obj (.mk (.op Y))) :=
-    inferInstanceAs (HasEqualizers (Sheaf (SmallEtale.topology B Y.obj Y.property) (Type (u + 1))))
+    inferInstanceAs (HasEqualizers (Sheaf (SmallEtale.topology B Y.1 Y.property) (Type (u + 1))))
   have : HasEqualizers ((smallEtaleSheafInverseImagePseudofunctor B).obj (.mk (.op X))) :=
-    inferInstanceAs (HasEqualizers (Sheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1))))
+    inferInstanceAs (HasEqualizers (Sheaf (SmallEtale.topology B X.1 X.property) (Type (u + 1))))
   have : PreservesFiniteLimits
       ((smallEtaleSheafInverseImagePseudofunctor B).map f.op.toLoc).toFunctor := by
     have : RepresentablyFlat (smallEtaleBaseChange B f) := flat_of_preservesFiniteLimits _

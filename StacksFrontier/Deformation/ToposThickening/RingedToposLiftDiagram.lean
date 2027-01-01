@@ -50,7 +50,7 @@ read through `f₁⁻¹` and `f₂⁻¹`.
 
 ## Implementation notes
 
-The four ringed topoi are `AlgebraicGeometry.RingedSite.{u, u, u}`, the universes in which the
+The four ringed topoi are `AlgebraicGeometry.RingedTopos.{u, u, u}`, the universes in which the
 inverse image of sheaves of modules and its derived functors are available.
 
 The commutativity of the left square of (08UI), `ν ∘ g⁻¹c₁ = c₂ ∘ (f₁⁻¹𝒥₁ → f₂⁻¹𝒥₂)`, is the
@@ -70,7 +70,7 @@ field `nu_base`. It is stated after the injection `𝒢₂ ⊂ 𝒪'₂`, on a l
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-open AlgebraicGeometry (RingedSite RingedToposHom)
+open AlgebraicGeometry (RingedTopos RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (inverseImageCommRingFunctor pushforwardCommRingFunctor
   commRingImageAdjunction)
 open Stacks.Sheaves.ToposPullback (pullbackCommRingSheafCompIso)
@@ -83,7 +83,7 @@ namespace Deformation.ToposThickening
 
 namespace RingedToposLiftDiagram
 
-variable {X₁ X₂ B₁ B₂ : RingedSite.{u, u, u}}
+variable {X₁ X₂ B₁ B₂ : RingedTopos.{u, u, u}}
   [X₁.J.HasSheafCompose (forget RingCat.{u})] [X₂.J.HasSheafCompose (forget RingCat.{u})]
   [B₁.J.HasSheafCompose (forget RingCat.{u})] [B₂.J.HasSheafCompose (forget RingCat.{u})]
   [X₁.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -98,7 +98,7 @@ section Comparison
 /-- The comparison `b⁻¹a⁻¹R ≅ (a ∘ b)⁻¹R` of the iterated inverse image of a sheaf of commutative
 rings with its inverse image along the composite, with the target spelled through the composite
 morphism of ringed topoi. It is the identity on underlying sheaves of sets. -/
-def compIso {Z Y W : RingedSite.{u, u, u}}
+def compIso {Z Y W : RingedTopos.{u, u, u}}
     [Z.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
     [W.J.HasSheafCompose (forget RingCat.{u})]
     [Z.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -112,7 +112,7 @@ def compIso {Z Y W : RingedSite.{u, u, u}}
 
 section CompIso
 
-variable {Z Y W : RingedSite.{u, u, u}}
+variable {Z Y W : RingedTopos.{u, u, u}}
   [Z.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [W.J.HasSheafCompose (forget RingCat.{u})]
   [Z.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -225,7 +225,7 @@ end RingedToposLiftDiagram
 
 section Diagram
 
-variable (X₁ X₂ B₁ B₂ : RingedSite.{u, u, u})
+variable (X₁ X₂ B₁ B₂ : RingedTopos.{u, u, u})
   [X₁.J.HasSheafCompose (forget RingCat.{u})] [X₂.J.HasSheafCompose (forget RingCat.{u})]
   [B₁.J.HasSheafCompose (forget RingCat.{u})] [B₂.J.HasSheafCompose (forget RingCat.{u})]
   [X₁.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -304,7 +304,7 @@ namespace RingedToposLiftDiagram
 
 open InverseImageExtension
 
-variable {X₁ X₂ B₁ B₂ : RingedSite.{u, u, u}}
+variable {X₁ X₂ B₁ B₂ : RingedTopos.{u, u, u}}
   [X₁.J.HasSheafCompose (forget RingCat.{u})] [X₂.J.HasSheafCompose (forget RingCat.{u})]
   [B₁.J.HasSheafCompose (forget RingCat.{u})] [B₂.J.HasSheafCompose (forget RingCat.{u})]
   [X₁.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]

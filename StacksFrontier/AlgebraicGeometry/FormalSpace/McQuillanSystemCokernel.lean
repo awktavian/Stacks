@@ -265,60 +265,60 @@ theorem fillCoeff_trans (hS : IsStacksSystem aug unit J tr) {i j k : I} (hji : j
 `e_{b,y}` present at the stage `i` is sent to the image of `y` in `Mⱼ` whenever `j ≤ b`. It is
 well defined on `Λ/Jᵢ` because `Jᵢ ⊂ J_b` annihilates `M_b`. -/
 def fillSpan (hS : IsStacksSystem aug unit J tr) (hann : Annihilated J M) {i j : I}
-    (g : GenAt M i) (hjb : j ≤ g.val.base) : (Λ ⧸ J i) →ₗ[Λ] M j :=
-  Submodule.liftQ _ (LinearMap.toSpanSingleton Λ (M j) (tr hjb g.val.elt)) (fun a ha => by
+    (g : GenAt M i) (hjb : j ≤ g.1.base) : (Λ ⧸ J i) →ₗ[Λ] M j :=
+  Submodule.liftQ _ (LinearMap.toSpanSingleton Λ (M j) (tr hjb g.1.elt)) (fun a ha => by
     rw [LinearMap.mem_ker, LinearMap.toSpanSingleton_apply, ← map_smul,
-      hann g.val.base (hS.antitone g.property.le ha) g.val.elt, map_zero])
+      hann g.1.base (hS.antitone g.2.le ha) g.1.elt, map_zero])
 
 /-- The map `fillSpan` sends the class of `a` to `a` times the image in `Mⱼ` of the element
 lifted by the generator. -/
 @[simp] theorem fillSpan_mk (hS : IsStacksSystem aug unit J tr) (hann : Annihilated J M)
-    {i j : I} (g : GenAt M i) (hjb : j ≤ g.val.base) (a : Λ) :
-    fillSpan hS hann g hjb (Submodule.Quotient.mk a) = a • tr hjb g.val.elt := by
+    {i j : I} (g : GenAt M i) (hjb : j ≤ g.1.base) (a : Λ) :
+    fillSpan hS hann g hjb (Submodule.Quotient.mk a) = a • tr hjb g.1.elt := by
   rw [fillSpan, Submodule.liftQ_apply, LinearMap.toSpanSingleton_apply]
 
 /-- The part of the transition map which lands in the old stage module `Mⱼ`: the generators
 whose base is at or above `j` are sent there, the others are kept. -/
 def fillOld (hS : IsStacksSystem aug unit J tr) (hann : Annihilated J M) {i : I} (j : I) :
     (GenAt M i →₀ (Λ ⧸ J i)) →ₗ[Λ] M j :=
-  Finsupp.lsum Λ fun g => if hb : g.val.base < j then 0 else fillSpan hS hann g (not_lt.mp hb)
+  Finsupp.lsum Λ fun g => if hb : g.1.base < j then 0 else fillSpan hS hann g (not_lt.mp hb)
 
 /-- The part of the transition map which lands in the new generators of the stage `j`: the
 generators whose base is strictly below `j` are kept, with their coefficients reduced. -/
 def fillNew (hS : IsStacksSystem aug unit J tr) {i j : I} (hji : j ≤ i) :
     (GenAt M i →₀ (Λ ⧸ J i)) →ₗ[Λ] (GenAt M j →₀ (Λ ⧸ J j)) :=
-  Finsupp.lsum Λ fun g => if hb : g.val.base < j then
-    (Finsupp.lsingle (⟨g.val, hb⟩ : GenAt M j)).comp (fillCoeff hS hji) else 0
+  Finsupp.lsum Λ fun g => if hb : g.1.base < j then
+    (Finsupp.lsingle (⟨g.1, hb⟩ : GenAt M j)).comp (fillCoeff hS hji) else 0
 
 /-- A generator whose base is strictly below `j` contributes nothing to the old part of the
 stage `j`. -/
 theorem fillOld_single_of_lt (hS : IsStacksSystem aug unit J tr) (hann : Annihilated J M)
-    {i j : I} (g : GenAt M i) (hb : g.val.base < j) (c : Λ ⧸ J i) :
+    {i j : I} (g : GenAt M i) (hb : g.1.base < j) (c : Λ ⧸ J i) :
     fillOld hS hann j (Finsupp.single g c) = 0 := by
-  rw [fillOld, Finsupp.lsum_single, dite_eq_left hb, LinearMap.zero_apply]
+  rw [fillOld, Finsupp.lsum_single, dif_pos hb, LinearMap.zero_apply]
 
 /-- A generator whose base is at or above `j` contributes `fillSpan` of its coefficient to the
 old part of the stage `j`. -/
 theorem fillOld_single_of_le (hS : IsStacksSystem aug unit J tr) (hann : Annihilated J M)
-    {i j : I} (g : GenAt M i) (hb : ¬ g.val.base < j) (c : Λ ⧸ J i) :
+    {i j : I} (g : GenAt M i) (hb : ¬ g.1.base < j) (c : Λ ⧸ J i) :
     fillOld hS hann j (Finsupp.single g c) = fillSpan hS hann g (not_lt.mp hb) c := by
-  rw [fillOld, Finsupp.lsum_single, dite_eq_right hb]
+  rw [fillOld, Finsupp.lsum_single, dif_neg hb]
 
 /-- A generator whose base is strictly below `j` is sent to the same generator of the stage `j`,
 with its coefficient reduced. -/
 theorem fillNew_single_of_lt (hS : IsStacksSystem aug unit J tr) {i j : I} (hji : j ≤ i)
-    (g : GenAt M i) (hb : g.val.base < j) (c : Λ ⧸ J i) :
+    (g : GenAt M i) (hb : g.1.base < j) (c : Λ ⧸ J i) :
     fillNew hS hji (Finsupp.single g c)
-      = Finsupp.single (⟨g.val, hb⟩ : GenAt M j) (fillCoeff hS hji c) := by
-  rw [fillNew, Finsupp.lsum_single, dite_eq_left hb]
+      = Finsupp.single (⟨g.1, hb⟩ : GenAt M j) (fillCoeff hS hji c) := by
+  rw [fillNew, Finsupp.lsum_single, dif_pos hb]
   rfl
 
 /-- A generator whose base is at or above `j` contributes nothing to the new generators of the
 stage `j`. -/
 theorem fillNew_single_of_le (hS : IsStacksSystem aug unit J tr) {i j : I} (hji : j ≤ i)
-    (g : GenAt M i) (hb : ¬ g.val.base < j) (c : Λ ⧸ J i) :
+    (g : GenAt M i) (hb : ¬ g.1.base < j) (c : Λ ⧸ J i) :
     fillNew hS hji (Finsupp.single g c) = 0 := by
-  rw [fillNew, Finsupp.lsum_single, dite_eq_right hb, LinearMap.zero_apply]
+  rw [fillNew, Finsupp.lsum_single, dif_neg hb, LinearMap.zero_apply]
 
 /-- The transition map of the filled system: the given transition on the old part, the
 generators with base below `j` kept, and those with base at or above `j` replaced by the image
@@ -365,7 +365,7 @@ theorem fillOld_self (hS : IsStacksSystem aug unit J tr) (hann : Annihilated J M
   induction w using Finsupp.induction_linear with
   | zero => exact map_zero _
   | add f g hf hg => rw [map_add, hf, hg, add_zero]
-  | single g c => exact fillOld_single_of_lt hS hann g g.property c
+  | single g c => exact fillOld_single_of_lt hS hann g g.2 c
 
 /-- The map `fillNew` along `i ≤ i` is the identity. -/
 theorem fillNew_self (hS : IsStacksSystem aug unit J tr) {i : I}
@@ -373,7 +373,7 @@ theorem fillNew_self (hS : IsStacksSystem aug unit J tr) {i : I}
   induction w using Finsupp.induction_linear with
   | zero => exact map_zero _
   | add f g hf hg => rw [map_add, hf, hg]
-  | single g c => rw [fillNew_single_of_lt hS (le_refl i) g g.property c, fillCoeff_self]
+  | single g c => rw [fillNew_single_of_lt hS (le_refl i) g g.2 c, fillCoeff_self]
 
 /-- The old parts are compatible with composition: for `k ≤ j ≤ i`, transporting `fillOld` at
 `j` down to `k` and adding `fillOld` at `k` of `fillNew` gives `fillOld` at `k`. -/
@@ -389,16 +389,16 @@ theorem fillOld_trans (hS : IsStacksSystem aug unit J tr) (hann : Annihilated J 
   | single g c =>
     obtain ⟨a, rfl⟩ := Submodule.mkQ_surjective (J i) c
     rw [Submodule.mkQ_apply]
-    rcases lt_or_ge g.val.base k with hbk | hkb
-    · have hbj : g.val.base < j := lt_of_lt_of_le hbk hkj
+    rcases lt_or_ge g.1.base k with hbk | hkb
+    · have hbj : g.1.base < j := lt_of_lt_of_le hbk hkj
       rw [fillOld_single_of_lt hS hann g hbj, map_zero,
         fillNew_single_of_lt hS hji g hbj, fillCoeff_mk,
-        fillOld_single_of_lt hS hann (⟨g.val, hbj⟩ : GenAt M j) hbk,
+        fillOld_single_of_lt hS hann (⟨g.1, hbj⟩ : GenAt M j) hbk,
         fillOld_single_of_lt hS hann g hbk, add_zero]
-    · rcases lt_or_ge g.val.base j with hbj | hjb
+    · rcases lt_or_ge g.1.base j with hbj | hjb
       · rw [fillOld_single_of_lt hS hann g hbj, map_zero,
           fillNew_single_of_lt hS hji g hbj, fillCoeff_mk,
-          fillOld_single_of_le hS hann (⟨g.val, hbj⟩ : GenAt M j) (not_lt.mpr hkb),
+          fillOld_single_of_le hS hann (⟨g.1, hbj⟩ : GenAt M j) (not_lt.mpr hkb),
           fillSpan_mk, fillOld_single_of_le hS hann g (not_lt.mpr hkb), fillSpan_mk,
           zero_add]
       · rw [fillNew_single_of_le hS hji g (not_lt.mpr hjb), map_zero,
@@ -414,11 +414,11 @@ theorem fillNew_trans (hS : IsStacksSystem aug unit J tr) {i j k : I} (hji : j �
   | zero => rw [map_zero, map_zero, map_zero]
   | add f g hf hg => rw [map_add, map_add, map_add, hf, hg]
   | single g c =>
-    rcases lt_or_ge g.val.base k with hbk | hkb
-    · have hbj : g.val.base < j := lt_of_lt_of_le hbk hkj
+    rcases lt_or_ge g.1.base k with hbk | hkb
+    · have hbj : g.1.base < j := lt_of_lt_of_le hbk hkj
       rw [fillNew_single_of_lt hS hji g hbj, fillNew_single_of_lt hS hkj _ hbk,
         fillNew_single_of_lt hS (hkj.trans hji) g hbk, fillCoeff_trans]
-    · rcases lt_or_ge g.val.base j with hbj | hjb
+    · rcases lt_or_ge g.1.base j with hbj | hjb
       · rw [fillNew_single_of_lt hS hji g hbj,
           fillNew_single_of_le hS hkj _ (not_lt.mpr hkb),
           fillNew_single_of_le hS (hkj.trans hji) g (not_lt.mpr hkb)]
@@ -463,9 +463,9 @@ theorem surjective_fillNew (hS : IsStacksSystem aug unit J tr) {i j : I} (hji : 
     exact ⟨x + y, by rw [map_add, hx, hy]⟩
   | single g' c =>
     obtain ⟨b, rfl⟩ := Submodule.mkQ_surjective (J j) c
-    refine ⟨Finsupp.single (⟨g'.val, lt_trans g'.property hji⟩ : GenAt M i)
+    refine ⟨Finsupp.single (⟨g'.1, lt_trans g'.2 hji⟩ : GenAt M i)
       (Submodule.Quotient.mk b), ?_⟩
-    rw [fillNew_single_of_lt hS hji.le _ g'.property, fillCoeff_mk, Submodule.mkQ_apply]
+    rw [fillNew_single_of_lt hS hji.le _ g'.2, fillCoeff_mk, Submodule.mkQ_apply]
 
 /-- The transition of `m` plus the generator `e_{j,y}` of the stage `i` is `tr m + y`. -/
 private theorem trFill_add_single_base (hS : IsStacksSystem aug unit J tr)
@@ -597,11 +597,11 @@ def constTr (K : Type u) [Field K] {I : Type u} [LinearOrder I] {i j : I} (_hji 
 
 /-- The transition `constTr` between distinct stages is zero. -/
 theorem constTr_eq_zero (K : Type u) [Field K] {I : Type u} [LinearOrder I] {i j : I}
-    (hji : j ≤ i) (h : j < i) : constTr K hji = 0 := ite_eq_left h
+    (hji : j ≤ i) (h : j < i) : constTr K hji = 0 := if_pos h
 
 /-- The transition `constTr` along `j ≤ i` with `¬ j < i` is the identity. -/
 theorem constTr_eq_id (K : Type u) [Field K] {I : Type u} [LinearOrder I] {i j : I}
-    (hji : j ≤ i) (h : ¬ j < i) : constTr K hji = LinearMap.id := ite_eq_right h
+    (hji : j ≤ i) (h : ¬ j < i) : constTr K hji = LinearMap.id := if_neg h
 
 /-- The transition `constTr` along `i ≤ i` fixes every element. -/
 theorem constTr_self (K : Type u) [Field K] {I : Type u} [LinearOrder I] {i : I} (c : K) :

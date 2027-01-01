@@ -43,7 +43,9 @@ universe u
 attribute [local instance] HasDerivedCategory.standard
 
 attribute [local implicit_reducible] StacksDraft.KFlat.modulePullback structureSheafRing
-    Stacks.SheafOfModules.Tensor.ringSheaf
+  Stacks.SheafOfModules.Tensor.ringSheaf
+  CategoryTheory.sheafCompose AlgebraicGeometry.SheafedSpace.sheaf
+  TopCat.Presheaf.IsSheaf TopCat.Sheaf
 
 variable {X' X : RingedSpace.{u, u}} (h : X' ⟶ X)
 

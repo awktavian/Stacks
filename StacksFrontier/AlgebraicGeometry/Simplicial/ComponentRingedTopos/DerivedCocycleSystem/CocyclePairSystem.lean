@@ -91,9 +91,6 @@ map, and the source only ever uses it at `i = φ(n) ≤ m = j`.
 * [Stacks Project, Tag 0D7I](https://stacks.math.columbia.edu/tag/0D7I)
 -/
 
-attribute [local instance]
-  CategoryTheory.SimplicialSiteSituation.hasLeftDerivedFunctor_transitionPullbackOnHomotopy
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -215,7 +212,7 @@ def derivedModuleTransportAlong (K : DerivedCategory (S.componentRingedTopos O �
   (S.derivedModuleTransportAlongIso O K α φ v w h₁ h₀).hom
 
 /-- Transport along an edge is invertible. -/
-theorem derivedModuleTransportAlong_isIso
+instance derivedModuleTransportAlong_isIso
     (K : DerivedCategory (S.componentRingedTopos O ⦋0⦌).Modules)
     (α : (S.derivedTransitionPullback O (SimplexCategory.δ (1 : Fin 2))).obj K ≅
       (S.derivedTransitionPullback O (SimplexCategory.δ (0 : Fin 2))).obj K)
@@ -224,8 +221,6 @@ theorem derivedModuleTransportAlong_isIso
     (h₀ : SimplexCategory.δ (0 : Fin 2) ≫ φ = w) :
     IsIso (S.derivedModuleTransportAlong O K α φ v w h₁ h₀) :=
   inferInstanceAs (IsIso (S.derivedModuleTransportAlongIso O K α φ v w h₁ h₀).hom)
-
-attribute [local instance] CategoryTheory.SimplicialSiteSituation.derivedModuleTransportAlong_isIso
 
 /-- The identification of the derived pullback of `Lf_{δ¹₁}^* K` along the edge from the vertex
 `i` to the vertex `j` of `⦋n⦌` with the derived pullback of `K` along the vertex `i`. Opaque, so
@@ -288,15 +283,13 @@ def derivedModuleEdgeTransport (K : DerivedCategory (S.componentRingedTopos O �
   (S.derivedModuleEdgeTransportIso O K α i j h).hom
 
 /-- Transport along an edge of `⦋n⦌` is invertible. -/
-theorem derivedModuleEdgeTransport_isIso
+instance derivedModuleEdgeTransport_isIso
     (K : DerivedCategory (S.componentRingedTopos O ⦋0⦌).Modules)
     (α : (S.derivedTransitionPullback O (SimplexCategory.δ (1 : Fin 2))).obj K ≅
       (S.derivedTransitionPullback O (SimplexCategory.δ (0 : Fin 2))).obj K)
     {n : ℕ} (i j : Fin (n + 1)) (h : i ≤ j) :
     IsIso (S.derivedModuleEdgeTransport O K α i j h) :=
   inferInstanceAs (IsIso (S.derivedModuleEdgeTransportIso O K α i j h).hom)
-
-attribute [local instance] CategoryTheory.SimplicialSiteSituation.derivedModuleEdgeTransport_isIso
 
 /-- Transport along an edge, written out. -/
 theorem derivedModuleTransportAlong_eq
@@ -621,12 +614,10 @@ def pairDerivedModuleTransition (Pr : S.DerivedModuleCocyclePair O) {m n : Simpl
   (S.pairDerivedModuleTransitionIso O Pr φ).hom
 
 /-- The transitions of the system attached to a pair are invertible. -/
-theorem pairDerivedModuleTransition_isIso (Pr : S.DerivedModuleCocyclePair O)
+instance pairDerivedModuleTransition_isIso (Pr : S.DerivedModuleCocyclePair O)
     {m n : SimplexCategory}
     (φ : m ⟶ n) : IsIso (S.pairDerivedModuleTransition O Pr φ) :=
   inferInstanceAs (IsIso (S.pairDerivedModuleTransitionIso O Pr φ).hom)
-
-attribute [local instance] CategoryTheory.SimplicialSiteSituation.pairDerivedModuleTransition_isIso
 
 /-- The cocycle condition for the transitions of the system attached to a pair, first step: the
 transition at `ψ` is pulled back along `φ` and the resulting edge transport carried past the

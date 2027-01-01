@@ -39,9 +39,9 @@ variable (X : Scheme.{u}) (n : ℕ)
 /-- The root of unity underlying a section of `μ_n` is additive in the section. -/
 theorem rootsOfUnitySection_add (U : X.Etaleᵒᵖ)
     (s t : ToType ((rootsOfUnitySheaf.{u, v} X n).obj.obj U)) :
-    (rootsOfUnitySection.{u, v} X n U (s + t)).val =
-      (rootsOfUnitySection.{u, v} X n U s).val * (rootsOfUnitySection.{u, v} X n U t).val := by
-  change Additive.toMul (((rootsOfUnityι.{u, v} X n).hom.app U (s + t)).down) = _
+    (rootsOfUnitySection.{u, v} X n U (s + t)).1 =
+      (rootsOfUnitySection.{u, v} X n U s).1 * (rootsOfUnitySection.{u, v} X n U t).1 := by
+  show Additive.toMul (((rootsOfUnityι.{u, v} X n).hom.app U (s + t)).down) = _
   rw [map_add]
   rfl
 
@@ -49,27 +49,24 @@ theorem rootsOfUnitySection_add (U : X.Etaleᵒᵖ)
 def rootsOfUnityGlobalSectionsAddEquiv :
     ToType ((rootsOfUnitySheaf.{u, v} X n).obj.obj (op (Scheme.Etale.mk (𝟙 X)))) ≃+
       Additive (rootsOfUnity n Γ(X, ⊤)) where
-  toFun s := Additive.ofMul ⟨(rootsOfUnitySection.{u, v} X n _ s).val,
-    (rootsOfUnitySection.{u, v} X n _ s).property⟩
-  invFun r := (rootsOfUnitySectionsEquiv.{u, v} X n _).symm ⟨r.toMul.val, r.toMul.property⟩
+  toFun s := Additive.ofMul ⟨(rootsOfUnitySection.{u, v} X n _ s).1,
+    (rootsOfUnitySection.{u, v} X n _ s).2⟩
+  invFun r := (rootsOfUnitySectionsEquiv.{u, v} X n _).symm ⟨r.toMul.1, r.toMul.2⟩
   left_inv s := by
     change (rootsOfUnitySectionsEquiv.{u, v} X n _).symm
       (rootsOfUnitySectionsEquiv.{u, v} X n _ s) = s
     exact Equiv.symm_apply_apply _ _
-  right_inv r := Additive.toMul.injective <| Subtype.ext <| congrArg (fun z => z.val)
+  right_inv r := Additive.toMul.injective <| Subtype.ext <| congrArg (fun z => z.1)
     (Equiv.apply_symm_apply (rootsOfUnitySectionsEquiv.{u, v} X n
-      (op (Scheme.Etale.mk (𝟙 X)))) ⟨r.toMul.val, r.toMul.property⟩)
+      (op (Scheme.Etale.mk (𝟙 X)))) ⟨r.toMul.1, r.toMul.2⟩)
   map_add' s t :=
     Additive.toMul.injective (Subtype.ext (rootsOfUnitySection_add.{u, v} X n _ s t))
 
-variable [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X;
-    HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+variable [HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
 
 /-- **`H⁰(X_étale, μ_n) ≃+ μ_n(Γ(X, 𝒪_X))`.** -/
 def h0RootsOfUnityAddEquiv :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
     Sheaf.H.{w} (rootsOfUnitySheaf.{u, v} X n) 0 ≃+ Additive (rootsOfUnity n Γ(X, ⊤)) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
   (Sheaf.H.equiv₀ _ (isTerminalEtaleMkId X)).trans (rootsOfUnityGlobalSectionsAddEquiv.{u, v} X n)
 
 end Sections
@@ -77,21 +74,16 @@ end Sections
 section Pullback
 
 variable {X Y : Scheme.{u}} (π : X ⟶ Y) (n : ℕ)
-  [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X;
-    HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
-  [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y;
-    HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+  [HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+  [HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
 
-omit [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X;
-    HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
-  [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y;
-    HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})] in
+omit [HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+  [HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})] in
 /-- The global section of `μ_{n,X}` obtained from a global section of `μ_{n,Y}` by the unit of
 `π^{-1} ⊣ π_*`, restriction to the final object and the comparison `π^{-1} μ_n ⟶ μ_n` is the
 pulled back root of unity. -/
 theorem rootsOfUnityι_comparison_unit (s : ToType ((rootsOfUnitySheaf.{u, v} Y n).obj.obj
       (op (Scheme.Etale.mk (𝟙 Y))))) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
     (rootsOfUnityι.{u, v} X n).hom.app (op (Scheme.Etale.mk (𝟙 X)))
         ((rootsOfUnityInverseImageComparison.{u, v} π n).hom.app (op (Scheme.Etale.mk (𝟙 X)))
           (((etaleAbelianInverseImage.{u, v} π).obj (rootsOfUnitySheaf.{u, v} Y n)).obj.map
@@ -100,9 +92,7 @@ theorem rootsOfUnityι_comparison_unit (s : ToType ((rootsOfUnitySheaf.{u, v} Y 
             (((etaleAbelianInverseImageDirectImageAdj.{u, v} π).unit.app
               (rootsOfUnitySheaf.{u, v} Y n)).hom.app (op (Scheme.Etale.mk (𝟙 Y))) s))) =
       ofUnit (U := Scheme.Etale.mk (𝟙 X)) ((Units.map (π.appTop.hom : Γ(Y, ⊤) →* Γ(X, ⊤))
-        ((rootsOfUnitySection.{u, v} Y n _ s).val : Γ(Y, ⊤)ˣ) : Γ(X, ⊤)ˣ)) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  by
+        ((rootsOfUnitySection.{u, v} Y n _ s).1 : Γ(Y, ⊤)ˣ) : Γ(X, ⊤)ˣ)) := by
   set b := ((isTerminalEtaleMkId Y).isTerminalObj (smallEtaleBaseChange π)).from
     (Scheme.Etale.mk (𝟙 X))
   set P := etaleAbelianInverseImage.{u, v} π
@@ -123,11 +113,11 @@ theorem rootsOfUnityι_comparison_unit (s : ToType ((rootsOfUnitySheaf.{u, v} Y 
         ).hom.app (op (Scheme.Etale.mk (𝟙 Y))) =
       (rootsOfUnityι.{u, v} Y n ≫ adj.unit.app _).hom.app (op (Scheme.Etale.mk (𝟙 Y)))) s
   have h5 := multiplicativeInverseImageComparison_app_ofUnit.{u, v} π (Scheme.Etale.mk (𝟙 Y))
-    (rootsOfUnitySection.{u, v} Y n _ s).val
+    (rootsOfUnitySection.{u, v} Y n _ s).1
   have e4 : (P.map (rootsOfUnityι.{u, v} Y n)).hom.app
       (op ((smallEtaleBaseChange π).obj (Scheme.Etale.mk (𝟙 Y)))) w =
       (adj.unit.app (multiplicativeSheaf.{u, v} Y)).hom.app (op (Scheme.Etale.mk (𝟙 Y)))
-        (ofUnit (rootsOfUnitySection.{u, v} Y n _ s).val) := by
+        (ofUnit (rootsOfUnitySection.{u, v} Y n _ s).1) := by
     rw [← rootsOfUnityι_app_eq_ofUnit]
     exact h4
   have hb : b.left ≫ pullback.fst (Scheme.Etale.mk (𝟙 Y)).hom π = π := by
@@ -136,7 +126,7 @@ theorem rootsOfUnityι_comparison_unit (s : ToType ((rootsOfUnitySheaf.{u, v} Y 
         pullback.snd (Scheme.Etale.mk (𝟙 Y)).hom π ≫ π :=
       (Category.comp_id _).symm.trans pullback.condition
     refine (congrArg (fun h => b.left ≫ h) hc).trans ?_
-    change (b.left ≫ pullback.snd (Scheme.Etale.mk (𝟙 Y)).hom π) ≫ π = π
+    show (b.left ≫ pullback.snd (Scheme.Etale.mk (𝟙 Y)).hom π) ≫ π = π
     rw [hw]
     exact Category.id_comp π
   refine h1.trans ?_
@@ -149,23 +139,17 @@ theorem rootsOfUnityι_comparison_unit (s : ToType ((rootsOfUnitySheaf.{u, v} Y 
   refine (map_ofUnit.{u, v} b _).trans ?_
   congr 1
   ext
-  change (b.left.appTop.hom ((pullback.fst (Scheme.Etale.mk (𝟙 Y)).hom π).appTop.hom _)) =
+  show (b.left.appTop.hom ((pullback.fst (Scheme.Etale.mk (𝟙 Y)).hom π).appTop.hom _)) =
     π.appTop.hom _
   exact congrArg (fun f : X ⟶ Y => f.appTop.hom
-    (Units.val (α := Γ(Y, ⊤)) (rootsOfUnitySection.{u, v} Y n _ s).val)) hb
+    (Units.val (α := Γ(Y, ⊤)) (rootsOfUnitySection.{u, v} Y n _ s).1)) hb
 
 /-- **Pullback on `H⁰(-, μ_n)` is `Units.map π^#` on roots of unity.** -/
 theorem h0RootsOfUnityAddEquiv_rootsOfUnityPullbackMap
-    (x : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-      Sheaf.H.{w} (rootsOfUnitySheaf.{u, v} Y n) 0) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+    (x : Sheaf.H.{w} (rootsOfUnitySheaf.{u, v} Y n) 0) :
     ((h0RootsOfUnityAddEquiv.{u, v, w} X n (rootsOfUnityPullbackMap.{u, v, w} π n 0 x)).toMul :
         Γ(X, ⊤)ˣ) =
-      Units.map π.appTop.hom ((h0RootsOfUnityAddEquiv.{u, v, w} Y n x).toMul : Γ(Y, ⊤)ˣ) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-  by
+      Units.map π.appTop.hom ((h0RootsOfUnityAddEquiv.{u, v, w} Y n x).toMul : Γ(Y, ⊤)ˣ) := by
   have hres := equiv₀_etaleCohomologyRestrictionMap_zero.{u, v, w} π
     (rootsOfUnitySheaf.{u, v} Y n) (isTerminalEtaleMkId X) x
   have key := rootsOfUnityι_comparison_unit.{u, v} π n (Sheaf.H.equiv₀ _ (isTerminalEtaleMkId Y) x)
@@ -203,23 +187,19 @@ theorem units_map_globalPrimitiveRoot (φ : X ⟶ X) (w : φ ≫ g = g) :
     Units.map (φ.appTop.hom : Γ(X, ⊤) →* Γ(X, ⊤)) (globalPrimitiveRoot g hζ) =
       globalPrimitiveRoot g hζ := by
   ext
-  change φ.appTop.hom (g.appTop.hom ((Scheme.ΓSpecIso (.of K)).inv.hom ζ)) =
+  show φ.appTop.hom (g.appTop.hom ((Scheme.ΓSpecIso (.of K)).inv.hom ζ)) =
     g.appTop.hom ((Scheme.ΓSpecIso (.of K)).inv.hom ζ)
   rw [← CommRingCat.comp_apply, ← Scheme.Hom.comp_appTop, w]
 
-variable [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X;
-    HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+variable [HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
 
 include hζ in
 /-- **An endomorphism over the field acts trivially on `H⁰(X, μ_n)`** for `X` integral over a
 field containing a primitive `n`-th root of unity: the global `n`-th roots of unity are the
 powers of the image of a primitive root of the field. -/
 theorem rootsOfUnityPullbackMap_zero_eq_self (φ : X ⟶ X) (w : φ ≫ g = g)
-    (x : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-      Sheaf.H.{w} (rootsOfUnitySheaf.{u, v} X n) 0) :
-    rootsOfUnityPullbackMap.{u, v, w} φ n 0 x = x :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  by
+    (x : Sheaf.H.{w} (rootsOfUnitySheaf.{u, v} X n) 0) :
+    rootsOfUnityPullbackMap.{u, v, w} φ n 0 x = x := by
   apply (h0RootsOfUnityAddEquiv.{u, v, w} X n).injective
   apply Additive.toMul.injective
   apply Subtype.ext
@@ -227,16 +207,14 @@ theorem rootsOfUnityPullbackMap_zero_eq_self (φ : X ⟶ X) (w : φ ≫ g = g)
   have hmem : ((h0RootsOfUnityAddEquiv.{u, v, w} X n x).toMul : Γ(X, ⊤)ˣ) ∈
       Subgroup.zpowers (globalPrimitiveRoot g hζ) := by
     rw [← rootsOfUnity_eq_zpowers_globalPrimitiveRoot g hζ]
-    exact (h0RootsOfUnityAddEquiv.{u, v, w} X n x).toMul.property
+    exact (h0RootsOfUnityAddEquiv.{u, v, w} X n x).toMul.2
   obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp hmem
   rw [← hm, map_zpow, units_map_globalPrimitiveRoot g hζ φ w]
 
 /-- **`H⁰(X, μ_n) ≃+ ℤ/n`** for `X` integral over a field containing a primitive `n`-th root of
 unity. -/
 def h0RootsOfUnityAddEquivZMod :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
     Sheaf.H.{w} (rootsOfUnitySheaf.{u, v} X n) 0 ≃+ ZMod n :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
   (h0RootsOfUnityAddEquiv.{u, v, w} X n).trans
     ((MulEquiv.subgroupCongr (rootsOfUnity_eq_zpowers_globalPrimitiveRoot g hζ)).toAdditive.trans
       ((isPrimitiveRoot_globalPrimitiveRoot g hζ).zmodEquivZPowers.symm))

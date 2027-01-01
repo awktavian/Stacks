@@ -412,11 +412,11 @@ private theorem exists_separation_representable_isOpenImmersion
     exists_affine_locallyFinitePresentation_separation_isClosed
       ((BigFppfOver.toScheme B S hS).map w) ((BigFppfOver.toScheme B S hS).map α₀)
       (pointsToScheme B S hS V₀ v₀) _ hEclosed hEt
-  set Vs : BigFppfOver B S hS := openSiteObject B S hS V₀ V'.val with hVsdef
-  set jV : Vs ⟶ V₀ := openSiteObjectHom B S hS V₀ V'.val with hjVdef
-  have hjV : (BigFppfOver.toScheme B S hS).map jV = V'.val.ι :=
-    map_openSiteObjectHom B S hS V₀ V'.val
-  have hVsaff : IsAffine ((BigFppfOver.toScheme B S hS).obj Vs) := V'.property
+  set Vs : BigFppfOver B S hS := openSiteObject B S hS V₀ V'.1 with hVsdef
+  set jV : Vs ⟶ V₀ := openSiteObjectHom B S hS V₀ V'.1 with hjVdef
+  have hjV : (BigFppfOver.toScheme B S hS).map jV = V'.1.ι :=
+    map_openSiteObjectHom B S hS V₀ V'.1
+  have hVsaff : IsAffine ((BigFppfOver.toScheme B S hS).obj Vs) := V'.2
   have hZsaff' : IsAffine Zs := hZsaff
   have hbs' : LocallyOfFinitePresentation bs := hbs
   have hZssize : Zs.size < B.cutoff :=
@@ -446,9 +446,9 @@ private theorem exists_separation_representable_isOpenImmersion
       rw [← Category.assoc, hcompose, Category.assoc, Over.w, Over.w]) with hα'def
   have hα' : (BigFppfOver.toScheme B S hS).map α' = as := hasval
   have hjVα₀ : jV ≫ α₀ = α' ≫ β := Over.OverMorphism.ext hcompose.symm
-  obtain ⟨v, hv, -⟩ := exists_point_openSiteObject B S hS V'.val v₀ htV'
+  obtain ⟨v, hv, -⟩ := exists_point_openSiteObject B S hS V'.1 v₀ htV'
   have hAB : (BigFppfOver.toScheme B S hS).map (α' ≫ β) =
-      V'.val.ι ≫ (BigFppfOver.toScheme B S hS).map α₀ := by
+      V'.1.ι ≫ (BigFppfOver.toScheme B S hS).map α₀ := by
     rw [CategoryTheory.Functor.map_comp, hα', hβ]
     exact habs.symm
   set qcHom : (pullback ((BigFppfOver.toScheme B S hS).map w)
@@ -465,7 +465,7 @@ private theorem exists_separation_representable_isOpenImmersion
       simp only [hqcHomdef, hqcInvdef, Category.assoc, pullback.lift_fst, pullback.lift_snd,
         Category.id_comp]
   set χ := pullback.lift (f := (BigFppfOver.toScheme B S hS).map w)
-      (g := V'.val.ι ≫ (BigFppfOver.toScheme B S hS).map α₀)
+      (g := V'.1.ι ≫ (BigFppfOver.toScheme B S hS).map α₀)
       (pullback.fst ((BigFppfOver.toScheme B S hS).map w)
         ((BigFppfOver.toScheme B S hS).map (α' ≫ β)))
       (pullback.snd ((BigFppfOver.toScheme B S hS).map w)
@@ -515,14 +515,14 @@ private theorem exists_separation_representable_isOpenImmersion
     · rw [Category.assoc, Category.assoc, hqcInvdef, pullback.lift_snd, hqc₂, ← Category.assoc,
         hχsnd, hα']
       rfl
-  have hvpt : V'.val.ι (pointsToScheme B S hS Vs v) = pointsToScheme B S hS V₀ v₀ := by
+  have hvpt : V'.1.ι (pointsToScheme B S hS Vs v) = pointsToScheme B S hS V₀ v₀ := by
     have hnat := pointsToScheme_pointsMap_yoneda B S hS jV v
     rw [hv, hjV] at hnat
     exact hnat.symm
   refine ⟨Vs, Z', jV, β, α', v,
     (fun y => qcHom (pullbackPointsHomeomorph B S hS w β y)) ⁻¹' E',
-    hVsaff, hZsaff', by rw [hjV]; exact (inferInstance : AlgebraicGeometry.Etale V'.val.ι),
-    by rw [hjV]; exact (inferInstance : AlgebraicGeometry.IsOpenImmersion V'.val.ι),
+    hVsaff, hZsaff', by rw [hjV]; exact (inferInstance : AlgebraicGeometry.Etale V'.1.ι),
+    by rw [hjV]; exact (inferInstance : AlgebraicGeometry.IsOpenImmersion V'.1.ι),
     by rwa [hβ], hv, hjVα₀, ?_, ?_, ?_⟩
   · exact hE'closed.preimage (by fun_prop)
   · rintro ⟨y, hy, hyv⟩

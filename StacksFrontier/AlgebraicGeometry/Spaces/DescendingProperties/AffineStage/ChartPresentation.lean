@@ -20,17 +20,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
-without this shortcut). -/
-local instance hasPullbacks_presheaf_ChartPresentation :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-/-- Pullbacks of presheaves on the big fppf site over `S`, as a high-priority shortcut. -/
-local instance (priority := high) hasPullback_presheaf_ChartPresentation
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-! ### The models of the global functions and the charts of a descent situation -/
 
 namespace DescentSituation
@@ -78,11 +67,11 @@ variable {U₀ : BigAffineFppf B S hS}
 
 /-- Restriction of the global functions of a stage to its chart, read on the `u`-model. -/
 noncomputable def stageChartHom (i : D.toLimitSituation.Stages) :
-    globalFunctionsModel B S hS (D.stage i.val) →+*
+    globalFunctionsModel B S hS (D.stage i.1) →+*
       Γ((LimitSituation.stagesSchemeDiagram D.toLimitSituation C).obj (op i), ⊤) :=
-  (globalFunctionsChartRestriction B S hS (D.stage i.val)
+  (globalFunctionsChartRestriction B S hS (D.stage i.1)
       (D.toLimitSituation.stagesEtaleChart C hchart i)).comp
-    (globalFunctionsModelEquiv B S hS (D.stage i.val)).toRingHom
+    (globalFunctionsModelEquiv B S hS (D.stage i.1)).toRingHom
 
 /-- Restriction of the global functions of the limit to the limit chart, read on the
 `u`-model. -/
@@ -102,11 +91,11 @@ private theorem yoneda_map_cone_π_comp_stageMap (L : AffineChartSystem.LimitBri
         ≫ C.stageMap
           ((LimitSituation.stagesOverEquivalence D.toLimitSituation).functor.obj (op i))
       = D.toLimitSituation.limitChartToSpace C L
-        ≫ D.toLimitSituation.π.app (op i.val) :=
+        ≫ D.toLimitSituation.π.app (op i.1) :=
   (L.toLimit_comp_limitπ
       ((LimitSituation.stagesOverEquivalence D.toLimitSituation).functor.obj (op i))).symm.trans
     (((congrArg (fun z => L.toLimit ≫ z)
-        (D.toLimitSituation.limitIso_hom_comp_π (op i.val))).symm).trans
+        (D.toLimitSituation.limitIso_hom_comp_π (op i.1))).symm).trans
       (Category.assoc _ _ _).symm)
 
 /-- **Restriction to the limit chart intertwines the map to the model at the limit with
@@ -115,17 +104,17 @@ stage-to-limit half of the coherence the descent of the coordinates consumes; th
 square of the chart system at the limit projection is what supplies the morphism of charts. -/
 theorem appTop_stagesSchemeCone_π_stageChartHom (L : AffineChartSystem.LimitBridge C)
     (i : D.toLimitSituation.Stages)
-    (x : globalFunctionsModel B S hS (D.stage i.val)) :
+    (x : globalFunctionsModel B S hS (D.stage i.1)) :
     (((LimitSituation.stagesSchemeCone D.toLimitSituation C L).π.app (op i)).appTop).hom
         (D.stageChartHom C hchart i x)
-      = D.limitChartHom C hchart L (D.modelProjection i.val x) := by
-  have hcoh := globalFunctionsChartRestriction_globalFunctionsMap B S hS (D.projection i.val)
+      = D.limitChartHom C hchart L (D.modelProjection i.1 x) := by
+  have hcoh := globalFunctionsChartRestriction_globalFunctionsMap B S hS (D.projection i.1)
     (D.toLimitSituation.limitEtaleChart C L hchart)
     (D.toLimitSituation.stagesEtaleChart C hchart i)
     (L.cone.π.app
       ((LimitSituation.stagesOverEquivalence D.toLimitSituation).functor.obj (op i)))
     (D.yoneda_map_cone_π_comp_stageMap C L i)
-    (globalFunctionsModelEquiv B S hS (D.stage i.val) x)
+    (globalFunctionsModelEquiv B S hS (D.stage i.1) x)
   refine hcoh.symm.trans ?_
   exact congrArg (globalFunctionsChartRestriction B S hS D.limitSpace
       (D.toLimitSituation.limitEtaleChart C L hchart))
@@ -136,21 +125,21 @@ restriction along the transition of the charts.** This is the stage-to-stage hal
 coherence; the naturality square of the chart system supplies the morphism of charts. -/
 theorem appTop_stagesSchemeDiagram_map_stageChartHom
     {i j : D.toLimitSituation.Stages} (h : i ≤ j)
-    (x : globalFunctionsModel B S hS (D.stage i.val)) :
+    (x : globalFunctionsModel B S hS (D.stage i.1)) :
     (((LimitSituation.stagesSchemeDiagram D.toLimitSituation C).map (homOfLE h).op).appTop).hom
         (D.stageChartHom C hchart i x)
-      = D.stageChartHom C hchart j (D.modelTransition i.val j.val h x) := by
+      = D.stageChartHom C hchart j (D.modelTransition i.1 j.1 h x) := by
   have hcoh := globalFunctionsChartRestriction_globalFunctionsMap B S hS (D.transition h)
     (D.toLimitSituation.stagesEtaleChart C hchart j)
     (D.toLimitSituation.stagesEtaleChart C hchart i)
     (C.siteDiagram.map
       ((LimitSituation.stagesOverEquivalence D.toLimitSituation).functor.map (homOfLE h).op))
     (C.stageMap_naturality _)
-    (globalFunctionsModelEquiv B S hS (D.stage i.val) x)
+    (globalFunctionsModelEquiv B S hS (D.stage i.1) x)
   refine hcoh.symm.trans ?_
-  exact congrArg (globalFunctionsChartRestriction B S hS (D.stage j.val)
+  exact congrArg (globalFunctionsChartRestriction B S hS (D.stage j.1)
       (D.toLimitSituation.stagesEtaleChart C hchart j))
-    ((stageModelEquiv D j.val).apply_symm_apply _).symm
+    ((stageModelEquiv D j.1).apply_symm_apply _).symm
 
 /-- **The global functions on the charts of the stages form a directed system**, the charts of
 the stages being the values of a functor. -/
@@ -211,13 +200,13 @@ theorem specPoints_comp_schemePointsMap_modelProjection
     (hpA : yonedaEquiv ((D.toLimitSituation.limitEtaleChart C L hchart).obj.hom ≫ pA)
       = specMapOfGlobalHom (globalFunctionsModel B S hS D.limitSpace)
           (D.limitChartHom C hchart L))
-    {p : (D.stage m.val).obj ⟶ schemePoints B S hS
-        (Spec (CommRingCat.of (globalFunctionsModel B S hS (D.stage m.val))))}
+    {p : (D.stage m.1).obj ⟶ schemePoints B S hS
+        (Spec (CommRingCat.of (globalFunctionsModel B S hS (D.stage m.1))))}
     (hp : yonedaEquiv ((D.toLimitSituation.stagesEtaleChart C hchart m).obj.hom ≫ p)
-      = specMapOfGlobalHom (globalFunctionsModel B S hS (D.stage m.val))
+      = specMapOfGlobalHom (globalFunctionsModel B S hS (D.stage m.1))
           (D.stageChartHom C hchart m)) :
-    pA ≫ schemePointsMap B S hS (Spec.map (CommRingCat.ofHom (D.modelProjection m.val)))
-      = D.toLimitSituation.π.app (op m.val) ≫ p := by
+    pA ≫ schemePointsMap B S hS (Spec.map (CommRingCat.ofHom (D.modelProjection m.1)))
+      = D.toLimitSituation.π.app (op m.1) ≫ p := by
   refine hom_ext_of_etale_surjective_chart B S hS D.limitAlgebraicSpace
     (isSheaf_schemePoints B S hS _)
     (D.toLimitSituation.limitEtaleChart C L hchart).obj.hom
@@ -229,27 +218,27 @@ theorem specPoints_comp_schemePointsMap_modelProjection
   -- the left-hand side
   have hleft : yonedaEquiv ((D.toLimitSituation.limitEtaleChart C L hchart).obj.hom ≫
         pA ≫ schemePointsMap B S hS
-          (Spec.map (CommRingCat.ofHom (D.modelProjection m.val))))
-      = specMapOfGlobalHom (globalFunctionsModel B S hS (D.stage m.val))
-          ((D.limitChartHom C hchart L).comp (D.modelProjection m.val)) := by
+          (Spec.map (CommRingCat.ofHom (D.modelProjection m.1))))
+      = specMapOfGlobalHom (globalFunctionsModel B S hS (D.stage m.1))
+          ((D.limitChartHom C hchart L).comp (D.modelProjection m.1)) := by
     refine (congrArg yonedaEquiv (Category.assoc _ _ _).symm).trans ?_
     refine (yonedaEquiv_comp_schemePointsMap B S hS _ _).trans ?_
-    refine (congrArg (fun z => z ≫ Spec.map (CommRingCat.ofHom (D.modelProjection m.val)))
+    refine (congrArg (fun z => z ≫ Spec.map (CommRingCat.ofHom (D.modelProjection m.1)))
       hpA).trans ?_
     exact specMapOfGlobalHom_comp_Spec_map _ _ _ _
   -- the right-hand side
   have hcoh : (D.toLimitSituation.limitEtaleChart C L hchart).obj.hom ≫
-        D.toLimitSituation.π.app (op m.val)
+        D.toLimitSituation.π.app (op m.1)
       = yoneda.map (L.cone.π.app
           ((LimitSituation.stagesOverEquivalence D.toLimitSituation).functor.obj (op m)))
         ≫ (D.toLimitSituation.stagesEtaleChart C hchart m).obj.hom :=
     (D.yoneda_map_cone_π_comp_stageMap C L m).symm
   have hright : yonedaEquiv ((D.toLimitSituation.limitEtaleChart C L hchart).obj.hom ≫
-        D.toLimitSituation.π.app (op m.val) ≫ p)
-      = specMapOfGlobalHom (globalFunctionsModel B S hS (D.stage m.val))
-          ((D.limitChartHom C hchart L).comp (D.modelProjection m.val)) := by
+        D.toLimitSituation.π.app (op m.1) ≫ p)
+      = specMapOfGlobalHom (globalFunctionsModel B S hS (D.stage m.1))
+          ((D.limitChartHom C hchart L).comp (D.modelProjection m.1)) := by
     have hstep : (D.toLimitSituation.limitEtaleChart C L hchart).obj.hom ≫
-          D.toLimitSituation.π.app (op m.val) ≫ p
+          D.toLimitSituation.π.app (op m.1) ≫ p
         = yoneda.map (L.cone.π.app
             ((LimitSituation.stagesOverEquivalence D.toLimitSituation).functor.obj (op m)))
           ≫ ((D.toLimitSituation.stagesEtaleChart C hchart m).obj.hom ≫ p) :=
@@ -261,7 +250,7 @@ theorem specPoints_comp_schemePointsMap_modelProjection
       (L.cone.π.app ((LimitSituation.stagesOverEquivalence D.toLimitSituation).functor.obj
         (op m))) ≫ z) hp).trans ?_
     refine (comp_specMapOfGlobalHom _ _ _).trans ?_
-    exact congrArg (specMapOfGlobalHom (globalFunctionsModel B S hS (D.stage m.val)))
+    exact congrArg (specMapOfGlobalHom (globalFunctionsModel B S hS (D.stage m.1)))
       (RingHom.ext fun z =>
         D.appTop_stagesSchemeCone_π_stageChartHom C hchart L m z)
   exact hleft.trans hright.symm
@@ -315,51 +304,51 @@ the constants this is the stage-to-limit coherence
 variables it is the agreement of the coordinates. -/
 theorem coordinateHom_comp_quotientMap (L : AffineChartSystem.LimitBridge C)
     (m : D.toLimitSituation.Stages) {n : ℕ}
-    (g' : Fin n → MvPolynomial (Fin n) (globalFunctionsModel B S hS (D.stage m.val)))
+    (g' : Fin n → MvPolynomial (Fin n) (globalFunctionsModel B S hS (D.stage m.1)))
     (y : Fin n → Γ((LimitSituation.stagesSchemeDiagram D.toLimitSituation C).obj (op m), ⊤))
     (hyrel : ∀ l, MvPolynomial.eval₂ (D.stageChartHom C hchart m) y (g' l) = 0)
     (t : Fin n → Γ((LimitSituation.stagesSchemeCone D.toLimitSituation C L).pt, ⊤))
     (hyt : ∀ k, (((LimitSituation.stagesSchemeCone D.toLimitSituation C L).π.app
       (op m)).appTop).hom (y k) = t k)
     (hrel : ∀ l, MvPolynomial.eval₂ (D.limitChartHom C hchart L) t
-      ((fun k => MvPolynomial.map (D.modelProjection m.val) (g' k)) l) = 0) :
-    (coordinateHom (fun k => MvPolynomial.map (D.modelProjection m.val) (g' k))
+      ((fun k => MvPolynomial.map (D.modelProjection m.1) (g' k)) l) = 0) :
+    (coordinateHom (fun k => MvPolynomial.map (D.modelProjection m.1) (g' k))
           (D.limitChartHom C hchart L) t hrel).comp
         (Ideal.quotientMap
-          (Ideal.span (Set.range fun k => MvPolynomial.map (D.modelProjection m.val) (g' k)))
-          (MvPolynomial.map (D.modelProjection m.val))
-          (span_range_le_comap_map_span_range (D.modelProjection m.val) g'))
+          (Ideal.span (Set.range fun k => MvPolynomial.map (D.modelProjection m.1) (g' k)))
+          (MvPolynomial.map (D.modelProjection m.1))
+          (span_range_le_comap_map_span_range (D.modelProjection m.1) g'))
       = ((((LimitSituation.stagesSchemeCone D.toLimitSituation C L).π.app
             (op m)).appTop).hom).comp
           (coordinateHom g' (D.stageChartHom C hchart m) y hyrel) := by
   refine Ideal.Quotient.ringHom_ext (MvPolynomial.ringHom_ext (fun a => ?_) (fun k => ?_))
-  · change (coordinateHom (fun k => MvPolynomial.map (D.modelProjection m.val) (g' k))
+  · show (coordinateHom (fun k => MvPolynomial.map (D.modelProjection m.1) (g' k))
         (D.limitChartHom C hchart L) t hrel)
-          (Ideal.quotientMap _ (MvPolynomial.map (D.modelProjection m.val))
-            (span_range_le_comap_map_span_range (D.modelProjection m.val) g')
+          (Ideal.quotientMap _ (MvPolynomial.map (D.modelProjection m.1))
+            (span_range_le_comap_map_span_range (D.modelProjection m.1) g')
             (Ideal.Quotient.mk (Ideal.span (Set.range g')) (MvPolynomial.C a)))
       = (((LimitSituation.stagesSchemeCone D.toLimitSituation C L).π.app (op m)).appTop).hom
           ((coordinateHom g' (D.stageChartHom C hchart m) y hyrel)
             (Ideal.Quotient.mk (Ideal.span (Set.range g')) (MvPolynomial.C a)))
     rw [Ideal.quotientMap_mk, MvPolynomial.map_C]
     refine (RingHom.congr_fun (coordinateHom_comp_presentationStructureHom
-      (fun k => MvPolynomial.map (D.modelProjection m.val) (g' k))
-      (D.limitChartHom C hchart L) t hrel) (D.modelProjection m.val a)).trans ?_
+      (fun k => MvPolynomial.map (D.modelProjection m.1) (g' k))
+      (D.limitChartHom C hchart L) t hrel) (D.modelProjection m.1 a)).trans ?_
     refine ((congrArg (fun z => (((LimitSituation.stagesSchemeCone D.toLimitSituation C L).π.app
         (op m)).appTop).hom z)
       (RingHom.congr_fun (coordinateHom_comp_presentationStructureHom g'
         (D.stageChartHom C hchart m) y hyrel) a)).trans
       (D.appTop_stagesSchemeCone_π_stageChartHom C hchart L m a)).symm
-  · change (coordinateHom (fun k => MvPolynomial.map (D.modelProjection m.val) (g' k))
+  · show (coordinateHom (fun k => MvPolynomial.map (D.modelProjection m.1) (g' k))
         (D.limitChartHom C hchart L) t hrel)
-          (Ideal.quotientMap _ (MvPolynomial.map (D.modelProjection m.val))
-            (span_range_le_comap_map_span_range (D.modelProjection m.val) g')
+          (Ideal.quotientMap _ (MvPolynomial.map (D.modelProjection m.1))
+            (span_range_le_comap_map_span_range (D.modelProjection m.1) g')
             (Ideal.Quotient.mk (Ideal.span (Set.range g')) (MvPolynomial.X k)))
       = (((LimitSituation.stagesSchemeCone D.toLimitSituation C L).π.app (op m)).appTop).hom
           ((coordinateHom g' (D.stageChartHom C hchart m) y hyrel)
             (Ideal.Quotient.mk (Ideal.span (Set.range g')) (MvPolynomial.X k)))
     rw [Ideal.quotientMap_mk, MvPolynomial.map_X]
-    refine (coordinateHom_mk_X (fun k => MvPolynomial.map (D.modelProjection m.val) (g' k))
+    refine (coordinateHom_mk_X (fun k => MvPolynomial.map (D.modelProjection m.1) (g' k))
       (D.limitChartHom C hchart L) t hrel k).trans ?_
     exact ((congrArg (fun z => (((LimitSituation.stagesSchemeCone D.toLimitSituation C L).π.app
         (op m)).appTop).hom z)
@@ -371,26 +360,26 @@ presentations, is the upper edge over a stage restricted to the limit chart.** T
 `Γ`–`Spec` adjunction and the functors of points. -/
 theorem specPoints_coordinateHom_comp_quotientMap (L : AffineChartSystem.LimitBridge C)
     (m : D.toLimitSituation.Stages) {n : ℕ}
-    (g' : Fin n → MvPolynomial (Fin n) (globalFunctionsModel B S hS (D.stage m.val)))
+    (g' : Fin n → MvPolynomial (Fin n) (globalFunctionsModel B S hS (D.stage m.1)))
     (y : Fin n → Γ((LimitSituation.stagesSchemeDiagram D.toLimitSituation C).obj (op m), ⊤))
     (hyrel : ∀ l, MvPolynomial.eval₂ (D.stageChartHom C hchart m) y (g' l) = 0)
     (t : Fin n → Γ((LimitSituation.stagesSchemeCone D.toLimitSituation C L).pt, ⊤))
     (hyt : ∀ k, (((LimitSituation.stagesSchemeCone D.toLimitSituation C L).π.app
       (op m)).appTop).hom (y k) = t k)
     (hrel : ∀ l, MvPolynomial.eval₂ (D.limitChartHom C hchart L) t
-      ((fun k => MvPolynomial.map (D.modelProjection m.val) (g' k)) l) = 0) :
+      ((fun k => MvPolynomial.map (D.modelProjection m.1) (g' k)) l) = 0) :
     (yonedaEquiv.symm (specMapOfGlobalHom
-          (presentationAlgebra fun k => MvPolynomial.map (D.modelProjection m.val) (g' k))
-          (coordinateHom (fun k => MvPolynomial.map (D.modelProjection m.val) (g' k))
+          (presentationAlgebra fun k => MvPolynomial.map (D.modelProjection m.1) (g' k))
+          (coordinateHom (fun k => MvPolynomial.map (D.modelProjection m.1) (g' k))
             (D.limitChartHom C hchart L) t hrel)) :
         yoneda.obj L.cone.pt ⟶ schemePoints B S hS (Spec (CommRingCat.of
-          (presentationAlgebra fun k => MvPolynomial.map (D.modelProjection m.val) (g' k)))))
+          (presentationAlgebra fun k => MvPolynomial.map (D.modelProjection m.1) (g' k)))))
         ≫ schemePointsMap B S hS (Spec.map (CommRingCat.ofHom
             (Ideal.quotientMap
               (Ideal.span (Set.range fun k =>
-                MvPolynomial.map (D.modelProjection m.val) (g' k)))
-              (MvPolynomial.map (D.modelProjection m.val))
-              (span_range_le_comap_map_span_range (D.modelProjection m.val) g'))))
+                MvPolynomial.map (D.modelProjection m.1) (g' k)))
+              (MvPolynomial.map (D.modelProjection m.1))
+              (span_range_le_comap_map_span_range (D.modelProjection m.1) g'))))
       = yoneda.map (L.cone.π.app
           ((LimitSituation.stagesOverEquivalence D.toLimitSituation).functor.obj (op m)))
         ≫ yonedaEquiv.symm (specMapOfGlobalHom (presentationAlgebra g')
@@ -413,16 +402,16 @@ This is the Cartesian square the proof of Stacks 07SQ feeds to Stacks 084S. -/
 theorem isPullback_toLimit_coordinateHom (L : AffineChartSystem.LimitBridge C)
     (hterminal : IsTerminal S) (hchartSurj : IsSurjective B S hS chart)
     (m : D.toLimitSituation.Stages) {n : ℕ}
-    (g' : Fin n → MvPolynomial (Fin n) (globalFunctionsModel B S hS (D.stage m.val)))
+    (g' : Fin n → MvPolynomial (Fin n) (globalFunctionsModel B S hS (D.stage m.1)))
     (y : Fin n → Γ((LimitSituation.stagesSchemeDiagram D.toLimitSituation C).obj (op m), ⊤))
     (hyrel : ∀ l, MvPolynomial.eval₂ (D.stageChartHom C hchart m) y (g' l) = 0)
     (t : Fin n → Γ((LimitSituation.stagesSchemeCone D.toLimitSituation C L).pt, ⊤))
     (hyt : ∀ k, (((LimitSituation.stagesSchemeCone D.toLimitSituation C L).π.app
       (op m)).appTop).hom (y k) = t k)
     (hrel : ∀ l, MvPolynomial.eval₂ (D.limitChartHom C hchart L) t
-      ((fun k => MvPolynomial.map (D.modelProjection m.val) (g' k)) l) = 0)
+      ((fun k => MvPolynomial.map (D.modelProjection m.1) (g' k)) l) = 0)
     (hbij : Function.Bijective
-      (coordinateHom (fun k => MvPolynomial.map (D.modelProjection m.val) (g' k))
+      (coordinateHom (fun k => MvPolynomial.map (D.modelProjection m.1) (g' k))
         (D.limitChartHom C hchart L) t hrel))
     {pA : D.limitSpace.obj ⟶ schemePoints B S hS
         (Spec (CommRingCat.of (globalFunctionsModel B S hS D.limitSpace)))}
@@ -430,40 +419,40 @@ theorem isPullback_toLimit_coordinateHom (L : AffineChartSystem.LimitBridge C)
     (hpA : yonedaEquiv ((D.toLimitSituation.limitEtaleChart C L hchart).obj.hom ≫ pA)
       = specMapOfGlobalHom (globalFunctionsModel B S hS D.limitSpace)
           (D.limitChartHom C hchart L))
-    {p : (D.stage m.val).obj ⟶ schemePoints B S hS
-        (Spec (CommRingCat.of (globalFunctionsModel B S hS (D.stage m.val))))}
+    {p : (D.stage m.1).obj ⟶ schemePoints B S hS
+        (Spec (CommRingCat.of (globalFunctionsModel B S hS (D.stage m.1))))}
     (hp : yonedaEquiv ((D.toLimitSituation.stagesEtaleChart C hchart m).obj.hom ≫ p)
-      = specMapOfGlobalHom (globalFunctionsModel B S hS (D.stage m.val))
+      = specMapOfGlobalHom (globalFunctionsModel B S hS (D.stage m.1))
           (D.stageChartHom C hchart m)) :
     IsPullback L.toLimit
       (yoneda.map (L.cone.π.app
           ((LimitSituation.stagesOverEquivalence D.toLimitSituation).functor.obj (op m)))
         ≫ yonedaEquiv.symm (specMapOfGlobalHom (presentationAlgebra g')
             (coordinateHom g' (D.stageChartHom C hchart m) y hyrel)))
-      (limit.π D.system (op m.val) ≫ p)
+      (limit.π D.system (op m.1) ≫ p)
       (schemePointsMap B S hS
         (Spec.map (CommRingCat.ofHom (presentationStructureHom g')))) := by
   have hL := D.isPullback_coordinateHom_limit C hchart L hterminal
-    (fun k => MvPolynomial.map (D.modelProjection m.val) (g' k)) t hrel hbij hpAiso hpA
+    (fun k => MvPolynomial.map (D.modelProjection m.1) (g' k)) t hrel hbij hpAiso hpA
   have hR : IsPullback
       (schemePointsMap B S hS (Spec.map (CommRingCat.ofHom (Ideal.quotientMap
-        (Ideal.span (Set.range fun k => MvPolynomial.map (D.modelProjection m.val) (g' k)))
-        (MvPolynomial.map (D.modelProjection m.val))
-        (span_range_le_comap_map_span_range (D.modelProjection m.val) g')))))
+        (Ideal.span (Set.range fun k => MvPolynomial.map (D.modelProjection m.1) (g' k)))
+        (MvPolynomial.map (D.modelProjection m.1))
+        (span_range_le_comap_map_span_range (D.modelProjection m.1) g')))))
       (schemePointsMap B S hS (Spec.map (CommRingCat.ofHom (presentationStructureHom
-        fun k => MvPolynomial.map (D.modelProjection m.val) (g' k)))))
+        fun k => MvPolynomial.map (D.modelProjection m.1) (g' k)))))
       (schemePointsMap B S hS
         (Spec.map (CommRingCat.ofHom (presentationStructureHom g'))))
       (schemePointsMap B S hS
-        (Spec.map (CommRingCat.ofHom (D.modelProjection m.val)))) :=
+        (Spec.map (CommRingCat.ofHom (D.modelProjection m.1)))) :=
     isPullback_schemePointsMap B S hS
-      (((isPushout_presentationAlgebra_baseChange (D.modelProjection m.val) g'
-        (span_range_le_comap_map_span_range (D.modelProjection m.val) g')).op).map Scheme.Spec)
+      (((isPushout_presentationAlgebra_baseChange (D.modelProjection m.1) g'
+        (span_range_le_comap_map_span_range (D.modelProjection m.1) g')).op).map Scheme.Spec)
   have hpaste := (hL.paste_horiz hR).flip
   rw [D.specPoints_coordinateHom_comp_quotientMap C hchart L m g' y hyrel t hyt hrel] at hpaste
-  have h2 : D.toLimitSituation.limitIso.inv ≫ limit.π D.toLimitSituation.system (op m.val)
-      = D.toLimitSituation.π.app (op m.val) := by
-    rw [← D.toLimitSituation.limitIso_hom_comp_π (op m.val), Iso.inv_hom_id_assoc]
+  have h2 : D.toLimitSituation.limitIso.inv ≫ limit.π D.toLimitSituation.system (op m.1)
+      = D.toLimitSituation.π.app (op m.1) := by
+    rw [← D.toLimitSituation.limitIso_hom_comp_π (op m.1), Iso.inv_hom_id_assoc]
   refine hpaste.of_iso (Iso.refl _) D.toLimitSituation.limitIso.symm (Iso.refl _)
     (Iso.refl _) ?_ ?_ ?_ ?_
   · rw [Iso.refl_hom, Category.id_comp, Iso.symm_hom,
@@ -493,11 +482,11 @@ it an isomorphism at some later stage `k`; and there the étale covering
 theorem exists_isAffineSpace_system_obj_of_isPullback (L : AffineChartSystem.LimitBridge C)
     (hterminal : IsTerminal S) (hI : #I < B.cutoff.ord.cof)
     (m : D.toLimitSituation.Stages) {n : ℕ}
-    (g' : Fin n → MvPolynomial (Fin n) (globalFunctionsModel B S hS (D.stage m.val)))
+    (g' : Fin n → MvPolynomial (Fin n) (globalFunctionsModel B S hS (D.stage m.1)))
     (y : Fin n → Γ((LimitSituation.stagesSchemeDiagram D.toLimitSituation C).obj (op m), ⊤))
     (hyrel : ∀ l, MvPolynomial.eval₂ (D.stageChartHom C hchart m) y (g' l) = 0)
-    {p : (D.stage m.val).obj ⟶ schemePoints B S hS
-      (Spec (CommRingCat.of (globalFunctionsModel B S hS (D.stage m.val))))}
+    {p : (D.stage m.1).obj ⟶ schemePoints B S hS
+      (Spec (CommRingCat.of (globalFunctionsModel B S hS (D.stage m.1))))}
     (hsq : (D.toLimitSituation.stagesEtaleChart C hchart m).obj.hom ≫ p
       = yonedaEquiv.symm (specMapOfGlobalHom (presentationAlgebra g')
           (coordinateHom g' (D.stageChartHom C hchart m) y hyrel))
@@ -508,7 +497,7 @@ theorem exists_isAffineSpace_system_obj_of_isPullback (L : AffineChartSystem.Lim
           ((LimitSituation.stagesOverEquivalence D.toLimitSituation).functor.obj (op m)))
         ≫ yonedaEquiv.symm (specMapOfGlobalHom (presentationAlgebra g')
             (coordinateHom g' (D.stageChartHom C hchart m) y hyrel)))
-      (limit.π D.system (op m.val) ≫ p)
+      (limit.π D.system (op m.1) ≫ p)
       (schemePointsMap B S hS
         (Spec.map (CommRingCat.ofHom (presentationStructureHom g')))))
     (hCont : B.Contains (Spec (CommRingCat.of (presentationAlgebra g'))))
@@ -517,7 +506,7 @@ theorem exists_isAffineSpace_system_obj_of_isPullback (L : AffineChartSystem.Lim
     (haWetale : IsEtale B S hS ((schemePointsIso B S hS hterminal hCont).hom ≫
       schemePointsMap B S hS (Spec.map (CommRingCat.ofHom (presentationStructureHom g')))))
     (hfpres : RingHom.FinitePresentation (presentationStructureHom g')) :
-    ∃ i, m.val ≤ i ∧ IsAffineSpace B S hS (D.system.obj (op i)) := by
+    ∃ i, m.1 ≤ i ∧ IsAffineSpace B S hS (D.system.obj (op i)) := by
   have ha : IsEtale B S hS (D.toLimitSituation.stagesEtaleChart C hchart m).obj.hom :=
     (isEtale_iff_presheaf_of_yoneda B S hS _).2
       (D.toLimitSituation.stagesEtaleChart C hchart m).property
@@ -534,16 +523,16 @@ theorem exists_isAffineSpace_system_obj_of_isPullback (L : AffineChartSystem.Lim
       (Spec.map (CommRingCat.ofHom (presentationStructureHom g'))))) :=
     isAlgebraicSpace_pullback_schemePointsMap_Spec_map B S hS
       (CommRingCat.ofHom (presentationStructureHom g'))
-      (RingHom.FiniteType.of_finitePresentation hfpres) (D.algebraicSpace m.val) p
+      (RingHom.FiniteType.of_finitePresentation hfpres) (D.algebraicSpace m.1) p
   have hX₀fp : IsFinitePresentation B S hS
       (D.toLimitSituation.stagesEtaleChart C hchart m).obj.hom :=
-    isFinitePresentation_etaleChart B S hS hZ (D.algebraicSpace m.val)
-      (D.quasiSeparated m.val) hUqc hUqs ha
+    isFinitePresentation_etaleChart B S hS hZ (D.algebraicSpace m.1)
+      (D.quasiSeparated m.1) hUqc hUqs ha
   have hY₀fp : IsFinitePresentation B S hS (pullback.fst p (schemePointsMap B S hS
       (Spec.map (CommRingCat.ofHom (presentationStructureHom g'))))) :=
     isFinitePresentation_pullback_fst_schemePointsMap_Spec_map B S hS
-      (CommRingCat.ofHom (presentationStructureHom g')) hfpres (D.algebraicSpace m.val) p
-  set D' : DescentSituation B S hS hZ I := { D with base := m.val } with hD'def
+      (CommRingCat.ofHom (presentationStructureHom g')) hfpres (D.algebraicSpace m.1) p
+  set D' : DescentSituation B S hS hZ I := { D with base := m.1 } with hD'def
   set X₀ : Over (D'.system.obj (op D'.base)) :=
     Over.mk (D.toLimitSituation.stagesEtaleChart C hchart m).obj.hom with hX₀def
   set Y₀ : Over (D'.system.obj (op D'.base)) :=
@@ -556,7 +545,7 @@ theorem exists_isAffineSpace_system_obj_of_isPullback (L : AffineChartSystem.Lim
       (pullback.lift_fst _ _ _) with hf₀def
   have hfp : IsLocallyOfFinitePresentation B S hS (Over.Hom.left f₀) := by
     refine isLocallyOfFinitePresentation_of_comp B S hS
-      (isAlgebraicSpace_yoneda B S hS _) hY₀alg (D.algebraicSpace m.val)
+      (isAlgebraicSpace_yoneda B S hS _) hY₀alg (D.algebraicSpace m.1)
       (Over.Hom.left f₀) Y₀.hom ?_
       (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS hY₀fp.1)
     rw [Over.w f₀]
@@ -581,9 +570,9 @@ theorem exists_isAffineSpace_system_obj_of_isPullback (L : AffineChartSystem.Lim
       (M.transition_affine _)).isAffineSpace_source
       (isAffineSpace_yoneda B S hS _ hWaff)
   have hZaff : IsAffineSpace B S hS (schemePoints B S hS
-      (Spec (CommRingCat.of (globalFunctionsModel B S hS (D.stage m.val))))) :=
+      (Spec (CommRingCat.of (globalFunctionsModel B S hS (D.stage m.1))))) :=
     isAffineSpace_schemePoints B S hS hterminal
-      (contains_spec_globalFunctionsModel B S hS (D.stage m.val))
+      (contains_spec_globalFunctionsModel B S hS (D.stage m.1))
   have hqSq : IsPullback M.targetToBase
       (pullback.snd p (schemePointsMap B S hS
           (Spec.map (CommRingCat.ofHom (presentationStructureHom g'))))
@@ -620,24 +609,24 @@ theorem exists_isAffineSpace_system_obj_of_presentation (L : AffineChartSystem.L
     (hterminal : IsTerminal S) (hchartSurj : IsSurjective B S hS chart)
     (hI : #I < B.cutoff.ord.cof) (hX : IsAffineSpace B S hS D.limitSpace.obj)
     (m : D.toLimitSituation.Stages) {n : ℕ}
-    (g' : Fin n → MvPolynomial (Fin n) (globalFunctionsModel B S hS (D.stage m.val)))
+    (g' : Fin n → MvPolynomial (Fin n) (globalFunctionsModel B S hS (D.stage m.1)))
     (y : Fin n → Γ((LimitSituation.stagesSchemeDiagram D.toLimitSituation C).obj (op m), ⊤))
     (hyrel : ∀ l, MvPolynomial.eval₂ (D.stageChartHom C hchart m) y (g' l) = 0)
     (t : Fin n → Γ((LimitSituation.stagesSchemeCone D.toLimitSituation C L).pt, ⊤))
     (hyt : ∀ k, (((LimitSituation.stagesSchemeCone D.toLimitSituation C L).π.app
       (op m)).appTop).hom (y k) = t k)
     (hrel : ∀ l, MvPolynomial.eval₂ (D.limitChartHom C hchart L) t
-      ((fun k => MvPolynomial.map (D.modelProjection m.val) (g' k)) l) = 0)
+      ((fun k => MvPolynomial.map (D.modelProjection m.1) (g' k)) l) = 0)
     (hbij : Function.Bijective
-      (coordinateHom (fun k => MvPolynomial.map (D.modelProjection m.val) (g' k))
+      (coordinateHom (fun k => MvPolynomial.map (D.modelProjection m.1) (g' k))
         (D.limitChartHom C hchart L) t hrel))
-    (hg'E : Algebra.Etale (globalFunctionsModel B S hS (D.stage m.val))
+    (hg'E : Algebra.Etale (globalFunctionsModel B S hS (D.stage m.1))
       (presentationAlgebra g'))
     (hg'S : Function.Surjective (PrimeSpectrum.comap (presentationStructureHom g'))) :
-    ∃ i, m.val ≤ i ∧ IsAffineSpace B S hS (D.system.obj (op i)) := by
-  obtain ⟨p, hp⟩ := exists_specMap_of_globalHom B S hS (D.stage m.val)
-    (globalFunctionsModel B S hS (D.stage m.val))
-    (globalFunctionsModelEquiv B S hS (D.stage m.val)).toRingHom
+    ∃ i, m.1 ≤ i ∧ IsAffineSpace B S hS (D.system.obj (op i)) := by
+  obtain ⟨p, hp⟩ := exists_specMap_of_globalHom B S hS (D.stage m.1)
+    (globalFunctionsModel B S hS (D.stage m.1))
+    (globalFunctionsModelEquiv B S hS (D.stage m.1)).toRingHom
   obtain ⟨pA, hpAiso, hpA⟩ := exists_isIso_specMapOfGlobalHom_of_isAffineSpace B S hS hterminal
     D.limitSpace (globalFunctionsModel B S hS D.limitSpace)
     (contains_spec_globalFunctionsModel B S hS D.limitSpace)
@@ -662,19 +651,19 @@ theorem exists_isAffineSpace_system_obj_of_presentation (L : AffineChartSystem.L
       (Spec.map (CommRingCat.ofHom (presentationStructureHom g')))) :=
     isSurjective_of_presheafSurjective B S hS _ (presheaf_inverseImage_schemePointsMap B S hS
       (@AlgebraicGeometry.Surjective.{u}) _ hsurjSpec)
-  have : Algebra.FinitePresentation (globalFunctionsModel B S hS (D.stage m.val))
+  have : Algebra.FinitePresentation (globalFunctionsModel B S hS (D.stage m.1))
       (presentationAlgebra g') := Algebra.FinitePresentation.quotient (fg_span_range g')
-  have : Algebra.FiniteType (globalFunctionsModel B S hS (D.stage m.val))
+  have : Algebra.FiniteType (globalFunctionsModel B S hS (D.stage m.1))
       (presentationAlgebra g') := inferInstance
   have hCont : B.Contains (Spec (CommRingCat.of (presentationAlgebra g'))) :=
     Scheme.size_Spec_lt_of_finiteType B.aleph0_lt_cutoff B.cutoff_isStrongPrelimit
-      (globalFunctionsModel B S hS (D.stage m.val)) (presentationAlgebra g')
-      (contains_spec_globalFunctionsModel B S hS (D.stage m.val))
+      (globalFunctionsModel B S hS (D.stage m.1)) (presentationAlgebra g')
+      (contains_spec_globalFunctionsModel B S hS (D.stage m.1))
   exact D.exists_isAffineSpace_system_obj_of_isPullback C hchart L hterminal hI m g' y hyrel
-    (commSq_chart_specOfGlobalFunctions B S hS (D.stage m.val)
+    (commSq_chart_specOfGlobalFunctions B S hS (D.stage m.1)
       (D.toLimitSituation.stagesEtaleChart C hchart m)
-      (globalFunctionsModel B S hS (D.stage m.val))
-      (globalFunctionsModelEquiv B S hS (D.stage m.val)) g' y hyrel p
+      (globalFunctionsModel B S hS (D.stage m.1))
+      (globalFunctionsModelEquiv B S hS (D.stage m.1)) g' y hyrel p
       (hp (D.toLimitSituation.stagesEtaleChart C hchart m)))
     (D.isPullback_toLimit_coordinateHom C hchart L hterminal hchartSurj m g' y hyrel t hyt
       hrel hbij hpAiso (hpA (D.toLimitSituation.limitEtaleChart C L hchart))
@@ -702,17 +691,17 @@ carry the relations across the two squares: the first to see them vanish at the 
 second to read them at the later stage. -/
 theorem exists_ge_eval₂_map_eq_zero (L : AffineChartSystem.LimitBridge C)
     (hI : #I < B.cutoff.ord.cof) (j₀ : D.toLimitSituation.Stages) {n : ℕ}
-    (q : Fin n → MvPolynomial (Fin n) (globalFunctionsModel B S hS (D.stage j₀.val)))
+    (q : Fin n → MvPolynomial (Fin n) (globalFunctionsModel B S hS (D.stage j₀.1)))
     (t : Fin n → Γ((LimitSituation.stagesSchemeCone D.toLimitSituation C L).pt, ⊤))
     (hrel : ∀ l, MvPolynomial.eval₂ (D.limitChartHom C hchart L) t
-      (MvPolynomial.map (D.modelProjection j₀.val) (q l)) = 0) :
+      (MvPolynomial.map (D.modelProjection j₀.1) (q l)) = 0) :
     ∃ (m : D.toLimitSituation.Stages) (hm : j₀ ≤ m)
       (y : Fin n →
         Γ((LimitSituation.stagesSchemeDiagram D.toLimitSituation C).obj (op m), ⊤)),
       (∀ k, (((LimitSituation.stagesSchemeCone D.toLimitSituation C L).π.app
           (op m)).appTop).hom (y k) = t k) ∧
       ∀ l, MvPolynomial.eval₂ (D.stageChartHom C hchart m) y
-        (MvPolynomial.map (D.modelTransition j₀.val m.val hm) (q l)) = 0 := by
+        (MvPolynomial.map (D.modelTransition j₀.1 m.1 hm) (q l)) = 0 := by
   have : IsDirectedOrder I := inferInstance
   have hds := D.directedSystem_appTop_stagesSchemeDiagram C
   have hdsm := D.directedSystem_modelTransition
@@ -722,49 +711,49 @@ theorem exists_ge_eval₂_map_eq_zero (L : AffineChartSystem.LimitBridge C)
   have hvanish : ∀ l,
       ((((LimitSituation.stagesSchemeCone D.toLimitSituation C L).π.app (op m)).appTop).hom)
         (MvPolynomial.eval₂ (D.stageChartHom C hchart m) y
-          (MvPolynomial.map (D.modelTransition j₀.val m.val hm) (q l))) = 0 := by
+          (MvPolynomial.map (D.modelTransition j₀.1 m.1 hm) (q l))) = 0 := by
     intro l
     rw [MvPolynomial.hom_eval₂]
     have h2 : ((((LimitSituation.stagesSchemeCone D.toLimitSituation C L).π.app
             (op m)).appTop).hom).comp (D.stageChartHom C hchart m)
-        = (D.limitChartHom C hchart L).comp (D.modelProjection m.val) :=
+        = (D.limitChartHom C hchart L).comp (D.modelProjection m.1) :=
       RingHom.ext fun z => D.appTop_stagesSchemeCone_π_stageChartHom C hchart L m z
     have h3 : (fun k => (((((LimitSituation.stagesSchemeCone D.toLimitSituation C L).π.app
         (op m)).appTop).hom)) (y k)) = t := funext hy
     rw [h2, h3]
-    have h4 := MvPolynomial.eval₂_map (D.modelProjection m.val) t
+    have h4 := MvPolynomial.eval₂_map (D.modelProjection m.1) t
       (D.limitChartHom C hchart L)
-      (MvPolynomial.map (D.modelTransition j₀.val m.val hm) (q l))
-    have h5 : MvPolynomial.map (D.modelProjection m.val)
-          (MvPolynomial.map (D.modelTransition j₀.val m.val hm) (q l))
-        = MvPolynomial.map (D.modelProjection j₀.val) (q l) :=
+      (MvPolynomial.map (D.modelTransition j₀.1 m.1 hm) (q l))
+    have h5 : MvPolynomial.map (D.modelProjection m.1)
+          (MvPolynomial.map (D.modelTransition j₀.1 m.1 hm) (q l))
+        = MvPolynomial.map (D.modelProjection j₀.1) (q l) :=
       MvPolynomial.map_map_eq_of_comp hmodel.hφ hm (q l)
     rw [← h4, h5]
     exact hrel l
   obtain ⟨m', hmm', hm'⟩ :=
     Ring.exists_ge_forall_eq_zero_of_directed hcol.hzero
       (fun l => MvPolynomial.eval₂ (D.stageChartHom C hchart m) y
-        (MvPolynomial.map (D.modelTransition j₀.val m.val hm) (q l))) hvanish
+        (MvPolynomial.map (D.modelTransition j₀.1 m.1 hm) (q l))) hvanish
   refine ⟨m', hm.trans hmm', fun k =>
     ((((LimitSituation.stagesSchemeDiagram D.toLimitSituation C).map
       (homOfLE hmm').op).appTop).hom) (y k),
     fun k => (hcol.hφ m m' hmm' (y k)).trans (hy k), fun l => ?_⟩
-  have hmap : MvPolynomial.map (D.modelTransition j₀.val m'.val (hm.trans hmm')) (q l)
-      = MvPolynomial.map (D.modelTransition m.val m'.val hmm')
-        (MvPolynomial.map (D.modelTransition j₀.val m.val hm) (q l)) :=
+  have hmap : MvPolynomial.map (D.modelTransition j₀.1 m'.1 (hm.trans hmm')) (q l)
+      = MvPolynomial.map (D.modelTransition m.1 m'.1 hmm')
+        (MvPolynomial.map (D.modelTransition j₀.1 m.1 hm) (q l)) :=
     (MvPolynomial.map_map_eq_map_of_directedSystem
       (f := fun i j (h : i ≤ j) => D.modelTransition i j h)
-      (show j₀.val ≤ m.val from hm) (show m.val ≤ m'.val from hmm') (q l)).symm
+      (show j₀.1 ≤ m.1 from hm) (show m.1 ≤ m'.1 from hmm') (q l)).symm
   have hcomp : ((((LimitSituation.stagesSchemeDiagram D.toLimitSituation C).map
           (homOfLE hmm').op).appTop).hom).comp (D.stageChartHom C hchart m)
-      = (D.stageChartHom C hchart m').comp (D.modelTransition m.val m'.val hmm') :=
+      = (D.stageChartHom C hchart m').comp (D.modelTransition m.1 m'.1 hmm') :=
     RingHom.ext fun z =>
       D.appTop_stagesSchemeDiagram_map_stageChartHom C hchart hmm' z
-  have h6 := MvPolynomial.eval₂_map (D.modelTransition m.val m'.val hmm')
+  have h6 := MvPolynomial.eval₂_map (D.modelTransition m.1 m'.1 hmm')
     (fun k => ((((LimitSituation.stagesSchemeDiagram D.toLimitSituation C).map
       (homOfLE hmm').op).appTop).hom) (y k))
     (D.stageChartHom C hchart m')
-    (MvPolynomial.map (D.modelTransition j₀.val m.val hm) (q l))
+    (MvPolynomial.map (D.modelTransition j₀.1 m.1 hm) (q l))
   rw [hmap, h6, ← hcomp, ← MvPolynomial.hom_eval₂]
   exact hm' l
 

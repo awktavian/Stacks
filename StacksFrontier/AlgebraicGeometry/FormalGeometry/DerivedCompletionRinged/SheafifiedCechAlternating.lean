@@ -128,23 +128,20 @@ def cechPresheafComplexNat :
     CochainComplex (PresheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)).obj) ℕ :=
   Stacks.CechPresheaf.cechPresheafComplexNat X.O.obj (cechFamily X f) (cechFamily_map X f)
 
-omit [HasWeakSheafify X.J CommRingCat.{u}] [HasWeakSheafify X.J AddCommGrpCat.{u}]
-  [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasSheafify X.J AddCommGrpCat.{u}] in
+omit [HasWeakSheafify X.J CommRingCat.{u}] in
 /-- The `ℤ`-indexed presheaf of Čech complexes is the `ℕ`-indexed one extended by zero. -/
 theorem cechPresheafComplex_eq_extend :
     cechPresheafComplex X f =
       (cechPresheafComplexNat X f).extend ComplexShape.embeddingUpNat :=
   rfl
 
-omit [HasWeakSheafify X.J CommRingCat.{u}] [HasWeakSheafify X.J AddCommGrpCat.{u}]
-  [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasSheafify X.J AddCommGrpCat.{u}] in
+omit [HasWeakSheafify X.J CommRingCat.{u}] in
 /-- The terms of the `ℕ`-indexed presheaf of Čech complexes. -/
 theorem cechPresheafComplexNat_X (p : ℕ) :
     (cechPresheafComplexNat X f).X p = cechPresheafTerm X f p :=
   rfl
 
-omit [HasWeakSheafify X.J CommRingCat.{u}] [HasWeakSheafify X.J AddCommGrpCat.{u}]
-  [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasSheafify X.J AddCommGrpCat.{u}] in
+omit [HasWeakSheafify X.J CommRingCat.{u}] in
 /-- The differentials of the `ℕ`-indexed presheaf of Čech complexes. -/
 theorem cechPresheafComplexNat_d (p : ℕ) :
     (cechPresheafComplexNat X f).d p (p + 1) = cechPresheafDifferential X f p :=
@@ -152,16 +149,15 @@ theorem cechPresheafComplexNat_d (p : ℕ) :
 
 /-- The inclusion of the summand indexed by `S` into the degree-`p` term. -/
 def cechSummandInclusion (p : ℕ) (S : ExtendedAlternatingCech.Idx r p) :
-    cechSummandPresheaf X f S.val ⟶ cechPresheafTerm X f p :=
+    cechSummandPresheaf X f S.1 ⟶ cechPresheafTerm X f p :=
   Stacks.CechPresheaf.cechLocInclusion X.O.obj (cechFamily X f) (cechFamily_map X f) p S
 
 /-- The projection of the degree-`p` term onto the summand indexed by `S`. -/
 def cechSummandProjection (p : ℕ) (S : ExtendedAlternatingCech.Idx r p) :
-    cechPresheafTerm X f p ⟶ cechSummandPresheaf X f S.val :=
+    cechPresheafTerm X f p ⟶ cechSummandPresheaf X f S.1 :=
   Stacks.CechPresheaf.cechLocProjection X.O.obj (cechFamily X f) (cechFamily_map X f) p S
 
-omit [HasWeakSheafify X.J CommRingCat.{u}] [HasWeakSheafify X.J AddCommGrpCat.{u}]
-  [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasSheafify X.J AddCommGrpCat.{u}] in
+omit [HasWeakSheafify X.J CommRingCat.{u}] in
 /-- The projection onto the summand indexed by `S` is a retraction of the inclusion of it. -/
 theorem cechSummandInclusion_comp_cechSummandProjection_self (p : ℕ)
     (S : ExtendedAlternatingCech.Idx r p) :
@@ -169,8 +165,7 @@ theorem cechSummandInclusion_comp_cechSummandProjection_self (p : ℕ)
   Stacks.CechPresheaf.cechLocInclusion_comp_cechLocProjection_self X.O.obj (cechFamily X f)
     (cechFamily_map X f) p S
 
-omit [HasWeakSheafify X.J CommRingCat.{u}] [HasWeakSheafify X.J AddCommGrpCat.{u}]
-  [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasSheafify X.J AddCommGrpCat.{u}] in
+omit [HasWeakSheafify X.J CommRingCat.{u}] in
 /-- The inclusion of one summand followed by the projection onto a distinct one is zero. -/
 theorem cechSummandInclusion_comp_cechSummandProjection_of_ne (p : ℕ)
     {S T : ExtendedAlternatingCech.Idx r p} (h : S ≠ T) :
@@ -178,8 +173,7 @@ theorem cechSummandInclusion_comp_cechSummandProjection_of_ne (p : ℕ)
   Stacks.CechPresheaf.cechLocInclusion_comp_cechLocProjection_of_ne X.O.obj (cechFamily X f)
     (cechFamily_map X f) p h
 
-omit [HasWeakSheafify X.J CommRingCat.{u}] [HasWeakSheafify X.J AddCommGrpCat.{u}]
-  [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasSheafify X.J AddCommGrpCat.{u}] in
+omit [HasWeakSheafify X.J CommRingCat.{u}] in
 /-- The idempotents cut out by the summands of the degree-`p` term sum to the identity. -/
 theorem sum_cechSummandProjection_comp_cechSummandInclusion (p : ℕ) :
     ∑ S : ExtendedAlternatingCech.Idx r p,
@@ -188,15 +182,14 @@ theorem sum_cechSummandProjection_comp_cechSummandInclusion (p : ℕ) :
   Stacks.CechPresheaf.sum_cechLocProjection_comp_cechLocInclusion X.O.obj (cechFamily X f)
     (cechFamily_map X f) p
 
-omit [HasWeakSheafify X.J CommRingCat.{u}] [HasWeakSheafify X.J AddCommGrpCat.{u}]
-  [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasSheafify X.J AddCommGrpCat.{u}] in
+omit [HasWeakSheafify X.J CommRingCat.{u}] in
 /-- **The component formula for the Čech differential of the presheaf of Čech complexes.** -/
 theorem cechPresheafDifferential_comp_cechSummandProjection (p : ℕ)
     (T : ExtendedAlternatingCech.Idx r (p + 1)) :
     cechPresheafDifferential X f p ≫ cechSummandProjection X f (p + 1) T =
-      ∑ k : T.val, Cech.cechSign T.val k.val •
+      ∑ k : T.1, Cech.cechSign T.1 k.1 •
         (cechSummandProjection X f p (Cech.idxErase T k) ≫
-          cechSummandTransition X f (Finset.erase_subset k.val T.val)) :=
+          cechSummandTransition X f (Finset.erase_subset k.1 T.1)) :=
   Stacks.CechPresheaf.cechPresheafDifferential_comp_cechLocProjection X.O.obj (cechFamily X f)
     (cechFamily_map X f) p T
 
@@ -208,15 +201,15 @@ section Product
 Čech complex uses and the `ℕ`-valued one the direct sum uses. -/
 def cechIdxEquiv (p : ℕ) :
     AlternatingCech.Idx r (p : ℤ) ≃ ExtendedAlternatingCech.Idx r p where
-  toFun S := ⟨S.val, by exact_mod_cast S.property⟩
-  invFun S := ⟨S.val, by exact_mod_cast S.property⟩
+  toFun S := ⟨S.1, by exact_mod_cast S.2⟩
+  invFun S := ⟨S.1, by exact_mod_cast S.2⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
 /-- `cechIdxEquiv` does not change the underlying subset. -/
 @[simp]
 theorem cechIdxEquiv_val (p : ℕ) (S : AlternatingCech.Idx r (p : ℤ)) :
-    (cechIdxEquiv p S).val = S.val :=
+    (cechIdxEquiv p S).1 = S.1 :=
   rfl
 
 /-- The projection of the degree-`p` term onto the factor indexed by `S`, **with its type
@@ -225,23 +218,21 @@ factor — the summand `cechSummandPresheaf X f S` and the value `(cechSummandFu
 of the system at `S` — agree only after a semireducible definition unfolds, which `rw` and
 `simp` will not do, so the comparison below is phrased throughout in this one. -/
 def cechTermProj (p : ℕ) (S : AlternatingCech.Idx r (p : ℤ)) :
-    cechPresheafTerm X f p ⟶ (cechSummandFunctor X f).obj S.val :=
+    cechPresheafTerm X f p ⟶ (cechSummandFunctor X f).obj S.1 :=
   cechSummandProjection X f p (cechIdxEquiv p S)
 
 /-- The inclusion of the factor indexed by `S` into the degree-`p` term, in the same spelling. -/
 def cechTermIncl (p : ℕ) (S : AlternatingCech.Idx r (p : ℤ)) :
-    (cechSummandFunctor X f).obj S.val ⟶ cechPresheafTerm X f p :=
+    (cechSummandFunctor X f).obj S.1 ⟶ cechPresheafTerm X f p :=
   cechSummandInclusion X f p (cechIdxEquiv p S)
 
-omit [HasWeakSheafify X.J CommRingCat.{u}] [HasWeakSheafify X.J AddCommGrpCat.{u}]
-  [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasSheafify X.J AddCommGrpCat.{u}] in
+omit [HasWeakSheafify X.J CommRingCat.{u}] in
 /-- The projection onto the factor indexed by `S` is a retraction of the inclusion of it. -/
 theorem cechTermIncl_comp_cechTermProj_self (p : ℕ) (S : AlternatingCech.Idx r (p : ℤ)) :
     cechTermIncl X f p S ≫ cechTermProj X f p S = 𝟙 _ :=
   cechSummandInclusion_comp_cechSummandProjection_self X f p (cechIdxEquiv p S)
 
-omit [HasWeakSheafify X.J CommRingCat.{u}] [HasWeakSheafify X.J AddCommGrpCat.{u}]
-  [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasSheafify X.J AddCommGrpCat.{u}] in
+omit [HasWeakSheafify X.J CommRingCat.{u}] in
 /-- The inclusion of one factor followed by the projection onto a distinct one is zero. -/
 theorem cechTermIncl_comp_cechTermProj_of_ne (p : ℕ)
     {S T : AlternatingCech.Idx r (p : ℤ)} (h : S ≠ T) :
@@ -249,8 +240,7 @@ theorem cechTermIncl_comp_cechTermProj_of_ne (p : ℕ)
   cechSummandInclusion_comp_cechSummandProjection_of_ne X f p fun he =>
     h ((cechIdxEquiv p).injective he)
 
-omit [HasWeakSheafify X.J CommRingCat.{u}] [HasWeakSheafify X.J AddCommGrpCat.{u}]
-  [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasSheafify X.J AddCommGrpCat.{u}] in
+omit [HasWeakSheafify X.J CommRingCat.{u}] in
 /-- The idempotents cut out by the factors of the degree-`p` term sum to the identity. -/
 theorem sum_cechTermProj_comp_cechTermIncl (p : ℕ) :
     ∑ S : AlternatingCech.Idx r (p : ℤ), cechTermProj X f p S ≫ cechTermIncl X f p S =
@@ -266,29 +256,28 @@ def cechPresheafTermIsoTerm (p : ℕ) :
     cechPresheafTerm X f p ≅ AlternatingCech.term (cechSummandFunctor X f) (p : ℤ) where
   hom := Pi.lift (cechTermProj X f p)
   inv := ∑ S : AlternatingCech.Idx r (p : ℤ),
-    Pi.π (fun T : AlternatingCech.Idx r (p : ℤ) => (cechSummandFunctor X f).obj T.val) S ≫
+    Pi.π (fun T : AlternatingCech.Idx r (p : ℤ) => (cechSummandFunctor X f).obj T.1) S ≫
       cechTermIncl X f p S
   hom_inv_id := by
     rw [Preadditive.comp_sum, ← sum_cechTermProj_comp_cechTermIncl X f p]
     refine Finset.sum_congr rfl fun S _ => ?_
-    rw [← Category.assoc, Pi.lift_comp_π]
+    rw [← Category.assoc, Pi.lift_π]
   inv_hom_id := by
     refine Pi.hom_ext _ _ fun T => ?_
-    rw [Category.assoc, Pi.lift_comp_π, Category.id_comp, Preadditive.sum_comp]
+    rw [Category.assoc, Pi.lift_π, Category.id_comp, Preadditive.sum_comp]
     refine (Finset.sum_eq_single_of_mem T (Finset.mem_univ T) fun S _ hST => ?_).trans ?_
     · rw [Category.assoc, cechTermIncl_comp_cechTermProj_of_ne X f p hST, comp_zero]
     · rw [Category.assoc, cechTermIncl_comp_cechTermProj_self, Category.comp_id]
 
-omit [HasWeakSheafify X.J CommRingCat.{u}] [HasWeakSheafify X.J AddCommGrpCat.{u}]
-  [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasSheafify X.J AddCommGrpCat.{u}] in
+omit [HasWeakSheafify X.J CommRingCat.{u}] in
 /-- The component of `cechPresheafTermIsoTerm` at `S` is the projection onto the factor `S`. -/
 @[simp]
 theorem cechPresheafTermIsoTerm_hom_comp_pi (p : ℕ) (S : AlternatingCech.Idx r (p : ℤ)) :
     (cechPresheafTermIsoTerm X f p).hom ≫
         Pi.π (fun T : AlternatingCech.Idx r (p : ℤ) =>
-          (cechSummandFunctor X f).obj T.val) S =
+          (cechSummandFunctor X f).obj T.1) S =
       cechTermProj X f p S :=
-  Pi.lift_comp_π _ _
+  Pi.lift_π _ _
 
 /-- A subset of cardinality `p + 1`, with its cardinality read as `(p : ℤ) + 1` rather than as
 `((p + 1 : ℕ) : ℤ)`. The two agree, but only definitionally, and the alternating differential out
@@ -296,12 +285,12 @@ of degree `p` lands in the first while the degree-`(p + 1)` term of the `ℕ`-in
 indexed by the second; this names the passage so that no statement below has to cross it. -/
 def cechIdxSucc (p : ℕ) (T : AlternatingCech.Idx r ((p : ℤ) + 1)) :
     AlternatingCech.Idx r ((p + 1 : ℕ) : ℤ) :=
-  ⟨T.val, by push_cast; exact T.property⟩
+  ⟨T.1, by push_cast; exact T.2⟩
 
 /-- `cechIdxSucc` does not change the underlying subset. -/
 @[simp]
 theorem cechIdxSucc_val (p : ℕ) (T : AlternatingCech.Idx r ((p : ℤ) + 1)) :
-    (cechIdxSucc p T).val = T.val :=
+    (cechIdxSucc p T).1 = T.1 :=
   rfl
 
 /-- The identification of the degree-`(p + 1)` term, with its target written at the degree the
@@ -313,20 +302,18 @@ def cechPresheafTermIsoTermSucc (p : ℕ) :
       AlternatingCech.term (cechSummandFunctor X f) ((p : ℤ) + 1) :=
   cechPresheafTermIsoTerm X f (p + 1)
 
-omit [HasWeakSheafify X.J CommRingCat.{u}] [HasWeakSheafify X.J AddCommGrpCat.{u}]
-  [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasSheafify X.J AddCommGrpCat.{u}] in
+omit [HasWeakSheafify X.J CommRingCat.{u}] in
 /-- The same as `cechPresheafTermIsoTerm_hom_comp_pi`, in degree `p + 1` and at the index type
 the alternating differential out of degree `p` lands in. -/
 theorem cechPresheafTermIsoTermSucc_hom_comp_pi (p : ℕ)
     (S : AlternatingCech.Idx r ((p : ℤ) + 1)) :
     (cechPresheafTermIsoTermSucc X f p).hom ≫
         Pi.π (fun T : AlternatingCech.Idx r ((p : ℤ) + 1) =>
-          (cechSummandFunctor X f).obj T.val) S =
+          (cechSummandFunctor X f).obj T.1) S =
       cechTermProj X f (p + 1) (cechIdxSucc p S) :=
-  Pi.lift_comp_π _ _
+  Pi.lift_π _ _
 
-omit [HasWeakSheafify X.J CommRingCat.{u}] [HasWeakSheafify X.J AddCommGrpCat.{u}]
-  [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasSheafify X.J AddCommGrpCat.{u}] in
+omit [HasWeakSheafify X.J CommRingCat.{u}] in
 /-- **The component formula for the Čech differential**, in the spelling the alternating
 differential uses: its component at a subset `T` of cardinality `p + 1` is the alternating sum,
 over the elements `k` of `T`, of the projections onto the factors indexed by `T ∖ k` followed by
@@ -334,15 +321,14 @@ the transition maps of the system into the factor indexed by `T`. -/
 theorem cechPresheafDifferential_comp_cechTermProj (p : ℕ)
     (T : AlternatingCech.Idx r ((p : ℤ) + 1)) :
     cechPresheafDifferential X f p ≫ cechTermProj X f (p + 1) (cechIdxSucc p T) =
-      ∑ k ∈ T.val.attach, Cech.cechSign T.val k.val •
+      ∑ k ∈ T.1.attach, Cech.cechSign T.1 k.1 •
         (cechTermProj X f p (AlternatingCech.Idx.erase T k) ≫
           (cechSummandFunctor X f).map (homOfLE (AlternatingCech.Idx.erase_subset T k))) := by
   rw [← Finset.univ_eq_attach]
   exact cechPresheafDifferential_comp_cechSummandProjection X f p
     (cechIdxEquiv (p + 1) (cechIdxSucc p T))
 
-omit [HasWeakSheafify X.J CommRingCat.{u}] [HasWeakSheafify X.J AddCommGrpCat.{u}]
-  [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasSheafify X.J AddCommGrpCat.{u}] in
+omit [HasWeakSheafify X.J CommRingCat.{u}] in
 /-- **The identification of the terms carries the Čech differential to the alternating
 differential.** -/
 theorem cechPresheafTermIsoTerm_comp_d (p : ℕ) :
@@ -360,7 +346,7 @@ theorem cechPresheafTermIsoTerm_comp_d (p : ℕ) :
   rw [AlternatingCech.d_comp_pi, Preadditive.comp_sum]
   refine Finset.sum_congr rfl fun k _ => ?_
   refine (Preadditive.comp_zsmul _ _ _).trans
-    (congrArg (fun m => Cech.cechSign T.val k.val • m) ?_)
+    (congrArg (fun m => Cech.cechSign T.1 k.1 • m) ?_)
   exact (Category.assoc _ _ _).symm.trans
     (congrArg (fun m => m ≫ (cechSummandFunctor X f).map
         (homOfLE (AlternatingCech.Idx.erase_subset T k)))
@@ -377,8 +363,7 @@ def cechTermIso (n : ℕ) (p : ℤ) (hnp : (n : ℤ) = p) :
       (AlternatingCech.complex (cechSummandFunctor X f)).X p) :=
   hnp ▸ cechPresheafTermIsoTerm X f n
 
-omit [HasWeakSheafify X.J CommRingCat.{u}] [HasWeakSheafify X.J AddCommGrpCat.{u}]
-  [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasSheafify X.J AddCommGrpCat.{u}] in
+omit [HasWeakSheafify X.J CommRingCat.{u}] in
 /-- At `p = n`, `cechTermIso` is `cechPresheafTermIsoTerm`. -/
 theorem cechTermIso_self (n : ℕ) :
     cechTermIso X f n (n : ℤ) rfl = cechPresheafTermIsoTerm X f n :=

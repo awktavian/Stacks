@@ -61,7 +61,7 @@ theorem exists_fg_isRepresentable_baseChange_subalgebra
           X).IsRepresentable := by
   obtain ⟨A, hA⟩ := exists_fgSubalgebra_isRepresentable_relocalizeRestrict k K B hk hK X hX hXqc
     hXqs hXK
-  exact ⟨A.val, A.property, contains_spec_subalgebra k K B hK A.val, hA⟩
+  exact ⟨A.1, A.2, contains_spec_subalgebra k K B hK A.1, hA⟩
 
 /-- **A finite-presentation model of an algebraic space with a scheme base change.** Let `F` be a
 quasi-compact quasi-separated algebraic space over a finite field `k` and `A` a `k`-algebra with
@@ -79,11 +79,11 @@ theorem exists_finitePresentation_model_of_isRepresentable_baseChange_affine
     (hbase : ((OverShriek.relocalizeRestrict (ObjectProperty.homMk
       (Spec.map (CommRingCat.ofHom (algebraMap k A))) : B.obj hA ⟶ B.obj hk)).obj
         F).IsRepresentable) :
-    ∃ (B' : BigFppfSite.{u}), IsContained (τ := .fppf) B B' ∧
-      ∃ (hk' : B'.Contains (Spec (.of k))) (hA' : B'.Contains (Spec (.of A)))
-      (G : (BigFppfOver B' (Spec (.of k)) hk')ᵒᵖ ⥤ Type u),
-      IsAlgebraicSpace B' (Spec (.of k)) hk' G ∧
-      ∃ (f : G ⟶ yoneda.obj (Over.mk (𝟙 (B'.obj hk')))),
+    ∃ (B' : BigFppfSite.{u}) (h : IsContained (τ := .fppf) B B') (hk' : B'.Contains (Spec (.of k)))
+      (hA' : B'.Contains (Spec (.of A)))
+      (G : (BigFppfOver B' (Spec (.of k)) hk')ᵒᵖ ⥤ Type u)
+      (hG : IsAlgebraicSpace B' (Spec (.of k)) hk' G)
+      (f : G ⟶ yoneda.obj (Over.mk (𝟙 (B'.obj hk')))),
       IsFinitePresentation B' (Spec (.of k)) hk' f ∧
       ((OverShriek.relocalizeRestrict (ObjectProperty.homMk
         (Spec.map (CommRingCat.ofHom (algebraMap k A))) : B'.obj hA' ⟶ B'.obj hk')).obj

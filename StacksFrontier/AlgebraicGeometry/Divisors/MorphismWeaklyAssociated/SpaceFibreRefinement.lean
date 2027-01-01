@@ -56,17 +56,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
-times out under Lean v4.35.0. -/
-local instance (priority := high) hasPullbacks_presheaf_spaceFibreRefinement :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-local instance (priority := high) hasPullback_presheaf_spaceFibreRefinement
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  (hasPullbacks_presheaf_spaceFibreRefinement B S hS).has_limit _
-
 /-! ### Morphisms of the spectra of the fields of definition -/
 
 variable {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
@@ -88,7 +77,7 @@ theorem surjective_toScheme_map_siteObject {p q : FieldValuedPoint B S hS F}
     Surjective ((BigFppfOver.toScheme B S hS).map κ) := by
   have := subsingleton_toScheme_siteObject B S hS F p
   have hne : Nonempty ((BigFppfOver.toScheme B S hS).obj q.siteObject) := by
-    change Nonempty ↥(Spec (CommRingCat.of q.carrier))
+    show Nonempty ↥(Spec (CommRingCat.of q.carrier))
     infer_instance
   exact ⟨fun _ ↦ ⟨hne.some, Subsingleton.elim _ _⟩⟩
 
@@ -101,28 +90,28 @@ fibre over that point.** The comparison morphism of fibres is compatible with th
 to the source of `f`, and the square it sits in over `κ` is cartesian: the square cutting out
 the fibre over `q` is the composite of it with the square cutting out the fibre over `p`. -/
 theorem exists_fibreMap_isPullback_of_refines (f : X ⟶ Y)
-    {p q : FieldValuedPoint B S hS Y.obj} (κ : q.siteObject ⟶ p.siteObject)
-    (hκ : yoneda.map κ ≫ fieldMorphism B S hS Y.obj p = fieldMorphism B S hS Y.obj q) :
+    {p q : FieldValuedPoint B S hS Y.1} (κ : q.siteObject ⟶ p.siteObject)
+    (hκ : yoneda.map κ ≫ fieldMorphism B S hS Y.1 p = fieldMorphism B S hS Y.1 q) :
     ∃ π : fibreAtFieldValuedPoint B S hS f q ⟶ fibreAtFieldValuedPoint B S hS f p,
       π ≫ fibreAtFieldValuedPointProjection B S hS f p =
           fibreAtFieldValuedPointProjection B S hS f q ∧
-        IsPullback π.hom (pullback.snd f.hom (fieldMorphism B S hS Y.obj q))
-          (pullback.snd f.hom (fieldMorphism B S hS Y.obj p)) (yoneda.map κ) := by
-  have hcond : pullback.fst f.hom (fieldMorphism B S hS Y.obj q) ≫ f.hom =
-      (pullback.snd f.hom (fieldMorphism B S hS Y.obj q) ≫ yoneda.map κ) ≫
-        fieldMorphism B S hS Y.obj p := by
+        IsPullback π.hom (pullback.snd f.hom (fieldMorphism B S hS Y.1 q))
+          (pullback.snd f.hom (fieldMorphism B S hS Y.1 p)) (yoneda.map κ) := by
+  have hcond : pullback.fst f.hom (fieldMorphism B S hS Y.1 q) ≫ f.hom =
+      (pullback.snd f.hom (fieldMorphism B S hS Y.1 q) ≫ yoneda.map κ) ≫
+        fieldMorphism B S hS Y.1 p := by
     rw [Category.assoc, hκ]
     exact pullback.condition
   have hlift : (ObjectProperty.homMk (pullback.lift _ _ hcond) :
         fibreAtFieldValuedPoint B S hS f q ⟶ fibreAtFieldValuedPoint B S hS f p).hom ≫
-      pullback.fst f.hom (fieldMorphism B S hS Y.obj p) =
-      pullback.fst f.hom (fieldMorphism B S hS Y.obj q) := pullback.lift_fst _ _ _
+      pullback.fst f.hom (fieldMorphism B S hS Y.1 p) =
+      pullback.fst f.hom (fieldMorphism B S hS Y.1 q) := pullback.lift_fst _ _ _
   refine ⟨ObjectProperty.homMk (pullback.lift _ _ hcond),
     (ObjectProperty.fullyFaithfulι _).map_injective hlift, ?_⟩
   refine IsPullback.of_right ?_ (pullback.lift_snd _ _ _)
-    (IsPullback.of_hasPullback f.hom (fieldMorphism B S hS Y.obj p))
+    (IsPullback.of_hasPullback f.hom (fieldMorphism B S hS Y.1 p))
   rw [hlift, hκ]
-  exact IsPullback.of_hasPullback f.hom (fieldMorphism B S hS Y.obj q)
+  exact IsPullback.of_hasPullback f.hom (fieldMorphism B S hS Y.1 q)
 
 /-- **The fibre condition of Stacks 0CUZ passes to a refinement of the field-valued point.**
 If some point of the fibre of `f` over `p` above `x` is weakly associated to the restriction of
@@ -130,18 +119,17 @@ a quasi-coherent module `F`, then so is some point of the fibre over any refinem
 
 The fibre over `q` is the base change of the fibre over `p` along the morphism of field spectra
 underlying the refinement, which is flat and surjective. -/
-theorem isWeaklyAssociatedOnFibre_of_refines (f : X ⟶
-    Y) (F : Modules.{u, u} B S hS X.obj X.property)
-    (hF : F.IsQuasicoherentOnSite) {p q : FieldValuedPoint B S hS Y.obj}
+theorem isWeaklyAssociatedOnFibre_of_refines (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
+    (hF : F.IsQuasicoherentOnSite) {p q : FieldValuedPoint B S hS Y.1}
     (κ : q.siteObject ⟶ p.siteObject)
-    (hκ : yoneda.map κ ≫ fieldMorphism B S hS Y.obj p = fieldMorphism B S hS Y.obj q)
-    {x : points B S hS X.obj} (h : IsWeaklyAssociatedOnFibre B S hS f F p x) :
+    (hκ : yoneda.map κ ≫ fieldMorphism B S hS Y.1 p = fieldMorphism B S hS Y.1 q)
+    {x : points B S hS X.1} (h : IsWeaklyAssociatedOnFibre B S hS f F p x) :
     IsWeaklyAssociatedOnFibre B S hS f F q x := by
   obtain ⟨θ, hθ, hwa⟩ := h
   obtain ⟨π, hπproj, sqπ⟩ := exists_fibreMap_isPullback_of_refines B S hS f κ hκ
   obtain ⟨θ', hθ'π, hwa'⟩ := exists_isWeaklyAssociatedPoint_modulePullback_of_isPullback_yoneda
-    B S hS (pullback.snd f.hom (fieldMorphism B S hS Y.obj p))
-    (pullback.snd f.hom (fieldMorphism B S hS Y.obj q)) π κ sqπ
+    B S hS (pullback.snd f.hom (fieldMorphism B S hS Y.1 p))
+    (pullback.snd f.hom (fieldMorphism B S hS Y.1 q)) π κ sqπ
     (flat_toScheme_map_siteObject B S hS κ) (surjective_toScheme_map_siteObject B S hS κ)
     ((modulePullback B S hS (fibreAtFieldValuedPointProjection B S hS f p)).obj F)
     (isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS
@@ -151,7 +139,7 @@ theorem isWeaklyAssociatedOnFibre_of_refines (f : X ⟶
         (fibreAtFieldValuedPointProjection B S hS f q).hom :=
       congrArg (fun m : fibreAtFieldValuedPoint B S hS f q ⟶ X ↦ m.hom) hπproj
     have hpt := congrArg
-      (fun k ↦ pointsMap B S hS (fibreAtFieldValuedPoint B S hS f q).obj k θ') hhom
+      (fun k ↦ pointsMap B S hS (fibreAtFieldValuedPoint B S hS f q).1 k θ') hhom
     simp only [pointsMap_comp, Function.comp_apply] at hpt
     rw [← hpt, hθ'π, hθ]
   · refine (isWeaklyAssociatedPoint_congr B S hS
@@ -166,40 +154,40 @@ variable {Y' : AlgebraicSpaces B S hS}
 through `g`.** A field-valued representative of a point of the fibre of `g` over `p` above the
 given point presents such a refinement, the morphism of field spectra being the second
 projection of that fibre read through Yoneda. -/
-theorem exists_fieldValuedPoint_refining (g : Y' ⟶ Y) (p : FieldValuedPoint B S hS Y.obj)
-    {y' : points B S hS Y'.obj}
-    (hy' : p.class B S hS Y.obj = pointsMap B S hS Y'.obj g.hom y') :
-    ∃ (q : FieldValuedPoint B S hS Y'.obj) (κ : q.siteObject ⟶ p.siteObject),
-      q.class B S hS Y'.obj = y' ∧
-        yoneda.map κ ≫ fieldMorphism B S hS Y.obj p =
-          fieldMorphism B S hS Y.obj (FieldValuedPoint.map B S hS Y'.obj g.hom q) := by
+theorem exists_fieldValuedPoint_refining (g : Y' ⟶ Y) (p : FieldValuedPoint B S hS Y.1)
+    {y' : points B S hS Y'.1}
+    (hy' : p.class B S hS Y.1 = pointsMap B S hS Y'.1 g.hom y') :
+    ∃ (q : FieldValuedPoint B S hS Y'.1) (κ : q.siteObject ⟶ p.siteObject),
+      q.class B S hS Y'.1 = y' ∧
+        yoneda.map κ ≫ fieldMorphism B S hS Y.1 p =
+          fieldMorphism B S hS Y.1 (FieldValuedPoint.map B S hS Y'.1 g.hom q) := by
   obtain ⟨η, hη⟩ := exists_point_fibre_of_pointsMap_eq_class B S hS g hy'
   obtain ⟨ρ, hρ⟩ := Quot.exists_rep η
-  refine ⟨FieldValuedPoint.map B S hS (pullback g.hom (fieldMorphism B S hS Y.obj p))
-      (pullback.fst g.hom (fieldMorphism B S hS Y.obj p)) ρ,
-    (FieldValuedPoint.map B S hS (pullback g.hom (fieldMorphism B S hS Y.obj p))
-      (pullback.snd g.hom (fieldMorphism B S hS Y.obj p)) ρ).siteHom, ?_, ?_⟩
+  refine ⟨FieldValuedPoint.map B S hS (pullback g.hom (fieldMorphism B S hS Y.1 p))
+      (pullback.fst g.hom (fieldMorphism B S hS Y.1 p)) ρ,
+    (FieldValuedPoint.map B S hS (pullback g.hom (fieldMorphism B S hS Y.1 p))
+      (pullback.snd g.hom (fieldMorphism B S hS Y.1 p)) ρ).siteHom, ?_, ?_⟩
   · rw [← pointsMap_class]
-    change pointsMap B S hS (pullback g.hom (fieldMorphism B S hS Y.obj p))
+    show pointsMap B S hS (pullback g.hom (fieldMorphism B S hS Y.1 p))
       (fibreAtFieldValuedPointProjection B S hS g p).hom (Quot.mk _ ρ) = y'
     rw [hρ]
     exact hη
   · have hsnd : yoneda.map (FieldValuedPoint.map B S hS
-          (pullback g.hom (fieldMorphism B S hS Y.obj p))
-          (pullback.snd g.hom (fieldMorphism B S hS Y.obj p)) ρ).siteHom =
-        fieldMorphism B S hS (pullback g.hom (fieldMorphism B S hS Y.obj p)) ρ ≫
-          pullback.snd g.hom (fieldMorphism B S hS Y.obj p) :=
+          (pullback g.hom (fieldMorphism B S hS Y.1 p))
+          (pullback.snd g.hom (fieldMorphism B S hS Y.1 p)) ρ).siteHom =
+        fieldMorphism B S hS (pullback g.hom (fieldMorphism B S hS Y.1 p)) ρ ≫
+          pullback.snd g.hom (fieldMorphism B S hS Y.1 p) :=
       (fieldMorphism_yoneda B S hS _).symm.trans
-        (fieldMorphism_map B S hS (pullback g.hom (fieldMorphism B S hS Y.obj p)) _ ρ)
-    have hfst : fieldMorphism B S hS Y.obj (FieldValuedPoint.map B S hS Y'.obj g.hom
-          (FieldValuedPoint.map B S hS (pullback g.hom (fieldMorphism B S hS Y.obj p))
-            (pullback.fst g.hom (fieldMorphism B S hS Y.obj p)) ρ)) =
-        (fieldMorphism B S hS (pullback g.hom (fieldMorphism B S hS Y.obj p)) ρ ≫
-          pullback.fst g.hom (fieldMorphism B S hS Y.obj p)) ≫ g.hom :=
-      (fieldMorphism_map B S hS Y'.obj g.hom _).trans
+        (fieldMorphism_map B S hS (pullback g.hom (fieldMorphism B S hS Y.1 p)) _ ρ)
+    have hfst : fieldMorphism B S hS Y.1 (FieldValuedPoint.map B S hS Y'.1 g.hom
+          (FieldValuedPoint.map B S hS (pullback g.hom (fieldMorphism B S hS Y.1 p))
+            (pullback.fst g.hom (fieldMorphism B S hS Y.1 p)) ρ)) =
+        (fieldMorphism B S hS (pullback g.hom (fieldMorphism B S hS Y.1 p)) ρ ≫
+          pullback.fst g.hom (fieldMorphism B S hS Y.1 p)) ≫ g.hom :=
+      (fieldMorphism_map B S hS Y'.1 g.hom _).trans
         (congrArg (· ≫ g.hom)
-          (fieldMorphism_map B S hS (pullback g.hom (fieldMorphism B S hS Y.obj p)) _ ρ))
-    refine Eq.trans (congrArg (· ≫ fieldMorphism B S hS Y.obj p) hsnd) ?_
+          (fieldMorphism_map B S hS (pullback g.hom (fieldMorphism B S hS Y.1 p)) _ ρ))
+    refine Eq.trans (congrArg (· ≫ fieldMorphism B S hS Y.1 p) hsnd) ?_
     rw [hfst]
     simp only [Category.assoc]
     rw [pullback.condition]

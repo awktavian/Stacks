@@ -70,9 +70,6 @@ isomorphism, and since `D` reflects isomorphisms on `D_Coh(O)` (again read on th
 * [Stacks Project, Tag 08JB](https://stacks.math.columbia.edu/tag/08JB)
 -/
 
-attribute [local instance]
-  Stacks.DerivedTensor.ExtensionByZero.OfEssentiallySmall.additive_restriction
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
@@ -132,7 +129,7 @@ theorem isIso_of_isSplitEpi_of_schemeCoherent {T : Scheme.{u}} [IsAffine T] [IsN
   have hsurj : Function.Surjective f := by
     intro y
     refine ⟨(section_ e).app ⊤ y, ?_⟩
-    change (((section_ e) ≫ e).app ⊤) y = y
+    show (((section_ e) ≫ e).app ⊤) y = y
     rw [IsSplitEpi.id e]
     rfl
   exact Stacks.AlgebraicGeometry.AffineBaseChange.isIso_of_isIso_app_top e
@@ -348,47 +345,22 @@ abbrev stdRestrict (U : Y.C) : StdDerived Y ⥤ StdDerived (Y.over U) :=
     HasDerivedCategory.standard _
   (SheafOfModules.overFunctor.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O) U).mapDerivedCategory
 
-omit [HasSheafify Y.J AddCommGrpCat.{u}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-    [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).Additive]
-    [∀ A, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).obj A).Additive]
-    [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{u}
-    (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} Y.O)) (ComplexShape.up ℤ)),
-    HomologicalComplex.HasMapBifunctor K₁ K₂ (Stacks.SheafOfModules.Tensor.sheafTensor Y.O)
-    (ComplexShape.up ℤ)] in
 /-- Restriction of modules to a slice is additive. -/
-theorem restrictModules_additive (U : Y.C) : (restrictModules Y U).Additive :=
+instance restrictModules_additive (U : Y.C) : (restrictModules Y U).Additive :=
   inferInstanceAs
     (SheafOfModules.overFunctor.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O) U).Additive
 
-omit [HasSheafify Y.J AddCommGrpCat.{u}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-    [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).Additive]
-    [∀ A, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).obj A).Additive]
-    [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{u}
-    (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} Y.O)) (ComplexShape.up ℤ)),
-    HomologicalComplex.HasMapBifunctor K₁ K₂ (Stacks.SheafOfModules.Tensor.sheafTensor Y.O)
-    (ComplexShape.up ℤ)] in
 /-- Restriction of modules to a slice preserves finite limits. -/
-theorem restrictModules_preservesFiniteLimits (U : Y.C) :
+instance restrictModules_preservesFiniteLimits (U : Y.C) :
     PreservesFiniteLimits (restrictModules Y U) :=
   inferInstanceAs (PreservesFiniteLimits
     (SheafOfModules.overFunctor.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O) U))
 
-attribute [local instance] AlgebraicGeometry.RingedSite.restrictModules_preservesFiniteLimits
-
-omit [HasSheafify Y.J AddCommGrpCat.{u}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-    [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).Additive]
-    [∀ A, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).obj A).Additive]
-    [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{u}
-    (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} Y.O)) (ComplexShape.up ℤ)),
-    HomologicalComplex.HasMapBifunctor K₁ K₂ (Stacks.SheafOfModules.Tensor.sheafTensor Y.O)
-    (ComplexShape.up ℤ)] in
 /-- Restriction of modules to a slice preserves finite colimits. -/
-theorem restrictModules_preservesFiniteColimits (U : Y.C) :
+instance restrictModules_preservesFiniteColimits (U : Y.C) :
     PreservesFiniteColimits (restrictModules Y U) :=
   inferInstanceAs (PreservesFiniteColimits
     (SheafOfModules.overFunctor.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O) U))
-
-attribute [local instance] AlgebraicGeometry.RingedSite.restrictModules_preservesFiniteColimits
 
 /-- Restriction to a slice after the derived functor of an exact functor `G` is the derived
 functor of `G` followed by restriction. -/
@@ -482,7 +454,7 @@ omit [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).Additive]
 /-- The restriction of an object of `D_Coh(O)` to a slice lies in `D_Coh` of the slice. -/
 theorem coherentDerived_stdRestrict (U : Y.C) {L : StdDerived Y} (hL : coherentDerived Y L) :
     coherentDerived (Y.over U) ((stdRestrict Y U).obj L) := fun n =>
-  Stacks.SheafOfModules.Intrinsic.isFinitePresentation_of_iso.{u, u, u}
+  Stacks.SheafOfModules.Intrinsic.isFinitePresentation_of_iso
     (stdRestrictHomologyIso Y U n L).symm
     (Stacks.SheafOfModules.isFinitePresentation_over _ (hL n) U)
 
@@ -498,7 +470,7 @@ theorem coherentDerived_of_stdRestrict {ι : Type u} {V : ι → Y.C} (hV : Y.J.
     coherentDerived Y L := fun n =>
   (Stacks.SheafOfModules.isFinitePresentation_iff_exists_cover_isFinitePresentation.{u, u, u}
     _).2
-    ⟨ι, V, hV, fun i => Stacks.SheafOfModules.Intrinsic.isFinitePresentation_of_iso.{u, u, u}
+    ⟨ι, V, hV, fun i => Stacks.SheafOfModules.Intrinsic.isFinitePresentation_of_iso
       (stdRestrictHomologyIso Y (V i) n L) (h i n)⟩
 
 variable {Y} in
@@ -531,7 +503,7 @@ theorem DualityChart.exists_coherent_model {K : StdDerived Y} {P : ChartClass.{u
   obtain ⟨M', hq, ⟨e⟩⟩ := c.exists_iso M hM
   refine ⟨M', fun n => ?_, hq, ⟨e⟩⟩
   refine (c.isCoherent_iff _ (hq n)).2 ?_
-  exact Stacks.SheafOfModules.Intrinsic.isFinitePresentation_of_iso.{u, u, u}
+  exact Stacks.SheafOfModules.Intrinsic.isFinitePresentation_of_iso
     ((stdHomology Y n).mapIso e.symm ≪≫ c.derivedHomologyIso n M') (hM n)
 
 omit [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).Additive]
@@ -543,7 +515,7 @@ omit [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).Additive]
 /-- `D_Coh(O)` is closed under isomorphisms. -/
 theorem coherentDerived_of_iso {L M : StdDerived Y} (e : L ≅ M) (hL : coherentDerived Y L) :
     coherentDerived Y M := fun n =>
-  Stacks.SheafOfModules.Intrinsic.isFinitePresentation_of_iso.{u, u, u} ((stdHomology Y n).mapIso e)
+  Stacks.SheafOfModules.Intrinsic.isFinitePresentation_of_iso ((stdHomology Y n).mapIso e)
     (hL n)
 
 variable {Y} in
@@ -560,7 +532,7 @@ theorem DualityChart.coherentDerived_derived {K : StdDerived Y} {P : ChartClass.
     coherentDerived Y (c.derived.obj X) := by
   have := c.isNoetherian
   intro n
-  exact Stacks.SheafOfModules.Intrinsic.isFinitePresentation_of_iso.{u, u, u}
+  exact Stacks.SheafOfModules.Intrinsic.isFinitePresentation_of_iso
     (c.derivedHomologyIso n X).symm
     ((c.isCoherent_iff _ (isQuasicoherent_homology_of_schemeCoherent hX n)).1 (hX n))
 

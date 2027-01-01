@@ -93,21 +93,21 @@ theorem mem_iInf_opens {Y : TopCat} {ι : Type*} [Finite ι] (Ufam : ι → Open
 /-- The intersections of principal opens shrink when the equations are restricted. -/
 theorem inter_image_le (U : X.Opens) {p : ℕ} (s : CechCochains.OrdIndex (I := Fin c) p) :
     V.ι ''ᵁ CechCochains.inter
-        (fun i => V.ι ⁻¹ᵁ U ⊓ V.toScheme.basicOpen (restrictEquations hVW f i)) s.val ≤
-      W.ι ''ᵁ CechCochains.inter (fun i => W.ι ⁻¹ᵁ U ⊓ W.toScheme.basicOpen (f i)) s.val := by
+        (fun i => V.ι ⁻¹ᵁ U ⊓ V.toScheme.basicOpen (restrictEquations hVW f i)) s.1 ≤
+      W.ι ''ᵁ CechCochains.inter (fun i => W.ι ⁻¹ᵁ U ⊓ W.toScheme.basicOpen (f i)) s.1 := by
   rintro x ⟨y, hy, rfl⟩
-  refine ⟨⟨y.val, hVW y.property⟩, ?_, rfl⟩
+  refine ⟨⟨y.1, hVW y.2⟩, ?_, rfl⟩
   have hy' := (mem_iInf_opens _ y).1 hy
-  refine (mem_iInf_opens (fun k => W.ι ⁻¹ᵁ U ⊓ W.toScheme.basicOpen (f (s.val k))) _).2 fun k => ?_
+  refine (mem_iInf_opens (fun k => W.ι ⁻¹ᵁ U ⊓ W.toScheme.basicOpen (f (s.1 k))) _).2 fun k => ?_
   obtain ⟨h1, h2⟩ := hy' k
   refine ⟨h1, ?_⟩
-  have h2' : y ∈ V.toScheme.basicOpen (restrictEquations hVW f (s.val k)) := h2
-  change (⟨y.val, hVW y.property⟩ : W.toScheme) ∈ W.toScheme.basicOpen (f (s.val k))
+  have h2' : y ∈ V.toScheme.basicOpen (restrictEquations hVW f (s.1 k)) := h2
+  show (⟨y.1, hVW y.2⟩ : W.toScheme) ∈ W.toScheme.basicOpen (f (s.1 k))
   have e1 := (Scheme.Opens.mem_basicOpen_toScheme (U := V) (V := ⊤)
-    (r := restrictEquations hVW f (s.val k)) (x := y)).1 h2'
-  have e2 := (Scheme.basicOpen_res X (f := f (s.val k)) (homOfLE (image_top_le hVW)).op).le e1
-  exact (Scheme.Opens.mem_basicOpen_toScheme (U := W) (V := ⊤) (r := f (s.val k))
-    (x := ⟨y.val, hVW y.property⟩)).2 e2.2
+    (r := restrictEquations hVW f (s.1 k)) (x := y)).1 h2'
+  have e2 := (Scheme.basicOpen_res X (f := f (s.1 k)) (homOfLE (image_top_le hVW)).op).le e1
+  exact (Scheme.Opens.mem_basicOpen_toScheme (U := W) (V := ⊤) (r := f (s.1 k))
+    (x := ⟨y.1, hVW y.2⟩)).2 e2.2
 
 /-! ### The restriction map in positive degrees -/
 
@@ -304,16 +304,16 @@ theorem chartRestrictSec_difSucc (U : X.Opens)
   refine (map_zsmul (F.presheaf.map (homOfLE (inter_image_le hVW f U t)).op).hom _ _).trans ?_
   refine congrArg (fun z => ((-1 : ℤ) ^ (j : ℕ)) • z) ?_
   let t' : CechCochains.OrdIndex (I := Fin c) p :=
-    ⟨t.val ∘ j.succAbove, CechCochains.strictMono_omit t.property j⟩
+    ⟨t.1 ∘ j.succAbove, CechCochains.strictMono_omit t.2 j⟩
   refine (restr_comparison F
-    (CechCochains.inter_le_omit (fun i => W.ι ⁻¹ᵁ U ⊓ W.toScheme.basicOpen (f i)) t.val j)
+    (CechCochains.inter_le_omit (fun i => W.ι ⁻¹ᵁ U ⊓ W.toScheme.basicOpen (f i)) t.1 j)
     (inter_image_le hVW f U t) (inter_image_le hVW f U t')
     (CechCochains.inter_le_omit
-      (fun i => V.ι ⁻¹ᵁ U ⊓ V.toScheme.basicOpen (restrictEquations hVW f i)) t.val j)
+      (fun i => V.ι ⁻¹ᵁ U ⊓ V.toScheme.basicOpen (restrictEquations hVW f i)) t.1 j)
     (secIso f ((res W).obj F) p (W.ι ⁻¹ᵁ U) x t')).trans ?_
   exact congrArg (CechCochains.restr ((res V).obj F).presheaf
     (CechCochains.inter_le_omit
-      (fun i => V.ι ⁻¹ᵁ U ⊓ V.toScheme.basicOpen (restrictEquations hVW f i)) t.val j))
+      (fun i => V.ι ⁻¹ᵁ U ⊓ V.toScheme.basicOpen (restrictEquations hVW f i)) t.1 j))
     (secIso_chartRestrictSec hVW f F p U x t').symm
 
 /-- The restriction of Čech cochains commutes with the first differential, on sections. -/
@@ -359,17 +359,17 @@ theorem chartRestrictSec_fraction (U : X.Opens) (y : Γ(F, U)) :
   · refine (Stacks.Perfect.SupportedFraction.map_ringInverse
       (X := X) (homOfLE (inter_image_le hVW f U t)) hu).trans ?_
     congr 1
-    have hprod : (∏ k, restrictEquations hVW f (t.val k)) =
-        X.presheaf.map (homOfLE (image_top_le hVW)).op (∏ k, f (t.val k)) :=
+    have hprod : (∏ k, restrictEquations hVW f (t.1 k)) =
+        X.presheaf.map (homOfLE (image_top_le hVW)).op (∏ k, f (t.1 k)) :=
       (map_prod (X.presheaf.map (homOfLE (image_top_le hVW)).op).hom _ _).symm
     rw [hprod]
     exact presheaf_map_map_eq X.presheaf
       (W.ι.opensFunctor.map (homOfLE (le_top :
-        CechCochains.inter (fun i => W.ι ⁻¹ᵁ U ⊓ W.toScheme.basicOpen (f i)) t.val ≤ ⊤))).op
+        CechCochains.inter (fun i => W.ι ⁻¹ᵁ U ⊓ W.toScheme.basicOpen (f i)) t.1 ≤ ⊤))).op
       (homOfLE (inter_image_le hVW f U t)).op (homOfLE (image_top_le hVW)).op
       (V.ι.opensFunctor.map (homOfLE (le_top : CechCochains.inter
-        (fun i => V.ι ⁻¹ᵁ U ⊓ V.toScheme.basicOpen (restrictEquations hVW f i)) t.val ≤ ⊤))).op
-      (∏ k, f (t.val k))
+        (fun i => V.ι ⁻¹ᵁ U ⊓ V.toScheme.basicOpen (restrictEquations hVW f i)) t.1 ≤ ⊤))).op
+      (∏ k, f (t.1 k))
   · exact map_interLe_image_preimage hVW f F d U t y
 
 end Fraction

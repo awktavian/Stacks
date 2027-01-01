@@ -149,16 +149,16 @@ private theorem descentObj_of_isLimitPreservingOnObjects
     (c : Cone D) (hc : IsLimit ((BigAffineFppf.toScheme B S hS).mapCone c)) :
     Deformation.Artin.DescentObj 𝒳.val.p (D ⋙ BigAffineFppf.inclusion B S hS)
       ((BigAffineFppf.inclusion B S hS).mapCone c) := by
-  have hfib : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  have hfib : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
   intro x
   obtain ⟨i⟩ := IsCofiltered.nonempty (C := I)
   have hγ : (𝟭 (BigFppfOver B S hS)).IsStronglyCartesian
-      ((BigAffineFppf.inclusion B S hS).map (c.π.app i)) (eqToHom x.property ≫
+      ((BigAffineFppf.inclusion B S hS).map (c.π.app i)) (eqToHom x.2 ≫
         (BigAffineFppf.inclusion B S hS).map (c.π.app i)) :=
     have : (𝟭 (BigFppfOver B S hS)).IsHomLift
-        ((BigAffineFppf.inclusion B S hS).map (c.π.app i)) (eqToHom x.property ≫
+        ((BigAffineFppf.inclusion B S hS).map (c.π.app i)) (eqToHom x.2 ≫
           (BigAffineFppf.inclusion B S hS).map (c.π.app i)) :=
-      IsHomLift.of_fac' (𝟭 (BigFppfOver B S hS)) _ _ x.property rfl rfl
+      IsHomLift.of_fac' (𝟭 (BigFppfOver B S hS)) _ _ x.2 rfl rfl
     Functor.isFiberedInGroupoids_id.isStronglyCartesian_homLift _ _
   obtain ⟨i', j, x', xU, δ, β, γ', hδ, hβ, hβiso, hγ'', hcomm⟩ :=
     h I D c hc i ⟨(BigAffineFppf.inclusion B S hS).obj (D.obj i), rfl⟩ x _ hγ
@@ -238,7 +238,7 @@ private theorem isLocallyOfFinitePresentation_terminal_of_isLimitPreservingOnObj
         { app := fun i => ObjectProperty.homMk (c.π.app i)
           naturality := fun i j a => by
             apply ObjectProperty.hom_ext
-            change c.π.app j = c.π.app i ≫ D.map a
+            show c.π.app j = c.π.app i ≫ D.map a
             exact (c.w a).symm } } hc
 
 /-- **The implication (1) ⟹ (3) of Stacks 07XN.** An algebraic stack over the big fppf site of

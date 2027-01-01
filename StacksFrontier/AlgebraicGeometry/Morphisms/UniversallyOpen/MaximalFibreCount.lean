@@ -92,7 +92,7 @@ private theorem geometricIrreducibleComponentCount_comp_eq_iff
     rw [Set.range_eq_univ.mpr (Scheme.Hom.surjective _), Set.image_univ,
       Scheme.range_fromSpecResidueField]
   have hp : Set.range p = f ⁻¹' {y} := by
-    change Set.range (pullback.fst f k) = _
+    show Set.range (pullback.fst f k) = _
     rw [Scheme.Pullback.range_fst, hk]
   have hr : Set.range j = p ⁻¹' Set.range i := Scheme.Pullback.range_snd i p
   rw [hc, hd]
@@ -193,7 +193,7 @@ private theorem exists_isOpen_isFinite_pullback_snd
   refine ⟨U, ?_, ?_⟩
   · have heq := (geometricIrreducibleComponentCount_comp_eq_iff V.ι f y
       (hy ▸ ENat.natCast_ne_top d)).mpr (by simpa only [Scheme.Opens.range_ι] using hV)
-    change (d : ℕ∞) ≤ geometricIrreducibleComponentCount (V.ι ≫ f) y
+    show (d : ℕ∞) ≤ geometricIrreducibleComponentCount (V.ι ≫ f) y
     rw [heq, hy]
   · refine isFinite_pullback_snd_of_range_subset V.ι f U.ι fun x hx => ?_
     rw [Scheme.Opens.range_ι] at hx ⊢
@@ -216,7 +216,7 @@ private theorem finite_fiber_of_geometricIrreducibleComponentCount_ne_top
   have : Surjective (Spec.map (CommRingCat.ofHom (algebraMap (Y.residueField y) K))) :=
     inferInstance
   have : Surjective p := by
-    change Surjective (pullback.fst (f.fiberToSpecResidueField y)
+    show Surjective (pullback.fst (f.fiberToSpecResidueField y)
       (Spec.map (CommRingCat.ofHom (algebraMap (Y.residueField y) K))))
     infer_instance
   have : Finite (f.fiber y) := Finite.of_surjective p p.surjective
@@ -231,9 +231,9 @@ private theorem exists_etaleNeighborhood_decomposition_of_count_ne_top
       (D : Option (Σ i, Fin (m i)) → (pullback f U.toBase).Opens)
       (v : ∀ i j, D (some ⟨i, j⟩)),
       Function.Surjective x ∧
-      Set.PairwiseDisjoint Set.univ (fun k => (D k).carrier) ∧
-      (⋃ k, (D k).carrier) = Set.univ ∧
-      (∀ k, IsClopen (D k).carrier) ∧
+      Set.PairwiseDisjoint Set.univ (fun k => (D k).1) ∧
+      (⋃ k, (D k).1) = Set.univ ∧
+      (∀ k, IsClopen (D k).1) ∧
       (∀ i j,
         let V := D (some ⟨i, j⟩)
         let g := V.ι ≫ pullback.snd f U.toBase
@@ -289,10 +289,10 @@ private theorem exists_etale_isFinite_pullback_snd
   have : IsFinite (V.ι ≫ g) := by
     refine isFinite_of_finite_cover (V.ι ≫ g) (fun a : Σ i, Fin (m i) => (D (some a)).toScheme)
       (fun a => Z.homOfLE (hle a)) (fun z => ?_) fun a => ?_
-    · have hz : z.val ∈ (V : Set Z) := z.property
+    · have hz : z.1 ∈ (V : Set Z) := z.2
       simp only [V, TopologicalSpace.Opens.coe_iSup, Set.mem_iUnion] at hz
       obtain ⟨a, ha⟩ := hz
-      exact ⟨a, ⟨z.val, ha⟩, Subtype.ext (by simp [Scheme.homOfLE_apply])⟩
+      exact ⟨a, ⟨z.1, ha⟩, Subtype.ext (by simp [Scheme.homOfLE_apply])⟩
     · have hi : Z.homOfLE (hle a) ≫ (V.ι ≫ g) = (D (some a)).ι ≫ g := by
         rw [← Category.assoc, Scheme.homOfLE_ι]
       rw [hi]
@@ -371,7 +371,7 @@ theorem isFinite_restrict_geometricIrreducibleComponentCount_maxLocus
     MorphismProperty.of_isPullback (isPullback_morphismRestrict f U).flip inferInstance
   refine isFinite_of_constant_geometricIrreducibleComponentCount (f ∣_ U) d fun y => ?_
   rw [geometricIrreducibleComponentCount_eq_of_isPullback (isPullback_morphismRestrict f U).flip]
-  exact y.property
+  exact y.2
 
 end AlgebraicGeometry
 

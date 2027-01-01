@@ -214,7 +214,7 @@ noncomputable def fullyFaithfulRepresentedCoherentSchemeFunctor
         (ObjectProperty.fullyFaithfulι _)))
 
 /-- **The comparison `Coh(𝒪_T) ⥤ Coh(yoneda.obj U)` is essentially surjective.** -/
-theorem essSurj_representedCoherentSchemeFunctor
+instance essSurj_representedCoherentSchemeFunctor
     [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj U)] :
     (representedCoherentSchemeFunctor B S hS U).EssSurj where
   mem_essImage N := by
@@ -229,16 +229,12 @@ theorem essSurj_representedCoherentSchemeFunctor
         (isCoherent_of_iso B S hS (isAlgebraicSpace_yoneda B S hS U) e.symm N.property)⟩,
       ⟨ObjectProperty.isoMk _ e⟩⟩
 
-attribute [local instance] AlgebraicGeometry.Space.essSurj_representedCoherentSchemeFunctor
-
 /-- The comparison `Coh(𝒪_T) ⥤ Coh(yoneda.obj U)` is an equivalence of categories. -/
-theorem isEquivalence_representedCoherentSchemeFunctor
+instance isEquivalence_representedCoherentSchemeFunctor
     [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj U)] :
     (representedCoherentSchemeFunctor B S hS U).IsEquivalence where
   faithful := (fullyFaithfulRepresentedCoherentSchemeFunctor B S hS U).faithful
   full := (fullyFaithfulRepresentedCoherentSchemeFunctor B S hS U).full
-
-attribute [local instance] AlgebraicGeometry.Space.isEquivalence_representedCoherentSchemeFunctor
 
 /-- **The coherent modules on a locally Noetherian scheme are the coherent modules on the
 algebraic space it represents**: `Coh(𝒪_T) ≌ Coh(yoneda.obj U)` for `T` the scheme underlying

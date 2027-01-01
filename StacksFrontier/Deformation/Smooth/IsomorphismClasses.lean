@@ -60,30 +60,28 @@ variable {C : Type u₃} [Category.{v₃} C]
 public def fiberToOppFiber {𝓕 : Type u₁} [Category.{v₁} 𝓕]
     {𝒞 : Type u₂} [Category.{v₂} 𝒞] (p : 𝓕 ⥤ 𝒞) (A : 𝒞)
     (x : Fiber p A) : Fiber p.op (op A) :=
-  ⟨op x.val, congrArg op x.property⟩
+  ⟨op x.1, congrArg op x.2⟩
 
 /-- An object of the fibre of `p.op` over `op A`, as an object of the fibre of `p` over `A`. -/
 public def fiberFromOppFiber {𝓕 : Type u₁} [Category.{v₁} 𝓕]
     {𝒞 : Type u₂} [Category.{v₂} 𝒞] (p : 𝓕 ⥤ 𝒞) (A : 𝒞)
     (x : Fiber p.op (op A)) : Fiber p A :=
-  ⟨unop x.val, congrArg unop x.property⟩
+  ⟨unop x.1, congrArg unop x.2⟩
 
 /-- An isomorphism in the fibre of `p` over `A` induces an isomorphism between the corresponding
 objects of the fibre of `p.op` over `op A`, whose forward map is the opposite of the inverse. -/
 public def fiberIsoToOpp {𝓕 : Type u₁} [Category.{v₁} 𝓕]
     {𝒞 : Type u₂} [Category.{v₂} 𝒞] (p : 𝓕 ⥤ 𝒞) (A : 𝒞)
     {x y : Fiber p A} (e : x ≅ y) : fiberToOppFiber p A x ≅ fiberToOppFiber p A y := by
-  refine ⟨⟨(e.inv.val).op, ?_⟩, ⟨(e.hom.val).op, ?_⟩, ?_, ?_⟩
-  · have : p.IsHomLift (𝟙 A) e.inv.val := e.inv.property
-    apply IsHomLift.of_fac p.op (𝟙 (op A)) (e.inv.val).op (congrArg op x.property) (congrArg op
-        y.property)
+  refine ⟨⟨(e.inv.1).op, ?_⟩, ⟨(e.hom.1).op, ?_⟩, ?_, ?_⟩
+  · have : p.IsHomLift (𝟙 A) e.inv.1 := e.inv.2
+    apply IsHomLift.of_fac p.op (𝟙 (op A)) (e.inv.1).op (congrArg op x.2) (congrArg op y.2)
     simpa [op_comp, op_id] using congrArg Quiver.Hom.op
-      (IsHomLift.fac p (𝟙 A) e.inv.val)
-  · have : p.IsHomLift (𝟙 A) e.hom.val := e.hom.property
-    apply IsHomLift.of_fac p.op (𝟙 (op A)) (e.hom.val).op (congrArg op y.property) (congrArg op
-        x.property)
+      (IsHomLift.fac p (𝟙 A) e.inv.1)
+  · have : p.IsHomLift (𝟙 A) e.hom.1 := e.hom.2
+    apply IsHomLift.of_fac p.op (𝟙 (op A)) (e.hom.1).op (congrArg op y.2) (congrArg op x.2)
     simpa [op_comp, op_id] using congrArg Quiver.Hom.op
-      (IsHomLift.fac p (𝟙 A) e.hom.val)
+      (IsHomLift.fac p (𝟙 A) e.hom.1)
   · exact Fiber.hom_ext (congrArg (fun q => (Fiber.fiberInclusion.map q).op) e.hom_inv_id)
   · exact Fiber.hom_ext (congrArg (fun q => (Fiber.fiberInclusion.map q).op) e.inv_hom_id)
 
@@ -93,23 +91,21 @@ inverse. -/
 public def fiberIsoFromOpp {𝓕 : Type u₁} [Category.{v₁} 𝓕]
     {𝒞 : Type u₂} [Category.{v₂} 𝒞] (p : 𝓕 ⥤ 𝒞) (A : 𝒞)
     {x y : Fiber p.op (op A)} (e : x ≅ y) : fiberFromOppFiber p A x ≅ fiberFromOppFiber p A y := by
-  refine ⟨⟨(e.inv.val).unop, ?_⟩, ⟨(e.hom.val).unop, ?_⟩, ?_, ?_⟩
-  · have : p.op.IsHomLift (𝟙 (op A)) e.inv.val := e.inv.property
-    apply IsHomLift.of_fac p (𝟙 A) (e.inv.val).unop (congrArg unop x.property) (congrArg unop
-        y.property)
+  refine ⟨⟨(e.inv.1).unop, ?_⟩, ⟨(e.hom.1).unop, ?_⟩, ?_, ?_⟩
+  · have : p.op.IsHomLift (𝟙 (op A)) e.inv.1 := e.inv.2
+    apply IsHomLift.of_fac p (𝟙 A) (e.inv.1).unop (congrArg unop x.2) (congrArg unop y.2)
     simpa [unop_comp, unop_id] using congrArg Quiver.Hom.unop
-      (IsHomLift.fac p.op (𝟙 (op A)) e.inv.val)
-  · have : p.op.IsHomLift (𝟙 (op A)) e.hom.val := e.hom.property
-    apply IsHomLift.of_fac p (𝟙 A) (e.hom.val).unop (congrArg unop y.property) (congrArg unop
-        x.property)
+      (IsHomLift.fac p.op (𝟙 (op A)) e.inv.1)
+  · have : p.op.IsHomLift (𝟙 (op A)) e.hom.1 := e.hom.2
+    apply IsHomLift.of_fac p (𝟙 A) (e.hom.1).unop (congrArg unop y.2) (congrArg unop x.2)
     simpa [unop_comp, unop_id] using congrArg Quiver.Hom.unop
-      (IsHomLift.fac p.op (𝟙 (op A)) e.hom.val)
+      (IsHomLift.fac p.op (𝟙 (op A)) e.hom.1)
   · apply Fiber.hom_ext
-    change (e.inv.val).unop ≫ (e.hom.val).unop = 𝟙 _
+    change (e.inv.1).unop ≫ (e.hom.1).unop = 𝟙 _
     rw [← unop_comp]
     exact congrArg (fun q => (Fiber.fiberInclusion.map q).unop) e.hom_inv_id
   · apply Fiber.hom_ext
-    change (e.hom.val).unop ≫ (e.inv.val).unop = 𝟙 _
+    change (e.hom.1).unop ≫ (e.inv.1).unop = 𝟙 _
     rw [← unop_comp]
     exact congrArg (fun q => (Fiber.fiberInclusion.map q).unop) e.inv_hom_id
 
@@ -173,7 +169,7 @@ public theorem associatedClasses_map_lift
   let x : Fiber 𝓕.p.op (op A) := fiberToOppFiber 𝓕.p A (Fiber.mk ha)
   let y : Fiber 𝓕.p.op (op B) := fiberToOppFiber 𝓕.p B (Fiber.mk hb)
   apply (fiberIsoClassOppEquiv 𝓕.p B).injective
-  change (𝓕.p.op.isoClassPresheaf.map f.op.op (Functor.isoClassMk 𝓕.p.op x)) =
+  show (𝓕.p.op.isoClassPresheaf.map f.op.op (Functor.isoClassMk 𝓕.p.op x)) =
     Functor.isoClassMk 𝓕.p.op y
   rw [Functor.isoClassPresheaf_map_isoClassMk]
   have hlift : 𝓕.p.op.IsHomLift f.op g.op := isHomLift_op 𝓕.p f g (inst := hg)
@@ -189,59 +185,59 @@ public noncomputable def associatedProjection
     (𝓕 : BasedCategory.{v₁, u₁} (C))
     (h𝓕 : IsCofiberedInGroupoids 𝓕.p) :
     BasedFunctor 𝓕 (BasedCategory.ofFunctor
-      (Functor.Elements.π (associatedClassesFunctor 𝓕 h𝓕))) := by
+      (CategoryOfElements.π (associatedClassesFunctor 𝓕 h𝓕))) := by
   classical
   let F := associatedClassesFunctor 𝓕 h𝓕
   refine {
     toFunctor := {
       obj := fun a => Functor.elementsMk F (𝓕.p.obj a)
         (Quotient.mk _ (Fiber.mk rfl : Fiber 𝓕.p (𝓕.p.obj a)))
-      map := fun {a b} f => Functor.Elements.homMk (𝓕.p.map f)
+      map := fun {a b} f => CategoryOfElements.homMk _ _ (𝓕.p.map f)
         (associatedClasses_map_lift 𝓕 h𝓕 (𝓕.p.map f) f rfl rfl (by infer_instance))
-      map_id a := Functor.Elements.hom_ext (𝓕.p.map_id a)
-      map_comp f g := Functor.Elements.hom_ext (𝓕.p.map_comp f g) }
+      map_id a := CategoryOfElements.ext _ _ _ (𝓕.p.map_id a)
+      map_comp f g := CategoryOfElements.ext _ _ _ (𝓕.p.map_comp f g) }
     w := rfl }
 
 /-- A fibre of the projection from the category of elements of a type-valued functor has at most
 one morphism between any two objects. -/
 public theorem elementsFiber_isThin {𝒞 : Type u₂} [Category.{v₂} 𝒞]
     (F : 𝒞 ⥤ Type u₁) (A : 𝒞) :
-    Quiver.IsThin (Fiber (Functor.Elements.π F) A) := by
-  refine fun x y => ⟨fun f g => Fiber.hom_ext (Functor.Elements.hom_ext ?_)⟩
-  have : (Functor.Elements.π F).IsHomLift (𝟙 A) f.val := f.property
-  have : (Functor.Elements.π F).IsHomLift (𝟙 A) g.val := g.property
-  exact (IsHomLift.fac' (Functor.Elements.π F) (𝟙 A) f.val).trans
-    (IsHomLift.fac' (Functor.Elements.π F) (𝟙 A) g.val).symm
+    Quiver.IsThin (Fiber (CategoryOfElements.π F) A) := by
+  refine fun x y => ⟨fun f g => Fiber.hom_ext (CategoryOfElements.ext _ _ _ ?_)⟩
+  have : (CategoryOfElements.π F).IsHomLift (𝟙 A) f.1 := f.2
+  have : (CategoryOfElements.π F).IsHomLift (𝟙 A) g.1 := g.2
+  exact (IsHomLift.fac' (CategoryOfElements.π F) (𝟙 A) f.1).trans
+    (IsHomLift.fac' (CategoryOfElements.π F) (𝟙 A) g.1).symm
 
 /-- Isomorphic objects of a fibre of the projection from the category of elements of a
 type-valued functor are equal. -/
 public theorem elementsFiber_skeletal {𝒞 : Type u₂} [Category.{v₂} 𝒞]
-    (F : 𝒞 ⥤ Type u₁) (A : 𝒞) : Skeletal (Fiber (Functor.Elements.π F) A) := by
-  rintro ⟨@⟨X, q⟩, hx⟩ ⟨@⟨Y, r⟩, hy⟩ ⟨e⟩
+    (F : 𝒞 ⥤ Type u₁) (A : 𝒞) : Skeletal (Fiber (CategoryOfElements.π F) A) := by
+  rintro ⟨⟨X, q⟩, hx⟩ ⟨⟨Y, r⟩, hy⟩ ⟨e⟩
   change X = A at hx
   change Y = A at hy
   subst X Y
-  have : (Functor.Elements.π F).IsHomLift (𝟙 A) e.hom.val := e.hom.property
-  have hbase : (e.hom.val).hom = 𝟙 A := by
-    simpa [Functor.Elements.π] using IsHomLift.fac' (Functor.Elements.π F) (𝟙 A) e.hom.val
-  obtain rfl : q = r := by simpa [hbase] using (e.hom.val).map_val
+  have : (CategoryOfElements.π F).IsHomLift (𝟙 A) e.hom.1 := e.hom.2
+  have hbase : (e.hom.1).val = 𝟙 A := by
+    simpa [CategoryOfElements.π] using IsHomLift.fac' (CategoryOfElements.π F) (𝟙 A) e.hom.1
+  obtain rfl : q = r := by simpa [hbase] using (e.hom.1).2
   rfl
 
 /-- The element of `F.obj A` represented by an object of the fibre over `A` of the category of
 elements of `F`. -/
 public def elementsFiberValue {𝒞 : Type u₂} [Category.{v₂} 𝒞]
     (F : 𝒞 ⥤ Type u₁) (A : 𝒞)
-    (z : Fiber (Functor.Elements.π F) A) : F.obj A :=
-  F.map (eqToHom z.property) z.val.val
+    (z : Fiber (CategoryOfElements.π F) A) : F.obj A :=
+  F.map (eqToHom z.2) z.1.2
 
 /-- Two objects of the fibre over `A` of the category of elements of `F` that represent the same
 element of `F.obj A` are isomorphic. -/
 public theorem elementsFiberIsoOfValueEq {𝒞 : Type u₂} [Category.{v₂} 𝒞]
     (F : 𝒞 ⥤ Type u₁) (A : 𝒞)
-    (z z' : Fiber (Functor.Elements.π F) A)
+    (z z' : Fiber (CategoryOfElements.π F) A)
     (h : elementsFiberValue F A z = elementsFiberValue F A z') : Nonempty (z ≅ z') := by
-  rcases z with ⟨@⟨X, x⟩, hx⟩
-  rcases z' with ⟨@⟨Y, y⟩, hy⟩
+  rcases z with ⟨⟨X, x⟩, hx⟩
+  rcases z' with ⟨⟨Y, y⟩, hy⟩
   change X = A at hx
   change Y = A at hy
   let e : X ≅ Y := eqToIso (hx.trans hy.symm)
@@ -252,14 +248,15 @@ public theorem elementsFiberIsoOfValueEq {𝒞 : Type u₂} [Category.{v₂} �
         simp [e]
       _ = F.map (eqToHom hy.symm) (F.map (eqToHom hy) y) := by rw [← h]
       _ = y := by simp
+  let : Category.{v₂} (Functor.Elements F) := CategoryTheory.categoryOfElements F
   let i : (Functor.elementsMk F X x) ≅ Functor.elementsMk F Y y :=
-    Functor.Elements.isoMk (F := F) e he
-  have hi : (Functor.Elements.π F).IsHomLift (𝟙 A) i.hom := by
-    apply IsHomLift.of_fac (Functor.Elements.π F) (𝟙 A) i.hom hx hy
-    simp [i, e, Functor.Elements.π]
-  have hii : (Functor.Elements.π F).IsHomLift (𝟙 A) i.inv := by
-    apply IsHomLift.of_fac (Functor.Elements.π F) (𝟙 A) i.inv hy hx
-    simp [i, e, Functor.Elements.π]
+    CategoryOfElements.isoMk (F := F) _ _ e he
+  have hi : (CategoryOfElements.π F).IsHomLift (𝟙 A) i.hom := by
+    apply IsHomLift.of_fac (CategoryOfElements.π F) (𝟙 A) i.hom hx hy
+    simp [i, e, CategoryOfElements.π]
+  have hii : (CategoryOfElements.π F).IsHomLift (𝟙 A) i.inv := by
+    apply IsHomLift.of_fac (CategoryOfElements.π F) (𝟙 A) i.inv hy hx
+    simp [i, e, CategoryOfElements.π]
   exact ⟨{
     hom := ⟨i.hom, hi⟩
     inv := ⟨i.inv, hii⟩
@@ -286,7 +283,7 @@ public theorem associatedProjection_fiberValue
     Quotient.mk _ x := by
   rcases x with ⟨a, ha⟩
   dsimp [elementsFiberValue, fiberFunctor, associatedProjection]
-  change (associatedClassesFunctor 𝓕 h𝓕).map (eqToHom ha)
+  show (associatedClassesFunctor 𝓕 h𝓕).map (eqToHom ha)
       (Quotient.mk _ (Fiber.mk rfl : Fiber 𝓕.p (𝓕.p.obj a))) =
     Quotient.mk _ (Fiber.mk ha : Fiber 𝓕.p A)
   exact associatedClasses_map_lift 𝓕 h𝓕 (eqToHom ha) (𝟙 a) rfl ha
@@ -323,14 +320,14 @@ public structure IsomorphismClassesData
   classes : (C) ⥤ Type u₁
   /-- The canonical map into the category of elements of `classes`. -/
   projection : BasedFunctor 𝓕
-    (BasedCategory.ofFunctor (Functor.Elements.π classes))
+    (BasedCategory.ofFunctor (CategoryOfElements.π classes))
   /-- At each base object, the value is the quotient of the fibre by isomorphism. -/
   classes_eq : ∀ A, classes.obj A =
     Quotient (isIsomorphicSetoid (Fiber 𝓕.p A))
   /-- The projection sends each object to its own isomorphism class. -/
   projection_obj : ∀ (a : 𝓕.obj),
     cast (classes_eq (𝓕.p.obj a))
-      (cast (congrArg classes.obj (projection.w_obj a)) (projection.obj a).val) =
+      (cast (congrArg classes.obj (projection.w_obj a)) (projection.obj a).2) =
         Quotient.mk (isIsomorphicSetoid (Fiber 𝓕.p (𝓕.p.obj a)))
           (Fiber.mk rfl : Fiber 𝓕.p (𝓕.p.obj a))
   /-- Its fibres are exactly the isomorphism-class quotients. -/
@@ -350,7 +347,7 @@ public noncomputable def isomorphismClassesData
       full := {
         map_surjective := by
           intro a b g
-          let f := g.hom
+          let f := g.val
           let : 𝓕.p.op.IsFibered := h𝓕.isFibered
           obtain ⟨c, qop, hcart⟩ :=
             IsPreFibered.exists_isCartesian 𝓕.p.op (by rfl) f.op
@@ -368,7 +365,7 @@ public noncomputable def isomorphismClassesData
           have hclassg : F.map f
               (Quotient.mk _ (Fiber.mk rfl : Fiber 𝓕.p (𝓕.p.obj a))) =
               Quotient.mk _ (Fiber.mk rfl : Fiber 𝓕.p (𝓕.p.obj b)) :=
-            g.map_val
+            g.property
           have hclassq := associatedClasses_map_lift 𝓕 h𝓕 f q rfl hd hq
           have hclass :
               Quotient.mk (isIsomorphicSetoid (Fiber 𝓕.p (𝓕.p.obj b)))
@@ -382,21 +379,20 @@ public noncomputable def isomorphismClassesData
           let eArrow : d ⟶ b := Fiber.fiberInclusion.map e.hom
           let candidate : a ⟶ b := q ≫ eArrow
           have hcandidate : 𝓕.p.IsHomLift f candidate := by
-            have : 𝓕.p.IsHomLift (𝟙 (𝓕.p.obj b)) eArrow := e.hom.property
+            have : 𝓕.p.IsHomLift (𝟙 (𝓕.p.obj b)) eArrow := e.hom.2
             exact IsHomLift.comp_lift_id_right' 𝓕.p f q (𝓕.p.obj b) eArrow
           refine ⟨candidate, ?_⟩
-          apply Functor.Elements.hom_ext
-          let G := Functor.Elements.π F
+          apply CategoryOfElements.ext
+          let G := CategoryOfElements.π F
           let fG : G.obj (φ.obj a) ⟶ G.obj (φ.obj b) := f
-          have : 𝓕.p.IsHomLift fG candidate := hcandidate
           have : G.IsHomLift fG (φ.toFunctor.map candidate) :=
             BasedFunctor.preserves_isHomLift φ fG candidate
           have : G.IsHomLift fG g := by
-            simpa [fG, G, f, Functor.Elements.π] using
+            simpa [fG, G, f, CategoryOfElements.π] using
               (CategoryTheory.IsHomLift.map G g)
           have h1 := IsHomLift.eq_of_isHomLift G fG (φ.toFunctor.map candidate)
           have h2 := IsHomLift.eq_of_isHomLift G fG g
-          simpa [G, Functor.Elements.π] using h1.symm.trans h2 }
+          simpa [G, CategoryOfElements.π] using h1.symm.trans h2 }
       fiber_essSurj := fun A => {
         mem_essImage := by
           intro z
@@ -420,7 +416,7 @@ public noncomputable abbrev toIsomorphismClasses
     (𝓕 : BasedCategory.{v₁, u₁} (C))
     (h𝓕 : IsCofiberedInGroupoids 𝓕.p) :
     BasedFunctor 𝓕 (BasedCategory.ofFunctor
-      (Functor.Elements.π (isomorphismClassesData 𝓕 h𝓕).classes)) :=
+      (CategoryOfElements.π (isomorphismClassesData 𝓕 h𝓕).classes)) :=
   (isomorphismClassesData 𝓕 h𝓕).projection
 
 /-- The canonical morphism from a category cofibered in groupoids to its associated functor of
@@ -436,14 +432,14 @@ public theorem isSmooth_toIsomorphismClasses
   let data := isomorphismClassesData 𝓕 h𝓕
   let φ := data.projection
   let : φ.toFunctor.Full := data.quotient.full
-  let target := BasedCategory.ofFunctor (Functor.Elements.π data.classes)
+  let target := BasedCategory.ofFunctor (CategoryOfElements.π data.classes)
   have hy : target.p.obj y = B := IsHomLift.domain_eq target.p f g
   let z : Fiber target.p B := Fiber.mk hy
   let : (fiberFunctor φ B).EssSurj := data.quotient.fiber_essSurj B
   obtain ⟨u, ⟨e⟩⟩ := Functor.EssSurj.mem_essImage (fiberFunctor φ B) z
-  let x' : 𝓕.obj := u.val
+  let x' : 𝓕.obj := u.1
   let a : φ.obj x' ⟶ y := Fiber.fiberInclusion.map e.hom
-  have ha : target.p.IsHomLift (𝟙 B) a := e.hom.property
+  have ha : target.p.IsHomLift (𝟙 B) a := e.hom.2
   let r : φ.obj x' ⟶ φ.obj x := a ≫ g
   have hr : target.p.IsHomLift f r := inferInstance
   obtain ⟨h, hh⟩ := φ.toFunctor.map_surjective r
@@ -487,8 +483,8 @@ theorem isomorphismClasses_obj (A : C) :
 /-- The class of an object of a fibre, in the associated functor. -/
 noncomputable def classOf {A : C} (x : Fiber 𝓕.p A) : (isomorphismClasses 𝓕 h𝓕).obj A :=
   cast (congrArg (isomorphismClasses 𝓕 h𝓕).obj
-    (((toIsomorphismClasses 𝓕 h𝓕).w_obj x.val).trans x.property))
-      ((toIsomorphismClasses 𝓕 h𝓕).obj x.val).val
+    (((toIsomorphismClasses 𝓕 h𝓕).w_obj x.1).trans x.2))
+      ((toIsomorphismClasses 𝓕 h𝓕).obj x.1).2
 
 /-- The canonical map sends an object to its own isomorphism class. -/
 theorem classOf_eq {A : C} (x : Fiber 𝓕.p A) :
@@ -515,18 +511,18 @@ private theorem map_cast {C : Type u} [Category.{v} C] (F : C ⥤ Type u₁)
 /-- The associated functor maps a class to the class of any pushforward.
 This pins down its action on base morphisms independently of the choice of pushforwards. -/
 theorem map_classOf {A B : C} (f : A ⟶ B) (x : Fiber 𝓕.p A) (y : Fiber 𝓕.p B)
-    (a : x.val ⟶ y.val) [𝓕.p.IsHomLift f a] :
+    (a : x.1 ⟶ y.1) [𝓕.p.IsHomLift f a] :
     (isomorphismClasses 𝓕 h𝓕).map f (classOf 𝓕 h𝓕 x) = classOf 𝓕 h𝓕 y := by
   let q := toIsomorphismClasses 𝓕 h𝓕
-  have : (Functor.Elements.π (isomorphismClasses 𝓕 h𝓕)).IsHomLift f (q.map a) :=
+  have : (CategoryOfElements.π (isomorphismClasses 𝓕 h𝓕)).IsHomLift f (q.map a) :=
     BasedFunctor.preserves_isHomLift q f a
-  have h := IsHomLift.fac (Functor.Elements.π (isomorphismClasses 𝓕 h𝓕)) f (q.map a)
+  have h := IsHomLift.fac (CategoryOfElements.π (isomorphismClasses 𝓕 h𝓕)) f (q.map a)
   dsimp only [classOf]
   rw [h]
-  exact (map_cast _ ((q.w_obj x.val).trans x.property) ((q.w_obj y.val).trans y.property)
-    (q.map a).hom (q.obj x.val).val).trans
+  exact (map_cast _ ((q.w_obj x.1).trans x.2) ((q.w_obj y.1).trans y.2)
+    (q.map a).val (q.obj x.1).2).trans
       (congrArg (cast (congrArg (isomorphismClasses 𝓕 h𝓕).obj
-        ((q.w_obj y.val).trans y.property))) (q.map a).map_val)
+        ((q.w_obj y.1).trans y.2))) (q.map a).property)
 
 /-- Every associated class has an object representative in the fibre. -/
 theorem classOf_surjective (A : C) : Function.Surjective (classOf 𝓕 h𝓕 (A := A)) := by
@@ -560,7 +556,7 @@ theorem mapIsomorphismClasses_naturality {A B : C} (f : A ⟶ B)
     mapIsomorphismClasses h𝓕 h𝓖 φ B ((isomorphismClasses 𝓕 h𝓕).map f z) =
       (isomorphismClasses 𝓖 h𝓖).map f (mapIsomorphismClasses h𝓕 h𝓖 φ A z) := by
   obtain ⟨x, rfl⟩ := classOf_surjective 𝓕 h𝓕 A z
-  obtain ⟨y, a, ha⟩ := h𝓕.exists_lift f.op (Opposite.op x.val) (congrArg Opposite.op x.property)
+  obtain ⟨y, a, ha⟩ := h𝓕.exists_lift f.op (Opposite.op x.1) (congrArg Opposite.op x.2)
   have ha' : 𝓕.p.IsHomLift f a.unop := isHomLift_unop 𝓕.p f.op a (inst := ha)
   let y' : Fiber 𝓕.p B := ⟨y.unop, IsHomLift.codomain_eq 𝓕.p f a.unop⟩
   rw [map_classOf 𝓕 h𝓕 f x y' a.unop, mapIsomorphismClasses_classOf,
@@ -576,7 +572,7 @@ noncomputable def isomorphismClassesMap :
   app A := ↾fun z ↦ ⟨mapIsomorphismClasses h𝓕 h𝓖 φ A z.down⟩
   naturality {A B} f := by
     ext z
-    exact ULift.ext (mapIsomorphismClasses_naturality h𝓕 h𝓖 φ f z.down)
+    exact ULift.ext _ _ (mapIsomorphismClasses_naturality h𝓕 h𝓖 φ f z.down)
 
 end
 

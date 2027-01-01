@@ -95,13 +95,13 @@ private theorem finitePresentation_of_instances {X S : Scheme.{u}} (f : X ⟶ S)
 private theorem finite_and_etale_app_of_le {X S : Scheme.{u}} (f : X ⟶ S) [QuasiCompact f]
     [QuasiSeparated f] {U : S.Opens} (hU : IsAffineOpen U) (hfin : RingHom.Finite (f.app U).hom)
     (het : RingHom.Etale (f.app U).hom) :
-    ∀ V : S.affineOpens, V.val ≤ U →
-      letI : Algebra Γ(S, V.val) Γ(X, f ⁻¹ᵁ V.val) := (f.app V.val).hom.toAlgebra
-      Module.Finite Γ(S, V.val) Γ(X, f ⁻¹ᵁ V.val) ∧ Algebra.Etale Γ(S, V.val) Γ(X, f ⁻¹ᵁ V.val) :=
+    ∀ V : S.affineOpens, V.1 ≤ U →
+      letI : Algebra Γ(S, V.1) Γ(X, f ⁻¹ᵁ V.1) := (f.app V.1).hom.toAlgebra
+      Module.Finite Γ(S, V.1) Γ(X, f ⁻¹ᵁ V.1) ∧ Algebra.Etale Γ(S, V.1) Γ(X, f ⁻¹ᵁ V.1) :=
   fun V hVU => ⟨app_of_le f RingHom.finite_respectsIso RingHom.finite_localizationPreserves.away
-      RingHom.finite_ofLocalizationSpan hU V.property hVU hfin,
+      RingHom.finite_ofLocalizationSpan hU V.2 hVU hfin,
     app_of_le f RingHom.Etale.respectsIso RingHom.Etale.propertyIsLocal.localizationAwayPreserves
-      RingHom.Etale.ofLocalizationSpan hU V.property hVU het⟩
+      RingHom.Etale.ofLocalizationSpan hU V.2 hVU het⟩
 
 /-- **[Stacks, Tag 0G7Y].** Let `f : X ⟶ S` be proper, flat and of finite presentation and let
 `s ∈ S` be a point whose fibre `X_s` is geometrically reduced. Then there is an affine open
@@ -116,9 +116,9 @@ theorem exists_open_finiteEtale_and_derivedPushforward_splitting {X S : Scheme.{
     (hfp : FinitePresentation f) [IsProper f] [Flat f] (s : S)
     (hred : GeometricallyReduced (f.fiberToSpecResidueField s)) :
     ∃ U : S.Opens, s ∈ U ∧ IsAffineOpen U ∧
-      (∀ V : S.affineOpens, V.val ≤ U →
-        letI : Algebra Γ(S, V.val) Γ(X, f ⁻¹ᵁ V.val) := (f.app V.val).hom.toAlgebra
-        Module.Finite Γ(S, V.val) Γ(X, f ⁻¹ᵁ V.val) ∧ Algebra.Etale Γ(S, V.val) Γ(X, f ⁻¹ᵁ V.val)) ∧
+      (∀ V : S.affineOpens, V.1 ≤ U →
+        letI : Algebra Γ(S, V.1) Γ(X, f ⁻¹ᵁ V.1) := (f.app V.1).hom.toAlgebra
+        Module.Finite Γ(S, V.1) Γ(X, f ⁻¹ᵁ V.1) ∧ Algebra.Etale Γ(S, V.1) Γ(X, f ⁻¹ᵁ V.1)) ∧
       ∃ b : ℤ, 1 ≤ b ∧ ∀ (hX : HasDerivedCategory.{w} (f ⁻¹ᵁ U).toScheme.Modules)
         (hU : HasDerivedCategory.{w} U.toScheme.Modules),
         letI := hX
@@ -156,7 +156,7 @@ theorem exists_open_finiteEtale_and_derivedPushforward_splitting {X S : Scheme.{
   let U : S.Opens := S.basicOpen h
   have hsU : s ∈ U := by
     rw [← hx]
-    change x ∈ φ ⁻¹ᵁ S.basicOpen h
+    show x ∈ φ ⁻¹ᵁ S.basicOpen h
     rw [hW.fromSpec_preimage_basicOpen]
     exact hh
   have hUaff : IsAffineOpen U := hW.basicOpen h

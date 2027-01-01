@@ -91,13 +91,6 @@ dévissage of Stacks 09RI runs on, and the one of them that is a reduction is co
 * [Stacks Project, Lemma 75.14.2 (Tag 08H6)](https://stacks.math.columbia.edu/tag/08H6)
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Cardinal
@@ -109,16 +102,6 @@ namespace AlgebraicGeometry.Space
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 attribute [local instance 10000] HasDerivedCategory.standard
-
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
-this shortcut). -/
-local instance hasPullbacks_presheaf_LimitSystemColimEtaleInductionAffEssSurj :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_LimitSystemColimEtaleInductionAffEssSurj
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
 
 /-! ### Two isomorphisms of fibre products of presheaves -/
 
@@ -332,17 +315,17 @@ what stands between it and the proved square step of
 theorem smallEtalePerfectObjectsDescend_of_edsStep
     (hstep : ∀ (W V : SpacesEtale B S hS
         ⟨(stagesSystem D).obj (op (baseStage D)), D.algebraicSpace D.base⟩)
-      (U : Subfunctor W.obj.left.obj) (f : V.obj.left.obj ⟶ W.obj.left.obj),
-      f ≫ W.obj.hom.hom = V.obj.hom.hom →
-      IsElementaryDistinguishedSquare B S hS W.obj.left.property U f →
-      IsQuasiCompactSpace B S hS W.obj.left.obj →
-      IsAbsolutelyQuasiSeparated B S hS hZ W.obj.left.obj →
+      (U : Subfunctor W.1.left.1) (f : V.1.left.1 ⟶ W.1.left.1),
+      f ≫ W.1.hom.hom = V.1.hom.hom →
+      IsElementaryDistinguishedSquare B S hS W.1.left.property U f →
+      IsQuasiCompactSpace B S hS W.1.left.1 →
+      IsAbsolutelyQuasiSeparated B S hS hZ W.1.left.1 →
       IsQuasiCompactSpace B S hS U.toFunctor →
-      IsAffineSpace B S hS V.obj.left.obj →
-      D.SmallEtaleRestrictedObjectsDescend (U.ι ≫ W.obj.hom.hom) →
-      D.SmallEtaleRestrictedObjectsDescend V.obj.hom.hom →
-      D.SmallEtaleRestrictedObjectsDescend (pullback.fst U.ι f ≫ U.ι ≫ W.obj.hom.hom) →
-      D.SmallEtaleRestrictedObjectsDescend W.obj.hom.hom) :
+      IsAffineSpace B S hS V.1.left.1 →
+      D.SmallEtaleRestrictedObjectsDescend (U.ι ≫ W.1.hom.hom) →
+      D.SmallEtaleRestrictedObjectsDescend V.1.hom.hom →
+      D.SmallEtaleRestrictedObjectsDescend (pullback.fst U.ι f ≫ U.ι ≫ W.1.hom.hom) →
+      D.SmallEtaleRestrictedObjectsDescend W.1.hom.hom) :
     (stagesSituation D).SmallEtalePerfectObjectsDescend := by
   have key := qcqs_induction_on_self B S hS hZ
     ⟨(stagesSystem D).obj (op (baseStage D)), D.algebraicSpace D.base⟩

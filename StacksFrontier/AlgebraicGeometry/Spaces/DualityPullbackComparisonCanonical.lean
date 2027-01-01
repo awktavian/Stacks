@@ -49,17 +49,6 @@ functorial in `K` and compatible with distinguished triangles.
 * [Stacks Project, Tag 08F5](https://stacks.math.columbia.edu/tag/08F5)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.commShift_quasicoherentDerivedPushforward
-attribute [local instance]
-  AlgebraicGeometry.Space.derivedCategoryB_isQuasicoherentOnSite_isStableUnderShift
-attribute [local instance] AlgebraicGeometry.Space.derivedModulePushforward_commShift
-attribute [local instance] AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleDerivedModuleAdjunction_commShift
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated.K0
@@ -69,8 +58,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance]
-  PullbackComparisonData.compareWithPullbackSource_commShift_of_commShift_flip
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -78,9 +65,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable (B S hS) in
 /-- The derived tensor product of `D_QCoh(𝒪_X)`, the restriction of `- ⊗^L_{𝒪_X} -`. -/
 def quasicoherentDerivedTensor (X : AlgebraicSpaces B S hS) :
-    QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property ⥤
-      QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property ⥤
-        QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property :=
+    QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2 ⥤
+      QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2 ⥤
+        QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2 :=
   liftBifunctor (QcohDerived B S hS X) (smallEtaleDerivedTensor B S hS X)
     (fun K L hK hL => qcohDerived_smallEtaleDerivedTensor X K L hK hL)
 
@@ -116,22 +103,21 @@ abbrev quasicoherentPullbackComparisonData (f : X ⟶ Y)
 
 /-! ### Compatibility of the data with the shift -/
 
+attribute [local instance 5000] SheafOfModules.instAbelian
+
 /-- Fixing its second argument, the derived tensor product of `D_QCoh(𝒪_X)` commutes with the
 shift. -/
-@[instance_reducible]
-def quasicoherentDerivedTensor_flip_obj_commShift (X : AlgebraicSpaces B S hS)
-    (T : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property) :
+instance quasicoherentDerivedTensor_flip_obj_commShift (X : AlgebraicSpaces B S hS)
+    (T : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :
     ((quasicoherentDerivedTensor B S hS X).flip.obj T).CommShift ℤ :=
   liftBifunctorCommShiftLeft (QcohDerived B S hS X) (smallEtaleDerivedTensor B S hS X)
     (fun K L hK hL => qcohDerived_smallEtaleDerivedTensor X K L hK hL)
     (smallEtaleDerivedTensorProduct B S hS X).commShift_left T
 
-attribute [local instance] AlgebraicGeometry.Space.quasicoherentDerivedTensor_flip_obj_commShift
-
 /-- A morphism in the second argument of the derived tensor product of `D_QCoh(𝒪_X)` gives a
 transformation commuting with the shift. -/
-theorem quasicoherentDerivedTensor_flip_map_commShift (X : AlgebraicSpaces B S hS)
-    {T T' : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property} (g : T ⟶ T') :
+instance quasicoherentDerivedTensor_flip_map_commShift (X : AlgebraicSpaces B S hS)
+    {T T' : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2} (g : T ⟶ T') :
     NatTrans.CommShift ((quasicoherentDerivedTensor B S hS X).flip.map g) ℤ :=
   liftBifunctor_flip_map_commShift (QcohDerived B S hS X) (smallEtaleDerivedTensor B S hS X)
     (fun K L hK hL => qcohDerived_smallEtaleDerivedTensor X K L hK hL)
@@ -139,25 +125,17 @@ theorem quasicoherentDerivedTensor_flip_map_commShift (X : AlgebraicSpaces B S h
     (fun g => (Stacks.SheafOfModules.canonicalDerivedTensorProduct
       _).commShift₂.commShift_flip_map g) g
 
-attribute [local instance] AlgebraicGeometry.Space.quasicoherentDerivedTensor_flip_map_commShift
-
 /-- The inclusion of `D_QCoh(𝒪_Y)` followed by `Lf^*` commutes with the shift. -/
-@[instance_reducible]
-def ι_comp_smallEtaleDerivedModulePullback_commShift (f : X ⟶ Y) :
+instance ι_comp_smallEtaleDerivedModulePullback_commShift (f : X ⟶ Y) :
     ((QcohDerived B S hS Y).ι ⋙ smallEtaleDerivedModulePullback B S hS f).CommShift ℤ :=
   @Functor.CommShift.comp _ _ _ _ _ _ _ _ ℤ _ _ _ _ inferInstance
     (commShift_smallEtaleDerivedModulePullback B S hS f)
 
-attribute [local instance] AlgebraicGeometry.Space.ι_comp_smallEtaleDerivedModulePullback_commShift
-
 /-- `Lf^*` on `D_QCoh` commutes with the shift. -/
-@[instance_reducible]
-def commShift_quasicoherentDerivedModulePullback (f : X ⟶ Y) :
+instance commShift_quasicoherentDerivedModulePullback (f : X ⟶ Y) :
     (quasicoherentDerivedModulePullback f).CommShift ℤ :=
   @Functor.CommShift.ofComp _ _ _ _ _ _ _ _ _ (quasicoherentDerivedModulePullbackCompιIso f) _ _
     ℤ _ _ _ _ inferInstance (ι_comp_smallEtaleDerivedModulePullback_commShift f)
-
-attribute [local instance] AlgebraicGeometry.Space.commShift_quasicoherentDerivedModulePullback
 
 /-- The adjunction `Lf^* ⊣ Rf_*` on `D_QCoh` is compatible with the shifts. -/
 instance quasicoherentDerivedModuleAdjunction_commShift (f : X ⟶ Y)
@@ -190,9 +168,9 @@ instance quasicoherentDerivedModuleAdjunction_commShift (f : X ⟶ Y)
 
 /-- Stacks 07A4 on `D_QCoh`, with its second argument fixed, commutes with the shift in the
 first. -/
-theorem quasicoherentPullbackComparisonData_tensorPullbackComparisonFlip_commShift
+instance quasicoherentPullbackComparisonData_tensorPullbackComparisonFlip_commShift
     (f : X ⟶ Y) (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (G : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property) :
+    (G : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
     NatTrans.CommShift
       ((quasicoherentPullbackComparisonData f hfqc hfqs).tensorPullbackComparisonFlip G) ℤ :=
   NatTrans.commShift_of_conj_lift (quasicoherentDerivedModulePullbackCompιIso f)
@@ -248,22 +226,19 @@ theorem quasicoherentPullbackComparisonData_tensorPullbackComparisonFlip_commShi
       refine Eq.trans ?_ (Category.comp_id _).symm
       rfl)
 
-attribute [local instance]
-  AlgebraicGeometry.Space.quasicoherentPullbackComparisonData_tensorPullbackComparisonFlip_commShift
-
 /-! ### The projection formula on `D_QCoh` -/
 
 /-- The projection-formula map of the data on `D_QCoh` is the projection-formula map
 `K ⊗^L Rf_*E ⟶ Rf_*(Lf^*K ⊗^L E)` of `D(𝒪_Y)`. -/
 theorem quasicoherentPullbackComparisonData_projectionFormulaMap_hom (f : X ⟶ Y)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (E : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property)
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property) :
+    (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
     ((quasicoherentPullbackComparisonData f hfqc hfqs).projectionFormulaMap E K).hom =
       smallEtaleProjectionFormulaMapSnd f K.obj E.obj := by
   refine (ι_map_quasicoherentDerivedModuleAdjunction_homEquiv B S hS f hfqc hfqs _ _ _).trans ?_
   have h2 := ι_map_quasicoherentDerivedModuleAdjunction_counit_app B S hS f hfqc hfqs E
-  change (smallEtaleDerivedModuleAdjunction B S hS f).homEquiv _ _
+  show (smallEtaleDerivedModuleAdjunction B S hS f).homEquiv _ _
       ((smallEtaleDerivedPullbackTensorIso f).hom.app (K.obj, _) ≫
         ((smallEtaleDerivedTensor B S hS X).map (𝟙 _)).app _ ≫
           ((smallEtaleDerivedTensor B S hS X).obj _).map
@@ -280,8 +255,8 @@ theorem quasicoherentPullbackComparisonData_projectionFormulaMap_hom (f : X ⟶ 
 /-- **Stacks 08IN on `D_QCoh`**: the projection-formula map of the data is invertible. -/
 instance isIso_quasicoherentPullbackComparisonData_projectionFormulaMap (f : X ⟶ Y)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (E : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property)
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property) :
+    (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
     IsIso ((quasicoherentPullbackComparisonData f hfqc hfqs).projectionFormulaMap E K) := by
   have h := isIso_smallEtaleProjectionFormulaMapSnd B S hS f hfqc hfqs K.obj K.property E.obj
     E.property
@@ -293,7 +268,7 @@ instance isIso_quasicoherentPullbackComparisonData_projectionFormulaMap (f : X �
 variable (B S hS) in
 /-- The right unitor `K ⊗^L 𝒪_X ≅ K` of the derived tensor product of `D_QCoh(𝒪_X)`. -/
 def quasicoherentDerivedTensorRightUnitor (X : AlgebraicSpaces B S hS) :
-    (quasicoherentDerivedTensor B S hS X).flip.obj (derivedStructureSheaf B S hS X.obj X.property) ≅
+    (quasicoherentDerivedTensor B S hS X).flip.obj (derivedStructureSheaf B S hS X.1 X.2) ≅
       𝟭 _ :=
   NatIso.ofComponents
     (fun K => ObjectProperty.isoMk _
@@ -302,38 +277,37 @@ def quasicoherentDerivedTensorRightUnitor (X : AlgebraicSpaces B S hS) :
       ((smallEtaleDerivedTensorProduct B S hS X).unitComplexNatIso.hom.naturality h.hom))
 
 /-- The right unitor of `D_QCoh(𝒪_X)` commutes with the shift. -/
-theorem quasicoherentDerivedTensorRightUnitor_commShift (X : AlgebraicSpaces B S hS) :
+instance quasicoherentDerivedTensorRightUnitor_commShift (X : AlgebraicSpaces B S hS) :
     NatTrans.CommShift (quasicoherentDerivedTensorRightUnitor B S hS X).hom ℤ :=
   NatTrans.commShift_of_conj_app (QcohDerived B S hS X).ι
     (liftBifunctorFlipObjCompιIso (QcohDerived B S hS X) (smallEtaleDerivedTensor B S hS X)
       (fun K L hK hL => qcohDerived_smallEtaleDerivedTensor X K L hK hL)
-      (derivedStructureSheaf B S hS X.obj X.property))
+      (derivedStructureSheaf B S hS X.1 X.2))
     (Functor.leftUnitor (QcohDerived B S hS X).ι)
     (Functor.whiskerLeft (QcohDerived B S hS X).ι
         (smallEtaleDerivedTensorProduct B S hS X).unitComplexNatIso.hom ≫
       (Functor.rightUnitor (QcohDerived B S hS X).ι).hom)
     (quasicoherentDerivedTensorRightUnitor B S hS X).hom
-    (hF := quasicoherentDerivedTensor_flip_obj_commShift X
-        (derivedStructureSheaf B S hS X.obj X.property))
+    (hF := quasicoherentDerivedTensor_flip_obj_commShift X (derivedStructureSheaf B S hS X.1 X.2))
     (hF' := @Functor.CommShift.comp _ _ _ _ _ _ _ _ ℤ _ _ _ _ inferInstance
       ((smallEtaleDerivedTensorProduct B S hS X).commShift_left
-        (derivedStructureSheaf B S hS X.obj X.property).obj))
+        (derivedStructureSheaf B S hS X.1 X.2).obj))
     (heF := @Functor.CommShift.ofComp_compatibility _ _ _ _ _ _ _ _ _
       (liftBifunctorFlipObjCompιIso (QcohDerived B S hS X) (smallEtaleDerivedTensor B S hS X)
         (fun K L hK hL => qcohDerived_smallEtaleDerivedTensor X K L hK hL)
-        (derivedStructureSheaf B S hS X.obj X.property)) _ _ ℤ _ _ _ _ inferInstance
+        (derivedStructureSheaf B S hS X.1 X.2)) _ _ ℤ _ _ _ _ inferInstance
       (@Functor.CommShift.comp _ _ _ _ _ _ _ _ ℤ _ _ _ _ inferInstance
         ((smallEtaleDerivedTensorProduct B S hS X).commShift_left
-          (derivedStructureSheaf B S hS X.obj X.property).obj)))
+          (derivedStructureSheaf B S hS X.1 X.2).obj)))
     (hθ := @NatTrans.CommShift.comp _ _ _ _ _ _ _ _ _ ℤ _ _ _
       (@Functor.CommShift.comp _ _ _ _ _ _ _ _ ℤ _ _ _ _ inferInstance
         ((smallEtaleDerivedTensorProduct B S hS X).commShift_left
-          (derivedStructureSheaf B S hS X.obj X.property).obj))
+          (derivedStructureSheaf B S hS X.1 X.2).obj))
       (@Functor.CommShift.comp _ _ _ _ _ _ _ _ ℤ _ _ _ _ inferInstance (Functor.CommShift.id _))
       inferInstance
       (@NatTrans.CommShift.whiskerLeft _ _ _ _ _ _ _ _ _ _ ℤ _ _ _ _ inferInstance
         ((smallEtaleDerivedTensorProduct B S hS X).commShift_left _) (Functor.CommShift.id _)
-        (Stacks.SheafOfModules.unitNatIso_commShift (smallEtaleRingedSite B S hS X.obj X.property)))
+        (Stacks.SheafOfModules.unitNatIso_commShift (smallEtaleRingedSite B S hS X.1 X.2)))
       (@NatTrans.CommShift.rightUnitor _ _ _ _ _ ℤ _ _ _ inferInstance))
     (fun K => by
       simp only [liftBifunctorFlipObjCompιIso_hom_app, NatTrans.comp_app,
@@ -343,29 +317,27 @@ theorem quasicoherentDerivedTensorRightUnitor_commShift (X : AlgebraicSpaces B S
       refine Eq.trans ?_ (Category.comp_id _).symm
       rfl)
 
-attribute [local instance] AlgebraicGeometry.Space.quasicoherentDerivedTensorRightUnitor_commShift
-
 /-! ### Stacks 0E5P -/
 
 section RightAdjoint
 
-variable (hZ : B.Contains (⊤_ Scheme.{u})) (f : X ⟶ Y) (hXqc : IsQuasiCompactSpace B S hS X.obj)
-  (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
-  (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj)
+variable (hZ : B.Contains (⊤_ Scheme.{u})) (f : X ⟶ Y) (hXqc : IsQuasiCompactSpace B S hS X.1)
+  (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+  (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
 
 /-- The data of Stacks 0E5P for a morphism of quasi-compact quasi-separated algebraic spaces. -/
 abbrev quasicoherentDualityData : PullbackComparisonData B S hS f :=
   quasicoherentPullbackComparisonData f
-    (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.property hYqs hXqc f.hom)
-    (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.property hXqs f.hom)
+    (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.2 hYqs hXqc f.hom)
+    (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.2 hXqs f.hom)
 
 /-- The adjunction `Rf_* ⊣ a` on `D_QCoh` of Stacks 0E55, for the data of Stacks 0E5P. -/
 abbrev quasicoherentDualityAdjunction :
     (quasicoherentDualityData hZ f hXqc hXqs hYqs).pushforward ⊣
       quasicoherentDerivedRightAdjoint hZ f hXqc hXqs hYqs :=
   quasicoherentDerivedRightAdjointAdjunction hZ f hXqc hXqs hYqs
-    (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.property hYqs hXqc f.hom)
-    (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.property hXqs f.hom)
+    (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.2 hYqs hXqc f.hom)
+    (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.2 hXqs f.hom)
 
 /-- The right adjoint `a` of `Rf_*` on `D_QCoh` (Stacks 0E55) commutes with the shift, as the
 right adjoint of a functor commuting with the shift. -/
@@ -383,7 +355,7 @@ instance quasicoherentDualityAdjunction_commShift :
 `Rf_*(Lf^*K ⊗^L a(L)) ≅ K ⊗^L Rf_*a(L)` (Stacks 08IN) followed by `K` tensored with the trace
 map `Rf_*a(L) ⟶ L`. -/
 def quasicoherentDerivedCompareWithPullbackTensor
-    (K L : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property) :
+    (K L : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
     ((quasicoherentDerivedTensor B S hS X).obj ((quasicoherentDerivedModulePullback f).obj K)).obj
         ((quasicoherentDerivedRightAdjoint hZ f hXqc hXqs hYqs).obj L) ⟶
       (quasicoherentDerivedRightAdjoint hZ f hXqc hXqs hYqs).obj
@@ -399,7 +371,7 @@ followed by `a` of the unitor, is functorial in `K`. -/
 def quasicoherentDerivedCompareWithPullback :
     quasicoherentDerivedModulePullback f ⋙ (quasicoherentDerivedTensor B S hS X).flip.obj
         ((quasicoherentDerivedRightAdjoint hZ f hXqc hXqs hYqs).obj
-          (derivedStructureSheaf B S hS Y.obj Y.property)) ⟶
+          (derivedStructureSheaf B S hS Y.1 Y.2)) ⟶
       quasicoherentDerivedRightAdjoint hZ f hXqc hXqs hYqs :=
   (quasicoherentDualityData hZ f hXqc hXqs hYqs).compareWithPullbackNatTrans
     (quasicoherentDualityAdjunction hZ f hXqc hXqs hYqs)
@@ -408,10 +380,10 @@ def quasicoherentDerivedCompareWithPullback :
 /-- The component of Stacks 0E5P at `K` is the two-variable map at `(K, 𝒪_Y)` followed by `a` of
 the unitor `K ⊗^L 𝒪_Y ≅ K`. -/
 theorem quasicoherentDerivedCompareWithPullback_app
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property) :
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
     (quasicoherentDerivedCompareWithPullback hZ f hXqc hXqs hYqs).app K =
       quasicoherentDerivedCompareWithPullbackTensor hZ f hXqc hXqs hYqs K
-          (derivedStructureSheaf B S hS Y.obj Y.property) ≫
+          (derivedStructureSheaf B S hS Y.1 Y.2) ≫
         (quasicoherentDerivedRightAdjoint hZ f hXqc hXqs hYqs).map
           ((quasicoherentDerivedTensorRightUnitor B S hS Y).hom.app K) :=
   rfl
@@ -424,7 +396,7 @@ theorem quasicoherentDerivedCompareWithPullback_commShift :
     NatTrans.CommShift (quasicoherentDerivedCompareWithPullback hZ f hXqc hXqs hYqs) ℤ := by
   have := (quasicoherentDualityData hZ f hXqc hXqs hYqs).projectionFormulaNatTrans_commShift
     ((quasicoherentDerivedRightAdjoint hZ f hXqc hXqs hYqs).obj
-      (derivedStructureSheaf B S hS Y.obj Y.property))
+      (derivedStructureSheaf B S hS Y.1 Y.2))
   exact PullbackComparisonData.compareWithPullbackNatTrans_commShift_of_commShift_flip
     (quasicoherentDualityData hZ f hXqc hXqs hYqs)
     (quasicoherentDualityAdjunction hZ f hXqc hXqs hYqs)

@@ -122,18 +122,18 @@ noncomputable def isColimitCokernelCoforkCofan {Jdx : Type w} {Qj Pj Nj : Jdx �
   haveI : Epi b := epi_of_isColimit_cofan hN hb fun j ↦ Cofork.IsColimit.epi (hbj j)
   CokernelCofork.IsColimit.ofπ' _ _ fun {_} k hk ↦ by
     refine ⟨Cofan.IsColimit.desc hN fun j ↦ (CokernelCofork.IsColimit.desc' (hbj j)
-      (pinj j ≫ k) ?_).val, ?_⟩
+      (pinj j ≫ k) ?_).1, ?_⟩
     · rw [← Category.assoc, ← ha j, Category.assoc, hk, comp_zero]
     · refine Cofan.IsColimit.hom_ext hP _ _ fun j ↦ ?_
       have hd : ninj j ≫ Cofan.IsColimit.desc hN (fun j ↦ (CokernelCofork.IsColimit.desc'
             (hbj j) (pinj j ≫ k) (by rw [← Category.assoc, ← ha j, Category.assoc, hk,
-              comp_zero])).val) =
+              comp_zero])).1) =
           (CokernelCofork.IsColimit.desc' (hbj j) (pinj j ≫ k)
-            (by rw [← Category.assoc, ← ha j, Category.assoc, hk, comp_zero])).val :=
+            (by rw [← Category.assoc, ← ha j, Category.assoc, hk, comp_zero])).1 :=
         Cofan.IsColimit.fac hN _ j
       change pinj j ≫ b ≫ _ = pinj j ≫ k
       rw [← Category.assoc, hb j, Category.assoc, hd]
-      exact (CokernelCofork.IsColimit.desc' (hbj j) (pinj j ≫ k) _).property
+      exact (CokernelCofork.IsColimit.desc' (hbj j) (pinj j ≫ k) _).2
 
 end ZeroMorphisms
 
@@ -249,10 +249,6 @@ theorem HasGlobalPresentation.of_isColimit
     {K : Type (max r m)} [Category.{max r m} K] {D : K ⥤ SheafOfModules.{max r m} R}
     {c : Cocone D} (hc : IsColimit c) (hD : ∀ k, (D.obj k).HasGlobalPresentation) :
     c.pt.HasGlobalPresentation := by
-  have : ∀ I : Type (max m r), HasColimitsOfShape (Discrete I) (SheafOfModules.{max r m} R) :=
-    fun I ↦
-      @SheafOfModules.instHasColimitsOfShapeOfPresheafOfModulesObjFunctorOppositeRingCatIsSheaf
-        _ _ _ R _ _ (Discrete I) _ (PresheafOfModules.hasColimitsOfShape _ _)
   have hf : ∀ q : Σ k₁ k₂ : K, k₁ ⟶ k₂,
       Sigma.ι (fun q : Σ k₁ k₂ : K, k₁ ⟶ k₂ ↦ D.obj q.1) q ≫
           Sigma.desc (fun q : Σ k₁ k₂ : K, k₁ ⟶ k₂ ↦

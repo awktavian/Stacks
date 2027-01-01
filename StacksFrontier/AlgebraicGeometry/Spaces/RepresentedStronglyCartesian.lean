@@ -52,8 +52,7 @@ theorem isPullback_preimage_of_isStronglyCartesian
         IsAlgebraicSpace B S hS F))
       (yoneda : BigFppfOver B S hS ⥤ (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)} (m : A ⟶ C)
     (hm : (spacesProjection B S hS).IsStronglyCartesian m.right m)
-    {ZA ZC : BigFppfOver B S hS} (eA : yoneda.obj ZA ≅ A.left.obj) (eC : yoneda.obj ZC ≅
-        C.left.obj) :
+    {ZA ZC : BigFppfOver B S hS} (eA : yoneda.obj ZA ≅ A.left.1) (eC : yoneda.obj ZC ≅ C.left.1) :
     IsPullback (Yoneda.fullyFaithful.preimage (eA.hom ≫ m.left.hom ≫ eC.inv))
       (Yoneda.fullyFaithful.preimage (eA.hom ≫ A.hom))
       (Yoneda.fullyFaithful.preimage (eC.hom ≫ C.hom)) m.right := by
@@ -72,8 +71,7 @@ theorem isPullback_toScheme_preimage_of_isStronglyCartesian
         IsAlgebraicSpace B S hS F))
       (yoneda : BigFppfOver B S hS ⥤ (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)} (m : A ⟶ C)
     (hm : (spacesProjection B S hS).IsStronglyCartesian m.right m)
-    {ZA ZC : BigFppfOver B S hS} (eA : yoneda.obj ZA ≅ A.left.obj) (eC : yoneda.obj ZC ≅
-        C.left.obj) :
+    {ZA ZC : BigFppfOver B S hS} (eA : yoneda.obj ZA ≅ A.left.1) (eC : yoneda.obj ZC ≅ C.left.1) :
     IsPullback
       ((BigFppfOver.toScheme B S hS).map
         (Yoneda.fullyFaithful.preimage (eA.hom ≫ m.left.hom ≫ eC.inv)))

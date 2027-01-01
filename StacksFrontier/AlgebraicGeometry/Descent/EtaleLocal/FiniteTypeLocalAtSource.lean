@@ -39,6 +39,8 @@ There are no new definitions.
 
 ## Main results
 
+* `RingHom.finiteType_of_finiteType_comp`: if `R → A → B` has `R → B` of finite type, then
+  `A → B` is of finite type.
 * `AlgebraicGeometry.LocallyOfFiniteType.of_comp`: **Stacks 01T8**.
 * `AlgebraicGeometry.LocallyOfFiniteType.isLocalAtSource_etalePrecoverage`: being locally of
   finite type is local on the source for the étale topology.
@@ -82,6 +84,17 @@ open CategoryTheory
 
 universe u
 
+namespace RingHom
+
+/-- If the composite of `f : R →+* A` with `g : A →+* B` is of finite type, then `g` is of finite
+type: a finite set of generators of `B` as an `R`-algebra generates it as an `A`-algebra. -/
+theorem finiteType_of_finiteType_comp {R A B : Type u} [CommRing R] [CommRing A] [CommRing B]
+    (f : R →+* A) (g : A →+* B) (h : (g.comp f).FiniteType) : g.FiniteType := by
+  algebraize [f, g, g.comp f]
+  exact Algebra.FiniteType.of_restrictScalars_finiteType R A B
+
+end RingHom
+
 namespace AlgebraicGeometry
 
 /-- **Stacks Project, Tag 01T8.** If a composite of morphisms of schemes is locally of finite
@@ -90,7 +103,7 @@ type, then so is its first factor. -/
 theorem LocallyOfFiniteType.of_comp {X Y Z : Scheme.{u}} {f : X ⟶ Y} {g : Y ⟶ Z}
     (h : LocallyOfFiniteType (f ≫ g)) : LocallyOfFiniteType f :=
   HasRingHomProperty.of_comp (P := @LocallyOfFiniteType.{u}) (Q := RingHom.FiniteType)
-    (fun _ _ hfg => RingHom.FiniteType.of_comp_finiteType hfg) h
+    (fun f g hfg => RingHom.finiteType_of_finiteType_comp f g hfg) h
 
 /-- Being locally of finite type is local on the source for the étale topology.
 

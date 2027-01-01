@@ -140,14 +140,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/- Lean v4.35.0: instance search for these limits on presheaves of the big fppf site times out;
-supply them directly. -/
-local instance hasLimitsOfSize_presheaf_UniversalThickeningEtaleLocalization :
-    HasLimitsOfSize.{0, 0} ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-local instance hasLimitsOfShape_discrete_presheaf_UniversalThickeningEtaleLocalization
-    (J : Type) : HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  HasLimitsOfSize.has_limits_of_shape _
-
 /-! ### Descending the base along a formally étale morphism -/
 
 /-- **The converse of Stacks 0604.**  Let `V ⊂ V'` be a first-order thickening of algebraic
@@ -322,21 +314,21 @@ and `c` to be the canonical projection of that inverse image. -/
 noncomputable def conormalModuleEtaleLocalizationIso {Z' V' : AlgebraicSpaces B S hS}
     (Z : ClosedSubspaces B S hS Z'.obj) (g : V' ⟶ Z') (hg : IsEtale B S hS g.hom)
     (V : Subfunctor V'.obj) (hV : IsClosedSubspace B S hS V)
-    (c : V.toFunctor ⟶ Z.val.toFunctor) (hsq : IsPullback c V.ι Z.val.ι g.hom) :
+    (c : V.toFunctor ⟶ Z.1.toFunctor) (hsq : IsPullback c V.ι Z.1.ι g.hom) :
     (modulePullback B S hS
           (ObjectProperty.homMk c :
             (⟨V.toFunctor, hV.1⟩ : AlgebraicSpaces B S hS) ⟶
-              (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))).obj
+              (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))).obj
         (conormalModule B S hS Z' Z) ≅
       conormalModule B S hS V' ⟨V, hV⟩ := by
   -- Being cartesian over the inclusion of `Z` identifies `V` with the inverse image `g⁻¹(Z)`.
-  obtain rfl : V = Z.val.preimage g.hom := by
+  obtain rfl : V = Z.1.preimage g.hom := by
     have h := Subfunctor.range_eq_preimage_of_isPullback hsq.flip
     rwa [Subfunctor.range_ι, Subfunctor.range_ι] at h
   -- The projection is then the canonical one, the inclusion of a subfunctor being a
   -- monomorphism.
-  obtain rfl : c = Z.val.fromPreimage g.hom := by
-    refine (cancel_mono Z.val.ι).1 ?_
+  obtain rfl : c = Z.1.fromPreimage g.hom := by
+    refine (cancel_mono Z.1.ι).1 ?_
     rw [Subfunctor.fromPreimage_ι]
     exact hsq.w
   exact conormalModuleEtaleRestrictionIso B S hS g hg Z

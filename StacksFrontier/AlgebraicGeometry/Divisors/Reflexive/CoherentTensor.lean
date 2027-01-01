@@ -154,30 +154,31 @@ modules is symmetric: the hull of the braiding of the ordinary tensor product. -
 noncomputable def tensorObjComm (F G : CoherentReflexiveModules X) :
     tensorObj F G ≅ tensorObj G F :=
   (hullReflection X).mapIso (ObjectProperty.isoMk _
-    (Stacks.SheafOfModules.Invertible.tensorProductBraiding X.presheaf X.ringCatSheaf.property
+    (Stacks.SheafOfModules.Invertible.tensorProductBraiding X.presheaf X.ringCatSheaf.2
       F.obj.obj G.obj.obj))
 
 /-- The braiding of the ordinary tensor product of sheaves of modules is an involution. -/
 theorem tensorProductBraiding_hom_comp (Y : Scheme.{u})
     (A B : SheafOfModules.{u}
-      (Stacks.SheafOfModules.TensorSheafification.structureSheaf Y.presheaf
-          Y.ringCatSheaf.property)) :
-    (Stacks.SheafOfModules.Invertible.tensorProductBraiding Y.presheaf Y.ringCatSheaf.property
-        A B).hom ≫
-        (Stacks.SheafOfModules.Invertible.tensorProductBraiding Y.presheaf Y.ringCatSheaf.property
+      (Stacks.SheafOfModules.TensorSheafification.structureSheaf Y.presheaf Y.ringCatSheaf.2)) :
+    (Stacks.SheafOfModules.Invertible.tensorProductBraiding Y.presheaf Y.ringCatSheaf.2 A B).hom ≫
+        (Stacks.SheafOfModules.Invertible.tensorProductBraiding Y.presheaf Y.ringCatSheaf.2
           B A).hom = 𝟙 _ := by
   let : MonoidalCategory (PresheafOfModules.{u}
       (Stacks.SheafOfModules.TensorSheafification.structureSheaf Y.presheaf
-        Y.ringCatSheaf.property).obj) :=
-    PresheafOfModulesOfCommRing.monoidalCategory (R := Y.presheaf)
+        Y.ringCatSheaf.2).obj) :=
+    PresheafOfModules.monoidalCategory (R := Y.presheaf)
   let : SymmetricCategory (PresheafOfModules.{u}
       (Stacks.SheafOfModules.TensorSheafification.structureSheaf Y.presheaf
-        Y.ringCatSheaf.property).obj) :=
-    PresheafOfModulesOfCommRing.symmetricCategory (R := Y.presheaf)
-  let F :=
-    Stacks.SheafOfModules.Invertible.structureSheafification Y.presheaf Y.ringCatSheaf.property
-  exact (F.map_comp _ _).symm.trans
-    ((congrArg F.map (SymmetricCategory.symmetry A.val B.val)).trans (F.map_id _))
+        Y.ringCatSheaf.2).obj) :=
+    PresheafOfModules.symmetricCategory (R := Y.presheaf)
+  show (Stacks.SheafOfModules.TensorSheafification.sheafify Y.presheaf Y.ringCatSheaf.2).map
+        (β_ A.val B.val).hom ≫
+      (Stacks.SheafOfModules.TensorSheafification.sheafify Y.presheaf Y.ringCatSheaf.2).map
+        (β_ B.val A.val).hom = _
+  rw [← CategoryTheory.Functor.map_comp, SymmetricCategory.symmetry,
+    CategoryTheory.Functor.map_id]
+  rfl
 
 /-- **Stacks Project, Tag 0EBH.**  The internal-Hom adjunction of the category of coherent
 reflexive modules: morphisms out of the hull tensor product `ℱ ⊗_𝒞 𝒢` are morphisms of `ℱ` into

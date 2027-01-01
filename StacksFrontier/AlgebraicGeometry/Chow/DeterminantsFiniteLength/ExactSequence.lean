@@ -79,7 +79,7 @@ private lemma append_left_mem_spanBefore
     g j ∈ spanBefore (R := R)
       (fun k : Fin ell ↦ Fin.append g f (Fin.cast h k)) (Fin.cast h.symm a) := by
   refine Submodule.subset_span ⟨Fin.cast h.symm (Fin.castAdd m j), ?_, ?_⟩
-  · change (Fin.cast h.symm (Fin.castAdd m j)).val < (Fin.cast h.symm a).val
+  · show (Fin.cast h.symm (Fin.castAdd m j)).val < (Fin.cast h.symm a).val
     simpa only [Fin.val_cast, Fin.val_castAdd] using hj
   · simp
 
@@ -92,7 +92,7 @@ private lemma append_right_mem_spanBefore
     f j ∈ spanBefore (R := R)
       (fun k : Fin ell ↦ Fin.append g f (Fin.cast h k)) (Fin.cast h.symm a) := by
   refine Submodule.subset_span ⟨Fin.cast h.symm (Fin.natAdd n j), ?_, ?_⟩
-  · change (Fin.cast h.symm (Fin.natAdd n j)).val < (Fin.cast h.symm a).val
+  · show (Fin.cast h.symm (Fin.natAdd n j)).val < (Fin.cast h.symm a).val
     simpa only [Fin.val_cast, Fin.val_natAdd] using hj
   · simp
 
@@ -195,7 +195,7 @@ private lemma append_right_spanBefore
     rw [← hip.linearMap_ker_eq, LinearMap.mem_ker, map_sub, hpy, map_smul, hf a, sub_self]
   obtain ⟨z, hzi⟩ := LinearMap.mem_range.mp hrange
   have hiz : i z ∈ T := append_kernel_mem_spanBefore h i e he f b z
-  change r • f a ∈ T
+  show r • f a ∈ T
   rw [show r • f a = y + i z by rw [hzi]; abel]
   exact T.add_mem hy hiz
 
@@ -394,24 +394,24 @@ private lemma symbol_append_update_right
     (i : K →ₗ[R] L) (p : L →ₗ[R] M) (hip : Function.Exact i p)
     (hlen : moduleLength R L = moduleLength R K + moduleLength R M)
     (e : AdmissibleSequence R K)
-    (he : Submodule.span R (Set.range e.val) = ⊤)
+    (he : Submodule.span R (Set.range e.1) = ⊤)
     (fbar : AdmissibleSequence R M)
     (f : Fin (moduleLength R M) → L)
-    (hf : ∀ a, p (f a) = fbar.val a)
+    (hf : ∀ a, p (f a) = fbar.1 a)
     (a : Fin (moduleLength R M)) (z : L)
-    (hz : p z = fbar.val a)
+    (hz : p z = fbar.1 a)
     (hs : IsAdmissibleSequence (R := R)
-      (fun k : Fin (moduleLength R L) ↦ Fin.append (fun b ↦ i (e.val b)) f (Fin.cast hlen k)))
+      (fun k : Fin (moduleLength R L) ↦ Fin.append (fun b ↦ i (e.1 b)) f (Fin.cast hlen k)))
     (hs' : IsAdmissibleSequence (R := R)
       (fun k : Fin (moduleLength R L) ↦
-        Fin.append (fun b ↦ i (e.val b)) (Function.update f a z) (Fin.cast hlen k))) :
+        Fin.append (fun b ↦ i (e.1 b)) (Function.update f a z) (Fin.cast hlen k))) :
     symbol ⟨_, hs⟩ = symbol ⟨_, hs'⟩ := by
   classical
-  have hmem := append_lift_difference_mem_spanBefore hlen i p hip e.val he f
+  have hmem := append_lift_difference_mem_spanBefore hlen i p hip e.1 he f
     (Function.update f a z) a (by simp [hf a, hz])
   rw [Function.update_self] at hmem
   simpa using symbol_unitChange_of_update_eq hs hs' _ 1 z (f a - z) (by simp) hmem
-    (append_update_right hlen (fun b ↦ i (e.val b)) f a z)
+    (append_update_right hlen (fun b ↦ i (e.1 b)) f a z)
 
 /-- The symbol of the concatenation does not depend on the choice of lifts. -/
 private lemma symbol_append_lifts_eq
@@ -422,30 +422,30 @@ private lemma symbol_append_lifts_eq
     (i : K →ₗ[R] L) (p : L →ₗ[R] M) (hip : Function.Exact i p)
     (hlen : moduleLength R L = moduleLength R K + moduleLength R M)
     (e : AdmissibleSequence R K)
-    (he : Submodule.span R (Set.range e.val) = ⊤)
+    (he : Submodule.span R (Set.range e.1) = ⊤)
     (fbar : AdmissibleSequence R M)
     (f g : Fin (moduleLength R M) → L)
-    (hf : ∀ a, p (f a) = fbar.val a)
-    (hg : ∀ a, p (g a) = fbar.val a)
+    (hf : ∀ a, p (f a) = fbar.1 a)
+    (hg : ∀ a, p (g a) = fbar.1 a)
     (hfa : IsAdmissibleSequence (R := R)
       (fun k : Fin (moduleLength R L) ↦
-        Fin.append (fun b ↦ i (e.val b)) f (Fin.cast hlen k)))
+        Fin.append (fun b ↦ i (e.1 b)) f (Fin.cast hlen k)))
     (hga : IsAdmissibleSequence (R := R)
       (fun k : Fin (moduleLength R L) ↦
-        Fin.append (fun b ↦ i (e.val b)) g (Fin.cast hlen k))) :
+        Fin.append (fun b ↦ i (e.1 b)) g (Fin.cast hlen k))) :
     symbol ⟨_, hfa⟩ = symbol ⟨_, hga⟩ := by
   classical
   let u (s : Finset (Fin (moduleLength R M))) (a : Fin (moduleLength R M)) : L :=
     if a ∈ s then g a else f a
-  have hu (s : Finset (Fin (moduleLength R M))) (a) : p (u s a) = fbar.val a := by
+  have hu (s : Finset (Fin (moduleLength R M))) (a) : p (u s a) = fbar.1 a := by
     by_cases ha : a ∈ s <;> simp [u, ha, hf a, hg a]
   have hA (s : Finset (Fin (moduleLength R M))) :
       IsAdmissibleSequence (R := R)
         (fun k : Fin (moduleLength R L) ↦
-          Fin.append (fun b ↦ i (e.val b)) (u s) (Fin.cast hlen k)) :=
-    admissible_append_exact hlen i p hip e.val e.property he (u s) fbar.val (hu s) fbar.property
+          Fin.append (fun b ↦ i (e.1 b)) (u s) (Fin.cast hlen k)) :=
+    admissible_append_exact hlen i p hip e.1 e.2 he (u s) fbar.1 (hu s) fbar.2
   let E (s : Finset (Fin (moduleLength R M))) : AdmissibleSequence R L :=
-    ⟨fun k ↦ Fin.append (fun b ↦ i (e.val b)) (u s) (Fin.cast hlen k), hA s⟩
+    ⟨fun k ↦ Fin.append (fun b ↦ i (e.1 b)) (u s) (Fin.cast hlen k), hA s⟩
   have hstep (s : Finset (Fin (moduleLength R M)))
       (a : Fin (moduleLength R M)) (ha : a ∉ s) :
       symbol (E s) = symbol (E (insert a s)) := by
@@ -455,10 +455,10 @@ private lemma symbol_append_lifts_eq
       · subst b
         simp [u]
       · simp [u, Finset.mem_insert, hba]
-    have hz : p (g a) = fbar.val a := hg a
+    have hz : p (g a) = fbar.1 a := hg a
     have huA : IsAdmissibleSequence (R := R)
         (fun k : Fin (moduleLength R L) ↦
-          Fin.append (fun b ↦ i (e.val b))
+          Fin.append (fun b ↦ i (e.1 b))
             (Function.update (u s) a (g a)) (Fin.cast hlen k)) := by
       rw [hup]
       exact hA (insert a s)
@@ -471,13 +471,13 @@ private lemma symbol_append_lifts_eq
     | empty => rfl
     | @insert a s ha ih => exact ih.trans (hstep s a ha)
   have hstart : E ∅ =
-      (⟨fun k ↦ Fin.append (fun b ↦ i (e.val b)) f (Fin.cast hlen k), hfa⟩ :
+      (⟨fun k ↦ Fin.append (fun b ↦ i (e.1 b)) f (Fin.cast hlen k), hfa⟩ :
         AdmissibleSequence R L) := by
     apply Subtype.ext
     funext k
     simp [E, u]
   have hend : E Finset.univ =
-      (⟨fun k ↦ Fin.append (fun b ↦ i (e.val b)) g (Fin.cast hlen k), hga⟩ :
+      (⟨fun k ↦ Fin.append (fun b ↦ i (e.1 b)) g (Fin.cast hlen k), hga⟩ :
         AdmissibleSequence R L) := by
     apply Subtype.ext
     funext k
@@ -503,12 +503,12 @@ private noncomputable def concatSymbol
   by_cases hf : symbol fbar = 0
   · exact 0
   let f : Fin (moduleLength R M) → L :=
-    fun a ↦ Classical.choose (hp (fbar.val a))
-  have hlift : ∀ a, p (f a) = fbar.val a :=
-    fun a ↦ Classical.choose_spec (hp (fbar.val a))
+    fun a ↦ Classical.choose (hp (fbar.1 a))
+  have hlift : ∀ a, p (f a) = fbar.1 a :=
+    fun a ↦ Classical.choose_spec (hp (fbar.1 a))
   have hspan := span_eq_top_of_symbol_ne_zero hK e he
-  exact symbol ⟨fun k ↦ Fin.append (fun b ↦ i (e.val b)) f (Fin.cast hlen k),
-    admissible_append_exact hlen i p hip e.val e.property hspan f fbar.val hlift fbar.property⟩
+  exact symbol ⟨fun k ↦ Fin.append (fun b ↦ i (e.1 b)) f (Fin.cast hlen k),
+    admissible_append_exact hlen i p hip e.1 e.2 hspan f fbar.1 hlift fbar.2⟩
 
 /-- `concatSymbol` is computed by any choice of lifts. -/
 private lemma concatSymbol_eq_of_lifts
@@ -523,19 +523,18 @@ private lemma concatSymbol_eq_of_lifts
     (e : AdmissibleSequence R K) (fbar : AdmissibleSequence R M)
     (he : symbol e ≠ 0) (hf : symbol fbar ≠ 0)
     (f : Fin (moduleLength R M) → L)
-    (hflift : ∀ a, p (f a) = fbar.val a) :
+    (hflift : ∀ a, p (f a) = fbar.1 a) :
     concatSymbol i p hp hip hK hlen e fbar =
-      symbol ⟨fun k ↦ Fin.append (fun b ↦ i (e.val b)) f (Fin.cast hlen k),
-        admissible_append_exact hlen i p hip e.val e.property
-            (span_eq_top_of_symbol_ne_zero hK e he)
-          f fbar.val hflift fbar.property⟩ := by
+      symbol ⟨fun k ↦ Fin.append (fun b ↦ i (e.1 b)) f (Fin.cast hlen k),
+        admissible_append_exact hlen i p hip e.1 e.2 (span_eq_top_of_symbol_ne_zero hK e he)
+          f fbar.1 hflift fbar.2⟩ := by
   classical
   unfold concatSymbol
   simp only [dite_eq_right he, dite_eq_right hf]
   exact symbol_append_lifts_eq i p hip hlen e
     (span_eq_top_of_symbol_ne_zero hK e he) fbar
-    (fun a ↦ Classical.choose (hp (fbar.val a))) f
-    (fun a ↦ Classical.choose_spec (hp (fbar.val a))) hflift _ _
+    (fun a ↦ Classical.choose (hp (fbar.1 a))) f
+    (fun a ↦ Classical.choose_spec (hp (fbar.1 a))) hflift _ _
 
 /-- `concatSymbol` vanishes when the symbol in the submodule does. -/
 private lemma concatSymbol_eq_zero_of_left
@@ -630,22 +629,22 @@ private lemma concatSymbol_unitChange_left
     (hlen : moduleLength R L = moduleLength R K + moduleLength R M)
     (e : AdmissibleSequence R K) (fbar : AdmissibleSequence R M)
     (a : Fin (moduleLength R K)) (unit : Rˣ) (replacement x : K)
-    (ha : e.val a = (unit : R) • replacement + x)
-    (hx : x ∈ spanBefore (R := R) e.val a)
+    (ha : e.1 a = (unit : R) • replacement + x)
+    (hx : x ∈ spanBefore (R := R) e.1 a)
     (hreplacement : IsAdmissibleSequence (R := R)
-      (Function.update e.val a replacement)) :
+      (Function.update e.1 a replacement)) :
     concatSymbol i p hp hip hK hlen e fbar =
       IsLocalRing.residue R unit • concatSymbol i p hp hip hK hlen
-        ⟨Function.update e.val a replacement, hreplacement⟩ fbar := by
+        ⟨Function.update e.1 a replacement, hreplacement⟩ fbar := by
   refine concatSymbol_smul_left_of_ne_zero i p hp hip hK hlen e _ fbar _
     ((Units.isUnit unit).map (IsLocalRing.residue R)).ne_zero
     (symbol_unitChange e a unit replacement x ha hx hreplacement) fun he he' hf ↦ ?_
-  choose f hlift using fun b ↦ hp (fbar.val b)
+  choose f hlift using fun b ↦ hp (fbar.1 b)
   rw [concatSymbol_eq_of_lifts i p hp hip hK hlen _ fbar he hf f hlift,
     concatSymbol_eq_of_lifts i p hp hip hK hlen _ fbar he' hf f hlift]
   exact symbol_unitChange_of_update_eq _ _ (Fin.cast hlen.symm (Fin.castAdd _ a)) unit
-    (i replacement) (i x) (by simp [ha]) (append_left_spanBefore hlen i e.val f a x hx)
-    (append_update_left hlen i e.val f a replacement)
+    (i replacement) (i x) (by simp [ha]) (append_left_spanBefore hlen i e.1 f a x hx)
+    (append_update_left hlen i e.1 f a replacement)
 
 /-- `concatSymbol` obeys the adjacent-transposition relation in the submodule variable. -/
 private lemma concatSymbol_swap_left
@@ -660,22 +659,22 @@ private lemma concatSymbol_swap_left
     (e : AdmissibleSequence R K) (fbar : AdmissibleSequence R M)
     (a b : Fin (moduleLength R K)) (hba : b.val + 1 = a.val)
     (ha : ∀ r, r ∈ IsLocalRing.maximalIdeal R →
-      r • e.val a ∈ spanBefore (R := R) e.val b)
+      r • e.1 a ∈ spanBefore (R := R) e.1 b)
     (hswap : IsAdmissibleSequence (R := R)
-      (Function.update (Function.update e.val b (e.val a)) a (e.val b))) :
+      (Function.update (Function.update e.1 b (e.1 a)) a (e.1 b))) :
     concatSymbol i p hp hip hK hlen e fbar =
       -concatSymbol i p hp hip hK hlen
-        ⟨Function.update (Function.update e.val b (e.val a)) a (e.val b), hswap⟩ fbar := by
+        ⟨Function.update (Function.update e.1 b (e.1 a)) a (e.1 b), hswap⟩ fbar := by
   rw [← neg_one_smul (IsLocalRing.ResidueField R)]
   refine concatSymbol_smul_left_of_ne_zero i p hp hip hK hlen e _ fbar _ (by simp)
     (by rw [neg_one_smul]; exact symbol_swap e a b hba ha hswap) fun he he' hf ↦ ?_
-  choose f hlift using fun j ↦ hp (fbar.val j)
+  choose f hlift using fun j ↦ hp (fbar.1 j)
   rw [concatSymbol_eq_of_lifts i p hp hip hK hlen _ fbar he hf f hlift,
     concatSymbol_eq_of_lifts i p hp hip hK hlen _ fbar he' hf f hlift, neg_one_smul]
   refine symbol_swap_of_update_eq _ _ (Fin.cast hlen.symm (Fin.castAdd _ a))
     (Fin.cast hlen.symm (Fin.castAdd _ b)) (by simpa using hba) (fun r hr ↦ ?_) ?_
-  · simpa using append_left_spanBefore hlen i e.val f b (r • e.val a) (ha r hr)
-  · simpa using append_swap_left hlen i e.val f a b
+  · simpa using append_left_spanBefore hlen i e.1 f b (r • e.1 a) (ha r hr)
+  · simpa using append_swap_left hlen i e.1 f a b
 
 /-- `concatSymbol` obeys the unit-change relation in the quotient variable. -/
 private lemma concatSymbol_unitChange_right
@@ -689,18 +688,18 @@ private lemma concatSymbol_unitChange_right
     (hlen : moduleLength R L = moduleLength R K + moduleLength R M)
     (e : AdmissibleSequence R K) (fbar : AdmissibleSequence R M)
     (a : Fin (moduleLength R M)) (unit : Rˣ) (replacement x : M)
-    (ha : fbar.val a = (unit : R) • replacement + x)
-    (hx : x ∈ spanBefore (R := R) fbar.val a)
+    (ha : fbar.1 a = (unit : R) • replacement + x)
+    (hx : x ∈ spanBefore (R := R) fbar.1 a)
     (hreplacement : IsAdmissibleSequence (R := R)
-      (Function.update fbar.val a replacement)) :
+      (Function.update fbar.1 a replacement)) :
     concatSymbol i p hp hip hK hlen e fbar =
       IsLocalRing.residue R unit • concatSymbol i p hp hip hK hlen e
-        ⟨Function.update fbar.val a replacement, hreplacement⟩ := by
+        ⟨Function.update fbar.1 a replacement, hreplacement⟩ := by
   refine concatSymbol_smul_right_of_ne_zero i p hp hip hK hlen e fbar _ _
     ((Units.isUnit unit).map (IsLocalRing.residue R)).ne_zero
     (symbol_unitChange fbar a unit replacement x ha hx hreplacement) fun he hf hf' ↦ ?_
-  choose f hlift using fun j ↦ hp (fbar.val j)
-  obtain ⟨y, hy, hpy⟩ := exists_lift_spanBefore_append hlen i p e.val f fbar.val hlift a x hx
+  choose f hlift using fun j ↦ hp (fbar.1 j)
+  obtain ⟨y, hy, hpy⟩ := exists_lift_spanBefore_append hlen i p e.1 f fbar.1 hlift a x hx
   let z : L := (↑unit⁻¹ : R) • (f a - y)
   have hrel : f a = (unit : R) • z + y := by
     simp [z, smul_smul]
@@ -711,7 +710,7 @@ private lemma concatSymbol_unitChange_right
         rw [hlift a, hpy, ha, add_sub_cancel_right]
       _ = replacement := by simp [smul_smul]
   have hlift' : ∀ j, p (Function.update f a z j) =
-      (Function.update fbar.val a replacement) j := by
+      (Function.update fbar.1 a replacement) j := by
     intro j
     by_cases hj : j = a
     · subst j
@@ -720,7 +719,7 @@ private lemma concatSymbol_unitChange_right
   rw [concatSymbol_eq_of_lifts i p hp hip hK hlen e fbar he hf f hlift,
     concatSymbol_eq_of_lifts i p hp hip hK hlen e _ he hf' _ hlift']
   exact symbol_unitChange_of_update_eq _ _ (Fin.cast hlen.symm (Fin.natAdd _ a)) unit z y
-    (by simpa using hrel) hy (append_update_right hlen (fun j ↦ i (e.val j)) f a z)
+    (by simpa using hrel) hy (append_update_right hlen (fun j ↦ i (e.1 j)) f a z)
 
 /-- `concatSymbol` obeys the adjacent-transposition relation in the quotient variable. -/
 private lemma concatSymbol_swap_right
@@ -735,18 +734,18 @@ private lemma concatSymbol_swap_right
     (e : AdmissibleSequence R K) (fbar : AdmissibleSequence R M)
     (a b : Fin (moduleLength R M)) (hba : b.val + 1 = a.val)
     (ha : ∀ r, r ∈ IsLocalRing.maximalIdeal R →
-      r • fbar.val a ∈ spanBefore (R := R) fbar.val b)
+      r • fbar.1 a ∈ spanBefore (R := R) fbar.1 b)
     (hswap : IsAdmissibleSequence (R := R)
-      (Function.update (Function.update fbar.val b (fbar.val a)) a (fbar.val b))) :
+      (Function.update (Function.update fbar.1 b (fbar.1 a)) a (fbar.1 b))) :
     concatSymbol i p hp hip hK hlen e fbar =
       -concatSymbol i p hp hip hK hlen e
-        ⟨Function.update (Function.update fbar.val b (fbar.val a)) a (fbar.val b), hswap⟩ := by
+        ⟨Function.update (Function.update fbar.1 b (fbar.1 a)) a (fbar.1 b), hswap⟩ := by
   rw [← neg_one_smul (IsLocalRing.ResidueField R)]
   refine concatSymbol_smul_right_of_ne_zero i p hp hip hK hlen e fbar _ _ (by simp)
     (by rw [neg_one_smul]; exact symbol_swap fbar a b hba ha hswap) fun he hf hf' ↦ ?_
-  choose f hlift using fun j ↦ hp (fbar.val j)
+  choose f hlift using fun j ↦ hp (fbar.1 j)
   have hlift' : ∀ j, p (Function.update (Function.update f b (f a)) a (f b) j) =
-      (Function.update (Function.update fbar.val b (fbar.val a)) a (fbar.val b)) j := by
+      (Function.update (Function.update fbar.1 b (fbar.1 a)) a (fbar.1 b)) j := by
     intro j
     by_cases hja : j = a
     · subst j
@@ -760,8 +759,8 @@ private lemma concatSymbol_swap_right
   have hspan := span_eq_top_of_symbol_ne_zero hK e he
   refine symbol_swap_of_update_eq _ _ (Fin.cast hlen.symm (Fin.natAdd _ a))
     (Fin.cast hlen.symm (Fin.natAdd _ b)) (by simp; omega) (fun r hr ↦ ?_) ?_
-  · simpa using append_right_spanBefore hlen i p hip e.val hspan f fbar.val hlift a b r (ha r hr)
-  · simpa using append_swap_right hlen (fun j ↦ i (e.val j)) f a b
+  · simpa using append_right_spanBefore hlen i p hip e.1 hspan f fbar.1 hlift a b r (ha r hr)
+  · simpa using append_swap_right hlen (fun j ↦ i (e.1 j)) f a b
 
 /-- The bilinear map on the free vector spaces on symbols induced by `concatSymbol`. -/
 private noncomputable def freePair
@@ -800,7 +799,7 @@ private lemma mk_single_eq_smul_symbol
     {R : Type u} [CommRing R] [IsLocalRing R] {M : Type x} [AddCommGroup M] [Module R M]
     (e : AdmissibleSequence R M) (c : IsLocalRing.ResidueField R) :
     (Submodule.Quotient.mk (Finsupp.single e c) : determinant R M) = c • symbol e := by
-  change Submodule.Quotient.mk (Finsupp.single e c) =
+  show Submodule.Quotient.mk (Finsupp.single e c) =
     c • Submodule.Quotient.mk (Finsupp.single e 1)
   rw [show Finsupp.single e c = c • Finsupp.single e (1 : IsLocalRing.ResidueField R) by simp]
   rfl
@@ -828,7 +827,8 @@ private lemma eq_of_symbol_tensors
   classical
   apply LinearMap.ext
   intro z
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => simp
   | add z z' hz hz' => simp [hz, hz']
   | tmul a b =>
     induction a using Submodule.Quotient.induction_on with
@@ -864,13 +864,13 @@ public def IsDeterminantExactSequenceMap
   ∀ (e : AdmissibleSequence R K) (fbar : AdmissibleSequence R M),
     symbol e ≠ 0 → symbol fbar ≠ 0 →
       ∀ (f : Fin (moduleLength R M) → L),
-        (∀ a, p (f a) = fbar.val a) →
+        (∀ a, p (f a) = fbar.1 a) →
           ∃ hlength : moduleLength R L = moduleLength R K + moduleLength R M,
             ∃ hadmissible : IsAdmissibleSequence (R := R)
-              (fun a ↦ Fin.append (fun b ↦ i (e.val b)) f (Fin.cast hlength a)),
+              (fun a ↦ Fin.append (fun b ↦ i (e.1 b)) f (Fin.cast hlength a)),
               gamma (symbol e ⊗ₜ[IsLocalRing.ResidueField R] symbol fbar) =
                 symbol ⟨fun a ↦
-                  Fin.append (fun b ↦ i (e.val b)) f (Fin.cast hlength a), hadmissible⟩
+                  Fin.append (fun b ↦ i (e.1 b)) f (Fin.cast hlength a), hadmissible⟩
 
 /-- A map obeying the defining rule of the determinant map of a short exact sequence is
 unique. -/
@@ -892,9 +892,9 @@ private lemma determinantExactSequenceMap_unique
   by_cases hf : symbol f = 0
   · simp [hf]
   let lifts : Fin (moduleLength R M) → L :=
-    fun a ↦ Classical.choose (hp (f.val a))
-  have hlifts : ∀ a, p (lifts a) = f.val a :=
-    fun a ↦ Classical.choose_spec (hp (f.val a))
+    fun a ↦ Classical.choose (hp (f.1 a))
+  have hlifts : ∀ a, p (lifts a) = f.1 a :=
+    fun a ↦ Classical.choose_spec (hp (f.1 a))
   obtain ⟨_, _, hgeq⟩ := hg e f he hf lifts hlifts
   obtain ⟨_, _, hheq⟩ := hh e f he hf lifts hlifts
   exact hgeq.trans hheq.symm
@@ -967,8 +967,8 @@ public theorem existsUnique_determinantExactSequenceMap
   have hgamma : IsDeterminantExactSequenceMap i p gamma := by
     intro e f he hf lifts hlifts
     refine ⟨hlen, ?_, ?_⟩
-    · exact admissible_append_exact hlen i p hip e.val e.property
-        (span_eq_top_of_symbol_ne_zero hK e he) lifts f.val hlifts f.property
+    · exact admissible_append_exact hlen i p hip e.1 e.2
+        (span_eq_top_of_symbol_ne_zero hK e he) lifts f.1 hlifts f.2
     · simp only [gamma, TensorProduct.lift.tmul, G, symbol, LinearMap.liftQ₂_mk]
       rw [freePair_single_single]
       exact concatSymbol_eq_of_lifts i p hp hip hK hlen e f he hf lifts hlifts

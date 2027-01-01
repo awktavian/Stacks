@@ -131,21 +131,6 @@ end Stacks
 
 namespace AlgebraicGeometry.Space
 
-/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
-times out under Lean v4.35.0. -/
-private instance (priority := high)
-    hasPullbacks_presheaf_LimitPerfectEssentialSurjectivityAffineModels
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-private instance (priority := high)
-    hasPullback_presheaf_LimitPerfectEssentialSurjectivityAffineModels
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  hasPullbacks_presheaf_LimitPerfectEssentialSurjectivityAffineModels.has_limit _
-
 namespace DescentSituation
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -171,7 +156,7 @@ abbrev baseStage : D.Stages := ⟨D.base, le_refl D.base⟩
 
 /-- The unique morphism of the opposite of the stages from a stage to the chosen one. -/
 abbrev toBaseStage (j : (D.Stages)ᵒᵖ) : j ⟶ op (baseStage D) :=
-  (homOfLE (show baseStage D ≤ j.unop from j.unop.property)).op
+  (homOfLE (show baseStage D ≤ j.unop from j.unop.2)).op
 
 /-- The transition morphisms to the chosen stage, as a natural transformation from the
 restricted system to the constant system at `X₀`. -/
@@ -201,10 +186,10 @@ theorem stagesCone_π_comp (j : (D.Stages)ᵒᵖ) :
 /-- **Situation 09RH restricted to the stages at or beyond its chosen index.** -/
 abbrev stagesSituation : DescentSituation B S hS hZ D.Stages where
   system := stagesSystem D
-  algebraicSpace i := D.algebraicSpace i.val
+  algebraicSpace i := D.algebraicSpace i.1
   transition_affine _φ := D.transition_affine _
-  quasiCompact i := D.quasiCompact i.val
-  quasiSeparated i := D.quasiSeparated i.val
+  quasiCompact i := D.quasiCompact i.1
+  quasiSeparated i := D.quasiSeparated i.1
   limitCone := stagesCone D
   isLimit := isLimitStagesCone D
   limitAlgebraicSpace := D.limitAlgebraicSpace

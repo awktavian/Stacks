@@ -106,7 +106,7 @@ private lemma isFinitelyPresentable_fullSubcategory {C : Type (u + 1)} [Category
   have hiso : coyoneda.obj (op M) ≅ P.ι ⋙ coyoneda.obj (op M.obj) :=
     NatIso.ofComponents
       (fun N => Equiv.toIso (by
-        change (M ⟶ N) ≃ (M.obj ⟶ N.obj)
+        show (M ⟶ N) ≃ (M.obj ⟶ N.obj)
         exact P.fullyFaithfulι.homEquiv (X := M) (Y := N)))
       (by intros; ext h; rfl)
   refine isFinitelyPresentable_iff_preservesFilteredColimitsOfSize.mpr ⟨fun J _ _ => ?_⟩
@@ -208,7 +208,7 @@ lemma essentiallySmall_coherentProperty (X : Scheme.{u}) [IsLocallyNoetherian X]
       (fun M : SheafOfModules.{u} X.ringCatSheaf => M.IsCoherent) :=
     ObjectProperty.EssentiallySmall.of_le hle
   have hCoh : EssentiallySmall.{u} (CoherentModules X.ringCatSheaf) := by
-    change EssentiallySmall.{u}
+    show EssentiallySmall.{u}
       (ObjectProperty.FullSubcategory
         (fun M : SheafOfModules.{u} X.ringCatSheaf => M.IsCoherent))
     infer_instance

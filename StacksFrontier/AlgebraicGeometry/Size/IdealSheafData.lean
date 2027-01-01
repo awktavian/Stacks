@@ -36,16 +36,16 @@ theorem mk_idealSheafData_le_two_power_size (X : Scheme.{u}) :
     #X.IdealSheafData ≤ 2 ^ X.size := by
   have hinj : Function.Injective (fun I : X.IdealSheafData => I.ideal) :=
     fun _ _ h => Scheme.IdealSheafData.ext h
-  have hcomp : ∀ U : X.affineOpens, #(Ideal Γ(X, U.val)) ≤ 2 ^ X.size := by
+  have hcomp : ∀ U : X.affineOpens, #(Ideal Γ(X, U.1)) ≤ 2 ^ X.size := by
     intro U
-    calc #(Ideal Γ(X, U.val))
-        ≤ #(Set Γ(X, U.val)) := Cardinal.mk_le_of_injective SetLike.coe_injective
-      _ = 2 ^ #Γ(X, U.val) := Cardinal.mk_set
+    calc #(Ideal Γ(X, U.1))
+        ≤ #(Set Γ(X, U.1)) := Cardinal.mk_le_of_injective SetLike.coe_injective
+      _ = 2 ^ #Γ(X, U.1) := Cardinal.mk_set
       _ ≤ 2 ^ X.size :=
           Cardinal.power_le_power_left two_ne_zero (X.mk_sections_le_size U)
   calc #X.IdealSheafData
-      ≤ #(∀ U : X.affineOpens, Ideal Γ(X, U.val)) := Cardinal.mk_le_of_injective hinj
-    _ = Cardinal.prod (fun U : X.affineOpens => #(Ideal Γ(X, U.val))) := Cardinal.mk_pi _
+      ≤ #(∀ U : X.affineOpens, Ideal Γ(X, U.1)) := Cardinal.mk_le_of_injective hinj
+    _ = Cardinal.prod (fun U : X.affineOpens => #(Ideal Γ(X, U.1))) := Cardinal.mk_pi _
     _ ≤ Cardinal.prod (fun _ : X.affineOpens => (2 : Cardinal.{u}) ^ X.size) :=
         Cardinal.prod_le_prod _ _ hcomp
     _ = ((2 : Cardinal.{u}) ^ X.size) ^ #X.affineOpens := Cardinal.prod_const' _ _

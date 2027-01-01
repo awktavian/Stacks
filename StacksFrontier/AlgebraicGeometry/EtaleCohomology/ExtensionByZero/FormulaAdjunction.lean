@@ -55,9 +55,7 @@ since `Stacks.EtaleCohomology.extensionByZero` is by construction the sheafifica
 Kan extension (`Stacks.EtaleCohomology.extensionByZero_obj_eq_sheafify`).  Sheafification of
 abelian presheaves on the small étale site is available at the coefficient universe
 `max (u + 1) v` by `AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology`, so the adjunction
-below is stated for an arbitrary étale morphism of schemes with no further input. That theorem is
-not an instance (Mathlib's plus construction does not reach this coefficient universe), so the
-statement names it.
+below is stated for an arbitrary étale morphism of schemes with no further input.
 
 ## References
 
@@ -161,8 +159,8 @@ theorem ι_comp_extensionByZeroDirectSumPresheaf_map (F : (U.Etale)ᵒᵖ ⥤ A)
   have hι : ∀ {Y : X.Etale} (ψ : Y ⟶ smallEtaleSource j),
       Sigma.ι (fun χ : Y ⟶ smallEtaleSource j => F.obj (op (sourceDescend j χ))) ψ ≫
         (extensionByZeroPresheafSectionIso j F Y).hom = extensionByZeroSummandInclusion j F ψ :=
-    fun ψ => Sigma.ι_comp_desc (fun χ => extensionByZeroSummandInclusion j F χ) ψ
-  change _ ≫ ((extensionByZeroPresheafSectionIso j F V).hom ≫
+    fun ψ => Sigma.ι_desc (fun χ => extensionByZeroSummandInclusion j F χ) ψ
+  show _ ≫ ((extensionByZeroPresheafSectionIso j F V).hom ≫
     (extensionByZeroPresheaf j F).map g.op ≫
     (extensionByZeroPresheafSectionIso j F W).inv) = _
   rw [← Category.assoc, hι, ← Category.assoc,
@@ -202,12 +200,10 @@ presheaf `j_{p!}` whose sections over a scheme `V` étale over `X` are the direc
 schemes. -/
 @[stacks 03S4 "the sheafification of the direct-sum presheaf j_{p!} is a left adjoint of j^{-1}"]
 def extensionByZeroDirectSumAdj :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
     sheafToPresheaf U.smallEtaleTopology AddCommGrpCat.{max (u + 1) v} ⋙
         extensionByZeroDirectSum j (A := AddCommGrpCat.{max (u + 1) v}) ⋙
         presheafToSheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v} ⊣
       etaleRestriction.{u, v} j :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
   Adjunction.ofNatIsoLeft (extensionByZeroAdj.{u, v} j)
     (Functor.isoWhiskerLeft _ (Functor.isoWhiskerRight (lanIsoExtensionByZeroDirectSum j) _))
 

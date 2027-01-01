@@ -65,10 +65,10 @@ rather than fought.
   `CategoryTheory.Limits.comp_eq_zero_congr_hasZeroMorphisms` move statements between the zero
   morphisms of that section and those found elsewhere.
 * Unfolding `AlgebraicGeometry.Space.modulePullback` does not terminate in practice, so, as in
-  `StacksFrontier/AlgebraicGeometry/Spaces/ConormalModuleComposition.lean`, it is locally
-  irreducible in the sections that compare conormal maps.  The abbreviation for `π` carries its
-  type: inferred, its type spells the source differently from the other abbreviations and the
-  comparison of the two spellings exhausts the budget.
+  `StacksFrontier/AlgebraicGeometry/Spaces/ConormalModuleComposition.lean`, it is locally irreducible
+  in the sections that compare conormal maps.  The abbreviation for `π` carries its type: inferred,
+  its type spells the source differently from the other abbreviations and the comparison of the two
+  spellings exhausts the budget.
 
 ## References
 
@@ -80,8 +80,6 @@ rather than fought.
 * [Stacks Project, Tag 03MB](https://stacks.math.columbia.edu/tag/03MB)
 * [Stacks Project, Tag 03G8](https://stacks.math.columbia.edu/tag/03G8)
 -/
-
-attribute [local instance] AlgebraicGeometry.Space.additive_modulePullback
 
 @[expose] public section
 
@@ -155,12 +153,12 @@ attribute [local irreducible] modulePullback
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X X' X'' : AlgebraicSpaces B S hS} (g : X ⟶ X') (g' : X' ⟶ X'')
-    (Z : ClosedSubspaces B S hS X.obj) (Z' : ClosedSubspaces B S hS X'.obj)
-    (Z'' : ClosedSubspaces B S hS X''.obj)
-    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
-    (f' : (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z''.val.toFunctor, Z''.property.1⟩ : AlgebraicSpaces B S hS))
+    (Z : ClosedSubspaces B S hS X.1) (Z' : ClosedSubspaces B S hS X'.1)
+    (Z'' : ClosedSubspaces B S hS X''.1)
+    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
+    (f' : (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z''.1.toFunctor, Z''.2.1⟩ : AlgebraicSpaces B S hS))
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' Z')
     (hsq' : subspaceInclusion B S hS X' Z' ≫ g' = f' ≫ subspaceInclusion B S hS X'' Z'')
 
@@ -215,44 +213,43 @@ private noncomputable local instance (priority := high) modulesAbelian (B : BigF
     (smallEtaleRingedSite_wEqualsLocallyBijective B S hS F hF)
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {M N : AlgebraicSpaces B S hS} (h : M ⟶ N) (Y : ClosedSubspaces B S hS N.obj)
-    (Z : ClosedSubspaces B S hS M.obj)
-    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS))
+    {M N : AlgebraicSpaces B S hS} (h : M ⟶ N) (Y : ClosedSubspaces B S hS N.1)
+    (Z : ClosedSubspaces B S hS M.1)
+    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS))
     (hsq : subspaceInclusion B S hS M Z ≫ h = f ≫ subspaceInclusion B S hS N Y)
 
 include hsq in
 /-- A closed subspace `Z ⊆ M` whose inclusion followed by `h` factors through `Y` lies in the
 inverse image `h⁻¹(Y)`. -/
-theorem le_preimageSubspace_of_square : Z.val ≤ (preimageSubspace B S hS h Y).val := by
+theorem le_preimageSubspace_of_square : Z.1 ≤ (preimageSubspace B S hS h Y).1 := by
   intro U x hx
   have e := congrArg (fun t => t.hom.app U ⟨x, hx⟩) hsq
-  change h.hom.app U x = Y.val.ι.app U (f.hom.app U ⟨x, hx⟩) at e
-  change h.hom.app U x ∈ Y.val.obj U
+  change h.hom.app U x = Y.1.ι.app U (f.hom.app U ⟨x, hx⟩) at e
+  show h.hom.app U x ∈ Y.1.obj U
   rw [e]
-  exact (f.hom.app U ⟨x, hx⟩).property
+  exact (f.hom.app U ⟨x, hx⟩).2
 
 /-- The inverse image `h⁻¹(Y)` of the square, as an algebraic space. -/
 noncomputable abbrev squareFibre : AlgebraicSpaces B S hS :=
-  ⟨(preimageSubspace B S hS h Y).val.toFunctor, (preimageSubspace B S hS h Y).property.1⟩
+  ⟨(preimageSubspace B S hS h Y).1.toFunctor, (preimageSubspace B S hS h Y).2.1⟩
 
 /-- The inclusion `j : h⁻¹(Y) ⟶ M`. -/
 noncomputable abbrev squareFibreInclusion : squareFibre B S hS h Y ⟶ M :=
   subspaceInclusion B S hS M (preimageSubspace B S hS h Y)
 
 /-- The copy `W = j⁻¹(Z)` of `Z` inside `h⁻¹(Y)`. -/
-noncomputable abbrev squareSub : ClosedSubspaces B S hS (squareFibre B S hS h Y).obj :=
+noncomputable abbrev squareSub : ClosedSubspaces B S hS (squareFibre B S hS h Y).1 :=
   preimageSubspace B S hS (squareFibreInclusion B S hS h Y) Z
 
 include hsq in
 /-- When `Z ⊆ h⁻¹(Y)`, the inclusion of `Z` lifts through `W = j⁻¹(Z) ⟶ h⁻¹(Y) ⟶ M`. -/
 noncomputable def squareSubSection :
-    (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨(squareSub B S hS h Y Z).val.toFunctor, (squareSub B S hS h Y Z).property.1⟩ :
+    (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨(squareSub B S hS h Y Z).1.toFunctor, (squareSub B S hS h Y Z).2.1⟩ :
         AlgebraicSpaces B S hS) :=
   ObjectProperty.homMk
-    { app U := ↾fun z => ⟨⟨z.val, le_preimageSubspace_of_square B S hS h Y Z f hsq U z.property⟩,
-        z.property⟩
+    { app U := ↾fun z => ⟨⟨z.1, le_preimageSubspace_of_square B S hS h Y Z f hsq U z.2⟩, z.2⟩
       naturality _ _ _ := rfl }
 
 /-- The lift of `Z` through `W ⟶ h⁻¹(Y) ⟶ M` is a lift. -/
@@ -292,7 +289,7 @@ noncomputable abbrev squareStructureComp :
 /-- On sections, the composite of the two canonical projections is the structure map of the
 composite `W ⟶ h⁻¹(Y) ⟶ M` read through the composition comparison of direct images: this is
 `AlgebraicGeometry.Space.structureSharpSet_comp`. -/
-theorem structureSharp_squareSub_comp_app (U : (SmallEtale B S hS M.obj)ᵒᵖ)
+theorem structureSharp_squareSub_comp_app (U : (SmallEtale B S hS M.1)ᵒᵖ)
     (t : (structureSetSheaf B S hS M).obj.obj U) :
     (structureSharpSet B S hS
         (subspaceInclusion B S hS (squareFibre B S hS h Y) (squareSub B S hS h Y Z) ≫
@@ -308,12 +305,12 @@ theorem structureSharp_squareSub_comp_app (U : (SmallEtale B S hS M.obj)ᵒᵖ)
 
 include hsq in
 /-- **A function killed by the composite projection lies in the defining ideal of `Z`.** -/
-theorem mem_definingIdealSheaf_of_squareStructureComp (U : (SmallEtale B S hS M.obj)ᵒᵖ)
+theorem mem_definingIdealSheaf_of_squareStructureComp (U : (SmallEtale B S hS M.1)ᵒᵖ)
     (s : (SheafOfModules.unit (structureRingSheaf B S hS M)).val.obj U)
     (hs : (squareStructureComp B S hS h Y Z).val.app U s = 0) :
     s ∈ (definingIdealSheaf B S hS M Z).obj U := by
   rw [← kernelIdealSheaf_squareSub_comp B S hS h Y Z f hsq]
-  change ((structureSharp B S hS
+  show ((structureSharp B S hS
     (subspaceInclusion B S hS (squareFibre B S hS h Y) (squareSub B S hS h Y Z) ≫
       squareFibreInclusion B S hS h Y)).hom.app U).hom s = 0
   let z : (SheafOfModules.unit (structureRingSheaf B S hS M)).val.obj U := 0
@@ -328,8 +325,8 @@ theorem mem_definingIdealSheaf_of_squareStructureComp (U : (SmallEtale B S hS M.
 /-- The defining ideal sheaf of a closed subspace, as an object of the category of
 `𝒪_X`-modules.  Writing the objects of a short complex at this spelling is what lets instance
 search find the zero morphisms of the category of modules. -/
-noncomputable abbrev idealModule (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj) :
-    Modules.{u, u} B S hS X.obj X.property :=
+noncomputable abbrev idealModule (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1) :
+    Modules.{u, u} B S hS X.1 X.2 :=
   (definingIdealSheaf B S hS X Z).toSheafOfModules
 
 /-- The map `idealSheafMap` of the square of `W ⊆ h⁻¹(Y)` over `Z ⊆ M`, transposed along
@@ -368,8 +365,8 @@ theorem squareIdealTranspose_comp_ι :
     (squareFibreInclusion B S hS h Y) (definingIdealSheaf B S hS M Z).ι
     (pushforwardStructureProjection B S hS (squareFibreInclusion B S hS h Y)) d s).symm
   exact ((moduleChartProjection_app_structureSharp B S hS (squareFibreInclusion B S hS h Y)
-    d.V _ s.val).trans (chartPullback_indexOfChartDiagram B S hS
-      (squareFibreInclusion B S hS h Y) d s.val)).symm
+    d.V _ s.1).trans (chartPullback_indexOfChartDiagram B S hS
+      (squareFibreInclusion B S hS h Y) d s.1)).symm
 
 include hsq in
 /-- The defining ideal of `h⁻¹(Y)` is contained in that of `Z`. -/
@@ -383,7 +380,7 @@ noncomputable def squareIdealInclusion :
     idealModule B S hS M (preimageSubspace B S hS h Y) ⟶ idealModule B S hS M Z :=
   (definingIdealSheaf B S hS M Z).factorThru
     (definingIdealSheaf B S hS M (preimageSubspace B S hS h Y)).ι
-    fun U x => definingIdealSheaf_preimageSubspace_le B S hS h Y Z f hsq U x.property
+    fun U x => definingIdealSheaf_preimageSubspace_le B S hS h Y Z f hsq U x.2
 
 /-- The inclusion `𝓘_{h⁻¹(Y)} ⟶ 𝓘_Z` followed by `𝓘_Z ⊆ 𝒪_M` is the inclusion of `𝓘_{h⁻¹(Y)}`. -/
 theorem squareIdealInclusion_ι :
@@ -394,21 +391,20 @@ theorem squareIdealInclusion_ι :
 /-- The inclusion of a defining ideal sheaf is a monomorphism in `AlgebraicGeometry.Space.Modules`,
 the category of `𝒪_X`-modules this file works in. -/
 theorem mono_definingIdealSheaf_ι_modules (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.obj) :
-    Mono (C := Modules.{u, u} B S hS X.obj X.property) (definingIdealSheaf B S hS X Z).ι :=
+    (Z : ClosedSubspaces B S hS X.1) :
+    Mono (C := Modules.{u, u} B S hS X.1 X.2) (definingIdealSheaf B S hS X Z).ι :=
   (SheafOfModules.forget _).mono_of_mono_map
     (inferInstanceAs (Mono (definingIdealSheaf B S hS X Z).toSubmodule.ι))
 
 /-- The inclusion `𝓘_{h⁻¹(Y)} ⟶ 𝓘_Z` is a monomorphism. -/
 theorem mono_squareIdealInclusion :
-    Mono (C :=
-        Modules.{u, u} B S hS M.obj M.property) (squareIdealInclusion B S hS h Y Z f hsq) := by
+    Mono (C := Modules.{u, u} B S hS M.1 M.2) (squareIdealInclusion B S hS h Y Z f hsq) := by
   have := mono_definingIdealSheaf_ι_modules B S hS M (preimageSubspace B S hS h Y)
   exact mono_of_mono_fac (squareIdealInclusion_ι B S hS h Y Z f hsq)
 
 /-- The direct image along `j` of the inclusion `𝓘_W ⊆ 𝒪_{h⁻¹(Y)}` is a monomorphism. -/
 theorem mono_modulePushforward_map_squareSub_ι :
-    Mono (C := Modules.{u, u} B S hS M.obj M.property)
+    Mono (C := Modules.{u, u} B S hS M.1 M.2)
       ((modulePushforward B S hS (squareFibreInclusion B S hS h Y)).map
         (definingIdealSheaf B S hS (squareFibre B S hS h Y) (squareSub B S hS h Y Z)).ι) := by
   have := mono_definingIdealSheaf_ι_modules B S hS (squareFibre B S hS h Y) (squareSub B S hS h Y Z)
@@ -449,17 +445,17 @@ theorem squareIdealInclusion_comp_squareIdealTranspose :
 /-- **The ideal-level sequence `𝓘_{h⁻¹(Y)} ⟶ 𝓘_Z ⟶ j_*𝓘_W ⟶ 0` on `M` is exact**, and its
 right-hand map is an epimorphism. -/
 theorem exact_and_epi_squareIdealTranspose :
-    (ShortComplex.mk (C := Modules.{u, u} B S hS M.obj M.property) _ _
+    (ShortComplex.mk (C := Modules.{u, u} B S hS M.1 M.2) _ _
         (squareIdealInclusion_comp_squareIdealTranspose B S hS h Y Z f hsq)).Exact ∧
-      Epi (C := Modules.{u, u} B S hS M.obj M.property) (squareIdealTranspose B S hS h Y Z) := by
-  have : Epi (C := Modules.{u, u} B S hS M.obj M.property)
+      Epi (C := Modules.{u, u} B S hS M.1 M.2) (squareIdealTranspose B S hS h Y Z) := by
+  have : Epi (C := Modules.{u, u} B S hS M.1 M.2)
       (pushforwardStructureProjection B S hS (squareFibreInclusion B S hS h Y)) :=
     epi_pushforwardStructureProjection B S hS (squareFibreInclusion B S hS h Y)
-      (preimageSubspace B S hS h Y).property.2
+      (preimageSubspace B S hS h Y).2.2
   have := mono_definingIdealSheaf_ι_modules B S hS M Z
   have := mono_squareIdealInclusion B S hS h Y Z f hsq
-  refine @Abelian.exact_and_epi_of_kernel_comp (Modules.{u, u} B S hS M.obj M.property) _
-    (modulesAbelian B S hS M.obj M.property) _ _ _ _ _ _
+  refine @Abelian.exact_and_epi_of_kernel_comp (Modules.{u, u} B S hS M.1 M.2) _
+    (modulesAbelian B S hS M.1 M.2) _ _ _ _ _ _
     (pushforwardStructureProjection B S hS (squareFibreInclusion B S hS h Y)) _
     ((modulePushforward B S hS (squareFibreInclusion B S hS h Y)).map
       (pushforwardStructureProjection B S hS
@@ -476,7 +472,7 @@ theorem exact_and_epi_squareIdealTranspose :
     exact SheafOfModules.Submodule.factorThru_ι _ _ _
   · refine ⟨(definingIdealSheaf B S hS M (preimageSubspace B S hS h Y)).factorThru x
       fun U t => by
-        change ((structureSharp B S hS (squareFibreInclusion B S hS h Y)).hom.app U).hom
+        show ((structureSharp B S hS (squareFibreInclusion B S hS h Y)).hom.app U).hom
           (x.val.app U t) = 0
         exact (congrArg (fun m => m.val.app U t) hx).trans rfl, ?_⟩
     exact SheafOfModules.Submodule.factorThru_ι _ _ _
@@ -491,7 +487,7 @@ theorem idealSheafMap_eq_comp_squareIdealInclusion :
           (conormalEtaleRestrictionSquare B S hS h Y) ≫
         squareIdealInclusion B S hS h Y Z f hsq := by
   have := mono_definingIdealSheaf_ι_modules B S hS M Z
-  refine (cancel_mono (C := Modules.{u, u} B S hS M.obj M.property)
+  refine (cancel_mono (C := Modules.{u, u} B S hS M.1 M.2)
     (definingIdealSheaf B S hS M Z).ι).1 ?_
   refine (idealSheafMap_comp_definingIdealSheaf_ι B S hS Z Y h f hsq).trans ?_
   refine Eq.trans ?_ (Category.assoc _ _ _).symm
@@ -514,11 +510,11 @@ theorem idealSheafMap_comp_squareIdealTranspose :
 
 /-- **The ideal-level conormal sequence of a square, `h^*𝓘_Y ⟶ 𝓘_Z ⟶ j_*𝓘_W ⟶ 0`, is exact.** -/
 theorem exact_idealSheafMap_squareIdealTranspose :
-    (ShortComplex.mk (C := Modules.{u, u} B S hS M.obj M.property) _ _
+    (ShortComplex.mk (C := Modules.{u, u} B S hS M.1 M.2) _ _
         (idealSheafMap_comp_squareIdealTranspose B S hS h Y Z f hsq)).Exact := by
-  let φ : ShortComplex.mk (C := Modules.{u, u} B S hS M.obj M.property) _ _
+  let φ : ShortComplex.mk (C := Modules.{u, u} B S hS M.1 M.2) _ _
         (idealSheafMap_comp_squareIdealTranspose B S hS h Y Z f hsq) ⟶
-      ShortComplex.mk (C := Modules.{u, u} B S hS M.obj M.property) _ _
+      ShortComplex.mk (C := Modules.{u, u} B S hS M.1 M.2) _ _
         (squareIdealInclusion_comp_squareIdealTranspose B S hS h Y Z f hsq) :=
     { τ₁ := idealSheafMap B S hS (preimageSubspace B S hS h Y) Y h
         (preimageProjection B S hS h Y) (conormalEtaleRestrictionSquare B S hS h Y)
@@ -533,15 +529,14 @@ theorem exact_idealSheafMap_squareIdealTranspose :
 
 /-- The inverse image of a vanishing composite of modules is a vanishing composite. -/
 private theorem modulePullback_map_comp_eq_zero {X X' : AlgebraicSpaces B S hS} (g : X ⟶ X')
-    {A₁ A₂ A₃ : Modules.{u, u} B S hS X'.obj X'.property} (a : A₁ ⟶ A₂) (b : A₂ ⟶
-        A₃) (w : a ≫ b = 0) :
+    {A₁ A₂ A₃ : Modules.{u, u} B S hS X'.1 X'.2} (a : A₁ ⟶ A₂) (b : A₂ ⟶ A₃) (w : a ≫ b = 0) :
     (modulePullback B S hS g).map a ≫ (modulePullback B S hS g).map b = 0 := by
   have := (modulePullbackAdjunction B S hS g).isLeftAdjoint
   rw [← Functor.map_comp, w, Functor.map_zero]
 
 /-- The inverse image preserves exactness of a complex of modules with epimorphic right map. -/
 private theorem exact_map_modulePullback_of_epi {X X' : AlgebraicSpaces B S hS} (g : X ⟶ X')
-    {T : ShortComplex (Modules.{u, u} B S hS X'.obj X'.property)} (hex : T.Exact) (hepi : Epi T.g) :
+    {T : ShortComplex (Modules.{u, u} B S hS X'.1 X'.2)} (hex : T.Exact) (hepi : Epi T.g) :
     (T.map (modulePullback B S hS g)).Exact := by
   have := (modulePullbackAdjunction B S hS g).isLeftAdjoint
   have := (modulePullbackAdjunction B S hS g).leftAdjoint_preservesColimits.{0, 0}
@@ -582,21 +577,21 @@ exact.**  It is the inverse image along `j` of the sequence on `M`, the inverse 
 exact, read through the counit at `𝓘_W`, which is an isomorphism because `j` is a closed
 immersion (Stacks 04CJ, part (2)). -/
 theorem exact_modulePullback_map_idealSheafMap_squareIdealMap :
-    (ShortComplex.mk (C := Modules.{u, u} B S hS (squareFibre B S hS h Y).obj
-        (squareFibre B S hS h Y).property) _ _
+    (ShortComplex.mk (C := Modules.{u, u} B S hS (squareFibre B S hS h Y).1
+        (squareFibre B S hS h Y).2) _ _
         (modulePullback_map_idealSheafMap_comp_squareIdealMap B S hS h Y Z f hsq)).Exact := by
   have := (modulePullbackAdjunction B S hS (squareFibreInclusion B S hS h Y)).isLeftAdjoint
   have hex := exact_map_modulePullback_of_epi B S hS (squareFibreInclusion B S hS h Y)
     (exact_idealSheafMap_squareIdealTranspose B S hS h Y Z f hsq)
     (exact_and_epi_squareIdealTranspose B S hS h Y Z f hsq).2
   have hiso := isIso_modulePullbackAdjunction_counit B S hS (squareFibreInclusion B S hS h Y)
-    (preimageSubspace B S hS h Y).property.2
+    (preimageSubspace B S hS h Y).2.2
     (idealModule B S hS (squareFibre B S hS h Y) (squareSub B S hS h Y Z))
-  let φ : (ShortComplex.mk (C := Modules.{u, u} B S hS M.obj M.property) _ _
+  let φ : (ShortComplex.mk (C := Modules.{u, u} B S hS M.1 M.2) _ _
         (idealSheafMap_comp_squareIdealTranspose B S hS h Y Z f hsq)).map
         (modulePullback B S hS (squareFibreInclusion B S hS h Y)) ⟶
-      ShortComplex.mk (C := Modules.{u, u} B S hS (squareFibre B S hS h Y).obj
-        (squareFibre B S hS h Y).property) _ _
+      ShortComplex.mk (C := Modules.{u, u} B S hS (squareFibre B S hS h Y).1
+        (squareFibre B S hS h Y).2) _ _
         (modulePullback_map_idealSheafMap_comp_squareIdealMap B S hS h Y Z f hsq) :=
     { τ₁ := 𝟙 _
       τ₂ := 𝟙 _
@@ -610,8 +605,8 @@ theorem exact_modulePullback_map_idealSheafMap_squareIdealMap :
 
 /-- The projection `π : W ⟶ Z` of `W = j⁻¹(Z)`. -/
 noncomputable abbrev squareSubProjection :
-    (⟨(squareSub B S hS h Y Z).val.toFunctor, (squareSub B S hS h Y Z).property.1⟩ :
-      AlgebraicSpaces B S hS) ⟶ (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) :=
+    (⟨(squareSub B S hS h Y Z).1.toFunctor, (squareSub B S hS h Y Z).2.1⟩ :
+      AlgebraicSpaces B S hS) ⟶ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) :=
   preimageProjection B S hS (squareFibreInclusion B S hS h Y) Z
 
 /-- The ideal-level sequence on `W`: the inverse image along `ι_W` of the one on `h⁻¹(Y)`. -/
@@ -630,11 +625,11 @@ theorem modulePullback_map_squareIdeal_comp_eq_zero :
 is exact**: the inverse image along `ι_W` of the sequence on `h⁻¹(Y)`, the inverse image being
 right exact. -/
 theorem exact_modulePullback_map_squareIdeal :
-    (ShortComplex.mk (C := Modules.{u, u} B S hS (squareSub B S hS h Y Z).val.toFunctor
-        (squareSub B S hS h Y Z).property.1) _ _
+    (ShortComplex.mk (C := Modules.{u, u} B S hS (squareSub B S hS h Y Z).1.toFunctor
+        (squareSub B S hS h Y Z).2.1) _ _
         (modulePullback_map_squareIdeal_comp_eq_zero B S hS h Y Z f hsq)).Exact := by
-  have hepi : Epi (C := Modules.{u, u} B S hS (squareFibre B S hS h Y).obj
-      (squareFibre B S hS h Y).property) (squareIdealMap B S hS h Y Z) :=
+  have hepi : Epi (C := Modules.{u, u} B S hS (squareFibre B S hS h Y).1
+      (squareFibre B S hS h Y).2) (squareIdealMap B S hS h Y Z) :=
     epi_idealSheafMap B S hS (squareFibreInclusion B S hS h Y) Z
   have hex := exact_map_modulePullback_of_epi B S hS
     (subspaceInclusion B S hS (squareFibre B S hS h Y) (squareSub B S hS h Y Z))
@@ -663,10 +658,10 @@ theorem _root_.CategoryTheory.Limits.comp_eq_zero_congr_hasZeroMorphisms {C : Ty
   exact w₂
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {M N : AlgebraicSpaces B S hS} (h : M ⟶ N) (Y : ClosedSubspaces B S hS N.obj)
-    (Z : ClosedSubspaces B S hS M.obj)
-    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS))
+    {M N : AlgebraicSpaces B S hS} (h : M ⟶ N) (Y : ClosedSubspaces B S hS N.1)
+    (Z : ClosedSubspaces B S hS M.1)
+    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS))
     (hsq : subspaceInclusion B S hS M Z ≫ h = f ≫ subspaceInclusion B S hS N Y)
 
 section Comparison

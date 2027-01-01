@@ -98,8 +98,8 @@ open AlgebraicGeometry.Space
 
 variable {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S}
   {Bas : AlgebraicSpaces C S hS} (G : GroupoidInAlgebraicSpaces C S hS Bas)
-  (U₀ : ClosedSubspaces C S hS G.objects.obj)
-  (hU₀ : Space.IsFirstOrderThickening C S hS G.objects U₀.val)
+  (U₀ : ClosedSubspaces C S hS G.objects.1)
+  (hU₀ : Space.IsFirstOrderThickening C S hS G.objects U₀.1)
 
 include hU₀ in
 /-- **The transported comorphism of the amalgamated section is the moved solution.**
@@ -116,45 +116,45 @@ the morphism of charts the solution attaches over an affine chart of `R` is a ch
 theorem restrictedSharpThroughThickening_eq_infinitesimalSectionLiftData_g
     (δ : InfinitesimalSections G U₀) (θ : InfinitesimalSectionsHom G U₀)
     (ε : InfinitesimalSections G U₀)
-    (hchart : ∀ (V : Space.SmallEtale C S hS G.arrows.obj)
+    (hchart : ∀ (V : Space.SmallEtale C S hS G.arrows.1)
       [IsAffine ((BigFppfOver.toScheme C S hS).obj
-        ((Space.SmallEtale.toOver C S hS G.arrows.obj).obj V))]
-      (j : StructuredArrow (op (chartBaseChange C S hS δ.val.val V))
+        ((Space.SmallEtale.toOver C S hS G.arrows.1).obj V))]
+      (j : StructuredArrow (op (chartBaseChange C S hS δ.1.1 V))
         (comparisonFunctor C S hS G.objects).op)
-      (ψ : (Space.SmallEtale.toOver C S hS G.objects.obj).obj j.right.unop ⟶
-        (Space.SmallEtale.toOver C S hS G.arrows.obj).obj V),
+      (ψ : (Space.SmallEtale.toOver C S hS G.objects.1).obj j.right.unop ⟶
+        (Space.SmallEtale.toOver C S hS G.arrows.1).obj V),
       (BigFppfOver.toScheme C S hS).map ψ =
-        thickeningLiftChartHom C S hS U₀ hU₀.1 δ.val.val
-          (thickeningLiftOfIndex C S hS U₀ δ.val.val
+        thickeningLiftChartHom C S hS U₀ hU₀.1 δ.1.1
+          (thickeningLiftOfIndex C S hS U₀ δ.1.1
             (restrictedUnit G U₀ ≫
               subspaceInclusion C S hS G.arrows (preimageSubspace C S hS G.source U₀))
-            (comp_eq_restrictedUnit_comp G U₀ δ.property)
+            (comp_eq_restrictedUnit_comp G U₀ δ.2)
             (liftRestrictedSharpThroughThickening C S hS U₀
               (preimageSubspace C S hS G.source U₀) (restrictedUnit G U₀)
               (infinitesimalSectionLiftData G U₀ hU₀ δ θ).g)) V j →
-      j.right.unop.obj.hom ≫ ε.val.val.hom = yoneda.map ψ ≫ V.obj.hom) :
+      j.right.unop.1.hom ≫ ε.1.1.hom = yoneda.map ψ ≫ V.1.hom) :
     restrictedSharpThroughThickening C S hS U₀ (preimageSubspace C S hS G.source U₀)
-        ε.val.val (restrictedUnit G U₀) (comp_eq_restrictedUnit_comp G U₀ ε.property) =
+        ε.1.1 (restrictedUnit G U₀) (comp_eq_restrictedUnit_comp G U₀ ε.2) =
       (infinitesimalSectionLiftData G U₀ hU₀ δ θ).g := by
-  have hA : structureSharpThroughThickeningAt C S hS U₀ ε.val.val
+  have hA : structureSharpThroughThickeningAt C S hS U₀ ε.1.1
         (restrictedUnit G U₀ ≫
           subspaceInclusion C S hS G.arrows (preimageSubspace C S hS G.source U₀))
-        (comp_eq_restrictedUnit_comp G U₀ ε.property) =
+        (comp_eq_restrictedUnit_comp G U₀ ε.2) =
       liftRestrictedSharpThroughThickening C S hS U₀
         (preimageSubspace C S hS G.source U₀) (restrictedUnit G U₀)
         (infinitesimalSectionLiftData G U₀ hU₀ δ θ).g := by
     refine structureSharpThroughThickeningAt_eq_of_eq_thickeningLiftOfIndex C S hS U₀
-      δ.val.val ε.val.val _ (comp_eq_restrictedUnit_comp G U₀ δ.property)
-      (comp_eq_restrictedUnit_comp G U₀ ε.property) _ ?_
+      δ.1.1 ε.1.1 _ (comp_eq_restrictedUnit_comp G U₀ δ.2)
+      (comp_eq_restrictedUnit_comp G U₀ ε.2) _ ?_
     exact structureSharpThroughThickeningAt_eq_of_thickeningLiftChartHom C S hS U₀ hU₀.1
-      δ.val.val ε.val.val _ _ (infinitesimalSectionLiftData_comp_reduction_eq G U₀ hU₀ δ θ)
+      δ.1.1 ε.1.1 _ _ (infinitesimalSectionLiftData_comp_reduction_eq G U₀ hU₀ δ θ)
       G.source (app_infinitesimalSectionLiftComorphism_eq G U₀ hU₀ δ θ)
       fun Q hQaff j ψ hψ ↦ @hchart Q hQaff j ψ hψ
   exact liftRestrictedSharpThroughThickening_injective C S hS U₀
     (preimageSubspace C S hS G.source U₀) (restrictedUnit G U₀) _ _
     ((liftRestrictedSharpThroughThickening_restrictedSharpThroughThickening C S hS U₀
-      (preimageSubspace C S hS G.source U₀) ε.val.val (restrictedUnit G U₀)
-      (comp_eq_restrictedUnit_comp G U₀ ε.property)).trans hA)
+      (preimageSubspace C S hS G.source U₀) ε.1.1 (restrictedUnit G U₀)
+      (comp_eq_restrictedUnit_comp G U₀ ε.2)).trans hA)
 
 include hU₀ in
 /-- Every `𝒪_{U₀}`-linear map `θ : e₀^*Ω_{R₀/U₀} ⟶ 𝒞_{U₀/U}` is the difference
@@ -190,10 +190,10 @@ theorem exists_infinitesimalSectionDiff_eq (δ : InfinitesimalSections G U₀)
       (E := restrictedSquareZeroValues C S hS U₀ (preimageSubspace C S hS G.source U₀)
         (restrictedUnit G U₀) hU₀)
       (restrictedSharpThroughThickening C S hS U₀ (preimageSubspace C S hS G.source U₀)
-        δ.val.val (restrictedUnit G U₀) (comp_eq_restrictedUnit_comp G U₀ δ.property))
+        δ.1.1 (restrictedUnit G U₀) (comp_eq_restrictedUnit_comp G U₀ δ.2))
       (fun _ x m ↦ restrictedSquareZeroValues_ι_smul C S hS U₀
-        (preimageSubspace C S hS G.source U₀) (restrictedUnit G U₀) hU₀ δ.val.val
-        (comp_eq_restrictedUnit_comp G U₀ δ.property) x m) θ)
+        (preimageSubspace C S hS G.source U₀) (restrictedUnit G U₀) hU₀ δ.1.1
+        (comp_eq_restrictedUnit_comp G U₀ δ.2) x m) θ)
     ((infinitesimalSectionLiftDifferenceData_g G U₀ hU₀ δ ε).trans
       (infinitesimalSectionLiftDifferenceData_f G U₀ hU₀ ε ε).symm)
     ((infinitesimalSectionLiftDifferenceData_f G U₀ hU₀ δ ε).trans
@@ -205,10 +205,10 @@ theorem exists_infinitesimalSectionDiff_eq (δ : InfinitesimalSections G U₀)
     (E := restrictedSquareZeroValues C S hS U₀ (preimageSubspace C S hS G.source U₀)
       (restrictedUnit G U₀) hU₀)
     (restrictedSharpThroughThickening C S hS U₀ (preimageSubspace C S hS G.source U₀)
-      δ.val.val (restrictedUnit G U₀) (comp_eq_restrictedUnit_comp G U₀ δ.property))
+      δ.1.1 (restrictedUnit G U₀) (comp_eq_restrictedUnit_comp G U₀ δ.2))
     (fun _ x m ↦ restrictedSquareZeroValues_ι_smul C S hS U₀
-      (preimageSubspace C S hS G.source U₀) (restrictedUnit G U₀) hU₀ δ.val.val
-      (comp_eq_restrictedUnit_comp G U₀ δ.property) x m) θ
+      (preimageSubspace C S hS G.source U₀) (restrictedUnit G U₀) hU₀ δ.1.1
+      (comp_eq_restrictedUnit_comp G U₀ δ.2) x m) θ
   rw [← hadd.trans hθ, hzero, add_zero]
 
 include hU₀ in

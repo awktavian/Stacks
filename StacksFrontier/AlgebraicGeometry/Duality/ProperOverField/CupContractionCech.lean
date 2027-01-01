@@ -39,6 +39,7 @@ the pairing attached to `β`.
 
 @[expose] public noncomputable section
 
+attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
 attribute [local implicit_reducible] Stacks.Cech.CupProductSquare.tensorPlus
   Stacks.Cech.Hypercohomology.singlePlus
 
@@ -121,7 +122,7 @@ theorem ιMapBifunctor_singleTensorToSingle_f (F G : Mod R) :
   have hnat := ((Stacks.SheafOfModules.Tensor.sheafTensor R).map
     (HomologicalComplex.singleObjXSelf (up ℤ) 0 F).hom).naturality
       (HomologicalComplex.singleObjXSelf (up ℤ) 0 G).hom
-  change HomologicalComplex.singleRightι (Stacks.SheafOfModules.Tensor.sheafTensor R)
+  show HomologicalComplex.singleRightι (Stacks.SheafOfModules.Tensor.sheafTensor R)
       (singleComplex F) G 0 ≫
       (HomologicalComplex.mapBifunctorSingleRightXIso (Stacks.SheafOfModules.Tensor.sheafTensor R)
         (singleComplex F) G 0).hom ≫
@@ -188,26 +189,26 @@ theorem contractionPairing_eq (μ : tensorModule F G ⟶ W) (i j : ℤ) :
 def singleTensorToSinglePlus (μ : ((sheafTensor X.sheaf).obj F).obj G ⟶ W) :
     tensorPlusOf X.sheaf (singlePlus X.sheaf F 0) (singlePlus X.sheaf G 0)
         (Stacks.Cech.CupProductSquare.tensorPlus X.toRingedSpace (singlePlus X.sheaf F 0)
-          (singlePlus X.sheaf G 0)).property ⟶ singlePlus X.sheaf W 0 :=
+          (singlePlus X.sheaf G 0)).2 ⟶ singlePlus X.sheaf W 0 :=
   ObjectProperty.homMk (singleTensorToSingle (R := X.sheaf) F G ≫
     (CochainComplex.singleFunctor _ 0).map μ)
 
 /-- The summand of bidegree `(0, 0)` of `Tot(ℱ[0] ⊗ 𝒢[0]) ⟶ 𝒲[0]` is the identification of the
 terms in degree zero followed by `μ`. -/
 theorem ιMapBifunctor_singleTensorToSinglePlus (μ : ((sheafTensor X.sheaf).obj F).obj G ⟶ W) :
-    HomologicalComplex.ιMapBifunctor (singlePlus X.sheaf F 0).obj (singlePlus X.sheaf G 0).obj
+    HomologicalComplex.ιMapBifunctor (singlePlus X.sheaf F 0).1 (singlePlus X.sheaf G 0).1
         (sheafTensor X.sheaf) (up ℤ) 0 0 0 (by simp) ≫ (singleTensorToSinglePlus μ).hom.f 0 =
       ((sheafTensor X.sheaf).map (HomologicalComplex.singleObjXSelf (up ℤ) 0 F).hom).app
-          ((singlePlus X.sheaf G 0).obj.X 0) ≫
+          ((singlePlus X.sheaf G 0).1.X 0) ≫
         ((sheafTensor X.sheaf).obj F).map (HomologicalComplex.singleObjXSelf (up ℤ) 0 G).hom ≫
           μ ≫ (HomologicalComplex.singleObjXSelf (up ℤ) 0 W).inv := by
   have h := ιMapBifunctor_singleTensorToSingle_f (R := X.sheaf) F G
-  change HomologicalComplex.ιMapBifunctor (singleComplex F) (singleComplex G)
+  show HomologicalComplex.ιMapBifunctor (singleComplex F) (singleComplex G)
       (sheafTensor X.sheaf) (up ℤ) 0 0 0 (by simp) ≫
       ((singleTensorToSingle (R := X.sheaf) F G).f 0 ≫
         ((CochainComplex.singleFunctor _ 0).map μ).f 0) = _
   rw [← Category.assoc, h]
-  change (_ ≫ _ ≫ _) ≫ ((HomologicalComplex.single _ (up ℤ) 0).map μ).f 0 = _
+  show (_ ≫ _ ≫ _) ≫ ((HomologicalComplex.single _ (up ℤ) 0).map μ).f 0 = _
   rw [HomologicalComplex.single_map_f_self]
   simp only [Category.assoc, Iso.inv_hom_id_assoc]
   rfl
@@ -221,15 +222,15 @@ theorem sheafTensorPairingOf_comp_singleTensorToSinglePlus
     Stacks.Cech.LinearCupProduct.ComplexPairing.comp
         (sheafTensorPairingOf X.sheaf (singlePlus X.sheaf F 0) (singlePlus X.sheaf G 0)
           (Stacks.Cech.CupProductSquare.tensorPlus X.toRingedSpace (singlePlus X.sheaf F 0)
-            (singlePlus X.sheaf G 0)).property)
+            (singlePlus X.sheaf G 0)).2)
         ((Stacks.Cech.Refinement.sectionsComplex X.sheaf).map (singleTensorToSinglePlus μ).hom) =
       singlePairing (bilinearPairing β) := by
   refine Stacks.Cech.LinearCupProduct.ComplexPairing.ext' fun a b n hn => ?_
   rw [Stacks.Cech.LinearCupProduct.ComplexPairing.comp_μ]
-  change (Stacks.Cech.SheafTensorPairing.sheafTensorPairing X.sheaf ⊤
-      ((singlePlus X.sheaf F 0).obj.X a) ((singlePlus X.sheaf G 0).obj.X b) ≫
+  show (Stacks.Cech.SheafTensorPairing.sheafTensorPairing X.sheaf ⊤
+      ((singlePlus X.sheaf F 0).1.X a) ((singlePlus X.sheaf G 0).1.X b) ≫
       (Stacks.Cech.ModuleCupProduct.sectionsFunctor X.sheaf ⊤).map
-        (HomologicalComplex.ιMapBifunctor (singlePlus X.sheaf F 0).obj (singlePlus X.sheaf G 0).obj
+        (HomologicalComplex.ιMapBifunctor (singlePlus X.sheaf F 0).1 (singlePlus X.sheaf G 0).1
           (sheafTensor X.sheaf) (up ℤ) a b n hn)) ≫
     (Stacks.Cech.ModuleCupProduct.sectionsFunctor X.sheaf ⊤).map
       ((singleTensorToSinglePlus μ).hom.f n) = _
@@ -247,16 +248,16 @@ theorem sheafTensorPairingOf_comp_singleTensorToSinglePlus
   · rw [singlePairing_μ_of_ne _ _ _ _ _ hab]
     have := Stacks.Cohomology.CechDerived.preservesZeroMorphisms_sectionsPresheafFunctor.{u}
       (ringSheaf X.sheaf) ⊤
-    have hz : IsZero (((sheafTensor X.sheaf).obj ((singlePlus X.sheaf F 0).obj.X a)).obj
-        ((singlePlus X.sheaf G 0).obj.X b)) := by
+    have hz : IsZero (((sheafTensor X.sheaf).obj ((singlePlus X.sheaf F 0).1.X a)).obj
+        ((singlePlus X.sheaf G 0).1.X b)) := by
       by_cases ha : a = 0
       · exact HomologicalComplex.isZero_obj_obj_single_obj_X_right (sheafTensor X.sheaf)
-          (singlePlus X.sheaf F 0).obj G a b (fun hb => hab ⟨ha, hb⟩)
+          (singlePlus X.sheaf F 0).1 G a b (fun hb => hab ⟨ha, hb⟩)
       · exact HomologicalComplex.isZero_obj_obj_single_obj_X_left (sheafTensor X.sheaf) F
-          (singlePlus X.sheaf G 0).obj a b ha
+          (singlePlus X.sheaf G 0).1 a b ha
     rw [Category.assoc, ← CategoryTheory.Functor.map_comp,
-      hz.eq_of_src (HomologicalComplex.ιMapBifunctor (singlePlus X.sheaf F 0).obj
-        (singlePlus X.sheaf G 0).obj (sheafTensor X.sheaf) (up ℤ) a b n hn ≫
+      hz.eq_of_src (HomologicalComplex.ιMapBifunctor (singlePlus X.sheaf F 0).1
+        (singlePlus X.sheaf G 0).1 (sheafTensor X.sheaf) (up ℤ) a b n hn ≫
           (singleTensorToSinglePlus μ).hom.f n) 0,
       CategoryTheory.Functor.map_zero, Limits.comp_zero]
 
@@ -287,11 +288,10 @@ theorem cupContraction_hypercohomologyToCohomologyModule (μ : tensorModule F G 
     X.toRingedSpace (singleTensorToSinglePlus μ) (i + j)
     (cup X.sheaf hF hG (sheafTensorPairingOf X.sheaf (singlePlus X.sheaf F 0)
       (singlePlus X.sheaf G 0) (Stacks.Cech.CupProductSquare.tensorPlus X.toRingedSpace
-        (singlePlus X.sheaf F 0) (singlePlus X.sheaf G 0)).property) i j (i + j) rfl x y)
+        (singlePlus X.sheaf F 0) (singlePlus X.sheaf G 0)).2) i j (i + j) rfl x y)
   have e₃ := cup_comp X.sheaf hF hG (sheafTensorPairingOf X.sheaf (singlePlus X.sheaf F 0)
       (singlePlus X.sheaf G 0) (Stacks.Cech.CupProductSquare.tensorPlus X.toRingedSpace
-        (singlePlus X.sheaf F 0)
-            (singlePlus X.sheaf G 0)).property) (singleTensorToSinglePlus μ) i j
+        (singlePlus X.sheaf F 0) (singlePlus X.sheaf G 0)).2) (singleTensorToSinglePlus μ) i j
     (i + j) rfl x y
   rw [sheafTensorPairingOf_comp_singleTensorToSinglePlus μ β hβ] at e₃
   refine e₀.trans (Eq.trans ?_ ((e₂.symm.trans (congrArg _ e₃.symm))))

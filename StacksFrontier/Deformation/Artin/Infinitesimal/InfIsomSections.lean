@@ -46,7 +46,7 @@ namespace Deformation.Artin
 universe u v w
 
 attribute [local implicit_reducible] CategoryTheory.Functor.Fiber
-  CategoryTheory.Functor.Fiber.fiberInclusion
+  CategoryTheory.Functor.Fiber.fiberInclusion CategoryTheory.Under.post
 
 section InfIsom
 
@@ -107,7 +107,7 @@ theorem sqzSliceIso_hom_comp (M : SiteModule D B) :
       squareZeroRetraction D B S hS toSD hD M ≫ s := by
   apply Over.OverMorphism.ext
   apply ObjectProperty.hom_ext
-  change 𝟙 _ ≫ Spec.map (CommRingCat.ofHom (TrivSqZeroExt.inlHom D M.obj)) ≫ toSD₀ =
+  show 𝟙 _ ≫ Spec.map (CommRingCat.ofHom (TrivSqZeroExt.inlHom D M.obj)) ≫ toSD₀ =
     (squareZeroRetraction D B S hS toSD hD M).left.hom ≫ s.left.hom
   rw [hs, Category.id_comp]
   rfl
@@ -118,7 +118,7 @@ theorem algSliceIso_hom_comp :
         (algebraOver D B (Spec (.of A)) hA toSD₀ hD)).hom = s := by
   apply Over.OverMorphism.ext
   apply ObjectProperty.hom_ext
-  change 𝟙 _ ≫ toSD₀ = s.left.hom
+  show 𝟙 _ ≫ toSD₀ = s.left.hom
   rw [hs, Category.id_comp]
   rfl
 
@@ -127,7 +127,7 @@ variable {x' : X} (hx' : p.obj x' = algebraOver D B S hS toSD hD) (φ' : x' ⟶ 
 
 /-- The trivial deformation of `x'` over `Spec D[M]`, with its arrow to `x`. -/
 abbrev infRetract (M : SiteModule D B) :
-    (trivialDeformation D B S hS toSD hD p x' hx' hp M).val.right ⟶ x :=
+    (trivialDeformation D B S hS toSD hD p x' hx' hp M).1.right ⟶ x :=
   trivialRetract D B S hS toSD hD p x' hx' hp M ≫ φ'
 
 /-- The arrow from the trivial deformation of `x'` to `x` lies over
@@ -143,8 +143,8 @@ omit [p.IsFibered] in
 theorem infEnd_isHomLift (M : SiteModule D B)
     (θ : trivialDeformation D B S hS toSD hD p x' hx' hp M ⟶
       trivialDeformation D B S hS toSD hD p x' hx' hp M) :
-    p.IsHomLift (𝟙 (squareZeroOver D B S hS toSD M)) θ.val.right :=
-  underPost_isHomLift_right p (𝟙 _) θ.val θ.property
+    p.IsHomLift (𝟙 (squareZeroOver D B S hS toSD M)) θ.1.right :=
+  underPost_isHomLift_right p (𝟙 _) θ.1 θ.2
 
 /-- **The section of `Mor(x, x)` attached to an endomorphism of the trivial deformation of
 `x'`.** -/
@@ -157,7 +157,7 @@ noncomputable def infIsomSec (M : SiteModule D B)
         (squareZeroOver D B (Spec (.of A)) hA toSD₀ M)).hom :=
   have := infEnd_isHomLift p hp hx' M θ
   cartesianCmpEnd p hp (fiberPt p hx) (infRetract p hp hx' φ' M) _ (sqzSliceIso toSD₀ s hs M).hom
-    (sqzSliceIso_hom_comp toSD₀ s hs M) θ.val.right
+    (sqzSliceIso_hom_comp toSD₀ s hs M) θ.1.right
 
 /-- A section `g` of `Mor(x, x)` over `Spec D[M]` is the section attached to `θ` if and only if
 the comparison with the chosen pullback intertwines `θ` and `g`. -/
@@ -170,13 +170,13 @@ theorem infIsomSec_spec (M : SiteModule D B)
         (squareZeroOver D B (Spec (.of A)) hA toSD₀ M)).hom) :
     haveI := infEnd_isHomLift p hp hx' M θ
     g = infIsomSec p hp hx toSD₀ s hs hx' φ' M θ ↔
-      θ.val.right ≫ cartesianCmp p (fiberPt p hx) (infRetract p hp hx' φ' M) _
+      θ.1.right ≫ cartesianCmp p (fiberPt p hx) (infRetract p hp hx' φ' M) _
           (sqzSliceIso toSD₀ s hs M).hom (sqzSliceIso_hom_comp toSD₀ s hs M) =
         cartesianCmp p (fiberPt p hx) (infRetract p hp hx' φ' M) _
           (sqzSliceIso toSD₀ s hs M).hom (sqzSliceIso_hom_comp toSD₀ s hs M) ≫
             Fiber.fiberInclusion.map g := by
   have := infEnd_isHomLift p hp hx' M θ
-  exact eq_cartesianCmpEnd_iff p hp (fiberPt p hx) _ _ _ _ θ.val.right g
+  exact eq_cartesianCmpEnd_iff p hp (fiberPt p hx) _ _ _ _ θ.1.right g
 
 /-- The section of `Mor(x, x)` over `Spec D` attached to `x'`: the identity. -/
 theorem cartesianCmpEnd_point_id :
@@ -194,7 +194,7 @@ theorem algSliceIso_hom_comp_squareZeroArrow (M : SiteModule D B) :
       squareZeroArrow D B S hS toSD hD M ≫ (sqzSliceIso toSD₀ s hs M).hom := by
   apply Over.OverMorphism.ext
   apply ObjectProperty.hom_ext
-  change 𝟙 _ ≫ Spec.map (CommRingCat.ofHom (TrivSqZeroExt.fstHom D D M.obj).toRingHom) =
+  show 𝟙 _ ≫ Spec.map (CommRingCat.ofHom (TrivSqZeroExt.fstHom D D M.obj).toRingHom) =
     Spec.map (CommRingCat.ofHom (TrivSqZeroExt.fstHom D D M.obj).toRingHom) ≫ 𝟙 _
   rw [Category.id_comp, Category.comp_id]
 
@@ -202,12 +202,12 @@ theorem algSliceIso_hom_comp_squareZeroArrow (M : SiteModule D B) :
 `Spec D ⟶ Spec D[M]`, to the transport of any `θ₁ : x' ⟶ x'` with `θ₁ ≫ ι = ι ≫ θ'`. -/
 private theorem morRestrict_cartesianCmpEnd_trivialDeformation (M : SiteModule D B)
     (θ₁ : x' ⟶ x')
-    (θ' : (trivialDeformation D B S hS toSD hD p x' hx' hp M).val.right ⟶
-      (trivialDeformation D B S hS toSD hD p x' hx' hp M).val.right)
+    (θ' : (trivialDeformation D B S hS toSD hD p x' hx' hp M).1.right ⟶
+      (trivialDeformation D B S hS toSD hD p x' hx' hp M).1.right)
     [p.IsHomLift (𝟙 (algebraOver D B S hS toSD hD)) θ₁]
     [p.IsHomLift (𝟙 (squareZeroOver D B S hS toSD M)) θ']
-    (hθ : θ₁ ≫ (trivialDeformation D B S hS toSD hD p x' hx' hp M).val.hom =
-      (trivialDeformation D B S hS toSD hD p x' hx' hp M).val.hom ≫ θ') :
+    (hθ : θ₁ ≫ (trivialDeformation D B S hS toSD hD p x' hx' hp M).1.hom =
+      (trivialDeformation D B S hS toSD hD p x' hx' hp M).1.hom ≫ θ') :
     morRestrict p (fiberPt p hx) (fiberPt p hx)
         ((Over.iteratedSliceBackward (algebraOver A B S hS toS hA)).map
           (squareZeroArrow D B (Spec (.of A)) hA toSD₀ hD M))
@@ -219,7 +219,7 @@ private theorem morRestrict_cartesianCmpEnd_trivialDeformation (M : SiteModule D
     (trivialDeformation D B S hS toSD hD p x' hx' hp M)
   exact morRestrict_cartesianCmpEnd p hp (fiberPt p hx) φ' (infRetract p hp hx' φ' M)
     (algSliceIso toSD₀ s hs).hom (sqzSliceIso toSD₀ s hs M).hom (algSliceIso_hom_comp toSD₀ s hs)
-    (sqzSliceIso_hom_comp toSD₀ s hs M) (trivialDeformation D B S hS toSD hD p x' hx' hp M).val.hom
+    (sqzSliceIso_hom_comp toSD₀ s hs M) (trivialDeformation D B S hS toSD hD p x' hx' hp M).1.hom
     (by rw [← Category.assoc, trivialRetract_fac, Category.id_comp]) _
     (algSliceIso_hom_comp_squareZeroArrow toSD₀ s hs M) θ₁ θ' hθ
 
@@ -235,7 +235,7 @@ theorem infIsomSec_restrict (M : SiteModule D B)
   have := infEnd_isHomLift p hp hx' M θ
   have : p.IsHomLift (𝟙 (algebraOver D B S hS toSD hD)) (𝟙 x') := IsHomLift.id hx'
   rw [infIsomSec, morRestrict_cartesianCmpEnd_trivialDeformation p hp hx toSD₀ s hs hx' φ' M
-    (𝟙 x') θ.val.right (by rw [Category.id_comp]; exact (Under.w θ.val).symm)]
+    (𝟙 x') θ.1.right (by rw [Category.id_comp]; exact (Under.w θ.1).symm)]
   exact cartesianCmpEnd_point_id p hp hx toSD₀ s hs hx' φ'
 
 /-- The section attached to an endomorphism of the trivial deformation determines it. -/
@@ -244,7 +244,7 @@ theorem infIsomSec_injective (M : SiteModule D B) :
   intro θ θ' h
   have := infEnd_isHomLift p hp hx' M θ
   have := infEnd_isHomLift p hp hx' M θ'
-  have h' := cartesianCmpEnd_injective p hp (fiberPt p hx) _ _ _ _ θ.val.right θ'.val.right h
+  have h' := cartesianCmpEnd_injective p hp (fiberPt p hx) _ _ _ _ θ.1.right θ'.1.right h
   exact Functor.Fiber.hom_ext (Under.UnderMorphism.ext h')
 
 /-- Every section of `Mor(x, x)` over `Spec D[M]` restricting to the identity over `Spec D` is
@@ -265,21 +265,21 @@ theorem exists_infIsomSec_eq (M : SiteModule D B)
   have hθ' : p.IsHomLift (𝟙 (squareZeroOver D B S hS toSD M)) θ' :=
     cartesianCmpEndInv_isHomLift p hp (fiberPt p hx) c _ _ _ g
   have := underFiber_isHomLift p hx' (squareZeroArrow D B S hS toSD hD M) td
-  have := hp.isStronglyCartesian_homLift (squareZeroArrow D B S hS toSD hD M) td.val.hom
+  have := hp.isStronglyCartesian_homLift (squareZeroArrow D B S hS toSD hD M) td.1.hom
   have : p.IsHomLift (𝟙 (algebraOver D B S hS toSD hD)) (𝟙 x') := IsHomLift.id hx'
   -- the restriction of `θ'` to `x'`
-  let θ₁ : x' ⟶ x' := IsStronglyCartesian.map p (squareZeroArrow D B S hS toSD hD M) td.val.hom
-    (Category.id_comp _).symm (td.val.hom ≫ θ')
+  let θ₁ : x' ⟶ x' := IsStronglyCartesian.map p (squareZeroArrow D B S hS toSD hD M) td.1.hom
+    (Category.id_comp _).symm (td.1.hom ≫ θ')
   have : p.IsHomLift (𝟙 (algebraOver D B S hS toSD hD)) θ₁ :=
     IsStronglyCartesian.map_isHomLift p _ _ _ _
-  have hθ₁ : θ₁ ≫ td.val.hom = td.val.hom ≫ θ' := IsStronglyCartesian.fac p _ _ _ _
+  have hθ₁ : θ₁ ≫ td.1.hom = td.1.hom ≫ θ' := IsStronglyCartesian.fac p _ _ _ _
   have hres := morRestrict_cartesianCmpEnd_trivialDeformation p hp hx toSD₀ s hs hx' φ' M θ₁ θ' hθ₁
   rw [cartesianCmpEnd_cartesianCmpEndInv, hg,
     ← cartesianCmpEnd_point_id p hp hx toSD₀ s hs hx' φ'] at hres
   have h1 : θ₁ = 𝟙 x' := (cartesianCmpEnd_injective p hp (fiberPt p hx) φ' _ _ _ _ _ hres).symm
-  have hw : td.val.hom ≫ θ' = td.val.hom := by rw [← hθ₁, h1, Category.id_comp]
+  have hw : td.1.hom ≫ θ' = td.1.hom := by rw [← hθ₁, h1, Category.id_comp]
   refine ⟨underFiberHomMk p hx' (squareZeroArrow D B S hS toSD hD M) θ' hθ' hw, ?_⟩
-  change cartesianCmpEnd p hp (fiberPt p hx) c _ _ _ θ' = g
+  show cartesianCmpEnd p hp (fiberPt p hx) c _ _ _ θ' = g
   exact cartesianCmpEnd_cartesianCmpEndInv p hp (fiberPt p hx) c _ _ _ g
 
 /-- **`Inf_{x'}(M)` is the set of sections of `Mor(x, x)` over `Spec D[M]` restricting to the
@@ -297,7 +297,7 @@ noncomputable def infIsomEquiv (M : SiteModule D B) :
   Equiv.ofBijective (fun θ ↦ ⟨infIsomSec p hp hx toSD₀ s hs hx' φ' M θ,
       infIsomSec_restrict p hp hx toSD₀ s hs hx' φ' M θ⟩)
     ⟨fun _ _ h ↦ infIsomSec_injective p hp hx toSD₀ s hs hx' φ' M (congrArg Subtype.val h),
-      fun g ↦ (exists_infIsomSec_eq p hp hx toSD₀ s hs hx' φ' M g.val g.property).imp
+      fun g ↦ (exists_infIsomSec_eq p hp hx toSD₀ s hs hx' φ' M g.1 g.2).imp
         fun _ h ↦ Subtype.ext h⟩
 
 /-- The section underlying the image of `θ` under `infIsomEquiv` is the section attached to
@@ -306,7 +306,7 @@ noncomputable def infIsomEquiv (M : SiteModule D B) :
 theorem infIsomEquiv_apply (M : SiteModule D B)
     (θ : trivialDeformation D B S hS toSD hD p x' hx' hp M ⟶
       trivialDeformation D B S hS toSD hD p x' hx' hp M) :
-    (infIsomEquiv p hp hx toSD₀ s hs hx' φ' M θ).val = infIsomSec p hp hx toSD₀ s hs hx' φ' M θ :=
+    (infIsomEquiv p hp hx toSD₀ s hs hx' φ' M θ).1 = infIsomSec p hp hx toSD₀ s hs hx' φ' M θ :=
   rfl
 
 end Point
@@ -332,25 +332,25 @@ theorem morRestrict_infIsomSec
       squareZeroOver D₂ B (Spec (.of A)) hA toS₂₀ M₂)
     (h : squareZeroOver D₁ B S hS toS₁ M₁ ⟶ squareZeroOver D₂ B S hS toS₂ M₂)
     (hh : h.left = H₀.left)
-    (k : (trivialDeformation D₁ B S hS toS₁ h₁ p x₁ hx₁ hp M₁).val.right ⟶
-      (trivialDeformation D₂ B S hS toS₂ h₂ p x₂ hx₂ hp M₂).val.right) [p.IsHomLift h k]
+    (k : (trivialDeformation D₁ B S hS toS₁ h₁ p x₁ hx₁ hp M₁).1.right ⟶
+      (trivialDeformation D₂ B S hS toS₂ h₂ p x₂ hx₂ hp M₂).1.right) [p.IsHomLift h k]
     (hk : k ≫ infRetract p hp hx₂ φ₂ M₂ = infRetract p hp hx₁ φ₁ M₁)
     (θ₁ : trivialDeformation D₁ B S hS toS₁ h₁ p x₁ hx₁ hp M₁ ⟶
       trivialDeformation D₁ B S hS toS₁ h₁ p x₁ hx₁ hp M₁)
     (θ₂ : trivialDeformation D₂ B S hS toS₂ h₂ p x₂ hx₂ hp M₂ ⟶
       trivialDeformation D₂ B S hS toS₂ h₂ p x₂ hx₂ hp M₂)
-    (hθ : θ₁.val.right ≫ k = k ≫ θ₂.val.right) :
+    (hθ : θ₁.1.right ≫ k = k ≫ θ₂.1.right) :
     morRestrict p (fiberPt p hx) (fiberPt p hx)
         ((Over.iteratedSliceBackward (algebraOver A B S hS toS hA)).map H₀)
         (infIsomSec p hp hx toS₂₀ s₂ hs₂ hx₂ φ₂ M₂ θ₂) =
       infIsomSec p hp hx toS₁₀ s₁ hs₁ hx₁ φ₁ M₁ θ₁ := by
   have := infEnd_isHomLift p hp hx₁ M₁ θ₁
   have := infEnd_isHomLift p hp hx₂ M₂ θ₂
-  refine morRestrict_cartesianCmpEnd p hp (fiberPt p hx) _ _ _ _ _ _ (h := h) k hk _ ?_ θ₁.val.right
-    θ₂.val.right hθ
+  refine morRestrict_cartesianCmpEnd p hp (fiberPt p hx) _ _ _ _ _ _ (h := h) k hk _ ?_ θ₁.1.right
+    θ₂.1.right hθ
   apply Over.OverMorphism.ext
   apply ObjectProperty.hom_ext
-  change 𝟙 _ ≫ H₀.left.hom = h.left.hom ≫ 𝟙 _
+  show 𝟙 _ ≫ H₀.left.hom = h.left.hom ≫ 𝟙 _
   rw [hh, Category.id_comp, Category.comp_id]
 
 end InfIsom

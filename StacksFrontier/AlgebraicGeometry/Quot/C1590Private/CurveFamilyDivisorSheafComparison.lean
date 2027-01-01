@@ -26,9 +26,6 @@ that are `f · 1_E` away from `E`.
 * [Stacks Project, Tag 0E6F](https://stacks.math.columbia.edu/tag/0E6F)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
@@ -36,6 +33,7 @@ open Stacks.Cohomology.SiteModules (globalSectionsFunctor)
 
 namespace AlgebraicGeometry.C1590Private
 
+attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] Space.hasInjectiveResolutions_modules
 
 universe u
@@ -54,12 +52,12 @@ def FibreDivisorSheafComparison : Prop :=
     (hD : Space.IsEffectiveCartierDivisor B integerBase hZ Y D)
     (E : ((BigFppfOver.toScheme B integerBase hZ).obj V).IdealSheafData)
     (_ : Stacks.Divisors.IsEffectiveCartierDivisor E)
-    (_ : D.val.preimage q = (Space.closedSubspaceOfIdeal V E).val),
+    (_ : D.1.preimage q = (Space.closedSubspaceOfIdeal V E).1),
     (IsZero (Hgroup ((BigFppfOver.toScheme B integerBase hZ).obj V).ringCatSheaf ⊤ 1
         (Stacks.Divisors.divisorSheaf E)) →
       Limits.IsZero (((globalSectionsFunctor.{u + 1, u, u, u}
         (Stacks.SheafOfModules.Tensor.ringSheaf (Space.smallEtaleRingedSite B integerBase hZ
-          (schemeSpace V).obj (schemeSpace V).property).O)).rightDerived 1).obj
+          (schemeSpace V).1 (schemeSpace V).2).O)).rightDerived 1).obj
           ((Space.modulePullback B integerBase hZ (ObjectProperty.homMk q : schemeSpace V ⟶ Y)).obj
             (Space.associatedInvertibleSheaf B integerBase hZ Y D hD)))) ∧
     ∀ (t : Γ(Stacks.Divisors.divisorSheaf E, ⊤))
@@ -71,26 +69,25 @@ def FibreDivisorSheafComparison : Prop :=
           (Stacks.Divisors.divisorSheafGlobalSection E) →
       ∃ σ : (globalSectionsFunctor.{u + 1, u, u, u}
           (Stacks.SheafOfModules.Tensor.ringSheaf (Space.smallEtaleRingedSite B integerBase hZ
-            (schemeSpace V).obj (schemeSpace V).property).O)).obj
+            (schemeSpace V).1 (schemeSpace V).2).O)).obj
           ((Space.modulePullback B integerBase hZ (ObjectProperty.homMk q : schemeSpace V ⟶ Y)).obj
             (Space.associatedInvertibleSheaf B integerBase hZ Y D hD)),
         ∀ (U : Space.SmallEtale B integerBase hZ (yoneda.obj V))
-          (hU : ⊤ ≤ (BigFppfOver.toScheme B integerBase hZ).map (yoneda.preimage U.obj.hom) ⁻¹ᵁ
+          (hU : ⊤ ≤ (BigFppfOver.toScheme B integerBase hZ).map (yoneda.preimage U.1.hom) ⁻¹ᵁ
             E.support.compl),
           (show ((Space.modulePullback B integerBase hZ
                 (ObjectProperty.homMk q : schemeSpace V ⟶ Y)).obj
                 (Space.associatedInvertibleSheaf B integerBase hZ Y D hD)).val.obj (op U) from
-            σ.val (op U)) =
-            (show Space.chartRing B integerBase hZ (schemeSpace V).obj
-                (schemeSpace V).property U from
-              ((BigFppfOver.toScheme B integerBase hZ).map (yoneda.preimage U.obj.hom)).appLE
+            σ.1 (op U)) =
+            (show Space.chartRing B integerBase hZ (schemeSpace V).1 (schemeSpace V).2 U from
+              ((BigFppfOver.toScheme B integerBase hZ).map (yoneda.preimage U.1.hom)).appLE
                 E.support.compl ⊤ hU f) •
               (show ((Space.modulePullback B integerBase hZ
                   (ObjectProperty.homMk q : schemeSpace V ⟶ Y)).obj
                   (Space.associatedInvertibleSheaf B integerBase hZ Y D hD)).val.obj (op U) from
                 ((Space.globalSectionsPullbackMap B integerBase hZ
                   (ObjectProperty.homMk q : schemeSpace V ⟶ Y) _).hom
-                  (Space.canonicalSection B integerBase hZ Y D hD)).val (op U))
+                  (Space.canonicalSection B integerBase hZ Y D hD)).1 (op U))
 
 end AlgebraicGeometry.C1590Private
 

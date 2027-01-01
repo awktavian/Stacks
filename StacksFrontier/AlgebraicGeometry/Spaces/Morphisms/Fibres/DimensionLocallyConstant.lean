@@ -59,7 +59,7 @@ theorem isLocallyConstant_fiberDimension (hX : IsAlgebraicSpace B S hS X)
         (fiberDimension B S hS f) ⁻¹' Set.Iio (0 : WithBot ℕ∞) := by
       ext y
       simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_Iio]
-      exact WithBot.lt_zero_iff_eq_bot.symm
+      exact (WithBot.lt_zero_iff_eq_bot _).symm
     rw [hbot]
     exact hupper.isOpen_preimage (0 : WithBot ℕ∞)
   | coe d =>
@@ -78,7 +78,7 @@ theorem isLocallyConstant_fiberDimension (hX : IsAlgebraicSpace B S hS X)
         ext y
         simpa only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_inter_iff, Set.mem_Ioi,
           Set.mem_Iio] using eq_natCast_iff_lt_lt n (fiberDimension B S hS f y)
-      change IsOpen ((fiberDimension B S hS f) ⁻¹' {(n : WithBot ℕ∞)})
+      show IsOpen ((fiberDimension B S hS f) ⁻¹' {(n : WithBot ℕ∞)})
       rw [hcut]
       exact (hlower.isOpen_preimage _).inter (hupper.isOpen_preimage _)
 

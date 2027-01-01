@@ -153,8 +153,8 @@ That is how the two proofs in `../AmpleFiniteAvoidance/` proceed: the ring is fo
 plain commutative ring, `Stacks.SectionRingGeometric.schemeSectionCommRing`, carrying no internal
 `GradedRing` instance, and the grading is supplied externally by
 `StacksFrontier/Algebra/DirectSum/ExternalGrading.lean`. The avoidance itself — Algebra Tag 00JS, a
-homogeneous element of a graded ideal avoiding finitely many primes — is absent from Mathlib, which
-has only the homogeneous-radical file, but is proved in this library, as
+homogeneous element of a graded ideal avoiding finitely many primes — is absent from Mathlib, which has
+only the homogeneous-radical file, but is proved in this library, as
 `Stacks.GradedAvoidance.exists_homogeneous_pos_forall_notMem` (`../GradedSections/Avoidance.lean`).
 What this route does *not* use is the source's reduction of Tag 01ZY part (3) to Tag 01Q3,
 the ten equivalent characterisations, which this repository still does not have. Tag 09NX,
@@ -332,12 +332,12 @@ is what the ample and quasi-affine consumers in this directory use. -/
 theorem isOpen_nonvanishingLocus [Stacks.Ample.IsInvertibleModule X M] (s : Γ(M, ⊤)) :
     IsOpen (Stacks.Ample.nonvanishingLocus M s) := by
   obtain ⟨V, hV, htriv⟩ := Stacks.SheafRankOne.exists_cover_trivialization_of_isInvertible
-    (X := X.toRingedSpace) X.ringCatSheaf.property M
+    (X := X.toRingedSpace) X.ringCatSheaf.2 M
   refine isOpen_iff_forall_mem_open.mpr fun y hy => ?_
   obtain ⟨z, hz⟩ : ∃ z : X, y ∈ V z := Opens.mem_iSup.mp (hV ▸ Opens.mem_top y)
   obtain ⟨t⟩ := htriv z
   have h := nonvanishingLocus_inter t s
-  exact ⟨_, h.symm.subset.trans Set.inter_subset_left, (X.basicOpen _).is_open', h.subset ⟨hy, hz⟩⟩
+  exact ⟨_, h.symm.subset.trans Set.inter_subset_left, (X.basicOpen _).2, h.subset ⟨hy, hz⟩⟩
 
 /-- **Stacks Tag 01CY, bundled**: the nonvanishing locus of a global section of an invertible
 `𝒪_X`-module, as an open subset of `X`. This is the `X_s` that the statement of Stacks Tag 01PS

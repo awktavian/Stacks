@@ -29,16 +29,6 @@ by `p`, then along the whole tower they are killed by `p ^ n`.
 * [Stacks Project, Lemma 60.26.3, Tag 07Q9](https://stacks.math.columbia.edu/tag/07Q9)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
-
 @[expose] public noncomputable section
 
 open DividedPowers CategoryTheory
@@ -119,7 +109,7 @@ theorem toTop_algebraMap_rest07Q9 {B : DividedPowerRing.{u}} [Algebra A (B : Typ
     rest.toTop (algebraMap A (completedPrimeStep07Q9 B p hp hB lam : Type u) a) =
       algebraMap A (rest.top : Type u) a := by
   refine Eq.trans ?_ (hc a)
-  change _ = rest.toTop (completedPrimeStepι07Q9 B p hp hB lam (algebraMap A (B : Type u) a))
+  show _ = rest.toTop (completedPrimeStepι07Q9 B p hp hB lam (algebraMap A (B : Type u) a))
   congr 1
 
 variable (A) in

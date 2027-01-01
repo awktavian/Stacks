@@ -280,7 +280,8 @@ attribute [local instance] HasDerivedCategory.standard
 open Stacks.Cohomology.DerivedPullbackTensor in
 attribute [local instance] abelianModulesSheafTensor
 
-attribute [local implicit_reducible] structureSheafRing
+attribute [local implicit_reducible] structureSheafRing CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf
 
 variable {X Y : RingedSpace.{u, u}} (h : X ⟶ Y)
 

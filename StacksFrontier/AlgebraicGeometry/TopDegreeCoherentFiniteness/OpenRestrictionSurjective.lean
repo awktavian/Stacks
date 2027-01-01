@@ -47,6 +47,11 @@ open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
 
 universe u
 
+-- The universe-polymorphic sheafification instance of the spectral-limit files would otherwise be
+-- found for `Hgroup` here, with an unassigned universe, instead of the one the comparison
+-- isomorphisms of [Stacks, Tag 01E1] and [Stacks, Tag 01F1] are stated with.
+attribute [-instance] Stacks.Cohomology.SpectralLimit.hasSheafifyOpensMax
+
 namespace AlgebraicGeometry.TopDegreeFiniteness
 
 /-- A map `A` of abelian groups with `e₁ ≫ A = B ≫ e₂` is surjective as soon as `B` and `e₂` are:
@@ -215,7 +220,7 @@ theorem restrictFunctor_hfunctor_map_globalSmul (U : Y.Opens) (G : Y.Modules) (d
       cohomologyOverFieldAddEquivHgroup k (U.ι ≫ g) ((Scheme.Modules.restrictFunctor U.ι).obj G) d
         (c • (cohomologyOverFieldAddEquivHgroup k (U.ι ≫ g)
           ((Scheme.Modules.restrictFunctor U.ι).obj G) d).symm w) := by
-  change (Hfunctor (U : Scheme).ringCatSheaf ⊤ d).map
+  show (Hfunctor (U : Scheme).ringCatSheaf ⊤ d).map
     ((Scheme.Modules.restrictFunctor U.ι).map (globalSmul (baseScalarSection k g c) G)) w = _
   rw [restrictFunctor_map_globalSmul_baseScalarSection k g U G c]
   have hn := cohomologyOverFieldAddEquivHgroup_naturality k (U.ι ≫ g)

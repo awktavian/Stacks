@@ -174,7 +174,7 @@ public theorem exists_ringEquiv_affineBlowupAlgebra :
       ∀ x : affineBlowupAlgebra J b L₀, (E x : L₁) = Λ (x : L₀) := by
   refine ⟨RingEquiv.ofBijective
     (((Λ : L₀ →+* L₁).comp (affineBlowupAlgebra J b L₀).val.toRingHom).codRestrict _
-      fun x ↦ mapsTo_affineBlowupAlgebra ψ Λ b J hΛ x.property) ⟨?_, ?_⟩, fun _ ↦ rfl⟩
+      fun x ↦ mapsTo_affineBlowupAlgebra ψ Λ b J hΛ x.2) ⟨?_, ?_⟩, fun _ ↦ rfl⟩
   · exact fun x y hxy ↦ Subtype.ext (Λ.injective (congrArg Subtype.val hxy))
   · rintro ⟨w, hw⟩
     exact ⟨⟨Λ.symm w, mapsTo_symm_affineBlowupAlgebra ψ Λ b J hΛ hw⟩,
@@ -202,12 +202,12 @@ namespace AlgebraicGeometry
 variable {X : Scheme.{u}} (I : X.IdealSheafData) (U : X.affineOpens)
 
 /-- The structure map of the graded ring of local sections lands in degree zero. -/
-public theorem sectionRingBaseMap_mem_grading_zero (r : X.presheaf.obj (op U.val)) :
-    (reesSituation I).sectionRingBaseMap U.val r ∈
-      (reesSituation I).sectionRingGrading U.val 0 := by
-  change (reesSituation I).sectionRingBaseMap U.val r ∈
-    Set.range (DirectSum.of ((reesSituation I).sectionPieces U.val) 0)
-  rw [relativeProj_sectionRingBaseMap_apply (reesSituation I) U.val r]
+public theorem sectionRingBaseMap_mem_grading_zero (r : X.presheaf.obj (op U.1)) :
+    (reesSituation I).sectionRingBaseMap U.1 r ∈
+      (reesSituation I).sectionRingGrading U.1 0 := by
+  show (reesSituation I).sectionRingBaseMap U.1 r ∈
+    Set.range (DirectSum.of ((reesSituation I).sectionPieces U.1) 0)
+  rw [relativeProj_sectionRingBaseMap_apply (reesSituation I) U.1 r]
   exact ⟨_, rfl⟩
 
 /-- The map to the base is a retraction of the structure map.
@@ -217,67 +217,67 @@ This is the form that takes the section in the structure presheaf `Γ(X, U)`;
 the sheaf of rings `X.ringCatSheaf`. The two types are definitionally equal but not
 interchangeable for `rewrite`, which unifies at reducible transparency only, so both spellings
 are kept. -/
-public theorem reesToBase_sectionRingBaseMap' (r : X.presheaf.obj (op U.val)) :
-    reesToBase I U ((reesSituation I).sectionRingBaseMap U.val r) = r := by
-  let r' : X.ringCatSheaf.obj.obj (op U.val) := r
-  change reesToBase I U ((reesSituation I).sectionRingBaseMap U.val r') = r
+public theorem reesToBase_sectionRingBaseMap' (r : X.presheaf.obj (op U.1)) :
+    reesToBase I U ((reesSituation I).sectionRingBaseMap U.1 r) = r := by
+  let r' : X.ringCatSheaf.obj.obj (op U.1) := r
+  show reesToBase I U ((reesSituation I).sectionRingBaseMap U.1 r') = r
   let P := (reesAlgebraData I).algebra.piece 0
-  let M := P.val.obj (op U.val)
-  let _ : Module (X.ringCatSheaf.obj.obj (op U.val)) M := M.isModule
-  rw [relativeProj_sectionRingBaseMap_apply (reesSituation I) U.val r', reesToBase_of]
-  change ((reesAlgebraData I).pieceEquiv (0 : ℤ) (by omega) U
-    (r' • (reesAlgebraData I).algebra.one.eval (op U.val)) :
-    X.presheaf.obj (.op U.val)) = r
+  let M := P.val.obj (op U.1)
+  let _ : Module (X.ringCatSheaf.obj.obj (op U.1)) M := M.isModule
+  rw [relativeProj_sectionRingBaseMap_apply (reesSituation I) U.1 r', reesToBase_of]
+  show ((reesAlgebraData I).pieceEquiv (0 : ℤ) (by omega) U
+    (r' • (reesAlgebraData I).algebra.one.eval (op U.1)) :
+    X.presheaf.obj (.op U.1)) = r
   rw [(reesAlgebraData I).pieceEquiv_smul, (reesAlgebraData I).pieceEquiv_one]
   simp [r']
 
 /-- Two homogeneous elements of degree one with the same image in the base agree. -/
-public theorem eq_of_mem_grading_one {x y : (reesSituation I).sectionRing U.val}
-    (hx : x ∈ (reesSituation I).sectionRingGrading U.val 1)
-    (hy : y ∈ (reesSituation I).sectionRingGrading U.val 1)
+public theorem eq_of_mem_grading_one {x y : (reesSituation I).sectionRing U.1}
+    (hx : x ∈ (reesSituation I).sectionRingGrading U.1 1)
+    (hy : y ∈ (reesSituation I).sectionRingGrading U.1 1)
     (h : reesToBase I U x = reesToBase I U y) : x = y :=
   sub_eq_zero.mp (reesToBase_injective_on_grade I U 1 (x - y)
-    (((reesSituation I).sectionRingGrading U.val 1).sub_mem hx hy)
+    (((reesSituation I).sectionRingGrading U.1 1).sub_mem hx hy)
     (by rw [map_sub, h, sub_self]))
 
 /-- The degree-one element attached to the zero section is zero. -/
-public theorem reesDegreeOne_zero (h : (0 : X.presheaf.obj (op U.val)) ∈ I.ideal U) :
-    (reesDegreeOne I U ⟨0, h⟩).val = 0 := by
-  refine eq_of_mem_grading_one I U (reesDegreeOne I U ⟨0, h⟩).property (zero_mem _) ?_
+public theorem reesDegreeOne_zero (h : (0 : X.presheaf.obj (op U.1)) ∈ I.ideal U) :
+    (reesDegreeOne I U ⟨0, h⟩).1 = 0 := by
+  refine eq_of_mem_grading_one I U (reesDegreeOne I U ⟨0, h⟩).2 (zero_mem _) ?_
   rw [reesToBase_degreeOne, map_zero]
 
 /-- The degree-one element attached to a section is additive in the section. -/
 public theorem reesDegreeOne_add (a b : I.ideal U) :
-    (reesDegreeOne I U (a + b)).val =
-      (reesDegreeOne I U a).val + (reesDegreeOne I U b).val := by
-  refine eq_of_mem_grading_one I U (reesDegreeOne I U (a + b)).property
-    (((reesSituation I).sectionRingGrading U.val 1).add_mem
-      (reesDegreeOne I U a).property (reesDegreeOne I U b).property) ?_
+    (reesDegreeOne I U (a + b)).1 =
+      (reesDegreeOne I U a).1 + (reesDegreeOne I U b).1 := by
+  refine eq_of_mem_grading_one I U (reesDegreeOne I U (a + b)).2
+    (((reesSituation I).sectionRingGrading U.1 1).add_mem
+      (reesDegreeOne I U a).2 (reesDegreeOne I U b).2) ?_
   rw [reesToBase_degreeOne, map_add, reesToBase_degreeOne, reesToBase_degreeOne]
   rfl
 
 /-- The degree-one element attached to a section is semilinear over the base. -/
-public theorem reesDegreeOne_smul (c : X.presheaf.obj (op U.val)) (a : I.ideal U) :
-    (reesDegreeOne I U (c • a)).val =
-      (reesSituation I).sectionRingBaseMap U.val c * (reesDegreeOne I U a).val := by
-  refine eq_of_mem_grading_one I U (reesDegreeOne I U (c • a)).property ?_ ?_
+public theorem reesDegreeOne_smul (c : X.presheaf.obj (op U.1)) (a : I.ideal U) :
+    (reesDegreeOne I U (c • a)).1 =
+      (reesSituation I).sectionRingBaseMap U.1 c * (reesDegreeOne I U a).1 := by
+  refine eq_of_mem_grading_one I U (reesDegreeOne I U (c • a)).2 ?_ ?_
   · simpa using SetLike.mul_mem_graded
-      (sectionRingBaseMap_mem_grading_zero I U c) (reesDegreeOne I U a).property
+      (sectionRingBaseMap_mem_grading_zero I U c) (reesDegreeOne I U a).2
   · rw [reesToBase_degreeOne, map_mul, reesToBase_sectionRingBaseMap', reesToBase_degreeOne]
     rfl
 
 /-- An ideal of the graded ring of local sections that contains the degree-one elements of a
 generating family of `I` contains every degree-one element. -/
-public theorem reesDegreeOne_mem_of_span {ι : Type*} (g : ι → X.presheaf.obj (op U.val))
+public theorem reesDegreeOne_mem_of_span {ι : Type*} (g : ι → X.presheaf.obj (op U.1))
     (hg : ∀ j, g j ∈ I.ideal U)
-    (hspan : (I.ideal U : Ideal (X.presheaf.obj (op U.val))) ≤ Ideal.span (Set.range g))
-    (J : Ideal ((reesSituation I).sectionRing U.val))
-    (hJ : ∀ j, (reesDegreeOne I U ⟨g j, hg j⟩).val ∈ J)
-    (a : I.ideal U) : (reesDegreeOne I U a).val ∈ J := by
+    (hspan : (I.ideal U : Ideal (X.presheaf.obj (op U.1))) ≤ Ideal.span (Set.range g))
+    (J : Ideal ((reesSituation I).sectionRing U.1))
+    (hJ : ∀ j, (reesDegreeOne I U ⟨g j, hg j⟩).1 ∈ J)
+    (a : I.ideal U) : (reesDegreeOne I U a).1 ∈ J := by
   have hle : Ideal.span (Set.range g) ≤ I.ideal U :=
     Ideal.span_le.mpr (Set.range_subset_iff.mpr hg)
   have key : ∀ x ∈ Ideal.span (Set.range g), ∀ h : x ∈ I.ideal U,
-      (reesDegreeOne I U ⟨x, h⟩).val ∈ J := by
+      (reesDegreeOne I U ⟨x, h⟩).1 ∈ J := by
     intro x hx
     induction hx using Submodule.span_induction with
     | mem x hx =>
@@ -297,15 +297,15 @@ public theorem reesDegreeOne_mem_of_span {ι : Type*} (g : ι → X.presheaf.obj
       rw [show (⟨c • x, _⟩ : I.ideal U) = c • (⟨x, hle hx⟩ : I.ideal U) from rfl,
         reesDegreeOne_smul]
       exact J.mul_mem_left _ (ih (hle hx))
-  exact key a.val (hspan a.property) a.property
+  exact key a.1 (hspan a.2) a.2
 
 /-- Every point of the Rees projective spectrum lies off the vanishing locus of the degree-one
 element of some member of a generating family of the ideal. -/
-public theorem exists_reesDegreeOne_span_not_mem {ι : Type*} (g : ι → X.presheaf.obj (op U.val))
+public theorem exists_reesDegreeOne_span_not_mem {ι : Type*} (g : ι → X.presheaf.obj (op U.1))
     (hg : ∀ j, g j ∈ I.ideal U)
-    (hspan : (I.ideal U : Ideal (X.presheaf.obj (op U.val))) ≤ Ideal.span (Set.range g))
-    (x : Proj ((reesSituation I).sectionRingGrading U.val)) :
-    ∃ j, (reesDegreeOne I U ⟨g j, hg j⟩).val ∉ x.asHomogeneousIdeal := by
+    (hspan : (I.ideal U : Ideal (X.presheaf.obj (op U.1))) ≤ Ideal.span (Set.range g))
+    (x : Proj ((reesSituation I).sectionRingGrading U.1)) :
+    ∃ j, (reesDegreeOne I U ⟨g j, hg j⟩).1 ∉ x.asHomogeneousIdeal := by
   by_contra! h
   apply x.not_irrelevant_le
   rw [HomogeneousIdeal.irrelevant_le]
@@ -332,11 +332,11 @@ variable (a : I.ideal U)
 `a ∈ I(U)`: the spectrum of the affine blowup algebra `Γ(X, U)[I(U)/a]`, as an open subscheme of
 the blowup. -/
 public noncomputable def blowupChartι :
-    Spec (.of (affineBlowupAlgebra (I.ideal U) (a : X.presheaf.obj (op U.val))
-      (Localization.Away (a : X.presheaf.obj (op U.val))))) ⟶ blowUp I :=
+    Spec (.of (affineBlowupAlgebra (I.ideal U) (a : X.presheaf.obj (op U.1))
+      (Localization.Away (a : X.presheaf.obj (op U.1))))) ⟶ blowUp I :=
   (affineBlowupStandardOpenIso I U a).hom ≫
-    (Proj.basicOpen ((reesSituation I).sectionRingGrading U.val)
-      (reesDegreeOne I U a).val).ι ≫ relativeProjChart (reesSituation I) U
+    (Proj.basicOpen ((reesSituation I).sectionRingGrading U.1)
+      (reesDegreeOne I U a).1).ι ≫ relativeProjChart (reesSituation I) U
 
 /-- The affine chart of the blowup is an open immersion: it is an isomorphism onto a basic open
 of the chart over `U`, followed by the inclusion of that basic open and of the chart. -/
@@ -348,30 +348,30 @@ public instance isOpenImmersion_blowupChartι : IsOpenImmersion (blowupChartι I
 its blowup algebra, followed by the inclusion of `U`. -/
 public theorem blowupChartι_comp_blowUpToBase :
     blowupChartι I U a ≫ blowUpToBase I =
-      Spec.map (CommRingCat.ofHom (algebraMap (X.presheaf.obj (op U.val))
-        (affineBlowupAlgebra (I.ideal U) (a : X.presheaf.obj (op U.val))
-          (Localization.Away (a : X.presheaf.obj (op U.val)))))) ≫ U.property.fromSpec := by
+      Spec.map (CommRingCat.ofHom (algebraMap (X.presheaf.obj (op U.1))
+        (affineBlowupAlgebra (I.ideal U) (a : X.presheaf.obj (op U.1))
+          (Localization.Away (a : X.presheaf.obj (op U.1)))))) ≫ U.2.fromSpec := by
   rw [blowupChartι]
   simp only [Category.assoc]
   rw [show relativeProjChart (reesSituation I) U ≫ blowUpToBase I =
-      projInclusionToOpen (reesSituation I) U.val U.property ≫ U.val.ι from
+      projInclusionToOpen (reesSituation I) U.1 U.2 ≫ U.1.ι from
       (relativeProjChart_isPullback (reesSituation I) U).w,
-    ← IsAffineOpen.isoSpec_inv_ι U.property, reassoc_of% (affineBlowupStandardOpenIso_over I U a)]
+    ← IsAffineOpen.isoSpec_inv_ι U.2, reassoc_of% (affineBlowupStandardOpenIso_over I U a)]
 
 /-- **The charts attached to a generating family of `I(U)` cover the part of the blowup lying
 over `U`.** -/
-public theorem exists_mem_range_blowupChartι {ι : Type*} (g : ι → X.presheaf.obj (op U.val))
+public theorem exists_mem_range_blowupChartι {ι : Type*} (g : ι → X.presheaf.obj (op U.1))
     (hg : ∀ j, g j ∈ I.ideal U)
-    (hspan : (I.ideal U : Ideal (X.presheaf.obj (op U.val))) ≤ Ideal.span (Set.range g))
-    (x : blowUp I) (hx : blowUpToBase I x ∈ U.val) :
+    (hspan : (I.ideal U : Ideal (X.presheaf.obj (op U.1))) ≤ Ideal.span (Set.range g))
+    (x : blowUp I) (hx : blowUpToBase I x ∈ U.1) :
     ∃ (j : ι) (y : _), blowupChartι I U ⟨g j, hg j⟩ y = x := by
   obtain ⟨z, hz, -⟩ := Scheme.exists_preimage_of_isPullback
     (relativeProjChart_isPullback (reesSituation I) U) x ⟨blowUpToBase I x, hx⟩ rfl
   obtain ⟨j, hj⟩ := exists_reesDegreeOne_span_not_mem I U g hg hspan z
   have hcomp : (affineBlowupStandardOpenIso I U ⟨g j, hg j⟩).inv ≫
       blowupChartι I U ⟨g j, hg j⟩ =
-      (Proj.basicOpen ((reesSituation I).sectionRingGrading U.val)
-        (reesDegreeOne I U ⟨g j, hg j⟩).val).ι ≫ relativeProjChart (reesSituation I) U := by
+      (Proj.basicOpen ((reesSituation I).sectionRingGrading U.1)
+        (reesDegreeOne I U ⟨g j, hg j⟩).1).ι ≫ relativeProjChart (reesSituation I) U := by
     rw [blowupChartι, Iso.inv_hom_id_assoc]
   refine ⟨j, (affineBlowupStandardOpenIso I U ⟨g j, hg j⟩).inv
     ⟨z, (Proj.mem_basicOpen _ _ _).mpr hj⟩, ?_⟩

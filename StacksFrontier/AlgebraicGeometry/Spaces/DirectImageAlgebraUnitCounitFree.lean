@@ -101,10 +101,6 @@ at a presented module is a step in the proof of the first assertion of Stacks 08
 * [Stacks Project, Tag 08AI](https://stacks.math.columbia.edu/tag/08AI)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -144,9 +140,6 @@ theorem isIso_directImageAlgebraPullbackAdjunction_unit_app_free (V : BigFppfOve
     (f : Y ⟶ schemeSpace V) (hf : IsAffineHom B S hS f.hom) (I : Type u) :
     IsIso ((directImageAlgebraPullbackAdjunction B S hS f).unit.app
       (SheafOfModules.free.{u} (R := structureRingSheafDirectImage B S hS f) I)) := by
-  have _inst : ∀ J : Type u, HasColimitsOfShape (Discrete J)
-      (PresheafOfModules.{u} (structureRingSheafDirectImage B S hS f).obj) :=
-    fun J ↦ PresheafOfModules.hasColimitsOfShape _ _
   have hE : ∀ k : Discrete I,
       (((Discrete.functor fun _ : I ↦
             SheafOfModules.unit (structureRingSheafDirectImage B S hS f)) ⋙
@@ -191,7 +184,7 @@ theorem isIso_directImageAlgebraPullbackAdjunction_counit_app_free (V : BigFppfO
     (@IsIso.comp_isIso _ _ _ _ _ _ _
       (isIso_directImageAlgebraPullbackAdjunction_counit_app_pullback B S hS f _
         (isIso_directImageAlgebraPullbackAdjunction_unit_app_free B S hS V f hf I))
-      (Functor.map_isIso (𝟭 (Modules.{u, u} B S hS Y.obj Y.property))
+      (Functor.map_isIso (𝟭 (Modules.{u, u} B S hS Y.1 Y.2))
         (directImageAlgebraPullbackFreeIso B S hS f I).hom))
     ((directImageAlgebraPullbackAdjunction B S hS f).counit.naturality
       (directImageAlgebraPullbackFreeIso B S hS f I).hom)
@@ -256,7 +249,7 @@ adjoint — and the counit is invertible at a free module by
 `AlgebraicGeometry.Space.isIso_directImageAlgebraPullbackAdjunction_counit_app_free`. -/
 theorem isIso_directImageAlgebraPullbackAdjunction_counit_app_of_presentation
     (V : BigFppfOver B S hS) (f : Y ⟶ schemeSpace V) (hf : IsAffineHom B S hS f.hom)
-    (M : Modules.{u, u} B S hS Y.obj Y.property) (P : M.Presentation) :
+    (M : Modules.{u, u} B S hS Y.1 Y.2) (P : M.Presentation) :
     IsIso ((directImageAlgebraPullbackAdjunction B S hS f).counit.app M) := by
   have hE : ∀ k, ((parallelPair P.relationsHom 0).obj k).IsQuasicoherentOnSite := by
     intro k
@@ -284,7 +277,7 @@ theorem isIso_directImageAlgebraPullbackAdjunction_counit_app_of_presentation
         (CokernelCofork.ofπ (f := P.relationsHom) P.generators.π P.relationsHom_comp_π)) :=
     (hp.preserves P.isColimitRelationsHom).some
   have h2 : IsColimit
-      ((𝟭 (Modules.{u, u} B S hS Y.obj Y.property)).mapCocone
+      ((𝟭 (Modules.{u, u} B S hS Y.1 Y.2)).mapCocone
         (CokernelCofork.ofπ (f := P.relationsHom) P.generators.π P.relationsHom_comp_π)) :=
     isColimitOfPreserves _ P.isColimitRelationsHom
   exact @isIso_app_of_isColimit WalkingParallelPair _ _ _ _ _ _ _
@@ -318,7 +311,7 @@ theorem affineDirectImageEquivalence_of_schemeTarget_of_presentations (V : BigFp
     (f : Y ⟶ schemeSpace V) (hf : IsAffineHom B S hS f.hom)
     (hG : ∀ G : SheafOfModules.{u} (structureRingSheafDirectImage B S hS f),
       G.IsQuasicoherentOnSite → Nonempty G.Presentation)
-    (hM : ∀ M : Modules.{u, u} B S hS Y.obj Y.property,
+    (hM : ∀ M : Modules.{u, u} B S hS Y.1 Y.2,
       M.IsQuasicoherentOnSite → Nonempty M.Presentation) :
     AffineDirectImageEquivalence B S hS f :=
   affineDirectImageEquivalence_of_isIso_unit_counit B S hS f

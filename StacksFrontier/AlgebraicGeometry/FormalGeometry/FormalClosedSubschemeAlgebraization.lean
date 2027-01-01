@@ -40,13 +40,7 @@ enter as explicit named hypotheses, and the tag attribute records that:
   the system of adic base changes of a single scheme `Z` over `X` proper over `S`.
 * `AlgebraicGeometry.AdicMorphismRigidity` is the uniqueness clause of **Stacks 0A42**: two
   morphisms over `S` from a proper scheme to a separated scheme of finite type with the same adic
-  base changes are equal. It is proved by `AlgebraicGeometry.adicMorphismRigidity`.
-
-Stacks 0899 with both inputs discharged is
-`AlgebraicGeometry.exists_closedImmersion_algebraization_of_isPullback_holds`, in
-`AdicFiniteAlgebraizationTags.lean` of
-`StacksFrontier/AlgebraicGeometry/FormalGeometry/CompletionProper/`,
-which carries the tag.
+  base changes are equal.
 
 Everything else is proved: that *every* member of the system is a closed immersion (hence finite,
 which is what feeds 09ZT), that the algebraizing morphism `Z ⟶ X` is a monomorphism and hence a
@@ -142,7 +136,7 @@ public lemma ker_factorPow_le_nilradical (n : ℕ) :
 spectrum of a surjective ring map with square-zero kernel. -/
 public lemma bijective_base_adicThickeningSucc (n : ℕ) :
     Function.Bijective (adicThickeningSucc A I n).base := by
-  change Function.Bijective
+  show Function.Bijective
     (PrimeSpectrum.comap (Ideal.Quotient.factorPow I (Nat.le_succ (n + 1))))
   refine (PrimeSpectrum.isHomeomorph_comap _ (fun x => ?_)
     (ker_factorPow_le_nilradical A I n)).bijective

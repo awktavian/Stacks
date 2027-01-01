@@ -59,7 +59,7 @@ theorem isMaximal_and_nonempty_ringEquiv_of_isOpenImmersion {X : Scheme.{u}} {C 
     (ι : Spec C ⟶ X) [IsOpenImmersion ι] (z : Spec C) (hz : IsClosed ({ι z} : Set X)) :
     z.asIdeal.IsMaximal ∧ ∃ _ : z.asIdeal.IsPrime,
       Nonempty (X.presheaf.stalk (ι z) ≃+* Localization.AtPrime z.asIdeal) := by
-  refine ⟨(PrimeSpectrum.isClosed_singleton_iff_isMaximal z).mp ?_, z.isPrime, ?_⟩
+  refine ⟨(PrimeSpectrum.isClosed_singleton_iff_isMaximal z).mp ?_, z.2, ?_⟩
   · have hpre : ({z} : Set (Spec C)) = ι.base ⁻¹' {ι z} := by
       ext w
       simp only [Set.mem_singleton_iff, Set.mem_preimage]
@@ -102,7 +102,7 @@ theorem exists_isMaximal_ringEquiv_stalk_of_chart {C : CommRingCat.{u}}
   intro r hr
   have hr' : r ∈ (closedPoint A).asIdeal := hr
   rw [← hcomap] at hr'
-  change E (algebraMap A _ r) ∈ z.asIdeal
+  show E (algebraMap A _ r) ∈ z.asIdeal
   rw [hE r]
   exact hr'
 
@@ -128,7 +128,7 @@ theorem exists_isMaximal_ringEquiv_stalk_blowUp_maximalIdealSheaf (x : Fin 3 →
     mem_ideal_ofIdealTop_isAffineOpen_top A (maximalIdeal A) (hx j)
   have hIU : (maximalIdealSheaf A).ideal U = (maximalIdeal A).map ψ := by
     simp [U, ψ, maximalIdealSheaf]
-  have hspanI : ((maximalIdealSheaf A).ideal U : Ideal Γ(Spec (.of A), U.val)) ≤
+  have hspanI : ((maximalIdealSheaf A).ideal U : Ideal Γ(Spec (.of A), U.1)) ≤
       Ideal.span (Set.range fun j => ψ (x j)) := by
     rw [hIU, ← hspan, Ideal.map_span, ← Set.range_comp]
     rfl

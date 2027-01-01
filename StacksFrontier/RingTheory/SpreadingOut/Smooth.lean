@@ -487,7 +487,7 @@ public lemma exists_map_rTensor_subtype_eq_zero (M : Type*) [AddCommGroup M] [Mo
       (LinearMap.rTensor M (LinearMap.ker (pres.ι.app k).hom.toLinearMap).subtype u) = 0 := by
   induction u using TensorProduct.inductionOn with
   | tmul c m =>
-      obtain ⟨k', g, hg⟩ := exists_map_eq_zero pres c.val c.property
+      obtain ⟨k', g, hg⟩ := exists_map_eq_zero pres c.1 c.2
       exact ⟨k', g, by simp [hg]⟩
   | add u₁ u₂ h₁ h₂ =>
       obtain ⟨k₁, g₁, hg₁⟩ := h₁

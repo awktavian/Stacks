@@ -36,10 +36,6 @@ that identification with projections and transitions
 * `AlgebraicGeometry.Space.adicCompletionFibreFunctionsEquiv_of`.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.isCoherent_structureSheaf
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -63,8 +59,8 @@ theorem adicCompletionEquivTowerLimitOfEventualRange_congr_apply {A : Type*} [Co
     (e : M ≃ₗ[A] H) (x : AdicCompletion I M) (n : ℕ) (m : M)
     (hm : x.val n = Submodule.Quotient.mk m) :
     (adicCompletionEquivTowerLimitOfEventualRange P T π I c hπ hker hker' hrange
-      (AdicCompletion.congr I e x)).val n = π n (e m) := by
-  change quotKerEmbed P π n (Submodule.factor (hker n) ((AdicCompletion.congr I e x).val n)) = _
+      (AdicCompletion.congr I e x)).1 n = π n (e m) := by
+  show quotKerEmbed P π n (Submodule.factor (hker n) ((AdicCompletion.congr I e x).val n)) = _
   rw [AdicCompletion.congr_apply, AdicCompletion.map_val_apply, hm]
   rfl
 
@@ -85,7 +81,7 @@ abbrev globalFunctionsOver {W : AlgebraicSpaces B S hS} (g : W ⟶ schemeSpace V
     ModuleCat.{u + 1} Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) :=
   (ModuleCat.restrictScalars (pullbackRingHom B V g)).obj
     (ModuleCat.of _ ↥(GlobalSectionRing (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS W.obj W.property).O)))
+      (smallEtaleRingedSite B S hS W.1 W.2).O)))
 
 /-- Restriction of functions along a morphism `k : W ⟶ W'` over `V`, as a map of
 `Γ(V, 𝒪_V)`-modules. -/
@@ -118,25 +114,25 @@ variable (V : BigFppfOver B S hS) [IsAffine ((BigFppfOver.toScheme B S hS).obj V
 
 /-- For `m ≤ n`, the subspace `Spec (A / Iᵐ)` of `V` is contained in `Spec (A / Iⁿ)`. -/
 theorem adicQuotientSubspace_le {m n : ℕ} (h : m ≤ n) :
-    (adicQuotientSubspace V I m).val ≤ (adicQuotientSubspace V I n).val := by
+    (adicQuotientSubspace V I m).1 ≤ (adicQuotientSubspace V I n).1 := by
   obtain ⟨t, ht⟩ := (exists_comp_adicCompletionQuotientObjHom_iff (V := V) (K := I)
     (adicCompletionQuotientObjHom B S hS V I m) n).2 (by
       rw [ker_appTop_adicCompletionQuotientObjHom]
       exact Ideal.pow_le_pow_right h)
   rintro T y ⟨x, rfl⟩
   refine ⟨x ≫ t, ?_⟩
-  change (x ≫ t) ≫ adicCompletionQuotientObjHom B S hS V I n =
+  show (x ≫ t) ≫ adicCompletionQuotientObjHom B S hS V I n =
     x ≫ adicCompletionQuotientObjHom B S hS V I m
   rw [Category.assoc, ht]
 
 /-- For `m ≤ n`, the fibre `X ×_V Spec (A / Iᵐ)` is contained in `X ×_V Spec (A / Iⁿ)`. -/
 theorem fibreThickening_le {m n : ℕ} (h : m ≤ n) :
-    (fibreThickening V I f m).val ≤ (fibreThickening V I f n).val :=
-  fun T => Set.preimage_mono (adicQuotientSubspace_le V I h T)
+    (fibreThickening V I f m).1 ≤ (fibreThickening V I f n).1 :=
+  fun T x hx => adicQuotientSubspace_le V I h _ hx
 
 /-- **The fibre `X ×_V Spec (A / Iⁿ)`**, as an algebraic space. -/
 abbrev fibreSpace (n : ℕ) : AlgebraicSpaces B S hS :=
-  ⟨(fibreThickening V I f n).val.toFunctor, (fibreThickening V I f n).property.1⟩
+  ⟨(fibreThickening V I f n).1.toFunctor, (fibreThickening V I f n).2.1⟩
 
 /-- The inclusion of the fibre `X ×_V Spec (A / Iⁿ)` into `X`. -/
 abbrev fibreInclusion (n : ℕ) : fibreSpace V I f n ⟶ X :=
@@ -170,50 +166,51 @@ end Fibres
 
 section ZeroCohomology
 
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 variable {X : AlgebraicSpaces B S hS} {A : Type u} [CommRing A]
   (φ : A →+* ↥(GlobalSectionRing ((Stacks.SheafOfModules.Tensor.ringSheaf
-    (smallEtaleRingedSite B S hS X.obj X.property).O))))
+    (smallEtaleRingedSite B S hS X.1 X.2).O))))
 
 /-- The identification `R⁰Γ = Γ` of the right derived functors of the global sections in degree
 zero, `Γ` being left exact. -/
 def rightDerivedZeroIsoGlobalSections (X : AlgebraicSpaces B S hS) :=
   haveI := preservesFiniteLimits_globalSectionsFunctor_ringUniverse
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
   Functor.rightDerivedZeroIsoSelf (globalSectionsFunctor.{u + 1, u, u, u}
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
 
 /-- `H⁰(X, M) ⟶ Γ(X, M)`, the identification of degree-zero cohomology with global sections. -/
-def sectionsOfCohomologyZero (M : Modules.{u, u} B S hS X.obj X.property) :
+def sectionsOfCohomologyZero (M : Modules.{u, u} B S hS X.1 X.2) :
     cohomologyRes φ 0 M → M.sections :=
   fun y => ((rightDerivedZeroIsoGlobalSections X).hom.app M).hom y
 
 /-- `Γ(X, M) ⟶ H⁰(X, M)`, the inverse identification. -/
-def cohomologyZeroOfSections (M : Modules.{u, u} B S hS X.obj X.property) :
+def cohomologyZeroOfSections (M : Modules.{u, u} B S hS X.1 X.2) :
     M.sections → cohomologyRes φ 0 M :=
   fun s => ((rightDerivedZeroIsoGlobalSections X).inv.app M).hom s
 
 /-- `sectionsOfCohomologyZero` is a left inverse of `cohomologyZeroOfSections`. -/
-theorem sectionsOfCohomologyZero_cohomologyZeroOfSections (M : Modules.{u, u} B S hS X.obj
-    X.property)
+theorem sectionsOfCohomologyZero_cohomologyZeroOfSections (M : Modules.{u, u} B S hS X.1 X.2)
     (s : M.sections) : sectionsOfCohomologyZero φ M (cohomologyZeroOfSections φ M s) = s :=
   congrArg (fun h => h.hom s) (Iso.inv_hom_id_app (rightDerivedZeroIsoGlobalSections X) M)
 
 /-- `cohomologyZeroOfSections` is a left inverse of `sectionsOfCohomologyZero`. -/
-theorem cohomologyZeroOfSections_sectionsOfCohomologyZero (M : Modules.{u, u} B S hS X.obj
-    X.property)
+theorem cohomologyZeroOfSections_sectionsOfCohomologyZero (M : Modules.{u, u} B S hS X.1 X.2)
     (y : cohomologyRes φ 0 M) : cohomologyZeroOfSections φ M (sectionsOfCohomologyZero φ M y) = y :=
   congrArg (fun h => h.hom y) (Iso.hom_inv_id_app (rightDerivedZeroIsoGlobalSections X) M)
 
 /-- The map `H⁰(X, M) ⟶ Γ(X, M)` is bijective. -/
-theorem bijective_sectionsOfCohomologyZero (M : Modules.{u, u} B S hS X.obj X.property) :
+theorem bijective_sectionsOfCohomologyZero (M : Modules.{u, u} B S hS X.1 X.2) :
     Function.Bijective (sectionsOfCohomologyZero φ M) :=
   Function.bijective_iff_has_inverse.2 ⟨cohomologyZeroOfSections φ M,
     cohomologyZeroOfSections_sectionsOfCohomologyZero φ M,
     sectionsOfCohomologyZero_cohomologyZeroOfSections φ M⟩
 
 /-- The identification `H⁰(X, M) ⟶ Γ(X, M)` is natural in the module `M`. -/
-theorem sectionsOfCohomologyZero_naturality {M N : Modules.{u, u} B S hS X.obj X.property}
-    (g : M ⟶ N)
+theorem sectionsOfCohomologyZero_naturality {M N : Modules.{u, u} B S hS X.1 X.2} (g : M ⟶ N)
     (y : cohomologyRes φ 0 M) :
     sectionsOfCohomologyZero φ N (cohomologyResMap φ 0 g y) =
       SheafOfModules.sectionsMap g (sectionsOfCohomologyZero φ M y) :=
@@ -223,12 +220,12 @@ theorem sectionsOfCohomologyZero_naturality {M N : Modules.{u, u} B S hS X.obj X
 that ring. -/
 def unitSectionsLinearEquiv (X : AlgebraicSpaces B S hS) :
     ↥(GlobalSectionRing (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X.obj X.property).O)) ≃ₗ[↥(GlobalSectionRing
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))]
+      (smallEtaleRingedSite B S hS X.1 X.2).O)) ≃ₗ[↥(GlobalSectionRing
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))]
       (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.obj X.property).O)).sections where
-  toFun m := ⟨m.val, m.property⟩
-  invFun s := ⟨s.val, s.property⟩
+        (smallEtaleRingedSite B S hS X.1 X.2).O)).sections where
+  toFun m := ⟨m.1, m.2⟩
+  invFun s := ⟨s.1, s.2⟩
   left_inv _ := rfl
   right_inv _ := rfl
   map_add' _ _ := rfl
@@ -237,8 +234,7 @@ def unitSectionsLinearEquiv (X : AlgebraicSpaces B S hS) :
 /-- `H⁰(X, 𝒪_X)` is `Γ(X, 𝒪_X)`, linearly over `A`. -/
 def globalFunctionsEquivCohomologyZero :
     (ModuleCat.restrictScalars φ).obj (ModuleCat.of _ ↥(GlobalSectionRing
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.obj X.property).O))) ≃ₗ[A]
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))) ≃ₗ[A]
       cohomologyRes φ 0 (SheafOfModules.unit _) :=
   ((ModuleCat.restrictScalars φ).mapIso ((unitSectionsLinearEquiv X).toModuleIso ≪≫
     ((rightDerivedZeroIsoGlobalSections X).app (SheafOfModules.unit _)).symm)).toLinearEquiv
@@ -247,9 +243,9 @@ def globalFunctionsEquivCohomologyZero :
 class of the corresponding section of the structure module. -/
 theorem globalFunctionsEquivCohomologyZero_apply
     (m : (ModuleCat.restrictScalars φ).obj (ModuleCat.of _ ↥(GlobalSectionRing
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)))) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)))) :
     globalFunctionsEquivCohomologyZero φ m =
-      cohomologyZeroOfSections φ (SheafOfModules.unit _) ⟨m.val, m.property⟩ :=
+      cohomologyZeroOfSections φ (SheafOfModules.unit _) ⟨m.1, m.2⟩ :=
   rfl
 
 end ZeroCohomology
@@ -269,7 +265,7 @@ theorem sectionsMap_bijective_of_iso {C : Type*} [Category C] {J : GrothendieckT
 /-- For a module `Q` on `Y` isomorphic to `k_* 𝒪_W`, the map from global sections of `Q` to global
 sections of the structure module of `W` is bijective. -/
 theorem pushforwardSectionsTopos_bijective {W Y : AlgebraicSpaces B S hS} (k : W ⟶ Y)
-    {Q : Modules.{u, u} B S hS Y.obj Y.property}
+    {Q : Modules.{u, u} B S hS Y.1 Y.2}
     (c : Q ≅ (modulePushforward B S hS k).obj (SheafOfModules.unit (structureRingSheaf B S hS W))) :
     Function.Bijective (pushforwardSectionsTopos k c) :=
   (Equiv.bijective _).comp (sectionsMap_bijective_of_iso
@@ -279,25 +275,29 @@ theorem pushforwardSectionsTopos_bijective {W Y : AlgebraicSpaces B S hS} (k : W
 def toposSectionsToGlobalFunctions (W : AlgebraicSpaces B S hS)
     (z : (toposUnit B S hS W).sections) :
     ↥(GlobalSectionRing (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS W.obj W.property).O)) :=
-  ⟨z.val, z.property⟩
+      (smallEtaleRingedSite B S hS W.1 W.2).O)) :=
+  ⟨z.1, z.2⟩
 
 /-- Restriction of functions at the site spelling, on global sections at the topos spelling, is
 restriction at the topos spelling. -/
 theorem globalSectionsRingHomSite_toposSectionsToGlobalFunctions {W W' : AlgebraicSpaces B S hS}
     (j : W ⟶ W') (z : (toposUnit B S hS W').sections) :
-    (globalSectionsRingHomSite B S hS j (toposSectionsToGlobalFunctions W' z)).val =
-      (globalSectionsRingHom (smallEtaleRingedToposModulesHom B S hS j) ⟨z.val, z.property⟩).val :=
+    (globalSectionsRingHomSite B S hS j (toposSectionsToGlobalFunctions W' z)).1 =
+      (globalSectionsRingHom (smallEtaleRingedToposModulesHom B S hS j) ⟨z.1, z.2⟩).1 :=
   rfl
 
 /-- `toposSectionsToGlobalFunctions` is bijective. -/
 theorem toposSectionsToGlobalFunctions_bijective (W : AlgebraicSpaces B S hS) :
     Function.Bijective (toposSectionsToGlobalFunctions W) :=
-  Function.bijective_iff_has_inverse.2 ⟨fun w => ⟨w.val, w.property⟩, fun _ => rfl, fun _ => rfl⟩
+  Function.bijective_iff_has_inverse.2 ⟨fun w => ⟨w.1, w.2⟩, fun _ => rfl, fun _ => rfl⟩
 
 end Bijections
 
 section Main
+
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable (V : BigFppfOver B S hS) [IsAffine ((BigFppfOver.toScheme B S hS).obj V)]
   (I : Ideal Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)) {X : AlgebraicSpaces B S hS}
@@ -323,11 +323,11 @@ theorem fibreSectionsOfCohomologyZero_bijective (n : ℕ) :
 /-- The underlying section of `fibreSectionsOfCohomologyZero` applied to a class. -/
 theorem fibreSectionsOfCohomologyZero_val (n : ℕ)
     (y : sectionsTower (pullbackRingHom B V f) (structureSheafModule B S hS X) I n) :
-    (fibreSectionsOfCohomologyZero V I f n y).val =
+    (fibreSectionsOfCohomologyZero V I f n y).1 =
       (pushforwardSectionsTopos (fibreInclusion V I f n)
         (idealQuotientIsoPushforwardFibreThickening V I f n) (sectionsOfCohomologyZero
           (pullbackRingHom B V f)
-          (idealQuotient (pullbackRingHom B V f) (structureSheafModule B S hS X) (I ^ n)) y)).val :=
+          (idealQuotient (pullbackRingHom B V f) (structureSheafModule B S hS X) (I ^ n)) y)).1 :=
   rfl
 
 /-- `fibreSectionsOfCohomologyZero` is the composite of its three constituent maps. -/
@@ -360,21 +360,21 @@ theorem fibreSectionsOfCohomologyZero_proj (n : ℕ) (m : globalFunctionsOver V 
         (globalFunctionsEquivCohomologyZero (pullbackRingHom B V f) m)) =
       SheafOfModules.sectionsMap
         (idealQuotientπ (pullbackRingHom B V f) (structureSheafModule B S hS X) (I ^ n))
-        ⟨m.val, m.property⟩ := by
+        ⟨m.1, m.2⟩ := by
     rw [sectionsOfCohomologyZero_naturality, globalFunctionsEquivCohomologyZero_apply]
     exact congrArg (SheafOfModules.sectionsMap _)
       (sectionsOfCohomologyZero_cohomologyZeroOfSections _ _ _)
-  change (pushforwardSectionsTopos (fibreInclusion V I f n)
+  show (pushforwardSectionsTopos (fibreInclusion V I f n)
       (idealQuotientIsoPushforwardFibreThickening V I f n) (sectionsOfCohomologyZero
         (pullbackRingHom B V f)
         (idealQuotient (pullbackRingHom B V f) (structureSheafModule B S hS X) (I ^ n))
         (sectionsTowerProj (pullbackRingHom B V f) (structureSheafModule B S hS X) I n
-          (globalFunctionsEquivCohomologyZero (pullbackRingHom B V f) m)))).val = _
+          (globalFunctionsEquivCohomologyZero (pullbackRingHom B V f) m)))).1 = _
   rw [h1]
   exact pushforwardSectionsTopos_map_eq (fibreThickening V I f n)
     (idealQuotientπ (pullbackRingHom B V f) (structureSheafModule B S hS X) (I ^ n))
     (idealQuotientIsoPushforwardFibreThickening V I f n)
-    (idealQuotientπ_comp_idealQuotientIsoPushforwardFibreThickening_hom V I f n) ⟨m.val, m.property⟩
+    (idealQuotientπ_comp_idealQuotientIsoPushforwardFibreThickening_hom V I f n) ⟨m.1, m.2⟩
 
 /-- `fibreSectionsOfCohomologyZero` intertwines the transition maps of the tower
 `H⁰(X, 𝒪_X / Iⁿ 𝒪_X)` with the restrictions between fibres. -/
@@ -408,6 +408,10 @@ end Main
 
 section Theorem
 
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 variable (V : BigFppfOver B S hS) [IsAffine ((BigFppfOver.toScheme B S hS).obj V)]
   [_root_.AlgebraicGeometry.IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj V)]
   (I : Ideal Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)) {X : AlgebraicSpaces B S hS}
@@ -417,7 +421,7 @@ include hf
 
 /-- The `Fact` form of the étale-local Noetherian property of a proper space over an affine base. -/
 private theorem fact_hasEtaleLocalProperty_isLocallyNoetherian :
-    Fact (HasEtaleLocalProperty B S hS X.obj
+    Fact (HasEtaleLocalProperty B S hS X.1
       (fun T : Scheme.{u} => _root_.AlgebraicGeometry.IsLocallyNoetherian T)) :=
   have := ‹IsAffine ((BigFppfOver.toScheme B S hS).obj V)›
   ⟨hasEtaleLocalProperty_isLocallyNoetherian_of_isProper_of_isAffine V f hf⟩
@@ -429,7 +433,7 @@ def formalSectionsTowerOf (x : AdicCompletion I (globalFunctionsOver V f)) :
       (fun n : ℕ => (sectionsTower (pullbackRingHom B V f) (structureSheafModule B S hS X) I n :
         Type (u + 1)))
       (sectionsTowerMap (pullbackRingHom B V f) (structureSheafModule B S hS X) I) :=
-  haveI : Fact (HasEtaleLocalProperty B S hS X.obj
+  haveI : Fact (HasEtaleLocalProperty B S hS X.1
       (fun T : Scheme.{u} => _root_.AlgebraicGeometry.IsLocallyNoetherian T)) :=
     ⟨hasEtaleLocalProperty_isLocallyNoetherian_of_isProper_of_isAffine V f hf⟩
   adicCompletionSectionsEquiv V f hf (structureSheafModule B S hS X) I
@@ -452,7 +456,7 @@ theorem formalSectionsTowerOf_surjective :
 term of `formalSectionsTowerOf x` is the image of `m` in `H⁰(X, 𝒪_X / Iⁿ 𝒪_X)`. -/
 theorem formalSectionsTowerOf_apply (x : AdicCompletion I (globalFunctionsOver V f)) (n : ℕ)
     (m : globalFunctionsOver V f) (hm : x.val n = Submodule.Quotient.mk m) :
-    (formalSectionsTowerOf V I f hf x).val n =
+    (formalSectionsTowerOf V I f hf x).1 n =
       sectionsTowerProj (pullbackRingHom B V f) (structureSheafModule B S hS X) I n
         (globalFunctionsEquivCohomologyZero (pullbackRingHom B V f) m) := by
   have := fact_hasEtaleLocalProperty_isLocallyNoetherian V f hf
@@ -464,7 +468,7 @@ theorem formalSectionsTowerOf_apply (x : AdicCompletion I (globalFunctionsOver V
 def fibreFunctionsTowerOf (x : AdicCompletion I (globalFunctionsOver V f)) :
     Stacks.IntertwinedFiltration.towerLimit (fun n : ℕ => (fibreFunctions V I f n : Type (u + 1)))
       (fibreFunctionsMap V I f) :=
-  ⟨fun n => fibreSectionsOfCohomologyZero V I f n ((formalSectionsTowerOf V I f hf x).val n),
+  ⟨fun n => fibreSectionsOfCohomologyZero V I f n ((formalSectionsTowerOf V I f hf x).1 n),
     fun m n h => by
       change fibreFunctionsMap V I f m n h (fibreSectionsOfCohomologyZero V I f n _) = _
       rw [← fibreSectionsOfCohomologyZero_transition,
@@ -474,8 +478,8 @@ def fibreFunctionsTowerOf (x : AdicCompletion I (globalFunctionsOver V f)) :
 term of `fibreFunctionsTowerOf x` is the restriction of `m` to the fibre `X ×_V Spec (A / Iⁿ)`. -/
 theorem fibreFunctionsTowerOf_apply (x : AdicCompletion I (globalFunctionsOver V f)) (n : ℕ)
     (m : globalFunctionsOver V f) (hm : x.val n = Submodule.Quotient.mk m) :
-    (fibreFunctionsTowerOf V I f hf x).val n = fibreRestriction V I f n m := by
-  change fibreSectionsOfCohomologyZero V I f n ((formalSectionsTowerOf V I f hf x).val n) = _
+    (fibreFunctionsTowerOf V I f hf x).1 n = fibreRestriction V I f n m := by
+  show fibreSectionsOfCohomologyZero V I f n ((formalSectionsTowerOf V I f hf x).1 n) = _
   rw [formalSectionsTowerOf_apply V I f hf x n m hm, fibreSectionsOfCohomologyZero_proj]
 
 /-- **The comparison map of the theorem on formal functions on the fibres**, as a map of
@@ -492,8 +496,8 @@ def fibreFunctionsTowerMap :
     have hab : (x + y).val n = Submodule.Quotient.mk (a + b) := by
       rw [AdicCompletion.val_add_apply, ← ha, ← hb]
       rfl
-    change (fibreFunctionsTowerOf V I f hf (x + y)).val n =
-      (fibreFunctionsTowerOf V I f hf x).val n + (fibreFunctionsTowerOf V I f hf y).val n
+    change (fibreFunctionsTowerOf V I f hf (x + y)).1 n =
+      (fibreFunctionsTowerOf V I f hf x).1 n + (fibreFunctionsTowerOf V I f hf y).1 n
     rw [fibreFunctionsTowerOf_apply V I f hf _ n _ hab,
       fibreFunctionsTowerOf_apply V I f hf _ n _ ha.symm,
       fibreFunctionsTowerOf_apply V I f hf _ n _ hb.symm, map_add]
@@ -503,8 +507,8 @@ def fibreFunctionsTowerMap :
     have hra : (r • x).val n = Submodule.Quotient.mk (r • a) := by
       rw [AdicCompletion.val_smul_apply, ← ha]
       rfl
-    change (fibreFunctionsTowerOf V I f hf (r • x)).val n =
-      r • (fibreFunctionsTowerOf V I f hf x).val n
+    change (fibreFunctionsTowerOf V I f hf (r • x)).1 n =
+      r • (fibreFunctionsTowerOf V I f hf x).1 n
     rw [fibreFunctionsTowerOf_apply V I f hf _ n _ hra,
       fibreFunctionsTowerOf_apply V I f hf _ n _ ha.symm,
       map_smul]
@@ -517,13 +521,13 @@ theorem fibreFunctionsTowerMap_injective :
     (Stacks.IntertwinedFiltration.towerLimit_ext fun n => ?_)
   exact (fibreSectionsOfCohomologyZero_bijective V I f n).1
     (congrArg (fun z : Stacks.IntertwinedFiltration.towerLimit _ (fibreFunctionsMap V I f) =>
-      z.val n) hxy)
+      z.1 n) hxy)
 
 /-- `fibreFunctionsTowerMap` is surjective. -/
 theorem fibreFunctionsTowerMap_surjective :
     Function.Surjective (fibreFunctionsTowerMap V I f hf) := by
   intro w
-  choose z hz using fun n => (fibreSectionsOfCohomologyZero_bijective V I f n).2 (w.val n)
+  choose z hz using fun n => (fibreSectionsOfCohomologyZero_bijective V I f n).2 (w.1 n)
   have hzc : ∀ (m n : ℕ) (h : m ≤ n),
       sectionsTowerMap (pullbackRingHom B V f) (structureSheafModule B S hS X) I m n h (z n) =
         z m := fun m n h =>
@@ -532,7 +536,7 @@ theorem fibreFunctionsTowerMap_surjective :
       exact Stacks.IntertwinedFiltration.towerLimit_compat w m n h)
   obtain ⟨x, hx⟩ := formalSectionsTowerOf_surjective V I f hf ⟨z, hzc⟩
   refine ⟨x, Stacks.IntertwinedFiltration.towerLimit_ext fun n => ?_⟩
-  change fibreSectionsOfCohomologyZero V I f n ((formalSectionsTowerOf V I f hf x).val n) = _
+  show fibreSectionsOfCohomologyZero V I f n ((formalSectionsTowerOf V I f hf x).1 n) = _
   rw [hx]
   exact hz n
 

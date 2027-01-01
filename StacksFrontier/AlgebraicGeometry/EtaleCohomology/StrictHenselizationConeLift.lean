@@ -46,7 +46,7 @@ theorem geometricPointToStrictHenselization_comp_strictHenselizationCone_π_app
     geometricPointToStrictHenselization B S hS s ≫
         (strictHenselizationCone B S hS s).π.app
           ((etaleNeighborhoodAffineInclusion B S hS s).obj a) =
-      ((etaleNeighborhoodAffineInclusion B S hS s).obj a).val.val := by
+      ((etaleNeighborhoodAffineInclusion B S hS s).obj a).2.1 := by
   have : IsAffine ((etaleNeighborhoodDiagram B S hS s).obj
       ((etaleNeighborhoodAffineInclusion B S hS s).obj a)) :=
     isAffine_etaleNeighborhoodAffineDiagram_obj B S hS s a
@@ -55,7 +55,7 @@ theorem geometricPointToStrictHenselization_comp_strictHenselizationCone_π_app
   ext b
   let π := (strictHenselizationCone B S hS s).π.app
     ((etaleNeighborhoodAffineInclusion B S hS s).obj a)
-  change (Scheme.ΓSpecIso (CommRingCat.of s.residueField)).hom.hom
+  show (Scheme.ΓSpecIso (CommRingCat.of s.residueField)).hom.hom
       ((geometricPointToStrictHenselization B S hS s).appTop.hom (π.appTop.hom b)) = _
   have hn := congrArg (fun φ => CommRingCat.Hom.hom φ (π.appTop.hom b))
     (Scheme.ΓSpecIso_naturality (CommRingCat.ofHom (structureSheafStalkToGeometricField B S hS s)))
@@ -69,60 +69,59 @@ theorem geometricPointToStrictHenselization_comp_strictHenselizationCone_π_app
 /-- Forget the size cutoff on an étale neighborhood. -/
 def etaleNeighborhoodForgetCutoff : (geometricPointFiber B S hS s).Elements ⥤
     (Scheme.pointSmallEtale s.hom).fiber.Elements where
-  obj U := Functor.elementsMk _
-    (MorphismProperty.Over.mk _ (B.inclusion.map U.obj.obj.hom) U.obj.property)
-    (Over.homMk U.val.val U.val.property)
-  map {U V} f := ⟨MorphismProperty.Over.homMk ((SmallEtale.toScheme B S hS).map f.hom)
+  obj U := ⟨MorphismProperty.Over.mk _ (B.inclusion.map U.1.obj.hom) U.1.property,
+    Over.homMk U.2.1 U.2.2⟩
+  map {U V} f := ⟨MorphismProperty.Over.homMk ((SmallEtale.toScheme B S hS).map f.1)
     (by
-      change B.inclusion.map f.hom.hom.left ≫ B.inclusion.map V.obj.obj.hom =
-        B.inclusion.map U.obj.obj.hom
+      change B.inclusion.map f.1.hom.left ≫ B.inclusion.map V.1.obj.hom =
+        B.inclusion.map U.1.obj.hom
       rw [← Functor.map_comp, Over.w]) (by trivial),
-    Over.OverMorphism.ext (congrArg Subtype.val f.map_val)⟩
+    Over.OverMorphism.ext (congrArg Subtype.val f.2)⟩
 
 /-- The functor `etaleNeighborhoodForgetCutoff` is faithful. -/
 instance faithful_etaleNeighborhoodForgetCutoff :
     (etaleNeighborhoodForgetCutoff B S hS s).Faithful where
   map_injective {U V} f g h := by
-    apply Functor.Elements.hom_ext
+    apply Subtype.ext
     apply ObjectProperty.hom_ext
     apply Over.OverMorphism.ext
     apply ObjectProperty.hom_ext
-    exact congrArg (fun k => k.hom.left) h
+    exact congrArg (fun k => k.1.left) h
 
 /-- The functor `etaleNeighborhoodForgetCutoff` is full. -/
 instance full_etaleNeighborhoodForgetCutoff :
     (etaleNeighborhoodForgetCutoff B S hS s).Full where
   map_surjective {U V} f := by
-    refine ⟨⟨ObjectProperty.homMk (Over.homMk (ObjectProperty.homMk f.hom.left) ?_), ?_⟩, ?_⟩
+    refine ⟨⟨ObjectProperty.homMk (Over.homMk (ObjectProperty.homMk f.1.left) ?_), ?_⟩, ?_⟩
     · apply ObjectProperty.hom_ext
-      exact f.hom.w
-    · exact Subtype.ext (congrArg (fun k => k.left) f.map_val)
-    · apply Functor.Elements.hom_ext
+      exact f.1.w
+    · exact Subtype.ext (congrArg (fun k => k.left) f.2)
+    · apply Subtype.ext
       apply MorphismProperty.Over.Hom.ext
       rfl
 
 /-- Every neighborhood has an affine refinement inside the chosen size cutoff. -/
 theorem exists_etaleNeighborhoodForgetCutoff_refinement
     (U : (Scheme.pointSmallEtale s.hom).fiber.Elements) :
-    ∃ V, IsAffine ((SmallEtale.toScheme B S hS).obj V.obj) ∧
+    ∃ V, IsAffine ((SmallEtale.toScheme B S hS).obj V.1) ∧
       Nonempty ((etaleNeighborhoodForgetCutoff B S hS s).obj V ⟶ U) := by
-  let p : s.source ⟶ U.obj.left := U.val.left
-  obtain ⟨R, j, hj, y, hy⟩ : ∃ (R : CommRingCat.{u}) (j : Spec R ⟶ U.obj.left)
-      (_ : IsOpenImmersion j) (y : s.source ⟶ Spec R), y ≫ j = U.val.left := by
+  let p : s.source ⟶ U.1.left := U.2.left
+  obtain ⟨R, j, hj, y, hy⟩ : ∃ (R : CommRingCat.{u}) (j : Spec R ⟶ U.1.left)
+      (_ : IsOpenImmersion j) (y : s.source ⟶ Spec R), y ≫ j = U.2.left := by
     obtain ⟨R, j, _, hj, _⟩ := Scheme.exists_affine_mem_range_and_range_subset
       (x := p.base (default : s.source)) (U := ⊤) (by simp)
     refine ⟨R, j, inferInstance, _, IsOpenImmersion.lift_fac j p ?_⟩
     rintro _ ⟨a, rfl⟩
     rwa [Subsingleton.elim a default]
   have hR : B.Contains (Spec R) :=
-    (Scheme.size_le_of_locallyOfFiniteType (j ≫ U.obj.hom)).trans_lt hS
+    (Scheme.size_le_of_locallyOfFiniteType (j ≫ U.1.hom)).trans_lt hS
   let V : SmallEtale B S hS :=
-    ⟨Over.mk (ObjectProperty.homMk (j ≫ U.obj.hom) : B.obj (Spec R) hR ⟶ B.obj S hS),
-      inferInstanceAs (Etale (j ≫ U.obj.hom))⟩
-  have hyS : y ≫ (j ≫ U.obj.hom) = s.hom := by
+    ⟨Over.mk (ObjectProperty.homMk (j ≫ U.1.hom) : B.obj (Spec R) hR ⟶ B.obj S hS),
+      inferInstanceAs (Etale (j ≫ U.1.hom))⟩
+  have hyS : y ≫ (j ≫ U.1.hom) = s.hom := by
     rw [← Category.assoc, hy]
-    exact Over.w U.val
-  exact ⟨Functor.elementsMk _ V ⟨y, hyS⟩, inferInstanceAs (IsAffine (Spec R)),
+    exact Over.w U.2
+  exact ⟨⟨V, ⟨y, hyS⟩⟩, inferInstanceAs (IsAffine (Spec R)),
     ⟨⟨MorphismProperty.Over.homMk j rfl (by trivial), Over.OverMorphism.ext hy⟩⟩⟩
 
 /-- Forgetting the size cutoff on étale neighbourhoods is initial: every étale neighbourhood of
@@ -141,14 +140,14 @@ theorem strictHenselizationCone_π_app_eq_neighborhoodLift
     (strictHenselizationCone B S hS s).π.app ((etaleNeighborhoodAffineInclusion B S hS s).obj a) =
       strictHenselizationNeighborhoodLift B S hS s
         ((etaleNeighborhoodForgetCutoff B S hS s).obj
-          ((etaleNeighborhoodAffineInclusion B S hS s).obj a)).obj
+          ((etaleNeighborhoodAffineInclusion B S hS s).obj a)).1
         ((etaleNeighborhoodForgetCutoff B S hS s).obj
-          ((etaleNeighborhoodAffineInclusion B S hS s).obj a)).val :=
+          ((etaleNeighborhoodAffineInclusion B S hS s).obj a)).2 :=
   strictHenselizationNeighborhoodLift_eq B S hS s
     ((etaleNeighborhoodForgetCutoff B S hS s).obj
-      ((etaleNeighborhoodAffineInclusion B S hS s).obj a)).obj
+      ((etaleNeighborhoodAffineInclusion B S hS s).obj a)).1
     ((etaleNeighborhoodForgetCutoff B S hS s).obj
-      ((etaleNeighborhoodAffineInclusion B S hS s).obj a)).val
+      ((etaleNeighborhoodAffineInclusion B S hS s).obj a)).2
     (show strictHenselization B S hS s ⟶ _ from (strictHenselizationCone B S hS s).π.app
       ((etaleNeighborhoodAffineInclusion B S hS s).obj a))
     (strictHenselizationCone_π_comp_hom_eq B S hS s

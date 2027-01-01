@@ -17,7 +17,7 @@ public import Mathlib.CategoryTheory.Functor.OfSequence
 public import Mathlib.CategoryTheory.Localization.Adjunction
 public import Mathlib.CategoryTheory.Triangulated.Yoneda
 public import Mathlib.Combinatorics.Quiver.ReflQuiver
-public import Mathlib.Order.Int.ConditionallyCompleteOrder
+public import Mathlib.Data.Int.ConditionallyCompleteOrder
 public import Mathlib.Order.CompletePartialOrder
 public import StacksFrontier.CategoryTheory.Abelian.Telescope
 public import StacksFrontier.Homology.DerivedCategory.CountableCoproducts
@@ -214,13 +214,13 @@ theorem exists_telescope_triangle (L : System R) :
           ?_, ?_, ?_⟩
   · refine isomorphic_distinguished _ hdist0 _ ?_
     refine Triangle.isoMk _ _ e e (Iso.refl _) ?_ ?_ ?_
-    · change (e.hom ≫ DerivedCategory.Q.map Sc.f ≫ e.inv) ≫ e.hom
+    · show (e.hom ≫ DerivedCategory.Q.map Sc.f ≫ e.inv) ≫ e.hom
         = e.hom ≫ DerivedCategory.Q.map Sc.f
       simp
-    · change (e.hom ≫ DerivedCategory.Q.map Sc.g) ≫ (Iso.refl _).hom
+    · show (e.hom ≫ DerivedCategory.Q.map Sc.g) ≫ (Iso.refl _).hom
         = e.hom ≫ DerivedCategory.Q.map Sc.g
       simp
-    · change ((DerivedCategory.triangleOfSES htel).mor₃ ≫ (shiftFunctor (DMod R) (1 : ℤ)).map e.inv)
+    · show ((DerivedCategory.triangleOfSES htel).mor₃ ≫ (shiftFunctor (DMod R) (1 : ℤ)).map e.inv)
             ≫ (shiftFunctor (DMod R) (1 : ℤ)).map e.hom
         = (Iso.refl _).hom ≫ (DerivedCategory.triangleOfSES htel).mor₃
       have hcancel : (shiftFunctor (DMod R) (1 : ℤ)).map e.inv
@@ -336,10 +336,10 @@ theorem shortExact_homSigmaDesc_of_telescope (K : DMod R)
     refine ShortComplex.exact_of_iso ?_ hHex
     refine ShortComplex.isoMk
       (asIso (sigmaComparison H E)).symm (asIso (sigmaComparison H E)).symm (Iso.refl _) ?_ ?_
-    · change inv (sigmaComparison H E) ≫ telF = H.map f ≫ inv (sigmaComparison H E)
+    · show inv (sigmaComparison H E) ≫ telF = H.map f ≫ inv (sigmaComparison H E)
       rw [IsIso.inv_comp_eq, ← Category.assoc, hStepA', Category.assoc, IsIso.hom_inv_id,
         Category.comp_id]
-    · change inv (sigmaComparison H E) ≫ Φ = H.map p ≫ 𝟙 _
+    · show inv (sigmaComparison H E) ≫ Φ = H.map p ≫ 𝟙 _
       rw [Category.comp_id, IsIso.inv_comp_eq, hStepA]
   set E' := fun n => (shiftFunctor (DMod R) (1 : ℤ)).obj (E n)
   have hcop' : HasCoproduct E' := by
@@ -379,7 +379,7 @@ theorem shortExact_homSigmaDesc_of_telescope (K : DMod R)
     have hd1 := rot_of_distTriang _ hdist
     have hd2 := rot_of_distTriang _ hd1
     have hmono2 : Mono ((shortComplexOfDistTriangle _ hd2).map H).g := by
-      change Mono (H.map (-((shiftFunctor (DMod R) (1 : ℤ)).map f)))
+      show Mono (H.map (-((shiftFunctor (DMod R) (1 : ℤ)).map f)))
       rw [Functor.map_neg]
       infer_instance
     exact (ShortComplex.exact_iff_epi _ ((ShortComplex.Exact.mono_g_iff

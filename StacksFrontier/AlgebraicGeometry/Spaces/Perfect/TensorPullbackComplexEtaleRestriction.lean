@@ -31,12 +31,6 @@ the composition of pullbacks (Stacks 03D6).
 * `AlgebraicGeometry.Space.etaleRestrictTensorPullbackComplexIso`.
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtaleRingedToposHom_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Stacks.Sheaves.RingedToposModules
@@ -45,6 +39,7 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance] etaleModulePullback_additive
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -85,16 +80,14 @@ def mapBifunctorMapIsoOfIso {C D : Type*} [Category C] [Category D] [Preadditive
 pullback of the total tensor complex of `K` and `L` is the total tensor complex of the pullbacks,
 naturally in both complexes; here in the spelling of the small étale ringed site. -/
 def pullbackTensorTotalIsoSmallEtale (j : X' ⟶ X)
-    (K L : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ) :
+    (K L : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ) :
     ((RingedToposHom.pullbackModules (X := smallEtaleRingedTopos B S hS X')
         (Y := smallEtaleRingedTopos B S hS X)
           (smallEtaleRingedToposHom B S hS j).toModulesHom).mapHomologicalComplex
             (ComplexShape.up ℤ)).obj
-        (((Stacks.SheafOfModules.Tensor.tensorComplex
-            (smallEtaleRingedSite B S hS X.obj X.property).O).obj
+        (((Stacks.SheafOfModules.Tensor.tensorComplex (smallEtaleRingedSite B S hS X.1 X.2).O).obj
           K).obj L) ≅
-      ((Stacks.SheafOfModules.Tensor.tensorComplex
-          (smallEtaleRingedSite B S hS X'.obj X'.property).O).obj
+      ((Stacks.SheafOfModules.Tensor.tensorComplex (smallEtaleRingedSite B S hS X'.1 X'.2).O).obj
           (((RingedToposHom.pullbackModules (X := smallEtaleRingedTopos B S hS X')
             (Y := smallEtaleRingedTopos B S hS X)
               (smallEtaleRingedToposHom B S hS j).toModulesHom).mapHomologicalComplex
@@ -108,17 +101,15 @@ def pullbackTensorTotalIsoSmallEtale (j : X' ⟶ X)
 
 /-- **The restriction of `𝒢^• ⊗ f^*M` to an étale `j : X' ⟶ X` is `𝒢^•|_{X'} ⊗ (j ≫ f)^*M`.** -/
 def etaleRestrictTensorPullbackComplexIso (j : X' ⟶ X) (hj : IsEtale B S hS j.hom) (f : X ⟶ Y)
-    (G : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ)
-    (M : CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ) :
+    (G : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ)
+    (M : CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ) :
     ((etaleModulePullback.{u, u} B S hS j hj).mapHomologicalComplex (ComplexShape.up ℤ)).obj
-        (((Stacks.SheafOfModules.Tensor.tensorComplex
-            (smallEtaleRingedSite B S hS X.obj X.property).O).obj
+        (((Stacks.SheafOfModules.Tensor.tensorComplex (smallEtaleRingedSite B S hS X.1 X.2).O).obj
           G).obj ((RingedToposHom.pullbackModules (X := smallEtaleRingedTopos B S hS X)
             (Y := smallEtaleRingedTopos B S hS Y)
               (smallEtaleRingedToposHom B S hS f).toModulesHom).mapHomologicalComplex
                 (ComplexShape.up ℤ) |>.obj M)) ≅
-      ((Stacks.SheafOfModules.Tensor.tensorComplex
-          (smallEtaleRingedSite B S hS X'.obj X'.property).O).obj
+      ((Stacks.SheafOfModules.Tensor.tensorComplex (smallEtaleRingedSite B S hS X'.1 X'.2).O).obj
           (((etaleModulePullback.{u, u} B S hS j hj).mapHomologicalComplex
             (ComplexShape.up ℤ)).obj G)).obj
         ((RingedToposHom.pullbackModules (X := smallEtaleRingedTopos B S hS X')
@@ -134,7 +125,7 @@ def etaleRestrictTensorPullbackComplexIso (j : X' ⟶ X) (hj : IsEtale B S hS j.
       (ComplexShape.up ℤ)).app _ ≪≫
     pullbackTensorTotalIsoSmallEtale B S hS j G _ ≪≫
     mapBifunctorMapIsoOfIso (Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-        (smallEtaleRingedSite B S hS X'.obj X'.property).O)
+        (smallEtaleRingedSite B S hS X'.1 X'.2).O)
       ((NatIso.mapHomologicalComplex (etaleModulePullbackIsoPullbackModules B S hS j hj)
         (ComplexShape.up ℤ)).app G).symm
       ((Functor.mapHomologicalComplexCompIso

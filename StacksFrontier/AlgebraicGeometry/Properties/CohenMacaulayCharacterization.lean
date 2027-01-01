@@ -97,7 +97,7 @@ being maximal Cohen–Macaulay over itself. -/
 private lemma localCohenMacaulayPropForm_iff_maximal (R : Type*) [CommRing R]
     [IsNoetherianRing R] [IsLocalRing R] :
     IsCohenMacaulayLocalRingPropForm R ↔ Module.IsMaximalCohenMacaulay R R := by
-  change (localRingDepth R : WithBot ℕ∞) = ringKrullDim R ↔ _
+  show (localRingDepth R : WithBot ℕ∞) = ringKrullDim R ↔ _
   rw [localRingDepth_eq_depthSup, ← depth_eq_depthSup_of_isLocalRing,
     Module.IsMaximalCohenMacaulay]
 
@@ -155,12 +155,12 @@ private lemma affine_sections_iff_stalks {X : Scheme.{u}} {U : X.Opens}
   · intro hCM P hP
     let y : PrimeSpectrum Γ(X, U) := ⟨P, hP⟩
     have hprime : hU.primeIdealOf (hU.isoSpec.inv y) = y := by
-      change hU.isoSpec.hom (hU.isoSpec.inv y) = y
+      show hU.isoSpec.hom (hU.isoSpec.inv y) = y
       exact congr($(hU.isoSpec.inv_hom_id).base y)
-    have hx : hU.fromSpec y = (hU.isoSpec.inv y).val :=
+    have hx : hU.fromSpec y = (hU.isoSpec.inv y).1 :=
       (congrArg hU.fromSpec hprime).symm.trans
         (hU.fromSpec_primeIdealOf (hU.isoSpec.inv y))
-    have hy : hU.fromSpec y ∈ U := by rw [hx]; exact (hU.isoSpec.inv y).property
+    have hy : hU.fromSpec y ∈ U := by rw [hx]; exact (hU.isoSpec.inv y).2
     let x : U := ⟨hU.fromSpec y, hy⟩
     let : Algebra Γ(X, U) (X.presheaf.stalk (hU.fromSpec y)) :=
       X.presheaf.algebra_section_stalk ⟨hU.fromSpec y, hy⟩
@@ -205,7 +205,7 @@ theorem isCohenMacaulay_tfae_stalk (X : Scheme.{u}) :
     · intro x
       obtain ⟨U, hxU, hN, hR⟩ := hAff x
       let : IsNoetherianRing Γ(X, U) := hN
-      exact (affine_sections_iff_stalks U.property).mp hR ⟨x, hxU⟩
+      exact (affine_sections_iff_stalks U.2).mp hR ⟨x, hxU⟩
   tfae_have 2 → 1 := by
     intro hX
     rw [isCohenMacaulay_iff]
@@ -214,7 +214,7 @@ theorem isCohenMacaulay_tfae_stalk (X : Scheme.{u}) :
       (X := X) (U := ⊤) (x := x) (by simp)
     let V : X.affineOpens := ⟨U, hU⟩
     let : IsNoetherianRing Γ(X, V) := hX.1.component_noetherian V
-    exact ⟨V, hxU, inferInstance, (affine_sections_iff_stalks V.property).mpr fun y => hX.2 y.val⟩
+    exact ⟨V, hxU, inferInstance, (affine_sections_iff_stalks V.2).mpr fun y => hX.2 y.1⟩
   tfae_have 2 → 3 := fun hX => ⟨hX.1, fun x _ => hX.2 x⟩
   tfae_have 3 → 2 := by
     intro hX
@@ -224,13 +224,13 @@ theorem isCohenMacaulay_tfae_stalk (X : Scheme.{u}) :
     obtain ⟨y, hyClosed, hxy⟩ := exists_specializes_closedPoint X x
     obtain ⟨U, hU, hyU, -⟩ := exists_isAffineOpen_mem_and_subset
       (X := X) (U := ⊤) (x := y) (by simp)
-    have hxU : x ∈ U := hxy.mem_open U.is_open' hyU
+    have hxU : x ∈ U := hxy.mem_open U.2 hyU
     let V : X.affineOpens := ⟨U, hU⟩
     let : IsNoetherianRing Γ(X, V) := hX.1.component_noetherian V
-    let px : Ideal Γ(X, V) := (V.property.primeIdealOf ⟨x, hxU⟩).asIdeal
-    let py : Ideal Γ(X, V) := (V.property.primeIdealOf ⟨y, hyU⟩).asIdeal
-    let : px.IsPrime := (V.property.primeIdealOf ⟨x, hxU⟩).isPrime
-    let : py.IsPrime := (V.property.primeIdealOf ⟨y, hyU⟩).isPrime
+    let px : Ideal Γ(X, V) := (V.2.primeIdealOf ⟨x, hxU⟩).asIdeal
+    let py : Ideal Γ(X, V) := (V.2.primeIdealOf ⟨y, hyU⟩).asIdeal
+    let : px.IsPrime := (V.2.primeIdealOf ⟨x, hxU⟩).isPrime
+    let : py.IsPrime := (V.2.primeIdealOf ⟨y, hyU⟩).isPrime
     have hpxpy : px ≤ py := by
       have hspec : (⟨x, hxU⟩ : U) ⤳ ⟨y, hyU⟩ := (subtype_specializes_iff _ _).mpr hxy
       exact (PrimeSpectrum.le_iff_specializes _ _).mpr
@@ -240,7 +240,7 @@ theorem isCohenMacaulay_tfae_stalk (X : Scheme.{u}) :
     let : Algebra Γ(X, V) (X.presheaf.stalk y) :=
       X.presheaf.algebra_section_stalk ⟨y, hyU⟩
     let : IsLocalization.AtPrime (X.presheaf.stalk y) py :=
-      V.property.isLocalization_stalk ⟨y, hyU⟩
+      V.2.isLocalization_stalk ⟨y, hyU⟩
     let epy : Localization.AtPrime py ≃+* X.presheaf.stalk y :=
       IsLocalization.algEquiv py.primeCompl (Localization.AtPrime py) (X.presheaf.stalk y)
     let : IsNoetherianRing (Localization.AtPrime py) :=
@@ -270,7 +270,7 @@ theorem isCohenMacaulay_tfae_stalk (X : Scheme.{u}) :
         px.primeCompl := by simp [hqcomap]
     let : IsLocalization px.primeCompl
         (Localization.AtPrime (q.comap (algebraMap Γ(X, V) (Localization.AtPrime py)))) := by
-      change IsLocalization px.primeCompl
+      show IsLocalization px.primeCompl
         (Localization (q.comap (algebraMap Γ(X, V) (Localization.AtPrime py))).primeCompl)
       rw [← hsub]
       infer_instance
@@ -286,7 +286,7 @@ theorem isCohenMacaulay_tfae_stalk (X : Scheme.{u}) :
     let : Algebra Γ(X, V) (X.presheaf.stalk x) :=
       X.presheaf.algebra_section_stalk ⟨x, hxU⟩
     let : IsLocalization.AtPrime (X.presheaf.stalk x) px :=
-      V.property.isLocalization_stalk ⟨x, hxU⟩
+      V.2.isLocalization_stalk ⟨x, hxU⟩
     let ex : Localization.AtPrime px ≃+* X.presheaf.stalk x :=
       IsLocalization.algEquiv px.primeCompl (Localization.AtPrime px) (X.presheaf.stalk x)
     exact ⟨inferInstance, (localCohenMacaulay_iff_maximal _).mpr
@@ -336,7 +336,7 @@ private lemma all_affine_opens_iff_locallyCohenMacaulay (X : Scheme.{u}) :
   · rintro ⟨hN, hstalk⟩ U
     let : IsNoetherianRing Γ(X, U.val) := hN.component_noetherian U
     exact ⟨hN.component_noetherian U,
-      (affine_sections_iff_stalks U.property).mpr fun x => hstalk x.val⟩
+      (affine_sections_iff_stalks U.property).mpr fun x => hstalk x.1⟩
 
 /-- Testing the condition on one affine open covering gives the pivot condition. -/
 private lemma affine_cover_iff_locallyCohenMacaulay (X : Scheme.{u}) :
@@ -358,17 +358,17 @@ private lemma affine_cover_iff_locallyCohenMacaulay (X : Scheme.{u}) :
     intro i
     let : IsNoetherianRing Γ(X, (i : X.affineOpens).val) := hLoc.1.component_noetherian i
     exact ⟨hLoc.1.component_noetherian i,
-      (affine_sections_iff_stalks i.property).mpr fun x => hLoc.2 x.val⟩
+      (affine_sections_iff_stalks i.property).mpr fun x => hLoc.2 x.1⟩
 
 /-- A stalk of an open subscheme satisfies the local condition exactly when the corresponding
 stalk of the ambient scheme does. -/
 private lemma open_stalk_locallyCohenMacaulay_iff {X : Scheme.{u}} (U : X.Opens) (x : U) :
     (∃ h : IsNoetherianRing (U.toScheme.presheaf.stalk x),
       @IsCohenMacaulayLocalRing (U.toScheme.presheaf.stalk x) _ h _) ↔
-    (∃ h : IsNoetherianRing (X.presheaf.stalk x.val),
-      @IsCohenMacaulayLocalRing (X.presheaf.stalk x.val) _ h _) := by
+    (∃ h : IsNoetherianRing (X.presheaf.stalk x.1),
+      @IsCohenMacaulayLocalRing (X.presheaf.stalk x.1) _ h _) := by
   let A := U.toScheme.presheaf.stalk x
-  let B := X.presheaf.stalk x.val
+  let B := X.presheaf.stalk x.1
   let e : A ≃+* B := (U.stalkIso x).commRingCatIsoToRingEquiv
   constructor
   · rintro ⟨hA, hCA⟩
@@ -404,7 +404,7 @@ private lemma open_cover_iff_locallyCohenMacaulay (X : Scheme.{u}) :
     intro i
     let : IsLocallyNoetherian X := hNoeth
     exact (isCohenMacaulay_iff_locallyCohenMacaulay (i : X.Opens).toScheme).mpr
-      ⟨inferInstance, fun x => (open_stalk_locallyCohenMacaulay_iff _ x).mpr (hstalk x.val)⟩
+      ⟨inferInstance, fun x => (open_stalk_locallyCohenMacaulay_iff _ x).mpr (hstalk x.1)⟩
 
 /-- Cohen–Macaulayness of a scheme is equivalent to the Noetherian Cohen–Macaulay condition on
 every affine coordinate ring, to that condition on one affine open covering, and to having an
@@ -438,7 +438,7 @@ theorem IsCohenMacaulay.restrict {X : Scheme.{u}} (hX : IsCohenMacaulay X) (U : 
   have hLocX := (isCohenMacaulay_iff_locallyCohenMacaulay X).mp hX
   let : IsLocallyNoetherian X := hLocX.1
   exact (isCohenMacaulay_iff_locallyCohenMacaulay U.toScheme).mpr
-    ⟨inferInstance, fun x => (open_stalk_locallyCohenMacaulay_iff U x).mpr (hLocX.2 x.val)⟩
+    ⟨inferInstance, fun x => (open_stalk_locallyCohenMacaulay_iff U x).mpr (hLocX.2 x.1)⟩
 
 end Cover
 

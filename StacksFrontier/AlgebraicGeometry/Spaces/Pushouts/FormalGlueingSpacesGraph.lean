@@ -112,10 +112,10 @@ private theorem exists_lift_comma {E A₀ Bb₀ T₀ : Type*} [Category E] [Cate
   have hQR := (isLimitMapConeBinaryFanEquiv (Q ⋙ R) p₁ p₂) (isLimitOfPreserves (Q ⋙ R) hZ)
   obtain ⟨wl, hwl₁, hwl₂⟩ : ∃ wl : G.left ⟶ P.obj Z,
       wl ≫ P.map p₁ = ul ∧ wl ≫ P.map p₂ = vl :=
-    ⟨_, (BinaryFan.IsLimit.lift' hP ul vl).property⟩
+    ⟨_, (BinaryFan.IsLimit.lift' hP ul vl).2⟩
   obtain ⟨wr, hwr₁, hwr₂⟩ : ∃ wr : G.right ⟶ Q.obj Z,
       wr ≫ Q.map p₁ = ur ∧ wr ≫ Q.map p₂ = vr :=
-    ⟨_, (BinaryFan.IsLimit.lift' hQ ur vr).property⟩
+    ⟨_, (BinaryFan.IsLimit.lift' hQ ur vr).2⟩
   have key : ∀ {A' : E} (p : Z ⟶ A') (l : G.left ⟶ P.obj A') (r : G.right ⟶ Q.obj A'),
       L.map l ≫ α.app A' = G.hom ≫ R.map r → wl ≫ P.map p = l → wr ≫ Q.map p = r →
         (L.map wl ≫ α.app Z) ≫ R.map (Q.map p) = (G.hom ≫ R.map wr) ≫ R.map (Q.map p) := by
@@ -158,17 +158,6 @@ theorem isSeparated_of_isPullback {X Y X' Y' : (BigFppfOver B S hS)ᵒᵖ ⥤ Ty
 namespace FormalGlueingSituation
 
 variable {B S hS}
-
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
-this shortcut). -/
-private instance (priority := high) hasPullback_presheaf_formalGlueingSpacesGraph
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
-/-- Pullbacks of presheaves on the big fppf site over `S`. -/
-private instance hasPullbacks_presheaf_formalGlueingSpacesGraph :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
 
 /-- The restriction functor preserves fibre products: given a pair of morphisms
 `u : G ⟶ F X₁`, `v : G ⟶ F X₂` of glueing data out of a common source, and a fibre product

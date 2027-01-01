@@ -41,7 +41,8 @@ open scoped TensorProduct
 
 universe u
 
-attribute [local implicit_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
+  Stacks.SheafOfModules.Tensor.ringSheaf
 
 namespace AlgebraicGeometry.SheafOfModules
 
@@ -61,7 +62,7 @@ theorem singleMultiplication_exteriorProductComponent (p q : ℕ) :
   refine HomologicalComplex.hom_ext _ _ fun n => ?_
   by_cases hn : n = 0
   · subst hn
-    change (HomologicalComplex.mkHomToSingle (K := HomologicalComplex.mapBifunctor
+    show (HomologicalComplex.mkHomToSingle (K := HomologicalComplex.mapBifunctor
         (singleNat (deRhamTerm B p)) (singleNat (deRhamTerm B q))
         (sheafTensor.{u, u, u, u, u} A) (up ℕ))
         (singleMultiplicationX (exteriorProductComponent B p q))
@@ -76,7 +77,7 @@ theorem singleMultiplication_exteriorProductComponent (p q : ℕ) :
     rw [singleMultiplicationX, HomologicalComplex.ι_mapBifunctorDesc]
     refine Eq.trans ?_ (HomologicalComplex.ι_mapBifunctorDesc
       (fun a b h => hodgeSingleWedgeSummand B D p q a b h) i₁ i₂ h).symm
-    change _ = ((sheafTensor.{u, u, u, u, u} A).obj ((singleNat (deRhamTerm B p)).X i₁)).map
+    show _ = ((sheafTensor.{u, u, u, u, u} A).obj ((singleNat (deRhamTerm B p)).X i₁)).map
         (HomologicalComplex.singleObjXIsoOfEq (up ℕ) 0 (deRhamTerm B q) i₂
           (by change i₁ + i₂ = 0 at h; omega)).hom ≫
       ((sheafTensor.{u, u, u, u, u} A).map

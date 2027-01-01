@@ -71,7 +71,7 @@ theorem isLocalCompleteIntersectionMorphism_specMap {A B : CommRingCat.{u}} (φ 
     CommRingCat.ofHom (algebraMap A (MvPolynomial (Fin n) A))
   have hψsm : Smooth (Spec.map ψ) := by
     rw [HasRingHomProperty.Spec_iff (P := @Smooth)]
-    change RingHom.Smooth (algebraMap A (MvPolynomial (Fin n) A))
+    show RingHom.Smooth (algebraMap A (MvPolynomial (Fin n) A))
     rw [RingHom.smooth_algebraMap]
     exact ⟨inferInstance, inferInstance⟩
   have hcomm : ψ ≫ φP = φ := by
@@ -115,7 +115,7 @@ private theorem isH1Regular_of_isWeaklyRegular {R : Type*} [CommRing R] {r : ℕ
 by the regularity of `i` (Stacks 063J), off `Z` by the unit `1`. -/
 theorem exists_affineOpen_ker_eq_span_isH1Regular {Z X : Scheme.{u}} (i : Z ⟶ X)
     [IsClosedImmersion i] (hi : IsRegularImmersion i) (s : X) :
-    ∃ (U : X.affineOpens) (_ : s ∈ U.val) (r : ℕ) (f : Fin r → Γ(X, U.val)),
+    ∃ (U : X.affineOpens) (_ : s ∈ U.1) (r : ℕ) (f : Fin r → Γ(X, U.1)),
       i.ker.ideal U = Ideal.span (Set.range f) ∧ Koszul.IsH1Regular f := by
   by_cases hs : s ∈ Set.range i.base
   · obtain ⟨z, rfl⟩ := hs
@@ -174,7 +174,7 @@ theorem isLocalCompleteIntersectionMorphism_blowUpToBase (hi : IsRegularImmersio
     obtain ⟨k, hxk⟩ := Opens.mem_iSup.mp hxU
     obtain ⟨n, rfl⟩ : ∃ n, r = n + 1 := Nat.exists_eq_succ_of_ne_zero (Fin.pos k).ne'
     -- the generators reordered so that `f k` comes first
-    let g : Fin (n + 1) → Γ(X, U.val) := f ∘ Equiv.swap 0 k
+    let g : Fin (n + 1) → Γ(X, U.1) := f ∘ Equiv.swap 0 k
     have hspan : Ideal.span (Set.range g) = Ideal.span (Set.range f) := by
       simp only [g, Set.range_comp, Equiv.range_eq_univ, Set.image_univ]
     have hg : Koszul.IsH1Regular g :=
@@ -182,8 +182,8 @@ theorem isLocalCompleteIntersectionMorphism_blowUpToBase (hi : IsRegularImmersio
         hspan).2.1 ⟨f, rfl, hf⟩
     have hg0 : f k = g 0 := by simp [g]
     have hring :
-        (algebraMap Γ(X, U.val) (affineBlowup (i.ker.ideal U) (f k))).IsLocalCompleteIntersection :=
-      have : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+        (algebraMap Γ(X, U.1) (affineBlowup (i.ker.ideal U) (f k))).IsLocalCompleteIntersection :=
+      have : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
       isLocalCompleteIntersection_algebraMap_affineBlowup_of_eq g hg _ _
         (hker.trans hspan.symm) hg0
     have hlci : IsLocalCompleteIntersectionMorphism

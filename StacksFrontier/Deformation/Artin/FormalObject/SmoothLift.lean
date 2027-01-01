@@ -71,7 +71,7 @@ public theorem isFirstOrderThickening_truncationSucc {S : Scheme.{u}} (A : Forma
       exact Ideal.pow_le_pow_right (by omega)
     rw [← Ideal.map_pow, Ideal.map_eq_bot_iff_le_ker]
     simpa using hpow
-  change IsFirstOrderThickening (Spec.map (CommRingCat.ofHom ψ))
+  show IsFirstOrderThickening (Spec.map (CommRingCat.ofHom ψ))
   exact Stacks.Smooth.isFirstOrderThickening_specMap (CommRingCat.ofHom ψ) hsurj hker
 
 /-! ### The image of a formal object under a 1-morphism -/
@@ -118,7 +118,7 @@ private structure LiftStep (η : FormalObject B S hS 𝒴.val.p) (n : ℕ)
   /-- The stage one level up. -/
   next : LiftStage B S hS 𝒳 𝒴 p η (n + 1)
   /-- The transition morphism of the lift. -/
-  transition : s.source.val ⟶ next.source.val
+  transition : s.source.1 ⟶ next.source.1
   /-- It lies over the inclusion of consecutive thickenings. -/
   transition_lift : 𝒳.val.p.IsHomLift
     (truncationOverSucc B S hS η.base η.contains n) transition
@@ -147,35 +147,35 @@ private theorem nonempty_liftStep (hp : Stack.IsFormallySmoothOnObjects B S hS �
   let : Yp.IsHomLift i (η.transition n) := η.transition_lift n
   let : Yp.IsStronglyCartesian i (η.transition n) :=
     𝒴.isFiberedInGroupoids.isStronglyCartesian_homLift i (η.transition n)
-  let pbηMap := Functor.IsPreFibered.pullbackMap y.property i
+  let pbηMap := Functor.IsPreFibered.pullbackMap y.2 i
   let targetCompare : Functor.pullbackFiber Yp y i ≅ ⟨η.level n, η.level_eq n⟩ :=
     Functor.fiberIsoOfCartesian i pbηMap (η.transition n) inferInstance inferInstance
   let γ : (pU U).obj s.source ≅ Functor.pullbackFiber Yp y i :=
     s.imageIso ≪≫ targetCompare.symm
   have hU : IsAffine ((BigFppfOver.toScheme B S hS).obj U) := by
-    change IsAffine (η.base.truncation n)
+    show IsAffine (η.base.truncation n)
     infer_instance
   have hU' : IsAffine ((BigFppfOver.toScheme B S hS).obj U') := by
-    change IsAffine (η.base.truncation (n + 1))
+    show IsAffine (η.base.truncation (n + 1))
     infer_instance
   have hi : IsFirstOrderThickening ((BigFppfOver.toScheme B S hS).map i) := by
-    change IsFirstOrderThickening (η.base.truncationSucc n)
+    show IsFirstOrderThickening (η.base.truncationSucc n)
     exact isFirstOrderThickening_truncationSucc η.base n
   obtain ⟨x', β, γ', hsq⟩ := hp U U' i hU hU' hi s.source y γ
-  let pbXMap := Functor.IsPreFibered.pullbackMap x'.property i
+  let pbXMap := Functor.IsPreFibered.pullbackMap x'.2 i
   let trans := Functor.Fiber.fiberInclusion.map β.inv ≫ pbXMap
   have hpbX : Xp.IsHomLift i pbXMap :=
-    (Functor.IsPreFibered.pullbackMap.IsCartesian x'.property i).toIsHomLift
+    (Functor.IsPreFibered.pullbackMap.IsCartesian x'.2 i).toIsHomLift
   have htrans : Xp.IsHomLift i trans := by
     have hcomp := @IsHomLift.comp _ _ _ _ Xp U U U'
-      s.source.val (Functor.pullbackFiber Xp x' i).val x'.val
-      (𝟙 U) i (Functor.Fiber.fiberInclusion.map β.inv) pbXMap β.inv.property hpbX
+      s.source.1 (Functor.pullbackFiber Xp x' i).1 x'.1
+      (𝟙 U) i (Functor.Fiber.fiberInclusion.map β.inv) pbXMap β.inv.2 hpbX
     simpa [trans, Category.id_comp, Functor.Fiber.fiberInclusion] using hcomp
   let next : LiftStage B S hS 𝒳 𝒴 p η (n + 1) := ⟨x', γ'⟩
   let compare : Functor.pullbackFiber Yp ((pU U').obj x') i ≅
       (pU U).obj (Functor.pullbackFiber Xp x' i) :=
     Functor.fiberIsoOfCartesian i
-      (Functor.IsPreFibered.pullbackMap ((pU U').obj x').property i) (F.map pbXMap) inferInstance
+      (Functor.IsPreFibered.pullbackMap ((pU U').obj x').2 i) (F.map pbXMap) inferInstance
       (by
         let : Xp.IsHomLift i pbXMap := hpbX
         have := CatFiberedInGroupoids.isStronglyCartesian_map p i pbXMap
@@ -185,7 +185,7 @@ private theorem nonempty_liftStep (hp : Stack.IsFormallySmoothOnObjects B S hS �
     (show (compare.hom ≫ (pU U).map β.hom) ≫ γ.hom =
       Functor.pullbackFiberHom γ'.hom i from hsq)
   have hcompare : Functor.Fiber.fiberInclusion.map compare.hom ≫ F.map pbXMap =
-      Functor.IsPreFibered.pullbackMap ((pU U').obj x').property i := by
+      Functor.IsPreFibered.pullbackMap ((pU U').obj x').2 i := by
     simp [compare]
   have hgamma : Functor.Fiber.fiberInclusion.map γ.hom ≫ pbηMap =
       Functor.Fiber.fiberInclusion.map s.imageIso.hom ≫ η.transition n := by
@@ -212,7 +212,7 @@ private theorem nonempty_liftStep (hp : Stack.IsFormallySmoothOnObjects B S hS �
       Functor.Fiber.fiberInclusion.map compare.hom ≫
             F.map (Functor.Fiber.fiberInclusion.map β.hom) ≫
             Functor.Fiber.fiberInclusion.map s.imageIso.hom ≫ η.transition n =
-          Functor.IsPreFibered.pullbackMap ((pU U').obj x').property i ≫
+          Functor.IsPreFibered.pullbackMap ((pU U').obj x').2 i ≫
             Functor.Fiber.fiberInclusion.map γ'.hom := by
           simpa [Category.assoc] using h'
       _ = Functor.Fiber.fiberInclusion.map compare.hom ≫
@@ -255,7 +255,7 @@ public theorem exists_formalObject_lift
       (truncationOver B S hS η.base η.contains 0)).obj ξ₀ ≅
         ⟨η.level 0, η.level_eq 0⟩) :
     ∃ ξ : FormalObject B S hS 𝒳.val.p,
-      ξ.base = η.base ∧ ξ.level 0 = ξ₀.val ∧
+      ξ.base = η.base ∧ ξ.level 0 = ξ₀.1 ∧
         Nonempty (FormalObject.map B S hS 𝒳 𝒴 p ξ ≅ η) := by
   classical
   let stepData (n : ℕ) (s : LiftStage B S hS 𝒳 𝒴 p η n) : LiftStep B S hS 𝒳 𝒴 p η n s :=
@@ -265,8 +265,8 @@ public theorem exists_formalObject_lift
   let ξ : FormalObject B S hS 𝒳.val.p :=
     { base := η.base
       contains := η.contains
-      level := fun n => (states n).source.val
-      level_eq := fun n => (states n).source.property
+      level := fun n => (states n).source.1
+      level_eq := fun n => (states n).source.2
       transition := fun n => (stepData n (states n)).transition
       transition_lift := fun n => (stepData n (states n)).transition_lift }
   let toη : FormalObject.map B S hS 𝒳 𝒴 p ξ ⟶ η :=
@@ -284,7 +284,7 @@ public theorem exists_formalObject_lift
             Functor.Fiber.fiberInclusion.map_id]
         have hnext : Functor.Fiber.fiberInclusion.map st'.imageIso.hom ≫
             Functor.Fiber.fiberInclusion.map st'.imageIso.inv =
-              𝟙 ((CatFiberedInGroupoids.homFunctor p).obj st'.source.val) := by
+              𝟙 ((CatFiberedInGroupoids.homFunctor p).obj st'.source.1) := by
           rw [← Functor.Fiber.fiberInclusion.map_comp, Iso.hom_inv_id,
             Functor.Fiber.fiberInclusion.map_id]
           rfl
@@ -307,12 +307,12 @@ public theorem exists_formalObject_lift
                 rw [Category.assoc, hnext, Category.comp_id] }
   refine ⟨ξ, rfl, rfl, ⟨⟨toη, fromη, ?_, ?_⟩⟩⟩
   · refine FormalObject.Hom.ext fun n => ?_
-    change Functor.Fiber.fiberInclusion.map (states n).imageIso.hom ≫
+    show Functor.Fiber.fiberInclusion.map (states n).imageIso.hom ≫
       Functor.Fiber.fiberInclusion.map (states n).imageIso.inv = 𝟙 _
     rw [← Functor.Fiber.fiberInclusion.map_comp, Iso.hom_inv_id,
       Functor.Fiber.fiberInclusion.map_id]
   · refine FormalObject.Hom.ext fun n => ?_
-    change Functor.Fiber.fiberInclusion.map (states n).imageIso.inv ≫
+    show Functor.Fiber.fiberInclusion.map (states n).imageIso.inv ≫
       Functor.Fiber.fiberInclusion.map (states n).imageIso.hom = 𝟙 _
     rw [← Functor.Fiber.fiberInclusion.map_comp, Iso.inv_hom_id,
       Functor.Fiber.fiberInclusion.map_id]

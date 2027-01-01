@@ -101,7 +101,7 @@ lemma fiber_isGroupoid (F : 𝒮 ⥤ 𝒮') (p : 𝒮 ⥤ 𝒞) (U : 𝒞) (hg :
     IsGroupoid ((RelativeInertia.π F ⋙ p).Fiber U) where
   all_isIso {A B} ψ := by
     have hlift : p.IsHomLift (𝟙 U) ψ.val.hom :=
-      (RelativeInertia.isHomLift_π_comp_iff (𝟙 U) ψ.val).mp ψ.property
+      (RelativeInertia.isHomLift_π_comp_iff (𝟙 U) ψ.val).mp ψ.2
     have : IsIso ψ.val.hom := Functor.isIso_of_fiber_isGroupoid hg _ hlift
     have := hlift
     have hinv : p.IsHomLift (𝟙 U) (inv ψ.val.hom) :=
@@ -119,8 +119,8 @@ lemma fiber_isThin (F : 𝒮 ⥤ 𝒮') (p : 𝒮 ⥤ 𝒞) (U : 𝒞) (ht : Qui
     Quiver.IsThin ((RelativeInertia.π F ⋙ p).Fiber U) := fun A B ↦ ⟨by
   intro ψ₁ ψ₂
   refine Functor.Fiber.hom_ext (RelativeInertiaHom.ext ?_)
-  have h₁ := (RelativeInertia.isHomLift_π_comp_iff (𝟙 U) ψ₁.val).mp ψ₁.property
-  have h₂ := (RelativeInertia.isHomLift_π_comp_iff (𝟙 U) ψ₂.val).mp ψ₂.property
+  have h₁ := (RelativeInertia.isHomLift_π_comp_iff (𝟙 U) ψ₁.val).mp ψ₁.2
+  have h₂ := (RelativeInertia.isHomLift_π_comp_iff (𝟙 U) ψ₂.val).mp ψ₂.2
   dsimp only [Functor.Fiber.fiberInclusion]
   simpa using congrArg Functor.Fiber.fiberInclusion.map
     ((ht _ _).allEq (Functor.Fiber.homMk p U ψ₁.val.hom) (Functor.Fiber.homMk p U ψ₂.val.hom))⟩

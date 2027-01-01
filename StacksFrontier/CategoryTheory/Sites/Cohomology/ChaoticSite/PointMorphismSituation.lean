@@ -136,20 +136,16 @@ theorem pointMorphismSituation_totalTopology :
   s.toPointSituation.topology_eq_trivial
 
 /-- Abelian presheaves on the source of `pointMorphismSituation s` can be sheafified. -/
-theorem hasSheafifySource :
+instance hasSheafifySource :
     HasSheafify (pointMorphismSituation s).sourceTopology AddCommGrpCat.{max w u v} := by
   rw [pointMorphismSituation_sourceTopology, GrothendieckTopology.trivial_eq_bot]
   exact instHasSheafifyBotGrothendieckTopology _
 
-attribute [local instance] Stacks.ChaoticSite.RingedPointSituation.hasSheafifySource
-
 /-- Abelian presheaves on the target of `pointMorphismSituation s` can be sheafified. -/
-theorem hasSheafifyTotal :
+instance hasSheafifyTotal :
     HasSheafify (pointMorphismSituation s).totalTopology AddCommGrpCat.{max w u v} := by
   rw [pointMorphismSituation_totalTopology, GrothendieckTopology.trivial_eq_bot]
   exact instHasSheafifyBotGrothendieckTopology _
-
-attribute [local instance] Stacks.ChaoticSite.RingedPointSituation.hasSheafifyTotal
 
 /-- `π^{-1}` on abelian sheaves: restriction along the unique functor `C ⥤ *`. -/
 abbrev pointAbelianInverseImage :=

@@ -49,7 +49,7 @@ universe v u w v' u' w'
 
 namespace Stacks.Sheaves.RingedToposModules.RingedToposHom
 
-variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
+variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
@@ -66,28 +66,25 @@ def inverseImageStructureSheaf : Sheaf X.J CommRingCat.{w} :=
 
 /-- **The ringed topos `(Sh(C), f⁻¹O_D)`**: the site of the source with the inverse image of the
 structure sheaf of the target. -/
-def inverseImageRingedTopos : RingedSite.{u, v, w} :=
+def inverseImageRingedTopos : RingedTopos.{v, u, w} :=
   ⟨X.C, X.J, inverseImageStructureSheaf f⟩
 
-omit [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]
-    [Y.J.HasSheafCompose (forget AddCommGrpCat.{w'})] in
-theorem hasWeakSheafify_inverseImageRingedTopos
-    [HasWeakSheafify X.J AddCommGrpCat.{w}] :
+instance : (inverseImageRingedTopos f).J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w}) :=
+  inferInstanceAs (X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w}))
+
+instance : (inverseImageRingedTopos f).J.HasSheafCompose (forget RingCat.{w}) :=
+  inferInstanceAs (X.J.HasSheafCompose (forget RingCat.{w}))
+
+instance : (inverseImageRingedTopos f).J.HasSheafCompose (forget AddCommGrpCat.{w}) :=
+  inferInstanceAs (X.J.HasSheafCompose (forget AddCommGrpCat.{w}))
+
+instance [HasWeakSheafify X.J AddCommGrpCat.{w}] :
     HasWeakSheafify (inverseImageRingedTopos f).J AddCommGrpCat.{w} :=
   inferInstanceAs (HasWeakSheafify X.J AddCommGrpCat.{w})
 
-attribute [local instance]
-  Stacks.Sheaves.RingedToposModules.RingedToposHom.hasWeakSheafify_inverseImageRingedTopos
-
-omit [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]
-    [Y.J.HasSheafCompose (forget AddCommGrpCat.{w'})] in
-theorem wEqualsLocallyBijective_inverseImageRingedTopos
-    [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}] :
+instance [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}] :
     (inverseImageRingedTopos f).J.WEqualsLocallyBijective AddCommGrpCat.{w} :=
   inferInstanceAs (X.J.WEqualsLocallyBijective AddCommGrpCat.{w})
-
-attribute [local instance]
-  Stacks.Sheaves.RingedToposModules.RingedToposHom.wEqualsLocallyBijective_inverseImageRingedTopos
 
 omit [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]
   [Y.J.HasSheafCompose (forget AddCommGrpCat.{w'})] in
@@ -121,13 +118,9 @@ theorem inverseImageRingedToposHom_fSharpInverseImage :
     (inverseImageRingedToposHom f).fSharpInverseImage = 𝟙 _ :=
   rfl
 
-omit [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]
-    [Y.J.HasSheafCompose (forget AddCommGrpCat.{w'})] in
-theorem isIso_inverseImageRingedToposHom_fSharpInverseImage :
+instance isIso_inverseImageRingedToposHom_fSharpInverseImage :
     IsIso (inverseImageRingedToposHom f).fSharpInverseImage :=
   IsIso.id (inverseImageRingSheaf f.toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))
-
-attribute [local instance] isIso_inverseImageRingedToposHom_fSharpInverseImage
 
 /-- **The inverse-image form `f⁻¹O_D ⟶ O_C` of the structure map**, as a morphism from the
 structure sheaf of `(Sh(C), f⁻¹O_D)` to that of `(Sh(C), O_C)`, of sheaves of commutative
@@ -160,26 +153,20 @@ instance preservesFiniteLimits_pullbackModules_inverseImageRingedToposHom :
     preservesFiniteLimits_of_natIso e.symm
   exact comp_preservesFiniteLimits _ _
 
-omit [X.J.HasSheafCompose (forget AddCommGrpCat.{w})] in
 /-- Pullback of sheaves of modules along `(Sh(C), f⁻¹O_D) ⟶ (Sh(D), O_D)` preserves finite
 colimits, being a left adjoint. -/
 @[sga "4 IV 13.6" "special case"]
-theorem preservesFiniteColimits_pullbackModules_inverseImageRingedToposHom :
+instance preservesFiniteColimits_pullbackModules_inverseImageRingedToposHom :
     PreservesFiniteColimits (pullbackModules (inverseImageRingedToposHom f)) := by
   have : PreservesColimitsOfSize.{0, 0} (pullbackModules (inverseImageRingedToposHom f)) :=
     (pullbackAdjPushforwardModules (inverseImageRingedToposHom f)).leftAdjoint_preservesColimits
   exact PreservesColimitsOfSize.preservesFiniteColimits _
 
-attribute [local instance] preservesFiniteColimits_pullbackModules_inverseImageRingedToposHom
-
-omit [X.J.HasSheafCompose (forget AddCommGrpCat.{w})] in
 /-- Pullback of sheaves of modules along `(Sh(C), f⁻¹O_D) ⟶ (Sh(D), O_D)` is additive, being a
 left adjoint. -/
-theorem additive_pullbackModules_inverseImageRingedToposHom :
+instance additive_pullbackModules_inverseImageRingedToposHom :
     (pullbackModules (inverseImageRingedToposHom f)).Additive :=
   (pullbackAdjPushforwardModules (inverseImageRingedToposHom f)).left_adjoint_additive
-
-attribute [local instance] additive_pullbackModules_inverseImageRingedToposHom
 
 omit [X.J.HasSheafCompose (forget AddCommGrpCat.{w})] in
 /-- **Pullback along `(Sh(C), f⁻¹O_D) ⟶ (Sh(D), O_D)` is exact on complexes**: it carries an

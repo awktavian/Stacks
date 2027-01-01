@@ -67,13 +67,12 @@ proper-support and flatness entries of that dictionary, in both directions, the 
 * [Stacks Project, Tag 084Q](https://stacks.math.columbia.edu/tag/084Q)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 open Stacks.RingedSpace
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace AlgebraicGeometry.Space
 
@@ -81,46 +80,30 @@ universe u
 
 attribute [local instance] pointTopology
 
-/- Instance search for pullbacks of presheaves on `BigFppfOver B S hS` times out under Lean
-v4.35.0; supply the functor-category instance. (Not `private`: the exposed definitions below
-cannot use private instances.) -/
-local instance (priority := high) hasPullbacks_presheaf_hilbertFamilyStructureSheafDictionary
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  functorCategoryHasLimitsOfShape
-
-local instance (priority := high) hasPullback_presheaf_hilbertFamilyStructureSheafDictionary
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-    {Y Z W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : Y ⟶ W) (g : Z ⟶ W) : HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit (cospan f g)
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### The two spellings of the direct image of the structure sheaf -/
 
 section Comparison
 
-variable (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj)
+variable (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1)
 
 /-- The direct image `i_*𝒪_Z` of Stacks 03LU along the inclusion of a closed subspace is the
 direct image along base change of étale scheme charts. -/
 def pushforwardStructureSheafIsoChartDirectImage :
     pushforwardStructureSheaf B S hS X Z ≅
-      chartDirectImage.{u, u} B S hS (subspaceInclusion B S hS X Z) Z.property.2
-        (structureSheafModule B S hS ⟨Z.val.toFunctor, Z.property.1⟩) :=
-  modulePushforwardIsoChartDirectImage B S hS (subspaceInclusion B S hS X Z) Z.property.2 _
+      chartDirectImage.{u, u} B S hS (subspaceInclusion B S hS X Z) Z.2.2
+        (structureSheafModule B S hS ⟨Z.1.toFunctor, Z.2.1⟩) :=
+  modulePushforwardIsoChartDirectImage B S hS (subspaceInclusion B S hS X Z) Z.2.2 _
 
 /-- The direct image of the structure sheaf of a closed subspace, in its chart spelling, is
 quasi-coherent. -/
-theorem isQuasicoherentOnSite_chartDirectImage_structureSheafModule :
-    (chartDirectImage.{u, u} B S hS (subspaceInclusion B S hS X Z) Z.property.2
-      (structureSheafModule B S hS ⟨Z.val.toFunctor, Z.property.1⟩)).IsQuasicoherentOnSite :=
+instance isQuasicoherentOnSite_chartDirectImage_structureSheafModule :
+    (chartDirectImage.{u, u} B S hS (subspaceInclusion B S hS X Z) Z.2.2
+      (structureSheafModule B S hS ⟨Z.1.toFunctor, Z.2.1⟩)).IsQuasicoherentOnSite :=
   SheafOfModules.IsQuasicoherentOnSite.of_iso
     (pushforwardStructureSheafIsoChartDirectImage B S hS X Z)
     (isQuasicoherentOnSite_pushforwardStructureSheaf B S hS X Z)
-
-attribute [local instance]
-  AlgebraicGeometry.Space.isQuasicoherentOnSite_chartDirectImage_structureSheafModule
 
 /-! ### The support of the direct image of the structure sheaf -/
 
@@ -129,43 +112,40 @@ image.  For a closed subspace `Z` of an algebraic space `X` with inclusion `i`,
 
 `Supp(i_*𝒪_Z) = |i|(|Z|)`. -/
 theorem supportOfSheaf_chartDirectImage_structureSheafModule :
-    supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj
-        (chartDirectImage.{u, u} B S hS (subspaceInclusion B S hS X Z) Z.property.2
-          (structureSheafModule B S hS ⟨Z.val.toFunctor, Z.property.1⟩))) =
-      Set.range (pointsMap B S hS Z.val.toFunctor Z.val.ι) := by
+    supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj
+        (chartDirectImage.{u, u} B S hS (subspaceInclusion B S hS X Z) Z.2.2
+          (structureSheafModule B S hS ⟨Z.1.toFunctor, Z.2.1⟩))) =
+      Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι) := by
   refine Set.Subset.antisymm ?_ ?_
   · exact supportOfSheaf_smallEtaleAbelianPushforward_subset B S hS
-      (subspaceInclusion B S hS X Z) Z.property.2
-      ((SheafOfModules.toSheaf _).obj (structureSheafModule B S hS ⟨Z.val.toFunctor, Z.property.1⟩))
+      (subspaceInclusion B S hS X Z) Z.2.2
+      ((SheafOfModules.toSheaf _).obj (structureSheafModule B S hS ⟨Z.1.toFunctor, Z.2.1⟩))
   · exact range_subset_supportOfSheaf_chartDirectImage_structureSheafModule B S hS
-      (subspaceInclusion B S hS X Z) Z.property.2
+      (subspaceInclusion B S hS X Z) Z.2.2
 
 /-- **The support of `i_*𝒪_Z` is the point set of `Z`**, for the direct image of Stacks 03LU:
 `Supp(i_*𝒪_Z) = |i|(|Z|)`. -/
 theorem supportOfSheaf_pushforwardStructureSheaf :
-    supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj
+    supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj
         (pushforwardStructureSheaf B S hS X Z)) =
-      Set.range (pointsMap B S hS Z.val.toFunctor Z.val.ι) := by
+      Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι) := by
   rw [supportOfSheaf_eq_of_iso B S hS X (pushforwardStructureSheafIsoChartDirectImage B S hS X Z)]
   exact supportOfSheaf_chartDirectImage_structureSheafModule B S hS X Z
 
 /-- The support of `i_*𝒪_Z` is closed, being the point set of a closed subspace. -/
 theorem isClosed_supportOfSheaf_pushforwardStructureSheaf :
-    IsClosed (supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj
+    IsClosed (supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj
       (pushforwardStructureSheaf B S hS X Z))) := by
   rw [supportOfSheaf_pushforwardStructureSheaf B S hS X Z]
-  exact isClosed_range_pointsMap_of_isClosedImmersion B S hS X.property Z.val.ι Z.property.2
+  exact isClosed_range_pointsMap_of_isClosedImmersion B S hS X.property Z.1.ι Z.2.2
 
 end Comparison
-
-attribute [local instance]
-  AlgebraicGeometry.Space.isQuasicoherentOnSite_chartDirectImage_structureSheafModule
 
 /-! ### The proper-support entry of the dictionary -/
 
 section Properness
 
-variable {X T : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
+variable {X T : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
 
 /-- **The proper-support entry of the dictionary of Stacks 0D00, in both directions.**  Let
 `g : X ⟶ T` be locally of finite type and let `Z ⊆ X` be a closed subspace with inclusion `i`.
@@ -176,21 +156,21 @@ theorem hasProperSupport_pushforwardStructureSheaf_iff (g : X ⟶ T)
     (hg : IsLocallyOfFiniteType B S hS g.hom) :
     HasProperSupport B S hS X.property T.property g.hom hg
         ((SheafOfModules.toSheaf _).obj (pushforwardStructureSheaf B S hS X Z)) ↔
-      IsProper B S hS (Z.val.ι ≫ g.hom) := by
+      IsProper B S hS (Z.1.ι ≫ g.hom) := by
   have hsupp := supportOfSheaf_pushforwardStructureSheaf B S hS X Z
   have hcl := isClosed_supportOfSheaf_pushforwardStructureSheaf B S hS X Z
   refine ⟨fun ⟨_, hproper⟩ => ?_, fun hZ => ⟨hcl, (isProper_reducedClosedSubspace_iff_exists B S
-    hS X.property T.property g.hom hg _ hcl).2 ⟨Z.val, Z.property, hsupp.symm, hZ⟩⟩⟩
+    hS X.property T.property g.hom hg _ hcl).2 ⟨Z.1, Z.2, hsupp.symm, hZ⟩⟩⟩
   obtain ⟨W, hW, hWrange, hWproper⟩ :=
     (isProper_reducedClosedSubspace_iff_exists B S hS X.property T.property g.hom hg _ hcl).1
       hproper
   exact isProper_ι_comp_of_isProper_ι_comp B S hS X.property T.property g.hom hg _ hcl
-    W hW hWrange hWproper Z.val Z.property hsupp.symm
+    W hW hWrange hWproper Z.1 Z.2 hsupp.symm
 
 /-- Proper support of a module isomorphic to `i_*𝒪_Z` transfers to `i_*𝒪_Z`. -/
 private theorem hasProperSupport_pushforwardStructureSheaf_of_iso {X T : AlgebraicSpaces B S hS}
-    (Z : ClosedSubspaces B S hS X.obj) (g : X ⟶ T) (hg : IsLocallyOfFiniteType B S hS g.hom)
-    {M : Modules.{u, u} B S hS X.obj X.property} (e : M ≅ pushforwardStructureSheaf B S hS X Z)
+    (Z : ClosedSubspaces B S hS X.1) (g : X ⟶ T) (hg : IsLocallyOfFiniteType B S hS g.hom)
+    {M : Modules.{u, u} B S hS X.1 X.2} (e : M ≅ pushforwardStructureSheaf B S hS X Z)
     (h : HasProperSupport B S hS X.property T.property g.hom hg
       ((SheafOfModules.toSheaf _).obj M)) :
     HasProperSupport B S hS X.property T.property g.hom hg
@@ -205,7 +185,7 @@ end Properness
 
 section Flatness
 
-variable {X T : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
+variable {X T : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
 
 /-- **Flatness of `i_*𝒪_Z` over `T` gives flatness of `Z ⟶ T`**: if the direct image `i_*𝒪_Z`
 of the structure sheaf of a closed subspace `Z ⊆ X` is flat over `T`, then the composite
@@ -213,8 +193,8 @@ of the structure sheaf of a closed subspace `Z ⊆ X` is flat over `T`, then the
 Stacks 0D00. -/
 theorem isFlat_of_isFlatOver_pushforwardStructureSheaf (g : X ⟶ T)
     (h : IsFlatOver B S hS X.property g.hom (pushforwardStructureSheaf B S hS X Z)) :
-    IsFlat B S hS (Z.val.ι ≫ g.hom) :=
-  isFlat_comp_of_isFlatOver_chartDirectImage B S hS (subspaceInclusion B S hS X Z) Z.property.2 g
+    IsFlat B S hS (Z.1.ι ≫ g.hom) :=
+  isFlat_comp_of_isFlatOver_chartDirectImage B S hS (subspaceInclusion B S hS X Z) Z.2.2 g
     (IsFlatOver.of_iso B S hS X.property
       (pushforwardStructureSheafIsoChartDirectImage B S hS X Z) h)
 
@@ -223,26 +203,25 @@ direct image: if the composite `Z ⟶ T` is flat, then the direct image along ba
 étale charts of the structure sheaf of `Z` is flat over `T`. This is the forward direction of
 the flatness entry of the dictionary of Stacks 0D00. -/
 theorem isFlatOver_chartDirectImage_structureSheafModule_of_isFlat (g : X ⟶ T)
-    (hZ : IsFlat B S hS (Z.val.ι ≫ g.hom)) :
+    (hZ : IsFlat B S hS (Z.1.ι ≫ g.hom)) :
     IsFlatOver B S hS X.property g.hom
-      (chartDirectImage.{u, u} B S hS (subspaceInclusion B S hS X Z) Z.property.2
-        (structureSheafModule B S hS ⟨Z.val.toFunctor, Z.property.1⟩)) := by
+      (chartDirectImage.{u, u} B S hS (subspaceInclusion B S hS X Z) Z.2.2
+        (structureSheafModule B S hS ⟨Z.1.toFunctor, Z.2.1⟩)) := by
   intro d u
   obtain ⟨p, hp⟩ := exists_fieldValuedPoint_schemePoint_eq B S hS d.U.obj.left u
-  obtain ⟨xbar, hxbar⟩ := exists_geometricRepresentative B S hS X.obj
+  obtain ⟨xbar, hxbar⟩ := exists_geometricRepresentative B S hS X.1
     (pointsMap B S hS (yoneda.obj d.U.obj.left) d.U.obj.hom
       (p.class B S hS (yoneda.obj d.U.obj.left)))
-  obtain ⟨q, hq, hu⟩ :=
-    exists_chartLift_of_chartPoint B S hS X.property xbar d.U u ⟨p, hp, hxbar.symm⟩
+  obtain ⟨q, hq, hu⟩ := exists_chartLift_of_chartPoint B S hS X.2 xbar d.U u ⟨p, hp, hxbar.symm⟩
   subst hu
   refine (isFlatOverAtOnChartDiagram_iff_isFlatOverAtGeometricPoint B S hS g _
     ⟨d.U, q, hq⟩ d.V d.g d.comm).2 ?_
-  by_cases hmem : xbar.image ∈ Set.range (pointsMap B S hS Z.val.toFunctor Z.val.ι)
+  by_cases hmem : xbar.image ∈ Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι)
   · obtain ⟨zbar, hz⟩ := exists_geometricPoint_map_eq_of_mem_range B S hS
-      (subspaceInclusion B S hS X Z) Z.property.2 xbar hmem
+      (subspaceInclusion B S hS X Z) Z.2.2 xbar hmem
     rw [← hz]
     exact (isFlat_comp_iff_isFlatOverAtGeometricPoint_chartDirectImage B S hS
-      (subspaceInclusion B S hS X Z) Z.property.2 g).1 hZ zbar
+      (subspaceInclusion B S hS X Z) Z.2.2 g).1 hZ zbar
   · refine isFlatOverAtGeometricPoint_of_subsingleton_geometricModuleStalk B S hS g _ xbar ?_
     rw [← not_nontrivial_iff_subsingleton]
     intro hnt
@@ -254,7 +233,7 @@ theorem isFlatOver_chartDirectImage_structureSheafModule_of_isFlat (g : X ⟶ T)
 /-- **Flatness of `Z ⟶ T` gives flatness of `i_*𝒪_Z` over `T`**, for the direct image of
 Stacks 03LU. -/
 theorem isFlatOver_pushforwardStructureSheaf_of_isFlat (g : X ⟶ T)
-    (hZ : IsFlat B S hS (Z.val.ι ≫ g.hom)) :
+    (hZ : IsFlat B S hS (Z.1.ι ≫ g.hom)) :
     IsFlatOver B S hS X.property g.hom (pushforwardStructureSheaf B S hS X Z) :=
   IsFlatOver.of_iso B S hS X.property
     (pushforwardStructureSheafIsoChartDirectImage B S hS X Z).symm
@@ -265,7 +244,7 @@ subspace `Z ⊆ X` with inclusion `i` and a morphism `g : X ⟶ T`, the module `
 `T` in the sense of Stacks 05VV exactly when the composite `Z ⟶ T` is a flat morphism. -/
 theorem isFlatOver_pushforwardStructureSheaf_iff (g : X ⟶ T) :
     IsFlatOver B S hS X.property g.hom (pushforwardStructureSheaf B S hS X Z) ↔
-      IsFlat B S hS (Z.val.ι ≫ g.hom) :=
+      IsFlat B S hS (Z.1.ι ≫ g.hom) :=
   ⟨isFlat_of_isFlatOver_pushforwardStructureSheaf B S hS Z g,
     isFlatOver_pushforwardStructureSheaf_of_isFlat B S hS Z g⟩
 
@@ -305,7 +284,7 @@ def hilbertFamilyOfClosedSubspace (f : X ⟶ Y) (hf : IsFinitePresentation B S h
       (SheafOfModules.IsFiniteTypeOnSite (kernelIdealSheaf B S hS
             (subspaceInclusion B S hS (schemeBaseChangeSpace f T) W)).toSheafOfModules ↔
         ∀ A : ((BigFppfOver.toScheme B S hS).obj V).affineOpens,
-          (((BigFppfOver.toScheme B S hS).map (W.property.2.rep.snd b)).ker.ideal A).FG))
+          (((BigFppfOver.toScheme B S hS).map (W.2.2.rep.snd b)).ker.ideal A).FG))
     (hflat : IsFlatOver B S hS (schemeBaseChangeSpace f T).property
       (schemeBaseChangeProjectionHom B S hS f T).hom
       (pushforwardStructureSheaf B S hS (schemeBaseChangeSpace f T) W))
@@ -319,26 +298,26 @@ def hilbertFamilyOfClosedSubspace (f : X ⟶ Y) (hf : IsFinitePresentation B S h
   have hi : IsFinitePresentation B S hS
       (subspaceInclusion B S hS (schemeBaseChangeSpace f T) W).hom :=
     (isFinitePresentation_iff_isFiniteTypeOnSite_kernelIdealSheaf_of_chart B S hS
-        (subspaceInclusion B S hS (schemeBaseChangeSpace f T) W) W.property.2 hchart).2
+        (subspaceInclusion B S hS (schemeBaseChangeSpace f T) W) W.2.2 hchart).2
       (by
         rw [kernelIdealSheaf_eq_definingIdealSheaf B S hS (schemeBaseChangeSpace f T) W]
         exact hft)
-  have hfp : IsFinitePresentation B S hS (W.val.ι ≫ pullback.snd f.hom T.hom) :=
-    (isFinitePresentation_comp_iff_of_isClosedImmersion B S hS W.property.1
-        (schemeBaseChangeSpace f T).property (schemeOverSpace T).property W.val.ι
-        (pullback.snd f.hom T.hom) W.property.2
+  have hfp : IsFinitePresentation B S hS (W.1.ι ≫ pullback.snd f.hom T.hom) :=
+    (isFinitePresentation_comp_iff_of_isClosedImmersion B S hS W.2.1
+        (schemeBaseChangeSpace f T).property (schemeOverSpace T).property W.1.ι
+        (pullback.snd f.hom T.hom) W.2.2
         (isFinitePresentation_schemeBaseChangeProjection f hf T)).2 hi
   have hfl : IsFlat B S hS
-      (W.val.ι ≫ (schemeBaseChangeProjectionHom B S hS f T).hom) :=
+      (W.1.ι ≫ (schemeBaseChangeProjectionHom B S hS f T).hom) :=
     isFlat_of_isFlatOver_pushforwardStructureSheaf B S hS
       (X := schemeBaseChangeSpace f T) (T := schemeOverSpace T) W
       (schemeBaseChangeProjectionHom B S hS f T) hflat
   have hpr : IsProper B S hS
-      (W.val.ι ≫ (schemeBaseChangeProjectionHom B S hS f T).hom) :=
+      (W.1.ι ≫ (schemeBaseChangeProjectionHom B S hS f T).hom) :=
     (hasProperSupport_pushforwardStructureSheaf_iff B S hS
       (X := schemeBaseChangeSpace f T) (T := schemeOverSpace T) W
       (schemeBaseChangeProjectionHom B S hS f T) _).1 hproper
-  ⟨W.val, W.property, hfp, hfl, hpr⟩
+  ⟨W.1, W.2, hfp, hfl, hpr⟩
 
 /-- **Stacks 0D00, the converse construction from the sheaf of ideals.**  A quasi-coherent sheaf
 of ideals `𝓘 ⊆ 𝒪_{X_T}` whose quotient `𝒪_{X_T}/𝓘` is of finite presentation, flat over `T` and
@@ -364,18 +343,18 @@ theorem exists_hilbertFamily_definingIdealSheaf_eq (f : X ⟶ Y)
       (SheafOfModules.IsFiniteTypeOnSite (kernelIdealSheaf B S hS
             (subspaceInclusion B S hS (schemeBaseChangeSpace f T) W)).toSheafOfModules ↔
         ∀ A : ((BigFppfOver.toScheme B S hS).obj V).affineOpens,
-          (((BigFppfOver.toScheme B S hS).map (W.property.2.rep.snd b)).ker.ideal A).FG))
+          (((BigFppfOver.toScheme B S hS).map (W.2.2.rep.snd b)).ker.ideal A).FG))
     (hflat : IsFlatOver B S hS (schemeBaseChangeSpace f T).property
       (schemeBaseChangeProjectionHom B S hS f T).hom
-      (cokernel I.ι : Modules.{u, u} B S hS (schemeBaseChangeSpace f T).obj
-        (schemeBaseChangeSpace f T).property))
+      (cokernel I.ι : Modules.{u, u} B S hS (schemeBaseChangeSpace f T).1
+        (schemeBaseChangeSpace f T).2))
     (hproper : HasProperSupport B S hS (schemeBaseChangeSpace f T).property
       (schemeOverSpace T).property (schemeBaseChangeProjectionHom B S hS f T).hom
       (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS
         (isFinitePresentation_schemeBaseChangeProjection f hf T).1)
       ((SheafOfModules.toSheaf _).obj (cokernel I.ι :
-        Modules.{u, u} B S hS (schemeBaseChangeSpace f T).obj
-          (schemeBaseChangeSpace f T).property))) :
+        Modules.{u, u} B S hS (schemeBaseChangeSpace f T).1
+          (schemeBaseChangeSpace f T).2))) :
     ∃ z : HilbertFamily f T,
       definingIdealSheaf B S hS (schemeBaseChangeSpace f T) ⟨z.Z, z.closed⟩ = I := by
   obtain ⟨W, hW⟩ := exists_definingIdealSheaf_eq_of_isQuasicoherentOnSite B S hS
@@ -411,27 +390,27 @@ def hilbertFamilyOfQuotConditions (f : X ⟶ Y) (hf : IsFinitePresentation B S h
   have hi : IsFinitePresentation B S hS
       (subspaceInclusion B S hS (schemeBaseChangeSpace f T) W).hom :=
     (isFinitePresentation_iff_isFiniteTypeOnSite_kernelIdealSheaf B S hS
-        (subspaceInclusion B S hS (schemeBaseChangeSpace f T) W) W.property.2).2
+        (subspaceInclusion B S hS (schemeBaseChangeSpace f T) W) W.2.2).2
       (by
         rw [kernelIdealSheaf_eq_definingIdealSheaf B S hS (schemeBaseChangeSpace f T) W]
         exact isFiniteTypeOnSite_definingIdealSheaf_of_isFinitePresentationOnSite B S hS
           (schemeBaseChangeSpace f T) W hfpq)
-  have hfp : IsFinitePresentation B S hS (W.val.ι ≫ pullback.snd f.hom T.hom) :=
-    (isFinitePresentation_comp_iff_of_isClosedImmersion B S hS W.property.1
-        (schemeBaseChangeSpace f T).property (schemeOverSpace T).property W.val.ι
-        (pullback.snd f.hom T.hom) W.property.2
+  have hfp : IsFinitePresentation B S hS (W.1.ι ≫ pullback.snd f.hom T.hom) :=
+    (isFinitePresentation_comp_iff_of_isClosedImmersion B S hS W.2.1
+        (schemeBaseChangeSpace f T).property (schemeOverSpace T).property W.1.ι
+        (pullback.snd f.hom T.hom) W.2.2
         (isFinitePresentation_schemeBaseChangeProjection f hf T)).2 hi
   have hfl : IsFlat B S hS
-      (W.val.ι ≫ (schemeBaseChangeProjectionHom B S hS f T).hom) :=
+      (W.1.ι ≫ (schemeBaseChangeProjectionHom B S hS f T).hom) :=
     isFlat_of_isFlatOver_pushforwardStructureSheaf B S hS
       (X := schemeBaseChangeSpace f T) (T := schemeOverSpace T) W
       (schemeBaseChangeProjectionHom B S hS f T) hflat
   have hpr : IsProper B S hS
-      (W.val.ι ≫ (schemeBaseChangeProjectionHom B S hS f T).hom) :=
+      (W.1.ι ≫ (schemeBaseChangeProjectionHom B S hS f T).hom) :=
     (hasProperSupport_pushforwardStructureSheaf_iff B S hS
       (X := schemeBaseChangeSpace f T) (T := schemeOverSpace T) W
       (schemeBaseChangeProjectionHom B S hS f T) _).1 hproper
-  ⟨W.val, W.property, hfp, hfl, hpr⟩
+  ⟨W.1, W.2, hfp, hfl, hpr⟩
 
 /-- **Stacks 0D00, the converse construction from the sheaf of ideals.**  A sheaf of ideals
 `𝓘 ⊆ 𝒪_{X_T}` whose quotient `𝒪_{X_T}/𝓘` is of finite presentation, flat over `T` and with
@@ -442,27 +421,27 @@ theorem exists_hilbertFamily_definingIdealSheaf_eq_of_quotConditions (f : X ⟶ 
     (hf : IsFinitePresentation B S hS f.hom) (T : SchemesOverPresheaf B S hS Y)
     (I : (SheafOfModules.unit
       (structureRingSheaf B S hS (schemeBaseChangeSpace f T))).Submodule)
-    (hfpq : (cokernel I.ι : Modules.{u, u} B S hS (schemeBaseChangeSpace f T).obj
-      (schemeBaseChangeSpace f T).property).IsFinitePresentationOnSite)
+    (hfpq : (cokernel I.ι : Modules.{u, u} B S hS (schemeBaseChangeSpace f T).1
+      (schemeBaseChangeSpace f T).2).IsFinitePresentationOnSite)
     (hflat : IsFlatOver B S hS (schemeBaseChangeSpace f T).property
       (schemeBaseChangeProjectionHom B S hS f T).hom
-      (cokernel I.ι : Modules.{u, u} B S hS (schemeBaseChangeSpace f T).obj
-        (schemeBaseChangeSpace f T).property))
+      (cokernel I.ι : Modules.{u, u} B S hS (schemeBaseChangeSpace f T).1
+        (schemeBaseChangeSpace f T).2))
     (hproper : HasProperSupport B S hS (schemeBaseChangeSpace f T).property
       (schemeOverSpace T).property (schemeBaseChangeProjectionHom B S hS f T).hom
       (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS
         (isFinitePresentation_schemeBaseChangeProjection f hf T).1)
       ((SheafOfModules.toSheaf _).obj (cokernel I.ι :
-        Modules.{u, u} B S hS (schemeBaseChangeSpace f T).obj
-          (schemeBaseChangeSpace f T).property))) :
+        Modules.{u, u} B S hS (schemeBaseChangeSpace f T).1
+          (schemeBaseChangeSpace f T).2))) :
     ∃ z : HilbertFamily f T,
       definingIdealSheaf B S hS (schemeBaseChangeSpace f T) ⟨z.Z, z.closed⟩ = I := by
-  have hcok : (cokernel I.ι : Modules.{u, u} B S hS (schemeBaseChangeSpace f T).obj
-      (schemeBaseChangeSpace f T).property).IsQuasicoherentOnSite := inferInstance
+  have hcok : (cokernel I.ι : Modules.{u, u} B S hS (schemeBaseChangeSpace f T).1
+      (schemeBaseChangeSpace f T).2).IsQuasicoherentOnSite := inferInstance
   have hunit : (SheafOfModules.unit
       (structureRingSheaf B S hS (schemeBaseChangeSpace f T)) :
-        Modules.{u, u} B S hS (schemeBaseChangeSpace f T).obj
-          (schemeBaseChangeSpace f T).property).IsQuasicoherentOnSite :=
+        Modules.{u, u} B S hS (schemeBaseChangeSpace f T).1
+          (schemeBaseChangeSpace f T).2).IsQuasicoherentOnSite :=
     SheafOfModules.isQuasicoherentOnSite_unit _
   have hqc : I.toSheafOfModules.IsQuasicoherentOnSite :=
     @isQuasicoherent_left_of_shortExact _ _ _ _ _

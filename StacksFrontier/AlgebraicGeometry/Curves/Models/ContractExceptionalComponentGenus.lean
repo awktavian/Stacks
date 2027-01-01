@@ -77,7 +77,7 @@ theorem Module.finrank_restrictScalars_eq_of_iso {R A A' B₁ B₂ k : Type u} [
       map_add' := fun m m' => map_add e.hom.hom m m'
       map_smul' := fun c m => by
         obtain ⟨x, rfl⟩ := hπ c
-        change e.hom.hom (κ₁ (π x) • m) = κ₂ (π x) • e.hom.hom m
+        show e.hom.hom (κ₁ (π x) • m) = κ₂ (π x) • e.hom.hom m
         rw [← h₁, ← h₂]
         exact e.hom.hom.map_smul (r x) m }
   exact φ.finrank_eq
@@ -150,20 +150,20 @@ theorem exists_comapContractedComponentMap_eq_genericPoint
         (S.contractedComponentEquiv hf Z)).subscheme := by
   obtain ⟨-, e, he⟩ := S.exists_comap_contractedComponent_eq hf Z
   have hle : ((S.contractedSituation hf).specialFiberComponentIdeal
-      (S.contractedComponentEquiv hf Z)).comap f ≤ S.specialFiberComponentIdeal Z.val := by
+      (S.contractedComponentEquiv hf Z)).comap f ≤ S.specialFiberComponentIdeal Z.1 := by
     rw [he]
     exact Scheme.IdealSheafData.mul_le_left _ _
   refine ⟨Scheme.IdealSheafData.inclusion hle
-    (genericPoint (S.specialFiberComponentIdeal Z.val).subscheme), ?_⟩
+    (genericPoint (S.specialFiberComponentIdeal Z.1).subscheme), ?_⟩
   apply ((S.contractedSituation hf).specialFiberComponentIdeal
     (S.contractedComponentEquiv hf Z)).subschemeι.isClosedEmbedding.injective
   rw [← S.contractedComponentMap_genericPoint hf Z]
-  have h1 := congrArg (fun φ => φ (genericPoint (S.specialFiberComponentIdeal Z.val).subscheme))
+  have h1 := congrArg (fun φ => φ (genericPoint (S.specialFiberComponentIdeal Z.1).subscheme))
     (S.contractedComponentMap_subschemeι hf Z)
-  have h2 := congrArg (fun φ => φ (genericPoint (S.specialFiberComponentIdeal Z.val).subscheme))
+  have h2 := congrArg (fun φ => φ (genericPoint (S.specialFiberComponentIdeal Z.1).subscheme))
     (Scheme.IdealSheafData.inclusion hle ≫=
       S.comapContractedComponentMap_subschemeι hf Z)
-  have h3 := congrArg (fun φ => φ (genericPoint (S.specialFiberComponentIdeal Z.val).subscheme))
+  have h3 := congrArg (fun φ => φ (genericPoint (S.specialFiberComponentIdeal Z.1).subscheme))
     (Scheme.IdealSheafData.inclusion_subschemeι hle =≫ f)
   simp only [Scheme.Hom.comp_apply] at h1 h2 h3
   rw [h2, h3, h1]
@@ -187,7 +187,7 @@ theorem contractedComponent_subschemeι_comp
         (S.contractedComponentEquiv hf Z)).subschemeι ≫ S.contractionToBase hf =
       (S.contractedSituation hf).specialFiberComponentToSpec (S.contractedComponentEquiv hf Z) ≫
         Spec.map (CommRingCat.ofHom (algebraMap S.R S.k)) := by
-  change _ = ((S.contractedSituation hf).specialFiberComponentι _ ≫
+  show _ = ((S.contractedSituation hf).specialFiberComponentι _ ≫
     (S.contractedSituation hf).specialFiberToSpec) ≫ _
   rw [Category.assoc, ← pullback.condition, ← Category.assoc,
     (S.contractedSituation hf).specialFiberComponentι_specialFiberι]
@@ -388,8 +388,8 @@ theorem specialFiberIntersectionMatrix_add_mul_eq_zero
     (Z : {Z : irreducibleComponents S.specialFiber // Z ≠ N}) (e : ℕ)
     (he : ((S.contractedSituation hf).specialFiberComponentIdeal
         (S.contractedComponentEquiv hf Z)).comap f =
-      S.specialFiberComponentIdeal Z.val * S.specialFiberComponentIdeal N ^ e) :
-    S.specialFiberIntersectionMatrix Z.val N + e * S.specialFiberIntersectionMatrix N N = 0 := by
+      S.specialFiberComponentIdeal Z.1 * S.specialFiberComponentIdeal N ^ e) :
+    S.specialFiberIntersectionMatrix Z.1 N + e * S.specialFiberIntersectionMatrix N N = 0 := by
   classical
   have hD := (S.exists_comap_contractedComponent_eq hf Z).1
   have : Stacks.Divisors.IsEffectiveCartierDivisor
@@ -419,15 +419,14 @@ theorem specialFiberIntersectionMatrix_add_mul_eq_zero
   have hcoeff : ∀ Y, S.specialFiberDivisorCoeff
       (((S.contractedSituation hf).specialFiberComponentIdeal
         (S.contractedComponentEquiv hf Z)).comap f) Y =
-      (Pi.single Z.val 1 + Pi.single N e : irreducibleComponents S.specialFiber →
-          ℕ) Y := fun Y => by
-    rw [he, ← S.prod_specialFiberComponentIdeal_pow_single_add Z.property e,
+      (Pi.single Z.1 1 + Pi.single N e : irreducibleComponents S.specialFiber → ℕ) Y := fun Y => by
+    rw [he, ← S.prod_specialFiberComponentIdeal_pow_single_add Z.2 e,
       S.specialFiberDivisorCoeff_prod]
   simp only [hcoeff] at hsum
-  rw [S.sum_single_add_mul Z.property e] at hsum
-  have h1 := (S.specialFiberIntersectionMatrix_eq_componentDegree N Z.val).symm
+  rw [S.sum_single_add_mul Z.2 e] at hsum
+  have h1 := (S.specialFiberIntersectionMatrix_eq_componentDegree N Z.1).symm
   have h2 := (S.specialFiberIntersectionMatrix_eq_componentDegree N N).symm
-  rw [h1, h2, S.specialFiberIntersectionMatrix_comm N Z.val] at hsum
+  rw [h1, h2, S.specialFiberIntersectionMatrix_comm N Z.1] at hsum
   linarith
 
 /-- **The genus of a component after contracting an exceptional curve** ([Stacks, Remark 0CA8]).
@@ -451,12 +450,12 @@ theorem cast_specialFiberComponentGenus_contractedComponentEquiv
     (hE : (S.specialFiberComponentIdeal N).IsExceptionalCurveOfFirstKind κ ε)
     (Z : {Z : irreducibleComponents S.specialFiber // Z ≠ N}) :
     ((S.contractedSituation hf).specialFiberComponentGenus (S.contractedComponentEquiv hf Z) : ℚ) =
-      (S.specialFiberComponentWeight Z.val : ℚ) /
+      (S.specialFiberComponentWeight Z.1 : ℚ) /
           ((S.contractedSituation hf).specialFiberComponentWeight
             (S.contractedComponentEquiv hf Z) : ℚ) *
-          ((S.specialFiberComponentGenus Z.val : ℚ) - 1) + 1 +
-        ((S.specialFiberIntersectionMatrix Z.val N : ℚ) ^ 2 -
-            (S.specialFiberComponentWeight N : ℚ) * S.specialFiberIntersectionMatrix Z.val N) /
+          ((S.specialFiberComponentGenus Z.1 : ℚ) - 1) + 1 +
+        ((S.specialFiberIntersectionMatrix Z.1 N : ℚ) ^ 2 -
+            (S.specialFiberComponentWeight N : ℚ) * S.specialFiberIntersectionMatrix Z.1 N) /
           (2 * ((S.contractedSituation hf).specialFiberComponentWeight
             (S.contractedComponentEquiv hf Z) : ℚ) * (S.specialFiberComponentWeight N : ℚ)) := by
   classical
@@ -471,14 +470,14 @@ theorem cast_specialFiberComponentGenus_contractedComponentEquiv
     simp
   have hχN := S.eulerCharacteristic_specialFiberComponent_eq N
   rw [hgN] at hχN
-  have hχZ := S.eulerCharacteristic_specialFiberComponent_eq Z.val
+  have hχZ := S.eulerCharacteristic_specialFiberComponent_eq Z.1
   have hχW := (S.contractedSituation hf).eulerCharacteristic_specialFiberComponent_eq
     (S.contractedComponentEquiv hf Z)
   have hrel := S.specialFiberIntersectionMatrix_add_mul_eq_zero hf Z e he
   -- `χ(𝒪_{f⁻¹C'_i})` on `X_k`, by the chain of [Stacks, Tag 0CA2]
   have hke : S.specialFiberIdeal ≤
-      S.specialFiberComponentIdeal Z.val * S.specialFiberComponentIdeal N ^ e := he ▸ hk
-  have hchain := S.two_mul_eulerCharacteristic_mul_pow Z.property e hke
+      S.specialFiberComponentIdeal Z.1 * S.specialFiberComponentIdeal N ^ e := he ▸ hk
+  have hchain := S.two_mul_eulerCharacteristic_mul_pow Z.2 e hke
   have e1 : eulerCharacteristic S.k S.specialFiberToSpec
       ((Scheme.Modules.pushforward (S.fibreSubschemeι _ hk)).obj
         (SheafOfModules.unit (((S.contractedSituation hf).specialFiberComponentIdeal
@@ -503,18 +502,17 @@ theorem cast_specialFiberComponentGenus_contractedComponentEquiv
         (S.contractedComponentEquiv hf Z) *
         (1 - ((S.contractedSituation hf).specialFiberComponentGenus
           (S.contractedComponentEquiv hf Z) : ℚ))) =
-      2 * (S.specialFiberComponentWeight Z.val * (1 - (S.specialFiberComponentGenus Z.val : ℚ))) +
+      2 * (S.specialFiberComponentWeight Z.1 * (1 - (S.specialFiberComponentGenus Z.1 : ℚ))) +
         2 * e * (S.specialFiberComponentWeight N * (1 - 0)) -
-        2 * e * S.specialFiberIntersectionMatrix Z.val N -
+        2 * e * S.specialFiberIntersectionMatrix Z.1 N -
         e * ((e : ℚ) - 1) * S.specialFiberIntersectionMatrix N N := by
     exact_mod_cast hchain
-  have hrelQ : (S.specialFiberIntersectionMatrix Z.val N : ℚ) +
+  have hrelQ : (S.specialFiberIntersectionMatrix Z.1 N : ℚ) +
       e * S.specialFiberIntersectionMatrix N N = 0 := by exact_mod_cast hrel
   have hNNQ : (S.specialFiberIntersectionMatrix N N : ℚ) =
       -(S.specialFiberComponentWeight N : ℚ) := by exact_mod_cast hNN
   rw [hNNQ] at hchainQ hrelQ
-  have ha : (S.specialFiberIntersectionMatrix Z.val
-      N : ℚ) = e * S.specialFiberComponentWeight N := by
+  have ha : (S.specialFiberIntersectionMatrix Z.1 N : ℚ) = e * S.specialFiberComponentWeight N := by
     linarith
   rw [ha]
   rw [ha] at hchainQ
@@ -523,8 +521,8 @@ theorem cast_specialFiberComponentGenus_contractedComponentEquiv
     (S.contractedComponentEquiv hf Z) : ℚ)
   set g' := ((S.contractedSituation hf).specialFiberComponentGenus
     (S.contractedComponentEquiv hf Z) : ℚ)
-  set wZ := (S.specialFiberComponentWeight Z.val : ℚ)
-  set gZ := (S.specialFiberComponentGenus Z.val : ℚ)
+  set wZ := (S.specialFiberComponentWeight Z.1 : ℚ)
+  set gZ := (S.specialFiberComponentGenus Z.1 : ℚ)
   have h1 : g' = 1 - (2 * (wZ * (1 - gZ)) + e * w - e ^ 2 * w) / (2 * w') := by
     field_simp
     linarith [hchainQ]

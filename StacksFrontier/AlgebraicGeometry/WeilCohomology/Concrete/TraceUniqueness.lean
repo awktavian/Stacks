@@ -67,7 +67,7 @@ theorem mul_comm_of_mem_grade_two_mul (X : (SmoothProjectiveScheme k).FullSubcat
   induction y using DirectSum.Decomposition.inductionOn (𝔇.grade X) with
   | zero => simp
   | @homogeneous j y =>
-    rw [𝔇.graded_comm X _ _ x _ hx y.property]
+    rw [𝔇.graded_comm X _ _ x _ hx y.2]
     have : Int.negOnePow (2 * (d : ℤ) * j) = 1 := by
       rw [Int.negOnePow_eq_one_iff]
       exact ⟨(d : ℤ) * j, by ring⟩

@@ -8,7 +8,6 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.FactorThroughOpenSubspace
 public import StacksFrontier.AlgebraicGeometry.Spaces.Modifications
 public import StacksFrontier.AlgebraicGeometry.Spaces.OpenSubspaceCorrespondence
 public import StacksFrontier.AlgebraicGeometry.Spaces.PointsTopology
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Modifications of an algebraic space at finitely many closed points
@@ -125,7 +124,7 @@ structure ClosedPointNeighborhoods (n : ℕ) where
   /-- The elementary étale neighborhood chosen at each point. -/
   neighborhood : ∀ i, ElementaryEtaleNeighborhood B S hS space.obj space.property (point i)
   /-- Each chosen neighborhood is an affine scheme. -/
-  isAffine_neighborhood : ∀ i, IsAffine (neighborhood i).scheme.left.obj
+  isAffine_neighborhood : ∀ i, IsAffine (neighborhood i).scheme.left.1
   /-- The distinguished point is the only point of the `i`th neighborhood above `xᵢ`. -/
   eq_of_map_eq_point : ∀ i (y : points B S hS (yoneda.obj (neighborhood i).scheme)),
     pointsMap B S hS (yoneda.obj (neighborhood i).scheme) (neighborhood i).toSpace y =

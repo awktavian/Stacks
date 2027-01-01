@@ -115,7 +115,7 @@ theorem mem_localImage_of_mem_imageSubmodule {X : Scheme.{u}} {M N : X.Modules} 
     (⟨a, ha⟩ : ((imageSubmodule p).toSheafOfModules : X.Modules).val.obj (op U))
   have hb : (⟨a, ha⟩ : ((imageSubmodule p).toSheafOfModules : X.Modules).val.obj (op U)) ∈
       (Stacks.SheafOfModules.ImageSubsheaf.imageSubmodule (R := X.ringCatSheaf) q).obj (op U) :=
-    hy ▸ y.property
+    hy ▸ y.2
   have h := Stacks.SheafOfModules.ImageSubsheaf.app_mem_imageSubmodule_comp (R := X.ringCatSheaf)
     q (subι (imageSubmodule p)) hb
   have hfac : @CategoryStruct.comp (SheafOfModules.{u} X.ringCatSheaf) _ _ _ _ q
@@ -343,7 +343,7 @@ theorem selfOpensStructureMap_comp_sheafPushforwardContinuousNatTrans :
           (J' := SmallEtale.topology B S hS (yoneda.obj U))
           (representedSmallEtaleEquivalence B S hS U)
           (representedSchemeStructureSheaf B S hS U))).hom.app O) = 𝟙 _ := by
-    change (representedSchemeStructureSheaf B S hS U).obj.map
+    show (representedSchemeStructureSheaf B S hS U).obj.map
         ((representedSmallEtaleEquivalence B S hS U).counit.app
           (_root_.AlgebraicGeometry.SmallEtale.opensObj (associatedBigEtaleSite B)
             ((BigFppfOver.toScheme B S hS).obj U) U.left.property O.unop)).op = 𝟙 _
@@ -355,11 +355,11 @@ theorem selfOpensStructureMap_comp_sheafPushforwardContinuousNatTrans :
         RingCat.{u} (Opens.grothendieckTopology ↥(chartScheme (idEtaleChart B S hS U)))
         (SmallEtale.topology B S hS (yoneda.obj U))).app
         (representedStructureRingSheaf B S hS U)).hom.app O = 𝟙 _ := by
-    change (representedStructureRingSheaf B S hS U).obj.map
+    show (representedStructureRingSheaf B S hS U).obj.map
       (eqToHom (selfOpensFunctor_obj B S hS U O.unop).symm).op = 𝟙 _
     exact (congrArg (representedStructureRingSheaf B S hS U).obj.map (eqToHom_op _)).trans
       ((eqToHom_map (representedStructureRingSheaf B S hS U).obj _).trans rfl)
-  change (_ ≫ _) ≫ _ = _
+  show (_ ≫ _) ≫ _ = _
   rw [h2, h3]
   exact (Category.comp_id _).trans (Category.comp_id _)
 
@@ -392,11 +392,11 @@ variable (X : AlgebraicSpaces B S hS)
 /-- The étale pullback to the space of a chart `W`, followed by the restriction along the identity
 chart of that space, is the restriction along `W`, as functors of the module. -/
 theorem etaleModulePullback_chartToSpace_comp_restrictToChartSchemeFunctor
-    (W : SmallEtale B S hS X.obj) :
+    (W : SmallEtale B S hS X.1) :
     etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X W) (isEtale_chartToSpace B S hS X W) ⋙
-        restrictToChartSchemeFunctor.{u, u} B S hS (chartSpace B S hS X W).obj
-          (chartSpace B S hS X W).property (idEtaleChart B S hS (chartFppfObject B S hS X W)) =
-      restrictToChartSchemeFunctor.{u, u} B S hS X.obj X.property W :=
+        restrictToChartSchemeFunctor.{u, u} B S hS (chartSpace B S hS X W).1
+          (chartSpace B S hS X W).2 (idEtaleChart B S hS (chartFppfObject B S hS X W)) =
+      restrictToChartSchemeFunctor.{u, u} B S hS X.1 X.2 W :=
   etaleModulePullback_comp_restrictToChartSchemeFunctor B S hS (chartToSpace B S hS X W)
     (isEtale_chartToSpace B S hS X W) (idEtaleChart B S hS (chartFppfObject B S hS X W))
 
@@ -405,19 +405,19 @@ chart, naturally in the module: for an étale chart `W` of `X` with scheme `T` a
 morphism `w`, the direct image of `w^*G` (Stacks 03LU) along the inclusion of the small Zariski
 site of `T` is `G|_W` (Stacks 03G6), naturally in `G`. -/
 @[irreducible]
-def zariskiReadingModulePullbackIsoRestrictToChartFunctor (W : SmallEtale B S hS X.obj) :
+def zariskiReadingModulePullbackIsoRestrictToChartFunctor (W : SmallEtale B S hS X.1) :
     modulePullback B S hS (chartToSpace B S hS X W) ⋙
         SheafOfModules.pushforward.{u}
           (K := SmallEtale.topology B S hS (yoneda.obj (chartFppfObject B S hS X W)))
           (selfOpensStructureMap B S hS (chartFppfObject B S hS X W)) ≅
-      restrictToChartFunctor.{u, u} B S hS X.property W :=
+      restrictToChartFunctor.{u, u} B S hS X.2 W :=
   Functor.isoWhiskerRight (modulePullbackIsoEtaleModulePullback B S hS
       (chartToSpace B S hS X W) (isEtale_chartToSpace B S hS X W)) _ ≪≫
     Functor.isoWhiskerLeft (etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X W)
         (isEtale_chartToSpace B S hS X W))
       (pushforwardSelfOpensIsoRestrictToChartSchemeFunctor B S hS (chartFppfObject B S hS X W)) ≪≫
     eqToIso (etaleModulePullback_chartToSpace_comp_restrictToChartSchemeFunctor B S hS X W) ≪≫
-    (restrictToChartFunctorIsoRestrictToChartSchemeFunctor B S hS X.property W).symm
+    (restrictToChartFunctorIsoRestrictToChartSchemeFunctor B S hS X.2 W).symm
 
 /-- `AlgebraicGeometry.Space.zariskiReadingModulePullbackIsoRestrictToChartFunctor` at the étale
 chart of an étale scheme point `f : T ⟶ X`, with the pullback along the point and the Zariski
@@ -425,14 +425,14 @@ reading of the represented space of `T` spelled as in
 `AlgebraicGeometry.Space.RelativeProjSituation.pointAlgebra`. -/
 @[irreducible]
 def zariskiReadingPointPullbackIsoRestrictToChartFunctor {T : BigFppfOver B S hS}
-    {f : yoneda.obj T ⟶ X.obj}
+    {f : yoneda.obj T ⟶ X.1}
     (hf : (MorphismProperty.inverseImage
       (@_root_.AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf f) :
     modulePullback B S hS (pointHom f) ⋙
         SheafOfModules.pushforward.{u} (K := SmallEtale.topology B S hS (yoneda.obj T))
           (selfOpensStructureMap B S hS T) ≅
-      restrictToChartFunctor.{u, u} B S hS X.property ⟨CostructuredArrow.mk f, hf⟩ :=
+      restrictToChartFunctor.{u, u} B S hS X.2 ⟨CostructuredArrow.mk f, hf⟩ :=
   zariskiReadingModulePullbackIsoRestrictToChartFunctor B S hS X ⟨CostructuredArrow.mk f, hf⟩
 
 end Chart
@@ -442,7 +442,7 @@ end Chart
 namespace RelativeProjSituation
 
 variable (s : RelativeProjSituation.{u, u}) {T : BigFppfOver s.site s.base s.containsBase}
-  (f : yoneda.obj T ⟶ s.space.obj)
+  (f : yoneda.obj T ⟶ s.space.1)
 
 /-- The degree-`d` piece of the pullback `f^*𝒜` of the re-presented algebra (Stacks 084B (2)) to
 the small étale site of a scheme point is the pullback of modules of its degree-`d` piece. -/
@@ -497,14 +497,14 @@ comparison of the re-presented algebra with `𝒜`
 abbrev pointPieceChartIso (d : ℤ) :
     @Iso (SheafOfModules.{u} (etaleChartScheme s.site s.base s.containsBase
         ⟨CostructuredArrow.mk f, hf⟩).ringCatSheaf) _ ((s.shrink.pointAlgebra T f).piece d)
-      ((restrictToChartFunctor.{u, u} s.site s.base s.containsBase s.space.property
+      ((restrictToChartFunctor.{u, u} s.site s.base s.containsBase s.space.2
         ⟨CostructuredArrow.mk f, hf⟩).obj (s.algebra.piece d)) :=
   let Pu := 𝒵
   Functor.isoOfFamilyOfEq
     (E := SheafOfModules (etaleChartScheme s.site s.base s.containsBase
       ⟨CostructuredArrow.mk f, hf⟩).ringCatSheaf)
     (modulePullback s.site s.base s.containsBase (pointHom f)) Pu
-    (restrictToChartFunctor.{u, u} s.site s.base s.containsBase s.space.property
+    (restrictToChartFunctor.{u, u} s.site s.base s.containsBase s.space.2
       ⟨CostructuredArrow.mk f, hf⟩)
     (fun M => (zariskiReadingPointPullbackIsoRestrictToChartFunctor s.site s.base s.containsBase
       s.space hf).app M)
@@ -529,13 +529,13 @@ theorem pointPieceChartIso_hom_mem_imageSubmodule {d : ℤ} (ℱ : (s.algebra.pi
     (ha : a ∈ (s.pointZariskiImageSubmodule f ℱ).toSubmodule.obj O) :
     (s.pointPieceChartIso hf d).hom.val.app O a ∈
       (Stacks.SheafOfModules.ImageSubsheaf.imageSubmodule
-        ((restrictToChartFunctor s.site s.base s.containsBase s.space.property
+        ((restrictToChartFunctor s.site s.base s.containsBase s.space.2
           ⟨CostructuredArrow.mk f, hf⟩).map ℱ.ι)).obj O := by
   let Pu := 𝒵
   have key := AlgebraicGeometry.app_mem_localImage_of_natural_family_of_heq
     (X := etaleChartScheme s.site s.base s.containsBase ⟨CostructuredArrow.mk f, hf⟩)
     (modulePullback s.site s.base s.containsBase (pointHom f)) Pu
-    (restrictToChartFunctor.{u, u} s.site s.base s.containsBase s.space.property
+    (restrictToChartFunctor.{u, u} s.site s.base s.containsBase s.space.2
       ⟨CostructuredArrow.mk f, hf⟩)
     (fun M => (zariskiReadingPointPullbackIsoRestrictToChartFunctor s.site s.base s.containsBase
       s.space hf).app M)
@@ -548,7 +548,7 @@ theorem pointPieceChartIso_hom_mem_imageSubmodule {d : ℤ} (ℱ : (s.algebra.pi
       (E := SheafOfModules (etaleChartScheme s.site s.base s.containsBase
         ⟨CostructuredArrow.mk f, hf⟩).ringCatSheaf)
       (modulePullback s.site s.base s.containsBase (pointHom f)) Pu
-      (restrictToChartFunctor.{u, u} s.site s.base s.containsBase s.space.property
+      (restrictToChartFunctor.{u, u} s.site s.base s.containsBase s.space.2
         ⟨CostructuredArrow.mk f, hf⟩)
       (fun M => (zariskiReadingPointPullbackIsoRestrictToChartFunctor s.site s.base
         s.containsBase s.space hf).app M)
@@ -559,6 +559,8 @@ theorem pointPieceChartIso_hom_mem_imageSubmodule {d : ℤ} (ℱ : (s.algebra.pi
   rfl
 
 include hf in
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck in
 /-- Clause (b) of Stacks 085N on `X`, from a chart submodule below the image of `f^*ℱ`: let
 `f : T ⟶ X` be an étale scheme point, `ℱ ⊆ 𝒜_d` quasi-coherent and `ℱ' ⊆ (f^*𝒜)_d` a submodule
 contained in the Zariski image `𝒢` of `f^*ℱ`. If the support of `(f^*𝒜)_d/ℱ'` misses an open
@@ -572,10 +574,10 @@ theorem disjoint_supportOfSheaf_cokernel_of_le {d : ℤ} (ℱ : (s.algebra.piece
       (⟨(cokernel ℱ'.ι).val, (cokernel ℱ'.ι).isSheaf⟩ :
         RingedSpace.ModuleSheaf.{u}
           ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T).toRingedSpace).supp = ∅)
-    {U : Set (points s.site s.base s.containsBase s.space.obj)}
+    {U : Set (points s.site s.base s.containsBase s.space.1)}
     (hUV : U ⊆ (fun t ↦ pointsMap s.site s.base s.containsBase (yoneda.obj T) f
       ((schemePointsHomeomorph s.site s.base s.containsBase T).symm t)) '' V) :
-    Disjoint (supportOfSheaf s.site s.base s.containsBase s.space.obj
+    Disjoint (supportOfSheaf s.site s.base s.containsBase s.space.1
       ((SheafOfModules.toSheaf (structureRingSheaf s.site s.base s.containsBase s.space)).obj
         (cokernel ℱ.ι))) U :=
   s.disjoint_supportOfSheaf_cokernel_of_point hf ℱ hℱ (s.pointPieceChartIso hf d) ℱ'

@@ -196,11 +196,11 @@ public theorem idealPowerMultiple_openModule_eq_bot (n : ℕ) :
     idealPowerMultiple (nbhdHom i V hV n).ker 1 (openModule i A V hV n) = ⊥ := by
   refine idealPowerMultiple_eq_bot_of_forall_smul_eq_zero _ _ _ fun U a ha m => ?_
   rw [pow_one, Scheme.Hom.ker_apply] at ha
-  obtain ⟨m', rfl⟩ : ∃ m', openModuleAddHom i A V hV n U.val m' = m := ⟨m, rfl⟩
+  obtain ⟨m', rfl⟩ : ∃ m', openModuleAddHom i A V hV n U.1 m' = m := ⟨m, rfl⟩
   rw [openModule_smul]
-  have h1 : ((toOpen i A V hV n).app U.val).hom a = 0 := by
-    have hc : ((toOpen i A V hV n).app U.val).hom a = ((cover i A n).hom.app _).hom
-        (((nbhdHom i V hV n).app U.val).hom a) := rfl
+  have h1 : ((toOpen i A V hV n).app U.1).hom a = 0 := by
+    have hc : ((toOpen i A V hV n).app U.1).hom a = ((cover i A n).hom.app _).hom
+        (((nbhdHom i V hV n).app U.1).hom a) := rfl
     rw [hc, ha, map_zero]
     rfl
   rw [h1, zero_mul, map_zero]
@@ -221,10 +221,10 @@ public structure FormalDatum (G : V.toScheme.Modules) where
   /-- The maps to the direct images of the covers. -/
   p : ∀ n : ℕ, G ⟶ openModule i A V hV n
   p_step : ∀ n : ℕ, p (n + 1) ≫ openModuleStep i A V hV n = p n
-  surjective : ∀ (n : ℕ) (U : V.toScheme.affineOpens), Function.Surjective ((p n).app U.val)
-  mem_of_eq_zero : ∀ (n : ℕ) (U : V.toScheme.affineOpens) (s : Γ(G, U.val)),
-    (p n).app U.val s = 0 →
-      s ∈ (nbhdHom i V hV n).ker.ideal U • (⊤ : Submodule Γ(V.toScheme, U.val) Γ(G, U.val))
+  surjective : ∀ (n : ℕ) (U : V.toScheme.affineOpens), Function.Surjective ((p n).app U.1)
+  mem_of_eq_zero : ∀ (n : ℕ) (U : V.toScheme.affineOpens) (s : Γ(G, U.1)),
+    (p n).app U.1 s = 0 →
+      s ∈ (nbhdHom i V hV n).ker.ideal U • (⊤ : Submodule Γ(V.toScheme, U.1) Γ(G, U.1))
 
 namespace FormalDatum
 
@@ -266,7 +266,7 @@ public theorem exists_factor (n : ℕ) :
   have hφ : (Scheme.Modules.pushforward z).map φ.hom = ψ.hom :=
     (Stacks.ClosedImmersion.fullyFaithfulPushforward z).map_preimage ψ.hom
   rw [hφ, ← hQi]
-  change D.p n = cokernel.π (C := V.toScheme.Modules) (idealPowerMultiple K 1 G).ι ≫ Qi.hom ≫
+  show D.p n = cokernel.π (C := V.toScheme.Modules) (idealPowerMultiple K 1 G).ι ≫ Qi.hom ≫
     (Qi.inv ≫ d ≫ comp.inv) ≫ comp.hom
   simp only [Category.assoc, Iso.hom_inv_id_assoc]
   exact hd.symm
@@ -312,7 +312,7 @@ public theorem comp_openModuleTrans {E : V.toScheme.Modules}
     ∀ k : ℕ, q (n + k) ≫ openModuleTrans i A V hV n k = q n
   | 0 => Category.comp_id _
   | k + 1 => by
-    change q (n + k + 1) ≫ openModuleStep i A V hV (n + k) ≫ openModuleTrans i A V hV n k = _
+    show q (n + k + 1) ≫ openModuleStep i A V hV (n + k) ≫ openModuleTrans i A V hV n k = _
     rw [← Category.assoc, hq, comp_openModuleTrans q hq n k]
 
 namespace FormalDatum

@@ -87,7 +87,7 @@ stated at that universe; the base ringed topos is unconstrained.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedSite RingedToposHom)
+open AlgebraicGeometry (RingedTopos RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor inverseImageCommRingFunctor
   commRingImageAdjunction pushforwardCommRingFunctor_isEquivalence)
 
@@ -97,7 +97,7 @@ namespace Deformation.ToposThickening
 
 section Splitting
 
-variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
+variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -185,7 +185,7 @@ end Splitting
 
 namespace FirstOrderThickeningComplex
 
-variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
+variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -220,6 +220,7 @@ section Boundary
 variable [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}]
   [HasSheafify Y.J AddCommGrpCat.{w'}] [HasWeakSheafify Y.J AddCommGrpCat.{w'}]
   [HasExt.{e} (SheafOfModules.{w'} (Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i)))]
+  [HasExt.{e} (SheafOfModules.{w'} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))]
   [HasExt.{e} (SheafOfModules.{w'} (Stacks.SheafOfModules.Tensor.ringSheaf S.O₃))]
 
 /-- **Stacks Project, Tag 08MM.** Let `(Sh(C), O)` be a ringed topos, `F` an `O`-module and
@@ -255,7 +256,7 @@ theorem boundary_underlyingExtensionClass_eq_obstructionClass
     (E₂ : Abelian.YonedaExtension
       ((structureRestrict (reshapeHom i S.lower.O₂ S.lower.fSharp₂)).obj F)
       ((structureRestrict (reshapeHom i S.lower.O₂ S.lower.fSharp₂)).obj K₂) 0)
-    (hE₂ : (extensionActionMap S.lower.second E₂).val = c₂)
+    (hE₂ : (extensionActionMap S.lower.second E₂).1 = c₂)
     (E₁ : Abelian.YonedaExtension ((structureRestrict i).obj F)
       ((structureRestrict i).obj K₁) 0)
     (u : E₂.Z.left ⟶ (S.lower.restrictedExtension E₁).Z.left)
@@ -276,7 +277,7 @@ end FirstOrderThickeningComplex
 
 section PushoutExtension
 
-variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u₂, v₂, max v₂ u₂}}
+variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v₂, u₂, max v₂ u₂}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{max v₂ u₂})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -291,7 +292,7 @@ namespace MorphismOfFirstOrderThickenings.PushoutExtensionData
 variable {D : MorphismOfFirstOrderThickenings i} (dat : D.PushoutExtensionData)
   (E₂ : Abelian.YonedaExtension ((SheafOfModules.restrictScalars D.ringMap₂).obj dat.F)
     ((SheafOfModules.restrictScalars D.ringMap₂).obj dat.K₂) 0)
-  (hE₂ : (extensionActionMap D.second E₂).val = dat.c₂)
+  (hE₂ : (extensionActionMap D.second E₂).1 = dat.c₂)
 
 /-- **The canonical map of Stacks 08MJ is the map of kernel modules on kernel modules**: the
 canonical map `F'₂ ⟶ F'₁`, read over `O'₂` along `h^♯`, restricts to `κ : K₂ ⟶ K₁`. -/
@@ -315,6 +316,7 @@ namespace FirstOrderThickeningComplex
 
 variable (S : FirstOrderThickeningComplex i) (hS : S.IsComplex)
   [HasExt.{e} (SheafOfModules.{max v₂ u₂} (Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i)))]
+  [HasExt.{e} (SheafOfModules.{max v₂ u₂} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))]
   [HasExt.{e} (SheafOfModules.{max v₂ u₂} (Stacks.SheafOfModules.Tensor.ringSheaf S.O₃))]
 
 /-- **Stacks Project, Tag 08MM**, for the extension `F'₁` that Stacks 08MJ constructs. Let
@@ -349,7 +351,7 @@ theorem boundary_underlyingExtensionClass_extensionOne_eq_obstructionClass
     (E₂ : Abelian.YonedaExtension
       ((structureRestrict (reshapeHom i S.lower.O₂ S.lower.fSharp₂)).obj F)
       ((structureRestrict (reshapeHom i S.lower.O₂ S.lower.fSharp₂)).obj K₂) 0)
-    (hE₂ : (extensionActionMap S.lower.second E₂).val = c₂) :
+    (hE₂ : (extensionActionMap S.lower.second E₂).1 = c₂) :
     (underlyingExtensionClass i S.lower.first (S.trivialization hS) F K₁
         ((S.lower.pushoutDataOfPushout c₂ c₁ k₂₁ hc₂₁).extensionOne E₂ hE₂)).comp
         hK.extClass (by decide) =

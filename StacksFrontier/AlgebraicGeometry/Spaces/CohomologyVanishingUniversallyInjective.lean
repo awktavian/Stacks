@@ -49,8 +49,7 @@ quasi-separated.  The statement is therefore deduced from the general
 `AlgebraicGeometry.Space.universallyInjective_of_surjective_pullbackToGlobalFunctions`, which is
 stated over an arbitrary base for any morphism to an affine object of the site inducing a
 surjection on global functions, in
-`StacksFrontier/AlgebraicGeometry/Spaces/RightExactGlobalSectionsSeparated.lean`.  Of the
-computation
+`StacksFrontier/AlgebraicGeometry/Spaces/RightExactGlobalSectionsSeparated.lean`.  Of the computation
 `Γ(X_K, 𝒪) = K` only the surjectivity of `K ⟶ Γ(X_K, 𝒪)` is used.
 
 *How Stacks 07V0 enters.*  The cohomology hypothesis of Stacks 07UY is used through right
@@ -91,9 +90,6 @@ first cohomology of the small étale site exists.
 * [Stacks Project, Tag 03MV](https://stacks.math.columbia.edu/tag/03MV)
 -/
 
-attribute [local instance]
-  AlgebraicGeometry.Space.CohomologyVanishingSituation.instCommRingGlobalFunctions
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -113,9 +109,9 @@ variable (T : CohomologyVanishingSituation.{u, u})
 /-- `X` viewed over `Spec ℤ` is quasi-separated. -/
 theorem isAbsolutelyQuasiSeparated_spaceOverIntegers :
     IsAbsolutelyQuasiSeparated T.site (⊤_ Scheme.{u}) T.containsTerminal T.containsTerminal
-      T.spaceOverIntegers.obj :=
+      T.spaceOverIntegers.1 :=
   isAbsolutelyQuasiSeparated_viewOverIntegers T.site T.base T.containsBase T.containsTerminal
-    T.space.obj T.quasiSeparated
+    T.space.1 T.quasiSeparated
 
 variable (V : BigFppfOver T.site (⊤_ Scheme.{u}) T.containsTerminal)
     [IsAffine ((BigFppfOver.toScheme T.site (⊤_ Scheme.{u}) T.containsTerminal).obj V)]

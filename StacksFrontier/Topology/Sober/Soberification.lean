@@ -163,13 +163,13 @@ instance topologicalSpace : TopologicalSpace (Soberification X) where
   isOpen_sUnion := by
     intro S hS
     choose U hU hUeq using hS
-    refine ⟨⋃ (V : S), U V V.property, isOpen_iUnion (fun V => hU V V.property), ?_⟩
+    refine ⟨⋃ (V : S), U V V.2, isOpen_iUnion (fun V => hU V V.2), ?_⟩
     rw [openOf_iUnion]
     ext Z
     simp only [mem_sUnion, mem_iUnion]
-    refine ⟨fun ⟨V, hVS, hZ⟩ => ⟨⟨V, hVS⟩, ?_⟩, fun ⟨V, hZ⟩ => ⟨V.val, V.property, ?_⟩⟩
+    refine ⟨fun ⟨V, hVS, hZ⟩ => ⟨⟨V, hVS⟩, ?_⟩, fun ⟨V, hZ⟩ => ⟨V.1, V.2, ?_⟩⟩
     · rwa [← hUeq V hVS]
-    · rwa [hUeq V.val V.property]
+    · rwa [hUeq V.1 V.2]
 
 /-- A subset of `Soberification X` is open exactly when it is `openOf U` for some open
 `U ⊆ X`. -/
@@ -466,7 +466,7 @@ lemma exists_unique_lift_image (hf : Continuous f) :
         (∀ x : X, g ⟨c x, ⟨x, rfl⟩⟩ = f x) → g = f' := by
   have hc : ∀ x : X, f (⟨x, rfl⟩ : ∃ y, c y = c x).choose = f x := fun x =>
     eq_of_c_eq f hf (⟨x, rfl⟩ : ∃ y, c y = c x).choose_spec
-  refine ⟨fun z => f z.property.choose, continuous_of_comp_c f hf hc, hc, fun g _ hgc => funext ?_⟩
+  refine ⟨fun z => f z.2.choose, continuous_of_comp_c f hf hc, hc, fun g _ hgc => funext ?_⟩
   rintro ⟨z, x, rfl⟩
   exact (hgc x).trans (hc x).symm
 

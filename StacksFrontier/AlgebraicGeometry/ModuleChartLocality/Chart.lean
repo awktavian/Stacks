@@ -18,9 +18,8 @@ the gradings. `Stacks.ProjModuleComparison.moduleMap` is the canonical compariso
 This file proves that it is an isomorphism as soon as, for every homogeneous `a` of positive
 degree, the coefficient extension `ℬ₍ψ a₎ ⊗_{𝒜₍a₎} M₍a₎ ⟶ N₍ψ a₎` of the algebraic chart
 comparison is. It is the module companion of the chain
-`StacksFrontier/AlgebraicGeometry/TwistChartLocality/ChartTranspose.lean` and
-`StacksFrontier/AlgebraicGeometry/TwistChartLocality/ChartGamma.lean`, which treats the twisting
-sheaves, and it is run for an arbitrary graded module.
+`StacksFrontier/AlgebraicGeometry/TwistChartLocality/ChartTranspose.lean` and `StacksFrontier/AlgebraicGeometry/TwistChartLocality/ChartGamma.lean`,
+which treats the twisting sheaves, and it is run for an arbitrary graded module.
 
 ## Main definitions
 
@@ -105,7 +104,6 @@ public def chartAdjointModuleMap :
   ((pullbackPushforwardAdjunction (AlgebraicGeometry.Proj.awayι 𝒜 a ha hd)).homEquiv _ _).symm
     (chartPushforwardModuleMap ψ hψ f hf hd ha)
 
-omit [DirectSum.Decomposition 𝒨] [DirectSum.Decomposition 𝒩] in
 /-- **The chart inverse image of the module comparison is an inverse adjoint transpose along
 `Spec.map` of the chart ring homomorphism**, preceded by the comparison of the inverse images
 along the two factorizations of the chart square's diagonal. -/
@@ -148,7 +146,6 @@ public theorem pullback_awayι_map_moduleMap_eq :
     (pullbackPushforwardAdjunction (AlgebraicGeometry.Proj.awayι 𝒜 a ha hd))
     (pullbackPushforwardAdjunction (Spec.map (CommRingCat.ofHom (Away.map ψ a)))) _ _ _
 
-omit [DirectSum.Decomposition 𝒨] [DirectSum.Decomposition 𝒩] in
 /-- **The chart form of the invertibility question for the module comparison.** -/
 public theorem isIso_pullback_awayι_map_moduleMap_iff :
     IsIso ((pullback (AlgebraicGeometry.Proj.awayι ℬ (ψ a) (ψ.map_mem ha) hd)).map
@@ -176,11 +173,11 @@ element of `M[1/a]` into the fibre at the point below and comparing is applying 
 numerator and `ψ` to a denominator and then pushing into the fibre. -/
 public theorem fibreMap_moduleToFiber {a : A}
     (y : ↥((ProjectiveSpectrum.basicOpen 𝒜 a).comap (ProjectiveSpectrum.comap ψ hψ)))
-    (hy : y.val ∈ ProjectiveSpectrum.basicOpen ℬ (ψ a))
+    (hy : y.1 ∈ ProjectiveSpectrum.basicOpen ℬ (ψ a))
     (w : LocalizedModule.Away (R := A) a M) :
-    Stacks.ProjModuleComparison.fibreMap ψ hψ f y.val
-        (moduleToFiber (M := M) 𝒜 a ⟨ProjectiveSpectrum.comapFun ψ hψ y.val, y.property⟩ w) =
-      moduleToFiber (M := N) ℬ (ψ a) ⟨y.val, hy⟩ (moduleAwayMap ψ f a w) := by
+    Stacks.ProjModuleComparison.fibreMap ψ hψ f y.1
+        (moduleToFiber (M := M) 𝒜 a ⟨ProjectiveSpectrum.comapFun ψ hψ y.1, y.2⟩ w) =
+      moduleToFiber (M := N) ℬ (ψ a) ⟨y.1, hy⟩ (moduleAwayMap ψ f a w) := by
   induction w using LocalizedModule.induction_on with
   | h m s =>
     rw [moduleToFiber_mk, Stacks.ProjModuleComparison.fibreMap_mk, moduleAwayMap_mk,
@@ -194,7 +191,7 @@ public theorem pushforwardModuleMap_degreeZeroToSection {a : A}
     Scheme.Modules.Hom.app (Stacks.ProjModuleComparison.pushforwardModuleMap ψ hψ f hf)
         (AlgebraicGeometry.Proj.basicOpen 𝒜 a) (degreeZeroToSection 𝒜 𝒨 a z) =
       degreeZeroToSection ℬ 𝒩 (ψ a) (moduleDegreeZeroMap ψ f hf a z) :=
-  Subtype.ext (funext fun y => fibreMap_moduleToFiber ψ hψ f y y.property z.val)
+  Subtype.ext (funext fun y => fibreMap_moduleToFiber ψ hψ f y y.2 z.1)
 
 /-- **The explicit pointwise comparison is the algebraic map, in degree-zero coordinates.** -/
 public theorem standardOpenEquiv_pushforwardModuleMap
@@ -208,7 +205,6 @@ public theorem standardOpenEquiv_pushforwardModuleMap
     associatedModuleSheafStandardOpenEquiv_degreeZeroToSection]
   exact associatedModuleSheafStandardOpenEquiv_degreeZeroToSection ℬ 𝒩 (ψ.map_mem ha) hd _
 
-omit [DirectSum.Decomposition 𝒨] [DirectSum.Decomposition 𝒩] in
 /-- The morphism the chart square's composite adjunction transposes, on sections over `D₊(a)`:
 the explicit pointwise comparison followed by the unit of the chart adjunction of `Proj ℬ`. -/
 public theorem chartPushforwardModuleMap_app
@@ -228,7 +224,6 @@ public theorem chartPushforwardModuleMap_app
             (AlgebraicGeometry.Proj.basicOpen 𝒜 a) w)) :=
   rfl
 
-omit [DirectSum.Decomposition 𝒨] in
 /-- **The chart sections of the morphism the chart square's composite adjunction transposes**:
 the explicit pointwise comparison on sections over `D₊(a)`. -/
 public theorem chartΓIso_chartPushforwardModuleMap

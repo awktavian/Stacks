@@ -88,15 +88,14 @@ variable (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
 theorem tensorLeftFunctor_map_baseScalar (A M : X.Modules) (c : k) :
     (((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} ⟨X.presheaf,
       Presheaf.isSheaf_of_isSheaf_comp _ X.presheaf (forget₂ CommRingCat RingCat)
-        X.ringCatSheaf.property⟩).obj A)).map
+        X.ringCatSheaf.2⟩).obj A)).map
         ((baseScalar k (Over.mk f) c).app M) =
       (baseScalar k (Over.mk f) c).app
         ((((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} ⟨X.presheaf,
           Presheaf.isSheaf_of_isSheaf_comp _ X.presheaf (forget₂ CommRingCat RingCat)
-            X.ringCatSheaf.property⟩).obj A)).obj M) := by
-  let adj := Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction.{u, u, u, u}
-    (⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ X.presheaf (forget₂ CommRingCat RingCat)
-      X.ringCatSheaf.property⟩ : Sheaf _ CommRingCat)
+            X.ringCatSheaf.2⟩).obj A)).obj M) := by
+  let adj := Stacks.SheafOfModules.TensorSheafification.sheafifyAdjunction X.presheaf
+    X.ringCatSheaf.2
   let Av : PresheafOfModules
       (Stacks.SheafOfModules.TensorSheafification.structureRingPresheaf X.presheaf) := A.val
   let Mv : PresheafOfModules
@@ -104,16 +103,18 @@ theorem tensorLeftFunctor_map_baseScalar (A M : X.Modules) (c : k) :
   let m : Mv ⟶ Mv := ((baseScalar k (Over.mk f) c).app M).val
   have key : (tensorLeft Av).map m ≫ adj.unit.app ((tensorLeft Av).obj Mv) =
       adj.unit.app ((tensorLeft Av).obj Mv) ≫
-        ((baseScalar k (Over.mk f) c).app
-          ((((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} ⟨X.presheaf,
-            Presheaf.isSheaf_of_isSheaf_comp _ X.presheaf (forget₂ CommRingCat RingCat)
-              X.ringCatSheaf.property⟩).obj A)).obj M)).val := by
+        (SheafOfModules.forget (Stacks.SheafOfModules.TensorSheafification.structureSheaf
+          X.presheaf X.ringCatSheaf.2) ⋙ PresheafOfModules.restrictScalars (𝟙 _)).map
+          ((baseScalar k (Over.mk f) c).app
+            ((((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} ⟨X.presheaf,
+              Presheaf.isSheaf_of_isSheaf_comp _ X.presheaf (forget₂ CommRingCat RingCat)
+                X.ringCatSheaf.2⟩).obj A)).obj M)) := by
     refine PresheafOfModules.hom_ext fun U => ?_
     refine ModuleCat.MonoidalCategory.tensor_ext fun x y => ?_
     let r : (X.presheaf ⋙ forget₂ CommRingCat RingCat).obj U :=
       baseRingToSections k (Over.mk f) U c
     exact (congrArg ((adj.unit.app ((tensorLeft Av).obj Mv)).app U).hom
-      (TensorProduct.tmul_smul (show X.presheaf.obj U from r) x y)).trans
+      (TensorProduct.tmul_smul r x y)).trans
         (((adj.unit.app ((tensorLeft Av).obj Mv)).app U).hom.map_smul r (x ⊗ₜ y))
   exact (adj.homEquiv ((tensorLeft Av).obj Mv) _).injective <| (adj.homEquiv_unit _ _ _).trans
     (((adj.unit.naturality ((tensorLeft Av).map m)).symm.trans key).trans
@@ -124,7 +125,7 @@ theorem tensorLeftFunctor_map_baseScalar (A M : X.Modules) (c : k) :
 def Scheme.Modules.tensorLeft (A : X.Modules) : X.Modules ⥤ X.Modules :=
   ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} ⟨X.presheaf,
     Presheaf.isSheaf_of_isSheaf_comp _ X.presheaf (forget₂ CommRingCat RingCat)
-      X.ringCatSheaf.property⟩).obj A)
+      X.ringCatSheaf.2⟩).obj A)
 
 /-- **Tensoring on the left by a module is `k`-linear.** -/
 theorem tensorLeft_map_smul (A : X.Modules) (c : k) {M N : X.Modules} (g : M ⟶ N) :
@@ -138,11 +139,11 @@ theorem tensorLeft_map_smul (A : X.Modules) (c : k) {M N : X.Modules} (g : M ⟶
 
 /-- **`deg(N^{⊗ n}) = n · deg(N)`** for an invertible module `N` and every integer `n`. -/
 theorem invertibleCurveDegree_tensorPower [IsProper f] (hdim : topologicalKrullDim X ≤ 1)
-    (N : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property N] (n : ℤ) :
+    (N : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N] (n : ℤ) :
     @invertibleCurveDegree k _ X f _ hdim
-        (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property N n)
+        (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 N n)
         (Stacks.SheafOfModules.Invertible.tensorPower_isInvertible X.presheaf
-          X.ringCatSheaf.property N n) =
+          X.ringCatSheaf.2 N n) =
       n * invertibleCurveDegree k f hdim N :=
   invertibleCurveDegree_tensorPower_eq_mul k f hdim N
     (@invertibleCurveDegree_tensorSheaf_eq_add k _ X f _ hdim) n
@@ -153,20 +154,20 @@ theorem invertibleCurveDegree_tensorPower [IsProper f] (hdim : topologicalKrullD
 tensor powers (`Stacks.TensorPowerPullback.pullbackIntPowIso`). -/
 theorem invertibleCurveDegree_pullback_tensorPower {k : Type u} [Field k] {Y : Scheme.{u}}
     (i : Y ⟶ X) (g : Y ⟶ Spec (.of k)) [IsProper g] (hdim : topologicalKrullDim Y ≤ 1)
-    (N : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property N] (m : ℤ)
-    [hP : SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property
+    (N : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N] (m : ℤ)
+    [hP : SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2
       ((Scheme.Modules.pullback i).obj
-        (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property N m))]
-    [hQ : SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property
+        (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 N m))]
+    [hQ : SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2
       ((Scheme.Modules.pullback i).obj N)] :
     invertibleCurveDegree k g hdim ((Scheme.Modules.pullback i).obj
-        (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property N m)) =
+        (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 N m)) =
       m * invertibleCurveDegree k g hdim ((Scheme.Modules.pullback i).obj N) := by
   have hT := Stacks.SheafOfModules.Invertible.tensorPower_isInvertible Y.presheaf
-    Y.ringCatSheaf.property ((Scheme.Modules.pullback i).obj N) m
+    Y.ringCatSheaf.2 ((Scheme.Modules.pullback i).obj N) m
   have e : (Scheme.Modules.pullback i).obj
-      (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property N m) ≅
-      Stacks.SheafOfModules.Invertible.tensorPower Y.presheaf Y.ringCatSheaf.property
+      (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 N m) ≅
+      Stacks.SheafOfModules.Invertible.tensorPower Y.presheaf Y.ringCatSheaf.2
         ((Scheme.Modules.pullback i).obj N) m :=
     Stacks.TensorPowerPullback.pullbackIntPowIso i.toLRSHom.toShHom N m
   exact (@invertibleCurveDegree_eq_of_iso k _ Y g _ hdim _ _ hP hT e).trans
@@ -175,7 +176,7 @@ theorem invertibleCurveDegree_pullback_tensorPower {k : Type u} [Field k] {Y : S
 /-- **Tensoring by an invertible module identifies Hom-spaces `k`-linearly**:
 `Hom(A, B) ≃ₗ[k] Hom(P ⊗ A, P ⊗ B)`. -/
 def tensorLeftHomLinearEquiv (P : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property P] (A B : X.Modules) :
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 P] (A B : X.Modules) :
     letI : Linear k X.Modules := modulesLinearOverField k f
     (A ⟶ B) ≃ₗ[k] ((Scheme.Modules.tensorLeft P).obj A ⟶ (Scheme.Modules.tensorLeft P).obj B) :=
   letI : Linear k X.Modules := modulesLinearOverField k f
@@ -204,7 +205,7 @@ exists ([Stacks, Tag 09NX]); some positive power of it has a global section with
 nonvanishing locus, which is not all of `X` since `X` is not affine, so the section vanishes at a
 point and the degree of that power is positive ([Stacks, Tag 0B40], part (2)). -/
 theorem exists_isInvertible_invertibleCurveDegree_pos [IsIntegral S.X] :
-    ∃ (N : S.X.Modules) (_ : SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property N),
+    ∃ (N : S.X.Modules) (_ : SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 N),
       0 < invertibleCurveDegree S.k S.f (le_of_eq S.dimension_one) N := by
   have : IsNoetherian S.X := isNoetherian_of_locallyOfFiniteType S.f
   have : S.X.IsSeparated := ⟨by
@@ -214,11 +215,10 @@ theorem exists_isInvertible_invertibleCurveDegree_pos [IsIntegral S.X] :
     Stacks.AmpleReducedDimensionOne.exists_isAmple_of_isReduced_of_topologicalKrullDim_le_one
       S.X (le_of_eq S.dimension_one)
   obtain ⟨n, -, s, hxs, haff⟩ := hx (genericPoint S.X)
-  have hN : SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property
-      (Stacks.SheafOfModules.Invertible.tensorPower S.X.presheaf S.X.ringCatSheaf.property A
-          (n : ℤ)) :=
+  have hN : SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2
+      (Stacks.SheafOfModules.Invertible.tensorPower S.X.presheaf S.X.ringCatSheaf.2 A (n : ℤ)) :=
     Stacks.SheafOfModules.Invertible.tensorPower_isInvertible S.X.presheaf
-      S.X.ringCatSheaf.property A (n : ℤ)
+      S.X.ringCatSheaf.2 A (n : ℤ)
   refine ⟨_, hN, @invertibleCurveDegree_pos_of_eval_top_ne_zero S.k _ S.X S.f _ _
     (le_of_eq S.dimension_one) _ hN s (eval_top_ne_zero_of_mem_nonvanishingLocus _ s hxs) ?_⟩
   by_contra hall
@@ -233,7 +233,7 @@ theorem exists_isInvertible_invertibleCurveDegree_pos [IsIntegral S.X] :
 /-- **An invertible module of negative degree has no global sections** ([Stacks, Tag 0B40],
 part (1)). -/
 theorem finrank_cohomologyOverField_zero_eq_zero_of_invertibleCurveDegree_neg [IsIntegral S.X]
-    (Q : S.X.Modules) [hQ : SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property Q]
+    (Q : S.X.Modules) [hQ : SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 Q]
     (h : invertibleCurveDegree S.k S.f (le_of_eq S.dimension_one) Q < 0) :
     Module.finrank S.k (cohomologyOverField S.k S.f Q 0) = 0 := by
   by_contra hne
@@ -249,15 +249,13 @@ theorem finrank_cohomologyOverField_zero_eq_zero_of_invertibleCurveDegree_neg [I
 
 /-- **`N^{⊗ m} ⊗ N^{⊗ -m} ≅ 𝒪_X`** for an invertible module `N`. -/
 def tensorPowerNegIso (N : S.X.Modules)
-    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property N] (m : ℤ) :
+    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 N] (m : ℤ) :
     (Scheme.Modules.tensorLeft
-        (Stacks.SheafOfModules.Invertible.tensorPower S.X.presheaf S.X.ringCatSheaf.property
-            N m)).obj
-      (Stacks.SheafOfModules.Invertible.tensorPower S.X.presheaf S.X.ringCatSheaf.property N (-m)) ≅
+        (Stacks.SheafOfModules.Invertible.tensorPower S.X.presheaf S.X.ringCatSheaf.2 N m)).obj
+      (Stacks.SheafOfModules.Invertible.tensorPower S.X.presheaf S.X.ringCatSheaf.2 N (-m)) ≅
       structureSheafModule S.X :=
-  Stacks.SheafOfModules.TensorPower.tensorPowerMulIso S.X.presheaf S.X.ringCatSheaf.property
-      N m (-m) ≪≫
-    Stacks.SheafOfModules.TensorPower.tensorPowerReindex S.X.presheaf S.X.ringCatSheaf.property N
+  Stacks.SheafOfModules.TensorPower.tensorPowerMulIso S.X.presheaf S.X.ringCatSheaf.2 N m (-m) ≪≫
+    Stacks.SheafOfModules.TensorPower.tensorPowerReindex S.X.presheaf S.X.ringCatSheaf.2 N
       (add_neg_cancel m)
 
 /-- **The key count.** For `G ⊆ ω_X` coherent with fibre rank `r` at the generic point, an
@@ -266,7 +264,7 @@ invertible `N` of degree `d` and `m ≥ 1`: `r m d + χ(G) ≤ m d + g - 1`. The
 `h^0(N^{⊗ m} ⊗ G) = dim Hom(N^{⊗ -m}, G)` from below. -/
 theorem fiberRank_mul_le_of_mono [IsIntegral S.X] (G : S.X.Modules) [hG : G.IsCoherent]
     (ι : G ⟶ Stacks.Duality.dualizingSheafOverField S.f) [Mono ι] (N : S.X.Modules)
-    [hN : SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property N]
+    [hN : SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 N]
     (hd : 0 < invertibleCurveDegree S.k S.f (le_of_eq S.dimension_one) N) (m : ℕ) (hm : 1 ≤ m) :
     (Scheme.Modules.fiberRank G (genericPoint S.X) : ℤ) * m *
         invertibleCurveDegree S.k S.f (le_of_eq S.dimension_one) N +
@@ -277,15 +275,13 @@ theorem fiberRank_mul_le_of_mono [IsIntegral S.X] (G : S.X.Modules) [hG : G.IsCo
   have hdim : topologicalKrullDim S.X ≤ 1 := le_of_eq S.dimension_one
   set d := invertibleCurveDegree S.k S.f hdim N
   let A : S.X.Modules :=
-    Stacks.SheafOfModules.Invertible.tensorPower S.X.presheaf S.X.ringCatSheaf.property N m
+    Stacks.SheafOfModules.Invertible.tensorPower S.X.presheaf S.X.ringCatSheaf.2 N m
   let B : S.X.Modules :=
-    Stacks.SheafOfModules.Invertible.tensorPower S.X.presheaf S.X.ringCatSheaf.property N (-m)
-  have hA : SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property A :=
-    Stacks.SheafOfModules.Invertible.tensorPower_isInvertible S.X.presheaf
-      S.X.ringCatSheaf.property N _
-  have hB : SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property B :=
-    Stacks.SheafOfModules.Invertible.tensorPower_isInvertible S.X.presheaf
-      S.X.ringCatSheaf.property N _
+    Stacks.SheafOfModules.Invertible.tensorPower S.X.presheaf S.X.ringCatSheaf.2 N (-m)
+  have hA : SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 A :=
+    Stacks.SheafOfModules.Invertible.tensorPower_isInvertible S.X.presheaf S.X.ringCatSheaf.2 N _
+  have hB : SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 B :=
+    Stacks.SheafOfModules.Invertible.tensorPower_isInvertible S.X.presheaf S.X.ringCatSheaf.2 N _
   have hdegA : invertibleCurveDegree S.k S.f hdim A = m * d :=
     invertibleCurveDegree_tensorPower S.k S.f hdim N m
   have hdegB : invertibleCurveDegree S.k S.f hdim B = -m * d := by
@@ -424,13 +420,13 @@ theorem isZero_of_subobject_cokernel [IsIntegral S.X] (F : S.X.Modules) [hFc : F
   refine Set.eq_empty_iff_forall_notMem.mpr fun x hx => ?_
   have hbij := bijective_suppGermHom_of_supp_le_zero S.k S.f N hsupp
   have hsub : Subsingleton (∀ y : ↥(SheafOfModules.supp N),
-      (Scheme.Modules.presheaf N).stalk y.val) := hbij.surjective.subsingleton
+      (Scheme.Modules.presheaf N).stalk y.1) := hbij.surjective.subsingleton
   classical
   obtain ⟨a, ha⟩ := hx
   let i : ↥(SheafOfModules.supp N) := ⟨x, ⟨a, ha⟩⟩
-  let a' : (Scheme.Modules.presheaf N).stalk i.val := a
+  let a' : (Scheme.Modules.presheaf N).stalk i.1 := a
   have := congrFun (Subsingleton.elim (Pi.single (M := fun y : ↥(SheafOfModules.supp N) =>
-    (Scheme.Modules.presheaf N).stalk y.val) i a') 0) i
+    (Scheme.Modules.presheaf N).stalk y.1) i a') 0) i
   rw [Pi.single_eq_same] at this
   exact ha this
 

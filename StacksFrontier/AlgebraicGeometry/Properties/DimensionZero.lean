@@ -135,7 +135,7 @@ public lemma sectionTensorMap_surjective_of_isClosed_inf
   let : IsAffine U.toScheme := hU
   let : IsAffine W.toScheme := hW
   have hgclosed : IsClosed (Set.range g) := by
-    change IsClosed (g.opensRange : Set U.toScheme)
+    show IsClosed (g.opensRange : Set U.toScheme)
     rwa [Scheme.opensRange_homOfLE]
   let : IsClosedImmersion g := IsClosedImmersion.of_isPreimmersion g hgclosed
   have hgsurj : Function.Surjective g.appTop :=
@@ -177,7 +177,7 @@ private lemma t2Space_of_isAffineOpen_of_topologicalKrullDim_eq_zero (X : Scheme
     rw [← IsHomeomorph.topologicalKrullDim_eq _ hU.isoSpec.hom.homeomorph.isHomeomorph]
     exact (topologicalKrullDim_subspace_le X (U : Set X)).trans hX.le
   have hle : Order.krullDim (PrimeSpectrum Γ(X, U)) ≤ 0 := by
-    change ringKrullDim Γ(X, U) ≤ 0
+    show ringKrullDim Γ(X, U) ≤ 0
     rw [← PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim]
     exact hdimSpec
   have hmax : ∀ p : PrimeSpectrum Γ(X, U), IsMax p :=
@@ -230,19 +230,18 @@ theorem separation_tfae_of_topologicalKrullDim_eq_zero (X : Scheme.{u})
       let : X.IsSeparated := hsep
       obtain ⟨-, hclosed⟩ := isAffineOpen_and_isClosed_of_isCompact_of_le hX hV
         (hV.inf hU).isCompact (inf_le_left : V ⊓ U ≤ V)
-      refine ⟨U, V.ι '' ((V.ι ⁻¹ᵁ (V ⊓ U) : Set V.toScheme)ᶜ), U.is_open',
+      refine ⟨U, V.ι '' ((V.ι ⁻¹ᵁ (V ⊓ U) : Set V.toScheme)ᶜ), U.2,
         V.ι.isOpenEmbedding.isOpenMap _ hclosed.isOpen_compl, hxU, ⟨⟨y, hyV⟩, ?_, rfl⟩, ?_⟩
       · intro hy
         exact hyU (by simpa using (show V.ι ⟨y, hyV⟩ ∈ V ⊓ U from hy).2)
       · rw [Set.disjoint_left]
         rintro z hzU ⟨w, hw, rfl⟩
-        exact hw (show V.ι w ∈ V ⊓ U from ⟨w.property, hzU⟩)
+        exact hw (show V.ι w ∈ V ⊓ U from ⟨w.2, hzU⟩)
   tfae_have 3 → 4 := fun _ U hU ↦ hU.isCompact.isClosed
   tfae_have 4 → 1 := by
     intro hclosed
     refine quasiSeparatedSpace_iff_forall_affineOpens.2 fun U V ↦ ?_
-    exact U.property.isCompact.of_isClosed_subset ((hclosed U.val U.property).inter
-        (hclosed V.val V.property))
+    exact U.2.isCompact.of_isClosed_subset ((hclosed U.1 U.2).inter (hclosed V.1 V.2))
       fun x hx ↦ hx.1
   tfae_finish
 
@@ -269,7 +268,7 @@ theorem connectedComponent_eq_singleton_of_topologicalKrullDim_eq_zero (X : Sche
     exists_isAffineOpen_mem_and_subset (X := X) (x := x)
       (U := ⟨({y} : Set X)ᶜ, isClosed_singleton.isOpen_compl⟩) (by simpa using hxy)
   exact absurd (IsClopen.connectedComponent_subset (s := (W : Set X))
-      ⟨isClosed_of_isAffineOpen_of_topologicalKrullDim_eq_zero X hX hWaffine, W.is_open'⟩ hxW hy)
+      ⟨isClosed_of_isAffineOpen_of_topologicalKrullDim_eq_zero X hX hWaffine, W.2⟩ hxW hy)
     fun hyW ↦ by simpa using hWU hyW
 
 /-- A quasi-compact open of a quasi-separated zero-dimensional scheme which is the union of two
@@ -292,11 +291,11 @@ private lemma isAffineOpen_of_isCompact_of_eq_sup (X : Scheme.{u}) [QuasiSeparat
   have hcomplA := hcompl A hA
   have hcomplB := hcompl B hB
   have hA₀ : IsAffineOpen (A ⊓ Bᶜ) :=
-    key A Bᶜ hA (by rw [hcomplB]; exact B.is_open'.isClosed_compl)
+    key A Bᶜ hA (by rw [hcomplB]; exact B.2.isClosed_compl)
       (by rw [hAB]; exact fun x hx ↦ Or.inl hx.1)
   have hI : IsAffineOpen (A ⊓ B) := key A B hA hclosedB (by rw [hAB]; exact inf_le_sup)
   have hB₀ : IsAffineOpen (B ⊓ Aᶜ) :=
-    key B Aᶜ hB (by rw [hcomplA]; exact A.is_open'.isClosed_compl)
+    key B Aᶜ hB (by rw [hcomplA]; exact A.2.isClosed_compl)
       (by rw [hAB]; exact fun x hx ↦ Or.inr hx.1)
   have hd : Disjoint (A ⊓ Bᶜ) (A ⊓ B) ∧ Disjoint (A ⊓ Bᶜ) (B ⊓ Aᶜ) ∧
       Disjoint (A ⊓ B) (B ⊓ Aᶜ) := by
@@ -328,12 +327,12 @@ private lemma isAffineOpen_of_isCompact_of_eq_biSup (X : Scheme.{u}) [QuasiSepar
       have hprev : IsCompact (V : Set X) := by
         refine hK.of_isClosed_subset ?_ ?_
         · simpa [V] using hs.isClosed_biUnion fun i _ ↦
-          isClosed_of_isAffineOpen_of_topologicalKrullDim_eq_zero X hX i.property
-        · change V ≤ K
+          isClosed_of_isAffineOpen_of_topologicalKrullDim_eq_zero X hX i.2
+        · show V ≤ K
           rw [hKs]
           exact iSup_le fun i ↦ iSup_le fun hi ↦
             le_iSup_of_le i (le_iSup_of_le (Set.mem_insert_of_mem A hi) le_rfl)
-      refine isAffineOpen_of_isCompact_of_eq_sup X hX (ih hprev rfl) A.property hK ?_
+      refine isAffineOpen_of_isCompact_of_eq_sup X hX (ih hprev rfl) A.2 hK ?_
       rw [hKs]
       ext x
       simp [V, or_comm]

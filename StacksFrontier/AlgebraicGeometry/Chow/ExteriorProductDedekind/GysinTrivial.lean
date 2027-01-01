@@ -82,7 +82,7 @@ theorem firstChernComponentClass_eq_zero_of_isTrivial (W : X.IdealSheafData)
   have hzero : chernComponentCycle C (W.subschemeι ≫ p) hDim hLt
       (M.presheaf.germ ⊤ (genericPoint W.subscheme) trivial t) = 0 := by
     refine Subtype.ext (Function.locallyFinsuppWithin.ext fun z ↦ ?_)
-    change weilDivisorAlgebraicCycle (weilDivisorOfMeromorphicSection hLt _) z = 0
+    show weilDivisorAlgebraicCycle (weilDivisorOfMeromorphicSection hLt _) z = 0
     rw [weilDivisorOfMeromorphicSection_eq_zero_of_isStalkBasis_germ hLt (U := ⊤)
       (fun _ ↦ trivial) ht]
     simp [weilDivisorAlgebraicCycle_apply, weilDivisorCoeff]
@@ -103,28 +103,28 @@ theorem mk_gysinCycleMap (α : CycleGroup C p (k + 1)) :
       gysinHomomorphismOfInvertible C p k L s α := by
   classical
   set D := Stacks.Divisors.zeroScheme X L s
-  set W : cycleSupportIndex α → X.IdealSheafData := fun x ↦ integralComponentAt x.val
-  have hW : ∀ j, IsIntegral (W j).subscheme := fun x ↦ isIntegral_integralComponentAt x.val
+  set W : cycleSupportIndex α → X.IdealSheafData := fun x ↦ integralComponentAt x.1
+  have hW : ∀ j, IsIntegral (W j).subscheme := fun x ↦ isIntegral_integralComponentAt x.1
   have hDim := schemeDeltaDimension_cycleSupportIndex α
   have hLocal := locallyFinite_support_integralComponentAt α
   obtain ⟨γ, hγ, hγval⟩ := isGysinHomomorphism_gysinHomomorphismOfInvertible C p k L s W hW
-    hDim hLocal (fun x ↦ α.val x.val) α (cycle_eq_finsum_primeCycles α)
+    hDim hLocal (fun x ↦ α.1 x.1) α (cycle_eq_finsum_primeCycles α)
   rw [hγ, eq_comm, ← sub_eq_zero, ← QuotientAddGroup.mk_sub, QuotientAddGroup.eq_zero_iff]
   have hφval := isGysinCycleMap_gysinCycleMap C p k L s htriv W hW hDim hLocal
-    (fun x ↦ α.val x.val) α (cycle_eq_finsum_primeCycles α)
+    (fun x ↦ α.1 x.1) α (cycle_eq_finsum_primeCycles α)
   set E : cycleSupportIndex α → Set D.subscheme :=
     fun j ↦ D.subschemeι.base ⁻¹' ((W j).support : Set X) with hE
   have hEloc : LocallyFinite E := hLocal.preimage_continuous D.subschemeι.continuous
   set u : cycleSupportIndex α → CycleGroup C (D.subschemeι ≫ p) k := fun j ↦
-    α.val j.val • gysinComponentCycle C p k L s (firstChernComponentClass C p k L) (W j) (hW j)
+    α.1 j.1 • gysinComponentCycle C p k L s (firstChernComponentClass C p k L) (W j) (hW j)
       (hDim j) with hu
   set v : cycleSupportIndex α → CycleGroup C (D.subschemeι ≫ p) k := fun j ↦
-    α.val j.val • gysinCycleMapComponent C p k L s (W j) (hW j) (hDim j) with hv
-  have hsu : ∀ j, Function.support (u j).val ⊆ E j := fun j ↦
+    α.1 j.1 • gysinCycleMapComponent C p k L s (W j) (hW j) (hDim j) with hv
+  have hsu : ∀ j, Function.support (u j).1 ⊆ E j := fun j ↦
     (Function.support_const_smul_subset _ _).trans
       (support_gysinComponentCycle_subset C p k L s (firstChernComponentClass C p k L) (W j)
         (hW j) (hDim j))
-  have hsv : ∀ j, Function.support (v j).val ⊆ E j := fun j ↦
+  have hsv : ∀ j, Function.support (v j).1 ⊆ E j := fun j ↦
     (Function.support_const_smul_subset _ _).trans
       (support_gysinCycleMapComponent_subset C p k L s (W j) (hW j) (hDim j))
   have hD' : ∀ j, IsRationallyEquivalentToZeroWithin C (D.subschemeι ≫ p) k (u j - v j)
@@ -153,7 +153,7 @@ theorem mk_gysinCycleMap (α : CycleGroup C p (k + 1)) :
         rw [← Scheme.Hom.comp_apply, hcomp, ← (W j).range_subschemeι]
         exact ⟨w, rfl⟩
       refine isRationallyEquivalentToZeroWithin_zsmul C (D.subschemeι ≫ p) k
-        (hpush.mono hrange) (α.val j.val) fun y ↦ ?_
+        (hpush.mono hrange) (α.1 j.1) fun y ↦ ?_
       simp only [hu, hv]
       rw [gysinComponentCycle_of_le C p k L s _ (W j) (hW j) (hDim j) hle,
         gysinCycleMapComponent_of_le C p k L s (W j) (hW j) (hDim j) hle]

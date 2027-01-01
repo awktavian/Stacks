@@ -28,7 +28,7 @@ variable (X : AlgebraicGeometry.RingedSite.{c, v, w})
   [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{c, v, w, w, w} X.O).obj M).Additive]
   [∀ (K₁ K₂ : CochainComplex
       (SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf.{c, v, w} X.O)) ℤ),
-    HomologicalComplex.HasMapBifunctor K₁ K₂ (Stacks.SheafOfModules.Tensor.sheafTensor X.O)
+    HomologicalComplex.HasMapBifunctorReg K₁ K₂ (Stacks.SheafOfModules.Tensor.sheafTensor X.O)
       (ComplexShape.up ℤ)]
 
 /-- A chosen K-flat resolution of a complex of sheaves of modules. -/
@@ -292,7 +292,7 @@ variable (X : AlgebraicGeometry.RingedSite.{c, v, w})
   [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{c, v, w, w, w} X.O).obj M).Additive]
   [∀ (K₁ K₂ : CochainComplex
       (SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf.{c, v, w} X.O)) ℤ),
-    HomologicalComplex.HasMapBifunctor K₁ K₂ (Stacks.SheafOfModules.Tensor.sheafTensor X.O)
+    HomologicalComplex.HasMapBifunctorReg K₁ K₂ (Stacks.SheafOfModules.Tensor.sheafTensor X.O)
       (ComplexShape.up ℤ)]
   [HasDerivedCategory.{d}
     (SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf.{c, v, w} X.O))]
@@ -377,7 +377,7 @@ variable (X : AlgebraicGeometry.RingedSite.{c, v, w})
   [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{c, v, w, w, w} X.O).obj M).Additive]
   [∀ (K₁ K₂ : CochainComplex
       (SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf.{c, v, w} X.O)) ℤ),
-    HomologicalComplex.HasMapBifunctor K₁ K₂ (Stacks.SheafOfModules.Tensor.sheafTensor X.O)
+    HomologicalComplex.HasMapBifunctorReg K₁ K₂ (Stacks.SheafOfModules.Tensor.sheafTensor X.O)
       (ComplexShape.up ℤ)]
   [HasDerivedCategory.{d}
     (SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf.{c, v, w} X.O))]
@@ -504,7 +504,7 @@ theorem kFlatQuasiIso_hasLeftCalculusOfFractions_general :
         (SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))).inverseImage
           (kFlatObjects.{c, v, w} X.O).ι).trW := by
     ext Y Z f
-    change HomotopyCategory.quasiIso _ (ComplexShape.up ℤ)
+    show HomotopyCategory.quasiIso _ (ComplexShape.up ℤ)
       ((kFlatObjects X.O).ι.map f) ↔ _
     rw [HomotopyCategory.quasiIso_eq_trW_subcategoryAcyclic]
     exact ((HomotopyCategory.subcategoryAcyclic

@@ -446,8 +446,7 @@ end Subcrystal
 /-! ### The cardinal attached to the system -/
 
 /-- **The cardinal attached to a system of schemes.**  It is the maximum of `ℵ₀`, the
-cardinalities of the index sets `I` and `Φ`, and the sizes (Stacks Section 000H) of the schemes of
-the
+cardinalities of the index sets `I` and `Φ`, and the sizes (Stacks 000I) of the schemes of the
 system.  These are the bounds the source's argument asks of the cardinal: `κ` infinite and
 larger than the cardinality of `I` and of `Φ`, and, through the size of each `X i`, larger than
 the number of affine opens of each `X i` and than the cardinality of the sections of its
@@ -481,7 +480,7 @@ theorem mk_affineOpens_le_cardinalBound (D : SchemeSystem.{u}) (i : D.I) :
 /-- The cardinal attached to a system of schemes dominates the cardinality of the sections of
 the structure sheaf of each of its schemes over each affine open. -/
 theorem mk_sections_le_cardinalBound (D : SchemeSystem.{u}) (i : D.I)
-    (U : (D.X i).affineOpens) : #Γ(D.X i, U.val) ≤ cardinalBound D :=
+    (U : (D.X i).affineOpens) : #Γ(D.X i, U.1) ≤ cardinalBound D :=
   ((D.X i).mk_sections_le_size U).trans (size_le_cardinalBound D i)
 
 /-! ### Directedness -/
@@ -497,9 +496,8 @@ theorem isFiltered_cardinalGeneratedSubcrystal_of_aleph0_le {D : SchemeSystem.{u
     (M : Crystal D) {κ : Cardinal.{u}} (hκ : ℵ₀ ≤ κ) :
     IsFiltered (CardinalGeneratedSubcrystal M κ) where
   cocone_objs N N' :=
-    ⟨⟨N.val.join N'.val, Subcrystal.isCardinalGenerated_join hκ N.property N'.property⟩,
-      homOfLE (Subcrystal.le_join_left N.val N'.val),
-          homOfLE (Subcrystal.le_join_right N.val N'.val),
+    ⟨⟨N.1.join N'.1, Subcrystal.isCardinalGenerated_join hκ N.2 N'.2⟩,
+      homOfLE (Subcrystal.le_join_left N.1 N'.1), homOfLE (Subcrystal.le_join_right N.1 N'.1),
       trivial⟩
   cocone_maps _ N' _ _ := ⟨N', 𝟙 N', Subsingleton.elim _ _⟩
   nonempty := ⟨⟨⊥, Subcrystal.isCardinalGenerated_bot _⟩⟩

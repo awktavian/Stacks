@@ -149,7 +149,7 @@ public theorem complexDerivedDiagram_inverts (R : ℕᵒᵖ ⥤ RingCat.{u}) :
   have : QuasiIso f := hf
   have (n : ℕᵒᵖ) : IsIso ((complexDerivedDiagram R).map f |>.app n) := by
     have := ModuleRightDerivedLimit.restrictScalars_preservesHomology.{v} (limit.π R n).hom
-    change IsIso (DerivedCategory.Q.map
+    show IsIso (DerivedCategory.Q.map
       (((ModuleCat.restrictScalars.{v} (limit.π R n).hom).mapHomologicalComplex _).map
         (((PresheafOfModules.evaluation R n).mapHomologicalComplex _).map f)))
     infer_instance
@@ -177,6 +177,7 @@ public def derivedDiagramFunctorIso (R : ℕᵒᵖ ⥤ RingCat.{u})
   (derivedDiagramFunctor R).mapIso (DerivedCategory.Q.objObjPreimageIso K).symm ≪≫
     (derivedDiagramFunctorFactors R).app (DerivedCategory.Q.objPreimage K)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- A triangulated functor that preserves countable products carries a derived limit of `F` to a
 derived limit of any system `G` isomorphic to the image of `F`. -/
 public theorem isDerivedLimit_map_of_iso
@@ -214,8 +215,8 @@ public theorem isDerivedLimit_map_of_iso
       Pi.π _ (n + 1) ≫ F.map (homOfLE (Nat.le_succ n)).op) ≫ p n =
       p n - p (n + 1) ≫ U.map (F.map (homOfLE (Nat.le_succ n)).op) := by
     dsimp only [p]
-    rw [← U.map_comp, Pi.lift_comp_π, U.map_sub, U.map_comp]
-  change U.map _ ≫ (p n ≫ e.hom.app ⟨n⟩) = _
+    rw [← U.map_comp, Pi.lift_π, U.map_sub, U.map_comp]
+  show U.map _ ≫ (p n ≫ e.hom.app ⟨n⟩) = _
   rw [← Category.assoc, hd, Preadditive.sub_comp, Category.assoc]
   have hn := e.hom.naturality (homOfLE (Nat.le_succ n)).op
   dsimp only [Functor.comp_map] at hn
@@ -260,6 +261,7 @@ public def constantComplexIso (A : Type u) [Ring A]
   ext x
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The derived diagram of a constant system of complexes is, after restricting scalars, the
 constant inverse system on the original complex. -/
 public def constantComplexDerivedDiagramIso (A : Type u) [Ring A]
@@ -420,6 +422,7 @@ private theorem exists_lift_derivedModuleDiagram (A : Type u) [Ring A]
     (Functor.associator _ _ _).symm ≪≫
     isoWhiskerRight (complexSystemOfDiagramIso A M) DerivedCategory.Q ≪≫ e⟩⟩
 
+set_option backward.isDefEq.respectTransparency false in
 private def systemIndexEquivalence (R : ℕᵒᵖ ⥤ RingCat.{u}) :
     PresheafOfModules.{u} R ≌
       PresheafOfModules.{u} ((AsSmall.down : AsSmall.{u} ℕ ⥤ ℕ).op ⋙ R) where
@@ -666,6 +669,7 @@ public abbrev complexEvaluationDiagram (A : Type u) [Ring A] :=
   (moduleDiagramOfSystem A).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
     HomologicalComplex.complexOfFunctorsToFunctorToComplex
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The diagram of a complex of constant-ring module systems is, after restricting scalars along
 `constantLimitIso A`, its evaluation diagram. -/
 public def complexDiagramScalarsIso (A : Type u) [Ring A]
@@ -702,6 +706,7 @@ public def derivedModuleDiagramComplexIso (A : Type u) [Ring A]
   (Functor.associator _ _ _).symm ≪≫
     isoWhiskerRight (complexDiagramScalarsIso A K) DerivedCategory.Q
 
+set_option backward.isDefEq.respectTransparency false in
 private def tensorEvaluationIso (A : Type u) [CommRing A]
     (M : CochainComplex (PresheafOfModules.{u}
       ((Functor.const ℕᵒᵖ).obj (RingCat.of A))) ℤ)
@@ -719,17 +724,15 @@ private def tensorEvaluationIso (A : Type u) [CommRing A]
     (CommRingCat.of A))
   let T := CochainComplex.DerivedTensor.canonicalDerivedTensorProduct A
   let V := PresheafOfModules.evaluation ((Functor.const ℕᵒᵖ).obj (RingCat.of A)) ⟨n⟩
-  let P : CochainComplex (ModuleCat.{u} A) ℤ := ((complexEvaluationDiagram A).obj M).obj ⟨n⟩
+  let P := ((complexEvaluationDiagram A).obj M).obj ⟨n⟩
   let F := S.tensor.obj (DerivedCategory.Q.obj M) ⋙ V.mapDerivedCategory
   let G := V.mapDerivedCategory ⋙ T.tensor.obj (DerivedCategory.Q.obj P)
   let s : DerivedCategory.Q ⋙ F ≅
-      V.mapHomologicalComplex (ComplexShape.up ℤ) ⋙ TleftCochain (C := ModuleCat.{u} A) P ⋙
-        DerivedCategory.Q :=
+      V.mapHomologicalComplex (ComplexShape.up ℤ) ⋙ TleftCochain P ⋙ DerivedCategory.Q :=
     NatIso.ofComponents (fun N => S.evaluationIso M N n hM)
       (fun f => (S.evaluationIso_naturality_right M _ _ n hM f).symm)
   let t : DerivedCategory.Q ⋙ G ≅
-      V.mapHomologicalComplex (ComplexShape.up ℤ) ⋙ TleftCochain (C := ModuleCat.{u} A) P ⋙
-        DerivedCategory.Q :=
+      V.mapHomologicalComplex (ComplexShape.up ℤ) ⋙ TleftCochain P ⋙ DerivedCategory.Q :=
     (Functor.associator _ _ _).symm ≪≫
     isoWhiskerRight V.mapDerivedCategoryFactors _ ≪≫
     Functor.associator _ _ _ ≪≫
@@ -798,7 +801,7 @@ public theorem totalTensorEvaluation_naturality (A : Type u) [CommRing A]
   let e (j : ℕᵒᵖ) := (HomologicalComplex.eval (ModuleCat.{u} A) (ComplexShape.up ℤ) k).mapIso
     (S.totalTensorEvaluationIso M N j.unop)
   apply (cancel_epi (e n).inv).mp
-  change (e n).inv ≫ (((complexEvaluationDiagram A).obj X).map f |>.f k) ≫ (e m).hom =
+  show (e n).inv ≫ (((complexEvaluationDiagram A).obj X).map f |>.f k) ≫ (e m).hom =
     (e n).inv ≫ (e n).hom ≫ _
   rw [Iso.inv_hom_id_assoc]
   apply HomologicalComplex.mapBifunctor.hom_ext (K₁ := DM.obj n) (K₂ := DN.obj n)
@@ -885,6 +888,7 @@ public def constantTensorComplexDiagramIso (A : Type u) [CommRing A]
     (c.hom.app n ≫ 𝟙 P) ⊗ₘ D.map f
   rw [hc]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The derived module diagram of the derived tensor product of `M` with a constant system on `K`
 is, after restricting scalars, the diagram of `M` tensored with `K`. -/
 public def tensorDerivedDiagramIso (A : Type u) [CommRing A]
@@ -922,6 +926,7 @@ public def tensorDerivedDiagramIso (A : Type u) [CommRing A]
     (Functor.associator _ _ _).symm ≪≫
     isoWhiskerLeft _ (T.tensor.mapIso e)⟩
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Stacks 091J.** The construction is the composite of the constant-system functor,
 derived tensor product with a lift of `E` in the derived category of compatible systems,
 and derived inverse limit. Its value at `K` is a derived limit of `K ⊗ᴸ[A] Eₙ`. -/

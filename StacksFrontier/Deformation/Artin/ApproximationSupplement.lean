@@ -74,7 +74,7 @@ private theorem exists_approximation_of_data_univ
           (Ideal.Quotient.mk ((maximalIdeal R) ^ N))) ≫ fR)))
     (xAN : 𝒳.val.p.Fiber (siteObject B S hS hAN
         (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (mA ^ N))) ≫ fA)))
-    (r : xRN.val ⟶ x.val) (a : xAN.val ⟶ xA.val) (e : xRN.val ⟶ xAN.val)
+    (r : xRN.1 ⟶ x.1) (a : xAN.1 ⟶ xA.1) (e : xRN.1 ⟶ xAN.1)
     (hiR : (AlgebraicGeometry.BigFppfOver.toScheme B S hS).map iR =
       Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk ((maximalIdeal R) ^ N))))
     (hiA : (AlgebraicGeometry.BigFppfOver.toScheme B S hS).map iA =
@@ -126,8 +126,8 @@ private theorem exists_approximation_of_data_univ
                 (Ideal.Quotient.mk ((maximalIdeal R) ^ N))) ≫ fR)))
           (xAN : 𝒳.val.p.Fiber (siteObject B S hS hAN
               (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (mA ^ N))) ≫ fA)))
-          (r : xRN.val ⟶ x.val) (a : xAN.val ⟶ xA.val)
-          (e : xRN.val ⟶ xAN.val),
+          (r : xRN.1 ⟶ x.1) (a : xAN.1 ⟶ xA.1)
+          (e : xRN.1 ⟶ xAN.1),
           (AlgebraicGeometry.BigFppfOver.toScheme B S hS).map iR =
               Spec.map (CommRingCat.ofHom
                 (Ideal.Quotient.mk ((maximalIdeal R) ^ N))) ∧
@@ -194,7 +194,7 @@ private theorem exists_descent_of_limitPreserving_univ
       (x' : 𝒳.val.p.Fiber (siteObject B S hS hCsite
         (Spec.map (CommRingCat.ofHom (algebraMap Λ C)) ≫ uΛ)))
       (xU : 𝒳.val.p.Fiber (siteObject B S hS hR fR))
-      (δ : xU.val ⟶ x'.val) (β : xU.val ⟶ x.val),
+      (δ : xU.1 ⟶ x'.1) (β : xU.1 ⟶ x.1),
       𝒳.val.p.IsStronglyCartesian
         (siteObjectHom B S hS hR hCsite fR
           (Spec.map (CommRingCat.ofHom (algebraMap Λ C)) ≫ uΛ)
@@ -225,7 +225,7 @@ private theorem exists_descent_of_limitPreserving_univ
     exact specMap_comp_comp_eq_of_comp_eq _ _ _ (transition i j hij).comp_algebraMap uΛ
   let stage (j : J) : AlgebraicGeometry.BigAffineFppf B S hS :=
     ⟨siteObject B S hS (hGsite j) (fG j), by
-      change IsAffine (Spec (.of (G j)))
+      show IsAffine (Spec (.of (G j)))
       infer_instance⟩
   let stageMap {i j : Jᵒᵖ} (a : i ⟶ j) : stage i.unop ⟶ stage j.unop :=
     ObjectProperty.homMk (X := stage i.unop) (Y := stage j.unop)
@@ -238,7 +238,7 @@ private theorem exists_descent_of_limitPreserving_univ
     apply ObjectProperty.hom_ext
     apply Over.OverMorphism.ext
     apply ObjectProperty.hom_ext
-    change Spec.map (CommRingCat.ofHom
+    show Spec.map (CommRingCat.ofHom
         (transition i.unop i.unop le_rfl).toRingHom) = 𝟙 _
     have htr : (transition i.unop i.unop le_rfl).toRingHom = RingHom.id _ := by
       ext z
@@ -250,7 +250,7 @@ private theorem exists_descent_of_limitPreserving_univ
     apply ObjectProperty.hom_ext
     apply Over.OverMorphism.ext
     apply ObjectProperty.hom_ext
-    change Spec.map (CommRingCat.ofHom
+    show Spec.map (CommRingCat.ofHom
         (transition k.unop i.unop (leOfHom (a ≫ b).unop)).toRingHom) =
       Spec.map (CommRingCat.ofHom
         (transition j.unop i.unop (leOfHom a.unop)).toRingHom) ≫
@@ -268,7 +268,7 @@ private theorem exists_descent_of_limitPreserving_univ
     map_comp := hstageMap_comp }
   let limitStage : AlgebraicGeometry.BigAffineFppf B S hS :=
     ⟨siteObject B S hS hR fR, by
-      change IsAffine (Spec (.of R))
+      show IsAffine (Spec (.of R))
       infer_instance⟩
   let limitMap (j : Jᵒᵖ) : limitStage ⟶ D.obj j :=
     ObjectProperty.homMk (X := limitStage) (Y := D.obj j)
@@ -280,7 +280,7 @@ private theorem exists_descent_of_limitPreserving_univ
     apply ObjectProperty.hom_ext
     apply Over.OverMorphism.ext
     apply ObjectProperty.hom_ext
-    change Spec.map (CommRingCat.ofHom (toR i.unop).toRingHom) ≫
+    show Spec.map (CommRingCat.ofHom (toR i.unop).toRingHom) ≫
       Spec.map (CommRingCat.ofHom
         (transition j.unop i.unop (leOfHom a.unop)).toRingHom) =
       Spec.map (CommRingCat.ofHom (toR j.unop).toRingHom)
@@ -340,9 +340,9 @@ private theorem exists_descent_of_limitPreserving_univ
   let y₀ : (baseFiberedCategory B S hS).val.p.Fiber
       ((AlgebraicGeometry.BigAffineFppf.inclusion B S hS).obj (D.obj i₀)) :=
     ⟨(AlgebraicGeometry.BigAffineFppf.inclusion B S hS).obj (D.obj i₀), rfl⟩
-  let hxBase : 𝒳.val.p.obj x.val =
-      (AlgebraicGeometry.BigAffineFppf.inclusion B S hS).obj c.pt := x.property
-  let γ : 𝒳.val.p.obj x.val ⟶ y₀.val :=
+  let hxBase : 𝒳.val.p.obj x.1 =
+      (AlgebraicGeometry.BigAffineFppf.inclusion B S hS).obj c.pt := x.2
+  let γ : 𝒳.val.p.obj x.1 ⟶ y₀.1 :=
     eqToHom hxBase ≫
       (AlgebraicGeometry.BigAffineFppf.inclusion B S hS).map (c.π.app i₀)
   have hγ : (baseFiberedCategory B S hS).val.p.IsStronglyCartesian
@@ -351,7 +351,7 @@ private theorem exists_descent_of_limitPreserving_univ
         ((AlgebraicGeometry.BigAffineFppf.inclusion B S hS).map (c.π.app i₀)) γ := by
       apply IsHomLift.of_fac (baseFiberedCategory B S hS).val.p _ γ
         hxBase rfl
-      change (AlgebraicGeometry.BigAffineFppf.inclusion B S hS).map (c.π.app i₀) =
+      show (AlgebraicGeometry.BigAffineFppf.inclusion B S hS).map (c.π.app i₀) =
         (eqToIso hxBase).inv ≫ (eqToIso hxBase).hom ≫
           (AlgebraicGeometry.BigAffineFppf.inclusion B S hS).map (c.π.app i₀)
       simp
@@ -428,8 +428,8 @@ public theorem exists_finiteType_approximation_univ
                 (Ideal.Quotient.mk ((maximalIdeal R) ^ N))) ≫ fR)))
           (xAN : 𝒳.val.p.Fiber (siteObject B S hS hAN
               (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (mA ^ N))) ≫ fA)))
-          (r : xRN.val ⟶ x.val) (a : xAN.val ⟶ xA.val)
-          (e : xRN.val ⟶ xAN.val),
+          (r : xRN.1 ⟶ x.1) (a : xAN.1 ⟶ xA.1)
+          (e : xRN.1 ⟶ xAN.1),
           (AlgebraicGeometry.BigFppfOver.toScheme B S hS).map iR =
               Spec.map (CommRingCat.ofHom
                 (Ideal.Quotient.mk ((maximalIdeal R) ^ N))) ∧
@@ -463,23 +463,23 @@ public theorem exists_finiteType_approximation_univ
     Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (maximalIdeal R))) ≫ fR
   let κpt : Spec (.of (R ⧸ maximalIdeal R)) := closedPoint (R ⧸ maximalIdeal R)
   have hpoint : fK κpt = s := by
-    change fR (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (maximalIdeal R)))
+    show fR (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (maximalIdeal R)))
       κpt) = s
     rw [Spec.map_apply, IsLocalRing.comap_closedPoint]
     exact hs
   obtain ⟨U, hU, hfinK⟩ :=
     exists_finite_affine_chart_of_field fK hfinite hquasi
-  have hsU : s ∈ U.val := by
+  have hsU : s ∈ U.1 := by
     have h := hU (show κpt ∈ ⊤ by simp)
-    change fK κpt ∈ U.val at h
+    change fK κpt ∈ U.1 at h
     rwa [hpoint] at h
   obtain ⟨fU, hfU⟩ := factorsThrough_affineOpen_of_closedPoint fR U s hs hsU
-  have hUR : (⊤ : (Spec (.of R)).Opens) ≤ fR ⁻¹ᵁ U.val := by
+  have hUR : (⊤ : (Spec (.of R)).Opens) ≤ fR ⁻¹ᵁ U.1 := by
     intro z _
-    change fR z ∈ U.val
+    show fR z ∈ U.1
     rw [← hfU]
     exact (fU z).property
-  let Λ := Γ(S, U.val)
+  let Λ := Γ(S, U.1)
   let : IsNoetherianRing Λ := IsLocallyNoetherian.component_noetherian U
   let φΛk : Λ →+* (R ⧸ maximalIdeal R) :=
     (fK.appLE U ⊤ hU ≫ (Scheme.ΓSpecIso (.of (R ⧸ maximalIdeal R))).hom).hom
@@ -503,28 +503,28 @@ public theorem exists_finiteType_approximation_univ
   let a₂ : Fin s₂ → R := Fin.append a₀ b
   let f₂ : MvPolynomial (Fin s₂) Λ →ₐ[Λ] R := MvPolynomial.aeval a₂
   have hΓSpec {X : Type u} [CommRing X] (g : Spec (.of X) ⟶ S)
-      (hg : (⊤ : (Spec (.of X)).Opens) ≤ g ⁻¹ᵁ U.val) :
+      (hg : (⊤ : (Spec (.of X)).Opens) ≤ g ⁻¹ᵁ U.1) :
       Spec.map (CommRingCat.ofHom (g.appLE U ⊤ hg ≫ (Scheme.ΓSpecIso (.of X)).hom).hom) ≫
-        U.property.fromSpec = g := by
+        U.2.fromSpec = g := by
     rw [show CommRingCat.ofHom (g.appLE U ⊤ hg ≫ (Scheme.ΓSpecIso (.of X)).hom).hom =
         g.appLE U ⊤ hg ≫ (Scheme.ΓSpecIso (.of X)).hom by rfl,
       Spec.map_comp, Category.assoc,
-      U.property.SpecMap_appLE_fromSpec g (isAffineOpen_top _) hg,
+      U.2.SpecMap_appLE_fromSpec g (isAffineOpen_top _) hg,
       IsAffineOpen.fromSpec_top, Scheme.isoSpec_Spec]
     simp
-  have hφΛR : Spec.map (CommRingCat.ofHom φΛR) ≫ U.property.fromSpec = fR := hΓSpec fR hUR
-  have hφΛk : Spec.map (CommRingCat.ofHom φΛk) ≫ U.property.fromSpec = fK := hΓSpec fK hU
+  have hφΛR : Spec.map (CommRingCat.ofHom φΛR) ≫ U.2.fromSpec = fR := hΓSpec fR hUR
+  have hφΛk : Spec.map (CommRingCat.ofHom φΛk) ≫ U.2.fromSpec = fK := hΓSpec fK hU
   have hφΛquot : (Ideal.Quotient.mk (maximalIdeal R)).comp φΛR = φΛk := by
     have heq : CommRingCat.ofHom ((Ideal.Quotient.mk (maximalIdeal R)).comp φΛR) =
         CommRingCat.ofHom φΛk := by
       apply Spec.map_inj.mp
-      let : IsOpenImmersion U.property.fromSpec := U.property.isOpenImmersion_fromSpec
-      apply (cancel_mono U.property.fromSpec).mp
+      let : IsOpenImmersion U.2.fromSpec := U.2.isOpenImmersion_fromSpec
+      apply (cancel_mono U.2.fromSpec).mp
       calc
         Spec.map (CommRingCat.ofHom ((Ideal.Quotient.mk (maximalIdeal R)).comp φΛR)) ≫
-            U.property.fromSpec = fK := by
+            U.2.fromSpec = fK := by
           rw [CommRingCat.ofHom_comp, Spec.map_comp, Category.assoc, hφΛR]
-        _ = Spec.map (CommRingCat.ofHom φΛk) ≫ U.property.fromSpec := hφΛk.symm
+        _ = Spec.map (CommRingCat.ofHom φΛk) ≫ U.2.fromSpec := hφΛk.symm
     exact congrArg CommRingCat.Hom.hom heq
   let qAlg : R →ₐ[Λ] (R ⧸ maximalIdeal R) := {
     toRingHom := Ideal.Quotient.mk (maximalIdeal R)
@@ -547,7 +547,7 @@ public theorem exists_finiteType_approximation_univ
     have hpeq : p₂ = Ideal.comap (qAlg.comp f₂).toRingHom
         (⊥ : Ideal (R ⧸ maximalIdeal R)) := by
       ext z
-      change f₂ z ∈ maximalIdeal R ↔
+      show f₂ z ∈ maximalIdeal R ↔
         Ideal.Quotient.mk (maximalIdeal R) (f₂ z) = 0
       exact Ideal.Quotient.eq_zero_iff_mem.symm
     rw [hpeq]
@@ -556,7 +556,7 @@ public theorem exists_finiteType_approximation_univ
       ∃ p : MvPolynomial (Fin s₂) Λ, r₀ - f₂ p ∈ maximalIdeal R := by
     obtain ⟨p, hp⟩ := hresSurj (qAlg r₀)
     refine ⟨p, Ideal.Quotient.eq_zero_iff_mem.mp ?_⟩
-    change (Ideal.Quotient.mk (maximalIdeal R)) (r₀ - f₂ p) = 0
+    show (Ideal.Quotient.mk (maximalIdeal R)) (r₀ - f₂ p) = 0
     rw [map_sub, sub_eq_zero]
     exact hp.symm
   have hspanB : Ideal.span (Set.range b) = maximalIdeal R := hb
@@ -587,7 +587,7 @@ public theorem exists_finiteType_approximation_univ
         f₂, a₂, Fin.append_right]
       rw [hr]
       simp [f₂, a₂, sub_mul, Finset.sum_sub_distrib]
-    change f₂ (p₀ + ∑ i, polys i * MvPolynomial.X (Fin.natAdd s₀ i)) - r₀ ∈
+    show f₂ (p₀ + ∑ i, polys i * MvPolynomial.X (Fin.natAdd s₀ i)) - r₀ ∈
       maximalIdeal R ^ 2
     rw [hcomb]
     apply Ideal.sum_mem
@@ -599,11 +599,11 @@ public theorem exists_finiteType_approximation_univ
   obtain ⟨hPnoeth, hPlocal, hPcomplete, gP, hgP, hglocal, φP, hφP,
     hφPsurj, hφPlocal, hφPunique⟩ :=
     AdicCompletion.exists_surjective_adicCompletionMap Λ R s₂ p₂ f₂ rfl hmod₂
-  have hUsite : B.Contains U.val :=
-    Scheme.size_lt_of_isOpenImmersion U.val.ι hS
+  have hUsite : B.Contains U.1 :=
+    Scheme.size_lt_of_isOpenImmersion U.1.ι hS
   have hΛsite : B.Contains (Spec (.of Λ)) := by
-    change (Spec Γ(S, U.val)).size < B.cutoff
-    rw [← Scheme.size_congr U.property.isoSpec]
+    show (Spec Γ(S, U.1)).size < B.cutoff
+    rw [← Scheme.size_congr U.2.isoSpec]
     exact hUsite
   have hRN : B.Contains (Spec (.of (R ⧸ maximalIdeal R ^ N))) :=
     contains_spec_quotient B hR (maximalIdeal R ^ N)
@@ -614,16 +614,16 @@ public theorem exists_finiteType_approximation_univ
     siteObjectHom B S hS hRN hR _ _ _ rfl
   let : 𝒳.val.p.IsFibered := 𝒳.isFiberedInGroupoids.isFibered
   let xRN := 𝒳.val.p.pullbackFiber x iR
-  let r : xRN.val ⟶ x.val := Functor.IsPreFibered.pullbackMap x.property iR
+  let r : xRN.1 ⟶ x.1 := Functor.IsPreFibered.pullbackMap x.2 iR
   have hr : 𝒳.val.p.IsStronglyCartesian iR r :=
     𝒳.isFiberedInGroupoids.isStronglyCartesian_homLift iR r
   obtain ⟨C, ringC, algC, fpC, toRC, hCsite, hfC, x', xU, δ, β, hδ, hβ, hβiso⟩ :=
-    exists_descent_of_limitPreserving_univ B S hS 𝒳 hp Λ U.property.fromSpec hΛsite R hR fR hφΛR x
+    exists_descent_of_limitPreserving_univ B S hS 𝒳 hp Λ U.2.fromSpec hΛsite R hR fR hφΛR x
   let : CommRing C := ringC
   let : Algebra Λ C := algC
   let : Algebra.FinitePresentation Λ C := fpC
   let fC : Spec (.of C) ⟶ S :=
-    Spec.map (CommRingCat.ofHom (algebraMap Λ C)) ≫ U.property.fromSpec
+    Spec.map (CommRingCat.ofHom (algebraMap Λ C)) ≫ U.2.fromSpec
   let lC := siteObjectHom B S hS hR hCsite fR fC
     (Spec.map (CommRingCat.ofHom toRC.toRingHom)) hfC
   obtain ⟨sC, qC, hqCsurj, hqCker⟩ :=
@@ -678,12 +678,12 @@ public theorem exists_finiteType_approximation_univ
   have hrelPmem (i : Fin rC) :
       MvPolynomial.aeval aP (bC i) ∈ RingHom.ker φP := by
     rw [RingHom.mem_ker]
-    change φPAlg (MvPolynomial.aeval aP (bC i)) = 0
+    show φPAlg (MvPolynomial.aeval aP (bC i)) = 0
     rw [← AlgHom.comp_apply, hEvalP]
     exact hbCzero i
   have hrelPspan (i : Fin rC) :
       MvPolynomial.aeval aP (bC i) ∈ Ideal.span (Set.range bP) := by
-    change MvPolynomial.aeval aP (bC i) ∈
+    show MvPolynomial.aeval aP (bC i) ∈
       Submodule.span P (Set.range bP)
     rw [hbP]
     exact hrelPmem i
@@ -742,23 +742,23 @@ public theorem exists_finiteType_approximation_univ
       simp only [rel, MvPolynomial.eval₂_sub, MvPolynomial.eval₂_sum,
         MvPolynomial.eval₂_mul, MvPolynomial.eval₂_X,
         MvPolynomial.eval₂_rename, MvPolynomial.eval₂_map]
-      change MvPolynomial.aeval aP (bC i) - ∑ j, cP i j * bP j = 0
+      show MvPolynomial.aeval aP (bC i) - ∑ j, cP i j * bP j = 0
       rw [hcP i, sub_self]
     | inr i =>
       simp only [rel, MvPolynomial.eval₂_sum,
         MvPolynomial.eval₂_mul, MvPolynomial.eval₂_X]
-      change (∑ j, kP i j * bP j) = 0
+      show (∑ j, kP i j * bP j) = 0
       exact hsyzygyP i
-  let qΛ : Ideal Λ := (U.property.primeIdealOf ⟨s, hsU⟩).asIdeal
+  let qΛ : Ideal Λ := (U.2.primeIdealOf ⟨s, hsU⟩).asIdeal
   have hqΛ : qΛ = Ideal.comap φΛR (maximalIdeal R) := by
     have hpointΛ :
         Spec.map (CommRingCat.ofHom φΛR) (closedPoint R) =
-          U.property.primeIdealOf ⟨s, hsU⟩ := by
-      let : IsOpenImmersion U.property.fromSpec := U.property.isOpenImmersion_fromSpec
-      apply U.property.fromSpec.isOpenEmbedding.injective
-      change (Spec.map (CommRingCat.ofHom φΛR) ≫ U.property.fromSpec)
-          (closedPoint R) = U.property.fromSpec (U.property.primeIdealOf ⟨s, hsU⟩)
-      rw [hφΛR, U.property.fromSpec_primeIdealOf, hs]
+          U.2.primeIdealOf ⟨s, hsU⟩ := by
+      let : IsOpenImmersion U.2.fromSpec := U.2.isOpenImmersion_fromSpec
+      apply U.2.fromSpec.isOpenEmbedding.injective
+      show (Spec.map (CommRingCat.ofHom φΛR) ≫ U.2.fromSpec)
+          (closedPoint R) = U.2.fromSpec (U.2.primeIdealOf ⟨s, hsU⟩)
+      rw [hφΛR, U.2.fromSpec_primeIdealOf, hs]
     exact congrArg PrimeSpectrum.asIdeal hpointΛ.symm
   have hgf : gP.comp φΛT = φΛR := by
     ext z
@@ -769,14 +769,14 @@ public theorem exists_finiteType_approximation_univ
     ext z
     simp only [Ideal.mem_comap]
     rw [← IsLocalRing.maximalIdeal_comap gP]
-    change gP (φΛT z) ∈ maximalIdeal R ↔ φΛR z ∈ maximalIdeal R
+    show gP (φΛT z) ∈ maximalIdeal R ↔ φΛR z ∈ maximalIdeal R
     rw [← RingHom.comp_apply, hgf]
   let : Algebra Λ T := φΛT.toAlgebra
   let : qΛ.IsPrime := inferInstance
   let : Algebra Λ (S.presheaf.stalk s) :=
     S.presheaf.algebra_section_stalk ⟨s, hsU⟩
   let : IsLocalization.AtPrime (S.presheaf.stalk s) qΛ :=
-    U.property.isLocalization_stalk ⟨s, hsU⟩
+    U.2.isLocalization_stalk ⟨s, hsU⟩
   have hunitΛT : ∀ z : qΛ.primeCompl, IsUnit (φΛT z) := by
     intro z
     apply IsLocalRing.notMem_maximalIdeal.mp
@@ -794,7 +794,7 @@ public theorem exists_finiteType_approximation_univ
     have hloc : Algebra.EssFiniteType (MvPolynomial (Fin s₂) Λ) T :=
       Algebra.EssFiniteType.of_isLocalization T p₂.primeCompl
     apply RingHom.essFiniteType_algebraMap.mp
-    change φΛT.EssFiniteType
+    show φΛT.EssFiniteType
     exact (RingHom.FiniteType.essFiniteType
       (RingHom.finiteType_algebraMap.mpr
         (inferInstance : Algebra.FiniteType Λ (MvPolynomial (Fin s₂) Λ)))).comp
@@ -848,13 +848,13 @@ public theorem exists_finiteType_approximation_univ
       (Ideal.pow_le_self (by omega : N' ≠ 0)) (hcloseP _)
     have heq : ιB (bVec (Sum.inr (Sum.inl j))) =
         bP j - (bP j - ιB (bVec (Sum.inr (Sum.inl j)))) := by ring
-    change ιB (bVec (Sum.inr (Sum.inl j))) ∈ maximalIdeal P
+    show ιB (bVec (Sum.inr (Sum.inl j))) ∈ maximalIdeal P
     rw [heq]
     exact (maximalIdeal P).sub_mem (hbPmax j) hd
   let bB : Fin rP → B' := fun j ↦ bVec (Sum.inr (Sum.inl j))
   let JB : Ideal B' := Ideal.span (Set.range bB)
   have hJBle : JB ≤ mB := by
-    change Ideal.span (Set.range bB) ≤ mB
+    show Ideal.span (Set.range bB) ≤ mB
     rw [Ideal.span_le]
     rintro _ ⟨j, rfl⟩
     exact hbBmax j
@@ -883,7 +883,7 @@ public theorem exists_finiteType_approximation_univ
   let qA₀ : MvPolynomial (Fin sC) Λ →+* A₀ :=
     MvPolynomial.eval₂Hom φΛA₀ aA₀
   have hqA₀rel (i : Fin rC) : qA₀ (bC i) = 0 := by
-    change MvPolynomial.eval₂
+    show MvPolynomial.eval₂
       ((Ideal.Quotient.mk JB).comp φΛB)
       ((Ideal.Quotient.mk JB) ∘ aB) (bC i) = 0
     rw [← MvPolynomial.eval₂_comp_left, hBrel i]
@@ -935,11 +935,11 @@ public theorem exists_finiteType_approximation_univ
         Ideal.Quotient.mk (mA₀ ^ N) (φΛA₀ z) := by
     have hp : φP (φΛP z) = φΛR z := RingHom.congr_fun hφΛP z
     have hg : ιB (φΛB z) = φΛP z := ιB.commutes (φΛT z)
-    change eRtruncA₀ (Ideal.Quotient.mk _ (φΛR z)) =
+    show eRtruncA₀ (Ideal.Quotient.mk _ (φΛR z)) =
       Ideal.Quotient.mk _ (Ideal.Quotient.mk JB (φΛB z))
     rw [← hp]
     apply heApprox
-    change φΛP z - ιB (φΛB z) ∈ maximalIdeal P ^ N
+    show φΛP z - ιB (φΛB z) ∈ maximalIdeal P ^ N
     rw [hg, sub_self]
     exact zero_mem _
   have htruncRing₀ :
@@ -947,7 +947,7 @@ public theorem exists_finiteType_approximation_univ
           ((Ideal.Quotient.mk (mA₀ ^ N)).comp φΛA₀) =
         (Ideal.Quotient.mk ((maximalIdeal R) ^ N)).comp φΛR := by
     ext z
-    change eRtruncA₀.symm (Ideal.Quotient.mk (mA₀ ^ N) (φΛA₀ z)) =
+    show eRtruncA₀.symm (Ideal.Quotient.mk (mA₀ ^ N) (φΛA₀ z)) =
       Ideal.Quotient.mk ((maximalIdeal R) ^ N) (φΛR z)
     exact eRtruncA₀.symm_apply_eq.mpr (heRtruncA₀_Λ z).symm
   have heRtruncA₀_aC (i : Fin sC) :
@@ -969,7 +969,7 @@ public theorem exists_finiteType_approximation_univ
     have hpoly : f.comp qC.toRingHom = g.comp qC.toRingHom := by
       apply MvPolynomial.ringHom_ext
       · intro z
-        change eRtruncA₀ (Ideal.Quotient.mk _
+        show eRtruncA₀ (Ideal.Quotient.mk _
             (toRC (qC (MvPolynomial.C z)))) =
           Ideal.Quotient.mk _ (qCA₀ (qC (MvPolynomial.C z)))
         rw [← MvPolynomial.algebraMap_eq, qC.commutes, toRC.commutes]
@@ -978,12 +978,12 @@ public theorem exists_finiteType_approximation_univ
         rw [h]
         exact heRtruncA₀_Λ z
       · intro i
-        change eRtruncA₀ (Ideal.Quotient.mk _ (aC i)) =
+        show eRtruncA₀ (Ideal.Quotient.mk _ (aC i)) =
           Ideal.Quotient.mk _ (qCA₀ (qC (MvPolynomial.X i)))
         rw [show qCA₀ (qC (MvPolynomial.X i)) = qA₀ (MvPolynomial.X i) from
           RingHom.congr_fun hqCA₀ (MvPolynomial.X i)]
         simpa only [qA₀, MvPolynomial.eval₂Hom_X'] using heRtruncA₀_aC i
-    change f = g
+    show f = g
     apply RingHom.ext
     intro c
     obtain ⟨p, rfl⟩ := hqCsurj c
@@ -997,7 +997,7 @@ public theorem exists_finiteType_approximation_univ
     have h := RingHom.congr_fun htruncC c₀
     change eRtruncA₀ (Ideal.Quotient.mk _ (toRC c₀)) =
       Ideal.Quotient.mk _ (qCA₀ c₀) at h
-    change eRtruncA₀.symm (Ideal.Quotient.mk _ (qCA₀ c₀)) =
+    show eRtruncA₀.symm (Ideal.Quotient.mk _ (qCA₀ c₀)) =
       Ideal.Quotient.mk _ (toRC c₀)
     rw [← h, eRtruncA₀.symm_apply_apply]
   let : IsIso β := hβiso
@@ -1010,7 +1010,7 @@ public theorem exists_finiteType_approximation_univ
       (𝟙 (siteObject B S hS hR fR)) (inv β) := by
     let := hβinv
     infer_instance
-  let rU : xRN.val ⟶ xU.val := r ≫ inv β
+  let rU : xRN.1 ⟶ xU.1 := r ≫ inv β
   have hrU : 𝒳.val.p.IsStronglyCartesian iR rU := by
     let : 𝒳.val.p.IsStronglyCartesian iR r := hr
     have h : 𝒳.val.p.IsStronglyCartesian
@@ -1023,7 +1023,7 @@ public theorem exists_finiteType_approximation_univ
   let : Algebra Λ B' := φΛB.toAlgebra
   have hEssΛB' : Algebra.EssFiniteType Λ B' := by
     apply RingHom.essFiniteType_algebraMap.mp
-    change φΛB.EssFiniteType
+    show φΛB.EssFiniteType
     exact (RingHom.essFiniteType_algebraMap.mpr hEssΛT).comp
       (RingHom.essFiniteType_algebraMap.mpr
         (inferInstance : Algebra.EssFiniteType T B'))
@@ -1040,7 +1040,7 @@ public theorem exists_finiteType_approximation_univ
   let eAlg : (R ⧸ maximalIdeal R ^ N) ≃ₐ[Λ] (A₀ ⧸ mA₀ ^ N) :=
     AlgEquiv.ofRingEquiv (f := eRtruncA₀) (by
       intro z
-      change eRtruncA₀ (Ideal.Quotient.mk ((maximalIdeal R) ^ N) (φΛR z)) =
+      show eRtruncA₀ (Ideal.Quotient.mk ((maximalIdeal R) ^ N) (φΛR z)) =
         Ideal.Quotient.mk (mA₀ ^ N) (φΛA₀ z)
       exact heRtruncA₀_Λ z)
   let : Module.Finite Λ (R ⧸ maximalIdeal R) :=
@@ -1061,14 +1061,14 @@ public theorem exists_finiteType_approximation_univ
     Scheme.size_Spec_lt_of_finiteType B.aleph0_lt_cutoff
       B.cutoff_isStrongPrelimit Λ Afin hΛsite
   let fAfin : Spec (.of Afin) ⟶ S :=
-    Spec.map (CommRingCat.ofHom (algebraMap Λ Afin)) ≫ U.property.fromSpec
+    Spec.map (CommRingCat.ofHom (algebraMap Λ Afin)) ≫ U.2.fromSpec
   have hAfinLocFinite : LocallyOfFiniteType fAfin := by
     dsimp [fAfin]
     have : LocallyOfFiniteType
         (Spec.map (CommRingCat.ofHom (algebraMap Λ Afin))) :=
       (HasRingHomProperty.Spec_iff (P := @LocallyOfFiniteType)).mpr
         (RingHom.finiteType_algebraMap.mpr inferInstance)
-    have : IsOpenImmersion U.property.fromSpec := U.property.isOpenImmersion_fromSpec
+    have : IsOpenImmersion U.2.fromSpec := U.2.isOpenImmersion_fromSpec
     infer_instance
   have hAfinQuasi : QuasiCompact fAfin := quasiCompact_of_compactSpace _
   have hqCAfinGeom :
@@ -1079,7 +1079,7 @@ public theorem exists_finiteType_approximation_univ
     siteObjectHom B S hS hAfinSite hCsite fAfin fC
       (Spec.map (CommRingCat.ofHom qCAfin.toRingHom)) hqCAfinGeom
   let xAfin := 𝒳.val.p.pullbackFiber x' uFin
-  let aAfin : xAfin.val ⟶ x'.val := Functor.IsPreFibered.pullbackMap x'.property uFin
+  let aAfin : xAfin.1 ⟶ x'.1 := Functor.IsPreFibered.pullbackMap x'.2 uFin
   have haAfin : 𝒳.val.p.IsStronglyCartesian uFin aAfin :=
     𝒳.isFiberedInGroupoids.isStronglyCartesian_homLift uFin aAfin
   let Mfin : Submonoid Afin := Mbar.map (Subalgebra.inclusion hAbarAfin).toRingHom
@@ -1100,7 +1100,7 @@ public theorem exists_finiteType_approximation_univ
       ((Ideal.Quotient.mk (mAfin ^ N)).comp qCAfin.toRingHom) =
       (Ideal.Quotient.mk ((maximalIdeal R) ^ N)).comp toRC.toRingHom := by
     ext a
-    change eRtruncA₀.symm (eFinN (Ideal.Quotient.mk _ (qCAfin a))) = _
+    show eRtruncA₀.symm (eFinN (Ideal.Quotient.mk _ (qCAfin a))) = _
     rw [heFinN]
     have hq : inc (qCAfin a) = qCA₀ a := AlgHom.congr_fun hqCAfin a
     rw [hq]
@@ -1109,14 +1109,14 @@ public theorem exists_finiteType_approximation_univ
       ((Ideal.Quotient.mk (mAfin ^ N)).comp (algebraMap Λ Afin)) =
       (Ideal.Quotient.mk ((maximalIdeal R) ^ N)).comp φΛR := by
     ext z
-    change eRtruncA₀.symm (eFinN (Ideal.Quotient.mk _ (algebraMap Λ Afin z))) = _
+    show eRtruncA₀.symm (eFinN (Ideal.Quotient.mk _ (algebraMap Λ Afin z))) = _
     rw [heFinN]
-    change eRtruncA₀.symm (Ideal.Quotient.mk _ (φΛA₀ z)) = _
+    show eRtruncA₀.symm (Ideal.Quotient.mk _ (φΛA₀ z)) = _
     exact RingHom.congr_fun htruncRing₀ z
   have htruncFinGeom : Spec.map (CommRingCat.ofHom φ.symm.toRingHom) ≫
       Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (mAfin ^ N))) ≫ fAfin =
       Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk ((maximalIdeal R) ^ N))) ≫ fR :=
-    specMap_truncation_square U.property.fromSpec (algebraMap Λ Afin)
+    specMap_truncation_square U.2.fromSpec (algebraMap Λ Afin)
       (Ideal.Quotient.mk (mAfin ^ N)) φΛR (Ideal.Quotient.mk ((maximalIdeal R) ^ N))
       φ.symm.toRingHom fAfin fR rfl hφΛR htruncFinΛ
   have hFinNsite : B.Contains (Spec (.of (Afin ⧸ mAfin ^ N))) :=
@@ -1134,12 +1134,12 @@ public theorem exists_finiteType_approximation_univ
   have : IsIso eBase := by
     apply (isIso_iff_of_reflects_iso eBase (Over.forget (B.obj hS))).mp
     apply (ObjectProperty.isIso_hom_iff _).mp
-    change IsIso (Spec.map (CommRingCat.ofHom φ.symm.toRingHom))
+    show IsIso (Spec.map (CommRingCat.ofHom φ.symm.toRingHom))
     let : IsIso (CommRingCat.ofHom φ.symm.toRingHom) :=
       Iso.isIso_hom φ.symm.toCommRingCatIso
     infer_instance
   let xFinN := 𝒳.val.p.pullbackFiber xAfin iFin
-  let aFinN : xFinN.val ⟶ xAfin.val := Functor.IsPreFibered.pullbackMap xAfin.property iFin
+  let aFinN : xFinN.1 ⟶ xAfin.1 := Functor.IsPreFibered.pullbackMap xAfin.2 iFin
   have haFinN : 𝒳.val.p.IsStronglyCartesian iFin aFinN :=
     𝒳.isFiberedInGroupoids.isStronglyCartesian_homLift iFin aFinN
   have hbaseFin : iR ≫ lC = eBase ≫ (iFin ≫ uFin) := by
@@ -1151,7 +1151,7 @@ public theorem exists_finiteType_approximation_univ
   let : 𝒳.val.p.IsStronglyCartesian iFin aFinN := haFinN
   let : 𝒳.val.p.IsStronglyCartesian uFin aAfin := haAfin
   let : 𝒳.val.p.IsHomLift (iR ≫ lC) (rU ≫ δ) := hrUδ.toIsHomLift
-  let eFinObj : xRN.val ⟶ xFinN.val := Functor.IsStronglyCartesian.map 𝒳.val.p
+  let eFinObj : xRN.1 ⟶ xFinN.1 := Functor.IsStronglyCartesian.map 𝒳.val.p
     (iFin ≫ uFin) (aFinN ≫ aAfin) hbaseFin (rU ≫ δ)
   have heFinObjLift : 𝒳.val.p.IsHomLift eBase eFinObj := by
     dsimp only [eFinObj]
@@ -1162,7 +1162,7 @@ public theorem exists_finiteType_approximation_univ
       𝒳.isFiberedInGroupoids.isStronglyCartesian_homLift eBase eFinObj
     exact Functor.IsStronglyCartesian.isIso_of_base_isIso 𝒳.val.p eBase eFinObj
   have hJP : Ideal.map ιB.toRingHom JB = Ideal.span (Set.range bP') := by
-    change Ideal.map ιB.toRingHom (Ideal.span (Set.range bB)) = _
+    show Ideal.map ιB.toRingHom (Ideal.span (Set.range bB)) = _
     rw [Ideal.map_span, ← Set.range_comp']
     rfl
   obtain ⟨gr, hgrGrade, hgrZero⟩ := exists_gradedRingEquiv_of_approximation

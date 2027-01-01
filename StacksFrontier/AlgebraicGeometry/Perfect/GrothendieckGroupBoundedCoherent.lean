@@ -97,10 +97,11 @@ theorem exists_addEquiv_K0_bounded_K0_boundedCoherent (X : Scheme.{u})
                 ⟨⟨0, inferInstance⟩, ⟨0, inferInstance⟩⟩⟩ :
                 DerivedCategory.Bounded
                   (Stacks.SheafOfModules.CoherentModules X.ringCatSheaf)))) =
-            QuotientAddGroup.mk (FreeAbelianGroup.of K) :=
-  (exists_addEquiv_coherentKZero_K0_bounded X).elim fun e₁ h₁ =>
-    (exists_addEquiv_coherentKZero_K0 X).elim fun e₂ h₂ =>
-      ⟨e₁.symm.trans e₂, fun F K hK =>
-        (congrArg e₂ (e₁.symm_apply_eq.mpr (h₁ F).symm)).trans (h₂.2 F K hK)⟩
+            QuotientAddGroup.mk (FreeAbelianGroup.of K) := by
+  obtain ⟨e₁, h₁⟩ := exists_addEquiv_coherentKZero_K0_bounded X
+  obtain ⟨e₂, -, h₂⟩ := exists_addEquiv_coherentKZero_K0 X
+  refine ⟨e₁.symm.trans e₂, fun F K hK => ?_⟩
+  rw [AddEquiv.trans_apply, ← h₁ F, AddEquiv.symm_apply_apply]
+  exact h₂ F K hK
 
 end AlgebraicGeometry

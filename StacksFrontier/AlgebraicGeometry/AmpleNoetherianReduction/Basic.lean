@@ -201,7 +201,7 @@ theorem isHomeomorph_base_subschemeι_reduction (X : Scheme.{u}) :
     IsHomeomorph (vanishingIdeal (⊤ : Closeds X)).subschemeι.base :=
   isHomeomorph_iff_isEmbedding_surjective.mpr
     ⟨(vanishingIdeal (⊤ : Closeds X)).subschemeι.isClosedEmbedding.isEmbedding,
-      (surjective_subschemeι_reduction X).surj⟩
+      (surjective_subschemeι_reduction X).1⟩
 
 /-- **A scheme whose reduction has Noetherian underlying space has Noetherian underlying
 space.** The two spaces are homeomorphic. -/

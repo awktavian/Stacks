@@ -42,19 +42,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
-without this shortcut). -/
-local instance (priority := high) fpqcCoveringAtlas_hasPullback
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
-/-- Discrete limits of presheaves on the big fppf site over `S` (instance search times out
-without this shortcut). -/
-local instance (priority := high) fpqcCoveringAtlas_hasLimitsOfShape_discrete (J : Type) :
-    HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  inferInstance
-
 /-- The fpqc condition of Stacks 03MQ is unchanged by precomposing every member of a family
 with an isomorphism. -/
 theorem isFpqcCovering_isoComp {I : Type v}
@@ -127,7 +114,7 @@ theorem isFpqcCovering_iff_pullback_atlas
     have himages_cover : (Set.univ : Set ((BigAffineFppf.toScheme B S hS).obj T)) ⊆
         ⋃ V : ((BigFppfOver.toScheme B S hS).obj P).affineOpens,
           ((BigFppfOver.toScheme B S hS).map pT).base ''
-            (V.val : Set ((BigFppfOver.toScheme B S hS).obj P)) := by
+            (V.1 : Set ((BigFppfOver.toScheme B S hS).obj P)) := by
       intro x _
       obtain ⟨y, hy⟩ := ((BigFppfOver.toScheme B S hS).map pT).surjective x
       obtain ⟨_, ⟨V, hV, rfl⟩, hyV, -⟩ :=
@@ -139,23 +126,23 @@ theorem isFpqcCovering_iff_pullback_atlas
           (b := Set.univ)
           (c := fun V : ((BigFppfOver.toScheme B S hS).obj P).affineOpens ↦
             ((BigFppfOver.toScheme B S hS).map pT).base ''
-              (V.val : Set ((BigFppfOver.toScheme B S hS).obj P)))
-          (fun V _ ↦ ((BigFppfOver.toScheme B S hS).map pT).isOpenMap _ V.val.isOpen)
+              (V.1 : Set ((BigFppfOver.toScheme B S hS).obj P)))
+          (fun V _ ↦ ((BigFppfOver.toScheme B S hS).map pT).isOpenMap _ V.1.isOpen)
           (by simpa using himages_cover)
     choose jP hjP using fun V : ((BigFppfOver.toScheme B S hS).obj P).affineOpens ↦
-      exists_openSiteObject'_hom P V.val
+      exists_openSiteObject'_hom P V.1
     let Wobj (V : ((BigFppfOver.toScheme B S hS).obj P).affineOpens) :
-        BigAffineFppf B S hS := ⟨openSiteObject' P V.val, V.property⟩
+        BigAffineFppf B S hS := ⟨openSiteObject' P V.1, V.property⟩
     let jT (V : ((BigFppfOver.toScheme B S hS).obj P).affineOpens) : Wobj V ⟶ T :=
       ObjectProperty.homMk (jP V ≫ pT)
     let jU (V : ((BigFppfOver.toScheme B S hS).obj P).affineOpens) :
         yoneda.obj ((BigAffineFppf.inclusion B S hS).obj (Wobj V)) ⟶ yoneda.obj U :=
       yoneda.map (jP V ≫ pU)
-    let O : PreZeroHypercover T := { I₀ := J, X := fun V ↦ Wobj V.val, f := fun V ↦ jT V.val }
+    let O : PreZeroHypercover T := { I₀ := J, X := fun V ↦ Wobj V.1, f := fun V ↦ jT V.1 }
     have hmap (V : J) : (BigAffineFppf.toScheme B S hS).map (O.f V) =
-        (V.val).val.ι ≫ (BigFppfOver.toScheme B S hS).map pT := by
-      change (BigFppfOver.toScheme B S hS).map (jP V.val ≫ pT) =
-        (V.val).val.ι ≫ (BigFppfOver.toScheme B S hS).map pT
+        (V.1).1.ι ≫ (BigFppfOver.toScheme B S hS).map pT := by
+      show (BigFppfOver.toScheme B S hS).map (jP V.1 ≫ pT) =
+        (V.1).1.ι ≫ (BigFppfOver.toScheme B S hS).map pT
       rw [Functor.map_comp, hjP]
     have hOcover_etale : Presieve.ofArrows
         (fun V ↦ (BigAffineFppf.toScheme B S hS).obj (O.X V))
@@ -167,7 +154,7 @@ theorem isFpqcCovering_iff_pullback_atlas
       · obtain ⟨V, hVJ, y, hyV, hyx⟩ := Set.mem_iUnion₂.mp (hJcover (Set.mem_univ x))
         refine ⟨⟨V, hVJ⟩, ⟨y, hyV⟩, ?_⟩
         rw [hmap ⟨V, hVJ⟩]
-        change ((BigFppfOver.toScheme B S hS).map pT).base y = x
+        show ((BigFppfOver.toScheme B S hS).map pT).base y = x
         exact hyx
       · rw [hmap V]
         infer_instance
@@ -175,7 +162,7 @@ theorem isFpqcCovering_iff_pullback_atlas
         Scheme.fpqcPrecoverage ((BigAffineFppf.toScheme B S hS).obj T) :=
       Scheme.etalePrecoverage_le_fpqcPrecoverage _
         (by simpa [O, PreZeroHypercover.presieve₀_map] using hOcover_etale)
-    choose E hEfinite hEcover hEfactor using fun V : J ↦ hf.2 (Wobj V.val) (jU V.val)
+    choose E hEfinite hEcover hEfactor using fun V : J ↦ hf.2 (Wobj V.1) (jU V.1)
     have : Finite J := hJfinite.to_subtype
     have (V : J) : Finite (E V).I₀ := hEfinite V
     let W : PreZeroHypercover T :=
@@ -184,8 +171,8 @@ theorem isFpqcCovering_iff_pullback_atlas
         f := fun ij ↦ (E ij.1).f ij.2 ≫ O.f ij.1 }
     refine ⟨W, inferInstance, ?_, fun ij ↦ ?_⟩
     · have hcomp := Precoverage.comp_mem_coverings (J := Scheme.fpqcPrecoverage)
-        (X := fun V : J ↦ (BigAffineFppf.toScheme B S hS).obj (Wobj V.val))
-        (f := fun V : J ↦ (BigAffineFppf.toScheme B S hS).map (jT V.val))
+        (X := fun V : J ↦ (BigAffineFppf.toScheme B S hS).obj (Wobj V.1))
+        (f := fun V : J ↦ (BigAffineFppf.toScheme B S hS).map (jT V.1))
         (by simpa [O, PreZeroHypercover.presieve₀_map] using hOcover)
         (Y := fun (V : J) k ↦ (BigAffineFppf.toScheme B S hS).obj ((E V).X k))
         (g := fun (V : J) k ↦ (BigAffineFppf.toScheme B S hS).map ((E V).f k))
@@ -193,18 +180,18 @@ theorem isFpqcCovering_iff_pullback_atlas
       simpa [W, O, PreZeroHypercover.presieve₀_map, Functor.map_comp] using hcomp
     · obtain ⟨i, b, hb⟩ := hEfactor ij.1 ij.2
       refine ⟨i, b ≫ pullback.snd a (f i).hom, ?_⟩
-      have hj : jU ij.1.val ≫ a =
-          yoneda.map (jP ij.1.val ≫ pT) ≫ h := by
+      have hj : jU ij.1.1 ≫ a =
+          yoneda.map (jP ij.1.1 ≫ pT) ≫ h := by
         simp only [jU, Functor.map_comp, Category.assoc, ← hpb.w]
       calc
         (b ≫ pullback.snd a (f i).hom) ≫ (f i).hom =
             b ≫ pullback.fst a (f i).hom ≫ a := by
               rw [Category.assoc, pullback.condition]
         _ = yoneda.map ((BigAffineFppf.inclusion B S hS).map ((E ij.1).f ij.2)) ≫
-            jU ij.1.val ≫ a := by
+            jU ij.1.1 ≫ a := by
               simpa [Category.assoc] using congrArg (fun q ↦ q ≫ a) hb
         _ = yoneda.map ((BigAffineFppf.inclusion B S hS).map ((E ij.1).f ij.2)) ≫
-            yoneda.map (jP ij.1.val ≫ pT) ≫ h := by rw [hj]
+            yoneda.map (jP ij.1.1 ≫ pT) ≫ h := by rw [hj]
         _ = yoneda.map ((BigAffineFppf.inclusion B S hS).map (W.f ij)) ≫ h := by
               simp [W, O, jT, Functor.map_comp, Category.assoc]
 

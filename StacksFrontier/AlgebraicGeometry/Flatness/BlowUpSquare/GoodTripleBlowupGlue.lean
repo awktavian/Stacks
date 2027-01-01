@@ -95,11 +95,11 @@ theorem isEffectiveCartierDivisor_of_forall_comap {X : Scheme.{u}} (J : X.IdealS
     Stacks.Blowup.exists_affineOpens_ideal_eq_span_le (J.comap (q i)) (h i) z ⊤ trivial
   have hsurj : Function.Surjective ((q i).appIso (V : (Y i).Opens)).inv.hom :=
     (ConcreteCategory.bijective_of_isIso _).2
-  refine ⟨q i ''ᵁ (V : (Y i).Opens), V.property.image_of_isOpenImmersion (q i), ⟨z, hzV, rfl⟩,
+  refine ⟨q i ''ᵁ (V : (Y i).Opens), V.2.image_of_isOpenImmersion (q i), ⟨z, hzV, rfl⟩,
     ((q i).appIso (V : (Y i).Opens)).inv g,
     isRegular_ringEquiv ((q i).appIso (V : (Y i).Opens)).symm.commRingCatIsoToRingEquiv hg, ?_⟩
   rw [← Ideal.map_comap_of_surjective _ hsurj
-      (J.ideal ⟨q i ''ᵁ (V : (Y i).Opens), V.property.image_of_isOpenImmersion (q i)⟩),
+      (J.ideal ⟨q i ''ᵁ (V : (Y i).Opens), V.2.image_of_isOpenImmersion (q i)⟩),
     ← Scheme.IdealSheafData.ideal_comap_of_isOpenImmersion J (q i) V, hgen, Ideal.map_span,
     Set.image_singleton]
 
@@ -133,7 +133,7 @@ theorem isGoodTriple_pullback_iff {Y : Scheme.{u}} (h : Y ⟶ S.X)
   · intro hgood y hy
     obtain ⟨C', hyC', hC'⟩ := hgood y hy
     obtain ⟨C, hyC⟩ := S.exists_chart_mem (h.base y)
-    let W : Y.Opens := C'.U.val
+    let W : Y.Opens := C'.U.1
     obtain ⟨-, ⟨V, hVaff, rfl⟩, hyV, hVsub⟩ :=
       Y.isBasis_affineOpens.exists_subset_of_mem_open
         (show y ∈ (W : Set Y) ∩ (h ⁻¹ᵁ (C.U : S.X.Opens) : Set Y) from ⟨hyC', hyC⟩)
@@ -196,11 +196,11 @@ theorem isGoodOver_of_forall_comp {Y : Scheme.{u}} (h : Y ⟶ S.X) {ι : Type*}
   refine ⟨hD, (isGoodTriple_pullback_iff h hD).2 fun y hy => ?_⟩
   obtain ⟨i, v, rfl⟩ := hq y
   have hv : v ∈ (S.D.comap (q i ≫ h)).supportSet := by
-    change v ∈ (S.D.comap (q i ≫ h)).support
+    show v ∈ (S.D.comap (q i ≫ h)).support
     rwa [Scheme.IdealSheafData.comap_comp, Scheme.IdealSheafData.support_comap]
   obtain ⟨C, V, hV, hvV, hprin⟩ :=
     (isGoodTriple_pullback_iff _ (hgood i).pullbackDefined).1 (hgood i).isGoodTriple v hv
-  let W : Y.affineOpens := ⟨q i ''ᵁ (V : (Z i).Opens), V.property.image_of_isOpenImmersion (q i)⟩
+  let W : Y.affineOpens := ⟨q i ''ᵁ (V : (Z i).Opens), V.2.image_of_isOpenImmersion (q i)⟩
   have hW : (W : Y.Opens) ≤ h ⁻¹ᵁ (C.U : S.X.Opens) := by
     rintro _ ⟨w, hw, rfl⟩
     exact hV hw

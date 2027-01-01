@@ -122,9 +122,9 @@ theorem isLimitPreservingOnObjects_smallHomsModelMap
   let jY := ShrinkHoms.functor.{u} 𝒴.val.obj
   have hX : 𝒳.val.p.IsFiberedInGroupoids := 𝒳.isFiberedInGroupoids
   have hY : 𝒴.val.p.IsFiberedInGroupoids := 𝒴.isFiberedInGroupoids
-  let x₀ : 𝒳.val.p.Fiber (inc.obj c.pt) := ⟨iX.obj x.val, x.property⟩
-  let y₀ : 𝒴.val.p.Fiber (inc.obj (D.obj i)) := ⟨iY.obj y.val, y.property⟩
-  let γ₀ : (CatFiberedInGroupoids.homFunctor f).obj x₀.val ⟶ y₀.val := iY.map γ
+  let x₀ : 𝒳.val.p.Fiber (inc.obj c.pt) := ⟨iX.obj x.1, x.2⟩
+  let y₀ : 𝒴.val.p.Fiber (inc.obj (D.obj i)) := ⟨iY.obj y.1, y.2⟩
+  let γ₀ : (CatFiberedInGroupoids.homFunctor f).obj x₀.1 ⟶ y₀.1 := iY.map γ
   have hγ₀ : 𝒴.val.p.IsStronglyCartesian (inc.map (c.π.app i)) γ₀ := by
     have : 𝒴.val.p.IsHomLift (inc.map (c.π.app i)) γ₀ :=
       (Functor.isHomLift_comp_iff iY 𝒴.val.p _ γ).1 hγ.toIsHomLift
@@ -132,12 +132,11 @@ theorem isLimitPreservingOnObjects_smallHomsModelMap
   obtain ⟨i', j, x', xU, δ, β, γ', hδ, hβ, hβiso, hγ', hcomm⟩ := hf I D c hc i y₀ x₀ γ₀ hγ₀
   have eY' : ∀ {a b : ShrinkHoms 𝒴.val.obj} (φ : a ⟶ b), jY.map (iY.map φ) = φ :=
     fun φ => (equivShrink _).apply_symm_apply φ
-  refine ⟨i', j, ⟨jX.obj x'.val, x'.property⟩, ⟨jX.obj xU.val, xU.property⟩, jX.map δ, jX.map β,
-      jY.map γ', ?_,
+  refine ⟨i', j, ⟨jX.obj x'.1, x'.2⟩, ⟨jX.obj xU.1, xU.2⟩, jX.map δ, jX.map β, jY.map γ', ?_,
     isHomLift_map_shrinkHoms_functor _ β hβ, Functor.map_isIso jX β, ?_, ?_⟩
   · exact isStronglyCartesian_map_shrinkHoms_functor _ δ hδ.toIsHomLift
   · exact isStronglyCartesian_map_shrinkHoms_functor _ γ' hγ'.toIsHomLift
-  · change jY.map (f.hom.toFunctor.map (iX.map (jX.map δ))) ≫ jY.map γ' =
+  · show jY.map (f.hom.toFunctor.map (iX.map (jX.map δ))) ≫ jY.map γ' =
       jY.map (f.hom.toFunctor.map (iX.map (jX.map β))) ≫ γ
     rw [map_inverse_map_shrinkHoms_functor, map_inverse_map_shrinkHoms_functor, ← eY' γ]
     exact (jY.map_comp _ _).symm.trans ((congrArg jY.map hcomm).trans (jY.map_comp _ _))

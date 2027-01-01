@@ -574,7 +574,7 @@ public theorem secondOrderThickeningι_isFirstOrderThickening :
   funext V
   rw [show ((secondOrderThickeningι T Y f).ker ^ 2).ideal V =
       ((secondOrderThickeningι T Y f).ker.ideal V) ^ 2 from rfl, Scheme.Hom.ker_apply]
-  exact secondOrderThickening_ker_proj_sq T Y f (firstOrderThickeningOpen T Y f (op V.val))
+  exact secondOrderThickening_ker_proj_sq T Y f (firstOrderThickeningOpen T Y f (op V.1))
 
 /-- The immersion `T ⟶ T''` is a closed immersion, being the composite of the closed immersions
 `T ⟶ T'` and `T' ⟶ T''`. -/
@@ -600,7 +600,7 @@ public theorem secondOrderThickeningιT_isNthOrderThickening :
   funext V
   rw [show ((secondOrderThickeningιT T Y f).ker ^ 3).ideal V =
       ((secondOrderThickeningιT T Y f).ker.ideal V) ^ 3 from rfl, Scheme.Hom.ker_apply]
-  exact secondOrderThickening_ker_cube T Y f (secondOrderThickeningOpen T Y f (op V.val))
+  exact secondOrderThickening_ker_cube T Y f (secondOrderThickeningOpen T Y f (op V.1))
 
 /-- `T ⟶ T''` is a thickening of schemes. -/
 public theorem secondOrderThickeningιT_isThickening :
@@ -782,7 +782,7 @@ public theorem secondOrderThickeningIdealSheaf_eq_moduleKernel :
   intro W
   apply Submodule.ext
   intro x
-  change secondOrderExtFst x ∈ A.thickening.target.ideal.obj
+  show secondOrderExtFst x ∈ A.thickening.target.ideal.obj
       (secondOrderThickeningOpen A.thickening.target S.S.scheme A.toBase.hom W) ↔
     A.thickening.immersion.c.app
       (secondOrderThickeningOpen A.thickening.target S.S.scheme A.toBase.hom W)
@@ -885,7 +885,7 @@ public abbrev secondOrderThickeningSchemeThickening : SchemeThickening.{u} where
     rw [Scheme.Hom.ker_apply]
     exact congrArg (fun I : (SheafOfModules.unit (secondOrderThickeningScheme
       A.thickening.target S.S.scheme A.toBase.hom).ringCatSheaf).Submodule =>
-        I.obj (op V.val)) (secondOrderThickeningIdealSheaf_eq_moduleKernel S A)
+        I.obj (op V.1)) (secondOrderThickeningIdealSheaf_eq_moduleKernel S A)
 
 /-- **`(U, T'', δ'')` is an object of `CRIS(X/S)`.**  This is the final assertion of
 [Stacks, Tag 07J3]: the second-order universal thickening of an object of the crystalline

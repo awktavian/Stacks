@@ -84,13 +84,13 @@ theorem map_add_of_naturality {C : Type*} [Category* C] [Preadditive C] [HasBina
     rfl
   let w := F.map (biprod.inl : X ⟶ X ⊞ X) a + F.map biprod.inr b
   have hfst : F.map biprod.fst w = a := by
-    change F.map biprod.fst (F.map biprod.inl a + F.map biprod.inr b) = a
+    show F.map biprod.fst (F.map biprod.inl a + F.map biprod.inr b) = a
     rw [_root_.map_add, hF, hF, biprod.inl_fst, biprod.inr_fst, hF1, hF0, add_zero]
   have hsnd : F.map biprod.snd w = b := by
-    change F.map biprod.snd (F.map biprod.inl a + F.map biprod.inr b) = b
+    show F.map biprod.snd (F.map biprod.inl a + F.map biprod.inr b) = b
     rw [_root_.map_add, hF, hF, biprod.inl_snd, biprod.inr_snd, hF1, hF0, zero_add]
   have hsum : F.map (biprod.desc (𝟙 X) (𝟙 X)) w = a + b := by
-    change F.map (biprod.desc (𝟙 X) (𝟙 X)) (F.map biprod.inl a + F.map biprod.inr b) = a + b
+    show F.map (biprod.desc (𝟙 X) (𝟙 X)) (F.map biprod.inl a + F.map biprod.inr b) = a + b
     rw [_root_.map_add, hF, hF, biprod.inl_desc, biprod.inr_desc, hF1, hF1]
   have hdec : ∀ c : G.obj (X ⊞ X),
       c = G.map biprod.inl (G.map biprod.fst c) + G.map biprod.inr (G.map biprod.snd c) := by
@@ -109,7 +109,7 @@ namespace AlgebraicGeometry
 
 section Main
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k))
   [IsCurve k f] [Smooth f] [GeometricallyConnected f] (kbar : Type u) [Field kbar]
   [Algebra k kbar] [IsAlgClosed kbar] [Algebra.IsAlgebraic k kbar]
   (Λ : Type) [Ring Λ] [Fintype Λ]
@@ -118,7 +118,7 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj
 /-- The restriction `pr⁻¹ℱ_ρ` of `ℱ_ρ` to `X_k̄`. -/
 abbrev geometricRepresentationRestriction
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) :
     EtaleModules.{u, 0} Λ (fieldBaseChange (Over.mk f) kbar) :=
@@ -133,7 +133,7 @@ restriction of the pulled back tautological section `u(ε)` along a unique morph
 object to the pullback `X_k̄ ×_X V` of the representing cover `V` of `ℱ_ρ`. -/
 def geometricGlobalSectionsCoverEquiv
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) :
     letI := connectedSpace_of_isCurve B X f
@@ -149,13 +149,13 @@ def geometricGlobalSectionsCoverEquiv
     (Equiv.ofBijective _ (bijective_map_moduleUnitSection Λ (fieldBaseChangeProj (Over.mk f) kbar)
       _ _ (isIso_sectionEquiv_symm_representationTautologicalSection B X _ Λ ρ) _)).symm
 
-omit [Smooth f] [GeometricallyConnected f] [IsAlgClosed kbar] in
+omit [IsAlgClosed kbar] in
 /-- The defining property of `AlgebraicGeometry.geometricGlobalSectionsCoverEquiv`: a global
 section restricts, over the final object, to the pulled back tautological section restricted along
 the corresponding morphism; and that morphism is the only one with this property. -/
 theorem geometricGlobalSectionsCoverEquiv_eq_iff
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)))
     (z : letI := connectedSpace_of_isCurve B X f
@@ -189,7 +189,7 @@ theorem geometricGlobalSectionsCoverEquiv_eq_iff
 section `X_k̄ ⟶ X_k̄ ×_X V`, that is by an `X`-morphism `X_k̄ ⟶ V`, evaluated at `η̄`. -/
 def geometricGlobalSectionsFibrePoint
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)))
     (t : Scheme.Etale.mk (𝟙 (fieldBaseChange (Over.mk f) kbar)) ⟶
@@ -213,7 +213,7 @@ of the geometric fibre of `V` at `x̄`, which is an element of `M`
 (`AlgebraicGeometry.representationFibreEquiv`). -/
 def geometricGlobalSectionsEval
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)))
     (z : letI := connectedSpace_of_isCurve B X f
@@ -238,11 +238,11 @@ lemma moduleUnitSection_map {Y Y' : Scheme.{u}} (g : Y' ⟶ Y) (F : EtaleModules
 /-- If a global section of `pr⁻¹ℱ_ρ'` corresponds to the morphism `t ≫ Vw` to the cover of `ℱ_ρ'`,
 where `t` corresponds to a section of `pr⁻¹ℱ_ρ`, its evaluation is that of `t` pushed along `m`. -/
 private theorem geometricGlobalSectionsEval_eq_of_coverEquiv_eq
-    {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k)) [IsCurve k f]
+    {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k)) [IsCurve k f]
     {kbar : Type u} [Field kbar] [Algebra k kbar] [Algebra.IsAlgebraic k kbar]
     (y : GeometricPoint (fieldBaseChange (Over.mk f) kbar))
     {ρ ρ' : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))}
     (z' : letI := connectedSpace_of_isCurve B X f
@@ -271,7 +271,7 @@ private theorem geometricGlobalSectionsEval_eq_of_coverEquiv_eq
         Vw) =
       (finiteEtaleFiberFunctor _).map m (geometricGlobalSectionsFibrePoint B X f kbar Λ y ρ t) := by
     refine Subtype.ext ?_
-    change y.hom ≫ 𝟙 _ ≫ (t.left ≫ ((Stacks.EtaleCohomology.smallEtaleBaseChange
+    show y.hom ≫ 𝟙 _ ≫ (t.left ≫ ((Stacks.EtaleCohomology.smallEtaleBaseChange
       (fieldBaseChangeProj (Over.mk f) kbar)).map Vw).left) ≫ pullback.fst _ _ =
       (y.hom ≫ 𝟙 _ ≫ t.left ≫ pullback.fst _ _) ≫ m.left
     rw [hm]
@@ -283,14 +283,14 @@ private theorem geometricGlobalSectionsEval_eq_of_coverEquiv_eq
     (geometricGlobalSectionsFibrePoint B X f kbar Λ y ρ' w)) hcov).trans
     (congrArg (representationFibreEquiv B X _ Λ ρ') hpt)
 
-omit [Smooth f] [GeometricallyConnected f] [IsAlgClosed kbar] in
+omit [IsAlgClosed kbar] in
 /-- **The evaluation is `Λ`-linear.** Multiplication by `a` on a global section of `pr⁻¹ℱ_ρ`
 corresponds to composing the `X`-morphism to the representing cover with the endomorphism of the
 cover representing multiplication by `a`, which acts on the geometric fibre as multiplication by
 `a` on `M`. -/
 theorem geometricGlobalSectionsEval_smul
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)))
     (a : Λ)
@@ -302,7 +302,7 @@ theorem geometricGlobalSectionsEval_smul
   let := connectedSpace_of_isCurve B X f
   set t := geometricGlobalSectionsCoverEquiv B X f kbar Λ y ρ z with ht
   have hz := (geometricGlobalSectionsCoverEquiv_eq_iff B X f kbar Λ y ρ z t).mp ht.symm
-  let Va := (SmallEtale.toEtaleSite B X.obj X.property).map
+  let Va := (SmallEtale.toEtaleSite B X.1 X.2).map
     ((finiteSmallEtaleToFiniteLocallyConstant B X).asEquivalence.inverse.map
       (representationSetSheafScalar B X _ Λ ρ a)).hom
   have hcov : geometricGlobalSectionsCoverEquiv B X f kbar Λ y ρ (a • z) =
@@ -328,12 +328,12 @@ theorem geometricGlobalSectionsEval_smul
     ((representingCover B X).map (representationSetSheafScalar B X _ Λ ρ a)) rfl hcov).trans
     h3
 
-omit [Smooth f] [GeometricallyConnected f] [IsAlgClosed kbar] in
+omit [IsAlgClosed kbar] in
 /-- **The evaluation is natural in `ρ`.** For a morphism `φ : ρ ⟶ ρ'`, evaluating the image of a
 global section under `Γ(X_k̄, pr⁻¹ℱ_φ)` is `φ` applied to the evaluation. -/
 theorem geometricGlobalSectionsEval_naturality
     {ρ ρ' : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))}
     (φ : ρ ⟶ ρ')
@@ -350,8 +350,7 @@ theorem geometricGlobalSectionsEval_naturality
   let := connectedSpace_of_isCurve B X f
   set t := geometricGlobalSectionsCoverEquiv B X f kbar Λ y ρ z with ht
   have hz := (geometricGlobalSectionsCoverEquiv_eq_iff B X f kbar Λ y ρ z t).mp ht.symm
-  let Vφ := (SmallEtale.toEtaleSite B X.obj
-      X.property).map ((representationCoverSmall B X _ Λ).map φ).hom
+  let Vφ := (SmallEtale.toEtaleSite B X.1 X.2).map ((representationCoverSmall B X _ Λ).map φ).hom
   let g := (etaleModuleInverseImage.{u, 0} Λ (fieldBaseChangeProj (Over.mk f) kbar)).map
     ((representationSheaf B X (y.map (fieldBaseChangeObjProj B X f kbar
       (contains_fieldBaseChange_of_isCurve B X f kbar)).hom) Λ).map φ)
@@ -384,7 +383,7 @@ theorem geometricGlobalSectionsEval_naturality
   rw [h4, h3]
   rfl
 
-omit [Smooth f] [IsAlgClosed kbar] in
+omit [IsAlgClosed kbar] in
 /-- **The evaluation is additive.** Global sections of `pr⁻¹ℱ_ρ` form an additive functor of `ρ`
 (it is isomorphic, by Tags 0DV6 and 0DV5, to the invariants of the restriction to `π₁(X_k̄)`;
 that isomorphism is used here only to know additivity), the underlying module of `ρ` is one too,
@@ -392,7 +391,7 @@ and the evaluation is natural (`AlgebraicGeometry.geometricGlobalSectionsEval_na
 is additive (`CategoryTheory.Functor.map_add_of_naturality`). -/
 theorem geometricGlobalSectionsEval_add
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)))
     (z₁ z₂ : letI := connectedSpace_of_isCurve B X f
@@ -409,10 +408,10 @@ theorem geometricGlobalSectionsEval_add
   have : (finiteTypeContinuousModuleInvariants Λ
       (EtaleFundamentalGroup (fieldBaseChange (Over.mk f) kbar) y)).Additive :=
     ⟨fun {_ _ _ _} => rfl⟩
-  have : (finiteTypeContinuousModuleι Λ (EtaleFundamentalGroup X.obj
+  have : (finiteTypeContinuousModuleι Λ (EtaleFundamentalGroup X.1
       (y.map (fieldBaseChangeObjProj B X f kbar
         (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)) ⋙
-      continuousModuleToModuleCat Λ (EtaleFundamentalGroup X.obj
+      continuousModuleToModuleCat Λ (EtaleFundamentalGroup X.1
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))).Additive :=
     ⟨fun {_ _ _ _} => rfl⟩
@@ -436,7 +435,7 @@ omit [Fintype Λ] [Smooth f] [IsAlgClosed kbar] in
 representing cover of `ℱ_ρ`. -/
 theorem representationFibre_geometric_trivial [Finite Λ]
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)))
     (hρ : letI := connectedSpace_of_isCurve B X f
@@ -451,7 +450,7 @@ theorem representationFibre_geometric_trivial [Finite Λ]
         (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)
           (representationFiniteEtaleCover B X _ Λ ρ)),
       ((etaleFundamentalGroupMap (fieldBaseChangeObjProj B X f kbar
-        (contains_fieldBaseChange_of_isCurve B X f kbar)).hom y g).asIso.app
+        (contains_fieldBaseChange_of_isCurve B X f kbar)).hom y g).app
           (representationFiniteEtaleCover B X _ Λ ρ)).hom p = p := by
   let := connectedSpace_of_isCurve B X f
   let := connectedSpace_fieldBaseChange f kbar
@@ -460,13 +459,12 @@ theorem representationFibre_geometric_trivial [Finite Λ]
   rw [representationFibreEquiv_smul, hρ g]
   rfl
 
-omit [Smooth f] [IsAlgClosed kbar] in
 /-- **For `ρ` trivial on `π₁(X_k̄)`, the evaluation is bijective.** Sections of the pulled back
 representing cover are its fibre points, because `π₁(X_k̄, η̄)` acts trivially on them
 (`AlgebraicGeometry.bijective_finiteEtaleFiber_map_terminalCoverPoint`, Tag 0BND (1)). -/
 theorem bijective_geometricGlobalSectionsEval
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)))
     (hρ : letI := connectedSpace_of_isCurve B X f
@@ -489,10 +487,10 @@ theorem bijective_geometricGlobalSectionsEval
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
   have hW : ∀ (σ : EtaleFundamentalGroup (fieldBaseChange (Over.mk f) kbar) y)
-      (p : (finiteEtaleFiberFunctor y).obj W), (σ.asIso.app W).hom p = p := by
+      (p : (finiteEtaleFiberFunctor y).obj W), (σ.app W).hom p = p := by
     intro σ p
     apply (finiteEtaleFiberProjectionEquiv pr y V).injective
-    change finiteEtaleFiberProjection pr y V _ = finiteEtaleFiberProjection pr y V p
+    show finiteEtaleFiberProjection pr y V _ = finiteEtaleFiberProjection pr y V p
     rw [etaleFundamentalGroupMap_finiteEtaleFiberProjection]
     exact representationFibre_geometric_trivial B X f kbar Λ y ρ hρ σ _
   have hfp : geometricGlobalSectionsFibrePoint B X f kbar Λ y ρ =
@@ -508,7 +506,6 @@ theorem bijective_geometricGlobalSectionsEval
       ((bijective_finiteEtaleFiber_map_terminalCoverPoint y W hW).comp (Equiv.bijective _))
   exact (Equiv.bijective _).comp (hfpb.comp (Equiv.bijective _))
 
-omit [Smooth f] in
 /-- **The evaluation intertwines the Galois action with `ρ`.** For `γ ∈ π₁(X, x̄)` with image
 `σ ∈ Aut(k̄/k)`, the action of `σ` on `Γ(X_k̄, pr⁻¹ℱ_ρ)` composes the `X`-morphism `X_k̄ ⟶ V` with
 `id × Spec σ` (`Stacks.EtaleCohomology.ΓRes_selfMapTwistAction_of_moduleUnitSection`), and on the
@@ -516,7 +513,7 @@ fibre point this is `γ` (`AlgebraicGeometry.fieldBaseChangeCoverPoint_galoisBas
 `AlgebraicGeometry.representationFibreEquiv` carries to `ρ(γ)`. -/
 theorem geometricGlobalSectionsEval_galois
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)))
     (hρ : letI := connectedSpace_of_isCurve B X f
@@ -525,7 +522,7 @@ theorem geometricGlobalSectionsEval_galois
         (etaleFundamentalGroupMap (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom y g) = 1)
     (γ : letI := connectedSpace_of_isCurve B X f
-      EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f kbar
+      EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f kbar
         (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))
     (z : letI := connectedSpace_of_isCurve B X f
       ↑((etaleModuleGlobalSections.{u, 0} Λ (fieldBaseChange (Over.mk f) kbar)).obj
@@ -587,7 +584,6 @@ theorem geometricGlobalSectionsEval_galois
   have hsm := representationFibreEquiv_smul B X _ Λ ρ γ
     (fieldBaseChangeCoverPoint B X f kbar y (representationFiniteEtaleCover B X _ Λ ρ) (𝟙 _)
       (Category.id_comp _) τ hτ)
-  simp only [Iso.app_hom] at hsm
   rw [hL, hR, hcov, hpt, hgal, hsm, hfpt]
 
 /-- **`Γ(X_k̄, pr⁻¹ℱ_ρ) ≅ M` for `ρ` trivial on the geometric fundamental group, canonically.**
@@ -615,7 +611,7 @@ isomorphism and can change by an automorphism of the restriction functor). That 
 appears only inside the proof of additivity, a statement about the map already constructed. -/
 def geometricGlobalSectionsTrivialEquiv
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)))
     (hρ : letI := connectedSpace_of_isCurve B X f
@@ -635,12 +631,11 @@ def geometricGlobalSectionsTrivialEquiv
       map_smul' := geometricGlobalSectionsEval_smul B X f kbar Λ y ρ }
     (bijective_geometricGlobalSectionsEval B X f kbar Λ y ρ hρ)
 
-omit [Smooth f] [IsAlgClosed kbar] in
 /-- `AlgebraicGeometry.geometricGlobalSectionsTrivialEquiv` is the evaluation
 `AlgebraicGeometry.geometricGlobalSectionsEval`. -/
 theorem geometricGlobalSectionsTrivialEquiv_apply
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)))
     (hρ : letI := connectedSpace_of_isCurve B X f
@@ -657,14 +652,13 @@ theorem geometricGlobalSectionsTrivialEquiv_apply
       geometricGlobalSectionsEval B X f kbar Λ y ρ z :=
   rfl
 
-omit [Smooth f] in
 /-- **`Γ(X_k̄, pr⁻¹ℱ_ρ) ≅ M` is Galois-equivariant.** For `γ ∈ π₁(X, x̄)` with image
 `σ ∈ Aut(k̄/k)` under `AlgebraicGeometry.geometricQuotientGaloisEquiv`, the equivalence
 `AlgebraicGeometry.geometricGlobalSectionsTrivialEquiv` carries the action of `σ` on global
 sections (`Stacks.EtaleCohomology.fieldBaseChangeGlobalSectionsGaloisAction`) to `ρ(γ)`. -/
 theorem geometricGlobalSectionsTrivialEquiv_galois
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)))
     (hρ : letI := connectedSpace_of_isCurve B X f
@@ -673,7 +667,7 @@ theorem geometricGlobalSectionsTrivialEquiv_galois
         (etaleFundamentalGroupMap (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom y g) = 1)
     (γ : letI := connectedSpace_of_isCurve B X f
-      EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f kbar
+      EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f kbar
         (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))
     (z : letI := connectedSpace_of_isCurve B X f
       ↑((etaleModuleGlobalSections.{u, 0} Λ (fieldBaseChange (Over.mk f) kbar)).obj
@@ -690,13 +684,12 @@ theorem geometricGlobalSectionsTrivialEquiv_galois
   rw [geometricGlobalSectionsTrivialEquiv_apply, geometricGlobalSectionsTrivialEquiv_apply]
   exact geometricGlobalSectionsEval_galois B X f kbar Λ y ρ hρ γ z
 
-omit [Smooth f] [IsAlgClosed kbar] in
 /-- **`Γ(X_k̄, pr⁻¹ℱ_ρ) ≅ M` is natural in `ρ`.** For a morphism `φ : ρ ⟶ ρ'` of representations
 trivial on the geometric fundamental group, the equivalence carries `Γ(X_k̄, pr⁻¹ℱ_φ)` to the
 underlying linear map of `φ`. -/
 theorem geometricGlobalSectionsTrivialEquiv_naturality
     {ρ ρ' : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))}
     (φ : ρ ⟶ ρ')

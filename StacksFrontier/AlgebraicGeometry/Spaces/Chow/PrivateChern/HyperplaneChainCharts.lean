@@ -50,7 +50,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (V : BigFppf
 /-- The intersection of two closed subspaces of the algebraic space represented by `V`. -/
 abbrev representedInf (Z Y : ClosedSubspaces B S hS (yoneda.obj V)) :
     ClosedSubspaces B S hS (yoneda.obj V) :=
-  ⟨Z.val ⊓ Y.val, inf_isClosedSubspace B S hS _ (isAlgebraicSpace_yoneda B S hS V) Z Y⟩
+  ⟨Z.1 ⊓ Y.1, inf_isClosedSubspace B S hS _ (isAlgebraicSpace_yoneda B S hS V) Z Y⟩
 
 /-- The intersection of two closed subspaces of `h_V` is cut out by the sum of their ideal
 sheaves. -/
@@ -61,8 +61,8 @@ theorem schemeSpaceIdeal_inf (Z Y : ClosedSubspaces B S hS (yoneda.obj V)) :
     (schemeSpaceIdeal_antitone B S hS V _ Y inf_le_right))
   obtain ⟨W, hW⟩ := exists_schemeSpaceIdeal_eq B S hS V
     (schemeSpaceIdeal B S hS V Z ⊔ schemeSpaceIdeal B S hS V Y)
-  have hWZ : W.val ≤ Z.val := le_of_schemeSpaceIdeal_le B S hS V W Z (hW ▸ le_sup_left)
-  have hWY : W.val ≤ Y.val := le_of_schemeSpaceIdeal_le B S hS V W Y (hW ▸ le_sup_right)
+  have hWZ : W.1 ≤ Z.1 := le_of_schemeSpaceIdeal_le B S hS V W Z (hW ▸ le_sup_left)
+  have hWY : W.1 ≤ Y.1 := le_of_schemeSpaceIdeal_le B S hS V W Y (hW ▸ le_sup_right)
   rw [← hW]
   exact schemeSpaceIdeal_antitone B S hS V W _ (le_inf hWZ hWY)
 
@@ -75,9 +75,9 @@ theorem isEffectiveCartierDivisor_preimage_of_schemeSpaceIdeal
     (ι : R ⟶ (BigFppfOver.toScheme B S hS).obj V) [_root_.AlgebraicGeometry.IsClosedImmersion ι]
     (hC : schemeSpaceIdeal B S hS V C = ι.ker)
     (hZ : Stacks.Divisors.IsEffectiveCartierDivisor ((schemeSpaceIdeal B S hS V Z).comap ι)) :
-    IsEffectiveCartierDivisor B S hS ⟨C.val.toFunctor, C.property.1⟩
-      ⟨Z.val.preimage C.val.ι, isClosedSubspace_preimage B S hS C.val.ι Z.val
-        (isAlgebraicSpace_yoneda B S hS V) C.property.1 Z.property⟩ := by
+    IsEffectiveCartierDivisor B S hS ⟨C.1.toFunctor, C.2.1⟩
+      ⟨Z.1.preimage C.1.ι, isClosedSubspace_preimage B S hS C.1.ι Z.1
+        (isAlgebraicSpace_yoneda B S hS V) C.2.1 Z.2⟩ := by
   obtain ⟨R', j', hj', hrange, hker⟩ := exists_closedImmersion_range_eq B S hS V C
   have := hj'
   obtain ⟨C₀, hC₀⟩ := C
@@ -96,8 +96,8 @@ theorem isEffectiveCartierDivisor_preimage_of_schemeSpaceIdeal
   refine isEffectiveCartierDivisor_of_hasEffectiveCartierEtaleCover B S hS _ _
     ⟨R', g, isEtale_of_isIso B S hS g, isSurjective_of_isIso B S hS g, ?_⟩
   let Zp : ClosedSubspaces B S hS (yoneda.obj R') :=
-    ⟨Z.val.preimage (yoneda.map j'), isClosedSubspace_preimage B S hS (yoneda.map j') Z.val
-      (isAlgebraicSpace_yoneda B S hS V) (isAlgebraicSpace_yoneda B S hS R') Z.property⟩
+    ⟨Z.1.preimage (yoneda.map j'), isClosedSubspace_preimage B S hS (yoneda.map j') Z.1
+      (isAlgebraicSpace_yoneda B S hS V) (isAlgebraicSpace_yoneda B S hS R') Z.2⟩
   have hZp : schemeSpaceIdeal B S hS R' Zp =
       (schemeSpaceIdeal B S hS V Z).comap ((BigFppfOver.toScheme B S hS).map j') :=
     schemeSpaceIdeal_eq_comap_of_preimage_eq B S hS V j' Z Zp rfl
@@ -110,15 +110,15 @@ theorem isEffectiveCartierDivisor_preimage_of_schemeSpaceIdeal
   refine ⟨_, R'', j'', Stacks.Divisors.closedImmersionKerIso _, hcart,
     Stacks.Divisors.closedImmersion_eq_kerIso_comp _, ?_⟩
   rw [hr'']
-  change (Z.val.preimage (Subfunctor.range (yoneda.map j')).ι).preimage g =
-    Z.val.preimage (yoneda.map j')
+  show (Z.1.preimage (Subfunctor.range (yoneda.map j')).ι).preimage g =
+    Z.1.preimage (yoneda.map j')
   rw [← Subfunctor.preimage_comp, hg]
 
 /-- The condition that `Z ∩ C` is an effective Cartier divisor of the algebraic space `C`. -/
 abbrev IsCartierCut (C Z : ClosedSubspaces B S hS (yoneda.obj V)) : Prop :=
-  IsEffectiveCartierDivisor B S hS ⟨C.val.toFunctor, C.property.1⟩
-    ⟨Z.val.preimage C.val.ι, isClosedSubspace_preimage B S hS C.val.ι Z.val
-      (isAlgebraicSpace_yoneda B S hS V) C.property.1 Z.property⟩
+  IsEffectiveCartierDivisor B S hS ⟨C.1.toFunctor, C.2.1⟩
+    ⟨Z.1.preimage C.1.ι, isClosedSubspace_preimage B S hS C.1.ι Z.1
+      (isAlgebraicSpace_yoneda B S hS V) C.2.1 Z.2⟩
 
 /-- The chain of closed subspaces cut out by `Z_n, Z_{n-1}, …, Z_1` from `C`: at `j ≥ n` it is
 `C`, and at `j < n` it is the intersection of the subspace at `j + 1` with `Z_{j+1}`. -/
@@ -135,7 +135,7 @@ theorem hyperplaneChainSubspaces_self :
     ∀ (n : ℕ) (C : ClosedSubspaces B S hS (yoneda.obj V)),
       hyperplaneChainSubspaces B S hS V Zs n C n = C
   | 0, _ => rfl
-  | _ + 1, _ => ite_eq_left le_rfl
+  | _ + 1, _ => if_pos le_rfl
 
 /-- Below the top, the chain of length `n + 1` from `C` is the chain of length `n` from
 `C ∩ Z_{n+1}`. -/
@@ -143,13 +143,13 @@ theorem hyperplaneChainSubspaces_succ_of_le (n : ℕ) (C : ClosedSubspaces B S h
     {j : ℕ} (hj : j ≤ n) :
     hyperplaneChainSubspaces B S hS V Zs (n + 1) C j =
       hyperplaneChainSubspaces B S hS V Zs n (representedInf B S hS V C (Zs (n + 1))) j :=
-  ite_eq_right (by omega)
+  if_neg (by omega)
 
 /-- Each member of the chain below the top is the intersection of the next one with a cut. -/
 theorem hyperplaneChainSubspaces_eq_inf :
     ∀ (n : ℕ) (C : ClosedSubspaces B S hS (yoneda.obj V)) (j : ℕ), j < n →
-      (hyperplaneChainSubspaces B S hS V Zs n C j).val =
-        (hyperplaneChainSubspaces B S hS V Zs n C (j + 1)).val ⊓ (Zs (j + 1)).val
+      (hyperplaneChainSubspaces B S hS V Zs n C j).1 =
+        (hyperplaneChainSubspaces B S hS V Zs n C (j + 1)).1 ⊓ (Zs (j + 1)).1
   | 0, _, _, hj => absurd hj (Nat.not_lt_zero _)
   | n + 1, C, j, hj => by
     rw [hyperplaneChainSubspaces_succ_of_le Zs n C (j := j) (by omega)]
@@ -183,7 +183,7 @@ theorem hyperplaneChainSubspaces_spec {W : Scheme.{u}}
     have := hπ
     refine ⟨fun j hj => absurd hj (Nat.not_lt_zero _), inv πR ≫ ι, inferInstance, ?_, ?_⟩
     · rw [Category.assoc, hq, IsIso.inv_hom_id_assoc]
-    · change schemeSpaceIdeal B S hS V C = _
+    · show schemeSpaceIdeal B S hS V C = _
       rw [hC, Scheme.Hom.ker_comp_of_isIso]
   | succ n πR JR hD _ ih =>
     intro ι hι i hq C hC hJ
@@ -197,7 +197,7 @@ theorem hyperplaneChainSubspaces_spec {W : Scheme.{u}}
     obtain ⟨hcart, s, hs₁, hs₂, hs₃⟩ := ih (D.subschemeι ≫ ι) inferInstance i
       (by rw [Category.assoc, hq, Category.assoc]) _ hC'
       (fun j hj => by
-        change (JR j).comap D.subschemeι = _
+        show (JR j).comap D.subschemeι = _
         rw [hJ j (by omega), Scheme.IdealSheafData.comap_comp])
     refine ⟨fun j hj => ?_, s, hs₁, hs₂, ?_⟩
     · rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hj | rfl

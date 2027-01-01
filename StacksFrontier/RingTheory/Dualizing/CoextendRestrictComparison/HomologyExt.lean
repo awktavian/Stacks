@@ -165,14 +165,16 @@ lemma homologyFromSingle_single_unit {D : Type*} [Category D] [Abelian D]
         ((HomologicalComplex.single C (ComplexShape.up ℤ) q).map (adj.unit.app N)) ≫
       (HomologicalComplex.homologyFunctorSingleIso C (ComplexShape.up ℤ) q).hom.app
         (Fc.obj (Gr.obj N)) := by
-    simp
+    simpa using
+      ((HomologicalComplex.homologyFunctorSingleIso C (ComplexShape.up ℤ) q).hom.naturality
+        (adj.unit.app N)).symm
   have hnat2 : ∀ {X Y : CochainComplex C ℤ} (g : X ⟶ Y),
       (DerivedCategory.homologyFunctorFactors C q).hom.app X ≫
         (HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) q).map g =
       (DerivedCategory.homologyFunctor C q).map (DerivedCategory.Q.map g) ≫
         (DerivedCategory.homologyFunctorFactors C q).hom.app Y := by
     intro X Y g
-    simp
+    simpa using ((DerivedCategory.homologyFunctorFactors C q).hom.naturality g).symm
   rw [← cancel_epi ((DerivedCategory.singleFunctorCompHomologyFunctorIso C q).hom.app N),
     Iso.hom_inv_id_app_assoc, singleFunctorCompHomologyFunctorIso_hom_app]
   simp only [Category.assoc]
@@ -281,7 +283,7 @@ lemma coextendSingleUnit_eq (M : (ModuleCat.{max v u} A)) (q : ℤ) :
 /-- The derived unit on a single complex, computed through the Kan-extension normalization of
 the derived adjunction. -/
 lemma derivedUnit_single_eq (q : ℤ) (N : (ModuleCat.{max v u} B)) :
-    (derivedAdjunctionData f RF α).val.unit.app
+    (derivedAdjunctionData f RF α).1.unit.app
       ((DerivedCategory.singleFunctor (ModuleCat.{max v u} B) q).obj N) ≫ RF.map
       (((ModuleCat.restrictScalars.{max v u} f).mapDerivedCategorySingleFunctor q).hom.app N) =
       DerivedCategory.Q.map
@@ -314,26 +316,26 @@ lemma derivedUnit_single_eq (q : ℤ) (N : (ModuleCat.{max v u} B)) :
     ((HomologicalComplex.singleMapHomologicalComplex (ModuleCat.restrictScalars.{max v u} f)
     (ComplexShape.up ℤ) q).app N).hom := by
     simp [Functor.mapDerivedCategorySingleFunctor, DerivedCategory.singleFunctorIsoCompQ,
-      CochainComplex.singleFunctor]
+      CochainComplex.singleFunctor, CochainComplex.singleFunctors]
   have h2 :
     ((DerivedCategory.quotientCompQhIso (ModuleCat.{max v u} B)).hom.app
     ((HomologicalComplex.single (ModuleCat.{max v u} B) (ComplexShape.up ℤ) q).obj N)) ≫
-    (derivedAdjunctionData f RF α).val.unit.app
+    (derivedAdjunctionData f RF α).1.unit.app
     ((DerivedCategory.singleFunctor (ModuleCat.{max v u} B) q).obj N) =
-    (derivedAdjunctionData f RF α).val.unit.app
+    (derivedAdjunctionData f RF α).1.unit.app
     (DerivedCategory.Qh.obj
     ((HomotopyCategory.quotient (ModuleCat.{max v u} B) (ComplexShape.up ℤ)).obj
     ((HomologicalComplex.single (ModuleCat.{max v u} B) (ComplexShape.up ℤ) q).obj N))) ≫ RF.map
     ((ModuleCat.restrictScalars.{max v u} f).mapDerivedCategory.map
     ((DerivedCategory.quotientCompQhIso (ModuleCat.{max v u} B)).hom.app
     ((HomologicalComplex.single (ModuleCat.{max v u} B) (ComplexShape.up ℤ) q).obj N))) :=
-    (derivedAdjunctionData f RF α).val.unit.naturality
+    (derivedAdjunctionData f RF α).1.unit.naturality
       ((DerivedCategory.quotientCompQhIso (ModuleCat.{max v u} B)).hom.app
       ((HomologicalComplex.single (ModuleCat.{max v u} B) (ComplexShape.up ℤ) q).obj N))
   have hE :
     ((DerivedCategory.quotientCompQhIso (ModuleCat.{max v u} B)).hom.app
     ((HomologicalComplex.single (ModuleCat.{max v u} B) (ComplexShape.up ℤ) q).obj N)) ≫
-    (derivedAdjunctionData f RF α).val.unit.app
+    (derivedAdjunctionData f RF α).1.unit.app
     ((DerivedCategory.singleFunctor (ModuleCat.{max v u} B) q).obj N) ≫ RF.map
     (((ModuleCat.restrictScalars.{max v u} f).mapDerivedCategoryFactors.hom.app
     ((HomologicalComplex.single (ModuleCat.{max v u} B) (ComplexShape.up ℤ) q).obj N)) ≫
@@ -353,7 +355,7 @@ lemma derivedUnit_single_eq (q : ℤ) (N : (ModuleCat.{max v u} B)) :
         (((ModuleCat.restrictScalars.{max v u} f).mapHomotopyCategory (ComplexShape.up ℤ)).obj
         ((HomotopyCategory.quotient (ModuleCat.{max v u} B) (ComplexShape.up ℤ)).obj
         ((HomologicalComplex.single (ModuleCat.{max v u} B) (ComplexShape.up ℤ) q).obj N)))) := by
-    have h1 := (derivedAdjunctionData f RF α).property
+    have h1 := (derivedAdjunctionData f RF α).2
       ((HomotopyCategory.quotient (ModuleCat.{max v u} B) (ComplexShape.up ℤ)).obj
       ((HomologicalComplex.single (ModuleCat.{max v u} B) (ComplexShape.up ℤ) q).obj N))
     rw [Functor.mapDerivedCategoryFactorsh_hom_app] at h1
@@ -386,7 +388,8 @@ lemma derivedUnit_single_eq (q : ℤ) (N : (ModuleCat.{max v u} B)) :
           (ComplexShape.up ℤ)).inv.app
           ((HomologicalComplex.single (ModuleCat.{max v u} A) (ComplexShape.up ℤ) q).obj
           ((ModuleCat.restrictScalars.{max v u} f).obj N)))) := by
-    simp [CategoryTheory.Functor.map_comp, - DerivedCategory.Q_map_single_map]
+    rw [← Category.assoc, ← DerivedCategory.quotientCompQhIso_hom_naturality]
+    simp [CategoryTheory.Functor.map_comp]
   have hB : (HomotopyCategory.quotient (ModuleCat.{max v u} B) (ComplexShape.up ℤ)).map
     ((HomologicalComplex.single (ModuleCat.{max v u} B) (ComplexShape.up ℤ) q).map
     ((ModuleCat.restrictCoextendScalarsAdj.{v, u, u} f).unit.app N) ≫
@@ -729,7 +732,7 @@ lemma homologyFromSingle_derivedUnit_eq (q : ℤ) (N : (ModuleCat.{max v u} B)) 
         (RF.obj
           ((DerivedCategory.singleFunctor (ModuleCat.{max v u} A) q).obj
           ((ModuleCat.restrictScalars.{max v u} f).obj N))) q
-        ((derivedAdjunctionData f RF α).val.unit.app
+        ((derivedAdjunctionData f RF α).1.unit.app
           ((DerivedCategory.singleFunctor (ModuleCat.{max v u} B) q).obj N) ≫ RF.map
           (((ModuleCat.restrictScalars.{max v u} f).mapDerivedCategorySingleFunctor q).hom.app N)) =
       (ModuleCat.restrictCoextendScalarsAdj.{v, u, u} f).unit.app N ≫ coextendSingleUnit f RF α
@@ -740,6 +743,7 @@ lemma homologyFromSingle_derivedUnit_eq (q : ℤ) (N : (ModuleCat.{max v u} B)) 
   simp only [CategoryTheory.Functor.map_comp, Category.assoc] at hd ⊢
   rw [reassoc_of% hd]
   simp only [Functor.comp_obj, HomologicalComplex.homologyFunctorSingleIso_inv_app]
+  rfl
 
 end SecondHalf
 
@@ -819,7 +823,7 @@ lemma derivedUnitClass_eq (q : ℤ) :
         (RF.obj
         ((DerivedCategory.singleFunctor (ModuleCat.{max v u} A) q).obj
         ((ModuleCat.restrictScalars.{max v u} f).obj (ModuleCat.of B (ULift.{v} B))))) q
-        ((derivedAdjunctionData f RF α).val.unit.app
+        ((derivedAdjunctionData f RF α).1.unit.app
           ((DerivedCategory.singleFunctor (ModuleCat.{max v u} B) q).obj
           (ModuleCat.of B (ULift.{v} B))) ≫ RF.map
           (((ModuleCat.restrictScalars.{max v u} f).mapDerivedCategorySingleFunctor q).hom.app
@@ -835,7 +839,7 @@ lemma homologyFunctor_map_derivedUnitClass (q : ℤ) (K : DerivedCategory (Modul
     (DerivedCategory.homologyFunctor (ModuleCat.{max v u} B) q).map (RF.map g)
       (derivedUnitClass f RF α q) =
       DerivedCategory.homologyFromSingle (ModuleCat.of B (ULift.{v} B)) (RF.obj K) q
-        ((derivedAdjunctionData f RF α).val.unit.app
+        ((derivedAdjunctionData f RF α).1.unit.app
           ((DerivedCategory.singleFunctor (ModuleCat.{max v u} B) q).obj
           (ModuleCat.of B (ULift.{v} B))) ≫ RF.map
           ((((ModuleCat.restrictScalars.{max v u} f).mapDerivedCategorySingleFunctor q).hom.app
@@ -845,19 +849,19 @@ lemma homologyFunctor_map_derivedUnitClass (q : ℤ) (K : DerivedCategory (Modul
     (RF.obj
     ((DerivedCategory.singleFunctor (ModuleCat.{max v u} A) q).obj
     ((ModuleCat.restrictScalars.{max v u} f).obj (ModuleCat.of B (ULift.{v} B))))) q
-    ((derivedAdjunctionData f RF α).val.unit.app
+    ((derivedAdjunctionData f RF α).1.unit.app
       ((DerivedCategory.singleFunctor (ModuleCat.{max v u} B) q).obj (ModuleCat.of B (ULift.{v} B)))
       ≫ RF.map
       (((ModuleCat.restrictScalars.{max v u} f).mapDerivedCategorySingleFunctor q).hom.app
       (ModuleCat.of B (ULift.{v} B)))) (RF.map g)
   rw
     [show
-    ((derivedAdjunctionData f RF α).val.unit.app
+    ((derivedAdjunctionData f RF α).1.unit.app
     ((DerivedCategory.singleFunctor (ModuleCat.{max v u} B) q).obj (ModuleCat.of B (ULift.{v} B))) ≫
     RF.map
     (((ModuleCat.restrictScalars.{max v u} f).mapDerivedCategorySingleFunctor q).hom.app
     (ModuleCat.of B (ULift.{v} B)))) ≫ RF.map g =
-      (derivedAdjunctionData f RF α).val.unit.app
+      (derivedAdjunctionData f RF α).1.unit.app
         ((DerivedCategory.singleFunctor (ModuleCat.{max v u} B) q).obj
         (ModuleCat.of B (ULift.{v} B))) ≫ RF.map
         ((((ModuleCat.restrictScalars.{max v u} f).mapDerivedCategorySingleFunctor q).hom.app
@@ -887,7 +891,7 @@ lemma bijective_homologyFunctor_map_derivedUnitClass (q : ℤ)
         (ULift.up 1)) ∘
         (fun h => DerivedCategory.homologyFromSingle (ModuleCat.of B (ULift.{v} B)) (RF.obj K) q h)
           ∘
-        (fun k => (derivedAdjunctionData f RF α).val.homEquiv
+        (fun k => (derivedAdjunctionData f RF α).1.homEquiv
           ((DerivedCategory.singleFunctor (ModuleCat.{max v u} B) q).obj
           (ModuleCat.of B (ULift.{v} B))) K k) ∘
         (fun g :
@@ -908,7 +912,7 @@ lemma bijective_homologyFunctor_map_derivedUnitClass (q : ℤ)
     exact congrArg (fun z => (x.down : B) • z) h
   · exact DerivedCategory.bijective_homologyFromSingle_of_projective _ _ _
   · exact
-    ((derivedAdjunctionData f RF α).val.homEquiv
+    ((derivedAdjunctionData f RF α).1.homEquiv
     ((DerivedCategory.singleFunctor (ModuleCat.{max v u} B) q).obj (ModuleCat.of B (ULift.{v} B)))
     K).bijective
   · exact
@@ -961,7 +965,7 @@ lemma homologyFunctor_map_derivedUnitClass_smul (q : ℤ)
           rw [Functor.map_smul, CategoryTheory.Functor.map_id],
       ← Category.assoc, hnatσ, hGr]
     simp [Linear.comp_smul, Linear.smul_comp]
-  have hunit : (derivedAdjunctionData f RF α).val.unit.app
+  have hunit : (derivedAdjunctionData f RF α).1.unit.app
     ((DerivedCategory.singleFunctor (ModuleCat.{max v u} B) q).obj (ModuleCat.of B (ULift.{v} B))) ≫
     RF.map
     ((ModuleCat.restrictScalars.{max v u} f).mapDerivedCategory.map
@@ -970,10 +974,10 @@ lemma homologyFunctor_map_derivedUnitClass_smul (q : ℤ)
     =
       (f a • 𝟙
         ((DerivedCategory.singleFunctor (ModuleCat.{max v u} B) q).obj
-        (ModuleCat.of B (ULift.{v} B)))) ≫ (derivedAdjunctionData f RF α).val.unit.app
+        (ModuleCat.of B (ULift.{v} B)))) ≫ (derivedAdjunctionData f RF α).1.unit.app
         ((DerivedCategory.singleFunctor (ModuleCat.{max v u} B) q).obj
         (ModuleCat.of B (ULift.{v} B))) :=
-    ((derivedAdjunctionData f RF α).val.unit.naturality
+    ((derivedAdjunctionData f RF α).1.unit.naturality
       (f a • 𝟙
       ((DerivedCategory.singleFunctor (ModuleCat.{max v u} B) q).obj
       (ModuleCat.of B (ULift.{v} B))))).symm
@@ -982,13 +986,13 @@ lemma homologyFunctor_map_derivedUnitClass_smul (q : ℤ)
     Linear.smul_comp,
     show DerivedCategory.homologyFromSingle (ModuleCat.of B (ULift.{v} B)) (RF.obj K) q
         (f a •
-          ((derivedAdjunctionData f RF α).val.unit.app
+          ((derivedAdjunctionData f RF α).1.unit.app
           ((DerivedCategory.singleFunctor (ModuleCat.{max v u} B) q).obj
           (ModuleCat.of B (ULift.{v} B))) ≫ RF.map
           ((((ModuleCat.restrictScalars.{max v u} f).mapDerivedCategorySingleFunctor q).hom.app
           (ModuleCat.of B (ULift.{v} B))) ≫ g))) =
       f a • DerivedCategory.homologyFromSingle (ModuleCat.of B (ULift.{v} B)) (RF.obj K) q
-        ((derivedAdjunctionData f RF α).val.unit.app
+        ((derivedAdjunctionData f RF α).1.unit.app
           ((DerivedCategory.singleFunctor (ModuleCat.{max v u} B) q).obj
           (ModuleCat.of B (ULift.{v} B))) ≫ RF.map
           ((((ModuleCat.restrictScalars.{max v u} f).mapDerivedCategorySingleFunctor q).hom.app

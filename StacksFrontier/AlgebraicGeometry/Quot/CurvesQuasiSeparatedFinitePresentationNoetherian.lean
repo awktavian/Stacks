@@ -55,7 +55,7 @@ objects of its small model over a common `U`, `Isom_𝒳(y₁, y₂) ⟶ U` is s
 `Isom_U(Y, X) ⟶ U` (`hiso`). Finally suppose `Isom_V(Y, X) ⟶ V` is quasi-compact over Noetherian
 affine bases `V` (`hN`). Then the morphism `Curves → Spec(ℤ)` is quasi-separated and locally of
 finite presentation. -/
-theorem isQuasiSeparated_and_isLocallyOfFinitePresentation_structureMorphism_curves_of_noetherian
+theorem isQuasiSeparated_and_isLocallyOfFinitePresentation_structureMorphism_curvesAlgebraicStack_of_noetherian
     (h : Stack.IsAlgebraicStack.{u, w} B integerBase hZ (curvesFiberedCategory B hZ).val)
     (hlim : Deformation.Artin.IsLimitPreserving.{u, u, u, u + 1, u + 1} B integerBase hZ
       (curvesFiberedCategory B hZ))
@@ -69,12 +69,12 @@ theorem isQuasiSeparated_and_isLocallyOfFinitePresentation_structureMorphism_cur
         (curvesSmall B hZ).isFiberedInGroupoids.isFibered
       Nonempty (Arrow.mk (OverShriek.relocalizeToYoneda U.hom
             (Stack.isomSpace B integerBase hZ (curvesSmall B hZ) U y₁ y₂) ≫
-          yoneda.map (eqToHom y₁.property.symm)) ≅
+          yoneda.map (eqToHom y₁.2.symm)) ≅
         Arrow.mk (CurveFamily.isomFunctorProjection
-          (ShrinkHoms.fromShrinkHoms y₁.val : CurveFamily B hZ)
-          (ShrinkHoms.fromShrinkHoms y₂.val : CurveFamily B hZ)
-          ((ShrinkHoms.fromShrinkHoms y₂.val : CurveFamily B hZ).toBase.hom ≫
-            yoneda.map (eqToHom (y₂.property.trans y₁.property.symm))))))
+          (ShrinkHoms.fromShrinkHoms y₁.1 : CurveFamily B hZ)
+          (ShrinkHoms.fromShrinkHoms y₂.1 : CurveFamily B hZ)
+          ((ShrinkHoms.fromShrinkHoms y₂.1 : CurveFamily B hZ).toBase.hom ≫
+            yoneda.map (eqToHom (y₂.2.trans y₁.2.symm))))))
     (hN : ∀ (F' G' : CurveFamily B hZ) (hb' : G'.base = F'.base),
       IsAffine ((BigFppfOver.toScheme B integerBase hZ).obj F'.base) →
       IsNoetherian ((BigFppfOver.toScheme B integerBase hZ).obj F'.base) →
@@ -85,9 +85,8 @@ theorem isQuasiSeparated_and_isLocallyOfFinitePresentation_structureMorphism_cur
       Stack.AlgebraicStacks.IsLocallyOfFinitePresentation B integerBase hZ
         (Stack.structureMorphism B integerBase hZ (curvesAlgebraicStack B hZ h)) :=
   isQuasiSeparated_and_isLocallyOfFinitePresentation_structureMorphism_curvesAlgebraicStack B hZ h
-    hlim <| And.right <|
-  isSeparated_and_isRelativelyFinitePresentation_relativeDiagonal_curvesAlgebraicStack_of_noetherian
-    B hZ h hlim hsep hiso hN
+    hlim (isSeparated_and_isRelativelyFinitePresentation_relativeDiagonal_curvesAlgebraicStack_of_noetherian
+      B hZ h hlim hsep hiso hN).2
 
 /-- **Stacks 0DSS from polarizations.** Suppose the stack of curves is algebraic (`h`, Stacks
 0D5A) and limit preserving (`hlim`, Stacks 0D55). Suppose also that, for every pair of objects
@@ -97,7 +96,7 @@ polarized (`hpol`, the shape of Stacks 0DQ0). Finally suppose `Isom_U(Y, X) ⟶ 
 over Noetherian affine `U` on which both families are projective (`hproj`, Stacks 0DPR with
 Riemann–Roch). Then the morphism `Curves → Spec(ℤ)` is quasi-separated and locally of finite
 presentation. -/
-theorem isQuasiSeparated_and_isLocallyOfFinitePresentation_structureMorphism_curves_of_polarized
+theorem isQuasiSeparated_and_isLocallyOfFinitePresentation_structureMorphism_curvesAlgebraicStack_of_polarized
     (h : Stack.IsAlgebraicStack.{u, w} B integerBase hZ (curvesFiberedCategory B hZ).val)
     (hlim : Deformation.Artin.IsLimitPreserving.{u, u, u, u + 1, u + 1} B integerBase hZ
       (curvesFiberedCategory B hZ))
@@ -111,12 +110,12 @@ theorem isQuasiSeparated_and_isLocallyOfFinitePresentation_structureMorphism_cur
         (curvesSmall B hZ).isFiberedInGroupoids.isFibered
       Nonempty (Arrow.mk (OverShriek.relocalizeToYoneda U.hom
             (Stack.isomSpace B integerBase hZ (curvesSmall B hZ) U y₁ y₂) ≫
-          yoneda.map (eqToHom y₁.property.symm)) ≅
+          yoneda.map (eqToHom y₁.2.symm)) ≅
         Arrow.mk (CurveFamily.isomFunctorProjection
-          (ShrinkHoms.fromShrinkHoms y₁.val : CurveFamily B hZ)
-          (ShrinkHoms.fromShrinkHoms y₂.val : CurveFamily B hZ)
-          ((ShrinkHoms.fromShrinkHoms y₂.val : CurveFamily B hZ).toBase.hom ≫
-            yoneda.map (eqToHom (y₂.property.trans y₁.property.symm))))))
+          (ShrinkHoms.fromShrinkHoms y₁.1 : CurveFamily B hZ)
+          (ShrinkHoms.fromShrinkHoms y₂.1 : CurveFamily B hZ)
+          ((ShrinkHoms.fromShrinkHoms y₂.1 : CurveFamily B hZ).toBase.hom ≫
+            yoneda.map (eqToHom (y₂.2.trans y₁.2.symm))))))
     (hpol : ∀ X : CurveFamily B hZ, X.IsSmoothLocallyPolarized)
     (hproj : ∀ (F G : CurveFamily B hZ) (hb : G.base = F.base) (U : BigFppfOver B integerBase hZ)
       (φ : U ⟶ F.base),
@@ -136,9 +135,8 @@ theorem isQuasiSeparated_and_isLocallyOfFinitePresentation_structureMorphism_cur
       Stack.AlgebraicStacks.IsLocallyOfFinitePresentation B integerBase hZ
         (Stack.structureMorphism B integerBase hZ (curvesAlgebraicStack B hZ h)) :=
   isQuasiSeparated_and_isLocallyOfFinitePresentation_structureMorphism_curvesAlgebraicStack B hZ h
-    hlim <| And.right <|
-  isSeparated_and_isRelativelyFinitePresentation_relativeDiagonal_curvesAlgebraicStack_of_polarized
-    B hZ h hlim hsep hiso hpol hproj
+    hlim (isSeparated_and_isRelativelyFinitePresentation_relativeDiagonal_curvesAlgebraicStack_of_polarized
+      B hZ h hlim hsep hiso hpol hproj).2
 
 end AlgebraicGeometry
 

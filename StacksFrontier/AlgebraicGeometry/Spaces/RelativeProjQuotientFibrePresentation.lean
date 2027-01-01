@@ -97,9 +97,9 @@ theorem range_yoneda_map_eq_of_ker_eq {Y₁ Y₂ P : BigFppfOver B S hS} (j₁ :
       apply ObjectProperty.hom_ext
       have h1 := congrArg (fun φ => φ.hom) (Over.w k₁)
       have h2 := congrArg (fun φ => φ.hom) (Over.w k₂)
-      change a ≫ Z₁.hom.hom = Z₂.hom.hom
+      show a ≫ Z₁.hom.hom = Z₂.hom.hom
       rw [← h1, ← h2]
-      change a ≫ k₁.left.hom ≫ P.hom.hom = k₂.left.hom ≫ P.hom.hom
+      show a ≫ k₁.left.hom ≫ P.hom.hom = k₂.left.hom ≫ P.hom.hom
       rw [← Category.assoc]
       exact congrArg (· ≫ P.hom.hom) ha
     obtain ⟨b, hb⟩ : ∃ b : Z₂ ⟶ Z₁, b ≫ k₁ = k₂ :=
@@ -107,7 +107,7 @@ theorem range_yoneda_map_eq_of_ker_eq {Y₁ Y₂ P : BigFppfOver B S hS} (j₁ :
         Over.OverMorphism.ext (ObjectProperty.hom_ext _ ha)⟩
     rintro V x ⟨g, rfl⟩
     exact ⟨g ≫ b, by
-      change (g ≫ b) ≫ k₁ = g ≫ k₂
+      show (g ≫ b) ≫ k₁ = g ≫ k₂
       rw [Category.assoc, hb]⟩
   exact le_antisymm (key j₂ j₁ I.inv hI') (key j₁ j₂ I.hom hI)
 
@@ -119,7 +119,7 @@ variable (s : RelativeProjSituation.{u, u}) (ℐ : s.MulStableGradedSubmodule)
 /-- The restriction `f^*𝒜 ⟶ f^*(𝒜/ℐ)` of the quotient homomorphism is surjective on homogeneous
 sections over the affine opens of `T`. -/
 theorem surjectiveOnAffineSections_quotientHomPoints_hom
-    (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.obj) :
+    (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.1) :
     Stacks.AlgebraicGeometry.ProjBundleSurjection.SurjectiveOnAffineSections
       ((s.quotientHomPoints ℐ hℐ).hom T f) :=
   Stacks.AlgebraicGeometry.RelativeProjGradedIdeal.surjectiveOnAffineSections_of_epi _
@@ -139,7 +139,7 @@ Both readings in `Proj_T(f^*𝒜)` are closed immersions with the ideal sheaf of
 (`…RelativeProjGradedIdeal.DegreeQuotientPresentation.ker_eq_ker_relativeMapHom`), the fibre by
 `AlgebraicGeometry.Space.RelativeProjSituation.isPullback_quotientFibreMap`. -/
 theorem range_eq_range_quotientFibreMap (T : BigFppfOver s.site s.base s.containsBase)
-    (f : yoneda.obj T ⟶ s.space.obj) {Y : BigFppfOver s.site s.base s.containsBase}
+    (f : yoneda.obj T ⟶ s.space.1) {Y : BigFppfOver s.site s.base s.containsBase}
     (j : Y ⟶ s.relativeProjPoints.fibre T f)
     [_root_.AlgebraicGeometry.IsClosedImmersion
       ((BigFppfOver.toScheme s.site s.base s.containsBase).map j ≫

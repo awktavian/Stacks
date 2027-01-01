@@ -47,20 +47,20 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [IsNoetherian X.obj] [Fact ℓ.Prime] (F : LAdicSheaf B X ℓ)
+  [IsNoetherian X.1] [Fact ℓ.Prime] (F : LAdicSheaf B X ℓ)
   (hF : ∀ n, PowExact ℓ (n + 1) (LAdicSheaf.etaleLevel B X ℓ F n))
 
 include hF in
 /-- **`Hᵠ(R f_! Fₙ) = 0` for all `n` once `Hᵠ(R f_! F₀) = 0`**, for an ℓ-adic sheaf with flat
 levels: `0 → Fₙ → Fₙ₊₁ → F₀ → 0` is exact. -/
-theorem LAdicSheaf.isZero_lowerShriekHomology_padicTower {Y : Scheme.{u}} (f : X.obj ⟶ Y)
+theorem LAdicSheaf.isZero_lowerShriekHomology_padicTower {Y : Scheme.{u}} (f : X.1 ⟶ Y)
     (j : CompactificationOf (Over.mk f)) (q : ℤ)
     (h0 : IsZero ((lowerShriekHomology ℤ_[ℓ] f j q).obj
       (towerObj (LAdicSheaf.padicTower B X ℓ F) 0)))
@@ -78,7 +78,7 @@ include hF in
 /-- **`Hⁱ_c(X_k̄, Fₙ) = 0` for all `n` once `Hⁱ_c(X_k̄, F₀) = 0`**, for an ℓ-adic sheaf with flat
 levels: `0 → Fₙ → Fₙ₊₁ → F₀ → 0` is exact. -/
 theorem LAdicSheaf.isZero_compactSupportSheafCohomology_padicTower {k : Type u} [Field k]
-    [Finite k] (f : X.obj ⟶ Spec (.of k)) (j : CompactificationOf (Over.mk f)) (kbar : Type u)
+    [Fintype k] (f : X.1 ⟶ Spec (.of k)) (j : CompactificationOf (Over.mk f)) (kbar : Type u)
     [Field kbar] [Algebra k kbar] (i : ℤ)
     (h0 : IsZero ((compactSupportSheafCohomology ℤ_[ℓ] f j kbar i).obj
       (towerObj (LAdicSheaf.padicTower B X ℓ F) 0))) (n : ℕ) :
@@ -89,7 +89,7 @@ theorem LAdicSheaf.isZero_compactSupportSheafCohomology_padicTower {k : Type u} 
   | succ n ih =>
     have hS := LAdicSheaf.levelSES_shortExact B X ℓ F hF n 0
     have hex := exact_homology_compactSupportFrobeniusFunctor_map.{u, 0} ℤ_[ℓ] f j kbar
-      (hS.map_of_exact (HomologicalComplex.single (EtaleModules.{u, 0} ℤ_[ℓ] X.obj)
+      (hS.map_of_exact (HomologicalComplex.single (EtaleModules.{u, 0} ℤ_[ℓ] X.1)
         (ComplexShape.up ℤ) 0))
       (CochainComplex.plus_singleFunctor_obj _) (CochainComplex.plus_singleFunctor_obj _)
       (CochainComplex.plus_singleFunctor_obj _) i
@@ -113,12 +113,12 @@ public def LaumonFamilyFlatLevelZeroVanishingInput : Prop :=
     [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
       ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
         (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-        (SmallEtale.topology B S.obj S.property)
-        (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-    [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-      HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+        (SmallEtale.topology B S.1 S.property)
+        (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+    [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+      HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
         (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-    [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
+    [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))] [Fact ℓ.Prime]
     (k' : Type u) [Field k'] [Fintype k']
     (hS : schemeSizeBelow B.cutoff (Spec (.of (Polynomial (Polynomial k')))))
@@ -132,7 +132,7 @@ public def LaumonFamilyFlatLevelZeroVanishingInput : Prop :=
     (σ₁ : EtaleFundamentalGroup (Spec (.of (Polynomial k'))) (z.map (laumonFamilyPr₁ k')) →*
       GL (Fin m) E) (hσ₁ : Continuous (restrictScalarsRep b σ₁))
     (jg : CompactificationOf (Over.mk (B.inclusion.map (laumonFamilyProjection k' B hS hL)))),
-    haveI : IsNoetherian (Stacks.ArtinSchreier.specObject (Polynomial (Polynomial k')) B hS).obj :=
+    haveI : IsNoetherian (Stacks.ArtinSchreier.specObject (Polynomial (Polynomial k')) B hS).1 :=
       inferInstanceAs (IsNoetherian (Spec (.of (Polynomial (Polynomial k')))))
     IsZero ((lowerShriekHomology ℤ_[ℓ] (B.inclusion.map (laumonFamilyProjection k' B hS hL))
           jg 0).obj
@@ -154,7 +154,7 @@ public theorem laumonFamilyFlatLevelVanishingInput_of_levelZero
     (h : LaumonFamilyFlatLevelZeroVanishingInput.{u}) :
     LaumonFamilyFlatLevelVanishingInput.{u} := by
   intro B ℓ _ _ _ _ k' _ _ hS hL E _ _ _ d b ψ' hψ' n₀ c hh z p₀ m σ₁ hσ₁ jg n
-  have : IsNoetherian (Stacks.ArtinSchreier.specObject (Polynomial (Polynomial k')) B hS).obj :=
+  have : IsNoetherian (Stacks.ArtinSchreier.specObject (Polynomial (Polynomial k')) B hS).1 :=
     inferInstanceAs (IsNoetherian (Spec (.of (Polynomial (Polynomial k')))))
   obtain ⟨h0, h1⟩ := h B ℓ k' hS hL b ψ' hψ' n₀ c hh z p₀ σ₁ hσ₁ jg
   let K := (laumonFamilySheaf k' B hS b ψ' n₀ c z p₀ σ₁ hσ₁).toLAdicSheaf

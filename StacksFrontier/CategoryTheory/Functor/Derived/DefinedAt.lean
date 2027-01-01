@@ -583,7 +583,7 @@ theorem isRightDerivedValueAt_iff
     F.IsRightDerivedValueAt W X c ↔ ∃ s₀ r, EssentiallyConstantInd.IsEssentiallyConstantWith
       (MorphismProperty.Under.forget W ⊤ X ⋙ Under.forget X ⋙ F) c s₀ r :=
   ⟨fun ⟨s₀, r, h₁, h₂⟩ => ⟨s₀, r, h₁, fun s => (h₂ s).imp fun _ => exists_comm.1⟩,
-    fun ⟨s₀, r, h⟩ => ⟨s₀, r, h.retraction, fun s => (h.cofinal s).imp fun _ => exists_comm.1⟩⟩
+    fun ⟨s₀, r, h⟩ => ⟨s₀, r, h.1, fun s => (h.2 s).imp fun _ => exists_comm.1⟩⟩
 
 /-- `RF` is defined at `X` iff the ind-object `(s : X ⟶ X') ↦ F(X')` is essentially constant. -/
 theorem exists_isRightDerivedValueAt_iff :
@@ -598,7 +598,7 @@ theorem isLeftDerivedValueAt_iff
     F.IsLeftDerivedValueAt W X c ↔ ∃ s₀ r, EssentiallyConstantPro.IsEssentiallyConstantWith
       (MorphismProperty.Over.forget W ⊤ X ⋙ Over.forget X ⋙ F) c s₀ r :=
   ⟨fun ⟨s₀, r, h₁, h₂⟩ => ⟨s₀, r, h₁, fun s => (h₂ s).imp fun _ => exists_comm.1⟩,
-    fun ⟨s₀, r, h⟩ => ⟨s₀, r, h.retraction, fun s => (h.cofinal s).imp fun _ => exists_comm.1⟩⟩
+    fun ⟨s₀, r, h⟩ => ⟨s₀, r, h.1, fun s => (h.2 s).imp fun _ => exists_comm.1⟩⟩
 
 /-- `LF` is defined at `X` iff the pro-object `(s : X' ⟶ X) ↦ F(X')` is essentially constant. -/
 theorem exists_isLeftDerivedValueAt_iff :

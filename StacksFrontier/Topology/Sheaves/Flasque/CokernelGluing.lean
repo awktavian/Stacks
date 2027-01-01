@@ -120,9 +120,9 @@ theorem IsSheaf.exists_glue (hF : F.IsSheaf) {U : Opens X} {A : Type*} (W : A �
     (hW : ∀ a, W a ≤ U) (hsup : iSup W = U) (x : ∀ a, F.obj (W a))
     (hx : ∀ a b (O : Opens X) (ha : O ≤ W a) (hb : O ≤ W b), F.res ha (x a) = F.res hb (x b)) :
     ∃ y : F.obj U, ∀ a, F.res (hW a) y = x a := by
-  let V : Set.range W → Opens X := fun w => w.val
-  let pick : ∀ w : Set.range W, A := fun w => w.property.choose
-  have hpick : ∀ w : Set.range W, W (pick w) = w.val := fun w => w.property.choose_spec
+  let V : Set.range W → Opens X := fun w => w.1
+  let pick : ∀ w : Set.range W, A := fun w => w.2.choose
+  have hpick : ∀ w : Set.range W, W (pick w) = w.1 := fun w => w.2.choose_spec
   let s : ∀ w : Set.range W, F.obj (V w) := fun w =>
     F.res (le_of_eq (hpick w).symm) (x (pick w))
   obtain ⟨y, hy⟩ := hF.exists_glue_of_small V (fun w => (le_of_eq (hpick w).symm).trans (hW _))
@@ -139,14 +139,14 @@ restrictions to the members of a family of opens with union `U` are equal. -/
 theorem IsSheaf.ext (hF : F.IsSheaf) {U : Opens X} {A : Type*} (W : A → Opens X)
     (hW : ∀ a, W a ≤ U) (hsup : iSup W = U) {x y : F.obj U}
     (h : ∀ a, F.res (hW a) x = F.res (hW a) y) : x = y := by
-  let V : Set.range W → Opens X := fun w => w.val
-  have hpick : ∀ w : Set.range W, W w.property.choose = w.val := fun w => w.property.choose_spec
+  let V : Set.range W → Opens X := fun w => w.1
+  have hpick : ∀ w : Set.range W, W w.2.choose = w.1 := fun w => w.2.choose_spec
   have hV : ∀ w, V w ≤ U := fun w => (le_of_eq (hpick w).symm).trans (hW _)
   have hsupV : iSup V = U := (iSup_range' (fun b => b) W).trans hsup
   obtain ⟨_, -, hu⟩ := hF U V hV hsupV (fun w => F.res (hV w) y) fun i k => by
     rw [F.res_res, F.res_res]
   refine (hu x fun w => ?_).trans (hu y fun _ => rfl).symm
-  have hw : V w ≤ W w.property.choose := le_of_eq (hpick w).symm
+  have hw : V w ≤ W w.2.choose := le_of_eq (hpick w).symm
   rw [← F.res_res (hW _) hw, h, F.res_res]
 
 /-- Gluing along two opens. -/
@@ -262,19 +262,19 @@ theorem isBoundary_of_isBoundary_res {U : Opens X} {A : Type*} (V : A → Opens 
     (hz : ∀ a, T.IsBoundary (V a) (T.Z.res (hV a) z)) : T.IsBoundary U z := by
   -- partial primitives of `z` over the opens below `U`
   let P := {p : Σ W : Opens X, T.C₁.obj W // ∃ h : p.1 ≤ U, T.d₁ p.1 p.2 = T.Z.res h z}
-  let r : P → P → Prop := fun p q => ∃ h : p.val.1 ≤ q.val.1, T.C₁.res h q.val.2 = p.val.2
+  let r : P → P → Prop := fun p q => ∃ h : p.1.1 ≤ q.1.1, T.C₁.res h q.1.2 = p.1.2
   have htrans : ∀ {p q s : P}, r p q → r q s → r p s := OpensPresheafData.res_trans_of_extends
   have hbound : ∀ c : Set P, IsChain r c → ∃ ub, ∀ p ∈ c, r p ub := by
     intro c hc
-    let W : c → Opens X := fun p => p.val.val.1
-    let x : ∀ p : c, T.C₁.obj (W p) := fun p => p.val.val.2
-    have hWU : iSup W ≤ U := iSup_le fun p => p.val.property.1
+    let W : c → Opens X := fun p => p.1.1.1
+    let x : ∀ p : c, T.C₁.obj (W p) := fun p => p.1.1.2
+    have hWU : iSup W ≤ U := iSup_le fun p => p.1.2.1
     obtain ⟨y, hy⟩ := T.isSheaf_C₁.exists_glue_of_chain (W := W) (x := x)
-      fun p q hpq => hc p.property q.property fun h => hpq (Subtype.ext h)
+      fun p q hpq => hc p.2 q.2 fun h => hpq (Subtype.ext h)
     have hdy : T.d₁ _ y = T.Z.res hWU z := by
       refine T.isSheaf_Z.ext W (fun p => le_iSup W p) rfl fun p => ?_
       rw [← T.d₁_res, hy p, T.Z.res_res]
-      exact p.val.property.2
+      exact p.1.2.2
     exact ⟨⟨⟨iSup W, y⟩, hWU, hdy⟩, fun p hp => ⟨le_iSup W ⟨p, hp⟩, hy ⟨p, hp⟩⟩⟩
   obtain ⟨m, hm⟩ := exists_maximal_of_chains_bounded hbound htrans
   obtain ⟨⟨W, c⟩, hWU, hc⟩ := m
@@ -328,20 +328,20 @@ theorem exists_glue_mod_boundary {U : Opens X} {A : Type*} (V : A → Opens X)
   -- partial gluings over the opens below `U`
   let P := {p : Σ W : Opens X, T.Z.obj W // p.1 ≤ U ∧ ∀ a (O : Opens X) (hO : O ≤ p.1)
     (hO' : O ≤ V a), T.IsBoundary O (T.Z.res hO p.2 - T.Z.res hO' (z a))}
-  let r : P → P → Prop := fun p q => ∃ h : p.val.1 ≤ q.val.1, T.Z.res h q.val.2 = p.val.2
+  let r : P → P → Prop := fun p q => ∃ h : p.1.1 ≤ q.1.1, T.Z.res h q.1.2 = p.1.2
   have htrans : ∀ {p q s : P}, r p q → r q s → r p s := OpensPresheafData.res_trans_of_extends
   have hbound : ∀ c : Set P, IsChain r c → ∃ ub, ∀ p ∈ c, r p ub := by
     intro c hc
-    let W : c → Opens X := fun p => p.val.val.1
-    let x : ∀ p : c, T.Z.obj (W p) := fun p => p.val.val.2
-    have hWU : iSup W ≤ U := iSup_le fun p => p.val.property.1
+    let W : c → Opens X := fun p => p.1.1.1
+    let x : ∀ p : c, T.Z.obj (W p) := fun p => p.1.1.2
+    have hWU : iSup W ≤ U := iSup_le fun p => p.1.2.1
     obtain ⟨y, hy⟩ := T.isSheaf_Z.exists_glue_of_chain (W := W) (x := x)
-      fun p q hpq => hc p.property q.property fun h => hpq (Subtype.ext h)
+      fun p q hpq => hc p.2 q.2 fun h => hpq (Subtype.ext h)
     refine ⟨⟨⟨iSup W, y⟩, hWU, fun a O hO hO' => ?_⟩,
       fun p hp => ⟨le_iSup W ⟨p, hp⟩, hy ⟨p, hp⟩⟩⟩
     refine isBoundary_of_isBoundary_res (fun p : c => O ⊓ W p) (fun p => inf_le_left)
       (by rw [← inf_iSup_eq]; exact inf_eq_left.2 hO) _ fun p => ?_
-    have hp := p.val.property.2 a (O ⊓ W p) inf_le_right (inf_le_left.trans hO')
+    have hp := p.1.2.2 a (O ⊓ W p) inf_le_right (inf_le_left.trans hO')
     rwa [map_sub, T.Z.res_res, T.Z.res_res, ← T.Z.res_res (le_iSup W p) inf_le_right, hy p]
   obtain ⟨m, hm⟩ := exists_maximal_of_chains_bounded hbound htrans
   obtain ⟨⟨W, zW⟩, hWU, hzW⟩ := m
@@ -367,7 +367,7 @@ theorem exists_glue_mod_boundary {U : Opens X} {A : Type*} (V : A → Opens X)
       refine isBoundary_of_isBoundary_res C hC hCsup _ fun t => ?_
       cases t
       · -- on `O ⊓ V a`, where `y` is `z a + d c'`
-        change T.IsBoundary (O ⊓ V a) (T.Z.res inf_le_left (T.Z.res hO y - T.Z.res hO' (z b)))
+        show T.IsBoundary (O ⊓ V a) (T.Z.res inf_le_left (T.Z.res hO y - T.Z.res hO' (z b)))
         rw [map_sub, T.Z.res_res, T.Z.res_res,
           ← T.Z.res_res (le_sup_right : V a ≤ W ⊔ V a) inf_le_right, hyV, map_add,
           ← T.d₁_res, show T.Z.res (inf_le_right : O ⊓ V a ≤ V a) (z a) +
@@ -377,7 +377,7 @@ theorem exists_glue_mod_boundary {U : Opens X} {A : Type*} (V : A → Opens X)
               T.d₁ (O ⊓ V a) (T.C₁.res inf_le_right c') by abel]
         exact (hz' a b _ _ _).add ⟨_, rfl⟩
       · -- on `O ⊓ W`, where `y` is `zW`
-        change T.IsBoundary (O ⊓ W) (T.Z.res inf_le_left (T.Z.res hO y - T.Z.res hO' (z b)))
+        show T.IsBoundary (O ⊓ W) (T.Z.res inf_le_left (T.Z.res hO y - T.Z.res hO' (z b)))
         rw [map_sub, T.Z.res_res, T.Z.res_res,
           ← T.Z.res_res (le_sup_left : W ≤ W ⊔ V a) inf_le_right, hyW]
         exact hzW b (O ⊓ W) inf_le_right (inf_le_left.trans hO')

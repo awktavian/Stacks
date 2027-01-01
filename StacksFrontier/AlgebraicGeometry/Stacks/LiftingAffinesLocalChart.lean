@@ -36,12 +36,12 @@ theorem isSmooth_map_yoneda_of_etale {U V : BigFppfOver B S hS} (φ : U ⟶ V)
     (schemeSpace U).property (schemeSpace V).property
     (StacksRepresentableCFG.EquivalenceOver.refl _)
     (StacksRepresentableCFG.EquivalenceOver.refl _) _ ?_
-  change Space.IsSmooth B S hS (representingMap B S hS
+  show Space.IsSmooth B S hS (representingMap B S hS
     (fibredCategory B S hS (schemeSpace U).obj) (fibredCategory B S hS (schemeSpace V).obj)
     (schemeSpace U).obj (schemeSpace V).obj
     (StacksRepresentableCFG.EquivalenceOver.refl _)
     (StacksRepresentableCFG.EquivalenceOver.refl _)
-    (associatedMap B S hS (schemeSpaceMap φ).hom).val)
+    (associatedMap B S hS (schemeSpaceMap φ).hom).1)
   rw [representingMap_associatedMap]
   exact Space.isSmooth_of_isEtale B S hS (isAlgebraicSpace_yoneda B S hS V)
     ((Space.isEtale_iff_presheaf_of_yoneda B S hS _).2

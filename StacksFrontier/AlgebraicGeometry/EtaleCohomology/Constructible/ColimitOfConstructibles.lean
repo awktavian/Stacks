@@ -37,28 +37,14 @@ Stacks 095N); only the sheaves-of-sets and the abelian forms are carried out her
 
 The same argument gives one of the two inclusions of Stacks 09YT: a cokernel of a map between
 finite direct sums of the sheaves `j_{U!}(Z/nZ)_U`, at quasi-compact quasi-separated étale
-objects `U` and positive integers `n`, is a constructible abelian sheaf. Stacks 09YT itself, both
-inclusions, is `AlgebraicGeometry.isConstructibleAbelianSheaf_iff_hasFiniteZModShriekPresentation`
-and `AlgebraicGeometry.isConstructibleAbelianSheaf_iff_affineZModShriekPresentation` of
-`StacksFrontier.AlgebraicGeometry.EtaleCohomology.Constructible.AbelianShriekPresentation`, where
-the
-tag is registered.
+objects `U` and positive integers `n`, is a constructible abelian sheaf.
 
-## Inputs carried as binders
+## Hypotheses that are granted rather than proved
 
-The theorems below quantify over the inputs of the source's proof as explicit hypotheses, named
-so that what each one assumes is visible as a single binder, in the style of
-`Stacks.EtaleCohomology.isFiniteLocallyConstant_iff_finiteEtaleRepresentable_of_descent`. Every
-one of these inputs is now a theorem of the library, and
-`StacksFrontier.AlgebraicGeometry.EtaleCohomology.Constructible.ModuleColimitOfConstructibles`
-discharges them: that module is where Stacks 03SA (1) and (3) are registered, as
-`AlgebraicGeometry.exists_isFilteredColimit_isConstructibleSetSheaf_of_qcqs` and
-`AlgebraicGeometry.exists_isFilteredColimit_isConstructibleModuleSheaf_of_qcqs`, and where the
-inclusion of Stacks 09YT is
-`AlgebraicGeometry.isConstructibleAbelianSheaf_of_hasFiniteZModShriekPresentation_of_qcqs`.
-Part (2) of Stacks 03SA is
-`AlgebraicGeometry.exists_isFilteredColimit_isConstructibleAbelianSheaf_of_qcqs`. The binders,
-and the theorems now discharging them, are:
+Two statements of the source are quantified over as explicit hypotheses, because this library
+does not have them. They are named so that what each theorem below assumes is visible as a
+single binder, in the style of
+`Stacks.EtaleCohomology.isFiniteLocallyConstant_iff_finiteEtaleRepresentable_of_descent`.
 
 * **Stacks 03S0**, that an étale morphism of quasi-compact quasi-separated schemes becomes
   finite étale on the strata of a partition of its target into constructible locally closed
@@ -139,10 +125,6 @@ than the tag, not weaker.
 * [Stacks Project, Tag 093C](https://stacks.math.columbia.edu/tag/093C)
 * [Stacks Project, Tag 095N](https://stacks.math.columbia.edu/tag/095N)
 -/
-
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
 
 @[expose] public noncomputable section
 
@@ -361,7 +343,6 @@ public def abelianShriekZMod (n : ℕ) (U : SmallEtale B X.obj X.property) :
 is a constructible abelian sheaf. This is not proved in this library, for the same reason as
 part (1); `ZMod n` is finite precisely because `n` is positive. -/
 public def AbelianShriekZModIsConstructible : Prop :=
-  haveI := SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, 0} B
   ∀ (Y : B.Scheme) (U : SmallEtale B Y.obj Y.property) (n : ℕ), 0 < n → CompactSpace Y.obj →
     QuasiSeparatedSpace Y.obj → IsQCQSEtaleObject B Y U →
     IsConstructibleAbelianSheaf B Y (abelianShriekZMod B Y n U)
@@ -400,15 +381,10 @@ Constructibility of abelian sheaves is a weak Serre condition by Stacks 03RZ (2)
 finite coproducts and under cokernels. -/
 public theorem isConstructibleAbelianSheaf_of_zModShriekPresentation
     (P : SmallEtale B X.obj X.property → Prop)
-    (hshriek : haveI := SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, 0} B
-      ∀ (U : SmallEtale B X.obj X.property) (n : ℕ), P U → 0 < n →
-        IsConstructibleAbelianSheaf B X (abelianShriekZMod B X n U))
+    (hshriek : ∀ (U : SmallEtale B X.obj X.property) (n : ℕ), P U → 0 < n →
+      IsConstructibleAbelianSheaf B X (abelianShriekZMod B X n U))
     {F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1}}
-    (hF : HasFiniteZModShriekPresentation B X P F) :
-    haveI := SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, 0} B
-    IsConstructibleAbelianSheaf B X F :=
-  haveI := SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, 0} B
-  by
+    (hF : HasFiniteZModShriekPresentation B X P F) : IsConstructibleAbelianSheaf B X F := by
   have hcop := isClosedUnderFiniteCoproducts_of_isWeakSerreClass
     (fun G : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1} =>
       IsConstructibleAbelianSheaf B X G)
@@ -452,7 +428,6 @@ public theorem isConstructibleAbelianSheaf_of_hasFiniteZModShriekPresentation
     (hXq : QuasiSeparatedSpace X.obj)
     {F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1}}
     (hF : HasFiniteZModShriekPresentation B X (IsQCQSEtaleObject B X) F) :
-    haveI := SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, 0} B
     IsConstructibleAbelianSheaf B X F :=
   isConstructibleAbelianSheaf_of_zModShriekPresentation B X _
     (fun U n hU hn => h03S8 X U n hn hXc hXq hU) hF
@@ -468,7 +443,6 @@ public theorem isConstructibleAbelianSheaf_of_affineZModShriekPresentation
     (hXq : QuasiSeparatedSpace X.obj)
     {F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1}}
     (hF : HasFiniteZModShriekPresentation B X (SmallEtale.IsAffine B X.obj X.property) F) :
-    haveI := SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, 0} B
     IsConstructibleAbelianSheaf B X F :=
   isConstructibleAbelianSheaf_of_hasFiniteZModShriekPresentation B X h03S8 hXc hXq
     (hasFiniteZModShriekPresentation_qcqs_of_affine B X hF)

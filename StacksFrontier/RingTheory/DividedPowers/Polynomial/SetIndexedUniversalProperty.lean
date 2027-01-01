@@ -122,7 +122,7 @@ public theorem existsUnique_dPMorphism_from_setIndexedDividedPowerPolynomial
       ∃ ψ : _root_.DividedPowers.DPMorphism (dividedPowerPolynomialDividedPowers A E)
           C.dividedPowers, ∀ y, gAlg.toRingHom (finiteStageInclusion A E y) = ψ y := by
     obtain ⟨ψ, hψ, -⟩ :=
-      existsUnique_dPMorphism_from_dividedPowerPolynomial A E C f (fun i => k i.val)
+      existsUnique_dPMorphism_from_dividedPowerPolynomial A E C f (fun i => k i.1)
     let ψA : DividedPowerAlgebra A (E →₀ A) →ₐ[A] C :=
       { toRingHom := ψ.toRingHom
         commutes' := fun a ↦ congrArg (fun q : _root_.DividedPowers.DPMorphism A.dividedPowers
@@ -145,7 +145,7 @@ public theorem existsUnique_dPMorphism_from_setIndexedDividedPowerPolynomial
     rw [finiteStageInclusion_dp]
     calc
       gAlg (dividedPowerPolynomialVariableMonomial A (i : W) (n i)) =
-          C.dividedPowers.dpow (n i) (k i.val : C) := by
+          C.dividedPowers.dpow (n i) (k i.1 : C) := by
             simp only [dividedPowerPolynomialVariableMonomial, gAlg,
               DividedPowerAlgebra.lift_apply_dp]
             change C.dividedPowers.dpow (n i)
@@ -222,7 +222,7 @@ public theorem existsUnique_dPMorphism_from_setIndexedDividedPowerPolynomial
         ∀ i : E,
           (χ.comp (_root_.DividedPowers.DPMorphism.mk'
             (finiteStageInclusion_isDPMorphism A E)))
-              (dividedPowerPolynomialVariable A i) = (k i.val : C) := by
+              (dividedPowerPolynomialVariable A i) = (k i.1 : C) := by
     intro χ hχ1 hχ2
     constructor
     · ext a
@@ -232,14 +232,14 @@ public theorem existsUnique_dPMorphism_from_setIndexedDividedPowerPolynomial
       exact congrArg (fun q : _root_.DividedPowers.DPMorphism A.dividedPowers
         C.dividedPowers => q a) hχ1
     · intro i
-      change χ (finiteStageInclusion A E (dividedPowerPolynomialVariable A i)) = (k i.val : C)
+      change χ (finiteStageInclusion A E (dividedPowerPolynomialVariable A i)) = (k i.1 : C)
       have hv : finiteStageInclusion A E (dividedPowerPolynomialVariable A i) =
-          dividedPowerPolynomialVariable A i.val := by
+          dividedPowerPolynomialVariable A i.1 := by
         simpa [dividedPowerPolynomialVariable, dividedPowerPolynomialVariableMonomial] using
           finiteStageInclusion_dp A E i 1
       rw [hv]
-      exact hχ2 i.val
-  have hU := existsUnique_dPMorphism_from_dividedPowerPolynomial A E C f (fun i => k i.val)
+      exact hχ2 i.1
+  have hU := existsUnique_dPMorphism_from_dividedPowerPolynomial A E C f (fun i => k i.1)
   have hlocal := ExistsUnique.unique hU (hres ψ hψ.1 hψ.2) (hres φ hcoeff hvar)
   have hval := congrArg (fun q : _root_.DividedPowers.DPMorphism
       (dividedPowerPolynomialDividedPowers A E) C.dividedPowers => q y) hlocal

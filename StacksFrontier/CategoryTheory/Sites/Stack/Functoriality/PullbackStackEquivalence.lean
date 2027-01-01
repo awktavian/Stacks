@@ -738,10 +738,8 @@ noncomputable def fiberIsoOfFib {V : 𝒞}
     {X Y : (StrictPullback.structureFunctor u q).Fiber V}
     (e : StrictPullback.fiberFib X ≅ StrictPullback.fiberFib Y) : X ≅ Y :=
   Functor.Fiber.isoMk
-    { hom := StrictPullback.fiberHomMk X.property Y.property (Functor.Fiber.fiberInclusion.map
-        e.hom) e.hom.property
-      inv := StrictPullback.fiberHomMk Y.property X.property (Functor.Fiber.fiberInclusion.map
-          e.inv) e.inv.property
+    { hom := StrictPullback.fiberHomMk X.2 Y.2 (Functor.Fiber.fiberInclusion.map e.hom) e.hom.2
+      inv := StrictPullback.fiberHomMk Y.2 X.2 (Functor.Fiber.fiberInclusion.map e.inv) e.inv.2
       hom_inv_id := by
         refine StrictPullback.Hom.ext ?_ ?_
         · simp
@@ -756,8 +754,7 @@ noncomputable def fiberIsoOfFib {V : 𝒞}
               StrictPullback.fiberHomMk_fib, StrictPullback.id_fib]
           rw [← Functor.map_comp, e.inv_hom_id]
           rfl }
-    (StrictPullback.isHomLift_fiberHomMk X.property Y.property
-        (Functor.Fiber.fiberInclusion.map e.hom) e.hom.property)
+    (StrictPullback.isHomLift_fiberHomMk X.2 Y.2 (Functor.Fiber.fiberInclusion.map e.hom) e.hom.2)
 
 /-- **The unit read as a 1-morphism over `𝒞`**, `𝒮 ⥤ u^p(u_p 𝒮)`, `x ↦ (p(x), ι(x))`. -/
 noncomputable def pullbackUnitPush : 𝒮 ⥤ StrictPullback u (pullbackProj p u) :=
@@ -844,7 +841,7 @@ theorem locallyEssSurjOnFibers_pullbackStackCan
   intro V a ha
   obtain ⟨Y, ⟨eY⟩⟩ := hess (g := u.map a) ha
   obtain ⟨z, hz, e, he⟩ :=
-    exists_iso_pullbackUnitLoc p u (fun _ => inferInstance) Y.val Y.property
+    exists_iso_pullbackUnitLoc p u (fun _ => inferInstance) Y.1 Y.2
   -- The vertical isomorphism `Y ≅ ι(z)` of the fibre of `u_p 𝒮` over `u(V)`.
   set eι : Y ≅ (⟨(pullbackUnitLoc p u).obj z, by
       rw [pullbackUnitLoc_obj, pullbackProj_obj]
@@ -887,9 +884,9 @@ noncomputable def morPresheafFibIso' {𝒯 : Type u₄} [Category.{v} 𝒯] {t :
 /-- The object of the fibre of `u_p 𝒮` over `u(U)` attached to an object of the fibre of `𝒮` over
 `U` by the unit. -/
 noncomputable def unitFiber {U : 𝒞} (x : p.Fiber U) : (pullbackProj p u).Fiber (u.obj U) :=
-  ⟨(pullbackUnitLoc p u).obj x.val, by
+  ⟨(pullbackUnitLoc p u).obj x.1, by
     rw [pullbackUnitLoc_obj, pullbackProj_obj]
-    exact congrArg u.obj x.property⟩
+    exact congrArg u.obj x.2⟩
 
 omit [u.IsContinuous J K] [u.IsCocontinuous J K] [u.Full] [u.Faithful] [q.IsFibered] hG in
 /-- On the fibre over `U`, the fibre component of the image of `x` under `pullbackUnitPush` is
@@ -968,14 +965,12 @@ theorem bijective_morPresheafMap_unitFiber (U : 𝒞) (x y : p.Fiber U) :
 def fiberFibHomEquiv {𝒯 : Type u₄} [Category.{v} 𝒯] {t : 𝒯 ⥤ 𝒟} {V : 𝒞}
     (X Y : (StrictPullback.structureFunctor u t).Fiber V) :
     (X ⟶ Y) ≃ (StrictPullback.fiberFib X ⟶ StrictPullback.fiberFib Y) where
-  toFun f := ⟨f.val.fib, StrictPullback.isHomLift_id_fib f.val f.property⟩
-  invFun m := ⟨StrictPullback.fiberHomMk X.property Y.property (Functor.Fiber.fiberInclusion.map m)
-      m.property,
-    StrictPullback.isHomLift_fiberHomMk X.property Y.property (Functor.Fiber.fiberInclusion.map m)
-        m.property⟩
+  toFun f := ⟨f.1.fib, StrictPullback.isHomLift_id_fib f.1 f.2⟩
+  invFun m := ⟨StrictPullback.fiberHomMk X.2 Y.2 (Functor.Fiber.fiberInclusion.map m) m.2,
+    StrictPullback.isHomLift_fiberHomMk X.2 Y.2 (Functor.Fiber.fiberInclusion.map m) m.2⟩
   left_inv f := by
     refine Functor.Fiber.hom_ext (StrictPullback.Hom.ext ?_ rfl)
-    exact (StrictPullback.base_eq_eqToHom X.property Y.property f.val f.property).symm
+    exact (StrictPullback.base_eq_eqToHom X.2 Y.2 f.1 f.2).symm
   right_inv m := Functor.Fiber.hom_ext rfl
 
 include hs hq hmor in
@@ -1348,10 +1343,8 @@ noncomputable def fiberIsoOfFibUniv (u : 𝒞 ⥤ 𝒟) {q : 𝒳 ⥤ 𝒟} {V :
     {X Y : (StrictPullback.structureFunctor u q).Fiber V}
     (e : StrictPullback.fiberFib X ≅ StrictPullback.fiberFib Y) : X ≅ Y :=
   Functor.Fiber.isoMk
-    { hom := StrictPullback.fiberHomMk X.property Y.property (Functor.Fiber.fiberInclusion.map
-        e.hom) e.hom.property
-      inv := StrictPullback.fiberHomMk Y.property X.property (Functor.Fiber.fiberInclusion.map
-          e.inv) e.inv.property
+    { hom := StrictPullback.fiberHomMk X.2 Y.2 (Functor.Fiber.fiberInclusion.map e.hom) e.hom.2
+      inv := StrictPullback.fiberHomMk Y.2 X.2 (Functor.Fiber.fiberInclusion.map e.inv) e.inv.2
       hom_inv_id := by
         refine StrictPullback.Hom.ext ?_ ?_
         · simp
@@ -1366,22 +1359,19 @@ noncomputable def fiberIsoOfFibUniv (u : 𝒞 ⥤ 𝒟) {q : 𝒳 ⥤ 𝒟} {V :
               StrictPullback.fiberHomMk_fib, StrictPullback.id_fib]
           rw [← Functor.map_comp, e.inv_hom_id]
           rfl }
-    (StrictPullback.isHomLift_fiberHomMk X.property Y.property
-        (Functor.Fiber.fiberInclusion.map e.hom) e.hom.property)
+    (StrictPullback.isHomLift_fiberHomMk X.2 Y.2 (Functor.Fiber.fiberInclusion.map e.hom) e.hom.2)
 
 /-- Morphisms of the fibre of `u^p 𝒯` over `V` are exactly morphisms of the fibre of `𝒯` over
 `u(V)`: the `𝒞`-component of a morphism lying over an identity is forced. -/
 def fiberFibHomEquivUniv (u : 𝒞 ⥤ 𝒟) {t : 𝒳 ⥤ 𝒟} {V : 𝒞}
     (X Y : (StrictPullback.structureFunctor u t).Fiber V) :
     (X ⟶ Y) ≃ (StrictPullback.fiberFib X ⟶ StrictPullback.fiberFib Y) where
-  toFun f := ⟨f.val.fib, StrictPullback.isHomLift_id_fib f.val f.property⟩
-  invFun m := ⟨StrictPullback.fiberHomMk X.property Y.property (Functor.Fiber.fiberInclusion.map m)
-      m.property,
-    StrictPullback.isHomLift_fiberHomMk X.property Y.property (Functor.Fiber.fiberInclusion.map m)
-        m.property⟩
+  toFun f := ⟨f.1.fib, StrictPullback.isHomLift_id_fib f.1 f.2⟩
+  invFun m := ⟨StrictPullback.fiberHomMk X.2 Y.2 (Functor.Fiber.fiberInclusion.map m) m.2,
+    StrictPullback.isHomLift_fiberHomMk X.2 Y.2 (Functor.Fiber.fiberInclusion.map m) m.2⟩
   left_inv f := by
     refine Functor.Fiber.hom_ext (StrictPullback.Hom.ext ?_ rfl)
-    exact (StrictPullback.base_eq_eqToHom X.property Y.property f.val f.property).symm
+    exact (StrictPullback.base_eq_eqToHom X.2 Y.2 f.1 f.2).symm
   right_inv m := Functor.Fiber.hom_ext rfl
 
 end PushforwardFibre
@@ -1487,7 +1477,7 @@ theorem locallyEssSurjOnFibers_pullbackStackCanUniv
   intro V a ha
   obtain ⟨Y, ⟨eY⟩⟩ := hess (g := u.map a) ha
   obtain ⟨z, hz, e, he⟩ :=
-    exists_iso_pullbackUnitLoc p u (fun _ => inferInstance) Y.val Y.property
+    exists_iso_pullbackUnitLoc p u (fun _ => inferInstance) Y.1 Y.2
   -- The vertical isomorphism `Y ≅ ι(z)` of the fibre of `u_p 𝒮` over `u(V)`.
   set eι : Y ≅ (⟨(pullbackUnitLoc p u).obj z, by
       rw [pullbackUnitLoc_obj, pullbackProj_obj]
@@ -1516,9 +1506,9 @@ variable (hs : p.IsStack J) (hq : q.IsStack K)
 /-- The object of the fibre of `u_p 𝒮` over `u(U)` attached to an object of the fibre of `𝒮` over
 `U` by the unit. -/
 noncomputable def unitFiberUniv {U : 𝒞} (x : p.Fiber U) : (pullbackProj p u).Fiber (u.obj U) :=
-  ⟨(pullbackUnitLoc p u).obj x.val, by
+  ⟨(pullbackUnitLoc p u).obj x.1, by
     rw [pullbackUnitLoc_obj, pullbackProj_obj]
-    exact congrArg u.obj x.property⟩
+    exact congrArg u.obj x.2⟩
 
 omit [u.IsContinuous J K] [u.IsCocontinuous J K] [u.Full] [u.Faithful] [q.IsFibered] hG in
 /-- On the fibre over `U`, the fibre component of the image of `x` under `pullbackUnitPushUniv` is

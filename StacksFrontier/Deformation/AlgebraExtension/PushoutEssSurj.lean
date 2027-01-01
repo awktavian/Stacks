@@ -150,7 +150,7 @@ noncomputable def conormalPushout : PresentationPushout a M where
       smul_eq_zero := fun U g m => by
         have h : (show (underlyingRingSheaf O).obj.obj U from
             (presentation J A O a E α).hom.app U (g : (freeAlgebraSheaf J A E).obj.obj U)) = 0 :=
-          RingHom.mem_ker.1 g.property
+          RingHom.mem_ker.1 g.2
         have h2 : (show (underlyingRingSheaf O).obj.obj U from
               (presentation J A O a E α).hom.app U (g : (freeAlgebraSheaf J A E).obj.obj U)) •
             (show M.val.obj U from m) = 0 := by
@@ -198,33 +198,33 @@ variable {E₁ E₂ : Cᵒᵖ ⥤ Type u} (α₁ : E₁ ⟶ underlyingPresheaf J
 /-- The fibre product `ℰ₁ ×_𝒪 ℰ₂` of two families of generators. -/
 noncomputable def fibrePresentation : Cᵒᵖ ⥤ Type u where
   obj U := {p : E₁.obj U × E₂.obj U // α₁.app U p.1 = α₂.app U p.2}
-  map {U V} f := TypeCat.ofHom fun p => ⟨(E₁.map f p.val.1, E₂.map f p.val.2), by
-    rw [NatTrans.naturality_apply α₁ f, NatTrans.naturality_apply α₂ f, p.property]⟩
+  map {U V} f := TypeCat.ofHom fun p => ⟨(E₁.map f p.1.1, E₂.map f p.1.2), by
+    rw [NatTrans.naturality_apply α₁ f, NatTrans.naturality_apply α₂ f, p.2]⟩
   map_id U := by
     ext p
-    · change E₁.map (𝟙 U) p.val.1 = p.val.1
+    · change E₁.map (𝟙 U) p.1.1 = p.1.1
       rw [CategoryTheory.Functor.map_id]
       rfl
-    · change E₂.map (𝟙 U) p.val.2 = p.val.2
+    · change E₂.map (𝟙 U) p.1.2 = p.1.2
       rw [CategoryTheory.Functor.map_id]
       rfl
   map_comp f g := by
     ext p
-    · change E₁.map (f ≫ g) p.val.1 = _
+    · change E₁.map (f ≫ g) p.1.1 = _
       rw [CategoryTheory.Functor.map_comp]
       rfl
-    · change E₂.map (f ≫ g) p.val.2 = _
+    · change E₂.map (f ≫ g) p.1.2 = _
       rw [CategoryTheory.Functor.map_comp]
       rfl
 
 /-- The first projection of `ℰ₁ ×_𝒪 ℰ₂`. -/
 noncomputable def fibrePresentationFst : fibrePresentation α₁ α₂ ⟶ E₁ where
-  app _ := TypeCat.ofHom fun p => p.val.1
+  app _ := TypeCat.ofHom fun p => p.1.1
   naturality _ _ _ := rfl
 
 /-- The second projection of `ℰ₁ ×_𝒪 ℰ₂`. -/
 noncomputable def fibrePresentationSnd : fibrePresentation α₁ α₂ ⟶ E₂ where
-  app _ := TypeCat.ofHom fun p => p.val.2
+  app _ := TypeCat.ofHom fun p => p.1.2
   naturality _ _ _ := rfl
 
 omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] [HasWeakSheafify J CommRingCat] in
@@ -232,7 +232,7 @@ omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] [HasWeakSheafify J Comm
 theorem fibrePresentation_condition :
     fibrePresentationSnd α₁ α₂ ≫ α₂ = fibrePresentationFst α₁ α₂ ≫ α₁ := by
   ext U p
-  exact p.property.symm
+  exact p.2.symm
 
 omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] [HasWeakSheafify J CommRingCat] in
 /-- The first projection is locally surjective when `α₂` is. -/
@@ -244,7 +244,6 @@ theorem isLocallySurjective_fibrePresentationFst [Presheaf.IsLocallySurjective J
 
 end FibrePresentation
 
-omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
 /-- The comparison class of a presentation pulled back along a morphism of presentations
 `h` is the two-term class of the pulled-back conormal map. -/
 private theorem comparison_comp_eq_conormalExtClass

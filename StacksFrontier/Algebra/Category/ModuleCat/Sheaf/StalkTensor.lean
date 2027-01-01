@@ -152,14 +152,13 @@ lemma exists_toPresheafFiber_family (Φ : J.Point.{w}) (P : Cᵒᵖ ⥤ A) (X₀
     obtain ⟨Y, y, t, ht⟩ := Φ.toPresheafFiber_jointly_surjective (P := P) (m (Fin.last l))
     obtain ⟨W, p, q, -⟩ :=
       IsCofilteredOrEmpty.cone_objs (Φ.fiber.elementsMk X x) (Φ.fiber.elementsMk Y y)
-    refine ⟨W.obj, W.val, p.hom ≫ g, ?_,
-        Fin.lastCases ((P.map q.hom.op) t) fun i => (P.map p.hom.op) (z i),
+    refine ⟨W.1, W.2, p.1 ≫ g, ?_, Fin.lastCases ((P.map q.1.op) t) fun i => (P.map p.1.op) (z i),
       Fin.lastCases ?_ ?_⟩
     · rw [Φ.fiber.map_comp]
-      exact (congrArg (Φ.fiber.map g) p.map_val).trans hg
-    · simpa [Φ.toPresheafFiber_w_apply q.hom W.val P t, q.map_val] using ht
+      exact (congrArg (Φ.fiber.map g) p.2).trans hg
+    · simpa [Φ.toPresheafFiber_w_apply q.1 W.2 P t, q.2] using ht
     · intro i
-      simpa [Φ.toPresheafFiber_w_apply p.hom W.val P (z i), p.map_val] using hz i
+      simpa [Φ.toPresheafFiber_w_apply p.1 W.2 P (z i), p.2] using hz i
 
 end Family
 
@@ -359,8 +358,8 @@ theorem isFlat_of_mono_sheafTensorRight_map
       ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} O).flip.obj F) :=
     inferInstance
   let : ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} O).flip.obj F).Additive :=
-    (additiveFunctor_iff _).1 (preservesFiniteColimits_le_additiveFunctor _ _ _
-      ((ObjectProperty.preservesFiniteColimits_iff _).2 hcolim))
+    (additiveFunctor_iff _).1 (rightExactFunctor_le_additiveFunctor _ _ _
+      ((rightExactFunctor_iff _).2 hcolim))
   refine (exactFunctor_iff _).2 ⟨?_, hcolim⟩
   rw [Functor.preservesFiniteLimits_iff_forall_exact_map_and_mono]
   exact fun S hS => ⟨((Functor.preservesFiniteColimits_iff_forall_exact_map_and_epi

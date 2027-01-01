@@ -555,13 +555,12 @@ private lemma mem_pow_of_algebraMap_mem_map_pow (h0 : 𝒜 0 = 1) {a : S} {N : �
   rw [← Ideal.map_pow, IsLocalization.mem_map_algebraMap_iff (𝒜₊).toIdeal.primeCompl R] at h
   obtain ⟨x, hx⟩ := h
   obtain ⟨y, hy, t, htc, hx'⟩ : ∃ y : S, y ∈ (𝒜₊).toIdeal ^ N ∧ ∃ t : S, t ∉ (𝒜₊).toIdeal ∧
-      algebraMap S R a * algebraMap S R t = algebraMap S R y := ⟨x.1, x.1.property, x.2,
-          x.2.property, hx⟩
+      algebraMap S R a * algebraMap S R t = algebraMap S R y := ⟨x.1, x.1.2, x.2, x.2.2, hx⟩
   rw [← map_mul] at hx'
   obtain ⟨u, hu⟩ := (IsLocalization.eq_iff_exists (𝒜₊).toIdeal.primeCompl R).1 hx'
   refine mem_pow_of_mul_mem_pow 𝒜 h0 (t := (u : S) * t) (fun hmem => ?_) ?_
   · rcases hpr.mem_or_mem hmem with h' | h'
-    · exact u.property h'
+    · exact u.2 h'
     · exact htc h'
   · rw [show (u : S) * t * a = (u : S) * (a * t) by ring, hu]
     exact Ideal.mul_mem_left _ _ hy
@@ -573,7 +572,7 @@ private lemma exists_sub_algebraMap_mem_map_pow (h0 : 𝒜 0 = 1) (r : R) (N : �
     ∃ a : S, r - algebraMap S R a ∈ Ideal.map (algebraMap S R) (𝒜₊).toIdeal ^ N := by
   obtain ⟨x, hx⟩ := IsLocalization.surj (𝒜₊).toIdeal.primeCompl r
   obtain ⟨y, t, htc, hx'⟩ : ∃ y t : S, t ∉ (𝒜₊).toIdeal ∧
-      r * algebraMap S R t = algebraMap S R y := ⟨x.1, x.2, x.2.property, hx⟩
+      r * algebraMap S R t = algebraMap S R y := ⟨x.1, x.2, x.2.2, hx⟩
   obtain ⟨c, hc0, hc⟩ := exists_ne_zero_sub_algebraMap_mem_irrelevant 𝒜 h0 htc
   set u : S := algebraMap k S c⁻¹ * (t - algebraMap k S c) with hu
   have hum : u ∈ (𝒜₊).toIdeal := Ideal.mul_mem_left _ _ hc
@@ -609,7 +608,7 @@ private lemma smul_eq_zero_of_mem_map_irrelevant (d : ℕ) {s : R}
   have hmem : ((s • y : ↥(Ideal.map (algebraMap S R) (𝒜₊).toIdeal ^ d)) : R)
       ∈ Ideal.map (algebraMap S R) (𝒜₊).toIdeal ^ (d + 1) := by
     rw [Submodule.coe_smul, smul_eq_mul, pow_succ']
-    exact Ideal.mul_mem_mul hs y.property
+    exact Ideal.mul_mem_mul hs y.2
   exact hmem
 
 /-- **Stacks 00P6 (4).** The Hilbert function of the localization at the irrelevant ideal is the
@@ -629,7 +628,7 @@ private lemma length_quot_map_pow_eq_finrank (h0 : 𝒜 0 = 1) [Module.Finite k 
     exact Ideal.mem_map_of_mem _ (grade_le_pow_irrelevant 𝒜 h0 hgen le_rfl hy)
   set I : Ideal R := Ideal.map (algebraMap S R) (𝒜₊).toIdeal with hI
   let g : ↥(𝒜 d) →ₗ[k] ↥(I ^ d) :=
-    { toFun := fun y => ⟨algebraMap S R (y : S), hmemI y y.property⟩
+    { toFun := fun y => ⟨algebraMap S R (y : S), hmemI y y.2⟩
       map_add' := fun y z => by
         refine Subtype.ext ?_
         simp only [Submodule.coe_add, map_add]
@@ -645,14 +644,14 @@ private lemma length_quot_map_pow_eq_finrank (h0 : 𝒜 0 = 1) [Module.Finite k 
     rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
     intro y hy
     rw [LinearMap.comp_apply, hπg, Submodule.Quotient.mk_eq_zero] at hy
-    exact Subtype.ext (eq_zero_of_mem_pow_of_lt 𝒜 h0 hgen (Nat.lt_succ_self d) y.property
+    exact Subtype.ext (eq_zero_of_mem_pow_of_lt 𝒜 h0 hgen (Nat.lt_succ_self d) y.2
       (mem_pow_of_algebraMap_mem_map_pow 𝒜 h0 hy))
   have hsurj : Function.Surjective (π ∘ₗ g) := by
     intro x
     obtain ⟨z, rfl⟩ := Submodule.Quotient.mk_surjective _ x
     obtain ⟨a, ha⟩ := exists_sub_algebraMap_mem_map_pow 𝒜 h0 (z : R) (d + 1)
     have haId : algebraMap S R a ∈ I ^ d := by
-      simpa using Submodule.sub_mem (I ^ d) z.property (Ideal.pow_le_pow_right (Nat.le_succ d) ha)
+      simpa using Submodule.sub_mem (I ^ d) z.2 (Ideal.pow_le_pow_right (Nat.le_succ d) ha)
     have ham : a ∈ (𝒜₊).toIdeal ^ d := mem_pow_of_algebraMap_mem_map_pow 𝒜 h0 haId
     refine ⟨⟨proj 𝒜 d a, proj_mem 𝒜 d a⟩, ?_⟩
     rw [LinearMap.comp_apply, hπg, Submodule.Quotient.eq]
@@ -726,7 +725,7 @@ private lemma length_quotient_map_pow_eq_sum (h0 : 𝒜 0 = 1) [Module.Finite k 
           obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective _ z
           rw [LinearMap.comp_apply, hf, hg, LinearMap.zero_apply,
             Submodule.Quotient.mk_eq_zero]
-          exact y.property
+          exact y.2
       rw [Module.length_eq_add_of_exact f g hfinj hgsurj hex, ih,
         length_quot_map_pow_eq_finrank 𝒜 h0 hgen n, Finset.sum_range_succ, Nat.cast_add, add_comm]
 

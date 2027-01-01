@@ -59,15 +59,13 @@ attribute [local instance] pointTopology
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (D : CoherentSituation B S hS)
 
 /-- The object of `Coh_{X/Y}` over a test scheme with a given module. -/
-abbrev objectOf (T : SchemesOver D.Y) (G : Modules.{u, u} B S hS (D.space T).obj
-    (D.space T).property)
+abbrev objectOf (T : SchemesOver D.Y) (G : Modules.{u, u} B S hS (D.space T).1 (D.space T).2)
     (hq : G.IsQuasicoherentOnSite) (hfp : G.IsFinitePresentationOnSite)
-    (hfl : IsFlatOver B S hS (D.space T).property (D.projection T).hom G)
+    (hfl : IsFlatOver B S hS (D.space T).2 (D.projection T).hom G)
     (hps : ∃ (hp : IsLocallyOfFiniteType B S hS (D.projection T).hom)
       (hU : IsClosed (D.support T G)),
-      IsProperOver B S hS (D.space T).property
-        ((schemeSpaceFunctor B S hS).obj T.left).property (D.projection T).hom hp
-            (D.support T G) hU) :
+      IsProperOver B S hS (D.space T).2
+        ((schemeSpaceFunctor B S hS).obj T.left).2 (D.projection T).hom hp (D.support T G) hU) :
     CoherentObject D :=
   ⟨T, G, hq, hfp, hfl, hps⟩
 
@@ -93,15 +91,13 @@ def TowerExistence : Prop :=
         Spec.map (CommRingCat.ofHom (R.map (homOfLE (n.le_add_right 1)).op).hom.toRingHom))
     (_ : ∀ n, (BigFppfOver.toScheme B S hS).map (b n).left ≫ eT.hom =
       (e n).hom ≫ Spec.map (CommRingCat.ofHom (cR.π.app (op n)).hom.toRingHom)),
-    ∃ (G : Modules.{u, u} B S hS (D.space T).obj
-        (D.space T).property) (hq : G.IsQuasicoherentOnSite)
+    ∃ (G : Modules.{u, u} B S hS (D.space T).1 (D.space T).2) (hq : G.IsQuasicoherentOnSite)
       (hfp : G.IsFinitePresentationOnSite)
-      (hfl : IsFlatOver B S hS (D.space T).property (D.projection T).hom G)
+      (hfl : IsFlatOver B S hS (D.space T).2 (D.projection T).hom G)
       (hps : ∃ (hp : IsLocallyOfFiniteType B S hS (D.projection T).hom)
         (hU : IsClosed (D.support T G)),
-        IsProperOver B S hS (D.space T).property
-          ((schemeSpaceFunctor B S hS).obj T.left).property (D.projection T).hom hp
-              (D.support T G) hU)
+        IsProperOver B S hS (D.space T).2
+          ((schemeSpaceFunctor B S hS).obj T.left).2 (D.projection T).hom hp (D.support T G) hU)
       (ψ : ∀ n, (modulePullback B S hS (D.relativeMap (b n))).obj G ≅ (ξ.obj n).F),
       ∀ n, ((ξ.map (homOfLE (n.le_add_right 1)) : CoherentHom _ _).comp
           (⟨b (n + 1), (ψ (n + 1)).hom, inferInstance⟩ :
@@ -153,7 +149,7 @@ theorem isSquareZeroEffective_of_towerExistence {hZ : B.Contains (⊤_ Scheme.{u
         (BigFppfOver.toScheme B _ hZ).map (ξ'.map g : CoherentHom _ _).base.left ≫ (e' j).hom := by
       rw [Iso.eq_inv_comp]
       exact (he' g).symm
-    change Spec.map (A.map g.op) ≫ (e' j).inv ≫ (BigFppfOver.toScheme B _ hZ).map (τ j) =
+    show Spec.map (A.map g.op) ≫ (e' j).inv ≫ (BigFppfOver.toScheme B _ hZ).map (τ j) =
       (e' i).inv ≫ (BigFppfOver.toScheme B _ hZ).map (τ i)
     rw [h1, Category.assoc, Category.assoc, Iso.hom_inv_id_assoc, ← Functor.map_comp, hτc g]
   have hnil' : ∀ n, RingHom.ker (A.map (homOfLE (Nat.zero_le n)).op).hom ≤
@@ -177,16 +173,16 @@ theorem isSquareZeroEffective_of_towerExistence {hZ : B.Contains (⊤_ Scheme.{u
   have hg : ∀ n, ι' n ≫ g = τ n := fun n => by
     apply (BigFppfOver.toScheme B _ hZ).map_injective
     rw [Functor.map_comp]
-    change (BigFppfOver.toScheme B _ hZ).map (ι' n) ≫ eLimit.hom ≫ τA = _
+    show (BigFppfOver.toScheme B _ hZ).map (ι' n) ≫ eLimit.hom ≫ τA = _
     rw [← Category.assoc, heLimit' n, Category.assoc]
     rw [show Spec.map (CommRingCat.ofHom (cR.π.app (op n)).hom.toRingHom) ≫ τA = t n from hτA n]
-    change (e' n).hom ≫ (e' n).inv ≫ _ = _
+    show (e' n).hom ≫ (e' n).inv ≫ _ = _
     rw [Iso.hom_inv_id_assoc]
   -- the test scheme over `Y` and the maps to it
   let Tc : SchemesOver D.Y := CostructuredArrow.mk (Y := pt) ((schemeSpaceFunctor B _ hZ).map g)
   let b : ∀ n, (ξ'.obj n).T ⟶ Tc := fun n => CostructuredArrow.homMk (ι' n) (by
     apply ObjectProperty.hom_ext
-    change yoneda.map (ι' n) ≫ yoneda.map g = (ξ'.obj n).T.hom.hom
+    show yoneda.map (ι' n) ≫ yoneda.map g = (ξ'.obj n).T.hom.hom
     rw [← Functor.map_comp, hg]
     exact hτ n)
   have hb : ∀ n, (ξ'.map (homOfLE (n.le_add_right 1)) : CoherentHom _ _).base ≫ b (n + 1) =

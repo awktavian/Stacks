@@ -31,9 +31,13 @@ open CategoryTheory CategoryTheory.Limits
 
 universe u
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 namespace AlgebraicGeometry
 
 attribute [local instance] HasDerivedCategory.standard
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {hZ : B.Contains integerBase}
 

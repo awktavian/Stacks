@@ -90,7 +90,7 @@ theorem geometricallyIntegral_of_isVariety_of_smoothAt_rationalPoint
     let : Smooth (f.resLE ⊤ U le_top) := hUsmooth
     have hcomp : f.resLE ⊤ U le_top ≫ (⊤ : (Spec (.of k)).Opens).ι = j ≫ f := by
       simpa [j] using (Scheme.Hom.resLE_comp_ι f (U := ⊤) (V := U) le_top)
-    change Smooth (j ≫ f)
+    show Smooth (j ≫ f)
     rw [← hcomp]
     infer_instance
   have : IrreducibleSpace X := inferInstance
@@ -113,7 +113,7 @@ theorem geometricallyIntegral_of_isVariety_of_smoothAt_rationalPoint
   have : IsNoetherian X := isNoetherian_of_locallyOfFiniteType_of_quasiCompact f
   have : QuasiCompact j := inferInstance
   have : QuasiCompact fU := inferInstance
-  have hUdense : Dense (U : Set X) := U.is_open'.dense ⟨s (genericPoint (Spec (.of k))), hxU⟩
+  have hUdense : Dense (U : Set X) := U.2.dense ⟨s (genericPoint (Spec (.of k))), hxU⟩
   have : IsSchemeTheoreticallyDominant j := by
     rw [isSchemeTheoreticallyDominant_iff_isDominant, isDominant_iff]
     simpa [DenseRange, Scheme.Opens.range_ι, j] using hUdense
@@ -147,7 +147,7 @@ theorem geometricallyIntegral_of_isVariety_of_smoothAt_rationalPoint
     have : IrreducibleSpace pU := irreducibleSpace_of_isNormal_of_connectedSpace pU (hnormalU' K)
     have : IsDominant v := inferInstance
     apply (irreducibleSpace_def _).mpr
-    change IsIrreducible (Set.univ : Set ↥(pullback f g))
+    show IsIrreducible (Set.univ : Set ↥(pullback f g))
     rw [← v.denseRange.closure_eq]
     simpa [Set.image_univ] using
       ((IrreducibleSpace.isIrreducible_univ pU).image v.base v.continuous.continuousOn).closure
@@ -205,11 +205,11 @@ theorem geometricallyIntegral_toSpecΓ_of_isRegularLocalRing
   let e : X.residueField x ≃ₐ[A] A :=
     (AlgEquiv.ofBijective
       { toRingHom := (X.Γevaluation x).hom, commutes' := fun r => by
-          change _ = ((Scheme.ΓSpecIso (.of A)).inv ≫ X.toSpecΓ.appTop ≫
+          show _ = ((Scheme.ΓSpecIso (.of A)).inv ≫ X.toSpecΓ.appTop ≫
             X.Γevaluation x).hom r
           rw [hev]; rfl }
       (ConcreteCategory.bijective_of_isIso (X.Γevaluation x))).symm
   have : Algebra.IsSeparable A (X.residueField x) := Algebra.IsSeparable.of_algHom A _ e.toAlgHom
-  exact Algebra.IsTranscendentalSeparable.of_isSeparable A _
+  exact Algebra.IsSeparableExtension.of_isSeparable A _
 
 end AlgebraicGeometry

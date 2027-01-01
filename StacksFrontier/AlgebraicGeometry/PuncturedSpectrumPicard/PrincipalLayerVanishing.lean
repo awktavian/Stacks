@@ -53,6 +53,7 @@ universe u
 namespace Stacks.PuncturedSpectrumPicard
 
 attribute [local implicit_reducible]
+  TopCat.Sheaf
   structureSheafRing
   SheafOfModules.toSheaf
 
@@ -88,10 +89,10 @@ theorem forall_eq_zero_sheafH_idealAddSheafOnSub_of_principal
     (f : Γ(i.coborderRange.toScheme, ⊤))
     (hK : ∀ V : i.coborderRange.toScheme.affineOpens,
       i.liftCoborder.ker.ideal V =
-        Ideal.span {globalRestrict i.coborderRange.toScheme f V.val})
+        Ideal.span {globalRestrict i.coborderRange.toScheme f V.1})
     (hf : ∀ V : i.coborderRange.toScheme.affineOpens,
-      globalRestrict i.coborderRange.toScheme f V.val ∈
-        nonZeroDivisors Γ(i.coborderRange.toScheme, V.val))
+      globalRestrict i.coborderRange.toScheme f V.1 ∈
+        nonZeroDivisors Γ(i.coborderRange.toScheme, V.1))
     (h0 : ∀ y : CategoryTheory.Sheaf.H.{u}
       ((SheafOfModules.toSheaf
         (nthOrderInfinitesimalNeighbourhood i 0).ringCatSheaf).obj
@@ -133,10 +134,10 @@ theorem exists_isCompatiblePullback_infinitesimalTower_of_principal
     (f : Γ(i.coborderRange.toScheme, ⊤))
     (hK : ∀ V : i.coborderRange.toScheme.affineOpens,
       i.liftCoborder.ker.ideal V =
-        Ideal.span {globalRestrict i.coborderRange.toScheme f V.val})
+        Ideal.span {globalRestrict i.coborderRange.toScheme f V.1})
     (hf : ∀ V : i.coborderRange.toScheme.affineOpens,
-      globalRestrict i.coborderRange.toScheme f V.val ∈
-        nonZeroDivisors Γ(i.coborderRange.toScheme, V.val))
+      globalRestrict i.coborderRange.toScheme f V.1 ∈
+        nonZeroDivisors Γ(i.coborderRange.toScheme, V.1))
     (h0 : ∀ y : CategoryTheory.Sheaf.H.{u}
       ((SheafOfModules.toSheaf
         (nthOrderInfinitesimalNeighbourhood i 0).ringCatSheaf).obj

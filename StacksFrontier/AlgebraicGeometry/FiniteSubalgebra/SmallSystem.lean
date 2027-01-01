@@ -134,37 +134,36 @@ theorem exists_small_isColimit_finite_mono [CompactSpace S] [QuasiSeparatedSpace
   classical
   have hfilt := isFiltered_finiteSubalgebra A hAqc hAint
   obtain ⟨B₀⟩ := IsFiltered.nonempty (C := FiniteSubalgebra A)
-  choose gen sec hsec using fun ω : Σ U : S.affineOpens, A.right.obj.obj (op U.val) =>
+  choose gen sec hsec using fun ω : Σ U : S.affineOpens, A.right.obj.obj (op U.1) =>
     (exists_finiteSubalgebra_section_iff hAint ω.2).mpr
-      (SubalgebraGeneratedByModule.exists_finiteTypeSubalgebra_section A hAqc ω.1.val
-          ω.1.property ω.2)
+      (SubalgebraGeneratedByModule.exists_finiteTypeSubalgebra_section A hAqc ω.1.1 ω.1.2 ω.2)
   let toFin (x : {B : Subobject A // isQuasicoherentAndFinite A B}) : FiniteSubalgebra A :=
-    ⟨x.val, x.property⟩
+    ⟨x.1, x.2⟩
   let up (x y : {B : Subobject A // isQuasicoherentAndFinite A B}) : FiniteSubalgebra A :=
     IsFiltered.max (toFin x) (toFin y)
   obtain ⟨I, _, _, _, e, hmono, hgen⟩ :=
-    exists_small_directed_of_upperBound (Ω := Σ U : S.affineOpens, A.right.obj.obj (op U.val))
+    exists_small_directed_of_upperBound (Ω := Σ U : S.affineOpens, A.right.obj.obj (op U.1))
       (α := {B : Subobject A // isQuasicoherentAndFinite A B})
       ⟨B₀.obj, B₀.property⟩ (fun ω => ⟨(gen ω).obj, (gen ω).property⟩)
       (fun x y => ⟨(up x y).obj, (up x y).property⟩)
       (fun x y => Subtype.coe_le_coe.mp (leOfHom (IsFiltered.leftToMax (toFin x) (toFin y)).hom))
       (fun x y => Subtype.coe_le_coe.mp (leOfHom (IsFiltered.rightToMax (toFin x) (toFin y)).hom))
-  have hsub : Monotone fun i => (e i).val := fun _ _ h => Subtype.coe_le_coe.mpr (hmono h)
-  have harrow (i : I) : Mono ((e i).val.arrow) := inferInstance
+  have hsub : Monotone fun i => (e i).1 := fun _ _ h => Subtype.coe_le_coe.mpr (hmono h)
+  have harrow (i : I) : Mono ((e i).1.arrow) := inferInstance
   obtain ⟨hcolim⟩ := Stacks.QuasiCompactColimit.nonempty_isColimit_of_sections_of_mono
     ((finiteSubalgebraCocone A).whisker
-      ((isQuasicoherentAndFinite A).lift hsub.functor fun i => (e i).property))
+      ((isQuasicoherentAndFinite A).lift hsub.functor fun i => (e i).2))
     harrow
     (fun U hU x => by
       obtain ⟨i, hi⟩ := hgen ⟨⟨U, hU⟩, x⟩
-      have h1 : (e i).val = (gen ⟨⟨U, hU⟩, x⟩).obj := congrArg Subtype.val hi
+      have h1 : (e i).1 = (gen ⟨⟨U, hU⟩, x⟩).obj := congrArg Subtype.val hi
       refine ⟨i, ?_⟩
-      change ∃ y : ((e i).val : AlgebraSheaf S).right.obj.obj (op U),
-        (e i).val.arrow.right.hom.app (op U) y = x
+      show ∃ y : ((e i).1 : AlgebraSheaf S).right.obj.obj (op U),
+        (e i).1.arrow.right.hom.app (op U) y = x
       rw [h1]
       exact ⟨sec ⟨⟨U, hU⟩, x⟩, hsec ⟨⟨U, hU⟩, x⟩⟩)
   exact ⟨I, inferInstance, inferInstance, inferInstance, _, _, hcolim,
-    fun i => ⟨(e i).property.1, (e i).property.2, harrow i⟩⟩
+    fun i => ⟨(e i).2.1, (e i).2.2, harrow i⟩⟩
 
 /-- **[Stacks, Tag 0817] part (1) with the index in `Type u`.** An integral quasi-coherent sheaf of
 commutative algebras on a quasi-compact quasi-separated scheme is the colimit of a directed system,

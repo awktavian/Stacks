@@ -138,10 +138,10 @@ lemma whiskeringRight_preservesInjectiveObjects
       (evaluationAdjunctionLeft A c).counit.app (Injective.under (F.obj c)) =
         Injective.ι (F.obj c) := by
     rw [← Category.assoc]
-    have hh := congrArg (fun k : F ⟶ Q c ↦ k.app c) (Pi.lift_comp_π a c)
+    have hh := congrArg (fun k : F ⟶ Q c ↦ k.app c) (Pi.lift_π a c)
     change i.app c ≫ (Pi.π Q c).app c = (a c).app c at hh
     rw [hh]
-    change ((evaluationAdjunctionLeft A c).homEquiv F _).symm (a c) =
+    show ((evaluationAdjunctionLeft A c).homEquiv F _).symm (a c) =
       Injective.ι (F.obj c)
     exact ((evaluationAdjunctionLeft A c).homEquiv F _).symm_apply_apply
       (Injective.ι (F.obj c))
@@ -249,10 +249,10 @@ comparison `colimit.post` is an isomorphism. -/
 private lemma isIso_colimit_post_rightDerived_sheafSections_anySize
     {C : Type u} [SmallCategory C] (J : GrothendieckTopology C)
     (B : Set C) (Cov : ∀ U : C, Set (PreZeroHypercover.{v} U))
-    (hCov : ∀ U E, E ∈ Cov U → E.sieve₀ ∈ J U)
-    (hfinite : ∀ U E, E ∈ Cov U → Stacks.Cohomology.HasIntersectionsIn B E)
-    (hcofinal : ∀ U, U ∈ B → ∀ S ∈ J U, ∃ E, E ∈ Cov U ∧ E.sieve₀ ≤ S)
-    (p : ℕ) (U : C) (hU : U ∈ B)
+    (hCov : ∀ U E, Cov U E → E.sieve₀ ∈ J U)
+    (hfinite : ∀ U E, Cov U E → Stacks.Cohomology.HasIntersectionsIn B E)
+    (hcofinal : ∀ U, B U → ∀ S ∈ J U, ∃ E, Cov U E ∧ E.sieve₀ ≤ S)
+    (p : ℕ) (U : C) (hU : B U)
     {I : Type w} [SmallCategory I] [IsFiltered I] [HasColimitsOfShape I Ab.{u}]
     (F : I ⥤ Sheaf J Ab.{u}) :
     letI : EnoughInjectives (Sheaf J Ab.{u}) := IsGrothendieckAbelian.enoughInjectives
@@ -325,7 +325,7 @@ private lemma exists_quasiCompact_quasiSeparated_cover
       intro A D k hk
       have : AlgebraicGeometry.IsOpenImmersion
         ((BigFppfOver.toScheme B S hS).map k) := hk
-      change AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map k)
+      show AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map k)
       infer_instance
     intro A φ hφ
     exact hi A (φ ≫ f i) (isEtale_of_presheaf_etale B S hS (hEt i) A φ hφ)
@@ -349,11 +349,11 @@ private lemma exists_quasiCompact_quasiSeparated_cover
     obtain ⟨z, hz⟩ := (presheafSurjective_iff_isSurjective_yoneda
       B S hS (V i).toFunctor (hV.1 i).1 (T i) (f i)).mp (hSurj i) y
     refine ⟨⟨i⟩, z, ?_⟩
-    change pointsMap B S hS (yoneda.obj (T i)) (f i ≫ (V i).ι) z = x
+    show pointsMap B S hS (yoneda.obj (T i)) (f i ≫ (V i).ι) z = x
     rw [pointsMap_comp, Function.comp_apply, hz]
     exact hy
   · rintro ⟨i⟩
-    change IsQuasiCompactSpace B S hS (yoneda.obj (T i)) ∧
+    show IsQuasiCompactSpace B S hS (yoneda.obj (T i)) ∧
       IsAbsolutelyQuasiSeparated B S hS hZ (yoneda.obj (T i))
     have := hAff i
     constructor
@@ -365,7 +365,7 @@ private lemma exists_quasiCompact_quasiSeparated_cover
         intro A φ
         refine ⟨A, φ, 𝟙 A, ?_, ?_⟩
         · simpa using IsPullback.id_vert φ
-        · change AlgebraicGeometry.Surjective ((BigFppfOver.toScheme B S hS).map (𝟙 A))
+        · show AlgebraicGeometry.Surjective ((BigFppfOver.toScheme B S hS).map (𝟙 A))
           simpa using (inferInstance : AlgebraicGeometry.Surjective (𝟙 _))
       · intro A φ hφ
         simpa using hφ
@@ -424,7 +424,7 @@ private lemma exists_finite_subcover
     (hE : SpacesEtale.IsCovering B S hS X ⟨U, E⟩) :
     ∃ t : Finset E.I₀,
       SpacesEtale.IsCovering B S hS X
-        ⟨U, ⟨(t : Set E.I₀), fun i ↦ E.X i.val, fun i ↦ E.f i.val⟩⟩ := by
+        ⟨U, ⟨(t : Set E.I₀), fun i ↦ E.X i.1, fun i ↦ E.f i.1⟩⟩ := by
   classical
   have : CompactSpace (points B S hS U.obj.left.obj) :=
     (isQuasiCompactSpace_iff_compactSpace_points B S hS U.obj.left.obj
@@ -469,13 +469,13 @@ private lemma exists_finite_quasiCompact_quasiSeparated_refinement
       (fun i ↦ ⟨E.X i, F i⟩) hF (fun _ ↦ rfl)
   obtain ⟨t, ht⟩ := exists_finite_subcover B S hS X hU (E.bind F) hEF
   let H : PreZeroHypercover.{u + 1} U :=
-    ⟨(t : Set (E.bind F).I₀), fun i ↦ (E.bind F).X i.val, fun i ↦ (E.bind F).f i.val⟩
+    ⟨(t : Set (E.bind F).I₀), fun i ↦ (E.bind F).X i.1, fun i ↦ (E.bind F).f i.1⟩
   refine ⟨H, ?_, inferInstance, ?_, ?_⟩
   · exact (SpacesEtale.precoverage B S hS X).le_toPrecoverage_toGrothendieck
       _ ⟨H, rfl, ht⟩
   · rintro ⟨⟨i, j⟩, hij⟩
     exact hqcqs i j
-  · change Sieve.generate H.presieve₀ ≤ R
+  · show Sieve.generate H.presieve₀ ≤ R
     rw [Sieve.generate_le_iff, Presieve.ofArrows_le_iff]
     rintro ⟨⟨i, j⟩, hij⟩
     exact R.downward_closed (hle _ _ ⟨i⟩) ((F i).f j)
@@ -488,17 +488,6 @@ private lemma spacesEtale_hom_ext
     {U V : SpacesEtale B S hS X} {f g : U ⟶ V}
     (h : f.hom.left.hom = g.hom.left.hom) : f = g :=
   ObjectProperty.hom_ext _ (Over.OverMorphism.ext (ObjectProperty.hom_ext _ h))
-
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
-this shortcut). -/
-private instance hasPullbacks_presheaf (B : BigFppfSite.{u}) (S : Scheme.{u})
-    (hS : B.Contains S) : HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-private instance (priority := high) hasPullback_presheaf (B : BigFppfSite.{u})
-    (S : Scheme.{u}) (hS : B.Contains S)
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
 
 /-- Two morphisms of the site of algebraic spaces étale over `X` with a common quasi-separated
 target, out of quasi-compact and quasi-separated sources, have a fibre product in that site
@@ -533,7 +522,7 @@ private lemma exists_quasiCompact_quasiSeparated_pullback
       simpa [Category.assoc] using U.property A (φ ≫ a.hom) (ha A φ hφ)⟩
   let a' : Q ⟶ U := ObjectProperty.homMk (Over.homMk a rfl)
   let b' : Q ⟶ V := ObjectProperty.homMk (Over.homMk b (by
-    change b ≫ V.obj.hom = a ≫ U.obj.hom
+    show b ≫ V.obj.hom = a ≫ U.obj.hom
     rw [← g.hom.w, ← f.hom.w, ← Category.assoc, ← Category.assoc, hab.w]))
   have hab' : a' ≫ f = b' ≫ g :=
     spacesEtale_hom_ext pullback.condition
@@ -544,19 +533,19 @@ private lemma exists_quasiCompact_quasiSeparated_pullback
         (ObjectProperty.homMk (pullback.lift s.fst.hom.left.hom s.snd.hom.left.hom
           (congrArg (fun f ↦ f.hom.left.hom) s.condition))) (by
             apply ObjectProperty.hom_ext
-            change pullback.lift _ _ _ ≫ (pullback.fst _ _ ≫ U.obj.hom.hom) = _
+            show pullback.lift _ _ _ ≫ (pullback.fst _ _ ≫ U.obj.hom.hom) = _
             rw [← Category.assoc, pullback.lift_fst]
             exact congrArg (fun f ↦ f.hom) s.fst.hom.w))
     refine PullbackCone.IsLimit.mk hab' lift
       (fun _ ↦ spacesEtale_hom_ext (pullback.lift_fst _ _ _))
       (fun _ ↦ spacesEtale_hom_ext (pullback.lift_snd _ _ _))
       fun s m hm₁ hm₂ ↦ spacesEtale_hom_ext (pullback.hom_ext ?_ ?_)
-    · change m.hom.left.hom ≫ pullback.fst f.hom.left.hom g.hom.left.hom =
+    · show m.hom.left.hom ≫ pullback.fst f.hom.left.hom g.hom.left.hom =
         pullback.lift s.fst.hom.left.hom s.snd.hom.left.hom _ ≫
           pullback.fst f.hom.left.hom g.hom.left.hom
       rw [pullback.lift_fst]
       exact congrArg (fun f ↦ f.hom.left.hom) hm₁
-    · change m.hom.left.hom ≫ pullback.snd f.hom.left.hom g.hom.left.hom =
+    · show m.hom.left.hom ≫ pullback.snd f.hom.left.hom g.hom.left.hom =
         pullback.lift s.fst.hom.left.hom s.snd.hom.left.hom _ ≫
           pullback.snd f.hom.left.hom g.hom.left.hom
       rw [pullback.lift_snd]
@@ -569,7 +558,7 @@ private lemma exists_quasiCompact_quasiSeparated_pullback
 -- The wide-pullback induction is
 -- `Stacks.Cohomology.exists_widePullback_in` of
 -- `StacksFrontier/CategoryTheory/Sites/Cohomology/FilteredColimits/
--- SectionsOnALocallySmallSite.lean` (line 91); the private copy that used to stand here was
+-- StacksFrontier/CategoryTheory/Sites/Cohomology/FilteredColimits/SectionsOnALocallySmallSite.lean` (line 91); the private copy that used to stand here was
 -- the same statement.
 
 /-- Abelian sheaves on the site of algebraic spaces étale over `X` have enough injectives. -/
@@ -602,12 +591,12 @@ private lemma isIso_colimit_post_rightDerived_spacesSections
     IsIso (colimit.post F
       (((sheafSections (SpacesEtale.topology B S hS X) Ab.{u + 1}).obj
         (Opposite.op U)).rightDerived p)) := by
-  let Q : Set (SpacesEtale B S hS X) := {V |
+  let Q : Set (SpacesEtale B S hS X) := fun V ↦
     IsQuasiCompactSpace B S hS V.obj.left.obj ∧
-      IsAbsolutelyQuasiSeparated B S hS hZ V.obj.left.obj}
+      IsAbsolutelyQuasiSeparated B S hS hZ V.obj.left.obj
   let Cov : ∀ V : SpacesEtale B S hS X, Set (PreZeroHypercover.{u + 1} V) :=
-    fun V ↦ {E | E.sieve₀ ∈ SpacesEtale.topology B S hS X V ∧
-      V ∈ Q ∧ Finite E.I₀ ∧ ∀ i, E.X i ∈ Q}
+    fun V E ↦ E.sieve₀ ∈ SpacesEtale.topology B S hS X V ∧
+      Q V ∧ Finite E.I₀ ∧ ∀ i, Q (E.X i)
   apply isIso_colimit_post_rightDerived_sheafSections_anySize
     (SpacesEtale.topology B S hS X) Q Cov
     (fun _ _ h ↦ h.1) ?_ ?_ p U ⟨hUqc, hUqs⟩ F

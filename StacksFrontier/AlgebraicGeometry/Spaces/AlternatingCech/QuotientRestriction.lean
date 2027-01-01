@@ -66,7 +66,7 @@ namespace AlgebraicGeometry.Space.SpacesEtale
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS) (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom)
+    (hsep : IsSeparated B S hS U.1.hom.hom)
     [HasSheafify (BigFppfOver.topology B S hS) (Type u)]
 
 /-- The sign character of the symmetric group on `n` letters, read on the universe-lifted
@@ -98,23 +98,20 @@ def diagonalComplementQuotientRestriction :
 `U_p` is additive on abelian sheaves in the direction of restriction along `sliceToSmall`. -/
 instance additive_sheafOverEquivSmall_inverse (V : SpacesEtale B S hS X) :
     (sheafOverEquivSmall B S hS V AddCommGrpCat.{u + 1}).inverse.Additive :=
-  have := Functor.preservesZeroMorphisms_of_full
-    (sheafOverEquivSmall B S hS V AddCommGrpCat.{u + 1}).inverse
   Functor.additive_of_preserves_binary_products _
 
 /-- Reading an abelian sheaf on the spaces-étale site of `V` as a sheaf on the slice of the
 spaces-étale site of `X` at `V` is additive. -/
 instance additive_sheafOverEquivSmall_functor (V : SpacesEtale B S hS X) :
     (sheafOverEquivSmall B S hS V AddCommGrpCat.{u + 1}).functor.Additive :=
-  have := Functor.preservesZeroMorphisms_of_full
-    (sheafOverEquivSmall B S hS V AddCommGrpCat.{u + 1}).functor
-  Functor.additive_of_preserves_binary_products _
+  have : (sheafOverEquivSmall B S hS V AddCommGrpCat.{u + 1}).symm.functor.Additive :=
+    additive_sheafOverEquivSmall_inverse B S hS X V
+  Equivalence.inverse_additive (sheafOverEquivSmall B S hS V AddCommGrpCat.{u + 1}).symm
 
 /-- The restriction `ℱ ↦ ℱ|_{U_p}` is additive. -/
 instance additive_diagonalComplementQuotientRestriction :
-    (diagonalComplementQuotientRestriction B S hS X U n hsep).Additive := by
-  unfold diagonalComplementQuotientRestriction
-  exact Functor.instAdditiveComp
+    (diagonalComplementQuotientRestriction B S hS X U n hsep).Additive :=
+  Functor.instAdditiveComp
     ((topology B S hS X).overPullback AddCommGrpCat.{u + 1}
       (diagonalComplementQuotientObject B S hS X U n hsep))
     (sheafOverEquivSmall B S hS (diagonalComplementQuotientObject B S hS X U n hsep)
@@ -122,9 +119,8 @@ instance additive_diagonalComplementQuotientRestriction :
 
 /-- The restriction `ℱ ↦ ℱ|_{U_p}` is left exact. -/
 instance preservesFiniteLimits_diagonalComplementQuotientRestriction :
-    PreservesFiniteLimits (diagonalComplementQuotientRestriction B S hS X U n hsep) := by
-  unfold diagonalComplementQuotientRestriction
-  exact comp_preservesFiniteLimits
+    PreservesFiniteLimits (diagonalComplementQuotientRestriction B S hS X U n hsep) :=
+  comp_preservesFiniteLimits
     ((topology B S hS X).overPullback AddCommGrpCat.{u + 1}
       (diagonalComplementQuotientObject B S hS X U n hsep))
     (sheafOverEquivSmall B S hS (diagonalComplementQuotientObject B S hS X U n hsep)
@@ -137,9 +133,7 @@ instance preservesFiniteColimits_diagonalComplementQuotientRestriction :
   have h : PreservesFiniteColimits ((topology B S hS X).overPullback AddCommGrpCat.{u + 1}
       (diagonalComplementQuotientObject B S hS X U n hsep)) :=
     Stacks.Cohomology.LocalizedSite.preservesFiniteColimits_overPullback _ _
-  by
-  unfold diagonalComplementQuotientRestriction
-  exact comp_preservesFiniteColimits
+  comp_preservesFiniteColimits
     ((topology B S hS X).overPullback AddCommGrpCat.{u + 1}
       (diagonalComplementQuotientObject B S hS X U n hsep))
     (sheafOverEquivSmall B S hS (diagonalComplementQuotientObject B S hS X U n hsep)
@@ -158,9 +152,7 @@ instance preservesInjectiveObjects_diagonalComplementQuotientRestriction :
       (diagonalComplementQuotientObject B S hS X U n hsep)).PreservesInjectiveObjects :=
     Stacks.Cohomology.LocalizedSite.preservesInjectiveObjects_overPullback
       (topology B S hS X) (diagonalComplementQuotientObject B S hS X U n hsep)
-  by
-  unfold diagonalComplementQuotientRestriction
-  exact Functor.preservesInjectiveObjects_comp
+  Functor.preservesInjectiveObjects_comp
     ((topology B S hS X).overPullback AddCommGrpCat.{u + 1}
       (diagonalComplementQuotientObject B S hS X U n hsep))
     (sheafOverEquivSmall B S hS (diagonalComplementQuotientObject B S hS X U n hsep)
@@ -176,9 +168,8 @@ def diagonalComplementQuotientSectionsIso
     (F : Sheaf (topology B S hS X) AddCommGrpCat.{u + 1}) :
     ((diagonalComplementQuotientRestriction B S hS X U n hsep).obj F).obj.obj
         (op (diagonalComplementEtaleSource B S hS X U n hsep)) ≅
-      F.obj.obj (op (diagonalComplement B S hS X U n hsep)) := by
-  unfold diagonalComplementQuotientRestriction
-  exact ((sheafToPresheaf ((topology B S hS X).over
+      F.obj.obj (op (diagonalComplement B S hS X U n hsep)) :=
+  ((sheafToPresheaf ((topology B S hS X).over
         (diagonalComplementQuotientObject B S hS X U n hsep)) AddCommGrpCat.{u + 1}).mapIso
     ((sheafOverEquivSmall B S hS (diagonalComplementQuotientObject B S hS X U n hsep)
       AddCommGrpCat.{u + 1}).unitIso.app
@@ -196,13 +187,11 @@ theorem diagonalComplementQuotientSectionsIso_naturality
           (op (diagonalComplementEtaleSource B S hS X U n hsep)) s) =
       k.hom.app (op (diagonalComplement B S hS X U n hsep))
         ((diagonalComplementQuotientSectionsIso B S hS X U n hsep F).hom s) := by
-  unfold diagonalComplementQuotientRestriction at s ⊢
-  have h := (sheafOverEquivSmall B S hS (diagonalComplementQuotientObject B S hS X U n hsep)
+  exact congrArg (fun m => m.hom.app (op (diagonalComplementSlice B S hS X U n hsep)) s)
+    ((sheafOverEquivSmall B S hS (diagonalComplementQuotientObject B S hS X U n hsep)
       AddCommGrpCat.{u + 1}).unitIso.symm.hom.naturality
     (((topology B S hS X).overPullback AddCommGrpCat.{u + 1}
-      (diagonalComplementQuotientObject B S hS X U n hsep)).map k)
-  exact ConcreteCategory.congr_hom (NatTrans.congr_app ((sheafToPresheaf _ _).congr_map h)
-    (op (diagonalComplementSlice B S hS X U n hsep))) s
+      (diagonalComplementQuotientObject B S hS X U n hsep)).map k))
 
 /-- The comparison of sections over `W` carries the action of the symmetric group on `W` over
 `U_p` to its action on `W` over `X`. -/
@@ -213,8 +202,8 @@ theorem diagonalComplementQuotientSectionsIso_smul
       (op (diagonalComplementEtaleSource B S hS X U n hsep))) :
     (diagonalComplementQuotientSectionsIso B S hS X U n hsep F).hom
         (((diagonalComplementQuotientRestriction B S hS X U n hsep).obj F).obj.map
-          ((diagonalComplementQuotientAut B S hS X U n hsep σ).asIso.hom).op s) =
-      F.obj.map ((diagonalComplementAut B S hS X U n hsep σ.down).asIso.hom).op
+          ((diagonalComplementQuotientAut B S hS X U n hsep σ).hom).op s) =
+      F.obj.map ((diagonalComplementAut B S hS X U n hsep σ.down).hom).op
         ((diagonalComplementQuotientSectionsIso B S hS X U n hsep F).hom s) := by
   rw [← sliceToSmall_map_diagonalComplementSliceAut B S hS X U n hsep σ]
   exact NatTrans.naturality_apply
@@ -231,9 +220,9 @@ theorem diagonalComplementQuotientSectionsIso_inv_smul
     (σ : ULift.{u} (Equiv.Perm (Fin n)))
     (t : F.obj.obj (op (diagonalComplement B S hS X U n hsep))) :
     (diagonalComplementQuotientSectionsIso B S hS X U n hsep F).inv
-        (F.obj.map ((diagonalComplementAut B S hS X U n hsep σ.down).asIso.hom).op t) =
+        (F.obj.map ((diagonalComplementAut B S hS X U n hsep σ.down).hom).op t) =
       ((diagonalComplementQuotientRestriction B S hS X U n hsep).obj F).obj.map
-        ((diagonalComplementQuotientAut B S hS X U n hsep σ).asIso.hom).op
+        ((diagonalComplementQuotientAut B S hS X U n hsep σ).hom).op
         ((diagonalComplementQuotientSectionsIso B S hS X U n hsep F).inv t) := by
   have h := diagonalComplementQuotientSectionsIso_smul B S hS X U n hsep F σ
     ((diagonalComplementQuotientSectionsIso B S hS X U n hsep F).inv t)
@@ -251,15 +240,15 @@ def diagonalComplementQuotientCharacterSectionsAddEquiv
         ((diagonalComplementQuotientRestriction B S hS X U n hsep).obj F).obj ≃+
       CategoryTheory.characterSections (diagonalComplement B S hS X U n hsep)
         (diagonalComplementAut B S hS X U n hsep) Equiv.Perm.sign F.obj where
-  toFun s := ⟨(diagonalComplementQuotientSectionsIso B S hS X U n hsep F).hom s.val, by
+  toFun s := ⟨(diagonalComplementQuotientSectionsIso B S hS X U n hsep F).hom s.1, by
     intro σ
     rw [← diagonalComplementQuotientSectionsIso_smul B S hS X U n hsep F (ULift.up σ),
-      s.property (ULift.up σ), map_zsmul]
+      s.2 (ULift.up σ), map_zsmul]
     rfl⟩
-  invFun t := ⟨(diagonalComplementQuotientSectionsIso B S hS X U n hsep F).inv t.val, by
+  invFun t := ⟨(diagonalComplementQuotientSectionsIso B S hS X U n hsep F).inv t.1, by
     intro σ
     rw [← diagonalComplementQuotientSectionsIso_inv_smul B S hS X U n hsep F σ,
-      t.property σ.down, map_zsmul]
+      t.2 σ.down, map_zsmul]
     rfl⟩
   left_inv s := Subtype.ext (Iso.hom_inv_id_apply _ _)
   right_inv t := Subtype.ext (Iso.inv_hom_id_apply _ _)

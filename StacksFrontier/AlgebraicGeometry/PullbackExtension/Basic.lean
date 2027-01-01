@@ -168,7 +168,7 @@ theorem quasiSeparated_of_isRelativelyAmple (hL : Stacks.RelativeAmple.IsRelativ
     (fun V : S.affineOpens => V) (iSup_affineOpens_eq_top S) ?_
   intro V
   exact Stacks.AmplePullbackPart1.quasiSeparatedSpace_of_isAmple _
-    (hL.isAmple_preimage f L V.val V.property)
+    (hL.isAmple_preimage f L V.1 V.2)
 
 /-- **The source of a morphism carrying a relatively ample module over a base carrying an ample
 module is a quasi-separated space.**
@@ -219,8 +219,7 @@ This is the input that
 input, precisely" and calls "the genuine content of Tag 01PW that the repository does not have",
 and that `Stacks.Tag087SAmpleRoute.EventualAffineDatumUniform` repeats as "no statement in the
 repository extends a
-section of an invertible `F` over `X_σ` to a global section of `F ⊗ N ^⊗ e`". **It is available**,
-as
+section of an invertible `F` over `X_σ` to a global section of `F ⊗ N ^⊗ e`". **It is available**, as
 `Stacks.SectionExtensionNoAmple.exists_tensorPow_tensorSection_of_hasPointwiseNonvanishing`,
 which asks of the twisting module only
 `Stacks.SectionExtensionNoAmple.HasPointwiseNonvanishing` and not ampleness — and that hypothesis

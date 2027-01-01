@@ -132,10 +132,9 @@ lemma isZero_restrict_genericPointStalkModuleOf {V : X.Opens} (F : X.Modules)
     IsZero ((Scheme.Modules.restrictFunctor V.ι).obj (genericPointStalkModuleOf X F η)) := by
   refine isZero_of_subsingleton_sections fun U ↦ ?_
   have hnot : (η : X) ∉ V.ι ''ᵁ U := fun hmem ↦ hη (V.ι_image_le U hmem)
-  have hbot : X.fromSpecStalk η.val ⁻¹ᵁ (V.ι ''ᵁ
-      U) = ⊥ := fromSpecStalk_preimage_eq_bot η.property hnot
+  have hbot : X.fromSpecStalk η.1 ⁻¹ᵁ (V.ι ''ᵁ U) = ⊥ := fromSpecStalk_preimage_eq_bot η.2 hnot
   exact subsingleton_sections_of_eq_bot
-    ((Scheme.Modules.pullback (X.fromSpecStalk η.val)).obj F) hbot
+    ((Scheme.Modules.pullback (X.fromSpecStalk η.1)).obj F) hbot
 
 /-- The coproduct of the generic-point contributions of a sheaf of modules is their product,
 when every quasi-compact open has finitely many irreducible components: on an affine open only
@@ -150,7 +149,7 @@ theorem nonempty_sigmaIsoPi_genericPointStalkModuleOf (X : Scheme.{u}) (F : X.Mo
     isIso_sigmaPiComparison_of_locallyFinite _ (fun V : X.affineOpens ↦ (V : X.Opens))
       (IsOpenCover.mk (iSup_affineOpens_eq_top X))
       (fun V η ↦ (η : X) ∈ (V : X.Opens))
-      (fun V ↦ finite_genericPoints_mem_of_isCompact X _ V.property.isCompact hfinite)
+      (fun V ↦ finite_genericPoints_mem_of_isCompact X _ V.2.isCompact hfinite)
       (fun _ η hη ↦ isZero_restrict_genericPointStalkModuleOf F η hη)
   exact ⟨asIso (sigmaPiComparison fun η : genericPoints X ↦ genericPointStalkModuleOf X F η)⟩
 
@@ -161,7 +160,7 @@ a quasi-coherent module is quasi-coherent, and `j_η` is an affine morphism. -/
 instance isQuasicoherent_genericPointStalkModuleOf (F : X.Modules) [F.IsQuasicoherent]
     (η : genericPoints X) : (genericPointStalkModuleOf X F η).IsQuasicoherent :=
   Stacks.AlgebraicGeometry.AffinePushforward.pushforward_isQuasicoherent_of_isAffineHom
-    (X.fromSpecStalk η.val) _
+    (X.fromSpecStalk η.1) _
 
 /-- The product over the generic points of the irreducible components of the generic-point
 contributions of a quasi-coherent module is quasi-coherent, when every quasi-compact open has
@@ -182,13 +181,13 @@ theorem isQuasicoherent_pi_genericPointStalkModuleOf (X : Scheme.{u}) (F : X.Mod
     restrictPiIso V.ι _
   have h2 : (∏ᶜ fun η : genericPoints X ↦ (genericPointStalkModuleOf X F η).restrict V.ι) ≅
       ∏ᶜ fun s : {η : genericPoints X // (η : X) ∈ V} ↦
-        (genericPointStalkModuleOf X F s.val).restrict V.ι :=
+        (genericPointStalkModuleOf X F s.1).restrict V.ι :=
     piSubtypeIsoOfSubsingletonHom _ (fun η : genericPoints X ↦ (η : X) ∈ V)
       fun η hη W ↦ ⟨fun f g ↦ (isZero_restrict_genericPointStalkModuleOf F η hη).eq_of_tgt f g⟩
   have h3 : (∏ᶜ fun s : {η : genericPoints X // (η : X) ∈ V} ↦
-      (genericPointStalkModuleOf X F s.val).restrict V.ι).IsQuasicoherent :=
+      (genericPointStalkModuleOf X F s.1).restrict V.ι).IsQuasicoherent :=
     Stacks.AlgebraicGeometry.MeromorphicQuasicoherent.isQuasicoherent_pi _ fun s ↦
-      Scheme.Modules.isQuasicoherent_restrictFunctor V.ι (genericPointStalkModuleOf X F s.val)
+      Scheme.Modules.isQuasicoherent_restrictFunctor V.ι (genericPointStalkModuleOf X F s.1)
   exact Stacks.Descent.isQuasicoherent_of_iso (h1 ≪≫ h2).symm h3
 
 /-! ### The comparison morphism -/
@@ -205,8 +204,8 @@ abbrev specStalkRingCatSheaf (X : Scheme.{u}) (x : X) :
 abbrev toStalkSpecPushforwardRingCatSheafHom (η : genericPoints X) :
     Stacks.Sheaves.Differentials.ringSheaf (J := Opens.grothendieckTopology X) X.totalQuotientSheaf
       ⟶
-      ((Opens.map (X.fromSpecStalk η.val).base).sheafPushforwardContinuous RingCat.{u} _ _).obj
-        (specStalkRingCatSheaf X η.val) :=
+      ((Opens.map (X.fromSpecStalk η.1).base).sheafPushforwardContinuous RingCat.{u} _ _).obj
+        (specStalkRingCatSheaf X η.1) :=
   (sheafCompose (Opens.grothendieckTopology X) (forget₂ CommRingCat RingCat.{u})).map
     (toStalkSpecPushforwardSheaf η)
 
@@ -214,7 +213,7 @@ abbrev toStalkSpecPushforwardRingCatSheafHom (η : genericPoints X) :
 lemma toTotalQuotientRingSheaf_comp_toStalkSpecPushforwardRingCatSheafHom
     (η : genericPoints X) :
     toTotalQuotientRingSheaf X ≫ toStalkSpecPushforwardRingCatSheafHom η =
-      (X.fromSpecStalk η.val).toRingCatSheafHom :=
+      (X.fromSpecStalk η.1).toRingCatSheafHom :=
   ((sheafCompose (Opens.grothendieckTopology X)
       (forget₂ CommRingCat RingCat.{u})).map_comp X.toTotalQuotientSheaf
         (toStalkSpecPushforwardSheaf η)).symm.trans
@@ -229,7 +228,7 @@ abbrev genericPointStalkKModule (F : X.Modules) (η : genericPoints X) :
     SheafOfModules.{u} (Stacks.Sheaves.Differentials.ringSheaf (J := Opens.grothendieckTopology X)
       X.totalQuotientSheaf) :=
   (SheafOfModules.pushforward (toStalkSpecPushforwardRingCatSheafHom η)).obj
-    ((Scheme.Modules.pullback (X.fromSpecStalk η.val)).obj F)
+    ((Scheme.Modules.pullback (X.fromSpecStalk η.1)).obj F)
 
 /-- Restricting scalars along `𝒪_X ⟶ K_X` returns the generic-point contribution: pushforward
 along `j_η` is pushforward over `j_{η, *} 𝒪_{Spec 𝒪_{X, η}}` followed by restriction of scalars,
@@ -241,21 +240,18 @@ lemma restrictScalars_genericPointStalkKModule (F : X.Modules) (η : genericPoin
       (genericPointStalkKModule F η) =
     (SheafOfModules.pushforward
         (toTotalQuotientRingSheaf X ≫ toStalkSpecPushforwardRingCatSheafHom η)).obj
-      ((Scheme.Modules.pullback (X.fromSpecStalk η.val)).obj F) from rfl,
+      ((Scheme.Modules.pullback (X.fromSpecStalk η.1)).obj F) from rfl,
     toTotalQuotientRingSheaf_comp_toStalkSpecPushforwardRingCatSheafHom η]
   rfl
 
-/-- The change-of-rings adjunction along `𝒪_X ⟶ K_X`: extension of scalars
-`Stacks.Sheaves.ChangeOfRings.changeOfRings`, whose value at a module is its sheaf of meromorphic
-sections, is left adjoint to restriction of scalars. It is
-`Stacks.Sheaves.ChangeOfRings.changeOfRingsRestrictScalarsAdjunction` along `𝒪_X ⟶ K_X`, and its
-unit is `AlgebraicGeometry.toMeromorphicSectionSheafAsModule`. -/
-abbrev totalQuotientChangeOfRingsAdjunction (X : Scheme.{u}) :
-    Stacks.Sheaves.ChangeOfRings.changeOfRings (Opens.grothendieckTopology X)
-        (toTotalQuotientSheaf X.sheaf) ⊣
-      SheafOfModules.restrictScalars (toTotalQuotientRingSheaf X) :=
-  Stacks.Sheaves.ChangeOfRings.changeOfRingsRestrictScalarsAdjunction
-    (Opens.grothendieckTopology X) (toTotalQuotientSheaf X.sheaf)
+/-- The change-of-rings adjunction along `𝒪_X ⟶ K_X`, whose unit is
+`AlgebraicGeometry.toMeromorphicSectionSheafAsModule`. -/
+abbrev totalQuotientChangeOfRingsAdjunction (X : Scheme.{u}) :=
+  Stacks.Sheaves.RingedToposModules.extendRestrictScalarsAdjunction
+    (Opens.grothendieckTopology X) X.toTotalQuotientSheaf.hom
+    (Stacks.Sheaves.Differentials.ringSheaf (J := Opens.grothendieckTopology X) X.sheaf).property
+    (Stacks.Sheaves.Differentials.ringSheaf (J := Opens.grothendieckTopology X)
+      X.totalQuotientSheaf).property
 
 /-! ### Where the comparison morphism lives
 

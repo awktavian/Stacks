@@ -165,11 +165,14 @@ theorem stalkLinearMap_tensorLeftMap_tensorSheafGerm (F : X.Modules) {A B : X.Mo
   (stalkLinearMap_germ (Scheme.Modules.tensorObj F A) (Scheme.Modules.tensorObj F B)
       (Scheme.Modules.tensorLeftMap F g) U x hx _).trans
     (congrArg (ConcreteCategory.hom ((Scheme.Modules.tensorObj F B).presheaf.germ U x hx))
-      ((Stacks.SheafOfModules.Tensor.unit_naturality_apply
+      ((PresheafOfModules.unit_naturality_apply
+            (α := 𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf X.sheaf).obj)
             (PresheafOfModules.tensorHom (𝟙 F.val) g.val) (op U)
             (m ⊗ₜ[X.sheaf.obj.obj (op U)] a)).trans
         (congrArg (ConcreteCategory.hom (PresheafOfModules.Hom.app
-            ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction X.sheaf).unit.app
+            ((PresheafOfModules.sheafificationAdjunction
+                (R := Stacks.SheafOfModules.Tensor.ringSheaf X.sheaf)
+                (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf X.sheaf).obj)).unit.app
               (PresheafOfModules.tensorObj F.val B.val)) (op U)))
           (PresheafOfModules.tensorHom_tmul (𝟙 F.val) g.val (op U) m a))))
 
@@ -184,7 +187,8 @@ theorem tensorStalkEquiv_tensorLeftMap (F : X.Modules) {A B : X.Modules} (g : A 
   obtain ⟨w, rfl⟩ : ∃ w, (tensorStalkEquiv F A x).symm w = z :=
     ⟨tensorStalkEquiv F A x z, (tensorStalkEquiv F A x).symm_apply_apply z⟩
   rw [LinearEquiv.apply_symm_apply]
-  induction w using TensorProduct.inductionOn with
+  induction w using TensorProduct.induction_on with
+  | zero => simp
   | add c d hc hd => rw [map_add, map_add, map_add, map_add, hc, hd]
   | tmul p q =>
       obtain ⟨U, hxU, m, hm⟩ := F.presheaf.exists_germ_eq p

@@ -143,7 +143,7 @@ public theorem irrelevant_le_map_of_mem_span (ψ : 𝒜 →+*ᵍ ℬ)
       g ∈ Ideal.span (ψ '' ⋃ n > 0, (𝒜 n : Set A))) :
     HomogeneousIdeal.irrelevant ℬ ≤ (HomogeneousIdeal.irrelevant 𝒜).map ψ := by
   refine (HomogeneousIdeal.irrelevant_le ℬ).mpr fun i hi g hg => ?_
-  change g ∈ ((HomogeneousIdeal.irrelevant 𝒜).map ψ).toIdeal
+  show g ∈ ((HomogeneousIdeal.irrelevant 𝒜).map ψ).toIdeal
   rw [HomogeneousIdeal.toIdeal_map, HomogeneousIdeal.irrelevant_eq_span, Ideal.map_span]
   exact h i hi g hg
 
@@ -190,7 +190,7 @@ public theorem mapDomain_eq_top_of_isLocalizationAway (ψ : 𝒜 →+*ᵍ ℬ) (
   have hprod : b * (ψ (g : A)) ^ k = ψ a := by rwa [← hmap (g : A), ← hmap a]
   have hdeg : ψ a ∈ ℬ n := by
     have hpow : (ψ (g : A)) ^ k ∈ ℬ 0 := by
-      simpa using SetLike.pow_mem_graded (A := ℬ) k (ψ.map_mem g.property)
+      simpa using SetLike.pow_mem_graded (A := ℬ) k (ψ.map_mem g.2)
     rw [← hprod]
     simpa using SetLike.mul_mem_graded (A := ℬ) hb hpow
   have hunit : IsUnit ((ψ (g : A)) ^ k) := by

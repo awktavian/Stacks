@@ -91,12 +91,12 @@ include hδ
 /-- **The fundamental cycle of the base has coefficient one.** The base is integral, so it is its
 own unique irreducible component and the multiplicity of that component is the length of the
 residue field of the generic point over itself, which is one. -/
-theorem fundamentalCycle_id_apply (s : C.S) : (fundamentalCycle C (𝟙 C.S) 0).val s = 1 := by
+theorem fundamentalCycle_id_apply (s : C.S) : (fundamentalCycle C (𝟙 C.S) 0).1 s = 1 := by
   have hξ : genericPoint C.S ∈ genericPoints C.S := genericPoint_mem_genericPoints C.S
   have hs : s = genericPoint C.S := Subsingleton.elim _ _
   subst hs
   have hdim : relativeDimension C.dimensionFunction (𝟙 C.S)
-      ((𝟙 C.S : C.S ⟶ C.S) (⟨genericPoint C.S, hξ⟩ : genericPoints C.S).val) = 0 := by
+      ((𝟙 C.S : C.S ⟶ C.S) (⟨genericPoint C.S, hξ⟩ : genericPoints C.S).1) = 0 := by
     rw [relativeDimension_id, hδ]
   have h := cycleAssociatedToClosedSubscheme_apply C (𝟙 C.S) (𝟙 C.S) (0 : ℤ)
     ⟨genericPoint C.S, hξ⟩ hdim
@@ -192,7 +192,7 @@ end Stacks.Chow
 
 namespace Stacks.Weil
 
-open Stacks.Chow
+open Module Stacks.Chow
 
 variable (F : Type v) [Field F]
   (H : ℤ → Type w)

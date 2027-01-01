@@ -39,18 +39,16 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- **A surjective étale chart of `X'` whose composite with `g : X' ⟶ X` factors through an étale
 chart of `X`.** -/
 theorem exists_chart_factorization_isEtaleCovering {X X' : AlgebraicSpaces B S hS} (g : X' ⟶ X) :
-    ∃ (V : SmallEtale B S hS X'.obj) (U : SmallEtale B S hS X.obj)
-      (h : (SmallEtale.toOver B S hS X'.obj).obj V ⟶ (SmallEtale.toOver B S hS X.obj).obj U),
-      V.obj.hom ≫ g.hom = yoneda.map h ≫ U.obj.hom ∧
+    ∃ (V : SmallEtale B S hS X'.1) (U : SmallEtale B S hS X.1)
+      (h : (SmallEtale.toOver B S hS X'.1).obj V ⟶ (SmallEtale.toOver B S hS X.1).obj U),
+      V.1.hom ≫ g.hom = yoneda.map h ≫ U.1.hom ∧
       IsEtaleCovering B S hS
-        (fun _ : PUnit.{u + 1} => yoneda.obj ((SmallEtale.toOver B S hS X'.obj).obj V))
-        (fun _ => V.obj.hom) := by
-  have : HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-  obtain ⟨T, a, ha_surj, ha_et⟩ := X.property.exists_atlas
-  have : HasPullback g.hom a := HasLimitsOfShape.has_limit _
-  have hpb := isEtaleCovering_pullback B S hS g.hom X'.property _ _
-    (isEtaleCovering_atlas.{u, u} B S hS X.property ha_surj ha_et)
-  have hP := hpb.source_isAlgebraicSpace PUnit.unit
+        (fun _ : PUnit.{u + 1} => yoneda.obj ((SmallEtale.toOver B S hS X'.1).obj V))
+        (fun _ => V.1.hom) := by
+  obtain ⟨T, a, ha_surj, ha_et⟩ := X.2.exists_atlas
+  have hpb := isEtaleCovering_pullback B S hS g.hom X'.2 _ _
+    (isEtaleCovering_atlas.{u, u} B S hS X.2 ha_surj ha_et)
+  have hP : IsAlgebraicSpace B S hS (pullback g.hom a) := hpb.source_isAlgebraicSpace PUnit.unit
   obtain ⟨T', b, hb_surj, hb_et⟩ := hP.exists_atlas
   have hcomp := isEtaleCovering_comp B S hS (fun _ : PUnit.{u + 1} => PUnit.{u + 1}) _ _ _
     (fun _ _ => b) hpb (fun _ => isEtaleCovering_atlas.{u, u} B S hS hP hb_surj hb_et)
@@ -61,26 +59,26 @@ theorem exists_chart_factorization_isEtaleCovering {X X' : AlgebraicSpaces B S h
       (isEtale_iff_presheaf_of_yoneda B S hS _).1 (hcomp'.etale PUnit.unit)⟩,
     ⟨CostructuredArrow.mk a, ha_et⟩, Yoneda.fullyFaithful.preimage (b ≫ pullback.snd g.hom a),
     ?_, hcomp'⟩
-  change (b ≫ pullback.fst g.hom a) ≫ g.hom =
+  show (b ≫ pullback.fst g.hom a) ≫ g.hom =
     yoneda.map (Yoneda.fullyFaithful.preimage (b ≫ pullback.snd g.hom a)) ≫ a
   rw [Yoneda.fullyFaithful.map_preimage, Category.assoc, Category.assoc, pullback.condition]
 
 /-- **A morphism of `𝒪_{X'}`-modules is determined by its inverse images along the étale charts
 `v` of `X'` whose composite with `g : X' ⟶ X` factors through an étale chart of `X`.** -/
 theorem hom_ext_of_chart_factorization {X X' : AlgebraicSpaces B S hS} (g : X' ⟶ X)
-    {M N : Modules.{u, u} B S hS X'.obj X'.property} {a b : M ⟶ N}
-    (H : ∀ (V : SmallEtale B S hS X'.obj) (U : SmallEtale B S hS X.obj)
-      (h : (SmallEtale.toOver B S hS X'.obj).obj V ⟶ (SmallEtale.toOver B S hS X.obj).obj U),
-      V.obj.hom ≫ g.hom = yoneda.map h ≫ U.obj.hom →
-      (modulePullback B S hS (pointHom (T := (SmallEtale.toOver B S hS X'.obj).obj V) (X := X')
-        V.obj.hom)).map a =
-      (modulePullback B S hS (pointHom (T := (SmallEtale.toOver B S hS X'.obj).obj V) (X := X')
-        V.obj.hom)).map b) :
+    {M N : Modules.{u, u} B S hS X'.1 X'.2} {a b : M ⟶ N}
+    (H : ∀ (V : SmallEtale B S hS X'.1) (U : SmallEtale B S hS X.1)
+      (h : (SmallEtale.toOver B S hS X'.1).obj V ⟶ (SmallEtale.toOver B S hS X.1).obj U),
+      V.1.hom ≫ g.hom = yoneda.map h ≫ U.1.hom →
+      (modulePullback B S hS (pointHom (T := (SmallEtale.toOver B S hS X'.1).obj V) (X := X')
+        V.1.hom)).map a =
+      (modulePullback B S hS (pointHom (T := (SmallEtale.toOver B S hS X'.1).obj V) (X := X')
+        V.1.hom)).map b) :
     a = b := by
   obtain ⟨V, U, h, hvh, hcov⟩ := exists_chart_factorization_isEtaleCovering g
   exact QuasiCoherentDescent.modulePullback_map_injective_of_isEtaleCovering B S hS
-    (fun _ : PUnit.{u + 1} => yonedaSpace B S hS ((SmallEtale.toOver B S hS X'.obj).obj V))
-    (fun _ => pointHom (T := (SmallEtale.toOver B S hS X'.obj).obj V) (X := X') V.obj.hom) hcov a b
+    (fun _ : PUnit.{u + 1} => yonedaSpace B S hS ((SmallEtale.toOver B S hS X'.1).obj V))
+    (fun _ => pointHom (T := (SmallEtale.toOver B S hS X'.1).obj V) (X := X') V.1.hom) hcov a b
     (fun _ => H V U h hvh)
 
 end AlgebraicGeometry.Space

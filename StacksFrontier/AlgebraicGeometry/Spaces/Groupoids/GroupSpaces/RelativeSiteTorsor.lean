@@ -147,12 +147,12 @@ def sliceSectionEquiv (F : Over (yoneda.obj U)) (W : Over U) :
   toFun φ := ⟨yonedaEquiv φ.left, by
     rw [← yonedaEquiv_comp, Over.w φ]
     exact yonedaEquiv_yoneda_map W.hom⟩
-  invFun s := Over.homMk (yonedaEquiv.symm s.val) (by
+  invFun s := Over.homMk (yonedaEquiv.symm s.1) (by
     apply yonedaEquiv.injective
     rw [yonedaEquiv_comp, Equiv.apply_symm_apply]
-    exact s.property.trans (yonedaEquiv_yoneda_map W.hom).symm)
+    exact s.2.trans (yonedaEquiv_yoneda_map W.hom).symm)
   left_inv φ := Over.OverMorphism.ext (yonedaEquiv.symm_apply_apply φ.left)
-  right_inv s := Subtype.ext (yonedaEquiv.apply_symm_apply s.val)
+  right_inv s := Subtype.ext (yonedaEquiv.apply_symm_apply s.1)
 
 /-- The morphism of the slice over the representable presheaf of `U` relating the
 presentations of two test objects of the localized site along a morphism between them. -/

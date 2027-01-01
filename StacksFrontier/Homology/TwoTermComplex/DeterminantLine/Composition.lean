@@ -45,14 +45,14 @@ private def kernelTowerInclusion (f : A →ₗ[R] B) (g : B →ₗ[R] C) :
     LinearMap.ker f →ₗ[R] LinearMap.ker (g.comp f) :=
   (LinearMap.ker f).subtype.codRestrict (LinearMap.ker (g.comp f)) (by
     intro z
-    change g (f z.val) = 0
+    change g (f z.1) = 0
     rw [z.property, map_zero])
 
 private def kernelTowerProjection (f : A →ₗ[R] B) (g : B →ₗ[R] C) :
     LinearMap.ker (g.comp f) →ₗ[R] LinearMap.ker g :=
   (f.domRestrict (LinearMap.ker (g.comp f))).codRestrict (LinearMap.ker g) (by
     intro z
-    change g (f z.val) = 0
+    change g (f z.1) = 0
     exact z.property)
 
 omit [Module.Finite R A] [Module.Projective R A] [Module.Finite R B] [Module.Projective R B]
@@ -60,9 +60,9 @@ omit [Module.Finite R A] [Module.Projective R A] [Module.Finite R B] [Module.Pro
 private theorem kernelTowerProjection_surjective (f : A →ₗ[R] B) (g : B →ₗ[R] C)
     (hf : Function.Surjective f) : Function.Surjective (kernelTowerProjection f g) := by
   intro z
-  obtain ⟨a, ha⟩ := hf z.val
+  obtain ⟨a, ha⟩ := hf z.1
   refine ⟨⟨a, ?_⟩, ?_⟩
-  · change g (f a) = 0
+  · show g (f a) = 0
     rw [ha]
     exact z.property
   · apply Subtype.ext
@@ -75,8 +75,8 @@ private theorem kernelTower_exact (f : A →ₗ[R] B) (g : B →ₗ[R] C) :
   intro z
   constructor
   · intro hz
-    refine ⟨⟨z.val, ?_⟩, ?_⟩
-    · change f z.val = 0
+    refine ⟨⟨z.1, ?_⟩, ?_⟩
+    · show f z.1 = 0
       simpa [kernelTowerProjection] using congrArg Subtype.val hz
     · exact Subtype.ext rfl
   · rintro ⟨y, rfl⟩
@@ -141,7 +141,7 @@ private theorem kernelDeterminantEquiv_comp
   obtain ⟨w, hw⟩ := (ExteriorAlgebra.map_surjective_iff.mpr hfg)
     (EAc y : ExteriorAlgebra R C)
   apply EAa.injective
-  change γfg (EAfg (kernelTowerDetEquiv f g hf (x ⊗ₜ[R] z)) ⊗ₜ[R] EAc y) =
+  show γfg (EAfg (kernelTowerDetEquiv f g hf (x ⊗ₜ[R] z)) ⊗ₜ[R] EAc y) =
     γf (EAf x ⊗ₜ[R] EAb (kernelDeterminantEquiv g hg (z ⊗ₜ[R] y)))
   have hγk := (ProjectiveDeterminant.determinantTensorDeterminantEquiv_of_exact
     (kernelTowerInclusion f g) (kernelTowerProjection f g)
@@ -165,7 +165,7 @@ private theorem kernelDeterminantEquiv_comp
     (EAf x) (EAb (kernelDeterminantEquiv g hg (z ⊗ₜ[R] y)))
     (ExteriorAlgebra.map (LinearMap.ker (g.comp f)).subtype t * w) (by
       rw [map_mul]
-      change ExteriorAlgebra.map f
+      show ExteriorAlgebra.map f
           (ExteriorAlgebra.map (LinearMap.ker (g.comp f)).subtype t) *
         ExteriorAlgebra.map f w =
           (γg (EAg z ⊗ₜ[R] EAc y) : ExteriorAlgebra R B)
@@ -179,7 +179,7 @@ private theorem kernelDeterminantEquiv_comp
         ExteriorAlgebra.map f w) ht)
   apply Subtype.ext
   rw [hγfg, hγf]
-  change ExteriorAlgebra.map (LinearMap.ker (g.comp f)).subtype
+  show ExteriorAlgebra.map (LinearMap.ker (g.comp f)).subtype
       (γk (EAf x ⊗ₜ[R] EAg z) : ExteriorAlgebra R _) * w = _
   rw [hγk, map_mul, ← mul_assoc]
   congr 1
@@ -223,7 +223,7 @@ private theorem determinantExact_naturality
       ProjectiveDeterminant.mapEquiv β (EB.symm (G (EA x ⊗ₜ[R] EC z))) := by
   dsimp only
   apply (determinantAnnihilatorEquiv (R := R) (M := B')).injective
-  change (ProjectiveDeterminant.determinantTensorDeterminantEquiv_of_exact
+  show (ProjectiveDeterminant.determinantTensorDeterminantEquiv_of_exact
       f' g' hf' hex' hg').val
       (determinantAnnihilatorEquiv (R := R) (M := A')
           (ProjectiveDeterminant.mapEquiv α x) ⊗ₜ[R]
@@ -355,7 +355,7 @@ public theorem determinantEquivOfSurjectiveQuasiIso_comp
   have hproj (q : LinearMap.ker c.neg) :
       eb (kernelTowerProjection a.neg b.neg q) =
         kernelTowerProjection a.zero b.zero (ec q) :=
-    Subtype.ext (LinearMap.congr_fun a.comm q.val).symm
+    Subtype.ext (LinearMap.congr_fun a.comm q.1).symm
   have hnat
       (x : ProjectiveDeterminant.module (R := R) (M := LinearMap.ker a.neg))
       (z : ProjectiveDeterminant.module (R := R) (M := LinearMap.ker b.neg)) :
@@ -433,7 +433,8 @@ public theorem determinantEquivOfSurjectiveQuasiIso_comp
         (delta c.kernelDifferential Dc.kernelRankZero (Tn t) ⊗ₜ[R]
           (Da.equiv.trans Db.equiv) φ y) =
         φ (kernelDeterminantEquiv c.neg hc.1 (Tn t ⊗ₜ[R] y)) := by
-    induction t using TensorProduct.inductionOn with
+    induction t using TensorProduct.induction_on with
+    | zero => simp
     | tmul p q => exact hpure p q
     | add p q hp hq => simpa only [map_add, TensorProduct.add_tmul] using congrArg₂ (· + ·) hp hq
   simpa only [Tn.apply_symm_apply] using h_all (Tn.symm x)

@@ -283,7 +283,7 @@ public theorem eq_closedPoint_of_adicThickening {R : Type u} [CommRing R] [IsLoc
       w = closedPoint (R ⧸ maximalIdeal R ^ (n + 1)) := by
     intro w
     apply PrimeSpectrum.ext
-    refine le_antisymm (le_maximalIdeal w.isPrime.ne_top) ?_
+    refine le_antisymm (le_maximalIdeal w.2.ne_top) ?_
     intro t ht
     obtain ⟨s, rfl⟩ := Ideal.Quotient.mk_surjective t
     have hs : s ∈ maximalIdeal R := by
@@ -294,7 +294,7 @@ public theorem eq_closedPoint_of_adicThickening {R : Type u} [CommRing R] [IsLoc
     have hpow : (Ideal.Quotient.mk (maximalIdeal R ^ (n + 1))) s ^ (n + 1) = 0 := by
       rw [← map_pow, Ideal.Quotient.eq_zero_iff_mem]
       exact Ideal.pow_mem_pow hs (n + 1)
-    exact w.isPrime.mem_of_pow_mem (n + 1) (hpow ▸ w.asIdeal.zero_mem)
+    exact w.2.mem_of_pow_mem (n + 1) (hpow ▸ w.asIdeal.zero_mem)
   exact key z
 
 /-- Transport of the structure morphism of a complete local base along an equality of
@@ -361,7 +361,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 of the infinitesimal thickenings of the complete local base. -/
 public theorem toScheme_restriction
     {G : CompleteLocalObjects B S hS p ⥤ FormalObject B S hS p}
-    {r : ∀ (x : CompleteLocalObjects B S hS p) (n : ℕ), (G.obj x).level n ⟶ x.obj.obj}
+    {r : ∀ (x : CompleteLocalObjects B S hS p) (n : ℕ), (G.obj x).level n ⟶ x.obj.1}
     {hb : ∀ x, (G.obj x).base = chosenBase B S hS p x.obj}
     (hι : ∀ x n,
       (BigFppfOver.toScheme B S hS).map
@@ -406,15 +406,15 @@ public theorem faithful_of_isApproximationFunctor [p.Faithful]
   refine (wideSubcategoryInclusion (localBaseMaps B S hS p)).map_injective ?_
   refine ObjectProperty.hom_ext (P := IsCompleteLocalObject B S hS p) ?_
   refine p.map_injective ?_
-  change p.map f.hom.hom = p.map g.hom.hom
+  show p.map f.1.1 = p.map g.1.1
   have key : ∀ n, (eqToHom ((G.obj x).level_eq n).symm ≫ p.map (r x n) ≫
       eqToHom (chosenBase_eq B S hS p x.obj)) ≫
-        (eqToHom (chosenBase_eq B S hS p x.obj).symm ≫ p.map f.hom.hom) =
+        (eqToHom (chosenBase_eq B S hS p x.obj).symm ≫ p.map f.1.1) =
       (eqToHom ((G.obj x).level_eq n).symm ≫ p.map (r x n) ≫
         eqToHom (chosenBase_eq B S hS p x.obj)) ≫
-        (eqToHom (chosenBase_eq B S hS p x.obj).symm ≫ p.map g.hom.hom) := by
+        (eqToHom (chosenBase_eq B S hS p x.obj).symm ≫ p.map g.1.1) := by
     intro n
-    have h : r x n ≫ f.hom.hom = r x n ≫ g.hom.hom := by
+    have h : r x n ≫ f.1.1 = r x n ≫ g.1.1 := by
       rw [← hnat x y f n, ← hnat x y g n, hfg]
     have h' := congrArg (fun z => p.map z) h
     simp only [Functor.map_comp] at h'
@@ -440,7 +440,7 @@ surjectivity, nor a general algebraic stack"]
 public theorem faithful_approximationFunctor [p.Faithful]
     (hp : p.IsFiberedInGroupoids) :
     (approximationFunctor B S hS p hp).Faithful :=
-  faithful_of_isApproximationFunctor B S hS p (approximationFunctorData B S hS p hp).property
+  faithful_of_isApproximationFunctor B S hS p (approximationFunctorData B S hS p hp).2
 
 end
 
@@ -510,16 +510,16 @@ public theorem full_of_isApproximationFunctor_representable (Xo : BigFppfOver B 
         (hψ n).symm).trans (Category.assoc _ _ _))
   -- the triangle over `Xo` commutes
   have hw : ab ≫ (eqToHom (chosenBase_eq B S hS (Over.forget Xo) y.obj).symm ≫
-        y.obj.obj.hom) =
-      eqToHom (chosenBase_eq B S hS (Over.forget Xo) x.obj).symm ≫ x.obj.obj.hom := by
+        y.obj.1.hom) =
+      eqToHom (chosenBase_eq B S hS (Over.forget Xo) x.obj).symm ≫ x.obj.1.hom := by
     refine toScheme_restriction B S hS (Over.forget Xo) (G := G) (r := r) (hb := hb)
       hι x _ _ ?_
     intro n
     have hΦw : (Over.forget Xo).map (Φ.app n) ≫ ((G.obj y).level n).hom =
         ((G.obj x).level n).hom := Over.w (Φ.app n)
-    have hrxw : (Over.forget Xo).map (r x n) ≫ x.obj.obj.hom =
+    have hrxw : (Over.forget Xo).map (r x n) ≫ x.obj.1.hom =
         ((G.obj x).level n).hom := Over.w (r x n)
-    have hryw : (Over.forget Xo).map (r y n) ≫ y.obj.obj.hom =
+    have hryw : (Over.forget Xo).map (r y n) ≫ y.obj.1.hom =
         ((G.obj y).level n).hom := Over.w (r y n)
     rw [← Category.assoc, hρab n]
     simp only [Category.assoc, eqToHom_cancel_assoc]
@@ -546,7 +546,7 @@ public theorem full_of_isApproximationFunctor_representable (Xo : BigFppfOver B 
     rw [hz, adicThickeningι_closedPoint, adicThickeningι_closedPoint] at hpt
     exact hpt.symm
   -- the morphism of complete local objects
-  obtain ⟨fm, hfm⟩ : ∃ fm : x.obj ⟶ y.obj, (Over.forget Xo).map fm.hom =
+  obtain ⟨fm, hfm⟩ : ∃ fm : x.obj ⟶ y.obj, (Over.forget Xo).map fm.1 =
       eqToHom (chosenBase_eq B S hS (Over.forget Xo) x.obj) ≫ ab ≫
         eqToHom (chosenBase_eq B S hS (Over.forget Xo) y.obj).symm :=
     ⟨ObjectProperty.homMk (Over.homMk _ (by
@@ -561,17 +561,17 @@ public theorem full_of_isApproximationFunctor_representable (Xo : BigFppfOver B 
           eqToHom (chosenBase_eq B S hS (Over.forget Xo) y.obj) = ab := by
       simp only [Category.assoc, eqToHom_cancel_assoc', eqToHom_trans, eqToHom_refl,
         Category.comp_id]
-    change (BigFppfOver.toScheme B S hS).map
+    show (BigFppfOver.toScheme B S hS).map
       (eqToHom (chosenBase_eq B S hS (Over.forget Xo) x.obj).symm ≫
-        (Over.forget Xo).map fm.hom ≫
+        (Over.forget Xo).map fm.1 ≫
         eqToHom (chosenBase_eq B S hS (Over.forget Xo) y.obj)) = _
     rw [hfm, hinner]
   have hloc : localBaseMaps B S hS (Over.forget Xo) fm := by
-    change baseMap B S hS (Over.forget Xo) fm
+    show baseMap B S hS (Over.forget Xo) fm
         (closedPoint (chosenBase B S hS (Over.forget Xo) x.obj).R) =
       closedPoint (chosenBase B S hS (Over.forget Xo) y.obj).R
     rw [hbm, hab]
-    change eqToHom (congrArg (fun A : FormalBase S ↦ Spec (.of A.R)) (hb y))
+    show eqToHom (congrArg (fun A : FormalBase S ↦ Spec (.of A.R)) (hb y))
         (Φ.baseMap (eqToHom
           (congrArg (fun A : FormalBase S ↦ Spec (.of A.R)) (hb x)).symm
           (closedPoint (chosenBase B S hS (Over.forget Xo) x.obj).R))) =
@@ -667,7 +667,7 @@ public theorem full_approximationFunctor_representable (Xo : BigFppfOver B S hS)
       (Functor.IsFiberedInGroupoids.over_forget Xo)).Full :=
   full_of_isApproximationFunctor_representable Xo
     (approximationFunctorData B S hS (Over.forget Xo)
-      (Functor.IsFiberedInGroupoids.over_forget Xo)).property
+      (Functor.IsFiberedInGroupoids.over_forget Xo)).2
 
 /-- The approximation functor of the category fibred in groupoids represented by an object
 of the big fppf site over `S` is fully faithful. -/

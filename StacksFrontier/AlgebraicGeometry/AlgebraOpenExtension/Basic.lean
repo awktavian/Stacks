@@ -1,9 +1,6 @@
 module
 
 public import StacksFrontier.AlgebraicGeometry.RelativeSpecBaseChange.Adjunction
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
--- Imported for the priority it gives Mathlib's `hasColimitsEssentiallySmallSite`.
-public import StacksFrontier.CategoryTheory.Sites.AbelianSheafificationExistence
 
 /-!
 # Extending a sheaf of algebras across an open immersion: the fibre product
@@ -67,8 +64,7 @@ and what each needs:
   the corresponding inputs are both absent. First, full faithfulness of
   `TopCat.Sheaf.pushforward CommRingCat j.base` for an open embedding: the repository has this
   shape only for a *closed* subset inclusion
-  (`Stacks.Topology.Sheaves.ClosedImmersion`,
-  `StacksFrontier/Topology/Sheaves/ClosedImmersion/PushforwardAlgStruct.lean:157`), and pinned
+  (`Stacks.Topology.Sheaves.ClosedImmersion`, `StacksFrontier/Topology/Sheaves/ClosedImmersion/PushforwardAlgStruct.lean:157`), and pinned
   Mathlib's `Mathlib/Topology/Sheaves/Functors.lean` states no fullness or faithfulness for
   `Topology.IsOpenEmbedding`. Second, `IsIso (inverseImageStructureMap j)` — the identification
   `j⁻¹𝒪_X ≅ 𝒪_U` that makes `algebraPullback j` the plain inverse image rather than a pushout
@@ -100,10 +96,10 @@ fibre products, its underlying sheaf of rings is the fibre product of the underl
 rings, and the structure morphism from `𝒪_X` is induced; none of it has to be built by hand, and
 the algebra structure on the extension is not separate data.
 
-`HasPullbacks` for sheaves of commutative rings is recorded as a shortcut instance, as
-`Stacks.AffineAlgebraEquivalence.hasPushouts_topCatSheafCommRingCat` is for pushouts:
+The one instance that must be spelled out is `HasPullbacks` for sheaves of commutative rings:
 `TopCat.Sheaf CommRingCat X` is reducibly `CategoryTheory.Sheaf (Opens.grothendieckTopology X)
-CommRingCat`.
+CommRingCat`, but instance search does not see through the former, exactly as
+`Stacks.AffineAlgebraEquivalence.hasPushouts_topCatSheafCommRingCat` records for pushouts.
 
 ## References
 

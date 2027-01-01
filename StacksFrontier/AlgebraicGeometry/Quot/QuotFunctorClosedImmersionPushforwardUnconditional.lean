@@ -83,13 +83,16 @@ applied to these modules, so they are switched off in this file.
 * [Stacks Project, Tag 0CZG](https://stacks.math.columbia.edu/tag/0CZG)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
+
+/- The global instances `Abelian (SheafOfModules.{max u v r w} O)` and its Grothendieck
+counterpart leave a stuck universe constraint against the modules of the small étale site, whose
+sections are pinned to the universe of the schemes; the abelian structure used here is the one of
+`StacksFrontier.AlgebraicGeometry.Spaces.ModulesAbelian`. -/
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace CategoryTheory.Functor
 
@@ -158,10 +161,10 @@ therefore a direct image by the essential-image assertion of Stacks 04CJ, part (
 cokernel of a morphism between direct images is a direct image, `i_*` being exact and fully
 faithful. -/
 theorem essImage_modulePushforward_cokernel_arrow {Z X : AlgebraicSpaces B S hS} (i : Z ⟶ X)
-    (hi : IsClosedImmersion B S hS i.hom) {M : Modules.{u, u} B S hS X.obj X.property}
+    (hi : IsClosedImmersion B S hS i.hom) {M : Modules.{u, u} B S hS X.1 X.2}
     (hM : (modulePushforward B S hS i).essImage M) (K : Subobject M) :
     (modulePushforward B S hS i).essImage (cokernel K.arrow) := by
-  have hK : (modulePushforward B S hS i).essImage (K : Modules.{u, u} B S hS X.obj X.property) :=
+  have hK : (modulePushforward B S hS i).essImage (K : Modules.{u, u} B S hS X.1 X.2) :=
     essImage_modulePushforward_of_annihilatedByKerIdeal B S hS i hi _ fun U a ha m =>
       Stacks.SheafOfModules.smul_eq_zero_of_mono K.arrow U a
         (annihilatedByKerIdeal_of_essImage_modulePushforward B S hS i hM U a ha) m
@@ -172,7 +175,7 @@ quasi-coherent then so is `H`, which is `i^*i_*H` by Stacks 04CJ, part (2), an i
 a quasi-coherent module. -/
 theorem isQuasicoherentOnSite_of_isQuasicoherentOnSite_modulePushforward
     {Z X : AlgebraicSpaces B S hS} (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom)
-    (H : Modules.{u, u} B S hS Z.obj Z.property)
+    (H : Modules.{u, u} B S hS Z.1 Z.2)
     (h : ((modulePushforward B S hS i).obj H).IsQuasicoherentOnSite) :
     H.IsQuasicoherentOnSite :=
   SheafOfModules.IsQuasicoherentOnSite.of_iso ((modulePullbackCounitIso B S hS i hi).app H)
@@ -182,7 +185,7 @@ theorem isQuasicoherentOnSite_of_isQuasicoherentOnSite_modulePushforward
 of finite presentation then so is `H`, which is `i^*i_*H` by Stacks 04CJ, part (2). -/
 theorem isFinitePresentationOnSite_of_isFinitePresentationOnSite_modulePushforward
     {Z X : AlgebraicSpaces B S hS} (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom)
-    (H : Modules.{u, u} B S hS Z.obj Z.property)
+    (H : Modules.{u, u} B S hS Z.1 Z.2)
     (h : ((modulePushforward B S hS i).obj H).IsFinitePresentationOnSite) :
     H.IsFinitePresentationOnSite :=
   SheafOfModules.IsFinitePresentationOnSite.of_iso ((modulePullbackCounitIso B S hS i hi).app H)
@@ -199,19 +202,19 @@ proper over `Y` because `i` is proper (Stacks 04XZ, Stacks 0CZG). -/
 theorem hasProperSupport_of_hasProperSupport_modulePushforward
     {Z X : AlgebraicSpaces B S hS} {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hY : IsAlgebraicSpace B S hS Y) (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom)
-    (g : X.obj ⟶ Y) (hg : IsLocallyOfFiniteType B S hS g) {g' : Z.obj ⟶ Y}
+    (g : X.1 ⟶ Y) (hg : IsLocallyOfFiniteType B S hS g) {g' : Z.1 ⟶ Y}
     (hg' : IsLocallyOfFiniteType B S hS g') (hcomp : i.hom ≫ g = g')
-    (H : Modules.{u, u} B S hS Z.obj Z.property) [hH : SheafOfModules.IsFiniteTypeOnSite H]
-    (h : HasProperSupport B S hS X.property hY g hg
+    (H : Modules.{u, u} B S hS Z.1 Z.2) [hH : SheafOfModules.IsFiniteTypeOnSite H]
+    (h : HasProperSupport B S hS X.2 hY g hg
       ((SheafOfModules.toSheaf _).obj ((modulePushforward B S hS i).obj H))) :
-    HasProperSupport B S hS Z.property hY g' hg' ((SheafOfModules.toSheaf _).obj H) := by
+    HasProperSupport B S hS Z.2 hY g' hg' ((SheafOfModules.toSheaf _).obj H) := by
   subst hcomp
-  have hcl := isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS Z.obj Z.property H
+  have hcl := isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS Z.1 Z.2 H
   have heq := supportOfSheaf_modulePushforward_eq_image_of_isClosedImmersion B S hS i hi H hcl
   have hinj := pointsMap_hom_injective_of_isClosedImmersion B S hS i hi
   obtain ⟨hTcl, hTproper⟩ := h
-  have key := isProperOver_preimage_of_isProper B S hS Z.property X.property hY i.hom g
-    (isProper_of_isClosedImmersion B S hS Z.property X.property i.hom hi) hg' hg _ hTcl hTproper
+  have key := isProperOver_preimage_of_isProper B S hS Z.2 X.2 hY i.hom g
+    (isProper_of_isClosedImmersion B S hS Z.2 X.2 i.hom hi) hg' hg _ hTcl hTproper
   refine ⟨hcl, isProperOver_congr rfl ?_ key⟩
   rw [heq]
   exact Set.preimage_image_eq _ hinj
@@ -228,7 +231,7 @@ quasi-coherent `𝒪_X`-module `F`.  A closed immersion is affine (Stacks 07U2) 
 (Stacks 081Y), hence quasi-finite (Stacks 04NY), so this is the standing data of Stacks 0DP1. -/
 def ofIsClosedImmersion (base X Y : AlgebraicSpaces B S hS) (π : X ⟶ Y)
     (hπ : IsClosedImmersion B S hS π.hom) (structureX : X ⟶ base) (structureY : Y ⟶ base)
-    (comp : π ≫ structureY = structureX) (F : Modules.{u, u} B S hS X.obj X.property)
+    (comp : π ≫ structureY = structureX) (F : Modules.{u, u} B S hS X.1 X.2)
     (quasicoherent : F.IsQuasicoherentOnSite) (separatedX : IsSeparated B S hS structureX.hom)
     (separatedY : IsSeparated B S hS structureY.hom)
     (finitePresentationX : IsFinitePresentation B S hS structureX.hom)
@@ -244,7 +247,7 @@ def ofIsClosedImmersion (base X Y : AlgebraicSpaces B S hS) (π : X ⟶ Y)
   F := F
   quasicoherent := quasicoherent
   affine := isAffineHom_of_isClosedImmersion B S hS π.hom hπ
-  quasiFinite := isQuasiFinite_of_isFinite B S hS π.hom X.property Y.property
+  quasiFinite := isQuasiFinite_of_isFinite B S hS π.hom X.2 Y.2
     (isFinite_of_isClosedImmersion B S hS π.hom hπ)
   separatedX := separatedX
   separatedY := separatedY
@@ -278,7 +281,7 @@ over `T`, of finite presentation and has support proper over `T`, then so has `Q
 theorem isQuotModule_of_isQuotModule_modulePushforward
     (h : SchemeTargetAffinePushforwardQuasicoherent B S hS)
     (hπ : IsClosedImmersion B S hS D.π.hom) (T : SchemesOver D.base)
-    (Q : Modules.{u, u} B S hS (D.sourceSituation.space T).obj (D.sourceSituation.space T).property)
+    (Q : Modules.{u, u} B S hS (D.sourceSituation.space T).1 (D.sourceSituation.space T).2)
     (hQ : (D.targetSituation h).IsQuotModule T
       ((modulePushforward B S hS (D.baseChangeOfMap T)).obj Q)) :
     D.sourceSituation.IsQuotModule T Q := by
@@ -295,7 +298,7 @@ theorem isQuotModule_of_isQuotModule_modulePushforward
   · exact hcomp ▸ @isFlatOver_of_isFlatOver_modulePushforward B S hS _ _ _ (D.baseChangeOfMap T)
       hi ((D.targetSituation h).projection T) Q hQqc hqc hflat
   · exact hasProperSupport_of_hasProperSupport_modulePushforward B S hS
-      ((schemeSpaceFunctor B S hS).obj T.left).property (D.baseChangeOfMap T) hi
+      ((schemeSpaceFunctor B S hS).obj T.left).2 (D.baseChangeOfMap T) hi
       ((D.targetSituation h).projection T).hom
       ((D.targetSituation h).isLocallyOfFiniteType_projection T)
       (D.sourceSituation.isLocallyOfFiniteType_projection T) (congrArg (·.hom) hcomp) Q
@@ -359,9 +362,9 @@ theorem isIso_of_app_eq_kernelSubobject (h : SchemeTargetAffinePushforwardQuasic
       (modulePushforward B S hS (D.baseChangeOfMap T)).obj (D.sourceSituation.baseChangeModule T))
     (hb : ∀ T, IsIso (b T))
     (hφ : ∀ (T : SchemesOver D.base) (K : D.sourceSituation.properlySupportedQuotients T),
-      (φ.app (Opposite.op T) K).val = kernelSubobject (b T ≫
+      (φ.app (Opposite.op T) K).1 = kernelSubobject (b T ≫
         (modulePushforward B S hS (D.baseChangeOfMap T)).map
-          (D.sourceSituation.quotientProjection T K.val))) :
+          (D.sourceSituation.quotientProjection T K.1))) :
     IsIso φ := by
   have happ : ∀ T, IsIso (φ.app T) := by
     rintro ⟨T⟩
@@ -372,7 +375,7 @@ theorem isIso_of_app_eq_kernelSubobject (h : SchemeTargetAffinePushforwardQuasic
         (asIso (b T))
         ((hφ T x).symm.trans ((congrArg Subtype.val hxy).trans (hφ T y)))
     · obtain ⟨K, hK, hconj⟩ := D.exists_kernelSubobject_comp_map_quotientProjection_eq h hπ
-        T (asIso (b T)) y.val y.property
+        T (asIso (b T)) y.1 y.2
       exact ⟨⟨K, hK⟩, Subtype.ext ((hφ T ⟨K, hK⟩).trans hconj)⟩
   exact NatIso.isIso_of_isIso_app _
 
@@ -381,7 +384,7 @@ theorem isIso_of_app_eq_kernelSubobject (h : SchemeTargetAffinePushforwardQuasic
 /-- **The two inputs of `AlgebraicGeometry.Space.QuotPushforwardSituation.isIso_quotFunctorMap`,
 constructed** for a closed immersion: every quotient of `G_T` is a direct image along `π_T`, and
 the four conditions of Stacks 09TR descend along `π_{T,*}`. -/
-theorem closedImmersionQuotInputs (h : SchemeTargetAffinePushforwardQuasicoherent B S hS)
+def closedImmersionQuotInputs (h : SchemeTargetAffinePushforwardQuasicoherent B S hS)
     (c : PushforwardComparison D) (hπ : IsClosedImmersion B S hS D.π.hom) :
     D.ClosedImmersionQuotInputs h where
   essImage_quotientModule T K := D.essImage_quotientModule_of_isClosedImmersion h c hπ T K

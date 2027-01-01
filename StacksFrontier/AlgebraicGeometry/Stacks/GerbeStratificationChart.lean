@@ -304,9 +304,9 @@ theorem exists_chart_isHomLift (T : BigFppfOver 𝒞 𝒵 (Space.contains_specUL
     ∃ R ∈ BigFppfOver.topology 𝒞 𝒵 (Space.contains_specULiftZ 𝒞) T,
       ∀ ⦃V : BigFppfOver 𝒞 𝒵 (Space.contains_specULiftZ 𝒞)⦄ ⦃g : V ⟶ T⦄, R.arrows g →
         ∃ (h : V ⟶ totalSiteObject 𝒞 k hU)
-          (φ : (chart.{u, w} 𝒞 k p hU).hom.hom.toFunctor.obj (Over.mk h) ⟶ ξ.val),
+          (φ : (chart.{u, w} 𝒞 k p hU).hom.hom.toFunctor.obj (Over.mk h) ⟶ ξ.1),
           (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p.IsHomLift g φ := by
-  let ξ' : (Stack.quotientStack (actionGroupoidOverBase 𝒞 k p hU)).p.Fiber T := ⟨ξ.val, ξ.property⟩
+  let ξ' : (Stack.quotientStack (actionGroupoidOverBase 𝒞 k p hU)).p.Fiber T := ⟨ξ.1, ξ.2⟩
   obtain ⟨R, hR, hess⟩ := Stack.essImage_toQuotientStack (actionGroupoidOverBase 𝒞 k p hU) T ξ'
   refine ⟨R, hR, fun V g hg => ?_⟩
   obtain ⟨⟨⟨b, x⟩, hz⟩, ⟨e⟩⟩ := hess hg
@@ -314,8 +314,8 @@ theorem exists_chart_isHomLift (T : BigFppfOver 𝒞 𝒵 (Space.contains_specUL
   obtain ⟨h, rfl⟩ : ∃ h : b ⟶ totalSiteObject 𝒞 k hU, (objectsIso 𝒞 k p hU).hom.app (op b) h = x :=
     ⟨(objectsIso 𝒞 k p hU).inv.app (op b) x, objectsIso_hom_inv_apply p x⟩
   have hψ : (Stack.quotientStack (actionGroupoidOverBase 𝒞 k p hU)).p.IsHomLift g
-      (e.hom.val ≫ Functor.IsPreFibered.pullbackMap ξ'.property g) :=
-    Functor.isHomLift_comp_of_isHomLift_id _ _ _ g e.hom.property inferInstance
+      (e.hom.1 ≫ Functor.IsPreFibered.pullbackMap ξ'.2 g) :=
+    Functor.isHomLift_comp_of_isHomLift_id _ _ _ g e.hom.2 inferInstance
   exact ⟨h, _, isHomLift_shrink_functor_map.{u, w} p g _ hψ⟩
 
 section CoGrothendieckFibre
@@ -421,18 +421,18 @@ noncomputable def groupoidArrowEquiv {W : BigFppfOver 𝒞 𝒵 (Space.contains_
   toFun r :=
     ⟨(arrowsEquiv 𝒞 k p hU W
       ((actionGroupoidOverBase 𝒞 k p hU).toGroupoidInFunctors.evaluationArrowEquiv
-        (op W) _ _ r).val).1, by
+        (op W) _ _ r).1).1, by
       have h2 := arrowsEquiv_snd_of_source p _ h
         ((actionGroupoidOverBase 𝒞 k p hU).toGroupoidInFunctors.evaluationArrowEquiv
-          (op W) _ _ r).property.1
+          (op W) _ _ r).2.1
       have h3 := actMap_of_target p _ h'
         ((actionGroupoidOverBase 𝒞 k p hU).toGroupoidInFunctors.evaluationArrowEquiv
-          (op W) _ _ r).property.2
+          (op W) _ _ r).2.2
       rwa [h2] at h3⟩
   invFun γ := ((actionGroupoidOverBase 𝒞 k p hU).toGroupoidInFunctors.evaluationArrowEquiv
       (op W) _ _).symm
-    ⟨(arrowsEquiv 𝒞 k p hU W).symm (γ.val, h), source_arrowsEquiv_symm p γ.val h,
-      (target_arrowsEquiv_symm p γ.val h).trans (congrArg (groupoidPoint p) γ.property)⟩
+    ⟨(arrowsEquiv 𝒞 k p hU W).symm (γ.1, h), source_arrowsEquiv_symm p γ.1 h,
+      (target_arrowsEquiv_symm p γ.1 h).trans (congrArg (groupoidPoint p) γ.2)⟩
   left_inv r := by
     apply ((actionGroupoidOverBase 𝒞 k p hU).toGroupoidInFunctors.evaluationArrowEquiv
       (op W) _ _).injective
@@ -442,7 +442,7 @@ noncomputable def groupoidArrowEquiv {W : BigFppfOver 𝒞 𝒵 (Space.contains_
     rw [Equiv.apply_symm_apply]
     exact Prod.ext rfl (arrowsEquiv_snd_of_source p _ h
         ((actionGroupoidOverBase 𝒞 k p hU).toGroupoidInFunctors.evaluationArrowEquiv
-          (op W) _ _ r).property.1).symm
+          (op W) _ _ r).2.1).symm
   right_inv γ := by
     apply Subtype.ext
     simp only [Equiv.apply_symm_apply]
@@ -472,7 +472,7 @@ noncomputable def chartArrow {W : BigFppfOver 𝒞 𝒵 (Space.contains_specULif
     {h h' : W ⟶ totalSiteObject 𝒞 k hU} (r : groupoidPoint p h ⟶ groupoidPoint p h') :
     chartObj.{u, w} p h ⟶ chartObj.{u, w} p h' :=
   (presentingFunctor.{u, w} 𝒞 k p hU).toFunctor.map
-    ((Stack.pointwiseToQuotientStackFiber (actionGroupoidOverBase 𝒞 k p hU) W).map r).val
+    ((Stack.pointwiseToQuotientStackFiber (actionGroupoidOverBase 𝒞 k p hU) W).map r).1
 
 /-- The vertical morphism induced by an arrow lies over the identity. -/
 theorem isHomLift_chartArrow {W : BigFppfOver 𝒞 𝒵 (Space.contains_specULiftZ 𝒞)}
@@ -480,7 +480,7 @@ theorem isHomLift_chartArrow {W : BigFppfOver 𝒞 𝒵 (Space.contains_specULif
     (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p.IsHomLift (𝟙 W)
       (chartArrow.{u, w} p r) := by
   exact isHomLift_shrink_functor_map.{u, w} p (𝟙 W) _
-    ((Stack.pointwiseToQuotientStackFiber (actionGroupoidOverBase 𝒞 k p hU) W).map r).property
+    ((Stack.pointwiseToQuotientStackFiber (actionGroupoidOverBase 𝒞 k p hU) W).map r).2
 
 /-- **Vertical morphisms of chart objects are arrows of the evaluated groupoid** (Stacks 044X,
 part (2), through the small model). -/
@@ -491,15 +491,15 @@ noncomputable def chartVerticalArrowEquiv {W : BigFppfOver 𝒞 𝒵 (Space.cont
       (groupoidPoint p h ⟶ groupoidPoint p h') where
   toFun θ := (Stack.fullyFaithful_pointwiseToQuotientStackFiber
       (actionGroupoidOverBase 𝒞 k p hU) W).some.preimage
-    ⟨(ShrinkHoms.inverse (Stack.quotientStack (actionGroupoidOverBase 𝒞 k p hU)).obj).map θ.val,
-      (isHomLift_iff_shrink.{u, w} p (𝟙 W) θ.val).1 θ.property⟩
+    ⟨(ShrinkHoms.inverse (Stack.quotientStack (actionGroupoidOverBase 𝒞 k p hU)).obj).map θ.1,
+      (isHomLift_iff_shrink.{u, w} p (𝟙 W) θ.1).1 θ.2⟩
   invFun r := ⟨chartArrow.{u, w} p r, isHomLift_chartArrow.{u, w} p r⟩
   left_inv θ := by
     apply Subtype.ext
     have e := congrArg Subtype.val ((Stack.fullyFaithful_pointwiseToQuotientStackFiber
       (actionGroupoidOverBase 𝒞 k p hU) W).some.map_preimage
-      ⟨(ShrinkHoms.inverse (Stack.quotientStack (actionGroupoidOverBase 𝒞 k p hU)).obj).map θ.val,
-        (isHomLift_iff_shrink.{u, w} p (𝟙 W) θ.val).1 θ.property⟩)
+      ⟨(ShrinkHoms.inverse (Stack.quotientStack (actionGroupoidOverBase 𝒞 k p hU)).obj).map θ.1,
+        (isHomLift_iff_shrink.{u, w} p (𝟙 W) θ.1).1 θ.2⟩)
     exact (congrArg (ShrinkHoms.functor _).map e).trans (Equiv.apply_symm_apply _ _)
   right_inv r := by
     apply (Stack.fullyFaithful_pointwiseToQuotientStackFiber
@@ -526,7 +526,7 @@ variable (𝒞 k hU) in
 noncomputable def arrowF {W : BigFppfOver 𝒞 𝒵 (Space.contains_specULiftZ 𝒞)}
     {x y : (pointsFunctor 𝒞 k p hU).obj (op W)} (φ : x ⟶ y) :
     (actionGroupoidOverBase 𝒞 k p hU).arrows.obj.obj (op W) :=
-  ((actionGroupoidOverBase 𝒞 k p hU).toGroupoidInFunctors.evaluationArrowEquiv (op W) x y φ).val
+  ((actionGroupoidOverBase 𝒞 k p hU).toGroupoidInFunctors.evaluationArrowEquiv (op W) x y φ).1
 
 variable (𝒞 k hU) in
 /-- A morphism of the groupoid of points is determined by its arrow. -/
@@ -642,14 +642,14 @@ theorem chartMap_comp_chartArrow {V W : BigFppfOver 𝒞 𝒵 (Space.contains_sp
 /-- The unit of an arrow is the first coordinate of its arrow. -/
 theorem groupoidArrowEquiv_apply_val {W : BigFppfOver 𝒞 𝒵 (Space.contains_specULiftZ 𝒞)}
     {h h' : W ⟶ totalSiteObject 𝒞 k hU} (r : groupoidPoint p h ⟶ groupoidPoint p h') :
-    (groupoidArrowEquiv p h h' r).val = (arrowsEquiv 𝒞 k p hU W (arrowF 𝒞 k p hU r)).1 :=
+    (groupoidArrowEquiv p h h' r).1 = (arrowsEquiv 𝒞 k p hU W (arrowF 𝒞 k p hU r)).1 :=
   rfl
 
 /-- The unit of the restriction of an arrow is the restriction of its unit. -/
 theorem groupoidArrowEquiv_restrictArrow {V W : BigFppfOver 𝒞 𝒵 (Space.contains_specULiftZ 𝒞)}
     (g : V ⟶ W) {h h' : W ⟶ totalSiteObject 𝒞 k hU} (r : groupoidPoint p h ⟶ groupoidPoint p h') :
-    (groupoidArrowEquiv p (g ≫ h) (g ≫ h') (restrictArrow p g r)).val =
-      Units.map (restrict g).toMonoidHom (groupoidArrowEquiv p h h' r).val :=
+    (groupoidArrowEquiv p (g ≫ h) (g ≫ h') (restrictArrow p g r)).1 =
+      Units.map (restrict g).toMonoidHom (groupoidArrowEquiv p h h' r).1 :=
   (groupoidArrowEquiv_apply_val p (restrictArrow p g r)).trans
     ((congrArg (fun a => (arrowsEquiv 𝒞 k p hU V a).1) (arrowF_restrictArrow p g r)).trans
       (congrArg Prod.fst (arrowsEquiv_naturality 𝒞 k p hU g (arrowF 𝒞 k p hU r))))
@@ -684,7 +684,7 @@ theorem chartVerticalEquiv_symm_apply {W : BigFppfOver 𝒞 𝒵 (Space.contains
     {h h' : W ⟶ totalSiteObject 𝒞 k hU}
     (γ : {γ : (Γ((BigFppfOver.toScheme 𝒞 𝒵 (Space.contains_specULiftZ 𝒞)).obj W, ⊤))ˣ //
         actMap p γ h = h'}) :
-    ((chartVerticalEquiv.{u, w} p h h').symm γ).val =
+    ((chartVerticalEquiv.{u, w} p h h').symm γ).1 =
       chartArrow.{u, w} p ((groupoidArrowEquiv p h h').symm γ) :=
   rfl
 
@@ -698,14 +698,14 @@ theorem chartMap_comp_chartVerticalEquiv_symm
         actMap p γ h = h'}) :
     (chart.{u, w} 𝒞 k p hU).hom.hom.toFunctor.map
         (Over.homMk g : Over.mk (g ≫ h) ⟶ Over.mk h) ≫
-        ((chartVerticalEquiv.{u, w} p h h').symm γ).val =
+        ((chartVerticalEquiv.{u, w} p h h').symm γ).1 =
       ((chartVerticalEquiv.{u, w} p (g ≫ h) (g ≫ h')).symm
-          ⟨Units.map (restrict g).toMonoidHom γ.val, by rw [← comp_actMap, γ.property]⟩).val ≫
+          ⟨Units.map (restrict g).toMonoidHom γ.1, by rw [← comp_actMap, γ.2]⟩).1 ≫
         (chart.{u, w} 𝒞 k p hU).hom.hom.toFunctor.map
           (Over.homMk g : Over.mk (g ≫ h') ⟶ Over.mk h') := by
   have hr : restrictArrow p g ((groupoidArrowEquiv p h h').symm γ) =
       (groupoidArrowEquiv p (g ≫ h) (g ≫ h')).symm
-        ⟨Units.map (restrict g).toMonoidHom γ.val, by rw [← comp_actMap, γ.property]⟩ := by
+        ⟨Units.map (restrict g).toMonoidHom γ.1, by rw [← comp_actMap, γ.2]⟩ := by
     apply (groupoidArrowEquiv p (g ≫ h) (g ≫ h')).injective
     rw [Equiv.apply_symm_apply]
     apply Subtype.ext
@@ -786,8 +786,8 @@ noncomputable def chartPullbackIso {V W : BigFppfOver 𝒞 𝒵 (Space.contains_
     Functor.pullbackFiber (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p (chartFiber.{u, w} p h)
         f ≅ chartFiber.{u, w} p (f ≫ h) :=
   let φ : (Functor.pullbackFiber (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p
-      (chartFiber.{u, w} p h) f).val ⟶ chartObj.{u, w} p h :=
-    Functor.IsPreFibered.pullbackMap (chartFiber.{u, w} p h).property f
+      (chartFiber.{u, w} p h) f).1 ⟶ chartObj.{u, w} p h :=
+    Functor.IsPreFibered.pullbackMap (chartFiber.{u, w} p h).2 f
   let ψ : chartObj.{u, w} p (f ≫ h) ⟶ chartObj.{u, w} p h := chartHom.{u, w} p f rfl
   have hφ : (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p.IsCartesian f φ :=
     Functor.IsPreFibered.pullbackMap.IsCartesian _ _
@@ -803,7 +803,7 @@ theorem chartPullbackIso_hom_fac {V W : BigFppfOver 𝒞 𝒵 (Space.contains_sp
     (h : W ⟶ totalSiteObject 𝒞 k hU) (f : V ⟶ W) :
     Functor.Fiber.fiberInclusion.map (chartPullbackIso.{u, w} p h f).hom ≫
         chartHom.{u, w} p f (rfl : f ≫ h = f ≫ h) =
-      Functor.IsPreFibered.pullbackMap (chartFiber.{u, w} p h).property f :=
+      Functor.IsPreFibered.pullbackMap (chartFiber.{u, w} p h).2 f :=
   Functor.fiberIsoOfCartesian_hom_fac _ _ _ _ _
 
 /-- The defining factorisation of the inverse of
@@ -811,7 +811,7 @@ theorem chartPullbackIso_hom_fac {V W : BigFppfOver 𝒞 𝒵 (Space.contains_sp
 theorem chartPullbackIso_inv_fac {V W : BigFppfOver 𝒞 𝒵 (Space.contains_specULiftZ 𝒞)}
     (h : W ⟶ totalSiteObject 𝒞 k hU) (f : V ⟶ W) :
     Functor.Fiber.fiberInclusion.map (chartPullbackIso.{u, w} p h f).inv ≫
-        Functor.IsPreFibered.pullbackMap (chartFiber.{u, w} p h).property f =
+        Functor.IsPreFibered.pullbackMap (chartFiber.{u, w} p h).2 f =
       chartHom.{u, w} p f (rfl : f ≫ h = f ≫ h) :=
   Functor.fiberIsoOfCartesian_inv_fac _ _ _ _ _
 
@@ -826,21 +826,21 @@ theorem chartVerticalEquiv_eq_of_comp {V W : BigFppfOver 𝒞 𝒵 (Space.contai
       (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p.IsHomLift (𝟙 W) θ})
     (θ₁ : {θ : chartObj.{u, w} p m₁ ⟶ chartObj.{u, w} p m₁' //
       (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p.IsHomLift (𝟙 V) θ})
-    (hθ : chartHom.{u, w} p g e ≫ θ.val = θ₁.val ≫ chartHom.{u, w} p g e') :
-    (chartVerticalEquiv.{u, w} p m₁ m₁' θ₁).val =
-      Units.map (restrict g).toMonoidHom (chartVerticalEquiv.{u, w} p m m' θ).val := by
+    (hθ : chartHom.{u, w} p g e ≫ θ.1 = θ₁.1 ≫ chartHom.{u, w} p g e') :
+    (chartVerticalEquiv.{u, w} p m₁ m₁' θ₁).1 =
+      Units.map (restrict g).toMonoidHom (chartVerticalEquiv.{u, w} p m m' θ).1 := by
   subst e e'
   have hr := chartMap_comp_chartVerticalEquiv_symm.{u, w} p g (chartVerticalEquiv.{u, w} p m m' θ)
   rw [Equiv.symm_apply_apply] at hr
   set θ' := (chartVerticalEquiv.{u, w} p (g ≫ m) (g ≫ m')).symm
-    ⟨Units.map (restrict g).toMonoidHom (chartVerticalEquiv.{u, w} p m m' θ).val,
-      by rw [← comp_actMap, (chartVerticalEquiv.{u, w} p m m' θ).property]⟩ with hθ'
+    ⟨Units.map (restrict g).toMonoidHom (chartVerticalEquiv.{u, w} p m m' θ).1,
+      by rw [← comp_actMap, (chartVerticalEquiv.{u, w} p m m' θ).2]⟩ with hθ'
   have h1 : θ₁ = θ' := by
-    have := θ₁.property
-    have := θ'.property
+    have := θ₁.2
+    have := θ'.2
     apply Subtype.ext
     exact Functor.IsCartesian.ext (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p g
-      (chartHom.{u, w} p g (rfl : g ≫ m' = g ≫ m')) θ₁.val θ'.val (hθ.symm.trans hr)
+      (chartHom.{u, w} p g (rfl : g ≫ m' = g ≫ m')) θ₁.1 θ'.1 (hθ.symm.trans hr)
   rw [h1, hθ', Equiv.apply_symm_apply]
 
 /-- **The isomorphism presheaf of two chart objects, on the slice.** For `W`-points `h`, `h'` of
@@ -857,7 +857,7 @@ noncomputable def chartIsomEquiv {V W : BigFppfOver 𝒞 𝒵 (Space.contains_sp
       {γ : (Γ((BigFppfOver.toScheme 𝒞 𝒵 (Space.contains_specULiftZ 𝒞)).obj V, ⊤))ˣ //
         actMap p γ (f ≫ h) = f ≫ h'} where
   toFun s := chartVerticalEquiv.{u, w} p (f ≫ h) (f ≫ h')
-    ((chartPullbackIso.{u, w} p h f).inv ≫ s.val ≫ (chartPullbackIso.{u, w} p h' f).hom)
+    ((chartPullbackIso.{u, w} p h f).inv ≫ s.1 ≫ (chartPullbackIso.{u, w} p h' f).hom)
   invFun γ := ⟨(chartPullbackIso.{u, w} p h f).hom ≫
       (show chartFiber.{u, w} p (f ≫ h) ⟶ chartFiber.{u, w} p (f ≫ h') from
         (chartVerticalEquiv.{u, w} p (f ≫ h) (f ≫ h')).symm γ) ≫
@@ -870,8 +870,8 @@ noncomputable def chartIsomEquiv {V W : BigFppfOver 𝒞 𝒵 (Space.contains_sp
       (show chartFiber.{u, w} p (f ≫ h) ⟶ chartFiber.{u, w} p (f ≫ h') from
         (chartVerticalEquiv.{u, w} p (f ≫ h) (f ≫ h')).symm
           (chartVerticalEquiv.{u, w} p (f ≫ h) (f ≫ h')
-            ((chartPullbackIso.{u, w} p h f).inv ≫ s.val ≫ (chartPullbackIso.{u, w} p h' f).hom))) ≫
-      (chartPullbackIso.{u, w} p h' f).inv = s.val
+            ((chartPullbackIso.{u, w} p h f).inv ≫ s.1 ≫ (chartPullbackIso.{u, w} p h' f).hom))) ≫
+      (chartPullbackIso.{u, w} p h' f).inv = s.1
     rw [Equiv.symm_apply_apply]
     simp
   right_inv γ := by
@@ -924,7 +924,7 @@ theorem chartHom_comp_chartPullbackIso_inv {W : BigFppfOver 𝒞 𝒵 (Space.con
         Functor.pullbackFiberMap (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p
           (chartFiber.{u, w} p h) q := by
   have : (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p.IsStronglyCartesian a.hom
-      (Functor.IsPreFibered.pullbackMap (chartFiber.{u, w} p h).property a.hom) :=
+      (Functor.IsPreFibered.pullbackMap (chartFiber.{u, w} p h).2 a.hom) :=
     (isFiberedInGroupoids_weightedQuotientStack.{u, w} p).isStronglyCartesian_homLift
       _ _
   have hq : (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p.IsHomLift q.left
@@ -934,16 +934,15 @@ theorem chartHom_comp_chartPullbackIso_inv {W : BigFppfOver 𝒞 𝒵 (Space.con
       (chartHom.{u, w} p q.left e ≫
         Functor.Fiber.fiberInclusion.map (chartPullbackIso.{u, w} p h a.hom).inv) :=
     isHomLift_comp_of_isHomLift_id_right _ _ _ q.left (isHomLift_chartHom.{u, w} p q.left e)
-      (chartPullbackIso.{u, w} p h a.hom).inv.property
+      (chartPullbackIso.{u, w} p h a.hom).inv.2
   have hr : (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p.IsHomLift q.left
       (Functor.Fiber.fiberInclusion.map (chartPullbackIso.{u, w} p h a'.hom).inv ≫
         Functor.pullbackFiberMap (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p
           (chartFiber.{u, w} p h) q) :=
     Functor.isHomLift_comp_of_isHomLift_id _ _ _ q.left
-      (chartPullbackIso.{u, w} p h a'.hom).inv.property hq
+      (chartPullbackIso.{u, w} p h a'.hom).inv.2 hq
   refine isStronglyCartesian_ext' (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p a.hom
-    (Functor.IsPreFibered.pullbackMap (chartFiber.{u, w} p h).property
-        a.hom) this q.left _ _ hl hr ?_
+    (Functor.IsPreFibered.pullbackMap (chartFiber.{u, w} p h).2 a.hom) this q.left _ _ hl hr ?_
   have h1 := Functor.pullbackFiberMap_fac (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p
     (chartFiber.{u, w} p h) q
   refine (Category.assoc _ _ _).trans ?_
@@ -969,14 +968,14 @@ theorem chartPullbackIso_hom_comp_chartHom {W : BigFppfOver 𝒞 𝒵 (Space.con
     (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p
     (Functor.Fiber.fiberInclusion.map (chartPullbackIso.{u, w} p h a'.hom).hom)
     (chartHom.{u, w} p (h₁ := a'.hom ≫ h) (h := a.hom ≫ h) q.left e) q.left
-    (chartPullbackIso.{u, w} p h a'.hom).hom.property
+    (chartPullbackIso.{u, w} p h a'.hom).hom.2
     (isHomLift_chartHom.{u, w} p (h₁ := a'.hom ≫ h) (h := a.hom ≫ h) q.left e)
   have hr := isHomLift_comp_of_isHomLift_id_right
     (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p
     (Functor.pullbackFiberMap (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p
       (chartFiber.{u, w} p h) q)
     (Functor.Fiber.fiberInclusion.map (chartPullbackIso.{u, w} p h a.hom).hom) q.left
-    (Functor.pullbackFiberMap_isHomLift _ _ q) (chartPullbackIso.{u, w} p h a.hom).hom.property
+    (Functor.pullbackFiberMap_isHomLift _ _ q) (chartPullbackIso.{u, w} p h a.hom).hom.2
   refine isStronglyCartesian_ext' (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p a.hom
     (chartHom.{u, w} p (h₁ := a.hom ≫ h) (h := h) a.hom rfl) inferInstance q.left _ _ hl hr ?_
   refine (Category.assoc _ _ _).trans ?_
@@ -994,7 +993,7 @@ theorem chartIsomEquiv_apply {V W : BigFppfOver 𝒞 𝒵 (Space.contains_specUL
     (s : ((weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p.isomPresheaf (chartFiber.{u, w} p h)
         (chartFiber.{u, w} p h')).obj (op (Over.mk f))) :
     chartIsomEquiv.{u, w} p h h' f s = chartVerticalEquiv.{u, w} p (f ≫ h) (f ≫ h')
-      ((chartPullbackIso.{u, w} p h f).inv ≫ s.val ≫ (chartPullbackIso.{u, w} p h' f).hom) :=
+      ((chartPullbackIso.{u, w} p h f).inv ≫ s.1 ≫ (chartPullbackIso.{u, w} p h' f).hom) :=
   rfl
 
 /-- **Naturality of `AlgebraicGeometry.PPowerWeighted.chartIsomEquiv` in `f`.** Restricting a
@@ -1006,15 +1005,15 @@ theorem chartIsomEquiv_naturality {V V' W : BigFppfOver 𝒞 𝒵 (Space.contain
         (chartFiber.{u, w} p h')).obj (op (Over.mk f))) :
     (chartIsomEquiv.{u, w} p h h' (g ≫ f)
         (((weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p.isomPresheaf (chartFiber.{u, w} p h)
-          (chartFiber.{u, w} p h')).map (Over.homMk g : Over.mk (g ≫ f) ⟶ Over.mk f).op s)).val =
-      Units.map (restrict g).toMonoidHom (chartIsomEquiv.{u, w} p h h' f s).val := by
+          (chartFiber.{u, w} p h')).map (Over.homMk g : Over.mk (g ≫ f) ⟶ Over.mk f).op s)).1 =
+      Units.map (restrict g).toMonoidHom (chartIsomEquiv.{u, w} p h h' f s).1 := by
   rw [chartIsomEquiv_apply, chartIsomEquiv_apply]
   refine chartVerticalEquiv_eq_of_comp.{u, w} p g (Category.assoc g f h).symm
     (Category.assoc g f h').symm _ _ ?_
   exact comp_conj_eq_conj_comp _ _ _ _ _ _ _ _ _ _
     (chartHom_comp_chartPullbackIso_inv.{u, w} p h
       (Over.homMk g : Over.mk (g ≫ f) ⟶ Over.mk f) _)
-    (Functor.fiberInclusion_map_morRestrict_comp_pullbackFiberMap _ _ _ _ s.val)
+    (Functor.fiberInclusion_map_morRestrict_comp_pullbackFiberMap _ _ _ _ s.1)
     (chartPullbackIso_hom_comp_chartHom.{u, w} p h'
       (Over.homMk g : Over.mk (g ≫ f) ⟶ Over.mk f) _)
 
@@ -1127,18 +1126,6 @@ theorem actionGroupoid_comp_hom (hU : 𝒞.Contains (Spec (.of (MvPolynomial ℕ
   (conj_eqToHom_iff_heq _ _ (compositionDomain_eq 𝒞 (k := k) p hU)
     (actionGroupoid_arrows_obj 𝒞 k p hU)).2 (actionGroupoidConstruction 𝒞 k p hU).comp_eq
 
-/-- Pullbacks in a slice of presheaves on the big fppf site (instance search times out without
-this shortcut). -/
-local instance hasPullbacks_over_GerbeStratificationChart {C : BigFppfSite.{u}} {S : Scheme.{u}}
-    {hS : C.Contains S} (B : (BigFppfOver C S hS)ᵒᵖ ⥤ Type u) :
-    HasPullbacks (Over B) := inferInstance
-
-local instance (priority := high) hasPullback_over_GerbeStratificationChart
-    {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S}
-    {B : (BigFppfOver C S hS)ᵒᵖ ⥤ Type u} {X Y Z : Over B} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 variable (𝒞) in
 open MonoidalCategory CartesianMonoidalCategory in
 /-- **Composition in the action groupoid multiplies the units, on morphisms from a representable
@@ -1187,7 +1174,7 @@ theorem comp_hom_comp_gmCoord (hU : 𝒞.Contains (Spec (.of (MvPolynomial ℕ k
     have hl : tO.left ≫ (pullback.fst (snd (groupOver 𝒞) (spaceOver 𝒞 k hU))
         (ModObj.smul (M := groupOver 𝒞) (X := spaceOver 𝒞 k hU))).left =
         Y ≫ pullback.fst _ _ ≫ eqToHom (actionGroupoid_arrows_obj 𝒞 k p hU) := by
-      change (Y ≫ eqToHom (compositionDomain_eq 𝒞 (k := k) p hU) ≫
+      show (Y ≫ eqToHom (compositionDomain_eq 𝒞 (k := k) p hU) ≫
         (actionGroupoidConstruction 𝒞 k p hU).compositionDomainIso.hom) ≫ _ = _
       rw [Category.assoc, Category.assoc, hfst]
       exact congrArg (Y ≫ ·) (eqToHom_comp_pullback_fst_of_heq (actionGroupoid_arrows_obj 𝒞 k p hU)
@@ -1205,7 +1192,7 @@ theorem comp_hom_comp_gmCoord (hU : 𝒞.Contains (Spec (.of (MvPolynomial ℕ k
     have hl : tO.left ≫ (pullback.snd (snd (groupOver 𝒞) (spaceOver 𝒞 k hU))
         (ModObj.smul (M := groupOver 𝒞) (X := spaceOver 𝒞 k hU))).left =
         Y ≫ pullback.snd _ _ ≫ eqToHom (actionGroupoid_arrows_obj 𝒞 k p hU) := by
-      change (Y ≫ eqToHom (compositionDomain_eq 𝒞 (k := k) p hU) ≫
+      show (Y ≫ eqToHom (compositionDomain_eq 𝒞 (k := k) p hU) ≫
         (actionGroupoidConstruction 𝒞 k p hU).compositionDomainIso.hom) ≫ _ = _
       rw [Category.assoc, Category.assoc, hsnd]
       exact congrArg (Y ≫ ·) (eqToHom_comp_pullback_snd_of_heq (actionGroupoid_arrows_obj 𝒞 k p hU)
@@ -1268,8 +1255,8 @@ an arrow `h ⟶ h'` with unit `γ` and an arrow `h' ⟶ h''` with unit `γ'` has
 theorem groupoidArrowEquiv_comp {W : BigFppfOver 𝒞 𝒵 (Space.contains_specULiftZ 𝒞)}
     {h h' h'' : W ⟶ totalSiteObject 𝒞 k hU} (r : groupoidPoint p h ⟶ groupoidPoint p h')
     (r' : groupoidPoint p h' ⟶ groupoidPoint p h'') :
-    (groupoidArrowEquiv p h h'' (r ≫ r')).val =
-      (groupoidArrowEquiv p h' h'' r').val * (groupoidArrowEquiv p h h' r).val := by
+    (groupoidArrowEquiv p h h'' (r ≫ r')).1 =
+      (groupoidArrowEquiv p h' h'' r').1 * (groupoidArrowEquiv p h h' r).1 := by
   refine (groupoidArrowEquiv_apply_val p (r ≫ r')).trans ?_
   refine (congrArg (fun a => (arrowsEquiv 𝒞 k p hU W a).1)
     ((actionGroupoidOverBase 𝒞 k p hU).toGroupoidInFunctors.evaluationArrowEquiv_comp
@@ -1279,7 +1266,7 @@ theorem groupoidArrowEquiv_comp {W : BigFppfOver 𝒞 𝒵 (Space.contains_specU
 /-- The unit of an identity arrow is `1`. -/
 theorem groupoidArrowEquiv_id {W : BigFppfOver 𝒞 𝒵 (Space.contains_specULiftZ 𝒞)}
     (h : W ⟶ totalSiteObject 𝒞 k hU) :
-    (groupoidArrowEquiv p h h (𝟙 (groupoidPoint p h))).val = 1 := by
+    (groupoidArrowEquiv p h h (𝟙 (groupoidPoint p h))).1 = 1 := by
   have e := groupoidArrowEquiv_comp p (𝟙 (groupoidPoint p h)) (𝟙 (groupoidPoint p h))
   rw [Category.id_comp] at e
   exact mul_eq_left.mp e.symm
@@ -1290,9 +1277,9 @@ theorem chartArrow_comp {W : BigFppfOver 𝒞 𝒵 (Space.contains_specULiftZ �
     (r' : groupoidPoint p h' ⟶ groupoidPoint p h'') :
     chartArrow.{u, w} p (r ≫ r') = chartArrow.{u, w} p r ≫ chartArrow.{u, w} p r' := by
   have e : ((Stack.pointwiseToQuotientStackFiber (actionGroupoidOverBase 𝒞 k p hU) W).map
-      (r ≫ r')).val =
-      ((Stack.pointwiseToQuotientStackFiber (actionGroupoidOverBase 𝒞 k p hU) W).map r).val ≫
-        ((Stack.pointwiseToQuotientStackFiber (actionGroupoidOverBase 𝒞 k p hU) W).map r').val :=
+      (r ≫ r')).1 =
+      ((Stack.pointwiseToQuotientStackFiber (actionGroupoidOverBase 𝒞 k p hU) W).map r).1 ≫
+        ((Stack.pointwiseToQuotientStackFiber (actionGroupoidOverBase 𝒞 k p hU) W).map r').1 :=
     congrArg Subtype.val
       ((Stack.pointwiseToQuotientStackFiber (actionGroupoidOverBase 𝒞 k p hU) W).map_comp r r')
   exact (congrArg (presentingFunctor.{u, w} 𝒞 k p hU).toFunctor.map e).trans
@@ -1303,7 +1290,7 @@ theorem chartArrow_id {W : BigFppfOver 𝒞 𝒵 (Space.contains_specULiftZ 𝒞
     (h : W ⟶ totalSiteObject 𝒞 k hU) :
     chartArrow.{u, w} p (𝟙 (groupoidPoint p h)) = 𝟙 _ := by
   have e : ((Stack.pointwiseToQuotientStackFiber (actionGroupoidOverBase 𝒞 k p hU) W).map
-      (𝟙 (groupoidPoint p h))).val = 𝟙 _ :=
+      (𝟙 (groupoidPoint p h))).1 = 𝟙 _ :=
     congrArg Subtype.val
       ((Stack.pointwiseToQuotientStackFiber (actionGroupoidOverBase 𝒞 k p hU) W).map_id _)
   exact (congrArg (presentingFunctor.{u, w} 𝒞 k p hU).toFunctor.map e).trans
@@ -1321,13 +1308,13 @@ theorem chartVerticalEquiv_comp {W : BigFppfOver 𝒞 𝒵 (Space.contains_specU
         (chart.{u, w} 𝒞 k p hU).hom.hom.toFunctor.obj (Over.mk h'') //
         (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p.IsHomLift (𝟙 W) θ}) :
     (chartVerticalEquiv.{u, w} p h h''
-        ⟨θ.val ≫ θ'.val, Functor.isHomLift_comp_of_isHomLift_id _ _ _ _ θ.property (by
-          simpa using θ'.property)⟩).val =
-      (chartVerticalEquiv.{u, w} p h' h'' θ').val * (chartVerticalEquiv.{u, w} p h h' θ).val := by
+        ⟨θ.1 ≫ θ'.1, Functor.isHomLift_comp_of_isHomLift_id _ _ _ _ θ.2 (by
+          simpa using θ'.2)⟩).1 =
+      (chartVerticalEquiv.{u, w} p h' h'' θ').1 * (chartVerticalEquiv.{u, w} p h h' θ).1 := by
   have hθ := (chartVerticalArrowEquiv.{u, w} p h h').symm_apply_apply θ
   have hθ' := (chartVerticalArrowEquiv.{u, w} p h' h'').symm_apply_apply θ'
-  have key : (⟨θ.val ≫ θ'.val, Functor.isHomLift_comp_of_isHomLift_id _ _ _ _ θ.property (by
-      simpa using θ'.property)⟩ : {θ : (chart.{u, w} 𝒞 k p hU).hom.hom.toFunctor.obj (Over.mk h) ⟶
+  have key : (⟨θ.1 ≫ θ'.1, Functor.isHomLift_comp_of_isHomLift_id _ _ _ _ θ.2 (by
+      simpa using θ'.2)⟩ : {θ : (chart.{u, w} 𝒞 k p hU).hom.hom.toFunctor.obj (Over.mk h) ⟶
         (chart.{u, w} 𝒞 k p hU).hom.hom.toFunctor.obj (Over.mk h'') //
         (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p.IsHomLift (𝟙 W) θ}) =
       (chartVerticalArrowEquiv.{u, w} p h h'').symm
@@ -1341,7 +1328,7 @@ theorem chartVerticalEquiv_comp {W : BigFppfOver 𝒞 𝒵 (Space.contains_specU
 /-- **The identity of a chart object corresponds to the unit `1`.** -/
 theorem chartVerticalEquiv_id {W : BigFppfOver 𝒞 𝒵 (Space.contains_specULiftZ 𝒞)}
     (h : W ⟶ totalSiteObject 𝒞 k hU) :
-    (chartVerticalEquiv.{u, w} p h h ⟨𝟙 _, IsHomLift.id (BasedFunctor.w_obj _ _)⟩).val = 1 := by
+    (chartVerticalEquiv.{u, w} p h h ⟨𝟙 _, IsHomLift.id (BasedFunctor.w_obj _ _)⟩).1 = 1 := by
   have key : (⟨𝟙 _, IsHomLift.id (BasedFunctor.w_obj _ _)⟩ :
       {θ : (chart.{u, w} 𝒞 k p hU).hom.hom.toFunctor.obj (Over.mk h) ⟶
         (chart.{u, w} 𝒞 k p hU).hom.hom.toFunctor.obj (Over.mk h) //

@@ -222,8 +222,7 @@ public theorem exists_isOpen_inter_smooth_reducedInducedInclusion [PerfectField 
     obtain ⟨x, hx⟩ := hne
     obtain ⟨y, -⟩ := (range_inclusion L hL).ge hx
     exact ⟨y⟩
-  obtain ⟨V, hV, hVU⟩ := (isEmbedding_reducedInducedInclusion L
-      hL).isInducing.isOpen_iff.mp U.is_open'
+  obtain ⟨V, hV, hVU⟩ := (isEmbedding_reducedInducedInclusion L hL).isInducing.isOpen_iff.mp U.2
   have hVU' : ι ⁻¹' V = (U : Set (reducedInducedScheme L hL)) := hVU
   have himg : V ∩ L = ι '' (U : Set (reducedInducedScheme L hL)) := by
     rw [← hVU', Set.image_preimage_eq_inter_range, range_inclusion]
@@ -328,9 +327,9 @@ public theorem exists_refines_irreducibleSpace_smooth_closedFiltration (B : BigE
   have hrange : ∀ i, Set.range (B.inclusion.map (s.inclusion i)).base = A i :=
     range_inclusion_ofPartition B X ⊤ A hlc _ _ _ _
   refine ⟨s, fun i ↦ ?_, fun i ↦ irreducibleSpace_reducedInducedScheme (A i) (hlc i)
-    (hYP i i.isLt).2.1, fun i ↦ ?_, ⟨⟨Y, hY0, hYe, hYc, hYd, hrange, fun i ↦
+    (hYP i i.2).2.1, fun i ↦ ?_, ⟨⟨Y, hY0, hYe, hYc, hYd, hrange, fun i ↦
       inferInstanceAs (IsReduced (reducedInducedScheme (A i) (hlc i)))⟩⟩⟩
-  · obtain ⟨j, hj⟩ := (hYP i i.isLt).2.2.1
+  · obtain ⟨j, hj⟩ := (hYP i i.2).2.2.1
     have := t.isImmersion j
     have : IsReduced (B.inclusion.obj (s.piece i)) :=
       inferInstanceAs (IsReduced (reducedInducedScheme (A i) (hlc i)))
@@ -345,7 +344,7 @@ public theorem exists_refines_irreducibleSpace_smooth_closedFiltration (B : BigE
     exact hg
   · change Smooth (B.inclusion.map (partitionInclusion B X (A i) (hlc i)) ≫ f)
     rw [map_partitionInclusion]
-    exact (hYP i i.isLt).2.2.2 _
+    exact (hYP i i.2).2.2.2 _
 
 namespace ClosedFiltration
 

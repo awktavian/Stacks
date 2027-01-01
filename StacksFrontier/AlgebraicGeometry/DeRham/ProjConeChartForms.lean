@@ -136,7 +136,7 @@ theorem transportedForms_surjective {V : X.Opens} (hV : IsAffineOpen V) {C : Typ
 theorem transportedForms_zero {V : X.Opens} (hV : IsAffineOpen V) {C : Type u} [CommRing C]
     [Algebra R C] (e : C ≃+* Γ(X, V)) (h) (p : ℕ) : transportedForms q hV e h p 0 = 0 := by
   unfold transportedForms
-  rw [AddEquiv.map_zero, AddEquiv.map_zero]
+  rw [map_zero, map_zero]
 
 /-- The transport of relative forms to Kähler forms of `C` is additive. -/
 theorem transportedForms_add {V : X.Opens} (hV : IsAffineOpen V) {C : Type u} [CommRing C]
@@ -144,7 +144,7 @@ theorem transportedForms_add {V : X.Opens} (hV : IsAffineOpen V) {C : Type u} [C
     transportedForms q hV e h p (ω + ω') =
       transportedForms q hV e h p ω + transportedForms q hV e h p ω' := by
   unfold transportedForms
-  rw [AddEquiv.map_add, AddEquiv.map_add]
+  rw [map_add, map_add]
 
 /-- **Transported forms commute with restriction**, for any scheme over `Spec R` and any two
 affine opens `V' ≤ V` whose rings are identified with `R`-algebras `C₂`, `C₁` compatibly with a
@@ -187,8 +187,7 @@ theorem transportedForms_pullback {X' : Scheme.{u}} (f : X' ⟶ X) {U : X.Opens}
         p).toLinearEquiv.symm_apply_apply ω
   rw [hinv] at h0
   unfold transportedForms
-  refine (congrArg (KaehlerDifferential.formsTransport _ _ eE hE p)
-    ((AlgebraicGeometry.DeRhamKatzOdaCech.formsEquiv_apply (f ≫ q) hU' p _).trans h0)).trans ?_
+  refine (congrArg (KaehlerDifferential.formsTransport _ _ eE hE p) h0).trans ?_
   exact KaehlerDifferential.formsTransport_formsMap _ _ (f.app U)
     (Stacks.AlgebraicGeometry.AffineOpenDeRham.appLE_comp_app_eq_appLE f q (f ≫ q)
       (Stacks.AlgebraicGeometry.SectionsBaseChange.le_preimage_top q U)
@@ -349,14 +348,14 @@ theorem zeroMap_comp_baseL : zeroMap (𝒜 := 𝒜) ≫ baseL 𝒜 = baseP 𝒜 
     Stacks.AlgebraicGeometry.ProjAndSpec.zToX, Category.assoc, ← Spec.map_comp, baseP]
   congr 2
   ext r
-  change (DirectSum.decompose 𝒜 (algebraMap R A r) 0 : A) = algebraMap R A r
+  show (DirectSum.decompose 𝒜 (algebraMap R A r) 0 : A) = algebraMap R A r
   exact DirectSum.decompose_of_mem_same 𝒜 (SetLike.algebraMap_mem_graded 𝒜 r)
 
 /-- The open `D₊(τ (ψ g))` of `P` is `D₊(g)`. -/
 theorem basicOpen_tau_psi (g : A) :
     AlgebraicGeometry.Proj.basicOpen 𝒜 ((truncationConeData 𝒜).tau ((truncationConeData 𝒜).psi g)) =
       AlgebraicGeometry.Proj.basicOpen 𝒜 g := by
-  change AlgebraicGeometry.Proj.basicOpen 𝒜 (tau 𝒜 (psi 𝒜 g)) = _
+  show AlgebraicGeometry.Proj.basicOpen 𝒜 (tau 𝒜 (psi 𝒜 g)) = _
   rw [tau_psi_apply]
 
 /-- The ring of `D₊(τ (ψ g)) = D₊(g)` is `A₍g₎`. -/

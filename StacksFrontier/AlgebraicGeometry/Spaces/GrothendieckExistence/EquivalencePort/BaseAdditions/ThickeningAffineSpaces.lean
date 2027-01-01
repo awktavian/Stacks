@@ -24,13 +24,6 @@ universe u
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
-without this shortcut). -/
-private instance (priority := high) hasPullback_presheaf_thickeningAffineSpacesC1573
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- The morphism `Y ⟶ Y'` from the affine target into the pushout is a thickening, for a span
 admitting a compatible pair of étale scheme charts. -/
 theorem pushout_inr_isThickening_of_thickeningAffineAtlas
@@ -101,8 +94,8 @@ theorem pushout_inr_isThickening_of_thickeningAffineAtlas
     (presheafSurjective_iff_isSurjective_yoneda B S hS (yoneda.obj A.P)
       (isAlgebraicSpace_yoneda B S hS A.P) A.V (yoneda.map A.b)).mp hbS
   have hqmPts : Function.Surjective (pointsMap B S hS (yoneda.obj A.P) qm) :=
-    (presheafSurjective_iff_isSurjective_yoneda B S hS E.obj E.property A.P qm).mp hqmS
-  have hbSurj : Function.Surjective (pointsMap B S hS Y.obj b.hom) := by
+    (presheafSurjective_iff_isSurjective_yoneda B S hS E.1 E.property A.P qm).mp hqmS
+  have hbSurj : Function.Surjective (pointsMap B S hS Y.1 b.hom) := by
     intro e
     obtain ⟨z, hz⟩ := hqmPts e
     obtain ⟨v, hv⟩ := hbPts z

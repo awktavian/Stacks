@@ -17,10 +17,6 @@ restriction on `H^{q-1}(𝐆_m)` is bijective modulo `ℓ` and restriction on `H
 * `Stacks.EtaleCohomology.bijective_rootsOfUnityRestriction`
 -/
 
-attribute [local instance high]
-  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
-  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -77,25 +73,21 @@ theorem Abelian.Ext.comp_mk₀_nsmul_id {C : Type*} [Category C] [Abelian C] [Ha
 
 /-- **The Kummer connecting map** `H^r(𝐆_m) → H^{r+1}(μ_n)`. -/
 def kummerConnecting (Z : Scheme.{u}) {n : ℕ} (hn0 : n ≠ 0) (hn : IsUnit ((n : ℕ) : Γ(Z, ⊤)))
-    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z;
-      HasExt.{w} (Sheaf Z.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})] (r : ℕ) :
+    [HasExt.{w} (Sheaf Z.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})] (r : ℕ) :
     Sheaf.H.{w} (multiplicativeSheaf.{u, v} Z) r →+
       Sheaf.H.{w} (rootsOfUnitySheaf.{u, v} Z n) (r + 1) :=
   (kummerSequence_shortExact.{u, v} Z hn0 hn).extClass.postcomp _ rfl
 
 /-- The map `H^q(μ_n) → H^q(𝐆_m)` induced by the inclusion. -/
 def rootsOfUnityInclusion (Z : Scheme.{u}) (n : ℕ)
-    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z;
-      HasExt.{w} (Sheaf Z.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})] (q : ℕ) :
+    [HasExt.{w} (Sheaf Z.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})] (q : ℕ) :
     Sheaf.H.{w} (rootsOfUnitySheaf.{u, v} Z n) q →+ Sheaf.H.{w} (multiplicativeSheaf.{u, v} Z) q :=
   Sheaf.H.map (rootsOfUnityι.{u, v} Z n) q
 
 /-- `rootsOfUnityInclusion` is composition with the inclusion `μ_n ⟶ 𝐆_m`. -/
 theorem rootsOfUnityInclusion_apply (Z : Scheme.{u}) (n : ℕ)
-    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z;
-      HasExt.{w} (Sheaf Z.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})] (q : ℕ)
-    (m : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
-      Sheaf.H.{w} (rootsOfUnitySheaf.{u, v} Z n) q) :
+    [HasExt.{w} (Sheaf Z.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})] (q : ℕ)
+    (m : Sheaf.H.{w} (rootsOfUnitySheaf.{u, v} Z n) q) :
     rootsOfUnityInclusion.{u, v, w} Z n q m =
       m.comp (Abelian.Ext.mk₀ (rootsOfUnityι.{u, v} Z n)) (add_zero q) :=
   rfl
@@ -103,10 +95,8 @@ theorem rootsOfUnityInclusion_apply (Z : Scheme.{u}) (n : ℕ)
 /-- `kummerConnecting` is composition with the extension class of the Kummer sequence. -/
 theorem kummerConnecting_apply (Z : Scheme.{u}) {n : ℕ} (hn0 : n ≠ 0)
     (hn : IsUnit ((n : ℕ) : Γ(Z, ⊤)))
-    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z;
-      HasExt.{w} (Sheaf Z.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})] (r : ℕ)
-    (a : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
-      Sheaf.H.{w} (multiplicativeSheaf.{u, v} Z) r) :
+    [HasExt.{w} (Sheaf Z.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})] (r : ℕ)
+    (a : Sheaf.H.{w} (multiplicativeSheaf.{u, v} Z) r) :
     kummerConnecting.{u, v, w} Z hn0 hn r a =
       a.comp (kummerSequence_shortExact.{u, v} Z hn0 hn).extClass rfl :=
   rfl
@@ -114,15 +104,11 @@ theorem kummerConnecting_apply (Z : Scheme.{u}) {n : ℕ} (hn0 : n ≠ 0)
 section KummerRow
 
 variable (Z : Scheme.{u}) {n : ℕ} (hn0 : n ≠ 0) (hn : IsUnit ((n : ℕ) : Γ(Z, ⊤)))
-  [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z;
-      HasExt.{w} (Sheaf Z.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+  [HasExt.{w} (Sheaf Z.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
 
 /-- The connecting map kills `n`-th multiples. -/
-theorem kummerConnecting_nsmul (r : ℕ)
-    (z : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
-      Sheaf.H.{w} (multiplicativeSheaf.{u, v} Z) r) :
-    kummerConnecting.{u, v, w} Z hn0 hn r (n • z) = 0 :=
-  by
+theorem kummerConnecting_nsmul (r : ℕ) (z : Sheaf.H.{w} (multiplicativeSheaf.{u, v} Z) r) :
+    kummerConnecting.{u, v, w} Z hn0 hn r (n • z) = 0 := by
   rw [kummerConnecting_apply]
   have h1 : n • z = z.comp (Abelian.Ext.mk₀ (kummerSequence.{u, v} Z n).g) (add_zero r) :=
     (Abelian.Ext.comp_mk₀_nsmul_id z n).symm
@@ -134,31 +120,22 @@ theorem kummerConnecting_nsmul (r : ℕ)
 
 /-- The kernel of the connecting map consists of `n`-th multiples. -/
 theorem exists_nsmul_eq_of_kummerConnecting_eq_zero (r : ℕ)
-    (a : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
-      Sheaf.H.{w} (multiplicativeSheaf.{u, v} Z) r)
-    (ha : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
-      kummerConnecting.{u, v, w} Z hn0 hn r a = 0) :
-    ∃ z, n • z = a :=
-  by
+    (a : Sheaf.H.{w} (multiplicativeSheaf.{u, v} Z) r)
+    (ha : kummerConnecting.{u, v, w} Z hn0 hn r a = 0) : ∃ z, n • z = a := by
   obtain ⟨z, hz⟩ := Abelian.Ext.covariant_sequence_exact₃ _
     (kummerSequence_shortExact.{u, v} Z hn0 hn) a rfl ha
   exact ⟨z, (Abelian.Ext.comp_mk₀_nsmul_id z n).symm.trans hz⟩
 
 /-- The kernel of `H^{r+1}(μ_n) → H^{r+1}(𝐆_m)` is the image of the connecting map. -/
 theorem exists_kummerConnecting_eq_of_rootsOfUnityInclusion_eq_zero (r : ℕ)
-    (m : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
-      Sheaf.H.{w} (rootsOfUnitySheaf.{u, v} Z n) (r + 1))
-    (hm : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
-      rootsOfUnityInclusion.{u, v, w} Z n (r + 1) m = 0) :
+    (m : Sheaf.H.{w} (rootsOfUnitySheaf.{u, v} Z n) (r + 1))
+    (hm : rootsOfUnityInclusion.{u, v, w} Z n (r + 1) m = 0) :
     ∃ a, kummerConnecting.{u, v, w} Z hn0 hn r a = m :=
   Abelian.Ext.covariant_sequence_exact₁ _ (kummerSequence_shortExact.{u, v} Z hn0 hn) m hm rfl
 
 /-- The image of `H^q(μ_n) → H^q(𝐆_m)` is killed by `n`. -/
-theorem nsmul_rootsOfUnityInclusion (q : ℕ)
-    (m : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
-      Sheaf.H.{w} (rootsOfUnitySheaf.{u, v} Z n) q) :
-    n • rootsOfUnityInclusion.{u, v, w} Z n q m = 0 :=
-  by
+theorem nsmul_rootsOfUnityInclusion (q : ℕ) (m : Sheaf.H.{w} (rootsOfUnitySheaf.{u, v} Z n) q) :
+    n • rootsOfUnityInclusion.{u, v, w} Z n q m = 0 := by
   rw [rootsOfUnityInclusion_apply]
   refine (Abelian.Ext.comp_mk₀_nsmul_id _ n).symm.trans ?_
   rw [Abelian.Ext.comp_assoc_of_third_deg_zero, Abelian.Ext.mk₀_comp_mk₀]
@@ -169,10 +146,7 @@ theorem nsmul_rootsOfUnityInclusion (q : ℕ)
 include hn0 hn in
 /-- The `n`-torsion of `H^q(𝐆_m)` comes from `H^q(μ_n)`. -/
 theorem exists_rootsOfUnityInclusion_eq_of_nsmul_eq_zero (q : ℕ)
-    (b : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
-      Sheaf.H.{w} (multiplicativeSheaf.{u, v} Z) q)
-    (hb : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
-      n • b = 0) :
+    (b : Sheaf.H.{w} (multiplicativeSheaf.{u, v} Z) q) (hb : n • b = 0) :
     ∃ m, rootsOfUnityInclusion.{u, v, w} Z n q m = b :=
   Abelian.Ext.covariant_sequence_exact₂ _ (kummerSequence_shortExact.{u, v} Z hn0 hn) b
     ((Abelian.Ext.comp_mk₀_nsmul_id b n).trans hb)
@@ -180,10 +154,8 @@ theorem exists_rootsOfUnityInclusion_eq_of_nsmul_eq_zero (q : ℕ)
 end KummerRow
 
 variable {X Y : Scheme.{u}} (π : Y ⟶ X) {n : ℕ} (hn0 : n ≠ 0) (hn : IsUnit ((n : ℕ) : Γ(X, ⊤)))
-  [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X;
-    HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
-  [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y;
-    HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+  [HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+  [HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
 
 /-- **Restriction on `H^q(𝐆_m)`**, moved to the cohomology of `𝐆_{m,Y}` along
 `π⁻¹ 𝐆_{m,X} ⟶ 𝐆_{m,Y}`. -/
@@ -193,9 +165,7 @@ def multiplicativeRestriction (q : ℕ) :
     (etaleCohomologyRestrictionMap.{u, v, w} π (multiplicativeSheaf.{u, v} X) q)
 
 /-- `multiplicativeRestriction` is restriction followed by the comparison on `𝐆_m`. -/
-theorem multiplicativeRestriction_apply (q : ℕ)
-    (x : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-      Sheaf.H.{w} (multiplicativeSheaf.{u, v} X) q) :
+theorem multiplicativeRestriction_apply (q : ℕ) (x : Sheaf.H.{w} (multiplicativeSheaf.{u, v} X) q) :
     multiplicativeRestriction.{u, v, w} π q x =
       Sheaf.H.map (multiplicativeInverseImageComparison.{u, v} π) q
         (etaleCohomologyRestrictionMap.{u, v, w} π (multiplicativeSheaf.{u, v} X) q x) :=
@@ -209,22 +179,19 @@ def rootsOfUnityRestriction (n q : ℕ) :
     (etaleCohomologyRestrictionMap.{u, v, w} π (rootsOfUnitySheaf.{u, v} X n) q)
 
 /-- `rootsOfUnityRestriction` is restriction followed by the comparison on `μ_n`. -/
-theorem rootsOfUnityRestriction_apply (n q : ℕ)
-    (x : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-      Sheaf.H.{w} (rootsOfUnitySheaf.{u, v} X n) q) :
+theorem rootsOfUnityRestriction_apply (n q : ℕ) (x : Sheaf.H.{w} (rootsOfUnitySheaf.{u, v} X n) q) :
     rootsOfUnityRestriction.{u, v, w} π n q x =
       Sheaf.H.map (rootsOfUnityInverseImageComparison.{u, v} π n) q
         (etaleCohomologyRestrictionMap.{u, v, w} π (rootsOfUnitySheaf.{u, v} X n) q x) :=
   rfl
 
+
 /-- **Restriction commutes with `μ_n ⟶ 𝐆_m`**, read in the cohomology of `μ_{n,Y}` and
 `𝐆_{m,Y}`. -/
 theorem multiplicativeRestriction_rootsOfUnityInclusion (q : ℕ)
-    (m : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-      Sheaf.H.{w} (rootsOfUnitySheaf.{u, v} X n) q) :
+    (m : Sheaf.H.{w} (rootsOfUnitySheaf.{u, v} X n) q) :
     multiplicativeRestriction.{u, v, w} π q (rootsOfUnityInclusion.{u, v, w} X n q m) =
-      rootsOfUnityInclusion.{u, v, w} Y n q (rootsOfUnityRestriction.{u, v, w} π n q m) :=
-  by
+      rootsOfUnityInclusion.{u, v, w} Y n q (rootsOfUnityRestriction.{u, v, w} π n q m) := by
   rw [multiplicativeRestriction_apply, rootsOfUnityRestriction_apply, rootsOfUnityInclusion_apply,
     rootsOfUnityInclusion_apply, etaleCohomologyRestrictionMap_comp_mk₀,
     Sheaf.H.map_apply, Sheaf.H.map_apply,
@@ -237,17 +204,12 @@ include hn0 hn in
 modulo `n` and restriction on `H^{r+1}(𝐆_m)` is bijective on `n`-torsion: the Kummer sequences
 of `X` and `Y` and `AddMonoidHom.bijective_of_nsmul_ladder`. -/
 theorem bijective_rootsOfUnityRestriction (r : ℕ)
-    (hU₁ : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-      ∀ a z', n • z' = multiplicativeRestriction.{u, v, w} π r a → ∃ z, n • z = a)
-    (hU₂ : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-      ∀ a', ∃ a z', a' = multiplicativeRestriction.{u, v, w} π r a + n • z')
-    (hT₁ : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-      ∀ b, n • b = 0 → multiplicativeRestriction.{u, v, w} π (r + 1) b = 0 → b = 0)
-    (hT₂ : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-      ∀ b', n • b' = 0 →
-        ∃ b, n • b = 0 ∧ multiplicativeRestriction.{u, v, w} π (r + 1) b = b') :
-    Function.Bijective (rootsOfUnityRestriction.{u, v, w} π n (r + 1)) :=
-  by
+    (hU₁ : ∀ a z', n • z' = multiplicativeRestriction.{u, v, w} π r a → ∃ z, n • z = a)
+    (hU₂ : ∀ a', ∃ a z', a' = multiplicativeRestriction.{u, v, w} π r a + n • z')
+    (hT₁ : ∀ b, n • b = 0 → multiplicativeRestriction.{u, v, w} π (r + 1) b = 0 → b = 0)
+    (hT₂ : ∀ b', n • b' = 0 →
+      ∃ b, n • b = 0 ∧ multiplicativeRestriction.{u, v, w} π (r + 1) b = b') :
+    Function.Bijective (rootsOfUnityRestriction.{u, v, w} π n (r + 1)) := by
   refine AddMonoidHom.bijective_of_nsmul_ladder n
     (kummerConnecting.{u, v, w} X hn0 hn r) (rootsOfUnityInclusion.{u, v, w} X n (r + 1))
     (kummerConnecting.{u, v, w} Y hn0 (isUnit_natCast_of_hom π hn) r)

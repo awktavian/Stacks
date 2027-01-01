@@ -60,15 +60,6 @@ The others are in the namespace `Stacks.Sites.FibredCategory.FibredCategorySitua
 * [Stacks Project, Tag 06NV](https://stacks.math.columbia.edu/tag/06NV)
 -/
 
-attribute [local instance]
-  Stacks.Sites.FibredCategory.FibredCategorySituation.abelianInverseImage_isRightAdjoint
-attribute [local instance]
-  Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyBaseTopology
-attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyTopology
-attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.isContinuous
-attribute [local instance]
-  Stacks.Sites.FibredCategory.FibredCategorySituation.isGrothendieckAbelian_baseSheaves
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -130,13 +121,10 @@ variable (s : FibredCategorySituation.{uD, vD, uC, vC, w})
 
 /-- Abelian sheaves on the total category, with sections in the universe in which `π` is formed,
 form a Grothendieck abelian category. -/
-theorem isGrothendieckAbelian_totalSheaves :
+instance isGrothendieckAbelian_totalSheaves :
     IsGrothendieckAbelian.{max w uD vD uC vC}
       (Sheaf s.topology AddCommGrpCat.{max w uD vD uC vC}) :=
   isGrothendieckAbelian_sheaf_addCommGrpCat.{uC, vC, max w uD vD uC vC} s.topology
-
-attribute [local instance]
-  Stacks.Sites.FibredCategory.FibredCategorySituation.isGrothendieckAbelian_totalSheaves
 
 section CoveringPullbacks
 
@@ -146,7 +134,7 @@ variable [HasPullbacks s.base.C]
 Every covering sieve of the inherited topology contains a covering family of strongly cartesian
 morphisms; a strongly cartesian morphism has a fibre product with every morphism to its target,
 and `p` carries that fibre product square to a fibre product square (Stacks 06N5). -/
-theorem preservesCoveringPullbacks : Stacks.Sites.PreservesCoveringPullbacks s.topology s.p where
+instance preservesCoveringPullbacks : Stacks.Sites.PreservesCoveringPullbacks s.topology s.p where
   exists_cover U S hS := by
     rw [topology, Functor.inheritedTopology_eq,
       Precoverage.mem_toGrothendieck_iff_of_isStableUnderComposition] at hS
@@ -159,9 +147,6 @@ theorem preservesCoveringPullbacks : Stacks.Sites.PreservesCoveringPullbacks s.t
         (Functor.IsFibered.map_isPullback_of_isStronglyCartesian s.p f g).isLimit)⟩
 
 end CoveringPullbacks
-
-attribute [local instance]
-  Stacks.Sites.FibredCategory.FibredCategorySituation.preservesCoveringPullbacks
 
 section LocalizedRestriction
 
@@ -333,13 +318,11 @@ attribute [local instance] HasDerivedCategory.standard
 
 /-- **Stacks 07AC for the projection of a fibred category**, existence, with no hypothesis: the
 left derived functor `Lπ_!` of degreewise lower shriek exists at every object. -/
-theorem hasPointwiseLeftDerivedFunctor_abelianLowerShriekOnHomotopy :
+instance hasPointwiseLeftDerivedFunctor_abelianLowerShriekOnHomotopy :
     (s.abelianLowerShriekOnHomotopy ⋙ DerivedCategory.Qh).HasPointwiseLeftDerivedFunctor
       (HomotopyCategory.quasiIso (Sheaf s.topology AddCommGrpCat.{max w uD vD uC vC})
         (ComplexShape.up ℤ)) :=
   s.hasPointwiseLeftDerivedAbelianLowerShriek s.abelianLowerShriekAcyclic
-
-attribute [local instance] hasPointwiseLeftDerivedFunctor_abelianLowerShriekOnHomotopy
 
 /-- **Stacks 09CY, the derived abelian `Lπ_!^{Ab}` of Situation 08P8.** Remark 09CY reduces
 Situation 08P8 to Situation 08PA and reads off from Lemma 08PC the four functors `π_!`,

@@ -81,11 +81,7 @@ lemma isIso_etaleModuleDerivedDirectImageUnboundedUnit_app_of_rightAcyclic {A B 
     (L : CochainComplex (EtaleModules.{u, 0} Λ A) ℤ)
     (hL : ∀ i, (etaleModuleDirectImage.{u, 0} Λ a).rightAcyclic (L.X i)) :
     IsIso ((etaleModuleDerivedDirectImageUnboundedUnit.{u, 0} Λ a).app L) := by
-  obtain ⟨d, hd⟩ :=
-    @AlgebraicGeometry.exists_topologicalKrullDim_fiber_le _ _ a
-      (IsProper.toLocallyOfFiniteType (f := a))
-      (@AlgebraicGeometry.instQuasiCompactOfUniversallyClosed _ _ _
-        (IsProper.toUniversallyClosed (f := a))) ‹_›
+  obtain ⟨d, hd⟩ := exists_topologicalKrullDim_fiber_le a
   let F := etaleModuleDirectImage.{u, 0} Λ a
   let RF := etaleModuleDerivedDirectImageUnbounded.{u, 0} Λ a
   let α := Stacks.Injectives.KInjectiveResolution.homotopyCategoryUnit F RF
@@ -101,17 +97,13 @@ lemma isIso_etaleModuleDerivedDirectImageUnboundedUnit_app_of_rightAcyclic {A B 
       infer_instance
     dsimp only [P]
     rw [Functor.computesRightDerived_iff_isIso_app _ DerivedCategory.Plus.Qh
-      ((F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).totalRightDerived
-        DerivedCategory.Plus.Qh (HomotopyCategory.Plus.quasiIso _))
-      (HomotopyCategory.Plus.quasiIso _)
-      ((F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).totalRightDerivedUnit
-        DerivedCategory.Plus.Qh (HomotopyCategory.Plus.quasiIso _)) _
+      F.rightDerivedFunctorPlus (HomotopyCategory.Plus.quasiIso _) F.rightDerivedFunctorPlusUnit _
       (fun K => ?_)]
     · exact hZ
     · let r : (HomotopyCategory.Plus.localizerMorphism _).RightResolution K := Classical.arbitrary _
       exact ⟨_, r.w, r.hw, inferInstance⟩
   have h07K7 := Functor.hasRightDerivedFunctor_of_isZero_rightDerived F
-    F.rightDerivedFunctorPlus F.rightDerivedFunctorPlusUnith
+    F.rightDerivedFunctorPlus F.rightDerivedFunctorPlusUnit
     P
     (fun _ => Iff.rfl)
     (fun Z => ⟨Injective.under Z, Injective.ι Z, inferInstance,

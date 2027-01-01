@@ -35,6 +35,9 @@ open CategoryTheory
 
 universe u
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 namespace CategoryTheory
 
 /-- **A section read through the inverse of `F' ⋙ H ≅ F''`**, the composite of
@@ -124,7 +127,7 @@ end Pullback
 section Conormal
 
 variable {W : AlgebraicSpaces B S hS} {T' : BigFppfOver B S hS} (g : W ⟶ schemeSpace T')
-  (Z : ClosedSubspaces B S hS (schemeSpace T').obj)
+  (Z : ClosedSubspaces B S hS (schemeSpace T').1)
 
 /-- **The section `1 ⊗ a` of `𝒪_{g⁻¹(Z)} ⊗_{R'} I` is the class of `g^♯a`** in the conormal
 module of `g⁻¹(Z) ⊆ W`: through `AlgebraicGeometry.Space.conormalModulePreimageIso` it is the
@@ -169,7 +172,7 @@ theorem baseRingTensorSection_comp_inv_of_eq_conormalModulePreimageIso_trans
     (hg : IsFlat B S hS g.hom) (hT' : IsAffine ((BigFppfOver.toScheme B S hS).obj T'))
     {R₁ : Type u} [CommRing R₁] (ψ : baseRing B S hS T' →+* R₁) (hψ : Function.Surjective ψ)
     (φ₁ : R₁ →+* modelGlobalFunctions B S hS
-      ⟨(preimageSubspace B S hS g Z).val.toFunctor, (preimageSubspace B S hS g Z).property.1⟩)
+      ⟨(preimageSubspace B S hS g Z).1.toFunctor, (preimageSubspace B S hS g Z).2.1⟩)
     (hdat : baseRingHomOfMap (subspaceInclusion B S hS W (preimageSubspace B S hS g Z) ≫ g) =
       φ₁.comp ψ)
     (N : ModuleCat.{u} R₁)
@@ -246,7 +249,7 @@ theorem baseRingTensorSection_conormalModulePreimageSquareZeroIso_inv (hg : IsFl
       modulePullbackGlobalSection B S hS
         (subspaceInclusion B S hS W (preimageSubspace B S hS g (rangeSubspace B S hS j hj)))
         (preimageIdealSection B S hS g (rangeSubspace B S hS j hj)
-          ⟨a.val, (closedSubspaceBaseIdeal_rangeSubspace B S hS j hj).symm ▸ a.property⟩) := by
+          ⟨a.1, (closedSubspaceBaseIdeal_rangeSubspace B S hS j hj).symm ▸ a.2⟩) := by
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj T') := hT'
   have hψ : Function.Surjective (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map j).op).hom :=
     (IsClosedImmersion.isAffine_surjective_of_isAffine ((BigFppfOver.toScheme B S hS).map j)).2

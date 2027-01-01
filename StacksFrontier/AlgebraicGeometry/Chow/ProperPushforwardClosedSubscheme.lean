@@ -103,13 +103,13 @@ ring is its lattice of ideals. -/
 theorem componentMultiplicity_eq_length_stalk {X Z : Scheme.{u}} (i : Z ⟶ X)
     [IsClosedImmersion i] (ξ : genericPoints Z) :
     componentMultiplicity i ξ =
-      ((Module.length (Z.presheaf.stalk ξ.val) (Z.presheaf.stalk ξ.val)).toNat : ℤ) := by
-  let _ : Module (X.presheaf.stalk (i ξ.val)) (Z.presheaf.stalk ξ.val) :=
-    Module.compHom (Z.presheaf.stalk ξ.val) (i.stalkMap ξ.val).hom
-  change ((Module.length (X.presheaf.stalk (i ξ.val)) (Z.presheaf.stalk ξ.val)).toNat : ℤ) = _
-  rw [length_restrictScalars_eq_of_surjective (X.presheaf.stalk (i ξ.val))
-    (Z.presheaf.stalk ξ.val) (i.stalkMap ξ.val).hom
-    (SurjectiveOnStalks.stalkMap_surjective i ξ.val) (Z.presheaf.stalk ξ.val)]
+      ((Module.length (Z.presheaf.stalk ξ.1) (Z.presheaf.stalk ξ.1)).toNat : ℤ) := by
+  let _ : Module (X.presheaf.stalk (i ξ.1)) (Z.presheaf.stalk ξ.1) :=
+    Module.compHom (Z.presheaf.stalk ξ.1) (i.stalkMap ξ.1).hom
+  show ((Module.length (X.presheaf.stalk (i ξ.1)) (Z.presheaf.stalk ξ.1)).toNat : ℤ) = _
+  rw [length_restrictScalars_eq_of_surjective (X.presheaf.stalk (i ξ.1))
+    (Z.presheaf.stalk ξ.1) (i.stalkMap ξ.1).hom
+    (SurjectiveOnStalks.stalkMap_surjective i ξ.1) (Z.presheaf.stalk ξ.1)]
 
 /-- The multiplicity of a component of `Z` is the same whether `Z` is read as a closed subscheme
 of `X` or, through a morphism `f : X ⟶ Y` along which the immersion stays an immersion, as a
@@ -144,7 +144,7 @@ theorem residueDegree_eq_one_of_isClosedImmersion_comp {X Y Z : Scheme.{u}} (i :
     [IsClosedImmersion i] (f : X ⟶ Y) [IsClosedImmersion (i ≫ f)] (z : Z) :
     f.residueDegree (i.base z) = 1 := by
   let _ := (f.residueFieldMap (i.base z)).hom.toAlgebra
-  change Module.finrank (Y.residueField (f.base (i.base z))) (X.residueField (i.base z)) = 1
+  show Module.finrank (Y.residueField (f.base (i.base z))) (X.residueField (i.base z)) = 1
   exact Module.finrank_of_bijective_algebraMap
     (bijective_residueFieldMap_of_isClosedImmersion_comp i f z)
 
@@ -181,8 +181,8 @@ theorem properPushforward_cycleAssociatedToClosedSubscheme_of_isClosedImmersion_
   have hbase : ∀ z : Z, (i ≫ f).base z = f.base (i.base z) := fun _ ↦ rfl
   have hdim := relativeDimension_eq_of_isClosedImmersion_comp C sX sY f hf i
   -- a point of `X` carrying a nonzero coefficient of `[Z ⊆ X]_k` comes from a generic point
-  have hsupp : ∀ x : X, (cycleAssociatedToClosedSubscheme C sX i k).val x ≠ 0 →
-      ∃ η : genericPoints Z, i.base η.val = x ∧
+  have hsupp : ∀ x : X, (cycleAssociatedToClosedSubscheme C sX i k).1 x ≠ 0 →
+      ∃ η : genericPoints Z, i.base η.1 = x ∧
         relativeDimension C.dimensionFunction sX x = k := by
     intro x hx
     by_contra h
@@ -191,41 +191,41 @@ theorem properPushforward_cycleAssociatedToClosedSubscheme_of_isClosedImmersion_
   apply Function.locallyFinsuppWithin.ext
   intro y
   rw [properPushforward_apply]
-  by_cases h : ∃ ξ : genericPoints Z, (i ≫ f).base ξ.val = y ∧
+  by_cases h : ∃ ξ : genericPoints Z, (i ≫ f).base ξ.1 = y ∧
       relativeDimension C.dimensionFunction sY y = k
   · obtain ⟨ξ, hξy, hξk⟩ := h
-    have hxk : relativeDimension C.dimensionFunction sX (i.base ξ.val) = k := by
-      rwa [hdim ξ.val, hξy]
+    have hxk : relativeDimension C.dimensionFunction sX (i.base ξ.1) = k := by
+      rwa [hdim ξ.1, hξy]
     -- the fibre meets the support only at `i ξ`
     have hfib : ∀ x ∈ Function.support (fun x : X ↦
-        (cycleAssociatedToClosedSubscheme C sX i k).val x *
+        (cycleAssociatedToClosedSubscheme C sX i k).1 x *
           (if relativeDimension C.dimensionFunction sX x =
               relativeDimension C.dimensionFunction sY (f.base x)
             then (f.residueDegree x : ℤ) else 0)),
-        x ∈ f.base ⁻¹' {y} ↔ x ∈ ({i.base ξ.val} : Set X) := by
+        x ∈ f.base ⁻¹' {y} ↔ x ∈ ({i.base ξ.1} : Set X) := by
       intro x hx
       obtain ⟨η, hηx, _⟩ := hsupp x fun hz ↦ by simp [hz] at hx
       constructor
       · rintro (hxy : f.base x = y)
-        have heq : (i ≫ f).base η.val = (i ≫ f).base ξ.val := by
-          rw [hbase η.val, hηx, hxy, ← hξy]
-        change x = i.base ξ.val
+        have heq : (i ≫ f).base η.1 = (i ≫ f).base ξ.1 := by
+          rw [hbase η.1, hηx, hxy, ← hξy]
+        show x = i.base ξ.1
         rw [← hηx, (i ≫ f).isClosedEmbedding.injective heq]
-      · rintro (rfl : x = i.base ξ.val)
+      · rintro (rfl : x = i.base ξ.1)
         exact hξy
     rw [finsum_mem_inter_support_eq' _ _ _ hfib, finsum_mem_singleton,
       cycleAssociatedToClosedSubscheme_apply C sX i k ξ hxk, ← hξy,
       cycleAssociatedToClosedSubscheme_apply C sY (i ≫ f) k ξ (by rwa [hξy]),
-      componentMultiplicity_comp_of_isClosedImmersion i f ξ, hdim ξ.val, hbase ξ.val,
-      residueDegree_eq_one_of_isClosedImmersion_comp i f ξ.val]
+      componentMultiplicity_comp_of_isClosedImmersion i f ξ, hdim ξ.1, hbase ξ.1,
+      residueDegree_eq_one_of_isClosedImmersion_comp i f ξ.1]
     simp
   · rw [cycleAssociatedToClosedSubscheme_apply_eq_zero C sY (i ≫ f) k y h]
     refine finsum_mem_eq_zero_of_forall_eq_zero fun x hx ↦ ?_
-    by_cases hx0 : (cycleAssociatedToClosedSubscheme C sX i k).val x = 0
+    by_cases hx0 : (cycleAssociatedToClosedSubscheme C sX i k).1 x = 0
     · simp [hx0]
     obtain ⟨η, hηx, hηk⟩ := hsupp x hx0
-    have hy : (i ≫ f).base η.val = y := by rw [hbase η.val, hηx]; exact hx
-    exact absurd ⟨η, hy, by rwa [← hy, ← hdim η.val, hηx]⟩ h
+    have hy : (i ≫ f).base η.1 = y := by rw [hbase η.1, hηx]; exact hx
+    exact absurd ⟨η, hy, by rwa [← hy, ← hdim η.1, hηx]⟩ h
 
 end Stacks.Chow
 

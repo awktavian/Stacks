@@ -25,11 +25,6 @@ comparison is `R`-linear and exact.
 * [Stacks Project, Tag 09SU](https://stacks.math.columbia.edu/tag/09SU)
 -/
 
-attribute [local instance] AlgebraicGeometry.RingedSite.tensorWEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.dgaModelEquivalence_functor_linear
-attribute [local instance] AlgebraicGeometry.isTriangulated_qcohDerivedProperty
-attribute [local instance] Stacks.Sites.FibredCategory.hasSheafify_addCommGrpCat
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -106,21 +101,16 @@ def qcohModelInverseAux (X : Scheme.{u}) (h : HasDerivedCategory.{w} X.Modules) 
   (qcohDerivedAt X h).ι ⋙ (modelEquiv (HasDerivedCategory.standard X.Modules) h).inverse
 
 /-- `qcohModelInverseAux X h` commutes with the shifts by `ℤ`. -/
-@[instance_reducible]
-def commShift_qcohModelInverseAux (X : Scheme.{u}) (h : HasDerivedCategory.{w} X.Modules) :
+instance (X : Scheme.{u}) (h : HasDerivedCategory.{w} X.Modules) :
     (qcohModelInverseAux X h).CommShift ℤ :=
   (inferInstance : ((qcohDerivedAt X h).ι ⋙
     (modelEquiv (HasDerivedCategory.standard X.Modules) h).inverse).CommShift ℤ)
 
-attribute [local instance] AlgebraicGeometry.commShift_qcohModelInverseAux
-
 /-- `qcohModelInverseAux X h` is a triangulated functor. -/
-theorem isTriangulated_qcohModelInverseAux (X : Scheme.{u}) (h : HasDerivedCategory.{w} X.Modules) :
+instance (X : Scheme.{u}) (h : HasDerivedCategory.{w} X.Modules) :
     (qcohModelInverseAux X h).IsTriangulated :=
   (inferInstance : ((qcohDerivedAt X h).ι ⋙
     (modelEquiv (HasDerivedCategory.standard X.Modules) h).inverse).IsTriangulated)
-
-attribute [local instance] AlgebraicGeometry.isTriangulated_qcohModelInverseAux
 
 /-- `qcohModelInverseAux X h` takes values in `D_QCoh(𝒪_X)` at the standard model. -/
 theorem qcohModelInverseAux_mem (X : Scheme.{u}) (h : HasDerivedCategory.{w} X.Modules)

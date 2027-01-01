@@ -64,10 +64,6 @@ modules — which is invertible, `𝒪` being a sheaf already.
 * [Stacks Project, Tag 099E](https://stacks.math.columbia.edu/tag/099E)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -80,7 +76,7 @@ section Object
 
 variable (X : RingedSite.{u, u, u})
   [HasWeakSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  {r s : ℕ}
+  [HasSheafify X.J AddCommGrpCat.{u}] {r s : ℕ}
   (f : Fin r → Presheaf.globalSections (X.O.obj ⋙ forget CommRingCat.{u}))
 
 /-- Sheafification of presheaves of `𝒪`-modules. -/
@@ -112,7 +108,6 @@ instance preservesHomology_moduleSheafification :
 /-- The family of global sections, read over each object. -/
 abbrev cechFamily (V : X.Cᵒᵖ) (i : Fin r) : X.O.obj.obj V := globalSectionVal (f i) V
 
-omit [HasWeakSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- The restrictions of a global section agree with the values of the family. -/
 theorem cechFamily_map {V W : X.Cᵒᵖ} (a : V ⟶ W) (i : Fin r) :
     (X.O.obj.map a).hom (cechFamily X f V i) = cechFamily X f W i :=
@@ -173,11 +168,10 @@ section Restrict
 
 variable (X : RingedSite.{u, u, u})
   [HasWeakSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  {r s : ℕ}
+  [HasSheafify X.J AddCommGrpCat.{u}] {r s : ℕ}
   (f : Fin r → Presheaf.globalSections (X.O.obj ⋙ forget CommRingCat.{u}))
   (g : Fin s → Presheaf.globalSections (X.O.obj ⋙ forget CommRingCat.{u}))
 
-omit [HasWeakSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- The subfamily condition, read over each object. -/
 theorem cechFamily_order_embedding (e : Fin r ↪o Fin s) (he : ∀ i, g (e i) = f i)
     (V : X.Cᵒᵖ) (i : Fin r) : cechFamily X g V (e i) = cechFamily X f V i :=
@@ -189,7 +183,6 @@ def cechPresheafRestrict (e : Fin r ↪o Fin s) (he : ∀ i, g (e i) = f i) :
   Stacks.CechPresheaf.cechPresheafRestrict X.O.obj (cechFamily X f) (cechFamily_map X f)
     (cechFamily X g) (cechFamily_map X g) e (cechFamily_order_embedding X f g e he)
 
-omit [HasWeakSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- **The restriction map of the presheaves of Čech complexes is a map over `𝒪`.** -/
 theorem cechPresheafRestrict_comp_augmentation (e : Fin r ↪o Fin s)
     (he : ∀ i, g (e i) = f i) :
@@ -199,7 +192,6 @@ theorem cechPresheafRestrict_comp_augmentation (e : Fin r ↪o Fin s)
     (cechFamily X f) (cechFamily_map X f) (cechFamily X g) (cechFamily_map X g) e
     (cechFamily_order_embedding X f g e he)
 
-omit [HasWeakSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- **The restriction map of the presheaves of Čech complexes is a quasi-isomorphism as soon as
 the two families span the same ideal of sections over every object.** -/
 theorem quasiIso_cechPresheafRestrict (e : Fin r ↪o Fin s) (he : ∀ i, g (e i) = f i)

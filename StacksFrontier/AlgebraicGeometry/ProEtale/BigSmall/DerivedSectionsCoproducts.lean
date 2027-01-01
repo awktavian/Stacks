@@ -59,7 +59,7 @@ private lemma isZero_cofan_pt_of_isZero {ι : Type*} {A : ι → 𝒞} [HasZeroM
   rw [IsZero.iff_id_eq_zero]
   refine hc.hom_ext ?_
   rintro ⟨i⟩
-  change inj i ≫ 𝟙 S = inj i ≫ 0
+  show inj i ≫ 𝟙 S = inj i ≫ 0
   rw [(h i).eq_of_src (inj i) 0, Limits.zero_comp, Limits.zero_comp]
 
 /-- Each injection into a coproduct is a split monomorphism: the cofan whose `i`-th leg is the
@@ -271,6 +271,7 @@ private lemma totalFlipIso_hom_naturality {A : Type*} [Category* A] [Preadditive
         (HomologicalComplex₂.total.map φ (up ℤ)).f n := by
     rw [HomologicalComplex.comp_f, ← Category.assoc,
       HomologicalComplex₂.ιTotal_totalFlipIso_f_hom]
+    rfl
   refine e1.trans (Eq.trans ?_ e2.symm)
   have s1 : (ψ.f i₂).f i₁ ≫ (ComplexShape.σ (up ℤ) (up ℤ) (up ℤ) i₁ i₂ •
         Z'.ιTotal (up ℤ) i₁ i₂ n h') =

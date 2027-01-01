@@ -29,7 +29,8 @@ universe u
 
 namespace Stacks.AdicTower
 
-attribute [local implicit_reducible] PresheafOfModules.presheaf
+attribute [local instance_reducible] TopCat.Sheaf
+attribute [local implicit_reducible] TopCat.Sheaf PresheafOfModules.presheaf
   SheafOfModules.toSheaf ModuleCat.restrictScalars
 
 variable {A : Type u} [CommRing A] {I : Ideal A} {Xn : ℕ → Scheme.{u}}
@@ -41,8 +42,8 @@ variable {A : Type u} [CommRing A] {I : Ideal A} {Xn : ℕ → Scheme.{u}}
 /-- The class of `aᵢ` in `𝒥ₖ/𝒥ₖ²` over a chart. -/
 def genClass (k : ℕ) (i : ι) (V : (Xn k).affineOpens) :
     ((conormalAlg t k).piece 1).val.obj (op (chartOpen t k V)) :=
-  (Stacks.Conormal.conormalAlgebra (incl t k)).localMap V (isClosedImmersion_resLE_incl t k V.val) 1
-    ⟨genElt q k V.val (a i), by rw [pow_one]; exact genElt_mem q t hcart k V (a i) (ha i)⟩
+  (Stacks.Conormal.conormalAlgebra (incl t k)).localMap V (isClosedImmersion_resLE_incl t k V.1) 1
+    ⟨genElt q k V.1 (a i), by rw [pow_one]; exact genElt_mem q t hcart k V (a i) (ha i)⟩
 
 /-- The degree-one generator attached to `aᵢ` on the sections over a chart. -/
 def genSection (k : ℕ) (i : ι) (V : (Xn k).affineOpens) :
@@ -66,7 +67,7 @@ lemma genClass_restrict (k : ℕ) (i : ι) (V W : (Xn k).affineOpens)
     (h : chartOpen t k W ≤ chartOpen t k V) :
     ((conormalAlg t k).piece 1).val.map (homOfLE h).op (genClass q t hcart a ha k i V) =
       genClass q t hcart a ha k i W := by
-  have hWV : W.val ≤ V.val := (preimage_incl_le_iff q t hcart k _ _).1 h
+  have hWV : W.1 ≤ V.1 := (preimage_incl_le_iff q t hcart k _ _).1 h
   exact (Stacks.Conormal.conormalAlgebra (incl t k)).localMap_naturality V W hWV h _ _ 1 _ _
     (genElt_restrict' q k hWV (a i)).symm
 
@@ -108,15 +109,15 @@ lemma conormal_mul_comm_one (k : ℕ) (W : (Xn 0).Opens)
     (isBasis_chartOpen q t hcart k) _ _ fun V hle => ?_
   rw [((conormalAlg t k).mul 1 1).naturality (homOfLE hle).op x y,
     ((conormalAlg t k).mul 1 1).naturality (homOfLE hle).op y x]
-  have hV := isClosedImmersion_resLE_incl t k V.val
+  have hV := isClosedImmersion_resLE_incl t k V.1
   obtain ⟨a', ha'⟩ := (Stacks.Conormal.conormalAlgebra (incl t k)).localMap_surjective V hV 1
     (((conormalAlg t k).piece 1).val.map (homOfLE hle).op x)
   obtain ⟨b', hb'⟩ := (Stacks.Conormal.conormalAlgebra (incl t k)).localMap_surjective V hV 1
     (((conormalAlg t k).piece 1).val.map (homOfLE hle).op y)
-  have hab : (a' : Γ(Xn k, V.val)) * b' ∈ Stacks.Conormal.chartIdeal (incl t k) V ^ (1 + 1) := by
-    rw [pow_add]; exact Ideal.mul_mem_mul a'.property b'.property
-  have hba : (b' : Γ(Xn k, V.val)) * a' ∈ Stacks.Conormal.chartIdeal (incl t k) V ^ (1 + 1) := by
-    rw [pow_add]; exact Ideal.mul_mem_mul b'.property a'.property
+  have hab : (a' : Γ(Xn k, V.1)) * b' ∈ Stacks.Conormal.chartIdeal (incl t k) V ^ (1 + 1) := by
+    rw [pow_add]; exact Ideal.mul_mem_mul a'.2 b'.2
+  have hba : (b' : Γ(Xn k, V.1)) * a' ∈ Stacks.Conormal.chartIdeal (incl t k) V ^ (1 + 1) := by
+    rw [pow_add]; exact Ideal.mul_mem_mul b'.2 a'.2
   have e1 := (Stacks.Conormal.conormalAlgebra (incl t k)).localMap_mul V hV 1 1 a' b' ⟨_, hab⟩ rfl
   have e2 := (Stacks.Conormal.conormalAlgebra (incl t k)).localMap_mul V hV 1 1 b' a' ⟨_, hba⟩ rfl
   rw [← ha', ← hb']
@@ -159,19 +160,18 @@ lemma genHom_step (k : ℕ) (i : ι) :
   refine ModuleCat.hom_ext (LinearMap.ext fun (r : (Xn 0).ringCatSheaf.obj.obj
     (op (chartOpen t (k + 1) V))) => ?_)
   have h2 := congrArg (fun f => f r) (congrArg ModuleCat.Hom.hom
-    (genHom_app q t hcart a ha k i ⟨t k ⁻¹ᵁ V.val, V.property.preimage _⟩))
+    (genHom_app q t hcart a ha k i ⟨t k ⁻¹ᵁ V.1, V.2.preimage _⟩))
   refine Eq.trans ?_ h2.symm
-  change (stepApp t k 1).val.app (op (chartOpen t (k + 1) V))
+  show (stepApp t k 1).val.app (op (chartOpen t (k + 1) V))
       ((genHom q t hcart a ha (k + 1) i).val.app (op (chartOpen t (k + 1) V)) r) = _
   rw [genHom_app]
   have h1 := ((stepApp t k 1).val.app (op (chartOpen t (k + 1) V))).hom.map_smul r
     (genClass q t hcart a ha (k + 1) i V)
   have h3 := stepApp_localMap t k 1 V
-    ⟨genElt q (k + 1) V.val (a i),
-        by rw [pow_one]; exact genElt_mem q t hcart (k + 1) V (a i) (ha i)⟩
-    ⟨genElt q k (t k ⁻¹ᵁ V.val) (a i), by
-      rw [pow_one]; exact genElt_mem q t hcart k ⟨_, V.property.preimage _⟩ (a i) (ha i)⟩
-    (genElt_transition q t hcart k V.val (a i)).symm
+    ⟨genElt q (k + 1) V.1 (a i), by rw [pow_one]; exact genElt_mem q t hcart (k + 1) V (a i) (ha i)⟩
+    ⟨genElt q k (t k ⁻¹ᵁ V.1) (a i), by
+      rw [pow_one]; exact genElt_mem q t hcart k ⟨_, V.2.preimage _⟩ (a i) (ha i)⟩
+    (genElt_transition q t hcart k V.1 (a i)).symm
   exact h1.trans (congrArg (fun z => r • z) h3)
 
 /-- The canonical map `Cₖ₊₁ ⟶ Cₖ` is compatible with the morphisms `genFree` out of the free module
@@ -180,7 +180,7 @@ lemma genFree_step (k : ℕ) :
     genFree q t hcart a ha (k + 1) ≫ (conormalStep t k).app 1 = genFree q t hcart a ha k := by
   refine Limits.Sigma.hom_ext _ _ fun i => ?_
   have e (n : ℕ) : Limits.Sigma.ι (fun _ : ι => SheafOfModules.unit (Xn 0).ringCatSheaf) i ≫
-      genFree q t hcart a ha n = genHom q t hcart a ha n i := Limits.Sigma.ι_comp_desc _ _
+      genFree q t hcart a ha n = genHom q t hcart a ha n i := Limits.Sigma.ι_desc _ _
   exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ (conormalStep t k).app 1) (e _)).trans
     ((genHom_step q t hcart a ha k i).trans (e _).symm))
 

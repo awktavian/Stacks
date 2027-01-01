@@ -210,7 +210,7 @@ theorem map_periodicDeterminant_restrictScalars
   convert hd using 1
   · congr 1
   · congr 1
-    change ρ.symm ((-1) ^ (moduleLength R (LinearMap.range φ) *
+    show ρ.symm ((-1) ^ (moduleLength R (LinearMap.range φ) *
         moduleLength R (LinearMap.range ψ)) *
           ρ (d₀ : IsLocalRing.ResidueField R₀)) = _
     simp only [map_mul, map_pow, map_neg, map_one, RingEquiv.symm_apply_apply]
@@ -445,11 +445,11 @@ theorem tameSymbolData_regularFractionUnit (hdim : ringKrullDim A = 1)
     (T : AlgebraicGeometry.TameSymbol (K := K) hdim) (a c : nonZeroDivisors A) :
     T (regularFractionUnit (Q := K) a) (regularFractionUnit (Q := K) c) =
       moduleSymbol (M := A) (a : A) (c : A)
-        (isRegular_iff_mem_nonZeroDivisors.mpr a.property).isSMulRegular
-        (isRegular_iff_mem_nonZeroDivisors.mpr c.property).isSMulRegular
+        (isRegular_iff_mem_nonZeroDivisors.mpr a.2).isSMulRegular
+        (isRegular_iff_mem_nonZeroDivisors.mpr c.2).isSMulRegular
         ((Module.supportDim_self_eq_ringKrullDim A).trans hdim) :=
-  T.eq_moduleSymbol (a : A) (c : A) (isRegular_iff_mem_nonZeroDivisors.mpr a.property)
-    (isRegular_iff_mem_nonZeroDivisors.mpr c.property)
+  T.eq_moduleSymbol (a : A) (c : A) (isRegular_iff_mem_nonZeroDivisors.mpr a.2)
+    (isRegular_iff_mem_nonZeroDivisors.mpr c.2)
 
 /-- **The tame symbol of Stacks 02Q1 is unique.** Any two terms of
 `AlgebraicGeometry.TameSymbol` for the same ring, fraction field and dimension agree: every unit
@@ -571,7 +571,7 @@ theorem map_tameSymbol_ringEquiv (ε : A ≃+* B) (η : K ≃+* L)
   refine Eq.trans ?_ h
   have hinv : ∀ u : Kˣ, Units.map (η.symm : L →+* K).toMonoidHom
       (Units.map (η : K →+* L).toMonoidHom u) = u := fun u => Units.ext (η.symm_apply_apply _)
-  change _ = Units.map (IsLocalRing.ResidueField.mapEquiv ε).toMonoidHom
+  show _ = Units.map (IsLocalRing.ResidueField.mapEquiv ε).toMonoidHom
     (tameSymbol (K := K) hA _ _)
   rw [hinv, hinv]
 
@@ -630,23 +630,23 @@ theorem map_milnorKTwoSteinbergSubmodule (φ : k₁ ≃+* k₂) :
     rw [milnorKTwoUnitsTensorEquiv_tmul]
     refine congrArg₂ (TensorProduct.tmul ℤ) (congrArg Additive.ofMul (Units.ext rfl))
       (congrArg Additive.ofMul (Units.ext ?_))
-    change φ (1 - x) = 1 - φ x
+    show φ (1 - x) = 1 - φ x
     rw [map_sub, map_one]
   rw [milnorKTwoSteinbergSubmodule, milnorKTwoSteinbergSubmodule, Submodule.map_span]
   refine congrArg (Submodule.span ℤ) (Set.ext fun z => ⟨?_, ?_⟩)
   · rintro ⟨-, ⟨x, rfl⟩, rfl⟩
-    exact ⟨⟨φ x.val, by simpa using x.property.1,
-      by simpa using x.property.2⟩,
-      (hgen x.val x.property.1 x.property.2).symm⟩
+    exact ⟨⟨φ x.1, by simpa using x.2.1,
+      by simpa using x.2.2⟩,
+      (hgen x.1 x.2.1 x.2.2).symm⟩
   · rintro ⟨y, rfl⟩
-    have hy0 : φ.symm y.val ≠ 0 := by simpa using y.property.1
-    have hy1 : φ.symm y.val ≠ 1 := by simpa using y.property.2
-    refine ⟨_, ⟨⟨φ.symm y.val, hy0, hy1⟩, rfl⟩, ?_⟩
-    refine (hgen (φ.symm y.val) hy0 hy1).trans ?_
+    have hy0 : φ.symm y.1 ≠ 0 := by simpa using y.2.1
+    have hy1 : φ.symm y.1 ≠ 1 := by simpa using y.2.2
+    refine ⟨_, ⟨⟨φ.symm y.1, hy0, hy1⟩, rfl⟩, ?_⟩
+    refine (hgen (φ.symm y.1) hy0 hy1).trans ?_
     refine congrArg₂ (TensorProduct.tmul ℤ)
-      (congrArg Additive.ofMul (Units.ext (φ.apply_symm_apply y.val)))
+      (congrArg Additive.ofMul (Units.ext (φ.apply_symm_apply y.1)))
       (congrArg Additive.ofMul (Units.ext ?_))
-    change (1 : k₂) - φ (φ.symm y.val) = 1 - y.val
+    show (1 : k₂) - φ (φ.symm y.1) = 1 - y.1
     rw [φ.apply_symm_apply]
 
 /-- **The degree-two Milnor K-group transported along an isomorphism of fields.** The group is
@@ -670,7 +670,7 @@ theorem milnorKTwoRingEquiv_pureSymbol (φ : k₁ ≃+* k₂) (f g : k₁ˣ) :
         (milnorKTwoEquivTensorProductQuotient k₂).symm
           (Submodule.Quotient.mk (milnorKTwoUnitsTensorEquiv φ t)) := by
     intro t
-    change (milnorKTwoEquivTensorProductQuotient k₂).symm
+    show (milnorKTwoEquivTensorProductQuotient k₂).symm
         ((Submodule.Quotient.equiv (milnorKTwoSteinbergSubmodule k₁)
             (milnorKTwoSteinbergSubmodule k₂) (milnorKTwoUnitsTensorEquiv φ)
             (map_milnorKTwoSteinbergSubmodule φ))
@@ -717,6 +717,7 @@ theorem milnorKTwoTameSymbol_ringEquiv (ε : A ≃+* B) (η : K ≃+* L)
         (milnorKTwoTameSymbol (A := A) (K := K) hA α) =
       milnorKTwoTameSymbol (A := B) (K := L) hB (milnorKTwoRingEquiv η α) := by
   induction α using milnorKTwo_induction with
+  | h0 => rw [map_zero, map_zero, map_zero, map_zero]
   | hsymb f g =>
       rw [milnorKTwoTameSymbol_pureSymbol, milnorKOneRingEquiv_apply,
         milnorKTwoRingEquiv_pureSymbol, milnorKTwoTameSymbol_pureSymbol,

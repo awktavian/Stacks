@@ -165,12 +165,12 @@ theorem nonempty_iso_of_pullHom_hom_eq
   obtain ⟨φ', hφ'⟩ := exists_map_eq_of_pullHom_eq u hNM (fun i => (ψ i).inv) hinv
   refine ⟨⟨φ, φ', hMM.injective ?_, hNN.injective ?_⟩⟩
   · refine Pseudofunctor.DescentData.hom_ext fun i => ?_
-    change (F.map (u i).op.toLoc).toFunctor.map (φ ≫ φ') =
+    show (F.map (u i).op.toLoc).toFunctor.map (φ ≫ φ') =
       (F.map (u i).op.toLoc).toFunctor.map (𝟙 M)
     rw [CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_id, hφ i, hφ' i,
       Iso.hom_inv_id]
   · refine Pseudofunctor.DescentData.hom_ext fun i => ?_
-    change (F.map (u i).op.toLoc).toFunctor.map (φ' ≫ φ) =
+    show (F.map (u i).op.toLoc).toFunctor.map (φ' ≫ φ) =
       (F.map (u i).op.toLoc).toFunctor.map (𝟙 N)
     rw [CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_id, hφ i, hφ' i,
       Iso.inv_hom_id]
@@ -178,7 +178,7 @@ theorem nonempty_iso_of_pullHom_hom_eq
 
 /-- An invertible module on a scheme is finite locally free of rank one. -/
 private theorem isFiniteLocallyFreeOfRank_one_of_stacksIsInvertible {Z : Scheme.{u}}
-    (L : Z.Modules) (hL : Stacks.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property L) :
+    (L : Z.Modules) (hL : Stacks.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 L) :
     SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} L 1 :=
   Stacks.ModuleDescent.isFiniteLocallyFreeOfRank_one_of_isInvertible Z L
     ((Stacks.InvertiblePullback.stacksIsInvertible_iff_algebraicGeometryIsInvertible
@@ -187,13 +187,13 @@ private theorem isFiniteLocallyFreeOfRank_one_of_stacksIsInvertible {Z : Scheme.
 /-- A module on a scheme that is finite locally free of rank one is invertible. -/
 private theorem stacksIsInvertible_of_isFiniteLocallyFreeOfRank_one {Z : Scheme.{u}}
     (L : Z.Modules) (hL : SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} L 1) :
-    Stacks.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property L :=
+    Stacks.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 L :=
   (Stacks.InvertiblePullback.stacksIsInvertible_iff_algebraicGeometryIsInvertible
     Z.presheaf _ _).mpr (Stacks.ModuleDescent.isInvertible_of_isFiniteLocallyFreeOfRank_one Z L hL)
 
 /-- An invertible module on a scheme is quasi-coherent: it is finite locally free of rank one. -/
 theorem isQuasicoherent_of_isInvertible {Z : Scheme.{u}} (L : Z.Modules)
-    (hL : Stacks.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property L) :
+    (hL : Stacks.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 L) :
     L.IsQuasicoherent := by
   have h1 : SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} L 1 :=
     isFiniteLocallyFreeOfRank_one_of_stacksIsInvertible L hL
@@ -231,8 +231,8 @@ pseudofunctor and with the composites with the section named. -/
 theorem bijective_pullHom_section' {Y Z₁ Z₂ V : Scheme.{u}} (p : Y ⟶ Z₁) (q : Y ⟶ Z₂)
     (f' : Y ⟶ V) (s : V ⟶ Y) (hs : s ≫ f' = 𝟙 V) (hc : IsIso f'.toLRSHom.toHom.c)
     (L₁ : Z₁.Modules) (L₂ : Z₂.Modules)
-    (h₁ : Stacks.SheafOfModules.IsInvertible Z₁.presheaf Z₁.ringCatSheaf.property L₁)
-    (h₂ : Stacks.SheafOfModules.IsInvertible Z₂.presheaf Z₂.ringCatSheaf.property L₂)
+    (h₁ : Stacks.SheafOfModules.IsInvertible Z₁.presheaf Z₁.ringCatSheaf.2 L₁)
+    (h₂ : Stacks.SheafOfModules.IsInvertible Z₂.presheaf Z₂.ringCatSheaf.2 L₂)
     (e : (modulePullbackPseudofunctor.map p.op.toLoc).toFunctor.obj L₁ ≅
       (modulePullbackPseudofunctor.map q.op.toLoc).toFunctor.obj L₂)
     (k₁ : V ⟶ Z₁) (k₂ : V ⟶ Z₂) (hk₁ : s ≫ p = k₁) (hk₂ : s ≫ q = k₂) :
@@ -524,8 +524,8 @@ end
 
 /-- Invertibility depends only on the isomorphism class of a sheaf of modules. -/
 theorem isInvertible_of_iso {Z : Scheme.{u}} {M N : Z.Modules} (e : M ≅ N)
-    (hM : Stacks.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property M) :
-    Stacks.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property N := by
+    (hM : Stacks.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 M) :
+    Stacks.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 N := by
   refine stacksIsInvertible_of_isFiniteLocallyFreeOfRank_one N ?_
   exact (Scheme.Modules.isFiniteLocallyFreeOfRank_iff N 1).mp
     (Scheme.Modules.IsFiniteLocallyFreeOfRank.of_iso e
@@ -632,9 +632,9 @@ private theorem finiteLocallyFreeRank_eq_card' {X : Scheme.{u}} (M : X.Modules)
 pullback to every member of an fpqc covering is invertible is itself invertible. -/
 theorem isInvertible_of_pullback_fpqcCover {Y : Scheme.{u}} (M : Y.Modules)
     (hM : M.IsQuasicoherent) (𝒰 : Y.Cover.{v} Scheme.fpqcPrecoverage)
-    (h : ∀ i, Stacks.SheafOfModules.IsInvertible (𝒰.X i).presheaf (𝒰.X i).ringCatSheaf.property
+    (h : ∀ i, Stacks.SheafOfModules.IsInvertible (𝒰.X i).presheaf (𝒰.X i).ringCatSheaf.2
       ((Scheme.Modules.pullback (𝒰.f i)).obj M)) :
-    Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property M := by
+    Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 M := by
   have : M.IsQuasicoherent := hM
   have hrank : ∀ i, AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
       ((Scheme.Modules.pullback (𝒰.f i)).obj M) 1 := fun i =>
@@ -659,7 +659,7 @@ theorem isInvertible_of_pullback_fpqcCover {Y : Scheme.{u}} (M : Y.Modules)
       (R := LocallyFreeRank.toRingSheaf (𝒰.X i).toTopCat (𝒰.X i).sheaf)
       ((Scheme.Modules.pullback (𝒰.f i)).obj M) := hflf'
   have hzU : z ∈ (𝒰.f i) ⁻¹ᵁ U := by
-    change (𝒰.f i).base z ∈ U
+    show (𝒰.f i).base z ∈ U
     rw [hz]
     exact hyU
   have h₁ := finiteLocallyFreeRank_eq_card' ((Scheme.Modules.pullback (𝒰.f i)).obj M)

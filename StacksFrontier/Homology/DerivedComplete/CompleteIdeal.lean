@@ -101,8 +101,8 @@ theorem isUnit_one_sub_smul_of_bijective_recurrence {M : Type*} [AddCommGroup M]
     have hit : (fun n ↦ (φ ^ n) x) = (fun n ↦ (φ ^ n) y) := by
       apply h.1
       funext n
-      simpa only [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self,
-        map_sub, map_smul, recurrence_apply, pow_succ, mul_apply_eq_comp] using
+      simpa only [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply,
+        map_sub, map_smul, recurrence_apply, pow_succ, Module.End.mul_apply] using
         congrArg (φ ^ n) hxy
     simpa using congrFun hit 0
   · intro x
@@ -110,13 +110,13 @@ theorem isUnit_one_sub_smul_of_bijective_recurrence {M : Type*} [AddCommGroup M]
     have hshift : (fun n ↦ φ (y n)) = fun n ↦ y (n + 1) := by
       apply h.1
       funext n
-      change φ (y n) - a • φ (y (n + 1)) = y (n + 1) - a • y (n + 1 + 1)
+      show φ (y n) - a • φ (y (n + 1)) = y (n + 1) - a • y (n + 1 + 1)
       rw [← map_smul, ← map_sub, ← recurrence_apply, congrFun hy,
-        ← recurrence_apply, congrFun hy, pow_succ', mul_apply_eq_comp]
+        ← recurrence_apply, congrFun hy, pow_succ', Module.End.mul_apply]
     refine ⟨y 0, ?_⟩
-    change y 0 - a • φ (y 0) = x
+    show y 0 - a • φ (y 0) = x
     rw [congrFun hshift 0]
-    simpa only [recurrence_apply, pow_zero, one_apply_eq_self] using congrFun hy 0
+    simpa only [recurrence_apply, pow_zero, Module.End.one_apply] using congrFun hy 0
 
 end Modules
 

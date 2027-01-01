@@ -92,16 +92,16 @@ variable {R : Type w} [CommRing R] {N : Type w} [AddCommGroup N] [Module R N]
 
 /-- A choice of element of `J` lying outside a given prime of `U`. -/
 public noncomputable def wit (hU : ∀ p ∈ U, ∃ f ∈ J, f ∉ p.asIdeal) (x : ↥U) : ↥J :=
-  ⟨(hU x.val x.property).choose, (hU x.val x.property).choose_spec.1⟩
+  ⟨(hU x.1 x.2).choose, (hU x.1 x.2).choose_spec.1⟩
 
 /-- The chosen element of `J` does lie outside the prime. -/
 public lemma wit_notMem (hU : ∀ p ∈ U, ∃ f ∈ J, f ∉ p.asIdeal) (x : ↥U) :
-    (wit hU x : R) ∉ (x.val : PrimeSpectrum R).asIdeal := (hU x.val x.property).choose_spec.2
+    (wit hU x : R) ∉ (x.1 : PrimeSpectrum R).asIdeal := (hU x.1 x.2).choose_spec.2
 
 /-- The dependent function on `U` whose value at a prime `p` is the fraction `num f / fⁿ`,
 where `f` is a chosen element of `J` outside `p`. -/
 public noncomputable def fractionSectionFun (hU : ∀ p ∈ U, ∃ f ∈ J, f ∉ p.asIdeal) (n : ℕ)
-    (num : ↥J → N) : ∀ x : ↥U, Localizations N x.val := fun x =>
+    (num : ↥J → N) : ∀ x : ↥U, Localizations N x.1 := fun x =>
   LocalizedModule.mk (num (wit hU x))
     ⟨(wit hU x : R) ^ n, Submonoid.pow_mem _ (wit_notMem hU x) n⟩
 
@@ -110,7 +110,7 @@ cross relation `bⁿ • num a = aⁿ • num b`, the value at `p` is `num f / f
 `f ∈ J` outside `p`, not merely for the chosen one. -/
 public lemma fractionSectionFun_apply {hU : ∀ p ∈ U, ∃ f ∈ J, f ∉ p.asIdeal} {n : ℕ}
     {num : ↥J → N} (hnum : ∀ a b : ↥J, (b : R) ^ n • num a = (a : R) ^ n • num b) (x : ↥U)
-    (f : ↥J) (hf : (f : R) ∉ (x.val : PrimeSpectrum R).asIdeal) :
+    (f : ↥J) (hf : (f : R) ∉ (x.1 : PrimeSpectrum R).asIdeal) :
     fractionSectionFun hU n num x =
       LocalizedModule.mk (num f) ⟨(f : R) ^ n, Submonoid.pow_mem _ hf n⟩ :=
   LocalizedModule.mk_eq.mpr ⟨1, by simpa [Submonoid.smul_def] using hnum (wit hU x) f⟩
@@ -144,10 +144,10 @@ public lemma fractionSectionFun_mem {hU : ∀ p ∈ U, ∃ f ∈ J, f ∉ p.asId
     fractionSectionFun hU n num ∈ sectionsSubmodule N U := by
   intro x
   refine ⟨PrimeSpectrum.basicOpen (wit hU x : R), wit_notMem hU x,
-    homOfLE (hJU _ (wit hU x).property), num (wit hU x), (wit hU x : R) ^ n, fun y => ?_⟩
-  have hy : (wit hU x : R) ∉ (y.val : PrimeSpectrum R).asIdeal := y.property
-  refine ⟨Submonoid.pow_mem (y.val : PrimeSpectrum R).asIdeal.primeCompl hy n, ?_⟩
-  exact fractionSectionFun_apply hnum ⟨y.val, hJU _ (wit hU x).property y.property⟩ (wit hU x) hy
+    homOfLE (hJU _ (wit hU x).2), num (wit hU x), (wit hU x : R) ^ n, fun y => ?_⟩
+  have hy : (wit hU x : R) ∉ (y.1 : PrimeSpectrum R).asIdeal := y.2
+  refine ⟨Submonoid.pow_mem (y.1 : PrimeSpectrum R).asIdeal.primeCompl hy n, ?_⟩
+  exact fractionSectionFun_apply hnum ⟨y.1, hJU _ (wit hU x).2 y.2⟩ (wit hU x) hy
 
 end Fraction
 
@@ -161,7 +161,7 @@ structure sheaf of `Spec R`, so this is not a definitional identity. -/
 public lemma tilde_smul_val_apply {R : CommRingCat.{w}} (N : ModuleCat.{w} R)
     (V : Opens (PrimeSpectrum R)) (r : R)
     (s : (modulesSpecToSheaf.obj (tilde N)).presheaf.obj (.op V)) (x : ↥V) :
-    (r • s).val x = r • s.val x :=
+    (r • s).1 x = r • s.1 x :=
   congrFun (congrArg Subtype.val
     (((tilde.modulesSpecToSheafIso N).app (.op V)).hom.hom.map_smul r s)) x
 
@@ -249,15 +249,15 @@ public noncomputable def tildeBasicOpenFraction {R : CommRingCat.{w}} (N : Modul
 public lemma tildeBasicOpenFraction_eq {R : CommRingCat.{w}} (N : ModuleCat.{w} R) (g : R)
     (n : ℕ) (m : N)
     (t : (modulesSpecToSheaf.obj (tilde N)).presheaf.obj (.op (PrimeSpectrum.basicOpen g)))
-    (ht : ∀ (p : PrimeSpectrum R) (hp : g ∉ p.asIdeal), t.val ⟨p, hp⟩ =
+    (ht : ∀ (p : PrimeSpectrum R) (hp : g ∉ p.asIdeal), t.1 ⟨p, hp⟩ =
       (LocalizedModule.mk m ⟨g ^ n, Submonoid.pow_mem p.asIdeal.primeCompl hp n⟩ :
         Localizations (R := (R : Type w)) N p)) :
     tildeBasicOpenFraction N g n m = t := by
   refine IsLocalizedModule.mk'_eq_iff.mpr (Subtype.ext (funext fun y => ?_))
-  rw [Submonoid.smul_def, tilde_smul_val_apply, ht y.val y.property, LocalizedModule.smul'_mk]
+  rw [Submonoid.smul_def, tilde_smul_val_apply, ht y.1 y.2, LocalizedModule.smul'_mk]
   exact (LocalizedModule.mk_cancel
-    (⟨g ^ n, Submonoid.pow_mem (y.val : PrimeSpectrum R).asIdeal.primeCompl y.property n⟩ :
-      (y.val : PrimeSpectrum R).asIdeal.primeCompl) m).symm
+    (⟨g ^ n, Submonoid.pow_mem (y.1 : PrimeSpectrum R).asIdeal.primeCompl y.2 n⟩ :
+      (y.1 : PrimeSpectrum R).asIdeal.primeCompl) m).symm
 
 /-- The section `m/fⁿ` on the basic open `D(f)`. -/
 public noncomputable def basicOpenFraction (f : A) (n : ℕ) (m : M) :
@@ -297,7 +297,7 @@ sent to `φ(gⁿ)`, lifted. -/
 public def liftedNumerator (n : ℕ) (φ : (I ^ n : Ideal A) →ₗ[A] M) :
     ↥(liftedIdeal.{u, v} A I) → ULift.{u} M := fun a =>
   ULift.up (φ ⟨(a : ULift.{v} A).down ^ n,
-    Ideal.pow_mem_pow ((mem_liftedIdeal A I).mp a.property) n⟩)
+    Ideal.pow_mem_pow ((mem_liftedIdeal A I).mp a.2) n⟩)
 
 /-- The cross relation `bⁿ • φ(aⁿ) = aⁿ • φ(bⁿ)` making the fractions `φ(gⁿ)/gⁿ` agree. -/
 public lemma liftedNumerator_cross (n : ℕ) (φ : (I ^ n : Ideal A) →ₗ[A] M)
@@ -306,8 +306,8 @@ public lemma liftedNumerator_cross (n : ℕ) (φ : (I ^ n : Ideal A) →ₗ[A] M
       ((a : ULift.{v} A) ^ n) • liftedNumerator A I M n φ b := by
   refine ULift.ext ?_
   exact smul_apply_comm (S := I ^ n) φ
-    (Ideal.pow_mem_pow ((mem_liftedIdeal A I).mp a.property) n)
-    (Ideal.pow_mem_pow ((mem_liftedIdeal A I).mp b.property) n)
+    (Ideal.pow_mem_pow ((mem_liftedIdeal A I).mp a.2) n)
+    (Ideal.pow_mem_pow ((mem_liftedIdeal A I).mp b.2) n)
 
 /-- The section of `M̃` on `Spec(A) \ V(I)` attached to `φ : Hom_A(I ^ n, M)`: over a prime `p`
 its value is `φ(gⁿ)/gⁿ` for any `g ∈ I` outside `p`. -/
@@ -344,8 +344,8 @@ public lemma sectionOfHom_inclusion {m n : ℕ} (hmn : m ≤ n) (φ : (I ^ m : I
   refine fractionSectionFun_congr (fun a => ?_) x
   refine ULift.ext ?_
   exact smul_apply_comm (S := I ^ m) φ
-    (Ideal.pow_le_pow_right hmn (Ideal.pow_mem_pow ((mem_liftedIdeal A I).mp a.property) n))
-    (Ideal.pow_mem_pow ((mem_liftedIdeal A I).mp a.property) m)
+    (Ideal.pow_le_pow_right hmn (Ideal.pow_mem_pow ((mem_liftedIdeal A I).mp a.2) n))
+    (Ideal.pow_mem_pow ((mem_liftedIdeal A I).mp a.2) m)
 
 /-- `sectionOfHom` is `A`-linear in the representative. -/
 public noncomputable def sectionOfHomLinear (n : ℕ) :
@@ -413,7 +413,7 @@ public lemma tildeBasicOpenFraction_eq_zero_iff {R : CommRingCat.{w}} (N : Modul
     tildeBasicOpenFraction N g n m = 0 ↔ ∃ k : ℕ, g ^ k • m = 0 := by
   rw [tildeBasicOpenFraction, IsLocalizedModule.mk'_eq_zero']
   refine ⟨fun ⟨s, hs⟩ => ?_, fun ⟨k, hk⟩ => ⟨⟨g ^ k, ⟨k, rfl⟩⟩, by simpa [Submonoid.smul_def]⟩⟩
-  obtain ⟨k, hk⟩ := (Submonoid.mem_powers_iff _ _).mp s.property
+  obtain ⟨k, hk⟩ := (Submonoid.mem_powers_iff _ _).mp s.2
   refine ⟨k, ?_⟩
   rw [Submonoid.smul_def, ← hk] at hs
   exact hs
@@ -426,7 +426,7 @@ public lemma pow_mem_annihilator_range (n : ℕ) (φ : (I ^ n : Ideal A) →ₗ[
   refine Submodule.mem_annihilator.mpr ?_
   rintro m ⟨a, rfl⟩
   have h : (f ^ n) • φ a = (a : A) • φ ⟨f ^ n, Ideal.pow_mem_pow hf n⟩ :=
-    smul_apply_comm (S := I ^ n) φ a.property (Ideal.pow_mem_pow hf n)
+    smul_apply_comm (S := I ^ n) φ a.2 (Ideal.pow_mem_pow hf n)
   calc f ^ (k + n) • φ a = f ^ k • ((f ^ n) • φ a) := by rw [pow_add, mul_smul]
     _ = (a : A) • (f ^ k • φ ⟨f ^ n, Ideal.pow_mem_pow hf n⟩) := by rw [h, smul_comm]
     _ = 0 := by rw [hk, smul_zero]
@@ -454,7 +454,7 @@ public lemma exists_comp_inclusion_eq_zero (hI : I.FG) (n : ℕ)
         exact Submodule.mem_annihilator.mp (hN hm) _ ⟨⟨p, hp⟩, rfl⟩
       exact ⟨⟨p * m, Ideal.mul_mem_right _ _ hp⟩, hzero, rfl⟩
   have ha : (a : A) ∈ (I ^ n) * (I ^ N) := by
-    rw [← pow_add]; exact a.property
+    rw [← pow_add]; exact a.2
   obtain ⟨b, hb, hba⟩ := hK ha
   have : Submodule.inclusion (Ideal.pow_le_pow_right (I := I) (Nat.le_add_right n N)) a = b :=
     Subtype.ext hba.symm

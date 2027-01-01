@@ -55,13 +55,13 @@ variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  {X : B.Scheme} [IsNoetherian X.obj] {k : Type u} [Field k] [Finite k]
-  (f : X.obj ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
+  {X : B.Scheme} [IsNoetherian X.1] {k : Type u} [Field k] [Fintype k]
+  (f : X.1 ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
   (kbar : Type u) [Field kbar] [Algebra k kbar]
 
 /-- **The `ℚ_ℓ`-dimension of `Hⁱ_c(X_k̄, F ⊗ ℚ_ℓ)` does not depend on the compactification**:
@@ -91,16 +91,16 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [IsNoetherian X.obj] [Fact ℓ.Prime] [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
+  [IsNoetherian X.1] [Fact ℓ.Prime] [ConnectedSpace X.1] (x : GeometricPoint X.1)
   (E : Type) [Field E] [Algebra ℚ_[ℓ] E] [FiniteDimensional ℚ_[ℓ] E] {d : ℕ}
   (b : Module.Basis (Fin d) ℚ_[ℓ] E) {m : ℕ}
-  (σ : EtaleFundamentalGroup X.obj x →* GL (Fin m) E) (hσ : Continuous (restrictScalarsRep b σ))
-  {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶ Spec (.of k))
+  (σ : EtaleFundamentalGroup X.1 x →* GL (Fin m) E) (hσ : Continuous (restrictScalarsRep b σ))
+  {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k))
   [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
   (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [IsAlgClosed kbar]
   [Algebra k kbar] (p q : ℕ) [Fact p.Prime] [CharP k p] [CharP kbar p]
@@ -118,7 +118,7 @@ theorem LAdicSheaf.isRoot_div_charpoly_restrictScalarsRep_contragredient_of_comp
     [Algebra.IsAlgebraic k kbar] (j₀ : CompactificationOf (Over.mk f))
     [IsCurve kbar (pullback.snd (Over.mk j₀.toBase).hom (specAlgebraMap k kbar))]
     [Smooth (pullback.snd (Over.mk j₀.toBase).hom (specAlgebraMap k kbar))]
-    [Nonempty X.obj] (hℓp : ℓ ≠ p) {K : ℕ}
+    [Nonempty X.1] (hℓp : ℓ ≠ p) {K : ℕ}
     (hF : LAdicSheaf.LocalTermsKilledBy B X ℓ f j₀ kbar
       (LAdicSheaf.representationSheaf B X x (restrictScalarsRep b σ) hσ) K)
     [hV : FiniteDimensional ℚ_[ℓ] (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B X ℓ f
@@ -169,7 +169,7 @@ theorem LAdicSheaf.isRoot_div_charpoly_restrictScalarsRep_contragredient_of_comp
       B ℓ f kbar j₀ j _ 1
   refine ⟨hV', ?_⟩
   intro ι z hz
-  have key : ∀ (τ : EtaleFundamentalGroup X.obj x →* GL (Fin m) E)
+  have key : ∀ (τ : EtaleFundamentalGroup X.1 x →* GL (Fin m) E)
       (hτ : Continuous (restrictScalarsRep b τ)) (j : CompactificationOf (Over.mk f))
       [FiniteDimensional ℚ_[ℓ] (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B X ℓ f j
         kbar (LAdicSheaf.representationSheaf B X x (restrictScalarsRep b τ) hτ) 1)],
@@ -214,7 +214,7 @@ theorem laumonFibreDualityInput_of_uniformInertia (h : LaumonUniformInertiaInput
     LaumonFibreDualityInput.{u} := by
   intro B U ℓ _ _ _ _ _ _ k _ _ f _ _ _ _ _ e _ _ he j kbar _ _ _ _ p n _ _ hcard hℓp x E _ _ _ d b
     m σ hσ K _ _ _ hirr hζ ι' β _ hpure ψ hψ
-  obtain ⟨N, hN⟩ := h ℓ k U.obj e p x E b σ hσ ψ hψ
+  obtain ⟨N, hN⟩ := h ℓ k U.1 e p x E b σ hσ ψ hψ
   refine ⟨N, fun n hn hpn => ?_⟩
   intro k' _ _ _ hX' _ _ x' hx' a c hac p₀ hτ _ _ _ j' kbar' _ _ _ p' n' _ _ hcard' hV
   have ha : a ≠ 0 := by simpa using hac

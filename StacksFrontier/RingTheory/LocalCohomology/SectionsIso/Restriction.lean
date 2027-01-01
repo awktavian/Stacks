@@ -15,8 +15,7 @@ coordinate of the resulting cocycle is the constant fraction `m / 1`. That is th
 hypotheses of `Stacks.LocalCohomology.localizationTriangleDataOfCechHomologyComparison`.
 
 The computation is the one recorded in
-`StacksFrontier/RingTheory/LocalCohomology/LocalizationTriangle/Data/MappingConeNaturality.lean`:
-the
+`StacksFrontier/RingTheory/LocalCohomology/LocalizationTriangle/Data/MappingConeNaturality.lean`: the
 canonical inclusion `L ⟶ mappingCone φ` hits the second biproduct summand, on which the retraction
 onto the cycles of the source is `d ∘ (φ.f 0)⁻¹`. Here `φ` is the Čech augmentation, whose inverse
 in degree zero identifies `M` with the degree-zero Čech term `M_1`, and `d` is the degree-zero Čech
@@ -62,7 +61,7 @@ constant fraction `m / 1` on the empty index set. -/
 theorem cechTermZeroEquiv_symm_apply (m : M) :
     (cechTermZeroEquiv f M).symm m =
       DirectSum.lof R (ExtendedAlternatingCech.Idx r 0)
-        (fun s => Cech.cechMod f (M : Type _) s.val) default
+        (fun s => Cech.cechMod f (M : Type _) s.1) default
         (LocalizedModule.mkLinearMap (Cech.cechSub f ∅) (M : Type _) m) := by
   refine (cechTermZeroEquiv f M).injective ?_
   rw [LinearEquiv.apply_symm_apply, cechTermZeroEquiv_lof,
@@ -110,7 +109,7 @@ theorem extendXIso_one_extend_d (m : M) :
   have h0 : (HomologicalComplex.extendXIso (Cech.cechComplex f (M : Type _))
         ComplexShape.embeddingUpNat (i := 0) (i' := (0 : ℤ)) (by simp)).hom
       ((cechAugIso f M).inv m) = (cechTermZeroEquiv f M).symm m := by
-    change (HomologicalComplex.extendXIso (Cech.cechComplex f (M : Type _))
+    show (HomologicalComplex.extendXIso (Cech.cechComplex f (M : Type _))
         ComplexShape.embeddingUpNat (i := 0) (i' := (0 : ℤ)) (by simp)).hom
       ((HomologicalComplex.extendXIso (Cech.cechComplex f (M : Type _))
         ComplexShape.embeddingUpNat (i := 0) (i' := (0 : ℤ)) (by simp)).inv
@@ -119,7 +118,7 @@ theorem extendXIso_one_extend_d (m : M) :
       (HomologicalComplex.extendXIso (Cech.cechComplex f (M : Type _))
         ComplexShape.embeddingUpNat (i := 0) (i' := (0 : ℤ)) (by simp)).inv_hom_id _
   rw [ConcreteCategory.congr_hom hd ((cechAugIso f M).inv m)]
-  change (HomologicalComplex.extendXIso (Cech.cechComplex f (M : Type _))
+  show (HomologicalComplex.extendXIso (Cech.cechComplex f (M : Type _))
       ComplexShape.embeddingUpNat (i := 1) (i' := (1 : ℤ)) (by simp)).hom
     ((HomologicalComplex.extendXIso (Cech.cechComplex f (M : Type _))
       ComplexShape.embeddingUpNat (i := 1) (i' := (1 : ℤ)) (by simp)).inv
@@ -188,7 +187,7 @@ theorem homologyFunctorFactors_singleFunctorCompHomologyFunctorIso_inv (m : M) :
         (ModuleCat.{max u v} R) 0).app M).inv_hom_id) m
   refine (HomologicalComplex.singleObjHomologySelfIso
     (ComplexShape.up ℤ) 0 M).toLinearEquiv.injective ?_
-  change (HomologicalComplex.singleObjHomologySelfIso (ComplexShape.up ℤ) 0 M).hom _ =
+  show (HomologicalComplex.singleObjHomologySelfIso (ComplexShape.up ℤ) 0 M).hom _ =
     (HomologicalComplex.singleObjHomologySelfIso (ComplexShape.up ℤ) 0 M).hom
       ((HomologicalComplex.singleObjHomologySelfIso (ComplexShape.up ℤ) 0 M).inv m)
   rw [← h, h2]
@@ -295,13 +294,13 @@ theorem cechComplementHomologyZeroEquivKer_restriction (m : M) (i : Fin r) :
         ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} R) 0).map
           ((cechRestriction.{v} f).app M)
             ((DerivedCategory.singleFunctorCompHomologyFunctorIso
-              (ModuleCat.{max u v} R) 0).inv.app M m))).val i =
+              (ModuleCat.{max u v} R) 0).inv.app M m))).1 i =
       LocalizedModule.mkLinearMap (Cech.cechSub f {i}) (M : Type _) m := by
   have h1 : (cechComplementHomologyZeroEquivKer.{v} f M
         ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} R) 0).map
           ((cechRestriction.{v} f).app M)
             ((DerivedCategory.singleFunctorCompHomologyFunctorIso
-              (ModuleCat.{max u v} R) 0).inv.app M m))).val =
+              (ModuleCat.{max u v} R) 0).inv.app M m))).1 =
       (Cech.cechComplex f (M : Type _)).iCycles 1
         ((extendedCechCyclesOneIso.{v} f M).hom
           ((cechComplementHomologyZeroIsoCycles.{v} f M).hom

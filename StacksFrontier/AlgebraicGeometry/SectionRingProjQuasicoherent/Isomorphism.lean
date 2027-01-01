@@ -88,23 +88,23 @@ variable [IsOpenImmersion (projHomOfIsAmple L hL)]
 theorem bijective_localFun (F : X.Modules) [F.IsQuasicoherent] (c : GoodChart L hL) :
     Function.Bijective (localFun L hL F c) :=
   Function.Bijective.comp
-    (⟨localDivision_injective L F hL c.val.deg_pos c.val.val,
-      localDivision_surjective L F hL c.val.deg_pos c.val.val⟩ :
-      Function.Bijective (localDivision L F c.val.val le_rfl))
+    (⟨localDivision_injective L F hL c.1.deg_pos c.1.val,
+      localDivision_surjective L F hL c.1.deg_pos c.1.val⟩ :
+      Function.Bijective (localDivision L F c.1.val le_rfl))
     (Function.Bijective.comp
       (ProjectiveSpectrum.Proj.associatedModuleSheafStandardOpenEquiv (grading L)
         (Stacks.TwistedSections.moduleGrading F L)
-        (Stacks.ExternalGrading.of_mem_summand c.val.deg c.val.val) c.val.deg_pos).bijective
+        (Stacks.ExternalGrading.of_mem_summand c.1.deg c.1.val) c.1.deg_pos).bijective
       (ConcreteCategory.bijective_of_isIso
         (ProjectiveSpectrum.Proj.imageSectionsIso (projHomOfIsAmple L hL)
-          (tildeModule L F) (nvOpen L c.val.val) _ (image_nvOpen L hL c)).hom))
+          (tildeModule L F) (nvOpen L c.1.val) _ (image_nvOpen L hL c)).hom))
 
 /-- **`M̃|_X ⟶ ℱ` is an isomorphism for `ℱ` quasi-coherent**: it is bijective on the basis of
 good charts. -/
 theorem isIso_gluedComparison (F : X.Modules) [F.IsQuasicoherent] :
     IsIso (gluedComparison L hL F) :=
   Stacks.AlgebraicGeometry.ProjQuasiCoherentRecovery.isIso_of_bijective_app_onBasis _ F
-    (fun c : GoodChart L hL => nvOpen L c.val.val) (isBasis_goodChart L hL) _ fun c => by
+    (fun c : GoodChart L hL => nvOpen L c.1.val) (isBasis_goodChart L hL) _ fun c => by
       rw [gluedComparison_app]
       exact bijective_localFun L hL F c
 
@@ -113,10 +113,6 @@ def gluedComparisonNatTrans :
     tildeFunctor L ⋙ Scheme.Modules.restrictFunctor (projHomOfIsAmple L hL) ⟶ 𝟭 X.Modules where
   app F := gluedComparison L hL F
   naturality _ _ φ := gluedComparison_naturality L hL _ φ
-
-/-- The component of `gluedComparisonNatTrans` at `ℱ` is `gluedComparison`. -/
-theorem gluedComparisonNatTrans_app (F : X.Modules) :
-    (gluedComparisonNatTrans L hL).app F = gluedComparison L hL F := rfl
 
 /-! ### The normalization in degree zero -/
 
@@ -127,37 +123,37 @@ def degreeZeroElem (F : X.Modules) (t : twistSections F L 0) :
 
 /-- **On a chart, the global section `m / 1` of `M̃` attached to `m ∈ M_0` is sent to `m`.** -/
 theorem localFun_degreeZero (F : X.Modules) (t : twistSections F L 0) (c : GoodChart L hL)
-    (z : Γ((tildeModule L F).restrict (projHomOfIsAmple L hL), nvOpen L c.val.val))
+    (z : Γ((tildeModule L F).restrict (projHomOfIsAmple L hL), nvOpen L c.1.val))
     (hz : (ProjectiveSpectrum.Proj.imageSectionsIso (projHomOfIsAmple L hL) (tildeModule L F)
-        (nvOpen L c.val.val) _ (image_nvOpen L hL c)).hom z =
+        (nvOpen L c.1.val) _ (image_nvOpen L hL c)).hom z =
       (tildeModule L F).presheaf.map (homOfLE le_top).op
         (Stacks.AlgebraicGeometry.ProjStalkGlobalSections.degreeZeroToGlobalSections (grading L)
           (Stacks.TwistedSections.moduleGrading F L) (degreeZeroElem L F t))) :
-    localFun L hL F c z = unitSec t (nvOpen L c.val.val) := by
+    localFun L hL F c z = unitSec t (nvOpen L c.1.val) := by
   have h1 := Stacks.AlgebraicGeometry.ProjStalkGlobalSections.degreeZeroToGlobalSections_basicOpen
     (grading L) (Stacks.TwistedSections.moduleGrading F L)
-    (Stacks.ExternalGrading.of_mem_summand c.val.deg c.val.val) c.val.deg_pos (degreeZeroElem L F t)
-  let t0 : twistSections F L (0 * c.val.deg) :=
-    Stacks.TwistedSections.twistCongr (Nat.zero_mul c.val.deg).symm t
-  have h2 := localDivision_fraction L F c.val.val (le_refl (nvOpen L c.val.val))
+    (Stacks.ExternalGrading.of_mem_summand c.1.deg c.1.val) c.1.deg_pos (degreeZeroElem L F t)
+  let t0 : twistSections F L (0 * c.1.deg) :=
+    Stacks.TwistedSections.twistCongr (Nat.zero_mul c.1.deg).symm t
+  have h2 := localDivision_fraction L F c.1.val (le_refl (nvOpen L c.1.val))
     (ProjectiveSpectrum.Proj.degreeZeroFraction (grading L)
       (Stacks.TwistedSections.moduleGrading F L)
-      (Stacks.ExternalGrading.of_mem_summand c.val.deg c.val.val) 0
-      (degreeZeroElem L F t).val (by simpa only [zero_smul] using (degreeZeroElem L F t).property))
+      (Stacks.ExternalGrading.of_mem_summand c.1.deg c.1.val) 0
+      (degreeZeroElem L F t).1 (by simpa only [zero_smul] using (degreeZeroElem L F t).2))
     0 t0 (congrArg (fun w => LocalizedModule.mk w _) (of_twistCongr _ t).symm)
-  refine (congrArg (fun w => localDivision L F c.val.val le_rfl
+  refine (congrArg (fun w => localDivision L F c.1.val le_rfl
     (ProjectiveSpectrum.Proj.associatedModuleSheafStandardOpenEquiv (grading L)
       (Stacks.TwistedSections.moduleGrading F L)
-      (Stacks.ExternalGrading.of_mem_summand c.val.deg c.val.val) c.val.deg_pos w)) hz).trans ?_
-  refine (congrArg (localDivision L F c.val.val le_rfl) h1).trans (h2.trans ?_)
+      (Stacks.ExternalGrading.of_mem_summand c.1.deg c.1.val) c.1.deg_pos w)) hz).trans ?_
+  refine (congrArg (localDivision L F c.1.val le_rfl) h1).trans (h2.trans ?_)
   refine (LinearEquiv.symm_apply_eq _).mpr ?_
-  have he : (eqToHom (congrArg (twistPow F L) (Nat.zero_mul c.val.deg).symm) ≫
-      eqToHom (congrArg (twistPow F L) (Nat.mul_comm 0 c.val.deg)) :
-        twistPow F L 0 ⟶ twistPow F L (c.val.deg * 0)) = 𝟙 _ := by
+  have he : (eqToHom (congrArg (twistPow F L) (Nat.zero_mul c.1.deg).symm) ≫
+      eqToHom (congrArg (twistPow F L) (Nat.mul_comm 0 c.1.deg)) :
+        twistPow F L 0 ⟶ twistPow F L (c.1.deg * 0)) = 𝟙 _ := by
     rw [eqToHom_trans]
     rfl
-  exact congrArg (fun φ => Scheme.Modules.Hom.app φ (nvOpen L c.val.val)
-    (unitSec t (nvOpen L c.val.val))) he
+  exact congrArg (fun φ => Scheme.Modules.Hom.app φ (nvOpen L c.1.val)
+    (unitSec t (nvOpen L c.1.val))) he
 
 /-- A restriction map of a module on a scheme depends only on its source and target. -/
 private theorem presheaf_map_apply_congr {Y : Scheme.{u}} (M : Y.Modules) {A B : Y.Opens}
@@ -179,11 +175,6 @@ theorem presheaf_map_map {Y : Scheme.{u}} (M : Y.Modules) {A B C : Y.Opens}
   rw [← ConcreteCategory.comp_apply, ← Functor.map_comp]
   exact presheaf_map_apply_congr M _ _ x
 
-/-- The sections of a composite of morphisms of modules on a scheme. -/
-private theorem hom_comp_app_apply {Y : Scheme.{u}} {M N K : Y.Modules} (φ : M ⟶ N)
-    (ψ : N ⟶ K) (U : Y.Opens) (y : Γ(M, U)) : (φ ≫ ψ).app U y = ψ.app U (φ.app U y) :=
-  rfl
-
 /-- `ProjectiveSpectrum.Proj.imageSectionsIso` is the restriction along the equality of opens. -/
 theorem imageSectionsIso_hom_apply {Y : Scheme.{u}} (g : X ⟶ Y) [IsOpenImmersion g]
     (N : Y.Modules) (V : X.Opens) (W : Y.Opens) (h : g ''ᵁ V = W) (y : Γ(N.restrict g, V)) :
@@ -193,17 +184,17 @@ theorem imageSectionsIso_hom_apply {Y : Scheme.{u}} (g : X ⟶ Y) [IsOpenImmersi
 /-- **The comparison `M̃|_X ⟶ ℱ` on a section that is `m / 1` on every chart** is `m`. -/
 theorem gluedComparison_app_eq_of_degreeZero (F : X.Modules) (t : twistSections F L 0)
     {V : X.Opens} (y : Γ((tildeModule L F).restrict (projHomOfIsAmple L hL), V))
-    (hy : ∀ (c : GoodChart L hL) (hle : nvOpen L c.val.val ≤ V),
+    (hy : ∀ (c : GoodChart L hL) (hle : nvOpen L c.1.val ≤ V),
       (ProjectiveSpectrum.Proj.imageSectionsIso (projHomOfIsAmple L hL) (tildeModule L F)
-        (nvOpen L c.val.val) _ (image_nvOpen L hL c)).hom
+        (nvOpen L c.1.val) _ (image_nvOpen L hL c)).hom
           (((tildeModule L F).restrict (projHomOfIsAmple L hL)).presheaf.map (homOfLE hle).op y) =
       (tildeModule L F).presheaf.map (homOfLE le_top).op
         (Stacks.AlgebraicGeometry.ProjStalkGlobalSections.degreeZeroToGlobalSections (grading L)
           (Stacks.TwistedSections.moduleGrading F L) (degreeZeroElem L F t))) :
     (gluedComparison L hL F).app V y =
       F.presheaf.map (homOfLE le_top).op (globalSection X F t) := by
-  have hcover : V ≤ iSup (fun p : {c : GoodChart L hL // nvOpen L c.val.val ≤ V} =>
-      nvOpen L p.val.val.val) := by
+  have hcover : V ≤ iSup (fun p : {c : GoodChart L hL // nvOpen L c.1.val ≤ V} =>
+      nvOpen L p.1.1.val) := by
     intro x hx
     rw [Opens.mem_iSup]
     obtain ⟨W, hW, hxW, hWV⟩ := Opens.isBasis_iff_nbhd.mp (isBasis_goodChart L hL)
@@ -211,8 +202,8 @@ theorem gluedComparison_app_eq_of_degreeZero (F : X.Modules) (t : twistSections 
     obtain ⟨c, rfl⟩ := hW
     exact ⟨⟨c, hWV⟩, hxW⟩
   refine TopCat.Sheaf.eq_of_locally_eq' ⟨_, F.isSheaf⟩
-    (fun p : {c : GoodChart L hL // nvOpen L c.val.val ≤ V} => nvOpen L p.val.val.val) V
-    (fun p => homOfLE p.property) hcover _ _ fun p => ?_
+    (fun p : {c : GoodChart L hL // nvOpen L c.1.val ≤ V} => nvOpen L p.1.1.val) V
+    (fun p => homOfLE p.2) hcover _ _ fun p => ?_
   obtain ⟨c, hle⟩ := p
   have hn := ConcreteCategory.congr_hom
     ((gluedComparison L hL F).mapPresheaf.naturality (homOfLE hle).op) y
@@ -257,24 +248,13 @@ def pullbackTildeComparison : pullbackTildeFunctor L hL ⟶ 𝟭 X.Modules :=
       (Scheme.Modules.restrictFunctorIsoPullback (projHomOfIsAmple L hL))).inv ≫
     gluedComparisonNatTrans L hL
 
-/-- `pullbackTildeComparison` read through an instance `IsOpenImmersion f` in context: the
-inverse of `AlgebraicGeometry.Scheme.Modules.restrictFunctorIsoPullback`, whiskered by
-`ℱ ↦ M̃`, followed by `gluedComparisonNatTrans`. -/
-theorem pullbackTildeComparison_eq [IsOpenImmersion (projHomOfIsAmple L hL)] :
-    pullbackTildeComparison L hL =
-      (Functor.isoWhiskerLeft (tildeFunctor L)
-        (Scheme.Modules.restrictFunctorIsoPullback (projHomOfIsAmple L hL))).inv ≫
-        gluedComparisonNatTrans L hL := rfl
-
 /-- For `f` an open immersion, the component of `pullbackTildeComparison` at `ℱ` is the inverse of
 the identification of `f^* M̃` with the restriction of `M̃` along `f`, followed by
 `gluedComparison`. -/
 theorem pullbackTildeComparison_app [IsOpenImmersion (projHomOfIsAmple L hL)] (F : X.Modules) :
     (pullbackTildeComparison L hL).app F =
       (Scheme.Modules.restrictFunctorIsoPullback (projHomOfIsAmple L hL)).inv.app
-        ((tildeFunctor L).obj F) ≫ gluedComparison L hL F := by
-  rw [pullbackTildeComparison_eq, NatTrans.comp_app, Functor.isoWhiskerLeft_inv,
-    Functor.whiskerLeft_app, gluedComparisonNatTrans_app]
+        ((tildeFunctor L).obj F) ≫ gluedComparison L hL F := rfl
 
 /-- **`f^* M̃ ⟶ ℱ` is an isomorphism for `ℱ` quasi-coherent.** -/
 theorem isIso_pullbackTildeComparison_app (F : X.Modules) [F.IsQuasicoherent] :
@@ -331,9 +311,6 @@ theorem pullbackTildeComparison_degreeZero (F : X.Modules) (t : twistSections F 
   have h2 := ConcreteCategory.congr_hom (congrArg (fun φ => Scheme.Modules.Hom.app φ ⊤) hunit)
     (Stacks.AlgebraicGeometry.ProjStalkGlobalSections.degreeZeroToGlobalSections (grading L)
       (Stacks.TwistedSections.moduleGrading F L) (degreeZeroElem L F t))
-  refine (congrArg (fun φ => Scheme.Modules.Hom.app φ _ _)
-    (pullbackTildeComparison_app L hL F)).trans ?_
-  refine (hom_comp_app_apply _ _ _ _).trans ?_
   exact (congrArg ((gluedComparison L hL F).app _) h2).trans (gluedComparison_degreeZero L hL F t)
 
 /-- **Stacks Tag 01QJ.** In Situation 01QH — `X` a scheme, `L` an ample invertible `𝒪_X`-module,

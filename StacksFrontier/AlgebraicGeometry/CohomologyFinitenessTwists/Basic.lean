@@ -88,8 +88,8 @@ of `AlgebraicGeometry.projectiveSpaceOverRing`, which is not in the library eith
 model carries the twists, the hypotheses below are what it has to produce.
 
 **Which coherence predicate.** `SheafOfModules.IsCoherent` here is the root-level class declared
-in `StacksFrontier/Algebra/Category/ModuleCat/Sheaf/CoherentFinitePresentation.lean`, which is the
-one `AlgebraicGeometry.forall_finiteDimensional_cohomologyOverField_of_exists_epi_of_le`,
+in `StacksFrontier/Algebra/Category/ModuleCat/Sheaf/CoherentFinitePresentation.lean`, which is the one
+`AlgebraicGeometry.forall_finiteDimensional_cohomologyOverField_of_exists_epi_of_le`,
 `AlgebraicGeometry.SheafOfModules.isCoherent_biprodPow` and
 `AlgebraicGeometry.exists_eulerPolynomial_twistedSheaf_of_finiteDimensional_cohomology` all use.
 `Stacks.SheafOfModules.IsCoherent` is a *different constant* with the same two fields; nothing
@@ -260,7 +260,7 @@ independent: `𝓛` is the tuple of invertible modules the tag twists by, and `�
 resolves coherent modules. -/
 theorem exists_eulerPolynomial_twistedSheaf_of_epi_biprodPow [IsProper f]
     (L : Fin r → X.Modules)
-    [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L i)]
+    [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L i)]
     (hTcoh : ∀ d : ℕ, SheafOfModules.IsCoherent (T d))
     (hTfin : ∀ d n : ℕ, FiniteDimensional k (cohomologyOverField k f (T d) n))
     (hgen : ∀ G : X.Modules, SheafOfModules.IsCoherent G →
@@ -286,7 +286,7 @@ theorem exists_eulerPolynomial_twistedSheaf_of_isClosedImmersion_of_twists
     [IsLocallyNoetherian X] [IsProper f] (i : Z ⟶ X) [IsClosedImmersion i]
     (g : Z ⟶ Spec (.of k)) (hg : i ≫ f = g) [IsProper g]
     (M : Fin r → Z.Modules)
-    [∀ j, SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property (M j)]
+    [∀ j, SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 (M j)]
     (hTcoh : ∀ d : ℕ, SheafOfModules.IsCoherent (T d))
     (hTfin : ∀ d n : ℕ, FiniteDimensional k (cohomologyOverField k f (T d) n))
     (hgen : ∀ G : X.Modules, SheafOfModules.IsCoherent G →

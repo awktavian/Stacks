@@ -9,7 +9,6 @@ public import Mathlib.RingTheory.Ideal.Maps
 public import Mathlib.RingTheory.Ideal.MinimalPrime.Basic
 public import Mathlib.RingTheory.Localization.Away.Basic
 public import Mathlib.RingTheory.Noetherian.Defs
-public import Mathlib.RingTheory.Noetherian.Nilpotent
 public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.Algebra.Category.Ring.FinitePresentation
@@ -102,7 +101,7 @@ private lemma flat_polynomial_localization_of_parameters
   let f : Rp →+* L := Localization.localRingHom m q (algebraMap R Λ) hm
   let : Algebra Rp L := f.toAlgebra
   have : IsScalarTower R Rp L := IsScalarTower.of_algebraMap_eq fun x => by
-    change algebraMap R L x = f (algebraMap R Rp x)
+    show algebraMap R L x = f (algebraMap R Rp x)
     exact (Localization.localRingHom_to_map m q (algebraMap R Λ) hm x).symm
   have : IsLocalHom (algebraMap Rp L) :=
     Localization.isLocalHom_localRingHom m q (algebraMap R Λ) hm
@@ -319,7 +318,7 @@ private lemma isNilpotent_map_span_range_of_pow_mem
     (Submodule.fg_span (Set.finite_range _))).mpr
   apply Ideal.span_le.mpr
   rintro _ ⟨i, rfl⟩
-  change Ideal.Quotient.mk I (a i) ∈ nilradical (R ⧸ I)
+  show Ideal.Quotient.mk I (a i) ∈ nilradical (R ⧸ I)
   apply mem_nilradical.mpr
   refine ⟨n, ?_⟩
   rw [← map_pow]
@@ -355,7 +354,7 @@ private lemma isFilteredColimitOfSmooth_transport
         CommAlgCat.ofHom
         { toRingHom := f.hom.toRingHom
           commutes' := fun s => by
-            change f.hom (algebraMap R X (eR.symm s)) =
+            show f.hom (algebraMap R X (eR.symm s)) =
               algebraMap R Y (eR.symm s)
             exact f.hom.commutes (eR.symm s) }
       map_id := by intro X; ext x; rfl
@@ -371,7 +370,7 @@ private lemma isFilteredColimitOfSmooth_transport
     · intro x
       obtain ⟨i, a, ha⟩ := Types.jointly_surjective_of_isColimit hc x
       refine ⟨i, a, ?_⟩
-      change x = (c.ι.app i).hom a
+      show x = (c.ι.app i).hom a
       exact ha.symm
     · intro i j a b hab
       have hh : (c.ι.app i).hom a = (c.ι.app j).hom b := by
@@ -379,12 +378,12 @@ private lemma isFilteredColimitOfSmooth_transport
         exact hab
       obtain ⟨k, f, g, hk⟩ := (Types.FilteredColimit.isColimit_eq_iff _ hc).mp hh
       refine ⟨k, f, g, ?_⟩
-      change (F.map f).hom a = (F.map g).hom b
+      show (F.map f).hom a = (F.map g).hom b
       exact hk
   · let e' : (E.mapCocone c).pt ≃ₐ[S] B :=
       { toRingEquiv := e.toRingEquiv.trans eA
         commutes' := fun s => by
-          change eA (e (algebraMap R c.pt (eR.symm s))) = algebraMap S B s
+          show eA (e (algebraMap R c.pt (eR.symm s))) = algebraMap S B s
           rw [e.commutes, he, eR.apply_symm_apply] }
     exact ⟨e'⟩
 
@@ -396,39 +395,39 @@ private lemma isFilteredColimitOfSmooth_of_algEquiv
   obtain ⟨I, hI, hfilt, F, c, hsmooth, hc, ⟨e'⟩⟩ := h
   exact ⟨I, hI, hfilt, F, c, hsmooth, hc, ⟨e'.trans e⟩⟩
 
-private theorem isTranscendentalSeparable_of_ringEquiv_square
+private theorem isSeparableExtension_of_ringEquiv_square
     {k k' : Type u} {K K' : Type v}
     [Field k] [Field k'] [Field K] [Field K']
     [Algebra k K] [Algebra k' K'] (e : k ≃+* k') (E : K ≃+* K')
     (he : ∀ a, E (algebraMap k K a) = algebraMap k' K' (e a))
-    (hsep : Algebra.IsTranscendentalSeparable k K) :
-    Algebra.IsTranscendentalSeparable k' K' := by
+    (hsep : Algebra.IsSeparableExtension k K) :
+    Algebra.IsSeparableExtension k' K' := by
   let p := ringExpChar k
   have : ExpChar k' p := expChar_of_injective_ringHom
     (f := e.toRingHom) e.injective p
-  have hpow := ((Algebra.isTranscendentalSeparable_tfae k K p).out 1 2).mp hsep
-  apply ((Algebra.isTranscendentalSeparable_tfae k' K' p).out 2 1).mp
+  have hpow := ((Algebra.isSeparableExtension_tfae k K p).out 1 2).mp hsep
+  apply ((Algebra.isSeparableExtension_tfae k' K' p).out 2 1).mp
   intro s hs
   have hsmul (a : k) (x : K) : E (a • x) = e a • E x := by
     simp only [Algebra.smul_def, map_mul, he]
   have hsmul' (a : k') (x : K') : E.symm (a • x) = e.symm a • E.symm x := by
     apply E.injective
     rw [E.apply_symm_apply, hsmul, e.apply_symm_apply, E.apply_symm_apply]
-  have hs' : LinearIndependent k (fun x : s => E.symm x.val) :=
+  have hs' : LinearIndependent k (fun x : s => E.symm x.1) :=
     hs.map_of_surjective_injectiveₛ e.symm E.symm.toAddMonoidHom
       e.symm.surjective E.symm.injective hsmul'
-  have hp' : LinearIndependent k (fun x : s => (E.symm x.val) ^ p) :=
+  have hp' : LinearIndependent k (fun x : s => (E.symm x.1) ^ p) :=
     (linearIndepOn_range_iff hs'.injective (· ^ p)).mp
       (hpow _ hs'.linearIndepOn_id)
   have hh := hp'.map_of_surjective_injectiveₛ e E.toAddMonoidHom
     e.surjective E.injective hsmul
-  change LinearIndependent k' (fun x : s => E (E.symm x.val ^ p)) at hh
-  change LinearIndependent k' (fun x : s => x.val ^ p)
+  change LinearIndependent k' (fun x : s => E (E.symm x.1 ^ p)) at hh
+  show LinearIndependent k' (fun x : s => x.1 ^ p)
   simpa only [map_pow, E.apply_symm_apply] using hh
 
-private lemma isFilteredColimitOfSmooth_of_isTranscendentalSeparable
+private lemma isFilteredColimitOfSmooth_of_isSeparableExtension
     (k : Type u) (K : Type v) [Field k] [Field K] [Algebra k K]
-    [Algebra.IsTranscendentalSeparable k K] :
+    [Algebra.IsSeparableExtension k K] :
     IsFilteredColimitOfSmooth.{u, v, max u v} k K := by
   classical
   obtain ⟨hdir, hcover⟩ := Subalgebra.directedOn_smooth_and_exists_mem k K
@@ -437,39 +436,39 @@ private lemma isFilteredColimitOfSmooth_of_isTranscendentalSeparable
     obtain ⟨A, hA, _⟩ := hcover 0
     exact ⟨⟨⟨A, hA⟩⟩⟩
   have : IsDirectedOrder I := ⟨fun A B => by
-    obtain ⟨C, hC, hAC, hBC⟩ := hdir A.down.val A.down.property B.down.val B.down.property
+    obtain ⟨C, hC, hAC, hBC⟩ := hdir A.down.1 A.down.2 B.down.1 B.down.2
     exact ⟨⟨⟨C, hC⟩⟩, hAC, hBC⟩⟩
   let F : I ⥤ CommAlgCat.{max u v} k :=
-    { obj := fun A => CommAlgCat.of k (ULift.{u} A.down.val)
+    { obj := fun A => CommAlgCat.of k (ULift.{u} A.down.1)
       map := fun {A B} f => CommAlgCat.ofHom
         (ULift.algEquiv.symm.toAlgHom.comp
-          ((Subalgebra.inclusion (show A.down.val ≤ B.down.val from
+          ((Subalgebra.inclusion (show A.down.1 ≤ B.down.1 from
             (leOfHom f : A ≤ B))).comp ULift.algEquiv.toAlgHom)) }
   let c : Cocone F :=
     { pt := CommAlgCat.of k (ULift.{u} K)
       ι :=
         { app := fun A => CommAlgCat.ofHom
             (ULift.algEquiv.symm.toAlgHom.comp
-              (A.down.val.val.comp ULift.algEquiv.toAlgHom))
+              (A.down.1.val.comp ULift.algEquiv.toAlgHom))
           naturality := fun _ _ _ => by ext; rfl } }
   refine ⟨I, inferInstance, inferInstance, F, c, ?_, ?_, ⟨ULift.algEquiv⟩⟩
   · intro A
-    let := A.down.property
-    exact Algebra.Smooth.of_equiv (ULift.algEquiv.symm : A.down.val ≃ₐ[k] ULift.{u} A.down.val)
+    let := A.down.2
+    exact Algebra.Smooth.of_equiv (ULift.algEquiv.symm : A.down.1 ≃ₐ[k] ULift.{u} A.down.1)
   refine ⟨Types.FilteredColimit.isColimitOf _ _ ?_ ?_⟩
   · intro x
     obtain ⟨A, hA, hx⟩ := hcover x.down
     exact ⟨⟨⟨A, hA⟩⟩, ⟨⟨x.down, hx⟩⟩, rfl⟩
   · intro A B a b hab
-    obtain ⟨C, hC, hAC, hBC⟩ := hdir A.down.val A.down.property B.down.val B.down.property
+    obtain ⟨C, hC, hAC, hBC⟩ := hdir A.down.1 A.down.2 B.down.1 B.down.2
     refine ⟨⟨⟨C, hC⟩⟩, homOfLE (show A ≤ (⟨⟨C, hC⟩⟩ : I) from hAC),
       homOfLE (show B ≤ (⟨⟨C, hC⟩⟩ : I) from hBC), ?_⟩
-    exact ULift.ext (Subtype.ext (congrArg ULift.down hab))
+    exact ULift.ext _ _ (Subtype.ext (congrArg ULift.down hab))
 
 private lemma isFilteredColimitOfSmooth_localization_of_dim_zero
     {k : Type u} {Λ : Type v} [Field k] [CommRing Λ] [Algebra k Λ]
     (q : Ideal Λ) [q.IsPrime] [IsRegularLocalRing (Localization.AtPrime q)]
-    [Algebra.IsTranscendentalSeparable k q.ResidueField]
+    [Algebra.IsSeparableExtension k q.ResidueField]
     (hd : ringKrullDim (Localization.AtPrime q) = 0) :
     IsFilteredColimitOfSmooth.{u, v, max u v} k (Localization.AtPrime q) := by
   let L := Localization.AtPrime q
@@ -480,7 +479,7 @@ private lemma isFilteredColimitOfSmooth_localization_of_dim_zero
   let e : L ≃ₐ[k] q.ResidueField := AlgEquiv.ofBijective f
     ⟨f.injective, fun x => Ideal.Quotient.mk_surjective x⟩
   exact isFilteredColimitOfSmooth_of_algEquiv e.symm
-    (isFilteredColimitOfSmooth_of_isTranscendentalSeparable k q.ResidueField)
+    (isFilteredColimitOfSmooth_of_isSeparableExtension k q.ResidueField)
 
 private lemma exists_smooth_factorization_of_isFilteredColimitOfSmooth
     {R : Type u} {A : Type v} {Λ : Type w}
@@ -543,7 +542,7 @@ private lemma exists_smooth_factorization_of_isFilteredColimitOfSmooth
         (RingHom.FinitePresentation.of_bijective ULift.ringEquiv.bijective))
   have hbase (i : I) : p ≫ f' = α.app i ≫ c'.ι.app i := by
     ext x
-    change e.symm (f (algebraMap R A x.down)) =
+    show e.symm (f (algebraMap R A x.down)) =
       (c.ι.app i).hom (algebraMap R (F.obj i) x.down)
     rw [f.commutes, e.symm.commutes, (c.ι.app i).hom.commutes]
     rfl
@@ -561,7 +560,7 @@ private lemma exists_smooth_factorization_of_isFilteredColimitOfSmooth
     Algebra.Smooth.of_equiv (ULift.algEquiv.symm : (F.obj i) ≃ₐ[R] D), g, h, ?_⟩
   ext a
   have hf := congrArg (fun h => (h (ULift.up a)).down) hgFact
-  change e ((c.ι.app i).hom (g' (ULift.up a)).down) = f a
+  show e ((c.ι.app i).hom (g' (ULift.up a)).down) = f a
   exact (congrArg e hf).symm.trans (e.apply_symm_apply (f a))
 
 /-- A filtered colimit of smooth algebras in the `CommAlgCat` spelling is one in the
@@ -591,7 +590,7 @@ private lemma indSmoothUnder_of_isFilteredColimitOfSmooth {R Λ : Type u} [CommR
   · exact CommRingCat.hom_ext (RingHom.ext fun r => k.commutes r)
   · exact Under.UnderMorphism.ext
       (CommRingCat.hom_ext (RingHom.ext fun a => AlgHom.congr_fun hcomp a))
-  · change (algebraMap R D).Smooth
+  · show (algebraMap R D).Smooth
     exact RingHom.smooth_algebraMap.mpr hsm
 
 /-- Conversely, the `Under (CommRingCat.of R)` spelling gives the `CommAlgCat` one: the
@@ -646,7 +645,7 @@ private theorem isFilteredColimitOfSmooth_of_isNilpotent
         algebraMap (R' ⧸ I') (S' ⧸ J') (eRq x) := by
     obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective x
     rw [Ideal.Quotient.algebraMap_quotient_map_quotient]
-    change (Ideal.quotientEquiv J J' eS hJ')
+    show (Ideal.quotientEquiv J J' eS hJ')
       (Ideal.Quotient.mk J (algebraMap R S r)) =
       algebraMap (R' ⧸ I') (S' ⧸ J')
         ((Ideal.quotientEquiv I I' eR rfl) (Ideal.Quotient.mk I r))
@@ -747,7 +746,7 @@ private lemma canBeResolved_of_isRegularLocalRing_dim_zero
     (hq : (Ideal.map (algebraMap A Λ)
       (Stacks.Smoothing.singularIdeal k A)).radical.IsMinimalPrime q)
     [IsRegularLocalRing (Localization.AtPrime q)]
-    [Algebra.IsTranscendentalSeparable k q.ResidueField]
+    [Algebra.IsSeparableExtension k q.ResidueField]
     (hd : ringKrullDim (Localization.AtPrime q) = 0) :
     CanBeResolved k A Λ q :=
   canBeResolved_of_isFilteredColimitOfSmooth_localization k A Λ q hq hd

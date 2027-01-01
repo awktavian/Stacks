@@ -155,10 +155,10 @@ theorem fppfTopology_changeBaseFiberedInGroupoids (B : BigFppfSite.{u}) (S S' : 
     (𝒳 : CatFiberedInGroupoids.{u, v, u + 1, w} (BigFppfOver B S hS)) :
     fppfTopology B S' hS' (changeBaseFiberedInGroupoids B S S' hS hS' g 𝒳) =
       fppfTopology B S hS 𝒳 := by
-  let _ : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  let _ : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
   let _ : (changeBaseFiberedInGroupoids B S S' hS hS' g 𝒳).val.p.IsFibered :=
-    (changeBaseFiberedInGroupoids B S S' hS hS' g 𝒳).property.isFibered
-  change (changeBaseFiberedInGroupoids B S S' hS hS' g 𝒳).val.p.inheritedTopology
+    (changeBaseFiberedInGroupoids B S S' hS hS' g 𝒳).2.isFibered
+  show (changeBaseFiberedInGroupoids B S S' hS hS' g 𝒳).val.p.inheritedTopology
       (B.topology.over (B.obj hS')) = 𝒳.val.p.inheritedTopology (B.topology.over (B.obj hS))
   rw [← Functor.inheritedTopology_comp_overForget' (B.obj hS') _ B.topology,
     ← Functor.inheritedTopology_comp_overForget' (B.obj hS) _ B.topology]
@@ -324,7 +324,7 @@ theorem exists_finite_affineObjects_hypercover_hom
   refine ⟨{ I₀ := ULift.{u} (Fin n), X := fun i => V' i.down, f := fun i => f' i.down },
     { s₀ := fun i => jj i.down, h₀ := fun i => hh i.down, w₀ := fun i => hw i.down },
     ?_, inferInstance, fun i => hVaff' i.down⟩
-  change Sieve.generate (Presieve.ofArrows _ _) ∈ _
+  show Sieve.generate (Presieve.ofArrows _ _) ∈ _
   rwa [hpre]
 
 /-! ### Condition (2)(c) -/

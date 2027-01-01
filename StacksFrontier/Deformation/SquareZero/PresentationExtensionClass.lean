@@ -154,7 +154,7 @@ cokernels. -/
 public noncomputable def extensionCokernelEquiv {E : Algebra.Extension.{w} A B}
     {E' : Algebra.Extension.{w'} A B} (f : E.Hom E') (g : E'.Hom E) :
     extensionCokernel N E' ≃ₗ[B] extensionCokernel N E :=
-  LinearEquiv.ofLinearMap (extensionCokernelMap N f) (extensionCokernelMap N g)
+  LinearEquiv.ofLinear (extensionCokernelMap N f) (extensionCokernelMap N g)
     (by
       rw [← extensionCokernelMap_comp, extensionCokernelMap_eq N (g.comp f)
         (Algebra.Extension.Hom.id E), extensionCokernelMap_id])
@@ -241,7 +241,7 @@ public noncomputable def kernelVal (n : N) : X.B' :=
 /-- The element of the middle ring attached to an element of `N` maps to zero in `B`. -/
 @[simp]
 public lemma toB_kernelVal (n : N) : X.toB (kernelVal X n) = 0 :=
-  (kernelEquiv' X n).property
+  (kernelEquiv' X n).2
 
 /-- The element of the middle ring attached to an element of `N` is additive in it. -/
 @[simp]
@@ -319,7 +319,7 @@ public noncomputable def middleCotangentEquiv : N ≃ₗ[B] (middleExtension X).
   · intro z
     obtain ⟨y, rfl⟩ := Algebra.Extension.Cotangent.mk_surjective z
     obtain ⟨n, hn⟩ := exists_kernelVal_eq X
-      (toB_eq_zero_of_mem_middleExtension_ker y.property)
+      (toB_eq_zero_of_mem_middleExtension_ker y.2)
     exact ⟨n, (toMiddleCotangent_apply X n).trans
       (congrArg Algebra.Extension.Cotangent.mk (Subtype.ext hn))⟩
 
@@ -444,7 +444,7 @@ public lemma conormalOfHom_quotient_eq_zero_of_section (f : E.Hom (middleExtensi
       (liftHom X E (s.comp (IsScalarTower.toAlgHom A E.Ring B)) hlift),
     conormalOfHom_eq_zero X E _ fun y ↦ by
       change s (algebraMap E.Ring B (y : E.Ring)) = 0
-      rw [show algebraMap E.Ring B (y : E.Ring) = 0 from y.property, map_zero]]
+      rw [show algebraMap E.Ring B (y : E.Ring) = 0 from y.2, map_zero]]
   exact Submodule.Quotient.mk_zero _
 
 /-- The conormal functional of a lift, pulled back along a morphism of extensions, is the
@@ -515,7 +515,7 @@ public lemma conormalOfHom_solutionLiftHom_reducedRelation
       solutionRelationEval X x := by
   refine kernelVal_injective X (Eq.trans (kernelVal_conormalOfHom_mk X
     (Algebra.Generators.self A B).toExtension (solutionLiftHom X) _) ?_)
-  have hid : (MvPolynomial.map (algebraMap A A)) x.val = x.val := MvPolynomial.map_id x.val
+  have hid : (MvPolynomial.map (algebraMap A A)) x.1 = x.1 := MvPolynomial.map_id x.1
   exact (congrArg (fun q ↦ solutionEval X q) hid).trans
     (kernelInclusion_solutionRelationEval X x).symm
 
@@ -538,7 +538,7 @@ public lemma obstructionFunctional_split_eq
 of the obstruction functional. -/
 public lemma extCokernelIso_obstructionClass
     (X Y : (algebraExtensionProblem A B N).CompatibleExtension.{max uB uN}) :
-    extCokernelIso A B N (obstructionClass (comparisonDiagram X Y)).val =
+    extCokernelIso A B N (obstructionClass (comparisonDiagram X Y)).1 =
       obstructionCokernelClass X Y :=
   AddEquiv.apply_symm_apply _ _
 

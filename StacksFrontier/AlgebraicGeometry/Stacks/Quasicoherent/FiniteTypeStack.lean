@@ -112,7 +112,7 @@ private lemma exists_isCovering_presieve₀_le (B : AlgebraicGeometry.BigFppfSit
       refine ⟨EF, hEF, ?_⟩
       rw [Presieve.ofArrows_le_iff]
       rintro ⟨i, j⟩
-      change Q ((F i).f j ≫ E.f i)
+      show Q ((F i).f j ≫ E.f i)
       exact hFle i _ _ ⟨j⟩
 
 /-! ### The stack of finite-type quasi-coherent modules -/
@@ -190,7 +190,8 @@ public theorem isStack_finiteTypeProjection
     let U := p.obj xObj
     let x : p.Fiber (p.obj xObj) := ⟨xObj, rfl⟩
     let T := (AlgebraicGeometry.BigFppfOver.forget B S hS).obj U
-    have hbase : p.obj xObj = xObj.base := projection_obj xObj
+    let d := Classical.choice (exists_categoryData (B := B) (S := S) (hS := hS))
+    have hbase : p.obj xObj = xObj.base := d.projection_obj xObj
     have hRbase :
         Sieve.overEquiv U (Sieve.generate (Presieve.ofArrows Ui fi)) ∈ B.topology T := by
       rw [AlgebraicGeometry.BigFppfOver.topology, GrothendieckTopology.mem_over_iff] at hcov
@@ -225,17 +226,16 @@ public theorem isStack_finiteTypeProjection
     -- each pullback along the refining family.
     have hfinitePull (i : ι) :
         ((Scheme.Modules.pullback (Object.schemeMap
-          (homEquivPullbackHom (p.pullbackFiber x (fi i)).val x.val
-            (Functor.IsPreFibered.pullbackMap x.property (fi i))).1)).obj
-                x.val.module).IsFiniteType := by
-      let y := (p.pullbackFiber x (fi i)).val
-      let m := Functor.IsPreFibered.pullbackMap x.property (fi i)
-      let q := homEquivPullbackHom y x.val m
+          (homEquivPullbackHom (p.pullbackFiber x (fi i)).1 x.1
+            (Functor.IsPreFibered.pullbackMap x.2 (fi i))).1)).obj x.1.module).IsFiniteType := by
+      let y := (p.pullbackFiber x (fi i)).1
+      let m := Functor.IsPreFibered.pullbackMap x.2 (fi i)
+      let q := homEquivPullbackHom y x.1 m
       have : p.IsFibered := hp.isFibered
       have : p.IsCartesian (p.map m) m :=
         isCartesian_map_of_isCartesian p
           (IsHomLift.domain_eq p (fi i) m) (IsHomLift.codomain_eq p (fi i) m)
-          (Functor.IsPreFibered.pullbackMap.IsCartesian x.property (fi i))
+          (Functor.IsPreFibered.pullbackMap.IsCartesian x.2 (fi i))
       have : p.IsStronglyCartesian (p.map m) m :=
         Functor.IsFibered.isStronglyCartesian_of_isCartesian p (p.map m) m
       have : IsIso q.2 := isIso_homEquivPullbackHom_snd B S hS m
@@ -256,14 +256,15 @@ public theorem isStack_finiteTypeProjection
       subst Y
       subst l
       rw [← hkl] at hfac
-      let y := (p.pullbackFiber x (fi i)).val
-      let m := Functor.IsPreFibered.pullbackMap x.property (fi i)
+      let y := (p.pullbackFiber x (fi i)).1
+      let m := Functor.IsPreFibered.pullbackMap x.2 (fi i)
       let q := homEquivPullbackHom y xObj m
       have hdom : p.obj y = Ui i := IsHomLift.domain_eq p (fi i) m
-      have hybase : p.obj y = y.base := projection_obj y
+      have hybase : p.obj y = y.base := d.projection_obj y
       have hqbase : p.map m = eqToHom hybase ≫ q.1 ≫ eqToHom hbase.symm := by
-        simp only [q, homEquivPullbackHom_apply_fst]
-        exact projection_map m
+        show p.map m = eqToHom hybase ≫
+          ((Equiv.cast (d.hom_type y xObj)) m).1 ≫ eqToHom hbase.symm
+        exact d.projection_map m
       have hmap : p.map m = eqToHom hdom ≫ fi i ≫
           eqToHom (IsHomLift.codomain_eq p (fi i) m).symm :=
         IsHomLift.fac' p (fi i) m

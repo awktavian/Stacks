@@ -139,19 +139,12 @@ end AlgebraSheaf
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance (priority := high) hasPullback_presheaf_normalizationInEtaleBaseChange
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- **Integral closedness is étale local**: it passes to the restriction of an algebra sheaf
 along an étale morphism.  The structure-algebra maps and the locally integral sections of the
 restriction are those of the original algebra on the same charts read as charts of the target
 (`AlgebraicGeometry.Space.locallyIntegralSections_etaleAlgebraRestriction`). -/
 theorem AlgebraSheaf.IsIntegrallyClosed.etaleAlgebraRestriction {W X : AlgebraicSpaces B S hS}
-    (g : W ⟶ X) (hg : IsEtale B S hS g.hom) {A : AlgebraSheaf.{u, m} B S hS X.obj X.property}
+    (g : W ⟶ X) (hg : IsEtale B S hS g.hom) {A : AlgebraSheaf.{u, m} B S hS X.1 X.2}
     (hA : A.IsIntegrallyClosed) :
     ((etaleAlgebraRestriction.{u, m} B S hS g hg).obj A).IsIntegrallyClosed := by
   intro U
@@ -164,7 +157,7 @@ theorem AlgebraSheaf.IsIntegrallyClosed.etaleAlgebraRestriction {W X : Algebraic
 /-- The structure map of the identity of an algebraic space is bijective on every chart: it is
 an isomorphism by the identity clause of Stacks 03G8, `AlgebraicGeometry.Space.isIso_fSharp_id`. -/
 theorem bijective_pushforwardAlgebra_id_algebraMap (T : AlgebraicSpaces B S hS)
-    (U : (SmallEtale B S hS T.obj)ᵒᵖ) :
+    (U : (SmallEtale B S hS T.1)ᵒᵖ) :
     Function.Bijective ((pushforwardAlgebra B S hS (idAffineOver B S hS T).obj).algebraMap U) := by
   have := isIso_fSharp_id B S hS T
   let e := asIso (smallEtaleRingedToposHom B S hS (𝟙 T)).fSharp
@@ -190,7 +183,7 @@ def overHomToId {T Y : AlgebraicSpaces B S hS} (q : Y ⟶ T) :
 /-- The direct-image map of `q : Y ⟶ T` over `T`, read through the identification of the direct
 image along the identity, is the structure-algebra map of `q_* 𝒪_Y`. -/
 theorem pushforwardAlgebraMap_overHomToId_algebraMap {T Y : AlgebraicSpaces B S hS} (q : Y ⟶ T)
-    (U : (SmallEtale B S hS T.obj)ᵒᵖ) (r : (structureSheaf B S hS T.obj T.property).obj.obj U) :
+    (U : (SmallEtale B S hS T.1)ᵒᵖ) (r : (structureSheaf B S hS T.1 T.2).obj.obj U) :
     (pushforwardAlgebraMap B S hS (overHomToId B S hS q)).right.hom.app U
         ((pushforwardAlgebra B S hS (idAffineOver B S hS T).obj).algebraMap U r) =
       (pushforwardAlgebra B S hS (Over.mk q)).algebraMap U r :=
@@ -199,7 +192,7 @@ theorem pushforwardAlgebraMap_overHomToId_algebraMap {T Y : AlgebraicSpaces B S 
 /-- On every chart, the direct-image map of `q` over `T` is the structure-algebra map of
 `q_* 𝒪_Y` composed with the inverse of the bijective structure map of the identity. -/
 theorem range_pushforwardAlgebraMap_overHomToId {T Y : AlgebraicSpaces B S hS} (q : Y ⟶ T)
-    (U : (SmallEtale B S hS T.obj)ᵒᵖ) :
+    (U : (SmallEtale B S hS T.1)ᵒᵖ) :
     ((pushforwardAlgebraMap B S hS (overHomToId B S hS q)).right.hom.app U).hom.range =
       ((pushforwardAlgebra B S hS (Over.mk q)).algebraMap U).range := by
   ext y
@@ -219,11 +212,11 @@ of `T`: the direct image of the structure sheaf along the identity is integral, 
 factorization is bijective on every chart. -/
 theorem isRelativeNormalization_id_of_isIntegrallyClosed {T Y : AlgebraicSpaces B S hS}
     (q : Y ⟶ T) (hq : (pushforwardAlgebra B S hS (Over.mk q)).IsIntegrallyClosed) :
-    IsRelativeNormalization B S hS q.hom (𝟙 T.obj) q.hom := by
+    IsRelativeNormalization B S hS q.hom (𝟙 T.1) q.hom := by
   let φ := pushforwardAlgebraMap B S hS (overHomToId B S hS q)
   obtain ⟨ψ, hψ, -⟩ := AlgebraSheaf.existsUnique_hom_integralClosureSheaf φ
     (isIntegral_pushforwardAlgebra_id B S hS T)
-  have hψU : ∀ U x, ((ψ.right.hom.app U) x).val = (φ.right.hom.app U) x := fun U x =>
+  have hψU : ∀ U x, ((ψ.right.hom.app U) x).1 = (φ.right.hom.app U) x := fun U x =>
     ConcreteCategory.congr_hom
       (NatTrans.congr_app (congrArg (fun m => (AlgebraSheaf.Hom.right m).hom) hψ) U) x
   have hbij : ∀ U, Function.Bijective (ψ.right.hom.app U) := by
@@ -237,9 +230,9 @@ theorem isRelativeNormalization_id_of_isIntegrallyClosed {T Y : AlgebraicSpaces 
       rw [(hq U).1 hxy]
     refine ⟨fun x y hxy => hinj ?_, fun z => ?_⟩
     · rw [← hψU, ← hψU, hxy]
-    · have hz : z.val ∈ ((φ.right.hom.app U).hom).range := by
+    · have hz : z.1 ∈ ((φ.right.hom.app U).hom).range := by
         rw [range_pushforwardAlgebraMap_overHomToId, (hq U).2]
-        exact z.property
+        exact z.2
       obtain ⟨x, hx⟩ := hz
       exact ⟨x, Subtype.ext ((hψU U x).trans hx)⟩
   have : IsIso ψ.right := by
@@ -250,9 +243,9 @@ theorem isRelativeNormalization_id_of_isIntegrallyClosed {T Y : AlgebraicSpaces 
     exact isIso_of_reflects_iso _ (sheafToPresheaf _ _)
   let e := (AlgebraSheaf.isoOfIsIsoRight ψ).symm
   exact isRelativeNormalization_of_pushforwardAlgebraMap_eq B S hS q (idAffineOver B S hS T)
-    (isIntegralHom_of_isIso B S hS (𝟙 T.obj)) (overHomToId B S hS q) e
+    (isIntegralHom_of_isIso B S hS (𝟙 T.1)) (overHomToId B S hS q) e
     (by
-      change (AlgebraSheaf.isoOfIsIsoRight ψ).inv ≫ φ = _
+      show (AlgebraSheaf.isoOfIsIsoRight ψ).inv ≫ φ = _
       rw [← hψ]
       exact (AlgebraSheaf.isoOfIsIsoRight ψ).inv_hom_id_assoc _)
 
@@ -269,7 +262,7 @@ theorem isIntegrallyClosed_of_iso_integralClosureSheaf {T Y : AlgebraicSpaces B 
   intro U
   have hval : ∀ r, (pushforwardAlgebra B S hS (Over.mk q)).algebraMap U r =
       (σ.hom.right.hom.app U
-        ((pushforwardAlgebra B S hS (idAffineOver B S hS T).obj).algebraMap U r)).val := by
+        ((pushforwardAlgebra B S hS (idAffineOver B S hS T).obj).algebraMap U r)).1 := by
     intro r
     rw [← pushforwardAlgebraMap_overHomToId_algebraMap, hσ]
     rfl
@@ -283,7 +276,7 @@ theorem isIntegrallyClosed_of_iso_integralClosureSheaf {T Y : AlgebraicSpaces B 
     constructor
     · rintro ⟨r, rfl⟩
       rw [hval]
-      exact (σ.hom.right.hom.app U _).property
+      exact (σ.hom.right.hom.app U _).2
     · intro hy
       obtain ⟨r, hr⟩ := (bijective_pushforwardAlgebra_id_algebraMap B S hS T U).2
         (σ.inv.right.hom.app U ⟨y, hy⟩)
@@ -298,7 +291,7 @@ The two normalizations are identified over `T` by the characterization of Stacks
 direct image along `T ⟶ T` is identified with the integral closure compatibly with the maps to
 `q_* 𝒪_Y`. -/
 theorem isIntegrallyClosed_of_isRelativeNormalization_id {T Y : AlgebraicSpaces B S hS}
-    (q : Y ⟶ T) (h : IsRelativeNormalization B S hS q.hom (𝟙 T.obj) q.hom)
+    (q : Y ⟶ T) (h : IsRelativeNormalization B S hS q.hom (𝟙 T.1) q.hom)
     (N : AffineOver B S hS T) (q' : Over.mk q ⟶ N.obj)
     (hN : IsRelativeNormalization B S hS q.hom N.obj.hom.hom q'.left.hom)
     (e : AlgebraSheaf.integralClosureSheaf (pushforwardAlgebra B S hS (Over.mk q)) ≅
@@ -306,14 +299,13 @@ theorem isIntegrallyClosed_of_isRelativeNormalization_id {T Y : AlgebraicSpaces 
     (he : e.hom ≫ pushforwardAlgebraMap B S hS q' =
       AlgebraSheaf.integralClosureInclusion (pushforwardAlgebra B S hS (Over.mk q))) :
     (pushforwardAlgebra B S hS (Over.mk q)).IsIntegrallyClosed := by
-  obtain ⟨φ, ⟨hφ1, hφ2⟩, -⟩ := h.existsUnique_iso hN T.property N.obj.left.property
+  obtain ⟨φ, ⟨hφ1, hφ2⟩, -⟩ := h.existsUnique_iso hN T.2 N.obj.left.2
   let Φ : (idAffineOver B S hS T).obj ⟶ N.obj :=
     Over.homMk (ObjectProperty.homMk φ.hom) (ObjectProperty.hom_ext _ hφ2)
   let Φinv : N.obj ⟶ (idAffineOver B S hS T).obj :=
     Over.homMk (ObjectProperty.homMk φ.inv) (ObjectProperty.hom_ext _ (by
-      change φ.inv ≫ 𝟙 T.obj = N.obj.hom.hom
-      simpa only [Category.comp_id, Iso.inv_hom_id_assoc] using
-        (congrArg (φ.inv ≫ ·) hφ2).symm))
+      show φ.inv ≫ 𝟙 T.1 = N.obj.hom.hom
+      simpa using (congrArg (φ.inv ≫ ·) hφ2).symm))
   have hΦ : Φ ≫ Φinv = 𝟙 _ := Over.OverMorphism.ext (ObjectProperty.hom_ext _ φ.hom_inv_id)
   have hΦ' : Φinv ≫ Φ = 𝟙 _ := Over.OverMorphism.ext (ObjectProperty.hom_ext _ φ.inv_hom_id)
   have hq' : overHomToId B S hS q ≫ Φ = q' :=
@@ -398,7 +390,7 @@ theorem isRelativeNormalization_of_isPullback_of_isEtale
   have hPp : IsPullback i.hom νP.hom ν.hom g.hom := hP.map (ObjectProperty.ι _)
   exact IsRelativeNormalization.comp_of_id B S hS
     (isRelativeNormalization_id_of_isIntegrallyClosed B S hS fP hclP)
-    (isIntegralHom_of_isPullback B S hS hPp hν) P.property W.property
+    (isIntegralHom_of_isPullback B S hS hPp hν) P.2 W.2
 
 end AlgebraicGeometry.Space
 

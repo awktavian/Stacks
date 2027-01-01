@@ -59,26 +59,23 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-
 /-- The closed immersion of the representing scheme of a closed subspace is a monomorphism of
 the site: its Yoneda image is an isomorphism followed by the inclusion of a subfunctor. -/
 theorem mono_representedClosedHom (T : BigFppfOver B S hS)
     (Z : ClosedSubspaces B S hS (yoneda.obj T)) : Mono (representedClosedHom B S hS T Z) := by
-  have : IsIso (Z.property.2.rep.fst (idEtaleChart B S hS T).obj.hom) :=
+  have : IsIso (Z.2.2.rep.fst (idEtaleChart B S hS T).1.hom) :=
     isIso_representedClosedMap_hom B S hS T Z
   have : Mono (yoneda.map (representedClosedHom B S hS T Z)) := by
-    have h1 : Mono (Z.property.2.rep.fst (idEtaleChart B S hS T).obj.hom) := IsIso.mono_of_iso _
-    have h2 : Mono Z.val.ι := inferInstance
     rw [yoneda_map_representedClosedHom]
-    exact @mono_comp _ _ _ _ _ _ h1 _ h2
+    exact mono_comp _ _
   exact yoneda.mono_of_mono_map inferInstance
 
 section Lift
 
 variable {T T' : BigFppfOver B S hS} (g : T ⟶ T') (W : ClosedSubspaces B S hS (yoneda.obj T))
   (Z : ClosedSubspaces B S hS (yoneda.obj T'))
-  (f : (⟨W.val.toFunctor, W.property.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))
+  (f : (⟨W.1.toFunctor, W.2.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))
 
 /-- **The morphism of representing schemes induced by a morphism of closed subspaces.**  For
 closed subspaces `W ⊆ h_T` and `Z ⊆ h_{T'}` and a morphism `f : W ⟶ Z`, the morphism
@@ -114,11 +111,11 @@ theorem representedClosedHom_comp_eq
     representedClosedHom B S hS T W ≫ g =
       representedClosedLift B S hS W Z f ≫ representedClosedHom B S hS T' Z := by
   apply yoneda.map_injective
-  have hsq : W.val.ι ≫ yoneda.map g = f.hom ≫ Z.val.ι := congrArg (fun k => k.hom) sq
+  have hsq : W.1.ι ≫ yoneda.map g = f.hom ≫ Z.1.ι := congrArg (fun k => k.hom) sq
   rw [yoneda.map_comp, yoneda.map_comp, yoneda_map_representedClosedHom,
     yoneda_map_representedClosedHom, Category.assoc, hsq]
   exact (Category.assoc _ _ _).symm.trans
-    ((congrArg (· ≫ Z.val.ι) (yoneda_map_representedClosedLift_comp B S hS W Z f).symm).trans
+    ((congrArg (· ≫ Z.1.ι) (yoneda_map_representedClosedLift_comp B S hS W Z f).symm).trans
       (Category.assoc _ _ _))
 
 /-- **The morphism of representing schemes of an isomorphism of closed subspaces is an
@@ -141,20 +138,20 @@ subspace `F ⊆ h_T` equal to `l⁻¹Y` is the fibre product `Y₀ ×_{T'} T`, w
 immersion into `T` as second projection. -/
 theorem exists_isPullback_representedClosedHom {T T' : BigFppfOver B S hS} (l : T ⟶ T')
     (Y : ClosedSubspaces B S hS (yoneda.obj T')) (F : ClosedSubspaces B S hS (yoneda.obj T))
-    (hF : F.val = Y.val.preimage (yoneda.map l)) :
+    (hF : F.1 = Y.1.preimage (yoneda.map l)) :
     ∃ ρ : representedClosedObj B S hS T F ⟶ representedClosedObj B S hS T' Y,
       IsPullback ρ (representedClosedHom B S hS T F) (representedClosedHom B S hS T' Y) l := by
   obtain ⟨F, hFc⟩ := F
   dsimp only at hF
   subst hF
   let eF := @asIso _ _ _ _ (representedClosedMap B S hS T
-    ⟨Y.val.preimage (yoneda.map l), hFc⟩).hom (isIso_representedClosedMap_hom B S hS T _)
+    ⟨Y.1.preimage (yoneda.map l), hFc⟩).hom (isIso_representedClosedMap_hom B S hS T _)
   let eY := @asIso _ _ _ _ (representedClosedMap B S hS T' Y).hom
     (isIso_representedClosedMap_hom B S hS T' Y)
   refine ⟨Yoneda.fullyFaithful.preimage
-    (eF.hom ≫ Y.val.fromPreimage (yoneda.map l) ≫ eY.inv), ?_⟩
+    (eF.hom ≫ Y.1.fromPreimage (yoneda.map l) ≫ eY.inv), ?_⟩
   refine IsPullback.of_map_of_faithful (F := yoneda) ?_
-  refine (Subfunctor.isPullback_preimage (yoneda.map l) Y.val).of_iso eF.symm eY.symm
+  refine (Subfunctor.isPullback_preimage (yoneda.map l) Y.1).of_iso eF.symm eY.symm
     (Iso.refl _) (Iso.refl _) ?_ ?_ ?_ ?_
   · rw [Functor.FullyFaithful.map_preimage, Iso.symm_hom, Iso.symm_hom]
     exact (eF.inv_hom_id_assoc _).symm
@@ -170,7 +167,7 @@ section Chart
 
 variable {X : AlgebraicSpaces B S hS} {V : BigFppfOver B S hS}
   (c : (⟨yoneda.obj V, AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS V⟩ :
-    AlgebraicSpaces B S hS) ⟶ X) (W : ClosedSubspaces B S hS X.obj)
+    AlgebraicSpaces B S hS) ⟶ X) (W : ClosedSubspaces B S hS X.1)
 
 /-- **The chart of a closed subspace induced by a chart of the ambient space.**  For a morphism
 `c : h_V ⟶ X` and a closed subspace `W ⊆ X`, the composite of the identification of the
@@ -178,7 +175,7 @@ representing scheme of `c⁻¹W ⊆ h_V` with `c⁻¹W` and the projection `c⁻
 noncomputable def representedPreimageProjection :
     (⟨yoneda.obj (representedClosedObj B S hS V (preimageSubspace B S hS c W)),
         AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS _⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨W.val.toFunctor, W.property.1⟩ : AlgebraicSpaces B S hS) :=
+      (⟨W.1.toFunctor, W.2.1⟩ : AlgebraicSpaces B S hS) :=
   representedClosedMap B S hS V (preimageSubspace B S hS c W) ≫ preimageProjection B S hS c W
 
 /-- The induced chart of `W` lies over the chart `c` of `X`. -/
@@ -204,7 +201,7 @@ private theorem presheaf_representedPreimageProjection
     (P : MorphismProperty (BigFppfOver B S hS)) (hc : P.presheaf c.hom) :
     P.presheaf (representedPreimageProjection B S hS c W).hom := by
   have hbc := (MorphismProperty.relative_isStableUnderBaseChange P (F := yoneda)).of_isPullback
-    (Subfunctor.isPullback_preimage c.hom W.val).flip hc
+    (Subfunctor.isPullback_preimage c.hom W.1).flip hc
   exact @MorphismProperty.RespectsIso.precomp _ _ _ _ _ _ _
     (representedClosedMap B S hS V (preimageSubspace B S hS c W)).hom
     (isIso_representedClosedMap_hom B S hS V _) _ hbc
@@ -232,50 +229,49 @@ end Chart
 section PreimageLift
 
 variable {A A' P P' : AlgebraicSpaces B S hS} {c' : A' ⟶ A} {c : P' ⟶ P} {g : A ⟶ P}
-  {g' : A' ⟶ P'} (hc : g' ≫ c = c' ≫ g) (Z : ClosedSubspaces B S hS A.obj)
-  (Y : ClosedSubspaces B S hS P.obj)
-  (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS))
+  {g' : A' ⟶ P'} (hc : g' ≫ c = c' ≫ g) (Z : ClosedSubspaces B S hS A.1)
+  (Y : ClosedSubspaces B S hS P.1)
+  (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS))
   (sq : subspaceInclusion B S hS A Z ≫ g = f ≫ subspaceInclusion B S hS P Y)
 
 include sq in
 /-- A closed subspace carried into `Y` by `g` lies in the inverse image `g⁻¹Y`. -/
-theorem le_preimage_of_comp_eq : Z.val ≤ Y.val.preimage g.hom := by
+theorem le_preimage_of_comp_eq : Z.1 ≤ Y.1.preimage g.hom := by
   intro T z hz
-  have h₂ : g.hom.app T z = (f.hom.app T ⟨z, hz⟩).val :=
+  have h₂ : g.hom.app T z = (f.hom.app T ⟨z, hz⟩).1 :=
     ConcreteCategory.congr_hom (NatTrans.congr_app (congrArg (fun k => k.hom) sq) T) ⟨z, hz⟩
-  change g.hom.app T z ∈ Y.val.obj T
+  show g.hom.app T z ∈ Y.1.obj T
   rw [h₂]
-  exact (f.hom.app T ⟨z, hz⟩).property
+  exact (f.hom.app T ⟨z, hz⟩).2
 
 /-- Pointwise, `g'` carries a point of `c'⁻¹Z` to the image under `c` of the point `f` gives. -/
 private theorem app_comp_eq_of_mem_preimage (hc : g' ≫ c = c' ≫ g)
     (sq : subspaceInclusion B S hS A Z ≫ g = f ≫ subspaceInclusion B S hS P Y)
-    {T : (BigFppfOver B S hS)ᵒᵖ} (x : (Z.val.preimage c'.hom).toFunctor.obj T) :
-    c.hom.app T (g'.hom.app T x.val) = (f.hom.app T ⟨_, x.property⟩).val :=
-  (ConcreteCategory.congr_hom (NatTrans.congr_app (congrArg (fun k => k.hom) hc) T) x.val).trans
-    (ConcreteCategory.congr_hom (NatTrans.congr_app (congrArg (fun k => k.hom) sq) T)
-        ⟨_, x.property⟩)
+    {T : (BigFppfOver B S hS)ᵒᵖ} (x : (Z.1.preimage c'.hom).toFunctor.obj T) :
+    c.hom.app T (g'.hom.app T x.1) = (f.hom.app T ⟨_, x.2⟩).1 :=
+  (ConcreteCategory.congr_hom (NatTrans.congr_app (congrArg (fun k => k.hom) hc) T) x.1).trans
+    (ConcreteCategory.congr_hom (NatTrans.congr_app (congrArg (fun k => k.hom) sq) T) ⟨_, x.2⟩)
 
 include hc sq in
 /-- A morphism `g'` over `g` carries the inverse image `c'⁻¹Z` into the inverse image `c⁻¹Y`
 whenever `g` carries `Z` into `Y`. -/
 theorem range_le_preimage_of_comp_eq :
-    Subfunctor.range ((Z.val.preimage c'.hom).ι ≫ g'.hom) ≤ Y.val.preimage c.hom := by
+    Subfunctor.range ((Z.1.preimage c'.hom).ι ≫ g'.hom) ≤ Y.1.preimage c.hom := by
   rintro T _ ⟨x, rfl⟩
-  change c.hom.app T (g'.hom.app T x.val) ∈ Y.val.obj T
+  show c.hom.app T (g'.hom.app T x.1) ∈ Y.1.obj T
   rw [app_comp_eq_of_mem_preimage B S hS Z Y f hc sq x]
-  exact (f.hom.app T ⟨_, x.property⟩).property
+  exact (f.hom.app T ⟨_, x.2⟩).2
 
 /-- **The morphism of inverse images over a square.**  For a commutative square
 `g' ≫ c = c' ≫ g` of algebraic spaces and a morphism `f : Z ⟶ Y` of closed subspaces lying over
 `g`, the morphism `c'⁻¹Z ⟶ c⁻¹Y` induced by `g'`. -/
 noncomputable def preimageLift :
-    (⟨(preimageSubspace B S hS c' Z).val.toFunctor, (preimageSubspace B S hS c' Z).property.1⟩ :
+    (⟨(preimageSubspace B S hS c' Z).1.toFunctor, (preimageSubspace B S hS c' Z).2.1⟩ :
       AlgebraicSpaces B S hS) ⟶
-    (⟨(preimageSubspace B S hS c Y).val.toFunctor, (preimageSubspace B S hS c Y).property.1⟩ :
+    (⟨(preimageSubspace B S hS c Y).1.toFunctor, (preimageSubspace B S hS c Y).2.1⟩ :
       AlgebraicSpaces B S hS) :=
-  ObjectProperty.homMk (Subfunctor.lift ((Z.val.preimage c'.hom).ι ≫ g'.hom)
+  ObjectProperty.homMk (Subfunctor.lift ((Z.1.preimage c'.hom).ι ≫ g'.hom)
     (range_le_preimage_of_comp_eq B S hS hc Z Y f sq))
 
 /-- `AlgebraicGeometry.Space.preimageLift` lies over `g'`. -/
@@ -297,7 +293,7 @@ end PreimageLift
 
 section Copy
 
-variable {A : AlgebraicSpaces B S hS} (F Z : ClosedSubspaces B S hS A.obj) {V : BigFppfOver B S hS}
+variable {A : AlgebraicSpaces B S hS} (F Z : ClosedSubspaces B S hS A.1) {V : BigFppfOver B S hS}
   (c : (⟨yoneda.obj V, AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS V⟩ :
     AlgebraicSpaces B S hS) ⟶ A)
 
@@ -305,7 +301,7 @@ variable {A : AlgebraicSpaces B S hS} (F Z : ClosedSubspaces B S hS A.obj) {V : 
 subspaces `Z ⊆ F` of `A` and a chart `c : h_V ⟶ A`, the inverse image of `Z ⊆ F` along the induced
 chart `h_{F'} ⟶ F` of `F` (`F'` the representing scheme of `c⁻¹F`) is carried isomorphically
 onto `c⁻¹Z` by the closed immersion `F' ⟶ V`. -/
-theorem isIso_preimageLift_hom (hZF : Z.val ≤ F.val) :
+theorem isIso_preimageLift_hom (hZF : Z.1 ≤ F.1) :
     IsIso (preimageLift B S hS
       (representedSpaceMap_comp_eq_representedPreimageProjection_comp B S hS c F)
       (preimageSubspace B S hS (subspaceInclusion B S hS A F) Z) Z
@@ -318,21 +314,21 @@ theorem isIso_preimageLift_hom (hZF : Z.val ≤ F.val) :
   refine (isIso_iff_bijective _).mpr ⟨fun x y hxy => ?_, fun z => ?_⟩
   · exact Subtype.ext ((cancel_mono
       (representedClosedHom B S hS V (preimageSubspace B S hS c F))).1 (congrArg Subtype.val hxy))
-  · let zF : (preimageSubspace B S hS c F).val.toFunctor.obj T := ⟨z.val, hZF T z.property⟩
+  · let zF : (preimageSubspace B S hS c F).1.toFunctor.obj T := ⟨z.1, hZF T z.2⟩
     let t := (inv (representedClosedMap B S hS V (preimageSubspace B S hS c F)).hom).app T zF
     have ht : (representedClosedMap B S hS V (preimageSubspace B S hS c F)).hom.app T t = zF :=
       ConcreteCategory.congr_hom (NatTrans.congr_app
         (IsIso.inv_hom_id (representedClosedMap B S hS V (preimageSubspace B S hS c F)).hom) T) zF
     have hv : (yoneda.map (representedClosedHom B S hS V (preimageSubspace B S hS c F))).app T t =
-        z.val := by
+        z.1 := by
       rw [ConcreteCategory.congr_hom (NatTrans.congr_app
         (yoneda_map_representedClosedHom B S hS V (preimageSubspace B S hS c F)) T) t]
       exact congrArg Subtype.val ht
     refine ⟨⟨t, ?_⟩, Subtype.ext hv⟩
-    change c.hom.app T ((representedClosedMap B S hS V (preimageSubspace B S hS c F)).hom.app T
-      t).val ∈ Z.val.obj T
+    show c.hom.app T ((representedClosedMap B S hS V (preimageSubspace B S hS c F)).hom.app T
+      t).1 ∈ Z.1.obj T
     rw [ht]
-    exact z.property
+    exact z.2
 
 end Copy
 

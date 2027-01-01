@@ -120,7 +120,7 @@ theorem nonempty_equivalenceOver_invariantBaseChangeGroupoid (M : AlgebraicStack
       (quotientStackToBase (invariantBaseChangeGroupoid G (𝟙 Y) g G.objectsToBase
         (Category.comp_id _) (isInvariant_objectsToBase G)))
       (twoFibreProductSquareAlgebraicStacks.{u, w} B S hS m
-        (Bicategory.InducedBicategory.mkHom (associatedMap B S hS g.hom).val :
+        (Bicategory.InducedBicategory.mkHom (associatedMap B S hS g.hom).1 :
           algebraicSpaceStack.{u, w} B S hS X'.obj X'.property ⟶
             algebraicSpaceStack.{u, w} B S hS Y.obj Y.property)).snd.hom.hom) := by
   have hinv := (isInvariant_objectsToBase G)
@@ -144,10 +144,10 @@ theorem nonempty_equivalenceOver_invariantBaseChangeGroupoid (M : AlgebraicStack
     E.equiv.functor.toFunctor E.equiv.functor.w
   let F₄ := TwoFibreProductOver.precomposeSnd (pT := M.val.val.p)
     (pℬ := (fibredCategory B S hS Y.obj).val.p)
-    m.hom.hom.toFunctor (associatedMap B S hS g.hom).val.hom.toFunctor
+    m.hom.hom.toFunctor (associatedMap B S hS g.hom).1.hom.toFunctor
     (liftedFibredCategoryDown X').toFunctor (liftedFibredCategoryDown X').w
   let sq := twoFibreProductSquareAlgebraicStacks.{u, w} B S hS m
-    (Bicategory.InducedBicategory.mkHom (associatedMap B S hS g.hom).val :
+    (Bicategory.InducedBicategory.mkHom (associatedMap B S hS g.hom).1 :
       algebraicSpaceStack.{u, w} B S hS X'.obj X'.property ⟶
         algebraicSpaceStack.{u, w} B S hS Y.obj Y.property)
   let K : (quotientStack G').obj ⥤ sq.pt.val.val.obj := c ⋙ F₁ ⋙ F₂ ⋙ F₃ ⋙ F₄
@@ -169,7 +169,7 @@ theorem nonempty_equivalenceOver_invariantBaseChangeGroupoid (M : AlgebraicStack
   have : (liftedFibredCategoryDown X').toFunctor.IsEquivalence :=
     isEquivalence_liftedFibredCategoryDown X'
   have h4 : F₄.IsEquivalence := TwoFibreProductOver.isEquivalence_precomposeSnd hgM hgL hgX _
-    (associatedMap B S hS g.hom).val.hom.w
+    (associatedMap B S hS g.hom).1.hom.w
   have hKe : K.IsEquivalence := by
     refine @Functor.isEquivalence_trans _ _ _ _ _ _ c _ h0 ?_
     refine @Functor.isEquivalence_trans _ _ _ _ _ _ F₁ _ h1 ?_
@@ -182,7 +182,7 @@ theorem nonempty_equivalenceOver_invariantBaseChangeGroupoid (M : AlgebraicStack
     { inv := Finv, inv_over := hF, unitIso := η, counitIso := ε
       unit_vertical := fun X => by
         have hx : (quotientStack G').p.obj ((K ⋙ Finv).obj X) = (quotientStack G').p.obj X := by
-          change ((K ⋙ Finv) ⋙ (quotientStack G').p).obj X = _
+          show ((K ⋙ Finv) ⋙ (quotientStack G').p).obj X = _
           rw [Functor.assoc, hF, hK]
         rw [hx]
         exact hη X
@@ -205,7 +205,7 @@ theorem nonempty_equivalenceOver_baseChange_twoFibreProduct (M : AlgebraicStacks
     Nonempty (BasedCategory.EquivalenceOver
       (quotientStackToBase (Space.baseChange G g).groupoid)
       (twoFibreProductSquareAlgebraicStacks.{u, w} B S hS m
-        (Bicategory.InducedBicategory.mkHom (associatedMap B S hS g.hom).val :
+        (Bicategory.InducedBicategory.mkHom (associatedMap B S hS g.hom).1 :
           algebraicSpaceStack.{u, w} B S hS X'.obj X'.property ⟶
             algebraicSpaceStack.{u, w} B S hS Y.obj Y.property)).snd.hom.hom) := by
   have h := nonempty_equivalenceOver_invariantBaseChangeGroupoid G g M m

@@ -205,23 +205,23 @@ public theorem open_vanishing_of_isParasiticFor (B : BigSite τ S)
       | Sum.inl _ => 𝟙 T
       | Sum.inr _ => g }⟩
   have hE : IsIso ((B.toOver.obj E.1).hom) := by
-    change IsIso (𝟙 S)
+    show IsIso (𝟙 S)
     infer_instance
   have hcover : isTauCovering.{u, w} B E := by
-    change (E.2.map (B.toOver ⋙ Over.forget S)).presieve₀ ∈
+    show (E.2.map (B.toOver ⋙ Over.forget S)).presieve₀ ∈
       Scheme.precoverage (coveringMorphismProperty τ) S
     refine (Scheme.ofArrows_mem_precoverage_iff (coveringMorphismProperty τ)).2 ⟨?_, ?_⟩
     · intro x
       refine ⟨Sum.inl PUnit.unit, ⟨x, ?_⟩⟩
-      change ((B.toOver.map (𝟙 T)).left) x = x
+      show ((B.toOver.map (𝟙 T)).left) x = x
       rfl
     · intro i
       cases i with
       | inl _ =>
-          change coveringMorphismProperty τ (𝟙 S)
+          show coveringMorphismProperty τ (𝟙 S)
           exact coveringMorphismProperty_of_isOpenImmersion τ (𝟙 S)
       | inr _ =>
-          change coveringMorphismProperty τ ((B.toOver.map g).left)
+          show coveringMorphismProperty τ ((B.toOver.map g).left)
           rw [show (B.toOver.map g).left = (B.toOver.obj U).hom from rfl]
           exact @coveringMorphismProperty_of_isOpenImmersion τ _ _
             ((B.toOver.obj U).hom) hU
@@ -236,7 +236,7 @@ public theorem exists_affine_cover_of_open_vanishing (B : BigSite τ S)
     (hopen : ∀ U : S.Opens, Subsingleton (F.val.obj (op (B.opensToBig.obj U)))) :
     ∃ (I : Type u) (U : I → S.Opens), (∀ i, IsAffineOpen (U i)) ∧ (⨆ i, U i) = ⊤ ∧
       ∀ i, Subsingleton (F.val.obj (op (B.opensToBig.obj (U i)))) :=
-  ⟨S.affineOpens, (↑), fun V => V.property, iSup_affineOpens_eq_top S, fun V => hopen V⟩
+  ⟨S.affineOpens, (↑), fun V => V.2, iSup_affineOpens_eq_top S, fun V => hopen V⟩
 
 /-- The open immersions of the members of an open covering of `S`, read as objects of a chosen
 big site over `S`, are jointly surjective. -/
@@ -307,7 +307,7 @@ public theorem subsingleton_obj_of_flat_of_isAffine (B : BigSite τ S)
       have hw' : e.hom.left ≫ g.left.hom =
           (Spec.map (CommRingCat.ofHom (algebraMap A R₀.unop)) : _ ⟶ Spec A) ≫ eU.inv :=
         (Iso.eq_comp_inv eU).2 ((Category.assoc _ _ _).trans hw)
-      change e.hom.left ≫ V.hom.hom =
+      show e.hom.left ≫ V.hom.hom =
         Spec.map (CommRingCat.ofHom (algebraMap A R₀.unop)) ≫ eU.inv ≫ U.hom.hom
       rw [← gw, ← Category.assoc, hw']
       exact Category.assoc _ _ _)
@@ -335,25 +335,25 @@ public theorem isParasitic_of_isAffine_cover (B : BigSite τ S)
     ((V : Y.Opens) : Set Y) ⊆ X.hom.hom ⁻¹' Set.range (U i).hom.hom}
   let W (k : K) : B.category :=
     Over.mk (ObjectProperty.homMk
-      (X := (⟨(k.2.val : Y.Opens).toScheme,
-        Scheme.size_lt_of_isOpenImmersion (k.2.val : Y.Opens).ι X.left.property⟩ :
+      (X := (⟨(k.2.1 : Y.Opens).toScheme,
+        Scheme.size_lt_of_isOpenImmersion (k.2.1 : Y.Opens).ι X.left.property⟩ :
           SchemeBelow B.cutoff))
-      (Y := (⟨S, B.base_mem⟩ : SchemeBelow B.cutoff)) ((k.2.val : Y.Opens).ι ≫ X.hom.hom))
+      (Y := (⟨S, B.base_mem⟩ : SchemeBelow B.cutoff)) ((k.2.1 : Y.Opens).ι ≫ X.hom.hom))
   let ι (k : K) : W k ⟶ X :=
-    Over.homMk (ObjectProperty.homMk (k.2.val : Y.Opens).ι) (ObjectProperty.hom_ext _ rfl)
-  have hrange (k : K) : Set.range ((k.2.val : Y.Opens).ι ≫ X.hom.hom) ⊆
+    Over.homMk (ObjectProperty.homMk (k.2.1 : Y.Opens).ι) (ObjectProperty.hom_ext _ rfl)
+  have hrange (k : K) : Set.range ((k.2.1 : Y.Opens).ι ≫ X.hom.hom) ⊆
       Set.range (U k.1).hom.hom := by
     rintro _ ⟨y, rfl⟩
-    have hy : (k.2.val : Y.Opens).ι y ∈ ((k.2.val : Y.Opens) : Set Y) := by
+    have hy : (k.2.1 : Y.Opens).ι y ∈ ((k.2.1 : Y.Opens) : Set Y) := by
       rw [← Scheme.Opens.range_ι]
       exact ⟨y, rfl⟩
-    exact k.2.property hy
+    exact k.2.2 hy
   have hW (k : K) : Subsingleton (F.val.obj (op (W k))) := by
     have : IsOpenImmersion (U k.1).hom.hom := (hU k.1).1
     have : IsAffine (U k.1).left.obj := (hU k.1).2.1
-    have : IsAffine (W k).left.obj := k.2.val.property
-    let l := IsOpenImmersion.lift (U k.1).hom.hom ((k.2.val : Y.Opens).ι ≫ X.hom.hom) (hrange k)
-    have hl : l ≫ (U k.1).hom.hom = (k.2.val : Y.Opens).ι ≫ X.hom.hom :=
+    have : IsAffine (W k).left.obj := k.2.1.2
+    let l := IsOpenImmersion.lift (U k.1).hom.hom ((k.2.1 : Y.Opens).ι ≫ X.hom.hom) (hrange k)
+    have hl : l ≫ (U k.1).hom.hom = (k.2.1 : Y.Opens).ι ≫ X.hom.hom :=
       IsOpenImmersion.lift_fac _ _ _
     let g : W k ⟶ U k.1 :=
       Over.homMk (ObjectProperty.homMk (X := (W k).left) (Y := (U k.1).left) l)
@@ -369,7 +369,7 @@ public theorem isParasitic_of_isAffine_cover (B : BigSite τ S)
     exact subsingleton_obj_of_flat_of_isAffine B F hF g (hU k.1).2.2
   have hS : Sieve.generate (Presieve.ofArrows W ι) ∈ B.topology X := by
     refine sieve_generate_mem_topology_of_coveringMorphismProperty B W ι
-      (fun k => @coveringMorphismProperty_of_isOpenImmersion τ _ _ (k.2.val : Y.Opens).ι
+      (fun k => @coveringMorphismProperty_of_isOpenImmersion τ _ _ (k.2.1 : Y.Opens).ι
         inferInstance) fun x => ?_
     obtain ⟨i, hi⟩ := Set.mem_iUnion.mp (hcov.symm ▸ Set.mem_univ (X.hom.hom x))
     have : IsOpenImmersion (U i).hom.hom := (hU i).1

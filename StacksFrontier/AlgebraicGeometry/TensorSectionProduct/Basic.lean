@@ -64,8 +64,7 @@ definitionally equal but not reducibly so; `Stacks.Ample.nonvanishingLocus` and
 `Stacks.ModuleStalk.maximalSmul` are keyed on the former while `Stacks.SectionProduct.pgerm` and
 `pstalkHom` are keyed on the latter, and instance search for the stalk module structure crosses
 neither. `Stacks.TensorSectionProduct.pgerm_eq_germ`, `pstalkHom_germ` and `exists_pstalkHom_eq`
-are the three bridges, each `rfl` or a term-mode application; this is the `def`-vs-`abbrev`
-mismatch in
+are the three bridges, each `rfl` or a term-mode application; this is the `def`-vs-`abbrev` mismatch in
 its stalk incarnation. For the same reason the presheaf-level `F.val ⊗ G.val` is never written in
 a type ascription — its monoidal structure is keyed on
   `(Stacks.SheafOfModules.TensorSheafification.structureSheaf _ _).obj` and is
@@ -102,6 +101,7 @@ quasi-separatedness of the source of a relatively ample module).
 
 @[expose] public noncomputable section
 
+attribute [local implicit_reducible] TopCat.Presheaf.IsSheaf
 
 open CategoryTheory Category AlgebraicGeometry Opposite MonoidalCategory TopologicalSpace
 open Stacks.Ample Stacks.ModuleStalk Stacks.SectionProduct
@@ -157,15 +157,16 @@ isomorphism, and the unit is a stalkwise bijection
 (`Stacks.SectionProduct.pstalkHom_toSheafify_bijective`). -/
 theorem surjective_pstalkHom_toTensorSection (x : X) :
     Function.Surjective (pstalkHom (toTensorSectionX F G) x) := by
-  have : IsIso (C := PresheafOfModulesOfCommRing X.presheaf)
-      (sheafifyIsoTensorObj X.presheaf (schemeSheafCondition X) F G).hom.val :=
-    ((SheafOfModules.forget _).mapIso
-      (sheafifyIsoTensorObj X.presheaf (schemeSheafCondition X) F G)).isIso_hom
   intro z
-  obtain ⟨v, hv⟩ := ((pstalkHom_bijective_of_isIso
-    (sheafifyIsoTensorObj X.presheaf (schemeSheafCondition X) F G).hom.val x).2.comp
-      (pstalkHom_toSheafify_bijective (F.val ⊗ G.val) x).2) z
-  exact ⟨v, (pstalkHom_comp _ _ x v).trans hv⟩
+  have hw : pstalkHom (tensorIsoObj F G).hom.val x
+      (pstalkHom (tensorIsoObj F G).inv.val x z) = z :=
+    ((pstalkHom_comp (tensorIsoObj F G).inv.val (tensorIsoObj F G).hom.val x z).symm.trans
+      (congrArg (fun φ : (F ⊗ G : X.Modules).val ⟶ (F ⊗ G : X.Modules).val =>
+        pstalkHom φ x z) (inv_val_hom_val F G))).trans (pstalkHom_id _ x z)
+  obtain ⟨v, hv⟩ := (pstalkHom_toSheafify_bijective (F.val ⊗ G.val) x).2
+    (pstalkHom (tensorIsoObj F G).inv.val x z)
+  exact ⟨v, (pstalkHom_comp _ _ x v).trans
+    ((congrArg (pstalkHom (tensorIsoObj F G).hom.val x) hv).trans hw)⟩
 
 end Surjective
 
@@ -219,7 +220,13 @@ theorem exists_smul_germ_tensorSection {W : X.Opens} (eF : Γ(F, W)) (eG : Γ(G,
           r • ((F ⊗ G : X.Modules).presheaf.germ W x hx).hom
             (Stacks.SectionTensorFormula.tensorSection F G eF eG) := by
     intro U hxU ξ
-    induction ξ using TensorProduct.inductionOn with
+    induction ξ using TensorProduct.induction_on with
+    | zero =>
+      refine ⟨0, ?_⟩
+      rw [zero_smul]
+      exact (congrArg ((F ⊗ G : X.Modules).presheaf.germ U x hxU).hom
+          (map_zero (ConcreteCategory.hom ((toTensorSectionX F G).app (op U))))).trans
+        (map_zero ((F ⊗ G : X.Modules).presheaf.germ U x hxU).hom)
     | add a b ha hb =>
       obtain ⟨r, hr⟩ := ha
       obtain ⟨r', hr'⟩ := hb

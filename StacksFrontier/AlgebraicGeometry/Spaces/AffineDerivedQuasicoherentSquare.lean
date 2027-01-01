@@ -88,7 +88,7 @@ and so applies to — the derived direct image with its derivation unit.  Carryi
 would weaken the statements for nothing.
 
 **Local priority raises.**  As in the neighbouring files on the small étale modules of an
-algebraic space, the two universe-pinned instances
+algebraic space, `SheafOfModules.instAbelian` is raised and the two universe-pinned instances
 `AlgebraicGeometry.Space.isGrothendieckAbelian_modules` and
 `AlgebraicGeometry.Space.enoughInjectives_modules` are made local, so that the homological
 instances on the modules are found at module universe `u`.  `HasDerivedCategory.standard` is
@@ -108,25 +108,13 @@ properties.
 * [Stacks Project, Tag 071X](https://stacks.math.columbia.edu/tag/071X)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.abelian_quasicoherentSheaves_algebraicSpace
-attribute [local instance]
-  AlgebraicGeometry.Space.isClosedUnderCokernels_quasicoherentSheaves_algebraicSpace
-attribute [local instance]
-  AlgebraicGeometry.Space.isClosedUnderKernels_quasicoherentSheaves_algebraicSpace
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteColimits_quasicoherentSheavesι
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteColimits_ι_quasicoherentSheaves
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_quasicoherentSheavesι
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_ι_quasicoherentSheaves
-attribute [local instance] AlgebraicGeometry.Space.quasicoherentPushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 attribute [local instance] HasDerivedCategory.standard
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -141,21 +129,21 @@ attribute [local instance] enoughInjectives_modules
 section
 
 variable (f : X ⟶ Y) (hf : IsAffineHom B S hS f.hom)
-    (Rf : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
-      DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
+    (Rf : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
+      DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
     (α : (modulePushforward B S hS f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rf)
     [Rf.IsRightDerivedFunctor α
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ))]
-    (hG9N : ∀ K : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ,
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))]
+    (hG9N : ∀ K : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ,
       (∀ n, (K.X n).IsQuasicoherentOnSite) →
-        IsIso (α.app ((HomotopyCategory.quotient (Modules.{u, u} B S hS X.obj X.property)
+        IsIso (α.app ((HomotopyCategory.quotient (Modules.{u, u} B S hS X.1 X.2)
           (ComplexShape.up ℤ)).obj K)))
     (hpush : PushforwardPreservesQuasicoherence B S hS f)
     (hcolim : PreservesFiniteColimits (quasicoherentPushforward B S hS f hpush))
 
 omit [Rf.IsRightDerivedFunctor α
-  (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ))] in
+  (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))] in
 include hG9N in
 /-- **The comparison `f_* ⟶ Rf_*` is invertible on the whole image of `K(QCoh(𝒪_X))`.**  An
 object of `K(QCoh(𝒪_X))` is the homotopy class of a complex of quasi-coherent modules, and the
@@ -177,7 +165,7 @@ theorem isIso_whiskerLeft_derivedModulePushforwardUnit :
       (((quasicoherentSheavesι B S hS X).mapHomotopyCategoryFactors
         (ComplexShape.up ℤ)).app M)).2
       (hG9N (((quasicoherentSheavesι B S hS X).mapHomologicalComplex
-        (ComplexShape.up ℤ)).obj M) fun n => (M.X n).property)
+        (ComplexShape.up ℤ)).obj M) fun n => (M.X n).2)
   exact NatIso.isIso_of_isIso_app _
 
 /-- **[Stacks, Tag 0G9N] for an affine morphism of algebraic spaces, as an isomorphism of
@@ -201,7 +189,7 @@ def mapDerivedCategoryQuasicoherentPushforwardCompιIso :
   letI := hcolim
   haveI := isIso_whiskerLeft_derivedModulePushforwardUnit B S hS f Rf α hG9N
   Localization.liftNatIso DerivedCategory.Qh
-    (HomotopyCategory.quasiIso (QuasicoherentSheaves.{u, u} B S hS X.obj X.property)
+    (HomotopyCategory.quasiIso (QuasicoherentSheaves.{u, u} B S hS X.1 X.2)
       (ComplexShape.up ℤ))
     (((quasicoherentPushforward B S hS f hpush).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         DerivedCategory.Qh) ⋙ (quasicoherentSheavesι B S hS Y).mapDerivedCategory)
@@ -244,23 +232,21 @@ functor becomes the derived inclusion, by
 def derivedQuasicoherentComparisonSquare :
     letI := hcolim
     (quasicoherentPushforward B S hS f hpush).mapDerivedCategory ⋙
-        quasicoherentDerivedComparisonSchemeUniverse B S hS Y.obj Y.property ⋙
+        quasicoherentDerivedComparisonSchemeUniverse B S hS Y.1 Y.2 ⋙
           (DerivedCategoryB.derivedCategoryB
             (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-              (Stacks.SheafOfModules.Tensor.ringSheaf
-                  (smallEtaleRingedSite B S hS Y.obj Y.property).O))).ι ≅
-      quasicoherentDerivedComparisonSchemeUniverse B S hS X.obj X.property ⋙
+              (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))).ι ≅
+      quasicoherentDerivedComparisonSchemeUniverse B S hS X.1 X.2 ⋙
         (DerivedCategoryB.derivedCategoryB
           (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-            (Stacks.SheafOfModules.Tensor.ringSheaf
-                (smallEtaleRingedSite B S hS X.obj X.property).O))).ι ⋙
+            (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))).ι ⋙
           Rf :=
   letI := hcolim
   Functor.isoWhiskerLeft (quasicoherentPushforward B S hS f hpush).mapDerivedCategory
-      (quasicoherentDerivedComparisonCompιIso B S hS Y.obj Y.property) ≪≫
+      (quasicoherentDerivedComparisonCompιIso B S hS Y.1 Y.2) ≪≫
     mapDerivedCategoryQuasicoherentPushforwardCompιIso B S hS f Rf α hG9N hpush hcolim ≪≫
     Functor.isoWhiskerRight
-      (quasicoherentDerivedComparisonCompιIso B S hS X.obj X.property).symm Rf ≪≫
+      (quasicoherentDerivedComparisonCompιIso B S hS X.1 X.2).symm Rf ≪≫
     Functor.associator _ _ _
 
 end

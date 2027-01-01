@@ -149,7 +149,7 @@ theorem exists_stage_appTop_eq (a : Γ((BigFppfOver.toScheme B S hS).obj κ.pt.o
     ((BigFppfOver.toScheme B S hS).map (D.map (IsCofiltered.minToLeft i k₀)).hom).appTop.hom t, ?_⟩
   rw [← ht, ← RingHom.comp_apply, ← CommRingCat.hom_comp, ← Scheme.Hom.comp_appTop,
     ← Functor.map_comp]
-  change ((BigFppfOver.toScheme B S hS).map ((κ.π.app j).hom ≫
+  show ((BigFppfOver.toScheme B S hS).map ((κ.π.app j).hom ≫
     (D.map (IsCofiltered.minToLeft i k₀)).hom)).appTop.hom t = _
   rw [cone_π_hom_comp]
   rfl
@@ -172,7 +172,7 @@ include hκ in
 /-- **`Γ(V', 𝒪) = colim Γ(V'_k, 𝒪)`, injectivity**, along the system `k ↦ V'_k`. -/
 theorem exists_stage_restrict_eq_zero {k : Over k₀}
     (s : ↥(Stacks.Cohomology.SiteModules.GlobalSectionRing (Stacks.SheafOfModules.Tensor.ringSheaf
-      (Space.smallEtaleRingedSite B S hS (stageSpace W k).obj (stageSpace W k).property).O)))
+      (Space.smallEtaleRingedSite B S hS (stageSpace W k).1 (stageSpace W k).2).O)))
     (hs : globalSectionsRingHomSite B S hS
       (ObjectProperty.homMk (stageA W k) : limitSpace w ⟶ stageSpace W k) s = 0) :
     ∃ (k' : Over k₀) (f : k' ⟶ k), globalSectionsRingHomSite B S hS
@@ -181,7 +181,7 @@ theorem exists_stage_restrict_eq_zero {k : Over k₀}
     (fun i => hD i) s hs
   let M := (W.baseChange k.hom).toStageModel
   let f : Over.mk (g ≫ k.hom) ⟶ k := Over.homMk g
-  let φ : (stageSpace W (Over.mk (g ≫ k.hom))).obj ⟶ (M.baseChange g).Y :=
+  let φ : (stageSpace W (Over.mk (g ≫ k.hom))).1 ⟶ (M.baseChange g).Y :=
     pullback.lift (stageQ W (Over.mk (g ≫ k.hom))) (stageHom W f) (stageHom_q W f).symm
   have hφ : φ ≫ M.baseChangeHom g = stageHom W f := pullback.lift_snd _ _ _
   refine ⟨Over.mk (g ≫ k.hom), f, ?_⟩
@@ -220,7 +220,7 @@ omit [IsCofiltered I] hD in
 theorem resL_comp_res {k k' : Over k₀} (f : k' ⟶ k) :
     (resL κ k').comp (res D f) = resL κ k := by
   rw [res, resL, ← CommRingCat.hom_comp, ← Scheme.Hom.comp_appTop, ← Functor.map_comp]
-  change ((BigFppfOver.toScheme B S hS).map
+  show ((BigFppfOver.toScheme B S hS).map
     ((κ.π.app k'.left).hom ≫ (D.map f.left).hom)).appTop.hom = _
   rw [cone_π_hom_comp]
 
@@ -229,13 +229,13 @@ omit [IsCofiltered I] hD in
 theorem resL_res {k k' : Over k₀} (f : k' ⟶ k) (a) : resL κ k' (res D f a) = resL κ k a :=
   congrArg (fun φ => φ a) (resL_comp_res (κ := κ) f)
 
-omit [IsCofiltered I] hD in
+omit [IsCofiltered I] in
 /-- The restrictions `A_k ⟶ A_{k'} ⟶ A_{k''}` compose to the restriction along `h ≫ f`. -/
 theorem res_comp_res {k k' k'' : Over k₀} (f : k' ⟶ k) (h : k'' ⟶ k') :
     (res D h).comp (res D f) = res D (h ≫ f) :=
   (appTop_map_comp_eq f h).symm
 
-omit [IsCofiltered I] hD in
+omit [IsCofiltered I] in
 /-- The restrictions `A_k ⟶ A_{k'} ⟶ A_{k''}` compose to the restriction along `h ≫ f`,
 elementwise. -/
 theorem res_res {k k' k'' : Over k₀} (f : k' ⟶ k) (h : k'' ⟶ k') (a) :
@@ -267,13 +267,13 @@ theorem cresL_comp_cres {k k' : Over k₀} (f : k' ⟶ k) :
     (cresL I₀ κ k').comp (cres I₀ f) = cresL I₀ κ k :=
   completionRingHom_comp_eq (resL_comp_res (κ := κ) f) _ _ _
 
-omit [IsCofiltered I] hD in
+omit [IsCofiltered I] in
 /-- The maps `A_k^∧ ⟶ A_{k'}^∧ ⟶ A_{k''}^∧` compose to the map along `h ≫ f`. -/
 theorem cres_comp_cres {k k' k'' : Over k₀} (f : k' ⟶ k) (h : k'' ⟶ k') :
     (cres I₀ h).comp (cres I₀ f) = cres I₀ (h ≫ f) :=
   completionRingHom_comp_eq (res_comp_res f h) _ _ _
 
-omit [IsCofiltered I] hD in
+omit [IsCofiltered I] in
 /-- The maps `A_k^∧ ⟶ A_{k'}^∧ ⟶ A_{k''}^∧` compose to the map along `h ≫ f`, elementwise. -/
 theorem cres_cres {k k' k'' : Over k₀} (f : k' ⟶ k) (h : k'' ⟶ k') (x) :
     cres I₀ h (cres I₀ f x) = cres I₀ (h ≫ f) x :=
@@ -319,7 +319,7 @@ theorem limit_torsion :
         ∀ x ∈ limitIdeal (κ := κ) I₀ ^ N, x * a = 0) ∧
       ∀ s : ↥(Stacks.Cohomology.SiteModules.GlobalSectionRing
           (Stacks.SheafOfModules.Tensor.ringSheaf
-            (Space.smallEtaleRingedSite B S hS (limitSpace w).obj (limitSpace w).property).O)),
+            (Space.smallEtaleRingedSite B S hS (limitSpace w).1 (limitSpace w).2).O)),
         ∀ x ∈ limitIdeal (κ := κ) I₀ ^ N,
           pullbackRingHom B κ.pt.obj (spaceHom κ.pt.obj (limitP w)) x * s ∈
             (pullbackRingHom B κ.pt.obj (spaceHom κ.pt.obj (limitP w))).range :=
@@ -334,7 +334,7 @@ theorem stage_torsion (k : Over k₀) :
         ∀ x ∈ stageIdeal I₀ k ^ N, x * a = 0) ∧
       ∀ s : ↥(Stacks.Cohomology.SiteModules.GlobalSectionRing
           (Stacks.SheafOfModules.Tensor.ringSheaf
-            (Space.smallEtaleRingedSite B S hS (stageSpace W k).obj (stageSpace W k).property).O)),
+            (Space.smallEtaleRingedSite B S hS (stageSpace W k).1 (stageSpace W k).2).O)),
         ∀ x ∈ stageIdeal I₀ k ^ N,
           pullbackRingHom B (D.obj k.left).obj (spaceHom _ (stageQ W k)) x * s ∈
             (pullbackRingHom B (D.obj k.left).obj (spaceHom _ (stageQ W k))).range :=
@@ -345,7 +345,7 @@ omit [IsCofiltered I] hD in
 quasi-compact. -/
 theorem limit_hqc (n : ℕ) :
     IsQuasiCompactSpace B S hS (fibreSpace κ.pt.obj (limitIdeal (κ := κ) I₀)
-      (spaceHom κ.pt.obj (limitP w)) n).obj :=
+      (spaceHom κ.pt.obj (limitP w)) n).1 :=
   isQuasiCompactSpace_fibreSpace _ _ _ w.isProper_p n
 
 
@@ -353,7 +353,7 @@ omit [IsCofiltered I] hpt in
 /-- Every fibre space of `spaceHom _ (stageQ W k)` along `stageIdeal I₀ k` is quasi-compact. -/
 theorem stage_hqc (k : Over k₀) (n : ℕ) :
     IsQuasiCompactSpace B S hS (fibreSpace (D.obj k.left).obj (stageIdeal I₀ k)
-      (spaceHom _ (stageQ W k)) n).obj :=
+      (spaceHom _ (stageQ W k)) n).1 :=
   isQuasiCompactSpace_fibreSpace _ _ _ (isProper_stageQ W k) n
 
 include hκ hZI₀ in
@@ -385,7 +385,7 @@ theorem exists_stage_of_limitAlpha_eq_zero
   · have e₁ := completionRingHom_algebraMap (resL κ k') (stageIdeal_map_limit I₀ k').le (res D f t)
     exact e₁.trans ((congrArg (algebraMap _ _) ((resL_res f t).trans ht)).trans hya)
 
-omit [IsCofiltered I] hD in
+omit [IsCofiltered I] in
 /-- The restriction `A_k ⟶ A_{k''}` along `h ≫ f` is the composite of the restrictions along `f`
 and `h`, elementwise. -/
 theorem appTop_map_comp_apply {k k' k'' : Over k₀} (f : k' ⟶ k) (h : k'' ⟶ k')

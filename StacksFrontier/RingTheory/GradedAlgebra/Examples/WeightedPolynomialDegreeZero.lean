@@ -1,6 +1,5 @@
 module
 
-public import Mathlib.Algebra.MvPolynomial.Coeff
 public import Mathlib.RingTheory.MvPolynomial.Ideal
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.RingTheory.GradedAlgebra.Examples.WeightedPolynomial
@@ -86,6 +85,19 @@ lemma monomial_fin3_eq {k : Type*} [CommSemiring k] (d : Fin 3 →₀ ℕ) (c : 
   simp
   ring
 
+/-- A monomial in two variables, written out as a product of powers. -/
+lemma monomial_fin2_eq {k : Type*} [CommSemiring k] (d : Fin 2 →₀ ℕ) (c : k) :
+    MvPolynomial.monomial d c = MvPolynomial.C c *
+      MvPolynomial.X 0 ^ d 0 * MvPolynomial.X 1 ^ d 1 := by
+  have hd : d = Finsupp.single 0 (d 0) + Finsupp.single 1 (d 1) := by
+    ext i
+    fin_cases i <;> simp
+  rw [MvPolynomial.monomial_eq, hd,
+    Finsupp.prod_add_index' (fun _ => by simp) (fun _ _ _ => by simp [pow_add]),
+    Finsupp.prod_single_index (by simp), Finsupp.prod_single_index (by simp)]
+  simp
+  ring
+
 /-- The toric map `X₀ ↦ X₀³`, `X₁ ↦ X₀X₁`, `X₂ ↦ X₁³` into the polynomial algebra on two
 variables; it kills the relation `X₀X₂ - X₁³`. -/
 def toricMap (k : Type u) [CommRing k] :
@@ -140,18 +152,18 @@ lemma exponentImage_injective_of_canonical {d e : Fin 3 →₀ ℕ}
     simpa [exponentImage, Finsupp.add_apply, Finsupp.single_apply] using this
   ext i
   fin_cases i
-  · change d 0 = e 0
+  · show d 0 = e 0
     rcases hd with hd | hd <;> rcases he with he | he <;> omega
-  · change d 1 = e 1
+  · show d 1 = e 1
     omega
-  · change d 2 = e 2
+  · show d 2 = e 2
     rcases hd with hd | hd <;> rcases he with he | he <;> omega
 
 /-- The toric map sends the monomial with exponent vector `d` to the monomial with exponent
 vector `exponentImage d` and the same coefficient. -/
 lemma toricMap_monomial (k : Type u) [CommRing k] (d : Fin 3 →₀ ℕ) (c : k) :
     toricMap k (MvPolynomial.monomial d c) = MvPolynomial.monomial (exponentImage d) c := by
-  rw [monomial_fin3_eq, MvPolynomial.monomial_fin_two]
+  rw [monomial_fin3_eq, monomial_fin2_eq]
   simp [toricMap, MvPolynomial.aeval_X]
   simp [exponentImage, Finsupp.add_apply, ← pow_mul, mul_pow]
   ring_nf
@@ -179,7 +191,7 @@ lemma quotient_monomial_normal (k : Type u) [CommRing k] (d : Fin 3 →₀ ℕ) 
   rw [monomial_fin3_eq, monomial_fin3_eq]
   simp only [map_mul, map_pow]
   rw [normalizedExponent_apply0, normalizedExponent_apply1, normalizedExponent_apply2]
-  change Cc * U ^ d 0 * V ^ d 1 * W ^ d 2 =
+  show Cc * U ^ d 0 * V ^ d 1 * W ^ d 2 =
     Cc * U ^ (d 0 - m) * V ^ (d 1 + 3 * m) * W ^ (d 2 - m)
   have hU : U ^ d 0 = U ^ (d 0 - m) * U ^ m := by rw [← pow_add, Nat.sub_add_cancel hm0]
   have hW : W ^ d 2 = W ^ (d 2 - m) * W ^ m := by rw [← pow_add, Nat.sub_add_cancel hm2]
@@ -330,7 +342,7 @@ lemma val_u (E : WeightedPolynomialSituation) :
   simpa [pow_one] using
     (HomogeneousLocalization.Away.val_mk E.naturalGrading (f := E.z) 1
       (MvPolynomial.isWeightedHomogeneous_X E.k E.naturalWeight 2) (E.x ^ 3) (by
-        change MvPolynomial.IsWeightedHomogeneous E.naturalWeight (E.x ^ 3)
+        show MvPolynomial.IsWeightedHomogeneous E.naturalWeight (E.x ^ 3)
           (1 • E.naturalWeight 2)
         simpa [WeightedPolynomialSituation.naturalWeight, WeightedPolynomialSituation.x] using
           (MvPolynomial.isWeightedHomogeneous_X E.k E.naturalWeight 0).pow 3))
@@ -343,7 +355,7 @@ lemma val_v (E : WeightedPolynomialSituation) :
   simpa [pow_one] using
     (HomogeneousLocalization.Away.val_mk E.naturalGrading (f := E.z) 1
       (MvPolynomial.isWeightedHomogeneous_X E.k E.naturalWeight 2) (E.x * E.y) (by
-        change MvPolynomial.IsWeightedHomogeneous E.naturalWeight (E.x * E.y)
+        show MvPolynomial.IsWeightedHomogeneous E.naturalWeight (E.x * E.y)
           (1 • E.naturalWeight 2)
         simpa [WeightedPolynomialSituation.naturalWeight, WeightedPolynomialSituation.x,
           WeightedPolynomialSituation.y] using
@@ -358,7 +370,7 @@ lemma val_w (E : WeightedPolynomialSituation) :
   unfold WeightedPolynomialSituation.w
   exact HomogeneousLocalization.Away.val_mk E.naturalGrading (f := E.z) 2
     (MvPolynomial.isWeightedHomogeneous_X E.k E.naturalWeight 2) (E.y ^ 3) (by
-      change MvPolynomial.IsWeightedHomogeneous E.naturalWeight (E.y ^ 3)
+      show MvPolynomial.IsWeightedHomogeneous E.naturalWeight (E.y ^ 3)
         (2 • E.naturalWeight 2)
       simpa [WeightedPolynomialSituation.naturalWeight, WeightedPolynomialSituation.y] using
         (MvPolynomial.isWeightedHomogeneous_X E.k E.naturalWeight 1).pow 3)
@@ -392,21 +404,21 @@ lemma evalAtZOneLocalization_mk (E : WeightedPolynomialSituation) (a : E.S) (n :
 /-- Evaluation at `z = 1` sends `u` to `X₀³`. -/
 lemma specialize_u (E : WeightedPolynomialSituation) :
     specialize E E.u = MvPolynomial.X 0 ^ 3 := by
-  change evalAtZOneLocalization E (HomogeneousLocalization.val E.u) = _
+  show evalAtZOneLocalization E (HomogeneousLocalization.val E.u) = _
   rw [val_u]
   convert evalAtZOneLocalization_mk E (E.x ^ 3) 1 using 1 <;> simp [evalAtZOne]
 
 /-- Evaluation at `z = 1` sends `v` to `X₀X₁`. -/
 lemma specialize_v (E : WeightedPolynomialSituation) :
     specialize E E.v = MvPolynomial.X 0 * MvPolynomial.X 1 := by
-  change evalAtZOneLocalization E (HomogeneousLocalization.val E.v) = _
+  show evalAtZOneLocalization E (HomogeneousLocalization.val E.v) = _
   rw [val_v]
   convert evalAtZOneLocalization_mk E (E.x * E.y) 1 using 1 <;> simp [evalAtZOne]
 
 /-- Evaluation at `z = 1` sends `w` to `X₁³`. -/
 lemma specialize_w (E : WeightedPolynomialSituation) :
     specialize E E.w = MvPolynomial.X 1 ^ 3 := by
-  change evalAtZOneLocalization E (HomogeneousLocalization.val E.w) = _
+  show evalAtZOneLocalization E (HomogeneousLocalization.val E.w) = _
   rw [val_w]
   convert evalAtZOneLocalization_mk E (E.y ^ 3) 2 using 1
   simp [evalAtZOne]
@@ -415,7 +427,7 @@ lemma specialize_w (E : WeightedPolynomialSituation) :
 lemma cubic_relation_maps_to_zero (E : WeightedPolynomialSituation) :
     presentationMap E (MvPolynomial.X 0 * MvPolynomial.X 2 - MvPolynomial.X 1 ^ 3) = 0 := by
   simp only [map_sub, map_mul, map_pow, presentationMap_X]
-  change E.u * E.w - E.v ^ 3 = 0
+  show E.u * E.w - E.v ^ 3 = 0
   apply HomogeneousLocalization.val_injective
   rw [HomogeneousLocalization.val_sub, HomogeneousLocalization.val_mul,
     HomogeneousLocalization.val_pow, val_u, val_v, val_w, Localization.mk_mul,
@@ -424,7 +436,7 @@ lemma cubic_relation_maps_to_zero (E : WeightedPolynomialSituation) :
         ⟨E.z ^ 2, Submonoid.pow_mem _ (Submonoid.mem_powers E.z) 2⟩ =
       (⟨E.z, Submonoid.mem_powers E.z⟩ : Submonoid.powers E.z) ^ 3 := by
     apply Subtype.ext
-    change E.z * E.z ^ 2 = E.z ^ 3
+    show E.z * E.z ^ 2 = E.z ^ 3
     ring
   have hn : E.x ^ 3 * E.y ^ 3 = (E.x * E.y) ^ 3 := by ring
   rw [hd, hn, sub_self]
@@ -489,7 +501,7 @@ lemma evalAtZOne_monomial (E : WeightedPolynomialSituation) (d : Fin 3 →₀ �
     (c : E.k) :
     evalAtZOne E (MvPolynomial.monomial d c) =
       MvPolynomial.monomial (exponentPair d) c := by
-  rw [monomial_fin3_eq, MvPolynomial.monomial_fin_two]
+  rw [monomial_fin3_eq, monomial_fin2_eq]
   simp [evalAtZOne, exponentPair, MvPolynomial.aeval_X, Finsupp.add_apply]
 
 /-- A weighted homogeneous polynomial killed by evaluation at `z = 1` is zero: its
@@ -537,15 +549,15 @@ lemma specialize_presentationMap (E : WeightedPolynomialSituation)
       (toricMap E.k).toRingHom := by
     apply MvPolynomial.ringHom_ext
     · intro c
-      change specialize E (presentationMap E (MvPolynomial.C c)) =
+      show specialize E (presentationMap E (MvPolynomial.C c)) =
         toricMap E.k (MvPolynomial.C c)
       simp only [presentationMap, toricMap, MvPolynomial.aeval_C]
-      change specialize E (algebraMap E.k E.R c) = MvPolynomial.C c
+      show specialize E (algebraMap E.k E.R c) = MvPolynomial.C c
       unfold specialize
-      change evalAtZOneLocalization E
+      show evalAtZOneLocalization E
         (HomogeneousLocalization.val (algebraMap E.k E.R c)) = MvPolynomial.C c
       simp only [evalAtZOneLocalization]
-      change Localization.awayLift (evalAtZOne E).toRingHom E.z
+      show Localization.awayLift (evalAtZOne E).toRingHom E.z
           (isUnit_iff_exists_inv.mpr ⟨1, by simp [evalAtZOne]⟩)
           (Localization.mk (MvPolynomial.C c) 1) = MvPolynomial.C c
       rw [Localization.mk_one_eq_algebraMap]
@@ -561,7 +573,7 @@ lemma specialize_degreeZeroRingMap (E : WeightedPolynomialSituation)
     (q : MvPolynomial (Fin 3) E.k ⧸ cubicRelationIdeal E.k) :
     specialize E (degreeZeroRingMap E q) = toricMapQuotient E.k q := by
   obtain ⟨p, rfl⟩ := Ideal.Quotient.mk_surjective q
-  change specialize E (presentationMap E p) = _
+  show specialize E (presentationMap E p) = _
   rw [specialize_presentationMap E p, toricMapQuotient_mk]
 
 /-- The map `k[X₀, X₁, X₂] / (X₀X₂ - X₁³) → S₍z₎` is injective. -/
@@ -579,7 +591,7 @@ lemma specialize_mk (E : WeightedPolynomialSituation) (n : ℕ) (p : E.S)
     specialize E (HomogeneousLocalization.Away.mk E.naturalGrading (f := E.z)
       (MvPolynomial.isWeightedHomogeneous_X E.k E.naturalWeight 2) n p hp) =
       evalAtZOne E p := by
-  change evalAtZOneLocalization E
+  show evalAtZOneLocalization E
     (HomogeneousLocalization.val
       (HomogeneousLocalization.Away.mk E.naturalGrading (f := E.z)
         (MvPolynomial.isWeightedHomogeneous_X E.k E.naturalWeight 2) n p hp)) = _
@@ -621,7 +633,7 @@ lemma degreeZeroRingMap_surjective (E : WeightedPolynomialSituation) :
           (MvPolynomial.mem_weightedHomogeneousSubmodule _ _ _ _).2
             (MvPolynomial.isWeightedHomogeneous_C E.naturalWeight c)
         let c₀ : B := ⟨MvPolynomial.C c, hc⟩
-        change (c₀ : E.S) ∈ _
+        show (c₀ : E.S) ∈ _
         exact (Algebra.adjoin B
           (Set.range (MvPolynomial.X : Fin 3 → E.S))).algebraMap_mem c₀
     | add p q hp hq => exact (Algebra.adjoin B _).add_mem hp hq
@@ -706,7 +718,7 @@ public noncomputable def degreeZeroRingEquiv (E : WeightedPolynomialSituation) :
 public theorem degreeZeroRingEquiv_mk_X (E : WeightedPolynomialSituation) (i : Fin 3) :
     degreeZeroRingEquiv E (Ideal.Quotient.mk (cubicRelationIdeal E.k) (MvPolynomial.X i)) =
       ![E.u, E.v, E.w] i := by
-  change degreeZeroRingMap E
+  show degreeZeroRingMap E
     (Ideal.Quotient.mk (cubicRelationIdeal E.k) (MvPolynomial.X i)) = _
   rw [degreeZeroRingMap_quotient_mk]
   exact presentationMap_X E i

@@ -41,9 +41,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 neighborhood: the residue field of its distinguished point, mapping to the space. -/
 def neighborhoodFieldPoint (U : ElementaryEtaleNeighborhood B S hS X hX x) :
     FieldValuedPoint B S hS X where
-  carrier := U.scheme.left.obj.residueField U.point
+  carrier := U.scheme.left.1.residueField U.point
   contained := U.residueField_contained
-  toBase := U.scheme.left.obj.fromSpecResidueField U.point ≫ U.scheme.hom.hom
+  toBase := U.scheme.left.1.fromSpecResidueField U.point ≫ U.scheme.hom.1
   value := yonedaEquiv
     (yoneda.map (residueFieldMap B S hS U.scheme U.point U.residueField_contained) ≫ U.toSpace)
 
@@ -65,15 +65,15 @@ theorem neighborhoodFieldPoint_class (U : ElementaryEtaleNeighborhood B S hS X h
 /-- The morphism of residue-field points of the big site induced by a morphism of objects of
 the site carrying a chosen point to a chosen point. -/
 def pointedResidueFieldMap {V W : BigFppfOver B S hS} (f : V ⟶ W)
-    (v : V.left.obj) (w : W.left.obj) (hf : f.left.hom v = w)
-    (hv : B.Contains (Spec (.of (V.left.obj.residueField v))))
-    (hw : B.Contains (Spec (.of (W.left.obj.residueField w)))) :
+    (v : V.left.1) (w : W.left.1) (hf : f.left.1 v = w)
+    (hv : B.Contains (Spec (.of (V.left.1.residueField v))))
+    (hw : B.Contains (Spec (.of (W.left.1.residueField w)))) :
     residueFieldObject B S hS V v hv ⟶ residueFieldObject B S hS W w hw := by
   let rV := residueFieldMap B S hS V v hv
   let rW := residueFieldMap B S hS W w hw
-  let φ := Spec.map ((W.left.obj.residueFieldCongr hf).inv ≫ f.left.hom.residueFieldMap v)
-  have hφ : φ ≫ W.left.obj.fromSpecResidueField w =
-      V.left.obj.fromSpecResidueField v ≫ f.left.hom := by
+  let φ := Spec.map ((W.left.1.residueFieldCongr hf).inv ≫ f.left.1.residueFieldMap v)
+  have hφ : φ ≫ W.left.1.fromSpecResidueField w =
+      V.left.1.fromSpecResidueField v ≫ f.left.1 := by
     dsimp [φ]
     rw [Spec.map_comp, Category.assoc]
     simp
@@ -85,15 +85,15 @@ def pointedResidueFieldMap {V W : BigFppfOver B S hS} (f : V ⟶ W)
 /-- The morphism of residue-field points induced by a pointed morphism lies over that
 morphism. -/
 theorem pointedResidueFieldMap_comp {V W : BigFppfOver B S hS} (f : V ⟶ W)
-    (v : V.left.obj) (w : W.left.obj) (hf : f.left.hom v = w)
-    (hv : B.Contains (Spec (.of (V.left.obj.residueField v))))
-    (hw : B.Contains (Spec (.of (W.left.obj.residueField w)))) :
+    (v : V.left.1) (w : W.left.1) (hf : f.left.1 v = w)
+    (hv : B.Contains (Spec (.of (V.left.1.residueField v))))
+    (hw : B.Contains (Spec (.of (W.left.1.residueField w)))) :
     pointedResidueFieldMap B S hS f v w hf hv hw ≫ residueFieldMap B S hS W w hw =
       residueFieldMap B S hS V v hv ≫ f := by
   apply Over.OverMorphism.ext
   apply B.inclusion.map_injective
-  change Spec.map ((W.left.obj.residueFieldCongr hf).inv ≫ f.left.hom.residueFieldMap v) ≫
-    W.left.obj.fromSpecResidueField w = V.left.obj.fromSpecResidueField v ≫ f.left.hom
+  show Spec.map ((W.left.1.residueFieldCongr hf).inv ≫ f.left.1.residueFieldMap v) ≫
+    W.left.1.fromSpecResidueField w = V.left.1.fromSpecResidueField v ≫ f.left.1
   rw [Spec.map_comp, Category.assoc]
   simp
 

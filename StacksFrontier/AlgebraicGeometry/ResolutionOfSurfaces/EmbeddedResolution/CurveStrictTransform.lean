@@ -226,16 +226,16 @@ private theorem isEffectiveCartierDivisor_of_isLocallyPrincipal_of_preimage_comp
     Stacks.Divisors.IsEffectiveCartierDivisor J := by
   refine Stacks.Divisors.isEffectiveCartierDivisor_of_forall_mem_support J fun x _ ↦ ?_
   obtain ⟨U, hxU, a, ha⟩ := hJ x
-  have hbo : T.basicOpen a = U.val ⊓ J.support.compl :=
+  have hbo : T.basicOpen a = U.1 ⊓ J.support.compl :=
     Stacks.Divisors.basicOpen_eq_inf_compl_support_of_ideal_eq_span J U a ha
-  have hpre : q ⁻¹ᵁ T.basicOpen a = q ⁻¹ᵁ U.val := by
+  have hpre : q ⁻¹ᵁ T.basicOpen a = q ⁻¹ᵁ U.1 := by
     rw [hbo, Scheme.Hom.preimage_inf, hq, inf_top_eq]
-  have hle : q ⁻¹ᵁ U.val ≤ q ⁻¹ᵁ T.basicOpen a := le_of_eq hpre.symm
+  have hle : q ⁻¹ᵁ U.1 ≤ q ⁻¹ᵁ T.basicOpen a := le_of_eq hpre.symm
   have hfac : T.presheaf.map (homOfLE (T.basicOpen_le a)).op ≫
-      q.appLE (T.basicOpen a) (q ⁻¹ᵁ U.val) hle = q.app U.val := by
+      q.appLE (T.basicOpen a) (q ⁻¹ᵁ U.1) hle = q.app U.1 := by
     rw [Scheme.Hom.map_appLE]
     exact Scheme.Hom.appLE_eq_app q
-  have key : ∀ c : Γ(T, U.val), c * a = 0 → c = 0 := by
+  have key : ∀ c : Γ(T, U.1), c * a = 0 → c = 0 := by
     intro c hc
     have hres : (T.presheaf.map (homOfLE (T.basicOpen_le a)).op).hom c = 0 := by
       have hu : IsUnit ((T.presheaf.map (homOfLE (T.basicOpen_le a)).op).hom a) :=
@@ -244,9 +244,9 @@ private theorem isEffectiveCartierDivisor_of_isLocallyPrincipal_of_preimage_comp
           (T.presheaf.map (homOfLE (T.basicOpen_le a)).op).hom a = 0 := by
         rw [← map_mul, hc, map_zero]
       exact hu.mul_left_eq_zero.mp hmul
-    have hzero : (q.app U.val).hom c = 0 := by
+    have hzero : (q.app U.1).hom c = 0 := by
       rw [← hfac, CommRingCat.comp_apply, hres, map_zero]
-    refine q.app_injective U.val ?_
+    refine q.app_injective U.1 ?_
     rw [map_zero]
     exact hzero
   refine ⟨U, a, hxU, ha, mem_nonZeroDivisors_iff.mpr ⟨fun c hc ↦ key c ?_, key⟩⟩
@@ -343,7 +343,7 @@ private theorem exists_notMem_forall_mul_eq_zero [IsNoetherianRing A] (p : Ideal
     have h0 : algebraMap A S a = 0 :=
       eq_zero_of_mul_eq_zero_of_isRegular hy (by rw [← map_mul, (hmem a).1 haJ, map_zero])
     obtain ⟨m, hm⟩ := (IsLocalization.map_eq_zero_iff p.primeCompl S a).1 h0
-    exact ⟨m.val, m.property, hm⟩
+    exact ⟨m.1, m.2, hm⟩
   choose! d hdp hdz using hkill
   have hprod : (∏ a ∈ s, d a) ∈ p.primeCompl :=
     Submonoid.prod_mem _ fun a ha => hdp a ha
@@ -380,7 +380,7 @@ private theorem isRegular_algebraMap_of_forall_mul_eq_zero {c y : A}
   obtain ⟨m', hm'⟩ := (IsLocalization.map_eq_zero_iff (Submonoid.powers c) T (a * y)).1 hzero
   have ha0 : algebraMap A T a = 0 := by
     refine (IsLocalization.map_eq_zero_iff (Submonoid.powers c) T a).2
-      ⟨⟨c * (m' : A), Submonoid.mul_mem _ (Submonoid.mem_powers c) m'.property⟩, ?_⟩
+      ⟨⟨c * (m' : A), Submonoid.mul_mem _ (Submonoid.mem_powers c) m'.2⟩, ?_⟩
     calc c * (m' : A) * a = c * ((m' : A) * a) := by ring
       _ = 0 := hc _ (by rw [mul_assoc]; exact hm')
   exact (IsUnit.mul_left_eq_zero
@@ -408,17 +408,16 @@ private theorem isEffectiveCartierDivisor_of_stalk_regular_principal
   obtain ⟨W, hxW, hWprin⟩ := hprin x
   obtain ⟨y, hy⟩ := hWprin
   have : IsNoetherianRing Γ(X, W) := IsLocallyNoetherian.component_noetherian W
-  let q : PrimeSpectrum Γ(X, W) := W.property.primeIdealOf ⟨x, hxW⟩
+  let q : PrimeSpectrum Γ(X, W) := W.2.primeIdealOf ⟨x, hxW⟩
   let p : Ideal Γ(X, W) := q.asIdeal
   have : p.IsPrime := q.isPrime
   let _ : Algebra Γ(X, W) (X.presheaf.stalk x) := X.presheaf.algebra_section_stalk ⟨x, hxW⟩
-  have : IsLocalization p.primeCompl (X.presheaf.stalk
-      x) := W.property.isLocalization_stalk ⟨x, hxW⟩
+  have : IsLocalization p.primeCompl (X.presheaf.stalk x) := W.2.isLocalization_stalk ⟨x, hxW⟩
   have hyreg : _root_.IsRegular (algebraMap Γ(X, W) (X.presheaf.stalk x) y) := by
     have hstalk : IdealSheafData.stalk I x =
         Ideal.span {algebraMap Γ(X, W) (X.presheaf.stalk x) y} := by
       have h1 : IdealSheafData.stalk I x =
-          Ideal.span {(X.presheaf.germ W.val x hxW).hom y} := by
+          Ideal.span {(X.presheaf.germ W.1 x hxW).hom y} := by
         rw [AlgebraicGeometry.IdealSheafData.stalk_eq_map_germ I x W hxW, hy, Ideal.map_span,
           Set.image_singleton]
       exact h1
@@ -431,18 +430,18 @@ private theorem isEffectiveCartierDivisor_of_stalk_regular_principal
   obtain ⟨c, hcp, hc⟩ :=
     exists_notMem_forall_mul_eq_zero p (X.presheaf.stalk x) y hyreg
   let V := X.affineBasicOpen c
-  have hxV : x ∈ V.val := by
+  have hxV : x ∈ V.1 := by
     refine (X.mem_basicOpen' c ⟨x, hxW⟩).2 ?_
-    change IsUnit (algebraMap Γ(X, W) (X.presheaf.stalk x) c)
+    show IsUnit (algebraMap Γ(X, W) (X.presheaf.stalk x) c)
     exact IsLocalization.map_units (M := p.primeCompl) _ ⟨c, hcp⟩
   let _ : Algebra Γ(X, W) Γ(X, V) :=
     (X.presheaf.map (homOfLE (X.basicOpen_le c)).op).hom.toAlgebra
-  have : IsLocalization.Away c Γ(X, V) := W.property.isLocalization_basicOpen c
-  refine ⟨V.val, V.property, hxV, algebraMap Γ(X, W) Γ(X, V) y,
+  have : IsLocalization.Away c Γ(X, V) := W.2.isLocalization_basicOpen c
+  refine ⟨V.1, V.2, hxV, algebraMap Γ(X, W) Γ(X, V) y,
     isRegular_algebraMap_of_forall_mul_eq_zero hc _, ?_⟩
   have hmapI : I.ideal V = (I.ideal W).map (algebraMap Γ(X, W) Γ(X, V)) := by
     rw [← I.map_ideal (X.basicOpen_le c)]; rfl
-  rw [show I.ideal ⟨V.val, V.property⟩ = I.ideal V from rfl, hmapI, hy, Ideal.map_span,
+  rw [show I.ideal ⟨V.1, V.2⟩ = I.ideal V from rfl, hmapI, hy, Ideal.map_span,
     Set.image_singleton]
 
 /-- The quasi-coherent ideal of the strict transform of the closed subscheme cut out by `I`
@@ -465,7 +464,7 @@ private theorem exceptionalComplement_centerIdeal {X : Scheme.{u}} (I : X.IdealS
       (pullback.fst I.subschemeι
           (AlgebraicGeometry.blowUpToBase (centerIdeal p hp)) ≫ I.subschemeι) ⁻¹ᵁ
         (centerIdeal p hp).support.compl := by
-  change pullback.snd I.subschemeι (AlgebraicGeometry.blowUpToBase (centerIdeal p hp)) ⁻¹ᵁ
+  show pullback.snd I.subschemeι (AlgebraicGeometry.blowUpToBase (centerIdeal p hp)) ⁻¹ᵁ
       ((centerIdeal p hp).comap
         (AlgebraicGeometry.blowUpToBase (centerIdeal p hp))).support.compl = _
   rw [← Stacks.Blowup.preimage_compl_support (centerIdeal p hp)
@@ -480,7 +479,7 @@ private theorem strictTransformCenterIdeal_eq_ker {X : Scheme.{u}} (I : X.IdealS
       (Scheme.Opens.ι ((pullback.fst I.subschemeι
           (AlgebraicGeometry.blowUpToBase (centerIdeal p hp)) ≫ I.subschemeι) ⁻¹ᵁ
         (centerIdeal p hp).support.compl)).ker := by
-  change Stacks.StrictTransform.ideal I.subschemeι
+  show Stacks.StrictTransform.ideal I.subschemeι
       (AlgebraicGeometry.blowUpToBase (centerIdeal p hp))
       (AlgebraicGeometry.exceptionalIdeal (centerIdeal p hp)) = _
   rw [Stacks.StrictTransform.ideal_eq_ker_ι, exceptionalComplement_centerIdeal]
@@ -582,8 +581,8 @@ private theorem exists_curve_parameter_at_ambient_closed_point
 
 
 private theorem centerIdeal_ideal {X : Scheme.{u}} (p : X)
-    (hp : IsClosed ({p} : Set X)) (U : X.affineOpens) (hpU : p ∈ U.val) :
-    (centerIdeal p hp).ideal U = (U.property.primeIdealOf ⟨p, hpU⟩).asIdeal := by
+    (hp : IsClosed ({p} : Set X)) (U : X.affineOpens) (hpU : p ∈ U.1) :
+    (centerIdeal p hp).ideal U = (U.2.primeIdealOf ⟨p, hpU⟩).asIdeal := by
   obtain ⟨U, hU⟩ := U
   change IsAffineOpen U at hU
   rw [centerIdeal, Scheme.IdealSheafData.vanishingIdeal_ideal]
@@ -595,7 +594,7 @@ private theorem centerIdeal_ideal {X : Scheme.{u}} (p : X)
         hU.fromSpec.isOpenEmbedding.injective (hz.trans (hU.fromSpec_primeIdealOf ⟨p, hpU⟩).symm)
     · rintro rfl
       exact hU.fromSpec_primeIdealOf ⟨p, hpU⟩
-  change PrimeSpectrum.vanishingIdeal (hU.fromSpec ⁻¹' ({p} : Set X)) = _
+  show PrimeSpectrum.vanishingIdeal (hU.fromSpec ⁻¹' ({p} : Set X)) = _
   exact (congrArg PrimeSpectrum.vanishingIdeal hpre).trans
     (PrimeSpectrum.vanishingIdeal_singleton _)
 
@@ -666,7 +665,7 @@ private theorem transformToBlowUp_comp_toBase {X : Scheme.{u}}
     (I : X.IdealSheafData) (p : X) (hp : IsClosed ({p} : Set X)) :
     transformToBlowUp I p hp ≫ (AlgebraicGeometry.blowUpToBase (centerIdeal p hp)) =
       transformToCurve I p hp ≫ I.subschemeι := by
-  change ((strictTransformCenterIdeal I p hp).subschemeι ≫
+  show ((strictTransformCenterIdeal I p hp).subschemeι ≫
       pullback.snd I.subschemeι (AlgebraicGeometry.blowUpToBase (centerIdeal p hp))) ≫
       AlgebraicGeometry.blowUpToBase (centerIdeal p hp) =
     ((strictTransformCenterIdeal I p hp).subschemeι ≫
@@ -704,7 +703,7 @@ private theorem mem_range_of_mem_support_ker {X C : Scheme.{u}} (f : C ⟶ X)
 public theorem isClosedImmersion_transformToBlowUp {X : Scheme.{u}}
     (I : X.IdealSheafData) (p : X) (hp : IsClosed ({p} : Set X)) :
     IsClosedImmersion (transformToBlowUp I p hp) := by
-  change IsClosedImmersion ((strictTransformCenterIdeal I p hp).subschemeι ≫
+  show IsClosedImmersion ((strictTransformCenterIdeal I p hp).subschemeι ≫
     pullback.snd I.subschemeι (AlgebraicGeometry.blowUpToBase (centerIdeal p hp)))
   infer_instance
 
@@ -715,10 +714,10 @@ public theorem mem_exceptionalIdeal_support_iff {X : Scheme.{u}}
     (q : (AlgebraicGeometry.blowUp (centerIdeal p hp))) :
     q ∈ (AlgebraicGeometry.exceptionalIdeal (centerIdeal p hp)).support ↔
       (AlgebraicGeometry.blowUpToBase (centerIdeal p hp)) q = p := by
-  change q ∈ ((centerIdeal p hp).comap
+  show q ∈ ((centerIdeal p hp).comap
     (AlgebraicGeometry.blowUpToBase (centerIdeal p hp))).support ↔ _
   rw [Scheme.IdealSheafData.support_comap]
-  change (AlgebraicGeometry.blowUpToBase (centerIdeal p hp)) q ∈
+  show (AlgebraicGeometry.blowUpToBase (centerIdeal p hp)) q ∈
     ((centerIdeal p hp).support : Set X) ↔ _
   simp only [centerIdeal, Scheme.IdealSheafData.coe_support_vanishingIdeal,
     Closeds.coe_mk, Set.mem_singleton_iff]
@@ -796,7 +795,7 @@ private theorem length_stalk_eq_one_of_isField {X C : Scheme.{u}}
   have : IsClosedImmersion f := isClosedImmersion_transformToBlowUp Y p hp
   have : IsIso g := strictTransformToCurve_isIso Y hYdim p hp yPoint hyPoint hregular
   have hker : f.ker ≤ i.ker := by
-    change f.ker ≤ D.subschemeι.ker
+    show f.ker ≤ D.subschemeι.ker
     rw [Scheme.IdealSheafData.ker_subschemeι]
     exact le_sup_left
   let a := IsClosedImmersion.lift f i hker
@@ -807,7 +806,7 @@ private theorem length_stalk_eq_one_of_isField {X C : Scheme.{u}}
     Scheme.IdealSheafData.support_antitone (show E ≤ D from le_sup_right) hq
   have hx : (g ≫ Y.subschemeι) (a d) = p := by
     rw [← transformToBlowUp_comp_toBase Y p hp]
-    change π (f (a d)) = p
+    show π (f (a d)) = p
     have hai : f (a d) = q := congrArg (fun k => k d) ha
     rw [hai]
     exact (mem_exceptionalIdeal_support_iff p hp q).mp hqE
@@ -844,8 +843,8 @@ private theorem stalk_le_maximalIdeal_iff_mem_support
     intro U
     rw [Scheme.mem_zeroLocus_iff]
     intro s hs
-    by_cases hxU : x ∈ U.val
-    · have hs' : (X.presheaf.germ U.val x hxU).hom s ∈
+    by_cases hxU : x ∈ U.1
+    · have hs' : (X.presheaf.germ U.1 x hxU).hom s ∈
           IsLocalRing.maximalIdeal (X.presheaf.stalk x) :=
         h U hxU (Ideal.mem_map_of_mem _ hs)
       rw [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff] at hs'
@@ -893,7 +892,7 @@ private theorem exists_regular_generator_at_support
     have ha' : a ∈ nonZeroDivisors A := (isRegular_iff_mem_nonZeroDivisors).1 ha
     have hb' : algebraMap A R a ∈ nonZeroDivisors R :=
       IsLocalization.map_nonZeroDivisors_le q.asIdeal.primeCompl R ⟨a, ha', rfl⟩
-    change _root_.IsRegular (algebraMap A R a)
+    show _root_.IsRegular (algebraMap A R a)
     exact (isRegular_iff_mem_nonZeroDivisors).2 hb'
   exact ⟨b, hmax, hreg, hstalk⟩
 
@@ -961,9 +960,9 @@ private theorem length_quotient_sup_ker {R A : Type*}
     rw [hmap]
     exact Ideal.Quotient.mk_surjective.comp hf
   have hk : RingHom.ker (Algebra.ofId R (A ⧸ J.map f)) = RingHom.ker f ⊔ J := by
-    change RingHom.ker (algebraMap R (A ⧸ J.map f)) = _
+    show RingHom.ker (algebraMap R (A ⧸ J.map f)) = _
     rw [hmap]
-    change (RingHom.ker (Ideal.Quotient.mk (J.map f))).comap f = _
+    show (RingHom.ker (Ideal.Quotient.mk (J.map f))).comap f = _
     rw [Ideal.mk_ker, Ideal.comap_map_of_surjective f hf]
     exact sup_comm _ _
   have e := Ideal.quotientKerAlgEquivOfSurjective (f := Algebra.ofId R (A ⧸ J.map f)) hsurj2
@@ -1075,7 +1074,7 @@ private theorem totalTransform_stalk_le_exceptional_mul_strictTransform
     obtain ⟨r, hr⟩ := hdiv
     rw [hr] at hb
     exact hb.of_mul_left
-  change _ ≤ _ * AlgebraicGeometry.IdealSheafData.stalk f.ker (f z)
+  show _ ≤ _ * AlgebraicGeometry.IdealSheafData.stalk f.ker (f z)
   rw [stalk_ker, ht]
   apply ideal_le_span_mul_ker _ _ _ _ hker htreg
   rw [← ht]
@@ -1111,8 +1110,9 @@ private theorem colength_lt_of_le_maximalIdeal_mul
     refine lt_of_le_of_ne (hIJ.trans Ideal.mul_le_right) ?_
     intro h
     have hN : (J : Submodule R R) = ⊥ :=
-      Submodule.eq_bot_of_le_smul_of_le_jacobson (IsLocalRing.maximalIdeal R) J
-        (IsNoetherian.noetherian J) (h ▸ hIJ) (IsLocalRing.ringJacobson_eq_maximalIdeal R).ge
+      Submodule.eq_bot_of_le_smul_of_le_jacobson_bot (IsLocalRing.maximalIdeal R) J
+        (IsNoetherian.noetherian J) (h ▸ hIJ) (by
+          rw [IsLocalRing.jacobson_eq_maximalIdeal _ bot_ne_top])
     exact hJ hN
   have hle : Module.length R (R ⧸ J) ≤ Module.length R (R ⧸ I) := by
     simpa only [Module.length_quotient] using Order.coheight_anti hlt.le

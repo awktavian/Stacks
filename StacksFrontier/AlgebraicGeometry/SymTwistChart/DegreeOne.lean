@@ -94,6 +94,7 @@ universe u
 
 namespace Stacks.SymTwistChart
 
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 /-! ### The degree-one homogeneous sections -/
 

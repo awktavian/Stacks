@@ -43,14 +43,14 @@ theorem relativeDimension_le_sub_one_of_mem_zeroScheme [LocallyOfFiniteType p]
   have : LocallyOfFiniteType (show X ⟶ (fieldChowSituation k).S from p) := ‹_›
   obtain ⟨w, rfl⟩ : y ∈ Set.range T.subschemeι := by rwa [Scheme.IdealSheafData.range_subschemeι]
   set η := (genericPoints.ofComponent ⟨irreducibleComponent w,
-    irreducibleComponent_mem_irreducibleComponents w⟩).val
-  have hηgen : η ∈ genericPoints T.subscheme := (genericPoints.ofComponent _).property
+    irreducibleComponent_mem_irreducibleComponents w⟩).1
+  have hηgen : η ∈ genericPoints T.subscheme := (genericPoints.ofComponent _).2
   have hsp : η ⤳ w := (genericPoints.isGenericPoint_ofComponent _).specializes
     mem_irreducibleComponent
   have hsp' : T.subschemeι η ⤳ T.subschemeι w := hsp.map T.subschemeι.continuous
   have hne : T.subschemeι w ≠ T.subschemeι η := fun he => hZ η hηgen (he ▸ hyZ)
   have hηT : T.subschemeι η ∈ T.support := by
-    change T.subschemeι η ∈ (T.support : Set X)
+    show T.subschemeι η ∈ (T.support : Set X)
     rw [← Scheme.IdealSheafData.range_subschemeι]
     exact ⟨η, rfl⟩
   have h1 := hdim _ hηT
@@ -93,12 +93,11 @@ theorem generalIn_notMem_support_genericPoints [IsProper p] {L : X.Modules}
   let E : Set T.subscheme := {η | η ∈ genericPoints T.subscheme ∧ T.subschemeι η ∉ I.support}
   have : Finite E := ((genericPoints.finite
     TopologicalSpace.NoetherianSpace.finite_irreducibleComponents).subset
-      fun η (hη : η ∈ E) => hη.1).to_subtype
+      fun η hη => hη.1).to_subtype
   refine (GeneralIn.forall_of_finite (ι := E) (P := fun η v =>
-      T.subschemeι η.val ∉ (zeroScheme X (tensorPowModule X L n) (vsec p n v)).support)
+      T.subschemeι η.1 ∉ (zeroScheme X (tensorPowModule X L n) (vsec p n v)).support)
     fun η => (GeneralIn.of_notMem _ (Stacks.Chow.BertiniChain.vanishingAtSubmodule_ne_top k p I L
-      n hgen η.property.2)).mono fun v hv =>
-        notMem_support_of_notMem_vanishingAtSubmodule p I n hv).mono
+      n hgen η.2.2)).mono fun v hv => notMem_support_of_notMem_vanishingAtSubmodule p I n hv).mono
     fun v hv η hη hηI => hv ⟨η, hη, hηI⟩
 
 end AlgebraicGeometry.GoodNeighbourhood

@@ -128,29 +128,27 @@ a different term. -/
 local instance isInvertible_tensorObj (X : RingedSite.{u, u, u})
     [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasWeakSheafify X.J AddCommGrpCat.{u}]
     (L M : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L]
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property M] :
-    IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L]
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 M] :
+    IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2
       ((L ⊗ M : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))) :=
   Stacks.SheafOfModules.isInvertible_tensorSheaf X.O.obj
-    (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L M
+    (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L M
 
 /-- The structure sheaf of a ringed site is invertible as a module over itself. -/
 local instance isInvertible_unitRingedSite (X : RingedSite.{u, u, u})
     [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasWeakSheafify X.J AddCommGrpCat.{u}] :
-    IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property
+    IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2
       (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) :=
-  Stacks.SheafOfModules.isInvertible_unit X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf
-      X.O).property
+  Stacks.SheafOfModules.isInvertible_unit X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2
 
 /-- The monoidal unit of the modules of a ringed site is invertible: the same statement as
 `AlgebraicGeometry.isInvertible_unitRingedSite` at the spelling `𝟙_`. -/
 local instance isInvertible_tensorUnitRingedSite (X : RingedSite.{u, u, u})
     [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasWeakSheafify X.J AddCommGrpCat.{u}] :
-    IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property
+    IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2
       (𝟙_ (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))) :=
-  Stacks.SheafOfModules.isInvertible_unit X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf
-      X.O).property
+  Stacks.SheafOfModules.isInvertible_unit X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2
 
 /-- The invertibility of a sheaf of modules on a scheme, retyped for the ringed site of the
 scheme. The two statements are the same proposition, because `(schemeRingedSite S).O.obj` is
@@ -161,7 +159,7 @@ site, can find it. -/
 local instance isInvertible_schemeRingedSite (S : Scheme.{u})
     (L : SheafOfModules.{u} (ringSheaf S)) [h : IsInvertible S.presheaf (ringSheafCond S) L] :
     IsInvertible (schemeRingedSite S).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (schemeRingedSite S).O).property L :=
+      (Stacks.SheafOfModules.Tensor.ringSheaf (schemeRingedSite S).O).2 L :=
   h
 
 /-- **The tensor product of two pairs**: the tensor product of the two invertible sheaves,
@@ -200,7 +198,7 @@ theorem tensorProductIso_refl (S : Scheme.{u}) (L M : SheafOfModules.{u} (ringSh
       Iso.refl _ := by
   let B := tensorProductBifunctor S.presheaf (ringSheafCond S)
   have hp : (Iso.refl L).prod (Iso.refl M) = Iso.refl (L, M) := by ext <;> simp
-  change B.mapIso ((Iso.refl L).prod (Iso.refl M)) = Iso.refl _
+  show B.mapIso ((Iso.refl L).prod (Iso.refl M)) = Iso.refl _
   exact (congrArg B.mapIso hp).trans (Functor.mapIso_refl B (L, M))
 
 attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
@@ -308,7 +306,7 @@ theorem tensorPowerMap_eq_powerMap (S : Scheme.{u}) {L M : SheafOfModules.{u} (r
   induction n with
   | zero => rfl
   | succ n ih =>
-    change (tensorPowerSuccIso S.presheaf (ringSheafCond S) L (n : ℤ)).symm ≪≫
+    show (tensorPowerSuccIso S.presheaf (ringSheafCond S) L (n : ℤ)).symm ≪≫
         tensorProductIso S.presheaf (ringSheafCond S) (tensorPowerMap S e n) e ≪≫
         tensorPowerSuccIso S.presheaf (ringSheafCond S) M (n : ℤ) =
       ((tensorPowerSuccIso S.presheaf (ringSheafCond S) L (n : ℤ)).symm ≪≫
@@ -328,10 +326,10 @@ moved across it by functoriality of the tensor product of isomorphisms. -/
 theorem tensorTriv_congr (X : RingedSite.{u, u, u})
     [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasWeakSheafify X.J AddCommGrpCat.{u}]
     (L L' M M' : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L]
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L']
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property M]
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property M'] (n : ℕ)
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L]
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L']
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 M]
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 M'] (n : ℕ)
     (al : tpow X L n ≅ SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
     (al' : tpow X L' n ≅ SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
     (bl : tpow X M n ≅ SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
@@ -349,7 +347,7 @@ theorem tensorTriv_congr (X : RingedSite.{u, u, u})
       al.hom ⊗ₘ bl.hom := by
     rw [MonoidalCategory.tensorHom_comp_tensorHom, he', hf']
   apply Iso.ext
-  change (powerMap X (tensorIsoOfModules X e f) n).hom ≫
+  show (powerMap X (tensorIsoOfModules X e f) n).hom ≫
       (((tpowTensorIso X L' M' n).hom ≫ (al'.hom ⊗ₘ bl'.hom)) ≫
         (ρ_ (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O))).hom) =
     ((tpowTensorIso X L M n).hom ≫ (al.hom ⊗ₘ bl.hom)) ≫
@@ -448,6 +446,11 @@ applied to sheaves of modules by `exact`, exactly as
 `Stacks.Cohomology.Torsors.Generators.tensorMu_naturality_step` is.
 -/
 
+/-- The two unit constraints agree on the unit object, read on their inverses. -/
+theorem unitorsInvEqual {D : Type w} [Category.{v} D] [MonoidalCategory D] :
+    (λ_ (𝟙_ D)).inv = (ρ_ (𝟙_ D)).inv :=
+  unitors_inv_equal
+
 /-- At the unit object the inverse middle-four interchange is the interchange with the two
 middle factors exchanged: the two differ only in which of the two inverse braidings of the
 symmetry they use. -/
@@ -468,7 +471,7 @@ theorem tensorMu_unit_rightUnitor {D : Type w} [Category.{v} D] [MonoidalCategor
   have key : (ρ_ (P ⊗ Q)).hom =
       ((P ⊗ Q) ◁ (ρ_ (𝟙_ D)).inv) ≫ tensorδ P (𝟙_ D) Q (𝟙_ D) ≫
         ((ρ_ P).hom ⊗ₘ (ρ_ Q).hom) := by
-    rw [tensorDelta_unit_eq, ← unitors_inv_equal]
+    rw [tensorDelta_unit_eq, ← unitorsInvEqual]
     exact tensor_right_unitality P Q
   rw [key, ← MonoidalCategory.whiskerLeft_comp_assoc, Iso.hom_inv_id,
     MonoidalCategory.whiskerLeft_id, Category.id_comp, ← Category.assoc,
@@ -555,8 +558,8 @@ theorem tensorMu_rightUnitor_whisker_step {D : Type w} [Category.{v} D] [Monoida
 theorem tpowTensorIso_succ_hom (X : RingedSite.{u, u, u})
     [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasWeakSheafify X.J AddCommGrpCat.{u}]
     (L M : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L]
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property M] (k : ℕ) :
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L]
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 M] (k : ℕ) :
     (tpowTensorIso X L M (k + 1)).hom =
       (((tpowSuccIso X (tensorSheafOfModules X L M) k).inv ≫
             ((tpowTensorIso X L M k).hom ⊗ₘ 𝟙 (tensorSheafOfModules X L M))) ≫
@@ -567,8 +570,8 @@ theorem tpowTensorIso_succ_hom (X : RingedSite.{u, u, u})
 theorem tpowTensorIso_zero_hom (X : RingedSite.{u, u, u})
     [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasWeakSheafify X.J AddCommGrpCat.{u}]
     (L M : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L]
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property M] :
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L]
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 M] :
     (tpowTensorIso X L M 0).hom =
       (ρ_ (𝟙_ (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))).inv := rfl
 
@@ -577,8 +580,8 @@ morphisms. -/
 theorem powerMap_succ_hom (X : RingedSite.{u, u, u})
     [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasWeakSheafify X.J AddCommGrpCat.{u}]
     {L M : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)}
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L]
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property M]
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L]
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 M]
     (e : L ≅ M) (k : ℕ) :
     (powerMap X e (k + 1)).hom =
       ((tpowSuccIso X L k).inv ≫ ((powerMap X e k).hom ⊗ₘ e.hom)) ≫
@@ -592,7 +595,7 @@ why it is taken as the family `γ` together with the two equations it satisfies.
 theorem tpowTensorIso_unit_rightUnitor (X : RingedSite.{u, u, u})
     [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasWeakSheafify X.J AddCommGrpCat.{u}]
     (L : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L]
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L]
     (γ : (k : ℕ) → tpow X (𝟙_ (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))) k ≅
       𝟙_ (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
     (hγ0 : (γ 0).hom = 𝟙 (𝟙_ (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))))
@@ -619,7 +622,7 @@ theorem tpowTensorIso_unit_rightUnitor (X : RingedSite.{u, u, u})
         ((𝟙_ (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))) ◁ z) ≫
         (ρ_ (𝟙_ (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))).hom) hγ0
     refine h0.trans ?_
-    change (ρ_ (𝟙_ (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))).inv ≫
+    show (ρ_ (𝟙_ (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))).inv ≫
         ((𝟙_ (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))) ◁
           (𝟙 (𝟙_ (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))))) ≫
         (ρ_ (𝟙_ (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))).hom =
@@ -656,7 +659,7 @@ original pair, transported along the right unit constraint. -/
 theorem tensorTriv_unit (X : RingedSite.{u, u, u})
     [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasWeakSheafify X.J AddCommGrpCat.{u}]
     (L : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L]
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L]
     (γ : (k : ℕ) → tpow X (𝟙_ (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))) k ≅
       𝟙_ (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
     (hγ0 : (γ 0).hom = 𝟙 (𝟙_ (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))))
@@ -691,7 +694,7 @@ theorem scalarIso_trans_mul (S : Scheme.{u}) (f g : (Scheme.Γ.obj (Opposite.op 
     rw [Iso.trans_hom, scalarIso_hom, scalarIso_hom, scalarIso_hom]
     ext U x
     let ρ := ((ringSheaf S).obj.map (Limits.isTerminalTop.from U.unop).op).hom
-    change ρ f.val • (ρ g.val • x) = ρ (f * g).val • x
+    show ρ f.val • (ρ g.val • x) = ρ (f * g).val • x
     rw [smul_smul, Units.val_mul]
     exact congrArg (fun r => r • x) (map_mul ρ f.val g.val).symm)
 
@@ -760,8 +763,8 @@ the tensor product by the product of the two scalars.** -/
 theorem tensorTriv_scalar (X : RingedSite.{u, u, u})
     [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasWeakSheafify X.J AddCommGrpCat.{u}]
     (L M : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L]
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property M] (n : ℕ)
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L]
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 M] (n : ℕ)
     (al : tpow X L n ≅ SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
     (bl : tpow X M n ≅ SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
     (a b : SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O) ≅
@@ -769,7 +772,7 @@ theorem tensorTriv_scalar (X : RingedSite.{u, u, u})
     tensorTriv X L M n (al ≪≫ a) (bl ≪≫ b) =
       tensorTriv X L M n al bl ≪≫ (b ≪≫ a) := by
   apply Iso.ext
-  change ((tpowTensorIso X L M n).hom ≫ ((al.hom ≫ a.hom) ⊗ₘ (bl.hom ≫ b.hom))) ≫
+  show ((tpowTensorIso X L M n).hom ≫ ((al.hom ≫ a.hom) ⊗ₘ (bl.hom ≫ b.hom))) ≫
       (ρ_ (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O))).hom =
     (((tpowTensorIso X L M n).hom ≫ (al.hom ⊗ₘ bl.hom)) ≫
       (ρ_ (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O))).hom) ≫ (b.hom ≫ a.hom)

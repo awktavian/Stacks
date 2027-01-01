@@ -442,7 +442,8 @@ theorem diagonalQuotient_tmul (b₁ b₂ : B) :
 the relative diagonal of `A → B` is a closed subscheme of the relative diagonal of `R → B`. -/
 theorem surjective_diagonalQuotient : Function.Surjective (diagonalQuotient R A B) := by
   intro z
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => exact ⟨0, map_zero _⟩
   | tmul b₁ b₂ => exact ⟨b₁ ⊗ₜ[R] b₂, by simp⟩
   | add x y hx hy =>
       obtain ⟨x', hx'⟩ := hx
@@ -458,7 +459,8 @@ theorem lmul'_comp_diagonalQuotient :
   apply RingHom.ext
   intro z
   simp only [RingHom.comp_apply]
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => simp
   | tmul b₁ b₂ => simp
   | add x y hx hy => rw [map_add, map_add, map_add, hx, hy]
 
@@ -606,7 +608,8 @@ theorem diagonalQuotient_comp_diagonalBaseMap :
       _ = (b * algebraMap A B a) ⊗ₜ[A] (1 : B) := by rw [Algebra.smul_def, mul_comm]
   apply RingHom.ext
   intro z
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => simp
   | tmul a a' =>
       simp only [RingHom.comp_apply, AlgHom.toRingHom_eq_coe, RingHom.coe_coe,
         diagonalBaseMap_tmul, diagonalQuotient_tmul, Algebra.TensorProduct.lmul'_apply_tmul,
@@ -690,13 +693,13 @@ theorem algebraMap_tmul_eq (d : A ⊗[R] A) (x : B ⊗[R] B) :
 /-- The multiplication map `A ⊗[R] A → A` on a tensor with `1` on the right. -/
 theorem algebraMap_diagonal_tmul_one (a : A) :
     (algebraMap (A ⊗[R] A) A) (a ⊗ₜ[R] (1 : A)) = a := by
-  change Algebra.TensorProduct.lmul' R (a ⊗ₜ[R] (1 : A)) = a
+  show Algebra.TensorProduct.lmul' R (a ⊗ₜ[R] (1 : A)) = a
   rw [Algebra.TensorProduct.lmul'_apply_tmul, mul_one]
 
 /-- The multiplication map `A ⊗[R] A → A` on a tensor with `1` on the left. -/
 theorem algebraMap_diagonal_one_tmul (a : A) :
     (algebraMap (A ⊗[R] A) A) ((1 : A) ⊗ₜ[R] a) = a := by
-  change Algebra.TensorProduct.lmul' R ((1 : A) ⊗ₜ[R] a) = a
+  show Algebra.TensorProduct.lmul' R ((1 : A) ⊗ₜ[R] a) = a
   rw [Algebra.TensorProduct.lmul'_apply_tmul, one_mul]
 
 /-- `Dualizing.algebraMap_tmul_eq` at the unit, for a diagonal element with image `a`. -/
@@ -772,7 +775,7 @@ noncomputable def diagonalPushoutInv :
 theorem diagonalPushoutInv_tmul (b₁ b₂ : B) :
     diagonalPushoutInv R A B (b₁ ⊗ₜ[A] b₂) =
       (1 : A) ⊗ₜ[A ⊗[R] A] (b₁ ⊗ₜ[R] b₂) := by
-  change ((1 : A) ⊗ₜ[A ⊗[R] A] (b₁ ⊗ₜ[R] (1 : B))) *
+  show ((1 : A) ⊗ₜ[A ⊗[R] A] (b₁ ⊗ₜ[R] (1 : B))) *
       ((1 : A) ⊗ₜ[A ⊗[R] A] ((1 : B) ⊗ₜ[R] b₂)) = _
   rw [Algebra.TensorProduct.tmul_mul_tmul, Algebra.TensorProduct.tmul_mul_tmul, mul_one,
     one_mul, mul_one]
@@ -780,10 +783,12 @@ theorem diagonalPushoutInv_tmul (b₁ b₂ : B) :
 /-- `Dualizing.diagonalPushoutInv` is a left inverse of the map `Dualizing.diagonalPushoutMap`. -/
 theorem diagonalPushoutInv_diagonalPushoutMap (y : A ⊗[A ⊗[R] A] (B ⊗[R] B)) :
     diagonalPushoutInv R A B (diagonalPushoutMap R A B y) = y := by
-  induction y using TensorProduct.inductionOn with
+  induction y using TensorProduct.induction_on with
+  | zero => simp
   | add y y' hy hy' => rw [map_add, map_add, hy, hy']
   | tmul a x =>
-      induction x using TensorProduct.inductionOn with
+      induction x using TensorProduct.induction_on with
+      | zero => simp
       | add x x' hx hx' =>
           rw [TensorProduct.tmul_add] at *
           rw [map_add, map_add, hx, hx']
@@ -806,7 +811,8 @@ noncomputable def diagonalPushoutEquiv :
     (A ⊗[A ⊗[R] A] (B ⊗[R] B)) ≃ₐ[A] (B ⊗[A] B) :=
   AlgEquiv.ofAlgHom (diagonalPushoutMap R A B) (diagonalPushoutInv R A B)
     (AlgHom.ext fun z => by
-      induction z using TensorProduct.inductionOn with
+      induction z using TensorProduct.induction_on with
+      | zero => simp
       | add z z' hz hz' => simp only [AlgHom.comp_apply, map_add] at *; rw [hz, hz']
       | tmul b₁ b₂ =>
           simp only [AlgHom.comp_apply, AlgHom.id_apply, diagonalPushoutInv_tmul,
@@ -901,9 +907,11 @@ theorem flat_tensorProduct [Module.Flat R P] [Module.Flat A Q] :
           (TensorProduct.AlgebraTensorModule.map (LinearMap.id : P →ₗ[A] P) f)
           (TensorProduct.AlgebraTensorModule.assoc R A A Q P N x) := by
     intro x
-    induction x using TensorProduct.inductionOn with
+    induction x using TensorProduct.induction_on with
+    | zero => simp
     | tmul y n =>
-        induction y using TensorProduct.inductionOn with
+        induction y using TensorProduct.induction_on with
+        | zero => simp
         | tmul q p => simp
         | add y y' hy hy' =>
             rw [TensorProduct.add_tmul] at *
@@ -1066,6 +1074,7 @@ theorem diagonalPushoutEquivFlip_smul :
   let := diagonalIsScalarTowerSelf R A B
   intro c y
   induction y with
+  | zero => simp
   | tmul x a =>
       rw [smul_tmul_diagonalPushout, diagonalPushoutEquivFlip_tmul,
         diagonalPushoutEquivFlip_tmul, smul_diagonalQuotientAlgebra, map_mul]

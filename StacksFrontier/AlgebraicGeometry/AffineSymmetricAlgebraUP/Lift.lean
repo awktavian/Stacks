@@ -256,7 +256,7 @@ theorem incl_proj_theta (U : ((Spec R).Opens)ᵒᵖ) (n : ℤ) (z : gradedPiece 
   | .negSucc k =>
       have hbot := gradedPiece_eq_bot_of_neg M (Int.negSucc_lt_zero k)
       have hz : (z : SymmetricAlgebra R M) = 0 :=
-        Submodule.mem_bot R |>.mp (hbot ▸ z.property)
+        Submodule.mem_bot R |>.mp (hbot ▸ z.2)
       rw [hz, map_zero (theta M B κ hc U),
         map_zero ((presheafOf B).proj U (Int.negSucc k)), (presheafOf B).incl_zero]
 
@@ -341,7 +341,8 @@ theorem descSec_tmul (n : ℤ) (U : ((Spec R).Opens)ᵒᵖ) (a : Γ(Spec R, U.un
 theorem descSec_smul (n : ℤ) (U : ((Spec R).Opens)ᵒᵖ) (c : Γ(Spec R, U.unop))
     (x : Γ(Spec R, U.unop) ⊗[R] gradedPiece (R := R) M n) :
     descSec M B κ hc n U (c • x) = (c : secRing R U) • descSec M B κ hc n U x := by
-  induction x using TensorProduct.inductionOn with
+  induction x using TensorProduct.induction_on with
+  | zero => simp only [smul_zero, map_zero]
   | tmul a z =>
       rw [TensorProduct.smul_tmul' c a z, smul_eq_mul, descSec_tmul, descSec_tmul,
         show ((c * a : Γ(Spec R, U.unop)) : secRing R U) =
@@ -353,7 +354,8 @@ theorem descSec_naturality (n : ℤ) {U V : ((Spec R).Opens)ᵒᵖ} (f : U ⟶ V
     (x : Γ(Spec R, U.unop) ⊗[R] gradedPiece (R := R) M n) :
     Stacks.sectionRestrict (pieceVal B n) f (descSec M B κ hc n U x) =
       descSec M B κ hc n V (pieceRestrict M f n x) := by
-  induction x using TensorProduct.inductionOn with
+  induction x using TensorProduct.induction_on with
+  | zero => simp only [map_zero]
   | tmul a z =>
       have hp : Stacks.sectionRestrict (pieceVal B n) f
             ((presheafOf B).proj U n (theta M B κ hc U (z : SymmetricAlgebra R M))) =
@@ -405,7 +407,7 @@ theorem proj_theta_mul (U : ((Spec R).Opens)ᵒᵖ) (i j : ℤ) (z : gradedPiece
         ((presheafOf B).proj U j (theta M B κ hc U (w : SymmetricAlgebra R M)))) := by
     rw [incl_proj_theta M B κ hc U (i + j)
         (⟨(z : SymmetricAlgebra R M) * (w : SymmetricAlgebra R M),
-          mul_mem_gradedPiece M i j z.property w.property⟩ : gradedPiece (R := R) M (i + j)),
+          mul_mem_gradedPiece M i j z.2 w.2⟩ : gradedPiece (R := R) M (i + j)),
       ← (presheafOf B).incl_mul_incl i j, incl_proj_theta M B κ hc U i z,
       incl_proj_theta M B κ hc U j w]
     exact map_mul (theta M B κ hc U) _ _
@@ -428,9 +430,14 @@ theorem descSec_mul (i j : ℤ) (U : ((Spec R).Opens)ᵒᵖ)
     (y : Γ(Spec R, U.unop) ⊗[R] gradedPiece (R := R) M j) :
     descSec M B κ hc (i + j) U (mulSec M U i j x y) =
       ((presheafOf B).mul i j).app U (descSec M B κ hc i U x) (descSec M B κ hc j U y) := by
-  induction x using TensorProduct.inductionOn with
+  induction x using TensorProduct.induction_on with
+  | zero =>
+      rw [map_zero (mulSec M U i j), LinearMap.zero_apply, map_zero, map_zero,
+        bilApp_zero_left]
   | tmul a z =>
-      induction y using TensorProduct.inductionOn with
+      induction y using TensorProduct.induction_on with
+      | zero =>
+          rw [map_zero (mulSec M U i j (a ⊗ₜ[R] z)), map_zero, map_zero, bilApp_zero_right]
       | tmul b w =>
           rw [mulSec_tmul, descSec_tmul, descSec_tmul, descSec_tmul,
             ((presheafOf B).mul i j).map_smul_left U (a : secRing R U),

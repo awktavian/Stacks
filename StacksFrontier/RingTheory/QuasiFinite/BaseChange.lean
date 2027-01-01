@@ -107,7 +107,7 @@ public theorem solution {R S : Type*} [CommRing R] [CommRing S]
   let iso := PrimeSpectrum.primesOverOrderIsoFiber R' (R' ⊗[R] S) 𝔭'
   let Q' : Ideal (𝔭'.Fiber (R' ⊗[R] S)) := (iso ⟨𝔮', ‹_›, ‹_›⟩).asIdeal
   have hQ' : 𝔮' = Q'.comap Algebra.TensorProduct.includeRight.toRingHom :=
-    congr($(iso.symm_apply_apply ⟨𝔮', ‹_›, ‹_›⟩).val).symm
+    congr($(iso.symm_apply_apply ⟨𝔮', ‹_›, ‹_›⟩).1).symm
   have : Algebra.QuasiFiniteAt 𝔭'.ResidueField Q' := .baseChange 𝔮' Q' hQ'
   have hQ := (quasiFiniteAt_iff_comap_of_isPushout 𝔭.ResidueField 𝔭'.ResidueField (𝔭.Fiber S)
     (𝔭'.ResidueField ⊗[𝔭.ResidueField] (𝔭.Fiber S)) _).mp

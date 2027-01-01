@@ -48,19 +48,6 @@ of the transported glueing statements here.
 * [Stacks Project, Tag 03G1](https://stacks.math.columbia.edu/tag/03G1)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.additive_spacesEtaleModelModulesEquiv_functor
-attribute [local instance] AlgebraicGeometry.Space.etaleModuleLowerShriek_additive
-attribute [local instance]
-  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleModelHom
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_etaleModuleLowerShriek
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -71,7 +58,8 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
-attribute [-instance] SheafOfModules.hasCoproducts_derivedCategory
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+attribute [-instance] SheafOfModules.hasColimitsOfShape_discrete_derivedCategory
 attribute [local instance] HasDerivedCategory.standard etaleModulePullback_additive
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
 
@@ -110,8 +98,8 @@ theorem spacesEtaleModelEtaleTransportCoherent : SpacesEtaleModelEtaleTransportC
 section Small
 
 variable {W : AlgebraicSpaces B S hS} {Ve : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.obj} {fV : Ve ⟶ W.obj}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
+  {Uo : Subfunctor W.1} {fV : Ve ⟶ W.1}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
 
 /-- The identification of the two iterated restrictions to the intersection of an elementary
 distinguished square on the small étale sites, `D(j_U^*) ⋙ D(pr₁^*) ≅ D(j_V^*) ⋙ D(pr₂^*)`. -/
@@ -239,7 +227,7 @@ theorem spacesEtaleModelDerivedPullbackOfEtaleTransportIso_congr {X Y : Algebrai
       (NatTrans.mapDerivedCategory (etaleModulePullbackCongr B S hS h₁ h₂ hk).hom).app
         ((spacesEtaleModelModulesEquiv B S hS Y).functor.mapDerivedCategory.obj F) := by
   subst hk
-  change (spacesEtaleModelModulesEquiv B S hS X).functor.mapDerivedCategory.map (𝟙 _) ≫ _ =
+  show (spacesEtaleModelModulesEquiv B S hS X).functor.mapDerivedCategory.map (𝟙 _) ≫ _ =
     _ ≫ (NatTrans.mapDerivedCategory (𝟙 _)).app _
   rw [CategoryTheory.Functor.map_id, NatTrans.mapDerivedCategory_id, Category.id_comp,
     NatTrans.id_app, Category.comp_id]
@@ -247,8 +235,8 @@ theorem spacesEtaleModelDerivedPullbackOfEtaleTransportIso_congr {X Y : Algebrai
 section ModelSquare
 
 variable {W : AlgebraicSpaces B S hS} {Ve : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.obj} {fV : Ve ⟶ W.obj}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
+  {Uo : Subfunctor W.1} {fV : Ve ⟶ W.1}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
 
 /-- The square of derived pullbacks of an elementary distinguished square on the models,
 `Lj_U^* ⋙ Lpr₁^* ≅ Lj_V^* ⋙ Lpr₂^*`. -/
@@ -388,10 +376,9 @@ theorem isPerfect_of_isPerfect_spacesEtaleModel_eds
     (hV : (spacesEtaleModelRingedSite B S hS (edsEtale B S hS hsq)).IsPerfect
       ((derivedPullback.{u} (spacesEtaleModelHom B S hS (edsEtaleHom B S hS hsq))).obj F)) :
     (spacesEtaleModelRingedSite B S hS W).IsPerfect F := by
-  have hs : ∀ {Y : AlgebraicSpaces B S hS} {K L : DerivedCategory (Modules.{u, u} B S hS Y.obj
-      Y.property)}
-      (e : K ≅ L), (smallEtaleRingedSite B S hS Y.obj Y.property).IsPerfect K →
-        (smallEtaleRingedSite B S hS Y.obj Y.property).IsPerfect L := fun e ⟨E, hE, ⟨i⟩⟩ =>
+  have hs : ∀ {Y : AlgebraicSpaces B S hS} {K L : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2)}
+      (e : K ≅ L), (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect K →
+        (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect L := fun e ⟨E, hE, ⟨i⟩⟩ =>
     ⟨E, hE, ⟨i ≪≫ e⟩⟩
   have hm : ∀ {K L : DerivedCategory (spacesEtaleModelRingedTopos B S hS W).Modules}
       (e : K ≅ L), (spacesEtaleModelRingedSite B S hS W).IsPerfect K →

@@ -86,11 +86,9 @@ to `etaleModuleDirectImageToRestrictionDirectImageExtensionByZero`. -/
 def etaleModuleExtensionByZeroDirectImageMap :
     etaleModuleDirectImage.{u, 0} Λ f ⋙ etaleModuleExtensionByZero.{u, 0} Λ j ⟶
       etaleModuleExtensionByZero.{u, 0} Λ j' ⋙ etaleModuleDirectImage.{u, 0} Λ fb :=
-  Functor.whiskerRight
-      (etaleModuleDirectImageToRestrictionDirectImageExtensionByZero Λ j j' f fb sq)
+  Functor.whiskerRight (etaleModuleDirectImageToRestrictionDirectImageExtensionByZero Λ j j' f fb sq)
       (etaleModuleExtensionByZero.{u, 0} Λ j) ≫
-    Functor.whiskerLeft
-      (etaleModuleExtensionByZero.{u, 0} Λ j' ⋙ etaleModuleDirectImage.{u, 0} Λ fb)
+    Functor.whiskerLeft (etaleModuleExtensionByZero.{u, 0} Λ j' ⋙ etaleModuleDirectImage.{u, 0} Λ fb)
       (etaleModuleExtensionByZeroAdj.{u, 0} Λ j).counit
 
 /-- The components of `etaleModuleExtensionByZeroDirectImageMap` are the adjoints of those of
@@ -199,6 +197,19 @@ end Derived
 
 end Stacks.EtaleCohomology
 
+-- the structure projections of `Stacks.Models.RegularModelSituation` are global instances whose
+-- conclusions (`Field ?k`, `QuasiCompact ?f`, ...) match every goal and send instance search
+-- through `Submodule ?R ?R`; they are irrelevant here
+attribute [-instance] Stacks.Models.RegularModelSituation.commRingR
+  Stacks.Models.RegularModelSituation.isDomainR
+  Stacks.Models.RegularModelSituation.isDiscreteValuationRingR
+  Stacks.Models.RegularModelSituation.fieldK Stacks.Models.RegularModelSituation.algebraRK
+  Stacks.Models.RegularModelSituation.isFractionRingRK Stacks.Models.RegularModelSituation.fieldk
+  Stacks.Models.RegularModelSituation.algebraRk Stacks.Models.RegularModelSituation.isCurve
+  Stacks.Models.RegularModelSituation.smooth Stacks.Models.RegularModelSituation.flat
+  Stacks.Models.RegularModelSituation.locallyOfFiniteType
+  Stacks.Models.RegularModelSituation.quasiCompact
+
 /-! ### A compactification of `X ⟶ Ȳ` finite over `Ȳ` -/
 
 namespace AlgebraicGeometry.CompactificationOf
@@ -221,23 +232,6 @@ theorem exists_isFinite_toBase [IsFinite f] [QuasiCompact g] [CompactSpace Z]
     rw [CompactificationOf.immersion_toBase]
     infer_instance
   have : QuasiCompact jg.immersion := QuasiCompact.of_comp jg.immersion jg.toBase
-  have : IsOpenImmersion jg.immersion := jg.property.1
-  have : LocallyQuasiFinite f := ((IsFinite.iff_isProper_and_locallyQuasiFinite f).1 ‹_›).2
-  have : LocallyQuasiFinite jg.immersion := inferInstance
-  have : LocallyQuasiFinite (f ≫ jg.immersion) :=
-    MorphismProperty.comp_mem _ _ _ ‹LocallyQuasiFinite f› ‹LocallyQuasiFinite jg.immersion›
-  have : LocallyOfFiniteType f :=
-    ((IsFinite.iff_isIntegralHom_and_locallyOfFiniteType f).1 ‹_›).2
-  have : LocallyOfFiniteType jg.immersion := inferInstance
-  have : LocallyOfFiniteType (f ≫ jg.immersion) :=
-    MorphismProperty.comp_mem _ _ _ ‹LocallyOfFiniteType f› ‹LocallyOfFiniteType jg.immersion›
-  have : QuasiCompact f := inferInstance
-  have : QuasiCompact (f ≫ jg.immersion) :=
-    MorphismProperty.comp_mem _ _ _ ‹QuasiCompact f› ‹QuasiCompact jg.immersion›
-  have : IsSeparated f := inferInstance
-  have : IsSeparated jg.immersion := inferInstance
-  have : IsSeparated (f ≫ jg.immersion) :=
-    MorphismProperty.comp_mem _ _ _ ‹IsSeparated f› ‹IsSeparated jg.immersion›
   obtain ⟨T, i, π, hi, -, hπ, hfac⟩ :=
     Stacks.FiniteFactorization.exists_isOpenImmersion_isFinite_factorization (f ≫ jg.immersion)
   have : IsFinite π := hπ
@@ -306,21 +300,10 @@ def derivedLowerShriekCompIsoOfIsFinite [IsFinite f] [IsSeparated g] [LocallyOfF
     (isTorsionPlus.{u, 0} Λ X).ι ⋙ derivedLowerShriek.{u, 0} (f ≫ g) j Λ ≅
       (isTorsionPlus.{u, 0} Λ X).ι ⋙ derivedLowerShriek.{u, 0} f (CompactificationOf.ofProper f) Λ ⋙
         derivedLowerShriek.{u, 0} g jg Λ :=
-  haveI : LocallyOfFiniteType f :=
-    ((IsFinite.iff_isIntegralHom_and_locallyOfFiniteType f).1 ‹_›).2
-  haveI : LocallyOfFiniteType (f ≫ g) :=
-    MorphismProperty.comp_mem _ _ _ ‹LocallyOfFiniteType f› ‹LocallyOfFiniteType g›
-  haveI : QuasiCompact f := inferInstance
-  haveI : QuasiCompact (f ≫ g) :=
-    MorphismProperty.comp_mem _ _ _ ‹QuasiCompact f› ‹QuasiCompact g›
-  haveI : IsSeparated f := inferInstance
-  haveI : IsSeparated (f ≫ g) :=
-    MorphismProperty.comp_mem _ _ _ ‹IsSeparated f› ‹IsSeparated g›
   haveI : IsFinite (CompactificationOf.exists_isFinite_toBase (f := f) jg).choose.toBase :=
     (CompactificationOf.exists_isFinite_toBase (f := f) jg).choose_spec
   derivedLowerShriekCompactificationIso (f ≫ g) j
-      (CompactificationOf.compOver jg
-        (CompactificationOf.exists_isFinite_toBase (f := f) jg).choose)
+      (CompactificationOf.compOver jg (CompactificationOf.exists_isFinite_toBase (f := f) jg).choose)
       Λ ≪≫
     derivedLowerShriekCompOverIsoOfIsFinite Λ f g jg _
 

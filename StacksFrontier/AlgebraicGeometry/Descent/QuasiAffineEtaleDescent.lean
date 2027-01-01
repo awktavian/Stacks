@@ -169,7 +169,7 @@ theorem exists_candidate_object_of_isPushout {v c a P₂ : BigFppfOver B S hS} (
   · have HS : IsPullback (Spec.map ((BigFppfOver.toScheme B S hS).map w).appTop)
         (Spec.map pR) (Spec.map ((BigFppfOver.toScheme B S hS).map q).appTop) (Spec.map kR) :=
       (po.op.map Scheme.Spec).flip
-    change IsPullback (Spec.map ((BigFppfOver.toScheme B S hS).map w).appTop
+    show IsPullback (Spec.map ((BigFppfOver.toScheme B S hS).map w).appTop
         ≫ ((BigFppfOver.toScheme B S hS).obj c).isoSpec.inv) (Spec.map pR)
       ((BigFppfOver.toScheme B S hS).map q)
       (Spec.map kR ≫ ((BigFppfOver.toScheme B S hS).obj a).isoSpec.inv)
@@ -442,11 +442,11 @@ theorem isEffectiveDescentAlongSurjectiveEtale_isQuasiAffineHom
     ((BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS _ i).2 ?_)
   refine IsZariskiLocalAtTarget.of_iSup_eq_top
     (fun U : ((BigFppfOver.toScheme B S hS).obj a).affineOpens =>
-      (U.val : ((BigFppfOver.toScheme B S hS).obj a).Opens))
+      (U.1 : ((BigFppfOver.toScheme B S hS).obj a).Opens))
     (iSup_affineOpens_eq_top _) fun U => ?_
   have _ := hu U
   have hopens : ((BigFppfOver.toScheme B S hS).map (u U)).opensRange
-      = (U.val : ((BigFppfOver.toScheme B S hS).obj a).Opens) :=
+      = (U.1 : ((BigFppfOver.toScheme B S hS).obj a).Opens) :=
     TopologicalSpace.Opens.ext (hurange U)
   rw [← hopens]
   refine (MorphismProperty.arrow_mk_iso_iff

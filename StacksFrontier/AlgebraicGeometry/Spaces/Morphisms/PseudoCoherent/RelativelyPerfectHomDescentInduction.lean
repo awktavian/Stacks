@@ -53,18 +53,6 @@ namespace AlgebraicGeometry.Space
 
 universe u v
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance hasPullbacks_presheaf_RelativelyPerfectHomDescentInduction
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_RelativelyPerfectHomDescentInduction
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 namespace RelativeDescentSituation
 
 /- The conclusion of Stacks 0DKV,
@@ -92,36 +80,35 @@ the conclusion of Stacks 0DKV holds at every shift for `(h ≫ v)_!((h ≫ v)^*K
 for every étale `h : U ⟶ X'` with `U` affine, then it holds for `v_!(v^*K₀)`. -/
 theorem shiftedHomDescent_extendRestrict_of_qcqs (K₀ L₀ : D.InitialDerived)
     {X' : AlgebraicSpaces B S hS} (v : X' ⟶ D.initialSource) (hv : IsEtale B S hS v.hom)
-    (hX'qc : IsQuasiCompactSpace B S hS X'.obj) (hX'qs : IsAbsolutelyQuasiSeparated B S hS
-        hZ X'.obj)
+    (hX'qc : IsQuasiCompactSpace B S hS X'.1) (hX'qs : IsAbsolutelyQuasiSeparated B S hS hZ X'.1)
     (hleaf : ∀ {U : AlgebraicSpaces B S hS} (h : U ⟶ X') (hh : IsEtale B S hS h.hom),
-      IsAffineSpace B S hS U.obj →
+      IsAffineSpace B S hS U.1 →
         D.ShiftedHomDescent P (D.extendRestrictObj (h ≫ v) (isEtale_comp B S hS hh hv) K₀) L₀) :
     D.ShiftedHomDescent P (D.extendRestrictObj v hv K₀) L₀ := by
-  let Q : (Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) → (Y ⟶ X'.obj) → Prop := fun Y g ↦
+  let Q : (Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) → (Y ⟶ X'.1) → Prop := fun Y g ↦
     ∀ (hY : IsAlgebraicSpace B S hS Y) (hg : IsEtale B S hS g),
       D.ShiftedHomDescent P (D.extendRestrictObj
         ((ObjectProperty.homMk g : (⟨Y, hY⟩ : AlgebraicSpaces B S hS) ⟶ X') ≫ v)
         (isEtale_comp B S hS hg hv) K₀) L₀
-  have key : Q X'.obj (𝟙 X'.obj) := by
+  have key : Q X'.1 (𝟙 X'.1) := by
     refine qcqs_induction_on_self B S hS hZ X' hX'qc hX'qs Q ?_ ?_
     · intro V hV hY hg
-      exact hleaf (U := ⟨V.obj.left.obj, hY⟩) (ObjectProperty.homMk V.obj.hom.hom) hg hV
+      exact hleaf (U := ⟨V.1.left.1, hY⟩) (ObjectProperty.homMk V.1.hom.hom) hg hV
     · intro W V U f hf hsq _ _ _ _ hPU hPV hPP hY hg
       have hWg := isEtale_comp B S hS (isEtale_edsOpenHom B S hS hsq) hg
-      refine shiftedHomDescent_extendRestrict_of_eds P (W := W.obj.left)
-        (ObjectProperty.homMk W.obj.hom.hom ≫ v) (isEtale_comp B S hS hg hv) hsq K₀ L₀ ?_ ?_ ?_
+      refine shiftedHomDescent_extendRestrict_of_eds P (W := W.1.left)
+        (ObjectProperty.homMk W.1.hom.hom ≫ v) (isEtale_comp B S hS hg hv) hsq K₀ L₀ ?_ ?_ ?_
       · exact shiftedHomDescent_extendRestrict_congr P _ _ rfl
           (hPU hsq.isOpenSubspace.1 hWg)
       · refine shiftedHomDescent_extendRestrict_congr P _ _ ?_
-          (hPV hsq.isAlgebraicSpace V.property)
+          (hPV hsq.isAlgebraicSpace V.2)
         ext1
         exact hf.symm =≫ v.hom
       · exact shiftedHomDescent_extendRestrict_congr P _ _ rfl
-          (hPP (edsInter B S hS hsq).property
+          (hPP (edsInter B S hS hsq).2
             (isEtale_comp B S hS (isEtale_edsFst B S hS hsq) hWg))
-  exact shiftedHomDescent_extendRestrict_congr P _ _ (Category.id_comp v) (key X'.property
-    (isEtale_id B S hS X'.obj))
+  exact shiftedHomDescent_extendRestrict_congr P _ _ (Category.id_comp v) (key X'.2
+    (isEtale_id B S hS X'.1))
 
 /-- For `U ⊆ W`, `f : V ⟶ W` and `p : X' ⟶ W`, the comparison from the intersection of the base
 change of `(U, f)` along `p` to the intersection `U ×_W V`. -/
@@ -156,19 +143,19 @@ conclusion of Stacks 0DKV holds at every shift for `(u_!(u^*K₀), L₀)` for ev
 an affine algebraic space, then it holds for `(K₀, L₀)` at every shift. -/
 theorem shiftedHomDescent_of_affine (K₀ L₀ : D.InitialDerived)
     (hleaf : ∀ {U : AlgebraicSpaces B S hS} (u : U ⟶ D.initialSource)
-      (hu : IsEtale B S hS u.hom), IsAffineSpace B S hS U.obj →
-      ∀ {V : AlgebraicSpaces B S hS} (g : V ⟶ D.initialTarget) (t : U.obj ⟶ V.obj),
-        IsAffineSpace B S hS V.obj → IsEtale B S hS g.hom → t ≫ g.hom = u.hom ≫ D.p₀ →
+      (hu : IsEtale B S hS u.hom), IsAffineSpace B S hS U.1 →
+      ∀ {V : AlgebraicSpaces B S hS} (g : V ⟶ D.initialTarget) (t : U.1 ⟶ V.1),
+        IsAffineSpace B S hS V.1 → IsEtale B S hS g.hom → t ≫ g.hom = u.hom ≫ D.p₀ →
           D.ShiftedHomDescent P (D.extendRestrictObj u hu K₀) L₀) :
     D.ShiftedHomDescent P K₀ L₀ := by
-  let Q : (Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) → (Y ⟶ D.initialTarget.obj) → Prop := fun Y g ↦
+  let Q : (Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) → (Y ⟶ D.initialTarget.1) → Prop := fun Y g ↦
     ∀ (X' : AlgebraicSpaces B S hS) (v : X' ⟶ D.initialSource) (hv : IsEtale B S hS v.hom)
-      (v' : X'.obj ⟶ Y), IsPullback v' v.hom g D.p₀ →
+      (v' : X'.1 ⟶ Y), IsPullback v' v.hom g D.p₀ →
         D.ShiftedHomDescent P (D.extendRestrictObj v hv K₀) L₀
   have hid : IsEtale B S hS (𝟙 D.initialSource : D.initialSource ⟶ D.initialSource).hom :=
     isEtale_id B S hS _
   refine shiftedHomDescent_of_extendRestrict_id P hid ?_
-  suffices key : Q D.initialTarget.obj (𝟙 _) from
+  suffices key : Q D.initialTarget.1 (𝟙 _) from
     key D.initialSource (𝟙 _) hid D.p₀ (IsPullback.of_vert_isIso ⟨by simp⟩)
   refine qcqs_induction_on_self B S hS hZ D.initialTarget (D.stage_isQuasiCompact D.i₀)
     (D.stage_isQuasiSeparated D.i₀) Q ?_ ?_
@@ -180,16 +167,15 @@ theorem shiftedHomDescent_of_affine (K₀ L₀ : D.InitialDerived)
       isQuasiSeparated_of_isPullback B S hS sq.flip D.initial_isFinitePresentation.2.2
     refine shiftedHomDescent_extendRestrict_of_qcqs P K₀ L₀ v hv
       (isQuasiCompactSpace_of_isQuasiCompact_of_isAffineSpace B S hS v' hV hv'qc)
-      (isAbsolutelyQuasiSeparated_of_isQuasiSeparated_of_isAffineSpace B S hS hZ v' X'.property hV
+      (isAbsolutelyQuasiSeparated_of_isQuasiSeparated_of_isAffineSpace B S hS hZ v' X'.2 hV
         hv'qs) fun h hh hU ↦ ?_
-    refine hleaf (h ≫ v) (isEtale_comp B S hS hh hv) hU (V := V.obj.left)
-      (ObjectProperty.homMk V.obj.hom.hom) (h.hom ≫ v') hV V.property ?_
-    change (h.hom ≫ v') ≫ V.obj.hom.hom = (h.hom ≫ v.hom) ≫ D.p₀
+    refine hleaf (h ≫ v) (isEtale_comp B S hS hh hv) hU (V := V.1.left)
+      (ObjectProperty.homMk V.1.hom.hom) (h.hom ≫ v') hV V.2 ?_
+    show (h.hom ≫ v') ≫ V.1.hom.hom = (h.hom ≫ v.hom) ≫ D.p₀
     rw [Category.assoc, Category.assoc, sq.w]
   · -- the Mayer–Vietoris step, through the base change of the square along `v'`
     intro W V U f hf hsq _ _ _ _ hPU hPV hPP X' v hv v' sq
-    have hsq' :=
-      isElementaryDistinguishedSquare_preimage B S hS W.obj.left.property X'.property U f hsq v'
+    have hsq' := isElementaryDistinguishedSquare_preimage B S hS W.1.left.2 X'.2 U f hsq v'
     refine shiftedHomDescent_extendRestrict_of_eds P (W := X') v hv hsq' K₀ L₀ ?_ ?_ ?_
     · exact hPU (edsOpen B S hS hsq') _ _ (U.fromPreimage v')
         ((Subfunctor.isPullback_preimage v' U).paste_vert sq)

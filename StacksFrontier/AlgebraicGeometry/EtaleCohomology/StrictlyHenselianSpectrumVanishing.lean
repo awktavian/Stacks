@@ -3,7 +3,6 @@ module
 public import Mathlib.CategoryTheory.Abelian.Injective.Ext
 public import Mathlib.CategoryTheory.Abelian.Injective.Resolution
 public import Mathlib.CategoryTheory.Abelian.Projective.Dimension
-public import Mathlib.CategoryTheory.Abelian.Refinements
 public import Mathlib.CategoryTheory.Sites.EpiMono
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.MayerVietoris
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.ZariskiRefinement
@@ -170,7 +169,7 @@ private lemma opensCohomology_map_apply
 private lemma bot_mem_topology_obj_bot (X : Scheme.{u}) :
     (⊥ : Sieve ((MayerVietoris.opensToSite X).obj ⊥)) ∈
       MayerVietoris.topology X ((MayerVietoris.opensToSite X).obj ⊥) := by
-  have hemp : IsEmpty ↥(⊥ : X.Opens).toScheme := ⟨fun x => x.property⟩
+  have hemp : IsEmpty ↥(⊥ : X.Opens).toScheme := ⟨fun x => x.2⟩
   have hc : Sieve.ofArrows (fun _ : Empty => (opensToEtale X).obj (⊥ : X.Opens))
       (fun i => i.elim) ∈
         X.smallEtaleTopology ((opensToEtale X).obj (⊥ : X.Opens)) := by
@@ -341,7 +340,7 @@ private lemma eq_zero_of_basicOpen_add
         change P.map (homOfLE (hb t)).op x = 0 at ht
         have H := hadd (b * s) (b * t)
         rw [show b * s + b * t = b * (s + t) from (_root_.mul_add b s t).symm] at H
-        change P.map (homOfLE (hb (s + t))).op x = 0
+        show P.map (homOfLE (hb (s + t))).op x = 0
         refine H _ ?_ ?_
         · rw [← ConcreteCategory.comp_apply, ← Functor.map_comp, ← op_comp]
           exact restrict_zero (hb s)
@@ -352,7 +351,7 @@ private lemma eq_zero_of_basicOpen_add
       smul_mem' := by
         intro c s hs
         change P.map (homOfLE (hb s)).op x = 0 at hs
-        change P.map (homOfLE (hb (c * s))).op x = 0
+        show P.map (homOfLE (hb (c * s))).op x = 0
         refine restrict_zero (hb s) ?_ hs
         simp only [PrimeSpectrum.basicOpen_mul]
         exact le_inf inf_le_left (inf_le_right.trans inf_le_right) }
@@ -387,7 +386,7 @@ public theorem eq_zero_of_basicOpen
       ∀ x : (opensCohomology F q).obj (op (PrimeSpectrum.basicOpen b)), x = 0 := by
   intro q
   induction q using Nat.strong_induction_on with
-  | ind q ih =>
+  | h q ih =>
     intro hq b x
     refine eq_zero_of_basicOpen_add (opensCohomology F q)
       (subsingleton_opensCohomology_bot F q) ?_ ?_ b x

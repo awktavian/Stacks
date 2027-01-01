@@ -132,7 +132,7 @@ theorem top_le_preimage_cechLiftAt_self
     (⊤ : ((T'.basicOpen (cechSection g x) : T'.Opens) : Scheme.{u}).Opens) ≤
       (cechLiftAt g b x j hj) ⁻¹ᵁ W j := by
   intro y _
-  change (b j).base ((T'.homOfLE hj).base y) ∈ W j
+  show (b j).base ((T'.homOfLE hj).base y) ∈ W j
   exact hbW j (Set.mem_univ _)
 
 omit [IsAffine T'] in
@@ -651,7 +651,7 @@ theorem formallySmoothScheme_of_smooth {X S : Scheme.{u}} (f : X ⟶ S)
     have e4 := hspecj bb
     have e5 := hθ x bb
     have e6 := hspeck bb
-    simp only [zero_apply, e1, e2, e3, ← e4, ← e5, ← e6, e7, LinearMap.sub_apply]
+    simp only [Derivation.zero_apply, e1, e2, e3, ← e4, ← e5, ← e6, e7, LinearMap.sub_apply]
     abel
   refine exists_lift_of_isOpenCover f i a h (fun c : Fin 1 → Fin n ↦ T'.basicOpen (cechSection g c))
     ?_ b' hb'f hb'a ?_

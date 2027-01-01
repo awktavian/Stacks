@@ -409,19 +409,19 @@ theorem exists_finite_coproduct_open_immersions
     exact ⟨t, by rw [hsRange]; exact ht⟩
   have : CompactSpace V := Scheme.compactSpace_of_isAffine V
   obtain ⟨F, hF⟩ := isCompact_univ.elim_finite_subcover
-    (fun t => ((s t).opensRange : Set V)) (fun t => (s t).opensRange.is_open')
+    (fun t => ((s t).opensRange : Set V)) (fun t => (s t).opensRange.2)
     (fun x _ => Set.mem_iUnion.mpr (hsCover x))
   let J := {t : I // t ∈ F}
-  let T' : J → Scheme := fun j => T j.val
-  let s' : ∀ j, T' j ⟶ V := fun j => s j.val
-  let q' : ∀ j, T' j ⟶ Z := fun j => q j.val
-  have hSOpen (j : J) : IsOpenImmersion (s' j) := hsOpen j.val
-  have hQOpen (j : J) : IsOpenImmersion (q' j) := hqOpen j.val
+  let T' : J → Scheme := fun j => T j.1
+  let s' : ∀ j, T' j ⟶ V := fun j => s j.1
+  let q' : ∀ j, T' j ⟶ Z := fun j => q j.1
+  have hSOpen (j : J) : IsOpenImmersion (s' j) := hsOpen j.1
+  have hQOpen (j : J) : IsOpenImmersion (q' j) := hqOpen j.1
   have hSDisj : Pairwise (fun j j' => Disjoint (s' j).opensRange (s' j').opensRange) := by
     intro j j' hj
-    change Disjoint (s j.val).opensRange (s j'.val).opensRange
+    change Disjoint (s j.1).opensRange (s j'.1).opensRange
     rw [hsRange, hsRange, disjoint_iff]
-    change l ⁻¹ᵁ ((a j.val).opensRange ⊓ (a j'.val).opensRange) = ⊥
+    change l ⁻¹ᵁ ((a j.1).opensRange ⊓ (a j'.1).opensRange) = ⊥
     rw [(haDisj (fun h => hj (Subtype.ext h))).eq_bot]
     rfl
   have hSCover : ⨆ j : J, (s' j).opensRange = ⊤ := by
@@ -470,7 +470,7 @@ theorem exists_section_of_surjective_finite_etale
     have hSigma : IsClosed (Set.range (Sigma.ι U a)) := by
       let cover := AlgebraicGeometry.sigmaOpenCover U
       have hrange (b : Fin n) : IsOpen (Set.range (Sigma.ι U b)) := by
-        simpa [Scheme.Hom.opensRange] using (Sigma.ι U b).opensRange.is_open'
+        simpa [Scheme.Hom.opensRange] using (Sigma.ι U b).opensRange.2
       have hcomp : (Set.range (Sigma.ι U a))ᶜ =
           ⋃ b : Fin n, if b ≠ a then Set.range (Sigma.ι U b) else ∅ := by
         ext x
@@ -522,7 +522,7 @@ theorem exists_section_of_surjective_finite_etale
       rw [← he]
       simp
     dsimp [m]
-    rw [Category.assoc, he', Sigma.ι_comp_desc]
+    rw [Category.assoc, he', Sigma.ι_desc]
   have hjClosed (a : Fin n) : IsClosed ((j a).opensRange : Set Z) := by
     have hEq : Set.range (j a) = f '' Set.range (m a) := by
       rw [← Set.range_comp]
@@ -536,7 +536,7 @@ theorem exists_section_of_surjective_finite_etale
     ⟨⋃ b : Fin n, if b < a then (j b).opensRange else ∅,
       isOpen_iUnion fun b => by
         by_cases hba : b < a
-        · simpa [hba] using (j b).opensRange.is_open'
+        · simpa [hba] using (j b).opensRange.2
         · simp [hba]⟩
   have hPClosed (a : Fin n) : IsClosed (P a : Set Z) := by
     change IsClosed (⋃ b : Fin n, if b < a then ((j b).opensRange : Set Z) else ∅)
@@ -546,7 +546,7 @@ theorem exists_section_of_surjective_finite_etale
     · simpa [hba] using hjClosed b
     · simp [hba]
   let O (a : Fin n) : Z.Opens :=
-    ⟨(j a).opensRange \ P a, (j a).opensRange.is_open'.sdiff (hPClosed a)⟩
+    ⟨(j a).opensRange \ P a, (j a).opensRange.2.sdiff (hPClosed a)⟩
   have hOsub (a : Fin n) : O a ≤ (j a).opensRange := by
     intro x hx
     exact hx.1
@@ -581,7 +581,7 @@ theorem exists_section_of_surjective_finite_etale
     have hval : (j a) y = x := by
       calc
         (j a) y = (Sigma.desc j) (Sigma.ι U a y) :=
-          (congrArg (fun g : U a ⟶ Z => g y) (Sigma.ι_comp_desc j a)).symm
+          (congrArg (fun g : U a ⟶ Z => g y) (Sigma.ι_desc j a)).symm
         _ = (e.hom ≫ Sigma.desc j) v := by rw [hy']; rfl
         _ = f v := congrArg (fun g : V ⟶ Z => g v) he
         _ = x := hv
@@ -632,7 +632,7 @@ theorem exists_section_of_surjective_finite_etale
   have hdesc : Sigma.desc t ≫ f = Sigma.desc (fun a : Fin n => (O a).ι) := by
     apply Sigma.hom_ext
     intro a
-    rw [← Category.assoc, Sigma.ι_comp_desc, Sigma.ι_comp_desc]
+    rw [← Category.assoc, Sigma.ι_desc, Sigma.ι_desc]
     exact ht a
   rw [Category.assoc, hdesc, heO]
 
@@ -648,7 +648,7 @@ private theorem subsingleton_sheafH1_of_torsors_globalSections
     {C : Type v} [Category.{t} C] {J : GrothendieckTopology C}
     [HasSheafify J AddCommGrpCat.{w}] [HasExt.{u} (Sheaf J AddCommGrpCat.{w})]
     (H : Sheaf J AddCommGrpCat.{w})
-    (h : ∀ F : AbelianTorsor H, Nonempty (GlobalSections F.val.presheaf)) :
+    (h : ∀ F : AbelianTorsor H, Nonempty (GlobalSections F.1.presheaf)) :
     Subsingleton (Sheaf.H H 1) := by
   have hz : ∀ x : torsorIsoClasses H, torsorIsoClassesEquivH1 H x = 0 := by
     intro x
@@ -723,10 +723,10 @@ private theorem nonempty_constantSheafIso_overPullback_of_section
     [J.WEqualsLocallyBijective AddCommGrpCat.{max v t}]
     (M : AddCommGrpCat.{max v t})
     (F : AbelianTorsor ((constantSheaf J AddCommGrpCat.{max v t}).obj M))
-    (V : C) (s : F.val.presheaf.obj (op V)) :
+    (V : C) (s : F.1.presheaf.obj (op V)) :
     Nonempty ((constantSheaf (J.over V) (Type (max v t))).obj (Multiplicative M) ≅
-      (J.overPullback (Type (max v t)) V).obj ⟨F.val.presheaf, F.val.isSheaf⟩) := by
-  obtain ⟨φ, hφ⟩ := (PseudoTorsor.isTrivial_over_iff F.val V).2 ⟨s⟩
+      (J.overPullback (Type (max v t)) V).obj ⟨F.1.presheaf, F.1.isSheaf⟩) := by
+  obtain ⟨φ, hφ⟩ := (PseudoTorsor.isTrivial_over_iff F.1 V).2 ⟨s⟩
   have hiso : IsIso φ.hom := hφ
   have h1 : Presheaf.IsLocallyInjective (J.over V)
       ((Over.forget V).op.whiskerLeft (constantGroupUnit J M)) := by
@@ -738,7 +738,7 @@ private theorem nonempty_constantSheafIso_overPullback_of_section
     exact Presheaf.isLocallySurjective_whisker (J.over V) J (Over.forget V) _
   let χ : (Over.forget V).op ⋙
       (abelianSheafAsGroupSheaf ((constantSheaf J AddCommGrpCat.{max v t}).obj M)).presheaf ⟶
-      (Over.forget V).op ⋙ F.val.presheaf := φ.hom
+      (Over.forget V).op ⋙ F.1.presheaf := φ.hom
   have hχ : IsIso χ := hiso
   let ψ := (Over.forget V).op.whiskerLeft (constantGroupUnit J M) ≫ χ
   have h1' : Presheaf.IsLocallyInjective (J.over V) ψ := by
@@ -749,11 +749,11 @@ private theorem nonempty_constantSheafIso_overPullback_of_section
     have := h2
     have := hχ
     infer_instance
-  have hsheaf : IsIso (toSheafify J F.val.presheaf) := isIso_toSheafify J F.val.isSheaf
-  let ε : (presheafToSheaf J (Type (max v t))).obj F.val.presheaf ≅
-      (⟨F.val.presheaf, F.val.isSheaf⟩ : Sheaf J (Type (max v t))) :=
+  have hsheaf : IsIso (toSheafify J F.1.presheaf) := isIso_toSheafify J F.1.isSheaf
+  let ε : (presheafToSheaf J (Type (max v t))).obj F.1.presheaf ≅
+      (⟨F.1.presheaf, F.1.isSheaf⟩ : Sheaf J (Type (max v t))) :=
     (sheafToPresheaf J (Type (max v t))).preimageIso
-      (asIso (toSheafify J F.val.presheaf)).symm
+      (asIso (toSheafify J F.1.presheaf)).symm
   exact ⟨Stacks.ConstantSheaf.constantSheafObjIsoOverPullback J V ψ h1' h2' ≪≫
     (J.overPullback (Type (max v t)) V).mapIso ε⟩
 
@@ -765,15 +765,15 @@ private theorem isFiniteLocallyConstant_torsor
     (M : AddCommGrpCat.{max v t}) [Finite M]
     (F : AbelianTorsor ((constantSheaf J AddCommGrpCat.{max v t}).obj M)) :
     Stacks.ConstantSheaf.IsFiniteLocallyConstant J
-      (⟨F.val.presheaf, F.val.isSheaf⟩ : Sheaf J (Type (max v t))) := by
+      (⟨F.1.presheaf, F.1.isSheaf⟩ : Sheaf J (Type (max v t))) := by
   classical
   refine ⟨fun U => ?_⟩
-  obtain ⟨S, hS, hne⟩ := F.property U
-  refine ⟨Σ V : C, {f : V ⟶ U // S f}, fun a => a.1, fun a => a.2.val, ?_, fun a => ?_⟩
+  obtain ⟨S, hS, hne⟩ := F.2 U
+  refine ⟨Σ V : C, {f : V ⟶ U // S f}, fun a => a.1, fun a => a.2.1, ?_, fun a => ?_⟩
   · refine J.superset_covering (fun V f hf => ?_) hS
     exact Sieve.ofArrows_mk (fun a : Σ V : C, {f : V ⟶ U // S f} => a.1)
-      (fun a => a.2.val) ⟨V, f, hf⟩
-  · obtain ⟨s⟩ := hne a.2.property
+      (fun a => a.2.1) ⟨V, f, hf⟩
+  · obtain ⟨s⟩ := hne a.2.2
     exact ⟨Multiplicative M, inferInstance,
       nonempty_constantSheafIso_overPullback_of_section J M F a.1 s⟩
 
@@ -867,20 +867,20 @@ theorem subsingleton_smallEtaleH1_constantSheaf
   have hflc := isFiniteLocallyConstant_torsor (SmallEtale.topology B Z hZ) M F
   obtain ⟨U, hUfin, ⟨e⟩⟩ :=
     (Stacks.EtaleCohomology.isFiniteLocallyConstant_iff_finiteEtaleRepresentable_of_descent
-      B (B.obj Z hZ) ⟨F.val.presheaf, F.val.isSheaf⟩ h0245).mp hflc
+      B (B.obj Z hZ) ⟨F.1.presheaf, F.1.isSheaf⟩ h0245).mp hflc
   have hfin : IsFinite (B.inclusion.map U.obj.hom) := hUfin
   have htgt : IsAffine (B.inclusion.obj (B.obj Z hZ)) := inferInstanceAs (IsAffine Z)
   have hUaff : IsAffine ((SmallEtale.toScheme B Z hZ).obj U) :=
     isAffine_of_isAffineHom (B.inclusion.map U.obj.hom)
   have hsurj : Surjective (B.inclusion.map U.obj.hom) :=
-    surjective_hom_of_sheafifiedYonedaIso B Z hZ U ⟨F.val.presheaf, F.val.isSheaf⟩
+    surjective_hom_of_sheafifiedYonedaIso B Z hZ U ⟨F.1.presheaf, F.1.isSheaf⟩
       (fun V => by
-        obtain ⟨S, hS, hne⟩ := F.property V
+        obtain ⟨S, hS, hne⟩ := F.2 V
         exact ⟨S, hS, hne⟩) e
   obtain ⟨s, hs⟩ := exists_section_of_surjective_finite_etale X Z i
     ((SmallEtale.toScheme B Z hZ).obj U) (B.inclusion.map U.obj.hom)
-  exact nonempty_globalSections_of_isTrivial F.val
-    (PseudoTorsor.isTrivial_of_terminal_section (SmallEtale.finalIsTerminal B Z hZ) F.val
+  exact nonempty_globalSections_of_isTrivial F.1
+    (PseudoTorsor.isTrivial_of_terminal_section (SmallEtale.finalIsTerminal B Z hZ) F.1
       (Sheaf.sectionEquiv (SmallEtale.topology B Z hZ)
         ((Sheaf.sheafifiedYoneda (SmallEtale.topology B Z hZ)).map
           (homFinalOfSection B Z hZ U s hs) ≫ e.inv)))

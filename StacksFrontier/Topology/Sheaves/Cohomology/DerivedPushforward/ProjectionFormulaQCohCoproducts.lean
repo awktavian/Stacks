@@ -238,10 +238,11 @@ theorem preservesColimitsOfShape_tensorComplex_obj (Z : RingedSpace.{u, u}) (I :
     (A : CochainComplex (Stacks.DerivedTensor.RingedSite.Modules Z.sheaf) ℤ) :
     PreservesColimitsOfShape (Discrete I)
       ((Stacks.SheafOfModules.Tensor.tensorComplex Z.sheaf).obj A) := by
-  have hcol : HasColimitsOfShape (Discrete I)
+  haveI hcol : HasColimitsOfShape (Discrete I)
       (Stacks.DerivedTensor.RingedSite.Modules Z.sheaf) := inferInstance
-  have hcop : HasCoproducts.{0} (Stacks.DerivedTensor.RingedSite.Modules Z.sheaf) := {}
-  have hF : ∀ M : Stacks.DerivedTensor.RingedSite.Modules Z.sheaf,
+  haveI hcop : HasCoproducts.{0} (Stacks.DerivedTensor.RingedSite.Modules Z.sheaf) :=
+    fun _ ↦ inferInstance
+  haveI hF : ∀ M : Stacks.DerivedTensor.RingedSite.Modules Z.sheaf,
       PreservesColimitsOfShape (Discrete I)
         ((Stacks.SheafOfModules.Tensor.sheafTensor Z.sheaf).obj M) := fun M ↦
     (Stacks.SheafOfModules.preservesColimits_sheafTensorObj Z.sheaf M).preservesColimitsOfShape
@@ -316,7 +317,9 @@ theorem preservesColimitsOfShape_derivedTensor_obj (Z : RingedSpace.{u, u}) (I :
 -- semireducible, so it is listed too, and without it the composite of the derived pullback with
 -- the derived tensor product has two spellings of `D(𝒪_X)` at its seam and
 -- `comp_preservesColimitsOfShape` cannot find its second half.
-attribute [local implicit_reducible] structureSheafRing Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] TopCat.Sheaf structureSheafRing
+  CategoryTheory.sheafCompose AlgebraicGeometry.SheafedSpace.sheaf
+  Stacks.SheafOfModules.Tensor.ringSheaf
 
 /-- The source of the projection-formula morphism as a functor of the complex on the target:
 `K ↦ Rf_*E ⊗^𝐋_{𝒪_Y} K`. -/

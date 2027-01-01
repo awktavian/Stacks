@@ -59,15 +59,7 @@ transporting that filtration back through the dictionary gives the filtration of
   `π₁(S, s̄)` is used instead.
 * `Stacks.EtaleCohomology.exists_primeToEll_finiteEtale_finiteModuleFiltration`: Tag 0GJ0.
 
-Tag 0GJ0 itself is
-`Stacks.EtaleCohomology.exists_finiteEtale_primeToEll_constantModuleFiltration`
-(`StacksFrontier.AlgebraicGeometry.EtaleCohomology.MethodeDeLa.UnibranchConstantModuleFiltration`)
-and
-`Stacks.EtaleCohomology.exists_primeToEll_finiteEtale_finiteModuleFiltration_general`
-(`ConstantModuleFiltrationUnconditional` of
-`StacksFrontier.AlgebraicGeometry.EtaleCohomology.MethodeDeLa`),
-which follow the same proof with the trivialization of `F` by pointed Galois covers and Galois
-descent along them, and so need no dictionary.
+## The dictionary hypothesis
 
 The translation between sheaves and modules is Stacks Tag 0GIY, which this library has only in the
 restricted form `AlgebraicGeometry.finiteTypeLocallyConstantEquivContinuousModule`: that
@@ -226,7 +218,7 @@ theorem exists_sylow_relSeries_trivialGroupRingActionStep {Λ : Type*} [CommRing
   have : Fact ℓ.Prime := ⟨hℓ⟩
   obtain ⟨P⟩ : Nonempty (Sylow ℓ G) := inferInstance
   exact ⟨(P : Subgroup G), P.not_dvd_index,
-    Module.exists_relSeries_trivial_action_subquotient Λ _ _ ℓ n hℓ P.isPGroup
+    Module.exists_relSeries_trivial_action_subquotient Λ _ _ ℓ n hℓ P.isPGroup'
       fun x => hann x⟩
 
 /-- **A continuous representation of a compact group has finite image.** The elements acting by the
@@ -388,21 +380,21 @@ public theorem exists_finiteEtaleOver_fiber_equiv {S : Scheme.{u}} [ConnectedSpa
     (s : GeometricPoint S) (A : ContAction FintypeCat.{u} (EtaleFundamentalGroup S s)) :
     ∃ (T : FiniteEtaleOver S) (e : (finiteEtaleFiberFunctor s).obj T ≃ A.obj.V),
       ∀ (σ : EtaleFundamentalGroup S s) (y : (finiteEtaleFiberFunctor s).obj T),
-        e (σ • y) = (A.obj.ρ σ).asHom.hom (e y) := by
+        e (σ • y) = (A.obj.ρ σ).hom (e y) := by
   obtain ⟨E, α, hα⟩ := exists_finiteEtaleEquivalence S s
   refine ⟨E.inverse.obj A, (α.app (E.inverse.obj A)).toEquiv.symm.trans
     (((forget₂ (ContAction FintypeCat.{u} (EtaleFundamentalGroup S s)) FintypeCat.{u} ⋙
       FintypeCat.incl).mapIso (E.counitIso.app A)).toEquiv), fun σ y ↦ ?_⟩
   have h₁ : (α.app (E.inverse.obj A)).toEquiv.symm (σ • y) =
-      ((E.functor.obj (E.inverse.obj A)).obj.ρ σ).asHom.hom
+      ((E.functor.obj (E.inverse.obj A)).obj.ρ σ).hom
         ((α.app (E.inverse.obj A)).toEquiv.symm y) := by
     apply (α.app (E.inverse.obj A)).toEquiv.symm_apply_eq.2
     refine ((hα (E.inverse.obj A) σ ((α.app (E.inverse.obj A)).toEquiv.symm y)).trans ?_).symm
-    change (σ.asIso.hom.app (E.inverse.obj A)).hom
+    show (σ.app (E.inverse.obj A)).hom
       ((α.app (E.inverse.obj A)).toEquiv ((α.app (E.inverse.obj A)).toEquiv.symm y)) = σ • y
     rw [Equiv.apply_symm_apply]
     rfl
-  change (((forget₂ (ContAction FintypeCat.{u} (EtaleFundamentalGroup S s)) FintypeCat.{u} ⋙
+  show (((forget₂ (ContAction FintypeCat.{u} (EtaleFundamentalGroup S s)) FintypeCat.{u} ⋙
     FintypeCat.incl).mapIso (E.counitIso.app A)).hom)
       ((α.app (E.inverse.obj A)).toEquiv.symm (σ • y)) = _
   rw [h₁]
@@ -420,9 +412,9 @@ public theorem exists_finiteEtaleOver_quotient_fiber_equiv {S : Scheme.{u}} [Con
   have := compactSpace_etaleFundamentalGroup S s
   obtain ⟨T, e, he⟩ := exists_finiteEtaleOver_fiber_equiv s (quotientContActionSwitch U)
   refine ⟨T, e.trans (FintypeCat.uSwitchEquiv _), fun σ y ↦ ?_⟩
-  change FintypeCat.uSwitchEquiv _ (e (σ • y)) = σ • FintypeCat.uSwitchEquiv _ (e y)
+  show FintypeCat.uSwitchEquiv _ (e (σ • y)) = σ • FintypeCat.uSwitchEquiv _ (e y)
   rw [he]
-  exact (FintypeCat.uSwitchEquiv_naturality ((quotientContAction U).obj.ρ σ).asHom (e y)).symm
+  exact (FintypeCat.uSwitchEquiv_naturality (((quotientContAction U).obj.ρ σ)) (e y)).symm
 
 /-- **The cover `Y/H` attached to a subgroup `H` of a discrete quotient of `π₁(S, s̄)`.** Its
 geometric fibre is a single orbit of cardinality the index of `H`, and the stabiliser of its
@@ -446,13 +438,13 @@ private theorem exists_finiteEtaleOver_index_transitive_stabilizer {S : Scheme.{
       EtaleFundamentalGroup S s ⧸ U.toSubgroup) := φ.apply_symm_apply _
   refine ⟨T, y₀, ?_, ?_, ?_⟩
   · rw [Nat.card_congr φ, ← Subgroup.index_eq_card]
-    change (H.comap rb).index = H.index
+    show (H.comap rb).index = H.index
     rw [Subgroup.index_comap_of_surjective _ hrbsurj]
   · intro z
     obtain ⟨a, ha⟩ := QuotientGroup.mk_surjective (φ z)
     refine ⟨a, φ.injective ?_⟩
     rw [hφ, hφy₀, ← ha]
-    change ((a * 1 : EtaleFundamentalGroup S s) : EtaleFundamentalGroup S s ⧸ U.toSubgroup) = _
+    show ((a * 1 : EtaleFundamentalGroup S s) : EtaleFundamentalGroup S s ⧸ U.toSubgroup) = _
     rw [mul_one]
   · intro σ hσ
     have h1 : σ • φ y₀ = φ y₀ := by rw [← hφ, hσ]
@@ -471,7 +463,7 @@ private def stabilizerToSubgroup {S : Scheme.{u}} [ConnectedSpace S] (s : Geomet
     {T : FiniteEtaleOver S} {y : (finiteEtaleFiberFunctor s).obj T}
     (hstab : ∀ σ : EtaleFundamentalGroup S s, σ • y = y → rb σ ∈ H) :
     MulAction.stabilizer (EtaleFundamentalGroup S s) y →* H where
-  toFun σ := ⟨rb σ.val, hstab σ.val σ.property⟩
+  toFun σ := ⟨rb σ.1, hstab σ.1 σ.2⟩
   map_one' := by ext; simp
   map_mul' a b := by ext; simp
 
@@ -496,7 +488,7 @@ private theorem isOpen_comap_subgroup_of_isOpen_rho_eq {Λ : Type v} [CommRing �
     have hσg : ρ.asGroupHom.rangeRestrict σ = (g : ρ.asGroupHom.range) :=
       hinj ((ρ.asGroupHom_apply σ).trans hg)
     rw [hσg]
-    exact g.property
+    exact g.2
   rw [hcover]
   exact isOpen_iUnion fun g ↦ hopen _
 
@@ -538,7 +530,7 @@ structure FiniteModuleMonodromyDictionary (Λ : Type v) [CommRing Λ] (ℓ n : �
     ∀ (K : Type u) [Group K] [Finite K]
       (π : MulAction.stabilizer (EtaleFundamentalGroup S s) y →* K)
       (τ : Representation Λ K V),
-      (∀ σ : MulAction.stabilizer (EtaleFundamentalGroup S s) y, ρ σ.val = τ (π σ)) →
+      (∀ σ : MulAction.stabilizer (EtaleFundamentalGroup S s) y, ρ σ.1 = τ (π σ)) →
       ∃ Φ : ModuleCat.{u} (MonoidAlgebra Λ K) ⥤
           Sheaf (smallEtaleTopology T.left) (ModuleCat.{max (u + 1) v} Λ),
         PreservesFiniteLimits Φ ∧ PreservesFiniteColimits Φ ∧
@@ -603,8 +595,8 @@ theorem exists_primeToEll_finiteEtale_finiteModuleFiltration {ℓ n : ℕ} (hℓ
       (isOpen_comap_subgroup_of_isOpen_rho_eq D.ρ D.isOpen_rho_eq H)
   -- the dictionary over the cover, for the Sylow subgroup
   have hfac : ∀ σ : MulAction.stabilizer (EtaleFundamentalGroup S s) y₀,
-      D.ρ σ.val = subgroupRepresentation ρG H (stabilizerToSubgroup s rb hstab σ) :=
-    fun σ ↦ (hrb σ.val).symm
+      D.ρ σ.1 = subgroupRepresentation ρG H (stabilizerToSubgroup s rb hstab σ) :=
+    fun σ ↦ (hrb σ.1).symm
   obtain ⟨Φ, _, _, ⟨eTop⟩, hΦconst⟩ := D.exists_pullbackFunctor T y₀ htrans H
     (stabilizerToSubgroup s rb hstab) (subgroupRepresentation ρG H) hfac
   refine ⟨T.left, T.hom, Nat.card ((finiteEtaleFiberFunctor s).obj T), T.prop.1, T.prop.2,

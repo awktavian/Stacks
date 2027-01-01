@@ -333,19 +333,19 @@ private theorem comp_eq_of_id {C : Type*} [Category C] {X Y : C} (f : X ⟶ Y) (
 
 /-- The three factors of `associatedModuleObjSmallEtaleBaseChangeIso`. -/
 theorem associatedModuleObjSmallEtaleBaseChangeIso_hom_factors
-    (𝓖 : (p.obj z).left.obj.Modules) :
+    (𝓖 : (p.obj z).left.1.Modules) :
     (associatedModuleObjSmallEtaleBaseChangeIso B E h S hS p hp (etaleTopology B)
         (etaleTopology_le_topology B) ψ 𝓖).hom =
       (PresheafOfModules.sheafification
-          (R₀ := (SmallEtale.structureSheaf E (p.obj z').left.obj
+          (R₀ := (SmallEtale.structureSheaf E (p.obj z').left.1
             (contains_base B E h S hS p z')).obj) (𝟙 _)).map
           ((smallEtalePullbackComparisonIso B E h S hS p hp (etaleTopology B)
             (etaleTopology_le_topology B) ψ).hom.app
-            ((SmallEtale.associatedModule E (p.obj z).left.obj
+            ((SmallEtale.associatedModule E (p.obj z).left.1
               (contains_base B E h S hS p z)).obj 𝓖).val) ≫
         ((SheafOfModules.pullbackIso.{u} (SmallEtale.smallEtaleStructureMapRing E
             (smallEtaleBaseMorphism B E h S hS p ψ))).inv.app
-          ((SmallEtale.associatedModule E (p.obj z).left.obj
+          ((SmallEtale.associatedModule E (p.obj z).left.1
             (contains_base B E h S hS p z)).obj 𝓖) ≫
         (SmallEtale.associatedModuleBaseChangeIso E
           (smallEtaleBaseMorphism B E h S hS p ψ)).inv.app 𝓖) := rfl
@@ -362,11 +362,11 @@ section Abbrevs
 
 /-- The structure sheaf of the small étale site of the scheme below `y`. -/
 private noncomputable abbrev strSheaf (y : 𝒳) :=
-  SmallEtale.structureSheaf E (p.obj y).left.obj (contains_base B E h S hS p y)
+  SmallEtale.structureSheaf E (p.obj y).left.1 (contains_base B E h S hS p y)
 
 /-- The associated-module functor of the small étale site of the scheme below `y`. -/
 private noncomputable abbrev assocMod (y : 𝒳) :=
-  SmallEtale.associatedModule E (p.obj y).left.obj (contains_base B E h S hS p y)
+  SmallEtale.associatedModule E (p.obj y).left.1 (contains_base B E h S hS p y)
 
 /-- The morphism of schemes below an arrow of `𝒳`, as a morphism of the big étale site. -/
 private abbrev belowEtale (ψ : z' ⟶ z) := smallEtaleBaseMorphism B E h S hS p ψ
@@ -377,11 +377,11 @@ private noncomputable abbrev forgetRS (y : 𝒳) :=
     PresheafOfModules.restrictScalars (𝟙 (strSheaf B E h S hS p y).obj)
 
 /-- The identification of Stacks 03LC (1) at `𝓖`, read backwards. -/
-private noncomputable abbrev bcInvApp (ψ : z' ⟶ z) (𝓖 : (p.obj z).left.obj.Modules) :=
+private noncomputable abbrev bcInvApp (ψ : z' ⟶ z) (𝓖 : (p.obj z).left.1.Modules) :=
   (SmallEtale.associatedModuleBaseChangeIso E (belowEtale B E h S hS p ψ)).inv.app 𝓖
 
 /-- The transpose of `AlgebraicGeometry.Stack.bcInvApp` across the adjunction along `ε_ψ`. -/
-private noncomputable abbrev bigT (ψ : z' ⟶ z) (𝓖 : (p.obj z).left.obj.Modules) :=
+private noncomputable abbrev bigT (ψ : z' ⟶ z) (𝓖 : (p.obj z).left.1.Modules) :=
   (SheafOfModules.pullbackPushforwardAdjunction.{u}
       (SmallEtale.smallEtaleStructureMapRing E (belowEtale B E h S hS p ψ))).homEquiv
     ((assocMod B E h S hS p z).obj 𝓖)
@@ -390,7 +390,7 @@ private noncomputable abbrev bigT (ψ : z' ⟶ z) (𝓖 : (p.obj z).left.obj.Mod
     (bcInvApp B E h S hS p ψ 𝓖)
 
 /-- The underlying map of presheaves of `AlgebraicGeometry.Stack.bigT`. -/
-private noncomputable abbrev bigTp (ψ : z' ⟶ z) (𝓖 : (p.obj z).left.obj.Modules) :=
+private noncomputable abbrev bigTp (ψ : z' ⟶ z) (𝓖 : (p.obj z).left.1.Modules) :=
   (PresheafOfModules.toPresheaf (strSheaf B E h S hS p z).obj).map
     ((SheafOfModules.forget (strSheaf B E h S hS p z)).map (bigT B E h S hS p ψ 𝓖))
 
@@ -407,38 +407,38 @@ theorem toPresheaf_map_comp_app {C : Type u₁} [Category.{v₁} C] {R : Cᵒᵖ
 `AlgebraicGeometry.Stack.associatedModuleObjSmallEtaleBaseChangeIso` begins with the
 sheafification of the comparison of the two spellings of the pullback of presheaves of modules,
 which `CategoryTheory.Adjunction.homEquiv_naturality_left` moves outside the transpose. -/
-theorem homEquiv_sheafification_bcIso (𝓖 : (p.obj z).left.obj.Modules) :
+theorem homEquiv_sheafification_bcIso (𝓖 : (p.obj z).left.1.Modules) :
     (PresheafOfModules.sheafificationAdjunction
-          (𝟙 (SmallEtale.structureSheaf E (p.obj z').left.obj
+          (𝟙 (SmallEtale.structureSheaf E (p.obj z').left.1
             (contains_base B E h S hS p z')).obj)).homEquiv
         ((PresheafOfModules.pullback.{u}
           (smallEtaleStructureComparison B E h S hS p hp ψ (etaleTopology B)
             (etaleTopology_le_topology B))).obj
-          ((SmallEtale.associatedModule E (p.obj z).left.obj
+          ((SmallEtale.associatedModule E (p.obj z).left.1
             (contains_base B E h S hS p z)).obj 𝓖).val)
-        ((SmallEtale.associatedModule E (p.obj z').left.obj
+        ((SmallEtale.associatedModule E (p.obj z').left.1
           (contains_base B E h S hS p z')).obj
           ((Scheme.Modules.pullback (B.inclusion.map (p.map ψ).left)).obj 𝓖))
         (associatedModuleObjSmallEtaleBaseChangeIso B E h S hS p hp (etaleTopology B)
           (etaleTopology_le_topology B) ψ 𝓖).hom =
       (smallEtalePullbackComparisonIso B E h S hS p hp (etaleTopology B)
             (etaleTopology_le_topology B) ψ).hom.app
-          ((SmallEtale.associatedModule E (p.obj z).left.obj
+          ((SmallEtale.associatedModule E (p.obj z).left.1
             (contains_base B E h S hS p z)).obj 𝓖).val ≫
         ((PresheafOfModules.sheafificationAdjunction
-              (𝟙 (SmallEtale.structureSheaf E (p.obj z').left.obj
+              (𝟙 (SmallEtale.structureSheaf E (p.obj z').left.1
                 (contains_base B E h S hS p z')).obj)).unit.app
             ((PresheafOfModules.pullback.{u}
               (SmallEtale.smallEtaleStructureMapRing E
                 (smallEtaleBaseMorphism B E h S hS p ψ)).hom).obj
-              ((SmallEtale.associatedModule E (p.obj z).left.obj
+              ((SmallEtale.associatedModule E (p.obj z).left.1
                 (contains_base B E h S hS p z)).obj 𝓖).val) ≫
           (SheafOfModules.forget _ ⋙ PresheafOfModules.restrictScalars
-            (𝟙 (SmallEtale.structureSheaf E (p.obj z').left.obj
+            (𝟙 (SmallEtale.structureSheaf E (p.obj z').left.1
               (contains_base B E h S hS p z')).obj)).map
             ((SheafOfModules.pullbackIso.{u} (SmallEtale.smallEtaleStructureMapRing E
                 (smallEtaleBaseMorphism B E h S hS p ψ))).inv.app
-              ((SmallEtale.associatedModule E (p.obj z).left.obj
+              ((SmallEtale.associatedModule E (p.obj z).left.1
                 (contains_base B E h S hS p z)).obj 𝓖) ≫
             (SmallEtale.associatedModuleBaseChangeIso E
               (smallEtaleBaseMorphism B E h S hS p ψ)).inv.app 𝓖)) := by
@@ -446,7 +446,7 @@ theorem homEquiv_sheafification_bcIso (𝓖 : (p.obj z).left.obj.Modules) :
   refine Eq.trans (Adjunction.homEquiv_naturality_left _ _ _) ?_
   refine whisker_eq _ ?_
   exact (PresheafOfModules.sheafificationAdjunction
-    (𝟙 (SmallEtale.structureSheaf E (p.obj z').left.obj
+    (𝟙 (SmallEtale.structureSheaf E (p.obj z').left.1
       (contains_base B E h S hS p z')).obj)).homEquiv_unit _ _ _
 
 /-- **The transpose of the Stacks 03LC (1) identification.**  The adjunct, along the
@@ -457,20 +457,20 @@ adjunction of *sheaves* of modules of the inverse of
 `AlgebraicGeometry.SmallEtale.associatedModuleBaseChangeIso`, read on underlying presheaves and
 reindexed along
 `AlgebraicGeometry.Stack.smallEtaleStructureComparison_eq_smallEtaleStructureMapRing`. -/
-theorem homEquiv_pullback_bcIso (𝓖 : (p.obj z).left.obj.Modules) :
+theorem homEquiv_pullback_bcIso (𝓖 : (p.obj z).left.1.Modules) :
     (PresheafOfModules.pullbackPushforwardAdjunction.{u}
           (smallEtaleStructureComparison B E h S hS p hp ψ (etaleTopology B)
             (etaleTopology_le_topology B))).homEquiv
-        ((SmallEtale.associatedModule E (p.obj z).left.obj
+        ((SmallEtale.associatedModule E (p.obj z).left.1
           (contains_base B E h S hS p z)).obj 𝓖).val
         ((SheafOfModules.forget _ ⋙ PresheafOfModules.restrictScalars
-          (𝟙 (SmallEtale.structureSheaf E (p.obj z').left.obj
+          (𝟙 (SmallEtale.structureSheaf E (p.obj z').left.1
             (contains_base B E h S hS p z')).obj)).obj
-          ((SmallEtale.associatedModule E (p.obj z').left.obj
+          ((SmallEtale.associatedModule E (p.obj z').left.1
             (contains_base B E h S hS p z')).obj
             ((Scheme.Modules.pullback (B.inclusion.map (p.map ψ).left)).obj 𝓖)))
         ((PresheafOfModules.sheafificationAdjunction
-            (𝟙 (SmallEtale.structureSheaf E (p.obj z').left.obj
+            (𝟙 (SmallEtale.structureSheaf E (p.obj z').left.1
               (contains_base B E h S hS p z')).obj)).homEquiv _ _
           (associatedModuleObjSmallEtaleBaseChangeIso B E h S hS p hp (etaleTopology B)
             (etaleTopology_le_topology B) ψ 𝓖).hom) =
@@ -478,9 +478,9 @@ theorem homEquiv_pullback_bcIso (𝓖 : (p.obj z).left.obj.Modules) :
           ((SheafOfModules.pullbackPushforwardAdjunction.{u}
             (SmallEtale.smallEtaleStructureMapRing E
               (smallEtaleBaseMorphism B E h S hS p ψ))).homEquiv
-            ((SmallEtale.associatedModule E (p.obj z).left.obj
+            ((SmallEtale.associatedModule E (p.obj z).left.1
               (contains_base B E h S hS p z)).obj 𝓖)
-            ((SmallEtale.associatedModule E (p.obj z').left.obj
+            ((SmallEtale.associatedModule E (p.obj z').left.1
               (contains_base B E h S hS p z')).obj
               ((Scheme.Modules.pullback (B.inclusion.map (p.map ψ).left)).obj 𝓖))
             ((SmallEtale.associatedModuleBaseChangeIso E
@@ -495,8 +495,8 @@ theorem homEquiv_pullback_bcIso (𝓖 : (p.obj z).left.obj.Modules) :
   refine eq_whisker ?_ _
   exact SheafOfModules.homEquiv_sheafificationAdjunction_unit_comp_pullbackIso_inv_app
     (SmallEtale.smallEtaleStructureMapRing E (smallEtaleBaseMorphism B E h S hS p ψ))
-    ((SmallEtale.associatedModule E (p.obj z).left.obj (contains_base B E h S hS p z)).obj 𝓖)
-    ((SmallEtale.associatedModule E (p.obj z').left.obj (contains_base B E h S hS p z')).obj
+    ((SmallEtale.associatedModule E (p.obj z).left.1 (contains_base B E h S hS p z)).obj 𝓖)
+    ((SmallEtale.associatedModule E (p.obj z').left.1 (contains_base B E h S hS p z')).obj
       ((Scheme.Modules.pullback (B.inclusion.map (p.map ψ).left)).obj 𝓖))
     ((SmallEtale.associatedModuleBaseChangeIso E
       (smallEtaleBaseMorphism B E h S hS p ψ)).inv.app 𝓖)
@@ -506,44 +506,44 @@ object into the base change of the final object. -/
 private theorem finalToBaseChangeFinal_eq :
     finalToBaseChangeFinal B E h S hS p ψ =
       (smallEtaleBaseChange_finalIsTerminal E (belowEtale B E h S hS p ψ)).from
-        (SmallEtale.final E (p.obj z').left.obj (contains_base B E h S hS p z')) := rfl
+        (SmallEtale.final E (p.obj z').left.1 (contains_base B E h S hS p z')) := rfl
 
 section Assembly
 
-variable (𝓖 : (p.obj z).left.obj.Modules)
+variable (𝓖 : (p.obj z).left.1.Modules)
 
 /-- The invertible prefix at `y`: the unit of the associated-module adjunction over `⊤`,
 followed by the identification of the sections of a restriction over `⊤` with the sections over
 the final object. -/
-private noncomputable def unitFinalPrefix (y : 𝒳) (𝓕 : (p.obj y).left.obj.Modules) :
-    ((SheafOfModules.forget ((p.obj y).left.obj).ringCatSheaf).obj 𝓕).presheaf.obj
-        (op (⊤ : (p.obj y).left.obj.Opens)) ⟶
+private noncomputable def unitFinalPrefix (y : 𝒳) (𝓕 : (p.obj y).left.1.Modules) :
+    ((SheafOfModules.forget ((p.obj y).left.1).ringCatSheaf).obj 𝓕).presheaf.obj
+        (op (⊤ : (p.obj y).left.1.Opens)) ⟶
       ((assocMod B E h S hS p y).obj 𝓕).val.presheaf.obj
         (op (smallEtaleFinal B E h S hS p y)) :=
-  Scheme.Modules.Hom.app ((SmallEtale.associatedModuleAdjunction E (p.obj y).left.obj
+  Scheme.Modules.Hom.app ((SmallEtale.associatedModuleAdjunction E (p.obj y).left.1
       (contains_base B E h S hS p y)).unit.app 𝓕) ⊤ ≫
-    (SmallEtale.restrictModuleSectionsTopIso E (p.obj y).left.obj
+    (SmallEtale.restrictModuleSectionsTopIso E (p.obj y).left.1
       (contains_base B E h S hS p y) ((assocMod B E h S hS p y).obj 𝓕)).hom
 
 /-- The invertible prefix, written out. -/
-private theorem unitFinalPrefix_eq (y : 𝒳) (𝓕 : (p.obj y).left.obj.Modules) :
+private theorem unitFinalPrefix_eq (y : 𝒳) (𝓕 : (p.obj y).left.1.Modules) :
     unitFinalPrefix B E h S hS p y 𝓕 =
-      Scheme.Modules.Hom.app ((SmallEtale.associatedModuleAdjunction E (p.obj y).left.obj
+      Scheme.Modules.Hom.app ((SmallEtale.associatedModuleAdjunction E (p.obj y).left.1
           (contains_base B E h S hS p y)).unit.app 𝓕) ⊤ ≫
-        (SmallEtale.restrictModuleSectionsTopIso E (p.obj y).left.obj
+        (SmallEtale.restrictModuleSectionsTopIso E (p.obj y).left.1
           (contains_base B E h S hS p y) ((assocMod B E h S hS p y).obj 𝓕)).hom := rfl
 
 /-- The invertible prefix at `z'`, with its first factor pushed forward along the morphism of
 schemes below `ψ`: the pushforward does not move global sections. -/
-private theorem unitFinalPrefix_pushforward (𝓖 : (p.obj z).left.obj.Modules) :
+private theorem unitFinalPrefix_pushforward (𝓖 : (p.obj z).left.1.Modules) :
     unitFinalPrefix B E h S hS p z'
         ((Scheme.Modules.pullback (B.inclusion.map (p.map ψ).left)).obj 𝓖) =
       Scheme.Modules.Hom.app ((Scheme.Modules.pushforward
             (B.inclusion.map (p.map ψ).left)).map
-          ((SmallEtale.associatedModuleAdjunction E (p.obj z').left.obj
+          ((SmallEtale.associatedModuleAdjunction E (p.obj z').left.1
             (contains_base B E h S hS p z')).unit.app
             ((Scheme.Modules.pullback (B.inclusion.map (p.map ψ).left)).obj 𝓖))) ⊤ ≫
-        (SmallEtale.restrictModuleSectionsTopIso E (p.obj z').left.obj
+        (SmallEtale.restrictModuleSectionsTopIso E (p.obj z').left.1
           (contains_base B E h S hS p z')
           ((assocMod B E h S hS p z').obj
             ((Scheme.Modules.pullback (B.inclusion.map (p.map ψ).left)).obj 𝓖))).hom := rfl
@@ -551,64 +551,64 @@ private theorem unitFinalPrefix_pushforward (𝓖 : (p.obj z).left.obj.Modules) 
 
 /-- Pulling a global section back to the open subscheme `⊤`, with its target read as the value
 of the presheaf of Stacks 03DS. -/
-private noncomputable def sectionsUnitTop (y : 𝒳) (𝓕 : (p.obj y).left.obj.Modules)
+private noncomputable def sectionsUnitTop (y : 𝒳) (𝓕 : (p.obj y).left.1.Modules)
     [𝓕.IsQuasicoherent] :
-    𝓕.val.presheaf.obj (op (⊤ : (p.obj y).left.obj.Opens)) ⟶
-      ((SmallEtale.toOver E (p.obj y).left.obj (contains_base B E h S hS p y)).op ⋙
-        quasiCoherentPresheafFunctor (p.obj y).left.obj 𝓕).obj
-        (op (SmallEtale.opensObj E (p.obj y).left.obj (contains_base B E h S hS p y) ⊤)) :=
-  ((PresheafOfModules.toPresheaf _).map (SmallEtale.sectionsUnit E (p.obj y).left.obj
-    (contains_base B E h S hS p y) 𝓕)).app (op (⊤ : (p.obj y).left.obj.Opens))
+    𝓕.val.presheaf.obj (op (⊤ : (p.obj y).left.1.Opens)) ⟶
+      ((SmallEtale.toOver E (p.obj y).left.1 (contains_base B E h S hS p y)).op ⋙
+        quasiCoherentPresheafFunctor (p.obj y).left.1 𝓕).obj
+        (op (SmallEtale.opensObj E (p.obj y).left.1 (contains_base B E h S hS p y) ⊤)) :=
+  ((PresheafOfModules.toPresheaf _).map (SmallEtale.sectionsUnit E (p.obj y).left.1
+    (contains_base B E h S hS p y) 𝓕)).app (op (⊤ : (p.obj y).left.1.Opens))
 
 /-- `AlgebraicGeometry.Stack.sectionsUnitTop` is the transpose of the Stacks 070S
 identification over the open `⊤`. -/
-private theorem unitTop_comp_apO (y : 𝒳) (𝓕 : (p.obj y).left.obj.Modules) [𝓕.IsQuasicoherent] :
-    Scheme.Modules.Hom.app ((SmallEtale.associatedModuleAdjunction E (p.obj y).left.obj
+private theorem unitTop_comp_apO (y : 𝒳) (𝓕 : (p.obj y).left.1.Modules) [𝓕.IsQuasicoherent] :
+    Scheme.Modules.Hom.app ((SmallEtale.associatedModuleAdjunction E (p.obj y).left.1
           (contains_base B E h S hS p y)).unit.app 𝓕) ⊤ ≫
-        (SmallEtale.associatedModulePresheafIso E (p.obj y).left.obj
+        (SmallEtale.associatedModulePresheafIso E (p.obj y).left.1
           (contains_base B E h S hS p y) 𝓕).hom.app
-          (op (SmallEtale.opensObj E (p.obj y).left.obj (contains_base B E h S hS p y) ⊤)) =
+          (op (SmallEtale.opensObj E (p.obj y).left.1 (contains_base B E h S hS p y) ⊤)) =
       sectionsUnitTop B E h S hS p y 𝓕 :=
-  SmallEtale.unitTop_comp_associatedModulePresheafIso E (p.obj y).left.obj
+  SmallEtale.unitTop_comp_associatedModulePresheafIso E (p.obj y).left.1
     (contains_base B E h S hS p y) 𝓕 ⊤
 
 /-- The inverse of `AlgebraicGeometry.Stack.sectionsUnitTop`, on the left. -/
-private theorem inv_comp_sectionsUnitTop (y : 𝒳) (𝓕 : (p.obj y).left.obj.Modules)
+private theorem inv_comp_sectionsUnitTop (y : 𝒳) (𝓕 : (p.obj y).left.1.Modules)
     [𝓕.IsQuasicoherent]
-    (isu : IsIso (SmallEtale.sectionsUnit E (p.obj y).left.obj
+    (isu : IsIso (SmallEtale.sectionsUnit E (p.obj y).left.1
       (contains_base B E h S hS p y) 𝓕)) :
     ((PresheafOfModules.toPresheaf _).map (@CategoryTheory.inv _ _ _ _ _ isu)).app
-        (op (⊤ : (p.obj y).left.obj.Opens)) ≫ sectionsUnitTop B E h S hS p y 𝓕 = 𝟙 _ := by
-  change ((PresheafOfModules.toPresheaf _).map (@CategoryTheory.inv _ _ _ _ _ isu)).app
-        (op (⊤ : (p.obj y).left.obj.Opens)) ≫
-      ((PresheafOfModules.toPresheaf _).map (SmallEtale.sectionsUnit E (p.obj y).left.obj
-        (contains_base B E h S hS p y) 𝓕)).app (op (⊤ : (p.obj y).left.obj.Opens)) = 𝟙 _
+        (op (⊤ : (p.obj y).left.1.Opens)) ≫ sectionsUnitTop B E h S hS p y 𝓕 = 𝟙 _ := by
+  show ((PresheafOfModules.toPresheaf _).map (@CategoryTheory.inv _ _ _ _ _ isu)).app
+        (op (⊤ : (p.obj y).left.1.Opens)) ≫
+      ((PresheafOfModules.toPresheaf _).map (SmallEtale.sectionsUnit E (p.obj y).left.1
+        (contains_base B E h S hS p y) 𝓕)).app (op (⊤ : (p.obj y).left.1.Opens)) = 𝟙 _
   rw [← toPresheaf_map_comp_app, @IsIso.inv_hom_id _ _ _ _ _ isu,
     CategoryTheory.Functor.map_id, NatTrans.id_app]
 
 /-- **The invertible prefix may be cancelled.** -/
-private theorem eq_of_unitFinalPrefix_comp_eq (y : 𝒳) (𝓕 : (p.obj y).left.obj.Modules)
+private theorem eq_of_unitFinalPrefix_comp_eq (y : 𝒳) (𝓕 : (p.obj y).left.1.Modules)
     [𝓕.IsQuasicoherent] {X : AddCommGrpCat.{u}}
     {L R : ((assocMod B E h S hS p y).obj 𝓕).val.presheaf.obj
       (op (smallEtaleFinal B E h S hS p y)) ⟶ X}
     (hw : unitFinalPrefix B E h S hS p y 𝓕 ≫ L =
       unitFinalPrefix B E h S hS p y 𝓕 ≫ R) : L = R := by
-  have isu := SmallEtale.isIso_sectionsUnit E (p.obj y).left.obj
+  have isu := SmallEtale.isIso_sectionsUnit E (p.obj y).left.1
     (contains_base B E h S hS p y) 𝓕
   exact Stacks.CategoryTheory.eq_of_split_prefix_comp_eq
-    (SmallEtale.restrictModuleSectionsTopIso E (p.obj y).left.obj
+    (SmallEtale.restrictModuleSectionsTopIso E (p.obj y).left.1
       (contains_base B E h S hS p y) ((assocMod B E h S hS p y).obj 𝓕)).inv
     (sectionsUnitTop B E h S hS p y 𝓕)
     (((PresheafOfModules.toPresheaf _).map (@CategoryTheory.inv _ _ _ _ _ isu)).app
-      (op (⊤ : (p.obj y).left.obj.Opens)))
-    ((SmallEtale.associatedModulePresheafIso E (p.obj y).left.obj
+      (op (⊤ : (p.obj y).left.1.Opens)))
+    ((SmallEtale.associatedModulePresheafIso E (p.obj y).left.1
       (contains_base B E h S hS p y) 𝓕).hom.app
-      (op (SmallEtale.opensObj E (p.obj y).left.obj (contains_base B E h S hS p y) ⊤)))
-    ((SmallEtale.associatedModulePresheafIso E (p.obj y).left.obj
+      (op (SmallEtale.opensObj E (p.obj y).left.1 (contains_base B E h S hS p y) ⊤)))
+    ((SmallEtale.associatedModulePresheafIso E (p.obj y).left.1
       (contains_base B E h S hS p y) 𝓕).inv.app
-      (op (SmallEtale.opensObj E (p.obj y).left.obj (contains_base B E h S hS p y) ⊤)))
+      (op (SmallEtale.opensObj E (p.obj y).left.1 (contains_base B E h S hS p y) ⊤)))
     (unitFinalPrefix_eq B E h S hS p y 𝓕)
-    (SmallEtale.restrictModuleSectionsTopIso E (p.obj y).left.obj
+    (SmallEtale.restrictModuleSectionsTopIso E (p.obj y).left.1
       (contains_base B E h S hS p y) ((assocMod B E h S hS p y).obj 𝓕)).inv_hom_id
     (inv_comp_sectionsUnitTop B E h S hS p y 𝓕 isu) (Iso.hom_inv_id_app _ _)
     (unitTop_comp_apO B E h S hS p y 𝓕) hw
@@ -666,7 +666,7 @@ private theorem h1_finalPullbackUnit :
 
 /-- `h2`: naturality of the transpose between the two final objects. -/
 private theorem h2_naturality :
-    (SmallEtale.restrictModuleSectionsTopIso E (p.obj z).left.obj
+    (SmallEtale.restrictModuleSectionsTopIso E (p.obj z).left.1
           (contains_base B E h S hS p z) ((assocMod B E h S hS p z).obj 𝓖)).hom ≫
         (show ((assocMod B E h S hS p z).obj 𝓖).val.presheaf.obj
               (op (smallEtaleFinal B E h S hS p z)) ⟶
@@ -677,24 +677,24 @@ private theorem h2_naturality :
                 (smallEtaleFinal B E h S hS p z))) from
             (bigTp B E h S hS p ψ 𝓖).app (op (smallEtaleFinal B E h S hS p z))) =
       (show ((assocMod B E h S hS p z).obj 𝓖).val.presheaf.obj
-            (op (SmallEtale.opensObj E (p.obj z).left.obj (contains_base B E h S hS p z) ⊤)) ⟶
+            (op (SmallEtale.opensObj E (p.obj z).left.1 (contains_base B E h S hS p z) ⊤)) ⟶
           ((assocMod B E h S hS p z').obj
               ((Scheme.Modules.pullback (B.inclusion.map (p.map ψ).left)).obj
                 𝓖)).val.presheaf.obj
             (op ((smallEtaleBaseChange E (belowEtale B E h S hS p ψ)).obj
-              (SmallEtale.opensObj E (p.obj z).left.obj (contains_base B E h S hS p z) ⊤))) from
+              (SmallEtale.opensObj E (p.obj z).left.1 (contains_base B E h S hS p z) ⊤))) from
           (bigTp B E h S hS p ψ 𝓖).app
-            (op (SmallEtale.opensObj E (p.obj z).left.obj
+            (op (SmallEtale.opensObj E (p.obj z).left.1
               (contains_base B E h S hS p z) ⊤))) ≫
         ((assocMod B E h S hS p z').obj
             ((Scheme.Modules.pullback (B.inclusion.map (p.map ψ).left)).obj
               𝓖)).val.presheaf.map
           ((smallEtaleBaseChange E (belowEtale B E h S hS p ψ)).map
-            (SmallEtale.finalIsoOpensObjTop E (p.obj z).left.obj
+            (SmallEtale.finalIsoOpensObjTop E (p.obj z).left.1
               (contains_base B E h S hS p z)).hom).op := by
   rw [SmallEtale.restrictModuleSectionsTopIso_hom]
   exact (bigTp B E h S hS p ψ 𝓖).naturality
-    (SmallEtale.finalIsoOpensObjTop E (p.obj z).left.obj
+    (SmallEtale.finalIsoOpensObjTop E (p.obj z).left.1
       (contains_base B E h S hS p z)).hom.op
 
 /-- `h4`: the three restriction maps collapse to the identification at `z'`. -/
@@ -707,12 +707,12 @@ private theorem h4_restrictions :
               ((Scheme.Modules.pullback (B.inclusion.map (p.map ψ).left)).obj
                 𝓖)).val.presheaf.map
             ((smallEtaleBaseChange E (belowEtale B E h S hS p ψ)).map
-              (SmallEtale.finalIsoOpensObjTop E (p.obj z).left.obj
+              (SmallEtale.finalIsoOpensObjTop E (p.obj z).left.1
                 (contains_base B E h S hS p z)).hom).op ≫
           ((assocMod B E h S hS p z').obj
               ((Scheme.Modules.pullback (B.inclusion.map (p.map ψ).left)).obj
                 𝓖)).val.presheaf.map (finalToBaseChangeFinal B E h S hS p ψ).op =
-      (SmallEtale.restrictModuleSectionsTopIso E (p.obj z').left.obj
+      (SmallEtale.restrictModuleSectionsTopIso E (p.obj z').left.1
         (contains_base B E h S hS p z')
         ((assocMod B E h S hS p z').obj
           ((Scheme.Modules.pullback (B.inclusion.map (p.map ψ).left)).obj 𝓖))).hom := by
@@ -726,53 +726,53 @@ private theorem h4_restrictions :
 
 /-- The two halves of the Stacks 03LC (1) transpose, merged on sections over `⊤`. -/
 private theorem restrictModule_map_bigT_app_top :
-    Scheme.Modules.Hom.app ((SmallEtale.restrictModule E (p.obj z).left.obj
+    Scheme.Modules.Hom.app ((SmallEtale.restrictModule E (p.obj z).left.1
             (contains_base B E h S hS p z)).map
           ((SheafOfModules.pullbackPushforwardAdjunction.{u}
             (SmallEtale.smallEtaleStructureMapRing E (belowEtale B E h S hS p ψ))).unit.app
             ((assocMod B E h S hS p z).obj 𝓖))) ⊤ ≫
-        Scheme.Modules.Hom.app ((SmallEtale.restrictModule E (p.obj z).left.obj
+        Scheme.Modules.Hom.app ((SmallEtale.restrictModule E (p.obj z).left.1
             (contains_base B E h S hS p z)).map
           ((SheafOfModules.pushforward.{u}
             (SmallEtale.smallEtaleStructureMapRing E (belowEtale B E h S hS p ψ))).map
             (bcInvApp B E h S hS p ψ 𝓖))) ⊤ =
       (show ((assocMod B E h S hS p z).obj 𝓖).val.presheaf.obj
-            (op (SmallEtale.opensObj E (p.obj z).left.obj (contains_base B E h S hS p z) ⊤)) ⟶
+            (op (SmallEtale.opensObj E (p.obj z).left.1 (contains_base B E h S hS p z) ⊤)) ⟶
           ((assocMod B E h S hS p z').obj
               ((Scheme.Modules.pullback (B.inclusion.map (p.map ψ).left)).obj
                 𝓖)).val.presheaf.obj
             (op ((smallEtaleBaseChange E (belowEtale B E h S hS p ψ)).obj
-              (SmallEtale.opensObj E (p.obj z).left.obj (contains_base B E h S hS p z) ⊤))) from
+              (SmallEtale.opensObj E (p.obj z).left.1 (contains_base B E h S hS p z) ⊤))) from
           (bigTp B E h S hS p ψ 𝓖).app
-            (op (SmallEtale.opensObj E (p.obj z).left.obj
+            (op (SmallEtale.opensObj E (p.obj z).left.1
               (contains_base B E h S hS p z) ⊤))) := by
   refine Eq.trans (Scheme.Modules.Hom.comp_app _ _).symm ?_
   refine Eq.trans (congrArg (fun t => Scheme.Modules.Hom.app t ⊤)
-    (CategoryTheory.Functor.map_comp (SmallEtale.restrictModule E (p.obj z).left.obj
+    (CategoryTheory.Functor.map_comp (SmallEtale.restrictModule E (p.obj z).left.1
       (contains_base B E h S hS p z)) _ _).symm) ?_
   exact congrArg (fun t => Scheme.Modules.Hom.app
-    ((SmallEtale.restrictModule E (p.obj z).left.obj (contains_base B E h S hS p z)).map t) ⊤)
+    ((SmallEtale.restrictModule E (p.obj z).left.1 (contains_base B E h S hS p z)).map t) ⊤)
     (Adjunction.homEquiv_unit _ _ _ _).symm
 
 /-- `h3`: the Stacks 03LC (1) conjugacy, with the two restrictions merged. -/
 private theorem h3_bridge :
-    Scheme.Modules.Hom.app ((SmallEtale.associatedModuleAdjunction E (p.obj z).left.obj
+    Scheme.Modules.Hom.app ((SmallEtale.associatedModuleAdjunction E (p.obj z).left.1
           (contains_base B E h S hS p z)).unit.app 𝓖) ⊤ ≫
         (show ((assocMod B E h S hS p z).obj 𝓖).val.presheaf.obj
-              (op (SmallEtale.opensObj E (p.obj z).left.obj (contains_base B E h S hS p z) ⊤)) ⟶
+              (op (SmallEtale.opensObj E (p.obj z).left.1 (contains_base B E h S hS p z) ⊤)) ⟶
             ((assocMod B E h S hS p z').obj
                 ((Scheme.Modules.pullback (B.inclusion.map (p.map ψ).left)).obj
                   𝓖)).val.presheaf.obj
               (op ((smallEtaleBaseChange E (belowEtale B E h S hS p ψ)).obj
-                (SmallEtale.opensObj E (p.obj z).left.obj (contains_base B E h S hS p z) ⊤))) from
+                (SmallEtale.opensObj E (p.obj z).left.1 (contains_base B E h S hS p z) ⊤))) from
             (bigTp B E h S hS p ψ 𝓖).app
-              (op (SmallEtale.opensObj E (p.obj z).left.obj
+              (op (SmallEtale.opensObj E (p.obj z).left.1
                 (contains_base B E h S hS p z) ⊤))) =
       Scheme.Modules.Hom.app ((Scheme.Modules.pullbackPushforwardAdjunction
             (B.inclusion.map (p.map ψ).left)).unit.app 𝓖) ⊤ ≫
         Scheme.Modules.Hom.app ((Scheme.Modules.pushforward
               (B.inclusion.map (p.map ψ).left)).map
-            ((SmallEtale.associatedModuleAdjunction E (p.obj z').left.obj
+            ((SmallEtale.associatedModuleAdjunction E (p.obj z').left.1
               (contains_base B E h S hS p z')).unit.app
               ((Scheme.Modules.pullback (B.inclusion.map (p.map ψ).left)).obj 𝓖))) ⊤ ≫
           ((assocMod B E h S hS p z').obj
@@ -830,20 +830,20 @@ prefix at `y`, followed by the Stacks 070S identification of the sections of `�
 final object with those of the presheaf of Stacks 03DS, is
 `AlgebraicGeometry.Stack.sectionsUnitTop` followed by the restriction map of that presheaf along
 `AlgebraicGeometry.SmallEtale.finalIsoOpensObjTop`. -/
-private theorem unitFinalPrefix_comp_apO (y : 𝒳) (𝓕 : (p.obj y).left.obj.Modules)
+private theorem unitFinalPrefix_comp_apO (y : 𝒳) (𝓕 : (p.obj y).left.1.Modules)
     [𝓕.IsQuasicoherent] :
     unitFinalPrefix B E h S hS p y 𝓕 ≫
-        (SmallEtale.associatedModulePresheafIso E (p.obj y).left.obj
+        (SmallEtale.associatedModulePresheafIso E (p.obj y).left.1
             (contains_base B E h S hS p y) 𝓕).hom.app
           (op (smallEtaleFinal B E h S hS p y)) =
       sectionsUnitTop B E h S hS p y 𝓕 ≫
-        pullbackSectionsMap 𝓕 ((SmallEtale.toOver E (p.obj y).left.obj
+        pullbackSectionsMap 𝓕 ((SmallEtale.toOver E (p.obj y).left.1
             (contains_base B E h S hS p y)).map
-          (SmallEtale.finalIsoOpensObjTop E (p.obj y).left.obj
+          (SmallEtale.finalIsoOpensObjTop E (p.obj y).left.1
             (contains_base B E h S hS p y)).hom) :=
   prefix_apO_algebra (unitFinalPrefix_eq B E h S hS p y 𝓕)
     (SmallEtale.restrictModuleSectionsTopIso_hom_comp_associatedModulePresheafIso E
-      (p.obj y).left.obj (contains_base B E h S hS p y) 𝓕)
+      (p.obj y).left.1 (contains_base B E h S hS p y) 𝓕)
     (unitTop_comp_apO B E h S hS p y 𝓕)
 
 /-- **Lemma B.  The Stacks 03DS side of the carried compatibility.**  Pulling a global section
@@ -857,11 +857,11 @@ final objects, read through their identification with the opens `⊤` by
 `AlgebraicGeometry.Stack.sectionsUnitTop` is by construction the map
 `AlgebraicGeometry.pullbackSectionHom` along the inclusion of the open `⊤`, which is the
 structure morphism of `AlgebraicGeometry.SmallEtale.opensObj` at `⊤`. -/
-private theorem step3_pullbackSections (𝓖 : (p.obj z).left.obj.Modules) [𝓖.IsQuasicoherent]
+private theorem step3_pullbackSections (𝓖 : (p.obj z).left.1.Modules) [𝓖.IsQuasicoherent]
     (n : (Over.map (B.inclusion.map (p.map ψ).left)).obj
-        ((SmallEtale.toOver E (p.obj z').left.obj (contains_base B E h S hS p z')).obj
+        ((SmallEtale.toOver E (p.obj z').left.1 (contains_base B E h S hS p z')).obj
           (smallEtaleFinal B E h S hS p z')) ⟶
-      (SmallEtale.toOver E (p.obj z).left.obj (contains_base B E h S hS p z)).obj
+      (SmallEtale.toOver E (p.obj z).left.1 (contains_base B E h S hS p z)).obj
         (smallEtaleFinal B E h S hS p z)) :
     Scheme.Modules.Hom.app ((Scheme.Modules.pullbackPushforwardAdjunction
           (B.inclusion.map (p.map ψ).left)).unit.app 𝓖) ⊤ ≫
@@ -869,28 +869,28 @@ private theorem step3_pullbackSections (𝓖 : (p.obj z).left.obj.Modules) [𝓖
             ((Scheme.Modules.pullback (B.inclusion.map (p.map ψ).left)).obj 𝓖) ≫
           pullbackSectionsMap
             ((Scheme.Modules.pullback (B.inclusion.map (p.map ψ).left)).obj 𝓖)
-            ((SmallEtale.toOver E (p.obj z').left.obj
+            ((SmallEtale.toOver E (p.obj z').left.1
                 (contains_base B E h S hS p z')).map
-              (SmallEtale.finalIsoOpensObjTop E (p.obj z').left.obj
+              (SmallEtale.finalIsoOpensObjTop E (p.obj z').left.1
                 (contains_base B E h S hS p z')).hom) =
       sectionsUnitTop B E h S hS p z 𝓖 ≫
         pullbackSectionsMap 𝓖
-            ((SmallEtale.toOver E (p.obj z).left.obj (contains_base B E h S hS p z)).map
-              (SmallEtale.finalIsoOpensObjTop E (p.obj z).left.obj
+            ((SmallEtale.toOver E (p.obj z).left.1 (contains_base B E h S hS p z)).map
+              (SmallEtale.finalIsoOpensObjTop E (p.obj z).left.1
                 (contains_base B E h S hS p z)).hom) ≫
-          (quasiCoherentPresheafFunctor (p.obj z).left.obj 𝓖).map n.op ≫
+          (quasiCoherentPresheafFunctor (p.obj z).left.1 𝓖).map n.op ≫
             (Stacks.Sites.quasiCoherentPresheafBaseChangeIso 𝓖
                 (Over.mk (B.inclusion.map (p.map ψ).left))).hom.app
-              (op ((SmallEtale.toOver E (p.obj z').left.obj
+              (op ((SmallEtale.toOver E (p.obj z').left.1
                 (contains_base B E h S hS p z')).obj
                 (smallEtaleFinal B E h S hS p z'))) :=
   Stacks.Sites.pullbackSectionHom_comp_quasiCoherentPresheafBaseChangeIso 𝓖
     (B.inclusion.map (p.map ψ).left)
-    ((SmallEtale.toOver E (p.obj z).left.obj (contains_base B E h S hS p z)).map
-      (SmallEtale.finalIsoOpensObjTop E (p.obj z).left.obj
+    ((SmallEtale.toOver E (p.obj z).left.1 (contains_base B E h S hS p z)).map
+      (SmallEtale.finalIsoOpensObjTop E (p.obj z).left.1
         (contains_base B E h S hS p z)).hom)
-    ((SmallEtale.toOver E (p.obj z').left.obj (contains_base B E h S hS p z')).map
-      (SmallEtale.finalIsoOpensObjTop E (p.obj z').left.obj
+    ((SmallEtale.toOver E (p.obj z').left.1 (contains_base B E h S hS p z')).map
+      (SmallEtale.finalIsoOpensObjTop E (p.obj z').left.1
         (contains_base B E h S hS p z')).hom)
     n (Scheme.Opens.top_le_ι_preimage le_rfl) (Scheme.Opens.top_le_ι_preimage le_rfl)
 

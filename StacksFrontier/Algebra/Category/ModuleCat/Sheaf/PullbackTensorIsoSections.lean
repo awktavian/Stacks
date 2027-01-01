@@ -45,7 +45,7 @@ universe w w' v u v' u'
 
 attribute [local instance] Stacks.SheafOfModules.Strict.monoidalUnderlyingRingSheaf
 
-variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
+variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
@@ -67,7 +67,8 @@ theorem pullbackTensorIso_inv_val_app_toSheafify_unit
       (inverseImageRingSheaf f.toToposHom ((Stacks.SheafOfModules.Tensor.ringSheaf Y.O)))
       ((inverseImageModules f.toToposHom ((Stacks.SheafOfModules.Tensor.ringSheaf Y.O))).obj G))) :
     ((Stacks.SheafOfModules.pullbackTensorIso f).inv.app (F, G)).val.app U
-      (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction X.O).unit.app
+      ((TensorSheafification.toSheafify X.O.obj
+          ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)).property
           (((RingedToposHom.pullbackModules f).obj F).val ⊗
               ((RingedToposHom.pullbackModules f).obj G).val)).app U
         (((structureAdjunction f).unit.app
@@ -87,19 +88,21 @@ theorem pullbackTensorIso_inv_val_app_toSheafify_unit
     (inv_val_app_hom_val_app ((Stacks.SheafOfModules.pullbackTensorIso f).app (F, G)) U _)
 
 
-/-- The sealed sheafification of a morphism of presheaves commutes with the units, on local
-sections. -/
+/-- Sheafification of a morphism of presheaves commutes with the units, on local sections. -/
 private theorem sheafification_map_app_toSheafify
-    {X : RingedSite.{u, v, w}} [HasWeakSheafify X.J AddCommGrpCat.{w}]
+    {X : RingedTopos.{v, u, w}} [HasWeakSheafify X.J AddCommGrpCat.{w}]
     [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
     {P Q : PresheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj}
     (g : P ⟶ Q) (U : X.Cᵒᵖ) (z : P.obj U) :
-    ((Stacks.SheafOfModules.Tensor.sheafification X.O).map g).val.app U
-        (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction X.O).unit.app P).app U z) =
-      ((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction X.O).unit.app Q).app U
-        (g.app U z) :=
+    ((PresheafOfModules.sheafification (R := Stacks.SheafOfModules.Tensor.ringSheaf X.O)
+        (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj)).map g).val.app U
+        ((TensorSheafification.toSheafify X.O.obj
+          (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property P).app U z) =
+      (TensorSheafification.toSheafify X.O.obj
+          (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property Q).app U (g.app U z) :=
   (congrArg (fun w ↦ w.app U z)
-    ((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction X.O).unit.naturality g)).symm
+    ((PresheafOfModules.sheafificationAdjunction (R := Stacks.SheafOfModules.Tensor.ringSheaf X.O)
+      (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj)).unit.naturality g)).symm
 
 omit [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [X.J.HasSheafCompose (forget AddCommGrpCat.{w})] in
@@ -109,9 +112,11 @@ theorem sheafTensor_map_app_val_app_toSheafify
     (N : _root_.SheafOfModules.{w} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))) (U : X.Cᵒᵖ)
     (x : A.val.obj U) (y : N.val.obj U) :
     (((Stacks.SheafOfModules.Tensor.sheafTensor X.O).map φ).app N).val.app U
-        (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction X.O).unit.app
-            (A.val ⊗ N.val)).app U (x ⊗ₜ y)) =
-      ((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction X.O).unit.app
+        ((TensorSheafification.toSheafify X.O.obj
+            ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)).property
+          (A.val ⊗ N.val)).app U (x ⊗ₜ y)) =
+      (TensorSheafification.toSheafify X.O.obj
+          ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)).property
           (A'.val ⊗ N.val)).app U (φ.val.app U x ⊗ₜ y) :=
   sheafification_map_app_toSheafify (MonoidalCategory.whiskerRight φ.val N.val) U (x ⊗ₜ y)
 
@@ -124,9 +129,11 @@ theorem sheafTensor_obj_map_val_app_toSheafify
     (ψ : N ⟶ N') (U : X.Cᵒᵖ)
     (x : A.val.obj U) (y : N.val.obj U) :
     (((Stacks.SheafOfModules.Tensor.sheafTensor X.O).obj A).map ψ).val.app U
-        (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction X.O).unit.app
-            (A.val ⊗ N.val)).app U (x ⊗ₜ y)) =
-      ((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction X.O).unit.app
+        ((TensorSheafification.toSheafify X.O.obj
+            ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)).property
+          (A.val ⊗ N.val)).app U (x ⊗ₜ y)) =
+      (TensorSheafification.toSheafify X.O.obj
+          ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)).property
           (A.val ⊗ N'.val)).app U (x ⊗ₜ ψ.val.app U y) :=
   sheafification_map_app_toSheafify (MonoidalCategory.whiskerLeft A.val ψ.val) U (x ⊗ₜ y)
 
@@ -178,13 +185,15 @@ theorem tensorIsoOfNatIsoRight_pullbackTensorIso_inv_val_app_toSheafify
           (fun AB ↦ (Stacks.SheafOfModules.pullbackTensorIso f).app AB)
           (Stacks.SheafOfModules.pullbackTensorIso_hom_naturality_uncurry f))).inv.app
           (A, M)).val.app U
-      (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction X.O).unit.app
+      ((TensorSheafification.toSheafify X.O.obj
+          ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)).property
           ((Fe.obj A).val ⊗ (Fe.obj M).val)).app U (x ⊗ₜ y)) =
       (e.hom.app
           (((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, _, w', w'} Y.O).obj A).obj
             M)).val.app U
         (((Stacks.SheafOfModules.pullbackTensorIso f).inv.app (A, M)).val.app U
-          (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction X.O).unit.app
+          ((TensorSheafification.toSheafify X.O.obj
+              ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)).property
               (((RingedToposHom.pullbackModules f).obj A).val ⊗
                   ((RingedToposHom.pullbackModules f).obj M).val)).app U
             ((e.inv.app A).val.app U x ⊗ₜ (e.inv.app M).val.app U y))) := by
@@ -210,7 +219,7 @@ theorem tensorIsoOfNatIsoRight_pullbackTensorIso_inv_val_app_toSheafify
 
 section SameUniverse
 
-variable {X Y : RingedSite.{u, v, w}}
+variable {X Y : RingedTopos.{v, u, w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w})]
@@ -279,13 +288,15 @@ theorem tensorIsoOfNatIsoRight_trans_eqToIso_pullbackTensorIso_inv_val_app_toShe
         (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, _, w', w'} Y.O)
         (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, _, w, w} X.O) (e₁ ≪≫ e).symm μ).inv.app
           (A, M)).val.app U
-      (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction X.O).unit.app
+      ((TensorSheafification.toSheafify X.O.obj
+          ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)).property
           ((Fe.obj A).val ⊗ (Fe.obj M).val)).app U (x ⊗ₜ y)) =
       (e.hom.app
           (((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, _, w', w'} Y.O).obj A).obj
             M)).val.app U
         (((Stacks.SheafOfModules.pullbackTensorIso g₂).inv.app (A, M)).val.app U
-          (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction X.O).unit.app
+          ((TensorSheafification.toSheafify X.O.obj
+              ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)).property
               (((RingedToposHom.pullbackModules g₂).obj A).val ⊗
                   ((RingedToposHom.pullbackModules g₂).obj M).val)).app U
             ((e.inv.app A).val.app U x ⊗ₜ (e.inv.app M).val.app U y))) := by
@@ -297,7 +308,7 @@ theorem tensorIsoOfNatIsoRight_trans_eqToIso_pullbackTensorIso_inv_val_app_toShe
 
 section SameUniverse
 
-variable {X Y : RingedSite.{u, v, w}}
+variable {X Y : RingedTopos.{v, u, w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w})]
@@ -334,16 +345,18 @@ theorem pullbackTensorIso_inv_val_app_toSheafify_pushforward
     (e.hom.app
         (((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, _, w, w} Y.O).obj A).obj M)).val.app U
         (((Stacks.SheafOfModules.pullbackTensorIso f).inv.app (A, M)).val.app U
-          (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction X.O).unit.app
+          ((TensorSheafification.toSheafify X.O.obj
+              ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)).property
               (((RingedToposHom.pullbackModules f).obj A).val ⊗
                   ((RingedToposHom.pullbackModules f).obj M).val)).app U
             ((e.inv.app A).val.app U x ⊗ₜ (e.inv.app M).val.app U y))) =
-      ((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction Y.O).unit.app
+      (TensorSheafification.toSheafify Y.O.obj
+          ((Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).property
           (A.val ⊗ M.val)).app (F.op.obj U) (x ⊗ₜ y) := by
   have hε : ∀ (P : Sheaf Y.J (Type w))
-      (z : ((F.sheafPushforwardContinuous (Type w) X.J Y.J).obj P).obj.obj U),
+      (z : ((F.sheafPushforwardContinuous (Type w) X.J Y.J).obj P).val.obj U),
       (ε.hom.app P).hom.app U ((ε.inv.app P).hom.app U z) = z := fun P z ↦ by
-    change ((ε.inv.app P ≫ ε.hom.app P).hom.app U z) = z
+    show ((ε.inv.app P ≫ ε.hom.app P).hom.app U z) = z
     rw [Iso.inv_hom_id_app]
     rfl
   have h1 : ∀ (G : _root_.SheafOfModules.{w} ((Stacks.SheafOfModules.Tensor.ringSheaf Y.O)))
@@ -362,8 +375,9 @@ theorem pullbackTensorIso_inv_val_app_toSheafify_pushforward
           (((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, _, w, w} Y.O).obj A).obj
             M)).val.app U z)
     ((congrArg (fun z ↦ ((Stacks.SheafOfModules.pullbackTensorIso f).inv.app (A, M)).val.app U
-      (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction X.O).unit.app
-          (((RingedToposHom.pullbackModules f).obj A).val ⊗
+      ((TensorSheafification.toSheafify X.O.obj
+          ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)).property
+              (((RingedToposHom.pullbackModules f).obj A).val ⊗
                   ((RingedToposHom.pullbackModules f).obj M).val)).app U z))
       (congrArg₂ (fun p q ↦ p ⊗ₜ q) (h1 A x) (h1 M y))).trans
       (pullbackTensorIso_inv_val_app_toSheafify_unit f A M U _ _))).trans ?_
@@ -415,10 +429,12 @@ theorem tensorIsoOfNatIsoRight_trans_eqToIso_pullbackTensorIso_inv_val_app_toShe
         (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, _, w, w} Y.O)
         (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, _, w, w} X.O) (e₁ ≪≫ e).symm μ).inv.app
           (A, M)).val.app U
-      (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction X.O).unit.app
+      ((TensorSheafification.toSheafify X.O.obj
+          ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)).property
           (((_root_.SheafOfModules.pushforward.{w} φ).obj A).val ⊗
             ((_root_.SheafOfModules.pushforward.{w} φ).obj M).val)).app U (x ⊗ₜ y)) =
-      ((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction Y.O).unit.app
+      (TensorSheafification.toSheafify Y.O.obj
+          ((Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).property
           (A.val ⊗ M.val)).app (F.op.obj U) (x ⊗ₜ y) :=
   (tensorIsoOfNatIsoRight_trans_eqToIso_pullbackTensorIso_inv_val_app_toSheafify hg e₁ he₁ e μ hμ
     A M U x y).trans

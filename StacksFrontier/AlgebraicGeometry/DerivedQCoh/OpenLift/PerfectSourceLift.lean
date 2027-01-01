@@ -40,10 +40,6 @@ and `α = γ|_U ∘ (β|_U)⁻¹`.  This is [Stacks, Tag 08EH].
 * [Stacks Project, Tag 0FPT](https://stacks.math.columbia.edu/tag/0FPT)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
@@ -60,6 +56,8 @@ namespace Stacks.DerivedQCoh.OpenLift
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable {A : CommRingCat.{u}}
 

@@ -151,29 +151,29 @@ attribute [local irreducible] modulePullback modulePullbackCompIso
 
 variable {X' : AlgebraicSpaces B S hS}
 
-variable (Z : ClosedSubspaces B S hS X'.obj) (U' : SmallEtale B S hS X'.obj)
-    {T : BigFppfOver B S hS} (incl : T ⟶ (SmallEtale.toOver B S hS X'.obj).obj U')
+variable (Z : ClosedSubspaces B S hS X'.1) (U' : SmallEtale B S hS X'.1)
+    {T : BigFppfOver B S hS} (incl : T ⟶ (SmallEtale.toOver B S hS X'.1).obj U')
     (hincl : AlgebraicGeometry.IsClosedImmersion ((BigFppfOver.toScheme B S hS).map incl))
-    (c : yoneda.obj T ⟶ Z.val.toFunctor)
-    (hpb : IsPullback (yoneda.map incl) c U'.obj.hom Z.val.ι)
+    (c : yoneda.obj T ⟶ Z.1.toFunctor)
+    (hpb : IsPullback (yoneda.map incl) c U'.1.hom Z.1.ι)
 
 /-- **The étale chart of a closed subspace cut out by a presentation of a chart thickening.**
 The object `T` of the big fppf site, with the chart morphism `c : yoneda.obj T ⟶ Z`, is an étale
 chart of `Z`: `c` is the base change of the étale structure morphism of `U'` along the inclusion
 of `Z`, and étaleness of a morphism with representable source is stable under base change,
 [Stacks Project, Tag 03FU]. -/
-abbrev presentedSubspaceChart : SmallEtale B S hS Z.val.toFunctor :=
+abbrev presentedSubspaceChart : SmallEtale B S hS Z.1.toFunctor :=
   ⟨CostructuredArrow.mk c,
     (isEtale_iff_presheaf_of_yoneda B S hS c).1
       (isEtale_of_isPullback_yoneda B S hS hpb
-        ((isEtale_iff_presheaf_of_yoneda B S hS U'.obj.hom).2 U'.property))⟩
+        ((isEtale_iff_presheaf_of_yoneda B S hS U'.1.hom).2 U'.property))⟩
 
 /-- **The projection of the base-changed subspace of the chart space to `Z`.**  The range of
 `incl` is a closed subspace of the chart space; the presenting square sends it to `Z`, the
 morphism being the chart morphism `c` read through the comparison of `T` with that range. -/
 noncomputable def presentedSubspaceRangeMap :
     closedSubspaceRangeSpace B S hS incl hincl ⟶
-      (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) :=
+      (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) :=
   ObjectProperty.homMk ((rangeIsoPresheaf B S hS incl hincl).inv ≫ c)
 
 include hpb in
@@ -185,8 +185,8 @@ theorem presentedSubspaceRangeMap_square :
         chartToSpace B S hS X' U' =
       presentedSubspaceRangeMap B S hS Z U' incl hincl c ≫ subspaceInclusion B S hS X' Z := by
   apply ObjectProperty.hom_ext
-  change (Subfunctor.range (yoneda.map incl)).ι ≫ U'.obj.hom =
-    ((rangeIsoPresheaf B S hS incl hincl).inv ≫ c) ≫ Z.val.ι
+  show (Subfunctor.range (yoneda.map incl)).ι ≫ U'.1.hom =
+    ((rangeIsoPresheaf B S hS incl hincl).inv ≫ c) ≫ Z.1.ι
   have h1 : (rangeIsoPresheaf B S hS incl hincl).hom ≫
       (Subfunctor.range (yoneda.map incl)).ι = yoneda.map incl :=
     Subfunctor.toRange_ι (yoneda.map incl)
@@ -199,16 +199,16 @@ include hpb in
 /-- The square of inclusions is cartesian.  It is the presenting square with its apex replaced
 by the range of `incl`, along the comparison `AlgebraicGeometry.Space.rangeIsoPresheaf`. -/
 theorem isPullback_presentedSubspaceRangeMap :
-    IsPullback (closedSubspaceRange B S hS incl hincl).val.ι
+    IsPullback (closedSubspaceRange B S hS incl hincl).1.ι
       (presentedSubspaceRangeMap B S hS Z U' incl hincl c).hom
-      (chartToSpace B S hS X' U').hom Z.val.ι :=
+      (chartToSpace B S hS X' U').hom Z.1.ι :=
   hpb.of_iso (rangeIsoPresheaf B S hS incl hincl) (Iso.refl _) (Iso.refl _) (Iso.refl _)
     (by
-      change yoneda.map incl ≫ 𝟙 _ =
+      show yoneda.map incl ≫ 𝟙 _ =
         Subfunctor.toRange (yoneda.map incl) ≫ (Subfunctor.range (yoneda.map incl)).ι
       rw [Category.comp_id, Subfunctor.toRange_ι])
     (by
-      change c ≫ 𝟙 _ = (rangeIsoPresheaf B S hS incl hincl).hom ≫
+      show c ≫ 𝟙 _ = (rangeIsoPresheaf B S hS incl hincl).hom ≫
         ((rangeIsoPresheaf B S hS incl hincl).inv ≫ c)
       rw [Iso.hom_inv_id_assoc, Category.comp_id])
     (Category.comp_id _ |>.trans (Category.id_comp _).symm)
@@ -219,7 +219,7 @@ include hpb in
 of `incl` followed by the projection of the base-changed subspace.  This is what lets the
 composition comparison of [Stacks Project, Tag 03LU] split its inverse image. -/
 theorem chartToSpace_presentedSubspaceChart :
-    chartToSpace B S hS (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS)
+    chartToSpace B S hS (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS)
         (presentedSubspaceChart B S hS Z U' incl c hpb) =
       (rangeSpaceIso B S hS incl hincl).hom ≫
         presentedSubspaceRangeMap B S hS Z U' incl hincl c := by
@@ -240,7 +240,7 @@ This is [Stacks Project, Tag 03LU] splitting the chart morphism, [Stacks Project
 the étale chart of `X'`, and [Stacks Project, Tag 04G2] (1) at the closed immersion `incl`. -/
 noncomputable def conormalModulePresentedChartAssociatedIso :
     (modulePullback B S hS (chartToSpace B S hS
-          (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS)
+          (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS)
           (presentedSubspaceChart B S hS Z U' incl c hpb))).obj
         (conormalModule B S hS X' Z) ≅
       (representedAssociatedModule B S hS T (schemeSpace T).property).obj
@@ -269,9 +269,9 @@ isomorphisms, which is the level at which the chain is cheap. -/
 theorem conormalModulePresentedChartAssociatedIso_eq :
     conormalModulePresentedChartAssociatedIso B S hS Z U' incl hincl c hpb =
       eqToIso (congrArg (fun m : chartSpace B S hS
-            (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS)
+            (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS)
             (presentedSubspaceChart B S hS Z U' incl c hpb) ⟶
-            (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) =>
+            (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) =>
           (modulePullback B S hS m).obj (conormalModule B S hS X' Z))
           (chartToSpace_presentedSubspaceChart B S hS Z U' incl hincl c hpb)) ≪≫
         ((modulePullbackCompIso B S hS (rangeSpaceIso B S hS incl hincl).hom
@@ -304,7 +304,7 @@ theorem conormalModulePresentedChartAssociatedIso_eq_represented :
     eqToIso (congrArg
           (fun m : (schemeSpace T :
                 AlgebraicSpaces B S hS) ⟶
-              (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) =>
+              (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) =>
             (modulePullback B S hS m).obj (conormalModule B S hS X' Z))
           (chartToSpace_presentedSubspaceChart B S hS Z U' incl hincl c hpb)) ≪≫
         ((modulePullbackCompIso B S hS (rangeSpaceIso B S hS incl hincl).hom
@@ -312,7 +312,7 @@ theorem conormalModulePresentedChartAssociatedIso_eq_represented :
             (conormalModule B S hS X' Z)).symm ≪≫
         (modulePullback B S hS (rangeSpaceIso B S hS incl hincl).hom).mapIso
             (conormalModuleEtaleRestrictionCanonicalIso B S hS
-              (X := (schemeSpace ((SmallEtale.toOver B S hS X'.obj).obj U') :
+              (X := (schemeSpace ((SmallEtale.toOver B S hS X'.1).obj U') :
                   AlgebraicSpaces B S hS))
               (closedSubspaceRange B S hS incl hincl) Z (chartToSpace B S hS X' U')
               (presentedSubspaceRangeMap B S hS Z U' incl hincl c)
@@ -343,7 +343,7 @@ theorem conormalModulePresentedChartAssociatedIso_hom_represented :
     (eqToIso (congrArg
           (fun m : (schemeSpace T :
                 AlgebraicSpaces B S hS) ⟶
-              (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) =>
+              (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) =>
             (modulePullback B S hS m).obj (conormalModule B S hS X' Z))
           (chartToSpace_presentedSubspaceChart B S hS Z U' incl hincl c hpb))).hom ≫
         ((modulePullbackCompIso B S hS (rangeSpaceIso B S hS incl hincl).hom
@@ -351,7 +351,7 @@ theorem conormalModulePresentedChartAssociatedIso_hom_represented :
             (conormalModule B S hS X' Z)).inv ≫
           (modulePullback B S hS (rangeSpaceIso B S hS incl hincl).hom).map
               (conormalModuleEtaleRestrictionCanonicalIso B S hS
-                (X := (schemeSpace ((SmallEtale.toOver B S hS X'.obj).obj U') :
+                (X := (schemeSpace ((SmallEtale.toOver B S hS X'.1).obj U') :
                     AlgebraicSpaces B S hS))
                 (closedSubspaceRange B S hS incl hincl) Z (chartToSpace B S hS X' U')
                 (presentedSubspaceRangeMap B S hS Z U' incl hincl c)

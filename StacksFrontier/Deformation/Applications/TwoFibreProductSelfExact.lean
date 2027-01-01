@@ -87,9 +87,9 @@ public theorem iso_hom_eq_of_isThin
   have hbne : (⟨φ.b, hgb⟩ : Functor.Fiber.mk hy ⟶ Functor.Fiber.mk hy) =
       𝟙 (Functor.Fiber.mk hy) := Subsingleton.elim _ _
   have ha : φ.a = 𝟙 x :=
-    congrArg (fun t : Functor.Fiber.mk hx ⟶ Functor.Fiber.mk hx => t.val) hane
+    congrArg (fun t : Functor.Fiber.mk hx ⟶ Functor.Fiber.mk hx => t.1) hane
   have hb : φ.b = 𝟙 y :=
-    congrArg (fun t : Functor.Fiber.mk hy ⟶ Functor.Fiber.mk hy => t.val) hbne
+    congrArg (fun t : Functor.Fiber.mk hy ⟶ Functor.Fiber.mk hy => t.1) hbne
   have hw : Φ.map φ.a ≫ ι'.hom = ι.hom ≫ Ψ.map φ.b := φ.w
   rw [ha, hb, Φ.map_id, Ψ.map_id, Category.id_comp, Category.comp_id] at hw
   exact hw.symm
@@ -139,16 +139,15 @@ public theorem eq_of_tangentClassAt_boundaryObject_eq
   obtain ⟨e⟩ := (tangentClassAt_eq_iff.{u, v, w} (productBased.{u, v, w} pF f g)
     (isDeformationCategory_productBased.{u, v, w} pF f g hH hG hF) M _ _).mp h
   have hcomp : (boundaryCompareFst.{u, v, w} f PH PF hF.predeformation.cofibered M).inv ≫
-        Functor.Fiber.fiberInclusion.map α.asIso.hom ≫
+        Functor.Fiber.fiberInclusion.map α.hom ≫
           (boundaryCompareSnd.{u, v, w} f g hzy hcmp PG PF hF.predeformation.cofibered M).hom =
       (boundaryCompareFst.{u, v, w} f PH PF hF.predeformation.cofibered M).inv ≫
-        Functor.Fiber.fiberInclusion.map α'.asIso.hom ≫
+        Functor.Fiber.fiberInclusion.map α'.hom ≫
           (boundaryCompareSnd.{u, v, w} f g hzy hcmp PG PF hF.predeformation.cofibered M).hom :=
     iso_hom_eq_of_isThin hXthin hYthin
-      (PH.obj (squareZeroCrossUnder.{u, v, w} ((f ⋙ pF).obj y₀) M)).property
-      (PG.obj (squareZeroCrossUnder.{u, v, w} ((g ⋙ pF).obj z₀)
-          M)).property _ _ e.hom.val e.hom.property
-  refine Aut.ext (Iso.ext (Functor.Fiber.hom_ext ?_))
+      (PH.obj (squareZeroCrossUnder.{u, v, w} ((f ⋙ pF).obj y₀) M)).2
+      (PG.obj (squareZeroCrossUnder.{u, v, w} ((g ⋙ pF).obj z₀) M)).2 _ _ e.hom.1 e.hom.2
+  refine Aut.ext (Functor.Fiber.hom_ext ?_)
   exact (cancel_mono
     (boundaryCompareSnd.{u, v, w} f g hzy hcmp PG PF hF.predeformation.cofibered M).hom).mp
       ((cancel_epi
@@ -251,11 +250,11 @@ public theorem injective_boundaryLinearMap
   have key : ∀ z, PF.transportAut (squareZeroCrossUnderIso.{u, v, w} ((f ⋙ pF).obj y₀) M).inv
         (crossInfinitesimalAut.{u, v, w} f PF M
           (cast (infinitesimalAutomorphismLinearLift_carrier PF hF.satisfiesRS M) z)) =
-      (cast (infinitesimalAutomorphismLinearLift_carrier PF hF.satisfiesRS M) z).val := fun z =>
+      (cast (infinitesimalAutomorphismLinearLift_carrier PF hF.satisfiesRS M) z).1 := fun z =>
     PF.transportAut_inv_transportAut_hom
       (squareZeroCrossUnderIso.{u, v, w} ((f ⋙ pF).obj y₀) M) _
-  have hval : (cast (infinitesimalAutomorphismLinearLift_carrier PF hF.satisfiesRS M) y).val =
-      (cast (infinitesimalAutomorphismLinearLift_carrier PF hF.satisfiesRS M) y').val := by
+  have hval : (cast (infinitesimalAutomorphismLinearLift_carrier PF hF.satisfiesRS M) y).1 =
+      (cast (infinitesimalAutomorphismLinearLift_carrier PF hF.satisfiesRS M) y').1 := by
     rw [← key y, ← key y', hcross]
   exact (cast_inj _).1 (Subtype.ext hval)
 
@@ -333,7 +332,7 @@ variable {Λ : Type u} {k : Type w} [CommRing Λ] [Field k] [Algebra Λ k]
 public theorem isDeformationCategory_comp_of_isDeformationFunctor
     (U : ArtinianLocalAlgCat.{u, max v w, w} Λ k ⥤ Type t)
     (pF : F ⥤ ArtinianLocalAlgCat.{u, max v w, w} Λ k) (f : U.Elements ⥤ F)
-    (hf : f ⋙ pF = Functor.Elements.π U) (hU : IsDeformationFunctor.{u, v, w} U) :
+    (hf : f ⋙ pF = CategoryOfElements.π U) (hU : IsDeformationFunctor.{u, v, w} U) :
     IsDeformationCategory.{u, v, w} (f ⋙ pF) := by
   rw [hf]
   exact (isDeformationCategory_iff U).mpr hU
@@ -344,7 +343,7 @@ of `𝒞_Λ` it lies over. This is the source's `Inf(U) = (0)`. -/
 public theorem isThin_fiber_comp_elementsProjection
     (U : ArtinianLocalAlgCat.{u, max v w, w} Λ k ⥤ Type t)
     (pF : F ⥤ ArtinianLocalAlgCat.{u, max v w, w} Λ k) (f : U.Elements ⥤ F)
-    (hf : f ⋙ pF = Functor.Elements.π U) (A : ArtinianLocalAlgCat.{u, max v w, w} Λ k) :
+    (hf : f ⋙ pF = CategoryOfElements.π U) (A : ArtinianLocalAlgCat.{u, max v w, w} Λ k) :
     Quiver.IsThin ((f ⋙ pF).Fiber A) := by
   rw [hf]
   exact elementsFiber_isThin U A
@@ -385,7 +384,7 @@ elements of a set-valued functor are thin
 public theorem exact_selfBoundaryLinearMap_tangentProjPair
     (U : ArtinianLocalAlgCat.{u, max v w, w} Λ k ⥤ Type t)
     (pF : F ⥤ ArtinianLocalAlgCat.{u, max v w, w} Λ k) (f : U.Elements ⥤ F)
-    (hf : f ⋙ pF = Functor.Elements.π U) (hU : IsDeformationFunctor.{u, v, w} U)
+    (hf : f ⋙ pF = CategoryOfElements.π U) (hU : IsDeformationFunctor.{u, v, w} U)
     (hF : IsDeformationCategory.{u, v, w} pF) {y₀ : U.Elements}
     (PH : ChosenPushforwardsAt (f ⋙ pF) y₀) (PF : ChosenPushforwardsAt pF (f.obj y₀))
     (M : FGModuleCat.{max v w} k) :

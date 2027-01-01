@@ -103,8 +103,8 @@ subsets of its index set, and a finitely presentable object sees that colimit. -
 public theorem exists_finiteSubcoproduct_factorization {A : Type a} (Y : A → E) [HasCoproduct Y]
     [HasColimitsOfShape (Finset (Discrete A)) E] (W : E) [IsFinitelyPresentable.{a} W]
     (f : W ⟶ ∐ Y) :
-    ∃ (s : Finset (Discrete A)) (g : W ⟶ ∐ fun b : s => Y b.val.as),
-      g ≫ Sigma.desc (fun b : s => Sigma.ι Y b.val.as) = f :=
+    ∃ (s : Finset (Discrete A)) (g : W ⟶ ∐ fun b : s => Y b.1.as),
+      g ≫ Sigma.desc (fun b : s => Sigma.ι Y b.1.as) = f :=
   IsFinitelyPresentable.exists_hom_of_isColimit (isColimitFiniteSubproductsCocone Y) f
 
 /-- **A morphism of coproducts restricts to the finite subcoproducts**, when the summands of the
@@ -114,32 +114,31 @@ public theorem exists_finiteSubcoproduct_restriction {A B : Type a} (X : A → E
     [HasCoproduct X] [HasCoproduct Y] [HasColimitsOfShape (Finset (Discrete B)) E]
     (hcompact : ∀ i, IsFinitelyPresentable.{a} (X i))
     (g : (∐ X) ⟶ (∐ Y)) (s : Finset (Discrete A)) :
-    ∃ (t : Finset (Discrete B)) (f : (∐ fun i : s => X i.val.as) ⟶ (∐ fun j : t => Y j.val.as)),
-      Sigma.desc (fun i : s => Sigma.ι X i.val.as) ≫ g =
-        f ≫ Sigma.desc (fun j : t => Sigma.ι Y j.val.as) := by
+    ∃ (t : Finset (Discrete B)) (f : (∐ fun i : s => X i.1.as) ⟶ (∐ fun j : t => Y j.1.as)),
+      Sigma.desc (fun i : s => Sigma.ι X i.1.as) ≫ g =
+        f ≫ Sigma.desc (fun j : t => Sigma.ι Y j.1.as) := by
   classical
-  have hex (i : s) : ∃ (T : Finset (Discrete B)) (q : X i.val.as ⟶ ∐ fun j : T => Y j.val.as),
-      q ≫ Sigma.desc (fun j : T => Sigma.ι Y j.val.as) = Sigma.ι X i.val.as ≫ g := by
-    let := hcompact i.val.as
-    exact exists_finiteSubcoproduct_factorization Y (X i.val.as) (Sigma.ι X i.val.as ≫ g)
+  have hex (i : s) : ∃ (T : Finset (Discrete B)) (q : X i.1.as ⟶ ∐ fun j : T => Y j.1.as),
+      q ≫ Sigma.desc (fun j : T => Sigma.ι Y j.1.as) = Sigma.ι X i.1.as ≫ g := by
+    let := hcompact i.1.as
+    exact exists_finiteSubcoproduct_factorization Y (X i.1.as) (Sigma.ι X i.1.as ≫ g)
   let T (i : s) : Finset (Discrete B) := (hex i).choose
-  let q (i : s) : X i.val.as ⟶ ∐ fun j : T i => Y j.val.as := (hex i).choose_spec.choose
-  have hq (i : s) : q i ≫ Sigma.desc (fun j : T i => Sigma.ι Y j.val.as) =
-      Sigma.ι X i.val.as ≫ g := (hex i).choose_spec.choose_spec
+  let q (i : s) : X i.1.as ⟶ ∐ fun j : T i => Y j.1.as := (hex i).choose_spec.choose
+  have hq (i : s) : q i ≫ Sigma.desc (fun j : T i => Sigma.ι Y j.1.as) =
+      Sigma.ι X i.1.as ≫ g := (hex i).choose_spec.choose_spec
   let t : Finset (Discrete B) := Finset.univ.biUnion T
-  let e (i : s) : (∐ fun j : T i => Y j.val.as) ⟶ (∐ fun j : t => Y j.val.as) :=
-    Sigma.desc fun j => Sigma.ι (fun j : t => Y j.val.as)
-      ⟨j.val, Finset.mem_biUnion.mpr ⟨i, Finset.mem_univ i, j.property⟩⟩
-  have he (i : s) : e i ≫ Sigma.desc (fun j : t => Sigma.ι Y j.val.as) =
-      Sigma.desc (fun j : T i => Sigma.ι Y j.val.as) := by
+  let e (i : s) : (∐ fun j : T i => Y j.1.as) ⟶ (∐ fun j : t => Y j.1.as) :=
+    Sigma.desc fun j => Sigma.ι (fun j : t => Y j.1.as)
+      ⟨j.1, Finset.mem_biUnion.mpr ⟨i, Finset.mem_univ i, j.2⟩⟩
+  have he (i : s) : e i ≫ Sigma.desc (fun j : t => Sigma.ι Y j.1.as) =
+      Sigma.desc (fun j : T i => Sigma.ι Y j.1.as) := by
     apply Sigma.hom_ext
     intro j
     simp [e]
   refine ⟨t, Sigma.desc fun i => q i ≫ e i, ?_⟩
   apply Sigma.hom_ext
   intro i
-  rw [← Category.assoc, Sigma.ι_comp_desc, ← Category.assoc, Sigma.ι_comp_desc, Category.assoc,
-    he, hq]
+  rw [← Category.assoc, Sigma.ι_desc, ← Category.assoc, Sigma.ι_desc, Category.assoc, he, hq]
 
 end Compact
 
@@ -153,14 +152,14 @@ public theorem isSplitMono_finiteSubcoproductsCocone_ι {A : Type a} (Y : A → 
     (s : Finset (Discrete A)) :
     IsSplitMono ((finiteSubcoproductsCocone Y).ι.app s) := by
   classical
-  let r : (∐ Y) ⟶ (∐ fun i : s => Y i.val.as) :=
+  let r : (∐ Y) ⟶ (∐ fun i : s => Y i.1.as) :=
     Sigma.desc fun i => if h : Discrete.mk i ∈ s then
-      Sigma.ι (fun i : s => Y i.val.as) ⟨Discrete.mk i, h⟩ else 0
+      Sigma.ι (fun i : s => Y i.1.as) ⟨Discrete.mk i, h⟩ else 0
   refine ⟨⟨r, Sigma.hom_ext _ _ fun i => ?_⟩⟩
-  change Sigma.ι (fun j : s => Y j.val.as) i ≫
-      Sigma.desc (fun j : s => Sigma.ι Y j.val.as) ≫ r =
-    Sigma.ι (fun j : s => Y j.val.as) i ≫ 𝟙 (∐ fun j : s => Y j.val.as)
-  simp [r, i.property]
+  show Sigma.ι (fun j : s => Y j.1.as) i ≫
+      Sigma.desc (fun j : s => Sigma.ι Y j.1.as) ≫ r =
+    Sigma.ι (fun j : s => Y j.1.as) i ≫ 𝟙 (∐ fun j : s => Y j.1.as)
+  simp [r, i.2]
 
 /-- **Pointwise cokernels commute with colimits.** If `g` is compatible with a family of maps `f`
 between two diagrams with colimit cocones `l` and `n`, the cokernels of `f` form a diagram whose
@@ -174,7 +173,7 @@ private theorem exists_isColimit_cokernel_of_isColimit {I : Type a} [SmallCatego
       ∀ i, Nonempty (D.obj i ≅ cokernel (f i)) := by
   let D : I ⥤ E :=
     { obj i := cokernel (f i)
-      map h := cokernel.map _ _ (L.map h) (N.map h) (hw h)
+      map h := cokernel.map _ _ (L.map h) (N.map h) (hw h).symm
       map_id i := by
         apply coequalizer.hom_ext
         simp
@@ -213,7 +212,7 @@ private theorem exists_isColimit_cokernel_of_isColimit {I : Type a} [SmallCatego
       apply hn.hom_ext
       intro i
       rw [hn.fac]
-      change n.ι.app i ≫ cokernel.π g ≫ m = cokernel.π (f i) ≫ s.ι.app i
+      show n.ι.app i ≫ cokernel.π g ≫ m = cokernel.π (f i) ≫ s.ι.app i
       calc
         n.ι.app i ≫ cokernel.π g ≫ m = cokernel.π (f i) ≫ c.ι.app i ≫ m := by
           rw [← Category.assoc, ← Category.assoc]
@@ -243,7 +242,7 @@ public theorem exists_isFilteredColimit_cokernel_finiteSubcoproducts {A B : Type
     ∃ (I : Type a) (_ : SmallCategory I) (_ : IsFiltered I)
       (D : I ⥤ E) (c : Cocone D), c.pt = cokernel g ∧ Nonempty (IsColimit c) ∧
         ∀ i, ∃ (s : Finset (Discrete A)) (t : Finset (Discrete B))
-          (f : (∐ fun j : s => X j.val.as) ⟶ (∐ fun j : t => Y j.val.as)),
+          (f : (∐ fun j : s => X j.1.as) ⟶ (∐ fun j : t => Y j.1.as)),
           Nonempty (D.obj i ≅ cokernel f) := by
   classical
   let FX := liftToFinsetObj (Discrete.functor X)
@@ -253,19 +252,19 @@ public theorem exists_isFilteredColimit_cokernel_finiteSubcoproducts {A B : Type
   let I := {p : Finset (Discrete A) × Finset (Discrete B) //
     ∃ f : FX.obj p.1 ⟶ FY.obj p.2, cX.ι.app p.1 ≫ g = f ≫ cY.ι.app p.2}
   have hex (s : Finset (Discrete A)) (t : Finset (Discrete B)) :
-      ∃ i : I, s ⊆ i.val.1 ∧ t ⊆ i.val.2 := by
+      ∃ i : I, s ⊆ i.1.1 ∧ t ⊆ i.1.2 := by
     obtain ⟨t', f, hf⟩ := hfin s
     refine ⟨⟨(s, t ∪ t'), f ≫ FY.map (homOfLE Finset.subset_union_right), ?_⟩,
       le_rfl, Finset.subset_union_left⟩
     rwa [Category.assoc, cY.w (homOfLE (Finset.subset_union_right : t' ⊆ t ∪ t'))]
   have : Nonempty I := ⟨(hex ∅ ∅).choose⟩
   have : IsDirectedOrder I := ⟨fun i j => by
-    obtain ⟨k, hk₁, hk₂⟩ := hex (i.val.1 ∪ j.val.1) (i.val.2 ∪ j.val.2)
+    obtain ⟨k, hk₁, hk₂⟩ := hex (i.1.1 ∪ j.1.1) (i.1.2 ∪ j.1.2)
     exact ⟨k, ⟨Finset.subset_union_left.trans hk₁, Finset.subset_union_left.trans hk₂⟩,
       ⟨Finset.subset_union_right.trans hk₁, Finset.subset_union_right.trans hk₂⟩⟩⟩
-  let pX : I ⥤ Finset (Discrete A) := (show Monotone (fun i : I => i.val.1) from
+  let pX : I ⥤ Finset (Discrete A) := (show Monotone (fun i : I => i.1.1) from
     fun _ _ h => h.1).functor
-  let pY : I ⥤ Finset (Discrete B) := (show Monotone (fun i : I => i.val.2) from
+  let pY : I ⥤ Finset (Discrete B) := (show Monotone (fun i : I => i.1.2) from
     fun _ _ h => h.2).functor
   have : pX.Final := Functor.final_of_exists_of_isFiltered pX
     (fun s => by
@@ -285,14 +284,14 @@ public theorem exists_isFilteredColimit_cokernel_finiteSubcoproducts {A B : Type
     (isColimitFiniteSubproductsCocone X)
   let hn : IsColimit n := (Functor.Final.isColimitWhiskerEquiv pY cY).symm
     (isColimitFiniteSubproductsCocone Y)
-  let f (i : I) : L.obj i ⟶ N.obj i := i.property.choose
-  have hf (i : I) : l.ι.app i ≫ g = f i ≫ n.ι.app i := i.property.choose_spec
+  let f (i : I) : L.obj i ⟶ N.obj i := i.2.choose
+  have hf (i : I) : l.ι.app i ≫ g = f i ≫ n.ι.app i := i.2.choose_spec
   have hw {i j : I} (h : i ⟶ j) : L.map h ≫ f j = f i ≫ N.map h := by
-    have : Mono (n.ι.app j) := (isSplitMono_finiteSubcoproductsCocone_ι Y j.val.2).mono
+    have : Mono (n.ι.app j) := (isSplitMono_finiteSubcoproductsCocone_ι Y j.1.2).mono
     apply (cancel_mono (n.ι.app j)).1
     rw [Category.assoc, ← hf, ← Category.assoc, l.w, hf, Category.assoc, n.w]
   obtain ⟨D, c, hpt, hc, hD⟩ := exists_isColimit_cokernel_of_isColimit hl hn g f hf hw
-  exact ⟨I, inferInstance, inferInstance, D, c, hpt, hc, fun i => ⟨i.val.1, i.val.2, f i, hD i⟩⟩
+  exact ⟨I, inferInstance, inferInstance, D, c, hpt, hc, fun i => ⟨i.1.1, i.1.2, f i, hD i⟩⟩
 
 end FilteredCokernels
 
@@ -310,12 +309,12 @@ attribute [local instance] smallEtaleHasSheafifyModuleMax
 `Fin n`, and the universe lift occurring in
 `AlgebraicGeometry.HasFiniteShriekPresentation` is a lift inside `u + 1`. -/
 private theorem hasFiniteShriekPresentation_of_cokernel_iso
-    (P : SmallEtale B X.obj X.property → Prop) {A₁ A₂ : Type (u + 1)} [Finite A₁] [Finite A₂]
-    (U : A₂ → SmallEtale B X.obj X.property) (V : A₁ → SmallEtale B X.obj X.property)
+    (P : SmallEtale B X.1 X.property → Prop) {A₁ A₂ : Type (u + 1)} [Finite A₁] [Finite A₂]
+    (U : A₂ → SmallEtale B X.1 X.property) (V : A₁ → SmallEtale B X.1 X.property)
     (hU : ∀ i, P (U i)) (hV : ∀ j, P (V j))
     (f : (∐ fun j => moduleShriekConstant.{u, u + 1, u + 1} B X Λ (V j)) ⟶
       (∐ fun i => moduleShriekConstant.{u, u + 1, u + 1} B X Λ (U i)))
-    (G : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} Λ))
+    (G : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} Λ))
     (e : cokernel f ≅ G) :
     HasFiniteShriekPresentation.{u, u + 1, u + 1} B X Λ P G := by
   let := Fintype.ofFinite A₁
@@ -326,14 +325,14 @@ private theorem hasFiniteShriekPresentation_of_cokernel_iso
   let eB := Sigma.reindex b (fun i => moduleShriekConstant.{u, u + 1, u + 1} B X Λ (U i))
   refine ⟨Fintype.card A₂, Fintype.card A₁, U ∘ b, V ∘ a,
     fun i => hU _, fun j => hV _, eA.hom ≫ f ≫ eB.inv, ⟨?_⟩⟩
-  refine (sheafToPresheaf (SmallEtale.topology B X.obj X.property)
+  refine (sheafToPresheaf (SmallEtale.topology B X.1 X.property)
       (ModuleCat.{u + 1} Λ)).mapIso
     (cokernel.mapIso _ f eA eB
       (by rw [Category.assoc, Category.assoc, eB.inv_hom_id, Category.comp_id]) ≪≫ e) ≪≫ ?_
   exact (Functor.isoWhiskerLeft G.obj (ModuleCat.uliftFunctorSelfIso.{u + 1, u + 1} Λ) ≪≫
     G.obj.rightUnitor).symm
 
-variable [CompactSpace X.obj] [QuasiSeparatedSpace X.obj]
+variable [CompactSpace X.1] [QuasiSeparatedSpace X.1]
 
 /-- **Stacks 093C for sheaves of `Λ`-modules on the small étale site.** Every sheaf of
 `Λ`-modules on the small étale site of a scheme `X` is a filtered colimit of sheaves carrying a
@@ -393,7 +392,7 @@ public theorem moduleSheavesAreFilteredColimitsOfPresentations :
   intro i
   obtain ⟨s, t, f, ⟨ef⟩⟩ := hD i
   exact hasFiniteShriekPresentation_of_cokernel_iso B X Λ (IsQCQSEtaleObject B X)
-    (fun i : t => U i.val.as) (fun j : s => V j.val.as)
+    (fun i : t => U i.1.as) (fun j : s => V j.1.as)
     (fun i => hU _) (fun j => hV _) f (D.obj i) ef.symm
 
 end AlgebraicGeometry

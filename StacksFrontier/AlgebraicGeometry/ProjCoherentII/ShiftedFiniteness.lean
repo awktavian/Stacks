@@ -143,7 +143,8 @@ namespace Stacks.AlgebraicGeometry.ProjCoherentII
 universe u
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local implicit_reducible] AlgebraicGeometry.Proj
+attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
   Stacks.SheafOfModules.TensorSheafification.structureSheaf
 
 /-! ### The degree bookkeeping -/
@@ -196,8 +197,8 @@ public theorem coe_associatedSectionsCongrEquiv [DirectSum.Decomposition 𝒩₁
     (s : ↥((associatedModuleSheaf 𝒮 𝒩₁).val.obj (op ⊤)))
     (x : (⊤ : Opens (ProjectiveSpectrum.top 𝒮))) :
     ((associatedModuleSheafSectionsEquiv 𝒮 𝒩₂ ⊤).toFun
-        (associatedSectionsCongrEquiv 𝒮 h s)).val x =
-      ((associatedModuleSheafSectionsEquiv 𝒮 𝒩₁ ⊤).toFun s).val x := by
+        (associatedSectionsCongrEquiv 𝒮 h s)).1 x =
+      ((associatedModuleSheafSectionsEquiv 𝒮 𝒩₁ ⊤).toFun s).1 x := by
   subst h
   rfl
 
@@ -222,9 +223,9 @@ public theorem coe_shiftedSectionsShiftEquiv (q n : ℤ)
     (s : shiftedSectionsComponent 𝒮 (shiftedGrading 𝒨 q) n)
     (x : (⊤ : Opens (ProjectiveSpectrum.top 𝒮))) :
     ((associatedModuleSheafSectionsEquiv 𝒮 (shiftedGrading 𝒨 (n + q)) ⊤).toFun
-        (shiftedSectionsShiftEquiv 𝒮 𝒨 q n s)).val x =
+        (shiftedSectionsShiftEquiv 𝒮 𝒨 q n s)).1 x =
       ((associatedModuleSheafSectionsEquiv 𝒮 (shiftedGrading (shiftedGrading 𝒨 q) n) ⊤).toFun
-        s).val x :=
+        s).1 x :=
   coe_associatedSectionsCongrEquiv 𝒮 (shiftedGrading_shiftedGrading 𝒨 q n) s x
 
 /-! ### Transporting a shifted global section along an equality of degrees -/
@@ -244,8 +245,8 @@ omit [DirectSum.Decomposition 𝒨] in
 public theorem coe_shiftedSectionsCastEquiv {a b : ℤ} (h : a = b)
     (s : shiftedSectionsComponent 𝒮 𝒨 a) (x : (⊤ : Opens (ProjectiveSpectrum.top 𝒮))) :
     ((associatedModuleSheafSectionsEquiv 𝒮 (shiftedGrading 𝒨 b) ⊤).toFun
-        (shiftedSectionsCastEquiv 𝒮 𝒨 h s)).val x =
-      ((associatedModuleSheafSectionsEquiv 𝒮 (shiftedGrading 𝒨 a) ⊤).toFun s).val x := by
+        (shiftedSectionsCastEquiv 𝒮 𝒨 h s)).1 x =
+      ((associatedModuleSheafSectionsEquiv 𝒮 (shiftedGrading 𝒨 a) ⊤).toFun s).1 x := by
   subst h
   rfl
 
@@ -484,7 +485,7 @@ public theorem moduleFinite_shiftedTruncation [IsNoetherianRing S] [Module.Finit
         (associatedModuleSheaf 𝒮 (shiftedGrading 𝒨 (q : ℤ)))) q
       (veronesePushforwardPullbackIso 𝒮 d hdpos
         (associatedModuleSheaf 𝒮 (shiftedGrading 𝒨 (q : ℤ))))
-      e m (b : veroneseSubring 𝒮 d) b.property y)
+      e m (b : veroneseSubring 𝒮 d) b.2 y)
     hdpos k ((k - (q : ℤ) - 1) / (d : ℤ) + 1) (fun m => residueBoundIff hdpos k q m)
     (fun m => surjective_shiftedResidueComparison 𝒮 𝒨 d hdpos
       (veronesePushforward 𝒮 d hdpos

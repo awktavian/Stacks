@@ -30,10 +30,6 @@ tower `φ⁻¹A ⟶ φ⁻¹𝒪_D ⟶ 𝒪_C`.
 * [Stacks Project, Tag 08SZ](https://stacks.math.columbia.edu/tag/08SZ)
 -/
 
-attribute [local instance high]
-  CategoryTheory.Sheaf.hasSheafifyAddCommGrpCat
-  CategoryTheory.Sheaf.wEqualsLocallyBijectiveAddCommGrpCat
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicTopology
@@ -57,8 +53,6 @@ noncomputable def towerExtendScalarsCotangentComplexIso :
     ((towerExtendScalars.{u, v, w} J h).mapHomologicalComplex (ComplexShape.up ℤ)).obj
         (cotangentComplex.{u, v, w} J g) ≅
       baseChangedCotangentComplex.{u, v, w} J g h :=
-  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   (HomologicalComplex.mapHomologicalComplexExtendIso (towerExtendScalars.{u, v, w} J h)
       ((alternatingFaceMapComplex (targetModules.{u, v, w} J B)).obj
         (cotangentSimplicialModule.{u, v, w} J g).object)
@@ -71,11 +65,11 @@ noncomputable def towerExtendScalarsCotangentComplexIso :
 
 end Tower
 
-section RingedSite
+section RingedTopos
 
 open AlgebraicGeometry
 
-variable {X : RingedSite.{u, v, max u v w}} {Y : RingedSite.{u', v', max u' v' w'}}
+variable {X : RingedTopos.{v, u, max u v w}} {Y : RingedTopos.{v', u', max u' v' w'}}
   [X.J.HasSheafCompose (forget RingCat.{max u v w})]
   [Y.J.HasSheafCompose (forget RingCat.{max u' v' w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{max u v w} RingCat.{max u v w})]
@@ -115,7 +109,7 @@ noncomputable def pullbackModulesCotangentComplexIso {A : Sheaf Y.J CommRingCat.
       (inverseImageCotangentComplexIso.{u, v, w, u', v', w'} X.J Y.J φ.toToposHom a) ≪≫
     towerExtendScalarsCotangentComplexIso.{u, v, w} X.J _ _
 
-end RingedSite
+end RingedTopos
 
 end CategoryTheory.Sheaf
 

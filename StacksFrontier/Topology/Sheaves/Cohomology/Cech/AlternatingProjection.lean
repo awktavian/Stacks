@@ -166,13 +166,13 @@ abbrev OrdTuple (I : Type*) [LinearOrder I] (p : ℕ) : Type _ :=
 /-- The `j`-th face of a strictly increasing tuple, omitting the `j`-th index; it is again
 strictly increasing. -/
 abbrev OrdTuple.face {p : ℕ} (t : OrdTuple I (p + 1)) (j : Fin (p + 2)) : OrdTuple I p :=
-  ⟨t.val ∘ Fin.succAbove j, t.property.comp (Fin.strictMono_succAbove j)⟩
+  ⟨t.1 ∘ Fin.succAbove j, t.2.comp (Fin.strictMono_succAbove j)⟩
 
 /-- **Definition 3.** The ordered Cech `p`-cochains:
 `C^p_ord(U, F) = prod_{i_0<...<i_p} F(U_{i_0...i_p})`. -/
 @[ega "III 6.6.4" "partial"]
 abbrev CechCochainOrd (F : AbelianPresheaf X) (U : I → Opens X) (p : ℕ) : Type _ :=
-  ∀ t : OrdTuple I p, F.obj (tupleOpen U t.val)
+  ∀ t : OrdTuple I p, F.obj (tupleOpen U t.1)
 
 /-- The ordered Cech `p`-cochains form an abelian group under componentwise addition. -/
 instance (F : AbelianPresheaf X) (U : I → Opens X) (p : ℕ) :
@@ -195,7 +195,7 @@ increasing tuple are strictly increasing). -/
 noncomputable def cechDiffOrd (F : AbelianPresheaf X) (U : I → Opens X) (p : ℕ) :
     CechCochainOrd F U p →+ CechCochainOrd F U (p+1) where
   toFun s := fun t => ∑ j : Fin (p+2),
-    (-1 : ℤ) ^ (j : ℕ) • F.tres U (Fin.succAbove j) t.val (s (t.face j))
+    (-1 : ℤ) ^ (j : ℕ) • F.tres U (Fin.succAbove j) t.1 (s (t.face j))
   map_zero' := by funext t; simp
   map_add' s₁ s₂ := by funext t; simp [Finset.sum_add_distrib]
 
@@ -203,7 +203,7 @@ noncomputable def cechDiffOrd (F : AbelianPresheaf X) (U : I → Opens X) (p : �
 those indexed by strictly increasing tuples. -/
 def cechProj (F : AbelianPresheaf X) (U : I → Opens X) (p : ℕ) :
     CechCochain F U p →+ CechCochainOrd F U p where
-  toFun s := fun t => s t.val
+  toFun s := fun t => s t.1
   map_zero' := rfl
   map_add' _ _ := rfl
 
@@ -236,13 +236,13 @@ theorem cechComp_apply_of_injective (F : AbelianPresheaf X) (U : I → Opens X) 
     (s : CechCochainOrd F U p) {t : Fin (p + 1) → I} (h : Function.Injective t) :
     cechComp F U p s t = (Equiv.Perm.sign (Tuple.sort t) : ℤ) •
       F.tres U (Tuple.sort t) t (s ⟨t ∘ Tuple.sort t, strictMono_comp_sort t h⟩) :=
-  dite_eq_left h
+  dif_pos h
 
 /-- On a tuple with a repeated index, `c(s)_t = 0`. -/
 theorem cechComp_apply_of_not_injective (F : AbelianPresheaf X) (U : I → Opens X) {p : ℕ}
     (s : CechCochainOrd F U p) {t : Fin (p + 1) → I} (h : ¬ Function.Injective t) :
     cechComp F U p s t = 0 :=
-  dite_eq_right h
+  dif_neg h
 
 /-- **Definition 2.** The alternating Cech cochains, as an additive subgroup of all
 cochains: those `s` that vanish on tuples with a repeated index and that are antisymmetric,
@@ -347,7 +347,7 @@ theorem isAlt_cechComp (F : AbelianPresheaf X) (U : I → Opens X) (p : ℕ)
   · exact tres_cechComp_comp_perm F U s hinj τ
   have hinj' : ¬ Function.Injective (t ∘ τ) := fun hc =>
     hinj (by simpa [Function.comp_assoc] using hc.comp τ⁻¹.injective)
-  change F.tres U τ t (cechComp F U p s (t ∘ τ)) = (Equiv.Perm.sign τ : ℤ) • cechComp F U p s t
+  show F.tres U τ t (cechComp F U p s (t ∘ τ)) = (Equiv.Perm.sign τ : ℤ) • cechComp F U p s t
   rw [cechComp_apply_of_not_injective F U s hinj', cechComp_apply_of_not_injective F U s hinj,
     map_zero, smul_zero]
 
@@ -431,8 +431,8 @@ theorem cechDiff_comp_cechDiff (F : AbelianPresheaf X) (U : I → Opens X) (p : 
 theorem cechDiffOrd_comp_cechDiffOrd (F : AbelianPresheaf X) (U : I → Opens X) (p : ℕ) :
     (cechDiffOrd F U (p+1)).comp (cechDiffOrd F U p) = 0 := by
   ext s t
-  exact sum_sum_tres_succAbove_eq_zero F U t.val (fun k j => s ((t.face k).face j))
-    fun k j => congr_arg_heq s (Subtype.ext (comp_succAbove_succAbove_predAbove t.val k j))
+  exact sum_sum_tres_succAbove_eq_zero F U t.1 (fun k j => s ((t.face k).face j))
+    fun k j => congr_arg_heq s (Subtype.ext (comp_succAbove_succAbove_predAbove t.1 k j))
 
 /-- The key combinatorial fact: a permutation `σ` of `Fin (p+2)` commutes with the `j`-th
 face up to an induced permutation `σ_j` of the remaining `p+1` coordinates.  For each `j`
@@ -455,7 +455,7 @@ theorem succAbove_perm_aux {p : ℕ} (σ : Equiv.Perm (Fin (p + 2))) (j : Fin (p
   have hΦne : ∀ y : Fin (p+2), (Φ y ≠ 0) ↔ (y ≠ 0) := fun y =>
     ⟨fun hy hy0 => hy (hy0 ▸ hΦ0), fun hy hy0 => hy (Φ.injective (hy0.trans hΦ0.symm))⟩
   set σj : Equiv.Perm (Fin (p+1)) :=
-    (⟨ fun x => ⟨x.succ, Fin.succ_ne_zero x⟩, fun y => y.val.pred y.property,
+    (⟨ fun x => ⟨x.succ, Fin.succ_ne_zero x⟩, fun y => y.1.pred y.2,
       fun x => by simp, fun y => by ext; simp ⟩ :
         Fin (p+1) ≃ {y : Fin (p+2) // y ≠ 0}).permCongr.symm (Φ.subtypePerm hΦne) with hσj
   have hσjsucc : ∀ x : Fin (p+1), (σj x).succ = Φ (x.succ) := by
@@ -503,7 +503,7 @@ theorem cechDiff_apply_eq_zero_of_lt_of_eq (F : AbelianPresheaf X) (U : I → Op
     (t : Fin (p+2) → I) {a b : Fin (p+2)} (hlt : a < b) (hval : t a = t b) :
     cechDiff F U p s t = 0 := by
   have hab : a ≠ b := hlt.ne
-  change (∑ j : Fin (p+2),
+  show (∑ j : Fin (p+2),
       (-1 : ℤ) ^ (j : ℕ) • F.tres U (Fin.succAbove j) t (s (t ∘ Fin.succAbove j))) = 0
   have hvanish : ∀ j ∈ (Finset.univ : Finset (Fin (p+2))), j ∉ ({a, b} : Finset (Fin (p+2))) →
       (-1 : ℤ) ^ (j : ℕ) • F.tres U (Fin.succAbove j) t (s (t ∘ Fin.succAbove j)) = 0 := by
@@ -598,7 +598,7 @@ theorem cechDiff_apply_perm (F : AbelianPresheaf X) (U : I → Opens X) (p : ℕ
       F.tres U σ t (s (t ∘ σ)) = (Equiv.Perm.sign σ : ℤ) • s t)
     (t : Fin (p + 2) → I) (σ : Equiv.Perm (Fin (p + 2))) :
     F.tres U σ t ((cechDiff F U p s) (t ∘ σ)) = (Equiv.Perm.sign σ : ℤ) • (cechDiff F U p s) t := by
-  change F.tres U σ t (∑ j : Fin (p+2),
+  show F.tres U σ t (∑ j : Fin (p+2),
       (-1 : ℤ) ^ (j : ℕ) • F.tres U (Fin.succAbove j) (t ∘ σ) (s ((t ∘ σ) ∘ Fin.succAbove j)))
     = (Equiv.Perm.sign σ : ℤ) • ∑ j : Fin (p+2),
       (-1 : ℤ) ^ (j : ℕ) • F.tres U (Fin.succAbove j) t (s (t ∘ Fin.succAbove j))
@@ -654,7 +654,7 @@ theorem cechDiff_mem_alt (F : AbelianPresheaf X) (U : I → Opens X) (p : ℕ)
 noncomputable def cechDiffAlt (F : AbelianPresheaf X) (U : I → Opens X) (p : ℕ) :
     CechCochainAlt F U p →+ CechCochainAlt F U (p+1) :=
   ((cechDiff F U p).comp (CechCochainAlt F U p).subtype).codRestrict
-    (CechCochainAlt F U (p+1)) (fun s => cechDiff_mem_alt F U p s.val s.property)
+    (CechCochainAlt F U (p+1)) (fun s => cechDiff_mem_alt F U p s.1 s.2)
 
 -- Main Statement(s) (Stacks Lemma 20.23.4, Tag 01FK)
 
@@ -675,21 +675,21 @@ permutation is the identity, so `c(s)` agrees with `s` there.) -/
 theorem cechProj_comp_cechComp (F : AbelianPresheaf X) (U : I → Opens X) (p : ℕ) :
     (cechProj F U p).comp (cechComp F U p) = AddMonoidHom.id (CechCochainOrd F U p) := by
   ext s t
-  change cechComp F U p s t.val = s t
-  rw [cechComp_apply_of_injective F U s t.property.injective]
+  show cechComp F U p s t.1 = s t
+  rw [cechComp_apply_of_injective F U s t.2.injective]
   -- Generalize over the sorting permutation and its strict-mono witness, then `subst`.
   have key : ∀ (σ : Equiv.Perm (Fin (p+1))), σ = Equiv.refl _ →
-      ∀ (h : StrictMono (t.val ∘ σ)),
-      (Equiv.Perm.sign σ : ℤ) • F.tres U (⇑σ) t.val (s ⟨t.val ∘ σ, h⟩) = s t := by
+      ∀ (h : StrictMono (t.1 ∘ σ)),
+      (Equiv.Perm.sign σ : ℤ) • F.tres U (⇑σ) t.1 (s ⟨t.1 ∘ σ, h⟩) = s t := by
     rintro σ rfl h
     rw [Equiv.Perm.sign_refl, Units.val_one, one_smul]
-    have e1 : F.tres U (⇑(Equiv.refl (Fin (p+1))) : Fin (p+1) → Fin (p+1)) t.val
+    have e1 : F.tres U (⇑(Equiv.refl (Fin (p+1))) : Fin (p+1) → Fin (p+1)) t.1
         = AddMonoidHom.id _ := by
       unfold AbelianPresheaf.tres
       exact F.res_id _
     rw [e1]
     rfl
-  exact key _ (Tuple.sort_eq_refl_iff_monotone.2 t.property.monotone) _
+  exact key _ (Tuple.sort_eq_refl_iff_monotone.2 t.2.monotone) _
 
 /-- **Statement 2 (the inverse identity).** On the alternating subcomplex, `c ∘ π = id`:
 an alternating cochain is determined by its strictly increasing components.  Combined with
@@ -702,7 +702,7 @@ theorem cechComp_cechProj_of_isAlt (F : AbelianPresheaf X) (U : I → Opens X) {
   funext t
   by_cases hinj : Function.Injective t
   · rw [cechComp_apply_of_injective F U _ hinj]
-    change (Equiv.Perm.sign (Tuple.sort t) : ℤ) •
+    show (Equiv.Perm.sign (Tuple.sort t) : ℤ) •
         F.tres U (Tuple.sort t) t (s (t ∘ Tuple.sort t)) = s t
     rw [halt t (Tuple.sort t), smul_smul, ← Units.val_mul, Int.units_mul_self, Units.val_one,
       one_smul]
@@ -717,7 +717,7 @@ noncomputable def cechProjAltEquiv (F : AbelianPresheaf X) (U : I → Opens X) (
     CechCochainAlt F U p ≃+ CechCochainOrd F U p where
   toFun := cechProjAlt F U p
   invFun := cechCompAlt F U p
-  left_inv s := Subtype.ext (cechComp_cechProj_of_isAlt F U s.val s.property)
+  left_inv s := Subtype.ext (cechComp_cechProj_of_isAlt F U s.1 s.2)
   right_inv := DFunLike.congr_fun (cechProj_comp_cechComp F U p)
   map_add' a b := by rw [map_add]
 

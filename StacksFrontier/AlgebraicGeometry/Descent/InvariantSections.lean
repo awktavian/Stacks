@@ -235,12 +235,14 @@ theorem exists_mem_nonvanishingLocus_of_lTensor {R A : Type*} [CommRing R] [Comm
     (z : A ⊗[R] K) (y : Y)
     (hy : y ∈ nonvanishingLocus _ (e (K.subtype.lTensor A z))) :
     ∃ m₀ ∈ K, ρ.base y ∈ nonvanishingLocus F m₀ := by
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero =>
+    simp only [map_zero, Stacks.Ample.nonvanishingLocus_zero, Set.mem_empty_iff_false] at hy
   | tmul a m₀ =>
     rw [LinearMap.lTensor_tmul, he] at hy
     have hm' := Stacks.Ample.nonvanishingLocus_smul_subset _ (c a)
-      (pullbackSectionsHom ρ F ⊤ ⊤ (le_preimage_top ρ ⊤) m₀.val) hy
-    exact ⟨m₀.val, m₀.property, (mem_nonvanishingLocus_pullbackSectionsHom_iff ρ F m₀.val y).mp hm'⟩
+      (pullbackSectionsHom ρ F ⊤ ⊤ (le_preimage_top ρ ⊤) m₀.1) hy
+    exact ⟨m₀.1, m₀.2, (mem_nonvanishingLocus_pullbackSectionsHom_iff ρ F m₀.1 y).mp hm'⟩
   | add w₁ w₂ h₁ h₂ =>
     rw [map_add, map_add] at hy
     rcases Stacks.Ample.nonvanishingLocus_add_subset _ _ _ hy with hy | hy
@@ -363,7 +365,8 @@ theorem exists_isInvariant_mem_nonvanishingLocus
         pullbackSectionsHom ρ₂ F ⊤ ⊤ (le_preimage_top ρ₂ ⊤) m' := fun _ ↦ rfl
   have hkey : ∀ z, e₃ (δ.lTensor Γ(V, ⊤) z) = Ψ (e₂ z) := by
     intro z
-    induction z using TensorProduct.inductionOn with
+    induction z using TensorProduct.induction_on with
+    | zero => simp only [map_zero]
     | tmul a m' =>
       rw [LinearMap.lTensor_tmul, he₃, he₂, hsmul₃, hsmul₂, hδ, hΨ,
         pullbackSectionsHom_top_smul, pullbackSectionsHom_top_smul]

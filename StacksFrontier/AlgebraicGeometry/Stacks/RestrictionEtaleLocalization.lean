@@ -86,8 +86,7 @@ variable {C : Type uu} [Category.{vv} C] {D : Type uu'} [Category.{vv'} D]
   [J.HasSheafCompose (forget CommRingCat.{ww})] [K.HasSheafCompose (forget CommRingCat.{ww})]
   (G : C ⥤ D) [G.IsContinuous J K] (O : Sheaf K CommRingCat.{ww})
 
-omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] [J.HasSheafCompose (forget RingCat)]
-  [K.HasSheafCompose (forget₂ CommRingCat RingCat)] in
+omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] [J.HasSheafCompose (forget RingCat)] in
 /-- The comparison of the inverse image of a sheaf of commutative rings with its restriction,
 followed by a transport along an equality of the restriction with another sheaf, is on
 underlying sheaves of sets the transport alone. -/
@@ -150,8 +149,8 @@ namespace AlgebraicGeometry.RingedToposHom
 
 universe v₁ u₁ v₂ u₂ v₃ u₃ v₄ u₄ w₀
 
-variable {A : RingedSite.{u₁, v₁, w₀}} {B : RingedSite.{u₂, v₂, w₀}}
-  {C : RingedSite.{u₃, v₃, w₀}} {D : RingedSite.{u₄, v₄, w₀}}
+variable {A : RingedTopos.{v₁, u₁, w₀}} {B : RingedTopos.{v₂, u₂, w₀}}
+  {C : RingedTopos.{v₃, u₃, w₀}} {D : RingedTopos.{v₄, u₄, w₀}}
   [A.J.HasSheafCompose (forget RingCat.{w₀})] [B.J.HasSheafCompose (forget RingCat.{w₀})]
   [C.J.HasSheafCompose (forget RingCat.{w₀})] [D.J.HasSheafCompose (forget RingCat.{w₀})]
   [A.J.HasSheafCompose (forget₂ CommRingCat.{w₀} RingCat.{w₀})]
@@ -340,7 +339,7 @@ theorem forgetRing_structureSheaf_map_restrictionFunctorPostcompIso_hom_app_heq
     (𝟙 (q.obj ((restrictionFunctor B S hS F p eF ⋙ f).obj U)))
     ((restrictionFunctorPostcompIso B S hS (X := ⟨F, hF⟩) (Y := ⟨G, hG⟩) p q eF eG f
         hf.comp_eq hg).hom.app U)
-  change HEq ((forget CommRingCat).map (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
+  show HEq ((forget CommRingCat).map (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
     (q.map ((restrictionFunctorPostcompIso B S hS (X := ⟨F, hF⟩) (Y := ⟨G, hG⟩) p q eF eG f
         hf.comp_eq hg).hom.app U))).op) z) z
   rw [hφ, Category.id_comp, eqToHom_trans, eqToHom_map, eqToHom_op, eqToHom_map, eqToHom_map]

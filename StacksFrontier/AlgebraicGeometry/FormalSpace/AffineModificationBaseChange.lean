@@ -171,7 +171,7 @@ theorem existsUnique_lift_spec_of_bijective_quotientMap (hI : I.FG)
       (e.symm.toRingHom.comp (Ideal.Quotient.mk _))
   have hρ' : ρ'.comp φ = ρ := by
     ext a
-    change Ideal.Quotient.lift (I ^ n) ρ (fun a ha ↦ RingHom.mem_ker.mp (hn ha))
+    show Ideal.Quotient.lift (I ^ n) ρ (fun a ha ↦ RingHom.mem_ker.mp (hn ha))
       (e.symm (Ideal.Quotient.mk _ (φ a))) = ρ a
     have : e.symm (Ideal.Quotient.mk _ (φ a)) = Ideal.Quotient.mk _ a := e.symm_apply_eq.mpr rfl
     rw [this, Ideal.Quotient.lift_mk]
@@ -226,7 +226,7 @@ theorem W_of_bijective_app_of_isAffine {F₁ F₂ : (BigFppfOver B S hS)ᵒᵖ �
     have key : F₁.map st.map.op x = F₁.map st.map.op y := by
       apply (hf ((BigAffineFppf.inclusion B S hS).obj st.obj) st.obj.property).1
       rw [NatTrans.naturality_apply, NatTrans.naturality_apply, hxy]
-    change F₁.map g.op x = F₁.map g.op y
+    show F₁.map g.op x = F₁.map g.op y
     rw [← st.fac, op_comp, Functor.map_comp_apply, Functor.map_comp_apply, key]⟩
   have hsurj : Presheaf.IsLocallySurjective (BigFppfOver.topology B S hS) f := ⟨fun {U} t ↦ by
     refine (BigFppfOver.topology B S hS).superset_covering ?_
@@ -263,19 +263,19 @@ theorem bijective_completionMap_app_of_isAffine (hI : I.FG)
   let G := affineOverMap (hS := hS) φ hA hR s
   have hG : (BigFppfOver.toScheme B S hS).map G = Spec.map (CommRingCat.ofHom φ) := rfl
   refine ⟨fun x₁ x₂ h ↦ ?_, fun ⟨⟨y⟩, hy⟩ ↦ ?_⟩
-  · have h' : x₂.val.down ≫ G = x₁.val.down ≫ G := (congrArg (fun t ↦ t.val.down) h).symm
+  · have h' : x₂.1.down ≫ G = x₁.1.down ≫ G := (congrArg (fun t ↦ t.1.down) h).symm
     have hy : Space.HasImageIn B S hS (yoneda.obj (affineOver B S hS hA s))
-        (zeroLocusPoints B S hS hA s I) V (x₁.val.down ≫ G) :=
+        (zeroLocusPoints B S hS hA s I) V (x₁.1.down ≫ G) :=
       ((Space.completionMap B S hS (yoneda.map G) (zeroLocusPoints B S hS hA s I)).app
-        (op V) x₁).property
+        (op V) x₁).2
     have hy' := (hasImageIn_zeroLocusPoints_iff B S hS hA s I V _).mp hy
     obtain ⟨z, -, huniq⟩ := existsUnique_lift_spec_of_bijective_quotientMap φ I hI hbij
-      ((BigFppfOver.toScheme B S hS).map (x₁.val.down ≫ G)) hy'
-    have e (x : type_of% x₁) (hx : x.val.down ≫ G = x₁.val.down ≫ G) :=
-      huniq ((BigFppfOver.toScheme B S hS).map x.val.down)
-        (((BigFppfOver.toScheme B S hS).map_comp x.val.down G).symm.trans
+      ((BigFppfOver.toScheme B S hS).map (x₁.1.down ≫ G)) hy'
+    have e (x : type_of% x₁) (hx : x.1.down ≫ G = x₁.1.down ≫ G) :=
+      huniq ((BigFppfOver.toScheme B S hS).map x.1.down)
+        (((BigFppfOver.toScheme B S hS).map_comp x.1.down G).symm.trans
           (congrArg (BigFppfOver.toScheme B S hS).map hx))
-    exact Subtype.ext (ULift.ext
+    exact Subtype.ext (ULift.ext _ _
       ((BigFppfOver.toScheme B S hS).map_injective
         ((e x₁ rfl).trans (e x₂ h').symm)))
   · have hy' := (hasImageIn_zeroLocusPoints_iff B S hS hA s I V y).mp hy
@@ -284,7 +284,7 @@ theorem bijective_completionMap_app_of_isAffine (hI : I.FG)
     let x : V ⟶ affineOver B S hS hR (Spec.map (CommRingCat.ofHom φ) ≫ s) :=
       Over.homMk (ObjectProperty.homMk z) (by
         apply ObjectProperty.hom_ext
-        change z ≫ (Spec.map (CommRingCat.ofHom φ) ≫ s) = B.inclusion.map V.hom
+        show z ≫ (Spec.map (CommRingCat.ofHom φ) ≫ s) = B.inclusion.map V.hom
         rw [← Category.assoc, hz]
         exact congrArg (fun t ↦ B.inclusion.map t) (Over.w y))
     have hx : Space.HasImageIn B S hS
@@ -295,11 +295,11 @@ theorem bijective_completionMap_app_of_isAffine (hI : I.FG)
       have hp := hy' p
       rw [← hz] at hp
       change PrimeSpectrum.comap φ (z p) ∈ _ at hp
-      change ((I.map φ : Ideal R) : Set R) ⊆ (z p).asIdeal
+      show ((I.map φ : Ideal R) : Set R) ⊆ (z p).asIdeal
       simp only [PrimeSpectrum.mem_zeroLocus, SetLike.coe_subset_coe] at hp
       rw [SetLike.coe_subset_coe]
       exact Ideal.map_le_iff_le_comap.mpr hp
-    refine ⟨⟨⟨x⟩, hx⟩, Subtype.ext (ULift.ext ?_)⟩
+    refine ⟨⟨⟨x⟩, hx⟩, Subtype.ext (ULift.ext _ _ ?_)⟩
     apply Over.OverMorphism.ext
     apply ObjectProperty.hom_ext
     exact hz
@@ -337,8 +337,7 @@ isomorphism of locally Noetherian formal algebraic spaces is again one. -/
 theorem isRigEtaleOverWithNoetherianSource_pullback (W : Over Y)
     (hW : IsRigEtaleOverWithNoetherianSource B S hS Y W) :
     IsRigEtaleOverWithNoetherianSource B S hS Y₁ ((Over.pullback e).obj W) := by
-  have : HasPullback W.hom e := hasPullback_of_right_iso W.hom e
-  let i : Limits.pullback W.hom e ≅ W.left := asIso (pullback.fst W.hom e)
+  let i : pullback W.hom e ≅ W.left := asIso (pullback.fst W.hom e)
   exact ⟨isFormalAlgebraicSpace_of_iso B S hS i hW.1,
     isLocallyNoetherian_of_iso B S hS i.symm hW.2.1,
     isRigEtale_pullback_snd_of_isLocallyNoetherian B S hS W.hom e hW.2.1 hY hY₁ hW.2.2

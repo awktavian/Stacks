@@ -257,7 +257,7 @@ public theorem exists_linearEquiv_pushforwardStalk_appTop_pullback
       exact (CommRingCat.comp_apply _ _ _).symm
   have towerRAD : IsScalarTower Γ(Y, U₀) (Y.presheaf.stalk y) (pushforwardStalkModule f y) := by
     refine ⟨fun r a d => ?_⟩
-    change (toPushforwardStalk f y).hom ((Y.presheaf.germ U₀ y hy₀).hom r * a) * d
+    show (toPushforwardStalk f y).hom ((Y.presheaf.germ U₀ y hy₀).hom r * a) * d
       = (f.app U₀ ≫ (f.base _* X.presheaf).germ U₀ y hy₀).hom r *
         ((toPushforwardStalk f y).hom a * d)
     rw [map_mul, mul_assoc, hgerm r, CommRingCat.comp_apply]
@@ -326,7 +326,7 @@ public theorem exists_linearEquiv_pushforwardStalk_appTop_pullback
       (Algebra.algebraMapSubmonoid Γ(X, f ⁻¹ᵁ U₀)
         (hU₀.primeIdealOf ⟨y, hy₀⟩).asIdeal.primeCompl)
       (pushforwardStalkGerm f y W hyW t)
-    obtain ⟨r, hrS, hrm⟩ := m.property
+    obtain ⟨r, hrS, hrm⟩ := m.2
     -- the identity `hbm`, read on `W`
     have hgW : pushforwardStalkGerm f y W hyW
           (t * X.presheaf.map (homOfLE (Scheme.Hom.preimage_mono f hWU₀)).op

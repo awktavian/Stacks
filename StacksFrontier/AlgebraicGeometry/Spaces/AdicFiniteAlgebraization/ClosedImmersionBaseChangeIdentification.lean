@@ -31,10 +31,6 @@ Let `j : Z ⟶ X` be a closed immersion of algebraic spaces, `ι : Y ⟶ X` a mo
 * [Stacks Project, Tag 0A01](https://stacks.math.columbia.edu/tag/0A01)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -43,14 +39,13 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+/- The global instance `Abelian (SheafOfModules.{max u v r w} O)` leaves a stuck universe
+constraint against the modules of the universe used here; `AlgebraicGeometry.Space.Modules`
+carries its own abelian structure. -/
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance (priority := high) hasPullback_presheaf_closedImmersionBaseChangeIdentification
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
+variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- **A morphism factors through a closed immersion as soon as it kills the kernel ideal sheaf of
 the immersion.** -/
@@ -59,12 +54,12 @@ theorem exists_comp_eq_of_kernelIdealSheaf_le {T Z X : AlgebraicSpaces B S hS} (
     (hle : kernelIdealSheaf B S hS i ≤ kernelIdealSheaf B S hS h) :
     ∃ g : T ⟶ Z, g ≫ i = h := by
   have : Mono i.hom := mono_of_isClosedImmersion B S hS i.hom hi
-  let W : ClosedSubspaces B S hS X.obj :=
-    ⟨Subfunctor.range i.hom, isClosedSubspace_range_of_isClosedImmersion B S hS i.hom Z.property hi⟩
-  let e : Z ≅ (⟨W.val.toFunctor, W.property.1⟩ : AlgebraicSpaces B S hS) :=
+  let W : ClosedSubspaces B S hS X.1 :=
+    ⟨Subfunctor.range i.hom, isClosedSubspace_range_of_isClosedImmersion B S hS i.hom Z.2 hi⟩
+  let e : Z ≅ (⟨W.1.toFunctor, W.2.1⟩ : AlgebraicSpaces B S hS) :=
     (ObjectProperty.fullyFaithfulι _).preimageIso (asIso (Subfunctor.toRange i.hom))
-  have he : e.hom ≫ (ObjectProperty.homMk W.val.ι :
-      (⟨W.val.toFunctor, W.property.1⟩ : AlgebraicSpaces B S hS) ⟶ X) = i :=
+  have he : e.hom ≫ (ObjectProperty.homMk W.1.ι :
+      (⟨W.1.toFunctor, W.2.1⟩ : AlgebraicSpaces B S hS) ⟶ X) = i :=
     ObjectProperty.hom_ext _ (Subfunctor.toRange_ι i.hom)
   have hk : kernelIdealSheaf B S hS i = definingIdealSheaf B S hS X W := by
     rw [← he, kernelIdealSheaf_comp_of_isIso]
@@ -77,7 +72,7 @@ theorem exists_comp_eq_of_kernelIdealSheaf_le {T Z X : AlgebraicSpaces B S hS} (
 `𝒪_Y`, is killed by `f♯`.** For `f : T ⟶ Y`, `g : Y ⟶ X` and `φ : 𝓜 ⟶ 𝒪_X`, the composite
 `g^*𝓜 ⟶ g^*𝒪_X ≅ 𝒪_Y ⟶ f_*𝒪_T` vanishes exactly when `𝓜 ⟶ 𝒪_X ⟶ (f ≫ g)_*𝒪_T` does. -/
 theorem comp_pushforwardStructureProjection_eq_zero_iff {T Y X : AlgebraicSpaces B S hS}
-    (f : T ⟶ Y) (g : Y ⟶ X) {M : Modules.{u, u} B S hS X.obj X.property}
+    (f : T ⟶ Y) (g : Y ⟶ X) {M : Modules.{u, u} B S hS X.1 X.2}
     (φ : M ⟶ SheafOfModules.unit (structureRingSheaf B S hS X)) :
     ((modulePullback B S hS g).map φ ≫ (modulePullbackUnitIso B S hS g).hom) ≫
         pushforwardStructureProjection B S hS f = 0 ↔
@@ -118,12 +113,11 @@ theorem comp_pushforwardStructureProjection_eq_zero_iff {T Y X : AlgebraicSpaces
 /-- The vanishing criterion of `comp_pushforwardStructureProjection_eq_zero_iff`, read on sections
 over every étale chart. -/
 private theorem comp_pushforwardStructureProjection_eq_zero_iff_forall
-    {T Y X : AlgebraicSpaces B S hS} (f : T ⟶ Y) (g : Y ⟶
-        X) {M : Modules.{u, u} B S hS X.obj X.property}
+    {T Y X : AlgebraicSpaces B S hS} (f : T ⟶ Y) (g : Y ⟶ X) {M : Modules.{u, u} B S hS X.1 X.2}
     (φ : M ⟶ SheafOfModules.unit (structureRingSheaf B S hS X)) :
     ((modulePullback B S hS g).map φ ≫ (modulePullbackUnitIso B S hS g).hom) ≫
         pushforwardStructureProjection B S hS f = 0 ↔
-      ∀ (U : (SmallEtale B S hS X.obj)ᵒᵖ) (x : M.val.obj U),
+      ∀ (U : (SmallEtale B S hS X.1)ᵒᵖ) (x : M.val.obj U),
         (structureSharp B S hS (f ≫ g)).hom.app U (φ.val.app U x) = 0 :=
   (comp_pushforwardStructureProjection_eq_zero_iff B S hS f g φ).trans
     ((modulePullback_map_comp_modulePullbackUnitIso_hom_eq_zero_iff B S hS (f ≫ g) φ).symm.trans
@@ -156,24 +150,24 @@ theorem exists_iso_fiberProduct_of_modulePullback_iso {X Y Zs Zn : AlgebraicSpac
     have : Mono j.hom := mono_of_isClosedImmersion B S hS j.hom hj
     exact inferInstanceAs (Mono (pullback.snd j.hom ι.hom))
   rw [← hp]
-  obtain ⟨M, φ, hφ, hmem, hsurj, hdesc⟩ : ∃ (M : Modules.{u, u} B S hS X.obj X.property)
+  obtain ⟨M, φ, hφ, hmem, hsurj, hdesc⟩ : ∃ (M : Modules.{u, u} B S hS X.1 X.2)
       (φ : M ⟶ SheafOfModules.unit (structureRingSheaf B S hS X)),
       φ ≫ pushforwardStructureProjection B S hS j = 0 ∧
-      (∀ (U : (SmallEtale B S hS X.obj)ᵒᵖ) (x : M.val.obj U),
+      (∀ (U : (SmallEtale B S hS X.1)ᵒᵖ) (x : M.val.obj U),
         (show (structureRingSheaf B S hS X).obj.obj U from φ.val.app U x) ∈
           (kernelIdealSheaf B S hS j).obj U) ∧
-      (∀ (U : (SmallEtale B S hS X.obj)ᵒᵖ) (s : (structureRingSheaf B S hS X).obj.obj U),
+      (∀ (U : (SmallEtale B S hS X.1)ᵒᵖ) (s : (structureRingSheaf B S hS X).obj.obj U),
         s ∈ (kernelIdealSheaf B S hS j).obj U →
           ∃ x : M.val.obj U,
             (show (structureRingSheaf B S hS X).obj.obj U from φ.val.app U x) = s) ∧
-      ∀ {N : Modules.{u, u} B S hS X.obj X.property}
+      ∀ {N : Modules.{u, u} B S hS X.1 X.2}
         (t : SheafOfModules.unit (structureRingSheaf B S hS X) ⟶ N), φ ≫ t = 0 →
         ∃ w : structureSheafPushforward B S hS j ⟶ N,
           pushforwardStructureProjection B S hS j ≫ w = t := by
     have hSE := pushforwardStructureShortComplex_shortExact B S hS j hj
     have := hSE.epi_g
     exact ⟨_, (pushforwardStructureShortComplex B S hS j).f,
-      (pushforwardStructureShortComplex B S hS j).zero, fun U x => x.property,
+      (pushforwardStructureShortComplex B S hS j).zero, fun U x => x.2,
       fun U s hs => ⟨⟨s, hs⟩, rfl⟩,
       fun t ht => ⟨hSE.exact.desc t ht, hSE.exact.g_desc t ht⟩⟩
   have he' : (modulePullbackUnitIso B S hS ι).inv ≫
@@ -233,7 +227,7 @@ theorem exists_iso_fiberProduct_of_modulePullback_iso {X Y Zs Zn : AlgebraicSpac
     refine (RingHom.mem_ker (f := ((structureSharp B S hS p).hom.app U).hom)).2
       ((congrArg (fun k => k.val.app U
       (show (SheafOfModules.unit (structureRingSheaf B S hS Y)).val.obj U from x)) hpz).trans ?_)
-    change (e.inv ≫ ((modulePullbackAdjunction B S hS ι).homEquiv _ _).symm w').val.app U
+    show (e.inv ≫ ((modulePullbackAdjunction B S hS ι).homEquiv _ _).symm w').val.app U
       ((pushforwardStructureProjection B S hS z).val.app U x) = 0
     rw [h0, map_zero]
   obtain ⟨g', hg'⟩ := exists_comp_eq_of_kernelIdealSheaf_le B S hS z hz p hleb

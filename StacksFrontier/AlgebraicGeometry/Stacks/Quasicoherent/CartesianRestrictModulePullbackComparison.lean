@@ -20,9 +20,8 @@ schemes**, that is, `𝒪(x₁) ⊗_{𝒪(x₂)} F(x₂) ⟶ F(x₁)` is bijecti
 over a morphism of affine schemes. No flatness of `f` is needed, and the module universe is free.
 A quasi-coherent module on `(𝒳_{fppf}, 𝒪_𝒳)` is cartesian in this sense
 (`AlgebraicGeometry.Stack.AffineCategory.isIso_restrictionBaseChange_of_isQuasicoherentOnSite`),
-which is how
-`StacksFrontier.AlgebraicGeometry.Stacks.Quasicoherent.QuasicoherentSheafFlatBaseChange` obtains
-clause (b) of the forward direction of Stacks 06WK.
+which is how `StacksFrontier.AlgebraicGeometry.Stacks.Quasicoherent.QuasicoherentSheafFlatBaseChange`
+obtains clause (b) of the forward direction of Stacks 06WK.
 
 ## The argument
 
@@ -79,7 +78,7 @@ variable (B : BigFppfSite.{u}) (E : BigEtaleSite.{u}) (h : E.cutoff = B.cutoff)
 /-- The comparison map of Stacks 06WC sends a unit section `η(n)` to the comparison of Stacks 06W2
 applied to `n`: it is the adjoint transpose of the latter. -/
 theorem restrictModulePullbackComparisonUnivLE_app_unit_apply
-    (T : SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y))
+    (T : SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y))
     (n : (restrictModuleToSmallEtale B E h S hS p hp y τ hτ F).obj (op T)) :
     (restrictModulePullbackComparisonUnivLE B E h S hS p hp φ τ hτ F).app
         (op ((smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj T))
@@ -95,7 +94,7 @@ theorem restrictModulePullbackComparisonUnivLE_app_unit_apply
 /-- The arrow of `𝒳` computing the comparison of Stacks 06W2 at an object `T` of the small étale
 site of the scheme below `y`, for every presheaf on `𝒳` at once. -/
 theorem exists_restrictionPushforwardComparison_app_eq
-    (T : SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y)) :
+    (T : SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y)) :
     ∃ φ' : (etaleIndex B E h S hS p hp x).obj
         ((smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj T) ⟶
         (etaleIndex B E h S hS p hp y).obj T,
@@ -114,8 +113,8 @@ in the small étale site of the scheme below `x`, the ring map
 of the structure sheaf of `𝒳` along the arrow `(etaleIndex x).map a ≫ φ'` computing the
 comparison. -/
 theorem localStructurePresheafIso_inv_comp_smallEtaleStructureComparison
-    (T : SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y))
-    {W : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)}
+    (T : SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y))
+    {W : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)}
     (a : W ⟶ (smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj T)
     (φ' : (etaleIndex B E h S hS p hp x).obj
         ((smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj T) ⟶
@@ -125,7 +124,7 @@ theorem localStructurePresheafIso_inv_comp_smallEtaleStructureComparison
           (ringStructureSheafCore B S hS p hp τ hτ).obj.map φ'.op) :
     (localStructurePresheafIso B E h S hS p hp y τ hτ).inv.app (op T) ≫
         (smallEtaleStructureComparison B E h S hS p hp φ τ hτ).app (op T) ≫
-          (SmallEtale.structureSheaf E (p.obj x).left.obj (contains_base B E h S hS p x)).obj.map
+          (SmallEtale.structureSheaf E (p.obj x).left.1 (contains_base B E h S hS p x)).obj.map
             a.op =
       (ringStructureSheafCore B S hS p hp τ hτ).obj.map
           ((etaleIndex B E h S hS p hp x).map a ≫ φ').op ≫
@@ -140,8 +139,8 @@ theorem localStructurePresheafIso_inv_comp_smallEtaleStructureComparison
 site of the scheme below `x` and `n` a section over `T` of the restriction at `y`, the section
 `a^*(η(n))` over `W` of the Stacks 06WC pullback of that restriction. -/
 noncomputable def pullbackUnitRestriction
-    (T : SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y))
-    {W : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)}
+    (T : SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y))
+    {W : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)}
     (a : W ⟶ (smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj T)
     (n : (restrictModuleToSmallEtale B E h S hS p hp y τ hτ F).obj (op T)) :
     ((PresheafOfModules.pullback.{max u m}
@@ -157,15 +156,15 @@ noncomputable def pullbackUnitRestriction
 /-- The restrictions of unit sections are semilinear over the ring map
 `𝒪_V(T) ⟶ 𝒪_U(f^{-1}T) ⟶ 𝒪_U(W)`. -/
 theorem pullbackUnitRestriction_smul
-    (T : SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y))
-    {W : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)}
+    (T : SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y))
+    {W : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)}
     (a : W ⟶ (smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj T)
-    (t : (SmallEtale.structureSheaf E (p.obj y).left.obj (contains_base B E h S hS p y)).obj.obj
+    (t : (SmallEtale.structureSheaf E (p.obj y).left.1 (contains_base B E h S hS p y)).obj.obj
       (op T))
     (n : (restrictModuleToSmallEtale B E h S hS p hp y τ hτ F).obj (op T)) :
     pullbackUnitRestriction B E h S hS p hp τ hτ φ F T a (t • n) =
       ((smallEtaleStructureComparison B E h S hS p hp φ τ hτ).app (op T) ≫
-        (SmallEtale.structureSheaf E (p.obj x).left.obj (contains_base B E h S hS p x)).obj.map
+        (SmallEtale.structureSheaf E (p.obj x).left.1 (contains_base B E h S hS p x)).obj.map
           a.op).hom t • pullbackUnitRestriction B E h S hS p hp τ hτ φ F T a n := by
   unfold pullbackUnitRestriction
   rw [(((PresheafOfModules.pullbackPushforwardAdjunction.{max u m}
@@ -176,8 +175,8 @@ theorem pullbackUnitRestriction_smul
 /-- The comparison map sends `a^*(η(n))` to the restriction of `n` along the arrow
 `(etaleIndex x).map a ≫ φ'` of `𝒳`. -/
 theorem restrictModulePullbackComparisonUnivLE_app_pullbackUnitRestriction
-    (T : SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y))
-    {W : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)}
+    (T : SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y))
+    {W : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)}
     (a : W ⟶ (smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj T)
     (φ' : (etaleIndex B E h S hS p hp x).obj
         ((smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj T) ⟶
@@ -196,8 +195,8 @@ theorem restrictModulePullbackComparisonUnivLE_app_pullbackUnitRestriction
 
 /-- The ring identity behind `pullbackUnitRestriction_smul`, read on elements. -/
 theorem smallEtaleStructureComparison_comp_map_localStructurePresheafIso_inv_apply
-    (T : SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y))
-    {W : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)}
+    (T : SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y))
+    {W : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)}
     (a : W ⟶ (smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj T)
     (φ' : (etaleIndex B E h S hS p hp x).obj
         ((smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj T) ⟶
@@ -208,7 +207,7 @@ theorem smallEtaleStructureComparison_comp_map_localStructurePresheafIso_inv_app
     (t : (ringStructureSheafCore B S hS p hp τ hτ).obj.obj
       (op ((etaleIndex B E h S hS p hp y).obj T))) :
     ((smallEtaleStructureComparison B E h S hS p hp φ τ hτ).app (op T) ≫
-        (SmallEtale.structureSheaf E (p.obj x).left.obj (contains_base B E h S hS p x)).obj.map
+        (SmallEtale.structureSheaf E (p.obj x).left.1 (contains_base B E h S hS p x)).obj.map
           a.op).hom ((localStructurePresheafIso B E h S hS p hp y τ hτ).inv.app (op T) t) =
       ((localStructurePresheafIso B E h S hS p hp x τ hτ).inv.app (op W)).hom
         (((ringStructureSheafCore B S hS p hp τ hτ).obj.map
@@ -228,14 +227,14 @@ abbrev commRestrictModule :
 /-- A scalar of the structure sheaf of `𝒳` acts on the restriction of Stacks 06WJ through the
 identification of Stacks 06W9. -/
 private theorem localStructurePresheafIso_inv_smul_aux (z : 𝒳)
-    {W : SmallEtale E (p.obj z).left.obj (contains_base B E h S hS p z)}
+    {W : SmallEtale E (p.obj z).left.1 (contains_base B E h S hS p z)}
     (r : (structureSheaf B S hS p hp τ hτ).obj.obj (op ((etaleIndex B E h S hS p hp z).obj W)))
     (n : (commRestrictModule B S hS p hp τ hτ F).obj
       (op ((etaleIndex B E h S hS p hp z).obj W))) :
     @Eq ((restrictModuleToSmallEtale B E h S hS p hp z τ hτ F).obj (op W))
       (((localStructurePresheafIso B E h S hS p hp z τ hτ).inv.app (op W)).hom r •
         @id ((restrictModuleToSmallEtale B E h S hS p hp z τ hτ F).obj (op W)) n) (r • n) := by
-  change (((localStructurePresheafIso B E h S hS p hp z τ hτ).hom.app (op W)).hom
+  show (((localStructurePresheafIso B E h S hS p hp z τ hτ).hom.app (op W)).hom
       (((localStructurePresheafIso B E h S hS p hp z τ hτ).inv.app (op W)).hom r)) •
     @id (F.obj (op ((etaleIndex B E h S hS p hp z).obj W))) n = _
   have key : ((localStructurePresheafIso B E h S hS p hp z τ hτ).hom.app (op W)).hom
@@ -247,8 +246,8 @@ private theorem localStructurePresheafIso_inv_smul_aux (z : 𝒳)
 
 /-- The restrictions of unit sections are additive. -/
 theorem pullbackUnitRestriction_add
-    (T : SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y))
-    {W : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)}
+    (T : SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y))
+    {W : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)}
     (a : W ⟶ (smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj T)
     (n n' : (restrictModuleToSmallEtale B E h S hS p hp y τ hτ F).obj (op T)) :
     pullbackUnitRestriction B E h S hS p hp τ hτ φ F T a (n + n') =
@@ -260,8 +259,8 @@ theorem pullbackUnitRestriction_add
 
 /-- `pullbackUnitRestriction_smul` with the scalar taken in the structure sheaf of `𝒳`. -/
 theorem pullbackUnitRestriction_smul_comm
-    (T : SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y))
-    {W : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)}
+    (T : SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y))
+    {W : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)}
     (a : W ⟶ (smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj T)
     (φ' : (etaleIndex B E h S hS p hp x).obj
         ((smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj T) ⟶
@@ -293,8 +292,8 @@ theorem pullbackUnitRestriction_smul_comm
 where `x_W ⟶ y_T` is the arrow `(etaleIndex x).map a ≫ φ'` computing the comparison and `r` acts
 through the identification of Stacks 06W9. -/
 noncomputable def pullbackUnitTensorMap
-    (T : SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y))
-    {W : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)}
+    (T : SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y))
+    {W : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)}
     (a : W ⟶ (smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj T)
     (φ' : (etaleIndex B E h S hS p hp x).obj
         ((smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj T) ⟶
@@ -353,8 +352,8 @@ noncomputable def pullbackUnitTensorMap
 
 /-- `AlgebraicGeometry.Stack.pullbackUnitTensorMap` on a pure tensor. -/
 theorem pullbackUnitTensorMap_tmul
-    (T : SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y))
-    {W : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)}
+    (T : SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y))
+    {W : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)}
     (a : W ⟶ (smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj T)
     (φ' : (etaleIndex B E h S hS p hp x).obj
         ((smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj T) ⟶
@@ -378,7 +377,7 @@ theorem pullbackUnitTensorMap_tmul
 /-- A scalar of the structure sheaf of `𝒳` acts on the restriction of Stacks 06WJ through the
 identification of Stacks 06W9. -/
 theorem localStructurePresheafIso_inv_smul (z : 𝒳)
-    {W : SmallEtale E (p.obj z).left.obj (contains_base B E h S hS p z)}
+    {W : SmallEtale E (p.obj z).left.1 (contains_base B E h S hS p z)}
     (r : (structureSheaf B S hS p hp τ hτ).obj.obj (op ((etaleIndex B E h S hS p hp z).obj W)))
     (n : (commRestrictModule B S hS p hp τ hτ F).obj
       (op ((etaleIndex B E h S hS p hp z).obj W))) :
@@ -390,8 +389,8 @@ theorem localStructurePresheafIso_inv_smul (z : 𝒳)
 /-- **The comparison map after the tensor map is the base-change comparison of `F`** along the
 arrow `(etaleIndex x).map a ≫ φ'` of `𝒳`. -/
 theorem restrictModulePullbackComparisonUnivLE_app_pullbackUnitTensorMap
-    (T : SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y))
-    {W : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)}
+    (T : SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y))
+    {W : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)}
     (a : W ⟶ (smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj T)
     (φ' : (etaleIndex B E h S hS p hp x).obj
         ((smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj T) ⟶
@@ -415,7 +414,8 @@ theorem restrictModulePullbackComparisonUnivLE_app_pullbackUnitTensorMap
       ((structureSheaf B S hS p hp τ hτ).obj.obj (op ((etaleIndex B E h S hS p hp x).obj W))) :=
     Module.compHom _ ((structureSheaf B S hS p hp τ hτ).obj.map
       ((etaleIndex B E h S hS p hp x).map a ≫ φ').op).hom
-  induction ζ using TensorProduct.inductionOn with
+  induction ζ using TensorProduct.induction_on with
+  | zero => exact (congrArg _ (map_zero _)).trans ((map_zero _).trans (map_zero _).symm)
   | tmul r n =>
     refine (congrArg _ (pullbackUnitTensorMap_tmul B E h S hS p hp τ hτ φ F T a φ' hR r n)).trans ?_
     refine (((restrictModulePullbackComparisonUnivLE B E h S hS p hp φ τ hτ F).app
@@ -433,10 +433,10 @@ theorem restrictModulePullbackComparisonUnivLE_app_pullbackUnitTensorMap
 /-- The `𝒪_U(W)`-submodule of the sections over `W` of the pullback spanned by the restrictions
 `a^*(η(n))` of unit sections over `T`. -/
 noncomputable def pullbackUnitSpan
-    (T : SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y))
-    {W : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)}
+    (T : SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y))
+    {W : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)}
     (a : W ⟶ (smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj T) :
-    Submodule ((SmallEtale.structureSheaf E (p.obj x).left.obj
+    Submodule ((SmallEtale.structureSheaf E (p.obj x).left.1
         (contains_base B E h S hS p x)).obj.obj (op W))
       (((PresheafOfModules.pullback.{max u m}
         (smallEtaleStructureComparison B E h S hS p hp φ τ hτ)).obj
@@ -445,8 +445,8 @@ noncomputable def pullbackUnitSpan
 
 /-- Restriction along `h : W' ⟶ W` carries the span at `(T, a)` into the span at `(T, h ≫ a)`. -/
 theorem map_mem_pullbackUnitSpan
-    (T : SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y))
-    {W W' : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)}
+    (T : SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y))
+    {W W' : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)}
     (a : W ⟶ (smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj T)
     (k : W' ⟶ W)
     {q : ((PresheafOfModules.pullback.{max u m}
@@ -471,8 +471,8 @@ theorem map_mem_pullbackUnitSpan
 /-- Changing the index along `j : T' ⟶ T`: the span at `(T, k ≫ b(j))` lies in the span at
 `(T', k)`. -/
 theorem pullbackUnitSpan_comp_le
-    {T T' : SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y)} (j : T' ⟶ T)
-    {W : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)}
+    {T T' : SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y)} (j : T' ⟶ T)
+    {W : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)}
     (k : W ⟶ (smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj T') :
     pullbackUnitSpan B E h S hS p hp τ hτ φ F T
         (k ≫ (smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).map j) ≤
@@ -504,8 +504,8 @@ theorem pullbackUnitSpan_comp_le
 /-- The range of `AlgebraicGeometry.Stack.pullbackUnitTensorMap` is stable under the scalars of
 `𝒪_U(W)`. -/
 theorem exists_pullbackUnitTensorMap_eq_smul
-    (T : SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y))
-    {W : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)}
+    (T : SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y))
+    {W : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)}
     (a : W ⟶ (smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj T)
     (φ' : (etaleIndex B E h S hS p hp x).obj
         ((smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj T) ⟶
@@ -513,7 +513,7 @@ theorem exists_pullbackUnitTensorMap_eq_smul
     (hR : (restrictionPushforwardComparison B E h S hS p hp φ
           (ringStructureSheafCore B S hS p hp τ hτ).obj).app (op T) =
           (ringStructureSheafCore B S hS p hp τ hτ).obj.map φ'.op)
-    (s : (SmallEtale.structureSheaf E (p.obj x).left.obj (contains_base B E h S hS p x)).obj.obj
+    (s : (SmallEtale.structureSheaf E (p.obj x).left.1 (contains_base B E h S hS p x)).obj.obj
       (op W))
     (ζ : (ModuleCat.extendScalars ((structureSheaf B S hS p hp τ hτ).obj.map
         ((etaleIndex B E h S hS p hp x).map a ≫ φ').op).hom).obj
@@ -526,7 +526,9 @@ theorem exists_pullbackUnitTensorMap_eq_smul
       ((structureSheaf B S hS p hp τ hτ).obj.obj (op ((etaleIndex B E h S hS p hp x).obj W))) :=
     Module.compHom _ ((structureSheaf B S hS p hp τ hτ).obj.map
       ((etaleIndex B E h S hS p hp x).map a ≫ φ').op).hom
-  induction ζ using TensorProduct.inductionOn with
+  induction ζ using TensorProduct.induction_on with
+  | zero => exact ⟨0, (map_zero _).trans ((smul_zero s).symm.trans
+      (congrArg (s • ·) (map_zero _).symm))⟩
   | tmul r n =>
     refine ⟨(@id ((structureSheaf B S hS p hp τ hτ).obj.obj
         (op ((etaleIndex B E h S hS p hp x).obj W)))
@@ -554,8 +556,8 @@ theorem exists_pullbackUnitTensorMap_eq_smul
 
 /-- **Every element of the span at `(T, a)` is a value of the tensor map.** -/
 theorem exists_pullbackUnitTensorMap_eq_of_mem_pullbackUnitSpan
-    (T : SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y))
-    {W : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)}
+    (T : SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y))
+    {W : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)}
     (a : W ⟶ (smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj T)
     (φ' : (etaleIndex B E h S hS p hp x).obj
         ((smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj T) ⟶
@@ -595,25 +597,25 @@ theorem exists_pullbackUnitTensorMap_eq_of_mem_pullbackUnitSpan
 For `a : W ⟶ b(T)`, the arrows `h : W' ⟶ W` for which `h ≫ a = k ≫ b(j)` with `j : T' ⟶ T` and
 `T'` affine form a covering sieve of the small étale site of the scheme below `x`. -/
 theorem exists_sieve_mem_forall_comp_eq_baseChange_map_affine
-    (T : SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y))
-    {W : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)}
+    (T : SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y))
+    {W : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)}
     (a : W ⟶ (smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj T) :
-    ∃ R : Sieve W, R ∈ SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x) W ∧
-      ∀ ⦃W' : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)⦄ (k : W' ⟶ W), R k →
-        ∃ (T' : SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y))
+    ∃ R : Sieve W, R ∈ SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x) W ∧
+      ∀ ⦃W' : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)⦄ (k : W' ⟶ W), R k →
+        ∃ (T' : SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y))
           (_ : _root_.AlgebraicGeometry.IsAffine
-            ((SmallEtale.toScheme E (p.obj y).left.obj (contains_base B E h S hS p y)).obj T'))
+            ((SmallEtale.toScheme E (p.obj y).left.1 (contains_base B E h S hS p y)).obj T'))
           (k' : W' ⟶ (smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj T')
           (j : T' ⟶ T),
           k ≫ a = k' ≫ (smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).map j := by
   have hcont := smallEtaleBaseChange_isContinuous E (smallEtaleBaseMorphism B E h S hS p φ)
   have hcp : CoverPreserving
-      (SmallEtale.topology E (p.obj y).left.obj (contains_base B E h S hS p y))
-      (SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x))
+      (SmallEtale.topology E (p.obj y).left.1 (contains_base B E h S hS p y))
+      (SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x))
       (smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)) :=
     CoverPreserving.of_isContinuous _ _ _
   refine ⟨(Sieve.functorPushforward (smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ))
-    (SmallEtale.affineImageCover E (p.obj y).left.obj (contains_base B E h S hS p y)
+    (SmallEtale.affineImageCover E (p.obj y).left.1 (contains_base B E h S hS p y)
       T).sieve₀).pullback a,
     GrothendieckTopology.pullback_stable _ a (hcp.cover_preserve
       (SmallEtale.mem_topology_sieve₀_affineImageCover E _ _ T)), ?_⟩
@@ -628,13 +630,13 @@ theorem exists_sieve_mem_forall_comp_eq_baseChange_map_affine
 /-- The sieve of the arrows `g : W' ⟶ W` along which a section `q` of the pullback restricts into
 the span at some `(T, a)` with `T` affine. -/
 noncomputable def pullbackUnitSpanSieve
-    {W : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)}
+    {W : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)}
     (q : ((PresheafOfModules.pullback.{max u m}
         (smallEtaleStructureComparison B E h S hS p hp φ τ hτ)).obj
         (restrictModuleToSmallEtale B E h S hS p hp y τ hτ F)).obj (op W)) : Sieve W where
-  arrows W' g := ∃ (T : SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y))
+  arrows W' g := ∃ (T : SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y))
     (_ : _root_.AlgebraicGeometry.IsAffine
-      ((SmallEtale.toScheme E (p.obj y).left.obj (contains_base B E h S hS p y)).obj T))
+      ((SmallEtale.toScheme E (p.obj y).left.1 (contains_base B E h S hS p y)).obj T))
     (a : W' ⟶ (smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj T),
     ((PresheafOfModules.pullback.{max u m}
         (smallEtaleStructureComparison B E h S hS p hp φ τ hτ)).obj
@@ -649,13 +651,13 @@ noncomputable def pullbackUnitSpanSieve
 /-- **A restriction of a unit section lies locally in the span at an affine index**: refine the
 index by an affine covering and pull it back along the base change. -/
 theorem pullbackUnitSpanSieve_pullbackUnitRestriction_mem
-    (T : SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y))
-    {W : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)}
+    (T : SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y))
+    {W : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)}
     (a : W ⟶ (smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj T)
     (n : (restrictModuleToSmallEtale B E h S hS p hp y τ hτ F).obj (op T)) :
     pullbackUnitSpanSieve B E h S hS p hp τ hτ φ F
         (pullbackUnitRestriction B E h S hS p hp τ hτ φ F T a n) ∈
-      SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x) W := by
+      SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x) W := by
   obtain ⟨R, hR, hfac⟩ :=
     exists_sieve_mem_forall_comp_eq_baseChange_map_affine B E h S hS p φ T a
   refine GrothendieckTopology.superset_covering _ ?_ hR
@@ -667,7 +669,7 @@ theorem pullbackUnitSpanSieve_pullbackUnitRestriction_mem
 
 /-- Restriction of sections of the pullback is additive. -/
 theorem pullbackObj_map_add
-    {W W' : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)} (k : W' ⟶ W)
+    {W W' : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)} (k : W' ⟶ W)
     (z z' : ((PresheafOfModules.pullback.{max u m}
         (smallEtaleStructureComparison B E h S hS p hp φ τ hτ)).obj
         (restrictModuleToSmallEtale B E h S hS p hp y τ hτ F)).obj (op W)) :
@@ -685,16 +687,16 @@ theorem pullbackObj_map_add
 /-- **Sums of sections lying locally in affine spans lie locally in affine spans**: two indices
 are refined by an affine covering of their product. -/
 theorem pullbackUnitSpanSieve_add_mem
-    {W : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)}
+    {W : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)}
     (q₁ q₂ : ((PresheafOfModules.pullback.{max u m}
         (smallEtaleStructureComparison B E h S hS p hp φ τ hτ)).obj
         (restrictModuleToSmallEtale B E h S hS p hp y τ hτ F)).obj (op W))
     (h₁ : pullbackUnitSpanSieve B E h S hS p hp τ hτ φ F q₁ ∈
-      SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x) W)
+      SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x) W)
     (h₂ : pullbackUnitSpanSieve B E h S hS p hp τ hτ φ F q₂ ∈
-      SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x) W) :
+      SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x) W) :
     pullbackUnitSpanSieve B E h S hS p hp τ hτ φ F (q₁ + q₂) ∈
-      SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x) W := by
+      SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x) W := by
   refine GrothendieckTopology.transitive _ (GrothendieckTopology.intersection_covering _ h₁ h₂)
     _ ?_
   rintro W' g ⟨⟨T₁, hT₁, a₁, m₁⟩, ⟨T₂, hT₂, a₂, m₂⟩⟩
@@ -707,7 +709,7 @@ theorem pullbackUnitSpanSieve_add_mem
   obtain ⟨T', hT', k', j, hkj⟩ := hfac k hk
   refine ⟨T', hT', k', ?_⟩
   rw [pullbackObj_map_add]
-  have key : ∀ (Tm : SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y))
+  have key : ∀ (Tm : SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y))
       (pr : T₁ ⨯ T₂ ⟶ Tm) (am : W' ⟶ bc.obj Tm), a₁₂ ≫ bc.map pr = am →
       ∀ qm, ((PresheafOfModules.pullback.{max u m}
           (smallEtaleStructureComparison B E h S hS p hp φ τ hτ)).obj
@@ -732,8 +734,8 @@ theorem pullbackUnitSpanSieve_add_mem
 
 /-- Multiplying a section by a scalar preserves lying in a span. -/
 theorem pullbackUnitSpanSieve_le_smul
-    {W : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)}
-    (r : (SmallEtale.structureSheaf E (p.obj x).left.obj (contains_base B E h S hS p x)).obj.obj
+    {W : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)}
+    (r : (SmallEtale.structureSheaf E (p.obj x).left.1 (contains_base B E h S hS p x)).obj.obj
       (op W))
     (q : ((PresheafOfModules.pullback.{max u m}
         (smallEtaleStructureComparison B E h S hS p hp φ τ hτ)).obj
@@ -747,12 +749,12 @@ theorem pullbackUnitSpanSieve_le_smul
 
 /-- **Every section of the pullback lies, locally, in the span at an affine index.** -/
 theorem pullbackUnitSpanSieve_mem
-    {W : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)}
+    {W : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)}
     (q : ((PresheafOfModules.pullback.{max u m}
         (smallEtaleStructureComparison B E h S hS p hp φ τ hτ)).obj
         (restrictModuleToSmallEtale B E h S hS p hp y τ hτ F)).obj (op W)) :
     pullbackUnitSpanSieve B E h S hS p hp τ hτ φ F q ∈
-      SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x) W := by
+      SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x) W := by
   have htop := PresheafOfModules.generatedSubmodule_unit_eq_top.{max u m}
     (smallEtaleStructureComparison B E h S hS p hp φ τ hτ)
     (P := restrictModuleToSmallEtale B E h S hS p hp y τ hτ F)
@@ -771,13 +773,13 @@ theorem pullbackUnitSpanSieve_mem
       hX.unop s
   | zero =>
     let bc := smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)
-    let hterm : IsTerminal (bc.obj (⊤_ (SmallEtale E (p.obj y).left.obj
+    let hterm : IsTerminal (bc.obj (⊤_ (SmallEtale E (p.obj y).left.1
         (contains_base B E h S hS p y)))) :=
       terminalIsTerminal.isTerminalObj bc _
     have h0 := pullbackUnitSpanSieve_pullbackUnitRestriction_mem B E h S hS p hp τ hτ φ F
-      (⊤_ (SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y))) (hterm.from W) 0
+      (⊤_ (SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y))) (hterm.from W) 0
     have hz : pullbackUnitRestriction B E h S hS p hp τ hτ φ F
-        (⊤_ (SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y))) (hterm.from W)
+        (⊤_ (SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y))) (hterm.from W)
         0 = 0 := by
       unfold pullbackUnitRestriction
       rw [map_zero]
@@ -802,12 +804,12 @@ include hcart
 /-- **The affine case, surjectivity.** Over an affine object `W` mapping to the base change of an
 affine object, every section of `F|_{U_ét}` is a value of the comparison map. -/
 theorem exists_restrictModulePullbackComparisonUnivLE_app_eq_of_cartesian
-    (T : SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y))
+    (T : SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y))
     (hT : _root_.AlgebraicGeometry.IsAffine
-      ((SmallEtale.toScheme E (p.obj y).left.obj (contains_base B E h S hS p y)).obj T))
-    {W : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)}
+      ((SmallEtale.toScheme E (p.obj y).left.1 (contains_base B E h S hS p y)).obj T))
+    {W : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)}
     (hW : _root_.AlgebraicGeometry.IsAffine
-      ((SmallEtale.toScheme E (p.obj x).left.obj (contains_base B E h S hS p x)).obj W))
+      ((SmallEtale.toScheme E (p.obj x).left.1 (contains_base B E h S hS p x)).obj W))
     (a : W ⟶ (smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj T)
     (s : (restrictModuleToSmallEtale B E h S hS p hp x τ hτ F).obj (op W)) :
     ∃ t, (restrictModulePullbackComparisonUnivLE B E h S hS p hp φ τ hτ F).app (op W) t = s := by
@@ -822,12 +824,12 @@ theorem exists_restrictModulePullbackComparisonUnivLE_app_eq_of_cartesian
 /-- **The affine case, injectivity.** Over an affine object `W` mapping to the base change of an
 affine object `T`, a section in the span at `(T, a)` killed by the comparison map is zero. -/
 theorem eq_zero_of_mem_pullbackUnitSpan_of_cartesian
-    (T : SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y))
+    (T : SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y))
     (hT : _root_.AlgebraicGeometry.IsAffine
-      ((SmallEtale.toScheme E (p.obj y).left.obj (contains_base B E h S hS p y)).obj T))
-    {W : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)}
+      ((SmallEtale.toScheme E (p.obj y).left.1 (contains_base B E h S hS p y)).obj T))
+    {W : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)}
     (hW : _root_.AlgebraicGeometry.IsAffine
-      ((SmallEtale.toScheme E (p.obj x).left.obj (contains_base B E h S hS p x)).obj W))
+      ((SmallEtale.toScheme E (p.obj x).left.1 (contains_base B E h S hS p x)).obj W))
     (a : W ⟶ (smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj T)
     {q : ((PresheafOfModules.pullback.{max u m}
         (smallEtaleStructureComparison B E h S hS p hp φ τ hτ)).obj
@@ -885,7 +887,7 @@ theorem isLocallyBijectiveRestrictModulePullbackComparisonUnivLE_of_cartesian :
         (SmallEtale.isAffine_affineImageCover_X E _ _ W'' i) _ hm hc
       rw [(P.map ((SmallEtale.affineImageCover E _ _ W'').f i ≫ g).op).hom.map_sub] at h0
       exact sub_eq_zero.1 h0
-    change P.map ((j ≫ (SmallEtale.affineImageCover E _ _ W'').f i) ≫ g).op y₁ =
+    show P.map ((j ≫ (SmallEtale.affineImageCover E _ _ W'').f i) ≫ g).op y₁ =
       P.map ((j ≫ (SmallEtale.affineImageCover E _ _ W'').f i) ≫ g).op y₂
     rw [Category.assoc, op_comp, PresheafOfModules.map_comp_apply,
       PresheafOfModules.map_comp_apply, key]
@@ -907,7 +909,7 @@ theorem isLocallyBijectiveRestrictModulePullbackComparisonUnivLE_of_cartesian :
       ((SmallEtale.affineImageCover E _ _ W'').f i ≫ a)
       (Q.map ((SmallEtale.affineImageCover E _ _ W'').f i ≫ g).op s')
     refine ⟨P.map j.op t, ?_⟩
-    change (restrictModulePullbackComparisonUnivLE B E h S hS p hp φ τ hτ F).app (op Z)
+    show (restrictModulePullbackComparisonUnivLE B E h S hS p hp φ τ hτ F).app (op Z)
       (P.map j.op t) = Q.map ((j ≫ (SmallEtale.affineImageCover E _ _ W'').f i) ≫ g).op s'
     rw [PresheafOfModules.naturality_apply, ht, Category.assoc]
     exact (PresheafOfModules.map_comp_apply Q

@@ -138,8 +138,8 @@ variable {X Y : Scheme.{u}}
 /-- **Membership in a submodule of a module sheaf is affine-local.** If every restriction of
 `s : Γ(M, V)` to an affine open inside `V` lies in `N`, then `s` lies in `N`. -/
 theorem mem_of_forall_affineOpens {M : X.Modules} (N : M.Submodule) {V : X.Opens} (s : Γ(M, V))
-    (h : ∀ (W : X.affineOpens) (hW : W.val ≤ V),
-      M.presheaf.map (homOfLE hW).op s ∈ N.toSubmodule.obj (op W.val)) :
+    (h : ∀ (W : X.affineOpens) (hW : W.1 ≤ V),
+      M.presheaf.map (homOfLE hW).op s ∈ N.toSubmodule.obj (op W.1)) :
     s ∈ N.toSubmodule.obj (op V) := by
   refine N.isSheaf s fun x hx ↦ ?_
   obtain ⟨-, ⟨W, hWaff, rfl⟩, hxW, hWle⟩ :=
@@ -148,7 +148,7 @@ theorem mem_of_forall_affineOpens {M : X.Modules} (N : M.Submodule) {V : X.Opens
 
 /-- Inclusion of submodules of a module sheaf can be checked on sections over affine opens. -/
 private theorem le_of_forall_affineOpens {M : X.Modules} {N₁ N₂ : M.Submodule}
-    (h : ∀ U : X.affineOpens, N₁.toSubmodule.obj (op U.val) ≤ N₂.toSubmodule.obj (op U.val)) :
+    (h : ∀ U : X.affineOpens, N₁.toSubmodule.obj (op U.1) ≤ N₂.toSubmodule.obj (op U.1)) :
     N₁ ≤ N₂ := by
   refine PresheafOfModules.Submodule.le_iff.2 fun V s hs ↦ ?_
   obtain ⟨V⟩ := V
@@ -157,7 +157,7 @@ private theorem le_of_forall_affineOpens {M : X.Modules} {N₁ N₂ : M.Submodul
 /-- **A submodule of a module sheaf on a scheme is determined by its sections over the affine
 opens.** -/
 theorem submodule_ext_affineOpens {M : X.Modules} {N₁ N₂ : M.Submodule}
-    (h : ∀ U : X.affineOpens, N₁.toSubmodule.obj (op U.val) = N₂.toSubmodule.obj (op U.val)) :
+    (h : ∀ U : X.affineOpens, N₁.toSubmodule.obj (op U.1) = N₂.toSubmodule.obj (op U.1)) :
     N₁ = N₂ :=
   le_antisymm (le_of_forall_affineOpens fun U ↦ (h U).le)
     (le_of_forall_affineOpens fun U ↦ (h U).ge)
@@ -222,14 +222,14 @@ theorem idealPowSmul_pushforward_eq (f : Y ⟶ X) [IsAffineHom f] (J : X.IdealSh
     IdealPowerSmul.idealPowSmul J 1 ((Scheme.Modules.pushforward f).obj ℱ) =
       pushforwardSubmodule f (IdealPowerSmul.idealPowSmul (J.comap f) 1 ℱ) := by
   refine submodule_ext_affineOpens fun U ↦ ?_
-  have hpre : (IdealPowerSmul.idealPowSmul (J.comap f) 1 ℱ).toSubmodule.obj (op (f ⁻¹ᵁ U.val)) =
-      (J.comap f).ideal ⟨f ⁻¹ᵁ U.val, U.property.preimage f⟩ ^ 1 •
-        (⊤ : Submodule Γ(Y, f ⁻¹ᵁ U.val) Γ(ℱ, f ⁻¹ᵁ U.val)) :=
-    IdealPowerSmul.obj_idealPowSmul (J.comap f) 1 ℱ ⟨f ⁻¹ᵁ U.val, U.property.preimage f⟩
+  have hpre : (IdealPowerSmul.idealPowSmul (J.comap f) 1 ℱ).toSubmodule.obj (op (f ⁻¹ᵁ U.1)) =
+      (J.comap f).ideal ⟨f ⁻¹ᵁ U.1, U.2.preimage f⟩ ^ 1 •
+        (⊤ : Submodule Γ(Y, f ⁻¹ᵁ U.1) Γ(ℱ, f ⁻¹ᵁ U.1)) :=
+    IdealPowerSmul.obj_idealPowSmul (J.comap f) 1 ℱ ⟨f ⁻¹ᵁ U.1, U.2.preimage f⟩
   refine SetLike.ext fun s ↦ ?_
   rw [IdealPowerSmul.obj_idealPowSmul J 1 ((Scheme.Modules.pushforward f).obj ℱ) U, pow_one]
-  change _ ↔ (s : Γ(ℱ, f ⁻¹ᵁ U.val)) ∈
-    (IdealPowerSmul.idealPowSmul (J.comap f) 1 ℱ).toSubmodule.obj (op (f ⁻¹ᵁ U.val))
+  show _ ↔ (s : Γ(ℱ, f ⁻¹ᵁ U.1)) ∈
+    (IdealPowerSmul.idealPowSmul (J.comap f) 1 ℱ).toSubmodule.obj (op (f ⁻¹ᵁ U.1))
   rw [hpre, pow_one]
   exact Set.ext_iff.mp (AffineIdealPushforward.ideal_smul_pushforward_sections_eq f J ℱ U) s
 

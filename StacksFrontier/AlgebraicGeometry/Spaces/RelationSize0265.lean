@@ -110,7 +110,7 @@ theorem BigFppfSite.contains_of_mono_of_isSeparated (B : BigFppfSite.{u}) {X Y :
     [Mono f] [Scheme.IsSeparated Y] (hY : B.Contains Y) : B.Contains X := by
   classical
   have ha : #X.affineOpens ≤ 2 ^ #Y := by
-    have hinj : Function.Injective (fun V : X.affineOpens ↦ f '' (V.val.carrier : Set X)) := by
+    have hinj : Function.Injective (fun V : X.affineOpens ↦ f '' (V.1.1 : Set X)) := by
       intro V W h
       exact Subtype.ext (SetLike.coe_injective (Set.image_injective.mpr f.injective h))
     simpa only [mk_set] using mk_le_of_injective hinj
@@ -118,11 +118,11 @@ theorem BigFppfSite.contains_of_mono_of_isSeparated (B : BigFppfSite.{u}) {X Y :
     (Scheme.mk_le_two_pow_size Y).trans_lt (B.cutoff_isStrongPrelimit hY)
   have hidx : #X.affineOpens < B.cutoff :=
     ha.trans_lt (B.cutoff_isStrongPrelimit hpoints)
-  have hlocal (V : X.affineOpens) : (V.val : Scheme.{u}).size ≤ Y.size := by
-    have : IsAffine (V.val : Scheme.{u}) := V.property
-    exact Scheme.size_le_of_mono_quasiCompact (V.val.ι ≫ f)
+  have hlocal (V : X.affineOpens) : (V.1 : Scheme.{u}).size ≤ Y.size := by
+    have : IsAffine (V.1 : Scheme.{u}) := V.2
+    exact Scheme.size_le_of_mono_quasiCompact (V.1.ι ≫ f)
   have : Nonempty X.affineOpens := ⟨⟨⊥, isAffineOpen_bot X⟩⟩
-  exact (Scheme.size_le_of_iSup_eq_top (fun V : X.affineOpens ↦ V.val)
+  exact (Scheme.size_le_of_iSup_eq_top (fun V : X.affineOpens ↦ V.1)
     (iSup_affineOpens_eq_top X)).trans_lt (max_lt hidx ((ciSup_le' hlocal).trans_lt hY))
 
 end AlgebraicGeometry
@@ -236,7 +236,7 @@ site.** -/
 theorem etale_map_siteSource :
     Etale ((BigFppfOver.toScheme B S hS).map (siteSource B S hS U j)) := by
   have h : IsEtaleEquivalenceRelation j := inferInstance
-  change Etale ((Over.post B.inclusion).map (siteSource B S hS U j)).left
+  show Etale ((Over.post B.inclusion).map (siteSource B S hS U j)).left
   rw [map_siteSource]
   exact h.etale_source
 
@@ -245,7 +245,7 @@ site.** -/
 theorem etale_map_siteTarget :
     Etale ((BigFppfOver.toScheme B S hS).map (siteTarget B S hS U j)) := by
   have h : IsEtaleEquivalenceRelation j := inferInstance
-  change Etale ((Over.post B.inclusion).map (siteTarget B S hS U j)).left
+  show Etale ((Over.post B.inclusion).map (siteTarget B S hS U j)).left
   rw [map_siteTarget]
   exact h.etale_target
 
@@ -253,7 +253,7 @@ theorem etale_map_siteTarget :
 fppf site.** -/
 theorem surjective_map_siteSource :
     Surjective ((BigFppfOver.toScheme B S hS).map (siteSource B S hS U j)) := by
-  change Surjective ((Over.post B.inclusion).map (siteSource B S hS U j)).left
+  show Surjective ((Over.post B.inclusion).map (siteSource B S hS U j)).left
   rw [map_siteSource]
   exact surjective_source_left j
 
@@ -261,7 +261,7 @@ theorem surjective_map_siteSource :
 fppf site.** -/
 theorem surjective_map_siteTarget :
     Surjective ((BigFppfOver.toScheme B S hS).map (siteTarget B S hS U j)) := by
-  change Surjective ((Over.post B.inclusion).map (siteTarget B S hS U j)).left
+  show Surjective ((Over.post B.inclusion).map (siteTarget B S hS U j)).left
   rw [map_siteTarget]
   exact surjective_target_left j
 

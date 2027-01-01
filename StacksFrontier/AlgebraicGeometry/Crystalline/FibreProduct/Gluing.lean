@@ -86,23 +86,23 @@ pullback. -/
 private noncomputable def DividedPowerPullbackChart.lift
     {T T' S : DividedPowerScheme.{u}} {f : T ⟶ S} {g : T' ⟶ S}
     (a : DividedPowerPullbackChart f g) (c : PullbackCone f g)
-    (h₁ : Set.range c.fst.hom ⊆ a.left.val) (h₂ : Set.range c.snd.hom ⊆ a.right.val) :
+    (h₁ : Set.range c.fst.hom ⊆ a.left.1) (h₂ : Set.range c.snd.hom ⊆ a.right.1) :
     c.pt ⟶ a.obj := by
-  let p : c.pt.scheme ⟶ a.left.val :=
-    IsOpenImmersion.lift a.left.val.ι c.fst.hom (by simpa using h₁)
-  let q : c.pt.scheme ⟶ a.right.val :=
-    IsOpenImmersion.lift a.right.val.ι c.snd.hom (by simpa using h₂)
-  let p' := inducedOpenLift (openDividedPowerInclusion T a.left.val.ι)
+  let p : c.pt.scheme ⟶ a.left.1 :=
+    IsOpenImmersion.lift a.left.1.ι c.fst.hom (by simpa using h₁)
+  let q : c.pt.scheme ⟶ a.right.1 :=
+    IsOpenImmersion.lift a.right.1.ι c.snd.hom (by simpa using h₂)
+  let p' := inducedOpenLift (openDividedPowerInclusion T a.left.1.ι)
     (openDividedPowerInclusion_isInducedOpen T _) c.fst p (IsOpenImmersion.lift_fac ..)
-  let q' := inducedOpenLift (openDividedPowerInclusion T' a.right.val.ι)
+  let q' := inducedOpenLift (openDividedPowerInclusion T' a.right.1.ι)
     (openDividedPowerInclusion_isInducedOpen T' _) c.snd q (IsOpenImmersion.lift_fac ..)
-  have hw : p' ≫ restrictDividedPowerHom f a.base.val a.left.val a.left_le =
-      q' ≫ restrictDividedPowerHom g a.base.val a.right.val a.right_le := by
-    have : Mono (openDividedPowerInclusion S a.base.val.ι) := by
-      have hi : Mono (openDividedPowerInclusion S a.base.val.ι).hom :=
-        inferInstanceAs (Mono a.base.val.ι)
+  have hw : p' ≫ restrictDividedPowerHom f a.base.1 a.left.1 a.left_le =
+      q' ≫ restrictDividedPowerHom g a.base.1 a.right.1 a.right_le := by
+    have : Mono (openDividedPowerInclusion S a.base.1.ι) := by
+      have hi : Mono (openDividedPowerInclusion S a.base.1.ι).hom :=
+        inferInstanceAs (Mono a.base.1.ι)
       exact dividedPower_mono_of_hom _
-    apply (cancel_mono (openDividedPowerInclusion S a.base.val.ι)).mp
+    apply (cancel_mono (openDividedPowerInclusion S a.base.1.ι)).mp
     rw [Category.assoc, Category.assoc, restrictDividedPowerHom_comp,
       restrictDividedPowerHom_comp, ← Category.assoc, ← Category.assoc,
       inducedOpenLift_comp, inducedOpenLift_comp]
@@ -114,7 +114,7 @@ attribute [local implicit_reducible] DividedPowerPullbackChart.lift
 private theorem DividedPowerPullbackChart.lift_fst
     {T T' S : DividedPowerScheme.{u}} {f : T ⟶ S} {g : T' ⟶ S}
     (a : DividedPowerPullbackChart f g) (c : PullbackCone f g)
-    (h₁ : Set.range c.fst.hom ⊆ a.left.val) (h₂ : Set.range c.snd.hom ⊆ a.right.val) :
+    (h₁ : Set.range c.fst.hom ⊆ a.left.1) (h₂ : Set.range c.snd.hom ⊆ a.right.1) :
     a.lift c h₁ h₂ ≫ a.fst = c.fst := by
   dsimp only [DividedPowerPullbackChart.lift, DividedPowerPullbackChart.fst]
   rw [← Category.assoc, IsPullback.lift_fst, inducedOpenLift_comp]
@@ -122,20 +122,20 @@ private theorem DividedPowerPullbackChart.lift_fst
 private theorem DividedPowerPullbackChart.lift_snd
     {T T' S : DividedPowerScheme.{u}} {f : T ⟶ S} {g : T' ⟶ S}
     (a : DividedPowerPullbackChart f g) (c : PullbackCone f g)
-    (h₁ : Set.range c.fst.hom ⊆ a.left.val) (h₂ : Set.range c.snd.hom ⊆ a.right.val) :
+    (h₁ : Set.range c.fst.hom ⊆ a.left.1) (h₂ : Set.range c.snd.hom ⊆ a.right.1) :
     a.lift c h₁ h₂ ≫ a.snd = c.snd := by
   dsimp only [DividedPowerPullbackChart.lift, DividedPowerPullbackChart.snd]
   rw [← Category.assoc, IsPullback.lift_snd, inducedOpenLift_comp]
 
 private theorem DividedPowerPullbackChart.range_fst
     {T T' S : DividedPowerScheme.{u}} {f : T ⟶ S} {g : T' ⟶ S}
-    (a : DividedPowerPullbackChart f g) : Set.range a.fst.hom ⊆ a.left.val := by
+    (a : DividedPowerPullbackChart f g) : Set.range a.fst.hom ⊆ a.left.1 := by
   rintro _ ⟨x, rfl⟩
   exact (a.data.cone.fst.hom x).property
 
 private theorem DividedPowerPullbackChart.range_snd
     {T T' S : DividedPowerScheme.{u}} {f : T ⟶ S} {g : T' ⟶ S}
-    (a : DividedPowerPullbackChart f g) : Set.range a.snd.hom ⊆ a.right.val := by
+    (a : DividedPowerPullbackChart f g) : Set.range a.snd.hom ⊆ a.right.1 := by
   rintro _ ⟨x, rfl⟩
   exact (a.data.cone.snd.hom x).property
 
@@ -196,11 +196,11 @@ private theorem DividedPowerPullbackChart.toBase_fst
     {T T' S : DividedPowerScheme.{u}} {f : T ⟶ S} {g : T' ⟶ S}
     (a : DividedPowerPullbackChart f g) :
     a.toBase ≫ pullback.fst f.hom g.hom = a.fst.hom := by
-  change (coneSchemeComparison a.data.cone ≫ a.isPullback.isoPullback.inv ≫ a.open.ι) ≫ _ = _
+  show (coneSchemeComparison a.data.cone ≫ a.isPullback.isoPullback.inv ≫ a.open.ι) ≫ _ = _
   rw [Category.assoc, Category.assoc,
     ← Scheme.Hom.resLE_comp_ι _ (inf_le_left : a.open ≤ _),
     IsPullback.isoPullback_inv_fst_assoc]
-  change coneSchemeComparison a.data.cone ≫ pullback.fst _ _ ≫ a.left.val.ι = _
+  show coneSchemeComparison a.data.cone ≫ pullback.fst _ _ ≫ a.left.1.ι = _
   simp only [← Category.assoc, coneSchemeComparison, pullback.lift_fst]
   rfl
 
@@ -208,11 +208,11 @@ private theorem DividedPowerPullbackChart.toBase_snd
     {T T' S : DividedPowerScheme.{u}} {f : T ⟶ S} {g : T' ⟶ S}
     (a : DividedPowerPullbackChart f g) :
     a.toBase ≫ pullback.snd f.hom g.hom = a.snd.hom := by
-  change (coneSchemeComparison a.data.cone ≫ a.isPullback.isoPullback.inv ≫ a.open.ι) ≫ _ = _
+  show (coneSchemeComparison a.data.cone ≫ a.isPullback.isoPullback.inv ≫ a.open.ι) ≫ _ = _
   rw [Category.assoc, Category.assoc,
     ← Scheme.Hom.resLE_comp_ι _ (inf_le_right : a.open ≤ _),
     IsPullback.isoPullback_inv_snd_assoc]
-  change coneSchemeComparison a.data.cone ≫ pullback.snd _ _ ≫ a.right.val.ι = _
+  show coneSchemeComparison a.data.cone ≫ pullback.snd _ _ ≫ a.right.1.ι = _
   simp only [← Category.assoc, coneSchemeComparison, pullback.lift_snd]
   rfl
 
@@ -232,7 +232,7 @@ private theorem exists_dividedPowerPullbackChart_refinement
     (x : ↥(pullback f.hom g.hom)) (hU : f.hom (pullback.fst f.hom g.hom x) ∈ U)
     (hV : pullback.fst f.hom g.hom x ∈ V) (hW : pullback.snd f.hom g.hom x ∈ W) :
     ∃ a : DividedPowerPullbackChart f g,
-      a.base.val ≤ U ∧ a.left.val ≤ V ∧ a.right.val ≤ W ∧ x ∈ a.open := by
+      a.base.1 ≤ U ∧ a.left.1 ≤ V ∧ a.right.1 ≤ W ∧ x ∈ a.open := by
   obtain ⟨A, hA, hxA, hAU⟩ :=
     TopologicalSpace.Opens.isBasis_iff_nbhd.mp S.scheme.isBasis_affineOpens hU
   obtain ⟨B, hB, hxB, hBV⟩ := TopologicalSpace.Opens.isBasis_iff_nbhd.mp
@@ -242,7 +242,7 @@ private theorem exists_dividedPowerPullbackChart_refinement
   obtain ⟨C, hC, hxC, hCW⟩ := TopologicalSpace.Opens.isBasis_iff_nbhd.mp
     T'.scheme.isBasis_affineOpens (U := W ⊓ g.hom ⁻¹ᵁ A)
       ⟨hW, by
-        change g.hom (pullback.snd f.hom g.hom x) ∈ A
+        show g.hom (pullback.snd f.hom g.hom x) ∈ A
         rw [← he]
         exact hxA⟩
   exact ⟨⟨⟨A, hA⟩, ⟨B, hB⟩, ⟨C, hC⟩, hBV.trans inf_le_right, hCW.trans inf_le_right⟩,
@@ -277,7 +277,7 @@ private instance dividedPowerPullbackBaseCover_locallyDirected
         pullback.condition
     have hb : x ∈ b.open := he ▸ (pullback.snd a.open.ι b.open.ι z).property
     obtain ⟨c, hU, hV, hW, hc⟩ := exists_dividedPowerPullbackChart_refinement f g
-      (a.base.val ⊓ b.base.val) (a.left.val ⊓ b.left.val) (a.right.val ⊓ b.right.val) x
+      (a.base.1 ⊓ b.base.1) (a.left.1 ⊓ b.left.1) (a.right.1 ⊓ b.right.1) x
       ⟨a.left_le ha.1, b.left_le hb.1⟩ ⟨ha.1, hb.1⟩ ⟨ha.2, hb.2⟩
     let hca : c ≤ a := ⟨hU.trans inf_le_left, hV.trans inf_le_left, hW.trans inf_le_left⟩
     let hcb : c ≤ b := ⟨hU.trans inf_le_right, hV.trans inf_le_right, hW.trans inf_le_right⟩
@@ -298,15 +298,15 @@ private theorem DividedPowerPullbackChart.map_isInducedOpen_and_range
   have hq := openDividedPowerInclusion_isInducedOpen b.obj W.ι
   let c : PullbackCone f g := PullbackCone.mk (q ≫ b.fst) (q ≫ b.snd)
     (by rw [Category.assoc, Category.assoc, b.condition])
-  have h₁ : Set.range c.fst.hom ⊆ a.left.val := by
+  have h₁ : Set.range c.fst.hom ⊆ a.left.1 := by
     rintro _ ⟨x, rfl⟩
     have hx := x.property.1
-    change pullback.fst f.hom g.hom (b.toBase (W.ι x)) ∈ a.left.val at hx
+    change pullback.fst f.hom g.hom (b.toBase (W.ι x)) ∈ a.left.1 at hx
     rwa [← Scheme.Hom.comp_apply, b.toBase_fst] at hx
-  have h₂ : Set.range c.snd.hom ⊆ a.right.val := by
+  have h₂ : Set.range c.snd.hom ⊆ a.right.1 := by
     rintro _ ⟨x, rfl⟩
     have hx := x.property.2
-    change pullback.snd f.hom g.hom (b.toBase (W.ι x)) ∈ a.right.val at hx
+    change pullback.snd f.hom g.hom (b.toBase (W.ι x)) ∈ a.right.1 at hx
     rwa [← Scheme.Hom.comp_apply, b.toBase_snd] at hx
   let l : Q ⟶ a.obj := a.lift c h₁ h₂
   have hl₁ : l ≫ a.fst = q ≫ b.fst := a.lift_fst c h₁ h₂
@@ -333,7 +333,7 @@ private theorem DividedPowerPullbackChart.map_isInducedOpen_and_range
   have hlr : l ≫ r = 𝟙 Q := by
     apply DividedPowerScheme.Hom.ext
     apply (cancel_mono W.ι).mp
-    change ((l ≫ r) ≫ q).hom = ((𝟙 Q) ≫ q).hom
+    show ((l ≫ r) ≫ q).hom = ((𝟙 Q) ≫ q).hom
     rw [Category.assoc, hr, hl, Category.id_comp]
   have : IsIso r := ⟨l, hrl, hlr⟩
   refine ⟨hr ▸ (isInducedOpen_of_isIso r).comp hq, ?_⟩
@@ -359,7 +359,7 @@ private theorem DividedPowerPullbackChart.isPullback_toOpen
     simpa only [Category.assoc, Scheme.homOfLE_ι] using
       DividedPowerPullbackChart.map_toBase h
   · apply TopologicalSpace.Opens.coe_inj.mp
-    change b.toOpen ⁻¹' Set.range ((pullback f.hom g.hom).homOfLE
+    show b.toOpen ⁻¹' Set.range ((pullback f.hom g.hom).homOfLE
       (DividedPowerPullbackChart.open_le_open (leOfHom h))) =
       Set.range (DividedPowerPullbackChart.map h).hom
     rw [(DividedPowerPullbackChart.map_isInducedOpen_and_range h).2]
@@ -367,7 +367,7 @@ private theorem DividedPowerPullbackChart.isPullback_toOpen
     constructor
     · rintro ⟨z, hz⟩
       have hz' := congrArg Subtype.val hz
-      change b.toBase y ∈ a.open
+      show b.toBase y ∈ a.open
       have hv : z.val = b.toBase y :=
         (Scheme.homOfLE_apply _ z).symm.trans hz'
       exact hv ▸ z.property
@@ -450,26 +450,26 @@ private noncomputable def dividedPowerHomOfOpenCover
       (F j).scheme.isBasis_affineOpens hy
     let V : X.scheme.affineOpens :=
       ⟨(i j).hom ''ᵁ W, hW.image_of_isOpenImmersion (i j).hom⟩
-    have hV : V.val ≤ f ⁻¹ᵁ U := by
+    have hV : V.1 ≤ f ⁻¹ᵁ U := by
       rintro _ ⟨z, hz, rfl⟩
       exact hWU hz
-    have hW' : W ≤ (i j).hom ⁻¹ᵁ V.val := fun z hz => ⟨z, hz, rfl⟩
+    have hW' : W ≤ (i j).hom ⁻¹ᵁ V.1 := fun z hz => ⟨z, hz, rfl⟩
     have hmap := (hi j).ideal_map V ⟨W, hW⟩ hW'
-    have he : (i j).hom.appLE V.val W hW' = ((i j).hom.appIso W).hom :=
+    have he : (i j).hom.appLE V.1 W hW' = ((i j).hom.appIso W).hom :=
       (Scheme.Hom.appIso_hom' _ _).symm
-    have hcomap : Crystalline.sectionIdeal X.scheme.sheaf X.ideal (op V.val) =
+    have hcomap : Crystalline.sectionIdeal X.scheme.sheaf X.ideal (op V.1) =
         (Crystalline.sectionIdeal (F j).scheme.sheaf (F j).ideal (op W)).comap
-          ((i j).hom.appLE V.val W hW').hom := by
+          ((i j).hom.appLE V.1 W hW').hom := by
       rw [← hmap, he]
       exact (Ideal.comap_map_of_bijective _
         ((i j).hom.appIso W).commRingCatIsoToRingEquiv.bijective).symm
-    refine ⟨V.val, hV, ⟨y, hyW, rfl⟩, ?_⟩
-    apply isDPMorphism_of_postcomp _ _ _ (f.appLE U V.val hV).hom
-      ((i j).hom.appLE V.val W hW').hom
+    refine ⟨V.1, hV, ⟨y, hyW, rfl⟩, ?_⟩
+    apply isDPMorphism_of_postcomp _ _ _ (f.appLE U V.1 hV).hom
+      ((i j).hom.appLE V.1 W hW').hom
       (by rw [he]; exact ((i j).hom.appIso W).commRingCatIsoToRingEquiv.injective)
-      hcomap (dividedPowerHom_appLE (i j) V.val W hW')
+      hcomap (dividedPowerHom_appLE (i j) V.1 W hW')
     have hWm : W ≤ (m j).hom ⁻¹ᵁ U := by rw [← hm j]; exact hWU
-    have hcomp : ((i j).hom.appLE V.val W hW').hom.comp (f.appLE U V.val hV).hom =
+    have hcomp : ((i j).hom.appLE V.1 W hW').hom.comp (f.appLE U V.1 hV).hom =
         ((m j).hom.appLE U W hWm).hom := by
       rw [← CommRingCat.hom_comp, Scheme.Hom.appLE_comp_appLE]
       simp only [hm j]
@@ -568,7 +568,7 @@ private theorem dividedPowerPullback_condition
     dividedPowerPullbackFst f g ≫ f = dividedPowerPullbackSnd f g ≫ g := by
   apply (dividedPowerPullbackPresentation f g).isColimit.hom_ext
   intro a
-  change (dividedPowerPullbackPresentation f g).gluedι a ≫ _ =
+  show (dividedPowerPullbackPresentation f g).gluedι a ≫ _ =
     (dividedPowerPullbackPresentation f g).gluedι a ≫ _
   rw [← Category.assoc, ← Category.assoc,
     dividedPowerPullback_ι_fst, dividedPowerPullback_ι_snd]
@@ -631,7 +631,7 @@ private theorem dividedPowerPullbackCone_comparison
     {T T' S : DividedPowerScheme.{u}} (f : T ⟶ S) (g : T' ⟶ S) :
     coneSchemeComparison (dividedPowerPullbackCone f g) =
       (dividedPowerPullbackGluing f g).toBase := by
-  change dividedPowerPullbackComparison f g = _
+  show dividedPowerPullbackComparison f g = _
   apply (dividedPowerPullbackGluing f g).cover.hom_ext
   intro a
   rw [relativeGluing_cover_f_toBase (dividedPowerPullbackGluing f g) a]
@@ -644,7 +644,7 @@ private theorem dividedPowerPullbackCone_comparison
       a.toBase_snd.symm
 
 attribute [local implicit_reducible] CategoryTheory.PreZeroHypercover.pullback₁
-  CategoryTheory.Precoverage.ZeroHypercover.pullback₁
+  CategoryTheory.Precoverage.ZeroHypercover.pullback₁ CategoryTheory.Limits.PullbackCone.mk
 
 private noncomputable abbrev dividedPowerConeCover
     {T T' S : DividedPowerScheme.{u}} {f : T ⟶ S} {g : T' ⟶ S}
@@ -667,26 +667,26 @@ private noncomputable abbrev dividedPowerConeChartInclusion
 private theorem dividedPowerConeChartInclusion_range_fst
     {T T' S : DividedPowerScheme.{u}} {f : T ⟶ S} {g : T' ⟶ S}
     (c : PullbackCone f g) (a : DividedPowerPullbackChart f g) :
-    Set.range (dividedPowerConeChartInclusion c a ≫ c.fst).hom ⊆ a.left.val := by
+    Set.range (dividedPowerConeChartInclusion c a ≫ c.fst).hom ⊆ a.left.1 := by
   have he : (dividedPowerConeCover c).f a ≫ coneSchemeComparison c =
       pullback.snd (coneSchemeComparison c) a.open.ι ≫ a.open.ι := pullback.condition
   rintro _ ⟨x, rfl⟩
   have hx := (pullback.snd (coneSchemeComparison c) a.open.ι x).property.1
   change pullback.fst f.hom g.hom
-    ((pullback.snd (coneSchemeComparison c) a.open.ι ≫ a.open.ι) x) ∈ a.left.val at hx
+    ((pullback.snd (coneSchemeComparison c) a.open.ι ≫ a.open.ι) x) ∈ a.left.1 at hx
   rw [← he, ← Scheme.Hom.comp_apply, Category.assoc, coneSchemeComparison_fst] at hx
   exact hx
 
 private theorem dividedPowerConeChartInclusion_range_snd
     {T T' S : DividedPowerScheme.{u}} {f : T ⟶ S} {g : T' ⟶ S}
     (c : PullbackCone f g) (a : DividedPowerPullbackChart f g) :
-    Set.range (dividedPowerConeChartInclusion c a ≫ c.snd).hom ⊆ a.right.val := by
+    Set.range (dividedPowerConeChartInclusion c a ≫ c.snd).hom ⊆ a.right.1 := by
   have he : (dividedPowerConeCover c).f a ≫ coneSchemeComparison c =
       pullback.snd (coneSchemeComparison c) a.open.ι ≫ a.open.ι := pullback.condition
   rintro _ ⟨x, rfl⟩
   have hx := (pullback.snd (coneSchemeComparison c) a.open.ι x).property.2
   change pullback.snd f.hom g.hom
-    ((pullback.snd (coneSchemeComparison c) a.open.ι ≫ a.open.ι) x) ∈ a.right.val at hx
+    ((pullback.snd (coneSchemeComparison c) a.open.ι ≫ a.open.ι) x) ∈ a.right.1 at hx
   rw [← he, ← Scheme.Hom.comp_apply, Category.assoc, coneSchemeComparison_snd] at hx
   exact hx
 
@@ -809,7 +809,7 @@ theorem nonempty_dividedPowerPullbackData
   refine PullbackCone.IsLimit.mk (dividedPowerPullback_condition f g) dividedPowerConeLift ?_ ?_ ?_
   · intro c
     apply DividedPowerScheme.Hom.ext
-    change (dividedPowerConeLift c).hom ≫ (dividedPowerPullbackFst f g).hom = c.fst.hom
+    show (dividedPowerConeLift c).hom ≫ (dividedPowerPullbackFst f g).hom = c.fst.hom
     have he := congrArg (fun k => k ≫ pullback.fst f.hom g.hom)
       (dividedPowerConeLift_comparison c)
     simp only [← dividedPowerPullbackCone_comparison, Category.assoc,
@@ -817,7 +817,7 @@ theorem nonempty_dividedPowerPullbackData
     exact he
   · intro c
     apply DividedPowerScheme.Hom.ext
-    change (dividedPowerConeLift c).hom ≫ (dividedPowerPullbackSnd f g).hom = c.snd.hom
+    show (dividedPowerConeLift c).hom ≫ (dividedPowerPullbackSnd f g).hom = c.snd.hom
     have he := congrArg (fun k => k ≫ pullback.snd f.hom g.hom)
       (dividedPowerConeLift_comparison c)
     simp only [← dividedPowerPullbackCone_comparison, Category.assoc,

@@ -42,12 +42,12 @@ abbrev AffineOpenNhds.opens {s : S} (W : AffineOpenNhds S s) : S.Opens :=
   (OpenNhds.inclusion s).obj W.obj
 
 /-- The underlying open of an affine open neighbourhood `W` is the open of `W.obj`. -/
-lemma AffineOpenNhds.opens_eq {s : S} (W : AffineOpenNhds S s) : W.opens = W.obj.val :=
+lemma AffineOpenNhds.opens_eq {s : S} (W : AffineOpenNhds S s) : W.opens = W.obj.1 :=
   rfl
 
 /-- The point `s` lies in the underlying open of each of its affine open neighbourhoods. -/
 lemma AffineOpenNhds.mem_opens {s : S} (W : AffineOpenNhds S s) : s ∈ W.opens :=
-  W.obj.property
+  W.obj.2
 
 /-- A morphism of affine open neighbourhoods is an inclusion of their underlying opens. -/
 lemma AffineOpenNhds.opens_le {s : S} {W W' : AffineOpenNhds S s} (g : W ⟶ W') :
@@ -111,7 +111,7 @@ lemma range_pullback_fst_fromSpecStalk_subset (W : AffineOpenNhds S s) :
     Set.range (pullback.fst f (S.fromSpecStalk s)) ⊆ Set.range (f ⁻¹ᵁ W.opens).ι := by
   rintro _ ⟨x, rfl⟩
   rw [Scheme.Opens.range_ι]
-  change f (pullback.fst f (S.fromSpecStalk s) x) ∈ W.opens
+  show f (pullback.fst f (S.fromSpecStalk s) x) ∈ W.opens
   rw [← Scheme.Hom.comp_apply, pullback.condition, Scheme.Hom.comp_apply]
   have hx : S.fromSpecStalk s (pullback.snd f (S.fromSpecStalk s) x) ∈ Set.range
       (S.fromSpecStalk s) := ⟨_, rfl⟩

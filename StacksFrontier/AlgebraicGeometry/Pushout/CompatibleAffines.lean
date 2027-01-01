@@ -68,7 +68,7 @@ lies in `Ω`, with `f ⁻¹ᵁ W ≤ Ω`. -/
 private theorem exists_opens_preimage_le {A B : Scheme.{u}} (f : A ⟶ B) (hf : IsClosedMap f)
     (Ω : A.Opens) :
     ∃ W : B.Opens, (∀ b, (∀ a, f a = b → a ∈ Ω) → b ∈ W) ∧ f ⁻¹ᵁ W ≤ Ω :=
-  ⟨⟨(f '' (Ω : Set A)ᶜ)ᶜ, isOpen_compl_iff.mpr (hf _ (isClosed_compl_iff.mpr Ω.is_open'))⟩,
+  ⟨⟨(f '' (Ω : Set A)ᶜ)ᶜ, isOpen_compl_iff.mpr (hf _ (isClosed_compl_iff.mpr Ω.2))⟩,
     fun _ hb ⟨a, ha, hab⟩ ↦ ha (hb a hab),
     fun a ha ↦ Classical.byContradiction fun hnot ↦
       (ha : f a ∈ (f '' (Ω : Set A)ᶜ)ᶜ) ⟨a, hnot, rfl⟩⟩
@@ -108,13 +108,13 @@ theorem exists_basicOpen_image_fibre_le (i : Z ⟶ X) (j : Z ⟶ Y) [IsIntegralH
   -- `j x = y`.
   have hover : ∀ x : (j ⁻¹ᵁ V : Z.Opens),
       (hΩ.primeIdealOf x).comap (algebraMap Γ(Y, V) Γ(Z, j ⁻¹ᵁ V)) =
-        hV.primeIdealOf ⟨j x.val, x.property⟩ := by
+        hV.primeIdealOf ⟨j x.1, x.2⟩ := by
     intro x
     rw [halg, Scheme.Hom.app_eq_appLE]
-    exact hV.comap_primeIdealOf_appLE V (j ⁻¹ᵁ V) hΩ le_rfl x.property
+    exact hV.comap_primeIdealOf_appLE V (j ⁻¹ᵁ V) hΩ le_rfl x.2
   -- The point of `X` under the prime of `Γ(X, U)` attached to a point `x` of `j ⁻¹ᵁ V` is `i x`.
   have himage : ∀ x : (j ⁻¹ᵁ V : Z.Opens),
-      hU.fromSpec ((hΩ.primeIdealOf x).comap (i.appLE U (j ⁻¹ᵁ V) hle).hom) = i x.val := fun x ↦
+      hU.fromSpec ((hΩ.primeIdealOf x).comap (i.appLE U (j ⁻¹ᵁ V) hle).hom) = i x.1 := fun x ↦
     (congrArg (fun m : Spec Γ(Z, j ⁻¹ᵁ V) ⟶ X ↦ m.base (hΩ.primeIdealOf x))
       (hU.SpecMap_appLE_fromSpec i hΩ hle)).trans (congrArg i (hΩ.fromSpec_primeIdealOf x))
   -- Every prime of `Γ(Z, j ⁻¹ᵁ V)` comes from a point.
@@ -129,7 +129,7 @@ theorem exists_basicOpen_image_fibre_le (i : Z ⟶ X) (j : Z ⟶ Y) [IsIntegralH
     (hover ⟨z, hz⟩).trans (congrArg hV.primeIdealOf (Subtype.ext hjz))
   have hfibremem : ∀ x : (j ⁻¹ᵁ V : Z.Opens), hΩ.primeIdealOf x ∈
       PrimeSpectrum.comap (algebraMap Γ(Y, V) Γ(Z, j ⁻¹ᵁ V)) ⁻¹'
-        {hV.primeIdealOf ⟨y, hy⟩} → j x.val = y := fun x hx ↦ by
+        {hV.primeIdealOf ⟨y, hy⟩} → j x.1 = y := fun x hx ↦ by
     simpa only [hV.fromSpec_primeIdealOf] using congrArg hV.fromSpec ((hover x).symm.trans hx)
   -- The image of the fibre lands in the open of `Spec Γ(X, U)` matching `W`.
   have hr : PrimeSpectrum.comap (i.appLE U (j ⁻¹ᵁ V) hle).hom ''
@@ -137,11 +137,11 @@ theorem exists_basicOpen_image_fibre_le (i : Z ⟶ X) (j : Z ⟶ Y) [IsIntegralH
         {hV.primeIdealOf ⟨y, hy⟩}) ⊆ {x : PrimeSpectrum Γ(X, U) | hU.fromSpec x ∈ W} := by
     rintro _ ⟨q, hq, rfl⟩
     obtain ⟨z, rfl⟩ := hsurj q
-    change hU.fromSpec _ ∈ W
+    show hU.fromSpec _ ∈ W
     rw [himage z]
-    exact hW z.val (hfibremem z hq)
+    exact hW z.1 (hfibremem z hq)
   obtain ⟨f, hf₁, hf₂⟩ := exists_basicOpen_image_fibre (hV.primeIdealOf ⟨y, hy⟩)
-    (i.appLE U (j ⁻¹ᵁ V) hle).hom (hU.fromSpec ⁻¹ᵁ W).is_open' hr
+    (i.appLE U (j ⁻¹ᵁ V) hle).hom (hU.fromSpec ⁻¹ᵁ W).2 hr
   refine ⟨f, fun z hjz ↦ ?_, ?_⟩
   · have hz : z ∈ j ⁻¹ᵁ V := show j z ∈ V from hjz ▸ hy
     rw [← himage ⟨z, hz⟩, ← hU.fromSpec_image_basicOpen f]

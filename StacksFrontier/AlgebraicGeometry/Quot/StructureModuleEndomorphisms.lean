@@ -81,8 +81,8 @@ def idEtaleChartIsTerminal (V : BigFppfOver B S hS) : IsTerminal (idEtaleChart B
 /-- **Morphisms out of the structure module of a scheme are the sections over the identity
 chart**: a morphism `f : 𝒪_V ⟶ M` corresponds to `f(1)` over the identity chart. -/
 def structureModuleHomEquiv (V : BigFppfOver B S hS)
-    (M : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj V).obj
-      ((schemeSpaceFunctor B S hS).obj V).property) :
+    (M : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj V).1
+      ((schemeSpaceFunctor B S hS).obj V).2) :
     (structureModule ((schemeSpaceFunctor B S hS).obj V) ⟶ M) ≃
       M.val.obj (op (idEtaleChart B S hS V)) :=
   (SheafOfModules.unitHomEquiv M).trans
@@ -91,8 +91,8 @@ def structureModuleHomEquiv (V : BigFppfOver B S hS)
 /-- `AlgebraicGeometry.Space.structureModuleHomEquiv` is evaluation at `1` over the identity
 chart. -/
 theorem structureModuleHomEquiv_apply (V : BigFppfOver B S hS)
-    (M : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj V).obj
-      ((schemeSpaceFunctor B S hS).obj V).property)
+    (M : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj V).1
+      ((schemeSpaceFunctor B S hS).obj V).2)
     (f : structureModule ((schemeSpaceFunctor B S hS).obj V) ⟶ M) :
     structureModuleHomEquiv V M f = f.val.app (op (idEtaleChart B S hS V))
       (1 : Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)) :=
@@ -136,8 +136,8 @@ theorem structureModuleEndEquiv_id (V : BigFppfOver B S hS) :
 /-- **A morphism out of the structure module of a scheme is determined by its value at `1` over
 the identity chart.** -/
 theorem structureModule_hom_ext {V : BigFppfOver B S hS}
-    {M : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj V).obj
-      ((schemeSpaceFunctor B S hS).obj V).property}
+    {M : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj V).1
+      ((schemeSpaceFunctor B S hS).obj V).2}
     {f g : structureModule ((schemeSpaceFunctor B S hS).obj V) ⟶ M}
     (h : f.val.app (op (idEtaleChart B S hS V)) (1 : Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)) =
       g.val.app (op (idEtaleChart B S hS V)) (1 : Γ((BigFppfOver.toScheme B S hS).obj V, ⊤))) :
@@ -145,30 +145,26 @@ theorem structureModule_hom_ext {V : BigFppfOver B S hS}
   (structureModuleHomEquiv V M).injective h
 
 /-- The morphisms out of the structure module of a scheme form a `u`-small type. -/
-theorem small_structureModule_hom (V : BigFppfOver B S hS)
-    (M : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj V).obj
-      ((schemeSpaceFunctor B S hS).obj V).property) :
+instance small_structureModule_hom (V : BigFppfOver B S hS)
+    (M : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj V).1
+      ((schemeSpaceFunctor B S hS).obj V).2) :
     Small.{u} (structureModule ((schemeSpaceFunctor B S hS).obj V) ⟶ M) :=
   small_of_injective (structureModuleHomEquiv V M).injective
 
-attribute [local instance] AlgebraicGeometry.Space.small_structureModule_hom
-
 /-- The isomorphisms out of the structure module of a scheme form a `u`-small type. -/
-theorem small_structureModule_iso (V : BigFppfOver B S hS)
-    (M : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj V).obj
-      ((schemeSpaceFunctor B S hS).obj V).property) :
+instance small_structureModule_iso (V : BigFppfOver B S hS)
+    (M : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj V).1
+      ((schemeSpaceFunctor B S hS).obj V).2) :
     Small.{u} (structureModule ((schemeSpaceFunctor B S hS).obj V) ≅ M) :=
   small_of_injective (f := fun e : structureModule ((schemeSpaceFunctor B S hS).obj V) ≅ M ↦ e.hom)
     fun _ _ h ↦ Iso.ext h
-
-attribute [local instance] AlgebraicGeometry.Space.small_structureModule_iso
 
 /-- The diagram of étale charts formed by the identity charts of `V'` and `V` with vertical
 morphism `g : V' ⟶ V`, over the morphism of algebraic spaces
 `(schemeSpaceFunctor B S hS).map g`. -/
 abbrev idEtaleChartDiagram {V V' : BigFppfOver B S hS} (g : V' ⟶ V) :
-    ChartDiagram B S hS ((schemeSpaceFunctor B S hS).obj V').obj
-      ((schemeSpaceFunctor B S hS).obj V).obj ((schemeSpaceFunctor B S hS).map g).hom where
+    ChartDiagram B S hS ((schemeSpaceFunctor B S hS).obj V').1
+      ((schemeSpaceFunctor B S hS).obj V).1 ((schemeSpaceFunctor B S hS).map g).hom where
   U := idEtaleChart B S hS V'
   V := idEtaleChart B S hS V
   g := g
@@ -189,8 +185,8 @@ theorem structureModuleEndEquiv_conj {V V' : BigFppfOver B S hS} (g : V' ⟶ V)
   let d := idEtaleChartDiagram g
   have h1 := modulePullbackUnitIso_inv_val_app_one B S hS ((schemeSpaceFunctor B S hS).map g) d
   have h2 := modulePullbackChartSection_map B S hS ((schemeSpaceFunctor B S hS).map g) _ f d
-    (1 : chartRing B S hS ((schemeSpaceFunctor B S hS).obj V).obj
-      ((schemeSpaceFunctor B S hS).obj V).property d.V)
+    (1 : chartRing B S hS ((schemeSpaceFunctor B S hS).obj V).1
+      ((schemeSpaceFunctor B S hS).obj V).2 d.V)
   have h3 := modulePullbackChartSection_unit B S hS ((schemeSpaceFunctor B S hS).map g) d
     (structureModuleEndEquiv V f)
   have h4 := ((modulePullbackUnitIso B S hS ((schemeSpaceFunctor B S hS).map g)).hom.val.app
@@ -198,18 +194,18 @@ theorem structureModuleEndEquiv_conj {V V' : BigFppfOver B S hS} (g : V' ⟶ V)
     (chartDiagramRestrict B S hS ((schemeSpaceFunctor B S hS).map g) d
       (structureModuleEndEquiv V f))
     ((modulePullbackUnitIso B S hS ((schemeSpaceFunctor B S hS).map g)).inv.val.app (op d.U)
-      (1 : chartRing B S hS ((schemeSpaceFunctor B S hS).obj V').obj
-        ((schemeSpaceFunctor B S hS).obj V').property d.U))
+      (1 : chartRing B S hS ((schemeSpaceFunctor B S hS).obj V').1
+        ((schemeSpaceFunctor B S hS).obj V').2 d.U))
   have h5 : (modulePullbackUnitIso B S hS ((schemeSpaceFunctor B S hS).map g)).hom.val.app (op d.U)
       ((modulePullbackUnitIso B S hS ((schemeSpaceFunctor B S hS).map g)).inv.val.app (op d.U)
-        (1 : chartRing B S hS ((schemeSpaceFunctor B S hS).obj V').obj
-          ((schemeSpaceFunctor B S hS).obj V').property d.U)) =
-      (1 : chartRing B S hS ((schemeSpaceFunctor B S hS).obj V').obj
-        ((schemeSpaceFunctor B S hS).obj V').property d.U) :=
+        (1 : chartRing B S hS ((schemeSpaceFunctor B S hS).obj V').1
+          ((schemeSpaceFunctor B S hS).obj V').2 d.U)) =
+      (1 : chartRing B S hS ((schemeSpaceFunctor B S hS).obj V').1
+        ((schemeSpaceFunctor B S hS).obj V').2 d.U) :=
     congrArg (fun m : structureModule ((schemeSpaceFunctor B S hS).obj V') ⟶
       structureModule ((schemeSpaceFunctor B S hS).obj V') ↦
-      m.val.app (op d.U) (1 : chartRing B S hS ((schemeSpaceFunctor B S hS).obj V').obj
-        ((schemeSpaceFunctor B S hS).obj V').property d.U))
+      m.val.app (op d.U) (1 : chartRing B S hS ((schemeSpaceFunctor B S hS).obj V').1
+        ((schemeSpaceFunctor B S hS).obj V').2 d.U))
       (modulePullbackUnitIso B S hS ((schemeSpaceFunctor B S hS).map g)).inv_hom_id
   let H := modulePullbackUnitIso B S hS ((schemeSpaceFunctor B S hS).map g)
   exact (congrArg (fun x ↦ H.hom.val.app (op d.U)
@@ -244,14 +240,14 @@ endomorphism monoid `End 𝒪_V`, whose multiplication is composition in the rev
 def structureModuleEndMulEquiv (V : BigFppfOver B S hS) :
     End (structureModule ((schemeSpaceFunctor B S hS).obj V)) ≃*
       Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) :=
-  { End.homEquiv.trans (structureModuleEndEquiv V) with
-    map_mul' f g := (structureModuleEndEquiv_comp V g.asHom f.asHom).trans (mul_comm _ _) }
+  { structureModuleEndEquiv V with
+    map_mul' f g := (structureModuleEndEquiv_comp V g f).trans (mul_comm _ _) }
 
 /-- `AlgebraicGeometry.Space.structureModuleEndMulEquiv` is
 `AlgebraicGeometry.Space.structureModuleEndEquiv`. -/
 theorem structureModuleEndMulEquiv_apply (V : BigFppfOver B S hS)
     (f : End (structureModule ((schemeSpaceFunctor B S hS).obj V))) :
-    structureModuleEndMulEquiv V f = structureModuleEndEquiv V f.asHom :=
+    structureModuleEndMulEquiv V f = structureModuleEndEquiv V f :=
   rfl
 
 /-- **Automorphisms of the structure module of a scheme are the units of its global regular
@@ -261,8 +257,8 @@ def structureModuleAutEquiv (V : BigFppfOver B S hS) :
     (structureModule ((schemeSpaceFunctor B S hS).obj V) ≅
       structureModule ((schemeSpaceFunctor B S hS).obj V)) ≃
       (Γ((BigFppfOver.toScheme B S hS).obj V, ⊤))ˣ :=
-  Aut.isoEquiv.symm.trans ((Aut.unitsEndEquivAut _).symm.toEquiv.trans
-    (Units.mapEquiv (structureModuleEndMulEquiv V)).toEquiv)
+  (Aut.unitsEndEquivAut _).symm.toEquiv.trans
+    (Units.mapEquiv (structureModuleEndMulEquiv V)).toEquiv
 
 /-- The unit attached to an automorphism `e` of `𝒪_V` is the global function of `e.hom`. -/
 @[simp]

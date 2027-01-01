@@ -11,8 +11,7 @@ public import StacksFrontier.AlgebraicGeometry.Crystalline.EndomorphismFactoriza
 `StacksFrontier/AlgebraicGeometry/Crystalline/CompletedEnvelopeFactorization.lean` builds the
 factorization `D --σ--> D⟨ξ_i⟩^∧ --τ--> D` of an augmentation-compatible divided power
 `A`-algebra endomorphism `ρ` of `D` that the proof of [Stacks, Lemma 60.21.4, Tag 07LH] uses, and
-`StacksFrontier/AlgebraicGeometry/Crystalline/CompletedEnvelopeFactorizationForms.lean` reads the
-four maps `ν`, `σ`, `τ`, `α` on the
+`StacksFrontier/AlgebraicGeometry/Crystalline/CompletedEnvelopeFactorizationForms.lean` reads the four maps `ν`, `σ`, `τ`, `α` on the
 completed divided power differential forms.  This module reads them on the **completed de Rham
 complexes** of a `D`-module with a completed connection, which is the level at which the source's
 argument runs.
@@ -155,13 +154,6 @@ the two results below, and a caller can discharge it with that lemma.
 * [Stacks Project, Lemma 60.21.2, Tag 07LD](https://stacks.math.columbia.edu/tag/07LD)
 * [Stacks Project, Lemma 60.17.5, Tag 07L5](https://stacks.math.columbia.edu/tag/07L5)
 -/
-
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
 
 @[expose] public noncomputable section
 

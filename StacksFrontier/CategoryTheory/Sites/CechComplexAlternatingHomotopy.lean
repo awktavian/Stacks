@@ -173,7 +173,7 @@ abbrev SupportedChain (U : ι → C) (V : C) (p : ℕ) :=
 supported over `V`. -/
 def faceTuple {V : C} {p : ℕ} (t : SupportedTuple U V (p + 1))
     (j : Fin (p + 2)) : SupportedTuple U V p :=
-  ⟨t.val ∘ j.succAbove, t.property.trans (Contained.of_hom (interMap U t.val j.succAbove))⟩
+  ⟨t.1 ∘ j.succAbove, t.2.trans (Contained.of_hom (interMap U t.1 j.succAbove))⟩
 
 /-- The boundary of supported chains: the alternating sum of the faces of a tuple. -/
 def boundary (V : C) (p : ℕ) :
@@ -186,23 +186,23 @@ of the sorting permutation, a tuple with a repeated index to zero. -/
 def projection (V : C) (p : ℕ) :
     SupportedChain U V p →+ SupportedChain U V p :=
   FreeAbelianGroup.lift fun t =>
-    if _h : Function.Injective t.val then
-      (Equiv.Perm.sign (Tuple.sort t.val) : ℤ) • FreeAbelianGroup.of
-        ⟨t.val ∘ Tuple.sort t.val,
-          t.property.trans (Contained.of_hom (interMap U t.val (Tuple.sort t.val)))⟩
+    if _h : Function.Injective t.1 then
+      (Equiv.Perm.sign (Tuple.sort t.1) : ℤ) • FreeAbelianGroup.of
+        ⟨t.1 ∘ Tuple.sort t.1,
+          t.2.trans (Contained.of_hom (interMap U t.1 (Tuple.sort t.1)))⟩
     else 0
 
 /-- The map of supported chains given by `Contained V W`: a tuple supported over `W` is supported
 over `V`. -/
 def chainMap {V W : C} (h : Contained V W) (p : ℕ) :
     SupportedChain U W p →+ SupportedChain U V p :=
-  FreeAbelianGroup.lift fun t => FreeAbelianGroup.of ⟨t.val, h.trans t.property⟩
+  FreeAbelianGroup.lift fun t => FreeAbelianGroup.of ⟨t.1, h.trans t.2⟩
 
 /-- The pairing of a cochain `s` with the chains supported over `V`: a supported tuple `t` goes to
 the restriction of `s t` to `V`. -/
 def chainEval (V : C) (p : ℕ) (s : Alternating.CechCochain P U p) :
     SupportedChain U V p →+ (P.obj (op V) : Type w') :=
-  FreeAbelianGroup.lift fun t => restr P t.property (s t.val)
+  FreeAbelianGroup.lift fun t => restr P t.2 (s t.1)
 
 /-- The presheaf whose sections over `W` are the functions on the proofs that `W` contains `V`. -/
 def probePresheaf (V : C) (A : Type w') [AddCommGroup A] :
@@ -223,7 +223,7 @@ omit [LinearOrder ι] in
 /-- The pairing of `s` with a supported tuple `t` is the restriction of `s t` to `V`. -/
 theorem chainEval_of (V : C) (p : ℕ) (s : Alternating.CechCochain P U p)
     (t : SupportedTuple U V p) :
-    chainEval P U V p s (FreeAbelianGroup.of t) = restr P t.property (s t.val) :=
+    chainEval P U V p s (FreeAbelianGroup.of t) = restr P t.2 (s t.1) :=
   FreeAbelianGroup.lift_apply_of _ _
 
 /-- Two additive maps out of a free abelian group agreeing on generators agree everywhere. -/
@@ -243,8 +243,8 @@ theorem eval_boundary (hU : ∀ i, IsSubterminal (U i)) (V : C) (p : ℕ)
   rw [AddMonoidHom.comp_apply, boundary, FreeAbelianGroup.lift_apply_of, map_sum, chainEval_of]
   change (∑ j : Fin (p + 2), chainEval P U V p s ((-1 : ℤ) ^ (j : ℕ) •
       FreeAbelianGroup.of (faceTuple U t j))) =
-    restr P t.property (∑ j : Fin (p + 2), (-1 : ℤ) ^ (j : ℕ) •
-      tres P U (Fin.succAbove j) t.val (s (t.val ∘ Fin.succAbove j)))
+    restr P t.2 (∑ j : Fin (p + 2), (-1 : ℤ) ^ (j : ℕ) •
+      tres P U (Fin.succAbove j) t.1 (s (t.1 ∘ Fin.succAbove j)))
   rw [map_sum]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [map_zsmul, map_zsmul, chainEval_of, restr_tres P U hU]
@@ -291,11 +291,11 @@ theorem eval_projection (hU : ∀ i, IsSubterminal (U i)) (V : C) (p : ℕ)
     (chainEval P U V p (Alternating.cechComp P U p (Alternating.cechProj P U p s)))
     (fun t => ?_) a
   rw [AddMonoidHom.comp_apply, projection, FreeAbelianGroup.lift_apply_of, chainEval_of]
-  change _ = restr P t.property (if h : Function.Injective t.val then
-      (Equiv.Perm.sign (Tuple.sort t.val) : ℤ) • tres P U (Tuple.sort t.val) t.val
-        (Alternating.cechProj P U p s ⟨t.val ∘ Tuple.sort t.val, strictMono_comp_sort t.val h⟩)
+  change _ = restr P t.2 (if h : Function.Injective t.1 then
+      (Equiv.Perm.sign (Tuple.sort t.1) : ℤ) • tres P U (Tuple.sort t.1) t.1
+        (Alternating.cechProj P U p s ⟨t.1 ∘ Tuple.sort t.1, strictMono_comp_sort t.1 h⟩)
     else 0)
-  by_cases ht : Function.Injective t.val
+  by_cases ht : Function.Injective t.1
   · simp only [dite_eq_left ht, map_zsmul, chainEval_of, restr_tres P U hU]
     rfl
   · simp only [dite_eq_right ht, map_zero]
@@ -346,10 +346,10 @@ theorem boundary_projection (hU : ∀ i, IsSubterminal (U i)) (V : C) (p : ℕ)
 theorem projection_zero (V : C) (a : SupportedChain U V 0) :
     projection U V 0 a = a := by
   refine free_abelian_apply_eq (projection U V 0) (AddMonoidHom.id _) (fun t => ?_) a
-  have hi : Function.Injective t.val := fun _ _ _ => Fin.ext (by omega)
-  have hs : Tuple.sort t.val = 1 := Equiv.ext fun j => Fin.ext (by omega)
+  have hi : Function.Injective t.1 := fun _ _ _ => Fin.ext (by omega)
+  have hs : Tuple.sort t.1 = 1 := Equiv.ext fun j => Fin.ext (by omega)
   rw [projection, FreeAbelianGroup.lift_apply_of, dite_eq_left hi]
-  have h1 : (Equiv.Perm.sign (Tuple.sort t.val) : ℤ) = 1 := by rw [hs]; simp
+  have h1 : (Equiv.Perm.sign (Tuple.sort t.1) : ℤ) = 1 := by rw [hs]; simp
   rw [h1, one_smul, AddMonoidHom.id_apply]
   congr 1
   exact Subtype.ext (by simp [hs])
@@ -360,7 +360,7 @@ theorem projection_zero (V : C) (a : SupportedChain U V 0) :
 prepended. -/
 def coneTuple {V : C} (x : ι) (hx : Contained V (U x)) {p : ℕ}
     (t : SupportedTuple U V p) : SupportedTuple U V (p + 1) :=
-  ⟨Fin.cons x t.val, contained_cons U hx t.property⟩
+  ⟨Fin.cons x t.1, contained_cons U hx t.2⟩
 
 /-- Coning at a vertex `x` that contains `V`, on supported chains. -/
 def cone {V : C} (x : ι) (hx : Contained V (U x)) (p : ℕ) :
@@ -379,7 +379,7 @@ omit [LinearOrder ι] in
 theorem faceTuple_cone_succ {V : C} (x : ι) (hx : Contained V (U x)) {p : ℕ}
     (t : SupportedTuple U V (p + 1)) (j : Fin (p + 2)) :
     faceTuple U (coneTuple U x hx t) j.succ = coneTuple U x hx (faceTuple U t j) :=
-  Subtype.ext (Fin.cons_comp_succ_succAbove x t.val j)
+  Subtype.ext (Fin.cons_comp_succ_succAbove x t.1 j)
 
 omit [LinearOrder ι] in
 /-- The boundary of the cone of a chain `a` of positive degree is `a` minus the cone of the
@@ -441,7 +441,7 @@ theorem eval_chainMap (hU : ∀ i, IsSubterminal (U i)) {V W : C}
   refine free_abelian_apply_eq ((chainEval P U V p s).comp (chainMap U h p))
     ((restr P h).comp (chainEval P U W p s)) (fun t => ?_) a
   rw [AddMonoidHom.comp_apply, chainMap, FreeAbelianGroup.lift_apply_of, chainEval_of,
-    AddMonoidHom.comp_apply, chainEval_of, restr_restr P (isSubterminal_inter U hU t.val)]
+    AddMonoidHom.comp_apply, chainEval_of, restr_restr P (isSubterminal_inter U hU t.1)]
 
 /-! ### The chain homotopy from signed sorting to the identity -/
 
@@ -452,7 +452,7 @@ def chainHomotopy (V : C) :
     (p : ℕ) → (SupportedChain U V p →+ SupportedChain U V (p + 1))
   | 0 => 0
   | p + 1 => FreeAbelianGroup.lift fun t =>
-      cone U (t.val 0) (contained_vertex U t.property 0) (p + 1)
+      cone U (t.1 0) (contained_vertex U t.2 0) (p + 1)
         (FreeAbelianGroup.of t - projection U V (p + 1) (FreeAbelianGroup.of t) -
           chainHomotopy V p (boundary U V p (FreeAbelianGroup.of t)))
 
@@ -462,14 +462,14 @@ same tuple, supported over `V`. -/
 theorem chainMap_of {V W : C} (h : Contained V W) (p : ℕ)
     (t : SupportedTuple U W p) :
     chainMap U h p (FreeAbelianGroup.of t) =
-      FreeAbelianGroup.of ⟨t.val, h.trans t.property⟩ :=
+      FreeAbelianGroup.of ⟨t.1, h.trans t.2⟩ :=
   FreeAbelianGroup.lift_apply_of _ _
 
 /-- In positive degree the chain homotopy sends a supported tuple `t` to the cone at its `0`-th
 vertex of `t`, minus its signed sorting, minus the homotopy of its boundary. -/
 theorem chainHomotopy_succ_of (V : C) (p : ℕ) (t : SupportedTuple U V (p + 1)) :
     chainHomotopy U V (p + 1) (FreeAbelianGroup.of t) =
-      cone U (t.val 0) (contained_vertex U t.property 0) (p + 1)
+      cone U (t.1 0) (contained_vertex U t.2 0) (p + 1)
         (FreeAbelianGroup.of t - projection U V (p + 1) (FreeAbelianGroup.of t) -
           chainHomotopy U V p (boundary U V p (FreeAbelianGroup.of t))) :=
   FreeAbelianGroup.lift_apply_of _ _
@@ -544,14 +544,14 @@ def chainPairing (V : C) (p : ℕ) :
     apply FreeAbelianGroup.lift_ext
     intro t
     rw [chainEval_of]
-    change restr P t.property ((0 : Alternating.CechCochain P U p) t.val) = _
-    rw [show ((0 : Alternating.CechCochain P U p) t.val) = 0 from rfl, map_zero]
+    change restr P t.2 ((0 : Alternating.CechCochain P U p) t.1) = _
+    rw [show ((0 : Alternating.CechCochain P U p) t.1) = 0 from rfl, map_zero]
     rfl
   map_add' s r := by
     apply FreeAbelianGroup.lift_ext
     intro t
     rw [AddMonoidHom.add_apply, chainEval_of, chainEval_of, chainEval_of]
-    change restr P t.property (s t.val + r t.val) = _
+    change restr P t.2 (s t.1 + r t.1) = _
     rw [map_add]
 
 /-- The homotopy on Čech cochains: the component at a tuple `t` is the pairing of the given
@@ -588,7 +588,7 @@ theorem eval_homotopy (hU : ∀ i, IsSubterminal (U i)) (V : C) (p : ℕ)
   refine free_abelian_apply_eq (chainEval P U V p (cochainHomotopy P U p s))
     ((chainEval P U V (p + 1) s).comp (chainHomotopy U V p)) (fun t => ?_) a
   rw [chainEval_of, AddMonoidHom.comp_apply, cochainHomotopy_apply,
-    ← eval_chainMap P U hU t.property, chainMap_homotopy]
+    ← eval_chainMap P U hU t.2, chainMap_homotopy]
   rfl
 
 /-- **The cochain-level content of [Stacks, Tag 01FM].**  In positive degree the Čech
@@ -665,7 +665,7 @@ def cechCochainComplexAlt (hU : ∀ i, IsSubterminal (U i)) :
       apply AddMonoidHom.ext
       intro s
       apply Subtype.ext
-      exact DFunLike.congr_fun (Alternating.cechDiff_comp_cechDiff P U p) s.val)
+      exact DFunLike.congr_fun (Alternating.cechDiff_comp_cechDiff P U p) s.1)
 
 omit [LinearOrder ι] in
 /-- The degree-`p` object of the alternating Čech cochain complex is the group of
@@ -774,7 +774,7 @@ def cechAltInclusionHomotopyEquiv (hU : ∀ i, IsSubterminal (U i)) :
     apply AddMonoidHom.ext
     intro s
     apply Subtype.ext
-    exact Alternating.cechComp_cechProj_of_isAlt P U s.val s.property)
+    exact Alternating.cechComp_cechProj_of_isAlt P U s.1 s.2)
   homotopyInvHomId := by
     convert cechComparisonProjectionHomotopy P U hU using 1
     apply HomologicalComplex.Hom.ext

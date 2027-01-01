@@ -78,7 +78,7 @@ private lemma componentIdeal_genericPoint_closure {X : Scheme.{u}} {B : Set X}
     (hB : IsClosed B) (C : irreducibleComponents B)
     [IsIntegral (componentIdeal hB C).subscheme] :
     closure ({(componentIdeal hB C).subschemeι
-                (_root_.genericPoint (componentIdeal hB C).subscheme)} : Set X) =
+      (_root_.genericPoint (componentIdeal hB C).subscheme)} : Set X) =
         (componentSupport hB C : Set X) := by
   let I := componentIdeal hB C
   rw [← Set.image_singleton, I.subschemeι.isClosedEmbedding.closure_image_eq,
@@ -86,7 +86,7 @@ private lemma componentIdeal_genericPoint_closure {X : Scheme.{u}} {B : Set X}
 
 private lemma componentSupport_genericPoint_closure {X : Scheme.{u}} {B : Set X}
     (hB : IsClosed B) [QuasiSober B] (C : irreducibleComponents B) :
-    closure ({((genericPoints.ofComponent C).val : X)} : Set X) =
+    closure ({((genericPoints.ofComponent C).1 : X)} : Set X) =
       (componentSupport hB C : Set X) := by
   rw [← Set.image_singleton, hB.isClosedEmbedding_subtypeVal.closure_image_eq,
     (genericPoints.isGenericPoint_ofComponent C).def]
@@ -114,7 +114,7 @@ theorem exists_effectiveCartierDivisor_compl_affineOpen
         (I.support : Set X) = (U : Set X)ᶜ := by
   classical
   let B : Set X := (U : Set X)ᶜ
-  have hB : IsClosed B := U.is_open'.isClosed_compl
+  have hB : IsClosed B := U.2.isClosed_compl
   have : QuasiSober B := hB.isClosedEmbedding_subtypeVal.quasiSober
   let K := irreducibleComponents B
   have : Finite K := NoetherianSpace.finite_irreducibleComponents.to_subtype
@@ -125,11 +125,11 @@ theorem exists_effectiveCartierDivisor_compl_affineOpen
     apply isEffectiveCartierDivisor_of_codimension_one_of_uniqueFactorizationMonoid
     · rw [show IrreducibleCloseds.closureSingleton ((componentIdeal hB C).subschemeι
           (_root_.genericPoint (componentIdeal hB C).subscheme)) =
-          IrreducibleCloseds.closureSingleton ((genericPoints.ofComponent C).val : X) from
+          IrreducibleCloseds.closureSingleton ((genericPoints.ofComponent C).1 : X) from
         IrreducibleCloseds.ext ((componentIdeal_genericPoint_closure hB C).trans
           (componentSupport_genericPoint_closure hB C).symm),
         codimension_closureSingleton_eq_coheight]
-      have h : (Order.coheight ((genericPoints.ofComponent C).val : X) : WithBot ℕ∞) = 1 := by
+      have h : (Order.coheight ((genericPoints.ofComponent C).1 : X) : WithBot ℕ∞) = 1 := by
         rw [← ringKrullDim_stalk_eq_coheight]
         exact ringKrullDim_stalk_at_genericPoint_compl_affineOpenImmersion_eq_one X U C.property
           (genericPoints.isGenericPoint_ofComponent C) (Or.inl hDense)

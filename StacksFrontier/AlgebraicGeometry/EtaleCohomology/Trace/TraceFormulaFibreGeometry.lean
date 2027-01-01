@@ -42,19 +42,20 @@ abbrev fibreStructure : fibreScheme j' gb y ⟶ Spec (.of k) :=
 include hfU hy in
 /-- **The rational points of `U_y` are the rational points of `U` over `y`.** -/
 def rationalPointsFibreEquiv :
-    rationalPoints (fibreStructure j' gb y) ≃ {x : rationalPoints fU // x.val ≫ j' ≫ gb = y} where
+    rationalPoints (fibreStructure j' gb y) ≃ {x : rationalPoints fU // x.1 ≫ j' ≫ gb = y} where
   toFun x' :=
-    have hx : (x'.val ≫ pullback.fst j' (pullback.fst gb y)) ≫ j' ≫ gb = y := by
-      have h : x'.val ≫ pullback.snd j' (pullback.fst gb y) ≫ pullback.snd gb y = 𝟙 _ := x'.property
-      simp only [Category.assoc, pullback.condition_assoc, pullback.condition, reassoc_of% h]
-    ⟨⟨x'.val ≫ pullback.fst _ _, by simp only [← hfU, Category.assoc, reassoc_of% hx, hy]⟩, hx⟩
-  invFun x := ⟨pullback.lift x.val.val (pullback.lift (x.val.val ≫ j') (𝟙 _)
-      (by rw [Category.id_comp, Category.assoc, x.property])) (by rw [pullback.lift_fst]), by
+    have hx : (x'.1 ≫ pullback.fst j' (pullback.fst gb y)) ≫ j' ≫ gb = y := by
+      have h : x'.1 ≫ pullback.snd j' (pullback.fst gb y) ≫ pullback.snd gb y = 𝟙 _ := x'.2
+      simp only [Category.assoc, pullback.condition_assoc, pullback.condition, reassoc_of% h,
+        Category.id_comp]
+    ⟨⟨x'.1 ≫ pullback.fst _ _, by simp only [← hfU, Category.assoc, reassoc_of% hx, hy]⟩, hx⟩
+  invFun x := ⟨pullback.lift x.1.1 (pullback.lift (x.1.1 ≫ j') (𝟙 _)
+      (by rw [Category.id_comp, Category.assoc, x.2])) (by rw [pullback.lift_fst]), by
       rw [fibreStructure, pullback.lift_snd_assoc, pullback.lift_snd]⟩
   left_inv x' := by
     apply Subtype.ext
-    have h : x'.val ≫ pullback.snd j' (pullback.fst gb y) ≫ pullback.snd gb y = 𝟙 _ := x'.property
-    change pullback.lift _ _ _ = x'.val
+    have h : x'.1 ≫ pullback.snd j' (pullback.fst gb y) ≫ pullback.snd gb y = 𝟙 _ := x'.2
+    change pullback.lift _ _ _ = x'.1
     refine pullback.hom_ext (pullback.lift_fst _ _ _) (pullback.hom_ext ?_ ?_)
     · rw [Category.assoc, pullback.lift_snd_assoc, pullback.lift_fst, Category.assoc,
         Category.assoc, pullback.condition]

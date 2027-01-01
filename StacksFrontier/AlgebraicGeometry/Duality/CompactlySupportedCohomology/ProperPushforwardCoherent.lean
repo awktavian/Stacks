@@ -164,7 +164,7 @@ public abbrev plusPushforwardToDerived :
 public def plusPushforwardUnitPlus :
     plusPushforwardToDerived f ⟶ DerivedCategory.Plus.Qh ⋙
       ((Scheme.Modules.pushforward f).rightDerivedFunctorPlus ⋙ DerivedCategory.Plus.ι) :=
-  Functor.whiskerRight (Scheme.Modules.pushforward f).rightDerivedFunctorPlusUnith
+  Functor.whiskerRight (Scheme.Modules.pushforward f).rightDerivedFunctorPlusUnit
     DerivedCategory.Plus.ι
 
 /-- The comparison `f_*K ⟶ Rf_*K` for a bounded below complex `K`. -/
@@ -183,12 +183,12 @@ public theorem isRightDerivedFunctor_plusPushforwardUnitPlus :
   (HomotopyCategory.Plus.localizerMorphism_derives
       (plusPushforwardToDerived f)).isRightDerivedFunctor_of_isIso
     (plusPushforwardUnitPlus f) (fun Z => by
-      have h : IsIso ((Scheme.Modules.pushforward f).rightDerivedFunctorPlusUnith.app
+      have h : IsIso ((Scheme.Modules.pushforward f).rightDerivedFunctorPlusUnit.app
           ((InjectiveObject.ι X.Modules).mapHomotopyCategoryPlus.obj Z)) :=
         (HomotopyCategory.Plus.localizerMorphism_derives
             ((Scheme.Modules.pushforward f).mapHomotopyCategoryPlus ⋙
               DerivedCategory.Plus.Qh)).isIso_of_isRightDerivedFunctor
-          (Scheme.Modules.pushforward f).rightDerivedFunctorPlusUnith Z
+          (Scheme.Modules.pushforward f).rightDerivedFunctorPlusUnit Z
       exact @Functor.map_isIso _ _ _ _ _ _ DerivedCategory.Plus.ι _ h)
 
 omit [QuasiCompact f] [QuasiSeparated f] in
@@ -203,7 +203,7 @@ public theorem isRightDerivedFunctor_plusPushforwardUnitBig :
     (plusPushforwardUnitBig f) (fun Z => by
       obtain ⟨n, hn⟩ := (HomotopyCategory.plus_quotient_obj_iff
         ((InjectiveObject.ι X.Modules).mapHomotopyCategoryPlus.obj Z).obj.as).1
-        ((InjectiveObject.ι X.Modules).mapHomotopyCategoryPlus.obj Z).property
+        ((InjectiveObject.ι X.Modules).mapHomotopyCategoryPlus.obj Z).2
       have := hn
       have hKI : CochainComplex.IsKInjective
           ((InjectiveObject.ι X.Modules).mapHomotopyCategoryPlus.obj Z).obj.as :=

@@ -176,20 +176,19 @@ one a generization of the other, are equal by Stacks 03K5.  Stacks 0BCN (2) then
 dimension one. -/
 theorem codimension_closureSingleton_eq_one_of_isEffectiveCartierDivisor (B : BigFppfSite.{u})
     (S : Scheme.{u}) (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
-    (hdec : IsDecentSpace B S hS X.obj)
-    (hN : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (E : ClosedSubspaces B S hS X.obj) (hE : IsEffectiveCartierDivisor B S hS X E)
-    {W : Set (subspacePointSet B S hS X.obj E.val)}
-    (hW : W ∈ irreducibleComponents (subspacePointSet B S hS X.obj E.val))
-    {ξ : subspacePointSet B S hS X.obj E.val} (hξ : IsGenericPoint ξ W) :
-    codimension (IrreducibleCloseds.closureSingleton (ξ : points B S hS X.obj)) = 1 := by
-  have ht0 : T0Space (points B S hS X.obj) := t0Space_points_of_isDecentSpace B S hS X.property hdec
+    (hdec : IsDecentSpace B S hS X.1)
+    (hN : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (E : ClosedSubspaces B S hS X.1) (hE : IsEffectiveCartierDivisor B S hS X E)
+    {W : Set (subspacePointSet B S hS X.1 E.1)}
+    (hW : W ∈ irreducibleComponents (subspacePointSet B S hS X.1 E.1))
+    {ξ : subspacePointSet B S hS X.1 E.1} (hξ : IsGenericPoint ξ W) :
+    codimension (IrreducibleCloseds.closureSingleton (ξ : points B S hS X.1)) = 1 := by
+  have ht0 : T0Space (points B S hS X.1) := t0Space_points_of_isDecentSpace B S hS X.2 hdec
   -- an étale chart of `X` through `ξ`
-  obtain ⟨U, g, hg, p, hp⟩ := exists_etale_chart_at_point B S hS X.obj X.property (ξ : points B S
-      hS X.obj)
+  obtain ⟨U, g, hg, p, hp⟩ := exists_etale_chart_at_point B S hS X.1 X.2 (ξ : points B S hS X.1)
   have hLN : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj U) :=
-    (exists_atlas_iff_forall_etale B S hS X.obj (fun Y : Scheme.{u} => IsLocallyNoetherian Y)
-      X.property).mp hN U g hg
+    (exists_atlas_iff_forall_etale B S hS X.1 (fun Y : Scheme.{u} => IsLocallyNoetherian Y)
+      X.2).mp hN U g hg
   -- the divisor is cut out on it by an effective Cartier ideal sheaf
   obtain ⟨I, R, j, e, hI, hmap, hpre⟩ :=
     hasEffectiveCartierEtalePullbacks_of_isEffectiveCartier B S hS X E hE U g
@@ -203,16 +202,16 @@ theorem codimension_closureSingleton_eq_one_of_isEffectiveCartierDivisor (B : Bi
   have : Mono (yoneda.map j) := Functor.map_mono yoneda j
   -- the chart points lying over `|D|` are the points of the chart subscheme
   have hrange : ∀ v : points B S hS (yoneda.obj U),
-      pointsMap B S hS (yoneda.obj U) g v ∈ subspacePointSet B S hS X.obj E.val ↔
+      pointsMap B S hS (yoneda.obj U) g v ∈ subspacePointSet B S hS X.1 E.1 ↔
         v ∈ Set.range (pointsMap B S hS (yoneda.obj R) (yoneda.map j)) := by
     intro v
-    have h : v ∈ subspacePointSet B S hS (yoneda.obj U) (E.val.preimage g) ↔
-        pointsMap B S hS (yoneda.obj U) g v ∈ subspacePointSet B S hS X.obj E.val := by
+    have h : v ∈ subspacePointSet B S hS (yoneda.obj U) (E.1.preimage g) ↔
+        pointsMap B S hS (yoneda.obj U) g v ∈ subspacePointSet B S hS X.1 E.1 := by
       rw [subspacePointSet_preimage, Set.mem_preimage]
     rw [← h, hpre]
     exact Set.ext_iff.1 (range_pointsMap_ι_range B S hS (yoneda.map j)) v
   -- the chart point above `ξ`, read on the chart subscheme
-  obtain ⟨w, hw⟩ := (hrange (p.class B S hS (yoneda.obj U))).1 (by rw [hp]; exact ξ.property)
+  obtain ⟨w, hw⟩ := (hrange (p.class B S hS (yoneda.obj U))).1 (by rw [hp]; exact ξ.2)
   obtain ⟨q, rfl⟩ := Quot.exists_rep w
   set qU := FieldValuedPoint.map B S hS (yoneda.obj R) (yoneda.map j) q with hqU
   set yI : I.subscheme := e.hom (schemePoint B S hS R q) with hyI
@@ -221,7 +220,7 @@ theorem codimension_closureSingleton_eq_one_of_isEffectiveCartierDivisor (B : Bi
       (e.hom ≫ I.subschemeι) (schemePoint B S hS R q) from rfl, ← hmap, hqU]
     exact (schemePoint_map_yoneda B S hS j q).symm
   have hvξ : pointsMap B S hS (yoneda.obj U) g (qU.class B S hS (yoneda.obj U)) =
-      (ξ : points B S hS X.obj) := (congrArg _ hw).trans hp
+      (ξ : points B S hS X.1) := (congrArg _ hw).trans hp
   have hscheme : pointsToScheme B S hS U (qU.class B S hS (yoneda.obj U)) =
       I.subschemeι yI := by rw [pointsToScheme_class, hpointI]
   -- `yI` has no proper generization inside the chart subscheme
@@ -233,7 +232,7 @@ theorem codimension_closureSingleton_eq_one_of_isEffectiveCartierDivisor (B : Bi
     have hz'scheme : pointsToScheme B S hS U z' = I.subschemeι z := by
       rw [hz', pointsToScheme_pointsMap_yoneda_map, ← schemePointsHomeomorph_apply,
         Homeomorph.apply_symm_apply, hmap]
-      change I.subschemeι ((e.inv ≫ e.hom) z) = I.subschemeι z
+      show I.subschemeι ((e.inv ≫ e.hom) z) = I.subschemeι z
       rw [e.inv_hom_id]
       rfl
     -- it specializes to the chart point above `ξ`, and lies over `|D|`
@@ -241,7 +240,7 @@ theorem codimension_closureSingleton_eq_one_of_isEffectiveCartierDivisor (B : Bi
       refine (schemePointsHomeomorph B S hS U).isEmbedding.isInducing.specializes_iff.1 ?_
       rw [schemePointsHomeomorph_apply, schemePointsHomeomorph_apply, hz'scheme, hscheme]
       exact hz.map I.subschemeι.continuous
-    have hz'mem : pointsMap B S hS (yoneda.obj U) g z' ∈ subspacePointSet B S hS X.obj E.val :=
+    have hz'mem : pointsMap B S hS (yoneda.obj U) g z' ∈ subspacePointSet B S hS X.1 E.1 :=
       (hrange z').2 ⟨_, rfl⟩
     -- so it has the same image as the chart point above `ξ`
     have himage : pointsMap B S hS (yoneda.obj U) g (qU.class B S hS (yoneda.obj U)) =
@@ -252,7 +251,7 @@ theorem codimension_closureSingleton_eq_one_of_isEffectiveCartierDivisor (B : Bi
       rw [← hvξ]
       exact hz'spec.map (continuous_pointsMap B S hS g)
     have heq : qU.class B S hS (yoneda.obj U) = z' :=
-      eq_of_specializes_of_pointsMap_eq_of_hasFiniteChartFibers B S hS X.property
+      eq_of_specializes_of_pointsMap_eq_of_hasFiniteChartFibers B S hS X.2
         (hasFiniteChartFibersAtEveryPoint_of_isDecentSpace B S hS hdec) U g hg _ _ himage
         hz'spec
     exact I.subschemeι.isEmbedding.injective (by rw [← hz'scheme, ← hscheme, heq])
@@ -262,11 +261,11 @@ theorem codimension_closureSingleton_eq_one_of_isEffectiveCartierDivisor (B : Bi
     rw [← hpointI]
     exact _root_.AlgebraicGeometry.ringKrullDim_stalk_eq_one_of_isEffectiveCartierDivisor I hI yI
       ⟨⟨_, mem_irreducibleComponents_closure_singleton_of_forall_specializes_eq hmin⟩, rfl⟩
-  have hchartdim := localRingDimension_eq_of_chartPoint B S hS X.property U g hg
-    (schemePoint B S hS U qU) (ξ : points B S hS X.obj) ⟨qU, rfl, hvξ⟩
+  have hchartdim := localRingDimension_eq_of_chartPoint B S hS X.2 U g hg
+    (schemePoint B S hS U qU) (ξ : points B S hS X.1) ⟨qU, rfl, hvξ⟩
   rw [hdim1] at hchartdim
-  rw [codimension_eq_localRingDimension B S hS X.property hdec
-    (IrreducibleCloseds.closureSingleton (ξ : points B S hS X.obj)) (ξ : points B S hS X.obj) rfl]
+  rw [codimension_eq_localRingDimension B S hS X.2 hdec
+    (IrreducibleCloseds.closureSingleton (ξ : points B S hS X.1)) (ξ : points B S hS X.1) rfl]
   exact_mod_cast hchartdim
 
 /-! ### Stacks 0EPZ, part (2) -/
@@ -292,9 +291,9 @@ theorem deltaDimensionIrreducible_closureSingleton_isEffectiveCartierDivisor
     (hn : deltaDimensionClosed D sX hX Set.univ isClosed_univ = (n : EInt))
     (E : ClosedSubspaces D.site D.base D.base_mem X)
     (hE : IsEffectiveCartierDivisor D.site D.base D.base_mem ⟨X, hX.1⟩ E)
-    {W : Set (subspacePointSet D.site D.base D.base_mem X E.val)}
-    (hW : W ∈ irreducibleComponents (subspacePointSet D.site D.base D.base_mem X E.val))
-    {ξ : subspacePointSet D.site D.base D.base_mem X E.val} (hξ : IsGenericPoint ξ W) :
+    {W : Set (subspacePointSet D.site D.base D.base_mem X E.1)}
+    (hW : W ∈ irreducibleComponents (subspacePointSet D.site D.base D.base_mem X E.1))
+    {ξ : subspacePointSet D.site D.base D.base_mem X E.1} (hξ : IsGenericPoint ξ W) :
     deltaDimensionIrreducible D sX hX
         (IrreducibleCloseds.closureSingleton (ξ : points D.site D.base D.base_mem X)) =
       n - 1 := by

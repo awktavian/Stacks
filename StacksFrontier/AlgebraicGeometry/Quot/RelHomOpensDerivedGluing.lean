@@ -108,7 +108,7 @@ theorem triangle_inv_comp_homOf_cochainRes {V W : Opens X₀} (h : V ≤ W)
   ext p
   simp only [HomologicalComplex.comp_f, NatTrans.mapHomologicalComplex_app_f,
     Functor.mapHomologicalComplex_map_f, Cocycle.homOf_f]
-  change _ ≫ P.relHomMap κ (K.X p) (L.X p) (homOfLE h)
+  show _ ≫ P.relHomMap κ (K.X p) (L.X p) (homOfLE h)
     ((z : Cochain (P.legComplex κ K W) (P.legComplex κ L W) 0).v p p (add_zero p)) = _
   simp only [relHomMap, Functor.conjHom, Iso.inv_hom_id_app_assoc]
 
@@ -174,13 +174,13 @@ theorem cocycleClass_eq_iff (hQ : ∀ a, E.Q a = DerivedCategory.Qh)
     (z z' : Cocycle (P.legComplex κ K W) (P.legComplex κ L W) 0) :
     P.cocycleClass E κ K L hα W z = P.cocycleClass E κ K L hα W z' ↔
       ∃ c : Cochain (P.legComplex κ K W) (P.legComplex κ L W) (-1),
-        δ (-1) 0 c = z.val - z'.val := by
+        δ (-1) 0 c = z.1 - z'.1 := by
   have hk : (E.Q (π.obj W)).map
         ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map (Cocycle.homOf z)) =
       (E.Q (π.obj W)).map
         ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map (Cocycle.homOf z')) ↔
       ∃ c : Cochain (P.legComplex κ K W) (P.legComplex κ L W) (-1),
-        δ (-1) 0 c = z.val - z'.val := by
+        δ (-1) 0 c = z.1 - z'.1 := by
     rw [hQ]
     exact CochainComplex.IsKInjective.Qh_map_quotient_map_homOf_eq_iff z z'
   rw [cocycleClass, cocycleClass]
@@ -250,7 +250,7 @@ theorem existsUnique_relHomMap_glue (hQ : ∀ a, E.Q a = DerivedCategory.Qh)
     P.exists_δ_eq_of_ext_neg_one E κ K L hQ hα W (hneg W) z hz
   have hbd : ∀ W (z z' : Cocycle (P.legComplex κ K W) (P.legComplex κ L W) 0),
       P.cocycleClass E κ K L hα W z = P.cocycleClass E κ K L hα W z' ↔
-        ∃ c : Cochain (P.legComplex κ K W) (P.legComplex κ L W) (-1), δ (-1) 0 c = z.val - z'.val :=
+        ∃ c : Cochain (P.legComplex κ K W) (P.legComplex κ L W) (-1), δ (-1) 0 c = z.1 - z'.1 :=
     fun W z z' =>
       have := hKi W
       P.cocycleClass_eq_iff E κ K L hQ hα W z z'

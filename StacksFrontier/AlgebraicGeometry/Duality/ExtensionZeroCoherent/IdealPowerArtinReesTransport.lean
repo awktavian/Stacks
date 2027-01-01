@@ -128,12 +128,12 @@ lemma idealPowerSub_le_inf (I : X.IdealSheafData) (n : ℕ) {L : X.Modules} (N :
     (hL : L.IsQuasicoherent) (hN : (subMod N).IsQuasicoherent) :
     idealPowerSub I n N ≤ Stacks.Algebraization.idealPowerMultiple I n L ⊓ N :=
   Stacks.Algebraization.submodule_le_of_affine _ _ fun U => by
-    have h1 : secs (idealPowerSub I n N) U.val = I.ideal U ^ n • secs N U.val :=
+    have h1 : secs (idealPowerSub I n N) U.1 = I.ideal U ^ n • secs N U.1 :=
       idealPowerSub_obj_affine I n N hN U
-    have h2 : secs (Stacks.Algebraization.idealPowerMultiple I n L ⊓ N) U.val =
-        I.ideal U ^ n • (⊤ : Submodule Γ(X, U.val) Γ(L, U.val)) ⊓ secs N U.val := by
+    have h2 : secs (Stacks.Algebraization.idealPowerMultiple I n L ⊓ N) U.1 =
+        I.ideal U ^ n • (⊤ : Submodule Γ(X, U.1) Γ(L, U.1)) ⊓ secs N U.1 := by
       rw [secs_inf, secs_idealPowerMultiple I n L hL U]
-    change secs (idealPowerSub I n N) U.val ≤ secs _ U.val
+    show secs (idealPowerSub I n N) U.1 ≤ secs _ U.1
     rw [h1, h2]
     exact le_inf (Submodule.smul_mono le_rfl le_top) Submodule.smul_le_right
 

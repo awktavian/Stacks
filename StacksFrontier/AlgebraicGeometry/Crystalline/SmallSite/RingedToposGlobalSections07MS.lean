@@ -46,25 +46,6 @@ generators (`toposGlobalSectionsRingHom_zariskiRingedHom_comp`,
 * [Stacks Project, Tag 0GMT](https://stacks.math.columbia.edu/tag/0GMT)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
-
-attribute [local instance] Crystalline.GlobalCrystallineSituation.SmallSite.abelian
-attribute [local instance] Crystalline.GlobalCrystallineSituation.SmallSite.abelian_2
-attribute [local instance]
-  Crystalline.GlobalCrystallineSituation.SmallSite.hasLeftDerivedFunctor_zariskiRingedHom
-attribute [local instance]
-  Crystalline.GlobalCrystallineSituation.SmallSite.hasSheafify_zariskiRingedTopos_addCommGrpCat
-attribute [local instance]
-  Crystalline.GlobalCrystallineSituation.SmallSite.wEqualsLocallyBijective_zariskiRingedTopos
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Sheaf AlgebraicGeometry
@@ -110,7 +91,7 @@ def zariskiBaseRingHom :
 raised to the universe `u + 1`. -/
 @[simp]
 theorem zariskiBaseRingHom_apply_val (a : Γ(Z, ⊤)) (V : (Opens Z.carrier)ᵒᵖ) :
-    (zariskiBaseRingHom Z a).val V = ULift.up ((Z.presheaf.map (homOfLE le_top).op).hom a) :=
+    (zariskiBaseRingHom Z a).1 V = ULift.up ((Z.presheaf.map (homOfLE le_top).op).hom a) :=
   rfl
 
 variable [HasDerivedCategory.{wA} (ModuleCat.{u + 1} Γ(Z, ⊤))]
@@ -163,7 +144,7 @@ theorem toposGlobalSectionsRingHom_zariskiRingedHom_comp :
   refine RingHom.ext fun a ↦ Subtype.ext (funext fun V ↦ ?_)
   refine (Stacks.Cohomology.SiteModules.globalSectionsRingHom_val_eq
     (zariskiRingedHom φ).toModulesHom (zariskiTopSectionsRestrict φ V) _).trans ?_
-  change ULift.up ((Z.presheaf.map _).hom ((φ.c.app (op ⊤)).hom
+  show ULift.up ((Z.presheaf.map _).hom ((φ.c.app (op ⊤)).hom
       ((Z'.presheaf.map (homOfLE le_top).op).hom a))) =
     ULift.up ((Z.presheaf.map (homOfLE le_top).op).hom ((Scheme.Γ.map φ.op).hom a))
   rw [presheaf_map_homOfLE_top]
@@ -181,22 +162,22 @@ variable (S : GlobalCrystallineSituation.{u})
 sends `a` to the family of its pullbacks along the structure morphisms `T ⟶ S`, with the
 sections raised to the universe `u + 1` of `crisRingedTopos S`. -/
 def crisBaseRingULift : Γ(S.S.scheme, ⊤) →+* RingCat.sectionsSubring (crisRingSheaf S).obj where
-  toFun a := ⟨fun A ↦ ULift.up ((baseRingHom S a).val A), fun g ↦
-    congrArg ULift.up ((baseRingHom S a).property g)⟩
+  toFun a := ⟨fun A ↦ ULift.up ((baseRingHom S a).1 A), fun g ↦
+    congrArg ULift.up ((baseRingHom S a).2 g)⟩
   map_one' := Subtype.ext (funext fun A ↦ congrArg ULift.up
-    (congrArg (fun x : crystallineSectionRing S ↦ x.val A) (map_one (baseRingHom S))))
+    (congrArg (fun x : crystallineSectionRing S ↦ x.1 A) (map_one (baseRingHom S))))
   map_mul' a b := Subtype.ext (funext fun A ↦ congrArg ULift.up
-    (congrArg (fun x : crystallineSectionRing S ↦ x.val A) (map_mul (baseRingHom S) a b)))
+    (congrArg (fun x : crystallineSectionRing S ↦ x.1 A) (map_mul (baseRingHom S) a b)))
   map_zero' := Subtype.ext (funext fun A ↦ congrArg ULift.up
-    (congrArg (fun x : crystallineSectionRing S ↦ x.val A) (map_zero (baseRingHom S))))
+    (congrArg (fun x : crystallineSectionRing S ↦ x.1 A) (map_zero (baseRingHom S))))
   map_add' a b := Subtype.ext (funext fun A ↦ congrArg ULift.up
-    (congrArg (fun x : crystallineSectionRing S ↦ x.val A) (map_add (baseRingHom S) a b)))
+    (congrArg (fun x : crystallineSectionRing S ↦ x.1 A) (map_add (baseRingHom S) a b)))
 
 /-- The section of `crisBaseRingULift S a` at a thickening `A` is the section of
 `baseRingHom S a` at `A`, raised to the universe `u + 1`. -/
 @[simp]
 theorem crisBaseRingULift_apply_val (a : Γ(S.S.scheme, ⊤)) (A : (CrystallineThickening S)ᵒᵖ) :
-    (crisBaseRingULift S a).val A = ULift.up ((baseRingHom S a).val A) :=
+    (crisBaseRingULift S a).1 A = ULift.up ((baseRingHom S a).1 A) :=
   rfl
 
 /-- **The ring map on global sections of `τ_{X/S}` is the pullback of functions along the
@@ -214,12 +195,12 @@ theorem toposGlobalSectionsRingHom_structureRingedHom_comp :
   refine (Stacks.Cohomology.SiteModules.globalSectionsRingHom_val_eq
     (structureRingedHom S).toModulesHom (structureProjection S ⊤ j) _).trans ?_
   refine (structureRingedHom_forgetFSharp_proj S ⊤ _ j).trans ?_
-  change ULift.up ((A.unop.obj.toBase.hom.appLE ⊤ ⊤ _).hom
+  show ULift.up ((A.unop.obj.toBase.hom.appLE ⊤ ⊤ _).hom
       ((S.S.scheme.presheaf.map (homOfLE le_top).op).hom a)) =
     ULift.up ((Scheme.Γ.map A.unop.obj.toBase.hom.op).hom a)
   rw [presheaf_map_homOfLE_top, Scheme.Hom.appLE, Scheme.Γ_map_op]
   refine congrArg ULift.up ?_
-  change (A.unop.obj.thickening.target.scheme.presheaf.map (homOfLE _).op).hom
+  show (A.unop.obj.thickening.target.scheme.presheaf.map (homOfLE _).op).hom
       ((A.unop.obj.toBase.hom.appTop).hom a) = (A.unop.obj.toBase.hom.appTop).hom a
   rw [presheaf_map_homOfLE_top]
   rfl
@@ -248,11 +229,8 @@ def crisRingedGlobalSectionsIso :
 
 /-- The equivalence `crisModuleEquivalence S` is additive, its functor being
 `...SmallSite.moduleRingULiftUp S`. -/
-theorem additive_crisModuleEquivalence_functor : (crisModuleEquivalence S).functor.Additive :=
+instance additive_crisModuleEquivalence_functor : (crisModuleEquivalence S).functor.Additive :=
   additive_moduleRingULiftUp S
-
-attribute [local instance]
-  Crystalline.GlobalCrystallineSituation.SmallSite.additive_crisModuleEquivalence_functor
 
 variable [HasDerivedCategory.{wS} (ModuleSheaf S)]
   [HasDerivedCategory.{wA} (ModuleCat.{u + 1} Γ(S.S.scheme, ⊤))]
@@ -289,9 +267,6 @@ def tauDerivedGlobalSectionsIso (F : ModuleSheaf S) :
       ((DerivedCategory.Plus.singleFunctor _ 0).obj F)
 
 end CrystallineGlobalSections
-
-attribute [local instance]
-  Crystalline.GlobalCrystallineSituation.SmallSite.additive_crisModuleEquivalence_functor
 
 /-! ### The base change map on global sections along a morphism of divided power bases -/
 

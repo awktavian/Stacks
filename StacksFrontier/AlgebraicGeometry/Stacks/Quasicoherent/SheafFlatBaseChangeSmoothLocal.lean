@@ -92,12 +92,12 @@ variable {𝒳 : Type v} [Category.{w} 𝒳] (p : 𝒳 ⥤ BigFppfOver B S hS) (
 the small étale site: locally injective and locally surjective. -/
 abbrev IsLocallyBijectiveComparison {a y : 𝒳} (ψ : a ⟶ y) : Prop :=
   Presheaf.IsLocallyInjective
-      (SmallEtale.topology E (p.obj a).left.obj (contains_base B E h S hS p a))
+      (SmallEtale.topology E (p.obj a).left.1 (contains_base B E h S hS p a))
       ((PresheafOfModules.toPresheaf _).map
         (restrictModulePullbackComparisonUnivLE B E h S hS p hp ψ (etaleTopology B)
           (etaleTopology_le_topology B) F)) ∧
     Presheaf.IsLocallySurjective
-      (SmallEtale.topology E (p.obj a).left.obj (contains_base B E h S hS p a))
+      (SmallEtale.topology E (p.obj a).left.1 (contains_base B E h S hS p a))
       ((PresheafOfModules.toPresheaf _).map
         (restrictModulePullbackComparisonUnivLE B E h S hS p hp ψ (etaleTopology B)
           (etaleTopology_le_topology B) F))
@@ -146,7 +146,7 @@ theorem isLocallyBijective_pullback_map_of_etale {a x y : 𝒳} (β : a ⟶ x) (
     (hβ : Etale (B.inclusion.map (p.map β).left))
     (h₀ : IsLocallyBijectiveComparison B E h S hS p hp F (β ≫ φ)) :
     Presheaf.IsLocallyInjective
-        (SmallEtale.topology E (p.obj a).left.obj (contains_base B E h S hS p a))
+        (SmallEtale.topology E (p.obj a).left.1 (contains_base B E h S hS p a))
         ((PresheafOfModules.toPresheaf _).map ((PresheafOfModules.pullback.{u}
           (F := smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p β))
           (smallEtaleStructureComparison B E h S hS p hp β (etaleTopology B)
@@ -154,7 +154,7 @@ theorem isLocallyBijective_pullback_map_of_etale {a x y : 𝒳} (β : a ⟶ x) (
           (restrictModulePullbackComparisonUnivLE B E h S hS p hp φ (etaleTopology B)
             (etaleTopology_le_topology B) F))) ∧
       Presheaf.IsLocallySurjective
-        (SmallEtale.topology E (p.obj a).left.obj (contains_base B E h S hS p a))
+        (SmallEtale.topology E (p.obj a).left.1 (contains_base B E h S hS p a))
         ((PresheafOfModules.toPresheaf _).map ((PresheafOfModules.pullback.{u}
           (F := smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p β))
           (smallEtaleStructureComparison B E h S hS p hp β (etaleTopology B)
@@ -351,8 +351,7 @@ theorem hasSheafFlatBaseChangeProperty_iff_of_isSmooth_jointlySurjective
         (etaleTopology_le_topology B)
         ((stackModulePresheafPullback.{u, w, u} B S hS (f j)).obj F) :=
   ⟨fun hfbc j => hasSheafFlatBaseChangeProperty_modulePresheafPullback B E h S hS
-      𝒳.val.val.p 𝒳.val.isFiberedInGroupoids (CatFiberedInGroupoids.homFunctor (f j).hom)
-      (isFiberedInGroupoids_homFunctor_comp B S hS (f j).hom) F hF hfbc,
+      𝒳.val.val.p 𝒳.val.isFiberedInGroupoids _ _ F hF hfbc,
     hasSheafFlatBaseChangeProperty_of_isSmooth_jointlySurjective B E h S hS f hsmooth hjs F hF⟩
 
 end AlgebraicGeometry.Stack

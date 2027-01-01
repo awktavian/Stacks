@@ -63,7 +63,7 @@ noncomputable def pushoutAlongData (P : AlgebraExtension a M) : PresentationPush
           (PresheafOfModules.naturality_apply φ.val f (P.kernelPreimage g))
       smul_eq_zero := fun U g m => by
         have h : (show (underlyingRingSheaf O).obj.obj U from
-            P.reduction.hom.app U (g : P.extension.obj.obj U)) = 0 := RingHom.mem_ker.1 g.property
+            P.reduction.hom.app U (g : P.extension.obj.obj U)) = 0 := RingHom.mem_ker.1 g.2
         have h2 : (show (underlyingRingSheaf O).obj.obj U from
               P.reduction.hom.app U (g : P.extension.obj.obj U)) •
             (show N.val.obj U from m) = 0 := by
@@ -104,7 +104,7 @@ theorem pushoutAlong_hom_ext {P : AlgebraExtension a M} {Q : AlgebraExtension a 
     {g₁ g₂ : pushoutAlong φ P ⟶ Q}
     (h : (pushoutAlongι φ P).hom ≫ g₁.hom = (pushoutAlongι φ P).hom ≫ g₂.hom) : g₁ = g₂ :=
   MapAlong.ext_of_comp ((fibreFst P P).comp (pushoutAlongι φ P)) (by
-    change (fibreFst P P).comp ((pushoutAlongι φ P).comp g₁ (Category.comp_id φ)) =
+    show (fibreFst P P).comp ((pushoutAlongι φ P).comp g₁ (Category.comp_id φ)) =
       (fibreFst P P).comp ((pushoutAlongι φ P).comp g₂ (Category.comp_id φ))
     exact congrArg (fibreFst P P).comp (MapAlong.ext h))
 

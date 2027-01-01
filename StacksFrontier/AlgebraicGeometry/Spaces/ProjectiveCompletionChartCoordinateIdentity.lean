@@ -42,19 +42,20 @@ attribute [local implicit_reducible] AlgebraicGeometry.Space.smallEtaleRingedSit
   AlgebraicGeometry.BigFppfOver.siteMapOver
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-    (E : Modules.{u, u} B S hS X.obj X.property) {r : ℕ}
-    (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property) E r)
-    {V : SmallEtale B S hS X.obj} (m : V ⟶ bundleBaseChart X)
+    (E : Modules.{u, u} B S hS X.1 X.2) {r : ℕ}
+    (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2) E r)
+    [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree
+      (show SheafOfModules.{u} (structureRingSheaf B S hS X) from E)]
+    {V : SmallEtale B S hS X.1} (m : V ⟶ bundleBaseChart X)
 
 /-- The chart `U_V ⟶ U ⟶ P` is `U_V ⟶ P_U ⟶ P`, on points. -/
 theorem affinePartChartOverChart_hom_comp :
-    (affinePartChartOverChart E hr m).obj.hom ≫ (projectiveCompletionAffinePartHom E hr).hom =
+    (affinePartChartOverChart E hr m).1.hom ≫ (projectiveCompletionAffinePartHom E hr).hom =
       yoneda.map (affinePartOverChartToPresenting E hr m) ≫
-        (presentationChart (@projectiveBundleChartPresentation B S hS X (addUnit X.property E)
-          (isQuasicoherentOnSite_addUnit hr) (isFiniteLocallyFreeOnSite_addUnit hr))).obj.hom := by
-  have h := (@isPullback_splitEpiComplementChart B S hS X (addUnit X.property E) E
-    (isQuasicoherentOnSite_addUnit hr)
-    (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
+        (presentationChart (@projectiveBundleChartPresentation B S hS X (addUnit X.2 E)
+          (isQuasicoherentOnSite_addUnit hr) (isFiniteLocallyFreeOnSite_addUnit hr))).1.hom := by
+  have h := (@isPullback_splitEpiComplementChart B S hS X (addUnit X.2 E) E
+    (isQuasicoherentOnSite_addUnit hr) (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
     biprod.fst biprod.inl biprod.inl_fst (isFiniteLocallyFreeOnSite_addUnit hr)
     hr.isFiniteLocallyFreeOnSite V m).w
   refine h.trans ?_
@@ -63,22 +64,23 @@ theorem affinePartChartOverChart_hom_comp :
 /-- The chart `U_V ⟶ U` followed by `ι : U ⟶ P` is `U_V ⟶ P_U ⟶ P`. -/
 theorem representedSpaceMap_affinePartOverChartToPresenting_comp_atlas :
     representedSpaceMap B S hS (affinePartOverChartToPresenting E hr m) ≫
-        @projectiveBundleAtlas B S hS X (addUnit X.property E) (isQuasicoherentOnSite_addUnit hr)
+        @projectiveBundleAtlas B S hS X (addUnit X.2 E) (isQuasicoherentOnSite_addUnit hr)
           (isFiniteLocallyFreeOnSite_addUnit hr) =
       chartToSpace B S hS _ (affinePartChartOverChart E hr m) ≫
         projectiveCompletionAffinePartHom E hr :=
   ObjectProperty.hom_ext _ (affinePartChartOverChart_hom_comp E hr m).symm
 
+omit [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree
+      (show SheafOfModules.{u} (structureRingSheaf B S hS X) from E)] in
 /-- The presenting chart of `P` followed by `π : P ⟶ X` is `P_U ⟶ U_X ⟶ X`, on points. -/
 theorem presentationChart_projectiveCompletion_hom_comp :
-    (presentationChart (@projectiveBundleChartPresentation B S hS X (addUnit X.property E)
-          (isQuasicoherentOnSite_addUnit hr) (isFiniteLocallyFreeOnSite_addUnit hr))).obj.hom ≫
+    (presentationChart (@projectiveBundleChartPresentation B S hS X (addUnit X.2 E)
+          (isQuasicoherentOnSite_addUnit hr) (isFiniteLocallyFreeOnSite_addUnit hr))).1.hom ≫
         (projectiveCompletionProj E hr).hom =
-      yoneda.map (@projectiveBundleChartProj B S hS X (addUnit X.property E)
+      yoneda.map (@projectiveBundleChartProj B S hS X (addUnit X.2 E)
           (isQuasicoherentOnSite_addUnit hr) (isFiniteLocallyFreeOnSite_addUnit hr)) ≫
-        (bundleBaseChart X).obj.hom :=
-  (@isPullback_projectiveBundleProj B S hS X (addUnit X.property E)
-      (isQuasicoherentOnSite_addUnit hr)
+        (bundleBaseChart X).1.hom :=
+  (@isPullback_projectiveBundleProj B S hS X (addUnit X.2 E) (isQuasicoherentOnSite_addUnit hr)
     (isFiniteLocallyFreeOnSite_addUnit hr)).w
 
 /-- **The identification `u^*𝒪_X ≅ 𝒪_U` through `ι^*𝒪_P` sends the unit section to `1` at the
@@ -96,10 +98,10 @@ theorem modulePullbackUnitCompIso_inv_comp_unitIso_unit_affinePartChart :
             (op (affinePartChartOverChart E hr m))) := by
   have h := modulePullbackUnitCompIso_inv_comp_unitIso_unit (projectiveCompletionAffinePartHom E hr)
     (projectiveCompletionProj E hr) (Uc := affinePartChartOverChart E hr m)
-    (W := presentationChart (@projectiveBundleChartPresentation B S hS X (addUnit X.property E)
+    (W := presentationChart (@projectiveBundleChartPresentation B S hS X (addUnit X.2 E)
           (isQuasicoherentOnSite_addUnit hr) (isFiniteLocallyFreeOnSite_addUnit hr)))
     (V := bundleBaseChart X) (affinePartOverChartToPresenting E hr m)
-    (@projectiveBundleChartProj B S hS X (addUnit X.property E)
+    (@projectiveBundleChartProj B S hS X (addUnit X.2 E)
           (isQuasicoherentOnSite_addUnit hr) (isFiniteLocallyFreeOnSite_addUnit hr))
     (affinePartChartOverChart_hom_comp E hr m)
     (presentationChart_projectiveCompletion_hom_comp E hr)
@@ -108,17 +110,15 @@ theorem modulePullbackUnitCompIso_inv_comp_unitIso_unit_affinePartChart :
 /-- The morphism `A = U ×_X V ⟶ V` of the site, in the spelling of the readings. -/
 abbrev affinePartChartToChart :
     chartFppfObject B S hS (projectiveCompletionAffinePart E hr) (affinePartChartOverChart E hr m) ⟶
-      (SmallEtale.toOver B S hS X.obj).obj V :=
-  (@splitEpiComplementChartHom B S hS X (addUnit X.property E) E
-      (isQuasicoherentOnSite_addUnit hr)
-          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
+      (SmallEtale.toOver B S hS X.1).obj V :=
+  (@splitEpiComplementChartHom B S hS X (addUnit X.2 E) E
+      (isQuasicoherentOnSite_addUnit hr) (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
       biprod.fst biprod.inl biprod.inl_fst (isFiniteLocallyFreeOnSite_addUnit hr)
       hr.isFiniteLocallyFreeOnSite V m :
     chartFppfObject B S hS (projectiveCompletionAffinePart E hr) (affinePartChartOverChart E hr m) ⟶
-      (@projectiveBundleChartFamily B S hS X (addUnit X.property E)
-          (isQuasicoherentOnSite_addUnit hr)
+      (@projectiveBundleChartFamily B S hS X (addUnit X.2 E) (isQuasicoherentOnSite_addUnit hr)
         (isFiniteLocallyFreeOnSite_addUnit hr)).site V) ≫
-    (@projectiveBundleChartFamily B S hS X (addUnit X.property E) (isQuasicoherentOnSite_addUnit hr)
+    (@projectiveBundleChartFamily B S hS X (addUnit X.2 E) (isQuasicoherentOnSite_addUnit hr)
       (isFiniteLocallyFreeOnSite_addUnit hr)).siteToChart V
 
 /-- The morphism `A = U ×_X V ⟶ V` followed by `V ⟶ X` is the chart `A ⟶ U` followed by
@@ -134,13 +134,12 @@ abbrev affinePartChartToChartBundle :
     (BigFppfOver.toScheme B S hS).obj
         (chartFppfObject B S hS (projectiveCompletionAffinePart E hr)
           (affinePartChartOverChart E hr m)) ⟶
-      @chartBundle B S hS X (addUnit X.property E) (isQuasicoherentOnSite_addUnit hr) V :=
-  @chartBundleHomOfSite B S hS X (addUnit X.property E) (isQuasicoherentOnSite_addUnit hr)
+      @chartBundle B S hS X (addUnit X.2 E) (isQuasicoherentOnSite_addUnit hr) V :=
+  @chartBundleHomOfSite B S hS X (addUnit X.2 E) (isQuasicoherentOnSite_addUnit hr)
     (isFiniteLocallyFreeOnSite_addUnit hr) V
     (chartFppfObject B S hS (projectiveCompletionAffinePart E hr) (affinePartChartOverChart E hr m))
-    (@splitEpiComplementChartHom B S hS X (addUnit X.property E) E
-      (isQuasicoherentOnSite_addUnit hr)
-          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
+    (@splitEpiComplementChartHom B S hS X (addUnit X.2 E) E
+      (isQuasicoherentOnSite_addUnit hr) (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
       biprod.fst biprod.inl biprod.inl_fst (isFiniteLocallyFreeOnSite_addUnit hr)
       hr.isFiniteLocallyFreeOnSite V m)
 
@@ -148,7 +147,7 @@ abbrev affinePartChartToChartBundle :
 morphism of schemes underlying `A ⟶ V`. -/
 theorem affinePartChartToChartBundle_comp :
     affinePartChartToChartBundle E hr m ≫
-        @chartBundleToChart B S hS X (addUnit X.property E) (isQuasicoherentOnSite_addUnit hr) V =
+        @chartBundleToChart B S hS X (addUnit X.2 E) (isQuasicoherentOnSite_addUnit hr) V =
       _root_.AlgebraicGeometry.SmallEtale.schemeHom (associatedBigEtaleSite B)
         (affinePartChartToChart E hr m).left :=
   rfl
@@ -158,31 +157,28 @@ abbrev affinePartChartTwist :
     ((BigFppfOver.toScheme B S hS).obj
       (chartFppfObject B S hS (projectiveCompletionAffinePart E hr)
         (affinePartChartOverChart E hr m))).Modules :=
-  haveI := @isQuasicoherent_chartBundleModule B S hS X (addUnit X.property E)
+  haveI := @isQuasicoherent_chartBundleModule B S hS X (addUnit X.2 E)
     (isQuasicoherentOnSite_addUnit hr) V
   (Scheme.Modules.pullback (affinePartChartToChartBundle E hr m)).obj
-    (Stacks.RelativeProj.tautologicalDatum (chartBundleModule (addUnit X.property E) V)).twist
+    (Stacks.RelativeProj.tautologicalDatum (chartBundleModule (addUnit X.2 E) V)).twist
 
 /-- The reading of `σ₀` on `V` followed by the pulled-back tautological quotient of
 `𝐏((ℰ ⊕ 𝒪)|_V)` along `A ⟶ 𝐏((ℰ ⊕ 𝒪)|_V)`. -/
-abbrev affinePartChartQuotientMap {M : Modules.{u, u} B S hS X.obj X.property} (σ₀ : M ⟶
-    addUnit X.property E) :
-    haveI := @isQuasicoherent_chartBundleModule B S hS X (addUnit X.property E)
+abbrev affinePartChartQuotientMap {M : Modules.{u, u} B S hS X.1 X.2} (σ₀ : M ⟶ addUnit X.2 E) :
+    haveI := @isQuasicoherent_chartBundleModule B S hS X (addUnit X.2 E)
       (isQuasicoherentOnSite_addUnit hr) V
     (Scheme.Modules.pullback
       (_root_.AlgebraicGeometry.SmallEtale.schemeHom (associatedBigEtaleSite B)
         (affinePartChartToChart E hr m).left)).obj
         (schemeReading M (chartToSpace B S hS X V)) ⟶
       (Scheme.Modules.pullback (affinePartChartToChartBundle E hr m)).obj
-        (Stacks.RelativeProj.tautologicalDatum
-            (chartBundleModule (addUnit X.property E) V)).twist :=
-  haveI := @isQuasicoherent_chartBundleModule B S hS X (addUnit X.property E)
+        (Stacks.RelativeProj.tautologicalDatum (chartBundleModule (addUnit X.2 E) V)).twist :=
+  haveI := @isQuasicoherent_chartBundleModule B S hS X (addUnit X.2 E)
     (isQuasicoherentOnSite_addUnit hr) V
   (Scheme.Modules.pullback (_root_.AlgebraicGeometry.SmallEtale.schemeHom (associatedBigEtaleSite B)
       (affinePartChartToChart E hr m).left)).map
     (schemeReadingMap (chartToSpace B S hS X V) σ₀) ≫
-    (Stacks.RelativeProj.tautologicalDatum
-        (chartBundleModule (addUnit X.property E) V)).overQuotientMap
+    (Stacks.RelativeProj.tautologicalDatum (chartBundleModule (addUnit X.2 E) V)).overQuotientMap
       (affinePartChartToChartBundle E hr m) (affinePartChartToChartBundle_comp E hr m)
 
 end AlgebraicGeometry.Space

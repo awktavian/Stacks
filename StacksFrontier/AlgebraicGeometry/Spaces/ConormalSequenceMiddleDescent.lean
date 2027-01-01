@@ -56,7 +56,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The structure map of Stacks 03G8 as a homomorphism of sheaves of *commutative* rings acts on
 local sections by the same map as the ring-valued one. -/
-theorem structureSharpCommRing_app_apply (i : Zs ⟶ X) (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+theorem structureSharpCommRing_app_apply (i : Zs ⟶ X) (U : (SmallEtale B S hS X.1)ᵒᵖ)
     (a : ToType ((structureRingSheaf B S hS X).obj.obj U)) :
     ((structureSharpCommRing B S hS i).hom.app U) a =
       ((structureSharp B S hS i).hom.app U).hom a :=
@@ -68,8 +68,8 @@ theorem structureSharpCommRing_app_apply (i : Zs ⟶ X) (U : (SmallEtale B S hS 
 /-- **The kernel of the structure map of `i` is contained in the defining ideal of `Z`**, chart by
 chart: every local section of `𝒪_X` that the structure map of `i` sends to zero lies in the
 defining ideal of `Z`. -/
-abbrev StructureSharpKernelLeDefiningIdeal (Z : ClosedSubspaces B S hS X.obj) (i : Zs ⟶ X) : Prop :=
-  ∀ (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+abbrev StructureSharpKernelLeDefiningIdeal (Z : ClosedSubspaces B S hS X.1) (i : Zs ⟶ X) : Prop :=
+  ∀ (U : (SmallEtale B S hS X.1)ᵒᵖ)
     (a : ToType ((structureRingSheaf B S hS X).obj.obj U)),
     ((structureSharpCommRing B S hS i).hom.app U) a = 0 →
       a ∈ definingIdealAt B S hS X Z U
@@ -78,7 +78,7 @@ abbrev StructureSharpKernelLeDefiningIdeal (Z : ClosedSubspaces B S hS X.obj) (i
 `AlgebraicGeometry.Space.StructureSharpKernelLeDefiningIdeal`: its structure map has the defining
 ideal sheaf for kernel. -/
 theorem structureSharpKernelLeDefiningIdeal_subspaceInclusion
-    (Z : ClosedSubspaces B S hS X.obj) :
+    (Z : ClosedSubspaces B S hS X.1) :
     StructureSharpKernelLeDefiningIdeal B S hS Z (subspaceInclusion B S hS X Z) :=
   fun U a ha ↦ (mem_definingIdealAt_iff B S hS X Z U a).2
     ((structureSharpCommRing_app_apply B S hS (subspaceInclusion B S hS X Z) U a).symm.trans ha)
@@ -86,13 +86,13 @@ theorem structureSharpKernelLeDefiningIdeal_subspaceInclusion
 /-- **The derivation of `𝒪_Z` attached to a morphism out of the middle term of the conormal
 sequence of Stacks 05ZA annihilating the first arrow**: the descent along the structure map of
 `i` of the `B`-derivation of `𝒪_X` with values in `i_*W` that Equation (0619) attaches to `θ`. -/
-noncomputable def conormalSequenceMiddleDerivation (Z : ClosedSubspaces B S hS X.obj) (b : X ⟶ Bb)
+noncomputable def conormalSequenceMiddleDerivation (Z : ClosedSubspaces B S hS X.1) (b : X ⟶ Bb)
     (i : Zs ⟶ X) (hi : StructureSharpKillsDefiningIdeal B S hS Z i)
     (hker : StructureSharpKernelLeDefiningIdeal B S hS Z i)
-    (hclosed : IsClosedImmersion B S hS i.hom) (W : Modules.{u, u} B S hS Zs.obj Zs.property)
+    (hclosed : IsClosedImmersion B S hS i.hom) (W : Modules.{u, u} B S hS Zs.1 Zs.2)
     (θ : (modulePullback B S hS i).obj (sheafOfDifferentials B S hS b) ⟶ W)
     (hθ : conormalSequenceFirstMapAt B S hS Z b i hi ≫ θ = 0) :
-    PresheafOfModulesOfCommRing.Derivation' W.val (structureSharpInverseImage B S hS (i ≫ b)).hom :=
+    W.val.Derivation' (structureSharpInverseImage B S hS (i ≫ b)).hom :=
   (directImageDerivationKernelEquiv B S hS i hclosed b W).symm
     ⟨derivationDirectImageEquiv B S hS i b W θ,
       fun U x hx ↦ derivationDirectImageEquiv_d_eq_zero_of_mem B S hS Z b i hi W θ hθ U x
@@ -102,10 +102,10 @@ noncomputable def conormalSequenceMiddleDerivation (Z : ClosedSubspaces B S hS X
 term of the conormal sequence of Stacks 05ZA annihilating the first arrow**: the morphism
 attached by the universal property of Stacks 04CT to
 `AlgebraicGeometry.Space.conormalSequenceMiddleDerivation`. -/
-noncomputable def conormalSequenceMiddleDesc (Z : ClosedSubspaces B S hS X.obj) (b : X ⟶ Bb)
+noncomputable def conormalSequenceMiddleDesc (Z : ClosedSubspaces B S hS X.1) (b : X ⟶ Bb)
     (i : Zs ⟶ X) (hi : StructureSharpKillsDefiningIdeal B S hS Z i)
     (hker : StructureSharpKernelLeDefiningIdeal B S hS Z i)
-    (hclosed : IsClosedImmersion B S hS i.hom) (W : Modules.{u, u} B S hS Zs.obj Zs.property)
+    (hclosed : IsClosedImmersion B S hS i.hom) (W : Modules.{u, u} B S hS Zs.1 Zs.2)
     (θ : (modulePullback B S hS i).obj (sheafOfDifferentials B S hS b) ⟶ W)
     (hθ : conormalSequenceFirstMapAt B S hS Z b i hi ≫ θ = 0) :
     sheafOfDifferentials B S hS (i ≫ b) ⟶ W :=

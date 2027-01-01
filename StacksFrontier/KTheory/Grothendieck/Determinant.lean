@@ -91,7 +91,7 @@ private noncomputable def detModuleEquivDirectSum
   exact (TensorProduct.congr eM eN).trans
     ((ProjectiveDeterminant.determinantTensorDeterminantEquiv_of_exact (LinearMap.inl R _ _)
       (LinearMap.snd R _ _) LinearMap.inl_injective Function.Exact.inl_snd
-      LinearMap.snd_surjective).val.trans eMN.symm)
+      LinearMap.snd_surjective).1.trans eMN.symm)
 
 private noncomputable def detClass {R : Type u} [CommRing R] (M : FGProj R) :
     Additive (CommRing.Pic R) := by

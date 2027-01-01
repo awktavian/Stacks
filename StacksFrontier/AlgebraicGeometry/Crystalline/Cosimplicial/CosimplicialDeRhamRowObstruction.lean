@@ -83,13 +83,6 @@ discharge it from [Stacks, Tag 07LD].
 * [Stacks Project, Lemma 60.19.3, Tag 07LA](https://stacks.math.columbia.edu/tag/07LA)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -213,7 +206,7 @@ variable {A : Type u} [CommRing A] (E : CosimplicialDPAlgebra.{u, v} A) (p : ℕ
 `Crystalline.completedFormsDifferential_one`. -/
 public theorem structureNabla_one (b : ℕ) :
     (E.structurePair p).nabla b (1 : E.completedRing p b) = 0 := by
-  change toCompletedTensor p (E.completedRing p b) (E.forms p 1 b) (E.completedRing p b)
+  show toCompletedTensor p (E.completedRing p b) (E.forms p 1 b) (E.completedRing p b)
     ((1 : E.completedRing p b) ⊗ₜ[E.completedRing p b]
       completedFormsDifferential p A (E.dividedPowers b) 1) = 0
   rw [completedFormsDifferential_one, TensorProduct.tmul_zero, map_zero]

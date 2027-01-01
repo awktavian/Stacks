@@ -130,10 +130,10 @@ private lemma exists_opens_preimage_eq_and_surjective {X X' : Scheme.{u}} {i : X
     rw [show H.symm (i y) = y from H.symm_apply_apply y]
   refine ⟨H.opensCongr V, hpre, ?_⟩
   intro z
-  obtain ⟨y, hy⟩ := hi.2 z.val
+  obtain ⟨y, hy⟩ := hi.2 z.1
   have hyU : y ∈ i ⁻¹ᵁ H.opensCongr V := by
     change i y ∈ H.opensCongr V
-    simpa [hy] using z.property
+    simpa [hy] using z.2
   let y' : (i ⁻¹ᵁ H.opensCongr V).toScheme := ⟨y, hyU⟩
   refine ⟨y', ?_⟩
   apply Subtype.ext
@@ -228,10 +228,10 @@ private lemma exists_comp_point {S : Scheme.{u}}
   let q : (pullback G.source G.target).left := l.left p
   have hq₁ : (pullback.fst G.source G.target).left q = a := by
     have hproj := congrArg (fun f : T ⟶ G.arrows => f.left p) (pullback.lift_fst u v huv)
-    exact hproj.trans hp₁
+    simpa [q, l, u] using hproj.trans hp₁
   have hq₂ : (pullback.snd G.source G.target).left q = b := by
     have hproj := congrArg (fun f : T ⟶ G.arrows => f.left p) (pullback.lift_snd u v huv)
-    exact hproj.trans hp₂
+    simpa [q, l, v] using hproj.trans hp₂
   refine ⟨G.comp.left q, ?_, ?_⟩
   · have hs := congrArg (fun f => f.left.base q) G.source_comp
     simpa [Scheme.Hom.comp_base, TopCat.coe_comp, Function.comp_apply, hq₂] using hs
@@ -311,9 +311,9 @@ private lemma exists_component_of_mem_orbitUnion {S : Scheme.{u}}
       G.source.left r = x i ∧ G.target.left r = y) →
         ∃ Z ∈ irreducibleComponents G.objects.left, IsGenericPoint y Z)
     (p : {y // y ∈ orbitUnion G x}) :
-    ∃ Z ∈ irreducibleComponents G.objects.left, IsGenericPoint p.val Z := by
-  obtain ⟨i, r, hrs, hrt⟩ := Set.mem_iUnion.mp p.property
-  exact hx i p.val ⟨r, hrs, hrt⟩
+    ∃ Z ∈ irreducibleComponents G.objects.left, IsGenericPoint p.1 Z := by
+  obtain ⟨i, r, hrs, hrt⟩ := Set.mem_iUnion.mp p.2
+  exact hx i p.1 ⟨r, hrs, hrt⟩
 
 private theorem exists_pairwise_disjoint_affine_orbit_neighborhoods
     {S : Scheme.{u}} (G : Stacks.Groupoids.GroupoidScheme S)
@@ -323,7 +323,7 @@ private theorem exists_pairwise_disjoint_affine_orbit_neighborhoods
       G.source.left r = x i ∧ G.target.left r = y) →
         ∃ Z ∈ irreducibleComponents G.objects.left, IsGenericPoint y Z) :
     ∃ V : {y // y ∈ orbitUnion G x} → G.objects.left.Opens,
-      (∀ p, IsAffineOpen (V p)) ∧ (∀ p, p.val ∈ V p) ∧
+      (∀ p, IsAffineOpen (V p)) ∧ (∀ p, p.1 ∈ V p) ∧
       Pairwise (fun p q => Disjoint (V p) (V q)) ∧
       IsAffineOpen (⨆ p, V p) := by
   classical
@@ -336,7 +336,7 @@ private theorem exists_pairwise_disjoint_affine_orbit_neighborhoods
     exact (hη p).eq (hpq ▸ hη q)
   obtain ⟨V, hVaff, hVp, hVdisj, hVunion⟩ :=
     AlgebraicGeometry.exists_pairwise_disjoint_affine_opens_of_generic_points
-      Z hZ hZinj (fun p : P => p.val) hη
+      Z hZ hZinj (fun p : P => p.1) hη
   exact ⟨V, hVaff, hVp, hVdisj, hVunion⟩
 
 private theorem exists_generic_point_component_open {X : Scheme.{u}}
@@ -349,14 +349,14 @@ private theorem exists_generic_point_component_open {X : Scheme.{u}}
   have hgen : IsGenericPoint y' Z' := by
     rw [isGenericPoint_def]
     ext p
-    change p ∈ closure ({y'} : Set W.toScheme) ↔ p.val ∈ Z
+    change p ∈ closure ({y'} : Set W.toScheme) ↔ p.1 ∈ Z
     have hclosure : p ∈ closure ({y'} : Set W.toScheme) ↔
-        (fun q : W.toScheme => q.val) p ∈
-          closure ((fun q : W.toScheme => q.val) '' ({y'} : Set W.toScheme)) := by
+        (fun q : W.toScheme => q.1) p ∈
+          closure ((fun q : W.toScheme => q.1) '' ({y'} : Set W.toScheme)) := by
       exact closure_subtype
     rw [hclosure]
     simp only [Set.image_singleton]
-    change p.val ∈ closure ({y} : Set X) ↔ p.val ∈ Z
+    change p.1 ∈ closure ({y} : Set X) ↔ p.1 ∈ Z
     rw [hη.def]
   refine ⟨Z', ?_, hgen⟩
   refine ⟨hgen.isIrreducible, ?_⟩
@@ -372,8 +372,8 @@ private theorem exists_generic_point_component_open {X : Scheme.{u}}
   have hmax : closure (Subtype.val '' C) ⊆ Z :=
     hZ.2 hCimage.closure hZsubset
   intro p hp
-  change p.val ∈ Z
-  have hp' : p.val ∈ closure (Subtype.val '' C) :=
+  change p.1 ∈ Z
+  have hp' : p.1 ∈ closure (Subtype.val '' C) :=
     subset_closure ⟨p, hp, rfl⟩
   exact hmax hp'
 
@@ -401,10 +401,10 @@ private theorem exists_affine_open_of_generic_points_in_open {X : Scheme.{u}}
     intro i j hij
     have hpoint : (⟨η i, hW i⟩ : W.toScheme) = ⟨η j, hW j⟩ :=
       (hη' i).eq (by simpa [hij] using hη' j)
-    have hval : η i = η j := congrArg (fun p : W.toScheme => p.val) hpoint
+    have hval : η i = η j := congrArg (fun p : W.toScheme => p.1) hpoint
     exact hηinj hval
   let : QuasiSeparatedSpace W.toScheme :=
-    QuasiSeparatedSpace.of_isOpenEmbedding W.is_open'.isOpenEmbedding_subtypeVal
+    QuasiSeparatedSpace.of_isOpenEmbedding W.2.isOpenEmbedding_subtypeVal
   obtain ⟨V, hVaff, hVmem⟩ :=
     AlgebraicGeometry.exists_affine_open_containing_generic_points
       Z' hZ' hZ'inj (fun i => (⟨η i, hW i⟩ : W.toScheme)) hη'
@@ -425,9 +425,9 @@ private theorem exists_affine_open_containing_orbit_union_in_open
   let P := {y : G.objects.left // y ∈ orbitUnion G x}
   let : Finite P := (orbitUnion_finite G x).to_subtype
   choose Z hZ hη using exists_component_of_mem_orbitUnion G x hx
-  have hinj : Function.Injective (fun p : P => p.val) := fun _ _ h => Subtype.ext h
+  have hinj : Function.Injective (fun p : P => p.1) := fun _ _ h => Subtype.ext h
   obtain ⟨V, hVaff, hVmem⟩ := exists_affine_open_of_generic_points_in_open
-    W (fun p : P => p.val) Z hZ hη hinj (fun p => hW p.val p.property)
+    W (fun p : P => p.1) Z hZ hη hinj (fun p => hW p.1 p.2)
   refine ⟨V, hVaff, ?_⟩
   intro y hy
   exact hVmem ⟨y, hy⟩
@@ -441,7 +441,7 @@ private def invariantOpenInside {S : Scheme.{u}}
       have hclosed : IsClosed
           (G.target.left.base '' (G.source.left.base ⁻¹' ((W : Set G.objects.left)ᶜ))) := by
         exact G.target.left.isClosedMap _
-          ((isClosed_compl_iff.mpr W.is_open').preimage G.source.left.continuous)
+          ((isClosed_compl_iff.mpr W.2).preimage G.source.left.continuous)
       exact hclosed.isOpen_compl⟩
 
 private lemma invariantOpenInside_le {S : Scheme.{u}}
@@ -751,7 +751,7 @@ private lemma exists_invariant_affine_open_within_of_generic_orbit
     rfl
   have hy : R.hom.mapObjects.left y = x := by
     rw [hobj]
-    change (eo.hom (eo.inv ⟨x, hBx⟩)).val = x
+    change (eo.hom (eo.inv ⟨x, hBx⟩)).1 = x
     exact congrArg Subtype.val (over_eqToHom_apply_symm R.objects_eq ⟨x, hBx⟩)
   obtain ⟨N, hN, hyN, hNi⟩ :=
     AlgebraicGeometry.GroupoidScheme.exists_invariant_affine_open_of_orbit_subset_affine H y
@@ -787,13 +787,13 @@ private lemma exists_invariant_affine_open_within_of_generic_orbit
     ext z
     change (∃ a : N.toScheme, n a = z) ↔ ∃ a, a ∈ N ∧ R.hom.mapObjects.left a = z
     constructor
-    · rintro ⟨a, ha⟩; exact ⟨a.val, a.property, ha⟩
+    · rintro ⟨a, ha⟩; exact ⟨a.1, a.2, ha⟩
     · rintro ⟨a, ha, hz⟩; exact ⟨⟨a, ha⟩, hz⟩
   · rintro z ⟨a, rfl⟩
     apply invariantOpenInside_le G W
-    change R.hom.mapObjects.left a.val ∈ B
+    change R.hom.mapObjects.left a.1 ∈ B
     rw [hobj]
-    exact (eo.hom a.val).property
+    exact (eo.hom a.1).2
 
 /-- **Finitely many generic orbits lie in one invariant affine open.** For a groupoid scheme with
 finite locally free source and target over a quasi-separated object scheme, finitely many points
@@ -824,20 +824,20 @@ theorem exists_invariant_affine_open_of_finite_generic_orbits
       G.source.left).mp inferInstance |>.1
   let Q := {O : Set G.objects.left // O ∈ OrbitClasses}
   let : Finite Q := (Set.finite_range (fun i : ι => orbitOf G (x i))).to_subtype
-  let rep (q : Q) : ι := Classical.choose (Set.mem_range.mp q.property)
-  have hrep (q : Q) : orbitOf G (x (rep q)) = q.val :=
-    Classical.choose_spec (Set.mem_range.mp q.property)
+  let rep (q : Q) : ι := Classical.choose (Set.mem_range.mp q.2)
+  have hrep (q : Q) : orbitOf G (x (rep q)) = q.1 :=
+    Classical.choose_spec (Set.mem_range.mp q.2)
   let P := {y : G.objects.left // y ∈ orbitUnion G x}
   let : Finite P := (orbitUnion_finite G x).to_subtype
   obtain ⟨N, hNaff, hNmem, hNdisj, _⟩ :=
     exists_pairwise_disjoint_affine_orbit_neighborhoods G x hx
-  let Pts (q : Q) := {y : G.objects.left // y ∈ q.val}
-  have hOrbitFinite (q : Q) : q.val.Finite := by
+  let Pts (q : Q) := {y : G.objects.left // y ∈ q.1}
+  have hOrbitFinite (q : Q) : q.1.Finite := by
     rw [← hrep q]
     exact orbitOf_finite G (x (rep q))
-  let toP (q : Q) (y : Pts q) : P := ⟨y.val, by
-    change y.val ∈ ⋃ i, orbitOf G (x i)
-    exact Set.mem_iUnion.mpr ⟨rep q, by simpa only [hrep q] using y.property⟩⟩
+  let toP (q : Q) (y : Pts q) : P := ⟨y.1, by
+    change y.1 ∈ ⋃ i, orbitOf G (x i)
+    exact Set.mem_iUnion.mpr ⟨rep q, by simpa only [hrep q] using y.2⟩⟩
   let W (q : Q) : G.objects.left.Opens := ⨆ y : Pts q, N (toP q y)
   have hWaff (q : Q) : IsAffineOpen (W q) := by
     let : Finite (Pts q) := (hOrbitFinite q).to_subtype
@@ -848,7 +848,7 @@ theorem exists_invariant_affine_open_of_finite_generic_orbits
       apply hNdisj
       intro heq
       apply hyz
-      exact Subtype.ext (congrArg (fun p : P => p.val) heq)
+      exact Subtype.ext (congrArg (fun p : P => p.1) heq)
   have hWdisj : Pairwise (fun q q' : Q => Disjoint (W q) (W q')) := by
     intro q q' hneq
     rw [← TopologicalSpace.Opens.coe_disjoint]
@@ -864,10 +864,10 @@ theorem exists_invariant_affine_open_of_finite_generic_orbits
           (N (toP q' p') : Set G.objects.left) := by
         simpa only [← TopologicalSpace.Opens.coe_disjoint] using hd
       exact (Set.disjoint_left.mp hdset hp) hp'
-    have hpoint : p.val = p'.val := congrArg Subtype.val hsame
-    have hint : (q.val ∩ q'.val).Nonempty := by
-      exact ⟨p.val, p.property, hpoint ▸ p'.property⟩
-    have heq : q.val = q'.val := by
+    have hpoint : p.1 = p'.1 := congrArg Subtype.val hsame
+    have hint : (q.1 ∩ q'.1).Nonempty := by
+      exact ⟨p.1, p.2, hpoint ▸ p'.2⟩
+    have heq : q.1 = q'.1 := by
       have hint' :
           (orbitOf G (x (rep q)) ∩ orbitOf G (x (rep q'))).Nonempty := by
         simpa [hrep q, hrep q'] using hint
@@ -877,7 +877,7 @@ theorem exists_invariant_affine_open_of_finite_generic_orbits
   have hWorbit (q : Q) (r : G.arrows.left)
       (hr : G.source.left.base r = x (rep q)) :
       G.target.left.base r ∈ W q := by
-    have hyO : G.target.left.base r ∈ q.val := by
+    have hyO : G.target.left.base r ∈ q.1 := by
       simpa only [hrep q] using
         (show G.target.left.base r ∈ orbitOf G (x (rep q)) from
           ⟨r, by simp [hr], rfl⟩)
@@ -890,7 +890,7 @@ theorem exists_invariant_affine_open_of_finite_generic_orbits
   choose V hVaff hVrep hVinv hVsub using fun q =>
     exists_invariant_affine_open_within_of_generic_orbit
       G (x (rep q)) (hx (rep q)) (W q) (hWorbit q)
-  have hVorbit (q : Q) (y : G.objects.left) (hy : y ∈ q.val) : y ∈ V q := by
+  have hVorbit (q : Q) (y : G.objects.left) (hy : y ∈ q.1) : y ∈ V q := by
     rw [← hrep q] at hy
     rcases hy with ⟨r, hrs, rfl⟩
     exact hVinv q r (hrs ▸ hVrep q)
@@ -1030,24 +1030,24 @@ private theorem exists_invariant_affine_open_thickening_of_affine_preimage
       have hsubpoint := hopen.trans hxE
       have hval := congrArg Subtype.val hsubpoint
       change ((layerThickeningInclusion G) ((eqToHom RC.objects_eq).left.base
-        (HC.source.left.base r))).val = x i
+        (HC.source.left.base r))).1 = x i
       change ((layerThickeningInclusion G) ((eqToHom RC.objects_eq).left.base
-        (HC.source.left.base r))).val = x i at hval
+        (HC.source.left.base r))).1 = x i at hval
       exact hval
     let yC := (eqToHom RC.objects_eq).left.base (HC.target.left.base r)
     let yOpen : (layerUnionOpen G).toScheme := (layerThickeningInclusion G) yC
-    have htargetObj : RC.hom.mapObjects.left.base (HC.target.left.base r) = yOpen.val := by
+    have htargetObj : RC.hom.mapObjects.left.base (HC.target.left.base r) = yOpen.1 := by
       rw [RC.mapObjects_eq]
       change ((layerThickeningInclusion G) ≫ (layerUnionOpen G).ι).base
-        yC = ((layerThickeningInclusion G) yC).val
-      change ((layerThickeningInclusion G) yC).val = ((layerThickeningInclusion G) yC).val
+        yC = ((layerThickeningInclusion G) yC).1
+      change ((layerThickeningInclusion G) yC).1 = ((layerThickeningInclusion G) yC).1
       rfl
-    have htargetAmbient : G.target.left.base q = yOpen.val :=
+    have htargetAmbient : G.target.left.base q = yOpen.1 :=
       htargetMap.trans htargetObj
-    obtain ⟨Z, hZ, hη⟩ := hx i yOpen.val
+    obtain ⟨Z, hZ, hη⟩ := hx i yOpen.1
       ⟨q, hsourceMap.trans hsourceObj, htargetAmbient⟩
     obtain ⟨Zopen, hZopen, hηopen⟩ :=
-      exists_generic_point_component_open (layerUnionOpen G) yOpen.val Z hZ hη yOpen.property
+      exists_generic_point_component_open (layerUnionOpen G) yOpen.1 Z hZ hη yOpen.2
     have he : e (HC.target.left.base r) = yOpen := by
       apply Subtype.ext
       rfl
@@ -1103,17 +1103,17 @@ private theorem exists_invariant_affine_open_thickening_of_affine_preimage
     ext z
     constructor
     · rintro ⟨a, rfl⟩
-      obtain ⟨c, hc⟩ := (isThickening_layerThickeningInclusion G).2 a.val
+      obtain ⟨c, hc⟩ := (isThickening_layerThickeningInclusion G).2 a.1
       have hcC : c ∈ Copen := by
         rw [← hpre]
         change (layerThickeningInclusion G) c ∈ Vopen
         rw [hc]
-        exact a.property
+        exact a.2
       obtain ⟨n, hn⟩ := hcC
-      refine ⟨n.val, n.property, ?_⟩
+      refine ⟨n.1, n.2, ?_⟩
       rw [hobj]
-      change ((layerThickeningInclusion G) (eo.hom n.val)).val = a.val.val
-      change eo.hom n.val = c at hn
+      change ((layerThickeningInclusion G) (eo.hom n.1)).1 = a.1.1
+      change eo.hom n.1 = c at hn
       rw [hn, hc]
     · rintro ⟨y, hy, rfl⟩
       have hcC : eo.hom y ∈ Copen := ⟨⟨y, hy⟩, rfl⟩
@@ -1134,19 +1134,19 @@ private theorem exists_invariant_affine_open_thickening_of_affine_preimage
     ext y
     constructor
     · rintro ⟨c, rfl⟩
-      have hcC : c.val ∈ Copen := by rw [← hpre]; exact c.property
+      have hcC : c.1 ∈ Copen := by rw [← hpre]; exact c.2
       obtain ⟨n, hn⟩ := hcC
       refine ⟨n, ?_⟩
-      change n.val = eo.inv c.val
-      change eo.hom n.val = c.val at hn
+      change n.1 = eo.inv c.1
+      change eo.hom n.1 = c.1 at hn
       rw [← hn]
-      exact (over_eqToHom_apply_symm RC.objects_eq.symm n.val).symm
+      exact (over_eqToHom_apply_symm RC.objects_eq.symm n.1).symm
     · rintro ⟨n, rfl⟩
-      have hcC : eo.hom n.val ∈ Copen := ⟨n, rfl⟩
-      have hcD : eo.hom n.val ∈ Dopen :=
-        Eq.mpr (congrArg (fun O : (layerThickening G).Opens => eo.hom n.val ∈ O) hpre) hcC
-      refine ⟨⟨eo.hom n.val, hcD⟩, ?_⟩
-      exact over_eqToHom_apply_symm RC.objects_eq.symm n.val
+      have hcC : eo.hom n.1 ∈ Copen := ⟨n, rfl⟩
+      have hcD : eo.hom n.1 ∈ Dopen :=
+        Eq.mpr (congrArg (fun O : (layerThickening G).Opens => eo.hom n.1 ∈ O) hpre) hcC
+      refine ⟨⟨eo.hom n.1, hcD⟩, ?_⟩
+      exact over_eqToHom_apply_symm RC.objects_eq.symm n.1
   have hkInv : Stacks.Groupoids.IsInvariantMonomorphism HC k := by
     have heq := Subobject.mk_eq_mk_of_comm k VHC.ι
       (IsOpenImmersion.isoOfRangeEq k VHC.ι hkRange)
@@ -1161,9 +1161,8 @@ private theorem exists_invariant_affine_open_thickening_of_affine_preimage
   have hfSurj : Function.Surjective f := by
     intro z
     obtain ⟨a, ha⟩ := vMap.isoOpensRange.hom.homeomorph.surjective z
-    obtain ⟨c, hc⟩ := (isThickening_layerThickeningInclusion G).2 a.val
-    have hcD : c ∈ Dopen := by
-      change (layerThickeningInclusion G) c ∈ Vopen; rw [hc]; exact a.property
+    obtain ⟨c, hc⟩ := (isThickening_layerThickeningInclusion G).2 a.1
+    have hcD : c ∈ Dopen := by change (layerThickeningInclusion G) c ∈ Vopen; rw [hc]; exact a.2
     refine ⟨⟨c, hcD⟩, ?_⟩
     have hca : ((layerThickeningInclusion G) ∣_ Vopen) (⟨c, hcD⟩ : Dopen.toScheme) = a := by
       apply Subtype.ext

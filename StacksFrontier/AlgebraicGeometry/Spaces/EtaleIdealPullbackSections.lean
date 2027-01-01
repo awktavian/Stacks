@@ -54,8 +54,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 `φ : W ⟶ X` and a sheaf of ideals `𝓙 ⊆ 𝒪_X`, the sheaf of ideals of `𝒪_W` whose sections over a
 chart `V` of `W` are the sections of `𝓙` over the composite chart `φ ∘ V`. -/
 def etaleIdealRestrict
-    (J : (SheafOfModules.unit (smallEtaleRingSheaf B S hS X.obj X.property)).Submodule) :
-    (SheafOfModules.unit (smallEtaleRingSheaf B S hS W.obj W.property)).Submodule where
+    (J : (SheafOfModules.unit (smallEtaleRingSheaf B S hS X.1 X.2)).Submodule) :
+    (SheafOfModules.unit (smallEtaleRingSheaf B S hS W.1 W.2)).Submodule where
   obj V :=
     { carrier := {x | x ∈ J.obj (op ((smallEtalePostcomp B S hS φ hφ).obj V.unop))}
       zero_mem' := Submodule.zero_mem _
@@ -65,14 +65,14 @@ def etaleIdealRestrict
   isSheaf := by
     rintro ⟨V⟩ s hs
     refine J.isSheaf (X := op ((smallEtalePostcomp B S hS φ hφ).obj V)) s ?_
-    refine (SmallEtale.topology B S hS X.obj).superset_covering ?_
+    refine (SmallEtale.topology B S hS X.1).superset_covering ?_
       ((SmallEtale.coverPreserving_smallEtalePostcomp B S hS φ hφ).cover_preserve hs)
     rintro T w ⟨V', h, w', hh, rfl⟩
     have h' := J.map_mem w'.op hh
-    change (SheafOfModules.unit (smallEtaleRingSheaf B S hS X.obj X.property)).val.map
+    change (SheafOfModules.unit (smallEtaleRingSheaf B S hS X.1 X.2)).val.map
       (w' ≫ (smallEtalePostcomp B S hS φ hφ).map h).op s ∈ J.obj (op T)
     have e := PresheafOfModules.map_comp_apply
-      (SheafOfModules.unit (smallEtaleRingSheaf B S hS X.obj X.property)).val
+      (SheafOfModules.unit (smallEtaleRingSheaf B S hS X.1 X.2)).val
       ((smallEtalePostcomp B S hS φ hφ).map h).op w'.op s
     rw [op_comp]
     exact e ▸ h'
@@ -80,9 +80,9 @@ def etaleIdealRestrict
 /-- The sections of the restricted ideal over a chart `V` are the sections of `𝓙` over `φ ∘ V`. -/
 @[simp]
 theorem mem_etaleIdealRestrict_obj
-    (J : (SheafOfModules.unit (smallEtaleRingSheaf B S hS X.obj X.property)).Submodule)
-    (V : SmallEtale B S hS W.obj)
-    (s : (smallEtaleRingSheaf B S hS X.obj X.property).obj.obj
+    (J : (SheafOfModules.unit (smallEtaleRingSheaf B S hS X.1 X.2)).Submodule)
+    (V : SmallEtale B S hS W.1)
+    (s : (smallEtaleRingSheaf B S hS X.1 X.2).obj.obj
       (op ((smallEtalePostcomp B S hS φ hφ).obj V))) :
     s ∈ (etaleIdealRestrict B S hS φ hφ J).obj (op V) ↔
       s ∈ J.obj (op ((smallEtalePostcomp B S hS φ hφ).obj V)) := Iff.rfl
@@ -90,8 +90,8 @@ theorem mem_etaleIdealRestrict_obj
 /-- The ideal of sections of the restricted ideal over a chart `V` is the ideal of sections of
 `𝓙` over `φ ∘ V`. -/
 theorem chartSectionsIdeal_etaleIdealRestrict
-    (J : (SheafOfModules.unit (smallEtaleRingSheaf B S hS X.obj X.property)).Submodule)
-    (V : SmallEtale B S hS W.obj) :
+    (J : (SheafOfModules.unit (smallEtaleRingSheaf B S hS X.1 X.2)).Submodule)
+    (V : SmallEtale B S hS W.1) :
     chartSectionsIdeal B S hS W (etaleIdealRestrict B S hS φ hφ J) V =
       chartSectionsIdeal B S hS X J ((smallEtalePostcomp B S hS φ hφ).obj V) := rfl
 
@@ -100,7 +100,7 @@ variable (hrep : yoneda.relativelyRepresentable φ.hom)
 /-- **The inverse-image ideal along an étale representable morphism is the restricted ideal**:
 `φ⁻¹𝓙 · 𝒪_W` has, over every étale chart `V` of `W`, the sections of `𝓙` over `φ ∘ V`. -/
 theorem pullbackIdealSubsheaf_eq_etaleIdealRestrict
-    (J : (SheafOfModules.unit (smallEtaleRingSheaf B S hS X.obj X.property)).Submodule) :
+    (J : (SheafOfModules.unit (smallEtaleRingSheaf B S hS X.1 X.2)).Submodule) :
     pullbackIdealSubsheaf B S hS φ hrep J = etaleIdealRestrict B S hS φ hφ J := by
   set adj := smallEtalePostcompBaseChangeAdjunction B S hS φ hφ hrep
   refine le_antisymm (pullbackIdealSubsheaf_le B S hS φ hrep J fun Q a ha => ?_) ?_
@@ -108,10 +108,10 @@ theorem pullbackIdealSubsheaf_eq_etaleIdealRestrict
     have hc := congrArg (fun t => t.app (op Q))
       (smallBaseChangeSharp_counit B S hS φ hφ hrep)
     have hca : chartIdealPullbackHom B S hS φ hrep Q a =
-        (smallEtaleRingSheaf B S hS X.obj X.property).obj.map (adj.counit.app Q).op a := by
+        (smallEtaleRingSheaf B S hS X.1 X.2).obj.map (adj.counit.app Q).op a := by
       have := congrArg (fun t => t.hom a) hc
       exact this.symm
-    change chartIdealPullbackHom B S hS φ hrep Q a ∈
+    show chartIdealPullbackHom B S hS φ hrep Q a ∈
       J.obj (op ((smallEtalePostcomp B S hS φ hφ).obj ((smallBaseChange B S hS φ hrep).obj Q)))
     rw [hca]
     exact J.map_mem (adj.counit.app Q).op ha
@@ -123,7 +123,7 @@ theorem pullbackIdealSubsheaf_eq_etaleIdealRestrict
     have hres := (pullbackIdealSubsheaf B S hS φ hrep J).map_mem (adj.unit.app V).op hmem
     have hu := congrArg (fun t => t.app (op V)) (smallBaseChangeSharp_unit B S hS φ hφ hrep)
     have hux := congrArg (fun t => t.hom x) hu
-    have key : (SheafOfModules.unit (smallEtaleRingSheaf B S hS W.obj W.property)).val.map
+    have key : (SheafOfModules.unit (smallEtaleRingSheaf B S hS W.1 W.2)).val.map
         (adj.unit.app V).op (chartIdealPullbackHom B S hS φ hrep
           ((smallEtalePostcomp B S hS φ hφ).obj V) x) = x := by
       have h2 := hux.symm

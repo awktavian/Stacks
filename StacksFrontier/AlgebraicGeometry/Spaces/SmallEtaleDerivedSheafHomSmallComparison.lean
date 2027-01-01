@@ -46,23 +46,18 @@ functors: both are right derived functors of `modulePushforward`.
 * [Stacks Project, Tag 08JY](https://stacks.math.columbia.edu/tag/08JY)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] HasDerivedCategory.standard
+attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] smallEtaleRingedSite_essentiallySmall
   Stacks.hasSheafCompose_forget₂_commRingCat pointTopology isGrothendieckAbelian_modules
 
@@ -87,51 +82,41 @@ variable (X : AlgebraicSpaces B S hS)
 /-- The model equivalence `smallEtaleModelEquivalence`, with its source and target spelled as the
 categories of the two ringed sites, so that instance search sees the categories of the sites. -/
 def smallEtaleModelRingedSiteEquivalence :
-    (smallEtaleModelRingedSite B S hS X.obj X.property).C ≌ (smallEtaleRingedSite B S hS X.obj
-        X.property).C :=
-  smallEtaleModelEquivalence B S hS X.obj
+    (smallEtaleModelRingedSite B S hS X.1 X.2).C ≌ (smallEtaleRingedSite B S hS X.1 X.2).C :=
+  smallEtaleModelEquivalence B S hS X.1
 
 /-- The functor of `smallEtaleModelRingedSiteEquivalence`, from the model site to the small étale
 site, is continuous. -/
-theorem smallEtaleModelRingedSiteEquivalence_functor_isContinuous :
+instance smallEtaleModelRingedSiteEquivalence_functor_isContinuous :
     (smallEtaleModelRingedSiteEquivalence B S hS X).functor.IsContinuous
-      (smallEtaleModelRingedSite B S hS X.obj X.property).J (smallEtaleRingedSite B S hS X.obj
-          X.property).J :=
-  smallEtaleModelRingedSite_functor_isContinuous B S hS X.obj X.property
-
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleModelRingedSiteEquivalence_functor_isContinuous
+      (smallEtaleModelRingedSite B S hS X.1 X.2).J (smallEtaleRingedSite B S hS X.1 X.2).J :=
+  smallEtaleModelRingedSite_functor_isContinuous B S hS X.1 X.2
 
 /-- The inverse functor of `smallEtaleModelRingedSiteEquivalence`, from the small étale site to the
 model site, is continuous. -/
-theorem smallEtaleModelRingedSiteEquivalence_inverse_isContinuous :
+instance smallEtaleModelRingedSiteEquivalence_inverse_isContinuous :
     (smallEtaleModelRingedSiteEquivalence B S hS X).inverse.IsContinuous
-      (smallEtaleRingedSite B S hS X.obj X.property).J (smallEtaleModelRingedSite B S hS X.obj
-          X.property).J :=
-  smallEtaleModelRingedSite_inverse_isContinuous B S hS X.obj X.property
-
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleModelRingedSiteEquivalence_inverse_isContinuous
+      (smallEtaleRingedSite B S hS X.1 X.2).J (smallEtaleModelRingedSite B S hS X.1 X.2).J :=
+  smallEtaleModelRingedSite_inverse_isContinuous B S hS X.1 X.2
 
 /-- The structure map `𝒪_model ⟶ e_* 𝒪_X` of the model equivalence: the identity, the model ring
 being the direct image of the structure sheaf. -/
 def smallEtaleModelRingSheafMap :
-    Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleModelRingedSite B S hS X.obj X.property).O ⟶
+    Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleModelRingedSite B S hS X.1 X.2).O ⟶
       ((smallEtaleModelRingedSiteEquivalence B S hS X).functor.sheafPushforwardContinuous
-        RingCat.{u} (smallEtaleModelRingedSite B S hS X.obj X.property).J
-          (smallEtaleRingedSite B S hS X.obj X.property).J).obj
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O) :=
-  modelSharpInv B S hS X.obj X.property
+        RingCat.{u} (smallEtaleModelRingedSite B S hS X.1 X.2).J
+          (smallEtaleRingedSite B S hS X.1 X.2).J).obj
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) :=
+  modelSharpInv B S hS X.1 X.2
 
 /-- The structure map `𝒪_X ⟶ (e⁻¹)_* 𝒪_model` of the model equivalence, given by the counit. -/
 def smallEtaleRingSheafModelMap :
-    Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O ⟶
+    Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O ⟶
       ((smallEtaleModelRingedSiteEquivalence B S hS X).inverse.sheafPushforwardContinuous
-        RingCat.{u} (smallEtaleRingedSite B S hS X.obj X.property).J
-          (smallEtaleModelRingedSite B S hS X.obj X.property).J).obj
-        (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleModelRingedSite B S hS X.obj X.property).O) :=
-  modelSharp B S hS X.obj X.property
+        RingCat.{u} (smallEtaleRingedSite B S hS X.1 X.2).J
+          (smallEtaleModelRingedSite B S hS X.1 X.2).J).obj
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleModelRingedSite B S hS X.1 X.2).O) :=
+  modelSharp B S hS X.1 X.2
 
 /-- The first compatibility of the structure maps of the model equivalence
 `smallEtaleModelEquivalence : model ≌ small étale site`, read with the identity of the model ring
@@ -140,8 +125,7 @@ as structure map `𝒪_model ⟶ e_* 𝒪_X` and the counit `modelSharp` as stru
 `AlgebraicGeometry.Space.modulesEquivModelModules`. -/
 theorem smallEtaleModel_compat₁ :
     Functor.whiskerRight (NatTrans.op (smallEtaleModelRingedSiteEquivalence B S hS X).counit)
-        (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS X.obj X.property).O).obj =
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).obj =
       (smallEtaleRingSheafModelMap B S hS X).hom ≫
         (smallEtaleModelRingedSiteEquivalence B S hS X).inverse.op.whiskerLeft
           (smallEtaleModelRingSheafMap B S hS X).hom := by
@@ -155,18 +139,17 @@ theorem smallEtaleModel_compat₂ :
           (smallEtaleRingSheafModelMap B S hS X).hom ≫
         Functor.whiskerRight (NatTrans.op (smallEtaleModelRingedSiteEquivalence B S hS X).unit)
           (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleModelRingedSite B S hS X.obj X.property).O).obj =
+            (smallEtaleModelRingedSite B S hS X.1 X.2).O).obj =
       𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleModelRingedSite B S hS X.obj X.property).O).obj := by
+        (smallEtaleModelRingedSite B S hS X.1 X.2).O).obj := by
   ext A : 2
-  change 𝟙 _ ≫ (Stacks.SheafOfModules.Tensor.ringSheaf
-    (smallEtaleRingedSite B S hS X.obj X.property).O).obj.map _ ≫
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.obj X.property).O).obj.map _ =
+  show 𝟙 _ ≫ (Stacks.SheafOfModules.Tensor.ringSheaf
+    (smallEtaleRingedSite B S hS X.1 X.2).O).obj.map _ ≫
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).obj.map _ =
     𝟙 _
   rw [Category.id_comp]
   exact map_op_counit_comp_map_op_unit (smallEtaleModelRingedSiteEquivalence B S hS X)
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O).obj A
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).obj A
 
 /-- **The two derived internal Homs on an algebraic space agree.** For `P` and `G` in `D(𝒪_X)`,
 the derived internal Hom `R𝓗om(P, G)` read through the equi-universe model
@@ -179,7 +162,7 @@ with the model brings it back. -/
 def smallEtaleDerivedSheafHomIsoSmall
     (P G : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) :
     ((smallEtaleDerivedSheafHom B S hS X).obj (op P)).obj G ≅
-      ((RingedSite.derivedSheafHomSmallBifunctor (smallEtaleRingedSite B S hS X.obj X.property)).obj
+      ((RingedSite.derivedSheafHomSmallBifunctor (smallEtaleRingedSite B S hS X.1 X.2)).obj
         (op P)).obj G :=
   haveI : PreservesFiniteLimits
       (SheafOfModules.pushforward.{u} (smallEtaleModelRingSheafMap B S hS X)) :=
@@ -194,9 +177,8 @@ def smallEtaleDerivedSheafHomIsoSmall
       (smallEtaleRingSheafModelMap B S hS X) (smallEtaleModel_compat₁ B S hS X)
       (smallEtaleModel_compat₂ B S hS X)).functor)
   (smallEtaleModelDerivedEquivalence B S hS X).inverse.mapIso
-      (RingedSite.siteEquivDerivedSheafHomSmallIso
-          (X := smallEtaleRingedSite B S hS X.obj X.property)
-        (Y := smallEtaleModelRingedSite B S hS X.obj X.property)
+      (RingedSite.siteEquivDerivedSheafHomSmallIso (X := smallEtaleRingedSite B S hS X.1 X.2)
+        (Y := smallEtaleModelRingedSite B S hS X.1 X.2)
         (hDX := HasDerivedCategory.standard _) (hDY := HasDerivedCategory.standard _)
         (smallEtaleModelRingedSiteEquivalence B S hS X)
         (smallEtaleModelRingSheafMap B S hS X) (smallEtaleRingSheafModelMap B S hS X)
@@ -204,12 +186,6 @@ def smallEtaleDerivedSheafHomIsoSmall
     ((smallEtaleModelDerivedEquivalence B S hS X).unitIso.app _).symm
 
 end SheafHom
-
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleModelRingedSiteEquivalence_functor_isContinuous
-
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleModelRingedSiteEquivalence_inverse_isContinuous
 
 section Pushforward
 
@@ -222,12 +198,11 @@ right derived functor of `AlgebraicGeometry.Space.modulePushforward` applied to 
 internal Hom `AlgebraicGeometry.RingedSite.derivedSheafHomSmallBifunctor` of the small étale ringed
 site (the spelling of Stacks 0DKK and 08JX). This is the object `K` of the proof of Stacks 08JY. -/
 def derivedModulePushforwardSheafHomIsoSmall (f : X ⟶ Y)
-    (P G : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) :
+    (P G : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :
     (derivedModulePushforward B S hS f).obj
         (((smallEtaleDerivedSheafHom B S hS X).obj (op P)).obj G) ≅
       (Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).obj
-        (((RingedSite.derivedSheafHomSmallBifunctor
-            (smallEtaleRingedSite B S hS X.obj X.property)).obj
+        (((RingedSite.derivedSheafHomSmallBifunctor (smallEtaleRingedSite B S hS X.1 X.2)).obj
           (op P)).obj G) :=
   (derivedModulePushforward B S hS f).mapIso (smallEtaleDerivedSheafHomIsoSmall B S hS X P G) ≪≫
     (derivedModulePushforwardIsoTotalRightDerived B S hS f).app _
@@ -247,12 +222,12 @@ variable {B S hS} (s : HomSituation B S hS)
 `AlgebraicGeometry.Space.derivedModulePushforwardSheafHomIsoSmall`. -/
 theorem isPerfect_derivedModulePushforward_smallEtaleDerivedSheafHom
     (hTop : B.Contains (⊤_ Scheme.{u}))
-    (hB : IsNoetherian B S hS hTop s.base.obj) (hf : IsLocallyOfFiniteType B S hS s.f.hom)
+    (hB : IsNoetherian B S hS hTop s.base.1) (hf : IsLocallyOfFiniteType B S hS s.f.hom)
     (hfqs : IsQuasiSeparated B S hS s.f.hom) (hGft : SheafOfModules.IsFiniteTypeOnSite s.G)
-    (hflat : IsFlatOver B S hS s.X.property s.f.hom s.G) (hproper : HasProperSupportOver s.f s.G)
-    (P : DerivedCategory (Modules.{u, u} B S hS s.X.obj s.X.property))
-    (hP : (smallEtaleRingedSite B S hS s.X.obj s.X.property).IsPerfect P) :
-    (smallEtaleRingedSite B S hS s.base.obj s.base.property).IsPerfect
+    (hflat : IsFlatOver B S hS s.X.2 s.f.hom s.G) (hproper : HasProperSupportOver s.f s.G)
+    (P : DerivedCategory (Modules.{u, u} B S hS s.X.1 s.X.2))
+    (hP : (smallEtaleRingedSite B S hS s.X.1 s.X.2).IsPerfect P) :
+    (smallEtaleRingedSite B S hS s.base.1 s.base.2).IsPerfect
       ((derivedModulePushforward B S hS s.f).obj
         (((smallEtaleDerivedSheafHom B S hS s.X).obj (op P)).obj (DerivedCategory.Q.obj
           ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj s.G)))) := by
@@ -263,12 +238,12 @@ theorem isPerfect_derivedModulePushforward_smallEtaleDerivedSheafHom
 `isPerfect_derivedModulePushforward_smallEtaleDerivedSheafHom`. -/
 theorem isPseudoCoherent_derivedModulePushforward_smallEtaleDerivedSheafHom
     (hTop : B.Contains (⊤_ Scheme.{u}))
-    (hB : IsNoetherian B S hS hTop s.base.obj) (hf : IsLocallyOfFiniteType B S hS s.f.hom)
+    (hB : IsNoetherian B S hS hTop s.base.1) (hf : IsLocallyOfFiniteType B S hS s.f.hom)
     (hfqs : IsQuasiSeparated B S hS s.f.hom) (hGft : SheafOfModules.IsFiniteTypeOnSite s.G)
-    (hflat : IsFlatOver B S hS s.X.property s.f.hom s.G) (hproper : HasProperSupportOver s.f s.G)
-    (P : DerivedCategory (Modules.{u, u} B S hS s.X.obj s.X.property))
-    (hP : (smallEtaleRingedSite B S hS s.X.obj s.X.property).IsPerfect P) :
-    (smallEtaleRingedSite B S hS s.base.obj s.base.property).IsPseudoCoherent
+    (hflat : IsFlatOver B S hS s.X.2 s.f.hom s.G) (hproper : HasProperSupportOver s.f s.G)
+    (P : DerivedCategory (Modules.{u, u} B S hS s.X.1 s.X.2))
+    (hP : (smallEtaleRingedSite B S hS s.X.1 s.X.2).IsPerfect P) :
+    (smallEtaleRingedSite B S hS s.base.1 s.base.2).IsPseudoCoherent
       ((derivedModulePushforward B S hS s.f).obj
         (((smallEtaleDerivedSheafHom B S hS s.X).obj (op P)).obj (DerivedCategory.Q.obj
           ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj s.G)))) := by
@@ -281,7 +256,7 @@ for `Q` concentrated in degrees `≤ 0`: this is
 `AlgebraicGeometry.Space.HomSituation.isGE_derivedHomDirectImage` read through
 `AlgebraicGeometry.Space.derivedModulePushforwardSheafHomIsoSmall`. -/
 theorem isGE_derivedModulePushforward_smallEtaleDerivedSheafHom
-    (Q : DerivedCategory (Modules.{u, u} B S hS s.X.obj s.X.property)) [Q.IsLE 0] :
+    (Q : DerivedCategory (Modules.{u, u} B S hS s.X.1 s.X.2)) [Q.IsLE 0] :
     ((derivedModulePushforward B S hS s.f).obj
         (((smallEtaleDerivedSheafHom B S hS s.X).obj (op Q)).obj (DerivedCategory.Q.obj
           ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj s.G)))).IsGE 0 := by

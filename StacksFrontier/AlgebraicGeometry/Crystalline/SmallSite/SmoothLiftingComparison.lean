@@ -18,15 +18,10 @@ three things about a crystal `ℱ` in quasi-coherent `𝒪_{X/S}`-modules:
    `∇ : ℱ_Y ⟶ ℱ_Y ⊗_{𝒪_Y} Ω_{Y/S}`;
 3. `RΓ(Cris(X/S), ℱ) = RΓ(Y, ℱ_Y ⊗_{𝒪_Y} Ω^•_{Y/S})` in `D(A)`.
 
-Part (1) is formalized, as
-`Crystalline.GlobalCrystallineSituation.smoothLiftingCrystallineThickening` of
-`StacksFrontier/AlgebraicGeometry/Crystalline/SmoothLifting.lean`.  **This file states part (3)**,
-as
-the proposition `DeRhamComparison07MW`, and reduces the perfectness remark [Stacks, Tag 07MX] to
-it together with one further named proposition.  Part (2) is
-`Situation07MW.moduleWithConnection` of `SmallSite/SmoothLiftingConnection.lean`, and part (3) is
-proved, with the module of part (2) as the witness, as `Situation07MW.deRhamComparison` and
-`Situation07MW.deRhamComparison07MW` of `SmallSite/SmoothLiftingDeRhamCohomology07MW.lean`.
+Part (1) is formalized, as `Crystalline.GlobalCrystallineSituation.smoothLiftingCrystallineThickening`
+of `StacksFrontier/AlgebraicGeometry/Crystalline/SmoothLifting.lean`.  **This file states part (3)**,
+as the proposition `DeRhamComparison07MW`, and reduces the perfectness remark
+[Stacks, Tag 07MX] to it together with one further named proposition.
 
 ## The situation, and how it differs from the one of [Stacks, Tag 07MZ]
 
@@ -151,14 +146,6 @@ Everything lives in the namespace `Crystalline.GlobalCrystallineSituation.SmallS
 * [Stacks Project, Tag 066R](https://stacks.math.columbia.edu/tag/066R)
 * [Stacks Project, Tag 07VK](https://stacks.math.columbia.edu/tag/07VK)
 -/
-
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
 
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):

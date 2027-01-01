@@ -87,7 +87,7 @@ private theorem projBasicOpen_add_le_sup {R : Type*} [CommRing R] {σ : Type*} [
     [AddSubgroupClass σ R] (A : ℕ → σ) [GradedRing A] (a b : R) :
     Proj.basicOpen A (a + b) ≤ Proj.basicOpen A a ⊔ Proj.basicOpen A b := by
   intro x hx
-  change x ∈ (Proj.basicOpen A a : Set (Proj A)) ∪ (Proj.basicOpen A b : Set (Proj A))
+  show x ∈ (Proj.basicOpen A a : Set (Proj A)) ∪ (Proj.basicOpen A b : Set (Proj A))
   by_cases ha : a ∈ x.asHomogeneousIdeal
   · by_cases hb : b ∈ x.asHomogeneousIdeal
     · exact absurd (add_mem ha hb) ((Proj.mem_basicOpen A (a + b) x).1 hx)
@@ -107,19 +107,19 @@ private theorem projBasicOpen_eq_bot_of_isNilpotent {R : Type*} [CommRing R] {σ
 /-- The degree-one element attached to a sum of two sections of the ideal is the sum of the two
 degree-one elements. -/
 private theorem reesDegOne_add {R : Type u} [CommRing R] (I : Ideal R) (a b : I) :
-    reesDegOne I (a + b).property = reesDegOne I a.property + reesDegOne I b.property :=
+    reesDegOne I (a + b).2 = reesDegOne I a.2 + reesDegOne I b.2 :=
   Subtype.ext (by
-    change monomial 1 ((a : R) + (b : R)) = monomial 1 (a : R) + monomial 1 (b : R)
+    show monomial 1 ((a : R) + (b : R)) = monomial 1 (a : R) + monomial 1 (b : R)
     rw [map_add])
 
 /-- If the product of two sections of the ideal is nilpotent, so is the product of the two
 degree-one elements of the Rees algebra: that product is the monomial `(ab)·t²`. -/
 private theorem isNilpotent_reesDegOne_mul {R : Type u} [CommRing R] (I : Ideal R) (a b : I)
     (hab : IsNilpotent ((a : R) * b)) :
-    IsNilpotent (reesDegOne I a.property * reesDegOne I b.property) := by
+    IsNilpotent (reesDegOne I a.2 * reesDegOne I b.2) := by
   obtain ⟨n, hn⟩ := hab
   refine ⟨n + 1, Subtype.ext ?_⟩
-  change (monomial 1 (a : R) * monomial 1 (b : R)) ^ (n + 1) = 0
+  show (monomial 1 (a : R) * monomial 1 (b : R)) ^ (n + 1) = 0
   rw [monomial_mul_monomial, monomial_pow, pow_succ, hn, zero_mul, map_zero]
 
 /-! ### The affine charts of a blowup, as opens of the blowup -/
@@ -132,21 +132,21 @@ section `a ∈ ℐ(W)`, as an open of the blowup: the image of the basic open `D
 spectrum of the affine blowup algebra `Γ(X, W)[ℐ(W)/a]`. -/
 private def chartOpen (ℐ : X.IdealSheafData) (W : X.affineOpens) (a : ℐ.ideal W) :
     (blowUp ℐ).Opens :=
-  blowUpChart ℐ W ''ᵁ Proj.basicOpen (reesGrading (ℐ.ideal W)) (reesDegOne (ℐ.ideal W) a.property)
+  blowUpChart ℐ W ''ᵁ Proj.basicOpen (reesGrading (ℐ.ideal W)) (reesDegOne (ℐ.ideal W) a.2)
 
 /-- A point of the blowup lies in a chart exactly when it is the image of a point of the
 corresponding basic open of `Proj` of the Rees algebra. -/
 private theorem mem_chartOpen (ℐ : X.IdealSheafData) (W : X.affineOpens) (a : ℐ.ideal W)
     (p : blowUp ℐ) :
     p ∈ chartOpen ℐ W a ↔ ∃ q, q ∈ Proj.basicOpen (reesGrading (ℐ.ideal W))
-      (reesDegOne (ℐ.ideal W) a.property) ∧ blowUpChart ℐ W q = p :=
+      (reesDegOne (ℐ.ideal W) a.2) ∧ blowUpChart ℐ W q = p :=
   Iff.rfl
 
 /-- The chart attached to `a ∈ ℐ(W)` is the spectrum of the affine blowup algebra
 `Γ(X, W)[ℐ(W)/a]`. -/
 private theorem chartOpen_eq_opensRange (ℐ : X.IdealSheafData) (W : X.affineOpens)
-    (a : ℐ.ideal W) : chartOpen ℐ W a = (blowUpAffineChart ℐ W a.property).opensRange := by
-  rw [chartOpen, ← opensRange_specAffineBlowupι (ℐ.ideal W) (a : Γ(X, W.val)) a.property,
+    (a : ℐ.ideal W) : chartOpen ℐ W a = (blowUpAffineChart ℐ W a.2).opensRange := by
+  rw [chartOpen, ← opensRange_specAffineBlowupι (ℐ.ideal W) (a : Γ(X, W.1)) a.2,
     ← Scheme.Hom.opensRange_comp]
   rfl
 
@@ -184,7 +184,7 @@ private theorem chartOpen_add_le (ℐ : X.IdealSheafData) (W : X.affineOpens)
 is nilpotent: the product of the two degree-one elements of the Rees algebra is then nilpotent,
 and the basic open it cuts out — the intersection of the two — is empty. -/
 private theorem disjoint_chartOpen (ℐ : X.IdealSheafData) (W : X.affineOpens) (a b : ℐ.ideal W)
-    (hab : IsNilpotent ((a : Γ(X, W.val)) * b)) :
+    (hab : IsNilpotent ((a : Γ(X, W.1)) * b)) :
     Disjoint (chartOpen ℐ W a) (chartOpen ℐ W b) := by
   refine Opens.coe_disjoint.mp (Set.disjoint_left.mpr fun p hpa hpb => ?_)
   obtain ⟨q, hq, hqp⟩ := (mem_chartOpen ℐ W a p).mp hpa
@@ -194,7 +194,7 @@ private theorem disjoint_chartOpen (ℐ : X.IdealSheafData) (W : X.affineOpens) 
   have hbot := projBasicOpen_eq_bot_of_isNilpotent (reesGrading (ℐ.ideal W))
     (isNilpotent_reesDegOne_mul (ℐ.ideal W) a b hab)
   have hmem : q ∈ Proj.basicOpen (reesGrading (ℐ.ideal W))
-      (reesDegOne (ℐ.ideal W) a.property * reesDegOne (ℐ.ideal W) b.property) := by
+      (reesDegOne (ℐ.ideal W) a.2 * reesDegOne (ℐ.ideal W) b.2) := by
     rw [Proj.basicOpen_mul]; exact ⟨hq, hr⟩
   rw [hbot] at hmem
   exact hmem
@@ -212,7 +212,7 @@ chart over `T` attached to the restricted section. -/
 private theorem mem_chartOpen_of_le (ℐ : X.IdealSheafData) {T W : X.affineOpens} (h : T ≤ W)
     (a : ℐ.ideal W) {p : blowUp ℐ} (hp : p ∈ chartOpen ℐ W a)
     (hT : blowUpToBase ℐ p ∈ (T : X.Opens)) :
-    p ∈ chartOpen ℐ T ⟨(sheafRestrict h).hom (a : Γ(X, W.val)), sheafRestrict_mem_ideal ℐ h a⟩ := by
+    p ∈ chartOpen ℐ T ⟨(sheafRestrict h).hom (a : Γ(X, W.1)), sheafRestrict_mem_ideal ℐ h a⟩ := by
   obtain ⟨q, hq, hqp⟩ := (mem_chartOpen ℐ W a p).mp hp
   have hpre : p ∈ (blowUpChart ℐ T).opensRange := by
     rw [← blowUpToBase_preimage_coe]; exact hT
@@ -225,7 +225,7 @@ private theorem mem_chartOpen_of_le (ℐ : X.IdealSheafData) {T W : X.affineOpen
     (blowUpChart ℐ W).isOpenEmbedding.injective (hfac.trans (hrp.trans hqp.symm))
   refine (mem_chartOpen ℐ T _ p).mpr ⟨r, ?_, hrp⟩
   have hmem : r ∈ Proj.map (reesRestrict ℐ h) (reesIrrelevant_le ℐ h) ⁻¹ᵁ
-      Proj.basicOpen (reesGrading (ℐ.ideal W)) (reesDegOne (ℐ.ideal W) a.property) := hq
+      Proj.basicOpen (reesGrading (ℐ.ideal W)) (reesDegOne (ℐ.ideal W) a.2) := hq
   rwa [Proj.map_preimage_basicOpen, reesRestrict_reesDegOne] at hmem
 
 /-! ### The two halves of the blowup -/
@@ -233,12 +233,12 @@ private theorem mem_chartOpen_of_le (ℐ : X.IdealSheafData) {T W : X.affineOpen
 /-- The union of all charts of the blowup of `X` in `K` attached to sections of a smaller ideal
 sheaf `I ≤ K`. -/
 private def chartsFromIdeal (I K : X.IdealSheafData) (hIK : I ≤ K) : (blowUp K).Opens :=
-  ⨆ W : X.affineOpens, ⨆ a : I.ideal W, chartOpen K W ⟨a, le_def.mp hIK W a.property⟩
+  ⨆ W : X.affineOpens, ⨆ a : I.ideal W, chartOpen K W ⟨a, le_def.mp hIK W a.2⟩
 
 /-- Each chart attached to a section of `I` lies in the union. -/
 private theorem chartOpen_le_chartsFromIdeal (I K : X.IdealSheafData) (hIK : I ≤ K)
     (W : X.affineOpens) (a : I.ideal W) :
-    chartOpen K W ⟨(a : Γ(X, W.val)), le_def.mp hIK W a.property⟩ ≤ chartsFromIdeal I K hIK :=
+    chartOpen K W ⟨(a : Γ(X, W.1)), le_def.mp hIK W a.2⟩ ≤ chartsFromIdeal I K hIK :=
   le_iSup_of_le W (le_iSup_of_le a le_rfl)
 
 /-- The charts attached to `I` together with those attached to `J` cover the blowup in `I + J`:
@@ -250,7 +250,7 @@ private theorem chartsFromIdeal_sup (I J : X.IdealSheafData) :
   obtain ⟨W, hW, hpW, -⟩ :=
     exists_isAffineOpen_mem_and_subset (Opens.mem_top (blowUpToBase (I ⊔ J) p))
   obtain ⟨c, hc⟩ := exists_mem_chartOpen (I ⊔ J) ⟨W, hW⟩ hpW
-  obtain ⟨a, ha, b, hb, hab⟩ := Submodule.mem_sup.mp c.property
+  obtain ⟨a, ha, b, hb, hab⟩ := Submodule.mem_sup.mp c.2
   have hc' : c = ⟨a, (le_sup_left : I ≤ I ⊔ J) ⟨W, hW⟩ ha⟩
       + ⟨b, (le_sup_right : J ≤ I ⊔ J) ⟨W, hW⟩ hb⟩ := Subtype.ext hab.symm
   rw [hc'] at hc
@@ -268,20 +268,19 @@ private theorem disjoint_chartsFromIdeal (I J K : X.IdealSheafData) (hIK : I ≤
   simp only [iSup_disjoint_iff, disjoint_iSup_iff]
   intro Z b W a
   refine Opens.coe_disjoint.mp (Set.disjoint_left.mpr fun p hpW hpZ => ?_)
-  have hW := chartOpen_le_preimage K W ⟨a, le_def.mp hIK W a.property⟩ hpW
-  have hZ := chartOpen_le_preimage K Z ⟨b, le_def.mp hJK Z b.property⟩ hpZ
+  have hW := chartOpen_le_preimage K W ⟨a, le_def.mp hIK W a.2⟩ hpW
+  have hZ := chartOpen_le_preimage K Z ⟨b, le_def.mp hJK Z b.2⟩ hpZ
   obtain ⟨T, hT, hpT, hTWZ⟩ :=
-    exists_isAffineOpen_mem_and_subset (U := W.val ⊓ Z.val) ⟨hW, hZ⟩
-  have hTsub : T ≤ W.val ⊓ Z.val := hTWZ
+    exists_isAffineOpen_mem_and_subset (U := W.1 ⊓ Z.1) ⟨hW, hZ⟩
+  have hTsub : T ≤ W.1 ⊓ Z.1 := hTWZ
   have hTW : (⟨T, hT⟩ : X.affineOpens) ≤ W := hTsub.trans inf_le_left
   have hTZ : (⟨T, hT⟩ : X.affineOpens) ≤ Z := hTsub.trans inf_le_right
-  have haT := mem_chartOpen_of_le K hTW ⟨a, le_def.mp hIK W a.property⟩ hpW hpT
-  have hbT := mem_chartOpen_of_le K hTZ ⟨b, le_def.mp hJK Z b.property⟩ hpZ hpT
+  have haT := mem_chartOpen_of_le K hTW ⟨a, le_def.mp hIK W a.2⟩ hpW hpT
+  have hbT := mem_chartOpen_of_le K hTZ ⟨b, le_def.mp hJK Z b.2⟩ hpZ hpT
   have hnil : IsNilpotent
-      ((sheafRestrict hTW).hom (a : Γ(X, W.val)) * (sheafRestrict hTZ).hom (b : Γ(X, Z.val))) :=
-    mem_nilradical.mp
-        (hIJ ⟨T, hT⟩ (Ideal.mul_mem_mul (sheafRestrict_mem_ideal I hTW ⟨a, a.property⟩)
-      (sheafRestrict_mem_ideal J hTZ ⟨b, b.property⟩)))
+      ((sheafRestrict hTW).hom (a : Γ(X, W.1)) * (sheafRestrict hTZ).hom (b : Γ(X, Z.1))) :=
+    mem_nilradical.mp (hIJ ⟨T, hT⟩ (Ideal.mul_mem_mul (sheafRestrict_mem_ideal I hTW ⟨a, a.2⟩)
+      (sheafRestrict_mem_ideal J hTZ ⟨b, b.2⟩)))
   exact Set.disjoint_left.mp
     (Opens.coe_disjoint.mpr (disjoint_chartOpen K ⟨T, hT⟩ _ _ hnil)) haT hbT
 
@@ -341,7 +340,7 @@ private theorem exists_isFiniteType_forall_ideal_eq_top [CompactSpace X] [QuasiS
     intro hKs
     obtain ⟨J, hJK, hJft, hJtop⟩ := ih fun V hV => hKs V (Set.mem_insert_of_mem _ hV)
     obtain ⟨J', hJ'K, hJ'ft, hJ'one⟩ :=
-      Stacks.IdealSheaf.exists_fg_le_of_mem K W.property (a := 1)
+      Stacks.IdealSheaf.exists_fg_le_of_mem K W.2 (a := 1)
         (by rw [hKs W (Set.mem_insert _ _)]; exact Submodule.mem_top)
     refine ⟨J ⊔ J', sup_le hJK hJ'K, hJft.sup hJ'ft, fun V hV => ?_⟩
     rw [ideal_sup_apply]
@@ -404,10 +403,10 @@ theorem exists_admissibleBlowup_disjoint_open_cover
 /-- The chart attached to the zero section of the centre is empty: the degree-one element of the
 Rees algebra it cuts out is `0`, and `0` cuts out the empty basic open of `Proj`. -/
 private theorem chartOpen_eq_bot_of_eq_zero (ℐ : X.IdealSheafData) (W : X.affineOpens)
-    (a : ℐ.ideal W) (ha : (a : Γ(X, W.val)) = 0) : chartOpen ℐ W a = ⊥ := by
-  have hz : reesDegOne (ℐ.ideal W) a.property = 0 := by
+    (a : ℐ.ideal W) (ha : (a : Γ(X, W.1)) = 0) : chartOpen ℐ W a = ⊥ := by
+  have hz : reesDegOne (ℐ.ideal W) a.2 = 0 := by
     refine Subtype.ext ?_
-    change monomial 1 (a : Γ(X, W.val)) = 0
+    show monomial 1 (a : Γ(X, W.1)) = 0
     rw [ha, map_zero]
   rw [chartOpen, hz, Proj.basicOpen_zero]
   exact Opens.ext (by simp)
@@ -418,7 +417,7 @@ sum of finitely many sections, one from each member, and the chart of a sum is c
 charts of the summands. -/
 private theorem chartOpen_le_iSup_chartsFromIdeal {ι : Type*} (I : ι → X.IdealSheafData)
     (K : X.IdealSheafData) (hIK : ∀ i, I i ≤ K) (W : X.affineOpens) (s : Finset ι) :
-    ∀ c : K.ideal W, (c : Γ(X, W.val)) ∈ ⨆ i ∈ s, (I i).ideal W →
+    ∀ c : K.ideal W, (c : Γ(X, W.1)) ∈ ⨆ i ∈ s, (I i).ideal W →
       chartOpen K W c ≤ ⨆ i, chartsFromIdeal (I i) K (hIK i) := by
   classical
   induction s using Finset.induction_on with
@@ -456,7 +455,7 @@ private theorem chartsFromIdeal_iSup {ι : Type*} [Finite ι] (I : ι → X.Idea
   have h2 : (⨆ i, (I i).ideal ⟨W, hW⟩) ≤
       ⨆ i ∈ (Finset.univ : Finset ι), (I i).ideal ⟨W, hW⟩ :=
     iSup_le fun i => le_iSup_of_le i (le_iSup_of_le (Finset.mem_univ i) le_rfl)
-  exact h2 (ideal_iSup_apply I ⟨W, hW⟩ ▸ c.property)
+  exact h2 (ideal_iSup_apply I ⟨W, hW⟩ ▸ c.2)
 
 /-- **Stacks Project, Tag 080P for a finite family.** Let `X` be a quasi-compact and
 quasi-separated scheme and let `U_i`, `i ∈ ι`, be a finite family of pairwise disjoint

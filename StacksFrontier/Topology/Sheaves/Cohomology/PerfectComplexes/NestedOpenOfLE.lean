@@ -90,7 +90,7 @@ theorem isClosed_image_nestedPreimage (T : Set X) (hT : IsClosed T)
           (Subtype.val ⁻¹' (Subtype.val ⁻¹' T)) =
       Subtype.val ⁻¹' T := by
     ext y
-    exact ⟨by rintro ⟨z, hz, rfl⟩; exact hz, fun hy => ⟨⟨y, hTWU ⟨hy, y.property⟩⟩, hy, rfl⟩⟩
+    exact ⟨by rintro ⟨z, hz, rfl⟩; exact hz, fun hy => ⟨⟨y, hTWU ⟨hy, y.2⟩⟩, hy, rfl⟩⟩
   rw [himage]
   exact hT.preimage continuous_subtype_val
 

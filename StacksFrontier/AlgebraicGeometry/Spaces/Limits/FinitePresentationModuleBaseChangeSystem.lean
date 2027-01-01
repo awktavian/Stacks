@@ -45,17 +45,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
-this shortcut). -/
-local instance hasPullbacks_presheaf_FinitePresentationModuleBaseChangeSystem :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-/-- Pullbacks of presheaves on the big fppf site over `S`, as a high-priority shortcut. -/
-local instance (priority := high) hasPullback_presheaf_FinitePresentationModuleBaseChangeSystem
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- The morphisms of a slice category are no more numerous than those of the category. -/
 theorem mk_over_hom_lt {I : Type u} [Category.{u} I] {κ : Cardinal.{u}}
     (hhom : ∀ j j' : I, #(j ⟶ j') < κ) {i : I} (a b : Over i) : #(a ⟶ b) < κ :=
@@ -204,7 +193,7 @@ omit [IsCofiltered I] in
 /-- The members of the system of base changes along `r` are algebraic spaces. -/
 theorem isAlgebraicSpace_stageBaseChangeSystem (j : Over i) :
     IsAlgebraicSpace B S hS ((stageBaseChangeSystem B S hS D i r.hom).obj j) :=
-  isAlgebraicSpace_pullback B S hS _ _ (hD j.left) R.property (hD i)
+  isAlgebraicSpace_pullback B S hS _ _ (hD j.left) R.2 (hD i)
 
 include hL in
 /-- The system of base changes along `r` has its limit inside the site: the limit is the base
@@ -212,7 +201,7 @@ change of the limit of `D`, an algebraic space, and the charts are charts of `D`
 theorem hasSiteLimit_stageBaseChangeSystem :
     HasSiteLimit B S hS (stageBaseChangeSystem B S hS D i r.hom) :=
   ⟨fun g => isAffineHom_stageBaseChangeSystem_map B S hS D i r.hom hL.1 g,
-    IsAlgebraicSpace.of_iso (isAlgebraicSpace_pullback B S hS _ _ hL.2.1 R.property (hD i))
+    IsAlgebraicSpace.of_iso (isAlgebraicSpace_pullback B S hS _ _ hL.2.1 R.2 (hD i))
       ((isLimitPullbackLimitOverPost B S hS D i r.hom).conePointUniqueUpToIso
         (limit.isLimit _)),
     siteContainsBaseChangeLimits_stageBaseChangeSystem B S hS D i r.hom hL.1 hL.2.2⟩
@@ -226,7 +215,7 @@ noncomputable def stageBaseChangeSpaceSnd (j : Over i) :
 /-- The base change of the limit along `r`, as an algebraic space. -/
 noncomputable abbrev limitBaseChangeSpace : AlgebraicSpaces B S hS :=
   ⟨pullback (limit.π D i) r.hom, isAlgebraicSpace_pullback B S hS _ _
-    (limitSpace B S hS D hL).property R.property (hD i)⟩
+    (limitSpace B S hS D hL).2 R.2 (hD i)⟩
 
 /-- The projection of the base change of the limit to `R`. -/
 noncomputable def limitBaseChangeSnd :
@@ -265,7 +254,7 @@ theorem limitBaseChangeSystemIso_comp_snd (j : Over i) :
           (isAlgebraicSpace_stageBaseChangeSystem B S hS D hD R r) j ≫
         stageBaseChangeSpaceSnd B S hS D hD R r j := by
   apply ObjectProperty.hom_ext
-  change ((limit.isLimit _).conePointUniqueUpToIso
+  show ((limit.isLimit _).conePointUniqueUpToIso
       (isLimitPullbackLimitOverPost B S hS D i r.hom)).hom ≫ pullback.snd (limit.π D i) r.hom =
     limit.π (stageBaseChangeSystem B S hS D i r.hom) j ≫ stageBaseChangeSystemSnd B S hS D i r.hom j
   rw [← baseChangeCone_π_comp_snd B S hS D i r.hom j, ← Category.assoc,
@@ -276,7 +265,7 @@ omit [IsCofiltered I] in
 /-- Inverse images along a composite: two morphisms with equal inverse images along a composite
 have equal iterated inverse images. -/
 theorem map_map_eq_of_map_comp_eq {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z)
-    {M N : Modules.{u, u} B S hS Z.obj Z.property} {x y : M ⟶ N}
+    {M N : Modules.{u, u} B S hS Z.1 Z.2} {x y : M ⟶ N}
     (h : (modulePullback B S hS (f ≫ g)).map x = (modulePullback B S hS (f ≫ g)).map y) :
     (modulePullback B S hS f).map ((modulePullback B S hS g).map x) =
       (modulePullback B S hS f).map ((modulePullback B S hS g).map y) :=
@@ -287,7 +276,7 @@ omit [IsCofiltered I] in
 /-- Inverse images along a composite: two morphisms with equal iterated inverse images have equal
 inverse images along the composite. -/
 theorem map_comp_eq_of_map_map_eq {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z)
-    {M N : Modules.{u, u} B S hS Z.obj Z.property} {x y : M ⟶ N}
+    {M N : Modules.{u, u} B S hS Z.1 Z.2} {x y : M ⟶ N}
     (h : (modulePullback B S hS f).map ((modulePullback B S hS g).map x) =
       (modulePullback B S hS f).map ((modulePullback B S hS g).map y)) :
     (modulePullback B S hS (f ≫ g)).map x = (modulePullback B S hS (f ≫ g)).map y :=
@@ -298,9 +287,9 @@ be a morphism from a quasi-compact algebraic space and let `x, y : r^*M ⟶ r^*N
 morphisms of inverse images of finitely presented `𝒪_{X_i}`-modules.  If their inverse images to
 the base change `X ×_{X_i} R` of the limit agree, then so do their inverse images to the base
 change `X_j ×_{X_i} R` of some later stage. -/
-theorem eventually_map_eq_of_baseChange (hRqc : IsQuasiCompactSpace B S hS R.obj)
-    {M N : Modules.{u, u} B S hS (stageAlgebraicSpace B S hS D hD i).obj
-      (stageAlgebraicSpace B S hS D hD i).property}
+theorem eventually_map_eq_of_baseChange (hRqc : IsQuasiCompactSpace B S hS R.1)
+    {M N : Modules.{u, u} B S hS (stageAlgebraicSpace B S hS D hD i).1
+      (stageAlgebraicSpace B S hS D hD i).2}
     (hM : M.IsFinitePresentationOnSite) (hN : N.IsFinitePresentationOnSite)
     (x y : (modulePullback B S hS r).obj M ⟶ (modulePullback B S hS r).obj N)
     (h : (modulePullback B S hS (limitBaseChangeSnd B S hS D hL hD R r)).map x =

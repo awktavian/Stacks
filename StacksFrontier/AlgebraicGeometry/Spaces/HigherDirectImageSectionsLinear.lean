@@ -47,14 +47,12 @@ multiplication by a pulled-back function.
 * [Stacks Project, Tag 08EX](https://stacks.math.columbia.edu/tag/08EX)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.moduleChartSections
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Stacks.Cohomology.SiteModules
+
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -68,10 +66,10 @@ section Pushforward
 
 variable {X Z : AlgebraicSpaces B S hS} (f : X ⟶ Z) {A : Type u} [CommRing A]
   (ρ : A →+* GlobalSectionRing
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.obj Z.property).O))
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O))
   (φ : A →+* GlobalSectionRing
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
-  (hφ : ∀ (a : A) (M : Modules.{u, u} B S hS X.obj X.property),
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+  (hφ : ∀ (a : A) (M : Modules.{u, u} B S hS X.1 X.2),
     (modulePushforward B S hS f).map (globalSmul _ (φ a) M) =
       globalSmul _ (ρ a) ((modulePushforward B S hS f).obj M))
 
@@ -79,16 +77,14 @@ include hφ in
 /-- **`Γ(Z, f_*M) ≃ Γ(X, M)` as `A`-modules**, for `f : X ⟶ Z` and ring maps `ρ` and `φ` from
 `A` to the global functions on `Z` and on `X` such that the direct image of multiplication by
 `φ a` is multiplication by `ρ a`. -/
-def modulePushforwardSectionsLinearEquiv (M : Modules.{u, u} B S hS X.obj X.property) :
+def modulePushforwardSectionsLinearEquiv (M : Modules.{u, u} B S hS X.1 X.2) :
     (ModuleCat.restrictScalars ρ).obj
         ((globalSectionsFunctor.{u + 1, u, u, u}
-          (Stacks.SheafOfModules.Tensor.ringSheaf
-              (smallEtaleRingedSite B S hS Z.obj Z.property).O)).obj
+          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O)).obj
             ((modulePushforward B S hS f).obj M))
       ≃ₗ[A] (ModuleCat.restrictScalars φ).obj
         ((globalSectionsFunctor.{u + 1, u, u, u}
-          (Stacks.SheafOfModules.Tensor.ringSheaf
-              (smallEtaleRingedSite B S hS X.obj X.property).O)).obj
+          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).obj
             M) :=
   AddEquiv.toLinearEquiv
     ((globalSectionsModulePushforwardIso B S hS f).app M).addCommGroupIsoToAddEquiv
@@ -100,10 +96,10 @@ include hφ in
 /-- `Γ(Z, f_* −) ≅ Γ(X, −)` as functors to `A`-modules. -/
 def globalSectionsPushforwardRestrictIso :
     modulePushforward B S hS f ⋙ globalSectionsFunctor.{u + 1, u, u, u}
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.obj Z.property).O) ⋙
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O) ⋙
       ModuleCat.restrictScalars ρ ≅
     globalSectionsFunctor.{u + 1, u, u, u}
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O) ⋙
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) ⋙
       ModuleCat.restrictScalars φ :=
   NatIso.ofComponents (fun M => (modulePushforwardSectionsLinearEquiv f ρ φ hφ M).toModuleIso)
     fun {M N} q => by
@@ -113,21 +109,21 @@ def globalSectionsPushforwardRestrictIso :
 include hφ in
 /-- **`R^q Γ(Z, f_* −)(F) ≃ H^q(X, F)` as `A`-modules**: the derived functors of the two sides
 of `AlgebraicGeometry.Space.globalSectionsPushforwardRestrictIso`. -/
-def rightDerivedPushforwardGlobalSectionsLinearEquiv (F : Modules.{u, u} B S hS X.obj X.property)
+def rightDerivedPushforwardGlobalSectionsLinearEquiv (F : Modules.{u, u} B S hS X.1 X.2)
     (q : ℕ) :
     (ModuleCat.restrictScalars ρ).obj
         (((modulePushforward B S hS f ⋙ globalSectionsFunctor.{u + 1, u, u, u}
           (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS Z.obj Z.property).O)).rightDerived q).obj F)
+            (smallEtaleRingedSite B S hS Z.1 Z.2).O)).rightDerived q).obj F)
       ≃ₗ[A] (ModuleCat.restrictScalars φ).obj (spaceCohomology B S hS X q |>.obj F) :=
   have := modulePushforward_additive B S hS f
   (((Functor.rightDerivedCompIso
       (modulePushforward B S hS f ⋙ globalSectionsFunctor.{u + 1, u, u, u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.obj Z.property).O))
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O))
       (ModuleCat.restrictScalars ρ) q).app F).symm ≪≫
     (Functor.rightDerivedIsoOfNatIso (globalSectionsPushforwardRestrictIso f ρ φ hφ) q).app F ≪≫
     (Functor.rightDerivedCompIso (globalSectionsFunctor.{u + 1, u, u, u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
       (ModuleCat.restrictScalars φ) q).app F).toLinearEquiv
 
 end Pushforward
@@ -145,15 +141,15 @@ small étale site of `T` induced by the identity of `T`, followed by evaluation 
 chart of `T`, is the identity of `Γ(T, 𝒪_T)`. -/
 theorem globalSectionEval_comp_baseFunctionsToGlobalSections_id (T : BigFppfOver B S hS) :
     (globalSectionEval (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS (schemeSpace T).obj (schemeSpace T).property).O)
+      (smallEtaleRingedSite B S hS (schemeSpace T).1 (schemeSpace T).2).O)
         (op (idEtaleChart B S hS T))).comp
         (baseFunctionsToGlobalSections B S hS (𝟙 (schemeSpace T))) = RingHom.id _ := by
   refine RingHom.ext fun r => ?_
-  have h : yoneda.preimage ((idEtaleChart B S hS T).obj.hom ≫
+  have h : yoneda.preimage ((idEtaleChart B S hS T).1.hom ≫
       (𝟙 (schemeSpace T) : schemeSpace T ⟶ schemeSpace T).hom) = 𝟙 T :=
     yoneda.map_injective (by rw [Functor.map_preimage]; ext; rfl)
-  change (Scheme.Γ.map (op ((BigFppfOver.toScheme B S hS).map (yoneda.preimage
-    ((idEtaleChart B S hS T).obj.hom ≫
+  show (Scheme.Γ.map (op ((BigFppfOver.toScheme B S hS).map (yoneda.preimage
+    ((idEtaleChart B S hS T).1.hom ≫
       (𝟙 (schemeSpace (B := B) (S := S) (hS := hS) T) :
         schemeSpace T ⟶ schemeSpace T).hom))))).hom r = r
   rw [h]
@@ -163,14 +159,14 @@ theorem globalSectionEval_comp_baseFunctionsToGlobalSections_id (T : BigFppfOver
 /-- Sections over the identity chart of an object `T` of the site, as global sections of a
 module on `T`, linearly over `Γ(T, 𝒪_T)`. -/
 def globalSectionsIdEtaleChartLinearEquiv (T : BigFppfOver B S hS)
-    (M : Modules.{u, u} B S hS (schemeSpace T).obj (schemeSpace T).property) :
+    (M : Modules.{u, u} B S hS (schemeSpace T).1 (schemeSpace T).2) :
     letI : Module Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)
         (M.val.obj (op (idEtaleChart B S hS T))) :=
-      inferInstanceAs (Module (chartRing B S hS (schemeSpace T).obj (schemeSpace T).property
+      inferInstanceAs (Module (chartRing B S hS (schemeSpace T).1 (schemeSpace T).2
         (idEtaleChart B S hS T)) _)
     (ModuleCat.restrictScalars (baseFunctionsToGlobalSections B S hS (𝟙 (schemeSpace T)))).obj
         ((globalSectionsFunctor.{u + 1, u, u, u} (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS (schemeSpace T).obj (schemeSpace T).property).O)).obj M)
+          (smallEtaleRingedSite B S hS (schemeSpace T).1 (schemeSpace T).2).O)).obj M)
       ≃ₗ[Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)]
       (M.val.obj (op (idEtaleChart B S hS T)) : Type u) :=
   globalSectionsLinearEquivOfIsInitial _ M (op (idEtaleChart B S hS T))
@@ -182,31 +178,29 @@ variable {X Y : AlgebraicSpaces B S hS}
 
 /-- The sections over the identity chart of `V` of the restriction of an `𝒪_Y`-module `G` to an
 étale chart `V` of `Y` are the sections of `G` over `V`, linearly over `Γ(V, 𝒪_V)`. -/
-def etaleModulePullbackChartSectionsLinearEquiv (V : SmallEtale B S hS Y.obj)
-    (G : Modules.{u, u} B S hS Y.obj Y.property) :
-    letI : Module Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V), ⊤)
+def etaleModulePullbackChartSectionsLinearEquiv (V : SmallEtale B S hS Y.1)
+    (G : Modules.{u, u} B S hS Y.1 Y.2) :
+    letI : Module Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V), ⊤)
         (((etaleModulePullback B S hS (chartToSpace B S hS Y V)
           (isEtale_chartToSpace B S hS Y V)).obj G).val.obj
-            (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS Y.obj).obj V)))) :=
-      inferInstanceAs (Module
-          (chartRing B S hS (chartSpace B S hS Y V).obj (chartSpace B S hS Y V).property
-        (idEtaleChart B S hS ((SmallEtale.toOver B S hS Y.obj).obj V))) _)
-    letI : Module Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V), ⊤)
-        (G.val.obj (op V)) := inferInstanceAs (Module (chartRing B S hS Y.obj Y.property V) _)
+            (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS Y.1).obj V)))) :=
+      inferInstanceAs (Module (chartRing B S hS (chartSpace B S hS Y V).1 (chartSpace B S hS Y V).2
+        (idEtaleChart B S hS ((SmallEtale.toOver B S hS Y.1).obj V))) _)
+    letI : Module Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V), ⊤)
+        (G.val.obj (op V)) := inferInstanceAs (Module (chartRing B S hS Y.1 Y.2 V) _)
     (((etaleModulePullback B S hS (chartToSpace B S hS Y V)
           (isEtale_chartToSpace B S hS Y V)).obj G).val.obj
-            (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS Y.obj).obj V))) : Type u)
-      ≃ₗ[Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V), ⊤)]
+            (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS Y.1).obj V))) : Type u)
+      ≃ₗ[Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V), ⊤)]
       (G.val.obj (op V) : Type u) :=
-  letI : Module Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V), ⊤)
+  letI : Module Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V), ⊤)
       (((etaleModulePullback B S hS (chartToSpace B S hS Y V)
         (isEtale_chartToSpace B S hS Y V)).obj G).val.obj
-          (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS Y.obj).obj V)))) :=
-    inferInstanceAs (Module
-        (chartRing B S hS (chartSpace B S hS Y V).obj (chartSpace B S hS Y V).property
-      (idEtaleChart B S hS ((SmallEtale.toOver B S hS Y.obj).obj V))) _)
-  letI : Module Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V), ⊤)
-      (G.val.obj (op V)) := inferInstanceAs (Module (chartRing B S hS Y.obj Y.property V) _)
+          (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS Y.1).obj V)))) :=
+    inferInstanceAs (Module (chartRing B S hS (chartSpace B S hS Y V).1 (chartSpace B S hS Y V).2
+      (idEtaleChart B S hS ((SmallEtale.toOver B S hS Y.1).obj V))) _)
+  letI : Module Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V), ⊤)
+      (G.val.obj (op V)) := inferInstanceAs (Module (chartRing B S hS Y.1 Y.2 V) _)
   { toFun x := x
     invFun x := x
     map_add' _ _ := rfl
@@ -220,50 +214,46 @@ with `f' : X_V = V ×_Y X ⟶ V` the base change.  Then `H^q(X_V, F|_{X_V})`, a 
 functions on `V` through `f'`, is isomorphic to the sections of `R^q f_*F` over `V`. -/
 def chartSectionsHigherDirectImageLinearEquiv (f : X ⟶ Y)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite] (V : SmallEtale B S
-        hS Y.obj)
-    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V)))
+    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite] (V : SmallEtale B S hS Y.1)
+    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V)))
     (q : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS X.obj X.property
-    letI : Module Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V), ⊤)
+    have := hasInjectiveResolutions_modules B S hS X.1 X.2
+    letI : Module Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V), ⊤)
         ((((modulePushforward B S hS f).rightDerived q).obj F).val.obj (op V)) :=
-      inferInstanceAs (Module (chartRing B S hS Y.obj Y.property V) _)
+      inferInstanceAs (Module (chartRing B S hS Y.1 Y.2 V) _)
     cohomologyRes (baseFunctionsToGlobalSections B S hS
         (chartBaseChangeProjection B S hS f V :
-          chartBaseChangeSpace B S hS f V ⟶ schemeSpace ((SmallEtale.toOver B S hS Y.obj).obj V)))
+          chartBaseChangeSpace B S hS f V ⟶ schemeSpace ((SmallEtale.toOver B S hS Y.1).obj V)))
         q ((chartBaseChangeModulePullback B S hS f V).obj F)
-      ≃ₗ[Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V), ⊤)]
+      ≃ₗ[Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V), ⊤)]
       ((((modulePushforward B S hS f).rightDerived q).obj F).val.obj (op V) : Type u) :=
-  have := hasInjectiveResolutions_modules B S hS X.obj X.property
-  have := hasInjectiveResolutions_modules B S hS (chartBaseChangeSpace B S hS f V).obj
-    (chartBaseChangeSpace B S hS f V).property
-  have := enoughInjectives_modules B S hS (chartBaseChangeTarget B S hS V).obj
-    (chartBaseChangeTarget B S hS V).property
+  have := hasInjectiveResolutions_modules B S hS X.1 X.2
+  have := hasInjectiveResolutions_modules B S hS (chartBaseChangeSpace B S hS f V).1
+    (chartBaseChangeSpace B S hS f V).2
+  have := enoughInjectives_modules B S hS (chartBaseChangeTarget B S hS V).1
+    (chartBaseChangeTarget B S hS V).2
   let G := ((modulePushforward B S hS f).rightDerived q).obj F
   let G' := (etaleModulePullback B S hS (chartToSpace B S hS Y V)
     (isEtale_chartToSpace B S hS Y V)).obj G
   let ρ := ModuleCat.restrictScalars
-    (baseFunctionsToGlobalSections B S hS
-        (𝟙 (schemeSpace ((SmallEtale.toOver B S hS Y.obj).obj V))))
+    (baseFunctionsToGlobalSections B S hS (𝟙 (schemeSpace ((SmallEtale.toOver B S hS Y.1).obj V))))
   let e₁ := rightDerivedPushforwardGlobalSectionsLinearEquiv (chartBaseChangeProjection B S hS f V)
-    (baseFunctionsToGlobalSections B S hS
-        (𝟙 (schemeSpace ((SmallEtale.toOver B S hS Y.obj).obj V))))
+    (baseFunctionsToGlobalSections B S hS (𝟙 (schemeSpace ((SmallEtale.toOver B S hS Y.1).obj V))))
     (baseFunctionsToGlobalSections B S hS (chartBaseChangeProjection B S hS f V :
-      chartBaseChangeSpace B S hS f V ⟶ schemeSpace ((SmallEtale.toOver B S hS Y.obj).obj V)))
+      chartBaseChangeSpace B S hS f V ⟶ schemeSpace ((SmallEtale.toOver B S hS Y.1).obj V)))
     (fun a M => modulePushforward_map_globalSmul_pullbackToGlobalFunctions B S hS
       (chartBaseChangeProjection B S hS f V :
-        chartBaseChangeSpace B S hS f V ⟶ schemeSpace ((SmallEtale.toOver B S hS Y.obj).obj V))
+        chartBaseChangeSpace B S hS f V ⟶ schemeSpace ((SmallEtale.toOver B S hS Y.1).obj V))
       (𝟙 _) M a)
     ((chartBaseChangeModulePullback B S hS f V).obj F) q
   let e₂ := (ρ.mapIso (cohomologyAffineChartIsoSectionsHigherDirectImage B S hS f hfqc hfqs F
     inferInstance V hV q)).toLinearEquiv
-  let e₃ := globalSectionsIdEtaleChartLinearEquiv ((SmallEtale.toOver B S hS Y.obj).obj V) G'
+  let e₃ := globalSectionsIdEtaleChartLinearEquiv ((SmallEtale.toOver B S hS Y.1).obj V) G'
   let e₄ := etaleModulePullbackChartSectionsLinearEquiv V G
-  letI : Module Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V), ⊤)
-      (G'.val.obj (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS Y.obj).obj V)))) :=
-    inferInstanceAs (Module
-        (chartRing B S hS (chartSpace B S hS Y V).obj (chartSpace B S hS Y V).property
-      (idEtaleChart B S hS ((SmallEtale.toOver B S hS Y.obj).obj V))) _)
+  letI : Module Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V), ⊤)
+      (G'.val.obj (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS Y.1).obj V)))) :=
+    inferInstanceAs (Module (chartRing B S hS (chartSpace B S hS Y V).1 (chartSpace B S hS Y V).2
+      (idEtaleChart B S hS ((SmallEtale.toOver B S hS Y.1).obj V))) _)
   e₁.symm.trans (e₂.trans (e₃.trans e₄))
 
 end AlgebraicGeometry.Space

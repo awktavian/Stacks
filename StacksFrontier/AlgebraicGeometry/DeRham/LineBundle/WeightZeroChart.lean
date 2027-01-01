@@ -85,6 +85,7 @@ theorem formsSectionsIso_hom_deRhamComplex_d (p : ℕ)
   rw [h]
   exact (formsSectionsIso f hU hV e (p + 1)).inv_hom_id_apply _
 
+include hU hV in
 /-- The algebraic de Rham differential of `Γ(S, V) → Γ(X, U)` is `deRhamDifferential`. -/
 theorem ringDeRhamComplex_d_apply (p : ℕ)
     (x : ⋀[Γ(X, U)]^p ↥(CommRingCat.KaehlerDifferential (f.appLE V U e))) :
@@ -92,7 +93,7 @@ theorem ringDeRhamComplex_d_apply (p : ℕ)
     ((AffineDifferentialsIso.ringDeRhamComplex (f.appLE V U e)).d p (p + 1)).hom x =
       deRhamDifferential (A := Γ(S, V)) (B := Γ(X, U)) p x := by
   let := (f.appLE V U e).hom.toAlgebra
-  change ((KaehlerDifferential.deRhamComplex Γ(S, V) Γ(X, U)).d p (p + 1)).hom x = _
+  show ((KaehlerDifferential.deRhamComplex Γ(S, V) Γ(X, U)).d p (p + 1)).hom x = _
   rw [KaehlerDifferential.deRhamComplex_d]
   rfl
 
@@ -289,38 +290,38 @@ def Situation.pullbackG (p : ℕ) (U : D.X.Opens)
 with a Laurent chart of the line bundle over `U`. Such opens form a basis of `X`. -/
 structure Situation.BaseChart extends D.AffineChart where
   /-- A Laurent chart of the line bundle over `U`. -/
-  chart : D.LaurentChart U.val
+  chart : D.LaurentChart U.1
 
 namespace Situation.BaseChart
 
 variable {D} (c : D.BaseChart)
 
 /-- The functions on `π⁻¹U`. -/
-abbrev B : Type u := Γ(D.laurentSpectrum, D.laurentSpectrumToBase ⁻¹ᵁ c.U.val)
+abbrev B : Type u := Γ(D.laurentSpectrum, D.laurentSpectrumToBase ⁻¹ᵁ c.U.1)
 
 /-- The open `π⁻¹U` of `L^⋆` lies over the affine open `V` of `S`. -/
 theorem preimage_le :
-    D.laurentSpectrumToBase ⁻¹ᵁ c.U.val ≤ (D.laurentSpectrumToBase ≫ D.f) ⁻¹ᵁ c.V.val :=
+    D.laurentSpectrumToBase ⁻¹ᵁ c.U.1 ≤ (D.laurentSpectrumToBase ≫ D.f) ⁻¹ᵁ c.V.1 :=
   D.laurentPreimage_le_laurentToBase_preimage c.le
 
 /-- The open `π⁻¹U` of `L^⋆` is affine. -/
-theorem isAffineOpen_preimage : IsAffineOpen (D.laurentSpectrumToBase ⁻¹ᵁ c.U.val) :=
-  D.isAffineOpen_laurentPreimage c.U.property
+theorem isAffineOpen_preimage : IsAffineOpen (D.laurentSpectrumToBase ⁻¹ᵁ c.U.1) :=
+  D.isAffineOpen_laurentPreimage c.U.2
 
 /-- `Γ(L^⋆, π⁻¹U)` as a `Γ(S, V)`-algebra. -/
 abbrev algebraRB : Algebra c.R c.B :=
-  ((D.laurentSpectrumToBase ≫ D.f).appLE c.V.val _ c.preimage_le).hom.toAlgebra
+  ((D.laurentSpectrumToBase ≫ D.f).appLE c.V.1 _ c.preimage_le).hom.toAlgebra
 
 /-- `Γ(L^⋆, π⁻¹U)` as a `Γ(X, U)`-algebra, along `π`. -/
-abbrev algebraAB : Algebra c.A c.B := (D.laurentSpectrumToBase.app c.U.val).hom.toAlgebra
+abbrev algebraAB : Algebra c.A c.B := (D.laurentSpectrumToBase.app c.U.1).hom.toAlgebra
 
 attribute [local instance] Situation.AffineChart.algebraRA algebraRB algebraAB
 
 /-- The algebras `Γ(S, V) → Γ(X, U) → Γ(L^⋆, π⁻¹U)` form a scalar tower. -/
 theorem isScalarTower : IsScalarTower c.R c.A c.B :=
   IsScalarTower.of_algebraMap_eq fun r => by
-    change ((D.laurentSpectrumToBase ≫ D.f).appLE c.V.val _ c.preimage_le).hom r =
-      (D.laurentSpectrumToBase.app c.U.val).hom ((D.f.appLE c.V.val c.U.val c.le).hom r)
+    show ((D.laurentSpectrumToBase ≫ D.f).appLE c.V.1 _ c.preimage_le).hom r =
+      (D.laurentSpectrumToBase.app c.U.1).hom ((D.f.appLE c.V.1 c.U.1 c.le).hom r)
     rw [Scheme.Hom.app_eq_appLE, ← CommRingCat.comp_apply, Scheme.Hom.appLE_comp_appLE]
 
 attribute [local instance] isScalarTower
@@ -339,45 +340,45 @@ theorem equiv_apply (q : LaurentPolynomial c.A) : c.equiv q = c.chart.sectionsRi
 
 /-- The Kähler differentials of `Γ(S, V) → Γ(L^⋆, π⁻¹U)`. -/
 abbrev ΩB : ModuleCat.{u} c.B :=
-  CommRingCat.KaehlerDifferential ((D.laurentSpectrumToBase ≫ D.f).appLE c.V.val _ c.preimage_le)
+  CommRingCat.KaehlerDifferential ((D.laurentSpectrumToBase ≫ D.f).appLE c.V.1 _ c.preimage_le)
 
 /-- The differential of `Γ(S, V) → Γ(X, U)` in the two spellings of the Kähler differentials. -/
 theorem d_eq_D (b : c.A) :
-    (CommRingCat.KaehlerDifferential.d (f := D.f.appLE c.V.val c.U.val c.le) b : c.ΩA) =
+    (CommRingCat.KaehlerDifferential.d (f := D.f.appLE c.V.1 c.U.1 c.le) b : c.ΩA) =
       KaehlerDifferential.D c.R c.A b :=
   rfl
 
 /-- **The relative forms of `L^⋆` over `π⁻¹U`, as Kähler forms** `⋀^p Ω[Γ(L^⋆, π⁻¹U)⁄Γ(S, V)]`. -/
 abbrev formsL (p : ℕ) :
     ModuleCat.of c.B Γ(Scheme.Hom.relativeDifferentialForms (D.laurentSpectrumToBase ≫ D.f)
-        (p : ℤ), D.laurentSpectrumToBase ⁻¹ᵁ c.U.val) ≅ ModuleCat.of c.B (⋀[c.B]^p c.ΩB) :=
+        (p : ℤ), D.laurentSpectrumToBase ⁻¹ᵁ c.U.1) ≅ ModuleCat.of c.B (⋀[c.B]^p c.ΩB) :=
   Stacks.AlgebraicGeometry.AffineOpenDeRham.formsSectionsIso (D.laurentSpectrumToBase ≫ D.f)
-    c.isAffineOpen_preimage c.V.property c.preimage_le p
+    c.isAffineOpen_preimage c.V.2 c.preimage_le p
 
 /-- The pullback of forms over a base chart is semilinear over `π^♯`. -/
 theorem formsL_pullbackForms_smul (p : ℕ) (a0 : c.A) (y : ⋀[c.A]^p c.ΩA) :
-    (c.formsL p).hom (D.pullbackForms p c.U.val ((c.formsX p).inv (a0 • y : ⋀[c.A]^p c.ΩA))) =
-      (D.laurentSpectrumToBase.app c.U.val).hom a0 •
-        (c.formsL p).hom (D.pullbackForms p c.U.val ((c.formsX p).inv y)) := by
+    (c.formsL p).hom (D.pullbackForms p c.U.1 ((c.formsX p).inv (a0 • y : ⋀[c.A]^p c.ΩA))) =
+      (D.laurentSpectrumToBase.app c.U.1).hom a0 •
+        (c.formsL p).hom (D.pullbackForms p c.U.1 ((c.formsX p).inv y)) := by
   have hs := Stacks.AlgebraicGeometry.AffineOpenDeRham.formsSectionsIso_hom_pushforwardSections_smul
-    D.laurentSpectrumToBase D.f (D.laurentSpectrumToBase ≫ D.f) (𝟙 D.S) c.U.property
-    c.isAffineOpen_preimage c.V.property c.V.property c.le c.preimage_le
+    D.laurentSpectrumToBase D.f (D.laurentSpectrumToBase ≫ D.f) (𝟙 D.S) c.U.2
+    c.isAffineOpen_preimage c.V.2 c.V.2 c.le c.preimage_le
     ((Category.comp_id (D.laurentSpectrumToBase ≫ D.f)).symm) p a0 y
   rw [Situation.pullbackForms, Situation.pullbackForms]
   convert hs using 1
 
 /-- The pullback of forms over a base chart on a wedge of differentials. -/
 theorem formsL_pullbackForms_ιMulti (p : ℕ) (a : Fin p → c.A) :
-    (c.formsL p).hom (D.pullbackForms p c.U.val ((c.formsX p).inv
+    (c.formsL p).hom (D.pullbackForms p c.U.1 ((c.formsX p).inv
       (exteriorPower.ιMulti c.A p fun i => CommRingCat.KaehlerDifferential.d (a i) :
         ⋀[c.A]^p c.ΩA))) =
       (exteriorPower.ιMulti c.B p fun i =>
-        CommRingCat.KaehlerDifferential.d ((D.laurentSpectrumToBase.app c.U.val).hom (a i)) :
+        CommRingCat.KaehlerDifferential.d ((D.laurentSpectrumToBase.app c.U.1).hom (a i)) :
           ⋀[c.B]^p c.ΩB) := by
   have h :=
     AlgebraicGeometry.AffineOpenDeRham.formsSectionsIso_hom_deRhamFormsPushforwardHom_ιMulti_d
-      D.laurentSpectrumToBase D.f (D.laurentSpectrumToBase ≫ D.f) (𝟙 D.S) c.U.property
-      c.isAffineOpen_preimage c.V.property c.V.property c.le c.preimage_le
+      D.laurentSpectrumToBase D.f (D.laurentSpectrumToBase ≫ D.f) (𝟙 D.S) c.U.2
+      c.isAffineOpen_preimage c.V.2 c.V.2 c.le c.preimage_le
       ((Category.comp_id (D.laurentSpectrumToBase ≫ D.f)).symm) p a
   rw [Situation.pullbackForms,
     Stacks.AlgebraicGeometry.AffineOpenDeRham.deRhamFormsPushforwardSections_apply]
@@ -387,8 +388,8 @@ theorem formsL_pullbackForms_ιMulti (p : ℕ) (a : Fin p → c.A) :
 theorem mapExteriorPower_gen (p : ℕ) (a : Fin (p + 1) → c.A) :
     mapExteriorPower c.R c.A c.B p (a 0 • exteriorPower.ιMulti c.A p fun i =>
         KaehlerDifferential.D c.R c.A (a i.succ)) =
-      (D.laurentSpectrumToBase.app c.U.val).hom (a 0) • exteriorPower.ιMulti c.B p fun i =>
-        KaehlerDifferential.D c.R c.B ((D.laurentSpectrumToBase.app c.U.val).hom (a i.succ)) := by
+      (D.laurentSpectrumToBase.app c.U.1).hom (a 0) • exteriorPower.ιMulti c.B p fun i =>
+        KaehlerDifferential.D c.R c.B ((D.laurentSpectrumToBase.app c.U.1).hom (a i.succ)) := by
   rw [LinearMap.map_smul, mapExteriorPower_ιMulti, ← algebraMap_smul c.B (a 0)]
   refine congrArg (fun z => algebraMap c.A c.B (a 0) • z) ?_
   refine congrArg (exteriorPower.ιMulti c.B p) (funext fun i => ?_)
@@ -400,13 +401,13 @@ theorem formsL_pullbackForms_eq_of_gen (p : ℕ) (G : ⋀[c.A]^p c.ΩA → ⋀[c
     (hadd : ∀ x y, G (x + y) = G x + G y)
     (hgen : ∀ a : Fin (p + 1) → c.A,
       G (a 0 • exteriorPower.ιMulti c.A p fun i => CommRingCat.KaehlerDifferential.d (a i.succ)) =
-        (D.laurentSpectrumToBase.app c.U.val).hom (a 0) • exteriorPower.ιMulti c.B p fun i =>
-          CommRingCat.KaehlerDifferential.d ((D.laurentSpectrumToBase.app c.U.val).hom (a i.succ)))
+        (D.laurentSpectrumToBase.app c.U.1).hom (a 0) • exteriorPower.ιMulti c.B p fun i =>
+          CommRingCat.KaehlerDifferential.d ((D.laurentSpectrumToBase.app c.U.1).hom (a i.succ)))
     (x : ⋀[c.A]^p c.ΩA) :
-    (c.formsL p).hom (D.pullbackForms p c.U.val ((c.formsX p).inv x)) = G x := by
+    (c.formsL p).hom (D.pullbackForms p c.U.1 ((c.formsX p).inv x)) = G x := by
   let G' : ⋀[c.A]^p c.ΩA →+ ⋀[c.B]^p c.ΩB := AddMonoidHom.mk' G hadd
   let F : ⋀[c.A]^p c.ΩA →+ ⋀[c.B]^p c.ΩB :=
-    AddMonoidHom.mk' (fun x => (c.formsL p).hom (D.pullbackForms p c.U.val ((c.formsX p).inv x)))
+    AddMonoidHom.mk' (fun x => (c.formsL p).hom (D.pullbackForms p c.U.1 ((c.formsX p).inv x)))
       fun x y => by
         rw [map_add, Situation.pullbackForms_add, map_add]
   have hD : Submodule.span c.A
@@ -420,7 +421,7 @@ theorem formsL_pullbackForms_eq_of_gen (p : ℕ) (G : ⋀[c.A]^p c.ΩA → ⋀[c
         have h1 := c.formsL_pullbackForms_smul p (a 0)
           (exteriorPower.ιMulti c.A p fun i => CommRingCat.KaehlerDifferential.d (a i.succ))
         rw [h1]
-        refine (congrArg (fun z => (D.laurentSpectrumToBase.app c.U.val).hom (a 0) • z)
+        refine (congrArg (fun z => (D.laurentSpectrumToBase.app c.U.1).hom (a 0) • z)
           (c.formsL_pullbackForms_ιMulti p (fun i => a i.succ))).trans ?_
         exact (hgen a).symm)
   exact DFunLike.congr_fun key x
@@ -428,7 +429,7 @@ theorem formsL_pullbackForms_eq_of_gen (p : ℕ) (G : ⋀[c.A]^p c.ΩA → ⋀[c
 /-- **The pullback of forms along `π`, read through the two identifications, is the pullback
 of Kähler forms along `Γ(X, U) → Γ(L^⋆, π⁻¹U)`.** -/
 theorem formsL_pullbackForms (p : ℕ) (x : ⋀[c.A]^p c.ΩA) :
-    (c.formsL p).hom (D.pullbackForms p c.U.val ((c.formsX p).inv x)) =
+    (c.formsL p).hom (D.pullbackForms p c.U.1 ((c.formsX p).inv x)) =
       mapExteriorPower c.R c.A c.B p x :=
   c.formsL_pullbackForms_eq_of_gen p _ (fun _ _ => map_add _ _ _)
     (fun a => c.mapExteriorPower_gen p a) x
@@ -436,35 +437,35 @@ theorem formsL_pullbackForms (p : ℕ) (x : ⋀[c.A]^p c.ΩA) :
 one-form to the wedge product.** -/
 theorem formsL_mul_one (p : ℕ)
     (x : Γ(Scheme.Hom.relativeDifferentialForms (D.laurentSpectrumToBase ≫ D.f) (p : ℤ),
-      D.laurentSpectrumToBase ⁻¹ᵁ c.U.val))
+      D.laurentSpectrumToBase ⁻¹ᵁ c.U.1))
     (y : Γ(Scheme.Hom.relativeDifferentialForms (D.laurentSpectrumToBase ≫ D.f) ((1 : ℕ) : ℤ),
-      D.laurentSpectrumToBase ⁻¹ᵁ c.U.val)) :
+      D.laurentSpectrumToBase ⁻¹ᵁ c.U.1)) :
     (c.formsL (p + 1)).hom
         (((Scheme.Modules.exteriorAlgebra (Scheme.Hom.relativeDifferentials
           (D.laurentSpectrumToBase ≫ D.f))).mul (p : ℤ) 1).app
-          (op (D.laurentSpectrumToBase ⁻¹ᵁ c.U.val)) x y) =
+          (op (D.laurentSpectrumToBase ⁻¹ᵁ c.U.1)) x y) =
       exteriorPower.wedgeMul p 1 ((c.formsL p).hom x) ((c.formsL 1).hom y) :=
   Stacks.AlgebraicGeometry.AffineOpenDeRham.formsSectionsIso_hom_mul_one
-    (D.laurentSpectrumToBase ≫ D.f) c.isAffineOpen_preimage c.V.property c.preimage_le p x y
+    (D.laurentSpectrumToBase ≫ D.f) c.isAffineOpen_preimage c.V.2 c.preimage_le p x y
 
 /-- **Over a base chart the identification of the forms of `L^⋆` carries the exact one-form of a
 function to its Kähler differential.** -/
 theorem formsL_exactOne (b : c.B) :
     (c.formsL 1).hom (_root_.AlgebraicGeometry.SheafOfModules.exactOne
         (Scheme.Hom.deRhamAlgebras (D.laurentSpectrumToBase ≫ D.f))
-        (op (D.laurentSpectrumToBase ⁻¹ᵁ c.U.val)) b) =
+        (op (D.laurentSpectrumToBase ⁻¹ᵁ c.U.1)) b) =
       exteriorPower.ιMulti c.B 1 fun _ => CommRingCat.KaehlerDifferential.d b :=
   Stacks.AlgebraicGeometry.AffineOpenDeRham.formsSectionsIso_hom_exactOne
-    (D.laurentSpectrumToBase ≫ D.f) c.isAffineOpen_preimage c.V.property c.preimage_le b
+    (D.laurentSpectrumToBase ≫ D.f) c.isAffineOpen_preimage c.V.2 c.preimage_le b
 
 /-- **Over a base chart the identification of the forms of `L^⋆` carries the constant form `1` to
 the empty wedge.** -/
 theorem formsL_one :
     (c.formsL 0).hom ((Scheme.Hom.deRhamAlgebras (D.laurentSpectrumToBase ≫ D.f)).exterior.one.eval
-        (op (D.laurentSpectrumToBase ⁻¹ᵁ c.U.val))) =
+        (op (D.laurentSpectrumToBase ⁻¹ᵁ c.U.1))) =
       exteriorPower.ιMulti c.B 0 Fin.elim0 :=
   Stacks.AlgebraicGeometry.AffineOpenDeRham.formsSectionsIso_hom_one
-    (D.laurentSpectrumToBase ≫ D.f) c.isAffineOpen_preimage c.V.property c.preimage_le
+    (D.laurentSpectrumToBase ≫ D.f) c.isAffineOpen_preimage c.V.2 c.preimage_le
 
 /-! ### The grading over a base chart -/
 
@@ -475,22 +476,22 @@ abbrev grading (n : ℤ) :
   LaurentDeRham.transportGrading (R := c.R) c.equiv n
 
 /-- **A homogeneous function of degree `n` has degree `n` for the transported grading.** -/
-theorem laurentFunction_mem_grading (n : ℤ) (x : (D.laurentAlgebra.piece n).val.obj (op c.U.val)) :
+theorem laurentFunction_mem_grading (n : ℤ) (x : (D.laurentAlgebra.piece n).val.obj (op c.U.1)) :
     D.laurentFunction n c.U x ∈ c.grading n := by
-  obtain ⟨q, hq, hqx⟩ := c.chart.exists_mem_grade_hom_eq c.U.property n x
+  obtain ⟨q, hq, hqx⟩ := c.chart.exists_mem_grade_hom_eq c.U.2 n x
   refine ⟨q, hq, ?_⟩
-  change c.chart.sectionsRingEquiv q = D.laurentFunction n c.U x
+  show c.chart.sectionsRingEquiv q = D.laurentFunction n c.U x
   rw [Situation.LaurentChart.sectionsRingEquiv_apply, hqx]
   rfl
 
 /-- **Every element of degree `n` for the transported grading is a homogeneous function of
 degree `n`.** -/
 theorem exists_laurentFunction_of_mem_grading {n : ℤ} {b : c.B} (hb : b ∈ c.grading n) :
-    ∃ x : (D.laurentAlgebra.piece n).val.obj (op c.U.val), D.laurentFunction n c.U x = b := by
+    ∃ x : (D.laurentAlgebra.piece n).val.obj (op c.U.1), D.laurentFunction n c.U x = b := by
   obtain ⟨q, hq, rfl⟩ := hb
   obtain ⟨x, hx⟩ := c.chart.exists_hom_eq_of_mem_grade hq
   refine ⟨x, ?_⟩
-  change D.laurentFunction n c.U x = c.chart.sectionsRingEquiv q
+  show D.laurentFunction n c.U x = c.chart.sectionsRingEquiv q
   rw [Situation.LaurentChart.sectionsRingEquiv_apply, hx]
   rfl
 
@@ -519,19 +520,19 @@ theorem toΩB_wedgeMul (p q : ℕ) (x : ⋀[c.B]^p c.ΩB) (y : ⋀[c.B]^q c.ΩB)
 
 /-- **The relative forms of `L^⋆` over `π⁻¹U`, read as Kähler forms**
 `⋀^p Ω[Γ(L^⋆, π⁻¹U)⁄Γ(S, V)]`, on the sections over `U` of the pushed-forward forms. -/
-def formsLF (p : ℕ) : Γ(D.gradedAmbient p, c.U.val) →+ ⋀[c.B]^p Ω[c.B⁄c.R] :=
-  AddMonoidHom.mk' (fun ω => c.toΩB p ((c.formsL p).hom (D.secG p c.U.val ω))) fun ω χ => by
+def formsLF (p : ℕ) : Γ(D.gradedAmbient p, c.U.1) →+ ⋀[c.B]^p Ω[c.B⁄c.R] :=
+  AddMonoidHom.mk' (fun ω => c.toΩB p ((c.formsL p).hom (D.secG p c.U.1 ω))) fun ω χ => by
     rw [map_add, map_add, map_add]
 
 /-- The value of `Stacks.LineBundle.Situation.BaseChart.formsLF` on a form. -/
-theorem formsLF_apply (p : ℕ) (ω : Γ(D.gradedAmbient p, c.U.val)) :
-    c.formsLF p ω = c.toΩB p ((c.formsL p).hom (D.secG p c.U.val ω)) :=
+theorem formsLF_apply (p : ℕ) (ω : Γ(D.gradedAmbient p, c.U.1)) :
+    c.formsLF p ω = c.toΩB p ((c.formsL p).hom (D.secG p c.U.1 ω)) :=
   rfl
 
 /-- The inverse of `Stacks.LineBundle.Situation.BaseChart.formsLF`. -/
 def formsLFInv (p : ℕ) (x : ⋀[c.B]^p Ω[c.B⁄c.R]) :
-    Γ(D.gradedAmbient p, c.U.val) :=
-  (D.secG p c.U.val).symm ((c.formsL p).inv ((c.toΩB p).symm x))
+    Γ(D.gradedAmbient p, c.U.1) :=
+  (D.secG p c.U.1).symm ((c.formsL p).inv ((c.toΩB p).symm x))
 
 /-- `Stacks.LineBundle.Situation.BaseChart.formsLFInv` is a right inverse of `formsLF`. -/
 @[simp]
@@ -542,7 +543,7 @@ theorem formsLF_formsLFInv (p : ℕ) (x : ⋀[c.B]^p Ω[c.B⁄c.R]) :
 
 /-- `Stacks.LineBundle.Situation.BaseChart.formsLFInv` is a left inverse of `formsLF`. -/
 @[simp]
-theorem formsLFInv_formsLF (p : ℕ) (ω : Γ(D.gradedAmbient p, c.U.val)) :
+theorem formsLFInv_formsLF (p : ℕ) (ω : Γ(D.gradedAmbient p, c.U.1)) :
     c.formsLFInv p (c.formsLF p ω) = ω := by
   rw [formsLF_apply, formsLFInv, LinearEquiv.symm_apply_apply, Iso.hom_inv_id_apply,
     AddEquiv.symm_apply_apply]
@@ -552,55 +553,55 @@ theorem formsLF_injective (p : ℕ) : Function.Injective (c.formsLF p) :=
   Function.LeftInverse.injective (c.formsLFInv_formsLF p)
 
 /-- **The identification carries the product by a one-form to the wedge product.** -/
-theorem formsLF_gradedWedge (p : ℕ) (η : Γ(D.gradedAmbient p, c.U.val))
-    (ξ : Γ(D.gradedAmbient 1, c.U.val)) :
-    c.formsLF (p + 1) (D.gradedWedge p c.U.val η ξ) =
+theorem formsLF_gradedWedge (p : ℕ) (η : Γ(D.gradedAmbient p, c.U.1))
+    (ξ : Γ(D.gradedAmbient 1, c.U.1)) :
+    c.formsLF (p + 1) (D.gradedWedge p c.U.1 η ξ) =
       exteriorPower.wedgeMul p 1 (c.formsLF p η) (c.formsLF 1 ξ) := by
   rw [formsLF_apply, D.secG_gradedWedge]
-  exact c.formsL_mul_one p (D.secG p c.U.val η) (D.secG 1 c.U.val ξ)
+  exact c.formsL_mul_one p (D.secG p c.U.1 η) (D.secG 1 c.U.1 ξ)
 
 /-- **The identification carries the differential of a function to its Kähler
 differential.** -/
 theorem formsLF_gradedD
-    (b : D.laurentSpectrum.sheaf.obj.obj (op (D.laurentSpectrumToBase ⁻¹ᵁ c.U.val))) :
-    c.formsLF 1 (D.gradedD c.U.val b) =
+    (b : D.laurentSpectrum.sheaf.obj.obj (op (D.laurentSpectrumToBase ⁻¹ᵁ c.U.1))) :
+    c.formsLF 1 (D.gradedD c.U.1 b) =
       exteriorPower.ιMulti c.B 1 fun _ => KaehlerDifferential.D c.R c.B (D.secR _ b) := by
   rw [formsLF_apply, D.secG_gradedD]
   exact congrArg (c.toΩB 1) (c.formsL_exactOne (D.secR _ b))
 
 /-- **The identification carries the constant form `1` to the empty wedge.** -/
 theorem formsLF_gradedOne :
-    c.formsLF 0 (D.gradedOne c.U.val) = exteriorPower.ιMulti c.B 0 Fin.elim0 := by
+    c.formsLF 0 (D.gradedOne c.U.1) = exteriorPower.ιMulti c.B 0 Fin.elim0 := by
   rw [formsLF_apply, D.secG_gradedOne]
   exact c.formsL_one
 
 /-- **The identification is linear over the functions on `π⁻¹U`.** -/
 theorem formsLF_gradedSmul (p : ℕ)
-    (b : D.laurentSpectrum.sheaf.obj.obj (op (D.laurentSpectrumToBase ⁻¹ᵁ c.U.val)))
-    (ω : Γ(D.gradedAmbient p, c.U.val)) :
-    c.formsLF p (D.gradedSmul p c.U.val b ω) =
-      D.secR (D.laurentSpectrumToBase ⁻¹ᵁ c.U.val) b • c.formsLF p ω := by
+    (b : D.laurentSpectrum.sheaf.obj.obj (op (D.laurentSpectrumToBase ⁻¹ᵁ c.U.1)))
+    (ω : Γ(D.gradedAmbient p, c.U.1)) :
+    c.formsLF p (D.gradedSmul p c.U.1 b ω) =
+      D.secR (D.laurentSpectrumToBase ⁻¹ᵁ c.U.1) b • c.formsLF p ω := by
   rw [formsLF_apply, formsLF_apply, D.secG_gradedSmul]
   exact Stacks.AlgebraicGeometry.AffineOpenDeRham.formsSectionsIso_hom_smul
-    (D.laurentSpectrumToBase ≫ D.f) c.isAffineOpen_preimage c.V.property c.preimage_le p
-    (D.secR _ b) (D.secG p c.U.val ω)
+    (D.laurentSpectrumToBase ≫ D.f) c.isAffineOpen_preimage c.V.2 c.preimage_le p
+    (D.secR _ b) (D.secG p c.U.1 ω)
 
 /-- **The identification is linear over the functions on `U`**, acting on `π⁻¹U` through `π`. -/
-theorem formsLF_smul (p : ℕ) (r : c.A) (ω : Γ(D.gradedAmbient p, c.U.val)) :
-    c.formsLF p (r • ω) = (D.laurentSpectrumToBase.app c.U.val).hom r • c.formsLF p ω := by
+theorem formsLF_smul (p : ℕ) (r : c.A) (ω : Γ(D.gradedAmbient p, c.U.1)) :
+    c.formsLF p (r • ω) = (D.laurentSpectrumToBase.app c.U.1).hom r • c.formsLF p ω := by
   rw [D.smul_eq_gradedSmul, c.formsLF_gradedSmul, RingEquiv.apply_symm_apply]
 
 /-! ### Homogeneous forms and graded components -/
 
 /-- **The identification carries a homogeneous form of degree `n` into the degree-`n` component
 of Stacks 0FU9.** -/
-theorem formsLF_mem_of_isHomogeneous {p : ℕ} {n : ℤ} {ω : Γ(D.gradedAmbient p, c.U.val)}
+theorem formsLF_mem_of_isHomogeneous {p : ℕ} {n : ℤ} {ω : Γ(D.gradedAmbient p, c.U.1)}
     (h : D.IsHomogeneousLaurentForm c.U p n ω) :
     c.formsLF p ω ∈ gradedDifferentialFormComponent c.grading p n := by
   induction p generalizing n with
   | zero =>
       obtain ⟨x, hx⟩ := h
-      have hx' : ω = D.gradedSmul 0 c.U.val (D.laurentFunction n c.U x) (D.gradedOne c.U.val) := hx
+      have hx' : ω = D.gradedSmul 0 c.U.1 (D.laurentFunction n c.U x) (D.gradedOne c.U.1) := hx
       rw [hx', c.formsLF_gradedSmul, c.formsLF_gradedOne]
       have h2 : (exteriorPower.ιMulti c.B 0 Fin.elim0 : ⋀[c.B]^0 Ω[c.B⁄c.R]) =
           exteriorPower.ιMulti c.B 0 (fun i : Fin 0 => KaehlerDifferential.D c.R c.B
@@ -612,9 +613,9 @@ theorem formsLF_mem_of_isHomogeneous {p : ℕ} {n : ℤ} {ω : Γ(D.gradedAmbien
         (fun _ => c.laurentFunction_mem_grading n x) (by simp)
   | succ p ih =>
       obtain ⟨i, j, hij, η, x, hη, hω⟩ := h
-      have hω' : ω = D.gradedWedge p c.U.val (D.secF p c.U.val η)
-          (D.gradedD c.U.val (D.laurentFunction j c.U x)) := hω
-      have hη' : D.IsHomogeneousLaurentForm c.U p i (D.secF p c.U.val η) := hη
+      have hω' : ω = D.gradedWedge p c.U.1 (D.secF p c.U.1 η)
+          (D.gradedD c.U.1 (D.laurentFunction j c.U x)) := hω
+      have hη' : D.IsHomogeneousLaurentForm c.U p i (D.secF p c.U.1 η) := hη
       rw [hω', c.formsLF_gradedWedge, c.formsLF_gradedD, ← hij]
       exact wedgeMul_ιMulti_D_mem_gradedDifferentialFormComponent (ih hη')
         (c.laurentFunction_mem_grading j x)
@@ -623,13 +624,13 @@ theorem formsLF_mem_of_isHomogeneous {p : ℕ} {n : ℤ} {ω : Γ(D.gradedAmbien
 `n`.** -/
 theorem exists_isHomogeneous_formsLF_eq (p : ℕ) (degree : Fin (p + 1) → ℤ)
     (a : Fin (p + 1) → c.B) (ha : ∀ i, a i ∈ c.grading (degree i)) :
-    ∃ ω : Γ(D.gradedAmbient p, c.U.val), D.IsHomogeneousLaurentForm c.U p (∑ i, degree i) ω ∧
+    ∃ ω : Γ(D.gradedAmbient p, c.U.1), D.IsHomogeneousLaurentForm c.U p (∑ i, degree i) ω ∧
       c.formsLF p ω = a 0 • exteriorPower.ιMulti c.B p fun i => KaehlerDifferential.D c.R c.B
         (a i.succ) := by
   induction p with
   | zero =>
       obtain ⟨x, hx⟩ := c.exists_laurentFunction_of_mem_grading (ha 0)
-      refine ⟨D.gradedSmul 0 c.U.val (D.laurentFunction (degree 0) c.U x) (D.gradedOne c.U.val),
+      refine ⟨D.gradedSmul 0 c.U.1 (D.laurentFunction (degree 0) c.U x) (D.gradedOne c.U.1),
         ?_, ?_⟩
       · rw [Fin.sum_univ_one]
         exact D.isHomogeneousLaurentForm_gradedSmul_one (degree 0) c.U x
@@ -639,8 +640,8 @@ theorem exists_isHomogeneous_formsLF_eq (p : ℕ) (degree : Fin (p + 1) → ℤ)
       obtain ⟨η, hη, hηeq⟩ := ih (fun i => degree i.castSucc) (fun i => a i.castSucc)
         (fun i => ha i.castSucc)
       obtain ⟨x, hx⟩ := c.exists_laurentFunction_of_mem_grading (ha (Fin.last (p + 1)))
-      refine ⟨D.gradedWedge p c.U.val η
-          (D.gradedD c.U.val (D.laurentFunction (degree (Fin.last (p + 1))) c.U x)), ?_, ?_⟩
+      refine ⟨D.gradedWedge p c.U.1 η
+          (D.gradedD c.U.1 (D.laurentFunction (degree (Fin.last (p + 1))) c.U x)), ?_, ?_⟩
       · rw [Fin.sum_univ_castSucc]
         exact D.isHomogeneousLaurentForm_gradedWedge p (∑ i : Fin (p + 1), degree i.castSucc)
           (degree (Fin.last (p + 1)))
@@ -656,15 +657,15 @@ theorem exists_isHomogeneous_formsLF_eq (p : ℕ) (degree : Fin (p + 1) → ℤ)
         refine Fin.lastCases ?_ (fun l => ?_) k
         · rw [Fin.snoc_last, Fin.succ_last]
           exact hx
-        · rw [Fin.snoc_castSucc, ← Fin.castSucc_succ]
+        · rw [Fin.snoc_castSucc, ← Fin.castSucc_fin_succ]
 
 /-- **The identification carries the sections of `Ω^p_{L^⋆/S, n}` over `U` into the degree-`n`
 component.** -/
-theorem formsLF_mem_of_mem {p : ℕ} {n : ℤ} {ω : Γ(D.gradedAmbient p, c.U.val)}
-    (hω : ω ∈ (D.gradedLaurentForms p n).obj (op c.U.val)) :
+theorem formsLF_mem_of_mem {p : ℕ} {n : ℤ} {ω : Γ(D.gradedAmbient p, c.U.1)}
+    (hω : ω ∈ (D.gradedLaurentForms p n).obj (op c.U.1)) :
     c.formsLF p ω ∈ gradedDifferentialFormComponent c.grading p n := by
   rw [← D.homogeneousSheafSubmodule_eq] at hω
-  have hω' : ω ∈ Submodule.span Γ(D.X, c.U.val) (D.homogeneousSet p n c.U) := by
+  have hω' : ω ∈ Submodule.span Γ(D.X, c.U.1) (D.homogeneousSet p n c.U) := by
     rw [← D.homogeneousSheafSubmodule_obj p n c.U]
     exact hω
   clear hω
@@ -687,12 +688,12 @@ over `U`.** -/
 theorem formsLFInv_mem_of_mem {p : ℕ} {n : ℤ}
     {x : ⋀[c.B]^p Ω[c.B⁄c.R]}
     (hx : x ∈ gradedDifferentialFormComponent c.grading p n) :
-    c.formsLFInv p x ∈ (D.gradedLaurentForms p n).obj (op c.U.val) := by
+    c.formsLFInv p x ∈ (D.gradedLaurentForms p n).obj (op c.U.1) := by
   induction hx using Submodule.span_induction with
   | mem y hy =>
       obtain ⟨degree, a, hg, rfl⟩ := hy
       obtain ⟨ω, hω, hωeq⟩ := c.exists_isHomogeneous_formsLF_eq p degree (fun i => a i)
-        (fun i => (a i).property)
+        (fun i => (a i).2)
       rw [← hωeq, formsLFInv_formsLF, hg]
       exact D.mem_gradedLaurentForms c.U hω
   | zero =>
@@ -719,18 +720,18 @@ theorem formsLFInv_mem_of_mem {p : ℕ} {n : ℤ}
 
 /-- The relative forms of `X` over `U` as Kähler forms, in the spelling of the algebra
 `Γ(S, V) → Γ(X, U)`. -/
-def formsXF (p : ℕ) (α : Γ(Scheme.Hom.relativeDifferentialForms D.f (p : ℤ), c.U.val)) :
+def formsXF (p : ℕ) (α : Γ(Scheme.Hom.relativeDifferentialForms D.f (p : ℤ), c.U.1)) :
     ⋀[c.A]^p Ω[c.A⁄c.R] :=
   c.toΩA p ((c.formsX p).hom α)
 
 /-- The value of `Stacks.LineBundle.Situation.BaseChart.formsXF` on a form. -/
-theorem formsXF_apply (p : ℕ) (α : Γ(Scheme.Hom.relativeDifferentialForms D.f (p : ℤ), c.U.val)) :
+theorem formsXF_apply (p : ℕ) (α : Γ(Scheme.Hom.relativeDifferentialForms D.f (p : ℤ), c.U.1)) :
     c.formsXF p α = c.toΩA p ((c.formsX p).hom α) :=
   rfl
 
 /-- The inverse of `Stacks.LineBundle.Situation.BaseChart.formsXF`. -/
 def formsXFInv (p : ℕ) (x : ⋀[c.A]^p Ω[c.A⁄c.R]) :
-    Γ(Scheme.Hom.relativeDifferentialForms D.f (p : ℤ), c.U.val) :=
+    Γ(Scheme.Hom.relativeDifferentialForms D.f (p : ℤ), c.U.1) :=
   (c.formsX p).inv ((c.toΩA p).symm x)
 
 /-- `Stacks.LineBundle.Situation.BaseChart.formsXFInv` is a right inverse of `formsXF`. -/
@@ -742,7 +743,7 @@ theorem formsXF_formsXFInv (p : ℕ) (x : ⋀[c.A]^p Ω[c.A⁄c.R]) :
 /-- `Stacks.LineBundle.Situation.BaseChart.formsXFInv` is a left inverse of `formsXF`. -/
 @[simp]
 theorem formsXFInv_formsXF (p : ℕ)
-    (α : Γ(Scheme.Hom.relativeDifferentialForms D.f (p : ℤ), c.U.val)) :
+    (α : Γ(Scheme.Hom.relativeDifferentialForms D.f (p : ℤ), c.U.1)) :
     c.formsXFInv p (c.formsXF p α) = α := by
   rw [formsXF, formsXFInv, LinearEquiv.symm_apply_apply, Iso.hom_inv_id_apply]
 
@@ -753,8 +754,8 @@ theorem formsXF_injective (p : ℕ) : Function.Injective (c.formsXF p) :=
 /-- **The pullback of forms along `π`, read through the identifications, is the pullback of
 Kähler forms along `Γ(X, U) → Γ(L^⋆, π⁻¹U)`.** -/
 theorem formsLF_pullbackG (p : ℕ)
-    (α : Γ(Scheme.Hom.relativeDifferentialForms D.f (p : ℤ), c.U.val)) :
-    c.formsLF p (D.pullbackG p c.U.val α) = mapExteriorPower c.R c.A c.B p (c.formsXF p α) := by
+    (α : Γ(Scheme.Hom.relativeDifferentialForms D.f (p : ℤ), c.U.1)) :
+    c.formsLF p (D.pullbackG p c.U.1 α) = mapExteriorPower c.R c.A c.B p (c.formsXF p α) := by
   have h := c.formsL_pullbackForms p ((c.toΩA p).symm (c.formsXF p α))
   have e : (c.formsX p).inv ((c.toΩA p).symm (c.formsXF p α)) = α := c.formsXFInv_formsXF p α
   rw [e] at h
@@ -764,26 +765,26 @@ theorem formsLF_pullbackG (p : ℕ)
 /-! ### The differential over a base chart -/
 
 /-- **The identification of the forms of `L^⋆` commutes with the de Rham differential.** -/
-theorem formsLF_gradedDiff (p : ℕ) (ω : Γ(D.gradedAmbient p, c.U.val)) :
-    c.formsLF (p + 1) (D.gradedDiff p c.U.val ω) =
+theorem formsLF_gradedDiff (p : ℕ) (ω : Γ(D.gradedAmbient p, c.U.1)) :
+    c.formsLF (p + 1) (D.gradedDiff p c.U.1 ω) =
       deRhamDifferential (A := c.R) p (c.formsLF p ω) := by
   rw [formsLF_apply, formsLF_apply, D.secG_gradedDiff]
   have h := Stacks.AlgebraicGeometry.AffineOpenDeRham.formsSectionsIso_hom_deRhamComplex_d
-    (D.laurentSpectrumToBase ≫ D.f) c.isAffineOpen_preimage c.V.property c.preimage_le p
-    (D.secG p c.U.val ω)
+    (D.laurentSpectrumToBase ≫ D.f) c.isAffineOpen_preimage c.V.2 c.preimage_le p
+    (D.secG p c.U.1 ω)
   have h2 := Stacks.AlgebraicGeometry.AffineOpenDeRham.ringDeRhamComplex_d_apply
-    (D.laurentSpectrumToBase ≫ D.f) c.preimage_le p
-    ((c.formsL p).hom (D.secG p c.U.val ω))
+    (D.laurentSpectrumToBase ≫ D.f) c.isAffineOpen_preimage c.V.2 c.preimage_le p
+    ((c.formsL p).hom (D.secG p c.U.1 ω))
   exact (congrArg (c.toΩB (p + 1)) h).trans h2
 
 /-- **The identification of the forms of `X` commutes with the de Rham differential.** -/
-theorem formsXF_dX (p : ℕ) (α : Γ(Scheme.Hom.relativeDifferentialForms D.f (p : ℤ), c.U.val)) :
-    c.formsXF (p + 1) (D.dX p c.U.val α) = deRhamDifferential (A := c.R) p (c.formsXF p α) := by
+theorem formsXF_dX (p : ℕ) (α : Γ(Scheme.Hom.relativeDifferentialForms D.f (p : ℤ), c.U.1)) :
+    c.formsXF (p + 1) (D.dX p c.U.1 α) = deRhamDifferential (A := c.R) p (c.formsXF p α) := by
   rw [formsXF_apply, formsXF_apply, D.dX_eq]
   have h := Stacks.AlgebraicGeometry.AffineOpenDeRham.formsSectionsIso_hom_deRhamComplex_d
-    D.f c.U.property c.V.property c.le p α
+    D.f c.U.2 c.V.2 c.le p α
   have h2 := Stacks.AlgebraicGeometry.AffineOpenDeRham.ringDeRhamComplex_d_apply
-    D.f c.le p ((c.formsX p).hom α)
+    D.f c.U.2 c.V.2 c.le p ((c.formsX p).hom α)
   rw [h, h2]
   rfl
 
@@ -791,13 +792,13 @@ theorem formsXF_dX (p : ℕ) (α : Γ(Scheme.Hom.relativeDifferentialForms D.f (
 
 /-- **The coordinate of a base chart**, the unit `s` of the functions on `π⁻¹U` attached to the
 generator of the Laurent chart; it is the image of `T` under the affine local model. -/
-def unit : (D.laurentSpectrum.sheaf.obj.obj (op (D.laurentSpectrumToBase ⁻¹ᵁ c.U.val)))ˣ :=
-  Units.map (D.secR (D.laurentSpectrumToBase ⁻¹ᵁ c.U.val)).symm.toMonoidHom
+def unit : (D.laurentSpectrum.sheaf.obj.obj (op (D.laurentSpectrumToBase ⁻¹ᵁ c.U.1)))ˣ :=
+  Units.map (D.secR (D.laurentSpectrumToBase ⁻¹ᵁ c.U.1)).symm.toMonoidHom
     (LaurentDeRham.transportUnit c.equiv)
 
 /-- Read in `Γ(L^⋆, π⁻¹U)`, the coordinate of a base chart is the transported unit `T`. -/
 theorem secR_unit :
-    Units.map (D.secR (D.laurentSpectrumToBase ⁻¹ᵁ c.U.val)).toMonoidHom c.unit =
+    Units.map (D.secR (D.laurentSpectrumToBase ⁻¹ᵁ c.U.1)).toMonoidHom c.unit =
       LaurentDeRham.transportUnit c.equiv := by
   ext
   exact (D.secR _).apply_symm_apply _
@@ -805,19 +806,19 @@ theorem secR_unit :
 /-- **The coordinate of a base chart is the homogeneous function of degree one of the generator
 of its Laurent chart.** -/
 theorem unit_val :
-    D.secR _ (c.unit : D.laurentSpectrum.sheaf.obj.obj (op (D.laurentSpectrumToBase ⁻¹ᵁ c.U.val))) =
+    D.secR _ (c.unit : D.laurentSpectrum.sheaf.obj.obj (op (D.laurentSpectrumToBase ⁻¹ᵁ c.U.1))) =
       D.laurentFunction 1 c.U c.chart.gen := by
-  change c.equiv (LaurentDeRham.weightOneUnit (1 : c.Aˣ) : LaurentPolynomial c.A) = _
+  show c.equiv (LaurentDeRham.weightOneUnit (1 : c.Aˣ) : LaurentPolynomial c.A) = _
   rw [LaurentDeRham.weightOneUnit_val, Units.val_one, map_one, one_mul, equiv_apply,
     Situation.LaurentChart.sectionsRingEquiv_apply, Situation.LaurentChart.hom_T, zpow_one]
   rfl
 
 /-- **The identification carries `d log w` to `dlog w`.** -/
 theorem formsLF_laurentDlog
-    (w : (D.laurentSpectrum.sheaf.obj.obj (op (D.laurentSpectrumToBase ⁻¹ᵁ c.U.val)))ˣ) :
-    c.formsLF 1 (D.laurentDlog c.U.val w) = exteriorPower.ιMulti c.B 1 fun _ =>
+    (w : (D.laurentSpectrum.sheaf.obj.obj (op (D.laurentSpectrumToBase ⁻¹ᵁ c.U.1)))ˣ) :
+    c.formsLF 1 (D.laurentDlog c.U.1 w) = exteriorPower.ιMulti c.B 1 fun _ =>
       Stacks.LogPoles.dlogUnit c.R
-        (Units.map (D.secR (D.laurentSpectrumToBase ⁻¹ᵁ c.U.val)).toMonoidHom w) := by
+        (Units.map (D.secR (D.laurentSpectrumToBase ⁻¹ᵁ c.U.1)).toMonoidHom w) := by
   rw [D.laurentDlog_eq, c.formsLF_gradedSmul, c.formsLF_gradedD,
     KaehlerDifferential.smul_ιMulti_one]
   rfl
@@ -826,23 +827,23 @@ theorem formsLF_laurentDlog
 
 /-- The pullback of forms along `π` over a base chart is additive. -/
 theorem pullbackG_add (p : ℕ)
-    (α β : Γ(Scheme.Hom.relativeDifferentialForms D.f (p : ℤ), c.U.val)) :
-    D.pullbackG p c.U.val (α + β) = D.pullbackG p c.U.val α + D.pullbackG p c.U.val β := by
+    (α β : Γ(Scheme.Hom.relativeDifferentialForms D.f (p : ℤ), c.U.1)) :
+    D.pullbackG p c.U.1 (α + β) = D.pullbackG p c.U.1 α + D.pullbackG p c.U.1 β := by
   rw [Situation.pullbackG, Situation.pullbackG, Situation.pullbackG, D.pullbackForms_add, map_add]
 
 /-- `Stacks.LineBundle.Situation.BaseChart.formsXF` is additive. -/
-theorem formsXF_add (p : ℕ) (α β : Γ(Scheme.Hom.relativeDifferentialForms D.f (p : ℤ), c.U.val)) :
+theorem formsXF_add (p : ℕ) (α β : Γ(Scheme.Hom.relativeDifferentialForms D.f (p : ℤ), c.U.1)) :
     c.formsXF p (α + β) = c.formsXF p α + c.formsXF p β := by
   rw [formsXF_apply, formsXF_apply, formsXF_apply, map_add, map_add]
 
 /-- `Stacks.LineBundle.Situation.BaseChart.formsXF` is linear over `Γ(X, U)`. -/
 theorem formsXF_smul (p : ℕ) (a : c.A)
-    (α : Γ(Scheme.Hom.relativeDifferentialForms D.f (p : ℤ), c.U.val)) :
+    (α : Γ(Scheme.Hom.relativeDifferentialForms D.f (p : ℤ), c.U.1)) :
     c.formsXF p (a • α) = a • c.formsXF p α := by
   rw [formsXF_apply, formsXF_apply, map_smul, map_smul]
 
 /-- The identification of the forms of `L^⋆` over `π⁻¹U`, as an additive equivalence. -/
-def ψE (p : ℕ) : Γ(D.gradedAmbient p, c.U.val) ≃+ ⋀[c.B]^p Ω[c.B⁄c.R] where
+def ψE (p : ℕ) : Γ(D.gradedAmbient p, c.U.1) ≃+ ⋀[c.B]^p Ω[c.B⁄c.R] where
   toFun := c.formsLF p
   invFun := c.formsLFInv p
   left_inv := c.formsLFInv_formsLF p
@@ -850,11 +851,11 @@ def ψE (p : ℕ) : Γ(D.gradedAmbient p, c.U.val) ≃+ ⋀[c.B]^p Ω[c.B⁄c.R]
   map_add' x y := by rw [map_add]
 
 /-- `Stacks.LineBundle.Situation.BaseChart.ψE` is `formsLF`. -/
-theorem ψE_apply (p : ℕ) (x : Γ(D.gradedAmbient p, c.U.val)) : c.ψE p x = c.formsLF p x := rfl
+theorem ψE_apply (p : ℕ) (x : Γ(D.gradedAmbient p, c.U.1)) : c.ψE p x = c.formsLF p x := rfl
 
 /-- The identification of the forms of `X` over `U`, as an additive equivalence. -/
 def χE (p : ℕ) :
-    Γ(Scheme.Hom.relativeDifferentialForms D.f (p : ℤ), c.U.val) ≃+ ⋀[c.A]^p Ω[c.A⁄c.R] where
+    Γ(Scheme.Hom.relativeDifferentialForms D.f (p : ℤ), c.U.1) ≃+ ⋀[c.A]^p Ω[c.A⁄c.R] where
   toFun := c.formsXF p
   invFun := c.formsXFInv p
   left_inv := c.formsXFInv_formsXF p
@@ -862,58 +863,56 @@ def χE (p : ℕ) :
   map_add' := c.formsXF_add p
 
 /-- `Stacks.LineBundle.Situation.BaseChart.χE` is `formsXF`. -/
-theorem χE_apply (p : ℕ) (α : Γ(Scheme.Hom.relativeDifferentialForms D.f (p : ℤ), c.U.val)) :
+theorem χE_apply (p : ℕ) (α : Γ(Scheme.Hom.relativeDifferentialForms D.f (p : ℤ), c.U.1)) :
     c.χE p α = c.formsXF p α := rfl
 
 /-- The pullback of forms along `π` over a base chart, as an additive map. -/
 def pullE (p : ℕ) :
-    Γ(Scheme.Hom.relativeDifferentialForms D.f (p : ℤ), c.U.val) →+ Γ(D.gradedAmbient p, c.U.val) :=
-  AddMonoidHom.mk' (D.pullbackG p c.U.val) (c.pullbackG_add p)
+    Γ(Scheme.Hom.relativeDifferentialForms D.f (p : ℤ), c.U.1) →+ Γ(D.gradedAmbient p, c.U.1) :=
+  AddMonoidHom.mk' (D.pullbackG p c.U.1) (c.pullbackG_add p)
 
 /-- `Stacks.LineBundle.Situation.BaseChart.pullE` is `Stacks.LineBundle.Situation.pullbackG`. -/
-theorem pullE_apply (p : ℕ) (α : Γ(Scheme.Hom.relativeDifferentialForms D.f (p : ℤ), c.U.val)) :
-    c.pullE p α = D.pullbackG p c.U.val α := rfl
+theorem pullE_apply (p : ℕ) (α : Γ(Scheme.Hom.relativeDifferentialForms D.f (p : ℤ), c.U.1)) :
+    c.pullE p α = D.pullbackG p c.U.1 α := rfl
 
 /-- `Stacks.LineBundle.Situation.BaseChart.ψE` is semilinear over `Γ(X, U) → Γ(L^⋆, π⁻¹U)`. -/
-theorem ψE_smul (p : ℕ) (a : c.A) (x : Γ(D.gradedAmbient p, c.U.val)) :
+theorem ψE_smul (p : ℕ) (a : c.A) (x : Γ(D.gradedAmbient p, c.U.1)) :
     c.ψE p (a • x) = algebraMap c.A c.B a • c.ψE p x := by
   rw [ψE_apply, ψE_apply, c.formsLF_smul]
   rfl
 
 /-- `Stacks.LineBundle.Situation.BaseChart.χE` is linear over `Γ(X, U)`. -/
-theorem χE_smul (p : ℕ) (a : c.A) (α : Γ(Scheme.Hom.relativeDifferentialForms D.f (p : ℤ),
-    c.U.val)) :
+theorem χE_smul (p : ℕ) (a : c.A) (α : Γ(Scheme.Hom.relativeDifferentialForms D.f (p : ℤ), c.U.1)) :
     c.χE p (a • α) = a • c.χE p α := by
   rw [χE_apply, χE_apply, c.formsXF_smul]
 
 /-- Through `ψE` and `χE`, the pullback of forms along `π` is the pullback of Kähler forms along
 `Γ(X, U) → Γ(L^⋆, π⁻¹U)`. -/
-theorem ψE_pullE (p : ℕ) (α : Γ(Scheme.Hom.relativeDifferentialForms D.f (p : ℤ), c.U.val)) :
+theorem ψE_pullE (p : ℕ) (α : Γ(Scheme.Hom.relativeDifferentialForms D.f (p : ℤ), c.U.1)) :
     c.ψE p (c.pullE p α) = mapExteriorPower c.R c.A c.B p (c.χE p α) := by
   rw [ψE_apply, pullE_apply, χE_apply, c.formsLF_pullbackG]
 
 /-- `Stacks.LineBundle.Situation.BaseChart.ψE` carries the product by a one-form to the wedge
 product. -/
-theorem ψE_gradedWedge (p : ℕ) (x : Γ(D.gradedAmbient p, c.U.val)) (y : Γ(D.gradedAmbient 1,
-    c.U.val)) :
-    c.ψE (p + 1) (D.gradedWedge p c.U.val x y) =
+theorem ψE_gradedWedge (p : ℕ) (x : Γ(D.gradedAmbient p, c.U.1)) (y : Γ(D.gradedAmbient 1, c.U.1)) :
+    c.ψE (p + 1) (D.gradedWedge p c.U.1 x y) =
       exteriorPower.wedgeMul p 1 (c.ψE p x) (c.ψE 1 y) :=
   c.formsLF_gradedWedge p x y
 
 /-- `Stacks.LineBundle.Situation.BaseChart.ψE` commutes with the de Rham differential. -/
-theorem ψE_gradedDiff (p : ℕ) (x : Γ(D.gradedAmbient p, c.U.val)) :
-    c.ψE (p + 1) (D.gradedDiff p c.U.val x) = deRhamDifferential (A := c.R) p (c.ψE p x) := by
+theorem ψE_gradedDiff (p : ℕ) (x : Γ(D.gradedAmbient p, c.U.1)) :
+    c.ψE (p + 1) (D.gradedDiff p c.U.1 x) = deRhamDifferential (A := c.R) p (c.ψE p x) := by
   rw [ψE_apply, ψE_apply, c.formsLF_gradedDiff]
 
 /-- `Stacks.LineBundle.Situation.BaseChart.χE` commutes with the de Rham differential. -/
-theorem χE_dX (p : ℕ) (α : Γ(Scheme.Hom.relativeDifferentialForms D.f (p : ℤ), c.U.val)) :
-    c.χE (p + 1) (D.dX p c.U.val α) = deRhamDifferential (A := c.R) p (c.χE p α) := by
+theorem χE_dX (p : ℕ) (α : Γ(Scheme.Hom.relativeDifferentialForms D.f (p : ℤ), c.U.1)) :
+    c.χE (p + 1) (D.dX p c.U.1 α) = deRhamDifferential (A := c.R) p (c.χE p α) := by
   rw [χE_apply, χE_apply, c.formsXF_dX]
 
 /-- A section over `U` of the pushed-forward forms lies in the weight-zero part
 `Ω^p_{L^⋆/S,0}` if and only if its image under `ψE` lies in the degree-zero component. -/
-theorem mem_iff_ψE (p : ℕ) (x : Γ(D.gradedAmbient p, c.U.val)) :
-    x ∈ ((D.gradedLaurentForms p 0).obj (op c.U.val)).toAddSubgroup ↔
+theorem mem_iff_ψE (p : ℕ) (x : Γ(D.gradedAmbient p, c.U.1)) :
+    x ∈ ((D.gradedLaurentForms p 0).obj (op c.U.1)).toAddSubgroup ↔
       c.ψE p x ∈ gradedDifferentialFormComponent c.grading p 0 := by
   rw [ψE_apply]
   exact ⟨fun h => c.formsLF_mem_of_mem h, fun h => by
@@ -924,33 +923,33 @@ theorem mem_iff_ψE (p : ℕ) (x : Γ(D.gradedAmbient p, c.U.val)) :
 of `L^⋆` and of the forms of `X`, identified with Kähler forms. -/
 abbrev model : LaurentDeRham.FormsModel.{u, u} c.R c.A c.B where
   equiv := c.equiv
-  F p := Γ(D.gradedAmbient p, c.U.val)
-  G p := Γ(Scheme.Hom.relativeDifferentialForms D.f (p : ℤ), c.U.val)
+  F p := Γ(D.gradedAmbient p, c.U.1)
+  G p := Γ(Scheme.Hom.relativeDifferentialForms D.f (p : ℤ), c.U.1)
   ψ := c.ψE
   ψ_smul := c.ψE_smul
   χ := c.χE
   χ_smul := c.χE_smul
   pull := c.pullE
   ψ_pull := c.ψE_pullE
-  wedge p x y := D.gradedWedge p c.U.val x y
+  wedge p x y := D.gradedWedge p c.U.1 x y
   ψ_wedge := c.ψE_gradedWedge
-  N p := ((D.gradedLaurentForms p 0).obj (op c.U.val)).toAddSubgroup
+  N p := ((D.gradedLaurentForms p 0).obj (op c.U.1)).toAddSubgroup
   mem_N := c.mem_iff_ψE
-  dF p x := D.gradedDiff p c.U.val x
+  dF p x := D.gradedDiff p c.U.1 x
   ψ_dF := c.ψE_gradedDiff
-  dG p x := D.dX p c.U.val x
+  dG p x := D.dX p c.U.1 x
   χ_dG := c.χE_dX
 
 /-- **`d log w` is the logarithmic differential of `w` in the model of a base chart.** -/
 theorem isDlog_laurentDlog
-    (w : (D.laurentSpectrum.sheaf.obj.obj (op (D.laurentSpectrumToBase ⁻¹ᵁ c.U.val)))ˣ) :
-    c.model.IsDlog (D.laurentDlog c.U.val w)
-      (Units.map (D.secR (D.laurentSpectrumToBase ⁻¹ᵁ c.U.val)).toMonoidHom w) :=
+    (w : (D.laurentSpectrum.sheaf.obj.obj (op (D.laurentSpectrumToBase ⁻¹ᵁ c.U.1)))ˣ) :
+    c.model.IsDlog (D.laurentDlog c.U.1 w)
+      (Units.map (D.secR (D.laurentSpectrumToBase ⁻¹ᵁ c.U.1)).toMonoidHom w) :=
   c.formsLF_laurentDlog w
 
 /-- **The coordinate of a base chart has degree one.** -/
 theorem unit_mem :
-    ((Units.map (D.secR (D.laurentSpectrumToBase ⁻¹ᵁ c.U.val)).toMonoidHom c.unit : c.Bˣ) : c.B) ∈
+    ((Units.map (D.secR (D.laurentSpectrumToBase ⁻¹ᵁ c.U.1)).toMonoidHom c.unit : c.Bˣ) : c.B) ∈
       LaurentDeRham.transportGrading (R := c.R) c.model.equiv 1 := by
   rw [c.secR_unit]
   exact LaurentDeRham.transportUnit_mem c.equiv

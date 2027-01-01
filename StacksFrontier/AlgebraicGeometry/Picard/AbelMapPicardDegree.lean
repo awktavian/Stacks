@@ -45,7 +45,6 @@ section Fibre
 variable {k : Type u} [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
   [IsCurve k f] [GeometricallyIrreducible f] [Smooth f] [IsProper f]
 
-omit [IsCurve k f] in
 /-- **The fibres of the structure sheaf of a family of curves.** For a geometrically irreducible
 smooth proper curve `X` of genus `g` over `k` and a `k`-scheme `T`, every fibre of `X_T ⟶ T` has
 `dim H⁰(X_t, 𝒪) = 1` and `dim H¹(X_t, 𝒪) = g`. -/
@@ -143,7 +142,7 @@ theorem isDegreeComponent_degreeSubfunctor (d : ℤ) :
     IsDegreeComponent B hX hk f d
       (degreeSubfunctor B hX hk f σ hσ (isIso_baseChangeProj_c_of_isCurve B hX hk f σ hσ) d) := by
   intro T L hL
-  change (∀ t, fibreDegree B hX hk f σ hσ _ T _ t = d) ↔ _
+  show (∀ t, fibreDegree B hX hk f σ hσ _ T _ t = d) ↔ _
   refine forall_congr' fun t => ?_
   unfold fibreDegree
   rw [fibreEuler_zero]
@@ -173,10 +172,10 @@ theorem exists_comp_picardDegreeComponentι_of_mem (d : ℤ) {T : BigFppfOver B 
     (ξ : (degreeSubfunctor B hX hk f σ hσ (isIso_baseChangeProj_c_of_isCurve B hX hk f σ hσ)
       d).toFunctor.obj (op T)) :
     ∃ ψ : T ⟶ picardSchemeDegreeComponent B hX hk f σ hσ d,
-      ψ ≫ picardSchemeDegreeComponentι B hX hk f σ hσ d = (picardHomEquiv B hX hk f).symm ξ.val :=
+      ψ ≫ picardSchemeDegreeComponentι B hX hk f σ hσ d = (picardHomEquiv B hX hk f).symm ξ.1 :=
   (exists_comp_picardSchemeDegreeComponentι_iff B hX hk f σ hσ _ d).2 (by
     rw [Equiv.apply_symm_apply]
-    exact ξ.property)
+    exact ξ.2)
 
 /-- **`Pic^d_{X/k}` represents the degree-`d` subfunctor of the Picard functor.** -/
 def degreeComponentRepresentableBy (d : ℤ) :
@@ -193,7 +192,7 @@ def degreeComponentRepresentableBy (d : ℤ) :
           ((picardHomEquiv B hX hk f).symm_apply_apply _)
       right_inv := fun ξ => by
         apply Subtype.ext
-        change picardHomEquiv B hX hk f (_ ≫ _) = ξ.val
+        change picardHomEquiv B hX hk f (_ ≫ _) = ξ.1
         rw [(exists_comp_picardDegreeComponentι_of_mem B hX hk f σ hσ d ξ).choose_spec,
           Equiv.apply_symm_apply] }
   homEquiv_comp {T T'} a ψ := by

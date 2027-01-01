@@ -40,7 +40,7 @@ variable {R A : CommRingCat.{u}} (gR : R ⟶ A) {I : Type u} (n : I → ℕ)
 
 /-- The degree-`p` term of `⨁_i Ω^•_{A/R}[-n_i]`: the forms of degree `b` with `n_i + b = p`. -/
 abbrev MX (p : ℤ) : Type u :=
-  ∀ (i : I) (b : {b : ℕ // (n i : ℤ) + b = p}), (ringDeRhamComplex gR).X b.val
+  ∀ (i : I) (b : {b : ℕ // (n i : ℤ) + b = p}), (ringDeRhamComplex gR).X b.1
 
 /-- The `(i, b)`-component of the differential of `⨁_i Ω^•_{A/R}[-n_i]`. -/
 def dAt {p : ℤ} (x : MX gR n p) (i : I) :
@@ -63,7 +63,7 @@ theorem dAt_succ {p : ℤ} (x : MX gR n p) (i : I) (c : ℕ) (h : (n i : ℤ) + 
 
 /-- The differential of `⨁_i Ω^•_{A/R}[-n_i]`, from degree `p` to degree `q = p + 1`. -/
 def dTo (p q : ℤ) (h : p + 1 = q) : MX gR n p →ₗ[R] MX gR n q where
-  toFun x i b := dAt gR n x i b.val (b.property.trans h.symm)
+  toFun x i b := dAt gR n x i b.1 (b.2.trans h.symm)
   map_add' x y := by
     funext i ⟨b, hb⟩
     rcases b with _ | c
@@ -84,7 +84,7 @@ def dTo (p q : ℤ) (h : p + 1 = q) : MX gR n p →ₗ[R] MX gR n q where
 /-- The `(i, b)`-component of `dTo` is `dAt` at `(i, b)`. -/
 theorem dTo_apply (p q : ℤ) (h : p + 1 = q) (x : MX gR n p) (i : I)
     (b : {b : ℕ // (n i : ℤ) + b = q}) :
-    dTo gR n p q h x i b = dAt gR n x i b.val (b.property.trans h.symm) :=
+    dTo gR n p q h x i b = dAt gR n x i b.1 (b.2.trans h.symm) :=
   rfl
 
 /-- Two consecutive differentials of `⨁_i Ω^•_{A/R}[-n_i]` compose to zero. -/
@@ -93,10 +93,10 @@ theorem dTo_dTo (p : ℤ) (x : MX gR n p) :
   funext i ⟨b, hb⟩
   rcases b with _ | _ | c
   · rfl
-  · change ((-1 : ℤ) ^ n i) • ((ringDeRhamComplex gR).d 0 1).hom
+  · show ((-1 : ℤ) ^ n i) • ((ringDeRhamComplex gR).d 0 1).hom
       (0 : (ringDeRhamComplex gR).X 0) = 0
     rw [map_zero, smul_zero]
-  · change ((-1 : ℤ) ^ n i) • ((ringDeRhamComplex gR).d (c + 1) (c + 1 + 1)).hom
+  · show ((-1 : ℤ) ^ n i) • ((ringDeRhamComplex gR).d (c + 1) (c + 1 + 1)).hom
       (((-1 : ℤ) ^ n i) • ((ringDeRhamComplex gR).d c (c + 1)).hom (x i ⟨c, _⟩)) = 0
     rw [map_zsmul, ← LinearMap.comp_apply, ← ModuleCat.hom_comp,
       (ringDeRhamComplex gR).d_comp_d]
@@ -120,7 +120,7 @@ abbrev complex : CochainComplex (ModuleCat.{u} R) ℤ where
 /-- The differential of `complex` from degree `p` to degree `p + 1` is `dTo`. -/
 theorem complex_d_apply {p q : ℤ} (h : p + 1 = q) (x : MX gR n p) :
     ((complex gR n).d p q).hom x = dTo gR n p q h x := by
-  change (diff gR n p q).hom x = _
+  show (diff gR n p q).hom x = _
   rw [diff, dite_eq_left h]
   rfl
 
@@ -128,7 +128,7 @@ theorem complex_d_apply {p q : ℤ} (h : p + 1 = q) (x : MX gR n p) :
 
 /-- The `k`-th step of the filtration: the forms of degree at least `k`. -/
 def step (k : ℕ) (p : ℤ) : Submodule R (MX gR n p) where
-  carrier := {x | ∀ (i : I) (b : {b : ℕ // (n i : ℤ) + b = p}), b.val < k → x i b = 0}
+  carrier := {x | ∀ (i : I) (b : {b : ℕ // (n i : ℤ) + b = p}), b.1 < k → x i b = 0}
   add_mem' {x y} hx hy i b hb := by
     change x i b + y i b = 0
     rw [hx i b hb, hy i b hb, add_zero]
@@ -139,7 +139,7 @@ def step (k : ℕ) (p : ℤ) : Submodule R (MX gR n p) where
 
 /-- An element lies in `step k` if and only if its components of form degree below `k` vanish. -/
 theorem mem_step {k : ℕ} {p : ℤ} {x : MX gR n p} :
-    x ∈ step gR n k p ↔ ∀ (i : I) (b : {b : ℕ // (n i : ℤ) + b = p}), b.val < k → x i b = 0 :=
+    x ∈ step gR n k p ↔ ∀ (i : I) (b : {b : ℕ // (n i : ℤ) + b = p}), b.1 < k → x i b = 0 :=
   Iff.rfl
 
 /-- The differential maps `step k` in degree `p` into `step (k + 1)` in degree `p + 1`. -/
@@ -149,7 +149,7 @@ theorem dTo_mem_step {k : ℕ} {p q : ℤ} (h : p + 1 = q) {x : MX gR n p} (hx :
   rcases b with _ | c
   · rfl
   · have hc : (n i : ℤ) + c = p := by push_cast at hb; omega
-    change ((-1 : ℤ) ^ n i) • ((ringDeRhamComplex gR).d c (c + 1)).hom (x i ⟨c, hc⟩) = 0
+    show ((-1 : ℤ) ^ n i) • ((ringDeRhamComplex gR).d c (c + 1)).hom (x i ⟨c, hc⟩) = 0
     rw [hx i ⟨c, hc⟩ (by change c + 1 < k + 1 at hbk; change c < k; omega), map_zero, smul_zero]
 
 /-- The filtration is decreasing: `step (k + 1) ≤ step k`. -/
@@ -170,7 +170,7 @@ def filtration : CochainComplex.SubmoduleFiltration (complex gR n) where
   step_zero p := eq_top_iff.2 fun x _ i b hb => absurd hb (Nat.not_lt_zero _)
   step_eq_bot k p hp := eq_bot_iff.2 fun x hx => by
     refine (Submodule.mem_bot R).2 (funext fun i => funext fun b => hx i b ?_)
-    have := b.property
+    have := b.2
     omega
 
 /-! ### The graded pieces -/
@@ -179,7 +179,7 @@ def filtration : CochainComplex.SubmoduleFiltration (complex gR n) where
 def gradedProj (k : ℕ) (p : ℤ) :
     (filtration gR n).step k p →ₗ[R]
       ∀ (_ : {i : I // (n i : ℤ) + k = p}), (ringDeRhamComplex gR).X k where
-  toFun x i := (x : MX gR n p) i.val ⟨k, i.property⟩
+  toFun x i := (x : MX gR n p) i.1 ⟨k, i.2⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
@@ -187,7 +187,7 @@ def gradedProj (k : ℕ) (p : ℤ) :
 theorem gradedProj_surjective (k : ℕ) (p : ℤ) : Function.Surjective (gradedProj gR n k p) := by
   classical
   intro v
-  refine ⟨⟨fun i b => if h : b.val = k then h ▸ v ⟨i, h ▸ b.property⟩ else 0, fun i b hb => ?_⟩, ?_⟩
+  refine ⟨⟨fun i b => if h : b.1 = k then h ▸ v ⟨i, h ▸ b.2⟩ else 0, fun i b hb => ?_⟩, ?_⟩
   · exact dite_eq_right (Nat.ne_of_lt hb)
   · funext i
     exact dite_eq_left rfl
@@ -198,9 +198,8 @@ theorem ker_gradedProj (k : ℕ) (p : ℤ) :
       ((filtration gR n).step (k + 1) p).comap ((filtration gR n).step k p).subtype := by
   ext ⟨x, hx⟩
   simp only [LinearMap.mem_ker, Submodule.mem_comap, Submodule.subtype_apply]
-  refine ⟨fun h0 i b hb => ?_,
-    fun h1 => funext fun i => h1 i.val ⟨k, i.property⟩ (Nat.lt_succ_self k)⟩
-  by_cases hbk : b.val = k
+  refine ⟨fun h0 i b hb => ?_, fun h1 => funext fun i => h1 i.1 ⟨k, i.2⟩ (Nat.lt_succ_self k)⟩
+  by_cases hbk : b.1 = k
   · obtain ⟨b, hb'⟩ := b
     change b = k at hbk
     subst hbk
@@ -224,13 +223,13 @@ theorem gradedXEquiv_mk (k : ℕ) (p : ℤ) (x : (filtration gR n).step k p) :
 theorem graded_d_eq_zero (k : ℕ) (p q : ℤ) : ((filtration gR n).graded k).d p q = 0 := by
   by_cases h : p + 1 = q
   · refine ModuleCat.hom_ext (Submodule.linearMap_qext _ (LinearMap.ext fun x => ?_))
-    change Submodule.Quotient.mk (⟨((complex gR n).d p q).hom
+    show Submodule.Quotient.mk (⟨((complex gR n).d p q).hom
       (Subtype.val (x : (filtration gR n).step k p)), _⟩ : (filtration gR n).step k q) = 0
     refine (Submodule.Quotient.mk_eq_zero _).2 ?_
-    change ((complex gR n).d p q).hom (Subtype.val (x : (filtration gR n).step k p)) ∈
+    show ((complex gR n).d p q).hom (Subtype.val (x : (filtration gR n).step k p)) ∈
       step gR n (k + 1) q
     rw [complex_d_apply gR n h]
-    exact dTo_mem_step gR n h x.property
+    exact dTo_mem_step gR n h x.2
   · exact ((filtration gR n).graded k).shape p q h
 
 variable (A) in
@@ -290,28 +289,26 @@ def gradedXAddEquiv (k : ℕ) (p : ℤ) :
 /-- `tensorXEquiv` sends `ν ⊗ e_i` to `ν` placed in the `i`-th factor. -/
 theorem tensorXEquiv_tmul_single (k : ℕ) (p : ℤ) (ν : formsN gR k)
     (i : {i : I // (n i : ℤ) = p - k}) :
-    tensorXEquiv gR n k p (ν ⊗ₜ Pi.single i 1) = Pi.single ⟨i.val,
-        by have := i.property; omega⟩ ν := by
+    tensorXEquiv gR n k p (ν ⊗ₜ Pi.single i 1) = Pi.single ⟨i.1, by have := i.2; omega⟩ ν := by
   funext i'
   simp only [tensorXEquiv, LinearEquiv.trans_apply, TensorProduct.piRight_apply,
     TensorProduct.piRightHom_tmul, LinearEquiv.piCongrRight_apply, LinearEquiv.piCongrLeft'_apply,
     TensorProduct.rid_tmul, Pi.single_apply]
-  by_cases h : i'.val = i.val
+  by_cases h : i'.1 = i.1
   · have h1 : (Equiv.subtypeEquivRight (fun j => by omega) : {i : I // (n i : ℤ) = p - k} ≃
         {i : I // (n i : ℤ) + k = p}).symm i' = i := Subtype.ext h
-    have h2 : i' = ⟨i.val, by have := i.property; omega⟩ := Subtype.ext h
+    have h2 : i' = ⟨i.1, by have := i.2; omega⟩ := Subtype.ext h
     rw [ite_eq_left h1, ite_eq_left h2, one_smul]
   · have h1 : (Equiv.subtypeEquivRight (fun j => by omega) : {i : I // (n i : ℤ) = p - k} ≃
         {i : I // (n i : ℤ) + k = p}).symm i' ≠ i := fun e => h (congrArg Subtype.val e)
-    have h2 : i' ≠ ⟨i.val, by have := i.property; omega⟩ := fun e => h (congrArg Subtype.val e)
+    have h2 : i' ≠ ⟨i.1, by have := i.2; omega⟩ := fun e => h (congrArg Subtype.val e)
     rw [ite_eq_right h1, ite_eq_right h2, zero_smul]
 
 /-- The inverse of `tensorXEquiv` sends `ν` placed in the `i`-th factor to `ν ⊗ e_i`. -/
 theorem tensorXEquiv_symm_single (k : ℕ) (p : ℤ) (i : {i : I // (n i : ℤ) + k = p})
     (ν : ⋀[A]^k ↑(CommRingCat.KaehlerDifferential gR)) :
     (tensorXEquiv gR n k p).symm (Pi.single i ν) =
-      (ν : formsN gR
-          k) ⊗ₜ Pi.single (⟨i.val, by have := i.property; omega⟩ : {i : I // (n i : ℤ) = p - k})
+      (ν : formsN gR k) ⊗ₜ Pi.single (⟨i.1, by have := i.2; omega⟩ : {i : I // (n i : ℤ) = p - k})
         1 := by
   rw [LinearEquiv.symm_apply_eq, tensorXEquiv_tmul_single]
 
@@ -340,20 +337,19 @@ def gradedIso (k : ℕ) :
         rw [MonoidalPreadditive.whiskerLeft_zero, Functor.map_zero]
       rw [h1, h2, Limits.comp_zero, Limits.zero_comp])
 
-omit [Fintype I] [DecidableEq I] in
+omit [DecidableEq I] in
 /-- **The complex `⨁_i A[-n_i]` is K-flat**: it is bounded and its terms are free. -/
-theorem kFlat_unitComplex [Finite I] : CochainComplex.KFlat.{u, u} (unitComplex A n) := by
-  have := Fintype.ofFinite I
+theorem kFlat_unitComplex : CochainComplex.KFlat.{u, u} (unitComplex A n) := by
   have : (unitComplex A n).IsStrictlyLE ((Finset.univ.sup n : ℕ) : ℤ) := by
     rw [CochainComplex.isStrictlyLE_iff]
     intro q hq
     have : IsEmpty {i : I // (n i : ℤ) = q} := ⟨fun i => by
-      have h1 : n i.val ≤ Finset.univ.sup n := Finset.le_sup (Finset.mem_univ i.val)
-      have := i.property
+      have h1 : n i.1 ≤ Finset.univ.sup n := Finset.le_sup (Finset.mem_univ i.1)
+      have := i.2
       omega⟩
     exact ModuleCat.isZero_of_subsingleton _
   have : ∀ q : ℤ, Module.Flat A ((unitComplex A n).X q) := fun q => by
-    change Module.Flat A (∀ (_ : {i : I // (n i : ℤ) = q}), A)
+    show Module.Flat A (∀ (_ : {i : I // (n i : ℤ) = q}), A)
     infer_instance
   exact CochainComplex.KFlat.kFlat_of_flat (unitComplex A n) ((Finset.univ.sup n : ℕ) : ℤ)
 

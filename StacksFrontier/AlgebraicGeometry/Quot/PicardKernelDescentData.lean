@@ -111,7 +111,7 @@ theorem _root_.CategoryTheory.Iso.eq_of_conj {C : Type*} [Category C] {X Y X' Y'
 /-- The inverse image along an isomorphism of algebraic spaces is an equivalence of the
 categories of modules, with quasi-inverse the inverse image along the inverse. -/
 def modulePullbackEquivalenceOfIso {A A' : AlgebraicSpaces B S hS} (e : A ≅ A') :
-    Modules.{u, u} B S hS A'.obj A'.property ≌ Modules.{u, u} B S hS A.obj A.property :=
+    Modules.{u, u} B S hS A'.1 A'.2 ≌ Modules.{u, u} B S hS A.1 A.2 :=
   CategoryTheory.Equivalence.mk (modulePullback B S hS e.hom) (modulePullback B S hS e.inv)
     ((modulePullbackCompIso B S hS e.inv e.hom ≪≫
       eqToIso (congrArg (modulePullback B S hS) e.inv_hom_id) ≪≫
@@ -123,9 +123,9 @@ def modulePullbackEquivalenceOfIso {A A' : AlgebraicSpaces B S hS} (e : A ≅ A'
 postcomposition with an isomorphism of algebraic spaces. -/
 theorem bijective_modulePullback_map_comp_iso {W A A' : AlgebraicSpaces B S hS} (q : W ⟶ A)
     (e : A ≅ A')
-    (hq : ∀ (P N : Modules.{u, u} B S hS A.obj A.property), IsInvertibleModule A N →
+    (hq : ∀ (P N : Modules.{u, u} B S hS A.1 A.2), IsInvertibleModule A N →
       Function.Bijective (fun φ : P ⟶ N ↦ (modulePullback B S hS q).map φ))
-    (P N : Modules.{u, u} B S hS A'.obj A'.property) (hN : IsInvertibleModule A' N) :
+    (P N : Modules.{u, u} B S hS A'.1 A'.2) (hN : IsInvertibleModule A' N) :
     Function.Bijective (fun φ : P ⟶ N ↦ (modulePullback B S hS (q ≫ e.hom)).map φ) := by
   refine Functor.bijective_map_of_natIso (modulePullbackCompIso B S hS q e.hom) ?_
   exact (hq _ _ (modulePullbackInvertible e.hom N hN)).comp
@@ -134,7 +134,7 @@ theorem bijective_modulePullback_map_comp_iso {W A A' : AlgebraicSpaces B S hS} 
 /-- Two morphisms have equal inverse images along a composite exactly when their iterated inverse
 images agree. -/
 theorem modulePullback_comp_map_eq_iff {X Y W : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ W)
-    {M N : Modules.{u, u} B S hS W.obj W.property} (φ ψ : M ⟶ N) :
+    {M N : Modules.{u, u} B S hS W.1 W.2} (φ ψ : M ⟶ N) :
     (modulePullback B S hS (f ≫ g)).map φ = (modulePullback B S hS (f ≫ g)).map ψ ↔
       (modulePullback B S hS f).map ((modulePullback B S hS g).map φ) =
         (modulePullback B S hS f).map ((modulePullback B S hS g).map ψ) := by
@@ -144,26 +144,16 @@ theorem modulePullback_comp_map_eq_iff {X Y W : AlgebraicSpaces B S hS} (f : X �
   constructor
   · intro h
     rw [← Iso.cancel_iso_hom_right _ _ ((modulePullbackCompIso B S hS f g).app N)]
-    change _ ≫ (modulePullbackCompIso B S hS f g).hom.app N =
+    show _ ≫ (modulePullbackCompIso B S hS f g).hom.app N =
       _ ≫ (modulePullbackCompIso B S hS f g).hom.app N
     rw [hφ, hψ, h]
   · intro h
     rw [← Iso.cancel_iso_hom_left ((modulePullbackCompIso B S hS f g).app M)]
-    change (modulePullbackCompIso B S hS f g).hom.app M ≫ _ =
+    show (modulePullbackCompIso B S hS f g).hom.app M ≫ _ =
       (modulePullbackCompIso B S hS f g).hom.app M ≫ _
     rw [← hφ, ← hψ, h]
 
 /-! ### A trivialization of an invertible module along a covering family of test schemes -/
-
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance hasPullbacks_presheaf_PicardKernelDescentData :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_PicardKernelDescentData
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
 
 namespace PicardSituation
 
@@ -198,8 +188,7 @@ theorem bc_condition {T : s.SchemesOver} {Z : AlgebraicSpaces B S hS} (z : Z ⟶
 /-- Faithfulness of pullback to the base change, read on a morphism from a represented scheme
 lying over a test scheme over `T`. -/
 theorem modulePullback_map_eq_of_bcFst (h : s.StructureSheafMapIso) {T : s.SchemesOver}
-    {Z : AlgebraicSpaces B S hS} (z : Z ⟶
-        s.baseSpaceAt T) {M N : Modules.{u, u} B S hS Z.obj Z.property}
+    {Z : AlgebraicSpaces B S hS} (z : Z ⟶ s.baseSpaceAt T) {M N : Modules.{u, u} B S hS Z.1 Z.2}
     (hN : IsInvertibleModule Z N) (φ ψ : M ⟶ N)
     (hφψ : (modulePullback B S hS (bcFst z)).map φ = (modulePullback B S hS (bcFst z)).map ψ)
     {U' : s.SchemesOver} (g' : U' ⟶ T) (a : (schemeSpaceFunctor B S hS).obj U'.left ⟶ Z)
@@ -224,11 +213,10 @@ theorem modulePullback_map_eq_of_bcFst (h : s.StructureSheafMapIso) {T : s.Schem
 /-- Faithfulness of pullback to the base change, given an étale scheme atlas lying over a test
 scheme over `T`. -/
 theorem modulePullback_bcFst_map_injective_of_atlas (h : s.StructureSheafMapIso) {T : s.SchemesOver}
-    {Z : AlgebraicSpaces B S hS} (z : Z ⟶
-        s.baseSpaceAt T) {M N : Modules.{u, u} B S hS Z.obj Z.property}
+    {Z : AlgebraicSpaces B S hS} (z : Z ⟶ s.baseSpaceAt T) {M N : Modules.{u, u} B S hS Z.1 Z.2}
     (hN : IsInvertibleModule Z N) (φ ψ : M ⟶ N)
     (hφψ : (modulePullback B S hS (bcFst z)).map φ = (modulePullback B S hS (bcFst z)).map ψ)
-    {U' : s.SchemesOver} (g' : U' ⟶ T) (a₀ : yoneda.obj U'.left ⟶ Z.obj)
+    {U' : s.SchemesOver} (g' : U' ⟶ T) (a₀ : yoneda.obj U'.left ⟶ Z.1)
     (hsurj : (MorphismProperty.presheaf (MorphismProperty.inverseImage
         (@Surjective.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) a₀)
     (hetale : (MorphismProperty.presheaf (MorphismProperty.inverseImage
@@ -240,7 +228,7 @@ theorem modulePullback_bcFst_map_injective_of_atlas (h : s.StructureSheafMapIso)
     refine ⟨Z.property, fun _ => isAlgebraicSpace_yoneda B S hS U'.left,
       fun _ => (isEtale_iff_presheaf_of_yoneda B S hS a₀).2 hetale, ?_⟩
     rw [Set.iUnion_const, Set.range_eq_univ]
-    exact (surjective_iff_surjective_pointsMap B S hS Z.obj Z.property U'.left a₀).1 hsurj
+    exact (surjective_iff_surjective_pointsMap B S hS Z.1 Z.2 U'.left a₀).1 hsurj
   refine QuasiCoherentDescent.modulePullback_map_injective_of_isEtaleCovering B S hS
     (fun _ : Unit => (schemeSpaceFunctor B S hS).obj U'.left)
     (fun _ => (ObjectProperty.homMk a₀ : (schemeSpaceFunctor B S hS).obj U'.left ⟶ Z)) hEtale φ ψ
@@ -252,8 +240,7 @@ modules**, for every algebraic space `Z` over a test scheme `T`, under the hypot
 Stacks 0D27.  Faithfulness is checked on an étale scheme atlas of `Z`, over which it is the
 hypothesis at a test scheme. -/
 theorem modulePullback_bcFst_map_injective (h : s.StructureSheafMapIso) {T : s.SchemesOver}
-    {Z : AlgebraicSpaces B S hS} (z : Z ⟶
-        s.baseSpaceAt T) {M N : Modules.{u, u} B S hS Z.obj Z.property}
+    {Z : AlgebraicSpaces B S hS} (z : Z ⟶ s.baseSpaceAt T) {M N : Modules.{u, u} B S hS Z.1 Z.2}
     (hN : IsInvertibleModule Z N) (φ ψ : M ⟶ N)
     (hφψ : (modulePullback B S hS (bcFst z)).map φ = (modulePullback B S hS (bcFst z)).map ψ) :
     φ = ψ := by
@@ -268,7 +255,7 @@ theorem modulePullback_bcFst_map_injective (h : s.StructureSheafMapIso) {T : s.S
 /-- A family of test schemes over `T` together with trivializations of an `𝒪_{X_T}`-module `L`
 after pullback to the base changes of its members. -/
 structure LocalTrivialization (T : s.SchemesOver)
-    (L : Modules.{u, u} B S hS (s.baseChange T).obj (s.baseChange T).property) where
+    (L : Modules.{u, u} B S hS (s.baseChange T).1 (s.baseChange T).2) where
   /-- The index type of the family. -/
   I : Type (u + 1)
   /-- The members of the family. -/
@@ -282,7 +269,7 @@ structure LocalTrivialization (T : s.SchemesOver)
 namespace LocalTrivialization
 
 variable {s} {T : s.SchemesOver}
-  {L : Modules.{u, u} B S hS (s.baseChange T).obj (s.baseChange T).property}
+  {L : Modules.{u, u} B S hS (s.baseChange T).1 (s.baseChange T).2}
   (t : s.LocalTrivialization T L)
 
 /-- The member `U i`, as an algebraic space. -/
@@ -384,8 +371,8 @@ theorem pairXFst_comp (i j : t.I) : t.pairXFst i j ≫ t.f' i = t.pairXSnd i j �
 /-- The inverse image along `X_{U i ×_T U j} ⟶ U i ×_T U j`, for the overlap as a test scheme,
 is bijective on morphisms into invertible modules, under the hypothesis of Stacks 0D27. -/
 theorem bijective_baseChangeInclusion_pairTest (h : s.StructureSheafMapIso) (i j : t.I)
-    (P N : Modules.{u, u} B S hS (s.baseSpaceAt (t.pairTest i j)).obj
-      (s.baseSpaceAt (t.pairTest i j)).property)
+    (P N : Modules.{u, u} B S hS (s.baseSpaceAt (t.pairTest i j)).1
+      (s.baseSpaceAt (t.pairTest i j)).2)
     (hN : IsInvertibleModule (s.baseSpaceAt (t.pairTest i j)) N) :
     Function.Bijective (fun φ : P ⟶ N ↦
         (modulePullback B S hS (baseChangeInclusion s.f (t.pairTest i j))).map φ) :=
@@ -395,7 +382,7 @@ theorem bijective_baseChangeInclusion_pairTest (h : s.StructureSheafMapIso) (i j
 /-- **The inverse image along `X_{U i ×_T U j} ⟶ U i ×_T U j` is bijective on morphisms into
 invertible modules**, under the hypothesis of Stacks 0D27. -/
 theorem bijective_pairG (h : s.StructureSheafMapIso) (i j : t.I)
-    (P N : Modules.{u, u} B S hS (pair B S hS t.Y t.fY i j).obj (pair B S hS t.Y t.fY i j).property)
+    (P N : Modules.{u, u} B S hS (pair B S hS t.Y t.fY i j).1 (pair B S hS t.Y t.fY i j).2)
     (hN : IsInvertibleModule (pair B S hS t.Y t.fY i j) N) :
     Function.Bijective (fun φ : P ⟶ N ↦ (modulePullback B S hS
       (baseChangeInclusion s.f (t.pairTest i j) ≫ (t.pairIso i j).hom)).map φ) :=
@@ -448,7 +435,7 @@ theorem ρ_trans {Z : AlgebraicSpaces B S hS} {i j k : t.I} (ai : Z ⟶ t.Y' i) 
 isomorphism. -/
 theorem ρ_trans_assoc {Z : AlgebraicSpaces B S hS} {i j k : t.I} (ai : Z ⟶ t.Y' i)
     (aj : Z ⟶ t.Y' j) (ak : Z ⟶ t.Y' k) (hij : ai ≫ t.f' i = aj ≫ t.f' j)
-    (hjk : aj ≫ t.f' j = ak ≫ t.f' k) {M : Modules.{u, u} B S hS Z.obj Z.property}
+    (hjk : aj ≫ t.f' j = ak ≫ t.f' k) {M : Modules.{u, u} B S hS Z.1 Z.2}
     (e : (modulePullback B S hS ak).obj
       ((modulePullback B S hS (t.hh k)).obj (structureModule (t.Y k))) ≅ M) :
     t.ρ ai aj hij ≪≫ t.ρ aj ak hjk ≪≫ e = t.ρ ai ak (hij.trans hjk) ≪≫ e := by
@@ -505,8 +492,7 @@ theorem mapIso_τ (h : s.StructureSheafMapIso) (i j : t.I) :
 /-! ### Reading the transition isomorphisms on a test space -/
 
 /-- The family of structure sheaves of the members of the family. -/
-abbrev O : ∀ i, Modules.{u, u} B S hS (t.Y i).obj (t.Y
-    i).property := fun i ↦ structureModule (t.Y i)
+abbrev O : ∀ i, Modules.{u, u} B S hS (t.Y i).1 (t.Y i).2 := fun i ↦ structureModule (t.Y i)
 
 /-- The transition isomorphism read on the base change of the overlap is the ratio of the two
 trivializations. -/

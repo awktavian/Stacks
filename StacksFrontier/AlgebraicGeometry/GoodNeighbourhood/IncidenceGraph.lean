@@ -128,7 +128,7 @@ theorem exists_isOpenImmersion_incidence (v : Fin c → Γ(L, ⊤)) (w₀ : Γ(L
   let O := (I.subschemeι ≫ pr₁) ⁻¹ᵁ V
   have hΓV : ∀ y, (I.subschemeι ≫ pr₁) (Γ' y) ∈ V := fun y => by
     rw [← Scheme.Hom.comp_apply, reassoc_of% hΓ', hΓ₁]
-    exact y.property
+    exact y.2
   have hrange : Set.range Γ'.base ⊆ Set.range O.ι.base := by
     rintro _ ⟨y, rfl⟩
     rw [Scheme.Opens.range_ι]
@@ -150,7 +150,7 @@ theorem exists_isOpenImmersion_incidence (v : Fin c → Γ(L, ⊤)) (w₀ : Γ(L
         (le_trans ?_ (Scheme.Hom.le_ker_comp O.ι I.subschemeι))
       rw [I.ker_subschemeι]
       exact le_iSup₂_of_le (f := fun (j : Fin c) (_ : j.val < c) => zeroScheme _ _ (G j))
-        i.down i.down.isLt le_rfl
+        i.down i.down.2 le_rfl
     obtain ⟨Ψ, -, hΨ, hΨs⟩ := exists_pullbackGlobalSections_transport φ V.ι (φ ≫ V.ι) rfl L
     have e1 := (key m (φ ≫ V.ι) (by rw [hφ, hm, Category.assoc]) i.down).1 hm0
     have e2 : pullbackGlobalSections (φ ≫ V.ι) L (v i.down) =
@@ -183,7 +183,7 @@ theorem exists_isOpenImmersion_incidence (v : Fin c → Γ(L, ⊤)) (w₀ : Γ(L
       · rw [Category.assoc, AffineSpace.homOfVector_over, ← Category.assoc, hφ, Category.assoc,
           Category.assoc, Category.assoc, Category.assoc, pullback.condition]
       · intro i
-        change φ.appTop (f.appTop _) = (O.ι ≫ I.subschemeι ≫ pr₂).appTop _
+        show φ.appTop (f.appTop _) = (O.ι ≫ I.subschemeι ≫ pr₂).appTop _
         rw [← hcoord i, AffineSpace.homOfVector_appTop_coord]
   have h3 : φ ≫ Γ'' = 𝟙 _ := by
     rw [← cancel_mono (O.ι ≫ I.subschemeι), Category.assoc, reassoc_of% hΓ'', hΓ', h2,

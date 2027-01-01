@@ -94,6 +94,7 @@ namespace Stacks.Sheaves.RingedToposModules
 attribute [local implicit_reducible]
   AlgebraicGeometry.SheafOfModules.sheafULift
   AlgebraicGeometry.SheafOfModules.commRingCatULift
+  CategoryTheory.sheafCompose
   Stacks.PresheafOfModules.ChangeOfRings.changeOfRings
   Stacks.PresheafOfModules.ChangeOfRings.changeOfRingsObj
   Stacks.PresheafOfModules.ChangeOfRings.cofObj
@@ -326,9 +327,7 @@ lemma extendScalars_preservesFiniteLimits
       moduleULift O₁ ⋙ T ⋙ U₂ := calc
     extendScalars.{w, v, u} J θ.hom (Stacks.SheafOfModules.Tensor.ringSheaf O₁).property
           (Stacks.SheafOfModules.Tensor.ringSheaf O₂).property ⋙ V ≅
-        (L ⋙ P₁) ⋙ (presheafToSheaf J AddCommGrpCat.{w} ⋙ Ul) :=
-      Functor.isoWhiskerLeft L (Functor.isoWhiskerRight
-        (Stacks.SheafOfModules.Tensor.sheafificationCompToSheaf.{v, u, w, w} O₂) Ul)
+        (L ⋙ P₁) ⋙ (presheafToSheaf J AddCommGrpCat.{w} ⋙ Ul) := Iso.refl _
     _ ≅ (L ⋙ P₁) ⋙ ((Functor.whiskeringRight Cᵒᵖ AddCommGrpCat.{w}
             AddCommGrpCat.{max w u v}).obj AddCommGrpCat.uliftFunctor.{max u v, w} ⋙
           presheafToSheaf J AddCommGrpCat.{max w u v}) :=
@@ -339,12 +338,6 @@ lemma extendScalars_preservesFiniteLimits
     _ ≅ tensorPresheafLeft θ ⋙ presheafToSheaf J AddCommGrpCat.{max w u v} := Iso.refl _
     _ ≅ tensorPresheafRight θ ⋙ presheafToSheaf J AddCommGrpCat.{max w u v} :=
       Functor.isoWhiskerRight (tensorPresheafIso θ) _
-    _ ≅ (moduleULift O₁ ⋙ SheafOfModules.forget _ ⋙
-            (PresheafOfModules.tensorBifunctor O₁'.obj).flip.obj (liftedRingModule θ).val) ⋙
-          Stacks.SheafOfModules.Tensor.sheafification O₁' ⋙ SheafOfModules.toSheaf _ :=
-      Functor.isoWhiskerLeft (moduleULift O₁ ⋙ SheafOfModules.forget _ ⋙
-          (PresheafOfModules.tensorBifunctor O₁'.obj).flip.obj (liftedRingModule θ).val)
-        (Stacks.SheafOfModules.Tensor.sheafificationCompToSheaf O₁').symm
     _ ≅ moduleULift O₁ ⋙ T ⋙ U₂ := Iso.refl _
   have hE : PreservesFiniteLimits (extendScalars.{w, v, u} J θ.hom
       (Stacks.SheafOfModules.Tensor.ringSheaf O₁).property
@@ -358,7 +351,7 @@ section FlatPullback
 
 open AlgebraicGeometry
 
-variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w}}
+variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

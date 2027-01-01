@@ -142,7 +142,7 @@ theorem bijective_smul_unitSec :
     simp only [hχ] at h'
     exact (chartFunctionsEquiv L hL hd a).symm.injective (hinj h')
   · obtain ⟨w, hw⟩ := hsurj (chartMap L hL hd a 1 σ)
-      (chartSectionsEquiv L hL hd a 1 σ).property
+      (chartSectionsEquiv L hL hd a 1 σ).2
     refine ⟨chartFunctionsEquiv L hL hd a w, chartMap_injective L hL hd a 1 ?_⟩
     rw [hχ, RingEquiv.symm_apply_apply, hw]
 
@@ -194,7 +194,7 @@ theorem zeroScheme_ideal_chart (haff : IsAffineOpen (nvOpen L a)) (s : Γ(L, ⊤
       exact hiso.comp (bijective_smul_unitSec L hL hd a t hc hk hac)
     refine (Ideal.span_singleton_le_iff_mem _).2 (Ideal.subset_span ⟨
       (LinearEquiv.ofBijective μ hμ).symm.toLinearMap, ?_⟩)
-    change r₀ = (LinearEquiv.ofBijective μ hμ).symm _
+    show r₀ = (LinearEquiv.ofBijective μ hμ).symm _
     rw [hsU]
     exact ((LinearEquiv.ofBijective μ hμ).symm_apply_apply r₀).symm
 
@@ -298,7 +298,7 @@ theorem exists_eq_chartEquation_pow_smul_of_chartQuotientReduction_eq_zero (s : 
   set g := (Stacks.LocalCohomology.powerQuotientShortComplex f
     (sectionRingModule (L := L)) (n + 1)).g
   obtain ⟨N, i, x, hi, hx, hχ⟩ := exists_mk_of_mem_gradedPiece (grading L) hA₀
-    (Int.natCast_nonneg m) (chartSectionsEquiv L hL hd a m σ).property
+    (Int.natCast_nonneg m) (chartSectionsEquiv L hL hd a m σ).2
   have h0 : LocalizedModule.mk (g x) (⟨A₀ ^ N, N, rfl⟩ : Submonoid.powers A₀) = 0 :=
     (LocalizedModule.map_mk _ g.hom x _).symm.trans ((congrArg _ hχ).symm.trans h)
   obtain ⟨M', hM'⟩ := LocalizedModule.exists_pow_smul_eq_zero_of_mk_eq_zero h0
@@ -349,7 +349,7 @@ theorem chartQuotientReduction_chartEquation_pow_smul (s : Γ(L, ⊤)) (m n : �
   set g := (Stacks.LocalCohomology.powerQuotientShortComplex f
     (sectionRingModule (L := L)) (n + 1)).g
   obtain ⟨N, i, x, -, -, hχ⟩ := exists_mk_of_mem_gradedPiece (grading L) hA₀
-    (Int.natCast_nonneg m) (chartSectionsEquiv L hL hd a m σ').property
+    (Int.natCast_nonneg m) (chartSectionsEquiv L hL hd a m σ').2
   have e1 := chartSectionsEquiv_smul L hL hd a m
     (chartFunctionsEquiv L hL hd a (chartEquation L a hc hk s) ^ (n + 1)) σ'
   rw [chartScalar_pow_val L hL hd a hc hk s n, hχ, LocalizedModule.mk_smul_mk] at e1
@@ -357,7 +357,7 @@ theorem chartQuotientReduction_chartEquation_pow_smul (s : Γ(L, ⊤)) (m n : �
     refine (Submodule.Quotient.mk_eq_zero _).2 ?_
     rw [smul_eq_mul, mul_pow, mul_assoc]
     exact pow_mul_mem_powerSmulTop L f (n + 1) _
-  change LocalizedModule.map (Submonoid.powers A₀) g.hom (chartMap L hL hd a m _) = 0
+  show LocalizedModule.map (Submonoid.powers A₀) g.hom (chartMap L hL hd a m _) = 0
   exact (congrArg (LocalizedModule.map (Submonoid.powers A₀) g.hom) e1).trans
     ((LocalizedModule.map_mk _ g.hom _ _).trans
       ((congrArg (fun z => LocalizedModule.mk z _) hgz).trans (LocalizedModule.zero_mk _)))

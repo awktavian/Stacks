@@ -82,7 +82,7 @@ theorem kFlatQLeft_isLocalization
 attribute [local instance] kFlatQ_isLocalization kFlatQLeft_isLocalization
 
 /-- K-flatness as a property of cochain complexes of `O`-modules: the class of the complex in
-`K(Mod(O))` is K-flat.  This is `Stacks.SheafOfModules.KFlat R`, in the form
+`K(Mod(O))` is K-flat.  This is `Stacks.SheafOfModules.KFlat.KFlat R`, in the form
 `CategoryTheory.ObjectProperty.ι_comp_Q_isLocalization` consumes. -/
 abbrev KFlatComplexes
     {C : Type c} [Category.{u} C] {J : GrothendieckTopology C} (R : Sheaf J CommRingCat.{u})
@@ -170,7 +170,7 @@ def derivedBifunctorLifting :
       (kFlatTensorSource R) (derivedBifunctor (curriedTensor (Mod R))) where
   iso := NatIso.ofComponents
     (fun X ↦ NatIso.ofComponents
-      (fun Y ↦ comparisonRight (curriedTensor (Mod R)) X.obj Y.obj Y.property)
+      (fun Y ↦ comparisonRight (curriedTensor (Mod R)) X.1 Y.1 Y.2)
       (fun g ↦ derivedComparison_naturality_right R _ g.hom _ _))
     (fun f ↦ by ext Y; exact derivedComparison_naturality_left R f.hom _)
 

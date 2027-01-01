@@ -34,6 +34,8 @@ universe u
 
 namespace Stacks.AlgebraicGeometry.ProjectiveBundleCohomology
 
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 open Stacks.AlgebraicGeometry.RelativeProj Stacks.AlgebraicGeometry.RelativeProjTwists
 open AlgebraicGeometry.ProjectiveSpectrum.Proj
@@ -81,7 +83,7 @@ public theorem thetaGlue_add (V : (relativeProj (schemeSheafGradedAlgebra E hqc)
         thetaGlue g E hqc E' hqc' hE D D' U hU n V hV y := by
   refine (eq_thetaGlue g E hqc E' hqc' hE D D' U hU n V hV _ _ fun i => ?_).symm
   rw [map_add, resLE_thetaGlue, resLE_thetaGlue]
-  exact (thetaLoc_add g E hqc E' hqc' hE D D' U hU n V i.val.val i.val.property i.property x y).symm
+  exact (thetaLoc_add g E hqc E' hqc' hE D D' U hU n V i.1.1 i.1.2 i.2 x y).symm
 
 /-- The glued comparison over the inverse image of `U` is linear, functions acting on the target
 through `b^♯`. -/
@@ -96,8 +98,7 @@ public theorem thetaGlue_smul (V : (relativeProj (schemeSheafGradedAlgebra E hqc
         thetaGlue g E hqc E' hqc' hE D D' U hU n V hV x := by
   refine (eq_thetaGlue g E hqc E' hqc' hE D D' U hU n V hV _ _ fun i => ?_).symm
   refine ((D'.algebra.piece n).val.resLE inf_le_left).map_smulₛₗ _ _ |>.trans ?_
-  refine Eq.trans ?_ (thetaLoc_smul g E hqc E' hqc' hE D D' U hU i.val.val i.val.property i.property
-      n V r x).symm
+  refine Eq.trans ?_ (thetaLoc_smul g E hqc E' hqc' hE D D' U hU i.1.1 i.1.2 i.2 n V r x).symm
   exact congrArg (_ • ·) (resLE_thetaGlue g E hqc E' hqc' hE D D' U hU n V hV x i)
 
 /-- The glued comparison over the inverse image of `U` commutes with restriction. -/
@@ -112,8 +113,7 @@ public theorem thetaGlue_resLE {V₁ V : (relativeProj (schemeSheafGradedAlgebra
         (thetaGlue g E hqc E' hqc' hE D D' U hU n V hV x) := by
   refine (eq_thetaGlue g E hqc E' hqc' hE D D' U hU n V₁ (hV₁.trans hV) _ _ fun i => ?_).symm
   refine ((D'.algebra.piece n).val.resLE_resLE _ _ _).trans ?_
-  refine Eq.trans ?_ (thetaLoc_resLE g E hqc E' hqc' hE D D' U hU n V i.val.val i.val.property
-      i.property hV₁ x).symm
+  refine Eq.trans ?_ (thetaLoc_resLE g E hqc E' hqc' hE D D' U hU n V i.1.1 i.1.2 i.2 hV₁ x).symm
   refine Eq.trans ?_ (congrArg ((D'.algebra.piece n).val.resLE _)
     (resLE_thetaGlue g E hqc E' hqc' hE D D' U hU n V hV x i))
   exact ((D'.algebra.piece n).val.resLE_resLE _ _ _).symm
@@ -128,18 +128,16 @@ public theorem thetaGlue_eq_of_le {U₁ U₃ : X.Opens} (hU₁ : IsAffineOpen U�
       thetaGlue g E hqc E' hqc' hE D D' U₃ hU₃ n V hV x := by
   refine eq_thetaGlue g E hqc E' hqc' hE D D' U₃ hU₃ n V hV x _ fun i => ?_
   refine (resLE_thetaGlue g E hqc E' hqc' hE D D' U₁ hU₁ n V (fun _ hz => h31 (hV hz)) x
-    ⟨i.val, fun _ hz => h31 (i.property hz)⟩).trans ?_
-  refine Eq.trans ?_ (thetaLoc_res g E hqc E' hqc' hE D D' hU₁ hU₃ h31 i.val.property
-      i.val.property le_rfl
-    (fun _ hz => h31 (i.property hz)) i.property n V x)
+    ⟨i.1, fun _ hz => h31 (i.2 hz)⟩).trans ?_
+  refine Eq.trans ?_ (thetaLoc_res g E hqc E' hqc' hE D D' hU₁ hU₃ h31 i.1.2 i.1.2 le_rfl
+    (fun _ hz => h31 (i.2 hz)) i.2 n V hV x)
   exact ((D'.algebra.piece n).val.congr_map_apply (Subsingleton.elim _ (𝟙 _)) _).trans
     congr($((D'.algebra.piece n).val.presheaf.map_id _) _) |>.symm
 
 /-- Every point of an open set lies in an affine open contained in it. -/
 private theorem exists_affineOpen_mem_le (Y : Scheme.{u}) {U : Y.Opens} {y : Y} (hy : y ∈ U) :
-    ∃ W : Y.affineOpens, y ∈ W.val ∧ W.val ≤ U := by
-  obtain ⟨_, ⟨W, hW, rfl⟩, hyW, hWU⟩ :=
-    Y.isBasis_affineOpens.exists_subset_of_mem_open hy U.is_open'
+    ∃ W : Y.affineOpens, y ∈ W.1 ∧ W.1 ≤ U := by
+  obtain ⟨_, ⟨W, hW, rfl⟩, hyW, hWU⟩ := Y.isBasis_affineOpens.exists_subset_of_mem_open hy U.2
   exact ⟨⟨W, hW⟩, hyW, hWU⟩
 
 omit hU in
@@ -152,21 +150,19 @@ public theorem thetaGlue_eq {U₁ U₂ : X.Opens} (hU₁ : IsAffineOpen U₁) (h
     thetaGlue g E hqc E' hqc' hE D D' U₁ hU₁ n V hV₁ x =
       thetaGlue g E hqc E' hqc' hE D D' U₂ hU₂ n V hV₂ x := by
   refine TopCat.Sheaf.eq_of_locally_eq_of_isSheafPresheaf (D'.algebra.piece n).isSheaf
-    (fun k : {U₃ : X.affineOpens // U₃.val ≤ U₁ ⊓ U₂} => bundleBaseChange g E hqc E' hqc' hE ⁻¹ᵁ
-      (V ⊓ (relativeProj (schemeSheafGradedAlgebra E hqc)).toBase ⁻¹ᵁ k.val.val))
+    (fun k : {U₃ : X.affineOpens // U₃.1 ≤ U₁ ⊓ U₂} => bundleBaseChange g E hqc E' hqc' hE ⁻¹ᵁ
+      (V ⊓ (relativeProj (schemeSheafGradedAlgebra E hqc)).toBase ⁻¹ᵁ k.1.1))
     (fun _ _ hz => hz.1) ?_ fun k => ?_
   · intro p hp
     obtain ⟨W, hpW, hWU⟩ := exists_affineOpen_mem_le X (U := U₁ ⊓ U₂) ⟨hV₁ hp, hV₂ hp⟩
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨W, hWU⟩, hp, hpW⟩
-  · have hk : V ⊓ (relativeProj (schemeSheafGradedAlgebra E hqc)).toBase ⁻¹ᵁ k.val.val ≤
-        (relativeProj (schemeSheafGradedAlgebra E hqc)).toBase ⁻¹ᵁ k.val.val := inf_le_right
+  · have hk : V ⊓ (relativeProj (schemeSheafGradedAlgebra E hqc)).toBase ⁻¹ᵁ k.1.1 ≤
+        (relativeProj (schemeSheafGradedAlgebra E hqc)).toBase ⁻¹ᵁ k.1.1 := inf_le_right
     refine (thetaGlue_resLE g E hqc E' hqc' hE D D' U₁ hU₁ n inf_le_left hV₁ x).symm.trans ?_
-    refine (thetaGlue_eq_of_le g E hqc E' hqc' hE D D' n hU₁ k.val.property
-        (k.property.trans inf_le_left) _ hk
+    refine (thetaGlue_eq_of_le g E hqc E' hqc' hE D D' n hU₁ k.1.2 (k.2.trans inf_le_left) _ hk
       _).trans ?_
     refine Eq.trans ?_ (thetaGlue_resLE g E hqc E' hqc' hE D D' U₂ hU₂ n inf_le_left hV₂ x)
-    exact (thetaGlue_eq_of_le g E hqc E' hqc' hE D D' n hU₂ k.val.property
-        (k.property.trans inf_le_right) _ hk
+    exact (thetaGlue_eq_of_le g E hqc E' hqc' hE D D' n hU₂ k.1.2 (k.2.trans inf_le_right) _ hk
       _).symm
 
 /-- The glued comparison over the inverse image of an affine open, as a local map of presheaves
@@ -175,19 +171,19 @@ public def thetaLocalHom (U : X.affineOpens) :
     TopCat.Sheaf.LocalModuleHom (D.algebra.piece n).val
       ((Scheme.Modules.pushforward (bundleBaseChange g E hqc E' hqc' hE)).obj
         (D'.algebra.piece n)).val
-      ((relativeProj (schemeSheafGradedAlgebra E hqc)).toBase ⁻¹ᵁ U.val) where
+      ((relativeProj (schemeSheafGradedAlgebra E hqc)).toBase ⁻¹ᵁ U.1) where
   app V hV := ModuleCat.ofHom (X := (D.algebra.piece n).val.obj (op V))
     (Y := ((Scheme.Modules.pushforward (bundleBaseChange g E hqc E' hqc' hE)).obj
       (D'.algebra.piece n)).val.obj (op V)) (LinearMap.mk
-    (AddHom.mk (thetaGlue g E hqc E' hqc' hE D D' U.val U.property n V hV)
-      (thetaGlue_add g E hqc E' hqc' hE D D' U.val U.property n V hV))
-    (thetaGlue_smul g E hqc E' hqc' hE D D' U.val U.property n V hV))
-  naturality hV hWV x := thetaGlue_resLE g E hqc E' hqc' hE D D' U.val U.property n hWV hV x
+    (AddHom.mk (thetaGlue g E hqc E' hqc' hE D D' U.1 U.2 n V hV)
+      (thetaGlue_add g E hqc E' hqc' hE D D' U.1 U.2 n V hV))
+    (thetaGlue_smul g E hqc E' hqc' hE D D' U.1 U.2 n V hV))
+  naturality hV hWV x := thetaGlue_resLE g E hqc E' hqc' hE D D' U.1 U.2 n hWV hV x
 
 omit [SheafOfModules.IsQuasicoherent E] in
 /-- The inverse images of the affine opens of the base cover the projective bundle. -/
 public theorem iSup_preimage_affineOpens :
-    ⨆ U : X.affineOpens, (relativeProj (schemeSheafGradedAlgebra E hqc)).toBase ⁻¹ᵁ U.val = ⊤ := by
+    ⨆ U : X.affineOpens, (relativeProj (schemeSheafGradedAlgebra E hqc)).toBase ⁻¹ᵁ U.1 = ⊤ := by
   refine eq_top_iff.mpr fun p _ => ?_
   obtain ⟨W, hpW, -⟩ := exists_affineOpen_mem_le X (U := ⊤) trivial
   exact TopologicalSpace.Opens.mem_iSup.mpr ⟨W, hpW⟩
@@ -203,7 +199,7 @@ public def thetaFlat :
       (D'.algebra.piece n)).isSheaf
     (thetaLocalHom g E hqc E' hqc' hE D D' n)
     (fun i j V hVi hVj => ModuleCat.hom_ext (LinearMap.ext fun x =>
-      thetaGlue_eq g E hqc E' hqc' hE D D' n i.property j.property V hVi hVj x))⟩
+      thetaGlue_eq g E hqc E' hqc' hE D D' n i.2 j.2 V hVi hVj x))⟩
 
 /-- Over the inverse image of an affine open, `θ♭` is the glued local comparison. -/
 public theorem thetaFlat_app (V : (relativeProj (schemeSheafGradedAlgebra E hqc)).scheme.Opens)

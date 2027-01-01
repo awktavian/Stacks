@@ -6,7 +6,8 @@ public import StacksFrontier.AlgebraicGeometry.FormalFunctions.AmpleFibreTwistVa
 public import StacksFrontier.AlgebraicGeometry.FormalFunctions.FormalFunctionsFrom02O8
 public import StacksFrontier.AlgebraicGeometry.FormalFunctions.ReesCohomologyFiniteReduction
 public import StacksFrontier.AlgebraicGeometry.FormalFunctions.TwistAdicQuotient
-public import StacksFrontier.AlgebraicGeometry.FormalGeometry.CoherentAdicSystem.TransitionKernelTwistVanishingPos
+public import
+  StacksFrontier.AlgebraicGeometry.FormalGeometry.CoherentAdicSystem.TransitionKernelTwistVanishingPos
 public import StacksFrontier.AlgebraicGeometry.FormalGeometry.CompletionFunctor.NeighbourhoodHoms
 public import StacksFrontier.AlgebraicGeometry.GradedProperCohomology.ProperCohomologyFiniteness
 public import StacksFrontier.AlgebraicGeometry.ProjectiveSpace.HyperplaneTwistSequence
@@ -172,7 +173,7 @@ private lemma isReesFinite_cohomologyIdealPowerSystem_of_isCoherent (A' : Type u
     (hX' : IsProper X'.hom) (F' : X'.left.Modules)
     (hF' : Stacks.SheafOfModules.IsCoherent F') (p' : ℕ) :
     IsCohomologyReesFinite I' X' F' p' :=
-  have : _root_.SheafOfModules.IsCoherent F' := ⟨hF'.isFiniteType, hF'.kernel_isFiniteType⟩
+  have : _root_.SheafOfModules.IsCoherent F' := ⟨hF'.1, hF'.2⟩
   isCohomologyReesFinite I' X' F' p' hX'
 
 /-! ### The dévissage along the tower -/
@@ -246,7 +247,7 @@ public theorem subsingleton_cohomologyOverBase_of_isCoherent
     Subsingleton (cohomologyOverBase A f p G) := by
   obtain ⟨c, hc, -, -⟩ :=
     exists_uniform_bound_cohomology_idealPowerQuotient_of_02O8 A f ‹IsProper f›
-      (IsLocalRing.maximalIdeal A) G ⟨hG.isFiniteType, hG.kernel_isFiniteType⟩ p
+      (IsLocalRing.maximalIdeal A) G ⟨hG.1, hG.2⟩ p
       isReesFinite_cohomologyIdealPowerSystem_of_isCoherent
   exact subsingleton_cohomologyOverBase_of_subsingleton_tower A f G p c (c + 1)
     (Nat.lt_succ_self c)
@@ -270,7 +271,7 @@ public theorem surjective_adicCohomologyProj_one_of_isCoherent
     Function.Surjective (adicCohomologyProj A f (IsLocalRing.maximalIdeal A) G 0 1) := by
   obtain ⟨c, -, -, hrange⟩ :=
     exists_uniform_bound_cohomology_idealPowerQuotient_of_02O8 A f ‹IsProper f›
-      (IsLocalRing.maximalIdeal A) G ⟨hG.isFiniteType, hG.kernel_isFiniteType⟩ 0
+      (IsLocalRing.maximalIdeal A) G ⟨hG.1, hG.2⟩ 0
       isReesFinite_cohomologyIdealPowerSystem_of_isCoherent
   intro y
   obtain ⟨z, hz⟩ := hdrop (1 + c) (Nat.le_add_right 1 c) y

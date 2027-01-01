@@ -75,19 +75,19 @@ theorem inverseFamily_smul {x : GeometricPoint B S hS X}
     (U : SmallEtale B S hS X) (y : (etaleSitePoint B S hS X x hX).fiber.obj U)
     (a : chartRing B S hS X hX U) (s : F.val.obj (op U)) :
     inverseFamily B S hS hX V F W hw hW U y (a • s) =
-      pointRingGerm B S hS hX ⟨U, y.val, y.property⟩ a •
+      pointRingGerm B S hS hX ⟨U, y.1, y.2⟩ a •
         inverseFamily B S hS hX V F W hw hW U y s := by
   refine Eq.trans (congrArg (affineSectionDesc B S hS hX V F W hw hW
-      (affineOverChart B S hS hX V W hw ⟨U, y.val, y.property⟩)
-      (affineOverNbhd_isAffine B S hS hX V W hw ⟨U, y.val, y.property⟩))
-    (F.val.map_smul (affineOverHom B S hS hX V W hw ⟨U, y.val, y.property⟩).hom.op a s)) ?_
+      (affineOverChart B S hS hX V W hw ⟨U, y.1, y.2⟩)
+      (affineOverNbhd_isAffine B S hS hX V W hw ⟨U, y.1, y.2⟩))
+    (F.val.map_smul (affineOverHom B S hS hX V W hw ⟨U, y.1, y.2⟩).hom.op a s)) ?_
   refine Eq.trans ((affineSectionDesc B S hS hX V F W hw hW
-      (affineOverChart B S hS hX V W hw ⟨U, y.val, y.property⟩)
-      (affineOverNbhd_isAffine B S hS hX V W hw ⟨U, y.val, y.property⟩)).map_smulₛₗ
-    (chartRestrict (hF := hX) (affineOverHom B S hS hX V W hw ⟨U, y.val, y.property⟩).hom a)
-    (F.val.map (affineOverHom B S hS hX V W hw ⟨U, y.val, y.property⟩).hom.op s)) ?_
+      (affineOverChart B S hS hX V W hw ⟨U, y.1, y.2⟩)
+      (affineOverNbhd_isAffine B S hS hX V W hw ⟨U, y.1, y.2⟩)).map_smulₛₗ
+    (chartRestrict (hF := hX) (affineOverHom B S hS hX V W hw ⟨U, y.1, y.2⟩).hom a)
+    (F.val.map (affineOverHom B S hS hX V W hw ⟨U, y.1, y.2⟩).hom.op s)) ?_
   exact congrArg (fun c => c • inverseFamily B S hS hX V F W hw hW U y s)
-    (pointRingGerm_map B S hS hX (affineOverHom B S hS hX V W hw ⟨U, y.val, y.property⟩) a)
+    (pointRingGerm_map B S hS hX (affineOverHom B S hS hX V W hw ⟨U, y.1, y.2⟩) a)
 
 /-- The inverse is linear over the fibre of the structure sheaf, not merely additive. -/
 theorem chartStalkTensorFibreInverse_smul {x : GeometricPoint B S hS X}
@@ -248,7 +248,11 @@ theorem chartStalkTensorFibre_leftInverse {x : GeometricPoint B S hS X}
     (z : ↥(chartZariskiFibreTensor B S hS hX V F)) :
     chartStalkTensorFibreInverse B S hS hX V F W hw hW
         (chartStalkTensorFibreComparison B S hS hX V F z) = z := by
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero =>
+    exact Eq.trans (congrArg (chartStalkTensorFibreInverse B S hS hX V F W hw hW)
+        (map_zero (chartStalkTensorFibreComparison B S hS hX V F).hom))
+      (map_zero (chartStalkTensorFibreInverse B S hS hX V F W hw hW))
   | add y y' hy hy' =>
     refine Eq.trans (congrArg (chartStalkTensorFibreInverse B S hS hX V F W hw hW)
       (map_add (chartStalkTensorFibreComparison B S hS hX V F).hom y y')) ?_
@@ -377,17 +381,17 @@ theorem chartStalkTensorFibre_rightInverse {x : GeometricPoint B S hS X}
   refine Eq.trans (congrArg (chartStalkTensorFibreComparison B S hS hX V F)
     (chartStalkTensorFibreInverse_germ B S hS hX V F W hw hW U y t)) ?_
   refine Eq.trans (chartStalkTensorFibreComparison_affineSectionDesc B S hS hX V F W hw hW
-    (affineOverChart B S hS hX V W hw ⟨U, y.val, y.property⟩)
-    (affineOverNbhd_isAffine B S hS hX V W hw ⟨U, y.val, y.property⟩)
-    (F.val.map (affineOverHom B S hS hX V W hw ⟨U, y.val, y.property⟩).hom.op t)) ?_
+    (affineOverChart B S hS hX V W hw ⟨U, y.1, y.2⟩)
+    (affineOverNbhd_isAffine B S hS hX V W hw ⟨U, y.1, y.2⟩)
+    (F.val.map (affineOverHom B S hS hX V W hw ⟨U, y.1, y.2⟩).hom.op t)) ?_
   refine Eq.trans (Stacks.moduleStalkLargeGerm_w (etaleSitePoint B S hS X x hX)
     (smallEtaleRingedTopos B S hS ⟨X, hX⟩).O F
-    (affineOverHom B S hS hX V W hw ⟨U, y.val, y.property⟩).hom
-    ⟨(affineOverNbhd B S hS hX V W hw ⟨U, y.val, y.property⟩).point,
-      (affineOverNbhd B S hS hX V W hw ⟨U, y.val, y.property⟩).point_comp⟩ t) ?_
+    (affineOverHom B S hS hX V W hw ⟨U, y.1, y.2⟩).hom
+    ⟨(affineOverNbhd B S hS hX V W hw ⟨U, y.1, y.2⟩).point,
+      (affineOverNbhd B S hS hX V W hw ⟨U, y.1, y.2⟩).point_comp⟩ t) ?_
   exact congrArg (fun c => Stacks.moduleStalkLargeGerm (etaleSitePoint B S hS X x hX)
       (smallEtaleRingedTopos B S hS ⟨X, hX⟩).O F U c t)
-    (Subtype.ext (affineOverHom B S hS hX V W hw ⟨U, y.val, y.property⟩).point_comp)
+    (Subtype.ext (affineOverHom B S hS hX V W hw ⟨U, y.1, y.2⟩).point_comp)
 
 /-- **The comparison map of Stacks 05VP is bijective in its fibre-level form.** -/
 theorem bijective_chartStalkTensorFibreComparison {x : GeometricPoint B S hS X}

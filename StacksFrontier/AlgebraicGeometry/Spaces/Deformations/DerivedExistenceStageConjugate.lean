@@ -38,6 +38,9 @@ universe u w
 
 namespace AlgebraicGeometry.Space
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+  Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+
 section ExactComposition
 
 /-- `compUnit_comp_mapDerivedCategoryCompNatIso_hom_app` for categories of sheaves of modules,

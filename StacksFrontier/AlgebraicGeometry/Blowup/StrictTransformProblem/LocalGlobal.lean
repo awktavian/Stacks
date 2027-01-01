@@ -117,11 +117,11 @@ public def restrict (D : StrictTransformProblem.{u}) (W : D.S.Opens)
   quasicoherent := inferInstance
   U := W.ι ⁻¹ᵁ D.U
   compact_U := by
-    let : CompactSpace W.toScheme := isCompact_iff_compactSpace.mp hW
+    letI : CompactSpace W.toScheme := isCompact_iff_compactSpace.mp hW
     rw [W.ι.isEmbedding.isCompact_iff]
     change IsCompact (W.ι.base '' (W.ι.base ⁻¹' (D.U : Set D.S)))
     rw [Set.image_preimage_eq_inter_range, Scheme.Opens.range_ι]
-    simpa [Set.inter_comm] using IsCompact.inter_of_isOpen hW D.compact_U W.is_open' D.U.is_open'
+    simpa [Set.inter_comm] using IsCompact.inter_of_isOpen hW D.compact_U W.2 D.U.2
   P := D.P
   invariant_under_iso := D.invariant_under_iso
   stable := by
@@ -159,7 +159,7 @@ public def transform (D : StrictTransformProblem.{u}) (C : D.S.IdealSheafData)
   compact_U :=
     haveI : IsProper (blowUpToBase C) :=
       isProper_blowUpToBase_of_fg C ((finitePresentation_subschemeι_iff_isFiniteType C).mp hC)
-    QuasiCompact.isCompact_preimage (f := blowUpToBase C) _ D.U.is_open' D.compact_U
+    QuasiCompact.isCompact_preimage (f := blowUpToBase C) _ D.U.2 D.compact_U
   P := D.P
   invariant_under_iso := D.invariant_under_iso
   stable := by
@@ -229,7 +229,7 @@ private theorem p_restrict_transform (D : StrictTransformProblem.{u}) (V : D.S.O
     (D.restrict V hV).compact_U
   have hUVbl : IsCompact ((((blowUpToBase Il) ≫ V.ι) ⁻¹ᵁ D.U : (blowUp Il).Opens) :
       Set (blowUp Il)) :=
-    QuasiCompact.isCompact_preimage (f := blowUpToBase Il) _ (V.ι ⁻¹ᵁ D.U).is_open' hUV
+    QuasiCompact.isCompact_preimage (f := blowUpToBase Il) _ (V.ι ⁻¹ᵁ D.U).2 hUV
   have hMdisj : Disjoint ((((blowUpToBase Il) ≫ V.ι) ⁻¹ᵁ D.U : (blowUp Il).Opens) :
         Set (blowUp Il))
       (((Jl.comap (blowUpToBase Il)).support) : Set (blowUp Il)) :=
@@ -302,7 +302,7 @@ public theorem isSolvable_of_local (D : StrictTransformProblem.{u})
         (W ((t.equivFin.symm i) : D.S)) : (blowUp (Finset.univ.prod A)).Opens) :
           Set (blowUp (Finset.univ.prod A))) :=
     fun i ↦ QuasiCompact.isCompact_preimage (f := blowUpToBase (Finset.univ.prod A)) _
-      (W ((t.equivFin.symm i) : D.S)).is_open' (hVc i)
+      (W ((t.equivFin.symm i) : D.S)).2 (hVc i)
   have hZcover : (⋃ i : Fin t.card, ((blowUpToBase (Finset.univ.prod A) ⁻¹ᵁ
       (W ((t.equivFin.symm i) : D.S)) : (blowUp (Finset.univ.prod A)).Opens) :
         Set (blowUp (Finset.univ.prod A)))) = Set.univ := by

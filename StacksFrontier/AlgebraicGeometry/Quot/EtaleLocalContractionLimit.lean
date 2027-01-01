@@ -126,21 +126,20 @@ abbrev FGSubring : Type u := {S : Subalgebra ℤ A // S.FG}
 
 /-- The finitely generated subrings of `A` form a directed order. -/
 instance : IsDirectedOrder (FGSubring A) where
-  directed S T := ⟨⟨S.val ⊔ T.val, S.property.sup T.property⟩, le_sup_left (a := S.val),
-      le_sup_right (a := S.val)⟩
+  directed S T := ⟨⟨S.1 ⊔ T.1, S.2.sup T.2⟩, le_sup_left (a := S.1), le_sup_right (a := S.1)⟩
 
 /-- The smallest subring of `A` is finitely generated, so `FGSubring A` is nonempty. -/
 instance : Nonempty (FGSubring A) := ⟨⟨⊥, Subalgebra.fg_bot⟩⟩
 
 /-- The diagram of the finitely generated subrings of `A` and their inclusions. -/
 def fgSubringDiagram : FGSubring A ⥤ CommRingCat.{u} where
-  obj S := .of S.val
+  obj S := .of S.1
   map h := CommRingCat.ofHom (Subalgebra.inclusion (leOfHom h)).toRingHom
 
 /-- The cocone of inclusions of the finitely generated subrings into `A`. -/
 def fgSubringCocone : Cocone (fgSubringDiagram A) where
   pt := .of A
-  ι := { app S := CommRingCat.ofHom S.val.val.toRingHom }
+  ι := { app S := CommRingCat.ofHom S.1.val.toRingHom }
 
 /-- **A ring is the filtered colimit of its finitely generated subrings.** -/
 def isColimitFgSubringCocone : IsColimit (fgSubringCocone A) := by
@@ -168,8 +167,8 @@ theorem residueField_ringHom_ext {A L : Type*} [CommRing A] [CommRing L] {𝔭 :
 variable (A : Type u) [CommRing A] (𝔭 : Ideal A) [𝔭.IsPrime]
 
 /-- The prime `𝔭 ∩ A_j` of a finitely generated subring `A_j` of `A`. -/
-abbrev stagePrime (j : FGSubring A) : Ideal j.val :=
-  𝔭.comap j.val.val.toRingHom
+abbrev stagePrime (j : FGSubring A) : Ideal j.1 :=
+  𝔭.comap j.1.val.toRingHom
 
 /-- The finitely generated subrings of `A` containing a given one. -/
 abbrev StageTail (j₀ : FGSubring A) : Type u := {j : FGSubring A // j₀ ≤ j}
@@ -177,14 +176,12 @@ abbrev StageTail (j₀ : FGSubring A) : Type u := {j : FGSubring A // j₀ ≤ j
 /-- The finitely generated subrings containing `j₀` form a directed order. -/
 instance (j₀ : FGSubring A) : IsDirectedOrder (StageTail A j₀) where
   directed a b :=
-    ⟨⟨⟨a.val.val ⊔ b.val.val, a.val.property.sup b.val.property⟩,
-        a.property.trans (le_sup_left (a := a.val.val))⟩,
-      le_sup_left (a := a.val.val), le_sup_right (a := a.val.val)⟩
+    ⟨⟨⟨a.1.1 ⊔ b.1.1, a.1.2.sup b.1.2⟩, a.2.trans (le_sup_left (a := a.1.1))⟩,
+      le_sup_left (a := a.1.1), le_sup_right (a := a.1.1)⟩
 
 /-- There is a finitely generated subring containing `j₀`, namely `j₀` itself. -/
 instance (j₀ : FGSubring A) : Nonempty (StageTail A j₀) := ⟨⟨j₀, le_rfl⟩⟩
 
-omit [𝔭.IsPrime] in
 /-- For `A_j ⊆ A_{j'}`, the prime `𝔭_j` is the preimage of `𝔭_{j'}` under the inclusion. -/
 theorem stagePrime_comap {j j' : FGSubring A} (h : j ≤ j') :
     stagePrime A 𝔭 j =
@@ -199,18 +196,18 @@ def stageResidueMap {j j' : FGSubring A} (h : j ≤ j') :
 /-- The residue field map `κ(𝔭_j) ⟶ κ(𝔭)`. -/
 def stageResidueToResidue (j : FGSubring A) :
     (stagePrime A 𝔭 j).ResidueField →+* 𝔭.ResidueField :=
-  Ideal.ResidueField.map _ _ j.val.val.toRingHom rfl
+  Ideal.ResidueField.map _ _ j.1.val.toRingHom rfl
 
 /-- The residue field map `κ(𝔭_j) ⟶ κ(𝔭_{j'})` sends the image of `a ∈ A_j` to the image of `a`
 in `A_{j'}`. -/
-theorem stageResidueMap_algebraMap {j j' : FGSubring A} (h : j ≤ j') (a : j.val) :
-    stageResidueMap A 𝔭 h (algebraMap j.val _ a) = algebraMap j'.val _ (Subalgebra.inclusion h a) :=
+theorem stageResidueMap_algebraMap {j j' : FGSubring A} (h : j ≤ j') (a : j.1) :
+    stageResidueMap A 𝔭 h (algebraMap j.1 _ a) = algebraMap j'.1 _ (Subalgebra.inclusion h a) :=
   Ideal.ResidueField.map_algebraMap _ _ _ _ a
 
 /-- The residue field map `κ(𝔭_j) ⟶ κ(𝔭)` sends the image of `a ∈ A_j` to the image of `a` in
 `A`. -/
-theorem stageResidueToResidue_algebraMap (j : FGSubring A) (a : j.val) :
-    stageResidueToResidue A 𝔭 j (algebraMap j.val _ a) = algebraMap A _ (a : A) :=
+theorem stageResidueToResidue_algebraMap (j : FGSubring A) (a : j.1) :
+    stageResidueToResidue A 𝔭 j (algebraMap j.1 _ a) = algebraMap A _ (a : A) :=
   Ideal.ResidueField.map_algebraMap _ _ _ _ a
 
 /-- The residue field maps `κ(𝔭_j) ⟶ κ(𝔭_{j'}) ⟶ κ(𝔭)` compose to `κ(𝔭_j) ⟶ κ(𝔭)`. -/
@@ -223,10 +220,10 @@ theorem stageResidueMap_comp_toResidue {j j' : FGSubring A} (h : j ≤ j') :
 /-- The residue fields `κ(𝔭_j)` of the finitely generated subrings containing `j₀`, as a
 diagram of rings. -/
 def stageResidueDiagram (j₀ : FGSubring A) : StageTail A j₀ ⥤ CommRingCat.{u} where
-  obj j := .of (stagePrime A 𝔭 j.val).ResidueField
+  obj j := .of (stagePrime A 𝔭 j.1).ResidueField
   map {j j'} h := CommRingCat.ofHom (stageResidueMap A 𝔭 (leOfHom h))
   map_id j := by
-    have : stageResidueMap A 𝔭 (le_refl j.val) = RingHom.id _ :=
+    have : stageResidueMap A 𝔭 (le_refl j.1) = RingHom.id _ :=
       residueField_ringHom_ext fun a => by
         rw [stageResidueMap_algebraMap]
         rfl
@@ -245,7 +242,7 @@ variable {K : Type u} [Field K] (ψ : 𝔭.ResidueField ≃+* K)
 def stageResidueCocone (j₀ : FGSubring A) : Cocone (stageResidueDiagram A 𝔭 j₀) where
   pt := .of K
   ι :=
-    { app j := CommRingCat.ofHom (ψ.toRingHom.comp (stageResidueToResidue A 𝔭 j.val))
+    { app j := CommRingCat.ofHom (ψ.toRingHom.comp (stageResidueToResidue A 𝔭 j.1))
       naturality _ _ h := CommRingCat.hom_ext (RingHom.ext fun x =>
         congrArg ψ (RingHom.congr_fun (stageResidueMap_comp_toResidue A 𝔭 (leOfHom h)) x)) }
 
@@ -254,19 +251,19 @@ def isColimitStageResidueCocone (j₀ : FGSubring A) :
     IsColimit (stageResidueCocone A 𝔭 ψ j₀) := by
   classical
   refine CommRingCat.isColimitOfInjectiveOfJointlySurjective _
-    (fun j => (ψ.toRingHom.comp (stageResidueToResidue A 𝔭 j.val)).injective) fun x => ?_
+    (fun j => (ψ.toRingHom.comp (stageResidueToResidue A 𝔭 j.1)).injective) fun x => ?_
   obtain ⟨⟨a, b⟩, hy⟩ := IsLocalization.mk'_surjective (nonZeroDivisors (A ⧸ 𝔭)) (ψ.symm x)
   obtain ⟨a', rfl⟩ := Ideal.Quotient.mk_surjective a
   obtain ⟨b', hb'⟩ := Ideal.Quotient.mk_surjective (b : A ⧸ 𝔭)
   let j₁ : FGSubring A :=
     ⟨Algebra.adjoin ℤ (({a', b'} : Finset A) : Set A), Subalgebra.fg_adjoin_finset _⟩
-  let j : FGSubring A := ⟨j₀.val ⊔ j₁.val, j₀.property.sup j₁.property⟩
-  have hj₀ : j₀ ≤ j := le_sup_left (a := j₀.val)
-  have hj₁ : j₁ ≤ j := le_sup_right (a := j₀.val)
-  have ha : a' ∈ j.val := hj₁ (Algebra.subset_adjoin (by simp))
-  have hb : b' ∈ j.val := hj₁ (Algebra.subset_adjoin (by simp))
-  refine ⟨⟨j, hj₀⟩, algebraMap j.val (stagePrime A 𝔭 j).ResidueField ⟨a', ha⟩ /
-    algebraMap j.val (stagePrime A 𝔭 j).ResidueField ⟨b', hb⟩, ?_⟩
+  let j : FGSubring A := ⟨j₀.1 ⊔ j₁.1, j₀.2.sup j₁.2⟩
+  have hj₀ : j₀ ≤ j := le_sup_left (a := j₀.1)
+  have hj₁ : j₁ ≤ j := le_sup_right (a := j₀.1)
+  have ha : a' ∈ j.1 := hj₁ (Algebra.subset_adjoin (by simp))
+  have hb : b' ∈ j.1 := hj₁ (Algebra.subset_adjoin (by simp))
+  refine ⟨⟨j, hj₀⟩, algebraMap j.1 (stagePrime A 𝔭 j).ResidueField ⟨a', ha⟩ /
+    algebraMap j.1 (stagePrime A 𝔭 j).ResidueField ⟨b', hb⟩, ?_⟩
   change ψ (stageResidueToResidue A 𝔭 j _) = x
   dsimp only at hy
   rw [map_div₀, stageResidueToResidue_algebraMap, stageResidueToResidue_algebraMap,
@@ -363,7 +360,7 @@ theorem hasEtaleLocalExtension_of_residueStage {T KO F Y0O : BigFppfOver B integ
     Space.exists_closedFibreData_of_isPullback_field hκ₀ m hm hXM hYM hYM fM gM gM hflXM hprXM
       hfpXM hflM hprM hfpM hprM cM cM hcM hcM hFa hYa hYa (yoneda.map tX) (yoneda.map yp)
       (yoneda.map yp) qXM qYM qYM sqqXM sqqYM sqqYM hdX hyd (yoneda.map h₀O) (yoneda.map h₀O)
-      hcP hcomp hcomp (Iso.refl _) (Iso.refl _) tX yp (by simp) (by simp) h₀O (by simp) h0 hR'
+      hcP hcP hcomp hcomp (Iso.refl _) (Iso.refl _) tX yp (by simp) (by simp) h₀O (by simp) h0 hR'
       (Iso.refl _) (by simp) (by simp)
   have hiX' : IsPullback (eX₀.hom ≫ ψXM) (yoneda.map tX₀) f' (yoneda.map (integerSiteMap B hZ hκ₀ hR
       (Spec.map (CommRingCat.ofHom
@@ -377,7 +374,7 @@ theorem hasEtaleLocalExtension_of_residueStage {T KO F Y0O : BigFppfOver B integ
   have HN := hasEtaleLocalExtension_of_isNoetherianRing R hR 𝔭' hG 𝔭'.ResidueField hκ₀
     (RingEquiv.refl _) hX' f' hflX' hprX' hfpX' tX₀ (eX₀.hom ≫ ψXM) hiX' hdX₀
     pY₀' hd₁₀ ((𝒯).map a₁₀) (by
-      change (𝒯).map a₁₀ ≫ (𝒯).map t₁₀ = _
+      show (𝒯).map a₁₀ ≫ (𝒯).map t₁₀ = _
       rw [← Functor.map_comp, hat₁₀]) h0₀
     ((isZero_firstDirectImageStructureSheaf_iff _).1 hR₀)
   have sqc : IsPullback qXM (yoneda.map h₀O) cM qYM :=
@@ -432,11 +429,11 @@ theorem hasEtaleLocalExtension_of_affine (A : Type u) [CommRing A]
   classical
   let κR : A →+* K := ψ.toRingHom.comp (algebraMap A 𝔭.ResidueField)
   let kK := integerSiteMap B hZ hK hA (Spec.map (CommRingCat.ofHom κR))
-  have hft : ∀ i : FGSubring A, Algebra.FiniteType ℤ i.val :=
-    fun i => (Subalgebra.fg_iff_finiteType _).mp i.property
+  have hft : ∀ i : FGSubring A, Algebra.FiniteType ℤ i.1 :=
+    fun i => (Subalgebra.fg_iff_finiteType _).mp i.2
   have hRd : ∀ i, B.Contains (Spec ((fgSubringDiagram A).obj i)) := fun i => by
     have := hft i
-    exact Space.contains_spec_of_essFiniteType B i.val
+    exact Space.contains_spec_of_essFiniteType B i.1
   let ε : (𝒯).obj (integerSiteObject B hZ hA) ≅ Spec (fgSubringCocone A).pt := Iso.refl _
   let D := Space.specStageDiagram (hZ := hZ) (fgSubringDiagram A) hRd
   let cn := Space.specStageCone (fgSubringDiagram A) hRd (fgSubringCocone A).ι ε
@@ -462,11 +459,11 @@ theorem hasEtaleLocalExtension_of_affine (A : Type u) [CommRing A]
   set f₁ : X₁ ⟶ yoneda.obj (D.obj (op N)) := pullback.snd f₀ (yoneda.map (D.map e₀))
   obtain ⟨q₁, sq₁⟩ : ∃ q₁ : X ⟶ X₁, IsPullback q₁ f f₁ (yoneda.map (cn.π.app (op N))) := ⟨_, sq₁⟩
   have hRf : ∀ j, B.Contains (Spec ((stageResidueDiagram A 𝔭 N).obj j)) := fun j => by
-    change (Spec (.of (stagePrime A 𝔭 j.val).ResidueField)).size < B.cutoff
+    show (Spec (.of (stagePrime A 𝔭 j.1).ResidueField)).size < B.cutoff
     have h : (Spec (.of K)).size < B.cutoff := hK
     rw [Scheme.size_Spec] at h ⊢
     exact lt_of_le_of_lt (max_le_max le_rfl (Cardinal.mk_le_of_injective
-      (ψ.toRingHom.comp (stageResidueToResidue A 𝔭 j.val)).injective)) h
+      (ψ.toRingHom.comp (stageResidueToResidue A 𝔭 j.1)).injective)) h
   let εf : (𝒯).obj (integerSiteObject B hZ hK) ≅ Spec (stageResidueCocone A 𝔭 ψ N).pt :=
     Iso.refl _
   let Df := Space.specStageDiagram (hZ := hZ) (stageResidueDiagram A 𝔭 N) hRf
@@ -475,8 +472,8 @@ theorem hasEtaleLocalExtension_of_affine (A : Type u) [CommRing A]
     hRf (stageResidueCocone A 𝔭 ψ N).ι (isColimitStageResidueCocone A 𝔭 ψ N) εf
   have hDf : ∀ j, IsAffine ((𝒯).obj (Df.obj j)) := fun j =>
     inferInstanceAs (IsAffine (Spec ((stageResidueDiagram A 𝔭 N).obj j.unop)))
-  let ρN : ∀ j : StageTail A N, N.val →+* (stagePrime A 𝔭 j.val).ResidueField := fun j =>
-    (algebraMap j.val.val _).comp (Subalgebra.inclusion j.property).toRingHom
+  let ρN : ∀ j : StageTail A N, N.1 →+* (stagePrime A 𝔭 j.1).ResidueField := fun j =>
+    (algebraMap j.1.1 _).comp (Subalgebra.inclusion j.2).toRingHom
   let τf : ∀ j, Df.obj j ⟶ D.obj (op N) := fun j =>
     integerSiteMap B hZ (hRf j.unop) (hRd N) (Spec.map (CommRingCat.ofHom (ρN j.unop)))
   have hτf : ∀ {i j : (StageTail A N)ᵒᵖ} (e : i ⟶ j), Df.map e ≫ τf j = τf i := by
@@ -489,15 +486,15 @@ theorem hasEtaleLocalExtension_of_affine (A : Type u) [CommRing A]
     intro j
     apply Over.OverMorphism.ext
     apply ObjectProperty.hom_ext
-    change (𝟙 _ ≫ Spec.map ((stageResidueCocone A 𝔭 ψ N).ι.app j.unop)) ≫
+    show (𝟙 _ ≫ Spec.map ((stageResidueCocone A 𝔭 ψ N).ι.app j.unop)) ≫
         Spec.map (CommRingCat.ofHom (ρN j.unop)) =
       Spec.map (CommRingCat.ofHom κR) ≫ 𝟙 _ ≫ Spec.map ((fgSubringCocone A).ι.app N)
     rw [Category.id_comp, Category.id_comp]
     refine (spec_map_comp_eq_of_comp_eq _ _ _ rfl).trans
       ((spec_map_comp_eq_of_comp_eq _ _ _ (CommRingCat.hom_ext (RingHom.ext fun x => ?_))).symm)
-    change ψ (algebraMap A 𝔭.ResidueField (x : A)) =
-      ψ (stageResidueToResidue A 𝔭 j.unop.val (algebraMap j.unop.val.val
-        (stagePrime A 𝔭 j.unop.val).ResidueField (Subalgebra.inclusion j.unop.property x)))
+    show ψ (algebraMap A 𝔭.ResidueField (x : A)) =
+      ψ (stageResidueToResidue A 𝔭 j.unop.1 (algebraMap j.unop.1.1
+        (stagePrime A 𝔭 j.unop.1).ResidueField (Subalgebra.inclusion j.unop.2 x)))
     rw [stageResidueToResidue_algebraMap]
     rfl
   have hKa := isAlgebraicSpace_yoneda B integerBase hZ (integerSiteObject B hZ hK)
@@ -534,12 +531,12 @@ theorem hasEtaleLocalExtension_of_affine (A : Type u) [CommRing A]
       sqqXM, hqXMp, sqqYM, hcomp⟩ :=
     Space.exists_stage_family_hom Df hDf cf hcf τf hτf hX₁ hFa hYa f₁ hfp₁ (yoneda.map tX)
       (iX ≫ q₁) l sqPf (yoneda.map yp) hyfl hypr hyfp hyd (yoneda.map h₀O) hcP
-  let κ₀ := (stagePrime A 𝔭 M.unop.val).ResidueField
+  let κ₀ := (stagePrime A 𝔭 M.unop.1).ResidueField
   have hκ₀ : B.Contains (Spec (.of κ₀)) := hRf M.unop
-  let φκ : κ₀ →+* K := ψ.toRingHom.comp (stageResidueToResidue A 𝔭 M.unop.val)
+  let φκ : κ₀ →+* K := ψ.toRingHom.comp (stageResidueToResidue A 𝔭 M.unop.1)
   let m : integerSiteObject B hZ hK ⟶ integerSiteObject B hZ hκ₀ := cf.π.app M
   have hmmap : (𝒯).map m = Spec.map (CommRingCat.ofHom φκ) := by
-    change 𝟙 _ ≫ Spec.map ((stageResidueCocone A 𝔭 ψ N).ι.app M.unop) = _
+    show 𝟙 _ ≫ Spec.map ((stageResidueCocone A 𝔭 ψ N).ι.app M.unop) = _
     rw [Category.id_comp]
     rfl
   let := φκ.toAlgebra
@@ -567,23 +564,23 @@ theorem hasEtaleLocalExtension_of_affine (A : Type u) [CommRing A]
     integerBase hZ sqXM hX₁ hXM hflN hprN hfp₁
   have hR' : IsZero (firstDirectImageStructureSheaf ((𝒯).map h₀O)) :=
     (isZero_firstDirectImageStructureSheaf_iff h₀).2 hR1
-  let R := M.unop.val.val
-  have := hft M.unop.val
+  let R := M.unop.1.1
+  have := hft M.unop.1
   have : IsNoetherianRing R := Algebra.FiniteType.isNoetherianRing ℤ R
-  have hG : IsGRing (Localization.AtPrime (stagePrime A 𝔭 M.unop.val)) :=
+  have hG : IsGRing (Localization.AtPrime (stagePrime A 𝔭 M.unop.1)) :=
     isGRing_of_essFiniteType (R := ℤ) isGRing_basic_examples.{0, 0}.2.2.1
-  let eM : op M.unop.val ⟶ op N := (homOfLE M.unop.property).op
+  let eM : op M.unop.1 ⟶ op N := (homOfLE M.unop.2).op
   have hX' := isAlgebraicSpace_pullback B integerBase hZ f₁ (yoneda.map (D.map eM)) hX₁ (hTa _)
     (hTa _)
   obtain ⟨hflX', hprX', hfpX'⟩ := Space.isFlat_isProper_isFinitePresentation_of_isPullback B
     integerBase hZ (IsPullback.of_hasPullback f₁ (yoneda.map (D.map eM))) hX₁ hX' hflN hprN hfp₁
-  let k' : integerSiteObject B hZ hκ₀ ⟶ D.obj (op M.unop.val) :=
-    integerSiteMap B hZ hκ₀ (hRd M.unop.val) (Spec.map (CommRingCat.ofHom
-      ((RingEquiv.refl κ₀).toRingHom.comp (algebraMap R (stagePrime A 𝔭 M.unop.val).ResidueField))))
+  let k' : integerSiteObject B hZ hκ₀ ⟶ D.obj (op M.unop.1) :=
+    integerSiteMap B hZ hκ₀ (hRd M.unop.1) (Spec.map (CommRingCat.ofHom
+      ((RingEquiv.refl κ₀).toRingHom.comp (algebraMap R (stagePrime A 𝔭 M.unop.1).ResidueField))))
   have hτk : τf M = k' ≫ D.map eM := Over.OverMorphism.ext <| ObjectProperty.hom_ext _ <|
     (spec_map_comp_eq_of_comp_eq ((fgSubringDiagram A).map eM.unop)
       (CommRingCat.ofHom ((RingEquiv.refl κ₀).toRingHom.comp
-        (algebraMap R (stagePrime A 𝔭 M.unop.val).ResidueField)))
+        (algebraMap R (stagePrime A 𝔭 M.unop.1).ResidueField)))
       (CommRingCat.ofHom (ρN M.unop)) (CommRingCat.hom_ext (RingHom.ext fun _ => rfl))).symm
   have hτk' : yoneda.map (τf M) = yoneda.map k' ≫ yoneda.map (D.map eM) :=
     (congrArg yoneda.map hτk).trans (Functor.map_comp _ _ _)
@@ -597,21 +594,20 @@ theorem hasEtaleLocalExtension_of_affine (A : Type u) [CommRing A]
     exact (congrArg (IsPullback pM fM f₁) hτk').mp sqXM
   obtain ⟨qq, sqX, hqq1, hqq2⟩ : ∃ qq : X ⟶ pullback f₁ (yoneda.map (D.map eM)),
       IsPullback qq f (pullback.snd f₁ (yoneda.map (D.map eM)))
-        (yoneda.map (cn.π.app (op M.unop.val))) ∧ qq ≫ pullback.fst _ _ = q₁ ∧
-        qq ≫ pullback.snd _ _ = f ≫ yoneda.map (cn.π.app (op M.unop.val)) :=
+        (yoneda.map (cn.π.app (op M.unop.1))) ∧ qq ≫ pullback.fst _ _ = q₁ ∧
+        qq ≫ pullback.snd _ _ = f ≫ yoneda.map (cn.π.app (op M.unop.1)) :=
     ⟨_, Space.isPullback_lift_cone cn eM sq₁, pullback.lift_fst _ _ _, pullback.lift_snd _ _ _⟩
-  have hkm : kK ≫ cn.π.app (op M.unop.val) = m ≫ k' := by
+  have hkm : kK ≫ cn.π.app (op M.unop.1) = m ≫ k' := by
     apply Over.OverMorphism.ext
     apply ObjectProperty.hom_ext
-    change Spec.map (CommRingCat.ofHom κR) ≫ 𝟙 _ ≫ Spec.map ((fgSubringCocone A).ι.app M.unop.val) =
+    show Spec.map (CommRingCat.ofHom κR) ≫ 𝟙 _ ≫ Spec.map ((fgSubringCocone A).ι.app M.unop.1) =
       (𝟙 _ ≫ Spec.map ((stageResidueCocone A 𝔭 ψ N).ι.app M.unop)) ≫ Spec.map (CommRingCat.ofHom
-        ((RingEquiv.refl κ₀).toRingHom.comp
-            (algebraMap R (stagePrime A 𝔭 M.unop.val).ResidueField)))
+        ((RingEquiv.refl κ₀).toRingHom.comp (algebraMap R (stagePrime A 𝔭 M.unop.1).ResidueField)))
     rw [Category.id_comp, Category.id_comp]
     refine (spec_map_comp_eq_of_comp_eq _ _ _ rfl).trans
       ((spec_map_comp_eq_of_comp_eq _ _ _ (CommRingCat.hom_ext (RingHom.ext fun x => ?_))).symm)
-    exact congrArg ψ (stageResidueToResidue_algebraMap A 𝔭 M.unop.val x)
-  have hkm' : yoneda.map kK ≫ yoneda.map (cn.π.app (op M.unop.val)) =
+    exact congrArg ψ (stageResidueToResidue_algebraMap A 𝔭 M.unop.1 x)
+  have hkm' : yoneda.map kK ≫ yoneda.map (cn.π.app (op M.unop.1)) =
       yoneda.map m ≫ yoneda.map k' :=
     (Functor.map_comp _ _ _).symm.trans ((congrArg yoneda.map hkm).trans (Functor.map_comp _ _ _))
   have hqq : iX ≫ qq = qXM ≫ ψXM := by
@@ -620,9 +616,8 @@ theorem hasEtaleLocalExtension_of_affine (A : Type u) [CommRing A]
     · rw [Category.assoc, hqq2, Category.assoc, pullback.lift_snd, reassoc_of% hiX.w,
         reassoc_of% sqqXM.w, hkm']
       rfl
-  exact hasEtaleLocalExtension_of_residueStage f hiX hdimF yp hyd h₀O hh₀O h0 hR' R (hRd M.unop.val)
-    (stagePrime A 𝔭 M.unop.val) hG hκ₀ hX' _ hflX' hprX' hfpX' qq (cn.π.app
-        (op M.unop.val)) sqX m hm
+  exact hasEtaleLocalExtension_of_residueStage f hiX hdimF yp hyd h₀O hh₀O h0 hR' R (hRd M.unop.1)
+    (stagePrime A 𝔭 M.unop.1) hG hκ₀ hX' _ hflX' hprX' hfpX' qq (cn.π.app (op M.unop.1)) sqX m hm
     hkm hXM hYM fM gM hflXM hprXM hfpXM hflM hprM hfpM cM hcM qXM qYM sqqXM sqqYM hcomp ψXM sqXM'
     hqq
 

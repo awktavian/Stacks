@@ -49,14 +49,13 @@ this is the side at which
 `StacksFrontier/AlgebraicGeometry/DerivedVarieties/FourierMukai/RelativeEquivalenceBaseChange.lean`
 states [Stacks, Tag 0G0K], whose base change `X ×_S S₁` the stages below are instances of.
 
-*The four inputs.* The source's proof of [Stacks, Tag 0G0L] cites five results, which enter the
-theorem below as four propositions about perfect objects, diagonal kernels and convolution
-kernels alone; nothing about relative equivalences is assumed. What is proved here is the
-assembly that the source's proof performs with them. All four propositions are proved in
-`RelativeEquivalenceLimitDescent.lean` of
-`StacksFrontier/AlgebraicGeometry/DerivedVarieties/FourierMukai/`,
-which imports this module, and the theorem with the four discharged is
-`AlgebraicGeometry.exists_isRelativeEquivalenceKernel_of_limit`, [Stacks, Tag 0G0L].
+*What is proved here and what is granted.* The source's proof of [Stacks, Tag 0G0L] cites
+exactly five inputs, and this tree has none of them in a form that can be applied; each is
+therefore carried as an explicit hypothesis, and what is proved below is the assembly that the
+source's proof performs with them. Nothing about relative equivalences is assumed: every carried
+hypothesis is a statement about perfect objects, diagonal kernels and convolution kernels alone,
+so the theorem is not vacuous — see the attribute string on the main theorem for the one-by-one
+account.
 
 * `h09RFobj` and `h09RFiso` are the two halves of [Stacks, Tag 09RF], essential surjectivity and
   the descent of an isomorphism, read along the tower of fibre products. The tower *is* a
@@ -74,7 +73,7 @@ which imports this module, and the theorem with the four discharged is
 * `hbc` is the pair of base-change isomorphisms that the source's proof of [Stacks, Tag 0G0K]
   establishes: that the diagonal kernel of [Stacks, Tag 0FYV] and the convolution kernel of
   [Stacks, Tag 0FYS] both commute with base change. They are proved in
-`StacksFrontier/AlgebraicGeometry/DerivedVarieties/FourierMukai/RelativeEquivalenceBaseChange.lean`
+  `StacksFrontier/AlgebraicGeometry/DerivedVarieties/FourierMukai/RelativeEquivalenceBaseChange.lean`
   as `diagonalKernelBaseChangeIso` (line 404) and `convolutionBaseChangeIso` (line 427), but both
   are `private` there, and only their combination
   `AlgebraicGeometry.isRelativeEquivalenceKernel_derivedPullback` (line 518, the public
@@ -108,10 +107,6 @@ general strictly larger than the index at which the kernel itself first descends
 * [Stacks Project, Tag 09UA](https://stacks.math.columbia.edu/tag/09UA)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -140,12 +135,12 @@ def baseChangeStage (x : X₀ ⟶ S₀) (hu : u ≫ s = s') : pullback x s' ⟶ 
 @[reassoc (attr := simp)]
 lemma baseChangeStage_fst (x : X₀ ⟶ S₀) (hu : u ≫ s = s') :
     baseChangeStage x hu ≫ pullback.fst x s = pullback.fst x s' := by
-  simp [baseChangeStage, pullback.map]
+  simp [baseChangeStage, pullback.map, pullback.lift_fst]
 
 @[reassoc (attr := simp)]
 lemma baseChangeStage_snd (x : X₀ ⟶ S₀) (hu : u ≫ s = s') :
     baseChangeStage x hu ≫ pullback.snd x s = pullback.snd x s' ≫ u := by
-  simp [baseChangeStage, pullback.map]
+  simp [baseChangeStage, pullback.map, pullback.lift_snd]
 
 /-- The comparison morphisms of a tower of base changes compose. -/
 lemma baseChangeStage_comp (x : X₀ ⟶ S₀) (hu : u ≫ s = s') (hv : v ≫ s' = s'')
@@ -165,13 +160,13 @@ def baseChangeProduct (x : X₀ ⟶ S₀) (y : Y₀ ⟶ S₀) (hu : u ≫ s = s'
 lemma baseChangeProduct_fst (x : X₀ ⟶ S₀) (y : Y₀ ⟶ S₀) (hu : u ≫ s = s') :
     baseChangeProduct x y hu ≫ pullback.fst (pullback.snd x s) (pullback.snd y s) =
       pullback.fst (pullback.snd x s') (pullback.snd y s') ≫ baseChangeStage x hu := by
-  simp [baseChangeProduct, pullback.map]
+  simp [baseChangeProduct, pullback.map, pullback.lift_fst]
 
 @[reassoc (attr := simp)]
 lemma baseChangeProduct_snd (x : X₀ ⟶ S₀) (y : Y₀ ⟶ S₀) (hu : u ≫ s = s') :
     baseChangeProduct x y hu ≫ pullback.snd (pullback.snd x s) (pullback.snd y s) =
       pullback.snd (pullback.snd x s') (pullback.snd y s') ≫ baseChangeStage y hu := by
-  simp [baseChangeProduct, pullback.map]
+  simp [baseChangeProduct, pullback.map, pullback.lift_snd]
 
 /-- **The cocycle identity of the tower of fibre products.** -/
 lemma baseChangeProduct_comp (x : X₀ ⟶ S₀) (y : Y₀ ⟶ S₀) (hu : u ≫ s = s') (hv : v ≫ s' = s'')
@@ -525,8 +520,8 @@ lemma exists_isRelativeEquivalenceKernel_of_stage
     ⟨(derivedPullback (baseChangeProduct x x
       (D.transition_comp_transition (hi.trans hij) hjk)).toLRSHom.toShHom).mapIso g₁⟩
 
-/-- **The assembly of [Stacks, Tag 0G0L] from its four inputs.** Let `S = lim S_i` be the limit of a
-directed inverse system of quasi-compact and
+/-- **[Stacks, Tag 0G0L]: a relative equivalence over a limit of schemes comes from a finite
+stage.** Let `S = lim S_i` be the limit of a directed inverse system of quasi-compact and
 quasi-separated schemes with affine transition morphisms, with a chosen index `0`, let
 `X_0 ⟶ S_0` and `Y_0 ⟶ S_0` be smooth and proper, and put `X_i = X_0 ×_{S_0} S_i`,
 `X = X_0 ×_{S_0} S` and likewise for `Y_0`. If `K` is the Fourier-Mukai kernel of a relative
@@ -549,9 +544,7 @@ base-change isomorphisms established inside the proof of Tag 0G0K but private th
 (RelativeEquivalenceBaseChange.lean:404 and :427, exported only in the opposite direction as \
 :518); hperf, perfectness of the diagonal kernel (Tag 0FDP with Tag 0B6G, whose tree form \
 the proper direct image theorem grants its own Tor-dimension input) and of the convolution kernel \
-(Tag 0B91, whose tree form \
-StacksFrontier/AlgebraicGeometry/Perfect/ProperFlatPushforwardBaseChange.lean:263 proves \
-only the base-change \
+(Tag 0B91, whose tree form StacksFrontier/AlgebraicGeometry/Perfect/ProperFlatPushforwardBaseChange.lean:263 proves only the base-change \
 half in tensor form). No hypothesis mentions relative equivalences, so nothing of the conclusion \
 is assumed; the affineness of the transitions and the qcqs hypothesis on every stage enter \
 through DescentSituation, and smoothness and properness of X_0 -> S_0 and Y_0 -> S_0 are \

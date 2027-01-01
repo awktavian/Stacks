@@ -124,14 +124,14 @@ variable {B : BigEtaleSite.{u}} {X : B.Scheme} {ℓ : ℕ}
   [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [IsNoetherian X.obj] [Fact ℓ.Prime]
+  [IsNoetherian X.1] [Fact ℓ.Prime]
 
 /-- An ℓ-adic sheaf isomorphic to a lisse one is lisse: the isomorphism is one at every level. -/
 theorem IsLisse.of_iso {F G : LAdicSheaf.{u, u + 1} B X ℓ} (e : F ≅ G) (hF : F.IsLisse) :
@@ -179,7 +179,7 @@ theorem conj_eq_prodMap_of_splitting (f : Module.End K V) (f₁ : Module.End K V
     (h₁₂ : p₁ ∘ₗ i₂ = 0) (h₂₁ : p₂ ∘ₗ i₁ = 0) (hsum : i₁ ∘ₗ p₁ + i₂ ∘ₗ p₂ = LinearMap.id)
     (hf₁ : f ∘ₗ i₁ = i₁ ∘ₗ f₁) (hf₂ : f ∘ₗ i₂ = i₂ ∘ₗ f₂) :
     ∃ e : V ≃ₗ[K] V₁ × V₂, e.conj f = f₁.prodMap f₂ := by
-  refine ⟨LinearEquiv.ofLinearMap (p₁.prod p₂) (i₁.coprod i₂) ?_ ?_, ?_⟩
+  refine ⟨LinearEquiv.ofLinear (p₁.prod p₂) (i₁.coprod i₂) ?_ ?_, ?_⟩
   · apply LinearMap.ext
     rintro ⟨a, b⟩
     have ha := LinearMap.congr_fun h₁₁ a
@@ -204,7 +204,7 @@ theorem conj_eq_prodMap_of_splitting (f : Module.End K V) (f₁ : Module.End K V
     have h21 := LinearMap.congr_fun h₂₁ (f₁ a)
     simp only [LinearMap.comp_apply, LinearMap.id_apply, LinearMap.zero_apply]
       at ha hb h11 h22 h12 h21
-    change (p₁.prod p₂) (f ((i₁.coprod i₂) (a, b))) = (f₁ a, f₂ b)
+    show (p₁.prod p₂) (f ((i₁.coprod i₂) (a, b))) = (f₁ a, f₂ b)
     simp only [LinearMap.coprod_apply, map_add, ha, hb, LinearMap.prod_apply]
     ext <;> simp [Function.prod, h11, h22, h12, h21]
 
@@ -239,44 +239,43 @@ variable {B : BigEtaleSite.{u}} {X : B.Scheme} {ℓ : ℕ}
   [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [IsNoetherian X.obj] [Fact ℓ.Prime]
+  [IsNoetherian X.1] [Fact ℓ.Prime]
 
 /-- The map of rational stalks of a composite is the composite of the maps. -/
 theorem LAdicSheaf.rationalStalkMap_comp {F G H : LAdicSheaf.{u, u + 1} B X ℓ} (φ : F ⟶ G)
-    (ψ : G ⟶ H) (s : GeometricPoint X.obj) :
+    (ψ : G ⟶ H) (s : GeometricPoint X.1) :
     LAdicSheaf.rationalStalkMap (φ ≫ ψ) s =
       LAdicSheaf.rationalStalkMap ψ s ∘ₗ LAdicSheaf.rationalStalkMap φ s := by
   simp only [LAdicSheaf.rationalStalkMap, LAdicSheaf.stalkMap_comp, LinearMap.baseChange_comp]
 
 /-- The map of rational stalks of the identity is the identity. -/
-theorem LAdicSheaf.rationalStalkMap_id (F : LAdicSheaf.{u, u + 1} B X
-    ℓ) (s : GeometricPoint X.obj) :
+theorem LAdicSheaf.rationalStalkMap_id (F : LAdicSheaf.{u, u + 1} B X ℓ) (s : GeometricPoint X.1) :
     LAdicSheaf.rationalStalkMap (𝟙 F) s = LinearMap.id := by
   simp only [LAdicSheaf.rationalStalkMap, LAdicSheaf.stalkMap_id, LinearMap.baseChange_id]
 
 /-- The map of rational stalks of a sum is the sum of the maps. -/
 theorem LAdicSheaf.rationalStalkMap_add {F G : LAdicSheaf.{u, u + 1} B X ℓ} (φ ψ : F ⟶ G)
-    (s : GeometricPoint X.obj) :
+    (s : GeometricPoint X.1) :
     LAdicSheaf.rationalStalkMap (φ + ψ) s =
       LAdicSheaf.rationalStalkMap φ s + LAdicSheaf.rationalStalkMap ψ s := by
   simp only [LAdicSheaf.rationalStalkMap, LAdicSheaf.stalkMap_add, LinearMap.baseChange_add]
 
 /-- The map of rational stalks of the zero morphism is zero. -/
 theorem LAdicSheaf.rationalStalkMap_zero (F G : LAdicSheaf.{u, u + 1} B X ℓ)
-    (s : GeometricPoint X.obj) :
+    (s : GeometricPoint X.1) :
     LAdicSheaf.rationalStalkMap (0 : F ⟶ G) s = 0 := by
   simp only [LAdicSheaf.rationalStalkMap, LAdicSheaf.stalkMap_zero, LinearMap.baseChange_zero]
 
 /-- The inclusions and projections of a biproduct split its rational stalk. -/
 private theorem rationalStalkMap_biprod_splitting (F G : LAdicSheaf.{u, u + 1} B X ℓ)
-    (s : GeometricPoint X.obj) :
+    (s : GeometricPoint X.1) :
     LAdicSheaf.rationalStalkMap (biprod.fst : F ⊞ G ⟶ F) s ∘ₗ
         LAdicSheaf.rationalStalkMap (biprod.inl : F ⟶ F ⊞ G) s = LinearMap.id ∧
       LAdicSheaf.rationalStalkMap (biprod.snd : F ⊞ G ⟶ G) s ∘ₗ
@@ -300,7 +299,7 @@ private theorem rationalStalkMap_biprod_splitting (F G : LAdicSheaf.{u, u + 1} B
 /-- **The trace on the rational stalk of a biproduct is the sum of the traces**, for the action
 of every endomorphism of the geometric point. -/
 theorem LAdicSheaf.trace_rationalStalkEnd_biprod (F G : LAdicSheaf.{u, u + 1} B X ℓ)
-    {s : GeometricPoint X.obj} (a : GeometricPoint.Hom s s) :
+    {s : GeometricPoint X.1} (a : GeometricPoint.Hom s s) :
     LinearMap.trace (Padic ℓ) _ (LAdicSheaf.rationalStalkEnd B X ℓ (F ⊞ G) a) =
       LinearMap.trace (Padic ℓ) _ (LAdicSheaf.rationalStalkEnd B X ℓ F a) +
         LinearMap.trace (Padic ℓ) _ (LAdicSheaf.rationalStalkEnd B X ℓ G a) := by
@@ -312,7 +311,7 @@ theorem LAdicSheaf.trace_rationalStalkEnd_biprod (F G : LAdicSheaf.{u, u + 1} B 
 /-- **The characteristic polynomial on the rational stalk of a biproduct is the product**, for
 the action of every endomorphism of the geometric point. -/
 theorem LAdicSheaf.charpoly_rationalStalkEnd_biprod (F G : LAdicSheaf.{u, u + 1} B X ℓ)
-    {s : GeometricPoint X.obj} (a : GeometricPoint.Hom s s) :
+    {s : GeometricPoint X.1} (a : GeometricPoint.Hom s s) :
     (LAdicSheaf.rationalStalkEnd B X ℓ (F ⊞ G) a).charpoly =
       (LAdicSheaf.rationalStalkEnd B X ℓ F a).charpoly *
         (LAdicSheaf.rationalStalkEnd B X ℓ G a).charpoly := by
@@ -324,29 +323,29 @@ theorem LAdicSheaf.charpoly_rationalStalkEnd_biprod (F G : LAdicSheaf.{u, u + 1}
 /-- **The trace of a power of the geometric Frobenius on a biproduct is the sum of the traces**:
 `Tr(π_x ^ m | (F ⊞ G)_x̄ ⊗ ℚ_ℓ) = Tr(π_x ^ m | F_x̄ ⊗ ℚ_ℓ) + Tr(π_x ^ m | G_x̄ ⊗ ℚ_ℓ)`. -/
 theorem LAdicSheaf.trace_rationalStalkFrobenius_biprod_pow (F G : LAdicSheaf.{u, u + 1} B X ℓ)
-    (x : X.obj) (hx : Finite (X.obj.residueField x)) (m : ℕ) :
+    (x : X.1) (hx : Finite (X.1.residueField x)) (m : ℕ) :
     LinearMap.trace (Padic ℓ) _ (LAdicSheaf.rationalStalkFrobenius B X ℓ (F ⊞ G) x hx ^ m) =
       LinearMap.trace (Padic ℓ) _ (LAdicSheaf.rationalStalkFrobenius B X ℓ F x hx ^ m) +
         LinearMap.trace (Padic ℓ) _ (LAdicSheaf.rationalStalkFrobenius B X ℓ G x hx ^ m) := by
   have := hx
   have hpow : ∀ {H H' : LAdicSheaf.{u, u + 1} B X ℓ} (φ : H ⟶ H'),
       (LAdicSheaf.rationalStalkFrobenius B X ℓ H' x hx ^ m) ∘ₗ
-          LAdicSheaf.rationalStalkMap φ (geometricPointAt X.obj x) =
-        LAdicSheaf.rationalStalkMap φ (geometricPointAt X.obj x) ∘ₗ
+          LAdicSheaf.rationalStalkMap φ (geometricPointAt X.1 x) =
+        LAdicSheaf.rationalStalkMap φ (geometricPointAt X.1 x) ∘ₗ
           (LAdicSheaf.rationalStalkFrobenius B X ℓ H x hx ^ m) := by
     intro H H' φ
     have hc : LAdicSheaf.rationalStalkFrobenius B X ℓ H' x hx ∘ₗ
-          LAdicSheaf.rationalStalkMap φ (geometricPointAt X.obj x) =
-        LAdicSheaf.rationalStalkMap φ (geometricPointAt X.obj x) ∘ₗ
+          LAdicSheaf.rationalStalkMap φ (geometricPointAt X.1 x) =
+        LAdicSheaf.rationalStalkMap φ (geometricPointAt X.1 x) ∘ₗ
           LAdicSheaf.rationalStalkFrobenius B X ℓ H x hx :=
-      LAdicSheaf.rationalStalkEnd_comp_rationalStalkMap φ (frobeniusPointHom X.obj x)
+      LAdicSheaf.rationalStalkEnd_comp_rationalStalkMap φ (frobeniusPointHom X.1 x)
     induction m with
     | zero => rfl
     | succ m ih =>
       rw [pow_succ, pow_succ, Module.End.mul_eq_comp, Module.End.mul_eq_comp,
         LinearMap.comp_assoc, hc, ← LinearMap.comp_assoc, ih, LinearMap.comp_assoc]
   obtain ⟨h₁₁, h₂₂, h₁₂, h₂₁, hsum⟩ :=
-    rationalStalkMap_biprod_splitting F G (geometricPointAt X.obj x)
+    rationalStalkMap_biprod_splitting F G (geometricPointAt X.1 x)
   exact trace_eq_add_of_splitting _ _ _ _ _ _ _ h₁₁ h₂₂ h₁₂ h₂₁ hsum (hpow _) (hpow _)
 
 end Stacks.EtaleCohomology

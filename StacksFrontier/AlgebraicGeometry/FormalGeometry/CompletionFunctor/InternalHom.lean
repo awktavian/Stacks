@@ -134,7 +134,7 @@ public theorem internalHomCoherent_obj (X : Scheme.{u})
 its domain is zero: the affine opens generate the topology and the sheaf is separated. -/
 public theorem section_eq_zero_of_affine {X : Scheme.{u}} (N : X.Modules) {V : X.Opens}
     (s : Γ(N, V))
-    (h : ∀ (W : X.affineOpens) (i : W.val ⟶ V), N.val.map i.op s = 0) : s = 0 := by
+    (h : ∀ (W : X.affineOpens) (i : W.1 ⟶ V), N.val.map i.op s = 0) : s = 0 := by
   have hs : s ∈ (⊥ : N.Submodule).toSubmodule.obj (op V) :=
     mem_submodule_of_affine (⊥ : N.Submodule) V s fun W i => by
       rw [h W i]
@@ -161,21 +161,21 @@ public theorem idealPower_smul_sheafHom_section_eq_zero {X : Scheme.{u}}
     (I : X.IdealSheafData) (n : ℕ)
     (G N : X.Modules) (hN : idealPowerMultiple I n N = ⊥) (U : X.affineOpens)
     {r : Γ(X, U)} (hr : r ∈ I.ideal U ^ n)
-    (α : ((sheafHomFunctor X G).obj N).val.obj (op U.val)) : r • α = 0 := by
+    (α : ((sheafHomFunctor X G).obj N).val.obj (op U.1)) : r • α = 0 := by
   apply PresheafOfModules.hom_ext
   intro V
   ext x
   refine Eq.trans
-    (Stacks.SheafOfModules.internalHom_smul_app_apply X.presheaf G.val N.val U.val r α V x) ?_
+    (Stacks.SheafOfModules.internalHom_smul_app_apply X.presheaf G.val N.val U.1 r α V x) ?_
   apply section_eq_zero_of_affine N
   intro W i
   refine Eq.trans (Scheme.Modules.map_smul N i _ _) ?_
   have hrW : (X.presheaf.map (i ≫ V.unop.hom).op).hom r ∈ I.ideal W ^ n := by
     rw [← I.map_ideal' (i ≫ V.unop.hom).op, ← Ideal.map_pow]
     exact Ideal.mem_map_of_mem _ hr
-  have hcomp : (X.presheaf.map i.op).hom (fRestr X.presheaf U.val r V) =
+  have hcomp : (X.presheaf.map i.op).hom (fRestr X.presheaf U.1 r V) =
       (X.presheaf.map (i ≫ V.unop.hom).op).hom r := by
-    change (X.presheaf.map i.op).hom ((X.presheaf.map V.unop.hom.op).hom r) = _
+    show (X.presheaf.map i.op).hom ((X.presheaf.map V.unop.hom.op).hom r) = _
     rw [← ConcreteCategory.comp_apply, ← Functor.map_comp]
     rfl
   rw [hcomp]
@@ -224,7 +224,7 @@ public theorem idealPowerMultiple_sheafHom_eq_bot (n : ℕ) (G N : X.Modules)
     idealPowerMultiple I n ((sheafHomFunctor X G).obj N) = ⊥ := by
   refine le_antisymm ((idealPowerMultiple_le_iff I n _ ⊥).2 fun U => ?_) bot_le
   refine Submodule.smul_le.2 fun r hr α _ => ?_
-  exact (SheafOfModules.Submodule.bot_obj _ (op U.val)).ge
+  exact (SheafOfModules.Submodule.bot_obj _ (op U.1)).ge
     ((Submodule.mem_bot _).mpr (idealPower_smul_sheafHom_section_eq_zero I n G N hN U hr α))
 
 variable (G F : AlgebraicGeometry.SheafOfModules.CoherentModules X.ringCatSheaf)
@@ -314,7 +314,7 @@ public theorem completionToLimit_completedSheafHomComparison :
       (sheafHomFunctor X (coherentObj G)).map (completionToLimit X I F) := by
   refine (isLimitOfPreserves (sheafHomFunctor X (coherentObj G))
     (limit.isLimit ((completionFunctor X I).obj F).obj)).hom_ext fun n => ?_
-  change (completionToLimit X I (internalHomCoherent X G F) ≫ completedSheafHomComparison G F) ≫
+  show (completionToLimit X I (internalHomCoherent X G F) ≫ completedSheafHomComparison G F) ≫
       (sheafHomFunctor X (coherentObj G)).map
         (limit.π ((completionFunctor X I).obj F).obj n) =
     (sheafHomFunctor X (coherentObj G)).map (completionToLimit X I F) ≫

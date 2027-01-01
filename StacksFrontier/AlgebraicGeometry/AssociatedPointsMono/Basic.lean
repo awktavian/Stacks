@@ -137,9 +137,9 @@ theorem colon_germ_eq (F : X.Modules) [F.IsQuasicoherent]
   rw [mem_colon_span_singleton_bot]
   obtain ⟨⟨r, c⟩, rfl⟩ := IsLocalization.mk'_surjective p.primeCompl b
   rw [IsLocalization.AtPrime.mk'_mem_maximal_iff (X.presheaf.stalk y) p r c]
-  have hcu : IsUnit (algebraMap Γ(X, U) (X.presheaf.stalk y) c.val) :=
-    (IsLocalization.AtPrime.isUnit_to_map_iff (X.presheaf.stalk y) p c.val).mpr c.property
-  have hmul : algebraMap Γ(X, U) (X.presheaf.stalk y) c.val *
+  have hcu : IsUnit (algebraMap Γ(X, U) (X.presheaf.stalk y) c.1) :=
+    (IsLocalization.AtPrime.isUnit_to_map_iff (X.presheaf.stalk y) p c.1).mpr c.2
+  have hmul : algebraMap Γ(X, U) (X.presheaf.stalk y) c.1 *
       IsLocalization.mk' (X.presheaf.stalk y) r c
       = algebraMap Γ(X, U) (X.presheaf.stalk y) r :=
     IsLocalization.mk'_spec' _ r c
@@ -150,7 +150,7 @@ theorem colon_germ_eq (F : X.Modules) [F.IsQuasicoherent]
 as its prime ideal. -/
 theorem primeIdealOf_isoSpec_inv {U : X.Opens} (hU : IsAffineOpen U) (z : Spec Γ(X, U)) :
     hU.primeIdealOf (hU.isoSpec.inv z) = z := by
-  change hU.isoSpec.hom (hU.isoSpec.inv z) = z
+  show hU.isoSpec.hom (hU.isoSpec.inv z) = z
   rw [← Scheme.Hom.comp_apply, hU.isoSpec.inv_hom_id]
   rfl
 
@@ -186,14 +186,14 @@ theorem injective_app_of_isAffineOpen [IsLocallyNoetherian X]
     have hpq : hU.primeIdealOf u = ⟨q, hqp⟩ := primeIdealOf_isoSpec_inv hU _
     have hcol' : (⊥ : Submodule Γ(X, U) Γ(F, U)).colon
         (Submodule.span Γ(X, U) {(k : Γ(F, U))})
-          = (hU.primeIdealOf ⟨(u : X), u.property⟩).asIdeal := by
+          = (hU.primeIdealOf ⟨(u : X), u.2⟩).asIdeal := by
       rw [hcol]
       exact congrArg PrimeSpectrum.asIdeal hpq.symm
     let : Module (X.presheaf.stalk (u : X)) (F.presheaf.stalk (u : X)) :=
       stalkModule F (u : X)
-    have hann := colon_germ_eq F hU (u : X) u.property (k : Γ(F, U)) hcol'
+    have hann := colon_germ_eq F hU (u : X) u.2 (k : Γ(F, U)) hcol'
     have hassoc : (u : X) ∈ associatedPoints F := ⟨inferInstance, _, hann⟩
-    have hgz : F.presheaf.germ U (u : X) u.property (k : Γ(F, U)) ≠ 0 := by
+    have hgz : F.presheaf.germ U (u : X) u.2 (k : Γ(F, U)) ≠ 0 := by
       intro h
       have h1 : (1 : X.presheaf.stalk (u : X)) ∈
           IsLocalRing.maximalIdeal (X.presheaf.stalk (u : X)) := by
@@ -201,15 +201,14 @@ theorem injective_app_of_isAffineOpen [IsLocallyNoetherian X]
       exact (IsLocalRing.maximalIdeal.isMaximal (X.presheaf.stalk (u : X))).ne_top
         (Ideal.eq_top_of_isUnit_mem _ h1 isUnit_one)
     refine hgz ((hf (u : X)).resolve_right (fun h => h hassoc) ?_)
-    rw [TopCat.Presheaf.stalkFunctor_map_germ_apply U (u : X) u.property f.mapPresheaf
-        (k : Γ(F, U))]
-    have hk0 : (f.mapPresheaf.app (Opposite.op U)) (k : Γ(F, U)) = 0 := k.property
+    rw [TopCat.Presheaf.stalkFunctor_map_germ_apply U (u : X) u.2 f.mapPresheaf (k : Γ(F, U))]
+    have hk0 : (f.mapPresheaf.app (Opposite.op U)) (k : Γ(F, U)) = 0 := k.2
     rw [hk0, map_zero]
     exact (map_zero _).symm
   intro a b hab
   refine sub_eq_zero.mp ?_
   have htk : a - b ∈ LinearMap.ker φ := by
-    change f.app U (a - b) = 0
+    show f.app U (a - b) = 0
     rw [map_sub, hab, sub_self]
   rwa [hker, Submodule.mem_bot] at htk
 

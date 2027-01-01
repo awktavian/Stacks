@@ -91,16 +91,14 @@ abbrev ClopenNhds (x : X) : Type u := {U : Clopens X // x ∈ U}
 
 /-- Any two clopen neighbourhoods of `x` contain a third, their intersection. -/
 instance (x : X) : IsCodirectedOrder (ClopenNhds x) :=
-  ⟨fun U V =>
-      ⟨⟨U.val ⊓ V.val, U.property, V.property⟩, inf_le_left (a := U.val),
-      inf_le_right (a := U.val)⟩⟩
+  ⟨fun U V => ⟨⟨U.1 ⊓ V.1, U.2, V.2⟩, inf_le_left (a := U.1), inf_le_right (a := U.1)⟩⟩
 
 /-- The whole of `X` is a clopen neighbourhood of `x`. -/
 instance (x : X) : Nonempty (ClopenNhds x) := ⟨⟨⊤, trivial⟩⟩
 
 /-- The clopen neighbourhoods of `x` as a diagram in `X_proét`. -/
 def clopenNhdsFunctor (x : X) : ClopenNhds x ⥤ X.ProEt where
-  obj U := ofClopen U.val
+  obj U := ofClopen U.1
   map f := ofClopenHom (leOfHom f)
   map_id _ := Subsingleton.elim _ _
   map_comp _ _ := Subsingleton.elim _ _
@@ -175,29 +173,29 @@ of `x` and `f : U ⟶ Y` a morphism of `X_proét`. Every covering sieve of `Y` c
 restriction to a smaller clopen neighbourhood `V` of `x`, the morphism `f`. -/
 theorem exists_clopenNhds_comp_mem_of_mem (hX : IsWeaklyContractibleObj X) (x : X)
     {Y : X.ProEt} (R : Sieve Y) (hR : R ∈ ProEt.topology X Y) (U : ClopenNhds x)
-    (f : ofClopen U.val ⟶ Y) :
+    (f : ofClopen U.1 ⟶ Y) :
     ∃ (Z : X.ProEt) (g : Z ⟶ Y) (_ : R g) (V : ClopenNhds x) (q : V ⟶ U)
-      (a : ofClopen V.val ⟶ Z), a ≫ g = ofClopenHom (leOfHom q) ≫ f := by
+      (a : ofClopen V.1 ⟶ Z), a ≫ g = ofClopenHom (leOfHom q) ≫ f := by
   classical
   let T : X.ProEt := ProEt.mk (𝟙 X)
   have : IsAffine T.left := inferInstanceAs (IsAffine X)
   have hW : IsWContractible.{u, u} Γ(T.left, ⊤) := isWContractible_of_isWeaklyContractible X hX
   let S : Sieve T :=
-    { arrows := fun {Z} _ => (∃ k : Z ⟶ ofClopen U.val, R (k ≫ f)) ∨
-        Nonempty (Z ⟶ ofClopen U.valᶜ)
+    { arrows := fun {Z} _ => (∃ k : Z ⟶ ofClopen U.1, R (k ≫ f)) ∨
+        Nonempty (Z ⟶ ofClopen U.1ᶜ)
       downward_closed := by
         rintro Z W _ (⟨k, hk⟩ | ⟨k⟩) e
         · exact Or.inl ⟨e ≫ k, by simpa using R.downward_closed hk e⟩
         · exact Or.inr ⟨e ≫ k.some⟩ }
-  have hf : ∀ i, WeaklyEtale ((clopenOpens (clopenPair U.val i)).ι ≫ T.hom) := fun i => by
-    change WeaklyEtale ((clopenOpens (clopenPair U.val i)).ι ≫ 𝟙 X)
+  have hf : ∀ i, WeaklyEtale ((clopenOpens (clopenPair U.1 i)).ι ≫ T.hom) := fun i => by
+    show WeaklyEtale ((clopenOpens (clopenPair U.1 i)).ι ≫ 𝟙 X)
     infer_instance
   have hS : S ∈ ProEt.topology X T := by
     refine (ProEt.topology X).transitive
       (sieve_ofArrows_clopenDecomposition_mem_topology T _
-        (isClopenDecompositionCover_clopenPair U.val) hf) S ?_
+        (isClopenDecompositionCover_clopenPair U.1) hf) S ?_
     rintro Z h ⟨W, e, _, ⟨i⟩, rfl⟩
-    have hi : ∀ i, ∃ k : clopenDecompositionObj T _ hf i ⟶ ofClopen (clopenPair U.val i),
+    have hi : ∀ i, ∃ k : clopenDecompositionObj T _ hf i ⟶ ofClopen (clopenPair U.1 i),
         True := fun i => ⟨MorphismProperty.Over.homMk (𝟙 _)
           ((Category.id_comp _).trans (Category.comp_id _).symm), trivial⟩
     fin_cases i
@@ -216,7 +214,7 @@ theorem exists_clopenNhds_comp_mem_of_mem (hX : IsWeaklyContractibleObj X) (x : 
     congrArg (fun g : W i ⟶ X => Set.range g) (Category.comp_id (w i)).symm
   rcases hmem i with ⟨k, hk⟩ | ⟨k⟩
   · let V : Clopens X := ⟨Set.range (w i).base, hdec.clopen i⟩
-    have hVU : V ≤ U.val := fun y hy => range_hom_subset_of_hom k (hrange ▸ hy)
+    have hVU : V ≤ U.1 := fun y hy => range_hom_subset_of_hom k (hrange ▸ hy)
     have : IsOpenImmersion (w i : W i ⟶ X) := hdec.openImmersion i
     obtain ⟨l, hl⟩ := exists_lift_clopenOpens_ι (w i : W i ⟶ X) V rfl
     let a : ofClopen V ⟶ clopenDecompositionObj T w hw i :=
@@ -224,7 +222,7 @@ theorem exists_clopenNhds_comp_mem_of_mem (hX : IsWeaklyContractibleObj X) (x : 
     refine ⟨_, k ≫ f, hk, ⟨V, hi⟩, homOfLE hVU, a, ?_⟩
     rw [← Category.assoc]
     exact congrArg (· ≫ f) (Subsingleton.elim _ _)
-  · exact (range_hom_subset_of_hom k.some (hrange ▸ hi) U.property).elim
+  · exact (range_hom_subset_of_hom k.some (hrange ▸ hi) U.2).elim
 
 /-- The clopen neighbourhoods of `x` form an initially small category. -/
 instance (x : X) : InitiallySmall.{max (u + 1) w} (ClopenNhds x) :=
@@ -303,7 +301,7 @@ lemma ofClopenOverHom_ι {U V : Clopens W.left} (h : U ≤ V) :
 /-- The clopen neighbourhoods of a point `w` of the underlying scheme of `W` as a diagram in
 `X_proét`. -/
 def clopenNhdsOverFunctor (w : W.left) : ClopenNhds w ⥤ X.ProEt where
-  obj U := ofClopenOver W U.val
+  obj U := ofClopenOver W U.1
   map f := ofClopenOverHom W (leOfHom f)
   map_id _ := ofClopenOver_hom_ext W (by simp)
   map_comp _ _ := ofClopenOver_hom_ext W (by simp)
@@ -320,21 +318,21 @@ covering sieve of `Y` contains, up to restriction to a smaller clopen neighbourh
 the morphism `f`. -/
 theorem exists_clopenNhdsOver_comp_mem_of_mem [IsAffine W.left]
     (hW : IsWContractible.{u, u} Γ(W.left, ⊤)) (w : W.left) {Y : X.ProEt} (R : Sieve Y)
-    (hR : R ∈ ProEt.topology X Y) (U : ClopenNhds w) (f : ofClopenOver W U.val ⟶ Y) :
+    (hR : R ∈ ProEt.topology X Y) (U : ClopenNhds w) (f : ofClopenOver W U.1 ⟶ Y) :
     ∃ (Z : X.ProEt) (g : Z ⟶ Y) (_ : R g) (V : ClopenNhds w) (q : V ⟶ U)
-      (a : ofClopenOver W V.val ⟶ Z), a ≫ g = ofClopenOverHom W (leOfHom q) ≫ f := by
+      (a : ofClopenOver W V.1 ⟶ Z), a ≫ g = ofClopenOverHom W (leOfHom q) ≫ f := by
   classical
   let S : Sieve W :=
-    { arrows := fun {Z} h => (∃ k : Z ⟶ ofClopenOver W U.val, k ≫ ofClopenOverι W U.val = h ∧
-          R (k ≫ f)) ∨ ∃ k : Z ⟶ ofClopenOver W U.valᶜ, k ≫ ofClopenOverι W U.valᶜ = h
+    { arrows := fun {Z} h => (∃ k : Z ⟶ ofClopenOver W U.1, k ≫ ofClopenOverι W U.1 = h ∧
+          R (k ≫ f)) ∨ ∃ k : Z ⟶ ofClopenOver W U.1ᶜ, k ≫ ofClopenOverι W U.1ᶜ = h
       downward_closed := by
         rintro Z Z' h (⟨k, hk, hkR⟩ | ⟨k, hk⟩) e
         · exact Or.inl ⟨e ≫ k, by rw [Category.assoc, hk], by
             simpa using R.downward_closed hkR e⟩
         · exact Or.inr ⟨e ≫ k, by rw [Category.assoc, hk]⟩ }
-  have hf : ∀ i, WeaklyEtale ((clopenOpens (clopenPair U.val i)).ι ≫ W.hom) := fun i =>
+  have hf : ∀ i, WeaklyEtale ((clopenOpens (clopenPair U.1 i)).ι ≫ W.hom) := fun i =>
     weaklyEtale_clopenOpens_ι_comp W _
-  let k : ∀ i, clopenDecompositionObj W _ hf i ⟶ ofClopenOver W (clopenPair U.val i) := fun i =>
+  let k : ∀ i, clopenDecompositionObj W _ hf i ⟶ ofClopenOver W (clopenPair U.1 i) := fun i =>
     MorphismProperty.Over.homMk (𝟙 _) (Category.id_comp _)
   have hk : ∀ i, k i ≫ ofClopenOverι W _ = clopenDecompositionHom W _ hf i := fun i => by
     refine (ProEt.forgetFullyFaithful X).map_injective ?_
@@ -343,7 +341,7 @@ theorem exists_clopenNhdsOver_comp_mem_of_mem [IsAffine W.left]
   have hS : S ∈ ProEt.topology X W := by
     refine (ProEt.topology X).transitive
       (sieve_ofArrows_clopenDecomposition_mem_topology W _
-        (isClopenDecompositionCover_clopenPair U.val) hf) S ?_
+        (isClopenDecompositionCover_clopenPair U.1) hf) S ?_
     rintro Z h ⟨Z', e, _, ⟨i⟩, rfl⟩
     fin_cases i
     · refine (ProEt.topology X).superset_covering ?_
@@ -362,12 +360,12 @@ theorem exists_clopenNhdsOver_comp_mem_of_mem [IsAffine W.left]
   have hrange : Set.range (ws i) = Set.range (clopenDecompositionHom W ws hw i).left := rfl
   rcases hmem i with ⟨k, hk, hkR⟩ | ⟨k, hk⟩
   · let V : Clopens W.left := ⟨Set.range (ws i).base, hdec.clopen i⟩
-    have hVU : V ≤ U.val := fun y hy => range_left_subset_of_hom W k hk (hrange ▸ hy)
+    have hVU : V ≤ U.1 := fun y hy => range_left_subset_of_hom W k hk (hrange ▸ hy)
     have : IsOpenImmersion (ws i : Ws i ⟶ W.left) := hdec.openImmersion i
     obtain ⟨l, hl⟩ := exists_lift_clopenOpens_ι (ws i : Ws i ⟶ W.left) V rfl
     let a : ofClopenOver W V ⟶ clopenDecompositionObj W ws hw i :=
       MorphismProperty.Over.homMk l (by
-        change l ≫ ws i ≫ W.hom = (clopenOpens V).ι ≫ W.hom
+        show l ≫ ws i ≫ W.hom = (clopenOpens V).ι ≫ W.hom
         rw [← Category.assoc, hl])
     have ha : a ≫ k = ofClopenOverHom W hVU := by
       refine ofClopenOver_hom_ext W ?_
@@ -377,7 +375,7 @@ theorem exists_clopenNhdsOver_comp_mem_of_mem [IsAffine W.left]
       exact hl
     refine ⟨_, k ≫ f, hkR, ⟨V, hi⟩, homOfLE hVU, a, ?_⟩
     rw [← Category.assoc, ha]
-  · exact (range_left_subset_of_hom W k hk (hrange ▸ hi) U.property).elim
+  · exact (range_left_subset_of_hom W k hk (hrange ▸ hi) U.2).elim
 
 /-- **The point of `X_proét` at a point of a weakly contractible affine object.** For an affine
 object `W` of `X_proét` whose ring of global sections is w-contractible and a point `w` of `W`,

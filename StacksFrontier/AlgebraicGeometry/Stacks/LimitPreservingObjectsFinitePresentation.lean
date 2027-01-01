@@ -80,16 +80,16 @@ theorem isLimitPreservingOnObjects_of_iso
   intro I _ _ D c hc i y x γ hγ
   let inc := BigAffineFppf.inclusion B S hS
   let α := CatFiberedInGroupoids.underlyingIso e
-  have hα : 𝒴.val.p.IsHomLift (𝟙 (inc.obj c.pt)) (α.hom.app x.val) :=
-    e.hom.hom.isHomLift x.property
+  have hα : 𝒴.val.p.IsHomLift (𝟙 (inc.obj c.pt)) (α.hom.app x.1) :=
+    e.hom.hom.isHomLift x.2
   have hαγ := isStronglyCartesian_comp_of_isHomLift_id hα hγ
   obtain ⟨j, a, x', xU, δ, β, γ', hδ, hβ, hβiso, hγ', hcomm⟩ :=
-    hf I D c hc i y x (α.hom.app x.val ≫ γ) hαγ
-  have hα' : 𝒴.val.p.IsHomLift (𝟙 (inc.obj (D.obj j))) (α.inv.app x'.val) :=
-    e.inv.hom.isHomLift x'.property
-  refine ⟨j, a, x', xU, δ, β, α.inv.app x'.val ≫ γ', hδ, hβ, hβiso,
+    hf I D c hc i y x (α.hom.app x.1 ≫ γ) hαγ
+  have hα' : 𝒴.val.p.IsHomLift (𝟙 (inc.obj (D.obj j))) (α.inv.app x'.1) :=
+    e.inv.hom.isHomLift x'.2
+  refine ⟨j, a, x', xU, δ, β, α.inv.app x'.1 ≫ γ', hδ, hβ, hβiso,
     isStronglyCartesian_comp_of_isHomLift_id hα' hγ', ?_⟩
-  change g.hom.toFunctor.map δ ≫ α.inv.app x'.val ≫ γ' = g.hom.toFunctor.map β ≫ γ
+  show g.hom.toFunctor.map δ ≫ α.inv.app x'.1 ≫ γ' = g.hom.toFunctor.map β ≫ γ
   rw [← Category.assoc, α.inv.naturality δ, Category.assoc, hcomm,
     ← Category.assoc (f.hom.toFunctor.map β), α.hom.naturality β]
   simp only [Category.assoc, Iso.inv_hom_id_app_assoc]
@@ -130,8 +130,7 @@ theorem isLimitPreservingOnObjects_twoFibreProductSquareFst
   have hp : IsLimitPreservingOnObjects.{u, u, u} B S hS Q'.pt 𝒵 Q'.snd :=
     isLimitPreservingOnObjects_baseChange B S hS 𝒳 𝒴 𝒵 f g hf
   intro I _ _ D c hc i y x γ hγ
-  let x' : Q'.pt.val.p.Fiber c.pt.obj :=
-    ⟨TwoFibreProductOver.swap _ _ _ _ _ |>.obj x.val, x.property⟩
+  let x' : Q'.pt.val.p.Fiber c.pt.obj := ⟨TwoFibreProductOver.swap _ _ _ _ _ |>.obj x.1, x.2⟩
   obtain ⟨j, a, z, zU, δ, β, γ', hδ, hβ, hβiso, hγ', hcomm⟩ := hp I D c hc i y x' γ hγ
   have hδ' : Q.pt.val.p.IsStronglyCartesian
       ((BigAffineFppf.inclusion B S hS).map (c.π.app j)) (r.toFunctor.map δ) := by
@@ -140,12 +139,12 @@ theorem isLimitPreservingOnObjects_twoFibreProductSquareFst
     have : Q.pt.val.p.IsHomLift
         ((BigAffineFppf.inclusion B S hS).map (c.π.app j))
         (r.toFunctor.map δ) := BasedFunctor.preserves_isHomLift r _ _
-    exact Q.pt.property.isStronglyCartesian_homLift _ _
+    exact Q.pt.2.isStronglyCartesian_homLift _ _
   have hβ' : Q.pt.val.p.IsHomLift (𝟙 c.pt.obj) (r.toFunctor.map β) := by
     have : Q'.pt.val.p.IsHomLift (𝟙 c.pt.obj) β := hβ
     exact BasedFunctor.preserves_isHomLift r _ _
   have hβiso' : IsIso (r.toFunctor.map β) := inferInstance
-  exact ⟨j, a, ⟨r.toFunctor.obj z.val, z.property⟩, ⟨r.toFunctor.obj zU.val, zU.property⟩,
+  exact ⟨j, a, ⟨r.toFunctor.obj z.1, z.2⟩, ⟨r.toFunctor.obj zU.1, zU.2⟩,
     r.toFunctor.map δ, r.toFunctor.map β, γ', hδ', hβ', hβiso', hγ', hcomm⟩
 
 end AlgebraicGeometry.BigFppfOver
@@ -174,14 +173,14 @@ in groupoids attached to the set-valued presheaf `F`. An object of that category
 def presheafFiberElement (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     {U : BigFppfOver B S hS} (x : (fibredCategory B S hS F).val.p.Fiber U) :
     F.obj (Opposite.op U) :=
-  x.property ▸ Discrete.as (show Discrete (F.obj (Opposite.op x.val.base)) from x.val.fiber)
+  x.2 ▸ Discrete.as (show Discrete (F.obj (Opposite.op x.1.base)) from x.1.fiber)
 
 /-- A morphism of the category fibred in groupoids attached to `F` lying over `a : U ⟶ V`
 restricts the element named by its target to the element named by its source. -/
 theorem presheafFiberElement_map (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     {U V : BigFppfOver B S hS} (a : U ⟶ V)
     (x : (fibredCategory B S hS F).val.p.Fiber U)
-    (y : (fibredCategory B S hS F).val.p.Fiber V) (δ : x.val ⟶ y.val)
+    (y : (fibredCategory B S hS F).val.p.Fiber V) (δ : x.1 ⟶ y.1)
     (hδ : (fibredCategory B S hS F).val.p.IsHomLift a δ) :
     F.map a.op (presheafFiberElement B S hS F y) = presheafFiberElement B S hS F x := by
   rcases x with ⟨⟨U', x⟩, hx⟩
@@ -201,7 +200,7 @@ theorem presheafFiberElement_map (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
 /-- The element named by an object of the fibre is read off its second component. -/
 theorem presheafFiberElement_eq_of_heq (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     {U : BigFppfOver B S hS} (x : (fibredCategory B S hS F).val.p.Fiber U)
-    (v : F.obj (Opposite.op U)) (h : HEq x.val.fiber (Discrete.mk v)) :
+    (v : F.obj (Opposite.op U)) (h : HEq x.1.fiber (Discrete.mk v)) :
     presheafFiberElement B S hS F x = v := by
   rcases x with ⟨⟨U', x⟩, hx⟩
   change U' = U at hx
@@ -213,13 +212,13 @@ elements named by objects of the fibres as `a` itself. -/
 theorem presheafFiberElement_associatedMap (a : F ⟶ G)
     {U : BigFppfOver B S hS} (x : (fibredCategory B S hS F).val.p.Fiber U) :
     presheafFiberElement B S hS G
-        ((Functor.fiberFunctorOfCompEq (associatedMap B S hS a).val.hom.w U).obj x) =
+        ((Functor.fiberFunctorOfCompEq (associatedMap B S hS a).1.hom.w U).obj x) =
       a.app (Opposite.op U) (presheafFiberElement B S hS F x) := by
   apply presheafFiberElement_eq_of_heq
   rcases x with ⟨⟨U', x⟩, hx⟩
   change U' = U at hx
   subst U'
-  exact (associatedMap B S hS a).property ⟨U, x⟩
+  exact (associatedMap B S hS a).2 ⟨U, x⟩
 
 /-- The morphism of the category fibred in groupoids attached to `F` lying over `a : U ⟶ V`
 witnessing that the element named by `y` restricts to the element named by `x`. -/
@@ -228,7 +227,7 @@ def presheafFiberHom (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (x : (fibredCategory B S hS F).val.p.Fiber U)
     (y : (fibredCategory B S hS F).val.p.Fiber V)
     (h : F.map a.op (presheafFiberElement B S hS F y) = presheafFiberElement B S hS F x) :
-    {δ : x.val ⟶ y.val // (fibredCategory B S hS F).val.p.IsHomLift a δ} := by
+    {δ : x.1 ⟶ y.1 // (fibredCategory B S hS F).val.p.IsHomLift a δ} := by
   rcases x with ⟨⟨U', x⟩, hx⟩
   rcases y with ⟨⟨V', y⟩, hy⟩
   change U' = U at hx
@@ -243,7 +242,7 @@ is limit preserving on objects is locally of finite presentation. -/
 theorem isLocallyOfFinitePresentation_of_associatedMap
     (hF : IsAlgebraicSpace B S hS F) (hG : IsAlgebraicSpace B S hS G) (a : F ⟶ G)
     (ha : BigFppfOver.IsLimitPreservingOnObjects.{u, u, u} B S hS
-      (fibredCategory B S hS F) (fibredCategory B S hS G) (associatedMap B S hS a).val) :
+      (fibredCategory B S hS F) (fibredCategory B S hS G) (associatedMap B S hS a).1) :
     Space.IsLocallyOfFinitePresentation B S hS a := by
   apply Space.isLocallyOfFinitePresentation_of_affineLimit_surjective B S hS hF hG a
   intro I _ _ D c hc hD hpt x y hxy
@@ -257,11 +256,11 @@ theorem isLocallyOfFinitePresentation_of_associatedMap
       π := { app := fun i ↦ ObjectProperty.homMk (c.π.app i)
              naturality := fun i j a ↦ by
                apply ObjectProperty.hom_ext
-               change c.π.app j = c.π.app i ≫ D.map a
+               show c.π.app j = c.π.app i ≫ D.map a
                exact (c.w a).symm } }
   let X := fibredCategory B S hS F
   let Y := fibredCategory B S hS G
-  let q := (associatedMap B S hS a).val
+  let q := (associatedMap B S hS a).1
   let xF : X.val.p.Fiber c.pt := ⟨⟨c.pt, Discrete.mk x⟩, rfl⟩
   let yG : Y.val.p.Fiber (D.obj i.unop) := ⟨⟨D.obj i.unop, Discrete.mk yi⟩, rfl⟩
   let qx : Y.val.p.Fiber c.pt := (Functor.fiberFunctorOfCompEq q.hom.w c.pt).obj xF
@@ -270,16 +269,16 @@ theorem isLocallyOfFinitePresentation_of_associatedMap
     rw [presheafFiberElement_associatedMap]
     exact hxy.symm
   let γ := presheafFiberHom B S hS G (c.π.app i.unop) qx yG hqx
-  have hγ : Y.val.p.IsStronglyCartesian (c.π.app i.unop) γ.val := by
-    have := γ.property
-    exact Y.property.isStronglyCartesian_homLift _ _
+  have hγ : Y.val.p.IsStronglyCartesian (c.π.app i.unop) γ.1 := by
+    have := γ.2
+    exact Y.2.isStronglyCartesian_homLift _ _
   obtain ⟨j, b, xj, xU, δ, β, γ', hδ, hβ, hβiso, hγ', hcomm⟩ :=
-    ha I D' c' hc i.unop yG xF γ.val hγ
+    ha I D' c' hc i.unop yG xF γ.1 hγ
   refine ⟨colimit.ι (D.op ⋙ F) (Opposite.op j) (presheafFiberElement B S hS F xj), ?_, ?_⟩
   · rw [colimit.ι_desc_apply]
     have hδ' := presheafFiberElement_map B S hS F (c.π.app j) xU xj δ hδ.toIsHomLift
     have hβ' := presheafFiberElement_map B S hS F (𝟙 c.pt) xU xF β hβ
-    change F.map (c.π.app j).op (presheafFiberElement B S hS F xj) = x
+    show F.map (c.π.app j).op (presheafFiberElement B S hS F xj) = x
     have hβ'' : presheafFiberElement B S hS F xF = presheafFiberElement B S hS F xU := by
       simpa using hβ'
     exact hδ'.trans hβ''.symm
@@ -287,7 +286,7 @@ theorem isLocallyOfFinitePresentation_of_associatedMap
     have hγ'' := presheafFiberElement_map B S hS G (D.map b)
       ((Functor.fiberFunctorOfCompEq q.hom.w (D.obj j)).obj xj) yG γ' hγ'.toIsHomLift
     rw [presheafFiberElement_associatedMap] at hγ''
-    change colimit.ι (D.op ⋙ G) (Opposite.op j)
+    show colimit.ι (D.op ⋙ G) (Opposite.op j)
       (a.app (Opposite.op (D.obj j)) (presheafFiberElement B S hS F xj)) = _
     rw [← hγ'', ← CategoryTheory.comp_apply]
     exact ConcreteCategory.congr_hom (colimit.w (D.op ⋙ G) b.op) yi

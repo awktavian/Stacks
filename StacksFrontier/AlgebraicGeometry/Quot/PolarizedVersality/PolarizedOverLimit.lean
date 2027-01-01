@@ -72,12 +72,12 @@ terminal base. -/
 def liftFiber {V : BigFppfOver B S hS}
     (x : (polarizedSliceProjection B hT' hT).Fiber ((toTerminal hT).obj V)) :
     (projection B S hS).Fiber V :=
-  ⟨ofBase x.val V (congrArg Comma.left x.property), projection_obj_ofBase _ _ _⟩
+  ⟨ofBase x.1 V (congrArg Comma.left x.2), projection_obj_ofBase _ _ _⟩
 
 /-- The object of `𝒫olarized` over the terminal base underlying an object of `S-𝒫olarized`. -/
 def toSliceFiber {V : BigFppfOver B S hS} (x : (projection B S hS).Fiber V) :
     (polarizedSliceProjection B hT' hT).Fiber ((toTerminal hT).obj V) :=
-  ⟨x.val.polarized, polarizedSliceProjection_obj_eq hT x.property⟩
+  ⟨x.1.polarized, polarizedSliceProjection_obj_eq hT x.2⟩
 
 /-- The morphism of `S-𝒫olarized` given by a morphism of polarized families lying over the
 underlying morphism of a morphism of the site of `S`. -/
@@ -105,7 +105,7 @@ theorem descentObj_of_slice
   intro x
   obtain ⟨i, xi, δ, hδ⟩ := h (toSliceFiber hT x)
   let xi' := liftFiber hT (V := D.obj i) xi
-  exact ⟨i, xi', liftHom x.property xi'.property (c.π.app i) δ
+  exact ⟨i, xi', liftHom x.2 xi'.2 (c.π.app i) δ
       (isHomLift_left_of_sliceAtTerminal _ hT _ δ hδ),
     isHomLift_liftHom _ _ _ _ _⟩
 
@@ -118,21 +118,17 @@ theorem descentHom_of_slice
   obtain ⟨k, s, xk, yk, dx, dy, δk, ψ, h1, h2, h3, h4, e1, e2⟩ :=
     h i (toSliceFiber hT xi) (toSliceFiber hT yi) (toSliceFiber hT x) (toSliceFiber hT y)
       δ.polarizedHom ε.polarizedHom
-      (isHomLift_slice hT _ _ x.property xi.property
-          (isHomLift_polarizedProjection (c.π.app i) δ hδ))
-      (isHomLift_slice hT _ _ y.property yi.property
-          (isHomLift_polarizedProjection (c.π.app i) ε hε))
+      (isHomLift_slice hT _ _ x.2 xi.2 (isHomLift_polarizedProjection (c.π.app i) δ hδ))
+      (isHomLift_slice hT _ _ y.2 yi.2 (isHomLift_polarizedProjection (c.π.app i) ε hε))
       φ.polarizedHom
-      (isHomLift_slice hT (𝟙 _) _ x.property y.property
-          (isHomLift_polarizedProjection (𝟙 c.pt) φ hφ))
+      (isHomLift_slice hT (𝟙 _) _ x.2 y.2 (isHomLift_polarizedProjection (𝟙 c.pt) φ hφ))
   let xk' := liftFiber hT (V := D.obj k) xk
   let yk' := liftFiber hT (V := D.obj k) yk
   refine ⟨k, s, xk', yk',
-    liftHom xk'.property xi.property (D.map s) dx (isHomLift_left_of_sliceAtTerminal _ hT _ dx h1),
-    liftHom yk'.property yi.property (D.map s) dy (isHomLift_left_of_sliceAtTerminal _ hT _ dy h2),
-    liftHom x.property xk'.property (c.π.app k) δk (isHomLift_left_of_sliceAtTerminal _ hT _ δk h3),
-    liftHom xk'.property yk'.property (𝟙 (D.obj k)) ψ
-        (isHomLift_left_of_sliceAtTerminal _ hT _ ψ h4),
+    liftHom xk'.2 xi.2 (D.map s) dx (isHomLift_left_of_sliceAtTerminal _ hT _ dx h1),
+    liftHom yk'.2 yi.2 (D.map s) dy (isHomLift_left_of_sliceAtTerminal _ hT _ dy h2),
+    liftHom x.2 xk'.2 (c.π.app k) δk (isHomLift_left_of_sliceAtTerminal _ hT _ δk h3),
+    liftHom xk'.2 yk'.2 (𝟙 (D.obj k)) ψ (isHomLift_left_of_sliceAtTerminal _ hT _ ψ h4),
     isHomLift_liftHom _ _ _ _ _, isHomLift_liftHom _ _ _ _ _, isHomLift_liftHom _ _ _ _ _,
     isHomLift_liftHom _ _ _ _ _, PolarizedFamilyOver.Hom.ext e1, PolarizedFamilyOver.Hom.ext e2⟩
 
@@ -144,17 +140,14 @@ theorem descentEq_of_slice
   intro i xi yi x δ hδ ψ ψ' hψ hψ' hδψ
   obtain ⟨k, s, xk, dx, h1, e⟩ :=
     h i (toSliceFiber hT xi) (toSliceFiber hT yi) (toSliceFiber hT x) δ.polarizedHom
-      (isHomLift_slice hT _ _ x.property xi.property
-          (isHomLift_polarizedProjection (c.π.app i) δ hδ))
+      (isHomLift_slice hT _ _ x.2 xi.2 (isHomLift_polarizedProjection (c.π.app i) δ hδ))
       ψ.polarizedHom ψ'.polarizedHom
-      (isHomLift_slice hT (𝟙 _) _ xi.property yi.property
-          (isHomLift_polarizedProjection (𝟙 _) ψ hψ))
-      (isHomLift_slice hT (𝟙 _) _ xi.property yi.property
-          (isHomLift_polarizedProjection (𝟙 _) ψ' hψ'))
+      (isHomLift_slice hT (𝟙 _) _ xi.2 yi.2 (isHomLift_polarizedProjection (𝟙 _) ψ hψ))
+      (isHomLift_slice hT (𝟙 _) _ xi.2 yi.2 (isHomLift_polarizedProjection (𝟙 _) ψ' hψ'))
       (congrArg PolarizedFamilyOver.Hom.polarizedHom hδψ)
   let xk' := liftFiber hT (V := D.obj k) xk
   exact ⟨k, s, xk',
-    liftHom xk'.property xi.property (D.map s) dx (isHomLift_left_of_sliceAtTerminal _ hT _ dx h1),
+    liftHom xk'.2 xi.2 (D.map s) dx (isHomLift_left_of_sliceAtTerminal _ hT _ dx h1),
     isHomLift_liftHom _ _ _ _ _, PolarizedFamilyOver.Hom.ext e⟩
 
 variable (B S hS) in
@@ -163,7 +156,7 @@ theorem isLimitPreserving_stack :
     IsLimitPreserving.{u, u, u, u + 1, u} B S hS (stack B S hS) := by
   intro I _ _ D c hc
   have hZ : B.Contains (Spec (CommRingCat.of (ULift.{u} ℤ))) := by
-    change (Spec (CommRingCat.of (ULift.{u} ℤ))).size < B.cutoff
+    show (Spec (CommRingCat.of (ULift.{u} ℤ))).size < B.cutoff
     rw [Scheme.size_Spec]
     simpa using B.aleph0_lt_cutoff
   let hT := isTerminal_obj_specULiftZ B hZ

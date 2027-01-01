@@ -83,9 +83,6 @@ isomorphism.
 * [Stacks Project, Tag 07UA](https://stacks.math.columbia.edu/tag/07UA)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits

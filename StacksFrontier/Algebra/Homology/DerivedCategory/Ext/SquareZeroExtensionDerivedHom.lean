@@ -60,9 +60,8 @@ section General
 /-- In a coproduct of a family which vanishes away from `i`, the inclusion of the `i`-th summand
 is an isomorphism. -/
 theorem isIso_cofan_inj_of_isZero {C : Type*} [Category* C] [HasZeroMorphisms C] {J : Type*}
-    {F : J → C} (c : Cofan F) (hc : IsColimit c) (i : J)
+    [DecidableEq J] {F : J → C} (c : Cofan F) (hc : IsColimit c) (i : J)
     (h : ∀ j, j ≠ i → IsZero (F j)) : IsIso (c.inj i) := by
-  classical
   let p := Cofan.IsColimit.desc hc fun j => if e : j = i then eqToHom (congrArg F e) else 0
   refine ⟨⟨p, ?_, ?_⟩⟩
   · simp [p, Cofan.IsColimit.fac]
@@ -75,9 +74,8 @@ theorem isIso_cofan_inj_of_isZero {C : Type*} [Category* C] [HasZeroMorphisms C]
 /-- In a product of a family which vanishes away from `i`, the projection onto the `i`-th factor
 is an isomorphism. -/
 theorem isIso_fan_proj_of_isZero {C : Type*} [Category* C] [HasZeroMorphisms C] {J : Type*}
-    {F : J → C} (c : Fan F) (hc : IsLimit c) (i : J)
+    [DecidableEq J] {F : J → C} (c : Fan F) (hc : IsLimit c) (i : J)
     (h : ∀ j, j ≠ i → IsZero (F j)) : IsIso (c.proj i) := by
-  classical
   let p := Fan.IsLimit.lift hc fun j => if e : i = j then eqToHom (congrArg F e) else 0
   refine ⟨⟨p, ?_, ?_⟩⟩
   · refine Fan.IsLimit.hom_ext hc _ _ fun j => ?_
@@ -161,9 +159,6 @@ theorem preservesColimitsOfShape_homologyFunctor (R : Type u) [Ring R]
       (DerivedCategory.homologyFunctor (ModuleCat.{u} R) q) := by
   let h := moduleCat_hasExactCountableDirectSums R
   have := h.hasCoproducts
-  have : HasColimitsOfShape (Discrete ℕ) (ModuleCat.{u} R) := h.hasCoproducts.out ℕ
-  have : HasColimitsOfShape (Discrete ℕ) (CochainComplex (ModuleCat.{u} R) ℤ) :=
-    HomologicalComplex.instHasColimitsOfShape
   have := derivedCategory_Q_preservesCoproductsOfShape (ModuleCat.{u} R) h ℕ
   have := homologicalComplex_homologyFunctor_preservesCoproducts (ModuleCat.{u} R) h ℕ q
   have : PreservesColimitsOfShape (Discrete ℕ)

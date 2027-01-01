@@ -150,7 +150,7 @@ the structure morphism of `𝒜`. -/
 theorem ungradedTotal_structureMap (W : (Opens X)ᵒᵖ) (r : X.ringCatSheaf.obj.obj W) :
     ungradedTotal A 𝒜 ψ W (A.toPresheafGradedAlgebra.structureMap W r) =
       (𝒜.hom.hom.app W).hom r := by
-  change ungradedTotal A 𝒜 ψ W (r • (1 : A.toPresheafGradedAlgebra.Total W)) = _
+  show ungradedTotal A 𝒜 ψ W (r • (1 : A.toPresheafGradedAlgebra.Total W)) = _
   rw [ungradedTotal_smul, ungradedTotal_one, mul_one]
 
 /-- A unital homomorphism into the degenerately graded `𝒜`, as a morphism of presheaves of
@@ -202,7 +202,7 @@ theorem structureMap_mul_incl (n : ℤ) (W : (Opens X)ᵒᵖ) (r : X.ringCatShea
     A.toPresheafGradedAlgebra.structureMap W r * A.toPresheafGradedAlgebra.incl n x =
       A.toPresheafGradedAlgebra.incl n (r • x) := by
   rw [Stacks.GradedAlgebra.incl_smul]
-  change r • (1 : A.toPresheafGradedAlgebra.Total W) * A.toPresheafGradedAlgebra.incl n x = _
+  show r • (1 : A.toPresheafGradedAlgebra.Total W) * A.toPresheafGradedAlgebra.incl n x = _
   rw [Stacks.GradedAlgebra.smul_mul_eq, one_mul]
 
 include hu in
@@ -215,7 +215,7 @@ theorem pieceAdd_smul (n : ℤ) (W : (Opens X)ᵒᵖ) (r : X.ringCatSheaf.obj.ob
       (𝒜.hom.hom.app W).hom r :=
     congrArg (fun k : X.sheaf.obj.obj W ⟶ 𝒜.right.obj.obj W => k.hom r)
       (NatTrans.congr_app hu W)
-  change (u.app W).hom (A.toPresheafGradedAlgebra.incl n (r • x)) = _
+  show (u.app W).hom (A.toPresheafGradedAlgebra.incl n (r • x)) = _
   exact (congrArg (u.app W).hom (structureMap_mul_incl A n W r x).symm).trans
     ((map_mul (u.app W).hom _ _).trans
       (congrArg (fun z => z * (u.app W).hom (A.toPresheafGradedAlgebra.incl n x)) hσ))
@@ -315,9 +315,9 @@ def ungradedCommHomEquiv :
     {u : ungradedCommPresheaf X A hA ⟶ algebraPresheaf 𝒜 //
         ungradedCommStructureMap X A hA ≫ u = 𝒜.hom.hom} ≃
       SheafOfModules.GradedAlgebra.UnitalHom A (constGraded 𝒜) where
-  toFun u := unitalHomOfCommHom A hA 𝒜 u.val u.property
+  toFun u := unitalHomOfCommHom A hA 𝒜 u.1 u.2
   invFun ψ := ⟨ungradedCommHom A hA 𝒜 ψ, structureMap_comp_ungradedCommHom A hA 𝒜 ψ⟩
-  left_inv u := Subtype.ext (ungradedCommHom_unitalHomOfCommHom A hA 𝒜 u.val u.property)
+  left_inv u := Subtype.ext (ungradedCommHom_unitalHomOfCommHom A hA 𝒜 u.1 u.2)
   right_inv ψ := unitalHomOfCommHom_ungradedCommHom A hA 𝒜 ψ
 
 end Equiv
@@ -338,18 +338,18 @@ def ungradedAlgebraSheafHomEquiv :
       (congrArg (fun k : X.sheaf ⟶ 𝒜.right => k.hom) (Under.w f))⟩
   invFun u := Under.homMk
     (((sheafificationAdjunction (Opens.grothendieckTopology (X : TopCat))
-      CommRingCat.{u}).homEquiv (ungradedCommPresheaf X A hA) 𝒜.right).symm u.val)
+      CommRingCat.{u}).homEquiv (ungradedCommPresheaf X A hA) 𝒜.right).symm u.1)
     (CategoryTheory.Sheaf.hom_ext ((Category.assoc _ _ _).trans
       ((congrArg (fun k => ungradedCommStructureMap X A hA ≫ k)
         (((sheafificationAdjunction (Opens.grothendieckTopology (X : TopCat))
           CommRingCat.{u}).homEquiv (ungradedCommPresheaf X A hA) 𝒜.right).apply_symm_apply
-            u.val)).trans u.property)))
+            u.1)).trans u.2)))
   left_inv f := Under.UnderMorphism.ext
     (((sheafificationAdjunction (Opens.grothendieckTopology (X : TopCat))
       CommRingCat.{u}).homEquiv (ungradedCommPresheaf X A hA) 𝒜.right).symm_apply_apply f.right)
   right_inv u := Subtype.ext
     (((sheafificationAdjunction (Opens.grothendieckTopology (X : TopCat))
-      CommRingCat.{u}).homEquiv (ungradedCommPresheaf X A hA) 𝒜.right).apply_symm_apply u.val)
+      CommRingCat.{u}).homEquiv (ungradedCommPresheaf X A hA) 𝒜.right).apply_symm_apply u.1)
 
 end Sheafify
 

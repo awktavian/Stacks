@@ -93,7 +93,7 @@ theorem smul_eq_zero_of_mem (m : Ideal A) (n : ℕ) (y : Fin n → (A ⧸ m)) (a
     a • y = 0 := by
   funext i
   obtain ⟨b, hb⟩ := Ideal.Quotient.mk_surjective (y i)
-  change a • y i = 0
+  show a • y i = 0
   rw [← hb, show a • (Ideal.Quotient.mk m b : A ⧸ m) = Ideal.Quotient.mk m (a * b) from rfl]
   exact Ideal.Quotient.eq_zero_iff_mem.2 (m.mul_mem_right b ha)
 
@@ -138,7 +138,7 @@ theorem nonempty_linearEquiv_residueField_of_pi_linearEquiv (m : Ideal A) [m.IsM
   have hVtors : Module.IsTorsionBySet A V (m : Set A) := by
     intro x a
     have hx : ((a : A) • (fun _ ↦ x : Fin n → V)) = 0 :=
-      ψ.map_eq_zero_iff.mp (by rw [map_smul]; exact smul_eq_zero_of_mem m n _ _ a.property)
+      ψ.map_eq_zero_iff.mp (by rw [map_smul]; exact smul_eq_zero_of_mem m n _ _ a.2)
     simpa using congrFun hx ⟨0, hn⟩
   let : Module (A ⧸ m) V := hVtors.module
   let : IsScalarTower A (A ⧸ m) V := hVtors.isScalarTower

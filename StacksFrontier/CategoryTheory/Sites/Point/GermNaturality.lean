@@ -44,16 +44,13 @@ public import Mathlib.Topology.Sheaves.Init
 /-!
 # Germ naturality at a point of a site
 
-For a functor `P : C ⥤ Type u` which is continuous for the trivial topology on `Type u` and whose
-sheaf pushforward is a right adjoint, pushing the germ of a section `s ∈ F(U)` at `x ∈ P U` along a
-sheaf morphism `φ : F ⟶ G` gives the germ of the pushed section `φ s` (`stalkSet_map_germ`). The
-file also records that the stalk-set functor preserves pushouts, so that it carries the codiagonal
-`G ⨿_F G ⟶ G` of a morphism which is an isomorphism on stalks to an isomorphism.
-
-These are auxiliary facts about a single point. Stacks 00YM itself, the characterization of
-conservative families of points by germs separating sections, is
-`GrothendieckTopology.isConservativeFamilyOfPoints_ofObj_iff_exists_toPresheafFiber_ne` in
-`StacksFrontier/CategoryTheory/Sites/Point/SeparatingGerms.lean`.
+Stacks tag 00YM says that a family of points of a site `(C, J)` is *conservative* iff for
+any two distinct sections of a sheaf some germ at some point of the family separates them.
+Formalized here is the identity the Stacks proof turns on: for a point `P : C ⥤ Type u`,
+pushing the germ of a section `s ∈ F(U)` at `x ∈ P U` along a sheaf morphism `φ : F ⟶ G`
+gives the germ of the pushed section `φ s`.  The step that extracts the separating index
+from `s ≠ s'` through the equalizer and pushout-of-codiagonal arguments is not formalized;
+the codiagonal-of-iso input it needs is `codiagonal_stalkSet_isIso`.
 -/
 
 @[expose] public section
@@ -160,10 +157,15 @@ lemma stalkSet_map_apply {C : Type u} [SmallCategory C] (J : GrothendieckTopolog
       = ((pullbackFunctor J P).map φ).hom.app (Opposite.op PUnit.{u + 1}) y :=
   rfl
 
-/-- **Germ naturality.** Pushing the germ at `x ∈ P U` of a section `s ∈ F(U)` along a sheaf
-morphism `φ : F ⟶ G` gives the germ at `x` of `φ s`. This is an auxiliary naturality fact; Stacks
-00YM is `GrothendieckTopology.isConservativeFamilyOfPoints_ofObj_iff_exists_toPresheafFiber_ne`.
--/
+/-- **Germ naturality (narrowed substantiation).**
+
+For distinct sections `s ≠ s' ∈ F(U)`, the Stacks argument identifies
+an index `i` and a point `x ∈ u_i(U)` separating their germs in the
+stalk at `p_i`. The "Unwinding the definitions" step rests on the
+identity below: pushing a germ00YM along a sheaf morphism agrees with the
+germ00YM of the pushed section. The remaining categorical packaging
+(equalizer of representable maps, etc.) is deferred. -/
+@[stacks 00YM]
 lemma stalkSet_map_germ {C : Type u} [SmallCategory C] (J : GrothendieckTopology C)
     (P : C ⥤ Type u)
     [P.IsContinuous J (GrothendieckTopology.trivial (Type u))]

@@ -108,18 +108,18 @@ theorem OpenBaseChangeSquare.appLE_comm {X Y X' Y' : Scheme.{u}} {f : Y ⟶ X} {
 /-- On an affine open `U`, the canonical open immersion `Spec Γ(X, U) → X` induces the inverse of
 `Γ(Spec Γ(X, U), ⊤) ≅ Γ(X, U)` on sections over `U`. -/
 theorem fromSpec_appLE_top {X : Scheme.{u}} (U : X.affineOpens)
-    (h : (⊤ : (Spec Γ(X, U.val)).Opens) ≤ U.property.fromSpec ⁻¹ᵁ U.val) :
-    U.property.fromSpec.appLE U.val ⊤ h = (Scheme.ΓSpecIso Γ(X, U.val)).inv := by
-  rw [Scheme.Hom.appLE, U.property.fromSpec_app_self, Category.assoc, ← Functor.map_comp,
-    show ((eqToHom U.property.fromSpec_preimage_self).op ≫ (homOfLE h).op :
-      Opposite.op (⊤ : (Spec Γ(X, U.val)).Opens) ⟶ Opposite.op ⊤) = 𝟙 _ from Subsingleton.elim _ _,
+    (h : (⊤ : (Spec Γ(X, U.1)).Opens) ≤ U.2.fromSpec ⁻¹ᵁ U.1) :
+    U.2.fromSpec.appLE U.1 ⊤ h = (Scheme.ΓSpecIso Γ(X, U.1)).inv := by
+  rw [Scheme.Hom.appLE, U.2.fromSpec_app_self, Category.assoc, ← Functor.map_comp,
+    show ((eqToHom U.2.fromSpec_preimage_self).op ≫ (homOfLE h).op :
+      Opposite.op (⊤ : (Spec Γ(X, U.1)).Opens) ⟶ Opposite.op ⊤) = 𝟙 _ from Subsingleton.elim _ _,
     CategoryTheory.Functor.map_id, Category.comp_id]
 
 /-- On an affine open `U`, the map `Γ(X, U) → Γ(Spec Γ(X, U), ⊤)` induced by
 `Spec Γ(X, U) → X` is bijective. -/
 theorem bijective_fromSpec_appLE_top {X : Scheme.{u}} (U : X.affineOpens)
-    (h : (⊤ : (Spec Γ(X, U.val)).Opens) ≤ U.property.fromSpec ⁻¹ᵁ U.val) :
-    Function.Bijective (U.property.fromSpec.appLE U.val ⊤ h).hom := by
+    (h : (⊤ : (Spec Γ(X, U.1)).Opens) ≤ U.2.fromSpec ⁻¹ᵁ U.1) :
+    Function.Bijective (U.2.fromSpec.appLE U.1 ⊤ h).hom := by
   rw [fromSpec_appLE_top U h]
   exact ConcreteCategory.bijective_of_isIso _
 
@@ -135,10 +135,10 @@ theorem specMap_appLE_top {R S : CommRingCat.{u}} (g : R ⟶ S)
 /-- On an affine open `U`, `Γ(Spec Γ(X, U), ⊤) ≅ Γ(X, U)` undoes the map induced by
 `Spec Γ(X, U) → X`. -/
 private theorem ΓSpecIso_hom_fromSpec_appLE_top {X : Scheme.{u}} (U : X.affineOpens)
-    (h : (⊤ : (Spec Γ(X, U.val)).Opens) ≤ U.property.fromSpec ⁻¹ᵁ U.val) (a : Γ(X, U.val)) :
-    (Scheme.ΓSpecIso Γ(X, U.val)).hom.hom ((U.property.fromSpec.appLE U.val ⊤ h).hom a) = a := by
+    (h : (⊤ : (Spec Γ(X, U.1)).Opens) ≤ U.2.fromSpec ⁻¹ᵁ U.1) (a : Γ(X, U.1)) :
+    (Scheme.ΓSpecIso Γ(X, U.1)).hom.hom ((U.2.fromSpec.appLE U.1 ⊤ h).hom a) = a := by
   rw [fromSpec_appLE_top U h]
-  exact (Scheme.ΓSpecIso Γ(X, U.val)).inv_hom_id_apply a
+  exact (Scheme.ΓSpecIso Γ(X, U.1)).inv_hom_id_apply a
 
 /-- Under the identifications `Γ(Spec R, ⊤) ≅ R`, the map on sections of `Spec.map g` is `g`. -/
 private theorem ΓSpecIso_hom_specMap_appLE_top {R S : CommRingCat.{u}} (g : R ⟶ S)
@@ -153,146 +153,144 @@ private theorem ΓSpecIso_hom_specMap_appLE_top {R S : CommRingCat.{u}} (g : R �
 section AffineChart
 
 variable {X Y : Scheme.{u}} (f : Y ⟶ X) (U : X.affineOpens) (V : Y.affineOpens)
-  (hVU : V.val ≤ f ⁻¹ᵁ U.val)
+  (hVU : V.1 ≤ f ⁻¹ᵁ U.1)
 
 /-- The whole spectrum `Spec Γ(X, U)` lies over `U` under the base of the square of an affine
 chart. -/
-theorem affineChart_hU'U : (topAffine Γ(X, U.val)).val ≤
-    (OpenBaseChangeSquare.ofAffineChart f U V hVU).base ⁻¹ᵁ U.val :=
-  U.property.fromSpec_preimage_self.ge
+theorem affineChart_hU'U : (topAffine Γ(X, U.1)).1 ≤
+    (OpenBaseChangeSquare.ofAffineChart f U V hVU).base ⁻¹ᵁ U.1 :=
+  U.2.fromSpec_preimage_self.ge
 
 /-- The whole spectrum `Spec Γ(Y, V)` lies over `V` under the cover of the square of an affine
 chart. -/
-theorem affineChart_hV'V : (topAffine Γ(Y, V.val)).val ≤
-    (OpenBaseChangeSquare.ofAffineChart f U V hVU).cover ⁻¹ᵁ V.val :=
-  V.property.fromSpec_preimage_self.ge
+theorem affineChart_hV'V : (topAffine Γ(Y, V.1)).1 ≤
+    (OpenBaseChangeSquare.ofAffineChart f U V hVU).cover ⁻¹ᵁ V.1 :=
+  V.2.fromSpec_preimage_self.ge
 
 /-- The whole spectrum `Spec Γ(Y, V)` lies over the whole spectrum `Spec Γ(X, U)`. -/
-theorem affineChart_hV'U' : (topAffine Γ(Y, V.val)).val ≤
-    Spec.map (f.appLE U.val V.val hVU) ⁻¹ᵁ (topAffine Γ(X, U.val)).val :=
+theorem affineChart_hV'U' : (topAffine Γ(Y, V.1)).1 ≤
+    Spec.map (f.appLE U.1 V.1 hVU) ⁻¹ᵁ (topAffine Γ(X, U.1)).1 :=
   (Scheme.Hom.preimage_top _).ge
 
 /-- The chart base change of the square of an affine chart, on the whole spectra: both maps are
 bijective. -/
 def affineChartCBC :
-    letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
-    letI : Algebra Γ(X, U.val) Γ(Spec Γ(X, U.val), ⊤) :=
-      ((OpenBaseChangeSquare.ofAffineChart f U V hVU).base.appLE U.val ⊤
+    letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
+    letI : Algebra Γ(X, U.1) Γ(Spec Γ(X, U.1), ⊤) :=
+      ((OpenBaseChangeSquare.ofAffineChart f U V hVU).base.appLE U.1 ⊤
         (affineChart_hU'U f U V hVU)).hom.toAlgebra
-    letI : Algebra Γ(Spec Γ(X, U.val), ⊤) Γ(Spec Γ(Y, V.val), ⊤) :=
-      ((Spec.map (f.appLE U.val V.val hVU)).appLE ⊤ ⊤ (affineChart_hV'U' f U V hVU)).hom.toAlgebra
-    letI : Algebra Γ(Y, V.val) Γ(Spec Γ(Y, V.val), ⊤) :=
-      ((OpenBaseChangeSquare.ofAffineChart f U V hVU).cover.appLE V.val ⊤
+    letI : Algebra Γ(Spec Γ(X, U.1), ⊤) Γ(Spec Γ(Y, V.1), ⊤) :=
+      ((Spec.map (f.appLE U.1 V.1 hVU)).appLE ⊤ ⊤ (affineChart_hV'U' f U V hVU)).hom.toAlgebra
+    letI : Algebra Γ(Y, V.1) Γ(Spec Γ(Y, V.1), ⊤) :=
+      ((OpenBaseChangeSquare.ofAffineChart f U V hVU).cover.appLE V.1 ⊤
         (affineChart_hV'V f U V hVU)).hom.toAlgebra
-    ChartBaseChange Γ(X, U.val) Γ(Y, V.val) Γ(Spec Γ(X, U.val), ⊤) Γ(Spec Γ(Y, V.val), ⊤) :=
-  letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
-  letI : Algebra Γ(X, U.val) Γ(Spec Γ(X, U.val), ⊤) :=
-    ((OpenBaseChangeSquare.ofAffineChart f U V hVU).base.appLE U.val ⊤
+    ChartBaseChange Γ(X, U.1) Γ(Y, V.1) Γ(Spec Γ(X, U.1), ⊤) Γ(Spec Γ(Y, V.1), ⊤) :=
+  letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
+  letI : Algebra Γ(X, U.1) Γ(Spec Γ(X, U.1), ⊤) :=
+    ((OpenBaseChangeSquare.ofAffineChart f U V hVU).base.appLE U.1 ⊤
       (affineChart_hU'U f U V hVU)).hom.toAlgebra
-  letI : Algebra Γ(Spec Γ(X, U.val), ⊤) Γ(Spec Γ(Y, V.val), ⊤) :=
-    ((Spec.map (f.appLE U.val V.val hVU)).appLE ⊤ ⊤ (affineChart_hV'U' f U V hVU)).hom.toAlgebra
-  letI : Algebra Γ(Y, V.val) Γ(Spec Γ(Y, V.val), ⊤) :=
-    ((OpenBaseChangeSquare.ofAffineChart f U V hVU).cover.appLE V.val ⊤
+  letI : Algebra Γ(Spec Γ(X, U.1), ⊤) Γ(Spec Γ(Y, V.1), ⊤) :=
+    ((Spec.map (f.appLE U.1 V.1 hVU)).appLE ⊤ ⊤ (affineChart_hV'U' f U V hVU)).hom.toAlgebra
+  letI : Algebra Γ(Y, V.1) Γ(Spec Γ(Y, V.1), ⊤) :=
+    ((OpenBaseChangeSquare.ofAffineChart f U V hVU).cover.appLE V.1 ⊤
       (affineChart_hV'V f U V hVU)).hom.toAlgebra
   ChartBaseChange.ofBijective
     (bijective_fromSpec_appLE_top U (affineChart_hU'U f U V hVU))
     (bijective_fromSpec_appLE_top V (affineChart_hV'V f U V hVU))
     (fun a ↦ ConcreteCategory.congr_hom ((OpenBaseChangeSquare.ofAffineChart f U V hVU).appLE_comm
-      U.val V.val ⊤ ⊤ hVU (affineChart_hU'U f U V hVU) (affineChart_hV'U' f U V hVU)
+      U.1 V.1 ⊤ ⊤ hVU (affineChart_hU'U f U V hVU) (affineChart_hV'U' f U V hVU)
       (affineChart_hV'V f U V hVU)) a)
 
 /-- Under the identifications `Γ(Spec R, ⊤) ≅ R`, the map on sections of
 `Spec Γ(Y, V) → Spec Γ(X, U)` is `Γ(X, U) → Γ(Y, V)`. -/
-theorem affineChartCBCInv_comm (r : Γ(Spec Γ(X, U.val), ⊤)) :
-    (Scheme.ΓSpecIso Γ(Y, V.val)).hom.hom
-        (((Spec.map (f.appLE U.val V.val hVU)).appLE ⊤ ⊤ (affineChart_hV'U' f U V hVU)).hom r) =
-      (f.appLE U.val V.val hVU).hom ((Scheme.ΓSpecIso Γ(X, U.val)).hom.hom r) := by
+theorem affineChartCBCInv_comm (r : Γ(Spec Γ(X, U.1), ⊤)) :
+    (Scheme.ΓSpecIso Γ(Y, V.1)).hom.hom
+        (((Spec.map (f.appLE U.1 V.1 hVU)).appLE ⊤ ⊤ (affineChart_hV'U' f U V hVU)).hom r) =
+      (f.appLE U.1 V.1 hVU).hom ((Scheme.ΓSpecIso Γ(X, U.1)).hom.hom r) := by
   exact ΓSpecIso_hom_specMap_appLE_top _ _ r
 
 /-- The inverse of `affineChartCBC`. -/
 def affineChartCBCInv :
-    letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
-    letI : Algebra Γ(Spec Γ(X, U.val), ⊤) Γ(X, U.val) :=
-      (Scheme.ΓSpecIso Γ(X, U.val)).hom.hom.toAlgebra
-    letI : Algebra Γ(Spec Γ(X, U.val), ⊤) Γ(Spec Γ(Y, V.val), ⊤) :=
-      ((Spec.map (f.appLE U.val V.val hVU)).appLE ⊤ ⊤ (affineChart_hV'U' f U V hVU)).hom.toAlgebra
-    letI : Algebra Γ(Spec Γ(Y, V.val), ⊤) Γ(Y, V.val) :=
-      (Scheme.ΓSpecIso Γ(Y, V.val)).hom.hom.toAlgebra
-    ChartBaseChange Γ(Spec Γ(X, U.val), ⊤) Γ(Spec Γ(Y, V.val), ⊤) Γ(X, U.val) Γ(Y, V.val) :=
-  letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
-  letI : Algebra Γ(Spec Γ(X, U.val), ⊤) Γ(X, U.val) :=
-    (Scheme.ΓSpecIso Γ(X, U.val)).hom.hom.toAlgebra
-  letI : Algebra Γ(Spec Γ(X, U.val), ⊤) Γ(Spec Γ(Y, V.val), ⊤) :=
-    ((Spec.map (f.appLE U.val V.val hVU)).appLE ⊤ ⊤ (affineChart_hV'U' f U V hVU)).hom.toAlgebra
-  letI : Algebra Γ(Spec Γ(Y, V.val), ⊤) Γ(Y, V.val) :=
-    (Scheme.ΓSpecIso Γ(Y, V.val)).hom.hom.toAlgebra
-  ChartBaseChange.ofBijective (ConcreteCategory.bijective_of_isIso
-      (Scheme.ΓSpecIso Γ(X, U.val)).hom)
-    (ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso Γ(Y, V.val)).hom)
+    letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
+    letI : Algebra Γ(Spec Γ(X, U.1), ⊤) Γ(X, U.1) :=
+      (Scheme.ΓSpecIso Γ(X, U.1)).hom.hom.toAlgebra
+    letI : Algebra Γ(Spec Γ(X, U.1), ⊤) Γ(Spec Γ(Y, V.1), ⊤) :=
+      ((Spec.map (f.appLE U.1 V.1 hVU)).appLE ⊤ ⊤ (affineChart_hV'U' f U V hVU)).hom.toAlgebra
+    letI : Algebra Γ(Spec Γ(Y, V.1), ⊤) Γ(Y, V.1) :=
+      (Scheme.ΓSpecIso Γ(Y, V.1)).hom.hom.toAlgebra
+    ChartBaseChange Γ(Spec Γ(X, U.1), ⊤) Γ(Spec Γ(Y, V.1), ⊤) Γ(X, U.1) Γ(Y, V.1) :=
+  letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
+  letI : Algebra Γ(Spec Γ(X, U.1), ⊤) Γ(X, U.1) :=
+    (Scheme.ΓSpecIso Γ(X, U.1)).hom.hom.toAlgebra
+  letI : Algebra Γ(Spec Γ(X, U.1), ⊤) Γ(Spec Γ(Y, V.1), ⊤) :=
+    ((Spec.map (f.appLE U.1 V.1 hVU)).appLE ⊤ ⊤ (affineChart_hV'U' f U V hVU)).hom.toAlgebra
+  letI : Algebra Γ(Spec Γ(Y, V.1), ⊤) Γ(Y, V.1) :=
+    (Scheme.ΓSpecIso Γ(Y, V.1)).hom.hom.toAlgebra
+  ChartBaseChange.ofBijective (ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso Γ(X, U.1)).hom)
+    (ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso Γ(Y, V.1)).hom)
     (affineChartCBCInv_comm f U V hVU)
 
 /-- The square of an affine chart is an object of the category of Section 0FKB. -/
 theorem isQuasiFiniteSyntomic_affineChart (hf : IsQuasiFiniteSyntomic f) :
-    IsQuasiFiniteSyntomic (Spec.map (f.appLE U.val V.val hVU)) := by
-  let : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
+    IsQuasiFiniteSyntomic (Spec.map (f.appLE U.1 V.1 hVU)) := by
+  let : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
   have := algebra_syntomic_appLE hf.2 U V hVU
   have := AlgebraicGeometry.quasiFinite_appLE hf.1 U V hVU
-  exact isQuasiFiniteSyntomic_specMap Γ(X, U.val) Γ(Y, V.val)
+  exact isQuasiFiniteSyntomic_specMap Γ(X, U.1) Γ(Y, V.1)
 
 /-- **Step (i): an affine chart.** The value of a Tate rule on an affine chart `(U, V)` of `f` is
 the pullback, along the identification of the coordinate rings with the sections of their
 spectra, of its value on the whole spectra for `Spec Γ(Y, V) → Spec Γ(X, U)`. -/
 theorem chartValue_eq_pullbackTate_affineChart (c : TateRule.{u}) (hc : IsTateRuleOnCharts c)
     [IsLocallyNoetherian X] (hf : IsQuasiFiniteSyntomic f) :
-    letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
-    haveI : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+    letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
+    haveI : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
     haveI := algebra_syntomic_appLE hf.2 U V hVU
-    letI : Algebra Γ(Spec Γ(X, U.val), ⊤) Γ(Spec Γ(Y, V.val), ⊤) :=
-      ((Spec.map (f.appLE U.val V.val hVU)).appLE ⊤ ⊤ (affineChart_hV'U' f U V hVU)).hom.toAlgebra
+    letI : Algebra Γ(Spec Γ(X, U.1), ⊤) Γ(Spec Γ(Y, V.1), ⊤) :=
+      ((Spec.map (f.appLE U.1 V.1 hVU)).appLE ⊤ ⊤ (affineChart_hV'U' f U V hVU)).hom.toAlgebra
     haveI := algebra_syntomic_appLE (isQuasiFiniteSyntomic_affineChart f U V hVU hf).2
       (topAffine _) (topAffine _) (affineChart_hV'U' f U V hVU)
-    haveI : IsNoetherianRing Γ(Spec Γ(X, U.val), ⊤) :=
+    haveI : IsNoetherianRing Γ(Spec Γ(X, U.1), ⊤) :=
       IsLocallyNoetherian.component_noetherian (topAffine _)
-    letI : Algebra Γ(Spec Γ(X, U.val), ⊤) Γ(X, U.val) :=
-      (Scheme.ΓSpecIso Γ(X, U.val)).hom.hom.toAlgebra
-    letI : Algebra Γ(Spec Γ(Y, V.val), ⊤) Γ(Y, V.val) :=
-      (Scheme.ΓSpecIso Γ(Y, V.val)).hom.hom.toAlgebra
-    ∀ (F : FiniteOpenFactorization.{u, u, u} Γ(X, U.val) Γ(Y, V.val))
-      (G : FiniteOpenFactorization.{u, u, u} Γ(Spec Γ(X, U.val), ⊤) Γ(Spec Γ(Y, V.val), ⊤)),
+    letI : Algebra Γ(Spec Γ(X, U.1), ⊤) Γ(X, U.1) :=
+      (Scheme.ΓSpecIso Γ(X, U.1)).hom.hom.toAlgebra
+    letI : Algebra Γ(Spec Γ(Y, V.1), ⊤) Γ(Y, V.1) :=
+      (Scheme.ΓSpecIso Γ(Y, V.1)).hom.hom.toAlgebra
+    ∀ (F : FiniteOpenFactorization.{u, u, u} Γ(X, U.1) Γ(Y, V.1))
+      (G : FiniteOpenFactorization.{u, u, u} Γ(Spec Γ(X, U.1), ⊤) Γ(Spec Γ(Y, V.1), ⊤)),
       chartValue (c X Y f hf) U V hVU F =
         pullbackTate (affineChartCBCInv f U V hVU)
-          (chartValue (c _ _ (Spec.map (f.appLE U.val V.val hVU))
+          (chartValue (c _ _ (Spec.map (f.appLE U.1 V.1 hVU))
             (isQuasiFiniteSyntomic_affineChart f U V hVU hf)) (topAffine _) (topAffine _)
             (affineChart_hV'U' f U V hVU) G) F := by
   intro F G
-  let : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
-  have : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+  let : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
+  have : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
   have := algebra_syntomic_appLE hf.2 U V hVU
-  let : Algebra Γ(Spec Γ(X, U.val), ⊤) Γ(Spec Γ(Y, V.val), ⊤) :=
-    ((Spec.map (f.appLE U.val V.val hVU)).appLE ⊤ ⊤ (affineChart_hV'U' f U V hVU)).hom.toAlgebra
+  let : Algebra Γ(Spec Γ(X, U.1), ⊤) Γ(Spec Γ(Y, V.1), ⊤) :=
+    ((Spec.map (f.appLE U.1 V.1 hVU)).appLE ⊤ ⊤ (affineChart_hV'U' f U V hVU)).hom.toAlgebra
   have := algebra_syntomic_appLE (isQuasiFiniteSyntomic_affineChart f U V hVU hf).2
     (topAffine _) (topAffine _) (affineChart_hV'U' f U V hVU)
-  have : IsNoetherianRing Γ(Spec Γ(X, U.val), ⊤) :=
+  have : IsNoetherianRing Γ(Spec Γ(X, U.1), ⊤) :=
     IsLocallyNoetherian.component_noetherian (topAffine _)
-  let : Algebra Γ(Spec Γ(X, U.val), ⊤) Γ(X, U.val) :=
-    (Scheme.ΓSpecIso Γ(X, U.val)).hom.hom.toAlgebra
-  let : Algebra Γ(Spec Γ(Y, V.val), ⊤) Γ(Y, V.val) :=
-    (Scheme.ΓSpecIso Γ(Y, V.val)).hom.hom.toAlgebra
-  let : Algebra Γ(X, U.val) Γ(Spec Γ(X, U.val), ⊤) :=
-    ((OpenBaseChangeSquare.ofAffineChart f U V hVU).base.appLE U.val ⊤
+  let : Algebra Γ(Spec Γ(X, U.1), ⊤) Γ(X, U.1) :=
+    (Scheme.ΓSpecIso Γ(X, U.1)).hom.hom.toAlgebra
+  let : Algebra Γ(Spec Γ(Y, V.1), ⊤) Γ(Y, V.1) :=
+    (Scheme.ΓSpecIso Γ(Y, V.1)).hom.hom.toAlgebra
+  let : Algebra Γ(X, U.1) Γ(Spec Γ(X, U.1), ⊤) :=
+    ((OpenBaseChangeSquare.ofAffineChart f U V hVU).base.appLE U.1 ⊤
       (affineChart_hU'U f U V hVU)).hom.toAlgebra
-  let : Algebra Γ(Y, V.val) Γ(Spec Γ(Y, V.val), ⊤) :=
-    ((OpenBaseChangeSquare.ofAffineChart f U V hVU).cover.appLE V.val ⊤
+  let : Algebra Γ(Y, V.1) Γ(Spec Γ(Y, V.1), ⊤) :=
+    ((OpenBaseChangeSquare.ofAffineChart f U V hVU).cover.appLE V.1 ⊤
       (affineChart_hV'V f U V hVU)).hom.toAlgebra
-  have h2 := hc.2 X Y (Spec Γ(X, U.val)) (Spec Γ(Y, V.val)) f (Spec.map
-      (f.appLE U.val V.val hVU)) hf
+  have h2 := hc.2 X Y (Spec Γ(X, U.1)) (Spec Γ(Y, V.1)) f (Spec.map (f.appLE U.1 V.1 hVU)) hf
     (isQuasiFiniteSyntomic_affineChart f U V hVU hf) (OpenBaseChangeSquare.ofAffineChart f U V hVU)
     U V (topAffine _) (topAffine _) hVU (affineChart_hU'U f U V hVU)
     (affineChart_hV'U' f U V hVU) (affineChart_hV'V f U V hVU) (affineChartCBC f U V hVU) F G
   rw [← h2]
-  have : IsScalarTower Γ(X, U.val) Γ(Spec Γ(X, U.val), ⊤) Γ(X, U.val) :=
+  have : IsScalarTower Γ(X, U.1) Γ(Spec Γ(X, U.1), ⊤) Γ(X, U.1) :=
     IsScalarTower.of_algebraMap_eq fun a ↦ (ΓSpecIso_hom_fromSpec_appLE_top U _ a).symm
-  have : IsScalarTower Γ(Y, V.val) Γ(Spec Γ(Y, V.val), ⊤) Γ(Y, V.val) :=
+  have : IsScalarTower Γ(Y, V.1) Γ(Spec Γ(Y, V.1), ⊤) Γ(Y, V.1) :=
     IsScalarTower.of_algebraMap_eq fun a ↦ (ΓSpecIso_hom_fromSpec_appLE_top V _ a).symm
   exact (eq_pullbackTate_of_inverse (affineChartCBC f U V hVU) (affineChartCBCInv f U V hVU)
     _ G).symm
@@ -309,33 +307,33 @@ variable {X Y : Scheme.{u}} [IsLocallyNoetherian X] {f : Y ⟶ X} {hf : IsQuasiF
 `δ(NL_{B/A})` to `τ_{B/A}`. -/
 theorem chartValue_deltaNL (c : detNL f hf ≅ omega f hf)
     (hc : c.hom.app ⊤ (deltaNL f hf) = tau f hf) (U : X.affineOpens) (V : Y.affineOpens)
-    (hVU : V.val ≤ f ⁻¹ᵁ U.val) :
-    letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
+    (hVU : V.1 ≤ f ⁻¹ᵁ U.1) :
+    letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
     haveI := algebra_syntomic_appLE hf.2 U V hVU
     haveI := AlgebraicGeometry.quasiFinite_appLE hf.1 U V hVU
     letI := isLocallyNoetherian_source f hf
-    haveI : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
-    haveI : IsNoetherianRing Γ(Y, V.val) := IsLocallyNoetherian.component_noetherian V
-    ∀ F : FiniteOpenFactorization.{u, u, u} Γ(X, U.val) Γ(Y, V.val),
-      chartValue c U V hVU F (Stacks.TateMap.deltaNL Γ(X, U.val) Γ(Y, V.val)) =
+    haveI : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
+    haveI : IsNoetherianRing Γ(Y, V.1) := IsLocallyNoetherian.component_noetherian V
+    ∀ F : FiniteOpenFactorization.{u, u, u} Γ(X, U.1) Γ(Y, V.1),
+      chartValue c U V hVU F (Stacks.TateMap.deltaNL Γ(X, U.1) Γ(Y, V.1)) =
         dualizingModule.traceElement F := by
   intro F
-  let : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
+  let : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
   have := algebra_syntomic_appLE hf.2 U V hVU
   have := AlgebraicGeometry.quasiFinite_appLE hf.1 U V hVU
   let := isLocallyNoetherian_source f hf
   let := hf.1
-  have : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
-  have : IsNoetherianRing Γ(Y, V.val) := IsLocallyNoetherian.component_noetherian V
+  have : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
+  have : IsNoetherianRing Γ(Y, V.1) := IsLocallyNoetherian.component_noetherian V
   have : Flat f := AlgebraicGeometry.flat hf.2
-  have hnat : c.hom.app V.val ((detNL f hf).presheaf.map (homOfLE (le_top : V.val ≤ ⊤)).op
-      (deltaNL f hf)) = (omega f hf).presheaf.map (homOfLE (le_top : V.val ≤ ⊤)).op
+  have hnat : c.hom.app V.1 ((detNL f hf).presheaf.map (homOfLE (le_top : V.1 ≤ ⊤)).op
+      (deltaNL f hf)) = (omega f hf).presheaf.map (homOfLE (le_top : V.1 ≤ ⊤)).op
         (c.hom.app ⊤ (deltaNL f hf)) :=
-    congr($(c.hom.mapPresheaf.naturality (homOfLE (le_top : V.val ≤ ⊤)).op) (deltaNL f hf))
+    congr($(c.hom.mapPresheaf.naturality (homOfLE (le_top : V.1 ≤ ⊤)).op) (deltaNL f hf))
   rw [← detNLChartEquiv_deltaNL f hf U V hVU]
-  change (omegaData f hf).localEquiv U V hVU F
-    (c.hom.app V.val ((detNLChartEquiv f hf U V hVU).symm (detNLChartEquiv f hf U V hVU
-      ((detNL f hf).presheaf.map (homOfLE (le_top : V.val ≤ ⊤)).op (deltaNL f hf))))) = _
+  show (omegaData f hf).localEquiv U V hVU F
+    (c.hom.app V.1 ((detNLChartEquiv f hf U V hVU).symm (detNLChartEquiv f hf U V hVU
+      ((detNL f hf).presheaf.map (homOfLE (le_top : V.1 ≤ ⊤)).op (deltaNL f hf))))) = _
   rw [LinearEquiv.symm_apply_apply, hnat, hc]
   exact localEquiv_relativeTraceSection (omegaData f hf) U V hVU F
 
@@ -353,7 +351,7 @@ abbrev specHom : Spec (CommRingCat.of B) ⟶ Spec (CommRingCat.of A) :=
 
 /-- The whole spectrum of `B` lies over the whole spectrum of `A`. -/
 theorem specHom_top :
-    (topAffine (CommRingCat.of B)).val ≤ specHom A B ⁻¹ᵁ (topAffine (CommRingCat.of A)).val :=
+    (topAffine (CommRingCat.of B)).1 ≤ specHom A B ⁻¹ᵁ (topAffine (CommRingCat.of A)).1 :=
   (Scheme.Hom.preimage_top _).ge
 
 /-- Under the identifications `Γ(Spec R, ⊤) ≅ R`, the map on sections of `Spec B → Spec A` is
@@ -450,7 +448,7 @@ theorem specCBCFwd_comm (a : A) :
         ((Scheme.ΓSpecIso (CommRingCat.of A)).inv.hom a) =
       (Scheme.ΓSpecIso (CommRingCat.of B)).inv.hom (algebraMap A B a) := by
   rw [specMap_appLE_top]
-  change (Scheme.ΓSpecIso (CommRingCat.of B)).inv.hom (algebraMap A B
+  show (Scheme.ΓSpecIso (CommRingCat.of B)).inv.hom (algebraMap A B
     ((Scheme.ΓSpecIso (CommRingCat.of A)).hom.hom
       ((Scheme.ΓSpecIso (CommRingCat.of A)).inv.hom a))) = _
   rw [(Scheme.ΓSpecIso (CommRingCat.of A)).inv_hom_id_apply]
@@ -484,14 +482,14 @@ variable {A B A' B' : Type u} [CommRing A] [CommRing B] [CommRing A'] [CommRing 
 
 /-- The whole spectrum of `A'` lies over the whole spectrum of `A` under the base of the
 spectrum of a chart base change. -/
-theorem ofSpec_hU'U : (topAffine (CommRingCat.of A')).val ≤
-    (OpenBaseChangeSquare.ofSpec D).base ⁻¹ᵁ (topAffine (CommRingCat.of A)).val :=
+theorem ofSpec_hU'U : (topAffine (CommRingCat.of A')).1 ≤
+    (OpenBaseChangeSquare.ofSpec D).base ⁻¹ᵁ (topAffine (CommRingCat.of A)).1 :=
   (Scheme.Hom.preimage_top _).ge
 
 /-- The whole spectrum of `B'` lies over the whole spectrum of `B` under the cover of the
 spectrum of a chart base change. -/
-theorem ofSpec_hV'V : (topAffine (CommRingCat.of B')).val ≤
-    (OpenBaseChangeSquare.ofSpec D).cover ⁻¹ᵁ (topAffine (CommRingCat.of B)).val :=
+theorem ofSpec_hV'V : (topAffine (CommRingCat.of B')).1 ≤
+    (OpenBaseChangeSquare.ofSpec D).cover ⁻¹ᵁ (topAffine (CommRingCat.of B)).1 :=
   (Scheme.Hom.preimage_top _).ge
 
 /-- On sections over the whole spectra, the base of the spectrum of a chart base change is the
@@ -561,13 +559,13 @@ section Steps
 /-- **Step (i).** The value of a rule on an affine chart is its value on the coordinate rings. -/
 theorem chartValue_eq_ringValue (c : TateRule.{u}) (hc : IsTateRuleOnCharts c) {X Y : Scheme.{u}}
     [IsLocallyNoetherian X] (f : Y ⟶ X) (hf : IsQuasiFiniteSyntomic f) (U : X.affineOpens)
-    (V : Y.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val) :
-    letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
-    haveI : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+    (V : Y.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1) :
+    letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
+    haveI : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
     haveI := algebra_syntomic_appLE hf.2 U V hVU
     haveI := AlgebraicGeometry.quasiFinite_appLE hf.1 U V hVU
-    ∀ F : FiniteOpenFactorization.{u, u, u} Γ(X, U.val) Γ(Y, V.val),
-      chartValue (c X Y f hf) U V hVU F = ringValue Γ(X, U.val) Γ(Y, V.val) c F := by
+    ∀ F : FiniteOpenFactorization.{u, u, u} Γ(X, U.1) Γ(Y, V.1),
+      chartValue (c X Y f hf) U V hVU F = ringValue Γ(X, U.1) Γ(Y, V.1) c F := by
   intro F
   exact chartValue_eq_pullbackTate_affineChart f U V hVU c hc hf F _
 
@@ -644,7 +642,7 @@ theorem ringValue_pullback (c : TateRule.{u}) (hc : IsTateRuleOnCharts c) {A B A
   have e1 := pullbackTate_comp (specCBCInv A B) D (D.comp (specCBCInv A B)) cv G G'
   have e2 := pullbackTate_comp (specSquareCBC D) (specCBCInv A' B') (D.comp (specCBCInv A B))
     cv G₀' G'
-  change pullbackTate (specCBCInv A' B') (chartValue (c _ _ (specHom A' B')
+  show pullbackTate (specCBCInv A' B') (chartValue (c _ _ (specHom A' B')
       (isQuasiFiniteSyntomic_specHom A' B')) (topAffine _) (topAffine _) (specHom_top A' B') G₀')
       G' = pullbackTate D (pullbackTate (specCBCInv A B) cv G) G'
   rw [← h2, ← e2, e1]
@@ -655,20 +653,19 @@ chart base change of a quasi-finite basic universal chart, the value of `c` is t
 the Tate map of the universal chart. -/
 theorem chartValue_eq_tateOf_of_isTateRule (c : TateRule.{u}) (hc : IsTateRuleOnCharts c)
     {X Y : Scheme.{u}} [IsLocallyNoetherian X] (f : Y ⟶ X) (hf : IsQuasiFiniteSyntomic f)
-    (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val) {n d : ℕ} [NeZero d]
+    (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1) {n d : ℕ} [NeZero d]
     (k : MvPolynomial (Fin n) (univBase.{u} n d))
     [Algebra.QuasiFinite (univBase.{u} n d) (univChart n d k)] :
-    letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
-    haveI : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+    letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
+    haveI : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
     haveI := algebra_syntomic_appLE hf.2 U V hVU
-    ∀ (instR : Algebra (univBase.{u} n d) Γ(X, U.val)) (instC : Algebra (univChart n d k)
-        Γ(Y, V.val))
-      (D : ChartBaseChange (univBase.{u} n d) (univChart n d k) Γ(X, U.val) Γ(Y, V.val))
-      (F : FiniteOpenFactorization.{u, u, u} Γ(X, U.val) Γ(Y, V.val)),
+    ∀ (instR : Algebra (univBase.{u} n d) Γ(X, U.1)) (instC : Algebra (univChart n d k) Γ(Y, V.1))
+      (D : ChartBaseChange (univBase.{u} n d) (univChart n d k) Γ(X, U.1) Γ(Y, V.1))
+      (F : FiniteOpenFactorization.{u, u, u} Γ(X, U.1) Γ(Y, V.1)),
       chartValue (c X Y f hf) U V hVU F = tateOf k instR instC D F := by
   intro instR instC D F
-  let : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
-  have : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+  let : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
+  have : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
   have := algebra_syntomic_appLE hf.2 U V hVU
   have := AlgebraicGeometry.quasiFinite_appLE hf.1 U V hVU
   rw [chartValue_eq_ringValue c hc f hf U V hVU F,
@@ -684,12 +681,12 @@ end Steps
 chart, by its chart value. -/
 theorem app_eq_of_chartValue_eq {X Y : Scheme.{u}} [IsLocallyNoetherian X] {f : Y ⟶ X}
     {hf : IsQuasiFiniteSyntomic f} (c c' : detNL f hf ≅ omega f hf) (U : X.affineOpens)
-    (V : Y.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val)
-    (F : letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
-      FiniteOpenFactorization.{u, u, u} Γ(X, U.val) Γ(Y, V.val))
-    (h : chartValue c U V hVU F = chartValue c' U V hVU F) (s : Γ(detNL f hf, V.val)) :
-    c.hom.app V.val s = c'.hom.app V.val s := by
-  let : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
+    (V : Y.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1)
+    (F : letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
+      FiniteOpenFactorization.{u, u, u} Γ(X, U.1) Γ(Y, V.1))
+    (h : chartValue c U V hVU F = chartValue c' U V hVU F) (s : Γ(detNL f hf, V.1)) :
+    c.hom.app V.1 s = c'.hom.app V.1 s := by
+  let : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
   have := algebra_syntomic_appLE hf.2 U V hVU
   let := isLocallyNoetherian_source f hf
   let := hf.1
@@ -702,9 +699,9 @@ theorem app_eq_of_chartValue_eq {X Y : Scheme.{u}} [IsLocallyNoetherian X] {f : 
 theorem eq_of_isTateRule (c c' : TateRule.{u}) (hc : IsTateRuleOnCharts c)
     (hc' : IsTateRuleOnCharts c') : c = c' := by
   funext X Y _ f hf
-  refine Iso.ext (hom_ext_of_basis (fun κ : ClassifiedChart f ↦ κ.source.val)
+  refine Iso.ext (hom_ext_of_basis (fun κ : ClassifiedChart f ↦ κ.source.1)
     (fun W x hx ↦ exists_classifiedChart f hf W x hx) _ _ fun κ s ↦ ?_)
-  let : Algebra Γ(X, κ.base.val) Γ(Y, κ.source.val) :=
+  let : Algebra Γ(X, κ.base.1) Γ(Y, κ.source.1) :=
     (f.appLE κ.base κ.source κ.source_le).hom.toAlgebra
   have := κ.neZero
   have := κ.quasiFinite

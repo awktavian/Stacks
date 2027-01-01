@@ -32,6 +32,8 @@ open CategoryTheory CategoryTheory.Limits
 
 universe u
 
+attribute [local instance 5000] SheafOfModules.instAbelian
+
 namespace AlgebraicGeometry.SmallEtale
 
 variable (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)

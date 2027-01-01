@@ -38,10 +38,6 @@ If `ω` is an object of `D(𝒪_X)` with the affine-chart description of `f^!�
 * [Stacks Project, Tag 0A6H](https://stacks.math.columbia.edu/tag/0A6H)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.MonoidalCategory TopologicalSpace Opposite

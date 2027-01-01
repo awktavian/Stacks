@@ -222,7 +222,7 @@ theorem toStackOfPointwiseGroupoidMap_injective_of_base_eq (hsetU : 𝒰.val.p.I
           (pointwiseFiberHom eU eR hsetU (X := X) (Y := Y) ⟨bu, φ⟩)).inv := by
     intro φ
     exact @CategoryTheory.IsHomLift.lift_id_inv _ _ _ _ 𝒳.val.p _ _ _ _
-      (pointwiseFiberHom eU eR hsetU (X := X) (Y := Y) ⟨bu, φ⟩).property
+      (pointwiseFiberHom eU eR hsetU (X := X) (Y := Y) ⟨bu, φ⟩).2
   have key : (fiberHomIso eU X.fiber (U.obj.map bu.op Y.fiber)
         (pointwiseFiberHom eU eR hsetU (X := X) (Y := Y) ⟨bu, φu⟩)).inv =
       (fiberHomIso eU X.fiber (U.obj.map bu.op Y.fiber)
@@ -329,7 +329,7 @@ theorem faithful_toStackUliftOfPointwise (hsetU : 𝒰.val.p.IsFiberedInSetoids)
     (toStackUliftOfPointwise eU eR hsetU).Faithful := by
   have := faithful_toStackOfPointwiseGroupoid eU eR hsetU
   have := faithful_uliftUp (𝒳 := 𝒳)
-  change ((Stack.quotientPrestackEquivalence (selfIntersectionGroupoid eU eR hsetU)).inverse ⋙
+  show ((Stack.quotientPrestackEquivalence (selfIntersectionGroupoid eU eR hsetU)).inverse ⋙
     (toStackOfPointwiseGroupoid eU eR hsetU).toFunctor ⋙
     BasedCategory.uliftUp 𝒳.val).Faithful
   infer_instance
@@ -340,7 +340,7 @@ theorem full_toStackUliftOfPointwise (hsetU : 𝒰.val.p.IsFiberedInSetoids) :
     (toStackUliftOfPointwise eU eR hsetU).Full := by
   have := full_toStackOfPointwiseGroupoid eU eR hsetU
   have := full_uliftUp (𝒳 := 𝒳)
-  change ((Stack.quotientPrestackEquivalence (selfIntersectionGroupoid eU eR hsetU)).inverse ⋙
+  show ((Stack.quotientPrestackEquivalence (selfIntersectionGroupoid eU eR hsetU)).inverse ⋙
     (toStackOfPointwiseGroupoid eU eR hsetU).toFunctor ⋙
     BasedCategory.uliftUp 𝒳.val).Full
   infer_instance

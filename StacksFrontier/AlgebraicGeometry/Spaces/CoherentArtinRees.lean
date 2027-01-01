@@ -134,7 +134,8 @@ theorem span_image_chartRestrictLinear_eq (M : Modules.{u, u} B S hS F hF) (G : 
             (chartRestrictLinear M φ '' (chartSubmodule B S hS F hF G U : Set (M.val.obj (op U))))
               := by
       intro t
-      induction t using TensorProduct.inductionOn with
+      induction t using TensorProduct.induction_on with
+      | zero => simp
       | tmul b g =>
           rw [chartBaseChange_tmul, map_smul]
           refine Submodule.smul_mem _ b ?_
@@ -142,7 +143,7 @@ theorem span_image_chartRestrictLinear_eq (M : Modules.{u, u} B S hS F hF) (G : 
               = chartRestrictLinear M φ ((G.ι.val.app (op U)).hom g) :=
             PresheafOfModules.naturality_apply G.ι.val φ.op g
           rw [hnat]
-          exact Submodule.subset_span ⟨(G.ι.val.app (op U)).hom g, g.property, rfl⟩
+          exact Submodule.subset_span ⟨(G.ι.val.app (op U)).hom g, g.2, rfl⟩
       | add t₁ t₂ h₁ h₂ => rw [map_add, map_add]; exact Submodule.add_mem _ h₁ h₂
     obtain ⟨t, ht⟩ := hG ⟨y, hy⟩
     have h := key t
@@ -270,7 +271,7 @@ include hF in
 /-- A family of charts refining a chart whose structure morphism is surjective covers the final
 object of the small étale site. -/
 theorem ofObjects_mem_topology_of_ofArrows {ι : Type*} {U : SmallEtale B S hS F}
-    (hUsurj : IsSurjective B S hS U.obj.hom) (A : ι → SmallEtale B S hS F)
+    (hUsurj : IsSurjective B S hS U.1.hom) (A : ι → SmallEtale B S hS F)
     (mm : ∀ i, A i ⟶ U) (hcov : Sieve.ofArrows A mm ∈ SmallEtale.topology B S hS F U)
     (X : SmallEtale B S hS F) :
     Sieve.ofObjects A X ∈ SmallEtale.topology B S hS F X := by
@@ -389,7 +390,7 @@ theorem exists_sieve_mem_presheafIdealSmul_of_artinRees
     (idealPowSubmodule I c M ⊓ G).toSubmodule).map l.op
     ((presheafIdealSmul_obj_eq B S hS F hF I (n - c) _ C).le hu)
   rw [← presheafIdealSmul_obj_eq] at hfin
-  change chartRestrictLinear M ((l ≫ mc) ≫ g) w ∈ _
+  show chartRestrictLinear M ((l ≫ mc) ≫ g) w ∈ _
   rw [chartRestrictLinear_comp M g (l ≫ mc) w,
     chartRestrictLinear_comp M mc l]
   exact hfin
@@ -433,7 +434,7 @@ theorem idealPowSubmodule_inf_le_idealPowSmul
     (hS₀' f hf) (chartRestrictLinear_mem_chartSubmodule B S hS F hF G f hzG)
   refine (SmallEtale.topology B S hS F).superset_covering ?_ hSw
   intro Y' g hg
-  change chartRestrictLinear M (g ≫ f) z ∈ _
+  show chartRestrictLinear M (g ≫ f) z ∈ _
   rw [chartRestrictLinear_comp M f g z]
   exact hSw' g hg
 
@@ -462,7 +463,7 @@ theorem exists_idealPowSmul_inf_eq_of_isQuasiCompactSpace (hqc : IsQuasiCompactS
     ⟨CostructuredArrow.mk f₀, presheaf_etale_of_isEtale B S hS hU₀et⟩
   have hUaff : IsAffine
       ((SmallEtale.toOver B S hS F ⋙ BigFppfOver.toScheme B S hS).obj U) := hU₀aff
-  have hUsurj : IsSurjective B S hS U.obj.hom :=
+  have hUsurj : IsSurjective B S hS U.1.hom :=
     (presheafSurjective_iff_isSurjective_yoneda B S hS F hF U₀ f₀).1 hU₀surj
   obtain ⟨Sv, hSv, hfac⟩ := exists_covering_through_noetherianAffine B S hS F hF hLN U
   obtain ⟨ι, hιfin, V, fV, -, hVle, hVcov⟩ :=

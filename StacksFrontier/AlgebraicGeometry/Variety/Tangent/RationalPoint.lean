@@ -35,6 +35,13 @@ namespace AlgebraicGeometry
 variable {k : Type u} [Field k] {X : Scheme.{u}} (p : X ⟶ Spec (.of k))
   (σ : Spec (.of k) ⟶ X) (hσ : σ ≫ p = 𝟙 _)
 
+/-- A morphism `σ : Spec k ⟶ X` factors through the residue-field point `Spec κ(σ(pt)) ⟶ X`
+via the canonical homomorphism `κ(σ(pt)) ⟶ k`. -/
+theorem specMap_descResidueField_comp_fromSpecResidueField :
+    Spec.map (Scheme.descResidueField (Scheme.stalkClosedPointTo σ)) ≫
+      X.fromSpecResidueField (σ (closedPoint k)) = σ :=
+  Scheme.descResidueField_stalkClosedPointTo_fromSpecResidueField k X σ
+
 include hσ in
 /-- For a section `σ` of `p : X ⟶ Spec k`, the homomorphism `k ⟶ κ(σ(pt))` of the composite
 `Spec κ(σ(pt)) ⟶ X ⟶ Spec k`, followed by the canonical homomorphism `κ(σ(pt)) ⟶ k`, is the
@@ -44,7 +51,7 @@ theorem fromSpecResidueField_comp_eq_specMap_preimage :
       Scheme.descResidueField (Scheme.stalkClosedPointTo σ) = 𝟙 _ := by
   apply Spec.map_injective
   rw [Spec.map_comp, Spec.map_preimage, ← Category.assoc,
-    Scheme.descResidueField_stalkClosedPointTo_fromSpecResidueField, hσ, Spec.map_id]
+    specMap_descResidueField_comp_fromSpecResidueField, hσ, Spec.map_id]
 
 /-- **The residue field at a rational point is the base field.** For a section `σ` of
 `p : X ⟶ Spec k`, the canonical homomorphism `κ(σ(pt)) ⟶ k` through which `σ` factors is an
@@ -67,7 +74,7 @@ residue-field point `Spec κ(σ(pt)) ⟶ X`. -/
 theorem specMap_sectionResidueFieldEquiv_comp_fromSpecResidueField :
     Spec.map (CommRingCat.ofHom (sectionResidueFieldEquiv p σ hσ).toRingHom) ≫
       X.fromSpecResidueField (σ (closedPoint k)) = σ :=
-  Scheme.descResidueField_stalkClosedPointTo_fromSpecResidueField k X σ
+  specMap_descResidueField_comp_fromSpecResidueField σ
 
 /-- The residue-field point `Spec κ(σ(pt)) ⟶ X` followed by `p` is the spectrum of the inverse of
 `AlgebraicGeometry.sectionResidueFieldEquiv`. -/
@@ -78,7 +85,7 @@ theorem fromSpecResidueField_comp_eq_specMap_sectionResidueFieldEquiv_symm :
   congr 1
   ext z
   apply (sectionResidueFieldEquiv p σ hσ).injective
-  change _ = sectionResidueFieldEquiv p σ hσ ((sectionResidueFieldEquiv p σ hσ).symm z)
+  show _ = sectionResidueFieldEquiv p σ hσ ((sectionResidueFieldEquiv p σ hσ).symm z)
   rw [RingEquiv.apply_symm_apply, sectionResidueFieldEquiv_apply]
   simpa using congrArg (fun φ => φ.hom z) (fromSpecResidueField_comp_eq_specMap_preimage p σ hσ)
 
@@ -152,24 +159,24 @@ noncomputable def dottedTangentArrowEquivDualNumberPoints :
             Spec.map (CommRingCat.ofHom (TrivSqZeroExt.fstHom k k k)) ≫ α = σ } where
   toFun θ := ⟨Spec.map (CommRingCat.ofHom
       (dualNumberCongr (sectionResidueFieldEquiv p σ hσ)).toRingHom) ≫ θ.val, by
-    rw [Category.assoc, θ.property.2, dualNumberBasePoint_eq_comp]
+    rw [Category.assoc, θ.2.2, dualNumberBasePoint_eq_comp]
     exact (congrArg (fun t => Spec.map (CommRingCat.ofHom
       (dualNumberCongr (sectionResidueFieldEquiv p σ hσ)).toRingHom) ≫ dualNumberToBase _ ≫ t)
       (fromSpecResidueField_comp_eq_specMap_sectionResidueFieldEquiv_symm p σ hσ)).trans
       (specMap_dualNumberCongr_comp_dualNumberToBase _), by
     rw [← Category.assoc, specMap_fstHom_comp_specMap_dualNumberCongr, Category.assoc]
     change _ ≫ dualNumberClosedPoint X _ ≫ θ.val = σ
-    rw [θ.property.1, specMap_sectionResidueFieldEquiv_comp_fromSpecResidueField]⟩
+    rw [θ.2.1, specMap_sectionResidueFieldEquiv_comp_fromSpecResidueField]⟩
   invFun α := ⟨Spec.map (CommRingCat.ofHom
       (dualNumberCongr (sectionResidueFieldEquiv p σ hσ)).symm.toRingHom) ≫ α.val, by
     rw [dualNumberClosedPoint, ← Category.assoc, specMap_fstHom_comp_specMap_dualNumberCongr_symm,
-      Category.assoc, α.property.2]
+      Category.assoc, α.2.2]
     refine (congrArg (fun t => Spec.map (CommRingCat.ofHom
       (sectionResidueFieldEquiv p σ hσ).symm.toRingHom) ≫ t)
       (specMap_sectionResidueFieldEquiv_comp_fromSpecResidueField p σ hσ).symm).trans ?_
     dsimp only
     rw [← Category.assoc, specMap_ringEquiv_symm_comp, Category.id_comp], by
-    rw [Category.assoc, α.property.1, specMap_dualNumberCongr_symm_comp_dualNumberToBase,
+    rw [Category.assoc, α.2.1, specMap_dualNumberCongr_symm_comp_dualNumberToBase,
       dualNumberBasePoint_eq_comp]
     exact (congrArg (fun t => dualNumberToBase _ ≫ t)
       (fromSpecResidueField_comp_eq_specMap_sectionResidueFieldEquiv_symm p σ hσ)).symm⟩

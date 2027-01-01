@@ -51,24 +51,12 @@ universe u v
 
 namespace AlgebraicGeometry.Space
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance hasPullbacks_presheaf_RelativeDescentEdsPieces {B : BigFppfSite.{u}}
-    {S : Scheme.{u}} {hS : B.Contains S} :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_RelativeDescentEdsPieces
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 section EdsPreimageMaps
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {W₀ : AlgebraicSpaces B S hS} {V₀ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {U₀ : Subfunctor W₀.obj} {f₀ : V₀ ⟶ W₀.obj}
-  (hsq : IsElementaryDistinguishedSquare B S hS W₀.property U₀ f₀)
+  {U₀ : Subfunctor W₀.1} {f₀ : V₀ ⟶ W₀.1}
+  (hsq : IsElementaryDistinguishedSquare B S hS W₀.2 U₀ f₀)
   {W W' : AlgebraicSpaces B S hS} (p : W ⟶ W₀) (p' : W' ⟶ W₀) (q : W' ⟶ W)
   (hq : q ≫ p = p')
 
@@ -295,23 +283,20 @@ theorem isSchemeLimit_withSource (F : SourceData B S hS D.Y D.limitCone D.i₀)
 section Pieces
 
 variable {Uo : Subfunctor D.X₀} {V₀ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {fV : V₀ ⟶ D.X₀}
-  (hsq : IsElementaryDistinguishedSquare B S hS D.initialSource.property Uo fV)
+  (hsq : IsElementaryDistinguishedSquare B S hS D.initialSource.2 Uo fV)
 
 /-- The open immersion `U₀ ⟶ X₀` of the square is flat. -/
-theorem isFlat_edsOpen (hsq : IsElementaryDistinguishedSquare B S hS
-    D.initialSource.property Uo fV) :
+theorem isFlat_edsOpen (hsq : IsElementaryDistinguishedSquare B S hS D.initialSource.2 Uo fV) :
     IsFlat B S hS Uo.ι :=
   isFlat_of_isEtale B S hS (isEtale_edsOpenHom B S hS (W := D.initialSource) hsq)
 
 /-- The étale morphism `V₀ ⟶ X₀` of the square is flat. -/
-theorem isFlat_edsEtale (hsq : IsElementaryDistinguishedSquare B S hS
-    D.initialSource.property Uo fV) :
+theorem isFlat_edsEtale (hsq : IsElementaryDistinguishedSquare B S hS D.initialSource.2 Uo fV) :
     IsFlat B S hS fV :=
   isFlat_of_isEtale B S hS hsq.isEtale
 
 /-- The morphism `P₀ = U₀ ×_{X₀} V₀ ⟶ X₀` of the square is flat. -/
-theorem isFlat_edsInter (hsq : IsElementaryDistinguishedSquare B S hS
-    D.initialSource.property Uo fV) :
+theorem isFlat_edsInter (hsq : IsElementaryDistinguishedSquare B S hS D.initialSource.2 Uo fV) :
     IsFlat B S hS (pullback.fst Uo.ι fV ≫ Uo.ι) :=
   isFlat_of_isEtale B S hS (isEtale_edsInterHom B S hS (W := D.initialSource) hsq)
 
@@ -329,10 +314,9 @@ abbrev edsOpenSource (hfp : IsFinitePresentation B S hS Uo.ι) :
   initial_isFinitePresentation := isFinitePresentation_comp B S hS hsq.isOpenSubspace.1
     D.initial_isAlgebraicSpace (D.stage_isAlgebraicSpace D.i₀) _ _ hfp
     D.initial_isFinitePresentation
-  Xᵢ i hi := (edsOpen B S hS
-      (edsPreimage (W₀ := D.initialSource) hsq (D.stageToInitial ⟨i, hi⟩))).obj
+  Xᵢ i hi := (edsOpen B S hS (edsPreimage (W₀ := D.initialSource) hsq (D.stageToInitial ⟨i, hi⟩))).1
   stageX_isAlgebraicSpace i hi :=
-    (edsOpen B S hS (edsPreimage (W₀ := D.initialSource) hsq (D.stageToInitial ⟨i, hi⟩))).property
+    (edsOpen B S hS (edsPreimage (W₀ := D.initialSource) hsq (D.stageToInitial ⟨i, hi⟩))).2
   toX₀ i hi := Uo.fromPreimage (D.toX₀ i hi)
   toYᵢ i hi := (Uo.preimage (D.toX₀ i hi)).ι ≫ D.toYᵢ i hi
   stage_isPullback i hi :=
@@ -347,9 +331,9 @@ abbrev edsOpenSource (hfp : IsFinitePresentation B S hS Uo.ι) :
       (congrArg ((Uo.preimage (D.toX₀ j hj)).ι ≫ ·) (D.fᵢⱼ_toYᵢ i j hi hj hij))).trans
       (Category.assoc _ _ _).symm
   fᵢⱼ_toX₀ _ _ _ _ _ := edsPreimageOpenMap_hom_comp_fromPreimage _ _ _ _ _
-  X := (edsOpen B S hS (edsPreimage (W₀ := D.initialSource) hsq D.limitToInitial)).obj
+  X := (edsOpen B S hS (edsPreimage (W₀ := D.initialSource) hsq D.limitToInitial)).1
   X_isAlgebraicSpace :=
-    (edsOpen B S hS (edsPreimage (W₀ := D.initialSource) hsq D.limitToInitial)).property
+    (edsOpen B S hS (edsPreimage (W₀ := D.initialSource) hsq D.limitToInitial)).2
   toInitial := Uo.fromPreimage D.toInitial
   toLimit := (Uo.preimage D.toInitial).ι ≫ D.toLimit
   limit_isPullback :=
@@ -378,9 +362,9 @@ abbrev edsEtaleSource (hfp : IsFinitePresentation B S hS fV) :
     D.initial_isAlgebraicSpace (D.stage_isAlgebraicSpace D.i₀) _ _ hfp
     D.initial_isFinitePresentation
   Xᵢ i hi :=
-    (edsEtale B S hS (edsPreimage (W₀ := D.initialSource) hsq (D.stageToInitial ⟨i, hi⟩))).obj
+    (edsEtale B S hS (edsPreimage (W₀ := D.initialSource) hsq (D.stageToInitial ⟨i, hi⟩))).1
   stageX_isAlgebraicSpace i hi :=
-    (edsEtale B S hS (edsPreimage (W₀ := D.initialSource) hsq (D.stageToInitial ⟨i, hi⟩))).property
+    (edsEtale B S hS (edsPreimage (W₀ := D.initialSource) hsq (D.stageToInitial ⟨i, hi⟩))).2
   toX₀ i hi := pullback.fst fV (D.toX₀ i hi)
   toYᵢ i hi := pullback.snd fV (D.toX₀ i hi) ≫ D.toYᵢ i hi
   stage_isPullback i hi :=
@@ -395,9 +379,9 @@ abbrev edsEtaleSource (hfp : IsFinitePresentation B S hS fV) :
       (congrArg (pullback.snd fV (D.toX₀ j hj) ≫ ·) (D.fᵢⱼ_toYᵢ i j hi hj hij))).trans
       (Category.assoc _ _ _).symm
   fᵢⱼ_toX₀ _ _ _ _ _ := edsPreimageEtaleMap_hom_comp_fst _ _ _ _ _
-  X := (edsEtale B S hS (edsPreimage (W₀ := D.initialSource) hsq D.limitToInitial)).obj
+  X := (edsEtale B S hS (edsPreimage (W₀ := D.initialSource) hsq D.limitToInitial)).1
   X_isAlgebraicSpace :=
-    (edsEtale B S hS (edsPreimage (W₀ := D.initialSource) hsq D.limitToInitial)).property
+    (edsEtale B S hS (edsPreimage (W₀ := D.initialSource) hsq D.limitToInitial)).2
   toInitial := pullback.fst fV D.toInitial
   toLimit := pullback.snd fV D.toInitial ≫ D.toLimit
   limit_isPullback :=
@@ -420,17 +404,17 @@ abbrev edsInterSource (hfp : IsFinitePresentation B S hS (pullback.fst Uo.ι fV 
     SourceData B S hS D.Y D.limitCone D.i₀ where
   X₀ := pullback Uo.ι fV
   p₀ := (pullback.fst Uo.ι fV ≫ Uo.ι) ≫ D.p₀
-  initial_isAlgebraicSpace := (edsInter B S hS (W := D.initialSource) hsq).property
-  initial_isFlat := isFlat_comp B S hS (edsInter B S hS (W := D.initialSource) hsq).property
+  initial_isAlgebraicSpace := (edsInter B S hS (W := D.initialSource) hsq).2
+  initial_isFlat := isFlat_comp B S hS (edsInter B S hS (W := D.initialSource) hsq).2
     D.initial_isAlgebraicSpace (D.stage_isAlgebraicSpace D.i₀) _ _ (D.isFlat_edsInter hsq)
     D.initial_isFlat
   initial_isFinitePresentation := isFinitePresentation_comp B S hS
-    (edsInter B S hS (W := D.initialSource) hsq).property D.initial_isAlgebraicSpace
+    (edsInter B S hS (W := D.initialSource) hsq).2 D.initial_isAlgebraicSpace
     (D.stage_isAlgebraicSpace D.i₀) _ _ hfp D.initial_isFinitePresentation
   Xᵢ i hi := (edsInter B S hS (edsPreimage (W₀ := D.initialSource) hsq
-    (D.stageToInitial ⟨i, hi⟩))).obj
+    (D.stageToInitial ⟨i, hi⟩))).1
   stageX_isAlgebraicSpace i hi :=
-    (edsInter B S hS (edsPreimage (W₀ := D.initialSource) hsq (D.stageToInitial ⟨i, hi⟩))).property
+    (edsInter B S hS (edsPreimage (W₀ := D.initialSource) hsq (D.stageToInitial ⟨i, hi⟩))).2
   toX₀ i hi := pullbackPreimageιLift Uo fV (D.toX₀ i hi)
   toYᵢ i hi := (pullback.fst (Uo.preimage (D.toX₀ i hi)).ι (pullback.snd fV (D.toX₀ i hi)) ≫
     (Uo.preimage (D.toX₀ i hi)).ι) ≫ D.toYᵢ i hi
@@ -448,9 +432,9 @@ abbrev edsInterSource (hfp : IsFinitePresentation B S hS (pullback.fst Uo.ι fV 
         (D.sourceTransition_comp_stageToInitial _)))).trans ((Category.assoc _ _ _).trans
       ((congrArg _ (D.fᵢⱼ_toYᵢ i j hi hj hij)).trans (Category.assoc _ _ _).symm)))
   fᵢⱼ_toX₀ _ _ _ _ _ := edsPreimageInterMap_hom_comp_pullbackPreimageιLift _ _ _ _ _
-  X := (edsInter B S hS (edsPreimage (W₀ := D.initialSource) hsq D.limitToInitial)).obj
+  X := (edsInter B S hS (edsPreimage (W₀ := D.initialSource) hsq D.limitToInitial)).1
   X_isAlgebraicSpace :=
-    (edsInter B S hS (edsPreimage (W₀ := D.initialSource) hsq D.limitToInitial)).property
+    (edsInter B S hS (edsPreimage (W₀ := D.initialSource) hsq D.limitToInitial)).2
   toInitial := pullbackPreimageιLift Uo fV D.toInitial
   toLimit := (pullback.fst (Uo.preimage D.toInitial).ι (pullback.snd fV D.toInitial) ≫
     (Uo.preimage D.toInitial).ι) ≫ D.toLimit

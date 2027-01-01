@@ -105,7 +105,7 @@ theorem isPullback_completionSubfunctor_inter (X : (BigFppfOver B S hS)ᵒᵖ �
     rintro s U _ ⟨x, rfl⟩
     have hx₂ : (s.fst ≫ ι₁).app U x = (s.snd ≫ ι₂).app U x := by
       rw [s.condition]
-    exact fun p => ⟨(s.fst.app U x).property p, hx₂ ▸ (s.snd.app U x).property p⟩
+    exact fun p => ⟨(s.fst.app U x).2 p, hx₂ ▸ (s.snd.app U x).2 p⟩
   let l := fun s : PullbackCone ι₁ ι₂ =>
     Subfunctor.lift (G := completionSubfunctor B S hS X (T₁ ∩ T₂)) (s.fst ≫ ι₁) (hlift s)
   have hl : ∀ s : PullbackCone ι₁ ι₂, l s ≫ ι = s.fst ≫ ι₁ := fun s => rfl
@@ -136,7 +136,7 @@ theorem isLocallyOfFiniteType_of_relative {X Y : FppfSheaf B S hS} (f : X ⟶ Y)
   have hfst : pullback.fst ξ f.hom =
       hsq.isoPullback.inv ≫ uliftYoneda.{u + 1}.map (hf.rep.snd ξ) := by
     rw [Iso.eq_inv_comp, IsPullback.isoPullback_hom_fst]
-  change Space.IsLocallyOfFiniteTypeULift.{u + 1} B S hS (pullback.fst ξ f.hom)
+  show Space.IsLocallyOfFiniteTypeULift.{u + 1} B S hS (pullback.fst ξ f.hom)
   rw [hfst]
   exact Space.holdsOnEveryEtaleChartULift_precomp B S hS _ _ _
     (Space.isLocallyOfFiniteTypeULift_uliftYoneda_map B S hS _ (hf.property_snd ξ))
@@ -152,14 +152,6 @@ attribute [local instance] Space.pointTopology
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable {c : ContractionSituation B S hS} {V : BigFppfOver B S hS}
     (d : ContractionEqualizer c V)
-
-/-- Pullbacks of fppf sheaves (instance search times out without this shortcut). -/
-local instance hasPullbacks_fppfSheaf_ContractionEqualizerSituation :
-    HasPullbacks (FppfSheaf B S hS) := inferInstance
-
-local instance (priority := high) hasPullback_fppfSheaf_ContractionEqualizerSituation
-    {X Y Z : FppfSheaf B S hS} (f : X ⟶ Z) (g : Y ⟶ Z) : HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
 
 /-- `V`, as a representable fppf sheaf of `Type (u + 1)`. -/
 abbrev ambient : FppfSheaf B S hS := (BigFppfOver.topology B S hS).uliftYoneda.{u + 1}.obj V
@@ -350,7 +342,7 @@ theorem isAdicMorphism_EW :
       d.EWToXhatPullback ≫ pullback.fst _ _ ≫ d.t₁.xhat := by
     rw [EWToXhatPullback_fst_assoc]
     exact congrArg (equalizer.ι d.xhat₁ d.xhat₂ ≫ ·) d.xhat₁_eq
-  change Space.IsRepresentableByAlgebraicSpacesULift.{u + 1} B S hS
+  show Space.IsRepresentableByAlgebraicSpacesULift.{u + 1} B S hS
     (equalizer.ι d.xhat₁ d.xhat₂ ≫ d.xhat₁).hom
   rw [heq]
   exact Space.isRepresentableByAlgebraicSpacesULift_comp B S hS _ _ hφ

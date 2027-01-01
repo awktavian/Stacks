@@ -37,6 +37,9 @@ universe u w t
 
 namespace AlgebraicGeometry.Stack
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 attribute [local instance] FlatFppf.hasSheafify_fppf_addCommGrpCat
   FlatFppf.wEqualsLocallyBijective_fppf_addCommGrpCat
 
@@ -64,7 +67,6 @@ theorem isZero_fppfModuleCohomology_of_isParasitic_atSchemeUniverse
     IsZero ((FlatFppf.fppfModuleCohomology.{u, w, t} B S hS 𝒳 i).obj N) := by
   let := enoughInjectives_fppfModules B S hS 𝒳
   have : HasExt.{u + 1} (fppfModules B S hS 𝒳) := hasExt_of_enoughInjectives.{u + 1} _
-  have := hasExt_fppfModules_succ B S hS 𝒳
   have h := ((fppfModuleCohomologyULiftIso 𝒳 i).app N).isZero_iff.2
     (isZero_ext_uliftUnit_of_isParasitic.{u, w, u + 1} (Or.inr rfl)
       ((fppfModulesULift B S hS 𝒳).obj N) (fun x hx =>
@@ -111,8 +113,6 @@ theorem isZero_ext_unit_of_isParasitic_atSchemeUniverse {τ : SiteKind}
       (Stacks.RelativeCech.moduleRingSheaf B S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids τ))
     (hN : IsParasitic B S hS 𝒳 τ N.val) (i : ℕ) :
     IsZero ((extFunctorObj.{t} (SheafOfModules.unit _) i).obj N) :=
-  haveI := hasSheafify_associatedTopology_succ τ 𝒳
-  haveI := wEqualsLocallyBijective_associatedTopology_succ τ 𝒳
   (isZero_ext_unit_iff_isZero_ext_uliftUnit τ 𝒳 N i).2
     (isZero_ext_uliftUnit_of_isParasitic.{u, w, u + 1} hτ ((stackModuleULift B S hS τ 𝒳).obj N)
       (fun x hx => @Equiv.subsingleton _ _ Equiv.ulift (hN x hx)) i)

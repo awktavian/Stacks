@@ -136,7 +136,7 @@ public theorem existsUnique_section_of_compatible_truncations_of_finite
       (Algebra.linearMap A (Ai i)) (hpr i)
     exact Module.Finite.trans A (Ai i)
   have : ∀ i, IsLocalHom (algebraMap R (Ai i)) := fun i =>
-    ((IsLocalRing.local_hom_tfae (algebraMap R (Ai i))).out 1 5).mpr
+    ((IsLocalRing.local_hom_TFAE (algebraMap R (Ai i))).out 1 5).mpr
       (IsLocalRing.eq_maximalIdeal
         (Ideal.IsMaximal.under R (IsLocalRing.maximalIdeal (Ai i))))
   -- the ideals of the truncations
@@ -148,7 +148,7 @@ public theorem existsUnique_section_of_compatible_truncations_of_finite
     Ideal.map_mono (Ideal.pow_le_pow_right (Nat.le_succ _))
   have hJ₂ : ∀ i k, ∃ n, Ji i n ≤ maximalIdeal (Ai i) ^ k := fun i k => ⟨k, by
     refine le_trans ?_ (Ideal.pow_le_pow_right (Nat.le_succ k))
-    change (maximalIdeal R ^ (k + 1)).map (algebraMap R (Ai i)) ≤ _
+    show (maximalIdeal R ^ (k + 1)).map (algebraMap R (Ai i)) ≤ _
     rw [Ideal.map_pow]
     exact Ideal.pow_right_mono (IsLocalRing.map_maximalIdeal_le _) _⟩
   have hJ₁ : ∀ i n, ∃ k, maximalIdeal (Ai i) ^ k ≤ Ji i n := fun i n => by
@@ -159,10 +159,10 @@ public theorem existsUnique_section_of_compatible_truncations_of_finite
       simpa [N, Ji, pow_one] using hJm i 0
     have : IsLocalRing (Ai i ⧸ N) := IsLocalRing.of_surjective' (Ideal.Quotient.mk N)
       Ideal.Quotient.mk_surjective
-    obtain ⟨k, hk⟩ := IsArtinianRing.isNilpotent_jacobson (Ai i ⧸ N)
+    obtain ⟨k, hk⟩ := IsArtinianRing.isNilpotent_jacobson_bot (R := Ai i ⧸ N)
     have hjac :
-        Ring.jacobson (Ai i ⧸ N) = (maximalIdeal (Ai i)).map (Ideal.Quotient.mk N) := by
-      rw [IsLocalRing.ringJacobson_eq_maximalIdeal]
+        (⊥ : Ideal (Ai i ⧸ N)).jacobson = (maximalIdeal (Ai i)).map (Ideal.Quotient.mk N) := by
+      rw [IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top]
       exact (IsLocalRing.map_maximalIdeal_of_surjective _ Ideal.Quotient.mk_surjective).symm
     have hk' : maximalIdeal (Ai i) ^ k ≤ N := by
       intro a ha
@@ -183,7 +183,7 @@ public theorem existsUnique_section_of_compatible_truncations_of_finite
   let qi : ∀ n i, A ⧸ J n →+* Ai i ⧸ Ji i n := fun n i =>
     Ideal.quotientMap (Ji i n) (pr i) (Ideal.map_le_iff_le_comap.1 (hqJ n i).le)
   let qe : ∀ n, A ⧸ J n ≃+* Π i, Ai i ⧸ Ji i n := fun n =>
-    RingEquiv.ofBijective (RingHom.pi (qi n)) (by
+    RingEquiv.ofBijective (Pi.ringHom (qi n)) (by
       constructor
       · rw [injective_iff_map_eq_zero]
         intro a ha
@@ -202,14 +202,15 @@ public theorem existsUnique_section_of_compatible_truncations_of_finite
         refine ⟨Ideal.Quotient.mk _ (e.symm fun i => (Ideal.Quotient.mk_surjective (b i)).choose),
           ?_⟩
         ext i
-        change Ideal.Quotient.mk (Ji i n) (e (e.symm _) i) = b i
+        show Ideal.Quotient.mk (Ji i n) (e (e.symm _) i) = b i
         rw [RingEquiv.apply_symm_apply]
         exact (Ideal.Quotient.mk_surjective (b i)).choose_spec)
+
   -- the factors and their truncations as objects of the site
   have hTA : B.Contains (Spec (.of A)) := by
-    change (Spec (.of A)).size < B.cutoff
+    show (Spec (.of A)).size < B.cutoff
     rw [← Scheme.size_congr eT]
-    exact T.left.property
+    exact T.left.2
   have hTi : ∀ i, B.Contains (Spec (.of (Ai i))) := fun i => by
     have : IsClosedImmersion (Spec.map (CommRingCat.ofHom (pr i))) :=
       IsClosedImmersion.spec_of_surjective _ (hpr i)
@@ -228,7 +229,7 @@ public theorem existsUnique_section_of_compatible_truncations_of_finite
   have hWhom : ∀ n, B.inclusion.map (W n).hom =
       (eW n).hom ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (J n))) ≫ sT := fun n => by
     rw [← Over.w (ι n), Functor.map_comp]
-    change (BigFppfOver.toScheme B S hS).map (ι n) ≫ _ = _
+    show (BigFppfOver.toScheme B S hS).map (ι n) ≫ _ = _
     rw [← Category.comp_id ((BigFppfOver.toScheme B S hS).map (ι n)), ← eT.hom_inv_id,
       ← Category.assoc, hι n]
     simp [sT]
@@ -238,7 +239,7 @@ public theorem existsUnique_section_of_compatible_truncations_of_finite
     (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (Ji i n)))) rfl
   let τi : ∀ i n, Wi i n ⟶ Wi i (n + 1) := fun i n => Space.siteHomOfSchemeHom B S hS
     (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor (hJmono i n)))) (by
-      change _ ≫ Spec.map _ ≫ _ = Spec.map _ ≫ _
+      show _ ≫ Spec.map _ ≫ _ = Spec.map _ ≫ _
       rw [← Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp,
         Ideal.Quotient.factor_comp_mk])
   have hqi : ∀ n i, (qi n i).comp (Ideal.Quotient.mk (J n)) =
@@ -291,8 +292,8 @@ public theorem existsUnique_section_of_compatible_truncations_of_finite
       (hJ₂ i) hX (Ti i) (Iso.refl _) (Wi i) (fun _ => Iso.refl _) (ιi i)
       (fun n => by rw [hιi]; simp) (τi i) (K2 i)
       (fun n => X.map (wi i n).op (x n)) (fun n => by
-        rw [← Functor.map_comp_apply, ← op_comp, K3, op_comp,
-          Functor.map_comp_apply, hx])
+        rw [← FunctorToTypes.map_comp_apply, ← op_comp, K3, op_comp,
+          FunctorToTypes.map_comp_apply, hx])
   choose yi hyi huniq using hloc
   -- the identification of `T` with the spectrum of the product
   let eU : (BigFppfOver.toScheme B S hS).obj T ≅ Spec (.of (Π i, Ai i)) :=
@@ -317,10 +318,10 @@ public theorem existsUnique_section_of_compatible_truncations_of_finite
       (fun i => Ai i ⧸ Ji i n) (W n) eUn (fun i => Wi i n) (fun _ => Iso.refl _) (fun i => wi i n)
       hjn (fun i => X.map (wi i n).op (x n))
     refine (hzuniq _ fun i => ?_).trans (hzuniq _ fun i => rfl).symm
-    rw [← Functor.map_comp_apply, ← op_comp, ← K1, op_comp, Functor.map_comp_apply,
+    rw [← FunctorToTypes.map_comp_apply, ← op_comp, ← K1, op_comp, FunctorToTypes.map_comp_apply,
       hy, hyi]
   refine ⟨y, hrestr, fun y' hy' => hyuniq y' fun i => huniq i _ fun n => ?_⟩
-  rw [← Functor.map_comp_apply, ← op_comp, K1, op_comp, Functor.map_comp_apply, hy']
+  rw [← FunctorToTypes.map_comp_apply, ← op_comp, K1, op_comp, FunctorToTypes.map_comp_apply, hy']
 
 end AlgebraicGeometry.FormalSpace
 

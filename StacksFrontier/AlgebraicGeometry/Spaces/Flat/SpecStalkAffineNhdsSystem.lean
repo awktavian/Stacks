@@ -324,7 +324,7 @@ variable (V : BigFppfOver B S hS) (v₀ : (BigFppfOver.toScheme B S hS).obj V)
 /-- **The system of affine open neighbourhoods of `v`, inside the site.** -/
 noncomputable def affineNhdsStageFunctor :
     AffineOpenNhds ((BigFppfOver.toScheme B S hS).obj V) v₀ ⥤ BigFppfOver B S hS where
-  obj W := openStage B S hS V W.obj.val
+  obj W := openStage B S hS V W.obj.1
   map {_W _W'} f := openStageLE B S hS V
     (leOfHom ((affineOpenNhds ((BigFppfOver.toScheme B S hS).obj V) v₀).ι.map f))
   map_id _ := openStageLE_refl B S hS V _
@@ -341,21 +341,21 @@ theorem toScheme_map_affineNhdsStageFunctor_map
 noncomputable def affineNhdsStageHom
     (W : AffineOpenNhds ((BigFppfOver.toScheme B S hS).obj V) v₀) :
     (affineNhdsStageFunctor B S hS V v₀).obj W ⟶ V :=
-  openStageHom B S hS V W.obj.val
+  openStageHom B S hS V W.obj.1
 
 /-- **The canonical morphism `Spec 𝒪_{V, v} ⟶ U` of the site**, for `U` an affine open
 neighbourhood of `v` in `V`. -/
 noncomputable def affineNhdsProj
     (W : AffineOpenNhds ((BigFppfOver.toScheme B S hS).obj V) v₀) :
     BigFppfOver.specStalk B S hS V v₀ ⟶ (affineNhdsStageFunctor B S hS V v₀).obj W :=
-  openStageProj B S hS V v₀ W.obj.val W.obj.property
+  openStageProj B S hS V v₀ W.obj.1 W.obj.2
 
 /-- The canonical morphisms to the stages are compatible with the transition morphisms. -/
 theorem affineNhdsProj_comp
     {W W' : AffineOpenNhds ((BigFppfOver.toScheme B S hS).obj V) v₀} (f : W ⟶ W') :
     affineNhdsProj B S hS V v₀ W ≫ (affineNhdsStageFunctor B S hS V v₀).map f =
       affineNhdsProj B S hS V v₀ W' :=
-  openStageProj_comp_openStageLE B S hS V v₀ W.obj.property W'.obj.property _
+  openStageProj_comp_openStageLE B S hS V v₀ W.obj.2 W'.obj.2 _
 
 /-- The canonical morphism to a stage, followed by the inclusion of that stage into `V`, is the
 canonical morphism `Spec 𝒪_{V, v} ⟶ V`. -/
@@ -363,7 +363,7 @@ theorem affineNhdsProj_comp_affineNhdsStageHom
     (W : AffineOpenNhds ((BigFppfOver.toScheme B S hS).obj V) v₀) :
     affineNhdsProj B S hS V v₀ W ≫ affineNhdsStageHom B S hS V v₀ W =
       BigFppfOver.specStalkTo B S hS V v₀ :=
-  openStageProj_comp_openStageHom B S hS V v₀ W.obj.val W.obj.property
+  openStageProj_comp_openStageHom B S hS V v₀ W.obj.1 W.obj.2
 
 /-- A transition morphism of the system, followed by the inclusion of the later stage, is the
 inclusion of the earlier one. -/
@@ -379,7 +379,7 @@ theorem inclusion_map_hom_specStalk_eq_comp_affineNhdsProj
     B.inclusion.map (BigFppfOver.specStalk B S hS V v₀).hom =
       (BigFppfOver.toScheme B S hS).map (affineNhdsProj B S hS V v₀ W) ≫
         B.inclusion.map ((affineNhdsStageFunctor B S hS V v₀).obj W).hom :=
-  inclusion_map_hom_specStalk_eq_comp B S hS V v₀ W.obj.val W.obj.property
+  inclusion_map_hom_specStalk_eq_comp B S hS V v₀ W.obj.1 W.obj.2
 
 /-! ### The limit property in the site -/
 
@@ -543,7 +543,7 @@ cofinality-free package of `AlgebraicGeometry.Space.SiteLimitBound` asks for ins
 theorem mk_affineOpenNhds_lt_cutoff {X : Scheme.{u}} (hX : B.Contains X) (x : X) :
     #(AffineOpenNhds X x) < B.cutoff := by
   refine lt_of_le_of_lt (le_trans (Cardinal.mk_le_of_injective
-    (f := fun W : AffineOpenNhds X x ↦ (⟨W.obj.val, W.property⟩ : X.affineOpens)) ?_)
+    (f := fun W : AffineOpenNhds X x ↦ (⟨W.obj.1, W.property⟩ : X.affineOpens)) ?_)
     X.mk_affineOpens_le_size) hX
   rintro ⟨⟨U, _⟩, _⟩ ⟨⟨U', _⟩, _⟩ ⟨⟩
   rfl
@@ -574,8 +574,7 @@ theorem hasSmallAffineNhdsBasis_of_set {X : Scheme.{u}} {x : X}
     (h𝒰 : ∀ U : OpenNhds x, ∃ W ∈ 𝒰, W.obj ≤ U) :
     HasSmallAffineNhdsBasis B X x := by
   refine ⟨fun W ↦ W ∈ 𝒰, ?_, fun U ↦ ?_⟩
-  · exact lt_of_eq_of_lt (Cardinal.mk_congr
-      ⟨fun W ↦ ⟨W.obj, W.property⟩, fun W ↦ ⟨W.val, W.property⟩,
+  · exact lt_of_eq_of_lt (Cardinal.mk_congr ⟨fun W ↦ ⟨W.obj, W.property⟩, fun W ↦ ⟨W.1, W.2⟩,
       fun _ ↦ rfl, fun _ ↦ rfl⟩) hsize
   · obtain ⟨W, hW, hle⟩ := h𝒰 U
     exact ⟨⟨W, hW⟩, hle⟩
@@ -594,13 +593,6 @@ section Presentation
 
 attribute [local instance] pointTopology
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance (priority := high) hasPullback_presheaf_SpecStalkAffineNhdsSystem
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 variable {B S hS}
 
 /-- **Every transition morphism of a system of affine open neighbourhoods is a
@@ -614,7 +606,7 @@ theorem mono_yoneda_map_affineNhdsStageFunctor_map (V : BigFppfOver B S hS)
   mono_of_isOpenImmersion B S hS _ (isOpenImmersion_yoneda_map B S hS _
     (inferInstanceAs (_root_.AlgebraicGeometry.IsOpenImmersion
       (((BigFppfOver.toScheme B S hS).obj V).homOfLE
-        (show W.obj.val ≤ W'.obj.val from
+        (show W.obj.1 ≤ W'.obj.1 from
           leOfHom ((affineOpenNhds ((BigFppfOver.toScheme B S hS).obj V) v₀).ι.map f))))))
 
 /-- **The limit presentation of `Spec 𝒪_{V, v}` asked for by Stacks 0CV9**, built from a
@@ -676,7 +668,7 @@ theorem isEtale_affineNhdsStageHom_comp {P : PrePureSituation.{u, u} B S hS}
     (W : AffineOpenNhds ((BigFppfOver.toScheme B S hS).obj V) v₀) :
     IsEtale B S hS (yoneda.map (affineNhdsStageHom B S hS V v₀ W) ≫ a) :=
   isEtale_comp B S hS (isEtale_of_isOpenImmersion B S hS
-    (isOpenImmersion_yoneda_map_openStageHom B S hS V W.obj.val)) hetale
+    (isOpenImmersion_yoneda_map_openStageHom B S hS V W.obj.1)) hetale
 
 /-- **The limit presentation of `Spec 𝒪_{V, v}` with the quasi-finiteness of its stages**, from
 a subsystem of the affine open neighbourhoods of `v` which refines every open neighbourhood and
@@ -700,7 +692,7 @@ theorem exists_affineLimitPresentation_of_basis (P : PrePureSituation.{u, u} B S
     ∃ A : AffineLimitPresentation (P.specStalkDiagram V a v hv t' xi hxi),
       ∀ i, IsQuasiFiniteAt B S hS (A.base i) (A.stagePoint i) := by
   refine ⟨specStalkAffineLimitPresentationOfBasis P V a v hv t' xi hxi Q hbound hQ, fun i ↦ ?_⟩
-  change IsQuasiFiniteAt B S hS
+  show IsQuasiFiniteAt B S hS
     (yoneda.map (affineNhdsStageHom B S hS V (pointsToScheme B S hS V v) (Q.ι.obj i)) ≫ a) _
   exact isQuasiFiniteAt_of_isLocallyQuasiFinite B S hS
     (isAlgebraicSpace_yoneda B S hS _)
@@ -811,11 +803,11 @@ theorem relativeWeaklyAssociatedPoints_subset_range_specStalkBaseChange_of_isEta
     (hfibre : pointsMap B S hS (P.specStalkPointedOver V a v hv).baseChange.X
           (P.specStalkPointedOver V a v hv).baseChange.f ⁻¹'
         {(P.specStalkPointedOver V a v hv).baseChange.y} ⊆
-      Set.range (pointsMap B S hS c.X'.obj c.g.hom)) :
+      Set.range (pointsMap B S hS c.X'.1 c.g.hom)) :
     relativeWeaklyAssociatedPoints B S hS
         (P.specStalkPointedOver V a v hv).baseChange.structureSpaceMorphism
         (P.specStalkPointedOver V a v hv).baseChange.F ⊆
-      Set.range (pointsMap B S hS c.X'.obj c.g.hom) :=
+      Set.range (pointsMap B S hS c.X'.1 c.g.hom) :=
   relativeWeaklyAssociatedPoints_subset_range_specStalkBaseChange P V a v hv c hpure
     (specStalkAffineLimitPresentation P V a v hv hetale hbasis) hfibre
 
@@ -831,11 +823,11 @@ theorem relativeWeaklyAssociatedPoints_subset_range_specStalkBaseChange_of_isEta
     (hfibre : pointsMap B S hS (P.specStalkPointedOver V a v hv).baseChange.X
           (P.specStalkPointedOver V a v hv).baseChange.f ⁻¹'
         {(P.specStalkPointedOver V a v hv).baseChange.y} ⊆
-      Set.range (pointsMap B S hS c.X'.obj c.g.hom)) :
+      Set.range (pointsMap B S hS c.X'.1 c.g.hom)) :
     relativeWeaklyAssociatedPoints B S hS
         (P.specStalkPointedOver V a v hv).baseChange.structureSpaceMorphism
         (P.specStalkPointedOver V a v hv).baseChange.F ⊆
-      Set.range (pointsMap B S hS c.X'.obj c.g.hom) :=
+      Set.range (pointsMap B S hS c.X'.1 c.g.hom) :=
   relativeWeaklyAssociatedPoints_subset_range_specStalkBaseChange P V a v hv c hpure
     (specStalkAffineLimitPresentation_of_isEtale P V a v hv hetale) hfibre
 

@@ -34,8 +34,8 @@ theorem exists_local_lift_of_isCoveringOver_hypercoveringObjectDescentOver
   generalize μ.asSigma = q
   obtain ⟨j, φ⟩ := q
   have hgen : Sieve.generate (Presieve.ofArrows
-      (fun i : { i : U.I // f.f i = j } ↦ (U.obj i.val).left)
-      (fun i ↦ (f.φ i.val).left ≫ eqToHom (congrArg (fun k ↦ (M.obj k).left) i.property))) ∈
+      (fun i : { i : U.I // f.f i = j } ↦ (U.obj i.1).left)
+      (fun i ↦ (f.φ i.1).left ≫ eqToHom (congrArg (fun k ↦ (M.obj k).left) i.2))) ∈
         P.toGrothendieck (M.obj j).left := ⟨_, hf j, Sieve.le_generate _⟩
   refine ⟨_, P.toGrothendieck.overEquiv_symm_mem_over V _
     (P.toGrothendieck.pullback_stable φ.left hgen), fun W g hg => ?_⟩
@@ -46,7 +46,7 @@ theorem exists_local_lift_of_isCoveringOver_hypercoveringObjectDescentOver
     rw [← Over.w (f.φ i), ← Category.assoc, hcomm, Category.assoc, Over.w φ, Over.w g]
   refine ⟨FormalCoproduct.Hom.fromIncl i (Over.homMk p hw),
     FormalCoproduct.hom_ext rfl fun _ => ?_⟩
-  change (Over.homMk p hw ≫ f.φ i) ≫ eqToHom rfl = g ≫ φ
+  show (Over.homMk p hw ≫ f.φ i) ≫ eqToHom rfl = g ≫ φ
   rw [eqToHom_refl, Category.comp_id]
   exact Over.OverMorphism.ext hcomm
 

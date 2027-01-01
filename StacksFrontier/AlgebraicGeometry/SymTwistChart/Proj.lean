@@ -64,6 +64,7 @@ universe u
 
 namespace Stacks.SymTwistChart
 
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable {X : Scheme.{u}} (E L : X.Modules)
   [E.IsQuasicoherent] [(tensorObj E L).IsQuasicoherent]
@@ -193,16 +194,16 @@ comparison carries one structure map to the other by
 public theorem strZero_comp_zeroHom_chartGradedHom :
     (Stacks.SymGraded.schemeSheafGradedAlgebra E hqcE).toGradedAlgebra.strZero W ≫
         CommRingCat.ofHom (Stacks.AlgebraicGeometry.RelativeProj.zeroHom _ _
-          (chartGradedHom E L hqcE hqcEL eW W.property)) =
+          (chartGradedHom E L hqcE hqcEL eW W.2)) =
       (Stacks.SymGraded.schemeSheafGradedAlgebra (tensorObj E L) hqcEL).toGradedAlgebra.strZero
         W := by
   refine CommRingCat.hom_ext (RingHom.ext fun r => Subtype.ext ?_)
   refine Eq.trans (Stacks.AlgebraicGeometry.RelativeProj.coe_zeroHom_apply _ _
-    (chartGradedHom E L hqcE hqcEL eW W.property) _) ?_
-  refine Eq.trans (congrArg (chartRingEquiv E L hqcE hqcEL eW W.property)
+    (chartGradedHom E L hqcE hqcEL eW W.2) _) ?_
+  refine Eq.trans (congrArg (chartRingEquiv E L hqcE hqcEL eW W.2)
     ((Stacks.SymGraded.schemeSheafGradedAlgebra E hqcE).toGradedAlgebra.coe_strZero_apply W r))
     ?_
-  refine Eq.trans (chartRingEquiv_strHom E L hqcE hqcEL eW W.property r) ?_
+  refine Eq.trans (chartRingEquiv_strHom E L hqcE hqcEL eW W.2 r) ?_
   exact ((Stacks.SymGraded.schemeSheafGradedAlgebra (tensorObj E L)
     hqcEL).toGradedAlgebra.coe_strZero_apply W r).symm
 
@@ -214,33 +215,33 @@ applied to `Stacks.SymTwistChart.strZero_comp_zeroHom_chartGradedHom`.
 
 This is the compatibility that the glueing of the charts over the base consumes. -/
 public theorem chartProjIso_hom_toBase :
-    (chartProjIso E L hqcE hqcEL eW W.property).hom ≫
+    (chartProjIso E L hqcE hqcEL eW W.2).hom ≫
         (Stacks.SymGraded.schemeSheafGradedAlgebra E hqcE).toGradedAlgebra.toBase W =
       (Stacks.SymGraded.schemeSheafGradedAlgebra (tensorObj E L) hqcEL).toGradedAlgebra.toBase
         W := by
   have hzero : Spec.map (CommRingCat.ofHom
           (Stacks.AlgebraicGeometry.RelativeProj.zeroHom _ _
-            (chartGradedHom E L hqcE hqcEL eW W.property))) ≫
+            (chartGradedHom E L hqcE hqcEL eW W.2))) ≫
         Spec.map ((Stacks.SymGraded.schemeSheafGradedAlgebra E hqcE).toGradedAlgebra.strZero W) ≫
-          W.property.fromSpec =
+          W.2.fromSpec =
       Spec.map ((Stacks.SymGraded.schemeSheafGradedAlgebra (tensorObj E L)
-        hqcEL).toGradedAlgebra.strZero W) ≫ W.property.fromSpec :=
-    (Category.assoc _ _ _).symm.trans (congrArg (fun f => f ≫ W.property.fromSpec)
+        hqcEL).toGradedAlgebra.strZero W) ≫ W.2.fromSpec :=
+    (Category.assoc _ _ _).symm.trans (congrArg (fun f => f ≫ W.2.fromSpec)
       ((Spec.map_comp ((Stacks.SymGraded.schemeSheafGradedAlgebra E
           hqcE).toGradedAlgebra.strZero W) _).symm.trans
         (congrArg Spec.map (strZero_comp_zeroHom_chartGradedHom E L hqcE hqcEL W eW))))
-  change (chartProjIso E L hqcE hqcEL eW W.property).hom ≫ AlgebraicGeometry.Proj.toSpecZero
+  show (chartProjIso E L hqcE hqcEL eW W.2).hom ≫ AlgebraicGeometry.Proj.toSpecZero
         ((Stacks.SymGraded.schemeSheafGradedAlgebra E hqcE).grading W.toOpens) ≫
       Spec.map ((Stacks.SymGraded.schemeSheafGradedAlgebra E hqcE).toGradedAlgebra.strZero W) ≫
-        W.property.fromSpec =
+        W.2.fromSpec =
     AlgebraicGeometry.Proj.toSpecZero
         ((Stacks.SymGraded.schemeSheafGradedAlgebra (tensorObj E L) hqcEL).grading W.toOpens) ≫
       Spec.map ((Stacks.SymGraded.schemeSheafGradedAlgebra (tensorObj E L)
-        hqcEL).toGradedAlgebra.strZero W) ≫ W.property.fromSpec
+        hqcEL).toGradedAlgebra.strZero W) ≫ W.2.fromSpec
   refine Eq.trans (Category.assoc _ _ _).symm (Eq.trans (congrArg
     (fun f => f ≫ Spec.map ((Stacks.SymGraded.schemeSheafGradedAlgebra E
-      hqcE).toGradedAlgebra.strZero W) ≫ W.property.fromSpec)
-    (chartProjIso_hom_toSpecZero E L hqcE hqcEL eW W.property)) ?_)
+      hqcE).toGradedAlgebra.strZero W) ≫ W.2.fromSpec)
+    (chartProjIso_hom_toSpecZero E L hqcE hqcEL eW W.2)) ?_)
   exact (Category.assoc _ _ _).trans (congrArg (fun f => AlgebraicGeometry.Proj.toSpecZero
     ((Stacks.SymGraded.schemeSheafGradedAlgebra (tensorObj E L) hqcEL).grading W.toOpens) ≫ f)
     hzero)

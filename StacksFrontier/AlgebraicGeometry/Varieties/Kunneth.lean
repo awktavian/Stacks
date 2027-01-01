@@ -187,9 +187,9 @@ private def tensorComplexXIsoDirectSum {k : Type u} [Field k]
     (HomologicalComplex.tensorObj C D).X n ≅
       ModuleCat.of k
         (⨁ pq : {pq : ℤ × ℤ // pq.1 + pq.2 = n},
-          TensorProduct k (C.X pq.val.1) (D.X pq.val.2)) := by
+          TensorProduct k (C.X pq.1.1) (D.X pq.1.2)) := by
   change (∐ fun pq : {pq : ℤ × ℤ // pq.1 + pq.2 = n} =>
-    ModuleCat.of k (TensorProduct k (C.X pq.val.1) (D.X pq.val.2))) ≅ _
+    ModuleCat.of k (TensorProduct k (C.X pq.1.1) (D.X pq.1.2))) ≅ _
   exact ModuleCat.coprodIsoDirectSum _
 
 /-- For complexes with zero differentials the cohomology of the tensor product is the direct sum
@@ -201,15 +201,15 @@ private lemma nonempty_tensorComplexHomologyDirectSumIso {k : Type u} [Field k]
       ((HomologicalComplex.tensorObj C D).homology n ≅
         ModuleCat.of k
           (⨁ pq : {pq : ℤ × ℤ // pq.1 + pq.2 = n},
-            TensorProduct k (C.homology pq.val.1) (D.homology pq.val.2))) := by
+            TensorProduct k (C.homology pq.1.1) (D.homology pq.1.2))) := by
   obtain ⟨eH⟩ := zeroDifferential_homologyIso (HomologicalComplex.tensorObj C D)
     (tensorComplex_zeroDifferentials C D hC hD) n
   obtain ⟨eS⟩ := nonempty_directSumTensorIso_of_familyIso
     (ι := {pq : ℤ × ℤ // pq.1 + pq.2 = n})
-    (fun pq => C.X pq.val.1) (fun pq => C.homology pq.val.1)
-    (fun pq => D.X pq.val.2) (fun pq => D.homology pq.val.2)
-    (fun pq => zeroDifferential_homologyIso C hC pq.val.1)
-    (fun pq => zeroDifferential_homologyIso D hD pq.val.2)
+    (fun pq => C.X pq.1.1) (fun pq => C.homology pq.1.1)
+    (fun pq => D.X pq.1.2) (fun pq => D.homology pq.1.2)
+    (fun pq => zeroDifferential_homologyIso C hC pq.1.1)
+    (fun pq => zeroDifferential_homologyIso D hD pq.1.2)
   exact ⟨eH.symm ≪≫ tensorComplexXIsoDirectSum C D n ≪≫ eS⟩
 
 /-- Restricting a direct sum along an injection whose complement indexes only zero summands is
@@ -247,11 +247,11 @@ private def directSumTensorIntIsoNat
     {k : Type u} [Field k] (A B : ℤ → ModuleCat.{u} k)
     (hA : ∀ i, i < 0 → IsZero (A i)) (hB : ∀ i, i < 0 → IsZero (B i)) (n : ℕ) :
     ModuleCat.of k (⨁ pq : {pq : ℤ × ℤ // pq.1 + pq.2 = (n : ℤ)},
-      TensorProduct k (A pq.val.1) (B pq.val.2)) ≅
+      TensorProduct k (A pq.1.1) (B pq.1.2)) ≅
     ModuleCat.of k (⨁ pq : {pq : ℕ × ℕ // pq.1 + pq.2 = n},
-      TensorProduct k (A (pq.val.1 : ℤ)) (B (pq.val.2 : ℤ))) := by
+      TensorProduct k (A (pq.1.1 : ℤ)) (B (pq.1.2 : ℤ))) := by
   let e : {pq : ℕ × ℕ // pq.1 + pq.2 = n} → {pq : ℤ × ℤ // pq.1 + pq.2 = (n : ℤ)} :=
-    fun pq => ⟨(pq.val.1, pq.val.2), by simp only [← Nat.cast_add, pq.property]⟩
+    fun pq => ⟨(pq.1.1, pq.1.2), by simp only [← Nat.cast_add, pq.2]⟩
   have he : Function.Injective e := by
     intro i j h
     apply Subtype.ext
@@ -260,21 +260,21 @@ private def directSumTensorIntIsoNat
     exact Prod.ext (Int.ofNat_inj.mp (congrArg Prod.fst h'))
       (Int.ofNat_inj.mp (congrArg Prod.snd h'))
   apply LinearEquiv.toModuleIso (directSumComapEquiv e he
-    (fun pq => TensorProduct k (A pq.val.1) (B pq.val.2)) ?_)
+    (fun pq => TensorProduct k (A pq.1.1) (B pq.1.2)) ?_)
   intro pq hpq
-  have hneg : pq.val.1 < 0 ∨ pq.val.2 < 0 := by
+  have hneg : pq.1.1 < 0 ∨ pq.1.2 < 0 := by
     by_contra! h
     apply hpq
-    refine ⟨⟨(pq.val.1.toNat, pq.val.2.toNat), ?_⟩, ?_⟩
-    · have := pq.property
+    refine ⟨⟨(pq.1.1.toNat, pq.1.2.toNat), ?_⟩, ?_⟩
+    · have := pq.2
       omega
     · apply Subtype.ext
       dsimp [e]
       exact Prod.ext (Int.toNat_of_nonneg h.1) (Int.toNat_of_nonneg h.2)
   rcases hneg with h | h
-  · have : Subsingleton (A pq.val.1) := ModuleCat.isZero_iff_subsingleton.mp (hA _ h)
+  · have : Subsingleton (A pq.1.1) := ModuleCat.isZero_iff_subsingleton.mp (hA _ h)
     infer_instance
-  · have : Subsingleton (B pq.val.2) := ModuleCat.isZero_iff_subsingleton.mp (hB _ h)
+  · have : Subsingleton (B pq.1.2) := ModuleCat.isZero_iff_subsingleton.mp (hB _ h)
     infer_instance
 
 /-- **The Künneth formula over a field.** The cohomology of the derived tensor product of two
@@ -288,8 +288,8 @@ theorem nonempty_derivedTensorHomologyIso {k : Type u} [Field k]
         ModuleCat.of k
           (⨁ pq : {pq : ℤ × ℤ // pq.1 + pq.2 = n},
             TensorProduct k
-              ((DerivedCategory.homologyFunctor (ModuleCat.{u} k) pq.val.1).obj K)
-              ((DerivedCategory.homologyFunctor (ModuleCat.{u} k) pq.val.2).obj L))) := by
+              ((DerivedCategory.homologyFunctor (ModuleCat.{u} k) pq.1.1).obj K)
+              ((DerivedCategory.homologyFunctor (ModuleCat.{u} k) pq.1.2).obj L))) := by
   let C' := DerivedCategory.Q.objPreimage K
   let D' := DerivedCategory.Q.objPreimage L
   obtain ⟨C, hc, ⟨ec⟩⟩ := exists_zeroDifferential_derivedIso C'
@@ -301,12 +301,12 @@ theorem nonempty_derivedTensorHomologyIso {k : Type u} [Field k]
     (T.tensor.obj K).mapIso el
   obtain ⟨eH⟩ := nonempty_tensorComplexHomologyDirectSumIso C D hc hd n
   obtain ⟨eS⟩ := nonempty_directSumTensorIso_of_familyIso
-    (fun pq : {pq : ℤ × ℤ // pq.1 + pq.2 = n} => C.homology pq.val.1)
-    (fun pq => (DerivedCategory.homologyFunctor (ModuleCat.{u} k) pq.val.1).obj K)
-    (fun pq => D.homology pq.val.2)
-    (fun pq => (DerivedCategory.homologyFunctor (ModuleCat.{u} k) pq.val.2).obj L)
-    (fun pq => nonempty_homologyIso_of_derivedIso ek pq.val.1)
-    (fun pq => nonempty_homologyIso_of_derivedIso el pq.val.2)
+    (fun pq : {pq : ℤ × ℤ // pq.1 + pq.2 = n} => C.homology pq.1.1)
+    (fun pq => (DerivedCategory.homologyFunctor (ModuleCat.{u} k) pq.1.1).obj K)
+    (fun pq => D.homology pq.1.2)
+    (fun pq => (DerivedCategory.homologyFunctor (ModuleCat.{u} k) pq.1.2).obj L)
+    (fun pq => nonempty_homologyIso_of_derivedIso ek pq.1.1)
+    (fun pq => nonempty_homologyIso_of_derivedIso el pq.1.2)
   exact ⟨(DerivedCategory.homologyFunctor (ModuleCat.{u} k) n).mapIso
       (e.symm ≪≫ T.comparison C D (kFlat_of_field C) (kFlat_of_field D)) ≪≫
     (DerivedCategory.homologyFunctorFactors _ n).app _ ≪≫ eH ≪≫ eS⟩
@@ -323,8 +323,8 @@ theorem nonempty_derivedTensorHomologyNatIso {k : Type u} [Field k]
         ModuleCat.of k
           (⨁ pq : {pq : ℕ × ℕ // pq.1 + pq.2 = n},
             TensorProduct k
-              ((DerivedCategory.homologyFunctor (ModuleCat.{u} k) (pq.val.1 : ℤ)).obj K)
-              ((DerivedCategory.homologyFunctor (ModuleCat.{u} k) (pq.val.2 : ℤ)).obj L))) := by
+              ((DerivedCategory.homologyFunctor (ModuleCat.{u} k) (pq.1.1 : ℤ)).obj K)
+              ((DerivedCategory.homologyFunctor (ModuleCat.{u} k) (pq.1.2 : ℤ)).obj L))) := by
   obtain ⟨e⟩ := nonempty_derivedTensorHomologyIso K L (n : ℤ)
   exact ⟨e ≪≫ directSumTensorIntIsoNat
     (fun i => (DerivedCategory.homologyFunctor _ i).obj K)
@@ -388,18 +388,18 @@ theorem nonempty_kunnethIso (k : Type u) [Field k] {X Y : Scheme.{u}}
       (cohomologyOverField k (pullback.fst f g ≫ f) (externalTensorSheaf f g F G) n ≅
         ModuleCat.of k
           (⨁ pq : {pq : ℕ × ℕ // pq.1 + pq.2 = n},
-            TensorProduct k (cohomologyOverField k f F pq.val.1)
-              (cohomologyOverField k g G pq.val.2))) := by
+            TensorProduct k (cohomologyOverField k f F pq.1.1)
+              (cohomologyOverField k g G pq.1.2))) := by
   obtain ⟨e⟩ := CochainComplex.Kunneth.nonempty_derivedTensorHomologyNatIso
     d.left d.right d.isZero_left d.isZero_right n
   obtain ⟨eT⟩ := d.homologyIso_tensor n
   obtain ⟨eS⟩ := CochainComplex.Kunneth.nonempty_directSumTensorIso_of_familyIso
     (ι := {pq : ℕ × ℕ // pq.1 + pq.2 = n})
-    (fun pq => (DerivedCategory.homologyFunctor (ModuleCat.{u} k) (pq.val.1 : ℤ)).obj d.left)
-    (fun pq => cohomologyOverField k f F pq.val.1)
-    (fun pq => (DerivedCategory.homologyFunctor (ModuleCat.{u} k) (pq.val.2 : ℤ)).obj d.right)
-    (fun pq => cohomologyOverField k g G pq.val.2)
-    (fun pq => d.homologyIso_left pq.val.1) (fun pq => d.homologyIso_right pq.val.2)
+    (fun pq => (DerivedCategory.homologyFunctor (ModuleCat.{u} k) (pq.1.1 : ℤ)).obj d.left)
+    (fun pq => cohomologyOverField k f F pq.1.1)
+    (fun pq => (DerivedCategory.homologyFunctor (ModuleCat.{u} k) (pq.1.2 : ℤ)).obj d.right)
+    (fun pq => cohomologyOverField k g G pq.1.2)
+    (fun pq => d.homologyIso_left pq.1.1) (fun pq => d.homologyIso_right pq.1.2)
   exact ⟨eT.symm ≪≫ e ≪≫ eS⟩
 
 end AlgebraicGeometry

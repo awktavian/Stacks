@@ -146,14 +146,14 @@ theorem affineAmplitudeLE_of_isDerivedLimit (X : Scheme.{u})
     (hL : ∀ n : ℕ, AffineAmplitudeLE X b (L.obj ⟨n⟩)) :
     AffineAmplitudeLE X (b + 1) K := by
   intro U m hm
-  obtain ⟨hprod, hlim⟩ := isDerivedLimit_map_derivedSectionsLocallySmall X U.val L K hK
+  obtain ⟨hprod, hlim⟩ := isDerivedLimit_map_derivedSectionsLocallySmall X U.1 L K hK
   have := hprod
   obtain ⟨p, c, -, hseq⟩ := DerivedCategory.isDerivedLimit_homology_shortExact
-    (L ⋙ derivedSectionsLocallySmall X U.val) ((derivedSectionsLocallySmall X U.val).obj K) hlim
+    (L ⋙ derivedSectionsLocallySmall X U.1) ((derivedSectionsLocallySmall X U.1).obj K) hlim
   obtain ⟨-, i, q, w, -, -, -, hshort⟩ := hseq m
   have hprev : IsZero (∏ᶜ fun n : ℕ =>
-      ((L ⋙ derivedSectionsLocallySmall X U.val) ⋙
-        DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.val)) (m - 1)).obj (op n)) :=
+      ((L ⋙ derivedSectionsLocallySmall X U.1) ⋙
+        DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.1)) (m - 1)).obj (op n)) :=
     (limit.isLimit _).isZero_pt ((Functor.isZero_iff _).mpr fun n => hL n.as U (m - 1) (by omega))
   exact hshort.exact.isZero_X₂ ((hprev.of_epi (cokernel.π _)).eq_zero_of_src _)
     (((limit.isLimit _).isZero_pt ((Functor.isZero_iff _).mpr
@@ -194,7 +194,7 @@ instance compactSpace_schemeAt (n : ℕ) : CompactSpace (schemeAt S.system S.X n
 /-- The affine base at level `n` lies over the affine base at level `n + 1`. -/
 theorem baseProjection_eq (n : ℕ) :
     baseProjection S.system n = baseTransition S.system n ≫ baseProjection S.system (n + 1) := by
-  change Spec.map _ = Spec.map _ ≫ Spec.map _
+  show Spec.map _ = Spec.map _ ≫ Spec.map _
   rw [← Spec.map_comp, limit.w]
 
 /-- The transition `Spec Aₙ ⟶ Spec Aₙ₊₁` of affine bases is surjective: its ring map is surjective
@@ -487,7 +487,7 @@ theorem isQuasicoherent_homology_limitObject (j : ℤ) :
       (StrictlyPerfect.OXMod.{u, u, u} S.X.left.toRingedSpace)
     ((DerivedCategory.homologyFunctor _ j).obj S.limitObject).IsQuasicoherent :=
   (SheafOfModules.isQuasicoherent S.X.left.ringCatSheaf).prop_of_iso
-    (S.homologyLimitObjectIso j).symm (S.coheratorLimit.property j)
+    (S.homologyLimitObjectIso j).symm (S.coheratorLimit.2 j)
 
 /-- An upper bound on `DQ_X(R lim Kₙ)` is one on `K`. -/
 theorem isLE_limitObject_of_isLE (c : ℤ)

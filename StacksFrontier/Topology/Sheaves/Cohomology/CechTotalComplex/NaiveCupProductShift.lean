@@ -34,6 +34,7 @@ shifted complexes with the shifted total complex.
 
 @[expose] public noncomputable section
 
+attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
 
 open CategoryTheory CategoryTheory.Limits ComplexShape Opposite TopologicalSpace
 open Stacks.Cohomology.CechSheaf (sectionsTerminalFunctorIso)

@@ -112,14 +112,14 @@ theorem nonempty_fst_fiber_hom_of_full_fiber
         (Functor.Fiber.mapOfComp p𝒳 p𝒴 F hF (p𝒟.obj xQ)).obj (Functor.Fiber.mk hyQ) :=
       Functor.Fiber.homMk p𝒴 (p𝒟.obj xQ) (isoP.inv ≫ isoQ.hom)
     obtain ⟨bb, hbb⟩ := (hfull (p𝒟.obj xQ)).map_surjective tt
-    refine ⟨Functor.Fiber.fiberInclusion.map bb, bb.property, ?_⟩
+    refine ⟨Functor.Fiber.fiberInclusion.map bb, bb.2, ?_⟩
     have h := Functor.Fiber.fiberInclusion_map_mapOfComp_map p𝒳 p𝒴 F hF (p𝒟.obj xQ) bb
     rw [hbb] at h
     exact h.symm.trans
       (Functor.Fiber.fiberInclusion_homMk p𝒴 (p𝒟.obj xQ) (isoP.inv ≫ isoQ.hom))
   refine ⟨⟨{ hbase := 𝟙 (p𝒟.obj xQ), a := 𝟙 xQ, b := b, ha := IsHomLift.id rfl,
               hb := hblift, w := ?_ }, ?_⟩⟩
-  · change G.map (𝟙 xQ) ≫ isoQ.hom = isoP.hom ≫ F.map b
+  · show G.map (𝟙 xQ) ≫ isoQ.hom = isoP.hom ≫ F.map b
     rw [hFb]
     simp
   · exact IsHomLift.of_fac' _ (𝟙 xQ) _ rfl rfl (by
@@ -146,9 +146,9 @@ theorem subsingleton_of_forall_nonempty_fiber_hom
   obtain ⟨t₂, rfl⟩ := (elementsFiberEquiv F U).surjective s₂
   obtain ⟨k⟩ := hconn (K.obj t₁) (K.obj t₂)
   have hiso : ∀ t : (presheafOfCategories (F ⋙ typeToCat)).p.Fiber U, H.obj (K.obj t) ≅ t :=
-    fun t => Functor.Fiber.isoMk (e.counitIso.app t.val) (by
-      have hl := e.isHomLift_counitIso_hom_app t.val
-      rwa [t.property] at hl)
+    fun t => Functor.Fiber.isoMk (e.counitIso.app t.1) (by
+      have hl := e.isHomLift_counitIso_hom_app t.1
+      rwa [t.2] at hl)
   rw [← elementsFiberEquiv_eq_of_hom F (hiso t₁).hom,
     ← elementsFiberEquiv_eq_of_hom F (hiso t₂).hom, elementsFiberEquiv_eq_of_hom F (H.map k)]
 
@@ -170,8 +170,8 @@ theorem subsingleton_representing_of_full_and_faithful
     (hfull : (CatFiberedInGroupoids.homFunctor j).Full)
     (hfaithful : (CatFiberedInGroupoids.homFunctor j).Faithful)
     (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
-    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
     (he : Nonempty (StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
         (CatFiberedInGroupoids.homFunctor j))
@@ -200,16 +200,16 @@ theorem mono_hom_representingMaps_of_full_and_faithful
     (hfull : (CatFiberedInGroupoids.homFunctor j).Full)
     (hfaithful : (CatFiberedInGroupoids.homFunctor j).Faithful)
     (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
+    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
     (_hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-    (hF : IsAlgebraicSpace B U.left.obj U.left.property F)
+    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F)
     (he : Nonempty (StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
         (CatFiberedInGroupoids.homFunctor j))
       (presheafOfCategories (F ⋙ typeToCat)).p)) :
     Mono (algebraicSpaceMap B S hS U
-      ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)).hom :=
+      ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom :=
   mono_hom_algebraicSpaceMap_of_subsingleton B S hS U F hF
     (subsingleton_representing_of_full_and_faithful B S hS j hfull hfaithful U y F he)
 
@@ -224,16 +224,16 @@ theorem mono_representingMaps_of_full_and_faithful
     (hfull : (CatFiberedInGroupoids.homFunctor j).Full)
     (hfaithful : (CatFiberedInGroupoids.homFunctor j).Faithful)
     (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
+    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
     (_hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-    (hF : IsAlgebraicSpace B U.left.obj U.left.property F)
+    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F)
     (he : Nonempty (StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
         (CatFiberedInGroupoids.homFunctor j))
       (presheafOfCategories (F ⋙ typeToCat)).p)) :
     Mono (algebraicSpaceMap B S hS U
-      ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)) :=
+      ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)) :=
   mono_algebraicSpaceMap_of_subsingleton B S hS U F hF
     (subsingleton_representing_of_full_and_faithful B S hS j hfull hfaithful U y F he)
 
@@ -267,17 +267,17 @@ theorem mono_representingMaps_fullSubcategoryInclusion
     (𝒳 : Stack.AlgebraicStacks.{u, w} B S hS) (P : ObjectProperty 𝒳.val.val.obj)
     (hP : IsAlgebraicStack.{u, w} B S hS (fullSubcategoryBased 𝒳 P))
     (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒳.val.val.obj)
+    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒳.val.val.obj)
     (hy : y ⋙ 𝒳.val.val.p = Over.map U.hom)
-    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-    (hF : IsAlgebraicSpace B U.left.obj U.left.property F)
+    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F)
     (he : Nonempty (StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom)
         (fullSubcategoryAlgebraicStack 𝒳 P hP).val.val.p 𝒳.val.val.p y
         (CatFiberedInGroupoids.homFunctor (fullSubcategoryInclusion 𝒳 P hP).hom))
       (presheafOfCategories (F ⋙ typeToCat)).p)) :
     Mono (algebraicSpaceMap B S hS U
-      ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)) :=
+      ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)) :=
   Stack.mono_representingMaps_of_full_and_faithful B S hS
     (fullSubcategoryInclusion 𝒳 P hP).hom
     (full_fullSubcategoryInclusion 𝒳 P hP) (faithful_fullSubcategoryInclusion 𝒳 P hP)

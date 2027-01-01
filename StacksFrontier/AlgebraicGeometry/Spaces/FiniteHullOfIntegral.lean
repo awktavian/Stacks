@@ -67,13 +67,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance (priority := high) hasPullback_presheaf_FiniteHullOfIntegral
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- Let `Q` be a property of morphisms of algebraic spaces which respects isomorphisms and is
 local on the target for the fppf topology. In a cartesian square of presheaves, if `g` base changes
 along a surjective étale `f` to a morphism with property `Q`, then `g` has property `Q`. -/
@@ -102,7 +95,7 @@ theorem of_isPullback_of_isEtale_of_isSurjective
   have sqA := AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback g' f')
   have he : (sq.isoIsPullback _ _ sqA).inv ≫ snd = (pullback.snd g' f').hom :=
     sq.isoIsPullback_inv_snd _ _ sqA
-  change Q (pullback.snd g' f').hom
+  show Q (pullback.snd g' f').hom
   rw [← he]
   exact hQiso (sq.isoIsPullback _ _ sqA).symm snd h
 
@@ -111,7 +104,7 @@ variable {B S hS} in
 theorem isFinite_yoneda_map_of_isFinite {C A : BigFppfOver B S hS} {p : C ⟶ A}
     (hp : _root_.AlgebraicGeometry.IsFinite ((BigFppfOver.toScheme B S hS).map p)) :
     IsFinite B S hS (schemeSpaceMap p).hom := by
-  change IsFinite B S hS (yoneda.map p)
+  show IsFinite B S hS (yoneda.map p)
   let Q := MorphismProperty.inverseImage
     (@_root_.AlgebraicGeometry.IsFinite.{u} : MorphismProperty Scheme.{u})
     (BigFppfOver.toScheme B S hS)
@@ -129,7 +122,7 @@ theorem isFinite_yoneda_map_of_isFinite {C A : BigFppfOver B S hS} {p : C ⟶ A}
 cartesian projections, `f` and the base-changed morphism `Y ×_X V ⟶ Z ×_X V`, is cartesian. -/
 theorem isPullback_smallBaseChangeOverMap {X : AlgebraicSpaces B S hS} {Y Z : Over X}
     (f : Y ⟶ Z) (hY : yoneda.relativelyRepresentable Y.hom.hom)
-    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (V : SmallEtale B S hS X.obj) :
+    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (V : SmallEtale B S hS X.1) :
     IsPullback (hY.fst V.obj.hom) (yoneda.map (smallBaseChangeOverMap B S hS f hY hZ V))
       f.left.hom (hZ.fst V.obj.hom) := by
   have hw : f.left.hom ≫ Z.hom.hom = Y.hom.hom :=
@@ -162,8 +155,8 @@ private theorem isEtale_and_isSurjective_fst_of_isPullback
 /-- An algebraic space affine over `X` is finite over `X` as soon as its direct-image algebra is
 finite over one affine surjective étale chart. -/
 theorem isFinite_of_finite_algebraMap_chart {X : AlgebraicSpaces B S hS} (N' : AffineOver B S hS X)
-    (V : SmallEtale B S hS X.obj)
-    (hVaff : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj V))
+    (V : SmallEtale B S hS X.1)
+    (hVaff : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj V))
     (haE : IsEtale B S hS V.obj.hom) (haS : IsSurjective B S hS V.obj.hom)
     (hfin' : RingHom.Finite ((pushforwardAlgebra B S hS N'.obj).algebraMap (op V))) :
     IsFinite B S hS N'.obj.hom.hom := by
@@ -196,7 +189,7 @@ theorem isFinite_of_finite_algebraMap_chart {X : AlgebraicSpaces B S hS} (N' : A
   exact of_isPullback_of_isEtale_of_isSurjective B S hS (fun f => IsFinite B S hS f)
     (fun e k hk => isFinite_comp B S hS
       (isFinite_of_isClosedImmersion B S hS e.hom (isClosedImmersion_of_isIso B S hS e.hom)) hk)
-    (hQ := isFinite_isLocalAtTarget_fppf.{u, u} B S hS) N'.obj.left.property X.property
+    (hQ := isFinite_isLocalAtTarget_fppf.{u, u} B S hS) N'.obj.left.2 X.2
     (isAlgebraicSpace_yoneda B S hS _) (hrep'.isPullback V.obj.hom) haE haS
     (isFinite_yoneda_map_of_isFinite (p := sndN') hsF)
 
@@ -204,8 +197,8 @@ theorem isFinite_of_finite_algebraMap_chart {X : AlgebraicSpaces B S hS} (N' : A
 as soon as its map on functions over one affine surjective étale chart is injective. -/
 theorem isSurjective_of_injective_appTop_chart {X : AlgebraicSpaces B S hS}
     (N N' : AffineOver B S hS X) (hN : IsIntegralHom B S hS N.obj.hom.hom) (h : N.obj ⟶ N'.obj)
-    (V : SmallEtale B S hS X.obj)
-    (hVaff : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj V))
+    (V : SmallEtale B S hS X.1)
+    (hVaff : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj V))
     (haE : IsEtale B S hS V.obj.hom) (haS : IsSurjective B S hS V.obj.hom)
     (hrep : yoneda.relativelyRepresentable N.obj.hom.hom)
     (hrep' : yoneda.relativelyRepresentable N'.obj.hom.hom)
@@ -219,16 +212,16 @@ theorem isSurjective_of_injective_appTop_chart {X : AlgebraicSpaces B S hS}
   have hN'Vaff : IsAffine (F.obj (hrep'.pullback V.obj.hom)) :=
     isAffine_smallBaseChange_obj B S hS N'.obj.hom hrep' N'.property V hVaff
   have hUaff : IsAffine (F.obj V.obj.left) := hVaff
-  obtain ⟨W, p, q, hpb, -, hp⟩ := hN V.obj.left hVaff V.obj.hom
-  obtain ⟨e, he⟩ := exists_iso_comp_toScheme_map_snd B S hS N.obj.hom hrep V.obj.hom p q hpb
-  have hsnd : _root_.AlgebraicGeometry.IsIntegralHom (F.map (hrep.snd V.obj.hom)) := by
-    change _root_.AlgebraicGeometry.IsIntegralHom
-      ((BigFppfOver.toScheme B S hS).map (hrep.snd V.obj.hom))
+  obtain ⟨W, p, q, hpb, -, hp⟩ := hN V.1.left hVaff V.1.hom
+  obtain ⟨e, he⟩ := exists_iso_comp_toScheme_map_snd B S hS N.obj.hom hrep V.1.hom p q hpb
+  have hsnd : _root_.AlgebraicGeometry.IsIntegralHom (F.map (hrep.snd V.1.hom)) := by
+    show _root_.AlgebraicGeometry.IsIntegralHom
+      ((BigFppfOver.toScheme B S hS).map (hrep.snd V.1.hom))
     rw [he]
     infer_instance
-  have happ : (F.map (hrep.snd V.obj.hom)).appTop.hom.IsIntegral :=
+  have happ : (F.map (hrep.snd V.1.hom)).appTop.hom.IsIntegral :=
     hsnd.isIntegral_app ⊤ (isAffineOpen_top _)
-  have hcomp : (F.map (hrep.snd V.obj.hom)).appTop =
+  have hcomp : (F.map (hrep.snd V.1.hom)).appTop =
       (F.map (hrep'.snd V.obj.hom)).appTop ≫ (F.map m).appTop := by
     rw [← Scheme.Hom.comp_appTop, ← F.map_comp, smallBaseChangeOverMap_snd]
   have hmint : (F.map m).appTop.hom.IsIntegral := by
@@ -245,13 +238,12 @@ theorem isSurjective_of_injective_appTop_chart {X : AlgebraicSpaces B S hS}
       (Topology.fppf.precoverage.{u, u} B S hS) :=
     (surjective_isLocalAtTarget_fpqc.{u, u} B S hS).of_le
       (fppfPrecoverage_le_fpqcPrecoverage B S hS)
-  obtain ⟨hfstN'e, hfstN's⟩ := isEtale_and_isSurjective_fst_of_isPullback B S hS
-    N'.obj.left.property
-    X.property (isAlgebraicSpace_yoneda B S hS _) (isAlgebraicSpace_yoneda B S hS _)
+  obtain ⟨hfstN'e, hfstN's⟩ := isEtale_and_isSurjective_fst_of_isPullback B S hS N'.obj.left.2
+    X.2 (isAlgebraicSpace_yoneda B S hS _) (isAlgebraicSpace_yoneda B S hS _)
     (hrep'.isPullback V.obj.hom) haE haS
   exact of_isPullback_of_isEtale_of_isSurjective B S hS (fun f => IsSurjective B S hS f)
     (fun e k hk => isSurjective_comp B S hS (isSurjective_of_isIso B S hS e.hom) hk)
-    (hQ := hloc) N.obj.left.property N'.obj.left.property (isAlgebraicSpace_yoneda B S hS _)
+    (hQ := hloc) N.obj.left.2 N'.obj.left.2 (isAlgebraicSpace_yoneda B S hS _)
     (isPullback_smallBaseChangeOverMap B S hS h hrep hrep' V) hfstN'e hfstN's
     (isSurjective_yoneda_map B S hS m hmsurj)
 
@@ -260,11 +252,11 @@ over `X`, and `w : W ⟶ N` an open immersion from a quasi-compact algebraic spa
 type over `X`. Then there are an algebraic space `N'` finite over `X` and a surjective morphism
 `h : N ⟶ N'` over `X` such that `w ≫ h` is an open immersion. -/
 theorem exists_isFinite_isOpenImmersion_comp_of_isIntegralHom
-    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.obj)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj)
+    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.1)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1)
     (N : AffineOver B S hS X) (hN : IsIntegralHom B S hS N.obj.hom.hom)
     {W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hW : IsAlgebraicSpace B S hS W)
-    (w : W ⟶ N.obj.left.obj) (hw : IsOpenImmersion B S hS w)
+    (w : W ⟶ N.obj.left.1) (hw : IsOpenImmersion B S hS w)
     (hWqc : IsQuasiCompactSpace B S hS W)
     (hWlft : IsLocallyOfFiniteType B S hS (w ≫ N.obj.hom.hom)) :
     ∃ (N' : AffineOver B S hS X) (h : N.obj ⟶ N'.obj),
@@ -272,10 +264,10 @@ theorem exists_isFinite_isOpenImmersion_comp_of_isIntegralHom
         IsSurjective B S hS h.left.hom := by
   classical
   obtain ⟨U, a, hUaff, hasurj, haet⟩ :=
-    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.obj X.property).mp hXqc
-  let V : SmallEtale B S hS X.obj :=
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.1 X.2).mp hXqc
+  let V : SmallEtale B S hS X.1 :=
     ⟨CostructuredArrow.mk a, (isEtale_iff_presheaf_of_yoneda B S hS a).1 haet⟩
-  have hVaff : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj V) :=
+  have hVaff : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj V) :=
     hUaff
   have haE : IsEtale B S hS a := haet
   have haS : IsSurjective B S hS a := isSurjective_of_presheafSurjective B S hS a hasurj
@@ -284,10 +276,8 @@ theorem exists_isFinite_isOpenImmersion_comp_of_isIntegralHom
     relativelyRepresentable_of_isAffineHom B S hS N.obj.hom N.property
   have hAq : A.IsQuasicoherent :=
     isQuasicoherent_pushforwardAlgebra_of_qcqs B S hS N.obj.hom
-      (isQuasiCompact_of_isAffineHom' B S hS N.obj.hom.hom N.obj.left.property X.property
-          N.property)
-      (isQuasiSeparated_of_isAffineHom B S hS N.obj.hom.hom N.obj.left.property X.property
-          N.property)
+      (isQuasiCompact_of_isAffineHom' B S hS N.obj.hom.hom N.obj.left.2 X.2 N.property)
+      (isQuasiSeparated_of_isAffineHom B S hS N.obj.hom.hom N.obj.left.2 X.2 N.property)
   have hAint : A.IsIntegral := isIntegral_pushforwardAlgebra_of_isIntegralHom B S hS N.obj.hom hN
   have hAb : AlgebraSheaf.SectionsBelowCutoff B S hS A :=
     sectionsBelowCutoff_pushforwardAlgebra B S hS N.obj
@@ -308,10 +298,9 @@ theorem exists_isFinite_isOpenImmersion_comp_of_isIntegralHom
     exact hsqW.paste_vert (hrep.isPullback V.obj.hom)
   have hWVlft : LocallyOfFiniteType (F.map (q ≫ sndN)) :=
     (isLocallyOfFiniteType_yoneda_map_iff B S hS _).1
-      (IsLocallyOfFiniteType.of_isPullback B S hS hsqWX.flip hW X.property hWlft)
+      (IsLocallyOfFiniteType.of_isPullback B S hS hsqWX.flip hW X.2 hWlft)
   have hWVqc : CompactSpace (F.obj WV) := by
-    have hP := isQuasiCompactSpace_pullback B S hS B.contains_terminal (w ≫
-        N.obj.hom.hom) a hW X.property
+    have hP := isQuasiCompactSpace_pullback B S hS B.contains_terminal (w ≫ N.obj.hom.hom) a hW X.2
       hWqc (isQuasiCompactSpace_yoneda_obj B S hS (U := U) inferInstance) hXqs
     exact compactSpace_of_isQuasiCompactSpace_yoneda_obj B S hS
       (IsQuasiCompactSpace.of_iso B S hS hP
@@ -322,7 +311,7 @@ theorem exists_isFinite_isOpenImmersion_comp_of_isIntegralHom
   obtain ⟨C, hC⟩ := exists_finiteSubalgebra_forall_mem B S hS X hXqc hXqs A hAq hAint hVaff
     (G.image eV.inv.hom)
   let A' : QuasicoherentAlgebra B S hS X :=
-    ⟨(C.obj : AlgebraSheaf.{u, u} B S hS X.obj X.property), C.property.1⟩
+    ⟨(C.obj : AlgebraSheaf.{u, u} B S hS X.1 X.2), C.property.1⟩
   have hA'b : AlgebraSheaf.SectionsBelowCutoff B S hS A'.obj := fun V' =>
     lt_of_le_of_lt (Cardinal.mk_le_of_injective
       (AlgebraSheaf.injective_subobject_arrow_app C.obj (op V'))) (hAb V')
@@ -348,11 +337,11 @@ theorem exists_isFinite_isOpenImmersion_comp_of_isIntegralHom
     rw [happ, hφapp]
     rfl
   have hio1 : ∀ z, iso.inv.right.hom.app (op V) (iso.hom.right.hom.app (op V) z) = z := fun z => by
-    change ((iso.hom ≫ iso.inv).right.hom.app (op V)) z = z
+    show ((iso.hom ≫ iso.inv).right.hom.app (op V)) z = z
     rw [iso.hom_inv_id]
     rfl
   have hio2 : ∀ z, iso.hom.right.hom.app (op V) (iso.inv.right.hom.app (op V) z) = z := fun z => by
-    change ((iso.inv ≫ iso.hom).right.hom.app (op V)) z = z
+    show ((iso.inv ≫ iso.hom).right.hom.app (op V)) z = z
     rw [iso.inv_hom_id]
     rfl
   have hinj : Function.Injective (F.map m).appTop.hom := by
@@ -369,7 +358,7 @@ theorem exists_isFinite_isOpenImmersion_comp_of_isIntegralHom
     intro g hg
     obtain ⟨c, hc⟩ := hC (eV.inv g) (Finset.mem_image_of_mem _ hg)
     refine ⟨eV'.hom (iso.inv.right.hom.app (op V) c), ?_⟩
-    change (F.map m).appTop (eV'.hom (iso.inv.right.hom.app (op V) c)) = g
+    show (F.map m).appTop (eV'.hom (iso.inv.right.hom.app (op V) c)) = g
     refine (hpt _).trans ?_
     rw [Iso.hom_inv_id_apply, hio2, hc]
     exact ConcreteCategory.congr_hom eV.inv_hom_id g
@@ -377,9 +366,8 @@ theorem exists_isFinite_isOpenImmersion_comp_of_isIntegralHom
   let fstN' := hrep'.fst V.obj.hom
   have hsndm : m ≫ sndN' = sndN := smallBaseChangeOverMap_snd B S hS h hrep hrep' V
   have hsq2 := isPullback_smallBaseChangeOverMap B S hS h hrep hrep' V
-  obtain ⟨hfstN'e, hfstN's⟩ := isEtale_and_isSurjective_fst_of_isPullback B S hS
-    N'.obj.left.property
-    X.property (isAlgebraicSpace_yoneda B S hS _) (isAlgebraicSpace_yoneda B S hS _)
+  obtain ⟨hfstN'e, hfstN's⟩ := isEtale_and_isSurjective_fst_of_isPullback B S hS N'.obj.left.2
+    X.2 (isAlgebraicSpace_yoneda B S hS _) (isAlgebraicSpace_yoneda B S hS _)
     (hrep'.isPullback V.obj.hom) haE haS
   refine ⟨N', h, ?_, ?_, ?_⟩
   · refine isFinite_of_finite_algebraMap_chart B S hS N' V hVaff haE haS ?_
@@ -398,7 +386,7 @@ theorem exists_isFinite_isOpenImmersion_comp_of_isIntegralHom
     have := openImmersion_isLocalAtTarget_fppf.{u, u} B S hS
     exact of_isPullback_of_isEtale_of_isSurjective B S hS (fun f => IsOpenImmersion B S hS f)
       (fun e k hk => isOpenImmersion_comp B S hS _ _ (isOpenImmersion_of_isIso B S hS e.hom) hk)
-      hW N'.obj.left.property (isAlgebraicSpace_yoneda B S hS _) hsqA hfstN'e hfstN's
+      hW N'.obj.left.2 (isAlgebraicSpace_yoneda B S hS _) hsqA hfstN'e hfstN's
       (isOpenImmersion_yoneda_map B S hS _ hopen)
   · exact isSurjective_of_injective_appTop_chart B S hS N N' hN h V hVaff haE haS hrep hrep' hinj
 

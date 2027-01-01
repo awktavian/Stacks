@@ -120,13 +120,13 @@ theorem isEquidimensional_restrictedFamily {X S U V : Scheme.{u}} (f : X ⟶ S)
     letI : LocallyOfFiniteType fU := by
       let : LocallyOfFiniteType (fU ≫ i) := h ▸ inferInstance
       exact locallyOfFiniteType_of_comp fU i
-    IsEquidimensional fU r (restrictedFamily f fU j i h r α).val := by
+    IsEquidimensional fU r (restrictedFamily f fU j i h r α).1 := by
   have : IsLocallyNoetherian V := isLocallyNoetherian_of_isOpenImmersion i
   have : LocallyOfFiniteType fU := locallyOfFiniteType_of_openSquare f fU j i h
   obtain ⟨W, hsupport, hdim⟩ := hα
   refine ⟨W.comap j, ?_, ?_⟩
   · intro z hz
-    have hz' : j z ∈ j '' supportOfFamily fU (restrictedFamily f fU j i h r α).val := ⟨z, hz, rfl⟩
+    have hz' : j z ∈ j '' supportOfFamily fU (restrictedFamily f fU j i h r α).1 := ⟨z, hz, rfl⟩
     rw [image_supportOfFamily_restrictedFamily f fU j i h r α] at hz'
     rw [Scheme.IdealSheafData.support_comap]
     exact hsupport hz'.2
@@ -166,7 +166,7 @@ theorem isEquidimensional_restrictedFamily {X S U V : Scheme.{u}} (f : X ⟶ S)
 enlarged. -/
 private theorem topologicalKrullDimAt_le_of_subset {T : Type*} [TopologicalSpace T]
     {D D' : Set T} (hD : D' ⊆ D) (x : D') :
-    topologicalKrullDimAt ↥D' x ≤ topologicalKrullDimAt ↥D ⟨x.val, hD x.property⟩ :=
+    topologicalKrullDimAt ↥D' x ≤ topologicalKrullDimAt ↥D ⟨x.1, hD x.2⟩ :=
   topologicalKrullDimAt_le_of_isEmbedding (Topology.IsEmbedding.inclusion hD) x
 
 /-- A subset `D` of `X` has *relative dimension at most `r`* over `S` along `f : X ⟶ S` if at
@@ -279,7 +279,7 @@ private theorem supportOfFamily_restrictedFamily_eq_preimage {X S U V : Scheme.{
     [LocallyOfFiniteType f] (fU : U ⟶ V) [LocallyOfFiniteType fU] (j : U ⟶ X)
     [IsOpenImmersion j] (i : V ⟶ S) [IsOpenImmersion i] (h : j ≫ f = fU ≫ i) (r : ℕ)
     (α : FamilyOfCycles f r) :
-    supportOfFamily fU (restrictedFamily f fU j i h r α).val =
+    supportOfFamily fU (restrictedFamily f fU j i h r α).1 =
       j.base ⁻¹' supportOfFamily f α := by
   ext u
   rw [Set.mem_preimage, ← j.isOpenEmbedding.injective.mem_set_image,
@@ -305,7 +305,7 @@ theorem isEquidimensional_iff_forall_restrictedFamily {X S : Scheme.{u}} (f : X 
         letI : LocallyOfFiniteType (fU t) := by
           let : LocallyOfFiniteType (fU t ≫ i t) := h t ▸ inferInstance
           exact locallyOfFiniteType_of_comp (fU t) (i t)
-        IsEquidimensional (fU t) r (restrictedFamily f (fU t) (j t) (i t) (h t) r α).val := by
+        IsEquidimensional (fU t) r (restrictedFamily f (fU t) (j t) (i t) (h t) r α).1 := by
   have hnoeth : ∀ t, IsLocallyNoetherian (V t) := fun t => by
     let : IsOpenImmersion (i t) := hi t
     exact isLocallyNoetherian_of_isOpenImmersion (i t)
@@ -315,7 +315,7 @@ theorem isEquidimensional_iff_forall_restrictedFamily {X S : Scheme.{u}} (f : X 
     exact locallyOfFiniteType_of_openSquare f (fU t) (j t) (i t) (h t)
   have key : ∀ t,
       letI := hj t; letI := hi t; letI := hnoeth t; letI := hinst t
-      IsEquidimensional (fU t) r (restrictedFamily f (fU t) (j t) (i t) (h t) r α).val ↔
+      IsEquidimensional (fU t) r (restrictedFamily f (fU t) (j t) (i t) (h t) r α).1 ↔
         RelativeDimensionLEOn (fU t) ((j t).base ⁻¹' closure (supportOfFamily f α)) r := by
     intro t
     let : IsOpenImmersion (j t) := hj t
@@ -417,11 +417,11 @@ theorem RelativeDimensionLEOn.union {X S : Scheme.{u}} {f : X ⟶ S} {D₁ D₂ 
   set E : Set X := (D₁ ∪ D₂) ∩ f ⁻¹' {s} with hE
   have hcover : (Subtype.val : ↥E → X) ⁻¹' D₁ ∪ (Subtype.val : ↥E → X) ⁻¹' D₂ = Set.univ := by
     ext z
-    simpa only [Set.mem_union, Set.mem_preimage, Set.mem_univ, iff_true] using z.property.1
+    simpa only [Set.mem_union, Set.mem_preimage, Set.mem_univ, iff_true] using z.2.1
   have hdim : ∀ D : Set X, D ⊆ D₁ ∪ D₂ → topologicalKrullDim ((Subtype.val : ↥E → X) ⁻¹' D) =
       topologicalKrullDim ↥(D ∩ f ⁻¹' {s}) := fun D hD => by
     rw [show (Subtype.val : ↥E → X) ⁻¹' D = (Subtype.val : ↥E → X) ⁻¹' (D ∩ f ⁻¹' {s}) from
-      Set.ext fun z => ⟨fun hz => ⟨hz, z.property.2⟩, fun hz => hz.1⟩]
+      Set.ext fun z => ⟨fun hz => ⟨hz, z.2.2⟩, fun hz => hz.1⟩]
     exact topologicalKrullDim_preimage_val E _ (Set.inter_subset_inter_left _ hD)
   refine (topologicalKrullDim_le_max_of_union_eq_univ (hc₁.preimage continuous_subtype_val)
     (hc₂.preimage continuous_subtype_val) hcover).trans (max_le ?_ ?_)

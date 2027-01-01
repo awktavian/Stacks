@@ -181,7 +181,6 @@ variable {F : Type*} [Field F] {A B : Type*} [Ring A] [Algebra F A] [Ring B] [Al
   {𝒜 : ℤ → Submodule F A} [_root_.GradedAlgebra 𝒜] {ℬ : ℤ → Submodule F B}
   [_root_.GradedAlgebra ℬ]
 
-omit [_root_.GradedAlgebra 𝒜] in
 /-- The degreewise projective bundle map is additive. -/
 theorem degreewiseMap_add {φ : A →ₐ[F] B} (hφ : ∀ n, ∀ a ∈ 𝒜 n, φ a ∈ ℬ n) {ξ : B}
     (hξ : ξ ∈ ℬ 2) (r : ℕ) (n : ℤ) (a a' : ∀ i : Fin r, 𝒜 (n - 2 * ((i : ℕ) : ℤ))) :
@@ -192,7 +191,6 @@ theorem degreewiseMap_add {φ : A →ₐ[F] B} (hφ : ∀ n, ∀ a ∈ 𝒜 n, �
   simp only [Stacks.WeilDeRham.coe_degreewiseMap, Submodule.coe_add, Pi.add_apply, map_add,
     mul_add, Finset.sum_add_distrib]
 
-omit [_root_.GradedAlgebra 𝒜] in
 /-- On a family `(a_j)` concentrated in the index `i`, the degreewise projective bundle map is
 `ξ^i φ(a_i)`. -/
 theorem coe_degreewiseMap_of_forall_ne {φ : A →ₐ[F] B} (hφ : ∀ n, ∀ a ∈ 𝒜 n, φ a ∈ ℬ n)
@@ -203,7 +201,6 @@ theorem coe_degreewiseMap_of_forall_ne {φ : A →ₐ[F] B} (hφ : ∀ n, ∀ a 
       rw [ha j hj, ZeroMemClass.coe_zero, map_zero, mul_zero])
     (by simp)]
 
-omit [_root_.GradedAlgebra 𝒜] in
 /-- Additivity of the degreewise projective bundle map, in the form of an induction step. -/
 theorem coe_degreewiseMap_eq_add {φ : A →ₐ[F] B} (hφ : ∀ n, ∀ a ∈ 𝒜 n, φ a ∈ ℬ n) {ξ : B}
     (hξ : ξ ∈ ℬ 2) (r : ℕ) (n : ℤ) {a a' a'' : ∀ i : Fin r, 𝒜 (n - 2 * ((i : ℕ) : ℤ))}
@@ -213,7 +210,6 @@ theorem coe_degreewiseMap_eq_add {φ : A →ₐ[F] B} (hφ : ∀ n, ∀ a ∈ �
     (Stacks.WeilDeRham.degreewiseMap 𝒜 ℬ hφ hξ r n a'' : B) = x'' := by
   rw [h, hx, degreewiseMap_add, Submodule.coe_add, ha, ha']
 
-omit [_root_.GradedAlgebra 𝒜] in
 /-- The degreewise projective bundle map vanishes on `0`. -/
 theorem coe_degreewiseMap_eq_zero {φ : A →ₐ[F] B} (hφ : ∀ n, ∀ a ∈ 𝒜 n, φ a ∈ ℬ n) {ξ : B}
     (hξ : ξ ∈ ℬ 2) (r : ℕ) (n : ℤ) {a : ∀ i : Fin r, 𝒜 (n - 2 * ((i : ℕ) : ℤ))} (h : a = 0)
@@ -232,17 +228,16 @@ variable {X S : Scheme.{u}} (f : X ⟶ S)
 /-- The product of two classes of pure bidegree is the cup product of pure bidegrees, read in the
 degree `n'` for `n + m = n'`. -/
 private theorem of_of_mul_of_of {n m n' : ℤ} (h : n + m = n') (i : HodgeBidegreeInt n)
-    (j : HodgeBidegreeInt m) (ξ : hodgeCohomologyComponent (formsAlgebras f) i.val.1 (i.val.2 : ℤ))
-    (ζ : hodgeCohomologyComponent (formsAlgebras f) j.val.1 (j.val.2 : ℤ)) :
+    (j : HodgeBidegreeInt m) (ξ : hodgeCohomologyComponent (formsAlgebras f) i.1.1 (i.1.2 : ℤ))
+    (ζ : hodgeCohomologyComponent (formsAlgebras f) j.1.1 (j.1.2 : ℤ)) :
     DirectSum.of (hodgePiece (formsAlgebras f)) n (DirectSum.of _ i ξ) *
         DirectSum.of (hodgePiece (formsAlgebras f)) m (DirectSum.of _ j ζ) =
       DirectSum.of (hodgePiece (formsAlgebras f)) n'
         (DirectSum.of (fun k : HodgeBidegreeInt n' =>
-            (hodgeCohomologyComponent (formsAlgebras f) k.val.1 (k.val.2 : ℤ) : Type u))
-          ⟨(i.val.1 + j.val.1, i.val.2 + j.val.2), (hodgeBidegreeInt_add i j).trans h⟩
-          (reindexHodgeDeg (formsAlgebras f) (Nat.cast_add i.val.2 j.val.2).symm
-            (hodgeCohomologyCup (formsAlgebras f) i.val.1 j.val.1 (i.val.2 : ℤ) (j.val.2 : ℤ) ξ
-                ζ))) := by
+            (hodgeCohomologyComponent (formsAlgebras f) k.1.1 (k.1.2 : ℤ) : Type u))
+          ⟨(i.1.1 + j.1.1, i.1.2 + j.1.2), (hodgeBidegreeInt_add i j).trans h⟩
+          (reindexHodgeDeg (formsAlgebras f) (Nat.cast_add i.1.2 j.1.2).symm
+            (hodgeCohomologyCup (formsAlgebras f) i.1.1 j.1.1 (i.1.2 : ℤ) (j.1.2 : ℤ) ξ ζ))) := by
   subst h
   rw [hodgeAlgebra_of_mul_of, hodgePieceMul_of]
 
@@ -252,11 +247,11 @@ private theorem of_of_mul_of_of {n m n' : ℤ} (h : n + m = n') (i : HodgeBidegr
 theorem hodgeFirstChernClassModule_pow (L : Stacks.Picard.ofScheme X) (p : ℕ) :
     (DirectSum.of (hodgePiece (formsAlgebras f)) 2
       (DirectSum.of (fun i : HodgeBidegreeInt 2 =>
-          (hodgeCohomologyComponent (formsAlgebras f) i.val.1 (i.val.2 : ℤ) : Type u))
+          (hodgeCohomologyComponent (formsAlgebras f) i.1.1 (i.1.2 : ℤ) : Type u))
         bidegreeOneOne (hodgeFirstChernClassModule f L))) ^ p =
       DirectSum.of (hodgePiece (formsAlgebras f)) (2 * (p : ℤ))
         (DirectSum.of (fun i : HodgeBidegreeInt (2 * (p : ℤ)) =>
-            (hodgeCohomologyComponent (formsAlgebras f) i.val.1 (i.val.2 : ℤ) : Type u))
+            (hodgeCohomologyComponent (formsAlgebras f) i.1.1 (i.1.2 : ℤ) : Type u))
           ⟨(p, p), by push_cast; ring⟩ (hodgeFirstChernClassPow f L p)) := by
   induction p with
   | zero =>
@@ -279,7 +274,7 @@ variable (k) in
 def projectiveSpaceHodgeClass (r : ℕ) : hodgeAlgebra (formsAlgebras (projToSpecCoeff k r)) :=
   DirectSum.of (hodgePiece (formsAlgebras (projToSpecCoeff k r))) 2
     (DirectSum.of (fun i : HodgeBidegreeInt 2 =>
-        (hodgeCohomologyComponent (formsAlgebras (projToSpecCoeff k r)) i.val.1 (i.val.2 : ℤ) :
+        (hodgeCohomologyComponent (formsAlgebras (projToSpecCoeff k r)) i.1.1 (i.1.2 : ℤ) :
           Type u))
       bidegreeOneOne
       (hodgeFirstChernClassModule (projToSpecCoeff k r)
@@ -295,34 +290,19 @@ theorem picardClassOf_projectiveTwistOne (r : ℕ) :
   rfl
 
 variable (k) in
-/-- `ξ₀` is the Hodge first Chern class of
-`Stacks.AlgebraicGeometry.ProjectiveSpaceHodge.projectiveTwistingSheafOnePicardClass`, the class of
-`𝒪(1)` for which the Hodge cohomology of `ℙʳ_k` is computed. -/
-theorem projectiveSpaceHodgeClass_eq (r : ℕ) :
-    projectiveSpaceHodgeClass k r =
-      DirectSum.of (hodgePiece (formsAlgebras (projToSpecCoeff k r))) 2
-        (DirectSum.of (fun i : HodgeBidegreeInt 2 =>
-            (hodgeCohomologyComponent (formsAlgebras (projToSpecCoeff k r)) i.val.1
-              (i.val.2 : ℤ) : Type u))
-          bidegreeOneOne
-          (hodgeFirstChernClassModule (projToSpecCoeff k r)
-            (projectiveTwistingSheafOnePicardClass k r))) :=
-  rfl
-
-variable (k) in
 /-- A basis of the line `H^i(ℙʳ_k, Ω^i)`, `i ≤ r`, whose vector is the cup power
 `c₁^{Hodge}(𝒪(1))^i` ([Stacks, Tag 0FMI]). -/
 def projectiveSpaceHodgeBasis (r : ℕ) (i : Fin (r + 1)) :
     Module.Basis (Fin 1) k
       (hodgeCohomologyComponent (formsAlgebras (projToSpecCoeff k r)) (i : ℕ) ((i : ℕ) : ℤ)) :=
-  (exists_basis_hodgeFirstChernClassPow k r i (Nat.lt_succ_iff.mp i.isLt)).choose
+  (exists_basis_hodgeFirstChernClassPow k r i (Nat.lt_succ_iff.mp i.2)).choose
 
 variable (k) in
 /-- The vector of `Stacks.HodgeWeil.projectiveSpaceHodgeBasis` is `c₁^{Hodge}(𝒪(1))^i`. -/
 theorem projectiveSpaceHodgeBasis_zero (r : ℕ) (i : Fin (r + 1)) :
     projectiveSpaceHodgeBasis k r i 0 = hodgeFirstChernClassPow (projToSpecCoeff k r)
       (projectiveTwistingSheafOnePicardClass k r) i :=
-  (exists_basis_hodgeFirstChernClassPow k r i (Nat.lt_succ_iff.mp i.isLt)).choose_spec
+  (exists_basis_hodgeFirstChernClassPow k r i (Nat.lt_succ_iff.mp i.2)).choose_spec
 
 variable (k) in
 /-- **`ξ₀^i` is the basis vector of `H^i(ℙʳ_k, Ω^i)`**, in total degree `2i`, for `i ≤ r`. -/
@@ -330,12 +310,11 @@ theorem projectiveSpaceHodgeClass_pow (r : ℕ) (i : Fin (r + 1)) :
     projectiveSpaceHodgeClass k r ^ (i : ℕ) =
       DirectSum.of (hodgePiece (formsAlgebras (projToSpecCoeff k r))) (2 * ((i : ℕ) : ℤ))
         (DirectSum.of (fun j : HodgeBidegreeInt (2 * ((i : ℕ) : ℤ)) =>
-            (hodgeCohomologyComponent (formsAlgebras (projToSpecCoeff k r)) j.val.1 (j.val.2 : ℤ) :
+            (hodgeCohomologyComponent (formsAlgebras (projToSpecCoeff k r)) j.1.1 (j.1.2 : ℤ) :
               Type u))
-          ⟨((i : ℕ), (i : ℕ)), by push_cast; ring⟩ (projectiveSpaceHodgeBasis k r i 0)) :=
-  (congrArg (· ^ (i : ℕ)) (projectiveSpaceHodgeClass_eq k r)).trans
-    ((hodgeFirstChernClassModule_pow (projToSpecCoeff k r) _ (i : ℕ)).trans
-      (congrArg _ (congrArg _ (projectiveSpaceHodgeBasis_zero k r i).symm)))
+          ⟨((i : ℕ), (i : ℕ)), by push_cast; ring⟩ (projectiveSpaceHodgeBasis k r i 0)) := by
+  rw [projectiveSpaceHodgeBasis_zero, projectiveSpaceHodgeClass, picardClassOf_projectiveTwistOne]
+  exact hodgeFirstChernClassModule_pow (projToSpecCoeff k r) _ (i : ℕ)
 
 /-! ### The Künneth decomposition of `ℙʳ_k ×_k V` -/
 
@@ -344,19 +323,19 @@ decomposition of `H^n_{Hodge}(ℙʳ_k ×_k V)`: the summand of bidegrees `(i, i)
 bidegree `(i + c, i + d)`. -/
 def trivialBundleKunnethIndex (r : ℕ) (n : ℤ)
     (x : Σ i : Fin (r + 1), HodgeBidegreeInt (n - 2 * ((i : ℕ) : ℤ))) :
-    Σ j : HodgeBidegreeInt n, {y : (ℕ × ℕ) × (ℕ × ℕ) // hodgeBidegreeAdd y = j.val} :=
-  ⟨⟨((x.1 : ℕ) + x.2.val.1, (x.1 : ℕ) + x.2.val.2), by
-      have h := x.2.property
+    Σ j : HodgeBidegreeInt n, {y : (ℕ × ℕ) × (ℕ × ℕ) // hodgeBidegreeAdd y = j.1} :=
+  ⟨⟨((x.1 : ℕ) + x.2.1.1, (x.1 : ℕ) + x.2.1.2), by
+      have h := x.2.2
       dsimp only at h ⊢
       push_cast at h ⊢
       omega⟩,
-    ⟨(((x.1 : ℕ), (x.1 : ℕ)), x.2.val), rfl⟩⟩
+    ⟨(((x.1 : ℕ), (x.1 : ℕ)), x.2.1), rfl⟩⟩
 
 /-- The map `trivialBundleKunnethIndex r n` is injective. -/
 theorem injective_trivialBundleKunnethIndex (r : ℕ) (n : ℤ) :
     Function.Injective (trivialBundleKunnethIndex r n) := by
   rintro ⟨i, ⟨cd, h⟩⟩ ⟨i', ⟨cd', h'⟩⟩ he
-  have h2 := congrArg (fun z => z.2.val) he
+  have h2 := congrArg (fun z => z.2.1) he
   simp only [trivialBundleKunnethIndex, Prod.mk.injEq] at h2
   obtain ⟨⟨hi, -⟩, rfl⟩ := h2
   obtain rfl : i = i' := Fin.ext hi
@@ -374,46 +353,43 @@ variable {V : Scheme.{u}} (t : V ⟶ Spec (.of k)) (r : ℕ)
 `H^i(ℙʳ_k, Ω^i)`. -/
 def trivialBundleKunnethInclusion (n : ℤ) :
     (DirectSum (Σ i : Fin (r + 1), HodgeBidegreeInt (n - 2 * ((i : ℕ) : ℤ))) fun x =>
-        hodgeCohomologyComponent (formsAlgebras t) x.2.val.1 (x.2.val.2 : ℤ)) →ₗ[k]
+        hodgeCohomologyComponent (formsAlgebras t) x.2.1.1 (x.2.1.2 : ℤ)) →ₗ[k]
       DirectSum (HodgeBidegreeInt n) (fun j =>
-        DirectSum {y : (ℕ × ℕ) × (ℕ × ℕ) // hodgeBidegreeAdd y = j.val} fun y =>
-          hodgeCohomologyComponent (formsAlgebras (projToSpecCoeff k r)) y.val.1.1
-              (y.val.1.2 : ℤ) ⊗[k]
-            hodgeCohomologyComponent (formsAlgebras t) y.val.2.1 (y.val.2.2 : ℤ)) :=
+        DirectSum {y : (ℕ × ℕ) × (ℕ × ℕ) // hodgeBidegreeAdd y = j.1} fun y =>
+          hodgeCohomologyComponent (formsAlgebras (projToSpecCoeff k r)) y.1.1.1 (y.1.1.2 : ℤ) ⊗[k]
+            hodgeCohomologyComponent (formsAlgebras t) y.1.2.1 (y.1.2.2 : ℤ)) :=
   DirectSum.toModule k _ _ fun x =>
     DirectSum.lof k (HodgeBidegreeInt n) (fun j =>
-        DirectSum {y : (ℕ × ℕ) × (ℕ × ℕ) // hodgeBidegreeAdd y = j.val} fun y =>
-          hodgeCohomologyComponent (formsAlgebras (projToSpecCoeff k r)) y.val.1.1
-              (y.val.1.2 : ℤ) ⊗[k]
-            hodgeCohomologyComponent (formsAlgebras t) y.val.2.1 (y.val.2.2 : ℤ))
+        DirectSum {y : (ℕ × ℕ) × (ℕ × ℕ) // hodgeBidegreeAdd y = j.1} fun y =>
+          hodgeCohomologyComponent (formsAlgebras (projToSpecCoeff k r)) y.1.1.1 (y.1.1.2 : ℤ) ⊗[k]
+            hodgeCohomologyComponent (formsAlgebras t) y.1.2.1 (y.1.2.2 : ℤ))
         (trivialBundleKunnethIndex r n x).1 ∘ₗ
       DirectSum.lof k _ (fun y : {y : (ℕ × ℕ) × (ℕ × ℕ) //
-            hodgeBidegreeAdd y = (trivialBundleKunnethIndex r n x).1.val} =>
-          hodgeCohomologyComponent (formsAlgebras (projToSpecCoeff k r)) y.val.1.1
-              (y.val.1.2 : ℤ) ⊗[k]
-            hodgeCohomologyComponent (formsAlgebras t) y.val.2.1 (y.val.2.2 : ℤ))
+            hodgeBidegreeAdd y = (trivialBundleKunnethIndex r n x).1.1} =>
+          hodgeCohomologyComponent (formsAlgebras (projToSpecCoeff k r)) y.1.1.1 (y.1.1.2 : ℤ) ⊗[k]
+            hodgeCohomologyComponent (formsAlgebras t) y.1.2.1 (y.1.2.2 : ℤ))
         (trivialBundleKunnethIndex r n x).2 ∘ₗ
       TensorProduct.mk k
         (hodgeCohomologyComponent (formsAlgebras (projToSpecCoeff k r)) (x.1 : ℕ) ((x.1 : ℕ) : ℤ))
-        (hodgeCohomologyComponent (formsAlgebras t) x.2.val.1 (x.2.val.2 : ℤ)) (b x.1 0)
+        (hodgeCohomologyComponent (formsAlgebras t) x.2.1.1 (x.2.1.2 : ℤ)) (b x.1 0)
 
 /-- The inclusion into the Künneth decomposition sends `v` in the summand of index `x` to
 `b x.1 0 ⊗ₜ v` in the summand `trivialBundleKunnethIndex r n x`. -/
 theorem trivialBundleKunnethInclusion_lof (n : ℤ)
     (x : Σ i : Fin (r + 1), HodgeBidegreeInt (n - 2 * ((i : ℕ) : ℤ)))
-    (v : hodgeCohomologyComponent (formsAlgebras t) x.2.val.1 (x.2.val.2 : ℤ)) :
+    (v : hodgeCohomologyComponent (formsAlgebras t) x.2.1.1 (x.2.1.2 : ℤ)) :
     trivialBundleKunnethInclusion t r b n (DirectSum.lof k _ _ x v) =
       DirectSum.lof k (HodgeBidegreeInt n) (fun j =>
-          DirectSum {y : (ℕ × ℕ) × (ℕ × ℕ) // hodgeBidegreeAdd y = j.val} fun y =>
-            hodgeCohomologyComponent (formsAlgebras (projToSpecCoeff k r)) y.val.1.1
-                (y.val.1.2 : ℤ) ⊗[k]
-              hodgeCohomologyComponent (formsAlgebras t) y.val.2.1 (y.val.2.2 : ℤ))
+          DirectSum {y : (ℕ × ℕ) × (ℕ × ℕ) // hodgeBidegreeAdd y = j.1} fun y =>
+            hodgeCohomologyComponent (formsAlgebras (projToSpecCoeff k r)) y.1.1.1
+                (y.1.1.2 : ℤ) ⊗[k]
+              hodgeCohomologyComponent (formsAlgebras t) y.1.2.1 (y.1.2.2 : ℤ))
         (trivialBundleKunnethIndex r n x).1
         (DirectSum.lof k _ (fun y : {y : (ℕ × ℕ) × (ℕ × ℕ) //
-              hodgeBidegreeAdd y = (trivialBundleKunnethIndex r n x).1.val} =>
-            hodgeCohomologyComponent (formsAlgebras (projToSpecCoeff k r)) y.val.1.1
-                (y.val.1.2 : ℤ) ⊗[k]
-              hodgeCohomologyComponent (formsAlgebras t) y.val.2.1 (y.val.2.2 : ℤ))
+              hodgeBidegreeAdd y = (trivialBundleKunnethIndex r n x).1.1} =>
+            hodgeCohomologyComponent (formsAlgebras (projToSpecCoeff k r)) y.1.1.1
+                (y.1.1.2 : ℤ) ⊗[k]
+              hodgeCohomologyComponent (formsAlgebras t) y.1.2.1 (y.1.2.2 : ℤ))
           (trivialBundleKunnethIndex r n x).2 (b x.1 0 ⊗ₜ v)) :=
   DirectSum.toModule_lof k _ _
 
@@ -425,7 +401,7 @@ theorem bijective_trivialBundleKunnethInclusion (n : ℤ) :
   refine bijective_of_lof_eq_lof_lof_of_injective _ (injective_trivialBundleKunnethIndex r n)
     (fun x => TensorProduct.mk k
       (hodgeCohomologyComponent (formsAlgebras (projToSpecCoeff k r)) (x.1 : ℕ) ((x.1 : ℕ) : ℤ))
-      (hodgeCohomologyComponent (formsAlgebras t) x.2.val.1 (x.2.val.2 : ℤ)) (b x.1 0))
+      (hodgeCohomologyComponent (formsAlgebras t) x.2.1.1 (x.2.1.2 : ℤ)) (b x.1 0))
     (fun x => bijective_tensorProductMk_of_basis (b x.1))
     ?_ (trivialBundleKunnethInclusion_lof t r b n)
   rintro ⟨⟨m, s⟩, hj⟩ ⟨⟨⟨a, a'⟩, ⟨c, d⟩⟩, hy⟩ hne
@@ -448,23 +424,23 @@ theorem bijective_trivialBundleKunnethInclusion (n : ℤ) :
 decomposition, for a basis `b_i` of `H^i(ℙʳ_k, Ω^i)`. -/
 def trivialBundleKunnethMap (n : ℤ) :
     (DirectSum (Σ i : Fin (r + 1), HodgeBidegreeInt (n - 2 * ((i : ℕ) : ℤ))) fun x =>
-        hodgeCohomologyComponent (formsAlgebras t) x.2.val.1 (x.2.val.2 : ℤ)) →ₗ[k]
+        hodgeCohomologyComponent (formsAlgebras t) x.2.1.1 (x.2.1.2 : ℤ)) →ₗ[k]
       DirectSum (HodgeBidegreeInt n) fun j =>
         hodgeCohomologyComponent
           (formsAlgebras (pullback.fst (projToSpecCoeff k r) t ≫ projToSpecCoeff k r))
-          j.val.1 (j.val.2 : ℤ) :=
+          j.1.1 (j.1.2 : ℤ) :=
   (DirectSum.lmap (fun j : HodgeBidegreeInt n => hodgeSchemeKunnethMap (projToSpecCoeff k r) t
-      (pullback.fst _ _) (pullback.snd _ _) pullback.condition j.val)) ∘ₗ
+      (pullback.fst _ _) (pullback.snd _ _) pullback.condition j.1)) ∘ₗ
     trivialBundleKunnethInclusion t r b n
 
 /-- `trivialBundleKunnethMap` is the Künneth map in each bidegree applied after
 `trivialBundleKunnethInclusion`. -/
 theorem trivialBundleKunnethMap_apply (n : ℤ)
     (z : DirectSum (Σ i : Fin (r + 1), HodgeBidegreeInt (n - 2 * ((i : ℕ) : ℤ))) fun x =>
-      hodgeCohomologyComponent (formsAlgebras t) x.2.val.1 (x.2.val.2 : ℤ)) :
+      hodgeCohomologyComponent (formsAlgebras t) x.2.1.1 (x.2.1.2 : ℤ)) :
     trivialBundleKunnethMap t r b n z =
       (DirectSum.lmap (fun j : HodgeBidegreeInt n => hodgeSchemeKunnethMap (projToSpecCoeff k r) t
-        (pullback.fst _ _) (pullback.snd _ _) pullback.condition j.val))
+        (pullback.fst _ _) (pullback.snd _ _) pullback.condition j.1))
         (trivialBundleKunnethInclusion t r b n z) :=
   rfl
 
@@ -472,46 +448,46 @@ theorem trivialBundleKunnethMap_apply (n : ℤ)
 bidegree `(i + c, i + d)`. -/
 theorem trivialBundleKunnethMap_of (n : ℤ)
     (x : Σ i : Fin (r + 1), HodgeBidegreeInt (n - 2 * ((i : ℕ) : ℤ)))
-    (v : hodgeCohomologyComponent (formsAlgebras t) x.2.val.1 (x.2.val.2 : ℤ)) :
+    (v : hodgeCohomologyComponent (formsAlgebras t) x.2.1.1 (x.2.1.2 : ℤ)) :
     trivialBundleKunnethMap t r b n (DirectSum.of _ x v) =
       DirectSum.lof k (HodgeBidegreeInt n) (fun j : HodgeBidegreeInt n =>
           (hodgeCohomologyComponent
             (formsAlgebras (pullback.fst (projToSpecCoeff k r) t ≫ projToSpecCoeff k r))
-            j.val.1 (j.val.2 : ℤ) : Type u))
-        ⟨((x.1 : ℕ) + x.2.val.1, (x.1 : ℕ) + x.2.val.2), by
-          have hx := x.2.property
+            j.1.1 (j.1.2 : ℤ) : Type u))
+        ⟨((x.1 : ℕ) + x.2.1.1, (x.1 : ℕ) + x.2.1.2), by
+          have hx := x.2.2
           dsimp only at hx ⊢
           push_cast at hx ⊢
           omega⟩
         (reindexHodgeDeg
           (formsAlgebras (pullback.fst (projToSpecCoeff k r) t ≫ projToSpecCoeff k r))
-          (Nat.cast_add (x.1 : ℕ) x.2.val.2).symm
+          (Nat.cast_add (x.1 : ℕ) x.2.1.2).symm
           (hodgeCohomologyCup
             (formsAlgebras (pullback.fst (projToSpecCoeff k r) t ≫ projToSpecCoeff k r))
-            (x.1 : ℕ) x.2.val.1 ((x.1 : ℕ) : ℤ) (x.2.val.2 : ℤ)
+            (x.1 : ℕ) x.2.1.1 ((x.1 : ℕ) : ℤ) (x.2.1.2 : ℤ)
             (hodgePullback (pullback.fst (projToSpecCoeff k r) t)
               (pullback.fst (projToSpecCoeff k r) t ≫ projToSpecCoeff k r) (projToSpecCoeff k r)
               (𝟙 _) (Category.comp_id _).symm (x.1 : ℕ) ((x.1 : ℕ) : ℤ) (b x.1 0))
             (hodgePullback (pullback.snd (projToSpecCoeff k r) t)
               (pullback.fst (projToSpecCoeff k r) t ≫ projToSpecCoeff k r) t (𝟙 _)
-              (hodgeSchemeSquare_snd pullback.condition) x.2.val.1 (x.2.val.2 : ℤ) v))) := by
+              (hodgeSchemeSquare_snd pullback.condition) x.2.1.1 (x.2.1.2 : ℤ) v))) := by
   have h1 := trivialBundleKunnethInclusion_lof t r b n x v
   have h3 := hodgeSchemeKunnethMap_lof_tmul (projToSpecCoeff k r) t (pullback.fst _ _)
-    (pullback.snd _ _) pullback.condition ((x.1 : ℕ), (x.1 : ℕ)) x.2.val (b x.1 0) v
+    (pullback.snd _ _) pullback.condition ((x.1 : ℕ), (x.1 : ℕ)) x.2.1 (b x.1 0) v
   refine (congrArg (DFunLike.coe (trivialBundleKunnethMap t r b n))
     (DirectSum.lof_eq_of k (Σ i : Fin (r + 1), HodgeBidegreeInt (n - 2 * ((i : ℕ) : ℤ)))
       (fun x : Σ i : Fin (r + 1), HodgeBidegreeInt (n - 2 * ((i : ℕ) : ℤ)) =>
-        (hodgeCohomologyComponent (formsAlgebras t) x.2.val.1 (x.2.val.2 : ℤ) : Type u))
+        (hodgeCohomologyComponent (formsAlgebras t) x.2.1.1 (x.2.1.2 : ℤ) : Type u))
       x v).symm).trans ?_
   refine (trivialBundleKunnethMap_apply t r b n _).trans ?_
   refine (congrArg (DFunLike.coe (DirectSum.lmap (fun j : HodgeBidegreeInt n =>
     hodgeSchemeKunnethMap (projToSpecCoeff k r) t (pullback.fst _ _) (pullback.snd _ _)
-      pullback.condition j.val))) h1).trans ?_
+      pullback.condition j.1))) h1).trans ?_
   refine (DirectSum.lmap_lof _ _ _).trans ?_
   exact congrArg (DirectSum.lof k (HodgeBidegreeInt n) (fun j : HodgeBidegreeInt n =>
     (hodgeCohomologyComponent
       (formsAlgebras (pullback.fst (projToSpecCoeff k r) t ≫ projToSpecCoeff k r))
-      j.val.1 (j.val.2 : ℤ) : Type u)) _) h3
+      j.1.1 (j.1.2 : ℤ) : Type u)) _) h3
 
 /-- **The map through the Künneth decomposition is bijective**, for `V` quasi-compact with affine
 diagonal: the inclusion into the Künneth decomposition is bijective, and so is the Künneth map
@@ -521,11 +497,11 @@ theorem bijective_trivialBundleKunnethMap [CompactSpace V]
     Function.Bijective (trivialBundleKunnethMap t r b n) := by
   have := Stacks.ProjAmple.compactSpace_proj_polyGrading k r
   have hK : ∀ j : HodgeBidegreeInt n, Function.Bijective (hodgeSchemeKunnethMap
-      (projToSpecCoeff k r) t (pullback.fst _ _) (pullback.snd _ _) pullback.condition j.val) :=
-    fun j => bijective_hodgeSchemeKunnethMap_pullback _ _ j.val
+      (projToSpecCoeff k r) t (pullback.fst _ _) (pullback.snd _ _) pullback.condition j.1) :=
+    fun j => bijective_hodgeSchemeKunnethMap_pullback _ _ j.1
   have hL : Function.Bijective (DirectSum.lmap (fun j : HodgeBidegreeInt n =>
       hodgeSchemeKunnethMap (projToSpecCoeff k r) t (pullback.fst _ _) (pullback.snd _ _)
-        pullback.condition j.val)) :=
+        pullback.condition j.1)) :=
     ⟨(DirectSum.lmap_injective _).2 fun j => (hK j).1,
       (DirectSum.lmap_surjective _).2 fun j => (hK j).2⟩
   rw [trivialBundleKunnethMap, LinearMap.coe_comp]
@@ -561,13 +537,13 @@ theorem trivialBundleHodgeClass_mem :
 /-- The pullback on `H^*_{Hodge}` of a class of pure bidegree is the pullback of pure bidegrees. -/
 private theorem hodgeAlgebraPullback_of_of {X X' S S' : Scheme.{u}} (g' : X' ⟶ X) (f' : X' ⟶ S')
     (f : X ⟶ S) (g : S' ⟶ S) (w : g' ≫ f = f' ≫ g) (n : ℤ) (i : HodgeBidegreeInt n)
-    (x : hodgeCohomologyComponent (formsAlgebras f) i.val.1 (i.val.2 : ℤ)) :
+    (x : hodgeCohomologyComponent (formsAlgebras f) i.1.1 (i.1.2 : ℤ)) :
     hodgeAlgebraPullback g' f' f g w
         (DirectSum.of (hodgePiece (formsAlgebras f)) n (DirectSum.of _ i x)) =
       DirectSum.of (hodgePiece (formsAlgebras f')) n
         (DirectSum.of (fun j : HodgeBidegreeInt n =>
-          (hodgeCohomologyComponent (formsAlgebras f') j.val.1 (j.val.2 : ℤ) : Type u)) i
-          (hodgePullback g' f' f g w i.val.1 (i.val.2 : ℤ) x)) :=
+          (hodgeCohomologyComponent (formsAlgebras f') j.1.1 (j.1.2 : ℤ) : Type u)) i
+          (hodgePullback g' f' f g w i.1.1 (i.1.2 : ℤ) x)) :=
   (hodgeAlgebraPullback_of _ _ _ _ _ _ _).trans
     (congrArg _ (hodgePiecePullback_of _ _ _ _ _ _ _ _))
 
@@ -580,48 +556,46 @@ theorem trivialBundleHodgeClass_pow (i : Fin (r + 1)) :
         (DirectSum.of (fun j : HodgeBidegreeInt (2 * ((i : ℕ) : ℤ)) =>
             (hodgeCohomologyComponent
               (formsAlgebras (pullback.fst (projToSpecCoeff k r) t ≫ projToSpecCoeff k r))
-              j.val.1 (j.val.2 : ℤ) : Type u))
+              j.1.1 (j.1.2 : ℤ) : Type u))
           ⟨((i : ℕ), (i : ℕ)), by push_cast; ring⟩
           (hodgePullback (pullback.fst (projToSpecCoeff k r) t)
             (pullback.fst (projToSpecCoeff k r) t ≫ projToSpecCoeff k r) (projToSpecCoeff k r)
             (𝟙 _) (Category.comp_id _).symm (i : ℕ) ((i : ℕ) : ℤ)
-            (projectiveSpaceHodgeBasis k r i 0))) :=
-  (map_pow (hodgeAlgebraPullback (pullback.fst (projToSpecCoeff k r) t)
+            (projectiveSpaceHodgeBasis k r i 0))) := by
+  refine (map_pow (hodgeAlgebraPullback (pullback.fst (projToSpecCoeff k r) t)
     (pullback.fst (projToSpecCoeff k r) t ≫ projToSpecCoeff k r) (projToSpecCoeff k r) (𝟙 _)
-    (Category.comp_id _).symm) (projectiveSpaceHodgeClass k r) (i : ℕ)).symm.trans
-    ((congrArg (hodgeAlgebraPullback (pullback.fst (projToSpecCoeff k r) t)
-      (pullback.fst (projToSpecCoeff k r) t ≫ projToSpecCoeff k r) (projToSpecCoeff k r) (𝟙 _)
-      (Category.comp_id _).symm) (projectiveSpaceHodgeClass_pow k r i)).trans
-      (hodgeAlgebraPullback_of_of _ _ _ _ _ _ _ _))
+    (Category.comp_id _).symm) (projectiveSpaceHodgeClass k r) (i : ℕ)).symm.trans ?_
+  rw [projectiveSpaceHodgeClass_pow]
+  exact hodgeAlgebraPullback_of_of _ _ _ _ _ _ _ _
 
 /-- The family `(a_i)_{i ≤ r}`, `a_i ∈ H^{n - 2i}_{Hodge}(V/k)`, with the components
 `a_i = ∑_{c + d = n - 2i} z_{i, (c, d)}` of `z ∈ ⨁_{i ≤ r} ⨁_{c + d = n - 2i} H^d(V, Ω^c)`. -/
 def trivialBundleDegreewiseSource (n : ℤ)
     (z : DirectSum (Σ i : Fin (r + 1), HodgeBidegreeInt (n - 2 * ((i : ℕ) : ℤ))) fun x =>
-      hodgeCohomologyComponent (formsAlgebras t) x.2.val.1 (x.2.val.2 : ℤ)) (i : Fin (r + 1)) :
+      hodgeCohomologyComponent (formsAlgebras t) x.2.1.1 (x.2.1.2 : ℤ)) (i : Fin (r + 1)) :
     hodgeGrade (formsAlgebras t) (hodgeScalarsOverField t) (n - 2 * ((i : ℕ) : ℤ)) :=
   ⟨DirectSum.of (hodgePiece (formsAlgebras t)) (n - 2 * ((i : ℕ) : ℤ))
       (DirectSum.sigmaCurry (δ := fun (i : Fin (r + 1))
           (cd : HodgeBidegreeInt (n - 2 * ((i : ℕ) : ℤ))) =>
-        (hodgeCohomologyComponent (formsAlgebras t) cd.val.1 (cd.val.2 : ℤ) : Type u)) z i),
+        (hodgeCohomologyComponent (formsAlgebras t) cd.1.1 (cd.1.2 : ℤ) : Type u)) z i),
     of_mem_hodgeGrade _ _ _ _⟩
 
 /-- The component of index `i` of `trivialBundleDegreewiseSource t r n z`, as an element of the
 Hodge algebra of `V`. -/
 theorem coe_trivialBundleDegreewiseSource (n : ℤ)
     (z : DirectSum (Σ i : Fin (r + 1), HodgeBidegreeInt (n - 2 * ((i : ℕ) : ℤ))) fun x =>
-      hodgeCohomologyComponent (formsAlgebras t) x.2.val.1 (x.2.val.2 : ℤ)) (i : Fin (r + 1)) :
+      hodgeCohomologyComponent (formsAlgebras t) x.2.1.1 (x.2.1.2 : ℤ)) (i : Fin (r + 1)) :
     (trivialBundleDegreewiseSource t r n z i : hodgeAlgebra (formsAlgebras t)) =
       DirectSum.of (hodgePiece (formsAlgebras t)) (n - 2 * ((i : ℕ) : ℤ))
         (DirectSum.sigmaCurry (δ := fun (i : Fin (r + 1))
             (cd : HodgeBidegreeInt (n - 2 * ((i : ℕ) : ℤ))) =>
-          (hodgeCohomologyComponent (formsAlgebras t) cd.val.1 (cd.val.2 : ℤ) : Type u)) z i) :=
+          (hodgeCohomologyComponent (formsAlgebras t) cd.1.1 (cd.1.2 : ℤ) : Type u)) z i) :=
   rfl
 
 /-- `trivialBundleDegreewiseSource` is additive. -/
 theorem trivialBundleDegreewiseSource_add (n : ℤ)
     (z z' : DirectSum (Σ i : Fin (r + 1), HodgeBidegreeInt (n - 2 * ((i : ℕ) : ℤ))) fun x =>
-      hodgeCohomologyComponent (formsAlgebras t) x.2.val.1 (x.2.val.2 : ℤ)) :
+      hodgeCohomologyComponent (formsAlgebras t) x.2.1.1 (x.2.1.2 : ℤ)) :
     trivialBundleDegreewiseSource t r n (z + z') =
       trivialBundleDegreewiseSource t r n z + trivialBundleDegreewiseSource t r n z' :=
   funext fun i => Subtype.ext (by
@@ -641,87 +615,86 @@ theorem bijective_trivialBundleDegreewiseSource (n : ℤ) :
   refine ⟨fun z z' hzz => ?_, fun a => ?_⟩
   · apply (DirectSum.sigmaCurryEquiv (δ := fun (i : Fin (r + 1))
         (cd : HodgeBidegreeInt (n - 2 * ((i : ℕ) : ℤ))) =>
-      (hodgeCohomologyComponent (formsAlgebras t) cd.val.1 (cd.val.2 : ℤ) : Type u))).injective
+      (hodgeCohomologyComponent (formsAlgebras t) cd.1.1 (cd.1.2 : ℤ) : Type u))).injective
     refine DFinsupp.ext fun i => DirectSum.of_injective (β := hodgePiece (formsAlgebras t)) _ ?_
     exact congrArg Subtype.val (congrFun hzz i)
   · choose y hy using fun i : Fin (r + 1) =>
-      (mem_hodgeGrade (formsAlgebras t) (hodgeScalarsOverField t) _ (a i : _)).1 (a i).property
+      (mem_hodgeGrade (formsAlgebras t) (hodgeScalarsOverField t) _ (a i : _)).1 (a i).2
     refine ⟨(DirectSum.sigmaCurryEquiv (δ := fun (i : Fin (r + 1))
         (cd : HodgeBidegreeInt (n - 2 * ((i : ℕ) : ℤ))) =>
-      (hodgeCohomologyComponent (formsAlgebras t) cd.val.1 (cd.val.2 : ℤ) : Type u))).symm
+      (hodgeCohomologyComponent (formsAlgebras t) cd.1.1 (cd.1.2 : ℤ) : Type u))).symm
         (DFinsupp.equivFunOnFintype.symm y), funext fun i => Subtype.ext ?_⟩
     refine Eq.trans ?_ (hy i).symm
     exact congrArg (DirectSum.of (hodgePiece (formsAlgebras t)) (n - 2 * ((i : ℕ) : ℤ)))
       (congrFun (congrArg DFunLike.coe ((DirectSum.sigmaCurryEquiv (δ := fun (i : Fin (r + 1))
           (cd : HodgeBidegreeInt (n - 2 * ((i : ℕ) : ℤ))) =>
-        (hodgeCohomologyComponent (formsAlgebras t) cd.val.1 (cd.val.2 : ℤ) :
-          Type u))).apply_symm_apply
+        (hodgeCohomologyComponent (formsAlgebras t) cd.1.1 (cd.1.2 : ℤ) : Type u))).apply_symm_apply
           (DFinsupp.equivFunOnFintype.symm y))) i)
 
 /-- For `v` in the summand of index `x`, the component of index `j ≠ x.1` of
 `trivialBundleDegreewiseSource t r n v` vanishes. -/
 theorem trivialBundleDegreewiseSource_of_ne (n : ℤ)
     (x : Σ i : Fin (r + 1), HodgeBidegreeInt (n - 2 * ((i : ℕ) : ℤ)))
-    (v : hodgeCohomologyComponent (formsAlgebras t) x.2.val.1 (x.2.val.2 : ℤ)) (j : Fin (r + 1))
+    (v : hodgeCohomologyComponent (formsAlgebras t) x.2.1.1 (x.2.1.2 : ℤ)) (j : Fin (r + 1))
     (hj : j ≠ x.1) :
     trivialBundleDegreewiseSource t r n (DirectSum.of _ x v) j = 0 :=
   Subtype.ext ((congrArg (DirectSum.of (hodgePiece (formsAlgebras t)) (n - 2 * ((j : ℕ) : ℤ)))
     ((DFunLike.congr_fun (DirectSum.sigmaCurry_of (δ := fun (i : Fin (r + 1))
         (cd : HodgeBidegreeInt (n - 2 * ((i : ℕ) : ℤ))) =>
-      (hodgeCohomologyComponent (formsAlgebras t) cd.val.1 (cd.val.2 : ℤ) : Type u)) x v) j).trans
+      (hodgeCohomologyComponent (formsAlgebras t) cd.1.1 (cd.1.2 : ℤ) : Type u)) x v) j).trans
       (DirectSum.of_eq_of_ne _ _ _ hj))).trans (map_zero _))
 
 /-- For `v` in the summand of index `x`, the component of index `x.1` of
 `trivialBundleDegreewiseSource t r n v` is `v` in the bidegree `x.2`. -/
 theorem coe_trivialBundleDegreewiseSource_of_self (n : ℤ)
     (x : Σ i : Fin (r + 1), HodgeBidegreeInt (n - 2 * ((i : ℕ) : ℤ)))
-    (v : hodgeCohomologyComponent (formsAlgebras t) x.2.val.1 (x.2.val.2 : ℤ)) :
+    (v : hodgeCohomologyComponent (formsAlgebras t) x.2.1.1 (x.2.1.2 : ℤ)) :
     (trivialBundleDegreewiseSource t r n (DirectSum.of _ x v) x.1 :
         hodgeAlgebra (formsAlgebras t)) =
       DirectSum.of (hodgePiece (formsAlgebras t)) (n - 2 * ((x.1 : ℕ) : ℤ))
         (DirectSum.of (fun e : HodgeBidegreeInt (n - 2 * ((x.1 : ℕ) : ℤ)) =>
-          (hodgeCohomologyComponent (formsAlgebras t) e.val.1 (e.val.2 : ℤ) : Type u)) x.2 v) :=
+          (hodgeCohomologyComponent (formsAlgebras t) e.1.1 (e.1.2 : ℤ) : Type u)) x.2 v) :=
   congrArg (DirectSum.of (hodgePiece (formsAlgebras t)) (n - 2 * ((x.1 : ℕ) : ℤ)))
     ((DFunLike.congr_fun (DirectSum.sigmaCurry_of (δ := fun (i : Fin (r + 1))
         (cd : HodgeBidegreeInt (n - 2 * ((i : ℕ) : ℤ))) =>
-      (hodgeCohomologyComponent (formsAlgebras t) cd.val.1 (cd.val.2 : ℤ) : Type u)) x v) x.1).trans
+      (hodgeCohomologyComponent (formsAlgebras t) cd.1.1 (cd.1.2 : ℤ) : Type u)) x v) x.1).trans
       (DirectSum.of_eq_same _ _))
 
 /-- **`ξ^i ∪ pr₂^* a = pr₁^* ξ₀^i ∪ pr₂^* a`** for `a ∈ H^d(V, Ω^c)`, `c + d = n - 2i`: the cup
 product of pure bidegrees, in the bidegree `(i + c, i + d)`. -/
 theorem trivialBundleHodgeClass_pow_mul (n : ℤ)
     (x : Σ i : Fin (r + 1), HodgeBidegreeInt (n - 2 * ((i : ℕ) : ℤ)))
-    (v : hodgeCohomologyComponent (formsAlgebras t) x.2.val.1 (x.2.val.2 : ℤ)) :
+    (v : hodgeCohomologyComponent (formsAlgebras t) x.2.1.1 (x.2.1.2 : ℤ)) :
     trivialBundleHodgeClass t r ^ (x.1 : ℕ) *
         hodgeAlgebraPullback (pullback.snd (projToSpecCoeff k r) t)
           (pullback.fst (projToSpecCoeff k r) t ≫ projToSpecCoeff k r) t (𝟙 _)
           (hodgeSchemeSquare_snd pullback.condition)
           (DirectSum.of (hodgePiece (formsAlgebras t)) (n - 2 * ((x.1 : ℕ) : ℤ))
             (DirectSum.of (fun e : HodgeBidegreeInt (n - 2 * ((x.1 : ℕ) : ℤ)) =>
-              (hodgeCohomologyComponent (formsAlgebras t) e.val.1 (e.val.2 : ℤ) : Type u)) x.2 v)) =
+              (hodgeCohomologyComponent (formsAlgebras t) e.1.1 (e.1.2 : ℤ) : Type u)) x.2 v)) =
       DirectSum.of (hodgePiece
           (formsAlgebras (pullback.fst (projToSpecCoeff k r) t ≫ projToSpecCoeff k r))) n
         (DirectSum.of (fun j : HodgeBidegreeInt n => (hodgeCohomologyComponent
             (formsAlgebras (pullback.fst (projToSpecCoeff k r) t ≫ projToSpecCoeff k r))
-            j.val.1 (j.val.2 : ℤ) : Type u))
-          ⟨((x.1 : ℕ) + x.2.val.1, (x.1 : ℕ) + x.2.val.2), by
-            have hx := x.2.property
+            j.1.1 (j.1.2 : ℤ) : Type u))
+          ⟨((x.1 : ℕ) + x.2.1.1, (x.1 : ℕ) + x.2.1.2), by
+            have hx := x.2.2
             dsimp only at hx ⊢
             push_cast at hx ⊢
             omega⟩
           (reindexHodgeDeg
             (formsAlgebras (pullback.fst (projToSpecCoeff k r) t ≫ projToSpecCoeff k r))
-            (Nat.cast_add (x.1 : ℕ) x.2.val.2).symm
+            (Nat.cast_add (x.1 : ℕ) x.2.1.2).symm
             (hodgeCohomologyCup
               (formsAlgebras (pullback.fst (projToSpecCoeff k r) t ≫ projToSpecCoeff k r))
-              (x.1 : ℕ) x.2.val.1 ((x.1 : ℕ) : ℤ) (x.2.val.2 : ℤ)
+              (x.1 : ℕ) x.2.1.1 ((x.1 : ℕ) : ℤ) (x.2.1.2 : ℤ)
               (hodgePullback (pullback.fst (projToSpecCoeff k r) t)
                 (pullback.fst (projToSpecCoeff k r) t ≫ projToSpecCoeff k r)
                 (projToSpecCoeff k r) (𝟙 _) (Category.comp_id _).symm (x.1 : ℕ)
                 ((x.1 : ℕ) : ℤ) (projectiveSpaceHodgeBasis k r x.1 0))
               (hodgePullback (pullback.snd (projToSpecCoeff k r) t)
                 (pullback.fst (projToSpecCoeff k r) t ≫ projToSpecCoeff k r) t (𝟙 _)
-                (hodgeSchemeSquare_snd pullback.condition) x.2.val.1 (x.2.val.2 : ℤ) v)))) := by
+                (hodgeSchemeSquare_snd pullback.condition) x.2.1.1 (x.2.1.2 : ℤ) v)))) := by
   refine (congrArg₂ (fun a b => a * b) (trivialBundleHodgeClass_pow t r x.1)
     (hodgeAlgebraPullback_of_of _ _ _ _ _ _ _ _)).trans ?_
   exact of_of_mul_of_of _ (by ring) _ _ _ _
@@ -730,7 +703,7 @@ theorem trivialBundleHodgeClass_pow_mul (n : ℤ)
 map through the Künneth decomposition. -/
 theorem coe_degreewiseMap_trivialBundleDegreewiseSource_of (n : ℤ)
     (x : Σ i : Fin (r + 1), HodgeBidegreeInt (n - 2 * ((i : ℕ) : ℤ)))
-    (v : hodgeCohomologyComponent (formsAlgebras t) x.2.val.1 (x.2.val.2 : ℤ)) :
+    (v : hodgeCohomologyComponent (formsAlgebras t) x.2.1.1 (x.2.1.2 : ℤ)) :
     letI := hodgeAlgebraAlgebra (formsAlgebras t) (hodgeScalarsOverField t)
     letI := hodgeAlgebraAlgebra
       (formsAlgebras (pullback.fst (projToSpecCoeff k r) t ≫ projToSpecCoeff k r))
@@ -774,13 +747,13 @@ theorem coe_degreewiseMap_trivialBundleDegreewiseSource_of (n : ℤ)
   exact congrArg _ (DirectSum.lof_eq_of k (HodgeBidegreeInt n) (fun j : HodgeBidegreeInt n =>
     (hodgeCohomologyComponent
       (formsAlgebras (pullback.fst (projToSpecCoeff k r) t ≫ projToSpecCoeff k r))
-      j.val.1 (j.val.2 : ℤ) : Type u)) _ _).symm
+      j.1.1 (j.1.2 : ℤ) : Type u)) _ _).symm
 
 /-- **The degreewise projective bundle map is the map through the Künneth decomposition**, read in
 `H^n_{Hodge}(ℙʳ_k ×_k V/k)`. -/
 theorem coe_degreewiseMap_trivialBundleDegreewiseSource (n : ℤ)
     (z : DirectSum (Σ i : Fin (r + 1), HodgeBidegreeInt (n - 2 * ((i : ℕ) : ℤ))) fun x =>
-      hodgeCohomologyComponent (formsAlgebras t) x.2.val.1 (x.2.val.2 : ℤ)) :
+      hodgeCohomologyComponent (formsAlgebras t) x.2.1.1 (x.2.1.2 : ℤ)) :
     letI := hodgeAlgebraAlgebra (formsAlgebras t) (hodgeScalarsOverField t)
     letI := hodgeAlgebraAlgebra
       (formsAlgebras (pullback.fst (projToSpecCoeff k r) t ≫ projToSpecCoeff k r))

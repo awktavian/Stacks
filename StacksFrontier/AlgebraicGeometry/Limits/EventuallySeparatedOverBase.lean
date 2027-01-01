@@ -197,14 +197,14 @@ lemma exists_isSeparated_app_stage [IsCofiltered J] [Quiver.IsThin J] [QuasiSepa
   let T : D.obj i → (D.obj i).Opens := fun x => t.app i ⁻¹ᵁ (U x : S.Opens)
   have hT : ∀ x, T x = t.app i ⁻¹ᵁ (U x : S.Opens) := fun _ => rfl
   obtain ⟨s, hs⟩ := (CompactSpace.isCompact_univ (X := D.obj i)).elim_finite_subcover
-    (fun x : D.obj i => (T x : Set (D.obj i))) (fun x => (T x).is_open')
+    (fun x : D.obj i => (T x : Set (D.obj i))) (fun x => (T x).2)
     (fun x _ => Set.mem_iUnion.mpr ⟨x, hU x⟩)
   have key : ∀ x : D.obj i, ∃ (a : J) (g : a ⟶ i),
       Scheme.IsSeparated (D.map g ⁻¹ᵁ T x).toScheme := by
     intro x
     refine exists_isSeparated_preimage_stage c hc (T x)
-      ((t.app i).isCompact_preimage (U x).property.isCompact) ?_
-    have : IsAffine (U x : S.Opens).toScheme := (U x).property
+      ((t.app i).isCompact_preimage (U x).2.isCompact) ?_
+    have : IsAffine (U x : S.Opens).toScheme := (U x).2
     have := isSeparated_preimage_of_isSeparated (c.π.app i ≫ t.app i) (U x : S.Opens)
     rwa [Scheme.Hom.comp_preimage] at this
   choose a ga hga using key
@@ -221,8 +221,8 @@ lemma exists_isSeparated_app_stage [IsCofiltered J] [Quiver.IsThin J] [QuasiSepa
       rw [e₁, hT, ← Scheme.Hom.comp_preimage, hnat]
     rw [hopen]
     exact isSeparated_preimage_of_isSeparated (D.map r) _
-  refine ⟨k, isSeparated_of_iSup_preimage_eq_top (t.app k) (fun x : s => (U x.val : S.Opens)) ?_
-    fun x => hstage x.val x.property⟩
+  refine ⟨k, isSeparated_of_iSup_preimage_eq_top (t.app k) (fun x : s => (U x.1 : S.Opens)) ?_
+    fun x => hstage x.1 x.2⟩
   refine top_unique fun z _ => ?_
   obtain ⟨x, hx, hmem⟩ := Set.mem_iUnion₂.mp (hs (Set.mem_univ ((D.map q).base z)))
   have hz : z ∈ t.app k ⁻¹ᵁ (U x : S.Opens) := by
@@ -261,7 +261,7 @@ theorem eventually_isSeparated_app {I : Type v} [Preorder I] [IsDirected I (· �
       naturality := fun _ _ f => t.naturality (e.inverse.map f) }
   obtain ⟨j⟩ := IsCofiltered.nonempty (C := SmallModel.{u} Iᵒᵖ)
   have hsep' : IsSeparated (c.π.app j ≫ t'.app j) := by
-    change IsSeparated (d.limitCone.π.app (e.inverse.obj j) ≫ t.app (e.inverse.obj j))
+    show IsSeparated (d.limitCone.π.app (e.inverse.obj j) ≫ t.app (e.inverse.obj j))
     rw [limitHom_app_eq d.limitCone t (e.inverse.obj j) (op d.base)]
     exact hsep
   obtain ⟨b, hb⟩ := exists_isSeparated_app_stage c hc t' j hsep'

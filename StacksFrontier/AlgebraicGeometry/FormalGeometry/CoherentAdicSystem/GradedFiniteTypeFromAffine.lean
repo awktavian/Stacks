@@ -95,7 +95,7 @@ theorem associatedGraded_piece_mem_closure_smul {A M : Type*} [CommRing A] [AddC
         have ha' : a ∈ AssociatedGraded.power (M := A) I n := by simpa using ha
         exact AddSubgroup.subset_closure ⟨⟨a, ha'⟩, m, rfl⟩
       · intro z hz w hw ihz ihw _
-        change Submodule.Quotient.mk
+        show Submodule.Quotient.mk
           ((⟨z, hz⟩ : AssociatedGraded.power (M := M) I n) + ⟨w, hw⟩) ∈ H
         rw [Submodule.Quotient.mk_add]
         exact AddSubgroup.add_mem H (ihz hz) (ihw hw)
@@ -127,30 +127,30 @@ graded action of the class of `a` on the class of `m`, which `moduleAffineAction
 the action of the algebra on a degree-zero section. -/
 theorem mem_closure_smul_modulePieceZero {X : Scheme.{u}} {I : X.IdealSheafData}
     {F : CoherentAdicSystems I} (D : AssociatedGradedData I F) (U : X.affineOpens) (k : ℕ)
-    (t : (D.module.piece (k : ℤ)).val.obj (op U.val)) :
+    (t : (D.module.piece (k : ℤ)).val.obj (op U.1)) :
     t ∈ AddSubgroup.closure
-      { s : (D.module.piece (k : ℤ)).val.obj (op U.val) |
-        ∃ (y : (D.module.piece 0).val.obj (op U.val))
-          (a : (D.algebra.piece (k : ℤ)).val.obj (op U.val))
+      { s : (D.module.piece (k : ℤ)).val.obj (op U.1) |
+        ∃ (y : (D.module.piece 0).val.obj (op U.1))
+          (a : (D.algebra.piece (k : ℤ)).val.obj (op U.1))
           (h : (0 : ℤ) + (k : ℤ) = (k : ℤ)),
-          s = h ▸ D.module.smul 0 (k : ℤ) (op U.val) y a } := by
+          s = h ▸ D.module.smul 0 (k : ℤ) (op U.1) y a } := by
   set H := AddSubgroup.closure
-      { s : (D.module.piece (k : ℤ)).val.obj (op U.val) |
-        ∃ (y : (D.module.piece 0).val.obj (op U.val))
-          (a : (D.algebra.piece (k : ℤ)).val.obj (op U.val))
+      { s : (D.module.piece (k : ℤ)).val.obj (op U.1) |
+        ∃ (y : (D.module.piece 0).val.obj (op U.1))
+          (a : (D.algebra.piece (k : ℤ)).val.obj (op U.1))
           (h : (0 : ℤ) + (k : ℤ) = (k : ℤ)),
-          s = h ▸ D.module.smul 0 (k : ℤ) (op U.val) y a } with hH
+          s = h ▸ D.module.smul 0 (k : ℤ) (op U.1) y a } with hH
   let e := D.moduleAffinePiece k U
   have hle : AddSubgroup.closure
-      {z : AssociatedGraded.piece (M := sectionsLimit F U.val) (I.ideal U) k |
-        ∃ (a : AssociatedGraded.power (M := Γ(X, U.val)) (I.ideal U) k) (m : sectionsLimit F U.val),
+      {z : AssociatedGraded.piece (M := sectionsLimit F U.1) (I.ideal U) k |
+        ∃ (a : AssociatedGraded.power (M := Γ(X, U.1)) (I.ideal U) k) (m : sectionsLimit F U.1),
           z = AssociatedGraded.mk (I.ideal U) k
-            ⟨(a : Γ(X, U.val)) • m, associatedGraded_smul_mem_power (I.ideal U) k a.property m⟩} ≤
+            ⟨(a : Γ(X, U.1)) • m, associatedGraded_smul_mem_power (I.ideal U) k a.property m⟩} ≤
       H.comap e.symm.toAddMonoidHom := by
     apply (AddSubgroup.closure_le _).mpr
     rintro _ ⟨a, m, rfl⟩
     apply AddSubgroup.subset_closure
-    have hm0 : m ∈ AssociatedGraded.power (M := sectionsLimit F U.val) (I.ideal U) 0 := by simp
+    have hm0 : m ∈ AssociatedGraded.power (M := sectionsLimit F U.1) (I.ideal U) 0 := by simp
     have hh := D.moduleAffineAction 0 k U
       ((D.moduleAffinePiece 0 U).symm (AssociatedGraded.mk (I.ideal U) 0 ⟨m, hm0⟩))
       ((D.algebraPiece k U).symm (AssociatedGraded.mk (I.ideal U) k a))
@@ -168,16 +168,16 @@ theorem mem_closure_smul_modulePieceZero {X : Scheme.{u}} {I : X.IdealSheafData}
 there**, in the sectionwise sense of `PresheafOfModules.Generates`. -/
 theorem exists_generates_of_isCoherent {X : Scheme.{u}} (N : X.Modules)
     [_root_.SheafOfModules.IsCoherent N] (U : X.affineOpens) :
-    ∃ (n : ℕ) (s : Fin n → N.val.obj (op U.val)),
+    ∃ (n : ℕ) (s : Fin n → N.val.obj (op U.1)),
       PresheafOfModules.Generates (Opens.grothendieckTopology X) N.val s := by
   have : N.IsQuasicoherent := _root_.isQuasicoherent_of_isCoherent N
   have : _root_.SheafOfModules.IsFiniteType.{u, u, u} N :=
     _root_.SheafOfModules.IsCoherent.isFiniteType
   obtain ⟨σ, hσ⟩ :=
-    Stacks.AlgebraicGeometry.CoherentFinite.exists_finite_generatingSections_restrict N U.property
-  refine Stacks.SheafOfModules.exists_generates_of_hasFiniteGlobalGenerators_over N U.val ?_
+    Stacks.AlgebraicGeometry.CoherentFinite.exists_finite_generatingSections_restrict N U.2
+  refine Stacks.SheafOfModules.exists_generates_of_hasFiniteGlobalGenerators_over N U.1 ?_
   refine Stacks.SheafOfModules.hasFiniteGlobalGenerators_of_generatingSections _
-    (Stacks.AlgebraicGeometry.CoherentTFAE.generatingSectionsOver U.val N σ) ⟨?_⟩
+    (Stacks.AlgebraicGeometry.CoherentTFAE.generatingSectionsOver U.1 N σ) ⟨?_⟩
   rw [Stacks.AlgebraicGeometry.CoherentTFAE.generatingSectionsOver_I]
   exact hσ
 
@@ -212,26 +212,26 @@ sum of degree-zero sections scaled by the Rees algebra.** This is
 associated graded algebra to the Rees algebra, which is possible because the lift is surjective
 on affine charts (`Stacks.Coherent.exists_reesToAssociatedGraded_app_eq`). -/
 theorem exists_sum_smulSection (k : ℤ) (W : X.affineOpens)
-    (t : ((reesTransitionGradedModule D).piece k).val.obj (op W.val)) :
-    ∃ (q : ℕ) (y : Fin q → ((reesTransitionGradedModule D).piece 0).val.obj (op W.val))
-      (b : Fin q → ((reesGradedAlgebra I).piece (k - 0)).val.obj (op W.val)),
+    (t : ((reesTransitionGradedModule D).piece k).val.obj (op W.1)) :
+    ∃ (q : ℕ) (y : Fin q → ((reesTransitionGradedModule D).piece 0).val.obj (op W.1))
+      (b : Fin q → ((reesGradedAlgebra I).piece (k - 0)).val.obj (op W.1)),
       ∑ j, (reesTransitionGradedModule D).smulSection k (y j) (b j) = t := by
   classical
   -- in negative degrees the piece vanishes, so the empty sum does it
   by_cases hk : k < 0
   · refine ⟨0, fun j => j.elim0, fun j => j.elim0, ?_⟩
     rw [Fin.sum_univ_zero]
-    exact (sections_eq_zero_of_isZero _ (D.moduleNegative k hk) (op W.val) t).symm
+    exact (sections_eq_zero_of_isZero _ (D.moduleNegative k hk) (op W.1) t).symm
   lift k to ℕ using le_of_not_gt hk
-  set S := { s : (D.module.piece (k : ℤ)).val.obj (op W.val) |
-      ∃ (y : (D.module.piece 0).val.obj (op W.val))
-        (a : (D.algebra.piece (k : ℤ)).val.obj (op W.val))
+  set S := { s : (D.module.piece (k : ℤ)).val.obj (op W.1) |
+      ∃ (y : (D.module.piece 0).val.obj (op W.1))
+        (a : (D.algebra.piece (k : ℤ)).val.obj (op W.1))
         (h : (0 : ℤ) + (k : ℤ) = (k : ℤ)),
-        s = h ▸ D.module.smul 0 (k : ℤ) (op W.val) y a } with hS
+        s = h ▸ D.module.smul 0 (k : ℤ) (op W.1) y a } with hS
   have hmem : t ∈ AddSubgroup.closure S := mem_closure_smul_modulePieceZero D W k t
-  set P : ((reesTransitionGradedModule D).piece (k : ℤ)).val.obj (op W.val) → Prop := fun s =>
-    ∃ (q : ℕ) (y : Fin q → ((reesTransitionGradedModule D).piece 0).val.obj (op W.val))
-      (b : Fin q → ((reesGradedAlgebra I).piece ((k : ℤ) - 0)).val.obj (op W.val)),
+  set P : ((reesTransitionGradedModule D).piece (k : ℤ)).val.obj (op W.1) → Prop := fun s =>
+    ∃ (q : ℕ) (y : Fin q → ((reesTransitionGradedModule D).piece 0).val.obj (op W.1))
+      (b : Fin q → ((reesGradedAlgebra I).piece ((k : ℤ) - 0)).val.obj (op W.1)),
       ∑ j, (reesTransitionGradedModule D).smulSection (k : ℤ) (y j) (b j) = s with hPdef
   have hzero : P 0 := ⟨0, fun j => j.elim0, fun j => j.elim0, Fin.sum_univ_zero _⟩
   have hadd : ∀ s₁ s₂, P s₁ → P s₂ → P (s₁ + s₂) := by
@@ -255,7 +255,7 @@ theorem exists_sum_smulSection (k : ℤ) (W : X.affineOpens)
     obtain ⟨b, hb⟩ := exists_reesToAssociatedGraded_app_eq D.toAssociatedGradedAlgebraData W k a
     refine ⟨1, fun _ => y, fun _ => b, ?_⟩
     rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, one_smul, ← hb]
-    exact castHom_eq_eqRec (M := D.module.piece) hdeg (op W.val) _
+    exact castHom_eq_eqRec (M := D.module.piece) hdeg (op W.1) _
   exact AddSubgroup.closure_induction (p := fun s _ => P s) hgen hzero
     (fun s₁ s₂ _ _ => hadd s₁ s₂) (fun s _ => hneg s) hmem
 
@@ -263,7 +263,7 @@ theorem exists_sum_smulSection (k : ℤ) (W : X.affineOpens)
 it. The members of a covering sieve of this shape are exactly where the degree-zero generation
 established above can be used, since it is stated over affine opens. -/
 private def affineSubSieve (V : X.Opens) : Sieve V where
-  arrows Z _ := ∃ W : X.affineOpens, Z ≤ W.val ∧ W.val ≤ V
+  arrows Z _ := ∃ W : X.affineOpens, Z ≤ W.1 ∧ W.1 ≤ V
   downward_closed := by
     rintro Y Z f ⟨W, hYW, hWV⟩ g
     exact ⟨W, le_trans g.le hYW, hWV⟩
@@ -289,7 +289,7 @@ algebra (`Stacks.Coherent.exists_sum_smulSection`); those are the two hypotheses
 theorem isFiniteType_reesTransitionGradedModule :
     (reesTransitionGradedModule D).IsFiniteType := by
   have := isCoherent_modulePieceZero D
-  refine ⟨⟨X.affineOpens, fun V => V.val, ?_, fun V => ?_⟩⟩
+  refine ⟨⟨X.affineOpens, fun V => V.1, ?_, fun V => ?_⟩⟩
   · refine (Opens.coversTop_iff X _).2 (TopologicalSpace.IsOpenCover.mk ?_)
     exact AlgebraicGeometry.iSup_affineOpens_eq_top X
   · obtain ⟨n, s, hs⟩ := exists_generates_of_isCoherent (D.module.piece 0) V

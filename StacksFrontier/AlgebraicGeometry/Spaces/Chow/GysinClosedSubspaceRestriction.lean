@@ -27,8 +27,8 @@ cycle-level form of this.
 * `AlgebraicGeometry.Space.cycleGroupClosedPushforward_closedSubspaceCycle_eq_of_range_eq`: the
   cycles of two closed subspaces of spaces embedded in `X` with the same image have the same
   pushforward to `X`.
-* the comparison above, in the namespace `AlgebraicGeometry.Space`:
-  `isCanonicallyRationallyEquivalentToZeroWithin_gysinCycleMap_closedSubspaceCyclePushforward_sub`.
+* `AlgebraicGeometry.Space.isCanonicallyRationallyEquivalentToZeroWithin_gysinCycleMap_closedSubspaceCyclePushforward_sub`:
+  the comparison above.
 
 ## References
 
@@ -55,7 +55,7 @@ theorem range_preimage_ι_comp (G : Subfunctor F) (f : A ⟶ F) :
   ext U x
   constructor
   · rintro ⟨a, rfl⟩
-    exact ⟨⟨a.val, rfl⟩, a.property⟩
+    exact ⟨⟨a.1, rfl⟩, a.2⟩
   · rintro ⟨⟨a, rfl⟩, ha⟩
     exact ⟨⟨a, ha⟩, rfl⟩
 
@@ -105,7 +105,7 @@ theorem cycleGroupClosedPushforward_closedSubspaceCycle_eq_of_range_eq (sX : X �
     have hinv : inv (Subfunctor.toRange (Y₂.ι ≫ j₂)) ≫ Y₂.ι ≫ j₂ =
         (Subfunctor.range (Y₂.ι ≫ j₂)).ι := by
       rw [IsIso.inv_comp_eq, Subfunctor.toRange_ι]
-    change (Subfunctor.toRange (Y₁.ι ≫ j₁) ≫ Subfunctor.homOfLe hrange.le ≫
+    show (Subfunctor.toRange (Y₁.ι ≫ j₁) ≫ Subfunctor.homOfLe hrange.le ≫
       inv (Subfunctor.toRange (Y₂.ι ≫ j₂))) ≫ Y₂.ι ≫ j₂ = Y₁.ι ≫ j₁
     simp only [Category.assoc, hinv, Subfunctor.homOfLe_ι, Subfunctor.toRange_ι]
   exact cycleGroupClosedPushforward_closedSubspaceCycle_eq_of_iso D sX hX hj₁ hj₂ s₁ hT₁ s₂ hT₂
@@ -124,64 +124,60 @@ variable (D : BaseSpaceDimensionSituation.{u})
 /-- An integral closed subspace `V` of a closed subspace `Y ⊆ X` is the inverse image in `Y` of
 its image `V' ⊆ X`: the inclusion `V → Y → X` is `V ≅ V' → X`, and `Y → X` is a monomorphism. -/
 theorem preimage_closedSubspaceComponentImage
-    (V : IntegralClosedSubspace D.site D.base D.base_mem Y.val.toFunctor) :
-    (closedSubspaceComponentImage D sX hX Y.val Y.property
-        V).subspace.preimage Y.val.ι = V.subspace := by
-  set φ := IntegralClosedSubspace.isoPushforward hX.1 Y.property.1 (D.isDecentSpace_of_isGood sX hX)
-    Y.property.2 V
-  have hφ : φ.hom ≫ (closedSubspaceComponentImage D sX hX Y.val Y.property V).subspace.ι =
-      V.subspace.ι ≫ Y.val.ι :=
-    IntegralClosedSubspace.isoPushforward_hom_comp_ι hX.1 Y.property.1
-      (D.isDecentSpace_of_isGood sX hX) Y.property.2 V
+    (V : IntegralClosedSubspace D.site D.base D.base_mem Y.1.toFunctor) :
+    (closedSubspaceComponentImage D sX hX Y.1 Y.2 V).subspace.preimage Y.1.ι = V.subspace := by
+  set φ := IntegralClosedSubspace.isoPushforward hX.1 Y.2.1 (D.isDecentSpace_of_isGood sX hX)
+    Y.2.2 V
+  have hφ : φ.hom ≫ (closedSubspaceComponentImage D sX hX Y.1 Y.2 V).subspace.ι =
+      V.subspace.ι ≫ Y.1.ι :=
+    IntegralClosedSubspace.isoPushforward_hom_comp_ι hX.1 Y.2.1
+      (D.isDecentSpace_of_isGood sX hX) Y.2.2 V
   ext U y
   constructor
   · intro hy
-    let z : (closedSubspaceComponentImage D sX hX Y.val Y.property V).subspace.toFunctor.obj U :=
-      ⟨Y.val.ι.app U y, hy⟩
-    have h1 : Y.val.ι.app U (V.subspace.ι.app U (φ.inv.app U z)) = Y.val.ι.app U y := by
+    let z : (closedSubspaceComponentImage D sX hX Y.1 Y.2 V).subspace.toFunctor.obj U :=
+      ⟨Y.1.ι.app U y, hy⟩
+    have h1 : Y.1.ι.app U (V.subspace.ι.app U (φ.inv.app U z)) = Y.1.ι.app U y := by
       have h := congrArg (fun f => f.app U (φ.inv.app U z)) hφ
-      simp only [NatTrans.comp_app_apply] at h
+      simp only [FunctorToTypes.comp] at h
       have hid : φ.hom.app U (φ.inv.app U z) = z := by
         simp
       rw [← h, hid]
       rfl
     have h3 : V.subspace.ι.app U (φ.inv.app U z) = y := Subtype.ext h1
     rw [← h3]
-    exact (φ.inv.app U z).property
+    exact (φ.inv.app U z).2
   · intro hy
     have h1 := congrArg (fun f => f.app U (⟨y, hy⟩ : V.subspace.toFunctor.obj U)) hφ
     simp only at h1
-    change Y.val.ι.app U y ∈ (closedSubspaceComponentImage D sX hX Y.val Y.property
-        V).subspace.obj U
-    have h2 : Y.val.ι.app U y = (closedSubspaceComponentImage D sX hX Y.val Y.property
-        V).subspace.ι.app U
+    show Y.1.ι.app U y ∈ (closedSubspaceComponentImage D sX hX Y.1 Y.2 V).subspace.obj U
+    have h2 : Y.1.ι.app U y = (closedSubspaceComponentImage D sX hX Y.1 Y.2 V).subspace.ι.app U
         (φ.hom.app U ⟨y, hy⟩) := h1.symm
     rw [h2]
-    exact (φ.hom.app U ⟨y, hy⟩).property
+    exact (φ.hom.app U ⟨y, hy⟩).2
 
 /-- The image `V' ⊆ X` of an integral closed subspace of `Y` lies in `Y`. -/
 theorem closedSubspaceComponentImage_le
-    (V : IntegralClosedSubspace D.site D.base D.base_mem Y.val.toFunctor) :
-    (closedSubspaceComponentImage D sX hX Y.val Y.property V).subspace ≤ Y.val := by
-  set φ := IntegralClosedSubspace.isoPushforward hX.1 Y.property.1 (D.isDecentSpace_of_isGood sX hX)
-    Y.property.2 V
-  have hφ : φ.hom ≫ (closedSubspaceComponentImage D sX hX Y.val Y.property V).subspace.ι =
-      V.subspace.ι ≫ Y.val.ι :=
-    IntegralClosedSubspace.isoPushforward_hom_comp_ι hX.1 Y.property.1
-      (D.isDecentSpace_of_isGood sX hX) Y.property.2 V
+    (V : IntegralClosedSubspace D.site D.base D.base_mem Y.1.toFunctor) :
+    (closedSubspaceComponentImage D sX hX Y.1 Y.2 V).subspace ≤ Y.1 := by
+  set φ := IntegralClosedSubspace.isoPushforward hX.1 Y.2.1 (D.isDecentSpace_of_isGood sX hX)
+    Y.2.2 V
+  have hφ : φ.hom ≫ (closedSubspaceComponentImage D sX hX Y.1 Y.2 V).subspace.ι =
+      V.subspace.ι ≫ Y.1.ι :=
+    IntegralClosedSubspace.isoPushforward_hom_comp_ι hX.1 Y.2.1
+      (D.isDecentSpace_of_isGood sX hX) Y.2.2 V
   intro U x hx
-  let z : (closedSubspaceComponentImage D sX hX Y.val Y.property
-      V).subspace.toFunctor.obj U := ⟨x, hx⟩
-  have h1 : (closedSubspaceComponentImage D sX hX Y.val Y.property V).subspace.ι.app U z =
-      Y.val.ι.app U (V.subspace.ι.app U (φ.inv.app U z)) := by
+  let z : (closedSubspaceComponentImage D sX hX Y.1 Y.2 V).subspace.toFunctor.obj U := ⟨x, hx⟩
+  have h1 : (closedSubspaceComponentImage D sX hX Y.1 Y.2 V).subspace.ι.app U z =
+      Y.1.ι.app U (V.subspace.ι.app U (φ.inv.app U z)) := by
     have h := congrArg (fun f => f.app U (φ.inv.app U z)) hφ
-    simp only [NatTrans.comp_app_apply] at h
+    simp only [FunctorToTypes.comp] at h
     have hid : φ.hom.app U (φ.inv.app U z) = z := by
       simp
     rw [← h, hid]
-  change (closedSubspaceComponentImage D sX hX Y.val Y.property V).subspace.ι.app U z ∈ Y.val.obj U
+  show (closedSubspaceComponentImage D sX hX Y.1 Y.2 V).subspace.ι.app U z ∈ Y.1.obj U
   rw [h1]
-  exact (V.subspace.ι.app U (φ.inv.app U z)).property
+  exact (V.subspace.ι.app U (φ.inv.app U z)).2
 
 end ComponentImage
 
@@ -199,9 +195,9 @@ include hN in
 /-- The restriction `𝒩|_Y` of an invertible module to a closed subspace is invertible
 (Stacks 0B8P). -/
 theorem isInvertibleModule_closedSubspaceModuleRestrict :
-    IsInvertibleModule (⟨Y.val.toFunctor, (isGood_closedSubspace D sX hX Y).1⟩ :
+    IsInvertibleModule (⟨Y.1.toFunctor, (isGood_closedSubspace D sX hX Y).1⟩ :
       AlgebraicSpaces D.site D.base D.base_mem) (closedSubspaceModuleRestrict D sX hX N Y) :=
-  modulePullbackInvertible (closedSubspaceHom D.site D.base D.base_mem hX.1 Y.val Y.property) N hN
+  modulePullbackInvertible (closedSubspaceHom D.site D.base D.base_mem hX.1 Y.1 Y.2) N hN
 
 end Transport
 
@@ -218,32 +214,31 @@ variable (D : BaseSpaceDimensionSituation.{u})
 inverse image along the closed immersion `Y → X`. -/
 abbrev closedSubspaceModuleRestrictSection : (closedSubspaceModuleRestrict D p hp L Y).sections :=
   modulePullbackSections D.site D.base D.base_mem
-    (closedSubspaceHom D.site D.base D.base_mem hp.1 Y.val Y.property) L s
+    (closedSubspaceHom D.site D.base D.base_mem hp.1 Y.1 Y.2) L s
 
 /-- The vanishing locus `Z(s|_Y) ⊆ Y` of the restriction of a global section to a closed
 subspace. -/
-abbrev closedSubspaceVanishingLocus : ClosedSubspaces D.site D.base D.base_mem Y.val.toFunctor :=
-  vanishingLocus D (Y.val.ι ≫ p) (isGood_closedSubspace D p hp Y)
+abbrev closedSubspaceVanishingLocus : ClosedSubspaces D.site D.base D.base_mem Y.1.toFunctor :=
+  vanishingLocus D (Y.1.ι ≫ p) (isGood_closedSubspace D p hp Y)
     (closedSubspaceModuleRestrict D p hp L Y) (closedSubspaceModuleRestrictSection D p hp L s Y)
 
 variable {L} in
 /-- The restriction `ℒ|_Y` of an invertible sheaf to a closed subspace is invertible
 (Stacks 0B8P). -/
 theorem isInvertibleSheaf_closedSubspaceModuleRestrict (hL : IsInvertibleSheaf D p hp L) :
-    IsInvertibleSheaf D (Y.val.ι ≫ p) (isGood_closedSubspace D p hp Y)
+    IsInvertibleSheaf D (Y.1.ι ≫ p) (isGood_closedSubspace D p hp Y)
       (closedSubspaceModuleRestrict D p hp L Y) :=
   isInvertible_modulePullback_obj D.site D.base D.base_mem
-    (closedSubspaceHom D.site D.base D.base_mem hp.1 Y.val Y.property) L hL
+    (closedSubspaceHom D.site D.base D.base_mem hp.1 Y.1 Y.2) L hL
 
 variable {L} in
 /-- **Stacks 0846, part (2), for a closed subspace.** `Z(s|_Y) = Y ×_X Z(s)`, the inverse image of
 `Z(s)` in `Y`. -/
 theorem closedSubspaceVanishingLocus_eq_preimage (hL : IsInvertibleSheaf D p hp L) :
-    (closedSubspaceVanishingLocus D p hp L s Y).val =
-      (vanishingLocus D p hp L s).val.preimage Y.val.ι :=
+    (closedSubspaceVanishingLocus D p hp L s Y).1 =
+      (vanishingLocus D p hp L s).1.preimage Y.1.ι :=
   congrArg Subtype.val (zeroScheme_modulePullbackSections D.site D.base D.base_mem ⟨X, hp.1⟩
-    ⟨Y.val.toFunctor, Y.property.1⟩ L hL s
-        (closedSubspaceHom D.site D.base D.base_mem hp.1 Y.val Y.property))
+    ⟨Y.1.toFunctor, Y.2.1⟩ L hL s (closedSubspaceHom D.site D.base D.base_mem hp.1 Y.1 Y.2))
 
 variable {L} (hL : IsInvertibleSheaf D p hp L) (k : ℤ)
 
@@ -251,20 +246,18 @@ include hL in
 /-- An integral closed subspace `V ⊆ Y` lies in `Z(s|_Y)` exactly when its image `V' ⊆ X` lies in
 `Z(s)`. -/
 theorem le_closedSubspaceVanishingLocus_iff
-    (V : IntegralClosedSubspace D.site D.base D.base_mem Y.val.toFunctor) :
-    V.subspace ≤ (closedSubspaceVanishingLocus D p hp L s Y).val ↔
-      (closedSubspaceComponentImage D p hp Y.val Y.property V).subspace ≤ (vanishingLocus D p hp L
-          s).val := by
+    (V : IntegralClosedSubspace D.site D.base D.base_mem Y.1.toFunctor) :
+    V.subspace ≤ (closedSubspaceVanishingLocus D p hp L s Y).1 ↔
+      (closedSubspaceComponentImage D p hp Y.1 Y.2 V).subspace ≤ (vanishingLocus D p hp L s).1 := by
   rw [closedSubspaceVanishingLocus_eq_preimage D p hp s Y hL]
   constructor
   · intro h U x hx
     have hxY := closedSubspaceComponentImage_le D p hp Y V U hx
-    have hxV : (⟨x, hxY⟩ : Y.val.toFunctor.obj U) ∈ V.subspace.obj U := by
+    have hxV : (⟨x, hxY⟩ : Y.1.toFunctor.obj U) ∈ V.subspace.obj U := by
       rwa [← preimage_closedSubspaceComponentImage D p hp Y V]
     exact h U hxV
   · intro h U y hy
-    have hy' : Y.val.ι.app U y ∈ (closedSubspaceComponentImage D p hp Y.val Y.property
-        V).subspace.obj U := by
+    have hy' : Y.1.ι.app U y ∈ (closedSubspaceComponentImage D p hp Y.1 Y.2 V).subspace.obj U := by
       rwa [← preimage_closedSubspaceComponentImage D p hp Y V] at hy
     exact h U hy'
 
@@ -275,81 +268,77 @@ divisors on subspaces of `|V'| ∩ |Z(s|_Y)|`. If `V ⊄ Z(s|_Y)` the two are th
 `V' ∩ Z(s)`, read on `Z(s)` and on `Z(s|_Y)`; if `V ⊆ Z(s|_Y)` both are pushforwards of Weil
 divisors of regular meromorphic sections of `ℒ|_{V'}` (Stacks 0EPT). -/
 theorem isCanonicallyRationallyEquivalentToZeroWithin_gysinComponentCycle_sub
-    (V : IntegralClosedSubspace D.site D.base D.base_mem Y.val.toFunctor) :
+    (V : IntegralClosedSubspace D.site D.base D.base_mem Y.1.toFunctor) :
     IsCanonicallyRationallyEquivalentToZeroWithin.{u, v} D p hp k
       (closedSubspaceCyclePushforward D p hp (vanishingLocus D p hp L s) k
           (gysinComponentCycle D p (vanishingLocus D p hp L s) (isGood_vanishingLocus D p hp L s)
             k (sectionGysinRule D p hp L s k hL)
-            (closedSubspaceComponentImage D p hp Y.val Y.property V)) -
+            (closedSubspaceComponentImage D p hp Y.1 Y.2 V)) -
         closedSubspaceCyclePushforward D p hp Y k
-          (closedSubspaceCyclePushforward D (Y.val.ι ≫ p) (isGood_closedSubspace D p hp Y)
+          (closedSubspaceCyclePushforward D (Y.1.ι ≫ p) (isGood_closedSubspace D p hp Y)
             (closedSubspaceVanishingLocus D p hp L s Y) k
-            (gysinComponentCycle D (Y.val.ι ≫ p) (closedSubspaceVanishingLocus D p hp L s Y)
+            (gysinComponentCycle D (Y.1.ι ≫ p) (closedSubspaceVanishingLocus D p hp L s Y)
               (isGood_vanishingLocus D _ (isGood_closedSubspace D p hp Y) _ _) k
               (sectionGysinRule D _ (isGood_closedSubspace D p hp Y) _
                 (closedSubspaceModuleRestrictSection D p hp L s Y) k
                 (isInvertibleSheaf_closedSubspaceModuleRestrict D p hp Y hL)) V)))
       (Set.range (pointsMap D.site D.base D.base_mem _
-          ((closedSubspaceVanishingLocus D p hp L s Y).val.ι ≫ Y.val.ι)) ∩
+          ((closedSubspaceVanishingLocus D p hp L s Y).1.ι ≫ Y.1.ι)) ∩
         subspacePointSet D.site D.base D.base_mem X
-          (closedSubspaceComponentImage D p hp Y.val Y.property V).subspace) := by
+          (closedSubspaceComponentImage D p hp Y.1 Y.2 V).subspace) := by
   have hdec := D.isDecentSpace_of_isGood p hp
   have hYg := isGood_closedSubspace D p hp Y
   have hYdec := D.isDecentSpace_of_isGood _ hYg
   set E := vanishingLocus D p hp L s
   have hE := isGood_vanishingLocus D p hp L s
   set Y' := closedSubspaceVanishingLocus D p hp L s Y
-  have hY' : D.IsGood (Y'.val.ι ≫ Y.val.ι ≫ p) := isGood_vanishingLocus D _ hYg _ _
-  have hY'eq : Y'.val = E.val.preimage Y.val.ι :=
-    closedSubspaceVanishingLocus_eq_preimage D p hp s Y hL
-  set V' := closedSubspaceComponentImage D p hp Y.val Y.property V with hV'def
-  have hdimV : deltaDimension D p V' = deltaDimension D (Y.val.ι ≫ p) V :=
-    deltaDimension_closedSubspaceComponentImage D p hp Y.val Y.property V
-  have hcomp : ∀ γ : CycleGroup D (Y'.val.ι ≫ Y.val.ι ≫ p) k,
+  have hY' : D.IsGood (Y'.1.ι ≫ Y.1.ι ≫ p) := isGood_vanishingLocus D _ hYg _ _
+  have hY'eq : Y'.1 = E.1.preimage Y.1.ι := closedSubspaceVanishingLocus_eq_preimage D p hp s Y hL
+  set V' := closedSubspaceComponentImage D p hp Y.1 Y.2 V with hV'def
+  have hdimV : deltaDimension D p V' = deltaDimension D (Y.1.ι ≫ p) V :=
+    deltaDimension_closedSubspaceComponentImage D p hp Y.1 Y.2 V
+  have hcomp : ∀ γ : CycleGroup D (Y'.1.ι ≫ Y.1.ι ≫ p) k,
       closedSubspaceCyclePushforward D p hp Y k
-          (closedSubspaceCyclePushforward D (Y.val.ι ≫ p) hYg Y' k γ) =
-        cycleGroupClosedPushforward D hp.1 Y'.property.1 hdec
-          (isClosedImmersion_comp D.site D.base D.base_mem _ _ Y'.property.2 Y.property.2) p hp.2.2
-          (Y'.val.ι ≫ Y.val.ι ≫ p) (Category.assoc _ _ _) k γ := fun γ =>
-    cycleGroupClosedPushforward_cycleGroupClosedPushforward D hp.1 Y.property.1 Y'.property.1 hdec
-      hYdec rfl
-      Y'.property.2 Y.property.2 (isClosedImmersion_comp D.site D.base D.base_mem _ _ Y'.property.2
-          Y.property.2) p hp.2.2
-      (Y.val.ι ≫ p) hYg.2.2 (Y'.val.ι ≫ Y.val.ι ≫ p) rfl rfl (Category.assoc _ _ _) k γ
-  by_cases hV : deltaDimension D (Y.val.ι ≫ p) V = k + 1
+          (closedSubspaceCyclePushforward D (Y.1.ι ≫ p) hYg Y' k γ) =
+        cycleGroupClosedPushforward D hp.1 Y'.2.1 hdec
+          (isClosedImmersion_comp D.site D.base D.base_mem _ _ Y'.2.2 Y.2.2) p hp.2.2
+          (Y'.1.ι ≫ Y.1.ι ≫ p) (Category.assoc _ _ _) k γ := fun γ =>
+    cycleGroupClosedPushforward_cycleGroupClosedPushforward D hp.1 Y.2.1 Y'.2.1 hdec hYdec rfl
+      Y'.2.2 Y.2.2 (isClosedImmersion_comp D.site D.base D.base_mem _ _ Y'.2.2 Y.2.2) p hp.2.2
+      (Y.1.ι ≫ p) hYg.2.2 (Y'.1.ι ≫ Y.1.ι ≫ p) rfl rfl (Category.assoc _ _ _) k γ
+  by_cases hV : deltaDimension D (Y.1.ι ≫ p) V = k + 1
   · have hV'k : deltaDimension D p V' = k + 1 := hdimV.trans hV
-    by_cases hVY' : V.subspace ≤ Y'.val
+    by_cases hVY' : V.subspace ≤ Y'.1
     · -- `V ⊆ Z(s|_Y)`: two Weil divisors on `V'`
-      have hV'E : V'.subspace ≤ E.val :=
+      have hV'E : V'.subspace ≤ E.1 :=
         (le_closedSubspaceVanishingLocus_iff D p hp s Y hL V).1 hVY'
       rw [gysinComponentCycle_of_le D p E hE k _ hV'k hV'E,
-        gysinComponentCycle_of_le D (Y.val.ι ≫ p) Y' hY' k _ hV hVY',
+        gysinComponentCycle_of_le D (Y.1.ι ≫ p) Y' hY' k _ hV hVY',
         closedSubspaceCyclePushforward_containedPushforward D p hp E k hE hV'E,
-        closedSubspaceCyclePushforward_containedPushforward D (Y.val.ι ≫ p) hYg Y' k hY' hVY']
-      have hk : deltaDimensionClosed D (V.subspace.ι ≫ Y.val.ι ≫ p)
-          (isGood_integralClosedSubspace D (Y.val.ι ≫ p) hYg V) Set.univ isClosed_univ =
+        closedSubspaceCyclePushforward_containedPushforward D (Y.1.ι ≫ p) hYg Y' k hY' hVY']
+      have hk : deltaDimensionClosed D (V.subspace.ι ≫ Y.1.ι ≫ p)
+          (isGood_integralClosedSubspace D (Y.1.ι ≫ p) hYg V) Set.univ isClosed_univ =
             ((k + 1 : ℤ) : EInt) := by
-        rw [deltaDimensionClosed_univ_integralClosedSubspace D (Y.val.ι ≫ p) hYg V, hV]
+        rw [deltaDimensionClosed_univ_integralClosedSubspace D (Y.1.ι ≫ p) hYg V, hV]
       have hk' : deltaDimensionClosed D (V'.subspace.ι ≫ p)
           (isGood_integralClosedSubspace D p hp V') Set.univ isClosed_univ =
             ((k + 1 : ℤ) : EInt) := by
         rw [deltaDimensionClosed_univ_integralClosedSubspace D p hp V', hV'k]
       obtain ⟨σ, hσ, hσeq⟩ :=
         exists_closedSubspaceCyclePushforward_canonicalDivisorCycleAt_eq
-          D p hp Y.val Y.property L (Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry
-              _ _ _ hL)
+          D p hp Y.1 Y.2 L (Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry _ _ _ hL)
           (closedSubspaceModuleRestrict D p hp L Y) rfl V
-          (restrictedSectionOfIntegralClosedSubspace D (Y.val.ι ≫ p) hYg _
+          (restrictedSectionOfIntegralClosedSubspace D (Y.1.ι ≫ p) hYg _
             (isInvertibleSheaf_closedSubspaceModuleRestrict D p hp Y hL) V)
           (isRegularMeromorphicSection_regularMeromorphicSection D.site D.base D.base_mem
-            (isGood_integralClosedSubspace D (Y.val.ι ≫ p) hYg V).1 V.isIntegralSpace
-            (hasEtaleLocalProperty_isLocallyNoetherian_of_isGood D (V.subspace.ι ≫ Y.val.ι ≫ p)
-              (isGood_integralClosedSubspace D (Y.val.ι ≫ p) hYg V))
+            (isGood_integralClosedSubspace D (Y.1.ι ≫ p) hYg V).1 V.isIntegralSpace
+            (hasEtaleLocalProperty_isLocallyNoetherian_of_isGood D (V.subspace.ι ≫ Y.1.ι ≫ p)
+              (isGood_integralClosedSubspace D (Y.1.ι ≫ p) hYg V))
             _ (isInvertibleModule_integralClosedSubspaceRestrict_of_isInvertibleSheaf D
-              (Y.val.ι ≫ p) hYg _ (isInvertibleSheaf_closedSubspaceModuleRestrict D p hp Y hL) V))
+              (Y.1.ι ≫ p) hYg _ (isInvertibleSheaf_closedSubspaceModuleRestrict D p hp Y hL) V))
           hk hk'
       have hsec : closedSubspaceCyclePushforward D p hp Y k
-          (integralClosedSubspacePushforward D (Y.val.ι ≫ p) hYg V k
+          (integralClosedSubspacePushforward D (Y.1.ι ≫ p) hYg V k
             ((sectionGysinRule D _ hYg _ (closedSubspaceModuleRestrictSection D p hp L s Y) k
               (isInvertibleSheaf_closedSubspaceModuleRestrict D p hp Y hL)).chernCycle V hV
                 hVY')) =
@@ -382,20 +371,20 @@ theorem isCanonicallyRationallyEquivalentToZeroWithin_gysinComponentCycle_sub
       refine ⟨pointsMap D.site D.base D.base_mem _ (Subfunctor.homOfLe hVY') v, ?_⟩
       rw [← pointsMap_comp_apply, ← Category.assoc, Subfunctor.homOfLe_ι, pointsMap_comp_apply]
     · -- `V ⊄ Z(s|_Y)`: the cycle of `V' ∩ Z(s)`, read on `Z(s)` and on `Z(s|_Y)`
-      have hV'E : ¬ V'.subspace ≤ E.val := fun h =>
+      have hV'E : ¬ V'.subspace ≤ E.1 := fun h =>
         hVY' ((le_closedSubspaceVanishingLocus_iff D p hp s Y hL V).2 h)
       rw [gysinComponentCycle_of_not_le D p E hE k _ hV'k hV'E,
-        gysinComponentCycle_of_not_le D (Y.val.ι ≫ p) Y' hY' k _ hV hVY', hcomp]
-      have hrange : Subfunctor.range ((V'.subspace.preimage E.val.ι).ι ≫ E.val.ι) =
-          Subfunctor.range ((V.subspace.preimage Y'.val.ι).ι ≫ Y'.val.ι ≫ Y.val.ι) := by
+        gysinComponentCycle_of_not_le D (Y.1.ι ≫ p) Y' hY' k _ hV hVY', hcomp]
+      have hrange : Subfunctor.range ((V'.subspace.preimage E.1.ι).ι ≫ E.1.ι) =
+          Subfunctor.range ((V.subspace.preimage Y'.1.ι).ι ≫ Y'.1.ι ≫ Y.1.ι) := by
         rw [Subfunctor.range_preimage_ι_comp, Subfunctor.range_ι]
         ext U x
         constructor
         · rintro ⟨hxE, hxV⟩
           have hxY := closedSubspaceComponentImage_le D p hp Y V U hxV
-          have hyY' : (⟨x, hxY⟩ : Y.val.toFunctor.obj U) ∈ Y'.val.obj U := by
+          have hyY' : (⟨x, hxY⟩ : Y.1.toFunctor.obj U) ∈ Y'.1.obj U := by
             rwa [hY'eq]
-          have haV : (⟨x, hxY⟩ : Y.val.toFunctor.obj U) ∈ V.subspace.obj U := by
+          have haV : (⟨x, hxY⟩ : Y.1.toFunctor.obj U) ∈ V.subspace.obj U := by
             rwa [← preimage_closedSubspaceComponentImage D p hp Y V]
           exact ⟨⟨⟨⟨x, hxY⟩, hyY'⟩, haV⟩, rfl⟩
         · rintro ⟨⟨⟨y, hy⟩, hyV⟩, rfl⟩
@@ -403,19 +392,17 @@ theorem isCanonicallyRationallyEquivalentToZeroWithin_gysinComponentCycle_sub
           · rwa [hY'eq] at hy
           · change y ∈ V.subspace.obj U at hyV
             rwa [← preimage_closedSubspaceComponentImage D p hp Y V] at hyV
-      have h := cycleGroupClosedPushforward_closedSubspaceCycle_eq_of_range_eq D p hp E.property.2
-        (isClosedImmersion_comp D.site D.base D.base_mem _ _ Y'.property.2
-            Y.property.2) (E.val.ι ≫ p) hE
-        (Y'.val.ι ≫ Y.val.ι ≫ p) hY' rfl (Category.assoc _ _ _) _ _ _ _ hrange k
+      have h := cycleGroupClosedPushforward_closedSubspaceCycle_eq_of_range_eq D p hp E.2.2
+        (isClosedImmersion_comp D.site D.base D.base_mem _ _ Y'.2.2 Y.2.2) (E.1.ι ≫ p) hE
+        (Y'.1.ι ≫ Y.1.ι ≫ p) hY' rfl (Category.assoc _ _ _) _ _ _ _ hrange k
         (deltaDimensionSubspace_gysinIntersectionSubspace_le_of_not_le D p hp E hE k V' hV'k hV'E)
-        (deltaDimensionSubspace_gysinIntersectionSubspace_le_of_not_le D (Y.val.ι ≫ p) hYg Y' hY' k
+        (deltaDimensionSubspace_gysinIntersectionSubspace_le_of_not_le D (Y.1.ι ≫ p) hYg Y' hY' k
           V hV hVY')
       have h' : closedSubspaceCyclePushforward D p hp E k
             ((sectionGysinRule D p hp L s k hL).intersectionCycle V' hV'k hV'E) =
-          cycleGroupClosedPushforward D hp.1 Y'.property.1 hdec
-            (isClosedImmersion_comp D.site D.base D.base_mem _ _ Y'.property.2
-                Y.property.2) p hp.2.2
-            (Y'.val.ι ≫ Y.val.ι ≫ p) (Category.assoc _ _ _) k
+          cycleGroupClosedPushforward D hp.1 Y'.2.1 hdec
+            (isClosedImmersion_comp D.site D.base D.base_mem _ _ Y'.2.2 Y.2.2) p hp.2.2
+            (Y'.1.ι ≫ Y.1.ι ≫ p) (Category.assoc _ _ _) k
             ((sectionGysinRule D _ hYg _ (closedSubspaceModuleRestrictSection D p hp L s Y) k
               (isInvertibleSheaf_closedSubspaceModuleRestrict D p hp Y hL)).intersectionCycle V
                 hV hVY') :=
@@ -423,7 +410,7 @@ theorem isCanonicallyRationallyEquivalentToZeroWithin_gysinComponentCycle_sub
       rw [h', sub_self]
       exact isCycleFamilySumWithin_zero D p hp k _
   · rw [gysinComponentCycle_of_deltaDimension_ne D p E hE k _ (by rwa [hdimV]),
-      gysinComponentCycle_of_deltaDimension_ne D (Y.val.ι ≫ p) Y' hY' k _ hV, map_zero, map_zero,
+      gysinComponentCycle_of_deltaDimension_ne D (Y.1.ι ≫ p) Y' hY' k _ hV, map_zero, map_zero,
       map_zero, sub_zero]
     exact isCycleFamilySumWithin_zero D p hp k _
 
@@ -441,63 +428,62 @@ and the images of the `V` occurring in `β` form a locally finite family (Stacks
 Stacks 0ER5 for the closed immersion `Y → X`, at the level of cycles. -/
 theorem
     isCanonicallyRationallyEquivalentToZeroWithin_gysinCycleMap_closedSubspaceCyclePushforward_sub
-    (β : CycleGroup D (Y.val.ι ≫ p) (k + 1)) :
+    (β : CycleGroup D (Y.1.ι ≫ p) (k + 1)) :
     IsCanonicallyRationallyEquivalentToZeroWithin.{u, max (u + 1) v} D p hp k
       (closedSubspaceCyclePushforward D p hp (vanishingLocus D p hp L s) k
           (gysinCycleMap D p (vanishingLocus D p hp L s) (isGood_vanishingLocus D p hp L s) k
             (sectionGysinRule D p hp L s k hL)
             (closedSubspaceCyclePushforward D p hp Y (k + 1) β)) -
         closedSubspaceCyclePushforward D p hp Y k
-          (closedSubspaceCyclePushforward D (Y.val.ι ≫ p) (isGood_closedSubspace D p hp Y)
+          (closedSubspaceCyclePushforward D (Y.1.ι ≫ p) (isGood_closedSubspace D p hp Y)
             (closedSubspaceVanishingLocus D p hp L s Y) k
-            (gysinCycleMap D (Y.val.ι ≫ p) (closedSubspaceVanishingLocus D p hp L s Y)
+            (gysinCycleMap D (Y.1.ι ≫ p) (closedSubspaceVanishingLocus D p hp L s Y)
               (isGood_vanishingLocus D _ (isGood_closedSubspace D p hp Y) _ _) k
               (sectionGysinRule D _ (isGood_closedSubspace D p hp Y) _
                 (closedSubspaceModuleRestrictSection D p hp L s Y) k
                 (isInvertibleSheaf_closedSubspaceModuleRestrict D p hp Y hL)) β)))
       (Set.range (pointsMap D.site D.base D.base_mem _
-          ((closedSubspaceVanishingLocus D p hp L s Y).val.ι ≫ Y.val.ι)) ∩
-        ⋃ V : IntegralClosedSubspace D.site D.base D.base_mem Y.val.toFunctor,
-          if β.val V = 0 then ∅ else subspacePointSet D.site D.base D.base_mem X
-            (closedSubspaceComponentImage D p hp Y.val Y.property V).subspace) := by
+          ((closedSubspaceVanishingLocus D p hp L s Y).1.ι ≫ Y.1.ι)) ∩
+        ⋃ V : IntegralClosedSubspace D.site D.base D.base_mem Y.1.toFunctor,
+          if β.1 V = 0 then ∅ else subspacePointSet D.site D.base D.base_mem X
+            (closedSubspaceComponentImage D p hp Y.1 Y.2 V).subspace) := by
   classical
   have hdec := D.isDecentSpace_of_isGood p hp
   have hYg := isGood_closedSubspace D p hp Y
   set E := vanishingLocus D p hp L s
   have hE := isGood_vanishingLocus D p hp L s
   set Y' := closedSubspaceVanishingLocus D p hp L s Y
-  have hY' : D.IsGood (Y'.val.ι ≫ Y.val.ι ≫ p) := isGood_vanishingLocus D _ hYg _ _
+  have hY' : D.IsGood (Y'.1.ι ≫ Y.1.ι ≫ p) := isGood_vanishingLocus D _ hYg _ _
   let rule := sectionGysinRule D p hp L s k hL
   let ruleY := sectionGysinRule D _ hYg _ (closedSubspaceModuleRestrictSection D p hp L s Y) k
     (isInvertibleSheaf_closedSubspaceModuleRestrict D p hp Y hL)
-  let img := closedSubspaceComponentImage D p hp Y.val Y.property
+  let img := closedSubspaceComponentImage D p hp Y.1 Y.2
   have himg : Function.Injective img := IntegralClosedSubspace.injective_pushforward D.site
-    D.base D.base_mem hp.1 Y.property.1 hdec Y.property.2
+    D.base D.base_mem hp.1 Y.2.1 hdec Y.2.2
   let pushY := fun j : ℤ => closedSubspaceCyclePushforward D p hp Y j
-  have hpush : ∀ (j : ℤ) (γ : CycleGroup D (Y.val.ι ≫ p) j) V, (pushY j γ).val (img V) = γ.val V :=
-    fun j γ V =>
-      cycleClosedPushforward_apply_pushforward D hp.1 Y.property.1 hdec Y.property.2 γ.val V
-  have hpush0 : ∀ (j : ℤ) (γ : CycleGroup D (Y.val.ι ≫ p) j) Z,
-      (∀ V, img V ≠ Z) → (pushY j γ).val Z = 0 := fun j γ Z hZ =>
-    cycleClosedPushforward_apply_of_forall_ne D hp.1 Y.property.1 hdec Y.property.2 γ.val Z hZ
-  have hΦ := (isCycleMapOfKernel_gysinCycleMap D p E hE k rule).closedPushforward hp.1 E.property.1
-    hdec E.property.2 hp.2.2 rfl (π' := id) rfl
-  have hΨ := (isCycleMapOfKernel_gysinCycleMap D (Y.val.ι ≫ p) Y' hY' k ruleY).closedPushforward
-    hYg.1 Y'.property.1 (D.isDecentSpace_of_isGood _ hYg) Y'.property.2 hYg.2.2 rfl (π' := id) rfl
+  have hpush : ∀ (j : ℤ) (γ : CycleGroup D (Y.1.ι ≫ p) j) V, (pushY j γ).1 (img V) = γ.1 V :=
+    fun j γ V => cycleClosedPushforward_apply_pushforward D hp.1 Y.2.1 hdec Y.2.2 γ.1 V
+  have hpush0 : ∀ (j : ℤ) (γ : CycleGroup D (Y.1.ι ≫ p) j) Z,
+      (∀ V, img V ≠ Z) → (pushY j γ).1 Z = 0 := fun j γ Z hZ =>
+    cycleClosedPushforward_apply_of_forall_ne D hp.1 Y.2.1 hdec Y.2.2 γ.1 Z hZ
+  have hΦ := (isCycleMapOfKernel_gysinCycleMap D p E hE k rule).closedPushforward hp.1 E.2.1
+    hdec E.2.2 hp.2.2 rfl (π' := id) rfl
+  have hΨ := (isCycleMapOfKernel_gysinCycleMap D (Y.1.ι ≫ p) Y' hY' k ruleY).closedPushforward
+    hYg.1 Y'.2.1 (D.isDecentSpace_of_isGood _ hYg) Y'.2.2 hYg.2.2 rfl (π' := id) rfl
   let K := fun W : IntegralClosedSubspace D.site D.base D.base_mem X =>
     closedSubspaceCyclePushforward D p hp E k (gysinComponentCycle D p E hE k rule W)
-  let KY := fun V : IntegralClosedSubspace D.site D.base D.base_mem Y.val.toFunctor =>
-    closedSubspaceCyclePushforward D (Y.val.ι ≫ p) hYg Y' k
-      (gysinComponentCycle D (Y.val.ι ≫ p) Y' hY' k ruleY V)
-  let R := Set.range (pointsMap D.site D.base D.base_mem _ (Y'.val.ι ≫ Y.val.ι))
+  let KY := fun V : IntegralClosedSubspace D.site D.base D.base_mem Y.1.toFunctor =>
+    closedSubspaceCyclePushforward D (Y.1.ι ≫ p) hYg Y' k
+      (gysinComponentCycle D (Y.1.ι ≫ p) Y' hY' k ruleY V)
+  let R := Set.range (pointsMap D.site D.base D.base_mem _ (Y'.1.ι ≫ Y.1.ι))
   have hT₀ : LocallyFinite fun V : IntegralClosedSubspace D.site D.base D.base_mem
-      Y.val.toFunctor => if β.val V = 0 then (∅ : Set (points D.site D.base D.base_mem X))
+      Y.1.toFunctor => if β.1 V = 0 then (∅ : Set (points D.site D.base D.base_mem X))
         else subspacePointSet D.site D.base D.base_mem X (img V).subspace := by
-    refine ((pushY (k + 1) β).property.1.comp_injective himg).subset fun V => ?_
+    refine ((pushY (k + 1) β).2.1.comp_injective himg).subset fun V => ?_
     simp only [Function.comp_apply, hpush]
     exact subset_rfl
   have hT : LocallyFinite fun V : IntegralClosedSubspace D.site D.base D.base_mem
-      Y.val.toFunctor => if β.val V = 0 then (∅ : Set (points D.site D.base D.base_mem X))
+      Y.1.toFunctor => if β.1 V = 0 then (∅ : Set (points D.site D.base D.base_mem X))
         else R ∩ subspacePointSet D.site D.base D.base_mem X (img V).subspace := by
     refine hT₀.subset fun V => ?_
     split_ifs
@@ -505,57 +491,56 @@ theorem
     · exact Set.inter_subset_right
   have h := isCycleFamilySumWithin_finsum.{u, v, u + 1} D p hp k _ hT
     (P := canonicalPrincipalDivisors D p hp k)
-    (fun V => β.val V • (K (img V) - pushY k (KY V)))
+    (fun V => β.1 V • (K (img V) - pushY k (KY V)))
     (fun V => by
-      by_cases hV : β.val V = 0
-      · simp only [hV, ite_true, zero_smul]
+      by_cases hV : β.1 V = 0
+      · simp only [hV, if_true, zero_smul]
         exact isCycleFamilySumWithin_zero D p hp k _
-      · simp only [hV, ite_false]
+      · simp only [hV, if_false]
         exact (isCanonicallyRationallyEquivalentToZeroWithin_gysinComponentCycle_sub.{v} D p hp s
           Y hL k V).zsmul neg_mem_canonicalPrincipalDivisors _)
     (α := closedSubspaceCyclePushforward D p hp E k
         (gysinCycleMap D p E hE k rule (pushY (k + 1) β)) -
-      pushY k (closedSubspaceCyclePushforward D (Y.val.ι ≫ p) hYg Y' k
-        (gysinCycleMap D (Y.val.ι ≫ p) Y' hY' k ruleY β)))
+      pushY k (closedSubspaceCyclePushforward D (Y.1.ι ≫ p) hYg Y' k
+        (gysinCycleMap D (Y.1.ι ≫ p) Y' hY' k ruleY β)))
     (fun Z => ?_)
   · refine h.mono (Set.iUnion_subset fun V => ?_)
     split_ifs with hV
     · exact Set.empty_subset _
-    · exact Set.inter_subset_inter subset_rfl
-        (Set.subset_iUnion_of_subset V (by rw [ite_eq_right hV]))
+    · exact Set.inter_subset_inter subset_rfl (Set.subset_iUnion_of_subset V (by rw [if_neg hV]))
   -- the coefficients
   have hreindex : ∑ᶠ Z' : IntegralClosedSubspace D.site D.base D.base_mem X,
-      (pushY (k + 1) β).val Z' * (K Z').val Z = ∑ᶠ V, β.val V * (K (img V)).val Z := by
+      (pushY (k + 1) β).1 Z' * (K Z').1 Z = ∑ᶠ V, β.1 V * (K (img V)).1 Z := by
     rw [finsum_eq_finsum_comp_of_support_subset_range himg]
     · simp only [hpush]
     · intro Z' hZ'
       by_contra hne
       refine hZ' ?_
-      change (pushY (k + 1) β).val Z' * _ = 0
+      show (pushY (k + 1) β).1 Z' * _ = 0
       rw [hpush0 _ _ Z' fun V hV => hne ⟨V, hV⟩, zero_mul]
-  have hfinX : Function.HasFiniteSupport fun V => β.val V * (K (img V)).val Z := by
+  have hfinX : Function.HasFiniteSupport fun V => β.1 V * (K (img V)).1 Z := by
     refine ((hΦ.finite_support (pushY (k + 1) β) Z).preimage himg.injOn).subset fun V hV => ?_
     simpa only [Function.mem_support, Set.mem_preimage, hpush] using hV
-  change (closedSubspaceCyclePushforward D p hp E k
-      (gysinCycleMap D p E hE k rule (pushY (k + 1) β))).val Z -
-    (pushY k (closedSubspaceCyclePushforward D (Y.val.ι ≫ p) hYg Y' k
-      (gysinCycleMap D (Y.val.ι ≫ p) Y' hY' k ruleY β))).val Z = _
+  show (closedSubspaceCyclePushforward D p hp E k
+      (gysinCycleMap D p E hE k rule (pushY (k + 1) β))).1 Z -
+    (pushY k (closedSubspaceCyclePushforward D (Y.1.ι ≫ p) hYg Y' k
+      (gysinCycleMap D (Y.1.ι ≫ p) Y' hY' k ruleY β))).1 Z = _
   have hA : (closedSubspaceCyclePushforward D p hp E k
-      (gysinCycleMap D p E hE k rule (pushY (k + 1) β))).val Z =
-        ∑ᶠ W, (pushY (k + 1) β).val W * (K W).val Z := hΦ.apply _ Z
+      (gysinCycleMap D p E hE k rule (pushY (k + 1) β))).1 Z =
+        ∑ᶠ W, (pushY (k + 1) β).1 W * (K W).1 Z := hΦ.apply _ Z
   rw [hA, hreindex]
   by_cases hZ : ∃ V₀, img V₀ = Z
   · obtain ⟨V₀, rfl⟩ := hZ
-    have hB : (closedSubspaceCyclePushforward D (Y.val.ι ≫ p) hYg Y' k
-        (gysinCycleMap D (Y.val.ι ≫ p) Y' hY' k ruleY β)).val V₀ =
-          ∑ᶠ V, β.val V * (KY V).val V₀ := hΨ.apply β V₀
+    have hB : (closedSubspaceCyclePushforward D (Y.1.ι ≫ p) hYg Y' k
+        (gysinCycleMap D (Y.1.ι ≫ p) Y' hY' k ruleY β)).1 V₀ =
+          ∑ᶠ V, β.1 V * (KY V).1 V₀ := hΨ.apply β V₀
     rw [hpush, hB, ← finsum_sub_distrib hfinX (hΨ.finite_support β V₀)]
     refine finsum_congr fun V => ?_
-    change _ = β.val V * ((K (img V)).val (img V₀) - (pushY k (KY V)).val (img V₀))
+    show _ = β.1 V * ((K (img V)).1 (img V₀) - (pushY k (KY V)).1 (img V₀))
     rw [hpush, mul_sub]
   · rw [hpush0 _ _ Z fun V hV => hZ ⟨V, hV⟩, sub_zero]
     refine finsum_congr fun V => ?_
-    change _ = β.val V * ((K (img V)).val Z - (pushY k (KY V)).val Z)
+    show _ = β.1 V * ((K (img V)).1 Z - (pushY k (KY V)).1 Z)
     rw [hpush0 _ _ Z fun V hV => hZ ⟨V, hV⟩, sub_zero]
 
 end Restriction

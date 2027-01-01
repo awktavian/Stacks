@@ -292,14 +292,14 @@ private theorem basis_quotient_of_flat_of_nilpotent {A : Type u} {B : Type v}
       _ = Ideal.Quotient.mk JB (x i) := hb i
       _ = eBl (Ideal.Quotient.mk IB
           (Ideal.Quotient.mk (I.map f) (x i))) := by
-            change _ = eB (Ideal.Quotient.mk IB
+            show _ = eB (Ideal.Quotient.mk IB
               (Ideal.Quotient.mk (I.map f) (x i)))
-            change _ = (DoubleQuot.quotQuotEquivQuotOfLE
+            show _ = (DoubleQuot.quotQuotEquivQuotOfLE
               (Ideal.map_mono hIJ))
                 ((Ideal.quotEquivOfEq hIB)
                   (Ideal.Quotient.mk IB (Ideal.Quotient.mk (I.map f) (x i))))
             rw [Ideal.quotEquivOfEq_mk]
-            change (Ideal.Quotient.mk JB) (x i) =
+            show (Ideal.Quotient.mk JB) (x i) =
               (DoubleQuot.quotQuotEquivQuotOfLE (Ideal.map_mono hIJ))
                 (DoubleQuot.quotQuotMk (I.map f) JB (x i))
             exact (DoubleQuot.quotQuotEquivQuotOfLE_quotQuotMk (x i)
@@ -439,7 +439,7 @@ private theorem formallyEtale_of_ind_etale (R S : Type u) [CommRing R] [CommRing
     intro B _ _ I hI g
     have hnil : IsNilpotent I := ⟨2, by rw [hI]; rfl⟩
     have hfe (i : J) : Algebra.FormallyEtale R (pres.diag.obj i) :=
-      (Algebra.formallyEtale_iff_etale R _ (het i).finitePresentation).2 (het i)
+      (Algebra.formallyEtale_iff_etale R _ (het i).2).2 (het i)
     have hfs (i : J) : Algebra.FormallySmooth R (pres.diag.obj i) :=
       let _ := hfe i
       inferInstance
@@ -487,7 +487,7 @@ private theorem isFormallySmooth_adic_of_formallyEtale (A B : Type u) [CommRing 
   let := (maximalIdeal B).adicTopology
   let : IsTopologicalRing B := (maximalIdeal B).ringFilterBasis.isTopologicalRing
   let : IsLinearTopology B B := (maximalIdeal B).isLinearTopology
-  change IsFormallySmooth (algebraMap A B)
+  show IsFormallySmooth (algebraMap A B)
   apply (isFormallySmooth_of_formallySmooth_and_isAdic_and_iff_discrete _).1
   · exact ⟨maximalIdeal B, rfl⟩
   · exact RingHom.FormallySmooth.toAlgebra <|
@@ -590,12 +590,12 @@ public lemma isReduced_of_ind_etale {R S : Type u} [CommRing R] [CommRing S]
   have hW : IsReduced W.right := Algebra.isReduced_of_smooth R W.right
   let y : W.right := a.right.hom (AdjoinRoot.root p)
   have hyn : y ^ n = 0 := by
-    change a.right.hom (AdjoinRoot.root p) ^ n = 0
+    show a.right.hom (AdjoinRoot.root p) ^ n = 0
     rw [← map_pow, show (AdjoinRoot.root p) ^ n = 0 by
       simpa [p] using AdjoinRoot.eval₂_root p, map_zero]
   have hy : y = 0 := IsReduced.eq_zero y ⟨n, hyn⟩
   have hbx : b.right.hom y = x := by
-    change b.right.hom (a.right.hom (AdjoinRoot.root p)) = x
+    show b.right.hom (a.right.hom (AdjoinRoot.root p)) = x
     have hcomp := congrArg (fun f : P ⟶ Λ => f.right.hom (AdjoinRoot.root p)) hab
     change b.right.hom (a.right.hom (AdjoinRoot.root p)) = g (AdjoinRoot.root p) at hcomp
     exact hcomp.trans (AdjoinRoot.liftAlgHom_root (p := p) (Algebra.ofId R S) x _)
@@ -609,7 +609,7 @@ private lemma isLocalHom_of_isHenselization
     IsLocalHom (algebraMap R S) := by
   obtain ⟨e, he⟩ :=
     IsLocalRing.IsHenselization.exists_residueFieldEquiv (R := R) (L := L) (Rh := S)
-  apply ((IsLocalRing.local_hom_tfae (algebraMap R S)).out 4 1).mp
+  apply ((IsLocalRing.local_hom_TFAE (algebraMap R S)).out 4 1).mp
   intro r hr
   apply (IsLocalRing.residue_eq_zero_iff _).mp
   have h := he r
@@ -627,7 +627,7 @@ private lemma faithfullyFlat_of_etale_factor
       (IsLocalRing.maximalIdeal S).comap b.toRingHom := by
     rw [Ideal.map_le_iff_le_comap]
     intro r hr
-    change b (algebraMap R W r) ∈ IsLocalRing.maximalIdeal S
+    show b (algebraMap R W r) ∈ IsLocalRing.maximalIdeal S
     rw [b.commutes r]
     exact IsLocalRing.map_maximalIdeal_le (algebraMap R S)
       (Ideal.mem_map_of_mem (algebraMap R S) hr)

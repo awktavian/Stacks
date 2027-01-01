@@ -44,7 +44,7 @@ public theorem birational_iff_exists_nonempty_open_iso
         (U : Set X).Nonempty ∧ (V : Set Y).Nonempty ∧
           Nonempty (U.toScheme ≅ V.toScheme) :=
   ⟨fun ⟨f⟩ => ⟨f.source, f.target, f.dense_source.nonempty, f.dense_target.nonempty, ⟨f.iso⟩⟩,
-    fun ⟨U, V, h, k, ⟨e⟩⟩ => ⟨⟨U, U.is_open'.dense h, V, V.is_open'.dense k, e⟩⟩⟩
+    fun ⟨U, V, h, k, ⟨e⟩⟩ => ⟨⟨U, U.2.dense h, V, V.2.dense k, e⟩⟩⟩
 
 add_to_stacks 0BAA "part (2)" AlgebraicGeometry.birationalOver_iff_exists_nonempty_open_iso
 

@@ -102,11 +102,11 @@ theorem exists_notMem_asIdeal_forall_mem_asIdeal {𝔪 : PrimeSpectrum R}
     rw [Set.Finite.mem_toFinset] at hp
     have hpmax : p.asIdeal.IsMaximal := (isClosed_singleton_iff_isMaximal p).mp (hcl p hp)
     exact hm (PrimeSpectrum.ext (hpmax.eq_of_le 𝔪.isPrime.ne_top hple) ▸ hp)
-  obtain ⟨u, humem, hunot⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨u, humem, hunot⟩ := SetLike.not_le_iff_exists.mp hnot
   refine ⟨u, hunot, fun p hp => ?_⟩
   have hle := Finset.inf_le (f := fun q : PrimeSpectrum R => q.asIdeal)
     ((Set.Finite.mem_toFinset hfin).mpr hp)
-  exact IsConcreteLE.le_iff.mp hle humem
+  exact SetLike.le_def.mp hle humem
 
 /-- **A closed point whose zero locus is finite and closed has a basic open neighbourhood with
 basic punctured complement, avoiding any prescribed finite set of other closed points.** Let
@@ -209,7 +209,7 @@ theorem exists_mem_asIdeal_forall_not_irreducibleComponent_subset_zeroLocus
   have : Finite (irreducibleComponents (PrimeSpectrum R)) :=
     NoetherianSpace.finite_irreducibleComponents.to_subtype
   choose η hη using fun C : irreducibleComponents (PrimeSpectrum R) =>
-    QuasiSober.sober C.property.1 (isClosed_of_mem_irreducibleComponents _ C.property)
+    QuasiSober.sober C.2.1 (isClosed_of_mem_irreducibleComponents _ C.2)
   have hηmem : ∀ C : irreducibleComponents (PrimeSpectrum R),
       η C ∈ (C : Set (PrimeSpectrum R)) := by
     intro C
@@ -230,7 +230,7 @@ theorem exists_mem_asIdeal_forall_not_irreducibleComponent_subset_zeroLocus
     obtain ⟨y, hyne, hy⟩ := hspec
     have hsub' : (C : Set (PrimeSpectrum R)) ⊆ closure ({y} : Set (PrimeSpectrum R)) := by
       rw [hC]; exact Set.singleton_subset_iff.2 hy
-    have hback := C.property.2 isIrreducible_singleton.closure hsub'
+    have hback := C.2.2 isIrreducible_singleton.closure hsub'
     rw [hC] at hback
     exact hyne (hback (subset_closure rfl))
   obtain ⟨f, hfm, hf⟩ := Set.not_subset.mp hnot

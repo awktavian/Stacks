@@ -44,16 +44,6 @@ coordinate of `z^0 ξ^[0] = 1` in the free `D`-module `⨁_{i < p, n ≥ 0} z^i 
 * [Stacks Project, Lemma 60.26.1, Tag 07QA](https://stacks.math.columbia.edu/tag/07QA)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
-
 @[expose] public section
 
 noncomputable section
@@ -115,7 +105,7 @@ theorem completedPrimeRetraction07Q9_mul_left (b : (B : Type u))
         AdicCompletion.val_smul_apply, PAdicCompletion.mapAddHom_val, ← hy',
         PAdicCompletion.levelMap_mk, ← Submodule.Quotient.mk_smul]
       congr 1
-      change primeRetraction B p lam hp (algebraMap (B : Type u) (primeRing B p lam) b * y') =
+      show primeRetraction B p lam hp (algebraMap (B : Type u) (primeRing B p lam) b * y') =
         b • primeRetraction B p lam hp y'
       rw [← Algebra.smul_def, LinearMap.map_smul]
     simp only [AddMonoidHom.coe_comp, Function.comp_apply, key]
@@ -138,7 +128,7 @@ theorem completedPrimeRetraction07Q9_one : completedPrimeRetraction07Q9 B p lam 
       LinearMap.congr_fun (primeRetraction_comp B p lam hp) 1
     simp only [AddMonoidHom.coe_comp, Function.comp_apply]
     rw [h1, PAdicCompletion.mapAddHom_of]
-    change (AdicCompletion.ofLinearEquiv (pAdicIdeal (A := (B : Type u)) p) (B : Type u)).symm
+    show (AdicCompletion.ofLinearEquiv (pAdicIdeal (A := (B : Type u)) p) (B : Type u)).symm
       (AdicCompletion.of _ _ (primeRetraction B p lam hp _)) = 1
     rw [h2, AdicCompletion.ofLinearEquiv_symm_of]
   · have : Subsingleton (B : Type u) := not_nontrivial_iff_subsingleton.mp h
@@ -193,7 +183,7 @@ def variableEnvelopeMap07Q9 :
     DPMorphism (polynomialDividedPowerEnvelope s g).object.dividedPowers
       (polynomialDividedPowerEnvelope t g').object.dividedPowers :=
   (polynomialEnvelopeMapOver σ g g' (variableMapRingHom07Q9 σ j) (variableMapRingHom07Q9_C σ j)
-    (variableMapRingHom07Q9_comp σ hj)).val
+    (variableMapRingHom07Q9_comp σ hj)).1
 
 /-- The induced map of envelopes extends the map of polynomial algebras. -/
 theorem variableEnvelopeMap07Q9_algebraMap (x : MvPolynomial κ s.A) :
@@ -230,7 +220,7 @@ def alphaPAlgebraEquiv07Q9 {C R : Type*} [CommRing C] [CommRing R] {q p : ℕ} (
 theorem alphaPAlgebraEquiv07Q9_algebraMap {C R : Type*} [CommRing C] [CommRing R] {q p : ℕ}
     (hp : q = p) (ψ : C ≃+* R) (c : R) (y : C) :
     alphaPAlgebraEquiv07Q9 hp ψ c (algebraMap C _ y) = algebraMap R _ (ψ y) := by
-  change Ideal.quotientEquiv _ _ (Polynomial.mapEquiv ψ) _ (Ideal.Quotient.mk _ (Polynomial.C y)) =
+  show Ideal.quotientEquiv _ _ (Polynomial.mapEquiv ψ) _ (Ideal.Quotient.mk _ (Polynomial.C y)) =
     Ideal.Quotient.mk _ (Polynomial.C (ψ y))
   rw [Ideal.quotientEquiv_mk]
   simp
@@ -295,7 +285,7 @@ theorem variableEnvelopeMap07Q9_eq_comp_alphaPEnvelopeMap :
       (variableEnvelopeMap07Q9 (alphaPStepHom07Q9 σ c T₁ hT) (alphaPPresentation s c g) g'
         hj₁).comp (alphaPEnvelopeMap (alphaPStep_hsome07Q9 c)) := by
   refine (polynomialDividedPowerEnvelope s g).dpMorphism_ext _ _ fun x => ?_
-  change _ = variableEnvelopeMap07Q9 (alphaPStepHom07Q9 σ c T₁ hT) (alphaPPresentation s c g) g'
+  show _ = variableEnvelopeMap07Q9 (alphaPStepHom07Q9 σ c T₁ hT) (alphaPPresentation s c g) g'
     hj₁ (alphaPEnvelopeMap (alphaPStep_hsome07Q9 c)
       ((polynomialDividedPowerEnvelope s g).algebraMap.toRingHom x))
   rw [alphaPEnvelopeMap_algebraMap, variableEnvelopeMap07Q9_algebraMap,
@@ -307,12 +297,12 @@ theorem variableEnvelopeMap07Q9_eq_comp_alphaPEnvelopeMap :
     apply MvPolynomial.ringHom_ext
     · intro b
       rw [RingHom.comp_apply, variableMapRingHom07Q9_C]
-      change _ = variableMapRingHom07Q9 (alphaPStepHom07Q9 σ c T₁ hT) j₁ (rename _ (C b))
+      show _ = variableMapRingHom07Q9 (alphaPStepHom07Q9 σ c T₁ hT) j₁ (rename _ (C b))
       rw [rename_C, variableMapRingHom07Q9_C]
       rfl
     · intro k
       rw [RingHom.comp_apply, variableMapRingHom07Q9_X]
-      change _ = variableMapRingHom07Q9 (alphaPStepHom07Q9 σ c T₁ hT) j₁ (rename _ (X k))
+      show _ = variableMapRingHom07Q9 (alphaPStepHom07Q9 σ c T₁ hT) j₁ (rename _ (X k))
       rw [rename_X, variableMapRingHom07Q9_X]
       exact congrArg X (hjj k).symm
   exact RingHom.congr_fun hr x
@@ -327,37 +317,6 @@ theorem completedVariableEnvelopeMap07Q9_eq_comp (a : envelopeCompletedDPRing s 
     adicCompletionRingMap q.toRingHom (map_pAdicIdeal_le s.p q.toRingHom) a)
       (variableEnvelopeMap07Q9_eq_comp_alphaPEnvelopeMap σ c T₁ hT hj hj₁ hjj)).trans
     (RingHom.congr_fun (adicCompletionRingMap_comp s.p _ _) a)
-
-/-- The identification `D' ≅ (D[z]⟨ξ⟩/(ξ - (z^p - λ)))^∧` of the first stage
-(`Crystalline.alphaPCompletedEnvelopeEquiv`) with its compatibility with the structure maps from
-`D`, in the form `Crystalline.exists_chainRetraction07Q9_step` uses it. -/
-private theorem exists_alphaPCompletedEnvelopeEquiv07Q9 (hg : Function.Surjective g)
-    {ct : MvPolynomial κ s.A} (hct : g ct = c) {lam : envelopeCompletedDPRing s g}
-    (hlam : lam - AdicCompletion.of _ _
-      ((polynomialDividedPowerEnvelope s g).algebraMap.toRingHom ct) ∈
-        (envelopeCompletedDPRing s g).ideal) :
-    ∃ Φ : envelopeCompletedDPRing (alphaPSituation s c) (alphaPPresentation s c g)
-      ≃+* alphaPCompletedPrimeDPRing s g lam, ∀ d,
-      Φ (alphaPCompletedEnvelopeMap (alphaPStep_hsome07Q9 c) d) =
-        AdicCompletion.of _ _ (algebraMap (envelopeCompletedDPRing s g)
-          (primeRing (envelopeCompletedDPRing s g) s.p lam) d) := by
-  have hnone : alphaPPresentation s c g (X ((Equiv.refl (Option κ)) none)) = alphaPRoot s c :=
-    alphaPPresentation_X_none s c g
-  exact ⟨_, alphaPCompletedEnvelopeEquiv_envelopeMap hg hnone (alphaPStep_hsome07Q9 c) hct hlam⟩
-
-/-- The retraction `(D[z]⟨ξ⟩/(ξ - (z^p - λ)))^∧ → D` of one stage
-(`Crystalline.completedPrimeRetraction07Q9`), in the form
-`Crystalline.exists_chainRetraction07Q9_step` uses it. This and
-`Crystalline.exists_alphaPCompletedEnvelopeEquiv07Q9` are split off the step so that reading
-the general lemmas at `D = envelopeCompletedDPRing s g` is checked within their own heartbeat
-budgets. -/
-private theorem exists_completedPrimeRetraction07Q9 (lam : envelopeCompletedDPRing s g) :
-    ∃ π : alphaPCompletedPrimeDPRing s g lam →+ envelopeCompletedDPRing s g,
-      (∀ b y, π (AdicCompletion.of _ _ (algebraMap (envelopeCompletedDPRing s g)
-          (primeRing (envelopeCompletedDPRing s g) s.p lam) b) * y) = b * π y) ∧ π 1 = 1 :=
-  ⟨completedPrimeRetraction07Q9 (envelopeCompletedDPRing s g) s.p lam s.p_ne_zero,
-    completedPrimeRetraction07Q9_mul_left _ s.p lam s.p_ne_zero,
-    completedPrimeRetraction07Q9_one _ s.p lam s.p_ne_zero⟩
 
 include hjj in
 /-- **The inductive step of `Crystalline.exists_chainRetraction07Q9`**: a retraction of the map
@@ -382,8 +341,20 @@ theorem exists_chainRetraction07Q9_step (hg : Function.Surjective g)
       ?_⟩
     rw [sub_self]
     exact zero_mem _
-  obtain ⟨Φ, hΦ⟩ := exists_alphaPCompletedEnvelopeEquiv07Q9 c hg hct hlam
-  obtain ⟨π, hπ, hπ1⟩ := exists_completedPrimeRetraction07Q9 lam
+  have hnone : alphaPPresentation s c g (X ((Equiv.refl (Option κ)) none)) = alphaPRoot s c :=
+    alphaPPresentation_X_none s c g
+  obtain ⟨Φ, hΦ⟩ : ∃ Φ : envelopeCompletedDPRing (alphaPSituation s c) (alphaPPresentation s c g)
+      ≃+* alphaPCompletedPrimeDPRing s g lam, ∀ d,
+      Φ (alphaPCompletedEnvelopeMap (alphaPStep_hsome07Q9 c) d) =
+        AdicCompletion.of _ _ (algebraMap (envelopeCompletedDPRing s g)
+          (primeRing (envelopeCompletedDPRing s g) s.p lam) d) :=
+    ⟨_, alphaPCompletedEnvelopeEquiv_envelopeMap hg hnone (alphaPStep_hsome07Q9 c) hct hlam⟩
+  obtain ⟨π, hπ, hπ1⟩ : ∃ π : alphaPCompletedPrimeDPRing s g lam →+ envelopeCompletedDPRing s g,
+      (∀ b y, π (AdicCompletion.of _ _ (algebraMap (envelopeCompletedDPRing s g)
+          (primeRing (envelopeCompletedDPRing s g) s.p lam) b) * y) = b * π y) ∧ π 1 = 1 :=
+    ⟨completedPrimeRetraction07Q9 (envelopeCompletedDPRing s g) s.p lam s.p_ne_zero,
+      completedPrimeRetraction07Q9_mul_left _ s.p lam s.p_ne_zero,
+      completedPrimeRetraction07Q9_one _ s.p lam s.p_ne_zero⟩
   refine ⟨π.comp (Φ.toRingHom.toAddMonoidHom.comp ρ₁), fun a x => ?_, ?_⟩
   · have step1 : ρ₁ (completedVariableEnvelopeMap07Q9 σ hj s.p a * x) =
         alphaPCompletedEnvelopeMap (alphaPStep_hsome07Q9 c) a * ρ₁ x :=
@@ -429,7 +400,7 @@ include hvar in
 theorem inverseHom07Q9_var (v : κ') :
     g (X (e.symm v)) = (inverseHom07Q9 σ τb h₂ ψ ε hε).target (g' (X v)) := by
   obtain ⟨k, rfl⟩ := e.surjective v
-  change _ = ψ.symm (ε (g' (X (e k))))
+  show _ = ψ.symm (ε (g' (X (e k))))
   rw [Equiv.symm_apply_apply, hvar, hε, RingEquiv.symm_apply_apply]
 
 include h₁ h₂ hε in
@@ -447,7 +418,7 @@ theorem exists_chainRetraction07Q9_nil :
   have hU : (variableEnvelopeMap07Q9 τ g' g hj').comp (variableEnvelopeMap07Q9 σ g g' hvar) =
       DPMorphism.id _ := by
     refine (polynomialDividedPowerEnvelope s g).dpMorphism_ext _ _ fun x => ?_
-    change variableEnvelopeMap07Q9 τ g' g hj' (variableEnvelopeMap07Q9 σ g g' hvar
+    show variableEnvelopeMap07Q9 τ g' g hj' (variableEnvelopeMap07Q9 σ g g' hvar
       ((polynomialDividedPowerEnvelope s g).algebraMap.toRingHom x)) = _
     rw [variableEnvelopeMap07Q9_algebraMap, variableEnvelopeMap07Q9_algebraMap]
     refine congrArg _ ?_
@@ -464,7 +435,7 @@ theorem exists_chainRetraction07Q9_nil :
     exact RingHom.congr_fun hr x
   refine ⟨(completedVariableEnvelopeMap07Q9 τ hj' s.p).toAddMonoidHom, fun a x => ?_,
     (completedVariableEnvelopeMap07Q9 τ hj' s.p).map_one⟩
-  change completedVariableEnvelopeMap07Q9 τ hj' s.p
+  show completedVariableEnvelopeMap07Q9 τ hj' s.p
       (completedVariableEnvelopeMap07Q9 σ hvar s.p a * x) = _
   rw [map_mul]
   refine congrArg (· * _) ?_
@@ -525,9 +496,9 @@ theorem exists_chainRetraction07Q9 {p : ℕ} : ∀ {R : CommRingCat.{v}} {n : �
       ε.symm.toRingHom.comp (rest.toTop.hom.comp (alphaPAlgebraEquiv07Q9 hp ψ c).toRingHom)
     have hT : ∀ y, T₁ (algebraMap s.C (alphaPSituation s (ψ.symm c)).C y) = σ.target y := by
       intro y
-      change ε.symm (rest.toTop.hom (alphaPAlgebraEquiv07Q9 hp ψ c (algebraMap s.C _ y))) = _
+      show ε.symm (rest.toTop.hom (alphaPAlgebraEquiv07Q9 hp ψ c (algebraMap s.C _ y))) = _
       rw [alphaPAlgebraEquiv07Q9_algebraMap]
-      change ε.symm ((AlphaPChain.cons c rest).toTop.hom (ψ y)) = _
+      show ε.symm ((AlphaPChain.cons c rest).toTop.hom (ψ y)) = _
       rw [← hε, RingEquiv.symm_apply_apply]
     have hj₁ : ∀ o, g' (X (((optionSumFinEquiv07Q9 κ n).trans e) (Sum.inl o))) =
         (alphaPStepHom07Q9 σ (ψ.symm c) T₁ hT).target
@@ -536,7 +507,7 @@ theorem exists_chainRetraction07Q9 {p : ℕ} : ∀ {R : CommRingCat.{v}} {n : �
       cases o with
       | none =>
         rw [alphaPPresentation_X_none]
-        change g' (X (e (Sum.inr 0))) = ε.symm (rest.toTop.hom (alphaPAlgebraEquiv07Q9 hp ψ c
+        show g' (X (e (Sum.inr 0))) = ε.symm (rest.toTop.hom (alphaPAlgebraEquiv07Q9 hp ψ c
           (Ideal.Quotient.mk _ Polynomial.X)))
         rw [hroot, alphaPAlgebraEquiv07Q9_root]
         rfl
@@ -568,15 +539,16 @@ include hj in
 theorem degreeZeroVariableMap07Q9_spec (v : Fin 1 × ι) :
     tensorPowerPresentation t g₂ 0 (X (degreeZeroVariableMap07Q9 j v)) =
       σ.target (tensorPowerPresentation s g 0 (X v)) := by
-  change g₂ (rename Prod.snd (X (v.1, j v.2))) = σ.target (g (rename Prod.snd (X v)))
+  show g₂ (rename Prod.snd (X (v.1, j v.2))) = σ.target (g (rename Prod.snd (X v)))
   rw [rename_X, rename_X]
   exact hj v.2
 
 /-- **The map of envelopes of degree zero induced by a renaming of the variables** is the map
 `Crystalline.tensorPowerEnvelopeMapOver` of degree zero for the renaming. -/
 theorem tensorPowerEnvelopeMapOver_zero_eq07Q9
+    (hrC : ∀ b : s.A, variableMapRingHom07Q9 σ j (C b) = C (σ.base.toRingHom b))
     (hr : g₂.toRingHom.comp (variableMapRingHom07Q9 σ j) = σ.target.comp g.toRingHom) :
-    tensorPowerEnvelopeMapOver σ g g₂ (variableMapRingHom07Q9 σ j) hr 0 =
+    tensorPowerEnvelopeMapOver σ g g₂ (variableMapRingHom07Q9 σ j) hrC hr 0 =
       variableEnvelopeMap07Q9 σ (tensorPowerPresentation s g 0) (tensorPowerPresentation t g₂ 0)
         (j := degreeZeroVariableMap07Q9 j) (degreeZeroVariableMap07Q9_spec σ g g₂ j hj) := by
   refine (polynomialDividedPowerEnvelope s (tensorPowerPresentation s g 0)).dpMorphism_ext _ _
@@ -643,7 +615,7 @@ theorem chainSectionsIso07Q9_restrictMap :
       W.topIso.hom ≫ ch.toTop := by
   have h1 : (f ∣_ W).appTop = W.topIso.hom ≫ f.app W ≫ (f ⁻¹ᵁ W).topIso.inv := by
     rw [app_comp_topIso_inv, ← Category.assoc, Iso.hom_inv_id, Category.id_comp]
-  change (f ∣_ W).appTop ≫ (f ⁻¹ᵁ W).topIso.hom ≫ e.hom = _
+  show (f ∣_ W).appTop ≫ (f ⁻¹ᵁ W).topIso.hom ≫ e.hom = _
   rw [h1, Category.assoc, Category.assoc, Iso.inv_hom_id_assoc, he]
 
 /-- The old variables of the chain presentation go to the images under `f^♯` of the values of
@@ -668,7 +640,7 @@ theorem chainDegreeZero07Q9_root (i : Fin n) :
     tensorPowerPresentation _ (chainPresentation07Q9 S hW hVW f hW₂ ch e) 0
         (MvPolynomial.X (chainDegreeZeroVariables07Q9 _ n (Sum.inr i))) =
       (chainSectionsIso07Q9 S f ch e).commRingCatIsoToRingEquiv.symm (ch.roots i) := by
-  change chainPresentation07Q9 S hW hVW f hW₂ ch e
+  show chainPresentation07Q9 S hW hVW f hW₂ ch e
     (rename Prod.snd (MvPolynomial.X (0, Sum.inr i))) = _
   rw [rename_X, chainPresentation07Q9_X_inr]
   rfl
@@ -680,6 +652,7 @@ theorem envelopeMap07Q9_chain_eq :
     envelopeMap07Q9 S hW hVW f hW₂
       (canonicalPresentation (openAffineSituation07Q9 S hW hVW))
       (chainPresentation07Q9 S hW hVW f hW₂ ch e) (chainPresentationRename07Q9 S hW hVW f hW₂)
+      (chainPresentationRename07Q9_C S hW hVW f hW₂)
       (chainPresentation07Q9_comp_rename S hW hVW f hW₂ ch e) 0 =
       variableEnvelopeMap07Q9 (openAffineSituationHom07Q9 S hW hVW f hW₂) _ _
         (j := chainDegreeZeroVariables07Q9 _ n ∘ Sum.inl)
@@ -688,6 +661,8 @@ theorem envelopeMap07Q9_chain_eq :
     (canonicalPresentation (openAffineSituation07Q9 S hW hVW))
     (chainPresentation07Q9 S hW hVW f hW₂ ch e) Sum.inl
     (chainPresentation07Q9_var S hW hVW f hW₂ ch e)
+    ((chainPresentationRename07Q9_eq S hW hVW f hW₂) ▸
+      chainPresentationRename07Q9_C S hW hVW f hW₂)
     ((chainPresentationRename07Q9_eq S hW hVW f hW₂) ▸
       chainPresentation07Q9_comp_rename S hW hVW f hW₂ ch e)
   refine Eq.trans ?_ h1
@@ -707,6 +682,7 @@ theorem adicCompletionRingMap_envelopeMap07Q9_chain
     adicCompletionRingMap (envelopeMap07Q9 S hW hVW f hW₂
       (canonicalPresentation (openAffineSituation07Q9 S hW hVW))
       (chainPresentation07Q9 S hW hVW f hW₂ ch e) (chainPresentationRename07Q9 S hW hVW f hW₂)
+      (chainPresentationRename07Q9_C S hW hVW f hW₂)
       (chainPresentation07Q9_comp_rename S hW hVW f hW₂ ch e) 0).toRingHom
       (map_pAdicIdeal_le _ _) a =
       completedVariableEnvelopeMap07Q9 (openAffineSituationHom07Q9 S hW hVW f hW₂)
@@ -730,6 +706,7 @@ theorem exists_chainEnvelopeRetraction07Q9 (hp : S.p = p) :
       (∀ a x, ρ (adicCompletionRingMap (envelopeMap07Q9 S hW hVW f hW₂
           (canonicalPresentation (openAffineSituation07Q9 S hW hVW))
           (chainPresentation07Q9 S hW hVW f hW₂ ch e) (chainPresentationRename07Q9 S hW hVW f hW₂)
+          (chainPresentationRename07Q9_C S hW hVW f hW₂)
           (chainPresentation07Q9_comp_rename S hW hVW f hW₂ ch e) 0).toRingHom
           (map_pAdicIdeal_le _ _) a * x) = a * ρ x) ∧ ρ 1 = 1 := by
   obtain ⟨ρ, hρ, hρ1⟩ := exists_chainRetraction07Q9 ch (openAffineSituation07Q9 S hW hVW) hp
@@ -785,13 +762,14 @@ theorem chainEnvelopeRetraction07Q9_mul_left (hp : S.p = p)
           (canonicalPresentation_surjective _) (chainPresentation07Q9 S hW hVW f hW₂ ch e)
           (surjective_chainPresentation07Q9 S hW hVW f hW₂ ch e he)
           (chainPresentationRename07Q9 S hW hVW f hW₂)
+          (chainPresentationRename07Q9_C S hW hVW f hW₂)
           (chainPresentation07Q9_comp_rename S hW hVW f hW₂ ch e) 0 a * x) =
       a * chainEnvelopeRetraction07Q9 S hW hVW f hW₂ ch e he hp x := by
   exact retraction_conj_mul_left07Q9 _ _ _ _ _
     (ringEquiv_envelopeRingMap07Q9 S hW hVW f hW₂ (canonicalPresentation _)
       (canonicalPresentation_surjective _) (chainPresentation07Q9 S hW hVW f hW₂ ch e)
       (surjective_chainPresentation07Q9 S hW hVW f hW₂ ch e he)
-      (chainPresentationRename07Q9 S hW hVW f hW₂)
+      (chainPresentationRename07Q9 S hW hVW f hW₂) (chainPresentationRename07Q9_C S hW hVW f hW₂)
       (chainPresentation07Q9_comp_rename S hW hVW f hW₂ ch e) 0)
     (exists_chainEnvelopeRetraction07Q9 S hW hVW f hW₂ ch e he hp).choose_spec.1 a x
 
@@ -799,7 +777,7 @@ theorem chainEnvelopeRetraction07Q9_mul_left (hp : S.p = p)
 theorem chainEnvelopeRetraction07Q9_one (hp : S.p = p) :
     chainEnvelopeRetraction07Q9 S hW hVW f hW₂ ch e he hp 1 = 1 := by
   have hspec := (exists_chainEnvelopeRetraction07Q9 S hW hVW f hW₂ ch e he hp).choose_spec.2
-  change (tensorPowerEnvelopeThickeningRingEquiv _ _ (canonicalPresentation_surjective _) 0).symm
+  show (tensorPowerEnvelopeThickeningRingEquiv _ _ (canonicalPresentation_surjective _) 0).symm
     ((exists_chainEnvelopeRetraction07Q9 S hW hVW f hW₂ ch e he hp).choose
       ((tensorPowerEnvelopeThickeningRingEquiv _ _
         (surjective_chainPresentation07Q9 S hW hVW f hW₂ ch e he) 0) 1)) = 1
@@ -823,6 +801,7 @@ variable {ι κ : Type u}
     →ₐ[(openAffineSituation₂07Q9 S hVW f hW₂).A] (openAffineSituation₂07Q9 S hVW f hW₂).C)
   (r : MvPolynomial ι (openAffineSituation07Q9 S hW hVW).A →+*
     MvPolynomial κ (openAffineSituation₂07Q9 S hVW f hW₂).A)
+  (hrC : ∀ b, r (MvPolynomial.C b) = MvPolynomial.C b)
   (hr : g₂.toRingHom.comp r = (restrictMap07Q9 S hVW f).appTop.hom.comp g.toRingHom)
 
 /-- **The morphism of cosimplicial divided power algebras `D(•) ⟶ D'(•)`** of a morphism of
@@ -837,24 +816,24 @@ def envelopeDPAlgebraHom07Q9 :
     letI : Algebra (openAffineSituation07Q9 S hW hVW).A
         ((envelopeDPAlgebra (openAffineSituation₂07Q9 S hVW f hW₂) g₂).carrier b) :=
       (envelopeDPAlgebra (openAffineSituation₂07Q9 S hVW f hW₂) g₂).algebra b
-    { __ := (envelopeMap07Q9 S hW hVW f hW₂ g g₂ r hr b).toRingHom
+    { __ := (envelopeMap07Q9 S hW hVW f hW₂ g g₂ r hrC hr b).toRingHom
       commutes' := fun a => congrArg (fun q : DPMorphism _ _ => q a)
         (tensorPowerEnvelopeMapOver_structureMap (openAffineSituationHom07Q9 S hW hVW f hW₂)
-          g g₂ r hr b) }
-  isDPMorphism b := (envelopeMap07Q9 S hW hVW f hW₂ g g₂ r hr b).isDPMorphism
+          g g₂ r hrC hr b) }
+  isDPMorphism b := (envelopeMap07Q9 S hW hVW f hW₂ g g₂ r hrC hr b).isDPMorphism
   naturality {m n} φ := by
     let : Algebra (openAffineSituation07Q9 S hW hVW).A
         ((envelopeDPAlgebra (openAffineSituation₂07Q9 S hVW f hW₂) g₂).carrier n.len) :=
       (envelopeDPAlgebra (openAffineSituation₂07Q9 S hVW f hW₂) g₂).algebra n.len
-    exact AlgHom.toRingHom_injective (RingHom.ext fun x => congrArg
+    exact AlgHom.coe_ringHom_injective (RingHom.ext fun x => congrArg
       (fun q : DPMorphism _ _ => q x) (tensorPowerEnvelopeMapOver_comp_envelopeReindex
-        (openAffineSituationHom07Q9 S hW hVW f hW₂) g g₂ r hr φ))
+        (openAffineSituationHom07Q9 S hW hVW f hW₂) g g₂ r hrC hr φ))
 
 /-- The component of degree `b` is the map `envelopeMap07Q9 b` of the uncompleted envelopes. -/
 theorem envelopeDPAlgebraHom07Q9_app (b : ℕ)
     (x : (envelopeDPAlgebra (openAffineSituation07Q9 S hW hVW) g).carrier b) :
-    (envelopeDPAlgebraHom07Q9 S hW hVW f hW₂ g g₂ r hr).app b x =
-      envelopeMap07Q9 S hW hVW f hW₂ g g₂ r hr b x :=
+    (envelopeDPAlgebraHom07Q9 S hW hVW f hW₂ g g₂ r hrC hr).app b x =
+      envelopeMap07Q9 S hW hVW f hW₂ g g₂ r hrC hr b x :=
   rfl
 
 /-- **The completion of the morphism of cosimplicial divided power algebras is the map
@@ -866,10 +845,10 @@ theorem ringEquiv_envelopeRingMap07Q9_eq_completedRingMap
     (x : (tensorPowerEnvelopeThickening (openAffineSituation07Q9 S hW hVW) g hg
       b).thickening.ring) :
     tensorPowerEnvelopeThickeningRingEquiv _ g₂ hg₂ b
-        (envelopeRingMap07Q9 S hW hVW f hW₂ g hg g₂ hg₂ r hr b x) =
-      (envelopeDPAlgebraHom07Q9 S hW hVW f hW₂ g g₂ r hr).completedRingMap S.p b
+        (envelopeRingMap07Q9 S hW hVW f hW₂ g hg g₂ hg₂ r hrC hr b x) =
+      (envelopeDPAlgebraHom07Q9 S hW hVW f hW₂ g g₂ r hrC hr).completedRingMap S.p b
         (tensorPowerEnvelopeThickeningRingEquiv _ g hg b x) :=
-  ringEquiv_envelopeRingMap07Q9 S hW hVW f hW₂ g hg g₂ hg₂ r hr b x
+  ringEquiv_envelopeRingMap07Q9 S hW hVW f hW₂ g hg g₂ hg₂ r hrC hr b x
 
 variable (he : f.app W ≫ e.hom = ch.toTop)
 
@@ -882,6 +861,7 @@ def chainEnvelopeHom07Q9 :
       (envelopeDPAlgebra (openAffineSituation₂07Q9 S hVW f hW₂)
         (chainPresentation07Q9 S hW hVW f hW₂ ch e)) :=
   envelopeDPAlgebraHom07Q9 S hW hVW f hW₂ _ _ (chainPresentationRename07Q9 S hW hVW f hW₂)
+    (chainPresentationRename07Q9_C S hW hVW f hW₂)
     (chainPresentation07Q9_comp_rename S hW hVW f hW₂ ch e)
 
 /-- **The completion of `chainEnvelopeHom07Q9` is `envelopeRingMap07Q9`** for the chain normal
@@ -897,10 +877,11 @@ theorem ringEquiv_envelopeRingMap07Q9_chain (b : ℕ)
           (canonicalPresentation_surjective _) (chainPresentation07Q9 S hW hVW f hW₂ ch e)
           (surjective_chainPresentation07Q9 S hW hVW f hW₂ ch e he)
           (chainPresentationRename07Q9 S hW hVW f hW₂)
+          (chainPresentationRename07Q9_C S hW hVW f hW₂)
           (chainPresentation07Q9_comp_rename S hW hVW f hW₂ ch e) b x) =
       (chainEnvelopeHom07Q9 S hW hVW f hW₂ ch e).completedRingMap S.p b
         (tensorPowerEnvelopeThickeningRingEquiv _ _ (canonicalPresentation_surjective _) b x) :=
-  ringEquiv_envelopeRingMap07Q9 S hW hVW f hW₂ _ _ _ _ _ _ b x
+  ringEquiv_envelopeRingMap07Q9 S hW hVW f hW₂ _ _ _ _ _ _ _ b x
 
 end CosimplicialHom
 

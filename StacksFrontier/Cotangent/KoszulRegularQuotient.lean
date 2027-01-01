@@ -57,14 +57,10 @@ that `StacksFrontier.Cotangent.SurjectionSingleDegree` needs in order to identif
 ## The carried hypothesis
 
 Proposition 08QX — that the three vertices of the display of Tag 08QS form a distinguished
-triangle for arbitrary ring maps `A → B → C` — is proved downstream of this file, as
-`CommAlgCat.productFundamentalTriangle_distinguished` of
-`StacksFrontier.Cotangent.Triangle.ProductDescent`, and read as
-`CommAlgCat.hasFundamentalTriangleAt`
-in `StacksFrontier.Cotangent.PolynomialRetractionUnconditional`. Tag 08SI in the form
-`CommAlgCat.nonempty_cotangentComplex_retraction_iso_single` carries it as the explicit
-hypothesis `CommAlgCat.HasFundamentalTriangleAt A B A`, and so does everything here;
-`StacksFrontier.Cotangent.KoszulRegularQuotientUnconditional` discharges it.
+triangle for arbitrary ring maps `A → B → C` — is not proved in this library; see the
+`No @[stacks 08QX]` section of `StacksFrontier/Cotangent/Triangle/Distinguished.lean`. Tag 08SI,
+`CommAlgCat.nonempty_cotangentComplex_retraction_iso_single`, therefore carries it as the explicit
+hypothesis `CommAlgCat.HasFundamentalTriangleAt A B A`, and so does everything here.
 
 The hypothesis is carried in the form
 
@@ -108,8 +104,8 @@ and `R`; the public statements instantiate `k := R`. Nothing is lost by the gene
 nothing is gained either: it is a device for naming both structures at once. In particular no
 `ULift` of the base ring is needed — the hypothesis and the conclusion speak only of `R`.
 
-**The projective module, not the conormal module.** Tag 08SI as stated in the library concludes with
-the conormal module `I/I²` of the augmentation, about which nothing says it is projective; the proof
+**The projective module, not the conormal module.** Tag 08SI as stated in the library concludes with the
+conormal module `I/I²` of the augmentation, about which nothing says it is projective; the proof
 of Tag 08SI goes through `L_{A/B} ≅ (L_{B/A} ⊗^𝐋_B A)[1]` and the first vertex *is* a projective
 module in degree `0`, by Tag 08QH and the projectivity of `Ω[B⁄A]`. Derived extension of scalars
 is applied to that vertex here, so

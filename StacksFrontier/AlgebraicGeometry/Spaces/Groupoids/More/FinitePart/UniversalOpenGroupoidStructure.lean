@@ -146,19 +146,6 @@ open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 
 universe u
 
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
-without this shortcut). -/
-local instance AlgebraicGeometry.Space.hasPullbacks_presheaf_universalOpenGroupoidStructure
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high)
-    AlgebraicGeometry.Space.hasPullback_presheaf_universalOpenGroupoidStructure
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 namespace AlgebraicGeometry.Space
 
 section Presheaf
@@ -180,10 +167,10 @@ followed by the projection of the finite part presheaf to the base. -/
 public theorem finiteOpenSubspaceEquiv_toBase
     {X Y T : AlgebraicGeometry.AlgebraicSpaces C S hS} (f : X ⟶ Y)
     (v : T.obj ⟶ (AlgebraicGeometry.Space.finiteOpenSubspacePresheaf C S hS f).toFunctor) :
-    ((finiteOpenSubspaceEquiv C S hS f T).val v).toBase.hom =
+    ((finiteOpenSubspaceEquiv C S hS f T).1 v).toBase.hom =
       v ≫ (AlgebraicGeometry.Space.finiteOpenSubspacePresheaf C S hS f).baseMap := by
   ext V x
-  have hs := (finiteOpenSubspaceEquiv C S hS f T).property v V.unop (yonedaEquiv.symm x)
+  have hs := (finiteOpenSubspaceEquiv C S hS f T).2 v V.unop (yonedaEquiv.symm x)
   have hb := congrArg yonedaEquiv hs.1
   rw [yonedaEquiv_comp, Equiv.apply_symm_apply] at hb
   have hp := congrArg yonedaEquiv
@@ -200,7 +187,7 @@ public theorem containsSection_restrict
     (hσ : σ.hom ≫ f.hom = 𝟙 Y.obj)
     (v : T.obj ⟶ (AlgebraicGeometry.Space.finiteOpenSubspacePresheaf C S hS f).toFunctor)
     (hv : AlgebraicGeometry.Space.ContainsSection C S hS f σ hσ
-      ((finiteOpenSubspaceEquiv C S hS f T).val v))
+      ((finiteOpenSubspaceEquiv C S hS f T).1 v))
     (V : AlgebraicGeometry.BigFppfOver C S hS) (x : T.obj.obj (Opposite.op V)) :
     AlgebraicGeometry.Space.ContainsSection C S hS f σ hσ
       ((AlgebraicGeometry.Space.finiteOpenSubspacePresheaf C S hS f).sections V
@@ -209,15 +196,15 @@ public theorem containsSection_restrict
   let g : AlgebraicGeometry.schemeSpace V ⟶ T :=
     ObjectProperty.homMk (yonedaEquiv.symm x)
   have hg : yonedaEquiv g.hom = x := Equiv.apply_symm_apply _ _
-  have hspec := (finiteOpenSubspaceEquiv C S hS f T).property v V g.hom
+  have hspec := (finiteOpenSubspaceEquiv C S hS f T).2 v V g.hom
   rw [hg] at hspec
   obtain ⟨hbase, j, hpb, hjsnd⟩ := hspec
-  have hσpfst : σp ≫ ((finiteOpenSubspaceEquiv C S hS f T).val v).subspace.ι ≫
-      pullback.fst ((finiteOpenSubspaceEquiv C S hS f T).val v).toBase.hom f.hom = 𝟙 T.obj := by
+  have hσpfst : σp ≫ ((finiteOpenSubspaceEquiv C S hS f T).1 v).subspace.ι ≫
+      pullback.fst ((finiteOpenSubspaceEquiv C S hS f T).1 v).toBase.hom f.hom = 𝟙 T.obj := by
     rw [← Category.assoc, hσp, pullback.lift_fst]
-  have hσpsnd : σp ≫ ((finiteOpenSubspaceEquiv C S hS f T).val v).subspace.ι ≫
-      pullback.snd ((finiteOpenSubspaceEquiv C S hS f T).val v).toBase.hom f.hom =
-      ((finiteOpenSubspaceEquiv C S hS f T).val v).toBase.hom ≫ σ.hom := by
+  have hσpsnd : σp ≫ ((finiteOpenSubspaceEquiv C S hS f T).1 v).subspace.ι ≫
+      pullback.snd ((finiteOpenSubspaceEquiv C S hS f T).1 v).toBase.hom f.hom =
+      ((finiteOpenSubspaceEquiv C S hS f T).1 v).toBase.hom ≫ σ.hom := by
     rw [← Category.assoc, hσp, pullback.lift_snd]
   refine ⟨hpb.lift (𝟙 (AlgebraicGeometry.schemeSpace V).obj)
     (g.hom ≫ σp) ?_, ?_⟩
@@ -273,7 +260,7 @@ public theorem arrowMap_comp_source (F : FinitePartUniversalOpen G) :
   have hbase : F.objectProjection.hom = F.universalOpen.toBase.hom :=
     congrArg (fun k : F.objects ⟶ G.objects => k.hom) F.universalOpen_base.symm
   rw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom, hbase]
-  change F.universalOpen.subspace.ι ≫
+  show F.universalOpen.subspace.ι ≫
       pullback.snd F.universalOpen.toBase.hom G.source.hom ≫ G.source.hom =
     (F.universalOpen.subspace.ι ≫
       pullback.fst F.universalOpen.toBase.hom G.source.hom) ≫ F.universalOpen.toBase.hom
@@ -371,7 +358,7 @@ is the statement that the arrow `z` of a triple `(u, Z, z)` lies in `Z`. -/
 public theorem tautologicalSection_mem (F : FinitePartUniversalOpen G)
     (V : (AlgebraicGeometry.BigFppfOver C S hS)ᵒᵖ) (y : F.arrows.obj.obj V) :
     F.tautologicalSection.app V y ∈ F.sourcePair.subspace.obj V := by
-  change (AlgebraicGeometry.Space.baseChangeAmbientMap C S hS G.source
+  show (AlgebraicGeometry.Space.baseChangeAmbientMap C S hS G.source
     F.universalOpen.toBase F.source).app V (F.tautologicalSection.app V y) ∈
       F.universalOpen.subspace.obj V
   rw [show (AlgebraicGeometry.Space.baseChangeAmbientMap C S hS G.source
@@ -435,7 +422,7 @@ public theorem targetUnitSection_comp_untwistMap (F : FinitePartUniversalOpen G)
         (G.target.hom.app V (F.arrowMap.hom.app V y))) =
         G.target.hom.app V (F.arrowMap.hom.app V y) := by
       rwa [← hfstUp, ← hsndUp]
-    change G.comp.hom.app V
+    show G.comp.hom.app V
         ((untwistPair G F.arrowMap (F.arrowMap ≫ G.target) rfl).app V
           (F.targetUnitSection.app V y)) = F.arrowMap.hom.app V y
     exact ((comp_hom_app G V _ hcondUp).trans
@@ -451,7 +438,7 @@ public theorem targetPair_containsUnit (F : FinitePartUniversalOpen G) :
   refine ⟨Subfunctor.lift F.targetUnitSection ?_, Subfunctor.lift_ι _ _⟩
   intro V y hy
   obtain ⟨y, rfl⟩ := hy
-  change (untwistMap G F.arrowMap (F.source ≫ F.universalOpen.toBase)
+  show (untwistMap G F.arrowMap (F.source ≫ F.universalOpen.toBase)
       (F.arrowMap ≫ G.target) F.arrowMap_comp_source' rfl).app V
       (F.targetUnitSection.app V y) ∈ F.sourcePair.subspace.obj V
   rw [show (untwistMap G F.arrowMap (F.source ≫ F.universalOpen.toBase)
@@ -464,7 +451,7 @@ public theorem targetPair_containsUnit (F : FinitePartUniversalOpen G) :
 public def targetClassify (F : FinitePartUniversalOpen G) :
     F.arrows.obj ⟶
       (AlgebraicGeometry.Space.finiteOpenSubspacePresheaf C S hS G.source).toFunctor :=
-  (finiteOpenSubspaceEquiv C S hS G.source F.arrows).val.symm F.targetPair
+  (finiteOpenSubspaceEquiv C S hS G.source F.arrows).1.symm F.targetPair
 
 /-- The classifying morphism of the target pair has range in the section-containing part of
 the finite part presheaf, since the target pair contains the unit. -/
@@ -475,7 +462,7 @@ public theorem targetClassify_range (F : FinitePartUniversalOpen G) :
   obtain ⟨y, rfl⟩ := hy
   refine ((finitePartWithSection C S hS G.source F.unit F.unit_source).mem_iff V.unop _).2 ?_
   refine containsSection_restrict G.source F.unit F.unit_source F.targetClassify ?_ V.unop y
-  rw [show (finiteOpenSubspaceEquiv C S hS G.source F.arrows).val F.targetClassify =
+  rw [show (finiteOpenSubspaceEquiv C S hS G.source F.arrows).1 F.targetClassify =
     F.targetPair from Equiv.apply_symm_apply _ _]
   exact F.targetPair_containsUnit
 
@@ -495,7 +482,7 @@ public theorem arrowMap_comp_target (F : FinitePartUniversalOpen G) :
   apply ObjectProperty.hom_ext
   rw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
     F.objectProjection_spec]
-  change F.arrowMap.hom ≫ G.target.hom =
+  show F.arrowMap.hom ≫ G.target.hom =
     (Subfunctor.lift F.targetClassify F.targetClassify_range ≫ F.objectsEquiv.inv) ≫
       F.objectsEquiv.hom ≫
       (finitePartWithSection C S hS G.source F.unit F.unit_source).toSubfunctor.ι ≫
@@ -503,7 +490,7 @@ public theorem arrowMap_comp_target (F : FinitePartUniversalOpen G) :
   rw [Category.assoc, ← Category.assoc F.objectsEquiv.inv, Iso.inv_hom_id, Category.id_comp,
     ← Category.assoc, Subfunctor.lift_ι,
     ← finiteOpenSubspaceEquiv_toBase G.source F.targetClassify,
-    show (finiteOpenSubspaceEquiv C S hS G.source F.arrows).val F.targetClassify =
+    show (finiteOpenSubspaceEquiv C S hS G.source F.arrows).1 F.targetClassify =
       F.targetPair from Equiv.apply_symm_apply _ _]
   rfl
 

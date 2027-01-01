@@ -134,19 +134,6 @@ namespace AlgebraicGeometry.Space
 
 universe u
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance hasPullbacks_presheaf_RelativeProjBaseChangePoints
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-/-- The pullback of a cospan of presheaves on the big fppf site, found at once. -/
-local instance (priority := high) hasPullback_presheaf_RelativeProjBaseChangePoints
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 namespace RelativeProjPoints
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -165,8 +152,8 @@ def projOverCongr {Z : Scheme.{u}} :
 theorem projOverCongr_comp {Z W V : Scheme.{u}} {A A' : SheafGradedAlgebra Z}
     (h : A = A') (k : V ⟶ W) {m : W ⟶ Z} {m' : V ⟶ Z}
     (y : {x : W ⟶ (relativeProj A).scheme // x ≫ (relativeProj A).toBase = m})
-    (hy : (k ≫ y.val) ≫ (relativeProj A).toBase = m') :
-    (projOverCongr h m' ⟨k ≫ y.val, hy⟩).val = k ≫ (projOverCongr h m y).val := by
+    (hy : (k ≫ y.1) ≫ (relativeProj A).toBase = m') :
+    (projOverCongr h m' ⟨k ≫ y.1, hy⟩).1 = k ≫ (projOverCongr h m y).1 := by
   subst h
   rfl
 
@@ -239,22 +226,22 @@ them, together with the commutation `projOverCongr_comp` of the transport with p
 theorem baseChangePointEquiv_natural (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X')
     {T' T'' : BigFppfOver B S hS} (r : T' ⟶ T) (r' : T'' ⟶ T')
     (u : {u : yoneda.obj T' ⟶ P' // u ≫ π' = yoneda.map r ≫ f}) :
-    (baseChangePointEquiv d d' g halg T f (r' ≫ r) ⟨yoneda.map r' ≫ u.val, by
-        rw [Category.assoc, u.property, ← Category.assoc, ← CategoryTheory.Functor.map_comp]⟩).val
-      = yoneda.map r' ≫ (baseChangePointEquiv d d' g halg T f r u).val := by
+    (baseChangePointEquiv d d' g halg T f (r' ≫ r) ⟨yoneda.map r' ≫ u.1, by
+        rw [Category.assoc, u.2, ← Category.assoc, ← CategoryTheory.Functor.map_comp]⟩).1
+      = yoneda.map r' ≫ (baseChangePointEquiv d d' g halg T f r u).1 := by
   set v := baseChangePointEquiv d d' g halg T f r u with hv
-  have hgoal : (baseChangePointEquiv d d' g halg T f (r' ≫ r) ⟨yoneda.map r' ≫ u.val, by
-        rw [Category.assoc, u.property, ← Category.assoc, ← CategoryTheory.Functor.map_comp]⟩)
-      = (⟨yoneda.map r' ≫ v.val, by
-        rw [Category.assoc, v.property, ← Category.assoc, ← CategoryTheory.Functor.map_comp]⟩ :
+  have hgoal : (baseChangePointEquiv d d' g halg T f (r' ≫ r) ⟨yoneda.map r' ≫ u.1, by
+        rw [Category.assoc, u.2, ← Category.assoc, ← CategoryTheory.Functor.map_comp]⟩)
+      = (⟨yoneda.map r' ≫ v.1, by
+        rw [Category.assoc, v.2, ← Category.assoc, ← CategoryTheory.Functor.map_comp]⟩ :
           {u : yoneda.obj T'' ⟶ P // u ≫ π = yoneda.map (r' ≫ r) ≫ (f ≫ g)}) := by
     refine (d.pointEquivProjOver T (f ≫ g) (r' ≫ r)).injective (Subtype.ext ?_)
     rw [pointEquivProjOver_baseChangePointEquiv]
     rw [d.pointEquivProjOver_natural T (f ≫ g) r r' v]
-    rw [show d'.pointEquivProjOver T f (r' ≫ r) ⟨yoneda.map r' ≫ u.val, by
-            rw [Category.assoc, u.property, ← Category.assoc, ← CategoryTheory.Functor.map_comp]⟩ =
-          ⟨(BigFppfOver.toScheme B S hS).map r' ≫ (d'.pointEquivProjOver T f r u).val, by
-            rw [Category.assoc, (d'.pointEquivProjOver T f r u).property,
+    rw [show d'.pointEquivProjOver T f (r' ≫ r) ⟨yoneda.map r' ≫ u.1, by
+            rw [Category.assoc, u.2, ← Category.assoc, ← CategoryTheory.Functor.map_comp]⟩ =
+          ⟨(BigFppfOver.toScheme B S hS).map r' ≫ (d'.pointEquivProjOver T f r u).1, by
+            rw [Category.assoc, (d'.pointEquivProjOver T f r u).2,
               ← CategoryTheory.Functor.map_comp]⟩ from
         Subtype.ext (d'.pointEquivProjOver_natural T f r r' u)]
     rw [projOverCongr_comp, hv, pointEquivProjOver_baseChangePointEquiv]
@@ -286,11 +273,11 @@ this is the universal property of the fibre product. -/
 def pullbackFibrePointEquiv (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X') :
     {u : yoneda.obj T ⟶ pullback g π // u ≫ pullback.fst g π = f} ≃
       {v : yoneda.obj T ⟶ P // v ≫ π = f ≫ g} where
-  toFun u := ⟨u.val ≫ pullback.snd g π, by
-    rw [Category.assoc, ← pullback.condition, ← Category.assoc, u.property]⟩
-  invFun v := ⟨pullback.lift f v.val v.property.symm, pullback.lift_fst _ _ _⟩
+  toFun u := ⟨u.1 ≫ pullback.snd g π, by
+    rw [Category.assoc, ← pullback.condition, ← Category.assoc, u.2]⟩
+  invFun v := ⟨pullback.lift f v.1 v.2.symm, pullback.lift_fst _ _ _⟩
   left_inv u := Subtype.ext (pullback.hom_ext
-    (by rw [pullback.lift_fst, u.property]) (by rw [pullback.lift_snd]))
+    (by rw [pullback.lift_fst, u.2]) (by rw [pullback.lift_snd]))
   right_inv v := Subtype.ext (pullback.lift_snd _ _ _)
 
 /-- **The points of the fibre product at a test object.** A `T`-point of `X' ×_X P` is a
@@ -434,8 +421,8 @@ resulting identification of the two relative Projs. -/
 theorem projOverCongr_val {Z W : Scheme.{u}} {A A' : SheafGradedAlgebra Z} (h : A = A')
     (m : W ⟶ Z)
     (y : {x : W ⟶ (relativeProj A).scheme // x ≫ (relativeProj A).toBase = m}) :
-    (projOverCongr h m y).val =
-      y.val ≫ eqToHom (congrArg (fun a : SheafGradedAlgebra Z => (relativeProj a).scheme) h) := by
+    (projOverCongr h m y).1 =
+      y.1 ≫ eqToHom (congrArg (fun a : SheafGradedAlgebra Z => (relativeProj a).scheme) h) := by
   subst h
   simp [projOverCongr]
 
@@ -444,16 +431,15 @@ theorem projOverCongr_val {Z W : Scheme.{u}} {A A' : SheafGradedAlgebra Z} (h : 
 theorem comap_pointEquivOver (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X')
     {T' : BigFppfOver B S hS} (r : T' ⟶ T)
     (u : {u : yoneda.obj T' ⟶ pullback g π // u ≫ pullback.fst g π = yoneda.map r ≫ f}) :
-    ((d.comap g).pointEquivOver T f r u).val =
-      (d.pointEquivOver T (f ≫ g) r ⟨u.val ≫ pullback.snd g π, by
-        rw [Category.assoc, ← pullback.condition, ← Category.assoc, u.property,
-          Category.assoc]⟩).val := by
+    ((d.comap g).pointEquivOver T f r u).1 =
+      (d.pointEquivOver T (f ≫ g) r ⟨u.1 ≫ pullback.snd g π, by
+        rw [Category.assoc, ← pullback.condition, ← Category.assoc, u.2, Category.assoc]⟩).1 := by
   refine congrArg Subtype.val ((Equiv.symm_apply_eq (d.pointEquivOver T (f ≫ g) r)).1 ?_)
   apply Subtype.ext
-  change yoneda.map ((d.comap g).pointEquivOver T f r u).val ≫ d.fibreToSpace T (f ≫ g) =
-    u.val ≫ pullback.snd g π
+  show yoneda.map ((d.comap g).pointEquivOver T f r u).1 ≫ d.fibreToSpace T (f ≫ g) =
+    u.1 ≫ pullback.snd g π
   rw [← (d.comap g).map_pointEquivOver T f r u, Category.assoc]
-  exact congrArg (yoneda.map ((d.comap g).pointEquivOver T f r u).val ≫ ·)
+  exact congrArg (yoneda.map ((d.comap g).pointEquivOver T f r u).1 ≫ ·)
     ((IsPullback.of_hasPullback g π).flip.lift_fst _ _ _).symm
 
 /-- **For the restricted presentation the comparison is the second projection.** The point of
@@ -463,18 +449,17 @@ of `X' ×_X P`, for the presentation `AlgebraicGeometry.Space.RelativeProjPoints
 theorem comap_baseChangePointEquiv (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X')
     {T' : BigFppfOver B S hS} (r : T' ⟶ T)
     (u : {u : yoneda.obj T' ⟶ pullback g π // u ≫ pullback.fst g π = yoneda.map r ≫ f}) :
-    (baseChangePointEquiv d (d.comap g) g (fun _ _ => rfl) T f r u).val =
-      u.val ≫ pullback.snd g π := by
+    (baseChangePointEquiv d (d.comap g) g (fun _ _ => rfl) T f r u).1 =
+      u.1 ≫ pullback.snd g π := by
   have key : (d.comap g).pointEquivProjOver T f r u =
-      d.pointEquivProjOver T (f ≫ g) r ⟨u.val ≫ pullback.snd g π, by
-        rw [Category.assoc, ← pullback.condition, ← Category.assoc, u.property,
-          Category.assoc]⟩ := by
+      d.pointEquivProjOver T (f ≫ g) r ⟨u.1 ≫ pullback.snd g π, by
+        rw [Category.assoc, ← pullback.condition, ← Category.assoc, u.2, Category.assoc]⟩ := by
     apply Subtype.ext
     rw [pointEquivProjOver_apply, pointEquivProjOver_apply]
     exact congrArg (fun s => (BigFppfOver.toScheme B S hS).map s ≫ (d.fibreIso T (f ≫ g)).hom)
       (comap_pointEquivOver d g T f r u)
-  change ((d.pointEquivProjOver T (f ≫ g) r).symm
-    (projOverCongr rfl _ ((d.comap g).pointEquivProjOver T f r u))).val = _
+  show ((d.pointEquivProjOver T (f ≫ g) r).symm
+    (projOverCongr rfl _ ((d.comap g).pointEquivProjOver T f r u))).1 = _
   rw [key]
   exact congrArg Subtype.val ((d.pointEquivProjOver T (f ≫ g) r).symm_apply_apply _)
 
@@ -483,9 +468,9 @@ only through their values. -/
 theorem baseChangePointEquiv_congr (T : BigFppfOver B S hS) {f f₁ : yoneda.obj T ⟶ X'}
     (hf : f = f₁) {T' : BigFppfOver B S hS} {r r₁ : T' ⟶ T} (hr : r = r₁)
     (u : {u : yoneda.obj T' ⟶ P' // u ≫ π' = yoneda.map r ≫ f})
-    (hu₁ : u.val ≫ π' = yoneda.map r₁ ≫ f₁) :
-    (baseChangePointEquiv d d' g halg T f r u).val =
-      (baseChangePointEquiv d d' g halg T f₁ r₁ ⟨u.val, hu₁⟩).val := by
+    (hu₁ : u.1 ≫ π' = yoneda.map r₁ ≫ f₁) :
+    (baseChangePointEquiv d d' g halg T f r u).1 =
+      (baseChangePointEquiv d d' g halg T f₁ r₁ ⟨u.1, hu₁⟩).1 := by
   subst hf hr
   rfl
 
@@ -500,7 +485,7 @@ of `P` that the comparison over `u ∘ π'` attaches to `u`. -/
 theorem basePointEquivPullback_snd (T : BigFppfOver B S hS) (u : yoneda.obj T ⟶ P') :
     basePointEquivPullback d d' g halg T u ≫ pullback.snd g π =
       (baseChangePointEquiv d d' g halg T (u ≫ π') (𝟙 T)
-        ⟨u, by rw [CategoryTheory.Functor.map_id, Category.id_comp]⟩).val :=
+        ⟨u, by rw [CategoryTheory.Functor.map_id, Category.id_comp]⟩).1 :=
   pullback.lift_snd _ _ _
 
 /-! ### `θ` across `r`, and its compatibility with `ψ` -/
@@ -519,13 +504,13 @@ theorem toScheme_map_pointEquivOver_baseChangePointEquiv (T : BigFppfOver B S hS
     (BigFppfOver.toScheme B S hS).map
         (d.pointEquivOver T (f ≫ g) (d'.fibreHom T f)
           (baseChangePointEquiv d d' g halg T f (d'.fibreHom T f)
-            ⟨d'.fibreToSpace T f, (d'.isPullback T f).w⟩)).val =
+            ⟨d'.fibreToSpace T f, (d'.isPullback T f).w⟩)).1 =
       (fibreBaseChangeIso d d' g halg T f).hom := by
   have hself : d'.pointEquivOver T f (d'.fibreHom T f)
       ⟨d'.fibreToSpace T f, (d'.isPullback T f).w⟩ = ⟨𝟙 _, Category.id_comp _⟩ :=
     ((d'.pointEquivOver T f (d'.fibreHom T f)).eq_symm_apply).1
       (Subtype.ext (by
-        change d'.fibreToSpace T f = yoneda.map (𝟙 (d'.fibre T f)) ≫ d'.fibreToSpace T f
+        show d'.fibreToSpace T f = yoneda.map (𝟙 (d'.fibre T f)) ≫ d'.fibreToSpace T f
         rw [CategoryTheory.Functor.map_id, Category.id_comp]))
   have key := congrArg Subtype.val (pointEquivProjOver_baseChangePointEquiv d d' g halg
     T f (d'.fibreHom T f) ⟨d'.fibreToSpace T f, (d'.isPullback T f).w⟩)
@@ -621,9 +606,9 @@ structure RelativeProjBaseChangePoints (d : RelativeProjPoints B S hS π)
   baseChangePointEquiv_eq (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X')
       {T' : BigFppfOver B S hS} (r : T' ⟶ T)
       (u : {u : yoneda.obj T' ⟶ P' // u ≫ π' = yoneda.map r ≫ f}) :
-    (baseChangePointEquiv d d' g algebra_eq T f r u).val =
+    (baseChangePointEquiv d d' g algebra_eq T f r u).1 =
       (baseChangePointEquiv d d' g algebra_eq T' (yoneda.map r ≫ f) (𝟙 T')
-        ⟨u.val, by rw [u.property, CategoryTheory.Functor.map_id, Category.id_comp]⟩).val
+        ⟨u.1, by rw [u.2, CategoryTheory.Functor.map_id, Category.id_comp]⟩).1
 
 namespace RelativeProjBaseChangePoints
 
@@ -702,7 +687,7 @@ theorem comp_baseChangeIso_hom (T : BigFppfOver B S hS) (u : yoneda.obj T ⟶ P'
     u ≫ h.baseChangeIso.hom = basePointEquivPullback d d' g h.algebra_eq T u := by
   apply yonedaEquiv.injective
   rw [yonedaEquiv_comp]
-  change yonedaEquiv (basePointEquivPullback d d' g h.algebra_eq T
+  show yonedaEquiv (basePointEquivPullback d d' g h.algebra_eq T
     (yonedaEquiv.symm (yonedaEquiv u))) = _
   rw [Equiv.symm_apply_apply]
 
@@ -730,11 +715,11 @@ Proj_T((g f)^*A) = T x_X Proj_X(A) given by Stacks 084B"]
 theorem baseChangeIso_hom_snd (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X')
     {T' : BigFppfOver B S hS} (r : T' ⟶ T)
     (u : {u : yoneda.obj T' ⟶ P' // u ≫ π' = yoneda.map r ≫ f}) :
-    u.val ≫ h.baseChangeIso.hom ≫ pullback.snd g π =
-      (baseChangePointEquiv d d' g h.algebra_eq T f r u).val := by
+    u.1 ≫ h.baseChangeIso.hom ≫ pullback.snd g π =
+      (baseChangePointEquiv d d' g h.algebra_eq T f r u).1 := by
   rw [← Category.assoc, h.comp_baseChangeIso_hom, basePointEquivPullback_snd,
     h.baseChangePointEquiv_eq T f r u]
-  exact baseChangePointEquiv_congr d d' g h.algebra_eq T' u.property rfl _ _
+  exact baseChangePointEquiv_congr d d' g h.algebra_eq T' u.2 rfl _ _
 
 /-- **`r` is the only morphism over `X'` with that description.**  A morphism
 `P' ⟶ X' ×_X P` over `X'` whose second component, on every `T`-point of `P'`, is the point of
@@ -744,7 +729,7 @@ theorem baseChangeIso_hom_unique (φ : P' ⟶ pullback g π)
     (hsnd : ∀ (T : BigFppfOver B S hS) (u : yoneda.obj T ⟶ P'),
       u ≫ φ ≫ pullback.snd g π =
         (baseChangePointEquiv d d' g h.algebra_eq T (u ≫ π') (𝟙 T)
-          ⟨u, by rw [CategoryTheory.Functor.map_id, Category.id_comp]⟩).val) :
+          ⟨u, by rw [CategoryTheory.Functor.map_id, Category.id_comp]⟩).1) :
     φ = h.baseChangeIso.hom :=
   hom_ext_yoneda fun T u => by
     apply pullback.hom_ext
@@ -777,7 +762,7 @@ theorem toScheme_map_pointEquivOver_baseChangeIso (T : BigFppfOver B S hS)
     (BigFppfOver.toScheme B S hS).map
         (d.pointEquivOver T (f ≫ g) (d'.fibreHom T f)
           ⟨d'.fibreToSpace T f ≫ h.baseChangeIso.hom ≫ pullback.snd g π,
-            h.fibreToSpace_baseChangeIso_snd_comp T f⟩).val =
+            h.fibreToSpace_baseChangeIso_snd_comp T f⟩).1 =
       (fibreBaseChangeIso d d' g h.algebra_eq T f).hom := by
   have hv : (⟨d'.fibreToSpace T f ≫ h.baseChangeIso.hom ≫ pullback.snd g π,
         h.fibreToSpace_baseChangeIso_snd_comp T f⟩ :

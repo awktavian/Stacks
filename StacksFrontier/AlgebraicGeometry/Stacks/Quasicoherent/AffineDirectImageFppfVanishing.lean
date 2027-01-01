@@ -82,6 +82,12 @@ open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u w
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
+
+attribute [local instance 5000] SheafOfModules.instAbelian
+
 namespace AlgebraicGeometry.Stack
 
 attribute [local instance] FlatFppf.hasSheafify_fppf_addCommGrpCat
@@ -302,7 +308,7 @@ theorem lqcohSheafFbcFppfModules_fppfModulesPushforward (F : fppfModules B S hS 
     lqcohSheafFbcFppfModules.{u, w, u} B E h S hS 𝒴 ((fppfModulesPushforward B S hS f).obj F) :=
   have hl := isLocallyQuasicoherent_fppfModulesPushforward B E h S hS f hf F hF
   ⟨hl, hasSheafFlatBaseChangeProperty_of_isIso_restrictionBaseChange B E h S hS 𝒴.val.val.p
-    𝒴.val.isFiberedInGroupoids _ fun φ hy hy' hfl =>
+    𝒴.val.isFiberedInGroupoids _ hl fun φ hy hy' hfl =>
       isCartesianAlongFlatAffine_fppfModulesPushforward B S hS f hf F hF φ hfl hy hy'⟩
 
 include hf hcart in

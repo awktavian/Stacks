@@ -172,16 +172,16 @@ theorem pullbackSection_eq_zero_iff_appLE_eq_zero_of_trivialization {X Y : Schem
 
 /-- Being below the kernel ideal sheaf is checked on affine opens. -/
 private theorem le_ker_iff {X Y : Scheme.{u}} (I : X.IdealSheafData) (f : Y ⟶ X) :
-    I ≤ f.ker ↔ ∀ U : X.affineOpens, I.ideal U ≤ RingHom.ker (f.app U.val).hom :=
+    I ≤ f.ker ↔ ∀ U : X.affineOpens, I.ideal U ≤ RingHom.ker (f.app U.1).hom :=
   Scheme.IdealSheafData.le_ofIdeals_iff
 
 /-- The data the local argument needs above a point of an affine open: a trivializing basic
 open of that affine open, and an affine open of the source mapping into it. -/
 private theorem exists_trivializing_pair {X Y : Scheme.{u}} (f : Y ⟶ X) (L : X.Modules)
     [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
-    (U : X.affineOpens) (y : Y) (hy : f y ∈ U.val) :
-    ∃ (g : Γ(X, U.val)) (V : Y.Opens), IsAffineOpen V ∧ y ∈ V ∧ V ≤ f ⁻¹ᵁ X.basicOpen g ∧
-      X.basicOpen g ≤ U.val ∧
+    (U : X.affineOpens) (y : Y) (hy : f y ∈ U.1) :
+    ∃ (g : Γ(X, U.1)) (V : Y.Opens), IsAffineOpen V ∧ y ∈ V ∧ V ≤ f ⁻¹ᵁ X.basicOpen g ∧
+      X.basicOpen g ≤ U.1 ∧
       Nonempty (Γ(L, X.basicOpen g) ≃ₗ[Γ(X, X.basicOpen g)] Γ(X, X.basicOpen g)) := by
   obtain ⟨g, hfy, hgU, he⟩ := exists_basicOpen_linearEquiv L U (f y) hy
   obtain ⟨-, ⟨V, hVaff, rfl⟩, hyV, hVsub⟩ :=
@@ -196,7 +196,7 @@ private theorem exists_trivializing_pair_top {X Y : Scheme.{u}} (f : Y ⟶ X) (L
       Nonempty (Γ(L, W) ≃ₗ[Γ(X, W)] Γ(X, W)) := by
   obtain ⟨U, hU⟩ := Stacks.Divisors.exists_affineOpens_mem (f y)
   obtain ⟨g, V, hVaff, hyV, hVsub, -, he⟩ := exists_trivializing_pair f L U y hU
-  exact ⟨X.basicOpen g, V, U.property.basicOpen g, hVaff, hyV, hVsub, he⟩
+  exact ⟨X.basicOpen g, V, U.2.basicOpen g, hVaff, hyV, hVsub, he⟩
 
 /-- Restriction of a section of the structure sheaf along `f`, as an `appLE`. -/
 private theorem map_app_eq_appLE {X Y : Scheme.{u}} (f : Y ⟶ X) {U : X.Opens} {V : Y.Opens}
@@ -220,27 +220,28 @@ theorem pullbackSection_eq_zero_iff_factorsThrough_zeroScheme (X : Scheme.{u}) (
   · intro h0 U x hx
     rw [RingHom.mem_ker]
     choose gg VV hVaff hyV hVsub hgU he using
-      fun y : (f ⁻¹ᵁ U.val : Y.Opens) => exists_trivializing_pair f L U y.val y.property
-    have hVU : ∀ y, VV y ≤ f ⁻¹ᵁ U.val := fun y z hz => hgU y (hVsub y hz)
-    have hcover : (f ⁻¹ᵁ U.val : Y.Opens) ≤ ⨆ y, VV y := fun z hz =>
+      fun y : (f ⁻¹ᵁ U.1 : Y.Opens) => exists_trivializing_pair f L U y.1 y.2
+    have hVU : ∀ y, VV y ≤ f ⁻¹ᵁ U.1 := fun y z hz => hgU y (hVsub y hz)
+    have hcover : (f ⁻¹ᵁ U.1 : Y.Opens) ≤ ⨆ y, VV y := fun z hz =>
       TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨z, hz⟩, hyV ⟨z, hz⟩⟩
-    refine Y.sheaf.eq_of_locally_eq' (U := VV) (f ⁻¹ᵁ U.val)
+    refine Y.sheaf.eq_of_locally_eq' (U := VV) (f ⁻¹ᵁ U.1)
       (fun y => homOfLE (hVU y)) hcover _ 0 fun y => ?_
     refine Eq.trans ?_ (map_zero _).symm
     refine (map_app_eq_appLE f (hVU y) x).trans ?_
     rw [← Scheme.Hom.map_appLE f (hVsub y) (homOfLE (hgU y)).op,
       ConcreteCategory.comp_apply]
     obtain ⟨c, hc⟩ := Ideal.mem_span_singleton'.mp
-      (((zeroScheme_ideal_of_trivialization X L s ⟨X.basicOpen (gg y), U.property.basicOpen (gg y)⟩
+      (((zeroScheme_ideal_of_trivialization X L s ⟨X.basicOpen (gg y), U.2.basicOpen (gg y)⟩
           (he y).some _ rfl) ▸
         (zeroScheme X L s).ideal_le_comap_ideal (hgU y) hx :
           X.presheaf.map (homOfLE (hgU y)).op x ∈
             Ideal.span {(he y).some (L.presheaf.map (homOfLE le_top).op s)}))
     rw [← hc, map_mul,
       (pullbackSection_eq_zero_iff_appLE_eq_zero_of_trivialization f L s
-        (U.property.basicOpen (gg y)) (hVaff y) (hVsub y) (he y).some).mp
+        (U.2.basicOpen (gg y)) (hVaff y) (hVsub y) (he y).some).mp
         (pullbackSection_eq_zero_of_pullbackGlobalSections_eq_zero f L s h0 (hVsub y)),
       mul_zero]
+    rfl
   · intro hle
     choose WW VV hWaff hVaff hyV hVsub hee using
       fun y : Y => exists_trivializing_pair_top f L y
@@ -252,7 +253,7 @@ theorem pullbackSection_eq_zero_iff_factorsThrough_zeroScheme (X : Scheme.{u}) (
     refine F.eq_of_locally_eq' (U := VV) ⊤ (fun y => homOfLE le_top) hcover _ 0 fun y => ?_
     have hVtop : VV y ≤ f ⁻¹ᵁ (⊤ : X.Opens) := by simp
     simp only [map_zero]
-    change ((Scheme.Modules.pullback f).obj L).presheaf.map (homOfLE (le_top : VV y ≤ ⊤)).op
+    show ((Scheme.Modules.pullback f).obj L).presheaf.map (homOfLE (le_top : VV y ≤ ⊤)).op
       (pullbackGlobalSections f L s) = 0
     rw [pullbackGlobalSections_eq_pullbackSection f L htop s,
       pullbackSection_res_target f L (le_top : VV y ≤ ⊤) htop hVtop s,
@@ -280,7 +281,7 @@ theorem zeroScheme_isGreatest_vanishingClosedSubscheme (X : Scheme.{u}) (L : X.M
   refine ⟨(pullbackSection_eq_zero_iff_factorsThrough_zeroScheme X L s
     (zeroScheme X L s).subschemeι).2 ⟨𝟙 _, Category.id_comp _⟩, ?_⟩
   intro I hI
-  change zeroScheme X L s ≤ OrderDual.ofDual I
+  show zeroScheme X L s ≤ OrderDual.ofDual I
   simpa only [Scheme.IdealSheafData.ker_subschemeι] using
     (factorsThrough_ideal_iff_ideal_le_ker _ _).1
       ((pullbackSection_eq_zero_iff_factorsThrough_zeroScheme X L s

@@ -62,13 +62,6 @@ to `Xₙ` and `Mₙ = RΓ(Xₙ, Eₙ ⊗^L Kₙ) ∈ D(Aₙ)`, the derived secti
 * [Stacks Project, Tag 08IN](https://stacks.math.columbia.edu/tag/08IN)
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -79,7 +72,11 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-namespace SeparatedDerivedExistenceSystem
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+  Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+
+namespace DerivedExistenceSystem
 
 variable (D : DerivedExistenceSystem.{u})
 
@@ -112,8 +109,8 @@ pseudo-coherent, so Stacks 09J9 (2) applies. -/
 theorem isPseudoCoherent_stageTensor (hE : spaceIsPerfect D.B (limitBase D.system)
     D.containsLimitBase D.X.left E) (n : ℕ) :
     letI := spaceHasDerivedCategory D.B (limitBase D.system) D.containsLimitBase (D.stage n)
-    (smallEtaleRingedSite D.B (limitBase D.system) D.containsLimitBase (D.stage n).obj
-      (D.stage n).property).IsPseudoCoherent (D.stageTensor E n) :=
+    (smallEtaleRingedSite D.B (limitBase D.system) D.containsLimitBase (D.stage n).1
+      (D.stage n).2).IsPseudoCoherent (D.stageTensor E n) :=
   isPseudoCoherent_smallEtaleDerivedTensor_of_isPerfect _ _
     (isPerfect_smallEtaleDerivedModulePullback
       (spaceProjection D.system D.B D.containsLimitBase D.containsBaseAt D.X n) E hE)

@@ -212,10 +212,10 @@ omit [LocallySmall.{w} C] in
 lemma exists_common_nbhd {U V : C} (x : Φ.fiber.obj U) (y : Φ.fiber.obj V) :
     ∃ (W : C) (z : Φ.fiber.obj W) (a : W ⟶ U) (b : W ⟶ V),
       Φ.fiber.map a z = x ∧ Φ.fiber.map b z = y :=
-  ⟨_, _, (IsCofiltered.minToLeft (Φ.fiber.elementsMk U x) (Φ.fiber.elementsMk V y)).hom,
-    (IsCofiltered.minToRight (Φ.fiber.elementsMk U x) (Φ.fiber.elementsMk V y)).hom,
-    (IsCofiltered.minToLeft (Φ.fiber.elementsMk U x) (Φ.fiber.elementsMk V y)).map_val,
-    (IsCofiltered.minToRight (Φ.fiber.elementsMk U x) (Φ.fiber.elementsMk V y)).map_val⟩
+  ⟨_, _, (IsCofiltered.minToLeft (Φ.fiber.elementsMk U x) (Φ.fiber.elementsMk V y)).1,
+    (IsCofiltered.minToRight (Φ.fiber.elementsMk U x) (Φ.fiber.elementsMk V y)).1,
+    (IsCofiltered.minToLeft (Φ.fiber.elementsMk U x) (Φ.fiber.elementsMk V y)).2,
+    (IsCofiltered.minToRight (Φ.fiber.elementsMk U x) (Φ.fiber.elementsMk V y)).2⟩
 
 /-- Composing morphisms carries a point of a set-valued functor along. -/
 private lemma map_comp_eq_of_map_eq {D : Type*} [Category D] {F : D ⥤ Type*} {U V W : D}
@@ -231,9 +231,9 @@ lemma exists_eq_nbhd {W U : C} {z : Φ.fiber.obj W} {x : Φ.fiber.obj U}
     ∃ (W' : C) (z' : Φ.fiber.obj W') (c : W' ⟶ W),
       Φ.fiber.map c z' = z ∧ c ≫ a = c ≫ b :=
   ⟨_, _, (IsCofiltered.eqHom (show Φ.fiber.elementsMk W z ⟶ Φ.fiber.elementsMk U x from ⟨a, ha⟩)
-      ⟨b, hb⟩).hom,
+      ⟨b, hb⟩).1,
     (IsCofiltered.eqHom (show Φ.fiber.elementsMk W z ⟶ Φ.fiber.elementsMk U x from ⟨a, ha⟩)
-      ⟨b, hb⟩).map_val,
+      ⟨b, hb⟩).2,
     congrArg CategoryTheory.Functor.Elements.Hom.hom (IsCofiltered.eq_condition
       (show Φ.fiber.elementsMk W z ⟶ Φ.fiber.elementsMk U x from ⟨a, ha⟩) ⟨b, hb⟩)⟩
 
@@ -255,32 +255,32 @@ lemma exists_eq_nbhd₂ {W U V : C} {z : Φ.fiber.obj W} {x : Φ.fiber.obj U} {y
 
 /-- A canonical common refinement of two neighbourhoods of `Φ`. -/
 noncomputable def meet {U V : C} (x : Φ.fiber.obj U) (y : Φ.fiber.obj V) : C :=
-  (IsCofiltered.min (Φ.fiber.elementsMk U x) (Φ.fiber.elementsMk V y)).obj
+  (IsCofiltered.min (Φ.fiber.elementsMk U x) (Φ.fiber.elementsMk V y)).1
 
 /-- The point of the fibre over `Stacks.meet`. -/
 noncomputable def meetPt {U V : C} (x : Φ.fiber.obj U) (y : Φ.fiber.obj V) :
     Φ.fiber.obj (meet x y) :=
-  (IsCofiltered.min (Φ.fiber.elementsMk U x) (Φ.fiber.elementsMk V y)).val
+  (IsCofiltered.min (Φ.fiber.elementsMk U x) (Φ.fiber.elementsMk V y)).2
 
 /-- The projection of `Stacks.meet` to the first neighbourhood. -/
 noncomputable def meetFst {U V : C} (x : Φ.fiber.obj U) (y : Φ.fiber.obj V) : meet x y ⟶ U :=
-  (IsCofiltered.minToLeft (Φ.fiber.elementsMk U x) (Φ.fiber.elementsMk V y)).hom
+  (IsCofiltered.minToLeft (Φ.fiber.elementsMk U x) (Φ.fiber.elementsMk V y)).1
 
 /-- The projection of `Stacks.meet` to the second neighbourhood. -/
 noncomputable def meetSnd {U V : C} (x : Φ.fiber.obj U) (y : Φ.fiber.obj V) : meet x y ⟶ V :=
-  (IsCofiltered.minToRight (Φ.fiber.elementsMk U x) (Φ.fiber.elementsMk V y)).hom
+  (IsCofiltered.minToRight (Φ.fiber.elementsMk U x) (Φ.fiber.elementsMk V y)).1
 
 omit [LocallySmall.{w} C] in
 @[simp]
 lemma fiber_map_meetFst {U V : C} (x : Φ.fiber.obj U) (y : Φ.fiber.obj V) :
     Φ.fiber.map (meetFst x y) (meetPt x y) = x :=
-  (IsCofiltered.minToLeft (Φ.fiber.elementsMk U x) (Φ.fiber.elementsMk V y)).map_val
+  (IsCofiltered.minToLeft (Φ.fiber.elementsMk U x) (Φ.fiber.elementsMk V y)).2
 
 omit [LocallySmall.{w} C] in
 @[simp]
 lemma fiber_map_meetSnd {U V : C} (x : Φ.fiber.obj U) (y : Φ.fiber.obj V) :
     Φ.fiber.map (meetSnd x y) (meetPt x y) = y :=
-  (IsCofiltered.minToRight (Φ.fiber.elementsMk U x) (Φ.fiber.elementsMk V y)).map_val
+  (IsCofiltered.minToRight (Φ.fiber.elementsMk U x) (Φ.fiber.elementsMk V y)).2
 
 /-! ### Sections of the presheaf tensor product -/
 

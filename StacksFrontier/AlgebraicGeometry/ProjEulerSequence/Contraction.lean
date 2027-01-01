@@ -131,6 +131,8 @@ namespace AlgebraicGeometry.ProjectiveSpectrum.Proj
 universe u w
 
 attribute [local instance] ProjectiveSpectrum.isPrime
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {S : Type u} [CommRing S] {σ : Type w} [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
@@ -145,7 +147,7 @@ def twistMulLeftInt {k : ℕ} (a : 𝒮 k) (d : ℤ) :
     (twistGrading (S := S) 𝒮 d) (twistGrading (S := S) 𝒮 ((k : ℤ) + d))
     (LinearMap.mulLeft S (a : S)) <| by
       intro j x hx
-      have h := mul_mem_integerGrading 𝒮 a.property (j := j + d) hx
+      have h := mul_mem_integerGrading 𝒮 a.2 (j := j + d) hx
       have he : (k : ℤ) + (j + d) = j + ((k : ℤ) + d) := by ring
       rw [he] at h
       exact h
@@ -155,9 +157,9 @@ multiplication by `a` at each homogeneous prime. -/
 theorem twistMulLeftInt_apply {k : ℕ} (a : 𝒮 k) (d : ℤ)
     (U : (Opens (ProjectiveSpectrum.top 𝒮))ᵒᵖ) (s : (twistingSheaf 𝒮 d).val.obj U)
     (x : U.unop) :
-    ((twistMulLeftInt 𝒮 a d).val.app U s).val x =
-      LocalizedModule.map x.val.asHomogeneousIdeal.toIdeal.primeCompl
-        (LinearMap.mulLeft S (a : S)) (s.val x) :=
+    ((twistMulLeftInt 𝒮 a d).val.app U s).1 x =
+      LocalizedModule.map x.1.asHomogeneousIdeal.toIdeal.primeCompl
+        (LinearMap.mulLeft S (a : S)) (s.1 x) :=
   rfl
 
 /-- At a nonnegative source degree, multiplication by `a` in integer degrees is the map
@@ -193,6 +195,8 @@ open Stacks.AlgebraicGeometry.ProjPolyChart
 open Stacks.AlgebraicGeometry.ProjTrivialization
 
 attribute [local instance] MvPolynomial.gradedAlgebra
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable (R : Type u) [CommRing R] (n : ℕ)
 
@@ -208,7 +212,7 @@ private theorem map_mulLeft_eq {A : Type u} [CommRing A] {P : Submonoid A} (a : 
     LocalizedModule.map P (LinearMap.mulLeft A a) z = Localization.mk a 1 * z := by
   induction z using Localization.induction_on with
   | H y =>
-    change LocalizedModule.map P (LinearMap.mulLeft A a) (LocalizedModule.mk y.1 y.2) = _
+    show LocalizedModule.map P (LinearMap.mulLeft A a) (LocalizedModule.mk y.1 y.2) = _
     rw [LocalizedModule.map_mk, Localization.mk_mul]
     simp only [LinearMap.mulLeft_apply, one_mul]
     rfl
@@ -231,12 +235,12 @@ def contraction (j : Fin (n + 1)) :
 theorem contraction_apply (i : Fin (n + 1))
     (W : Opens (ProjectiveSpectrum.top (polyGrading R n)))
     (s : moduleSections (polyGrading R n) (twistGrading (polyGrading R n) (-1)) W) (x : W) :
-    ((contraction R n i).val.app (op W) s).val x =
-      Localization.mk (MvPolynomial.X i : MvPolynomial (Fin (n + 1)) R) 1 * s.val x := by
-  have h : ((contraction R n i).val.app (op W) s).val x =
-      LocalizedModule.map x.val.asHomogeneousIdeal.toIdeal.primeCompl
+    ((contraction R n i).val.app (op W) s).1 x =
+      Localization.mk (MvPolynomial.X i : MvPolynomial (Fin (n + 1)) R) 1 * s.1 x := by
+  have h : ((contraction R n i).val.app (op W) s).1 x =
+      LocalizedModule.map x.1.asHomogeneousIdeal.toIdeal.primeCompl
         (LinearMap.mulLeft (MvPolynomial (Fin (n + 1)) R)
-          (MvPolynomial.X i : MvPolynomial (Fin (n + 1)) R)) (s.val x) := rfl
+          (MvPolynomial.X i : MvPolynomial (Fin (n + 1)) R)) (s.1 x) := rfl
   rw [h, map_mulLeft_eq]
 
 /-- The constant family of `n + 1` copies of `𝒪_X(-1)`, indexed by the coordinates of
@@ -271,26 +275,26 @@ def invCoordSection (i : Fin (n + 1))
     {W : Opens (ProjectiveSpectrum.top (polyGrading R n))}
     (hW : W ≤ ProjectiveSpectrum.basicOpen (polyGrading R n) (MvPolynomial.X i)) :
     moduleSections (polyGrading R n) (twistGrading (polyGrading R n) (-1)) W :=
-  ⟨fun x => LocalizedModule.mk 1 ⟨MvPolynomial.X i, hW x.property⟩,
-    fun x => ⟨W, x.property, 𝟙 _, 1, 1, MvPolynomial.X i,
+  ⟨fun x => LocalizedModule.mk 1 ⟨MvPolynomial.X i, hW x.2⟩,
+    fun x => ⟨W, x.2, 𝟙 _, 1, 1, MvPolynomial.X i,
       mem_integerGrading_natCast (polyGrading R n)
         (SetLike.one_mem_graded (polyGrading R n)),
-      X_mem_one R n i, fun y => hW y.property, fun _ => rfl⟩⟩
+      X_mem_one R n i, fun y => hW y.2, fun _ => rfl⟩⟩
 
 /-- The unit section of `𝒪_X` over an open of `Proj R[T₀, …, Tₙ]`, with value `1` in every
 local ring. -/
 def unitSection (W : Opens (ProjectiveSpectrum.top (polyGrading R n))) :
     moduleSections (polyGrading R n) (twistGrading (polyGrading R n) 0) W :=
   ⟨fun _ => LocalizedModule.mk 1 1,
-    fun x => ⟨W, x.property, 𝟙 _, 0, 1, 1,
+    fun x => ⟨W, x.2, 𝟙 _, 0, 1, 1,
       mem_integerGrading_natCast (polyGrading R n)
         (SetLike.one_mem_graded (polyGrading R n)),
       SetLike.one_mem_graded (polyGrading R n),
-      fun y => y.val.isPrime.one_notMem, fun _ => rfl⟩⟩
+      fun y => y.1.isPrime.one_notMem, fun _ => rfl⟩⟩
 
 /-- The unit section is `1` in every local ring. -/
 theorem unitSection_apply (W : Opens (ProjectiveSpectrum.top (polyGrading R n)))
-    (x : W) : (unitSection R n W).val x = 1 :=
+    (x : W) : (unitSection R n W).1 x = 1 :=
   Localization.mk_one
 
 /-- **Contraction with `Tᵢ` carries `1 / Tᵢ` to `1`.** This is the identity that splits the
@@ -301,8 +305,8 @@ theorem contraction_app_invCoordSection (i : Fin (n + 1))
     (contraction R n i).val.app (op W) (invCoordSection R n i hW) = unitSection R n W := by
   refine Subtype.ext (funext fun x => ?_)
   rw [contraction_apply]
-  change Localization.mk (MvPolynomial.X i : MvPolynomial (Fin (n + 1)) R) 1 *
-      Localization.mk 1 ⟨MvPolynomial.X i, hW x.property⟩ = Localization.mk 1 1
+  show Localization.mk (MvPolynomial.X i : MvPolynomial (Fin (n + 1)) R) 1 *
+      Localization.mk 1 ⟨MvPolynomial.X i, hW x.2⟩ = Localization.mk 1 1
   exact (mk_mul_mk_one_self _ _).trans Localization.mk_one.symm
 
 /-- Dividing a section of `𝒪_X` by `Tᵢ`, pointwise, on an open contained in `D₊(Tᵢ)`. -/
@@ -310,8 +314,8 @@ private def divFun (i : Fin (n + 1))
     {W : Opens (ProjectiveSpectrum.top (polyGrading R n))}
     (hW : W ≤ ProjectiveSpectrum.basicOpen (polyGrading R n) (MvPolynomial.X i))
     (s : moduleSections (polyGrading R n) (twistGrading (polyGrading R n) 0) W) (x : W) :
-    ModuleFiber (M := MvPolynomial (Fin (n + 1)) R) (polyGrading R n) x.val :=
-  Localization.mk 1 ⟨MvPolynomial.X i, hW x.property⟩ * s.val x
+    ModuleFiber (M := MvPolynomial (Fin (n + 1)) R) (polyGrading R n) x.1 :=
+  Localization.mk 1 ⟨MvPolynomial.X i, hW x.2⟩ * s.1 x
 
 /-- Dividing a section of `𝒪_X` by `Tᵢ` gives a section of `𝒪_X(-1)`: a local fraction `m / v`
 of `𝒪_X`, with `m` and `v` of the same degree `k`, becomes `m / (Tᵢ v)`, whose numerator has
@@ -323,17 +327,17 @@ private theorem divFun_mem (i : Fin (n + 1))
     divFun R n i hW s ∈
       moduleSections (polyGrading R n) (twistGrading (polyGrading R n) (-1)) W := by
   intro x
-  obtain ⟨V, hxV, ιV, k, m, v, hm, hv, hnin, heq⟩ := s.property x
+  obtain ⟨V, hxV, ιV, k, m, v, hm, hv, hnin, heq⟩ := s.2 x
   refine ⟨V, hxV, ιV, 1 + k, m, MvPolynomial.X i * v, ?_,
     SetLike.mul_mem_graded (X_mem_one R n i) hv,
-    fun y => y.val.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem (hW (ιV y).property) (hnin y),
+    fun y => y.1.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem (hW (ιV y).2) (hnin y),
     fun y => ?_⟩
   · have he : (((1 + k : ℕ) : ℤ) + (-1)) = ((k : ℤ) + 0) := by push_cast; ring
-    change m ∈ integerGrading (polyGrading R n) (((1 + k : ℕ) : ℤ) + (-1))
+    show m ∈ integerGrading (polyGrading R n) (((1 + k : ℕ) : ℤ) + (-1))
     rw [he]
     exact hm
-  · have hy : s.val (ιV y) = Localization.mk m ⟨v, hnin y⟩ := heq y
-    change Localization.mk 1 ⟨MvPolynomial.X i, hW (ιV y).property⟩ * s.val (ιV y) = _
+  · have hy : s.1 (ιV y) = Localization.mk m ⟨v, hnin y⟩ := heq y
+    show Localization.mk 1 ⟨MvPolynomial.X i, hW (ιV y).2⟩ * s.1 (ιV y) = _
     rw [hy, Localization.mk_mul]
     exact Localization.mk_eq_mk_iff.mpr (Localization.r_of_eq (by simp))
 
@@ -346,9 +350,9 @@ theorem surjective_contraction_app (i : Fin (n + 1))
   intro s
   refine ⟨⟨divFun R n i hW s, divFun_mem R n i hW s⟩, Subtype.ext (funext fun x => ?_)⟩
   rw [contraction_apply]
-  change Localization.mk (MvPolynomial.X i : MvPolynomial (Fin (n + 1)) R) 1 *
-      (Localization.mk 1 ⟨MvPolynomial.X i, hW x.property⟩ * s.val x) = s.val x
-  rw [← mul_assoc, mk_mul_mk_one_self _ (hW x.property), one_mul]
+  show Localization.mk (MvPolynomial.X i : MvPolynomial (Fin (n + 1)) R) 1 *
+      (Localization.mk 1 ⟨MvPolynomial.X i, hW x.2⟩ * s.1 x) = s.1 x
+  rw [← mul_assoc, mk_mul_mk_one_self _ (hW x.2), one_mul]
 
 /-- **The local splitting of the Euler contraction.** Over an open contained in `D₊(Tᵢ)`, the
 section of `𝒪_X(-1)^{⊕ (n+1)}` concentrated in the `i`-th summand with value `1 / Tᵢ`. -/

@@ -354,31 +354,31 @@ theorem isZero_rightDerivedPlus_pushforward_of_isZero_pullback
     (p : ℤ) (hp : 0 < p) :
     IsZero (((Scheme.Modules.pushforward g').rightDerivedPlus p).obj M') := by
   obtain ⟨pn, rfl⟩ : ∃ n : ℕ, p = (n : ℤ) := ⟨p.toNat, by omega⟩
-  refine isZero_of_isZero_restrict_cover (fun V : T'.affineOpens => V.val)
+  refine isZero_of_isZero_restrict_cover (fun V : T'.affineOpens => V.1)
     (_root_.AlgebraicGeometry.iSup_affineOpens_eq_top T') _ fun V => ?_
-  have : IsAffine (V.val).toScheme := V.property
-  have _hjV : Surjective (j ∣_ V.val) :=
-    IsZariskiLocalAtTarget.restrict (P := @Surjective) hj V.val
+  have : IsAffine (V.1).toScheme := V.2
+  have _hjV : Surjective (j ∣_ V.1) :=
+    IsZariskiLocalAtTarget.restrict (P := @Surjective) hj V.1
   -- The two opens upstairs agree, because the square commutes.
-  have hUeq : g ⁻¹ᵁ (j ⁻¹ᵁ V.val) = j' ⁻¹ᵁ (g' ⁻¹ᵁ V.val) := by
+  have hUeq : g ⁻¹ᵁ (j ⁻¹ᵁ V.1) = j' ⁻¹ᵁ (g' ⁻¹ᵁ V.1) := by
     rw [← Scheme.Hom.comp_preimage, ← Scheme.Hom.comp_preimage, hsq.w]
   have hres := isZero_rightDerivedPlus_pushforward_of_isZero_pullback_of_compactSpace
-    _hjV.surj (isPullback_restrict hsq V.val hUeq.le)
-    ((modulePullback (g' ⁻¹ᵁ V.val).ι.toLRSHom.toShHom).obj M') ?hyp pn hp
+    _hjV.1 (isPullback_restrict hsq V.1 hUeq.le)
+    ((modulePullback (g' ⁻¹ᵁ V.1).ι.toLRSHom.toShHom).obj M') ?hyp pn hp
   · exact hres.of_iso
-      ((_root_.AlgebraicGeometry.ProjectiveCoherentImage.higherDirectImageRestrictObjIso g' V.val M'
+      ((_root_.AlgebraicGeometry.ProjectiveCoherentImage.higherDirectImageRestrictObjIso g' V.1 M'
           pn).symm ≪≫
-        ((Scheme.Modules.pushforward (g' ∣_ V.val)).rightDerivedPlus (pn : ℤ)).mapIso
-          ((Scheme.Modules.restrictFunctorIsoPullback (g' ⁻¹ᵁ V.val).ι).app M'))
+        ((Scheme.Modules.pushforward (g' ∣_ V.1)).rightDerivedPlus (pn : ℤ)).mapIso
+          ((Scheme.Modules.restrictFunctorIsoPullback (g' ⁻¹ᵁ V.1).ι).app M'))
   · -- The hypothesis, restricted over `V`.
     intro q hq
     obtain ⟨qn, rfl⟩ : ∃ n : ℕ, q = (n : ℤ) := ⟨q.toNat, by omega⟩
-    refine ((Functor.map_isZero (Scheme.Modules.restrictFunctor (j ⁻¹ᵁ V.val).ι)
+    refine ((Functor.map_isZero (Scheme.Modules.restrictFunctor (j ⁻¹ᵁ V.1).ι)
       (hvan (qn : ℤ) hq)).of_iso
       (_root_.AlgebraicGeometry.ProjectiveCoherentImage.higherDirectImageRestrictObjIso g
-        (j ⁻¹ᵁ V.val) ((Scheme.Modules.pullback j').obj M') qn)).of_iso ?_
-    exact ((Scheme.Modules.pushforward (g ∣_ (j ⁻¹ᵁ V.val))).rightDerivedPlus (qn : ℤ)).mapIso
-      (restrictPullbackResLEIso j' (g' ⁻¹ᵁ V.val) (g ⁻¹ᵁ (j ⁻¹ᵁ V.val)) hUeq.le M')
+        (j ⁻¹ᵁ V.1) ((Scheme.Modules.pullback j').obj M') qn)).of_iso ?_
+    exact ((Scheme.Modules.pushforward (g ∣_ (j ⁻¹ᵁ V.1))).rightDerivedPlus (qn : ℤ)).mapIso
+      (restrictPullbackResLEIso j' (g' ⁻¹ᵁ V.1) (g ⁻¹ᵁ (j ⁻¹ᵁ V.1)) hUeq.le M')
 
 end Stacks.AlgebraicGeometry.ThickeningVanishingAscent
 

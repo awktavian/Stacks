@@ -64,12 +64,6 @@ for such families:
 * `Stacks.Adequate.openFamilySectionsTopIso` — the preimages of `⊤` are the family itself.
 -/
 
-attribute [local instance] Stacks.Adequate.BigSite.enoughInjectives_sheaf_addCommGrpCat_self
-attribute [local instance] Stacks.Adequate.BigSite.hasSheafify_addCommGrpCat
-attribute [local instance] Stacks.Adequate.BigSite.hasSheafify_addCommGrpCat_self
-attribute [local instance] Stacks.Adequate.BigSite.wEqualsLocallyBijective_addCommGrpCat
-attribute [local instance] Stacks.Adequate.BigSite.wEqualsLocallyBijective_addCommGrpCat_self
-
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite
@@ -240,21 +234,21 @@ public theorem shortExact_appShortComplex_of_isPullback (I : 𝒜)
       (Fork.IsLimit.mono hk) (epi_of_epi_fac (biprod.inl_desc _ _ : biprod.inl ≫ S'.g = s₁.app I))
   refine ShortComplex.shortExact_of_iso ?_ hS'
   refine ShortComplex.isoMk (Iso.refl _) e.symm (Iso.refl _) ?_ ?_
-  · change 𝟙 _ ≫ (biprod.lift r₁ r₂).app I = biprod.lift (r₁.app I) (r₂.app I) ≫ e.inv
+  · show 𝟙 _ ≫ (biprod.lift r₁ r₂).app I = biprod.lift (r₁.app I) (r₂.app I) ≫ e.inv
     rw [Category.id_comp, Iso.eq_comp_inv]
     apply biprod.hom_ext
     · simp only [e, biprodObjIso_hom, Category.assoc, biprod.lift_fst]
       rw [← NatTrans.comp_app, biprod.lift_fst]
     · simp only [e, biprodObjIso_hom, Category.assoc, biprod.lift_snd]
       rw [← NatTrans.comp_app, biprod.lift_snd]
-  · change e.inv ≫ (biprod.desc s₁ (-s₂)).app I = biprod.desc (s₁.app I) (-s₂.app I) ≫ 𝟙 _
+  · show e.inv ≫ (biprod.desc s₁ (-s₂)).app I = biprod.desc (s₁.app I) (-s₂.app I) ≫ 𝟙 _
     rw [Category.comp_id]
     apply biprod.hom_ext'
-    · change biprod.inl ≫ biprod.desc ((biprod.inl : G₁ ⟶ G₁ ⊞ G₂).app I)
+    · show biprod.inl ≫ biprod.desc ((biprod.inl : G₁ ⟶ G₁ ⊞ G₂).app I)
         ((biprod.inr : G₂ ⟶ G₁ ⊞ G₂).app I) ≫
         (biprod.desc s₁ (-s₂)).app I = _
       rw [biprod.inl_desc_assoc, ← NatTrans.comp_app, biprod.inl_desc, biprod.inl_desc]
-    · change biprod.inr ≫ biprod.desc ((biprod.inl : G₁ ⟶ G₁ ⊞ G₂).app I)
+    · show biprod.inr ≫ biprod.desc ((biprod.inl : G₁ ⟶ G₁ ⊞ G₂).app I)
         ((biprod.inr : G₂ ⟶ G₁ ⊞ G₂).app I) ≫
         (biprod.desc s₁ (-s₂)).app I = _
       rw [biprod.inr_desc_assoc, ← NatTrans.comp_app, biprod.inr_desc, biprod.inr_desc,
@@ -427,7 +421,7 @@ public theorem openFamilyRestriction_comp {U V V' : X.left.obj.Opens} (h : U ≤
       openFamilyRestriction C W X π φ (h.trans h') := by
   refine NatTrans.ext (funext fun G => (PresheafOfModules.toPresheaf _).map_injective ?_)
   refine NatTrans.ext (funext fun Z => ?_)
-  change G.val.presheaf.map ((openFamilyHomOfLE C W X π h').app Z.unop).op ≫
+  show G.val.presheaf.map ((openFamilyHomOfLE C W X π h').app Z.unop).op ≫
       G.val.presheaf.map ((openFamilyHomOfLE C W X π h).app Z.unop).op =
     G.val.presheaf.map ((openFamilyHomOfLE C W X π (h.trans h')).app Z.unop).op
   rw [← Functor.map_comp, ← op_comp, ← NatTrans.comp_app, openFamilyHomOfLE_comp]

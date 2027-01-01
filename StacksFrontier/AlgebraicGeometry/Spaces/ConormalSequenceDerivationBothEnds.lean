@@ -149,18 +149,17 @@ identification of the two arrows: on either side the arrow is built by restricti
 and the identification is absorbed into the derivation. -/
 theorem submoduleDerivationHom_comp
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
-    {A : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}}
+    {A : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}}
     {φ : A ⟶ (smallEtaleRingedTopos B S hS X).O}
-    (N N' : Modules.{u, u} B S hS X.obj X.property) (D : PresheafOfModulesOfCommRing.Derivation'
-        N.val φ.hom)
-    (hann : ∀ (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+    (N N' : Modules.{u, u} B S hS X.1 X.2) (D : N.val.Derivation' φ.hom)
+    (hann : ∀ (U : (SmallEtale B S hS X.1)ᵒᵖ)
       (a : ToType ((structureRingSheaf B S hS X).obj.obj U)),
       a ∈ I.obj U →
         letI : Module ((structureRingSheaf B S hS X).obj.obj U) (N.val.obj U) :=
           (N.val.obj U).isModule
         ∀ m : N.val.obj U, a • m = 0)
     (ψ : N ⟶ N')
-    (hann' : ∀ (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+    (hann' : ∀ (U : (SmallEtale B S hS X.1)ᵒᵖ)
       (a : ToType ((structureRingSheaf B S hS X).obj.obj U)),
       a ∈ I.obj U →
         letI : Module ((structureRingSheaf B S hS X).obj.obj U) (N'.val.obj U) :=
@@ -182,19 +181,18 @@ the value formula of `AlgebraicGeometry.Space.submoduleDerivationHom` itself is
 by `rfl`. -/
 theorem eq_submoduleDerivationHom_of_val_app_apply
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
-    {A : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}}
+    {A : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}}
     {φ : A ⟶ (smallEtaleRingedTopos B S hS X).O}
-    (N : Modules.{u, u} B S hS X.obj X.property) (D : PresheafOfModulesOfCommRing.Derivation'
-        N.val φ.hom)
-    (hann : ∀ (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+    (N : Modules.{u, u} B S hS X.1 X.2) (D : N.val.Derivation' φ.hom)
+    (hann : ∀ (U : (SmallEtale B S hS X.1)ᵒᵖ)
       (a : ToType ((structureRingSheaf B S hS X).obj.obj U)),
       a ∈ I.obj U →
         letI : Module ((structureRingSheaf B S hS X).obj.obj U) (N.val.obj U) :=
           (N.val.obj U).isModule
         ∀ m : N.val.obj U, a • m = 0)
     (u : I.toSheafOfModules ⟶ N)
-    (hu : ∀ (U : (SmallEtale B S hS X.obj)ᵒᵖ) (x : I.toSheafOfModules.val.obj U),
-      (ModuleCat.Hom.hom (u.val.app U)) x = D.d x.val) :
+    (hu : ∀ (U : (SmallEtale B S hS X.1)ᵒᵖ) (x : I.toSheafOfModules.val.obj U),
+      (ModuleCat.Hom.hom (u.val.app U)) x = D.d x.1) :
     u = submoduleDerivationHom B S hS I N D hann := by
   ext U x
   exact hu U x
@@ -217,9 +215,9 @@ theorem eq_kernelIdealUnitDifferential_of_val_app_apply (f : X ⟶ Y) (g : Y ⟶
     (u : (kernelIdealSheaf B S hS f).toSheafOfModules ⟶
       (modulePushforward B S hS f).obj
         ((modulePullback B S hS f).obj (sheafOfDifferentials B S hS g)))
-    (hu : ∀ (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
+    (hu : ∀ (U : (SmallEtale B S hS Y.1)ᵒᵖ)
       (x : (kernelIdealSheaf B S hS f).toSheafOfModules.val.obj U),
-      (ModuleCat.Hom.hom (u.val.app U)) x = (pullbackUnitDerivation B S hS f g).d x.val) :
+      (ModuleCat.Hom.hom (u.val.app U)) x = (pullbackUnitDerivation B S hS f g).d x.1) :
     u = kernelIdealUnitDifferential B S hS f g :=
   eq_submoduleDerivationHom_of_val_app_apply B S hS (kernelIdealSheaf B S hS f) _
     (pullbackUnitDerivation B S hS f g)
@@ -246,9 +244,9 @@ theorem submoduleTranspose_eq_kernelConormalFirstMap_of_val_app_apply (f : X ⟶
     (u : (kernelIdealSheaf B S hS f).toSheafOfModules ⟶
       (modulePushforward B S hS f).obj
         ((modulePullback B S hS f).obj (sheafOfDifferentials B S hS g)))
-    (hu : ∀ (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
+    (hu : ∀ (U : (SmallEtale B S hS Y.1)ᵒᵖ)
       (x : (kernelIdealSheaf B S hS f).toSheafOfModules.val.obj U),
-      (ModuleCat.Hom.hom (u.val.app U)) x = (pullbackUnitDerivation B S hS f g).d x.val) :
+      (ModuleCat.Hom.hom (u.val.app U)) x = (pullbackUnitDerivation B S hS f g).d x.1) :
     submoduleTranspose B S hS f (kernelIdealSheaf B S hS f)
         ((modulePullback B S hS f).obj (sheafOfDifferentials B S hS g)) u =
       kernelConormalFirstMap B S hS f g :=
@@ -284,8 +282,8 @@ that composite, whose compatibility with the universal derivations is
 `AlgebraicGeometry.Space.postcomp_schemeDifferentialsHom` followed by
 `AlgebraicGeometry.SmallEtale.postcomp_differentialsIso_hom`. -/
 theorem pullbackUnitDerivation_postcomp_map_map (f : X ⟶ Y) (g : Y ⟶ Bb)
-    (N : Modules.{u, u} B S hS Y.obj Y.property) (Φ : sheafOfDifferentials B S hS g ⟶ N)
-    (E : PresheafOfModulesOfCommRing.Derivation' N.val (structureSharpInverseImage B S hS g).hom)
+    (N : Modules.{u, u} B S hS Y.1 Y.2) (Φ : sheafOfDifferentials B S hS g ⟶ N)
+    (E : N.val.Derivation' (structureSharpInverseImage B S hS g).hom)
     (hΦ : (universalDerivation B S hS g).postcomp Φ.val = E) :
     (pullbackUnitDerivation B S hS f g).postcomp
         ((modulePushforward B S hS f).map ((modulePullback B S hS f).map Φ)).val =
@@ -308,7 +306,7 @@ theorem pullbackUnitDerivation_postcomp_map_map (f : X ⟶ Y) (g : Y ⟶ Bb)
   refine Eq.trans (PresheafOfModules.Derivation.postcomp_postcomp
     (universalDerivation B S hS g) Φ.val
     ((modulePullbackAdjunction B S hS f).unit.app N).val).symm ?_
-  exact congrArg (fun D ↦ PresheafOfModulesOfCommRing.Derivation.postcomp D
+  exact congrArg (fun D ↦ PresheafOfModules.Derivation.postcomp D
     ((modulePullbackAdjunction B S hS f).unit.app N).val) hΦ
 
 /-- **The two value formulas of the first arrow agree through any such comparison.**  Read
@@ -320,18 +318,18 @@ written in — the unit of a pullback–pushforward adjunction applied to the un
 of the section — so this is the agreement of the two value formulas, parametrized by the
 comparison of the differentials. -/
 theorem kernelIdealUnitDifferential_val_app_apply_map_map (f : X ⟶ Y) (g : Y ⟶ Bb)
-    (N : Modules.{u, u} B S hS Y.obj Y.property) (Φ : sheafOfDifferentials B S hS g ⟶ N)
-    (E : PresheafOfModulesOfCommRing.Derivation' N.val (structureSharpInverseImage B S hS g).hom)
+    (N : Modules.{u, u} B S hS Y.1 Y.2) (Φ : sheafOfDifferentials B S hS g ⟶ N)
+    (E : N.val.Derivation' (structureSharpInverseImage B S hS g).hom)
     (hΦ : (universalDerivation B S hS g).postcomp Φ.val = E)
-    (W : (SmallEtale B S hS Y.obj)ᵒᵖ)
+    (W : (SmallEtale B S hS Y.1)ᵒᵖ)
     (x : (kernelIdealSheaf B S hS f).toSheafOfModules.val.obj W) :
     (ModuleCat.Hom.hom (((modulePushforward B S hS f).map
           ((modulePullback B S hS f).map Φ)).val.app W))
         ((ModuleCat.Hom.hom ((kernelIdealUnitDifferential B S hS f g).val.app W)) x) =
       (ModuleCat.Hom.hom (((modulePullbackAdjunction B S hS f).unit.app N).val.app W))
-        (E.d x.val) :=
-  PresheafOfModulesOfCommRing.Derivation.congr_d
-    (pullbackUnitDerivation_postcomp_map_map B S hS f g N Φ E hΦ) x.val
+        (E.d x.1) :=
+  PresheafOfModules.Derivation.congr_d
+    (pullbackUnitDerivation_postcomp_map_map B S hS f g N Φ E hΦ) x.1
 
 end Comparison
 
@@ -374,7 +372,7 @@ written in — the unit of a pullback–pushforward adjunction applied to the un
 of the section — so this is the agreement of the two value formulas, with the remaining
 identifications named in the module docstring. -/
 theorem kernelIdealUnitDifferential_val_app_apply_schemeDifferentialsIso (α : U ⟶ V)
-    (φ : X' ⟶ schemeSpace U) (W : (SmallEtale B S hS (schemeSpace U).obj)ᵒᵖ)
+    (φ : X' ⟶ schemeSpace U) (W : (SmallEtale B S hS (schemeSpace U).1)ᵒᵖ)
     (x : (kernelIdealSheaf B S hS φ).toSheafOfModules.val.obj W) :
     (ModuleCat.Hom.hom
         (((modulePushforward B S hS φ).map
@@ -385,9 +383,9 @@ theorem kernelIdealUnitDifferential_val_app_apply_schemeDifferentialsIso (α : U
       (ModuleCat.Hom.hom
           (((modulePullbackAdjunction B S hS φ).unit.app
             (transportedDifferentials B S hS α)).val.app W))
-        ((transportedUniversalDerivation B S hS α).d x.val) :=
-  PresheafOfModulesOfCommRing.Derivation.congr_d
-    (pullbackUnitDerivation_postcomp_schemeDifferentialsIso B S hS α φ) x.val
+        ((transportedUniversalDerivation B S hS α).d x.1) :=
+  PresheafOfModules.Derivation.congr_d
+    (pullbackUnitDerivation_postcomp_schemeDifferentialsIso B S hS α φ) x.1
 
 end SchemeComparison
 
@@ -427,7 +425,7 @@ theorem eq_idealDerivationHom_of_val_app (j : Z ⟶ W) (q : W ⟶ S) (F : Z.Modu
     (u : ((definingIdealOfHom j).toSheafOfModules : W.Modules) ⟶
       (Scheme.Modules.pushforward j).obj F)
     (hu : ∀ (V : (Opens W)ᵒᵖ) (f : (definingIdealOfHom j).toSheafOfModules.val.obj V),
-      (u.val.app V).hom f = D.d f.val) :
+      (u.val.app V).hom f = D.d f.1) :
     u = idealDerivationHom j q F D := by
   ext V f
   exact hu V f
@@ -453,7 +451,7 @@ theorem eq_conormalDifferentialTranspose_of_val_app
               (Scheme.Hom.relativeDifferentials (i.coborderRange.ι ≫ p)) ≫
             (Scheme.Modules.pushforward i.liftCoborder).map
               (coborderPullbackDifferentialsIso i p).hom).val.app V).hom
-          ((Scheme.Hom.universalRelativeDerivation (i.coborderRange.ι ≫ p)).d f.val)) :
+          ((Scheme.Hom.universalRelativeDerivation (i.coborderRange.ι ≫ p)).d f.1)) :
     u = conormalDifferentialTranspose i p :=
   eq_idealDerivationHom_of_val_app i.liftCoborder (i.coborderRange.ι ≫ p) _
     (conormalDerivation i p) u hu

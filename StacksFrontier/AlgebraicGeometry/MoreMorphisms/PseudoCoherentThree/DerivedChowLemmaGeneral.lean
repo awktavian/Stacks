@@ -70,10 +70,6 @@ priority for the reason recorded in `DerivedChowLemma`.
 * [Stacks Project, Tag 01ZQ](https://stacks.math.columbia.edu/tag/01ZQ)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace
@@ -395,7 +391,7 @@ theorem exists_derivedChowDatum {A : Type u} [CommRing A] {X : Scheme.{u}}
   have hzV : z ∈ (iZ ≫ pullback.snd f
       (projectiveSpaceOver m (Spec (.of A)) ↘ Spec (.of A))) ⁻¹ᵁ V := by
     rw [← hpreZ]
-    change (iZ ≫ pullback.fst f
+    show (iZ ≫ pullback.fst f
       (projectiveSpaceOver m (Spec (.of A)) ↘ Spec (.of A))).base z ∈ U
     rw [hz]
     exact hxU

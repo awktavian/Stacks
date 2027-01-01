@@ -68,9 +68,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **A bound on the sections of a sheaf over every étale scheme chart passes to its direct
 image**, along an arbitrary morphism of algebraic spaces. -/
 theorem mk_sections_smallEtaleDirectImage_lt_of_forall {X Y : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) {κ : Cardinal.{u}}
-    (hP : ∀ W : SmallEtale B S hS X.obj, #(P.obj.obj (op W)) < κ)
-    (V : SmallEtale B S hS Y.obj) :
+    (f : X ⟶ Y) (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) {κ : Cardinal.{u}}
+    (hP : ∀ W : SmallEtale B S hS X.1, #(P.obj.obj (op W)) < κ)
+    (V : SmallEtale B S hS Y.1) :
     #(((smallEtaleDirectImage B S hS f).obj P).obj.obj (op V)) < κ := by
   obtain ⟨W, W', a, b, ⟨e⟩⟩ :=
     exists_smallEtaleDirectImageChartEqualizerEquiv B S hS f P V
@@ -81,7 +81,7 @@ The direct-image algebra `f_* 𝒪_Y` of any morphism `f : Y ⟶ X` of algebraic
 has fewer than `B.cutoff` sections over every étale scheme chart of `X`. -/
 theorem sectionsBelowCutoff_pushforwardAlgebra {X : AlgebraicSpaces B S hS} (Y : Over X) :
     AlgebraSheaf.SectionsBelowCutoff B S hS (pushforwardAlgebra B S hS Y) := fun V ↦ by
-  change #(((smallEtaleDirectImage B S hS Y.hom).obj
+  show #(((smallEtaleDirectImage B S hS Y.hom).obj
     ((smallEtaleRingedTopos B S hS Y.left).forgetRing.obj
       (smallEtaleRingedTopos B S hS Y.left).O)).obj.obj (op V)) < B.cutoff
   exact mk_sections_smallEtaleDirectImage_lt_of_forall B S hS Y.hom _

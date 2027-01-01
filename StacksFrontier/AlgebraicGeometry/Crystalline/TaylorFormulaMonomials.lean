@@ -102,13 +102,6 @@ its docstring and is in each case either the source's own or a property of the m
 * [Stacks Project, Tag 07HM](https://stacks.math.columbia.edu/tag/07HM)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-
 @[expose] public section
 
 open scoped TensorProduct
@@ -131,7 +124,7 @@ source.  This is `DividedPowers.DPMorphism.dpow_comp` taken over the finitely ma
 theorem map_taylorMonomial (f : DividedPowers.DPMorphism D.dividedPowers B.dividedPowers)
     {x : ι → (D : Type u)} (hx : ∀ i, x i ∈ D.ideal) (K : ι →₀ ℕ) :
     f (taylorMonomial D x K) = taylorMonomial B (fun i ↦ f (x i)) K := by
-  change f.toRingHom (taylorMonomial D x K) = _
+  show f.toRingHom (taylorMonomial D x K) = _
   rw [taylorMonomial, taylorMonomial, map_prod]
   exact Finset.prod_congr rfl fun i _ ↦ (f.dpow_comp (x i) (hx i)).symm
 
@@ -182,7 +175,7 @@ theorem taylorMonomial_variable (A : DividedPowerRing.{u}) {W : Type u} (K : W �
     taylorMonomial (setIndexedDividedPowerPolynomialDividedPowerRing A W)
         (fun i ↦ dividedPowerPolynomialVariable A i) K =
       dividedPowerPolynomialMonomial A K := by
-  change ∏ i ∈ K.support, _ = _
+  show ∏ i ∈ K.support, _ = _
   rw [dividedPowerPolynomialMonomial, Finsupp.prod]
   refine Finset.prod_congr rfl fun i _ ↦ ?_
   simpa [setIndexedDividedPowerPolynomialDividedPowerRing,
@@ -263,7 +256,7 @@ theorem map_monomial_eq_sum_partial
     have h1 : P.1 + P.2 = K := mem_antidiagonal.mp hP
     have h2 : P'.1 + P'.2 = K := mem_antidiagonal.mp hP'
     refine Prod.ext hfst (add_right_injective P.1 ?_)
-    change P.1 + P.2 = P.1 + P'.2
+    show P.1 + P.2 = P.1 + P'.2
     rw [h1, hfst, h2]
   have hcongr : ∀ P ∈ antidiagonal K,
       taylorMonomial B xi P.1 *

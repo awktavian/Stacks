@@ -89,13 +89,6 @@ attribute [local instance] pointTopology
 
 variable (site : BigFppfSite.{u}) (S : Scheme.{u}) (hS : site.Contains S)
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance (priority := high) hasPullback_presheaf_EtaleLocalAffineColimit
-    {X Y Z : (BigFppfOver site S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-! ### Objects of the limit of the étale sites and their realizations -/
 
 /-- A cartesian family of algebraic spaces étale over the members of a diagram of algebraic
@@ -156,12 +149,12 @@ private abbrev AffineDescent
     {I : Type v} [Category.{w} I]
     {B : AlgebraicSpaces site S hS} {D : I ⥤ Over B} (c : Cocone D) :=
   ∀ (B' : AlgebraicSpaces site S hS) (b : B' ⟶ B),
-    IsAffineSpace site S hS B'.obj → IsEtale site S hS b.hom →
+    IsAffineSpace site S hS B'.1 → IsEtale site S hS b.hom →
     ∀ (Z : AlgebraicSpaces site S hS) (z : Z ⟶ B'),
-      IsAffineSpace site S hS Z.obj →
+      IsAffineSpace site S hS Z.1 →
       ∀ (E : CompatibleEtaleDiagram site S hS D)
         (r : EtaleRealization site S hS c E),
-        IsAffineSpace site S hS r.U.obj → ∀ (u : r.U ⟶ B'),
+        IsAffineSpace site S hS r.U.1 → ∀ (u : r.U ⟶ B'),
           r.toX ≫ c.pt.hom = u ≫ b →
           ∀ (fᵢ : E.U ⟶ (Functor.const I).obj Z),
             (∀ i, fᵢ.app i ≫ z = r.baseChange.app i ≫ u) →
@@ -176,13 +169,13 @@ private lemma affine_realization_hom_ext
     {B B' : AlgebraicSpaces site S hS} {D : I ⥤ Over B}
     (c : Cocone D)
     (h₂ : AffineDescent site S hS c)
-    (b : B' ⟶ B) (hb' : IsAffineSpace site S hS B'.obj)
+    (b : B' ⟶ B) (hb' : IsAffineSpace site S hS B'.1)
     (hbe : IsEtale site S hS b.hom)
     (Z : AlgebraicSpaces site S hS) (z : Z ⟶ B')
-    (hZ : IsAffineSpace site S hS Z.obj)
+    (hZ : IsAffineSpace site S hS Z.1)
     (E : CompatibleEtaleDiagram site S hS D)
     (r : EtaleRealization site S hS c E)
-    (hr : IsAffineSpace site S hS r.U.obj)
+    (hr : IsAffineSpace site S hS r.U.1)
     (u : r.U ⟶ B') (hu : r.toX ≫ c.pt.hom = u ≫ b)
     {f g : r.U ⟶ Z}
     (hfz : f ≫ z = u) (hgz : g ≫ z = u)
@@ -286,12 +279,12 @@ private lemma etale_family_fpqc_of_points_surjective
     {X : AlgebraicSpaces site S hS}
     (p : ∀ a, U a ⟶ X)
     (hp : ∀ a, IsEtale site S hS (p a).hom)
-    (hsurj : ∀ x : points site S hS X.obj,
-      ∃ a, ∃ y : points site S hS (U a).obj,
-        pointsMap site S hS (U a).obj (p a).hom y = x) :
+    (hsurj : ∀ x : points site S hS X.1,
+      ∃ a, ∃ y : points site S hS (U a).1,
+        pointsMap site S hS (U a).1 (p a).hom y = x) :
     IsFpqcCovering site S hS (fun a => (p a).hom) := by
-  refine isFpqcCovering_of_isEtaleCovering site S hS (fun a => (U a).obj) (fun a => (p a).hom)
-    ⟨X.property, fun a => (U a).property, hp, Set.eq_univ_iff_forall.mpr fun x => ?_⟩
+  refine isFpqcCovering_of_isEtaleCovering site S hS (fun a => (U a).1) (fun a => (p a).hom)
+    ⟨X.2, fun a => (U a).2, hp, Set.eq_univ_iff_forall.mpr fun x => ?_⟩
   obtain ⟨a, y, hy⟩ := hsurj x
   exact Set.mem_iUnion.mpr ⟨a, y, hy⟩
 
@@ -342,39 +335,39 @@ private lemma open_subspace_eq_top_of_cocone_maps_factor
     {I : Type v} [Category.{w} I]
     {B : AlgebraicSpaces site S hS} {D : I ⥤ Over B}
     (c : Cocone D) (h₁ : EtaleComparisonIsEquivalence site S hS c)
-    (W : OpenSubspaces site S hS c.pt.left.obj)
-    (maps : ∀ i, ((D.obj i).left ⟶ ⟨W.val.toFunctor, W.property.1⟩))
+    (W : OpenSubspaces site S hS c.pt.left.1)
+    (maps : ∀ i, ((D.obj i).left ⟶ ⟨W.1.toFunctor, W.2.1⟩))
     (hmaps : ∀ i,
-      maps i ≫ ObjectProperty.homMk W.val.ι = (c.ι.app i).left) :
-    W.val = ⊤ := by
+      maps i ≫ ObjectProperty.homMk W.1.ι = (c.ι.app i).left) :
+    W.1 = ⊤ := by
   let E := identityDiagram site S hS D
   let rX : EtaleRealization site S hS c E := identityRealization site S hS c
-  let incl : (⟨W.val.toFunctor, W.property.1⟩ : AlgebraicSpaces site S hS) ⟶ c.pt.left :=
-    ObjectProperty.homMk W.val.ι
-  have hmaps0 (k : I) : (maps k).hom ≫ W.val.ι = (c.ι.app k).left.hom :=
+  let incl : (⟨W.1.toFunctor, W.2.1⟩ : AlgebraicSpaces site S hS) ⟶ c.pt.left :=
+    ObjectProperty.homMk W.1.ι
+  have hmaps0 (k : I) : (maps k).hom ≫ W.1.ι = (c.ι.app k).left.hom :=
     congrArg (fun q => q.hom) (hmaps k)
   let rW : EtaleRealization site S hS c E :=
-    { U := ⟨W.val.toFunctor, W.property.1⟩
+    { U := ⟨W.1.toFunctor, W.2.1⟩
       toX := incl
       etale := isEtale_of_presheaf_etale site S hS
-        (presheaf_etale_of_isOpenImmersion site S hS W.property.2)
+        (presheaf_etale_of_isOpenImmersion site S hS W.2.2)
       baseChange :=
         { app := maps
           naturality := by
             intro i j f
             apply ObjectProperty.hom_ext
-            apply (cancel_mono W.val.ι).1
+            apply (cancel_mono W.1.ι).1
             calc
-              (D.map f).left.hom ≫ (maps j).hom ≫ W.val.ι =
+              (D.map f).left.hom ≫ (maps j).hom ≫ W.1.ι =
                   (D.map f).left.hom ≫ (c.ι.app j).left.hom := by
                     rw [hmaps0 j]
               _ = (c.ι.app i).left.hom :=
                 congrArg (fun q => q.left.hom) (c.ι.naturality f)
-              _ = (maps i).hom ≫ W.val.ι :=
+              _ = (maps i).hom ≫ W.1.ι :=
                 (hmaps0 i).symm }
       overX := by
         intro i
-        change E.projection.app i ≫ (c.ι.app i).left =
+        show E.projection.app i ≫ (c.ι.app i).left =
           maps i ≫ incl
         simpa [E] using (hmaps i).symm
       isPullback := by
@@ -387,16 +380,16 @@ private lemma open_subspace_eq_top_of_cocone_maps_factor
           refine ⟨a, ?_, ?_⟩
           · simp [E]
           apply ObjectProperty.hom_ext
-          apply (cancel_mono W.val.ι).1
+          apply (cancel_mono W.1.ι).1
           have hab0 := congrArg (fun q => q.hom) hab
-          change a.hom ≫ (c.ι.app i).left.hom = b.hom ≫ W.val.ι at hab0
-          change a.hom ≫ (maps i).hom ≫ W.val.ι = _
+          change a.hom ≫ (c.ι.app i).left.hom = b.hom ≫ W.1.ι at hab0
+          change a.hom ≫ (maps i).hom ≫ W.1.ι = _
           rw [hmaps0 i]
           exact hab0 }
   obtain ⟨f, hf, _⟩ := h₁.fullyFaithful E E rX rW (𝟙 E.U) (by simp)
   refine le_antisymm le_top fun T x _ => ?_
-  have hy : (f.hom.app T x).val = x := congrArg (fun q => q.hom.app T x) hf.1
-  exact hy ▸ (f.hom.app T x).property
+  have hy : (f.hom.app T x).1 = x := congrArg (fun q => q.hom.app T x) hf.1
+  exact hy ▸ (f.hom.app T x).2
 
 /-- An étale family over the vertex of a cocone whose image on points contains the images of
 all the cocone legs is jointly surjective, hence an fpqc covering of the vertex: the open
@@ -408,55 +401,55 @@ private lemma etale_family_covers_of_cocone_basechange_cover
     (U : A → AlgebraicSpaces site S hS)
     (g : ∀ a, U a ⟶ c.pt.left)
     (hg : ∀ a, IsEtale site S hS (g a).hom)
-    (hcover : ∀ (i : I) (x : points site S hS (D.obj i).left.obj),
-      ∃ a, ∃ y : points site S hS (U a).obj,
-        pointsMap site S hS (U a).obj (g a).hom y =
-          pointsMap site S hS (D.obj i).left.obj (c.ι.app i).left.hom x) :
-    (∀ x : points site S hS c.pt.left.obj,
-      ∃ a, ∃ y : points site S hS (U a).obj,
-        pointsMap site S hS (U a).obj (g a).hom y = x) ∧
+    (hcover : ∀ (i : I) (x : points site S hS (D.obj i).left.1),
+      ∃ a, ∃ y : points site S hS (U a).1,
+        pointsMap site S hS (U a).1 (g a).hom y =
+          pointsMap site S hS (D.obj i).left.1 (c.ι.app i).left.hom x) :
+    (∀ x : points site S hS c.pt.left.1,
+      ∃ a, ∃ y : points site S hS (U a).1,
+        pointsMap site S hS (U a).1 (g a).hom y = x) ∧
       IsFpqcCovering site S hS (fun a => (g a).hom) := by
   have hopen_range (a : A) : IsOpen
-      (Set.range (pointsMap site S hS (U a).obj (g a).hom)) :=
+      (Set.range (pointsMap site S hS (U a).1 (g a).hom)) :=
     isOpen_range_pointsMap_of_isEtale site S hS (g a).hom (U a).property
       c.pt.left.property (hg a)
-  let V : TopologicalSpace.Opens (points site S hS c.pt.left.obj) :=
-    ⟨⋃ a, Set.range (pointsMap site S hS (U a).obj (g a).hom),
+  let V : TopologicalSpace.Opens (points site S hS c.pt.left.1) :=
+    ⟨⋃ a, Set.range (pointsMap site S hS (U a).1 (g a).hom),
       isOpen_iUnion hopen_range⟩
-  let e := openSubspacesOrderIso site S hS c.pt.left.obj c.pt.left.property
-  let W : OpenSubspaces site S hS c.pt.left.obj := e.symm V
-  have hWrange : V.carrier =
-      Set.range (pointsMap site S hS W.val.toFunctor W.val.ι) := by
+  let e := openSubspacesOrderIso site S hS c.pt.left.1 c.pt.left.property
+  let W : OpenSubspaces site S hS c.pt.left.1 := e.symm V
+  have hWrange : V.1 =
+      Set.range (pointsMap site S hS W.1.toFunctor W.1.ι) := by
     have heW : e W = V := e.apply_symm_apply V
     rw [← heW]
-    exact openSubspacesOrderIso_apply site S hS c.pt.left.obj c.pt.left.property W
+    exact openSubspacesOrderIso_apply site S hS c.pt.left.1 c.pt.left.property W
   have hfactor (i : I) : ∃ m : (D.obj i).left ⟶
-      ⟨W.val.toFunctor, W.property.1⟩,
-      m ≫ ObjectProperty.homMk W.val.ι = (c.ι.app i).left := by
+      ⟨W.1.toFunctor, W.2.1⟩,
+      m ≫ ObjectProperty.homMk W.1.ι = (c.ι.app i).left := by
     obtain ⟨m, hm⟩ :=
       (factorsThrough_openSubspace_iff_points site S hS
-        c.pt.left.property (D.obj i).left.property W.val W.property
+        c.pt.left.property (D.obj i).left.property W.1 W.2
         (c.ι.app i).left.hom).2 (by
           intro z hz
           obtain ⟨x, rfl⟩ := hz
           obtain ⟨a, y, hy⟩ := hcover i x
-          have hV : pointsMap site S hS (D.obj i).left.obj
-              (c.ι.app i).left.hom x ∈ V.carrier := by
-            change pointsMap site S hS (D.obj i).left.obj
+          have hV : pointsMap site S hS (D.obj i).left.1
+              (c.ι.app i).left.hom x ∈ V.1 := by
+            show pointsMap site S hS (D.obj i).left.1
                 (c.ι.app i).left.hom x ∈
-              ⋃ a, Set.range (pointsMap site S hS (U a).obj (g a).hom)
+              ⋃ a, Set.range (pointsMap site S hS (U a).1 (g a).hom)
             exact Set.mem_iUnion.mpr ⟨a, Set.mem_range.mpr ⟨y, hy⟩⟩
           rw [hWrange] at hV
           exact hV)
     exact ⟨ObjectProperty.homMk m, ObjectProperty.hom_ext _ hm⟩
-  let maps : ∀ i, (D.obj i).left ⟶ ⟨W.val.toFunctor, W.property.1⟩ :=
+  let maps : ∀ i, (D.obj i).left ⟶ ⟨W.1.toFunctor, W.2.1⟩ :=
     fun i => Classical.choose (hfactor i)
-  have hmaps' (i : I) : maps i ≫ ObjectProperty.homMk W.val.ι =
+  have hmaps' (i : I) : maps i ≫ ObjectProperty.homMk W.1.ι =
       (c.ι.app i).left := Classical.choose_spec (hfactor i)
-  have hWtop : W.val = ⊤ :=
+  have hWtop : W.1 = ⊤ :=
     open_subspace_eq_top_of_cocone_maps_factor site S hS c h₁ W maps hmaps'
   have hW : e.symm ⊤ ≤ W := by
-    change (e.symm ⊤).val ≤ W.val
+    show (e.symm ⊤).1 ≤ W.1
     rw [hWtop]
     exact le_top
   have hVtop : V = ⊤ := by
@@ -465,11 +458,11 @@ private lemma etale_family_covers_of_cocone_basechange_cover
       ⊤ = e (e.symm ⊤) := (e.apply_symm_apply ⊤).symm
       _ ≤ e W := e.monotone hW
       _ = V := e.apply_symm_apply V
-  have hsurj : ∀ x : points site S hS c.pt.left.obj,
-      ∃ a, ∃ y : points site S hS (U a).obj,
-        pointsMap site S hS (U a).obj (g a).hom y = x := by
+  have hsurj : ∀ x : points site S hS c.pt.left.1,
+      ∃ a, ∃ y : points site S hS (U a).1,
+        pointsMap site S hS (U a).1 (g a).hom y = x := by
     intro x
-    have hx : x ∈ V.carrier := by rw [hVtop]; exact Set.mem_univ x
+    have hx : x ∈ V.1 := by rw [hVtop]; exact Set.mem_univ x
     rcases Set.mem_iUnion.mp hx with ⟨a, ha⟩
     exact ⟨a, Set.mem_range.mp ha⟩
   exact ⟨hsurj,
@@ -484,44 +477,44 @@ private lemma realizations_cover_of_compatible_cover
     {A : Type u}
     (E : A → CompatibleEtaleDiagram site S hS D)
     (r : ∀ a, EtaleRealization site S hS c (E a))
-    (hcover : ∀ (i : I) (x : points site S hS (D.obj i).left.obj),
-      ∃ a, ∃ y : points site S hS ((E a).U.obj i).obj,
-        pointsMap site S hS ((E a).U.obj i).obj
+    (hcover : ∀ (i : I) (x : points site S hS (D.obj i).left.1),
+      ∃ a, ∃ y : points site S hS ((E a).U.obj i).1,
+        pointsMap site S hS ((E a).U.obj i).1
           ((E a).projection.app i).hom y = x) :
-    (∀ x : points site S hS c.pt.left.obj,
-      ∃ a, ∃ y : points site S hS (r a).U.obj,
-        pointsMap site S hS (r a).U.obj (r a).toX.hom y = x) ∧
+    (∀ x : points site S hS c.pt.left.1,
+      ∃ a, ∃ y : points site S hS (r a).U.1,
+        pointsMap site S hS (r a).U.1 (r a).toX.hom y = x) ∧
       IsFpqcCovering site S hS (fun a => (r a).toX.hom) := by
-  have hcover' : ∀ (i : I) (x : points site S hS (D.obj i).left.obj),
-      ∃ a, ∃ y : points site S hS (r a).U.obj,
-        pointsMap site S hS (r a).U.obj (r a).toX.hom y =
-          pointsMap site S hS (D.obj i).left.obj
+  have hcover' : ∀ (i : I) (x : points site S hS (D.obj i).left.1),
+      ∃ a, ∃ y : points site S hS (r a).U.1,
+        pointsMap site S hS (r a).U.1 (r a).toX.hom y =
+          pointsMap site S hS (D.obj i).left.1
             (c.ι.app i).left.hom x := by
     intro i x
     obtain ⟨a, y, hy⟩ := hcover i x
-    refine ⟨a, pointsMap site S hS ((E a).U.obj i).obj
+    refine ⟨a, pointsMap site S hS ((E a).U.obj i).1
       ((r a).baseChange.app i).hom y, ?_⟩
-    have hleft := congrFun (pointsMap_comp site S hS ((E a).U.obj i).obj
+    have hleft := congrFun (pointsMap_comp site S hS ((E a).U.obj i).1
       ((r a).baseChange.app i).hom (r a).toX.hom) y
-    have hright := congrFun (pointsMap_comp site S hS ((E a).U.obj i).obj
+    have hright := congrFun (pointsMap_comp site S hS ((E a).U.obj i).1
       ((E a).projection.app i).hom ((c.ι.app i).left.hom)) y
     calc
-      pointsMap site S hS (r a).U.obj (r a).toX.hom
-          (pointsMap site S hS ((E a).U.obj i).obj
+      pointsMap site S hS (r a).U.1 (r a).toX.hom
+          (pointsMap site S hS ((E a).U.obj i).1
             ((r a).baseChange.app i).hom y) =
-          pointsMap site S hS ((E a).U.obj i).obj
+          pointsMap site S hS ((E a).U.obj i).1
             (((r a).baseChange.app i).hom ≫ (r a).toX.hom) y := hleft.symm
-      _ = pointsMap site S hS ((E a).U.obj i).obj
+      _ = pointsMap site S hS ((E a).U.obj i).1
             (((E a).projection.app i).hom ≫ (c.ι.app i).left.hom) y := by
           have hover := congrArg (fun f => f.hom) ((r a).overX i)
           change ((E a).projection.app i).hom ≫ (c.ι.app i).left.hom =
             ((r a).baseChange.app i).hom ≫ (r a).toX.hom at hover
           rw [← hover]
-      _ = pointsMap site S hS (D.obj i).left.obj
+      _ = pointsMap site S hS (D.obj i).left.1
             ((c.ι.app i).left.hom)
-            (pointsMap site S hS ((E a).U.obj i).obj
+            (pointsMap site S hS ((E a).U.obj i).1
               ((E a).projection.app i).hom y) := hright
-      _ = pointsMap site S hS (D.obj i).left.obj
+      _ = pointsMap site S hS (D.obj i).left.1
             ((c.ι.app i).left.hom) x := by rw [hy]
   exact etale_family_covers_of_cocone_basechange_cover site S hS c h₁
     (fun a => (r a).U) (fun a => (r a).toX)
@@ -538,15 +531,15 @@ private lemma pullback_realizations_cover
     {A : Type u} (Z : A → AlgebraicSpaces site S hS)
     (z : ∀ a, Z a ⟶ Y)
     (hz : ∀ a, IsEtale site S hS (z a).hom)
-    (hsurj : ∀ (i : I) (x : points site S hS (D.obj i).left.obj),
-      ∃ a, ∃ y : points site S hS (Z a).obj,
-        pointsMap site S hS (Z a).obj (z a).hom y =
-          pointsMap site S hS (D.obj i).left.obj (η.app i).hom x)
+    (hsurj : ∀ (i : I) (x : points site S hS (D.obj i).left.1),
+      ∃ a, ∃ y : points site S hS (Z a).1,
+        pointsMap site S hS (Z a).1 (z a).hom y =
+          pointsMap site S hS (D.obj i).left.1 (η.app i).hom x)
     (r : ∀ a, EtaleRealization site S hS c
       (pullbackEtaleDiagram site S hS Y (Z a) η (z a) (hz a)).diagram) :
-    (∀ x : points site S hS c.pt.left.obj,
-      ∃ a, ∃ y : points site S hS (r a).U.obj,
-        pointsMap site S hS (r a).U.obj (r a).toX.hom y = x) ∧
+    (∀ x : points site S hS c.pt.left.1,
+      ∃ a, ∃ y : points site S hS (r a).U.1,
+        pointsMap site S hS (r a).U.1 (r a).toX.hom y = x) ∧
       IsFpqcCovering site S hS (fun a => (r a).toX.hom) := by
   apply realizations_cover_of_compatible_cover site S hS c h₁
     (fun a => (pullbackEtaleDiagram site S hS Y (Z a) η (z a) (hz a)).diagram) r
@@ -568,17 +561,17 @@ variable {site S hS}
 every point of the target is the image of a point of some member. -/
 private abbrev JointlySurjective {A : Type u} {X : AlgebraicSpaces site S hS}
     {U : A → AlgebraicSpaces site S hS} (p : ∀ a, U a ⟶ X) :=
-  ∀ x : points site S hS X.obj, ∃ a,
-    ∃ y : points site S hS (U a).obj,
-      pointsMap site S hS (U a).obj (p a).hom y = x
+  ∀ x : points site S hS X.1, ∃ a,
+    ∃ y : points site S hS (U a).1,
+      pointsMap site S hS (U a).1 (p a).hom y = x
 
 /-- Every algebraic space has a jointly surjective étale family of affine algebraic spaces
 over it. -/
 private lemma affine_cover (X : AlgebraicSpaces site S hS) :
     ∃ (A : Type u) (U : A → AlgebraicSpaces site S hS) (p : ∀ a, U a ⟶ X),
-      (∀ a, IsAffineSpace site S hS (U a).obj) ∧
+      (∀ a, IsAffineSpace site S hS (U a).1) ∧
       (∀ a, IsEtale site S hS (p a).hom) ∧ JointlySurjective p := by
-  obtain ⟨A, V, p, hV, hp⟩ := exists_affine_etale_covering site S hS X.obj X.property
+  obtain ⟨A, V, p, hV, hp⟩ := exists_affine_etale_covering site S hS X.1 X.2
   refine ⟨A, fun a => ⟨yoneda.obj (V a), hp.source_isAlgebraicSpace a⟩,
     fun a => ObjectProperty.homMk (p a), fun a => ⟨V a, hV a, ⟨Iso.refl _⟩⟩, hp.etale,
     fun x => ?_⟩
@@ -745,7 +738,7 @@ private lemma realizationMap_isPullback {c : Cocone D}
     IsPullback ((realizationMap r s f hf).app i) (r.baseChange.app i)
       (s.baseChange.app i) f := by
   apply IsPullback.of_right (t := s.isPullback i)
-  · change IsPullback (((realizationMap r s f hf).app i) ≫ F.projection.app i)
+  · show IsPullback (((realizationMap r s f hf).app i) ≫ F.projection.app i)
       (r.baseChange.app i) (c.ι.app i).left (f ≫ s.toX)
     rw [IsPullback.lift_fst, hf]
     exact r.isPullback i
@@ -758,9 +751,9 @@ private lemma affine_target_hom_ext {c : Cocone D}
     (h₂ : AffineDescent site S hS c)
     {E : CompatibleEtaleDiagram site S hS D} (r : EtaleRealization site S hS c E)
     {B' Z : AlgebraicSpaces site S hS} (b : B' ⟶ B)
-    (hb : IsAffineSpace site S hS B'.obj)
+    (hb : IsAffineSpace site S hS B'.1)
     (hbe : IsEtale site S hS b.hom) (z : Z ⟶ B')
-    (hZ : IsAffineSpace site S hS Z.obj)
+    (hZ : IsAffineSpace site S hS Z.1)
     {f g : r.U ⟶ Z}
     (hf : f ≫ z ≫ b = r.toX ≫ c.pt.hom) (hg : f ≫ z = g ≫ z)
     (hi : ∀ i, r.baseChange.app i ≫ f = r.baseChange.app i ≫ g) : f = g := by
@@ -846,7 +839,7 @@ private structure AffineBaseChart {Y : AlgebraicSpaces site S hS} (y : Y ⟶ B) 
   /-- Its structure morphism to the base. -/
   toBase : base ⟶ B
   /-- The chart of the base is affine. -/
-  base_affine : IsAffineSpace site S hS base.obj
+  base_affine : IsAffineSpace site S hS base.1
   /-- The chart of the base is étale. -/
   base_etale : IsEtale site S hS toBase.hom
   /-- The affine étale chart of the space. -/
@@ -854,7 +847,7 @@ private structure AffineBaseChart {Y : AlgebraicSpaces site S hS} (y : Y ⟶ B) 
   /-- Its structure morphism to the space. -/
   map : source ⟶ Y
   /-- The chart of the space is affine. -/
-  source_affine : IsAffineSpace site S hS source.obj
+  source_affine : IsAffineSpace site S hS source.1
   /-- The chart of the space is étale. -/
   map_etale : IsEtale site S hS map.hom
   /-- The factorization of the chart through the chart of the base. -/
@@ -884,14 +877,14 @@ private lemma affine_base_charts {Y : AlgebraicSpaces site S hS} (y : Y ⟶ B) :
         simpa only [Category.assoc] using congrArg (fun k => z a j ≫ k) (hw a).w }
   refine ⟨Σ a, J a, fun a => C a.1 a.2, ?_⟩
   intro x
-  obtain ⟨a, v, hv⟩ := hs (pointsMap site S hS Y.obj y.hom x)
+  obtain ⟨a, v, hv⟩ := hs (pointsMap site S hS Y.1 y.hom x)
   obtain ⟨wp, hw₁, _⟩ := exists_point_of_isPullback site S hS (hw a) x v hv.symm
   obtain ⟨j, t, ht⟩ := hsurj a wp
   refine ⟨⟨a, j⟩, t, ?_⟩
-  change pointsMap site S hS (Z a j).obj ((z a j).hom ≫ (p a).hom) t = x
+  show pointsMap site S hS (Z a j).1 ((z a j).hom ≫ (p a).hom) t = x
   rw [pointsMap_comp]
-  change pointsMap site S hS (W a).obj (p a).hom
-    (pointsMap site S hS (Z a j).obj (z a j).hom t) = x
+  show pointsMap site S hS (W a).1 (p a).hom
+    (pointsMap site S hS (Z a j).1 (z a j).hom t) = x
   rw [ht, hw₁]
 
 /-- The base change of a jointly surjective family along a morphism is jointly surjective. -/
@@ -901,7 +894,7 @@ private lemma pullback_cover {A : Type u} {X T : AlgebraicSpaces site S hS}
     (W : A → AlgebraicSpaces site S hS) (q : ∀ a, W a ⟶ T) (s : ∀ a, W a ⟶ V a)
     (hw : ∀ a, IsPullback (q a) (s a) f (p a)) : JointlySurjective q := by
   intro x
-  obtain ⟨a, v, hv⟩ := hp (pointsMap site S hS T.obj f.hom x)
+  obtain ⟨a, v, hv⟩ := hp (pointsMap site S hS T.1 f.hom x)
   obtain ⟨wp, h, _⟩ := exists_point_of_isPullback site S hS (hw a) x v hv.symm
   exact ⟨a, wp, h⟩
 
@@ -976,7 +969,7 @@ private lemma realization_hom_ext_target {c : Cocone D}
             (congrArg (fun k => s.baseChange.app i ≫ k) (hw a).w))
   obtain ⟨e, he, hei⟩ := realization_lift h₁ s t η (by
     intro i
-    change η.app i ≫ p' ≫ r.toX = _
+    show η.app i ≫ p' ≫ r.toX = _
     rw [← Category.assoc]
     simp only [η, pullbackNatTrans, NatTrans.comp_app, Functor.const_map_app,
       IsPullback.lift_fst, Category.assoc]
@@ -1051,12 +1044,12 @@ private lemma realization_glue {c : Cocone D}
     let t := canonicalRealization c W (p₁ ≫ (s a).toX)
       (isEtale_comp site S hS hp₁ (s a).etale)
     have ht₂ : p₂ ≫ (s b).toX = t.toX := by
-      change p₂ ≫ (s b).toX = p₁ ≫ (s a).toX
+      show p₂ ≫ (s b).toX = p₁ ≫ (s a).toX
       rw [← ho a, ← ho b, ← Category.assoc, ← Category.assoc, hw.w]
     apply realization_hom_ext_target h₁ h₂ t y
-    · change (p₁ ≫ q a) ≫ y = (p₁ ≫ (s a).toX) ≫ c.pt.hom
+    · show (p₁ ≫ q a) ≫ y = (p₁ ≫ (s a).toX) ≫ c.pt.hom
       rw [Category.assoc, hq, Category.assoc]
-    · change (p₂ ≫ q b) ≫ y = t.toX ≫ c.pt.hom
+    · show (p₂ ≫ q b) ≫ y = t.toX ≫ c.pt.hom
       rw [Category.assoc, hq, ← Category.assoc, ht₂]
     · intro i
       let α := realizationMap t (s a) p₁ rfl
@@ -1098,8 +1091,8 @@ private lemma affine_target_desc {c : Cocone D}
     (h₁ : EtaleComparisonIsEquivalence site S hS c) (h₂ : AffineDescent site S hS c)
     {E : CompatibleEtaleDiagram site S hS D} (r : EtaleRealization site S hS c E)
     {B' Z : AlgebraicSpaces site S hS} (b : B' ⟶ B)
-    (hb : IsAffineSpace site S hS B'.obj) (hbe : IsEtale site S hS b.hom)
-    (z : Z ⟶ B') (hZ : IsAffineSpace site S hS Z.obj)
+    (hb : IsAffineSpace site S hS B'.1) (hbe : IsEtale site S hS b.hom)
+    (z : Z ⟶ B') (hZ : IsAffineSpace site S hS Z.1)
     (u : r.U ⟶ B') (hu : u ≫ b = r.toX ≫ c.pt.hom)
     (η : E.U ⟶ (Functor.const I).obj Z)
     (hη : ∀ i, η.app i ≫ z = r.baseChange.app i ≫ u) :
@@ -1120,7 +1113,7 @@ private lemma affine_target_desc {c : Cocone D}
     · simpa only [s, canonicalRealization, Category.assoc] using
         congrArg (fun k => p a ≫ k) hu.symm
     · intro i
-      change (α a).app i ≫ η.app i ≫ z = _
+      show (α a).app i ≫ η.app i ≫ z = _
       rw [hη, realizationMap_baseChange_assoc (s a) r (p a) rfl]
   choose q hq hqi using hlocal
   exact realization_glue h₁ h₂ r (z ≫ b) η F s p hp hs (fun a => rfl) q (fun a => by
@@ -1141,17 +1134,17 @@ private lemma cocone_desc {c : Cocone D}
   let r a := (h₁.essentiallySurjective (P a).diagram).some
   have hcover := pullback_realizations_cover site S hS c h₁ Y η
     (fun a => (C a).source) (fun a => (C a).map) (fun a => (C a).map_etale)
-    (fun i x => hC (pointsMap site S hS (D.obj i).left.obj (η.app i).hom x)) r
+    (fun i x => hC (pointsMap site S hS (D.obj i).left.1 (η.app i).hom x)) r
   have hlocal a : ∃ q : (r a).U ⟶ Y, q ≫ y = (r a).toX ≫ c.pt.hom ∧
       ∀ i, (r a).baseChange.app i ≫ q =
         (P a).diagram.projection.app i ≫ η.app i := by
     let t := (P a).second ≫ (Functor.const I).map (C a).structureMap
     have ht i : t.app i ≫ (C a).toBase =
         (P a).diagram.projection.app i ≫ (D.obj i).hom := by
-      change ((P a).second.app i ≫ (C a).structureMap) ≫ (C a).toBase = _
+      show ((P a).second.app i ≫ (C a).structureMap) ≫ (C a).toBase = _
       rw [Category.assoc, ← (C a).comm, ← Category.assoc, ← (P a).isPullback i |>.w,
         Category.assoc]
-      change (P a).diagram.projection.app i ≫ (d.ι.app i).left ≫ y = _
+      show (P a).diagram.projection.app i ≫ (d.ι.app i).left ≫ y = _
       rw [cocone_w d i]
     obtain ⟨u, hu, _⟩ := etale_target_desc h₁ (r a) (C a).toBase (C a).base_etale t ht
     obtain ⟨f, hf, hfi⟩ := affine_target_desc h₁ h₂ (r a) (C a).toBase
@@ -1203,13 +1196,13 @@ theorem isColimit_of_etale_local_affine_descent
     (c : Cocone D)
     (h₁ : EtaleComparisonIsEquivalence site S hS c)
     (h₂ : ∀ (B' : AlgebraicSpaces site S hS) (b : B' ⟶ B),
-      IsAffineSpace site S hS B'.obj →
+      IsAffineSpace site S hS B'.1 →
       IsEtale site S hS b.hom →
       ∀ (Z : AlgebraicSpaces site S hS) (z : Z ⟶ B'),
-        IsAffineSpace site S hS Z.obj →
+        IsAffineSpace site S hS Z.1 →
         ∀ (E : CompatibleEtaleDiagram site S hS D)
           (r : EtaleRealization site S hS c E),
-          IsAffineSpace site S hS r.U.obj →
+          IsAffineSpace site S hS r.U.1 →
           ∀ (u : r.U ⟶ B'),
             r.toX ≫ c.pt.hom = u ≫ b →
             ∀ (fᵢ : E.U ⟶ (Functor.const I).obj Z),

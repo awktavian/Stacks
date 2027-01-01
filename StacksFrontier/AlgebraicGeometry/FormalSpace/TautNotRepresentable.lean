@@ -79,7 +79,7 @@ theorem mk_Iic_lt_of_aleph0_lt {c : Cardinal.{u}} (hc : ℵ₀ < c) (γ : c.ord.
     have := Cardinal.mk_Iio_lt γ (by simp)
     rwa [Cardinal.mk_ord_toType] at this
   change #(Set.Iic γ) < c
-  rw [← Set.insert_Iio]
+  rw [← Set.Iio_insert]
   exact Cardinal.mk_insert_le.trans_lt
     (Cardinal.add_lt_of_lt hc.le hIio (Cardinal.one_lt_aleph0.trans hc))
 
@@ -124,7 +124,7 @@ theorem exists_sheafifiedYoneda_comp_eq_formalSpectrumInclusion {S : Scheme.{u}}
     (D : QuotientSystem B S hS A) {ι : Type u}
     (I : ι → { J : Ideal A // TopologicalRing.IsWeakIdealOfDefinition J }) {μ : Cardinal.{u}}
     (hμ : μ < B.cutoff) (hι : #ι ≤ μ)
-    (hI : ∀ γ, (Spec (CommRingCat.of (A ⧸ (I γ).val))).size ≤ μ) :
+    (hI : ∀ γ, (Spec (CommRingCat.of (A ⧸ (I γ).1))).size ≤ μ) :
     ∃ (T : BigFppfOver B S hS)
       (j : ∀ γ, (BigAffineFppf.inclusion B S hS).obj (D.stage (I γ)) ⟶ T)
       (g : (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).obj T ⟶ formalSpectrum D),
@@ -167,7 +167,7 @@ theorem card_quotient_closure_le_of_isPullback {S : Scheme.{u}} {hS : B.Contains
     {j : (BigAffineFppf.inclusion B S hS).obj (D.stage J) ⟶ T}
     (hj : (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map j ≫ g =
       formalSpectrumInclusion D (OrderDual.toDual J)) :
-    #(C ⧸ (J.val.map f.toRingHom).closure) ≤
+    #(C ⧸ (J.1.map f.toRingHom).closure) ≤
       max (2 ^ #((BigFppfOver.toScheme B S hS).obj a))
         ((BigFppfOver.toScheme B S hS).obj a).size := by
   obtain ⟨K, hK, hIK, -⟩ := isPullback_formalSpectrumMap_stage_of_isTaut B S hS hA hC D E f htaut J
@@ -189,7 +189,7 @@ theorem card_quotient_closure_le_of_isPullback {S : Scheme.{u}} {hS : B.Contains
     dsimp only [BigFppfOver.toScheme]
     infer_instance
   refine le_trans ?_ (Scheme.size_le_of_mono ((BigFppfOver.toScheme B S hS).map m))
-  change #(C ⧸ (J.val.map f.toRingHom).closure) ≤ (Spec (CommRingCat.of (C ⧸ K.val))).size
+  change #(C ⧸ (J.1.map f.toRingHom).closure) ≤ (Spec (CommRingCat.of (C ⧸ K.1))).size
   rw [Scheme.size_Spec, hK]
   exact le_max_right _ _
 
@@ -233,13 +233,13 @@ theorem exists_isTaut_not_relativelyRepresentable_of_cof_lt
   have hS : B.Contains S := size_Spec_uliftInt_le.trans_lt B.aleph0_lt_cutoff
   let D : QuotientSystem B S hS A :=
     { inSite := fun J => by
-        obtain ⟨γ, hγ⟩ := hIopen J.val J.property.1
+        obtain ⟨γ, hγ⟩ := hIopen J.1 J.2.1
         exact contains_spec_quotient_of_le B hγ ((hAle γ).trans_lt (hstage γ))
       overS := fun _ => specULiftZIsTerminal.from _
       compatible := fun _ _ _ => specULiftZIsTerminal.hom_ext _ _ }
   let E : QuotientSystem B S hS C :=
     { inSite := fun K => by
-        obtain ⟨γ, hγ⟩ := hKopen K.val K.property.1
+        obtain ⟨γ, hγ⟩ := hKopen K.1 K.2.1
         exact contains_spec_quotient_of_le B hγ (hCγ γ)
       overS := fun _ => specULiftZIsTerminal.from _
       compatible := fun _ _ _ => specULiftZIsTerminal.hom_ext _ _ }
@@ -253,7 +253,7 @@ theorem exists_isTaut_not_relativelyRepresentable_of_cof_lt
       exact max_le (le_max_right _ _) ((hAle γ).trans (card_stage_le ι γ))
   obtain ⟨a, snd, fst, hpb⟩ := hrep g
   obtain ⟨i, hi⟩ := hcof _ (Scheme.max_two_pow_mk_size_lt_of_isStrongPrelimit
-    B.cutoff_isStrongPrelimit a.left.property)
+    B.cutoff_isStrongPrelimit a.left.2)
   have := (hVle (e.symm i)).trans <| card_quotient_closure_le_of_isPullback B hC (f := f) htaut
     hpb (Iw (e.symm i)) (hg (e.symm i))
   rw [hV, Equiv.apply_symm_apply] at this

@@ -136,7 +136,7 @@ theorem isFinitePresentation_restrict_of_le {X Y : Scheme.{u}} (q : Y ⟶ X) (F 
   have hrange : Set.range (B.ι ≫ q).base ⊆ Set.range A.ι.base := by
     rw [Scheme.Opens.range_ι]
     rintro _ ⟨v, rfl⟩
-    exact hB v.property
+    exact hB v.2
   set m : B.toScheme ⟶ A.toScheme := IsOpenImmersion.lift A.ι (B.ι ≫ q) hrange with hm
   have hmfac : m ≫ A.ι = B.ι ≫ q := IsOpenImmersion.lift_fac _ _ hrange
   have _ : (F.restrict A.ι).IsFinitePresentation := hA
@@ -267,7 +267,7 @@ def restrict (W : D.S.Opens) (hW : IsCompact (W : Set D.S)) : FlatteningSituatio
     rw [W.ι.isEmbedding.isCompact_iff]
     change IsCompact (W.ι.base '' (W.ι.base ⁻¹' (D.U : Set D.S)))
     rw [Set.image_preimage_eq_inter_range, Scheme.Opens.range_ι]
-    simpa [Set.inter_comm] using IsCompact.inter_of_isOpen hW D.compact_U W.is_open' D.U.is_open'
+    simpa [Set.inter_comm] using IsCompact.inter_of_isOpen hW D.compact_U W.2 D.U.2
   finitePresentation_restrict := by
     refine isFinitePresentation_restrict_of_le (pullback.fst D.f W.ι) D.F (D.f ⁻¹ᵁ D.U)
       D.finitePresentation_restrict _ fun z hz ↦ ?_
@@ -330,7 +330,7 @@ theorem mem_exceptionalComplement_of_mem_preimage
     (hCU : Disjoint (D.U : Set D.S) (C.support : Set D.S)) (y : blowUp C)
     (hy : y ∈ (blowUpToBase C ⁻¹ᵁ D.U : (blowUp C).Opens)) :
     y ∈ ((exceptionalIdeal C).support.compl : (blowUp C).Opens) := by
-  change y ∉ ((exceptionalIdeal C).support : Set (blowUp C))
+  show y ∉ ((exceptionalIdeal C).support : Set (blowUp C))
   intro hmem
   have h1 : (blowUpToBase C).base y ∈ (C.support : Set D.S) := by
     change y ∈ ((C.comap (blowUpToBase C)).support : Set (blowUp C)) at hmem
@@ -358,7 +358,7 @@ theorem exists_point_of_strictTransform (C : D.S.IdealSheafData)
     (exceptionalIdeal C)).subschemeι with hs
   have hsinv : ∀ w : ↑(Stacks.StrictTransform.baseChange D.f (blowUpToBase C)),
       s.base ((inv s).base w) = w := fun w ↦ by
-    change (inv s ≫ s).base w = w
+    show (inv s ≫ s).base w = w
     rw [IsIso.inv_hom_id]
     rfl
   -- The corresponding point of the ambient base change is generic in its fibre.
@@ -367,7 +367,7 @@ theorem exists_point_of_strictTransform (C : D.S.IdealSheafData)
     intro w hw
     have hmem : (strictTransformToBlowUp D.f C).base ((inv s).base w) =
         (strictTransformToBlowUp D.f C).base z' := by
-      change (pullback.snd D.f (blowUpToBase C)).base (s.base ((inv s).base w)) =
+      show (pullback.snd D.f (blowUpToBase C)).base (s.base ((inv s).base w)) =
         (pullback.snd D.f (blowUpToBase C)).base (s.base z')
       rw [hsinv]
       exact hw
@@ -439,7 +439,7 @@ def transform (hC : FinitePresentation C.subschemeι)
   compact_U :=
     have : IsProper (blowUpToBase C) :=
       isProper_blowUpToBase_of_fg C ((finitePresentation_subschemeι_iff_isFiniteType C).mp hC)
-    QuasiCompact.isCompact_preimage (f := blowUpToBase C) _ D.U.is_open' D.compact_U
+    QuasiCompact.isCompact_preimage (f := blowUpToBase C) _ D.U.2 D.compact_U
   finitePresentation_restrict := by
     have := D.isIso_strictTransform_subschemeι C
     set Ω₀ : (Stacks.StrictTransform.baseChange D.f (blowUpToBase C)).Opens :=

@@ -149,7 +149,7 @@ theorem
     ObjectProperty.isoMk _ e
   have hcomp : ψ.hom ≫ iW ≫ eA.hom = iW' := by
     ext1
-    change φ.inv ≫ W.subspace.ι ≫ e.hom = W'.subspace.ι
+    show φ.inv ≫ W.subspace.ι ≫ e.hom = W'.subspace.ι
     rw [← hφ]
     exact Iso.inv_hom_id_assoc φ _
   obtain ⟨β⟩ : Nonempty ((modulePullback D.site D.base D.base_mem ψ.hom).obj NW ≅ NW') :=
@@ -170,16 +170,16 @@ theorem
   have hψφ : ψ.hom.hom ≫ φ.hom = 𝟙 _ := φ.inv_hom_id
   have hB₃ : (canonicalDivisorCycle D _ hgW' W'.isIntegralSpace
         ((modulePullback D.site D.base D.base_mem ψ.hom).obj NW)
-        (modulePullbackInvertible ψ.hom NW hNW) σ₀ hσ₀ hk').val =
+        (modulePullbackInvertible ψ.hom NW hNW) σ₀ hσ₀ hk').1 =
       cycleClosedPushforward D hgW'.1 hgW.1 hdecW' hiφ
-        (canonicalDivisorCycle D _ hgW W.isIntegralSpace NW hNW tW htW hk).val := by
+        (canonicalDivisorCycle D _ hgW W.isIntegralSpace NW hNW tW htW hk).1 := by
     have hfun := cycleClosedPushforward_cycleClosedPushforward D hgW'.1 hgW.1 hgW'.1 hdecW'
       (isDecentSpace_of_isGood D _ hgW) hψφ
       (isClosedImmersion_of_isIso D.site D.base D.base_mem ψ.hom.hom) hiφ
       (isClosedImmersion_of_isIso D.site D.base D.base_mem (𝟙 _))
       (canonicalDivisorCycle D _ hgW' W'.isIntegralSpace
         ((modulePullback D.site D.base D.base_mem ψ.hom).obj NW)
-        (modulePullbackInvertible ψ.hom NW hNW) σ₀ hσ₀ hk').val
+        (modulePullbackInvertible ψ.hom NW hNW) σ₀ hσ₀ hk').1
     rw [cycleClosedPushforward_id_eq_self, hB₂] at hfun
     exact hfun.symm
   let A := canonicalFirstChernRule D sX' hX' N' hN' k W' hW'k
@@ -187,8 +187,8 @@ theorem
     hk'
   have hl : IsClosedImmersion D.site D.base D.base_mem (W.subspace.ι ≫ e.hom) :=
     isClosedImmersion_comp D.site D.base D.base_mem _ _ W.isClosedSubspace.2 hie
-  have hB : B.val = cycleClosedPushforward D hgW'.1 hgW.1 hdecW' hiφ
-      (canonicalDivisorCycle D _ hgW W.isIntegralSpace NW hNW tW htW hk).val :=
+  have hB : B.1 = cycleClosedPushforward D hgW'.1 hgW.1 hdecW' hiφ
+      (canonicalDivisorCycle D _ hgW W.isIntegralSpace NW hNW tW htW hk).1 :=
     (canonicalDivisorCycleAt_coe D _ hgW' W'.isIntegralSpace NW' hNW' σ' hσ' hk').trans
       (hB₁.trans hB₃)
   have key : cycleGroupClosedPushforward D hX'.1 hX.1 hdec' hie sX' hX'.2.2 sX he k
@@ -198,10 +198,10 @@ theorem
     refine Subtype.ext ?_
     have h₁ := cycleClosedPushforward_cycleClosedPushforward D hX'.1 hX.1 W.isClosedSubspace.1
       hdec' hdec (rfl : W.subspace.ι ≫ e.hom = _) W.isClosedSubspace.2 hie hl
-      (canonicalFirstChernRule D sX hX N hN k W hW).val
+      (canonicalFirstChernRule D sX hX N hN k W hW).1
     have h₂ := cycleClosedPushforward_cycleClosedPushforward D hX'.1 W'.isClosedSubspace.1
       W.isClosedSubspace.1 hdec' hdecW' hφ hiφ W'.isClosedSubspace.2 hl
-      (canonicalDivisorCycle D _ hgW W.isIntegralSpace NW hNW tW htW hk).val
+      (canonicalDivisorCycle D _ hgW W.isIntegralSpace NW hNW tW htW hk).1
     exact h₁.trans (h₂.symm.trans (congrArg _ hB.symm))
   rw [key, ← map_sub, ← one_smul ℤ (A - B)]
   exact ⟨PUnit.{v + 1}, fun _ => W', locallyFinite_of_finite _, fun _ => (1 : ℤ) • (A - B),
@@ -268,18 +268,18 @@ theorem isRationallyEquivalentToZero_firstChernCapCycleMap_canonicalFirstChernRu
   let push := fun j : ℤ => cycleGroupClosedPushforward D hX'.1 hX.1 hdec'
     (isClosedImmersion_of_isIso D.site D.base D.base_mem e.hom) sX' hX'.2.2 sX he j
   have hpush : ∀ (j : ℤ) (γ : CycleGroup D sX j) (W : IntegralClosedSubspace D.site D.base
-      D.base_mem X), (push j γ).val (E W) = γ.val W := fun j γ W =>
+      D.base_mem X), (push j γ).1 (E W) = γ.1 W := fun j γ W =>
     cycleClosedPushforward_apply_pushforward D hX'.1 hX.1 hdec'
-      (isClosedImmersion_of_isIso D.site D.base D.base_mem e.hom) γ.val W
+      (isClosedImmersion_of_isIso D.site D.base D.base_mem e.hom) γ.1 W
   have hinv : ∀ {Y Z : (BigFppfOver D.site D.base D.base_mem)ᵒᵖ ⥤ Type u} (f : Y ⟶ Z)
       (g : Z ⟶ Y), f ≫ g = 𝟙 Y → Function.LeftInverse (pointsMap D.site D.base D.base_mem Z g)
         (pointsMap D.site D.base D.base_mem Y f) := fun f g h x => by
     rw [← Function.comp_apply (f := pointsMap D.site D.base D.base_mem _ g),
       ← pointsMap_comp, h, pointsMap_id, id]
   have hT : LocallyFinite fun W : IntegralClosedSubspace D.site D.base D.base_mem X =>
-      if β.val W = 0 then (∅ : Set (points D.site D.base D.base_mem X'))
+      if β.1 W = 0 then (∅ : Set (points D.site D.base D.base_mem X'))
       else subspacePointSet D.site D.base D.base_mem X' (E W).subspace := by
-    refine (β.property.1.preimage_continuous
+    refine (β.2.1.preimage_continuous
       (continuous_pointsMap D.site D.base D.base_mem e.inv)).subset fun W => ?_
     split_ifs
     · exact Set.empty_subset _
@@ -290,31 +290,30 @@ theorem isRationallyEquivalentToZero_firstChernCapCycleMap_canonicalFirstChernRu
     isRationallyEquivalentToZeroWithin_firstChernComponentCycle_canonicalFirstChernRule_equivOfIso
       D sX hX sX' hX' e he k N hN N' hN' α W
   refine isRationallyEquivalentToZero_finsum_max.{u, v, u + 1} D sX' hX' k _ hT
-    (fun W => β.val W • (firstChernComponentCycle D sX' hX' k chern' (E W) -
+    (fun W => β.1 W • (firstChernComponentCycle D sX' hX' k chern' (E W) -
       push k (firstChernComponentCycle D sX hX k chern W))) (fun W => ?_) (fun Z => ?_)
-  · by_cases hW : β.val W = 0
-    · simp only [hW, ite_true, zero_smul]
+  · by_cases hW : β.1 W = 0
+    · simp only [hW, if_true, zero_smul]
       exact isRationallyEquivalentToZeroWithin_zero D sX' hX' k _
-    · simp only [hW, ite_false]
+    · simp only [hW, if_false]
       exact IsCycleFamilySumWithin.isRationallyEquivalentToZeroWithin <|
         (hrat W).isCycleFamilySumWithin.zsmul neg_mem_principalDivisors _
   · obtain ⟨Z₀, rfl⟩ := E.surjective Z
     have hfin₁ := hasFiniteSupport_firstChernCapCoeff D sX hX k chern β Z₀
     have hfin₂ := hasFiniteSupport_firstChernCapCoeff D sX' hX' k chern' (push (k + 1) β) (E Z₀)
     have hfin₂' : Function.HasFiniteSupport fun W : IntegralClosedSubspace D.site D.base
-        D.base_mem X => β.val W * (firstChernComponentCycle D sX' hX' k chern' (E W)).val (E
-            Z₀) := by
+        D.base_mem X => β.1 W * (firstChernComponentCycle D sX' hX' k chern' (E W)).1 (E Z₀) := by
       refine (hfin₂.preimage E.injective.injOn).subset fun W hW => ?_
       simpa only [Function.mem_support, Set.mem_preimage, hpush] using hW
-    change (firstChernCapCycleMap D sX' hX' k chern' (push (k + 1) β)).val (E Z₀) -
-        (push k (firstChernCapCycleMap D sX hX k chern β)).val (E Z₀) = _
+    show (firstChernCapCycleMap D sX' hX' k chern' (push (k + 1) β)).1 (E Z₀) -
+        (push k (firstChernCapCycleMap D sX hX k chern β)).1 (E Z₀) = _
     rw [hpush, firstChernCapCycleMap_apply, firstChernCapCycleMap_apply,
       ← finsum_comp_equiv E]
     simp only [hpush]
     rw [← finsum_sub_distrib hfin₂' hfin₁]
     refine finsum_congr fun W => ?_
-    change _ = β.val W * ((firstChernComponentCycle D sX' hX' k chern' (E W)).val (E Z₀) -
-      (push k (firstChernComponentCycle D sX hX k chern W)).val (E Z₀))
+    show _ = β.1 W * ((firstChernComponentCycle D sX' hX' k chern' (E W)).1 (E Z₀) -
+      (push k (firstChernComponentCycle D sX hX k chern W)).1 (E Z₀))
     rw [hpush, mul_sub]
 
 end AlgebraicGeometry.Space

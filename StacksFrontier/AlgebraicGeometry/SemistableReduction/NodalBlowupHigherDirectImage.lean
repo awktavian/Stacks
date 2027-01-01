@@ -40,10 +40,6 @@ standard model of the derived category, in which flat base change is stated.
 * [Stacks Project, Tag 02KH](https://stacks.math.columbia.edu/tag/02KH)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace
@@ -109,7 +105,7 @@ theorem nodalCenter_sq_eq {R : Type u} [CommRing R] (π : R) {n : ℕ} (hn : 2 �
     · rw [show y * p = p * y from mul_comm y p]; exact Ideal.mul_mem_mul hpJ hym
     · exact hyx
     · exact hyy
-  rw [sq, hm, Ideal.span_mul_span, Ideal.span_le]
+  rw [sq, hm, Ideal.span_mul_span', Ideal.span_le]
   rintro _ ⟨a, ha, b, hb, rfl⟩
   rw [← hm]
   exact key a ha b hb
@@ -126,22 +122,34 @@ theorem isZero_Hgroup_blowUp_nodalModelOriginPoint {R' : Type u} [CommRing R'] {
       (SheafOfModules.unit (blowUp (vanishingIdeal
         (⟨{nodalModelOriginPoint hπ h1}, isClosed_singleton_nodalModelOriginPoint hπ h1⟩ :
             Closeds (nodalModel R' π n)))).ringCatSheaf)) := by
-  -- through the statement for a general ring: proved here at the nodal chart ring, its steps
-  -- meet two spellings of that ring's structure, which unification compares at length
-  have hv : vanishingIdeal (⟨{nodalModelOriginPoint hπ h1},
-        isClosed_singleton_nodalModelOriginPoint hπ h1⟩ : Closeds (nodalModel R' π n)) =
-      Scheme.IdealSheafData.ofIdealTop (Ideal.map
-        (Scheme.ΓSpecIso (CommRingCat.of (nodalChartRing R' (π ^ n)))).inv.hom
-        (nodalModelOriginPoint hπ h1).asIdeal) :=
-    AlgebraicGeometry.vanishingIdeal_singleton_eq_ofIdealTop (nodalModelOriginPoint hπ h1)
-      (isClosed_singleton_nodalModelOriginPoint hπ h1)
-  have h := AlgebraicGeometry.isZero_Hgroup_blowUp_maximalIdeal_of_sq_eq
-    (nodalChartRing R' (π ^ n)) (nodalModelOriginPoint hπ h1).asIdeal
-    (algebraMap_mem_nodalCenter π (π ^ n))
-    (add_mem (nodalGen_mem_nodalCenter π (π ^ n) 0) (nodalGen_mem_nodalCenter π (π ^ n) 1))
-    (nodalCenter_sq_eq π hn) q hq
-  rw [← hv] at h
-  exact h
+  set I0 := (nodalModelOriginPoint hπ h1).asIdeal with hI0
+  obtain ⟨κ⟩ := nonempty_over_iso_blowUpToBase_vanishingIdeal (nodalChartRing R' (π ^ n))
+    (nodalModelOriginPoint hπ h1) (isClosed_singleton_nodalModelOriginPoint hπ h1)
+  have hei : IsIso κ.hom.left := inferInstanceAs (IsIso ((Over.forget _).map κ.hom))
+  let e' : AlgebraicGeometry.Proj (Stacks.Blowup.reesGrading I0) ≅
+      blowUp (vanishingIdeal (⟨{nodalModelOriginPoint hπ h1},
+        isClosed_singleton_nodalModelOriginPoint hπ h1⟩ : Closeds (nodalModel R' π n))) :=
+    @asIso _ _ _ _ κ.hom.left hei
+  have hI : I0 ^ 2 = Ideal.span {algebraMap R' (nodalChartRing R' (π ^ n)) π,
+      nodalGen R' (π ^ n) 0 + nodalGen R' (π ^ n) 1} * I0 :=
+    nodalCenter_sq_eq π hn
+  have ha : algebraMap R' (nodalChartRing R' (π ^ n)) π ∈ I0 :=
+    algebraMap_mem_nodalCenter π (π ^ n)
+  have hb : nodalGen R' (π ^ n) 0 + nodalGen R' (π ^ n) 1 ∈ I0 :=
+    add_mem (nodalGen_mem_nodalCenter π (π ^ n) 0) (nodalGen_mem_nodalCenter π (π ^ n) 1)
+  have h : IsZero (Hgroup (AlgebraicGeometry.Proj (Stacks.Blowup.reesGrading I0)).ringCatSheaf ⊤ q
+      (SheafOfModules.unit
+        (AlgebraicGeometry.Proj (Stacks.Blowup.reesGrading I0)).ringCatSheaf)) := by
+    rcases Nat.lt_or_ge q 2 with h | h
+    · obtain rfl : q = 1 := by omega
+      exact Stacks.Blowup.isZero_Hgroup_one_proj_reesGrading_of_sq_eq I0 ha hb hI
+    · have : (SheafOfModules.unit
+          (AlgebraicGeometry.Proj (Stacks.Blowup.reesGrading I0)).ringCatSheaf).IsQuasicoherent :=
+        Stacks.AlgebraicGeometry.AffineQcohPushforward.isQuasicoherent_unit _
+      exact Stacks.Blowup.isZero_Hgroup_proj_reesGrading_of_sq_eq_of_two_le I0 ha hb hI _ q h
+  refine (Stacks.Cohomology.SchemeIso.isZero_Hgroup_pullback_iff e' _ q).mp (h.of_iso ?_)
+  exact (Hfunctor (AlgebraicGeometry.Proj (Stacks.Blowup.reesGrading I0)).ringCatSheaf ⊤ q).mapIso
+    (Scheme.Modules.pullbackUnitIso e'.hom)
 
 /-- Flat base change for the structure sheaf: `g^* R^q f_* 𝒪 ≅ R^q f'_* 𝒪` in a pullback square. -/
 private theorem nonempty_iso_pullback_rightDerivedPlus_pushforward_unit {X Y X' Y' : Scheme.{u}}
@@ -157,7 +165,6 @@ private theorem nonempty_iso_pullback_rightDerivedPlus_pushforward_unit {X Y X' 
     ((Scheme.Modules.pushforward f').rightDerivedPlus q).mapIso
       (Scheme.Modules.pullbackUnitIso g')⟩
 
-omit [IsDomain R] [IsDiscreteValuationRing R] in
 /-- **`R^q b_*𝒪_{X'} = 0` for `q > 0` along the blowup `b : X' ⟶ X` of a nodal family at a closed
 point with an étale nodal chart of exponent `n ≥ 2`.** -/
 theorem isZero_rightDerivedPlus_pushforward_blowUp_of_nodalChartAt {X : Scheme.{u}}
@@ -191,7 +198,7 @@ theorem isZero_rightDerivedPlus_pushforward_blowUp_of_nodalChartAt {X : Scheme.{
           rfl]
       congr 1
       ext1
-      change c.toX.base ⁻¹' {y} = c.toModel.base ⁻¹' {nodalModelOriginPoint hmax h1}
+      show c.toX.base ⁻¹' {y} = c.toModel.base ⁻¹' {nodalModelOriginPoint hmax h1}
       rw [hcX, ← hwo, hcM]
     set I := M.comap c.toX with hI
     obtain ⟨h₁, sq₁⟩ := exists_isPullback_blowUpToBase_comap c.toX M
@@ -231,7 +238,7 @@ theorem isZero_rightDerivedPlus_pushforward_blowUp_of_nodalChartAt {X : Scheme.{
     exact this
   · let V : X.Opens := ⟨M.supportᶜ, M.support.isClosed.isOpen_compl⟩
     have hyV : y ∈ V := by
-      change y ∉ (M.support : Set X)
+      show y ∉ (M.support : Set X)
       rw [hM, Stacks.GenericFlatness.support_vanishingIdeal]
       exact hy
     have hiso : IsIso (b ∣_ V) := isIso_blowUp_restrict_compl_support M

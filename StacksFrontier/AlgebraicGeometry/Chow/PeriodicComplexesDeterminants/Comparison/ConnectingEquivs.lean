@@ -56,7 +56,7 @@ private theorem determinantFunctor_map_apply_symbol
         symbol s =
       symbol
         ⟨fun i ↦ f.iso.hom.hom.hom
-            (s.val (Fin.cast
+            (s.1 (Fin.cast
               ((determinantFunctor.{u, v} R).map_length f).symm i)),
           (determinantFunctor.{u, v} R).map_admissible f s⟩ := by
   classical
@@ -66,7 +66,7 @@ private theorem determinantFunctor_map_apply_symbol
     finrank_determinant_eq_one O.of.property
   have hmap : F.mapLinearEquiv f (symbol s) =
       symbol
-        ⟨fun i ↦ f.iso.hom.hom.hom (s.val (Fin.cast (F.map_length f).symm i)),
+        ⟨fun i ↦ f.iso.hom.hom.hom (s.1 (Fin.cast (F.map_length f).symm i)),
           F.map_admissible f s⟩ := F.map_symbol f s
   have hscale := linearEquiv_eq_det_smul_id hdim (F.mapLinearEquiv f)
   change (F.mapLinearEquiv f).toLinearMap (symbol s) = _ at hmap
@@ -111,7 +111,7 @@ private theorem tensor_right_injective_of_finrank_one
     map_smul' := by
       intro c x
       ext z
-      change e z • (c • x) = c • (e z • x)
+      show e z • (c • x) = c • (e z • x)
       rw [smul_smul, smul_smul, mul_comm] }
   intro x y hxy
   have h := congrArg (TensorProduct.lift b) hxy
@@ -239,22 +239,22 @@ private theorem extend_generating_sequence
     (hex : Function.Exact i p)
     (hK : IsFiniteLength R K) (hL : IsFiniteLength R L) (hQ : IsFiniteLength R Q)
     (e : AdmissibleSequence R K)
-    (he : Submodule.span R (Set.range e.val) = ⊤)
+    (he : Submodule.span R (Set.range e.1) = ⊤)
     (f : AdmissibleSequence R Q)
-    (hf : Submodule.span R (Set.range f.val) = ⊤)
+    (hf : Submodule.span R (Set.range f.1) = ⊤)
     (lift : Fin (moduleLength R Q) → L)
-    (hlift : ∀ j, p (lift j) = f.val j) :
+    (hlift : ∀ j, p (lift j) = f.1 j) :
     ∃ hlen : moduleLength R L = moduleLength R K + moduleLength R Q,
       ∃ _hadm : IsAdmissibleSequence (R := R)
-        (fun a ↦ Fin.append (fun b ↦ i (e.val b)) lift (Fin.cast hlen a)),
+        (fun a ↦ Fin.append (fun b ↦ i (e.1 b)) lift (Fin.cast hlen a)),
         Submodule.span R (Set.range
-          (fun a ↦ Fin.append (fun b ↦ i (e.val b)) lift (Fin.cast hlen a))) = ⊤ := by
+          (fun a ↦ Fin.append (fun b ↦ i (e.1 b)) lift (Fin.cast hlen a))) = ⊤ := by
   have he0 := symbol_ne_zero_of_span_top hK e he
   have hf0 := symbol_ne_zero_of_span_top hQ f hf
   have hspec := determinantExactSequenceMap_spec i p hi hp hex hK hL hQ
   obtain ⟨hlen, hadm, _⟩ := hspec e f he0 hf0 lift hlift
   refine ⟨hlen, hadm, ?_⟩
-  have hspan := append_spans_of_exact i p hi hp hex e.val f.val lift hlift he hf
+  have hspan := append_spans_of_exact i p hi hp hex e.1 f.1 lift hlift he hf
   exact span_top_sequence_cast hlen _ hspan
 
 /-- The image of an admissible sequence under a linear map is admissible. -/
@@ -273,7 +273,7 @@ private lemma map_admissible_sequence
     refine Submodule.span_le.mpr ?_
     rintro _ ⟨_, ⟨j, hj, rfl⟩, rfl⟩
     exact Submodule.subset_span ⟨j, hj, rfl⟩
-  change r • f (e i) ∈ Submodule.span R ((f ∘ e) '' Set.Iio i)
+  show r • f (e i) ∈ Submodule.span R ((f ∘ e) '' Set.Iio i)
   rw [← map_smul]
   exact hmap ⟨r • e i, hmem, rfl⟩
 
@@ -317,7 +317,7 @@ private lemma admissible_tail_of_zero_prefix
           simpa only [Fin.val_natAdd] using hval
         omega
       exact Fin.lt_def.mpr hval'
-  change r • (p (tail j)) ∈ _
+  show r • (p (tail j)) ∈ _
   have hmem := htail j r hr
   simpa only [Fin.append_right, Function.comp_apply] using hspan hmem
 
@@ -563,11 +563,11 @@ noncomputable def connectingEquivs
     hαφ hαψ hKφ hKψ hQφ hQψ
   let e₁ := connectingEquivLeft ψ φ ψ' φ' α hψφ hφψ hψ'φ' hφ'ψ'
     hαψ hαφ hKψ hKφ hQψ hQφ
-  refine ⟨(e₀.val, e₁.val), ?_⟩
+  refine ⟨(e₀.1, e₁.1), ?_⟩
   constructor
   · intro x' y hxy
-    exact e₀.property x' y hxy
+    exact e₀.2 x' y hxy
   · intro x' y hxy
-    exact e₁.property x' y hxy
+    exact e₁.2 x' y hxy
 
 end AlgebraicGeometry

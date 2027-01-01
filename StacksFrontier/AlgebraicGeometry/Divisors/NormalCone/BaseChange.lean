@@ -178,8 +178,8 @@ private lemma sections_ext_of_basis {X : Scheme.{u}} (N : X.Modules)
     {U : X.Opens} (a b : Γ(N, U))
     (h : ∀ j (hj : B j ≤ U), N.presheaf.map (homOfLE hj).op a =
       N.presheaf.map (homOfLE hj).op b) : a = b := by
-  refine sections_ext_of_cover N (fun j : {j // B j ≤ U} => B j.val) (fun j => j.property) ?_
-    (fun j => h j.val j.property)
+  refine sections_ext_of_cover N (fun j : {j // B j ≤ U} => B j.1) (fun j => j.2) ?_
+    (fun j => h j.1 j.2)
   intro x hx
   obtain ⟨V, ⟨j, rfl⟩, hxj, hj⟩ := Opens.isBasis_iff_nbhd.mp hB hx
   exact ⟨⟨j, hj⟩, hxj⟩
@@ -230,7 +230,7 @@ private lemma epi_of_span_on_basis {Z Z' : Scheme.{u}} (f : Z ⟶ Z')
   intro j
   ext y
   have hy := Submodule.eq_top_iff'.mp (hspan j) y
-  change p.app (B j) y = q.app (B j) y
+  show p.app (B j) y = q.app (B j) y
   induction hy using Submodule.span_induction with
   | mem y hy =>
     obtain ⟨a, rfl⟩ := hy
@@ -299,7 +299,7 @@ private noncomputable def associatedGradedBaseChangeLinearMap
   let Q' := (AssociatedGraded.power (M := S) (I.map (algebraMap R S)) (n + 1)).comap
     (Submodule.subtype P')
   let qMap : P →ₗ[R] P' :=
-    { toFun := fun x => ⟨algebraMap R S (x : R), algebraMap_mem_power I n x.property⟩
+    { toFun := fun x => ⟨algebraMap R S (x : R), algebraMap_mem_power I n x.2⟩
       map_add' x y := by
         ext
         simp
@@ -329,7 +329,7 @@ private theorem associatedGradedBaseChangeMap_tmul_mk
     associatedGradedBaseChangeMap I n
         (s ⊗ₜ[R] AssociatedGraded.mk I n a) =
       s • AssociatedGraded.mk (I.map (algebraMap R S)) n
-        (⟨algebraMap R S (a : R), algebraMap_mem_power I n a.property⟩) := by
+        (⟨algebraMap R S (a : R), algebraMap_mem_power I n a.2⟩) := by
   simp [associatedGradedBaseChangeMap, associatedGradedBaseChangeLinearMap,
     LinearMap.liftBaseChange_tmul, AssociatedGraded.mk]
 
@@ -344,7 +344,7 @@ private theorem associatedGradedBaseChangeMap_surjective
   | _ b =>
     have hb : (b : S) ∈ Ideal.map (algebraMap R S) (I ^ n) := by
       simpa [← Ideal.map_pow] using b.property
-    change AssociatedGraded.mk _ n b ∈ F.range
+    show AssociatedGraded.mk _ n b ∈ F.range
     have hpow : ∀ {x : S}, x ∈ Ideal.map (algebraMap R S) (I ^ n) →
         x ∈ AssociatedGraded.power (M := S) (I.map (algebraMap R S)) n := fun h => by
       rwa [AssociatedGraded.ring_power_eq, ← Ideal.map_pow]
@@ -363,7 +363,7 @@ private theorem associatedGradedBaseChangeMap_surjective
       | zero =>
         intro hx
         exact ⟨0, by
-          change F 0 = AssociatedGraded.mk _ n 0
+          show F 0 = AssociatedGraded.mk _ n 0
           simp [AssociatedGraded.mk]⟩
       | add x y hx hy ihx ihy =>
         exact fun _ => F.range.add_mem (ihx (hpow hx)) (ihy (hpow hy))
@@ -391,7 +391,7 @@ private theorem associatedGradedToQuotient_injective {R : Type*} [CommRing R]
   | _ a =>
     change associatedGradedToQuotient I n (Submodule.Quotient.mk a) = 0 at hx
     change Submodule.Quotient.mk (a : R) = (0 : R ⧸ I ^ (n + 1)) at hx
-    change Submodule.Quotient.mk a = (0 : AssociatedGraded.piece (M := R) I n)
+    show Submodule.Quotient.mk a = (0 : AssociatedGraded.piece (M := R) I n)
     rw [Submodule.Quotient.mk_eq_zero]
     simpa using (Ideal.Quotient.eq_zero_iff_mem.mp hx)
 
@@ -421,7 +421,7 @@ private theorem associatedGradedBaseChangeMap_injective
       ((Submodule.quotEquivOfEq _ _ (Ideal.map_pow _ _ _)).restrictScalars R)
   have he (s : S) (r : R) : e (s ⊗ₜ[R] Ideal.Quotient.mk (I ^ (n + 1)) r) =
       Ideal.Quotient.mk J (s * algebraMap R S r) := by
-    change (Submodule.quotEquivOfEq _ _ (Ideal.map_pow _ _ _))
+    show (Submodule.quotEquivOfEq _ _ (Ideal.map_pow _ _ _))
       (tensorRingQuotientEquiv (I ^ (n + 1)) (s ⊗ₜ[R] Ideal.Quotient.mk _ r)) = _
     rw [tensorRingQuotientEquiv_tmul_mk]
     rfl
@@ -435,11 +435,11 @@ private theorem associatedGradedBaseChangeMap_injective
     intro s a
     induction a using Submodule.Quotient.induction_on with
     | _ a =>
-      change e (s ⊗ₜ[R] (associatedGradedToQuotient I n) (AssociatedGraded.mk I n a)) =
+      show e (s ⊗ₜ[R] (associatedGradedToQuotient I n) (AssociatedGraded.mk I n a)) =
         associatedGradedToQuotient (I.map (algebraMap R S)) n
           (associatedGradedBaseChangeMap I n (s ⊗ₜ[R] AssociatedGraded.mk I n a))
       rw [associatedGradedBaseChangeMap_tmul_mk, map_smul]
-      change e (s ⊗ₜ[R] Ideal.Quotient.mk (I ^ (n + 1)) (a : R)) =
+      show e (s ⊗ₜ[R] Ideal.Quotient.mk (I ^ (n + 1)) (a : R)) =
         s • Ideal.Quotient.mk J (algebraMap R S (a : R))
       rw [he]
       exact J.mkQ.map_smul s (algebraMap R S (a : R))
@@ -501,8 +501,8 @@ def conormalPiece {Z X : Scheme.{u}} (i : Z ⟶ X) [IsImmersion i] (n : ℤ) : Z
 /-- The canonical local map `Iⁿ ⟶ 𝒞_{Z/X,n}(i⁻¹U)` of Tag 0630 on an affine
 closed-immersion chart. -/
 private def conormalLocalMap {Z X : Scheme.{u}} (i : Z ⟶ X) [IsImmersion i]
-    (U : X.affineOpens) (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl)) (n : ℕ) :
-    ↥(Stacks.Conormal.chartIdeal i U ^ n) →+ Γ(conormalPiece i (n : ℤ), i ⁻¹ᵁ U.val) :=
+    (U : X.affineOpens) (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl)) (n : ℕ) :
+    ↥(Stacks.Conormal.chartIdeal i U ^ n) →+ Γ(conormalPiece i (n : ℤ), i ⁻¹ᵁ U.1) :=
   (Stacks.Conormal.conormalAlgebra i).localMap U hU n
 
 /-- The sectionwise morphism of conormal algebras of Tag 0634 over a pair of compatible
@@ -546,46 +546,46 @@ lemma conormalHomSection_restrict_source {Z X Z' X' : Scheme.{u}} (i : Z ⟶ X)
 /-- The associated graded description `Iⁿ/Iⁿ⁺¹ ≃ 𝒞_{Z/X,n}(i⁻¹U)` of Tag 0633 on an affine
 closed-immersion chart. -/
 private def chartSectionsEquiv {Z X : Scheme.{u}} (i : Z ⟶ X) [IsImmersion i]
-    (U : X.affineOpens) (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl)) (n : ℕ) :
-    AssociatedGraded.piece (M := Γ(X, U.val)) (Stacks.Conormal.chartIdeal i U) n ≃+
-      Γ(conormalPiece i (n : ℤ), i ⁻¹ᵁ U.val) :=
+    (U : X.affineOpens) (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl)) (n : ℕ) :
+    AssociatedGraded.piece (M := Γ(X, U.1)) (Stacks.Conormal.chartIdeal i U) n ≃+
+      Γ(conormalPiece i (n : ℤ), i ⁻¹ᵁ U.1) :=
   (affineSectionsEquiv i U hU).equiv n
 
 private lemma chartSectionsEquiv_mk {Z X : Scheme.{u}} (i : Z ⟶ X) [IsImmersion i]
-    (U : X.affineOpens) (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl)) (n : ℕ)
-    (a : AssociatedGraded.power (M := Γ(X, U.val)) (Stacks.Conormal.chartIdeal i U) n)
-    (b : ↥(Stacks.Conormal.chartIdeal i U ^ n)) (hb : (b : Γ(X, U.val)) = (a : Γ(X, U.val))) :
+    (U : X.affineOpens) (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl)) (n : ℕ)
+    (a : AssociatedGraded.power (M := Γ(X, U.1)) (Stacks.Conormal.chartIdeal i U) n)
+    (b : ↥(Stacks.Conormal.chartIdeal i U ^ n)) (hb : (b : Γ(X, U.1)) = (a : Γ(X, U.1))) :
     chartSectionsEquiv i U hU n (AssociatedGraded.mk (Stacks.Conormal.chartIdeal i U) n a) =
       conormalLocalMap i U hU n b := by
-  rw [show b = ⟨(a : Γ(X, U.val)), by simpa using a.property⟩ from Subtype.ext hb]
+  rw [show b = ⟨(a : Γ(X, U.1)), by simpa using a.property⟩ from Subtype.ext hb]
   exact (affineSectionsEquiv i U hU).map_mk n a
 
 private lemma chartSectionsEquiv_smul {Z X : Scheme.{u}} (i : Z ⟶ X) [IsImmersion i]
-    (U : X.affineOpens) (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl)) (n : ℕ)
-    (r : Γ(X, U.val))
-    (a : AssociatedGraded.piece (M := Γ(X, U.val)) (Stacks.Conormal.chartIdeal i U) n) :
+    (U : X.affineOpens) (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl)) (n : ℕ)
+    (r : Γ(X, U.1))
+    (a : AssociatedGraded.piece (M := Γ(X, U.1)) (Stacks.Conormal.chartIdeal i U) n) :
     chartSectionsEquiv i U hU n (r • a) =
-      (i.app U.val).hom r • chartSectionsEquiv i U hU n a :=
+      (i.app U.1).hom r • chartSectionsEquiv i U hU n a :=
   (affineSectionsEquiv i U hU).map_smul n r a
 
 /-- The chart identification of Tag 0633, as a `Γ(X, U)`-linear equivalence for a module
 structure on the sections induced along `i`. -/
 private def chartDegreeEquiv {Z X : Scheme.{u}} (i : Z ⟶ X) [IsImmersion i]
-    (U : X.affineOpens) (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl)) (n : ℕ)
-    [Module Γ(X, U.val) Γ(conormalPiece i (n : ℤ), i ⁻¹ᵁ U.val)]
-    (hs : ∀ (r : Γ(X, U.val)) (x : Γ(conormalPiece i (n : ℤ), i ⁻¹ᵁ U.val)),
-      r • x = (i.app U.val).hom r • x) :
-    AssociatedGraded.piece (M := Γ(X, U.val)) (Stacks.Conormal.chartIdeal i U) n ≃ₗ[Γ(X, U.val)]
-      Γ(conormalPiece i (n : ℤ), i ⁻¹ᵁ U.val) :=
+    (U : X.affineOpens) (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl)) (n : ℕ)
+    [Module Γ(X, U.1) Γ(conormalPiece i (n : ℤ), i ⁻¹ᵁ U.1)]
+    (hs : ∀ (r : Γ(X, U.1)) (x : Γ(conormalPiece i (n : ℤ), i ⁻¹ᵁ U.1)),
+      r • x = (i.app U.1).hom r • x) :
+    AssociatedGraded.piece (M := Γ(X, U.1)) (Stacks.Conormal.chartIdeal i U) n ≃ₗ[Γ(X, U.1)]
+      Γ(conormalPiece i (n : ℤ), i ⁻¹ᵁ U.1) :=
   { chartSectionsEquiv i U hU n with
     map_smul' := fun r a => (chartSectionsEquiv_smul i U hU n r a).trans (hs r _).symm }
 
 private lemma chartDegreeEquiv_apply {Z X : Scheme.{u}} (i : Z ⟶ X) [IsImmersion i]
-    (U : X.affineOpens) (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl)) (n : ℕ)
-    [Module Γ(X, U.val) Γ(conormalPiece i (n : ℤ), i ⁻¹ᵁ U.val)]
-    (hs : ∀ (r : Γ(X, U.val)) (x : Γ(conormalPiece i (n : ℤ), i ⁻¹ᵁ U.val)),
-      r • x = (i.app U.val).hom r • x)
-    (a : AssociatedGraded.piece (M := Γ(X, U.val)) (Stacks.Conormal.chartIdeal i U) n) :
+    (U : X.affineOpens) (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl)) (n : ℕ)
+    [Module Γ(X, U.1) Γ(conormalPiece i (n : ℤ), i ⁻¹ᵁ U.1)]
+    (hs : ∀ (r : Γ(X, U.1)) (x : Γ(conormalPiece i (n : ℤ), i ⁻¹ᵁ U.1)),
+      r • x = (i.app U.1).hom r • x)
+    (a : AssociatedGraded.piece (M := Γ(X, U.1)) (Stacks.Conormal.chartIdeal i U) n) :
     chartDegreeEquiv i U hU n hs a = chartSectionsEquiv i U hU n a := rfl
 
 /-! ### Affine charts of a square of immersions -/
@@ -602,26 +602,26 @@ private lemma isPushout_appLE_of_closedRestriction
     {Z X Z' X' : Scheme.{u}}
     (i : Z ⟶ X) (i' : Z' ⟶ X') (f : Z ⟶ Z') (g : X ⟶ X')
     (sq : IsPullback i f g i')
-    (U : X.affineOpens) (U' : X'.affineOpens) (hU : U.val ≤ g ⁻¹ᵁ U'.val)
-    [IsClosedImmersion (i'.resLE U'.val (i' ⁻¹ᵁ U'.val) le_rfl)] :
-    IsPushout (g.appLE U'.val U.val hU) (i'.app U'.val) (i.app U.val)
-      (f.appLE (i' ⁻¹ᵁ U'.val) (i ⁻¹ᵁ U.val) (by
+    (U : X.affineOpens) (U' : X'.affineOpens) (hU : U.1 ≤ g ⁻¹ᵁ U'.1)
+    [IsClosedImmersion (i'.resLE U'.1 (i' ⁻¹ᵁ U'.1) le_rfl)] :
+    IsPushout (g.appLE U'.1 U.1 hU) (i'.app U'.1) (i.app U.1)
+      (f.appLE (i' ⁻¹ᵁ U'.1) (i ⁻¹ᵁ U.1) (by
         simpa only [← Scheme.Hom.comp_preimage, sq.w] using i.preimage_mono hU)) := by
-  have hle : i ⁻¹ᵁ U.val ≤ f ⁻¹ᵁ (i' ⁻¹ᵁ U'.val) := by
+  have hle : i ⁻¹ᵁ U.1 ≤ f ⁻¹ᵁ (i' ⁻¹ᵁ U'.1) := by
     simpa only [← Scheme.Hom.comp_preimage, sq.w] using i.preimage_mono hU
-  have hsq := Scheme.Hom.isPullback_resLE sq (US := U'.val) (UT := i' ⁻¹ᵁ U'.val)
-    (UX := U.val) le_rfl hU (UY := i ⁻¹ᵁ U.val) (by exact (inf_eq_left.mpr hle).symm)
-  have : IsAffine (i' ⁻¹ᵁ U'.val).toScheme :=
-    isAffine_of_isAffineHom (i'.resLE U'.val (i' ⁻¹ᵁ U'.val) le_rfl)
+  have hsq := Scheme.Hom.isPullback_resLE sq (US := U'.1) (UT := i' ⁻¹ᵁ U'.1)
+    (UX := U.1) le_rfl hU (UY := i ⁻¹ᵁ U.1) (by exact (inf_eq_left.mpr hle).symm)
+  have : IsAffine (i' ⁻¹ᵁ U'.1).toScheme :=
+    isAffine_of_isAffineHom (i'.resLE U'.1 (i' ⁻¹ᵁ U'.1) le_rfl)
   have hr := isPushout_appTop_of_isPullback hsq
-  refine hr.of_iso U'.val.topIso U.val.topIso (i' ⁻¹ᵁ U'.val).topIso
-    (i ⁻¹ᵁ U.val).topIso ?_ ?_ ?_ ?_
-  · exact (arrowResLEAppIso g U'.val U.val hU).hom.w.symm
+  refine hr.of_iso U'.1.topIso U.1.topIso (i' ⁻¹ᵁ U'.1).topIso
+    (i ⁻¹ᵁ U.1).topIso ?_ ?_ ?_ ?_
+  · exact (arrowResLEAppIso g U'.1 U.1 hU).hom.w.symm
   · rw [← Scheme.Hom.appLE_eq_app]
-    exact (arrowResLEAppIso i' U'.val (i' ⁻¹ᵁ U'.val) le_rfl).hom.w.symm
+    exact (arrowResLEAppIso i' U'.1 (i' ⁻¹ᵁ U'.1) le_rfl).hom.w.symm
   · rw [← Scheme.Hom.appLE_eq_app]
-    exact (arrowResLEAppIso i U.val (i ⁻¹ᵁ U.val) le_rfl).hom.w.symm
-  · exact (arrowResLEAppIso f (i' ⁻¹ᵁ U'.val) (i ⁻¹ᵁ U.val) hle).hom.w.symm
+    exact (arrowResLEAppIso i U.1 (i ⁻¹ᵁ U.1) le_rfl).hom.w.symm
+  · exact (arrowResLEAppIso f (i' ⁻¹ᵁ U'.1) (i ⁻¹ᵁ U.1) hle).hom.w.symm
 
 /-- An affine chart of a square of immersions: a pair of affine opens `U ⊆ X`, `U' ⊆ X'` with
 `g(U) ⊆ U'` over which both `i` and `i'` restrict to closed immersions. -/
@@ -629,9 +629,9 @@ private structure ConormalChart {Z X Z' X' : Scheme.{u}}
     (i : Z ⟶ X) (i' : Z' ⟶ X') (g : X ⟶ X') where
   source : X.affineOpens
   target : X'.affineOpens
-  le_preimage : source.val ≤ g ⁻¹ᵁ target.val
-  source_closed : IsClosedImmersion (i.resLE source.val (i ⁻¹ᵁ source.val) le_rfl)
-  target_closed : IsClosedImmersion (i'.resLE target.val (i' ⁻¹ᵁ target.val) le_rfl)
+  le_preimage : source.1 ≤ g ⁻¹ᵁ target.1
+  source_closed : IsClosedImmersion (i.resLE source.1 (i ⁻¹ᵁ source.1) le_rfl)
+  target_closed : IsClosedImmersion (i'.resLE target.1 (i' ⁻¹ᵁ target.1) le_rfl)
 
 private lemma chart_preimage_le {Z X Z' X' : Scheme.{u}}
     (i : Z ⟶ X) (i' : Z' ⟶ X') (f : Z ⟶ Z') (g : X ⟶ X')
@@ -642,9 +642,9 @@ private lemma chart_preimage_le {Z X Z' X' : Scheme.{u}}
 private lemma chart_app_square {Z X Z' X' : Scheme.{u}}
     (i : Z ⟶ X) (i' : Z' ⟶ X') (f : Z ⟶ Z') (g : X ⟶ X')
     (comm : f ≫ i' = i ≫ g) (C : ConormalChart i i' g) :
-    i'.app C.target.val ≫ f.appLE (i' ⁻¹ᵁ C.target.val) (i ⁻¹ᵁ C.source.val)
+    i'.app C.target.1 ≫ f.appLE (i' ⁻¹ᵁ C.target.1) (i ⁻¹ᵁ C.source.1)
         (chart_preimage_le i i' f g comm C.le_preimage) =
-      g.appLE C.target.val C.source.val C.le_preimage ≫ i.app C.source.val := by
+      g.appLE C.target.1 C.source.1 C.le_preimage ≫ i.app C.source.1 := by
   simp only [← Scheme.Hom.appLE_eq_app, Scheme.Hom.appLE_comp_appLE, comm]
 
 /-- Over an affine chart of a cartesian square the kernel ideal upstairs is generated by the
@@ -654,8 +654,8 @@ private lemma chart_ker_eq {Z X Z' X' : Scheme.{u}}
     [IsImmersion i] [IsImmersion i'] (sq : IsPullback i f g i') (C : ConormalChart i i' g) :
     Stacks.Conormal.chartIdeal i C.source =
       (Stacks.Conormal.chartIdeal i' C.target).map
-        (g.appLE C.target.val C.source.val C.le_preimage).hom := by
-  have : IsClosedImmersion (i'.resLE C.target.val (i' ⁻¹ᵁ C.target.val) le_rfl) := C.target_closed
+        (g.appLE C.target.1 C.source.1 C.le_preimage).hom := by
+  have : IsClosedImmersion (i'.resLE C.target.1 (i' ⁻¹ᵁ C.target.1) le_rfl) := C.target_closed
   exact ker_eq_map_ker_of_pushout
     (isPushout_appLE_of_closedRestriction i i' f g sq C.source C.target C.le_preimage)
     (app_surjective_of_closedRestriction i' C.target C.target_closed)
@@ -666,7 +666,7 @@ private lemma exists_chart_nbhd {Z X Z' X' : Scheme.{u}}
     (i : Z ⟶ X) (i' : Z' ⟶ X') (f : Z ⟶ Z') (g : X ⟶ X')
     [IsImmersion i] [IsImmersion i'] (comm : f ≫ i' = i ≫ g) (z : Z)
     (Q : X.Opens) (hQ : i z ∈ Q) (P : X'.Opens) (hP : g (i z) ∈ P) :
-    ∃ C : ConormalChart i i' g, i z ∈ C.source.val ∧ C.source.val ≤ Q ∧ C.target.val ≤ P := by
+    ∃ C : ConormalChart i i' g, i z ∈ C.source.1 ∧ C.source.1 ≤ Q ∧ C.target.1 ≤ P := by
   have hz' : g (i z) ∈ P ⊓ i'.coborderRange := by
     refine ⟨hP, ?_⟩
     rw [← show i' (f z) = g (i z) from congrArg (fun h : Z ⟶ X' => h z) comm]
@@ -683,24 +683,24 @@ private lemma exists_chart_nbhd {Z X Z' X' : Scheme.{u}}
 private lemma conormalChart_isBasis {Z X Z' X' : Scheme.{u}}
     (i : Z ⟶ X) (i' : Z' ⟶ X') (f : Z ⟶ Z') (g : X ⟶ X')
     [IsImmersion i] [IsImmersion i'] (comm : f ≫ i' = i ≫ g) :
-    Opens.IsBasis (Set.range fun C : ConormalChart i i' g => i ⁻¹ᵁ C.source.val) := by
+    Opens.IsBasis (Set.range fun C : ConormalChart i i' g => i ⁻¹ᵁ C.source.1) := by
   rw [Opens.isBasis_iff_nbhd]
   intro O z hz
   have hb := (X.isBasis_affineOpens).of_isInducing i.isEmbedding.isInducing
   obtain ⟨V, ⟨U₀, hU₀, rfl⟩, hzU₀, hU₀O⟩ := Opens.isBasis_iff_nbhd.mp hb hz
   obtain ⟨C, hzC, hCU, -⟩ := exists_chart_nbhd i i' f g comm z U₀ hzU₀ ⊤ trivial
-  exact ⟨i ⁻¹ᵁ C.source.val, ⟨C, rfl⟩, hzC, (i.preimage_mono hCU).trans hU₀O⟩
+  exact ⟨i ⁻¹ᵁ C.source.1, ⟨C, rfl⟩, hzC, (i.preimage_mono hCU).trans hU₀O⟩
 
 private lemma exists_common_chart {Z X Z' X' : Scheme.{u}}
     (i : Z ⟶ X) (i' : Z' ⟶ X') (f : Z ⟶ Z') (g : X ⟶ X')
     [IsImmersion i] [IsImmersion i'] (comm : f ≫ i' = i ≫ g)
     (C D : ConormalChart i i' g) (z : Z)
-    (hzC : z ∈ i ⁻¹ᵁ C.source.val) (hzD : z ∈ i ⁻¹ᵁ D.source.val) :
+    (hzC : z ∈ i ⁻¹ᵁ C.source.1) (hzD : z ∈ i ⁻¹ᵁ D.source.1) :
     ∃ E : ConormalChart i i' g,
-      z ∈ i ⁻¹ᵁ E.source.val ∧ E.source.val ≤ C.source.val ∧ E.source.val ≤ D.source.val ∧
-        E.target.val ≤ C.target.val ∧ E.target.val ≤ D.target.val := by
-  obtain ⟨E, hzE, hS, hT⟩ := exists_chart_nbhd i i' f g comm z (C.source.val ⊓ D.source.val)
-    ⟨hzC, hzD⟩ (C.target.val ⊓ D.target.val) ⟨C.le_preimage hzC, D.le_preimage hzD⟩
+      z ∈ i ⁻¹ᵁ E.source.1 ∧ E.source.1 ≤ C.source.1 ∧ E.source.1 ≤ D.source.1 ∧
+        E.target.1 ≤ C.target.1 ∧ E.target.1 ≤ D.target.1 := by
+  obtain ⟨E, hzE, hS, hT⟩ := exists_chart_nbhd i i' f g comm z (C.source.1 ⊓ D.source.1)
+    ⟨hzC, hzD⟩ (C.target.1 ⊓ D.target.1) ⟨C.le_preimage hzC, D.le_preimage hzD⟩
   exact ⟨E, hzE, hS.trans inf_le_left, hS.trans inf_le_right, hT.trans inf_le_left,
     hT.trans inf_le_right⟩
 
@@ -708,7 +708,7 @@ private lemma exists_chart_over_open {Z X Z' X' : Scheme.{u}}
     (i : Z ⟶ X) (i' : Z' ⟶ X') (f : Z ⟶ Z') (g : X ⟶ X')
     [IsImmersion i] [IsImmersion i'] (comm : f ≫ i' = i ≫ g)
     (W : Z'.Opens) (z : Z) (hz : f z ∈ W) :
-    ∃ C : ConormalChart i i' g, z ∈ i ⁻¹ᵁ C.source.val ∧ i' ⁻¹ᵁ C.target.val ≤ W := by
+    ∃ C : ConormalChart i i' g, z ∈ i ⁻¹ᵁ C.source.1 ∧ i' ⁻¹ᵁ C.target.1 ≤ W := by
   have hb := X'.isBasis_affineOpens.of_isInducing i'.isEmbedding.isInducing
   obtain ⟨V, ⟨U₀, hU₀, rfl⟩, hzU₀, hU₀W⟩ := Opens.isBasis_iff_nbhd.mp hb hz
   have hzU : g (i z) ∈ U₀ := by
@@ -804,20 +804,20 @@ private lemma conormalChart_span {Z X Z' X' : Scheme.{u}}
     (C : ConormalChart i i' g)
     (hker : Stacks.Conormal.chartIdeal i C.source =
       (Stacks.Conormal.chartIdeal i' C.target).map
-        (g.appLE C.target.val C.source.val C.le_preimage).hom) (n : ℕ) :
-    Submodule.span Γ(Z, i ⁻¹ᵁ C.source.val)
+        (g.appLE C.target.1 C.source.1 C.le_preimage).hom) (n : ℕ) :
+    Submodule.span Γ(Z, i ⁻¹ᵁ C.source.1)
       (Set.range (conormalHomSection i i' f (conormalAlgebraHom i i' f g comm).hom
-        (n : ℤ) (i ⁻¹ᵁ C.source.val) (i' ⁻¹ᵁ C.target.val)
+        (n : ℤ) (i ⁻¹ᵁ C.source.1) (i' ⁻¹ᵁ C.target.1)
         (chart_preimage_le i i' f g comm C.le_preimage))) = ⊤ := by
   rw [Submodule.eq_top_iff']
   intro y
   obtain ⟨b, rfl⟩ := (Stacks.Conormal.conormalAlgebra i).localMap_surjective
     C.source C.source_closed n y
-  refine mem_of_mem_map_pow (g.appLE C.target.val C.source.val C.le_preimage).hom
-    (i.app C.source.val).hom (Stacks.Conormal.chartIdeal i' C.target)
+  refine mem_of_mem_map_pow (g.appLE C.target.1 C.source.1 C.le_preimage).hom
+    (i.app C.source.1).hom (Stacks.Conormal.chartIdeal i' C.target)
     (Stacks.Conormal.chartIdeal i C.source) hker n
     (conormalLocalMap i C.source C.source_closed n) _ ?_ ?_
-    (b : Γ(X, C.source.val)) ?_ b.property
+    (b : Γ(X, C.source.1)) ?_ b.property
   · intro r a c hc
     exact (Stacks.Conormal.conormalAlgebra i).localMap_smul C.source C.source_closed n r a c hc
   · exact fun a ha _ => Submodule.subset_span
@@ -841,17 +841,17 @@ theorem conormalAlgebraMap_epi {Z X Z' X' : Scheme.{u}}
     infer_instance
   obtain ⟨n, rfl⟩ := Int.eq_ofNat_of_zero_le (le_of_not_gt hn)
   refine epi_of_span_on_basis f _
-    (fun C : ConormalChart i i' g => i ⁻¹ᵁ C.source.val)
+    (fun C : ConormalChart i i' g => i ⁻¹ᵁ C.source.1)
     (conormalChart_isBasis i i' f g sq.w.symm)
-    (fun C => i' ⁻¹ᵁ C.target.val)
+    (fun C => i' ⁻¹ᵁ C.target.1)
     (fun C => chart_preimage_le i i' f g sq.w.symm C.le_preimage) (fun C => ?_)
   have heq : (fun a => sectionMap f
         (((Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv _ _)
           ((canonicalPullbackHom i i' f g sq.w.symm).hom (n : ℤ)))
-        (i ⁻¹ᵁ C.source.val) (i' ⁻¹ᵁ C.target.val)
+        (i ⁻¹ᵁ C.source.1) (i' ⁻¹ᵁ C.target.1)
         (chart_preimage_le i i' f g sq.w.symm C.le_preimage) a) =
       conormalHomSection i i' f (conormalAlgebraHom i i' f g sq.w.symm).hom (n : ℤ)
-        (i ⁻¹ᵁ C.source.val) (i' ⁻¹ᵁ C.target.val)
+        (i ⁻¹ᵁ C.source.1) (i' ⁻¹ᵁ C.target.1)
         (chart_preimage_le i i' f g sq.w.symm C.le_preimage) :=
     funext fun a => sectionMap_canonical i i' f g sq.w.symm (n : ℤ) _ _ _ a
   rw [heq]
@@ -866,14 +866,14 @@ private def chartLinearMap {Z X Z' X' : Scheme.{u}}
     [IsImmersion i] [IsImmersion i'] (comm : f ≫ i' = i ≫ g)
     (C : ConormalChart i i' g) (n : ℕ) {N : Z.Modules}
     (ψ : conormalPiece i' (n : ℤ) ⟶ (Scheme.Modules.pushforward f).obj N)
-    [Module Γ(X', C.target.val) Γ(N, i ⁻¹ᵁ C.source.val)]
-    (hs : ∀ (r : Γ(X', C.target.val)) (x : Γ(N, i ⁻¹ᵁ C.source.val)),
-      r • x = (f.appLE (i' ⁻¹ᵁ C.target.val) (i ⁻¹ᵁ C.source.val)
+    [Module Γ(X', C.target.1) Γ(N, i ⁻¹ᵁ C.source.1)]
+    (hs : ∀ (r : Γ(X', C.target.1)) (x : Γ(N, i ⁻¹ᵁ C.source.1)),
+      r • x = (f.appLE (i' ⁻¹ᵁ C.target.1) (i ⁻¹ᵁ C.source.1)
         (chart_preimage_le i i' f g comm C.le_preimage)).hom
-          ((i'.app C.target.val).hom r) • x) :
-    AssociatedGraded.piece (M := Γ(X', C.target.val)) (Stacks.Conormal.chartIdeal i' C.target) n
-      →ₗ[Γ(X', C.target.val)] Γ(N, i ⁻¹ᵁ C.source.val) where
-  toFun a := sectionMap f ψ (i ⁻¹ᵁ C.source.val) (i' ⁻¹ᵁ C.target.val)
+          ((i'.app C.target.1).hom r) • x) :
+    AssociatedGraded.piece (M := Γ(X', C.target.1)) (Stacks.Conormal.chartIdeal i' C.target) n
+      →ₗ[Γ(X', C.target.1)] Γ(N, i ⁻¹ᵁ C.source.1) where
+  toFun a := sectionMap f ψ (i ⁻¹ᵁ C.source.1) (i' ⁻¹ᵁ C.target.1)
     (chart_preimage_le i i' f g comm C.le_preimage)
     (chartSectionsEquiv i' C.target C.target_closed n a)
   map_add' a b := by
@@ -886,15 +886,15 @@ private lemma chartLinearMap_mk {Z X Z' X' : Scheme.{u}}
     [IsImmersion i] [IsImmersion i'] (comm : f ≫ i' = i ≫ g)
     (C : ConormalChart i i' g) (n : ℕ) {N : Z.Modules}
     (ψ : conormalPiece i' (n : ℤ) ⟶ (Scheme.Modules.pushforward f).obj N)
-    [Module Γ(X', C.target.val) Γ(N, i ⁻¹ᵁ C.source.val)]
-    (hs : ∀ (r : Γ(X', C.target.val)) (x : Γ(N, i ⁻¹ᵁ C.source.val)),
-      r • x = (f.appLE (i' ⁻¹ᵁ C.target.val) (i ⁻¹ᵁ C.source.val)
+    [Module Γ(X', C.target.1) Γ(N, i ⁻¹ᵁ C.source.1)]
+    (hs : ∀ (r : Γ(X', C.target.1)) (x : Γ(N, i ⁻¹ᵁ C.source.1)),
+      r • x = (f.appLE (i' ⁻¹ᵁ C.target.1) (i ⁻¹ᵁ C.source.1)
         (chart_preimage_le i i' f g comm C.le_preimage)).hom
-          ((i'.app C.target.val).hom r) • x)
-    (a : AssociatedGraded.piece (M := Γ(X', C.target.val))
+          ((i'.app C.target.1).hom r) • x)
+    (a : AssociatedGraded.piece (M := Γ(X', C.target.1))
       (Stacks.Conormal.chartIdeal i' C.target) n) :
     chartLinearMap i i' f g comm C n ψ hs a =
-      sectionMap f ψ (i ⁻¹ᵁ C.source.val) (i' ⁻¹ᵁ C.target.val)
+      sectionMap f ψ (i ⁻¹ᵁ C.source.1) (i' ⁻¹ᵁ C.target.1)
         (chart_preimage_le i i' f g comm C.le_preimage)
         (chartSectionsEquiv i' C.target C.target_closed n a) := rfl
 
@@ -903,18 +903,18 @@ the base change of those downstairs. -/
 private def chartBaseChangeEquiv {Z X Z' X' : Scheme.{u}}
     (i : Z ⟶ X) (i' : Z' ⟶ X') (g : X ⟶ X')
     [IsImmersion i] [IsImmersion i'] (C : ConormalChart i i' g) (n : ℕ)
-    [Algebra Γ(X', C.target.val) Γ(X, C.source.val)]
-    [Module.Flat Γ(X', C.target.val) Γ(X, C.source.val)]
+    [Algebra Γ(X', C.target.1) Γ(X, C.source.1)]
+    [Module.Flat Γ(X', C.target.1) Γ(X, C.source.1)]
     (hker : Stacks.Conormal.chartIdeal i C.source =
       (Stacks.Conormal.chartIdeal i' C.target).map
-        (algebraMap Γ(X', C.target.val) Γ(X, C.source.val)))
-    [Module Γ(X, C.source.val) Γ(conormalPiece i (n : ℤ), i ⁻¹ᵁ C.source.val)]
-    (hs : ∀ (r : Γ(X, C.source.val)) (x : Γ(conormalPiece i (n : ℤ), i ⁻¹ᵁ C.source.val)),
-      r • x = (i.app C.source.val).hom r • x) :
-    Γ(X, C.source.val) ⊗[Γ(X', C.target.val)]
-        AssociatedGraded.piece (M := Γ(X', C.target.val))
+        (algebraMap Γ(X', C.target.1) Γ(X, C.source.1)))
+    [Module Γ(X, C.source.1) Γ(conormalPiece i (n : ℤ), i ⁻¹ᵁ C.source.1)]
+    (hs : ∀ (r : Γ(X, C.source.1)) (x : Γ(conormalPiece i (n : ℤ), i ⁻¹ᵁ C.source.1)),
+      r • x = (i.app C.source.1).hom r • x) :
+    Γ(X, C.source.1) ⊗[Γ(X', C.target.1)]
+        AssociatedGraded.piece (M := Γ(X', C.target.1))
           (Stacks.Conormal.chartIdeal i' C.target) n
-      ≃ₗ[Γ(X, C.source.val)] Γ(conormalPiece i (n : ℤ), i ⁻¹ᵁ C.source.val) :=
+      ≃ₗ[Γ(X, C.source.1)] Γ(conormalPiece i (n : ℤ), i ⁻¹ᵁ C.source.1) :=
   (associatedGradedBaseChangeEquiv (Stacks.Conormal.chartIdeal i' C.target)
       (Stacks.Conormal.chartIdeal i C.source) hker n).trans
     (chartDegreeEquiv i C.source C.source_closed n hs)
@@ -923,63 +923,63 @@ private lemma chartBaseChangeEquiv_tmul_mk {Z X Z' X' : Scheme.{u}}
     (i : Z ⟶ X) (i' : Z' ⟶ X') (f : Z ⟶ Z') (g : X ⟶ X')
     [IsImmersion i] [IsImmersion i'] (comm : f ≫ i' = i ≫ g)
     (C : ConormalChart i i' g) (n : ℕ)
-    [Algebra Γ(X', C.target.val) Γ(X, C.source.val)]
-    [Module.Flat Γ(X', C.target.val) Γ(X, C.source.val)]
+    [Algebra Γ(X', C.target.1) Γ(X, C.source.1)]
+    [Module.Flat Γ(X', C.target.1) Γ(X, C.source.1)]
     (hker : Stacks.Conormal.chartIdeal i C.source =
       (Stacks.Conormal.chartIdeal i' C.target).map
-        (algebraMap Γ(X', C.target.val) Γ(X, C.source.val)))
-    (halg : algebraMap Γ(X', C.target.val) Γ(X, C.source.val) =
-      (g.appLE C.target.val C.source.val C.le_preimage).hom)
-    [Module Γ(X, C.source.val) Γ(conormalPiece i (n : ℤ), i ⁻¹ᵁ C.source.val)]
-    (hs : ∀ (r : Γ(X, C.source.val)) (x : Γ(conormalPiece i (n : ℤ), i ⁻¹ᵁ C.source.val)),
-      r • x = (i.app C.source.val).hom r • x)
-    (a : AssociatedGraded.power (M := Γ(X', C.target.val))
+        (algebraMap Γ(X', C.target.1) Γ(X, C.source.1)))
+    (halg : algebraMap Γ(X', C.target.1) Γ(X, C.source.1) =
+      (g.appLE C.target.1 C.source.1 C.le_preimage).hom)
+    [Module Γ(X, C.source.1) Γ(conormalPiece i (n : ℤ), i ⁻¹ᵁ C.source.1)]
+    (hs : ∀ (r : Γ(X, C.source.1)) (x : Γ(conormalPiece i (n : ℤ), i ⁻¹ᵁ C.source.1)),
+      r • x = (i.app C.source.1).hom r • x)
+    (a : AssociatedGraded.power (M := Γ(X', C.target.1))
       (Stacks.Conormal.chartIdeal i' C.target) n) :
     chartBaseChangeEquiv i i' g C n hker hs
-        ((1 : Γ(X, C.source.val)) ⊗ₜ[Γ(X', C.target.val)]
+        ((1 : Γ(X, C.source.1)) ⊗ₜ[Γ(X', C.target.1)]
           AssociatedGraded.mk (Stacks.Conormal.chartIdeal i' C.target) n a) =
       conormalHomSection i i' f (conormalAlgebraHom i i' f g comm).hom (n : ℤ)
-        (i ⁻¹ᵁ C.source.val) (i' ⁻¹ᵁ C.target.val)
+        (i ⁻¹ᵁ C.source.1) (i' ⁻¹ᵁ C.target.1)
         (chart_preimage_le i i' f g comm C.le_preimage)
         (chartSectionsEquiv i' C.target C.target_closed n
           (AssociatedGraded.mk (Stacks.Conormal.chartIdeal i' C.target) n a)) := by
-  have hmem : algebraMap Γ(X', C.target.val) Γ(X, C.source.val) (a : Γ(X', C.target.val)) ∈
+  have hmem : algebraMap Γ(X', C.target.1) Γ(X, C.source.1) (a : Γ(X', C.target.1)) ∈
       Stacks.Conormal.chartIdeal i C.source ^ n := by
     rw [hker, ← AssociatedGraded.ring_power_eq]
-    exact algebraMap_mem_power _ n a.property
-  have ha : (a : Γ(X', C.target.val)) ∈ Stacks.Conormal.chartIdeal i' C.target ^ n := by
+    exact algebraMap_mem_power _ n a.2
+  have ha : (a : Γ(X', C.target.1)) ∈ Stacks.Conormal.chartIdeal i' C.target ^ n := by
     simpa using a.property
   rw [chartBaseChangeEquiv, LinearEquiv.trans_apply,
     associatedGradedBaseChangeEquiv_tmul_mk _ _ _ _ _ _ hmem, one_smul,
     chartDegreeEquiv_apply,
     chartSectionsEquiv_mk i C.source C.source_closed n _
-      ⟨algebraMap Γ(X', C.target.val) Γ(X, C.source.val) (a : Γ(X', C.target.val)), hmem⟩ rfl,
-    chartSectionsEquiv_mk i' C.target C.target_closed n a ⟨(a : Γ(X', C.target.val)), ha⟩ rfl]
+      ⟨algebraMap Γ(X', C.target.1) Γ(X, C.source.1) (a : Γ(X', C.target.1)), hmem⟩ rfl,
+    chartSectionsEquiv_mk i' C.target C.target_closed n a ⟨(a : Γ(X', C.target.1)), ha⟩ rfl]
   refine ((conormalAlgebraHom i i' f g comm).chart C.source C.target C.le_preimage
     C.source_closed C.target_closed (chart_preimage_le i i' f g comm C.le_preimage) n
-    ⟨(a : Γ(X', C.target.val)), ha⟩ _ ?_).symm
+    ⟨(a : Γ(X', C.target.1)), ha⟩ _ ?_).symm
   rw [← appLE_apply, ← halg]
 
 private lemma chartBaseChangeEquiv_tmul {Z X Z' X' : Scheme.{u}}
     (i : Z ⟶ X) (i' : Z' ⟶ X') (f : Z ⟶ Z') (g : X ⟶ X')
     [IsImmersion i] [IsImmersion i'] (comm : f ≫ i' = i ≫ g)
     (C : ConormalChart i i' g) (n : ℕ)
-    [Algebra Γ(X', C.target.val) Γ(X, C.source.val)]
-    [Module.Flat Γ(X', C.target.val) Γ(X, C.source.val)]
+    [Algebra Γ(X', C.target.1) Γ(X, C.source.1)]
+    [Module.Flat Γ(X', C.target.1) Γ(X, C.source.1)]
     (hker : Stacks.Conormal.chartIdeal i C.source =
       (Stacks.Conormal.chartIdeal i' C.target).map
-        (algebraMap Γ(X', C.target.val) Γ(X, C.source.val)))
-    (halg : algebraMap Γ(X', C.target.val) Γ(X, C.source.val) =
-      (g.appLE C.target.val C.source.val C.le_preimage).hom)
-    [Module Γ(X, C.source.val) Γ(conormalPiece i (n : ℤ), i ⁻¹ᵁ C.source.val)]
-    (hs : ∀ (r : Γ(X, C.source.val)) (x : Γ(conormalPiece i (n : ℤ), i ⁻¹ᵁ C.source.val)),
-      r • x = (i.app C.source.val).hom r • x)
-    (a : AssociatedGraded.piece (M := Γ(X', C.target.val))
+        (algebraMap Γ(X', C.target.1) Γ(X, C.source.1)))
+    (halg : algebraMap Γ(X', C.target.1) Γ(X, C.source.1) =
+      (g.appLE C.target.1 C.source.1 C.le_preimage).hom)
+    [Module Γ(X, C.source.1) Γ(conormalPiece i (n : ℤ), i ⁻¹ᵁ C.source.1)]
+    (hs : ∀ (r : Γ(X, C.source.1)) (x : Γ(conormalPiece i (n : ℤ), i ⁻¹ᵁ C.source.1)),
+      r • x = (i.app C.source.1).hom r • x)
+    (a : AssociatedGraded.piece (M := Γ(X', C.target.1))
       (Stacks.Conormal.chartIdeal i' C.target) n) :
     chartBaseChangeEquiv i i' g C n hker hs
-        ((1 : Γ(X, C.source.val)) ⊗ₜ[Γ(X', C.target.val)] a) =
+        ((1 : Γ(X, C.source.1)) ⊗ₜ[Γ(X', C.target.1)] a) =
       conormalHomSection i i' f (conormalAlgebraHom i i' f g comm).hom (n : ℤ)
-        (i ⁻¹ᵁ C.source.val) (i' ⁻¹ᵁ C.target.val)
+        (i ⁻¹ᵁ C.source.1) (i' ⁻¹ᵁ C.target.1)
         (chart_preimage_le i i' f g comm C.le_preimage)
         (chartSectionsEquiv i' C.target C.target_closed n a) := by
   induction a using Submodule.Quotient.induction_on with
@@ -992,50 +992,50 @@ private lemma exists_chartDesc {Z X Z' X' : Scheme.{u}}
     [IsImmersion i] [IsImmersion i'] [Flat g] (sq : IsPullback i f g i')
     (C : ConormalChart i i' g) (n : ℕ) {N : Z.Modules}
     (ψ : conormalPiece i' (n : ℤ) ⟶ (Scheme.Modules.pushforward f).obj N) :
-    ∃ d : Γ(conormalPiece i (n : ℤ), i ⁻¹ᵁ C.source.val) →+ Γ(N, i ⁻¹ᵁ C.source.val),
-      (∀ (r : Γ(Z, i ⁻¹ᵁ C.source.val)) a, d (r • a) = r • d a) ∧
+    ∃ d : Γ(conormalPiece i (n : ℤ), i ⁻¹ᵁ C.source.1) →+ Γ(N, i ⁻¹ᵁ C.source.1),
+      (∀ (r : Γ(Z, i ⁻¹ᵁ C.source.1)) a, d (r • a) = r • d a) ∧
       ∀ a, d (conormalHomSection i i' f (conormalAlgebraHom i i' f g sq.w.symm).hom (n : ℤ)
-          (i ⁻¹ᵁ C.source.val) (i' ⁻¹ᵁ C.target.val)
+          (i ⁻¹ᵁ C.source.1) (i' ⁻¹ᵁ C.target.1)
           (chart_preimage_le i i' f g sq.w.symm C.le_preimage) a) =
-        sectionMap f ψ (i ⁻¹ᵁ C.source.val) (i' ⁻¹ᵁ C.target.val)
+        sectionMap f ψ (i ⁻¹ᵁ C.source.1) (i' ⁻¹ᵁ C.target.1)
           (chart_preimage_le i i' f g sq.w.symm C.le_preimage) a := by
-  let : Algebra Γ(X', C.target.val) Γ(X, C.source.val) :=
-    (g.appLE C.target.val C.source.val C.le_preimage).hom.toAlgebra
-  have halg : algebraMap Γ(X', C.target.val) Γ(X, C.source.val) =
-      (g.appLE C.target.val C.source.val C.le_preimage).hom := rfl
-  have : Module.Flat Γ(X', C.target.val) Γ(X, C.source.val) :=
-    g.flat_appLE C.target.property C.source.property C.le_preimage
-  let : Module Γ(X, C.source.val) Γ(conormalPiece i (n : ℤ), i ⁻¹ᵁ C.source.val) :=
-    Module.compHom _ (i.app C.source.val).hom
-  let : Module Γ(X, C.source.val) Γ(N, i ⁻¹ᵁ C.source.val) :=
-    Module.compHom _ (i.app C.source.val).hom
-  let : Module Γ(X', C.target.val) Γ(N, i ⁻¹ᵁ C.source.val) :=
-    Module.compHom _ (algebraMap Γ(X', C.target.val) Γ(X, C.source.val))
-  have : IsScalarTower Γ(X', C.target.val) Γ(X, C.source.val) Γ(N, i ⁻¹ᵁ C.source.val) :=
+  let : Algebra Γ(X', C.target.1) Γ(X, C.source.1) :=
+    (g.appLE C.target.1 C.source.1 C.le_preimage).hom.toAlgebra
+  have halg : algebraMap Γ(X', C.target.1) Γ(X, C.source.1) =
+      (g.appLE C.target.1 C.source.1 C.le_preimage).hom := rfl
+  have : Module.Flat Γ(X', C.target.1) Γ(X, C.source.1) :=
+    g.flat_appLE C.target.2 C.source.2 C.le_preimage
+  let : Module Γ(X, C.source.1) Γ(conormalPiece i (n : ℤ), i ⁻¹ᵁ C.source.1) :=
+    Module.compHom _ (i.app C.source.1).hom
+  let : Module Γ(X, C.source.1) Γ(N, i ⁻¹ᵁ C.source.1) :=
+    Module.compHom _ (i.app C.source.1).hom
+  let : Module Γ(X', C.target.1) Γ(N, i ⁻¹ᵁ C.source.1) :=
+    Module.compHom _ (algebraMap Γ(X', C.target.1) Γ(X, C.source.1))
+  have : IsScalarTower Γ(X', C.target.1) Γ(X, C.source.1) Γ(N, i ⁻¹ᵁ C.source.1) :=
     IsScalarTower.of_compHom _ _ _
-  have hsP : ∀ (r : Γ(X, C.source.val)) (x : Γ(conormalPiece i (n : ℤ), i ⁻¹ᵁ C.source.val)),
-      r • x = (i.app C.source.val).hom r • x := fun _ _ => rfl
-  have hsN : ∀ (r : Γ(X', C.target.val)) (x : Γ(N, i ⁻¹ᵁ C.source.val)),
-      r • x = (f.appLE (i' ⁻¹ᵁ C.target.val) (i ⁻¹ᵁ C.source.val)
+  have hsP : ∀ (r : Γ(X, C.source.1)) (x : Γ(conormalPiece i (n : ℤ), i ⁻¹ᵁ C.source.1)),
+      r • x = (i.app C.source.1).hom r • x := fun _ _ => rfl
+  have hsN : ∀ (r : Γ(X', C.target.1)) (x : Γ(N, i ⁻¹ᵁ C.source.1)),
+      r • x = (f.appLE (i' ⁻¹ᵁ C.target.1) (i ⁻¹ᵁ C.source.1)
         (chart_preimage_le i i' f g sq.w.symm C.le_preimage)).hom
-          ((i'.app C.target.val).hom r) • x := by
+          ((i'.app C.target.1).hom r) • x := by
     intro r x
-    have h1 : (f.appLE (i' ⁻¹ᵁ C.target.val) (i ⁻¹ᵁ C.source.val)
+    have h1 : (f.appLE (i' ⁻¹ᵁ C.target.1) (i ⁻¹ᵁ C.source.1)
           (chart_preimage_le i i' f g sq.w.symm C.le_preimage)).hom
-            ((i'.app C.target.val).hom r) =
-        (i.app C.source.val).hom
-          ((g.appLE C.target.val C.source.val C.le_preimage).hom r) :=
-      congrArg (fun k : Γ(X', C.target.val) ⟶ Γ(Z, i ⁻¹ᵁ C.source.val) => k.hom r)
+            ((i'.app C.target.1).hom r) =
+        (i.app C.source.1).hom
+          ((g.appLE C.target.1 C.source.1 C.le_preimage).hom r) :=
+      congrArg (fun k : Γ(X', C.target.1) ⟶ Γ(Z, i ⁻¹ᵁ C.source.1) => k.hom r)
         (chart_app_square i i' f g sq.w.symm C)
     rw [h1, ← halg]
     rfl
   have hker : Stacks.Conormal.chartIdeal i C.source =
       (Stacks.Conormal.chartIdeal i' C.target).map
-        (algebraMap Γ(X', C.target.val) Γ(X, C.source.val)) := by
+        (algebraMap Γ(X', C.target.1) Γ(X, C.source.1)) := by
     rw [halg]
     exact chart_ker_eq i i' f g sq C
   set E := chartBaseChangeEquiv i i' g C n hker hsP with hE
-  set d := (LinearMap.liftBaseChange Γ(X, C.source.val)
+  set d := (LinearMap.liftBaseChange Γ(X, C.source.1)
     (chartLinearMap i i' f g sq.w.symm C n ψ hsN)).comp E.symm.toLinearMap with hd
   refine ⟨d.toAddMonoidHom, ?_, ?_⟩
   · intro r a
@@ -1044,9 +1044,9 @@ private lemma exists_chartDesc {Z X Z' X' : Scheme.{u}}
   · intro a
     obtain ⟨a, rfl⟩ := (chartSectionsEquiv i' C.target C.target_closed n).surjective a
     rw [← chartBaseChangeEquiv_tmul i i' f g sq.w.symm C n hker halg hsP a]
-    change (LinearMap.liftBaseChange Γ(X, C.source.val)
+    show (LinearMap.liftBaseChange Γ(X, C.source.1)
       (chartLinearMap i i' f g sq.w.symm C n ψ hsN))
-        (E.symm (E ((1 : Γ(X, C.source.val)) ⊗ₜ[Γ(X', C.target.val)] a))) = _
+        (E.symm (E ((1 : Γ(X, C.source.1)) ⊗ₜ[Γ(X', C.target.1)] a))) = _
     rw [E.symm_apply_apply, LinearMap.liftBaseChange_tmul, one_smul, chartLinearMap_mk]
 
 /-- For a cartesian square with `g` flat, the canonical morphism in degree `n` admits a global
@@ -1058,22 +1058,22 @@ private lemma exists_conormalDesc {Z X Z' X' : Scheme.{u}}
     (ψ : conormalPiece i' (n : ℤ) ⟶ (Scheme.Modules.pushforward f).obj N) :
     ∃ r : conormalPiece i (n : ℤ) ⟶ N,
       ∀ (C : ConormalChart i i' g) a,
-        Scheme.Modules.Hom.app r (i ⁻¹ᵁ C.source.val)
+        Scheme.Modules.Hom.app r (i ⁻¹ᵁ C.source.1)
           (conormalHomSection i i' f (conormalAlgebraHom i i' f g sq.w.symm).hom (n : ℤ)
-            (i ⁻¹ᵁ C.source.val) (i' ⁻¹ᵁ C.target.val)
+            (i ⁻¹ᵁ C.source.1) (i' ⁻¹ᵁ C.target.1)
             (chart_preimage_le i i' f g sq.w.symm C.le_preimage) a) =
-          sectionMap f ψ (i ⁻¹ᵁ C.source.val) (i' ⁻¹ᵁ C.target.val)
+          sectionMap f ψ (i ⁻¹ᵁ C.source.1) (i' ⁻¹ᵁ C.target.1)
             (chart_preimage_le i i' f g sq.w.symm C.le_preimage) a := by
   classical
   choose d hs hd using fun C => exists_chartDesc i i' f g sq C n ψ
-  have hn (C D : ConormalChart i i' g) (hS : D.source.val ≤ C.source.val)
-      (hT : D.target.val ≤ C.target.val)
-      (a : Γ(conormalPiece i (n : ℤ), i ⁻¹ᵁ C.source.val)) :
+  have hn (C D : ConormalChart i i' g) (hS : D.source.1 ≤ C.source.1)
+      (hT : D.target.1 ≤ C.target.1)
+      (a : Γ(conormalPiece i (n : ℤ), i ⁻¹ᵁ C.source.1)) :
       N.presheaf.map (homOfLE (i.preimage_mono hS)).op (d C a) =
         d D ((conormalPiece i (n : ℤ)).presheaf.map (homOfLE (i.preimage_mono hS)).op a) := by
-    have ha : a ∈ Submodule.span Γ(Z, i ⁻¹ᵁ C.source.val)
+    have ha : a ∈ Submodule.span Γ(Z, i ⁻¹ᵁ C.source.1)
         (Set.range (conormalHomSection i i' f (conormalAlgebraHom i i' f g sq.w.symm).hom
-          (n : ℤ) (i ⁻¹ᵁ C.source.val) (i' ⁻¹ᵁ C.target.val)
+          (n : ℤ) (i ⁻¹ᵁ C.source.1) (i' ⁻¹ᵁ C.target.1)
           (chart_preimage_le i i' f g sq.w.symm C.le_preimage))) := by
       rw [conormalChart_span i i' f g sq.w.symm C (chart_ker_eq i i' f g sq C) n]
       trivial
@@ -1082,7 +1082,7 @@ private lemma exists_conormalDesc {Z X Z' X' : Scheme.{u}}
       obtain ⟨a, rfl⟩ := ha
       rw [hd, conormalHomSection_restrict_target,
         ← conormalHomSection_restrict_source i i' f (conormalAlgebraHom i i' f g sq.w.symm).hom
-          (n : ℤ) (i ⁻¹ᵁ D.source.val) (i' ⁻¹ᵁ C.target.val) (i' ⁻¹ᵁ D.target.val)
+          (n : ℤ) (i ⁻¹ᵁ D.source.1) (i' ⁻¹ᵁ C.target.1) (i' ⁻¹ᵁ D.target.1)
           (i'.preimage_mono hT) (chart_preimage_le i i' f g sq.w.symm D.le_preimage)
           ((i.preimage_mono hS).trans
             (chart_preimage_le i i' f g sq.w.symm C.le_preimage)),
@@ -1091,21 +1091,21 @@ private lemma exists_conormalDesc {Z X Z' X' : Scheme.{u}}
     | add a b ha hb iha ihb => simp only [map_add, iha, ihb]
     | smul r a ha ih =>
       rw [hs, N.map_smul, Scheme.Modules.map_smul, hs, ih]
-  have hn' (C D : ConormalChart i i' g) (h : i ⁻¹ᵁ D.source.val ≤ i ⁻¹ᵁ C.source.val)
-      (a : Γ(conormalPiece i (n : ℤ), i ⁻¹ᵁ C.source.val)) :
+  have hn' (C D : ConormalChart i i' g) (h : i ⁻¹ᵁ D.source.1 ≤ i ⁻¹ᵁ C.source.1)
+      (a : Γ(conormalPiece i (n : ℤ), i ⁻¹ᵁ C.source.1)) :
       N.presheaf.map (homOfLE h).op (d C a) =
         d D ((conormalPiece i (n : ℤ)).presheaf.map (homOfLE h).op a) := by
-    choose E hzE hEC hED hTC hTD using fun z : i ⁻¹ᵁ D.source.val =>
+    choose E hzE hEC hED hTC hTD using fun z : i ⁻¹ᵁ D.source.1 =>
       exists_common_chart i i' f g sq.w.symm C D z (h z.property) z.property
-    refine sections_ext_of_cover N (fun z : i ⁻¹ᵁ D.source.val => i ⁻¹ᵁ (E z).source.val)
+    refine sections_ext_of_cover N (fun z : i ⁻¹ᵁ D.source.1 => i ⁻¹ᵁ (E z).source.1)
       (fun z => i.preimage_mono (hED z)) (fun z hz => ⟨⟨z, hz⟩, hzE ⟨z, hz⟩⟩) fun z => ?_
     rw [← N.presheaf.map_comp_apply]
-    change N.presheaf.map (homOfLE (i.preimage_mono (hEC z))).op (d C a) = _
+    show N.presheaf.map (homOfLE (i.preimage_mono (hEC z))).op (d C a) = _
     rw [hn C (E z) (hEC z) (hTC z), hn D (E z) (hED z) (hTD z),
       ← (conormalPiece i (n : ℤ)).presheaf.map_comp_apply]
     rfl
   obtain ⟨r, hr⟩ := exists_hom_of_basis (G := conormalPiece i (n : ℤ)) (N := N)
-    (fun C : ConormalChart i i' g => i ⁻¹ᵁ C.source.val)
+    (fun C : ConormalChart i i' g => i ⁻¹ᵁ C.source.1)
     (conormalChart_isBasis i i' f g sq.w.symm) d hs hn'
   exact ⟨r, fun C a => (hr C _).trans (hd C a)⟩
 
@@ -1116,11 +1116,11 @@ private lemma conormalDesc_comp {Z X Z' X' : Scheme.{u}}
     (ψ : conormalPiece i' (n : ℤ) ⟶ (Scheme.Modules.pushforward f).obj N)
     (r : conormalPiece i (n : ℤ) ⟶ N)
     (hr : ∀ (C : ConormalChart i i' g) a,
-      Scheme.Modules.Hom.app r (i ⁻¹ᵁ C.source.val)
+      Scheme.Modules.Hom.app r (i ⁻¹ᵁ C.source.1)
         (conormalHomSection i i' f (conormalAlgebraHom i i' f g comm).hom (n : ℤ)
-          (i ⁻¹ᵁ C.source.val) (i' ⁻¹ᵁ C.target.val)
+          (i ⁻¹ᵁ C.source.1) (i' ⁻¹ᵁ C.target.1)
           (chart_preimage_le i i' f g comm C.le_preimage) a) =
-        sectionMap f ψ (i ⁻¹ᵁ C.source.val) (i' ⁻¹ᵁ C.target.val)
+        sectionMap f ψ (i ⁻¹ᵁ C.source.1) (i' ⁻¹ᵁ C.target.1)
           (chart_preimage_le i i' f g comm C.le_preimage) a) :
     ((Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv _ _)
       ((canonicalPullbackHom i i' f g comm).hom n ≫ r) = ψ := by
@@ -1130,18 +1130,18 @@ private lemma conormalDesc_comp {Z X Z' X' : Scheme.{u}}
   intro W
   ext a
   choose C hzC hCW using fun z : f ⁻¹ᵁ W => exists_chart_over_open i i' f g comm W z z.property
-  have hVW z : i ⁻¹ᵁ (C z).source.val ≤ f ⁻¹ᵁ W :=
+  have hVW z : i ⁻¹ᵁ (C z).source.1 ≤ f ⁻¹ᵁ W :=
     (chart_preimage_le i i' f g comm (C z).le_preimage).trans (f.preimage_mono (hCW z))
-  refine sections_ext_of_cover N (fun z : f ⁻¹ᵁ W => i ⁻¹ᵁ (C z).source.val) hVW
+  refine sections_ext_of_cover N (fun z : f ⁻¹ᵁ W => i ⁻¹ᵁ (C z).source.1) hVW
     (fun z hz => ⟨⟨z, hz⟩, hzC ⟨z, hz⟩⟩) fun z => ?_
-  have hchart : Scheme.Modules.Hom.app r (i ⁻¹ᵁ (C z).source.val)
+  have hchart : Scheme.Modules.Hom.app r (i ⁻¹ᵁ (C z).source.1)
         (sectionMap f (((Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv _ _)
           ((canonicalPullbackHom i i' f g comm).hom (n : ℤ)))
-          (i ⁻¹ᵁ (C z).source.val) W (hVW z) a) =
-      sectionMap f ψ (i ⁻¹ᵁ (C z).source.val) W (hVW z) a := by
+          (i ⁻¹ᵁ (C z).source.1) W (hVW z) a) =
+      sectionMap f ψ (i ⁻¹ᵁ (C z).source.1) W (hVW z) a := by
     rw [sectionMap_canonical, ← conormalHomSection_restrict_source i i' f
-      (conormalAlgebraHom i i' f g comm).hom (n : ℤ) (i ⁻¹ᵁ (C z).source.val) W
-      (i' ⁻¹ᵁ (C z).target.val) (hCW z)
+      (conormalAlgebraHom i i' f g comm).hom (n : ℤ) (i ⁻¹ᵁ (C z).source.1) W
+      (i' ⁻¹ᵁ (C z).target.1) (hCW z)
       (chart_preimage_le i i' f g comm (C z).le_preimage) (hVW z), hr,
       sectionMap_restrict_source]
   exact (hom_app_restrict r (hVW z) _).symm.trans hchart
@@ -1167,7 +1167,7 @@ theorem conormalAlgebraMap_isIso_of_flat {Z X Z' X' : Scheme.{u}}
   have : Epi φ := conormalAlgebraMap_epi i i' f g sq n
   refine ⟨⟨r, hφr, ?_⟩⟩
   apply (cancel_epi φ).mp
-  change φ ≫ (r ≫ φ) = φ ≫ 𝟙 _
+  show φ ≫ (r ≫ φ) = φ ≫ 𝟙 _
   rw [← Category.assoc, hφr, Category.id_comp, Category.comp_id]
 
 end AlgebraicGeometry

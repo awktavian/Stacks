@@ -65,7 +65,7 @@ theorem preimage_subspaceOfOpens_le {V W : BigFppfOver B S hS} (s t : V ⟶ W)
       (Space.subspaceOfOpens B S hS W Q).preimage (yoneda.map t) := by
   intro T r hr
   change r ≫ s ∈ (Space.subspaceOfOpens B S hS W Q).obj T at hr
-  change r ≫ t ∈ (Space.subspaceOfOpens B S hS W Q).obj T
+  show r ≫ t ∈ (Space.subspaceOfOpens B S hS W Q).obj T
   rw [comp_mem_subspaceOfOpens_iff] at hr ⊢
   exact fun y => hQ ▸ hr y
 
@@ -91,12 +91,12 @@ theorem exists_covering_subspaceOfOpens {W : BigFppfOver B S hS} {I : Type*}
       exact hi
   · rintro V k ⟨_, g, _, ⟨i⟩, rfl⟩
     refine ⟨i, ?_⟩
-    change (g ≫ BigFppfOver.openSubHom B S hS T (O i)) ≫ u ∈
+    show (g ≫ BigFppfOver.openSubHom B S hS T (O i)) ≫ u ∈
       (Space.subspaceOfOpens B S hS W (Q i)).obj (op V)
     rw [comp_mem_subspaceOfOpens_iff]
     intro y
     rw [Functor.map_comp, Scheme.Hom.comp_apply, Space.openSubHom_toScheme]
-    exact ((BigFppfOver.toScheme B S hS).map g y).property
+    exact ((BigFppfOver.toScheme B S hS).map g y).2
 
 /-- **The restriction of an étale 1-morphism representable by algebraic spaces to an open
 substack of its source is étale.** Both the inclusion of the open substack and the 1-morphism are

@@ -120,7 +120,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (G : Modules.{u, u} B S hS X.obj X.property)
+    (X : AlgebraicSpaces B S hS) (G : Modules.{u, u} B S hS X.1 X.2)
 
 /-! ### An affine test object misses some member of the chain -/
 
@@ -137,25 +137,25 @@ exactly the condition which clause (2) of Stacks 0CZ9,
 with factoring through `X ∖ Z_N`. -/
 theorem exists_range_le_openComplement_fittingClosedSubspace_of_isAffine
     (hGqc : G.IsQuasicoherentOnSite) (hGft : SheafOfModules.IsFiniteTypeOnSite G)
-    (Z : ℕ → ClosedSubspaces B S hS X.obj)
-    (hZ : ∀ r, definingIdealSheaf B S hS X (Z r) = fittingIdeal B S hS X.obj X.property G r)
+    (Z : ℕ → ClosedSubspaces B S hS X.1)
+    (hZ : ∀ r, definingIdealSheaf B S hS X (Z r) = fittingIdeal B S hS X.1 X.2 G r)
     (T : BigFppfOver B S hS) (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T))
-    (a : yoneda.obj T ⟶ X.obj) :
-    ∃ N : ℕ, Subfunctor.range a ≤ openComplement B S hS (Z N).val := by
+    (a : yoneda.obj T ⟶ X.1) :
+    ∃ N : ℕ, Subfunctor.range a ≤ openComplement B S hS (Z N).1 := by
   let T' : AlgebraicSpaces B S hS := ⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩
   let f : T' ⟶ X := ObjectProperty.homMk a
-  let U : SmallEtale B S hS T'.obj := idChart B S hS T
-  have hU : IsAffine ((SmallEtale.toOver B S hS T'.obj ⋙ BigFppfOver.toScheme B S hS).obj U) := hT
+  let U : SmallEtale B S hS T'.1 := idChart B S hS T
+  have hU : IsAffine ((SmallEtale.toOver B S hS T'.1 ⋙ BigFppfOver.toScheme B S hS).obj U) := hT
   have := module_finite_sections_of_isFiniteTypeOnSite ((modulePullback B S hS f).obj G)
     (isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS f G hGqc)
     (isFiniteTypeOnSite_modulePullback B S hS f G hGft) U hU
   obtain ⟨N, s, hs⟩ := Module.Finite.exists_fin
-    (R := chartRing B S hS T'.obj T'.property U)
+    (R := chartRing B S hS T'.1 T'.2 U)
     (M := ((modulePullback B S hS f).obj G).val.obj (op U))
-  refine ⟨N, (existsUnique_lift_iff_range_le B S hS (openComplement B S hS (Z N).val) a).1 ?_⟩
+  refine ⟨N, (existsUnique_lift_iff_range_le B S hS (openComplement B S hS (Z N).1) a).1 ?_⟩
   refine (existsUnique_lift_openComplement_iff_forall_exists_fin_span B S hS G hGqc hGft Z hZ
     N f).1 fun x ↦ ⟨U, s, hU, hs, ?_⟩
-  change x ∈ Set.range (pointsMap B S hS (yoneda.obj T) (𝟙 (yoneda.obj T)))
+  show x ∈ Set.range (pointsMap B S hS (yoneda.obj T) (𝟙 (yoneda.obj T)))
   rw [pointsMap_id]
   exact ⟨x, rfl⟩
 
@@ -164,16 +164,16 @@ theorem exists_range_le_openComplement_fittingClosedSubspace_of_isAffine
 the stratum `X_n = Z_{n-1} ∖ Z_n` is empty: the stratum lies in `Z_{n-1}`, which lies in `Z_N`
 because the chain decreases, and `a` avoids the point set of `Z_N` altogether. -/
 theorem preimage_range_pointsMap_fittingRankStratum_eq_empty
-    (Z : ℕ → ClosedSubspaces B S hS X.obj) (hanti : Antitone fun r ↦ (Z r).val)
-    {T : BigFppfOver B S hS} {a : yoneda.obj T ⟶ X.obj} {N : ℕ}
-    (ha : Subfunctor.range a ≤ openComplement B S hS (Z N).val) {n : ℕ} (hn : N < n) :
+    (Z : ℕ → ClosedSubspaces B S hS X.1) (hanti : Antitone fun r ↦ (Z r).1)
+    {T : BigFppfOver B S hS} {a : yoneda.obj T ⟶ X.1} {N : ℕ}
+    (ha : Subfunctor.range a ≤ openComplement B S hS (Z N).1) {n : ℕ} (hn : N < n) :
     pointsMap B S hS (yoneda.obj T) a ⁻¹'
         Set.range (pointsMap B S hS (fittingRankStratum B S hS X Z n).toFunctor
           (fittingRankStratum B S hS X Z n).ι) = ∅ := by
   refine Set.eq_empty_iff_forall_notMem.2 fun x hx ↦ ?_
   -- the image of `x` lies in `Z_N`, the stratum `X_n` being inside `Z_{n-1} ⊆ Z_N`
   have hin : pointsMap B S hS (yoneda.obj T) a x ∈
-      Set.range (pointsMap B S hS (Z N).val.toFunctor (Z N).val.ι) :=
+      Set.range (pointsMap B S hS (Z N).1.toFunctor (Z N).1.ι) :=
     range_pointsMap_ι_le B S hS
       (fittingRankStratum_le_of_lt B S hS X Z hanti hn) hx
   -- and in the complement of `Z_N`, the range of `a` being inside it
@@ -182,8 +182,8 @@ theorem preimage_range_pointsMap_fittingRankStratum_eq_empty
         pointsMap B S hS (yoneda.obj T) (Subfunctor.toRange a) := by
     rw [← pointsMap_comp, Subfunctor.toRange_ι]
   have hout : pointsMap B S hS (yoneda.obj T) a x ∈
-      Set.range (pointsMap B S hS (openComplement B S hS (Z N).val).toFunctor
-        (openComplement B S hS (Z N).val).ι) :=
+      Set.range (pointsMap B S hS (openComplement B S hS (Z N).1).toFunctor
+        (openComplement B S hS (Z N).1).ι) :=
     range_pointsMap_ι_le B S hS ha ⟨_, (congrFun hfac x).symm⟩
   rw [range_pointsMap_ι_openComplement] at hout
   exact hout hin
@@ -206,8 +206,8 @@ of `AlgebraicGeometry.Space.exists_range_le_openComplement_fittingClosedSubspace
 Quasi-compactness of `X_r ⟶ X` alone would not suffice: the coproduct is infinite. -/
 theorem isFinitePresentation_fittingRankStratificationHom
     (hGqc : G.IsQuasicoherentOnSite) (hGfp : SheafOfModules.IsFinitePresentationOnSite G)
-    (Z : ℕ → ClosedSubspaces B S hS X.obj)
-    (hZ : ∀ r, definingIdealSheaf B S hS X (Z r) = fittingIdeal B S hS X.obj X.property G r) :
+    (Z : ℕ → ClosedSubspaces B S hS X.1)
+    (hZ : ∀ r, definingIdealSheaf B S hS X (Z r) = fittingIdeal B S hS X.1 X.2 G r) :
     IsFinitePresentation B S hS (fittingRankStratificationHom B S hS X Z).hom := by
   -- the coproduct of algebraic spaces, read as a coproduct of sheaves
   let Φ := algebraicSpacesToSheaf B S hS
@@ -225,7 +225,7 @@ theorem isFinitePresentation_fittingRankStratificationHom
   refine isFinitePresentation_of_isColimit_cofan_of_cofinitely_isEmpty B S hS
     (fun r ↦ Φ.map (leg r)) hsheaf
     (fun r ↦ (fittingRankStratumSpace B S hS X Z r).property)
-    (fittingRankStratification B S hS X Z).property X.property
+    (fittingRankStratification B S hS X Z).property X.2
     (fittingRankStratificationHom B S hS X Z).hom (fun r ↦ ?_) (fun r ↦ ?_) fun T hT a ↦ ?_
   · rw [hres r]
     exact isFinitePresentation_ι_fittingRankStratum B S hS X G hGqc hGfp Z hZ r
@@ -261,23 +261,23 @@ registered on `AlgebraicGeometry.Space.exists_fittingRankStratification_flat_spe
 statement below. -/
 theorem exists_fittingRankStratification_spec
     (hGqc : G.IsQuasicoherentOnSite) (hGfp : SheafOfModules.IsFinitePresentationOnSite G) :
-    ∃ Z : ℕ → ClosedSubspaces B S hS X.obj,
-      (∀ r, definingIdealSheaf B S hS X (Z r) = fittingIdeal B S hS X.obj X.property G r) ∧
-      (Antitone fun r ↦ (Z r).val) ∧
-      (⨅ r : ℕ, (Z r).val) = (⊥ : Subfunctor X.obj).sheafify (BigFppfOver.topology B S hS) ∧
+    ∃ Z : ℕ → ClosedSubspaces B S hS X.1,
+      (∀ r, definingIdealSheaf B S hS X (Z r) = fittingIdeal B S hS X.1 X.2 G r) ∧
+      (Antitone fun r ↦ (Z r).1) ∧
+      (⨅ r : ℕ, (Z r).1) = (⊥ : Subfunctor X.1).sheafify (BigFppfOver.topology B S hS) ∧
       (∀ r : ℕ, IsLocallyClosedSubspace B S hS (fittingRankStratum B S hS X Z r)) ∧
       (∀ r s : ℕ, r ≠ s →
         fittingRankStratum B S hS X Z r ⊓ fittingRankStratum B S hS X Z s ≤
-          (⊥ : Subfunctor X.obj).sheafify (BigFppfOver.topology B S hS)) ∧
-      (∀ x : points B S hS X.obj, ∃! r : ℕ,
-        x ∉ Set.range (pointsMap B S hS (Z r).val.toFunctor (Z r).val.ι) ∧
-          ∀ k < r, x ∈ Set.range (pointsMap B S hS (Z k).val.toFunctor (Z k).val.ι)) ∧
+          (⊥ : Subfunctor X.1).sheafify (BigFppfOver.topology B S hS)) ∧
+      (∀ x : points B S hS X.1, ∃! r : ℕ,
+        x ∉ Set.range (pointsMap B S hS (Z r).1.toFunctor (Z r).1.ι) ∧
+          ∀ k < r, x ∈ Set.range (pointsMap B S hS (Z k).1.toFunctor (Z k).1.ι)) ∧
       IsAlgebraicSpace B S hS (fittingRankStratification B S hS X Z).obj ∧
       (∀ r : ℕ, Sigma.ι (fun k : ℕ ↦ fittingRankStratumSpace B S hS X Z k) r ≫
           fittingRankStratificationHom B S hS X Z = fittingRankStratumHom B S hS X Z r) ∧
       (∀ r : ℕ, RingedSite.IsFiniteLocallyFreeOfRank
-        (smallEtaleRingedSite B S hS (fittingRankStratumSpace B S hS X Z r).obj
-          (fittingRankStratumSpace B S hS X Z r).property)
+        (smallEtaleRingedSite B S hS (fittingRankStratumSpace B S hS X Z r).1
+          (fittingRankStratumSpace B S hS X Z r).2)
         ((modulePullback B S hS (fittingRankStratumHom B S hS X Z r)).obj G) r) ∧
       (∀ r : ℕ, IsFinitePresentation B S hS (fittingRankStratum B S hS X Z r).ι) ∧
       IsFinitePresentation B S hS (fittingRankStratificationHom B S hS X Z).hom := by

@@ -16,7 +16,6 @@ public import Mathlib.RingTheory.Flat.FaithfullyFlat.Descent
 public import Mathlib.RingTheory.RingHom.FaithfullyFlat
 public import Mathlib.RingTheory.TensorProduct.Basic
 public import StacksFrontier.RingTheory.Etale.FilteredColimit.Colimit
-import Mathlib.CategoryTheory.Abelian.FunctorCategory
 import StacksCore.Tactic.EgaSgaAttribute
 
 /-!
@@ -255,7 +254,7 @@ lemma faithfullyFlat_colimit_leg (F : ℕ ⥤ CommRingCat.{u})
         (isColimitOfPreserves E (hc.underPost n))⟩
   have hp : Module.FaithfullyFlat (F.obj n) (E.obj c'.pt) :=
     faithfullyFlat_of_colimitPresentation p (fun j ↦ by
-      change (F.map (ULift.down j).hom).hom.FaithfullyFlat
+      show (F.map (ULift.down j).hom).hom.FaithfullyFlat
       exact h n (ULift.down j))
   exact (RingHom.faithfullyFlat_algebraMap_iff).mpr hp
 

@@ -102,7 +102,7 @@ lemma isLE_rightDerivedFunctorPlus_of_bounded_aux (m : ℕ) :
     have h₁ : T.obj₁.IsLE (a + (m + 1 : ℕ) + d) := by
       have : T.obj₁.IsLE (a + 1 + m + d) := ih _ (a + 1) _ (fun i hi => by
         rcases hi with hi | hi
-        · exact C.isZero_X_stupidTrunc_embeddingUpIntGE (a + 1) i hi
+        · exact Functor.isZero_stupidTruncGE_X_of_lt C (a + 1) i hi
         · exact Functor.isZero_stupidTrunc_X_of_isZero C _ i (hz i (by omega)))
       exact DerivedCategory.TStructure.t.isLE_of_le _ (a + 1 + m + d) _ (by push_cast; omega)
     have h₃ : T.obj₃.IsLE (a + (m + 1 : ℕ) + d) := by
@@ -217,12 +217,12 @@ theorem isGE_rightDerivedFunctorPlus_of_isStrictlyGE {A B : Type*} [Category* A]
     ObjectProperty.homMk R.ι
   have : IsIso (DerivedCategory.Plus.Q.map φ) := by
     have : IsIso (DerivedCategory.Plus.ι.map (DerivedCategory.Plus.Q.map φ)) := by
-      change IsIso (DerivedCategory.Q.map ((CochainComplex.Plus.ι _).map φ))
+      show IsIso (DerivedCategory.Q.map ((CochainComplex.Plus.ι _).map φ))
       exact (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).2 R.quasiIso
     exact isIso_of_reflects_iso _ DerivedCategory.Plus.ι
   have : IsIso (F.mapHomologicalComplexDerivedUnit R.boundedBelow) :=
     inferInstanceAs (IsIso ((F.mapHomologicalComplexQhIso R.boundedBelow).inv ≫
-      DerivedCategory.Plus.ι.map (F.rightDerivedFunctorPlusUnith.app
+      DerivedCategory.Plus.ι.map (F.rightDerivedFunctorPlusUnit.app
         ((HomotopyCategory.Plus.quotient _).obj ⟨R.cocomplex, R.boundedBelow⟩))))
   have : CochainComplex.IsStrictlyGE ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj
       R.cocomplex) a := (CochainComplex.isStrictlyGE_iff _ _).2 fun i hi =>

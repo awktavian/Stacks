@@ -172,7 +172,7 @@ private theorem exists_affine_ofArrows_aux (hp : p.IsFiberedInGroupoids) (W : �
     obtain ⟨e, -⟩ := hβ j
     have : IsAffine
         ((B.inclusion.obj (p.obj W).left).affineOpenCover.openCover.X (β j)) := by
-      change IsAffine (Spec ((B.inclusion.obj (p.obj W).left).affineOpenCover.X (β j)))
+      show IsAffine (Spec ((B.inclusion.obj (p.obj W).left).affineOpenCover.X (β j)))
       exact isAffine_Spec _
     have hIso : IsIso e.hom := e.isIso_hom
     exact @IsAffine.of_isIso _ _ e.hom hIso inferInstance
@@ -180,9 +180,9 @@ private theorem exists_affine_ofArrows_aux (hp : p.IsFiberedInGroupoids) (W : �
   let vmap (j : V.I₀) : Vobj j ⟶ p.obj W := Over.homMk (V.f j)
   have hBcover : Sieve.ofArrows Vobj vmap ∈
       BigFppfOver.baseOverTopology B S hS .fppf (p.obj W) := by
-    change Sieve.ofArrows Vobj vmap ∈ (B.topology.over (B.obj hS)) (p.obj W)
+    show Sieve.ofArrows Vobj vmap ∈ (B.topology.over (B.obj hS)) (p.obj W)
     rw [GrothendieckTopology.mem_over_iff, Sieve.overEquiv_ofArrows]
-    change Sieve.ofArrows V.X V.f ∈ B.topology (p.obj W).left
+    show Sieve.ofArrows V.X V.f ∈ B.topology (p.obj W).left
     have hpre : V.presieve₀ ∈ B.precoverage (p.obj W).left := ⟨V, rfl, hV⟩
     simpa [PreZeroHypercover.presieve₀] using Precoverage.generate_mem_toGrothendieck hpre
   choose y φ hdom hmapφ using fun j => exists_lift_map_eq_eqToHom_comp B S hS p hp (vmap j)
@@ -193,7 +193,7 @@ private theorem exists_affine_ofArrows_aux (hp : p.IsFiberedInGroupoids) (W : �
   have hfib : p.IsFibered := hp.isFibered
   refine ⟨V.I₀, y, φ, fun j => ?_, ?_, Vobj, vmap, hdom, hmapφ,
     B.ofArrows_inclusion_mem_fppfPrecoverage hV⟩
-  · change IsAffine ((BigFppfOver.toScheme B S hS).obj (p.obj (y j)))
+  · show IsAffine ((BigFppfOver.toScheme B S hS).obj (p.obj (y j)))
     rw [hdom j]
     exact hVaff j
   · refine (Functor.isInheritedTopology_inheritedTopology p
@@ -501,8 +501,8 @@ theorem exists_finite_affine_fppf_ofArrows_le (hp : p.IsFiberedInGroupoids) {x :
   have : CompactSpace ((BigFppfOver.toScheme B S hS).obj (p.obj x)) :=
     B.compactSpace_of_isAffine (p.obj x).left hx
   obtain ⟨s, hs⟩ := Scheme.exists_finset_ofArrows_mem_fppfPrecoverage hcomp
-  refine ⟨s.card, fun i => yi (s.equivFin.symm i).val.1 (s.equivFin.symm i).val.2,
-    fun i => ψi (s.equivFin.symm i).val.1 (s.equivFin.symm i).val.2 ≫ φb (s.equivFin.symm i).val.1,
+  refine ⟨s.card, fun i => yi (s.equivFin.symm i).1.1 (s.equivFin.symm i).1.2,
+    fun i => ψi (s.equivFin.symm i).1.1 (s.equivFin.symm i).1.2 ≫ φb (s.equivFin.symm i).1.1,
     fun i => haffi _ _, fun i => Sv.downward_closed (hmemb _) _, ?_, ?_⟩
   · exact ofArrows_mem_associatedTopology B S hS p hp _ _
       (BigFppfOver.ofArrows_mem_baseOverTopology B S hS _ _

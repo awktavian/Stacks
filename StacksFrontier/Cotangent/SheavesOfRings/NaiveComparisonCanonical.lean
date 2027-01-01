@@ -157,7 +157,7 @@ theorem ofFreeAlgebraUnder_toFreeAlgebraUnder :
       ((congrArg (Functor.whiskerRight · (forget CommRingCat))
         ((sheafToPresheaf J CommRingCat).map_id _)).trans (Functor.whiskerRight_id' _)).symm))
     rw [Functor.map_comp, Functor.whiskerRight_comp, ← Category.assoc]
-    change (_ ≫ Functor.whiskerRight ((sheafToPresheaf J CommRingCat).map
+    show (_ ≫ Functor.whiskerRight ((sheafToPresheaf J CommRingCat).map
       (ofFreeAlgebra J f)) _) ≫ _ = _
     rw [hv]
     exact (congrArg (fun t => t.hom) hu).symm
@@ -179,7 +179,7 @@ theorem toFreeAlgebraUnder_comp_canonicalPresentationUnder :
   rw [Adjunction.homEquiv_naturality_right, toFreeAlgebraUnder, Equiv.apply_symm_apply,
     Adjunction.homEquiv_unit, Adjunction.right_triangle_components]
   apply Sheaf.hom_ext
-  change Stacks.Sites.FreeAlgebra.freeAlgebraSheafVariable J A
+  show Stacks.Sites.FreeAlgebra.freeAlgebraSheafVariable J A
       (Stacks.Sites.FreeAlgebra.underlyingPresheaf J B) ≫ Functor.whiskerRight
         ((sheafToPresheaf J CommRingCat).map
           (Stacks.Sites.FreeAlgebra.canonicalPresentation J A B f)) (forget CommRingCat) = 𝟙 _
@@ -283,8 +283,6 @@ theorem naiveSequence_f_comp_naiveTensorIso_hom :
 noncomputable def naiveCotangentComplexIsoCanonical :
     naiveCotangentComplex.{u, v, w} J f ≅
       Stacks.SheafOfModules.naiveCotangentComplex.{v, u, max u v w, u} J A B f :=
-  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   HomologicalComplex.doubleIsoOfIso (C := targetModules J B) ComplexShape.upIntRelNegOneZero
     (by decide) _ _ (naiveConormalIso J f) (naiveTensorIso J f)
     (naiveSequence_f_comp_naiveTensorIso_hom J f)
@@ -343,11 +341,7 @@ instance isIso_naiveComparison_f_zero : IsIso ((naiveComparison.{u, v, w} J f).f
 /-- The canonical map `L_{B/A} ⟶ NL_{B/A}` is an isomorphism on the cohomology sheaf of degree
 `0`. -/
 theorem naiveComparison_isIso_homologyMap_zero :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     IsIso (HomologicalComplex.homologyMap (naiveComparison.{u, v, w} J f) 0) := by
-  have := hasSheafifyAddCommGrpCat.{u, v, w} J
-  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   have h₁ : Epi ((naiveComparison.{u, v, w} J f).f ((ComplexShape.up ℤ).prev 0)) := by
     rw [show (ComplexShape.up ℤ).prev 0 = -1 by simp]
     infer_instance
@@ -360,11 +354,7 @@ theorem naiveComparison_isIso_homologyMap_zero :
 /-- The canonical map `L_{B/A} ⟶ NL_{B/A}` is an isomorphism on the cohomology sheaf of degree
 `-1`. -/
 theorem naiveComparison_isIso_homologyMap_negOne :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     IsIso (HomologicalComplex.homologyMap (naiveComparison.{u, v, w} J f) (-1)) := by
-  have := hasSheafifyAddCommGrpCat.{u, v, w} J
-  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   have hK := (cotangentComplex.{u, v, w} J f).opcyclesIsCokernel (-2) (-1) (by simp)
   let e := hK.coconePointUniqueUpToIso (isColimitNaiveComparisonFNegOne.{u, v, w} J f)
   have he : (cotangentComplex.{u, v, w} J f).pOpcycles (-1) ≫ e.hom =
@@ -391,11 +381,7 @@ no cohomology outside degrees `-1` and `0`
 (`CategoryTheory.Sheaf.naiveCotangentComplex_isZero_homology`), the map identifies it with the
 truncation `τ_{≥ -1} L_{B/A}`. -/
 theorem naiveComparison_isIso_homologyMap_unconditional (i : ℤ) (hi : -1 ≤ i) :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     IsIso (HomologicalComplex.homologyMap (naiveComparison.{u, v, w} J f) i) :=
-  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   naiveComparison_isIso_homologyMap.{u, v, w} J f
     (naiveComparison_isIso_homologyMap_zero.{u, v, w} J f)
     (naiveComparison_isIso_homologyMap_negOne.{u, v, w} J f) i hi
@@ -422,11 +408,7 @@ this says that the canonical map identifies the naive cotangent complex with the
 with the truncation `τ_{≥ -1} L_{B/A}`: it is an isomorphism on the cohomology sheaf of every
 degree `≥ -1`, the naive complex having no terms outside degrees `-1` and `0`"]
 theorem canonicalNaiveComparison_isIso_homologyMap (i : ℤ) (hi : -1 ≤ i) :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     IsIso (HomologicalComplex.homologyMap (canonicalNaiveComparison J f) i) := by
-  have := hasSheafifyAddCommGrpCat.{u, v, w} J
-  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   have := naiveComparison_isIso_homologyMap_unconditional.{u, v, w} J f i hi
   rw [canonicalNaiveComparison, HomologicalComplex.homologyMap_comp]
   infer_instance
@@ -435,7 +417,7 @@ end CategoryTheory.Sheaf
 
 namespace AlgebraicGeometry.RingedToposHom
 
-variable {X : RingedSite.{u, v, max u v w}} {Y : RingedSite.{u', v', w'}}
+variable {X : RingedTopos.{v, u, max u v w}} {Y : RingedTopos.{v', u', w'}}
   [X.J.HasSheafCompose (forget RingCat.{max u v w})]
   [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{max u v w} RingCat.{max u v w})]
@@ -468,8 +450,6 @@ naive cotangent complex with the truncation `τ_{≥ -1} L_f`. -/
 `τ_{≥ -1} L_f`: it is an isomorphism on the cohomology sheaf of every degree `≥ -1`, the naive
 complex having no terms outside degrees `-1` and `0`; the special case of Tag 08US"]
 theorem canonicalNaiveComparison_isIso_homologyMap (i : ℤ) (hi : -1 ≤ i) :
-    haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
-    haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
     IsIso (HomologicalComplex.homologyMap f.canonicalNaiveComparison i) :=
   Sheaf.canonicalNaiveComparison_isIso_homologyMap X.J f.fSharpInverseImage i hi
 

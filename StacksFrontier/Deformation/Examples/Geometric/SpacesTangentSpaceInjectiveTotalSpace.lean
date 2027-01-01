@@ -55,20 +55,6 @@ namespace Deformation.Examples
 
 variable {Λ : Type u} {k : Type u} [CommRing Λ] [Field k] [Algebra Λ k]
 variable (B : BigFppfSite.{u}) (hΛ : B.Contains (Spec (.of Λ)))
-
-/- Lean v4.35.0: instance search for products of presheaves on small étale sites times out;
-supply them directly. -/
-local instance hasLimitsOfShape_discrete_smallEtale_InjectiveTotalSpace (S : Scheme.{u})
-    (hS : B.Contains S) (Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (J : Type*)
-    [HasLimitsOfShape (Discrete J) (Type u)] :
-    HasLimitsOfShape (Discrete J) ((SmallEtale B S hS Y)ᵒᵖ ⥤ Type u) :=
-  functorCategoryHasLimitsOfShape
-
-local instance hasLimitsOfShape_discrete_smallEtaleSheaf_InjectiveTotalSpace (S : Scheme.{u})
-    (hS : B.Contains S) (Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (J : Type*)
-    [HasLimitsOfShape (Discrete J) (Type u)] :
-    HasLimitsOfShape (Discrete J) (Sheaf (SmallEtale.topology B S hS Y) (Type u)) :=
-  hasLimitsOfShape_of_hasLimitsOfShape_createsLimitsOfShape (sheafToPresheaf _ (Type u))
 variable (hSpec : ∀ A : ArtinianLocalAlgCat.{u, u, u} Λ k, B.Contains (Spec (.of A)))
 variable (X : (BigFppfOver B (Spec (.of Λ)) hΛ)ᵒᵖ ⥤ Type u)
   (hX : IsAlgebraicSpace B (Spec (.of Λ)) hΛ X)
@@ -121,7 +107,7 @@ local instance smallEtalePostcomp_spaceDefoThickeningIso_isContinuous :
     (isEtale_hom_of_iso B (Spec (.of Λ)) hΛ
       (spaceDefoThickeningIso B hΛ hSpec X hX toK y hsq))).IsContinuous
     (SmallEtale.topology B (Spec (.of Λ)) hΛ X)
-    (SmallEtale.topology B (Spec (.of Λ)) hΛ (spaceDefoFibreSpace B hΛ hSpec X hX toK y hsq).obj) :=
+    (SmallEtale.topology B (Spec (.of Λ)) hΛ (spaceDefoFibreSpace B hΛ hSpec X hX toK y hsq).1) :=
   smallEtalePostcomp_isContinuous B (Spec (.of Λ)) hΛ _ _
 
 /-- Postcomposition with `X ≅ Z` is cocontinuous for the small étale topologies. -/
@@ -130,7 +116,7 @@ local instance smallEtalePostcomp_spaceDefoThickeningIso_isCocontinuous :
     (isEtale_hom_of_iso B (Spec (.of Λ)) hΛ
       (spaceDefoThickeningIso B hΛ hSpec X hX toK y hsq))).IsCocontinuous
     (SmallEtale.topology B (Spec (.of Λ)) hΛ X)
-    (SmallEtale.topology B (Spec (.of Λ)) hΛ (spaceDefoFibreSpace B hΛ hSpec X hX toK y hsq).obj) :=
+    (SmallEtale.topology B (Spec (.of Λ)) hΛ (spaceDefoFibreSpace B hΛ hSpec X hX toK y hsq).1) :=
   smallEtalePostcomp_isCocontinuous B (Spec (.of Λ)) hΛ _ _
 
 /-- **The algebra structure of the extension of a deformation on `X`**: through
@@ -196,7 +182,7 @@ theorem spaceDefoFunctionSectionE_map_retraction
         (spaceTotalSpace B hΛ hSpec y.left))).map
         (unitModuleMul B (Spec (.of Λ)) hΛ (spaceTotalSpace B hΛ hSpec y.left) t) :
       ⊤_ _ ⟶ (sheafCompose (SmallEtale.topology B (Spec (.of Λ)) hΛ
-        (spaceTotalSpace B hΛ hSpec y.left).obj) (forget CommRingCat.{u})).obj
+        (spaceTotalSpace B hΛ hSpec y.left).1) (forget CommRingCat.{u})).obj
           (smallEtaleRingedTopos B (Spec (.of Λ)) hΛ (spaceTotalSpace B hΛ hSpec y.left)).O))
     h1).trans h2
   refine (congrArg (fun t => (smallEtaleRingedToposHom B (Spec (.of Λ)) hΛ

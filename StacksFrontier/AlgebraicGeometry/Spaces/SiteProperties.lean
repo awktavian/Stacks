@@ -76,7 +76,7 @@ theorem Scheme.size_empty_le_aleph0 : (∅ : Scheme.{u}).size ≤ ℵ₀ := by
   · have : Subsingleton (∅ : Scheme.{u}).affineOpens :=
       ⟨fun U V => Subtype.ext (SetLike.ext fun x => isEmptyElim x)⟩
     exact (Cardinal.le_one_iff_subsingleton.mpr this).trans Cardinal.one_le_aleph0
-  · have : Subsingleton Γ((∅ : Scheme.{u}), U.val) := inferInstance
+  · have : Subsingleton Γ((∅ : Scheme.{u}), U.1) := inferInstance
     exact (Cardinal.le_one_iff_subsingleton.mpr this).trans Cardinal.one_le_aleph0
 
 namespace BigFppfSite
@@ -90,7 +90,7 @@ theorem contains_empty : B.Contains (∅ : Scheme.{u}) :=
 /-- A big fppf site is closed under binary coproducts of schemes. -/
 theorem contains_coprod {X Y : Scheme.{u}} (hX : B.Contains X) (hY : B.Contains Y) :
     B.Contains (X ⨿ Y) := by
-  let Z : ULift.{u} WalkingPair → Scheme.{u} := fun i => i.down.casesOn X Y
+  let Z : ULift.{u} WalkingPair → Scheme.{u} := fun i => i.1.casesOn X Y
   have hZ : ∀ i, (Z i).size < B.cutoff := by
     intro i
     cases i with
@@ -126,7 +126,7 @@ theorem inclusion_isContinuous :
   let hId : (𝟭 B.Schemes).IsContinuous B.topology Q.toGrothendieck := by
     constructor
     intro G
-    change Presieve.IsSheaf B.topology G.obj
+    show Presieve.IsSheaf B.topology G.obj
     exact Presieve.isSheaf_of_le G.obj B.topology_le_comap
       ((isSheaf_iff_isSheaf_of_type _ _).mp G.property)
   exact Functor.isContinuous_comp (𝟭 B.Schemes) B.inclusion B.topology
@@ -151,7 +151,7 @@ scheme has no points. -/
 theorem bot_mem_topology (Y : B.Schemes) (hY : IsEmpty (B.inclusion.obj Y)) :
     (⊥ : Sieve Y) ∈ B.topology Y := by
   have hEfp : IsFppfCovering (⟨Y, PreZeroHypercover.empty Y⟩ : Covering B.Schemes) := by
-    change (PreZeroHypercover.empty Y).presieve₀.map B.inclusion ∈
+    show (PreZeroHypercover.empty Y).presieve₀.map B.inclusion ∈
       Scheme.fppfPrecoverage (B.inclusion.obj Y)
     rw [PreZeroHypercover.presieve₀_empty]
     simp only [Presieve.map_bot]
@@ -210,9 +210,9 @@ the empty scheme. -/
 theorem bot_mem_topology_of_left_eq_empty (T : BigFppfOver B S hS)
     (hT : T.left = B.obj B.contains_empty) : (⊥ : Sieve T) ∈ topology B S hS T :=
   bot_mem_topology T (by
-    change IsEmpty (B.inclusion.obj T.left)
+    show IsEmpty (B.inclusion.obj T.left)
     rw [hT]
-    change IsEmpty (∅ : Scheme.{u})
+    show IsEmpty (∅ : Scheme.{u})
     exact (inferInstance : IsEmpty (∅ : Scheme.{u})))
 
 /-- The empty sieve covers every initial object of the big fppf site over `S`. -/

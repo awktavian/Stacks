@@ -41,19 +41,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
-this shortcut). -/
-local instance hasPullbacks_presheaf_FinitePresentationModuleFullness
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-/-- Pullbacks of presheaves on the big fppf site over `S`, as a high-priority shortcut. -/
-local instance (priority := high) hasPullback_presheaf_FinitePresentationModuleFullness
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (hZ : B.Contains (⊤_ Scheme.{u}))
 variable {I : Type u} [Category.{u} I] [IsCofiltered I]
@@ -64,10 +51,10 @@ variable {I : Type u} [Category.{u} I] [IsCofiltered I]
 /-- The kernel pair of a morphism into a quasi-separated algebraic space from a quasi-compact
 one is quasi-compact. -/
 theorem isQuasiCompactSpace_pullback_self {U X : AlgebraicSpaces B S hS} (g : U ⟶ X)
-    (hU : IsQuasiCompactSpace B S hS U.obj) (hX : IsAbsolutelyQuasiSeparated B S hS hZ X.obj) :
+    (hU : IsQuasiCompactSpace B S hS U.1) (hX : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
     IsQuasiCompactSpace B S hS (pullback g.hom g.hom) := by
-  have hg := isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.property hX hU g.hom
-  exact isQuasiCompactSpace_source_of_isQuasiCompact B S hS U.property hU
+  have hg := isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.2 hX hU g.hom
+  exact isQuasiCompactSpace_source_of_isQuasiCompact B S hS U.2 hU
     (isQuasiCompact_of_isPullback B S hS (IsPullback.of_hasPullback g.hom g.hom).flip hg)
 
 /-- A surjective étale morphism of algebraic spaces with representable source is an étale
@@ -76,9 +63,9 @@ theorem isEtaleCovering_of_surjective_etale {P Q : AlgebraicSpaces B S hS} (g : 
     (hg : IsEtale B S hS g.hom)
     (hs : (MorphismProperty.inverseImage (@AlgebraicGeometry.Surjective.{u})
       (BigFppfOver.toScheme B S hS)).presheaf g.hom) :
-    IsEtaleCovering B S hS (fun _ : Unit => Q.obj) (fun _ => g.hom) where
-  target_isAlgebraicSpace := P.property
-  source_isAlgebraicSpace := fun _ => Q.property
+    IsEtaleCovering B S hS (fun _ : Unit => Q.1) (fun _ => g.hom) where
+  target_isAlgebraicSpace := P.2
+  source_isAlgebraicSpace := fun _ => Q.2
   etale := fun _ => hg
   jointly_surjective := by
     refine Set.eq_univ_iff_forall.2 fun x => Set.mem_iUnion.2 ⟨(), ?_⟩
@@ -94,7 +81,7 @@ theorem exists_homRestrict_eq_of_isAffine_base {J : Type u} [Category.{u} J] [Is
     (hc : IsLimit ((BigFppfOver.toScheme B S hS).mapCone c)) {Z : AlgebraicSpaces B S hS}
     (w : ∀ k, schemeSpace (E.obj k) ⟶ Z)
     (hw : ∀ {k k' : J} (e : k ⟶ k'), schemeSpaceMap (E.map e) ≫ w k' = w k) (b : J)
-    {M N : Modules.{u, u} B S hS Z.obj Z.property}
+    {M N : Modules.{u, u} B S hS Z.1 Z.2}
     (hM : M.IsFinitePresentationOnSite) (hN : N.IsFinitePresentationOnSite)
     (v : schemeSpace c.pt ⟶ Z) (hv : schemeSpaceMap (coneLeg B S hS E c b) ≫ w b = v)
     (χ : (modulePullback B S hS v).obj M ⟶ (modulePullback B S hS v).obj N) :
@@ -126,7 +113,7 @@ theorem isEtaleCovering_chartStageMap (C : AffineChartSystem B S hS i₀ D U₀ 
     (hf₀ : IsEtale B S hS f₀)
     (hs₀ : (MorphismProperty.inverseImage (@AlgebraicGeometry.Surjective.{u})
       (BigFppfOver.toScheme B S hS)).presheaf f₀) (j : Over i₀) :
-    IsEtaleCovering B S hS (fun _ : Unit => (schemeSpace (C.siteDiagram.obj j)).obj)
+    IsEtaleCovering B S hS (fun _ : Unit => (schemeSpace (C.siteDiagram.obj j)).1)
       (fun _ => (chartStageMap B S hS D hD U₀ f₀ C j).hom) :=
   have : (MorphismProperty.inverseImage (@AlgebraicGeometry.Surjective.{u})
       (BigFppfOver.toScheme B S hS)).presheaf.IsStableUnderBaseChange :=
@@ -158,7 +145,7 @@ theorem chartStageMap_naturality {k k' : Over i} (e : k ⟶ k') :
   have hnat : yoneda.map (C.siteDiagram.map e) ≫ C.iso.hom.app k' =
       C.iso.hom.app k ≫ (stageBaseChangeDiagram B S hS i D U₀ f₀).map e :=
     C.iso.hom.naturality e
-  change yoneda.map (C.siteDiagram.map e) ≫ C.iso.hom.app k' ≫
+  show yoneda.map (C.siteDiagram.map e) ≫ C.iso.hom.app k' ≫
       stageBaseChangeFst B S hS i D U₀ f₀ k' =
     (C.iso.hom.app k ≫ stageBaseChangeFst B S hS i D U₀ f₀ k) ≫ D.map e.left
   rw [← Category.assoc, hnat, Category.assoc, stageBaseChangeDiagram_map_comp_fst,
@@ -238,8 +225,8 @@ variable {i : I} {U₀ : BigAffineFppf B S hS}
 /-- The kernel pair `U_l ×_{X_l} U_l` of the chart of a stage. -/
 noncomputable abbrev stageChartPair : AlgebraicSpaces B S hS :=
   ⟨pullback (chartStageMap B S hS D hD U₀ f₀ C l).hom (chartStageMap B S hS D hD U₀ f₀ C l).hom,
-    isAlgebraicSpace_pullback B S hS _ _ (schemeSpace (C.siteDiagram.obj l)).property
-      (schemeSpace (C.siteDiagram.obj l)).property (hD l.left)⟩
+    isAlgebraicSpace_pullback B S hS _ _ (schemeSpace (C.siteDiagram.obj l)).2
+      (schemeSpace (C.siteDiagram.obj l)).2 (hD l.left)⟩
 
 /-- The first projection of the kernel pair. -/
 noncomputable def stageChartPairFst :
@@ -301,18 +288,17 @@ noncomputable def pairStageProj (j : Over l.left) :
       calc _ = (pullback.fst (D.map j.hom) (chartPairToStage B S hS D hD C l).hom ≫ D.map j.hom) ≫
             D.map l.hom := (Category.assoc _ _ _).symm
         _ = (pullback.snd (D.map j.hom) (chartPairToStage B S hS D hD C l).hom ≫
-            (chartPairToStage B S hS D hD C l).hom) ≫ D.map l.hom := by rw [h1]; rfl
+            (chartPairToStage B S hS D hD C l).hom) ≫ D.map l.hom := by rw [h1]; try rfl
         _ = pullback.snd (D.map j.hom) (chartPairToStage B S hS D hD C l).hom ≫ pr.hom ≫
             (C.stageMap l ≫ D.map l.hom) := by
-              rw [← h3]; simp only; rfl
+              rw [← h3]; simp only; try rfl
         _ = pullback.snd (D.map j.hom) (chartPairToStage B S hS D hD C l).hom ≫ pr.hom ≫
             (C.baseMap l ≫ f₀) :=
               congrArg (fun t => pullback.snd (D.map j.hom)
                 (chartPairToStage B S hS D hD C l).hom ≫ pr.hom ≫ t) h2
-        _ = _ := by simp only; rfl))
+        _ = _ := by simp only; try rfl))
 
 include hpr in
-omit [IsCofiltered I] in
 /-- The projection `pairStageProj`, followed by the chart of `j'`, is the first projection of the
 base change `X_j ×_{X_l} (U_l ×_{X_l} U_l)`. -/
 theorem pairStageProj_comp_stageMap (j : Over l.left) :
@@ -345,7 +331,6 @@ theorem pullback_comp_eq_aux {C' : Type*} [Category C'] {P A Uj Ul Xj Xl Xi V : 
   · rw [Category.assoc, n2, hv2, Category.assoc]
 
 include hpr in
-omit [IsCofiltered I] in
 /-- The projection of the base change, followed by the chart transition to `l`, is the
 projection of the kernel pair. -/
 theorem pairStageProj_comp_transition (j : Over l.left) :
@@ -401,7 +386,6 @@ theorem comp_assoc_aux {C' : Type*} [Category C'] {T P A Ul : C'} (v : T ⟶ P) 
     v ≫ snd ≫ pr = w := by
   rw [← Category.assoc, h1, h2]
 
-omit [IsCofiltered I] in
 /-- **Every pair of morphisms into the chart of `j'` with equal composites to the stage factors
 through the base change of the kernel pair.** -/
 theorem exists_factor_pairStageProj (j : Over l.left) (T : AlgebraicSpaces B S hS)
@@ -419,8 +403,7 @@ theorem exists_factor_pairStageProj (j : Over l.left) (T : AlgebraicSpaces B S h
     congrArg (fun z => z.hom) (chartStageMap_naturality B S hS D hD C (overCompHom l j))
   have hin : (a.hom ≫ u) ≫ C.stageMap l = (b.hom ≫ u) ≫ C.stageMap l :=
     factor_aux₁ u (C.stageMap l) (C.stageMap (overStageComp l j)) (D.map j.hom) n1 hab'
-  let inner : T.obj ⟶ (stageChartPair B S hS D hD C l).obj := pullback.lift (a.hom ≫
-      u) (b.hom ≫ u) hin
+  let inner : T.1 ⟶ (stageChartPair B S hS D hD C l).1 := pullback.lift (a.hom ≫ u) (b.hom ≫ u) hin
   have hout : (a.hom ≫ C.stageMap (overStageComp l j)) ≫ D.map j.hom =
       inner ≫ (chartPairToStage B S hS D hD C l).hom :=
     factor_aux₂ u (C.stageMap l) (C.stageMap (overStageComp l j)) (D.map j.hom) n1 inner
@@ -484,11 +467,10 @@ theorem comp_eq_aux₃ {C' : Type*} [Category C'] {R Uj Ul A Xl Xi : C'} (P : R 
   rw [← h2, ← Category.assoc, h1, ← hpr]
   simp only [Category.assoc]
 
-omit [IsCofiltered I] in
 /-- The two projections of the base change of the kernel pair to the chart of `j'`, read on a
 morphism over the chart of `l`. -/
 theorem moduleHomRestrict_pairStageProj_eq {M N : Modules.{u, u} B S hS
-      (stageAlgebraicSpace B S hS D hD i).obj (stageAlgebraicSpace B S hS D hD i).property}
+      (stageAlgebraicSpace B S hS D hD i).1 (stageAlgebraicSpace B S hS D hD i).2}
     (j : Over l.left)
     (ψ : (modulePullback B S hS (chartStageToBase B S hS D hD C l)).obj M ⟶
       (modulePullback B S hS (chartStageToBase B S hS D hD C l)).obj N) :
@@ -515,11 +497,10 @@ theorem moduleHomRestrict_pairStageProj_eq {M N : Modules.{u, u} B S hS
   rw [moduleHomRestrict_homRestrict' _ _ _ (pairStageProj_comp_transition B S hS D hD C l pr hpr j),
     moduleHomRestrict_homRestrict' _ _ _ rfl, homConj_homRestrict', homConj_homConjInv]
 
-omit [IsCofiltered I] in
 /-- **The descent condition at the stage `j'`**, from the agreement of the two restrictions to the
 base change of the kernel pair. -/
 theorem descent_condition_of_pair {M N : Modules.{u, u} B S hS
-      (stageAlgebraicSpace B S hS D hD i).obj (stageAlgebraicSpace B S hS D hD i).property}
+      (stageAlgebraicSpace B S hS D hD i).1 (stageAlgebraicSpace B S hS D hD i).2}
     (j : Over l.left)
     (ψ : (modulePullback B S hS (chartStageToBase B S hS D hD C l)).obj M ⟶
       (modulePullback B S hS (chartStageToBase B S hS D hD C l)).obj N)
@@ -580,7 +561,7 @@ omit [IsCofiltered I] in
 /-- One side of the agreement at the limit: the restriction to the base change of the kernel pair
 of a projection of a descended morphism is the restriction of the given morphism on the limit. -/
 theorem homConj_limit_side {M N : Modules.{u, u} B S hS
-      (stageAlgebraicSpace B S hS D hD i).obj (stageAlgebraicSpace B S hS D hD i).property}
+      (stageAlgebraicSpace B S hS D hD i).1 (stageAlgebraicSpace B S hS D hD i).2}
     (φ : (modulePullback B S hS (limitSpaceProjection B S hS D hL hD i)).obj M ⟶
       (modulePullback B S hS (limitSpaceProjection B S hS D hL hD i)).obj N)
     (ψ : (modulePullback B S hS (chartStageToBase B S hS D hD C l)).obj M ⟶
@@ -625,8 +606,8 @@ morphism `ψ` between their inverse images to `X_j`. -/
 theorem exists_homRestrict_eq_limitProjection
     (hQc : ∀ i, IsQuasiCompactSpace B S hS (D.obj i))
     (hQs : ∀ i, IsAbsolutelyQuasiSeparated B S hS hZ (D.obj i)) (i : I)
-    {M N : Modules.{u, u} B S hS (stageAlgebraicSpace B S hS D hD i).obj
-      (stageAlgebraicSpace B S hS D hD i).property}
+    {M N : Modules.{u, u} B S hS (stageAlgebraicSpace B S hS D hD i).1
+      (stageAlgebraicSpace B S hS D hD i).2}
     (hM : M.IsFinitePresentationOnSite) (hN : N.IsFinitePresentationOnSite)
     (φ : (modulePullback B S hS (limitSpaceProjection B S hS D hL hD i)).obj M ⟶
       (modulePullback B S hS (limitSpaceProjection B S hS D hL hD i)).obj N) :
@@ -649,7 +630,7 @@ theorem exists_homRestrict_eq_limitProjection
     (chartLimitMap_comp_base B S hS D hL hD C L _).symm
     (moduleHomRestrict M N ell p (ell ≫ p) rfl φ)
   let t := stageTransition B S hS D hD l.hom
-  have hUqc : IsQuasiCompactSpace B S hS (schemeSpace (C.siteDiagram.obj l)).obj :=
+  have hUqc : IsQuasiCompactSpace B S hS (schemeSpace (C.siteDiagram.obj l)).1 :=
     isQuasiCompactSpace_yoneda_of_isAffine B S hS _ (C.isAffine_obj l)
   have hRqc := isQuasiCompactSpace_pullback_self B S hS hZ
     (chartStageMap B S hS D hD ⟨V₀, hV₀⟩ f₀ C l) hUqc (hQs l.left)

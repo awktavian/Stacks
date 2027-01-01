@@ -132,6 +132,7 @@ theorem baseChangeUnit_includeRight_apply (z : B ⊗[A] B) :
     baseChangeUnit (A := A) (A' := B) (B := CommAlgCat.of A B)
       (B' := CommAlgCat.of B (B ⊗[A] B)) Algebra.TensorProduct.includeRight z = z := by
   induction z with
+  | zero => rw [map_zero]
   | tmul b b' => rw [baseChangeUnit_tmul]; simp
   | add y z hy hz => rw [map_add, hy, hz]
 
@@ -193,11 +194,11 @@ The `B ⊗_A B`-algebra structure on `B` is the multiplication map, \
 theorem isZero_cotangentComplexDerived_of_torIndependent
     (hTor : RingTheory.TorIndependence.TorIndependent A B (B : Type u))
     {α : fundamentalVertex₁.{u, u} B (B ⊗[A] B) B ⟶ fundamentalVertex₂.{u, u} B B}
-    {β : fundamentalVertex₂.{u, u} B B ⟶ fundamentalVertex₃.{u} (B ⊗[A] B) B}
-    {γ : fundamentalVertex₃.{u} (B ⊗[A] B) B ⟶
+    {β : fundamentalVertex₂.{u, u} B B ⟶ fundamentalVertex₃.{u, u} (B ⊗[A] B) B}
+    {γ : fundamentalVertex₃.{u, u} (B ⊗[A] B) B ⟶
       (fundamentalVertex₁.{u, u} B (B ⊗[A] B) B)⟦(1 : ℤ)⟧}
     (hT : Triangle.mk α β γ ∈ distTriang (DerivedCategory (ModuleCat.{u} B)))
-    (hCot : IsZero (fundamentalVertex₃.{u} (B ⊗[A] B) B)) :
+    (hCot : IsZero (fundamentalVertex₃.{u, u} (B ⊗[A] B) B)) :
     IsZero (cotangentComplexDerived.{u, u} A (CommAlgCat.of A B)) :=
   IsZero.of_iso
     (Triangle.isZero₁_of_isZero₂₃ _ hT (isZero_cotangentComplex_self B) hCot)

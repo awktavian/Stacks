@@ -14,9 +14,9 @@ in the complex. This file constructs that functoriality and proves that the char
 by the determinants of the restrictions of `a` to the charts of `V` and of `W` commutes.
 
 Together with the transitivity of
-`StacksFrontier/AlgebraicGeometry/DeterminantTwoTermChartTrans.lean` this is what makes the family
-of determinants on the charts a functor of `L`, which is the last structural input the determinant
-of Stacks 0FJX on an arbitrary scheme needs from the affine case.
+`StacksFrontier/AlgebraicGeometry/DeterminantTwoTermChartTrans.lean` this is what makes the family of
+determinants on the charts a functor of `L`, which is the last structural input the determinant of
+Stacks 0FJX on an arbitrary scheme needs from the affine case.
 
 ## Main definitions
 
@@ -154,7 +154,7 @@ theorem detBaseChangeIso_natural (φ : R →+* A)
   refine LinearMap.ext fun t => ?_
   have hbase := LinearMap.congr_fun (detBaseChange_detIsoEquiv φ hφ c) t
   simp only [LinearMap.comp_apply, LinearEquiv.coe_coe] at hbase
-  change detIsoEquiv e₂.symm
+  show detIsoEquiv e₂.symm
       (detBaseChange φ hφ K₂ (LinearMap.baseChange A (detIsoEquiv c).toLinearMap t)) =
     detIsoEquiv c' (detIsoEquiv e₁.symm (detBaseChange φ hφ K₁ t))
   rw [← hbase, ← LinearEquiv.trans_apply, ← detIsoEquiv_trans, hiso, detIsoEquiv_trans,
@@ -224,31 +224,31 @@ a full subcategory being those of the ambient category, and
 def chartComplexIso {L K : PerfectTwoTermAmplitude X} (a : L.obj ≅ K.obj) (V : X.affineOpens) :
     (chartComplex L V).obj ≅ (chartComplex K V).obj :=
   let e : chartObj L V ≅ chartObj K V :=
-    ObjectProperty.isoMk _ ((derivedPullback V.property.fromSpec.toLRSHom.toShHom).mapIso a)
-  (perfectTwoTermComplexProperty Γ(X, (V.val : X.Opens))).ι.mapIso
-    ((tildeSourceEquivalence Γ(X, (V.val : X.Opens))).inverse.mapIso e)
+    ObjectProperty.isoMk _ ((derivedPullback V.2.fromSpec.toLRSHom.toShHom).mapIso a)
+  (perfectTwoTermComplexProperty Γ(X, (V.1 : X.Opens))).ι.mapIso
+    ((tildeSourceEquivalence Γ(X, (V.1 : X.Opens))).inverse.mapIso e)
 
 /-- **The chart complex of the identity isomorphism is the identity.** -/
 theorem chartComplexIso_refl (L : PerfectTwoTermAmplitude X) (V : X.affineOpens) :
     chartComplexIso (Iso.refl L.obj) V = Iso.refl _ :=
-  liftIso_refl (derivedPullback V.property.fromSpec.toLRSHom.toShHom)
-    (IsPerfectTwoTermAmplitude (Spec Γ(X, (V.val : X.Opens))))
-    (tildeSourceEquivalence Γ(X, (V.val : X.Opens))).inverse
-    (perfectTwoTermComplexProperty Γ(X, (V.val : X.Opens))).ι
-    L.obj (derivedPullbackObj V.property.fromSpec L).property
+  liftIso_refl (derivedPullback V.2.fromSpec.toLRSHom.toShHom)
+    (IsPerfectTwoTermAmplitude (Spec Γ(X, (V.1 : X.Opens))))
+    (tildeSourceEquivalence Γ(X, (V.1 : X.Opens))).inverse
+    (perfectTwoTermComplexProperty Γ(X, (V.1 : X.Opens))).ι
+    L.obj (derivedPullbackObj V.2.fromSpec L).property
 
 /-- **The chart complex of a composite of isomorphisms is the composite of the chart
 complexes.** -/
 theorem chartComplexIso_trans {L K M : PerfectTwoTermAmplitude X} (a : L.obj ≅ K.obj)
     (b : K.obj ≅ M.obj) (V : X.affineOpens) :
     chartComplexIso (a ≪≫ b) V = chartComplexIso a V ≪≫ chartComplexIso b V :=
-  liftIso_trans (derivedPullback V.property.fromSpec.toLRSHom.toShHom)
-    (IsPerfectTwoTermAmplitude (Spec Γ(X, (V.val : X.Opens))))
-    (tildeSourceEquivalence Γ(X, (V.val : X.Opens))).inverse
-    (perfectTwoTermComplexProperty Γ(X, (V.val : X.Opens))).ι
-    (derivedPullbackObj V.property.fromSpec L).property
-    (derivedPullbackObj V.property.fromSpec K).property
-    (derivedPullbackObj V.property.fromSpec M).property a b
+  liftIso_trans (derivedPullback V.2.fromSpec.toLRSHom.toShHom)
+    (IsPerfectTwoTermAmplitude (Spec Γ(X, (V.1 : X.Opens))))
+    (tildeSourceEquivalence Γ(X, (V.1 : X.Opens))).inverse
+    (perfectTwoTermComplexProperty Γ(X, (V.1 : X.Opens))).ι
+    (derivedPullbackObj V.2.fromSpec L).property
+    (derivedPullbackObj V.2.fromSpec K).property
+    (derivedPullbackObj V.2.fromSpec M).property a b
 
 /-! ### The structural comparisons are natural in the complex -/
 
@@ -263,14 +263,14 @@ pushed into the derived category by the inclusion of the source category; the in
 subcategory sends a composite to the composite definitionally, so no splitting step is needed. -/
 theorem tildeChartComplexIso_natural {L K : PerfectTwoTermAmplitude X} (a : L.obj ≅ K.obj)
     (V : X.affineOpens) :
-    (tilde.functor Γ(X, (V.val : X.Opens))).mapDerivedCategory.map (chartComplexIso a V).hom ≫
-        (tildeChartComplexIso V.property K).hom =
-      (tildeChartComplexIso V.property L).hom ≫
-        (derivedPullback V.property.fromSpec.toLRSHom.toShHom).map a.hom :=
+    (tilde.functor Γ(X, (V.1 : X.Opens))).mapDerivedCategory.map (chartComplexIso a V).hom ≫
+        (tildeChartComplexIso V.2 K).hom =
+      (tildeChartComplexIso V.2 L).hom ≫
+        (derivedPullback V.2.fromSpec.toLRSHom.toShHom).map a.hom :=
   let e : chartObj L V ≅ chartObj K V :=
-    ObjectProperty.isoMk _ ((derivedPullback V.property.fromSpec.toLRSHom.toShHom).mapIso a)
-  (IsPerfectTwoTermAmplitude (Spec Γ(X, (V.val : X.Opens)))).ι.congr_map
-    ((tildeSourceEquivalence Γ(X, (V.val : X.Opens))).counitIso.hom.naturality e.hom)
+    ObjectProperty.isoMk _ ((derivedPullback V.2.fromSpec.toLRSHom.toShHom).mapIso a)
+  (IsPerfectTwoTermAmplitude (Spec Γ(X, (V.1 : X.Opens)))).ι.congr_map
+    ((tildeSourceEquivalence Γ(X, (V.1 : X.Opens))).counitIso.hom.naturality e.hom)
 
 /-- **The factorisation of the restriction to a chart through a larger chart is natural in the
 complex.** For affine opens `V ≤ W` of `X`,
@@ -363,29 +363,26 @@ factorisation of `AlgebraicGeometry.DeterminantTwoTerm.chartPullbackObjIso_natur
 affine comparison square of [Stacks, Tag 08DW] part (2), which cancels. -/
 theorem sourceComplexRestrictionIso_natural {L K : PerfectTwoTermAmplitude X}
     (a : L.obj ≅ K.obj) {V W : X.affineOpens} (h : V ≤ W) :
-    (sourceComplexRestrictionIso V.property W.property (AffineOpensGlue.coe_le_coe h) L).hom ≫
+    (sourceComplexRestrictionIso V.2 W.2 (AffineOpensGlue.coe_le_coe h) L).hom ≫
         (totalDerivedExtensionScalars.{u, u, u} (affineRestriction X h).hom).functor.map
           (chartComplexIso a W).hom =
       (chartComplexIso a V).hom ≫
-        (sourceComplexRestrictionIso V.property W.property (AffineOpensGlue.coe_le_coe h)
-            K).hom := by
+        (sourceComplexRestrictionIso V.2 W.2 (AffineOpensGlue.coe_le_coe h) K).hom := by
   refine (AlgebraicGeometry.StandardModel.mapDerivedCategoryFullyFaithful
-    Γ(X, (V.val : X.Opens))).map_injective ?_
-  refine (mapCompTwo (tilde.functor Γ(X, (V.val : X.Opens))).mapDerivedCategory _ _).trans
+    Γ(X, (V.1 : X.Opens))).map_injective ?_
+  refine (mapCompTwo (tilde.functor Γ(X, (V.1 : X.Opens))).mapDerivedCategory _ _).trans
     (Eq.trans ?_
-      (mapCompTwo (tilde.functor Γ(X, (V.val : X.Opens))).mapDerivedCategory _ _).symm)
+      (mapCompTwo (tilde.functor Γ(X, (V.1 : X.Opens))).mapDerivedCategory _ _).symm)
   exact naturalChase (specDerivedPullback (affineRestriction X h))
-    (mapDerivedCategory_map_sourceComplexRestrictionIso V.property W.property
-        (AffineOpensGlue.coe_le_coe h) L)
+    (mapDerivedCategory_map_sourceComplexRestrictionIso V.2 W.2 (AffineOpensGlue.coe_le_coe h) L)
     (mapDerivedCategory_map_totalDerivedExtensionScalars_map (affineRestriction X h)
       (chartComplexIso a W).hom)
-    (mapDerivedCategory_map_sourceComplexRestrictionIso V.property W.property
-        (AffineOpensGlue.coe_le_coe h) K)
+    (mapDerivedCategory_map_sourceComplexRestrictionIso V.2 W.2 (AffineOpensGlue.coe_le_coe h) K)
     (tildeChartComplexIso_natural a V)
-    (chartPullbackObjIso_natural V.property W.property (AffineOpensGlue.coe_le_coe h) a.hom)
+    (chartPullbackObjIso_natural V.2 W.2 (AffineOpensGlue.coe_le_coe h) a.hom)
     (tildeChartComplexIso_natural a W)
-    ((AlgebraicGeometry.StandardModel.affinePullbackComparison Γ(X, (W.val : X.Opens))
-      Γ(X, (V.val : X.Opens)) (affineRestriction X h)).hom_inv_id_app
+    ((AlgebraicGeometry.StandardModel.affinePullbackComparison Γ(X, (W.1 : X.Opens))
+      Γ(X, (V.1 : X.Opens)) (affineRestriction X h)).hom_inv_id_app
         (chartComplex L W).obj)
 
 /-! ### The chart comparison of determinants is natural in the complex -/
@@ -402,20 +399,20 @@ compatibility hypothesis on the identifications of the chart complexes is
 `AlgebraicGeometry.DeterminantTwoTerm.sourceComplexRestrictionIso_natural`. -/
 theorem chartDetModuleIso_natural {L K : PerfectTwoTermAmplitude X} (a : L.obj ≅ K.obj)
     {V W : X.affineOpens} (h : V ≤ W) :
-    letI : Algebra Γ(X, (W.val : X.Opens)) Γ(X, (V.val : X.Opens)) :=
+    letI : Algebra Γ(X, (W.1 : X.Opens)) Γ(X, (V.1 : X.Opens)) :=
       (affineRestriction X h).hom.toAlgebra
-    haveI : Module.Flat Γ(X, (W.val : X.Opens)) Γ(X, (V.val : X.Opens)) :=
-      V.property.moduleFlat_presheaf_map W.property (AffineOpensGlue.coe_le_coe h)
+    haveI : Module.Flat Γ(X, (W.1 : X.Opens)) Γ(X, (V.1 : X.Opens)) :=
+      V.2.moduleFlat_presheaf_map W.2 (AffineOpensGlue.coe_le_coe h)
     (chartDetModuleIso K h).toLinearMap ∘ₗ
-        LinearMap.baseChange Γ(X, (V.val : X.Opens))
+        LinearMap.baseChange Γ(X, (V.1 : X.Opens))
           (detLinearEquivOfIso (chartComplexIso a W)).toLinearMap =
       (detLinearEquivOfIso (chartComplexIso a V)).toLinearMap ∘ₗ
         (chartDetModuleIso L h).toLinearMap :=
   detBaseChangeIso_natural (affineRestriction X h).hom
-    (V.property.moduleFlat_presheaf_map W.property (AffineOpensGlue.coe_le_coe h))
+    (V.2.moduleFlat_presheaf_map W.2 (AffineOpensGlue.coe_le_coe h))
     (chartComplex L W) (chartComplex K W) (chartComplex L V) (chartComplex K V)
-    (sourceComplexRestrictionIso V.property W.property (AffineOpensGlue.coe_le_coe h) L)
-    (sourceComplexRestrictionIso V.property W.property (AffineOpensGlue.coe_le_coe h) K)
+    (sourceComplexRestrictionIso V.2 W.2 (AffineOpensGlue.coe_le_coe h) L)
+    (sourceComplexRestrictionIso V.2 W.2 (AffineOpensGlue.coe_le_coe h) K)
     (chartComplexIso a W) (chartComplexIso a V)
     (sourceComplexRestrictionIso_natural a h).symm
 

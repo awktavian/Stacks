@@ -142,7 +142,8 @@ theorem exists_situation_of_cube
   have kCA : ∀ x, kC (s.AtoC x) = σA x := fun x ↦ (congrArg kC (hAC x)).trans (hkC2 x)
   have hDtoC : ∀ z, kC (s.DtoC z) = eD (kD z) := by
     intro z
-    induction z using TensorProduct.inductionOn with
+    induction z using TensorProduct.induction_on with
+    | zero => simp only [map_zero]
     | tmul d x =>
       have hmul : (d ⊗ₜ[base.fibreProduct] x : s.D) = s.toD d * s.BtoD x := by
         rw [htD, hBD, Algebra.TensorProduct.tmul_mul_tmul, mul_one, one_mul]
@@ -153,7 +154,8 @@ theorem exists_situation_of_cube
     | add z w hz hw => simp only [map_add, hz, hw]
   have hC'toC : ∀ z, kC (s.C'toC z) = eC' (kC' z) := by
     intro z
-    induction z using TensorProduct.inductionOn with
+    induction z using TensorProduct.induction_on with
+    | zero => simp only [map_zero]
     | tmul d x =>
       have hmul : (d ⊗ₜ[base.fibreProduct] x : s.C') = s.toC' d * s.A'toC' x := by
         rw [htC', hA'C', Algebra.TensorProduct.tmul_mul_tmul, mul_one, one_mul]
@@ -249,7 +251,7 @@ theorem exists_cubeCompatiblePairs :
         (∀ (z : s.D) (n : Xc.fst), eDx (z • n) = kD z • eDx n) ∧
         (∀ m m' : Xc.snd, eAx (m + m') = eAx m + eAx m') ∧
         (∀ (z : s.C') (m : Xc.snd), eAx (z • m) = kC' z • eAx m) ∧
-        (∀ p, eDx (E p).val.1 = π₁ p) ∧ (∀ p, eAx (E p).val.2 = π₂ p) := by
+        (∀ p, eDx (E p).1.1 = π₁ p) ∧ (∀ p, eAx (E p).1.2 = π₂ p) := by
   obtain ⟨I, base, s, eB, kD, kC', kC, hD', -, -, hkD1, hkD2, hkC'1, hkC'2, hDC, hC'C⟩ :=
     exists_situation_of_cube h
   obtain ⟨Xc, eDx, eAx, hDadd, hDsmul, hAadd, hAsmul, hiff⟩ :=
@@ -263,15 +265,15 @@ theorem exists_cubeCompatiblePairs :
       s.relativeSquare_comm Xc := fun p => ⟨(eDx.symm (π₁ p), eAx.symm (π₂ p)), hmem p⟩
   have hbij : Function.Bijective toFun := by
     refine ⟨fun p q hpq => hinj p q ?_ ?_, fun q => ?_⟩
-    · have := congrArg (fun z => eDx z.val.1) hpq
+    · have := congrArg (fun z => eDx z.1.1) hpq
       simpa [toFun] using this
-    · have := congrArg (fun z => eAx z.val.2) hpq
+    · have := congrArg (fun z => eAx z.1.2) hpq
       simpa [toFun] using this
-    · obtain ⟨p, hp1, hp2⟩ := hsurj (eDx q.val.1) (eAx q.val.2) ((hiff _ _).1 q.property)
+    · obtain ⟨p, hp1, hp2⟩ := hsurj (eDx q.1.1) (eAx q.1.2) ((hiff _ _).1 q.2)
       refine ⟨p, Subtype.ext (Prod.ext ?_ ?_)⟩
-      · change eDx.symm (π₁ p) = q.val.1
+      · change eDx.symm (π₁ p) = q.1.1
         rw [hp1, Equiv.symm_apply_apply]
-      · change eAx.symm (π₂ p) = q.val.2
+      · change eAx.symm (π₂ p) = q.1.2
         rw [hp2, Equiv.symm_apply_apply]
   let E : P ≃ₗ[D'] MilnorPatching.compatiblePairsModule.{u} s.toD s.toC' s.DtoC s.C'toC
       s.relativeSquare_comm Xc := LinearEquiv.ofBijective

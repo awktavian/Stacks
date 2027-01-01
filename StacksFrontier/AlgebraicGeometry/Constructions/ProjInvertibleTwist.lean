@@ -148,7 +148,7 @@ theorem exists_unit_smul_of_bijective_toSpanSingleton {M : Type u} [AddCommGroup
   obtain ⟨v, hv⟩ := hg'.surjective g
   have hu' : u • g = g' := hu
   have h1 : v * u = 1 := hg.injective <| by
-    change (v * u) • g = (1 : R) • g
+    show (v * u) • g = (1 : R) • g
     rw [mul_smul, hu', one_smul]
     exact hv
   exact ⟨⟨u, v, (mul_comm u v).trans h1, h1⟩, hu'.symm⟩
@@ -210,11 +210,11 @@ private theorem bijective_toSpanSingleton_zero_aux :
   have hval : ∀ r : R,
       ((LinearMap.toSpanSingleton R (𝓛 0) ⟨1, h𝓛.one_mem_zero⟩) r : T) = algebraMap R T r := by
     intro r
-    change r • (1 : T) = algebraMap R T r
+    show r • (1 : T) = algebraMap R T r
     rw [Algebra.smul_def, mul_one]
   refine ⟨fun r s hrs => h𝓛.algebraMap_injective ?_, fun x => ?_⟩
   · rw [← hval r, ← hval s, hrs]
-  · have hx : (x : T) ∈ (1 : Submodule R T) := by rw [← h𝓛.degree_zero]; exact x.property
+  · have hx : (x : T) ∈ (1 : Submodule R T) := by rw [← h𝓛.degree_zero]; exact x.2
     obtain ⟨r, hr⟩ := Submodule.mem_one.mp hx
     exact ⟨r, Subtype.ext ((hval r).trans hr)⟩
 
@@ -272,9 +272,7 @@ structure InvertibleTwist (𝒜 : ℕ → Submodule R A) [GradedAlgebra 𝒜] (�
   /-- The comparison carries a product of pure tensors to the product. -/
   piece_mul (i j : ℕ) (x : 𝒜 i) (y : 𝒜 j) (l : 𝓛 i) (m : 𝓛 j)
       (hlm : (l : T) * m ∈ 𝓛 (i + j)) :
-    (piece (i + j)
-        (⟨(x : A) * y, SetLike.mul_mem_graded x.property y.property⟩ ⊗ₜ[R]
-        ⟨(l : T) * m, hlm⟩) : B) =
+    (piece (i + j) (⟨(x : A) * y, SetLike.mul_mem_graded x.2 y.2⟩ ⊗ₜ[R] ⟨(l : T) * m, hlm⟩) : B) =
       (piece i (x ⊗ₜ[R] l) : B) * (piece j (y ⊗ₜ[R] m) : B)
   /-- The comparison carries the pure tensor of the units to the unit. -/
   piece_one (h0 : (1 : T) ∈ 𝓛 0) :
@@ -289,7 +287,7 @@ variable {𝒜 : ℕ → Submodule R A} [GradedAlgebra 𝒜] {𝓛 : ℕ → Sub
 
 /-- Multiplicativity of `x ↦ x ⊗ ℓ ^ d` on pieces, for any `ℓ ∈ 𝓛 1`. -/
 private theorem piece_pow_mul (i j : ℕ) (x : 𝒜 i) (y : 𝒜 j) :
-    (tw.piece (i + j) (⟨(x : A) * y, SetLike.mul_mem_graded x.property y.property⟩ ⊗ₜ[R]
+    (tw.piece (i + j) (⟨(x : A) * y, SetLike.mul_mem_graded x.2 y.2⟩ ⊗ₜ[R]
         ⟨ℓ ^ (i + j), h𝓛.pow_mem hℓ (i + j)⟩) : B) =
       (tw.piece i (x ⊗ₜ[R] ⟨ℓ ^ i, h𝓛.pow_mem hℓ i⟩) : B) *
         (tw.piece j (y ⊗ₜ[R] ⟨ℓ ^ j, h𝓛.pow_mem hℓ j⟩) : B) := by
@@ -326,8 +324,7 @@ theorem pieceEquiv_apply (d : ℕ) (x : 𝒜 d) :
 
 /-- The comparison of pieces is multiplicative. -/
 theorem pieceEquiv_gMul (i j : ℕ) (x : 𝒜 i) (y : 𝒜 j) :
-    (tw.pieceEquiv h𝓛 hgen (i + j)
-        ⟨(x : A) * y, SetLike.mul_mem_graded x.property y.property⟩ : B) =
+    (tw.pieceEquiv h𝓛 hgen (i + j) ⟨(x : A) * y, SetLike.mul_mem_graded x.2 y.2⟩ : B) =
       (tw.pieceEquiv h𝓛 hgen i x : B) * (tw.pieceEquiv h𝓛 hgen j y : B) := by
   rw [tw.pieceEquiv_apply h𝓛 hgen, tw.pieceEquiv_apply h𝓛 hgen, tw.pieceEquiv_apply h𝓛 hgen]
   exact tw.piece_pow_mul h𝓛 (hℓ := hℓ) i j x y
@@ -366,14 +363,14 @@ def twistHom : 𝒜 →+*ᵍ ℬ where
   map_mem {i x} hx := by
     change tw.twistAux h𝓛 hgen (DirectSum.decompose 𝒜 x) ∈ ℬ i
     rw [DirectSum.decompose_of_mem 𝒜 hx, tw.twistAux_of h𝓛 hgen]
-    exact (tw.pieceEquiv h𝓛 hgen i ⟨x, hx⟩).property
+    exact (tw.pieceEquiv h𝓛 hgen i ⟨x, hx⟩).2
 
 /-- On a homogeneous element of degree `d`, `twistHom` is the comparison of pieces in degree
 `d`. -/
 theorem twistHom_coe (d : ℕ) (x : 𝒜 d) :
     tw.twistHom h𝓛 hgen (x : A) = (tw.pieceEquiv h𝓛 hgen d x : B) := by
-  change tw.twistAux h𝓛 hgen (DirectSum.decompose 𝒜 (x : A)) = _
-  rw [DirectSum.decompose_of_mem 𝒜 x.property, tw.twistAux_of h𝓛 hgen]
+  show tw.twistAux h𝓛 hgen (DirectSum.decompose 𝒜 (x : A)) = _
+  rw [DirectSum.decompose_of_mem 𝒜 x.2, tw.twistAux_of h𝓛 hgen]
 
 /-- `twistHom` sends an element `a ∈ 𝒜 i` to the piece of `ℬ i` given by `a ⊗ ℓ ^ i`. -/
 theorem twistHom_apply_of_mem {i : ℕ} {a : A} (ha : a ∈ 𝒜 i) :
@@ -426,13 +423,13 @@ def twistAuxInv : (⨁ d, (ℬ d)) →+* A :=
       rw [← h, LinearEquiv.symm_apply_apply])
     fun {i j} y z ↦ by
       change ((tw.pieceEquiv h𝓛 hgen (i + j)).symm
-        ⟨(y : B) * z, SetLike.mul_mem_graded y.property z.property⟩ : A) = _
+        ⟨(y : B) * z, SetLike.mul_mem_graded y.2 z.2⟩ : A) = _
       have key : (tw.pieceEquiv h𝓛 hgen (i + j))
           ⟨(((tw.pieceEquiv h𝓛 hgen i).symm y : 𝒜 i) : A) *
             (((tw.pieceEquiv h𝓛 hgen j).symm z : 𝒜 j) : A),
-            SetLike.mul_mem_graded ((tw.pieceEquiv h𝓛 hgen i).symm y).property
-              ((tw.pieceEquiv h𝓛 hgen j).symm z).property⟩ =
-          ⟨(y : B) * z, SetLike.mul_mem_graded y.property z.property⟩ := by
+            SetLike.mul_mem_graded ((tw.pieceEquiv h𝓛 hgen i).symm y).2
+              ((tw.pieceEquiv h𝓛 hgen j).symm z).2⟩ =
+          ⟨(y : B) * z, SetLike.mul_mem_graded y.2 z.2⟩ := by
         refine Subtype.ext ?_
         rw [tw.pieceEquiv_gMul h𝓛 hgen i j, LinearEquiv.apply_symm_apply,
           LinearEquiv.apply_symm_apply]
@@ -452,14 +449,14 @@ def twistHomInv : ℬ →+*ᵍ 𝒜 where
   map_mem {i y} hy := by
     change tw.twistAuxInv h𝓛 hgen (DirectSum.decompose ℬ y) ∈ 𝒜 i
     rw [DirectSum.decompose_of_mem ℬ hy, tw.twistAuxInv_of h𝓛 hgen]
-    exact ((tw.pieceEquiv h𝓛 hgen i).symm ⟨y, hy⟩).property
+    exact ((tw.pieceEquiv h𝓛 hgen i).symm ⟨y, hy⟩).2
 
 /-- On a homogeneous element of degree `d`, `twistHomInv` is the inverse of the comparison of
 pieces in degree `d`. -/
 theorem twistHomInv_coe (d : ℕ) (y : ℬ d) :
     tw.twistHomInv h𝓛 hgen (y : B) = ((tw.pieceEquiv h𝓛 hgen d).symm y : A) := by
-  change tw.twistAuxInv h𝓛 hgen (DirectSum.decompose ℬ (y : B)) = _
-  rw [DirectSum.decompose_of_mem ℬ y.property, tw.twistAuxInv_of h𝓛 hgen]
+  show tw.twistAuxInv h𝓛 hgen (DirectSum.decompose ℬ (y : B)) = _
+  rw [DirectSum.decompose_of_mem ℬ y.2, tw.twistAuxInv_of h𝓛 hgen]
 
 /-- `twistHomInv` is a left inverse of `twistHom`. -/
 theorem twistHomInv_comp_twistHom :
@@ -558,7 +555,7 @@ theorem projTwist_eq_of_generators {ℓ' : T} {hℓ' : ℓ' ∈ 𝓛 1}
   have hw' : (algebraMap R B ((u⁻¹ : Rˣ) : R)) ∈ ℬ 0 := SetLike.algebraMap_mem_graded ℬ _
   have hww' : algebraMap R B (u : R) * algebraMap R B ((u⁻¹ : Rˣ) : R) = 1 := by
     rw [← map_mul, u.mul_inv, map_one]
-  change AlgebraicGeometry.Proj.map _ (tw.irrelevant_le_map_twistHom h𝓛 hgen') =
+  show AlgebraicGeometry.Proj.map _ (tw.irrelevant_le_map_twistHom h𝓛 hgen') =
     AlgebraicGeometry.Proj.map _ (tw.irrelevant_le_map_twistHom h𝓛 hgen)
   refine Proj_map_eq_of_target_degreeScale 𝒜 hw hw' hww' _ _
     (tw.irrelevant_le_map_twistHom h𝓛 hgen)
@@ -566,7 +563,7 @@ theorem projTwist_eq_of_generators {ℓ' : T} {hℓ' : ℓ' ∈ 𝓛 1}
   have hpow : (⟨ℓ' ^ i, h𝓛.pow_mem hℓ' i⟩ : 𝓛 i) =
       ((u : R) ^ i) • (⟨ℓ ^ i, h𝓛.pow_mem hℓ i⟩ : 𝓛 i) := by
     refine Subtype.ext ?_
-    change ℓ' ^ i = ((u : R) ^ i) • ℓ ^ i
+    show ℓ' ^ i = ((u : R) ^ i) • ℓ ^ i
     rw [hu', smul_pow]
   rw [tw.twistHom_apply_of_mem h𝓛 hgen' ha, tw.twistHom_apply_of_mem h𝓛 hgen ha, hpow,
     TensorProduct.tmul_smul, map_smul, Submodule.coe_smul, ← map_pow, Algebra.smul_def]
@@ -606,7 +603,7 @@ theorem pieceMap_apply (hℓ : ℓ ∈ 𝓛 1) (d : ℕ) (x : 𝒜 d) :
 
 /-- The unconditional comparison of pieces is multiplicative. -/
 theorem pieceMap_gMul (hℓ : ℓ ∈ 𝓛 1) (i j : ℕ) (x : 𝒜 i) (y : 𝒜 j) :
-    (tw.pieceMap h𝓛 hℓ (i + j) ⟨(x : A) * y, SetLike.mul_mem_graded x.property y.property⟩ : B) =
+    (tw.pieceMap h𝓛 hℓ (i + j) ⟨(x : A) * y, SetLike.mul_mem_graded x.2 y.2⟩ : B) =
       (tw.pieceMap h𝓛 hℓ i x : B) * (tw.pieceMap h𝓛 hℓ j y : B) := by
   rw [tw.pieceMap_apply h𝓛 hℓ, tw.pieceMap_apply h𝓛 hℓ, tw.pieceMap_apply h𝓛 hℓ]
   exact tw.piece_pow_mul h𝓛 (hℓ := hℓ) i j x y
@@ -642,14 +639,14 @@ def twistHomOf (hℓ : ℓ ∈ 𝓛 1) : 𝒜 →+*ᵍ ℬ where
   map_mem {i x} hx := by
     change tw.twistAuxOf h𝓛 hℓ (DirectSum.decompose 𝒜 x) ∈ ℬ i
     rw [DirectSum.decompose_of_mem 𝒜 hx, tw.twistAuxOf_of h𝓛 hℓ]
-    exact (tw.pieceMap h𝓛 hℓ i ⟨x, hx⟩).property
+    exact (tw.pieceMap h𝓛 hℓ i ⟨x, hx⟩).2
 
 /-- On a homogeneous element of degree `d`, `twistHomOf` is the comparison of pieces
 `pieceMap d`. -/
 theorem twistHomOf_coe (hℓ : ℓ ∈ 𝓛 1) (d : ℕ) (x : 𝒜 d) :
     tw.twistHomOf h𝓛 hℓ (x : A) = (tw.pieceMap h𝓛 hℓ d x : B) := by
-  change tw.twistAuxOf h𝓛 hℓ (DirectSum.decompose 𝒜 (x : A)) = _
-  rw [DirectSum.decompose_of_mem 𝒜 x.property, tw.twistAuxOf_of h𝓛 hℓ]
+  show tw.twistAuxOf h𝓛 hℓ (DirectSum.decompose 𝒜 (x : A)) = _
+  rw [DirectSum.decompose_of_mem 𝒜 x.2, tw.twistAuxOf_of h𝓛 hℓ]
 
 /-- `twistHomOf` sends an element `a ∈ 𝒜 i` to the piece of `ℬ i` given by `a ⊗ ℓ ^ i`. -/
 theorem twistHomOf_apply_of_mem (hℓ : ℓ ∈ 𝓛 1) {i : ℕ} {a : A} (ha : a ∈ 𝒜 i) :
@@ -851,7 +848,8 @@ theorem smul_pow_eq_dualPow_smul (μ : (𝓛 1) →ₗ[R] R) (hℓ : ℓ ∈ �
       intro m
       obtain ⟨x, hx⟩ := (h𝓛.mulEquiv d 1).surjective m
       subst hx
-      induction x using TensorProduct.inductionOn with
+      induction x using TensorProduct.induction_on with
+      | zero => simp
       | tmul u v =>
           have hv : (μ ⟨ℓ, hℓ⟩) • (v : T) = (μ v) • ℓ :=
             congrArg Subtype.val (h𝓛.smul_comm_of_dual μ ⟨ℓ, hℓ⟩ v)
@@ -900,8 +898,9 @@ theorem exists_pieceMap_eq_smul (μ : (𝓛 1) →ₗ[R] R) (hℓ : ℓ ∈ 𝓛
     ∃ x : 𝒜 d, (μ ⟨ℓ, hℓ⟩) ^ d • y = tw.pieceMap h𝓛 hℓ d x := by
   obtain ⟨z, rfl⟩ := (tw.piece d).surjective y
   induction z with
+  | zero => exact ⟨0, by simp⟩
   | tmul a m =>
-      obtain ⟨c, hc⟩ := h𝓛.exists_smul_pow_eq μ hℓ d (m : T) m.property
+      obtain ⟨c, hc⟩ := h𝓛.exists_smul_pow_eq μ hℓ d (m : T) m.2
       refine ⟨c • a, ?_⟩
       have h3 : ((μ ⟨ℓ, hℓ⟩) ^ d • m) = c • (⟨ℓ ^ d, h𝓛.pow_mem hℓ d⟩ : 𝓛 d) := Subtype.ext hc
       have h4 : (μ ⟨ℓ, hℓ⟩) ^ d • (a ⊗ₜ[R] m) =
@@ -936,7 +935,7 @@ theorem exists_mem_twistHomOf_eq_smul (μ : (𝓛 1) →ₗ[R] R) (hℓ : ℓ �
     (hy : y ∈ ℬ d) :
     ∃ x : A, x ∈ 𝒜 d ∧ (μ ⟨ℓ, hℓ⟩) ^ d • y = tw.twistHomOf h𝓛 hℓ x := by
   obtain ⟨x, hx⟩ := tw.exists_pieceMap_eq_smul h𝓛 μ hℓ d ⟨y, hy⟩
-  refine ⟨(x : A), x.property, ?_⟩
+  refine ⟨(x : A), x.2, ?_⟩
   rw [tw.twistHomOf_coe h𝓛 hℓ d x, ← hx, Submodule.coe_smul]
 
 /-- **The comparison homomorphism attached to `ℓ` is injective on the degree-`d` piece after
@@ -971,14 +970,14 @@ theorem crossComm_twistHomOf (hℓ : ℓ ∈ 𝓛 1) (hℓ' : ℓ' ∈ 𝓛 1) :
 /-- **The standard opens `D₊(ψ_ℓ f)` cover `Proj ℬ`**, as `ℓ` ranges over `𝓛 1` and `f` over the
 homogeneous elements of `𝒜` of positive degree. -/
 theorem iSup_basicOpen_twistHomOf_eq_top [Module.Invertible R (𝓛 1)] :
-    (⨆ p : (𝓛 1) × MapIndex 𝒜, Proj.basicOpen ℬ (tw.twistHomOf h𝓛 p.1.property p.2.2.1)) = ⊤ := by
+    (⨆ p : (𝓛 1) × MapIndex 𝒜, Proj.basicOpen ℬ (tw.twistHomOf h𝓛 p.1.2 p.2.2.1)) = ⊤ := by
   obtain ⟨s, hs⟩ := exists_finset_dual_sum_eq_one (R := R) (𝓛 1)
   refine top_le_iff.mp fun q _ => ?_
   obtain ⟨n, b, hn, hb, hbq⟩ := exists_homogeneous_pos_notMem ℬ q
   obtain ⟨p, -, hpq⟩ := exists_notMem_of_sum_eq_one (C := B) hs
     (q : ProjectiveSpectrum ℬ).isPrime.ne_top
-  obtain ⟨x, hx, hxb⟩ := tw.exists_mem_twistHomOf_eq_smul h𝓛 p.1 p.2.property n hb
-  have hne : tw.twistHomOf h𝓛 p.2.property x ∉
+  obtain ⟨x, hx, hxb⟩ := tw.exists_mem_twistHomOf_eq_smul h𝓛 p.1 p.2.2 n hb
+  have hne : tw.twistHomOf h𝓛 p.2.2 x ∉
       (q : ProjectiveSpectrum ℬ).asHomogeneousIdeal.toIdeal := by
     rw [← hxb, Algebra.smul_def, map_pow]
     refine fun hmem => ?_
@@ -1029,11 +1028,11 @@ theorem inf_basicOpen_le_basicOpen_twistHomOf (hℓ : ℓ ∈ 𝓛 1) (hℓ' : �
 /-- The family of charts covering `Proj ℬ`: `D₊(ψ_ℓ f)` for a degree-one `ℓ` of the family and a
 homogeneous `f` of `𝒜` of positive degree. -/
 abbrev chartFamily : ((𝓛 1) × MapIndex 𝒜) → (AlgebraicGeometry.Proj ℬ).Opens :=
-  fun p => Proj.basicOpen ℬ (tw.twistHomOf h𝓛 p.1.property p.2.2.1)
+  fun p => Proj.basicOpen ℬ (tw.twistHomOf h𝓛 p.1.2 p.2.2.1)
 
 /-- The chart indexed by `(ℓ, f)` is the basic open set `D₊(ψ_ℓ f)` of `Proj ℬ`. -/
 theorem chartFamily_apply (p : (𝓛 1) × MapIndex 𝒜) :
-    tw.chartFamily h𝓛 p = Proj.basicOpen ℬ (tw.twistHomOf h𝓛 p.1.property p.2.2.1) := rfl
+    tw.chartFamily h𝓛 p = Proj.basicOpen ℬ (tw.twistHomOf h𝓛 p.1.2 p.2.2.1) := rfl
 
 /-- For an invertible module `𝓛 1`, the charts `chartFamily` cover `Proj ℬ`. -/
 theorem iSup_chartFamily_eq_top [Module.Invertible R (𝓛 1)] :
@@ -1045,41 +1044,39 @@ those charts, even though they come from two different comparison homomorphisms.
 theorem mapAwayHom_twistHomOf_compat (p q : (𝓛 1) × MapIndex 𝒜) :
     (AlgebraicGeometry.Proj ℬ).homOfLE
         (inf_le_left : tw.chartFamily h𝓛 p ⊓ tw.chartFamily h𝓛 q ≤ _) ≫
-        mapAwayHom 𝒜 ℬ (tw.twistHomOf h𝓛 p.1.property) p.2.2.2.1 p.2.2.2.2 =
+        mapAwayHom 𝒜 ℬ (tw.twistHomOf h𝓛 p.1.2) p.2.2.2.1 p.2.2.2.2 =
       (AlgebraicGeometry.Proj ℬ).homOfLE
         (inf_le_right : tw.chartFamily h𝓛 p ⊓ tw.chartFamily h𝓛 q ≤ _) ≫
-        mapAwayHom 𝒜 ℬ (tw.twistHomOf h𝓛 q.1.property) q.2.2.2.1 q.2.2.2.2 := by
+        mapAwayHom 𝒜 ℬ (tw.twistHomOf h𝓛 q.1.2) q.2.2.2.1 q.2.2.2.2 := by
   have hW1 : tw.chartFamily h𝓛 p ⊓ tw.chartFamily h𝓛 q ≤
-      Proj.basicOpen ℬ (tw.twistHomOf h𝓛 p.1.property q.2.2.1) :=
-    tw.inf_basicOpen_le_basicOpen_twistHomOf h𝓛 p.1.property q.1.property p.2.2.2.1 p.2.2.2.2
-        q.2.2.2.2
+      Proj.basicOpen ℬ (tw.twistHomOf h𝓛 p.1.2 q.2.2.1) :=
+    tw.inf_basicOpen_le_basicOpen_twistHomOf h𝓛 p.1.2 q.1.2 p.2.2.2.1 p.2.2.2.2 q.2.2.2.2
   have hW2 : tw.chartFamily h𝓛 p ⊓ tw.chartFamily h𝓛 q ≤
-      Proj.basicOpen ℬ (tw.twistHomOf h𝓛 q.1.property p.2.2.1) :=
-    le_trans (le_of_eq (inf_comm _ _))
-        (tw.inf_basicOpen_le_basicOpen_twistHomOf h𝓛 q.1.property p.1.property
+      Proj.basicOpen ℬ (tw.twistHomOf h𝓛 q.1.2 p.2.2.1) :=
+    le_trans (le_of_eq (inf_comm _ _)) (tw.inf_basicOpen_le_basicOpen_twistHomOf h𝓛 q.1.2 p.1.2
       q.2.2.2.1 q.2.2.2.2 p.2.2.2.2)
   have hx : p.2.2.1 * q.2.2.1 ∈ 𝒜 (p.2.1 + q.2.1) :=
     SetLike.mul_mem_graded p.2.2.2.2 q.2.2.2.2
   have hk : 0 < p.2.1 + q.2.1 := Nat.lt_of_lt_of_le p.2.2.2.1 (Nat.le_add_right _ _)
   have hWx : tw.chartFamily h𝓛 p ⊓ tw.chartFamily h𝓛 q ≤
-      Proj.basicOpen ℬ (tw.twistHomOf h𝓛 p.1.property (p.2.2.1 * q.2.2.1)) := by
+      Proj.basicOpen ℬ (tw.twistHomOf h𝓛 p.1.2 (p.2.2.1 * q.2.2.1)) := by
     rw [map_mul, Proj.basicOpen_mul]
     exact le_inf inf_le_left hW1
   have hWx' : tw.chartFamily h𝓛 p ⊓ tw.chartFamily h𝓛 q ≤
-      Proj.basicOpen ℬ (tw.twistHomOf h𝓛 q.1.property (p.2.2.1 * q.2.2.1)) := by
+      Proj.basicOpen ℬ (tw.twistHomOf h𝓛 q.1.2 (p.2.2.1 * q.2.2.1)) := by
     rw [map_mul, Proj.basicOpen_mul]
     exact le_inf hW2 inf_le_right
   have hWxx : tw.chartFamily h𝓛 p ⊓ tw.chartFamily h𝓛 q ≤
-      Proj.basicOpen ℬ (tw.twistHomOf h𝓛 p.1.property (p.2.2.1 * q.2.2.1) *
-        tw.twistHomOf h𝓛 q.1.property (p.2.2.1 * q.2.2.1)) := by
+      Proj.basicOpen ℬ (tw.twistHomOf h𝓛 p.1.2 (p.2.2.1 * q.2.2.1) *
+        tw.twistHomOf h𝓛 q.1.2 (p.2.2.1 * q.2.2.1)) := by
     rw [Proj.basicOpen_mul]
     exact le_inf hWx hWx'
-  rw [homOfLE_mapAwayHom 𝒜 ℬ (tw.twistHomOf h𝓛 p.1.property) p.2.2.2.1 hk p.2.2.2.2 q.2.2.2.2 hx rfl
+  rw [homOfLE_mapAwayHom 𝒜 ℬ (tw.twistHomOf h𝓛 p.1.2) p.2.2.2.1 hk p.2.2.2.2 q.2.2.2.2 hx rfl
       hWx inf_le_left,
-    homOfLE_mapAwayHom 𝒜 ℬ (tw.twistHomOf h𝓛 q.1.property) q.2.2.2.1 hk q.2.2.2.2 p.2.2.2.2 hx
+    homOfLE_mapAwayHom 𝒜 ℬ (tw.twistHomOf h𝓛 q.1.2) q.2.2.2.1 hk q.2.2.2.2 p.2.2.2.2 hx
       (mul_comm _ _) hWx' inf_le_right]
-  exact homOfLE_mapAwayHom_comm 𝒜 ℬ (tw.twistHomOf h𝓛 p.1.property) (tw.twistHomOf h𝓛 q.1.property)
-    (tw.crossComm_twistHomOf h𝓛 p.1.property q.1.property) hk hx rfl hWxx hWx hWx'
+  exact homOfLE_mapAwayHom_comm 𝒜 ℬ (tw.twistHomOf h𝓛 p.1.2) (tw.twistHomOf h𝓛 q.1.2)
+    (tw.crossComm_twistHomOf h𝓛 p.1.2 q.1.2) hk hx rfl hWxx hWx hWx'
 
 end Cover
 
@@ -1101,7 +1098,7 @@ def projTwistGlued : AlgebraicGeometry.Proj ℬ ⟶ AlgebraicGeometry.Proj 𝒜 
   (Scheme.topIso _).inv ≫
     ((AlgebraicGeometry.Proj ℬ).isoOfEq (tw.iSup_chartFamily_eq_top h𝓛).symm).hom ≫
     (Scheme.Opens.iSupOpenCover (tw.chartFamily h𝓛)).glueMorphisms
-      (fun p => mapAwayHom 𝒜 ℬ (tw.twistHomOf h𝓛 p.1.property) p.2.2.2.1 p.2.2.2.2)
+      (fun p => mapAwayHom 𝒜 ℬ (tw.twistHomOf h𝓛 p.1.2) p.2.2.2.1 p.2.2.2.2)
       (fun p q => by
         dsimp only [Scheme.Opens.iSupOpenCover]
         rw [← cancel_epi (AlgebraicGeometry.isPullback_opens_inf_le
@@ -1115,7 +1112,7 @@ def projTwistGlued : AlgebraicGeometry.Proj ℬ ⟶ AlgebraicGeometry.Proj 𝒜 
 @[reassoc]
 theorem ι_projTwistGlued (p : (𝓛 1) × MapIndex 𝒜) :
     (tw.chartFamily h𝓛 p).ι ≫ tw.projTwistGlued h𝓛 =
-      mapAwayHom 𝒜 ℬ (tw.twistHomOf h𝓛 p.1.property) p.2.2.2.1 p.2.2.2.2 := by
+      mapAwayHom 𝒜 ℬ (tw.twistHomOf h𝓛 p.1.2) p.2.2.2.1 p.2.2.2.2 := by
   have h0 : (Scheme.topIso (AlgebraicGeometry.Proj ℬ)).inv ≫
       ((AlgebraicGeometry.Proj ℬ).isoOfEq (tw.iSup_chartFamily_eq_top h𝓛).symm).hom ≫
         (⨆ p, tw.chartFamily h𝓛 p).ι = 𝟙 (AlgebraicGeometry.Proj ℬ) := by
@@ -1210,12 +1207,12 @@ theorem preimage_basicOpen_smul (μ : (𝓛 1) →ₗ[R] R) (hℓ : ℓ ∈ 𝓛
   refine le_antisymm (fun z hz => ?_) (fun z hz => ?_)
   · obtain ⟨p, hp⟩ := TopologicalSpace.Opens.mem_iSup.mp
       (show z ∈ ⨆ p, tw.chartFamily h𝓛 p by rw [tw.iSup_chartFamily_eq_top h𝓛]; trivial)
-    have hzd : z ∈ mapDomain 𝒜 ℬ (tw.twistHomOf h𝓛 p.1.property) :=
+    have hzd : z ∈ mapDomain 𝒜 ℬ (tw.twistHomOf h𝓛 p.1.2) :=
       basicOpen_le_mapDomain 𝒜 ℬ _ p.2.2.2.1 p.2.2.2.2 hp
-    have h1 : z ∈ Proj.basicOpen ℬ (tw.twistHomOf h𝓛 p.1.property ((μ ⟨ℓ, hℓ⟩) • a)) :=
-      (tw.mem_preimage_basicOpen_iff h𝓛 p.1.property z hzd hd hs).mp hz
+    have h1 : z ∈ Proj.basicOpen ℬ (tw.twistHomOf h𝓛 p.1.2 ((μ ⟨ℓ, hℓ⟩) • a)) :=
+      (tw.mem_preimage_basicOpen_iff h𝓛 p.1.2 z hzd hd hs).mp hz
     exact (Proj.mem_basicOpen ℬ _ z).mpr
-      (tw.notMem_twistHomOf_smul_of_notMem h𝓛 μ hℓ p.1.property ha z
+      (tw.notMem_twistHomOf_smul_of_notMem h𝓛 μ hℓ p.1.2 ha z
         ((Proj.mem_basicOpen ℬ _ z).mp h1))
   · exact (tw.mem_preimage_basicOpen_iff h𝓛 hℓ z
       (basicOpen_le_mapDomain 𝒜 ℬ _ hd hs hz) hd hs).mpr hz
@@ -1239,7 +1236,7 @@ theorem bijective_awayMap_twistHomOf (μ : (𝓛 1) →ₗ[R] R) (hℓ : ℓ ∈
     rw [HomogeneousLocalization.Away.val_mk, HomogeneousLocalization.val_zero,
       Localization.mk_eq_mk', IsLocalization.mk'_eq_zero_iff] at hval
     obtain ⟨m, hm⟩ := hval
-    obtain ⟨N, hN⟩ := m.property
+    obtain ⟨N, hN⟩ := m.2
     rw [← hN] at hm
     have hNz : (((μ ⟨ℓ, hℓ⟩) • a) ^ N * z) ∈ 𝒜 (N * d + n * d) := by
       simpa [smul_eq_mul] using SetLike.mul_mem_graded (A := 𝒜)
@@ -1257,7 +1254,7 @@ theorem bijective_awayMap_twistHomOf (μ : (𝓛 1) →ₗ[R] R) (hℓ : ℓ ∈
           ((μ ⟨ℓ, hℓ⟩) ^ (N * d + n * d) • (((μ ⟨ℓ, hℓ⟩) • a) ^ N * z)) := by
       simp only [Algebra.smul_def, map_pow, pow_add, map_mul]
       ring
-    change ((μ ⟨ℓ, hℓ⟩) • a) ^ (N * d + n * d + N) * z = 0
+    show ((μ ⟨ℓ, hℓ⟩) • a) ^ (N * d + n * d + N) * z = 0
     rw [hexp, hkey, mul_zero]
   · intro w
     obtain ⟨n, y, hy, rfl⟩ := HomogeneousLocalization.Away.mk_surjective ℬ
@@ -1278,7 +1275,7 @@ theorem bijective_awayMap_twistHomOf (μ : (𝓛 1) →ₗ[R] R) (hℓ : ℓ ∈
     have hx' : algebraMap R B (μ ⟨ℓ, hℓ⟩) ^ (n * d) * y = tw.twistHomOf h𝓛 hℓ x := by
       rw [← map_pow, ← Algebra.smul_def]
       simpa [smul_eq_mul] using hxy
-    change (tw.twistHomOf h𝓛 hℓ ((μ ⟨ℓ, hℓ⟩) • a)) ^ n *
+    show (tw.twistHomOf h𝓛 hℓ ((μ ⟨ℓ, hℓ⟩) • a)) ^ n *
         tw.twistHomOf h𝓛 hℓ (x * a ^ (n * d)) =
       (tw.twistHomOf h𝓛 hℓ ((μ ⟨ℓ, hℓ⟩) • a)) ^ (n + n * d) * y
     rw [map_mul, map_pow, hψs, ← hx']
@@ -1314,7 +1311,7 @@ theorem morphismRestrict_projTwistGlued_eq (μ : (𝓛 1) →ₗ[R] R) (hℓ : �
 /-- **The glued comparison morphism is an isomorphism.** -/
 theorem isIso_projTwistGlued : IsIso (tw.projTwistGlued h𝓛) := by
   obtain ⟨s, hs⟩ := exists_finset_dual_sum_eq_one (R := R) (𝓛 1)
-  change MorphismProperty.isomorphisms Scheme (tw.projTwistGlued h𝓛)
+  show MorphismProperty.isomorphisms Scheme (tw.projTwistGlued h𝓛)
   refine IsZariskiLocalAtTarget.of_forall_exists_morphismRestrict
     (P := MorphismProperty.isomorphisms Scheme) fun x => ?_
   obtain ⟨d, a, hd, ha, hax⟩ := exists_homogeneous_pos_notMem 𝒜 x
@@ -1325,11 +1322,11 @@ theorem isIso_projTwistGlued : IsIso (tw.projTwistGlued h𝓛) := by
     rw [Algebra.smul_def]
     exact fun hm => ((x : ProjectiveSpectrum 𝒜).isPrime.mem_or_mem hm).elim hpx hax
   · have : IsIso (CommRingCat.ofHom
-        (HomogeneousLocalization.Away.map (tw.twistHomOf h𝓛 p.2.property) ((p.1 p.2) • a))) := by
+        (HomogeneousLocalization.Away.map (tw.twistHomOf h𝓛 p.2.2) ((p.1 p.2) • a))) := by
       rw [ConcreteCategory.isIso_iff_bijective]
-      exact tw.bijective_awayMap_twistHomOf h𝓛 p.1 p.2.property ha
+      exact tw.bijective_awayMap_twistHomOf h𝓛 p.1 p.2.2 ha
     rw [MorphismProperty.isomorphisms.iff,
-      tw.morphismRestrict_projTwistGlued_eq h𝓛 p.1 p.2.property hd ha]
+      tw.morphismRestrict_projTwistGlued_eq h𝓛 p.1 p.2.2 hd ha]
     infer_instance
 
 /-- **The canonical isomorphism `Proj ℬ ≅ Proj 𝒜` of Tag 02NC**, for a graded ring `𝒜` and a
@@ -1396,13 +1393,13 @@ theorem projTwistGlued_toSpecZero (hℓ : ℓ ∈ 𝓛 1) :
         Spec.map (CommRingCat.ofHom (tw.twistHomOf h𝓛 hℓ).gradedZeroRingHom) := by
   refine tw.chart_hom_ext h𝓛 _ _ fun p => ?_
   rw [← Category.assoc, tw.ι_projTwistGlued h𝓛 p,
-    tw.mapAwayHom_toSpecZero h𝓛 p.1.property p.2.2.2.1 p.2.2.2.2]
-  have hzero : (tw.twistHomOf h𝓛 p.1.property).gradedZeroRingHom =
+    tw.mapAwayHom_toSpecZero h𝓛 p.1.2 p.2.2.2.1 p.2.2.2.2]
+  have hzero : (tw.twistHomOf h𝓛 p.1.2).gradedZeroRingHom =
       (tw.twistHomOf h𝓛 hℓ).gradedZeroRingHom := by
     ext c
-    have h0 : ((c : A)) ∈ 𝒜 0 := c.property
-    change tw.twistHomOf h𝓛 p.1.property (c : A) = tw.twistHomOf h𝓛 hℓ (c : A)
-    rw [tw.twistHomOf_apply_of_mem h𝓛 p.1.property h0, tw.twistHomOf_apply_of_mem h𝓛 hℓ h0]
+    have h0 : ((c : A)) ∈ 𝒜 0 := c.2
+    show tw.twistHomOf h𝓛 p.1.2 (c : A) = tw.twistHomOf h𝓛 hℓ (c : A)
+    rw [tw.twistHomOf_apply_of_mem h𝓛 p.1.2 h0, tw.twistHomOf_apply_of_mem h𝓛 hℓ h0]
     simp only [pow_zero]
   rw [hzero]
 

@@ -84,7 +84,7 @@ attribute [local implicit_reducible] AlgebraicGeometry.RingedToposHom.comp Morph
 
 universe v₁ u₁ w₁
 
-variable {X₀ X₁ X₂ : RingedSite.{u₁, v₁, w₁}}
+variable {X₀ X₁ X₂ : RingedTopos.{v₁, u₁, w₁}}
   [X₀.J.HasSheafCompose (forget RingCat.{w₁})] [X₁.J.HasSheafCompose (forget RingCat.{w₁})]
   [X₂.J.HasSheafCompose (forget RingCat.{w₁})]
   [X₀.J.HasSheafCompose (forget₂ CommRingCat.{w₁} RingCat.{w₁})]
@@ -115,7 +115,7 @@ section RingedGeneric
 
 universe v₀ u₀ w₀
 
-variable {X X₁ X₂ : RingedSite.{u₀, v₀, w₀}}
+variable {X X₁ X₂ : RingedTopos.{v₀, u₀, w₀}}
   [X.J.HasSheafCompose (forget RingCat.{w₀})] [X₁.J.HasSheafCompose (forget RingCat.{w₀})]
   [X₂.J.HasSheafCompose (forget RingCat.{w₀})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w₀} RingCat.{w₀})]
@@ -125,8 +125,8 @@ variable {X X₁ X₂ : RingedSite.{u₀, v₀, w₀}}
   [X₂.J.HasSheafCompose (forget CommRingCat.{w₀})]
 
 /-- The ringed topos `(Sh(𝒞), 𝒜)`: the topos of `X` with the sheaf of rings `𝒜`. -/
-abbrev withRings (X : RingedSite.{u₀, v₀, w₀}) (A : Sheaf X.J CommRingCat.{w₀}) :
-    RingedSite.{u₀, v₀, w₀} :=
+abbrev withRings (X : RingedTopos.{v₀, u₀, w₀}) (A : Sheaf X.J CommRingCat.{w₀}) :
+    RingedTopos.{v₀, u₀, w₀} :=
   ⟨X.C, X.J, A⟩
 
 /-- **The morphism of ringed topoi `(i, φ) : (Sh(𝒞), 𝒜) ⟶ X₁`** with the underlying morphism of
@@ -139,8 +139,6 @@ def withRingsHom (i : RingedToposHom X X₁) {A : Sheaf X.J CommRingCat.{w₀}}
 
 variable (i : RingedToposHom X X₁) {A : Sheaf X.J CommRingCat.{w₀}}
 
-omit [X.J.HasSheafCompose (forget CommRingCat.{w₀})]
-  [X₁.J.HasSheafCompose (forget CommRingCat.{w₀})] in
 /-- The inverse-image structure map of `withRingsHom i φ` is `φ`. -/
 theorem withRingsHom_fSharpInverseImage
     (φ : (inverseImageCommRingFunctor i.toToposHom).obj X₁.O ⟶ A) :
@@ -155,17 +153,12 @@ theorem forgetFSharp_withRingsHom
       i.toToposHom.adj.homEquiv _ _ ((sheafCompose X.J (forget CommRingCat.{w₀})).map φ) :=
   forget_map_commRingImageAdjunction_homEquiv _ _ _ φ
 
-omit [X.J.HasSheafCompose (forget CommRingCat.{w₀})]
-    [X₁.J.HasSheafCompose (forget CommRingCat.{w₀})] in
 /-- `(i, φ)` is an isomorphism of ringed topoi when `i_*` is an equivalence and `φ` an
 isomorphism. -/
-theorem isEquivalence_withRingsHom [h : i.toToposHom.pushforward.IsEquivalence]
+instance isEquivalence_withRingsHom [h : i.toToposHom.pushforward.IsEquivalence]
     (φ : (inverseImageCommRingFunctor i.toToposHom).obj X₁.O ⟶ A) :
     (withRingsHom i φ).toToposHom.pushforward.IsEquivalence :=
   h
-
-attribute [local instance]
-  AlgebraicGeometry.Space.FlatThickeningDeformation.isEquivalence_withRingsHom
 
 /-- The structure map of `(i, φ)` is an isomorphism when `i_*` is an equivalence and `φ` an
 isomorphism. -/
@@ -185,8 +178,6 @@ theorem isIso_withRingsHom_id_fSharp [i.toToposHom.pushforward.IsEquivalence] :
     IsIso (withRingsHom i (𝟙 ((inverseImageCommRingFunctor i.toToposHom).obj X₁.O))).fSharp :=
   isIso_withRingsHom_fSharp i _
 
-omit [X.J.HasSheafCompose (forget CommRingCat.{w₀})]
-  [X₁.J.HasSheafCompose (forget CommRingCat.{w₀})] in
 /-- The inverse-image structure map of `(i, 𝟙)` is an isomorphism. -/
 theorem isIso_withRingsHom_id_fSharpInverseImage :
     IsIso (withRingsHom i
@@ -222,7 +213,7 @@ def transportSquare (hσ : σ ≫ i.fSharpInverseImage = i₂.fSharpInverseImage
         (RingedToposHom.inverse (X := withRings X ((inverseImageCommRingFunctor i.toToposHom).obj
             X₁.O)) (withRingsHom i (𝟙 _)))
       have h3 := forgetFSharp_withRingsHom i₂ σ
-      have := isIso_withRingsHom_id_fSharpInverseImage i
+      haveI := isIso_withRingsHom_id_fSharpInverseImage i
       have hinv : inv (withRingsHom i (𝟙 _)).fSharpInverseImage = 𝟙 _ :=
         IsIso.inv_eq_of_hom_inv_id ((congrArg (· ≫ 𝟙 _)
           (withRingsHom_fSharpInverseImage i (𝟙 _))).trans (Category.comp_id _))
@@ -241,11 +232,10 @@ def transportSquare (hσ : σ ≫ i.fSharpInverseImage = i₂.fSharpInverseImage
       · exact (Category.comp_id _).trans rfl
       · exact (congrArg _ hE).trans (Equiv.apply_symm_apply _ _) }
 
-omit [X₂.J.HasSheafCompose (forget CommRingCat.{w₀})] in
 /-- The direct image of `transport i i₂ σ` is an equivalence when those of `i` and `i₂` are. -/
 theorem isEquivalence_transport [i₂.toToposHom.pushforward.IsEquivalence] :
     (transport i i₂ σ).toToposHom.pushforward.IsEquivalence := by
-  change (i.toToposHom.inverseImage ⋙ i₂.toToposHom.pushforward).IsEquivalence
+  show (i.toToposHom.inverseImage ⋙ i₂.toToposHom.pushforward).IsEquivalence
   infer_instance
 
 /-- The structure map of `transport i i₂ σ` is an isomorphism when `i_*` and `i₂_*` are
@@ -263,7 +253,7 @@ theorem isIso_transport_fSharp [i₂.toToposHom.pushforward.IsEquivalence] [IsIs
 
 section CompWithRings
 
-variable {T : RingedSite.{u₀, v₀, w₀}} [T.J.HasSheafCompose (forget RingCat.{w₀})]
+variable {T : RingedTopos.{v₀, u₀, w₀}} [T.J.HasSheafCompose (forget RingCat.{w₀})]
   [T.J.HasSheafCompose (forget₂ CommRingCat.{w₀} RingCat.{w₀})]
   [T.J.HasSheafCompose (forget CommRingCat.{w₀})]
   (g : RingedToposHom X₁ T) (h : RingedToposHom X T)
@@ -304,7 +294,7 @@ end CompWithRings
 
 section Base
 
-variable {T : RingedSite.{u₀, v₀, w₀}} [T.J.HasSheafCompose (forget RingCat.{w₀})]
+variable {T : RingedTopos.{v₀, u₀, w₀}} [T.J.HasSheafCompose (forget RingCat.{w₀})]
   [T.J.HasSheafCompose (forget₂ CommRingCat.{w₀} RingCat.{w₀})]
   [T.J.HasSheafCompose (forget CommRingCat.{w₀})]
   (p₁ : RingedToposHom X₁ T) (p₂ : RingedToposHom X₂ T)
@@ -378,21 +368,18 @@ theorem isIso_transport_fSharp_of_iso [i₂.toToposHom.pushforward.IsEquivalence
 
 end RingedGeneric
 
-attribute [local instance]
-  AlgebraicGeometry.Space.FlatThickeningDeformation.isEquivalence_withRingsHom
-
 namespace Deformation
 
-variable {Y' : AlgebraicSpaces B S hS} {Z : ClosedSubspaces B S hS Y'.obj}
-  (hZ : IsFirstOrderThickening B S hS Y' Z.val) {X : AlgebraicSpaces B S hS}
-  {f : X ⟶ (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS)} (D : Deformation f)
+variable {Y' : AlgebraicSpaces B S hS} {Z : ClosedSubspaces B S hS Y'.1}
+  (hZ : IsFirstOrderThickening B S hS Y' Z.1) {X : AlgebraicSpaces B S hS}
+  {f : X ⟶ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS)} (D : Deformation f)
 
 include hZ in
 /-- The inclusion `i : X ⟶ X'` of a flat deformation is a thickening: it is the base change of
 the thickening `Y ⊂ Y'` along `f'`. -/
 theorem isThickeningHom_i : IsThickeningHom B S hS D.i :=
   (isThickeningHom_iff_isClosedImmersion_and_isSurjective B S hS D.i).2
-    ⟨isClosedImmersion_of_isPullback B S hS D.isPullback.flip Z.property.2,
+    ⟨isClosedImmersion_of_isPullback B S hS D.isPullback.flip Z.2.2,
       isSurjective_of_isPullback B S hS D.isPullback.flip hZ.1.2⟩
 
 include hZ in
@@ -410,7 +397,7 @@ variable {X X₁ T : AlgebraicSpaces B S hS} (i : X ⟶ X₁) (g : X₁ ⟶ T)
 
 /-- **`g_small ∘ (i, φ) ≅ ((i ≫ g)_small, (i ≫ g)⁻¹𝒪_T ⟶ i⁻¹𝒪_{X₁} ⟶ 𝒜)`**: the composition law of
 Stacks 03G8 for a morphism of ringed topoi out of `(Sh(X_étale), 𝒜)`. -/
-def smallCompWithRingsTwoIso {A : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}}
+def smallCompWithRingsTwoIso {A : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}}
     (φ : inverseImageStructureSheaf B S hS i ⟶ A) :=
   compWithRingsTwoIso.{u, u + 1, u} (i := smallEtaleRingedToposHom B S hS i)
     (smallEtaleRingedToposHom B S hS g) (smallEtaleRingedToposHom B S hS (i ≫ g))
@@ -422,7 +409,7 @@ def smallCompWithRingsTwoIso {A : Sheaf (SmallEtale.topology B S hS X.obj) CommR
 /-- Two morphisms `(r₁, φ₁)`, `(r₂, φ₂)` with `r₁ = r₂` and matching structure maps agree up to
 2-isomorphism. -/
 def withRingsHomEqTwoIso {r₁ r₂ : X ⟶ T} (hr : r₁ = r₂)
-    {A : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}}
+    {A : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}}
     (φ₁ : inverseImageStructureSheaf B S hS r₁ ⟶ A) (φ₂ : inverseImageStructureSheaf B S hS r₂ ⟶ A)
     (hφ : φ₁ = eqToHom (congrArg (inverseImageStructureSheaf B S hS) hr) ≫ φ₂) :
     RingedToposHom.TwoIso.{u, u + 1, u, u, u + 1, u}
@@ -450,9 +437,9 @@ section Transport
 
 open _root_.Deformation.ToposThickening.RingedToposExtensionProblem
 
-variable {Y' : AlgebraicSpaces B S hS} {Z : ClosedSubspaces B S hS Y'.obj}
-  (hZ : IsFirstOrderThickening B S hS Y' Z.val) {X : AlgebraicSpaces B S hS}
-  {f : X ⟶ (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS)} {D E : Deformation f}
+variable {Y' : AlgebraicSpaces B S hS} {Z : ClosedSubspaces B S hS Y'.1}
+  (hZ : IsFirstOrderThickening B S hS Y' Z.1) {X : AlgebraicSpaces B S hS}
+  {f : X ⟶ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS)} {D E : Deformation f}
   (σ : CompatibleFirstOrderThickening.Iso.{u, u + 1, u, u, u + 1, u}
     (D.ambientSolution hZ) (E.ambientSolution hZ))
 
@@ -566,9 +553,9 @@ section Injective
 
 open _root_.Deformation.ToposThickening.RingedToposExtensionProblem
 
-variable {Y' : AlgebraicSpaces B S hS} {Z : ClosedSubspaces B S hS Y'.obj}
-  (hZ : IsFirstOrderThickening B S hS Y' Z.val) {X : AlgebraicSpaces B S hS}
-  (f : X ⟶ (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))
+variable {Y' : AlgebraicSpaces B S hS} {Z : ClosedSubspaces B S hS Y'.1}
+  (hZ : IsFirstOrderThickening B S hS Y' Z.1) {X : AlgebraicSpaces B S hS}
+  (f : X ⟶ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))
 
 /-- **The map from isomorphism classes of flat deformations to isomorphism classes of solutions
 is injective.** -/

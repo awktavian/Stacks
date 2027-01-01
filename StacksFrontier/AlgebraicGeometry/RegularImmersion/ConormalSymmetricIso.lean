@@ -123,10 +123,10 @@ abbrev conormalSymPiece (i : Z ⟶ X) [IsImmersion i] (k : ℤ) : Z.Modules :=
 affine: it is the preimage of an affine open of the coborder of the range under the closed
 factor. -/
 theorem isAffineOpen_preimage_affineChart (i : Z ⟶ X) [IsImmersion i] (U : X.affineOpens)
-    (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl)) :
-    IsAffineOpen (i ⁻¹ᵁ U.val) :=
+    (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl)) :
+    IsAffineOpen (i ⁻¹ᵁ U.1) :=
   coborderAffineChart_preimage i U hU ▸
-    ((coborderAffineChart i U hU).property.preimage i.liftCoborder)
+    ((coborderAffineChart i U hU).2.preimage i.liftCoborder)
 
 /-! ### Surjectivity on chart sections -/
 
@@ -136,9 +136,9 @@ degree-`n` section of the conormal algebra over the chart is the class of a sect
 `Stacks.Conormal.exists_conormalSymmetricHom_app_eq_localMap`. -/
 @[ega "0 19.5.2" "more general"]
 theorem surjective_conormalSymmetricHom_app_chart (i : Z ⟶ X) [IsImmersion i]
-    (U : X.affineOpens) (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl)) (n : ℕ) :
+    (U : X.affineOpens) (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl)) (n : ℕ) :
     Function.Surjective (PresheafOfModules.Hom.app
-      ((conormalSymmetricHom i).app (n : ℤ)).val (op (i ⁻¹ᵁ U.val))) := by
+      ((conormalSymmetricHom i).app (n : ℤ)).val (op (i ⁻¹ᵁ U.1))) := by
   intro x
   obtain ⟨a, ha⟩ := (conormalAlgebra i).localMap_surjective U hU n x
   obtain ⟨s, hs⟩ := exists_conormalSymmetricHom_app_eq_localMap i U hU n a
@@ -153,12 +153,12 @@ is the six laws of
 `Stacks.Conormal.ConormalAlgebraData` together with surjectivity of the map on functions over
 the chart. -/
 def chartPresentation (i : Z ⟶ X) [IsImmersion i] (U : X.affineOpens)
-    (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl)) {c : ℕ} (f : Fin c → Γ(X, U.val))
+    (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl)) {c : ℕ} (f : Fin c → Γ(X, U.1))
     (hspan : chartIdeal i U = Ideal.span (Set.range f)) (n : ℕ) :
-    GradedPresentation Γ(X, U.val) Γ(Z, i ⁻¹ᵁ U.val) c n
-      Γ(conormalPiece i (n : ℤ), i ⁻¹ᵁ U.val) where
+    GradedPresentation Γ(X, U.1) Γ(Z, i ⁻¹ᵁ U.1) c n
+      Γ(conormalPiece i (n : ℤ), i ⁻¹ᵁ U.1) where
   f := f
-  ψ := (i.app U.val).hom
+  ψ := (i.app U.1).hom
   surjective_ψ := AlgebraicGeometry.app_surjective_of_closedRestriction i U hU
   J := chartIdeal i U
   span_J := hspan
@@ -176,15 +176,15 @@ sections of `𝒞_{Z/X}`.**  The chart preimage is affine and `𝒞_{Z/X}` is qu
 sheafification unit is bijective there by
 `AlgebraicGeometry.Scheme.Modules.bijective_symmetricAlgebra_sheafifyUnit_of_isAffineOpen`. -/
 def chartSymPowEquiv (i : Z ⟶ X) [IsImmersion i] (U : X.affineOpens)
-    (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl)) (n : ℕ) :
-    SymPow.symmetricPower n Γ(Z, i ⁻¹ᵁ U.val) Γ(conormalPiece i 1, i ⁻¹ᵁ U.val)
-      ≃ₗ[Γ(Z, i ⁻¹ᵁ U.val)] Γ(conormalSymPiece i (n : ℤ), i ⁻¹ᵁ U.val) :=
-  haveI hVaff : IsAffineOpen (i ⁻¹ᵁ U.val) := isAffineOpen_preimage_affineChart i U hU
-  haveI : (conormalPiece i 1).IsQuasicoherent := (conormalAlgebra i).isQuasicoherent 1
+    (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl)) (n : ℕ) :
+    SymPow.symmetricPower n Γ(Z, i ⁻¹ᵁ U.1) Γ(conormalPiece i 1, i ⁻¹ᵁ U.1)
+      ≃ₗ[Γ(Z, i ⁻¹ᵁ U.1)] Γ(conormalSymPiece i (n : ℤ), i ⁻¹ᵁ U.1) :=
+  haveI hVaff : IsAffineOpen (i ⁻¹ᵁ U.1) := isAffineOpen_preimage_affineChart i U hU
+  haveI hqc : (conormalPiece i 1).IsQuasicoherent := (conormalAlgebra i).isQuasicoherent 1
   LinearEquiv.ofBijective
     (PresheafOfModules.Hom.app (PresheafOfModules.sheafifyUnit (R := Z.ringCatSheaf)
       (𝟙 Z.ringCatSheaf.obj) (PresheafOfModules.symPowInt (n : ℤ) (conormalPiece i 1).val))
-      (op (i ⁻¹ᵁ U.val))).hom
+      (op (i ⁻¹ᵁ U.1))).hom
     (Scheme.Modules.bijective_symmetricAlgebra_sheafifyUnit_of_isAffineOpen
       (conormalPiece i 1) hVaff (n : ℤ))
 
@@ -198,28 +198,28 @@ free on the `c` classes of the generators.  The map is surjective, hence injecti
 surjection onto a finite module which admits an injection from its own source is injective. -/
 @[ega "IV 16.9.3" "(ii)"]
 theorem injective_conormalSymmetricHom_app_chart (i : Z ⟶ X) [IsImmersion i]
-    (U : X.affineOpens) (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl))
-    {c : ℕ} (f : Fin c → Γ(X, U.val))
+    (U : X.affineOpens) (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl))
+    {c : ℕ} (f : Fin c → Γ(X, U.1))
     (hspan : chartIdeal i U = Ideal.span (Set.range f))
-    (hqr : RingTheory.Sequence.IsQuasiRegular Γ(X, U.val) (List.ofFn f)) (n : ℕ) :
+    (hqr : RingTheory.Sequence.IsQuasiRegular Γ(X, U.1) (List.ofFn f)) (n : ℕ) :
     Function.Injective (PresheafOfModules.Hom.app
-      ((conormalSymmetricHom i).app (n : ℤ)).val (op (i ⁻¹ᵁ U.val))) := by
-  have b1 : Module.Basis (Fin c) Γ(Z, i ⁻¹ᵁ U.val) Γ(conormalPiece i 1, i ⁻¹ᵁ U.val) :=
+      ((conormalSymmetricHom i).app (n : ℤ)).val (op (i ⁻¹ᵁ U.1))) := by
+  have b1 : Module.Basis (Fin c) Γ(Z, i ⁻¹ᵁ U.1) Γ(conormalPiece i 1, i ⁻¹ᵁ U.1) :=
     GradedPresentation.basisOne (chartPresentation i U hU f hspan 1) hqr
-  have : Module.Finite Γ(Z, i ⁻¹ᵁ U.val) Γ(conormalPiece i 1, i ⁻¹ᵁ U.val) :=
+  have : Module.Finite Γ(Z, i ⁻¹ᵁ U.1) Γ(conormalPiece i 1, i ⁻¹ᵁ U.1) :=
     Module.Finite.of_basis b1
   let L := chartSymPowEquiv i U hU n
-  let Θ : Γ(conormalSymPiece i (n : ℤ), i ⁻¹ᵁ U.val) ≃ₗ[Γ(Z, i ⁻¹ᵁ U.val)]
-      Γ(conormalPiece i (n : ℤ), i ⁻¹ᵁ U.val) :=
+  let Θ : Γ(conormalSymPiece i (n : ℤ), i ⁻¹ᵁ U.1) ≃ₗ[Γ(Z, i ⁻¹ᵁ U.1)]
+      Γ(conormalPiece i (n : ℤ), i ⁻¹ᵁ U.1) :=
     ((SymPow.basisSymmetricPower b1 n).map L).equiv
       ((chartPresentation i U hU f hspan n).basis hqr) (Equiv.refl _)
-  have : Module.Finite Γ(Z, i ⁻¹ᵁ U.val) Γ(conormalSymPiece i (n : ℤ), i ⁻¹ᵁ U.val) :=
+  have : Module.Finite Γ(Z, i ⁻¹ᵁ U.1) Γ(conormalSymPiece i (n : ℤ), i ⁻¹ᵁ U.1) :=
     Module.Finite.equiv L
-  have : Module.Finite Γ(Z, i ⁻¹ᵁ U.val) Γ(conormalPiece i (n : ℤ), i ⁻¹ᵁ U.val) :=
+  have : Module.Finite Γ(Z, i ⁻¹ᵁ U.1) Γ(conormalPiece i (n : ℤ), i ⁻¹ᵁ U.1) :=
     Module.Finite.equiv Θ
   exact OrzechProperty.injective_of_surjective_of_injective Θ.toLinearMap
     (PresheafOfModules.Hom.app ((conormalSymmetricHom i).app (n : ℤ)).val
-      (op (i ⁻¹ᵁ U.val))).hom Θ.injective
+      (op (i ⁻¹ᵁ U.1))).hom Θ.injective
     (surjective_conormalSymmetricHom_app_chart i U hU n)
 
 /-! ### Injectivity over every open -/
@@ -242,13 +242,13 @@ theorem injective_conormalSymmetricHom_app (i : Z ⟶ X) [IsImmersion i]
     intro x hx
     obtain ⟨U, hUclosed, hxU, hUV, c, f, hspan, hqr⟩ :=
       exists_quasiRegular_affineChart_mem i h V x hx
-    refine ⟨i ⁻¹ᵁ U.val, hUV, hxU, ?_⟩
+    refine ⟨i ⁻¹ᵁ U.1, hUV, hxU, ?_⟩
     have hconv : ∀ s : ((conormalSymmetricAlgebra i).piece (n : ℤ)).val.obj (op V),
         ((conormalSymmetricAlgebra i).piece (n : ℤ)).val.presheaf.map (homOfLE hUV).op s =
           ((conormalSymmetricAlgebra i).piece (n : ℤ)).val.map (homOfLE hUV).op s :=
       fun _ => rfl
     have key : PresheafOfModules.Hom.app ((conormalSymmetricHom i).app (n : ℤ)).val
-          (op (i ⁻¹ᵁ U.val))
+          (op (i ⁻¹ᵁ U.1))
           (((conormalSymmetricAlgebra i).piece (n : ℤ)).val.map (homOfLE hUV).op t) = 0 :=
       (PresheafOfModules.naturality_apply ((conormalSymmetricHom i).app (n : ℤ)).val
           (homOfLE hUV).op t).trans
@@ -326,15 +326,15 @@ of the conormal sheaf there — which is
 `Stacks.Conormal.exists_quasiRegular_affineChart_of_isFiniteLocallyFree`. -/
 @[ega "IV 16.9.3" "(i), special case"]
 theorem isQuasiRegular_chart_of_isIso (i : Z ⟶ X) [IsImmersion i] (U : X.affineOpens)
-    (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl)) {c : ℕ} (f : Fin c → Γ(X, U.val))
+    (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl)) {c : ℕ} (f : Fin c → Γ(X, U.1))
     (hspan : chartIdeal i U = Ideal.span (Set.range f))
-    (b1 : Module.Basis (Fin c) Γ(Z, i ⁻¹ᵁ U.val) Γ(conormalPiece i 1, i ⁻¹ᵁ U.val))
+    (b1 : Module.Basis (Fin c) Γ(Z, i ⁻¹ᵁ U.1) Γ(conormalPiece i 1, i ⁻¹ᵁ U.1))
     (hiso : ∀ n : ℤ, IsIso ((conormalSymmetricHom i).app n)) :
-    RingTheory.Sequence.IsQuasiRegular Γ(X, U.val) (List.ofFn f) :=
+    RingTheory.Sequence.IsQuasiRegular Γ(X, U.1) (List.ofFn f) :=
   isQuasiRegular_of_basisTcomp f fun n =>
     (chartPresentation i U hU f hspan n).basisTcompOfBasis
       (((SymPow.basisSymmetricPower b1 n).map (chartSymPowEquiv i U hU n)).map
-        (pieceEquivOfIsIso i n (hiso (n : ℤ)) (i ⁻¹ᵁ U.val)))
+        (pieceEquivOfIsIso i n (hiso (n : ℤ)) (i ⁻¹ᵁ U.1)))
 
 end Stacks.Conormal
 

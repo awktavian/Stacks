@@ -68,7 +68,7 @@ theorem jointlyFaithful_etaleStalkSheafFiber_moduleCat :
   have hφ := e.hom.naturality φ
   have hψ := e.hom.naturality ψ
   dsimp only [Functor.comp_map] at hφ hψ
-  rw [← Iso.cancel_iso_hom_right _ _ (e.app G), Iso.app_hom, hφ, hψ, h s]
+  rw [← cancel_mono (e.hom.app G), hφ, hψ, h s]
 
 section Tensor
 
@@ -139,7 +139,7 @@ theorem preservesMonomorphisms_tensorRight_of_flat
     let Ψ := (geometricPointSitePoint B S hS s).sheafFiber (A := ModuleCat.{u + 1} Λ)
     have := hG s
     have := moduleCat_mono_whiskerRight_of_flat Λ (Ψ.map f) (Ψ.obj G)
-    change Mono (Ψ.map (f ▷ G))
+    show Mono (Ψ.map (f ▷ G))
     have e : Ψ.map (f ▷ G) = (Functor.Monoidal.μIso Ψ X G).inv ≫
         (Ψ.map f ▷ Ψ.obj G) ≫ (Functor.Monoidal.μIso Ψ Y G).hom :=
       Functor.Monoidal.map_whiskerRight Ψ f G
@@ -181,22 +181,21 @@ namespace Stacks.EtaleCohomology
 
 open _root_.AlgebraicGeometry
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (x : GeometricPoint X.1)
   {ℓ : ℕ} [Fact ℓ.Prime] {r : ℕ}
 
 /-- **The stalks of the level sheaves of `ℱ_ρ` are free `ℤ/ℓ^kℤ`-modules**, hence flat: the stalk
 at any geometric point is `(ℤ/ℓ^kℤ)^r` (`Stacks.EtaleCohomology.representationLevelStalkIso`,
 for a path from the geometric point to `x̄`, which exists because `X` is connected). -/
 theorem flat_sheafFiber_representationLevelSheaf
-    (ρ : EtaleFundamentalGroup X.obj x →* GL (Fin r) ℤ_[ℓ]) (hρ : Continuous ρ) (k : ℕ)
-    (s : GeometricPoint X.obj) :
+    (ρ : EtaleFundamentalGroup X.1 x →* GL (Fin r) ℤ_[ℓ]) (hρ : Continuous ρ) (k : ℕ)
+    (s : GeometricPoint X.1) :
     Module.Flat (ZMod (ℓ ^ k))
-      ((geometricPointSitePoint B X.obj X.property s).sheafFiber
-          (A := ModuleCat.{u + 1} (ZMod (ℓ ^ k)))
+      ((geometricPointSitePoint B X.1 X.2 s).sheafFiber (A := ModuleCat.{u + 1} (ZMod (ℓ ^ k)))
         |>.obj (representationLevelSheaf B X x
           (canonicalFiniteLocallyConstantAbelianSheafEquivalence B X x) ρ hρ k)) := by
-  obtain ⟨t⟩ := nonempty_finiteEtaleFiberFunctorIso (X := X.obj) (x := s) (x' := x)
-  let e : ((geometricPointSitePoint B X.obj X.property s).sheafFiber
+  obtain ⟨t⟩ := nonempty_finiteEtaleFiberFunctorIso (X := X.1) (x := s) (x' := x)
+  let e : ((geometricPointSitePoint B X.1 X.2 s).sheafFiber
         (A := ModuleCat.{u + 1} (ZMod (ℓ ^ k))) |>.obj (representationLevelSheaf B X x
           (canonicalFiniteLocallyConstantAbelianSheafEquivalence B X x) ρ hρ k)) ≃+
       ULift.{u + 1} (Fin r → ZMod (ℓ ^ k)) :=
@@ -209,14 +208,14 @@ attribute [local instance] Sheaf.monoidalCategory in
 small étale site: its stalks are free. This is the hypothesis under which the cup product
 `Stacks.ExtCup.cup` with coefficients in `ℱ_{ρ,k}` is defined. -/
 theorem exact_tensorRight_representationLevelSheaf
-    (ρ : EtaleFundamentalGroup X.obj x →* GL (Fin r) ℤ_[ℓ]) (hρ : Continuous ρ) (k : ℕ) :
+    (ρ : EtaleFundamentalGroup X.1 x →* GL (Fin r) ℤ_[ℓ]) (hρ : Continuous ρ) (k : ℕ) :
     (MonoidalCategory.tensorRight (representationLevelSheaf B X x
         (canonicalFiniteLocallyConstantAbelianSheafEquivalence B X x) ρ hρ k)).Additive ∧
       PreservesFiniteLimits (MonoidalCategory.tensorRight (representationLevelSheaf B X x
         (canonicalFiniteLocallyConstantAbelianSheafEquivalence B X x) ρ hρ k)) ∧
       PreservesFiniteColimits (MonoidalCategory.tensorRight (representationLevelSheaf B X x
         (canonicalFiniteLocallyConstantAbelianSheafEquivalence B X x) ρ hρ k)) :=
-  preservesFiniteLimits_tensorRight_of_flat B X.obj X.property (ZMod (ℓ ^ k)) _
+  preservesFiniteLimits_tensorRight_of_flat B X.1 X.2 (ZMod (ℓ ^ k)) _
     (flat_sheafFiber_representationLevelSheaf B X x ρ hρ k)
 
 end Stacks.EtaleCohomology

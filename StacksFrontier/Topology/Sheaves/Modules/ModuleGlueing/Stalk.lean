@@ -102,6 +102,7 @@ open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace AlgebraicGeo
 
 universe u
 
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 namespace AlgebraicGeometry.Scheme.Modules
 
@@ -195,7 +196,7 @@ theorem Hom.glued_eq_zero {D E : OModuleGlueData O U} (τ : Hom D E)
     τ.glued = 0 :=
   _root_.SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun _ =>
     ModuleCat.hom_ext (LinearMap.ext fun s =>
-      Subtype.ext (funext fun i => h i inf_le_right (s.val i))))
+      Subtype.ext (funext fun i => h i inf_le_right (s.1 i))))
 
 end OModuleGlueData
 
@@ -226,7 +227,7 @@ theorem chartIso_glued (τ : Hom D E) (i : ι) :
     (Scheme.Modules.restrictFunctor (f i)).map τ.glued ≫ (E.chartIso i).hom =
       (D.chartIso i).hom ≫ τ.chart i := by
   ext V x
-  change (E.mod i).val.presheaf.map (eqToHom ((f i).preimage_image_eq V).symm).op
+  show (E.mod i).val.presheaf.map (eqToHom ((f i).preimage_image_eq V).symm).op
       ((E.chartSectionsIso i ((f i).image_le_opensRange V)).hom
         ((τ.glued.val.app (op (f i ''ᵁ V))).hom x))
     = ((τ.chart i).val.app (op V)).hom

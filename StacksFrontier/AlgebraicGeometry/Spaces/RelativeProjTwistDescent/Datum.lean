@@ -107,9 +107,9 @@ private theorem pullbackComp_inv_app_assoc {X Y Z Z' : Scheme.{u}} (f : X ⟶ Y)
       (Scheme.Modules.pullbackComp f g).hom.app ((Scheme.Modules.pullback h).obj M) ≫
         (Scheme.Modules.pullbackComp (f ≫ g) h).hom.app M ≫ eqToHom (by rw [Category.assoc]) ≫
           (Scheme.Modules.pullbackComp f (g ≫ h)).inv.app M := by
-    refine (Iso.cancel_iso_hom_left (((Scheme.Modules.pullbackComp f (g ≫ h)).app M).symm ≪≫
-      (Scheme.Modules.pullback f).mapIso ((Scheme.Modules.pullbackComp g h).app M).symm) _ _).1 ?_
-    simp only [Iso.trans_hom, Iso.symm_hom, Iso.app_inv, Functor.mapIso_hom, Category.assoc]
+    refine (cancel_epi ((Scheme.Modules.pullbackComp f (g ≫ h)).inv.app M ≫
+      (Scheme.Modules.pullback f).map ((Scheme.Modules.pullbackComp g h).inv.app M))).1 ?_
+    simp only [Category.assoc]
     rw [← Functor.map_comp, Iso.inv_hom_id_app, CategoryTheory.Functor.map_id, reassoc_of% hT]
     simp
   rw [key]
@@ -126,8 +126,8 @@ private theorem pullbackComp_comp_right_inv_app_assoc {X Y Z Z' : Scheme.{u}}
   have hT := NatTrans.congr_app (Scheme.Modules.pseudofunctor_associativity f g h) M
   simp only [NatTrans.comp_app, Functor.whiskerRight_app, Functor.associator_hom_app,
     Functor.whiskerLeft_app, Category.id_comp, eqToHom_app] at hT
-  refine (Iso.cancel_iso_hom_right _ _ ((Scheme.Modules.pullbackComp (f ≫ g) h).app M)).1 ?_
-  simp only [Iso.app_hom, Category.assoc, Iso.inv_hom_id_app, Category.comp_id]
+  refine (cancel_mono ((Scheme.Modules.pullbackComp (f ≫ g) h).hom.app M)).1 ?_
+  simp only [Category.assoc, Iso.inv_hom_id_app, Category.comp_id]
   exact hT
 
 /-- The associativity of the contractions, third form. -/
@@ -139,9 +139,9 @@ private theorem pullbackComp_comp_left_inv_app_assoc {X Y Z Z' : Scheme.{u}}
       eqToHom (by rw [Category.assoc]) ≫ (Scheme.Modules.pullbackComp f (g ≫ h)).inv.app M ≫
         (Scheme.Modules.pullback f).map ((Scheme.Modules.pullbackComp g h).inv.app M) := by
   have h' := pullbackComp_comp_right_inv_app_assoc f g h M
-  refine (Iso.cancel_iso_hom_right _ _ ((Scheme.Modules.pullbackComp f g).app
+  refine (cancel_mono ((Scheme.Modules.pullbackComp f g).hom.app
     ((Scheme.Modules.pullback h).obj M))).1 ?_
-  simp only [Iso.app_hom, Category.assoc, Iso.inv_hom_id_app]
+  simp only [Category.assoc, Iso.inv_hom_id_app]
   rw [h']
   simp
 
@@ -170,7 +170,7 @@ private theorem pullbackComp_inv_map_pullbackComp_hom_comp {W V R U : Scheme.{u}
       (Scheme.Modules.pullbackComp f g).hom.app ((Scheme.Modules.pullback s).obj M) ≫
       (Scheme.Modules.pullbackComp (f ≫ g) s).hom.app M ≫
         eqToHom (by rw [Category.assoc]) := by
-    rw [← Iso.cancel_iso_inv_left ((Scheme.Modules.pullbackComp f g).app _), Iso.app_inv]
+    rw [← cancel_epi ((Scheme.Modules.pullbackComp f g).inv.app _)]
     simp [reassoc_of% pullbackComp_inv_app_assoc f g s M]
   have hnat := (Scheme.Modules.pullbackComp f g).hom.naturality τ
   simp only [Functor.comp_map] at hnat
@@ -632,7 +632,7 @@ variable (s : RelativeProjSituation.{u, m})
 
 /-- The comparison morphism of Stacks 084B (3) along `h` lies over `h`. -/
 theorem liesOver_projComparison {Z Z' : BigFppfOver s.site s.base s.containsBase}
-    (g : yoneda.obj Z ⟶ s.space.obj) (h : Z' ⟶ Z) :
+    (g : yoneda.obj Z ⟶ s.space.1) (h : Z' ⟶ Z) :
     s.relativeProjPoints.LiesOver
       (s.quadrupleRestriction.projComparison s.shrink.contains_relativeProj_pointAlgebra g h) h :=
   ⟨(s.isPullback_projComparison g h).1.w, (s.isPullback_projComparison g h).2.1⟩
@@ -641,7 +641,7 @@ theorem liesOver_projComparison {Z Z' : BigFppfOver s.site s.base s.containsBase
 restrictions followed by the base-change morphism of Tag 01O3**, the form in which
 `AlgebraicGeometry.Space.RelativeProjSituation.pointTwistComparison` takes it. -/
 theorem toScheme_map_eq_of_liesOver {U V : BigFppfOver s.site s.base s.containsBase}
-    {u : yoneda.obj U ⟶ s.space.obj} {v : yoneda.obj V ⟶ s.space.obj} {k : V ⟶ U}
+    {u : yoneda.obj U ⟶ s.space.1} {v : yoneda.obj V ⟶ s.space.1} {k : V ⟶ U}
     (hv : yoneda.map k ≫ u = v)
     {y : s.relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre U u}
     (hy : s.relativeProjPoints.LiesOver y k) :
@@ -659,7 +659,7 @@ theorem toScheme_map_eq_of_liesOver {U V : BigFppfOver s.site s.base s.containsB
 /-- A morphism of base changes lying over `k` commutes with the structure morphisms of the two
 relative homogeneous spectra. -/
 theorem toScheme_map_comp_toBase_of_liesOver {U V : BigFppfOver s.site s.base s.containsBase}
-    {u : yoneda.obj U ⟶ s.space.obj} {v : yoneda.obj V ⟶ s.space.obj} {k : V ⟶ U}
+    {u : yoneda.obj U ⟶ s.space.1} {v : yoneda.obj V ⟶ s.space.1} {k : V ⟶ U}
     (hv : yoneda.map k ≫ u = v)
     {y : s.relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre U u}
     (hy : s.relativeProjPoints.LiesOver y k) :
@@ -673,7 +673,7 @@ theorem toScheme_map_comp_toBase_of_liesOver {U V : BigFppfOver s.site s.base s.
 /-- The scheme of `V ×_X P` is `Proj_V(v^*𝒜)`: the identity, read as a morphism from the former
 to the latter. -/
 def toRelativeProj (V : BigFppfOver s.site s.base s.containsBase)
-    (v : yoneda.obj V ⟶ s.space.obj) :
+    (v : yoneda.obj V ⟶ s.space.1) :
     (BigFppfOver.toScheme s.site s.base s.containsBase).obj (s.relativeProjPoints.fibre V v) ⟶
       (relativeProj (s.shrink.pointAlgebra V v)).scheme :=
   𝟙 _
@@ -681,7 +681,7 @@ def toRelativeProj (V : BigFppfOver s.site s.base s.containsBase)
 /-- A morphism of base changes, read on the relative homogeneous spectra, commutes with
 `AlgebraicGeometry.Space.RelativeProjSituation.toRelativeProj`. -/
 theorem map_comp_toRelativeProj {U V : BigFppfOver s.site s.base s.containsBase}
-    {u : yoneda.obj U ⟶ s.space.obj} {v : yoneda.obj V ⟶ s.space.obj}
+    {u : yoneda.obj U ⟶ s.space.1} {v : yoneda.obj V ⟶ s.space.1}
     (y : s.relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre U u) :
     (BigFppfOver.toScheme s.site s.base s.containsBase).map y ≫ s.toRelativeProj U u =
       s.toRelativeProj V v ≫
@@ -694,7 +694,7 @@ theorem map_comp_toRelativeProj {U V : BigFppfOver s.site s.base s.containsBase}
 homogeneous piece of Tag 01NR's `⨁_n 𝒪(n)` on `Proj_V(v^*𝒜)`, read on the scheme of `V ×_X P`
 through `AlgebraicGeometry.Space.RelativeProjSituation.toRelativeProj`. -/
 def twistPieceQcoh (V : BigFppfOver s.site s.base s.containsBase)
-    (v : yoneda.obj V ⟶ s.space.obj) (n : ℤ) :
+    (v : yoneda.obj V ⟶ s.space.1) (n : ℤ) :
     (SheafOfModules.isQuasicoherent ((BigFppfOver.toScheme s.site s.base s.containsBase).obj
       (s.relativeProjPoints.fibre V v)).ringCatSheaf).FullSubcategory :=
   ⟨(Scheme.Modules.pullback (s.toRelativeProj V v)).obj
@@ -709,7 +709,7 @@ isomorphism of sheaves of modules: the degree-`n` piece of
 underlying `y`, transported along the square of
 `AlgebraicGeometry.Space.RelativeProjSituation.toRelativeProj`. -/
 def twistPieceSheafIso {U V : BigFppfOver s.site s.base s.containsBase}
-    {u : yoneda.obj U ⟶ s.space.obj} {v : yoneda.obj V ⟶ s.space.obj} (k : V ⟶ U)
+    {u : yoneda.obj U ⟶ s.space.1} {v : yoneda.obj V ⟶ s.space.1} (k : V ⟶ U)
     (hv : yoneda.map k ≫ u = v)
     (y : s.relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre U u)
     (hy : s.relativeProjPoints.LiesOver y k) (n : ℤ) :
@@ -731,7 +731,7 @@ the degree-`n` piece of `AlgebraicGeometry.Space.RelativeProjSituation.pointTwis
 along the morphism of schemes underlying `y`, `y^*𝒪_{U ×_X P}(n) ≅ 𝒪_{V ×_X P}(n)`, as an
 isomorphism of quasi-coherent modules. -/
 def twistPieceComparison {U V : BigFppfOver s.site s.base s.containsBase}
-    {u : yoneda.obj U ⟶ s.space.obj} {v : yoneda.obj V ⟶ s.space.obj} (k : V ⟶ U)
+    {u : yoneda.obj U ⟶ s.space.1} {v : yoneda.obj V ⟶ s.space.1} (k : V ⟶ U)
     (hv : yoneda.map k ≫ u = v)
     (y : s.relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre U u)
     (hy : s.relativeProjPoints.LiesOver y k) (n : ℤ) :
@@ -744,7 +744,7 @@ def twistPieceComparison {U V : BigFppfOver s.site s.base s.containsBase}
 
 /-- The underlying morphism of the comparison of the twists along a morphism lying over `k`. -/
 theorem twistPieceComparison_hom_hom {U V : BigFppfOver s.site s.base s.containsBase}
-    {u : yoneda.obj U ⟶ s.space.obj} {v : yoneda.obj V ⟶ s.space.obj} (k : V ⟶ U)
+    {u : yoneda.obj U ⟶ s.space.1} {v : yoneda.obj V ⟶ s.space.1} (k : V ⟶ U)
     (hv : yoneda.map k ≫ u = v)
     (y : s.relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre U u)
     (hy : s.relativeProjPoints.LiesOver y k) (n : ℤ) :
@@ -765,8 +765,8 @@ theorem twistPieceComparison_hom_hom {U V : BigFppfOver s.site s.base s.contains
 `y' ≫ y` lying over `k' ≫ k`, the comparison is the comparison along `y`, pulled back along `y'`
 and contracted, followed by the comparison along `y'`. -/
 theorem twistPieceComparison_comp {U V W : BigFppfOver s.site s.base s.containsBase}
-    {u : yoneda.obj U ⟶ s.space.obj} {v : yoneda.obj V ⟶ s.space.obj}
-    {w : yoneda.obj W ⟶ s.space.obj} (k : V ⟶ U) (k' : W ⟶ V)
+    {u : yoneda.obj U ⟶ s.space.1} {v : yoneda.obj V ⟶ s.space.1}
+    {w : yoneda.obj W ⟶ s.space.1} (k : V ⟶ U) (k' : W ⟶ V)
     (hv : yoneda.map k ≫ u = v) (hw : yoneda.map k' ≫ v = w)
     (hw'' : yoneda.map (k' ≫ k) ≫ u = w)
     (y : s.relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre U u)
@@ -862,8 +862,8 @@ lying over `kt, ks : R ⟶ U` and `x : V ×_X P ⟶ R ×_X P` lying over `xb`, t
 of the transition `T_{t'} ≫ T_{s'}⁻¹`, between the contractions of the pullbacks, is
 `T_{x ≫ t'} ≫ T_{x ≫ s'}⁻¹`: the cocycle of the comparisons of twists at the two composites. -/
 theorem schemeTransitionReindex_twistPieceComparison
-    {U R V : BigFppfOver s.site s.base s.containsBase} {u : yoneda.obj U ⟶ s.space.obj}
-    {r : yoneda.obj R ⟶ s.space.obj} {v : yoneda.obj V ⟶ s.space.obj} (kt ks : R ⟶ U)
+    {U R V : BigFppfOver s.site s.base s.containsBase} {u : yoneda.obj U ⟶ s.space.1}
+    {r : yoneda.obj R ⟶ s.space.1} {v : yoneda.obj V ⟶ s.space.1} (kt ks : R ⟶ U)
     (hrt : yoneda.map kt ≫ u = r) (hrs : yoneda.map ks ≫ u = r)
     (t' s' : s.relativeProjPoints.fibre R r ⟶ s.relativeProjPoints.fibre U u)
     (ht' : s.relativeProjPoints.LiesOver t' kt) (hs' : s.relativeProjPoints.LiesOver s' ks)
@@ -890,7 +890,7 @@ theorem schemeTransitionReindex_twistPieceComparison
 `kb`, the identification `(ψ ≫ y)^*𝒪_{U ×_X P}(n) ≅ ψ^*𝒪_{W₃ ×_X P}(n)`, the contraction of the
 pullbacks followed by the pullback along `ψ` of the comparison of twists along `y`. -/
 def twistReindexIso {U W₃ W' : BigFppfOver s.site s.base s.containsBase}
-    {u : yoneda.obj U ⟶ s.space.obj} {w₃ : yoneda.obj W₃ ⟶ s.space.obj}
+    {u : yoneda.obj U ⟶ s.space.1} {w₃ : yoneda.obj W₃ ⟶ s.space.1}
     (ψ : W' ⟶ s.relativeProjPoints.fibre W₃ w₃) (kb : W₃ ⟶ U) (hv : yoneda.map kb ≫ u = w₃)
     (y : s.relativeProjPoints.fibre W₃ w₃ ⟶ s.relativeProjPoints.fibre U u)
     (hy : s.relativeProjPoints.LiesOver y kb) (n : ℤ) :
@@ -903,8 +903,8 @@ def twistReindexIso {U W₃ W' : BigFppfOver s.site s.base s.containsBase}
 change**: along `H = ψ ≫ x` with `x` lying over `xb`, it is `Θ_{x ≫ t'} ≫ Θ_{x ≫ s'}⁻¹` for the
 comparisons of twists pulled back along `ψ`. -/
 theorem schemeTransitionReindex_eq_twistReindexIso
-    {U R W₃ W' : BigFppfOver s.site s.base s.containsBase} {u : yoneda.obj U ⟶ s.space.obj}
-    {r : yoneda.obj R ⟶ s.space.obj} {w₃ : yoneda.obj W₃ ⟶ s.space.obj} (kt ks : R ⟶ U)
+    {U R W₃ W' : BigFppfOver s.site s.base s.containsBase} {u : yoneda.obj U ⟶ s.space.1}
+    {r : yoneda.obj R ⟶ s.space.1} {w₃ : yoneda.obj W₃ ⟶ s.space.1} (kt ks : R ⟶ U)
     (hrt : yoneda.map kt ≫ u = r) (hrs : yoneda.map ks ≫ u = r)
     (t' s' : s.relativeProjPoints.fibre R r ⟶ s.relativeProjPoints.fibre U u)
     (ht' : s.relativeProjPoints.LiesOver t' kt) (hs' : s.relativeProjPoints.LiesOver s' ks)
@@ -929,8 +929,8 @@ theorem schemeTransitionReindex_eq_twistReindexIso
 
 section Cocycle
 
-variable {U R W₃ W' : BigFppfOver s.site s.base s.containsBase} {u : yoneda.obj U ⟶ s.space.obj}
-  {r : yoneda.obj R ⟶ s.space.obj} {w₃ : yoneda.obj W₃ ⟶ s.space.obj} (kt ks : R ⟶ U)
+variable {U R W₃ W' : BigFppfOver s.site s.base s.containsBase} {u : yoneda.obj U ⟶ s.space.1}
+  {r : yoneda.obj R ⟶ s.space.1} {w₃ : yoneda.obj W₃ ⟶ s.space.1} (kt ks : R ⟶ U)
   (hrt : yoneda.map kt ≫ u = r) (hrs : yoneda.map ks ≫ u = r)
   (t' s' : s.relativeProjPoints.fibre R r ⟶ s.relativeProjPoints.fibre U u)
   (ht' : s.relativeProjPoints.LiesOver t' kt) (hs' : s.relativeProjPoints.LiesOver s' ks) (n : ℤ)
@@ -938,7 +938,7 @@ variable {U R W₃ W' : BigFppfOver s.site s.base s.containsBase} {u : yoneda.ob
 /-- The indices of the comparisons of twists pulled back along `ψ`: morphisms of base changes
 `W₃ ×_X P ⟶ U ×_X P` lying over a morphism of test objects compatible with the points. -/
 abbrev TwistIndex (W₃ U : BigFppfOver s.site s.base s.containsBase)
-    (w₃ : yoneda.obj W₃ ⟶ s.space.obj) (u : yoneda.obj U ⟶ s.space.obj) :=
+    (w₃ : yoneda.obj W₃ ⟶ s.space.1) (u : yoneda.obj U ⟶ s.space.1) :=
   {p : (s.relativeProjPoints.fibre W₃ w₃ ⟶ s.relativeProjPoints.fibre U u) × (W₃ ⟶ U) //
     s.relativeProjPoints.LiesOver p.1 p.2 ∧ yoneda.map p.2 ≫ u = w₃}
 
@@ -980,8 +980,8 @@ theorem schemeTransitionReindex_cocycle (ψ : W' ⟶ s.relativeProjPoints.fibre 
       (_ : H = ψ ≫ x), H ≫ y = ψ ≫ (x ≫ y) := fun H x y h => by rw [h, Category.assoc]
   refine eq_eqToHom_comp_of_trivialization
     (fun k => quasicoherentPullbackObj s.site s.base s.containsBase k (s.twistPieceQcoh U u n))
-    (fun p : s.TwistIndex W₃ U w₃ u => ψ ≫ p.val.1)
-    (fun p => s.twistReindexIso ψ p.val.2 p.property.2 p.val.1 p.property.1 n)
+    (fun p : s.TwistIndex W₃ U w₃ u => ψ ≫ p.1.1)
+    (fun p => s.twistReindexIso ψ p.1.2 p.2.2 p.1.1 p.2.1 n)
     ⟨(xC ≫ t', xbC ≫ kt), ht'.comp hxC, hp hvC hrt⟩ ⟨(xC ≫ s', xbC ≫ ks), hs'.comp hxC, hp hvC hrs⟩
     ⟨(x₁ ≫ t', xb₁ ≫ kt), ht'.comp hx₁, hp hv₁ hrt⟩ ⟨(x₁ ≫ s', xb₁ ≫ ks), hs'.comp hx₁, hp hv₁ hrs⟩
     ⟨(x₂ ≫ t', xb₂ ≫ kt), ht'.comp hx₂, hp hv₂ hrt⟩ ⟨(x₂ ≫ s', xb₂ ≫ ks), hs'.comp hx₂, hp hv₂ hrs⟩
@@ -1013,8 +1013,8 @@ theorem schemeTransitionReindex_unit (db : U ⟶ R) (hdb : yoneda.map db ≫ r =
     rw [Functor.map_comp, Category.assoc, h, hdb]
   refine eq_eqToHom_of_trivialization
     (fun k => quasicoherentPullbackObj s.site s.base s.containsBase k (s.twistPieceQcoh U u n))
-    (fun p : s.TwistIndex U U u u => 𝟙 _ ≫ p.val.1)
-    (fun p => s.twistReindexIso (𝟙 _) p.val.2 p.property.2 p.val.1 p.property.1 n)
+    (fun p : s.TwistIndex U U u u => 𝟙 _ ≫ p.1.1)
+    (fun p => s.twistReindexIso (𝟙 _) p.1.2 p.2.2 p.1.1 p.2.1 n)
     ⟨(D ≫ t', db ≫ kt), ht'.comp hD, hp hrt⟩ ⟨(D ≫ s', db ≫ ks), hs'.comp hD, hp hrs⟩
     (Category.id_comp _).symm (Category.id_comp _).symm
     (Subtype.ext (Prod.ext_iff.2 ⟨eDt.trans eDs.symm, bt.trans bs.symm⟩))

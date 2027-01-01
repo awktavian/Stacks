@@ -45,14 +45,14 @@ theorem contains_spec_systemStage
   let K := idealBasisIndex J i
   let T := Q.diagram.obj K
   have hT : B.Contains ((AlgebraicGeometry.BigAffineFppf.toScheme B S hS).obj T) := by
-    change _ < B.cutoff
-    exact T.obj.left.property
-  have hbase : (Spec (CommRingCat.of (A ⧸ K.val))).size < B.cutoff := by
+    show _ < B.cutoff
+    exact T.1.left.property
+  have hbase : (Spec (CommRingCat.of (A ⧸ K.1))).size < B.cutoff := by
     rw [← Scheme.size_congr (Q.quotientIso K)]
     exact hT
-  let : Algebra (A ⧸ K.val) (P.B.obj (Opposite.op i)) :=
+  let : Algebra (A ⧸ K.1) (P.B.obj (Opposite.op i)) :=
     (P.algebraMap i).toAlgebra
-  have hft : Algebra.FiniteType (A ⧸ K.val) (P.B.obj (Opposite.op i)) :=
+  have hft : Algebra.FiniteType (A ⧸ K.1) (P.B.obj (Opposite.op i)) :=
     RingHom.finiteType_algebraMap.mp (P.finiteType i)
   exact Scheme.size_Spec_lt_of_finiteType B.aleph0_lt_cutoff
     B.cutoff_isStrongPrelimit _ _ hbase
@@ -119,14 +119,14 @@ theorem quotientPresentation_transition_inv
     (Q : WeakIdealColimitPresentation B S hS A X)
     {K L : WeakIdeals A} (f : K ⟶ L) :
     Spec.map (CommRingCat.ofHom
-        (Ideal.Quotient.factor (show L.val ≤ K.val from leOfHom f))) ≫
+        (Ideal.Quotient.factor (show L.1 ≤ K.1 from leOfHom f))) ≫
       (Q.quotientIso L).inv =
         (Q.quotientIso K).inv ≫
           (AlgebraicGeometry.BigAffineFppf.toScheme B S hS).map (Q.diagram.map f) := by
   apply (cancel_mono (Q.quotientIso L).hom).1
   calc
     _ = Spec.map (CommRingCat.ofHom
-        (Ideal.Quotient.factor (show L.val ≤ K.val from leOfHom f))) := by simp
+        (Ideal.Quotient.factor (show L.1 ≤ K.1 from leOfHom f))) := by simp
     _ = (Q.quotientIso K).inv ≫
         ((AlgebraicGeometry.BigAffineFppf.toScheme B S hS).map (Q.diagram.map f) ≫
           (Q.quotientIso L).hom) := by
@@ -143,8 +143,7 @@ theorem quotientPresentation_isThickening
     Stacks.Thickenings.IsThickening ((AlgebraicGeometry.BigAffineFppf.toScheme B S hS).map
       (Q.diagram.map f)) := by
   let q := Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor f.le))
-  have hq : Stacks.Thickenings.IsThickening q :=
-    quotient_specMap_isThickening K.property L.property f.le
+  have hq : Stacks.Thickenings.IsThickening q := quotient_specMap_isThickening K.2 L.2 f.le
   have : IsClosedImmersion q := hq.1
   have : Surjective q := ⟨hq.2⟩
   have he : (AlgebraicGeometry.BigAffineFppf.toScheme B S hS).map (Q.diagram.map f) =
@@ -197,7 +196,7 @@ theorem surjective_and_ker_eq_of_isPushout
   · have he := RingHom.ker_comp_of_injective b.hom
       (ConcreteCategory.bijective_of_isIso e.hom).1
     rw [← he]
-    change RingHom.ker ((b ≫ e.hom).hom) = K
+    show RingHom.ker ((b ≫ e.hom).hom) = K
     rw [hb]
     exact Ideal.mk_ker
 
@@ -389,7 +388,7 @@ private theorem systemDiagram_isThickening
     {i j : I} (f : i ⟶ j) :
     Stacks.Thickenings.IsThickening ((AlgebraicGeometry.BigAffineFppf.toScheme B S hS).map
       ((systemDiagram B S hS A P Q).map f)) := by
-  change Stacks.Thickenings.IsThickening (Spec.map (P.B.map f.op))
+  show Stacks.Thickenings.IsThickening (Spec.map (P.B.map f.op))
   exact transition_specMap_isThickening P f.le
 
 /-- The algebra structure maps give a morphism to the base quotient diagram. -/
@@ -566,7 +565,7 @@ theorem systemColimitMap_baseChange_stage
     let g := p.diag.map WalkingCospan.Hom.inr
     have hp := IsPullback.of_isLimit_cone p.isLimit
     let e : Z ≅ pullback f g := hp.isoPullback
-    change Z.size < B.cutoff
+    show Z.size < B.cutoff
     rw [Scheme.size_congr e]
     exact Scheme.size_pullback_lt f g
       (p.prop_diag_obj WalkingCospan.left) (p.prop_diag_obj WalkingCospan.right)
@@ -682,7 +681,7 @@ private theorem singleton_mem_bigFppf_topology
       (B.inclusion.map f)).2 ⟨Scheme.Hom.surjective _, he⟩
   let E : Covering B.Schemes := ⟨X, PreZeroHypercover.singleton f⟩
   have hE : _root_.AlgebraicGeometry.IsFppfCovering E := by
-    change (PreZeroHypercover.singleton f).presieve₀.map B.inclusion ∈
+    show (PreZeroHypercover.singleton f).presieve₀.map B.inclusion ∈
       Scheme.fppfPrecoverage (B.inclusion.obj X)
     simpa only [PreZeroHypercover.presieve₀_singleton, Presieve.map_singleton] using
       AlgebraicGeometry.Scheme.etalePrecoverage_le_fppfPrecoverage _ hEt
@@ -713,7 +712,7 @@ private theorem isLocallySurjective_of_surjective_etale
     (hs.property_snd ξ) (he.property ξ (hs.rep.fst ξ) q (hs.rep.isPullback ξ))
   have hcover : Sieve.generate (Presieve.singleton q) ∈
       AlgebraicGeometry.BigFppfOver.topology B S hS T := by
-    change Sieve.generate (Presieve.singleton q) ∈ B.topology.over (B.obj hS) T
+    show Sieve.generate (Presieve.singleton q) ∈ B.topology.over (B.obj hS) T
     rw [GrothendieckTopology.mem_over_iff, Sieve.overEquiv_generate,
       ← Sieve.arrows_generate_map_eq_functorPushforward, Sieve.generate_sieve,
       Presieve.map_singleton]

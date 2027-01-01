@@ -176,8 +176,8 @@ theorem sum_alternating_length_tor'_shortExact (D : ℕ)
     have : Subsingleton (LinearMap.range (Stacks.Tor.Tor'δFirst hS Q D).hom) := by
       have := ModuleCat.subsingleton_of_isZero hD
       refine ⟨fun a b => Subtype.ext ?_⟩
-      obtain ⟨x, hx⟩ := a.property
-      obtain ⟨y, hy⟩ := b.property
+      obtain ⟨x, hx⟩ := a.2
+      obtain ⟨y, hy⟩ := b.2
       rw [← hx, ← hy, Subsingleton.elim x y]
     simp [dd, Module.length_eq_zero]
   rw [sum_alternating_telescope _ _ _ dd uu vv D (fun i _ => ha i) hb hc, hdD, mul_zero, zero_sub,
@@ -196,7 +196,8 @@ include hT in
 /-- Every element of `T ⊗_S X` is `1 ⊗ x`, `S → T` being surjective. -/
 theorem exists_one_tmul_eq (X : Type u) [AddCommGroup X] [Module S X] (z : T ⊗[S] X) :
     ∃ x : X, (1 : T) ⊗ₜ[S] x = z := by
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => exact ⟨0, TensorProduct.tmul_zero _ _⟩
   | tmul t x =>
     obtain ⟨s, rfl⟩ := hT t
     exact ⟨s • x, by rw [← TensorProduct.smul_tmul, Algebra.smul_def, mul_one]⟩
@@ -242,7 +243,7 @@ theorem ker_liftBaseChange_eq_range :
     have := congrArg (LinearMap.liftBaseChange T p) hw
     rw [LinearMap.liftBaseChange_tmul, LinearMap.liftBaseChange_tmul, one_smul, one_smul] at this
     rw [← this]
-    exact k.property
+    exact k.2
 
 include hp in
 /-- The map `T ⊗_S S^j → N` induced by a surjection `p : S^j → N` is surjective. -/
@@ -277,7 +278,7 @@ theorem ker_coverKerMap (hfS : IsSMulRegular S f) :
     have : f • (k : Fin j → S) = f • v := congrArg Subtype.val hk
     have hkv : (k : Fin j → S) = v := isSMulRegular_pi hfS j this
     rw [← hkv]
-    exact k.property
+    exact k.2
   · intro hv
     exact ⟨⟨v, hv⟩, Submodule.mem_top, rfl⟩
 
@@ -330,15 +331,14 @@ theorem length_ker_comp_of_surjective {R X Y W : Type u} [CommRing R] [AddCommGr
       Module.length R (LinearMap.ker h) + Module.length R (LinearMap.ker g) := by
   let i : LinearMap.ker h →ₗ[R] LinearMap.ker (g ∘ₗ h) :=
     LinearMap.codRestrict _ (LinearMap.ker h).subtype (fun x => by
-      change g (h x) = 0
-      rw [LinearMap.mem_ker.mp x.property, map_zero])
+      show g (h x) = 0
+      rw [LinearMap.mem_ker.mp x.2, map_zero])
   let q : LinearMap.ker (g ∘ₗ h) →ₗ[R] LinearMap.ker g :=
-    LinearMap.codRestrict _ (h ∘ₗ (LinearMap.ker (g ∘ₗ h)).subtype) (fun x => x.property)
+    LinearMap.codRestrict _ (h ∘ₗ (LinearMap.ker (g ∘ₗ h)).subtype) (fun x => x.2)
   refine Module.length_eq_add_of_exact i q (fun a b hab => Subtype.ext (congrArg
     (fun z : LinearMap.ker (g ∘ₗ h) => (z : X)) hab)) (fun y => ?_) ?_
   · obtain ⟨x, hx⟩ := hh y
-    exact ⟨⟨x, by rw [LinearMap.mem_ker, LinearMap.comp_apply, hx]; exact y.property⟩,
-        Subtype.ext hx⟩
+    exact ⟨⟨x, by rw [LinearMap.mem_ker, LinearMap.comp_apply, hx]; exact y.2⟩, Subtype.ext hx⟩
   · rw [LinearMap.exact_iff]
     ext x
     simp only [LinearMap.mem_ker, LinearMap.mem_range]
@@ -346,7 +346,7 @@ theorem length_ker_comp_of_surjective {R X Y W : Type u} [CommRing R] [AddCommGr
     · intro hx
       exact ⟨⟨x, congrArg Subtype.val hx⟩, rfl⟩
     · rintro ⟨y, rfl⟩
-      exact Subtype.ext y.property
+      exact Subtype.ext y.2
 
 /-- The length of the range of a map of modules is unchanged by composing with isomorphisms. -/
 theorem length_range_conj {R : Type u} [CommRing R] {X X' Y Y' : ModuleCat.{u} R} (g : X ⟶ Y)
@@ -475,7 +475,7 @@ theorem torEulerCharacteristic_eq_zero_of_quotient (M N : Type u) [AddCommGroup 
       (LinearMap.rTensor M (LinearMap.range ι).subtype)
       (LinearMap.rTensor_surjective M (LinearMap.surjective_rangeRestrict _))
     rw [← hcomp, hker1, ← hT1, ← h2a] at hsplit
-    change ((Module.length S _).toNat : ℤ) = ((Module.length T _).toNat : ℤ) +
+    show ((Module.length S _).toNat : ℤ) = ((Module.length T _).toNat : ℤ) +
       ((Module.length T _).toNat : ℤ)
     rw [hsplit, ENat.toNat_add hcfin (hfinT 1)]
     push_cast
@@ -502,7 +502,7 @@ theorem torEulerCharacteristic_eq_zero_of_quotient (M N : Type u) [AddCommGroup 
     tor'δFirstIso hE2 Q (i + 1) (isZero_Tor'_succ_of_projective _ _ _ (i + 1))
       (isZero_Tor'_succ_of_projective _ _ _ i)
   have h5 : ∀ i, tT (i + 2) = w (i + 1) := fun i => by
-    change ((Module.length T _).toNat : ℤ) = ((Module.length T _).toNat : ℤ)
+    show ((Module.length T _).toNat : ℤ) = ((Module.length T _).toNat : ℤ)
     rw [(h5iso i).toLinearEquiv.length_eq]
   -- (5) the long exact sequence of `0 → N → T ⊗ K → N' → 0`
   have hZ : ∀ i, Module.length T (((Tor' (ModuleCat.{u} T) i).obj E1.X₁).obj Q) =
@@ -527,7 +527,7 @@ theorem torEulerCharacteristic_eq_zero_of_quotient (M N : Type u) [AddCommGroup 
     rw [← hc]
     exact hles
   have h7 : tT (d + 1) = 0 := by
-    change ((Module.length T _).toNat : ℤ) = 0
+    show ((Module.length T _).toNat : ℤ) = 0
     rw [Module.length_eq_zero_iff.mpr (ModuleCat.subsingleton_of_isZero (hvanT _ (by omega)))]
     rfl
   -- assembly
@@ -536,7 +536,7 @@ theorem torEulerCharacteristic_eq_zero_of_quotient (M N : Type u) [AddCommGroup 
     (hd.trans_le (by exact_mod_cast Nat.le_succ d))]
   have hflip : ∀ i, ((Module.length S (((Tor (ModuleCat.{u} S) i).obj (ModuleCat.of S M)).obj
       (ModuleCat.of S N))).toNat : ℚ) = (tS i : ℚ) := fun i => by
-    change _ = ((((Module.length S _).toNat : ℕ) : ℤ) : ℚ)
+    show _ = ((((Module.length S _).toNat : ℕ) : ℤ) : ℚ)
     rw [Int.cast_natCast]
     exact congrArg (fun x : ℕ∞ => ((ENat.toNat x : ℕ) : ℚ))
       (((torFlip_iso_Tor' S i).app (ModuleCat.of S N)).app

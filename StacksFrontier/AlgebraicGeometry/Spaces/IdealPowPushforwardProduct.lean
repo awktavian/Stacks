@@ -72,10 +72,6 @@ along `p` and `q`, and not that a tensor product of epimorphisms is one.
   product of finite locally free modules is finite locally free.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite MonoidalCategory
@@ -89,58 +85,57 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS Y)).Submodule)
 
 /-- The direct image `f_*(ℐⁿ)` along small-chart base change. -/
-abbrev idealSheafPowChartPushforward (n : ℕ) : Modules.{u, u} B S hS X.obj X.property :=
+abbrev idealSheafPowChartPushforward (n : ℕ) : Modules.{u, u} B S hS X.1 X.2 :=
   (smallBaseChangeModulePushforward.{u, u} B S hS f hf).obj
     (SheafOfModules.idealSheafPow I n).toSheafOfModules
 
 /-- The value in `𝒪_Y` of a section of `f_*(ℐⁿ)`. -/
-abbrev chartPowVal {n : ℕ} {V : SmallEtale B S hS X.obj}
+abbrev chartPowVal {n : ℕ} {V : SmallEtale B S hS X.1}
     (x : (idealSheafPowChartPushforward B S hS f hf I n).val.obj (op V)) :
-    chartRing B S hS Y.obj Y.property ((smallBaseChange B S hS f hf).obj V) :=
+    chartRing B S hS Y.1 Y.2 ((smallBaseChange B S hS f hf).obj V) :=
   (show ↥((SheafOfModules.idealSheafPow I n).obj (op ((smallBaseChange B S hS f hf).obj V)))
-    from x).val
+    from x).1
 
 /-- The product of sections of `f_*(ℐᵃ)` and `f_*(ℐᵇ)`, a section of `f_*(ℐ^(a+b))`. -/
-def chartPowMul {a b : ℕ} {V : SmallEtale B S hS X.obj}
+def chartPowMul {a b : ℕ} {V : SmallEtale B S hS X.1}
     (x : (idealSheafPowChartPushforward B S hS f hf I a).val.obj (op V))
     (y : (idealSheafPowChartPushforward B S hS f hf I b).val.obj (op V)) :
     (idealSheafPowChartPushforward B S hS f hf I (a + b)).val.obj (op V) :=
   (⟨chartPowVal B S hS f hf I x * chartPowVal B S hS f hf I y,
     mul_mem_idealAt_idealSheafPow_add B S hS Y I a b
       (show ↥((SheafOfModules.idealSheafPow I a).obj (op ((smallBaseChange B S hS f hf).obj V)))
-        from x).property
+        from x).2
       (show ↥((SheafOfModules.idealSheafPow I b).obj (op ((smallBaseChange B S hS f hf).obj V)))
-        from y).property⟩ :
+        from y).2⟩ :
     ↥((SheafOfModules.idealSheafPow I (a + b)).obj (op ((smallBaseChange B S hS f hf).obj V))))
 
 /-- The value of the product of two sections is the product of their values. -/
-theorem chartPowVal_chartPowMul {a b : ℕ} {V : SmallEtale B S hS X.obj}
+theorem chartPowVal_chartPowMul {a b : ℕ} {V : SmallEtale B S hS X.1}
     (x : (idealSheafPowChartPushforward B S hS f hf I a).val.obj (op V))
     (y : (idealSheafPowChartPushforward B S hS f hf I b).val.obj (op V)) :
     chartPowVal B S hS f hf I (chartPowMul B S hS f hf I x y) =
       chartPowVal B S hS f hf I x * chartPowVal B S hS f hf I y := rfl
 
 /-- The value of a sum of sections of `f_*(ℐⁿ)` is the sum of their values. -/
-theorem chartPowVal_add {n : ℕ} {V : SmallEtale B S hS X.obj}
+theorem chartPowVal_add {n : ℕ} {V : SmallEtale B S hS X.1}
     (x y : (idealSheafPowChartPushforward B S hS f hf I n).val.obj (op V)) :
     chartPowVal B S hS f hf I (x + y) =
       chartPowVal B S hS f hf I x + chartPowVal B S hS f hf I y := rfl
 
 /-- The value of `r • x` is the image of `r` in the functions on the chart times the value of
 `x`. -/
-theorem chartPowVal_smul {n : ℕ} {V : SmallEtale B S hS X.obj}
-    (r : (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.obj X.property).O).obj.obj
+theorem chartPowVal_smul {n : ℕ} {V : SmallEtale B S hS X.1}
+    (r : (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).obj.obj
       (op V))
     (x : (idealSheafPowChartPushforward B S hS f hf I n).val.obj (op V)) :
     chartPowVal B S hS f hf I (r • x) =
-      (show chartRing B S hS Y.obj Y.property ((smallBaseChange B S hS f hf).obj V) from
+      (show chartRing B S hS Y.1 Y.2 ((smallBaseChange B S hS f hf).obj V) from
         ((smallBaseChangeSharp B S hS f hf).hom.app (op V)).hom r) *
         chartPowVal B S hS f hf I x := rfl
 
 /-- The value of the restriction of a section of `f_*(ℐⁿ)` along `g : W ⟶ V` is the restriction
 of its value along the base change of `g`. -/
-theorem chartPowVal_map {n : ℕ} {V W : SmallEtale B S hS X.obj} (g : W ⟶ V)
+theorem chartPowVal_map {n : ℕ} {V W : SmallEtale B S hS X.1} (g : W ⟶ V)
     (x : (idealSheafPowChartPushforward B S hS f hf I n).val.obj (op V)) :
     chartPowVal B S hS f hf I (n := n) (V := W)
         (show (idealSheafPowChartPushforward B S hS f hf I n).val.obj (op W) from
@@ -149,28 +144,28 @@ theorem chartPowVal_map {n : ℕ} {V W : SmallEtale B S hS X.obj} (g : W ⟶ V)
   rfl
 
 /-- A section of `f_*(ℐⁿ)` is determined by its value. -/
-theorem chartPowVal_injective {n : ℕ} {V : SmallEtale B S hS X.obj} :
+theorem chartPowVal_injective {n : ℕ} {V : SmallEtale B S hS X.1} :
     Function.Injective (chartPowVal B S hS f hf I (n := n) (V := V)) :=
   fun _ _ h => Subtype.ext h
 
 /-- The section of `f_*(ℐⁿ)` given by a function lying in `ℐⁿ`. -/
-abbrev chartPowMk {n : ℕ} {V : SmallEtale B S hS X.obj}
-    (z : chartRing B S hS Y.obj Y.property ((smallBaseChange B S hS f hf).obj V))
+abbrev chartPowMk {n : ℕ} {V : SmallEtale B S hS X.1}
+    (z : chartRing B S hS Y.1 Y.2 ((smallBaseChange B S hS f hf).obj V))
     (hz : z ∈ SheafOfModules.idealAt (SheafOfModules.idealSheafPow I n)
       (op ((smallBaseChange B S hS f hf).obj V))) :
     (idealSheafPowChartPushforward B S hS f hf I n).val.obj (op V) :=
   (⟨z, hz⟩ : ↥((SheafOfModules.idealSheafPow I n).obj (op ((smallBaseChange B S hS f hf).obj V))))
 
 /-- The value of a section of `f_*(ℐⁿ)` lies in `ℐⁿ`. -/
-theorem chartPowVal_mem {n : ℕ} {V : SmallEtale B S hS X.obj}
+theorem chartPowVal_mem {n : ℕ} {V : SmallEtale B S hS X.1}
     (x : (idealSheafPowChartPushforward B S hS f hf I n).val.obj (op V)) :
     chartPowVal B S hS f hf I x ∈ SheafOfModules.idealAt (SheafOfModules.idealSheafPow I n)
       (op ((smallBaseChange B S hS f hf).obj V)) :=
   (show ↥((SheafOfModules.idealSheafPow I n).obj (op ((smallBaseChange B S hS f hf).obj V)))
-    from x).property
+    from x).2
 
 /-- The section of `f_*(ℐⁿ)` given by the value of `x` is `x`. -/
-theorem chartPowMk_chartPowVal {n : ℕ} {V : SmallEtale B S hS X.obj}
+theorem chartPowMk_chartPowVal {n : ℕ} {V : SmallEtale B S hS X.1}
     (x : (idealSheafPowChartPushforward B S hS f hf I n).val.obj (op V)) :
     chartPowMk B S hS f hf I (chartPowVal B S hS f hf I x) (chartPowVal_mem B S hS f hf I x) = x :=
   rfl
@@ -178,50 +173,48 @@ theorem chartPowMk_chartPowVal {n : ℕ} {V : SmallEtale B S hS X.obj}
 /-! ### The product is bilinear -/
 
 /-- The product of sections is additive in the first factor. -/
-theorem chartPowMul_add_left {a b : ℕ} {V : SmallEtale B S hS X.obj}
+theorem chartPowMul_add_left {a b : ℕ} {V : SmallEtale B S hS X.1}
     (x x' : (idealSheafPowChartPushforward B S hS f hf I a).val.obj (op V))
     (y : (idealSheafPowChartPushforward B S hS f hf I b).val.obj (op V)) :
     chartPowMul B S hS f hf I (x + x') y =
       chartPowMul B S hS f hf I x y + chartPowMul B S hS f hf I x' y :=
   chartPowVal_injective B S hS f hf I
-    (add_mul (R := chartRing B S hS Y.obj Y.property ((smallBaseChange B S hS f hf).obj V)) _ _ _)
+    (add_mul (R := chartRing B S hS Y.1 Y.2 ((smallBaseChange B S hS f hf).obj V)) _ _ _)
 
 /-- The product of sections is additive in the second factor. -/
-theorem chartPowMul_add_right {a b : ℕ} {V : SmallEtale B S hS X.obj}
+theorem chartPowMul_add_right {a b : ℕ} {V : SmallEtale B S hS X.1}
     (x : (idealSheafPowChartPushforward B S hS f hf I a).val.obj (op V))
     (y y' : (idealSheafPowChartPushforward B S hS f hf I b).val.obj (op V)) :
     chartPowMul B S hS f hf I x (y + y') =
       chartPowMul B S hS f hf I x y + chartPowMul B S hS f hf I x y' :=
   chartPowVal_injective B S hS f hf I
-    (mul_add (R := chartRing B S hS Y.obj Y.property ((smallBaseChange B S hS f hf).obj V)) _ _ _)
+    (mul_add (R := chartRing B S hS Y.1 Y.2 ((smallBaseChange B S hS f hf).obj V)) _ _ _)
 
 /-- The product of sections commutes with scalars in the first factor. -/
-theorem chartPowMul_smul_left {a b : ℕ} {V : SmallEtale B S hS X.obj}
-    (r : (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.obj X.property).O).obj.obj
+theorem chartPowMul_smul_left {a b : ℕ} {V : SmallEtale B S hS X.1}
+    (r : (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).obj.obj
       (op V))
     (x : (idealSheafPowChartPushforward B S hS f hf I a).val.obj (op V))
     (y : (idealSheafPowChartPushforward B S hS f hf I b).val.obj (op V)) :
     chartPowMul B S hS f hf I (r • x) y = r • chartPowMul B S hS f hf I x y :=
   chartPowVal_injective B S hS f hf I
-    (mul_assoc (G := chartRing B S hS Y.obj Y.property ((smallBaseChange B S hS f hf).obj V)) _ _ _)
+    (mul_assoc (G := chartRing B S hS Y.1 Y.2 ((smallBaseChange B S hS f hf).obj V)) _ _ _)
 
 /-- The product of sections commutes with scalars in the second factor. -/
-theorem chartPowMul_smul_right {a b : ℕ} {V : SmallEtale B S hS X.obj}
-    (r : (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.obj X.property).O).obj.obj
+theorem chartPowMul_smul_right {a b : ℕ} {V : SmallEtale B S hS X.1}
+    (r : (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).obj.obj
       (op V))
     (x : (idealSheafPowChartPushforward B S hS f hf I a).val.obj (op V))
     (y : (idealSheafPowChartPushforward B S hS f hf I b).val.obj (op V)) :
     chartPowMul B S hS f hf I x (r • y) = r • chartPowMul B S hS f hf I x y := by
   refine chartPowVal_injective B S hS f hf I ?_
-  change chartPowVal B S hS f hf I x * (_ * chartPowVal B S hS f hf I y) =
+  show chartPowVal B S hS f hf I x * (_ * chartPowVal B S hS f hf I y) =
     _ * (chartPowVal B S hS f hf I x * chartPowVal B S hS f hf I y)
   exact mul_left_comm
-    (G := chartRing B S hS Y.obj Y.property ((smallBaseChange B S hS f hf).obj V)) _ _ _
+    (G := chartRing B S hS Y.1 Y.2 ((smallBaseChange B S hS f hf).obj V)) _ _ _
 
 /-- The product of sections commutes with restriction along `g : W ⟶ V`. -/
-theorem chartPowMul_map {a b : ℕ} {V W : SmallEtale B S hS X.obj} (g : W ⟶ V)
+theorem chartPowMul_map {a b : ℕ} {V W : SmallEtale B S hS X.1} (g : W ⟶ V)
     (x : (idealSheafPowChartPushforward B S hS f hf I a).val.obj (op V))
     (y : (idealSheafPowChartPushforward B S hS f hf I b).val.obj (op V))
     (x' : (idealSheafPowChartPushforward B S hS f hf I a).val.obj (op W))
@@ -239,34 +232,9 @@ theorem chartPowMul_map {a b : ℕ} {V W : SmallEtale B S hS X.obj} (g : W ⟶ V
 
 variable {B S hS f hf I}
 
-section TensorHomEquiv
-
-variable {C : Type*} [Category C] {J : GrothendieckTopology C}
-  [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
-  [J.HasSheafCompose (forget RingCat.{u})] [J.HasSheafCompose (forget AddCommGrpCat.{u})]
-  [J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasWeakSheafify J AddCommGrpCat.{u}]
-  {O : Sheaf J CommRingCat.{u}}
-  {A A' N : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf O)}
-
-omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
-  [J.HasSheafCompose (forget RingCat.{u})] [J.HasSheafCompose (forget AddCommGrpCat.{u})] in
-/-- On a tensor of sections, the morphism of presheaves attached to a morphism `t` out of the
-tensor product sheaf by `Stacks.SheafOfModules.tensorHomEquivPresheafTensorHom` is `t` evaluated
-on the sheafification-unit image of that tensor. -/
-private theorem tensorHomEquivPresheafTensorHom_app_tmul
-    (t : ((Stacks.SheafOfModules.Tensor.sheafTensor O).obj A).obj A' ⟶ N) (U : Cᵒᵖ)
-    (a : A.val.obj U) (a' : A'.val.obj U) :
-    (Stacks.SheafOfModules.tensorHomEquivPresheafTensorHom t).app U (a ⊗ₜ[O.obj.obj U] a') =
-      t.val.app U (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction O).unit.app
-        (PresheafOfModules.tensorObj A.val A'.val)).app U (a ⊗ₜ[O.obj.obj U] a')) :=
-  PresheafOfModules.hom_congr_apply'
-    ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction O).homEquiv_unit _ _ t) U _
-
-end TensorHomEquiv
-
 section TensorHom
 
-variable {E E' : Modules.{u, u} B S hS X.obj X.property} {a b : ℕ}
+variable {E E' : Modules.{u, u} B S hS X.1 X.2} {a b : ℕ}
     (p : E ⟶ idealSheafPowChartPushforward B S hS f hf I a)
     (q : E' ⟶ idealSheafPowChartPushforward B S hS f hf I b)
 
@@ -279,11 +247,11 @@ def chartPowMulPresheafHom (a b : ℕ) :
     (fun x y => chartPowMul B S hS f hf I (V := U.unop) x y)
     (fun x₁ x₂ y => chartPowMul_add_left B S hS f hf I x₁ x₂ y)
     (fun (r : (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.obj X.property).O).obj.obj U) x y =>
+        (smallEtaleRingedSite B S hS X.1 X.2).O).obj.obj U) x y =>
       chartPowMul_smul_left B S hS f hf I r x y)
     (fun x y₁ y₂ => chartPowMul_add_right B S hS f hf I x y₁ y₂)
     (fun (r : (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.obj X.property).O).obj.obj U) x y =>
+        (smallEtaleRingedSite B S hS X.1 X.2).O).obj.obj U) x y =>
       chartPowMul_smul_right B S hS f hf I r x y)
   naturality {_ _} g := ModuleCat.MonoidalCategory.tensor_ext fun x y =>
     chartPowMul_map B S hS f hf I g.unop x y _ _ rfl rfl
@@ -296,19 +264,29 @@ def chartPowTensorPresheafHom :
 /-- **The product morphism** `E ⊗ E' ⟶ f_*(ℐ^(a+b))` out of the tensor product sheaf,
 `e ⊗ e' ↦ p(e) q(e')`. -/
 def chartPowTensorHom :
-    ((Stacks.SheafOfModules.Tensor.sheafTensor (smallEtaleRingedSite B S hS X.obj X.property).O).obj
+    ((Stacks.SheafOfModules.Tensor.sheafTensor (smallEtaleRingedSite B S hS X.1 X.2).O).obj
       E).obj E' ⟶ idealSheafPowChartPushforward B S hS f hf I (a + b) :=
   Stacks.SheafOfModules.tensorHomEquivPresheafTensorHom.symm (chartPowTensorPresheafHom p q)
 
 /-- **Every product `p(e) q(e')` of sections is a value of the product morphism.** -/
-theorem exists_chartPowTensorHom_app_eq (U : (SmallEtale B S hS X.obj)ᵒᵖ) (e : E.val.obj U)
+theorem exists_chartPowTensorHom_app_eq (U : (SmallEtale B S hS X.1)ᵒᵖ) (e : E.val.obj U)
     (e' : E'.val.obj U) :
     ∃ z : (((Stacks.SheafOfModules.Tensor.sheafTensor
-        (smallEtaleRingedSite B S hS X.obj X.property).O).obj E).obj E').val.obj U,
+        (smallEtaleRingedSite B S hS X.1 X.2).O).obj E).obj E').val.obj U,
       (chartPowTensorHom p q).val.app U z =
-        chartPowMul B S hS f hf I (V := U.unop) (p.val.app U e) (q.val.app U e') :=
-  ⟨_, (tensorHomEquivPresheafTensorHom_app_tmul (chartPowTensorHom p q) U e e').symm.trans
-    (by rw [chartPowTensorHom, Equiv.apply_symm_apply]; rfl)⟩
+        chartPowMul B S hS f hf I (V := U.unop) (p.val.app U e) (q.val.app U e') := by
+  have h := congrArg (fun φ => φ.app U (e ⊗ₜ[(smallEtaleRingedSite B S hS X.1 X.2).O.obj.obj U] e'))
+    (PresheafOfModules.toPresheaf_map_sheafificationHomEquiv_def
+      (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS X.1 X.2).O).obj) (chartPowTensorHom p q))
+  refine ⟨_, h.symm.trans ?_⟩
+  have h2 : PresheafOfModules.sheafificationHomEquiv
+      (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS X.1 X.2).O).obj) (chartPowTensorHom p q) =
+      chartPowTensorPresheafHom p q :=
+    Equiv.apply_symm_apply Stacks.SheafOfModules.tensorHomEquivPresheafTensorHom _
+  simp only [h2]
+  rfl
 
 end TensorHom
 
@@ -320,12 +298,12 @@ noncomputable local instance (priority := high) abelianModulesPowProduct
     Abelian (Modules.{u, u} B S hS F hF) :=
   SheafOfModules.instAbelian _
 
-variable {E E' : Modules.{u, u} B S hS X.obj X.property} {a b : ℕ}
+variable {E E' : Modules.{u, u} B S hS X.1 X.2} {a b : ℕ}
     (p : E ⟶ idealSheafPowChartPushforward B S hS f hf I a)
     (q : E' ⟶ idealSheafPowChartPushforward B S hS f hf I b)
 
 /-- A product of two sections lies locally in the image of the product morphism. -/
-theorem chartPowMul_mem_imageSubmodule [Epi p] [Epi q] {V : SmallEtale B S hS X.obj}
+theorem chartPowMul_mem_imageSubmodule [Epi p] [Epi q] {V : SmallEtale B S hS X.1}
     (x : (idealSheafPowChartPushforward B S hS f hf I a).val.obj (op V))
     (y : (idealSheafPowChartPushforward B S hS f hf I b).val.obj (op V)) :
     chartPowMul B S hS f hf I x y ∈
@@ -333,8 +311,8 @@ theorem chartPowMul_mem_imageSubmodule [Epi p] [Epi q] {V : SmallEtale B S hS X.
   obtain ⟨S1, hS1, h1⟩ := Stacks.SheafOfModules.EpiMono.exists_covering_of_epi p x
   obtain ⟨S2, hS2, h2⟩ := Stacks.SheafOfModules.EpiMono.exists_covering_of_epi q y
   refine (Stacks.SheafOfModules.ImageSubsheaf.imageSubmodule (chartPowTensorHom p q)).isSheaf _ ?_
-  refine (SmallEtale.topology B S hS X.obj).superset_covering ?_
-    ((SmallEtale.topology B S hS X.obj).intersection_covering hS1 hS2)
+  refine (SmallEtale.topology B S hS X.1).superset_covering ?_
+    ((SmallEtale.topology B S hS X.1).intersection_covering hS1 hS2)
   rintro W k ⟨hk1, hk2⟩
   obtain ⟨e, he⟩ := h1 k hk1
   obtain ⟨e', he'⟩ := h2 k hk2
@@ -343,7 +321,7 @@ theorem chartPowMul_mem_imageSubmodule [Epi p] [Epi q] {V : SmallEtale B S hS X.
       ((idealSheafPowChartPushforward B S hS f hf I a).val.map k.op).hom x := he
   have he₂ : q.val.app (op W) e' =
       ((idealSheafPowChartPushforward B S hS f hf I b).val.map k.op).hom y := he'
-  change ((idealSheafPowChartPushforward B S hS f hf I (a + b)).val.map k.op).hom
+  show ((idealSheafPowChartPushforward B S hS f hf I (a + b)).val.map k.op).hom
       (chartPowMul B S hS f hf I x y) ∈ _
   rw [← chartPowMul_map B S hS f hf I k x y _ _ he₁ he₂]
   have hmem := Stacks.SheafOfModules.ImageSubsheaf.apply_mem_imageSubmodule
@@ -356,18 +334,16 @@ morphism.**  Its value is a function on the affine chart `V ×_X Y` lying in `I^
 `I` the ideal of sections there, so it is a finite sum of products. -/
 theorem mem_imageSubmodule_chartPowTensorHom_of_isAffine [Epi p] [Epi q]
     (haff : IsAffineHom B S hS f.hom) (hI : I.toSheafOfModules.IsQuasicoherentOnSite)
-    {V : SmallEtale B S hS X.obj}
-    (hV : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj V))
+    {V : SmallEtale B S hS X.1}
+    (hV : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj V))
     (z : (idealSheafPowChartPushforward B S hS f hf I (a + b)).val.obj (op V)) :
     z ∈ (Stacks.SheafOfModules.ImageSubsheaf.imageSubmodule (chartPowTensorHom p q)).obj
       (op V) := by
   have hW := isAffine_smallBaseChange_obj B S hS f hf haff V hV
-  have hEq := chartSubmodule_idealPowSubmodule_eq_pow_chartSectionIdeal_smul_top B S hS Y.obj
-    Y.property I
+  have hEq := chartSubmodule_idealPowSubmodule_eq_pow_chartSectionIdeal_smul_top B S hS Y.1 Y.2 I
     (a + b) (SheafOfModules.unit (structureRingSheaf B S hS Y))
-    (isCartesianOnAffineCharts_unit (hF := Y.property))
-    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Y.obj Y.property
-        I.toSheafOfModules hI)
+    (isCartesianOnAffineCharts_unit (hF := Y.2))
+    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Y.1 Y.2 I.toSheafOfModules hI)
     ((smallBaseChange B S hS f hf).obj V) hW
   replace hEq := (congrArg (fun N => N.obj (op ((smallBaseChange B S hS f hf).obj V)))
     (idealSheafPow_eq_idealPowSubmodule B S hS Y I (a + b))).trans hEq
@@ -375,11 +351,11 @@ theorem mem_imageSubmodule_chartPowTensorHom_of_isAffine [Epi p] [Epi q]
   change chartPowVal B S hS f hf I z ∈ (SheafOfModules.idealSheafPow I (a + b)).obj
     (op ((smallBaseChange B S hS f hf).obj V)) at hz
   rw [hEq] at hz
-  have hmemPow : ∀ t, t ∈ chartSectionIdeal B S hS Y.obj Y.property I
+  have hmemPow : ∀ t, t ∈ chartSectionIdeal B S hS Y.1 Y.2 I
       ((smallBaseChange B S hS f hf).obj V) ^ (a + b) • ⊤ →
       t ∈ SheafOfModules.idealAt (SheafOfModules.idealSheafPow I (a + b))
         (op ((smallBaseChange B S hS f hf).obj V)) := fun t ht => by
-    change t ∈ (SheafOfModules.idealSheafPow I (a + b)).obj
+    show t ∈ (SheafOfModules.idealSheafPow I (a + b)).obj
       (op ((smallBaseChange B S hS f hf).obj V))
     rw [hEq]
     exact ht
@@ -390,15 +366,14 @@ theorem mem_imageSubmodule_chartPowTensorHom_of_isAffine [Epi p] [Epi q]
   generalize chartPowVal B S hS f hf I z = w at hz ⊢
   induction hz using Submodule.smul_induction_on' with
   | smul r hr m _ =>
-    let m' : chartRing B S hS Y.obj Y.property ((smallBaseChange B S hS f hf).obj V) := m
+    let m' : chartRing B S hS Y.1 Y.2 ((smallBaseChange B S hS f hf).obj V) := m
     rw [pow_add] at hr
-    have hmul : ∀ t ∈ chartSectionIdeal B S hS Y.obj Y.property I ((smallBaseChange B S hS f
-        hf).obj V) ^ a *
-        chartSectionIdeal B S hS Y.obj Y.property I ((smallBaseChange B S hS f hf).obj V) ^ b,
+    have hmul : ∀ t ∈ chartSectionIdeal B S hS Y.1 Y.2 I ((smallBaseChange B S hS f hf).obj V) ^ a *
+        chartSectionIdeal B S hS Y.1 Y.2 I ((smallBaseChange B S hS f hf).obj V) ^ b,
         t * m' ∈ SheafOfModules.idealAt (SheafOfModules.idealSheafPow I (a + b))
           (op ((smallBaseChange B S hS f hf).obj V)) :=
       fun t ht => SheafOfModules.mem_idealSheafPow_of_mem_pow I (a + b)
-        (show t * m' ∈ chartSectionIdeal B S hS Y.obj Y.property I
+        (show t * m' ∈ chartSectionIdeal B S hS Y.1 Y.2 I
             ((smallBaseChange B S hS f hf).obj V) ^ (a + b) by
           rw [pow_add]
           exact Ideal.mul_mem_right m' _ ht)
@@ -411,7 +386,7 @@ theorem mem_imageSubmodule_chartPowTensorHom_of_isAffine [Epi p] [Epi q]
       have hw1 : w * m' ∈ SheafOfModules.idealAt (SheafOfModules.idealSheafPow I b)
           (op ((smallBaseChange B S hS f hf).obj V)) :=
         SheafOfModules.mem_idealSheafPow_of_mem_pow I b
-          (show w * m' ∈ chartSectionIdeal B S hS Y.obj Y.property I
+          (show w * m' ∈ chartSectionIdeal B S hS Y.1 Y.2 I
             ((smallBaseChange B S hS f hf).obj V) ^ b from Ideal.mul_mem_right m' _ hw)
       obtain rfl : s = chartPowMul B S hS f hf I (chartPowMk B S hS f hf I (V := V) x hx1)
           (chartPowMk B S hS f hf I (V := V) (w * m') hw1) :=
@@ -441,11 +416,11 @@ theorem epi_chartPowTensorHom [Epi p] [Epi q] (haff : IsAffineHom B S hS f.hom)
   have hmem : y ∈ (Stacks.SheafOfModules.ImageSubsheaf.imageSubmodule
       (chartPowTensorHom p q)).obj (op V) := by
     refine (Stacks.SheafOfModules.ImageSubsheaf.imageSubmodule _).isSheaf y ?_
-    refine (SmallEtale.topology B S hS X.obj).superset_covering ?_
-      (affineChartSieve_mem_topology B S hS X.obj V)
+    refine (SmallEtale.topology B S hS X.1).superset_covering ?_
+      (affineChartSieve_mem_topology B S hS X.1 V)
     exact (Sieve.generate_le_iff _ _).2 fun W k hW =>
       mem_imageSubmodule_chartPowTensorHom_of_isAffine p q haff hI hW _
-  exact (SmallEtale.topology B S hS X.obj).superset_covering (fun W g hg => hg) hmem
+  exact (SmallEtale.topology B S hS X.1).superset_covering (fun W g hg => hg) hmem
 
 end Epi
 
@@ -473,13 +448,11 @@ theorem exists_isFiniteLocallyFreeOnSite_epi_idealSheafPowPushforward_add (π : 
     (haff : IsAffineHom B S hS π.hom)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS Y)).Submodule)
     (hI : I.toSheafOfModules.IsQuasicoherentOnSite) {a b : ℕ}
-    (ha : ∃ (E : Modules.{u, u} B S hS X.obj X.property)
-        (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
+    (ha : ∃ (E : Modules.{u, u} B S hS X.1 X.2) (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
       (p : E ⟶ idealSheafPowPushforward B S hS π I a), Epi p)
-    (hb : ∃ (E : Modules.{u, u} B S hS X.obj X.property)
-        (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
+    (hb : ∃ (E : Modules.{u, u} B S hS X.1 X.2) (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
       (p : E ⟶ idealSheafPowPushforward B S hS π I b), Epi p) :
-    ∃ (E : Modules.{u, u} B S hS X.obj X.property) (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
+    ∃ (E : Modules.{u, u} B S hS X.1 X.2) (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
       (p : E ⟶ idealSheafPowPushforward B S hS π I (a + b)), Epi p := by
   obtain ⟨E, hE, p, hp⟩ := ha
   obtain ⟨E', hE', q, hq⟩ := hb
@@ -488,9 +461,9 @@ theorem exists_isFiniteLocallyFreeOnSite_epi_idealSheafPowPushforward_add (π : 
     (SheafOfModules.idealSheafPow I n).toSheafOfModules
   have := epi_comp_hom_of_iso p (e a)
   have := epi_comp_hom_of_iso q (e b)
-  let _ := (smallEtaleRingedSite B S hS X.obj X.property).hasSheafCompose_forget₂_ringCat
+  let _ := (smallEtaleRingedSite B S hS X.1 X.2).hasSheafCompose_forget₂_ringCat
   exact ⟨_, Stacks.SheafOfModules.TensorLocalProperties.tensorSheaf_isFiniteLocallyFreeOnSite
-    (smallEtaleRingedSite B S hS X.obj X.property) E E' hE hE',
+    (smallEtaleRingedSite B S hS X.1 X.2) E E' hE hE',
     chartPowTensorHom (p ≫ (e a).hom) (q ≫ (e b).hom) ≫ (e (a + b)).inv,
     @epi_comp_hom_of_iso _ _ _ _ _ _
       (epi_chartPowTensorHom (p ≫ (e a).hom) (q ≫ (e b).hom) haff hI) (e (a + b)).symm⟩
@@ -504,13 +477,12 @@ theorem exists_isFiniteLocallyFreeOnSite_epi_idealSheafPowPushforward_of_one (π
     (haff : IsAffineHom B S hS π.hom)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS Y)).Submodule)
     (hI : I.toSheafOfModules.IsQuasicoherentOnSite)
-    (h1 : ∃ (E : Modules.{u, u} B S hS X.obj X.property)
-        (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
+    (h1 : ∃ (E : Modules.{u, u} B S hS X.1 X.2) (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
       (p : E ⟶ (modulePushforward B S hS π).obj I.toSheafOfModules), Epi p) :
-    ∀ n : ℕ, 0 < n → ∃ (E : Modules.{u, u} B S hS X.obj X.property)
+    ∀ n : ℕ, 0 < n → ∃ (E : Modules.{u, u} B S hS X.1 X.2)
       (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
       (p : E ⟶ idealSheafPowPushforward B S hS π I n), Epi p := by
-  have hone : ∃ (E : Modules.{u, u} B S hS X.obj X.property)
+  have hone : ∃ (E : Modules.{u, u} B S hS X.1 X.2)
       (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
       (p : E ⟶ idealSheafPowPushforward B S hS π I 1), Epi p := by
     obtain ⟨E, hE, p, hp⟩ := h1

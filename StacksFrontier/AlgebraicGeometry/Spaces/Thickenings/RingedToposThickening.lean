@@ -77,21 +77,21 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 sections over an étale chart: on underlying sheaves of sets it is a component of an isomorphism
 of functors, and forgetting the ring structure is faithful. -/
 private theorem injective_directImageComparison_app (i : Z ⟶ Z')
-    (V : SmallEtale B S hS Z'.obj) :
+    (V : SmallEtale B S hS Z'.1) :
     Function.Injective ((pullbackRingSheafMapOfNatTrans
-      (SmallEtale.topology B S hS Z'.obj) (structureRingSheaf B S hS Z)
+      (SmallEtale.topology B S hS Z'.1) (structureRingSheaf B S hS Z)
       (smallEtaleDirectImageRanIso B S hS i).inv).hom.app (op V)).hom := by
-  have hforget : Mono ((sheafCompose (SmallEtale.topology B S hS Z'.obj)
+  have hforget : Mono ((sheafCompose (SmallEtale.topology B S hS Z'.1)
       (forget RingCat.{u})).map (pullbackRingSheafMapOfNatTrans
-        (SmallEtale.topology B S hS Z'.obj) (structureRingSheaf B S hS Z)
+        (SmallEtale.topology B S hS Z'.1) (structureRingSheaf B S hS Z)
         (smallEtaleDirectImageRanIso B S hS i).inv)) := by
     rw [ringSheafMap_pullbackRingSheafMapOfNatTrans]
-    change Mono (((smallEtaleDirectImageRanIso B S hS i).app
+    show Mono (((smallEtaleDirectImageRanIso B S hS i).app
       (structureRingSheaf B S hS Z).ringSheaf).symm.hom)
     infer_instance
-  have hmono : Mono (pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Z'.obj)
+  have hmono : Mono (pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Z'.1)
       (structureRingSheaf B S hS Z) (smallEtaleDirectImageRanIso B S hS i).inv) :=
-    (sheafCompose (SmallEtale.topology B S hS Z'.obj) (forget RingCat.{u})).mono_of_mono_map hforget
+    (sheafCompose (SmallEtale.topology B S hS Z'.1) (forget RingCat.{u})).mono_of_mono_map hforget
   exact (mono_iff_app_injective_ringCat _ _).mp hmono (op V)
 
 /-- A section of `𝒪_{Z'}` over an étale chart killed by the structure map `i^♯` of the morphism
@@ -101,7 +101,7 @@ The two differ by the comparison of the two forms of the direct image, which is 
 sections by `AlgebraicGeometry.Space.injective_directImageComparison_app`, and by forgetting
 commutativity, which `AlgebraicGeometry.Space.forgetCommRingSheaf_map_fSharp` undoes. -/
 theorem structureMapApp_eq_zero_of_fSharp_app_eq_zero (i : Z ⟶ Z')
-    (V : SmallEtale B S hS Z'.obj)
+    (V : SmallEtale B S hS Z'.1)
     (a : ToType ((structureRingSheaf B S hS Z').obj.obj (op V)))
     (ha : (smallEtaleRingedToposHom B S hS i).fSharp.hom.app (op V) a = 0) :
     structureMapApp B S hS i V a =
@@ -111,7 +111,7 @@ theorem structureMapApp_eq_zero_of_fSharp_app_eq_zero (i : Z ⟶ Z')
     rw [← forgetCommRingSheaf_map_fSharp B S hS i]
     exact ha
   have key : ∀ x : ToType ((structureRingSheaf B S hS Z').obj.obj (op V)),
-      ((pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Z'.obj)
+      ((pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Z'.1)
           (structureRingSheaf B S hS Z)
           (smallEtaleDirectImageRanIso B S hS i).inv).hom.app (op V)).hom
             (structureMapApp B S hS i V x) =
@@ -138,15 +138,15 @@ theorem isNilpotent_of_fSharp_app_eq_zero_of_isAffine (i : Z ⟶ Z')
     (hsurj : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf i.hom)
-    (V : SmallEtale B S hS Z'.obj)
-    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left))
+    (V : SmallEtale B S hS Z'.1)
+    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left))
     (a : ToType ((structureRingSheaf B S hS Z').obj.obj (op V)))
     (ha : (smallEtaleRingedToposHom B S hS i).fSharp.hom.app (op V) a = 0) :
     IsNilpotent a := by
   have := hV
   have hthick : Stacks.Thickenings.IsThickening
-      ((BigFppfOver.toScheme B S hS).map (hci.rep.snd V.obj.hom)) :=
-    ⟨hci.property_snd V.obj.hom, (hsurj.property_snd V.obj.hom).surj⟩
+      ((BigFppfOver.toScheme B S hS).map (hci.rep.snd V.1.hom)) :=
+    ⟨hci.property_snd V.1.hom, (hsurj.property_snd V.1.hom).surj⟩
   have hma := structureMapApp_eq_zero_of_fSharp_app_eq_zero B S hS i V a ha
   have hpull : chartPullback B S hS i V (chartBaseChangeArrow B S hS i hci.rep V) a =
       chartPullback B S hS i V (chartBaseChangeArrow B S hS i hci.rep V)
@@ -182,21 +182,21 @@ theorem hasLocallyNilpotentKernel_smallEtaleRingedToposHom (i : Z ⟶ Z')
     Deformation.ToposThickening.HasLocallyNilpotentKernel
       (X := smallEtaleRingedTopos B S hS Z) (Y := smallEtaleRingedTopos B S hS Z')
       (smallEtaleRingedToposHom B S hS i) := by
-  let _ : (AffineEtale.inclusion B S hS Z'.obj).IsCoverDense
-      (SmallEtale.topology B S hS Z'.obj) :=
-    (AffineEtale.inclusion_isSpecialCocontinuous B S hS Z'.obj Z'.property).2.isCoverDense'
+  let _ : (AffineEtale.inclusion B S hS Z'.1).IsCoverDense
+      (SmallEtale.topology B S hS Z'.1) :=
+    (AffineEtale.inclusion_isSpecialCocontinuous B S hS Z'.1 Z'.2).2.isCoverDense'
   intro U a ha
-  refine ⟨Sieve.coverByImage (AffineEtale.inclusion B S hS Z'.obj) U.unop,
-    (AffineEtale.inclusion B S hS Z'.obj).is_cover_of_isCoverDense
-      (SmallEtale.topology B S hS Z'.obj) U.unop, ?_⟩
+  refine ⟨Sieve.coverByImage (AffineEtale.inclusion B S hS Z'.1) U.unop,
+    (AffineEtale.inclusion B S hS Z'.1).is_cover_of_isCoverDense
+      (SmallEtale.topology B S hS Z'.1) U.unop, ?_⟩
   rintro W p ⟨⟨A, l, m, hfac⟩⟩
   have hA : (smallEtaleRingedToposHom B S hS i).fSharp.hom.app
-        (op ((AffineEtale.inclusion B S hS Z'.obj).obj A))
+        (op ((AffineEtale.inclusion B S hS Z'.1).obj A))
         ((smallEtaleRingedTopos B S hS Z').O.obj.map m.op a) = 0 :=
     (NatTrans.naturality_apply
       (smallEtaleRingedToposHom B S hS i).fSharp.hom m.op a).trans (by rw [ha, map_zero])
   have hnil : IsNilpotent ((smallEtaleRingedTopos B S hS Z').O.obj.map m.op a) :=
-    isNilpotent_of_fSharp_app_eq_zero_of_isAffine B S hS i hci hsurj A.obj A.property _ hA
+    isNilpotent_of_fSharp_app_eq_zero_of_isAffine B S hS i hci hsurj A.1 A.2 _ hA
   have hsplit : (smallEtaleRingedTopos B S hS Z').O.obj.map p.op a =
       (smallEtaleRingedTopos B S hS Z').O.obj.map l.op
         ((smallEtaleRingedTopos B S hS Z').O.obj.map m.op a) := by
@@ -214,9 +214,9 @@ sheaves of *commutative* rings carried by
 sheaves of sets by `AlgebraicGeometry.Space.forgetCommRingSheaf_map_fSharp`, and local
 surjectivity depends on nothing else. -/
 theorem isLocallySurjective_fSharp (i : Z ⟶ Z') (hci : IsClosedImmersion B S hS i.hom) :
-    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS Z'.obj)
+    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS Z'.1)
       (smallEtaleRingedToposHom B S hS i).fSharp.hom := by
-  have h : Sheaf.IsLocallySurjective ((sheafCompose (SmallEtale.topology B S hS Z'.obj)
+  have h : Sheaf.IsLocallySurjective ((sheafCompose (SmallEtale.topology B S hS Z'.1)
       (forget₂ CommRingCat.{u} RingCat.{u})).map
         (smallEtaleRingedToposHom B S hS i).fSharp) := by
     rw [forgetCommRingSheaf_map_fSharp B S hS i]

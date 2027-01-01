@@ -130,7 +130,7 @@ variable {X : Scheme.{u}}
 theorem idealPowFamily_zero (I : X.IdealSheafData) (F : X.Modules) (U : X.affineOpens) :
     IdealPowerSmul.idealPowFamily I 0 F U = ⊤ := by
   rw [show IdealPowerSmul.idealPowFamily I 0 F U =
-    I.ideal U ^ 0 • (⊤ : Submodule Γ(X, U.val) Γ(F, U.val)) from rfl, pow_zero, Ideal.one_eq_top,
+    I.ideal U ^ 0 • (⊤ : Submodule Γ(X, U.1) Γ(F, U.1)) from rfl, pow_zero, Ideal.one_eq_top,
     Submodule.top_smul]
 
 /-- Every section lies locally in the family defining `I ^ 0 • F`. -/
@@ -229,7 +229,7 @@ out. -/
 theorem smul_top_cokernel_idealPowStep_of_isLocallyNoetherian [IsLocallyNoetherian X]
     (I : X.IdealSheafData) (F : X.Modules)
     [F.IsQuasicoherent] [F.IsCoherent] (n : ℕ) (U : X.affineOpens) :
-    I.ideal U • (⊤ : Submodule Γ(X, U.val) Γ(cokernel (idealPowStep I F n), U.val)) = ⊥ := by
+    I.ideal U • (⊤ : Submodule Γ(X, U.1) Γ(cokernel (idealPowStep I F n), U.1)) = ⊥ := by
   have hAq : (IdealPowerSmul.idealPowSmulModule I n F).IsQuasicoherent :=
     IdealPowerSmul.isQuasicoherent_idealPowSmul I n F
   obtain ⟨hCc, hCq⟩ := isCoherent_and_isQuasicoherent_cokernel_idealPowStep I F n
@@ -237,50 +237,47 @@ theorem smul_top_cokernel_idealPowStep_of_isLocallyNoetherian [IsLocallyNoetheri
   refine Submodule.smul_le.mpr fun r hr q _ => ?_
   rw [Submodule.mem_bot]
   have hsurj : Function.Surjective
-      ((cokernel.π (idealPowStep I F n)).app U.val :
-        Γ(IdealPowerSmul.idealPowSmulModule I n F, U.val) →
-            Γ(cokernel (idealPowStep I F n), U.val)) :=
+      ((cokernel.π (idealPowStep I F n)).app U.1 :
+        Γ(IdealPowerSmul.idealPowSmulModule I n F, U.1) → Γ(cokernel (idealPowStep I F n), U.1)) :=
     Stacks.SectionEpiAffine.surjective_app_of_isAffineOpen X
-      (cokernel.π (idealPowStep I F n)) U.val U.property
+      (cokernel.π (idealPowStep I F n)) U.1 U.2
   obtain ⟨a, ha⟩ := hsurj q
-  obtain ⟨s, hs⟩ : ∃ s : Γ(F,
-      U.val), (IdealPowerSmul.idealPowSmulHom I n F).app U.val a = s := ⟨_, rfl⟩
+  obtain ⟨s, hs⟩ : ∃ s : Γ(F, U.1), (IdealPowerSmul.idealPowSmulHom I n F).app U.1 a = s := ⟨_, rfl⟩
   have hsloc : IsLocallyIn F (IdealPowerSmul.idealPowFamily I n F) s := by
     rw [← hs]
     exact isLocallyIn_valSection F _ (IdealPowerSmul.isCompatible_idealPowFamily I n F) a
-  have hsmem : s ∈ I.ideal U ^ n • (⊤ : Submodule Γ(X, U.val) Γ(F, U.val)) :=
+  have hsmem : s ∈ I.ideal U ^ n • (⊤ : Submodule Γ(X, U.1) Γ(F, U.1)) :=
     (isLocallyIn_iff_mem F _ (IdealPowerSmul.isCompatible_idealPowFamily I n F) U s).mp hsloc
   have hrsmem : r • s ∈ IdealPowerSmul.idealPowFamily I (n + 1) F U := by
-    change r • s ∈ I.ideal U ^ (n + 1) • (⊤ : Submodule Γ(X, U.val) Γ(F, U.val))
+    show r • s ∈ I.ideal U ^ (n + 1) • (⊤ : Submodule Γ(X, U.1) Γ(F, U.1))
     rw [pow_succ', Submodule.mul_smul]
     exact Submodule.smul_mem_smul hr hsmem
   have hrsloc : IsLocallyIn F (IdealPowerSmul.idealPowFamily I (n + 1) F) (r • s) :=
     (isLocallyIn_iff_mem F _ (IdealPowerSmul.isCompatible_idealPowFamily I (n + 1) F) U (r • s)).mpr
       hrsmem
-  set b : Γ(IdealPowerSmul.idealPowSmulModule I (n + 1) F, U.val) :=
+  set b : Γ(IdealPowerSmul.idealPowSmulModule I (n + 1) F, U.1) :=
     mkSection F (IdealPowerSmul.idealPowFamily I (n + 1) F)
       (IdealPowerSmul.isCompatible_idealPowFamily I (n + 1) F) (r • s) hrsloc with hb
-  have hcomp : (IdealPowerSmul.idealPowSmulHom I n F).app U.val ((idealPowStep I F n).app U.val b) =
-      (IdealPowerSmul.idealPowSmulHom I (n + 1) F).app U.val b := by
+  have hcomp : (IdealPowerSmul.idealPowSmulHom I n F).app U.1 ((idealPowStep I F n).app U.1 b) =
+      (IdealPowerSmul.idealPowSmulHom I (n + 1) F).app U.1 b := by
     have h0 := congrArg
-      (fun φ : IdealPowerSmul.idealPowSmulModule I (n + 1) F ⟶ F =>
-          Scheme.Modules.Hom.app φ U.val b)
+      (fun φ : IdealPowerSmul.idealPowSmulModule I (n + 1) F ⟶ F => Scheme.Modules.Hom.app φ U.1 b)
       (idealPowStep_comp_hom I F n)
     simpa only [Scheme.Modules.Hom.comp_app, ConcreteCategory.comp_apply] using h0
-  have hstep : (idealPowStep I F n).app U.val b = r • a := by
+  have hstep : (idealPowStep I F n).app U.1 b = r • a := by
     refine valSection_inj F _ (IdealPowerSmul.isCompatible_idealPowFamily I n F) ?_
-    change (IdealPowerSmul.idealPowSmulHom I n F).app U.val ((idealPowStep I F n).app U.val b) =
-      (IdealPowerSmul.idealPowSmulHom I n F).app U.val (r • a)
+    show (IdealPowerSmul.idealPowSmulHom I n F).app U.1 ((idealPowStep I F n).app U.1 b) =
+      (IdealPowerSmul.idealPowSmulHom I n F).app U.1 (r • a)
     rw [hcomp, hb, IdealPowerSmul.idealPowSmulHom_app_mkSection I (n + 1) F (r • s) hrsloc,
       Scheme.Modules.Hom.app_smul, hs]
-  have hzero : (cokernel.π (idealPowStep I F n)).app U.val
-      ((idealPowStep I F n).app U.val b) = 0 := by
-    have h0 : ((idealPowStep I F n) ≫ cokernel.π (idealPowStep I F n)).app U.val b =
+  have hzero : (cokernel.π (idealPowStep I F n)).app U.1
+      ((idealPowStep I F n).app U.1 b) = 0 := by
+    have h0 : ((idealPowStep I F n) ≫ cokernel.π (idealPowStep I F n)).app U.1 b =
         (0 : IdealPowerSmul.idealPowSmulModule I (n + 1) F ⟶
-          cokernel (idealPowStep I F n)).app U.val b :=
+          cokernel (idealPowStep I F n)).app U.1 b :=
       congrArg
         (fun φ : IdealPowerSmul.idealPowSmulModule I (n + 1) F ⟶ cokernel (idealPowStep I F n) =>
-          Scheme.Modules.Hom.app φ U.val b) (cokernel.condition (idealPowStep I F n))
+          Scheme.Modules.Hom.app φ U.1 b) (cokernel.condition (idealPowStep I F n))
     simp only [Scheme.Modules.Hom.comp_app, ConcreteCategory.comp_apply] at h0
     rw [h0]
     simp
@@ -294,7 +291,7 @@ quasi-coherent modules over an affine open — and `I(U)` carries `I(U) ^ n • 
 `I(U) ^ (n + 1) • Γ(F, U)`, which is exactly the submodule being divided out. -/
 theorem smul_top_cokernel_idealPowStep [IsNoetherian X] (I : X.IdealSheafData) (F : X.Modules)
     [F.IsQuasicoherent] [F.IsCoherent] (n : ℕ) (U : X.affineOpens) :
-    I.ideal U • (⊤ : Submodule Γ(X, U.val) Γ(cokernel (idealPowStep I F n), U.val)) = ⊥ :=
+    I.ideal U • (⊤ : Submodule Γ(X, U.1) Γ(cokernel (idealPowStep I F n), U.1)) = ⊥ :=
   smul_top_cokernel_idealPowStep_of_isLocallyNoetherian I F n U
 
 /-! ### Step 4 as a hypothesis, and the reduction to it -/
@@ -335,7 +332,7 @@ theorem hasDevissageWith_idealPowSmul [IsNoetherian X] (Z : Closeds X) (Q : X.Mo
     (hQ : ∀ {M N : X.Modules}, (M ≅ N) → Q M → Q N)
     (hkilled : ∀ M : X.Modules, M.IsQuasicoherent → M.IsCoherent →
       (∀ U : X.affineOpens, (IdealPowerSmul.closedIdeal Z).ideal U •
-        (⊤ : Submodule Γ(X, U.val) Γ(M, U.val)) = ⊥) → HasDevissageWith Q M)
+        (⊤ : Submodule Γ(X, U.1) Γ(M, U.1)) = ⊥) → HasDevissageWith Q M)
     (F : X.Modules) [F.IsQuasicoherent] [F.IsCoherent] (n : ℕ)
     (hn : IsZero (IdealPowerSmul.idealPowSmul (IdealPowerSmul.closedIdeal Z) n F).toSheafOfModules)
       :
@@ -378,7 +375,7 @@ theorem hasDevissageWith_of_killed [IsNoetherian X] (Z : Closeds X) (Q : X.Modul
     (hQ : ∀ {M N : X.Modules}, (M ≅ N) → Q M → Q N)
     (hkilled : ∀ M : X.Modules, M.IsQuasicoherent → M.IsCoherent →
       (∀ U : X.affineOpens, (IdealPowerSmul.closedIdeal Z).ideal U •
-        (⊤ : Submodule Γ(X, U.val) Γ(M, U.val)) = ⊥) → HasDevissageWith Q M)
+        (⊤ : Submodule Γ(X, U.1) Γ(M, U.1)) = ⊥) → HasDevissageWith Q M)
     (F : X.Modules) [F.IsQuasicoherent] [F.IsCoherent]
     (hsupp : SheafOfModules.supp F ⊆ (Z : Set X)) : HasDevissageWith Q F := by
   obtain ⟨n, hn⟩ := exists_isZero_idealPowSmul F Z hsupp
@@ -404,7 +401,7 @@ def HasKilledIdealDevissage (X : Scheme.{u}) : Prop :=
   ∀ Z : Closeds X, IsIrreducible (Z : Set X) →
     ∀ Q : X.Modules, Q.IsQuasicoherent → Q.IsCoherent →
       (∀ U : X.affineOpens, (IdealPowerSmul.closedIdeal Z).ideal U •
-          (⊤ : Submodule Γ(X, U.val) Γ(Q, U.val)) = ⊥) →
+          (⊤ : Submodule Γ(X, U.1) Γ(Q, U.1)) = ⊥) →
       HasDevissageWith
         (fun M => IsIdealPushforward M ∨ SheafOfModules.supp M ⊂ (Z : Set X)) Q
 
@@ -417,7 +414,7 @@ def HasKilledIdealDevissageIn (X : Scheme.{u}) : Prop :=
   ∀ Z : Closeds X, IsIrreducible (Z : Set X) →
     ∀ Q : X.Modules, Q.IsQuasicoherent → Q.IsCoherent →
       (∀ U : X.affineOpens, (IdealPowerSmul.closedIdeal Z).ideal U •
-          (⊤ : Submodule Γ(X, U.val) Γ(Q, U.val)) = ⊥) →
+          (⊤ : Submodule Γ(X, U.1) Γ(Q, U.1)) = ⊥) →
       HasDevissageWith
         (fun M => ConfinedDevissage.IsIdealPushforwardIn (Z : Set X) M ∨
           SheafOfModules.supp M ⊂ (Z : Set X)) Q

@@ -61,16 +61,16 @@ The codimension of Stacks 02I3 is a coheight in the poset of irreducible closed 
 chain can be prolonged by the whole space `closure {η}`, so it is the codimension inside
 `closure {η}`, which Stacks 02IA computes as `d η - d z`. -/
 theorem codimension_closureSingleton_eq_toNat_sub {A : Type*} [TopologicalSpace A]
-    [T0Space A] [QuasiSober A] (d : DimensionFunction A) (η z : A)
+    (hA : StacksSober A) (d : DimensionFunction A) (η z : A)
     (hη : IsGenericPoint η (Set.univ : Set A)) :
     codimension (closureSingleton z) = ((d η - d z).toNat : ℕ∞) := by
   have hspec : η ⤳ z := hη.specializes (Set.mem_univ z)
-  have hc := codim_closure_singleton_eq_delta_diff (d : A → ℤ)
+  have hc := codim_closure_singleton_eq_delta_diff hA (d : A → ℤ)
     ⟨fun {_ _} hxy hne => d.strictAnti_specializes hxy hne,
       fun {_ _} himm => d.step_immediate himm⟩ η z hspec
   have htop : ∀ V : IrreducibleCloseds A, V ≤ closureSingleton η := by
     intro V
-    change (V : Set A) ⊆ closure ({η} : Set A)
+    show (V : Set A) ⊆ closure ({η} : Set A)
     rw [hη]
     exact Set.subset_univ _
   rw [← hc, codimension_eq_coheight]
@@ -145,6 +145,7 @@ theorem codimension_integralClosedSubspaceSupport_eq_toNat_sub {n : ℤ}
     IrreducibleCloseds.ext
       (isGenericPoint_pointsMap_genericPoint D.site D.base D.base_mem hX.1 Y).symm
   rw [hsupp, codimension_closureSingleton_eq_toNat_sub
+    (stacksSober_iff_t0_and_quasiSober.mpr ⟨inferInstance, inferInstance⟩)
     (deltaDimensionFunction D sX hX) (_root_.genericPoint (points D.site D.base D.base_mem X)) _
     (genericPoint_spec _), deltaDimensionFunction_genericPoint_eq D sX hX hint hn,
     deltaDimensionFunction_apply]

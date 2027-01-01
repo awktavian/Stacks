@@ -135,7 +135,7 @@ public theorem existsUnique_algebraization_adicBaseChangeMap_holds
     (g_compatible : ∀ n, adicBaseChangeSucc A I fX n ≫ g (n + 1) =
       g n ≫ adicBaseChangeSucc A I fY n) :
     ∃! algebraization : {h : X ⟶ Y // h ≫ fY = fX},
-      ∀ n, adicBaseChangeMap A I algebraization.val algebraization.property n = g n :=
+      ∀ n, adicBaseChangeMap A I algebraization.1 algebraization.2 n = g n :=
   have := hcomplete
   existsUnique_algebraization_adicBaseChangeMap A I hcomplete
     (adicFiniteAlgebraization_holds A I) (Stacks.AdicClosedSubschemeRigidity.adicRigidity A I)

@@ -84,11 +84,11 @@ isomorphisms; `ε_*m` is a monomorphism, `ε_*` being a right adjoint; the sheaf
 (Stacks 08H8) preserve monomorphisms. -/
 theorem mono_sheafifiedPullbackComparison_map {x y : 𝒳} (φ : x ⟶ y)
     (hflat : Flat (B.inclusion.map (p.map φ).left))
-    {G G' : SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj y).left.obj
+    {G G' : SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj y).left.1
       (contains_base B E h S hS p y))} (m : G ⟶ G') [Mono m]
     (hG : G.IsQuasicoherentOnSite) (hG' : G'.IsQuasicoherentOnSite) :
     Mono ((sheafifiedPullbackComparison B E h S hS p hp τ hτ φ).map m) := by
-  let V := (p.obj y).left.obj
+  let V := (p.obj y).left.1
   let hV := contains_base B E h S hS p y
   let adj := SmallEtale.associatedModuleAdjunction E V hV
   have : IsIso (adj.counit.app G) := SmallEtale.isIso_counit E V hV G hG
@@ -107,13 +107,13 @@ theorem mono_sheafifiedPullbackComparison_map {x y : 𝒳} (φ : x ⟶ y)
   have : Flat (B.inclusion.map (p.map φ).left) := hflat
   have : PreservesFiniteLimits (Scheme.Modules.pullback (B.inclusion.map (p.map φ).left)) :=
     preservesFiniteLimits_pullback_of_flat _
-  have : PreservesFiniteLimits (SmallEtale.associatedModule E (p.obj x).left.obj
+  have : PreservesFiniteLimits (SmallEtale.associatedModule E (p.obj x).left.1
       (contains_base B E h S hS p x)) :=
     SmallEtale.preservesFiniteLimits_associatedModule E _ _
   let N := associatedModuleSmallEtaleBaseChangeIso B E h S hS p hp τ hτ φ
   have hN : (sheafifiedPullbackComparison B E h S hS p hp τ hτ φ).map
       ((SmallEtale.associatedModule E V hV).map g) =
-      N.hom.app _ ≫ (SmallEtale.associatedModule E (p.obj x).left.obj
+      N.hom.app _ ≫ (SmallEtale.associatedModule E (p.obj x).left.1
         (contains_base B E h S hS p x)).map
           ((Scheme.Modules.pullback (B.inclusion.map (p.map φ).left)).map g) ≫ N.inv.app _ := by
     have := N.hom.naturality g
@@ -122,20 +122,18 @@ theorem mono_sheafifiedPullbackComparison_map {x y : 𝒳} (φ : x ⟶ y)
     rfl
   have : Mono ((Scheme.Modules.pullback (B.inclusion.map (p.map φ).left)).map g) :=
     Functor.map_mono _ _
-  have i₀ : Mono ((SmallEtale.associatedModule E (p.obj x).left.obj
+  have i₀ : Mono ((SmallEtale.associatedModule E (p.obj x).left.1
       (contains_base B E h S hS p x)).map
         ((Scheme.Modules.pullback (B.inclusion.map (p.map φ).left)).map g)) :=
     Functor.map_mono _ _
   have i₁ : Mono ((sheafifiedPullbackComparison B E h S hS p hp τ hτ φ).map
-      (inv (adj.counit.app G))) :=
-    @IsIso.mono_of_iso _ _ _ _ _ (Functor.map_isIso _ _)
+      (inv (adj.counit.app G))) := inferInstance
   have i₂ : Mono (N.hom.app ((SmallEtale.restrictModule E V hV).obj G)) :=
-    @IsIso.mono_of_iso _ _ _ _ _ (N.app _).isIso_hom
+    inferInstanceAs (Mono (N.app _).hom)
   have i₃ : Mono (N.inv.app ((SmallEtale.restrictModule E V hV).obj G')) :=
-    @IsIso.mono_of_iso _ _ _ _ _ (N.app _).isIso_inv
+    inferInstanceAs (Mono (N.app _).inv)
   have i₄ : Mono ((sheafifiedPullbackComparison B E h S hS p hp τ hτ φ).map
-      (adj.counit.app G')) :=
-    @IsIso.mono_of_iso _ _ _ _ _ (Functor.map_isIso _ _)
+      (adj.counit.app G')) := inferInstance
   rw [hm, Functor.map_comp, Functor.map_comp, hN]
   exact @mono_comp _ _ _ _ _ _ i₁ _ (@mono_comp _ _ _ _ _ _
     (@mono_comp _ _ _ _ _ _ i₂ _ (@mono_comp _ _ _ _ _ _ i₀ _ i₃)) _ i₄)
@@ -158,7 +156,7 @@ def sheafifiedRestrictModulePullbackComparisonNatTrans :
           (etaleTopology_le_topology B) φ ⟶
       restrictSheafToSmallEtale.{u, v, w, u} B E h S hS p hp x :=
   (PresheafOfModules.sheafificationAdjunction
-      (𝟙 (SmallEtale.structureSheaf E (p.obj x).left.obj
+      (𝟙 (SmallEtale.structureSheaf E (p.obj x).left.1
         (contains_base B E h S hS p x)).obj)).natTransOfHomEquivSymm
     (SheafOfModules.forget _ ⋙ restrictModuleToSmallEtaleFunctor.{u, v, w, u} B E h S hS p hp
       (etaleTopology B) (etaleTopology_le_topology B) y ⋙
@@ -177,7 +175,7 @@ theorem sheafifiedRestrictModulePullbackComparisonNatTrans_app
       (etaleTopology_le_topology B))) :
     (sheafifiedRestrictModulePullbackComparisonNatTrans B E h S hS p hp φ).app F =
       ((PresheafOfModules.sheafificationAdjunction
-        (𝟙 (SmallEtale.structureSheaf E (p.obj x).left.obj
+        (𝟙 (SmallEtale.structureSheaf E (p.obj x).left.1
           (contains_base B E h S hS p x)).obj)).homEquiv _
         ((restrictSheafToSmallEtale.{u, v, w, u} B E h S hS p hp x).obj F)).symm
       (restrictModulePullbackComparison B E h S hS p hp φ (etaleTopology B)
@@ -234,17 +232,17 @@ theorem isWeakSerreClass_locallyQuasicoherentSheafFlatBaseChange :
   let Q := isLocallyQuasicoherent.{u, v, w, u} B E h S hS p hp
   have : Q.IsWeakSerreClass := isWeakSerreClass_isLocallyQuasicoherent B E h S hS p hp
   let T : ∀ i : FlatArrowIndex B S hS p, _ := fun i =>
-    restrictSheafToSmallEtale.{u, v, w, u} B E h S hS p hp i.val.2.1 ⋙
+    restrictSheafToSmallEtale.{u, v, w, u} B E h S hS p hp i.1.2.1 ⋙
       sheafifiedPullbackComparison B E h S hS p hp (etaleTopology B)
-        (etaleTopology_le_topology B) i.val.2.2
+        (etaleTopology_le_topology B) i.1.2.2
   let R : ∀ i : FlatArrowIndex B S hS p, _ := fun i =>
-    restrictSheafToSmallEtale.{u, v, w, u} B E h S hS p hp i.val.1
+    restrictSheafToSmallEtale.{u, v, w, u} B E h S hS p hp i.1.1
   let c : ∀ i, T i ⟶ R i := fun i =>
-    sheafifiedRestrictModulePullbackComparisonNatTrans B E h S hS p hp i.val.2.2
+    sheafifiedRestrictModulePullbackComparisonNatTrans B E h S hS p hp i.1.2.2
   have : ∀ i, (sheafifiedPullbackComparison B E h S hS p hp (etaleTopology B)
-      (etaleTopology_le_topology B) (i : FlatArrowIndex B S hS p).val.2.2).IsLeftAdjoint :=
+      (etaleTopology_le_topology B) (i : FlatArrowIndex B S hS p).1.2.2).IsLeftAdjoint :=
     fun i => (sheafifiedPullbackComparisonAdjunction B E h S hS p hp (etaleTopology B)
-      (etaleTopology_le_topology B) i.val.2.2).isLeftAdjoint
+      (etaleTopology_le_topology B) i.1.2.2).isLeftAdjoint
   have : ∀ i, PreservesFiniteColimits (T i) := fun i => by dsimp only [T]; infer_instance
   have : ∀ i, (T i).PreservesZeroMorphisms := fun i => by dsimp only [T]; infer_instance
   have : ∀ i, PreservesFiniteLimits (R i) := fun i => by dsimp only [R]; infer_instance
@@ -252,21 +250,20 @@ theorem isWeakSerreClass_locallyQuasicoherentSheafFlatBaseChange :
   have : ∀ i, (R i).PreservesZeroMorphisms := fun i => by dsimp only [R]; infer_instance
   have hT : ∀ i ⦃X Y⦄ (f : X ⟶ Y), Q X → Q Y → Mono f → Mono ((T i).map f) := by
     intro i X Y f hX hY hf
-    have : Mono ((restrictSheafToSmallEtale.{u, v, w, u} B E h S hS p hp i.val.2.1).map f) :=
+    have : Mono ((restrictSheafToSmallEtale.{u, v, w, u} B E h S hS p hp i.1.2.1).map f) :=
       Functor.map_mono _ _
     exact mono_sheafifiedPullbackComparison_map B E h S hS p hp (etaleTopology B)
-      (etaleTopology_le_topology B) i.val.2.2 i.property _
-      ((isLocallyQuasicoherent_iff B E h S hS p hp X).1 hX i.val.2.1)
-      ((isLocallyQuasicoherent_iff B E h S hS p hp Y).1 hY i.val.2.1)
+      (etaleTopology_le_topology B) i.1.2.2 i.2 _
+      ((isLocallyQuasicoherent_iff B E h S hS p hp X).1 hX i.1.2.1)
+      ((isLocallyQuasicoherent_iff B E h S hS p hp Y).1 hY i.1.2.1)
   have hmain := ObjectProperty.isWeakSerreClass_isoLocus Q T R c hT
   convert hmain using 1
   funext F
   apply propext
   refine and_congr Iff.rfl ⟨fun hF i => ?_, fun hF x y φ hφ => ?_⟩
   · exact (isIso_sheafifiedRestrictModulePullbackComparison_iff B E h S hS p hp (etaleTopology B)
-      (etaleTopology_le_topology B) i.val.2.2 F.val
-      (restrictModuleToSmallEtale_isSheaf B E h S hS p hp i.val.1 F.val F.isSheaf)).2 (hF _
-          i.property)
+      (etaleTopology_le_topology B) i.1.2.2 F.val
+      (restrictModuleToSmallEtale_isSheaf B E h S hS p hp i.1.1 F.val F.isSheaf)).2 (hF _ i.2)
   · exact (isIso_sheafifiedRestrictModulePullbackComparison_iff B E h S hS p hp (etaleTopology B)
       (etaleTopology_le_topology B) φ F.val
       (restrictModuleToSmallEtale_isSheaf B E h S hS p hp x F.val F.isSheaf)).1

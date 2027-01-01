@@ -115,17 +115,15 @@ public abbrev RightExactCoproductPreservingFunctor :=
 
 /-- A right exact functor out of right `A`-modules is additive. -/
 public instance (F : RightExactCoproductPreservingFunctor A B) : F.obj.Additive := by
-  have : HasZeroObject B := Preadditive.hasZeroObject_of_hasCoproduct.{u} B
-  exact preservesFiniteColimits_le_additiveFunctor (ModuleCat.{u} Aᵐᵒᵖ) B F.obj F.property.1
+  let : HasZeroObject B := Preadditive.hasZeroObject_of_hasCoproduct B
+  exact rightExactFunctor_le_additiveFunctor (ModuleCat.{u} Aᵐᵒᵖ) B F.obj F.property.1
 
 /-- The ring action encoded by an additive functor out of the one-object category of `A`. -/
 public def ringAction (G : SingleObj A ⥤+ B) :
     A →+* End (G.obj.obj (SingleObj.star A)) :=
-  { toFun a := End.of (G.obj.map a)
-    map_one' := by ext; exact G.obj.map_id _
-    map_mul' a b := by ext; exact G.obj.map_comp b a
-    map_zero' := by ext; exact G.obj.map_zero _ _
-    map_add' _ _ := by ext; exact G.obj.map_add }
+  { G.obj.mapEnd (SingleObj.star A) with
+    map_zero' := G.obj.map_zero _ _
+    map_add' := fun _ _ => G.obj.map_add }
 
 /-- Restriction to the right regular module.  On objects this sends `F` to `F(A)`, equipped
 with the action whose value at `a` is `F` applied to left multiplication by `a`. -/
@@ -145,7 +143,7 @@ omit [HasCokernels B] in
 public lemma ringAction_functorToRingActions_obj
     (F : RightExactCoproductPreservingFunctor A B) (a : A) :
     ringAction A B ((functorToRingActions A B).obj F) a =
-      End.of (F.obj.map (regularModuleLeftMul A a)) := rfl
+      F.obj.map (regularModuleLeftMul A a) := rfl
 
 private lemma finitelyPresentedModule_le_isFinitelyPresentable (R : Type u) [Ring R] :
     finitelyPresentedModule.{u, u} R ≤
@@ -248,7 +246,7 @@ private lemma extendRightExactFunctorMap_restrict
       (finitelyPresentedModule.{u, u} Aᵐᵒᵖ).ι ⋙ E₂.functor :=
     E₁.iso.hom ≫ α.hom ≫ E₂.iso.inv
   let h := existsUnique_natTrans_whiskerLeft A β
-  change Functor.whiskerLeft (finitelyPresentedModule.{u, u} Aᵐᵒᵖ).ι
+  show Functor.whiskerLeft (finitelyPresentedModule.{u, u} Aᵐᵒᵖ).ι
       (Classical.choose h.exists) = β
   exact Classical.choose_spec h.exists
 
@@ -320,7 +318,8 @@ private def moduleActionToAdditiveFunctor :
     let F := SingleObj.functor K.action.toMonoidHom
     letI : F.Additive := ⟨by
       intro X Y f g
-      simp [F, SingleObj.functor, K.action.map_add]⟩
+      simp [F, SingleObj.functor, K.action.map_add]
+      rfl⟩
     exact AdditiveFunctor.of F
   map f := ObjectProperty.homMk (SingleObj.natTrans f.hom f.comm)
   map_id K := by
@@ -483,7 +482,7 @@ public lemma functorToRingActions_isEquivalence :
     evaluationFunctor_isEquivalence A B
   let : (moduleActionToAdditiveFunctor (A := A) (B := B)).IsEquivalence :=
     moduleActionToAdditiveFunctor_isEquivalence (A := A) (B := B)
-  change (restrictToFinitelyPresented A B ⋙ evaluationFunctor A B ⋙
+  show (restrictToFinitelyPresented A B ⋙ evaluationFunctor A B ⋙
     moduleActionToAdditiveFunctor (A := A) (B := B)).IsEquivalence
   infer_instance
 

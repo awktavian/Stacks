@@ -47,9 +47,6 @@ successive quotients are such direct images.
 * [Stacks Project, Tag 07UR](https://stacks.math.columbia.edu/tag/07UR)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -78,13 +75,13 @@ This is `AlgebraicGeometry.Space.closedSubspaceToSpace` of
 `StacksFrontier/AlgebraicGeometry/Spaces/SchemeTheoreticSupport.lean` with the closedness witness
 taken as a separate argument rather than bundled into
 `AlgebraicGeometry.Space.ClosedSubspaces`. -/
-abbrev closedSubfunctorSpace {Z : Subfunctor X.obj} (hZ : IsClosedSubspace B S hS Z) :
+abbrev closedSubfunctorSpace {Z : Subfunctor X.1} (hZ : IsClosedSubspace B S hS Z) :
     AlgebraicSpaces B S hS :=
   ⟨Z.toFunctor, hZ.1⟩
 
 /-- The inclusion `i : Z ⟶ X` of a closed subspace, read as a morphism of algebraic spaces
 over `S`. -/
-abbrev closedSubfunctorι {Z : Subfunctor X.obj} (hZ : IsClosedSubspace B S hS Z) :
+abbrev closedSubfunctorι {Z : Subfunctor X.1} (hZ : IsClosedSubspace B S hS Z) :
     closedSubfunctorSpace B S hS hZ ⟶ X :=
   ObjectProperty.homMk Z.ι
 
@@ -92,7 +89,7 @@ abbrev closedSubfunctorι {Z : Subfunctor X.obj} (hZ : IsClosedSubspace B S hS Z
 étale-locally reduced and its space of points is irreducible.  Together with
 `AlgebraicGeometry.Space.IsClosedSubspace` this is the shape in which Stacks 07UQ, 07UR, 07US
 and 08AN speak of a "reduced closed subspace `Z ⊆ X` with `|Z|` irreducible". -/
-abbrev IsReducedIrreducible (Z : Subfunctor X.obj) : Prop :=
+abbrev IsReducedIrreducible (Z : Subfunctor X.1) : Prop :=
   HasEtaleLocalProperty B S hS Z.toFunctor (fun Y : Scheme.{u} => IsReduced Y) ∧
     @IrreducibleSpace (points B S hS Z.toFunctor) (pointTopology B S hS Z.toFunctor)
 
@@ -104,29 +101,27 @@ each step there are an integral closed subspace `Z ⊆ X` and a quasi-coherent s
 The successive quotient is presented as a cokernel cofork rather than through
 `CategoryTheory.Limits.cokernel`, so that the statement needs no `HasCokernel` instance; that
 the filtration ends at `M` is the inclusion `G n ⟶ M` being an isomorphism. -/
-def HasIdealDevissage (X : AlgebraicSpaces B S hS) (M : Modules.{u, u} B S hS X.obj
-    X.property) : Prop :=
+def HasIdealDevissage (X : AlgebraicSpaces B S hS) (M : Modules.{u, u} B S hS X.1 X.2) : Prop :=
   ∃ (n : ℕ) (G : Fin (n + 1) → Subobject M) (hG : Monotone G),
-    IsZero (G 0 : Modules.{u, u} B S hS X.obj X.property) ∧
+    IsZero (G 0 : Modules.{u, u} B S hS X.1 X.2) ∧
     IsIso (G (Fin.last n)).arrow ∧
-    (∀ j : Fin (n + 1),
-        IsCoherent B S hS X.obj X.property (G j : Modules.{u, u} B S hS X.obj X.property)) ∧
-    ∀ j : Fin n, ∃ (Z : Subfunctor X.obj) (hZ : IsClosedSubspace B S hS Z),
+    (∀ j : Fin (n + 1), IsCoherent B S hS X.1 X.2 (G j : Modules.{u, u} B S hS X.1 X.2)) ∧
+    ∀ j : Fin n, ∃ (Z : Subfunctor X.1) (hZ : IsClosedSubspace B S hS Z),
       IsReducedIrreducible B S hS Z ∧
       ∃ I : QuasicoherentIdeals B S hS (closedSubfunctorSpace B S hS hZ),
-        ∃ (q : (G j.succ : Modules.{u, u} B S hS X.obj X.property) ⟶
+        ∃ (q : (G j.succ : Modules.{u, u} B S hS X.1 X.2) ⟶
             (modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj
-              I.val.toSheafOfModules)
+              I.1.toSheafOfModules)
           (hq : Subobject.ofLE (G j.castSucc) (G j.succ) (hG j.castSucc_le_succ) ≫ q = 0),
           Nonempty (IsColimit (CokernelCofork.ofπ q hq))
 
 /-- Closure of a property of `𝒪_X`-modules under extensions of coherent modules: this is
 hypothesis (1) of Stacks 07US. -/
 def ClosedUnderCoherentExtensions (X : AlgebraicSpaces B S hS)
-    (P : Modules.{u, u} B S hS X.obj X.property → Prop) : Prop :=
-  ∀ E : ShortComplex (Modules.{u, u} B S hS X.obj X.property), E.ShortExact →
-    IsCoherent B S hS X.obj X.property E.X₁ → IsCoherent B S hS X.obj X.property E.X₂ →
-    IsCoherent B S hS X.obj X.property E.X₃ → P E.X₁ → P E.X₃ → P E.X₂
+    (P : Modules.{u, u} B S hS X.1 X.2 → Prop) : Prop :=
+  ∀ E : ShortComplex (Modules.{u, u} B S hS X.1 X.2), E.ShortExact →
+    IsCoherent B S hS X.1 X.2 E.X₁ → IsCoherent B S hS X.1 X.2 E.X₂ →
+    IsCoherent B S hS X.1 X.2 E.X₃ → P E.X₁ → P E.X₃ → P E.X₂
 
 /-- **Hypothesis (1) of Stacks 08AN.**  For a short exact sequence of coherent modules on `X`,
 if two out of the three terms have the property `P` then so does the third.
@@ -135,10 +130,10 @@ This is strictly stronger than hypothesis (1) of Stacks 07US,
 `AlgebraicGeometry.Space.ClosedUnderCoherentExtensions`, which is the first of the three
 implications on its own. -/
 def TwoOutOfThreeCoherent (X : AlgebraicSpaces B S hS)
-    (P : Modules.{u, u} B S hS X.obj X.property → Prop) : Prop :=
-  ∀ E : ShortComplex (Modules.{u, u} B S hS X.obj X.property), E.ShortExact →
-    IsCoherent B S hS X.obj X.property E.X₁ → IsCoherent B S hS X.obj X.property E.X₂ →
-    IsCoherent B S hS X.obj X.property E.X₃ →
+    (P : Modules.{u, u} B S hS X.1 X.2 → Prop) : Prop :=
+  ∀ E : ShortComplex (Modules.{u, u} B S hS X.1 X.2), E.ShortExact →
+    IsCoherent B S hS X.1 X.2 E.X₁ → IsCoherent B S hS X.1 X.2 E.X₂ →
+    IsCoherent B S hS X.1 X.2 E.X₃ →
     (P E.X₁ → P E.X₃ → P E.X₂) ∧ (P E.X₂ → P E.X₃ → P E.X₁) ∧ (P E.X₁ → P E.X₂ → P E.X₃)
 
 /-- A property holding on zero modules and closed under extensions of coherent modules is
@@ -146,17 +141,17 @@ invariant under isomorphism of coherent modules.
 
 The source leaves this implicit; it is applied to `0 → M → N → 0 → 0`. -/
 theorem property_of_iso (X : AlgebraicSpaces B S hS)
-    (P : Modules.{u, u} B S hS X.obj X.property → Prop)
-    (hzero : ∀ M : Modules.{u, u} B S hS X.obj X.property, IsZero M → P M)
+    (P : Modules.{u, u} B S hS X.1 X.2 → Prop)
+    (hzero : ∀ M : Modules.{u, u} B S hS X.1 X.2, IsZero M → P M)
     (hext : ClosedUnderCoherentExtensions B S hS X P)
-    {M N : Modules.{u, u} B S hS X.obj X.property} (hM : IsCoherent B S hS X.obj X.property M)
-    (hN : IsCoherent B S hS X.obj X.property N) (e : M ≅ N) (h : P M) : P N := by
-  obtain ⟨Zobj, hZobj⟩ := HasZeroObject.zero (C := Modules.{u, u} B S hS X.obj X.property)
+    {M N : Modules.{u, u} B S hS X.1 X.2} (hM : IsCoherent B S hS X.1 X.2 M)
+    (hN : IsCoherent B S hS X.1 X.2 N) (e : M ≅ N) (h : P M) : P N := by
+  obtain ⟨Zobj, hZobj⟩ := HasZeroObject.zero (C := Modules.{u, u} B S hS X.1 X.2)
   refine hext (ShortComplex.mk e.hom (0 : N ⟶ Zobj) (comp_zero)) ?_ hM hN
-    (IsCoherent.of_isZero B S hS X.obj X.property hZobj) h (hzero _ hZobj)
+    (IsCoherent.of_isZero B S hS X.1 X.2 hZobj) h (hzero _ hZobj)
   refine ShortComplex.ShortExact.mk' ?_ inferInstance (hZobj.epi _)
   exact ShortComplex.exact_of_g_is_cokernel _
-    (CokernelCofork.IsColimit.ofEpiOfIsZero _ (SplitEpi.epi ⟨e.inv, e.inv_hom_id⟩) hZobj)
+    (CokernelCofork.IsColimit.ofEpiOfIsZero _ inferInstance hZobj)
 
 /-- **The dévissage induction along the filtration of Stacks 07UR.**  Let `P` be a property of
 `𝒪_X`-modules which holds for zero modules, is closed under extensions of coherent modules, and
@@ -168,29 +163,28 @@ filtration and passes from each term to the next by an extension.
 Stacks 07US, `AlgebraicGeometry.Space.property_of_ideal_pushforward_and_extensions`, is this
 statement with the filtration supplied by Stacks 07UR. -/
 theorem property_of_forall_hasIdealDevissage (X : AlgebraicSpaces B S hS)
-    (hdev : ∀ M : Modules.{u, u} B S hS X.obj X.property, IsCoherent B S hS X.obj X.property M →
+    (hdev : ∀ M : Modules.{u, u} B S hS X.1 X.2, IsCoherent B S hS X.1 X.2 M →
       HasIdealDevissage B S hS X M)
-    (P : Modules.{u, u} B S hS X.obj X.property → Prop)
-    (hzero : ∀ M : Modules.{u, u} B S hS X.obj X.property, IsZero M → P M)
+    (P : Modules.{u, u} B S hS X.1 X.2 → Prop)
+    (hzero : ∀ M : Modules.{u, u} B S hS X.1 X.2, IsZero M → P M)
     (hext : ClosedUnderCoherentExtensions B S hS X P)
-    (hideal : ∀ (Z : Subfunctor X.obj) (hZ : IsClosedSubspace B S hS Z),
+    (hideal : ∀ (Z : Subfunctor X.1) (hZ : IsClosedSubspace B S hS Z),
       IsReducedIrreducible B S hS Z →
       ∀ I : QuasicoherentIdeals B S hS (closedSubfunctorSpace B S hS hZ),
-        P ((modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj I.val.toSheafOfModules))
-    (M : Modules.{u, u} B S hS X.obj X.property) (hM : IsCoherent B S hS X.obj X.property
-        M) : P M := by
+        P ((modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj I.1.toSheafOfModules))
+    (M : Modules.{u, u} B S hS X.1 X.2) (hM : IsCoherent B S hS X.1 X.2 M) : P M := by
   obtain ⟨n, G, hG, hG0, hGn, hGcoh, hGstep⟩ := hdev M hM
-  have hP : ∀ j : Fin (n + 1), P (G j : Modules.{u, u} B S hS X.obj X.property) := by
+  have hP : ∀ j : Fin (n + 1), P (G j : Modules.{u, u} B S hS X.1 X.2) := by
     refine Fin.induction (hzero _ hG0) ?_
     intro j ih
     obtain ⟨Z, hZ, hint, I, q, hq, ⟨hcol⟩⟩ := hGstep j
-    have hQcoh : IsCoherent B S hS X.obj X.property
-        ((modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj I.val.toSheafOfModules) :=
-      isCoherent_of_iso B S hS X.property
+    have hQcoh : IsCoherent B S hS X.1 X.2
+        ((modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj I.1.toSheafOfModules) :=
+      isCoherent_of_iso B S hS X.2
         (IsColimit.coconePointUniqueUpToIso
           (cokernelIsCokernel
             (Subobject.ofLE (G j.castSucc) (G j.succ) (hG j.castSucc_le_succ))) hcol)
-        (isCoherent_cokernel B S hS X.obj X.property (hGcoh j.castSucc) (hGcoh j.succ) _)
+        (isCoherent_cokernel B S hS X.1 X.2 (hGcoh j.castSucc) (hGcoh j.succ) _)
     refine hext (ShortComplex.mk _ q hq) ?_ (hGcoh j.castSucc) (hGcoh j.succ) hQcoh ih
       (hideal Z hZ hint I)
     exact ShortComplex.ShortExact.mk' (ShortComplex.exact_of_g_is_cokernel _ hcol)

@@ -103,18 +103,18 @@ variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 
 /-- **On an empty scheme every Frobenius is pure**: `Hⁱ_c(X_k̄, F ⊗ ℚ_ℓ) = 0`. -/
 theorem LAdicSheaf.isCharpolyPureOfWeight_rationalGeometricCompactlySupportedFrobenius_of_isEmpty
-    {X : B.Scheme} [IsNoetherian X.obj] [IsEmpty X.obj] {k : Type u} [Field k] [Fintype k]
-    (f : X.obj ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
+    {X : B.Scheme} [IsNoetherian X.1] [IsEmpty X.1] {k : Type u} [Field k] [Fintype k]
+    (f : X.1 ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
     (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [Algebra k kbar]
     (p q : ℕ) [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ q)
     (F : LAdicSheaf.{u, u + 1} B X ℓ) (i : ℤ)
@@ -128,7 +128,7 @@ theorem LAdicSheaf.isCharpolyPureOfWeight_rationalGeometricCompactlySupportedFro
       ((LAdicSheaf.geometricCompactlySupportedCohomologySystem B X ℓ f j kbar F i).obj n) :=
     fun n =>
     (isZero_compactSupportSheafCohomology_obj ℤ_[ℓ] f j kbar i
-      (isZero_etaleModulesUniv_of_isEmpty ℤ_[ℓ] X.obj _)).of_iso
+      (isZero_etaleModulesUniv_of_isEmpty ℤ_[ℓ] X.1 _)).of_iso
       ((LAdicSheaf.padicTowerCohomologyIso B X ℓ f j kbar F i).app n).symm
   have hl : IsZero (lim.obj (LAdicSheaf.geometricCompactlySupportedCohomologySystem B X ℓ f j kbar
       F i)) :=
@@ -149,32 +149,32 @@ variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
   (hP : LAdicSheaf.GeometricPurity B ℓ)
-  {k : Type u} [Field k] [Finite k] (kbar : Type u) [Field kbar] [Algebra k kbar]
-  (p q : ℕ) [Fact p.Prime] [CharP k p] (hℓ : ℓ ≠ p)
-  (X : B.Scheme) [IsNoetherian X.obj] [ConnectedSpace X.obj] (f : X.obj ⟶ Spec (.of k))
+  {k : Type u} [Field k] [Fintype k] (kbar : Type u) [Field kbar] [Algebra k kbar]
+  (p q : ℕ) [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ q) (hℓ : ℓ ≠ p)
+  (X : B.Scheme) [IsNoetherian X.1] [ConnectedSpace X.1] (f : X.1 ⟶ Spec (.of k))
   [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] [IsProper f] (d : ℕ)
   [SmoothOfRelativeDimension d f]
   (k' : Type u) [Field k'] [Fintype k'] [Algebra k k'] [Module.Finite k k'] [CharP k' p]
   [Algebra k' kbar] [IsScalarTower k k' kbar] [IsAlgClosure k' kbar]
   (m : ℕ) (hcard' : Fintype.card k' = p ^ (q * (m + 1)))
-  [IsNoetherian (fieldExtensionScheme B X f k').obj]
-  (g : X.obj ⟶ Spec (.of k')) (hg : g ≫ specAlgebraMap k k' = f)
+  [IsNoetherian (fieldExtensionScheme B X f k').1]
+  (g : X.1 ⟶ Spec (.of k')) (hg : g ≫ specAlgebraMap k k' = f)
   (hgc : ∀ φ : k' →+* kbar, ConnectedSpace ↥(pullback g (Spec.map (CommRingCat.ofHom φ))))
-  (x : GeometricPoint X.obj) {r : ℕ} (ρ : EtaleFundamentalGroup X.obj x →* GL (Fin r) ℚ_[ℓ])
+  (x : GeometricPoint X.1) {r : ℕ} (ρ : EtaleFundamentalGroup X.1 x →* GL (Fin r) ℚ_[ℓ])
   (hρ : Continuous ρ)
   (hD : ∀ ι : ℚ_[ℓ] →+* ℂ, HasDeligneConclusions (geometricFrobeniusFamily f x) p ι ρ)
   (i : ℤ) (ι : ℚ_[ℓ] →+* ℂ)
 
 omit [Algebra k kbar] [CharP k p] [QuasiCompact f] [IsSeparated f] [IsScalarTower k k' kbar]
-  [AlgebraicGeometry.IsNoetherian (fieldExtensionScheme B X f k').obj] in
+  [AlgebraicGeometry.IsNoetherian (fieldExtensionScheme B X f k').1] in
 include hP hℓ hgc hD d in
 /-- **Purity on a component `s_τ(X)` of `X ×_k k'`.**  An open and closed subscheme `U` of
 `X ×_k k'` with the same points as `s_τ(X)` is isomorphic to `X` through the projection, with the
@@ -183,10 +183,10 @@ relative dimension `d` over `k'`, and the restriction of `ℱ_ρ` to it is isoge
 `ℱ_{ρ'}` of the restriction `ρ'` of `ρ`, which satisfies the conclusions of Deligne's
 conjecture. -/
 theorem LAdicSheaf.isCharpolyPureOfWeight_fieldExtensionComponent (τ : k' →ₐ[k] k')
-    (U : B.Scheme) [IsNoetherian U.obj] (cU : U ⟶ fieldExtensionScheme B X f k')
+    (U : B.Scheme) [IsNoetherian U.1] (cU : U ⟶ fieldExtensionScheme B X f k')
     [IsOpenImmersion (B.inclusion.map cU)] [IsClosedImmersion (B.inclusion.map cU)]
     (hrange : Set.range (B.inclusion.map cU) = Set.range (fieldExtensionSection f g hg τ))
-    (hU : U.obj ⟶ Spec (.of k')) [LocallyOfFiniteType hU] [QuasiCompact hU] [IsSeparated hU]
+    (hU : U.1 ⟶ Spec (.of k')) [LocallyOfFiniteType hU] [QuasiCompact hU] [IsSeparated hU]
     (hhU : hU = B.inclusion.map cU ≫ pullback.snd f (specAlgebraMap k k'))
     (jc : CompactificationOf (Over.mk hU))
     [FiniteDimensional ℚ_[ℓ] (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B U ℓ hU jc
@@ -200,7 +200,7 @@ theorem LAdicSheaf.isCharpolyPureOfWeight_fieldExtensionComponent (τ : k' →�
   set s := fieldExtensionSection f g hg τ with hs
   have : IsOpenImmersion s := isOpenImmersion_fieldExtensionSection f g hg τ
   -- the isomorphism `t : U ≅ X`
-  let t : U.obj ⟶ X.obj := IsOpenImmersion.lift s c hrange.le
+  let t : U.1 ⟶ X.1 := IsOpenImmersion.lift s c hrange.le
   have ht : t ≫ s = c := IsOpenImmersion.lift_fac s c hrange.le
   have : IsOpenImmersion t := by
     have : IsOpenImmersion (t ≫ s) := by rw [ht]; infer_instance
@@ -212,10 +212,10 @@ theorem LAdicSheaf.isCharpolyPureOfWeight_fieldExtensionComponent (τ : k' →�
   have : IsIso t := (isIso_iff_isOpenImmersion_and_surjective t).2 ⟨inferInstance, ⟨htsurj⟩⟩
   let h : U ⟶ X := cU ≫ fieldExtensionProj B X f k'
   have hth : h.hom = t := by
-    change c ≫ pullback.fst f (specAlgebraMap k k') = t
+    show c ≫ pullback.fst f (specAlgebraMap k k') = t
     rw [← ht, Category.assoc, hs, fieldExtensionSection_fst, Category.comp_id]
   have : IsIso h.hom := by rw [hth]; infer_instance
-  have : ConnectedSpace U.obj :=
+  have : ConnectedSpace U.1 :=
     Function.Surjective.connectedSpace (inv t).surjective (inv t).continuous
   -- the geometric point of `U` over `x`
   obtain ⟨y, rfl⟩ := exists_geometricPoint_map_eq_of_isIso h.hom x
@@ -283,7 +283,7 @@ theorem LAdicSheaf.isCharpolyPureOfWeight_fieldExtensionComponent (τ : k' →�
   exact fun z hz => hpure z (by rwa [hind, ← hiso] at hz)
 
 omit [Algebra k kbar] [CharP k p] [QuasiCompact f] [IsSeparated f] [IsScalarTower k k' kbar]
-  [AlgebraicGeometry.IsNoetherian (fieldExtensionScheme B X f k').obj] in
+  [AlgebraicGeometry.IsNoetherian (fieldExtensionScheme B X f k').1] in
 include hP hℓ hgc hD d in
 /-- **Purity on the open and closed subschemes of `X ×_k k'` covered by finitely many
 components.**  By induction on the finite set `S` of the `τ` with `W ⊆ ⋃_{τ ∈ S} s_τ(X)`: the
@@ -292,12 +292,12 @@ connected `s_τ(X)`, and its complement lies in the components of `S \ {τ}`; ex
 characteristic roots glues. The sheaf on `W` is given by an identification of its tower of levels
 with the restriction of the tower of `ℱ_ρ`. -/
 theorem LAdicSheaf.isCharpolyPureOfWeight_fieldExtensionClopen (S : Finset (k' →ₐ[k] k')) :
-    ∀ (W : B.Scheme) [IsNoetherian W.obj] (jW : W ⟶ fieldExtensionScheme B X f k')
+    ∀ (W : B.Scheme) [IsNoetherian W.1] (jW : W ⟶ fieldExtensionScheme B X f k')
       [IsOpenImmersion (B.inclusion.map jW)] [IsClosedImmersion (B.inclusion.map jW)],
-      (∀ w : W.obj, ∃ τ ∈ S, B.inclusion.map jW w ∈ Set.range (fieldExtensionSection f g hg τ)) →
-      ∀ (hW : W.obj ⟶ Spec (.of k')) [LocallyOfFiniteType hW] [QuasiCompact hW] [IsSeparated hW],
+      (∀ w : W.1, ∃ τ ∈ S, B.inclusion.map jW w ∈ Set.range (fieldExtensionSection f g hg τ)) →
+      ∀ (hW : W.1 ⟶ Spec (.of k')) [LocallyOfFiniteType hW] [QuasiCompact hW] [IsSeparated hW],
       hW = B.inclusion.map jW ≫ pullback.snd f (specAlgebraMap k k') →
-      ∀ (πW : W.obj ⟶ X.obj), πW = B.inclusion.map jW ≫ pullback.fst f (specAlgebraMap k k') →
+      ∀ (πW : W.1 ⟶ X.1), πW = B.inclusion.map jW ≫ pullback.fst f (specAlgebraMap k k') →
       ∀ (FW : LAdicSheaf.{u, u + 1} B W ℓ),
       (LAdicSheaf.padicTower B X ℓ (LAdicSheaf.representationSheaf B X x ρ hρ) ⋙
         etaleModuleInverseImage.{u, 0} ℤ_[ℓ] πW ≅ LAdicSheaf.padicTower B W ℓ FW) →
@@ -311,7 +311,7 @@ theorem LAdicSheaf.isCharpolyPureOfWeight_fieldExtensionClopen (S : Finset (k' �
   induction S using Finset.induction_on with
   | empty =>
     intro W _ jW _ _ hcov hW _ _ _ _ πW _ FW _ jc _
-    have : IsEmpty W.obj := ⟨fun w => by
+    have : IsEmpty W.1 := ⟨fun w => by
       obtain ⟨τ, hτ, -⟩ := hcov w
       simp at hτ⟩
     exact LAdicSheaf.isCharpolyPureOfWeight_rationalGeometricCompactlySupportedFrobenius_of_isEmpty
@@ -323,11 +323,11 @@ theorem LAdicSheaf.isCharpolyPureOfWeight_fieldExtensionClopen (S : Finset (k' �
     have : IsOpenImmersion s := isOpenImmersion_fieldExtensionSection f g hg τ
     have : IsClosedImmersion s := isClosedImmersion_fieldExtensionSection f g hg τ
     -- the points of `W` on `s_τ(X)`, an open and closed subset
-    let V : Set W.obj := c ⁻¹' Set.range s
+    let V : Set W.1 := c ⁻¹' Set.range s
     have hVo : IsOpen V := s.isOpenEmbedding.isOpen_range.preimage c.continuous
     have hVc : IsClosed V := s.isClosedEmbedding.isClosed_range.preimage c.continuous
-    let VU : W.obj.Opens := ⟨V, hVo⟩
-    let VZ : W.obj.Opens := ⟨Vᶜ, hVc.isOpen_compl⟩
+    let VU : W.1.Opens := ⟨V, hVo⟩
+    let VZ : W.1.Opens := ⟨Vᶜ, hVc.isOpen_compl⟩
     let U : B.Scheme := B.obj (VU : Scheme.{u})
       (Scheme.size_lt_of_mono_of_isStrongPrelimit B.cutoff_isStrongPrelimit VU.ι W.property)
     let Z : B.Scheme := B.obj (VZ : Scheme.{u})
@@ -336,19 +336,19 @@ theorem LAdicSheaf.isCharpolyPureOfWeight_fieldExtensionClopen (S : Finset (k' �
     let iZ : Z ⟶ W := ObjectProperty.homMk VZ.ι
     have hjUo : IsOpenImmersion (B.inclusion.map jU) := (inferInstance : IsOpenImmersion VU.ι)
     have hiZo : IsOpenImmersion (B.inclusion.map iZ) := (inferInstance : IsOpenImmersion VZ.ι)
-    have hcl : ∀ O : W.obj.Opens, IsClosed (O : Set W.obj) →
+    have hcl : ∀ O : W.1.Opens, IsClosed (O : Set W.1) →
         IsClosedImmersion O.ι ∧ IsNoetherian (O : Scheme.{u}) := fun O hO => by
       have hOc : IsClosedImmersion O.ι :=
         IsClosedImmersion.of_isPreimmersion O.ι (by rwa [Scheme.Opens.range_ι])
-      have := ‹AlgebraicGeometry.IsNoetherian W.obj›.toIsLocallyNoetherian
+      have := ‹AlgebraicGeometry.IsNoetherian W.1›.toIsLocallyNoetherian
       have : IsLocallyNoetherian (O : Scheme.{u}) := isLocallyNoetherian_of_isClosedImmersion O.ι
       have : CompactSpace O := isCompact_iff_compactSpace.mp hO.isCompact
       exact ⟨hOc, { }⟩
-    obtain ⟨hjUc, hUn⟩ : IsClosedImmersion (B.inclusion.map jU) ∧ IsNoetherian U.obj := hcl VU hVc
-    obtain ⟨hiZc, hZn⟩ : IsClosedImmersion (B.inclusion.map iZ) ∧ IsNoetherian Z.obj :=
+    obtain ⟨hjUc, hUn⟩ : IsClosedImmersion (B.inclusion.map jU) ∧ IsNoetherian U.1 := hcl VU hVc
+    obtain ⟨hiZc, hZn⟩ : IsClosedImmersion (B.inclusion.map iZ) ∧ IsNoetherian Z.1 :=
       hcl VZ hVo.isClosed_compl
     have hij : Set.range (B.inclusion.map jU).base = (Set.range (B.inclusion.map iZ).base)ᶜ := by
-      change Set.range VU.ι = (Set.range VZ.ι)ᶜ
+      show Set.range VU.ι = (Set.range VZ.ι)ᶜ
       rw [Scheme.Opens.range_ι, Scheme.Opens.range_ι]
       exact (compl_compl V).symm
     -- the sheaves on the two pieces and their towers
@@ -384,7 +384,7 @@ theorem LAdicSheaf.isCharpolyPureOfWeight_fieldExtensionClopen (S : Finset (k' �
       LAdicSheaf.isCharpolyPureOfWeight_rationalGeometricCompactlySupportedFrobenius_of_openClosed
         B ℓ hW jc kbar p (q * (m + 1)) hcard' FW i jU iZ hij FU FZ eU eZ hfinU.2 ?_ ?_
     · -- the piece on `s_τ(X)`: empty, or all of `s_τ(X)`
-      rcases isEmpty_or_nonempty U.obj with hUe | hUne
+      rcases isEmpty_or_nonempty U.1 with hUe | hUne
       · exact
           LAdicSheaf.isCharpolyPureOfWeight_rationalGeometricCompactlySupportedFrobenius_of_isEmpty
             B ℓ _ _ kbar p (q * (m + 1)) hcard' FU i _ ι i
@@ -398,15 +398,15 @@ theorem LAdicSheaf.isCharpolyPureOfWeight_fieldExtensionClopen (S : Finset (k' �
             (isConnected_range s.continuous).isPreconnected
           have hclopen : IsClopen (Set.range c) :=
             ⟨c.isClosedEmbedding.isClosed_range, c.isOpenEmbedding.isOpen_range⟩
-          exact hconn.subset_isClopen hclopen ⟨c (VU.ι u₀), u₀.property, ⟨_, rfl⟩⟩
+          exact hconn.subset_isClopen hclopen ⟨c (VU.ι u₀), u₀.2, ⟨_, rfl⟩⟩
         have hrange : Set.range (B.inclusion.map (jU ≫ jW)) = Set.range s := by
           apply Set.Subset.antisymm
           · rintro _ ⟨u, rfl⟩
-            exact u.property
+            exact u.2
           · intro z hz
             obtain ⟨w, hw⟩ := hsub hz
             have hwV : w ∈ VU := by
-              change c w ∈ Set.range s
+              show c w ∈ Set.range s
               rw [hw]
               exact hz
             refine ⟨⟨w, hwV⟩, ?_⟩
@@ -424,7 +424,7 @@ theorem LAdicSheaf.isCharpolyPureOfWeight_fieldExtensionClopen (S : Finset (k' �
         (B.inclusion.map iZ ≫ πW) (by rw [hπW]; rfl) FZ eZ' (jc.restrictClosed (B.inclusion.map iZ))
       obtain ⟨σ, hσ, hz⟩ := hcov (VZ.ι z)
       rcases Finset.mem_insert.1 hσ with rfl | hσS
-      · exact absurd hz z.property
+      · exact absurd hz z.2
       · exact ⟨σ, hσS, hz⟩
 
 end Components
@@ -437,12 +437,12 @@ variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 
 /-- **Purity on `X` from purity on geometrically connected schemes, given a `k'`-structure of `X`
@@ -453,10 +453,10 @@ theorem LAdicSheaf.representationPurityAt_of_fieldStructure
     (hP : LAdicSheaf.GeometricPurity B ℓ) {k : Type u} [Field k] [Fintype k]
     (kbar : Type u) [Field kbar] [Algebra k kbar] [IsAlgClosure k kbar] (p q : ℕ)
     [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ q) (hℓ : ℓ ≠ p) (X : B.Scheme)
-    [IsNoetherian X.obj] [ConnectedSpace X.obj] (f : X.obj ⟶ Spec (.of k))
+    [IsNoetherian X.1] [ConnectedSpace X.1] (f : X.1 ⟶ Spec (.of k))
     [QuasiCompact f] [IsProper f] (d : ℕ) [SmoothOfRelativeDimension d f]
     (k' : Type u) [Field k'] [Finite k'] [Algebra k k'] [Module.Finite k k'] (m : ℕ)
-    (hm : Module.finrank k k' = m + 1) (g : X.obj ⟶ Spec (.of k'))
+    (hm : Module.finrank k k' = m + 1) (g : X.1 ⟶ Spec (.of k'))
     (hg : g ≫ specAlgebraMap k k' = f)
     (hgc : ∀ φ : k' →+* kbar, ConnectedSpace ↥(pullback g (Spec.map (CommRingCat.ofHom φ)))) :
     LAdicSheaf.RepresentationPurityAt B ℓ X f kbar p q hcard := by
@@ -473,7 +473,7 @@ theorem LAdicSheaf.representationPurityAt_of_fieldStructure
   have : Algebra.IsAlgebraic k kbar := IsAlgClosure.isAlgebraic
   have : Algebra.IsAlgebraic k' kbar := Algebra.IsAlgebraic.tower_top (K := k) k'
   have : IsAlgClosure k' kbar := ⟨inferInstance, inferInstance⟩
-  have : IsNoetherian (fieldExtensionScheme B X f k').obj :=
+  have : IsNoetherian (fieldExtensionScheme B X f k').1 :=
     isNoetherian_fieldExtensionScheme B X f k'
   have := LAdicSheaf.finiteDimensional_rationalGeometricCompactlySupportedCohomology B ℓ kbar p
     (q * (m + 1)) hcard' hℓ (fieldExtensionScheme B X f k') (pullback.snd f (specAlgebraMap k k'))
@@ -520,36 +520,36 @@ theorem LAdicSheaf.geometricComponentsPurityReductionInput :
     LAdicSheaf.GeometricComponentsPurityReductionInput B ℓ := by
   intro hP k _ _ kbar _ _ _ p q _ _ hcard hℓ X _ _ f _ _ _ _ d _
   have : Smooth f := SmoothOfRelativeDimension.smooth d f
-  have : AlgebraicGeometry.IsReduced X.obj := isReduced_of_smooth f
+  have : AlgebraicGeometry.IsReduced X.1 := isReduced_of_smooth f
   have hfield :=
     AlgebraicGeometry.ProperSectionsGeom.isField_globalSections_of_connectedSpace_of_isReduced
       k f
-  let : Field Γ(X.obj, ⊤) := hfield.toField
-  have : Nontrivial Γ(X.obj, ⊤) := ⟨hfield.exists_pair_ne⟩
-  let : Algebra k Γ(X.obj, ⊤) := ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop).hom.toAlgebra
-  have : Module.Finite k Γ(X.obj, ⊤) :=
+  let : Field Γ(X.1, ⊤) := hfield.toField
+  have : Nontrivial Γ(X.1, ⊤) := ⟨hfield.exists_pair_ne⟩
+  let : Algebra k Γ(X.1, ⊤) := ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop).hom.toAlgebra
+  have : Module.Finite k Γ(X.1, ⊤) :=
     Stacks.AlgebraicGeometry.ProperSectionsGeom.moduleFinite_globalSections_of_isProper k f
-  have : Finite Γ(X.obj, ⊤) := Module.finite_of_finite k
-  let : Fintype Γ(X.obj, ⊤) := Fintype.ofFinite _
-  have : Module.Free k Γ(X.obj, ⊤) := Module.Free.of_divisionRing k Γ(X.obj, ⊤)
+  have : Finite Γ(X.1, ⊤) := Module.finite_of_finite k
+  let : Fintype Γ(X.1, ⊤) := Fintype.ofFinite _
+  have : Module.Free k Γ(X.1, ⊤) := Module.Free.of_divisionRing k Γ(X.1, ⊤)
   obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero
-    (Module.finrank_pos (R := k) (M := Γ(X.obj, ⊤))).ne'
-  have hg : X.obj.toSpecΓ ≫ specAlgebraMap k Γ(X.obj, ⊤) = f := by
-    change X.obj.toSpecΓ ≫ Spec.map ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop) = f
+    (Module.finrank_pos (R := k) (M := Γ(X.1, ⊤))).ne'
+  have hg : X.1.toSpecΓ ≫ specAlgebraMap k Γ(X.1, ⊤) = f := by
+    show X.1.toSpecΓ ≫ Spec.map ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop) = f
     rw [Spec.map_comp, ← Category.assoc, ← Scheme.toSpecΓ_naturality, Category.assoc,
       ← SpecMap_ΓSpecIso_hom, ← Spec.map_comp, Iso.inv_hom_id, Spec.map_id, Category.comp_id]
-  have hgc : ∀ φ : Γ(X.obj, ⊤) →+* kbar,
-      ConnectedSpace ↥(pullback X.obj.toSpecΓ (Spec.map (CommRingCat.ofHom φ))) := by
+  have hgc : ∀ φ : Γ(X.1, ⊤) →+* kbar,
+      ConnectedSpace ↥(pullback X.1.toSpecΓ (Spec.map (CommRingCat.ofHom φ))) := by
     intro φ
     have h0 :=
       AlgebraicGeometry.ProperGeomConnected.geometricallyConnected_toSpecΓ_of_isProper_over_field
-        k X.obj f
+        k X.1 f
     rw [geometricallyConnected_iff,
       geometrically_iff_of_commRing_of_isClosedUnderIsomorphisms] at h0
-    let : Algebra Γ(X.obj, ⊤) kbar := φ.toAlgebra
+    let : Algebra Γ(X.1, ⊤) kbar := φ.toAlgebra
     exact h0 kbar
   exact LAdicSheaf.representationPurityAt_of_fieldStructure B ℓ hP kbar p q hcard hℓ X f d
-    Γ(X.obj, ⊤) m hm X.obj.toSpecΓ hg hgc
+    Γ(X.1, ⊤) m hm X.1.toSpecΓ hg hgc
 
 /-- **[Tag 03VH](https://stacks.math.columbia.edu/tag/03VH): the reduction of purity to `X`
 geometrically connected of pure relative dimension** holds, with no remaining input. -/

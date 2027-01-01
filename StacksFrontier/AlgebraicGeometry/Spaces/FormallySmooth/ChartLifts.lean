@@ -267,21 +267,21 @@ theorem transition_sub_eq {q₁ q₂ q₃ q₄ : C →ₐ[A'] E} (h₁ : π.comp
     refine thick_algHom_ext fun i => AlgHom.ext fun c => ?_
     fin_cases i
     · rfl
-    · change q₃ c + q₂ c - q₁ c = q₄ c
+    · show q₃ c + q₂ c - q₁ c = q₄ c
       rw [add_sub_assoc, h c]
       ring
   -- so the translate of the transition of the triple is the transition of the pair
   have hkey : (thickTranslate hsq).comp Φ3 = Φ2 := by
     exact comp_transition_thickLift hφ hπ hsq hζ _ (thickπ_comp_thickTranslate hsq) hq hq' htr
-  have e : (Φ3 c).val 2 + (Φ3 c).val 1 - (Φ3 c).val 0 = (Φ2 c).val 1 :=
+  have e : (Φ3 c).1 2 + (Φ3 c).1 1 - (Φ3 c).1 0 = (Φ2 c).1 1 :=
     AlgHom.congr_fun (congrArg (fun g => (thickEval π 1).comp g) hkey) c
-  have c₁ : (Φ3 c).val 0 = transition hφ hπ hsq hζ h₁ c :=
+  have c₁ : (Φ3 c).1 0 = transition hφ hπ hsq hζ h₁ c :=
     AlgHom.congr_fun (thickEval_comp_transition hφ hπ hsq hζ q hq 0) c
-  have c₂ : (Φ3 c).val 1 = transition hφ hπ hsq hζ h₂ c :=
+  have c₂ : (Φ3 c).1 1 = transition hφ hπ hsq hζ h₂ c :=
     AlgHom.congr_fun (thickEval_comp_transition hφ hπ hsq hζ q hq 1) c
-  have c₃ : (Φ3 c).val 2 = transition hφ hπ hsq hζ h₃ c :=
+  have c₃ : (Φ3 c).1 2 = transition hφ hπ hsq hζ h₃ c :=
     AlgHom.congr_fun (thickEval_comp_transition hφ hπ hsq hζ q hq 2) c
-  have c₄ : (Φ2 c).val 1 = transition hφ hπ hsq hζ h₄ c :=
+  have c₄ : (Φ2 c).1 1 = transition hφ hπ hsq hζ h₄ c :=
     AlgHom.congr_fun (thickEval_comp_transition hφ hπ hsq hζ q' hq' 1) c
   rw [c₁, c₂, c₃, c₄] at e
   linear_combination e
@@ -312,13 +312,13 @@ theorem transition_smul_eq {q₁ q₂ q₃ : C →ₐ[A'] E} (h₁ : π.comp q�
     · exact (h c).symm
   have hkey : (thickScale hsq e).comp Φ = Φ' := by
     exact comp_transition_thickLift hφ hπ hsq hζ _ (thickπ_comp_thickScale hsq e) hq hq' hsc
-  have k : (Φ c).val 0 + e * ((Φ c).val 1 - (Φ c).val 0) = (Φ' c).val 1 :=
+  have k : (Φ c).1 0 + e * ((Φ c).1 1 - (Φ c).1 0) = (Φ' c).1 1 :=
     AlgHom.congr_fun (congrArg (fun g => (thickEval π 1).comp g) hkey) c
-  have c₁ : (Φ c).val 0 = transition hφ hπ hsq hζ h₁ c :=
+  have c₁ : (Φ c).1 0 = transition hφ hπ hsq hζ h₁ c :=
     AlgHom.congr_fun (thickEval_comp_transition hφ hπ hsq hζ q hq 0) c
-  have c₂ : (Φ c).val 1 = transition hφ hπ hsq hζ h₂ c :=
+  have c₂ : (Φ c).1 1 = transition hφ hπ hsq hζ h₂ c :=
     AlgHom.congr_fun (thickEval_comp_transition hφ hπ hsq hζ q hq 1) c
-  have c₃ : (Φ' c).val 1 = transition hφ hπ hsq hζ h₃ c :=
+  have c₃ : (Φ' c).1 1 = transition hφ hπ hsq hζ h₃ c :=
     AlgHom.congr_fun (thickEval_comp_transition hφ hπ hsq hζ q' hq' 1) c
   rw [c₁, c₂, c₃] at k
   exact k.symm
@@ -348,7 +348,7 @@ variable {ζ ζ' : C →ₐ[A'] F} (hζ : RelSec.map ζ φ = RelSec.map ζ' φ)
 difference of their transitions. -/
 def transitionDiff : diff π ζ →ₗ[E] diff π ζ' where
   toFun D :=
-    ⟨(transition hφ hπ hsq hζ (comp_addDiff hsq (comp_someLift hπ hsq ζ) D.property)).toLinearMap -
+    ⟨(transition hφ hπ hsq hζ (comp_addDiff hsq (comp_someLift hπ hsq ζ) D.2)).toLinearMap -
       (transition hφ hπ hsq hζ (comp_someLift hπ hsq ζ)).toLinearMap,
     sub_mem_diff hsq (comp_transition _ _ _ _ _) (comp_transition _ _ _ _ _)⟩
   map_add' D₁ D₂ := by
@@ -356,9 +356,9 @@ def transitionDiff : diff π ζ →ₗ[E] diff π ζ' where
     simp only [Submodule.coe_add, LinearMap.add_apply, LinearMap.sub_apply,
       AlgHom.toLinearMap_apply]
     have h := transition_sub_eq hφ hπ hsq hζ
-      (comp_addDiff hsq (comp_someLift hπ hsq ζ) D₁.property)
-      (comp_addDiff hsq (comp_someLift hπ hsq ζ) (D₁ + D₂).property)
-      (comp_someLift hπ hsq ζ) (comp_addDiff hsq (comp_someLift hπ hsq ζ) D₂.property)
+      (comp_addDiff hsq (comp_someLift hπ hsq ζ) D₁.2)
+      (comp_addDiff hsq (comp_someLift hπ hsq ζ) (D₁ + D₂).2)
+      (comp_someLift hπ hsq ζ) (comp_addDiff hsq (comp_someLift hπ hsq ζ) D₂.2)
       (fun c => by simp only [addDiff_apply, Submodule.coe_add, LinearMap.add_apply]; ring) c
     linear_combination h
   map_smul' e D := by
@@ -366,8 +366,8 @@ def transitionDiff : diff π ζ →ₗ[E] diff π ζ' where
     simp only [SetLike.val_smul, LinearMap.smul_apply, LinearMap.sub_apply,
       AlgHom.toLinearMap_apply, RingHom.id_apply, smul_eq_mul]
     have h := transition_smul_eq hφ hπ hsq hζ (comp_someLift hπ hsq ζ)
-      (comp_addDiff hsq (comp_someLift hπ hsq ζ) D.property)
-      (comp_addDiff hsq (comp_someLift hπ hsq ζ) (e • D).property) e
+      (comp_addDiff hsq (comp_someLift hπ hsq ζ) D.2)
+      (comp_addDiff hsq (comp_someLift hπ hsq ζ) (e • D).2) e
       (fun c => by simp only [addDiff_apply, SetLike.val_smul, LinearMap.smul_apply,
         smul_eq_mul]; ring) c
     rw [h]
@@ -376,10 +376,10 @@ def transitionDiff : diff π ζ →ₗ[E] diff π ζ' where
 /-- **The transition carries the difference of two lifts to the difference of their
 transitions.** -/
 theorem transitionDiff_sub {q₁ q₂ : C →ₐ[A'] E} (h₁ : π.comp q₁ = ζ) (h₂ : π.comp q₂ = ζ) :
-    (transitionDiff hφ hπ hsq hζ ⟨_, sub_mem_diff hsq h₁ h₂⟩).val =
+    (transitionDiff hφ hπ hsq hζ ⟨_, sub_mem_diff hsq h₁ h₂⟩).1 =
       (transition hφ hπ hsq hζ h₂).toLinearMap - (transition hφ hπ hsq hζ h₁).toLinearMap := by
   refine LinearMap.ext fun c => ?_
-  change transition hφ hπ hsq hζ _ c - transition hφ hπ hsq hζ _ c = _
+  show transition hφ hπ hsq hζ _ c - transition hφ hπ hsq hζ _ c = _
   exact transition_sub_eq hφ hπ hsq hζ (comp_someLift hπ hsq ζ)
     (comp_addDiff hsq (comp_someLift hπ hsq ζ) (sub_mem_diff hsq h₁ h₂)) h₁ h₂
     (fun c => by simp) c
@@ -388,7 +388,7 @@ theorem transitionDiff_sub {q₁ q₂ : C →ₐ[A'] E} (h₁ : π.comp q₁ = �
 theorem transition_addDiff {q : C →ₐ[A'] E} (hq : π.comp q = ζ) {D : C →ₗ[A'] E}
     (hD : D ∈ diff π ζ) (c : C) :
     transition hφ hπ hsq hζ (comp_addDiff hsq hq hD) c =
-      transition hφ hπ hsq hζ hq c + (transitionDiff hφ hπ hsq hζ ⟨D, hD⟩).val c := by
+      transition hφ hπ hsq hζ hq c + (transitionDiff hφ hπ hsq hζ ⟨D, hD⟩).1 c := by
   have h := congrArg (fun f : C →ₗ[A'] E => f c) (transitionDiff_sub hφ hπ hsq hζ hq
     (comp_addDiff hsq hq hD))
   have hD' : (⟨_, sub_mem_diff hsq hq (comp_addDiff hsq hq hD)⟩ : diff π ζ) = ⟨D, hD⟩ :=
@@ -402,7 +402,7 @@ theorem transition_addDiff {q : C →ₐ[A'] E} (hq : π.comp q = ζ) {D : C →
 theorem transitionDiff_chartLift_sub {z z' : RelSec p E}
     (hz : RelSec.map π z = RelSec.map ζ φ) (hz' : RelSec.map π z' = RelSec.map ζ φ) :
     (transitionDiff hφ hπ hsq hζ ⟨_, sub_mem_diff hsq (comp_chartLift hφ hπ hsq ζ z hz)
-      (comp_chartLift hφ hπ hsq ζ z' hz')⟩).val =
+      (comp_chartLift hφ hπ hsq ζ z' hz')⟩).1 =
       (relChartLift hφ hπ hsq ζ' z' (hz'.trans hζ)).toLinearMap -
         (relChartLift hφ hπ hsq ζ' z (hz.trans hζ)).toLinearMap := by
   rw [transitionDiff_sub hφ hπ hsq hζ (comp_chartLift hφ hπ hsq ζ z hz)
@@ -416,12 +416,12 @@ theorem transitionDiff_chartLift_sub {z z' : RelSec p E}
 
 /-- The linear part of the transition between equal charts is the identity. -/
 theorem transitionDiff_of_eq (h : ζ = ζ') (D : diff π ζ) :
-    (transitionDiff hφ hπ hsq hζ D).val = D.val := by
+    (transitionDiff hφ hπ hsq hζ D).1 = D.1 := by
   subst h
   have e : ∀ {q : C →ₐ[A'] E} (hq : π.comp q = ζ), transition hφ hπ hsq hζ hq = q := fun hq =>
     (eq_transition hφ hπ hsq hζ hq hq rfl).symm
   refine LinearMap.ext fun c => ?_
-  change transition hφ hπ hsq hζ _ c - transition hφ hπ hsq hζ _ c = D.val c
+  show transition hφ hπ hsq hζ _ c - transition hφ hπ hsq hζ _ c = D.1 c
   rw [e, e, addDiff_apply]
   ring
 
@@ -434,8 +434,8 @@ theorem transitionDiff_congr (hφ : ChartUniqueLifts φ) [Algebra.FormallySmooth
     [InSite B E] [InSite B F] {π : E →ₐ[A'] F} (hπ : Function.Surjective π) (hsq : IsSqZero π)
     {ζ₁ ζ₂ ζ' : C →ₐ[A'] F} (h : ζ₁ = ζ₂) (hζ₁ : RelSec.map ζ₁ φ = RelSec.map ζ' φ)
     (hζ₂ : RelSec.map ζ₂ φ = RelSec.map ζ' φ) (D₁ : diff π ζ₁) (D₂ : diff π ζ₂)
-    (hD : D₁.val = D₂.val) :
-    (transitionDiff hφ hπ hsq hζ₁ D₁).val = (transitionDiff hφ hπ hsq hζ₂ D₂).val := by
+    (hD : D₁.1 = D₂.1) :
+    (transitionDiff hφ hπ hsq hζ₁ D₁).1 = (transitionDiff hφ hπ hsq hζ₂ D₂).1 := by
   subst h
   rw [show D₁ = D₂ from Subtype.ext hD]
 
@@ -451,22 +451,22 @@ variable [Algebra.FormallySmooth A' C]
 
 /-- **The push-forward of differences** along a map of thickenings. -/
 def diffMap : diff π ζ →ₗ[A'] diff π₂ (τ'.comp ζ) where
-  toFun D := ⟨τ.toLinearMap ∘ₗ D.val, by
+  toFun D := ⟨τ.toLinearMap ∘ₗ D.1, by
     refine mem_diff_of_leibniz hsq₂ (fun c => ?_) (q := τ.comp (someLift hπ hsq ζ)) ?_ ?_
-    · change π₂ (τ (D.val c)) = 0
-      rw [← AlgHom.comp_apply, hτ, AlgHom.comp_apply, D.property.1 c, map_zero]
+    · change π₂ (τ (D.1 c)) = 0
+      rw [← AlgHom.comp_apply, hτ, AlgHom.comp_apply, D.2.1 c, map_zero]
     · rw [← AlgHom.comp_assoc, hτ, AlgHom.comp_assoc, comp_someLift]
     · intro a b
       simp only [LinearMap.coe_comp, Function.comp_apply, AlgHom.toLinearMap_apply,
         AlgHom.comp_apply]
-      rw [leibniz_of_mem_diff D.property (comp_someLift hπ hsq ζ), map_add, map_mul, map_mul]⟩
+      rw [leibniz_of_mem_diff D.2 (comp_someLift hπ hsq ζ), map_add, map_mul, map_mul]⟩
   map_add' _ _ := Subtype.ext (LinearMap.comp_add _ _ _)
   map_smul' _ _ := Subtype.ext (LinearMap.ext fun _ => by simp)
 
 /-- The push-forward of a difference `D` evaluates at `c` to `τ (D c)`. -/
 @[simp]
 theorem diffMap_apply (D : diff π ζ) (c : C) :
-    (diffMap hπ hsq hsq₂ τ τ' hτ ζ D).val c = τ (D.val c) :=
+    (diffMap hπ hsq hsq₂ τ τ' hτ ζ D).1 c = τ (D.1 c) :=
   rfl
 
 /-- The push-forward of differences is semilinear along `τ`. -/
@@ -489,12 +489,12 @@ theorem transitionDiff_naturality (hφ : ChartUniqueLifts φ) [Algebra.FormallyS
       diffMap hπ hsq hsq₂ τ τ' hτ ζ' (transitionDiff hφ hπ hsq hζ D) := by
   set q₀ := someLift hπ hsq ζ
   have h₀ := comp_someLift hπ hsq ζ
-  have ha := comp_addDiff hsq h₀ D.property
+  have ha := comp_addDiff hsq h₀ D.2
   have h₀₂ := comp_comp_eq_of_comp_eq hτ h₀
   have ha₂ := comp_comp_eq_of_comp_eq hτ ha
   have hD : diffMap hπ hsq hsq₂ τ τ' hτ ζ D = ⟨_, sub_mem_diff hsq₂ h₀₂ ha₂⟩ := by
     refine Subtype.ext (LinearMap.ext fun c => ?_)
-    change τ (D.val c) = τ (q₀ c + D.val c) - τ (q₀ c)
+    show τ (D.1 c) = τ (q₀ c + D.1 c) - τ (q₀ c)
     rw [map_add]
     abel
   rw [hD]
@@ -504,7 +504,7 @@ theorem transitionDiff_naturality (hφ : ChartUniqueLifts φ) [Algebra.FormallyS
     transition_naturality hφ hπ hsq hζ hπ₂ hsq₂ τ τ' hτ hζ₂ ha ha₂]
   refine LinearMap.ext fun c => ?_
   simp only [LinearMap.sub_apply, AlgHom.toLinearMap_apply, AlgHom.comp_apply, diffMap_apply]
-  change _ = τ (transition hφ hπ hsq hζ ha c - transition hφ hπ hsq hζ h₀ c)
+  show _ = τ (transition hφ hπ hsq hζ ha c - transition hφ hπ hsq hζ h₀ c)
   rw [map_sub]
 
 end AlgebraicGeometry.Space

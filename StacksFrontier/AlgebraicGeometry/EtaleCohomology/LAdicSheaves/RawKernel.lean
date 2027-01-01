@@ -63,15 +63,15 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
 variable [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
   ((smallEtaleBaseChange B f).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.obj S.property)
-    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+    (SmallEtale.topology B S.1 S.property)
+    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 variable [∀ n : ℕ, HasWeakSheafify
-  (SmallEtale.topology B X.obj X.property)
+  (SmallEtale.topology B X.1 X.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-variable [Fact ℓ.Prime] [IsNoetherian X.obj]
+variable [Fact ℓ.Prime] [IsNoetherian X.1]
 
 namespace LAdicSheaf
 
@@ -105,7 +105,7 @@ public theorem rawKernelTransition_fac {F G : LAdicSheaf.{u, u + 1} B X ℓ} (f 
       kernel.ι (f.app (n + 1)) ≫ F.transition n := by
   have : (restrictScalarsFunctor B X ℓ n).IsRightAdjoint :=
     (scalarAdjunction B X ℓ n).isRightAdjoint
-  change (kernel.lift ((restrictScalarsFunctor B X ℓ n).map (f.app n))
+  show (kernel.lift ((restrictScalarsFunctor B X ℓ n).map (f.app n))
       (kernel.ι (f.app (n + 1)) ≫ F.transition n) _ ≫
       (PreservesKernel.iso (restrictScalarsFunctor B X ℓ n) (f.app n)).inv) ≫
       (restrictScalarsFunctor B X ℓ n).map (kernel.ι (f.app n)) = _
@@ -146,7 +146,7 @@ public theorem rawKernelReduction_epi {F G : LAdicSheaf.{u, u + 1} B X ℓ} (f :
       kernelComparison (f.app (n + 1)) (scalarReductionFunctor B X ℓ n) ≫ e.hom := by
     apply (cancel_mono (kernel.ι (f.app n))).1
     rw [rawKernelReduction_fac]
-    change _ = kernelComparison (f.app (n + 1)) (scalarReductionFunctor B X ℓ n) ≫
+    show _ = kernelComparison (f.app (n + 1)) (scalarReductionFunctor B X ℓ n) ≫
       kernel.map ((scalarReductionFunctor B X ℓ n).map (f.app (n + 1))) (f.app n) α β
         (reductionMap_naturality f n) ≫ _
     dsimp only [kernel.map]

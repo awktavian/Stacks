@@ -144,10 +144,12 @@ theorem mem_range_tensorInr {w : TrivSqZeroExt k V ⊗[k] l} (h : tensorFst l V 
 
 /-- The square-zero ideal `V ⊗_k l` of `k[V] ⊗_k l` has vanishing products. -/
 theorem tensorInr_mul_tensorInr (a b : V ⊗[k] l) : tensorInr l V a * tensorInr l V b = 0 := by
-  induction a using TensorProduct.inductionOn with
+  induction a using TensorProduct.induction_on with
+  | zero => simp
   | add a a' ha ha' => rw [map_add, add_mul, ha, ha', add_zero]
   | tmul v x =>
-    induction b using TensorProduct.inductionOn with
+    induction b using TensorProduct.induction_on with
+    | zero => simp
     | add b b' hb hb' => rw [map_add, mul_add, hb, hb', add_zero]
     | tmul w y =>
       simp only [LinearMap.rTensor_tmul, Algebra.TensorProduct.tmul_mul_tmul,
@@ -212,7 +214,7 @@ over the maps `k[V] → k[V']`. -/
 def RingValueNatural : Prop :=
   ∀ {V V' : FGModuleCat.{u} k} (f : V ⟶ V')
     (x : 𝓕.p.Fiber ((artinianSquareZeroExtensionFunctor Λ k).obj V))
-    (y : 𝓕.p.Fiber ((artinianSquareZeroExtensionFunctor Λ k).obj V')) (a : x.val ⟶ y.val),
+    (y : 𝓕.p.Fiber ((artinianSquareZeroExtensionFunctor Λ k).obj V')) (a : x.1 ⟶ y.1),
     𝓕.p.IsHomLift ((artinianSquareZeroExtensionFunctor Λ k).map f) a →
       value V' y = (Algebra.TensorProduct.map (TrivSqZeroExt.map f.hom.hom)
         (AlgHom.id k l)).toRingHom.comp (value V x)
@@ -226,11 +228,10 @@ theorem value_eq_of_classOf_eq (hnat : RingValueNatural 𝓕 l R value) {V : FGM
   have hq : Quotient.mk (isIsomorphicSetoid _) x = Quotient.mk (isIsomorphicSetoid _) y := by
     rw [← classOf_eq, ← classOf_eq, h]
   obtain ⟨e⟩ := Quotient.exact hq
-  have h1 : 𝓕.p.IsHomLift (𝟙 ((artinianSquareZeroExtensionFunctor Λ k).obj V)) e.hom.val :=
-    e.hom.property
-  have h2 : 𝓕.p.IsHomLift ((artinianSquareZeroExtensionFunctor Λ k).map (𝟙 V)) e.hom.val := by
+  have h1 : 𝓕.p.IsHomLift (𝟙 ((artinianSquareZeroExtensionFunctor Λ k).obj V)) e.hom.1 := e.hom.2
+  have h2 : 𝓕.p.IsHomLift ((artinianSquareZeroExtensionFunctor Λ k).map (𝟙 V)) e.hom.1 := by
     rw [CategoryTheory.Functor.map_id]; exact h1
-  rw [hnat (𝟙 V) x y e.hom.val h2]
+  rw [hnat (𝟙 V) x y e.hom.1 h2]
   ext r
   change value V x r = (Algebra.TensorProduct.map
     (TrivSqZeroExt.map (LinearMap.id : V →ₗ[k] V)) (AlgHom.id k l)) (value V x r)
@@ -265,10 +266,10 @@ theorem ringValueTangentMap_naturality (hnat : RingValueNatural 𝓕 l R value) 
       ((tensorPowFunctor k l ι).map f) (ringValueTangentMap h𝓕 value e V z) := by
   let F := artinianSquareZeroExtensionFunctor Λ k
   obtain ⟨x, rfl⟩ := classOf_surjective 𝓕 h𝓕.cofibered _ z
-  obtain ⟨y, a, ha⟩ := h𝓕.cofibered.exists_lift (F.map f).op (Opposite.op x.val)
-    (congrArg Opposite.op x.property)
+  obtain ⟨y, a, ha⟩ := h𝓕.cofibered.exists_lift (F.map f).op (Opposite.op x.1)
+    (congrArg Opposite.op x.2)
   have ha' : 𝓕.p.IsHomLift (F.map f) a.unop := by
-    exact IsHomLift.of_fac 𝓕.p (F.map f) a.unop x.property
+    exact IsHomLift.of_fac 𝓕.p (F.map f) a.unop x.2
       (congrArg Opposite.unop (IsHomLift.domain_eq 𝓕.p.op (F.map f).op a))
       (by simpa using congrArg Quiver.Hom.unop (IsHomLift.fac 𝓕.p.op (F.map f).op a))
   let y' : 𝓕.p.Fiber (F.obj V') := ⟨y.unop, IsHomLift.codomain_eq 𝓕.p (F.map f) a.unop⟩
@@ -328,7 +329,7 @@ theorem finiteDimensional_artinianTangentSpace_of_ringValue [IsNoetherianRing Λ
     [IsNoetherianRing R] [Algebra Λ l] [IsScalarTower Λ k l] [Module.Finite Λ l]
     [Module.Finite k l]
     (hS2 : SchlessingerConditionS2
-      (Functor.Elements.π (isomorphismClasses 𝓕 h𝓕.cofibered)))
+      (CategoryOfElements.π (isomorphismClasses 𝓕 h𝓕.cofibered)))
     (hφ₀ : ∀ r : Λ, φ₀ (algebraMap Λ R r) = algebraMap Λ l r)
     (hnat : RingValueNatural 𝓕 l R value)
     (halg : ∀ V x (r : Λ), value V x (algebraMap Λ R r) =
@@ -339,7 +340,7 @@ theorem finiteDimensional_artinianTangentSpace_of_ringValue [IsNoetherianRing Λ
       classOf 𝓕 h𝓕.cofibered x = classOf 𝓕 h𝓕.cofibered y) :
     letI : Fact (IsPredeformationCategory 𝓕.p) := ⟨h𝓕⟩
     letI : Fact (SchlessingerConditionS2
-      (Functor.Elements.π (isomorphismClasses 𝓕 h𝓕.cofibered))) := ⟨hS2⟩
+      (CategoryOfElements.π (isomorphismClasses 𝓕 h𝓕.cofibered))) := ⟨hS2⟩
     FiniteDimensional k (artinianTangentSpace Λ k (isomorphismClasses 𝓕 h𝓕.cofibered)) := by
   classical
   -- generators of the kernel of `φ₀`
@@ -354,8 +355,8 @@ theorem finiteDimensional_artinianTangentSpace_of_ringValue [IsNoetherianRing Λ
   have : IsNoetherian Λ l := isNoetherian_of_isNoetherianRing_of_finite Λ l
   obtain ⟨s', hs', hspan⟩ := (Submodule.fg_span_iff_fg_span_finset_subset (R := Λ)
     (Set.range φ₀)).1 (IsNoetherian.noetherian (R := Λ) _)
-  let b : s' → R := fun y => (hs' y.property).choose
-  have hbφ : ∀ y, φ₀ (b y) = y := fun y => (hs' y.property).choose_spec
+  let b : s' → R := fun y => (hs' y.2).choose
+  have hbφ : ∀ y, φ₀ (b y) = y := fun y => (hs' y.2).choose_spec
   have hb : ∀ a : R, ∃ t ∈ Submodule.span Λ (Set.range b), a - t ∈ Ideal.span (g : Set R) := by
     intro a
     have ha : φ₀ a ∈ Submodule.span Λ (s' : Set l) := hspan ▸ Submodule.subset_span ⟨a, rfl⟩
@@ -364,7 +365,7 @@ theorem finiteDimensional_artinianTangentSpace_of_ringValue [IsNoetherianRing Λ
       refine ⟨fun hy => ⟨b ⟨y, hy⟩, ⟨⟨y, hy⟩, rfl⟩, hbφ ⟨y, hy⟩⟩, ?_⟩
       rintro ⟨_, ⟨z, rfl⟩, rfl⟩
       change φ₀ (b z) ∈ (s' : Set l)
-      rw [hbφ z]; exact z.property
+      rw [hbφ z]; exact z.2
     rw [himg, Submodule.span_image] at ha
     obtain ⟨t, ht, hta⟩ := ha
     refine ⟨t, ht, ?_⟩

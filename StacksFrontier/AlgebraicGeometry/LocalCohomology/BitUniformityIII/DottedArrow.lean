@@ -70,11 +70,11 @@ theorem isTorsionBySet_powQuot_of_le (q : ℕ) {m n : ℕ} (hm : m ≤ n) :
   intro x a
   induction x using Submodule.Quotient.induction_on with
   | H y =>
-    change (Submodule.Quotient.mk ((a : A) • y) : powQuot I q m) = 0
+    show (Submodule.Quotient.mk ((a : A) • y) : powQuot I q m) = 0
     rw [Submodule.Quotient.mk_eq_zero]
     simp only [powSub, Submodule.mem_comap, Submodule.coe_subtype, SetLike.val_smul,
       smul_eq_mul]
-    have h : (a : A) * (y : A) ∈ I ^ n * I ^ q := Ideal.mul_mem_mul a.property y.property
+    have h : (a : A) * (y : A) ∈ I ^ n * I ^ q := Ideal.mul_mem_mul a.2 y.2
     rw [← pow_add] at h
     exact Ideal.pow_le_pow_right (by omega) h
 
@@ -238,59 +238,59 @@ structure DottedArrowSituation (A : Type u) [CommRing A] [IsNoetherianRing A] (I
   vanishing_Hker₂ : ∀ (M : ANCModule I n c) (q : ℕ), toSituation.d < 2 →
     Subsingleton (Hker₂ M q)
   /-- `HimgD u q` is `Γ(X, im(D_u)(q))` for the dual `D_u = (p^*u)^∨ : (p^*M')^∨ → (p^*M)^∨`. -/
-  HimgD : ∀ {M M' : ANCModule I n c}, (M.val ⟶ M'.val) → ℕ → ModuleCat.{u} A
+  HimgD : ∀ {M M' : ANCModule I n c}, (M.1 ⟶ M'.1) → ℕ → ModuleCat.{u} A
   /-- The canonical map `Γ(X, im(D_u)(q)) → Γ(X, im(D_u)(q'))` for `q' ≤ q`. -/
-  HimgDtr : ∀ {M M' : ANCModule I n c} (u : M.val ⟶ M'.val) (q q' : ℕ), q' ≤ q →
+  HimgDtr : ∀ {M M' : ANCModule I n c} (u : M.1 ⟶ M'.1) (q q' : ℕ), q' ≤ q →
     HimgD u q →ₗ[A] HimgD u q'
   /-- `HcokerD u q` is `Γ(X, coker(D_u)(q))`. -/
-  HcokerD : ∀ {M M' : ANCModule I n c}, (M.val ⟶ M'.val) → ℕ → ModuleCat.{u} A
+  HcokerD : ∀ {M M' : ANCModule I n c}, (M.1 ⟶ M'.1) → ℕ → ModuleCat.{u} A
   /-- The canonical map `Γ(X, coker(D_u)(q)) → Γ(X, coker(D_u)(q'))` for `q' ≤ q`. -/
-  HcokerDtr : ∀ {M M' : ANCModule I n c} (u : M.val ⟶ M'.val) (q q' : ℕ), q' ≤ q →
+  HcokerDtr : ∀ {M M' : ANCModule I n c} (u : M.1 ⟶ M'.1) (q q' : ℕ), q' ≤ q →
     HcokerD u q →ₗ[A] HcokerD u q'
   /-- `Γ(X, (p^*M')^∨(q)) → Γ(X, im(D_u)(q))`, `D_u` onto its image. -/
-  dualToImgD : ∀ {M M' : ANCModule I n c} (u : M.val ⟶ M'.val) (q : ℕ),
+  dualToImgD : ∀ {M M' : ANCModule I n c} (u : M.1 ⟶ M'.1) (q : ℕ),
     Hdual M' q →ₗ[A] HimgD u q
   /-- The inclusion `Γ(X, im(D_u)(q)) → Γ(X, (p^*M)^∨(q))`. -/
-  imgDToDual : ∀ {M M' : ANCModule I n c} (u : M.val ⟶ M'.val) (q : ℕ),
+  imgDToDual : ∀ {M M' : ANCModule I n c} (u : M.1 ⟶ M'.1) (q : ℕ),
     HimgD u q →ₗ[A] Hdual M q
   /-- The map `Γ(X, (p^*M)^∨(q)) → Γ(X, coker(D_u)(q))`. -/
-  dualToCokerD : ∀ {M M' : ANCModule I n c} (u : M.val ⟶ M'.val) (q : ℕ),
+  dualToCokerD : ∀ {M M' : ANCModule I n c} (u : M.1 ⟶ M'.1) (q : ℕ),
     Hdual M q →ₗ[A] HcokerD u q
   /-- The inclusion of the image of `D_u` is natural in the twist. -/
-  imgDToDual_HimgDtr : ∀ {M M' : ANCModule I n c} (u : M.val ⟶ M'.val) (q q' : ℕ) (h : q' ≤ q)
+  imgDToDual_HimgDtr : ∀ {M M' : ANCModule I n c} (u : M.1 ⟶ M'.1) (q q' : ℕ) (h : q' ≤ q)
       (t : HimgD u q), imgDToDual u q' (HimgDtr u q q' h t) = Hdualtr M q q' h (imgDToDual u q t)
   /-- The map to the cokernel of `D_u` is natural in the twist. -/
-  dualToCokerD_Hdualtr : ∀ {M M' : ANCModule I n c} (u : M.val ⟶ M'.val) (q q' : ℕ) (h : q' ≤ q)
+  dualToCokerD_Hdualtr : ∀ {M M' : ANCModule I n c} (u : M.1 ⟶ M'.1) (q q' : ℕ) (h : q' ≤ q)
       (σ : Hdual M q),
     dualToCokerD u q' (Hdualtr M q q' h σ) = HcokerDtr u q q' h (dualToCokerD u q σ)
   /-- Left exactness of `Γ(X, -)` on `0 → im(D_u) → (p^*M)^∨ → coker(D_u) → 0`. -/
-  exact_imgDToDual : ∀ {M M' : ANCModule I n c} (u : M.val ⟶ M'.val) (q : ℕ),
+  exact_imgDToDual : ∀ {M M' : ANCModule I n c} (u : M.1 ⟶ M'.1) (q : ℕ),
     Function.Exact (imgDToDual u q) (dualToCokerD u q)
   /-- Tag 0GA9 for the cokernel of `D_u`: when multiplication by every `a ∈ I^c` on `M` factors
   as `h_a ∘ u`, the cokernel is killed by `I^c` (`D_u ∘ D_{h_a} = a`), so the canonical map
   `coker(D_u)(q) → coker(D_u)(q - c)` is zero. -/
-  HcokerDtr_eq_zero : ∀ {M M' : ANCModule I n c} (u : M.val ⟶ M'.val),
+  HcokerDtr_eq_zero : ∀ {M M' : ANCModule I n c} (u : M.1 ⟶ M'.1),
     (∀ a ∈ Ideal.map (Ideal.Quotient.mk (I ^ n)) (I ^ c),
-      ∃ h : M'.val ⟶ M.val, u ≫ h = a • 𝟙 M.val) →
+      ∃ h : M'.1 ⟶ M.1, u ≫ h = a • 𝟙 M.1) →
     ∀ (q e : ℕ) (h : e ≤ q), e + c = q → HcokerDtr u q e h = 0
   /-- Evaluating `D_u(τ)` against `z ∈ M` is evaluating `τ` against `u(z)`. -/
-  evDual_imgDToDual_dualToImgD : ∀ {M M' : ANCModule I n c} (u : M.val ⟶ M'.val) (q : ℕ)
+  evDual_imgDToDual_dualToImgD : ∀ {M M' : ANCModule I n c} (u : M.1 ⟶ M'.1) (q : ℕ)
       (hq : toSituation.q₀ ≤ q) (τ : Hdual M' q),
     evDual M q hq (imgDToDual u q (dualToImgD u q τ)) = (evDual M' q hq τ).comp (resMap I n u)
   /-- The connecting map `Γ(X, im(D_u)(q)) → H¹(X, (p^*M'')^∨(q))` of
   `0 → (p^*M'')^∨ → (p^*M')^∨ → im(D_u) → 0`, for `M → M' → M'' → 0` exact: `p^*` is right exact
   and `(-)^∨` left exact, so the kernel of `D_u` is `(p^*M'')^∨`. -/
-  imgDδ : ∀ {M M' M'' : ANCModule I n c} (u : M.val ⟶ M'.val) (v : M'.val ⟶ M''.val),
+  imgDδ : ∀ {M M' M'' : ANCModule I n c} (u : M.1 ⟶ M'.1) (v : M'.1 ⟶ M''.1),
     Function.Exact u.hom v.hom → Function.Surjective v.hom → ∀ q : ℕ,
     HimgD u q →ₗ[A] Hdual₁ M'' q
   /-- The connecting map is natural in the twist. -/
-  imgDδ_HimgDtr : ∀ {M M' M'' : ANCModule I n c} (u : M.val ⟶ M'.val) (v : M'.val ⟶ M''.val)
+  imgDδ_HimgDtr : ∀ {M M' M'' : ANCModule I n c} (u : M.1 ⟶ M'.1) (v : M'.1 ⟶ M''.1)
       (hex : Function.Exact u.hom v.hom) (hv : Function.Surjective v.hom)
       (q q' : ℕ) (h : q' ≤ q) (t : HimgD u q),
     imgDδ u v hex hv q' (HimgDtr u q q' h t) = Hdual₁tr M'' q q' h (imgDδ u v hex hv q t)
   /-- Exactness of the long exact sequence of `0 → (p^*M'')^∨ → (p^*M')^∨ → im(D_u) → 0` at
   `Γ(X, im(D_u)(q))`. -/
-  exact_imgDδ : ∀ {M M' M'' : ANCModule I n c} (u : M.val ⟶ M'.val) (v : M'.val ⟶ M''.val)
+  exact_imgDδ : ∀ {M M' M'' : ANCModule I n c} (u : M.1 ⟶ M'.1) (v : M'.1 ⟶ M''.1)
     (hex : Function.Exact u.hom v.hom) (hv : Function.Surjective v.hom) (q : ℕ),
     Function.Exact (dualToImgD u q) (imgDδ u v hex hv q)
 
@@ -368,13 +368,13 @@ The section of `(p^*M)^∨(n)` attached to `φ`, twisted down by `c`, comes from
 `D_u` (`HcokerDtr_eq_zero`); its obstruction to lifting is in `H¹(X, (p^*M'')^∨(n - c))`, and
 dies after twisting down by `dc` more (`Hdual₁tr_eq_zero`); a lift at level `f` evaluates to
 `ψ`. -/
-theorem exists_comp_resMap_eq {M M' M'' : ANCModule I n c} (u : M.val ⟶ M'.val)
-    (v : M'.val ⟶ M''.val) (hex : Function.Exact u.hom v.hom) (hv : Function.Surjective v.hom)
+theorem exists_comp_resMap_eq {M M' M'' : ANCModule I n c} (u : M.1 ⟶ M'.1)
+    (v : M'.1 ⟶ M''.1) (hex : Function.Exact u.hom v.hom) (hv : Function.Surjective v.hom)
     (hfac : ∀ a ∈ Ideal.map (Ideal.Quotient.mk (I ^ n)) (I ^ c),
-      ∃ h : M'.val ⟶ M.val, u ≫ h = a • 𝟙 M.val)
-    (φ : resModule I n M.val →ₗ[A] powQuot I n n) {f e₁ : ℕ} (he₁ : e₁ + c = n)
+      ∃ h : M'.1 ⟶ M.1, u ≫ h = a • 𝟙 M.1)
+    (φ : resModule I n M.1 →ₗ[A] powQuot I n n) {f e₁ : ℕ} (he₁ : e₁ + c = n)
     (hf : f + S.d * c = e₁) (hq : S.q₀ ≤ f) :
-    ∃ ψ : resModule I n M'.val →ₗ[A] powQuot I f n,
+    ∃ ψ : resModule I n M'.1 →ₗ[A] powQuot I f n,
       ψ.comp (resMap I n u) = (powQuotLe I (by omega : f ≤ n)).comp φ := by
   have hfe : f ≤ e₁ := Nat.le.intro hf
   have hen : e₁ ≤ n := Nat.le.intro he₁
@@ -439,10 +439,10 @@ theorem ext_one_powQuot_map_eq_zero {f : ℕ} (hf : f + (1 + S.d) * c = n) (hq :
   let M₀ : ANCModule I n c :=
     ⟨ModuleCat.of (A ⧸ I ^ n) (L.X 0 ⧸ LinearMap.range (L.d (-1) 0).hom),
       isANCModule_cokernel (L.d (-1) 0) hLfac⟩
-  let v : K₀.val ⟶ M₀.val := ModuleCat.ofHom (LinearMap.range (L.d (-1) 0).hom).mkQ
+  let v : K₀.1 ⟶ M₀.1 := ModuleCat.ofHom (LinearMap.range (L.d (-1) 0).hom).mkQ
   have hex : Function.Exact (L.d (-1) 0).hom v.hom := by
     intro y
-    change (LinearMap.range (L.d (-1) 0).hom).mkQ y = 0 ↔ _
+    show (LinearMap.range (L.d (-1) 0).hom).mkQ y = 0 ↔ _
     rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
     rfl
   have hv : Function.Surjective v.hom := Submodule.mkQ_surjective _
@@ -456,7 +456,7 @@ theorem ext_one_powQuot_map_eq_zero {f : ℕ} (hf : f + (1 + S.d) * c = n) (hq :
   ext z
   have h1 : ψ (resMap I n (L.d (-1) 0) z) = powQuotLe I hfn ((toResHom I n n φcat) z) :=
     LinearMap.congr_fun hψ z
-  change powQuotMap I (le_refl f) (by omega : f + f ≤ f + n) (ψ (resMap I n (L.d (-1) 0) z)) =
+  show powQuotMap I (le_refl f) (by omega : f + f ≤ f + n) (ψ (resMap I n (L.d (-1) 0) z)) =
     powQuotMap I hfn (by omega : f + f ≤ n + n) ((toResHom I n n φcat) z)
   rw [h1]
   induction (toResHom I n n φcat) z using Submodule.Quotient.induction_on with

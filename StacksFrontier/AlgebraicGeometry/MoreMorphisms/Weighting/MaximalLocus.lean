@@ -69,7 +69,7 @@ private lemma isFinite_of_finite_disjoint_open_cover
   have heq : e.hom ≫ g = Limits.Sigma.desc (fun i ↦ (V i).ι ≫ g) := by
     apply Limits.Sigma.hom_ext
     intro i
-    rw [← Category.assoc, he i, Limits.Sigma.ι_comp_desc]
+    rw [← Category.assoc, he i, Limits.Sigma.ι_desc]
   rw [← e.inv_hom_id_assoc g, heq]
   infer_instance
 
@@ -99,7 +99,7 @@ private lemma isFinite_restrict_of_finite_disjoint_open_cover_except
         exact hbad x
       rw [hempty]
       have : IsEmpty (⊥ : QWs.Opens).toScheme := by
-        change IsEmpty (∅ : Set QWs)
+        show IsEmpty (∅ : Set QWs)
         infer_instance
       infer_instance
     · have hpb := (isPullback_morphismRestrict j (V i)).paste_vert
@@ -147,10 +147,10 @@ private lemma isFinite_pullback_of_restrict_baseChange
   let l : Q ⟶ pullback f W.ι := pullback.lift α β hcomm
   let a : Q ⟶ (f ⁻¹ᵁ W).toScheme := l ≫ (pullbackRestrictIsoRestrict f W).hom
   have haX : a ≫ (f ⁻¹ᵁ W).ι = α := by
-    change (l ≫ (pullbackRestrictIsoRestrict f W).hom) ≫ (f ⁻¹ᵁ W).ι = α
+    show (l ≫ (pullbackRestrictIsoRestrict f W).hom) ≫ (f ⁻¹ᵁ W).ι = α
     rw [Category.assoc, pullbackRestrictIsoRestrict_hom_ι, pullback.lift_fst]
   have haF : a ≫ (f ∣_ W) = β := by
-    change (l ≫ (pullbackRestrictIsoRestrict f W).hom) ≫ (f ∣_ W) = β
+    show (l ≫ (pullbackRestrictIsoRestrict f W).hom) ≫ (f ∣_ W) = β
     rw [Category.assoc, pullbackRestrictIsoRestrict_hom_morphismRestrict, pullback.lift_snd]
   have houter' :
       IsPullback πV (a ≫ (f ⁻¹ᵁ W).ι) (t ≫ W.ι) f := by
@@ -160,7 +160,7 @@ private lemma isFinite_pullback_of_restrict_baseChange
     IsPullback.of_bot (h₁₁ := πV) (h₂₁ := f ∣_ W) (h₃₁ := f)
       (v₁₁ := a) (v₁₂ := t) (v₂₁ := (f ⁻¹ᵁ W).ι) (v₂₂ := W.ι)
       houter' (by rw [haF]) (isPullback_morphismRestrict f W)
-  change IsFinite (pullback.snd (f ∣_ W) t)
+  show IsFinite (pullback.snd (f ∣_ W) t)
   rw [← hpull.flip.isoPullback_inv_snd]
   have : IsFinite πV := hfinite
   infer_instance
@@ -179,8 +179,8 @@ private lemma exists_isOpen_isFinite_restrict_of_isGreatest
     (n : ℕ) (xs : Fin n → f.fiber y) (hxs : Function.Surjective xs)
     (U : EtaleNeighborhood Y y)
     (m : Fin n → ℕ) (D : Option (Σ i, Fin (m i)) → (pullback f U.toBase).Opens)
-    (hdisj : Set.PairwiseDisjoint Set.univ (fun k ↦ (D k).carrier))
-    (hcover : (⋃ k, (D k).carrier) = Set.univ)
+    (hdisj : Set.PairwiseDisjoint Set.univ (fun k ↦ (D k).1))
+    (hcover : (⋃ k, (D k).1) = Set.univ)
     (hpieces : ∀ i j, IsFinite ((D (some ⟨i, j⟩)).ι ≫ pullback.snd f U.toBase))
     (hnone : ∀ z : D none,
       ((D none).ι ≫ pullback.snd f U.toBase) z = U.point →
@@ -209,7 +209,7 @@ private lemma exists_isOpen_isFinite_restrict_of_isGreatest
     fun i j hij ↦ hdisj (Set.mem_univ i) (Set.mem_univ j) hij
   have hcover' : ∀ p : P, ∃ k, p ∈ D k := by
     intro p
-    have hp : p ∈ ⋃ k : Option A, (D k).carrier := by rw [hcover]; trivial
+    have hp : p ∈ ⋃ k : Option A, (D k).1 := by rw [hcover]; trivial
     exact Set.mem_iUnion.mp hp
   have hsum : ∀ u, separableDegreeWeightedFiberSum π wP u = ∑ k : Option A, part k u := by
     intro u
@@ -252,7 +252,7 @@ private lemma exists_isOpen_isFinite_restrict_of_isGreatest
   let T : U.scheme.Opens := ⟨Tset, hTopen⟩
   have hTpoint : U.point ∈ T := by
     refine ⟨?_, Set.mem_iInter.mpr fun a ↦ rfl⟩
-    change separableDegreeWeightedFiberSum f w (U.toBase U.point) = d
+    show separableDegreeWeightedFiberSum f w (U.toBase U.point) = d
     rw [U.map_point]
     exact hy
   have hres_zero : part none U.point = 0 := by
@@ -272,7 +272,7 @@ private lemma exists_isOpen_isFinite_restrict_of_isGreatest
     intro x hx
     let p : P := (π ⁻¹ᵁ T).ι x
     let u : U.scheme := π p
-    have hu : u ∈ T := x.property
+    have hu : u ∈ T := x.2
     have htotal : separableDegreeWeightedFiberSum π wP u = d := by
       rw [← hbasechange u]
       exact hu.1
@@ -324,11 +324,11 @@ theorem exists_isFinite_restrict_separableDegreeWeightedFiberSum_maxLocus
   refine ⟨U, rfl, ?_⟩
   have hlocal (y : U) : ∃ (B : Scheme.{u}) (j : B ⟶ U),
       Etale j ∧ (∃ b, j b = y) ∧ IsFinite (pullback.snd (f ∣_ U) j) := by
-    obtain ⟨n, xs, hxs, hxi⟩ := exists_fin_bijective_isolated_fiber f hfinite y.val
+    obtain ⟨n, xs, hxs, hxi⟩ := exists_fin_bijective_isolated_fiber f hfinite y.1
     obtain ⟨N, m, D, v, hdisj, hcover, _hclopen, hpieces, hnone⟩ :=
-      exists_etaleNeighborhood_purelyInseparable_decomposition f n y.val xs hxs.1 hxi
+      exists_etaleNeighborhood_purelyInseparable_decomposition f n y.1 xs hxs.1 hxi
     obtain ⟨T, ht, hTmax, hTfin⟩ := exists_isOpen_isFinite_restrict_of_isGreatest
-      f hfinite w hw hpositive d hmax y.property n xs hxs.2
+      f hfinite w hw hpositive d hmax y.2 n xs hxs.2
         N m D hdisj hcover (fun i j ↦ (hpieces i j).1) hnone
     have hTU : T ≤ N.toBase ⁻¹ᵁ U := fun z hz ↦ hTmax z hz
     refine ⟨T, N.toBase.resLE U T hTU, inferInstance, ?_,

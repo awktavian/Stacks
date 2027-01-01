@@ -100,7 +100,7 @@ sieve, one of which factors through the other: contract the chosen pullback of t
 longer arrow onto the object at the shorter one, and follow the chosen cartesian lift. -/
 private def datumMap (D : SieveDescentDatum p R)
     {V W : C} {f : V ⟶ U} (hf : R f) {g : W ⟶ U} (hg : R g)
-    (a : W ⟶ V) (ha : a ≫ f = g) : (D.obj g hg).val ⟶ (D.obj f hf).val :=
+    (a : W ⟶ V) (ha : a ≫ f = g) : (D.obj g hg).1 ⟶ (D.obj f hf).1 :=
   CategoryTheory.Functor.SieveDescentDatum.transportMap D hf hg a ha
 
 /-- The transport `datumMap` of a descent datum along a factorization lies cartesianly over that
@@ -109,8 +109,8 @@ private lemma datumMap_cartesian (D : SieveDescentDatum p R)
     {V W : C} {f : V ⟶ U} (hf : R f) {g : W ⟶ U} (hg : R g)
     (a : W ⟶ V) (ha : a ≫ f = g) : p.IsCartesian a (datumMap D hf hg a ha) := by
   have : p.IsHomLift (𝟙 W) (Fiber.fiberInclusion.map (D.contract hf a hg ha).inv) :=
-    (D.contract hf a hg ha).inv.property
-  have : p.IsCartesian a (IsPreFibered.pullbackMap (D.obj f hf).property a) :=
+    (D.contract hf a hg ha).inv.2
+  have : p.IsCartesian a (IsPreFibered.pullbackMap (D.obj f hf).2 a) :=
     IsPreFibered.pullbackMap.IsCartesian _ _
   have hh : p.IsCartesian (𝟙 W ≫ a) (datumMap D hf hg a ha) := by
     dsimp [datumMap, CategoryTheory.Functor.SieveDescentDatum.transportMap]
@@ -125,7 +125,7 @@ private lemma datumMap_glue (D : SieveDescentDatum p R)
     (ha : a ≫ f = b) (ha' : a' ≫ g = b) :
     Fiber.fiberInclusion.map (D.contract hf a hb ha).hom ≫ datumMap D hg hb a' ha' =
       Fiber.fiberInclusion.map (D.iso hf hg a a' (ha.trans ha'.symm)).hom ≫
-        IsPreFibered.pullbackMap (D.obj g hg).property a' := by
+        IsPreFibered.pullbackMap (D.obj g hg).2 a' := by
   have h : (D.contract hf a hb ha).hom ≫ (D.contract hg a' hb ha').inv =
       (D.iso hf hg a a' (ha.trans ha'.symm)).hom := by
     rw [Iso.comp_inv_eq]
@@ -219,12 +219,12 @@ private lemma exists_site_cover_of_scheme_cocone
     rw [Functor.map_comp, Functor.map_comp, hq₀, hg₀map]
     exact (sq l).w
   let g' (l : L) : W l ⟶ Z' := Over.homMk (g₀ l) (by
-    change g₀ l ≫ (q₀ ≫ U.hom) = (W l).hom
+    show g₀ l ≫ (q₀ ≫ U.hom) = (W l).hom
     rw [← Category.assoc, hg₀, Category.assoc, Over.w, Over.w])
   have hq' : H.map q' = q := hq₀
   have hg' (l : L) : H.map (g' l) = g l := hg₀map l
   refine ⟨Z', q', g', ?_, ?_, ?_⟩
-  · change Stacks.Morphisms.IsFiniteLocallyFreeOfRank (H.map q') r
+  · show Stacks.Morphisms.IsFiniteLocallyFreeOfRank (H.map q') r
     rw [hq']
     exact hq
   · intro l
@@ -260,8 +260,8 @@ the statements below are literally the same term. -/
 private lemma obj_U {U : BigFppfOver B S hS} {R : Sieve U}
     (D : SieveDescentDatum
       (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)) R)
-    {X : BigFppfOver B S hS} (f : X ⟶ U) (hf : R f) : (D.obj f hf).val.U = X :=
-  (D.obj f hf).property
+    {X : BigFppfOver B S hS} (f : X ⟶ U) (hf : R f) : (D.obj f hf).1.U = X :=
+  (D.obj f hf).2
 
 /-- The base component of the transport of a descent datum for `ℋ_d` along a factorization is
 that factorization, read through the identifications of the base objects. -/
@@ -283,7 +283,7 @@ private lemma isHomLift_datumMap_comp {U : BigFppfOver B S hS} {R : Sieve U}
     (D : SieveDescentDatum
       (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)) R)
     {X Y : BigFppfOver B S hS} {f : X ⟶ U} (hf : R f) {b : Y ⟶ U} (hb : R b)
-    (a : Y ⟶ X) (ha : a ≫ f = b) {cv : FiniteCover B S hS d} (ζ : (D.obj f hf).val ⟶ cv)
+    (a : Y ⟶ X) (ha : a ≫ f = b) {cv : FiniteCover B S hS d} (ζ : (D.obj f hf).1 ⟶ cv)
     (hζ : (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)).IsHomLift f ζ) :
     (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)).IsHomLift b
       (datumMap D hf hb a ha ≫ ζ) := by
@@ -368,9 +368,9 @@ private lemma exists_descended_cover_of_fpqc_family {U : BigFppfOver B S hS} {R 
     (hfpqc : Presieve.ofArrows (fun l ↦ (BigFppfOver.toScheme B S hS).obj (V l))
       (fun l ↦ (BigFppfOver.toScheme B S hS).map (f l)) ∈
       Scheme.fpqcPrecoverage ((BigFppfOver.toScheme B S hS).obj U)) :
-    ∃ (cv : FiniteCover B S hS d),
-      (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)).obj cv = U ∧
-      ∃ (ζ : ∀ l, (D.obj (f l) (hR l)).val ⟶ cv),
+    ∃ (cv : FiniteCover B S hS d)
+      (hcv : (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)).obj cv = U)
+      (ζ : ∀ l, (D.obj (f l) (hR l)).1 ⟶ cv),
       (∀ l, (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)).IsHomLift
         (f l) (ζ l)) ∧
       ∀ {A : BigFppfOver B S hS} (l m : L) {b : A ⟶ U} (hb : R b)
@@ -382,8 +382,8 @@ private lemma exists_descended_cover_of_fpqc_family {U : BigFppfOver B S hS} {R 
   let pr₂ (l m : L) := pullback.snd (f l) (f m)
   let f₂ (l m : L) := pr₁ l m ≫ f l
   let h₂ (l m : L) := R.downward_closed (hR l) (pr₁ l m)
-  let P (l : L) := (D.obj (f l) (hR l)).val
-  let Q (l m : L) := (D.obj (f₂ l m) (h₂ l m)).val
+  let P (l : L) := (D.obj (f l) (hR l)).1
+  let Q (l m : L) := (D.obj (f₂ l m) (h₂ l m)).1
   let c (l m : L) := datumMap D (hR l) (h₂ l m) (pr₁ l m) rfl
   let e (l m : L) := datumMap D (hR m) (h₂ l m) (pr₂ l m) pullback.condition.symm
   let fP (l : L) : (P l).U ⟶ U := eqToHom (obj_U D (f l) (hR l)) ≫ f l
@@ -404,7 +404,7 @@ private lemma exists_descended_cover_of_fpqc_family {U : BigFppfOver B S hS} {R 
   let s (l m n : L) := pullback.snd (f₂ l m) (f n)
   let f₃ (l m n : L) := t l m n ≫ f₂ l m
   let h₃ (l m n : L) := R.downward_closed (h₂ l m) (t l m n)
-  let T (l m n : L) := (D.obj (f₃ l m n) (h₃ l m n)).val
+  let T (l m n : L) := (D.obj (f₃ l m n) (h₃ l m n)).1
   let u₂₃ (l m n : L) : pullback (f₂ l m) (f n) ⟶ pullback (f m) (f n) :=
     pullback.lift (t l m n ≫ pr₂ l m) (s l m n) (by
       rw [Category.assoc, ← pullback.condition]
@@ -454,7 +454,7 @@ private lemma exists_descended_cover_of_fpqc_family {U : BigFppfOver B S hS} {R 
   obtain ⟨Zs, qs, g, hqs, hsq, hgl⟩ :=
     exists_site_cover_of_scheme_cocone f pq q₀ d hq₀ g₀ hsq₀'
   obtain ⟨ζ, hζlift, hζg⟩ :
-      ∃ ζ : ∀ l, (D.obj (f l) (hR l)).val ⟶ (⟨U, Zs, qs, hqs⟩ : FiniteCover B S hS d),
+      ∃ ζ : ∀ l, (D.obj (f l) (hR l)).1 ⟶ (⟨U, Zs, qs, hqs⟩ : FiniteCover B S hS d),
         (∀ l, (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)).IsHomLift
           (f l) (ζ l)) ∧ ∀ l, (ζ l).g = g l := by
     refine ⟨fun l ↦ ⟨eqToHom (obj_U D (f l) (hR l)) ≫ f l, g l,
@@ -467,7 +467,7 @@ private lemma exists_descended_cover_of_fpqc_family {U : BigFppfOver B S hS} {R 
   refine hom_ext_of_isHomLift b _ _ ?_ ?_ ?_
   · exact isHomLift_datumMap_comp D (hR l) hb a ha _ (hζlift l)
   · exact isHomLift_datumMap_comp D (hR m) hb a' ha' _ (hζlift m)
-  · change (datumMap D (hR l) hb a ha).g ≫ (ζ l).g =
+  · show (datumMap D (hR l) hb a ha).g ≫ (ζ l).g =
       (datumMap D (hR m) hb a' ha').g ≫ (ζ m).g
     rw [hζg, hζg]
     refine hgl l m _ _ ?_
@@ -517,7 +517,7 @@ private lemma sieveDescentDatum_isEffective_of_fpqc_family {U : BigFppfOver B S 
   choose idx arr harr using hex
   obtain ⟨ζ, hζdef⟩ :
       ∃ ζ : ∀ ⦃A : BigFppfOver B S hS⦄ (h : A ⟶ U) (hh : (Sieve.ofArrows V f).arrows h),
-        (D.obj h hh).val ⟶ cv,
+        (D.obj h hh).1 ⟶ cv,
         ∀ ⦃A : BigFppfOver B S hS⦄ (h : A ⟶ U) (hh : (Sieve.ofArrows V f).arrows h),
           ζ h hh = datumMap D (hR (idx A h hh)) hh (arr A h hh) (harr A h hh) ≫
             ζfam (idx A h hh) :=
@@ -539,10 +539,10 @@ private lemma sieveDescentDatum_isEffective_of_fpqc_family {U : BigFppfOver B S 
     exact Functor.IsStronglyCartesian.isCartesian_of_isStronglyCartesian _ h _
   · intro A A' h hh γ b hb hb'
     have habs : Functor.Fiber.fiberInclusion.map (D.contract hh γ hb' hb).hom ≫
-        datumMap D hh hb' γ hb = IsPreFibered.pullbackMap (D.obj h hh).property γ := by
-      change Functor.Fiber.fiberInclusion.map (D.contract hh γ hb' hb).hom ≫
+        datumMap D hh hb' γ hb = IsPreFibered.pullbackMap (D.obj h hh).2 γ := by
+      show Functor.Fiber.fiberInclusion.map (D.contract hh γ hb' hb).hom ≫
         Functor.Fiber.fiberInclusion.map (D.contract hh γ hb' hb).inv ≫
-          IsPreFibered.pullbackMap (D.obj h hh).property γ = _
+          IsPreFibered.pullbackMap (D.obj h hh).2 γ = _
       rw [← Category.assoc, ← Functor.map_comp, Iso.hom_inv_id,
         CategoryTheory.Functor.map_id, Category.id_comp]
     have hkey := hζcompat (idx A' b hb') (idx A h hh) hb' (arr A' b hb') (γ ≫ arr A h hh)

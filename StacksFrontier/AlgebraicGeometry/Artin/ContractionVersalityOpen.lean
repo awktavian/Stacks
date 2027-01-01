@@ -65,7 +65,7 @@ private theorem exists_comp_eq_of_isOpenImmersion_aux {T V V₀ : BigFppfOver B 
     rw [ObjectProperty.FullSubcategory.comp_hom]
     have hV₀ : V₀.hom.hom = ι.left.hom ≫ V.hom.hom :=
       (congrArg (fun m => m.hom) (Over.w ι)).symm
-    change l ≫ V₀.hom.hom = T.hom.hom
+    show l ≫ V₀.hom.hom = T.hom.hom
     have hl' : l ≫ ι.left.hom = φ.left.hom := hl
     rw [hV₀, ← Category.assoc, hl']
     exact congrArg (fun m => m.hom) (Over.w φ)
@@ -197,13 +197,13 @@ theorem Triple.openHom_mem {V : BigFppfOver B S hS} (t : Triple c V) :
 variable {c} in
 /-- The point `s° ∈ X'(V°)` of `X'` given by `u' : V ∖ Z ⟶ U' ⊆ X'`. -/
 def Triple.openPoint {V : BigFppfOver B S hS} (t : Triple c V) : c.X'.obj (op t.openObj) :=
-  (t.u.app (op t.openObj) ⟨t.openHom, t.openHom_mem⟩).val
+  (t.u.app (op t.openObj) ⟨t.openHom, t.openHom_mem⟩).1
 
 variable {c} in
 /-- `u'` applied to `φ ≫ (V° ⟶ V)` is the restriction of `s°` along `φ`. -/
 theorem Triple.u_app_comp_openHom {T V : BigFppfOver B S hS} (t : Triple c V)
     (φ : T ⟶ t.openObj) (h) :
-    (t.u.app (op T) ⟨φ ≫ t.openHom, h⟩).val = c.X'.map φ.op t.openPoint := by
+    (t.u.app (op T) ⟨φ ≫ t.openHom, h⟩).1 = c.X'.map φ.op t.openPoint := by
   have e : (⟨φ ≫ t.openHom, h⟩ :
       (Space.openSubspaceOfPoints B S hS (yoneda.obj V) t.Zᶜ).toFunctor.obj (op T)) =
       (Space.openSubspaceOfPoints B S hS (yoneda.obj V) t.Zᶜ).toFunctor.map φ.op
@@ -221,13 +221,13 @@ abbrev Triple.openObject {V : BigFppfOver B S hS} (t : Triple c V) :
 private theorem comp_openHom_mem {T V : BigFppfOver B S hS} (t : Triple c V) (φ₀ : T ⟶ t.openObj) :
     φ₀ ≫ t.openHom ∈ (Space.openSubspaceOfPoints B S hS (yoneda.obj V) t.Zᶜ).obj (op T) :=
   ((Space.openSubspaceOfPoints B S hS (yoneda.obj V) t.Zᶜ).toFunctor.map φ₀.op
-    ⟨t.openHom, t.openHom_mem⟩).property
+    ⟨t.openHom, t.openHom_mem⟩).2
 
 /-- The point of `U'` of the transported triple of a morphism factoring through `V°` is the
 restriction of `s°`. -/
 private theorem uPoint_mapTriple_eq_map_openPoint {T V : BigFppfOver B S hS} (t : Triple c V)
     (φ₀ : T ⟶ t.openObj) (φ : T ⟶ V) (hφ : φ₀ ≫ t.openHom = φ) (h : (mapTriple c φ t).Z = ∅) :
-    ((mapTriple c φ t).uPoint h).val = c.X'.map φ₀.op t.openPoint := by
+    ((mapTriple c φ t).uPoint h).1 = c.X'.map φ₀.op t.openPoint := by
   subst hφ
   rw [uPoint_mapTriple_eq c _ t (comp_openHom_mem c t φ₀) h]
   exact t.u_app_comp_openHom φ₀ _
@@ -247,59 +247,59 @@ property of `ξ` at `κ` followed by the inclusion `V° ⟶ V`. -/
 theorem liftsAtResiduePoint_openObject_iff {Λ k : Type u} [CommRing Λ] [Field k] [Algebra Λ k]
     (iΛ : Spec (.of Λ) ⟶ S) (x : (contractionFunctor c).Elementsᵒᵖ)
     (κ : Spec (.of k) ⟶
-      ((Over.post B.inclusion).obj (x.unop.val : Triple c x.unop.obj.unop.obj).openObj).left) :
+      ((Over.post B.inclusion).obj (x.unop.2 : Triple c x.unop.1.unop.obj).openObj).left) :
     Deformation.Artin.LiftsAtResiduePoint iΛ
         ((Stack.fibredCategory B S hS c.X').val.p ⋙ Over.post B.inclusion)
         (((Stack.fibredCategory B S hS c.X').val.p ⋙ Over.post B.inclusion).obj
-          (x.unop.val : Triple c x.unop.obj.unop.obj).openObject)
-        (x.unop.val : Triple c x.unop.obj.unop.obj).openObject rfl κ ↔
+          (x.unop.2 : Triple c x.unop.1.unop.obj).openObject)
+        (x.unop.2 : Triple c x.unop.1.unop.obj).openObject rfl κ ↔
       Deformation.Artin.LiftsAtResiduePoint iΛ
         (LocallyNoetherianOver.elementsToOver B S hS (contractionFunctor c))
         ((LocallyNoetherianOver.elementsToOver B S hS (contractionFunctor c)).obj x) x rfl
         (κ ≫ ((Over.post B.inclusion).map
-          (x.unop.val : Triple c x.unop.obj.unop.obj).openHom).left) := by
-  let t : Triple c x.unop.obj.unop.obj := x.unop.val
+          (x.unop.2 : Triple c x.unop.1.unop.obj).openHom).left) := by
+  let t : Triple c x.unop.1.unop.obj := x.unop.2
   let j := ((Over.post B.inclusion).map t.openHom).left
   have : Mono j := inferInstanceAs (Mono t.openPart.ι)
-  have hjrange : ∀ w, j w ∈ (t.openPart : Set x.unop.obj.unop.obj.left.obj) := by
+  have hjrange : ∀ w, j w ∈ (t.openPart : Set x.unop.1.unop.obj.left.obj) := by
     intro w
     have hr := Scheme.Opens.range_ι t.openPart
     rw [← hr]
     exact ⟨w, rfl⟩
   constructor
   · intro hU A A' f hf y z hy hz i hi a ha
-    have : Subsingleton ((BigFppfOver.toScheme B S hS).obj y.unop.obj.unop.obj) :=
+    have : Subsingleton ((BigFppfOver.toScheme B S hS).obj y.unop.1.unop.obj) :=
       subsingleton_of_over_spec hy
-    have : Subsingleton ((BigFppfOver.toScheme B S hS).obj z.unop.obj.unop.obj) :=
+    have : Subsingleton ((BigFppfOver.toScheme B S hS).obj z.unop.1.unop.obj) :=
       subsingleton_of_over_spec hz
-    let ι := i.unop.hom.unop.hom
-    let φ := a.unop.hom.unop.hom
+    let ι := i.unop.1.unop.hom
+    let φ := a.unop.1.unop.hom
     have ha' := ha
     simp only [Deformation.Artin.schemeMap, eqToHom_refl, Category.comp_id] at ha'
-    obtain ⟨t₀, ht₀⟩ := exists_map_eq_of_comp_eq (T := y.unop.obj.unop.obj)
-      (V := x.unop.obj.unop.obj) (congrArg Over.left hy).symm _ φ _ ha'
+    obtain ⟨t₀, ht₀⟩ := exists_map_eq_of_comp_eq (T := y.unop.1.unop.obj)
+      (V := x.unop.1.unop.obj) (congrArg Over.left hy).symm _ φ _ ha'
       (IsLocalRing.closedPoint k)
     have hrange : Set.range ((BigFppfOver.toScheme B S hS).map φ) ⊆
-        (t.openPart : Set x.unop.obj.unop.obj.left.obj) := by
+        (t.openPart : Set x.unop.1.unop.obj.left.obj) := by
       rintro _ ⟨t₁, rfl⟩
       rw [Subsingleton.elim t₁ t₀, ht₀]
       exact hjrange _
     have hmem := t.mem_openSubspaceOfPoints_of_range φ hrange
     obtain ⟨φ₀, hφ₀⟩ := BigFppfOver.exists_comp_openSubHom_eq t.openPart φ hrange
-    have hya : mapTriple c φ t = y.unop.val := a.unop.map_val
-    have hzi : mapTriple c ι z.unop.val = y.unop.val := i.unop.map_val
-    have hyZ : (y.unop.val : Triple c y.unop.obj.unop.obj).Z = ∅ := by
+    have hya : mapTriple c φ t = y.unop.2 := a.unop.2
+    have hzi : mapTriple c ι z.unop.2 = y.unop.2 := i.unop.2
+    have hyZ : (y.unop.2 : Triple c y.unop.1.unop.obj).Z = ∅ := by
       rw [← hya]; exact (mapTriple_Z_eq_empty_iff c φ t).2 hmem
-    have hzZ : (z.unop.val : Triple c z.unop.obj.unop.obj).Z = ∅ := by
-      rcases Triple.Z_eq_empty_or_eq_univ (z.unop.val : Triple c z.unop.obj.unop.obj) with h | h
+    have hzZ : (z.unop.2 : Triple c z.unop.1.unop.obj).Z = ∅ := by
+      rcases Triple.Z_eq_empty_or_eq_univ (z.unop.2 : Triple c z.unop.1.unop.obj) with h | h
       · exact h
       · exfalso
         have h0 := Triple.mapTriple_Z_eq_univ c ι _ h
         rw [hzi, hyZ] at h0
         exact (Set.mem_empty_iff_false ((Space.pointsEquivScheme B S hS _).symm t₀)).1
           (h0 ▸ Set.mem_univ _)
-    let sz := (z.unop.val : Triple c z.unop.obj.unop.obj).uPoint hzZ
-    have hfib : c.X'.map φ₀.op t.openPoint = c.X'.map ι.op sz.val := by
+    let sz := (z.unop.2 : Triple c z.unop.1.unop.obj).uPoint hzZ
+    have hfib : c.X'.map φ₀.op t.openPoint = c.X'.map ι.op sz.1 := by
       rw [← uPoint_mapTriple_eq_map_openPoint c t φ₀ φ hφ₀
           ((mapTriple_Z_eq_empty_iff c φ t).2 hmem),
         Triple.uPoint_congr hya _ hyZ, ← Triple.uPoint_congr hzi
@@ -307,8 +307,8 @@ theorem liftsAtResiduePoint_openObject_iff {Λ k : Type u} [CommRing Λ] [Field 
         Triple.uPoint_mapTriple ι _ hzZ]
       rfl
     let y𝒳 : (Stack.fibredCategory B S hS c.X').val.obj :=
-      ⟨y.unop.obj.unop.obj, Discrete.mk (c.X'.map φ₀.op t.openPoint)⟩
-    let z𝒳 : (Stack.fibredCategory B S hS c.X').val.obj := ⟨z.unop.obj.unop.obj, Discrete.mk sz.val⟩
+      ⟨y.unop.1.unop.obj, Discrete.mk (c.X'.map φ₀.op t.openPoint)⟩
+    let z𝒳 : (Stack.fibredCategory B S hS c.X').val.obj := ⟨z.unop.1.unop.obj, Discrete.mk sz.1⟩
     let i𝒳 : y𝒳 ⟶ z𝒳 := { base := ι, fiber := Discrete.eqToHom hfib }
     let a𝒳 : y𝒳 ⟶ t.openObject := { base := φ₀, fiber := Discrete.eqToHom rfl }
     have hy𝒳 : ((Stack.fibredCategory B S hS c.X').val.p ⋙ Over.post B.inclusion).obj y𝒳 =
@@ -322,30 +322,30 @@ theorem liftsAtResiduePoint_openObject_iff {Λ k : Type u} [CommRing Λ] [Field 
           Deformation.Artin.schemeMap
             ((Stack.fibredCategory B S hS c.X').val.p ⋙ Over.post B.inclusion) hy𝒳 rfl a𝒳 :
             Spec (.of k) ⟶ ((Over.post B.inclusion).obj t.openObj).left) ≫ j = κ ≫ j := by
-        refine Eq.trans ?_ ha'
+        rw [← ha']
         simp only [Deformation.Artin.schemeMap, Category.assoc]
         congr 2
-        change ((Over.post B.inclusion).map φ₀ ≫ (Over.post B.inclusion).map t.openHom).left =
+        show ((Over.post B.inclusion).map φ₀ ≫ (Over.post B.inclusion).map t.openHom).left =
           ((Over.post B.inclusion).map φ).left
         rw [← Functor.map_comp, hφ₀]
       exact (cancel_mono j).1 key
     obtain ⟨b𝒳, hb𝒳⟩ := hU A A' f hf y𝒳 z𝒳 hy𝒳 hz𝒳 i𝒳 hi a𝒳 ha𝒳
-    have hbfib : sz.val = c.X'.map b𝒳.base.op t.openPoint :=
+    have hbfib : sz.1 = c.X'.map b𝒳.base.op t.openPoint :=
       Deformation.Artin.fiber_as_eq_of_hom b𝒳
     have hbase : ι ≫ b𝒳.base = φ₀ := congrArg (fun m => m.base) hb𝒳
     let φ' := b𝒳.base ≫ t.openHom
     have hZ' := (mapTriple_Z_eq_empty_iff c φ' t).2 (comp_openHom_mem c t b𝒳.base)
-    have hb : mapTriple c φ' t = z.unop.val := by
+    have hb : mapTriple c φ' t = z.unop.2 := by
       refine Triple.ext_of_Z_eq_empty hZ' hzZ ?_
-      change ((mapTriple c φ' t).uPoint hZ').val = sz.val
+      show ((mapTriple c φ' t).uPoint hZ').1 = sz.1
       rw [uPoint_mapTriple_eq_map_openPoint c t b𝒳.base φ' rfl hZ', hbfib]
-    refine ⟨Quiver.Hom.op ⟨(ObjectProperty.homMk φ' : z.unop.obj.unop ⟶ x.unop.obj.unop).op, hb⟩,
+    refine ⟨Quiver.Hom.op ⟨(ObjectProperty.homMk φ' : z.unop.1.unop ⟶ x.unop.1.unop).op, hb⟩,
       ?_⟩
     apply Quiver.Hom.unop_inj
-    apply Functor.Elements.hom_ext
+    apply CategoryOfElements.ext
     apply Quiver.Hom.unop_inj
     apply ObjectProperty.hom_ext
-    change ι ≫ b𝒳.base ≫ t.openHom = φ
+    show ι ≫ b𝒳.base ≫ t.openHom = φ
     rw [← Category.assoc, hbase, hφ₀]
   · intro hU A A' f hf y z hy hz i hi a ha
     obtain ⟨T, ⟨sy⟩⟩ := y
@@ -364,29 +364,27 @@ theorem liftsAtResiduePoint_openObject_iff {Λ k : Type u} [CommRing Λ] [Field 
       refine Space.mem_openSubspaceOfPoints_of_map t₀ ι sz c.T'ᶜ ?_
       rw [← hiy, hay]
       exact (c.U'.toFunctor.map φ₀.op
-        (t.u.app (op t.openObj) ⟨t.openHom, t.openHom_mem⟩)).property
+        (t.u.app (op t.openObj) ⟨t.openHom, t.openHom_mem⟩)).2
     let u : yoneda.obj T' ⟶ c.U'.toFunctor := yonedaEquiv.symm ⟨sz, hszmem⟩
     have hu' : yonedaEquiv u = (⟨sz, hszmem⟩ : c.U'.toFunctor.obj (op T')) :=
       yonedaEquiv.apply_symm_apply _
-    have hu : (yonedaEquiv u : c.U'.toFunctor.obj (op T')).val = sz := by rw [hu']
+    have hu : (yonedaEquiv u : c.U'.toFunctor.obj (op T')).1 = sz := by rw [hu']
     let TN : LocallyNoetherianOver B S hS := ⟨T, isLocallyNoetherian_of_over_spec hy⟩
     let T'N : LocallyNoetherianOver B S hS := ⟨T', isLocallyNoetherian_of_over_spec hz⟩
-    let yF : (contractionFunctor c).Elementsᵒᵖ :=
-      op ((contractionFunctor c).elementsMk (op TN) (mapTriple c φ t))
-    let zF : (contractionFunctor c).Elementsᵒᵖ :=
-      op ((contractionFunctor c).elementsMk (op T'N) (c.emptyTriple T' u))
+    let yF : (contractionFunctor c).Elementsᵒᵖ := op ⟨op TN, mapTriple c φ t⟩
+    let zF : (contractionFunctor c).Elementsᵒᵖ := op ⟨op T'N, c.emptyTriple T' u⟩
     have hyZ : (mapTriple c φ t).Z = ∅ := (mapTriple_Z_eq_empty_iff c φ t).2 hmem
     have hiF : mapTriple c ι (c.emptyTriple T' u) = mapTriple c φ t := by
       refine Triple.ext_of_Z_eq_empty
         (Triple.mapTriple_Z_eq_empty c ι _ (c.emptyTriple_Z T' u)) hyZ ?_
       rw [Triple.uValue_mapTriple ι _ (c.emptyTriple_Z T' u)]
-      change c.X'.map ι.op ((c.emptyTriple T' u).uPoint (c.emptyTriple_Z T' u)).val =
-        ((mapTriple c φ t).uPoint hyZ).val
+      show c.X'.map ι.op ((c.emptyTriple T' u).uPoint (c.emptyTriple_Z T' u)).1 =
+        ((mapTriple c φ t).uPoint hyZ).1
       rw [uPoint_emptyTriple, hu, uPoint_mapTriple_eq_map_openPoint c t φ₀ φ rfl hyZ,
         ← hiy, hay]
     let iF : yF ⟶ zF := Quiver.Hom.op ⟨(ObjectProperty.homMk ι : TN ⟶ T'N).op, hiF⟩
     let aF : yF ⟶ x :=
-      Quiver.Hom.op ⟨(ObjectProperty.homMk φ : TN ⟶ x.unop.obj.unop).op, rfl⟩
+      Quiver.Hom.op ⟨(ObjectProperty.homMk φ : TN ⟶ x.unop.1.unop).op, rfl⟩
     have hyF : (LocallyNoetherianOver.elementsToOver B S hS (contractionFunctor c)).obj yF =
         Over.mk (Spec.map (CommRingCat.ofHom (algebraMap Λ A)) ≫ iΛ) := hy
     have hzF : (LocallyNoetherianOver.elementsToOver B S hS (contractionFunctor c)).obj zF =
@@ -399,12 +397,12 @@ theorem liftsAtResiduePoint_openObject_iff {Λ k : Type u} [CommRing Λ] [Field 
       simp only [Deformation.Artin.schemeMap, eqToHom_refl, Category.comp_id]
       rfl
     obtain ⟨b, hb⟩ := hU A A' f hf yF zF hyF hzF iF hi aF haF
-    let φ' := b.unop.hom.unop.hom
-    have hb' : mapTriple c φ' t = c.emptyTriple T' u := b.unop.map_val
+    let φ' := b.unop.1.unop.hom
+    have hb' : mapTriple c φ' t = c.emptyTriple T' u := b.unop.2
     have hZ' : (mapTriple c φ' t).Z = ∅ := by rw [hb']; exact c.emptyTriple_Z T' u
     have hmem' := (mapTriple_Z_eq_empty_iff c φ' t).1 hZ'
     have hrange : Set.range ((BigFppfOver.toScheme B S hS).map φ') ⊆
-        (t.openPart : Set x.unop.obj.unop.obj.left.obj) := by
+        (t.openPart : Set x.unop.1.unop.obj.left.obj) := by
       rintro _ ⟨t₁, rfl⟩
       have h₁ := (Space.mem_openSubspaceOfPoints_iff_of_subsingleton φ' t₁ _).1 hmem'
       refine ⟨_, h₁, ?_⟩
@@ -412,16 +410,16 @@ theorem liftsAtResiduePoint_openObject_iff {Λ k : Type u} [CommRing Λ] [Field 
     obtain ⟨φ'₀, hφ'₀⟩ := BigFppfOver.exists_comp_openSubHom_eq t.openPart φ' hrange
     have hfib : sz = c.X'.map φ'₀.op t.openPoint := by
       rw [← uPoint_mapTriple_eq_map_openPoint c t φ'₀ φ' hφ'₀ hZ']
-      have h₂ : ((mapTriple c φ' t).uPoint hZ').val = sz := by
+      have h₂ : ((mapTriple c φ' t).uPoint hZ').1 = sz := by
         rw [Triple.uPoint_congr hb' hZ' (c.emptyTriple_Z T' u), uPoint_emptyTriple]
         exact hu
       exact h₂.symm
     refine ⟨{ base := φ'₀, fiber := Discrete.eqToHom hfib }, ?_⟩
     apply Deformation.Artin.fibredCategory_hom_ext
-    change ι ≫ φ'₀ = φ₀
+    show ι ≫ φ'₀ = φ₀
     apply BigFppfOver.eq_of_comp_openSubHom_eq t.openPart
     rw [Category.assoc, hφ'₀]
-    exact congrArg (fun m : yF ⟶ x => m.unop.hom.unop.hom) hb
+    exact congrArg (fun m : yF ⟶ x => m.unop.1.unop.hom) hb
 
 /-- **Versality of `ξ` at a point of `V°` is versality of `s°` there.** For
 `ξ = (Z, u', x̂) ∈ F(V)` and a point `u` of the open subscheme `V° ⊆ V` with underlying set
@@ -434,18 +432,18 @@ image of the residue point, where they agree by
 fields are identified by the open immersion `V° ⟶ V`, exactly as in
 `Deformation.Artin.isVersalAt_iff_restrict`. -/
 theorem isVersalAt_openObject_iff (x : (contractionFunctor c).Elementsᵒᵖ)
-    (u : ((Over.post B.inclusion).obj (x.unop.val : Triple c x.unop.obj.unop.obj).openObj).left) :
+    (u : ((Over.post B.inclusion).obj (x.unop.2 : Triple c x.unop.1.unop.obj).openObj).left) :
     Deformation.Artin.IsVersalAt
         (((Stack.fibredCategory B S hS c.X').val.p ⋙ Over.post B.inclusion).obj
-          (x.unop.val : Triple c x.unop.obj.unop.obj).openObject)
+          (x.unop.2 : Triple c x.unop.1.unop.obj).openObject)
         ((Stack.fibredCategory B S hS c.X').val.p ⋙ Over.post B.inclusion) u
-        (x.unop.val : Triple c x.unop.obj.unop.obj).openObject rfl ↔
+        (x.unop.2 : Triple c x.unop.1.unop.obj).openObject rfl ↔
       Deformation.Artin.IsVersalAt
         ((LocallyNoetherianOver.elementsToOver B S hS (contractionFunctor c)).obj x)
         (LocallyNoetherianOver.elementsToOver B S hS (contractionFunctor c))
-        (((Over.post B.inclusion).map (x.unop.val : Triple c x.unop.obj.unop.obj).openHom).left u)
+        (((Over.post B.inclusion).map (x.unop.2 : Triple c x.unop.1.unop.obj).openHom).left u)
         x rfl := by
-  let t : Triple c x.unop.obj.unop.obj := x.unop.val
+  let t : Triple c x.unop.1.unop.obj := x.unop.2
   let q𝒳 : (Stack.fibredCategory B S hS c.X').val.obj ⥤ Over S :=
     (Stack.fibredCategory B S hS c.X').val.p ⋙ Over.post B.inclusion
   let qF := LocallyNoetherianOver.elementsToOver B S hS (contractionFunctor c)

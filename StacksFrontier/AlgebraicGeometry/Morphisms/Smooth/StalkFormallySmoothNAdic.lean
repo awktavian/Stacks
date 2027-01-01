@@ -111,7 +111,7 @@ theorem smoothAt_iff_formallySmoothNAdic_stalkMap {X Y : Scheme.{u}} (f : X ⟶ 
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, -⟩ :=
     Y.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f x)) isOpen_univ
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hxU (U.is_open'.preimage f.continuous)
+    X.isBasis_affineOpens.exists_subset_of_mem_open hxU (U.2.preimage f.continuous)
   have : IsNoetherianRing Γ(Y, U) := IsLocallyNoetherian.component_noetherian ⟨U, hU⟩
   let : Algebra Γ(Y, U) Γ(X, V) := (f.appLE U V hVU).hom.toAlgebra
   have : Algebra.FiniteType Γ(Y, U) Γ(X, V) := f.finiteType_appLE hU hV hVU
@@ -120,7 +120,7 @@ theorem smoothAt_iff_formallySmoothNAdic_stalkMap {X Y : Scheme.{u}} (f : X ⟶ 
   let p := (hU.primeIdealOf ⟨f x, hVU hxV⟩).asIdeal
   let q := (hV.primeIdealOf ⟨x, hxV⟩).asIdeal
   have : q.LiesOver p :=
-    ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE U hU V hV hVU hxV).asIdeal).symm⟩
+    ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE U hU V hV hVU hxV).1).symm⟩
   have h1 : InfinitesimalLifting.SmoothAt f x ↔ (f.stalkMap x).hom.FormallySmooth :=
     ⟨fun h => InfinitesimalLifting.SmoothAt.formallySmooth_stalkMap f x h,
       fun h => InfinitesimalLifting.formallySmooth_stalkMap_smoothAt f x h⟩
@@ -157,7 +157,7 @@ theorem exists_isLocalization_stalk_comp_stalkClosedPointTo {S : Scheme.{u}} {Λ
     exact (IsLocalization.isLocalization_iff_of_ringEquiv t.asIdeal.primeCompl
       e.symm.commRingCatIsoToRingEquiv).mp hloc
   · have key : c₀ ≫ Scheme.stalkClosedPointTo (Spec.map ψ) = ψ := by
-      change (Scheme.ΓSpecIso (.of Λ)).inv ≫ (Spec (.of Λ)).presheaf.germ ⊤
+      show (Scheme.ΓSpecIso (.of Λ)).inv ≫ (Spec (.of Λ)).presheaf.germ ⊤
         (Spec.map ψ (closedPoint (CommRingCat.of A))) trivial ≫
           Scheme.stalkClosedPointTo (Spec.map ψ) = ψ
       rw [Scheme.germ_stalkClosedPointTo_Spec, Iso.inv_hom_id_assoc]

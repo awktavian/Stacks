@@ -71,12 +71,12 @@ fibre lies inside `C_i`**: there is an affine open around the point meeting the 
 theorem exists_isAffineOpen_supportSet_inter_subset (I : V.X.IdealSheafData)
     (hZs : I.supportSet ⊆ Set.range (V.f.fiberι V.closedPoint)) (i : Fin V.numberOfComponents)
     {x : V.X} (hx : ∀ j, j ≠ i → x ∉ componentInSource V j) :
-    ∃ U : V.X.affineOpens, x ∈ U.val ∧ (I.support : Set V.X) ∩ U.val ⊆ componentInSource V i := by
+    ∃ U : V.X.affineOpens, x ∈ U.1 ∧ (I.support : Set V.X) ∩ U.1 ⊆ componentInSource V i := by
   let T : Set V.X := ⋃ j : {j : Fin V.numberOfComponents // j ≠ i}, componentInSource V j
   have hT : IsClosed T := isClosed_iUnion_of_finite fun j => isClosed_componentInSource V j
   have hxT : x ∈ Tᶜ := by
     simp only [T, Set.mem_compl_iff, Set.mem_iUnion, not_exists]
-    exact fun j => hx j.val j.property
+    exact fun j => hx j.1 j.2
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, hUT⟩ :=
     V.X.isBasis_affineOpens.exists_subset_of_mem_open hxT hT.isOpen_compl
   refine ⟨⟨U, hU⟩, hxU, fun z ⟨hzI, hzU⟩ => ?_⟩
@@ -88,16 +88,16 @@ theorem exists_isAffineOpen_supportSet_inter_subset (I : V.X.IdealSheafData)
 /-- On an affine open meeting the support of `I` only in `C_i`, the ideal of `C_i` lies in the
 radical of the ideal of `I`. -/
 theorem ideal_componentIdeal_le_radical (I : V.X.IdealSheafData) (i : Fin V.numberOfComponents)
-    (U : V.X.affineOpens) (hU : (I.support : Set V.X) ∩ U.val ⊆ componentInSource V i) :
+    (U : V.X.affineOpens) (hU : (I.support : Set V.X) ∩ U.1 ⊆ componentInSource V i) :
     (componentIdeal V i).ideal U ≤ (I.ideal U).radical := by
   rw [Scheme.IdealSheafData.vanishingIdeal_ideal,
     ← PrimeSpectrum.vanishingIdeal_zeroLocus_eq_radical]
   refine PrimeSpectrum.vanishingIdeal_anti_mono fun p hp => ?_
-  have h1 : U.property.fromSpec p ∈ V.X.zeroLocus (U := U.val) (I.ideal U) ∩ U.val := by
-    rw [← U.property.fromSpec_image_zeroLocus]
+  have h1 : U.2.fromSpec p ∈ V.X.zeroLocus (U := U.1) (I.ideal U) ∩ U.1 := by
+    rw [← U.2.fromSpec_image_zeroLocus]
     exact ⟨p, hp, rfl⟩
   rw [← Scheme.IdealSheafData.coe_support_inter] at h1
-  change U.property.fromSpec p ∈ (componentClosed V i : Set V.X)
+  show U.2.fromSpec p ∈ (componentClosed V i : Set V.X)
   rw [coe_componentClosed]
   exact hU h1
 
@@ -114,8 +114,8 @@ theorem ker_stalkMap_componentι_le_radical (I : V.X.IdealSheafData)
   have hk : RingHom.ker ((componentι V i).stalkMap y).hom =
       Stacks.AlgebraicGeometry.stalkIdeal (componentIdeal V i) (componentι V i y)
         (mem_support_componentι V i y) := rfl
-  rw [hk, Stacks.AlgebraicGeometry.stalkIdeal_eq_map_germ (componentIdeal V i) _ _ U.property hxU,
-    Stacks.AlgebraicGeometry.stalkIdeal_eq_map_germ I _ _ U.property hxU]
+  rw [hk, Stacks.AlgebraicGeometry.stalkIdeal_eq_map_germ (componentIdeal V i) _ _ U.2 hxU,
+    Stacks.AlgebraicGeometry.stalkIdeal_eq_map_germ I _ _ U.2 hxU]
   exact (Ideal.map_mono (ideal_componentIdeal_le_radical V I i U hU)).trans
     (Ideal.map_radical_le _)
 
@@ -155,7 +155,7 @@ theorem ker_stalkMap_componentι_ne_bot (i : Fin V.numberOfComponents) (y : comp
       h0 ▸ Ideal.mem_map_of_mem _ ha
     exact (map_eq_zero_iff _ (germ_injective_of_isIntegral V.X _ hxU)).mp hmem
   have hgen : genericPoint V.X ∈ U :=
-    ((genericPoint_spec V.X).mem_open_set_iff U.is_open').mpr ⟨_, Set.mem_univ _, hxU⟩
+    ((genericPoint_spec V.X).mem_open_set_iff U.2).mpr ⟨_, Set.mem_univ _, hxU⟩
   have hsupp : genericPoint V.X ∈ (componentIdeal V i).support := by
     refine (Scheme.IdealSheafData.mem_support_iff_of_mem (U := ⟨U, hU⟩) hgen).mpr ?_
     rw [Scheme.mem_zeroLocus_iff]

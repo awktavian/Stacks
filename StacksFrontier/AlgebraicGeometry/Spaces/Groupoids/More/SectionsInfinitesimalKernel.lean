@@ -86,7 +86,7 @@ open AlgebraicGeometry.Space
 
 variable {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S}
   {Bas : AlgebraicSpaces C S hS} (G : GroupoidInAlgebraicSpaces C S hS Bas)
-  (U₀ : ClosedSubspaces C S hS G.objects.obj)
+  (U₀ : ClosedSubspaces C S hS G.objects.1)
 
 /-- The unit `e₀ : U₀ ⟶ R₀` of the restricted groupoid, followed by the inclusion `j : R₀ ⟶ R`:
 the morphism `U₀ ⟶ R` the comorphisms of the elements of `Γ₀` are read in the direct image
@@ -99,7 +99,7 @@ site of `R` inside terms of the size of
 `AlgebraicGeometry.Space.structureSharpThroughThickeningAt`, which is a deterministic
 timeout. -/
 noncomputable def restrictedUnitArrow :
-    (⟨U₀.val.toFunctor, U₀.property.1⟩ : AlgebraicSpaces C S hS) ⟶ G.arrows :=
+    (⟨U₀.1.toFunctor, U₀.2.1⟩ : AlgebraicSpaces C S hS) ⟶ G.arrows :=
   restrictedUnit G U₀ ≫
     subspaceInclusion C S hS G.arrows (preimageSubspace C S hS G.source U₀)
 
@@ -112,7 +112,7 @@ theorem restrictedUnitArrow_eq :
 
 /-- An element of `Γ₀` restricts on `U₀` to `e₀ ≫ j`, with the composite named. -/
 theorem comp_eq_restrictedUnitArrow {δ : Section G} (hδ : IsInfinitesimalSection G U₀ δ) :
-    subspaceInclusion C S hS G.objects U₀ ≫ δ.val = restrictedUnitArrow G U₀ :=
+    subspaceInclusion C S hS G.objects U₀ ≫ δ.1 = restrictedUnitArrow G U₀ :=
   comp_eq_restrictedUnit_comp G U₀ hδ
 
 /-- **The comorphism of an element of `Γ₀`, read through the thickening `U₀ ⊂ U`**, as a
@@ -126,20 +126,20 @@ do it, instead of at every occurrence. -/
 noncomputable def infinitesimalSectionSharp (δ : InfinitesimalSections G U₀) :
     structureRingSheaf C S hS G.arrows ⟶
       thickeningLiftRingSheafAt C S hS U₀ G.arrows (restrictedUnitArrow G U₀) :=
-  structureSharpThroughThickeningAt C S hS U₀ δ.val.val (restrictedUnitArrow G U₀)
-    (comp_eq_restrictedUnitArrow G U₀ δ.property)
+  structureSharpThroughThickeningAt C S hS U₀ δ.1.1 (restrictedUnitArrow G U₀)
+    (comp_eq_restrictedUnitArrow G U₀ δ.2)
 
 /-- The defining equation of
 `AlgebraicGeometry.GroupoidInAlgebraicSpaces.infinitesimalSectionSharp`, with the morphism
 `e₀ ≫ j` spelled out. -/
 theorem infinitesimalSectionSharp_eq (δ : InfinitesimalSections G U₀) :
     infinitesimalSectionSharp G U₀ δ =
-      structureSharpThroughThickeningAt C S hS U₀ δ.val.val
+      structureSharpThroughThickeningAt C S hS U₀ δ.1.1
         (restrictedUnit G U₀ ≫
           subspaceInclusion C S hS G.arrows (preimageSubspace C S hS G.source U₀))
-        (comp_eq_restrictedUnit_comp G U₀ δ.property) := rfl
+        (comp_eq_restrictedUnit_comp G U₀ δ.2) := rfl
 
-variable (hU₀ : IsFirstOrderThickening C S hS G.objects U₀.val)
+variable (hU₀ : IsFirstOrderThickening C S hS G.objects U₀.1)
 
 /-- **The square-zero ideal in which the difference of the two comorphisms takes its values**:
 the direct image along `e₀ ≫ j` of the conormal module `𝒞_{U₀/U}`, included into
@@ -160,8 +160,8 @@ theorem infinitesimalSectionSharp_comp_reduction (δ : InfinitesimalSections G U
         thickeningLiftReductionAt C S hS U₀ G.arrows (restrictedUnitArrow G U₀) =
       𝟙 (structureRingSheaf C S hS G.arrows) ≫
         structureSharp C S hS (restrictedUnitArrow G U₀) :=
-  (structureSharpThroughThickeningAt_comp_reduction C S hS U₀ δ.val.val
-    (restrictedUnitArrow G U₀) (comp_eq_restrictedUnitArrow G U₀ δ.property)).trans
+  (structureSharpThroughThickeningAt_comp_reduction C S hS U₀ δ.1.1
+    (restrictedUnitArrow G U₀) (comp_eq_restrictedUnitArrow G U₀ δ.2)).trans
       (Category.id_comp _).symm
 
 /-- The two comorphisms of two elements of `Γ₀` read through the thickening agree after the
@@ -171,9 +171,9 @@ theorem infinitesimalSectionSharp_comp_reduction_eq (δ₁ δ₂ : Infinitesimal
         thickeningLiftReductionAt C S hS U₀ G.arrows (restrictedUnitArrow G U₀) =
       infinitesimalSectionSharp G U₀ δ₂ ≫
         thickeningLiftReductionAt C S hS U₀ G.arrows (restrictedUnitArrow G U₀) :=
-  structureSharpThroughThickeningAt_comp_reduction_eq C S hS U₀ δ₁.val.val δ₂.val.val
-    (restrictedUnitArrow G U₀) (comp_eq_restrictedUnitArrow G U₀ δ₁.property)
-    (comp_eq_restrictedUnitArrow G U₀ δ₂.property)
+  structureSharpThroughThickeningAt_comp_reduction_eq C S hS U₀ δ₁.1.1 δ₂.1.1
+    (restrictedUnitArrow G U₀) (comp_eq_restrictedUnitArrow G U₀ δ₁.2)
+    (comp_eq_restrictedUnitArrow G U₀ δ₂.2)
 
 /-! ### A function vanishing on `R₀` kills the ideal of values -/
 
@@ -181,7 +181,7 @@ theorem infinitesimalSectionSharp_comp_reduction_eq (δ₁ δ₂ : Infinitesimal
 `AlgebraicGeometry.Space.smul_modulePushforward_comp_eq_zero` at the factorization
 `e₀ ≫ j` of the morphism the ideal of values is the direct image along. -/
 theorem smul_infinitesimalSectionValues_eq_zero
-    (V : (Space.SmallEtale C S hS G.arrows.obj)ᵒᵖ)
+    (V : (Space.SmallEtale C S hS G.arrows.1)ᵒᵖ)
     (z : ToType ((structureRingSheaf C S hS G.arrows).obj.obj V))
     (hz : (structureSharp C S hS
       (subspaceInclusion C S hS G.arrows (preimageSubspace C S hS G.source U₀))).hom.app V z = 0)
@@ -189,7 +189,7 @@ theorem smul_infinitesimalSectionValues_eq_zero
       (conormalModule C S hS G.objects U₀)).val.obj V) :
     @HSMul.hSMul
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite C S hS G.arrows.obj G.arrows.property).O).obj.obj V)
+        (smallEtaleRingedSite C S hS G.arrows.1 G.arrows.2).O).obj.obj V)
       _ _ _ z m = 0 :=
   smul_modulePushforward_comp_eq_zero C S hS (restrictedUnit G U₀)
     (subspaceInclusion C S hS G.arrows (preimageSubspace C S hS G.source U₀))
@@ -203,10 +203,10 @@ direct image written in the form the chart projections of
 theorem structureSharp_source_comp_map_infinitesimalSectionSharp_eq
     (δ₁ δ₂ : InfinitesimalSections G U₀) :
     structureSharp C S hS G.source ≫
-        pullbackRingSheafMap (Space.SmallEtale.topology C S hS G.objects.obj)
+        pullbackRingSheafMap (Space.SmallEtale.topology C S hS G.objects.1)
           (smallEtaleDirectImage C S hS G.source) (infinitesimalSectionSharp G U₀ δ₁) =
       structureSharp C S hS G.source ≫
-        pullbackRingSheafMap (Space.SmallEtale.topology C S hS G.objects.obj)
+        pullbackRingSheafMap (Space.SmallEtale.topology C S hS G.objects.1)
           (smallEtaleDirectImage C S hS G.source) (infinitesimalSectionSharp G U₀ δ₂) :=
   structureSharp_source_comp_map_structureSharpThroughThickeningAt_eq G U₀ δ₁ δ₂
 
@@ -216,7 +216,7 @@ the source**, over a commutative diagram of étale scheme charts over `s`.
 This is the part of Equation [Stacks Project, Tag 0CKE] which is not formal. -/
 theorem infinitesimalSectionSharp_app_chartDiagramPullback
     (δ₁ δ₂ : InfinitesimalSections G U₀)
-    (d : ChartDiagram C S hS G.arrows.obj G.objects.obj G.source.hom)
+    (d : ChartDiagram C S hS G.arrows.1 G.objects.1 G.source.hom)
     (b : (structureSetSheaf C S hS G.objects).obj.obj (op d.V)) :
     (infinitesimalSectionSharp G U₀ δ₁).hom.app (op d.U)
         ((chartDiagramPullback C S hS G.source d).hom b) =
@@ -238,7 +238,7 @@ theorem infinitesimalSectionSharp_app_chartDiagramPullback
 `R₀ = s^{-1}(U₀)` and at which the two comorphisms of `δ₁` and `δ₂`, read through the thickening
 `U₀ ⊂ U`, agree. -/
 def infinitesimalSectionAgreement (δ₁ δ₂ : InfinitesimalSections G U₀)
-    (Y : Space.SmallEtale C S hS G.arrows.obj) :
+    (Y : Space.SmallEtale C S hS G.arrows.1) :
     Set (ToType ((structureRingSheaf C S hS G.arrows).obj.obj (op Y))) :=
   {y | (structureSharp C S hS (subspaceInclusion C S hS G.arrows
         (preimageSubspace C S hS G.source U₀))).hom.app (op Y) y = 0 ∧
@@ -249,7 +249,7 @@ def infinitesimalSectionAgreement (δ₁ δ₂ : InfinitesimalSections G U₀)
 that the kernel compares two instances of it by comparing their arguments instead of their
 bodies, which mention the two comorphisms. -/
 theorem mem_infinitesimalSectionAgreement_iff (δ₁ δ₂ : InfinitesimalSections G U₀)
-    (Y : Space.SmallEtale C S hS G.arrows.obj)
+    (Y : Space.SmallEtale C S hS G.arrows.1)
     (y : ToType ((structureRingSheaf C S hS G.arrows).obj.obj (op Y))) :
     y ∈ infinitesimalSectionAgreement G U₀ δ₁ δ₂ Y ↔
       ((structureSharp C S hS (subspaceInclusion C S hS G.arrows
@@ -269,7 +269,7 @@ private theorem ringSheafHom_naturality_apply {Cc : Type uu} [Category.{vv} Cc]
 /-- **The generating family is stable under étale restriction**, both conditions being equations
 between morphisms of sheaves read on sections. -/
 theorem map_mem_infinitesimalSectionAgreement (δ₁ δ₂ : InfinitesimalSections G U₀)
-    {Y Y' : Space.SmallEtale C S hS G.arrows.obj} (p : Y' ⟶ Y)
+    {Y Y' : Space.SmallEtale C S hS G.arrows.1} (p : Y' ⟶ Y)
     {y : ToType ((structureRingSheaf C S hS G.arrows).obj.obj (op Y))}
     (hy : y ∈ infinitesimalSectionAgreement G U₀ δ₁ δ₂ Y) :
     (structureRingSheaf C S hS G.arrows).obj.map p.op y ∈
@@ -282,7 +282,7 @@ theorem map_mem_infinitesimalSectionAgreement (δ₁ δ₂ : InfinitesimalSectio
 ring homomorphism, and the family is stable, by
 `AlgebraicGeometry.GroupoidInAlgebraicSpaces.map_mem_infinitesimalSectionAgreement`. -/
 theorem map_mem_span_infinitesimalSectionAgreement (δ₁ δ₂ : InfinitesimalSections G U₀)
-    {Y Y' : Space.SmallEtale C S hS G.arrows.obj} (p : Y' ⟶ Y)
+    {Y Y' : Space.SmallEtale C S hS G.arrows.1} (p : Y' ⟶ Y)
     {r : ToType ((structureRingSheaf C S hS G.arrows).obj.obj (op Y))}
     (hr : r ∈ Ideal.span (infinitesimalSectionAgreement G U₀ δ₁ δ₂ Y)) :
     (structureRingSheaf C S hS G.arrows).obj.map p.op r ∈
@@ -297,9 +297,9 @@ theorem map_mem_span_infinitesimalSectionAgreement (δ₁ δ₂ : InfinitesimalS
 family.** -/
 theorem chartDiagramPullback_mem_infinitesimalSectionAgreement
     (δ₁ δ₂ : InfinitesimalSections G U₀)
-    (d : ChartDiagram C S hS G.arrows.obj G.objects.obj G.source.hom)
-    [IsAffine ((BigFppfOver.toScheme C S hS).obj d.V.obj.left)]
-    [IsAffine ((BigFppfOver.toScheme C S hS).obj d.U.obj.left)]
+    (d : ChartDiagram C S hS G.arrows.1 G.objects.1 G.source.hom)
+    [IsAffine ((BigFppfOver.toScheme C S hS).obj d.V.1.left)]
+    [IsAffine ((BigFppfOver.toScheme C S hS).obj d.U.1.left)]
     {b : ToType ((structureRingSheaf C S hS G.objects).obj.obj (op d.V))}
     (hb : b ∈ definingIdealAt C S hS G.objects U₀ (op d.V)) :
     (chartDiagramPullback C S hS G.source d).hom b ∈
@@ -315,12 +315,12 @@ theorem chartDiagramPullback_mem_infinitesimalSectionAgreement
 family.**  It is a sieve because the family is stable under étale restriction, by
 `AlgebraicGeometry.GroupoidInAlgebraicSpaces.map_mem_span_infinitesimalSectionAgreement`. -/
 def infinitesimalSectionAgreementSieve (δ₁ δ₂ : InfinitesimalSections G U₀)
-    {V : Space.SmallEtale C S hS G.arrows.obj}
+    {V : Space.SmallEtale C S hS G.arrows.1}
     (x : ToType ((structureRingSheaf C S hS G.arrows).obj.obj (op V))) : Sieve V where
   arrows {Y} p := (structureRingSheaf C S hS G.arrows).obj.map p.op x ∈
     Ideal.span (infinitesimalSectionAgreement G U₀ δ₁ δ₂ Y)
   downward_closed {Y Z} {f} hf g := by
-    change (structureRingSheaf C S hS G.arrows).obj.map (f.op ≫ g.op) x ∈
+    show (structureRingSheaf C S hS G.arrows).obj.map (f.op ≫ g.op) x ∈
       Ideal.span (infinitesimalSectionAgreement G U₀ δ₁ δ₂ Z)
     rw [(structureRingSheaf C S hS G.arrows).obj.map_comp_apply f.op g.op x]
     exact map_mem_span_infinitesimalSectionAgreement G U₀ δ₁ δ₂ g hf
@@ -328,7 +328,7 @@ def infinitesimalSectionAgreementSieve (δ₁ δ₂ : InfinitesimalSections G U�
 /-- **A section of `𝒪_R` vanishing on `R₀` still vanishes on `R₀` after étale restriction**: the
 comorphism of the inclusion `j : R₀ ⟶ R` commutes with restriction. -/
 theorem structureSharp_preimage_app_map_eq_zero
-    {Y Y' : Space.SmallEtale C S hS G.arrows.obj} (p : Y' ⟶ Y)
+    {Y Y' : Space.SmallEtale C S hS G.arrows.1} (p : Y' ⟶ Y)
     (x : ToType ((structureRingSheaf C S hS G.arrows).obj.obj (op Y)))
     (hx : (structureSharp C S hS (subspaceInclusion C S hS G.arrows
       (preimageSubspace C S hS G.source U₀))).hom.app (op Y) x = 0) :
@@ -340,7 +340,7 @@ theorem structureSharp_preimage_app_map_eq_zero
 /-- The restriction of a section of `𝒪_R` vanishing on `R₀` lies in the defining ideal of `R₀`
 at the smaller chart. -/
 theorem map_mem_definingIdealAt_preimage
-    {Y Y' : Space.SmallEtale C S hS G.arrows.obj} (p : Y' ⟶ Y)
+    {Y Y' : Space.SmallEtale C S hS G.arrows.1} (p : Y' ⟶ Y)
     (x : ToType ((structureRingSheaf C S hS G.arrows).obj.obj (op Y)))
     (hx : (structureSharp C S hS (subspaceInclusion C S hS G.arrows
       (preimageSubspace C S hS G.source U₀))).hom.app (op Y) x = 0) :
@@ -350,21 +350,6 @@ theorem map_mem_definingIdealAt_preimage
       ((structureRingSheaf C S hS G.arrows).obj.map p.op x)).2
     (structureSharp_preimage_app_map_eq_zero G U₀ p x hx)
 
-/-- **A function pulled back along `s` from the defining ideal of `U₀` lies in the ideal
-generated by the family.**  Stated with the function and its membership as binders, so that the
-containment below is checked against this statement instead of through the membership in the
-generating family. -/
-theorem chartDiagramPullback_mem_span_infinitesimalSectionAgreement
-    (δ₁ δ₂ : InfinitesimalSections G U₀)
-    (d : ChartDiagram C S hS G.arrows.obj G.objects.obj G.source.hom)
-    [IsAffine ((BigFppfOver.toScheme C S hS).obj d.V.obj.left)]
-    [IsAffine ((BigFppfOver.toScheme C S hS).obj d.U.obj.left)]
-    (b : ToType ((structureRingSheaf C S hS G.objects).obj.obj (op d.V)))
-    (hb : b ∈ definingIdealAt C S hS G.objects U₀ (op d.V)) :
-    (chartDiagramPullback C S hS G.source d).hom b ∈
-      Ideal.span (infinitesimalSectionAgreement G U₀ δ₁ δ₂ d.U) :=
-  Ideal.subset_span (chartDiagramPullback_mem_infinitesimalSectionAgreement G U₀ δ₁ δ₂ d hb)
-
 /-- **At an affine chart diagram over `s`, the defining ideal of `R₀` is contained in the ideal
 generated by the family.**  The defining ideal of `R₀ = s^{-1}(U₀)` at such a chart is generated
 by the pullbacks along `s` of the sections of the defining ideal of `U₀`, by
@@ -372,52 +357,52 @@ by the pullbacks along `s` of the sections of the defining ideal of `U₀`, by
 pullbacks is in the family. -/
 theorem definingIdealAt_preimage_le_span_infinitesimalSectionAgreement
     (δ₁ δ₂ : InfinitesimalSections G U₀)
-    (d : ChartDiagram C S hS G.arrows.obj G.objects.obj G.source.hom)
-    [IsAffine ((BigFppfOver.toScheme C S hS).obj d.V.obj.left)]
-    [IsAffine ((BigFppfOver.toScheme C S hS).obj d.U.obj.left)] :
+    (d : ChartDiagram C S hS G.arrows.1 G.objects.1 G.source.hom)
+    [IsAffine ((BigFppfOver.toScheme C S hS).obj d.V.1.left)]
+    [IsAffine ((BigFppfOver.toScheme C S hS).obj d.U.1.left)] :
     definingIdealAt C S hS G.arrows (preimageSubspace C S hS G.source U₀) (op d.U) ≤
       Ideal.span (infinitesimalSectionAgreement G U₀ δ₁ δ₂ d.U) :=
   (definingIdealAt_preimage_eq_map_chartDiagram C S hS G.source U₀ d).le.trans
-    (Ideal.map_le_iff_le_comap.2 fun b hb =>
-      chartDiagramPullback_mem_span_infinitesimalSectionAgreement G U₀ δ₁ δ₂ d b hb)
+    (Ideal.map_le_iff_le_comap.2 (fun y hy => Ideal.mem_comap.2 (Ideal.subset_span
+      (chartDiagramPullback_mem_infinitesimalSectionAgreement G U₀ δ₁ δ₂ d hy))))
 
 /-- **The commutative diagram of étale scheme charts over `s` carried by a chart with an affine
 chart diagram.**  Naming it keeps the anonymous constructor out of the applications below, whose
 terms the kernel otherwise has to reduce through. -/
-noncomputable def affineChartDiagram {W : Space.SmallEtale C S hS G.arrows.obj}
+noncomputable def affineChartDiagram {W : Space.SmallEtale C S hS G.arrows.1}
     (hW : HasAffineChartDiagram C S hS G.source W) :
-    ChartDiagram C S hS G.arrows.obj G.objects.obj G.source.hom where
+    ChartDiagram C S hS G.arrows.1 G.objects.1 G.source.hom where
   U := W
   V := hW.2.choose
   g := hW.2.choose_spec.choose
   comm := (hW.2.choose_spec.choose_spec.1).symm
 
 /-- The chart of `R` of the diagram is the given chart. -/
-theorem affineChartDiagram_U {W : Space.SmallEtale C S hS G.arrows.obj}
+theorem affineChartDiagram_U {W : Space.SmallEtale C S hS G.arrows.1}
     (hW : HasAffineChartDiagram C S hS G.source W) : (affineChartDiagram G hW).U = W := rfl
 
 /-- The chart of `R` of the affine chart diagram is affine. -/
-instance isAffine_affineChartDiagram_U {W : Space.SmallEtale C S hS G.arrows.obj}
+instance isAffine_affineChartDiagram_U {W : Space.SmallEtale C S hS G.arrows.1}
     (hW : HasAffineChartDiagram C S hS G.source W) :
-    IsAffine ((BigFppfOver.toScheme C S hS).obj (affineChartDiagram G hW).U.obj.left) := hW.1
+    IsAffine ((BigFppfOver.toScheme C S hS).obj (affineChartDiagram G hW).U.1.left) := hW.1
 
 /-- The chart of `U` of the affine chart diagram is affine. -/
-instance isAffine_affineChartDiagram_V {W : Space.SmallEtale C S hS G.arrows.obj}
+instance isAffine_affineChartDiagram_V {W : Space.SmallEtale C S hS G.arrows.1}
     (hW : HasAffineChartDiagram C S hS G.source W) :
-    IsAffine ((BigFppfOver.toScheme C S hS).obj (affineChartDiagram G hW).V.obj.left) :=
+    IsAffine ((BigFppfOver.toScheme C S hS).obj (affineChartDiagram G hW).V.1.left) :=
   hW.2.choose_spec.choose_spec.2
 
 /-- **Over the chart of an affine chart diagram over `s`, a section vanishing on `R₀` lies in
 the ideal generated by the family.** -/
 theorem mem_span_infinitesimalSectionAgreement_of_chartDiagram
     (δ₁ δ₂ : InfinitesimalSections G U₀)
-    {Y : Space.SmallEtale C S hS G.arrows.obj}
+    {Y : Space.SmallEtale C S hS G.arrows.1}
     (x : ToType ((structureRingSheaf C S hS G.arrows).obj.obj (op Y)))
     (hx : (structureSharp C S hS (subspaceInclusion C S hS G.arrows
       (preimageSubspace C S hS G.source U₀))).hom.app (op Y) x = 0)
-    (d : ChartDiagram C S hS G.arrows.obj G.objects.obj G.source.hom)
-    [IsAffine ((BigFppfOver.toScheme C S hS).obj d.V.obj.left)]
-    [IsAffine ((BigFppfOver.toScheme C S hS).obj d.U.obj.left)]
+    (d : ChartDiagram C S hS G.arrows.1 G.objects.1 G.source.hom)
+    [IsAffine ((BigFppfOver.toScheme C S hS).obj d.V.1.left)]
+    [IsAffine ((BigFppfOver.toScheme C S hS).obj d.U.1.left)]
     (a : d.U ⟶ Y) :
     (structureRingSheaf C S hS G.arrows).obj.map a.op x ∈
       Ideal.span (infinitesimalSectionAgreement G U₀ δ₁ δ₂ d.U) :=
@@ -427,11 +412,11 @@ theorem mem_span_infinitesimalSectionAgreement_of_chartDiagram
 /-- Every chart carrying an affine chart diagram over `s` is in the sieve. -/
 theorem hasAffineChartDiagram_mem_infinitesimalSectionAgreementSieve
     (δ₁ δ₂ : InfinitesimalSections G U₀)
-    {V : Space.SmallEtale C S hS G.arrows.obj}
+    {V : Space.SmallEtale C S hS G.arrows.1}
     (x : ToType ((structureRingSheaf C S hS G.arrows).obj.obj (op V)))
     (hx : (structureSharp C S hS (subspaceInclusion C S hS G.arrows
       (preimageSubspace C S hS G.source U₀))).hom.app (op V) x = 0)
-    ⦃W : Space.SmallEtale C S hS G.arrows.obj⦄ (a : W ⟶ V)
+    ⦃W : Space.SmallEtale C S hS G.arrows.1⦄ (a : W ⟶ V)
     (hW : HasAffineChartDiagram C S hS G.source W) :
     infinitesimalSectionAgreementSieve G U₀ δ₁ δ₂ x a :=
   mem_span_infinitesimalSectionAgreement_of_chartDiagram G U₀ δ₁ δ₂ x hx
@@ -441,12 +426,12 @@ theorem hasAffineChartDiagram_mem_infinitesimalSectionAgreementSieve
 being cover-dense by `AlgebraicGeometry.Space.mem_topology_of_hasAffineChartDiagram`. -/
 theorem infinitesimalSectionAgreementSieve_mem_topology
     (δ₁ δ₂ : InfinitesimalSections G U₀)
-    {V : Space.SmallEtale C S hS G.arrows.obj}
+    {V : Space.SmallEtale C S hS G.arrows.1}
     (x : ToType ((structureRingSheaf C S hS G.arrows).obj.obj (op V)))
     (hx : (structureSharp C S hS (subspaceInclusion C S hS G.arrows
       (preimageSubspace C S hS G.source U₀))).hom.app (op V) x = 0) :
     infinitesimalSectionAgreementSieve G U₀ δ₁ δ₂ x ∈
-      Space.SmallEtale.topology C S hS G.arrows.obj V :=
+      Space.SmallEtale.topology C S hS G.arrows.1 V :=
   mem_topology_of_hasAffineChartDiagram C S hS G.source V _
     (hasAffineChartDiagram_mem_infinitesimalSectionAgreementSieve G U₀ δ₁ δ₂ x hx)
 
@@ -454,12 +439,12 @@ theorem infinitesimalSectionAgreementSieve_mem_topology
 comorphisms agree.**  This is the hypothesis `hgen` of
 `Stacks.Sites.app_eq_of_app_eq_zero_of_mem_span_of_smul_eq_zero`. -/
 theorem exists_mem_span_infinitesimalSectionAgreement (δ₁ δ₂ : InfinitesimalSections G U₀)
-    {V : Space.SmallEtale C S hS G.arrows.obj}
+    {V : Space.SmallEtale C S hS G.arrows.1}
     (x : ToType ((structureRingSheaf C S hS G.arrows).obj.obj (op V)))
     (hx : (structureSharp C S hS (subspaceInclusion C S hS G.arrows
       (preimageSubspace C S hS G.source U₀))).hom.app (op V) x = 0) :
-    ∃ T : Sieve V, T ∈ Space.SmallEtale.topology C S hS G.arrows.obj V ∧
-      ∀ ⦃Y : Space.SmallEtale C S hS G.arrows.obj⦄ (p : Y ⟶ V), T p →
+    ∃ T : Sieve V, T ∈ Space.SmallEtale.topology C S hS G.arrows.1 V ∧
+      ∀ ⦃Y : Space.SmallEtale C S hS G.arrows.1⦄ (p : Y ⟶ V), T p →
         (structureRingSheaf C S hS G.arrows).obj.map p.op x ∈
           Ideal.span (infinitesimalSectionAgreement G U₀ δ₁ δ₂ Y) :=
   ⟨infinitesimalSectionAgreementSieve G U₀ δ₁ δ₂ x,
@@ -471,7 +456,7 @@ theorem exists_mem_span_infinitesimalSectionAgreement (δ₁ δ₂ : Infinitesim
 include hU₀ in
 /-- The sectionwise difference of the two comorphisms, read in the ideal of values. -/
 noncomputable def infinitesimalSectionDiffValue (δ₁ δ₂ : InfinitesimalSections G U₀)
-    {V : (Space.SmallEtale C S hS G.arrows.obj)ᵒᵖ}
+    {V : (Space.SmallEtale C S hS G.arrows.1)ᵒᵖ}
     (x : ToType ((structureRingSheaf C S hS G.arrows).obj.obj V)) :
     ((modulePushforward C S hS (restrictedUnitArrow G U₀)).obj
       (conormalModule C S hS G.objects U₀)).val.obj V :=
@@ -483,7 +468,7 @@ noncomputable def infinitesimalSectionDiffValue (δ₁ δ₂ : InfinitesimalSect
 `AlgebraicGeometry.GroupoidInAlgebraicSpaces.infinitesimalSectionDiffValue`. -/
 theorem squareZeroValuesAt_ι_infinitesimalSectionDiffValue
     (δ₁ δ₂ : InfinitesimalSections G U₀)
-    {V : (Space.SmallEtale C S hS G.arrows.obj)ᵒᵖ}
+    {V : (Space.SmallEtale C S hS G.arrows.1)ᵒᵖ}
     (x : ToType ((structureRingSheaf C S hS G.arrows).obj.obj V)) :
     (infinitesimalSectionValues G U₀ hU₀).ι
         (infinitesimalSectionDiffValue G U₀ hU₀ δ₁ δ₂ x) =
@@ -495,14 +480,14 @@ theorem squareZeroValuesAt_ι_infinitesimalSectionDiffValue
 
 /-- The `𝒪_R`-action on the ideal of values is multiplication by the comorphism of `δ₁`. -/
 theorem infinitesimalSectionValues_ι_smul (δ : InfinitesimalSections G U₀)
-    {V : (Space.SmallEtale C S hS G.arrows.obj)ᵒᵖ}
+    {V : (Space.SmallEtale C S hS G.arrows.1)ᵒᵖ}
     (x : ToType ((structureRingSheaf C S hS G.arrows).obj.obj V))
     (m : ((modulePushforward C S hS (restrictedUnitArrow G U₀)).obj
       (conormalModule C S hS G.objects U₀)).val.obj V) :
     (infinitesimalSectionValues G U₀ hU₀).ι
         (@HSMul.hSMul
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite C S hS G.arrows.obj G.arrows.property).O).obj.obj V)
+            (smallEtaleRingedSite C S hS G.arrows.1 G.arrows.2).O).obj.obj V)
           _ _ _
           ((𝟙 (structureRingSheaf C S hS G.arrows) :
             structureRingSheaf C S hS G.arrows ⟶ structureRingSheaf C S hS G.arrows).hom.app V x)
@@ -524,7 +509,7 @@ is locally generated by functions at which the two comorphisms agree.
 This is `Stacks.Sites.app_eq_of_app_eq_zero_of_mem_span_of_smul_eq_zero` at the data assembled
 above, and it is the geometric heart of Equation [Stacks Project, Tag 0CKE]. -/
 theorem infinitesimalSectionSharp_app_eq_of_app_eq_zero (δ₁ δ₂ : InfinitesimalSections G U₀)
-    {V : (Space.SmallEtale C S hS G.arrows.obj)ᵒᵖ}
+    {V : (Space.SmallEtale C S hS G.arrows.1)ᵒᵖ}
     (x : ToType ((structureRingSheaf C S hS G.arrows).obj.obj V))
     (hx : (structureSharp C S hS (subspaceInclusion C S hS G.arrows
       (preimageSubspace C S hS G.source U₀))).hom.app V x = 0) :
@@ -553,18 +538,18 @@ with the morphism `e₀ ≫ j` spelled out, which is the spelling the transporte
 `AlgebraicGeometry.Space.restrictedSharpThroughThickening` is stated at. -/
 theorem structureSharpThroughThickeningAt_app_eq_of_app_eq_zero
     (δ₁ δ₂ : InfinitesimalSections G U₀)
-    {V : (Space.SmallEtale C S hS G.arrows.obj)ᵒᵖ}
+    {V : (Space.SmallEtale C S hS G.arrows.1)ᵒᵖ}
     (x : ToType ((structureRingSheaf C S hS G.arrows).obj.obj V))
     (hx : (structureSharp C S hS (subspaceInclusion C S hS G.arrows
       (preimageSubspace C S hS G.source U₀))).hom.app V x = 0) :
-    (structureSharpThroughThickeningAt C S hS U₀ δ₁.val.val
+    (structureSharpThroughThickeningAt C S hS U₀ δ₁.1.1
           (restrictedUnit G U₀ ≫
             subspaceInclusion C S hS G.arrows (preimageSubspace C S hS G.source U₀))
-          (comp_eq_restrictedUnit_comp G U₀ δ₁.property)).hom.app V x =
-      (structureSharpThroughThickeningAt C S hS U₀ δ₂.val.val
+          (comp_eq_restrictedUnit_comp G U₀ δ₁.2)).hom.app V x =
+      (structureSharpThroughThickeningAt C S hS U₀ δ₂.1.1
           (restrictedUnit G U₀ ≫
             subspaceInclusion C S hS G.arrows (preimageSubspace C S hS G.source U₀))
-          (comp_eq_restrictedUnit_comp G U₀ δ₂.property)).hom.app V x := by
+          (comp_eq_restrictedUnit_comp G U₀ δ₂.2)).hom.app V x := by
   rw [← infinitesimalSectionSharp_eq G U₀ δ₁, ← infinitesimalSectionSharp_eq G U₀ δ₂]
   exact infinitesimalSectionSharp_app_eq_of_app_eq_zero G U₀ hU₀ δ₁ δ₂ x hx
 
@@ -584,14 +569,14 @@ noncomputable def restrictedInfinitesimalSectionSharp (δ : InfinitesimalSection
       restrictedThickeningLiftRingSheaf C S hS U₀
         (preimageSubspace C S hS G.source U₀) (restrictedUnit G U₀) :=
   restrictedSharpThroughThickening C S hS U₀ (preimageSubspace C S hS G.source U₀)
-    δ.val.val (restrictedUnit G U₀) (comp_eq_restrictedUnit_comp G U₀ δ.property)
+    δ.1.1 (restrictedUnit G U₀) (comp_eq_restrictedUnit_comp G U₀ δ.2)
 
 /-- The defining equation of
 `AlgebraicGeometry.GroupoidInAlgebraicSpaces.restrictedInfinitesimalSectionSharp`. -/
 theorem restrictedInfinitesimalSectionSharp_eq (δ : InfinitesimalSections G U₀) :
     restrictedInfinitesimalSectionSharp G U₀ δ =
       restrictedSharpThroughThickening C S hS U₀ (preimageSubspace C S hS G.source U₀)
-        δ.val.val (restrictedUnit G U₀) (comp_eq_restrictedUnit_comp G U₀ δ.property) := rfl
+        δ.1.1 (restrictedUnit G U₀) (comp_eq_restrictedUnit_comp G U₀ δ.2) := rfl
 
 /-- **The defining adjunction identity of the transport, at a section.**  The unit of
 `j^{-1} ⊣ j_*` followed by the direct image of the transported comorphism is the comorphism read
@@ -599,27 +584,27 @@ in the direct image along `e₀ ≫ j`, through the comparison of iterated direc
 `AlgebraicGeometry.Space.ringUnit_comp_map_restrictedSharpThroughThickening` read on a section of
 `𝒪_R`. -/
 theorem ringUnit_comp_map_restrictedSharpThroughThickening_app
-    (δ : InfinitesimalSections G U₀) (V : (Space.SmallEtale C S hS G.arrows.obj)ᵒᵖ)
+    (δ : InfinitesimalSections G U₀) (V : (Space.SmallEtale C S hS G.arrows.1)ᵒᵖ)
     (a : ToType ((structureRingSheaf C S hS G.arrows).obj.obj V)) :
     (thickeningRingUnit C S hS (preimageSubspace C S hS G.source U₀) ≫
         (pushforwardRingFunctor (smallToposMorphismTypeU C S hS
           (subspaceInclusion C S hS G.arrows
             (preimageSubspace C S hS G.source U₀)))).map
           (restrictedSharpThroughThickening C S hS U₀
-            (preimageSubspace C S hS G.source U₀) δ.val.val (restrictedUnit G U₀)
-            (comp_eq_restrictedUnit_comp G U₀ δ.property))).hom.app V a =
-      (structureSharpThroughThickeningAt C S hS U₀ δ.val.val
+            (preimageSubspace C S hS G.source U₀) δ.1.1 (restrictedUnit G U₀)
+            (comp_eq_restrictedUnit_comp G U₀ δ.2))).hom.app V a =
+      (structureSharpThroughThickeningAt C S hS U₀ δ.1.1
           (restrictedUnit G U₀ ≫
             subspaceInclusion C S hS G.arrows (preimageSubspace C S hS G.source U₀))
-          (comp_eq_restrictedUnit_comp G U₀ δ.property) ≫
+          (comp_eq_restrictedUnit_comp G U₀ δ.2) ≫
         pushforwardRingSheafCompInv C S hS (restrictedUnit G U₀)
           (subspaceInclusion C S hS G.arrows (preimageSubspace C S hS G.source U₀))
           (structureRingSheafInverseImage C S hS
             (subspaceInclusion C S hS G.objects U₀))).hom.app V a :=
   ringSheafHom_congr_app_apply
     (ringUnit_comp_map_restrictedSharpThroughThickening C S hS U₀
-      (preimageSubspace C S hS G.source U₀) δ.val.val (restrictedUnit G U₀)
-      (comp_eq_restrictedUnit_comp G U₀ δ.property)) V a
+      (preimageSubspace C S hS G.source U₀) δ.1.1 (restrictedUnit G U₀)
+      (comp_eq_restrictedUnit_comp G U₀ δ.2)) V a
 
 include hU₀ in
 /-- **Hypothesis (2) of [Stacks Project, Tag 0618] in the groupoid situation.**  The two
@@ -635,8 +620,8 @@ read through the adjunction identity above, and the direct image along the close
 is faithful. -/
 theorem restrictedSharpThroughThickening_app_eq (δ₁ δ₂ : InfinitesimalSections G U₀)
     (V : (Space.SmallEtale C S hS
-      (⟨(preimageSubspace C S hS G.source U₀).val.toFunctor,
-        (preimageSubspace C S hS G.source U₀).property.1⟩ : AlgebraicSpaces C S hS).obj)ᵒᵖ)
+      (⟨(preimageSubspace C S hS G.source U₀).1.toFunctor,
+        (preimageSubspace C S hS G.source U₀).2.1⟩ : AlgebraicSpaces C S hS).1)ᵒᵖ)
     (x : ToType ((structureRingSheafInverseImage C S hS
       (subspaceInclusion C S hS G.arrows
         (preimageSubspace C S hS G.source U₀))).obj.obj V))
@@ -644,11 +629,9 @@ theorem restrictedSharpThroughThickening_app_eq (δ₁ δ₂ : InfinitesimalSect
       (subspaceInclusion C S hS G.arrows
         (preimageSubspace C S hS G.source U₀))).hom.app V x = 0) :
     (restrictedSharpThroughThickening C S hS U₀ (preimageSubspace C S hS G.source U₀)
-          δ₁.val.val (restrictedUnit G U₀)
-              (comp_eq_restrictedUnit_comp G U₀ δ₁.property)).hom.app V x =
+          δ₁.1.1 (restrictedUnit G U₀) (comp_eq_restrictedUnit_comp G U₀ δ₁.2)).hom.app V x =
       (restrictedSharpThroughThickening C S hS U₀ (preimageSubspace C S hS G.source U₀)
-          δ₂.val.val (restrictedUnit G U₀)
-              (comp_eq_restrictedUnit_comp G U₀ δ₂.property)).hom.app V x :=
+          δ₂.1.1 (restrictedUnit G U₀) (comp_eq_restrictedUnit_comp G U₀ δ₂.2)).hom.app V x :=
   app_eq_of_app_eq_zero_of_app_thickeningRingUnit_eq C S hS
     (preimageSubspace C S hS G.source U₀)
     (isFirstOrderThickening_restrictedArrows G U₀ hU₀) _ _
@@ -675,8 +658,8 @@ noncomputable def infinitesimalSectionLiftDifferenceData
       (restrictedSquareZeroValues C S hS U₀ (preimageSubspace C S hS G.source U₀)
         (restrictedUnit G U₀) hU₀) :=
   restrictedLiftDifferenceData C S hS U₀ (preimageSubspace C S hS G.source U₀)
-    (restrictedUnit G U₀) hU₀ δ₁.val.val δ₂.val.val
-    (comp_eq_restrictedUnit_comp G U₀ δ₁.property) (comp_eq_restrictedUnit_comp G U₀ δ₂.property)
+    (restrictedUnit G U₀) hU₀ δ₁.1.1 δ₂.1.1
+    (comp_eq_restrictedUnit_comp G U₀ δ₁.2) (comp_eq_restrictedUnit_comp G U₀ δ₂.2)
     (restrictedSharpThroughThickening_app_eq G U₀ hU₀ δ₁ δ₂)
 
 end AlgebraicGeometry.GroupoidInAlgebraicSpaces

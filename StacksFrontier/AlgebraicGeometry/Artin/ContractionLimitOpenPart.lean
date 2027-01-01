@@ -120,7 +120,7 @@ theorem openSubspaceOfPointsRestrict_comp_app_of_comp_eq {G : (BigFppfOver B S h
         (Space.pointsMap B S hS _ (yoneda.map φ) ⁻¹' Z)ᶜ Zᶜ (fun _ hz => hz) ≫ γ).app (op W)
         ⟨t, ht⟩ = G.map r.op (γ.app (op O) ⟨ι, hι⟩) := by
   refine Eq.trans ?_ (NatTrans.naturality_apply γ r.op ⟨ι, hι⟩)
-  change γ.app (op W) _ = γ.app (op W) _
+  show γ.app (op W) _ = γ.app (op W) _
   congr 1
   exact Subtype.ext htr
 
@@ -139,20 +139,18 @@ theorem sieve_ofArrows_pullback_opensObjectι_mem_topology (V : BigFppfOver B S 
     (ht : t ∈ (Space.openSubspaceOfPoints B S hS (yoneda.obj V')
       (Space.pointsMap B S hS _ (yoneda.map φ) ⁻¹' Z)ᶜ).obj (op U)) :
     Sieve.ofArrows (fun f : gens => pullback (t ≫ φ) (Space.opensObjectι B S hS V
-        (((BigFppfOver.toScheme B S hS).obj V).basicOpen f.val)))
-      (fun f => pullback.fst (t ≫ φ) (Space.opensObjectι B S hS V
-        (((BigFppfOver.toScheme B S hS).obj V).basicOpen f.val))) ∈
-        BigFppfOver.topology B S hS U := by
+        (((BigFppfOver.toScheme B S hS).obj V).basicOpen f.1)))
+      (fun f => pullback.fst _ _) ∈ BigFppfOver.topology B S hS U := by
   let X := (BigFppfOver.toScheme B S hS).obj V
   refine BigFppfOver.sieve_ofArrows_mem_topology_of_jointlySurjective B S hS _ U _
     (fun f => ?_) (fun y => ?_)
-  · change IsOpenImmersion ((BigFppfOver.toScheme B S hS).map
-      (pullback.fst (t ≫ φ) (Space.opensObjectι B S hS V (X.basicOpen f.val))))
+  · show IsOpenImmersion ((BigFppfOver.toScheme B S hS).map
+      (pullback.fst (t ≫ φ) (Space.opensObjectι B S hS V (X.basicOpen f.1))))
     rw [← PreservesPullback.iso_hom_fst (BigFppfOver.toScheme B S hS) (t ≫ φ)]
     have : IsOpenImmersion ((BigFppfOver.toScheme B S hS).map
-        (Space.opensObjectι B S hS V (X.basicOpen f.val))) := by
+        (Space.opensObjectι B S hS V (X.basicOpen f.1))) := by
       rw [Space.toScheme_map_opensObjectι]
-      exact inferInstanceAs (IsOpenImmersion (X.basicOpen f.val).ι)
+      exact inferInstanceAs (IsOpenImmersion (X.basicOpen f.1).ι)
     infer_instance
   · have hy : (BigFppfOver.toScheme B S hS).map (t ≫ φ) y ∉
         X.zeroLocus (Iid : Set Γ(X, ⊤)) := by
@@ -160,7 +158,7 @@ theorem sieve_ofArrows_pullback_opensObjectι_mem_topology (V : BigFppfOver B S 
       let w := (Space.schemePointsHomeomorph B S hS U).symm y
       have htw := (mem_openSubspaceOfPoints_yoneda_iff t).1 ht ⟨w, rfl⟩
       apply htw
-      change Space.pointsMap B S hS _ (yoneda.map φ)
+      show Space.pointsMap B S hS _ (yoneda.map φ)
         (Space.pointsMap B S hS _ (yoneda.map t) w) ∈ Z
       rwa [hI, Space.pointsToScheme_pointsMap_yoneda, Space.pointsToScheme_pointsMap_yoneda,
         ← Space.schemePointsHomeomorph_apply, Homeomorph.apply_symm_apply,
@@ -188,20 +186,20 @@ theorem openSubspaceOfPointsRestrict_comp_eq_of_forall_pullback_snd
     (hgens : Ideal.span (gens : Set Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)) = Iid)
     (α β : (Space.openSubspaceOfPoints B S hS (yoneda.obj V) Zᶜ).toFunctor ⟶ G)
     {V' : BigFppfOver B S hS} (φ : V' ⟶ V)
-    (hF : ∀ (f : gens) (hf : f.val ∈ Iid),
+    (hF : ∀ (f : gens) (hf : f.1 ∈ Iid),
       G.map (pullback.snd φ (Space.opensObjectι B S hS V
-          (((BigFppfOver.toScheme B S hS).obj V).basicOpen f.val))).op
+          (((BigFppfOver.toScheme B S hS).obj V).basicOpen f.1))).op
         (α.app _ ⟨_, opensObjectι_basicOpen_mem_openSubspaceOfPoints V hI hf⟩) =
       G.map (pullback.snd φ (Space.opensObjectι B S hS V
-          (((BigFppfOver.toScheme B S hS).obj V).basicOpen f.val))).op
+          (((BigFppfOver.toScheme B S hS).obj V).basicOpen f.1))).op
         (β.app _ ⟨_, opensObjectι_basicOpen_mem_openSubspaceOfPoints V hI hf⟩)) :
     Space.openSubspaceOfPointsRestrict B S hS (yoneda.map φ)
         (Space.pointsMap B S hS _ (yoneda.map φ) ⁻¹' Z)ᶜ Zᶜ (fun _ hz => hz) ≫ α =
       Space.openSubspaceOfPointsRestrict B S hS (yoneda.map φ)
         (Space.pointsMap B S hS _ (yoneda.map φ) ⁻¹' Z)ᶜ Zᶜ (fun _ hz => hz) ≫ β := by
   let X := (BigFppfOver.toScheme B S hS).obj V
-  let ι : ∀ f : gens, Space.opensObject B S hS V (X.basicOpen f.val) ⟶ V :=
-    fun f => Space.opensObjectι B S hS V (X.basicOpen f.val)
+  let ι : ∀ f : gens, Space.opensObject B S hS V (X.basicOpen f.1) ⟶ V :=
+    fun f => Space.opensObjectι B S hS V (X.basicOpen f.1)
   refine NatTrans.ext (funext fun U => ?_)
   ext s
   obtain ⟨t, ht⟩ := s
@@ -209,9 +207,9 @@ theorem openSubspaceOfPointsRestrict_comp_eq_of_forall_pullback_snd
     (sieve_ofArrows_pullback_opensObjectι_mem_topology V hI hgens φ ht)
   refine hsheaf.isSeparatedFor.ext fun Y g hg => ?_
   obtain ⟨_, h', _, ⟨f⟩, rfl⟩ := hg
-  rw [op_comp, Functor.map_comp_apply, Functor.map_comp_apply]
+  rw [op_comp, FunctorToTypes.map_comp_apply, FunctorToTypes.map_comp_apply]
   congr 1
-  have hf : f.val ∈ Iid := hgens ▸ Ideal.subset_span f.property
+  have hf : f.1 ∈ Iid := hgens ▸ Ideal.subset_span f.2
   have hc : (pullback.fst (t ≫ φ) (ι f) ≫ t) ≫ φ = pullback.snd (t ≫ φ) (ι f) ≫ ι f :=
     (Category.assoc _ _ _).trans pullback.condition
   have hmt := mem_openSubspaceOfPoints_of_comp_eq_opensObjectι V hI hf φ _ _ hc
@@ -230,17 +228,16 @@ theorem openSubspaceOfPointsRestrict_comp_eq_of_forall_pullback_snd
         (Space.pointsMap B S hS _ (yoneda.map φ) ⁻¹' Z)ᶜ).toFunctor.map
           (pullback.fst (t ≫ φ) (ι f)).op ⟨t, ht⟩ = ⟨pullback.fst (t ≫ φ) (ι f) ≫ t, hmt⟩ := rfl
     rw [e1, openSubspaceOfPointsRestrict_comp_app_of_comp_eq γ φ (ι f) _ _ _ hc hmt,
-      ← Functor.map_comp_apply, ← op_comp, pullback.lift_snd]
+      ← FunctorToTypes.map_comp_apply, ← op_comp, pullback.lift_snd]
   exact (hres α).trans ((congrArg (G.map (pullback.lift _ _ hc).op) (hF f hf)).trans
     (hres β).symm)
 
 /-- In a cofiltered category, finitely many morphisms `gf f : jf f ⟶ i` with common target are
 dominated by a single morphism `F : j ⟶ i` factoring through each of them. -/
 theorem exists_comp_eq_of_finite {J : Type*} [Category J] [IsCofiltered J] {ι : Type*}
-    [Finite ι] (i : J) (jf : ι → J) (gf : ∀ f, jf f ⟶ i) :
+    [Fintype ι] (i : J) (jf : ι → J) (gf : ∀ f, jf f ⟶ i) :
     ∃ (j : J) (F : j ⟶ i) (T : ∀ f, j ⟶ jf f), ∀ f, T f ≫ gf f = F := by
   classical
-  have := Fintype.ofFinite ι
   let Os : Finset J := insert i (Finset.univ.image jf)
   have hiO : i ∈ Os := Finset.mem_insert_self i _
   have hjO : ∀ f, jf f ∈ Os := fun f =>
@@ -282,23 +279,22 @@ theorem exists_restrict_eq_of_isLimit (G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u
   obtain ⟨Iid, hI⟩ := Space.exists_ideal_mem_iff_mem_zeroLocus B S hS V hZ
   obtain ⟨gens, hgens⟩ := (IsNoetherian.noetherian Iid : Iid.FG)
   have hmem : ∀ f ∈ gens, f ∈ Iid := fun f hf => hgens ▸ Ideal.subset_span hf
-  let O : gens → BigFppfOver B S hS := fun f => Space.opensObject B S hS V (X.basicOpen f.val)
-  let ι : ∀ f, O f ⟶ V := fun f => Space.opensObjectι B S hS V (X.basicOpen f.val)
+  let O : gens → BigFppfOver B S hS := fun f => Space.opensObject B S hS V (X.basicOpen f.1)
+  let ι : ∀ f, O f ⟶ V := fun f => Space.opensObjectι B S hS V (X.basicOpen f.1)
   let σ : ∀ f, (Space.openSubspaceOfPoints B S hS (yoneda.obj V) Zᶜ).toFunctor.obj (op (O f)) :=
-    fun f => ⟨ι f, opensObjectι_basicOpen_mem_openSubspaceOfPoints V hI (hmem f.val f.property)⟩
+    fun f => ⟨ι f, opensObjectι_basicOpen_mem_openSubspaceOfPoints V hI (hmem f.1 f.2)⟩
   have hstage : ∀ f : gens, ∃ (j : I) (g : j ⟶ i),
       G.map (pullback.snd (D.map g).hom (ι f)).op (α.app _ (σ f)) =
         G.map (pullback.snd (D.map g).hom (ι f)).op (β.app _ (σ f)) := by
     intro f
     refine exists_map_eq_of_isLimit_baseChange G hG hκ hD hpt i (ι f)
-      ((isAffineOpen_top X).basicOpen f.val) _ _ ?_
+      ((isAffineOpen_top X).basicOpen f.1) _ _ ?_
     have hc := pullback.condition (f := (κ.π.app i).hom) (g := ι f)
-    have ht := mem_openSubspaceOfPoints_of_comp_eq_opensObjectι V hI (hmem f.val
-        f.property) _ _ _ hc
+    have ht := mem_openSubspaceOfPoints_of_comp_eq_opensObjectι V hI (hmem f.1 f.2) _ _ _ hc
     have e := congrArg (fun γ => γ.app (op (pullback (κ.π.app i).hom (ι f))) ⟨_, ht⟩) h
     simp only at e
-    rwa [openSubspaceOfPointsRestrict_comp_app_of_comp_eq α _ (ι f) (σ f).property _ _ hc ht,
-      openSubspaceOfPointsRestrict_comp_app_of_comp_eq β _ (ι f) (σ f).property _ _ hc ht] at e
+    rwa [openSubspaceOfPointsRestrict_comp_app_of_comp_eq α _ (ι f) (σ f).2 _ _ hc ht,
+      openSubspaceOfPointsRestrict_comp_app_of_comp_eq β _ (ι f) (σ f).2 _ _ hc ht] at e
   choose jf gf hgf using hstage
   obtain ⟨j, F, T, htf⟩ := exists_comp_eq_of_finite i jf gf
   refine ⟨j, F, ?_⟩
@@ -312,7 +308,7 @@ theorem exists_restrict_eq_of_isLimit (G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u
         exact pullback.condition)
     have hm : pullback.snd φ (ι f) = m ≫ pullback.snd (D.map (gf f)).hom (ι f) :=
       (pullback.lift_snd _ _ _).symm
-    rw [hm, op_comp, Functor.map_comp_apply, Functor.map_comp_apply, hgf f]
+    rw [hm, op_comp, FunctorToTypes.map_comp_apply, FunctorToTypes.map_comp_apply, hgf f]
   exact openSubspaceOfPointsRestrict_comp_eq_of_forall_pullback_snd hGs V hI hgens α β φ
     fun f _ => hF f
 

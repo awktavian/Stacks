@@ -87,6 +87,8 @@ is not stated here.
 open CategoryTheory CategoryTheory.Limits
 open Stacks.Cohomology.SiteModules
 
+attribute [local instance 5000] SheafOfModules.instAbelian
+
 noncomputable section
 
 universe u
@@ -101,21 +103,21 @@ affine locally Noetherian scheme of the site.  Granted Stacks 07U6 for `j` read 
 quasi-coherent categories, the chart carries an
 `AlgebraicGeometry.Space.ChartArtinianPresentation`. -/
 theorem chartArtinianPresentation_of_isAffine (hZ : B.Contains (⊤_ Scheme.{u}))
-    {X : AlgebraicSpaces B S hS} (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
+    {X : AlgebraicSpaces B S hS} (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (W : BigFppfOver B S hS) (j : schemeSpace W ⟶ X)
     (hWaff : IsAffine ((BigFppfOver.toScheme B S hS).obj W))
     (hWnoeth : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj W))
     (hChartFilteredColimits : ∀ hqc : ∀ M : QuasicoherentSheaves.{u, u} B S hS
-        (schemeSpace W).obj (schemeSpace W).property,
+        (schemeSpace W).1 (schemeSpace W).2,
         ((modulePushforward B S hS j).obj M.obj).IsQuasicoherentOnSite,
       PreservesFilteredColimitsOfSize.{u, u}
         (chartQuasicoherentPushforward B S hS j hqc)) :
     ChartArtinianPresentation B S hS X (schemeSpace W) j := by
   have hjqc : IsQuasiCompact B S hS j.hom :=
-    isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.property hXqs
+    isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.2 hXqs
       (isQuasiCompactSpace_yoneda_of_isAffine B S hS W hWaff) j.hom
   have hjqs : IsQuasiSeparated B S hS j.hom :=
-    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ (schemeSpace W).property
+    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ (schemeSpace W).2
       (isAbsolutelyQuasiSeparated_of_isAffineSpace B S hS hZ
         (isAffineSpace_yoneda B S hS W hWaff)) j.hom
   refine
@@ -140,7 +142,7 @@ modules.  The unconditional form is
 `AlgebraicGeometry.Space.isZero_etaleRestrictionCohomology_of_injective_of_isNoetherian`. -/
 theorem isZero_etaleRestrictionCohomology_of_injective_of_pushforwardColimits
     (hZ : B.Contains (⊤_ Scheme.{u})) {X U : AlgebraicSpaces B S hS}
-    (hX : IsNoetherian B S hS hZ X.obj)
+    (hX : IsNoetherian B S hS hZ X.1)
     (hChartFilteredColimits : ∀ (W : BigFppfOver B S hS) (j : schemeSpace W ⟶ X),
       IsAffine ((BigFppfOver.toScheme B S hS).obj W) →
       IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj W) →
@@ -148,14 +150,14 @@ theorem isZero_etaleRestrictionCohomology_of_injective_of_pushforwardColimits
         (BigFppfOver.toScheme B S hS)).presheaf j.hom →
       IsEtale B S hS j.hom →
       ∀ hqc : ∀ M : QuasicoherentSheaves.{u, u} B S hS
-          (schemeSpace W).obj (schemeSpace W).property,
+          (schemeSpace W).1 (schemeSpace W).2,
           ((modulePushforward B S hS j).obj M.obj).IsQuasicoherentOnSite,
         PreservesFilteredColimitsOfSize.{u, u}
           (chartQuasicoherentPushforward B S hS j hqc))
-    (J : QuasicoherentSheaves.{u, u} B S hS X.obj X.property) [Injective J]
+    (J : QuasicoherentSheaves.{u, u} B S hS X.1 X.2) [Injective J]
     (g : U ⟶ X) (hg : IsEtale B S hS g.hom)
-    (hUqc : IsQuasiCompactSpace B S hS U.obj)
-    (hUqs : IsAbsolutelyQuasiSeparated B S hS hZ U.obj)
+    (hUqc : IsQuasiCompactSpace B S hS U.1)
+    (hUqs : IsAbsolutelyQuasiSeparated B S hS hZ U.1)
     (p : ℕ) (hp : 0 < p) :
     IsZero ((etaleRestrictionCohomology B S hS g hg p).obj J) := by
   obtain ⟨I, inst, hfilt, D, c, hart, ⟨hc⟩, ⟨r⟩⟩ :=

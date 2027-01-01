@@ -55,13 +55,13 @@ namespace AlgebraicGeometry
 /-- An affine open of a scheme is a spectral space: it is quasi-compact, quasi-separated,
 sober and prespectral, each inherited from the affine scheme it carries. -/
 public theorem spectralSpace_affineOpen {X : Scheme.{u}} (U : X.affineOpens) :
-    SpectralSpace (U.val : Set X) :=
+    SpectralSpace (U.1 : Set X) :=
   let : IsAffine (U : Scheme) := U.property
-  { toT0Space := (U : X.Opens).is_open'.isOpenEmbedding_subtypeVal.isEmbedding.t0Space
+  { toT0Space := (U : X.Opens).2.isOpenEmbedding_subtypeVal.isEmbedding.t0Space
     toCompactSpace := isCompact_iff_compactSpace.mp U.property.isCompact
-    toQuasiSober := (U : X.Opens).is_open'.isOpenEmbedding_subtypeVal.quasiSober
+    toQuasiSober := (U : X.Opens).2.isOpenEmbedding_subtypeVal.quasiSober
     toQuasiSeparatedSpace := AlgebraicGeometry.quasiSeparatedSpace_of_isAffine (U : Scheme)
-    toPrespectralSpace := (U : X.Opens).is_open'.isOpenEmbedding_subtypeVal.prespectralSpace }
+    toPrespectralSpace := (U : X.Opens).2.isOpenEmbedding_subtypeVal.prespectralSpace }
 
 /-- A subset of a scheme is locally constructible if and only if
 its restriction to every affine open subscheme is constructible. -/
@@ -69,12 +69,12 @@ its restriction to every affine open subscheme is constructible. -/
 public theorem isLocallyConstructible_iff_forall_affineOpens
     {X : Scheme.{u}} (E : Set X) :
     Topology.IsLocallyConstructible E ↔
-      ∀ U : X.affineOpens, Topology.IsConstructible ((U.val : Set X) ↓∩ E) := by
+      ∀ U : X.affineOpens, Topology.IsConstructible ((U.1 : Set X) ↓∩ E) := by
   rw [Topology.IsLocallyConstructible.iff_of_isOpenCover
     (U := fun U : X.affineOpens ↦ U) (by exact iSup_affineOpens_eq_top X)]
   refine ⟨fun h i ↦ ?_, fun h i ↦ (h i).isLocallyConstructible⟩
-  have := Topology.IsOpenEmbedding.prespectralSpace i.val.is_open'.isOpenEmbedding_subtypeVal
-  have : QuasiSeparatedSpace (i.val : Set X) := @quasiSeparatedSpace_of_isAffine _ i.property
+  have := Topology.IsOpenEmbedding.prespectralSpace i.1.2.isOpenEmbedding_subtypeVal
+  have : QuasiSeparatedSpace (i.1 : Set X) := @quasiSeparatedSpace_of_isAffine _ i.property
   have := isCompact_iff_compactSpace.mp i.property.isCompact
   exact (h i).isConstructible
 
@@ -94,22 +94,21 @@ public theorem compl_mem_nhds_of_isLocallyConstructible_of_mem_genericPoints
     Eᶜ ∈ 𝓝 ξ := by
   obtain ⟨U, hξU⟩ := TopologicalSpace.Opens.mem_iSup.mp
     ((iSup_affineOpens_eq_top X).ge (Set.mem_univ ξ))
-  let : SpectralSpace (U.val : Set X) := spectralSpace_affineOpen U
-  let F : Set (U.val : Set X) := (Subtype.val : ↥(U.val : Set X) → X) ⁻¹' E
+  let : SpectralSpace (U.1 : Set X) := spectralSpace_affineOpen U
+  let F : Set (U.1 : Set X) := (Subtype.val : (U.1 : Set X) → X) ⁻¹' E
   have hEc : IsConstructible F :=
     (hE.preimage_of_isOpenEmbedding
-      (U : X.Opens).is_open'.isOpenEmbedding_subtypeVal).isConstructible
-  let ξU : (U.val : Set X) := ⟨ξ, hξU⟩
+      (U : X.Opens).2.isOpenEmbedding_subtypeVal).isConstructible
+  let ξU : (U.1 : Set X) := ⟨ξ, hξU⟩
   have hξnotcl : ξ ∉ closure E := by
     intro hξclGlobal
     have hξUcl : ξU ∈ closure F := by
-      rw [Topology.IsEmbedding.closure_eq_preimage_closure_image
-        (U : X.Opens).is_open'.isOpenEmbedding_subtypeVal.isEmbedding]
-      change ξ ∈ closure ((Subtype.val : ↥(U.val : Set X) → X) ''
-        ((Subtype.val : ↥(U.val : Set X) → X) ⁻¹' E))
+      rw [(U : X.Opens).2.isOpenEmbedding_subtypeVal.isEmbedding.closure_eq_preimage_closure_image]
+      show ξ ∈ closure ((Subtype.val : (U.1 : Set X) → X) ''
+        ((Subtype.val : (U.1 : Set X) → X) ⁻¹' E))
       rw [Subtype.image_preimage_coe]
       simpa [Set.inter_comm] using
-        (U : X.Opens).is_open'.closure_inter (s := E) ⟨hξclGlobal, hξU⟩
+        (U : X.Opens).2.closure_inter (s := E) ⟨hξclGlobal, hξU⟩
     obtain ⟨y, hyE, hyξ⟩ :=
       mem_closure_iff_exists_specializes_of_isClosed_constructibleTopology
         (IsConstructible.isClosed_constructibleTopology hEc) hξUcl

@@ -84,7 +84,7 @@ categories. -/
 abbrev phToBigEtaleAbelianPushforward (X : P.Spaces) :
     Sheaf (BigPHSpaceOver.topology P X) AddCommGrpCat.{u + 1} ⥤
       Sheaf (E.bigEtaleTopology (etaleSpace P E h X)) AddCommGrpCat.{u + 1} :=
-  (Over.postEquiv (canonicalSpaceEquivalence P E h).val (X := X)).inverse.sheafPushforwardContinuous
+  (Over.postEquiv (canonicalSpaceEquivalence P E h).1 (X := X)).inverse.sheafPushforwardContinuous
     AddCommGrpCat.{u + 1} (E.bigEtaleTopology (etaleSpace P E h X)) (BigPHSpaceOver.topology P X)
 
 /-- `a_X⁻¹` on abelian sheaves: the abelian inverse image of Stacks 04JC attached to `a_X`. -/
@@ -147,7 +147,7 @@ def phToSmallEtaleAbelianInverseImageSchemeSliceIso (U : P.Schemes)
         (etaleSpace P E h (P.schemeToSpace.obj U)))).IsEquivalence]
     (ι : σ ⋙ Space.SpacesEtale.inclusion E.fppfSite S E.fppf_mem
           (etaleSpace P E h (P.schemeToSpace.obj U)) ⋙
-          (Over.postEquiv (canonicalSpaceEquivalence P E h).val
+          (Over.postEquiv (canonicalSpaceEquivalence P E h).1
             (X := P.schemeToSpace.obj U)).inverse ≅
         SmallEtale.inclusion (phAssociatedBigEtaleSite P.schemeSite) U.left.obj U.left.property ⋙
           schemeSliceToSpaceSlice P U) :
@@ -302,7 +302,7 @@ def rightDerivedPhToBigEtaleOverMapIso {X Y : P.Spaces} (g : Y ⟶ X)
     (((fullyFaithfulSheafToPresheaf _ _).whiskeringRight _).preimageIso
       (Functor.isoWhiskerLeft (sheafToPresheaf (BigPHSpaceOver.topology P X) AddCommGrpCat.{u + 1})
         ((Functor.whiskeringLeft _ _ AddCommGrpCat.{u + 1}).mapIso
-          (NatIso.op (overMapPostEquivInverseIso (canonicalSpaceEquivalence P E h).val g)).symm)))
+          (NatIso.op (overMapPostEquivInverseIso (canonicalSpaceEquivalence P E h).1 g)).symm)))
     M i
 
 /-! ### The reduction -/
@@ -327,7 +327,7 @@ theorem isZero_rightDerived_phToBigEtale_abelianInverseImage_of_schemes (X : P.S
     (i : ℕ) (hi : 0 < i) :
     IsZero (((phToBigEtaleAbelianPushforward P E h X).rightDerived i).obj
       ((phToSmallEtaleAbelianInverseImage P E h X).obj ℱ)) := by
-  let G := (canonicalSpaceEquivalence P E h).val
+  let G := (canonicalSpaceEquivalence P E h).1
   refine Stacks.Cohomology.isZero_sheafOver_of_isZero_sections_overImage
     (schemeToEtaleSpace P E h) E.topology (etaleSpace P E h X) _ fun U f ↦ ?_
   obtain ⟨g, rfl⟩ : ∃ g : P.schemeToSpace.obj U ⟶ X, G.functor.map g = f :=

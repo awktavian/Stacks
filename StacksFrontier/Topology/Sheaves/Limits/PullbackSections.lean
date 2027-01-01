@@ -119,15 +119,15 @@ lemma slice_comp {A A' : Over i} (f : A' ⟶ A) (z : D.F.obj A'.left) :
 /-- A morphism `f : A' ⟶ A` of the slice over `i` carries the preimage of `U` at the stage
 `A'.left` into the preimage of `U` at the stage `A.left`. -/
 lemma slice_mem {A A' : Over i} (f : A' ⟶ A) (z : D.slicePre U A') :
-    D.mapFun f.left z.val ∈ D.slicePre U A := by
+    D.mapFun f.left z.1 ∈ D.slicePre U A := by
   rw [mem_slicePre, ← D.slice_comp f]
-  exact z.property
+  exact z.2
 
 /-- The `A.left`-coordinate of a point of the limit lying in `limPre U` lies in the preimage of
 `U` at the stage `A.left`. -/
-lemma proj_mem {A : Over i} (x : D.limPre U) : D.projFun A.left x.val ∈ D.slicePre U A := by
+lemma proj_mem {A : Over i} (x : D.limPre U) : D.projFun A.left x.1 ∈ D.slicePre U A := by
   rw [mem_slicePre, ← D.projFun_eq_mapFun A.hom]
-  exact x.property
+  exact x.2
 
 /-! ### The diagram over the slice, and the canonical map -/
 
@@ -147,7 +147,7 @@ def sliceFunctor : (Over i)ᵒᵖ ⥤ Type max v u where
     simp only [TypeCat.ofHom_apply, ConcreteCategory.id_apply]
     refine GermPullback.ext fun z ↦ ?_
     rw [GermPullback.comap_val]
-    exact congrArg σ.val (Subtype.ext (D.mapFun_id z.val))
+    exact congrArg σ.1 (Subtype.ext (D.mapFun_id z.1))
   map_comp {_ _ _} f g := by
     refine ConcreteCategory.hom_ext _ _ fun σ ↦ ?_
     simp only [TypeCat.ofHom_apply, ConcreteCategory.comp_apply]
@@ -160,8 +160,8 @@ takes at `z` the value `σ` takes at the image of `z` under `f`. -/
 @[simp]
 lemma sliceFunctor_map_val {A A' : (Over i)ᵒᵖ} (f : A ⟶ A')
     (σ : (D.sliceFunctor U 𝒢).obj A) (z : D.slicePre U A'.unop) :
-    (((D.sliceFunctor U 𝒢).map f) σ).val z =
-      σ.val ⟨D.mapFun f.unop.left z.val, D.slice_mem U f.unop z⟩ := rfl
+    (((D.sliceFunctor U 𝒢).map f) σ).1 z =
+      σ.1 ⟨D.mapFun f.unop.left z.1, D.slice_mem U f.unop z⟩ := rfl
 
 /-- The sections of `p_i⁻¹𝒢` over `p_i⁻¹(U)`: the target of the canonical map. -/
 abbrev limSections : Type max v u :=
@@ -177,7 +177,7 @@ def toLim (A : Over i) (σ : (D.sliceFunctor U 𝒢).obj (op A)) : D.limSections
 `limPre U` the value that section takes at the `A.left`-coordinate of `x`. -/
 @[simp]
 lemma toLim_val (A : Over i) (σ : (D.sliceFunctor U 𝒢).obj (op A)) (x : D.limPre U) :
-    (D.toLim U 𝒢 A σ).val x = σ.val ⟨D.projFun A.left x.val, D.proj_mem U x⟩ := rfl
+    (D.toLim U 𝒢 A σ).1 x = σ.1 ⟨D.projFun A.left x.1, D.proj_mem U x⟩ := rfl
 
 /-- The cocone on the slice diagram given by pulling sections back to the limit `X` along the
 projections. -/
@@ -191,7 +191,7 @@ def sliceCocone : Cocone (D.sliceFunctor U 𝒢) where
         refine GermPullback.ext fun x ↦ ?_
         simp only [TypeCat.ofHom_apply, ConcreteCategory.comp_apply, Functor.const_obj_map,
           toLim_val, sliceFunctor_map_val]
-        exact congrArg σ.val (Subtype.ext (D.projFun_eq_mapFun f.unop.left x.val).symm) }
+        exact congrArg σ.1 (Subtype.ext (D.projFun_eq_mapFun f.unop.left x.1).symm) }
 
 /-- The canonical map `colim_{a : j → i} (f_a⁻¹𝒢)(f_a⁻¹ U) → (p_i⁻¹𝒢)(p_i⁻¹ U)`, induced by pulling
 sections back to the limit along the projections. -/
@@ -264,7 +264,7 @@ lemma exists_projFun_mem_diff_of_forall_nonempty {j : J} {W S : Set (D.F.obj j)}
     rw [Set.sdiff_eq, Set.preimage_inter]
     refine isClosed_inter_constructible ?_ ?_
     · exact (((D.isSpectralMap_mapFun B.hom).isCompact_preimage_of_isOpen hWo
-        hWc).isClopen_constructibleTopology_of_isOpen (hWo.preimage (D.mapFun_continuous B.hom))).1
+        hWc).isClopen_constructibleTopology (hWo.preimage (D.mapFun_continuous B.hom))).1
     · exact (hS.isClosed_compl.preimage
         (D.mapFun_continuous B.hom)).isClosed_constructibleTopology
   have hcomp : ∀ {B B' : Over j} (f : B' ⟶ B),
@@ -285,9 +285,9 @@ theorem exists_mapFun_eq_of_projFun_eq {j : J} (a : j ⟶ i) (W : Opens (D.F.obj
     (hW : IsCompact (W : Set (D.F.obj j)))
     (σ τ : (GermPullback.sheaf (D.mapFun a) 𝒢.presheaf).presheaf.obj (op W))
     (h : ∀ (x : D.invLimit) (hx : D.projFun j x ∈ W),
-      σ.val ⟨D.projFun j x, hx⟩ = τ.val ⟨D.projFun j x, hx⟩) :
+      σ.1 ⟨D.projFun j x, hx⟩ = τ.1 ⟨D.projFun j x, hx⟩) :
     ∃ (m : J) (c : m ⟶ j), ∀ (z : D.F.obj m) (hz : D.mapFun c z ∈ W),
-      σ.val ⟨D.mapFun c z, hz⟩ = τ.val ⟨D.mapFun c z, hz⟩ := by
+      σ.1 ⟨D.mapFun c z, hz⟩ = τ.1 ⟨D.mapFun c z, hz⟩ := by
   by_contra hcon
   simp only [not_exists] at hcon
   obtain ⟨x, hxW, hxS⟩ := D.exists_projFun_mem_diff_of_forall_nonempty W.isOpen hW
@@ -303,14 +303,14 @@ theorem exists_map_eq_of_toLim_eq (hU : IsCompact (U : Set (D.F.obj i))) (A : Ov
     ∃ (B : Over i) (f : B ⟶ A),
       (D.sliceFunctor U 𝒢).map f.op σ = (D.sliceFunctor U 𝒢).map f.op τ := by
   have key (x : D.invLimit) (hx : D.projFun A.left x ∈ D.slicePre U A) :
-      σ.val ⟨D.projFun A.left x, hx⟩ = τ.val ⟨D.projFun A.left x, hx⟩ := by
+      σ.1 ⟨D.projFun A.left x, hx⟩ = τ.1 ⟨D.projFun A.left x, hx⟩ := by
     have hxU : x ∈ D.limPre U := by
       rw [mem_limPre, D.projFun_eq_mapFun A.hom]
       exact hx
-    exact congrArg (fun s ↦ s.val ⟨x, hxU⟩) h
+    exact congrArg (fun s ↦ s.1 ⟨x, hxU⟩) h
   obtain ⟨m, c, hc⟩ := D.exists_mapFun_eq_of_projFun_eq 𝒢 A.hom (D.slicePre U A)
     (D.isCompact_slicePre U hU A) σ τ key
-  exact ⟨Over.mk (c ≫ A.hom), Over.homMk c, GermPullback.ext fun z ↦ hc z.val _⟩
+  exact ⟨Over.mk (c ≫ A.hom), Over.homMk c, GermPullback.ext fun z ↦ hc z.1 _⟩
 
 /-- The class in the colimit of a section over a stage of the slice is unchanged by pulling it back
 further down the slice. -/
@@ -421,8 +421,8 @@ private lemma exists_mapFun_germAt_eq {j : J} (a : j ⟶ i) (W : Opens (D.F.obj 
     ∃ (m : J) (c : m ⟶ j), ∀ (z : D.F.obj m) (hz : D.mapFun c z ∈ W),
       D.germAt 𝒢 a t (D.mapFun c z) (hV _ hz) = D.germAt 𝒢 a t' (D.mapFun c z) (hV' _ hz) :=
   D.exists_mapFun_eq_of_projFun_eq 𝒢 a W hW
-    (GermPullback.ofSection (g := D.mapFun a) (fun z : W ↦ hV z.val z.property) t)
-    (GermPullback.ofSection (g := D.mapFun a) (fun z : W ↦ hV' z.val z.property) t') h
+    (GermPullback.ofSection (g := D.mapFun a) (fun z : W ↦ hV z.1 z.2) t)
+    (GermPullback.ofSection (g := D.mapFun a) (fun z : W ↦ hV' z.1 z.2) t') h
 
 /-- A finite family of sections of `𝒢` on opens of `X_i` whose germs agree over the limit `X` on
 the overlaps of quasi-compact opens `W_l ⊆ X_j` has germs agreeing on those overlaps at a single
@@ -478,7 +478,7 @@ lemma exists_compact_repr (s : D.limSections U 𝒢) {x : D.invLimit} (hx : x �
       (_ : W ≤ D.limPre U) (V : Opens (D.F.obj i)) (_ : IsCompact (V : Set (D.F.obj i)))
       (_ : ∀ z ∈ W, D.projFun i z ∈ V) (t : 𝒢.presheaf.obj (op V)),
       ∀ (z : D.invLimit), z ∈ W → ∀ (hz : z ∈ D.limPre U) (hzV : D.projFun i z ∈ V),
-        s.val ⟨z, hz⟩ = ⟨D.projFun i z, 𝒢.presheaf.germ V (D.projFun i z) hzV t⟩ := by
+        s.1 ⟨z, hz⟩ = ⟨D.projFun i z, 𝒢.presheaf.germ V (D.projFun i z) hzV t⟩ := by
   have : SpectralSpace D.invLimit := spectralDiagram_invLimit_spectralSpace D
   obtain ⟨W₀, hxW₀, iW, V₀, hV₀, t₀, ht₀⟩ := GermPullback.exists_repr s hx
   obtain ⟨V', ⟨hV'o, hV'c⟩, hxV', hV'V₀⟩ :=
@@ -492,7 +492,7 @@ lemma exists_compact_repr (s : D.limSections U 𝒢) {x : D.invLimit} (hx : x �
   refine ⟨⟨W', hW'o⟩, hxW', hW'c, fun z hz ↦ iW.le (hW'W₁ hz).1, ⟨V', hV'o⟩, hV'c,
     fun z hz ↦ (hW'W₁ hz).2, 𝒢.presheaf.map (homOfLE hVle).op t₀, ?_⟩
   intro z hzW hz hzV
-  change s.val (iW ⟨z, (hW'W₁ hzW).1⟩) = _
+  show s.1 (iW ⟨z, (hW'W₁ hzW).1⟩) = _
   rw [ht₀ ⟨z, (hW'W₁ hzW).1⟩]
   exact congrArg (fun u ↦ (⟨D.projFun i z, u⟩ : GermPullback.Germs 𝒢.presheaf))
     (𝒢.presheaf.germ_res_apply (homOfLE hVle) (D.projFun i z) hzV t₀).symm
@@ -509,16 +509,16 @@ lemma exists_finite_compact_repr (hU : IsCompact (U : Set (D.F.obj i))) (s : D.l
       ((D.limPre U : Set D.invLimit) = ⋃ l, (W l : Set D.invLimit)) ∧
       (∀ (l : Fin n) (z : D.invLimit), z ∈ W l → ∀ (hz : z ∈ D.limPre U)
         (hzV : D.projFun i z ∈ V l),
-        s.val ⟨z, hz⟩ = ⟨D.projFun i z, 𝒢.presheaf.germ (V l) (D.projFun i z) hzV (t l)⟩) := by
+        s.1 ⟨z, hz⟩ = ⟨D.projFun i z, 𝒢.presheaf.germ (V l) (D.projFun i z) hzV (t l)⟩) := by
   classical
   choose Wf hxWf hWfc hWfle Vf hVfc hVf tf htf using
-    fun p : D.limPre U ↦ D.exists_compact_repr U 𝒢 s p.property
+    fun p : D.limPre U ↦ D.exists_compact_repr U 𝒢 s p.2
   have hcpt : IsCompact (D.limPre U : Set D.invLimit) :=
     (spectralDiagram_proj_isSpectralMap D i).isCompact_preimage_of_isOpen U.isOpen hU
   obtain ⟨fs, hfs⟩ := hcpt.elim_finite_subcover (fun p : D.limPre U ↦ (Wf p : Set D.invLimit))
     (fun p ↦ (Wf p).isOpen) fun x hx ↦ Set.mem_iUnion.mpr ⟨⟨x, hx⟩, hxWf ⟨x, hx⟩⟩
-  refine ⟨fs.card, fun l ↦ Wf (fs.equivFin.symm l).val, fun l ↦ Vf (fs.equivFin.symm l).val,
-    fun l ↦ tf (fs.equivFin.symm l).val, fun l ↦ hWfc _, fun l ↦ hVfc _, fun l ↦ hVf _, ?_,
+  refine ⟨fs.card, fun l ↦ Wf (fs.equivFin.symm l).1, fun l ↦ Vf (fs.equivFin.symm l).1,
+    fun l ↦ tf (fs.equivFin.symm l).1, fun l ↦ hWfc _, fun l ↦ hVfc _, fun l ↦ hVf _, ?_,
     fun l ↦ htf _⟩
   refine Set.Subset.antisymm (fun x hx ↦ ?_) (Set.iUnion_subset fun l ↦ hWfle _)
   obtain ⟨p, hp, hxp⟩ := Set.mem_iUnion₂.mp (hfs hx)
@@ -534,8 +534,7 @@ lemma exists_stage_preimage {ι : Type*} [Finite ι] (W : ι → Set D.invLimit)
       ∀ l, D.projFun j₀ ⁻¹' W₀ l = W l := by
   classical
   choose jl Sl hSlo hSlc hSl using fun l ↦
-    SpectralLimits.descent_of_quasiCompact_opens D.F D.isSpectralDiagram.spectral_map (W l) (hWo
-        l) (hWc l)
+    SpectralLimits.descent_of_quasiCompact_opens D.F D.isSpectralDiagram.2 (W l) (hWo l) (hWc l)
   obtain ⟨j₀, ⟨a₀⟩, hcl⟩ := exists_common_lowerBound jl A
   refine ⟨j₀, a₀, fun l ↦ D.mapFun (hcl l).some ⁻¹' Sl l,
     fun l ↦ (hSlo l).preimage (D.mapFun_continuous _),
@@ -558,9 +557,8 @@ lemma exists_stage_inclusion {j₀ : J} (a : j₀ ⟶ i) {W : Set (D.F.obj j₀)
   have hsub' : D.projFun j₀ ⁻¹' W ⊆ D.projFun j₀ ⁻¹' (D.mapFun a ⁻¹' V) := by
     rw [D.preimage_projFun_preimage_mapFun]
     exact hsub
-  obtain ⟨k, α, β, hαβ⟩ :=
-    SpectralLimits.descent_of_inclusions D.F D.isSpectralDiagram.spectral_map j₀ j₀ W
-      (D.mapFun a ⁻¹' V) hWo hWc hVo' hVc' hsub'
+  obtain ⟨k, α, β, hαβ⟩ := SpectralLimits.descent_of_inclusions D.F D.isSpectralDiagram.2 j₀ j₀ W
+    (D.mapFun a ⁻¹' V) hWo hWc hVo' hVc' hsub'
   have hαβ' : D.mapFun α ⁻¹' W ⊆ D.mapFun β ⁻¹' (D.mapFun a ⁻¹' V) := hαβ
   refine ⟨IsCofiltered.eq α β, IsCofiltered.eqHom α β ≫ α, fun z hz ↦ ?_⟩
   have hz0 : D.mapFun (IsCofiltered.eqHom α β ≫ α) z ∈ W := hz
@@ -624,9 +622,8 @@ lemma exists_stage_covering (hU : IsCompact (U : Set (D.F.obj i))) {n : ℕ}
       ⋃ l, D.projFun j₀ ⁻¹' W₀ l := by
     simp only [hW₀pre]
     rw [hU₀pre, hcov]
-  obtain ⟨j₁, a₁, hun1⟩ :=
-    SpectralLimits.descent_of_finite_unions D.F D.isSpectralDiagram.spectral_map j₀ n
-      (D.mapFun a₀ ⁻¹' (U : Set (D.F.obj i))) W₀ hU₀o hU₀c (fun l ↦ ⟨hW₀o l, hW₀c l⟩) hunion0
+  obtain ⟨j₁, a₁, hun1⟩ := SpectralLimits.descent_of_finite_unions D.F D.isSpectralDiagram.2 j₀ n
+    (D.mapFun a₀ ⁻¹' (U : Set (D.F.obj i))) W₀ hU₀o hU₀c (fun l ↦ ⟨hW₀o l, hW₀c l⟩) hunion0
   have hun1' : D.mapFun a₁ ⁻¹' (D.mapFun a₀ ⁻¹' (U : Set (D.F.obj i))) =
       ⋃ l, D.mapFun a₁ ⁻¹' W₀ l := hun1
   have hsub : ∀ l, D.projFun j₀ ⁻¹' W₀ l ⊆ D.projFun i ⁻¹' (V l : Set (D.F.obj i)) := by
@@ -660,7 +657,7 @@ lemma exists_section_of_germAt_pairwise_eq {j k : J} (a : j ⟶ i) (b : k ⟶ j)
     ∃ ρ : (D.sliceFunctor U 𝒢).obj (op (Over.mk (b ≫ a))),
       ∀ (l : ι) (z : D.F.obj k) (_ : D.mapFun b z ∈ W l)
         (hzU : z ∈ D.slicePre U (Over.mk (b ≫ a))) (hV : D.mapFun (b ≫ a) z ∈ V l),
-        ρ.val ⟨z, hzU⟩ = D.germAt 𝒢 (b ≫ a) (t l) z hV := by
+        ρ.1 ⟨z, hzU⟩ = D.germAt 𝒢 (b ≫ a) (t l) z hV := by
   have hV : ∀ (l : ι) (z : D.F.obj k), D.mapFun b z ∈ W l → D.mapFun (b ≫ a) z ∈ V l :=
     fun l z hz ↦ by
       rw [D.mapFun_comp]
@@ -677,7 +674,7 @@ lemma exists_section_of_germAt_pairwise_eq {j k : J} (a : j ⟶ i) (b : k ⟶ j)
       ∃ l, z ∈ (Opens.map (D.F.map b)).obj (W l) := fun _ hz ↦ Set.mem_iUnion.mp (hkey.le hz)
   obtain ⟨ρ, hρ⟩ := GermPullback.exists_glue (g := D.mapFun (b ≫ a)) (𝒢 := 𝒢.presheaf)
     (W := D.slicePre U (Over.mk (b ≫ a))) _ hle hcovk
-    (fun l ↦ GermPullback.ofSection (g := D.mapFun (b ≫ a)) (fun z ↦ hV l z.val z.property) (t l))
+    (fun l ↦ GermPullback.ofSection (g := D.mapFun (b ≫ a)) (fun z ↦ hV l z.1 z.2) (t l))
     fun l l' z hz hz' ↦ hagree l l' z hz hz' (hV l z hz) (hV l' z hz')
   exact ⟨ρ, fun l z hz _ _ ↦ hρ l z hz⟩
 
@@ -692,31 +689,31 @@ lemma toLim_eq_of_germAt_eq {j k : J} (a : j ⟶ i) (b : k ⟶ j) {ι : Type*}
     (ρ : (D.sliceFunctor U 𝒢).obj (op (Over.mk (b ≫ a))))
     (hρ : ∀ (l : ι) (z : D.F.obj k) (_ : D.mapFun b z ∈ W l)
       (hzU : z ∈ D.slicePre U (Over.mk (b ≫ a))) (hV : D.mapFun (b ≫ a) z ∈ V l),
-      ρ.val ⟨z, hzU⟩ = D.germAt 𝒢 (b ≫ a) (t l) z hV)
+      ρ.1 ⟨z, hzU⟩ = D.germAt 𝒢 (b ≫ a) (t l) z hV)
     (s : D.limSections U 𝒢)
-    (hs : ∀ (l : ι) (x : D.limPre U) (_ : D.projFun j x.val ∈ W l)
-      (hV : D.mapFun a (D.projFun j x.val) ∈ V l),
-      s.val x = D.germAt 𝒢 a (t l) (D.projFun j x.val) hV) :
+    (hs : ∀ (l : ι) (x : D.limPre U) (_ : D.projFun j x.1 ∈ W l)
+      (hV : D.mapFun a (D.projFun j x.1) ∈ V l),
+      s.1 x = D.germAt 𝒢 a (t l) (D.projFun j x.1) hV) :
     D.toLim U 𝒢 (Over.mk (b ≫ a)) ρ = s := by
   refine GermPullback.ext fun x ↦ ?_
-  obtain ⟨l, hxl⟩ : ∃ l, D.projFun j x.val ∈ (W l : Set (D.F.obj j)) := by
+  obtain ⟨l, hxl⟩ : ∃ l, D.projFun j x.1 ∈ (W l : Set (D.F.obj j)) := by
     refine Set.mem_iUnion.mp (hWU.le ?_)
-    rw [Set.mem_preimage, ← D.projFun_eq_mapFun a x.val]
-    exact x.property
-  have hzW : D.mapFun b (D.projFun k x.val) ∈ W l := by
-    rw [← D.projFun_eq_mapFun b x.val]
+    rw [Set.mem_preimage, ← D.projFun_eq_mapFun a x.1]
+    exact x.2
+  have hzW : D.mapFun b (D.projFun k x.1) ∈ W l := by
+    rw [← D.projFun_eq_mapFun b x.1]
     exact hxl
-  have hVk : D.mapFun (b ≫ a) (D.projFun k x.val) ∈ V l := by
+  have hVk : D.mapFun (b ≫ a) (D.projFun k x.1) ∈ V l := by
     rw [D.mapFun_comp]
     exact hWV l _ hzW
-  calc (D.toLim U 𝒢 (Over.mk (b ≫ a)) ρ).val x
-      = ρ.val ⟨D.projFun k x.val, D.proj_mem U x⟩ := D.toLim_val U 𝒢 (Over.mk (b ≫ a)) ρ x
-    _ = D.germAt 𝒢 (b ≫ a) (t l) (D.projFun k x.val) hVk := hρ l _ hzW _ hVk
-    _ = D.germAt 𝒢 a (t l) (D.mapFun b (D.projFun k x.val)) (hWV l _ hzW) :=
+  calc (D.toLim U 𝒢 (Over.mk (b ≫ a)) ρ).1 x
+      = ρ.1 ⟨D.projFun k x.1, D.proj_mem U x⟩ := D.toLim_val U 𝒢 (Over.mk (b ≫ a)) ρ x
+    _ = D.germAt 𝒢 (b ≫ a) (t l) (D.projFun k x.1) hVk := hρ l _ hzW _ hVk
+    _ = D.germAt 𝒢 a (t l) (D.mapFun b (D.projFun k x.1)) (hWV l _ hzW) :=
         D.germAt_comp 𝒢 b a (t l) _ hVk (hWV l _ hzW)
-    _ = D.germAt 𝒢 a (t l) (D.projFun j x.val) (hWV l _ hxl) :=
-        D.germAt_congr 𝒢 a (t l) _ _ (D.projFun_eq_mapFun b x.val).symm
-    _ = s.val x := (hs l x hxl (hWV l _ hxl)).symm
+    _ = D.germAt 𝒢 a (t l) (D.projFun j x.1) (hWV l _ hxl) :=
+        D.germAt_congr 𝒢 a (t l) _ _ (D.projFun_eq_mapFun b x.1).symm
+    _ = s.1 x := (hs l x hxl (hWV l _ hxl)).symm
 
 /-- The canonical map is surjective when `U` is quasi-compact. -/
 theorem surjective_canonicalMap [UnivLE.{max v v', max v u}]
@@ -726,13 +723,13 @@ theorem surjective_canonicalMap [UnivLE.{max v v', max v u}]
   obtain ⟨n, W, V, t, hWc, hVc, hWV, hcov, hst⟩ := D.exists_finite_compact_repr U 𝒢 hU s
   obtain ⟨j, a, Wj, hWjc, hWjpre, hWjU, hWjV⟩ :=
     D.exists_stage_covering U hU W hWc V hVc hWV hcov
-  have hs : ∀ (l : Fin n) (x : D.limPre U) (_ : D.projFun j x.val ∈ Wj l)
-      (hV : D.mapFun a (D.projFun j x.val) ∈ V l),
-      s.val x = D.germAt 𝒢 a (t l) (D.projFun j x.val) hV := by
+  have hs : ∀ (l : Fin n) (x : D.limPre U) (_ : D.projFun j x.1 ∈ Wj l)
+      (hV : D.mapFun a (D.projFun j x.1) ∈ V l),
+      s.1 x = D.germAt 𝒢 a (t l) (D.projFun j x.1) hV := by
     intro l x hx hV
-    have hxl : x.val ∈ (W l : Set D.invLimit) := by rw [hWjpre l]; exact hx
-    exact (hst l x.val hxl x.property (hWV l x.val hxl)).trans
-      (D.germAt_projFun 𝒢 a (t l) x.val hV (hWV l x.val hxl)).symm
+    have hxl : x.1 ∈ (W l : Set D.invLimit) := by rw [hWjpre l]; exact hx
+    exact (hst l x.1 hxl x.2 (hWV l x.1 hxl)).trans
+      (D.germAt_projFun 𝒢 a (t l) x.1 hV (hWV l x.1 hxl)).symm
   have hmem : ∀ (l : Fin n) (x : D.invLimit), D.projFun j x ∈ Wj l → x ∈ D.limPre U := by
     intro l x hx
     rw [mem_limPre, D.projFun_eq_mapFun a x]

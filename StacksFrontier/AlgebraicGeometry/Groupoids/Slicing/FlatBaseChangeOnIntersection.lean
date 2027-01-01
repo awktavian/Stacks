@@ -93,10 +93,10 @@ lemma Scheme.presheaf_map_stageToSubset (X : Scheme.{u}) {I : Type u} (U : I →
   let a' : (op (Om.obj ⊤) : (TopologicalSpace.Opens E)ᵒᵖ) ⟶ op (Om.obj (U i.val)) :=
     (Om.map a.unop).op
   let bi : (op (Om.obj (U i.val)) : (TopologicalSpace.Opens E)ᵒᵖ) ⟶ op ⊤ :=
-    (homOfLE (by intro x hx; exact hE i.val x.property)).op
+    (homOfLE (by intro x hx; exact hE i.val x.2)).op
   let bt : (op (Om.obj (⊤ : X.Opens)) : (TopologicalSpace.Opens E)ᵒᵖ) ⟶ op ⊤ :=
     (homOfLE (by intro x _; trivial)).op
-  change X.toSheafedSpace.sheaf.obj.map a ≫ η.app (op (U i.val)) ≫ P.map bi =
+  show X.toSheafedSpace.sheaf.obj.map a ≫ η.app (op (U i.val)) ≫ P.map bi =
     η.app (op ⊤) ≫ P.map bt
   have step1 : X.toSheafedSpace.sheaf.obj.map a ≫ η.app (op (U i.val)) =
       η.app (op ⊤) ≫ P.map a' := η.naturality a
@@ -329,17 +329,17 @@ theorem isPushout_sectionsRingOnSubset_of_flat {A R : CommRingCat.{u}} {Y X : Sc
   have hEY : ∀ j, E ⊆ (V j : Set Y) := fun j ↦ hE ▸ Set.iInter_subset _ j
   let J : Type u := { U : Y.Opens // IsCompact (U : Set Y) ∧ E ⊆ (U : Set Y) }
   have : Nonempty J := ⟨⟨V (Classical.arbitrary I), hV _, hEY _⟩⟩
-  have hJV : ∀ j : J, IsCompact ((j.val : Y.Opens) : Set Y) := fun j ↦ j.property.1
-  have hJdir : ∀ i j : J, ∃ l : J, ((l.val : Y.Opens) : Set Y) ⊆
-      ((i.val : Y.Opens) : Set Y) ∩ ((j.val : Y.Opens) : Set Y) := fun i j ↦
-    ⟨⟨i.val ⊓ j.val, i.property.1.inter_of_isOpen j.property.1 i.val.isOpen j.val.isOpen,
-      Set.subset_inter i.property.2 j.property.2⟩, le_rfl⟩
-  have hJE : E = ⋂ j : J, ((j.val : Y.Opens) : Set Y) := by
-    refine (Set.subset_iInter fun j ↦ j.property.2).antisymm fun x hx ↦ ?_
+  have hJV : ∀ j : J, IsCompact ((j.1 : Y.Opens) : Set Y) := fun j ↦ j.2.1
+  have hJdir : ∀ i j : J, ∃ l : J, ((l.1 : Y.Opens) : Set Y) ⊆
+      ((i.1 : Y.Opens) : Set Y) ∩ ((j.1 : Y.Opens) : Set Y) := fun i j ↦
+    ⟨⟨i.1 ⊓ j.1, i.2.1.inter_of_isOpen j.2.1 i.1.isOpen j.1.isOpen,
+      Set.subset_inter i.2.2 j.2.2⟩, le_rfl⟩
+  have hJE : E = ⋂ j : J, ((j.1 : Y.Opens) : Set Y) := by
+    refine (Set.subset_iInter fun j ↦ j.2.2).antisymm fun x hx ↦ ?_
     rw [hE]
     exact Set.mem_iInter.mpr fun i ↦ Set.mem_iInter.mp hx ⟨V i, hV i, hEY i⟩
   obtain ⟨w, hpush, hstage⟩ :=
-    isPushout_sectionsRingOnSubset_of_flat_of_directed H (fun j : J ↦ j.val) hJV hJdir E hJE
+    isPushout_sectionsRingOnSubset_of_flat_of_directed H (fun j : J ↦ j.1) hJV hJdir E hJE
   exact ⟨w, hpush, fun i ↦ hstage ⟨V i, hV i, hEY i⟩⟩
 
 end AlgebraicGeometry

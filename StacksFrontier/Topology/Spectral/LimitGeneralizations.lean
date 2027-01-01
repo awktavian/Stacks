@@ -2,7 +2,6 @@ module
 
 import StacksFrontier.Topology.Spectral.ConstructiblyClosed
 public import Mathlib.Topology.Spectral.ConstructibleTopology
-public import Mathlib.Topology.Spectral.Basic
 import Mathlib.Order.CompletePartialOrder
 import Mathlib.Combinatorics.Quiver.ReflQuiver
 public import Mathlib.Topology.Category.TopCat.Basic
@@ -103,7 +102,7 @@ theorem IsConstructible.isClosed_constructibleTopology [SpectralSpace X]
   -- clopens are closed under the finite Boolean operations.
   have hgen : ∀ U ∈ {U : Set X | IsOpen U ∧ IsRetrocompact U},
       @IsClopen X (constructibleTopology X) U := fun U ⟨hUopen, hUretro⟩ =>
-    hUretro.isCompact.isClopen_constructibleTopology_of_isOpen hUopen
+    hUretro.isCompact.isClopen_constructibleTopology hUopen
   exact @IsClopen.isClosed X (constructibleTopology X) S
     (@isClopen_of_mem_boolean_closure X (constructibleTopology X) _ hgen S hS)
 
@@ -126,7 +125,7 @@ theorem exists_directed_qcOpen_iInter_specGen.{u} {X : Type u} [TopologicalSpace
   -- Index by the quasi-compact open neighborhoods of `specGen E`, ordered by
   -- inclusion (so the order is codirected with lower bound `V ∩ W`).
   let I := {V : Set X // IsOpen V ∧ IsCompact V ∧ specGen E ⊆ V}
-  refine ⟨I, Subtype.preorder _, ?_, ?_, fun i => i.val, ?_, ?_, ?_, ?_⟩
+  refine ⟨I, Subtype.preorder _, ?_, ?_, fun i => i.1, ?_, ?_, ?_, ?_⟩
   · -- Nonempty: `Set.univ` is a quasi-compact open neighborhood (`X` is compact).
     exact ⟨⟨Set.univ, isOpen_univ, isCompact_univ, Set.subset_univ _⟩⟩
   · -- Codirected: lower bound `V ∩ W` is quasi-compact open (quasi-separatedness)
@@ -329,7 +328,7 @@ theorem spectralSpace_of_isLimit_diffDiagram [SpectralSpace X] [Nonempty I]
     exact spectralSpace_of_isClosed_constructibleTopology _
       (@IsClosed.inter X (⋂ i, U i) Eᶜ (constructibleTopology X)
         (@isClosed_iInter X I (constructibleTopology X) U fun i =>
-          ((hUcomp i).isClopen_constructibleTopology_of_isOpen (hUopen i)).1)
+          ((hUcomp i).isClopen_constructibleTopology (hUopen i)).1)
         (IsConstructible.isClosed_constructibleTopology hE.compl))
   have : CompactSpace c.pt := hhomeo.symm.compactSpace
   exact Topology.IsOpenEmbedding.spectralSpace (f := hhomeo) hhomeo.isOpenEmbedding

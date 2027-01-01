@@ -37,18 +37,19 @@ scheme presenting the fibre `X_s`. If `H¹(V, 𝓛|_V) = 0`, then the base chang
 * [Stacks Project, Tag 02UZ](https://stacks.math.columbia.edu/tag/02UZ)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 namespace AlgebraicGeometry
 
 attribute [local instance] HasDerivedCategory.standard
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {hZ : B.Contains integerBase}
 
@@ -80,7 +81,7 @@ theorem isZero_cohomology_baseChangeModule {X : CurveFamily B hZ}
     {s : (BigFppfOver.toScheme B integerBase hZ).obj X.base} {V : BigFppfOver B integerBase hZ}
     {v : V ⟶ CurveFamily.residuePoint B hZ X s} {q : yoneda.obj V ⟶ X.total.obj}
     (hq : CurveFamily.IsFibrePresentation B hZ X s v q)
-    (L : Space.Modules.{u, u} B integerBase hZ X.total.obj X.total.property)
+    (L : Space.Modules.{u, u} B integerBase hZ X.total.1 X.total.2)
     (h1 : haveI := hq.isProper
       IsZero (cohomologyOverField
         (((BigFppfOver.toScheme B integerBase hZ).obj X.base).residueField s)
@@ -99,18 +100,17 @@ theorem isZero_cohomology_baseChangeModule {X : CurveFamily B hZ}
         (by exact_mod_cast hdim) hn₁
     · obtain rfl : n = 1 := by lia
       exact h1
-  rw [ModuleCat.isZero_iff_subsingleton] at hn' ⊢
-  assumption
+  rwa [ModuleCat.isZero_iff_subsingleton] at hn' ⊢
 
 /-- **Cohomology and base change in degree zero at a fibre with vanishing `H¹`**: for an
 invertible module `𝓛` on the total space of a family of curves and a presentation `V` of the fibre
 `X_s` with `H¹(V, 𝓛|_V) = 0`, the base change map `s^*f_*𝓛 ⟶ f_{V,*}(𝓛|_V)` is an
 isomorphism. -/
 theorem isIso_moduleBaseChangeMap_fibre_of_isZero_cohomology_one (X : CurveFamily B hZ)
-    (L : Space.Modules.{u, u} B integerBase hZ X.total.obj X.total.property)
-    (hL : Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ X.total.obj)
+    (L : Space.Modules.{u, u} B integerBase hZ X.total.1 X.total.2)
+    (hL : Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ X.total.1)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (Space.smallEtaleRingedSite B integerBase hZ X.total.obj X.total.property).O)).property L)
+        (Space.smallEtaleRingedSite B integerBase hZ X.total.1 X.total.2).O)).property L)
     (s : (BigFppfOver.toScheme B integerBase hZ).obj X.base) {V : BigFppfOver B integerBase hZ}
     {v : V ⟶ CurveFamily.residuePoint B hZ X s} {q : yoneda.obj V ⟶ X.total.obj}
     (hq : CurveFamily.IsFibrePresentation B hZ X s v q)
@@ -142,10 +142,10 @@ invertible module `𝓛` on the total space of a family of curves and a presenta
 `X_s` with `H¹(V, 𝓛|_V) = 0`, the base change map `s^*f_*𝓛 ⟶ f_{V,*}(𝓛|_V)` is an
 epimorphism. -/
 theorem epi_moduleBaseChangeMap_fibre_of_isZero_cohomology_one (X : CurveFamily B hZ)
-    (L : Space.Modules.{u, u} B integerBase hZ X.total.obj X.total.property)
-    (hL : Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ X.total.obj)
+    (L : Space.Modules.{u, u} B integerBase hZ X.total.1 X.total.2)
+    (hL : Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ X.total.1)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (Space.smallEtaleRingedSite B integerBase hZ X.total.obj X.total.property).O)).property L)
+        (Space.smallEtaleRingedSite B integerBase hZ X.total.1 X.total.2).O)).property L)
     (s : (BigFppfOver.toScheme B integerBase hZ).obj X.base) {V : BigFppfOver B integerBase hZ}
     {v : V ⟶ CurveFamily.residuePoint B hZ X s} {q : yoneda.obj V ⟶ X.total.obj}
     (hq : CurveFamily.IsFibrePresentation B hZ X s v q)
@@ -157,7 +157,7 @@ theorem epi_moduleBaseChangeMap_fibre_of_isZero_cohomology_one (X : CurveFamily 
       (schemeSpaceMap (CurveFamily.residuePointMap B hZ X s)) (schemeSpaceMap v)
       (ObjectProperty.homMk q : schemeSpace V ⟶ X.total) (isPullback_fibre hq).w).app L) :=
   have := isIso_moduleBaseChangeMap_fibre_of_isZero_cohomology_one X L hL s hq h1
-  IsIso.epi_of_iso _
+  inferInstance
 
 end C1764Prereq
 

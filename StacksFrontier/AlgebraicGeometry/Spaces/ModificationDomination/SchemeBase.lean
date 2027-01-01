@@ -156,7 +156,7 @@ theorem exists_isAdmissibleBlowup_dominating_of_qcqs_scheme (W : BigFppfOver B S
       ((BigFppfOver.toScheme B S hS).map g) U₀ hU₀ inferInstance inferInstance
   -- the blowup of `W` in `K` is the blowup of the algebraic space along `Z_K`
   have hbl := isBlowupAlong_closedSubspaceOfIdeal_schemeSpaceMap W K hKfp
-  have hZpts : subspacePointSet B S hS (yoneda.obj W) (closedSubspaceOfIdeal W K).val =
+  have hZpts : subspacePointSet B S hS (yoneda.obj W) (closedSubspaceOfIdeal W K).1 =
       (subspacePointSet B S hS (yoneda.obj W) U)ᶜ := by
     rw [subspacePointSet_closedSubspaceOfIdeal, subspacePointSet,
       range_pointsMap_ι_openSubspaceOfPoints, ← Set.preimage_compl]
@@ -184,8 +184,8 @@ theorem exists_isAdmissibleBlowup_dominating_of_qcqs_scheme (W : BigFppfOver B S
   refine ⟨schemeSpace (blowUpObj W K), schemeSpaceMap (blowUpObjHom W K),
     ⟨closedSubspaceOfIdeal W K, isFinitePresentation_closedSubspaceOfIdeal W K hKfp,
       by
-        change Disjoint (subspacePointSet B S hS (yoneda.obj W) U)
-          (subspacePointSet B S hS (yoneda.obj W) (closedSubspaceOfIdeal W K).val)
+        show Disjoint (subspacePointSet B S hS (yoneda.obj W) U)
+          (subspacePointSet B S hS (yoneda.obj W) (closedSubspaceOfIdeal W K).1)
         rw [hZpts]
         exact disjoint_compl_right, hbl⟩, hqc, hdense, ?_⟩
   exact exists_comp_eq_of_isFlat hQ hP hX X.hom hf U hU _ hqc hdense

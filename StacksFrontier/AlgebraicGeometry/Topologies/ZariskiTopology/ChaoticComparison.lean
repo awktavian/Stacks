@@ -38,9 +38,6 @@ one, so the criterion transfers along that equivalence.
 * [Stacks Project, Tag 0F19](https://stacks.math.columbia.edu/tag/0F19)
 -/
 
-attribute [local instance]
-  AlgebraicGeometry.SmallAffineZariski.trivialModulesToAlmostChaotic_additive
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -196,7 +193,7 @@ private lemma essImage_almostChaotic_iff_isCSquareIso
       fun sq hsq => hF ⟨sq, hsq⟩)
     (almostChaoticDerivedPushforward B S hS O Rε) (almostChaoticDerivedUnit B S hS O Rε η)
     (isRightDerivedFunctor_almostChaoticDerivedUnit B S hS O Rε η)
-    (fun K' hK' a => isCSquareIso_almostChaotic_of_essImage B S hS O Rε η K' hK' _ a.property) K hK
+    (fun K' hK' a => isCSquareIso_almostChaotic_of_essImage B S hS O Rε η K' hK' _ a.2) K hK
 
 include η in
 /-- **Stacks 0F1L.** Let `𝒪` be a sheaf of rings for the Zariski topology on the affine opens of a
@@ -235,7 +232,7 @@ theorem essImage_iff_isZero_derivedSections_and_isCSquareIso
     exact ⟨M, ⟨(trivialModulesToAlmostChaoticDerived B S hS O).mapIso iso⟩⟩
   · rintro ⟨-, hsquares⟩
     obtain ⟨M, ⟨iso⟩⟩ := descent.mpr fun a =>
-      (isCSquareIso_trivial_iff_almostChaotic B S hS O _ K).mp (hsquares _ a.property)
+      (isCSquareIso_trivial_iff_almostChaotic B S hS O _ K).mp (hsquares _ a.2)
     have hiso : (trivialModulesToAlmostChaoticDerived B S hS O).obj (Rε.obj M) ≅
         (trivialModulesToAlmostChaoticDerived B S hS O).obj K := iso
     exact ⟨M, ⟨(trivialModulesToAlmostChaoticDerived B S hS O).preimageIso hiso⟩⟩

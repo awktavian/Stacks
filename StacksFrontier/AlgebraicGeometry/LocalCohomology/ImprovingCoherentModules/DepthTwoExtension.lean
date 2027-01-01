@@ -202,7 +202,7 @@ private lemma isIso_of_forall_stalkAb_isIso {Y : Scheme.{u}} {M N : Y.Modules} (
   let Ns : TopCat.Sheaf AddCommGrpCat.{u} Y := ⟨N.presheaf, N.isSheaf⟩
   let fs : Ms ⟶ Ns := ⟨f.mapPresheaf⟩
   have hstalks : ∀ y : Y,
-      IsIso ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} y).map fs.hom) := fun y => by
+      IsIso ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} y).map fs.1) := fun y => by
     simpa [fs] using h y
   have hfs : IsIso fs := TopCat.Presheaf.isIso_of_stalkFunctor_map_iso fs
   have hmap : IsIso f.mapPresheaf := by
@@ -227,7 +227,7 @@ private lemma isIso_restrict_of_forall_stalkAb_isIso (W : X.Opens) {M N : X.Modu
     TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} (W.ι y)).map g
   have hnat : m₁ ≫ m₂ = m₃ ≫ m₄ := by
     simpa [m₁, m₂, m₃, m₄] using κ.hom.naturality g
-  have : IsIso m₄ := hg (W.ι y) y.property
+  have : IsIso m₄ := hg (W.ι y) y.2
   have : IsIso (m₁ ≫ m₂) := by
     rw [hnat]
     infer_instance

@@ -72,6 +72,7 @@ namespace Stacks.SheafOfModules
 
 universe u
 
+attribute [local implicit_reducible] CategoryTheory.sheafCompose
 
 variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X)
 

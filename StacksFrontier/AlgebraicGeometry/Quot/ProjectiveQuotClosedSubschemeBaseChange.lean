@@ -124,34 +124,34 @@ section of `j_* 𝒪_{W}`, and in particular the unit section, whose annihilator
 theorem ideal_le_of_pushforwardUnit_hom {I J : X.IdealSheafData}
     (φ : (Scheme.Modules.pushforward I.subschemeι).obj (Scheme.unitModule I.subscheme) ⟶
       (Scheme.Modules.pushforward J.subschemeι).obj (Scheme.unitModule J.subscheme))
-    (U : X.affineOpens) (hφ : Function.Surjective (φ.app U.val)) :
+    (U : X.affineOpens) (hφ : Function.Surjective (φ.app U.1)) :
     I.ideal U ≤ J.ideal U := by
   intro x hx
-  have hx0 : I.subschemeι.app U.val x = 0 := by
+  have hx0 : I.subschemeι.app U.1 x = 0 := by
     rw [← RingHom.mem_ker, Scheme.IdealSheafData.ker_subschemeι_app]
     exact hx
   have hkill : ∀ s, x • s = (0 : Γ((Scheme.Modules.pushforward I.subschemeι).obj
-      (Scheme.unitModule I.subscheme), U.val)) := by
+      (Scheme.unitModule I.subscheme), U.1)) := by
     intro s
-    rw [smul_pushforwardUnit I U.val x s, hx0]
+    rw [smul_pushforwardUnit I U.1 x s, hx0]
     show (show Γ((Scheme.Modules.pushforward I.subschemeι).obj
-        (Scheme.unitModule I.subscheme), U.val) from
-      (0 : Γ(I.subscheme, I.subschemeι ⁻¹ᵁ U.val)) *
-        (show Γ(I.subscheme, I.subschemeι ⁻¹ᵁ U.val) from s)) = 0
+        (Scheme.unitModule I.subscheme), U.1) from
+      (0 : Γ(I.subscheme, I.subschemeι ⁻¹ᵁ U.1)) *
+        (show Γ(I.subscheme, I.subschemeι ⁻¹ᵁ U.1) from s)) = 0
     rw [zero_mul]
     rfl
   obtain ⟨s₀, hs₀⟩ := hφ (show Γ((Scheme.Modules.pushforward J.subschemeι).obj
-    (Scheme.unitModule J.subscheme), U.val) from
-      (1 : Γ(J.subscheme, J.subschemeι ⁻¹ᵁ U.val)))
-  have hlin : φ.app U.val (x • s₀) = x • φ.app U.val s₀ :=
-    (φ.val.app (op U.val)).hom.map_smul x s₀
+    (Scheme.unitModule J.subscheme), U.1) from
+      (1 : Γ(J.subscheme, J.subschemeι ⁻¹ᵁ U.1)))
+  have hlin : φ.app U.1 (x • s₀) = x • φ.app U.1 s₀ :=
+    (φ.val.app (op U.1)).hom.map_smul x s₀
   have hone : x • (show Γ((Scheme.Modules.pushforward J.subschemeι).obj
-      (Scheme.unitModule J.subscheme), U.val) from
-        (1 : Γ(J.subscheme, J.subschemeι ⁻¹ᵁ U.val))) = 0 := by
+      (Scheme.unitModule J.subscheme), U.1) from
+        (1 : Γ(J.subscheme, J.subschemeι ⁻¹ᵁ U.1))) = 0 := by
     rw [← hs₀, ← hlin, hkill s₀, map_zero]
-  rw [smul_pushforwardUnit J U.val x _] at hone
+  rw [smul_pushforwardUnit J U.1 x _] at hone
   rw [← Scheme.IdealSheafData.ker_subschemeι_app, RingHom.mem_ker]
-  have hmul : J.subschemeι.app U.val x * (1 : Γ(J.subscheme, J.subschemeι ⁻¹ᵁ U.val)) = 0 := hone
+  have hmul : J.subschemeι.app U.1 x * (1 : Γ(J.subscheme, J.subschemeι ⁻¹ᵁ U.1)) = 0 := hone
   rwa [mul_one] at hmul
 
 /-- **Two sheaves of ideals whose quotients of the structure sheaf are isomorphic as modules are
@@ -169,8 +169,8 @@ theorem eq_of_pushforwardUnit_iso {I J : X.IdealSheafData}
         (Scheme.Modules.pushforward J.subschemeι).obj (Scheme.unitModule J.subscheme))
       (U : X.affineOpens), I.ideal U ≤ J.ideal U := by
     intro I J e U
-    refine ideal_le_of_pushforwardUnit_hom e.hom U fun t => ⟨e.inv.app U.val t, ?_⟩
-    exact congrArg (fun φ => AddCommGrpCat.Hom.hom (Scheme.Modules.Hom.app φ U.val) t) e.inv_hom_id
+    refine ideal_le_of_pushforwardUnit_hom e.hom U fun t => ⟨e.inv.app U.1 t, ?_⟩
+    exact congrArg (fun φ => AddCommGrpCat.Hom.hom (Scheme.Modules.Hom.app φ U.1) t) e.inv_hom_id
   exact Scheme.IdealSheafData.ext (funext fun U => le_antisymm (key e U) (key e.symm U))
 
 end Stacks.IdealSheaf
@@ -233,7 +233,7 @@ theorem isPullback_subschemeOfFamily_baseChange (g : T' ⟶ T)
       IsPullback w
         (subschemeOfFamilyι (baseChange g K) hK' ≫ (projectiveSpaceOver n T' ↘ T'))
         (subschemeOfFamilyι K hK ≫ (projectiveSpaceOver n T ↘ T)) g := by
-  change ∃ w : (idealSheafDataOfFamily (baseChange g K) hK').subscheme ⟶
+  show ∃ w : (idealSheafDataOfFamily (baseChange g K) hK').subscheme ⟶
       (idealSheafDataOfFamily K hK).subscheme,
     IsPullback w
       ((idealSheafDataOfFamily (baseChange g K) hK').subschemeι ≫

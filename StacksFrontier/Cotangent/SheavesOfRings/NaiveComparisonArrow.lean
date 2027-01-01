@@ -112,8 +112,7 @@ variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
   (R A B : Sheaf J CommRingCat.{w}) (a : R ⟶ A) (φ : A ⟶ B)
   [Presheaf.IsLocallySurjective J φ.hom] (X : Cᵒᵖ)
 
-omit [HasWeakSheafify J CommRingCat.{w}]
-  [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
+omit [HasWeakSheafify J CommRingCat.{w}] in
 /-- The local conormal class is additive. -/
 theorem conormalClass_add (x y : kernelIdeal φ.hom X) :
     conormalClass.{v, u, w, z} J R A B a φ X (x + y) =
@@ -123,8 +122,7 @@ theorem conormalClass_add (x y : kernelIdeal φ.hom X) :
     (map_add (kernelIdeal φ.hom X).toCotangent x y)).trans
     (toAssociatedModule_add.{v, u, w, z} J A B φ (conormalPresheaf φ.hom) X _ _)
 
-omit [HasWeakSheafify J CommRingCat.{w}]
-  [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
+omit [HasWeakSheafify J CommRingCat.{w}] in
 /-- The local conormal class of the zero section is zero. -/
 theorem conormalClass_zero :
     conormalClass.{v, u, w, z} J R A B a φ X (0 : kernelIdeal φ.hom X) = 0 := by
@@ -146,8 +144,7 @@ theorem conormalClass_smul (p : A.obj.obj X) (x : kernelIdeal φ.hom X) :
       (quotient_mk_smul_cotangent (kernelIdeal φ.hom X) p _).symm
   · exact toAssociatedModule_smul.{v, u, w, z} J A B φ (conormalPresheaf φ.hom) X _ _
 
-omit [HasWeakSheafify J CommRingCat.{w}]
-  [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
+omit [HasWeakSheafify J CommRingCat.{w}] in
 /-- The local conormal class commutes with restriction of local sections. -/
 theorem conormalClass_map {X Y : Cᵒᵖ} (g : X ⟶ Y) (x : kernelIdeal φ.hom X)
     (y : kernelIdeal φ.hom Y) (h : (y : A.obj.obj Y) = A.obj.map g (x : A.obj.obj X)) :
@@ -237,7 +234,7 @@ theorem hom_ext_of_derivationEquiv (n : SimplexCategoryᵒᵖ) {M : targetModule
       ((cotangentSimplicialModule J f).derivationEquiv n M h₁).d x =
         ((cotangentSimplicialModule J f).derivationEquiv n M h₂).d x) : h₁ = h₂ :=
   ((cotangentSimplicialModule J f).derivationEquiv n M).injective
-    (PresheafOfModulesOfCommRing.Derivation.ext (funext fun U => AddMonoidHom.ext (hd U)))
+    (PresheafOfModules.Derivation.ext (funext fun U => AddMonoidHom.ext (hd U)))
 
 /-- A face of the standard resolution acts on derivations by precomposition. -/
 theorem derivationEquiv_delta (n : ℕ) (M : targetModules J B) (k : Fin (n + 2))
@@ -288,7 +285,7 @@ theorem tensorDifferentialSections_map {U V : Cᵒᵖ} (g : U ⟶ V)
         b ⊗ₜ[(resolutionTerm J f (op ⦋0⦌)).obj.obj V] ω)
     (map_one ((Stacks.Sites.Conormal.quotientPresheaf
       (resolutionAugmentation J f (op ⦋0⦌)).hom).map g).hom).symm
-    (PresheafOfModulesOfCommRing.DifferentialsConstruction.relativeDifferentials'_map_d
+    (PresheafOfModules.DifferentialsConstruction.relativeDifferentials'_map_d
       (resolutionBase J f (op ⦋0⦌)).hom g p).symm
 
 /-- The universal derivation `p ↦ 1 ⊗ d p` of `P₀` with values in the middle term

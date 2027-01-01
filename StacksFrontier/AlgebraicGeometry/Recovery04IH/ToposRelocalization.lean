@@ -18,21 +18,21 @@ is the identity on underlying sheaves of sets, so it is locally ringed (Stacks 0
 
 ## Main definitions
 
-* `AlgebraicGeometry.RingedSite.toStacks04H9`: a ringed topos read in the single-universe
+* `AlgebraicGeometry.RingedTopos.toStacks04H9`: a ringed topos read in the single-universe
   presentation `Stacks.Sheaves.LocallyRingedTopos.RingedTopos`.
-* `AlgebraicGeometry.RingedSite.relocalizationMorphismOfTopoi`: relocalization as a morphism
+* `AlgebraicGeometry.RingedTopos.relocalizationMorphismOfTopoi`: relocalization as a morphism
   of topoi.
-* `AlgebraicGeometry.RingedSite.relocalizationInverseImageCommRingIso`: the identification of
+* `AlgebraicGeometry.RingedTopos.relocalizationInverseImageCommRingIso`: the identification of
   the inverse image of the structure sheaf of the localization at `F` with the structure sheaf
   of the localization at `G`.
-* `AlgebraicGeometry.RingedSite.sheafRelocalizationMorphism`: relocalization as a morphism of
+* `AlgebraicGeometry.RingedTopos.relocalizationMorphism`: relocalization as a morphism of
   ringed topoi.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSite.relocalization_fSharp_inverseImage`: the structure map of the
+* `AlgebraicGeometry.RingedTopos.relocalization_fSharp_inverseImage`: the structure map of the
   relocalization, in inverse-image form, is that identification.
-* `AlgebraicGeometry.RingedSite.sheafRelocalizationMorphism_isLocallyRinged`: **Stacks 04IH (6)**,
+* `AlgebraicGeometry.RingedTopos.relocalizationMorphism_isLocallyRinged`: **Stacks 04IH (6)**,
   the relocalization morphism of Stacks 04J4 is locally ringed.
 
 ## Implementation notes
@@ -41,7 +41,7 @@ Postcomposition of sections and its continuity and cocontinuity are **not** rede
 they are `Stacks.Sheaves.LocalizedRingedTopos.elementPostcomp` and its two companions in
 `StacksFrontier/Algebra/Category/ModuleCat/Sheaf/PushforwardRightExact.lean`. Those are stated for
 `Stacks.Sheaves.LocallyRingedTopos.RingedTopos`, which carries the same three fields as
-`AlgebraicGeometry.RingedSite.{u, u, u}` — a site, a topology and a `CommRingCat`-valued
+`AlgebraicGeometry.RingedTopos.{u, u, u}` — a site, a topology and a `CommRingCat`-valued
 structure sheaf, all in one universe — so `toStacks04H9` is a reassociation of the fields and
 the site of elements, its topology and the postcomposition functor are literally the same
 objects on both sides. The functor itself does not mention the ringed topos at all: it is
@@ -55,7 +55,7 @@ object of an element. This is `relocalizationRingIso`, which is `Iso.refl`.
 The structure map is given in direct-image form, as `AlgebraicGeometry.RingedToposHom` takes it,
 and `relocalization_fSharp_inverseImage` recovers the comparison; this matches
 `AlgebraicGeometry.RingedSite.relocalizationRingedToposHom` and
-`AlgebraicGeometry.RingedSite.sheafLocalizationMorphism`. That the units square is then a square of
+`AlgebraicGeometry.RingedTopos.localizationMorphism`. That the units square is then a square of
 identities is the observation recorded in
 `StacksFrontier/AlgebraicGeometry/Recovery04IH/LocalizationMorphismsLocallyRinged.lean`.
 
@@ -74,16 +74,16 @@ open Stacks.Sheaves.LocalizedRingedTopos
 
 universe v u
 
-namespace AlgebraicGeometry.RingedSite
+namespace AlgebraicGeometry.RingedTopos
 
 /-- A ringed topos with all three universes equal, read as a
   `Stacks.Sheaves.LocallyRingedTopos.RingedTopos`: the same
 site, topology and structure sheaf. -/
-abbrev toStacks04H9 (X : RingedSite.{u, u, u}) : Stacks.Sheaves.LocallyRingedTopos.RingedTopos.{u}
+abbrev toStacks04H9 (X : RingedTopos.{u, u, u}) : Stacks.Sheaves.LocallyRingedTopos.RingedTopos.{u}
   :=
   { C := X.C, J := X.J, O := X.O }
 
-variable (X : RingedSite.{u, v, v}) {G F : X.Topos}
+variable (X : RingedTopos.{v, u, v}) {G F : X.Topos}
 
 /-- Postcomposition of sections is continuous for the two restricted topologies. This is
 `Stacks.Sheaves.LocalizedRingedTopos.elementPostcomp_isContinuous` for sites whose objects lie in
@@ -113,7 +113,7 @@ theorem isContinuous_elementPostcomp (s : G ⟶ F) :
           exact congrArg _ (hx h₁ h₂ hg₁ hg₂ hcomp) }
   · refine ⟨fun {U T} hT ↦ ?_⟩
     change T ∈ (CostructuredArrow.proj yoneda G.obj).restrictedTopology X.J U at hT
-    change _ ∈ (CostructuredArrow.proj yoneda F.obj).restrictedTopology X.J _
+    show _ ∈ (CostructuredArrow.proj yoneda F.obj).restrictedTopology X.J _
     rw [CategoryTheory.Stacks.Topos.Localized.restrictedTopology_eq_topology] at hT ⊢
     refine X.J.superset_covering ?_ hT
     rintro V g ⟨W, a, b, ha, rfl⟩
@@ -127,7 +127,7 @@ theorem isCocontinuous_elementPostcomp (s : G ⟶ F) :
     (CostructuredArrow.map s.hom).IsCocontinuous (elementTopology X G) (elementTopology X F) where
   cover_lift {U S} hS := by
     change S ∈ (CostructuredArrow.proj yoneda F.obj).restrictedTopology X.J _ at hS
-    change _ ∈ (CostructuredArrow.proj yoneda G.obj).restrictedTopology X.J U
+    show _ ∈ (CostructuredArrow.proj yoneda G.obj).restrictedTopology X.J U
     rw [CategoryTheory.Stacks.Topos.Localized.restrictedTopology_eq_topology] at hS ⊢
     refine X.J.superset_covering ?_ hS
     intro V g hg
@@ -174,7 +174,7 @@ postcomposition of sections, and the structure map is the canonical identificati
 inverse image of the structure sheaf of the localization at `F` with that of the localization
 at `G`. -/
 @[stacks 04J4 "the upper edge `(j, j♯)` of the relocalization triangle"]
-noncomputable def sheafRelocalizationMorphism (s : G ⟶ F) :
+noncomputable def relocalizationMorphism (s : G ⟶ F) :
     RingedToposHom (localizedRingedTopos X G) (localizedRingedTopos X F) where
   toToposHom := X.relocalizationMorphismOfTopoi s
   fSharp := (commRingImageAdjunction (X.relocalizationMorphismOfTopoi s)).homEquiv _ _
@@ -183,17 +183,17 @@ noncomputable def sheafRelocalizationMorphism (s : G ⟶ F) :
 /-- **Stacks 04J4.** The structure map of the relocalization, in inverse-image form, is the
 canonical identification of the two localized structure sheaves. -/
 theorem relocalization_fSharp_inverseImage (s : G ⟶ F) :
-    (X.sheafRelocalizationMorphism s).fSharpInverseImage =
+    (X.relocalizationMorphism s).fSharpInverseImage =
       (X.relocalizationInverseImageCommRingIso s).hom :=
   Equiv.symm_apply_apply _ _
 
 /-- The structure map of the relocalization of a ringed topos is the identity on underlying
 sheaves of sets. -/
-theorem fSharpSet_sheafRelocalizationMorphism (s : G ⟶ F) :
-    RingedToposHom.fSharpSet (X.sheafRelocalizationMorphism s) =
-      𝟙 ((X.sheafRelocalizationMorphism s).toToposHom.inverseImage.obj
+theorem fSharpSet_relocalizationMorphism (s : G ⟶ F) :
+    RingedToposHom.fSharpSet (X.relocalizationMorphism s) =
+      𝟙 ((X.relocalizationMorphism s).toToposHom.inverseImage.obj
         ((localizedRingedTopos X F).forgetRing.obj (localizedRingedTopos X F).O)) :=
-  (RingedToposHom.fSharpInverseImage_forget_homEquiv (X.sheafRelocalizationMorphism s)).symm.trans
+  (RingedToposHom.fSharpInverseImage_forget_homEquiv (X.relocalizationMorphism s)).symm.trans
     ((congrArg (localizedRingedTopos X G).forgetRing.map
       (X.relocalization_fSharp_inverseImage s)).trans rfl)
 
@@ -203,12 +203,12 @@ along a morphism `s : G ⟶ F` of sheaves, is a morphism of locally ringed topoi
 map is the identity on underlying sheaves of sets and the inverse image of the units subsheaf is
 the units subsheaf, so the units square is a square of identities. -/
 @[stacks 04IH "(6): the morphism `(j, j♯)` of 04J4 is a morphism of locally ringed topoi"]
-theorem sheafRelocalizationMorphism_isLocallyRinged (s : G ⟶ F) :
-    (X.sheafRelocalizationMorphism s).IsLocallyRinged := by
+theorem relocalizationMorphism_isLocallyRinged (s : G ⟶ F) :
+    (X.relocalizationMorphism s).IsLocallyRinged := by
   refine ⟨𝟙 _, ?_⟩
-  rw [X.fSharpSet_sheafRelocalizationMorphism s]
+  rw [X.fSharpSet_relocalizationMorphism s]
   exact IsPullback.of_id_fst
 
-end AlgebraicGeometry.RingedSite
+end AlgebraicGeometry.RingedTopos
 
 end

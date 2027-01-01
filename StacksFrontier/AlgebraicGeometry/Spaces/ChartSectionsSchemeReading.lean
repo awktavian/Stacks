@@ -39,24 +39,11 @@ section back to the section it came from.
 * `AlgebraicGeometry.Space.chartSectionsReadingEquiv_smul`: θ is linear over the functions on the
   chart.
 
-## Implementation notes
-
-The global sections of the reading of a module `P` on `yoneda.obj T` are its sections over
-`readingTopChart T` by definition, but checking that unfolds the reading down to a restriction of
-scalars along an identity, which is expensive when the sections of `P` are opaque; those of a
-pullback of modules are the sections of a sealed sheafification. So equations between sections of
-the inverse image are proved at the spelling `((modulePullback ψ).obj N).val.obj`, and carried to
-the global sections of the reading only through `readingTopSectionsAddEquiv` and its
-characterisations `readingTopSectionsAddEquiv_apply` and `readingTopSectionsAddEquiv_naturality`,
-which make that identification once, for a variable module.
-
 ## References
 
 * [Stacks Project, Tag 03LW](https://stacks.math.columbia.edu/tag/03LW)
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
-
-attribute [local instance] AlgebraicGeometry.Space.moduleChartSections
 
 @[expose] public noncomputable section
 
@@ -88,13 +75,13 @@ abbrev readingTopChartMap (T : BigFppfOver B S hS) :
 variable {Y : AlgebraicSpaces B S hS}
 
 /-- The square of `AlgebraicGeometry.Space.readingChartDiagram` commutes. -/
-theorem readingChartDiagram_comm (V : SmallEtale B S hS Y.obj) {T : BigFppfOver B S hS}
-    (v : T ⟶ (SmallEtale.toOver B S hS Y.obj).obj V)
-    {ψ : representedAlgebraicSpace B S hS T ⟶ Y} (hψ : ψ.hom = yoneda.map v ≫ V.obj.hom) :
-    (readingTopChart T).obj.hom ≫ ψ.hom =
-      yoneda.map (readingTopChartMap T ≫ v) ≫ V.obj.hom := by
+theorem readingChartDiagram_comm (V : SmallEtale B S hS Y.1) {T : BigFppfOver B S hS}
+    (v : T ⟶ (SmallEtale.toOver B S hS Y.1).obj V)
+    {ψ : representedAlgebraicSpace B S hS T ⟶ Y} (hψ : ψ.hom = yoneda.map v ≫ V.1.hom) :
+    (readingTopChart T).1.hom ≫ ψ.hom =
+      yoneda.map (readingTopChartMap T ≫ v) ≫ V.1.hom := by
   rw [hψ, Functor.map_comp, Category.assoc,
-    show yoneda.map (readingTopChartMap T) = (readingTopChart T).obj.hom from
+    show yoneda.map (readingTopChartMap T) = (readingTopChart T).1.hom from
       yoneda.map_preimage _]
 
 /-- The morphism from the top chart to the identity chart is an isomorphism. -/
@@ -108,68 +95,35 @@ instance isIso_readingTopChartToIdChart (T : BigFppfOver B S hS) :
   infer_instance
 
 /-- The chart diagram of `v : T ⟶ V` over `ψ`. -/
-def readingChartDiagram (V : SmallEtale B S hS Y.obj) {T : BigFppfOver B S hS}
-    (v : T ⟶ (SmallEtale.toOver B S hS Y.obj).obj V)
-    {ψ : representedAlgebraicSpace B S hS T ⟶ Y} (hψ : ψ.hom = yoneda.map v ≫ V.obj.hom) :
-    ChartDiagram B S hS (yoneda.obj T) Y.obj ψ.hom :=
+def readingChartDiagram (V : SmallEtale B S hS Y.1) {T : BigFppfOver B S hS}
+    (v : T ⟶ (SmallEtale.toOver B S hS Y.1).obj V)
+    {ψ : representedAlgebraicSpace B S hS T ⟶ Y} (hψ : ψ.hom = yoneda.map v ≫ V.1.hom) :
+    ChartDiagram B S hS (yoneda.obj T) Y.1 ψ.hom :=
   ⟨readingTopChart T, V, readingTopChartMap T ≫ v, readingChartDiagram_comm V v hψ⟩
-
-/-- **The global sections of the reading of a module on `yoneda.obj T` are its sections over
-`readingTopChart T`.**  This is the identity of the underlying type; it is stated for a variable
-module, so that the definitional unfolding is paid once here. -/
-def readingTopSectionsAddEquiv (T : BigFppfOver B S hS)
-    (P : SheafOfModules.{u} (representedStructureRingSheaf B S hS T)) :
-    P.val.obj (op (readingTopChart T)) ≃+ Γ(representedZariskiModule B S hS T P, ⊤) where
-  toFun a := a
-  invFun a := a
-  left_inv _ := rfl
-  right_inv _ := rfl
-  map_add' _ _ := rfl
-
-/-- `readingTopSectionsAddEquiv` is the identity on elements. -/
-theorem readingTopSectionsAddEquiv_apply (T : BigFppfOver B S hS)
-    (P : SheafOfModules.{u} (representedStructureRingSheaf B S hS T))
-    (a : P.val.obj (op (readingTopChart T))) :
-    readingTopSectionsAddEquiv T P a = a :=
-  rfl
 
 /-- **The section of the reading attached to a section over a chart**: for a represented point
 `ψ` of `Y` factoring through an étale chart `V` along `v`, the chart section of `ψ^*N` at the top
-chart, read as a global section of the reading of `N` along `ψ` through
-`readingTopSectionsAddEquiv`. -/
-def chartReadingSection (N : Modules.{u, u} B S hS Y.obj Y.property) (V : SmallEtale B S hS Y.obj)
-    {T : BigFppfOver B S hS} (v : T ⟶ (SmallEtale.toOver B S hS Y.obj).obj V)
-    {ψ : representedAlgebraicSpace B S hS T ⟶ Y} (hψ : ψ.hom = yoneda.map v ≫ V.obj.hom)
+chart, which is a global section of the reading of `N` along `ψ`. -/
+def chartReadingSection (N : Modules.{u, u} B S hS Y.1 Y.2) (V : SmallEtale B S hS Y.1)
+    {T : BigFppfOver B S hS} (v : T ⟶ (SmallEtale.toOver B S hS Y.1).obj V)
+    {ψ : representedAlgebraicSpace B S hS T ⟶ Y} (hψ : ψ.hom = yoneda.map v ≫ V.1.hom)
     (x : N.val.obj (op V)) : Γ(schemeReading N ψ, ⊤) :=
-  readingTopSectionsAddEquiv T ((modulePullback B S hS ψ).obj N)
-    (modulePullbackChartSection B S hS ψ N (readingChartDiagram V v hψ) x)
-
-/-- `chartReadingSection` is the chart section at the reading diagram, read through
-`readingTopSectionsAddEquiv`. -/
-theorem chartReadingSection_eq (N : Modules.{u, u} B S hS Y.obj Y.property) (V : SmallEtale B S
-    hS Y.obj)
-    {T : BigFppfOver B S hS} (v : T ⟶ (SmallEtale.toOver B S hS Y.obj).obj V)
-    {ψ : representedAlgebraicSpace B S hS T ⟶ Y} (hψ : ψ.hom = yoneda.map v ≫ V.obj.hom)
-    (x : N.val.obj (op V)) :
-    chartReadingSection N V v hψ x =
-      readingTopSectionsAddEquiv T ((modulePullback B S hS ψ).obj N)
-        (modulePullbackChartSection B S hS ψ N (readingChartDiagram V v hψ) x) :=
-  rfl
+  modulePullbackChartSection B S hS ψ N (readingChartDiagram V v hψ) x
 
 /-- The structure morphism of a chart, as the chart diagram of the identity. -/
-theorem chartToSpace_hom_eq (W : SmallEtale B S hS Y.obj) :
-    (chartToSpace B S hS Y W).hom = yoneda.map (𝟙 _) ≫ W.obj.hom := by
+theorem chartToSpace_hom_eq (W : SmallEtale B S hS Y.1) :
+    (chartToSpace B S hS Y W).hom = yoneda.map (𝟙 _) ≫ W.1.hom := by
   rw [CategoryTheory.Functor.map_id, Category.id_comp]; rfl
 
 /-- The chart morphism from the postcomposed top chart to `W`. -/
-abbrev readingTopChartPostcomp (W : SmallEtale B S hS Y.obj) :
+abbrev readingTopChartPostcomp (W : SmallEtale B S hS Y.1) :
     (smallEtalePostcomp B S hS (chartToSpace B S hS Y W) (isEtale_chartToSpace B S hS Y W)).obj
       (readingTopChart (chartFppfObject B S hS Y W)) ⟶ W :=
   (smallEtalePostcomp B S hS (chartToSpace B S hS Y W) (isEtale_chartToSpace B S hS Y W)).map
     (readingTopChartToIdChart (chartFppfObject B S hS Y W))
 
 /-- The postcomposed top chart is isomorphic to the chart. -/
-instance isIso_readingTopChartPostcomp (W : SmallEtale B S hS Y.obj) :
+instance isIso_readingTopChartPostcomp (W : SmallEtale B S hS Y.1) :
     IsIso (readingTopChartPostcomp W) :=
   ((smallEtalePostcomp B S hS (chartToSpace B S hS Y W)
     (isEtale_chartToSpace B S hS Y W)).mapIso
@@ -198,28 +152,26 @@ theorem chartReading_presheaf_map_hom_inv_apply {C : Type*} [Category C] {R : C�
 
 /-- The two components of an isomorphism of modules are inverse on sections. -/
 theorem chartReading_iso_inv_hom_val_app {Z : AlgebraicSpaces B S hS}
-    {M₁ M₂ : Modules.{u, u} B S hS Z.obj Z.property} (e : M₁ ≅ M₂)
-    (W : (smallEtaleRingedSite B S hS Z.obj Z.property).Cᵒᵖ) (z : M₂.val.obj W) :
+    {M₁ M₂ : Modules.{u, u} B S hS Z.1 Z.2} (e : M₁ ≅ M₂)
+    (W : (smallEtaleRingedSite B S hS Z.1 Z.2).Cᵒᵖ) (z : M₂.val.obj W) :
     e.hom.val.app W (e.inv.val.app W z) = z :=
   (comp_val_app_apply B S hS e.inv e.hom W z).symm.trans
     (congrArg (fun m : M₂ ⟶ M₂ ↦ m.val.app W z) e.inv_hom_id)
 
 /-- The inverse of an isomorphism of modules undoes it on sections. -/
 theorem chartReading_iso_hom_inv_val_app {Z : AlgebraicSpaces B S hS}
-    {M₁ M₂ : Modules.{u, u} B S hS Z.obj Z.property} (e : M₁ ≅ M₂)
-    (W : (smallEtaleRingedSite B S hS Z.obj Z.property).Cᵒᵖ) (z : M₁.val.obj W) :
+    {M₁ M₂ : Modules.{u, u} B S hS Z.1 Z.2} (e : M₁ ≅ M₂)
+    (W : (smallEtaleRingedSite B S hS Z.1 Z.2).Cᵒᵖ) (z : M₁.val.obj W) :
     e.inv.val.app W (e.hom.val.app W z) = z :=
   chartReading_iso_inv_hom_val_app e.symm W z
 
 /-- The comparison of Stacks 03LW at a chart. -/
-abbrev chartEtaleComparison (N : Modules.{u, u} B S hS Y.obj Y.property) (W : SmallEtale B S hS
-    Y.obj) :=
+abbrev chartEtaleComparison (N : Modules.{u, u} B S hS Y.1 Y.2) (W : SmallEtale B S hS Y.1) :=
   (modulePullbackIsoEtaleModulePullback B S hS (chartToSpace B S hS Y W)
     (isEtale_chartToSpace B S hS Y W)).app N
 
 /-- The section of the étale restriction over the top chart attached to a section over `W`. -/
-abbrev chartEtaleTopSection (N : Modules.{u, u} B S hS Y.obj Y.property) (W : SmallEtale B S
-    hS Y.obj)
+abbrev chartEtaleTopSection (N : Modules.{u, u} B S hS Y.1 Y.2) (W : SmallEtale B S hS Y.1)
     (x : N.val.obj (op W)) :
     ((etaleModulePullback B S hS (chartToSpace B S hS Y W)
       (isEtale_chartToSpace B S hS Y W)).obj N).val.obj
@@ -227,16 +179,14 @@ abbrev chartEtaleTopSection (N : Modules.{u, u} B S hS Y.obj Y.property) (W : Sm
   N.val.map (readingTopChartPostcomp W).op x
 
 /-- Restricting back along the inverse undoes `chartEtaleTopSection`. -/
-theorem chartEtaleTopSection_inv (N : Modules.{u, u} B S hS Y.obj Y.property) (W : SmallEtale B S
-    hS Y.obj)
+theorem chartEtaleTopSection_inv (N : Modules.{u, u} B S hS Y.1 Y.2) (W : SmallEtale B S hS Y.1)
     (x : N.val.obj (op W)) :
     N.val.map (inv (readingTopChartPostcomp W)).op (chartEtaleTopSection N W x) = x :=
   chartReading_presheaf_map_inv_hom_apply N.val (readingTopChartPostcomp W)
     (isIso_readingTopChartPostcomp W) x
 
 /-- `chartEtaleTopSection` undoes the restriction along the inverse. -/
-theorem chartEtaleTopSection_inv' (N : Modules.{u, u} B S hS Y.obj Y.property) (W : SmallEtale B S
-    hS Y.obj)
+theorem chartEtaleTopSection_inv' (N : Modules.{u, u} B S hS Y.1 Y.2) (W : SmallEtale B S hS Y.1)
     (z : ((etaleModulePullback B S hS (chartToSpace B S hS Y W)
       (isEtale_chartToSpace B S hS Y W)).obj N).val.obj
         (op (readingTopChart (chartFppfObject B S hS Y W)))) :
@@ -244,16 +194,34 @@ theorem chartEtaleTopSection_inv' (N : Modules.{u, u} B S hS Y.obj Y.property) (
   chartReading_presheaf_map_hom_inv_apply N.val (readingTopChartPostcomp W)
     (isIso_readingTopChartPostcomp W) z
 
+/-- **The global sections of the reading of a module on `yoneda.obj T` are its sections over
+`readingTopChart T`.**  This is the identity of the underlying type; it is stated for a variable
+module, so that the definitional unfolding is paid once here. -/
+def readingTopSectionsAddEquiv (T : BigFppfOver B S hS)
+    (P : SheafOfModules.{u} (representedStructureRingSheaf B S hS T)) :
+    P.val.obj (op (readingTopChart T)) ≃+ Γ(representedZariskiModule B S hS T P, ⊤) where
+  toFun a := a
+  invFun a := a
+  left_inv _ := rfl
+  right_inv _ := rfl
+  map_add' _ _ := rfl
+
+/-- `readingTopSectionsAddEquiv` is the identity on elements. -/
+theorem readingTopSectionsAddEquiv_apply (T : BigFppfOver B S hS)
+    (P : SheafOfModules.{u} (representedStructureRingSheaf B S hS T))
+    (a : P.val.obj (op (readingTopChart T))) :
+    readingTopSectionsAddEquiv T P a = a :=
+  rfl
+
 /-- `chartEtaleTopSection` is additive. -/
-theorem chartEtaleTopSection_add (N : Modules.{u, u} B S hS Y.obj Y.property) (W : SmallEtale B S
-    hS Y.obj)
+theorem chartEtaleTopSection_add (N : Modules.{u, u} B S hS Y.1 Y.2) (W : SmallEtale B S hS Y.1)
     (x y : N.val.obj (op W)) :
     chartEtaleTopSection N W (x + y) = chartEtaleTopSection N W x + chartEtaleTopSection N W y :=
   (N.val.map (readingTopChartPostcomp W).op).hom.map_add x y
 
 /-- The inverse of the comparison of Stacks 03LW is additive on top sections. -/
-theorem chartEtaleComparison_inv_add (N : Modules.{u, u} B S hS Y.obj Y.property)
-    (W : SmallEtale B S hS Y.obj)
+theorem chartEtaleComparison_inv_add (N : Modules.{u, u} B S hS Y.1 Y.2)
+    (W : SmallEtale B S hS Y.1)
     (a b : ((etaleModulePullback B S hS (chartToSpace B S hS Y W)
       (isEtale_chartToSpace B S hS Y W)).obj N).val.obj
         (op (readingTopChart (chartFppfObject B S hS Y W)))) :
@@ -265,21 +233,18 @@ theorem chartEtaleComparison_inv_add (N : Modules.{u, u} B S hS Y.obj Y.property
   ((chartEtaleComparison N W).inv.val.app
     (op (readingTopChart (chartFppfObject B S hS Y W)))).hom.map_add a b
 
-/-- **`readingTopSectionsAddEquiv` is natural in the module**: through the two identifications, a
-morphism of modules on `yoneda.obj T` on global sections is its component at `readingTopChart T`. -/
-theorem readingTopSectionsAddEquiv_naturality (T : BigFppfOver B S hS)
+/-- A morphism of modules on `yoneda.obj T`, read on global sections, is its component at
+`readingTopChart T`. -/
+theorem readingTopSectionsAddEquiv_map (T : BigFppfOver B S hS)
     {P P' : SheafOfModules.{u} (representedStructureRingSheaf B S hS T)} (k : P ⟶ P')
     (a : P.val.obj (op (readingTopChart T))) :
-    readingTopSectionsAddEquiv T P' (k.val.app (op (readingTopChart T)) a) =
-      ((SmallEtale.restrictModule (associatedBigEtaleSite B) ((BigFppfOver.toScheme B S hS).obj T)
-          T.left.property).map
-        ((representedSmallEtaleModuleEquivalence B S hS T).inverse.map k)).app ⊤
-        (readingTopSectionsAddEquiv T P a) :=
+    ((SmallEtale.restrictModule (associatedBigEtaleSite B) ((BigFppfOver.toScheme B S hS).obj T)
+        T.left.property).map ((representedSmallEtaleModuleEquivalence B S hS T).inverse.map k)).app
+        ⊤ a = k.val.app (op (readingTopChart T)) a :=
   rfl
 
 /-- The sections over `W` are the sections of the inverse image over the top chart. -/
-def chartTopSectionsAddEquiv (N : Modules.{u, u} B S hS Y.obj Y.property) (W : SmallEtale B S
-    hS Y.obj) :
+def chartTopSectionsAddEquiv (N : Modules.{u, u} B S hS Y.1 Y.2) (W : SmallEtale B S hS Y.1) :
     N.val.obj (op W) ≃+ ((modulePullback B S hS (chartToSpace B S hS Y W)).obj N).val.obj
       (op (readingTopChart (chartFppfObject B S hS Y W))) where
   toFun x := (chartEtaleComparison N W).inv.val.app
@@ -308,88 +273,62 @@ def chartTopSectionsAddEquiv (N : Modules.{u, u} B S hS Y.obj Y.property) (W : S
 /-- **The sections of a module over an étale chart are the global sections of its reading on
 the scheme of the chart**, additively: the chart section at the top chart, through the comparison
 of Stacks 03LW. -/
-def chartSectionsReadingEquiv (N : Modules.{u, u} B S hS Y.obj Y.property) (W : SmallEtale B S
-    hS Y.obj) :
+def chartSectionsReadingEquiv (N : Modules.{u, u} B S hS Y.1 Y.2) (W : SmallEtale B S hS Y.1) :
     N.val.obj (op W) ≃+ Γ(schemeReading N (chartToSpace B S hS Y W), ⊤) :=
   (chartTopSectionsAddEquiv N W).trans (readingTopSectionsAddEquiv (chartFppfObject B S hS Y W)
     ((modulePullback B S hS (chartToSpace B S hS Y W)).obj N))
 
 /-- The chart section at the top chart, through the étale-unit diagram, is the chart section at
 the reading diagram. -/
-theorem modulePullbackChartSection_etaleUnit_readingTopChart (N : Modules.{u, u} B S hS Y.obj
-    Y.property)
-    (W : SmallEtale B S hS Y.obj) (x : N.val.obj (op W)) :
+theorem modulePullbackChartSection_etaleUnit_readingTopChart (N : Modules.{u, u} B S hS Y.1 Y.2)
+    (W : SmallEtale B S hS Y.1) (x : N.val.obj (op W)) :
     modulePullbackChartSection B S hS (chartToSpace B S hS Y W) N
         (ChartDiagram.etaleUnit B S hS (chartToSpace B S hS Y W) (isEtale_chartToSpace B S hS Y W)
           (readingTopChart (chartFppfObject B S hS Y W)))
         (chartEtaleTopSection N W x) =
-      modulePullbackChartSection B S hS (chartToSpace B S hS Y W) N
-        (readingChartDiagram W (𝟙 _) (chartToSpace_hom_eq W)) x := by
+      chartReadingSection N W (𝟙 _) (chartToSpace_hom_eq W) x := by
   refine (modulePullbackChartSection_naturality B S hS (chartToSpace B S hS Y W) N
     (readingChartDiagram W (𝟙 _) (chartToSpace_hom_eq W))
     (ChartDiagram.etaleUnit B S hS (chartToSpace B S hS Y W) (isEtale_chartToSpace B S hS Y W)
       (readingTopChart (chartFppfObject B S hS Y W)))
     (𝟙 _) (readingTopChartPostcomp W) ?_ x).trans ?_
-  · change 𝟙 _ ≫ (readingTopChartMap (chartFppfObject B S hS Y W) ≫ 𝟙 _) =
+  · show 𝟙 _ ≫ (readingTopChartMap (chartFppfObject B S hS Y W) ≫ 𝟙 _) =
       𝟙 _ ≫ readingTopChartMap (chartFppfObject B S hS Y W)
     rw [Category.comp_id]
   · exact chartReading_presheaf_map_id_apply _ _ _
 
-/-- The identification of the sections over `W` with the sections of the inverse image over the
-top chart is the chart section at the reading diagram. -/
-theorem chartTopSectionsAddEquiv_apply (N : Modules.{u, u} B S hS Y.obj Y.property)
-    (W : SmallEtale B S hS Y.obj) (x : N.val.obj (op W)) :
-    chartTopSectionsAddEquiv N W x =
-      modulePullbackChartSection B S hS (chartToSpace B S hS Y W) N
-        (readingChartDiagram W (𝟙 _) (chartToSpace_hom_eq W)) x :=
-  (congrArg (fun z ↦ (chartEtaleComparison N W).inv.val.app
+/-- **θ is the chart section at the top chart.** -/
+theorem chartSectionsReadingEquiv_apply (N : Modules.{u, u} B S hS Y.1 Y.2)
+    (W : SmallEtale B S hS Y.1) (x : N.val.obj (op W)) :
+    chartSectionsReadingEquiv N W x =
+      chartReadingSection N W (𝟙 _) (chartToSpace_hom_eq W) x := by
+  refine Eq.trans ?_ (modulePullbackChartSection_etaleUnit_readingTopChart N W x)
+  refine Eq.trans ?_ (chartReading_iso_hom_inv_val_app (chartEtaleComparison N W)
+    (op (readingTopChart (chartFppfObject B S hS Y W))) _)
+  exact congrArg (fun z ↦ (chartEtaleComparison N W).inv.val.app
       (op (readingTopChart (chartFppfObject B S hS Y W))) z)
     (modulePullbackIsoEtaleModulePullback_hom_modulePullbackChartSection_etaleUnit B S hS
       (chartToSpace B S hS Y W) (isEtale_chartToSpace B S hS Y W) N
-      (readingTopChart (chartFppfObject B S hS Y W)) (chartEtaleTopSection N W x)).symm).trans
-    ((chartReading_iso_hom_inv_val_app (chartEtaleComparison N W)
-        (op (readingTopChart (chartFppfObject B S hS Y W))) _).trans
-      (modulePullbackChartSection_etaleUnit_readingTopChart N W x))
-
-/-- The identification of the sections over `W` with the sections of the inverse image over the
-top chart is natural in the module. -/
-theorem chartTopSectionsAddEquiv_naturality {N N' : Modules.{u, u} B S hS Y.obj Y.property}
-    (φ : N ⟶ N') (W : SmallEtale B S hS Y.obj) (x : N.val.obj (op W)) :
-    chartTopSectionsAddEquiv N' W (φ.val.app (op W) x) =
-      ((modulePullback B S hS (chartToSpace B S hS Y W)).map φ).val.app
-        (op (readingTopChart (chartFppfObject B S hS Y W))) (chartTopSectionsAddEquiv N W x) :=
-  (chartTopSectionsAddEquiv_apply N' W (φ.val.app (op W) x)).trans
-    ((modulePullbackChartSection_map B S hS (chartToSpace B S hS Y W) N φ
-        (readingChartDiagram W (𝟙 _) (chartToSpace_hom_eq W)) x).symm.trans
-      (congrArg (fun z ↦ ((modulePullback B S hS (chartToSpace B S hS Y W)).map φ).val.app
-          (op (readingTopChart (chartFppfObject B S hS Y W))) z)
-        (chartTopSectionsAddEquiv_apply N W x).symm))
-
-/-- **θ is the chart section at the top chart.** -/
-theorem chartSectionsReadingEquiv_apply (N : Modules.{u, u} B S hS Y.obj Y.property)
-    (W : SmallEtale B S hS Y.obj) (x : N.val.obj (op W)) :
-    chartSectionsReadingEquiv N W x =
-      chartReadingSection N W (𝟙 _) (chartToSpace_hom_eq W) x :=
-  (congrArg (readingTopSectionsAddEquiv (chartFppfObject B S hS Y W)
-      ((modulePullback B S hS (chartToSpace B S hS Y W)).obj N))
-    (chartTopSectionsAddEquiv_apply N W x)).trans
-    (chartReadingSection_eq N W (𝟙 _) (chartToSpace_hom_eq W) x).symm
+      (readingTopChart (chartFppfObject B S hS Y W)) (chartEtaleTopSection N W x)).symm
 
 /-- **θ is natural in the module.** -/
-theorem chartSectionsReadingEquiv_naturality {N N' : Modules.{u, u} B S hS Y.obj Y.property}
-    (φ : N ⟶ N') (W : SmallEtale B S hS Y.obj) (x : N.val.obj (op W)) :
+theorem chartSectionsReadingEquiv_naturality {N N' : Modules.{u, u} B S hS Y.1 Y.2} (φ : N ⟶ N')
+    (W : SmallEtale B S hS Y.1) (x : N.val.obj (op W)) :
     chartSectionsReadingEquiv N' W (φ.val.app (op W) x) =
       ((SmallEtale.restrictModule (associatedBigEtaleSite B)
           ((BigFppfOver.toScheme B S hS).obj (chartFppfObject B S hS Y W))
           (chartFppfObject B S hS Y W).left.property).map
         ((representedSmallEtaleModuleEquivalence B S hS (chartFppfObject B S hS Y W)).inverse.map
           ((modulePullback B S hS (chartToSpace B S hS Y W)).map φ))).app ⊤
-        (chartSectionsReadingEquiv N W x) :=
-  (congrArg (readingTopSectionsAddEquiv (chartFppfObject B S hS Y W)
-      ((modulePullback B S hS (chartToSpace B S hS Y W)).obj N'))
-    (chartTopSectionsAddEquiv_naturality φ W x)).trans
-    (readingTopSectionsAddEquiv_naturality (chartFppfObject B S hS Y W)
-      ((modulePullback B S hS (chartToSpace B S hS Y W)).map φ) (chartTopSectionsAddEquiv N W x))
+        (chartSectionsReadingEquiv N W x) := by
+  have h1 := modulePullbackChartSection_map B S hS (chartToSpace B S hS Y W) N φ
+    (readingChartDiagram W (𝟙 _) (chartToSpace_hom_eq W)) x
+  have h2 := readingTopSectionsAddEquiv_map (chartFppfObject B S hS Y W)
+      ((modulePullback B S hS (chartToSpace B S hS Y W)).map φ)
+      (modulePullbackChartSection B S hS (chartToSpace B S hS Y W) N
+        (readingChartDiagram W (𝟙 _) (chartToSpace_hom_eq W)) x)
+  rw [chartSectionsReadingEquiv_apply, chartSectionsReadingEquiv_apply]
+  exact h1.symm.trans h2.symm
 
 /-- The morphism to the identity chart factors through the open chart of the top open. -/
 theorem readingTopChartToIdChart_eq_eqToHom (T : BigFppfOver B S hS) :
@@ -441,7 +380,7 @@ theorem selfOpensStructureMap_top_apply (T : BigFppfOver B S hS)
     @Subsingleton.elim _ (_root_.AlgebraicGeometry.SmallEtale.subsingleton_hom_opensToSmallEtale
       (associatedBigEtaleSite B) ((BigFppfOver.toScheme B S hS).obj T) T.left.property _ ⊤)
       _ _
-  change (representedSchemeStructureSheaf B S hS T).obj.map
+  show (representedSchemeStructureSheaf B S hS T).obj.map
       ((representedSmallEtaleEquivalence B S hS T).counit.app
         (_root_.AlgebraicGeometry.SmallEtale.opensObj (associatedBigEtaleSite B)
           ((BigFppfOver.toScheme B S hS).obj T) T.left.property ⊤)).op
@@ -457,7 +396,7 @@ theorem selfOpensStructureMap_top_apply (T : BigFppfOver B S hS)
   refine (congrArg (fun k => RingCat.Hom.hom k
     (ConcreteCategory.hom ((CategoryTheory.forget₂ CommRingCat RingCat.{u}).map
       (Scheme.Opens.topIso ⊤).inv) c)) h2).trans ?_
-  change (Scheme.Opens.topIso ⊤).inv c =
+  show (Scheme.Opens.topIso ⊤).inv c =
     ((BigFppfOver.toScheme B S hS).map (readingTopChartMap T)).appTop c
   rw [toScheme_map_readingTopChartMap, Scheme.Opens.ι_appTop]
   exact congrArg (fun k => ((BigFppfOver.toScheme B S hS).obj T).presheaf.map k c)
@@ -476,18 +415,18 @@ theorem readingTopSectionsAddEquiv_smul (T : BigFppfOver B S hS)
     readingTopSectionsAddEquiv T P (r • a)) (selfOpensStructureMap_top_apply T c)).symm
 
 /-- `chartTopSectionsAddEquiv` is semilinear over the functions on the chart. -/
-theorem chartTopSectionsAddEquiv_smul (N : Modules.{u, u} B S hS Y.obj Y.property)
-    (W : SmallEtale B S hS Y.obj) (c : Γ(chartScheme W, ⊤)) (x : N.val.obj (op W)) :
+theorem chartTopSectionsAddEquiv_smul (N : Modules.{u, u} B S hS Y.1 Y.2)
+    (W : SmallEtale B S hS Y.1) (c : Γ(chartScheme W, ⊤)) (x : N.val.obj (op W)) :
     chartTopSectionsAddEquiv N W (c • x) =
       (show (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-          (chartSpace B S hS Y W).obj (chartSpace B S hS Y W).property).O).obj.obj
+          (chartSpace B S hS Y W).1 (chartSpace B S hS Y W).2).O).obj.obj
           (op (readingTopChart (chartFppfObject B S hS Y W))) from
         ((BigFppfOver.toScheme B S hS).map
           (readingTopChartMap (chartFppfObject B S hS Y W))).appTop c) •
         chartTopSectionsAddEquiv N W x := by
   have h1 : chartEtaleTopSection N W (c • x) =
       (show (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-          (chartSpace B S hS Y W).obj (chartSpace B S hS Y W).property).O).obj.obj
+          (chartSpace B S hS Y W).1 (chartSpace B S hS Y W).2).O).obj.obj
           (op (readingTopChart (chartFppfObject B S hS Y W))) from
         ((BigFppfOver.toScheme B S hS).map
           (readingTopChartMap (chartFppfObject B S hS Y W))).appTop c) •
@@ -499,8 +438,8 @@ theorem chartTopSectionsAddEquiv_smul (N : Modules.{u, u} B S hS Y.obj Y.propert
       (op (readingTopChart (chartFppfObject B S hS Y W)))).hom.map_smul _ _)
 
 /-- **θ is linear over the functions on the chart.** -/
-theorem chartSectionsReadingEquiv_smul (N : Modules.{u, u} B S hS Y.obj Y.property)
-    (W : SmallEtale B S hS Y.obj) (c : Γ(chartScheme W, ⊤)) (x : N.val.obj (op W)) :
+theorem chartSectionsReadingEquiv_smul (N : Modules.{u, u} B S hS Y.1 Y.2)
+    (W : SmallEtale B S hS Y.1) (c : Γ(chartScheme W, ⊤)) (x : N.val.obj (op W)) :
     chartSectionsReadingEquiv N W (c • x) = c • chartSectionsReadingEquiv N W x :=
   (congrArg (readingTopSectionsAddEquiv (chartFppfObject B S hS Y W)
       ((modulePullback B S hS (chartToSpace B S hS Y W)).obj N))

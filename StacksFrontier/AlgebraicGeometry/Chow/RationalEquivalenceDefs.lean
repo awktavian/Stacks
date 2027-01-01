@@ -76,9 +76,9 @@ ambient scheme. -/
 @[stacks 02QU "part (1): multiplicity"]
 def componentMultiplicity {X Z : Scheme.{u}} (i : Z ⟶ X) [IsClosedImmersion i]
     (ξ : genericPoints Z) : ℤ :=
-  letI : Module (X.presheaf.stalk (i ξ.val)) (Z.presheaf.stalk ξ.val) :=
-    Module.compHom (Z.presheaf.stalk ξ.val) (i.stalkMap ξ.val).hom
-  (Module.length (X.presheaf.stalk (i ξ.val)) (Z.presheaf.stalk ξ.val)).toNat
+  letI : Module (X.presheaf.stalk (i ξ.1)) (Z.presheaf.stalk ξ.1) :=
+    Module.compHom (Z.presheaf.stalk ξ.1) (i.stalkMap ξ.1).hom
+  (Module.length (X.presheaf.stalk (i ξ.1)) (Z.presheaf.stalk ξ.1)).toNat
 
 /-- The coefficient function of the cycle associated to a closed subscheme, before bundling its
 locally finite support: the multiplicity of a component of delta-dimension `k` at the image of
@@ -87,7 +87,7 @@ def closedSubschemeCycleCoeff (C : ChowSituation.{u}) {X Z : Scheme.{u}} (f : X 
     [LocallyOfFiniteType f] (i : Z ⟶ X) [IsClosedImmersion i] (k : ℤ) (x : X) : ℤ :=
   open Classical in
   if h : ∃ ξ : genericPoints Z,
-      i ξ.val = x ∧ relativeDimension C.dimensionFunction f x = k then
+      i ξ.1 = x ∧ relativeDimension C.dimensionFunction f x = k then
     componentMultiplicity i (Classical.choose h)
   else 0
 
@@ -95,7 +95,7 @@ def closedSubschemeCycleCoeff (C : ChowSituation.{u}) {X Z : Scheme.{u}} (f : X 
 private theorem exists_generic_point_of_closedSubschemeCycleCoeff_ne_zero (C : ChowSituation.{u})
     {X Z : Scheme.{u}} (f : X ⟶ C.S) [LocallyOfFiniteType f] (i : Z ⟶ X)
     [IsClosedImmersion i] (k : ℤ) {x : X} (h : closedSubschemeCycleCoeff C f i k x ≠ 0) :
-    ∃ ξ : genericPoints Z, i ξ.val = x ∧ relativeDimension C.dimensionFunction f x = k :=
+    ∃ ξ : genericPoints Z, i ξ.1 = x ∧ relativeDimension C.dimensionFunction f x = k :=
   not_not.1 fun hx ↦ h (by simp [closedSubschemeCycleCoeff, hx])
 
 /-- The coefficient function of a closed subscheme is locally finitely supported: this is the
@@ -110,7 +110,7 @@ theorem closedSubschemeCycleCoeff_locallyFiniteSupport (C : ChowSituation.{u})
   obtain ⟨U, hU, hfin⟩ := (locallyFinite_irreducibleComponents_image i).comp_injective
     genericPoints.component_injective x
   refine ⟨U, hU, ?_⟩
-  apply (hfin.image fun ξ : genericPoints Z => i ξ.val).subset
+  apply (hfin.image fun ξ : genericPoints Z => i ξ.1).subset
   intro y ⟨hyU, hyne⟩
   obtain ⟨ξ, hξ, -⟩ := exists_generic_point_of_closedSubschemeCycleCoeff_ne_zero C f i k hyne
   exact ⟨_, ⟨y, ⟨_, subset_closure (by simp), hξ⟩, hyU⟩, hξ⟩
@@ -144,13 +144,13 @@ the associated cycle has that component's multiplicity as coefficient. -/
 theorem cycleAssociatedToClosedSubscheme_apply (C : ChowSituation.{u}) {X Z : Scheme.{u}}
     (f : X ⟶ C.S) [LocallyOfFiniteType f] (i : Z ⟶ X) [IsClosedImmersion i] (k : ℤ)
     (ξ : genericPoints Z)
-    (hξ : relativeDimension C.dimensionFunction f (i ξ.val) = k) :
-    (cycleAssociatedToClosedSubscheme C f i k).val (i ξ.val) = componentMultiplicity i ξ := by
+    (hξ : relativeDimension C.dimensionFunction f (i ξ.1) = k) :
+    (cycleAssociatedToClosedSubscheme C f i k).1 (i ξ.1) = componentMultiplicity i ξ := by
   classical
-  change closedSubschemeCycleCoeff C f i k (i ξ.val) = componentMultiplicity i ξ
+  show closedSubschemeCycleCoeff C f i k (i ξ.1) = componentMultiplicity i ξ
   unfold closedSubschemeCycleCoeff
   have hExists : ∃ η : genericPoints Z,
-      i η.val = i ξ.val ∧ relativeDimension C.dimensionFunction f (i ξ.val) = k := ⟨ξ, rfl, hξ⟩
+      i η.1 = i ξ.1 ∧ relativeDimension C.dimensionFunction f (i ξ.1) = k := ⟨ξ, rfl, hξ⟩
   rw [dite_eq_left hExists]
   congr 1
   exact Subtype.ext (i.isClosedEmbedding.injective (Classical.choose_spec hExists).1)
@@ -162,18 +162,30 @@ theorem cycleAssociatedToClosedSubscheme_apply_eq_zero (C : ChowSituation.{u})
     {X Z : Scheme.{u}} (f : X ⟶ C.S) [LocallyOfFiniteType f] (i : Z ⟶ X)
     [IsClosedImmersion i] (k : ℤ) (x : X)
     (hx : ¬ ∃ ξ : genericPoints Z,
-      i ξ.val = x ∧ relativeDimension C.dimensionFunction f x = k) :
-    (cycleAssociatedToClosedSubscheme C f i k).val x = 0 := by
+      i ξ.1 = x ∧ relativeDimension C.dimensionFunction f x = k) :
+    (cycleAssociatedToClosedSubscheme C f i k).1 x = 0 := by
   simp [cycleAssociatedToClosedSubscheme, closedSubschemeCycle, closedSubschemeCycleCoeff, hx]
 
 
 /-! ### Rational equivalence -/
 
-/-- The principal divisor of the inverse of a rational function is the negative of its principal
-divisor. -/
+/-- The principal divisor of the inverse of a nonzero rational function is the negative of its
+principal divisor. -/
 theorem principalCycle_inv (X : Scheme.{u}) [IsIntegral X] [IsLocallyNoetherian X]
-    (f : X.functionField) : principalCycle X f⁻¹ = -principalCycle X f :=
-  Function.locallyFinsuppWithin.ext fun z ↦ Scheme.ord_inv z f
+    {f : X.functionField} (hf : f ≠ 0) :
+    principalCycle X f⁻¹ = -principalCycle X f := by
+  have hone : ∀ z : X, X.ord (1 : X.functionField) z = 0 := by
+    intro z
+    have h := X.ord_mul (x := z) (one_ne_zero (α := X.functionField))
+      (one_ne_zero (α := X.functionField))
+    rw [one_mul] at h
+    omega
+  apply Function.locallyFinsuppWithin.ext
+  intro z
+  have h := X.ord_mul (x := z) (inv_ne_zero hf) hf
+  rw [inv_mul_cancel₀ hf, hone z] at h
+  show X.ord f⁻¹ z = -X.ord f z
+  omega
 
 /-- The cycle on `X` obtained by pushing forward, along an integral closed subscheme `V ⊆ X`,
 the principal divisor of a nonzero rational function on `V`. -/
@@ -186,7 +198,7 @@ def principalDivisorPushforward (C : ChowSituation.{u}) {X : Scheme.{u}} (p : X 
     (relativeDimension C.dimensionFunction (V.subschemeι ≫ p))
     (relativeDimension C.dimensionFunction p)
     (principalCycle V.subscheme
-      ((rationalFunctionsEquivFunctionField V.subscheme).val (g : rationalFunctions V.subscheme)))
+      ((rationalFunctionsEquivFunctionField V.subscheme).1 (g : rationalFunctions V.subscheme)))
 
 /-- `AlgebraicCycle.map`, the weighted pushforward of cycles, respects negation. -/
 theorem algebraicCycle_map_neg {X Y : Scheme.{u}} (f : X ⟶ Y) [QuasiCompact f]
@@ -194,7 +206,7 @@ theorem algebraicCycle_map_neg {X Y : Scheme.{u}} (f : X ⟶ Y) [QuasiCompact f]
     AlgebraicCycle.map f wx wy (-c) = -AlgebraicCycle.map f wx wy c := by
   apply Function.locallyFinsuppWithin.ext
   intro y
-  change (AlgebraicCycle.map f wx wy (-c)) y = -((AlgebraicCycle.map f wx wy c) y)
+  show (AlgebraicCycle.map f wx wy (-c)) y = -((AlgebraicCycle.map f wx wy c) y)
   simp only [AlgebraicCycle.map, Function.locallyFinsupp.map_apply]
   rw [← finsum_set_coe_eq_finsum_mem, ← finsum_set_coe_eq_finsum_mem, ← finsum_neg_distrib]
   exact finsum_congr fun z ↦ by simp [neg_mul]
@@ -207,14 +219,16 @@ theorem principalDivisorPushforward_inv (C : ChowSituation.{u}) {X : Scheme.{u}}
     principalDivisorPushforward C p V hV g⁻¹ = -principalDivisorPushforward C p V hV g := by
   have : IsLocallyNoetherian V.subscheme :=
     LocallyOfFiniteType.isLocallyNoetherian (V.subschemeι ≫ p)
-  set e := (rationalFunctionsEquivFunctionField V.subscheme).val with he
+  set e := (rationalFunctionsEquivFunctionField V.subscheme).1 with he
+  have hg : e (g : rationalFunctions V.subscheme) ≠ 0 := fun h ↦
+    g.ne_zero (e.injective (h.trans (map_zero e).symm))
   have hinv : e ((g⁻¹ : (rationalFunctions V.subscheme)ˣ) : rationalFunctions V.subscheme) =
       (e (g : rationalFunctions V.subscheme))⁻¹ := by
     refine eq_inv_of_mul_eq_one_left ?_
     rw [← map_mul]
     simp
-  change AlgebraicCycle.map _ _ _ (principalCycle V.subscheme (e _)) = _
-  rw [hinv, principalCycle_inv V.subscheme, algebraicCycle_map_neg]
+  show AlgebraicCycle.map _ _ _ (principalCycle V.subscheme (e _)) = _
+  rw [hinv, principalCycle_inv V.subscheme hg, algebraicCycle_map_neg]
   rfl
 
 /-! ### Locally finite families of principal divisors -/
@@ -256,6 +270,19 @@ theorem finsum_sum_elim {ι κ : Type*} {M : Type*} [AddCommMonoid M] (f : ι �
     Finset.sum_disjSum, finsum_eq_sum f hf, finsum_eq_sum g hg]
   rfl
 
+/-- The disjoint union of two locally finite families is locally finite. -/
+theorem locallyFinite_sum_elim {ι κ : Type*} {Z : Type*} [TopologicalSpace Z]
+    (E : ι → Set Z) (F : κ → Set Z) (hE : LocallyFinite E) (hF : LocallyFinite F) :
+    LocallyFinite (Sum.elim E F) := by
+  intro x
+  obtain ⟨U, hU, hEU⟩ := hE x
+  obtain ⟨V, hV, hFV⟩ := hF x
+  refine ⟨U ∩ V, Filter.inter_mem hU hV,
+    ((hEU.image Sum.inl).union (hFV.image Sum.inr)).subset ?_⟩
+  rintro (i | j) ⟨y, hy, hyU, hyV⟩
+  · exact Or.inl ⟨i, ⟨y, hy, hyU⟩, rfl⟩
+  · exact Or.inr ⟨j, ⟨y, hy, hyV⟩, rfl⟩
+
 /-- The coefficient at `x` of the sum of the principal divisors of a family of nonzero rational
 functions on a family of integral closed subschemes. -/
 def principalDivisorFamilyCoefficient (C : ChowSituation.{u}) {X : Scheme.{u}} (p : X ⟶ C.S)
@@ -285,7 +312,7 @@ theorem principalDivisorFamilyCoefficient_sum (C : ChowSituation.{u}) {X : Schem
       (Function.support fun i ↦ principalDivisorPushforward C p (W i) (hW i) (g i) x).Finite :=
     fun W hW g hL ↦ finite_support_of_locallyFinite _ hL _
       (fun i ↦ support_principalDivisorPushforward_subset C p (W i) (hW i) (g i)) x
-  change (∑ᶠ s : J ⊕ K, _) = _
+  show (∑ᶠ s : J ⊕ K, _) = _
   rw [show (fun s : J ⊕ K ↦ principalDivisorPushforward C p (Sum.elim W V s)
         (match s with | .inl j => hW j | .inr l => hV l)
         (match s with | .inl j => g j | .inr l => h l) x) =
@@ -306,7 +333,7 @@ def IsRationallyEquivalentToZero (C : ChowSituation.{u}) {X : Scheme.{u}} (p : X
     (_ : ∀ j, schemeDeltaDimension C ((W j).subschemeι ≫ p) = ((k + 1 : ℤ) : EInt)),
     (LocallyFinite fun j ↦ ((W j).support : Set X)) ∧
       ∃ g : ∀ j, (rationalFunctions (W j).subscheme)ˣ,
-        ∀ x : X, α.val x = principalDivisorFamilyCoefficient C p W hW g x
+        ∀ x : X, α.1 x = principalDivisorFamilyCoefficient C p W hW g x
 
 /-- A cycle is rationally equivalent to zero exactly when it is the locally finite sum of
 pushforwards of principal divisors of rational functions on integral closed subschemes. -/
@@ -317,7 +344,7 @@ theorem isRationallyEquivalentToZero_iff (C : ChowSituation.{u}) {X : Scheme.{u}
         (_ : ∀ j, schemeDeltaDimension C ((W j).subschemeι ≫ p) = ((k + 1 : ℤ) : EInt)),
         (LocallyFinite fun j ↦ ((W j).support : Set X)) ∧
           ∃ g : ∀ j, (rationalFunctions (W j).subscheme)ˣ,
-            ∀ x : X, α.val x = principalDivisorFamilyCoefficient C p W hW g x :=
+            ∀ x : X, α.1 x = principalDivisorFamilyCoefficient C p W hW g x :=
   Iff.rfl
 
 /-- **Stacks 02RW.** The zero cycle is rationally equivalent to zero, via the empty family. -/
@@ -327,7 +354,7 @@ theorem rationallyEquivalentToZero_zero (C : ChowSituation.{u}) {X : Scheme.{u}}
     IsRationallyEquivalentToZero C p k 0 := by
   refine ⟨PEmpty.{u + 1}, (fun j ↦ nomatch j), (fun j ↦ nomatch j), (fun j ↦ nomatch j),
     fun _ ↦ ⟨Set.univ, Filter.univ_mem, Set.toFinite _⟩, (fun j ↦ nomatch j), fun x ↦ ?_⟩
-  change (0 : AlgebraicCycle X ℤ) x = _
+  show (0 : AlgebraicCycle X ℤ) x = _
   simp [principalDivisorFamilyCoefficient, finsum_of_isEmpty]
 
 /-- **Stacks 02RW.** The sum of two cycles rationally equivalent to zero is rationally
@@ -348,8 +375,8 @@ theorem rationallyEquivalentToZero_add (C : ChowSituation.{u}) {X : Scheme.{u}}
         Sum.elim (fun j ↦ ((W j).support : Set X)) (fun l ↦ ((V l).support : Set X)) :=
       funext fun s ↦ by cases s <;> rfl
     rw [hsets]
-    exact hLocalW.sumElim hLocalV
-  · change α.val x + β.val x = _
+    exact locallyFinite_sum_elim _ _ hLocalW hLocalV
+  · show α.1 x + β.1 x = _
     rw [hg x, hh x]
     exact (principalDivisorFamilyCoefficient_sum C p W V hW hV g h hLocalW hLocalV x).symm
 
@@ -362,7 +389,7 @@ theorem rationallyEquivalentToZero_neg (C : ChowSituation.{u}) {X : Scheme.{u}}
     IsRationallyEquivalentToZero C p k (-α) := by
   obtain ⟨J, W, hW, hDim, hLocal, g, hg⟩ := hα
   refine ⟨J, W, hW, hDim, hLocal, fun j ↦ (g j)⁻¹, fun x ↦ ?_⟩
-  change -α.val x = principalDivisorFamilyCoefficient C p W hW (fun j ↦ (g j)⁻¹) x
+  show -α.1 x = principalDivisorFamilyCoefficient C p W hW (fun j ↦ (g j)⁻¹) x
   rw [hg x]
   unfold principalDivisorFamilyCoefficient
   rw [← finsum_neg_distrib]
@@ -374,7 +401,7 @@ theorem rationallyEquivalentToZero_neg (C : ChowSituation.{u}) {X : Scheme.{u}}
 @[stacks 02RW "cycles rationally equivalent to zero"]
 def rationalEquivalences (C : ChowSituation.{u}) {X : Scheme.{u}} (p : X ⟶ C.S)
     [LocallyOfFiniteType p] (k : ℤ) : AddSubgroup (CycleGroup C p k) where
-  carrier := {α | IsRationallyEquivalentToZero C p k α}
+  carrier := IsRationallyEquivalentToZero C p k
   zero_mem' := rationallyEquivalentToZero_zero C p k
   add_mem' := rationallyEquivalentToZero_add C p k
   neg_mem' := rationallyEquivalentToZero_neg C p k

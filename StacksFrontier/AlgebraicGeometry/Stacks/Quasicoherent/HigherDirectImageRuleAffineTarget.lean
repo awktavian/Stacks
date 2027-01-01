@@ -47,6 +47,10 @@ presentation of the source is asked for.
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
+
 namespace AlgebraicGeometry.Stack.AlgebraicStacks
 
 universe u w

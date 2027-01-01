@@ -96,7 +96,8 @@ attribute [local instance] HasDerivedCategory.standard
 -- is needed here for the same reason: `StalkPullbackComparison` and the `stalkIso` field it is
 -- handed to compose the derived pullback, named at the first spelling, with functors named at
 -- the second.
--- Mathlib now marks these `@[implicit_reducible]` itself, so no local attribute is needed.
+attribute [local implicit_reducible] CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf
 
 variable (X : RingedSpace.{u, u}) (x : X.carrier)
 

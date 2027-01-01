@@ -98,7 +98,7 @@ def relativeProjFunctorEquivF (T : BigFppfOver s.site s.base s.containsBase)
     s.shrink.contains_relativeProj_pointAlgebra s.space.property.isSheaf T hT
 
 /-- **The morphism `F ⟶ X` of Stacks 084A**, sending a quadruple `(d, f, ℒ, ψ)` to `f`. -/
-def relativeProjπ : s.relativeProjFunctor ⟶ s.space.obj :=
+def relativeProjπ : s.relativeProjFunctor ⟶ s.space.1 :=
   s.quadrupleRestriction.quadrupleSpaceπ
     s.shrink.contains_relativeProj_pointAlgebra s.space.property.isSheaf
 
@@ -124,7 +124,7 @@ def relativeProjPoints : RelativeProjPoints s.site s.base s.containsBase s.relat
 
 /-- The graded algebra of the second assertion at a scheme point `g` is the restriction `g^*𝒜`. -/
 @[simp] theorem relativeProjPoints_algebra (T : BigFppfOver s.site s.base s.containsBase)
-    (g : yoneda.obj T ⟶ s.space.obj) :
+    (g : yoneda.obj T ⟶ s.space.1) :
     s.relativeProjPoints.algebra T g = s.shrink.pointAlgebra T g :=
   rfl
 
@@ -137,7 +137,7 @@ the restricted algebras followed by the base-change morphism of Tag 01O3. -/
 @[stacks 084B "third assertion: the identifications Proj_Z(g^*A) = Z x_X F are compatible with \
 further base change Z' -> Z, through the canonical base-change morphism of Tag 01O3"]
 theorem isPullback_projComparison {Z Z' : BigFppfOver s.site s.base s.containsBase}
-    (g : yoneda.obj Z ⟶ s.space.obj) (h : Z' ⟶ Z) :
+    (g : yoneda.obj Z ⟶ s.space.1) (h : Z' ⟶ Z) :
     IsPullback (s.quadrupleRestriction.projComparison
       s.shrink.contains_relativeProj_pointAlgebra g h)
         (s.relativeProjPoints.fibreHom Z' (yoneda.map h ≫ g))

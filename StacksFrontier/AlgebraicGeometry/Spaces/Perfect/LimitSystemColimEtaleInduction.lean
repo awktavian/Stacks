@@ -21,8 +21,8 @@ pullbacks is `AlgebraicGeometry.Space.DescentSituation.IsHomColimit`.
 This file runs the dévissage of the source's proof: the induction principle of Stacks 08GP over
 the quasi-compact quasi-separated objects of `(X₀)_{spaces, étale}`.  Following the
 treatment of the relative tag 0DKV in
-`RelativelyPerfectHomDescentInduction.lean` in
-`StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/PseudoCoherent/`,
+`StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/PseudoCoherent/`
+`StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/PseudoCoherent/RelativelyPerfectHomDescentInduction.lean`,
 the induction is carried out on `X₀` alone: for an étale `w : W ⟶ X₀` the predicate is the
 colimit statement for the *object* `w_!(w^*E₀)` of `D(𝒪_{X₀})`, at every shift, so that the
 system itself never moves and the Mayer–Vietoris step is closure of the predicate under
@@ -99,13 +99,6 @@ and the site is closed under the limits it forms — not weakenings of the tag.
 * [Stacks Project, Tag 06YY](https://stacks.math.columbia.edu/tag/06YY)
 -/
 
-attribute [local instance]
-  AlgebraicGeometry.Space.ComplexesSituation.smallEtaleDerivedPullbackData_pull_commShift
-attribute [local instance] AlgebraicGeometry.Space.additive_modulePullback
-attribute [local instance] AlgebraicGeometry.Space.etaleModuleLowerShriek_additive
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_etaleModuleLowerShriek
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -128,26 +121,21 @@ spelling `CategoryTheory.PullbackData.pull` of the pseudofunctor datum.
 
 The statement itself is the base's
 `AlgebraicGeometry.Space.smallEtaleDerivedPullbackData_pull_additive`
-(`StacksFrontier/AlgebraicGeometry/Quot/RelHomStructureRepresentable.lean`), which is a `theorem`
-and
+(`StacksFrontier/AlgebraicGeometry/Quot/RelHomStructureRepresentable.lean`), which is a `theorem` and
 so is not found by instance search; this is the instance wrapper, and it is deliberately anonymous
 so as not to shadow that name. -/
-theorem additive_smallEtaleDerivedPullbackData_pull {X Y : AlgebraicSpaces B S hS}
+instance {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) : ((smallEtaleDerivedPullbackData B S hS).pull f).Additive :=
   haveI := hasDerivedModulePullbacks B S hS f
   inferInstanceAs (smallEtaleDerivedModulePullback B S hS f).Additive
 
-attribute [local instance] AlgebraicGeometry.Space.additive_smallEtaleDerivedPullbackData_pull
-
 /-- **Stacks 06YY, exactness**, at the spelling `CategoryTheory.PullbackData.pull` of the
 pseudofunctor datum: the derived pullback of `𝒪`-modules along a morphism of algebraic spaces is
 triangulated. -/
-theorem smallEtaleDerivedPullbackData_pull_isTriangulated {X Y : AlgebraicSpaces B S hS}
+instance smallEtaleDerivedPullbackData_pull_isTriangulated {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) : ((smallEtaleDerivedPullbackData B S hS).pull f).IsTriangulated :=
   haveI := hasDerivedModulePullbacks B S hS f
   isTriangulated_smallEtaleDerivedModulePullback B S hS f
-
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleDerivedPullbackData_pull_isTriangulated
 
 namespace DescentSituation
 
@@ -182,8 +170,8 @@ distinguished triangle of `D(𝒪_{X₀})` whose three objects are the objects `
 attached to the three pieces, and the predicate is closed under distinguished triangles in its
 first argument. -/
 theorem extendRestrictIsColim_of_eds {W : AlgebraicSpaces B S hS} (w : W ⟶ D.stage D.base)
-    (hw : IsEtale B S hS w.hom) {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {Uo : Subfunctor W.obj}
-    {fV : V ⟶ W.obj} (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
+    (hw : IsEtale B S hS w.hom) {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {Uo : Subfunctor W.1}
+    {fV : V ⟶ W.1} (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
     (E₀ K₀ : derivedModules B S hS (D.stage D.base))
     (hU : D.ExtendRestrictIsColim E₀ K₀ (edsOpenHom B S hS hsq ≫ w)
       (isEtale_comp B S hS (isEtale_edsOpenHom B S hS hsq) hw))
@@ -227,35 +215,35 @@ theorem extendRestrictIsColim_of_eds {W : AlgebraicSpaces B S hS} (w : W ⟶ D.s
 étale `h : U ⟶ X'` with `U` affine, then it holds for `v`. -/
 theorem extendRestrictIsColim_of_qcqs (E₀ K₀ : derivedModules B S hS (D.stage D.base))
     {X' : AlgebraicSpaces B S hS} (v : X' ⟶ D.stage D.base) (hv : IsEtale B S hS v.hom)
-    (hX'qc : IsQuasiCompactSpace B S hS X'.obj)
-    (hX'qs : IsAbsolutelyQuasiSeparated B S hS hZ X'.obj)
+    (hX'qc : IsQuasiCompactSpace B S hS X'.1)
+    (hX'qs : IsAbsolutelyQuasiSeparated B S hS hZ X'.1)
     (hleaf : ∀ {U : AlgebraicSpaces B S hS} (h : U ⟶ X') (hh : IsEtale B S hS h.hom),
-      IsAffineSpace B S hS U.obj →
+      IsAffineSpace B S hS U.1 →
         D.ExtendRestrictIsColim E₀ K₀ (h ≫ v) (isEtale_comp B S hS hh hv)) :
     D.ExtendRestrictIsColim E₀ K₀ v hv := by
-  let Q : (Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) → (Y ⟶ X'.obj) → Prop := fun Y g ↦
+  let Q : (Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) → (Y ⟶ X'.1) → Prop := fun Y g ↦
     ∀ (hY : IsAlgebraicSpace B S hS Y) (hg : IsEtale B S hS g),
       D.ExtendRestrictIsColim E₀ K₀
         ((ObjectProperty.homMk g : (⟨Y, hY⟩ : AlgebraicSpaces B S hS) ⟶ X') ≫ v)
         (isEtale_comp B S hS hg hv)
-  have key : Q X'.obj (𝟙 X'.obj) := by
+  have key : Q X'.1 (𝟙 X'.1) := by
     refine qcqs_induction_on_self B S hS hZ X' hX'qc hX'qs Q ?_ ?_
     · intro V hV hY hg
-      exact hleaf (U := ⟨V.obj.left.obj, hY⟩) (ObjectProperty.homMk V.obj.hom.hom) hg hV
+      exact hleaf (U := ⟨V.1.left.1, hY⟩) (ObjectProperty.homMk V.1.hom.hom) hg hV
     · intro W V Uo f hf hsq _ _ _ _ hQU hQV hQP hY hg
-      refine extendRestrictIsColim_of_eds (W := W.obj.left)
-        (ObjectProperty.homMk W.obj.hom.hom ≫ v) (isEtale_comp B S hS hg hv) hsq E₀ K₀ ?_ ?_ ?_
+      refine extendRestrictIsColim_of_eds (W := W.1.left)
+        (ObjectProperty.homMk W.1.hom.hom ≫ v) (isEtale_comp B S hS hg hv) hsq E₀ K₀ ?_ ?_ ?_
       · exact extendRestrictIsColim_congr _ _ rfl
           (hQU hsq.isOpenSubspace.1 (isEtale_comp B S hS (isEtale_edsOpenHom B S hS hsq) hg))
-      · refine extendRestrictIsColim_congr _ _ ?_ (hQV hsq.isAlgebraicSpace V.property)
+      · refine extendRestrictIsColim_congr _ _ ?_ (hQV hsq.isAlgebraicSpace V.2)
         ext1
         exact hf.symm =≫ v.hom
       · exact extendRestrictIsColim_congr _ _ rfl
-          (hQP (edsInter B S hS hsq).property
+          (hQP (edsInter B S hS hsq).2
             (isEtale_comp B S hS (isEtale_edsFst B S hS hsq)
               (isEtale_comp B S hS (isEtale_edsOpenHom B S hS hsq) hg)))
   exact extendRestrictIsColim_congr _ _ (Category.id_comp v)
-    (key X'.property fun _ _ hφ ↦ by simpa using hφ)
+    (key X'.2 fun _ _ hφ ↦ by simpa using hφ)
 
 /-- For the identity of `X₀` the object `w_!(w^*E₀)` is `E₀`, so the colimit statement for
 `(E₀, K₀)` follows from the predicate at the identity. -/
@@ -268,7 +256,7 @@ theorem isColim_of_extendRestrictIsColim_id {E₀ K₀ : derivedModules B S hS (
     ((Dualizing.mapDerivedCategoryNatIso _ _
       (etaleModuleExtendRestrictIdIso B S hS (D.stage D.base) h)).app E₀ ≪≫
       (Functor.mapDerivedCategoryIdIso
-        (Modules.{u, u} B S hS (D.stage D.base).obj (D.stage D.base).property)).app E₀)
+        (C := Modules.{u, u} B S hS (D.stage D.base).obj (D.stage D.base).property)).app E₀)
     hE 0).of_iso_fst hcoh ((shiftFunctorZero _ ℤ).app E₀)
 
 /-- **Stacks 09RI, reduced to its affine case.**  In Situation 09RH, if for every étale
@@ -280,7 +268,7 @@ shift, then
 is bijective. -/
 theorem isColim_of_affine (E₀ K₀ : derivedModules B S hS (D.stage D.base))
     (hleaf : ∀ {U : AlgebraicSpaces B S hS} (u : U ⟶ D.stage D.base)
-      (hu : IsEtale B S hS u.hom), IsAffineSpace B S hS U.obj →
+      (hu : IsEtale B S hS u.hom), IsAffineSpace B S hS U.1 →
         D.ExtendRestrictIsColim E₀ K₀ u hu) :
     D.limitSystem.IsColim (smallEtaleDerivedPullbackData B S hS) E₀ K₀ := by
   have hid : IsEtale B S hS
@@ -296,7 +284,7 @@ its affine case.** -/
 theorem isHomColimit_canonicalDerivedPullbackSystem_of_affine
     (E₀ K₀ : derivedModules B S hS (D.stage D.base))
     (hleaf : ∀ {U : AlgebraicSpaces B S hS} (u : U ⟶ D.stage D.base)
-      (hu : IsEtale B S hS u.hom), IsAffineSpace B S hS U.obj →
+      (hu : IsEtale B S hS u.hom), IsAffineSpace B S hS U.1 →
         D.ExtendRestrictIsColim E₀ K₀ u hu) :
     IsHomColimit D.canonicalDerivedPullbackSystem E₀ K₀ :=
   (isHomColimit_canonicalDerivedPullbackSystem_iff D E₀ K₀).2 (isColim_of_affine E₀ K₀ hleaf)

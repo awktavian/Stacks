@@ -125,39 +125,39 @@ end OpenSubMap
 section RestrictOpens
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-    {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y} (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+    {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y} (d : ChartDiagram B S hS X.1 Y.1 f.hom)
     (O : ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS X.obj).obj d.U)).Opens)
+      ((SmallEtale.toOver B S hS X.1).obj d.U)).Opens)
     (P : ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS Y.obj).obj d.V)).Opens)
+      ((SmallEtale.toOver B S hS Y.1).obj d.V)).Opens)
     (h : O ≤ (BigFppfOver.toScheme B S hS).map d.g ⁻¹ᵁ P)
 
 /-- The commuting square of étale scheme charts obtained from a commuting square over `f` by
 passing to an open subscheme of its chart of `X` and an open subscheme of its chart of `Y`
 containing the image. -/
-noncomputable def ChartDiagram.restrictOpens : ChartDiagram B S hS X.obj Y.obj f.hom where
-  U := openChart B S hS X.obj d.U O
-  V := openChart B S hS Y.obj d.V P
+noncomputable def ChartDiagram.restrictOpens : ChartDiagram B S hS X.1 Y.1 f.hom where
+  U := openChart B S hS X.1 d.U O
+  V := openChart B S hS Y.1 d.V P
   g := openSubMap d.g O P h
   comm := by
     have key : openSubMap d.g O P h ≫ openSubHom _ P = openSubHom _ O ≫ d.g :=
       openSubMap_comp_openSubHom d.g O P h
-    have hlhs : (yoneda.map (openSubHom _ O) ≫ d.U.obj.hom) ≫ f.hom =
-        yoneda.map (openSubHom _ O ≫ d.g) ≫ d.V.obj.hom := by
+    have hlhs : (yoneda.map (openSubHom _ O) ≫ d.U.1.hom) ≫ f.hom =
+        yoneda.map (openSubHom _ O ≫ d.g) ≫ d.V.1.hom := by
       rw [Functor.map_comp]
       simp only [Category.assoc, d.comm]
     have hrhs : yoneda.map (openSubMap d.g O P h) ≫
-          yoneda.map (openSubHom _ P) ≫ d.V.obj.hom =
-        yoneda.map (openSubHom _ O ≫ d.g) ≫ d.V.obj.hom := by
+          yoneda.map (openSubHom _ P) ≫ d.V.1.hom =
+        yoneda.map (openSubHom _ O ≫ d.g) ≫ d.V.1.hom := by
       rw [← Category.assoc, ← Functor.map_comp, key]
     exact hlhs.trans hrhs.symm
 
 /-- The chart of `X` of a restricted commuting square is the given open of the original one. -/
-theorem ChartDiagram.restrictOpens_U : (d.restrictOpens O P h).U = openChart B S hS X.obj d.U O :=
+theorem ChartDiagram.restrictOpens_U : (d.restrictOpens O P h).U = openChart B S hS X.1 d.U O :=
   rfl
 
 /-- The chart of `Y` of a restricted commuting square is the given open of the original one. -/
-theorem ChartDiagram.restrictOpens_V : (d.restrictOpens O P h).V = openChart B S hS Y.obj d.V P :=
+theorem ChartDiagram.restrictOpens_V : (d.restrictOpens O P h).V = openChart B S hS Y.1 d.V P :=
   rfl
 
 end RestrictOpens
@@ -171,21 +171,21 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 `U` of `X` carries a covering family of affine étale charts of `X`, each of which is the chart of
 `X` of a commuting square of étale scheme charts over `f` whose chart of `Y` is affine. -/
 @[stacks 03G2 "affine chart diagrams are cofinal: covering family"]
-theorem exists_affine_chartDiagram_ofArrows (f : X ⟶ Y) (U : SmallEtale B S hS X.obj) :
-    ∃ (I : Type u) (W : I → SmallEtale B S hS X.obj) (a : ∀ i, W i ⟶ U)
-      (d : I → ChartDiagram B S hS X.obj Y.obj f.hom),
+theorem exists_affine_chartDiagram_ofArrows (f : X ⟶ Y) (U : SmallEtale B S hS X.1) :
+    ∃ (I : Type u) (W : I → SmallEtale B S hS X.1) (a : ∀ i, W i ⟶ U)
+      (d : I → ChartDiagram B S hS X.1 Y.1 f.hom),
       (∀ i, (d i).U = W i) ∧
-      (∀ i, IsAffine ((SmallEtale.toOver B S hS X.obj ⋙
+      (∀ i, IsAffine ((SmallEtale.toOver B S hS X.1 ⋙
         BigFppfOver.toScheme B S hS).obj (W i))) ∧
-      (∀ i, IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙
+      (∀ i, IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙
         BigFppfOver.toScheme B S hS).obj (d i).V)) ∧
-      Sieve.ofArrows W a ∈ SmallEtale.topology B S hS X.obj U := by
+      Sieve.ofArrows W a ∈ SmallEtale.topology B S hS X.1 U := by
   classical
-  obtain ⟨V, b, hbS, hbE⟩ := Y.property.exists_atlas
+  obtain ⟨V, b, hbS, hbE⟩ := Y.2.exists_atlas
   obtain ⟨W₀, p, α, hcomm, hpS, hpE⟩ :=
     exists_surjective_etale_presentation_lift B S hS
-      (isAlgebraicSpace_yoneda B S hS ((SmallEtale.toOver B S hS X.obj).obj U)) Y.property
-      (U.obj.hom ≫ f.hom) V b hbS hbE
+      (isAlgebraicSpace_yoneda B S hS ((SmallEtale.toOver B S hS X.1).obj U)) Y.2
+      (U.1.hom ≫ f.hom) V b hbS hbE
   -- the morphism of the site underlying the lifted chart
   have hp₀ : yoneda.map (Yoneda.fullyFaithful.preimage p) = p :=
     Yoneda.fullyFaithful.map_preimage p
@@ -196,56 +196,56 @@ theorem exists_affine_chartDiagram_ofArrows (f : X ⟶ Y) (U : SmallEtale B S hS
       (P := MorphismProperty.inverseImage Q (BigFppfOver.toScheme B S hS)) (F := yoneda)
       (by rw [hp₀]; exact hp)
   -- the lifted chart of `X` over `U`, and the global commuting square it sits in
-  set dglob : ChartDiagram B S hS X.obj Y.obj f.hom :=
+  set dglob : ChartDiagram B S hS X.1 Y.1 f.hom :=
     { U := ⟨CostructuredArrow.mk
-          (yoneda.map (Yoneda.fullyFaithful.preimage p) ≫ U.obj.hom),
-        etale_comp_of_scheme B S hS _ U.obj.hom (hpMap _ hpE) U.property⟩
+          (yoneda.map (Yoneda.fullyFaithful.preimage p) ≫ U.1.hom),
+        etale_comp_of_scheme B S hS _ U.1.hom (hpMap _ hpE) U.property⟩
       V := ⟨CostructuredArrow.mk b, hbE⟩
       g := α
       comm := by
-        have hsq : (yoneda.map (Yoneda.fullyFaithful.preimage p) ≫ U.obj.hom) ≫ f.hom =
+        have hsq : (yoneda.map (Yoneda.fullyFaithful.preimage p) ≫ U.1.hom) ≫ f.hom =
             yoneda.map α ≫ b := by rw [Category.assoc, hp₀]; exact hcomm
         exact hsq }
   set WtoU : dglob.U ⟶ U :=
     ObjectProperty.homMk
       (CostructuredArrow.homMk (Yoneda.fullyFaithful.preimage p) rfl)
   refine ⟨Σ P : ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS Y.obj).obj dglob.V)).affineOpens,
+        ((SmallEtale.toOver B S hS Y.1).obj dglob.V)).affineOpens,
       { O : ((BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS X.obj).obj dglob.U)).affineOpens //
+          ((SmallEtale.toOver B S hS X.1).obj dglob.U)).affineOpens //
         (O : _) ≤ (BigFppfOver.toScheme B S hS).map dglob.g ⁻¹ᵁ (P : _) },
-    fun i => openChart B S hS X.obj dglob.U (i.2.val : _),
-    fun i => openChartInclusion B S hS X.obj dglob.U (i.2.val : _) ≫ WtoU,
-    fun i => dglob.restrictOpens (i.2.val : _) (i.1 : _) i.2.property,
-    fun _ => rfl, fun i => inferInstanceAs (IsAffine ((i.2.val : _) : Scheme)),
+    fun i => openChart B S hS X.1 dglob.U (i.2.1 : _),
+    fun i => openChartInclusion B S hS X.1 dglob.U (i.2.1 : _) ≫ WtoU,
+    fun i => dglob.restrictOpens (i.2.1 : _) (i.1 : _) i.2.2,
+    fun _ => rfl, fun i => inferInstanceAs (IsAffine ((i.2.1 : _) : Scheme)),
     fun i => inferInstanceAs (IsAffine ((i.1 : _) : Scheme)), ?_⟩
-  refine SmallEtale.ofArrows_mem_topology B S hS X.obj _ _ ?_
+  refine SmallEtale.ofArrows_mem_topology B S hS X.1 _ _ ?_
   rw [Scheme.ofArrows_mem_etalePrecoverage_iff]
-  refine ⟨fun x => ?_, fun i => etale_toScheme_toOver_map B S hS X.obj _⟩
+  refine ⟨fun x => ?_, fun i => etale_toScheme_toOver_map B S hS X.1 _⟩
   obtain ⟨w, hw⟩ := (hpMap _ hpS).surj x
   obtain ⟨P, hP, hvP, -⟩ :=
     TopologicalSpace.Opens.isBasis_iff_nbhd.mp
       (Scheme.isBasis_affineOpens ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS Y.obj).obj dglob.V)))
+        ((SmallEtale.toOver B S hS Y.1).obj dglob.V)))
       (show (BigFppfOver.toScheme B S hS).map dglob.g w ∈ (⊤ : _) from trivial)
   obtain ⟨O, hO, hwO, hsub⟩ :=
     TopologicalSpace.Opens.isBasis_iff_nbhd.mp
       (Scheme.isBasis_affineOpens ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS X.obj).obj dglob.U)))
+        ((SmallEtale.toOver B S hS X.1).obj dglob.U)))
       (show w ∈ (BigFppfOver.toScheme B S hS).map dglob.g ⁻¹ᵁ P from hvP)
   refine ⟨⟨⟨P, hP⟩, ⟨⟨O, hO⟩, hsub⟩⟩, ?_⟩
   obtain ⟨y, hy⟩ := (Scheme.Opens.range_ι (X := (BigFppfOver.toScheme B S hS).obj
-    ((SmallEtale.toOver B S hS X.obj).obj dglob.U)) O).ge hwO
+    ((SmallEtale.toOver B S hS X.1).obj dglob.U)) O).ge hwO
   refine ⟨y, ?_⟩
-  have hmap : (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map
-        (openChartInclusion B S hS X.obj dglob.U O ≫ WtoU)) =
+  have hmap : (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map
+        (openChartInclusion B S hS X.1 dglob.U O ≫ WtoU)) =
       Scheme.Opens.ι O ≫
         (BigFppfOver.toScheme B S hS).map (Yoneda.fullyFaithful.preimage p) := by
     rw [Functor.map_comp, Functor.map_comp,
-      toScheme_map_toOver_map_openChartInclusion B S hS X.obj dglob.U O]
+      toScheme_map_toOver_map_openChartInclusion B S hS X.1 dglob.U O]
     rfl
   rw [hmap]
-  change ((BigFppfOver.toScheme B S hS).map (Yoneda.fullyFaithful.preimage p))
+  show ((BigFppfOver.toScheme B S hS).map (Yoneda.fullyFaithful.preimage p))
     ((Scheme.Opens.ι O) y) = x
   rwa [hy]
 
@@ -255,15 +255,15 @@ theorem exists_affine_chartDiagram_ofArrows (f : X ⟶ Y) (U : SmallEtale B S hS
 generate a covering sieve of every étale chart of `X`. -/
 @[stacks 03G2 "affine chart diagrams are cofinal: covering sieve"]
 theorem generate_affineChartDiagram_mem_topology (f : X ⟶ Y)
-    (Q : SmallEtale B S hS Y.obj → Prop)
-    (hQ : ∀ V : SmallEtale B S hS Y.obj,
-      IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj V) → Q V)
-    (U : SmallEtale B S hS X.obj) :
-    Sieve.generate (fun (Z : SmallEtale B S hS X.obj) (_ : Z ⟶ U) =>
-      IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj Z) ∧
-      ∃ d : ChartDiagram B S hS X.obj Y.obj f.hom, ∃ _ : d.U = Z,
-        IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V) ∧
-          Q d.V) ∈ SmallEtale.topology B S hS X.obj U := by
+    (Q : SmallEtale B S hS Y.1 → Prop)
+    (hQ : ∀ V : SmallEtale B S hS Y.1,
+      IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj V) → Q V)
+    (U : SmallEtale B S hS X.1) :
+    Sieve.generate (fun (Z : SmallEtale B S hS X.1) (_ : Z ⟶ U) =>
+      IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj Z) ∧
+      ∃ d : ChartDiagram B S hS X.1 Y.1 f.hom, ∃ _ : d.U = Z,
+        IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V) ∧
+          Q d.V) ∈ SmallEtale.topology B S hS X.1 U := by
   obtain ⟨I, W, a, d, hdU, haff, haffV, hcov⟩ :=
     exists_affine_chartDiagram_ofArrows B S hS f U
   refine GrothendieckTopology.superset_covering _ ?_ hcov

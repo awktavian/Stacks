@@ -95,7 +95,7 @@ theorem presheafToDiscreteTypes_comp_forget :
 pointwise product presheaf, which is a sheaf by Example 006X. -/
 theorem isSheaf_presheafToDiscreteTypes_comp_forget :
     TopCat.Presheaf.IsSheaf (presheafToDiscreteTypes X A ⋙ forget TopCat) :=
-  presheafToDiscreteTypes_comp_forget X A ▸ TopCat.Presheaf.toTypes_isSheaf X A
+  presheafToDiscreteTypes_comp_forget X A ▸ presheafToTypes_isSheaf A
 
 /-- **The counterexample of Stacks 0075.** If `X` is an infinite discrete space and every `A x`
 is a discrete space with at least two points, then the presheaf of topological spaces
@@ -119,7 +119,7 @@ theorem not_isSheaf_presheafToDiscreteTypes [DiscreteTopology X] [Infinite X]
   have hcont : ∀ i : X,
       @Continuous (∀ j : X, A j) (∀ x : ↥(U i), A ↑x) inferInstance ⊥
         (fun w x => w ↑x) := fun i =>
-    continuous_bot_pi_of_finite fun x => continuous_apply (A := A) x.val
+    continuous_bot_pi_of_finite fun x => continuous_apply (A := A) x.1
   set κ : ∀ i : X, W ⟶ F.obj (op (U i)) := fun i =>
     ConcreteCategory.ofHom ⟨fun w x => w ↑x, hcont i⟩
   -- the sheaf condition of `F` for the test object `W` is the sheaf condition of the
@@ -146,51 +146,7 @@ theorem not_isSheaf_presheafToDiscreteTypes [DiscreteTopology X] [Infinite X]
 
 end Presheaf
 
-section Forget
-
-/-- The forgetful functor `Top → Sets` does not reflect isomorphisms: the identity of a
-two-point set, viewed as a map from the discrete to the indiscrete topology, is a continuous
-bijection, but it is not a homeomorphism. -/
-theorem not_reflectsIsomorphisms_forget_topCat :
-    ¬ (forget TopCat.{u}).ReflectsIsomorphisms := by
-  intro _
-  let f : TopCat.discrete.obj (ULift.{u} Bool) ⟶ TopCat.trivial.obj (ULift.{u} Bool) :=
-    @TopCat.ofHom _ _ ⊥ ⊤ (@ContinuousMap.mk _ _ ⊥ ⊤ id continuous_bot)
-  have : IsIso ((forget TopCat).map f) := (isIso_iff_bijective _).2 Function.bijective_id
-  have : IsIso f := isIso_of_reflects_iso f (forget TopCat)
-  have hopen := ((TopCat.isIso_iff_isHomeomorph f).1 this).isOpenMap {ULift.up true}
-    (isOpen_discrete _)
-  have himage : (fun x => f x) '' {ULift.up true} = {ULift.up true} := Set.image_singleton
-  rw [himage] at hopen
-  rcases (TopologicalSpace.isOpen_top_iff _).1 hopen with h | h
-  · exact (Set.singleton_nonempty _).ne_empty h
-  · have hmem : (ULift.up false : ULift.{u} Bool) ∈
-        ({ULift.up true} : Set (TopCat.trivial.obj (ULift.{u} Bool))) := h ▸ Set.mem_univ _
-    exact Bool.false_ne_true (congrArg ULift.down (Set.mem_singleton_iff.1 hmem))
-
-end Forget
-
-/-- **Stacks Tag 0075.** The forgetful functor `Top → Sets` is faithful and commutes with
-limits, in particular with products and equalizers (Mathlib's instances `(forget C).Faithful`
-and `TopCat.forget_preservesLimits`), but it does not reflect isomorphisms; and the analogue of
-Lemma 0073 fails for `Top`. Namely, let `X = ℕ` with the discrete topology and let `A i`,
-`i ∈ ℕ`, be discrete spaces. Then `F(U) = ∏_{i ∈ U} A i` with the discrete topology is a
-presheaf of topological spaces whose underlying presheaf of sets is a sheaf (Example 006X); if
-each `A i` has at least two elements, it is not a sheaf of topological spaces; and putting the
-product topology on each `F(U)` instead does give a sheaf of topological spaces. -/
-@[stacks 0075]
-theorem forget_topCat_not_reflectsIsomorphisms_and_presheafToDiscreteTypes :
-    (forget TopCat.{0}).Faithful ∧ Limits.PreservesLimits (forget TopCat.{0}) ∧
-      ¬ (forget TopCat.{0}).ReflectsIsomorphisms ∧
-      ∀ (A : TopCat.of ℕ → Type) [∀ i, TopologicalSpace (A i)] [∀ i, DiscreteTopology (A i)],
-        TopCat.Presheaf.IsSheaf (presheafToDiscreteTypes (TopCat.of ℕ) A ⋙ forget TopCat) ∧
-        ((∀ i, Nontrivial (A i)) → ¬ (presheafToDiscreteTypes (TopCat.of ℕ) A).IsSheaf) ∧
-        (presheafToPiTop (TopCat.of ℕ) fun i => TopCat.of (A i)).IsSheaf :=
-  ⟨inferInstance, inferInstance, not_reflectsIsomorphisms_forget_topCat,
-    fun A _ _ => ⟨isSheaf_presheafToDiscreteTypes_comp_forget _ A,
-      fun _ => not_isSheaf_presheafToDiscreteTypes _ A, isSheaf_presheafToPiTop _ _⟩⟩
-
-/-- There is a topological space `X` and a presheaf `F` of topological
+/-- **Stacks Tag 0075.** There is a topological space `X` and a presheaf `F` of topological
 spaces on `X` whose underlying presheaf of sets is a sheaf, but which is not a sheaf of
 topological spaces: so Lemma 0073 has no analogue for `Top`, the forgetful functor
 `Top → Sets` not reflecting isomorphisms. The witness is the tag's: `X = ℕ` discrete, and

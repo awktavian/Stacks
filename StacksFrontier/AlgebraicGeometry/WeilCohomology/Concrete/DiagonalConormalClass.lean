@@ -94,13 +94,13 @@ theorem isNowhereDense_range_diag {d : ℕ} (hX : RelativeDimension X.obj.hom d)
   obtain ⟨x, rfl⟩ := interior_subset hy
   set V : Set X.obj.left := Δ.base ⁻¹' interior (Set.range Δ.base)
   have hVo : IsOpen V := isOpen_interior.preimage Δ.base.hom.continuous
-  have hf : IsOpenEmbedding (fun v : V => Δ.base v.val) := by
+  have hf : IsOpenEmbedding (fun v : V => Δ.base v.1) := by
     refine ⟨hemb.isEmbedding.comp IsEmbedding.subtypeVal, ?_⟩
     convert (isOpen_interior : IsOpen (interior (Set.range Δ.base))) using 1
     ext z
     refine ⟨?_, fun hz => ?_⟩
     · rintro ⟨v, rfl⟩
-      exact v.property
+      exact v.2
     · obtain ⟨w, rfl⟩ := interior_subset hz
       exact ⟨⟨w, hz⟩, rfl⟩
   have h1 := hf.topologicalKrullDimAt_eq (⟨x, hy⟩ : V)

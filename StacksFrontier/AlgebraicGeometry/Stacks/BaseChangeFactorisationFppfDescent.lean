@@ -370,7 +370,7 @@ theorem factorisationMediatingMap_obj_iso_hom
     (W : (Stack.twoFibreProductSquareAlgebraicStacks B S hS q q).pt.val.val.obj) :
     ((factorisationMediatingMap B S hS γ hγ).hom.hom.toFunctor.obj W).iso.hom =
       W.iso.hom ≫ (factorisationUnderlyingIso B S hS γ hγ).inv.app W.y := by
-  change W.iso.hom ≫ (factorisationUnderlyingIso B S hS γ hγ).inv.app W.y ≫ 𝟙 _ = _
+  show W.iso.hom ≫ (factorisationUnderlyingIso B S hS γ hγ).inv.app W.y ≫ 𝟙 _ = _
   simp
 
 /-- **Every object of a fibre of `𝒱 ×_𝒳 𝒰` is isomorphic to the image of an object of the fibre
@@ -423,11 +423,11 @@ theorem exists_fiber_iso_factorisationMediatingMap (π : 𝒳 ⟶ 𝒰) (hx : x 
     { hom := ⟨(factorisationUnderlyingIso B S hS γ hγ).hom.app P.x, h1⟩
       inv := ⟨(factorisationUnderlyingIso B S hS γ hγ).inv.app P.x, h1'⟩
       hom_inv_id := Functor.Fiber.hom_ext (by
-        change (factorisationUnderlyingIso B S hS γ hγ).hom.app P.x ≫
+        show (factorisationUnderlyingIso B S hS γ hγ).hom.app P.x ≫
           (factorisationUnderlyingIso B S hS γ hγ).inv.app P.x = 𝟙 _
         simp)
       inv_hom_id := Functor.Fiber.hom_ext (by
-        change (factorisationUnderlyingIso B S hS γ hγ).inv.app P.x ≫
+        show (factorisationUnderlyingIso B S hS γ hγ).inv.app P.x ≫
           (factorisationUnderlyingIso B S hS γ hγ).hom.app P.x = 𝟙 _
         simp) }
   -- the comparison isomorphism of the given object, read in the same fibre (Stacks 0040 (1))
@@ -453,7 +453,7 @@ theorem exists_fiber_iso_factorisationMediatingMap (π : 𝒳 ⟶ 𝒰) (hx : x 
       hx := P.hx
       hy := P.hx
       iso := Functor.Fiber.fiberInclusion.mapIso (φ ≪≫ βX.symm ≪≫ δ)
-      vertical := (φ ≪≫ βX.symm ≪≫ δ).hom.property }
+      vertical := (φ ≪≫ βX.symm ≪≫ δ).hom.2 }
   have hwf : φ.hom = ((φ ≪≫ βX.symm ≪≫ δ).hom ≫ δ.inv) ≫ βX.hom := by simp
   have hwf2 : (φ ≪≫ βX.symm ≪≫ δ).hom ≫ δ.inv = φ.hom ≫ βX.inv := by simp
   have hw : q.hom.hom.toFunctor.map (𝟙 P.x) ≫ P.iso.hom =
@@ -471,14 +471,14 @@ theorem exists_fiber_iso_factorisationMediatingMap (π : 𝒳 ⟶ 𝒰) (hx : x 
       a := 𝟙 P.x
       b := βU.hom
       ha := CategoryTheory.IsHomLift.id P.hx
-      hb := β.hom.property
+      hb := β.hom.2
       w := hw }
   let mi : P ⟶ ((factorisationMediatingMap B S hS γ hγ).hom.hom.toFunctor.obj W) :=
     { hbase := 𝟙 P.base
       a := 𝟙 P.x
       b := βU.inv
       ha := CategoryTheory.IsHomLift.id P.hx
-      hb := β.inv.property
+      hb := β.inv.2
       w := hw2 }
   refine ⟨⟨W, rfl⟩, ⟨{
     hom := ⟨m, TwoFibreProductOver.structureFunctor_isHomLift m (𝟙 P.base)
@@ -488,14 +488,14 @@ theorem exists_fiber_iso_factorisationMediatingMap (π : 𝒳 ⟶ 𝒰) (hx : x 
     hom_inv_id := ?_
     inv_hom_id := ?_ }⟩⟩
   · refine Functor.Fiber.hom_ext (TwoFibreProductOver.Hom.ext' ?_ ?_)
-    · change 𝟙 P.x ≫ 𝟙 P.x = 𝟙 P.x
+    · show 𝟙 P.x ≫ 𝟙 P.x = 𝟙 P.x
       simp
-    · change βU.hom ≫ βU.inv = 𝟙 _
+    · show βU.hom ≫ βU.inv = 𝟙 _
       simp
   · refine Functor.Fiber.hom_ext (TwoFibreProductOver.Hom.ext' ?_ ?_)
-    · change 𝟙 P.x ≫ 𝟙 P.x = 𝟙 P.x
+    · show 𝟙 P.x ≫ 𝟙 P.x = 𝟙 P.x
       simp
-    · change βU.inv ≫ βU.hom = 𝟙 _
+    · show βU.inv ≫ βU.hom = 𝟙 _
       simp
 
 /-- **The explicit mediating 1-morphism of a factorisation through a section induces a surjection

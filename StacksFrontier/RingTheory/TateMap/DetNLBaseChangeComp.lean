@@ -68,7 +68,8 @@ theorem nlCanonicalMap_comp_nlGensMap {ι ι' : Type} (P : Algebra.Generators A 
           ((Algebra.Extension.Cotangent.map h').liftBaseChange B' z) =
         (Algebra.Extension.Cotangent.map (hc.comp h')).liftBaseChange B' z := by
     intro z
-    induction z using TensorProduct.inductionOn with
+    induction z using TensorProduct.induction_on with
+    | zero => simp
     | add x y hx hy => rw [map_add, map_add, map_add, hx, hy]
     | tmul b x => simp [Algebra.Extension.Cotangent.map_comp]
   have k₀ : ∀ z : B' ⊗[B] P.toExtension.CotangentSpace,
@@ -76,7 +77,8 @@ theorem nlCanonicalMap_comp_nlGensMap {ι ι' : Type} (P : Algebra.Generators A 
           ((Algebra.Extension.CotangentSpace.map h').liftBaseChange B' z) =
         (Algebra.Extension.CotangentSpace.map (hc.comp h')).liftBaseChange B' z := by
     intro z
-    induction z using TensorProduct.inductionOn with
+    induction z using TensorProduct.induction_on with
+    | zero => simp
     | add x y hx hy => rw [map_add, map_add, map_add, hx, hy]
     | tmul b x => simp [Algebra.Extension.CotangentSpace.map_comp]
   exact ChainMap.ext (LinearMap.ext k₁) (LinearMap.ext k₀)
@@ -101,10 +103,12 @@ theorem nlBaseChangeMap_comp_baseChange_nlGensMap {ι ι' : Type} (P : Algebra.G
           (TensorProduct.AlgebraTensorModule.cancelBaseChange B B' B'' B''
             P.toExtension.Cotangent z) := by
     intro z
-    induction z using TensorProduct.inductionOn with
+    induction z using TensorProduct.induction_on with
+    | zero => simp
     | add x y hx hy => rw [map_add, map_add, map_add, map_add, hx, hy]
     | tmul c w =>
-      induction w using TensorProduct.inductionOn with
+      induction w using TensorProduct.induction_on with
+      | zero => simp
       | add x y hx hy => rw [TensorProduct.tmul_add, map_add, map_add, map_add, map_add, hx, hy]
       | tmul b x =>
         simp [Algebra.Extension.Cotangent.map_comp]
@@ -115,10 +119,12 @@ theorem nlBaseChangeMap_comp_baseChange_nlGensMap {ι ι' : Type} (P : Algebra.G
           (TensorProduct.AlgebraTensorModule.cancelBaseChange B B' B'' B''
             P.toExtension.CotangentSpace z) := by
     intro z
-    induction z using TensorProduct.inductionOn with
+    induction z using TensorProduct.induction_on with
+    | zero => simp
     | add x y hx hy => rw [map_add, map_add, map_add, map_add, hx, hy]
     | tmul c w =>
-      induction w using TensorProduct.inductionOn with
+      induction w using TensorProduct.induction_on with
+      | zero => simp
       | add x y hx hy => rw [TensorProduct.tmul_add, map_add, map_add, map_add, map_add, hx, hy]
       | tmul b x =>
         simp [Algebra.Extension.CotangentSpace.map_comp]
@@ -233,7 +239,7 @@ theorem bcSpanP_surjective : (toHom (bcSpanP (B'' := B'') Q T')).IsDegreewiseSur
       (LinearMap.fst_surjective (R := B') (M := B' ⊗[B] Q.Cotangent) (M₂ := T'.X₁))
       ((TensorProduct.AlgebraTensorModule.cancelBaseChange B B' B'' B'' Q.Cotangent).symm z)
     refine ⟨w, ?_⟩
-    change TensorProduct.AlgebraTensorModule.cancelBaseChange B B' B'' B'' Q.Cotangent
+    show TensorProduct.AlgebraTensorModule.cancelBaseChange B B' B'' B'' Q.Cotangent
       (LinearMap.baseChange B'' (LinearMap.fst B' _ T'.X₁) w) = z
     rw [hw]
     exact LinearEquiv.apply_symm_apply _ z
@@ -242,7 +248,7 @@ theorem bcSpanP_surjective : (toHom (bcSpanP (B'' := B'') Q T')).IsDegreewiseSur
       (LinearMap.fst_surjective (R := B') (M := B' ⊗[B] Q.CotangentSpace) (M₂ := T'.X₁))
       ((TensorProduct.AlgebraTensorModule.cancelBaseChange B B' B'' B'' Q.CotangentSpace).symm z)
     refine ⟨w, ?_⟩
-    change TensorProduct.AlgebraTensorModule.cancelBaseChange B B' B'' B'' Q.CotangentSpace
+    show TensorProduct.AlgebraTensorModule.cancelBaseChange B B' B'' B'' Q.CotangentSpace
       (LinearMap.baseChange B'' (LinearMap.fst B' _ T'.X₁) w) = z
     rw [hw]
     exact LinearEquiv.apply_symm_apply _ z
@@ -338,7 +344,7 @@ theorem detEquiv_span_baseChange {φ' : ChainMap (nlExtensionBaseChange Q B') T'
         (TwoTermComplex.lineBaseChange B'' (spanTwoTerm T₁ T').d (1 ⊗ₜ Ep.symm u)) =
       TwoTermComplex.lineBaseChange B'' Q.cotangentComplex (1 ⊗ₜ φP) := by
     refine (LinearEquiv.congr_fun hEp₃ _).trans ?_
-    change TwoTermComplex.detEquiv (toHom c) hcs hcq (TwoTermComplex.detEquiv
+    show TwoTermComplex.detEquiv (toHom c) hcs hcq (TwoTermComplex.detEquiv
       ((toHom (spanP T₁ T')).baseChange B'') hpbs (toHom_isQuasiIso hspanPbc)
         (TwoTermComplex.lineBaseChange B'' (spanTwoTerm T₁ T').d (1 ⊗ₜ Ep.symm u))) = _
     rw [← hc2p', hEc]
@@ -367,7 +373,8 @@ private theorem baseChange_linearEquiv_ext {B B' M N : Type u} [CommRing B] [Com
     [Algebra B B'] [AddCommGroup M] [Module B M] [AddCommGroup N] [Module B' N]
     (f g : B' ⊗[B] M ≃ₗ[B'] N) (h : ∀ x : M, f (1 ⊗ₜ x) = g (1 ⊗ₜ x)) : f = g := by
   refine LinearEquiv.ext fun w => ?_
-  induction w using TensorProduct.inductionOn with
+  induction w using TensorProduct.induction_on with
+  | zero => simp
   | add w w' hw hw' => rw [map_add, map_add, hw, hw']
   | tmul b x =>
     have hb : (b ⊗ₜ[B] x : B' ⊗[B] M) = b • ((1 : B') ⊗ₜ[B] x) := by
@@ -428,7 +435,7 @@ theorem detNLBaseChangeOfIsIso_comp
     (nlMap_isHomotopyEquiv_and_isQuasiIso (by simpa using Function.bijective_id)
       (by simpa using Function.bijective_id) P' _ _).2
   have hφ'g : Homotopic (nlc.comp φ') g₁ := by
-    change Homotopic ((nlCanonicalMap A' B' P').comp (nlGensMap P P')) g₁
+    show Homotopic ((nlCanonicalMap A' B' P').comp (nlGensMap P P')) g₁
     rw [nlCanonicalMap_comp_nlGensMap]
     exact homotopic_nlExtensionBaseChangeMap _ _
   have hφ' : IsQuasiIso φ' :=
@@ -494,10 +501,10 @@ theorem detNLBaseChangeOfIsIso_comp
   have hh'' : Homotopic q₂ (φ''.comp p₃) := by
     have : φ''.comp p₃ = (φ'.baseChange B'').comp ((spanP T₁ T').baseChange B'') := by
       refine ChainMap.ext (LinearMap.ext fun z => ?_) (LinearMap.ext fun z => ?_)
-      · change (φ'.baseChange B'').f₁ (cinv.f₁ (c.f₁ (((spanP T₁ T').baseChange B'').f₁ z))) =
+      · show (φ'.baseChange B'').f₁ (cinv.f₁ (c.f₁ (((spanP T₁ T').baseChange B'').f₁ z))) =
           (φ'.baseChange B'').f₁ (((spanP T₁ T').baseChange B'').f₁ z)
         exact congrArg _ (LinearEquiv.symm_apply_apply _ _)
-      · change (φ'.baseChange B'').f₀ (cinv.f₀ (c.f₀ (((spanP T₁ T').baseChange B'').f₀ z))) =
+      · show (φ'.baseChange B'').f₀ (cinv.f₀ (c.f₀ (((spanP T₁ T').baseChange B'').f₀ z))) =
           (φ'.baseChange B'').f₀ (((spanP T₁ T').baseChange B'').f₀ z)
         exact congrArg _ (LinearEquiv.symm_apply_apply _ _)
     rw [this]
@@ -542,24 +549,11 @@ theorem detNLBaseChangeOfIsIso_comp
         (nlBaseChangePresentation hq₂) ζ) = Eq₂ (Ep₃.symm (coneLine T₃
           (TwoTermDeterminant.detPresentationIso (nlObject A'' B'')
             (nlBaseChangePresentation hq₃) ζ))) := hB''
-    -- `Ep₃` and `Eq₂` read in the spelling of `detEquiv_span_baseChange`, one at a time: matching
-    -- both with that lemma's spelling in one unification problem times out.
-    let Ep₃' := TwoTermComplex.detEquiv (toHom (bcSpanP (B'' := B'') P.toExtension T'))
-      (bcSpanP_surjective P.toExtension) (toHom_isQuasiIso (bcSpanP_isQuasiIso P.toExtension))
-    let Eq₂' := TwoTermComplex.detEquiv (toHom ((spanQ φ').baseChange B''))
-      (bcSpanQ_surjective hφ') (toHom_isQuasiIso (bcSpanQ_isQuasiIso hφ'bc))
-    have hEp₃ : Ep₃.symm (TwoTermComplex.lineBaseChange B'' P.toExtension.cotangentComplex
-        (1 ⊗ₜ φP)) = Ep₃'.symm
-          (TwoTermComplex.lineBaseChange B'' P.toExtension.cotangentComplex (1 ⊗ₜ φP)) := rfl
-    have hEq₂ : Eq₂ (Ep₃'.symm (TwoTermComplex.lineBaseChange B''
-        P.toExtension.cotangentComplex (1 ⊗ₜ φP))) = Eq₂' (Ep₃'.symm
-          (TwoTermComplex.lineBaseChange B'' P.toExtension.cotangentComplex (1 ⊗ₜ φP))) := rfl
     have hfin : Eq₂ (Ep₃.symm (TwoTermComplex.lineBaseChange B''
         P.toExtension.cotangentComplex (1 ⊗ₜ φP))) =
         TwoTermComplex.lineBaseChange B'' P'.toExtension.cotangentComplex
           (1 ⊗ₜ Eq (Ep.symm u)) :=
-      (congrArg Eq₂ hEp₃).trans
-        (hEq₂.trans (detEquiv_span_baseChange (Q := P.toExtension) hφ' hφ'bc φP))
+      detEquiv_span_baseChange (Q := P.toExtension) hφ' hφ'bc φP
     have h : coneLine T₂ (TwoTermDeterminant.detPresentationIso (nlObject A'' B'')
         (nlBaseChangePresentation hq₂) ζ) = coneLine T₂ (TwoTermDeterminant.detPresentationIso
           (nlObject A'' B'') (nlBaseChangePresentation hq₂)

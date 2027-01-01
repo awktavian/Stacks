@@ -357,7 +357,7 @@ def relativeCycleClassMap {r : ℕ} {X S : Scheme.{u}} (f : X ⟶ S)
 @[stacks 0H58 "on generators"]
 theorem relativeCycleClassMap_of {r : ℕ} {X S : Scheme.{u}} (f : X ⟶ S)
     [LocallyOfFiniteType f] [IsLocallyNoetherian S] (Z : HilbertCycleDatum f r) :
-    (relativeCycleClassMap f (FreeAbelianGroup.of Z)).val = Z.cycleFamily f :=
+    (relativeCycleClassMap f (FreeAbelianGroup.of Z)).1 = Z.cycleFamily f :=
   congrArg Subtype.val (FreeAbelianGroup.lift_apply_of _ _)
 
 /-- **Stacks Project, Equation 0H58.** The cycle-class homomorphism into `z(X/S, r)` is the
@@ -367,7 +367,7 @@ homomorphism of Tag 0H6V followed by the inclusion of the relative cycles into t
 theorem relativeCycleClassMap_val {r : ℕ} {X S : Scheme.{u}} (f : X ⟶ S)
     [LocallyOfFiniteType f] [IsLocallyNoetherian S]
     (α : FreeAbelianGroup (HilbertCycleDatum f r)) :
-    (relativeCycleClassMap f α).val = cycleClassMap f r α := by
+    (relativeCycleClassMap f α).1 = cycleClassMap f r α := by
   induction α using FreeAbelianGroup.induction_on with
   | zero => simp only [map_zero, ZeroMemClass.coe_zero]
   | of Z => rw [relativeCycleClassMap_of, cycleClassMap_of]

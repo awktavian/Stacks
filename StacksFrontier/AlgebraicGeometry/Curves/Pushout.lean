@@ -136,8 +136,8 @@ def curvePushoutSituation
       have : Finite (j ⁻¹' {y} : Set Z) := hfib.to_subtype
       obtain ⟨U, hU, hmem⟩ :=
         exists_isAffineOpen_containing_of_stalk_krullDimLE_one_of_finite_components
-          X hcomp (fun z : (j ⁻¹' {y} : Set Z) ↦ i z.val)
-          (fun _ ↦ inferInstance) (fun z ↦ hdimPt (i z.val))
+          X hcomp (fun z : (j ⁻¹' {y} : Set Z) ↦ i z.1)
+          (fun _ ↦ inferInstance) (fun z ↦ hdimPt (i z.1))
       exact ⟨U, hU, fun z hz ↦ hmem ⟨z, hz⟩⟩ }
 
 /-- The base scheme of `curvePushoutSituation` is `Spec k`. -/

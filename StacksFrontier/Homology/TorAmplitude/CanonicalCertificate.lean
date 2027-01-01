@@ -67,6 +67,8 @@ universe u v w
 
 attribute [local instance] HasDerivedCategory.standard
 
+set_option backward.isDefEq.respectTransparency false
+
 variable {R : Type u} [CommRing R]
 
 /-! ### Tensoring with a K-flat complex, descended to the derived category -/
@@ -207,7 +209,7 @@ private lemma tensorModuleComparison_isIso (T : DerivedTensorProduct R)
     IsIso ((tensorModuleComparison T M).app K) := by
   have : QuasiIso ((tensorLeft K).map (projResπ M)) :=
     quasiIso_tensorLeft_map K hK (projResπ M)
-  change IsIso ((tensorModuleFactors T M).hom.app K ≫
+  show IsIso ((tensorModuleFactors T M).hom.app K ≫
     DerivedCategory.Q.map ((tensorLeft K).map (projResπ M)) ≫
       (Functor.whiskerRight (termwiseTensorSingleIso M).inv DerivedCategory.Q).app K)
   infer_instance

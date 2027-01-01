@@ -50,6 +50,9 @@ open Stacks.Cohomology.DerivedPushforward
 
 universe u
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 namespace AlgebraicGeometry.Space.SimplicialSpacesEtaleSite
 
 variable {S : Scheme.{u}} {T : BigFppfSpaceSite S} {U : SimplicialObject T.Spaces} {X : T.Spaces}
@@ -114,9 +117,9 @@ def derivedQuasicoherentDescentEquivalenceOfPreservesFiniteLimits :
       _ _ a F hF)
     (quasicoherentDescentEquivalence h).isEquivalence_functor
     (isIso_derivedUnit_app_singleFunctor_obj_of_preservesFiniteLimits h)
-    {x | IsAffineScheme U x} (exists_preZeroHypercover_isAffineScheme_spacesEtaleAffineVanishing U)
+    (IsAffineScheme U) (exists_preZeroHypercover_isAffineScheme_spacesEtaleAffineVanishing U)
     (fun _ _ ↦ 0)
-    (fun V _ ↦ Stacks.Cohomology.cofinalCoveringSystemOfBasis _ {x | IsAffineScheme U x}
+    (fun V _ ↦ Stacks.Cohomology.cofinalCoveringSystemOfBasis _ (IsAffineScheme U)
       (exists_preZeroHypercover_isAffineScheme_spacesEtaleAffineVanishing U) V)
     (fun _ _ 𝒰 h𝒰 i p hp G hG ↦
       isZero_moduleCohomology_of_isAffineScheme_spacesEtaleAffineVanishing U G hG (𝒰.X i)

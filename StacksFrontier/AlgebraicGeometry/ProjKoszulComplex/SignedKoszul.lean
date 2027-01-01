@@ -139,17 +139,16 @@ theorem card_koszulIndex (m j : ℕ) :
     Fintype.card_finset_len, Fintype.card_fin]
 
 /-- Removing an element of a `j + 1`-element subset gives a `j`-element subset. -/
-def koszulErase {j : ℤ} (t : koszulIndex m (j + 1)) {k : Fin m} (hk : k ∈ t.val) :
+def koszulErase {j : ℤ} (t : koszulIndex m (j + 1)) {k : Fin m} (hk : k ∈ t.1) :
     koszulIndex m j :=
-  ⟨t.val.erase k, by
-    rw [Finset.card_erase_of_mem hk, Nat.cast_sub (Finset.card_pos.2 ⟨k, hk⟩), Nat.cast_one,
-      t.property]
+  ⟨t.1.erase k, by
+    rw [Finset.card_erase_of_mem hk, Nat.cast_sub (Finset.card_pos.2 ⟨k, hk⟩), Nat.cast_one, t.2]
     ring⟩
 
 /-- Adding a new element to a `j`-element subset gives a `j + 1`-element subset. -/
-def koszulInsert {j : ℤ} (s : koszulIndex m j) {k : Fin m} (hk : k ∉ s.val) :
+def koszulInsert {j : ℤ} (s : koszulIndex m j) {k : Fin m} (hk : k ∉ s.1) :
     koszulIndex m (j + 1) :=
-  ⟨insert k s.val, by rw [Finset.card_insert_of_notMem hk, Nat.cast_add, Nat.cast_one, s.property]⟩
+  ⟨insert k s.1, by rw [Finset.card_insert_of_notMem hk, Nat.cast_add, Nat.cast_one, s.2]⟩
 
 /-- A cochain in degree `j`, read as a function on all subsets by extending it by zero. -/
 def koszulExtend {j : ℤ} (c : koszulIndex m j → B) (s : Finset (Fin m)) : B :=
@@ -157,8 +156,8 @@ def koszulExtend {j : ℤ} (c : koszulIndex m j → B) (s : Finset (Fin m)) : B 
 
 /-- The zero extension of a degree-`j` cochain agrees with it on `j`-element subsets. -/
 theorem koszulExtend_apply {j : ℤ} (c : koszulIndex m j → B) (s : koszulIndex m j) :
-    koszulExtend c s.val = c s :=
-  dite_eq_left s.property
+    koszulExtend c s.1 = c s :=
+  dite_eq_left s.2
 
 /-- The zero extension of a degree-`j` cochain vanishes on subsets without `j` elements. -/
 theorem koszulExtend_of_ne {j : ℤ} (c : koszulIndex m j → B) {s : Finset (Fin m)}
@@ -168,7 +167,7 @@ theorem koszulExtend_of_ne {j : ℤ} (c : koszulIndex m j → B) {s : Finset (Fi
 /-- The zero extension of a degree-`j` cochain, at `t \ {k}` for `k ∈ t` and `t` a `j + 1`-element
 subset, is the value of the cochain at `koszulErase t hk`. -/
 theorem koszulExtend_erase {j : ℤ} (c : koszulIndex m j → B) (t : koszulIndex m (j + 1))
-    {k : Fin m} (hk : k ∈ t.val) : koszulExtend c (t.val.erase k) = c (koszulErase t hk) :=
+    {k : Fin m} (hk : k ∈ t.1) : koszulExtend c (t.1.erase k) = c (koszulErase t hk) :=
   koszulExtend_apply c (koszulErase t hk)
 
 /-! ### The differential and the contraction -/
@@ -188,25 +187,24 @@ def koszulHtpyFun (i : Fin m) (c : Finset (Fin m) → B) (s : Finset (Fin m)) : 
 signed entry `ε(k, s) f_k` when `t` is `s` with one new element `k`, and zero otherwise. -/
 def koszulRatioCoeff (f : Fin m → B) {j : ℤ} (s : koszulIndex m j)
     (t : koszulIndex m (j + 1)) : B :=
-  ∑ k : Fin m, if t.val = insert k s.val ∧ k ∉ s.val then ((koszulSign k
-      s.val : ℤ) : B) * f k else 0
+  ∑ k : Fin m, if t.1 = insert k s.1 ∧ k ∉ s.1 then ((koszulSign k s.1 : ℤ) : B) * f k else 0
 
 /-- The matrix entry at a pair of indices differing by one element `k` is the signed entry
 `ε(k, s) f_k`. The element `k` is determined by the pair, so the sum defining the entry has only
 this one nonzero term. -/
 theorem koszulRatioCoeff_eq (f : Fin m → B) {j : ℤ} (s : koszulIndex m j)
-    (t : koszulIndex m (j + 1)) {k : Fin m} (hk : k ∉ s.val) (ht : t.val = insert k s.val) :
-    koszulRatioCoeff f s t = ((koszulSign k s.val : ℤ) : B) * f k := by
+    (t : koszulIndex m (j + 1)) {k : Fin m} (hk : k ∉ s.1) (ht : t.1 = insert k s.1) :
+    koszulRatioCoeff f s t = ((koszulSign k s.1 : ℤ) : B) * f k := by
   classical
   refine Eq.trans (Finset.sum_eq_single_of_mem k (Finset.mem_univ k) ?_) (ite_eq_left ⟨ht, hk⟩)
   intro b _ hb
   refine ite_eq_right fun h => hb ?_
-  have hbt : b ∈ insert k s.val := ht ▸ h.1 ▸ Finset.mem_insert_self b s.val
+  have hbt : b ∈ insert k s.1 := ht ▸ h.1 ▸ Finset.mem_insert_self b s.1
   exact (Finset.mem_insert.1 hbt).resolve_right h.2
 
 /-- The matrix entry at a pair of indices not differing by a single new element vanishes. -/
 theorem koszulRatioCoeff_eq_zero (f : Fin m → B) {j : ℤ} (s : koszulIndex m j)
-    (t : koszulIndex m (j + 1)) (h : ∀ k : Fin m, k ∉ s.val → t.val ≠ insert k s.val) :
+    (t : koszulIndex m (j + 1)) (h : ∀ k : Fin m, k ∉ s.1 → t.1 ≠ insert k s.1) :
     koszulRatioCoeff f s t = 0 :=
   Finset.sum_eq_zero fun k _ => ite_eq_right fun hc => h k hc.2 hc.1
 
@@ -219,23 +217,23 @@ theorem sum_koszulRatioCoeff_mul (f : Fin m → B) {j : ℤ} (c : koszulIndex m 
       koszulDiffFun f (koszulExtend c) t := by
   classical
   have h1 : ∀ s : koszulIndex m j, koszulRatioCoeff f s t * c s =
-      ∑ k : Fin m, if t.val = insert k s.val ∧ k ∉ s.val then
-        ((koszulSign k s.val : ℤ) : B) * f k * c s else 0 :=
+      ∑ k : Fin m, if t.1 = insert k s.1 ∧ k ∉ s.1 then
+        ((koszulSign k s.1 : ℤ) : B) * f k * c s else 0 :=
     fun s => by simp only [koszulRatioCoeff, Finset.sum_mul, ite_mul, zero_mul]
   rw [Finset.sum_congr rfl fun s (_ : s ∈ Finset.univ) => h1 s, Finset.sum_comm, koszulDiffFun]
-  refine (Finset.sum_subset (Finset.subset_univ t.val) ?_).symm.trans ?_
+  refine (Finset.sum_subset (Finset.subset_univ t.1) ?_).symm.trans ?_
   · intro k _ hk
     refine Finset.sum_eq_zero fun s _ => ite_eq_right ?_
-    exact fun h => hk (h.1 ▸ Finset.mem_insert_self k s.val)
+    exact fun h => hk (h.1 ▸ Finset.mem_insert_self k s.1)
   · refine Finset.sum_congr rfl fun k hk => ?_
     refine (Finset.sum_eq_single_of_mem (koszulErase t hk) (Finset.mem_univ _) ?_).trans ?_
     · intro s _ hs
       refine ite_eq_right fun h => hs (Subtype.ext ?_)
-      change s.val = t.val.erase k
+      change s.1 = t.1.erase k
       rw [h.1, Finset.erase_insert h.2]
     · refine Eq.trans (ite_eq_left ⟨(Finset.insert_erase hk).symm,
-        Finset.notMem_erase k t.val⟩) ?_
-      exact congrArg (fun b : B => ((koszulSign k (t.val.erase k) : ℤ) : B) * f k * b)
+        Finset.notMem_erase k t.1⟩) ?_
+      exact congrArg (fun b : B => ((koszulSign k (t.1.erase k) : ℤ) : B) * f k * b)
         (koszulExtend_erase c t hk).symm
 
 /-- The differential at `t` only depends on the values of the cochain at the subsets obtained
@@ -314,17 +312,17 @@ theorem exists_sum_koszulRatioCoeff_eq (f : Fin m → B) {i : Fin m} (hfi : f i 
         rw [Finset.card_erase_of_mem hk, Nat.cast_sub (Finset.card_pos.2 ⟨k, hk⟩), Nat.cast_one]
         omega
       rw [koszulExtend_of_ne c hne, mul_zero]
-  refine ⟨fun s => koszulHtpyFun i (koszulExtend c) s.val, fun t => ?_⟩
+  refine ⟨fun s => koszulHtpyFun i (koszulExtend c) s.1, fun t => ?_⟩
   rw [sum_koszulRatioCoeff_mul]
-  refine Eq.trans (koszulDiffFun_congr f (c' := koszulHtpyFun i (koszulExtend c)) t.val
+  refine Eq.trans (koszulDiffFun_congr f (c' := koszulHtpyFun i (koszulExtend c)) t.1
     fun k hk => ?_) ?_
-  · exact koszulExtend_apply (fun s : koszulIndex m j => koszulHtpyFun i (koszulExtend c) s.val)
+  · exact koszulExtend_apply (fun s : koszulIndex m j => koszulHtpyFun i (koszulExtend c) s.1)
       (koszulErase t hk)
-  · have hH : koszulHtpyFun i (koszulDiffFun f (koszulExtend c)) t.val = 0 := by
-      by_cases hit : i ∈ t.val
+  · have hH : koszulHtpyFun i (koszulDiffFun f (koszulExtend c)) t.1 = 0 := by
+      by_cases hit : i ∈ t.1
       · rw [koszulHtpyFun, ite_eq_left hit]
       · rw [koszulHtpyFun, ite_eq_right hit, hC, mul_zero]
-    have key := koszulDiffFun_koszulHtpyFun f hfi (koszulExtend c) t.val
+    have key := koszulDiffFun_koszulHtpyFun f hfi (koszulExtend c) t.1
     rw [hH, add_zero] at key
     exact key.trans (koszulExtend_apply c t)
 

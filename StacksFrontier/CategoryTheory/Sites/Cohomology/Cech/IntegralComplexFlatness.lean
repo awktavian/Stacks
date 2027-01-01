@@ -451,6 +451,7 @@ variable {A B : Type*} [Category* A] [Category* B] [Abelian A] [Abelian B]
 -- The degree-zero term of a single-object complex is the object itself only after
 -- unfolding `HomologicalComplex.single`; making that unfolding visible keeps the
 -- rewrites below type-correct.
+attribute [local implicit_reducible] HomologicalComplex.single
 
 private noncomputable def resolutionOfExact (K : ChainComplex A ℕ)
     [∀ i, Projective (K.X i)] (hK : ∀ n, 0 < n → K.ExactAt n) :

@@ -205,12 +205,12 @@ theorem exists_mem_genericPoints_germ_ne_zero {Y : Scheme.{u}} [IsReduced Y] {V 
     exact hb (eq_bot_iff.2 fun x hx => (h x hx).elim)
   let C : irreducibleComponents Y :=
     ⟨irreducibleComponent z, irreducibleComponent_mem_irreducibleComponents z⟩
-  have hηz : (genericPoints.ofComponent C).val ⤳ z := specializes_iff_mem_closure.mpr <|
+  have hηz : (genericPoints.ofComponent C).1 ⤳ z := specializes_iff_mem_closure.mpr <|
     (genericPoints.isGenericPoint_ofComponent C).symm ▸ mem_irreducibleComponent
-  have hηb : (genericPoints.ofComponent C).val ∈ Y.basicOpen t :=
+  have hηb : (genericPoints.ofComponent C).1 ∈ Y.basicOpen t :=
     hηz.mem_open (Y.basicOpen t).isOpen hz
-  have hηV : (genericPoints.ofComponent C).val ∈ V := Y.basicOpen_le t hηb
-  exact ⟨_, hηV, (genericPoints.ofComponent C).property, ((Y.mem_basicOpen t _ hηV).mp hηb).ne_zero⟩
+  have hηV : (genericPoints.ofComponent C).1 ∈ V := Y.basicOpen_le t hηb
+  exact ⟨_, hηV, (genericPoints.ofComponent C).2, ((Y.mem_basicOpen t _ hηV).mp hηb).ne_zero⟩
 
 /-- A module all of whose sections vanish is zero. -/
 theorem Scheme.Modules.isZero_of_forall_sections {M : X.Modules}
@@ -247,7 +247,7 @@ theorem Scheme.IdealSheafData.exists_mem_genericPoints_mem_supp (Y : X.IdealShea
   have hgy := TopCat.Presheaf.germ_res_apply Y.subscheme.presheaf
     ((TopologicalSpace.Opens.map Y.subschemeι.base).map iU) y hW (f.app U s)
   rw [← hgy]
-  change Y.subscheme.presheaf.germ _ y hW
+  show Y.subscheme.presheaf.germ _ y hW
     ((closedSubschemeStructureSheaf Y).presheaf.map iU.op (f.app U s)) = 0
   rw [hnat]
   exact map_zero _
@@ -674,7 +674,8 @@ theorem notMem_supp_tensorSheaf_of_notMem (L M : X.Modules) {x : X}
   let e := Stacks.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso X.toRingedSpace x L M
   have hz : e a = 0 := by
     generalize e a = t
-    induction t using TensorProduct.inductionOn with
+    induction t using TensorProduct.induction_on with
+    | zero => rfl
     | tmul m n => rw [@Subsingleton.elim _ h1 n 0]; exact TensorProduct.tmul_zero _ _
     | add t₁ t₂ h₁ h₂ => rw [h₁, h₂, add_zero]
   apply ha
@@ -686,7 +687,7 @@ zero-dimensional image from a coherent module, neither has `ℒ^{-1} ⊗ ω` for
 the value at `ω` of a quasi-inverse of `ℒ ⊗ -`: a map `g : 𝒬 ⟶ ℒ^{-1} ⊗ ω` corresponds to
 `ℒ ⊗ 𝒬 ⟶ ω`, whose image is supported in that of `g`. -/
 theorem Scheme.Modules.noZeroDimensionalImages_inverse_tensorLeft [IsLocallyNoetherian X]
-    (L : X.Modules) [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
+    (L : X.Modules) [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
     {ω : X.Modules} (hω : Scheme.Modules.NoZeroDimensionalImages ω) :
     haveI : (Scheme.Modules.tensorLeft L).IsEquivalence :=
       (Stacks.SheafOfModules.isInvertible_iff_tensorLeftFunctor_isEquivalence _ _ L).mp hL
@@ -716,7 +717,6 @@ theorem Scheme.Modules.noZeroDimensionalImages_inverse_tensorLeft [IsLocallyNoet
     (((Topology.IsEmbedding.inclusion hsub).isInducing.topologicalKrullDim_le).trans hg)
   exact E.functor.map_injective (by
     rw [Functor.map_zero]
-    have : Mono (E.counit.app ω) := inferInstanceAs (Mono (E.counitIso.app ω).hom)
     exact (cancel_mono (E.counit.app ω)).mp (by rw [h0, zero_comp]))
 
 open Opposite in
@@ -736,7 +736,7 @@ theorem Scheme.IdealSheafData.kernel_ι_comp_eq_zero_of_essImage (Y : X.IdealShe
         (Scheme.IdealSheafData.app_apply_of_eq_zero (kernel.condition _) U s))
   have h1 : a • (show Γ(Scheme.IdealSheafData.ambientStructureSheaf X, U) from (1 : Γ(X, U))) =
       a := mul_one a
-  change g.app U a = (0 : _ ⟶ M).app U s
+  show g.app U a = (0 : _ ⟶ M).app U s
   rw [Scheme.Modules.Hom.zero_app, ← h1, Scheme.Modules.Hom.app_smul, hM U a ha]
   rfl
 

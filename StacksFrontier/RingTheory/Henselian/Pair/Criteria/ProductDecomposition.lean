@@ -417,9 +417,9 @@ private lemma exists_isCoprime_factor_of_root
     rw [← eval₂_at_apply, ← eval_map, hmapg]
     simp [haq]
   have hgunit : IsUnit (g.eval a) :=
-    Ideal.isUnit_of_sub_one_mem_jacobson _ (Ideal.jacobson_bot.le (hI (by
+    Ideal.isUnit_of_sub_one_mem_jacobson_bot _ (hI (by
       apply Ideal.Quotient.eq_zero_iff_mem.mp
-      simp [hgeval])))
+      simp [hgeval]))
   obtain ⟨q, hq⟩ : X - C a ∣ g - C (g.eval a) := by
     rw [dvd_iff_isRoot]
     simp [IsRoot]
@@ -505,7 +505,7 @@ theorem exists_integral_factor_decomposition_of_gabber_root_condition
   obtain ⟨a, ha, hfa⟩ :=
     exists_root_of_map_eq_X_sub_one_mul_X_pow I hI hroot f hf n hn hfmap
   obtain ⟨g, hfg, hcop⟩ := exists_isCoprime_factor_of_root I hI f n hfmap a ha hfa
-  have haunit : IsUnit a := Ideal.isUnit_of_sub_one_mem_jacobson _ (Ideal.jacobson_bot.le (hI ha))
+  have haunit : IsUnit a := Ideal.isUnit_of_sub_one_mem_jacobson_bot _ (hI ha)
   obtain ⟨u, hu⟩ := haunit
   let x : A' := b - algebraMap A A' a
   let y : A' := aeval b g

@@ -34,10 +34,6 @@ and these are natural in `P` for the maps `K(p)` and `L(p)` of
   `Stacks.Cohomology.RelativeExtCanonical.stageLBaseChangeIso_naturality`.
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory AlgebraicGeometry
@@ -52,14 +48,14 @@ open Stacks.Cohomology.RelativeExt
 
 attribute [local instance] HasDerivedCategory.standard
 
-attribute [local implicit_reducible] structureSheafRing Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] structureSheafRing TopCat.Sheaf TopCat.Presheaf.IsSheaf
+  Stacks.SheafOfModules.Tensor.ringSheaf AlgebraicGeometry.SheafedSpace.sheaf
 
 /-! ### The standard model, named
 
 The two abbreviations below are elaborated here, where the standard model is the only
 `HasDerivedCategory` instance in scope, so they carry it. Files that also see the locally small
-global instance of `StacksFrontier.Homology.DerivedCategory.LocallySmall` state their results
-through
+global instance of `StacksFrontier.Homology.DerivedCategory.LocallySmall` state their results through
 them, and so stay at the standard model of everything above without any instance declaration. -/
 
 /-- `D(𝒪)` at the standard model, in the spelling of the derived monoidal structure. -/
@@ -295,7 +291,7 @@ theorem stageLBaseChangeIso_naturality
         dualMate S'.sheaf hK₂' hK₁' (stageKMap f' (G := G') hP₁' hP₂' ((derivedPullback g').map p))
       := by
     rw [← dualMate_comp, ← dualMate_comp, hK']
-  change (derivedPullback g).map (dualMate S.sheaf hK₂ hK₁ (stageKMap f hP₁ hP₂ p)) ≫
+  show (derivedPullback g).map (dualMate S.sheaf hK₂ hK₁ (stageKMap f hP₁ hP₂ p)) ≫
       (Stacks.SheafOfModules.derivedPullbackDerivedDualIso g _ hK₂ hgK₂).hom ≫
         dualMate S'.sheaf hK₂' hgK₂ e₂.inv =
     ((Stacks.SheafOfModules.derivedPullbackDerivedDualIso g _ hK₁ hgK₁).hom ≫
@@ -314,7 +310,7 @@ theorem isPerfectStd_stageK_of_baseChange
       ((derivedPullback g).obj (stageK f (G := G) P))) :
     (Stacks.SheafOfModules.ringedSite S'.sheaf).IsPerfect
       (stageK f' (G := G') ((derivedPullback g').obj P)) :=
-  RingedSite.isPerfect_of_iso.{u, u, u, u, u + 1} _ hgK (stageKBaseChangeIso f g f' g' bc P hP hP')
+  RingedSite.isPerfect_of_iso _ hgK (stageKBaseChangeIso f g f' g' bc P hP hP')
 
 end BaseChange
 

@@ -70,7 +70,7 @@ def κpoly : Polynomial k := Polynomial.X ^ 2 - Polynomial.C t
 
 /-- `X² - t` is irreducible over `k`, since `t` is not a square. -/
 theorem irreducible_κpoly : Irreducible κpoly :=
-  irreducible_X_pow_sub_C_of_prime Nat.prime_two pow_two_ne_t
+  X_pow_sub_C_irreducible_of_prime Nat.prime_two pow_two_ne_t
 
 /-- The irreducibility of `X² - t`, as an instance, so that `AdjoinRoot κpoly` is a field. -/
 instance fact_irreducible_κpoly : Fact (Irreducible κpoly) := ⟨irreducible_κpoly⟩
@@ -117,7 +117,7 @@ theorem not_isSeparable : ¬ Algebra.IsSeparable k κ := by
 /-- **`[κ : k] = 2`.** -/
 theorem finrank_κ : Module.finrank k κ = 2 := by
   rw [(AdjoinRoot.powerBasis irreducible_κpoly.ne_zero).finrank]
-  change κpoly.natDegree = 2
+  show κpoly.natDegree = 2
   unfold κpoly
   rw [Polynomial.natDegree_X_pow_sub_C]
 
@@ -130,7 +130,7 @@ abbrev R : Type := PowerSeries k
 def π : R := PowerSeries.X
 
 /-- `π` is irreducible in `R`. -/
-theorem irreducible_π : Irreducible π := PowerSeries.irreducible_X
+theorem irreducible_π : Irreducible π := PowerSeries.X_irreducible
 
 /-- The fraction field `K` of `R`. -/
 abbrev K : Type := FractionRing R

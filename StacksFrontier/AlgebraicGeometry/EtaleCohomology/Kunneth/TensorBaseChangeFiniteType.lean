@@ -45,11 +45,6 @@ statement to [Stacks, Tag 0F1J].
 * [Stacks Project, Tag 0F10](https://stacks.math.columbia.edu/tag/0F10)
 -/
 
-attribute [local instance]
-  Stacks.EtaleCohomology.EtaleCoefficients.preservesColimitsOfShape_pullback
-attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.pullbackCommShift
-attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.pullback_isTriangulated
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -61,8 +56,7 @@ universe u
 namespace Stacks.EtaleCohomology.EtaleCoefficients
 
 -- `derivedPullback` (`StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPushforward/
--- StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPushforward/
--- AdjunctionForRingedTopoi.lean:394`) is stated for the standard model of the derived category.
+-- StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPushforward/AdjunctionForRingedTopoi.lean:394`) is stated for the standard model of the derived category.
 attribute [local instance] HasDerivedCategory.standard
 
 -- [Stacks, Tag 0F10] imports `SheafOfModules.hasDerivedCategory`

@@ -98,7 +98,7 @@ public theorem smul_top_eq_bot_of_localized_quotient_of_depth {R : Type u} [Comm
     · exact Stacks.LocalCohomology.notMem_associatedPrimes_of_one_le_depth ⟨q, hq.toIsPrime⟩
         (hdepth _ hqT) hqN
     · obtain ⟨k, hk⟩ := hq.eq_radical_colon
-      obtain ⟨s, hs, hsk⟩ := hkill ⟨q, hq.toIsPrime⟩ hqT k.val k.property
+      obtain ⟨s, hs, hsk⟩ := hkill ⟨q, hq.toIsPrime⟩ hqT k.1 k.2
       have hsq : s ∈ q := by
         rw [hk]
         refine Ideal.le_radical (Submodule.mem_colon_singleton.2 ?_)
@@ -158,7 +158,7 @@ public theorem subsingleton_localizedModule_quotient_range {F G : X.Modules}
     have hgerm : Stacks.ModuleStalkSpecialization.germₗ G hx ((t : Γ(X, U)) • y) =
         Stacks.ModuleStalkSpecialization.germₗ G hx (f.app U z) := by
       rw [map_smul]
-      change (X.presheaf.germ U x hx (t : Γ(X, U))) • G.presheaf.germ U x hx y = _
+      show (X.presheaf.germ U x hx (t : Γ(X, U))) • G.presheaf.germ U x hx y = _
       rw [← hw]
       refine (@LinearMap.map_smul _ _ _ _ _ _
         (PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
@@ -173,12 +173,12 @@ public theorem subsingleton_localizedModule_quotient_range {F G : X.Modules}
     have hzero : (r * t : Γ(X, U)) • (Submodule.Quotient.mk y :
         Γ(G, U) ⧸ LinearMap.range (Stacks.AlgebraicGeometry.QcohLimits.appₗ f U)) = 0 := by
       rw [← Submodule.Quotient.mk_smul, Submodule.Quotient.mk_eq_zero, mul_smul]
-      change r • ((t : Γ(X, U)) • y) ∈ _
+      show r • ((t : Γ(X, U)) • y) ∈ _
       have hrt' : r • ((t : Γ(X, U)) • y) = r • f.app U z := hrt
       rw [hrt']
       exact ⟨r • z, by rw [map_smul]; rfl⟩
     rw [← LocalizedModule.zero_mk s, LocalizedModule.mk_eq]
-    refine ⟨⟨r * t, p.mul_mem hr t.property⟩, ?_⟩
+    refine ⟨⟨r * t, p.mul_mem hr t.2⟩, ?_⟩
     rw [smul_zero, smul_zero, smul_comm]
     exact (congrArg (s • ·) hzero).trans (smul_zero s)
 
@@ -263,7 +263,7 @@ public theorem isDepthTwoEmbedding_sections [IsLocallyNoetherian X] {T' : Set X}
   finite := Stacks.AlgebraicGeometry.CoherentFinite.finite_sections G hU
   supp p hp := subsingleton_localizedModule_quotient_range_fromSpec φ hU p (hiso _ hp).2
   depth p hp := by
-    change 2 ≤ Module.depth (Localization.AtPrime p.asIdeal) (IsLocalRing.maximalIdeal _)
+    show 2 ≤ Module.depth (Localization.AtPrime p.asIdeal) (IsLocalRing.maximalIdeal _)
       (LocalizedModule p.asIdeal.primeCompl Γ(G, U))
     exact (hdepth _ hp).trans_eq (depth_localizedModule_sections_eq hU G p).symm
 
@@ -279,19 +279,17 @@ public theorem idealPowerMultiple_eq_bot_of_depth_extension [IsLocallyNoetherian
         (G.presheaf.stalk x))
     (hF : idealPowerMultiple I k F = ⊥) : idealPowerMultiple I k G = ⊥ := by
   refine idealPowerMultiple_eq_bot_of_affine_sections_annihilated fun U a ha x => ?_
-  have : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
-  have := Stacks.AlgebraicGeometry.CoherentFinite.finite_sections G U.property
-  have hann := smul_top_eq_bot_of_localized_quotient_of_depth (primesIn U.property
-      T') (I.ideal U ^ k)
-    (LinearMap.range (Stacks.AlgebraicGeometry.QcohLimits.appₗ φ U.val)) ?_ ?_ ?_
+  have : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
+  have := Stacks.AlgebraicGeometry.CoherentFinite.finite_sections G U.2
+  have hann := smul_top_eq_bot_of_localized_quotient_of_depth (primesIn U.2 T') (I.ideal U ^ k)
+    (LinearMap.range (Stacks.AlgebraicGeometry.QcohLimits.appₗ φ U.1)) ?_ ?_ ?_
   · have := Submodule.smul_mem_smul ha (Submodule.mem_top (x := x))
     rw [hann] at this
     exact (Submodule.mem_bot _).1 this
   · rw [LinearMap.range_eq_map, ← Submodule.map_smul'',
       affine_smul_top_eq_bot_of_idealPowerMultiple_eq_bot hF U, Submodule.map_bot]
-  · exact fun p hp =>
-      subsingleton_localizedModule_quotient_range_fromSpec φ U.property p (hiso _ hp).2
-  · exact fun p hp => (hdepth _ hp).trans_eq (depth_localizedModule_sections_eq U.property G p).symm
+  · exact fun p hp => subsingleton_localizedModule_quotient_range_fromSpec φ U.2 p (hiso _ hp).2
+  · exact fun p hp => (hdepth _ hp).trans_eq (depth_localizedModule_sections_eq U.2 G p).symm
 
 end Sections
 

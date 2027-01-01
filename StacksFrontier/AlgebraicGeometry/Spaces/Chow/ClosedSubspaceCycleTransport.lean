@@ -69,8 +69,8 @@ and the inverse image of `G` in `H` which is the identity on underlying elements
 @[simps]
 def preimageιIso {C : Type*} [Category C] {F : C ⥤ Type*}
     (G H : Subfunctor F) : (H.preimage G.ι).toFunctor ≅ (G.preimage H.ι).toFunctor where
-  hom := { app := fun _ => ↾fun x => ⟨⟨x.val.val, x.property⟩, x.val.property⟩ }
-  inv := { app := fun _ => ↾fun y => ⟨⟨y.val.val, y.property⟩, y.val.property⟩ }
+  hom := { app := fun _ => ↾fun x => ⟨⟨x.1.1, x.2⟩, x.1.2⟩ }
+  inv := { app := fun _ => ↾fun y => ⟨⟨y.1.1, y.2⟩, y.1.2⟩ }
 
 /-- The isomorphism `CategoryTheory.Subfunctor.preimageιIso` commutes with the inclusions into
 the ambient functor. -/
@@ -294,7 +294,7 @@ otherwise. -/
 theorem cycleClosedPushforward_closedSubspaceCycle_apply_pushforward (sX : X ⟶ D.space)
     (hsX : IsLocallyOfFiniteType D.site D.base D.base_mem sX) (hjs : j ≫ sX = sT)
     (V : IntegralClosedSubspace D.site D.base D.base_mem Y.toFunctor) :
-    cycleClosedPushforward D hX hT.1 hXdec hj (closedSubspaceCycle D sT hT Y hY k hdim).val
+    cycleClosedPushforward D hX hT.1 hXdec hj (closedSubspaceCycle D sT hT Y hY k hdim).1
         (IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX hY.1 hXdec
           (isClosedImmersion_comp D.site D.base D.base_mem Y.ι j hY.2 hj) V) =
       if deltaDimension D sX (IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX
@@ -312,7 +312,7 @@ theorem cycleClosedPushforward_closedSubspaceCycle_apply_of_forall_ne
     (hZ : ∀ V : IntegralClosedSubspace D.site D.base D.base_mem Y.toFunctor,
       IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX hY.1 hXdec
         (isClosedImmersion_comp D.site D.base D.base_mem Y.ι j hY.2 hj) V ≠ Z) :
-    cycleClosedPushforward D hX hT.1 hXdec hj (closedSubspaceCycle D sT hT Y hY k hdim).val Z =
+    cycleClosedPushforward D hX hT.1 hXdec hj (closedSubspaceCycle D sT hT Y hY k hdim).1 Z =
       0 := by
   by_cases h : ∃ Z', IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX hT.1 hXdec
       hj Z' = Z
@@ -378,9 +378,9 @@ theorem cycleGroupClosedPushforward_closedSubspaceCycle_eq_of_iso (sX : X ⟶ D.
     IntegralClosedSubspace.pushforward_pushforward hX.1 hY₁.1 hY₂.1 hXdec hY₁dec hφ'
       (isClosedImmersion_of_isIso D.site D.base D.base_mem φ.inv) hc₁ hc₂
   refine Subtype.ext (funext fun Z => ?_)
-  change cycleClosedPushforward D hX.1 hT₁.1 hXdec hj₁
-      (closedSubspaceCycle D s₁ hT₁ Y₁ hY₁ k hd₁).val Z =
-    cycleClosedPushforward D hX.1 hT₂.1 hXdec hj₂ (closedSubspaceCycle D s₂ hT₂ Y₂ hY₂ k hd₂).val Z
+  show cycleClosedPushforward D hX.1 hT₁.1 hXdec hj₁
+      (closedSubspaceCycle D s₁ hT₁ Y₁ hY₁ k hd₁).1 Z =
+    cycleClosedPushforward D hX.1 hT₂.1 hXdec hj₂ (closedSubspaceCycle D s₂ hT₂ Y₂ hY₂ k hd₂).1 Z
   by_cases h : ∃ V, IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX.1 hY₁.1 hXdec
       hc₁ V = Z
   · obtain ⟨V, rfl⟩ := h
@@ -440,10 +440,10 @@ theorem closedSubspaceCycle_apply_equivOfIso (sX : X ⟶ D.space) (hX : D.IsGood
     (hd : deltaDimensionSubspace D sX hX Y hY ≤ (k : EInt))
     (hd' : deltaDimensionSubspace D sX' hX' Y' hY' ≤ (k : EInt))
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X) :
-    (closedSubspaceCycle D sX' hX' Y' hY' k hd').val
+    (closedSubspaceCycle D sX' hX' Y' hY' k hd').1
         (IntegralClosedSubspace.equivOfIso _ _ _ hX.1 hX'.1 (D.isDecentSpace_of_isGood sX hX)
           (D.isDecentSpace_of_isGood sX' hX') e Z) =
-      (closedSubspaceCycle D sX hX Y hY k hd).val Z := by
+      (closedSubspaceCycle D sX hX Y hY k hd).1 Z := by
   rw [← cycleGroupClosedPushforward_closedSubspaceCycle_of_iso D sX hX sX' hX' e he Y hY Y' hY'
     φ hφ k hd hd']
   exact cycleClosedPushforward_apply_pushforward D hX'.1 hX.1 _ _ _ Z
@@ -457,7 +457,7 @@ section FibreProduct
 variable (D : BaseSpaceDimensionSituation.{u})
     {X : (BigFppfOver D.site D.base D.base_mem)ᵒᵖ ⥤ Type u}
     (p : X ⟶ D.space) (hp : D.IsGood p) (E : ClosedSubspaces D.site D.base D.base_mem X)
-    (hE : D.IsGood (E.val.ι ≫ p)) (W : IntegralClosedSubspace D.site D.base D.base_mem X)
+    (hE : D.IsGood (E.1.ι ≫ p)) (W : IntegralClosedSubspace D.site D.base D.base_mem X)
     (hW : D.IsGood (W.subspace.ι ≫ p))
 
 /-- In Situation 0EDT let `X/B` be good, let `E ⊆ X` be a closed subspace and `W ⊆ X` an integral
@@ -467,40 +467,40 @@ pushforward to `X`:
 
 `(W → X)_*[W ×_X E]_k = (E → X)_*[E ×_X W]_k`. -/
 theorem integralClosedSubspacePushforward_closedSubspaceCycle_preimage_eq (k : ℤ)
-    (hd : deltaDimensionSubspace D (W.subspace.ι ≫ p) hW (E.val.preimage W.subspace.ι)
-      (isClosedSubspace_preimage D.site D.base D.base_mem W.subspace.ι E.val hp.1
-        W.isClosedSubspace.1 E.property) ≤ (k : EInt))
-    (hd' : deltaDimensionSubspace D (E.val.ι ≫ p) hE (W.subspace.preimage E.val.ι)
-      (isClosedSubspace_preimage D.site D.base D.base_mem E.val.ι W.subspace hp.1 hE.1
+    (hd : deltaDimensionSubspace D (W.subspace.ι ≫ p) hW (E.1.preimage W.subspace.ι)
+      (isClosedSubspace_preimage D.site D.base D.base_mem W.subspace.ι E.1 hp.1
+        W.isClosedSubspace.1 E.2) ≤ (k : EInt))
+    (hd' : deltaDimensionSubspace D (E.1.ι ≫ p) hE (W.subspace.preimage E.1.ι)
+      (isClosedSubspace_preimage D.site D.base D.base_mem E.1.ι W.subspace hp.1 hE.1
         W.isClosedSubspace) ≤ (k : EInt)) :
     integralClosedSubspacePushforward D p hp W k
-        (closedSubspaceCycle D (W.subspace.ι ≫ p) hW (E.val.preimage W.subspace.ι)
-          (isClosedSubspace_preimage D.site D.base D.base_mem W.subspace.ι E.val hp.1
-            W.isClosedSubspace.1 E.property) k hd) =
+        (closedSubspaceCycle D (W.subspace.ι ≫ p) hW (E.1.preimage W.subspace.ι)
+          (isClosedSubspace_preimage D.site D.base D.base_mem W.subspace.ι E.1 hp.1
+            W.isClosedSubspace.1 E.2) k hd) =
       closedSubspaceCyclePushforward D p hp E k
-        (closedSubspaceCycle D (E.val.ι ≫ p) hE (W.subspace.preimage E.val.ι)
-          (isClosedSubspace_preimage D.site D.base D.base_mem E.val.ι W.subspace hp.1 hE.1
+        (closedSubspaceCycle D (E.1.ι ≫ p) hE (W.subspace.preimage E.1.ι)
+          (isClosedSubspace_preimage D.site D.base D.base_mem E.1.ι W.subspace hp.1 hE.1
             W.isClosedSubspace) k hd') :=
-  cycleGroupClosedPushforward_closedSubspaceCycle_eq_of_iso D p hp W.isClosedSubspace.2 E.property.2
-    _ hW _ hE rfl rfl _ _ _ _ (Subfunctor.preimageιIso W.subspace E.val)
-    (Subfunctor.preimageιIso_hom_comp_ι W.subspace E.val) k hd hd'
+  cycleGroupClosedPushforward_closedSubspaceCycle_eq_of_iso D p hp W.isClosedSubspace.2 E.2.2
+    _ hW _ hE rfl rfl _ _ _ _ (Subfunctor.preimageιIso W.subspace E.1)
+    (Subfunctor.preimageιIso_hom_comp_ι W.subspace E.1) k hd hd'
 
 include hp in
 /-- If an integral closed subspace `W ⊆ X` of δ-dimension `k + 1` is not contained in the closed
 subspace `E ⊆ X`, then the fibre product `W ×_X E`, read as a closed subspace of `W`, has
 δ-dimension at most `k`. -/
 theorem deltaDimensionSubspace_preimage_integralClosedSubspace_le_of_not_le (k : ℤ)
-    (hWk : deltaDimension D p W = k + 1) (hWE : ¬ W.subspace ≤ E.val) :
-    deltaDimensionSubspace D (W.subspace.ι ≫ p) hW (E.val.preimage W.subspace.ι)
-      (isClosedSubspace_preimage D.site D.base D.base_mem W.subspace.ι E.val hp.1
-        W.isClosedSubspace.1 E.property) ≤ (k : EInt) := by
-  have hgen := notMem_subspacePointSet_ambientGenericPoint_of_not_le D hp.1 E.val E.property W hWE
+    (hWk : deltaDimension D p W = k + 1) (hWE : ¬ W.subspace ≤ E.1) :
+    deltaDimensionSubspace D (W.subspace.ι ≫ p) hW (E.1.preimage W.subspace.ι)
+      (isClosedSubspace_preimage D.site D.base D.base_mem W.subspace.ι E.1 hp.1
+        W.isClosedSubspace.1 E.2) ≤ (k : EInt) := by
+  have hgen := notMem_subspacePointSet_ambientGenericPoint_of_not_le D hp.1 E.1 E.2 W hWE
   have hlqf : IsLocallyQuasiFinite D.site D.base D.base_mem W.subspace.ι :=
     isLocallyQuasiFinite_of_isImmersion D.site D.base D.base_mem W.subspace.ι
       (isImmersion_of_isClosedImmersion D.site D.base D.base_mem W.isClosedSubspace.2)
   rw [deltaDimensionSubspace_eq_deltaDimensionClosed]
   refine (deltaDimensionClosed_le_coe_iff D (W.subspace.ι ≫ p) hW _ _ k).2 fun t ht => ?_
-  rw [subspacePointSet_preimage D.site D.base D.base_mem W.subspace.ι E.val] at ht
+  rw [subspacePointSet_preimage D.site D.base D.base_mem W.subspace.ι E.1] at ht
   have hcomp : inducedDimensionValue D.site D.base D.base_mem D.delta (W.subspace.ι ≫ p) t =
       inducedDimensionValue D.site D.base D.base_mem D.delta p
         (pointsMap D.site D.base D.base_mem W.subspace.toFunctor W.subspace.ι t) :=
@@ -512,11 +512,11 @@ theorem deltaDimensionSubspace_preimage_integralClosedSubspace_le_of_not_le (k :
 pushforward to `X` of the cycle `[E ∩ W]_k` on `E` of clause (1)(a) of Stacks 0ER1 is the
 pushforward to `X` of the cycle `[W ×_X E]_k` on `W`. -/
 theorem integralClosedSubspacePushforward_closedSubspaceCycle_preimage_eq_gysinIntersectionCycle
-    (k : ℤ) (hWk : deltaDimension D p W = k + 1) (hWE : ¬ W.subspace ≤ E.val) :
+    (k : ℤ) (hWk : deltaDimension D p W = k + 1) (hWE : ¬ W.subspace ≤ E.1) :
     integralClosedSubspacePushforward D p hp W k
-        (closedSubspaceCycle D (W.subspace.ι ≫ p) hW (E.val.preimage W.subspace.ι)
-          (isClosedSubspace_preimage D.site D.base D.base_mem W.subspace.ι E.val hp.1
-            W.isClosedSubspace.1 E.property) k
+        (closedSubspaceCycle D (W.subspace.ι ≫ p) hW (E.1.preimage W.subspace.ι)
+          (isClosedSubspace_preimage D.site D.base D.base_mem W.subspace.ι E.1 hp.1
+            W.isClosedSubspace.1 E.2) k
           (deltaDimensionSubspace_preimage_integralClosedSubspace_le_of_not_le D p hp E W hW k
             hWk hWE)) =
       closedSubspaceCyclePushforward D p hp E k (gysinIntersectionCycle D p hp E hE k W hWk hWE) :=

@@ -107,23 +107,6 @@ namespace AlgebraicGeometry.Space
 variable {site : BigFppfSite.{u}} {S : Scheme.{u}} {hS : site.Contains S}
   {B : AlgebraicSpaces site S hS}
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance hasPullbacks_presheaf_SetTheoreticEquivalenceCriterion :
-    HasPullbacks ((BigFppfOver site S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_SetTheoreticEquivalenceCriterion
-    {X Y Z : (BigFppfOver site S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
-/-- Small discrete limits of presheaves on the big fppf site (instance search times out without
-this shortcut). -/
-local instance (priority := high)
-    hasLimitsOfShape_discrete_presheaf_SetTheoreticEquivalenceCriterion
-    (J : Type) : HasLimitsOfShape (Discrete J) ((BigFppfOver site S hS)ᵒᵖ ⥤ Type u) :=
-  inferInstance
-
 /-! ### Products in the slice of presheaves over the base -/
 
 /-- A binary product in the slice of presheaves over the underlying presheaf of an algebraic
@@ -174,7 +157,7 @@ private theorem isIso_ofHom_algebraMap (k L : Type u) [Field k] [IsAlgClosed k] 
   have hbij : Function.Bijective (algebraMap k L) :=
     IsAlgClosed.algebraMap_bijective_of_isIntegral
   let e : k ≃+* L := RingEquiv.ofBijective (algebraMap k L) hbij
-  change IsIso (CommRingCat.ofHom e.toRingHom)
+  show IsIso (CommRingCat.ofHom e.toRingHom)
   exact e.toCommRingCatIso.isIso_hom
 
 /-- **A fibre of a radicial morphism over an algebraically closed field in the site has exactly
@@ -490,16 +473,16 @@ private theorem geometricRel_of_setTheoreticRel_of_isRadicial {R' U' : Over B.ob
   let T : BigFppfOver site S hS := fieldObject (hS := hS) k hk b
   let A : Over B.obj := Over.mk (yonedaEquiv.symm β)
   have hsec : ∀ v : {v : U'.left.obj (Opposite.op T) // U'.hom.app (Opposite.op T) v = β},
-      yonedaEquiv.symm v.val ≫ U'.hom = A.hom := by
+      yonedaEquiv.symm v.1 ≫ U'.hom = A.hom := by
     intro v
-    change yonedaEquiv.symm v.val ≫ U'.hom = yonedaEquiv.symm β
+    show yonedaEquiv.symm v.1 ≫ U'.hom = yonedaEquiv.symm β
     rw [yonedaEquiv_symm_naturality_right, v.property]
-  let mx : A ⟶ U' := Over.homMk (yonedaEquiv.symm x.val) (hsec x)
-  let my : A ⟶ U' := Over.homMk (yonedaEquiv.symm y.val) (hsec y)
+  let mx : A ⟶ U' := Over.homMk (yonedaEquiv.symm x.1) (hsec x)
+  let my : A ⟶ U' := Over.homMk (yonedaEquiv.symm y.1) (hsec y)
   let g : yoneda.obj T ⟶ (U' ⨯ U' : Over B.obj).left := (prod.lift my mx).left
-  have gfst : g ≫ (prod.fst : U' ⨯ U' ⟶ U').left = yonedaEquiv.symm y.val :=
+  have gfst : g ≫ (prod.fst : U' ⨯ U' ⟶ U').left = yonedaEquiv.symm y.1 :=
     congrArg (fun e : A ⟶ U' ↦ e.left) (prod.lift_fst my mx)
-  have gsnd : g ≫ (prod.snd : U' ⨯ U' ⟶ U').left = yonedaEquiv.symm x.val :=
+  have gsnd : g ≫ (prod.snd : U' ⨯ U' ⟶ U').left = yonedaEquiv.symm x.1 :=
     congrArg (fun e : A ⟶ U' ↦ e.left) (prod.lift_snd my mx)
   have hfst : j.left ≫ (prod.fst : U' ⨯ U' ⟶ U').left = j.target.left := rfl
   have hsnd : j.left ≫ (prod.snd : U' ⨯ U' ⟶ U').left = j.source.left := rfl

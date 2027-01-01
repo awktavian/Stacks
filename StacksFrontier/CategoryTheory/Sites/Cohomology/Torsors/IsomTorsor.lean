@@ -49,31 +49,31 @@ section Group
 variable (G : Sheaf J A) (X : Cᵒᵖ)
 
 /-- A section of `Isom(F, G)` is an isomorphism. -/
-theorem isIso_sheafIsom_val {F : Sheaf J A} (s : (sheafIsom J A F G).obj.obj X) : IsIso s.val :=
-  s.property
+theorem isIso_sheafIsom_val {F : Sheaf J A} (s : (sheafIsom J A F G).obj.obj X) : IsIso s.1 :=
+  s.2
 
 /-- The group structure on the automorphisms of `G|_X`: the product `g * h` is `h ≫ g`. -/
 instance sheafIsomGroup : Group ((sheafIsom J A G G).obj.obj X) :=
   letI : Mul ((sheafIsom J A G G).obj.obj X) :=
-    ⟨fun g h => ⟨h.val ≫ g.val, IsIso.comp_isIso' h.property g.property⟩⟩
+    ⟨fun g h => ⟨h.1 ≫ g.1, IsIso.comp_isIso' h.2 g.2⟩⟩
   letI : One ((sheafIsom J A G G).obj.obj X) := ⟨⟨𝟙 _, IsIso.id _⟩⟩
   letI : Inv ((sheafIsom J A G G).obj.obj X) :=
-    ⟨fun g => ⟨@inv _ _ _ _ g.val g.property, @IsIso.inv_isIso _ _ _ _ g.val g.property⟩⟩
+    ⟨fun g => ⟨@inv _ _ _ _ g.1 g.2, @IsIso.inv_isIso _ _ _ _ g.1 g.2⟩⟩
   Group.ofLeftAxioms (fun _ _ _ => Subtype.ext (Category.assoc _ _ _).symm)
     (fun _ => Subtype.ext (Category.comp_id _))
-    (fun g => Subtype.ext (@IsIso.hom_inv_id _ _ _ _ g.val g.property))
+    (fun g => Subtype.ext (@IsIso.hom_inv_id _ _ _ _ g.1 g.2))
 
 /-- The product `g * h` of automorphisms of `G|_X` is the composite `h ≫ g`. -/
-theorem sheafIsom_mul_val (g h : (sheafIsom J A G G).obj.obj X) : (g * h).val = h.val ≫ g.val :=
+theorem sheafIsom_mul_val (g h : (sheafIsom J A G G).obj.obj X) : (g * h).1 = h.1 ≫ g.1 :=
   rfl
 
 /-- The identity automorphism of `G|_X` is `𝟙`. -/
-theorem sheafIsom_one_val : (1 : (sheafIsom J A G G).obj.obj X).val = 𝟙 _ :=
+theorem sheafIsom_one_val : (1 : (sheafIsom J A G G).obj.obj X).1 = 𝟙 _ :=
   rfl
 
 /-- The inverse of an automorphism of `G|_X` is its categorical inverse. -/
 theorem sheafIsom_inv_val (g : (sheafIsom J A G G).obj.obj X) :
-    g⁻¹.val = @inv _ _ _ _ g.val g.property :=
+    g⁻¹.1 = @inv _ _ _ _ g.1 g.2 :=
   rfl
 
 end Group
@@ -82,7 +82,7 @@ end Group
 `CategoryTheory.Over.map`. -/
 theorem sheafIsom_map_val {F G : Sheaf J A} {X Y : Cᵒᵖ} (f : X ⟶ Y)
     (s : (sheafIsom J A F G).obj.obj X) :
-    ((sheafIsom J A F G).obj.map f s).val = (J.overMapPullback A f.unop).map s.val :=
+    ((sheafIsom J A F G).obj.map f s).1 = (J.overMapPullback A f.unop).map s.1 :=
   rfl
 
 /-- **The sheaf of automorphisms** `Aut(G)` of a sheaf `G`: the sheaf of sets `Isom(G, G)` with
@@ -91,24 +91,24 @@ def sheafAut (G : Sheaf J A) : SheafOfGroups.{max u v v'} J where
   presheaf := (sheafIsom J A G G).obj
   isSheaf := (sheafIsom J A G G).property
   group X := sheafIsomGroup J A G X
-  map_mul f g h := Subtype.ext ((J.overMapPullback A f.unop).map_comp h.val g.val)
+  map_mul f g h := Subtype.ext ((J.overMapPullback A f.unop).map_comp h.1 g.1)
 
 /-- **`Isom(F, G)` is a pseudo-torsor under `Aut(G)`**, the action being composition on the
 target: two isomorphisms `F|_X ≅ G|_X` differ by a unique automorphism of `G|_X`. -/
 def sheafIsomPseudoTorsor (F G : Sheaf J A) : PseudoTorsor.{max u v v'} (sheafAut J A G) where
   presheaf := (sheafIsom J A F G).obj
   isSheaf := (sheafIsom J A F G).property
-  act _ g s := ⟨s.val ≫ g.val, IsIso.comp_isIso' s.property g.property⟩
-  one_act _ s := Subtype.ext (Category.comp_id s.val)
-  mul_act _ g h s := Subtype.ext (Category.assoc s.val h.val g.val).symm
-  naturality f g s := Subtype.ext ((J.overMapPullback A f.unop).map_comp s.val g.val)
+  act _ g s := ⟨s.1 ≫ g.1, IsIso.comp_isIso' s.2 g.2⟩
+  one_act _ s := Subtype.ext (Category.comp_id s.1)
+  mul_act _ g h s := Subtype.ext (Category.assoc s.1 h.1 g.1).symm
+  naturality f g s := Subtype.ext ((J.overMapPullback A f.unop).map_comp s.1 g.1)
   simplyTransitive _ _ s t := by
-    have : IsIso s.val := s.property
-    refine ⟨⟨inv s.val ≫ t.val, IsIso.comp_isIso' (IsIso.inv_isIso) t.property⟩,
-      Subtype.ext (IsIso.hom_inv_id_assoc s.val t.val), fun g hg => Subtype.ext ?_⟩
-    change g.val = inv s.val ≫ t.val
+    have : IsIso s.1 := s.2
+    refine ⟨⟨inv s.1 ≫ t.1, IsIso.comp_isIso' (IsIso.inv_isIso) t.2⟩,
+      Subtype.ext (IsIso.hom_inv_id_assoc s.1 t.1), fun g hg => Subtype.ext ?_⟩
+    change g.1 = inv s.1 ≫ t.1
     rw [← congrArg Subtype.val hg]
-    exact (IsIso.inv_hom_id_assoc s.val g.val).symm
+    exact (IsIso.inv_hom_id_assoc s.1 g.1).symm
 
 /-- The underlying presheaf of the pseudo-torsor `sheafIsomPseudoTorsor F G` is `Isom(F, G)`. -/
 theorem sheafIsomPseudoTorsor_presheaf (F G : Sheaf J A) :

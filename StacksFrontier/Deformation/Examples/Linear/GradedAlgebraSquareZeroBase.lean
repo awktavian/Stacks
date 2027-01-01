@@ -204,6 +204,7 @@ public theorem hom_map_surjective_of_base_surjective
         X.carrier →ₗ[X.base] Y.carrier) := H.isBaseChange
   intro y
   induction y using hbc.inductionOn with
+  | zero => exact ⟨0, map_zero H.map⟩
   | tmul z => exact ⟨z, rfl⟩
   | smul s n hn =>
       obtain ⟨z, hz⟩ := hn
@@ -297,7 +298,7 @@ public abbrev deformationFiber (A : ArtinianLocalAlgCat.{u, w, w} Λ k) :=
 
 /-- The base of a deformation in the fibre over an object `A` of `𝒞_Λ` is `A`. -/
 public theorem fiber_left_base_eq {A : ArtinianLocalAlgCat.{u, w, w} Λ k}
-    (x : deformationFiber.{u, w, m} P grading A) : x.val.left.base = A := x.property
+    (x : deformationFiber.{u, w, m} P grading A) : x.1.left.base = A := x.2
 
 /-- The base of a deformation in the fibre over the square-zero extension `k ⊕ V`, identified as
 a `Λ`-algebra with that square-zero extension. The underlying type of the target is
@@ -305,7 +306,7 @@ a `Λ`-algebra with that square-zero extension. The underlying type of the targe
 `TrivSqZeroExt.fst` and `TrivSqZeroExt.snd`. -/
 public noncomputable def squareZeroBaseAlgEquiv (V : FGModuleCat.{w} k)
     (x : deformationFiber.{u, w, m} P grading ((squareZeroExtensionArtinian Λ k).obj V)) :
-    x.val.left.base ≃ₐ[Λ] ((squareZeroExtensionArtinian Λ k).obj V) :=
+    x.1.left.base ≃ₐ[Λ] ((squareZeroExtensionArtinian Λ k).obj V) :=
   ArtinianLocalAlgCat.algEquivOfEq (fiber_left_base_eq P grading x)
 
 /-- Under the identification of the base with the square-zero extension `k ⊕ V`, the first
@@ -314,25 +315,25 @@ makes the square-zero structure of the base usable: the kernel of the first coor
 ideal `V`, and it is the kernel of the reduction of the base. -/
 public theorem squareZeroBaseAlgEquiv_fst (V : FGModuleCat.{w} k)
     (x : deformationFiber.{u, w, m} P grading ((squareZeroExtensionArtinian Λ k).obj V))
-    (r : x.val.left.base) :
+    (r : x.1.left.base) :
     TrivSqZeroExt.fst (squareZeroBaseAlgEquiv P grading V x r) =
-      baseResidueHom P grading x.val.hom r := by
+      baseResidueHom P grading x.1.hom r := by
   have hres := ArtinianLocalAlgCat.residueEquiv_residue_algEquivOfEq
     (fiber_left_base_eq P grading x) r
   have hfst := squareZeroExtensionArtinian_residue Λ k V
     (squareZeroBaseAlgEquiv P grading V x r)
   exact (hfst.symm.trans hres).trans
-    (baseResidueHom_eq_residueEquiv_residue P grading x.val.hom r).symm
+    (baseResidueHom_eq_residueEquiv_residue P grading x.1.hom r).symm
 
 /-- A base scalar whose first coordinate vanishes annihilates the reduction: the square-zero
 ideal of the base is carried to zero in the special fibre. -/
 public theorem hom_map_smul_eq_zero_of_fst_eq_zero (V : FGModuleCat.{w} k)
     (x : deformationFiber.{u, w, m} P grading ((squareZeroExtensionArtinian Λ k).obj V))
-    {r : x.val.left.base}
+    {r : x.1.left.base}
     (hr : TrivSqZeroExt.fst (squareZeroBaseAlgEquiv P grading V x r) = 0)
-    (z : x.val.left.carrier) :
-    reductionHom P grading x.val.hom (r • z) = 0 := by
-  rw [reductionHom_smul P grading x.val.hom r z,
+    (z : x.1.left.carrier) :
+    reductionHom P grading x.1.hom (r • z) = 0 := by
+  rw [reductionHom_smul P grading x.1.hom r z,
     ← squareZeroBaseAlgEquiv_fst P grading V x r, hr, zero_smul]
 
 end ProjectiveGradedAlgebra
@@ -431,7 +432,7 @@ public noncomputable def kerAlgebraMapEquiv (V : FGModuleCat.{w} k) :
   invFun v := ⟨TrivSqZeroExt.inr v,
     (TrivSqZeroExt.mem_kerIdeal_iff_inr k V (TrivSqZeroExt.inr v)).mpr
       (congrArg TrivSqZeroExt.inr (TrivSqZeroExt.snd_inr k v).symm)⟩
-  left_inv i := Subtype.ext (eq_inr_snd_of_mem_ker Λ V i.property).symm
+  left_inv i := Subtype.ext (eq_inr_snd_of_mem_ker Λ V i.2).symm
   right_inv v := TrivSqZeroExt.snd_inr k v
 
 /-- The identification of the square-zero ideal with `V` is the second coordinate. -/
@@ -456,10 +457,10 @@ thickening uses, and it is what lets the two descriptions of the base be used to
 public theorem algebraMap_squareZeroBaseAlgEquiv (V : FGModuleCat.{w} k)
     (x : Examples.ProjectiveGradedAlgebra.deformationFiber.{u, w, m} P grading
       ((squareZeroExtensionArtinian Λ k).obj V))
-    (r : x.val.left.base) :
+    (r : x.1.left.base) :
     algebraMap ((squareZeroExtensionArtinian Λ k).obj V) k
         (Examples.ProjectiveGradedAlgebra.squareZeroBaseAlgEquiv P grading V x r) =
-      Examples.ProjectiveGradedAlgebra.baseResidueHom P grading x.val.hom r :=
+      Examples.ProjectiveGradedAlgebra.baseResidueHom P grading x.1.hom r :=
   Examples.ProjectiveGradedAlgebra.squareZeroBaseAlgEquiv_fst P grading V x r
 
 end SquareZeroThickening

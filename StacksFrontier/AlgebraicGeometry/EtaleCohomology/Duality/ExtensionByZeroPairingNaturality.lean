@@ -58,7 +58,7 @@ theorem extensionByZeroPairing_whisker {A₁ A₂ B₁ B₂ : EtaleModules.{u, 0
         (etaleModuleExtensionByZero.{u, 0} (ZMod N) j).map b ≫ extensionByZeroPairing N j p₁ := by
   let := etaleModuleExtensionByZeroOplaxMonoidal (ZMod N) j
   let L := etaleModuleExtensionByZero.{u, 0} (ZMod N) j
-  change L.map a ▷ L.obj B₂ ≫ inv (δ L A₂ B₂) ≫ L.map p₂ ≫ η L =
+  show L.map a ▷ L.obj B₂ ≫ inv (δ L A₂ B₂) ≫ L.map p₂ ≫ η L =
     L.obj A₁ ◁ L.map b ≫ inv (δ L A₁ B₁) ≫ L.map p₁ ≫ η L
   rw [← cancel_epi (δ L A₁ B₂), δ_natural_left_assoc, δ_natural_right_assoc,
     IsIso.hom_inv_id_assoc, IsIso.hom_inv_id_assoc, ← L.map_comp_assoc, ← L.map_comp_assoc, h]
@@ -67,16 +67,16 @@ end Generic
 
 section Representation
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (x : GeometricPoint X.1)
   {ℓ : ℕ} [Fact ℓ.Prime] {r : ℕ}
-  (ρ₀ : EtaleFundamentalGroup X.obj x →* GL (Fin r) ℤ_[ℓ]) (hρ₀ : Continuous ρ₀)
+  (ρ₀ : EtaleFundamentalGroup X.1 x →* GL (Fin r) ℤ_[ℓ]) (hρ₀ : Continuous ρ₀)
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [IsNoetherian X.obj] (n : ℕ)
-  {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [IsNoetherian X.1] (n : ℕ)
+  {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k))
   (j : CompactificationOf (Over.mk f))
 
 /-- **Adjoint morphisms of the levels of `ℱ_{ρ₀}` and `ℱ_{ρ₀^∨}` are adjoint for the coefficient

@@ -301,7 +301,7 @@ theorem isClosed_singleton_of_coe_eq_sdiff {V U : (Spec (CommRingCat.of A)).Open
       U.ι ⁻¹' (V : Set ↥(Spec (CommRingCat.of A))) := by
     ext x
     simp only [Set.mem_compl_iff, Set.mem_preimage, hVeq, Set.mem_sdiff]
-    refine ⟨fun hx => ⟨x.property, fun hxp => hx (Subtype.ext hxp)⟩, fun hx hxe => ?_⟩
+    refine ⟨fun hx => ⟨x.2, fun hxp => hx (Subtype.ext hxp)⟩, fun hx hxe => ?_⟩
     exact hx.2 (congrArg Subtype.val hxe)
   rw [hset]
   exact V.isOpen.preimage U.ι.continuous
@@ -321,7 +321,7 @@ theorem ι_image_puncturedOpen_eq {V U : (Spec (CommRingCat.of A)).Opens}
   simp only [Set.mem_image, Set.mem_compl_iff, Set.mem_sdiff]
   refine ⟨?_, fun hx => ⟨⟨x, hx.1⟩, fun hxe => hx.2 (congrArg Subtype.val hxe), rfl⟩⟩
   rintro ⟨y, hy, rfl⟩
-  exact ⟨y.property, fun hyp => hy (Subtype.ext hyp)⟩
+  exact ⟨y.2, fun hyp => hy (Subtype.ext hyp)⟩
 
 /-- **The isomorphism `U ∖ {𝔭} ≅ V` over `U`.**  The open complement of `𝔭` taken inside the
 scheme `U` and the open `V = U ∖ {𝔭}` of `Spec A` are the same scheme over `U`. -/

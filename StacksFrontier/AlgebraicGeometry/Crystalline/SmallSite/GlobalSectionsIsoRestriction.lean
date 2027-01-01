@@ -29,16 +29,6 @@ restriction maps `CategoryTheory.Sheaf.ΓRes` out of global sections.
 * `crisGlobalSectionsIso_hom_app_comp_ΓRes`: the composite comparison along `f_cris`.
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Opposite
@@ -56,8 +46,6 @@ read against `ΓRes` at `⊤` it is the restriction map of `f_{Zar, *}G` to `⊤
 @[reassoc (attr := simp)]
 theorem zariskiPushforwardGlobalSectionsIso_hom_app_comp_ΓRes
     (G : Sheaf (opensTopology S) AddCommGrpCat.{u + 1}) :
-    haveI := instHasSheafifyOpensAddCommGrpCat S
-    haveI := instHasSheafifyOpensAddCommGrpCat S'
     (zariskiPushforwardGlobalSectionsIso S S' fX).hom.app G ≫ Sheaf.ΓRes G (op ⊤) =
       Sheaf.ΓRes ((zariskiPushforward S S' fX).obj G) (op ⊤) := by
   change ((Sheaf.ΓNatIsoSheafSections (opensTopology S') AddCommGrpCat.{u + 1}
@@ -74,7 +62,6 @@ theorem zariskiPushforwardGlobalSectionsIso_hom_app_comp_ΓRes
 cocontinuous functor of sites, `Stacks.Sites.cocontinuousGlobalSectionsIso`, for the forgetful
 functor of [Stacks, Tag 07IH]. -/
 theorem zariskiGlobalSectionsDirectImageIso_eq :
-    haveI := instHasSheafifyOpensAddCommGrpCat S
     zariskiGlobalSectionsDirectImageIso S =
       Stacks.Sites.cocontinuousGlobalSectionsIso (forgetToOpens S) AddCommGrpCat.{u + 1}
         (smallTopology S) (opensTopology S) :=
@@ -86,11 +73,9 @@ section of `u_{X/S, *}F` to the open of `X` underlying `A` and then applying the
 Kan extension. -/
 theorem zariskiGlobalSectionsDirectImageIso_hom_app_comp_ΓRes
     (F : Sheaf (smallTopology S) AddCommGrpCat.{u + 1}) (A : CrystallineThickening S) :
-    haveI := instHasSheafifyOpensAddCommGrpCat S
     (zariskiGlobalSectionsDirectImageIso S).hom.app F ≫ Sheaf.ΓRes F (op A) =
       Sheaf.ΓRes ((zariskiDirectImage S).obj F) (op ((forgetToOpens S).obj A)) ≫
         ((forgetToOpens S).op.ranCounit.app F.obj).app (op A) :=
-  haveI := instHasSheafifyOpensAddCommGrpCat S
   Stacks.Sites.cocontinuousGlobalSectionsIso_hom_app_comp_ΓRes F A
 
 /-- The comparison of global sections along `i_{X, *}` is the general comparison along a
@@ -201,7 +186,7 @@ theorem crisGlobalSectionsIso_hom_app_comp_ΓRes
   have h1 := smallRestrictionGlobalSectionsIso_hom_app_comp_ΓRes S'
     ((changeBaseDirectImage S S' fS fX hf).obj ((bigDirectImage S).obj F))
     ((changeBase S S' fS fX hf).obj A.obj)
-  change (Functor.isoWhiskerLeft (bigDirectImage S ⋙ changeBaseDirectImage S S' fS fX hf)
+  show (Functor.isoWhiskerLeft (bigDirectImage S ⋙ changeBaseDirectImage S S' fS fX hf)
         (smallRestrictionGlobalSectionsIso (S := S')) ≪≫
       Functor.associator _ _ _ ≪≫
       Functor.isoWhiskerLeft (bigDirectImage S)

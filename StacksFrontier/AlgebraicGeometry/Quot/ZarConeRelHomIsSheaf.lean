@@ -15,8 +15,6 @@ test scheme `Z₀`, the relative Hom presheaves of modules
 Nothing here is registered.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePullbackDataTopos_additive
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace
@@ -35,8 +33,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 `CategoryTheory.PullbackData.existsUnique_relHomMap_glue` at `modulePullbackDataTopos` and
 `zarCone f T h₀`. -/
 def ZarConeRelHomIsSheaf : Prop :=
-  ∀ N N' : Modules.{u, u} B S hS (baseChangeSpace f (restrictTest T h₀)).obj
-      (baseChangeSpace f (restrictTest T h₀)).property,
+  ∀ N N' : Modules.{u, u} B S hS (baseChangeSpace f (restrictTest T h₀)).1
+      (baseChangeSpace f (restrictTest T h₀)).2,
     ((modulePullbackDataTopos B S hS).relHomOpens (modulePullbackDataTopos_isCoherent B S hS)
       (zarCone f T h₀) N N').IsSheaf
 

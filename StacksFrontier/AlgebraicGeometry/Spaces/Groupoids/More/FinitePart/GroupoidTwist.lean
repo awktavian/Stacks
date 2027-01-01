@@ -2,7 +2,6 @@ module
 
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.GroupoidInSpaces
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Twisting the fibre product of the source of a groupoid in algebraic spaces by an arrow
@@ -112,7 +111,7 @@ public theorem evalMor_val {D : Type v} [Category.{w} D]
     (H : Deformation.GroupoidInFunctors.{v, w, u} D) (T : D)
     (a : H.arrows.obj T) (x y : H.Evaluation T)
     (hs : H.source.app T a = x) (ht : H.target.app T a = y) :
-    (H.evaluationArrowEquiv T x y (evalMor H T a x y hs ht)).val = a :=
+    (H.evaluationArrowEquiv T x y (evalMor H T a x y hs ht)).1 = a :=
   congrArg Subtype.val (Equiv.apply_symm_apply _ _)
 
 /-- An arrow of an evaluated groupoid is recognised from the element of the arrow functor
@@ -121,7 +120,7 @@ public theorem evalMor_eq {D : Type v} [Category.{w} D]
     (H : Deformation.GroupoidInFunctors.{v, w, u} D) (T : D)
     (a : H.arrows.obj T) (x y : H.Evaluation T)
     (hs : H.source.app T a = x) (ht : H.target.app T a = y) (f : x ⟶ y)
-    (hf : a = (H.evaluationArrowEquiv T x y f).val) :
+    (hf : a = (H.evaluationArrowEquiv T x y f).1) :
     evalMor H T a x y hs ht = f := by
   unfold evalMor
   rw [show (⟨a, hs, ht⟩ : {b : H.arrows.obj T //
@@ -138,7 +137,7 @@ public theorem compose_eq_evalMor {D : Type v} [Category.{w} D]
     (h : H.source.app T a = H.target.app T b) :
     H.compose T a b h =
       (H.evaluationArrowEquiv T x z
-        (evalMor H T b x y hsb htb ≫ evalMor H T a y z hsa hta)).val := by
+        (evalMor H T b x y hsb htb ≫ evalMor H T a y z hsa hta)).1 := by
   rw [H.evaluationArrowEquiv_comp T (evalMor H T b x y hsb htb) (evalMor H T a y z hsa hta)]
   exact congrArg (H.comp.app T) (Subtype.ext (Prod.ext
     (evalMor_val H T a y z hsa hta).symm (evalMor_val H T b x y hsb htb).symm))
@@ -149,7 +148,7 @@ private theorem inverseArrow_eq_evalMor {D : Type v} [Category.{w} D]
     (a : H.arrows.obj T) (x y : H.Evaluation T)
     (hs : H.source.app T a = x) (ht : H.target.app T a = y) :
     Deformation.inverseArrow H T a =
-      (H.evaluationArrowEquiv T y x (Groupoid.inv (evalMor H T a x y hs ht))).val := by
+      (H.evaluationArrowEquiv T y x (Groupoid.inv (evalMor H T a x y hs ht))).1 := by
   subst hs
   subst ht
   rfl
@@ -186,15 +185,15 @@ private theorem compose_compose_inverseArrow {D : Type v} [Category.{w} D]
   set ρ := evalMor H T r (H.source.app T z) (H.target.app T r) hr rfl with hρ
   have hinner : H.compose T r (Deformation.inverseArrow H T z) h₁ =
       (H.evaluationArrowEquiv T (H.target.app T z) (H.target.app T r)
-        (Groupoid.inv ζ ≫ ρ)).val := by
+        (Groupoid.inv ζ ≫ ρ)).1 := by
     rw [compose_eq_evalMor H T r (Deformation.inverseArrow H T z) hiz₁ hiz₂ hr rfl h₁]
     exact congrArg (fun k => (H.evaluationArrowEquiv T (H.target.app T z)
-      (H.target.app T r) (k ≫ ρ)).val)
+      (H.target.app T r) (k ≫ ρ)).1)
       (evalMor_inverseArrow H T z (H.source.app T z) (H.target.app T z) hsz htz hiz₁ hiz₂)
   have hinnerTarget : H.target.app T (H.compose T r
       (Deformation.inverseArrow H T z) h₁) = H.target.app T r := by
     rw [hinner]
-    exact (H.evaluationArrowEquiv T _ _ (Groupoid.inv ζ ≫ ρ)).property.2
+    exact (H.evaluationArrowEquiv T _ _ (Groupoid.inv ζ ≫ ρ)).2.2
   rw [compose_eq_evalMor H T (H.compose T r (Deformation.inverseArrow H T z) h₁) z
     hsz htz h₂ hinnerTarget h₂,
     evalMor_eq H T _ (H.target.app T z) (H.target.app T r) h₂ hinnerTarget
@@ -218,14 +217,14 @@ private theorem compose_compose_self {D : Type v} [Category.{w} D]
   set ζ := evalMor H T z (H.source.app T z) (H.target.app T z) rfl rfl with hζ
   set ρ := evalMor H T r (H.target.app T z) (H.target.app T r) h₁ rfl with hρ
   have hinner : H.compose T r z h₁ =
-      (H.evaluationArrowEquiv T (H.source.app T z) (H.target.app T r) (ζ ≫ ρ)).val :=
+      (H.evaluationArrowEquiv T (H.source.app T z) (H.target.app T r) (ζ ≫ ρ)).1 :=
     compose_eq_evalMor H T r z rfl rfl h₁ rfl h₁
   have hinnerSource : H.source.app T (H.compose T r z h₁) = H.source.app T z := by
     rw [hinner]
-    exact (H.evaluationArrowEquiv T _ _ (ζ ≫ ρ)).property.1
+    exact (H.evaluationArrowEquiv T _ _ (ζ ≫ ρ)).2.1
   have hinnerTarget : H.target.app T (H.compose T r z h₁) = H.target.app T r := by
     rw [hinner]
-    exact (H.evaluationArrowEquiv T _ _ (ζ ≫ ρ)).property.2
+    exact (H.evaluationArrowEquiv T _ _ (ζ ≫ ρ)).2.2
   rw [compose_eq_evalMor H T (H.compose T r z h₁) (Deformation.inverseArrow H T z)
     hiz₁ hiz₂ hinnerSource hinnerTarget h₂,
     evalMor_eq H T _ (H.source.app T z) (H.target.app T r) hinnerSource hinnerTarget
@@ -240,10 +239,10 @@ private theorem compose_identity_left {D : Type v} [Category.{w} D]
     (h : H.source.app T (H.identity T (H.target.app T b)) = H.target.app T b) :
     H.compose T (H.identity T (H.target.app T b)) b h = b := by
   have hid : H.identity T (H.target.app T b) =
-      (H.evaluationArrowEquiv T (H.target.app T b) (H.target.app T b) (𝟙 _)).val := rfl
+      (H.evaluationArrowEquiv T (H.target.app T b) (H.target.app T b) (𝟙 _)).1 := rfl
   have hidt : H.target.app T (H.identity T (H.target.app T b)) = H.target.app T b := by
     rw [hid]
-    exact (H.evaluationArrowEquiv T (H.target.app T b) (H.target.app T b) (𝟙 _)).property.2
+    exact (H.evaluationArrowEquiv T (H.target.app T b) (H.target.app T b) (𝟙 _)).2.2
   rw [compose_eq_evalMor H T (H.identity T (H.target.app T b)) b rfl rfl h hidt h,
     evalMor_eq H T (H.identity T (H.target.app T b)) (H.target.app T b) (H.target.app T b)
       h hidt (𝟙 _) hid, Category.comp_id]
@@ -330,14 +329,14 @@ public theorem inverseHom_app (T : (AlgebraicGeometry.BigFppfOver C S hS)ᵒᵖ)
 /-- The source of the inverse of an arrow is the target of that arrow. -/
 public theorem inverseHom_comp_source : inverseHom G ≫ G.source.hom = G.target.hom := by
   ext T a
-  change G.source.hom.app T ((inverseHom G).app T a) = G.target.hom.app T a
+  show G.source.hom.app T ((inverseHom G).app T a) = G.target.hom.app T a
   rw [inverseHom_app]
   exact Deformation.inverseArrow_source G.toGroupoidInFunctors T a
 
 /-- The target of the inverse of an arrow is the source of that arrow. -/
 public theorem inverseHom_comp_target : inverseHom G ≫ G.target.hom = G.source.hom := by
   ext T a
-  change G.target.hom.app T ((inverseHom G).app T a) = G.source.hom.app T a
+  show G.target.hom.app T ((inverseHom G).app T a) = G.source.hom.app T a
   rw [inverseHom_app]
   exact Deformation.inverseArrow_target G.toGroupoidInFunctors T a
 
@@ -354,11 +353,11 @@ public theorem comp_hom_app (T : (AlgebraicGeometry.BigFppfOver C S hS)ᵒᵖ)
       ⟨((pullback.fst G.source.hom G.target.hom).app T y,
         (pullback.snd G.source.hom G.target.hom).app T y), h⟩ = y := by
     refine pullback_obj_ext G.source.hom G.target.hom T _ y ?_ ?_
-    · change ((AlgebraicGeometry.composableToPullback G.source.hom G.target.hom ≫
+    · show ((AlgebraicGeometry.composableToPullback G.source.hom G.target.hom ≫
         pullback.fst G.source.hom G.target.hom).app T) _ = _
       rw [AlgebraicGeometry.composableToPullback, pullback.lift_fst]
       rfl
-    · change ((AlgebraicGeometry.composableToPullback G.source.hom G.target.hom ≫
+    · show ((AlgebraicGeometry.composableToPullback G.source.hom G.target.hom ≫
         pullback.snd G.source.hom G.target.hom).app T) _ = _
       rw [AlgebraicGeometry.composableToPullback, pullback.lift_snd]
       rfl
@@ -656,7 +655,7 @@ public theorem twistMap_untwistMap (z : T ⟶ G.arrows) (u a : T ⟶ G.objects)
         z.hom.app T' ((pullback.fst u.hom G.source.hom).app T' y) :=
       (congrArg (fun k => k.app T' ((twistMap G z u a hu ha).app T' y))
         (untwistPair_snd G z a ha)).trans (congrArg (fun q => z.hom.app T' q) hfstTw)
-    change G.comp.hom.app T'
+    show G.comp.hom.app T'
         ((untwistPair G z a ha).app T' ((twistMap G z u a hu ha).app T' y)) =
       (pullback.snd u.hom G.source.hom).app T' y
     exact (comp_hom_app_eq_compose G T' _ _ _ hfstUp hsndUp h₂).trans
@@ -717,7 +716,7 @@ public theorem untwistMap_twistMap (z : T ⟶ G.arrows) (u a : T ⟶ G.objects)
         (twistPair_snd G z u hu)).trans (inverseHom_app G T' _)).trans
         (congrArg (fun q => Deformation.inverseArrow G.toGroupoidInFunctors T'
           (z.hom.app T' q)) hfstUw)
-    change G.comp.hom.app T'
+    show G.comp.hom.app T'
         ((twistPair G z u hu).app T' ((untwistMap G z u a hu ha).app T' y)) =
       (pullback.snd a.hom G.source.hom).app T' y
     exact (comp_hom_app_eq_compose G T' _ _ _ hfstTp hsndTp h₂).trans

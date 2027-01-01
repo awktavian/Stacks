@@ -57,7 +57,7 @@ theorem restrictₛₗ_id_apply (F : SheafOfModules.{u} (ringStructureSheafCore 
   rw [PresheafOfModules.restrictₛₗ_apply, op_id, PresheafOfModules.map_id]; rfl
 
 /-- The `Γ(z)`-span of the restriction along `k : z ⟶ y` of a submodule `N` of `ℱ(y)`. -/
-noncomputable def restrictedSpan (F : SheafOfModules.{u} (ringStructureSheafCore B S hS p hp .fppf))
+def restrictedSpan (F : SheafOfModules.{u} (ringStructureSheafCore B S hS p hp .fppf))
     {y z : 𝒳} (k : z ⟶ y) (N : Submodule (objRing B S hS p y) (F.val.obj (op y))) :
     Submodule (objRing B S hS p z) (F.val.obj (op z)) :=
   Submodule.span _ (F.val.restrictₛₗ k.op '' N)
@@ -115,7 +115,8 @@ theorem mem_span_range_restrictₛₗ
     IsScalarTower.of_algebraMap_smul fun _ _ => rfl
   obtain ⟨t, rfl⟩ := (bijective_liftBaseChange_of_eq_restriction F hF k hy hz
     (restrictionLinear F k) fun _ => rfl).2 x
-  induction t using TensorProduct.inductionOn with
+  induction t using TensorProduct.induction_on with
+  | zero => rw [map_zero]; exact zero_mem _
   | tmul c m =>
     rw [LinearMap.liftBaseChange_tmul]
     exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨m, rfl⟩)

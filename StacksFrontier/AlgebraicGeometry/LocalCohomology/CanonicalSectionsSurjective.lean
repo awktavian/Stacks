@@ -98,7 +98,7 @@ the complement itself, where the restriction map is the identity. -/
 public lemma canonicalMapToSections_apply {X : Scheme.{u}} (I : X.IdealSheafData)
     (F : X.Modules) (n : ℕ)
     (φ : (idealPowerSystem I (unitModule X)).obj (op n) ⟶ F) :
-    (canonicalMapToSections I F).val (colimit.ι (idealPowerHom I (unitModule X) F) n φ) =
+    (canonicalMapToSections I F).1 (colimit.ι (idealPowerHom I (unitModule X) F) n φ) =
       (φ.val.app (op (idealComplement I))).hom
         (complementUnitLift I n (idealComplement I) le_rfl) := by
   have h := (canonicalMapToSections I F).property n φ (idealComplement I) le_rfl
@@ -115,7 +115,7 @@ This is the form in which the surjectivity half of Stacks tag 01YB is proved: on
 morphism, rather than an element of the colimit. -/
 public lemma canonicalMapToSections_surjective_iff {X : Scheme.{u}} (I : X.IdealSheafData)
     (F : X.Modules) :
-    Function.Surjective (canonicalMapToSections I F).val ↔
+    Function.Surjective (canonicalMapToSections I F).1 ↔
       ∀ s : Γ(F, idealComplement I), ∃ (n : ℕ)
         (φ : (idealPowerSystem I (unitModule X)).obj (op n) ⟶ F),
           (φ.val.app (op (idealComplement I))).hom
@@ -197,12 +197,12 @@ public lemma exists_pow_smul_eq_restrict {X : Scheme.{u}} (F : X.Modules) [F.IsQ
   have hloc := isLocalizedModule_away_restrictₗ F hU a
   obtain ⟨⟨m, t⟩, ht⟩ :=
     IsLocalizedModule.surj (Submonoid.powers a) (restrictₗ F (X.basicOpen_le a)) s
-  obtain ⟨k, hk⟩ := (Submonoid.mem_powers_iff t.val a).mp t.property
+  obtain ⟨k, hk⟩ := (Submonoid.mem_powers_iff t.1 a).mp t.2
   refine ⟨k, m, ?_⟩
   have h1 : (a ^ k) • s = restrictₗ F (X.basicOpen_le a) m := by rwa [hk]
   have h2 : (a ^ k) • s =
       (X.presheaf.map (homOfLE (X.basicOpen_le a)).op a) ^ k • s := by
-    change (X.presheaf.map (homOfLE (X.basicOpen_le a)).op (a ^ k)) • s = _
+    show (X.presheaf.map (homOfLE (X.basicOpen_le a)).op (a ^ k)) • s = _
     rw [map_pow]
   exact h1.symm.trans h2
 
@@ -221,7 +221,7 @@ public lemma exists_pow_smul_eq_zero_of_restrict_eq_zero {X : Scheme.{u}} (F : X
   obtain ⟨t, ht⟩ :=
     (IsLocalizedModule.eq_zero_iff (Submonoid.powers a)
       (f := restrictₗ F (X.basicOpen_le a))).mp hx'
-  obtain ⟨N, hN⟩ := (Submonoid.mem_powers_iff t.val a).mp t.property
+  obtain ⟨N, hN⟩ := (Submonoid.mem_powers_iff t.1 a).mp t.2
   exact ⟨N, by rw [hN]; exact ht⟩
 
 /-! ### Transitivity of restriction -/
@@ -261,7 +261,7 @@ public lemma exists_uniform_pow_smul_eq_restrict {X : Scheme.{u}} (I : X.IdealSh
   classical
   have : Fintype ι := Fintype.ofFinite ι
   choose k m hm using fun i =>
-    exists_pow_smul_eq_restrict F U.property (a i)
+    exists_pow_smul_eq_restrict F U.2 (a i)
       (F.presheaf.map (homOfLE (basicOpen_le_idealComplement I U (ha i))).op s)
   refine ⟨Finset.univ.sup k, fun i => a i ^ (Finset.univ.sup k - k i) • m i, fun i => ?_⟩
   rw [F.map_smul, hm i, map_pow, smul_smul, ← pow_add,
@@ -310,7 +310,7 @@ public lemma exists_compatible_family {X : Scheme.{u}} (I : X.IdealSheafData)
       hrestrict i _ hi, hrestrict j _ hj]
     exact smul_comm _ _ _
   choose N hN using fun p : ι × ι =>
-    exists_pow_smul_eq_zero_of_restrict_eq_zero F U.property (a p.1 * a p.2)
+    exists_pow_smul_eq_zero_of_restrict_eq_zero F U.2 (a p.1 * a p.2)
       (a p.2 ^ k₀ • m p.1 - a p.1 ^ k₀ • m p.2) (hd p.1 p.2)
   obtain ⟨K, hK⟩ : ∃ K : ℕ, ∀ p : ι × ι, N p ≤ K :=
     ⟨Finset.univ.sup N, fun p => Finset.le_sup (Finset.mem_univ p)⟩
@@ -389,11 +389,11 @@ public lemma exists_pow_smul_extends_on_affine {X : Scheme.{u}} (I : X.IdealShea
         (X.presheaf.map (homOfLE (X.basicOpen_le (a j))).op (a j)) ^ k • y → x = y := by
     intro x y hxy
     let := moduleOfLE F (X.basicOpen_le (a j))
-    have hloc := isLocalizedModule_away_restrictₗ F U.property (a j)
+    have hloc := isLocalizedModule_away_restrictₗ F U.2 (a j)
     refine (IsLocalizedModule.smul_inj (restrictₗ F (X.basicOpen_le (a j)))
       (⟨a j ^ k, (Submonoid.mem_powers_iff _ _).mpr ⟨k, rfl⟩⟩ : Submonoid.powers (a j))
       x y).mp ?_
-    change (X.presheaf.map (homOfLE (X.basicOpen_le (a j))).op (a j ^ k)) • x =
+    show (X.presheaf.map (homOfLE (X.basicOpen_le (a j))).op (a j ^ k)) • x =
       (X.presheaf.map (homOfLE (X.basicOpen_le (a j))).op (a j ^ k)) • y
     rwa [map_pow]
   have h1 := congrArg (F.presheaf.map (homOfLE (X.basicOpen_le (a j))).op) (hrel i j)

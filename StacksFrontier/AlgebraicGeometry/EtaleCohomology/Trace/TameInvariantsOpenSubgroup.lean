@@ -46,7 +46,7 @@ theorem isOpen_setOf_exists_toAdd_eq_mul {J : Subgroup G} (t : J →* Multiplica
     IsOpen {σ : J | ∃ c : ℤ_[ℓ], Multiplicative.toAdd (t σ) =
       c * Multiplicative.toAdd (t (T ^ m))} := by
   by_cases h0 : Multiplicative.toAdd (t T) = 0
-  · convert isOpen_univ using 1
+  · convert isOpen_univ
     ext σ
     simp only [Set.mem_ofPred_eq, Set.mem_univ, iff_true]
     obtain ⟨c, hc⟩ := hgen σ

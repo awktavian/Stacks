@@ -64,18 +64,18 @@ theorem isIso_fromPreimage_of_le {V X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (
     (isIso_iff_bijective _).mp (inferInstanceAs (IsIso ((Q.fromPreimage f).app U)))
   refine (NatTrans.isIso_iff_isIso_app _).mpr fun U => ?_
   refine (isIso_iff_bijective _).mpr ⟨fun y₁ y₂ hy => ?_, fun z => ?_⟩
-  · have hval : f.app U y₁.val = f.app U y₂.val := congrArg Subtype.val hy
-    have h : (Q.fromPreimage f).app U ⟨y₁.val, hTQ _ y₁.property⟩ =
-        (Q.fromPreimage f).app U ⟨y₂.val, hTQ _ y₂.property⟩ :=
+  · have hval : f.app U y₁.1 = f.app U y₂.1 := congrArg Subtype.val hy
+    have h : (Q.fromPreimage f).app U ⟨y₁.1, hTQ _ y₁.2⟩ =
+        (Q.fromPreimage f).app U ⟨y₂.1, hTQ _ y₂.2⟩ :=
       Subtype.ext hval
     have h' := congrArg Subtype.val ((hbij U).1 h)
     exact Subtype.ext h'
-  · obtain ⟨w, hw⟩ := (hbij U).2 ⟨z.val, hTQ _ z.property⟩
-    have hw' : f.app U w.val = z.val := congrArg Subtype.val hw
-    refine ⟨⟨w.val, ?_⟩, Subtype.ext hw'⟩
-    change f.app U w.val ∈ T.obj U
+  · obtain ⟨w, hw⟩ := (hbij U).2 ⟨z.1, hTQ _ z.2⟩
+    have hw' : f.app U w.1 = z.1 := congrArg Subtype.val hw
+    refine ⟨⟨w.1, ?_⟩, Subtype.ext hw'⟩
+    show f.app U w.1 ∈ T.obj U
     rw [hw']
-    exact z.property
+    exact z.2
 
 namespace ClosedPointNeighborhoods
 
@@ -95,7 +95,7 @@ theorem pointsMap_restrictionFst_eq_point {t : points B S hS
     (AlgebraicSpaces.isPullback_fiberProduct B S hS a (D.toSpaceHom i)).w
   simp only [ObjectProperty.FullSubcategory.comp_hom, pointsMap_comp_apply] at h1
   refine h1.trans ?_
-  change pointsMap B S hS _ (D.toSpaceHom i).hom
+  show pointsMap B S hS _ (D.toSpaceHom i).hom
     (pointsMap B S hS _ (D.restrictionHom i a).hom t) = _
   rw [htu]
   exact D.pointsMap_toSpaceHom_neighborhoodPoint i
@@ -112,7 +112,7 @@ theorem preimage_pointsMap_restrictionFst {t : points B S hS
   refine pointsMap_fst_injOn_of_isIso_fromPreimage (D.toSpaceHom i).hom a.hom
     (D.pointSubspace i) (D.isIso_fromPreimage_pointSubspace i)
     (D.range_pointsMap_ι_pointSubspace i) (t := t') (t' := t) ?_ ht'
-  change pointsMap B S hS G.obj a.hom (pointsMap B S hS _ (D.restrictionFst i a).hom t') = _
+  show pointsMap B S hS G.obj a.hom (pointsMap B S hS _ (D.restrictionFst i a).hom t') = _
   rw [ht']
   exact D.pointsMap_restrictionFst_eq_point i a htu
 
@@ -136,12 +136,12 @@ carried isomorphically onto its preimage because `{xᵢ}` is, by the choice of t
 theorem isIso_fromPreimage_closedPointSubspace {z : points B S hS G.obj}
     (hz : IsClosed ({z} : Set (points B S hS G.obj)))
     (hzx : pointsMap B S hS G.obj a.hom z = D.point i) :
-    IsIso ((closedPointSubspace B S hS z hz).val.fromPreimage (D.restrictionFst i a).hom) := by
+    IsIso ((closedPointSubspace B S hS z hz).1.fromPreimage (D.restrictionFst i a).hom) := by
   set Q := (D.pointSubspace i).preimage a.hom
   have hQ : IsClosedSubspace B S hS Q :=
     isClosedSubspace_preimage B S hS a.hom _ D.space.property G.property
       (D.isClosedSubspace_pointSubspace i)
-  have hle : (closedPointSubspace B S hS z hz).val ≤ Q := by
+  have hle : (closedPointSubspace B S hS z hz).1 ≤ Q := by
     refine le_trans (reducedClosedSubspace_mono B S hS G.property {z} _ hz
       (isClosed_range_pointsMap_of_isClosedImmersion B S hS G.property Q.ι hQ.2) ?_)
       (reducedClosedSubspace_le_of_isClosedSubspace B S hS G.property Q hQ)
@@ -176,9 +176,9 @@ private theorem preimage_closedPointSubspace_restrictionFst
       (AlgebraicSpaces.fiberProduct B S hS a (D.toSpaceHom i)).obj)))
     (htu : pointsMap B S hS _ (D.restrictionHom i a).hom t = D.neighborhoodPoint i) :
     (closedPointSubspace B S hS (pointsMap B S hS _ (D.restrictionFst i a).hom t)
-        (D.isClosed_singleton_pointsMap_restrictionFst i a ht htu)).val.preimage
-          (D.restrictionFst i a).hom = (closedPointSubspace B S hS t ht).val :=
-  congrArg (fun Z : ClosedSubspaces B S hS _ => Z.val)
+        (D.isClosed_singleton_pointsMap_restrictionFst i a ht htu)).1.preimage
+          (D.restrictionFst i a).hom = (closedPointSubspace B S hS t ht).1 :=
+  congrArg (fun Z : ClosedSubspaces B S hS _ => Z.1)
     (preimageClosedSubspace_closedPointSubspace (D.restrictionFst i a)
       (D.isEtale_restrictionFst i a)
       (D.isClosed_singleton_pointsMap_restrictionFst i a ht htu) ht
@@ -201,22 +201,22 @@ theorem exists_excision_of_isBlowupAlong {t : points B S hS
       e.hom ≫ bl = ObjectProperty.homMk (pullback.snd w.hom (D.restrictionFst i a).hom) ∧
         IsIso (pullback.snd w.hom (openComplement B S hS (closedPointSubspace B S hS
           (pointsMap B S hS _ (D.restrictionFst i a).hom t)
-          (D.isClosed_singleton_pointsMap_restrictionFst i a ht htu)).val).ι) := by
+          (D.isClosed_singleton_pointsMap_restrictionFst i a ht htu)).1).ι) := by
   have hz := D.isClosed_singleton_pointsMap_restrictionFst i a ht htu
   let T := closedPointSubspace B S hS (pointsMap B S hS _ (D.restrictionFst i a).hom t) hz
   have hsep : IsSeparated B S hS (D.restrictionFst i a).hom :=
     isSeparated_pullbackFst B S hS a.hom (D.isSeparated_toSpaceHom i)
-  have hfT : IsIso (T.val.fromPreimage (D.restrictionFst i a).hom) :=
+  have hfT : IsIso (T.1.fromPreimage (D.restrictionFst i a).hom) :=
     D.isIso_fromPreimage_closedPointSubspace i a hz (D.pointsMap_restrictionFst_eq_point i a htu)
   -- the blowing up is an isomorphism over the preimage of `G ∖ {z}`
   let U := openComplementOfClosedSubspace B S hS
     (AlgebraicSpaces.fiberProduct B S hS a (D.toSpaceHom i)) (closedPointSubspace B S hS t ht)
-  have hU : IsIso (pullback.snd bl.hom U.val.ι) :=
+  have hU : IsIso (pullback.snd bl.hom U.1.ι) :=
     isIso_pullback_snd_of_isIso_fromPreimage _ _ (isIso_fromPreimage_openComplement hbl)
-  have hle : (openComplement B S hS T.val).preimage (D.restrictionFst i a).hom ≤ U.val := by
-    refine le_of_range_pointsMap_ι_subset B S hS U.property ?_
+  have hle : (openComplement B S hS T.1).preimage (D.restrictionFst i a).hom ≤ U.1 := by
+    refine le_of_range_pointsMap_ι_subset B S hS U.2 ?_
     have h1 := subspacePointSet_preimage B S hS (D.restrictionFst i a).hom
-      (openComplement B S hS T.val)
+      (openComplement B S hS T.1)
     have h2 := subspacePointSet_openComplement B S hS
       (AlgebraicSpaces.fiberProduct B S hS a (D.toSpaceHom i)) (closedPointSubspace B S hS t ht)
     simp only [subspacePointSet] at h1 h2
@@ -227,12 +227,11 @@ theorem exists_excision_of_isBlowupAlong {t : points B S hS
     rintro rfl
     exact hy rfl
   have hY₀ : IsIso (pullback.snd bl.hom
-      ((openComplement B S hS T.val).preimage (D.restrictionFst i a).hom).ι) :=
+      ((openComplement B S hS T.1).preimage (D.restrictionFst i a).hom).ι) :=
     isIso_pullback_snd_of_factor bl.hom (Subfunctor.homOfLe hle) (Subfunctor.homOfLe_ι hle) hU
   obtain ⟨M, hM, ⟨E⟩⟩ := exists_isModification_pullback_iso B S hS
     (AlgebraicSpaces.fiberProduct B S hS a (D.toSpaceHom i)).property X'.property
-    G.property (D.restrictionFst i a).hom (D.isEtale_restrictionFst i
-        a) hsep T.val T.property hfT bl.hom
+    G.property (D.restrictionFst i a).hom (D.isEtale_restrictionFst i a) hsep T.1 T.2 hfT bl.hom
     hY₀
   refine ⟨⟨M.left, hM.1⟩, ObjectProperty.homMk M.hom,
     ObjectProperty.isoMk _ ((Over.forget _).mapIso E), ObjectProperty.hom_ext _ (Over.w E.hom),
@@ -244,13 +243,12 @@ theorem isIso_pullback_snd_preimage_openAwayFromSinglePoint {W : AlgebraicSpaces
     (w : W ⟶ G) {z : points B S hS G.obj} (hz : IsClosed ({z} : Set (points B S hS G.obj)))
     (hzx : pointsMap B S hS G.obj a.hom z = D.point i)
     (hw : IsIso (pullback.snd w.hom
-      (openComplement B S hS (closedPointSubspace B S hS z hz).val).ι)) :
+      (openComplement B S hS (closedPointSubspace B S hS z hz).1).ι)) :
     IsIso (pullback.snd w.hom ((D.openAwayFromSinglePoint i).preimage a.hom).ι) := by
   have hle : (D.openAwayFromSinglePoint i).preimage a.hom ≤
-      openComplement B S hS (closedPointSubspace B S hS z hz).val := by
+      openComplement B S hS (closedPointSubspace B S hS z hz).1 := by
     refine le_of_range_pointsMap_ι_subset B S hS
-      (isOpenSubspace_openComplement B S hS G.property _
-          (closedPointSubspace B S hS z hz).property) ?_
+      (isOpenSubspace_openComplement B S hS G.property _ (closedPointSubspace B S hS z hz).2) ?_
     have h1 := subspacePointSet_preimage B S hS a.hom (D.openAwayFromSinglePoint i)
     simp only [subspacePointSet] at h1
     rw [h1, range_pointsMap_ι_openComplement, range_pointsMap_ι_closedPointSubspace,
@@ -271,10 +269,10 @@ theorem range_pullback_fst_openAwayFromPoints_le :
       (pullback.snd a.hom D.openAwayFromPoints.ι ≫ D.openAwayFromPoints.ι).app A p := by
     rw [pullback.condition]
   simp only [NatTrans.comp_app_apply] at h₁
-  change a.hom.app A _ ∈ (D.openAwayFromSinglePoint i).obj A
+  show a.hom.app A _ ∈ (D.openAwayFromSinglePoint i).obj A
   rw [h₁]
   exact D.openAwayFromPoints_le_openAwayFromSinglePoint i A
-    ((pullback.snd a.hom D.openAwayFromPoints.ι).app A p).property
+    ((pullback.snd a.hom D.openAwayFromPoints.ι).app A p).2
 
 /-- **The composite of a modification of `G` over `X ∖ {xᵢ}` with `a` is a modification of `X`
 away from the chosen points.** -/
@@ -330,9 +328,9 @@ include he in
 image of the blowing-up centre `t` of `P`. -/
 theorem preimage_closedPointSubspace_comp_eq :
     (closedPointSubspace B S hS (pointsMap B S hS _ (D.restrictionFst i a).hom t)
-        (D.isClosed_singleton_pointsMap_restrictionFst i a ht htu)).val.preimage
+        (D.isClosed_singleton_pointsMap_restrictionFst i a ht htu)).1.preimage
           (e.inv ≫ D.gluedFst i a w ≫ w).hom =
-      (closedPointSubspace B S hS t ht).val.preimage bl.hom := by
+      (closedPointSubspace B S hS t ht).1.preimage bl.hom := by
   rw [D.inv_gluedFst_comp i a e he, ObjectProperty.FullSubcategory.comp_hom,
     Subfunctor.preimage_comp,
     D.preimage_closedPointSubspace_restrictionFst i a ht htu]
@@ -359,11 +357,11 @@ theorem isPullbackDefined_of_isBlowupAlong_restriction
   intro x
   -- the image of `x` in `W` lies over `ψ(t)`
   have hxW : pointsMap B S hS W.obj w.hom
-      (pointsMap B S hS _ ((closedPointSubspace B S hS _ hz).val.preimage w.hom).ι x) =
+      (pointsMap B S hS _ ((closedPointSubspace B S hS _ hz).1.preimage w.hom).ι x) =
         pointsMap B S hS _ (D.restrictionFst i a).hom t := by
-    have hmem : pointsMap B S hS _ ((closedPointSubspace B S hS _ hz).val.preimage w.hom).ι x ∈
+    have hmem : pointsMap B S hS _ ((closedPointSubspace B S hS _ hz).1.preimage w.hom).ι x ∈
         subspacePointSet B S hS W.obj
-        ((closedPointSubspace B S hS _ hz).val.preimage w.hom) := ⟨x, rfl⟩
+        ((closedPointSubspace B S hS _ hz).1.preimage w.hom) := ⟨x, rfl⟩
     rw [subspacePointSet_preimage] at hmem
     have h := range_pointsMap_ι_closedPointSubspace _ hz
     simp only [subspacePointSet] at hmem
@@ -374,7 +372,7 @@ theorem isPullbackDefined_of_isBlowupAlong_restriction
     (AlgebraicSpaces.isPullback_fiberProduct B S hS w (D.restrictionFst i a)) _ t hxW
   -- the corresponding point of the exceptional divisor of `P'`
   have hy'mem : pointsMap B S hS _ e.hom.hom y ∈ subspacePointSet B S hS X'.obj
-      ((closedPointSubspace B S hS t ht).val.preimage bl.hom) := by
+      ((closedPointSubspace B S hS t ht).1.preimage bl.hom) := by
     rw [subspacePointSet_preimage]
     have h := range_pointsMap_ι_closedPointSubspace t ht
     simp only [subspacePointSet]
@@ -411,7 +409,7 @@ theorem range_coverPullbackHom_comp_le {Y : AlgebraicSpaces B S hS} (y : Y ⟶ G
   cases k with
   | none =>
     exact D.openAwayFromPoints_le_openAwayFromSinglePoint i A
-      ((pullback.snd (y.hom ≫ a.hom) D.openAwayFromPoints.ι).app A c).property
+      ((pullback.snd (y.hom ≫ a.hom) D.openAwayFromPoints.ι).app A c).2
   | some k =>
     have hik : i ≠ k := fun h => hk (by rw [h])
     exact D.mem_openAwayFromSinglePoint_toSpaceHom_app hik _
@@ -433,7 +431,7 @@ theorem existsUnique_lift_of_coverPullbackObj
     (isSheaf_iff_isSheaf_of_type _ _).1 W.property.isSheaf
   have hγ' : ∀ k, γ k ≫ (Over.mk (w.hom ≫ a.hom)).hom = D.coverPullbackToSpace M k := by
     intro k
-    change γ k ≫ (w.hom ≫ a.hom) = _
+    show γ k ≫ (w.hom ≫ a.hom) = _
     rw [← Category.assoc, hγ k, Category.assoc, ← D.coverPullbackHom_comp_hom M k]
     rfl
   obtain ⟨φ, hφ, -⟩ := Presheaf.existsUnique_hom_of_sheafify_iSup_range_eq_top _
@@ -445,13 +443,13 @@ theorem existsUnique_lift_of_coverPullbackObj
     refine Presheaf.hom_ext_of_sheafify_iSup_range_eq_top _ (D.coverPullbackHom M)
       (D.sheafify_iSup_range_coverPullbackHom_eq_top M)
       ((isSheaf_iff_isSheaf_of_type _ _).1 G.property.isSheaf) fun k => ?_
-    change D.coverPullbackHom M k ≫ φ ≫ w.hom = D.coverPullbackHom M k ≫ y.hom
+    show D.coverPullbackHom M k ≫ φ ≫ w.hom = D.coverPullbackHom M k ≫ y.hom
     rw [← Category.assoc, hφ k, hγ k]
   · apply ObjectProperty.hom_ext
     have hm' : m.hom ≫ w.hom = y.hom := congrArg (fun m => m.hom) hm
     refine Presheaf.hom_ext_of_sheafify_iSup_range_eq_top _ (D.coverPullbackHom M)
       (D.sheafify_iSup_range_coverPullbackHom_eq_top M) hWsheaf fun k => ?_
-    change D.coverPullbackHom M k ≫ m.hom = D.coverPullbackHom M k ≫ φ
+    show D.coverPullbackHom M k ≫ m.hom = D.coverPullbackHom M k ≫ φ
     rw [hφ k]
     exact huniq k _ _ (by rw [Category.assoc, hm']) (hγ k)
 
@@ -466,11 +464,10 @@ theorem isPullbackDefined_of_comp_restrictionFst_eq {Y Y' : AlgebraicSpaces B S 
     IsPullbackDefined B S hS c (closedPointSubspace B S hS t ht) := by
   have hz := D.isClosed_singleton_pointsMap_restrictionFst i a ht htu
   refine isEffectiveCartierDivisor_congr ?_ (isPullbackDefined_of_isFlat B S hS f
-    ⟨(closedPointSubspace B S hS _ hz).val.preimage y.hom,
-      isClosedSubspace_preimage B S hS y.hom _ G.property Y.property
-          (closedPointSubspace B S hS _ hz).property⟩ hy hf)
-  change ((closedPointSubspace B S hS _ hz).val.preimage y.hom).preimage f.hom =
-    (closedPointSubspace B S hS t ht).val.preimage c.hom
+    ⟨(closedPointSubspace B S hS _ hz).1.preimage y.hom,
+      isClosedSubspace_preimage B S hS y.hom _ G.2 Y.2 (closedPointSubspace B S hS _ hz).2⟩ hy hf)
+  show ((closedPointSubspace B S hS _ hz).1.preimage y.hom).preimage f.hom =
+    (closedPointSubspace B S hS t ht).1.preimage c.hom
   rw [← D.preimage_closedPointSubspace_restrictionFst i a ht htu, ← Subfunctor.preimage_comp,
     ← Subfunctor.preimage_comp,
     ← ObjectProperty.FullSubcategory.comp_hom, ← ObjectProperty.FullSubcategory.comp_hom, hcf]
@@ -527,7 +524,7 @@ theorem isBlowupAlong_of_isBlowupAlong_restriction
     (hbl : IsBlowupAlong B S hS (closedPointSubspace B S hS t ht) bl)
     (hw : IsIso (pullback.snd w.hom (openComplement B S hS (closedPointSubspace B S hS
       (pointsMap B S hS _ (D.restrictionFst i a).hom t)
-      (D.isClosed_singleton_pointsMap_restrictionFst i a ht htu)).val).ι)) :
+      (D.isClosed_singleton_pointsMap_restrictionFst i a ht htu)).1).ι)) :
     IsBlowupAlong B S hS (closedPointSubspace B S hS
       (pointsMap B S hS _ (D.restrictionFst i a).hom t)
       (D.isClosed_singleton_pointsMap_restrictionFst i a ht htu)) w := by

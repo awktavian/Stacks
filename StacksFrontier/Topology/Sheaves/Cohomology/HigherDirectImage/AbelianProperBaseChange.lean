@@ -210,11 +210,11 @@ theorem pullbackHomeo_apply (hcart : IsPullback g' f' f g) (q : X') :
 /-- **The base change of a proper map is closed.** This is the definition of universal
 closedness, [Stacks, Tag 005O] (4), read through `pullbackHomeo`. -/
 theorem isClosedMap_baseChange (hcart : IsPullback g' f' f g)
-    (hf : IsSeparatedMap (f.hom : X → Y) ∧ IsProperMap (f.hom : X → Y)) :
+    (hf : StacksDraft.Topology.IsProperMap.{u, u, u} (f.hom : X → Y)) :
     IsClosedMap (f'.hom : X' → Y') := by
   have hclosed : IsClosedMap
       (Function.Pullback.fst : Function.Pullback (g.hom : Y' → Y) (f.hom : X → Y) → Y') :=
-    hf.2.isUniversallyClosedMap Y' (g.hom : Y' → Y) g.hom.continuous
+    hf.2 Y' (g.hom : Y' → Y) g.hom.continuous
   have hcomp : (f'.hom : X' → Y')
       = Function.Pullback.fst ∘ (pullbackHomeo f f' g g' hcart) := by
     funext q
@@ -224,18 +224,25 @@ theorem isClosedMap_baseChange (hcart : IsPullback g' f' f g)
 
 /-- **A proper map has quasi-compact fibres.** Properness is separatedness together with
 universal closedness, [Stacks, Tag 005O] (5), and [Stacks, Tag 005R] turns universal closedness
-into closedness together with quasi-compactness of the fibres; for Mathlib's `IsProperMap` this is
-`IsProperMap.isCompact_preimage`. -/
-theorem isCompact_fiber (hf : IsSeparatedMap (f.hom : X → Y) ∧ IsProperMap (f.hom : X → Y))
+into closedness together with quasi-compactness of the fibres. -/
+theorem isCompact_fiber (hf : StacksDraft.Topology.IsProperMap.{u, u, u} (f.hom : X → Y))
     (y : Y) :
-    IsCompact ((f.hom : X → Y) ⁻¹' ({y} : Set Y)) :=
-  hf.2.isCompact_preimage isCompact_singleton
+    IsCompact ((f.hom : X → Y) ⁻¹' ({y} : Set Y)) := by
+  have hucm : StacksDraft.Topology.IsUniversallyClosedMap.{u, u, u} (f.hom : X → Y) := hf.2
+  have huc : IsUniversallyClosed (f.hom : X → Y) := by
+    intro Z _ k hk
+    exact hucm Z k hk
+  have htfae : IsUniversallyClosed (f.hom : X → Y) ↔
+      (IsClosedMap (f.hom : X → Y) ∧
+        ∀ y : Y, IsQuasiCompactSubset ((f.hom : X → Y) ⁻¹' ({y} : Set Y))) :=
+    (isProperMap_tfae (f.hom : X → Y) f.hom.continuous).out 3 4
+  exact (htfae.1 huc).2 y
 
 /-- **The fibres of the base change of a proper map are quasi-compact.** The second projection
 carries the fibre of `f'` over `y'` homeomorphically onto the fibre of `f` over `g y'`
 (`Stacks.Topology.fiberHomeoOfPullbackPresentation`), and the latter is quasi-compact. -/
 theorem isCompact_fiber_baseChange (hcart : IsPullback g' f' f g)
-    (hf : IsSeparatedMap (f.hom : X → Y) ∧ IsProperMap (f.hom : X → Y)) (y' : Y') :
+    (hf : StacksDraft.Topology.IsProperMap.{u, u, u} (f.hom : X → Y)) (y' : Y') :
     IsCompact ((f'.hom : X' → Y') ⁻¹' ({y'} : Set Y')) := by
   rw [isCompact_iff_compactSpace]
   have _hc : CompactSpace ((f.hom : X → Y) ⁻¹' ({(g.hom : Y' → Y) y'} : Set Y)) :=
@@ -279,7 +286,7 @@ restriction to every fibre of `f'` is soft
 `Stacks.Topology.isFlasque_of_injective`), together with `f'` being closed with quasi-compact
 separated fibres. -/
 theorem rightAcyclic_pushforward_pullback_of_injective (hcart : IsPullback g' f' f g)
-    (hf : IsSeparatedMap (f.hom : X → Y) ∧ IsProperMap (f.hom : X → Y))
+    (hf : StacksDraft.Topology.IsProperMap.{u, u, u} (f.hom : X → Y))
     (I : TopCat.Sheaf AddCommGrpCat.{u} X) (hI : Injective I) :
     (TopCat.Sheaf.pushforward AddCommGrpCat.{u} f').rightAcyclic
       ((TopCat.Sheaf.pullback AddCommGrpCat.{u} g').obj I) := by
@@ -312,7 +319,7 @@ isomorphism**, for a cartesian square whose vertical map `f` is proper — at ev
 This is steps (1)–(4) of the proof of [Stacks, Tag 09V6]: it is `Stacks.Cohomology.BaseChange`'s
 stalkwise criterion `isIso_abelianSheafBaseChange_of_fiberIso` fed the properness transfer proved
 above (`isClosedMap_baseChange`, `isCompact_fiber_baseChange`, `isSeparatedMap_baseChange`, and
-for `f` itself `IsProperMap.isClosedMap` and `isCompact_fiber`) together
+for `f` itself `StacksDraft.Topology.IsProperMap.isClosedMap` and `isCompact_fiber`) together
 with the identification of the fibres of `f'` with those of `f`,
 `Stacks.Topology.fiberIsoOfPullbackPresentation` read through `pullbackHomeo`.
 
@@ -320,10 +327,10 @@ It is a step of the proof of the tag and not a clause of its statement, so it ca
 it does is supply the invertibility of the base change map in the proof of
 `isIso_abelianBaseChange`. -/
 theorem isIso_abelianSheafBaseChange_of_properMap (hcart : IsPullback g' f' f g)
-    (hf : IsSeparatedMap (f.hom : X → Y) ∧ IsProperMap (f.hom : X → Y)) :
+    (hf : StacksDraft.Topology.IsProperMap.{u, u, u} (f.hom : X → Y)) :
     IsIso (BaseChange.abelianSheafBaseChange f f' g g' hcart.w) :=
   BaseChange.isIso_abelianSheafBaseChange_of_fiberIso f f' g g' hcart.w
-    hf.2.isClosedMap hf.1
+    (StacksDraft.Topology.IsProperMap.isClosedMap f.hom.continuous hf) hf.1
     (isClosedMap_baseChange f f' g g' hcart hf)
     (isSeparatedMap_baseChange f f' g g' hcart hf.1)
     (isCompact_fiber f hf) (isCompact_fiber_baseChange f f' g g' hcart hf)
@@ -370,12 +377,12 @@ R^p f'_* (g')^{-1} I = 0 for p > 0 is rightAcyclic_pushforward_pullback_of_injec
 properness of f' is isClosedMap_baseChange/isCompact_fiber_baseChange/isSeparatedMap_baseChange",
   sga "4 Vbis 4.1.1" "more general"]
 theorem isIso_abelianBaseChange (hcart : IsPullback g' f' f g)
-    (hf : IsSeparatedMap (f.hom : X → Y) ∧ IsProperMap (f.hom : X → Y)) :
+    (hf : StacksDraft.Topology.IsProperMap.{u, u, u} (f.hom : X → Y)) :
     IsIso (BaseChange.abelianBaseChange f f' g g' hcart.w) := by
   have _hei : ∀ Z : TopCat.{u}, EnoughInjectives (TopCat.Sheaf AddCommGrpCat.{u} Z) :=
     fun Z => Stacks.Topology.enoughInjectives_sheafOpens.{u, u} Z
   have _hunit :
-      IsIso (TopCat.Sheaf.pullback AddCommGrpCat.{u} g').rightDerivedFunctorPlusUnith :=
+      IsIso (TopCat.Sheaf.pullback AddCommGrpCat.{u} g').rightDerivedFunctorPlusUnit :=
     BaseChange.exactUnit_isIso (TopCat.Sheaf.pullback AddCommGrpCat.{u} g')
   exact ProperBaseChange.isIso_baseChangeDerived
     (TopCat.Sheaf.pushforward AddCommGrpCat.{u} f)
@@ -393,7 +400,7 @@ theorem isIso_abelianBaseChange (hcart : IsPullback g' f' f g)
 morphism is applied: for `E` a bounded below complex of abelian sheaves on `X`, the morphism
 `g^{-1} Rf_* E ⟶ Rf'_* (g')^{-1} E` is an isomorphism in `D⁺(Y')`. -/
 theorem isIso_abelianBaseChange_app (hcart : IsPullback g' f' f g)
-    (hf : IsSeparatedMap (f.hom : X → Y) ∧ IsProperMap (f.hom : X → Y))
+    (hf : StacksDraft.Topology.IsProperMap.{u, u, u} (f.hom : X → Y))
     (E : DerivedCategory.Plus (TopCat.Sheaf AddCommGrpCat.{u} X)) :
     IsIso ((BaseChange.abelianBaseChange f f' g g' hcart.w).app E) :=
   have _h := isIso_abelianBaseChange f f' g g' hcart hf
@@ -410,7 +417,7 @@ proper `f`, so the theorem is not vacuous. The non-degenerate instantiation is t
 source itself, `X' = Y' ×_Y X`; see `isIso_abelianSheafBaseChange_of_properMap`, where the fibre
 isomorphism is `Stacks.Topology.fiberIsoOfPullbackPresentation`. -/
 theorem isIso_abelianBaseChange_id
-    (hf : IsSeparatedMap (f.hom : X → Y) ∧ IsProperMap (f.hom : X → Y)) :
+    (hf : StacksDraft.Topology.IsProperMap.{u, u, u} (f.hom : X → Y)) :
     IsIso (BaseChange.abelianBaseChange f f (𝟙 Y) (𝟙 X)
       (IsPullback.of_id_fst (f := f)).w) :=
   isIso_abelianBaseChange f f (𝟙 Y) (𝟙 X) (IsPullback.of_id_fst (f := f)) hf

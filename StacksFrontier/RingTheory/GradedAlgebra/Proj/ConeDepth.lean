@@ -82,7 +82,7 @@ def coneLocalHom (p : Ideal A) [p.IsPrime] (hgp : g ∉ p) :
     Localization.AtPrime (conePrime 𝒜 p hgp) →+* Localization.AtPrime p :=
   letI := conePrime_isPrime (𝒜 := 𝒜) p hgp
   IsLocalization.lift (M := (conePrime 𝒜 p hgp).primeCompl) (g := degreeZeroToAtPrime 𝒜 p hgp)
-    fun y => notMem_maximalIdeal.mp y.property
+    fun y => notMem_maximalIdeal.mp y.2
 
 /-- The map `A₍g₎_𝔮 → A_𝔭` restricts on `A₍g₎` to the composite `A₍g₎ → A[1/g] → A_𝔭`. -/
 theorem coneLocalHom_algebraMap (p : Ideal A) [p.IsPrime] (hgp : g ∉ p) (z : Away 𝒜 g) :
@@ -101,7 +101,7 @@ theorem isLocalHom_coneLocalHom (p : Ideal A) [p.IsPrime] (hgp : g ∉ p) :
   obtain ⟨⟨x, s⟩, rfl⟩ := IsLocalization.mk'_surjective (conePrime 𝒜 p hgp).primeCompl a
   rw [coneLocalHom, IsLocalization.lift_mk'] at ha
   have hx : IsUnit (degreeZeroToAtPrime 𝒜 p hgp x) := by
-    have hs := notMem_maximalIdeal.mp s.property
+    have hs := notMem_maximalIdeal.mp s.2
     rw [IsUnit.mul_iff] at ha
     exact ha.1
   exact (IsLocalization.AtPrime.isUnit_mk'_iff _ _ _ _).2 (notMem_maximalIdeal.mpr hx)
@@ -111,11 +111,11 @@ omit [SetLike σ A] [AddSubgroupClass σ A] [GradedRing 𝒜] in
 theorem awayToAtPrime_mk (p : Ideal A) [p.IsPrime] (hgp : g ∉ p) (r : A)
     (t : Submonoid.powers g) :
     awayToAtPrime p hgp (Localization.mk r t) =
-      Localization.mk r (⟨t, Submonoid.powers_le.2 hgp t.property⟩ : p.primeCompl) := by
+      Localization.mk r (⟨t, Submonoid.powers_le.2 hgp t.2⟩ : p.primeCompl) := by
   rw [Localization.mk_eq_mk', awayToAtPrime, IsLocalization.Away.lift,
     IsLocalization.lift_mk'_spec, Localization.mk_eq_mk']
   have h := IsLocalization.mk'_spec (Localization.AtPrime p) r
-    (⟨t, Submonoid.powers_le.2 hgp t.property⟩ : p.primeCompl)
+    (⟨t, Submonoid.powers_le.2 hgp t.2⟩ : p.primeCompl)
   rw [mul_comm] at h
   exact h.symm
 
@@ -134,10 +134,10 @@ omit [SetLike σ A] [AddSubgroupClass σ A] [GradedRing 𝒜] in
 def awayToAtPrimeModule (p : Ideal A) [p.IsPrime] (hgp : g ∉ p) :
     LocalizedModule.Away (R := A) g M →+ LocalizedModule p.primeCompl M where
   toFun x := LocalizedModule.liftOn x
-    (fun ms => LocalizedModule.mk ms.1 ⟨ms.2, powers_le_primeCompl p hgp ms.2.property⟩)
+    (fun ms => LocalizedModule.mk ms.1 ⟨ms.2, powers_le_primeCompl p hgp ms.2.2⟩)
     (by
       rintro ⟨m, s⟩ ⟨m', s'⟩ ⟨u, hu⟩
-      exact LocalizedModule.mk_eq.2 ⟨⟨u, powers_le_primeCompl p hgp u.property⟩, hu⟩)
+      exact LocalizedModule.mk_eq.2 ⟨⟨u, powers_le_primeCompl p hgp u.2⟩, hu⟩)
   map_zero' := by
     rw [← LocalizedModule.zero_mk 1, LocalizedModule.liftOn_mk, LocalizedModule.zero_mk]
   map_add' x y := by
@@ -154,7 +154,7 @@ omit [SetLike σ A] [AddSubgroupClass σ A] [GradedRing 𝒜] in
 theorem awayToAtPrimeModule_mk (p : Ideal A) [p.IsPrime] (hgp : g ∉ p) (m : M)
     (s : Submonoid.powers g) :
     awayToAtPrimeModule (M := M) p hgp (LocalizedModule.mk m s) =
-      LocalizedModule.mk m (⟨s, powers_le_primeCompl p hgp s.property⟩ : p.primeCompl) :=
+      LocalizedModule.mk m (⟨s, powers_le_primeCompl p hgp s.2⟩ : p.primeCompl) :=
   rfl
 
 end Module
@@ -201,7 +201,7 @@ def awayToAtPrimeLinear :
     rw [LocalizedModule.mk_smul_mk, awayToAtPrimeModule_mk, RingHom.id_apply,
       awayToAtPrimeModule_mk]
     change _ = awayToAtPrime p hgp.out (Localization.mk r t) •
-      (LocalizedModule.mk m (⟨s, powers_le_primeCompl p hgp.out s.property⟩ : p.primeCompl) :
+      (LocalizedModule.mk m (⟨s, powers_le_primeCompl p hgp.out s.2⟩ : p.primeCompl) :
         LocalizedModule p.primeCompl M)
     rw [awayToAtPrime_mk, LocalizedModule.mk_smul_mk]
     rfl
@@ -226,13 +226,13 @@ theorem isLocalizedModule_awayToAtPrimeLinear :
     rw [Module.End.isUnit_iff] at h ⊢
     convert h using 1
     funext y
-    change awayToAtPrime p hgp.out (algebraMap A (Localization.Away g) s) • y = s • y
+    show awayToAtPrime p hgp.out (algebraMap A (Localization.Away g) s) • y = s • y
     rw [awayToAtPrime_algebraMap, algebraMap_smul]
   surj y := by
     induction y using LocalizedModule.induction_on with
     | h m s =>
-    refine ⟨⟨LocalizedModule.mk m 1, ⟨_, s, s.property, rfl⟩⟩, ?_⟩
-    change awayToAtPrime p hgp.out (algebraMap A (Localization.Away g) s) •
+    refine ⟨⟨LocalizedModule.mk m 1, ⟨_, s, s.2, rfl⟩⟩, ?_⟩
+    show awayToAtPrime p hgp.out (algebraMap A (Localization.Away g) s) •
       LocalizedModule.mk m s = awayToAtPrimeModule p hgp.out (LocalizedModule.mk m 1)
     rw [awayToAtPrime_algebraMap, algebraMap_smul, awayToAtPrimeModule_mk,
       LocalizedModule.smul'_mk]
@@ -246,8 +246,8 @@ theorem isLocalizedModule_awayToAtPrimeLinear :
         awayToAtPrimeModule p hgp.out (LocalizedModule.mk m' s') := h
     rw [awayToAtPrimeModule_mk, awayToAtPrimeModule_mk] at h'
     obtain ⟨u, hu⟩ := LocalizedModule.mk_eq.1 h'
-    refine ⟨⟨_, u, u.property, rfl⟩, ?_⟩
-    change algebraMap A (Localization.Away g) u • LocalizedModule.mk m s =
+    refine ⟨⟨_, u, u.2, rfl⟩, ?_⟩
+    show algebraMap A (Localization.Away g) u • LocalizedModule.mk m s =
       algebraMap A (Localization.Away g) u • LocalizedModule.mk m' s'
     rw [algebraMap_smul, algebraMap_smul, LocalizedModule.smul'_mk, LocalizedModule.smul'_mk,
       LocalizedModule.mk_eq]
@@ -391,7 +391,7 @@ theorem degreeZeroToAtPrime_mk {m : ℕ} (hg : g ∈ 𝒜 (2 * m + 1)) (k : ℕ)
     degreeZeroToAtPrime 𝒜 p hgp.out (Away.mk 𝒜 hg k a ha) =
       IsLocalization.mk' (Localization.AtPrime p) a
         (⟨g ^ k, p.primeCompl.pow_mem hgp.out k⟩ : p.primeCompl) := by
-  change awayToAtPrime p hgp.out (Away.mk 𝒜 hg k a ha).val = _
+  show awayToAtPrime p hgp.out (Away.mk 𝒜 hg k a ha).val = _
   rw [Away.val_mk, awayToAtPrime_mk, Localization.mk_eq_mk']
 
 /-- A degree-zero fraction `a / gᵏ` lies in `𝔮` iff `a ∈ 𝔭`. -/
@@ -418,7 +418,7 @@ theorem map_conePrime_eq {c b : A} {m : ℕ} (hc : c ∈ 𝒜 (m + 1)) (hb : b �
     rw [Ideal.mem_comap, degreeZeroToAtPrime_mk p hg k a ha, IsLocalization.mk'_eq_mul_mk'_one]
     exact Ideal.mul_mem_right _ _ (Ideal.mem_map_of_mem _ haP)
   · rw [Ideal.map_le_iff_le_comap]
-    change Ideal.span _ ≤ _
+    show Ideal.span _ ≤ _
     rw [Ideal.span_le]
     rintro _ ⟨⟨a, ⟨d, had⟩⟩, hap, rfl⟩
     have hab : a * b ^ (2 * d) ∈ 𝒜 (d • (2 * m + 1)) := by
@@ -468,7 +468,7 @@ theorem one_le_depth_coneFibre {c b : A} {m : ℕ} (hc : c ∈ 𝒜 (m + 1)) (hb
     Set.disjoint_left.2 fun _ hx hxP => hx (hPle hxP)
   have hQprime : (P.map (algebraMap A (Localization.AtPrime p))).IsPrime :=
     IsLocalization.isPrime_of_isPrime_disjoint p.primeCompl _ P hPprime hdisj
-  obtain ⟨t, htp, htP⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hPle hne)
+  obtain ⟨t, htp, htP⟩ := SetLike.exists_of_lt (lt_of_le_of_ne hPle hne)
   have htmem : algebraMap A (Localization.AtPrime p) t ∈ maximalIdeal (Localization.AtPrime p) :=
     (IsLocalization.AtPrime.to_map_mem_maximal_iff (Localization.AtPrime p) p t).2 htp
   have htQ : algebraMap A (Localization.AtPrime p) t ∉

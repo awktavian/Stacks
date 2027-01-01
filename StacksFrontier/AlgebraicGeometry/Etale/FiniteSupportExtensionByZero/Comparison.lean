@@ -82,14 +82,14 @@ variable (B : BigEtaleSite.{u}) (X : Scheme.{u}) (hX : B.Contains X) (U : SmallE
 /-- Composition with the structure morphism of `U` does not change the underlying morphism of
 schemes. -/
 @[simp] public theorem smallEtalePostcompose_toScheme_map
-    {W W' : SmallEtale B U.obj.left.obj U.obj.left.property} (g : W' ⟶ W) :
+    {W W' : SmallEtale B U.obj.left.1 U.obj.left.property} (g : W' ⟶ W) :
     (SmallEtale.toScheme B X hX).map ((smallEtalePostcompose B X hX U).map g) =
-      (SmallEtale.toScheme B U.obj.left.obj U.obj.left.property).map g :=
+      (SmallEtale.toScheme B U.obj.left.1 U.obj.left.property).map g :=
   rfl
 
 section BaseChange
 
-variable {W W' : SmallEtale B U.obj.left.obj U.obj.left.property} (g : W' ⟶ W)
+variable {W W' : SmallEtale B U.obj.left.1 U.obj.left.property} (g : W' ⟶ W)
 
 /-! The spellings of the morphisms of the fibre square `U ×_X W` are pinned here. The scheme
 underlying the base change has two names, the chosen fibre product `pullback V.hom j` and the
@@ -100,29 +100,29 @@ rewrite below then stays inside one vocabulary. -/
 
 /-- The first projection `U ×_X W ⟶ W` of the base change of `U` along an étale object over
 `U`, read as a morphism of the underlying schemes of objects of the small étale site. -/
-private def graphFst (W : SmallEtale B U.obj.left.obj U.obj.left.property) :
-    (SmallEtale.toScheme B U.obj.left.obj U.obj.left.property).obj
+private def graphFst (W : SmallEtale B U.obj.left.1 U.obj.left.property) :
+    (SmallEtale.toScheme B U.obj.left.1 U.obj.left.property).obj
         (baseChange B U.obj.hom ((smallEtalePostcompose B X hX U).obj W)) ⟶
-      (SmallEtale.toScheme B U.obj.left.obj U.obj.left.property).obj W :=
+      (SmallEtale.toScheme B U.obj.left.1 U.obj.left.property).obj W :=
   B.inclusion.map (pullback.fst ((smallEtalePostcompose B X hX U).obj W).obj.hom U.obj.hom)
 
 /-- The second projection `U ×_X W ⟶ U` of the base change of `U` along an étale object
 over `U`. -/
-private def graphSnd (W : SmallEtale B U.obj.left.obj U.obj.left.property) :
-    (SmallEtale.toScheme B U.obj.left.obj U.obj.left.property).obj
+private def graphSnd (W : SmallEtale B U.obj.left.1 U.obj.left.property) :
+    (SmallEtale.toScheme B U.obj.left.1 U.obj.left.property).obj
         (baseChange B U.obj.hom ((smallEtalePostcompose B X hX U).obj W)) ⟶
       B.inclusion.obj U.obj.left :=
   B.inclusion.map (pullback.snd ((smallEtalePostcompose B X hX U).obj W).obj.hom U.obj.hom)
 
 /-- The structure morphism `W ⟶ U` of an étale object over `U`. -/
-private def graphStruct (W : SmallEtale B U.obj.left.obj U.obj.left.property) :
-    (SmallEtale.toScheme B U.obj.left.obj U.obj.left.property).obj W ⟶
+private def graphStruct (W : SmallEtale B U.obj.left.1 U.obj.left.property) :
+    (SmallEtale.toScheme B U.obj.left.1 U.obj.left.property).obj W ⟶
       B.inclusion.obj U.obj.left :=
   B.inclusion.map W.obj.hom
 
 /-- The structure morphism `W ⟶ X` of an étale object over `U`, read through `U`. -/
-private def graphBase (W : SmallEtale B U.obj.left.obj U.obj.left.property) :
-    (SmallEtale.toScheme B U.obj.left.obj U.obj.left.property).obj W ⟶
+private def graphBase (W : SmallEtale B U.obj.left.1 U.obj.left.property) :
+    (SmallEtale.toScheme B U.obj.left.1 U.obj.left.property).obj W ⟶
       B.inclusion.obj (B.obj X hX) :=
   B.inclusion.map ((smallEtalePostcompose B X hX U).obj W).obj.hom
 
@@ -132,34 +132,34 @@ private def graphRoot : B.inclusion.obj U.obj.left ⟶ B.inclusion.obj (B.obj X 
 
 /-- The graph of `W → U` inside `U ×_X W`, with source and target named in the small étale
 site of `U`. -/
-private def graphHom (W : SmallEtale B U.obj.left.obj U.obj.left.property) :
-    (SmallEtale.toScheme B U.obj.left.obj U.obj.left.property).obj W ⟶
-      (SmallEtale.toScheme B U.obj.left.obj U.obj.left.property).obj
+private def graphHom (W : SmallEtale B U.obj.left.1 U.obj.left.property) :
+    (SmallEtale.toScheme B U.obj.left.1 U.obj.left.property).obj W ⟶
+      (SmallEtale.toScheme B U.obj.left.1 U.obj.left.property).obj
         (baseChange B U.obj.hom ((smallEtalePostcompose B X hX U).obj W)) :=
   B.inclusion.map (etaleGraphMap B X hX U W)
 
 /-- The base change `U ×_X W' ⟶ U ×_X W` of a morphism `W' ⟶ W` of étale objects over `U`. -/
-private def graphBaseChange : (SmallEtale.toScheme B U.obj.left.obj U.obj.left.property).obj
+private def graphBaseChange : (SmallEtale.toScheme B U.obj.left.1 U.obj.left.property).obj
       (baseChange B U.obj.hom ((smallEtalePostcompose B X hX U).obj W')) ⟶
-    (SmallEtale.toScheme B U.obj.left.obj U.obj.left.property).obj
+    (SmallEtale.toScheme B U.obj.left.1 U.obj.left.property).obj
       (baseChange B U.obj.hom ((smallEtalePostcompose B X hX U).obj W)) :=
-  (SmallEtale.toScheme B U.obj.left.obj U.obj.left.property).map
+  (SmallEtale.toScheme B U.obj.left.1 U.obj.left.property).map
     ((smallEtaleBaseChange B U.obj.hom).map ((smallEtalePostcompose B X hX U).map g))
 
 /-- `U ×_X W` is the fibre product of `W ⟶ X` and `U ⟶ X`. -/
-private theorem isPullback_graphProj (W : SmallEtale B U.obj.left.obj U.obj.left.property) :
+private theorem isPullback_graphProj (W : SmallEtale B U.obj.left.1 U.obj.left.property) :
     IsPullback (graphFst B X hX U W) (graphSnd B X hX U W) (graphBase B X hX U W)
       (graphRoot B X hX U) :=
   (IsPullback.of_hasPullback ((smallEtalePostcompose B X hX U).obj W).obj.hom
     U.obj.hom).map B.inclusion
 
 /-- The graph of `W → U` is a section of the first projection. -/
-private theorem graphHom_fst (W : SmallEtale B U.obj.left.obj U.obj.left.property) :
+private theorem graphHom_fst (W : SmallEtale B U.obj.left.1 U.obj.left.property) :
     graphHom B X hX U W ≫ graphFst B X hX U W = 𝟙 _ :=
   etaleGraphMap_comp_fst B X hX U W
 
 /-- The second projection of the graph of `W → U` is the structure morphism of `W`. -/
-private theorem graphHom_snd (W : SmallEtale B U.obj.left.obj U.obj.left.property) :
+private theorem graphHom_snd (W : SmallEtale B U.obj.left.1 U.obj.left.property) :
     graphHom B X hX U W ≫ graphSnd B X hX U W = graphStruct B X hX U W :=
   etaleGraphMap_comp_snd B X hX U W
 
@@ -167,26 +167,26 @@ private theorem graphHom_snd (W : SmallEtale B U.obj.left.obj U.obj.left.propert
 private theorem graphBaseChange_fst :
     graphBaseChange B X hX U g ≫ graphFst B X hX U W =
       graphFst B X hX U W' ≫
-        (SmallEtale.toScheme B U.obj.left.obj U.obj.left.property).map g :=
+        (SmallEtale.toScheme B U.obj.left.1 U.obj.left.property).map g :=
   toScheme_baseChange_comp_fst B U.obj.hom _ _ ((smallEtalePostcompose B X hX U).map g)
 
 /-- Base change commutes with the second projection. -/
 private theorem graphBaseChange_snd :
     graphBaseChange B X hX U g ≫ graphSnd B X hX U W = graphSnd B X hX U W' :=
-  SmallEtale.toScheme_map_comp B U.obj.left.obj U.obj.left.property
+  SmallEtale.toScheme_map_comp B U.obj.left.1 U.obj.left.property
     ((smallEtaleBaseChange B U.obj.hom).map ((smallEtalePostcompose B X hX U).map g))
 
 /-- A morphism of étale objects over `U` commutes with the structure morphisms to `U`. -/
 private theorem toScheme_map_graphStruct :
-    (SmallEtale.toScheme B U.obj.left.obj U.obj.left.property).map g ≫
+    (SmallEtale.toScheme B U.obj.left.1 U.obj.left.property).map g ≫
       graphStruct B X hX U W = graphStruct B X hX U W' :=
-  SmallEtale.toScheme_map_comp B U.obj.left.obj U.obj.left.property g
+  SmallEtale.toScheme_map_comp B U.obj.left.1 U.obj.left.property g
 
 /-- The graph is natural in the étale test object: the graph of `W' → U` followed by the base
 change of `W' → W` is the graph of `W → U` preceded by `W' → W`. -/
 private theorem graphHom_naturality :
     graphHom B X hX U W' ≫ graphBaseChange B X hX U g =
-      (SmallEtale.toScheme B U.obj.left.obj U.obj.left.property).map g ≫
+      (SmallEtale.toScheme B U.obj.left.1 U.obj.left.property).map g ≫
         graphHom B X hX U W := by
   refine (isPullback_graphProj B X hX U W).hom_ext ?_ ?_
   · simp only [Category.assoc, graphHom_fst, Category.comp_id]
@@ -198,7 +198,7 @@ projection, the factorization being compatible with the second leg of the cone. 
 private theorem graphCone_snd (c : PullbackCone (graphBaseChange B X hX U g)
     (graphHom B X hX U W)) :
     (c.fst ≫ graphFst B X hX U W') ≫
-      (SmallEtale.toScheme B U.obj.left.obj U.obj.left.property).map g = c.snd := by
+      (SmallEtale.toScheme B U.obj.left.1 U.obj.left.property).map g = c.snd := by
   rw [Category.assoc, ← graphBaseChange_fst, ← Category.assoc, c.condition, Category.assoc,
     graphHom_fst, Category.comp_id]
 
@@ -206,7 +206,7 @@ private theorem graphCone_snd (c : PullbackCone (graphBaseChange B X hX U g)
 square expressing naturality of the graph is a fibre square. -/
 private theorem graphHom_isPullback :
     IsPullback (graphHom B X hX U W')
-      ((SmallEtale.toScheme B U.obj.left.obj U.obj.left.property).map g)
+      ((SmallEtale.toScheme B U.obj.left.1 U.obj.left.property).map g)
       (graphBaseChange B X hX U g) (graphHom B X hX U W) := by
   refine IsPullback.of_isLimit (PullbackCone.IsLimit.mk (graphHom_naturality B X hX U g)
     (fun c => c.fst ≫ graphFst B X hX U W') (fun c => ?_) (graphCone_snd B X hX U g)
@@ -222,31 +222,31 @@ private theorem graphHom_isPullback :
 change of `W' → W` is the graph of `W → U` preceded by `W' → W`. -/
 public theorem etaleGraph_naturality :
     B.inclusion.map (etaleGraphMap B X hX U W') ≫
-        (SmallEtale.toScheme B U.obj.left.obj U.obj.left.property).map
+        (SmallEtale.toScheme B U.obj.left.1 U.obj.left.property).map
           ((smallEtaleBaseChange B U.obj.hom).map
             ((smallEtalePostcompose B X hX U).map g)) =
-      (SmallEtale.toScheme B U.obj.left.obj U.obj.left.property).map g ≫
+      (SmallEtale.toScheme B U.obj.left.1 U.obj.left.property).map g ≫
         B.inclusion.map (etaleGraphMap B X hX U W) :=
   graphHom_naturality B X hX U g
 
 /-- The support carried by the graph of `W' → U` is the inverse image of the one carried by the
 graph of `W → U`. This is what makes the comparison map compatible with restriction. -/
 public theorem etaleGraphFiniteSupport_baseChange :
-    (etaleGraphFiniteSupport B X hX U W').val =
-      ((SmallEtale.toScheme B U.obj.left.obj U.obj.left.property).map
+    (etaleGraphFiniteSupport B X hX U W').1 =
+      ((SmallEtale.toScheme B U.obj.left.1 U.obj.left.property).map
         ((smallEtaleBaseChange B U.obj.hom).map
           ((smallEtalePostcompose B X hX U).map g))).base ⁻¹'
-        (etaleGraphFiniteSupport B X hX U W).val := by
+        (etaleGraphFiniteSupport B X hX U W).1 := by
   have hnat := graphHom_naturality B X hX U g
-  have hcoe : ∀ V : SmallEtale B U.obj.left.obj U.obj.left.property,
-      (etaleGraphFiniteSupport B X hX U V).val = Set.range (graphHom B X hX U V).base :=
+  have hcoe : ∀ V : SmallEtale B U.obj.left.1 U.obj.left.property,
+      (etaleGraphFiniteSupport B X hX U V).1 = Set.range (graphHom B X hX U V).base :=
     fun _ => rfl
-  change (etaleGraphFiniteSupport B X hX U W').val =
-    (graphBaseChange B X hX U g).base ⁻¹' (etaleGraphFiniteSupport B X hX U W).val
+  show (etaleGraphFiniteSupport B X hX U W').1 =
+    (graphBaseChange B X hX U g).base ⁻¹' (etaleGraphFiniteSupport B X hX U W).1
   rw [hcoe, hcoe]
   refine Set.Subset.antisymm ?_ ?_
   · rintro p ⟨w, rfl⟩
-    refine ⟨((SmallEtale.toScheme B U.obj.left.obj U.obj.left.property).map g).base w, ?_⟩
+    refine ⟨((SmallEtale.toScheme B U.obj.left.1 U.obj.left.property).map g).base w, ?_⟩
     simpa only [Scheme.Hom.comp_apply] using congr(($hnat).base w).symm
   · intro x hx
     have H := graphHom_isPullback B X hX U g
@@ -276,7 +276,7 @@ diagram of Stacks 0F6M at that support, and `graphDiagramSection` pins the secon
 
 /-- The section supported on the graph of `W → U`, as an element of the diagram of Stacks
 0F6M at the index given by that graph. -/
-public def graphDiagramSection (W : SmallEtale B U.obj.left.obj U.obj.left.property) :
+public def graphDiagramSection (W : SmallEtale B U.obj.left.1 U.obj.left.property) :
     F.obj.obj (op W) ⟶ (finiteSupportDiagram B U.obj.hom F
       ((smallEtalePostcompose B X hX U).obj W)).obj (etaleGraphFiniteSupport B X hX U W) :=
   AddCommGrpCat.ofHom (etaleGraphSection B X hX U F W)
@@ -284,7 +284,7 @@ public def graphDiagramSection (W : SmallEtale B U.obj.left.obj U.obj.left.prope
 /-- The graph-supported section, read in the diagram of Stacks 0F6M, is the graph-supported
 section. -/
 private theorem graphDiagramSection_apply
-    (W : SmallEtale B U.obj.left.obj U.obj.left.property) (s : F.obj.obj (op W)) :
+    (W : SmallEtale B U.obj.left.1 U.obj.left.property) (s : F.obj.obj (op W)) :
     (graphDiagramSection B X hX U F W s).val =
       (etaleGraphSection B X hX U F W s).val :=
   rfl
@@ -293,7 +293,7 @@ private theorem graphDiagramSection_apply
 section of `F` with finite support over `W` viewed as an étale object over `X`: the colimit
 generator at the graph of `W → U`, carrying the section supported on that graph. -/
 public def graphSectionToFiniteSupport
-    (W : SmallEtale B U.obj.left.obj U.obj.left.property) :
+    (W : SmallEtale B U.obj.left.1 U.obj.left.property) :
     F.obj.obj (op W) ⟶
       colimit (finiteSupportDiagram B U.obj.hom F ((smallEtalePostcompose B X hX U).obj W)) :=
   graphDiagramSection B X hX U F W ≫
@@ -322,16 +322,16 @@ public theorem graphSectionToFiniteSupport_naturality
 This is stated for an abstract base change datum so that the identification of the
 base-changed support with the graph of `W'` can be eliminated by substitution. -/
 private theorem graphSectionToFiniteSupport_restrict_aux
-    {W W' : SmallEtale B U.obj.left.obj U.obj.left.property} (g : W' ⟶ W)
+    {W W' : SmallEtale B U.obj.left.1 U.obj.left.property} (g : W' ⟶ W)
     (E : FiniteSupport B U.obj.hom ((smallEtalePostcompose B X hX U).obj W'))
     (m : finiteSupportOpenObject B U.obj.hom ((smallEtalePostcompose B X hX U).obj W') E ⟶
       finiteSupportOpenObject B U.obj.hom ((smallEtalePostcompose B X hX U).obj W)
         (etaleGraphFiniteSupport B X hX U W))
-    (hm : (SmallEtale.toScheme B U.obj.left.obj U.obj.left.property).map m ≫
+    (hm : (SmallEtale.toScheme B U.obj.left.1 U.obj.left.property).map m ≫
         (finiteSupportOpen B U.obj.hom ((smallEtalePostcompose B X hX U).obj W)
           (etaleGraphFiniteSupport B X hX U W)).ι =
       (finiteSupportOpen B U.obj.hom ((smallEtalePostcompose B X hX U).obj W') E).ι ≫
-        (SmallEtale.toScheme B U.obj.left.obj U.obj.left.property).map
+        (SmallEtale.toScheme B U.obj.left.1 U.obj.left.property).map
           ((smallEtaleBaseChange B U.obj.hom).map
             ((smallEtalePostcompose B X hX U).map g)))
     (r : (finiteSupportDiagram B U.obj.hom F
@@ -347,7 +347,7 @@ private theorem graphSectionToFiniteSupport_restrict_aux
   subst he
   have hfac : etaleGraphIntoSupportOpen B X hX U W' ≫ m =
       g ≫ etaleGraphIntoSupportOpen B X hX U W := by
-    apply (SmallEtale.toScheme B U.obj.left.obj U.obj.left.property).map_injective
+    apply (SmallEtale.toScheme B U.obj.left.1 U.obj.left.property).map_injective
     apply (cancel_mono (finiteSupportOpen B U.obj.hom
       ((smallEtalePostcompose B X hX U).obj W)
       (etaleGraphFiniteSupport B X hX U W)).ι).mp
@@ -369,7 +369,7 @@ private theorem graphSectionToFiniteSupport_restrict_aux
 /-- The graph generators are compatible with restriction along a morphism of étale test
 objects over `U`. -/
 public theorem graphSectionToFiniteSupport_restrict
-    {W W' : SmallEtale B U.obj.left.obj U.obj.left.property} (g : W' ⟶ W) :
+    {W W' : SmallEtale B U.obj.left.1 U.obj.left.property} (g : W' ⟶ W) :
     graphSectionToFiniteSupport B X hX U F W ≫
         finiteSupportBaseChangeHom B U.obj.hom F ((smallEtalePostcompose B X hX U).map g) =
       F.obj.map g.op ≫ graphSectionToFiniteSupport B X hX U F W' := by
@@ -454,9 +454,9 @@ over `W` indexed by `W ⟶ U`, goes to the colimit generator of `colim_Z H_Z(F)`
 extends the formula to every lift `V ⟶ U` of an arbitrary étale test object `V ⟶ X`. -/
 @[stacks 0F6Q "graph-support formula on generators"]
 public theorem etaleExtensionToFiniteSupport_on_graph
-    (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
+    (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
       AddCommGrpCat.{u + 1})
-    (W : SmallEtale B U.obj.left.obj U.obj.left.property) (s : F.obj.obj (op W)) :
+    (W : SmallEtale B U.obj.left.1 U.obj.left.property) (s : F.obj.obj (op W)) :
     ((etaleExtensionToFiniteSupport B X hX U).app F).app
         (op ((smallEtalePostcompose B X hX U).obj W))
         (((smallEtalePostcompose B X hX U).op.lanUnit.app F.obj).app (op W) s) =
@@ -480,12 +480,12 @@ projection of the graph is the identity of `W` and the second is the structure m
 recovers the section the supported section was built from. -/
 public structure GraphSupportedSectionData (B : BigEtaleSite.{u}) (X : Scheme.{u})
     (hX : B.Contains X) (U : SmallEtale B X hX)
-    (W : SmallEtale B U.obj.left.obj U.obj.left.property) where
+    (W : SmallEtale B U.obj.left.1 U.obj.left.property) where
   /-- The support of `U ×_X W` carried by the graph of `W → U`. -/
   support : FiniteSupport B U.obj.hom ((smallEtalePostcompose B X hX U).obj W)
   /-- The graph of `W → U`, as a morphism of schemes `W ⟶ U ×_X W`. -/
-  graph : (SmallEtale.toScheme B U.obj.left.obj U.obj.left.property).obj W ⟶
-    (SmallEtale.toScheme B U.obj.left.obj U.obj.left.property).obj
+  graph : (SmallEtale.toScheme B U.obj.left.1 U.obj.left.property).obj W ⟶
+    (SmallEtale.toScheme B U.obj.left.1 U.obj.left.property).obj
       (baseChange B U.obj.hom ((smallEtalePostcompose B X hX U).obj W))
   /-- The first projection of the graph is the identity of `W`. -/
   graph_fst : graph ≫ B.inclusion.map
@@ -495,31 +495,31 @@ public structure GraphSupportedSectionData (B : BigEtaleSite.{u}) (X : Scheme.{u
       (pullback.snd ((smallEtalePostcompose B X hX U).obj W).obj.hom U.obj.hom) =
     B.inclusion.map W.obj.hom
   /-- The support is the image of the graph. -/
-  graph_range : Set.range graph.base = support.val
+  graph_range : Set.range graph.base = support.1
   /-- The factorization of the graph through the canonical open of its support. -/
   graphIntoSupportOpen : W ⟶ finiteSupportOpenObject B U.obj.hom
     ((smallEtalePostcompose B X hX U).obj W) support
   /-- Composed with the inclusion of the canonical open, the factorized graph is the graph. -/
   graphIntoSupportOpen_comp :
-    (SmallEtale.toScheme B U.obj.left.obj U.obj.left.property).map graphIntoSupportOpen ≫
+    (SmallEtale.toScheme B U.obj.left.1 U.obj.left.property).map graphIntoSupportOpen ≫
       (finiteSupportOpen B U.obj.hom ((smallEtalePostcompose B X hX U).obj W) support).ι =
     graph
   /-- Inside the canonical open of the support, the image of the factorized graph is exactly
   the support. -/
   graphIntoSupportOpen_range :
-    Set.range ((SmallEtale.toScheme B U.obj.left.obj U.obj.left.property).map
+    Set.range ((SmallEtale.toScheme B U.obj.left.1 U.obj.left.property).map
       graphIntoSupportOpen).base =
     (finiteSupportOpen B U.obj.hom ((smallEtalePostcompose B X hX U).obj W)
-      support).ι.base ⁻¹' support.val
+      support).ι.base ⁻¹' support.1
   /-- The section supported on the graph determined by a section over `W`. -/
-  sections : ∀ F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
+  sections : ∀ F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
       AddCommGrpCat.{u + 1},
-    F.obj.obj (op W) →+ supportedSections B U.obj.left.obj U.obj.left.property F
-      (baseChange B U.obj.hom ((smallEtalePostcompose B X hX U).obj W)) support.val
+    F.obj.obj (op W) →+ supportedSections B U.obj.left.1 U.obj.left.property F
+      (baseChange B U.obj.hom ((smallEtalePostcompose B X hX U).obj W)) support.1
       (finiteSupport_isLocallyClosed B U.obj.hom _ support)
   /-- Restriction along the factorized graph recovers the section the supported section was
   built from. -/
-  sections_apply : ∀ (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
+  sections_apply : ∀ (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
       AddCommGrpCat.{u + 1}) (s : F.obj.obj (op W)),
     F.obj.map graphIntoSupportOpen.op (sections F s).val = s
 
@@ -527,7 +527,7 @@ public structure GraphSupportedSectionData (B : BigEtaleSite.{u}) (X : Scheme.{u
 an open immersion `W ⟶ U ×_X W` whose image is a support finite over `W`, and a section of an
 abelian sheaf over `W` is a section supported on that graph. -/
 @[stacks 0F6Q "graph supports"]
-public def graphSupportedSection (W : SmallEtale B U.obj.left.obj U.obj.left.property) :
+public def graphSupportedSection (W : SmallEtale B U.obj.left.1 U.obj.left.property) :
     GraphSupportedSectionData B X hX U W where
   support := etaleGraphFiniteSupport B X hX U W
   graph := B.inclusion.map (etaleGraphMap B X hX U W)

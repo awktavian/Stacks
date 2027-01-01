@@ -57,8 +57,7 @@ theorem comp_horizontal {C₁ C₂ C₃ C₄ : Type*} [Category* C₁] [Category
 
 /-- If `i ≫ L(m) ≫ j` is invertible with `i` and `j` invertible, then `L(m)` is invertible. -/
 theorem isIso_map_of_isIso_comp {C₁ C₂ : Type*} [Category* C₁] [Category* C₂] (L : C₁ ⥤ C₂)
-    {A D : C₂} {P Q : C₁} (i : A ⟶ L.obj P) (m : P ⟶ Q) (j : L.obj Q ⟶ D)
-    (hi : IsIso i) (hj : IsIso j)
+    {A D : C₂} {P Q : C₁} (i : A ⟶ L.obj P) (m : P ⟶ Q) (j : L.obj Q ⟶ D) (hi : IsIso i) (hj : IsIso j)
     {z : A ⟶ D} (e : i ≫ L.map m ≫ j = z) (hz : IsIso z) : IsIso (L.map m) := by
   have h : IsIso (i ≫ L.map m ≫ j) := e ▸ hz
   have : IsIso (L.map m ≫ j) := IsIso.of_isIso_comp_left i _
@@ -244,7 +243,7 @@ the restriction of `φ` to `X'_V` is invertible, then so is the composite attach
 theorem isIso_smallEtaleDerivedBaseChangeComp_of_chart (w : g' ≫ f = f' ≫ g)
     (K : _) (K' : _)
     (φ : (smallEtaleDerivedModulePullback B S hS g').obj K ⟶ K')
-    (h : ∀ V : SmallEtale B S hS Y'.obj, IsAffineChart B S hS Y'.obj V →
+    (h : ∀ V : SmallEtale B S hS Y'.1, IsAffineChart B S hS Y'.1 V →
       IsIso (smallEtaleDerivedBaseChangeComp B S hS f (chartToSpace B S hS Y' V ≫ g)
         (chartBaseChangeProjection B S hS f' V) (chartBaseChangeInclusion B S hS f' V ≫ g')
         (comp_rectangle_smallEtaleDerivedBaseChange B S hS f f' _ g' _ g _ w
@@ -256,18 +255,18 @@ theorem isIso_smallEtaleDerivedBaseChangeComp_of_chart (w : g' ≫ f = f' ≫ g)
             φ))) :
     IsIso (smallEtaleDerivedBaseChangeComp B S hS f g f' g' w K K' φ) := by
   refine isIso_of_isIso_smallEtaleDerivedModulePullback_chartToSpace B S hS
-    (SmallEtale.coversTop_affineCharts B S hS Y'.obj) _ fun V => ?_
-  have sq := isPullback_chartBaseChangeInclusion B S hS f' V.val
+    (SmallEtale.coversTop_affineCharts B S hS Y'.1) _ fun V => ?_
+  have sq := isPullback_chartBaseChangeInclusion B S hS f' V.1
   have hBC := isIso_smallEtaleDerivedBaseChangeMap_of_isEtale B S hS f'
-    (chartToSpace B S hS Y' V.val) (chartBaseChangeProjection B S hS f' V.val)
-    (chartBaseChangeInclusion B S hS f' V.val) sq (isEtale_chartToSpace B S hS Y' V.val)
-    (relativelyRepresentable_chartToSpace B S hS Y' V.val) K'
+    (chartToSpace B S hS Y' V.1) (chartBaseChangeProjection B S hS f' V.1)
+    (chartBaseChangeInclusion B S hS f' V.1) sq (isEtale_chartToSpace B S hS Y' V.1)
+    (relativelyRepresentable_chartToSpace B S hS Y' V.1) K'
   have hE := smallEtaleDerivedBaseChangeComp_horizontal B S hS f f'
-    (chartBaseChangeProjection B S hS f' V.val) g' (chartBaseChangeInclusion B S hS f' V.val) g
-    (chartToSpace B S hS Y' V.val) w sq.w K K' φ
+    (chartBaseChangeProjection B S hS f' V.1) g' (chartBaseChangeInclusion B S hS f' V.1) g
+    (chartToSpace B S hS Y' V.1) w sq.w K K' φ
   exact Stacks.CategoryTheory.BaseChangeComp.isIso_map_of_isIso_comp _ _ _ _
     (Iso.isIso_inv ((smallEtaleDerivedModulePullbackCompIso B S hS
-      (chartToSpace B S hS Y' V.val) g).app _)) hBC hE (h V.val V.property)
+      (chartToSpace B S hS Y' V.1) g).app _)) hBC hE (h V.1 V.2)
 
 end Local
 

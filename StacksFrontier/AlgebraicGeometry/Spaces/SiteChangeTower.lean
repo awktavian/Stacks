@@ -32,12 +32,6 @@ same as a compatible family of morphisms `i_n^* G ⟶ i_n^* F`
 * [Stacks Project, Tag 04SG](https://stacks.math.columbia.edu/tag/04SG)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
-attribute [local instance] AlgebraicGeometry.Space.isEquivalence_siteChangeModules
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -68,7 +62,7 @@ structure SiteChangeTower (X : AlgebraicSpaces B S hS) (π : X ⟶ schemeSpace (
 
 /-- A coherent module on an algebraic space is of finite type on its small étale site. -/
 private theorem isFiniteTypeOnSite_of_isCoherent (Y : AlgebraicSpaces B S hS)
-    (M : Modules.{u, u} B S hS Y.obj Y.property) (hM : IsCoherent B S hS Y.obj Y.property M) :
+    (M : Modules.{u, u} B S hS Y.1 Y.2) (hM : IsCoherent B S hS Y.1 Y.2 M) :
     SheafOfModules.IsFiniteTypeOnSite M :=
   let := hM.toIsCoherentOnSite
   isFiniteTypeOnSite_of_isCoherentOnSite B S hS Y M
@@ -122,14 +116,16 @@ theorem isClosedImmersion_i (n : ℕ) : IsClosedImmersion B S hS (i n).hom :=
 
 section Quotients
 
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 /-- `Ψ(i_{n*} i_n^* N) ≅ Ψ N / I^{n+1} Ψ N`. -/
-def thickeningIso (N : Modules.{u, u} B S hS X.obj X.property) (n : ℕ) :
+def thickeningIso (N : Modules.{u, u} B S hS X.1 X.2) (n : ℕ) :
     (siteChangeModules B X π).obj
         ((modulePushforward B S hS (i n)).obj ((modulePullback B S hS (i n)).obj N)) ≅
-      idealPowerQuotient B (Spec (.of R)) hR (siteChangeSpace B X π).obj (siteChangeSpace B X
-          π).property
-        (C1573.baseIdealSubmodule (siteChangeSpace B X π).obj (siteChangeSpace B X π).property
-            I) (n + 1)
+      idealPowerQuotient B (Spec (.of R)) hR (siteChangeSpace B X π).1 (siteChangeSpace B X π).2
+        (C1573.baseIdealSubmodule (siteChangeSpace B X π).1 (siteChangeSpace B X π).2 I) (n + 1)
         ((siteChangeModules B X π).obj N) :=
   haveI := 𝒯.isAffine n
   siteChangeThickeningIso X π I n (ι n) (i n) (p n) (𝒯.isPullback n)
@@ -138,13 +134,12 @@ def thickeningIso (N : Modules.{u, u} B S hS X.obj X.property) (n : ℕ) :
 /-- The image under `Ψ` of the unit `N ⟶ i_{n*} i_n^* N`, followed by `thickeningIso`, is the
 quotient map `Ψ N ⟶ Ψ N / I^{n+1} Ψ N`. -/
 @[reassoc (attr := simp)]
-theorem map_unit_thickeningIso_hom (N : Modules.{u, u} B S hS X.obj X.property) (n : ℕ) :
+theorem map_unit_thickeningIso_hom (N : Modules.{u, u} B S hS X.1 X.2) (n : ℕ) :
     (siteChangeModules B X π).map ((modulePullbackAdjunction B S hS (i n)).unit.app N) ≫
         (𝒯.thickeningIso N n).hom =
-      cokernel.π (idealPowerMultiple B (Spec (.of R)) hR (siteChangeSpace B X π).obj
-        (siteChangeSpace B X π).property
-        (C1573.baseIdealSubmodule (siteChangeSpace B X π).obj (siteChangeSpace B X π).property
-            I) (n + 1)
+      cokernel.π (idealPowerMultiple B (Spec (.of R)) hR (siteChangeSpace B X π).1
+        (siteChangeSpace B X π).2
+        (C1573.baseIdealSubmodule (siteChangeSpace B X π).1 (siteChangeSpace B X π).2 I) (n + 1)
         ((siteChangeModules B X π).obj N)).ι :=
   have := 𝒯.isAffine n
   map_unit_siteChangeThickeningIso_hom X π I n (ι n) (i n) (p n) (𝒯.isPullback n)
@@ -160,12 +155,12 @@ def tri (n : ℕ) :
 proper over `Spec R`, a family of morphisms `α_n : i_n^* G ⟶ i_n^* F` compatible with the
 comparisons `i_n^* ≅ s_n^* i_{n+1}^*` comes from a unique morphism `G ⟶ F`. -/
 theorem existsUnique_hom_of_compatible [IsNoetherianRing R] [IsAdicComplete I R]
-    [Fact (HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} => IsLocallyNoetherian V))]
-    (hπ : IsLocallyOfFiniteType B S hS π.hom) (F G : Modules.{u, u} B S hS X.obj X.property)
-    (hF : IsCoherent B S hS X.obj X.property F) (hG : IsCoherent B S hS X.obj X.property G)
-    (hFp : HasProperSupport B S hS X.property (schemeSpace (Over.mk h)).property π.hom hπ
+    [Fact (HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V))]
+    (hπ : IsLocallyOfFiniteType B S hS π.hom) (F G : Modules.{u, u} B S hS X.1 X.2)
+    (hF : IsCoherent B S hS X.1 X.2 F) (hG : IsCoherent B S hS X.1 X.2 G)
+    (hFp : HasProperSupport B S hS X.2 (schemeSpace (Over.mk h)).2 π.hom hπ
       ((SheafOfModules.toSheaf _).obj F))
-    (hGp : HasProperSupport B S hS X.property (schemeSpace (Over.mk h)).property π.hom hπ
+    (hGp : HasProperSupport B S hS X.2 (schemeSpace (Over.mk h)).2 π.hom hπ
       ((SheafOfModules.toSheaf _).obj G))
     (α : ∀ n, (modulePullback B S hS (i n)).obj G ⟶ (modulePullback B S hS (i n)).obj F)
     (hα : ∀ n, α n ≫ (𝒯.tri n).hom.app F =
@@ -202,37 +197,33 @@ theorem existsUnique_hom_of_compatible [IsNoetherianRing R] [IsAdicComplete I R]
 
 /-- **Support proper over `Spec R` of the direct image of the first level.** -/
 theorem hasProperSupport_modulePushforward_zero (hπ : IsLocallyOfFiniteType B S hS π.hom)
-    (F₀ : Modules.{u, u} B S hS (Z 0).obj
-        (Z 0).property) (_hF₀ : SheafOfModules.IsFiniteTypeOnSite F₀)
+    (F₀ : Modules.{u, u} B S hS (Z 0).1 (Z 0).2) (_hF₀ : SheafOfModules.IsFiniteTypeOnSite F₀)
     (hp : IsLocallyOfFiniteType B S hS (p 0).hom)
-    (hF₀p : HasProperSupport B S hS (Z 0).property (schemeSpace (T 0)).property (p 0).hom hp
+    (hF₀p : HasProperSupport B S hS (Z 0).2 (schemeSpace (T 0)).2 (p 0).hom hp
       ((SheafOfModules.toSheaf _).obj F₀)) :
-    HasProperSupport B S hS X.property (schemeSpace (Over.mk h)).property π.hom hπ
+    HasProperSupport B S hS X.2 (schemeSpace (Over.mk h)).2 π.hom hπ
       ((SheafOfModules.toSheaf _).obj ((modulePushforward B S hS (i 0)).obj F₀)) := by
   obtain ⟨hcl, hprop⟩ := hF₀p
   have hi := 𝒯.isClosedImmersion_i 0
   have hsupp := supportOfSheaf_modulePushforward_eq_image_of_isClosedImmersion B S hS (i 0) hi
     F₀ hcl
   have hlft : IsLocallyOfFiniteType B S hS ((i 0).hom ≫ π.hom) :=
-    isLocallyOfFiniteType_comp' B S hS _ _ X.property (schemeSpace (Over.mk h)).property
+    isLocallyOfFiniteType_comp' B S hS _ _ X.2 (schemeSpace (Over.mk h)).2
       (isLocallyOfFiniteType_of_isClosedImmersion B S hS _ hi) hπ
   have hιc : IsClosedImmersion B S hS (schemeSpaceMap (ι 0)).hom :=
     (presheaf_yoneda_map_iff B S hS inferInstance _).2 (𝒯.isClosedImmersion_toScheme_map 0)
   have hw : (i 0).hom ≫ π.hom = (p 0).hom ≫ (schemeSpaceMap (ι 0)).hom :=
     congrArg (fun q => q.hom) (𝒯.isPullback 0).w
-  have hprop' : IsProperOver B S hS (Z 0).property (schemeSpace (Over.mk h)).property
+  have hprop' : IsProperOver B S hS (Z 0).2 (schemeSpace (Over.mk h)).2
       ((i 0).hom ≫ π.hom) hlft _ hcl := by
-    change IsProper B S hS (_ ≫ ((i 0).hom ≫ π.hom))
+    show IsProper B S hS (_ ≫ ((i 0).hom ≫ π.hom))
     rw [hw, ← Category.assoc]
-    exact isProper_comp' B S hS _ _ (schemeSpace (T 0)).property (schemeSpace
-        (Over.mk h)).property hprop
-      (isProper_of_isClosedImmersion B S hS (schemeSpace (T 0)).property
-          (schemeSpace (Over.mk h)).property _
+    exact isProper_comp' B S hS _ _ (schemeSpace (T 0)).2 (schemeSpace (Over.mk h)).2 hprop
+      (isProper_of_isClosedImmersion B S hS (schemeSpace (T 0)).2 (schemeSpace (Over.mk h)).2 _
         hιc)
-  have himg := isProperOver_image_of_universallyClosed B S hS (Z 0).property X.property
-    (schemeSpace (Over.mk h)).property (i 0).hom π.hom
-    (universallyClosed_of_isClosedImmersion B S hS (Z 0).property X.property _
-        hi) hlft hπ _ hcl hprop'
+  have himg := isProperOver_image_of_universallyClosed B S hS (Z 0).2 X.2
+    (schemeSpace (Over.mk h)).2 (i 0).hom π.hom
+    (universallyClosed_of_isClosedImmersion B S hS (Z 0).2 X.2 _ hi) hlft hπ _ hcl hprop'
   unfold HasProperSupport
   rw [hsupp]
   exact ⟨_, himg⟩
@@ -245,14 +236,14 @@ support proper over `Spec R` and identifications `ρ_n : i_n^* F ≅ L_n`, `μ_n
 compatible with transitions `τ_n : s_n^* L_{n+1} ⟶ L_n`, there is a unique `ψ : G ⟶ F` with
 `i_n^* ψ ≫ ρ_n = μ_n`. -/
 theorem existsUnique_hom_of_compatible_levels [IsNoetherianRing R] [IsAdicComplete I R]
-    [Fact (HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} => IsLocallyNoetherian V))]
-    (hπ : IsLocallyOfFiniteType B S hS π.hom) (F G : Modules.{u, u} B S hS X.obj X.property)
-    (hF : IsCoherent B S hS X.obj X.property F) (hG : IsCoherent B S hS X.obj X.property G)
-    (hFp : HasProperSupport B S hS X.property (schemeSpace (Over.mk h)).property π.hom hπ
+    [Fact (HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V))]
+    (hπ : IsLocallyOfFiniteType B S hS π.hom) (F G : Modules.{u, u} B S hS X.1 X.2)
+    (hF : IsCoherent B S hS X.1 X.2 F) (hG : IsCoherent B S hS X.1 X.2 G)
+    (hFp : HasProperSupport B S hS X.2 (schemeSpace (Over.mk h)).2 π.hom hπ
       ((SheafOfModules.toSheaf _).obj F))
-    (hGp : HasProperSupport B S hS X.property (schemeSpace (Over.mk h)).property π.hom hπ
+    (hGp : HasProperSupport B S hS X.2 (schemeSpace (Over.mk h)).2 π.hom hπ
       ((SheafOfModules.toSheaf _).obj G))
-    (L : ∀ n, Modules.{u, u} B S hS (Z n).obj (Z n).property)
+    (L : ∀ n, Modules.{u, u} B S hS (Z n).1 (Z n).2)
     (τ : ∀ n, (modulePullback B S hS (s n)).obj (L (n + 1)) ⟶ L n)
     (ρ : ∀ n, (modulePullback B S hS (i n)).obj F ⟶ L n) [∀ n, IsIso (ρ n)]
     (μ : ∀ n, (modulePullback B S hS (i n)).obj G ⟶ L n)
@@ -276,11 +267,11 @@ theorem existsUnique_hom_of_compatible_levels [IsNoetherianRing R] [IsAdicComple
 
 section Algebraization
 
-variable (F : ∀ n, Modules.{u, u} B S hS (Z n).obj (Z n).property)
+variable (F : ∀ n, Modules.{u, u} B S hS (Z n).1 (Z n).2)
 
 /-- The direct images `i_{n*} F_n` of the levels. -/
-abbrev push (i : ∀ n, Z n ⟶ X) (F : ∀ n, Modules.{u, u} B S hS (Z n).obj (Z n).property) (n : ℕ) :
-    Modules.{u, u} B S hS X.obj X.property :=
+abbrev push (i : ∀ n, Z n ⟶ X) (F : ∀ n, Modules.{u, u} B S hS (Z n).1 (Z n).2) (n : ℕ) :
+    Modules.{u, u} B S hS X.1 X.2 :=
   (modulePushforward B S hS (i n)).obj (F n)
 
 /-- The unit `i_{n*} F_n ⟶ i_{n*} i_n^* i_{n*} F_n` is an isomorphism. -/
@@ -297,42 +288,41 @@ theorem isIso_unit_push (n : ℕ) :
 
 section Quotients
 
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 /-- `I^{n+1} Ψ(i_{n*} F_n) = 0`. -/
 theorem idealPowerMultiple_push_eq_bot (n : ℕ) :
-    idealPowerMultiple B (Spec (.of R)) hR (siteChangeSpace B X π).obj (siteChangeSpace B X
-        π).property
-      (C1573.baseIdealSubmodule (siteChangeSpace B X π).obj (siteChangeSpace B X π).property
-          I) (n + 1)
+    idealPowerMultiple B (Spec (.of R)) hR (siteChangeSpace B X π).1 (siteChangeSpace B X π).2
+      (C1573.baseIdealSubmodule (siteChangeSpace B X π).1 (siteChangeSpace B X π).2 I) (n + 1)
       ((siteChangeModules B X π).obj (push i F n)) = ⊥ := by
   have := 𝒯.isIso_unit_push F n
-  have : IsIso (cokernel.π (idealPowerMultiple B (Spec (.of R)) hR (siteChangeSpace B X π).obj
-      (siteChangeSpace B X π).property
-      (C1573.baseIdealSubmodule (siteChangeSpace B X π).obj (siteChangeSpace B X π).property I)
-      (n + 1) ((siteChangeModules B X π).obj (push i F n))).ι) := by
+  have : IsIso (cokernel.π (idealPowerMultiple B (Spec (.of R)) hR (siteChangeSpace B X π).1
+      (siteChangeSpace B X π).2
+      (C1573.baseIdealSubmodule (siteChangeSpace B X π).1 (siteChangeSpace B X π).2 I) (n + 1)
+      ((siteChangeModules B X π).obj (push i F n))).ι) := by
     rw [← 𝒯.map_unit_thickeningIso_hom (push i F n) n]
     infer_instance
-  have _hm := @IsIso.mono_of_iso _ _ _ _ _ this
-  refine (submodule_ι_eq_zero_iff B (Spec (.of R)) hR (siteChangeSpace B X π).obj
-    (siteChangeSpace B X π).property _).1 ?_
+  refine (submodule_ι_eq_zero_iff B (Spec (.of R)) hR (siteChangeSpace B X π).1
+    (siteChangeSpace B X π).2 _).1 ?_
   exact (cancel_mono (cokernel.π (idealPowerMultiple B (Spec (.of R)) hR
-    (siteChangeSpace B X π).obj (siteChangeSpace B X π).property
-    (C1573.baseIdealSubmodule (siteChangeSpace B X π).obj (siteChangeSpace B X π).property
-        I) (n + 1)
+    (siteChangeSpace B X π).1 (siteChangeSpace B X π).2
+    (C1573.baseIdealSubmodule (siteChangeSpace B X π).1 (siteChangeSpace B X π).2 I) (n + 1)
     ((siteChangeModules B X π).obj (push i F n))).ι)).1
       ((cokernel.condition _).trans zero_comp.symm)
 
 /-- **The system `(Ψ(i_{n*} F_n))_n` is a coherent adic system**, for transitions which are the
 unit followed by the direct image of an isomorphism. -/
 theorem isCoherentAdicSystem_ofOpSequence
-    [hX : Fact (HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} => IsLocallyNoetherian V))]
-    (hF : ∀ n, IsCoherent B S hS (Z n).obj (Z n).property (F n))
+    [hX : Fact (HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V))]
+    (hF : ∀ n, IsCoherent B S hS (Z n).1 (Z n).2 (F n))
     (τ : ∀ n, push i F (n + 1) ⟶ push i F n)
     (hτ : ∀ n, ∃ l : (modulePullback B S hS (i n)).obj (push i F (n + 1)) ⟶ F n, IsIso l ∧
       τ n = (modulePullbackAdjunction B S hS (i n)).unit.app (push i F (n + 1)) ≫
         (modulePushforward B S hS (i n)).map l) :
-    IsCoherentAdicSystem B (Spec (.of R)) hR (siteChangeSpace B X π).obj (siteChangeSpace B X
-        π).property
-      (C1573.baseIdealSubmodule (siteChangeSpace B X π).obj (siteChangeSpace B X π).property I)
+    IsCoherentAdicSystem B (Spec (.of R)) hR (siteChangeSpace B X π).1 (siteChangeSpace B X π).2
+      (C1573.baseIdealSubmodule (siteChangeSpace B X π).1 (siteChangeSpace B X π).2 I)
       (Functor.ofOpSequence (X := fun n => (siteChangeModules B X π).obj (push i F n))
         (fun n => (siteChangeModules B X π).map (τ n))) := by
   refine ⟨fun n => (isCoherent_siteChangeModules_iff X π _).2
@@ -340,10 +330,10 @@ theorem isCoherentAdicSystem_ofOpSequence
         (𝒯.isClosedImmersion_i n) (F n) (hF n)),
     fun n => 𝒯.idealPowerMultiple_push_eq_bot F n, fun n => ?_⟩
   obtain ⟨l, hl, hτl⟩ := hτ n
-  have key : cokernel.π (idealPowerMultiple B (Spec (.of R)) hR (siteChangeSpace B X π).obj
-      (siteChangeSpace B X π).property
-      (C1573.baseIdealSubmodule (siteChangeSpace B X π).obj (siteChangeSpace B X π).property I)
-      (n + 1) ((siteChangeModules B X π).obj (push i F (n + 1)))).ι ≫
+  have key : cokernel.π (idealPowerMultiple B (Spec (.of R)) hR (siteChangeSpace B X π).1
+      (siteChangeSpace B X π).2
+      (C1573.baseIdealSubmodule (siteChangeSpace B X π).1 (siteChangeSpace B X π).2 I) (n + 1)
+      ((siteChangeModules B X π).obj (push i F (n + 1)))).ι ≫
       ((𝒯.thickeningIso (push i F (n + 1)) n).symm ≪≫ (siteChangeModules B X π).mapIso
         ((modulePushforward B S hS (i n)).mapIso (asIso l))).hom =
       (siteChangeModules B X π).map (τ n) := by
@@ -360,20 +350,19 @@ transitions. -/
 theorem exists_iso_of_adicQuotientSystem_iso
     (φ : ∀ n, (modulePullback B S hS (s n)).obj (F (n + 1)) ⟶ F n)
     (τ : ∀ n, push i F (n + 1) ⟶ push i F n)
-    (hτ : ∀ n {G : Modules.{u, u} B S hS X.obj X.property}
+    (hτ : ∀ n {G : Modules.{u, u} B S hS X.1 X.2}
       (α : (modulePullback B S hS (i (n + 1))).obj G ⟶ F (n + 1)),
       (modulePullbackAdjunction B S hS (i (n + 1))).homEquiv G (F (n + 1)) α ≫ τ n =
         (modulePullbackAdjunction B S hS (i n)).homEquiv G (F n)
           ((𝒯.tri n).hom.app G ≫ (modulePullback B S hS (s n)).map α ≫ φ n))
-    (N : Modules.{u, u} B S hS X.obj X.property)
-    (θ : ∀ n, idealPowerQuotient B (Spec (.of R)) hR (siteChangeSpace B X π).obj
-      (siteChangeSpace B X π).property
-      (C1573.baseIdealSubmodule (siteChangeSpace B X π).obj (siteChangeSpace B X π).property
-          I) (n + 1)
+    (N : Modules.{u, u} B S hS X.1 X.2)
+    (θ : ∀ n, idealPowerQuotient B (Spec (.of R)) hR (siteChangeSpace B X π).1
+      (siteChangeSpace B X π).2
+      (C1573.baseIdealSubmodule (siteChangeSpace B X π).1 (siteChangeSpace B X π).2 I) (n + 1)
       ((siteChangeModules B X π).obj N) ≅ (siteChangeModules B X π).obj (push i F n))
-    (hθ : ∀ n, idealPowerQuotientMapOfLE B (Spec (.of R)) hR (siteChangeSpace B X π).obj
-      (siteChangeSpace B X π).property
-      (C1573.baseIdealSubmodule (siteChangeSpace B X π).obj (siteChangeSpace B X π).property I)
+    (hθ : ∀ n, idealPowerQuotientMapOfLE B (Spec (.of R)) hR (siteChangeSpace B X π).1
+      (siteChangeSpace B X π).2
+      (C1573.baseIdealSubmodule (siteChangeSpace B X π).1 (siteChangeSpace B X π).2 I)
       (Nat.le_succ (n + 1)) ((siteChangeModules B X π).obj N) ≫ (θ n).hom =
         (θ (n + 1)).hom ≫ (siteChangeModules B X π).map (τ n)) :
     ∃ ψ : ∀ n, (modulePullback B S hS (i n)).obj N ≅ F n,
@@ -382,14 +371,12 @@ theorem exists_iso_of_adicQuotientSystem_iso
   obtain ⟨hΨ⟩ : Nonempty (siteChangeModules B X π).FullyFaithful :=
     ⟨Functor.FullyFaithful.ofFullyFaithful _⟩
   obtain ⟨pN, hpN⟩ : ∃ pN : ∀ n, (siteChangeModules B X π).obj N ⟶
-      idealPowerQuotient B (Spec (.of R)) hR (siteChangeSpace B X π).obj (siteChangeSpace B X
-          π).property
-        (C1573.baseIdealSubmodule (siteChangeSpace B X π).obj (siteChangeSpace B X π).property
-            I) (n + 1)
+      idealPowerQuotient B (Spec (.of R)) hR (siteChangeSpace B X π).1 (siteChangeSpace B X π).2
+        (C1573.baseIdealSubmodule (siteChangeSpace B X π).1 (siteChangeSpace B X π).2 I) (n + 1)
         ((siteChangeModules B X π).obj N),
-      ∀ n, pN n = cokernel.π (idealPowerMultiple B (Spec (.of R)) hR (siteChangeSpace B X π).obj
-        (siteChangeSpace B X π).property (C1573.baseIdealSubmodule (siteChangeSpace B X π).obj
-          (siteChangeSpace B X π).property I) (n + 1) ((siteChangeModules B X π).obj N)).ι :=
+      ∀ n, pN n = cokernel.π (idealPowerMultiple B (Spec (.of R)) hR (siteChangeSpace B X π).1
+        (siteChangeSpace B X π).2 (C1573.baseIdealSubmodule (siteChangeSpace B X π).1
+          (siteChangeSpace B X π).2 I) (n + 1) ((siteChangeModules B X π).obj N)).ι :=
     ⟨_, fun _ => rfl⟩
   obtain ⟨w, hwΨ⟩ : ∃ w : ∀ n, N ⟶ push i F n,
       ∀ n, (siteChangeModules B X π).map (w n) = pN n ≫ (θ n).hom :=
@@ -412,7 +399,7 @@ theorem exists_iso_of_adicQuotientSystem_iso
         ((modulePullbackAdjunction B S hS (i n)).unit.app N)) := by
       rw [hu]
       have : Epi (pN n) := by rw [hpN]; exact coequalizer.π_epi
-      exact epi_comp' this (@IsIso.epi_of_iso _ _ _ _ _ (Iso.isIso_inv _))
+      exact epi_comp _ _
     have key : (siteChangeModules B X π).map ((modulePushforward B S hS (i n)).map (ψ₀ n)) =
         (𝒯.thickeningIso N n).hom ≫ (θ n).hom := by
       refine (cancel_epi ((siteChangeModules B X π).map
@@ -443,15 +430,15 @@ and `π` separated of finite type.  A family of coherent modules `F_n` on the `Z
 restrictions of a coherent `𝒪_X`-module with support proper over `Spec R`, compatibly with the
 given identifications. -/
 theorem exists_of_compatible [IsNoetherianRing R] [IsAdicComplete I R]
-    [hX : Fact (HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} => IsLocallyNoetherian V))]
+    [hX : Fact (HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V))]
     (hπ : IsFiniteType B S hS π.hom) (hsep : IsSeparated B S hS π.hom)
-    (hF : ∀ n, IsCoherent B S hS (Z n).obj (Z n).property (F n))
+    (hF : ∀ n, IsCoherent B S hS (Z n).1 (Z n).2 (F n))
     (φ : ∀ n, (modulePullback B S hS (s n)).obj (F (n + 1)) ≅ F n)
     (hp : IsLocallyOfFiniteType B S hS (p 0).hom)
-    (hF₀p : HasProperSupport B S hS (Z 0).property (schemeSpace (T 0)).property (p 0).hom hp
+    (hF₀p : HasProperSupport B S hS (Z 0).2 (schemeSpace (T 0)).2 (p 0).hom hp
       ((SheafOfModules.toSheaf _).obj (F 0))) :
-    ∃ (G : Modules.{u, u} B S hS X.obj X.property) (_ : IsCoherent B S hS X.obj X.property G)
-      (_ : HasProperSupport B S hS X.property (schemeSpace (Over.mk h)).property π.hom hπ.1
+    ∃ (G : Modules.{u, u} B S hS X.1 X.2) (_ : IsCoherent B S hS X.1 X.2 G)
+      (_ : HasProperSupport B S hS X.2 (schemeSpace (Over.mk h)).2 π.hom hπ.1
         ((SheafOfModules.toSheaf _).obj G))
       (ψ : ∀ n, (modulePullback B S hS (i n)).obj G ≅ F n),
       ∀ n, (𝒯.tri n).hom.app G ≫ (modulePullback B S hS (s n)).map (ψ (n + 1)).hom ≫
@@ -465,7 +452,7 @@ theorem exists_of_compatible [IsNoetherianRing R] [IsAdicComplete I R]
   have hft := isFiniteTypeOnSite_of_isCoherent X
   have hftZ := isFiniteTypeOnSite_of_isCoherent (Z 0) (F 0) (hF 0)
   obtain ⟨τ, hτ, hτl⟩ : ∃ τ : ∀ n, push i F (n + 1) ⟶ push i F n,
-      (∀ n {G : Modules.{u, u} B S hS X.obj X.property}
+      (∀ n {G : Modules.{u, u} B S hS X.1 X.2}
         (α : (modulePullback B S hS (i (n + 1))).obj G ⟶ F (n + 1)),
         (modulePullbackAdjunction B S hS (i (n + 1))).homEquiv G (F (n + 1)) α ≫ τ n =
           (modulePullbackAdjunction B S hS (i n)).homEquiv G (F n)
@@ -485,35 +472,33 @@ theorem exists_of_compatible [IsNoetherianRing R] [IsAdicComplete I R]
   have hE0 := (hasProperSupport_siteChangeModules_iff X π hπ.1 (push i F 0)
     hE0coh.toIsQuasicoherentOnSite (hft _ hE0coh)).2
       (𝒯.hasProperSupport_modulePushforward_zero hπ.1 (F 0) hftZ hp hF₀p)
-  let Eobj : CoherentAdicSystemsProperOver B (Spec (.of R)) hR (siteChangeSpace B X π).property
-      (schemeSpace (baseObject R B hR)).property (siteChangeStructure X π).hom hf'ft.1
-      (C1573.baseIdealSubmodule (siteChangeSpace B X π).obj (siteChangeSpace B X π).property I) :=
+  let Eobj : CoherentAdicSystemsProperOver B (Spec (.of R)) hR (siteChangeSpace B X π).2
+      (schemeSpace (baseObject R B hR)).2 (siteChangeStructure X π).hom hf'ft.1
+      (C1573.baseIdealSubmodule (siteChangeSpace B X π).1 (siteChangeSpace B X π).2 I) :=
     ⟨⟨_, 𝒯.isCoherentAdicSystem_ofOpSequence F hF τ hτl⟩, hE0⟩
-  let Φ := completionFunctorProperOver B (Spec (.of R)) hR (siteChangeSpace B X π).obj
-    (schemeSpace (baseObject R B hR)).obj (siteChangeSpace B X π).property
-    (schemeSpace (baseObject R B hR)).property (siteChangeStructure X π).hom hf'ft.1
-    (C1573.baseIdealSubmodule (siteChangeSpace B X π).obj (siteChangeSpace B X π).property I)
-    (C1573.isQuasicoherentOnSite_baseIdealSubmodule (X := (siteChangeSpace B X π).obj)
-      (hX := (siteChangeSpace B X π).property) I)
+  let Φ := completionFunctorProperOver B (Spec (.of R)) hR (siteChangeSpace B X π).1
+    (schemeSpace (baseObject R B hR)).1 (siteChangeSpace B X π).2
+    (schemeSpace (baseObject R B hR)).2 (siteChangeStructure X π).hom hf'ft.1
+    (C1573.baseIdealSubmodule (siteChangeSpace B X π).1 (siteChangeSpace B X π).2 I)
+    (C1573.isQuasicoherentOnSite_baseIdealSubmodule (X := (siteChangeSpace B X π).1)
+      (hX := (siteChangeSpace B X π).2) I)
   have : Φ.IsEquivalence :=
     C1573.isEquivalence_completionFunctorProperOver I (siteChangeSpace B X π)
       (siteChangeStructure X π) hf'ft hf'sep
   obtain ⟨G', ⟨eG⟩⟩ := Functor.EssSurj.mem_essImage (F := Φ) Eobj
   obtain ⟨N, ⟨eN⟩⟩ := Functor.EssSurj.mem_essImage (F := siteChangeModules B X π) G'.obj.obj
-  have hNcoh : IsCoherent B S hS X.obj X.property N := (isCoherent_siteChangeModules_iff X π N).1
-    (isCoherent_of_iso B (Spec (.of R)) hR (siteChangeSpace B X π).property eN.symm G'.obj.property)
+  have hNcoh : IsCoherent B S hS X.1 X.2 N := (isCoherent_siteChangeModules_iff X π N).1
+    (isCoherent_of_iso B (Spec (.of R)) hR (siteChangeSpace B X π).2 eN.symm G'.obj.property)
   have hNp := (hasProperSupport_siteChangeModules_iff X π hπ.1 N hNcoh.toIsQuasicoherentOnSite
       (hft N hNcoh)).1 (hasProperSupport_of_iso _ _ _ eN.symm G'.property)
-  let θ : adicQuotientSystem B (Spec (.of R)) hR (siteChangeSpace B X π).obj
-      (siteChangeSpace B X π).property
-      (C1573.baseIdealSubmodule (siteChangeSpace B X π).obj (siteChangeSpace B X π).property I)
+  let θ : adicQuotientSystem B (Spec (.of R)) hR (siteChangeSpace B X π).1
+      (siteChangeSpace B X π).2
+      (C1573.baseIdealSubmodule (siteChangeSpace B X π).1 (siteChangeSpace B X π).2 I)
       ((siteChangeModules B X π).obj N) ≅
         Functor.ofOpSequence (X := fun n => (siteChangeModules B X π).obj (push i F n))
           (fun n => (siteChangeModules B X π).map (τ n)) :=
-    (adicQuotientFunctor B (Spec (.of R)) hR (siteChangeSpace B X π).obj
-        (siteChangeSpace B X π).property
-      (C1573.baseIdealSubmodule (siteChangeSpace B X π).obj (siteChangeSpace B X π).property
-          I)).mapIso eN ≪≫
+    (adicQuotientFunctor B (Spec (.of R)) hR (siteChangeSpace B X π).1 (siteChangeSpace B X π).2
+      (C1573.baseIdealSubmodule (siteChangeSpace B X π).1 (siteChangeSpace B X π).2 I)).mapIso eN ≪≫
       ((ObjectProperty.ι _ ⋙ ObjectProperty.ι _).mapIso eG)
   obtain ⟨ψ, hψ⟩ := 𝒯.exists_iso_of_adicQuotientSystem_iso F (fun n => (φ n).hom) τ hτ N
     (fun n => θ.app (op n)) (fun n => by

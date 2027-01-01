@@ -41,19 +41,12 @@ by `AlgebraicGeometry.Space.isWeakTriangulatedGenerator_singleton_quasicoherentD
 * [Stacks Project, Tag 09SR](https://stacks.math.columbia.edu/tag/09SR)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.isClosedUnderIsomorphisms_cohomologySupportedOn
-attribute [local instance]
-  AlgebraicGeometry.Space.isTriangulated_derivedCategoryB_isQuasicoherentOnSite
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 universe u
 
@@ -76,29 +69,26 @@ full, saturated, triangulated subcategory containing `G` — is exactly the prop
 perfect in `D(𝒪_X)`. -/
 @[stacks 0GFD]
 theorem triangEnvelope_singleton_eq_isPerfect_of_supported (X : AlgebraicSpaces B S hS)
-    (hXqc : IsQuasiCompactSpace B S hS X.obj)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj)
-    (T : Set (points B S hS X.obj)) (hT : IsClosed T) (hTc : IsCompact Tᶜ)
-    (G : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
-    (hG : (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect G)
+    (hXqc : IsQuasiCompactSpace B S hS X.1)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1)
+    (T : Set (points B S hS X.1)) (hT : IsClosed T) (hTc : IsCompact Tᶜ)
+    (G : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (hG : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect G)
     (hGq : DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS X.obj X.property).O))) G)
-    (hGs : CohomologySupportedOn B S hS X.obj X.property T G)
-    (hgen : ∀ E : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property,
-      CohomologySupportedOn B S hS X.obj X.property T E.obj →
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))) G)
+    (hGs : CohomologySupportedOn B S hS X.1 X.2 T G)
+    (hgen : ∀ E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2,
+      CohomologySupportedOn B S hS X.1 X.2 T E.obj →
         (∀ (n : ℤ) (g : G⟦n⟧ ⟶ E.obj), g = 0) → IsZero E.obj) :
     (ObjectProperty.singleton
         (⟨⟨G, hGq⟩, hGs⟩ : (quasicoherentDerivedSupportedOn X T).FullSubcategory)).triangEnvelope =
-      fun K => (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect K.obj.obj := by
-  have := isGrothendieckAbelian_modules_ringUniverse B S hS X.obj X.property
-  have := enoughInjectives_modules_ringUniverse B S hS X.obj X.property
-  have := hasCoproducts_quasicoherentDerivedCategory_ringUniverse B S hS X.obj X.property
+      fun K => (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect K.obj.obj := by
+  have := isGrothendieckAbelian_modules_ringUniverse B S hS X.1 X.2
+  have := enoughInjectives_modules_ringUniverse B S hS X.1 X.2
+  have := hasCoproducts_quasicoherentDerivedCategory_ringUniverse B S hS X.1 X.2
   have := fun J : Type u =>
     isClosedUnderColimitsOfShape_quasicoherentDerivedSupportedOn X T hT J
-  have : HasCoproducts.{u} (quasicoherentDerivedSupportedOn X T).FullSubcategory := ⟨fun J =>
-    hasColimitsOfShape_of_closedUnderColimits (Discrete J) _⟩
   let G' : (quasicoherentDerivedSupportedOn X T).FullSubcategory := ⟨⟨G, hGq⟩, hGs⟩
   have hcp := isCompactObject_iff_isPerfect_of_supported X hXqc hXqs T hT hTc
   rw [triangEnvelope_eq_isCompactObject_of_locallySmall G' ((hcp G').2 hG)

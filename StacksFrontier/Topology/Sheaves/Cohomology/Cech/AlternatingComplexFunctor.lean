@@ -100,7 +100,7 @@ differential. -/
 lemma cochainMap_cechD (a : F ⟶ G) (p : ℕ) (s : Cochain U F p) :
     cochainMap U a (p + 1) (cechD U F p s) = cechD U G p (cochainMap U a p s) := by
   funext i
-  change a.app (op (inter U i)) (∑ j : Fin (p + 2), ((-1 : ℤ) ^ (j : ℕ)) •
+  show a.app (op (inter U i)) (∑ j : Fin (p + 2), ((-1 : ℤ) ^ (j : ℕ)) •
       restr F (inter_le_omit U i j) (s (i ∘ j.succAbove))) =
     ∑ j : Fin (p + 2), ((-1 : ℤ) ^ (j : ℕ)) •
       restr G (inter_le_omit U i j) (a.app _ (s (i ∘ j.succAbove)))
@@ -113,9 +113,9 @@ condition. -/
 lemma cochainMap_isAlternating (a : F ⟶ G) (p : ℕ) {s : Cochain U F p}
     (hs : IsAlternating U F s) : IsAlternating U G (cochainMap U a p s) := by
   refine ⟨fun i hi ↦ ?_, fun i j k hjk ↦ ?_⟩
-  · change a.app (op (inter U i)) (s i) = 0
+  · show a.app (op (inter U i)) (s i) = 0
     rw [hs.1 i hi, map_zero]
-  · change a.app (op (inter U (i ∘ Equiv.swap j k))) (s (i ∘ Equiv.swap j k)) = _
+  · show a.app (op (inter U (i ∘ Equiv.swap j k))) (s (i ∘ Equiv.swap j k)) = _
     rw [hs.2 i j k hjk, map_neg]
     congr 1
     exact ConcreteCategory.congr_hom (a.naturality _) (s i)
@@ -126,7 +126,7 @@ def alternatingCochainMap (a : F ⟶ G) (p : ℕ) :
       AddCommGrpCat.of (alternatingSubgroup U G p) :=
   AddCommGrpCat.ofHom <|
     ((cochainMap U a p).comp (alternatingSubgroup U F p).subtype).codRestrict
-      (alternatingSubgroup U G p) (fun s ↦ cochainMap_isAlternating U a p s.property)
+      (alternatingSubgroup U G p) (fun s ↦ cochainMap_isAlternating U a p s.2)
 
 /-- The morphism of alternating Čech complexes induced by a morphism of abelian presheaves. -/
 noncomputable def alternatingCechMap (a : F ⟶ G) :
@@ -137,7 +137,7 @@ noncomputable def alternatingCechMap (a : F ⟶ G) :
     apply AddMonoidHom.ext
     intro s
     apply Subtype.ext
-    exact (cochainMap_cechD U a p s.val).symm)
+    exact (cochainMap_cechD U a p s.1).symm)
 
 /-- The degree `p` component of `alternatingCechMap U a` is `alternatingCochainMap U a p`. -/
 @[simp]

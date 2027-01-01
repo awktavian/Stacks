@@ -100,7 +100,7 @@ public theorem isFlat_overFunctor_moduleSheafOverConstantCoefficients
   let P := ObjectProperty.ofObj (fun x : ↥X.obj =>
     (geometricSitePoint B X (.ofPoint X.obj x)).ulift.{max (u + 1) r})
   have hP : P.IsConservativeFamilyOfPoints :=
-    isConservativeFamilyOfPoints_uliftGeometricSitePoint.{u, r} B X
+    isConservativeFamilyOfPoints_uliftGeometricSitePoint.{u, max (u + 1) r, r} B X
   have : (SmallEtale.topology B X.obj X.property).WEqualsLocallyBijective
       (Type (max (u + 1) r)) :=
     GrothendieckTopology.wEqualsLocallyBijective_type _
@@ -174,7 +174,6 @@ attribute [local instance] Stacks.SheafOfModules.DerivedTensorProduct.sliceDeriv
   Stacks.SheafOfModules.DerivedTensorProduct.sliceHasMapBifunctor
   AlgebraicGeometry.RingedSite.sliceHasDerivedCategory
 
-omit [IsNoetherianRing Λ] in
 open Stacks.SheafOfModules.DerivedTensorProduct in
 /-- **Tag 03TT, the direction (2) ⟹ (1) for the Tor-dimension condition.** An object of
 `D(X_étale, Λ)` represented by a bounded complex of constructible flat sheaves of `Λ`-modules,

@@ -187,7 +187,7 @@ public theorem topologicalKrullDim_preimage_endDomain_le (g : V →ₗ[k] V)
     topologicalKrullDim ((endDomain k V g).ι.base ⁻¹' C) ≤ topologicalKrullDim C :=
   Topology.IsInducing.topologicalKrullDim_le
     (f := fun z : ↥((endDomain k V g).ι.base ⁻¹' C) =>
-      (⟨(endDomain k V g).ι.base z.val, z.property⟩ : ↥C))
+      (⟨(endDomain k V g).ι.base z.1, z.2⟩ : ↥C))
     (Topology.IsInducing.of_comp (by fun_prop) continuous_subtype_val
       ((endDomain k V g).ι.isOpenEmbedding.isInducing.comp Topology.IsInducing.subtypeVal))
 

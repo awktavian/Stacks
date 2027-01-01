@@ -239,8 +239,7 @@ theorem map_q_defectH {u : P →ₐ[A'] C'} {r' : G.arr.obj (nerve (A' := A') h�
     (hs : G.src r' = (v₀ A' C' 1).comp u) (ht : G.tgt r' = (vₗ A' C' 1).comp u)
     (hrq : G.arr.map (thk I hI (nerve (A' := A') hκ C' hC 1)).q r' = D.rbar)
     (hcoc : D.IsCocycle) :
-    G.arr.map (thk I hI (nerve (A' := A') hκ C' hC 2)).q (defectH (I := I) (hI := hI) r' hs
-        ht).val =
+    G.arr.map (thk I hI (nerve (A' := A') hκ C' hC 2)).q (defectH (I := I) (hI := hI) r' hs ht).1 =
       G.idt (D.wAt (vₗ A' C' 2)) := by
   obtain ⟨h, hc⟩ := hcoc
   have e : ∀ g : cech A' C' 1 →ₐ[A'] cech A' C' 2,
@@ -262,8 +261,8 @@ def mapPt {u : P →ₐ[A'] C'} {m k : ℕ} (g : cech A' C' m →ₐ[A'] cech A'
     (h' : g.comp e' = e₂')
     (φ : ptAt (G := G) (hκ := hκ) (hC := hC) u e ⟶ ptAt (G := G) (hκ := hκ) (hC := hC) u e') :
     ptAt (G := G) (hκ := hκ) (hC := hC) u e₂ ⟶ ptAt (G := G) (hκ := hκ) (hC := hC) u e₂' :=
-  G.toHom (G.arr.map (Th (hκ := hκ) (hC := hC) (I := I) (hI := hI) g).top φ.val)
-    (by rw [G.src_map, φ.property.1, ← h]; rfl) (by rw [G.tgt_map, φ.property.2, ← h']; rfl)
+  G.toHom (G.arr.map (Th (hκ := hκ) (hC := hC) (I := I) (hI := hI) g).top φ.1)
+    (by rw [G.src_map, φ.2.1, ← h]; rfl) (by rw [G.tgt_map, φ.2.2, ← h']; rfl)
 
 omit D in
 /-- `mapPt` preserves composition. -/
@@ -525,43 +524,43 @@ omit [Module.FinitePresentation P Ω[P⁄A']] [Module.FinitePresentation Q Ω[Q�
 /-- If `E` represents the defect, then `infFacePlain 2 j E` represents the pullback of the
 defect along the face `j.castSucc`. -/
 theorem infH_facePlain_defect (j : Fin 3) (E : N (hI := hI) sV tV εbar 2)
-    (hE : D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 2) E.property =
+    (hE : D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 2) E.2 =
       defectH (I := I) (hI := hI) r hrs hrt) :
-    D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 3) (infFacePlain sV tV εbar 2 j E).property =
+    D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 3) (infFacePlain sV tV εbar 2 j E).2 =
       mapPt (I := I) (hI := hI) (k := 3) (face A' C' 2 j.castSucc)
         (face_comp_vₗ 2 j.castSucc (by simp; omega)) (face_comp_vₗ 2 j.castSucc (by simp; omega))
         (defectH (I := I) (hI := hI) r hrs hrt) := by
   rw [← hE]
   exact (D.mapPt_infH sV tV εbar hsV htV hε hb hu (face A' C' 2 j.castSucc) (vₗ A' C' 2)
-    (face_comp_vₗ 2 j.castSucc (by simp; omega)) E.property _).symm
+    (face_comp_vₗ 2 j.castSucc (by simp; omega)) E.2 _).symm
 
 omit [Module.FinitePresentation P Ω[P⁄A']] [Module.FinitePresentation Q Ω[Q⁄A']]
   [Module.Flat A' C'] in
 /-- If `E` represents the defect, then `infFaceLast 2 E` represents the conjugate by `p23` of
 the pullback of the defect along the last face. -/
 theorem infH_faceLast_defect (E : N (hI := hI) sV tV εbar 2)
-    (hE : D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 2) E.property =
+    (hE : D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 2) E.2 =
       defectH (I := I) (hI := hI) r hrs hrt) :
     D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 3)
-        (D.infFaceLast sV tV εbar hsV htV hε hb hu hrs hrt 2 E).property =
+        (D.infFaceLast sV tV εbar hsV htV hε hb hu hrs hrt 2 E).2 =
       (CategoryTheory.Groupoid.inv (p23 (I := I) (hI := hI) hrs hrt) ≫
         ((CategoryTheory.Groupoid.inv (p02 (I := I) (hI := hI) hrs hrt) ≫
           p01 (I := I) (hI := hI) hrs hrt) ≫ p12 (I := I) (hI := hI) hrs hrt)) ≫
         p23 (I := I) (hI := hI) hrs hrt := by
   have h := D.infH_conjK sV tV εbar hsV htV hε hb hu (src_rAt (I := I) (hI := hI) hrs 2)
-    (tgt_rAt (I := I) (hI := hI) hrt 2) (postcomp_mem_K2 sV tV _ (hv_last εbar 2) E.property)
+    (tgt_rAt (I := I) (hI := hI) hrt 2) (postcomp_mem_K2 sV tV _ (hv_last εbar 2) E.2)
   rw [← D.mapPt_infH sV tV εbar hsV htV hε hb hu (face A' C' 2 (Fin.last (2 + 1))) (vₗ A' C' 2)
-    (face_last_comp_vₗ 2) E.property, hE] at h
+    (face_last_comp_vₗ 2) E.2, hE] at h
   rwa [← defect_face_last]
 
 include hrq in
 /-- **The defect is a `2`-cocycle** of the twisted Čech complex of infinitesimal
 automorphisms. -/
 theorem diff_two_defect (E : N (hI := hI) sV tV εbar 2)
-    (hE : D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 2) E.property =
+    (hE : D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 2) E.2 =
       defectH (I := I) (hI := hI) r hrs hrt) :
     (D.infDecalage sV tV εbar hsV htV ε₀ hε₀ hε hb hu hrs hrt hrq).diff 2 E = 0 := by
-  rw [Stacks.Decalage.diff_two_apply]
+  rw [Stacks.Decalage.Decalage.diff_two_apply]
   have h0 : (D.infDecalage sV tV εbar hsV htV ε₀ hε₀ hε hb hu hrs hrt hrq).face 2 0 E =
       infFacePlain sV tV εbar 2 0 E :=
     congrArg (· E) (D.infFace_castSucc sV tV εbar hsV htV hε hb hu hrs hrt 2 0)
@@ -579,28 +578,28 @@ theorem diff_two_defect (E : N (hI := hI) sV tV εbar 2)
   set F1 := infFacePlain sV tV εbar 2 1 E
   set F2 := infFacePlain sV tV εbar 2 2 E
   set F3 := D.infFaceLast sV tV εbar hsV htV hε hb hu hrs hrt 2 E
-  have hW0 : D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 3) F0.property = _ :=
+  have hW0 : D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 3) F0.2 = _ :=
     (D.infH_facePlain_defect sV tV εbar hsV htV hε hb hu hrs hrt 0 E hE).trans
       (defect_face_zero hrs hrt)
-  have hW1 : D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 3) F1.property = _ :=
+  have hW1 : D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 3) F1.2 = _ :=
     (D.infH_facePlain_defect sV tV εbar hsV htV hε hb hu hrs hrt 1 E hE).trans
       (defect_face_one hrs hrt)
-  have hW2 : D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 3) F2.property = _ :=
+  have hW2 : D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 3) F2.2 = _ :=
     (D.infH_facePlain_defect sV tV εbar hsV htV hε hb hu hrs hrt 2 E hE).trans
       (defect_face_two hrs hrt)
   have hW3 := D.infH_faceLast_defect sV tV εbar hsV htV hε hb hu hrs hrt E hE
-  have key : D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 3) (F0 + F2).property =
-      D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 3) (F3 + F1).property := by
-    calc D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 3) (F0 + F2).property
-        = D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 3) F2.property ≫
-            D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 3) F0.property :=
-          (D.infH_comp sV tV εbar hsV htV hε hb hu _ F0.property F2.property).symm
+  have key : D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 3) (F0 + F2).2 =
+      D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 3) (F3 + F1).2 := by
+    calc D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 3) (F0 + F2).2
+        = D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 3) F2.2 ≫
+            D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 3) F0.2 :=
+          (D.infH_comp sV tV εbar hsV htV hε hb hu _ F0.2 F2.2).symm
       _ = _ := by rw [hW2, hW0]
       _ = _ := CategoryTheory.Groupoid.defect_word _ _ _ _ _ _
-      _ = D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 3) F1.property ≫
-            D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 3) F3.property := by rw [hW1, hW3]
-      _ = D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 3) (F3 + F1).property :=
-          D.infH_comp sV tV εbar hsV htV hε hb hu _ F3.property F1.property
+      _ = D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 3) F1.2 ≫
+            D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 3) F3.2 := by rw [hW1, hW3]
+      _ = D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 3) (F3 + F1).2 :=
+          D.infH_comp sV tV εbar hsV htV hε hb hu _ F3.2 F1.2
   have hsum : F0 + F2 = F3 + F1 :=
     Subtype.ext (D.infH_injective sV tV εbar hsV htV hε hb hu _ _ _ key)
   rw [show F0 - F1 + F2 - F3 = (F0 + F2) - (F3 + F1) by abel, hsum, sub_self]
@@ -619,10 +618,9 @@ theorem pullH_comp_infH {m : ℕ} (g : cech A' C' 1 →ₐ[A'] cech A' C' m)
     {e e' : C' →ₐ[A'] cech A' C' m} (h₀ : g.comp (v₀ A' C' 1) = e) (h₁ : g.comp (vₗ A' C' 1) = e')
     {F : Q →ₗ[A'] cech A' C' 1}
     (hF : F ∈ K2 (thk I hI (nerve (A' := A') hκ C' hC 1)) (vAt εbar (vₗ A' C' 1)) sV tV) :
-    pullH (I := I) (hI := hI) (liftH hrs hrt ≫
-        D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 1) hF).val
-        (liftH hrs hrt ≫ D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 1) hF).property.1
-        (liftH hrs hrt ≫ D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 1) hF).property.2 g h₀ h₁ =
+    pullH (I := I) (hI := hI) (liftH hrs hrt ≫ D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 1) hF).1
+        (liftH hrs hrt ≫ D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 1) hF).2.1
+        (liftH hrs hrt ≫ D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 1) hF).2.2 g h₀ h₁ =
       pullH (I := I) (hI := hI) r hrs hrt g h₀ h₁ ≫ D.infH sV tV εbar hsV htV hε hb hu e'
         (postcomp_mem_K2 sV tV _ ((Th_bot_vAt εbar g (vₗ A' C' 1)).trans
           (congrArg (vAt εbar) h₁)) hF) := by
@@ -638,7 +636,7 @@ change its reduction `D.rbar`. -/
 theorem map_q_comp_infH {F : Q →ₗ[A'] cech A' C' 1}
     (hF : F ∈ K2 (thk I hI (nerve (A' := A') hκ C' hC 1)) (vAt εbar (vₗ A' C' 1)) sV tV) :
     G.arr.map (thk I hI (nerve (A' := A') hκ C' hC 1)).q
-      (liftH hrs hrt ≫ D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 1) hF).val = D.rbar := by
+      (liftH hrs hrt ≫ D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 1) hF).1 = D.rbar := by
   rw [Groupoid.comp_val, G.comp_map]
   refine (G.comp_eq' (map_infOf b hb sV tV _ _ hF) hrq _ ?_).trans ?_
   · rw [G.src_idt, D.tgt_rbar]
@@ -669,21 +667,17 @@ theorem exists_cocycle_of_lift (hcoc : D.IsCocycle) :
         defectH (I := I) (hI := hI) r' hs ht = 𝟙 _ := by
   let T := D.infDecalage sV tV εbar hsV htV ε₀ hε₀ hε hb hu hrs hrt hrq
   obtain ⟨Eδ, hEδ, hEq⟩ := D.exists_infAt_eq sV tV εbar hsV htV hε hb hu (vₗ A' C' 2)
-    (defectH (I := I) (hI := hI) r hrs hrt).property.1 (defectH (I := I) (hI := hI) r hrs
-        hrt).property.2
+    (defectH (I := I) (hI := hI) r hrs hrt).2.1 (defectH (I := I) (hI := hI) r hrs hrt).2.2
     (D.map_q_defectH hrs hrt hrq hcoc)
   let x : N (hI := hI) sV tV εbar 2 := ⟨Eδ, hEδ⟩
-  have hx : D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 2) x.property =
+  have hx : D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 2) x.2 =
       defectH (I := I) (hI := hI) r hrs hrt := Subtype.ext hEq
   obtain ⟨y, hy⟩ := T.exists_diff_eq 1 x
     (D.diff_two_defect sV tV εbar hsV htV hε hb hu ε₀ hε₀ hrs hrt hrq x hx)
-  rw [Stacks.Decalage.diff_one_apply] at hy
-  refine ⟨_,
-      (liftH hrs hrt ≫
-      D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 1) (neg_mem y.property)).property.1,
-    (liftH hrs hrt ≫
-        D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 1) (neg_mem y.property)).property.2,
-    D.map_q_comp_infH sV tV εbar hsV htV hε hb hu hrs hrt hrq (neg_mem y.property), ?_⟩
+  rw [Stacks.Decalage.Decalage.diff_one_apply] at hy
+  refine ⟨_, (liftH hrs hrt ≫ D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 1) (neg_mem y.2)).2.1,
+    (liftH hrs hrt ≫ D.infH sV tV εbar hsV htV hε hb hu (vₗ A' C' 1) (neg_mem y.2)).2.2,
+    D.map_q_comp_infH sV tV εbar hsV htV hε hb hu hrs hrt hrq (neg_mem y.2), ?_⟩
   have e0 : (D.infDecalage sV tV εbar hsV htV ε₀ hε₀ hε hb hu hrs hrt hrq).face 1 0 (-y) =
       infFacePlain sV tV εbar 1 0 (-y) :=
     congrArg (· (-y)) (D.infFace_castSucc sV tV εbar hsV htV hε hb hu hrs hrt 1 0)
@@ -699,13 +693,11 @@ theorem exists_cocycle_of_lift (hcoc : D.IsCocycle) :
     rw [← e0, ← e1, ← e2, map_neg, map_neg, map_neg, ← hy]
     abel
   have hC := D.infH_conjK sV tV εbar hsV htV hε hb hu (src_rAt (I := I) (hI := hI) hrs 1)
-    (tgt_rAt (I := I) (hI := hI) hrt 1) (postcomp_mem_K2 sV tV _ (hv_last εbar 1)
-        (neg_mem y.property))
+    (tgt_rAt (I := I) (hI := hI) hrt 1) (postcomp_mem_K2 sV tV _ (hv_last εbar 1) (neg_mem y.2))
   unfold defectH
-  rw [D.pullH_comp_infH sV tV εbar hsV htV hε hb hu hrs hrt (face A' C' 1 1) _ _
-      (neg_mem y.property),
-    D.pullH_comp_infH sV tV εbar hsV htV hε hb hu hrs hrt (face A' C' 1 2) _ _ (neg_mem y.property),
-    D.pullH_comp_infH sV tV εbar hsV htV hε hb hu hrs hrt (face A' C' 1 0) _ _ (neg_mem y.property),
+  rw [D.pullH_comp_infH sV tV εbar hsV htV hε hb hu hrs hrt (face A' C' 1 1) _ _ (neg_mem y.2),
+    D.pullH_comp_infH sV tV εbar hsV htV hε hb hu hrs hrt (face A' C' 1 2) _ _ (neg_mem y.2),
+    D.pullH_comp_infH sV tV εbar hsV htV hε hb hu hrs hrt (face A' C' 1 0) _ _ (neg_mem y.2),
     CategoryTheory.Groupoid.defect_change_word' hx.symm hC.symm, ← infH_neg, infH_comp,
     infH_comp, infH_comp]
   exact (D.infH_congr sV tV εbar hsV htV hε hb hu (vₗ A' C' 2) _ (zero_mem _)

@@ -77,7 +77,7 @@ theorem isLE_derivedDual_of_hasTorAmplitude {W : Scheme.{u}} [CompactSpace W]
     have hX₀ : X₀.IsGE a := (DerivedCategory.isGE_iff _ a).2 fun i hi =>
       h F i (by simp only [Set.mem_Icc, not_and_or, not_le]; omega)
     have hX₁ : DerivedCategory.TStructure.t.ge (a + n) (X₀⟦-n⟧) :=
-      DerivedCategory.TStructure.t.ge_shift a (-n) (a + n) (by omega) X₀ hX₀.ge
+      DerivedCategory.TStructure.t.ge_shift a (-n) (a + n) (by omega) X₀ hX₀.1
     let e : P' ⊗ (DerivedCategory.singleFunctor _ n).obj F ≅ X₀⟦-n⟧ :=
       (ε.app P').app _ ≪≫ (T.tensor.obj P').mapIso
           (((DerivedCategory.singleFunctors _).shiftIso (-n) n 0 (by omega)).app F).symm ≪≫
@@ -107,14 +107,14 @@ theorem isLE_derivedDual_of_hasTorAmplitude {W : Scheme.{u}} [CompactSpace W]
   have hind : ∀ m : ℕ, D'.IsLE (-a + m) → D'.IsLE (-a) := by
     intro m
     induction m with
-    | zero => simp
+    | zero => simpa using id
     | succ m ih =>
       intro hm
       have h' := hstep (-a + (m + 1 : ℕ)) (by omega) hm
       rw [show -a + ((m + 1 : ℕ) : ℤ) - 1 = -a + m by push_cast; ring] at h'
       exact ih h'
   exact hind (c + a).toNat
-    ⟨DerivedCategory.TStructure.t.le_monotone (show c ≤ -a + ((c + a).toNat : ℤ) by omega) _ hc.le⟩
+    ⟨DerivedCategory.TStructure.t.le_monotone (show c ≤ -a + ((c + a).toNat : ℤ) by omega) _ hc.1⟩
 
 open Stacks.SheafOfModules in
 /-- Restriction along an open immersion carries `𝒪_Z` in degree zero to `𝒪_U` in degree zero. -/

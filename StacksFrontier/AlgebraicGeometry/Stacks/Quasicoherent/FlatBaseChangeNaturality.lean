@@ -97,10 +97,10 @@ This is the functor whose action on objects is
 noncomputable def restrictModuleToSmallEtaleFunctor (x : 𝒳) :
     PresheafOfModules.{m} (ringStructureSheafCore B S hS p hp τ hτ).obj ⥤
       PresheafOfModules.{m}
-        (SmallEtale.structureSheaf E (p.obj x).left.obj (contains_base B E h S hS p x)).obj :=
+        (SmallEtale.structureSheaf E (p.obj x).left.1 (contains_base B E h S hS p x)).obj :=
   letI := isEquivalence_overPost B S hS p hp x
   PresheafOfModules.pushforward₀
-      (smallEtaleInclusion B E h (p.obj x).left.obj (contains_base B E h S hS p x) ⋙
+      (smallEtaleInclusion B E h (p.obj x).left.1 (contains_base B E h S hS p x) ⋙
         (Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).inv ⋙ Over.forget x)
       (ringStructureSheafCore B S hS p hp τ hτ).obj ⋙
     PresheafOfModules.restrictScalars

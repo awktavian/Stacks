@@ -155,7 +155,7 @@ public theorem exists_isColimitCofan_associatedModuleOver (V : S.Opens) (𝓕 : 
   let e := associatedModuleOverObjIso B S hS V 𝓕
   refine ⟨n, fun b => (u.inv ≫ Φ.map (ι b)) ≫ e.hom, ⟨?_⟩⟩
   exact (Stacks.Sheaves.GlobalTypeComparison.isColimitCofanMap Φ u ι hc).ofIsoColimit
-    (Cocone.ext e (fun _ => rfl))
+    (Cocones.ext e (fun _ => rfl))
 
 /-- **Descent, Lemma 05VG for Modules on Sites, Definition 03DL (2): the pullback direction, at
 the small Zariski site.**  If an `𝒪_S`-module `𝓕` is finite locally free on the small Zariski
@@ -319,7 +319,7 @@ public theorem isFiniteLocallyFreeOnSite_of_associatedModule (𝓕 : S.Modules)
       (fun i : I => (smallZariskiToOpens B S hS).obj (Z i)) :=
     GrothendieckTopology.coversTop_inverse_obj (opensSiteEquiv B S hS) hZ
   refine (Stacks.SheafOfModules.isFiniteLocallyFreeOnSite_iff_exists_cover_isFiniteFree
-    S.zariskiRingedSite 𝓕).2 ⟨{W : S.Opens // P W}, Subtype.val, ?_, fun W => W.property⟩
+    S.zariskiRingedSite 𝓕).2 ⟨{W : S.Opens // P W}, Subtype.val, ?_, fun W => W.2⟩
   exact hcov.of_exists_hom fun i => ⟨⟨_, hP i⟩, ⟨𝟙 _⟩⟩
 
 /-- **Descent, Lemma 05VG for Modules on Sites, Definition 03DL (2), at the small Zariski site,

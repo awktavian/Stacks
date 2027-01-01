@@ -169,7 +169,7 @@ theorem exists_open_affineOpen_isEffectiveCartierDivisor_of_isRegular_fiber [IsA
   have hgermne : X.presheaf.germ ⊤ x trivial a ≠ 0 := by
     intro h0
     have hsm := (RingTheory.Sequence.isWeaklyRegular_singleton_iff _ _).mp
-      (by simpa using hreg.toIsWeaklyRegular)
+      (by simpa using hreg.1)
     rw [h0] at hsm
     exact one_ne_zero (hsm (show (0 : X.presheaf.stalk x) • (1 : X.presheaf.stalk x) =
       (0 : X.presheaf.stalk x) • (0 : X.presheaf.stalk x) by simp))
@@ -217,16 +217,16 @@ theorem exists_affineOpen_effectiveCartierDivisor_of_isRegular_fiber (f : X ⟶ 
     (hflat : IsFlatAt f.toLRSHom.toShHom x)
     (hregular : IsRegular (((f.fiberι (f x)).stalkMap (f.asFiber x)).hom
       ((f.fiberι_asFiber x).symm ▸ h))) :
-    ∃ (U : X.affineOpens) (hx : x ∈ U.val) (a : Γ(U.val.toScheme, ⊤)),
-      let y : U.val.toScheme := ⟨x, hx⟩
-      let I : U.val.toScheme.IdealSheafData :=
+    ∃ (U : X.affineOpens) (hx : x ∈ U.1) (a : Γ(U.1.toScheme, ⊤)),
+      let y : U.1.toScheme := ⟨x, hx⟩
+      let I : U.1.toScheme.IdealSheafData :=
         Scheme.IdealSheafData.ofIdealTop (Ideal.span {a})
-      (U.val.ι.stalkMap y).hom ((show U.val.ι y = x by rfl).symm ▸ h) =
-          U.val.toScheme.presheaf.germ ⊤ y (by trivial) a ∧
+      (U.1.ι.stalkMap y).hom ((show U.1.ι y = x by rfl).symm ▸ h) =
+          U.1.toScheme.presheaf.germ ⊤ y (by trivial) a ∧
         y ∈ I.support ∧
         Stacks.Divisors.IsEffectiveCartierDivisor I ∧
-        Flat (I.subschemeι ≫ U.val.ι ≫ f) ∧
-        LocallyOfFinitePresentation (I.subschemeι ≫ U.val.ι ≫ f) := by
+        Flat (I.subschemeι ≫ U.1.ι ≫ f) ∧
+        LocallyOfFinitePresentation (I.subschemeι ≫ U.1.ι ≫ f) := by
   classical
   have hbarmem : ((f.fiberι (f x)).stalkMap (f.asFiber x)).hom
       ((f.fiberι_asFiber x).symm ▸ h) ∈
@@ -258,48 +258,48 @@ theorem exists_affineOpen_effectiveCartierDivisor_of_isRegular_fiber (f : X ⟶ 
     exact (isRegular_ofFn_one_iff _).2 hseq0
   obtain ⟨U, hxU, a, hUf, ha⟩ :=
     exists_affineOpen_lifts_of_isFlatAt f x (fun _ : Fin 1 => h) hflat
-  have hUaff : IsAffine U.val.toScheme := U.property
-  have hfUflat : Flat (U.val.ι ≫ f) := hUf
-  have hrU := isRegular_fiber_comp_of_isOpenImmersion U.val.ι f (⟨x, hxU⟩ : U.val.toScheme)
+  have hUaff : IsAffine U.1.toScheme := U.2
+  have hfUflat : Flat (U.1.ι ≫ f) := hUf
+  have hrU := isRegular_fiber_comp_of_isOpenImmersion U.1.ι f (⟨x, hxU⟩ : U.1.toScheme)
     (fun _ : Fin 1 => h) hseq
   have hrUb : RingTheory.Sequence.IsRegular
-      (((U.val.ι ≫ f).fiber ((U.val.ι ≫ f) (⟨x, hxU⟩ : U.val.toScheme))).presheaf.stalk
-        ((U.val.ι ≫ f).asFiber (⟨x, hxU⟩ : U.val.toScheme)))
+      (((U.1.ι ≫ f).fiber ((U.1.ι ≫ f) (⟨x, hxU⟩ : U.1.toScheme))).presheaf.stalk
+        ((U.1.ι ≫ f).asFiber (⟨x, hxU⟩ : U.1.toScheme)))
       (List.ofFn fun j : Fin 1 =>
-        (((U.val.ι ≫ f).fiberι ((U.val.ι ≫ f) (⟨x, hxU⟩ : U.val.toScheme))).stalkMap
-            ((U.val.ι ≫ f).asFiber (⟨x, hxU⟩ : U.val.toScheme))).hom
-          (((U.val.ι ≫ f).fiberι_asFiber (⟨x, hxU⟩ : U.val.toScheme)).symm ▸
-            U.val.toScheme.presheaf.germ ⊤ (⟨x, hxU⟩ : U.val.toScheme) trivial (a j))) := by
+        (((U.1.ι ≫ f).fiberι ((U.1.ι ≫ f) (⟨x, hxU⟩ : U.1.toScheme))).stalkMap
+            ((U.1.ι ≫ f).asFiber (⟨x, hxU⟩ : U.1.toScheme))).hom
+          (((U.1.ι ≫ f).fiberι_asFiber (⟨x, hxU⟩ : U.1.toScheme)).symm ▸
+            U.1.toScheme.presheaf.germ ⊤ (⟨x, hxU⟩ : U.1.toScheme) trivial (a j))) := by
     simp only [← ha]
     exact hrU
   have hrUa : RingTheory.Sequence.IsRegular
-      (((U.val.ι ≫ f).fiber ((U.val.ι ≫ f) (⟨x, hxU⟩ : U.val.toScheme))).presheaf.stalk
-        ((U.val.ι ≫ f).asFiber (⟨x, hxU⟩ : U.val.toScheme)))
-      [(((U.val.ι ≫ f).fiberι ((U.val.ι ≫ f) (⟨x, hxU⟩ : U.val.toScheme))).stalkMap
-          ((U.val.ι ≫ f).asFiber (⟨x, hxU⟩ : U.val.toScheme))).hom
-        (((U.val.ι ≫ f).fiberι_asFiber (⟨x, hxU⟩ : U.val.toScheme)).symm ▸
-          U.val.toScheme.presheaf.germ ⊤ (⟨x, hxU⟩ : U.val.toScheme) trivial (a 0))] := by
+      (((U.1.ι ≫ f).fiber ((U.1.ι ≫ f) (⟨x, hxU⟩ : U.1.toScheme))).presheaf.stalk
+        ((U.1.ι ≫ f).asFiber (⟨x, hxU⟩ : U.1.toScheme)))
+      [(((U.1.ι ≫ f).fiberι ((U.1.ι ≫ f) (⟨x, hxU⟩ : U.1.toScheme))).stalkMap
+          ((U.1.ι ≫ f).asFiber (⟨x, hxU⟩ : U.1.toScheme))).hom
+        (((U.1.ι ≫ f).fiberι_asFiber (⟨x, hxU⟩ : U.1.toScheme)).symm ▸
+          U.1.toScheme.presheaf.germ ⊤ (⟨x, hxU⟩ : U.1.toScheme) trivial (a 0))] := by
     exact (isRegular_ofFn_one_iff _).1 hrUb
   obtain ⟨hyT, O, hyO, hflatO, V, hVaff, hyV, hVO, hECV⟩ :=
-    exists_open_affineOpen_isEffectiveCartierDivisor_of_isRegular_fiber (U.val.ι ≫ f)
-      (⟨x, hxU⟩ : U.val.toScheme) (a 0) hrUa
+    exists_open_affineOpen_isEffectiveCartierDivisor_of_isRegular_fiber (U.1.ι ≫ f)
+      (⟨x, hxU⟩ : U.1.toScheme) (a 0) hrUa
   set T := Scheme.IdealSheafData.ofIdealTop (Ideal.span {a 0}) with hT
-  have hxW : x ∈ U.val.ι ''ᵁ V := ⟨⟨x, hxU⟩, hyV, rfl⟩
+  have hxW : x ∈ U.1.ι ''ᵁ V := ⟨⟨x, hxU⟩, hyV, rfl⟩
   obtain ⟨_, ⟨W, hW, rfl⟩, hxW', hWV⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hxW (U.val.ι ''ᵁ V).isOpen
+    X.isBasis_affineOpens.exists_subset_of_mem_open hxW (U.1.ι ''ᵁ V).isOpen
   let Va : X.affineOpens := ⟨W, hW⟩
-  have hVaaff : IsAffine Va.val.toScheme := hW
-  have hVU : Va.val ≤ U.val := fun t ht => by
+  have hVaaff : IsAffine Va.1.toScheme := hW
+  have hVU : Va.1 ≤ U.1 := fun t ht => by
     obtain ⟨z, _, rfl⟩ := hWV ht
     exact z.property
   let jv := X.homOfLE hVU
-  have hjι : jv ≫ U.val.ι = Va.val.ι := X.homOfLE_ι hVU
+  have hjι : jv ≫ U.1.ι = Va.1.ι := X.homOfLE_ι hVU
   have hjvV : Set.range jv ⊆ Set.range V.ι := by
     rintro _ ⟨z, rfl⟩
     obtain ⟨w, hw, hwz⟩ := hWV z.property
     refine ⟨⟨w, hw⟩, ?_⟩
-    refine U.val.ι.isOpenEmbedding.injective ?_
-    change w.val = (jv z).val
+    refine U.1.ι.isOpenEmbedding.injective ?_
+    show w.val = (jv z).val
     rw [show (jv z).val = z.val from X.homOfLE_apply hVU z]
     exact hwz
   let kv := IsOpenImmersion.lift V.ι jv hjvV
@@ -307,7 +307,7 @@ theorem exists_affineOpen_effectiveCartierDivisor_of_isRegular_fiber (f : X ⟶ 
   have hkvI : IsOpenImmersion kv := by
     have : IsOpenImmersion (kv ≫ V.ι) := hkV.symm ▸ inferInstance
     exact IsOpenImmersion.of_comp kv V.ι
-  let b : Γ(Va.val.toScheme, ⊤) := jv.appTop (a 0)
+  let b : Γ(Va.1.toScheme, ⊤) := jv.appTop (a 0)
   set I := Scheme.IdealSheafData.ofIdealTop (Ideal.span {b}) with hI
   have hTj : T.comap jv = I := by
     rw [hT, hI, comap_ofIdealTop, Ideal.map_span, Set.image_singleton]
@@ -316,28 +316,28 @@ theorem exists_affineOpen_effectiveCartierDivisor_of_isRegular_fiber (f : X ⟶ 
       rw [← Scheme.IdealSheafData.comap_comp, hkV, hTj]
     rw [← hTkV]
     exact Stacks.Divisors.isPullbackDefined_of_flat kv (T.comap V.ι) hECV
-  let lv := U.val.toScheme.homOfLE hVO
-  have hlO : lv ≫ O.ι = V.ι := U.val.toScheme.homOfLE_ι hVO
+  let lv := U.1.toScheme.homOfLE hVO
+  have hlO : lv ≫ O.ι = V.ι := U.1.toScheme.homOfLE_ι hVO
   have hkO : (kv ≫ lv) ≫ O.ι = jv := by rw [Category.assoc, hlO, hkV]
   have hTkO : (T.comap O.ι).comap (kv ≫ lv) = I := by
     rw [← Scheme.IdealSheafData.comap_comp, hkO, hTj]
-  have hflatI : Flat (I.subschemeι ≫ Va.val.ι ≫ f) := by
-    have hfl := flat_comap_of_isOpenImmersion (T.comap O.ι) (O.ι ≫ U.val.ι ≫ f) (kv ≫ lv)
+  have hflatI : Flat (I.subschemeι ≫ Va.1.ι ≫ f) := by
+    have hfl := flat_comap_of_isOpenImmersion (T.comap O.ι) (O.ι ≫ U.1.ι ≫ f) (kv ≫ lv)
     rw [hTkO] at hfl
     simpa only [← Category.assoc, hkO, hjι] using hfl
   have hlfpI : LocallyOfFinitePresentation I.subschemeι := by
     rw [hI]
     exact locallyOfFinitePresentation_subschemeι_ofIdealTop _
       (Submodule.fg_span (Set.finite_singleton _))
-  have hjz : jv (⟨x, hxW'⟩ : Va.val.toScheme) = (⟨x, hxU⟩ : U.val.toScheme) :=
+  have hjz : jv (⟨x, hxW'⟩ : Va.1.toScheme) = (⟨x, hxU⟩ : U.1.toScheme) :=
     Subtype.ext (X.homOfLE_apply hVU _)
-  have hgerm : (Va.val.ι.stalkMap (⟨x, hxW'⟩ : Va.val.toScheme)).hom
-      ((show Va.val.ι (⟨x, hxW'⟩ : Va.val.toScheme) = x by rfl).symm ▸ h) =
-      Va.val.toScheme.presheaf.germ ⊤ (⟨x, hxW'⟩ : Va.val.toScheme) (by trivial) b :=
-    germ_comp_of_lift_of_eq U.val.ι jv Va.val.ι hjι ⟨x, hxW'⟩ hjz rfl h (a 0) (ha 0)
-  have hsupp : (⟨x, hxW'⟩ : Va.val.toScheme) ∈ I.support := by
+  have hgerm : (Va.1.ι.stalkMap (⟨x, hxW'⟩ : Va.1.toScheme)).hom
+      ((show Va.1.ι (⟨x, hxW'⟩ : Va.1.toScheme) = x by rfl).symm ▸ h) =
+      Va.1.toScheme.presheaf.germ ⊤ (⟨x, hxW'⟩ : Va.1.toScheme) (by trivial) b :=
+    germ_comp_of_lift_of_eq U.1.ι jv Va.1.ι hjι ⟨x, hxW'⟩ hjz rfl h (a 0) (ha 0)
+  have hsupp : (⟨x, hxW'⟩ : Va.1.toScheme) ∈ I.support := by
     rw [← hTj, Scheme.IdealSheafData.support_comap]
-    change jv (⟨x, hxW'⟩ : Va.val.toScheme) ∈ T.support
+    show jv (⟨x, hxW'⟩ : Va.1.toScheme) ∈ T.support
     rwa [hjz]
   exact ⟨Va, hxW', b, hgerm, hsupp, hECI, hflatI, inferInstance⟩
 
@@ -370,17 +370,17 @@ theorem exists_affineOpen_effectiveCartierDivisor_of_one_le_depth (f : X ⟶ S)
       Module.depth ((f.fiber (f x)).presheaf.stalk (f.asFiber x))
         (IsLocalRing.maximalIdeal ((f.fiber (f x)).presheaf.stalk (f.asFiber x)))
         ((f.fiber (f x)).presheaf.stalk (f.asFiber x))) :
-    ∃ (U : X.affineOpens) (I : U.val.toScheme.IdealSheafData),
-      x ∈ Set.range (I.subschemeι ≫ U.val.ι) ∧
+    ∃ (U : X.affineOpens) (I : U.1.toScheme.IdealSheafData),
+      x ∈ Set.range (I.subschemeι ≫ U.1.ι) ∧
         Stacks.Divisors.IsEffectiveCartierDivisor I ∧
-        Flat (I.subschemeι ≫ U.val.ι ≫ f) ∧
-        LocallyOfFinitePresentation (I.subschemeι ≫ U.val.ι ≫ f) := by
+        Flat (I.subschemeι ≫ U.1.ι ≫ f) ∧
+        LocallyOfFinitePresentation (I.subschemeι ≫ U.1.ι ≫ f) := by
   obtain ⟨b, hb, hbreg⟩ := exists_mem_maximalIdeal_isSMulRegular_of_one_le_depth hdepth
   obtain ⟨h₀, hh₀⟩ := (f.fiberι (f x)).stalkMap_surjective (f.asFiber x) b
   have hh₀mem : h₀ ∈ IsLocalRing.maximalIdeal
       (X.presheaf.stalk (f.fiberι (f x) (f.asFiber x))) := by
     rw [← IsLocalRing.maximalIdeal_comap ((f.fiberι (f x)).stalkMap (f.asFiber x)).hom]
-    change ((f.fiberι (f x)).stalkMap (f.asFiber x)).hom h₀ ∈
+    show ((f.fiberι (f x)).stalkMap (f.asFiber x)).hom h₀ ∈
       IsLocalRing.maximalIdeal ((f.fiber (f x)).presheaf.stalk (f.asFiber x))
     rwa [hh₀]
   have hmem : (f.fiberι_asFiber x ▸ h₀ : X.presheaf.stalk x) ∈
@@ -401,12 +401,12 @@ theorem exists_affineOpen_effectiveCartierDivisor_of_one_le_depth (f : X ⟶ S)
   dsimp only at hdata
   obtain ⟨-, hy, hEC, hflatD, hlfpD⟩ := hdata
   refine ⟨U, Scheme.IdealSheafData.ofIdealTop (Ideal.span {a}), ?_, hEC, hflatD, hlfpD⟩
-  have hy' : (⟨x, hxU⟩ : U.val.toScheme) ∈
+  have hy' : (⟨x, hxU⟩ : U.1.toScheme) ∈
       Set.range (Scheme.IdealSheafData.ofIdealTop (Ideal.span {a})).subschemeι := by
     rwa [Scheme.IdealSheafData.range_subschemeι]
   obtain ⟨z, hz⟩ := hy'
   refine ⟨z, ?_⟩
-  change U.val.ι ((Scheme.IdealSheafData.ofIdealTop (Ideal.span {a})).subschemeι z) = x
+  show U.1.ι ((Scheme.IdealSheafData.ofIdealTop (Ideal.span {a})).subschemeι z) = x
   rw [hz]
   rfl
 

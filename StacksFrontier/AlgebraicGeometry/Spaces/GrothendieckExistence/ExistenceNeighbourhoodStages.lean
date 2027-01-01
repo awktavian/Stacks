@@ -44,11 +44,6 @@ isomorphisms `φₙ`; this file proves both.
 * [Stacks Project, Tag 0CX4](https://stacks.math.columbia.edu/tag/0CX4)
 -/
 
-attribute [local instance]
-  AlgebraicGeometry.Space.FlatSheafExistenceSituation.hasProduct_derivedSystem
-attribute [local instance] AlgebraicGeometry.Space.additive_shiftFunctor_spaceDerivedCategory
-attribute [local instance] AlgebraicGeometry.Space.pretriangulated_spaceDerivedCategory
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
@@ -67,8 +62,8 @@ attribute [local instance] pointTopology
 is `b` under the comparison `t^* i'^* H ≅ (t ≫ i')^* H = i^* H`. -/
 structure ModulePullbackCompatible {X X' X'' : AlgebraicSpaces B S hS}
     (t : X' ⟶ X'') (i' : X'' ⟶ X) (i : X' ⟶ X) (h : t ≫ i' = i)
-    (H : Modules.{u, u} B S hS X.obj X.property) {F'' : Modules.{u, u} B S hS X''.obj X''.property}
-    {F' : Modules.{u, u} B S hS X'.obj X'.property} (φ : (modulePullback B S hS t).obj F'' ≅ F')
+    (H : Modules.{u, u} B S hS X.1 X.2) {F'' : Modules.{u, u} B S hS X''.1 X''.2}
+    {F' : Modules.{u, u} B S hS X'.1 X'.2} (φ : (modulePullback B S hS t).obj F'' ≅ F')
     (b' : (modulePullback B S hS i').obj H ⟶ F'') (b : (modulePullback B S hS i).obj H ⟶ F') :
     Prop where
   /-- The compatibility equation. -/
@@ -83,8 +78,8 @@ induced by `φ`, that is `i'_*` of the adjoint `τ` of `φ` followed by `i'_* t_
 comparison `t^* i'^* ≅ (t ≫ i')^* = i^*`. -/
 theorem modulePullback_map_homEquiv_symm_comp_of_comp_eq {X X' X'' : AlgebraicSpaces B S hS}
     (t : X' ⟶ X'') (i' : X'' ⟶ X) (i : X' ⟶ X) (h : t ≫ i' = i)
-    (H : Modules.{u, u} B S hS X.obj X.property) {F'' : Modules.{u, u} B S hS X''.obj X''.property}
-    {F' : Modules.{u, u} B S hS X'.obj X'.property} (φ : (modulePullback B S hS t).obj F'' ≅ F')
+    (H : Modules.{u, u} B S hS X.1 X.2) {F'' : Modules.{u, u} B S hS X''.1 X''.2}
+    {F' : Modules.{u, u} B S hS X'.1 X'.2} (φ : (modulePullback B S hS t).obj F'' ≅ F')
     (d'' : H ⟶ (modulePushforward B S hS i').obj F'') (d' : H ⟶ (modulePushforward B S hS i).obj F')
     (τ : F'' ⟶ (modulePushforward B S hS t).obj F')
     (hτ : τ = (modulePullbackAdjunction B S hS t).unit.app F'' ≫
@@ -121,7 +116,7 @@ abbrev stageHomologyMap (K : spaceDerivedCategory D.B D.S D.containsLimitBase D.
     (spaceDerivedHomology D.B D.S D.containsLimitBase D.X.left 0).obj K ⟶ D.pushforwardModule n :=
   (spaceDerivedHomology D.B D.S D.containsLimitBase D.X.left 0).map (π n) ≫
     ((@DerivedCategory.singleFunctorCompHomologyFunctorIso _ _
-      (modulesAbelianSmallEtale D.B D.S D.containsLimitBase D.X.left.obj D.X.left.property)
+      (modulesAbelianSmallEtale D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2)
       (spaceHasDerivedCategory D.B D.S D.containsLimitBase D.X.left) 0).app
         (D.pushforwardModule n)).hom
 
@@ -139,7 +134,7 @@ theorem stageHomologyMap_comp_pushforwardTransition
     rw [Functor.comp_map, pushforwardSystem_map_succ]
     rfl
   let ε := @DerivedCategory.singleFunctorCompHomologyFunctorIso _ _
-    (modulesAbelianSmallEtale D.B D.S D.containsLimitBase D.X.left.obj D.X.left.property)
+    (modulesAbelianSmallEtale D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2)
     (spaceHasDerivedCategory D.B D.S D.containsLimitBase D.X.left) 0
   have e1 : (ε.app (D.pushforwardModule (n + 1))).hom ≫ D.pushforwardTransition n =
       (spaceDerivedHomology D.B D.S D.containsLimitBase D.X.left 0).map
@@ -218,7 +213,7 @@ theorem stageComparison_compatible
 locally nilpotent, so it lies in every prime. -/
 theorem surjective_pointsMap_baseSpaceTransition (n : ℕ) :
     Function.Surjective (pointsMap D.B D.S D.containsLimitBase
-      (schemeSpace (baseObjectAt D.system D.B D.containsLimitBase D.containsBaseAt n)).obj
+      (schemeSpace (baseObjectAt D.system D.B D.containsLimitBase D.containsBaseAt n)).1
       (baseSpaceTransition D.system D.B D.containsLimitBase D.containsBaseAt n).hom) := by
   have hsurj : Function.Surjective ((BigFppfOver.toScheme D.B D.S D.containsLimitBase).map
       (baseObjectTransition D.system D.B D.containsLimitBase D.containsBaseAt n)) := by
@@ -229,12 +224,12 @@ theorem surjective_pointsMap_baseSpaceTransition (n : ℕ) :
       rw [range_comap_of_surjective _ _ (D.transition_surjective n)]
       intro x hx
       obtain ⟨m, hm⟩ := D.transition_locallyNilpotent n x hx
-      exact p.isPrime.mem_of_pow_mem m (hm ▸ p.asIdeal.zero_mem)
+      exact p.2.mem_of_pow_mem m (hm ▸ p.asIdeal.zero_mem)
     exact hmem
   intro t
   obtain ⟨σ, hσ⟩ := hsurj (schemePointsHomeomorph D.B D.S D.containsLimitBase _ t)
   refine ⟨(schemePointsHomeomorph D.B D.S D.containsLimitBase _).symm σ, ?_⟩
-  change pointsMap D.B D.S D.containsLimitBase _
+  show pointsMap D.B D.S D.containsLimitBase _
     (yoneda.map (baseObjectTransition D.system D.B D.containsLimitBase D.containsBaseAt n))
     ((schemePointsHomeomorph D.B D.S D.containsLimitBase _).symm σ) = t
   rw [schemePointsHomeomorph_symm_naturality, hσ]
@@ -269,19 +264,19 @@ theorem range_closedImmersion_subset_pointsOverFirstStage (n : ℕ) :
 an open subspace on which it is an isomorphism after restriction. -/
 theorem isIso_stageComparison_of_range_subset
     {K : spaceDerivedCategory D.B D.S D.containsLimitBase D.X.left}
-    {π : ∀ n : ℕ, K ⟶ D.derivedSystem.obj (op n)} {W : Subfunctor D.X.left.obj}
+    {π : ∀ n : ℕ, K ⟶ D.derivedSystem.obj (op n)} {W : Subfunctor D.X.left.1}
     {hW : IsOpenSubspace D.B D.S D.containsLimitBase W}
     (hN : D.IsExistenceNeighbourhood K π W hW) (n : ℕ)
     (hn : Set.range (pointsMap D.B D.S D.containsLimitBase _ (D.closedImmersion n).hom) ⊆
       Set.range (pointsMap D.B D.S D.containsLimitBase W.toFunctor W.ι)) :
     IsIso (D.stageComparison K π n) := by
   obtain ⟨g, hg⟩ := (factorsThrough_openSubspace_iff_points D.B D.S D.containsLimitBase
-    D.X.left.property (D.stage n).property W hW (D.closedImmersion n).hom).2 hn
-  have hle : Subfunctor.range (𝟙 (D.stage n).obj) ≤ D.stagePreimage W n := by
+    D.X.left.2 (D.stage n).2 W hW (D.closedImmersion n).hom).2 hn
+  have hle : Subfunctor.range (𝟙 (D.stage n).1) ≤ D.stagePreimage W n := by
     rintro U _ ⟨x, rfl⟩
-    change (D.closedImmersion n).hom.app U x ∈ W.obj U
+    show (D.closedImmersion n).hom.app U x ∈ W.obj U
     rw [← hg]
-    exact (g.app U x).property
+    exact (g.app U x).2
   let s : D.stage n ⟶ openSubspaceSpace D.B D.S D.containsLimitBase (D.stagePreimage W n)
       (D.isOpenSubspace_stagePreimage hW n) :=
     ObjectProperty.homMk (Subfunctor.lift (𝟙 _) hle)
@@ -300,7 +295,7 @@ theorem isIso_stageComparison_of_range_subset
 `Xₙ`**, every `Xₙ` lying over the closed fibre, which the neighbourhood contains. -/
 theorem IsExistenceNeighbourhood.isIso_stageComparison_stage
     {K : spaceDerivedCategory D.B D.S D.containsLimitBase D.X.left}
-    {π : ∀ n : ℕ, K ⟶ D.derivedSystem.obj (op n)} {W : Subfunctor D.X.left.obj}
+    {π : ∀ n : ℕ, K ⟶ D.derivedSystem.obj (op n)} {W : Subfunctor D.X.left.1}
     {hW : IsOpenSubspace D.B D.S D.containsLimitBase W}
     (hN : D.IsExistenceNeighbourhood K π W hW) (n : ℕ) :
     IsIso (D.stageComparison K π n) :=
@@ -311,6 +306,7 @@ end FlatSheafExistenceSituation
 
 section DerivedLimit
 
+attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] isGrothendieckAbelian_modules enoughInjectives_modules
 
 namespace FlatSheafExistenceSituation
@@ -337,7 +333,7 @@ theorem derivedLimitProjection_comp_map
   have h1 := congrArg (· ≫ Pi.π (fun n : ℕ => D.derivedSystem.obj ⟨n⟩) n)
     (comp_distTriang_mor_zero₁₂ _ hT)
   simp only [Triangle.mk_obj₁, Triangle.mk_obj₂, Triangle.mk_obj₃, Triangle.mk_mor₁,
-    Triangle.mk_mor₂, Category.assoc, Pi.lift_comp_π, Preadditive.comp_sub, zero_comp,
+    Triangle.mk_mor₂, Category.assoc, Pi.lift_π, Preadditive.comp_sub, zero_comp,
     sub_eq_zero] at h1
   simp only [derivedLimitProjection, Category.assoc]
   rw [h1]

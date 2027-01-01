@@ -57,8 +57,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **The global pullback of Stacks 0ENC, part (1) carries the zero meromorphic section to the
 zero meromorphic section.** It is additive, and a group homomorphism kills zero. -/
 theorem pullbackMeromorphicSection_eval_zero {Y Z : AlgebraicSpaces B S hS} (f : Y ⟶ Z)
-    (M : Modules.{u, u} B S hS Z.obj Z.property) (hf : PullbacksMeromorphicSections B S hS f.hom)
-    (U : SmallEtale B S hS Y.obj) :
+    (M : Modules.{u, u} B S hS Z.1 Z.2) (hf : PullbacksMeromorphicSections B S hS f.hom)
+    (U : SmallEtale B S hS Y.1) :
     (pullbackMeromorphicSection B S hS f M hf 0).eval (op U) = 0 :=
   left_eq_add.mp
     (pullbackMeromorphicSection_eval_add B S hS f M hf 0 0 0 (fun _ => by simp) U)
@@ -88,7 +88,7 @@ variable [∀ V : PrimeDivisor B S hS X,
 zero, which is not a unit of `Q(𝒪^h_{X, ξ})`, so the construction falls back on `1`. -/
 theorem PrimeDivisor.canonicalLocalRatio_zero :
     W.canonicalLocalRatio B S hS hX hdec L hL hInt hN 0 = 1 := by
-  refine dite_eq_right fun h => zero_ne_one (α := W.genericTotalFractionRing B S hS hX hdec) ?_
+  refine dif_neg fun h => zero_ne_one (α := W.genericTotalFractionRing B S hS hX hdec) ?_
   rw [W.canonicalGenericRatio_zero B S hS hX hdec L hL hInt hN] at h
   exact isUnit_zero_iff.mp h
 

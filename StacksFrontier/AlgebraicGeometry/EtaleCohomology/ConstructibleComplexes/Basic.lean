@@ -1,7 +1,6 @@
 module
 
 public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
-public import Mathlib.Algebra.Category.ModuleCat.Abelian
 public import Mathlib.CategoryTheory.Sites.Abelian
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.Constructible
@@ -48,31 +47,31 @@ attribute [local instance] HasDerivedCategory.standard
 sheaves has constructible cohomology in every degree. -/
 public abbrev IsConstructible (B : BigEtaleSite.{u}) (X : B.Scheme) (Λ : Type r)
     [Ring Λ]
-    [HasSheafify (SmallEtale.topology B X.obj X.property) (ModuleCat.{w} Λ)]
+    [HasSheafify (SmallEtale.topology B X.1 X.property) (ModuleCat.{w} Λ)]
     [∀ (S T : B.Scheme) (f : T ⟶ S),
       ((smallEtaleBaseChange B f).sheafPushforwardContinuous (ModuleCat.{w} Λ)
-        (SmallEtale.topology B S.obj S.property)
-        (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-    [∀ (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-      HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V) (ModuleCat.{w} Λ)]
+        (SmallEtale.topology B S.1 S.property)
+        (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+    [∀ (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+      HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V) (ModuleCat.{w} Λ)]
     (K : DerivedCategory
-      (Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{w} Λ))) : Prop :=
+      (Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{w} Λ))) : Prop :=
   ∀ i : ℤ, IsConstructibleModuleSheaf B X Λ
     ((DerivedCategory.homologyFunctor
-      (Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{w} Λ)) i).obj K)
+      (Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{w} Λ)) i).obj K)
 
 /-- The full subcategory of the unbounded derived category of small-étale
 `Λ`-module sheaves with constructible cohomology sheaves. -/
 @[stacks 095W, sga "5 I App.1.1" "constant Λ coefficients", sga "5 IIIB 6.1" "D_c(-)"]
 public abbrev ConstructibleDerivedCategory (B : BigEtaleSite.{u}) (X : B.Scheme)
     (Λ : Type r) [Ring Λ]
-    [HasSheafify (SmallEtale.topology B X.obj X.property) (ModuleCat.{w} Λ)]
+    [HasSheafify (SmallEtale.topology B X.1 X.property) (ModuleCat.{w} Λ)]
     [∀ (S T : B.Scheme) (f : T ⟶ S),
       ((smallEtaleBaseChange B f).sheafPushforwardContinuous (ModuleCat.{w} Λ)
-        (SmallEtale.topology B S.obj S.property)
-        (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-    [∀ (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-      HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V) (ModuleCat.{w} Λ)] :=
+        (SmallEtale.topology B S.1 S.property)
+        (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+    [∀ (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+      HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V) (ModuleCat.{w} Λ)] :=
   ObjectProperty.FullSubcategory (IsConstructible B X Λ)
 
 end Stacks.EtaleCohomology

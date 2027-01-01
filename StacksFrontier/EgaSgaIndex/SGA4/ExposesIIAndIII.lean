@@ -7,11 +7,9 @@ import Mathlib.Algebra.Category.MonCat.Adjunctions
 import Mathlib.AlgebraicGeometry.Modules.Sheaf
 import Mathlib.CategoryTheory.Adjunction.Triple
 import Mathlib.CategoryTheory.EquivalenceRelation
-import Mathlib.CategoryTheory.Generator.Sheaf
 import Mathlib.CategoryTheory.Monoidal.Grp
 import Mathlib.CategoryTheory.MorphismProperty.Representable
 import Mathlib.CategoryTheory.Sites.Coherent.SheafComparison
-import Mathlib.CategoryTheory.Sites.Preserves
 import Mathlib.CategoryTheory.Sites.Subcanonical
 import Mathlib.CategoryTheory.Sites.Types
 import Mathlib.Condensed.Limits
@@ -153,14 +151,14 @@ add_to_sga "4 II 3.2" "clause 4, (ii) ⇒ (i)" CategoryTheory.GrothendieckTopolo
 add_to_sga "4 II 3.2" CategoryTheory.GrothendieckTopology.plusFunctor
 add_to_sga "4 II 3.2" CategoryTheory.GrothendieckTopology.plusObj
 add_to_sga "4 II 3.2" "more general"
-  CategoryTheory.GrothendieckTopology.preservesFiniteLimits_plusFunctor
+  CategoryTheory.GrothendieckTopology.preserveFiniteLimits_plusFunctor
 add_to_sga "4 II 3.2" "more general"
   CategoryTheory.GrothendieckTopology.preservesLimitsOfShape_plusFunctor
 add_to_sga "4 II 3.2" CategoryTheory.GrothendieckTopology.toPlus
 add_to_sga "4 II 3.2" CategoryTheory.IsIso
 add_to_sga "4 II 3.2" CategoryTheory.Limits.PreservesFiniteLimits
-add_to_sga "4 II 3.2" CategoryTheory.ObjectProperty.preservesFiniteLimits
 add_to_sga "4 II 3.2" CategoryTheory.Presheaf.IsSeparated
+add_to_sga "4 II 3.2" CategoryTheory.leftExactFunctor
 add_to_sga "4 II 3.4" "more general"
   CategoryTheory.GrothendieckTopology.preservesFiniteLimits_sheafification
 add_to_sga "4 II 3.4" "more general"
@@ -175,9 +173,8 @@ add_to_sga "4 II 3.4" "more general" CategoryTheory.toSheafify_plusPlusIsoSheafi
 add_to_sga "4 II 3.5" CategoryTheory.presheafToSheaf
 add_to_sga "4 II 3.5" CategoryTheory.sheafification
 add_to_sga "4 II 3.5" CategoryTheory.sheafify
-open CategoryTheory.GrothendieckTopology in
 add_to_sga "4 II 3.6" "more general"
-  instIsIsoSheafAppFunctorOppositeSheafComposeNatTransPlusPlusAdjunction
+  CategoryTheory.GrothendieckTopology.instIsIsoSheafAppFunctorOppositeSheafComposeNatTransPlusPlusAdjunction
 add_to_sga "4 II 3.6" "partial" CategoryTheory.GrothendieckTopology.sheafifyCompIso
 add_to_sga "4 II 4.1" "more general" CategoryTheory.Sheaf.createsLimitsOfShape
 add_to_sga "4 II 4.1" "special case" CategoryTheory.Sheaf.hasFilteredColimitsOfSize
@@ -255,10 +252,10 @@ add_to_sga "4 II 5.1" "special case" CategoryTheory.Sheaf.isLocallySurjective_if
 add_to_sga "4 II 5.3.1" "special case" CategoryTheory.Sheaf.isColimitSheafifyCocone
 add_to_sga "4 II 5.4" "special case" CategoryTheory.typesGrothendieckTopology_eq_canonical
 add_to_sga "4 II 5.5.0" CategoryTheory.GrothendieckTopology
-add_to_sga "4 II 5.5.0" "Caf membership" CategoryTheory.ObjectProperty.preservesFiniteLimits
 add_to_sga "4 II 5.5.0" "Caf membership" CategoryTheory.Reflective
 add_to_sga "4 II 5.5.0" CategoryTheory.Sheaf
 add_to_sga "4 II 5.5.0" "Membership Φ(J) ∈ Caf" CategoryTheory.instHasSheafifyType
+add_to_sga "4 II 5.5.0" "Caf membership" CategoryTheory.leftExactFunctor
 add_to_sga "4 II 5.5.0" CategoryTheory.sheafToPresheaf
 add_to_sga "4 II 6.0" CategoryTheory.Functor
 add_to_sga "4 II 6.1" "special case" CategoryTheory.Presieve.IsSheaf
@@ -370,9 +367,8 @@ add_to_sga "4 III 2.5" "(ii) ⇒ (i)" CategoryTheory.Adjunction.isContinuous_of_
 add_to_sga "4 III 2.5" "(ii) ⇒ (i)" CategoryTheory.instIsContinuousRightAdjointOfIsCocontinuous
 add_to_sga "4 III 2.6" "more general" CategoryTheory.Adjunction.Triple.fullyFaithfulEquiv
 add_to_sga "4 III 2.6" CategoryTheory.Functor.sheafAdjunctionCocontinuous
-open CategoryTheory.Functor.sheafPullbackConstruction in
 add_to_sga "4 III 2.6" "partial"
-  instIsRightAdjointSheafSheafPushforwardContinuousOfHasWeakSheafify
+  CategoryTheory.Functor.sheafPullbackConstruction.instIsRightAdjointSheafSheafPushforwardContinuousOfHasWeakSheafify
 add_to_sga "4 III 2.6" CategoryTheory.Functor.sheafPullbackConstruction.sheafAdjunctionContinuous
 add_to_sga "4 III 2.7" "more general" CategoryTheory.Functor.sheafAdjunctionCocontinuous
 add_to_sga "4 III 2.7" "more general" IsOpenMap.adjunction

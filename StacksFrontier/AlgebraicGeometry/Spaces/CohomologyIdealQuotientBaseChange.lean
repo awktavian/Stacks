@@ -35,18 +35,13 @@ multiplication map `⨁_{a ∈ J} ℱ ⟶ ℱ`.
 * [Stacks Project, Tag 0D2U](https://stacks.math.columbia.edu/tag/0D2U)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
-attribute [local instance] AlgebraicGeometry.Space.moduleToAbelianSheaf_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite TensorProduct
 open Stacks.Cohomology.SiteModules
+
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u v
 
@@ -84,7 +79,7 @@ def sigmaIdealHom : (∐ fun _ : J => ModuleCat.of A A) ⟶ ModuleCat.of A A :=
 theorem ι_sigmaIdealHom (a : J) :
     Sigma.ι (fun _ : J => ModuleCat.of A A) a ≫ sigmaIdealHom J =
       ModuleCat.ofHom (LinearMap.toSpanSingleton A A a) :=
-  Sigma.ι_comp_desc _ _
+  Sigma.ι_desc _ _
 
 /-- For `a ∈ J`, multiplication by `a` on `A` followed by `A ⟶ A / J` is zero. -/
 theorem toSpanSingleton_comp_idealQuotientMk {a : A} (ha : a ∈ J) :
@@ -96,7 +91,7 @@ theorem toSpanSingleton_comp_idealQuotientMk {a : A} (ha : a ∈ J) :
 @[reassoc (attr := simp)]
 theorem sigmaIdealHom_idealQuotientMk : sigmaIdealHom J ≫ idealQuotientMk J = 0 :=
   Sigma.hom_ext _ _ fun a => by
-    rw [ι_sigmaIdealHom_assoc, toSpanSingleton_comp_idealQuotientMk J a.property, comp_zero]
+    rw [ι_sigmaIdealHom_assoc, toSpanSingleton_comp_idealQuotientMk J a.2, comp_zero]
 
 /-- **`A / J` is the cokernel of `⨁_{a ∈ J} A ⟶ A`.** -/
 def isColimitCokernelCoforkIdealQuotientMk :
@@ -170,7 +165,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 section SheafIso
 
 variable {V : BigFppfOver B S hS} {X : AlgebraicSpaces B S hS} (p : X ⟶ schemeSpace V)
-  (F : Modules.{u, u} B S hS X.obj X.property) (J : Ideal Γ((BigFppfOver.toScheme B S hS).obj V, ⊤))
+  (F : Modules.{u, u} B S hS X.1 X.2) (J : Ideal Γ((BigFppfOver.toScheme B S hS).obj V, ⊤))
 
 /-- The functor `M ↦ ℱ ⊗_A M` preserves coequalizers. -/
 instance sectionsTensorSheaf_preservesColimitsOfShape_walkingParallelPair :
@@ -181,14 +176,11 @@ instance sectionsTensorSheaf_preservesColimitsOfShape_walkingParallelPair :
   preservesColimitsOfShape_of_equiv (ULiftHomULiftCategory.equiv.{u, u} WalkingParallelPair).symm _
 
 /-- The underlying abelian sheaf functor on `𝒪_X`-modules preserves coequalizers. -/
-theorem moduleToAbelianSheaf_preservesColimitsOfShape_walkingParallelPair :
+instance moduleToAbelianSheaf_preservesColimitsOfShape_walkingParallelPair :
     PreservesColimitsOfShape WalkingParallelPair (moduleToAbelianSheaf B S hS X) :=
   have := moduleToAbelianSheaf_preservesColimitsOfShape B S hS X
     (ULiftHom.{u} (ULift.{u} WalkingParallelPair))
   preservesColimitsOfShape_of_equiv (ULiftHomULiftCategory.equiv.{u, u} WalkingParallelPair).symm _
-
-attribute [local instance]
-  AlgebraicGeometry.Space.moduleToAbelianSheaf_preservesColimitsOfShape_walkingParallelPair
 
 /-- The composite `⨁_{a ∈ J} ℱ ⟶ ℱ ⟶ ℱ / J ℱ` is zero. -/
 @[reassoc (attr := simp)]
@@ -222,9 +214,8 @@ theorem sectionsTensorSheaf_map_sigmaIdealHom_comp :
         Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)))).hom_ext fun ⟨a⟩ => ?_
   rw [comp_zero, Functor.mapCocone_ι_app, colimit.cocone_ι, ← Functor.map_comp_assoc,
     ModuleCat.ι_sigmaIdealHom J a,
-    reassoc_of% (sectionsTensorSheaf_map_toSpanSingleton_comp_unitIso_hom B S hS p F a.val),
-    ← Functor.map_comp, ← comp_globalSmul, globalSmul_idealQuotient_eq_zero _ F J a.property,
-        comp_zero,
+    reassoc_of% (sectionsTensorSheaf_map_toSpanSingleton_comp_unitIso_hom B S hS p F a.1),
+    ← Functor.map_comp, ← comp_globalSmul, globalSmul_idealQuotient_eq_zero _ F J a.2, comp_zero,
     Functor.map_zero, comp_zero]
 
 /-- The composite `⨁_{a ∈ J} ℱ ⟶ ℱ ≅ ℱ ⊗_A A ⟶ ℱ ⊗_A (A / J)` is zero. -/
@@ -244,10 +235,9 @@ theorem moduleToAbelianSheaf_map_idealMultipleHom_comp :
   rw [comp_zero, Functor.mapCocone_ι_app, colimit.cocone_ι, ← Functor.map_comp_assoc, h,
     ← cancel_epi
       (sectionsTensorSheafUnitIso B S hS X (baseFunctionsToGlobalSections B S hS p) F).hom,
-    ← reassoc_of% (sectionsTensorSheaf_map_toSpanSingleton_comp_unitIso_hom B S hS p F a.val),
+    ← reassoc_of% (sectionsTensorSheaf_map_toSpanSingleton_comp_unitIso_hom B S hS p F a.1),
     Iso.hom_inv_id_assoc,
-    ← Functor.map_comp, ModuleCat.toSpanSingleton_comp_idealQuotientMk J a.property,
-        Functor.map_zero,
+    ← Functor.map_comp, ModuleCat.toSpanSingleton_comp_idealQuotientMk J a.2, Functor.map_zero,
     comp_zero]
 
 /-- `ℱ ⊗_A (A / J)` is the cokernel of `ℱ ⊗_A ⨁_{a ∈ J} A ⟶ ℱ ⊗_A A`. -/
@@ -279,7 +269,7 @@ def sectionsTensorIdealQuotientHom :
       (moduleToAbelianSheaf B S hS X).obj
         (idealQuotient (baseFunctionsToGlobalSections B S hS p) F J) :=
   (CokernelCofork.IsColimit.desc' (isColimitSectionsTensorSheafMkQ B S hS p F J) _
-    (sectionsTensorSheaf_map_sigmaIdealHom_comp B S hS p F J)).val
+    (sectionsTensorSheaf_map_sigmaIdealHom_comp B S hS p F J)).1
 
 /-- The comparison `ℱ ⊗_A (A / J) ⟶ ℱ / J ℱ` restricts along `ℱ ⊗_A A ⟶ ℱ ⊗_A (A / J)` to
 `ℱ ⊗_A A ≅ ℱ ⟶ ℱ / J ℱ`. -/
@@ -291,7 +281,7 @@ theorem sectionsTensorSheaf_map_mkQ_comp_sectionsTensorIdealQuotientHom :
         (moduleToAbelianSheaf B S hS X).map
           (idealQuotientπ (baseFunctionsToGlobalSections B S hS p) F J) :=
   (CokernelCofork.IsColimit.desc' (isColimitSectionsTensorSheafMkQ B S hS p F J) _
-    (sectionsTensorSheaf_map_sigmaIdealHom_comp B S hS p F J)).property
+    (sectionsTensorSheaf_map_sigmaIdealHom_comp B S hS p F J)).2
 
 /-- The inverse comparison `ℱ / J ℱ ⟶ ℱ ⊗_A (A / J)`, induced by `ℱ ≅ ℱ ⊗_A A ⟶ ℱ ⊗_A (A / J)`. -/
 def sectionsTensorIdealQuotientInv :
@@ -300,7 +290,7 @@ def sectionsTensorIdealQuotientInv :
       (sectionsTensorSheaf B S hS X (baseFunctionsToGlobalSections B S hS p) F).obj
         (ModuleCat.idealQuotient J) :=
   (CokernelCofork.IsColimit.desc' (isColimitModuleToAbelianSheafIdealQuotientπ B S hS p F J) _
-    (moduleToAbelianSheaf_map_idealMultipleHom_comp B S hS p F J)).val
+    (moduleToAbelianSheaf_map_idealMultipleHom_comp B S hS p F J)).1
 
 /-- The comparison `ℱ / J ℱ ⟶ ℱ ⊗_A (A / J)` restricts along `ℱ ⟶ ℱ / J ℱ` to
 `ℱ ≅ ℱ ⊗_A A ⟶ ℱ ⊗_A (A / J)`. -/
@@ -313,7 +303,7 @@ theorem moduleToAbelianSheaf_map_idealQuotientπ_comp_sectionsTensorIdealQuotien
         (sectionsTensorSheaf B S hS X (baseFunctionsToGlobalSections B S hS p) F).map
           (ModuleCat.idealQuotientMk J) :=
   (CokernelCofork.IsColimit.desc' (isColimitModuleToAbelianSheafIdealQuotientπ B S hS p F J) _
-    (moduleToAbelianSheaf_map_idealMultipleHom_comp B S hS p F J)).property
+    (moduleToAbelianSheaf_map_idealMultipleHom_comp B S hS p F J)).2
 
 /-- **`ℱ ⊗_A (A / J) ≅ ℱ / J ℱ`**, as abelian sheaves: both are the cokernel of the
 multiplication map `⨁_{a ∈ J} ℱ ⟶ ℱ`.  It is characterized by
@@ -397,9 +387,6 @@ theorem sectionsTensorIdealQuotientIso_hom_naturality
 
 end SheafIso
 
-attribute [local instance]
-  AlgebraicGeometry.Space.moduleToAbelianSheaf_preservesColimitsOfShape_walkingParallelPair
-
 /-! ### `H ⁱ (X, ℱ / J ℱ) ≅ H ⁱ (X_J, ℱ_J)` -/
 
 section Cohomology
@@ -470,8 +457,7 @@ theorem idealQuotientMul_comp_idealQuotientSpecFunctionsIso_hom
   ModuleCat.hom_ext (LinearMap.ext fun x =>
     map_smul (idealQuotientSpecFunctionsIso B S hS J).toLinearEquiv a x)
 
-variable {X : AlgebraicSpaces B S hS} (p : X ⟶
-    schemeSpace V) (F : Modules.{u, u} B S hS X.obj X.property)
+variable {X : AlgebraicSpaces B S hS} (p : X ⟶ schemeSpace V) (F : Modules.{u, u} B S hS X.1 X.2)
 
 /-- The closed subspace `X_J = Spec (A / J) ×_V X` of `X`. -/
 abbrev idealQuotientBaseChange : AlgebraicSpaces B S hS :=
@@ -479,16 +465,15 @@ abbrev idealQuotientBaseChange : AlgebraicSpaces B S hS :=
 
 /-- The pullback `ℱ_J` of `ℱ` to `X_J = Spec (A / J) ×_V X`. -/
 abbrev idealQuotientBaseChangeModule :
-    Modules.{u, u} B S hS (idealQuotientBaseChange B S hS J p).obj
-      (idealQuotientBaseChange B S hS J p).property :=
+    Modules.{u, u} B S hS (idealQuotientBaseChange B S hS J p).1
+      (idealQuotientBaseChange B S hS J p).2 :=
   (modulePullback B S hS (pullback.snd (schemeSpaceMap (idealQuotientSpecMap B S hS J)) p)).obj F
 
 /-- The action of `A` on the functions of `X_J`, through `A ⟶ A / J`. -/
 abbrev idealQuotientBaseChangeRingHom :
     Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) →+*
       GlobalSectionRing (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-        (idealQuotientBaseChange B S hS J p).obj
-            (idealQuotientBaseChange B S hS J p).property).O) :=
+        (idealQuotientBaseChange B S hS J p).1 (idealQuotientBaseChange B S hS J p).2).O) :=
   (baseFunctionsToGlobalSections B S hS
     (pullback.fst (schemeSpaceMap (idealQuotientSpecMap B S hS J)) p)).comp
     ((BigFppfOver.toScheme B S hS).map (idealQuotientSpecMap B S hS J)).appTop.hom

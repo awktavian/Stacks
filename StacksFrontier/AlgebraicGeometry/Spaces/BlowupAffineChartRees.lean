@@ -250,38 +250,31 @@ theorem exists_iso_schemeSpace_reesProjChart_of_isEtale
         (isCartesianOnAffineCharts_centreIdeal _) (selfPresentation B S hS V) hcU),
       e.hom ≫ schemeSpaceMap (reesProjChartHom (centreIdeal (preimageClosedSubspace a Z))
         (isCartesianOnAffineCharts_centreIdeal _) (selfPresentation B S hS V) hcU) = q := by
-  -- The chart's presentation and centre are written out rather than named with `set`: `set`
-  -- also rewrites the hypotheses `hcU`, `hcR` and `hcRR`, and checking their new types
-  -- `B.Contains _` unfolds the centre ideal and the relative `Proj`s.
-  have hcart := isCartesianOnAffineCharts_centreIdeal (preimageClosedSubspace a Z)
-  have hbW : IsBlowupAlong B S hS (preimageClosedSubspace a Z) q :=
+  set P := selfPresentation B S hS V
+  set ZV := preimageClosedSubspace a Z
+  have hcart := isCartesianOnAffineCharts_centreIdeal ZV
+  have hbW : IsBlowupAlong B S hS ZV q :=
     isBlowupAlong_preimage_of_isPullback_of_isFlat (isFlat_of_isEtale B S hS ha) hb sq
-  obtain ⟨e₀, he₀⟩ := hbW.exists_iso (isBlowupAlong_blowUpAlongHom' (preimageClosedSubspace a Z)
-    (selfPresentation B S hS V) hcU hcR hcRR)
+  obtain ⟨e₀, he₀⟩ := hbW.exists_iso (isBlowupAlong_blowUpAlongHom' ZV P hcU hcR hcRR)
   obtain ⟨e₁, he₁⟩ := exists_iso_relativeProj_of_projSource_eq B S hS
-    (reesGlueingData (centreIdeal (preimageClosedSubspace a Z)) hcart (selfPresentation B S hS V)
-      hcU hcR (isEquivalenceRelation_post_reesProj (centreIdeal (preimageClosedSubspace a Z))
-        hcart (selfPresentation B S hS V) hcU hcR hcRR)).toProjDescentData
-    (reesProjSource_eq_reesProjTarget_self B S hS V (centreIdeal (preimageClosedSubspace a Z))
-      hcart hcU hcR)
-  have hover : e₁.hom ≫ (reesGlueingData (centreIdeal (preimageClosedSubspace a Z)) hcart
-        (selfPresentation B S hS V) hcU hcR
-        (isEquivalenceRelation_post_reesProj (centreIdeal (preimageClosedSubspace a Z)) hcart
-          (selfPresentation B S hS V) hcU hcR hcRR)).toProjDescentData.toBase =
-      yoneda.map (reesProjChartHom (centreIdeal (preimageClosedSubspace a Z)) hcart
-        (selfPresentation B S hS V) hcU) := by
+    (reesGlueingData (centreIdeal ZV) hcart P hcU hcR
+      (isEquivalenceRelation_post_reesProj (centreIdeal ZV) hcart P hcU hcR
+        hcRR)).toProjDescentData
+    (reesProjSource_eq_reesProjTarget_self B S hS V (centreIdeal ZV) hcart hcU hcR)
+  have hover : e₁.hom ≫ (reesGlueingData (centreIdeal ZV) hcart P hcU hcR
+        (isEquivalenceRelation_post_reesProj (centreIdeal ZV) hcart P hcU hcR
+          hcRR)).toProjDescentData.toBase =
+      yoneda.map (reesProjChartHom (centreIdeal ZV) hcart P hcU) := by
     rw [he₁, ProjDescentData.chart_comp_toBase]
     exact Category.comp_id _
-  let E : schemeSpace (reesProjChart (centreIdeal (preimageClosedSubspace a Z)) hcart
-        (selfPresentation B S hS V) hcU) ≅
-      blowUpAlong' (preimageClosedSubspace a Z) (selfPresentation B S hS V) hcU hcR hcRR :=
+  let E : schemeSpace (reesProjChart (centreIdeal ZV) hcart P hcU) ≅
+      blowUpAlong' ZV P hcU hcR hcRR :=
     { hom := ObjectProperty.homMk e₁.hom
       inv := ObjectProperty.homMk e₁.inv
       hom_inv_id := ObjectProperty.hom_ext _ e₁.hom_inv_id
       inv_hom_id := ObjectProperty.hom_ext _ e₁.inv_hom_id }
-  have hEinv : E.inv ≫ schemeSpaceMap (reesProjChartHom (centreIdeal (preimageClosedSubspace a Z))
-        hcart (selfPresentation B S hS V) hcU) =
-      blowUpAlongHom' (preimageClosedSubspace a Z) (selfPresentation B S hS V) hcU hcR hcRR :=
+  have hEinv : E.inv ≫ schemeSpaceMap (reesProjChartHom (centreIdeal ZV) hcart P hcU) =
+      blowUpAlongHom' ZV P hcU hcR hcRR :=
     E.inv_comp_eq.2 <| Eq.symm <| ObjectProperty.hom_ext _ hover
   refine ⟨e₀ ≪≫ E.symm, ?_⟩
   rw [Iso.trans_hom, Iso.symm_hom, Category.assoc, hEinv, he₀]
@@ -304,7 +297,7 @@ Rees algebra.**  Transport of `Stacks.Blowup.iSup_opensRange_specAffineBlowupι`
 isomorphism. -/
 theorem iSup_opensRange_specAffineBlowupι_comp {R : Type u} [CommRing R] (I : Ideal R)
     {T : Scheme.{u}} (g : AlgebraicGeometry.Proj (reesGrading I) ≅ T) :
-    ⨆ r : I, (specAffineBlowupι I (r : R) r.property ≫ g.hom).opensRange = ⊤ := by
+    ⨆ r : I, (specAffineBlowupι I (r : R) r.2 ≫ g.hom).opensRange = ⊤ := by
   simp only [Scheme.Hom.opensRange_comp, ← Scheme.Hom.image_iSup,
     iSup_opensRange_specAffineBlowupι, Scheme.Hom.image_top_eq_opensRange,
     Scheme.Hom.opensRange_of_isIso]
@@ -315,7 +308,7 @@ def topAffineOpen (Y : Scheme.{u}) [IsAffine Y] : Y.affineOpens :=
 
 /-- The inclusion of the whole space of an affine scheme is an isomorphism. -/
 instance isIso_ι_topAffineOpen (Y : Scheme.{u}) [IsAffine Y] :
-    IsIso ((topAffineOpen Y).val.ι) :=
+    IsIso ((topAffineOpen Y).1.ι) :=
   inferInstanceAs (IsIso Y.topIso.hom)
 
 variable {Y : Scheme.{u}} [IsAffine Y] (J : Y.IdealSheafData)
@@ -343,7 +336,7 @@ theorem reesRelativeProjIsoProj_hom_comp :
     (reesRelativeProjIsoProj J).hom ≫ (reesSituation J).relativeProjToBase =
       toSpec (J.ideal (topAffineOpen Y)) ≫
         (Stacks.RelativeProj.isAffineOpen (topAffineOpen Y)).isoSpec.inv ≫
-          (topAffineOpen Y).val.ι := by
+          (topAffineOpen Y).1.ι := by
   have hw := (isPullback_blowUpChart J (topAffineOpen Y)).w
   rw [chartToOpen_eq] at hw
   have hhom : (reesRelativeProjIsoProj J).hom = blowUpChart J (topAffineOpen Y) ≫
@@ -371,11 +364,11 @@ theorem reesRelativeProjIsoProj_hom_comp :
 isomorphism with a named ideal `I` keeps the graded-ring instance on `Stacks.Blowup.reesGrading`
 small enough to be found when the sheaf of ideals is a large term. -/
 theorem exists_iso_proj_reesGrading_of_ideal_eq
-    (I : Ideal ↥Γ(Y, (topAffineOpen Y).val)) (hI : J.ideal (topAffineOpen Y) = I) :
+    (I : Ideal ↥Γ(Y, (topAffineOpen Y).1)) (hI : J.ideal (topAffineOpen Y) = I) :
     ∃ f : AlgebraicGeometry.Proj (reesGrading I) ≅ (reesSituation J).relativeProj,
       f.hom ≫ (reesSituation J).relativeProjToBase =
         toSpec I ≫ (Stacks.RelativeProj.isAffineOpen (topAffineOpen Y)).isoSpec.inv ≫
-          (topAffineOpen Y).val.ι := by
+          (topAffineOpen Y).1.ι := by
   subst hI
   exact ⟨reesRelativeProjIsoProj J, reesRelativeProjIsoProj_hom_comp J⟩
 
@@ -429,8 +422,6 @@ theorem toScheme_map_reesProjChartHom {X : AlgebraicSpaces B S hS}
 
 variable [HasSheafify (BigFppfOver.topology B S hS) (Type u)]
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance synthesis over the big fppf site's presheaf categories in this statement is slow
 omit [HasSheafify (BigFppfOver.topology B S hS) (Type u)] in
 /-- **Stacks 085R, the canonical isomorphism.**  Let `S` be a scheme, let `X` be an algebraic
 space over `S`, let `Z ⊆ X` be a closed subspace with quasi-coherent defining sheaf of ideals
@@ -465,7 +456,7 @@ theorem exists_iso_proj_reesGrading_affineChart
       (isCartesianOnAffineCharts_centreIdeal _) (selfPresentation B S hS V)).relativeProj)
     {q : W ⟶ schemeSpace V} {r : W ⟶ X'} (sq : IsPullback q r a b)
     (I : Ideal ↥Γ((BigFppfOver.toScheme B S hS).obj V,
-      (Stacks.Blowup.topAffineOpen ((BigFppfOver.toScheme B S hS).obj V)).val))
+      (Stacks.Blowup.topAffineOpen ((BigFppfOver.toScheme B S hS).obj V)).1))
     (hI : (reesChartIdeal (centreIdeal (preimageClosedSubspace a Z))
         (isCartesianOnAffineCharts_centreIdeal _) (selfPresentation B S hS V)).ideal
         (Stacks.Blowup.topAffineOpen ((BigFppfOver.toScheme B S hS).obj V)) = I) :
@@ -483,12 +474,10 @@ theorem exists_iso_proj_reesGrading_affineChart
           Stacks.Blowup.toSpec I ≫
             (Stacks.RelativeProj.isAffineOpen (Stacks.Blowup.topAffineOpen
               ((BigFppfOver.toScheme B S hS).obj V))).isoSpec.inv ≫
-              (Stacks.Blowup.topAffineOpen ((BigFppfOver.toScheme B S hS).obj V)).val.ι := by
+              (Stacks.Blowup.topAffineOpen ((BigFppfOver.toScheme B S hS).obj V)).1.ι := by
   obtain ⟨e, he⟩ := exists_iso_schemeSpace_reesProjChart_of_isEtale hb V ha hcU hcR hcRR sq
   exact ⟨e, he, Stacks.Blowup.exists_iso_proj_reesGrading_of_ideal_eq _ I hI⟩
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance synthesis over the big fppf site's presheaf categories in this statement is slow
 omit [HasSheafify (BigFppfOver.topology B S hS) (Type u)] in
 /-- **Stacks 085R, the affine open covering.**  In the situation of
 `AlgebraicGeometry.Space.exists_iso_proj_reesGrading_affineChart`, the scheme representing
@@ -516,7 +505,7 @@ theorem exists_iSup_opensRange_specAffineBlowupι_affineChart
       (isCartesianOnAffineCharts_centreIdeal _) (selfPresentation B S hS V)).relativeProj)
     {q : W ⟶ schemeSpace V} {r : W ⟶ X'} (sq : IsPullback q r a b)
     (I : Ideal ↥Γ((BigFppfOver.toScheme B S hS).obj V,
-      (Stacks.Blowup.topAffineOpen ((BigFppfOver.toScheme B S hS).obj V)).val))
+      (Stacks.Blowup.topAffineOpen ((BigFppfOver.toScheme B S hS).obj V)).1))
     (hI : (reesChartIdeal (centreIdeal (preimageClosedSubspace a Z))
         (isCartesianOnAffineCharts_centreIdeal _) (selfPresentation B S hS V)).ideal
         (Stacks.Blowup.topAffineOpen ((BigFppfOver.toScheme B S hS).obj V)) = I) :
@@ -534,14 +523,13 @@ theorem exists_iSup_opensRange_specAffineBlowupι_affineChart
           Stacks.Blowup.toSpec I ≫
             (Stacks.RelativeProj.isAffineOpen (Stacks.Blowup.topAffineOpen
               ((BigFppfOver.toScheme B S hS).obj V))).isoSpec.inv ≫
-              (Stacks.Blowup.topAffineOpen ((BigFppfOver.toScheme B S hS).obj V)).val.ι) ∧
+              (Stacks.Blowup.topAffineOpen ((BigFppfOver.toScheme B S hS).obj V)).1.ι) ∧
         (∀ c : I, _root_.AlgebraicGeometry.IsOpenImmersion
-            (Stacks.Blowup.specAffineBlowupι I (c : _) c.property ≫ f.hom)) ∧
-          ⨆ c : I,
-            (Stacks.Blowup.specAffineBlowupι I (c : _) c.property ≫ f.hom).opensRange = ⊤ := by
+            (Stacks.Blowup.specAffineBlowupι I (c : _) c.2 ≫ f.hom)) ∧
+          ⨆ c : I, (Stacks.Blowup.specAffineBlowupι I (c : _) c.2 ≫ f.hom).opensRange = ⊤ := by
   obtain ⟨e, he, f, hf⟩ :=
     exists_iso_proj_reesGrading_affineChart hb V ha hcU hcR hcRR sq I hI
-  exact ⟨e, he, f, hf, fun c => Stacks.Blowup.isOpenImmersion_specAffineBlowupι_comp I c.property f,
+  exact ⟨e, he, f, hf, fun c => Stacks.Blowup.isOpenImmersion_specAffineBlowupι_comp I c.2 f,
     Stacks.Blowup.iSup_opensRange_specAffineBlowupι_comp I f⟩
 
 end AlgebraicGeometry.Space

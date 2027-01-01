@@ -202,7 +202,7 @@ theorem swap_isDiagonalizable (hk : (2 : k) ≠ 0) :
 
 /-- Auxiliary multilinear map `(x : Fin 2 → V) ↦ x 0 ⊗ x 1`, used to build the
 antisymmetrising alternating map below. -/
-noncomputable def muMap : (Fin 2 → V) →ₘₗ[k] V ⊗[k] V where
+noncomputable def muMap : MultilinearMap k (fun _ : Fin 2 => V) (V ⊗[k] V) where
   toFun x := x 0 ⊗ₜ[k] x 1
   map_update_add' := by
     intro inst x i a b
@@ -217,10 +217,10 @@ noncomputable def muMap : (Fin 2 → V) →ₘₗ[k] V ⊗[k] V where
     intro inst x i c a
     fin_cases i
     · simp only [Function.update, Fin.isValue, Fin.zero_eta, ↓reduceDIte,
-        one_ne_zero, RingHom.id_apply]
+        one_ne_zero]
       rw [TensorProduct.smul_tmul']
     · simp only [Function.update, Fin.isValue, Fin.mk_one, zero_ne_one,
-        ↓reduceDIte, TensorProduct.tmul_smul, RingHom.id_apply]
+        ↓reduceDIte, TensorProduct.tmul_smul]
 
 /-- The alternating map `⋀²V → V ⊗ V` sending `![v, w] ↦ v ⊗ w − w ⊗ v`. -/
 noncomputable def alphaMap : V [⋀^Fin 2]→ₗ[k] (V ⊗[k] V) :=

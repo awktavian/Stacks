@@ -313,7 +313,7 @@ theorem isDeligneMumfordStack_of_forall_isRelativelyEtale_of_lt_cof
       ⋃ i, Set.range (AlgebraicStacks.pointsMap B S hS (f i))) :
     IsDeligneMumfordStack.{u, w} B S hS 𝒳.val.val :=
   isDeligneMumfordStack_of_forall_isRelativelyEtale.{u, w} B S hS 𝒳 Z
-    (B.contains_sigma_of_lt_cof hI _ fun i => (Z i).left.property) f hetale hft
+    (B.contains_sigma_of_lt_cof hI _ fun i => (Z i).left.2) f hetale hft
 
 variable (hZ : B.Contains (⊤_ Scheme.{u}))
 
@@ -452,7 +452,7 @@ theorem hasQuasiDMPresentation_of_isAbsolutelyQuasiDM (𝒳 : AlgebraicStacks.{u
     AlgebraicStacks.isQuasiDMOver_of_isAbsolutelyQuasiDM B S hS hZ 𝒳 h𝒳
   obtain ⟨U₀, a₀, ha₀sm, ha₀surj⟩ := exists_smooth_surjective_schemeStack.{u, w} B S hS 𝒳
   let := pointTopology B S hS (schemeFibredCategory B S hS U₀)
-  have hU₀ : ((BigFppfOver.toScheme B S hS).obj U₀).size < B.cutoff := U₀.left.property
+  have hU₀ : ((BigFppfOver.toScheme B S hS).obj U₀).size < B.cutoff := U₀.left.2
   have hc : (2 : Cardinal.{u}) ^ (2 : Cardinal.{u}) ^
       ((BigFppfOver.toScheme B S hS).obj U₀).size < B.cutoff :=
     B.cutoff_isStrongPrelimit (B.cutoff_isStrongPrelimit hU₀)
@@ -467,7 +467,7 @@ theorem hasQuasiDMPresentation_of_isAbsolutelyQuasiDM (𝒳 : AlgebraicStacks.{u
         IsFiniteTypePoint.{u, w} B S hS 𝒳 (AlgebraicStacks.pointsMap B S hS a₀
           ((pointsHomeomorphScheme B S hS U₀).symm v))}) =>
     exists_flat_isLocallyOfFinitePresentation_isLocallyQuasiFinite_chart_at_finiteTypePoint.{u, w}
-      B S hS 𝒳 h𝒳' U₀ a₀ ha₀sm ha₀surj _ i.property
+      B S hS 𝒳 h𝒳' U₀ a₀ ha₀sm ha₀surj _ i.2
   refine hasQuasiDMPresentation_of_forall_isLocallyQuasiFinite.{u, w} B S hS 𝒳 Z
     (B.contains_sigma_of_forall_size_le hI _ _ hc hsize) f hflat hlfp hlqf fun x hx => ?_
   obtain ⟨wx, hwx⟩ := ha₀surj x

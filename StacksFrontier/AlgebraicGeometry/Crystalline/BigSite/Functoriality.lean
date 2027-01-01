@@ -256,7 +256,7 @@ theorem isZariskiCovering_restrictOpenCover (A : Thickening S) {ι : Type (u + 1
     (hV : ∀ x : A.thickening.target.scheme, ∃ i, x ∈ V i) :
     IsZariskiCovering (A.restrictOpenCover V) := by
   refine ⟨fun i ↦ A.isCartesian_restrictOpenHom (V i), ?_⟩
-  change Presieve.ofArrows (fun i ↦ (V i).toScheme) (fun i ↦ (V i).ι) ∈ _
+  show Presieve.ofArrows (fun i ↦ (V i).toScheme) (fun i ↦ (V i).ι) ∈ _
   rw [Scheme.ofArrows_mem_precoverage_iff]
   refine ⟨fun x ↦ ?_, fun i ↦ inferInstance⟩
   obtain ⟨i, hi⟩ := hV x
@@ -271,14 +271,14 @@ the one below it**, on an affine open: the defining ideal of the thickened schem
 affine open `U` is the defining ideal of that of `C` over the image of `U`. -/
 theorem appIso_inv_mem_ideal_of_isAffineOpen (hq : IsCartesian q)
     (U : B.thickening.target.scheme.affineOpens)
-    {b : Γ(B.thickening.target.scheme, U.val)}
-    (hb : b ∈ B.thickening.target.ideal.obj (op U.val)) :
-    (q.targetHom.hom.appIso U.val).inv b ∈
-      C.thickening.target.ideal.obj (op (q.targetHom.hom ''ᵁ U.val)) := by
+    {b : Γ(B.thickening.target.scheme, U.1)}
+    (hb : b ∈ B.thickening.target.ideal.obj (op U.1)) :
+    (q.targetHom.hom.appIso U.1).inv b ∈
+      C.thickening.target.ideal.obj (op (q.targetHom.hom ''ᵁ U.1)) := by
   rw [B.thickening.ideal_eq_ker U,
     Scheme.ker_ideal_of_isPullback_of_isOpenImmersion
       C.thickening.immersion B.thickening.immersion q.sourceHom q.targetHom.hom hq.flip U] at hb
-  rwa [C.thickening.ideal_eq_ker ⟨_, U.property.image_of_isOpenImmersion _⟩]
+  rwa [C.thickening.ideal_eq_ker ⟨_, U.2.image_of_isOpenImmersion _⟩]
 
 /-- **The divided power ideal of a Cartesian open immersion of `CRIS(X/S)` is the restriction of
 the one below it.**  Membership in a quasi-coherent ideal subsheaf is local, so the affine case
@@ -291,7 +291,7 @@ theorem appIso_inv_mem_ideal (hq : IsCartesian q) (U : B.thickening.target.schem
   refine C.thickening.target.ideal.isSheaf (X := op (q.targetHom.hom ''ᵁ U)) _ ?_
   rintro _ ⟨y, hyU, rfl⟩
   obtain ⟨_, ⟨U₀, hU₀, rfl⟩, hyU₀, hU₀U⟩ :=
-    B.thickening.target.scheme.isBasis_affineOpens.exists_subset_of_mem_open hyU U.is_open'
+    B.thickening.target.scheme.isBasis_affineOpens.exists_subset_of_mem_open hyU U.2
   refine ⟨q.targetHom.hom ''ᵁ U₀, homOfLE (Set.image_mono hU₀U), ?_, ⟨y, hyU₀, rfl⟩⟩
   refine Set.mem_of_eq_of_mem ?_ (appIso_inv_mem_ideal_of_isAffineOpen q hq ⟨U₀, hU₀⟩
     (B.thickening.target.ideal.map_mem (homOfLE hU₀U).op hb))
@@ -346,7 +346,7 @@ theorem range_comp_le_range_targetHom :
     Set.range ((pullbackOpen q r).ι ≫ r.targetHom.hom).base ⊆
       Set.range q.targetHom.hom.base := by
   rintro _ ⟨x, rfl⟩
-  exact x.property
+  exact x.2
 
 /-- **The factorization of `r` through the open immersion `q` on ambient schemes**, over
 `Crystalline.GlobalCrystallineSituation.Thickening.pullbackOpen`. -/

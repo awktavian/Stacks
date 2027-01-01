@@ -63,8 +63,7 @@ variable (B : BigEtaleSite.{u})
 sites. -/
 private noncomputable def restrictionPullbackIso {S T : B.Scheme} (p : T ⟶ S) :=
   SmallEtale.restrictionPullbackBaseChangeIso B AddCommGrpCat.{max (u + 1) v} p
-    (@etaleAbelianInverseImageDirectImageAdj.{u, v} _ _ (B.inclusion.map p)
-      (Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} _))
+    (etaleAbelianInverseImageDirectImageAdj.{u, v} (B.inclusion.map p))
     (Functor.sheafAdjunctionContinuous _ _ _ _)
 
 /-- **The inverse image of the counit of `j_! ⊣ j^{-1}` to a scheme lying over `U` is
@@ -76,15 +75,11 @@ public theorem isIso_sheafPullback_map_counit_of_range_subset {S : B.Scheme} {U 
     (j : U ⟶ S.obj) [IsOpenImmersion j]
     (F : Sheaf S.obj.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) {T : B.Scheme}
     (p : T ⟶ S) (hp : Set.range (B.inclusion.map p).base ⊆ Set.range j.base) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} S.obj
     IsIso (((AlgebraicGeometry.smallEtaleBaseChange B p).sheafPullback
       AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B S.obj S.property)
       (SmallEtale.topology B T.obj T.property)).map
         ((SmallEtale.sheafEquiv B S.obj S.property AddCommGrpCat.{max (u + 1) v}).inverse.map
-          ((extensionByZeroAdj.{u, v} j).counit.app F))) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} S.obj
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (B.inclusion.obj T)
-  by
+          ((extensionByZeroAdj.{u, v} j).counit.app F))) := by
   have h : IsIso ((etaleAbelianInverseImage.{u, v} (B.inclusion.map p)).map
       ((extensionByZeroAdj.{u, v} j).counit.app F)) :=
     isIso_etaleAbelianInverseImage_map_counit_of_factors (B.inclusion.map p) j
@@ -103,15 +98,11 @@ public theorem isZero_sheafPullback_extensionByZero_of_disjoint {S : B.Scheme} {
     (j : U ⟶ S.obj) [Etale j]
     (G : Sheaf U.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) {T : B.Scheme}
     (p : T ⟶ S) (hp : Disjoint (Set.range (B.inclusion.map p).base) (Set.range j.base)) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} S.obj
     IsZero (((AlgebraicGeometry.smallEtaleBaseChange B p).sheafPullback
       AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B S.obj S.property)
       (SmallEtale.topology B T.obj T.property)).obj
         ((SmallEtale.sheafEquiv B S.obj S.property AddCommGrpCat.{max (u + 1) v}).inverse.obj
-          ((extensionByZero.{u, v} j).obj G))) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} S.obj
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (B.inclusion.obj T)
-  by
+          ((extensionByZero.{u, v} j).obj G))) := by
   let e := SmallEtale.sheafEquiv B T.obj T.property AddCommGrpCat.{max (u + 1) v}
   have h : IsZero ((etaleAbelianInverseImage.{u, v} (B.inclusion.map p)).obj
       ((extensionByZero.{u, v} j).obj G)) :=
@@ -132,39 +123,36 @@ public theorem isConstructibleEtaleAbelianSheaf_extensionByZero_etaleRestriction
     {X : Scheme.{u}} (hX : B.Contains X) {U : Scheme.{u}} (j : U ⟶ X) [IsOpenImmersion j]
     [QuasiCompact j] (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})
     (hF : IsConstructibleEtaleAbelianSheaf.{u, v} B X hX F) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
     IsConstructibleEtaleAbelianSheaf.{u, v} B X hX
-      ((extensionByZero.{u, v} j).obj ((etaleRestriction.{u, v} j).obj F)) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  by
+      ((extensionByZero.{u, v} j).obj ((etaleRestriction.{u, v} j).obj F)) := by
   intro W
   obtain ⟨s, hs⟩ := hF W
-  have : IsAffine W.val := W.property
+  have : IsAffine W.1 := W.2
   set R : Set X := Set.range j.base
   have hRo : IsOpen R := j.isOpenEmbedding.isOpen_range
-  have hRcon : Topology.IsConstructible (W.val.ι.base ⁻¹' R) := by
-    have hRc : IsCompact (W.val.ι.base ⁻¹' R) := by
+  have hRcon : Topology.IsConstructible (W.1.ι.base ⁻¹' R) := by
+    have hRc : IsCompact (W.1.ι.base ⁻¹' R) := by
       rw [← Scheme.Pullback.range_snd]
-      exact isCompact_range (pullback.snd j W.val.ι).base.hom.continuous
-    exact hRc.isConstructible (hRo.preimage W.val.ι.base.hom.continuous)
+      exact isCompact_range (pullback.snd j W.1.ι).base.hom.continuous
+    exact hRc.isConstructible (hRo.preimage W.1.ι.base.hom.continuous)
   -- The partition of `W` into the parts inside and outside `U`.
-  let A : Fin 2 → Set X := ![(W.val : Set X) ∩ R, (W.val : Set X) \ R]
+  let A : Fin 2 → Set X := ![(W.1 : Set X) ∩ R, (W.1 : Set X) \ R]
   have hlc : ∀ i, IsLocallyClosed (A i) := by
     intro i; fin_cases i
-    · exact (W.val.is_open'.inter hRo).isLocallyClosed
-    · exact W.val.is_open'.isLocallyClosed.inter hRo.isClosed_compl.isLocallyClosed
-  have hsub : ∀ i, A i ⊆ (W.val : Set X) := by
+    · exact (W.1.2.inter hRo).isLocallyClosed
+    · exact W.1.2.isLocallyClosed.inter hRo.isClosed_compl.isLocallyClosed
+  have hsub : ∀ i, A i ⊆ (W.1 : Set X) := by
     intro i; fin_cases i
     · exact Set.inter_subset_left
-    · exact Set.sdiff_subset
-  have hι : ∀ x : W.val.toScheme, W.val.ι.base x ∈ (W.val : Set X) := fun x => by
+    · exact Set.diff_subset
+  have hι : ∀ x : W.1.toScheme, W.1.ι.base x ∈ (W.1 : Set X) := fun x => by
     rw [← Scheme.Opens.range_ι]; exact ⟨x, rfl⟩
-  have hcon : ∀ i, Topology.IsConstructible (W.val.ι.base ⁻¹' A i) := by
+  have hcon : ∀ i, Topology.IsConstructible (W.1.ι.base ⁻¹' A i) := by
     intro i; fin_cases i
-    · have h : W.val.ι.base ⁻¹' ((W.val : Set X) ∩ R) = W.val.ι.base ⁻¹' R := by
+    · have h : W.1.ι.base ⁻¹' ((W.1 : Set X) ∩ R) = W.1.ι.base ⁻¹' R := by
         ext x; simp [hι x]
       exact (congrArg Topology.IsConstructible h).mpr hRcon
-    · have h : W.val.ι.base ⁻¹' ((W.val : Set X) \ R) = (W.val.ι.base ⁻¹' R)ᶜ := by
+    · have h : W.1.ι.base ⁻¹' ((W.1 : Set X) \ R) = (W.1.ι.base ⁻¹' R)ᶜ := by
         ext x; simp [hι x]
       exact (congrArg Topology.IsConstructible h).mpr hRcon.compl
   have hdisj : ∀ i k, i ≠ k → Disjoint (A i) (A k) := by
@@ -173,16 +161,16 @@ public theorem isConstructibleEtaleAbelianSheaf_extensionByZero_etaleRestriction
     · exact Set.disjoint_left.2 fun x hx hx' => hx'.2 hx.2
     · exact Set.disjoint_left.2 fun x hx hx' => hx.2 hx'.2
     · exact absurd rfl hik
-  have hcov : (W.val : Set X) = ⋃ i, A i := by
+  have hcov : (W.1 : Set X) = ⋃ i, A i := by
     ext x; simp [A, Fin.exists_fin_two]; tauto
-  let t := ConstructibleStratification.ofPartition B (B.obj X hX) W.val A hlc hsub hcon hdisj hcov
+  let t := ConstructibleStratification.ofPartition B (B.obj X hX) W.1 A hlc hsub hcon hdisj hcov
   -- The common refinement of the two stratifications works.
   refine ⟨s.inf t, fun k => ?_⟩
   obtain ⟨l, g, hg⟩ := ConstructibleStratification.inf_factorsThroughStrata_left s t k
   obtain ⟨m, g', hg'⟩ := ConstructibleStratification.inf_factorsThroughStrata_right s t k
   have hrange : Set.range (B.inclusion.map ((s.inf t).inclusion k)).base ⊆ A m := by
     rw [← hg', ConstructibleStratification.range_map_comp,
-      ← ConstructibleStratification.range_inclusion_ofPartition B (B.obj X hX) W.val A hlc hsub
+      ← ConstructibleStratification.range_inclusion_ofPartition B (B.obj X hX) W.1 A hlc hsub
         hcon hdisj hcov m]
     exact Set.image_subset_range _ _
   fin_cases m

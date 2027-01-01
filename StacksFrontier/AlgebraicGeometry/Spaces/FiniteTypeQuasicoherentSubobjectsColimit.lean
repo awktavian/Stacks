@@ -22,13 +22,6 @@ cocone of the finite type quasi-coherent submodules of `G` is a colimit cocone.
 * [Stacks Project, Tag 0829](https://stacks.math.columbia.edu/tag/0829)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -57,7 +50,7 @@ theorem nonempty_isColimit_finiteTypeQuasicoherentSubobjectCocone_of_isFinitePre
     Nonempty (IsColimit (finiteTypeQuasicoherentSubobjectCocone B S hS F hF G)) := by
   classical
   have hes : EssentiallySmall.{u} (smallEtaleRingedSite B S hS F hF).C := by
-    change EssentiallySmall.{u} (SmallEtale B S hS F)
+    show EssentiallySmall.{u} (SmallEtale B S hS F)
     infer_instance
   have hgr : IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS F hF) :=
     SheafOfModules.isGrothendieckAbelian_of_essentiallySmall _

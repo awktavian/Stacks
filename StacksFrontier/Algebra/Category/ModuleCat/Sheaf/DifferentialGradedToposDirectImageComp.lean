@@ -194,8 +194,8 @@ end Unital
 
 section Composition
 
-variable {X : RingedSite.{u₁, v₁, w}} {Y : RingedSite.{u₂, v₂, w}}
-  {Z : RingedSite.{u₃, v₃, w}}
+variable {X : RingedTopos.{v₁, u₁, w}} {Y : RingedTopos.{v₂, u₂, w}}
+  {Z : RingedTopos.{v₃, u₃, w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X.J.HasSheafCompose (CategoryTheory.forget RingCat.{w})]
   [X.J.HasSheafCompose (CategoryTheory.forget AddCommGrpCat.{w})]
@@ -331,7 +331,7 @@ theorem mulSheaf_toposPushforwardAlgebra_comp (n m : ℤ) :
           (GradedAlgebra.mulSheaf A.toGradedAlgebra n m)) :=
     (mulSheaf_toposPushforwardAlgebra _ _ n m).trans
       (congrArg (Stacks.MonoidalGraded.mapMul (toposDirectImageModules ψ))
-        (mulSheaf_toposPushforwardAlgebra (toposDirectImageModules φ) A n m))
+        (mulSheaf_toposPushforwardAlgebra _ A n m))
   rw [h1, mulSheaf_toposPushforwardAlgebra (toposDirectImageModules χ) A n m]
   exact mapMul_mapMul_comp_toposDirectImageCompIso φ ψ χ τ hτ _
 
@@ -526,8 +526,8 @@ end Composition
 
 section LiteralComposite
 
-variable {X : RingedSite.{u₁, v₁, w}} {Y : RingedSite.{u₂, v₂, w}}
-  {Z : RingedSite.{u₃, v₃, w}}
+variable {X : RingedTopos.{v₁, u₁, w}} {Y : RingedTopos.{v₂, u₂, w}}
+  {Z : RingedTopos.{v₃, u₃, w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X.J.HasSheafCompose (CategoryTheory.forget RingCat.{w})]
   [X.J.HasSheafCompose (CategoryTheory.forget AddCommGrpCat.{w})]

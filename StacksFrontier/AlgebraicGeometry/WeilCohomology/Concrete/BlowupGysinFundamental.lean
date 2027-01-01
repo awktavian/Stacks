@@ -184,7 +184,7 @@ theorem capTarget_smoothGysinClass_blowupHom :
   refine h.trans ?_
   have hsE : pullback.fst (Stacks.Blowup.blowUpToBase i.hom.left.ker) i.hom.left ≫
       Stacks.Blowup.blowUpToBase i.hom.left.ker ≫ X.obj.hom = (exceptionalObj i).obj.hom := by
-    change _ = pullback.snd _ _ ≫ Z.obj.hom
+    show _ = pullback.snd _ _ ≫ Z.obj.hom
     rw [pullback.condition_assoc, Over.w i.hom]
   have : LocallyOfFiniteType
       (X := Limits.pullback (Stacks.Blowup.blowUpToBase i.hom.left.ker) i.hom.left)
@@ -310,7 +310,7 @@ theorem codimensionGysin_blowupHom_closedSubschemeClass :
   swap
   · have hemp := isEmpty_dimPart_of_ne X.obj.hom hX ht
     have : IsEmpty (dimPartPiece (blowupObj i).obj.hom X.obj.hom (blowupHom i).hom.left n
-        t).toScheme := ⟨fun w ↦ hemp.false ⟨_, w.property⟩⟩
+        t).toScheme := ⟨fun w ↦ hemp.false ⟨_, w.2⟩⟩
     have := subsingleton_chowGroup_of_isEmpty (fieldChowSituation k)
       (dimPartPieceBase (blowupObj i).obj.hom X.obj.hom (blowupHom i).hom.left n t)
       ((n : ℤ) - r)

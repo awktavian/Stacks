@@ -213,7 +213,7 @@ hypothesis `ModuleCat.restrictScalarsId'` and
 theorem stalkCongr_self_hom_hom {a : Y} (h : a = a) :
     (Y.presheaf.stalkCongr (Inseparable.of_eq h)).hom.hom
       = RingHom.id (ToType (Y.presheaf.stalk a)) := by
-  simp
+  simpa using congrArg CommRingCat.Hom.hom (stalkCongr_hom_eq_eqToHom h)
 
 /-- **`modulesStalkFunctorCongr` at a self-equality of points, unfolded.**  Its definition
 substitutes one point for the other, so at an equality of a point with itself the substitution
@@ -398,7 +398,7 @@ theorem isIso_derivedBaseChangeComparison_stalk (sq : IsPullback i' g f i)
     IsIso (derivedBaseChangeComparison.{u, u, u, u, u} (i.stalkMap (g w)).hom
       ((X.presheaf.stalkCongr (Inseparable.of_eq hpt)).hom ≫ f.stalkMap (i' w)).hom
       (g.stalkMap w).hom (i'.stalkMap w).hom (stalkMap_ringHom_square sq w hpt)
-      L_g L_h alpha_g alpha_h).2.val := by
+      L_g L_h alpha_g alpha_h).2.1 := by
   let algRA : Algebra (ToType (X.presheaf.stalk (i (g w)))) (ToType (Z.presheaf.stalk (g w))) :=
     (i.stalkMap (g w)).hom.toAlgebra
   let algRR' : Algebra (ToType (X.presheaf.stalk (i (g w))))

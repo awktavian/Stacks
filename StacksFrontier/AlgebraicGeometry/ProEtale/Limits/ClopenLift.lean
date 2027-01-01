@@ -82,7 +82,7 @@ theorem isClopen_of_isConstructible [CompactSpace X] [T2Space X] {s : Set X}
 /-- The closed points of a topological space form a `T₁` subspace. -/
 theorem t1Space_closedPoints : T1Space (closedPoints X) :=
   ⟨fun x => by
-    refine isClosed_induced_iff.2 ⟨{(x : X)}, mem_closedPoints_iff.mp x.property, ?_⟩
+    refine isClosed_induced_iff.2 ⟨{(x : X)}, mem_closedPoints_iff.mp x.2, ?_⟩
     ext y
     simp [Subtype.ext_iff]⟩
 
@@ -106,10 +106,10 @@ variable [WLocalSpace X]
 from the closed points of `X` onto the space of connected components of `X`. -/
 def closedPointsComponentsHomeomorph : closedPoints X ≃ₜ ConnectedComponents X := by
   letI : SpectralSpace (closedPoints X) := spectralSpace_closedPoints
-  have huniq : ∀ x : X, ∃! x₀ : closedPoints X, x ⤳ x₀.val := by
+  have huniq : ∀ x : X, ∃! x₀ : closedPoints X, x ⤳ x₀.1 := by
     intro x
     obtain ⟨c, ⟨hc, hxc⟩, hunique⟩ := WLocalSpace.existsUnique_closedPoint_specializes x
-    exact ⟨⟨c, hc⟩, hxc, fun c' hc' => Subtype.ext (hunique c'.val ⟨c'.property, hc'⟩)⟩
+    exact ⟨⟨c, hc⟩, hxc, fun c' hc' => Subtype.ext (hunique c'.1 ⟨c'.2, hc'⟩)⟩
   have hbij := closedPoints_to_connectedComponents_bijective_of_unique_specialization
     WLocalSpace.isClosed_closedPoints huniq
   letI : T2Space (ConnectedComponents X) := (connectedComponents_isProfinite X).1
@@ -120,7 +120,7 @@ def closedPointsComponentsHomeomorph : closedPoints X ≃ₜ ConnectedComponents
 connected component. -/
 @[simp]
 theorem closedPointsComponentsHomeomorph_apply (c : closedPoints X) :
-    closedPointsComponentsHomeomorph c = ConnectedComponents.mk c.val := rfl
+    closedPointsComponentsHomeomorph c = ConnectedComponents.mk c.1 := rfl
 
 /-- The closed points of a w-local space form a Hausdorff space, being homeomorphic to the
 (profinite) space of connected components. -/
@@ -152,15 +152,15 @@ def closedPointsClopenLift (S : Clopens (closedPoints X)) : Clopens X where
   isClopen' := by
     have hS : IsClopen (closedPointsComponentsHomeomorph (X := X) ''
         (S : Set (closedPoints X))) :=
-      ⟨(closedPointsComponentsHomeomorph (X := X)).isClosedMap _ S.isClopen'.isClosed,
-        (closedPointsComponentsHomeomorph (X := X)).isOpenMap _ S.isClopen'.isOpen⟩
+      ⟨(closedPointsComponentsHomeomorph (X := X)).isClosedMap _ S.2.isClosed,
+        (closedPointsComponentsHomeomorph (X := X)).isOpenMap _ S.2.isOpen⟩
     exact hS.preimage ConnectedComponents.continuous_coe
 
 /-- A closed point lies in the lift of a clopen set of closed points exactly when it lies in
 that set. -/
 theorem mem_closedPointsClopenLift (S : Clopens (closedPoints X)) (c : closedPoints X) :
     (c : X) ∈ closedPointsClopenLift S ↔ c ∈ S := by
-  change ConnectedComponents.mk (c : X) ∈
+  show ConnectedComponents.mk (c : X) ∈
     closedPointsComponentsHomeomorph (X := X) '' (S : Set (closedPoints X)) ↔ c ∈ S
   rw [Set.mem_image]
   refine ⟨?_, fun hc => ⟨c, hc, rfl⟩⟩
@@ -171,9 +171,9 @@ theorem mem_closedPointsClopenLift (S : Clopens (closedPoints X)) (c : closedPoi
 /-- A point of a w-local space lies in the lift of a clopen set of closed points exactly when
 one of its closed specializations lies in that set. -/
 theorem mem_closedPointsClopenLift_iff_specialization (S : Clopens (closedPoints X)) (x : X) :
-    x ∈ closedPointsClopenLift S ↔ ∃ c : closedPoints X, x ⤳ c.val ∧ c ∈ S := by
+    x ∈ closedPointsClopenLift S ↔ ∃ c : closedPoints X, x ⤳ c.1 ∧ c ∈ S := by
   obtain ⟨c, ⟨hc, hxc⟩, huniq⟩ := WLocalSpace.existsUnique_closedPoint_specializes x
-  change ConnectedComponents.mk x ∈
+  show ConnectedComponents.mk x ∈
     closedPointsComponentsHomeomorph (X := X) '' (S : Set (closedPoints X)) ↔ _
   rw [connectedComponents_eq_of_specializes hxc]
   constructor
@@ -182,7 +182,7 @@ theorem mem_closedPointsClopenLift_iff_specialization (S : Clopens (closedPoints
     have hdc : d = ⟨c, hc⟩ := closedPointsComponentsHomeomorph.injective (by simpa using hdx)
     exact ⟨⟨c, hc⟩, hxc, by simpa [hdc] using hd⟩
   · rintro ⟨d, hxd, hd⟩
-    have hdc : d = ⟨c, hc⟩ := Subtype.ext (huniq d.val ⟨d.property, hxd⟩)
+    have hdc : d = ⟨c, hc⟩ := Subtype.ext (huniq d.1 ⟨d.2, hxd⟩)
     exact Set.mem_image _ _ _ |>.mpr ⟨⟨c, hc⟩, hdc ▸ hd, rfl⟩
 
 end ClopenLift
@@ -212,7 +212,7 @@ theorem mem_stratum_iff_vanishingPattern (E : Finset A)
     q ∈ locallyClosedPoints (stratumIdeal E i) (stratumOpenElement i.val) ↔
       (∀ a ∈ i.val, a ∉ q.asIdeal) ∧ ∀ a ∈ ((E : Set A) \ (i.val : Set A)), a ∈ q.asIdeal := by
   classical
-  change Ideal.span (↑(E \ i.val) : Set A) ≤ q.asIdeal ∧ i.val.prod id ∉ q.asIdeal ↔ _
+  show Ideal.span (↑(E \ i.val) : Set A) ≤ q.asIdeal ∧ i.val.prod id ∉ q.asIdeal ↔ _
   constructor
   · rintro ⟨hspan, hprod⟩
     rw [Ideal.IsPrime.prod_mem_iff] at hprod
@@ -243,7 +243,7 @@ theorem stratumLocalization_algebraMap_isUnit (E : Finset A)
 theorem localizationSubmonoid_avoids_stratum (I : Ideal A) (f s : A)
     (hs : s ∈ localizationSubmonoid I f) (q : PrimeSpectrum A)
     (hq : q ∈ locallyClosedPoints I f) : s ∉ q.asIdeal := by
-  have : q.asIdeal.IsPrime := q.isPrime
+  have : q.asIdeal.IsPrime := q.2
   set k := q.asIdeal.ResidueField
   let qbar : A ⧸ I →+* k := Ideal.Quotient.lift I (algebraMap A k)
     (fun x hx => Ideal.algebraMap_residueField_eq_zero.2 (hq.1 hx))
@@ -322,14 +322,14 @@ variable {A B : Type*} [CommRing A] [CommRing B] [WLocalSpace (PrimeSpectrum B)]
 /-- The closed points of `Spec B` lying over a given stratum of `E` form a clopen set. -/
 theorem stratumClosedPoints_isClopen (E : Finset A) (i : {E' : Finset A // E' ⊆ E}) :
     IsClopen {c : closedPoints (PrimeSpectrum B) |
-      PrimeSpectrum.comap f c.val ∈
+      PrimeSpectrum.comap f c.1 ∈
         locallyClosedPoints (stratumIdeal E i) (stratumOpenElement i.val)} :=
   closedPoints_preimage_isClopen_of_isConstructible (isConstructible_stratum_preimage f E i)
 
 /-- The clopen set of closed points of `Spec B` lying over a given stratum of `E`. -/
 def stratumClosedPointsClopen (E : Finset A) (i : {E' : Finset A // E' ⊆ E}) :
     Clopens (closedPoints (PrimeSpectrum B)) :=
-  ⟨{c | PrimeSpectrum.comap f c.val ∈
+  ⟨{c | PrimeSpectrum.comap f c.1 ∈
       locallyClosedPoints (stratumIdeal E i) (stratumOpenElement i.val)},
     stratumClosedPoints_isClopen f E i⟩
 
@@ -337,7 +337,7 @@ def stratumClosedPointsClopen (E : Finset A) (i : {E' : Finset A // E' ⊆ E}) :
 theorem existsUnique_stratum_closedPoint (E : Finset A) (c : closedPoints (PrimeSpectrum B)) :
     ∃! i : {E' : Finset A // E' ⊆ E}, c ∈ stratumClosedPointsClopen f E i := by
   simpa [stratumClosedPointsClopen] using existsUnique_stratum_for_prime (A := A) E
-    (PrimeSpectrum.comap f c.val)
+    (PrimeSpectrum.comap f c.1)
 
 /-- The strata cover the closed points of `Spec B`. -/
 theorem stratumClosedPoints_cover (E : Finset A) (c : closedPoints (PrimeSpectrum B)) :
@@ -354,26 +354,26 @@ lies over the corresponding stratum. -/
 theorem mem_stratumClopen_iff_closedSpecialization (E : Finset A)
     (i : {E' : Finset A // E' ⊆ E}) (x : PrimeSpectrum B) :
     x ∈ stratumClopen f E i ↔
-      ∃ c : closedPoints (PrimeSpectrum B), x ⤳ c.val ∧ c ∈ stratumClosedPointsClopen f E i :=
+      ∃ c : closedPoints (PrimeSpectrum B), x ⤳ c.1 ∧ c ∈ stratumClosedPointsClopen f E i :=
   mem_closedPointsClopenLift_iff_specialization _ x
 
 /-- The idempotent of `B` cutting out the stratum clopen of a vanishing pattern `i ⊆ E`. -/
 def stratumIdempotent (E : Finset A) (i : {E' : Finset A // E' ⊆ E}) : B :=
   Classical.choose
-    (PrimeSpectrum.exists_idempotent_basicOpen_eq_of_isClopen (stratumClopen f E i).isClopen')
+    (PrimeSpectrum.exists_idempotent_basicOpen_eq_of_isClopen (stratumClopen f E i).2)
 
 /-- The stratum idempotent is idempotent. -/
 theorem stratumIdempotent_isIdempotent (E : Finset A) (i : {E' : Finset A // E' ⊆ E}) :
     IsIdempotentElem (stratumIdempotent f E i) :=
   (Classical.choose_spec
-    (PrimeSpectrum.exists_idempotent_basicOpen_eq_of_isClopen (stratumClopen f E i).isClopen')).1
+    (PrimeSpectrum.exists_idempotent_basicOpen_eq_of_isClopen (stratumClopen f E i).2)).1
 
 /-- The stratum idempotent cuts out the stratum clopen. -/
 theorem basicOpen_stratumIdempotent (E : Finset A) (i : {E' : Finset A // E' ⊆ E}) :
     (stratumClopen f E i : Set (PrimeSpectrum B)) =
       (PrimeSpectrum.basicOpen (stratumIdempotent f E i)).carrier :=
   (Classical.choose_spec
-    (PrimeSpectrum.exists_idempotent_basicOpen_eq_of_isClopen (stratumClopen f E i).isClopen')).2
+    (PrimeSpectrum.exists_idempotent_basicOpen_eq_of_isClopen (stratumClopen f E i).2)).2
 
 /-- A prime lies in a stratum clopen exactly when the stratum idempotent is not in it. -/
 private theorem mem_stratumClopen_iff_idempotent_notMem (E : Finset A)
@@ -390,7 +390,7 @@ theorem stratumClopen_subset_restrictStratum (E₁ E₂ : Finset A) (h : E₁ �
   obtain ⟨c, hxc, hc⟩ := (mem_closedPointsClopenLift_iff_specialization _ x).mp hx
   refine (mem_closedPointsClopenLift_iff_specialization _ x).2 ⟨c, hxc, ?_⟩
   simpa [stratumClosedPointsClopen] using
-    locallyClosedPoints_restrictStratum E₁ E₂ h i (PrimeSpectrum.comap f c.val)
+    locallyClosedPoints_restrictStratum E₁ E₂ h i (PrimeSpectrum.comap f c.1)
       (by simpa [stratumClosedPointsClopen] using hc)
 
 /-- An inclusion of stratum clopens multiplies the corresponding idempotents to the smaller
@@ -404,8 +404,8 @@ theorem stratumIdempotent_mul_eq_of_clopen_subset (E₁ E₂ : Finset A)
   have hbasic : PrimeSpectrum.basicOpen (e₂ * e₁) = PrimeSpectrum.basicOpen e₂ := by
     refine SetLike.coe_injective ?_
     ext p
-    change (e₂ * e₁ ∉ p.asIdeal) ↔ e₂ ∉ p.asIdeal
-    rw [p.isPrime.mul_mem_iff_mem_or_mem]
+    show (e₂ * e₁ ∉ p.asIdeal) ↔ e₂ ∉ p.asIdeal
+    rw [p.2.mul_mem_iff_mem_or_mem]
     simp only [not_or]
     exact ⟨fun hp => hp.1, fun hp => ⟨hp, (mem_stratumClopen_iff_idempotent_notMem f E₁ i₁ p).1
       (h ((mem_stratumClopen_iff_idempotent_notMem f E₂ i₂ p).2 hp))⟩⟩
@@ -524,7 +524,7 @@ theorem quotientProductEquiv_symm_single_one (E : Finset A) (i : {E' : Finset A 
   refine e.injective ?_
   rw [e.apply_symm_apply]
   refine funext fun j => ?_
-  change _ = Ideal.Quotient.mk _ (stratumIdempotent f E i)
+  show _ = Ideal.Quotient.mk _ (stratumIdempotent f E i)
   rw [hcoord j]
   by_cases hji : j = i
   · subst j; simp

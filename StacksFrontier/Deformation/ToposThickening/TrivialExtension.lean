@@ -74,14 +74,14 @@ and `rw` rejects motives mixing the two, while the elaborator identifies them.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits TensorProduct
-open AlgebraicGeometry (RingedSite RingedToposHom)
+open AlgebraicGeometry (RingedTopos RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor)
 
 universe e v u w v' u' w'
 
 namespace Deformation.ToposThickening
 
-variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
+variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -100,10 +100,8 @@ noncomputable def idealSection (U : Y.Cᵒᵖ) (a : hi.I.val.obj U) :
   hi.incl.val.app U a
 
 /-- The structure map `q : O' ⟶ O`, on sections. -/
-noncomputable def structureApp (i : RingedToposHom X Y) (U : Y.Cᵒᵖ)
-    (r : (Stacks.SheafOfModules.Tensor.ringSheaf Y.O).obj.obj U) :
-    (Stacks.SheafOfModules.Tensor.ringSheaf
-      ((pushforwardCommRingFunctor i.toToposHom).obj X.O)).obj.obj U :=
+noncomputable def structureApp (i : RingedToposHom X Y) (U : Y.Cᵒᵖ) (r : (Stacks.SheafOfModules.Tensor.ringSheaf Y.O).obj.obj U) :
+    (Stacks.SheafOfModules.Tensor.ringSheaf ((pushforwardCommRingFunctor i.toToposHom).obj X.O)).obj.obj U :=
   ((show Stacks.SheafOfModules.Tensor.ringSheaf Y.O ⟶
       Stacks.SheafOfModules.Tensor.ringSheaf
         ((pushforwardCommRingFunctor i.toToposHom).obj X.O) from
@@ -178,8 +176,7 @@ theorem structureApp_idealSection (U : Y.Cᵒᵖ) (a : hi.I.val.obj U) :
   (hi.kernel U _).2 ⟨a, rfl⟩
 
 /-- The remainder `r - π^♯(q r)` of a section under the splitting lies in the ideal. -/
-theorem exists_idealSection_eq_sub (U : Y.Cᵒᵖ)
-    (r : (Stacks.SheafOfModules.Tensor.ringSheaf Y.O).obj.obj U) :
+theorem exists_idealSection_eq_sub (U : Y.Cᵒᵖ) (r : (Stacks.SheafOfModules.Tensor.ringSheaf Y.O).obj.obj U) :
     ∃ b : hi.I.val.obj U, idealSection hi U b = r - splitApp hi π U (structureApp i U r) := by
   refine (hi.kernel U _).1 ?_
   change structureApp i U (r - splitApp hi π U (structureApp i U r)) = 0
@@ -209,13 +206,11 @@ theorem trivializationDerivation_one (U : Y.Cᵒᵖ) : trivializationDerivation 
   rw [idealSection_trivializationDerivation, idealSection_zero, structureApp, map_one,
     splitApp, map_one, sub_self]
 
-theorem trivializationDerivation_add (U : Y.Cᵒᵖ)
-    (r s : (Stacks.SheafOfModules.Tensor.ringSheaf Y.O).obj.obj U) :
+theorem trivializationDerivation_add (U : Y.Cᵒᵖ) (r s : (Stacks.SheafOfModules.Tensor.ringSheaf Y.O).obj.obj U) :
     trivializationDerivation hi π U (r + s) =
       trivializationDerivation hi π U r + trivializationDerivation hi π U s := by
   refine idealSection_injective hi U ?_
-  rw [idealSection_add, idealSection_trivializationDerivation,
-    idealSection_trivializationDerivation,
+  rw [idealSection_add, idealSection_trivializationDerivation, idealSection_trivializationDerivation,
     idealSection_trivializationDerivation, structureApp, map_add, splitApp, map_add]
   abel
 
@@ -243,8 +238,7 @@ theorem trivializationDerivation_mul (U : Y.Cᵒᵖ)
 theorem trivializationDerivation_naturality {U V : Y.Cᵒᵖ} (f : U ⟶ V)
     (r : (Stacks.SheafOfModules.Tensor.ringSheaf Y.O).obj.obj U) :
     hi.I.val.map f (trivializationDerivation hi π U r) =
-      trivializationDerivation hi π V
-        (((Stacks.SheafOfModules.Tensor.ringSheaf Y.O).obj.map f).hom r) := by
+      trivializationDerivation hi π V (((Stacks.SheafOfModules.Tensor.ringSheaf Y.O).obj.map f).hom r) := by
   refine idealSection_injective hi V ?_
   rw [idealSection_naturality, idealSection_trivializationDerivation,
     idealSection_trivializationDerivation, map_sub, structureApp_naturality, splitApp_naturality]
@@ -276,7 +270,7 @@ while `SheafOfModules.restrictScalars` and the module categories reach it throug
 attribute block, local to this section, lists the definitions along the way between them. -/
 
 attribute [local implicit_reducible] SheafOfModules.unit PresheafOfModules.unit
-  CategoryTheory.ConcreteCategory.hom SheafOfModules.forget
+  CategoryTheory.ConcreteCategory.hom CategoryTheory.sheafCompose SheafOfModules.forget
   SheafOfModules.restrictScalars PresheafOfModules.restrictScalars ModuleCat.restrictScalars
   ModuleCat.RestrictScalars.obj' PresheafOfModules.restrictScalarsObj
 
@@ -290,8 +284,11 @@ variable [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}] [HasWeakSheafify Y.J A
 /-- The value of `c : I ⊗_O F ⟶ K` on a pure tensor of local sections. -/
 noncomputable def extensionPairing (U : Y.Cᵒᵖ) (a : hi.I.val.obj U) (m : F.val.obj U) :
     K.val.obj U :=
-  c.val.app U (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
-      ((pushforwardCommRingFunctor i.toToposHom).obj X.O)).unit.app
+  c.val.app U (((PresheafOfModules.sheafificationAdjunction
+      (R := Stacks.SheafOfModules.Tensor.ringSheaf
+        ((pushforwardCommRingFunctor i.toToposHom).obj X.O))
+      (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf
+        ((pushforwardCommRingFunctor i.toToposHom).obj X.O)).obj)).unit.app
       (PresheafOfModules.tensorObj hi.I.val F.val)).app U
     (a ⊗ₜ[((pushforwardCommRingFunctor i.toToposHom).obj X.O).obj.obj U] m))
 
@@ -303,8 +300,11 @@ private theorem extensionPairing_eq_add {U : Y.Cᵒᵖ} {a a₁ a₂ : hi.I.val.
         a₂ ⊗ₜ[((pushforwardCommRingFunctor i.toToposHom).obj X.O).obj.obj U] m₂) :
     extensionPairing hi F K c U a m =
       extensionPairing hi F K c U a₁ m₁ + extensionPairing hi F K c U a₂ m₂ :=
-  (congrArg (fun z => c.val.app U (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
-      ((pushforwardCommRingFunctor i.toToposHom).obj X.O)).unit.app
+  (congrArg (fun z => c.val.app U (((PresheafOfModules.sheafificationAdjunction
+      (R := Stacks.SheafOfModules.Tensor.ringSheaf
+        ((pushforwardCommRingFunctor i.toToposHom).obj X.O))
+      (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf
+        ((pushforwardCommRingFunctor i.toToposHom).obj X.O)).obj)).unit.app
       (PresheafOfModules.tensorObj hi.I.val F.val)).app U z)) h).trans
     ((congrArg (c.val.app U) (map_add _ _ _)).trans (map_add _ _ _))
 
@@ -316,8 +316,11 @@ private theorem extensionPairing_eq_smul {U : Y.Cᵒᵖ}
     (h : a ⊗ₜ[((pushforwardCommRingFunctor i.toToposHom).obj X.O).obj.obj U] m =
       r • (a' ⊗ₜ[((pushforwardCommRingFunctor i.toToposHom).obj X.O).obj.obj U] m')) :
     extensionPairing hi F K c U a m = r • extensionPairing hi F K c U a' m' :=
-  (congrArg (fun z => c.val.app U (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
-      ((pushforwardCommRingFunctor i.toToposHom).obj X.O)).unit.app
+  (congrArg (fun z => c.val.app U (((PresheafOfModules.sheafificationAdjunction
+      (R := Stacks.SheafOfModules.Tensor.ringSheaf
+        ((pushforwardCommRingFunctor i.toToposHom).obj X.O))
+      (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf
+        ((pushforwardCommRingFunctor i.toToposHom).obj X.O)).obj)).unit.app
       (PresheafOfModules.tensorObj hi.I.val F.val)).app U z)) h).trans
     ((congrArg (c.val.app U) (map_smul _ _ _)).trans (map_smul _ _ _))
 
@@ -325,8 +328,11 @@ private theorem extensionPairing_eq_smul {U : Y.Cᵒᵖ}
 private theorem extensionPairing_eq_zero {U : Y.Cᵒᵖ} {a : hi.I.val.obj U} {m : F.val.obj U}
     (h : a ⊗ₜ[((pushforwardCommRingFunctor i.toToposHom).obj X.O).obj.obj U] m = 0) :
     extensionPairing hi F K c U a m = 0 :=
-  (congrArg (fun z => c.val.app U (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
-      ((pushforwardCommRingFunctor i.toToposHom).obj X.O)).unit.app
+  (congrArg (fun z => c.val.app U (((PresheafOfModules.sheafificationAdjunction
+      (R := Stacks.SheafOfModules.Tensor.ringSheaf
+        ((pushforwardCommRingFunctor i.toToposHom).obj X.O))
+      (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf
+        ((pushforwardCommRingFunctor i.toToposHom).obj X.O)).obj)).unit.app
       (PresheafOfModules.tensorObj hi.I.val F.val)).app U z)) h).trans
     ((congrArg (c.val.app U) (map_zero _)).trans (map_zero _))
 
@@ -349,8 +355,7 @@ theorem extensionPairing_zero_left (U : Y.Cᵒᵖ) (m : F.val.obj U) :
   extensionPairing_eq_zero hi F K c (TensorProduct.zero_tmul _ m)
 
 theorem extensionPairing_smul_left (U : Y.Cᵒᵖ)
-    (r : (Stacks.SheafOfModules.Tensor.ringSheaf
-      ((pushforwardCommRingFunctor i.toToposHom).obj X.O)).obj.obj U)
+    (r : (Stacks.SheafOfModules.Tensor.ringSheaf ((pushforwardCommRingFunctor i.toToposHom).obj X.O)).obj.obj U)
     (a : hi.I.val.obj U) (m : F.val.obj U) :
     extensionPairing hi F K c U (r • a) m = r • extensionPairing hi F K c U a m :=
   extensionPairing_eq_smul hi F K c
@@ -358,8 +363,7 @@ theorem extensionPairing_smul_left (U : Y.Cᵒᵖ)
       (R' := ((pushforwardCommRingFunctor i.toToposHom).obj X.O).obj.obj U) r a m).symm
 
 theorem extensionPairing_smul_right (U : Y.Cᵒᵖ)
-    (r : (Stacks.SheafOfModules.Tensor.ringSheaf
-      ((pushforwardCommRingFunctor i.toToposHom).obj X.O)).obj.obj U)
+    (r : (Stacks.SheafOfModules.Tensor.ringSheaf ((pushforwardCommRingFunctor i.toToposHom).obj X.O)).obj.obj U)
     (a : hi.I.val.obj U) (m : F.val.obj U) :
     extensionPairing hi F K c U a (r • m) = r • extensionPairing hi F K c U a m :=
   extensionPairing_eq_smul hi F K c
@@ -372,10 +376,12 @@ theorem extensionPairing_naturality {U V : Y.Cᵒᵖ} (f : U ⟶ V) (a : hi.I.va
       extensionPairing hi F K c V (hi.I.val.map f a) (F.val.map f m) :=
   (PresheafOfModules.naturality_apply c.val f _).symm.trans
     (congrArg (c.val.app V)
-      (PresheafOfModules.naturality_apply
-        ((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
-          ((pushforwardCommRingFunctor i.toToposHom).obj X.O)).unit.app
-          (PresheafOfModules.tensorObj hi.I.val F.val)) f _).symm)
+      (PresheafOfModules.naturality_apply ((PresheafOfModules.sheafificationAdjunction
+        (R := Stacks.SheafOfModules.Tensor.ringSheaf
+          ((pushforwardCommRingFunctor i.toToposHom).obj X.O))
+        (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf
+          ((pushforwardCommRingFunctor i.toToposHom).obj X.O)).obj)).unit.app
+        (PresheafOfModules.tensorObj hi.I.val F.val)) f _).symm)
 
 end Pairing
 
@@ -384,7 +390,7 @@ end Pairing
 section TrivialExtension
 
 attribute [local implicit_reducible] SheafOfModules.unit PresheafOfModules.unit
-  CategoryTheory.ConcreteCategory.hom SheafOfModules.forget
+  CategoryTheory.ConcreteCategory.hom CategoryTheory.sheafCompose SheafOfModules.forget
   SheafOfModules.restrictScalars PresheafOfModules.restrictScalars ModuleCat.restrictScalars
   ModuleCat.RestrictScalars.obj' PresheafOfModules.restrictScalarsObj
 
@@ -419,8 +425,7 @@ noncomputable def trivialExtensionModule :
 
 /-- The sections of the trivial extension over `U` are the pairs `F(U) × K(U)`, on which a
 section `r` of `O'` acts by `r · (m, k) = (q r · m, q r · k + c(d r ⊗ m))`. -/
-theorem trivialExtensionModule_smul (U : Y.Cᵒᵖ)
-    (r : (Stacks.SheafOfModules.Tensor.ringSheaf Y.O).obj.obj U)
+theorem trivialExtensionModule_smul (U : Y.Cᵒᵖ) (r : (Stacks.SheafOfModules.Tensor.ringSheaf Y.O).obj.obj U)
     (z : (trivialExtensionModule hi π F K c).val.obj U) :
     r • z = (structureApp i U r • z.1, structureApp i U r • z.2 +
       extensionPairing hi F K c U (trivializationDerivation hi π U r) z.1) :=
@@ -459,8 +464,7 @@ noncomputable def trivialExtensionInr :
         map_add' := fun a b => Prod.ext (add_zero 0).symm rfl
         map_smul' := fun r k => ?_ }
     naturality := ?_ }⟩
-  · refine (Prod.ext (smul_zero _).symm ?_).trans
-      (trivialExtensionModule_smul hi π F K c U r _).symm
+  · refine (Prod.ext (smul_zero _).symm ?_).trans (trivialExtensionModule_smul hi π F K c U r _).symm
     change @HSMul.hSMul _ (K.val.obj U) (K.val.obj U) instHSMul (structureApp i U r) k =
       @HSMul.hSMul _ (K.val.obj U) (K.val.obj U) instHSMul (structureApp i U r) k +
         extensionPairing hi F K c U (trivializationDerivation hi π U r) 0
@@ -594,7 +598,7 @@ the ideal acts on `(m, k)` by `(q a · m, q a · k + c(d a ⊗ m)) = (0, c(a ⊗
 the ideal and `d` is the identity on it. -/
 theorem trivialExtension_extensionActionMap
     [HasSheafify Y.J AddCommGrpCat.{w'}] :
-    (extensionActionMap hi (trivialExtension hi π F K c)).val = c := by
+    (extensionActionMap hi (trivialExtension hi π F K c)).1 = c := by
   refine extensionActionMap_unique hi _ c fun U a x => ?_
   refine Prod.ext ?_ ?_
   · refine Eq.trans ?_ (trivialExtensionModule_smul_fst hi π F K c U (idealSection hi U a) x).symm
@@ -611,7 +615,7 @@ end TrivialExtension
 section TrivialExtensionClass
 
 attribute [local implicit_reducible] SheafOfModules.unit PresheafOfModules.unit
-  CategoryTheory.ConcreteCategory.hom SheafOfModules.forget
+  CategoryTheory.ConcreteCategory.hom CategoryTheory.sheafCompose SheafOfModules.forget
   SheafOfModules.restrictScalars PresheafOfModules.restrictScalars ModuleCat.restrictScalars
   ModuleCat.RestrictScalars.obj' PresheafOfModules.restrictScalarsObj
 
@@ -678,8 +682,7 @@ trivialization it is a split short exact sequence, and a short exact sequence wh
 a retraction `ρ` has zero class, the class being killed by precomposition with that map. -/
 theorem underlyingExtensionClass_trivialExtension
     [HasExt.{e} (SheafOfModules.{w'}
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-        ((pushforwardCommRingFunctor i.toToposHom).obj X.O)))] :
+      (Stacks.SheafOfModules.Tensor.ringSheaf ((pushforwardCommRingFunctor i.toToposHom).obj X.O)))] :
     underlyingExtensionClass i hi π F K (trivialExtension hi π F K c) = 0 := by
   let S := splitExtension i hi π F K (trivialExtension hi π F K c)
   have hS : S.ShortExact := splitExtension_shortExact i hi π F K (trivialExtension hi π F K c)
@@ -701,7 +704,7 @@ end TrivialExtensionClass
 section ExtensionClassBijection
 
 attribute [local implicit_reducible] SheafOfModules.unit PresheafOfModules.unit
-  CategoryTheory.ConcreteCategory.hom SheafOfModules.forget
+  CategoryTheory.ConcreteCategory.hom CategoryTheory.sheafCompose SheafOfModules.forget
   SheafOfModules.restrictScalars PresheafOfModules.restrictScalars ModuleCat.restrictScalars
   ModuleCat.RestrictScalars.obj' PresheafOfModules.restrictScalarsObj
   Stacks.SheafOfModules.Tensor.ringSheaf
@@ -715,8 +718,7 @@ variable [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}] [HasWeakSheafify Y.J A
     (Stacks.SheafOfModules.Tensor.ringSheaf ((pushforwardCommRingFunctor i.toToposHom).obj X.O)))]
   [HasExt.{e} (SheafOfModules.{w'} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))]
 
-omit [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}] [HasWeakSheafify Y.J AddCommGrpCat.{w'}]
-  [HasSheafify Y.J AddCommGrpCat.{w'}]
+omit [HasSheafify Y.J AddCommGrpCat.{w'}]
   [HasExt.{e} (SheafOfModules.{w'}
     (Stacks.SheafOfModules.Tensor.ringSheaf ((pushforwardCommRingFunctor i.toToposHom).obj X.O)))]
   [HasExt.{e} (SheafOfModules.{w'} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))] in
@@ -780,10 +782,8 @@ theorem splitRestrictionExtHom_extClass_of_hom
       (Stacks.SheafOfModules.Tensor.ringSheaf ((pushforwardCommRingFunctor i.toToposHom).obj X.O))}
     {f : K ⟶ N} {g : N ⟶ F} {w' : f ≫ g = 0}
     (hS : (ShortComplex.mk f g w').ShortExact) (v : (splitRestriction i hi π).obj H ⟶ N)
-    (hv : (splitRestriction i hi π).map a ≫ v =
-      (splitRestrictionRestrictScalarsIso i hi π K).hom ≫ f)
-    (hv' : v ≫ g =
-      (splitRestriction i hi π).map b ≫ (splitRestrictionRestrictScalarsIso i hi π F).hom) :
+    (hv : (splitRestriction i hi π).map a ≫ v = (splitRestrictionRestrictScalarsIso i hi π K).hom ≫ f)
+    (hv' : v ≫ g = (splitRestriction i hi π).map b ≫ (splitRestrictionRestrictScalarsIso i hi π F).hom) :
     splitRestrictionExtHom hi π F K hT.extClass = hS.extClass := by
   have hnat := ShortComplex.ShortExact.extClass_naturality
     (hT.map_of_exact (splitRestriction i hi π)) hS
@@ -853,7 +853,7 @@ end ExtensionClassBijection
 section Remark
 
 attribute [local implicit_reducible] SheafOfModules.unit PresheafOfModules.unit
-  CategoryTheory.ConcreteCategory.hom SheafOfModules.forget
+  CategoryTheory.ConcreteCategory.hom CategoryTheory.sheafCompose SheafOfModules.forget
   SheafOfModules.restrictScalars PresheafOfModules.restrictScalars ModuleCat.restrictScalars
   ModuleCat.RestrictScalars.obj' PresheafOfModules.restrictScalarsObj
   Stacks.SheafOfModules.Tensor.ringSheaf
@@ -891,7 +891,7 @@ theorem trivialExtension_bijective_underlyingExtensionClass
         (z : (trivialExtensionModule hi π F K c).val.obj U),
         r • z = (structureApp i U r • z.1, structureApp i U r • z.2 +
           extensionPairing hi F K c U (trivializationDerivation hi π U r) z.1)) ∧
-      (extensionActionMap hi (trivialExtension hi π F K c)).val = c ∧
+      (extensionActionMap hi (trivialExtension hi π F K c)).1 = c ∧
       (∀ E : Abelian.YonedaExtension
           ((SheafOfModules.restrictScalars
             (show Stacks.SheafOfModules.Tensor.ringSheaf Y.O ⟶
@@ -906,7 +906,7 @@ theorem trivialExtension_bijective_underlyingExtensionClass
         underlyingExtensionClass i hi π F K E =
           splitRestrictionExtHom hi π F K (extensionClass F K E)) ∧
       Function.Bijective (fun ξ : FixedActionExtensionClass.{_, _, _, _, _, _, e} hi F K c =>
-        splitRestrictionExtHom hi π F K ξ.val) ∧
+        splitRestrictionExtHom hi π F K ξ.1) ∧
       (∀ η : Abelian.Ext F K 1, ∃ E : Abelian.YonedaExtension
           ((SheafOfModules.restrictScalars
             (show Stacks.SheafOfModules.Tensor.ringSheaf Y.O ⟶
@@ -918,7 +918,7 @@ theorem trivialExtension_bijective_underlyingExtensionClass
       Stacks.SheafOfModules.Tensor.ringSheaf
         ((pushforwardCommRingFunctor i.toToposHom).obj X.O) from
     (sheafCompose Y.J (forget₂ CommRingCat RingCat)).map i.fSharp)).obj K) 0,
-        (extensionActionMap hi E).val = c ∧ underlyingExtensionClass i hi π F K E = η) ∧
+        (extensionActionMap hi E).1 = c ∧ underlyingExtensionClass i hi π F K E = η) ∧
       (∀ E E' : Abelian.YonedaExtension
           ((SheafOfModules.restrictScalars
             (show Stacks.SheafOfModules.Tensor.ringSheaf Y.O ⟶
@@ -930,7 +930,7 @@ theorem trivialExtension_bijective_underlyingExtensionClass
       Stacks.SheafOfModules.Tensor.ringSheaf
         ((pushforwardCommRingFunctor i.toToposHom).obj X.O) from
     (sheafCompose Y.J (forget₂ CommRingCat RingCat)).map i.fSharp)).obj K) 0,
-        (extensionActionMap hi E).val = c → (extensionActionMap hi E').val = c →
+        (extensionActionMap hi E).1 = c → (extensionActionMap hi E').1 = c →
         underlyingExtensionClass i hi π F K E = underlyingExtensionClass i hi π F K E' →
         ∃ φ : E.Z.left ≅ E'.Z.left, E.f ≫ φ.hom = E'.f ∧ φ.hom ≫ E'.g = E.g) ∧
       underlyingExtensionClass i hi π F K (trivialExtension hi π F K c) = 0 := by
@@ -944,8 +944,8 @@ theorem trivialExtension_bijective_underlyingExtensionClass
     underlyingExtensionClass_eq_splitRestrictionExtHom hi π F K E
   have hact := trivialExtension_extensionActionMap hi π F K c
   have htriv := underlyingExtensionClass_trivialExtension.{e} hi π F K c
-  have hinj : Function.Injective
-      (fun ξ : FixedActionExtensionClass.{_, _, _, _, _, _, e} hi F K c => Φ ξ.val) := by
+  have hinj : Function.Injective (fun ξ : FixedActionExtensionClass.{_, _, _, _, _, _, e} hi F K c =>
+      Φ ξ.1) := by
     rintro ⟨x₁, hx₁⟩ ⟨x₂, hx₂⟩ h
     change Φ x₁ = Φ x₂ at h
     obtain ⟨a, ha⟩ := (exists_extensionActionMap_eq_iff_exists_add_mapExtAddHom hi ⟨x₁, hx₁⟩ x₂).1
@@ -962,13 +962,13 @@ theorem trivialExtension_bijective_underlyingExtensionClass
     have hx : x₁ = x₁ + R.mapExtAddHom F K 1 0 := by rw [map_zero, add_zero]
     exact Subtype.ext hx
   have hsurj : Function.Surjective
-      (fun ξ : FixedActionExtensionClass.{_, _, _, _, _, _, e} hi F K c => Φ ξ.val) := by
+      (fun ξ : FixedActionExtensionClass.{_, _, _, _, _, _, e} hi F K c => Φ ξ.1) := by
     intro η
     let b : FixedActionExtensionClass.{_, _, _, _, _, _, e} hi F K c :=
       ⟨extensionClass F K (trivialExtension hi π F K c), trivialExtension hi π F K c, hact, rfl⟩
-    refine ⟨⟨b.val + R.mapExtAddHom F K 1 η,
+    refine ⟨⟨b.1 + R.mapExtAddHom F K 1 η,
       (exists_extensionActionMap_eq_iff_exists_add_mapExtAddHom hi b _).2 ⟨η, rfl⟩⟩, ?_⟩
-    change Φ (b.val + R.mapExtAddHom F K 1 η) = η
+    change Φ (b.1 + R.mapExtAddHom F K 1 η) = η
     rw [map_add, splitRestrictionExtHom_mapExtAddHom]
     change Φ (extensionClass F K (trivialExtension hi π F K c)) + η = η
     rw [← hfac]

@@ -127,10 +127,10 @@ global sections: a compatible family of sections is determined by its value over
 theorem subsingleton_sections_of_subsingleton_top {X : Scheme.{u}} (M : X.Modules)
     (h : Subsingleton (M.val.obj (op ⊤))) : Subsingleton M.sections := by
   refine ⟨fun s t => Subtype.ext (funext fun U => ?_)⟩
-  have hs := s.property (homOfLE (le_top : U.unop ≤ ⊤)).op
-  have ht := t.property (homOfLE (le_top : U.unop ≤ ⊤)).op
+  have hs := s.2 (homOfLE (le_top : U.unop ≤ ⊤)).op
+  have ht := t.2 (homOfLE (le_top : U.unop ≤ ⊤)).op
   rw [← hs, ← ht]
-  exact congrArg _ (h.elim (s.val (op ⊤)) (t.val (op ⊤)))
+  exact congrArg _ (h.elim (s.1 (op ⊤)) (t.1 (op ⊤)))
 
 /-! ### The comparison `𝒪_X ⟶ g_*𝒪_{X'}` of abelian sheaves -/
 
@@ -148,7 +148,7 @@ theorem isIso_structureSheafToAbelianPushforward {X' X : Scheme.{u}} (g : X' ⟶
     (hg : IsIso g.c) : IsIso (structureSheafToAbelianPushforward g) := by
   have h : IsIso ((sheafToPresheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}).map
       (structureSheafToAbelianPushforward g)) := by
-    change IsIso (Functor.whiskerRight g.c (forget₂ CommRingCat.{u} RingCat.{u} ⋙
+    show IsIso (Functor.whiskerRight g.c (forget₂ CommRingCat.{u} RingCat.{u} ⋙
       forget₂ RingCat.{u} AddCommGrpCat.{u}))
     infer_instance
   exact isIso_of_reflects_iso _ (sheafToPresheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u})
@@ -186,7 +186,7 @@ theorem isZero_rightDerived_evaluation_two_of_isModification (A : Type u) [CommR
       X' := X
       g := 𝟙 X
       modification' := by
-        change IsModification (𝟙 X ≫ f)
+        show IsModification (𝟙 X ≫ f)
         rw [Category.id_comp]
         exact hf
       normal := inferInstanceAs (IsNormal X) }
@@ -262,7 +262,7 @@ theorem subsingleton_sections_rightDerived_one_of_isZero {X' X : Scheme.{u}} (g 
 module over itself. -/
 def unitSmul (X : Scheme.{u}) (r : Γ(X, ⊤)) :
     SheafOfModules.unit X.ringCatSheaf ⟶ SheafOfModules.unit X.ringCatSheaf :=
-  (Stacks.SheafOfModules.terminalSectionToEnd X.ringCatSheaf ⊤ isTerminalTop r).asHom.app _
+  (Stacks.SheafOfModules.terminalSectionToEnd X.ringCatSheaf ⊤ isTerminalTop r).app _
 
 /-- Taking global sections is linear over the global functions, for the linear structure on
 sheaves of modules given by multiplication by global functions. -/
@@ -308,7 +308,7 @@ theorem unitSmul_comp_structureSheafToAbelianPushforward {X' X : Scheme.{u}} (g 
       structureSheafToAbelianPushforward g ≫ (abelianPushforward.{u, u} g.base).map
         ((SheafOfModules.toSheaf X'.ringCatSheaf).map (unitSmul X' (g.appTop r))) := by
   ext U s
-  change g.c.app U (X.presheaf.map (isTerminalTop.from U.unop).op r *
+  show g.c.app U (X.presheaf.map (isTerminalTop.from U.unop).op r *
       (show ↑(X.presheaf.obj U) from s)) =
     X'.presheaf.map (isTerminalTop.from ((Opens.map g.base).obj U.unop)).op (g.appTop r) *
       (show ↑(X'.presheaf.obj (op ((Opens.map g.base).obj U.unop))) from

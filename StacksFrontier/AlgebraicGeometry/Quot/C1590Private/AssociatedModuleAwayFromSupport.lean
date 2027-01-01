@@ -85,8 +85,8 @@ theorem appTop_topIso_inv_eq_mul {X : Scheme.{u}} (p₁ : Z ⟶ W.toScheme) (p�
     p₁.appTop (W.topIso.inv s) = p₁.appTop (W.topIso.inv t) * p₂.appTop (g.appLE U₀ ⊤ hg f) := by
   have hle : ⊤ ≤ (p₁ ≫ W.ι) ⁻¹ᵁ (W ⊓ U₀) := by
     intro x _
-    refine ⟨(p₁ x).property, ?_⟩
-    change (p₁ ≫ W.ι) x ∈ U₀
+    refine ⟨(p₁ x).2, ?_⟩
+    show (p₁ ≫ W.ι) x ∈ U₀
     rw [hc]
     exact hg (Set.mem_univ (p₂ x))
   have e {Y : Scheme.{u}} (g' : Y ⟶ T) (q : Z ⟶ Y) (U : T.Opens) (hg' : ⊤ ≤ g' ⁻¹ᵁ U)
@@ -176,7 +176,7 @@ theorem associatedModule_map_comp_eq_of_eq_mul (M : T.Modules)
       ((adj.homEquiv_naturality_left ι _).trans
         (congrArg (ι ≫ ·) (homEquiv_associatedModuleUnitToUnit_comp B T hT _))).symm))
   ext W x
-  change (B.inclusion.map (pullback.fst ((SmallEtale.opensToSmallEtale B T hT).obj W).obj.hom
+  show (B.inclusion.map (pullback.fst ((SmallEtale.opensToSmallEtale B T hT).obj W).obj.hom
       W₀.obj.hom)).appTop.hom (W.topIso.inv.hom (tt.val.app (op W) x)) =
     (B.inclusion.map (pullback.fst ((SmallEtale.opensToSmallEtale B T hT).obj W).obj.hom
       W₀.obj.hom)).appTop.hom (W.topIso.inv.hom (ι.val.app (op W) x)) *
@@ -227,7 +227,7 @@ theorem associatedModule_map_app_eq_smul_of_eq_mul (M : T.Modules)
     (B.inclusion.map (pullback.fst W₀.obj.hom W₀.obj.hom)).appTop.hom y' *
       (B.inclusion.map (pullback.snd W₀.obj.hom W₀.obj.hom)).appTop.hom a at hk
   rw [LinearMap.map_smul]
-  change (show Γ(W₀.obj.left.obj, ⊤) from y) = a * (show Γ(W₀.obj.left.obj, ⊤) from y')
+  show (show Γ(W₀.obj.left.obj, ⊤) from y) = a * (show Γ(W₀.obj.left.obj, ⊤) from y')
   let d := pullback.lift (f := W₀.obj.hom) (g := W₀.obj.hom) (𝟙 W₀.obj.left) (𝟙 W₀.obj.left) rfl
   have hd (π : pullback W₀.obj.hom W₀.obj.hom ⟶ W₀.obj.left) (hπ : d ≫ π = 𝟙 _)
       (r : Γ(W₀.obj.left.obj, ⊤)) : (B.inclusion.map d).appTop.hom
@@ -260,13 +260,13 @@ def AssociatedModuleMapAwayFromSupport : Prop :=
         (show Γ((BigFppfOver.toScheme B S hS).obj V, W) from
           (Stacks.ClosedSubscheme.idealIota E).val.app (op W) x)) →
     ∀ (U : Space.SmallEtale B S hS (yoneda.obj V))
-      (hU : ⊤ ≤ (BigFppfOver.toScheme B S hS).map (yoneda.preimage U.obj.hom) ⁻¹ᵁ E.support.compl)
+      (hU : ⊤ ≤ (BigFppfOver.toScheme B S hS).map (yoneda.preimage U.1.hom) ⁻¹ᵁ E.support.compl)
       (z : ((Space.representedAssociatedModule B S hS V (isAlgebraicSpace_yoneda B S hS V)).obj
         E.unitSubmodule.toSheafOfModules).val.obj (op U)),
       ((Space.representedAssociatedModule B S hS V (isAlgebraicSpace_yoneda B S hS V)).map
           tt).val.app (op U) z =
         (show Space.chartRing B S hS (yoneda.obj V) (isAlgebraicSpace_yoneda B S hS V) U from
-          ((BigFppfOver.toScheme B S hS).map (yoneda.preimage U.obj.hom)).appLE
+          ((BigFppfOver.toScheme B S hS).map (yoneda.preimage U.1.hom)).appLE
             E.support.compl ⊤ hU f) •
           ((Space.representedAssociatedModule B S hS V (isAlgebraicSpace_yoneda B S hS V)).map
             (Stacks.ClosedSubscheme.idealIota E)).val.app (op U) z

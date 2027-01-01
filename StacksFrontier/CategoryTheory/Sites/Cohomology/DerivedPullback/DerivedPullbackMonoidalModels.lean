@@ -61,7 +61,7 @@ private lemma comp_comp_eq_of_summand {D : Type*} [Category D] {A B C E M : D}
     ι ≫ t ≫ pt = ι' ≫ 𝟙 E := by
   rw [reassoc_of% h₁, h₂, reassoc_of% h₃, Category.comp_id]
 
-variable {X Y : RingedSite.{u, u, u}}
+variable {X Y : RingedTopos.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]

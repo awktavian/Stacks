@@ -82,7 +82,7 @@ private theorem relativeDimension_genericPoints_eq_of_zeroFiber_eq_integralCompo
     (hA : zeroFiber p I = integralComponentAt a)
     (h₀ : ¬ Set.range I.subschemeι ⊆ Set.range (zeroSection p)) :
     ∀ ξ : genericPoints I.subscheme,
-      relativeDimension C.dimensionFunction (familyBase p I) ξ.val = r + 1 :=
+      relativeDimension C.dimensionFunction (familyBase p I) ξ.1 = r + 1 :=
   relativeDimension_genericPoints_eq_of_schemeDeltaDimension_zeroFiber_eq C p I h₀ (by
     rw [hA]
     exact schemeDeltaDimension_integralComponentAt_of_relativeDimension_eq _ p a ha)
@@ -101,7 +101,7 @@ private theorem rationallyEquivalent_infinityFiber_pointCycle
       (cycleAssociatedToClosedSubscheme C p (infinityFiber p I).subschemeι r)
       (pointCycle C p r a ha) := by
   rw [← cycleAssociatedToClosedSubscheme_integralComponentAt_eq_pointCycle C p a ha, ← hA]
-  change _ - _ ∈ _
+  show _ - _ ∈ _
   have h := (rationalEquivalences C p r).neg_mem (fibreCycles_rationallyEquivalent C p r I
     (relativeDimension_genericPoints_eq_of_zeroFiber_eq_integralComponentAt C p I ha hA h₀)
     h₀ hInf)
@@ -140,13 +140,13 @@ private theorem topologicalKrullDim_closure_inter_add_le_of_infinityFiber {X : S
     {d : WithBot ℕ∞} {r : ℤ} (I : (projectiveLineProduct p).IdealSheafData)
     [IsIntegral I.subscheme]
     (hDim : ∀ ξ : genericPoints I.subscheme,
-      relativeDimension (fieldChowSituation k).dimensionFunction (familyBase p I) ξ.val = r + 1)
+      relativeDimension (fieldChowSituation k).dimensionFunction (familyBase p I) ξ.1 = r + 1)
     (hInf : ¬ Set.range I.subschemeι ⊆ Set.range (infinitySection p)) (T : Set X)
     (hT : topologicalKrullDim ↥(((infinityFiber p I).support : Set X) ∩ T) + d ≤
       topologicalKrullDim ↥((infinityFiber p I).support : Set X) + topologicalKrullDim ↥T)
     {x : X}
     (hx : (cycleAssociatedToClosedSubscheme (fieldChowSituation k) p
-      (infinityFiber p I).subschemeι r).val x ≠ 0) :
+      (infinityFiber p I).subschemeι r).1 x ≠ 0) :
     topologicalKrullDim ↥(closure ({x} : Set X) ∩ T) + d ≤
       topologicalKrullDim ↥(closure ({x} : Set X)) + topologicalKrullDim ↥T := by
   have hFcl := (infinityFiber p I).support.isClosed
@@ -157,7 +157,7 @@ private theorem topologicalKrullDim_closure_inter_add_le_of_infinityFiber {X : S
   have hxr : relativeDimension (fieldChowSituation k).dimensionFunction p x = r :=
     (mem_cyclesOfDimension_iff_forall_point _ _ _ _).mp
       (cycleAssociatedToClosedSubscheme (fieldChowSituation k) p
-        (infinityFiber p I).subschemeι r).property x hx
+        (infinityFiber p I).subschemeι r).2 x hx
   obtain ⟨m, rfl⟩ : ∃ m : ℕ, r = (m : ℤ) := ⟨r.toNat, (Int.toNat_of_nonneg
     (hxr ▸ relativeDimension_nonneg (fieldChowSituation k) (fun _ _ ↦ rfl) p x)).symm⟩
   have hFdim : topologicalKrullDim ↥((infinityFiber p I).support : Set X) ≤
@@ -193,7 +193,7 @@ public theorem exists_rationallyEquivalent_pointCycle_forall_intersectProperly [
     ∃ γ : CycleGroup (fieldChowSituation k) (projectiveSpaceOfModuleToSpec k W) r,
       RationallyEquivalent (fieldChowSituation k) (projectiveSpaceOfModuleToSpec k W) r γ
         (pointCycle (fieldChowSituation k) (projectiveSpaceOfModuleToSpec k W) r a ha) ∧
-      ∀ x, γ.val x ≠ 0 → ∀ i,
+      ∀ x, γ.1 x ≠ 0 → ∀ i,
         topologicalKrullDim ↥(closure ({x} : Set (projectiveSpaceOfModule k W)) ∩ T i) +
             (n : WithBot ℕ∞) ≤
           topologicalKrullDim ↥(closure ({x} : Set (projectiveSpaceOfModule k W))) +

@@ -173,6 +173,8 @@ open scoped TensorProduct
 
 namespace Stacks.Veronese
 
+attribute [local instance_reducible] TopCat.Sheaf
+attribute [local instance_reducible] ProjectiveSpectrum.top
 attribute [local instance] ProjectiveSpectrum.isPrime
 
 universe u w
@@ -319,13 +321,13 @@ public def veroneseTensorSquareRight (d : ℕ) (hd : 0 < d) :
 `(f, e)` with `0 < e` and `f ∈ 𝒮 e`, form a basis of `Proj S`. -/
 private theorem isBasis_range_basicOpen_of_pos :
     Opens.IsBasis (Set.range fun a : { p : S × ℕ // 0 < p.2 ∧ p.1 ∈ 𝒮 p.2 } =>
-      ProjectiveSpectrum.basicOpen 𝒮 a.val.1) := by
+      ProjectiveSpectrum.basicOpen 𝒮 a.1.1) := by
   have heq : Set.range (fun a : { p : S × ℕ // 0 < p.2 ∧ p.1 ∈ 𝒮 p.2 } =>
-      ProjectiveSpectrum.basicOpen 𝒮 a.val.1) = positiveBasicOpenSet (𝒮 := 𝒮) := by
+      ProjectiveSpectrum.basicOpen 𝒮 a.1.1) = positiveBasicOpenSet (𝒮 := 𝒮) := by
     ext W
     constructor
     · rintro ⟨a, rfl⟩
-      exact ⟨a.val.1, a.val.2, a.property.1, a.property.2, rfl⟩
+      exact ⟨a.1.1, a.1.2, a.2.1, a.2.2, rfl⟩
     · rintro ⟨f, e, he, hf, rfl⟩
       exact ⟨⟨(f, e), he, hf⟩, rfl⟩
   rw [heq]
@@ -354,7 +356,7 @@ public theorem veroneseTensorCompatibility_iff_onBasis (d : ℕ) (hd : 0 < d) :
   refine ⟨fun h f e _ _ => congrArg
     (fun φ => φ.val.app (op (ProjectiveSpectrum.basicOpen 𝒮 f))) h, fun h => ?_⟩
   exact Stacks.BasisRestriction.moduleSheafHom_ext_onBasis _ _ _
-    (isBasis_range_basicOpen_of_pos 𝒮) _ _ (fun a => h a.val.1 a.val.2 a.property.1 a.property.2)
+    (isBasis_range_basicOpen_of_pos 𝒮) _ _ (fun a => h a.1.1 a.1.2 a.2.1 a.2.2)
 
 /-- **The 01MK square commutes if and only if it commutes on pure tensors of honest sections.**
 The domain of the square is the *sheafified* tensor product, so by the sheafification adjunction
@@ -424,12 +426,12 @@ public theorem toTensorSheafSection_restrict (X : _root_.AlgebraicGeometry.Ringe
         ((F.val.map (homOfLE hUV).op).hom x ⊗ₜ[X.presheaf.obj (op V)]
           (G.val.map (homOfLE hUV).op).hom y) :=
   (congrArg (fun φ => ModuleCat.Hom.hom φ (x ⊗ₜ[X.presheaf.obj (op U)] y))
-      (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction ⟨X.presheaf, X.IsSheaf⟩).unit.app
-        (PresheafOfModules.tensorObj (O := X.presheaf) F.val G.val)).naturality
+      ((Stacks.SheafOfModules.TensorStalkRingedSpace.sheafifyUnit X
+        ((PresheafOfModules.tensorObj (O := (X).presheaf) (F.val) (G.val)))).naturality
           (homOfLE hUV).op)).symm.trans
     (congrArg (ModuleCat.Hom.hom
-        (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction ⟨X.presheaf, X.IsSheaf⟩).unit.app
-          (PresheafOfModules.tensorObj (O := X.presheaf) F.val G.val)).app (op V)))
+        ((Stacks.SheafOfModules.TensorStalkRingedSpace.sheafifyUnit X
+          ((PresheafOfModules.tensorObj (O := (X).presheaf) (F.val) (G.val)))).app (op V)))
       (presheafTensor_map_tmul X F G hUV x y))
 
 /-- A morphism of sheaves of modules commutes with restriction, read on an element. -/
@@ -580,7 +582,7 @@ public theorem exists_degreeZeroFraction {A : Type u} {P : Type u} {ς : Type*} 
     ∃ (n : ℕ) (m : P) (hm : m ∈ ℒ (n • (c : ℤ))),
       z = ProjectiveSpectrum.Proj.degreeZeroFraction 𝒜 ℒ hf n m hm := by
   obtain ⟨n, m, hm, hz⟩ :=
-    (mem_gradedModuleDegreeZeroLocalization_iff 𝒜 ℒ f c hf z.val).mp z.property
+    (mem_gradedModuleDegreeZeroLocalization_iff 𝒜 ℒ f c hf z.1).mp z.2
   exact ⟨n, m, hm, Subtype.ext hz⟩
 
 /-! ### Tag 01CD on sections, read for the inverse -/
@@ -1319,8 +1321,7 @@ public theorem veroneseTensorCompatibility (d : ℕ) (hd : 0 < d) :
     VeroneseTensorCompatibility 𝒮 𝒨 𝒩 d hd :=
   tensorSheaf_hom_ext_onBasis_tmul (_root_.AlgebraicGeometry.Proj 𝒮).toRingedSpace
     _ _ _ _ _ _ (isBasis_range_basicOpen_of_pos 𝒮)
-    (fun a x y =>
-        veroneseTensorCompatibility_chart 𝒮 𝒨 𝒩 d hd a.val.1 a.property.1 a.property.2 x y)
+    (fun a x y => veroneseTensorCompatibility_chart 𝒮 𝒨 𝒩 d hd a.1.1 a.2.1 a.2.2 x y)
 
 end Stacks.Veronese
 

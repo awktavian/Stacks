@@ -82,7 +82,7 @@ Base changing the cover of `x` along `γ ≫ ε` and along `ε` gives two object
 and over `V`; this is the morphism between them obtained by base changing the cover along the
 morphism `γ` of the slice of the site at `U`. Its base component is `γ` and its cover component
 is the gap-filler of the fibre-product square. -/
-def fiberPointCompMap : (fiberPointObj x (γ ≫ ε)).val ⟶ (fiberPointObj x ε).val :=
+def fiberPointCompMap : (fiberPointObj x (γ ≫ ε)).1 ⟶ (fiberPointObj x ε).1 :=
   finiteCoverPointMap (fiberCoverHom x) (isFiniteLocallyFreeOfRank_fiberCoverHom x)
     (Over.homMk γ rfl : (Over.mk (γ ≫ ε) : Over U) ⟶ Over.mk ε)
 
@@ -114,7 +114,7 @@ theorem isHomLift_fiberPointCompMap :
       (fiberPointCompMap x ε γ) :=
   CategoryTheory.IsHomLift.of_fac'
     (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)) γ _ rfl rfl (by
-      change γ = eqToHom rfl ≫ γ ≫ eqToHom rfl
+      show γ = eqToHom rfl ≫ γ ≫ eqToHom rfl
       simp)
 
 /-- **The comparison carries the projection of the base change along `ε` to the projection of the
@@ -124,13 +124,13 @@ theorem fiberPointCompMap_comp_fiberPointHom :
     fiberPointCompMap x ε γ ≫ fiberPointHom x (Over.mk ε) =
       fiberPointHom x (Over.mk (γ ≫ ε)) := by
   refine FiniteCover.Hom.ext ?_ ?_
-  · change γ ≫ ε ≫ eqToHom x.property.symm = (γ ≫ ε) ≫ eqToHom x.property.symm
+  · show γ ≫ ε ≫ eqToHom x.2.symm = (γ ≫ ε) ≫ eqToHom x.2.symm
     exact (Category.assoc _ _ _).symm
   · exact fiberPointCompMap_g_comp_fst x ε γ
 
 /-- **A morphism of `ℋ_d` over `γ` which carries the projection of the base change along `ε` to
 the projection of the base change along `γ ≫ ε` is the comparison.** -/
-theorem eq_fiberPointCompMap (ν : (fiberPointObj x (γ ≫ ε)).val ⟶ (fiberPointObj x ε).val)
+theorem eq_fiberPointCompMap (ν : (fiberPointObj x (γ ≫ ε)).1 ⟶ (fiberPointObj x ε).1)
     (hν : (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)).IsHomLift γ ν)
     (hfac : ν ≫ fiberPointHom x (Over.mk ε) = fiberPointHom x (Over.mk (γ ≫ ε))) :
     ν = fiberPointCompMap x ε γ := by
@@ -149,40 +149,40 @@ theorem fiberPointCompMap_comp_pullbackFiberIsoPointObj_inv :
         Functor.Fiber.fiberInclusion.map (Functor.pullbackFiberCompIso x ε γ).inv ≫
         Functor.IsPreFibered.pullbackMap
           (Functor.pullbackFiber
-            (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)) x ε).property γ =
+            (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)) x ε).2 γ =
       fiberPointCompMap x ε γ ≫
         Functor.Fiber.fiberInclusion.map (pullbackFiberIsoPointObj x ε).inv := by
   have : (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)).IsHomLift (𝟙 Z)
       (Functor.Fiber.fiberInclusion.map (pullbackFiberIsoPointObj x (γ ≫ ε)).inv) :=
-    (pullbackFiberIsoPointObj x (γ ≫ ε)).inv.property
+    (pullbackFiberIsoPointObj x (γ ≫ ε)).inv.2
   have : (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)).IsHomLift (𝟙 Z)
       (Functor.Fiber.fiberInclusion.map (Functor.pullbackFiberCompIso x ε γ).inv) :=
-    (Functor.pullbackFiberCompIso x ε γ).inv.property
+    (Functor.pullbackFiberCompIso x ε γ).inv.2
   have : (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)).IsHomLift (𝟙 V)
       (Functor.Fiber.fiberInclusion.map (pullbackFiberIsoPointObj x ε).inv) :=
-    (pullbackFiberIsoPointObj x ε).inv.property
+    (pullbackFiberIsoPointObj x ε).inv.2
   have : (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)).IsCartesian γ
       (Functor.IsPreFibered.pullbackMap
         (Functor.pullbackFiber
-          (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)) x ε).property γ) :=
+          (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)) x ε).2 γ) :=
     Functor.IsPreFibered.pullbackMap.IsCartesian _ _
   have := isHomLift_fiberPointCompMap x ε γ
   have : (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)).IsCartesian ε
-      (Functor.IsPreFibered.pullbackMap x.property ε) :=
-    Functor.IsPreFibered.pullbackMap.IsCartesian x.property ε
+      (Functor.IsPreFibered.pullbackMap x.2 ε) :=
+    Functor.IsPreFibered.pullbackMap.IsCartesian x.2 ε
   have hiL : (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)).IsHomLift γ
       (Functor.Fiber.fiberInclusion.map (pullbackFiberIsoPointObj x (γ ≫ ε)).inv ≫
         Functor.Fiber.fiberInclusion.map (Functor.pullbackFiberCompIso x ε γ).inv ≫
         Functor.IsPreFibered.pullbackMap
           (Functor.pullbackFiber
-            (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)) x ε).property γ) := by
+            (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)) x ε).2 γ) := by
     have h : (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)).IsHomLift
         (𝟙 Z ≫ 𝟙 Z ≫ γ)
         (Functor.Fiber.fiberInclusion.map (pullbackFiberIsoPointObj x (γ ≫ ε)).inv ≫
           Functor.Fiber.fiberInclusion.map (Functor.pullbackFiberCompIso x ε γ).inv ≫
           Functor.IsPreFibered.pullbackMap
             (Functor.pullbackFiber
-              (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)) x ε).property γ) :=
+              (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)) x ε).2 γ) :=
       inferInstance
     simpa using h
   have hiR : (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)).IsHomLift γ
@@ -196,17 +196,16 @@ theorem fiberPointCompMap_comp_pullbackFiberIsoPointObj_inv :
         Functor.Fiber.fiberInclusion.map (Functor.pullbackFiberCompIso x ε γ).inv ≫
         Functor.IsPreFibered.pullbackMap
           (Functor.pullbackFiber
-            (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)) x ε).property γ) ≫
-      Functor.IsPreFibered.pullbackMap x.property ε = fiberPointHom x (Over.mk (γ ≫ ε)) := by
+            (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)) x ε).2 γ) ≫
+      Functor.IsPreFibered.pullbackMap x.2 ε = fiberPointHom x (Over.mk (γ ≫ ε)) := by
     simp only [Category.assoc, Functor.pullbackFiberCompIso_inv_fac,
       fiberInclusion_pullbackFiberIsoPointObj_inv_comp]
   have hR : (fiberPointCompMap x ε γ ≫
         Functor.Fiber.fiberInclusion.map (pullbackFiberIsoPointObj x ε).inv) ≫
-      Functor.IsPreFibered.pullbackMap x.property ε = fiberPointHom x (Over.mk (γ ≫ ε)) := by
+      Functor.IsPreFibered.pullbackMap x.2 ε = fiberPointHom x (Over.mk (γ ≫ ε)) := by
     rw [Category.assoc, fiberInclusion_pullbackFiberIsoPointObj_inv_comp,
       fiberPointCompMap_comp_fiberPointHom]
-  exact eq_of_comp_eq_of_isCartesian (ε := ε) (γ :=
-      γ) (Functor.IsPreFibered.pullbackMap x.property ε) _ _
+  exact eq_of_comp_eq_of_isCartesian (ε := ε) (γ := γ) (Functor.IsPreFibered.pullbackMap x.2 ε) _ _
     (hL.trans hR.symm)
 
 end Comp
@@ -227,7 +226,7 @@ theorem datumCoverIso_hom_comp_fiberPointHom ⦃V W Z : BigFppfOver B S hS⦄ �
         fiberPointHom (D.obj g hg) (Over.mk ε') =
       Functor.Fiber.fiberInclusion.map (pullbackFiberIsoPointObj (D.obj f hf) ε).inv ≫
         Functor.Fiber.fiberInclusion.map (D.iso hf hg ε ε' heq).hom ≫
-        Functor.IsPreFibered.pullbackMap (D.obj g hg).property ε' := by
+        Functor.IsPreFibered.pullbackMap (D.obj g hg).2 ε' := by
   rw [datumCoverIso]
   simp only [Iso.trans_hom, Iso.symm_hom, Functor.map_comp, Category.assoc,
     fiberInclusion_pullbackFiberIsoPointObj_hom_comp]

@@ -45,15 +45,15 @@ theorem exists_isCovering_isAffineScheme_spacesAffineCovering (U : SpacesEtale B
     ∃ E : PreZeroHypercover.{u + 1} U, IsCovering B S hS X ⟨U, E⟩ ∧
       ∀ i, IsAffineScheme B S hS X (E.X i) := by
   obtain ⟨W, b, hWaff, hbEt, hbpt, -⟩ := exists_isEtaleCovering_affine B S hS
-    ((toSpaces B S hS X).obj U).obj ((toSpaces B S hS X).obj U).property
+    ((toSpaces B S hS X).obj U).1 ((toSpaces B S hS X).obj U).2
   let c := fun x ↦ Over.mk ((ObjectProperty.homMk (b x) :
     (schemeSpaceFunctor B S hS).obj (W x) ⟶ (toSpaces B S hS X).obj U) ≫ U.obj.hom)
   have hcEt : ∀ x, IsEtaleOver B S hS X (c x) := fun x ↦ by
-    change IsEtale B S hS (b x ≫ U.obj.hom.hom)
+    show IsEtale B S hS (b x ≫ U.obj.hom.hom)
     exact isEtale_of_presheaf_etale B S hS
       (U.property (W x) (b x) (presheaf_etale_of_isEtale B S hS (hbEt x)))
   let E : PreZeroHypercover.{u + 1} U :=
-    { I₀ := points B S hS ((toSpaces B S hS X).obj U).obj
+    { I₀ := points B S hS ((toSpaces B S hS X).obj U).1
       X := fun x ↦ ⟨c x, hcEt x⟩
       f := fun x ↦ ObjectProperty.homMk (Over.homMk (ObjectProperty.homMk (b x)) rfl) }
   exact ⟨E, fun x ↦ ⟨x, hbpt x⟩, fun x ↦ ⟨W x, hWaff x, ⟨Iso.refl _⟩⟩⟩

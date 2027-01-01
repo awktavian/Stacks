@@ -90,6 +90,9 @@ namespace Stacks.AlgebraicGeometry.ProjConeTwist
 universe u
 
 attribute [local instance] ProjectiveSpectrum.isPrime ProjAndSpec.isAffineHom_pi
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+  PresheafOfModules.presheaf SheafOfModules.toSheaf
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {A : Type u} {σ : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClass σ A]
   (𝒜 : ℕ → σ) [GradedRing 𝒜]
@@ -115,7 +118,7 @@ theorem heq_nonnegTwistMul_comm (i j : ℤ) (U : (Opens (ProjectiveSpectrum.top 
   obtain ⟨m, rfl⟩ : ∃ m : ℕ, i = (m : ℤ) := ⟨i.toNat, by omega⟩
   obtain ⟨k, rfl⟩ : ∃ k : ℕ, j = (k : ℤ) := ⟨j.toNat, by omega⟩
   refine twist_heq 𝒜 (add_comm (m : ℤ) (k : ℤ)) fun s => ?_
-  change a.val s * b.val s = b.val s * a.val s
+  show a.1 s * b.1 s = b.1 s * a.1 s
   exact mul_comm _ _
 
 /-! ### The algebra of nonnegative twists as a sheaf of algebras over the structure sheaf -/

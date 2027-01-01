@@ -63,8 +63,7 @@ same `algebraMap` (`MvPolynomial.algebraMap_def` is `rfl`), so no transport alon
 
 **No project tag is attached.** `Proj_S(𝒪_S[T₀, …, Tₙ]) ≅ ℙⁿ_S` is not a labelled assertion of
 Tag 01NF — that tag's assertions are about projective space over a ring and over a scheme, both
-already formalized in `StacksFrontier.AlgebraicGeometry.Constructions.ProjectiveSpace` — and Tag
-01NQ's
+already formalized in `StacksFrontier.AlgebraicGeometry.Constructions.ProjectiveSpace` — and Tag 01NQ's
 assertions are about the glueing, which is formalized in a sibling file.
 
 **Nothing identifies `polyAlgebra` with the symmetric algebra of a free module.** That
@@ -214,7 +213,7 @@ public def polyAlgebra : GradedAlgebra S where
     rfl
   res_str h r := MvPolynomial.map_C _ _
   isLocalization U f :=
-    isLocalization_away_C (resHom (S.basicOpen_le f)) f (U.property.isLocalization_basicOpen f) n
+    isLocalization_away_C (resHom (S.basicOpen_le f)) f (U.2.isLocalization_basicOpen f) n
 
 /-- **The section rings of the polynomial graded algebra are polynomial rings**, on the nose:
 the identification is the identity, read across the two spellings of the grading. -/

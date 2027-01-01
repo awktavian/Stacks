@@ -190,17 +190,6 @@ attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
-times out under Lean v4.35.0. -/
-local instance (priority := high) hasPullbacks_presheaf_FibreDegreeStratification :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-local instance (priority := high) hasPullback_presheaf_FibreDegreeStratification
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  (hasPullbacks_presheaf_FibreDegreeStratification B S hS).has_limit _
-
 /-! ### Representability of a morphism from a scheme -/
 
 /-- A morphism from a represented presheaf to an algebraic space over `S` is representable. -/
@@ -508,7 +497,7 @@ private theorem degreeGe_snd_comp_iff {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u
     simp [e, hcomp.isoIsPullback_hom_snd _ _ (hf.isPullback (yoneda.map g ≫ a))]
   have he' : (F.mapIso e).hom ≫ F.map (hf.snd (yoneda.map g ≫ a)) =
       F.map (pullback.snd (hf.snd a) g) := by
-    change F.map e.hom ≫ _ = _
+    show F.map e.hom ≫ _ = _
     rw [← Functor.map_comp, he]
   rw [← he']
   exact degreeGe_iff_comp_iso (F.mapIso e) (F.map (hf.snd (yoneda.map g ≫ a))) d
@@ -690,7 +679,7 @@ private theorem isOpen_atlasPointImage {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type 
     (V : ((BigFppfOver.toScheme B S hS).obj U).Opens) :
     IsOpen (atlasPointImage B S hS U a V) :=
   isOpenMap_pointsMap_of_etale B S hS hX U a ha _
-    (isOpen_pointsOfSchemeSet B S hS U (V : Set _) V.is_open')
+    (isOpen_pointsOfSchemeSet B S hS U (V : Set _) V.2)
 
 private theorem atlasPointImage_mono {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (U : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X)
@@ -712,7 +701,7 @@ private theorem pointsMap_yonedaEquiv_symm_class
   refine FieldValuedPoint.class_eq_class_of_hasCommonExtension B S hS X
     ⟨FieldValuedPoint.map B S hS (yoneda.obj p.siteObject) (yonedaEquiv.symm p.value) q,
       FieldValuedPoint.dominates_refl B S hS X _, q.value, ?_⟩
-  change X.map q.value.op p.value = _
+  show X.map q.value.op p.value = _
   simp [FieldValuedPoint.map]
 
 /-- The point set of the tautological chart of a field-valued point is the single point that

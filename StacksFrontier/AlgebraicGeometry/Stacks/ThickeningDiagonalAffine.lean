@@ -38,16 +38,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance hasPullbacks_presheaf_ThickeningDiagonalAffine :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_ThickeningDiagonalAffine
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- **Affineness cancels against a surjective closed immersion.** Let `a : A → C` be a closed
 immersion of algebraic spaces over `S` which is surjective, and `b : C → D` a morphism of
 algebraic spaces. If `a ≫ b` is affine, so is `b`. -/
@@ -126,7 +116,7 @@ theorem isAffineHom_relativeDiagonal_inner_iff_outer :
     .of_le (Space.fppfPrecoverage_le_fpqcPrecoverage B S hS)
   exact hasRelativeProperty_relativeDiagonal_iff B S hS m (Space.affineMorphismProperty B S hS)
     (fun {A C D} a b hab hci hsurj =>
-      Space.isAffineHom_of_comp_of_isClosedImmersion_of_isSurjective B S hS C.property D.property
+      Space.isAffineHom_of_comp_of_isClosedImmersion_of_isSurjective B S hS C.2 D.2
         a.hom b.hom hci hsurj hab)
     (isAffineHom_of_isThickening B S hS (isThickening_selfProductDiagonalMap B S hS m))
 
@@ -144,8 +134,7 @@ theorem isIntegralHom_relativeDiagonal_inner_iff_outer :
         (isRepresentableByAlgebraicSpaces_relativeDiagonal_algebraicStacks B S hS m.outer) :=
   hasRelativeProperty_relativeDiagonal_iff B S hS m (Space.integralMorphismProperty B S hS)
     (fun {A C D} a b hab hci hsurj =>
-      Space.isIntegralHom_of_comp_of_isClosedImmersion_of_isSurjective B S hS A.property C.property
-          D.property
+      Space.isIntegralHom_of_comp_of_isClosedImmersion_of_isSurjective B S hS A.2 C.2 D.2
         a.hom b.hom hci hsurj hab)
     (hasRelativeProperty_integral_of_isThickening B S hS
       (isThickening_selfProductDiagonalMap B S hS m))

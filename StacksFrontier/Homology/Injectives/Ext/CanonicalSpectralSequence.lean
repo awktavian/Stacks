@@ -259,7 +259,7 @@ private lemma precompCM_quasiIso
     ext x
     apply (eL' n).injective
     rw [homologyToExt_precomp]
-    change DerivedCategory.Q.map f ≫ eL n x =
+    show DerivedCategory.Q.map f ≫ eL n x =
       eL' n ((eL' n).symm (eExt n (eL n x)))
     simp [eExt, eF, homCongrAddEquiv_apply]
   rw [hmap]
@@ -291,7 +291,7 @@ private lemma filteredHomMap_grMap_naturality
     (hcomp G)
   rw [Category.assoc, hcomp F]
   apply Eq.trans ?_ hn'.symm
-  change ((filteredHomComplexFiltrationStepIso B K G p).hom ≫
+  show ((filteredHomComplexFiltrationStepIso B K G p).hom ≫
       Stacks.Cohomology.Locality.precompCM ((FilteredObject.quot (op (-p + 1))).map f) ≫
       (filteredHomComplexFiltrationStepIso B K F p).inv) ≫
       (filteredHomComplexFiltrationStepIso B K F p).hom ≫
@@ -345,12 +345,12 @@ private lemma shrinkGrMap_quasiIso
   let e := ShrinkHoms.equivalence.{w} A
   let eC := e.mapHomologicalComplex (ComplexShape.up ℤ)
   let : e.functor.Additive := by
-    change (ShrinkHoms.functor A).Additive
+    show (ShrinkHoms.functor A).Additive
     infer_instance
   let : eC.functor.IsEquivalence := eC.isEquivalence_functor
   let : eC.functor.PreservesZeroMorphisms := inferInstance
   let : eC.functor.Additive :=
-    instAdditiveHomologicalComplexMapHomologicalComplex e.functor (ComplexShape.up ℤ)
+    Functor.map_homogical_complex_additive e.functor (ComplexShape.up ℤ)
   let : e.functor.PreservesHomology := by infer_instance
   have : Limits.PreservesColimitsOfShape Limits.WalkingParallelPair eC.functor := by
     infer_instance
@@ -369,17 +369,17 @@ private lemma shrinkGrMap_quasiIso
       f.natTrans.app (op (p + 1)) ≫ stepG := by
     simp [stepF, stepG]
   have hnat : eF.hom ≫ m' = mE ≫ eG.hom := by
-    change (Limits.PreservesCokernel.iso eC.functor stepF).hom ≫
+    show (Limits.PreservesCokernel.iso eC.functor stepF).hom ≫
         Limits.cokernel.map (eC.functor.map stepF) (eC.functor.map stepG)
           (eC.functor.map (f.natTrans.app (op (p + 1))))
           (eC.functor.map (f.natTrans.app (op p)))
-          (by rw [← eC.functor.map_comp, ← hstep, eC.functor.map_comp]) =
+          (by rw [← eC.functor.map_comp, hstep, eC.functor.map_comp]) =
       eC.functor.map (Limits.cokernel.map stepF stepG
-        (f.natTrans.app (op (p + 1))) (f.natTrans.app (op p)) hstep.symm) ≫
+        (f.natTrans.app (op (p + 1))) (f.natTrans.app (op p)) hstep) ≫
         (Limits.PreservesCokernel.iso eC.functor stepG).hom
-    exact Limits.preservesCokernelIso_comp_cokernelMap
-      eC.functor stepG stepF (f.natTrans.app (op p)) (f.natTrans.app (op (p + 1)))
-      hstep.symm
+    exact Limits.preserves_cokernel_iso_comp_cokernel_map
+      eC.functor stepF stepG (f.natTrans.app (op (p + 1))) (f.natTrans.app (op p))
+      hstep
   let : QuasiIso m := hf p
   let : QuasiIso mE :=
     HomologicalComplex.quasiIso_map_of_preservesHomology m e.functor
@@ -401,7 +401,7 @@ private lemma extSpectralSequenceIsoOfFilteredQuasiIso
       let eC := e.mapHomologicalComplex (ComplexShape.up ℤ)
       let _std := HasDerivedCategory.standard (ShrinkHoms A)
       let K' := DerivedCategory.Q.obj (eC.functor.obj (DerivedCategory.Q.objPreimage K))
-      change QuasiIso ((FilteredObject.gr p).map
+      show QuasiIso ((FilteredObject.gr p).map
         (filteredHomMap (ShrinkHoms A) K' (shrinkFilteredComplexMap f)))
       exact filteredHomMap_grMap_quasiIso (B := ShrinkHoms A) K'
         (shrinkFilteredComplexMap f) (shrinkGrMap_quasiIso f hf) p

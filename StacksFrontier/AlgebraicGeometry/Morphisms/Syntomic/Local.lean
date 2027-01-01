@@ -54,7 +54,7 @@ private theorem isCompleteIntersection_of_fieldEquiv
   let eAK : A ≃ₐ[K] (R ⧸ Ideal.ofList fs) := {
     eA.toRingEquiv with
     commutes' := fun c => by
-      change eA (algebraMap k A (eK.symm c)) =
+      show eA (algebraMap k A (eK.symm c)) =
         algebraMap K (R ⧸ Ideal.ofList fs) c
       rw [eA.commutes]
       rfl
@@ -62,7 +62,7 @@ private theorem isCompleteIntersection_of_fieldEquiv
   let eABK : A ≃ₐ[K] B := {
     eAB with
     commutes' := fun c => by
-      change eAB (algebraMap k A (eK.symm c)) = algebraMap K B c
+      show eAB (algebraMap k A (eK.symm c)) = algebraMap K B c
       rw [hmap, RingEquiv.apply_symm_apply]
   }
   exact ⟨R, instR, inferInstance, hR, hEssK, fs, hfs, ⟨eABK.symm.trans eAK⟩⟩
@@ -113,7 +113,7 @@ private lemma relativeGCIRingHom_respectsIso :
     have hbc : IsBaseChange T (IsScalarTower.toAlgHom S R T).toLinearMap := by
       apply IsBaseChange.of_equiv ePush.toLinearEquiv
       intro r
-      change ePush (1 ⊗ₜ[S] r) = algebraMap R T r
+      show ePush (1 ⊗ₜ[S] r) = algebraMap R T r
       calc
         ePush (1 ⊗ₜ[S] r) = eAlg r • (1 : T) := by simp [ePush]
         _ = algebraMap R T r := by
@@ -130,8 +130,8 @@ after shrinking the source chart. -/
 private theorem exists_affine_restrict_syntomic {X S : Scheme.{u}}
     (f : X ⟶ S) (x : X) (V : S.Opens) (hV : IsAffineOpen V) (hxV : f x ∈ V)
     (h : SyntomicAt f x) :
-    ∃ (U : X.affineOpens) (_ : x ∈ U.val) (e : U.val ≤ f ⁻¹ᵁ V),
-      RingHom.Syntomic ((f.appLE V U.val e).hom) := by
+    ∃ (U : X.affineOpens) (_ : x ∈ U.1) (e : U.1 ≤ f ⁻¹ᵁ V),
+      RingHom.Syntomic ((f.appLE V U.1 e).hom) := by
   obtain ⟨U₀, hxU₀, V₀, e₀, hsyn₀⟩ := h
   have hstable := RingHom.syntomic_stableUnderCompositionWithLocalizationAway
   obtain ⟨r, s, hx, e, hsyn⟩ :=
@@ -164,44 +164,44 @@ private theorem exists_affine_restrict_syntomic {X S : Scheme.{u}}
   have hsyn' : RingHom.Syntomic ((f.appLE V Z eFull).hom) := by
     rw [← heq, CommRingCat.hom_comp]
     exact (RingHom.syntomic_iff _).mpr hsynComp
-  exact ⟨⟨Z, U₀.property.basicOpen s⟩, by simpa [Z] using hx, by simpa [Z] using eFull, hsyn'⟩
+  exact ⟨⟨Z, U₀.2.basicOpen s⟩, by simpa [Z] using hx, by simpa [Z] using eFull, hsyn'⟩
 
 /-- Syntomicity at a point is witnessed by a standard syntomic restriction over any prescribed
 affine neighbourhood of the image. -/
 private theorem exists_affine_standardSyntomic_of_syntomicAt {X S : Scheme.{u}}
     (f : X ⟶ S) (x : X) (V : S.Opens) (hV : IsAffineOpen V) (hxV : f x ∈ V)
     (h : SyntomicAt f x) :
-    ∃ (U : X.affineOpens) (_ : x ∈ U.val) (e : U.val ≤ f ⁻¹ᵁ V),
-      @IsStandardSyntomic U.val.toScheme V.toScheme U.property hV (f.resLE V U.val e) := by
+    ∃ (U : X.affineOpens) (_ : x ∈ U.1) (e : U.1 ≤ f ⁻¹ᵁ V),
+      @IsStandardSyntomic U.1.toScheme V.toScheme U.2 hV (f.resLE V U.1 e) := by
   obtain ⟨U, hxU, e, hsyn⟩ := exists_affine_restrict_syntomic f x V hV hxV h
   let A := Γ(S, V)
-  let B := Γ(X, U.val)
-  let : Algebra A B := (f.appLE V U.val e).hom.toAlgebra
+  let B := Γ(X, U.1)
+  let : Algebra A B := (f.appLE V U.1 e).hom.toAlgebra
   have : Algebra.Syntomic A B := (RingHom.syntomic_iff _).mp hsyn
-  let Q : Ideal B := (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal
+  let Q : Ideal B := (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal
   have : Q.IsPrime := inferInstance
   obtain ⟨g, hg, hgci⟩ :=
     Algebra.Syntomic.exists_notMem_isRelativeGlobalCompleteIntersection (R := A) Q
   have hgc : Algebra.IsRelativeGlobalCompleteIntersection A (Localization.Away g) := hgci
   let W : X.Opens := X.basicOpen g
-  have hW : IsAffineOpen W := U.property.basicOpen g
+  have hW : IsAffineOpen W := U.2.basicOpen g
   have hxW : x ∈ W := by
-    have hpre : U.property.primeIdealOf ⟨x, hxU⟩ ∈ U.property.fromSpec ⁻¹ᵁ X.basicOpen g := by
-      rw [U.property.fromSpec_preimage_basicOpen]
-      change g ∉ (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal
+    have hpre : U.2.primeIdealOf ⟨x, hxU⟩ ∈ U.2.fromSpec ⁻¹ᵁ X.basicOpen g := by
+      rw [U.2.fromSpec_preimage_basicOpen]
+      show g ∉ (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal
       exact hg
-    have hx : U.property.fromSpec (U.property.primeIdealOf ⟨x, hxU⟩) ∈ X.basicOpen g := hpre
-    simpa [W, U.property.fromSpec_primeIdealOf] using hx
-  have hWU : W ≤ U.val := Scheme.basicOpen_le X g
+    have hx : U.2.fromSpec (U.2.primeIdealOf ⟨x, hxU⟩) ∈ X.basicOpen g := hpre
+    simpa [W, U.2.fromSpec_primeIdealOf] using hx
+  have hWU : W ≤ U.1 := Scheme.basicOpen_le X g
   have eW : W ≤ f ⁻¹ᵁ V := hWU.trans e
   let : Algebra B Γ(X, W) :=
     (X.presheaf.map (homOfLE hWU).op).hom.toAlgebra
-  have : IsLocalization.Away g Γ(X, W) := U.property.isLocalization_basicOpen g
+  have : IsLocalization.Away g Γ(X, W) := U.2.isLocalization_basicOpen g
   let : Algebra A Γ(X, W) := (f.appLE V W eW).hom.toAlgebra
   have : IsScalarTower A B Γ(X, W) := by
     apply IsScalarTower.of_algebraMap_eq
     intro a
-    have hm := Scheme.Hom.appLE_map (f := f) (U := V) (V := U.val)
+    have hm := Scheme.Hom.appLE_map (f := f) (U := V) (V := U.1)
       e (homOfLE hWU).op
     exact (congrArg (fun ψ : Γ(S, V) ⟶ Γ(X, W) => ψ.hom a) hm).symm
   have : IsLocalization.Away g (Localization.Away g) := inferInstance
@@ -219,11 +219,11 @@ private theorem exists_affine_standardSyntomic_of_syntomicAt {X S : Scheme.{u}}
 
 /-- The three equivalent local characterizations of syntomicity at a point. -/
 private theorem syntomicAt_tfae_proof {X S : Scheme.{u}} (f : X ⟶ S) (x : X)
-    (V : S.affineOpens) (_hxV : f x ∈ V.val) :
+    (V : S.affineOpens) (_hxV : f x ∈ V.1) :
     List.TFAE [
       SyntomicAt f x,
-      ∃ (U : X.affineOpens) (_ : x ∈ U.val) (hUV : U.val ≤ f ⁻¹ᵁ V.val),
-        IsStandardSyntomic (f.resLE V.val U.val hUV),
+      ∃ (U : X.affineOpens) (_ : x ∈ U.1) (hUV : U.1 ≤ f ⁻¹ᵁ V.1),
+        IsStandardSyntomic (f.resLE V.1 U.1 hUV),
       AlgebraicGeometry.FinitePresentationAt f x ∧
         (f.stalkMap x).hom.Flat ∧
         (let A := S.presheaf.stalk (f x)
@@ -234,43 +234,42 @@ private theorem syntomicAt_tfae_proof {X S : Scheme.{u}} (f : X ⟶ S) (x : X)
   tfae_have 2 → 1 := by
     rintro ⟨U, hxU, hUV, hstandard⟩
     refine ⟨U, hxU, V, hUV, ?_⟩
-    have hsyn : RingHom.Syntomic ((f.resLE V.val U.val hUV).appTop.hom) := by
-      let : Algebra Γ(V.val.toScheme, ⊤) Γ(U.val.toScheme, ⊤) :=
-        ((f.resLE V.val U.val hUV).appTop.hom).toAlgebra
+    have hsyn : RingHom.Syntomic ((f.resLE V.1 U.1 hUV).appTop.hom) := by
+      let : Algebra Γ(V.1.toScheme, ⊤) Γ(U.1.toScheme, ⊤) :=
+        ((f.resLE V.1 U.1 hUV).appTop.hom).toAlgebra
       have : Algebra.IsRelativeGlobalCompleteIntersection
-          Γ(V.val.toScheme, ⊤) Γ(U.val.toScheme, ⊤) := hstandard
+          Γ(V.1.toScheme, ⊤) Γ(U.1.toScheme, ⊤) := hstandard
       exact (RingHom.syntomic_iff _).mpr
         (Algebra.Syntomic.of_isRelativeGlobalCompleteIntersection _ _)
-    have hsyn' : RingHom.Syntomic ((f.appLE V.val U.val hUV).hom) :=
+    have hsyn' : RingHom.Syntomic ((f.appLE V.1 U.1 hUV).hom) :=
       (RingHom.syntomic_respectsIso.arrow_mk_iso_iff
-        (arrowResLEAppIso f V.val U.val hUV)).mp hsyn
+        (arrowResLEAppIso f V.1 U.1 hUV)).mp hsyn
     exact (RingHom.syntomic_iff _).mp hsyn'
-  tfae_have 1 → 2 := exists_affine_standardSyntomic_of_syntomicAt f x V.val V.property _hxV
+  tfae_have 1 → 2 := exists_affine_standardSyntomic_of_syntomicAt f x V.1 V.2 _hxV
   tfae_have 2 → 3 := by
     rintro ⟨U, hxU, hUV, hstandard⟩
-    let R := Γ(S, V.val)
-    let T := Γ(X, U.val)
-    let φ := (f.appLE V.val U.val hUV).hom
+    let R := Γ(S, V.1)
+    let T := Γ(X, U.1)
+    let φ := (f.appLE V.1 U.1 hUV).hom
     let : Algebra R T := φ.toAlgebra
     have hgc : relativeGCIRingHom φ :=
       (relativeGCIRingHom_respectsIso.arrow_mk_iso_iff
-        (arrowResLEAppIso f V.val U.val hUV)).mp ((relativeGCIRingHom_iff _).mpr hstandard)
+        (arrowResLEAppIso f V.1 U.1 hUV)).mp ((relativeGCIRingHom_iff _).mpr hstandard)
     have : Algebra.IsRelativeGlobalCompleteIntersection R T := (relativeGCIRingHom_iff φ).mp hgc
     have hsyn : Algebra.Syntomic R T :=
       Algebra.Syntomic.of_isRelativeGlobalCompleteIntersection R T
     refine ⟨?_, ?_, ?_⟩
     · exact ⟨V, U, hxU, hUV, by
-        change φ.FinitePresentation
+        show φ.FinitePresentation
         exact Algebra.Syntomic.finitePresentation⟩
-    · let p : Ideal R := (V.property.primeIdealOf ⟨f x, hUV hxU⟩).asIdeal
-      let q : Ideal T := (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal
-      have : p.IsPrime := (V.property.primeIdealOf ⟨f x, hUV hxU⟩).isPrime
-      have : q.IsPrime := (U.property.primeIdealOf ⟨x, hxU⟩).isPrime
+    · let p : Ideal R := (V.2.primeIdealOf ⟨f x, hUV hxU⟩).asIdeal
+      let q : Ideal T := (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal
+      have : p.IsPrime := (V.2.primeIdealOf ⟨f x, hUV hxU⟩).isPrime
+      have : q.IsPrime := (U.2.primeIdealOf ⟨x, hxU⟩).isPrime
       have hqp : q.LiesOver p :=
-        ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE V.val V.property U.val U.property hUV
-            hxU).asIdeal).symm⟩
+        ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE V.1 V.2 U.1 U.2 hUV hxU).1).symm⟩
       let _ := Localization.AtPrime.algebraOfLiesOver p q
-      let hlocal := IsAffineOpen.arrowStalkMapIso f V.val V.property U.val U.property hUV hxU
+      let hlocal := IsAffineOpen.arrowStalkMapIso f V.1 V.2 U.1 U.2 hUV hxU
       have hflat : Module.Flat R (Localization.AtPrime q) := by
         have : IsLocalization.AtPrime (Localization.AtPrime q) q := inferInstance
         have : Module.Flat R T := hsyn.flat
@@ -282,15 +281,14 @@ private theorem syntomicAt_tfae_proof {X S : Scheme.{u}} (f : X ⟶ S) (x : X)
       let ψ := Localization.localRingHom p q φ hqp.over
       let : Algebra (Localization.AtPrime p) (Localization.AtPrime q) := ψ.toAlgebra
       exact (RingHom.Flat.respectsIso.arrow_mk_iso_iff hlocal).mpr hflat'
-    · let xV : V.val := ⟨f x, hUV hxU⟩
-      let xU : U.val := ⟨x, hxU⟩
-      let p : Ideal R := (V.property.primeIdealOf xV).asIdeal
-      let q : Ideal T := (U.property.primeIdealOf xU).asIdeal
-      have : p.IsPrime := (V.property.primeIdealOf xV).isPrime
-      have : q.IsPrime := (U.property.primeIdealOf xU).isPrime
+    · let xV : V.1 := ⟨f x, hUV hxU⟩
+      let xU : U.1 := ⟨x, hxU⟩
+      let p : Ideal R := (V.2.primeIdealOf xV).asIdeal
+      let q : Ideal T := (U.2.primeIdealOf xU).asIdeal
+      have : p.IsPrime := (V.2.primeIdealOf xV).isPrime
+      have : q.IsPrime := (U.2.primeIdealOf xU).isPrime
       have hqp : q.LiesOver p :=
-        ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE V.val V.property U.val U.property hUV
-            hxU).asIdeal).symm⟩
+        ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE V.1 V.2 U.1 U.2 hUV hxU).1).symm⟩
       have hciUnder : IsCompleteIntersection (q.under R).ResidueField
           ((q.under R).Fiber (Localization.AtPrime q)) :=
         (Algebra.Syntomic.flat_localization_and_isCompleteIntersection_fiber
@@ -301,7 +299,7 @@ private theorem syntomicAt_tfae_proof {X S : Scheme.{u}} (f : X ⟶ S) (x : X)
       let A := S.presheaf.stalk (f x)
       let B := X.presheaf.stalk x
       let : Algebra R A := S.presheaf.algebra_section_stalk xV
-      have : IsLocalization.AtPrime A p := V.property.isLocalization_stalk xV
+      have : IsLocalization.AtPrime A p := V.2.isLocalization_stalk xV
       let eA : Localization.AtPrime p ≃ₐ[R] A :=
         IsLocalization.algEquiv p.primeCompl (Localization.AtPrime p) A
       let k := p.ResidueField
@@ -310,7 +308,7 @@ private theorem syntomicAt_tfae_proof {X S : Scheme.{u}} (f : X ⟶ S) (x : X)
         (IsLocalRing.ResidueField.mapAlgHom eA)
         (IsLocalRing.ResidueField.mapEquiv eA.toRingEquiv).bijective
       let : Algebra T B := X.presheaf.algebra_section_stalk xU
-      have : IsLocalization.AtPrime B q := U.property.isLocalization_stalk xU
+      have : IsLocalization.AtPrime B q := U.2.isLocalization_stalk xU
       let eB : Localization.AtPrime q ≃ₐ[T] B :=
         IsLocalization.algEquiv q.primeCompl (Localization.AtPrime q) B
       let _ := Localization.AtPrime.algebraOfLiesOver p q
@@ -321,12 +319,12 @@ private theorem syntomicAt_tfae_proof {X S : Scheme.{u}} (f : X ⟶ S) (x : X)
       have : IsScalarTower R T B := by
         apply IsScalarTower.of_algebraMap_eq
         intro r
-        change f.stalkMap x (S.presheaf.germ V.val (f x) (hUV hxU) r) = _
-        rw [Scheme.Hom.germ_stalkMap_apply f V.val x (hUV hxU) r]
-        change X.presheaf.germ (f ⁻¹ᵁ V.val) x (hUV hxU) (f.app V.val r) =
-          X.presheaf.germ U.val x hxU
-            ((X.presheaf.map (homOfLE hUV).op).hom (f.app V.val r))
-        exact (X.presheaf.germ_res_apply (homOfLE hUV) x hxU (f.app V.val r)).symm
+        show f.stalkMap x (S.presheaf.germ V.1 (f x) (hUV hxU) r) = _
+        rw [Scheme.Hom.germ_stalkMap_apply f V.1 x (hUV hxU) r]
+        show X.presheaf.germ (f ⁻¹ᵁ V.1) x (hUV hxU) (f.app V.1 r) =
+          X.presheaf.germ U.1 x hxU
+            ((X.presheaf.map (homOfLE hUV).op).hom (f.app V.1 r))
+        exact (X.presheaf.germ_res_apply (homOfLE hUV) x hxU (f.app V.1 r)).symm
       let eB' : Localization.AtPrime q ≃ₐ[R] B := eB.restrictScalars R
       let eLid : A ⊗[R] B ≃ₐ[A] B := IsLocalization.algebraLid p.primeCompl A B
       let eCancel : k' ⊗[A] (A ⊗[R] B) ≃ₐ[k'] k' ⊗[R] B :=
@@ -345,22 +343,21 @@ private theorem syntomicAt_tfae_proof {X S : Scheme.{u}} (f : X ⟶ S) (x : X)
       simp [eAB, eToStalk, eCancel, eLidTensor, eLid, heLidOne]
   tfae_have 3 → 1 := by
     rintro ⟨⟨V₀, U₀, hxU, hUV, hfp⟩, hflatStalk, hciStalk⟩
-    let R := Γ(S, V₀.val)
-    let T := Γ(X, U₀.val)
-    let φ := (f.appLE V₀.val U₀.val hUV).hom
+    let R := Γ(S, V₀.1)
+    let T := Γ(X, U₀.1)
+    let φ := (f.appLE V₀.1 U₀.1 hUV).hom
     let : Algebra R T := φ.toAlgebra
     have hfpRing : Algebra.FinitePresentation R T := hfp
-    let xV : V₀.val := ⟨f x, hUV hxU⟩
-    let xU : U₀.val := ⟨x, hxU⟩
-    let p : Ideal R := (V₀.property.primeIdealOf xV).asIdeal
-    let q : Ideal T := (U₀.property.primeIdealOf xU).asIdeal
-    have : p.IsPrime := (V₀.property.primeIdealOf xV).isPrime
-    have : q.IsPrime := (U₀.property.primeIdealOf xU).isPrime
+    let xV : V₀.1 := ⟨f x, hUV hxU⟩
+    let xU : U₀.1 := ⟨x, hxU⟩
+    let p : Ideal R := (V₀.2.primeIdealOf xV).asIdeal
+    let q : Ideal T := (U₀.2.primeIdealOf xU).asIdeal
+    have : p.IsPrime := (V₀.2.primeIdealOf xV).isPrime
+    have : q.IsPrime := (U₀.2.primeIdealOf xU).isPrime
     have hqp : q.LiesOver p :=
-      ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE V₀.val V₀.property U₀.val U₀.property hUV
-          hxU).asIdeal).symm⟩
+      ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE V₀.1 V₀.2 U₀.1 U₀.2 hUV hxU).1).symm⟩
     let _ := Localization.AtPrime.algebraOfLiesOver p q
-    let hlocal := IsAffineOpen.arrowStalkMapIso f V₀.val V₀.property U₀.val U₀.property hUV hxU
+    let hlocal := IsAffineOpen.arrowStalkMapIso f V₀.1 V₀.2 U₀.1 U₀.2 hUV hxU
     let ψ := Localization.localRingHom p q φ hqp.over
     let : Algebra (Localization.AtPrime p) (Localization.AtPrime q) := ψ.toAlgebra
     have hflatψ : ψ.Flat :=
@@ -369,7 +366,7 @@ private theorem syntomicAt_tfae_proof {X S : Scheme.{u}} (f : X ⟶ S) (x : X)
     let A := S.presheaf.stalk (f x)
     let B := X.presheaf.stalk x
     let : Algebra R A := S.presheaf.algebra_section_stalk xV
-    have : IsLocalization.AtPrime A p := V₀.property.isLocalization_stalk xV
+    have : IsLocalization.AtPrime A p := V₀.2.isLocalization_stalk xV
     let eA : Localization.AtPrime p ≃ₐ[R] A :=
       IsLocalization.algEquiv p.primeCompl (Localization.AtPrime p) A
     let k := p.ResidueField
@@ -378,7 +375,7 @@ private theorem syntomicAt_tfae_proof {X S : Scheme.{u}} (f : X ⟶ S) (x : X)
       (IsLocalRing.ResidueField.mapAlgHom eA)
       (IsLocalRing.ResidueField.mapEquiv eA.toRingEquiv).bijective
     let : Algebra T B := X.presheaf.algebra_section_stalk xU
-    have : IsLocalization.AtPrime B q := U₀.property.isLocalization_stalk xU
+    have : IsLocalization.AtPrime B q := U₀.2.isLocalization_stalk xU
     let eB : Localization.AtPrime q ≃ₐ[T] B :=
       IsLocalization.algEquiv q.primeCompl (Localization.AtPrime q) B
     let _ := Localization.AtPrime.algebraOfLiesOver p q
@@ -389,12 +386,12 @@ private theorem syntomicAt_tfae_proof {X S : Scheme.{u}} (f : X ⟶ S) (x : X)
     have : IsScalarTower R T B := by
       apply IsScalarTower.of_algebraMap_eq
       intro r
-      change f.stalkMap x (S.presheaf.germ V₀.val (f x) (hUV hxU) r) = _
-      rw [Scheme.Hom.germ_stalkMap_apply f V₀.val x (hUV hxU) r]
-      change X.presheaf.germ (f ⁻¹ᵁ V₀.val) x (hUV hxU) (f.app V₀.val r) =
-        X.presheaf.germ U₀.val x hxU
-          ((X.presheaf.map (homOfLE hUV).op).hom (f.app V₀.val r))
-      exact (X.presheaf.germ_res_apply (homOfLE hUV) x hxU (f.app V₀.val r)).symm
+      show f.stalkMap x (S.presheaf.germ V₀.1 (f x) (hUV hxU) r) = _
+      rw [Scheme.Hom.germ_stalkMap_apply f V₀.1 x (hUV hxU) r]
+      show X.presheaf.germ (f ⁻¹ᵁ V₀.1) x (hUV hxU) (f.app V₀.1 r) =
+        X.presheaf.germ U₀.1 x hxU
+          ((X.presheaf.map (homOfLE hUV).op).hom (f.app V₀.1 r))
+      exact (X.presheaf.germ_res_apply (homOfLE hUV) x hxU (f.app V₀.1 r)).symm
     let eB' : Localization.AtPrime q ≃ₐ[R] B := eB.restrictScalars R
     let eLid : A ⊗[R] B ≃ₐ[A] B := IsLocalization.algebraLid p.primeCompl A B
     let eCancel : k' ⊗[A] (A ⊗[R] B) ≃ₐ[k'] k' ⊗[R] B :=
@@ -436,31 +433,31 @@ private theorem syntomicAt_tfae_proof {X S : Scheme.{u}} (f : X ⟶ S) (x : X)
       exact Algebra.FinitePresentation.equiv (eT.symm.restrictScalars R)
     obtain ⟨g, hg, hsyn⟩ := hring.mp hcriteria
     let W : X.Opens := X.basicOpen g
-    have hW : IsAffineOpen W := U₀.property.basicOpen g
+    have hW : IsAffineOpen W := U₀.2.basicOpen g
     have hxW : x ∈ W := by
-      have hpre : U₀.property.primeIdealOf xU ∈ U₀.property.fromSpec ⁻¹ᵁ X.basicOpen g := by
-        rw [U₀.property.fromSpec_preimage_basicOpen]
-        change g ∉ (U₀.property.primeIdealOf xU).asIdeal
+      have hpre : U₀.2.primeIdealOf xU ∈ U₀.2.fromSpec ⁻¹ᵁ X.basicOpen g := by
+        rw [U₀.2.fromSpec_preimage_basicOpen]
+        show g ∉ (U₀.2.primeIdealOf xU).asIdeal
         exact hg
-      have hx : U₀.property.fromSpec (U₀.property.primeIdealOf xU) ∈ X.basicOpen g := hpre
-      simpa [W, xU, U₀.property.fromSpec_primeIdealOf] using hx
-    have hWU : W ≤ U₀.val := Scheme.basicOpen_le X g
-    have eW : W ≤ f ⁻¹ᵁ V₀.val := hWU.trans hUV
+      have hx : U₀.2.fromSpec (U₀.2.primeIdealOf xU) ∈ X.basicOpen g := hpre
+      simpa [W, xU, U₀.2.fromSpec_primeIdealOf] using hx
+    have hWU : W ≤ U₀.1 := Scheme.basicOpen_le X g
+    have eW : W ≤ f ⁻¹ᵁ V₀.1 := hWU.trans hUV
     let : Algebra T Γ(X, W) := (X.presheaf.map (homOfLE hWU).op).hom.toAlgebra
-    have : IsLocalization.Away g Γ(X, W) := U₀.property.isLocalization_basicOpen g
-    let : Algebra R Γ(X, W) := (f.appLE V₀.val W eW).hom.toAlgebra
+    have : IsLocalization.Away g Γ(X, W) := U₀.2.isLocalization_basicOpen g
+    let : Algebra R Γ(X, W) := (f.appLE V₀.1 W eW).hom.toAlgebra
     have : IsScalarTower R T Γ(X, W) := by
       apply IsScalarTower.of_algebraMap_eq
       intro r
-      have hm := Scheme.Hom.appLE_map (f := f) (U := V₀.val) (V := U₀.val) hUV
+      have hm := Scheme.Hom.appLE_map (f := f) (U := V₀.1) (V := U₀.1) hUV
         (homOfLE hWU).op
-      exact (congrArg (fun ψ : Γ(S, V₀.val) ⟶ Γ(X, W) => ψ.hom r) hm).symm
+      exact (congrArg (fun ψ : Γ(S, V₀.1) ⟶ Γ(X, W) => ψ.hom r) hm).symm
     have : IsLocalization.Away g (Localization.Away g) := inferInstance
     let eLoc : Localization.Away g ≃ₐ[R] Γ(X, W) :=
       (IsLocalization.algEquiv (Submonoid.powers g) (Localization.Away g)
         Γ(X, W)).restrictScalars R
     let α := CommRingCat.ofHom (algebraMap R (Localization.Away g))
-    let β := CommRingCat.ofHom ((f.appLE V₀.val W eW).hom)
+    let β := CommRingCat.ofHom ((f.appLE V₀.1 W eW).hom)
     have hcomm : α ≫ eLoc.toRingEquiv.toCommRingCatIso.hom = β := by
       ext r
       exact eLoc.commutes r
@@ -468,7 +465,7 @@ private theorem syntomicAt_tfae_proof {X S : Scheme.{u}} (f : X ⟶ S) (x : X)
       Arrow.isoMk (Iso.refl _) eLoc.toRingEquiv.toCommRingCatIso hcomm.symm
     have hsynRing : RingHom.Syntomic (algebraMap R (Localization.Away g)) :=
       (RingHom.syntomic_iff _).mpr (by rwa [toAlgebra_algebraMap])
-    have hsynApp : RingHom.Syntomic ((f.appLE V₀.val W eW).hom) :=
+    have hsynApp : RingHom.Syntomic ((f.appLE V₀.1 W eW).hom) :=
       (RingHom.syntomic_respectsIso.arrow_mk_iso_iff harr).mp hsynRing
     exact ⟨⟨W, hW⟩, hxW, V₀, eW, hsynApp⟩
   tfae_finish
@@ -483,11 +480,11 @@ following are equivalent:
    its local fibre ring at `x` is a complete intersection over `κ(s)`. -/
 @[stacks 01UE]
 theorem syntomicAt_tfae {X S : Scheme.{u}} (f : X ⟶ S) (x : X)
-    (V : S.affineOpens) (_hxV : f x ∈ V.val) :
+    (V : S.affineOpens) (_hxV : f x ∈ V.1) :
     List.TFAE [
       SyntomicAt f x,
-      ∃ (U : X.affineOpens) (_ : x ∈ U.val) (hUV : U.val ≤ f ⁻¹ᵁ V.val),
-        IsStandardSyntomic (f.resLE V.val U.val hUV),
+      ∃ (U : X.affineOpens) (_ : x ∈ U.1) (hUV : U.1 ≤ f ⁻¹ᵁ V.1),
+        IsStandardSyntomic (f.resLE V.1 U.1 hUV),
       AlgebraicGeometry.FinitePresentationAt f x ∧
         (f.stalkMap x).hom.Flat ∧
         (let A := S.presheaf.stalk (f x)

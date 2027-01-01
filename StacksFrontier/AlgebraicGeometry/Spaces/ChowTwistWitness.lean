@@ -88,13 +88,11 @@ This file carries that out.
 * [Stacks Project, Tag 03JJ](https://stacks.math.columbia.edu/tag/03JJ)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -124,9 +122,8 @@ theorem isZero_pullback_of_generatingSections {T W : Scheme.{u}} (g : T ⟶ W) {
     ⟨fun s t => by
     apply Subtype.ext
     funext U
-    have hst := h.elim (s.val (op ⊤)) (t.val (op ⊤))
-    rw [← s.property (homOfLE le_top : U.unop ⟶ ⊤).op,
-      ← t.property (homOfLE le_top : U.unop ⟶ ⊤).op, hst]⟩
+    have hst := h.elim (s.1 (op ⊤)) (t.1 (op ⊤))
+    rw [← s.2 (homOfLE le_top : U.unop ⟶ ⊤).op, ← t.2 (homOfLE le_top : U.unop ⟶ ⊤).op, hst]⟩
   have hπ : τ.π = 0 := ((SheafOfModules.pullback g.toRingCatSheafHom).obj G).freeHomEquiv.injective
     (Subsingleton.elim _ _)
   have : Epi (0 : SheafOfModules.free τ.I ⟶ (SheafOfModules.pullback g.toRingCatSheafHom).obj G) :=
@@ -177,14 +174,14 @@ restriction to a surjective chart is zero is zero. -/
 theorem isZero_rightDerived_modulePushforward_of_isZero_chart {X Y : AlgebraicSpaces B S hS}
     (ρ : X ⟶ Y) (hρ : yoneda.relativelyRepresentable ρ.hom)
     (hρqc : IsQuasiCompact B S hS ρ.hom) (hρqs : IsQuasiSeparated B S hS ρ.hom)
-    (A : SmallEtale B S hS Y.obj) (hA : IsAffine (chartScheme A))
+    (A : SmallEtale B S hS Y.1) (hA : IsAffine (chartScheme A))
     (hsurj : (MorphismProperty.inverseImage (@AlgebraicGeometry.Surjective.{u})
-      (BigFppfOver.toScheme B S hS)).presheaf A.obj.hom)
-    (M : Modules.{u, u} B S hS X.obj X.property) (hM : M.IsQuasicoherentOnSite) (q : ℕ)
+      (BigFppfOver.toScheme B S hS)).presheaf A.1.hom)
+    (M : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite) (q : ℕ) (hq : 0 < q)
     (h : IsZero (((SheafOfModules.evaluation
         ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-          (chartSpace B S hS X ((smallBaseChange B S hS ρ hρ).obj A)).obj
-          (chartSpace B S hS X ((smallBaseChange B S hS ρ hρ).obj A)).property).O))
+          (chartSpace B S hS X ((smallBaseChange B S hS ρ hρ).obj A)).1
+          (chartSpace B S hS X ((smallBaseChange B S hS ρ hρ).obj A)).2).O))
         (op (idEtaleChart B S hS
           (chartFppfObject B S hS X ((smallBaseChange B S hS ρ hρ).obj A))))).rightDerived q).obj
         ((etaleModulePullback B S hS (chartToSpace B S hS X ((smallBaseChange B S hS ρ hρ).obj A))
@@ -202,7 +199,7 @@ theorem isZero_rightDerived_modulePushforward_of_isZero_chart {X Y : AlgebraicSp
     isQuasiCompact_of_isPullback B S hS (AlgebraicSpaces.isPullback_hom _ _ _ hsq) hρqc
   have hρ'qs : IsQuasiSeparated B S hS ρ'.hom :=
     isQuasiSeparated_of_isPullback B S hS (AlgebraicSpaces.isPullback_hom _ _ _ hsq) hρqs
-  have hYA : IsAffineSpace B S hS (chartSpace B S hS Y A).obj :=
+  have hYA : IsAffineSpace B S hS (chartSpace B S hS Y A).1 :=
     isAffineSpace_yoneda B S hS _ hA
   have hK := fun j : ℕ =>
     isQuasicoherentOnSite_rightDerived_modulePushforward_of_isAffineSpace_target B S hS ρ' hYA
@@ -211,7 +208,7 @@ theorem isZero_rightDerived_modulePushforward_of_isZero_chart {X Y : AlgebraicSp
   have hterm := isTerminalIdEtaleChart B S hS (chartFppfObject B S hS Y A)
   have hR : ∀ j : ℕ, Stacks.RightDerivedComp.acyclic (SheafOfModules.evaluation
         ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-          (chartSpace B S hS Y A).obj (chartSpace B S hS Y A).property).O))
+          (chartSpace B S hS Y A).1 (chartSpace B S hS Y A).2).O))
           (op (idEtaleChart B S hS (chartFppfObject B S hS Y A))))
         (((modulePushforward B S hS ρ').rightDerived j).obj M') := fun j m hm =>
     isZero_rightDerived_evaluation_of_isAffineChart B S hS _ _ _ (hK j)
@@ -238,7 +235,7 @@ identity chart of `V`, takes a finite value over the functions on `V`.  For `V` 
 finiteness of `H^p(X, −)` over `Γ(V, 𝒪_V)`. -/
 def HasFiniteCohomologyOver (V : BigFppfOver B S hS) {X : AlgebraicSpaces B S hS}
     (f : X ⟶ (⟨yoneda.obj V, isAlgebraicSpace_yoneda B S hS V⟩ : AlgebraicSpaces B S hS))
-    (G : Modules.{u, u} B S hS X.obj X.property) : Prop :=
+    (G : Modules.{u, u} B S hS X.1 X.2) : Prop :=
   have := modulePushforward_additive B S hS f
   have : (SheafOfModules.evaluation ((Stacks.SheafOfModules.Tensor.ringSheaf
     (smallEtaleRingedSite B S hS (yoneda.obj V) (isAlgebraicSpace_yoneda B S hS V)).O))
@@ -274,22 +271,20 @@ chart of `yoneda.obj V`, is affine: it is a represented base change of the struc
 theorem isAffineHom_chartSchemeMap_smallBaseChange {V : BigFppfOver B S hS}
     {Y : AlgebraicSpaces B S hS}
     (ρ : (⟨yoneda.obj V, isAlgebraicSpace_yoneda B S hS V⟩ : AlgebraicSpaces B S hS) ⟶ Y)
-    (hρ : yoneda.relativelyRepresentable ρ.hom) (A : SmallEtale B S hS Y.obj)
-    (hA : IsAffineHom B S hS A.obj.hom) :
+    (hρ : yoneda.relativelyRepresentable ρ.hom) (A : SmallEtale B S hS Y.1)
+    (hA : IsAffineHom B S hS A.1.hom) :
     _root_.AlgebraicGeometry.IsAffineHom (chartSchemeMap
       ((isTerminalIdEtaleChart B S hS V).from ((smallBaseChange B S hS ρ hρ).obj A))) := by
   have hP := (presheaf_isAffineHom_of_isAffineHom_of_isAlgebraicSpace B S hS
-    (isAlgebraicSpace_yoneda B S hS _) Y.property hA).2
+    (isAlgebraicSpace_yoneda B S hS _) Y.2 hA).2
   let k := (isTerminalIdEtaleChart B S hS V).from ((smallBaseChange B S hS ρ hρ).obj A)
-  have hk : yoneda.map ((SmallEtale.toOver B S hS (yoneda.obj V)).map k) = hρ.fst A.obj.hom := by
+  have hk : yoneda.map ((SmallEtale.toOver B S hS (yoneda.obj V)).map k) = hρ.fst A.1.hom := by
     have hw := CostructuredArrow.w k.hom
     exact (Category.comp_id _).symm.trans hw
-  refine hP.2 ρ.hom (yoneda.map
-      (hρ.snd A.obj.hom)) ((SmallEtale.toOver B S hS (yoneda.obj V)).map k)
+  refine hP.2 ρ.hom (yoneda.map (hρ.snd A.1.hom)) ((SmallEtale.toOver B S hS (yoneda.obj V)).map k)
     ?_
-  have hsq := (hρ.isPullback A.obj.hom).flip
-  exact (congrArg (fun z => IsPullback (yoneda.map (hρ.snd A.obj.hom)) z A.obj.hom ρ.hom)
-      hk).mpr hsq
+  have hsq := (hρ.isPullback A.1.hom).flip
+  exact (congrArg (fun z => IsPullback (yoneda.map (hρ.snd A.1.hom)) z A.1.hom ρ.hom) hk).mpr hsq
 
 /-! ### Proper spaces over an affine Noetherian scheme -/
 
@@ -315,15 +310,14 @@ theorem isNoetherian_of_isProper_toAffine (V : BigFppfOver B S hS)
     (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V))
     [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj V)] {X : AlgebraicSpaces B S hS}
     (f : X ⟶ (⟨yoneda.obj V, isAlgebraicSpace_yoneda B S hS V⟩ : AlgebraicSpaces B S hS))
-    (hf : IsProper B S hS f.hom) : IsNoetherian B S hS B.contains_terminal X.obj :=
+    (hf : IsProper B S hS f.hom) : IsNoetherian B S hS B.contains_terminal X.1 :=
   ⟨isQuasiCompactSpace_source_of_isQuasiCompact B S hS (isAlgebraicSpace_yoneda B S hS V)
       (isQuasiCompactSpace_yoneda_of_isAffine B S hS V hV) hf.2.1.2,
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal X.property
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal X.2
       (isAbsolutelyQuasiSeparated_of_isQuasiSeparatedScheme B S hS (yoneda.obj V)
         B.contains_terminal ⟨V, inferInstance, ⟨Functor.RepresentableBy.yoneda V⟩⟩)
       (isQuasiSeparated_of_isSeparated B S hS hf.1),
-    isLocallyNoetherian_of_isLocallyOfFiniteType B S hS X.property
-        (isAlgebraicSpace_yoneda B S hS V)
+    isLocallyNoetherian_of_isLocallyOfFiniteType B S hS X.2 (isAlgebraicSpace_yoneda B S hS V)
       f.hom hf.2.1.1
       (hasEtaleLocalProperty_of_representable B S hS _ _ V (Iso.refl _) inferInstance)⟩
 
@@ -343,7 +337,7 @@ the higher direct images over `A`, which test their vanishing
 theorem exists_forall_isZero_rightDerived_modulePushforward_representedTensorPow
     (V : BigFppfOver B S hS) (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V))
     {Q : AlgebraicSpaces B S hS}
-    (hQN : IsNoetherian B S hS B.contains_terminal Q.obj) (g : Q.obj ⟶ yoneda.obj V)
+    (hQN : IsNoetherian B S hS B.contains_terminal Q.1) (g : Q.1 ⟶ yoneda.obj V)
     (hgsep : IsSeparated B S hS g) (W : BigFppfOver B S hS)
     [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj W)]
     (ρ' : (⟨yoneda.obj W, isAlgebraicSpace_yoneda B S hS W⟩ : AlgebraicSpaces B S hS) ⟶ Q)
@@ -363,10 +357,10 @@ theorem exists_forall_isZero_rightDerived_modulePushforward_representedTensorPow
     exists_surjective_isNoetherianAffineChart B S hS B.contains_terminal Q hQN
   have hA : IsAffine (chartScheme A) := hAaff
   have hAln : IsLocallyNoetherian (chartScheme A) := isLocallyNoetherian_chart B S hS hQN.2.2 A
-  have hAaffHom : IsAffineHom B S hS A.obj.hom := by
-    refine isAffineHom_of_isAffineHom_comp_of_isSeparated B S hS A.obj.hom g ?_ hgsep
-    have : IsAffine ((BigFppfOver.toScheme B S hS).obj A.obj.left) := hA
-    rw [← Functor.map_preimage yoneda (A.obj.hom ≫ g)]
+  have hAaffHom : IsAffineHom B S hS A.1.hom := by
+    refine isAffineHom_of_isAffineHom_comp_of_isSeparated B S hS A.1.hom g ?_ hgsep
+    have : IsAffine ((BigFppfOver.toScheme B S hS).obj A.1.left) := hA
+    rw [← Functor.map_preimage yoneda (A.1.hom ≫ g)]
     exact isAffineHom_yoneda_map B S hS _
   let T₂ := (smallBaseChange B S hS ρ' hρrep).obj A
   let r₂ := chartSchemeMap ((isTerminalIdEtaleChart B S hS W).from T₂)
@@ -389,7 +383,7 @@ theorem exists_forall_isZero_rightDerived_modulePushforward_representedTensorPow
   have := hasInjectiveResolutions_modules B S hS (yoneda.obj W) (isAlgebraicSpace_yoneda B S hS W)
   exact isZero_rightDerived_modulePushforward_of_isZero_chart B S hS ρ' hρrep hρp.2.1.2
     (isQuasiSeparated_of_isSeparated B S hS hρp.1) A hA hAsurj _
-    ((representedQuasicoherentSchemeEquivalence B S hS W).functor.obj ⟨_, hFqc⟩).property q
+    ((representedQuasicoherentSchemeEquivalence B S hS W).functor.obj ⟨_, hFqc⟩).property q hq
     (isZero_rightDerived_evaluation_etaleModulePullback_of_isZero_hgroup B S hS W _ hFqc T₂
       q hq ((hm₂ d hd q hq).of_iso ((Hfunctor (chartScheme T₂).ringCatSheaf ⊤ q).mapIso
         (Stacks.RelativeVeryAmple.pullbackTensorPowModuleIso r₂ L d))))
@@ -408,8 +402,8 @@ on a nonempty scheme does not.  As `Z` is reduced, a closed subspace containing 
 contains it (Stacks 03JJ). -/
 theorem schemeTheoreticSupport_modulePushforward_representedGenerated
     {X : AlgebraicSpaces B S hS}
-    (hXN : HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} => IsLocallyNoetherian V))
-    {Z : Subfunctor X.obj} (hZ : IsClosedSubspace B S hS Z)
+    (hXN : HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V))
+    {Z : Subfunctor X.1} (hZ : IsClosedSubspace B S hS Z)
     (hZred : HasEtaleLocalProperty B S hS Z.toFunctor (fun Y : Scheme.{u} => IsReduced Y))
     (hZN : HasEtaleLocalProperty B S hS Z.toFunctor (fun V : Scheme.{u} => IsLocallyNoetherian V))
     (W : BigFppfOver B S hS) [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj W)]
@@ -425,18 +419,18 @@ theorem schemeTheoreticSupport_modulePushforward_representedGenerated
   let Ws : AlgebraicSpaces B S hS := ⟨yoneda.obj W, isAlgebraicSpace_yoneda B S hS W⟩
   let Zs := closedSubfunctorSpace B S hS hZ
   let i := closedSubfunctorι B S hS hZ
-  have hip : IsProper B S hS i.hom := isProper_of_isClosedImmersion B S hS hZ.1 X.property _ hZ.2
+  have hip : IsProper B S hS i.hom := isProper_of_isClosedImmersion B S hS hZ.1 X.2 _ hZ.2
   let M := ((representedQuasicoherentSchemeEquivalence B S hS W).functor.obj ⟨F, hFqc⟩).obj
   have hMqc : M.IsQuasicoherentOnSite :=
     ((representedQuasicoherentSchemeEquivalence B S hS W).functor.obj ⟨F, hFqc⟩).property
-  have hMcoh : IsCoherent B S hS Ws.obj Ws.property M :=
+  have hMcoh : IsCoherent B S hS Ws.1 Ws.2 M :=
     isCoherent_representedQuasicoherentSchemeEquivalence B S hS W F hFqc
       (Stacks.AmpleEventualGeneration.isFiniteType_of_isInvertibleModule F)
   let N := (modulePushforward B S hS ρ').obj M
-  have hNcoh : IsCoherent B S hS Zs.obj Zs.property N :=
+  have hNcoh : IsCoherent B S hS Zs.1 Zs.2 N :=
     isCoherent_modulePushforward_of_isProper B S hS ρ' hρrep hρp hZN M hMcoh
   have hirep : yoneda.relativelyRepresentable i.hom := hZ.2.rep
-  have hGcoh : IsCoherent B S hS X.obj X.property ((modulePushforward B S hS i).obj N) :=
+  have hGcoh : IsCoherent B S hS X.1 X.2 ((modulePushforward B S hS i).obj N) :=
     isCoherent_modulePushforward_of_isProper B S hS i hirep hip hXN N hNcoh
   have : SheafOfModules.IsCoherentOnSite ((modulePushforward B S hS i).obj N) :=
     hGcoh.toIsCoherentOnSite
@@ -449,16 +443,16 @@ theorem schemeTheoreticSupport_modulePushforward_representedGenerated
     (Stacks.SheafOfModules.presheafIsFiniteType_of_isFiniteTypeOnSite _ hGft)
   refine le_antisymm (schemeTheoreticSupport_le B S hS X _ ⟨Z, hZ⟩ N (Iso.refl _)) ?_
   -- Every point of `Z` lies in the support of `N = ρ_*(𝓛^{⊗ d})`.
-  have hsuppN : supportOfSheaf B S hS Zs.obj ((SheafOfModules.toSheaf _).obj N) = Set.univ := by
+  have hsuppN : supportOfSheaf B S hS Zs.1 ((SheafOfModules.toSheaf _).obj N) = Set.univ := by
     refine Set.eq_univ_of_forall fun z => by_contra fun hz => ?_
     obtain ⟨W₀, ⟨b, hb⟩, hW₀⟩ :=
       exists_chart_forall_val_app_eq_zero_of_notMem_supportOfSheaf B S hS Zs hNft (𝟙 N) hz
     let T₀ := (smallBaseChange B S hS ρ' hρrep).obj W₀
     -- The base change `T₀` of `W` to the chart `W₀` has a point.
     obtain ⟨a, ha⟩ := hρs z
-    obtain ⟨w, -, -⟩ := exists_points_of_isPullback B S hS (hρrep.isPullback W₀.obj.hom) a b
+    obtain ⟨w, -, -⟩ := exists_points_of_isPullback B S hS (hρrep.isPullback W₀.1.hom) a b
       (ha.trans hb.symm)
-    have hpt : chartScheme T₀ := pointsToScheme B S hS (hρrep.pullback W₀.obj.hom) w
+    have hpt : chartScheme T₀ := pointsToScheme B S hS (hρrep.pullback W₀.1.hom) w
     -- The sections of `N` over `W₀`, which are those of `M` over `T₀`, vanish.
     have hNW₀ : Subsingleton (N.val.obj (op W₀)) :=
       ModuleCat.isZero_iff_subsingleton.1 ((IsZero.iff_id_eq_zero _).2 (hW₀ W₀ (𝟙 W₀)))
@@ -472,10 +466,9 @@ theorem schemeTheoreticSupport_modulePushforward_representedGenerated
           |>.subsingleton
     have hR : Subsingleton ((chartRestrictionSheaf B S hS Ws M T₀).val.obj (op ⊤)) :=
       (Equiv.ulift : ULift.{u} (M.val.obj (op ((chartOpens B S hS T₀).obj ⊤))) ≃ _).subsingleton
-    have hR₁ : Subsingleton ((restrictToChartScheme B S hS Ws.obj Ws.property M T₀).val.obj
-        (op ⊤)) :=
+    have hR₁ : Subsingleton ((restrictToChartScheme B S hS Ws.1 Ws.2 M T₀).val.obj (op ⊤)) :=
       SheafOfModules.subsingleton_val_obj_of_iso
-        ((restrictToChartIsoRestrictToChartScheme B S hS Ws.property M T₀).symm ≪≫
+        ((restrictToChartIsoRestrictToChartScheme B S hS Ws.2 M T₀).symm ≪≫
           restrictToChartIsoChartRestrictionSheaf B S hS Ws M T₀) (op ⊤)
     -- Those are the global sections of the pullback of `𝓛^{⊗ d}` to the scheme of `T₀`.
     let r := chartSchemeMap ((isTerminalIdEtaleChart B S hS W).from T₀)
@@ -501,13 +494,12 @@ theorem schemeTheoreticSupport_modulePushforward_representedGenerated
       supportOfSheaf_modulePushforward_eq_image_of_isFiniteTypeOnSite B S hS i hZ.2 N, hsuppN,
       Set.image_univ]
     exact subset_rfl
-  obtain ⟨g, hg⟩ := (exists_lift_closedSubspace_iff_pointsMap_range_subset B S hS X.property
-      Zs.property _
+  obtain ⟨g, hg⟩ := (exists_lift_closedSubspace_iff_pointsMap_range_subset B S hS X.2 Zs.2 _
     hZ' hZred Z.ι).2 hrange
   intro U x hx
   have hgx := congrArg (fun φ => φ.app U ⟨x, hx⟩) hg
-  rw [← show (Z.ι.app U ⟨x, hx⟩ : X.obj.obj U) = x from rfl, ← hgx]
-  exact (g.app U ⟨x, hx⟩).property
+  rw [← show (Z.ι.app U ⟨x, hx⟩ : X.1.obj U) = x from rfl, ← hgx]
+  exact (g.app U ⟨x, hx⟩).2
 
 /-- **The witness of the third condition of Stacks 08AN for finite cohomology along a proper
 morphism to an affine Noetherian scheme.**  Let `f : X ⟶ yoneda.obj V` be proper, `V` affine and
@@ -545,23 +537,21 @@ theorem hasCoherentWitnessOnIntegralSubspaces_hasFiniteCohomologyOver (V : BigFp
   let Y : AlgebraicSpaces B S hS := ⟨yoneda.obj V, isAlgebraicSpace_yoneda B S hS V⟩
   let Zs := closedSubfunctorSpace B S hS hZ
   let i := closedSubfunctorι B S hS hZ
-  have hip : IsProper B S hS i.hom := isProper_of_isClosedImmersion B S hS hZ.1 X.property _ hZ.2
+  have hip : IsProper B S hS i.hom := isProper_of_isClosedImmersion B S hS hZ.1 X.2 _ hZ.2
   have hg : IsProper B S hS (i ≫ f).hom :=
-    isProper_comp B S hS hZ.1 X.property Y.property i.hom f.hom hip hf
+    isProper_comp B S hS hZ.1 X.2 Y.2 i.hom f.hom hip hf
   obtain ⟨W, ρ, hρp, hρs, T, t, hT, htq⟩ :=
-    exists_properSurjective_hQuasiProjective_schemeCover_of_isProper_toAffine B S hS V hV
-      Zs.property
+    exists_properSurjective_hQuasiProjective_schemeCover_of_isProper_toAffine B S hS V hV Zs.2
       (i ≫ f).hom hg
   let Ws : AlgebraicSpaces B S hS := ⟨yoneda.obj W, isAlgebraicSpace_yoneda B S hS W⟩
   let ρ' : Ws ⟶ Zs := ObjectProperty.homMk ρ
   have hρrep : yoneda.relativelyRepresentable ρ'.hom :=
-    Functor.relativelyRepresentable.of_diag Zs.property.diagonal_representable ρ
+    Functor.relativelyRepresentable.of_diag Zs.2.diagonal_representable ρ
   -- The scheme `W` is proper over `V`, and carries an ample invertible module.
   have hT' : IsAffine T := hT
   obtain ⟨L, hLinv, hLample⟩ := exists_isAmple_of_isHQuasiProjective t htq
   let w : W ⟶ V := yoneda.preimage (ρ ≫ (i ≫ f).hom)
-  have hρg := isProper_comp B S hS (isAlgebraicSpace_yoneda B S hS W) Zs.property Y.property ρ (i ≫
-      f).hom hρp hg
+  have hρg := isProper_comp B S hS (isAlgebraicSpace_yoneda B S hS W) Zs.2 Y.2 ρ (i ≫ f).hom hρp hg
   have hwp : _root_.AlgebraicGeometry.IsProper ((BigFppfOver.toScheme B S hS).map w) := by
     refine isProper_toScheme_map_of_isProper_yoneda_map B S hS w ?_
     rw [Functor.map_preimage]
@@ -593,7 +583,7 @@ theorem hasCoherentWitnessOnIntegralSubspaces_hasFiniteCohomologyOver (V : BigFp
   have hFqc : SheafOfModules.IsQuasicoherent F :=
     Stacks.AmpleGlobalGeneration.isQuasicoherent_tensorPowModule L d
   let M := ((representedQuasicoherentSchemeEquivalence B S hS W).functor.obj ⟨F, hFqc⟩).obj
-  have hMcoh : IsCoherent B S hS Ws.obj Ws.property M :=
+  have hMcoh : IsCoherent B S hS Ws.1 Ws.2 M :=
     isCoherent_representedQuasicoherentSchemeEquivalence B S hS W F hFqc
       (Stacks.AmpleEventualGeneration.isFiniteType_of_isInvertibleModule F)
   -- The higher direct images of `M` along `ρ` vanish.
@@ -602,7 +592,7 @@ theorem hasCoherentWitnessOnIntegralSubspaces_hasFiniteCohomologyOver (V : BigFp
     hm₂ d hd₂
   -- The witness `G = i_* ρ_* M`.
   let N := (modulePushforward B S hS ρ').obj M
-  have hNcoh : IsCoherent B S hS Zs.obj Zs.property N :=
+  have hNcoh : IsCoherent B S hS Zs.1 Zs.2 N :=
     isCoherent_modulePushforward_of_isProper B S hS ρ' hρrep hρp hZsN.2.2 M hMcoh
   have hNqc : N.IsQuasicoherentOnSite := hNcoh.toIsQuasicoherentOnSite
   have hirep : yoneda.relativelyRepresentable i.hom := hZ.2.rep
@@ -630,12 +620,12 @@ theorem hasCoherentWitnessOnIntegralSubspaces_hasFiniteCohomologyOver (V : BigFp
   have e₂ := pushforwardEvaluationRightDerivedCompIso B S hS hterm ρ' (i ≫ f) M hvan p
   refine (Module.Finite.equiv_iff (e₂ ≪≫ e₁).toLinearEquiv).1 ?_
   have hhrep : yoneda.relativelyRepresentable (ρ' ≫ (i ≫ f)).hom :=
-    Functor.relativelyRepresentable.of_diag Y.property.diagonal_representable _
+    Functor.relativelyRepresentable.of_diag Y.2.diagonal_representable _
   rcases Nat.eq_zero_or_pos p with rfl | hp
   · have h₀ := moduleFinite_modulePushforward_val_obj_of_isProper B S hS (ρ' ≫ (i ≫ f)) hhrep
       hρg (hasEtaleLocalProperty_of_representable B S hS _ _ V (Iso.refl _) inferInstance) M hMcoh
       (idEtaleChart B S hS V) hV
-    have := hasInjectiveResolutions_modules B S hS Ws.obj Ws.property
+    have := hasInjectiveResolutions_modules B S hS Ws.1 Ws.2
     let E := SheafOfModules.evaluation ((Stacks.SheafOfModules.Tensor.ringSheaf
       (smallEtaleRingedSite B S hS (yoneda.obj V) (isAlgebraicSpace_yoneda B S hS V)).O))
       (op (idEtaleChart B S hS V))

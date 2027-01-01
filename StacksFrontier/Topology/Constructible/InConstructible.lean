@@ -157,7 +157,7 @@ lemma image_val_eq_union_image_val_inclusion {A B E : Set X} (hA : A ⊆ E) (hB 
         (Subtype.val : ↥B → X) '' (Set.inclusion hB ⁻¹' F) := by
   refine Set.Subset.antisymm ?_ ?_
   · rintro _ ⟨y, hyF, rfl⟩
-    rcases hcover y.property with hy | hy
+    rcases hcover y.2 with hy | hy
     · exact Or.inl ⟨⟨(y : X), hy⟩, hyF, rfl⟩
     · exact Or.inr ⟨⟨(y : X), hy⟩, hyF, rfl⟩
   · rintro _ (⟨z, hzF, rfl⟩ | ⟨z, hzF, rfl⟩)
@@ -214,8 +214,8 @@ private lemma prespectralSpace_subtype_of_isRetrocompact
 /-- For `S ⊆ T ⊆ X`, the homeomorphism `↥S ≃ₜ ↥((Subtype.val : ↥T → X)⁻¹' S)`. -/
 private def subspaceHomeo {T : Set X} {S : Set X} (hST : S ⊆ T) :
     ↥S ≃ₜ ↥((Subtype.val : ↥T → X) ⁻¹' S) where
-  toFun x := ⟨⟨(x : X), hST x.property⟩, x.property⟩
-  invFun y := ⟨(y.val : X), y.property⟩
+  toFun x := ⟨⟨(x : X), hST x.2⟩, x.2⟩
+  invFun y := ⟨(y.1 : X), y.2⟩
   left_inv _ := rfl
   right_inv _ := rfl
   continuous_toFun := continuous_induced_rng.mpr (continuous_induced_rng.mpr continuous_subtype_val)
@@ -277,7 +277,7 @@ private lemma isConstructible_image_aux [PrespectralSpace X] :
   | zero =>
     intro U V _ _ _ _ E hEeq F _
     have himg : (Subtype.val '' F : Set X) = ∅ :=
-      Set.eq_empty_of_forall_notMem fun _ ⟨y, _, _⟩ => by simpa [hEeq] using y.property
+      Set.eq_empty_of_forall_notMem fun _ ⟨y, _, _⟩ => by simpa [hEeq] using y.2
     rw [himg]
     exact IsConstructible.empty
   | succ k ih =>

@@ -4,8 +4,7 @@ public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 public import Mathlib.NumberTheory.NumberField.Basic
-public import Mathlib.RingTheory.DedekindDomain.AdicValuation.Completion
-public import Mathlib.RingTheory.DedekindDomain.AdicValuation.Valuation
+public import Mathlib.RingTheory.DedekindDomain.AdicValuation
 public import Mathlib.Topology.Algebra.Module.ModuleTopology
 public import Mathlib.Topology.Instances.Matrix
 public import StacksFrontier.NumberTheory.Adeles.HeckeEigenform
@@ -472,7 +471,7 @@ public theorem exists_compatible_representation {K : Type u} [Field K] {Γ : Typ
     refine ⟨Polynomial.X ^ 2 - Polynomial.C (t' v) * Polynomial.X + Polynomial.C 1, ?_, ?_⟩
     · rw [charpoly_eq_of_det_eq_one _ (Matrix.SpecialLinearGroup.det_coe _), ← htrace]
       simp
-    · rw [charpoly_eq_of_det_eq_one _ (σ (Frob v)).property]
+    · rw [charpoly_eq_of_det_eq_one _ (σ (Frob v)).2]
       simp only [Polynomial.map_add, Polynomial.map_sub, Polynomial.map_mul, Polynomial.map_pow,
         Polynomial.map_X, Polynomial.map_C, Polynomial.map_one, map_one, RingHom.coe_comp,
         Function.comp_apply]

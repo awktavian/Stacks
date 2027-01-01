@@ -163,24 +163,24 @@ such an automorphism is determined by the permutation. -/
 theorem finite_projectiveLinePermutingAut : Finite (ProjectiveLinePermutingAut k pts) := by
   classical
   let F : ProjectiveLinePermutingAut k pts → (Fin 3 → Fin 3) :=
-    fun σ i ↦ (σ.property.2 i).choose
+    fun σ i ↦ (σ.2.2 i).choose
   have hF : ∀ σ i,
-      projectiveLineXChartPoint (pts i) ≫ σ.val.hom = projectiveLineXChartPoint (pts (F σ i)) :=
-    fun σ i ↦ (σ.property.2 i).choose_spec
+      projectiveLineXChartPoint (pts i) ≫ σ.1.hom = projectiveLineXChartPoint (pts (F σ i)) :=
+    fun σ i ↦ (σ.2.2 i).choose_spec
   refine Finite.of_injective F fun σ₁ σ₂ h ↦ ?_
-  have hfix (i : Fin 3) : projectiveLineXChartPoint (pts i) ≫ (σ₁.val.hom ≫ σ₂.val.inv) =
+  have hfix (i : Fin 3) : projectiveLineXChartPoint (pts i) ≫ (σ₁.1.hom ≫ σ₂.1.inv) =
       projectiveLineXChartPoint (pts i) := by
     rw [← Category.assoc, hF σ₁ i, h, ← hF σ₂ i, Category.assoc, Iso.hom_inv_id,
       Category.comp_id]
-  have hover : (σ₁.val.hom ≫ σ₂.val.inv) ≫ (projectiveLine k ↘ Spec (.of k)) =
+  have hover : (σ₁.1.hom ≫ σ₂.1.inv) ≫ (projectiveLine k ↘ Spec (.of k)) =
       projectiveLine k ↘ Spec (.of k) := by
-    rw [Category.assoc, σ₂.val.inv_comp_eq.2 σ₂.property.1.symm, σ₁.property.1]
+    rw [Category.assoc, σ₂.1.inv_comp_eq.2 σ₂.2.1.symm, σ₁.2.1]
   have hid := eq_id_of_fix_three hover (hpts.ne (by decide : (0 : Fin 3) ≠ 1))
     (hpts.ne (by decide : (0 : Fin 3) ≠ 2)) (hpts.ne (by decide : (1 : Fin 3) ≠ 2))
     (hfix 0) (hfix 1) (hfix 2)
   apply Subtype.ext
   apply Iso.ext
-  rw [← Category.comp_id σ₁.val.hom, ← σ₂.val.inv_hom_id, ← Category.assoc, hid, Category.id_comp]
+  rw [← Category.comp_id σ₁.1.hom, ← σ₂.1.inv_hom_id, ← Category.assoc, hid, Category.id_comp]
 
 /-! ### Restricting an automorphism of `X` to the two copies -/
 
@@ -236,7 +236,7 @@ theorem ne_of_range_comp_subset (φ : gluedCurve k pts hpts ≅ gluedCurve k pts
   rintro _ ⟨x, rfl⟩
   have hp : (gluedCurveComponent k pts hpts (!c₂)).base x =
       φ.hom.base (φ.inv.base ((gluedCurveComponent k pts hpts (!c₂)).base x)) := by
-    change _ = (φ.inv ≫ φ.hom).base _
+    show _ = (φ.inv ≫ φ.hom).base _
     rw [Iso.inv_hom_id]
     rfl
   obtain ⟨b, y, hy⟩ := gluedCurveComponent_jointly_surjective k pts hpts
@@ -318,7 +318,7 @@ theorem componentLift_permutes (φ : gluedCurve k pts hpts ≅ gluedCurve k pts 
 theorem exists_comp_gluedCurveComponent_eq (φ : gluedCurve k pts hpts ≅ gluedCurve k pts hpts)
     (hφ : φ.hom ≫ gluedCurveToBase k pts hpts = gluedCurveToBase k pts hpts) (b : Bool) :
     ∃ (b' : Bool) (σ : ProjectiveLinePermutingAut k pts),
-      σ.val.hom ≫ gluedCurveComponent k pts hpts b' = gluedCurveComponent k pts hpts b ≫ φ.hom := by
+      σ.1.hom ≫ gluedCurveComponent k pts hpts b' = gluedCurveComponent k pts hpts b ≫ φ.hom := by
   obtain ⟨c₁, h₁⟩ := exists_range_comp_subset φ.hom false
   obtain ⟨c₂, h₂⟩ := exists_range_comp_subset φ.hom true
   have hb : Set.range (gluedCurveComponent k pts hpts b ≫ φ.hom).base ⊆
@@ -341,20 +341,20 @@ theorem finite_aut_gluedCurve :
   have := finite_projectiveLinePermutingAut k pts hpts
   have hdata : ∀ φ : Aut (Over.mk (gluedCurveToBase k pts hpts)), ∀ b : Bool,
       ∃ (b' : Bool) (σ : ProjectiveLinePermutingAut k pts),
-        σ.val.hom ≫ gluedCurveComponent k pts hpts b' =
-          gluedCurveComponent k pts hpts b ≫ φ.asIso.hom.left := fun φ b ↦
-    exists_comp_gluedCurveComponent_eq ((Over.forget _).mapIso φ.asIso) (Over.w φ.asIso.hom) b
+        σ.1.hom ≫ gluedCurveComponent k pts hpts b' =
+          gluedCurveComponent k pts hpts b ≫ φ.hom.left := fun φ b ↦
+    exists_comp_gluedCurveComponent_eq ((Over.forget _).mapIso φ) (Over.w φ.hom) b
   let F : Aut (Over.mk (gluedCurveToBase k pts hpts)) →
       (Bool → Bool × ProjectiveLinePermutingAut k pts) :=
     fun φ b ↦ ((hdata φ b).choose, (hdata φ b).choose_spec.choose)
   refine Finite.of_injective F fun φ ψ h ↦ ?_
-  have key : φ.asIso.hom.left = ψ.asIso.hom.left := by
+  have key : φ.hom.left = ψ.hom.left := by
     refine gluedCurve_hom_ext k pts hpts fun b ↦ ?_
     have h1 : (hdata φ b).choose = (hdata ψ b).choose := congrArg Prod.fst (congrFun h b)
-    have h2 : (hdata φ b).choose_spec.choose.val.hom = (hdata ψ b).choose_spec.choose.val.hom :=
-      congrArg (fun σ : ProjectiveLinePermutingAut k pts ↦ σ.val.hom)
+    have h2 : (hdata φ b).choose_spec.choose.1.hom = (hdata ψ b).choose_spec.choose.1.hom :=
+      congrArg (fun σ : ProjectiveLinePermutingAut k pts ↦ σ.1.hom)
         (congrArg Prod.snd (congrFun h b))
     rw [← (hdata φ b).choose_spec.choose_spec, ← (hdata ψ b).choose_spec.choose_spec, h2, h1]
-  exact Aut.ext (Iso.ext (Over.OverMorphism.ext key))
+  exact Iso.ext (Over.OverMorphism.ext key)
 
 end AlgebraicGeometry

@@ -173,8 +173,8 @@ deduction is carried out below in
 besides Stacks 0CW2 it uses the stability under base change of local finite type (Stacks 03XH),
 of flatness of `g` (Stacks 03MO), of quasi-coherence (Stacks 03GA) and finite type
 (Stacks 03DL(5)) of the module, and of flatness of the module over the target (Stacks 05VW).
-All six are in the library; the base changes are presented by cartesian squares, `X_Z` as `X ×_Y Z`
-and `X'_Z` as `X_Z ×_X X'`, as the source's proof presents them.
+All six are in the library; the base changes are presented by cartesian squares, `X_Z` as `X ×_Y Z` and
+`X'_Z` as `X_Z ×_X X'`, as the source's proof presents them.
 
 ## References
 
@@ -199,11 +199,6 @@ and `X'_Z` as `X_Z ×_X X'`, as the source's proof presents them.
 * [Stacks Project, Tag 03MO](https://stacks.math.columbia.edu/tag/03MO)
 * [Stacks Project, Tag 03XH](https://stacks.math.columbia.edu/tag/03XH)
 -/
-
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
 
 @[expose] public section
 
@@ -230,9 +225,9 @@ postponed rather than failing.
 This restates, under a name of its own, the `private` declaration of the same shape in
 `StacksFrontier.AlgebraicGeometry.Spaces.GeometricModuleStalkExactness`. -/
 @[instance_reducible] noncomputable def spaceModulesAbelianWrittenOut
-    (X : AlgebraicSpaces B S hS) : Abelian (Modules.{u, u} B S hS X.obj X.property) :=
-  @SheafOfModules.instAbelian _ _ _ _ (smallEtaleRingedSite_hasSheafify B S hS X.obj X.property)
-    (smallEtaleRingedSite_wEqualsLocallyBijective B S hS X.obj X.property)
+    (X : AlgebraicSpaces B S hS) : Abelian (Modules.{u, u} B S hS X.1 X.2) :=
+  @SheafOfModules.instAbelian _ _ _ _ (smallEtaleRingedSite_hasSheafify B S hS X.1 X.2)
+    (smallEtaleRingedSite_wEqualsLocallyBijective B S hS X.1 X.2)
 
 attribute [local instance 10000] spaceModulesAbelianWrittenOut
 
@@ -252,8 +247,8 @@ The inverse image of `𝒪_Y` is `𝒪_X` by Stacks 03LU,
 Stacks 01CA on the nose, by `AlgebraicGeometry.Space.modulesTensorUnit_eq`, so the right unitor
 finishes. -/
 noncomputable def tensorModulePullbackUnitIso {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.obj X.property) :
-    F ⊗ (modulePullback B S hS f).obj (𝟙_ (Modules.{u, u} B S hS Y.obj Y.property)) ≅ F :=
+    (F : Modules.{u, u} B S hS X.1 X.2) :
+    F ⊗ (modulePullback B S hS f).obj (𝟙_ (Modules.{u, u} B S hS Y.1 Y.2)) ≅ F :=
   whiskerLeftIso F (eqToIso (by rw [modulesTensorUnit_eq]) ≪≫
     modulePullbackUnitIso B S hS f ≪≫ eqToIso (by rw [modulesTensorUnit_eq])) ≪≫ ρ_ F
 
@@ -269,13 +264,13 @@ quasi-coherent by Stacks 03DL(6), `SheafOfModules.isQuasicoherentOnSite_unit`, s
 applies with no hypothesis beyond the ones Stacks 0CVL itself carries. -/
 theorem exists_iso_weaklyAssociatedPoints_subset_relativeWeaklyAssociatedPoints
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hf : IsLocallyOfFiniteType B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
-    [F.IsQuasicoherentOnSite] [F.IsFiniteType] (hF : IsFlatOver B S hS X.property f.hom F) :
-    ∃ G : Modules.{u, u} B S hS X.obj X.property, Nonempty (F ≅ G) ∧
+    (hf : IsLocallyOfFiniteType B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
+    [F.IsQuasicoherentOnSite] [F.IsFiniteType] (hF : IsFlatOver B S hS X.2 f.hom F) :
+    ∃ G : Modules.{u, u} B S hS X.1 X.2, Nonempty (F ≅ G) ∧
       weaklyAssociatedPoints B S hS X G ⊆ relativeWeaklyAssociatedPoints B S hS f F := by
-  have : (𝟙_ (Modules.{u, u} B S hS Y.obj Y.property)).IsQuasicoherentOnSite := by
+  have : (𝟙_ (Modules.{u, u} B S hS Y.1 Y.2)).IsQuasicoherentOnSite := by
     rw [modulesTensorUnit_eq]; infer_instance
-  refine ⟨F ⊗ (modulePullback B S hS f).obj (𝟙_ (Modules.{u, u} B S hS Y.obj Y.property)),
+  refine ⟨F ⊗ (modulePullback B S hS f).obj (𝟙_ (Modules.{u, u} B S hS Y.1 Y.2)),
     ⟨(tensorModulePullbackUnitIso B S hS f F).symm⟩, ?_⟩
   rw [weaklyAssociatedPoints_tensor_modulePullback_eq_inter_preimage B S hS f hf F _ hF]
   exact Set.inter_subset_left
@@ -291,8 +286,8 @@ which is isomorphic to `F`; the weakly associated points of isomorphic modules a
 Stacks 0CTZ in both directions. -/
 theorem weaklyAssociatedPoints_subset_relativeWeaklyAssociatedPoints
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hf : IsLocallyOfFiniteType B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
-    [F.IsQuasicoherentOnSite] [F.IsFiniteType] (hF : IsFlatOver B S hS X.property f.hom F) :
+    (hf : IsLocallyOfFiniteType B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
+    [F.IsQuasicoherentOnSite] [F.IsFiniteType] (hF : IsFlatOver B S hS X.2 f.hom F) :
     weaklyAssociatedPoints B S hS X F ⊆ relativeWeaklyAssociatedPoints B S hS f F := by
   obtain ⟨G, ⟨e⟩, hG⟩ :=
     exists_iso_weaklyAssociatedPoints_subset_relativeWeaklyAssociatedPoints B S hS f hf F hF
@@ -364,9 +359,9 @@ faithfully flat — flat by Stacks 04NG and local by Stacks 08AH — so Stacks 0
 `K_{g ∘ x̄'}` a submodule of that tensor product. -/
 theorem subsingleton_geometricModuleStalk_of_comp_unit_eq_zero
     {X' X : AlgebraicSpaces B S hS} (g : X' ⟶ X) (hg : IsFlat B S hS g.hom)
-    {F K : Modules.{u, u} B S hS X.obj X.property} (ι : K ⟶ F) [Mono ι]
+    {F K : Modules.{u, u} B S hS X.1 X.2} (ι : K ⟶ F) [Mono ι]
     (hι : ι ≫ (modulePullbackAdjunction B S hS g).unit.app F = 0)
-    (xbar : GeometricPoint B S hS X'.obj) :
+    (xbar : GeometricPoint B S hS X'.1) :
     Subsingleton (geometricModuleStalk B S hS X (geometricPointMap g.hom xbar) K) := by
   have hflat := (isFlat_iff_smallEtaleRingedToposHom_isFlat B S hS g).1 hg
   have hmono : (modulePullback B S hS g).PreservesMonomorphisms :=
@@ -389,35 +384,35 @@ theorem subsingleton_geometricModuleStalk_of_comp_unit_eq_zero
   have hstalk := (isZero_iff_subsingleton_geometricModuleStalk B S hS X'
     ((modulePullback B S hS g).obj K)).1 hzero xbar
   have hext : Subsingleton ((ModuleCat.extendScalars
-      (etaleLocalRingMap X'.property g.hom xbar)).obj
+      (etaleLocalRingMap X'.2 g.hom xbar)).obj
         (geometricModuleStalk B S hS X (geometricPointMap g.hom xbar) K)) :=
     (Equiv.ofBijective _ (ConcreteCategory.bijective_of_isIso
       (geometricModuleStalkPullbackIso B S hS g xbar K).hom)).symm.subsingleton
   -- Faithful flatness of the étale local rings, and Stacks 05CK.
-  let φ := etaleLocalRingMap X'.property g.hom xbar
-  let _ : Algebra ↥(etaleLocalRing B S hS X.obj (geometricPointMap g.hom xbar))
-      ↥(etaleLocalRing B S hS X'.obj xbar) := φ.toAlgebra
-  let _ : IsLocalRing ↥(etaleLocalRing B S hS X.obj (geometricPointMap g.hom xbar)) :=
-    isLocalRing_etaleLocalRing B S hS X.obj X.property _
-  let _ : IsLocalRing ↥(etaleLocalRing B S hS X'.obj xbar) :=
-    isLocalRing_etaleLocalRing B S hS X'.obj X'.property xbar
-  have : Module.Flat ↥(etaleLocalRing B S hS X.obj (geometricPointMap g.hom xbar))
-      ↥(etaleLocalRing B S hS X'.obj xbar) :=
-    flat_etaleLocalRingMap B S hS X'.property X.property g.hom hg xbar
+  let φ := etaleLocalRingMap X'.2 g.hom xbar
+  let _ : Algebra ↥(etaleLocalRing B S hS X.1 (geometricPointMap g.hom xbar))
+      ↥(etaleLocalRing B S hS X'.1 xbar) := φ.toAlgebra
+  let _ : IsLocalRing ↥(etaleLocalRing B S hS X.1 (geometricPointMap g.hom xbar)) :=
+    isLocalRing_etaleLocalRing B S hS X.1 X.2 _
+  let _ : IsLocalRing ↥(etaleLocalRing B S hS X'.1 xbar) :=
+    isLocalRing_etaleLocalRing B S hS X'.1 X'.2 xbar
+  have : Module.Flat ↥(etaleLocalRing B S hS X.1 (geometricPointMap g.hom xbar))
+      ↥(etaleLocalRing B S hS X'.1 xbar) :=
+    flat_etaleLocalRingMap B S hS X'.2 X.2 g.hom hg xbar
   have : IsLocalHom (algebraMap
-      ↥(etaleLocalRing B S hS X.obj (geometricPointMap g.hom xbar))
-      ↥(etaleLocalRing B S hS X'.obj xbar)) := by
+      ↥(etaleLocalRing B S hS X.1 (geometricPointMap g.hom xbar))
+      ↥(etaleLocalRing B S hS X'.1 xbar)) := by
     rw [RingHom.algebraMap_toAlgebra]
-    exact isLocalHom_etaleLocalRingMap B S hS X'.property X.property g.hom xbar
+    exact isLocalHom_etaleLocalRingMap B S hS X'.2 X.2 g.hom xbar
   have hff : Module.FaithfullyFlat
-      ↥(etaleLocalRing B S hS X.obj (geometricPointMap g.hom xbar))
-      ↥(etaleLocalRing B S hS X'.obj xbar) :=
+      ↥(etaleLocalRing B S hS X.1 (geometricPointMap g.hom xbar))
+      ↥(etaleLocalRing B S hS X'.1 xbar) :=
     Module.FaithfullyFlat.of_flat_of_isLocalHom
   have hinj := faithfullyFlat_tensor_mk_injective φ hff
     ↥(geometricModuleStalk B S hS X (geometricPointMap g.hom xbar) K)
   have hten : Subsingleton (TensorProduct
-      ↥(etaleLocalRing B S hS X.obj (geometricPointMap g.hom xbar))
-      ↥(etaleLocalRing B S hS X'.obj xbar)
+      ↥(etaleLocalRing B S hS X.1 (geometricPointMap g.hom xbar))
+      ↥(etaleLocalRing B S hS X'.1 xbar)
       ↥(geometricModuleStalk B S hS X (geometricPointMap g.hom xbar) K)) := hext
   exact ⟨fun a b => hinj (hten.elim _ _)⟩
 
@@ -436,15 +431,15 @@ point of `X'` over a point of `|X'|` above it. -/
 theorem isZero_of_comp_unit_eq_zero
     {X' X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : X' ⟶ X)
     (hf : IsLocallyOfFiniteType B S hS f.hom) (hg : IsFlat B S hS g.hom)
-    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite] [F.IsFiniteType]
-    (hF : IsFlatOver B S hS X.property f.hom F)
+    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite] [F.IsFiniteType]
+    (hF : IsFlatOver B S hS X.2 f.hom F)
     (hass : relativeWeaklyAssociatedPoints B S hS f F ⊆
-      Set.range (pointsMap B S hS X'.obj g.hom))
-    {K : Modules.{u, u} B S hS X.obj X.property} (ι : K ⟶ F) [Mono ι]
+      Set.range (pointsMap B S hS X'.1 g.hom))
+    {K : Modules.{u, u} B S hS X.1 X.2} (ι : K ⟶ F) [Mono ι]
     (hι : ι ≫ (modulePullbackAdjunction B S hS g).unit.app F = 0) :
     IsZero K := by
-  have hstalk : ∀ x ∈ Set.range (pointsMap B S hS X'.obj g.hom),
-      ∃ xbar : GeometricPoint B S hS X.obj, xbar.LiesOver x ∧
+  have hstalk : ∀ x ∈ Set.range (pointsMap B S hS X'.1 g.hom),
+      ∃ xbar : GeometricPoint B S hS X.1, xbar.LiesOver x ∧
         Subsingleton (geometricModuleStalk B S hS X xbar K) := by
     rintro x ⟨x', hx'⟩
     obtain ⟨xbar, hxbar⟩ := exists_geometricPoint_liesOver B S hS x'
@@ -454,7 +449,7 @@ theorem isZero_of_comp_unit_eq_zero
   refine isZero_of_subsingleton_val_obj B S hS X K fun V => ⟨fun a b => ?_⟩
   have key : ∀ c : K.val.obj V, c = 0 := fun c =>
     eq_zero_of_forall_exists_subsingleton_geometricModuleStalk B S hS ι
-      (Set.range (pointsMap B S hS X'.obj g.hom))
+      (Set.range (pointsMap B S hS X'.1 g.hom))
       ((weaklyAssociatedPoints_subset_relativeWeaklyAssociatedPoints B S hS f hf F hF).trans hass)
       hstalk V.unop c
   exact (key a).trans (key b).symm
@@ -475,10 +470,10 @@ hypotheses are the tag's own. -/
 theorem mono_unit_of_relativeWeaklyAssociatedPoints_subset_range
     {X' X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : X' ⟶ X)
     (hf : IsLocallyOfFiniteType B S hS f.hom) (hg : IsFlat B S hS g.hom)
-    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite] [F.IsFiniteType]
-    (hF : IsFlatOver B S hS X.property f.hom F)
+    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite] [F.IsFiniteType]
+    (hF : IsFlatOver B S hS X.2 f.hom F)
     (hass : relativeWeaklyAssociatedPoints B S hS f F ⊆
-      Set.range (pointsMap B S hS X'.obj g.hom)) :
+      Set.range (pointsMap B S hS X'.1 g.hom)) :
     Mono ((modulePullbackAdjunction B S hS g).unit.app F) :=
   (Preadditive.mono_iff_isZero_kernel _).mpr
     (isZero_of_comp_unit_eq_zero B S hS f g hf hg F hF hass (kernel.ι _) (kernel.condition _))
@@ -509,10 +504,10 @@ theorem mono_unit_baseChange_of_relativeWeaklyAssociatedPoints_subset_range
     (p : XZ ⟶ X) (fZ : XZ ⟶ Z) (q : X'Z ⟶ X') (gZ : X'Z ⟶ XZ)
     (hp : IsPullback p fZ f h) (hq : IsPullback q gZ g p)
     (hf : IsLocallyOfFiniteType B S hS f.hom) (hg : IsFlat B S hS g.hom)
-    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite] [F.IsFiniteType]
-    (hF : IsFlatOver B S hS X.property f.hom F)
+    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite] [F.IsFiniteType]
+    (hF : IsFlatOver B S hS X.2 f.hom F)
     (hass : relativeWeaklyAssociatedPoints B S hS f F ⊆
-      Set.range (pointsMap B S hS X'.obj g.hom)) :
+      Set.range (pointsMap B S hS X'.1 g.hom)) :
     Mono ((modulePullbackAdjunction B S hS gZ).unit.app
       ((modulePullback B S hS p).obj F)) := by
   have : ((modulePullback B S hS p).obj F).IsQuasicoherentOnSite :=

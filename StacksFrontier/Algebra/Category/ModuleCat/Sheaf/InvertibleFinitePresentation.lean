@@ -247,7 +247,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J
 presentations, since the shrunk data reuses the original presentations. -/
 instance isFinitePresentation_shrink {M : SheafOfModules.{w} R} (q : M.QuasicoherentData)
     [h : q.IsFinitePresentation] : q.shrink.IsFinitePresentation where
-  isFinite_presentation i := h.isFinite_presentation i.property.choose
+  isFinite_presentation i := h.isFinite_presentation i.2.choose
 
 /-- **Finite presentation is a local condition.** A sheaf of modules whose restriction to each
 member of a covering family of the terminal object has a finite presentation is of finite

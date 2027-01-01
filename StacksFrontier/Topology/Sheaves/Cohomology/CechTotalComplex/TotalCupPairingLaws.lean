@@ -65,6 +65,8 @@ open Stacks.Cohomology.DerivedSectionsLeray (sectionsUnitQ)
 open RingTheory.TorProducts (cycleClass)
 open scoped Stacks.Topology.SheafTensorAdditiveOnOpens TensorProduct
 
+attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf
 attribute [local implicit_reducible] structureSheafRing Stacks.SheafOfModules.Tensor.ringSheaf
 
 universe u
@@ -142,7 +144,7 @@ theorem exists_stalk_homotopyEquiv_mapBifunctorMap
       (ComplexShape.up ℤ) ea eb).trans
       (HomotopyEquiv.ofIso (stalkTensorComplexIso R y K' L').symm)), ?_⟩
   have hnat := stalkTensorComplexIso_hom_naturality R y a b
-  change (stalkTensorComplexIso R y K L).hom ≫
+  show (stalkTensorComplexIso R y K L).hom ≫
       (HomologicalComplex.mapBifunctorMap ea.hom eb.hom _ _ ≫
         (stalkTensorComplexIso R y K' L').inv) = _
   rw [hea, heb, ← Category.assoc]
@@ -867,7 +869,6 @@ theorem tensorBraiding_tensorComplexSection
   refine congrArg (((i * j).negOnePow : ℤˣ) • ·) ?_
   have e2 := Stacks.SheafOfModules.Tensor.braiding_hom_app_sheafifyUnit_tmul S.sheaf (K.X i)
     (L.X j) (op ⊤) a b
-  rw [AlgebraicGeometry.RingedSite.tensorComplexSection_eq_ι]
   exact congrArg (fun x => ((HomologicalComplex.ιTensorObj L K j i n
     (by simpa [add_comm] using h)).val.app (op ⊤)) x) e2
 
@@ -881,7 +882,7 @@ theorem cocycleSection_units_smul
   have h1 : (e • z) ≫ (sectionsComplex S K).iCycles i =
       ((e : ℤ) • (z ≫ (sectionsComplex S K).iCycles i)) := by
     rw [Linear.units_smul_comp, Units.smul_def]
-  change ((e • z) ≫ (sectionsComplex S K).iCycles i).hom (1 : baseRing S) = _
+  show ((e • z) ≫ (sectionsComplex S K).iCycles i).hom (1 : baseRing S) = _
   rw [h1, ModuleCat.hom_zsmul, LinearMap.smul_apply, ← Units.smul_def]
   rfl
 

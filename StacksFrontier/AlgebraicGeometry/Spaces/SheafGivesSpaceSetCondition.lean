@@ -70,8 +70,7 @@ the resulting kernel pair. Tag 0GF6 needs only the first stage: the source obtai
 
 The general-site result is proved directly rather than transported from
 `isLocallySurjective_π` of `StacksFrontier/CategoryTheory/Sites/Representable/`
-`StacksFrontier/CategoryTheory/Sites/Representable/CoveredByRepresentables.lean` (Tag 00WS), whose
-source object is the sheafification of a
+`StacksFrontier/CategoryTheory/Sites/Representable/CoveredByRepresentables.lean` (Tag 00WS), whose source object is the sheafification of a
 *presheaf* coproduct; stating the conclusion with `CategoryTheory.Sheaf.sheafifiedYoneda`
 matches the shape `∐ h_{V_i} → 𝓕` the source's proof writes down. The witness is `Sigma.desc`
 of the Yoneda transposes `CategoryTheory.Sheaf.sectionEquiv` of the sections, and local
@@ -128,7 +127,7 @@ theorem exists_epi_coproduct_sheafifiedYoneda (F : Sheaf J (Type max u v)) :
       rw [← Category.id_comp (Sigma.ι (fun i : I ↦ (Sheaf.sheafifiedYoneda J).obj (U i)) j)]
       exact Sheaf.sectionEquiv_comp J (𝟙 _) _
     have hval : f.hom.app (op (U j)) t = s := by
-      rw [← hι, ← Sheaf.sectionEquiv_comp J _ f, Sigma.ι_comp_desc]
+      rw [← hι, ← Sheaf.sectionEquiv_comp J _ f, Sigma.ι_desc]
       exact Equiv.apply_symm_apply _ _
     have hid : Presheaf.imageSieve f.hom s (𝟙 X) := ⟨t, by simpa using hval⟩
     rw [Sieve.id_mem_iff_eq_top.1 hid]
@@ -156,14 +155,14 @@ Formally: there is a family `V : I → Y_étale` with an epimorphism
 `W`; the condition asks for nothing more. The footnote's criterion (a bound on the
 cardinalities of the geometric stalks of `𝓕`) is a sufficient condition and is not used. -/
 def SatisfiesSetTheoreticCondition
-    (F : Sheaf (SmallEtale.topology B S hS Y.obj) (Type (u + 1))) : Prop :=
+    (F : Sheaf (SmallEtale.topology B S hS Y.1) (Type (u + 1))) : Prop :=
   letI : HasColimitsOfSize.{u + 1, u + 1}
-      (Sheaf (SmallEtale.topology B S hS Y.obj) (Type (u + 1))) :=
+      (Sheaf (SmallEtale.topology B S hS Y.1) (Type (u + 1))) :=
     CategoryTheory.Sheaf.instHasColimitsOfSize
-  ∃ (I : Type (u + 1)) (V : I → SmallEtale B S hS Y.obj)
-    (f : (∐ fun i ↦ (Sheaf.sheafifiedYoneda (SmallEtale.topology B S hS Y.obj)).obj (V i)) ⟶ F),
-    Epi f ∧ ∃ (W : SmallEtale B S hS Y.obj) (ι : ∀ i, V i ⟶ W),
-      IsIso (Sigma.desc fun i ↦ (Sheaf.sheafifiedYoneda (SmallEtale.topology B S hS Y.obj)).map
+  ∃ (I : Type (u + 1)) (V : I → SmallEtale B S hS Y.1)
+    (f : (∐ fun i ↦ (Sheaf.sheafifiedYoneda (SmallEtale.topology B S hS Y.1)).obj (V i)) ⟶ F),
+    Epi f ∧ ∃ (W : SmallEtale B S hS Y.1) (ι : ∀ i, V i ⟶ W),
+      IsIso (Sigma.desc fun i ↦ (Sheaf.sheafifiedYoneda (SmallEtale.topology B S hS Y.1)).map
         (ι i))
 
 /-- **The set-theoretic condition of Stacks 0GF6 is a surjection from a single chart.** The
@@ -171,34 +170,34 @@ condition holds exactly when some étale chart `V` of `Y` has a sheafified repre
 `h_V^#` surjecting onto `𝓕`: this is the form `h_V → 𝓕` in which the rest of the source's
 proof uses it, `V` being the disjoint union of the charts of the condition. -/
 theorem satisfiesSetTheoreticCondition_iff
-    (F : Sheaf (SmallEtale.topology B S hS Y.obj) (Type (u + 1))) :
+    (F : Sheaf (SmallEtale.topology B S hS Y.1) (Type (u + 1))) :
     SatisfiesSetTheoreticCondition B S hS Y F ↔
-      ∃ (V : SmallEtale B S hS Y.obj)
-        (e : (Sheaf.sheafifiedYoneda (SmallEtale.topology B S hS Y.obj)).obj V ⟶ F), Epi e := by
+      ∃ (V : SmallEtale B S hS Y.1)
+        (e : (Sheaf.sheafifiedYoneda (SmallEtale.topology B S hS Y.1)).obj V ⟶ F), Epi e := by
   let : HasColimitsOfSize.{u + 1, u + 1}
-      (Sheaf (SmallEtale.topology B S hS Y.obj) (Type (u + 1))) :=
+      (Sheaf (SmallEtale.topology B S hS Y.1) (Type (u + 1))) :=
     CategoryTheory.Sheaf.instHasColimitsOfSize
   constructor
   · rintro ⟨I, V, f, hf, W, ι, hι⟩
     exact ⟨W, inv (Sigma.desc fun i ↦
-      (Sheaf.sheafifiedYoneda (SmallEtale.topology B S hS Y.obj)).map (ι i)) ≫ f, epi_comp _ _⟩
+      (Sheaf.sheafifiedYoneda (SmallEtale.topology B S hS Y.1)).map (ι i)) ≫ f, epi_comp _ _⟩
   · rintro ⟨V, e, he⟩
-    let D : PUnit.{u + 2} → Sheaf (SmallEtale.topology B S hS Y.obj) (Type (u + 1)) :=
-      fun _ ↦ (Sheaf.sheafifiedYoneda (SmallEtale.topology B S hS Y.obj)).obj V
+    let D : PUnit.{u + 2} → Sheaf (SmallEtale.topology B S hS Y.1) (Type (u + 1)) :=
+      fun _ ↦ (Sheaf.sheafifiedYoneda (SmallEtale.topology B S hS Y.1)).obj V
     refine ⟨PUnit, fun _ ↦ V, Sigma.desc fun _ ↦ e, ?_, V, fun _ ↦ 𝟙 V, ?_⟩
-    · have hfac : Sigma.ι D PUnit.unit ≫ Sigma.desc (fun _ ↦ e) = e := Sigma.ι_comp_desc _ _
+    · have hfac : Sigma.ι D PUnit.unit ≫ Sigma.desc (fun _ ↦ e) = e := Sigma.ι_desc _ _
       exact epi_of_epi_fac hfac
     · have hsig : (Sigma.desc fun _ : PUnit.{u + 2} ↦
-          (Sheaf.sheafifiedYoneda (SmallEtale.topology B S hS Y.obj)).map (𝟙 V)) =
+          (Sheaf.sheafifiedYoneda (SmallEtale.topology B S hS Y.1)).map (𝟙 V)) =
             Sigma.desc fun _ ↦ 𝟙 _ := by
         congr 1
         funext
-        exact (Sheaf.sheafifiedYoneda (SmallEtale.topology B S hS Y.obj)).map_id V
+        exact (Sheaf.sheafifiedYoneda (SmallEtale.topology B S hS Y.1)).map_id V
       rw [hsig]
-      refine ⟨Sigma.ι D PUnit.unit, ?_, Sigma.ι_comp_desc _ _⟩
+      refine ⟨Sigma.ι D PUnit.unit, ?_, Sigma.ι_desc _ _⟩
       apply Sigma.hom_ext
       rintro ⟨⟩
-      rw [Sigma.ι_comp_desc_assoc, Category.id_comp, Category.comp_id]
+      rw [Sigma.ι_desc_assoc, Category.id_comp, Category.comp_id]
 
 /-- **The Stacks 00WS step in the proof of Stacks 0GF6.** Every sheaf of sets on the small
 étale site of an algebraic space `Y` over `S` receives an epimorphism from a coproduct
@@ -208,27 +207,27 @@ This holds with no set-theoretic hypothesis; the hypothesis of Stacks 0GF6,
 `AlgebraicGeometry.Space.SheafGivesSpace.SatisfiesSetTheoreticCondition`, is that the
 disjoint union of such a family of charts be an object of the site. -/
 theorem exists_epi_coproduct_charts
-    (F : Sheaf (SmallEtale.topology B S hS Y.obj) (Type (u + 1))) :
+    (F : Sheaf (SmallEtale.topology B S hS Y.1) (Type (u + 1))) :
     letI : HasColimitsOfSize.{u + 1, u + 1}
-        (Sheaf (SmallEtale.topology B S hS Y.obj) (Type (u + 1))) :=
+        (Sheaf (SmallEtale.topology B S hS Y.1) (Type (u + 1))) :=
       CategoryTheory.Sheaf.instHasColimitsOfSize
-    ∃ (I : Type (u + 1)) (V : I → SmallEtale B S hS Y.obj)
-      (f : (∐ fun i ↦ (Sheaf.sheafifiedYoneda (SmallEtale.topology B S hS Y.obj)).obj (V i)) ⟶ F),
+    ∃ (I : Type (u + 1)) (V : I → SmallEtale B S hS Y.1)
+      (f : (∐ fun i ↦ (Sheaf.sheafifiedYoneda (SmallEtale.topology B S hS Y.1)).obj (V i)) ⟶ F),
         Epi f :=
   CategoryTheory.Sheaf.exists_epi_coproduct_sheafifiedYoneda _ F
 
 /-- A sheafified representable satisfies the set-theoretic condition, the identity being the
 required surjection. This is the case in which the source's construction returns the chart it
 started from. -/
-theorem satisfiesSetTheoreticCondition_sheafifiedYoneda (V : SmallEtale B S hS Y.obj) :
+theorem satisfiesSetTheoreticCondition_sheafifiedYoneda (V : SmallEtale B S hS Y.1) :
     SatisfiesSetTheoreticCondition B S hS Y
-      ((Sheaf.sheafifiedYoneda (SmallEtale.topology B S hS Y.obj)).obj V) :=
+      ((Sheaf.sheafifiedYoneda (SmallEtale.topology B S hS Y.1)).obj V) :=
   (satisfiesSetTheoreticCondition_iff B S hS Y _).2 ⟨V, 𝟙 _, inferInstance⟩
 
 /-- The set-theoretic condition passes along an epimorphism of sheaves: a chart surjecting onto
 `F` surjects onto any quotient of `F`. -/
 theorem satisfiesSetTheoreticCondition_of_epi
-    {F G : Sheaf (SmallEtale.topology B S hS Y.obj) (Type (u + 1))} (α : F ⟶ G) [Epi α]
+    {F G : Sheaf (SmallEtale.topology B S hS Y.1) (Type (u + 1))} (α : F ⟶ G) [Epi α]
     (hF : SatisfiesSetTheoreticCondition B S hS Y F) :
     SatisfiesSetTheoreticCondition B S hS Y G := by
   obtain ⟨V, e, he⟩ := (satisfiesSetTheoreticCondition_iff B S hS Y F).1 hF
@@ -236,21 +235,21 @@ theorem satisfiesSetTheoreticCondition_of_epi
 
 /-- The set-theoretic condition is invariant under isomorphism of sheaves. -/
 theorem satisfiesSetTheoreticCondition_of_iso
-    {F G : Sheaf (SmallEtale.topology B S hS Y.obj) (Type (u + 1))} (α : F ≅ G)
+    {F G : Sheaf (SmallEtale.topology B S hS Y.1) (Type (u + 1))} (α : F ≅ G)
     (hF : SatisfiesSetTheoreticCondition B S hS Y F) :
     SatisfiesSetTheoreticCondition B S hS Y G :=
   satisfiesSetTheoreticCondition_of_epi B S hS Y α.hom hF
 
 /-- The small étale site of an algebraic space is nonempty: a surjective étale scheme atlas of
 `Y` is in particular an étale chart of `Y`, hence an object of the site. -/
-theorem nonempty_smallEtale : Nonempty (SmallEtale B S hS Y.obj) := by
-  obtain ⟨U, f, _, hetale⟩ := Y.property.exists_atlas
+theorem nonempty_smallEtale : Nonempty (SmallEtale B S hS Y.1) := by
+  obtain ⟨U, f, _, hetale⟩ := Y.2.exists_atlas
   exact ⟨⟨CostructuredArrow.mk f, hetale⟩⟩
 
 /-- Over every algebraic space `Y` the set-theoretic condition of Stacks 0GF6 is satisfiable:
 the sheafified representable of any étale chart of `Y` satisfies it, and `Y` has one. -/
 theorem exists_satisfiesSetTheoreticCondition :
-    ∃ F : Sheaf (SmallEtale.topology B S hS Y.obj) (Type (u + 1)),
+    ∃ F : Sheaf (SmallEtale.topology B S hS Y.1) (Type (u + 1)),
       SatisfiesSetTheoreticCondition B S hS Y F := by
   obtain ⟨V⟩ := nonempty_smallEtale B S hS Y
   exact ⟨_, satisfiesSetTheoreticCondition_sheafifiedYoneda B S hS Y V⟩

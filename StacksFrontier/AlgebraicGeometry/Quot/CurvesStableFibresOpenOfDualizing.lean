@@ -100,7 +100,7 @@ theorem hasGenusTwoNoRationalTailNoRationalBridge_iff_isAmple_dualizingSheafOver
   have h0C19 : ∀ (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f]
       [IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop)] [IsGorenstein X]
       (hdim : topologicalKrullDim X = 1) [ConnectedSpace X]
-      [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
+      [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
         (Stacks.Duality.dualizingSheafOverField f)],
       invertibleCurveDegree k f hdim.le (Stacks.Duality.dualizingSheafOverField f) =
         2 * (genus f : ℤ) - 2 :=
@@ -126,7 +126,7 @@ local notation "𝒯" => BigFppfOver.toScheme B integerBase hZ
 sends every point into the corresponding open of the scheme `Y`. -/
 private theorem exists_lift_iff_forall_mem_opensOfOpenSubspace {Y T : BigFppfOver B integerBase hZ}
     (A : Subfunctor (yoneda.obj Y)) (hA : Space.IsOpenSubspace B integerBase hZ A) (x : T ⟶ Y) :
-    (∃ l : (schemeSpace T).obj ⟶ A.toFunctor, l ≫ A.ι = (schemeSpaceMap x).hom) ↔
+    (∃ l : (schemeSpace T).1 ⟶ A.toFunctor, l ≫ A.ι = (schemeSpaceMap x).hom) ↔
       ∀ y, ((𝒯).map x) y ∈ Space.opensOfOpenSubspace B integerBase hZ Y A hA := by
   refine (Space.FinitePartUniversalOpen.exists_lift_iff_mem (X := yoneda.obj Y) A T
     (yoneda.map x)).trans ?_
@@ -137,7 +137,7 @@ private theorem exists_lift_iff_forall_mem_opensOfOpenSubspace {Y T : BigFppfOve
 scheme `Y` exactly when it sends every point into `Q`. -/
 private theorem exists_lift_subspaceOfOpens_iff {Y T : BigFppfOver B integerBase hZ}
     (Q : ((𝒯).obj Y).Opens) (x : T ⟶ Y) :
-    (∃ l : (schemeSpace T).obj ⟶ (Space.subspaceOfOpens B integerBase hZ Y Q).toFunctor,
+    (∃ l : (schemeSpace T).1 ⟶ (Space.subspaceOfOpens B integerBase hZ Y Q).toFunctor,
         l ≫ (Space.subspaceOfOpens B integerBase hZ Y Q).ι = (schemeSpaceMap x).hom) ↔
       ∀ y, ((𝒯).map x) y ∈ Q := by
   refine (Space.FinitePartUniversalOpen.exists_lift_iff_mem (X := yoneda.obj Y) _ T
@@ -162,12 +162,12 @@ and ample on `V`.
 This is the argument of `AlgebraicGeometry.CurveFamily.isRelativelyAmple_fibre_iff`, for any
 affine target: Stacks 0D32 at `V` and Stacks 01VK. -/
 private theorem isRelativelyAmple_schemeSpaceMap_iff {X : AlgebraicSpaces B integerBase hZ}
-    {ω : Space.Modules.{u, u} B integerBase hZ X.obj X.property}
-    (hωinv : Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ X.obj)
+    {ω : Space.Modules.{u, u} B integerBase hZ X.1 X.2}
+    (hωinv : Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ X.1)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (Space.smallEtaleRingedSite B integerBase hZ X.obj X.property).O)).property ω)
+        (Space.smallEtaleRingedSite B integerBase hZ X.1 X.2).O)).property ω)
     {T V : BigFppfOver B integerBase hZ} [IsAffine ((𝒯).obj T)] (v : V ⟶ T)
-    (q : yoneda.obj V ⟶ X.obj) (M : ((𝒯).obj V).Modules)
+    (q : yoneda.obj V ⟶ X.1) (M : ((𝒯).obj V).Modules)
     (e : Space.baseChangeModule B integerBase hZ ω V q ≅ M) :
     Space.IsRelativelyAmple B integerBase hZ (schemeSpaceMap v)
         ((Space.modulePullback B integerBase hZ
@@ -192,10 +192,10 @@ private theorem isRelativelyAmple_schemeSpaceMap_iff {X : AlgebraicSpaces B inte
     exact ⟨this, (Stacks.AmpleBridge.isAmple_iff_isAmple _ _).mp hst⟩
   · rintro ⟨hinv, hamp⟩
     have hL'inv : Stacks.SheafOfModules.IsInvertible
-        (Space.structurePresheaf B integerBase hZ (schemeSpace V).obj)
+        (Space.structurePresheaf B integerBase hZ (schemeSpace V).1)
         ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (Space.smallEtaleRingedSite B integerBase hZ (schemeSpace V).obj
-            (schemeSpace V).property).O)).property L' :=
+          (Space.smallEtaleRingedSite B integerBase hZ (schemeSpace V).1
+            (schemeSpace V).2).O)).property L' :=
       Stacks.SheafOfModules.isInvertible_pullbackModules_obj
         (f := Space.smallEtaleRingedToposModulesHom B integerBase hZ
           (ObjectProperty.homMk q : schemeSpace V ⟶ X)) (L := ω) (hL := hωinv)
@@ -244,11 +244,10 @@ private theorem exists_hasGenusTwo_iff_mem_image {G F : CurveFamily B hZ} (a : F
       (G.baseChange (Space.openSubHom G.base O)).total.obj
       (G.baseChange (Space.openSubHom G.base O)).total.property)
     (hωinv : Stacks.SheafOfModules.IsInvertible
-      (Space.structurePresheaf B integerBase hZ
-          (G.baseChange (Space.openSubHom G.base O)).total.obj)
+      (Space.structurePresheaf B integerBase hZ (G.baseChange (Space.openSubHom G.base O)).total.1)
       ((Stacks.SheafOfModules.Tensor.ringSheaf (Space.smallEtaleRingedSite B integerBase hZ
-        (G.baseChange (Space.openSubHom G.base O)).total.obj
-        (G.baseChange (Space.openSubHom G.base O)).total.property).O)).property ω)
+        (G.baseChange (Space.openSubHom G.base O)).total.1
+        (G.baseChange (Space.openSubHom G.base O)).total.2).O)).property ω)
     (hωfib : ∀ (p : Space.FieldValuedPoint B integerBase hZ
         (schemeSpace (G.baseChange (Space.openSubHom G.base O)).base).obj)
       (V : BigFppfOver B integerBase hZ) (v : V ⟶ p.siteObject)
@@ -264,7 +263,7 @@ private theorem exists_hasGenusTwo_iff_mem_image {G F : CurveFamily B hZ} (a : F
       (g : Y' ⟶ schemeSpace (G.baseChange (Space.openSubHom G.base O)).base)
       (p : X' ⟶ (G.baseChange (Space.openSubHom G.base O)).total) (f' : X' ⟶ Y'),
       IsPullback p f' (G.baseChange (Space.openSubHom G.base O)).toBase g →
-        ((∃ l : Y'.obj ⟶ V₁.toFunctor, l ≫ V₁.ι = g.hom) ↔
+        ((∃ l : Y'.1 ⟶ V₁.toFunctor, l ≫ V₁.ι = g.hom) ↔
           Space.IsRelativelyAmple B integerBase hZ f'
             ((Space.modulePullback B integerBase hZ p).obj ω)))
     (P : Space.FieldValuedPoint B integerBase hZ (schemeSpace F.base).obj)
@@ -284,11 +283,11 @@ private theorem exists_hasGenusTwo_iff_mem_image {G F : CurveFamily B hZ} (a : F
     Space.openSubLift_comp_openSubHom G.base O (P.value ≫ a.baseMap) hPA
   have hRHS : (∀ z, ((𝒯).map (P.value ≫ a.baseMap)) z ∈
       ((𝒯).map j) ''ᵁ Space.opensOfOpenSubspace B integerBase hZ _ V₁ hV₁) ↔
-      ∃ l : (schemeSpace P.siteObject).obj ⟶ V₁.toFunctor, l ≫ V₁.ι = (schemeSpaceMap c').hom := by
+      ∃ l : (schemeSpace P.siteObject).1 ⟶ V₁.toFunctor, l ≫ V₁.ι = (schemeSpaceMap c').hom := by
     rw [exists_lift_iff_forall_mem_opensOfOpenSubspace V₁ hV₁ c']
     refine forall_congr' fun z => ?_
     rw [← hc']
-    change ((𝒯).map j) (((𝒯).map c') z) ∈ _ ↔ _
+    show ((𝒯).map j) (((𝒯).map c') z) ∈ _ ↔ _
     exact ((𝒯).map j).isOpenEmbedding.injective.mem_set_image
   refine Iff.trans ?_ hRHS.symm
   have hcart := (G.baseChangeHom j).cartesian
@@ -302,7 +301,7 @@ private theorem exists_hasGenusTwo_iff_mem_image {G F : CurveFamily B hZ} (a : F
       (q : yoneda.obj V ⟶ F.total.obj),
       IsPullback q (yoneda.map v) F.toBase.hom (yonedaEquiv.symm P.value) →
       (HasGenusTwoNoRationalTailNoRationalBridge P.carrier ((𝒯).map v) ↔
-        ∃ l : (schemeSpace P.siteObject).obj ⟶ V₁.toFunctor,
+        ∃ l : (schemeSpace P.siteObject).1 ⟶ V₁.toFunctor,
           l ≫ V₁.ι = (schemeSpaceMap c').hom) := by
     intro V v q hsq
     obtain ⟨hprop, hH0, hdim, hnodal⟩ := CurveFamily.fibre_standing_of_isPrestableCurveFamily hF hsq
@@ -349,10 +348,9 @@ theorem isOpenCurvesLocusWithin_hasStableFibres_of_dualizingSheaf_of_isAffine
     (homega : ∀ G : CurveFamily B hZ, IsAffine ((𝒯).obj G.base) →
       Space.IsAtWorstNodalOfRelativeDimensionOne B integerBase hZ G.toBase.hom →
       ∃ ω : Space.Modules.{u, u} B integerBase hZ G.total.obj G.total.property,
-        Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ G.total.obj)
+        Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ G.total.1)
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (Space.smallEtaleRingedSite B integerBase hZ G.total.obj
-                G.total.property).O)).property ω ∧
+            (Space.smallEtaleRingedSite B integerBase hZ G.total.1 G.total.2).O)).property ω ∧
         ∀ (p : Space.FieldValuedPoint B integerBase hZ (schemeSpace G.base).obj)
           (V : BigFppfOver B integerBase hZ) (v : V ⟶ p.siteObject)
           (q : yoneda.obj V ⟶ G.total.obj) [IsProper ((𝒯).map v)],
@@ -371,20 +369,20 @@ theorem isOpenCurvesLocusWithin_hasStableFibres_of_dualizingSheaf_of_isAffine
     have hy := Set.mem_range_self (f := O.ι) y
     rwa [Scheme.Opens.range_ι] at hy
   have hω : ∀ A : ι, ∃ ω : Space.Modules.{u, u} B integerBase hZ
-      (G.baseChange (Space.openSubHom G.base A.val.val)).total.obj
-      (G.baseChange (Space.openSubHom G.base A.val.val)).total.property, _ := fun A =>
-    homega _ A.val.property ((h₀ _ (G.baseChangeHom (Space.openSubHom G.base A.val.val))).2
+      (G.baseChange (Space.openSubHom G.base A.1.1)).total.obj
+      (G.baseChange (Space.openSubHom G.base A.1.1)).total.property, _ := fun A =>
+    homega _ A.1.2 ((h₀ _ (G.baseChangeHom (Space.openSubHom G.base A.1.1))).2
       ((exists_lift_iff_forall_mem_opensOfOpenSubspace W₀ hW₀ _).2
-        fun y => A.property (hjA A.val.val y)))
+        fun y => A.2 (hjA A.1.1 y)))
   choose ω hω using hω
   have hV : ∀ A : ι, _ := fun A =>
     Space.exists_isOpenSubspace_factors_iff_isRelativelyAmple_of_isProper B integerBase hZ
-      (G.baseChange (Space.openSubHom G.base A.val.val)).proper (hω A).1
+      (G.baseChange (Space.openSubHom G.base A.1.1)).proper (hω A).1
   choose V₁ hV₁ h₁ using hV
   let QA : ι → ((𝒯).obj G.base).Opens := fun A =>
-    ((𝒯).map (Space.openSubHom G.base A.val.val)) ''ᵁ
+    ((𝒯).map (Space.openSubHom G.base A.1.1)) ''ᵁ
       Space.opensOfOpenSubspace B integerBase hZ _ (V₁ A) (hV₁ A)
-  have hQA : ∀ A x, x ∈ QA A → x ∈ (A.val : ((𝒯).obj G.base).Opens) := by
+  have hQA : ∀ A x, x ∈ QA A → x ∈ (A.1 : ((𝒯).obj G.base).Opens) := by
     rintro A x ⟨w, -, rfl⟩
     exact hjA _ w
   let Q : ((𝒯).obj G.base).Opens := ⨆ A, QA A
@@ -400,19 +398,19 @@ theorem isOpenCurvesLocusWithin_hasStableFibres_of_dualizingSheaf_of_isAffine
     exact congrArg (fun w => ((𝒯).map (P.value ≫ a.baseMap)) w)
       (Subsingleton.elim (α := (𝒯).obj P.siteObject) z z')
   have hloc : ∀ (P : Space.FieldValuedPoint B integerBase hZ (schemeSpace F.base).obj) A z,
-      ((𝒯).map (P.value ≫ a.baseMap)) z ∈ (A.val : ((𝒯).obj G.base).Opens) →
+      ((𝒯).map (P.value ≫ a.baseMap)) z ∈ (A.1 : ((𝒯).obj G.base).Opens) →
       ((∃ (V : BigFppfOver B integerBase hZ) (v : V ⟶ P.siteObject)
         (q : yoneda.obj V ⟶ F.total.obj),
         IsPullback q (yoneda.map v) F.toBase.hom (yonedaEquiv.symm P.value) ∧
           HasGenusTwoNoRationalTailNoRationalBridge P.carrier ((𝒯).map v)) ↔
         ((𝒯).map (P.value ≫ a.baseMap)) z ∈ QA A) := by
     intro P A z hz
-    have hPA : ∀ z', ((𝒯).map (P.value ≫ a.baseMap)) z' ∈ (A.val : ((𝒯).obj G.base).Opens) :=
+    have hPA : ∀ z', ((𝒯).map (P.value ≫ a.baseMap)) z' ∈ (A.1 : ((𝒯).obj G.base).Opens) :=
       fun z' => hpt P z' z ▸ hz
-    rw [exists_hasGenusTwo_iff_mem_image a hF A.val.val (ω A) (hω A).1 (hω A).2 (V₁ A) (hV₁ A)
+    rw [exists_hasGenusTwo_iff_mem_image a hF A.1.1 (ω A) (hω A).1 (hω A).2 (V₁ A) (hV₁ A)
       (h₁ A) P hPA]
     exact ⟨fun h => h z, fun h z' => hpt P z' z ▸ h⟩
-  have hexA : ∀ x ∈ Q₀, ∃ A : ι, x ∈ (A.val : ((𝒯).obj G.base).Opens) := by
+  have hexA : ∀ x ∈ Q₀, ∃ A : ι, x ∈ (A.1 : ((𝒯).obj G.base).Opens) := by
     intro x hxQ
     obtain ⟨_, ⟨A, hA, rfl⟩, hxA, hAQ⟩ :=
       ((𝒯).obj G.base).isBasis_affineOpens.exists_subset_of_mem_open hxQ Q₀.isOpen
@@ -423,7 +421,7 @@ theorem isOpenCurvesLocusWithin_hasStableFibres_of_dualizingSheaf_of_isAffine
       (B.residueField_spec_contains F.base.left.property y)
     obtain ⟨z⟩ : Nonempty ((𝒯).obj P.siteObject) := inferInstanceAs (Nonempty (Spec _))
     have hzy : ((𝒯).map (P.value ≫ a.baseMap)) z = ((𝒯).map a.baseMap) y := by
-      change ((𝒯).map a.baseMap) (((𝒯).map P.value) z) = _
+      show ((𝒯).map a.baseMap) (((𝒯).map P.value) z) = _
       rw [show ((𝒯).map P.value) z = y from Scheme.fromSpecResidueField_apply _ _]
     obtain ⟨A, hA⟩ := hexA _ (hx y)
     rw [← hzy] at hA ⊢
@@ -451,10 +449,9 @@ theorem isOpenCurvesLocusWithin_hasStableFibres_of_dualizingSheaf
     (homega : ∀ G : CurveFamily B hZ,
       Space.IsAtWorstNodalOfRelativeDimensionOne B integerBase hZ G.toBase.hom →
       ∃ ω : Space.Modules.{u, u} B integerBase hZ G.total.obj G.total.property,
-        Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ G.total.obj)
+        Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ G.total.1)
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (Space.smallEtaleRingedSite B integerBase hZ G.total.obj
-                G.total.property).O)).property ω ∧
+            (Space.smallEtaleRingedSite B integerBase hZ G.total.1 G.total.2).O)).property ω ∧
         ∀ (p : Space.FieldValuedPoint B integerBase hZ (schemeSpace G.base).obj)
           (V : BigFppfOver B integerBase hZ) (v : V ⟶ p.siteObject)
           (q : yoneda.obj V ⟶ G.total.obj) [IsProper ((𝒯).map v)],

@@ -52,23 +52,12 @@ variable {i : I} {U₀ : BigAffineFppf B S hS}
   {f₀ : yoneda.obj ((BigAffineFppf.inclusion B S hS).obj U₀) ⟶ D.obj i}
   (C : AffineChartSystem B S hS i D U₀ f₀) (L : AffineChartSystem.LimitBridge C)
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance hasPullbacks_presheaf_FinitePresentationModuleEssSurj :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-/-- Pullbacks of presheaves on the big fppf site, found directly. -/
-local instance (priority := high) hasPullback_presheaf_FinitePresentationModuleEssSurj
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 omit [IsCofiltered I] in
 /-- The kernel pair of the chart of a stage is quasi-compact over it, and its triple product is
 quasi-compact. -/
 theorem isQuasiCompactSpace_chartTriple (hQs : ∀ i, IsAbsolutelyQuasiSeparated B S hS hZ (D.obj i))
-    (m : Over i) : IsQuasiCompactSpace B S hS (chartTriple B S hS D hD C m).obj := by
-  have hUqc : IsQuasiCompactSpace B S hS (schemeSpace (C.siteDiagram.obj m)).obj :=
+    (m : Over i) : IsQuasiCompactSpace B S hS (chartTriple B S hS D hD C m).1 := by
+  have hUqc : IsQuasiCompactSpace B S hS (schemeSpace (C.siteDiagram.obj m)).1 :=
     isQuasiCompactSpace_yoneda_of_isAffine B S hS _ (C.isAffine_obj m)
   have hcm : IsQuasiCompact B S hS (chartStageMap B S hS D hD U₀ f₀ C m).hom :=
     isQuasiCompact_of_isQuasiCompactSpace B S hS hZ (hD m.left) (hQs m.left) hUqc _
@@ -77,8 +66,7 @@ theorem isQuasiCompactSpace_chartTriple (hQs : ∀ i, IsAbsolutelyQuasiSeparated
   have hpr₂ : IsQuasiCompact B S hS (stageChartPairSnd B S hS D hD C m).hom :=
     isQuasiCompact_of_isPullback B S hS (IsPullback.of_hasPullback
       (chartStageMap B S hS D hD U₀ f₀ C m).hom (chartStageMap B S hS D hD U₀ f₀ C m).hom) hcm
-  exact isQuasiCompactSpace_source_of_isQuasiCompact B S hS (stageChartPair B S hS D hD C
-      m).property hR'qc
+  exact isQuasiCompactSpace_source_of_isQuasiCompact B S hS (stageChartPair B S hS D hD C m).2 hR'qc
     (isQuasiCompact_of_isPullback B S hS (IsPullback.of_hasPullback
       (stageChartPairSnd B S hS D hD C m).hom (stageChartPairFst B S hS D hD C m).hom) hpr₂)
 
@@ -103,9 +91,9 @@ theorem exists_stage_descentDatum (hQs : ∀ i, IsAbsolutelyQuasiSeparated B S h
     (m : Over i) {V : AlgebraicSpaces B S hS} (u : schemeSpace (C.siteDiagram.obj m) ⟶ V)
     (π : schemeSpace L.cone.pt ⟶ V)
     (hπ : schemeSpaceMap (coneLeg B S hS C.siteDiagram L.cone m) ≫ u = π)
-    {P : Modules.{u, u} B S hS (limitSpace B S hS D hL).obj
-      (limitSpace B S hS D hL).property}
-    {G : Modules.{u, u} B S hS V.obj V.property} (hG : G.IsFinitePresentationOnSite)
+    {P : Modules.{u, u} B S hS (limitSpace B S hS D hL).1
+      (limitSpace B S hS D hL).2}
+    {G : Modules.{u, u} B S hS V.1 V.2} (hG : G.IsFinitePresentationOnSite)
     (η : (modulePullback B S hS (chartLimitMap B S hS D hL C L)).obj P ≅
       (modulePullback B S hS π).obj G)
     (ψ : (modulePullback B S hS (stageChartPairFst B S hS D hD C m ≫ u)).obj G ⟶
@@ -137,7 +125,7 @@ theorem exists_stage_descentDatum (hQs : ∀ i, IsAbsolutelyQuasiSeparated B S h
       (∀ (T : AlgebraicSpaces B S hS) (x : T ⟶ schemeSpace (C.siteDiagram.obj (overStageComp m k))),
         pairMorphismAt B S hS D hD C m u ψ (overStageComp m k)
           (schemeSpaceMap (C.siteDiagram.map (overCompHom m k))) huu x x rfl = 𝟙 _) := by
-  have hUqc : IsQuasiCompactSpace B S hS (schemeSpace (C.siteDiagram.obj m)).obj :=
+  have hUqc : IsQuasiCompactSpace B S hS (schemeSpace (C.siteDiagram.obj m)).1 :=
     isQuasiCompactSpace_yoneda_of_isAffine B S hS _ (C.isAffine_obj m)
   obtain ⟨j₁, hj₁⟩ := exists_stage_cocycle B S hS D hL hD C L m u π hπ η ψ hψ hG
     (isQuasiCompactSpace_chartTriple B S hS hZ D hD C hQs m) (tripleToStage B S hS D hD C m)
@@ -170,7 +158,7 @@ theorem exists_stage_descentDatum (hQs : ∀ i, IsAbsolutelyQuasiSeparated B S h
         (huu T y z hyz))
       (by
         rw [stageTransition_stage_eq B S hS D hD C f₁ _ hnat x]
-        change _ = _ ≫ tripleFst B S hS D hD C m ≫ stageChartPairFst B S hS D hD C m ≫
+        show _ = _ ≫ tripleFst B S hS D hD C m ≫ stageChartPairFst B S hS D hD C m ≫
           chartStageMap B S hS D hD U₀ f₀ C m
         rw [← Category.assoc, tripleLift_fst, ← Category.assoc, chartPairLift_fst])
     have key := hj₁ s (tripleLift B S hS D hD C m (x ≫ schemeSpaceMap (C.siteDiagram.map
@@ -213,9 +201,9 @@ theorem exists_iso_of_isTwistedTransition
     (m : Over i) {V : AlgebraicSpaces B S hS} (u : schemeSpace (C.siteDiagram.obj m) ⟶ V)
     (π : schemeSpace L.cone.pt ⟶ V)
     (hπ : schemeSpaceMap (coneLeg B S hS C.siteDiagram L.cone m) ≫ u = π)
-    {P : Modules.{u, u} B S hS (limitSpace B S hS D hL).obj
-      (limitSpace B S hS D hL).property}
-    {G : Modules.{u, u} B S hS V.obj V.property} (hG : G.IsFinitePresentationOnSite)
+    {P : Modules.{u, u} B S hS (limitSpace B S hS D hL).1
+      (limitSpace B S hS D hL).2}
+    {G : Modules.{u, u} B S hS V.1 V.2} (hG : G.IsFinitePresentationOnSite)
     (η : (modulePullback B S hS (chartLimitMap B S hS D hL C L)).obj P ≅
       (modulePullback B S hS π).obj G)
     (ψ : (modulePullback B S hS (stageChartPairFst B S hS D hD C m ≫ u)).obj G ⟶
@@ -223,8 +211,8 @@ theorem exists_iso_of_isTwistedTransition
     (hψ : IsTwistedTransition (chartLimitMap B S hS D hL C L) π η
       (stageChartPairFst B S hS D hD C m) (stageChartPairSnd B S hS D hD C m)
       (schemeSpaceMap (coneLeg B S hS C.siteDiagram L.cone m)) u hπ ψ) :
-    ∃ (k : I) (Q : Modules.{u, u} B S hS (stageAlgebraicSpace B S hS D hD k).obj
-        (stageAlgebraicSpace B S hS D hD k).property),
+    ∃ (k : I) (Q : Modules.{u, u} B S hS (stageAlgebraicSpace B S hS D hD k).1
+        (stageAlgebraicSpace B S hS D hD k).2),
       Q.IsFinitePresentationOnSite ∧
         Nonempty (P ≅ (modulePullback B S hS
           (limitSpaceProjection B S hS D hL hD k)).obj Q) := by
@@ -294,7 +282,7 @@ theorem exists_iso_of_isTwistedTransition
   have hell := isEtale_chartLimitMap B S hS D hL L hf₀
   have hells := surjective_chartLimitMap B S hS D hL L hs₀
   have hrep := relativelyRepresentable_of_isAlgebraicSpace B S hS
-    (limitSpace B S hS D hL).property ell.hom
+    (limitSpace B S hS D hL).2 ell.hom
   have hcov := isEtaleCovering_of_surjective_etale B S hS ell hell hells
   obtain ⟨x, hx⟩ := exists_modulePullback_map_eq_of_homRestrict B S hS ell hell hrep hcov
     (η.hom ≫ ζ.inv) (fun T a b hab => moduleHomRestrict_eq_of_twistedComparison_eq ell π η ζ a b
@@ -312,7 +300,7 @@ omit [IsCofiltered I] in
 /-- The variables of the chart system are those of the system, so the essential surjectivity
 statement below carries no chart. -/
 theorem modulePullback_isFinitePresentationOnSite_aux {X Y : AlgebraicSpaces B S hS} (g : X ⟶ Y)
-    {P : Modules.{u, u} B S hS Y.obj Y.property} (hP : P.IsFinitePresentationOnSite) :
+    {P : Modules.{u, u} B S hS Y.1 Y.2} (hP : P.IsFinitePresentationOnSite) :
     ((modulePullback B S hS g).obj P).IsFinitePresentationOnSite :=
   isFinitePresentationOnSite_modulePullback B S hS g P hP
 
@@ -322,11 +310,11 @@ module on the limit is the inverse image of a finitely presented module on some 
 theorem exists_iso_modulePullback_limitProjection
     (hQc : ∀ i, IsQuasiCompactSpace B S hS (D.obj i))
     (hQs : ∀ i, IsAbsolutelyQuasiSeparated B S hS hZ (D.obj i))
-    (P : Modules.{u, u} B S hS (limitSpace B S hS D hL).obj
-      (limitSpace B S hS D hL).property)
+    (P : Modules.{u, u} B S hS (limitSpace B S hS D hL).1
+      (limitSpace B S hS D hL).2)
     (hP : P.IsFinitePresentationOnSite) :
-    ∃ (k : I) (Q : Modules.{u, u} B S hS (stageAlgebraicSpace B S hS D hD k).obj
-        (stageAlgebraicSpace B S hS D hD k).property),
+    ∃ (k : I) (Q : Modules.{u, u} B S hS (stageAlgebraicSpace B S hS D hD k).1
+        (stageAlgebraicSpace B S hS D hD k).2),
       Q.IsFinitePresentationOnSite ∧
         Nonempty (P ≅ (modulePullback B S hS
           (limitSpaceProjection B S hS D hL hD k)).obj Q) := by

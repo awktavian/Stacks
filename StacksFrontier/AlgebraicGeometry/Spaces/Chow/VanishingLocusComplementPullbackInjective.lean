@@ -97,18 +97,18 @@ theorem sum_bundleFormulaCap_succ_bundleFormulaPull_eq_pushforward (N : ℤ)
         (N + ((i.succ : Fin (m + 2)) : ℕ)) N rfl
         (bundleFormulaPull D sX hX sP hP π hπB (m + 1) hflat hrel (d i.succ)
           (N + ((i.succ : Fin (m + 2)) : ℕ)) (hd i.succ) (b i)) =
-      chowGroupCanonicalProperPushforward.{u + 1} D ((vanishingLocus D sP hP L s).val.ι ≫ sP)
-        (isGood_vanishingLocus D sP hP L s) sP hP (p := (vanishingLocus D sP hP L s).val.ι) rfl
+      chowGroupCanonicalProperPushforward.{u + 1} D ((vanishingLocus D sP hP L s).1.ι ≫ sP)
+        (isGood_vanishingLocus D sP hP L s) sP hP (p := (vanishingLocus D sP hP L s).1.ι) rfl
         (isProper_of_isClosedImmersion D.site D.base D.base_mem
-          (vanishingLocus D sP hP L s).property.1 hP.1 _ (vanishingLocus D sP hP L s).property.2) N
-        (bundleFormulaMap D sX hX ((vanishingLocus D sP hP L s).val.ι ≫ sP)
-          (isGood_vanishingLocus D sP hP L s) ((vanishingLocus D sP hP L s).val.ι ≫ π)
-          (comp_structureMorphism_eq D ((vanishingLocus D sP hP L s).val.ι ≫ sP) sP sX
-            (vanishingLocus D sP hP L s).val.ι π rfl hπB) m hE.2
+          (vanishingLocus D sP hP L s).2.1 hP.1 _ (vanishingLocus D sP hP L s).2.2) N
+        (bundleFormulaMap D sX hX ((vanishingLocus D sP hP L s).1.ι ≫ sP)
+          (isGood_vanishingLocus D sP hP L s) ((vanishingLocus D sP hP L s).1.ι ≫ π)
+          (comp_structureMorphism_eq D ((vanishingLocus D sP hP L s).1.ι ≫ sP) sP sX
+            (vanishingLocus D sP hP L s).1.ι π rfl hπB) m hE.2
           (hasRelativeDimension_ι_comp D sP hP sX hX π hπB m hrel _ hE)
           (closedSubspaceModuleRestrict D sP hP L (vanishingLocus D sP hP L s))
           (modulePullbackInvertible (closedSubspaceHom D.site D.base D.base_mem hP.1
-            (vanishingLocus D sP hP L s).val (vanishingLocus D sP hP L s).property) L hL) N
+            (vanishingLocus D sP hP L s).1 (vanishingLocus D sP hP L s).2) L hL) N
           (fun i => d i.succ)
           (fun i => by
             have := hd i.succ; simp only [Fin.val_succ] at this; push_cast at this ⊢; omega)
@@ -121,23 +121,23 @@ theorem sum_bundleFormulaCap_succ_bundleFormulaPull_eq_pushforward (N : ℤ)
   subst hb
   simp only [bundleFormulaMap, ProjectiveBundleRelation.bundleSum_apply, map_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
-  change chowClassCanonical.{u + 1} D sP hP N _ =
+  show chowClassCanonical.{u + 1} D sP hP N _ =
     chowGroupCanonicalProperPushforward.{u + 1} D _ hEg sP hP rfl _ N
       (chowClassCanonical.{u + 1} D _ hEg N _)
   rw [chowGroupCanonicalProperPushforward_chowClassCanonical,
-    properCyclePushforward_ι_eq_cycleGroupClosedPushforward D sP hP E.val E.property]
+    properCyclePushforward_ι_eq_cycleGroupClosedPushforward D sP hP E.1 E.2]
   have hc := chowClassCanonical_firstChernCapPowCycleMap_succ_flatPullbackMap D sX hX sP hP π hπB
     m hflat hrel L hL s hE i (d i.succ) N (hd i.succ)
     (degree_succ_eq hd i) (βs i)
   exact (congrArg (chowClassCanonical.{u + 1} D sP hP N)
     (congrArg _ (Subtype.ext rfl))).trans (hc.trans (congrArg (chowClassCanonical.{u + 1} D sP hP N)
-      (Subtype.ext (coe_cycleGroupClosedPushforward_congr D sP hP E.val E.property rfl _ _
+      (Subtype.ext (coe_cycleGroupClosedPushforward_congr D sP hP E.1 E.2 rfl _ _
         (congrArg Subtype.val (congrArg _ (Subtype.ext rfl)))))))
 
 variable {U : (BigFppfOver D.site D.base D.base_mem)ᵒᵖ ⥤ Type u} (sU : U ⟶ D.space)
     (hU : D.IsGood sU) {j : U ⟶ P} (hj : IsOpenImmersion D.site D.base D.base_mem j)
     (hjB : j ≫ sP = sU)
-    (hcompl : Set.range (pointsMap D.site D.base D.base_mem _ (vanishingLocus D sP hP L s).val.ι) =
+    (hcompl : Set.range (pointsMap D.site D.base D.base_mem _ (vanishingLocus D sP hP L s).1.ι) =
       (Set.range (pointsMap D.site D.base D.base_mem U j))ᶜ)
     (q : U ⟶ X) (hqB : q ≫ sX = sU) (hjq : j ≫ π = q)
     (hqflat : IsFlat D.site D.base D.base_mem q)
@@ -148,14 +148,14 @@ include hj hjB hcompl hjq in
 Stacks 0ERW). If the map of the projective bundle formula is surjective for `(π_D, ℒ|_D)` and
 injective for `(π, ℒ)` in every degree, then `q^* : CH_k(X) → CH_{k+m+1}(U)` is injective. -/
 theorem injective_flatPullbackChowMapCanonical_of_vanishingLocus
-    (hD : BundleFormulaSurjective D sX hX ((vanishingLocus D sP hP L s).val.ι ≫ sP)
-      (isGood_vanishingLocus D sP hP L s) ((vanishingLocus D sP hP L s).val.ι ≫ π)
-      (comp_structureMorphism_eq D ((vanishingLocus D sP hP L s).val.ι ≫ sP) sP sX
-        (vanishingLocus D sP hP L s).val.ι π rfl hπB) m hE.2
+    (hD : BundleFormulaSurjective D sX hX ((vanishingLocus D sP hP L s).1.ι ≫ sP)
+      (isGood_vanishingLocus D sP hP L s) ((vanishingLocus D sP hP L s).1.ι ≫ π)
+      (comp_structureMorphism_eq D ((vanishingLocus D sP hP L s).1.ι ≫ sP) sP sX
+        (vanishingLocus D sP hP L s).1.ι π rfl hπB) m hE.2
       (hasRelativeDimension_ι_comp D sP hP sX hX π hπB m hrel _ hE)
       (closedSubspaceModuleRestrict D sP hP L (vanishingLocus D sP hP L s))
       (modulePullbackInvertible (closedSubspaceHom D.site D.base D.base_mem hP.1
-        (vanishingLocus D sP hP L s).val (vanishingLocus D sP hP L s).property) L hL))
+        (vanishingLocus D sP hP L s).1 (vanishingLocus D sP hP L s).2) L hL))
     (hinj : ∀ (N : ℤ) (d : Fin (m + 2) → ℤ) (hd : ∀ i, d i + ((m + 1 : ℕ) : ℤ) = N + (i : ℕ)),
       Function.Injective (bundleFormulaMap D sX hX sP hP π hπB (m + 1) hflat hrel L hL N d hd))
     (k : ℤ) :
@@ -182,18 +182,18 @@ theorem injective_flatPullbackChowMapCanonical_of_vanishingLocus
   obtain ⟨γ, hγ⟩ :=
     exists_isCanonicallyRationallyEquivalentToZeroWithin_sub_add_cycleGroupClosedPushforward.{u,
       u + 1}
-      D sP hP (E.val.ι ≫ sP) hEg sU hU E.property.2 rfl hj hjB hcompl N A 0 hloc
+      D sP hP (E.1.ι ≫ sP) hEg sU hU E.2.2 rfl hj hjB hcompl N A 0 hloc
   set d : Fin (m + 2) → ℤ := fun i => k + (i : ℕ)
   have hd : ∀ i, d i + ((m + 1 : ℕ) : ℤ) = N + (i : ℕ) := fun i => by
     simp only [d, hN]
     ring
   obtain ⟨b, hb⟩ := hD N (fun i => d i.succ)
     (fun i => degree_succ_eq hd i)
-    (chowClassCanonical.{u + 1} D (E.val.ι ≫ sP) hEg N γ)
+    (chowClassCanonical.{u + 1} D (E.1.ι ≫ sP) hEg N γ)
   have hsum := sum_bundleFormulaCap_succ_bundleFormulaPull_eq_pushforward D sX hX sP hP π hπB m
     hflat hrel L hL s hE N d hd b
   rw [hb, chowGroupCanonicalProperPushforward_chowClassCanonical,
-    properCyclePushforward_ι_eq_cycleGroupClosedPushforward D sP hP E.val E.property] at hsum
+    properCyclePushforward_ι_eq_cycleGroupClosedPushforward D sP hP E.1 E.2] at hsum
   have hd0 : k = d 0 := by simp [d]
   have h0 : bundleFormulaCap D sP hP L hL ((0 : Fin (m + 2)) : ℕ) (N + ((0 : Fin (m + 2)) : ℕ)) N
       rfl (bundleFormulaPull D sX hX sP hP π hπB (m + 1) hflat hrel (d 0)
@@ -205,8 +205,8 @@ theorem injective_flatPullbackChowMapCanonical_of_vanishingLocus
       (coe_flatPullbackMap_congr D sX hX sP hP π hπB (m + 1) hflat hrel hd0.symm (by simp [hN])
         (hd 0) rfl _ α rfl))
   have hA : chowClassCanonical.{u + 1} D sP hP N A =
-      chowClassCanonical.{u + 1} D sP hP N (cycleGroupClosedPushforward D hP.1 E.property.1
-        (D.isDecentSpace_of_isGood sP hP) E.property.2 sP hP.2.2 (E.val.ι ≫ sP) rfl N γ) := by
+      chowClassCanonical.{u + 1} D sP hP N (cycleGroupClosedPushforward D hP.1 E.2.1
+        (D.isDecentSpace_of_isGood sP hP) E.2.2 sP hP.2.2 (E.1.ι ≫ sP) rfl N γ) := by
     rw [chowClassCanonical_eq_iff_rationallyEquivalentCanonical]
     have h := (hγ.isRationallyEquivalentToZeroWithinCanonical).isRationallyEquivalentToZeroCanonical
     rwa [zero_add] at h

@@ -209,25 +209,25 @@ theorem adjoint_thickenedSheafBase :
 of the thickening. -/
 theorem reduction_eq_zero_of_mem_kernelIdeal {U : (Opens X.carrier)ᵒᵖ}
     (x : kernelIdeal Q.thickenedSheafReduction.hom U) :
-    Q.reduction (U := (Opens.map Q.baseIso.inv).op.obj U) x.val = 0 :=
-  Q.comorphism_eq_zero_of_thickenedReduction_eq_zero x.val x.property
+    Q.reduction (U := (Opens.map Q.baseIso.inv).op.obj U) x.1 = 0 :=
+  Q.comorphism_eq_zero_of_thickenedReduction_eq_zero x.1 x.2
 
 /-- The section of `i_* 𝒢` over the open of `X'` matching `U` which a kernel section of the
 reduction is the image of. -/
 def kernelSection {U : (Opens X.carrier)ᵒᵖ} (x : kernelIdeal Q.thickenedSheafReduction.hom U) :
     ((modulePushforward Q.i).obj G).val.obj ((Opens.map Q.baseIso.inv).op.obj U) :=
-  Classical.choose (Q.exists_incl x.val (Q.reduction_eq_zero_of_mem_kernelIdeal x))
+  Classical.choose (Q.exists_incl x.1 (Q.reduction_eq_zero_of_mem_kernelIdeal x))
 
 /-- The image of the kernel section of `x` under the inclusion of `i_* 𝒢` is `x`. -/
 theorem incl_kernelSection {U : (Opens X.carrier)ᵒᵖ}
-    (x : kernelIdeal Q.thickenedSheafReduction.hom U) : Q.incl (Q.kernelSection x) = x.val :=
-  Classical.choose_spec (Q.exists_incl x.val (Q.reduction_eq_zero_of_mem_kernelIdeal x))
+    (x : kernelIdeal Q.thickenedSheafReduction.hom U) : Q.incl (Q.kernelSection x) = x.1 :=
+  Classical.choose_spec (Q.exists_incl x.1 (Q.reduction_eq_zero_of_mem_kernelIdeal x))
 
 /-- The kernel section of `x` is the unique section of `i_* 𝒢` whose inclusion is `x`. -/
 theorem kernelSection_eq {U : (Opens X.carrier)ᵒᵖ}
     (x : kernelIdeal Q.thickenedSheafReduction.hom U)
     (g : ((modulePushforward Q.i).obj G).val.obj ((Opens.map Q.baseIso.inv).op.obj U))
-    (hg : Q.incl g = x.val) : Q.kernelSection x = g :=
+    (hg : Q.incl g = x.1) : Q.kernelSection x = g :=
   Q.incl_injective ((Q.incl_kernelSection x).trans hg.symm)
 
 /-- The identification of the ideal of the extension attached to a solution with `𝒢`: a kernel
@@ -277,7 +277,7 @@ theorem thickenedIdeal_bijective (U : (Opens X.carrier)ᵒᵖ) :
   · intro m
     obtain ⟨g, hg⟩ := hround.2 m
     have hx : Q.incl g ∈ kernelIdeal Q.thickenedSheafReduction.hom U := by
-      change (Q.thickenedReduction.app U).hom (Q.incl g) = 0
+      show (Q.thickenedReduction.app U).hom (Q.incl g) = 0
       rw [thickenedReduction_app]
       exact (congrArg _ (Q.reduction_incl g)).trans (map_zero _)
     refine ⟨⟨Q.incl g, hx⟩, ?_⟩
@@ -407,13 +407,13 @@ theorem MorphismOfThickenings.firstOrderIdealMap_comp_eq_iff (D : MorphismOfThic
     {M : SheafOfModules.{u} (structureSheafRing D.X)}
     (k : D.idealI ⟶ (modulePushforward D.i).obj M)
     (c : (modulePullback D.f).obj ((modulePullback D.t).obj D.idealJ) ⟶ M) :
-    (D.firstOrderIdealMap hi ht).val ≫ k = (modulePushforward D.i).map c ↔
-      (modulePullbackPushforwardAdjunction D.f').homEquiv _ _ (D.idealMap.val ≫ k) =
+    (D.firstOrderIdealMap hi ht).1 ≫ k = (modulePushforward D.i).map c ↔
+      (modulePullbackPushforwardAdjunction D.f').homEquiv _ _ (D.idealMap.1 ≫ k) =
         prescribedIdealMap (f := D.f) (t := D.t) c ≫ D.pushforwardComparison M := by
   have hepi := D.firstOrderSurjection_epi hi ht
   rw [← D.homEquiv_firstOrderSurjection_comp_prescribedIdealMap hi ht c, Equiv.apply_eq_iff_eq,
     ← cancel_epi (D.firstOrderSurjection hi ht), ← Category.assoc,
-    (D.firstOrderIdealMap hi ht).property.1]
+    (D.firstOrderIdealMap hi ht).2.1]
 
 /-- On sections, transport along an equality `φ = ψ` of the pushforward of a sheaf of modules is
 restriction along the corresponding equality of opens. -/
@@ -470,14 +470,13 @@ private theorem homEquiv_idealMap_comp_map_comp {D : MorphismOfThickenings.{u}}
     {N : SheafOfModules.{u} (structureSheafRing D.X')} (κ : D.idealI ⟶ N)
     (ι : N ⟶ SheafOfModules.unit (structureSheafRing D.X'))
     (h : κ ≫ ι = kernel.ι (SheafOfModules.unitToPushforwardObjUnit (structureSheafHom D.i))) :
-    (modulePullbackPushforwardAdjunction D.f').homEquiv _ _ (D.idealMap.val ≫ κ) ≫
+    (modulePullbackPushforwardAdjunction D.f').homEquiv _ _ (D.idealMap.1 ≫ κ) ≫
         (modulePushforward D.f').map ι =
       Stacks.ClosedImmersion.idealSheafι D.t ≫
         SheafOfModules.unitToPushforwardObjUnit (structureSheafHom D.f') :=
   ((modulePullbackPushforwardAdjunction D.f').homEquiv_naturality_right _ _).symm.trans
     ((congrArg ((modulePullbackPushforwardAdjunction D.f').homEquiv _ _)
-      ((Category.assoc _ _ _).trans
-          ((congrArg (D.idealMap.val ≫ ·) h).trans D.idealMap.property))).trans
+      ((Category.assoc _ _ _).trans ((congrArg (D.idealMap.1 ≫ ·) h).trans D.idealMap.2))).trans
       (homEquiv_map_comp_pullbackUnitToUnit D.f' _ _))
 
 namespace DeformationSolution
@@ -494,7 +493,7 @@ def idealMapTranspose :
     AlgebraicGeometry.SheafOfModules.idealSheaf t ⟶
       (modulePushforward Q.f').obj ((modulePushforward Q.i).obj G) :=
   (modulePullbackPushforwardAdjunction Q.f').homEquiv _ _
-    (Q.toMorphismOfThickenings.idealMap.val ≫ Q.kernelIso.hom)
+    (Q.toMorphismOfThickenings.idealMap.1 ≫ Q.kernelIso.hom)
 
 /-- The transposed ideal map of a solution followed by the inclusion of `𝒢` as the ideal is the
 inclusion of `𝒥` followed by the comorphism of `f'`. -/
@@ -543,7 +542,7 @@ theorem thickenedIdeal_deformedBasePresheafMap (V : (Opens S'.carrier)ᵒᵖ)
           Q.comm.symm)) ((prescribedIdealMap c).val.app V y) := by
     rw [Q.idealMapTranspose_eq]
     exact Q.toMorphismOfThickenings.pushforwardComparison_val_app G V _
-  change Q.descendSection (Q.kernelSection _) = (prescribedIdealMap c).val.app V y
+  show Q.descendSection (Q.kernelSection _) = (prescribedIdealMap c).val.app V y
   rw [hks, hval]
   exact map_map_map_eq_self G _ _ _ _
 
@@ -708,7 +707,7 @@ theorem mul_eq_zero_of_reduction_eq_zero (U : (Opens X.carrier)ᵒᵖ)
 thickening.** -/
 theorem isFirstOrderThickening_thickening : IsFirstOrderThickening P.thickening := by
   refine ⟨⟨?_, ?_, ?_⟩, fun U => ?_⟩
-  · change IsIso (𝟙 X.carrier)
+  · show IsIso (𝟙 X.carrier)
     infer_instance
   · have h : Presheaf.IsLocallySurjective (Opens.grothendieckTopology P.space.carrier)
         ((PresheafOfModules.toPresheaf _).map
@@ -811,11 +810,11 @@ theorem homEquiv_idealMap_comp_thickeningKernelIso (ht : IsFirstOrderThickening 
       P.ideal.app _ ⟨(P.adjointBase.hom.app V).hom s, P.adjointBase_mem_kernelIdeal V s hs⟩ =
         prescribedIdealSection c V s hs) :
     (modulePullbackPushforwardAdjunction P.over).homEquiv _ _
-        ((morphismOfThickenings hP ht).idealMap.val ≫ (thickeningKernelIso hP).hom) =
+        ((morphismOfThickenings hP ht).idealMap.1 ≫ (thickeningKernelIso hP).hom) =
       prescribedIdealMap c ≫ (morphismOfThickenings hP ht).pushforwardComparison G := by
   set D := morphismOfThickenings hP ht with hD
   set L := (modulePullbackPushforwardAdjunction P.over).homEquiv _ _
-    (D.idealMap.val ≫ (thickeningKernelIso hP).hom) with hL
+    (D.idealMap.1 ≫ (thickeningKernelIso hP).hom) with hL
   have hincl : L ≫ (modulePushforward P.over).map (idealInclHom hP) =
       Stacks.ClosedImmersion.idealSheafι t ≫
         SheafOfModules.unitToPushforwardObjUnit (structureSheafHom P.over) :=
@@ -834,7 +833,7 @@ theorem homEquiv_idealMap_comp_thickeningKernelIso (ht : IsFirstOrderThickening 
     rw [← hc V s hs, ← P.ideal_idealIncl hP _ ((L.val.app V).hom y)]
     exact congrArg (P.ideal.app _) (Subtype.ext hLy)
   refine hLy'.trans ?_
-  change (prescribedIdealMap c).val.app V (baseIdealSection t V s hs) =
+  show (prescribedIdealMap c).val.app V (baseIdealSection t V s hs) =
     (D.pushforwardComparison G).val.app V ((prescribedIdealMap c).val.app V y)
   exact (congrArg ((prescribedIdealMap c).val.app V).hom hy.symm).trans
     ((map_self_eq G _ _).symm.trans (D.pushforwardComparison_val_app G V _).symm)
@@ -928,7 +927,7 @@ theorem ideal_toAlgebraExtensionComparison (V : (Opens X.carrier)ᵒᵖ)
     (toDeformationSolution hP ht hc).toAlgebraExtension.ideal.app V
         ⟨((toAlgebraExtensionComparison hP ht hc).hom.app V).hom y,
           kernelIdeal_le_comap P.reduction.hom _ (toAlgebraExtensionComparison hP ht hc).hom
-            (hom_of_comp_eq (toAlgebraExtensionComparison_comp_reduction hP ht hc)) V y.property⟩ =
+            (hom_of_comp_eq (toAlgebraExtensionComparison_comp_reduction hP ht hc)) V y.2⟩ =
       P.ideal.app V y := by
   set Q := toDeformationSolution hP ht hc
   have hincl : Q.idealInclusion = idealInclHom hP :=
@@ -937,7 +936,7 @@ theorem ideal_toAlgebraExtensionComparison (V : (Opens X.carrier)ᵒᵖ)
   set e := eqToHom (congrArg op (opens_map_baseIso_inv hP ht hc V.unop)).symm
   have hks : Q.kernelSection ⟨((toAlgebraExtensionComparison hP ht hc).hom.app V).hom y,
       kernelIdeal_le_comap P.reduction.hom _ (toAlgebraExtensionComparison hP ht hc).hom
-        (hom_of_comp_eq (toAlgebraExtensionComparison_comp_reduction hP ht hc)) V y.property⟩ =
+        (hom_of_comp_eq (toAlgebraExtensionComparison_comp_reduction hP ht hc)) V y.2⟩ =
       G.val.map e (P.ideal.app V y) :=
     Q.kernelSection_eq _ _
       ((congrArg (fun φ => (φ.val.app ((Opens.map Q.baseIso.inv).op.obj V)).hom
@@ -959,7 +958,7 @@ theorem exists_hom_toAlgebraExtension_toDeformationSolution :
       ∀ (V : (Opens X.carrier)ᵒᵖ) (y : ↥(kernelIdeal P.reduction.hom V)),
         (toDeformationSolution hP ht hc).toAlgebraExtension.ideal.app V
           ⟨θ.hom.app V y, kernelIdeal_le_comap P.reduction.hom _ θ.hom (hom_of_comp_eq hred) V
-            y.property⟩ = P.ideal.app V y :=
+            y.2⟩ = P.ideal.app V y :=
   ⟨toAlgebraExtensionComparison hP ht hc, base_comp_toAlgebraExtensionComparison hP ht hc,
     toAlgebraExtensionComparison_comp_reduction hP ht hc,
     ideal_toAlgebraExtensionComparison hP ht hc⟩

@@ -154,7 +154,7 @@ theorem cochainPullback_smul (p : ℕ) (a : A) (s : CechCochains.Cochain U F.pre
   have hb := congr($(baseRingHom_comp_app_of_comp f f' g hgf
     (CechCochains.inter U (π ∘ i))).hom a)
   rw [CommRingCat.hom_comp] at hb
-  change ((Scheme.Modules.pullback g).obj F).presheaf.map
+  show ((Scheme.Modules.pullback g).obj F).presheaf.map
       (homOfLE (inter_le_preimage_inter g U W π hW i)).op (_ • _) = _
   rw [show (g.app (CechCochains.inter U (π ∘ i))).hom
       ((baseRingHom f (CechCochains.inter U (π ∘ i))).hom a) =
@@ -170,10 +170,10 @@ def alternatingCochainRefinementPullbackₗ (p : ℕ) :
       alternatingSubmodule f' W ((Scheme.Modules.pullback g).obj F) p :=
   letI := cochainModule f U F p
   letI := cochainModule f' W ((Scheme.Modules.pullback g).obj F) p
-  { toFun := fun s ↦ ⟨cochainPullback g U W π hW F p s.val,
-      cochainPullback_isAlternating g U W π hW F p s.val s.property⟩
-    map_add' := fun s t ↦ Subtype.ext (cochainPullback_add g U W π hW F p s.val t.val)
-    map_smul' := fun a s ↦ Subtype.ext (cochainPullback_smul g U W π hW F f f' hgf p a s.val) }
+  { toFun := fun s ↦ ⟨cochainPullback g U W π hW F p s.1,
+      cochainPullback_isAlternating g U W π hW F p s.1 s.2⟩
+    map_add' := fun s t ↦ Subtype.ext (cochainPullback_add g U W π hW F p s.1 t.1)
+    map_smul' := fun a s ↦ Subtype.ext (cochainPullback_smul g U W π hW F f f' hgf p a s.1) }
 
 /-- **The morphism of alternating Čech complexes of `A`-modules induced by `g` and `π`.** -/
 def alternatingCechModuleRefinementPullbackMap :
@@ -184,7 +184,7 @@ def alternatingCechModuleRefinementPullbackMap :
     rintro p q (rfl : p + 1 = q)
     rw [alternatingCechModuleComplex_d, alternatingCechModuleComplex_d]
     ext s
-    exact Subtype.ext (cochainPullback_cechD g U W π hW F p s.val)
+    exact Subtype.ext (cochainPullback_cechD g U W π hW F p s.1)
 
 /-- **Restricting a section and then pulling it back is pulling it back and then
 restricting.** -/

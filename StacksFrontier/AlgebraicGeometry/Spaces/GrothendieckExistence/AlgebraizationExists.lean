@@ -49,19 +49,6 @@ The system is indexed by `ℕᵒᵖ` and is zero-indexed: the term at `n` is the
 * [Stacks Project, Tag 0889](https://stacks.math.columbia.edu/tag/0889)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.additive_ι_coherentModules
-attribute [local instance] AlgebraicGeometry.Space.epi_completionTermProjection
-attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
-attribute [local instance] AlgebraicGeometry.Space.isCoherent_containsZero
-attribute [local instance] AlgebraicGeometry.Space.isCoherent_isClosedUnderCokernels
-attribute [local instance] AlgebraicGeometry.Space.isCoherent_isClosedUnderFiniteProducts
-attribute [local instance] AlgebraicGeometry.Space.isCoherent_isClosedUnderKernels
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteColimits_ι_coherentModules
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_ι_coherentModules
-attribute [local instance] AlgebraicGeometry.Space.preservesZeroMorphisms_completionFunctor
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -165,26 +152,26 @@ a lift `x₀` at level `m`, built one level at a time through the pullback squar
 def compatibleLift : (j : ℕ) →
     {f : W ⟶ E.obj.obj (op (m + j)) // f ≫ p.hom.app (op (m + j)) = y j}
   | 0 => ⟨x₀, h₀⟩
-  | j + 1 => ⟨(hsq j).lift (y (j + 1)) (compatibleLift j).val
-      (by rw [hy j, (compatibleLift j).property]), (hsq j).lift_fst _ _ _⟩
+  | j + 1 => ⟨(hsq j).lift (y (j + 1)) (compatibleLift j).1
+      (by rw [hy j, (compatibleLift j).2]), (hsq j).lift_fst _ _ _⟩
 
 /-- The lift at level `m` is `x₀`. -/
 theorem compatibleLift_zero :
-    (compatibleLift B S hS F hF 𝓘 p m hsq y hy x₀ h₀ 0).val = x₀ :=
+    (compatibleLift B S hS F hF 𝓘 p m hsq y hy x₀ h₀ 0).1 = x₀ :=
   rfl
 
 /-- The lifts are compatible with the transition maps `E_{m + j + 1} ⟶ E_{m + j}`. -/
 theorem compatibleLift_succ_comp (j : ℕ) :
-    (compatibleLift B S hS F hF 𝓘 p m hsq y hy x₀ h₀ (j + 1)).val ≫
+    (compatibleLift B S hS F hF 𝓘 p m hsq y hy x₀ h₀ (j + 1)).1 ≫
         E.obj.map (homOfLE (Nat.le_succ (m + j))).op =
-      (compatibleLift B S hS F hF 𝓘 p m hsq y hy x₀ h₀ j).val :=
+      (compatibleLift B S hS F hF 𝓘 p m hsq y hy x₀ h₀ j).1 :=
   (hsq j).lift_snd _ _ _
 
 /-- The lifts are compatible with every transition map `E_{m + k} ⟶ E_{m + j}`, `j ≤ k`. -/
 theorem compatibleLift_comp_map {j k : ℕ} (h : j ≤ k) :
-    (compatibleLift B S hS F hF 𝓘 p m hsq y hy x₀ h₀ k).val ≫
+    (compatibleLift B S hS F hF 𝓘 p m hsq y hy x₀ h₀ k).1 ≫
         E.obj.map (homOfLE (Nat.add_le_add_left h m)).op =
-      (compatibleLift B S hS F hF 𝓘 p m hsq y hy x₀ h₀ j).val := by
+      (compatibleLift B S hS F hF 𝓘 p m hsq y hy x₀ h₀ j).1 := by
   induction k, h using Nat.le_induction with
   | base =>
       rw [map_homOfLE_self, Category.comp_id]
@@ -194,7 +181,7 @@ theorem compatibleLift_comp_map {j k : ℕ} (h : j ≤ k) :
 
 /-- The lift at level `l`, obtained from the lift at level `m + l` by the transition map. -/
 def compatibleLiftAt (l : ℕ) : W ⟶ E.obj.obj (op l) :=
-  (compatibleLift B S hS F hF 𝓘 p m hsq y hy x₀ h₀ l).val ≫
+  (compatibleLift B S hS F hF 𝓘 p m hsq y hy x₀ h₀ l).1 ≫
     E.obj.map (homOfLE (Nat.le_add_left l m)).op
 
 /-- The lifts `compatibleLiftAt` are compatible with the transition maps `E_{l'} ⟶ E_l`. -/
@@ -212,7 +199,7 @@ theorem compatibleLiftAt_comp (l : ℕ) :
     compatibleLiftAt B S hS F hF 𝓘 p m hsq y hy x₀ h₀ l ≫ p.hom.app (op l) =
       y l ≫ E'.obj.map (homOfLE (Nat.le_add_left l m)).op := by
   rw [compatibleLiftAt, Category.assoc, p.hom.naturality, ← Category.assoc,
-    (compatibleLift B S hS F hF 𝓘 p m hsq y hy x₀ h₀ l).property]
+    (compatibleLift B S hS F hF 𝓘 p m hsq y hy x₀ h₀ l).2]
 
 /-- The lift `compatibleLiftAt` at level `m` is `x₀`. -/
 theorem compatibleLiftAt_base :
@@ -297,11 +284,9 @@ theorem exists_image_algebraization (hZ : B.Contains (⊤_ Scheme.{u}))
     · have h1 : h.hom.app (op l) ≫ ((completionFunctor B S hS F hF 𝓘 hI).map g).hom.app (op l) =
           0 := congrArg (fun k => k.hom.app (op l)) hz
       rw [hg l hl, ← Category.assoc] at h1
-      have hmo : Mono (C.obj.map (homOfLE hl).op ≫
-          completionTermProjection B S hS F hF 𝓘 hI Cc l) :=
-        @IsIso.mono_of_iso _ _ _ _ _ (hiso l hl)
+      have := hiso l hl
       change h.hom.app (op l) ≫ γ.hom.app (op l) = 0
-      exact hmo.right_cancellation _ _ (h1.trans zero_comp.symm)
+      exact (cancel_mono _).1 (h1.trans zero_comp.symm)
     · have h1 : h.hom.app (op l) ≫ γ.hom.app (op l) = 0 := congrArg (fun k => k.hom.app (op l)) hz
       change h.hom.app (op l) ≫ ((completionFunctor B S hS F hF 𝓘 hI).map g).hom.app (op l) = 0
       rw [hg l hl, ← Category.assoc, h1, zero_comp]
@@ -314,10 +299,10 @@ theorem exists_image_algebraization (hZ : B.Contains (⊤_ Scheme.{u}))
   have hw : (completionFunctor B S hS F hF 𝓘 hI).map ι ≫ γ = 0 := (hA _).1 hwg
   have hlim : IsLimit (KernelFork.ofι _ hw) :=
     KernelFork.IsLimit.ofι _ hw
-      (fun k hk => (KernelFork.IsLimit.lift' hlimg k ((hA k).2 hk)).val)
-      (fun k hk => (KernelFork.IsLimit.lift' hlimg k ((hA k).2 hk)).property)
+      (fun k hk => (KernelFork.IsLimit.lift' hlimg k ((hA k).2 hk)).1)
+      (fun k hk => (KernelFork.IsLimit.lift' hlimg k ((hA k).2 hk)).2)
       (fun k hk m hm => (cancel_mono ((completionFunctor B S hS F hF 𝓘 hI).map ι)).1
-        (hm.trans (KernelFork.IsLimit.lift' hlimg k ((hA k).2 hk)).property.symm))
+        (hm.trans (KernelFork.IsLimit.lift' hlimg k ((hA k).2 hk)).2.symm))
   obtain ⟨p, hp⟩ := KernelFork.IsLimit.lift' hlim α (comp_coherentAdicCokernelπ B S hS F hF 𝓘 α)
   refine ⟨kernel g, ι, p, inferInstance, ?_, hp, ?_⟩
   · let := abelian_coherentAdicSystems B S hS F hF 𝓘 hZ hN hIcart
@@ -332,7 +317,7 @@ theorem exists_image_algebraization (hZ : B.Contains (⊤_ Scheme.{u}))
       rw [Category.assoc, he, kernel.lift_ι]
       exact hp
     rw [hpe]
-    exact @epi_comp _ _ _ _ _ _ this _ (@IsIso.epi_of_iso _ _ _ _ _ (Iso.isIso_hom e))
+    exact epi_comp _ _
   · have hm : Mono ((ObjectProperty.ι (isCoherent.{u, u} B S hS F hF)).map
         (Abelian.factorThruCoimage g)) := Functor.map_mono _ _
     exact idealPowerMultiple_eq_bot_of_mono B S hS F hF 𝓘
@@ -504,8 +489,7 @@ theorem exists_algebraization_of_epi (hZ : B.Contains (⊤_ Scheme.{u}))
               ((kernel.ι a).hom ≫ φ l) := by
           rw [← hfac, IsIso.inv_hom_id_assoc]
         rw [this]
-        exact @mono_comp _ _ _ _ _ _ (@IsIso.mono_of_iso _ _ _ _ _ (IsIso.inv_isIso (f :=
-          completionTermProjection B S hS F hF 𝓘 hI (kernel a) l))) _ hm2
+        infer_instance
       have h1 : h'.hom.app (op l) ≫
           (((completionFunctor B S hS F hF 𝓘 hI).map (kernel.ι a)).hom.app (op l) ≫
             c.hom.app (op l)) = 0 :=
@@ -557,7 +541,7 @@ theorem exists_algebraization (hZ : B.Contains (⊤_ Scheme.{u})) (hN : IsNoethe
   · exact idealPowerMultiple_eq_bot_of_iso B S hS F hF 𝓘
       ((ObjectProperty.ι (isCoherent.{u, u} B S hS F hF)).mapIso (kernelCompMono a ι).symm) t hkera
   · exact idealPowerMultiple_eq_bot_of_iso B S hS F hF 𝓘
-      ((ObjectProperty.ι (isCoherent.{u, u} B S hS F hF)).mapIso (cokernelEpiComp ι a).symm) t hcok
+      ((ObjectProperty.ι (isCoherent.{u, u} B S hS F hF)).mapIso (cokernelEpiComp a ι).symm) t hcok
   · rw [Functor.map_comp, ← Category.assoc, hβ, hpα]
 
 /-- **Stacks 08BB.**  Let `F` be a Noetherian algebraic space, `𝓘 ⊆ 𝒪_F` a quasi-coherent sheaf

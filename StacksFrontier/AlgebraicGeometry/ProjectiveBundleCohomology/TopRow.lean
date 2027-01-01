@@ -43,7 +43,7 @@ public theorem isZero_dualSheaf_of_isZero {X : Scheme.{u}} {F : X.Modules} (hF :
   refine (Stacks.AlgebraicGeometry.ReflexiveModules.dualMap_id F).symm.trans (h.trans ?_)
   refine Stacks.AlgebraicGeometry.ReflexiveModules.hom_ext_dualSheaf fun U x W y => ?_
   rw [Stacks.AlgebraicGeometry.ReflexiveModules.dualPairing_dualMap]
-  change (x.app (op W)).hom ((0 : F ⟶ F).val.app (op W.left) y) = 0
+  show (x.app (op W)).hom ((0 : F ⟶ F).val.app (op W.left) y) = 0
   exact (congrArg (x.app (op W)).hom (by rfl : (0 : F ⟶ F).val.app (op W.left) y = 0)).trans
     (map_zero _)
 
@@ -69,7 +69,7 @@ public def symZeroTensorIso (n : ℕ) {d : ℤ} (hd : d = -(n : ℤ) - 1) :
       (Scheme.Modules.exteriorPower E ((n + 1 : ℕ) : ℤ))).mapIso
       (eqToIso (congrArg (Stacks.SymGraded.schemeSheafGradedAlgebra E hqc).piece
         (by rw [hd]; ring)) ≪≫ Stacks.SymGraded.pieceZeroIso E) ≪≫
-    Stacks.SheafOfModules.tensorSheafLeftUnitor S.presheaf S.ringCatSheaf.property _
+    Stacks.SheafOfModules.tensorSheafLeftUnitor S.presheaf S.ringCatSheaf.2 _
 
 variable {n : ℕ} (hn : 1 ≤ n) (hfree : Scheme.Modules.IsFiniteLocallyFreeOfRank E (n + 1))
 include hn hfree
@@ -92,7 +92,7 @@ public theorem isZero_topRow_of_le {d : ℤ} (hd : -(n : ℤ) ≤ d) :
       IsZero (topRowTarget E hqc n d) := by
   refine ⟨isZero_rightDerivedPlus_pushforward_twist_top E hqc hn hfree D d hd,
     isZero_dualSheaf_of_isZero ?_⟩
-  have := isInvertible_det E hfree
+  have := isInvertible_det E hn hfree
   exact (Stacks.ProjectionFormula.tensorRightInvertible S _).map_isZero
     ((Stacks.SymGraded.schemeSheafGradedAlgebra E hqc).negative_isZero _ (by omega))
 

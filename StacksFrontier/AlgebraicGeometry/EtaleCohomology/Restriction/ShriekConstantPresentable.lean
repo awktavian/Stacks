@@ -30,9 +30,9 @@ composite left adjoint, so its finite presentability follows from the same two f
 that the right adjoint of that composite is sections over the étale object, and that sections over
 an object with a cofinal system of finite coverings with quasi-compact fibre products commute with
 filtered colimits of module sheaves (part (4) of Stacks 0738, proved in
-`StacksFrontier.AlgebraicGeometry.EtaleCohomology.Restriction.CompactModuleSheaves`). The
-free-module functor, and hence the tie of the ring universe to the module universe that it carries,
-does not enter.
+`StacksFrontier.AlgebraicGeometry.EtaleCohomology.Restriction.CompactModuleSheaves`). The free-module
+functor, and hence the tie of the ring universe to the module universe that it carries, does not
+enter.
 
 ## Main results
 
@@ -211,10 +211,10 @@ namespace AlgebraicGeometry
 `U`.** The terminal object is `U` with its identity structure morphism, and composing that identity
 with `U ⟶ X` gives `U` again. -/
 public def smallEtalePostcomposeFinalIso (B : BigEtaleSite.{u}) (X : B.Scheme)
-    (U : SmallEtale B X.obj X.property) :
-    (smallEtalePostcompose B X.obj X.property U).obj
-      (SmallEtale.final B U.obj.left.obj U.obj.left.property) ≅ U :=
-  (BigEtaleOver.IsEtaleOver B X.obj X.property).fullyFaithfulι.preimageIso
+    (U : SmallEtale B X.1 X.property) :
+    (smallEtalePostcompose B X.1 X.property U).obj
+      (SmallEtale.final B U.obj.left.1 U.obj.left.property) ≅ U :=
+  (BigEtaleOver.IsEtaleOver B X.1 X.property).fullyFaithfulι.preimageIso
     (Over.isoMk (Iso.refl _) rfl)
 
 /-- **The extension by zero of the constant free rank-one module sheaf is finitely
@@ -226,20 +226,20 @@ Stacks 0738 for sheaves of modules enters the module case of Stacks 09Z4: the ri
 composite left adjoint producing `AlgebraicGeometry.moduleShriekConstant` is sections over `U`, and
 those commute with filtered colimits. -/
 public theorem isFinitelyPresentable_moduleShriekConstant (B : BigEtaleSite.{u}) (X : B.Scheme)
-    (R : Type (u + 1)) [CommRing R] (U : SmallEtale B X.obj X.property)
-    (H : (SmallEtale.topology B X.obj X.property).HasFiniteQuasiCompactCoverings U) :
+    (R : Type (u + 1)) [CommRing R] (U : SmallEtale B X.1 X.property)
+    (H : (SmallEtale.topology B X.1 X.property).HasFiniteQuasiCompactCoverings U) :
     IsFinitelyPresentable.{u + 1} (moduleShriekConstant.{u, u + 1, u + 1} B X R U) := by
   let := SmallEtale.hasSheafify_moduleCat.{u, u + 1, u + 1} B X R
   let := SmallEtale.hasSheafify_moduleCat.{u, u + 1, u + 1} B U.obj.left R
   let := ModuleCat.isFinitelyPresentable_uliftSelf.{u + 1, u + 1} R
   refine Sheaf.isFinitelyPresentable_sheafPullback_constantSheaf
-    (smallEtalePostcompose B X.obj X.property U) _ _ _
-    (SmallEtale.finalIsTerminal B U.obj.left.obj U.obj.left.property) _ ?_
+    (smallEtalePostcompose B X.1 X.property U) _ _ _
+    (SmallEtale.finalIsTerminal B U.obj.left.1 U.obj.left.property) _ ?_
   have h := Sheaf.preservesFilteredColimitsOfSize_sheafSections_moduleCat.{u + 1, u, u + 1}
-    (SmallEtale.topology B X.obj X.property) R H
+    (SmallEtale.topology B X.1 X.property) R H
   refine ⟨fun {I} _ _ => ?_⟩
   exact preservesColimitsOfShape_of_natIso
-    ((sheafSections (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} R)).mapIso
+    ((sheafSections (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} R)).mapIso
       (smallEtalePostcomposeFinalIso B X U).op)
 
 /-- **A finite shriek presentation makes a sheaf of modules finitely presentable.** If `F` is the
@@ -255,14 +255,14 @@ Noetherian ring on a quasi-compact quasi-separated scheme has such a presentatio
 proved here. -/
 public theorem isFinitelyPresentable_of_hasFiniteShriekPresentation (B : BigEtaleSite.{u})
     (X : B.Scheme) (R : Type (u + 1)) [CommRing R]
-    (P : SmallEtale B X.obj X.property → Prop)
-    (hP : ∀ W, P W → (SmallEtale.topology B X.obj X.property).HasFiniteQuasiCompactCoverings W)
-    (F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} R))
+    (P : SmallEtale B X.1 X.property → Prop)
+    (hP : ∀ W, P W → (SmallEtale.topology B X.1 X.property).HasFiniteQuasiCompactCoverings W)
+    (F : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} R))
     (h : HasFiniteShriekPresentation.{u, u + 1, u + 1} B X R P F) :
     IsFinitelyPresentable.{u + 1} F := by
   let := SmallEtale.hasSheafify_moduleCat.{u, u + 1, u + 1} B X R
   obtain ⟨n, m, U, V, hU, hV, f, ⟨e⟩⟩ := h
-  have hsig : ∀ {k : ℕ} (W : Fin k → SmallEtale B X.obj X.property), (∀ i, P (W i)) →
+  have hsig : ∀ {k : ℕ} (W : Fin k → SmallEtale B X.1 X.property), (∀ i, P (W i)) →
       IsFinitelyPresentable.{u + 1}
         (∐ fun i => moduleShriekConstant.{u, u + 1, u + 1} B X R (W i)) := by
     intro k W hW
@@ -281,7 +281,7 @@ public theorem isFinitelyPresentable_of_hasFiniteShriekPresentation (B : BigEtal
     exact isFinitelyPresentable_of_isColimit_of_finCategory _
       (colimit.isColimit (parallelPair f 0))
   let eF : cokernel f ≅ F :=
-    (sheafToPresheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} R)).preimageIso
+    (sheafToPresheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} R)).preimageIso
       (e ≪≫ Functor.isoWhiskerLeft F.obj (ModuleCat.uliftFunctorSelfIso.{u + 1, u + 1} R) ≪≫
         F.obj.rightUnitor)
   exact isCardinalPresentable_of_iso eF _
@@ -293,8 +293,8 @@ identity of the empty direct sum. So the hypothesis of
 particular `AlgebraicGeometry.HasFiniteShriekPresentation` is inhabited: nothing else in the
 library constructs a value of it, since producing one from constructibility is Stacks 095N. -/
 public theorem exists_hasFiniteShriekPresentation (B : BigEtaleSite.{u}) (X : B.Scheme)
-    (R : Type (u + 1)) [CommRing R] (P : SmallEtale B X.obj X.property → Prop) :
-    ∃ F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} R),
+    (R : Type (u + 1)) [CommRing R] (P : SmallEtale B X.1 X.property → Prop) :
+    ∃ F : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} R),
       HasFiniteShriekPresentation.{u, u + 1, u + 1} B X R P F := by
   let := SmallEtale.hasSheafify_moduleCat.{u, u + 1, u + 1} B X R
   refine ⟨cokernel (𝟙 (∐ fun i : Fin 0 => moduleShriekConstant.{u, u + 1, u + 1} B X R
@@ -309,7 +309,7 @@ is conditional on an unexhibited hypothesis — beyond the ambient `AlgebraicGeo
 which nothing in the library constructs. -/
 public theorem exists_isFinitelyPresentable_moduleSheaf (B : BigEtaleSite.{u}) (X : B.Scheme)
     (R : Type (u + 1)) [CommRing R] :
-    ∃ F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} R),
+    ∃ F : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} R),
       IsFinitelyPresentable.{u + 1} F := by
   obtain ⟨F, hF⟩ := exists_hasFiniteShriekPresentation B X R (fun _ => False)
   exact ⟨F, isFinitelyPresentable_of_hasFiniteShriekPresentation B X R _

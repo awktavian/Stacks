@@ -138,13 +138,13 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {𝒳 : Type v} [Category.{w} 𝒳] (p : 𝒳 ⥤ BigFppfOver B S hS)
   (hp : p.IsFiberedInGroupoids)
   (e : StacksRepresentableCFG.EquivalenceOver p
-    (presheafOfCategories (X.obj ⋙ typeToCat)).p)
+    (presheafOfCategories (X.1 ⋙ typeToCat)).p)
 
 /-- The quasi-coherence property on the `𝒪_X`-modules of an algebraic space `X`, that is, the
 object property whose full subcategory is the category `QCoh(𝒪_X)` of Stacks 03G9. -/
 abbrev quasicoherentModulesProperty :=
   SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, m}
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
+    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
 
 /-! ### Restriction of modules to the small étale site of the representing space -/
 
@@ -152,28 +152,28 @@ abbrev quasicoherentModulesProperty :=
 with the restriction along `u_X : X_étale ⥤ 𝒳` of the structure sheaf of `𝒳`, as a homomorphism
 of sheaves of (not necessarily commutative) rings. -/
 noncomputable def restrictionStructureHom :
-    letI := restrictionFunctor_isContinuous B S hS X.obj p hp e
+    letI := restrictionFunctor_isContinuous B S hS X.1 p hp e
     structureRingSheaf B S hS X ⟶
-      ((restrictionFunctor B S hS X.obj p e).sheafPushforwardContinuous RingCat.{u}
-        (SmallEtale.topology B S hS X.obj)
+      ((restrictionFunctor B S hS X.1 p e).sheafPushforwardContinuous RingCat.{u}
+        (SmallEtale.topology B S hS X.1)
         (BigFppfOver.associatedTopology B S hS p .etale)).obj
           (FibredSite.ringStructureSheafCore B S hS p hp .etale) :=
-  letI := restrictionFunctor_isContinuous B S hS X.obj p hp e
-  ⟨Functor.whiskerRight (NatTrans.op (eqToHom (restrictionFunctor_comp B S hS X.obj p e)))
+  letI := restrictionFunctor_isContinuous B S hS X.1 p hp e
+  ⟨Functor.whiskerRight (NatTrans.op (eqToHom (restrictionFunctor_comp B S hS X.1 p e)))
     (BigFppfOver.structureSheaf B S hS).obj⟩
 
 /-- The identification `restrictionStructureHom` of structure sheaves is an isomorphism. -/
 theorem isIso_restrictionStructureHom :
-    letI := restrictionFunctor_isContinuous B S hS X.obj p hp e
+    letI := restrictionFunctor_isContinuous B S hS X.1 p hp e
     IsIso (restrictionStructureHom B S hS X p hp e) := by
-  let _ := restrictionFunctor_isContinuous B S hS X.obj p hp e
-  let _ : IsIso ((sheafToPresheaf (SmallEtale.topology B S hS X.obj) RingCat.{u}).map
+  let _ := restrictionFunctor_isContinuous B S hS X.1 p hp e
+  let _ : IsIso ((sheafToPresheaf (SmallEtale.topology B S hS X.1) RingCat.{u}).map
       (restrictionStructureHom B S hS X p hp e)) := by
-    change IsIso (Functor.whiskerRight
-      (NatTrans.op (eqToHom (restrictionFunctor_comp B S hS X.obj p e)))
+    show IsIso (Functor.whiskerRight
+      (NatTrans.op (eqToHom (restrictionFunctor_comp B S hS X.1 p e)))
       (BigFppfOver.structureSheaf B S hS).obj)
     infer_instance
-  exact isIso_of_reflects_iso _ (sheafToPresheaf (SmallEtale.topology B S hS X.obj) RingCat.{u})
+  exact isIso_of_reflects_iso _ (sheafToPresheaf (SmallEtale.topology B S hS X.1) RingCat.{u})
 
 /-- The restriction `ℱ|_{X_étale} = i_X^*ℱ = π_{X,*}ℱ` of an `𝒪_𝒳`-module on the inherited étale
 site of a category fibred in groupoids representable by the algebraic space `X`, as an
@@ -183,8 +183,8 @@ site of a category fibred in groupoids representable by the algebraic space `X`,
 @[stacks 075K "the restriction of a module to the small étale site of the representing space"]
 noncomputable def moduleRestriction :
     SheafOfModules.{m} (FibredSite.ringStructureSheafCore B S hS p hp .etale) ⥤
-      Modules.{u, m} B S hS X.obj X.property :=
-  letI := restrictionFunctor_isContinuous B S hS X.obj p hp e
+      Modules.{u, m} B S hS X.1 X.2 :=
+  letI := restrictionFunctor_isContinuous B S hS X.1 p hp e
   (SheafOfModules.pushforward (restrictionStructureHom B S hS X p hp e) :
     SheafOfModules.{m} (FibredSite.ringStructureSheafCore B S hS p hp .etale) ⥤
       SheafOfModules.{m} (structureRingSheaf B S hS X))
@@ -194,9 +194,9 @@ the object `u_X U` of `𝒳`. -/
 @[simp]
 theorem moduleRestriction_obj_val_presheaf_obj
     (M : SheafOfModules.{m} (FibredSite.ringStructureSheafCore B S hS p hp .etale))
-    (U : SmallEtale B S hS X.obj) :
+    (U : SmallEtale B S hS X.1) :
     ((moduleRestriction B S hS X p hp e).obj M).val.presheaf.obj (op U) =
-      M.val.presheaf.obj (op ((restrictionFunctor B S hS X.obj p e).obj U)) :=
+      M.val.presheaf.obj (op ((restrictionFunctor B S hS X.1 p e).obj U)) :=
   rfl
 
 /-! ### The comparison functor on quasi-coherent modules -/
@@ -216,7 +216,7 @@ site, read as a sheaf of modules on the inherited étale site by
 noncomputable def quasicoherentRestriction
     (hres : RestrictionPreservesQuasicoherent.{u, v, w, m} B S hS X p hp e) :
     FibredSite.quasicoherentModules.{u, v, w, m} B S hS p hp ⥤
-      QuasicoherentSheaves.{u, m} B S hS X.obj X.property :=
+      QuasicoherentSheaves.{u, m} B S hS X.1 X.2 :=
   ObjectProperty.lift _
     (FibredSite.toSiteModules B S hS p hp .etale ⋙ moduleRestriction B S hS X p hp e) hres
 
@@ -234,14 +234,14 @@ theorem quasicoherentRestriction_comp_ι
 section Equivalence
 
 variable (hres : RestrictionPreservesQuasicoherent.{u, v, w, m} B S hS X p hp e)
-  {P : Modules.{u, m} B S hS X.obj X.property ⥤
+  {P : Modules.{u, m} B S hS X.1 X.2 ⥤
     SheafOfModules.{m} (FibredSite.ringStructureSheafCore B S hS p hp .etale)}
   (adj : P ⊣ moduleRestriction B S hS X p hp e)
 
 /-- The unit of `π_X^* ⊣ i_X^*` at the quasi-coherent `𝒪_X`-modules, as a natural isomorphism,
 given that each of its components there is an isomorphism. -/
 noncomputable def quasicoherentUnitIso
-    (hunit : ∀ G : QuasicoherentSheaves.{u, m} B S hS X.obj X.property,
+    (hunit : ∀ G : QuasicoherentSheaves.{u, m} B S hS X.1 X.2,
       IsIso (adj.unit.app ((quasicoherentModulesProperty.{u, m} B S hS X).ι.obj G))) :
     (quasicoherentModulesProperty.{u, m} B S hS X).ι ≅
       (quasicoherentModulesProperty.{u, m} B S hS X).ι ⋙
@@ -268,7 +268,7 @@ theorem bijective_quasicoherentRestriction_map
   obtain ⟨k, hk⟩ := hb.2 ((quasicoherentModulesProperty.{u, m} B S hS X).ι.map h)
   obtain ⟨f, hf⟩ := (FibredSite.toSiteModules B S hS p hp .etale).map_surjective k
   refine ⟨f, (quasicoherentModulesProperty.{u, m} B S hS X).ι.map_injective ?_⟩
-  change (moduleRestriction B S hS X p hp e).map
+  show (moduleRestriction B S hS X p hp e).map
       ((FibredSite.toSiteModules B S hS p hp .etale).map f) = _
   rwa [hf]
 
@@ -278,11 +278,11 @@ preserves quasi-coherence (`hres`), a left adjoint `P` of restriction with a cor
 the quasi-coherent subcategories, and that the unit (`hunit`) and the counit (`hcounit`) of the
 adjunction are isomorphisms at the quasi-coherent modules. -/
 theorem isEquivalence_quasicoherentRestriction
-    (Pq : QuasicoherentSheaves.{u, m} B S hS X.obj X.property ⥤
+    (Pq : QuasicoherentSheaves.{u, m} B S hS X.1 X.2 ⥤
       FibredSite.quasicoherentModules.{u, v, w, m} B S hS p hp)
     (hPq : Pq ⋙ FibredSite.toSiteModules B S hS p hp .etale ≅
       (quasicoherentModulesProperty.{u, m} B S hS X).ι ⋙ P)
-    (hunit : ∀ G : QuasicoherentSheaves.{u, m} B S hS X.obj X.property,
+    (hunit : ∀ G : QuasicoherentSheaves.{u, m} B S hS X.1 X.2,
       IsIso (adj.unit.app ((quasicoherentModulesProperty.{u, m} B S hS X).ι.obj G)))
     (hcounit : ∀ M : FibredSite.quasicoherentModules.{u, v, w, m} B S hS p hp,
       IsIso (adj.counit.app ((FibredSite.toSiteModules B S hS p hp .etale).obj M))) :
@@ -304,14 +304,14 @@ theorem isEquivalence_quasicoherentRestriction
 isomorphic to the identity, given that the unit of `π_X^* ⊣ i_X^*` is an isomorphism at every
 quasi-coherent `𝒪_X`-module. -/
 noncomputable def quasicoherentInverse_comp_iso
-    (Pq : QuasicoherentSheaves.{u, m} B S hS X.obj X.property ⥤
+    (Pq : QuasicoherentSheaves.{u, m} B S hS X.1 X.2 ⥤
       FibredSite.quasicoherentModules.{u, v, w, m} B S hS p hp)
     (hPq : Pq ⋙ FibredSite.toSiteModules B S hS p hp .etale ≅
       (quasicoherentModulesProperty.{u, m} B S hS X).ι ⋙ P)
-    (hunit : ∀ G : QuasicoherentSheaves.{u, m} B S hS X.obj X.property,
+    (hunit : ∀ G : QuasicoherentSheaves.{u, m} B S hS X.1 X.2,
       IsIso (adj.unit.app ((quasicoherentModulesProperty.{u, m} B S hS X).ι.obj G))) :
     Pq ⋙ quasicoherentRestriction B S hS X p hp e hres ≅
-      𝟭 (QuasicoherentSheaves.{u, m} B S hS X.obj X.property) :=
+      𝟭 (QuasicoherentSheaves.{u, m} B S hS X.1 X.2) :=
   Functor.fullyFaithfulCancelRight (quasicoherentModulesProperty.{u, m} B S hS X).ι
     ((Iso.refl _ : (Pq ⋙ quasicoherentRestriction B S hS X p hp e hres) ⋙
           (quasicoherentModulesProperty.{u, m} B S hS X).ι ≅
@@ -325,11 +325,11 @@ noncomputable def quasicoherentInverse_comp_iso
 adjoint `P` of restriction is isomorphic to the inverse of the equivalence, under the hypotheses
 of `AlgebraicGeometry.Space.isEquivalence_quasicoherentRestriction`. -/
 theorem nonempty_inv_iso_quasicoherentInverse
-    (Pq : QuasicoherentSheaves.{u, m} B S hS X.obj X.property ⥤
+    (Pq : QuasicoherentSheaves.{u, m} B S hS X.1 X.2 ⥤
       FibredSite.quasicoherentModules.{u, v, w, m} B S hS p hp)
     (hPq : Pq ⋙ FibredSite.toSiteModules B S hS p hp .etale ≅
       (quasicoherentModulesProperty.{u, m} B S hS X).ι ⋙ P)
-    (hunit : ∀ G : QuasicoherentSheaves.{u, m} B S hS X.obj X.property,
+    (hunit : ∀ G : QuasicoherentSheaves.{u, m} B S hS X.1 X.2,
       IsIso (adj.unit.app ((quasicoherentModulesProperty.{u, m} B S hS X).ι.obj G)))
     (hcounit : ∀ M : FibredSite.quasicoherentModules.{u, v, w, m} B S hS p hp,
       IsIso (adj.counit.app ((FibredSite.toSiteModules B S hS p hp .etale).obj M))) :
@@ -359,13 +359,13 @@ section Adjoint
 is a right adjoint, at the module universe `max (u + 1) w m`. -/
 theorem isRightAdjoint_moduleRestriction :
     (moduleRestriction.{u, v, w, max (u + 1) w m} B S hS X p hp e).IsRightAdjoint := by
-  let _ := restrictionFunctor_isContinuous B S hS X.obj p hp e
-  let _ : EssentiallySmall.{u} 𝒳 := essentiallySmall_of_equivalenceOver B S hS X.obj p e
+  let _ := restrictionFunctor_isContinuous B S hS X.1 p hp e
+  let _ : EssentiallySmall.{u} 𝒳 := essentiallySmall_of_equivalenceOver B S hS X.1 p e
   let _ : EssentiallySmall.{max (u + 1) w m} 𝒳 :=
     (essentiallySmall_congr (equivSmallModel.{u} 𝒳)).mpr inferInstance
   let _ : HasWeakSheafify (BigFppfOver.associatedTopology B S hS p .etale)
       AddCommGrpCat.{max (u + 1) w m} :=
-    (hasSheafifyEssentiallySmallSite.{_, _, _, _, max (u + 1) w m} _ _).isRightAdjoint
+    (hasSheafifyEssentiallySmallSite.{_, _, _, _, max (u + 1) w m} _ _).1
   let _ : (BigFppfOver.associatedTopology B S hS p .etale).WEqualsLocallyBijective
       AddCommGrpCat.{max (u + 1) w m} :=
     .ofEssentiallySmall.{_, _, _, _, max (u + 1) w m} _
@@ -375,15 +375,15 @@ theorem isRightAdjoint_moduleRestriction :
 /-- For every left adjoint `P` of restriction to the small étale site of `X`, the unit of
 `P ⊣ i_X^*` is an isomorphism at every `𝒪_X`-module. -/
 theorem isIso_unit_moduleRestriction
-    {P : Modules.{u, max (u + 1) w m} B S hS X.obj X.property ⥤
+    {P : Modules.{u, max (u + 1) w m} B S hS X.1 X.2 ⥤
       SheafOfModules.{max (u + 1) w m} (FibredSite.ringStructureSheafCore B S hS p hp .etale)}
     (adj : P ⊣ moduleRestriction.{u, v, w, max (u + 1) w m} B S hS X p hp e) :
     IsIso adj.unit := by
-  let _ := restrictionFunctor_isContinuous B S hS X.obj p hp e
-  let _ := restrictionFunctor_isCocontinuous B S hS X.obj p hp e
+  let _ := restrictionFunctor_isContinuous B S hS X.1 p hp e
+  let _ := restrictionFunctor_isCocontinuous B S hS X.1 p hp e
   let _ := isIso_restrictionStructureHom B S hS X p hp e
   exact SheafOfModules.isIso_unit_of_isIso_coefficient.{u, m, u, w, u + 1, v}
-    (restrictionFunctor B S hS X.obj p e) (SmallEtale.topology B S hS X.obj)
+    (restrictionFunctor B S hS X.1 p e) (SmallEtale.topology B S hS X.1)
     (BigFppfOver.associatedTopology B S hS p .etale)
     (FibredSite.ringStructureSheafCore B S hS p hp .etale)
     (restrictionStructureHom B S hS X p hp e) adj
@@ -395,10 +395,10 @@ and that the counit of the adjunction is an isomorphism at the quasi-coherent mo
 (`hcounit`). -/
 theorem isEquivalence_quasicoherentRestriction_of_hcounit
     (hres : RestrictionPreservesQuasicoherent.{u, v, w, max (u + 1) w m} B S hS X p hp e)
-    {P : Modules.{u, max (u + 1) w m} B S hS X.obj X.property ⥤
+    {P : Modules.{u, max (u + 1) w m} B S hS X.1 X.2 ⥤
       SheafOfModules.{max (u + 1) w m} (FibredSite.ringStructureSheafCore B S hS p hp .etale)}
     (adj : P ⊣ moduleRestriction.{u, v, w, max (u + 1) w m} B S hS X p hp e)
-    (Pq : QuasicoherentSheaves.{u, max (u + 1) w m} B S hS X.obj X.property ⥤
+    (Pq : QuasicoherentSheaves.{u, max (u + 1) w m} B S hS X.1 X.2 ⥤
       FibredSite.quasicoherentModules.{u, v, w, max (u + 1) w m} B S hS p hp)
     (hPq : Pq ⋙ FibredSite.toSiteModules B S hS p hp .etale ≅
       (quasicoherentModulesProperty.{u, max (u + 1) w m} B S hS X).ι ⋙ P)
@@ -426,19 +426,19 @@ theorem nonempty_projectionPullback_comp_iso
     {𝒴 : Type v'} [Category.{w'} 𝒴] (q : 𝒴 ⥤ BigFppfOver B S hS)
     (hq : q.IsFiberedInGroupoids)
     (eY : StacksRepresentableCFG.EquivalenceOver q
-      (presheafOfCategories (Y.obj ⋙ typeToCat)).p)
+      (presheafOfCategories (Y.1 ⋙ typeToCat)).p)
     {fStar : SheafOfModules.{m} (FibredSite.ringStructureSheafCore B S hS q hq .etale) ⥤
       SheafOfModules.{m} (FibredSite.ringStructureSheafCore B S hS p hp .etale)}
     {fPush : SheafOfModules.{m} (FibredSite.ringStructureSheafCore B S hS p hp .etale) ⥤
       SheafOfModules.{m} (FibredSite.ringStructureSheafCore B S hS q hq .etale)}
     (adjf : fStar ⊣ fPush)
-    {gStar : Modules.{u, m} B S hS Y.obj Y.property ⥤ Modules.{u, m} B S hS X.obj X.property}
-    {gPush : Modules.{u, m} B S hS X.obj X.property ⥤ Modules.{u, m} B S hS Y.obj Y.property}
+    {gStar : Modules.{u, m} B S hS Y.1 Y.2 ⥤ Modules.{u, m} B S hS X.1 X.2}
+    {gPush : Modules.{u, m} B S hS X.1 X.2 ⥤ Modules.{u, m} B S hS Y.1 Y.2}
     (adjg : gStar ⊣ gPush)
-    {PX : Modules.{u, m} B S hS X.obj X.property ⥤
+    {PX : Modules.{u, m} B S hS X.1 X.2 ⥤
       SheafOfModules.{m} (FibredSite.ringStructureSheafCore B S hS p hp .etale)}
     (adjX : PX ⊣ moduleRestriction B S hS X p hp e)
-    {PY : Modules.{u, m} B S hS Y.obj Y.property ⥤
+    {PY : Modules.{u, m} B S hS Y.1 Y.2 ⥤
       SheafOfModules.{m} (FibredSite.ringStructureSheafCore B S hS q hq .etale)}
     (adjY : PY ⊣ moduleRestriction B S hS Y q hq eY)
     (cmp : fPush ⋙ moduleRestriction B S hS Y q hq eY ≅

@@ -189,7 +189,7 @@ theorem spfPresheaf_obj_hom_ext {R : TopCommRingCat.{u}} {U : Opens (spfSpace A)
 term `𝒪_λ` is the component `A → A/I_λ ≅ Γ(Spec (A/I_λ), 𝒪)` of the canonical map. -/
 theorem spfGammaHomOn_comp_spfProjection_app_top (I : SpfIndex A P) :
     spfGammaHomOn A P ≫ (spfProjectionOn A I).app (op ⊤) = spfGammaComponentOn A I := by
-  change limit.lift ((spfDiagramOn A P ⋙ pseudoDiscreteFunctor) ⋙
+  show limit.lift ((spfDiagramOn A P ⋙ pseudoDiscreteFunctor) ⋙
         (evaluation ((Opens (spfSpace A))ᵒᵖ) TopCommRingCat.{u}).obj (op ⊤)) (spfGammaConeOn A P)
       ≫ (spfPresheafObjIsoOn A P ⊤).inv ≫ (spfProjectionOn A I).app (op ⊤)
     = spfGammaComponentOn A I
@@ -214,7 +214,7 @@ omit [TopologicalSpace A] [IsTopologicalRing A] [IsWeakIdealSystem A P] in
 identification of `Γ(Spec (A/I), 𝒪)` with `A/I`, is the quotient map `A → A/I`. -/
 theorem spfGammaComponentHomOn_comp_ΓSpecIso_hom (I : SpfIndex A P) :
     spfGammaComponentHomOn A I ≫ (Scheme.ΓSpecIso (spfQuotientOn A I)).hom
-      = CommRingCat.ofHom (Ideal.Quotient.mk I.val) := by
+      = CommRingCat.ofHom (Ideal.Quotient.mk I.1) := by
   rw [spfGammaComponentHomOn, Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
 omit [IsTopologicalRing A] in
@@ -224,7 +224,7 @@ identification of `Γ(Spec (A/I), 𝒪)` with `A/I`, is the quotient map `A → 
 The ideals-of-definition case of `spfGammaComponentHomOn_comp_ΓSpecIso_hom`. -/
 theorem spfGammaComponentHom_comp_ΓSpecIso_hom (I : IdealsOfDefinition A) :
     spfGammaComponentHom A I ≫ (Scheme.ΓSpecIso (spfQuotient A I)).hom
-      = CommRingCat.ofHom (Ideal.Quotient.mk I.val) :=
+      = CommRingCat.ofHom (Ideal.Quotient.mk I.1) :=
   spfGammaComponentHomOn_comp_ΓSpecIso_hom (A := A) (P := IsIdealOfDefinition) (I := I)
 
 variable (P) in
@@ -238,18 +238,18 @@ Both the ideals of definition of an admissible ring and the weak ideals of defin
 admissible one are such a system, so this covers the injectivity half of Stacks 0AHY and of its
 counterpart in McQuillan's setting. -/
 theorem injective_spfGammaHomOn [T2Space A] (h : IsFundamentalIdealSystem A P) :
-    Function.Injective (spfGammaHomOn A P).val := by
+    Function.Injective (spfGammaHomOn A P).1 := by
   intro a b hab
   refine sub_eq_zero.mp (h.eq_zero_of_forall_mem fun I hI => ?_)
   refine (Ideal.Quotient.mk_eq_mk_iff_sub_mem a b).mp ?_
   have key : ∀ c : A, (Scheme.ΓSpecIso (spfQuotientOn A ⟨I, hI⟩)).hom.hom
-      (((spfProjectionOn A ⟨I, hI⟩).app (op ⊤)).val ((spfGammaHomOn A P).val c))
+      (((spfProjectionOn A ⟨I, hI⟩).app (op ⊤)).1 ((spfGammaHomOn A P).1 c))
       = Ideal.Quotient.mk I c := by
     intro c
-    have h1 : ((spfProjectionOn A ⟨I, hI⟩).app (op ⊤)).val ((spfGammaHomOn A P).val c)
-        = (spfGammaComponentOn A ⟨I, hI⟩).val c :=
+    have h1 : ((spfProjectionOn A ⟨I, hI⟩).app (op ⊤)).1 ((spfGammaHomOn A P).1 c)
+        = (spfGammaComponentOn A ⟨I, hI⟩).1 c :=
       congrArg (fun k : TopCommRingCat.of A ⟶
-          (pseudoDiscrete (spfComponentOn A ⟨I, hI⟩)).obj (op ⊤) => k.val c)
+          (pseudoDiscrete (spfComponentOn A ⟨I, hI⟩)).obj (op ⊤) => k.1 c)
         (spfGammaHomOn_comp_spfProjection_app_top A ⟨I, hI⟩)
     rw [h1]
     exact congrArg (fun k : CommRingCat.of A ⟶ spfQuotientOn A ⟨I, hI⟩ => k.hom c)
@@ -259,7 +259,7 @@ theorem injective_spfGammaHomOn [T2Space A] (h : IsFundamentalIdealSystem A P) :
 /-- For a separated, linearly topologized, pre-admissible topological ring the canonical map
 `A → Γ(Spf A, 𝒪_{Spf A})` is injective. -/
 theorem injective_spfGammaHom [IsLinearTopology A A] [T2Space A] (hA : IsPreAdmissible A) :
-    Function.Injective (spfGammaHom A).val :=
+    Function.Injective (spfGammaHom A).1 :=
   injective_spfGammaHomOn A IsIdealOfDefinition
     (isFundamentalIdealSystem_isIdealOfDefinition hA)
 
@@ -267,7 +267,7 @@ theorem injective_spfGammaHom [IsLinearTopology A A] [T2Space A] (hA : IsPreAdmi
 weakly admissible topological ring the canonical map `A → Γ(Spfw A, 𝒪)` into the global sections
 of the formal spectrum taken along the *weak* ideals of definition is injective. -/
 theorem injective_spfwGammaHom [IsLinearTopology A A] (hA : IsWeaklyAdmissible A) :
-    Function.Injective (spfGammaHomOn A IsWeakIdealOfDefinition).val :=
+    Function.Injective (spfGammaHomOn A IsWeakIdealOfDefinition).1 :=
   have := hA.2.2
   injective_spfGammaHomOn A IsWeakIdealOfDefinition
     (isFundamentalIdealSystem_isWeakIdealOfDefinition hA)
@@ -288,19 +288,19 @@ on global sections induced by `Spec (B/J) → Spec (A/I)`, is `φ` followed by t
 canonical map of `B` at `J`: both are `A → B → B/J ≅ Γ(Spec (B/J), 𝒪)`, because `A → A/I → B/J`
 is `A → B → B/J`. -/
 theorem spfGammaComponentHom_comp_appTop (J : IdealsOfDefinition B) (I : IdealsOfDefinition A)
-    (hI : I.val ≤ Ideal.comap φ J.val) :
+    (hI : I.1 ≤ Ideal.comap φ J.1) :
     spfGammaComponentHom A I
-        ≫ Scheme.Hom.appTop (Spec.map (CommRingCat.ofHom (Ideal.quotientMap J.val φ hI)))
+        ≫ Scheme.Hom.appTop (Spec.map (CommRingCat.ofHom (Ideal.quotientMap J.1 φ hI)))
       = CommRingCat.ofHom φ ≫ spfGammaComponentHom B J := by
   have key : (Scheme.ΓSpecIso (spfQuotientOn A I)).inv
-        ≫ Scheme.Hom.appTop (Spec.map (CommRingCat.ofHom (Ideal.quotientMap J.val φ hI)))
-      = CommRingCat.ofHom (Ideal.quotientMap J.val φ hI)
+        ≫ Scheme.Hom.appTop (Spec.map (CommRingCat.ofHom (Ideal.quotientMap J.1 φ hI)))
+      = CommRingCat.ofHom (Ideal.quotientMap J.1 φ hI)
         ≫ (Scheme.ΓSpecIso (spfQuotientOn B J)).inv := by
     rw [Iso.inv_comp_eq, ← Category.assoc, ← Scheme.ΓSpecIso_naturality, Category.assoc,
       Iso.hom_inv_id, Category.comp_id]
-  have hmk : CommRingCat.ofHom (Ideal.Quotient.mk I.val)
-        ≫ CommRingCat.ofHom (Ideal.quotientMap J.val φ hI)
-      = CommRingCat.ofHom φ ≫ CommRingCat.ofHom (Ideal.Quotient.mk J.val) := by
+  have hmk : CommRingCat.ofHom (Ideal.Quotient.mk I.1)
+        ≫ CommRingCat.ofHom (Ideal.quotientMap J.1 φ hI)
+      = CommRingCat.ofHom φ ≫ CommRingCat.ofHom (Ideal.Quotient.mk J.1) := by
     rw [← CommRingCat.ofHom_comp, ← CommRingCat.ofHom_comp]
     exact congrArg CommRingCat.ofHom (RingHom.ext fun _ => rfl)
   rw [spfGammaComponentHom, spfGammaComponentHom, spfGammaComponentHomOn, spfGammaComponentHomOn,
@@ -310,7 +310,7 @@ variable (hA : IsPreAdmissible A)
 
 /-- The map on global sections induced by the component `𝒪^A_I → (Spf φ)_* 𝒪^B_J` of `Spf φ`. -/
 noncomputable def spfComponentGammaMap (J : IdealsOfDefinition B) (I : IdealsOfDefinition A)
-    (hI : I.val ≤ Ideal.comap φ J.val) :
+    (hI : I.1 ≤ Ideal.comap φ J.1) :
     (pseudoDiscrete (spfComponent A I)).obj (op ⊤)
       ⟶ (pseudoDiscrete (spfComponent B J)).obj (op ⊤) :=
   ((spfComponentSpaceMapPseudoDiscrete A B hφ hA J I hI).c).app (op ⊤)
@@ -319,7 +319,7 @@ noncomputable def spfComponentGammaMap (J : IdealsOfDefinition B) (I : IdealsOfD
 the component `𝒪^A_I → (Spf φ)_* 𝒪^B_J` of `Spf φ`, is `φ` followed by the component of the
 canonical map of `B` at `J`. -/
 theorem spfGammaComponent_comp_spfComponentGammaMap (J : IdealsOfDefinition B)
-    (I : IdealsOfDefinition A) (hI : I.val ≤ Ideal.comap φ J.val) :
+    (I : IdealsOfDefinition A) (hI : I.1 ≤ Ideal.comap φ J.1) :
     spfGammaComponent A I ≫ spfComponentGammaMap A B hφ hA J I hI
       = (⟨φ, hφ⟩ : TopCommRingCat.of A ⟶ TopCommRingCat.of B) ≫ spfGammaComponent B J :=
   Subtype.ext (congrArg CommRingCat.Hom.hom (spfGammaComponentHom_comp_appTop A B J I hI))
@@ -372,7 +372,7 @@ topologically ringed spaces that it induces. -/
 @[sga "3 VIIB 1.1" "Spf(φ)"]
 noncomputable def spfLTRSMap (f : TopCommRingCat.of A ⟶ TopCommRingCat.of B) :
     spfLTRS B hB ⟶ spfLTRS A hA :=
-  spfMapLTRS A B (φ := f.val) f.property hA I₀ hB
+  spfMapLTRS A B (φ := f.1) f.2 hA I₀ hB
 
 /-- The morphism of `LTRS` attached to a continuous ring homomorphism is
 `AlgebraicGeometry.spfMapLTRS`. -/
@@ -383,7 +383,7 @@ theorem spfLTRSMap_apply {φ : A →+* B} (hφ : Continuous φ) :
 /-- The map on global sections of the morphism of `LTRS` attached to a continuous ring
 homomorphism is `AlgebraicGeometry.spfMapGammaHom`. -/
 theorem ltrsGlobalSectionsMap_spfLTRSMap (f : TopCommRingCat.of A ⟶ TopCommRingCat.of B) :
-    ltrsGlobalSectionsMap (spfLTRSMap A B hA I₀ hB f) = spfMapGammaHom A B f.property hA I₀ := rfl
+    ltrsGlobalSectionsMap (spfLTRSMap A B hA I₀ hB f) = spfMapGammaHom A B f.2 hA I₀ := rfl
 
 /-- **Stacks 0AHZ**, injectivity of the comparison map. In the identification
 `Mor_{LTRS}((Spf B, 𝒪_{Spf B}), (Spf A, 𝒪_{Spf A})) = Hom_cont(A, B)` the map from continuous
@@ -397,16 +397,16 @@ theorem injective_spfLTRSMap [IsLinearTopology B B] [T2Space B] :
     Function.Injective (spfLTRSMap A B hA I₀ hB) := by
   intro f g hfg
   refine Subtype.ext (RingHom.ext fun a => ?_)
-  have hΓ : spfMapGammaHom A B f.property hA I₀ = spfMapGammaHom A B g.property hA I₀ := by
+  have hΓ : spfMapGammaHom A B f.2 hA I₀ = spfMapGammaHom A B g.2 hA I₀ := by
     rw [← ltrsGlobalSectionsMap_spfLTRSMap, ← ltrsGlobalSectionsMap_spfLTRSMap]
     exact congrArg (fun m : spfLTRS B hB ⟶ spfLTRS A hA => ltrsGlobalSectionsMap m) hfg
-  have hf : spfGammaHom A ≫ spfMapGammaHom A B f.property hA I₀ = f ≫ spfGammaHom B :=
-    spfGammaHom_comp_spfMapGammaHom A B f.property hA I₀
-  have hg : spfGammaHom A ≫ spfMapGammaHom A B g.property hA I₀ = g ≫ spfGammaHom B :=
-    spfGammaHom_comp_spfMapGammaHom A B g.property hA I₀
+  have hf : spfGammaHom A ≫ spfMapGammaHom A B f.2 hA I₀ = f ≫ spfGammaHom B :=
+    spfGammaHom_comp_spfMapGammaHom A B f.2 hA I₀
+  have hg : spfGammaHom A ≫ spfMapGammaHom A B g.2 hA I₀ = g ≫ spfGammaHom B :=
+    spfGammaHom_comp_spfMapGammaHom A B g.2 hA I₀
   have hkey : f ≫ spfGammaHom B = g ≫ spfGammaHom B := by rw [← hf, ← hg, hΓ]
   exact injective_spfGammaHom B hB
-    (congrArg (fun k : TopCommRingCat.of A ⟶ (spfPresheaf B).obj (op ⊤) => k.val a) hkey)
+    (congrArg (fun k : TopCommRingCat.of A ⟶ (spfPresheaf B).obj (op ⊤) => k.1 a) hkey)
 
 end
 
@@ -423,7 +423,7 @@ corresponding to `x`, and there the image of `a` is invertible exactly outside t
 theorem isUnit_germ_spfGammaComponentHomOn_iff (I : SpfIndex A P) (x : spfSpace A)
     (a : A) :
     IsUnit ((spfComponentOn A I).germ ⊤ x trivial ((spfGammaComponentHomOn A I).hom a))
-      ↔ a ∉ x.val.asIdeal := by
+      ↔ a ∉ x.1.asIdeal := by
   obtain ⟨q, rfl⟩ := surjective_spfOfQuotientOn A I x
   set s : (spfComponentOn A I).obj (op ⊤) := (spfGammaComponentHomOn A I).hom a
   have hpush : IsLocalHom ((Spec (spfQuotientOn A I)).presheaf.stalkPushforward CommRingCat.{u}
@@ -438,7 +438,7 @@ theorem isUnit_germ_spfGammaComponentHomOn_iff (I : SpfIndex A P) (x : spfSpace 
         (Spec (spfQuotientOn A I)).presheaf ⊤ q trivial)
   refine (isUnit_iff_of_map_eq _ hgerm).trans ?_
   rw [← Scheme.mem_basicOpen_top, basicOpen_eq_of_affine']
-  have hΓ : (Scheme.ΓSpecIso (spfQuotientOn A I)).hom s = Ideal.Quotient.mk I.val a :=
+  have hΓ : (Scheme.ΓSpecIso (spfQuotientOn A I)).hom s = Ideal.Quotient.mk I.1 a :=
     congrArg (fun k : CommRingCat.of A ⟶ spfQuotientOn A I => k.hom a)
       (spfGammaComponentHomOn_comp_ΓSpecIso_hom A I)
   rw [hΓ]
@@ -452,7 +452,7 @@ The ideals-of-definition case of `isUnit_germ_spfGammaComponentHomOn_iff`. -/
 theorem isUnit_germ_spfGammaComponentHom_iff (I : IdealsOfDefinition A) (x : spfSpace A)
     (a : A) :
     IsUnit ((spfComponent A I).germ ⊤ x trivial ((spfGammaComponentHom A I).hom a))
-      ↔ a ∉ x.val.asIdeal :=
+      ↔ a ∉ x.1.asIdeal :=
   isUnit_germ_spfGammaComponentHomOn_iff (A := A) (P := IsIdealOfDefinition) (I := I) (x := x)
     (a := a)
 
@@ -462,22 +462,21 @@ when `a ∉ x`. The point `x` of the formal spectrum is therefore read off from 
 off from `R → 𝒪_{Spec R, x}`. One term `I₀` of the inverse system is enough: the question is
 already decided in the local ring of `Spec (A/I₀)`. -/
 theorem isUnit_germ_spfGammaHomOn_iff (I₀ : SpfIndex A P) (x : spfSpace A) (a : A) :
-    IsUnit ((spfPresheafOn A P).germ ⊤ x trivial
-        ((spfGammaHomOn A P).val a)) ↔ a ∉ x.val.asIdeal := by
+    IsUnit ((spfPresheafOn A P).germ ⊤ x trivial ((spfGammaHomOn A P).1 a)) ↔ a ∉ x.1.asIdeal := by
   set I : SpfIndex A P := I₀
   have hθ : IsLocalHom ((TopCat.Presheaf.stalkFunctor TopCommRingCat.{u} x).map
-      (spfProjectionOn A I)).val := isLocalHom_spfProjectionOn_stalk A I x
-  have hproj : ((spfProjectionOn A I).app (op ⊤)).val ((spfGammaHomOn A P).val a)
+      (spfProjectionOn A I)).1 := isLocalHom_spfProjectionOn_stalk A I x
+  have hproj : ((spfProjectionOn A I).app (op ⊤)).1 ((spfGammaHomOn A P).1 a)
       = (spfGammaComponentHomOn A I).hom a :=
     congrArg (fun k : TopCommRingCat.of A ⟶ (pseudoDiscrete (spfComponentOn A I)).obj (op ⊤) =>
-      k.val a) (spfGammaHomOn_comp_spfProjection_app_top A I)
+      k.1 a) (spfGammaHomOn_comp_spfProjection_app_top A I)
   have hstalk : ((TopCat.Presheaf.stalkFunctor TopCommRingCat.{u} x).map (spfProjectionOn A I))
-        ((spfPresheafOn A P).germ ⊤ x trivial ((spfGammaHomOn A P).val a))
+        ((spfPresheafOn A P).germ ⊤ x trivial ((spfGammaHomOn A P).1 a))
       = (pseudoDiscrete (spfComponentOn A I)).germ ⊤ x trivial
           ((spfGammaComponentHomOn A I).hom a) := by
     rw [← hproj]
     exact TopCat.Presheaf.stalkFunctor_map_germ_apply (C := TopCommRingCat.{u}) ⊤ x trivial
-      (spfProjectionOn A I) ((spfGammaHomOn A P).val a)
+      (spfProjectionOn A I) ((spfGammaHomOn A P).1 a)
   have hpd : ∀ t : ((pseudoDiscrete (spfComponentOn A I)).obj (op ⊤)).α,
       IsUnit ((pseudoDiscrete (spfComponentOn A I)).germ ⊤ x trivial t)
         ↔ IsUnit ((spfComponentOn A I).germ ⊤ x trivial t) := fun t =>
@@ -485,7 +484,7 @@ theorem isUnit_germ_spfGammaHomOn_iff (I₀ : SpfIndex A P) (x : spfSpace A) (a 
       (congrArg (fun k : (spfComponentOn A I).obj (op ⊤) ⟶ (spfComponentOn A I).stalk x => k t)
         (germ_pseudoDiscreteStalkIso_hom (spfComponentOn A I) x ⊤ trivial))
   have hup := isUnit_iff_of_map_eq
-    ((TopCat.Presheaf.stalkFunctor TopCommRingCat.{u} x).map (spfProjectionOn A I)).val hstalk
+    ((TopCat.Presheaf.stalkFunctor TopCommRingCat.{u} x).map (spfProjectionOn A I)).1 hstalk
   rw [← isUnit_germ_spfGammaComponentHomOn_iff A I x a]
   exact hup.trans (hpd ((spfGammaComponentHomOn A I).hom a))
 
@@ -496,7 +495,7 @@ of `Spec R` is read off from `R → 𝒪_{Spec R, x}`.
 
 The ideals-of-definition case of `isUnit_germ_spfGammaHomOn_iff`. -/
 theorem isUnit_germ_spfGammaHom_iff (hA : IsPreAdmissible A) (x : spfSpace A) (a : A) :
-    IsUnit ((spfPresheaf A).germ ⊤ x trivial ((spfGammaHom A).val a)) ↔ a ∉ x.val.asIdeal :=
+    IsUnit ((spfPresheaf A).germ ⊤ x trivial ((spfGammaHom A).1 a)) ↔ a ∉ x.1.asIdeal :=
   isUnit_germ_spfGammaHomOn_iff (A := A) (P := IsIdealOfDefinition)
     (I₀ := preAdmissibleSpfIndex A hA) (x := x) (a := a)
 
@@ -517,15 +516,15 @@ consists of exactly those `a : A` whose image in the local ring of `X` at `y`, t
 `A → Γ(Spf A, 𝒪_{Spf A}) → Γ(X, 𝒪_X) → 𝒪_{X, y}`, is not invertible. -/
 theorem notMem_base_asIdeal_iff_isUnit_germ_spfLTRSOn {X : LTRS.{u}} (g : X ⟶ spfLTRSOn A P I₀)
     (y : X) (a : A) :
-    a ∉ (g.toHom.base y).val.asIdeal
+    a ∉ (g.toHom.base y).1.asIdeal
       ↔ IsUnit (X.presheaf.germ ⊤ y trivial
-          ((ltrsGlobalSectionsMap g).val ((spfGammaHomOn A P).val a))) := by
+          ((ltrsGlobalSectionsMap g).1 ((spfGammaHomOn A P).1 a))) := by
   have hgerm : g.toHom.stalkMap y
-        ((spfPresheafOn A P).germ ⊤ (g.toHom.base y) trivial ((spfGammaHomOn A P).val a))
-      = X.presheaf.germ ⊤ y trivial ((ltrsGlobalSectionsMap g).val ((spfGammaHomOn A P).val a)) :=
-    PresheafedSpace.stalkMap_germ_apply g.toHom ⊤ y trivial ((spfGammaHomOn A P).val a)
+        ((spfPresheafOn A P).germ ⊤ (g.toHom.base y) trivial ((spfGammaHomOn A P).1 a))
+      = X.presheaf.germ ⊤ y trivial ((ltrsGlobalSectionsMap g).1 ((spfGammaHomOn A P).1 a)) :=
+    PresheafedSpace.stalkMap_germ_apply g.toHom ⊤ y trivial ((spfGammaHomOn A P).1 a)
   rw [← isUnit_germ_spfGammaHomOn_iff A I₀ (g.toHom.base y) a]
-  exact isUnit_iff_of_map_eq (g.toHom.stalkMap y).val hgerm
+  exact isUnit_iff_of_map_eq (g.toHom.stalkMap y).1 hgerm
 
 /-- The image under a morphism `g : X → Spf A` of locally topologically ringed spaces of a point
 `y` of `X` is recovered from the map `g` induces on global sections: the open prime `g(y)`
@@ -535,9 +534,9 @@ consists of exactly those `a : A` whose image in the local ring of `X` at `y`, t
 The ideals-of-definition case of `notMem_base_asIdeal_iff_isUnit_germ_spfLTRSOn`. -/
 theorem notMem_base_asIdeal_iff_isUnit_germ {X : LTRS.{u}} (g : X ⟶ spfLTRS A hA) (y : X)
     (a : A) :
-    a ∉ (g.toHom.base y).val.asIdeal
+    a ∉ (g.toHom.base y).1.asIdeal
       ↔ IsUnit (X.presheaf.germ ⊤ y trivial
-          ((ltrsGlobalSectionsMap g).val ((spfGammaHom A).val a))) :=
+          ((ltrsGlobalSectionsMap g).1 ((spfGammaHom A).1 a))) :=
   notMem_base_asIdeal_iff_isUnit_germ_spfLTRSOn (A := A) (P := IsIdealOfDefinition) (X := X)
     (g := g) (y := y) (a := a) (I₀ := preAdmissibleSpfIndex A hA)
 

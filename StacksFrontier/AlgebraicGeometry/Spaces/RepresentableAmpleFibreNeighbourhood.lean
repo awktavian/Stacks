@@ -47,16 +47,6 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 local notation "𝒯" => BigFppfOver.toScheme B S hS
 
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without this
-shortcut). -/
-local instance hasPullbacks_presheaf_RepresentableAmpleFibreNeighbourhood :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_RepresentableAmpleFibreNeighbourhood
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- A cartesian square over `yoneda.map κ` with source `h_U` descends along `e : h_Z ≅ X` and
 `f₀ : Z ⟶ T` to a cartesian square of the underlying site objects. -/
 private theorem exists_isPullback_of_isPullback_yoneda {Z T K U : BigFppfOver B S hS}
@@ -81,12 +71,11 @@ scheme model.**  Let `f' : X' ⟶ h_T` be presented on a scheme `Z` by `e : h_Z 
 pullback of `L'` is ample on every base change of `f'` along `openSub T V ⟶ T`. -/
 theorem isRelativelyAmple_of_isRelativelyAmple_morphismRestrict {T Z : BigFppfOver B S hS}
     {X' : AlgebraicSpaces B S hS} (f' : X' ⟶ representedAlgebraicSpace B S hS T)
-    (L' : Modules.{u, u} B S hS X'.obj X'.property)
-    (hL' : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X'.obj)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X'.obj X'.property).O)).property
+    (L' : Modules.{u, u} B S hS X'.1 X'.2)
+    (hL' : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X'.1)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O)).property
         L')
-    (e : yoneda.obj Z ≅ X'.obj) (f₀ : Z ⟶ T) (hf₀ : yoneda.map f₀ = e.hom ≫ f'.hom)
+    (e : yoneda.obj Z ≅ X'.1) (f₀ : Z ⟶ T) (hf₀ : yoneda.map f₀ = e.hom ≫ f'.hom)
     (V : ((𝒯).obj T).Opens)
     [Stacks.Ample.IsInvertibleModule _ (baseChangeModule B S hS L' Z e.hom)]
     (hamp : Stacks.RelativeAmple.IsRelativelyAmple ((𝒯).map f₀ ∣_ V)
@@ -143,13 +132,12 @@ ample on every base change of `f'` along `openSub T V ⟶ T`. -/
 theorem exists_mem_isRelativelyAmple_of_isRepresentable {T : BigFppfOver B S hS}
     [_root_.AlgebraicGeometry.IsNoetherian ((𝒯).obj T)]
     {X' : AlgebraicSpaces B S hS} (f' : X' ⟶ representedAlgebraicSpace B S hS T)
-    (hf' : IsProper B S hS f'.hom) [X'.obj.IsRepresentable]
-    (L' : Modules.{u, u} B S hS X'.obj X'.property)
-    (hL' : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X'.obj)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X'.obj X'.property).O)).property
+    (hf' : IsProper B S hS f'.hom) [X'.1.IsRepresentable]
+    (L' : Modules.{u, u} B S hS X'.1 X'.2)
+    (hL' : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X'.1)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O)).property
         L')
-    {K U : BigFppfOver B S hS} (κ : K ⟶ T) (j : yoneda.obj U ⟶ X'.obj) (q : U ⟶ K)
+    {K U : BigFppfOver B S hS} (κ : K ⟶ T) (j : yoneda.obj U ⟶ X'.1) (q : U ⟶ K)
     (hsq : IsPullback j (yoneda.map q) f'.hom (yoneda.map κ))
     (t : (𝒯).obj T)
     (eK : (𝒯).obj K ≅
@@ -163,14 +151,14 @@ theorem exists_mem_isRelativelyAmple_of_isRepresentable {T : BigFppfOver B S hS}
         (f₁ : X₁ ⟶ representedAlgebraicSpace B S hS (openSub T V)),
         IsPullback p₁ f₁ f' (ObjectProperty.homMk (yoneda.map (openSubHom T V))) →
         IsRelativelyAmple B S hS f₁ ((modulePullback B S hS p₁).obj L') := by
-  let Z := X'.obj.reprX
-  let e : yoneda.obj Z ≅ X'.obj := X'.obj.reprW
+  let Z := X'.1.reprX
+  let e : yoneda.obj Z ≅ X'.1 := X'.1.reprW
   let f₀ : Z ⟶ T := Yoneda.fullyFaithful.preimage (e.hom ≫ f'.hom)
   have hf₀ : yoneda.map f₀ = e.hom ≫ f'.hom := Yoneda.fullyFaithful.map_preimage _
   -- `f₀` is proper
   have hpr : IsProper B S hS (yoneda.map f₀) := by
     rw [hf₀]
-    exact isProper_of_isPullback B S hS (isAlgebraicSpace_yoneda B S hS Z) X'.property
+    exact isProper_of_isPullback B S hS (isAlgebraicSpace_yoneda B S hS Z) X'.2
       (isAlgebraicSpace_yoneda B S hS T) (isAlgebraicSpace_yoneda B S hS T)
       (IsPullback.of_horiz_isIso ⟨by rw [Category.comp_id]⟩ : IsPullback e.hom (e.hom ≫ f'.hom)
         f'.hom (𝟙 _)) hf'

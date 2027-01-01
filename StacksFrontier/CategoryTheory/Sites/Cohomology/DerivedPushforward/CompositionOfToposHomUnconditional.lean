@@ -132,8 +132,8 @@ noncomputable section
 
 section Degreewise
 
-variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
-  {Z : RingedSite.{u'', v'', w''}}
+variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+  {Z : RingedTopos.{v'', u'', w''}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [Z.J.HasSheafCompose (forget RingCat.{w''})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -255,7 +255,7 @@ end Degreewise
 
 section Resolution
 
-variable {Y : RingedSite.{u', v', w'}} {Z : RingedSite.{u'', v'', w''}}
+variable {Y : RingedTopos.{v', u', w'}} {Z : RingedTopos.{v'', u'', w''}}
   [Y.J.HasSheafCompose (forget RingCat.{w'})] [Z.J.HasSheafCompose (forget RingCat.{w''})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [Z.J.HasSheafCompose (forget₂ CommRingCat.{w''} RingCat.{w''})]
@@ -317,10 +317,10 @@ section Canonical
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [local instance] DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
+attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy
 
-variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
-  {Z : RingedSite.{u'', v'', w''}}
+variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+  {Z : RingedTopos.{v'', u'', w''}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [Z.J.HasSheafCompose (forget RingCat.{w''})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -486,8 +486,8 @@ end Canonical
 
 section General
 
-variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
-  {Z : RingedSite.{u'', v'', w''}}
+variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+  {Z : RingedTopos.{v'', u'', w''}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [Z.J.HasSheafCompose (forget RingCat.{w''})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

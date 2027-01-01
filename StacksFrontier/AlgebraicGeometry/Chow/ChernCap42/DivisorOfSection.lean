@@ -126,10 +126,9 @@ theorem tensorPairing_zero_left
     tensorPairing ψ W (0 : L.val.obj (op W)) b = 0 := by
   have hz : Stacks.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection X.toRingedSpace L N
     (op W) 0 = 0 :=
-    (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
-      ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).unit.app
-        (PresheafOfModules.tensorObj (O := X.toRingedSpace.presheaf) L.val N.val)).app
-          (op W)).hom.map_zero
+    ((Stacks.SheafOfModules.TensorStalkRingedSpace.sheafifyUnit X.toRingedSpace
+      ((PresheafOfModules.tensorObj (O := (X.toRingedSpace).presheaf) (L.val) (N.val)))).app
+        (op W)).hom.map_zero
   unfold tensorPairing
   rw [TensorProduct.zero_tmul, hz]
   exact (ψ.hom.val.app (op W)).hom.map_zero
@@ -304,7 +303,7 @@ theorem injective_toMeromorphicSectionStalk (L : X.Modules)
   exact @isSMulRegular_of_invertible ↑(X.sheaf.presheaf.stalk x)
     ↑((Stacks.ModuleStalk.presheafOn (O := X.sheaf.presheaf) L.val).stalk x) _ _ _
     (Stacks.ModuleStalk.moduleStalk L.val x) hinv _
-    (Stacks.Divisors.regularGerms_le_nonZeroDivisors X.sheaf x c.property)
+    (Stacks.Divisors.regularGerms_le_nonZeroDivisors X.sheaf x c.2)
 
 /-! ### The canonical meromorphic image of an ordinary section -/
 

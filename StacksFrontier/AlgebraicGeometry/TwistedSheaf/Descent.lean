@@ -70,8 +70,7 @@ of Tag 02P2, which is Tag 02P0, in
 `StacksFrontier/AlgebraicGeometry/Divisors/Meromorphic/`.
 
 No attribute for Tag 0BEM is attached: the tag sits on the unconditional
-Euler-characteristic theorem of the tagged statement, and the results here are conditional on the
-two inputs above.
+Euler-characteristic theorem of the tagged statement, and the results here are conditional on the two inputs above.
 
 ## References
 
@@ -90,7 +89,7 @@ namespace AlgebraicGeometry
 
 variable (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f] {r : ℕ}
   (L : Fin r → X.Modules)
-  [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L i)]
+  [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L i)]
 
 /-- **[Stacks, Tag 0BEM] from its two geometric inputs, for every coherent sheaf.** This is
 `AlgebraicGeometry.exists_eulerPolynomial_twistedSheaf_of_dimension_descent` with the

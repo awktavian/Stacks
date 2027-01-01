@@ -149,52 +149,51 @@ subspace of `V`: it is the subspace of Stacks 03BZ cut out by the open locus of 
 `F(z(V))`, transported to `V` along the identification of the base of `F(z(V))` with `V`. -/
 theorem isOpenSubspace_curvesBaseChangeSubfunctor (hP : IsOpenCurvesLocus B hZ P)
     (V : BigFppfOver B integerBase hZ)
-    (z : BigFppfOver B V.left.obj V.left.property ⥤ 𝒳.val.val.obj)
+    (z : BigFppfOver B V.left.1 V.left.2 ⥤ 𝒳.val.val.obj)
     (hz : z ⋙ 𝒳.val.val.p = Over.map V.hom) :
-    Space.IsOpenSubspace B V.left.obj V.left.property
+    Space.IsOpenSubspace B V.left.1 V.left.2
       (Stack.fullSubcategoryBaseChangeSubfunctor 𝒳
         (curvesObjectProperty_of_hom (F := F) hP) z) := by
-  let top : BigFppfOver B V.left.obj V.left.property := Over.mk (𝟙 V.left)
+  let top : BigFppfOver B V.left.1 V.left.2 := Over.mk (𝟙 V.left)
   let z' := z ⋙ F.toFunctor
   have hz' : z' ⋙ (curvesFiberedCategory B hZ).val.p = Over.map V.hom := by
-    change z ⋙ (F.toFunctor ⋙ (curvesFiberedCategory B hZ).val.p) = _
+    show z ⋙ (F.toFunctor ⋙ (curvesFiberedCategory B hZ).val.p) = _
     rw [F.w]
     exact hz
   obtain ⟨U, hUo, hU⟩ := hP.exists_isOpen_range_subset (z'.obj top)
   have e : (Over.map V.hom).obj top = (curvesFiberedCategory B hZ).val.p.obj (z'.obj top) :=
     (Functor.congr_obj hz' top).symm
   let ψ := (BigFppfOver.toScheme B integerBase hZ).map (eqToHom e)
-  let L : Set ((BigFppfOver.toScheme B V.left.obj V.left.property).obj top) := ψ ⁻¹' U
+  let L : Set ((BigFppfOver.toScheme B V.left.1 V.left.2).obj top) := ψ ⁻¹' U
   have hL : IsOpen L := hUo.preimage ψ.continuous
-  let Pset : Set (Space.points B V.left.obj V.left.property
-      (yoneda.obj top : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)) :=
-    Space.pointsToScheme B V.left.obj V.left.property top ⁻¹' L
-  have hPset : @IsOpen _ (Space.pointTopology B V.left.obj V.left.property _) Pset := by
-    let := Space.pointTopology B V.left.obj V.left.property
-      (yoneda.obj top : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
-    exact (Space.schemePointsHomeomorph B V.left.obj V.left.property
-        top).continuous.isOpen_preimage _ hL
+  let Pset : Set (Space.points B V.left.1 V.left.2
+      (yoneda.obj top : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)) :=
+    Space.pointsToScheme B V.left.1 V.left.2 top ⁻¹' L
+  have hPset : @IsOpen _ (Space.pointTopology B V.left.1 V.left.2 _) Pset := by
+    let := Space.pointTopology B V.left.1 V.left.2
+      (yoneda.obj top : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
+    exact (Space.schemePointsHomeomorph B V.left.1 V.left.2 top).continuous.isOpen_preimage _ hL
   have heq : Stack.fullSubcategoryBaseChangeSubfunctor 𝒳
         (curvesObjectProperty_of_hom (F := F) hP) z =
-      Space.openSubspaceOfPoints B V.left.obj V.left.property
-        (yoneda.obj top : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u) Pset := by
+      Space.openSubspaceOfPoints B V.left.1 V.left.2
+        (yoneda.obj top : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u) Pset := by
     refine Subfunctor.ext (funext fun T => Set.ext fun x => ?_)
     rw [Space.mem_openSubspaceOfPoints_iff, CategoryTheory.yonedaEquiv_symm_eq_yoneda_map,
       Space.range_pointsMap_yoneda_subset_iff,
-      Set.image_preimage_eq _ (Space.surjective_pointsToScheme B V.left.obj V.left.property top)]
-    change P (z'.obj T.unop) ↔ _
+      Set.image_preimage_eq _ (Space.surjective_pointsToScheme B V.left.1 V.left.2 top)]
+    show P (z'.obj T.unop) ↔ _
     rw [hU (z'.map x)]
     have hlift : (curvesFiberedCategory B hZ).val.p.IsHomLift ((Over.map V.hom).map x)
         (z'.map x) :=
       Functor.isHomLift_map_of_comp_eq hz' ((Over.map V.hom).map x) x
-    change Set.range ((BigFppfOver.toScheme B integerBase hZ).map
+    show Set.range ((BigFppfOver.toScheme B integerBase hZ).map
       ((curvesFiberedCategory B hZ).val.p.map (z'.map x))) ⊆ U ↔ _
     rw [IsHomLift.fac' (curvesFiberedCategory B hZ).val.p ((Over.map V.hom).map x) (z'.map x),
       Functor.map_comp, Functor.map_comp]
     exact Scheme.range_comp_comp_subset_iff _ _ _ U
   rw [heq]
-  exact Space.isOpenSubspace_openSubspaceOfPoints B V.left.obj V.left.property
-    (isAlgebraicSpace_yoneda B V.left.obj V.left.property top) _ hPset
+  exact Space.isOpenSubspace_openSubspaceOfPoints B V.left.1 V.left.2
+    (isAlgebraicSpace_yoneda B V.left.1 V.left.2 top) _ hPset
 
 variable (F) in
 /-- **The open substack `𝒳^P` (Section 0E0E).** Let `𝒳` be an algebraic stack with a
@@ -224,7 +223,7 @@ By Stacks 0507 the factorization is the condition that every value of `z` has `P
 `S` is sent to a family isomorphic to `X`, and every other value maps to it. -/
 theorem factorsThrough_curvesOpenSubstack_iff (hP : IsOpenCurvesLocus B hZ P)
     (S : BigFppfOver B integerBase hZ)
-    (z : BigFppfOver B S.left.obj S.left.property ⥤ 𝒳.val.val.obj)
+    (z : BigFppfOver B S.left.1 S.left.2 ⥤ 𝒳.val.val.obj)
     (hz : z ⋙ 𝒳.val.val.p = Over.map S.hom)
     (X : CurveFamily B hZ) (ξ : F.obj (z.obj (Over.mk (𝟙 S.left))) ≅ X) :
     (∃ g : BasedCategory.ofFunctor (Over.map S.hom) ⥤ᵇ

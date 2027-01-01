@@ -133,19 +133,19 @@ variable {S : GlobalCrystallineSituation.{u}} {B D : CrystallineThickening S} {p
 def smallSelfProductFirstOrderLift (h : IsLimit (BinaryFan.mk pr₀ pr₁)) :
     firstOrderThickeningCrysObject S B ⟶ D :=
   (BinaryFan.IsLimit.lift' h (firstOrderThickeningCrysP₀ S B)
-    (firstOrderThickeningCrysP₁ S B)).val
+    (firstOrderThickeningCrysP₁ S B)).1
 
 /-- `q ≫ pr₀ = p₀`. -/
 theorem smallSelfProductFirstOrderLift_fst (h : IsLimit (BinaryFan.mk pr₀ pr₁)) :
     smallSelfProductFirstOrderLift h ≫ pr₀ = firstOrderThickeningCrysP₀ S B :=
   (BinaryFan.IsLimit.lift' h (firstOrderThickeningCrysP₀ S B)
-    (firstOrderThickeningCrysP₁ S B)).property.1
+    (firstOrderThickeningCrysP₁ S B)).2.1
 
 /-- `q ≫ pr₁ = p₁`. -/
 theorem smallSelfProductFirstOrderLift_snd (h : IsLimit (BinaryFan.mk pr₀ pr₁)) :
     smallSelfProductFirstOrderLift h ≫ pr₁ = firstOrderThickeningCrysP₁ S B :=
   (BinaryFan.IsLimit.lift' h (firstOrderThickeningCrysP₀ S B)
-    (firstOrderThickeningCrysP₁ S B)).property.2
+    (firstOrderThickeningCrysP₁ S B)).2.2
 
 /-- The ambient morphism of schemes `T' ⟶ T(1)`. -/
 abbrev smallSelfProductFirstOrderHom (h : IsLimit (BinaryFan.mk pr₀ pr₁)) :
@@ -437,7 +437,7 @@ def smallSelfProductConormalInverse (h : IsLimit (BinaryFan.mk pr₀ pr₁))
       refine (congrArg sqZeroExtSnd (map_mul (smallSelfProductFirstOrderPullback h V).hom
         r k.val)).trans ?_
       refine (sqZeroExtSnd_mul _ _).trans ?_
-      rw [sqZeroExtFst_pullback_eq_zero h V k.property, zero_smul, add_zero,
+      rw [sqZeroExtFst_pullback_eq_zero h V k.2, zero_smul, add_zero,
         sqZeroExtFst_smallSelfProductFirstOrderPullback]
       rfl
   let ψ := (smallSelfProductDiagonalRelations h V).liftQ φ (by

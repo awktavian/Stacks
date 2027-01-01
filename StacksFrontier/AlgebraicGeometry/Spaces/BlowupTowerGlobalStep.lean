@@ -202,8 +202,6 @@ theorem isClosed_singleton_pointsMap_of_isPullback {Z P : AlgebraicSpaces B S hS
   obtain ⟨a, hztz⟩ := exists_pointsMap_ι_eq_of_range_ι_le P.property hz hle
   have hmonoAP : Mono (((D.pointSubspace i).preimage g.hom).preimage p.hom).ι :=
     mono_of_isClosedImmersion B S hS _ hAPcl.2
-  have hmonoInv : Mono (inv (((D.pointSubspace i).preimage g.hom).fromPreimage p.hom)) :=
-    @IsIso.mono_of_iso _ _ _ _ _ (IsIso.inv_isIso (f := _))
   have hwtclosed := isClosed_singleton_of_pointsMap_eq
     (inv (((D.pointSubspace i).preimage g.hom).fromPreimage p.hom))
     (x := pointsMap B S hS _ (((D.pointSubspace i).preimage g.hom).fromPreimage p.hom) a)
@@ -237,8 +235,8 @@ theorem exists_closedPoint_preimage_closedPointSubspace {Z P : AlgebraicSpaces B
     (hzq : pointsMap B S hS P.obj q.hom z = D.neighborhoodPoint i) :
     ∃ (w : points B S hS Z.obj) (hw : IsClosed ({w} : Set (points B S hS Z.obj))),
       pointsMap B S hS Z.obj g.hom w = D.point i ∧
-        (closedPointSubspace B S hS w hw).val.preimage p.hom =
-          (closedPointSubspace B S hS z hz).val := by
+        (closedPointSubspace B S hS w hw).1.preimage p.hom =
+          (closedPointSubspace B S hS z hz).1 := by
   classical
   have hw0 : p.hom ≫ g.hom = q.hom ≫ (D.toSpaceHom i).hom := by
     rw [← ObjectProperty.FullSubcategory.comp_hom, ← ObjectProperty.FullSubcategory.comp_hom,
@@ -251,22 +249,22 @@ theorem exists_closedPoint_preimage_closedPointSubspace {Z P : AlgebraicSpaces B
   have hwclosed := D.isClosed_singleton_pointsMap_of_isPullback sq hz hgw
   refine ⟨pointsMap B S hS P.obj p.hom z, hwclosed, hgw, ?_⟩
   obtain ⟨w', hw', -, hw'pre⟩ := D.exists_preimage_closedPointSubspace sq hwclosed hgw
-  have hcps : (closedPointSubspace B S hS (pointsMap B S hS P.obj p.hom z) hwclosed).val =
+  have hcps : (closedPointSubspace B S hS (pointsMap B S hS P.obj p.hom z) hwclosed).1 =
       reducedClosedSubspace B S hS Z.obj Z.property
         {pointsMap B S hS P.obj p.hom z} hwclosed := rfl
   have hle : Subfunctor.range (reducedClosedSubspace B S hS P.obj P.property {z} hz).ι ≤
-      (closedPointSubspace B S hS w' hw').val := by
+      (closedPointSubspace B S hS w' hw').1 := by
     rw [Subfunctor.range_ι, ← hw'pre]
     refine reducedClosedSubspace_le_preimage_of_range_subset Z.property P.property hz
-      (closedPointSubspace B S hS (pointsMap B S hS P.obj p.hom z) hwclosed).property _ ?_
+      (closedPointSubspace B S hS (pointsMap B S hS P.obj p.hom z) hwclosed).2 _ ?_
     rw [hcps, range_pointsMap_ι_reducedClosedSubspace]
     rintro y ⟨c, rfl⟩
     rw [pointsMap_comp_apply, pointsMap_ι_reducedClosedSubspace_singleton z hz c]
     rfl
-  have hmem : z ∈ Set.range (pointsMap B S hS (closedPointSubspace B S hS w' hw').val.toFunctor
-      (closedPointSubspace B S hS w' hw').val.ι) :=
+  have hmem : z ∈ Set.range (pointsMap B S hS (closedPointSubspace B S hS w' hw').1.toFunctor
+      (closedPointSubspace B S hS w' hw').1.ι) :=
     exists_pointsMap_ι_eq_of_range_ι_le P.property hz hle
-  have hcps' : (closedPointSubspace B S hS w' hw').val =
+  have hcps' : (closedPointSubspace B S hS w' hw').1 =
       reducedClosedSubspace B S hS P.obj P.property {w'} hw' := rfl
   rw [hcps', range_pointsMap_ι_reducedClosedSubspace] at hmem
   obtain rfl : z = w' := hmem

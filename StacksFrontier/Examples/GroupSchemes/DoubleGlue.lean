@@ -110,9 +110,9 @@ sections of its structure morphism. -/
 public noncomputable def doubleSectionCover (Y : Scheme.{u}) (V : Y.Opens) :
     SectionCoverData Y where
   total := (doubleGlueData Y V).glued
-  proj := (doubleProjData Y V).val
+  proj := (doubleProjData Y V).1
   chart b := (doubleGlueData Y V).ι (doubleIndex Y V b)
-  chart_comp_proj b := (doubleProjData Y V).property _
+  chart_comp_proj b := (doubleProjData Y V).2 _
   isOpenImmersion_chart b := Scheme.GlueData.ι_isOpenImmersion _ _
   exists_chart_eq x := by
     obtain ⟨i, y, hy⟩ := (doubleGlueData Y V).ι_jointly_surjective x
@@ -127,7 +127,7 @@ public lemma doubleSectionCover_chart (Y : Scheme.{u}) (V : Y.Opens) (b : Bool) 
 /-- The structure morphism of `doubleSectionCover Y V` is the morphism to `Y` induced by the
 identities on the two copies. -/
 public lemma doubleSectionCover_proj (Y : Scheme.{u}) (V : Y.Opens) :
-    (doubleSectionCover Y V).proj = (doubleProjData Y V).val := rfl
+    (doubleSectionCover Y V).proj = (doubleProjData Y V).1 := rfl
 
 /-- For two distinct labels, the overlap map of the gluing datum is the inclusion of `V`,
 precomposed with the isomorphism identifying the overlap with `V`. -/
@@ -161,7 +161,7 @@ public lemma doubleGlueData_t_comp_eqToHom (Y : Scheme.{u}) (V : Y.Opens) {b c :
       eqToHom (dite_eq_right ((doubleIndex Y V).injective.ne h)) := by
   classical
   have hbc := (doubleIndex Y V).injective.ne h
-  change (if hh : (doubleIndex Y V) b = (doubleIndex Y V) c then eqToHom (by simp [hh])
+  show (if hh : (doubleIndex Y V) b = (doubleIndex Y V) c then eqToHom (by simp [hh])
       else eqToHom (dite_eq_right hh) ≫ (doublePreGlueData Y V).t (doubleIndex Y V b)
         (doubleIndex Y V c) hh ≫ eqToHom (dite_eq_right (Ne.symm hh)).symm) ≫
       eqToHom (dite_eq_right hbc.symm) = eqToHom (dite_eq_right hbc)

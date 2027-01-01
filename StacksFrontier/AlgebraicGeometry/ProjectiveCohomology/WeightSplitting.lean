@@ -181,8 +181,7 @@ theorem mem_exponentMonoid_chartExponent_iff {e : Fin (n + 1) →₀ ℤ} :
 /-- A Laurent monomial of a Čech term is a basis vector of the Laurent monomial basis. -/
 theorem twistWeightMonomial_eq_basis (d : ℤ) (e : TwistWeight s d) :
     twistWeightMonomial R s d e =
-      basis R (chartExponent s) (chartRing R s) ((prodXIndexEquiv s).symm
-          ⟨e.val, e.property.2⟩) := by
+      basis R (chartExponent s) (chartRing R s) ((prodXIndexEquiv s).symm ⟨e.1, e.2.2⟩) := by
   rw [twistWeightMonomial, basisLocalizedModuleProdX, basisProdX, Module.Basis.reindex_apply]
 
 /-- A basis vector at an admissible weight of total degree `d` is a Laurent monomial of the
@@ -217,28 +216,28 @@ theorem chartWeight_le_twistWeightSpan (d : ℤ) (e : Fin (n + 1) →₀ ℤ) (h
 /-- **The degree-`d` part of a Čech term is the sum of its weight pieces of total degree
 `d`.** -/
 theorem iSup_chartWeight_eq_twistWeightSpan (d : ℤ) :
-    (⨆ e : DegreeWeight n d, chartWeight R s e.val) = twistWeightSpan R s d := by
-  refine le_antisymm (iSup_le fun e => chartWeight_le_twistWeightSpan R s d e.val e.property) ?_
+    (⨆ e : DegreeWeight n d, chartWeight R s e.1) = twistWeightSpan R s d := by
+  refine le_antisymm (iSup_le fun e => chartWeight_le_twistWeightSpan R s d e.1 e.2) ?_
   rw [twistWeightSpan, Submodule.span_le]
   rintro x ⟨e, rfl⟩
-  have hmem : (Finsupp.equivFunOnFinite.symm e.val : Fin (n + 1) →₀ ℤ) ∈
+  have hmem : (Finsupp.equivFunOnFinite.symm e.1 : Fin (n + 1) →₀ ℤ) ∈
       exponentMonoid (↑(chartExponent s).support : Set (Fin (n + 1))) :=
-    (mem_exponentMonoid_chartExponent_iff s).2 e.property.2
-  have hd : ∑ i, (Finsupp.equivFunOnFinite.symm e.val : Fin (n + 1) →₀ ℤ) i = d := e.property.1
-  refine Submodule.mem_iSup_of_mem ⟨Finsupp.equivFunOnFinite.symm e.val, hd⟩ ?_
-  have hidx : ((prodXIndexEquiv s).symm ⟨e.val, e.property.2⟩ :
+    (mem_exponentMonoid_chartExponent_iff s).2 e.2.2
+  have hd : ∑ i, (Finsupp.equivFunOnFinite.symm e.1 : Fin (n + 1) →₀ ℤ) i = d := e.2.1
+  refine Submodule.mem_iSup_of_mem ⟨Finsupp.equivFunOnFinite.symm e.1, hd⟩ ?_
+  have hidx : ((prodXIndexEquiv s).symm ⟨e.1, e.2.2⟩ :
       exponentMonoid (↑(chartExponent s).support : Set (Fin (n + 1)))) =
-      ⟨Finsupp.equivFunOnFinite.symm e.val, hmem⟩ := Subtype.ext rfl
-  change twistWeightMonomial R s d e ∈ Stacks.PartialLaurent.weight R (chartExponent s)
+      ⟨Finsupp.equivFunOnFinite.symm e.1, hmem⟩ := Subtype.ext rfl
+  show twistWeightMonomial R s d e ∈ Stacks.PartialLaurent.weight R (chartExponent s)
     (chartRing R s)
-    ((⟨Finsupp.equivFunOnFinite.symm e.val, hmem⟩ :
+    ((⟨Finsupp.equivFunOnFinite.symm e.1, hmem⟩ :
       exponentMonoid (↑(chartExponent s).support : Set (Fin (n + 1)))) : Fin (n + 1) →₀ ℤ)
   rw [weight_coe, twistWeightMonomial_eq_basis, hidx]
   exact Submodule.mem_span_singleton_self _
 
 /-- **The weight pieces of total degree `d` of a Čech term are independent.** -/
 theorem iSupIndep_chartWeight (d : ℤ) :
-    iSupIndep (fun e : DegreeWeight n d => chartWeight R s e.val) :=
+    iSupIndep (fun e : DegreeWeight n d => chartWeight R s e.1) :=
   (iSupIndep_weight R (chartExponent s) (chartRing R s)).comp Subtype.val_injective
 
 /-- **Each weight piece of a Čech term is free over the coefficient ring.** -/
@@ -275,9 +274,9 @@ theorem chartWeight_eq_bot_iff [Nontrivial R] (e : Fin (n + 1) →₀ ℤ) :
 /-- **The Laurent monomial basis of the degree-`d` Čech term at `s` is indexed by exactly the
 global degree-`d` weights which are admissible at `s`.** -/
 def twistWeightEquivDegreeWeight (d : ℤ) :
-    TwistWeight s d ≃ {e : DegreeWeight n d // ∀ i ∉ Set.range s, 0 ≤ e.val i} where
-  toFun e := ⟨⟨Finsupp.equivFunOnFinite.symm e.val, e.property.1⟩, e.property.2⟩
-  invFun e := ⟨fun i => e.val.val i, e.val.property, e.property⟩
+    TwistWeight s d ≃ {e : DegreeWeight n d // ∀ i ∉ Set.range s, 0 ≤ e.1 i} where
+  toFun e := ⟨⟨Finsupp.equivFunOnFinite.symm e.1, e.2.1⟩, e.2.2⟩
+  invFun e := ⟨fun i => e.1.1 i, e.1.2, e.2⟩
   left_inv _ := rfl
   right_inv e := Subtype.ext (Subtype.ext (by ext i; rfl))
 
@@ -293,7 +292,7 @@ of the localization whose weight has total degree `d`. -/
 def sectionsTwistProdXEquivISupChartWeight (d : ℤ) :
     ((twistingSheaf (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R) d).val.obj
         (op (ProjectiveSpectrum.basicOpen _ (∏ j, MvPolynomial.X (s j))))) ≃+
-      (⨆ e : DegreeWeight n d, chartWeight R s e.val : Submodule R (chartRing R s)) :=
+      (⨆ e : DegreeWeight n d, chartWeight R s e.1 : Submodule R (chartRing R s)) :=
   (sectionsTwistProdXEquivWeightSpan R s d).trans
     (LinearEquiv.ofEq _ _ (iSup_chartWeight_eq_twistWeightSpan R s d).symm).toAddEquiv
 
@@ -392,7 +391,7 @@ theorem chartTransition_basis (hst : Set.range s ⊆ Set.range t)
     (hε : (ε : Fin (n + 1) →₀ ℤ) = (ε' : Fin (n + 1) →₀ ℤ)) :
     chartTransition R s t hst (basis R (chartExponent s) (chartRing R s) ε) =
       basis R (chartExponent t) (chartRing R t) ε' := by
-  obtain ⟨m, μ, hmμ⟩ := exists_nsmul_add_eq (chartExponent s) ε.property
+  obtain ⟨m, μ, hmμ⟩ := exists_nsmul_add_eq (chartExponent s) ε.2
   refine eq_basis_of_mul_pow_eq R (chartExponent t) (chartRing R t) ε' m (chartExponent s) μ
     (by rw [← hε]; exact hmμ) (isUnit_algebraMap_monomial_chartExponent R s t hst) _ ?_
   rw [← chartTransition_algebraMap R s t hst, ← map_pow, ← map_mul,
@@ -404,8 +403,7 @@ degree `d`.** -/
 theorem chartTransition_twistWeightMonomial (hst : Set.range s ⊆ Set.range t) (d : ℤ)
     (e : TwistWeight s d) :
     chartTransition R s t hst (twistWeightMonomial R s d e) =
-      twistWeightMonomial R t d ⟨e.val, e.property.1,
-          fun i hi => e.property.2 i fun h => hi (hst h)⟩ := by
+      twistWeightMonomial R t d ⟨e.1, e.2.1, fun i hi => e.2.2 i fun h => hi (hst h)⟩ := by
   rw [twistWeightMonomial_eq_basis, twistWeightMonomial_eq_basis]
   exact chartTransition_basis R s t hst _ _ rfl
 
@@ -433,7 +431,7 @@ theorem chartTransition_mem_twistWeightSpan (hst : Set.range s ⊆ Set.range t) 
   rw [← iSup_chartWeight_eq_twistWeightSpan] at hz ⊢
   induction hz using Submodule.iSup_induction' with
   | mem e w hw =>
-    exact Submodule.mem_iSup_of_mem e (chartTransition_mem_chartWeight R s t hst e.val hw)
+    exact Submodule.mem_iSup_of_mem e (chartTransition_mem_chartWeight R s t hst e.1 hw)
   | zero => simp
   | add x y _ _ hx hy => rw [map_add]; exact add_mem hx hy
 

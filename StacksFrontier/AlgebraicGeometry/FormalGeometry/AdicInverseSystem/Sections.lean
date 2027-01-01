@@ -135,7 +135,7 @@ public noncomputable def affineSectionsEquiv {X : Scheme.{u}} (M : X.Modules)
 public lemma submodule_le_of_affine {X : Scheme.{u}} {M : X.Modules}
     (P Q : M.Submodule)
     (h : ∀ U : X.affineOpens,
-      P.toSubmodule.obj (op U.val) ≤ Q.toSubmodule.obj (op U.val)) : P ≤ Q := by
+      P.toSubmodule.obj (op U.1) ≤ Q.toSubmodule.obj (op U.1)) : P ≤ Q := by
   refine SheafOfModules.Submodule.le_iff.mpr (PresheafOfModules.Submodule.le_iff.mpr ?_)
   intro U s hs
   exact mem_submodule_of_affine Q U.unop s fun V i => h V (P.toSubmodule.map i.op hs)
@@ -149,9 +149,9 @@ public lemma submodule_eq_of_iso {X : Scheme.{u}} {M : X.Modules}
       d.hom ≫ S.ι = R.ι → R ≤ S := by
     intro R S d hd
     refine submodule_le_of_affine R S fun U x hx => ?_
-    have hz : ((d.hom.val.app (op U.val)).hom ⟨x, hx⟩).val = x :=
-      congrArg (fun k : R.toSheafOfModules ⟶ M => (k.val.app (op U.val)).hom ⟨x, hx⟩) hd
-    exact hz ▸ ((d.hom.val.app (op U.val)).hom ⟨x, hx⟩).property
+    have hz : ((d.hom.val.app (op U.1)).hom ⟨x, hx⟩).val = x :=
+      congrArg (fun k : R.toSheafOfModules ⟶ M => (k.val.app (op U.1)).hom ⟨x, hx⟩) hd
+    exact hz ▸ ((d.hom.val.app (op U.1)).hom ⟨x, hx⟩).property
   exact le_antisymm (key P Q e hcomp) (key Q P e.symm (e.inv_comp_eq.mpr hcomp.symm))
 
 /-- An epimorphism of quasi-coherent modules is surjective on the sections over an affine open.
@@ -161,9 +161,9 @@ modules, so an epimorphism there is a surjection of modules. -/
 public lemma surjective_app_of_epi_of_isAffineOpen {X : Scheme.{u}}
     {M N : X.Modules} [M.IsQuasicoherent] [N.IsQuasicoherent]
     (f : M ⟶ N) [Epi f] (U : X.affineOpens) :
-    Function.Surjective (f.app U.val) := by
-  let g := U.property.fromSpec
-  have : IsOpenImmersion g := U.property.isOpenImmersion_fromSpec
+    Function.Surjective (f.app U.1) := by
+  let g := U.2.fromSpec
+  have : IsOpenImmersion g := U.2.isOpenImmersion_fromSpec
   let f' := (Scheme.Modules.restrictFunctor g).map f
   let P := SheafOfModules.isQuasicoherent
     (Spec (CommRingCat.of Γ(X, U))).ringCatSheaf
@@ -185,8 +185,8 @@ public lemma surjective_app_of_epi_of_isAffineOpen {X : Scheme.{u}}
       (M.restrictAppIso g ⊤).hom ≫ f.app (g ''ᵁ ⊤) := by
     ext x
     rfl
-  have hU : g ''ᵁ ⊤ = U.val := by
-    rw [Scheme.Hom.image_top_eq_opensRange, U.property.opensRange_fromSpec]
+  have hU : g ''ᵁ ⊤ = U.1 := by
+    rw [Scheme.Hom.image_top_eq_opensRange, U.2.opensRange_fromSpec]
   rw [← hU]
   intro y
   obtain ⟨x, hx⟩ := hs ((N.restrictAppIso g ⊤).inv y)
@@ -240,7 +240,7 @@ private lemma smul_eq_zero_of_forall_top {R : CommRingCat.{u}}
         (tildeEquiv (R := R)).inverse.map (ObjectProperty.homMk 0 : T' ⟶ T') := by
       apply ModuleCat.hom_ext
       ext y
-      change (a.app ⊤).hom y = ((0 : T ⟶ T).app ⊤).hom y
+      show (a.app ⊤).hom y = ((0 : T ⟶ T).app ⊤).hom y
       have h0 : ((0 : T ⟶ T).app ⊤) y = 0 := rfl
       exact ((haapp ⊤ y).trans (h y)).trans h0.symm
     exact congrArg (fun k => k.hom) ((tildeEquiv (R := R)).inverse.map_injective he)
@@ -250,15 +250,16 @@ private lemma smul_eq_zero_of_forall_top {R : CommRingCat.{u}}
 /-- Restricting a section of the structure sheaf and then pulling it back along `fromSpec` is
 pulling it back and then restricting. -/
 private lemma fromSpec_map_app {X : Scheme.{u}} (U : X.affineOpens)
-    {W : X.Opens} (hWU : W ≤ U.val) (r : Γ(X, U)) :
-    (U.property.fromSpec.app W) (X.presheaf.map (homOfLE hWU).op r) =
-      (Spec Γ(X, U)).presheaf.map (U.property.fromSpec ⁻¹ᵁ W).leTop.op
+    {W : X.Opens} (hWU : W ≤ U.1) (r : Γ(X, U)) :
+    (U.2.fromSpec.app W) (X.presheaf.map (homOfLE hWU).op r) =
+      (Spec Γ(X, U)).presheaf.map (U.2.fromSpec ⁻¹ᵁ W).leTop.op
         ((Scheme.ΓSpecIso Γ(X, U)).inv r) := by
-  have h := U.property.fromSpec.naturality (homOfLE hWU).op
-  rw [U.property.fromSpec_app_self] at h
+  have h := U.2.fromSpec.naturality (homOfLE hWU).op
+  rw [U.2.fromSpec_app_self] at h
   have hh := congrArg (fun k => k r) h
   simp only [Category.assoc, ← Functor.map_comp, ConcreteCategory.comp_apply] at hh
   convert hh using 2
+  congr 2
 
 /-- The pushforward along `Spec Γ(X, U) ⟶ X` of a module annihilated by an ideal of `Γ(X, U)` is
 annihilated by that ideal over every affine open of `X`.
@@ -269,9 +270,9 @@ private lemma pushforward_annihilated {X : Scheme.{u}} (I : X.IdealSheafData)
     (U : X.affineOpens) (T : (Spec Γ(X, U)).Modules) [T.IsQuasicoherent]
     (hT : ∀ r ∈ I.ideal U, ∀ x : Γ(T, ⊤), r • x = 0)
     (V : X.affineOpens) (r : Γ(X, V)) (hr : r ∈ I.ideal V)
-    (x : Γ((Scheme.Modules.pushforward U.property.fromSpec).obj T, V)) : r • x = 0 := by
-  let f := U.property.fromSpec
-  have hfi : IsOpenImmersion f := U.property.isOpenImmersion_fromSpec
+    (x : Γ((Scheme.Modules.pushforward U.2.fromSpec).obj T, V)) : r • x = 0 := by
+  let f := U.2.fromSpec
+  have hfi : IsOpenImmersion f := U.2.isOpenImmersion_fromSpec
   let H := (Scheme.Modules.pushforward f).obj T
   have hsmall (W : X.affineOpens) (hWU : W ≤ U) (s : Γ(X, W))
       (hs : s ∈ I.ideal W) (y : Γ(H, W)) : s • y = 0 := by
@@ -279,30 +280,30 @@ private lemma pushforward_annihilated {X : Scheme.{u}} (I : X.IdealSheafData)
     induction hs using Submodule.span_induction with
     | mem s hs =>
       obtain ⟨a, ha, rfl⟩ := hs
-      change Γ(T, f ⁻¹ᵁ W.val) at y
-      change (f.app W.val) (X.presheaf.map (homOfLE hWU).op a) • y = 0
+      change Γ(T, f ⁻¹ᵁ W.1) at y
+      show (f.app W.1) (X.presheaf.map (homOfLE hWU).op a) • y = 0
       dsimp only [f] at y ⊢
-      exact (congrArg (fun b : Γ(Spec Γ(X, U), f ⁻¹ᵁ W.val) => b • y)
+      exact (congrArg (fun b : Γ(Spec Γ(X, U), f ⁻¹ᵁ W.1) => b • y)
         (fromSpec_map_app U hWU a)).trans
-        (smul_eq_zero_of_forall_top T a (hT a ha) (f ⁻¹ᵁ W.val) y)
+        (smul_eq_zero_of_forall_top T a (hT a ha) (f ⁻¹ᵁ W.1) y)
     | zero => exact zero_smul _ _
     | add a b ha hb h₁ h₂ => rw [add_smul, h₁, h₂, add_zero]
     | smul a b hb h => rw [smul_eq_mul, mul_smul, h, smul_zero]
-  change @SMul.smul Γ(Spec Γ(X, U), f ⁻¹ᵁ V.val) Γ(T, f ⁻¹ᵁ V.val) inferInstance
-    (f.app V.val r) x = 0
+  show @SMul.smul Γ(Spec Γ(X, U), f ⁻¹ᵁ V.1) Γ(T, f ⁻¹ᵁ V.1) inferInstance
+    (f.app V.1 r) x = 0
   apply TopCat.Presheaf.IsSheaf.section_ext T.isSheaf
   intro z hz
-  have hzU : f z ∈ U.val := by
+  have hzU : f z ∈ U.1 := by
     have : f z ∈ f.opensRange := ⟨z, rfl⟩
-    simpa only [f, U.property.opensRange_fromSpec] using this
+    simpa only [f, U.2.opensRange_fromSpec] using this
   obtain ⟨_, ⟨W, hW, rfl⟩, hzW, hWV⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open (show f z ∈ V.val ⊓ U.val from ⟨hz, hzU⟩)
-      (V.val ⊓ U.val).is_open'
+    X.isBasis_affineOpens.exists_subset_of_mem_open (show f z ∈ V.1 ⊓ U.1 from ⟨hz, hzU⟩)
+      (V.1 ⊓ U.1).2
   let W' : X.affineOpens := ⟨W, hW⟩
-  have hWV' : W ≤ V.val := le_trans hWV inf_le_left
-  have hWU : W ≤ U.val := le_trans hWV inf_le_right
+  have hWV' : W ≤ V.1 := le_trans hWV inf_le_left
+  have hWU : W ≤ U.1 := le_trans hWV inf_le_right
   refine ⟨f ⁻¹ᵁ W, (Opens.map f.base).monotone hWV', hzW, ?_⟩
-  change H.presheaf.map (homOfLE hWV').op (r • x) =
+  show H.presheaf.map (homOfLE hWV').op (r • x) =
     H.presheaf.map (homOfLE hWV').op 0
   rw [H.map_smul, map_zero]
   exact hsmall W' hWU (X.presheaf.map (homOfLE hWV').op r)
@@ -318,7 +319,7 @@ lemma affineSectionsEquiv_naturality {X : Scheme.{u}} {M N : X.Modules} (g : M �
   let i : op (hU.fromSpec ''ᵁ ⊤) ⟶ op U :=
     (eqToHom (show U = hU.fromSpec ''ᵁ ⊤ by
       rw [Scheme.Hom.image_top_eq_opensRange, hU.opensRange_fromSpec])).op
-  change N.presheaf.map i (g.app _ x) = g.app _ (M.presheaf.map i x)
+  show N.presheaf.map i (g.app _ x) = g.app _ (M.presheaf.map i x)
   exact (congrArg (fun k => k x) (g.mapPresheaf.naturality i)).symm
 
 /-- The sections of `I ^ n M` over an affine open `U` are exactly `I(U) ^ n • M(U)`, for `M`
@@ -330,15 +331,15 @@ kernel of the resulting map out of `M`, because the pushforward of that quotient
 by `I ^ n` on every affine open. -/
 public lemma idealPowerMultiple_toSubmodule_obj_affine {X : Scheme.{u}} (I : X.IdealSheafData)
     (n : ℕ) (M : X.Modules) [M.IsQuasicoherent] (U : X.affineOpens) :
-    (idealPowerMultiple I n M).toSubmodule.obj (op U.val) =
+    (idealPowerMultiple I n M).toSubmodule.obj (op U.1) =
       I.ideal U ^ n • (⊤ : Submodule Γ(X, U) Γ(M, U)) := by
   let P := idealPowerMultiple I n M
   apply le_antisymm
   swap
   · exact (idealPowerMultiple_le_iff I n M P).mp le_rfl U
-  let f := U.property.fromSpec
-  have hfi : IsOpenImmersion f := U.property.isOpenImmersion_fromSpec
-  let R : CommRingCat.{u} := Γ(X, U.val)
+  let f := U.2.fromSpec
+  have hfi : IsOpenImmersion f := U.2.isOpenImmersion_fromSpec
+  let R : CommRingCat.{u} := Γ(X, U.1)
   let L := tilde.functor R
   let G := moduleSpecΓFunctor (R := R)
   let adjT := tilde.adjunction (R := R)
@@ -365,7 +366,7 @@ public lemma idealPowerMultiple_toSubmodule_obj_affine {X : Scheme.{u}} (I : X.I
   have hT : ∀ r ∈ (I ^ n).ideal U, ∀ x : Γ(T, ⊤), r • x = 0 := by
     intro r hr x
     obtain ⟨y, rfl⟩ := (ModuleCat.epi_iff_surjective (adjT.unit.app B)).mp inferInstance x
-    change r • (adjT.unit.app B).hom y = (0 : G.obj T)
+    show r • (adjT.unit.app B).hom y = (0 : G.obj T)
     rw [← (adjT.unit.app B).hom.map_smul]
     have hy : r • y = (0 : B) := by
       obtain ⟨z, rfl⟩ := Submodule.Quotient.mk_surjective K y
@@ -377,9 +378,9 @@ public lemma idealPowerMultiple_toSubmodule_obj_affine {X : Scheme.{u}} (I : X.I
   let P' : X.Modules := P.toSheafOfModules
   let Pι : P' ⟶ M := P.ι
   let Q := kernelSubmodule q'
-  have hvanish : ∀ V : X.affineOpens, ∀ z : Γ(M, V.val),
-      z ∈ I.ideal V ^ n • (⊤ : Submodule Γ(X, V.val) Γ(M, V.val)) →
-      q'.app V.val z = 0 := by
+  have hvanish : ∀ V : X.affineOpens, ∀ z : Γ(M, V.1),
+      z ∈ I.ideal V ^ n • (⊤ : Submodule Γ(X, V.1) Γ(M, V.1)) →
+      q'.app V.1 z = 0 := by
     intro V z hz
     refine Submodule.smul_induction_on hz ?_ ?_
     · intro r hr w _
@@ -395,7 +396,7 @@ public lemma idealPowerMultiple_toSubmodule_obj_affine {X : Scheme.{u}} (I : X.I
   have hz : Pι ≫ q' = 0 := by
     refine Scheme.Modules.hom_ext _ _ fun V => ?_
     ext x
-    have hx : x.val ∈ (kernelSubmodule q').toSubmodule.obj (op V) := hPQ (op V) x.property
+    have hx : x.1 ∈ (kernelSubmodule q').toSubmodule.obj (op V) := hPQ (op V) x.property
     rw [kernelSubmodule_toSubmodule_obj] at hx
     simp only [Scheme.Modules.Hom.comp_app, Scheme.Modules.Hom.zero_app]
     exact hx
@@ -407,7 +408,7 @@ public lemma idealPowerMultiple_toSubmodule_obj_affine {X : Scheme.{u}} (I : X.I
     simp
   intro x hx
   let z : Γ(P', U) := ⟨x, hx⟩
-  let z' := (affineSectionsEquiv P' U.val U.property).symm z
+  let z' := (affineSectionsEquiv P' U.1 U.2).symm z
   let y : A := ((Scheme.Modules.restrictFunctor f).map Pι).app ⊤ z'
   have hy : K.mkQ y = 0 := by
     apply (ModuleCat.mono_iff_injective (adjT.unit.app B)).mp inferInstance
@@ -419,14 +420,14 @@ public lemma idealPowerMultiple_toSubmodule_obj_affine {X : Scheme.{u}} (I : X.I
       simpa using h
     exact hqy.symm.trans ((moduleSpecΓFunctor_map_apply q y).trans h0)
   have hyK : y ∈ K := (Submodule.Quotient.mk_eq_zero K).mp hy
-  have heval : affineSectionsEquiv M U.val U.property y = x := by
-    rw [affineSectionsEquiv_naturality (U := U.val) (hU := U.property)]
+  have heval : affineSectionsEquiv M U.1 U.2 y = x := by
+    rw [affineSectionsEquiv_naturality (U := U.1) (hU := U.2)]
     simp only [z']
     rw [LinearEquiv.apply_symm_apply]
     rfl
   rw [← heval]
   exact Submodule.smul_top_le_comap_smul_top ((I ^ n).ideal U)
-    (affineSectionsEquiv M U.val U.property).toLinearMap hyK
+    (affineSectionsEquiv M U.1 U.2).toLinearMap hyK
 
 namespace AdicInverseSystem
 
@@ -447,7 +448,7 @@ public lemma sectionsQuotientEquiv (S : AdicInverseSystem.{u}) (U : S.X.affineOp
             (⊤ : Submodule Γ(S.X, U) Γ(S.system.obj (op (n + 1)), U)))) ≃ₗ[Γ(S.X, U)]
         Γ(S.system.obj (op n), U),
       ∀ x, e (Submodule.Quotient.mk x) =
-        ((S.system.map (homOfLE (Nat.le_succ n)).op).app U.val).hom x := by
+        ((S.system.map (homOfLE (Nat.le_succ n)).op).app U.1).hom x := by
   let M := S.system.obj (op (n + 1))
   let N := S.system.obj (op n)
   let P := idealPowerMultiple S.I (n + 1) M
@@ -484,21 +485,21 @@ public lemma sectionsQuotientEquiv (S : AdicInverseSystem.{u}) (U : S.X.affineOp
     (Category.assoc _ _ _).trans ((congrArg (fun g => eP.hom ≫ g) heQi).trans heP)
   have hsub : P = Q := submodule_eq_of_iso P Q ePQ hPQ
   have hMq : M.IsQuasicoherent := S.isQuasicoherent (op (n + 1))
-  let tU : Γ(M, U.val) →ₗ[Γ(S.X, U.val)] Γ(N, U.val) := (t.val.app (op U.val)).hom
+  let tU : Γ(M, U.1) →ₗ[Γ(S.X, U.1)] Γ(N, U.1) := (t.val.app (op U.1)).hom
   have hsurj : Function.Surjective tU := by
     have hepi : Epi (C := S.X.Modules) t :=
       ht ▸ (inferInstance :
         Epi (C := S.X.Modules) (cokernel.π (C := S.X.Modules) Pι ≫ (S.quotientIso n).hom))
     have hNq : N.IsQuasicoherent := S.isQuasicoherent (op n)
     exact surjective_app_of_epi_of_isAffineOpen t U
-  let J := S.I.ideal U ^ (n + 1) • (⊤ : Submodule Γ(S.X, U.val) Γ(M, U.val))
-  have hkerPsec : LinearMap.ker tU = P.toSubmodule.obj (op U.val) := by
+  let J := S.I.ideal U ^ (n + 1) • (⊤ : Submodule Γ(S.X, U.1) Γ(M, U.1))
+  have hkerPsec : LinearMap.ker tU = P.toSubmodule.obj (op U.1) := by
     rw [hsub]
-    exact (kernelSubmodule_toSubmodule_obj t (op U.val)).symm
+    exact (kernelSubmodule_toSubmodule_obj t (op U.1)).symm
   have hker : LinearMap.ker tU = J := by
     rw [hkerPsec]
     exact idealPowerMultiple_toSubmodule_obj_affine S.I (n + 1) M U
-  let e : (Γ(M, U.val) ⧸ J) →ₗ[Γ(S.X, U.val)] Γ(N, U.val) := J.liftQ tU (by
+  let e : (Γ(M, U.1) ⧸ J) →ₗ[Γ(S.X, U.1)] Γ(N, U.1) := J.liftQ tU (by
     intro x hx
     apply LinearMap.mem_ker.mp
     rw [hker]

@@ -80,7 +80,7 @@ theorem isPullback_of_comp_mono {U V : Scheme.{u}} (p : U ⟶ X) (ι : V ⟶ X) 
       ← Category.assoc, pullback.lift_fst, Category.id_comp]
   refine IsPullback.of_iso_pullback ⟨hc⟩ (asIso (pullback.fst p ι)).symm ?_ ?_
   · simp
-  · change inv (pullback.fst p ι) ≫ pullback.snd p ι = p'
+  · show inv (pullback.fst p ι) ≫ pullback.snd p ι = p'
     rw [← hinv, pullback.lift_snd]
 
 /-- A universal homeomorphism is a homeomorphism onto a closed subset of its target: it is a
@@ -123,20 +123,20 @@ theorem exists_isAffine_etale_dominating (f : X ⟶ Y) [UniversalHomeomorphism f
   -- the images of the pieces of `V₁ ×_Y X` over the affine opens of `V₁` cover `U`
   set h₁ : pullback v₁ f ⟶ U := (pullbackSymmetry v₁ f).hom ≫ h₀ with hh₁def
   set S : V₁.affineOpens → Set U := fun A ↦
-    h₁.base '' ((pullback.fst v₁ f ⁻¹ᵁ A.val : (pullback v₁ f).Opens) : Set _) with hSdef
+    h₁.base '' ((pullback.fst v₁ f ⁻¹ᵁ A.1 : (pullback v₁ f).Opens) : Set _) with hSdef
   have hSopen : ∀ A, IsOpen (S A) :=
-    fun A ↦ h₁.isOpenMap _ (pullback.fst v₁ f ⁻¹ᵁ A.val : (pullback v₁ f).Opens).is_open'
+    fun A ↦ h₁.isOpenMap _ (pullback.fst v₁ f ⁻¹ᵁ A.1 : (pullback v₁ f).Opens).2
   have hcov : (Set.univ : Set U) ⊆ ⋃ A : V₁.affineOpens, S A := by
     intro u _
-    obtain ⟨z, hz⟩ := ‹Surjective h₁›.surj u
+    obtain ⟨z, hz⟩ := ‹Surjective h₁›.1 u
     obtain ⟨A, hA, hzA, -⟩ := exists_isAffineOpen_mem_and_subset (X := V₁)
       (x := (pullback.fst v₁ f).base z) (U := ⊤) (TopologicalSpace.Opens.mem_top _)
     exact Set.mem_iUnion.2 ⟨⟨A, hA⟩, ⟨z, hzA, hz⟩⟩
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover S hSopen hcov
   -- the affine scheme étale over `Y` built from a finite subfamily
   set Xs : {A : V₁.affineOpens // A ∈ s} → Scheme.{u} :=
-    fun j ↦ (j.val.val : V₁.Opens).toScheme with hXsdef
-  set c : (∐ Xs) ⟶ V₁ := Sigma.desc fun j ↦ (j.val.val : V₁.Opens).ι with hcdef
+    fun j ↦ (j.1.1 : V₁.Opens).toScheme with hXsdef
+  set c : (∐ Xs) ⟶ V₁ := Sigma.desc fun j ↦ (j.1.1 : V₁.Opens).ι with hcdef
   have : IsZariskiLocalAtSource (@Etale : MorphismProperty Scheme.{u}) :=
     HasRingHomProperty.instIsZariskiLocalAtSource (P := @Etale)
   have hcEt : Etale c := IsZariskiLocalAtSource.sigmaDesc fun j ↦ inferInstance
@@ -146,9 +146,9 @@ theorem exists_isAffine_etale_dominating (f : X ⟶ Y) [UniversalHomeomorphism f
   · -- surjectivity
     intro u
     obtain ⟨A, hAs, z, hzA, hzu⟩ := Set.mem_iUnion₂.1 (hs (Set.mem_univ u))
-    have hci : Sigma.ι Xs ⟨A, hAs⟩ ≫ c = (A.val : V₁.Opens).ι := by
+    have hci : Sigma.ι Xs ⟨A, hAs⟩ ≫ c = (A.1 : V₁.Opens).ι := by
       rw [hcdef]
-      exact Sigma.ι_comp_desc _ _
+      exact Sigma.ι_desc _ _
     have hcy : c.base ((Sigma.ι Xs ⟨A, hAs⟩).base ⟨(pullback.fst v₁ f).base z, hzA⟩)
         = (pullback.fst v₁ f).base z := by
       have hap := congrArg (fun m : Xs ⟨A, hAs⟩ ⟶ V₁ ↦
@@ -163,11 +163,11 @@ theorem exists_isAffine_etale_dominating (f : X ⟶ Y) [UniversalHomeomorphism f
         = pullback.snd c (pullback.fst v₁ f) ≫ h₁ := by
       rw [← Category.assoc, Iso.hom_inv_id, Category.id_comp]
     refine Eq.trans ?_ hzu
-    change ((pullbackRightPullbackFstIso v₁ f c).hom ≫
+    show ((pullbackRightPullbackFstIso v₁ f c).hom ≫
       (pullbackRightPullbackFstIso v₁ f c).inv ≫ pullback.snd c (pullback.fst v₁ f) ≫
         h₁).base r = h₁.base z
     rw [hcomp]
-    change h₁.base ((pullback.snd c (pullback.fst v₁ f)).base r) = h₁.base z
+    show h₁.base ((pullback.snd c (pullback.fst v₁ f)).base r) = h₁.base z
     rw [hr₂]
   · -- the morphism lies over `X`
     rw [Category.assoc, Category.assoc, hh₁, ← pullbackRightPullbackFstIso_hom_snd v₁ f c,

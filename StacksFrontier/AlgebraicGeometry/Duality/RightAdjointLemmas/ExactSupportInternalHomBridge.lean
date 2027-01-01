@@ -159,13 +159,11 @@ def internalHomComparison :
   ⟨internalHomComparisonVal S F⟩
 
 /-- The comparison is invertible on sections over every open: it is the identity map. -/
-theorem isIso_internalHomSectionsComparison (U : (Opens S.X)ᵒᵖ) :
+instance isIso_internalHomSectionsComparison (U : (Opens S.X)ᵒᵖ) :
     IsIso (internalHomSectionsComparison S F U) :=
   inferInstanceAs (IsIso (LinearEquiv.ofBijective
     (ModuleCat.Hom.hom (internalHomSectionsComparison S F U))
     Function.bijective_id).toModuleIso.hom)
-
-attribute [local instance] isIso_internalHomSectionsComparison
 
 /-- **The comparison of the two spellings is an isomorphism.** -/
 instance isIso_internalHomComparison : IsIso (internalHomComparison S F) := by

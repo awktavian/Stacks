@@ -98,14 +98,14 @@ theorem isIso_fromPreimage_of_le (p : F ⟶ G) {U W : Subfunctor G} (hUW : U ≤
   rw [isIso_iff_bijective]
   have hb := (isIso_iff_bijective ((W.fromPreimage p).app T)).1 inferInstance
   refine ⟨fun x y hxy => ?_, fun y => ?_⟩
-  · have h1 : p.app T x.val = p.app T y.val := congrArg Subtype.val hxy
-    have h : (W.fromPreimage p).app T ⟨x.val, hUW _ x.property⟩ =
-        (W.fromPreimage p).app T ⟨y.val, hUW _ y.property⟩ := Subtype.ext h1
+  · have h1 : p.app T x.1 = p.app T y.1 := congrArg Subtype.val hxy
+    have h : (W.fromPreimage p).app T ⟨x.1, hUW _ x.2⟩ =
+        (W.fromPreimage p).app T ⟨y.1, hUW _ y.2⟩ := Subtype.ext h1
     have h2 := congrArg Subtype.val (hb.1 h)
     exact Subtype.ext h2
-  · obtain ⟨x, hx⟩ := hb.2 ⟨y.val, hUW _ y.property⟩
-    have hpx : p.app T x.val = y.val := congrArg Subtype.val hx
-    exact ⟨⟨x.val, show p.app T x.val ∈ U.obj T from hpx ▸ y.property⟩, Subtype.ext hpx⟩
+  · obtain ⟨x, hx⟩ := hb.2 ⟨y.1, hUW _ y.2⟩
+    have hpx : p.app T x.1 = y.1 := congrArg Subtype.val hx
+    exact ⟨⟨x.1, show p.app T x.1 ∈ U.obj T from hpx ▸ y.2⟩, Subtype.ext hpx⟩
 
 /-- **A morphism `s` onto the preimage of `W`.**  If `p : F ⟶ G` is an isomorphism over `W` and
 `s : E ⟶ F` lies over an isomorphism `t : E ≅ W`, then `s` is an isomorphism of `E` onto the
@@ -148,10 +148,10 @@ private theorem disjoint_subspacePointSet_preimage {X Y : (BigFppfOver B S hS)�
 blowup `b : X' ⟶ X` of `X` in `Z` is an isomorphism over the open complement of `Z` (Stacks
 085T, part (1)), hence over any open subspace `U` whose points avoid `Z`. -/
 theorem isIso_fromPreimage_of_isBlowupAlong {X X' : AlgebraicSpaces B S hS}
-    {Z : ClosedSubspaces B S hS X.obj} {b : X' ⟶ X} (hb : IsBlowupAlong B S hS Z b)
-    (U : OpenSubspaces B S hS X.obj)
-    (hUZ : Disjoint (subspacePointSet B S hS X.obj U.val) (subspacePointSet B S hS X.obj Z.val)) :
-    IsIso (U.val.fromPreimage b.hom) := by
+    {Z : ClosedSubspaces B S hS X.1} {b : X' ⟶ X} (hb : IsBlowupAlong B S hS Z b)
+    (U : OpenSubspaces B S hS X.1)
+    (hUZ : Disjoint (subspacePointSet B S hS X.1 U.1) (subspacePointSet B S hS X.1 Z.1)) :
+    IsIso (U.1.fromPreimage b.hom) := by
   have := isIso_fromPreimage_openComplement hb
   exact Subfunctor.isIso_fromPreimage_of_le b.hom (le_openComplementOfClosedSubspace Z U hUZ)
 
@@ -159,12 +159,12 @@ theorem isIso_fromPreimage_of_isBlowupAlong {X X' : AlgebraicSpaces B S hS}
 blowup of `X` in `Z` and `φ : X ≅ A`, then `f ≫ φ` is the blowup of `A` in `φ(Z)`, the inverse
 image of `Z` along `φ⁻¹`. -/
 theorem IsBlowupAlong.comp_iso {X X' A : AlgebraicSpaces B S hS}
-    {Z : ClosedSubspaces B S hS X.obj} {f : X' ⟶ X} (hf : IsBlowupAlong B S hS Z f)
+    {Z : ClosedSubspaces B S hS X.1} {f : X' ⟶ X} (hf : IsBlowupAlong B S hS Z f)
     (φ : X ≅ A) : IsBlowupAlong B S hS (preimageClosedSubspace φ.inv Z) (f ≫ φ.hom) := by
   have hsq : IsPullback (f ≫ φ.hom) (𝟙 X') φ.inv f :=
     IsPullback.of_vert_isIso ⟨by rw [Category.assoc, Iso.hom_inv_id, Category.comp_id,
       Category.id_comp]⟩
-  exact IsBlowupAlong.of_isPullback_of_isFlat hsq (isFlat_of_isIso _ X'.property) Z _ rfl hf
+  exact IsBlowupAlong.of_isPullback_of_isFlat hsq (isFlat_of_isIso _ X'.2) Z _ rfl hf
 
 /-! ### Extending an admissible blowup from an open immersion -/
 
@@ -180,33 +180,32 @@ This is `AlgebraicGeometry.Space.exists_isAdmissibleBlowup_isPullback'` applied 
 isomorphism. -/
 theorem exists_isAdmissibleBlowup_isPullback_of_isOpenImmersion
     (hZ : B.Contains (⊤_ Scheme.{u})) {A T T' : AlgebraicSpaces B S hS}
-    (hAqc : IsQuasiCompactSpace B S hS A.obj) (hAqs : IsAbsolutelyQuasiSeparated B S hS hZ A.obj)
-    (U : OpenSubspaces B S hS A.obj) (hUqc : IsQuasiCompactSpace B S hS U.val.toFunctor)
-    (st : T ⟶ A) (hst : IsOpenImmersion B S hS st.hom) (hTqc : IsQuasiCompactSpace B S hS T.obj)
+    (hAqc : IsQuasiCompactSpace B S hS A.1) (hAqs : IsAbsolutelyQuasiSeparated B S hS hZ A.1)
+    (U : OpenSubspaces B S hS A.1) (hUqc : IsQuasiCompactSpace B S hS U.1.toFunctor)
+    (st : T ⟶ A) (hst : IsOpenImmersion B S hS st.hom) (hTqc : IsQuasiCompactSpace B S hS T.1)
     (d : T' ⟶ T)
     (hd : IsAdmissibleBlowup B S hS
-      ⟨U.val.preimage st.hom,
-          isOpenSubspace_preimage B S hS st.hom U.val A.property T.property U.property⟩ d) :
+      ⟨U.1.preimage st.hom, isOpenSubspace_preimage B S hS st.hom U.1 A.2 T.2 U.2⟩ d) :
     ∃ (A' : AlgebraicSpaces B S hS) (f : A' ⟶ A) (e : T' ⟶ A'),
       IsAdmissibleBlowup B S hS U f ∧ IsOpenImmersion B S hS e.hom ∧ IsPullback d e st f := by
   have : Mono st.hom := mono_of_isOpenImmersion B S hS _ hst
-  let V : OpenSubspaces B S hS A.obj :=
-    ⟨Subfunctor.range st.hom, isOpenSubspace_range_of_open B S hS st.hom T.property hst⟩
+  let V : OpenSubspaces B S hS A.1 :=
+    ⟨Subfunctor.range st.hom, isOpenSubspace_range_of_open B S hS st.hom T.2 hst⟩
   let φ : T ≅ openSubspace B S hS A V :=
     ObjectProperty.isoMk _ (asIso (Subfunctor.toRange st.hom))
-  have hφ : φ.inv.hom ≫ st.hom = V.val.ι := Subfunctor.inv_toRange_comp_of_mono st.hom
+  have hφ : φ.inv.hom ≫ st.hom = V.1.ι := Subfunctor.inv_toRange_comp_of_mono st.hom
   have hφ' : φ.hom ≫ openSubspaceι B S hS A V = st :=
     ObjectProperty.hom_ext _ (Subfunctor.toRange_ι st.hom)
-  have hVqc : IsQuasiCompactSpace B S hS V.val.toFunctor :=
+  have hVqc : IsQuasiCompactSpace B S hS V.1.toFunctor :=
     isQuasiCompactSpace_of_iso B S hS (asIso (Subfunctor.toRange st.hom)) hTqc
   obtain ⟨K, hKfp, hKdisj, hKb⟩ := hd
   have hb' : IsAdmissibleBlowup B S hS (openSubspaceRestrict B S hS A V U) (d ≫ φ.hom) := by
     refine ⟨preimageClosedSubspace φ.inv K, isFinitePresentation_ι_preimage φ.inv K hKfp, ?_,
       hKb.comp_iso φ⟩
-    have heq : U.val.preimage V.val.ι = (U.val.preimage st.hom).preimage φ.inv.hom := by
+    have heq : U.1.preimage V.1.ι = (U.1.preimage st.hom).preimage φ.inv.hom := by
       rw [← Subfunctor.preimage_comp, hφ]
-    change Disjoint (subspacePointSet B S hS _ (U.val.preimage V.val.ι))
-      (subspacePointSet B S hS _ (K.val.preimage φ.inv.hom))
+    show Disjoint (subspacePointSet B S hS _ (U.1.preimage V.1.ι))
+      (subspacePointSet B S hS _ (K.1.preimage φ.inv.hom))
     rw [heq]
     exact disjoint_subspacePointSet_preimage φ.inv.hom hKdisj
   obtain ⟨A', f, hf, e, hpb⟩ :=
@@ -294,11 +293,11 @@ as in `AlgebraicGeometry.Space.exists_isBlowupAlong_isOpenImmersion_strictTransf
 Stacks 0864 is `AlgebraicGeometry.Space.isBlowupAlong_strictTransform`. -/
 theorem exists_isBlowupAlong_isOpenImmersion_isBlowupAlong_preimage
     (hZ : B.Contains (⊤_ Scheme.{u})) {A X : AlgebraicSpaces B S hS} (p : X ⟶ A)
-    (U : OpenSubspaces B S hS A.obj)
-    (hAqc : IsQuasiCompactSpace B S hS A.obj) (hAqs : IsAbsolutelyQuasiSeparated B S hS hZ A.obj)
-    (hUqc : IsQuasiCompactSpace B S hS U.val.toFunctor)
+    (U : OpenSubspaces B S hS A.1)
+    (hAqc : IsQuasiCompactSpace B S hS A.1) (hAqs : IsAbsolutelyQuasiSeparated B S hS hZ A.1)
+    (hUqc : IsQuasiCompactSpace B S hS U.1.toFunctor)
     (hft : IsFiniteType B S hS p.hom) (hsep : IsSeparated B S hS p.hom)
-    (hiso : IsIso (pullback.snd p.hom U.val.ι))
+    (hiso : IsIso (pullback.snd p.hom U.1.ι))
     (h07VR : ∀ {X' Y' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (g : X' ⟶ Y'),
       IsAlgebraicSpace B S hS X' → IsAlgebraicSpace B S hS Y' → IsFinite B S hS g →
       IsQuasiCompactSpace B S hS Y' →
@@ -314,23 +313,23 @@ theorem exists_isBlowupAlong_isOpenImmersion_isBlowupAlong_preimage
       ∃ (X' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (f' : X' ⟶ Y) (i : X ⟶ X'),
         IsAlgebraicSpace B S hS X' ∧ IsSeparated B S hS f' ∧
           IsFinitePresentation B S hS f' ∧ IsClosedImmersion B S hS i ∧ i ≫ f' = f) :
-    ∃ (A' T : AlgebraicSpaces B S hS) (b : A' ⟶ A) (Z : ClosedSubspaces B S hS A.obj)
+    ∃ (A' T : AlgebraicSpaces B S hS) (b : A' ⟶ A) (Z : ClosedSubspaces B S hS A.1)
       (st : T ⟶ A') (c : T ⟶ X),
-      IsFinitePresentation B S hS Z.val.ι ∧
-        Disjoint (subspacePointSet B S hS A.obj U.val) (subspacePointSet B S hS A.obj Z.val) ∧
-          IsBlowupAlong B S hS Z b ∧ IsSchemeTheoreticallyDense B S hS (U.val.preimage b.hom) ∧
+      IsFinitePresentation B S hS Z.1.ι ∧
+        Disjoint (subspacePointSet B S hS A.1 U.1) (subspacePointSet B S hS A.1 Z.1) ∧
+          IsBlowupAlong B S hS Z b ∧ IsSchemeTheoreticallyDense B S hS (U.1.preimage b.hom) ∧
             IsOpenImmersion B S hS st.hom ∧
               IsBlowupAlong B S hS (preimageClosedSubspace p Z) c ∧ st ≫ b = c ≫ p := by
   obtain ⟨A', b, Z, hZfp, hUZ, hb, hdense, hopen⟩ :=
     exists_isBlowupAlong_isOpenImmersion_strictTransformSpaceToBlowUp hZ p U hAqc hAqs hUqc hft
       hsep hiso h07VR h0873
-  refine ⟨A', strictTransformSpace B S hS p b (Z.val.preimage b.hom), b, Z,
-    strictTransformSpaceToBlowUp B S hS p b (Z.val.preimage b.hom),
-    strictTransformSpaceι B S hS p b (Z.val.preimage b.hom) ≫
+  refine ⟨A', strictTransformSpace B S hS p b (Z.1.preimage b.hom), b, Z,
+    strictTransformSpaceToBlowUp B S hS p b (Z.1.preimage b.hom),
+    strictTransformSpaceι B S hS p b (Z.1.preimage b.hom) ≫
       strictTransformPullbackToSource B S hS p b,
     hZfp, hUZ, hb, hdense, hopen, isBlowupAlong_strictTransform B S hS p b Z hb, ?_⟩
   rw [Category.assoc, Category.assoc]
-  exact congrArg (fun k => strictTransformSpaceι B S hS p b (Z.val.preimage b.hom) ≫ k)
+  exact congrArg (fun k => strictTransformSpaceι B S hS p b (Z.1.preimage b.hom) ≫ k)
     (AlgebraicSpaces.isPullback_fiberProduct B S hS p b).w.symm
 
 /-! ### Stacks 088Q -/
@@ -349,10 +348,10 @@ See the module documentation for the proof. -/
 theorem exists_isAdmissibleBlowup_isOpenImmersion_of_isOpenImmersion
     (hZ : B.Contains (⊤_ Scheme.{u})) {Y U X₁ X₂ : AlgebraicSpaces B S hS}
     (f₁ : X₁ ⟶ Y) (f₂ : X₂ ⟶ Y) (j₁ : U ⟶ X₁) (j₂ : U ⟶ X₂)
-    (hYqc : IsQuasiCompactSpace B S hS Y.obj) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj)
+    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
     (hj₁ : IsOpenImmersion B S hS j₁.hom) (hj₂ : IsOpenImmersion B S hS j₂.hom)
     (hj : j₁ ≫ f₁ = j₂ ≫ f₂)
-    (hUft : IsFiniteType B S hS (j₁ ≫ f₁).hom)
+    (hUft : IsFiniteType B S hS (j₁ ≫ f₁).hom) (hUsep : IsSeparated B S hS (j₁ ≫ f₁).hom)
     (hX₁ft : IsFiniteType B S hS f₁.hom) (hX₁sep : IsSeparated B S hS f₁.hom)
     (hX₂ft : IsFiniteType B S hS f₂.hom) (hX₂sep : IsSeparated B S hS f₂.hom)
     (h07VR : ∀ {X' Y' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (g : X' ⟶ Y'),
@@ -373,9 +372,9 @@ theorem exists_isAdmissibleBlowup_isOpenImmersion_of_isOpenImmersion
     ∃ (X₁' X₂' X : AlgebraicSpaces B S hS) (b₁ : X₁' ⟶ X₁) (b₂ : X₂' ⟶ X₂)
       (i₁ : X₁' ⟶ X) (i₂ : X₂' ⟶ X) (g : X ⟶ Y) (u₁ : U ⟶ X₁') (u₂ : U ⟶ X₂'),
       IsAdmissibleBlowup B S hS ⟨Subfunctor.range j₁.hom, @isOpenSubspace_range_of_open B S hS
-        _ _ j₁.hom (mono_of_isOpenImmersion B S hS _ hj₁) U.property hj₁⟩ b₁ ∧
+        _ _ j₁.hom (mono_of_isOpenImmersion B S hS _ hj₁) U.2 hj₁⟩ b₁ ∧
       IsAdmissibleBlowup B S hS ⟨Subfunctor.range j₂.hom, @isOpenSubspace_range_of_open B S hS
-        _ _ j₂.hom (mono_of_isOpenImmersion B S hS _ hj₂) U.property hj₂⟩ b₂ ∧
+        _ _ j₂.hom (mono_of_isOpenImmersion B S hS _ hj₂) U.2 hj₂⟩ b₂ ∧
       IsOpenImmersion B S hS i₁.hom ∧ IsOpenImmersion B S hS i₂.hom ∧
       IsSeparated B S hS g.hom ∧ IsFiniteType B S hS g.hom ∧
       i₁ ≫ g = b₁ ≫ f₁ ∧ i₂ ≫ g = b₂ ≫ f₂ ∧
@@ -384,35 +383,35 @@ theorem exists_isAdmissibleBlowup_isOpenImmersion_of_isOpenImmersion
   let : HasSheafify (BigFppfOver.topology B S hS) (Type u) := hasSheafify_bigFppfOver B S hS
   have : Mono j₁.hom := mono_of_isOpenImmersion B S hS _ hj₁
   have : Mono j₂.hom := mono_of_isOpenImmersion B S hS _ hj₂
-  set U₁ : OpenSubspaces B S hS X₁.obj :=
-    ⟨Subfunctor.range j₁.hom, isOpenSubspace_range_of_open B S hS j₁.hom U.property hj₁⟩ with hU₁def
-  set U₂ : OpenSubspaces B S hS X₂.obj :=
-    ⟨Subfunctor.range j₂.hom, isOpenSubspace_range_of_open B S hS j₂.hom U.property hj₂⟩ with hU₂def
+  set U₁ : OpenSubspaces B S hS X₁.1 :=
+    ⟨Subfunctor.range j₁.hom, isOpenSubspace_range_of_open B S hS j₁.hom U.2 hj₁⟩ with hU₁def
+  set U₂ : OpenSubspaces B S hS X₂.1 :=
+    ⟨Subfunctor.range j₂.hom, isOpenSubspace_range_of_open B S hS j₂.hom U.2 hj₂⟩ with hU₂def
   -- Quasi-compactness and quasi-separatedness.
-  have hUqc : IsQuasiCompactSpace B S hS U.obj :=
-    isQuasiCompactSpace_of_iso B S hS (asIso (pullback.snd (𝟙 Y.obj) (j₁ ≫ f₁).hom))
-      (hUft.2 Y.obj Y.property hYqc (𝟙 Y.obj))
-  have hX₁qc : IsQuasiCompactSpace B S hS X₁.obj :=
-    isQuasiCompactSpace_of_iso B S hS (asIso (pullback.snd (𝟙 Y.obj) f₁.hom))
-      (hX₁ft.2 Y.obj Y.property hYqc (𝟙 Y.obj))
-  have hX₂qc : IsQuasiCompactSpace B S hS X₂.obj :=
-    isQuasiCompactSpace_of_iso B S hS (asIso (pullback.snd (𝟙 Y.obj) f₂.hom))
-      (hX₂ft.2 Y.obj Y.property hYqc (𝟙 Y.obj))
-  have hX₁qs : IsAbsolutelyQuasiSeparated B S hS hZ X₁.obj :=
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ X₁.property hYqs
+  have hUqc : IsQuasiCompactSpace B S hS U.1 :=
+    isQuasiCompactSpace_of_iso B S hS (asIso (pullback.snd (𝟙 Y.1) (j₁ ≫ f₁).hom))
+      (hUft.2 Y.1 Y.2 hYqc (𝟙 Y.1))
+  have hX₁qc : IsQuasiCompactSpace B S hS X₁.1 :=
+    isQuasiCompactSpace_of_iso B S hS (asIso (pullback.snd (𝟙 Y.1) f₁.hom))
+      (hX₁ft.2 Y.1 Y.2 hYqc (𝟙 Y.1))
+  have hX₂qc : IsQuasiCompactSpace B S hS X₂.1 :=
+    isQuasiCompactSpace_of_iso B S hS (asIso (pullback.snd (𝟙 Y.1) f₂.hom))
+      (hX₂ft.2 Y.1 Y.2 hYqc (𝟙 Y.1))
+  have hX₁qs : IsAbsolutelyQuasiSeparated B S hS hZ X₁.1 :=
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ X₁.2 hYqs
       (isQuasiSeparated_of_isSeparated B S hS hX₁sep)
-  have hX₂qs : IsAbsolutelyQuasiSeparated B S hS hZ X₂.obj :=
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ X₂.property hYqs
+  have hX₂qs : IsAbsolutelyQuasiSeparated B S hS hZ X₂.1 :=
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ X₂.2 hYqs
       (isQuasiSeparated_of_isSeparated B S hS hX₂sep)
-  have hU₁qc : IsQuasiCompactSpace B S hS U₁.val.toFunctor :=
+  have hU₁qc : IsQuasiCompactSpace B S hS U₁.1.toFunctor :=
     isQuasiCompactSpace_of_iso B S hS (asIso (Subfunctor.toRange j₁.hom)) hUqc
-  have hU₂qc : IsQuasiCompactSpace B S hS U₂.val.toFunctor :=
+  have hU₂qc : IsQuasiCompactSpace B S hS U₂.1.toFunctor :=
     isQuasiCompactSpace_of_iso B S hS (asIso (Subfunctor.toRange j₂.hom)) hUqc
   -- The scheme-theoretic image `X₁₂` of `U` in `X₁ ×_Y X₂`.
   have hjh : j₁.hom ≫ f₁.hom = j₂.hom ≫ f₂.hom := congrArg (fun k => k.hom) hj
   have hP : IsAlgebraicSpace B S hS (pullback f₁.hom f₂.hom) :=
-    AlgebraicGeometry.isAlgebraicSpace_pullback B S hS _ _ X₁.property X₂.property Y.property
-  set s : U.obj ⟶ pullback f₁.hom f₂.hom := pullback.lift j₁.hom j₂.hom hjh with hsdef
+    AlgebraicGeometry.isAlgebraicSpace_pullback B S hS _ _ X₁.2 X₂.2 Y.2
+  set s : U.1 ⟶ pullback f₁.hom f₂.hom := pullback.lift j₁.hom j₂.hom hjh with hsdef
   set Zs := schemeTheoreticImageSubfunctor B S hS s with hZsdef
   have hZs : IsClosedSubspace B S hS Zs :=
     isClosedSubspace_schemeTheoreticImageSubfunctor B S hS s hP
@@ -420,17 +419,17 @@ theorem exists_isAdmissibleBlowup_isOpenImmersion_of_isOpenImmersion
   let p₁ : X₁₂ ⟶ X₁ := ObjectProperty.homMk (Zs.ι ≫ pullback.fst f₁.hom f₂.hom)
   let p₂ : X₁₂ ⟶ X₂ := ObjectProperty.homMk (Zs.ι ≫ pullback.snd f₁.hom f₂.hom)
   have hpw : p₁ ≫ f₁ = p₂ ≫ f₂ := ObjectProperty.hom_ext _ (by
-    change (Zs.ι ≫ pullback.fst f₁.hom f₂.hom) ≫ f₁.hom =
+    show (Zs.ι ≫ pullback.fst f₁.hom f₂.hom) ≫ f₁.hom =
       (Zs.ι ≫ pullback.snd f₁.hom f₂.hom) ≫ f₂.hom
     rw [Category.assoc, Category.assoc, pullback.condition])
   let sU : U ⟶ X₁₂ :=
     ObjectProperty.homMk (Subfunctor.lift s (range_le_schemeTheoreticImageSubfunctor B S hS s))
   have hsU₁ : sU ≫ p₁ = j₁ := ObjectProperty.hom_ext _ (by
-    change Subfunctor.lift s (range_le_schemeTheoreticImageSubfunctor B S hS s) ≫ Zs.ι ≫
+    show Subfunctor.lift s (range_le_schemeTheoreticImageSubfunctor B S hS s) ≫ Zs.ι ≫
       pullback.fst f₁.hom f₂.hom = j₁.hom
     rw [Subfunctor.lift_ι_assoc, hsdef, pullback.lift_fst])
   have hsU₂ : sU ≫ p₂ = j₂ := ObjectProperty.hom_ext _ (by
-    change Subfunctor.lift s (range_le_schemeTheoreticImageSubfunctor B S hS s) ≫ Zs.ι ≫
+    show Subfunctor.lift s (range_le_schemeTheoreticImageSubfunctor B S hS s) ≫ Zs.ι ≫
       pullback.snd f₁.hom f₂.hom = j₂.hom
     rw [Subfunctor.lift_ι_assoc, hsdef, pullback.lift_snd])
   -- The projections are separated and of finite type, and isomorphisms over `U` (Stacks 0CP3).
@@ -446,32 +445,28 @@ theorem exists_isAdmissibleBlowup_isOpenImmersion_of_isOpenImmersion
     isSeparated_pullbackSnd B S hS f₂.hom hX₁sep
   have hZs_ft : IsFiniteType B S hS Zs.ι := isFiniteType_of_isClosedImmersion B S hS _ hZs.2
   have hZs_sep : IsSeparated B S hS Zs.ι := isSeparated_of_isClosedImmersion B S hS _ hZs.2
-  have hp₁ft : IsFiniteType B S hS p₁.hom :=
-    isFiniteType_comp' B S hS _ _ hP X₁.property hZs_ft hfst_ft
-  have hp₂ft : IsFiniteType B S hS p₂.hom :=
-    isFiniteType_comp' B S hS _ _ hP X₂.property hZs_ft hsnd_ft
+  have hp₁ft : IsFiniteType B S hS p₁.hom := isFiniteType_comp' B S hS _ _ hP X₁.2 hZs_ft hfst_ft
+  have hp₂ft : IsFiniteType B S hS p₂.hom := isFiniteType_comp' B S hS _ _ hP X₂.2 hZs_ft hsnd_ft
   have hp₁sep : IsSeparated B S hS p₁.hom := isSeparated_comp B S hS _ _ hZs_sep hfst_sep
   have hp₂sep : IsSeparated B S hS p₂.hom := isSeparated_comp B S hS _ _ hZs_sep hsnd_sep
-  have hX₁₂qc : IsQuasiCompactSpace B S hS X₁₂.obj :=
-    isQuasiCompactSpace_source_of_isQuasiCompact B S hS X₁.property hX₁qc hp₁ft.2
-  have hrange : ∀ {E : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (t : E ⟶ U.obj) [Epi t],
+  have hX₁₂qc : IsQuasiCompactSpace B S hS X₁₂.1 :=
+    isQuasiCompactSpace_source_of_isQuasiCompact B S hS X₁.2 hX₁qc hp₁ft.2
+  have hrange : ∀ {E : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (t : E ⟶ U.1) [Epi t],
       schemeTheoreticImageSubfunctor B S hS (t ≫ s) = Zs := by
     intro E t _
     simp only [hZsdef, schemeTheoreticImageSubfunctor]
     rw [Subfunctor.range_comp, Subfunctor.range_eq_top t, Subfunctor.image_top]
-  have hiso₁ : IsIso (pullback.snd p₁.hom U₁.val.ι) := by
-    have h := isIso_pullback_snd_schemeTheoreticImageSubfunctor_comp_of_section B S hS hP
-      X₁.property
-      (pullback.fst f₁.hom f₂.hom) hfst_sep U₁.val U₁.property
-      (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X₁.property hX₁qs hU₁qc U₁.val.ι)
+  have hiso₁ : IsIso (pullback.snd p₁.hom U₁.1.ι) := by
+    have h := isIso_pullback_snd_schemeTheoreticImageSubfunctor_comp_of_section B S hS hP X₁.2
+      (pullback.fst f₁.hom f₂.hom) hfst_sep U₁.1 U₁.2
+      (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X₁.2 hX₁qs hU₁qc U₁.1.ι)
       (inv (Subfunctor.toRange j₁.hom) ≫ s)
       (by rw [Category.assoc, hsdef, pullback.lift_fst, Subfunctor.inv_toRange_comp_of_mono])
     rwa [hrange] at h
-  have hiso₂ : IsIso (pullback.snd p₂.hom U₂.val.ι) := by
-    have h := isIso_pullback_snd_schemeTheoreticImageSubfunctor_comp_of_section B S hS hP
-      X₂.property
-      (pullback.snd f₁.hom f₂.hom) hsnd_sep U₂.val U₂.property
-      (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X₂.property hX₂qs hU₂qc U₂.val.ι)
+  have hiso₂ : IsIso (pullback.snd p₂.hom U₂.1.ι) := by
+    have h := isIso_pullback_snd_schemeTheoreticImageSubfunctor_comp_of_section B S hS hP X₂.2
+      (pullback.snd f₁.hom f₂.hom) hsnd_sep U₂.1 U₂.2
+      (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X₂.2 hX₂qs hU₂qc U₂.1.ι)
       (inv (Subfunctor.toRange j₂.hom) ≫ s)
       (by rw [Category.assoc, hsdef, pullback.lift_snd, Subfunctor.inv_toRange_comp_of_mono])
     rwa [hrange] at h
@@ -487,11 +482,10 @@ theorem exists_isAdmissibleBlowup_isOpenImmersion_of_isOpenImmersion
     obtain ⟨ψ, hψ⟩ := Subfunctor.exists_iso_preimage_of_isIso_fromPreimage p.hom
       (Subfunctor.range j.hom) sU.hom (Subfunctor.toRange j.hom)
       (by rw [Subfunctor.toRange_ι]; exact congrArg (fun k => k.hom) hsj)
-    rw [← hψ, Subfunctor.range_comp,
-      @Subfunctor.range_eq_top _ _ _ _ ψ.hom (IsIso.epi_of_iso _), Subfunctor.image_top,
+    rw [← hψ, Subfunctor.range_comp, Subfunctor.range_eq_top ψ.hom, Subfunctor.image_top,
       Subfunctor.range_ι]
-  have hO₁ : U₁.val.preimage p₁.hom = Subfunctor.range sU.hom := hO p₁ j₁ U₁.property hiso₁ hsU₁
-  have hO₂ : U₂.val.preimage p₂.hom = Subfunctor.range sU.hom := hO p₂ j₂ U₂.property hiso₂ hsU₂
+  have hO₁ : U₁.1.preimage p₁.hom = Subfunctor.range sU.hom := hO p₁ j₁ U₁.2 hiso₁ hsU₁
+  have hO₂ : U₂.1.preimage p₂.hom = Subfunctor.range sU.hom := hO p₂ j₂ U₂.2 hiso₂ hsU₂
   -- Stacks 087F and 0864 on each side.
   obtain ⟨A₁, T₁, a₁, Zc₁, st₁, c₁, hZc₁fp, hU₁Zc₁, ha₁, hd₁, hst₁, hc₁, hsq₁⟩ :=
     exists_isBlowupAlong_isOpenImmersion_isBlowupAlong_preimage hZ p₁ U₁ hX₁qc hX₁qs hU₁qc
@@ -502,14 +496,14 @@ theorem exists_isAdmissibleBlowup_isOpenImmersion_of_isOpenImmersion
   -- The two centres on `X₁₂`, both away from `U`.
   set K₁ := preimageClosedSubspace p₁ Zc₁ with hK₁def
   set K₂ := preimageClosedSubspace p₂ Zc₂ with hK₂def
-  have hK₁fp : IsFinitePresentation B S hS K₁.val.ι := isFinitePresentation_ι_preimage p₁ Zc₁ hZc₁fp
-  have hK₂fp : IsFinitePresentation B S hS K₂.val.ι := isFinitePresentation_ι_preimage p₂ Zc₂ hZc₂fp
-  have hOK₁ : Disjoint (subspacePointSet B S hS X₁₂.obj (Subfunctor.range sU.hom))
-      (subspacePointSet B S hS X₁₂.obj K₁.val) := by
+  have hK₁fp : IsFinitePresentation B S hS K₁.1.ι := isFinitePresentation_ι_preimage p₁ Zc₁ hZc₁fp
+  have hK₂fp : IsFinitePresentation B S hS K₂.1.ι := isFinitePresentation_ι_preimage p₂ Zc₂ hZc₂fp
+  have hOK₁ : Disjoint (subspacePointSet B S hS X₁₂.1 (Subfunctor.range sU.hom))
+      (subspacePointSet B S hS X₁₂.1 K₁.1) := by
     rw [← hO₁]
     exact disjoint_subspacePointSet_preimage p₁.hom hU₁Zc₁
-  have hOK₂ : Disjoint (subspacePointSet B S hS X₁₂.obj (Subfunctor.range sU.hom))
-      (subspacePointSet B S hS X₁₂.obj K₂.val) := by
+  have hOK₂ : Disjoint (subspacePointSet B S hS X₁₂.1 (Subfunctor.range sU.hom))
+      (subspacePointSet B S hS X₁₂.1 K₂.1) := by
     rw [← hO₂]
     exact disjoint_subspacePointSet_preimage p₂.hom hU₂Zc₂
   -- The blowup `X₁₂'` of `X₁₂` in `K₁ + K₂` dominates both strict transforms (Stacks 085Y).
@@ -533,47 +527,43 @@ theorem exists_isAdmissibleBlowup_isOpenImmersion_of_isOpenImmersion
     isProper_of_isBlowupAlong_of_isFinitePresentation B S hS Zc₁ a₁ hZc₁fp ha₁
   have ha₂p : IsProper B S hS a₂.hom :=
     isProper_of_isBlowupAlong_of_isFinitePresentation B S hS Zc₂ a₂ hZc₂fp ha₂
-  have hA₁qc : IsQuasiCompactSpace B S hS A₁.obj :=
-    isQuasiCompactSpace_source_of_isQuasiCompact B S hS X₁.property hX₁qc ha₁p.2.1.2
-  have hA₂qc : IsQuasiCompactSpace B S hS A₂.obj :=
-    isQuasiCompactSpace_source_of_isQuasiCompact B S hS X₂.property hX₂qc ha₂p.2.1.2
-  have hA₁qs : IsAbsolutelyQuasiSeparated B S hS hZ A₁.obj :=
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ A₁.property hX₁qs
+  have hA₁qc : IsQuasiCompactSpace B S hS A₁.1 :=
+    isQuasiCompactSpace_source_of_isQuasiCompact B S hS X₁.2 hX₁qc ha₁p.2.1.2
+  have hA₂qc : IsQuasiCompactSpace B S hS A₂.1 :=
+    isQuasiCompactSpace_source_of_isQuasiCompact B S hS X₂.2 hX₂qc ha₂p.2.1.2
+  have hA₁qs : IsAbsolutelyQuasiSeparated B S hS hZ A₁.1 :=
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ A₁.2 hX₁qs
       (isQuasiSeparated_of_isSeparated B S hS ha₁p.1)
-  have hA₂qs : IsAbsolutelyQuasiSeparated B S hS hZ A₂.obj :=
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ A₂.property hX₂qs
+  have hA₂qs : IsAbsolutelyQuasiSeparated B S hS hZ A₂.1 :=
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ A₂.2 hX₂qs
       (isQuasiSeparated_of_isSeparated B S hS ha₂p.1)
-  have hT₁qc : IsQuasiCompactSpace B S hS T₁.obj :=
-    isQuasiCompactSpace_source_of_isQuasiCompact B S hS X₁₂.property hX₁₂qc hc₁p.2.1.2
-  have hT₂qc : IsQuasiCompactSpace B S hS T₂.obj :=
-    isQuasiCompactSpace_source_of_isQuasiCompact B S hS X₁₂.property hX₁₂qc hc₂p.2.1.2
-  set V₁ : OpenSubspaces B S hS A₁.obj :=
-    ⟨U₁.val.preimage a₁.hom,
-        isOpenSubspace_preimage B S hS a₁.hom U₁.val X₁.property A₁.property
-        U₁.property⟩ with hV₁def
-  set V₂ : OpenSubspaces B S hS A₂.obj :=
-    ⟨U₂.val.preimage a₂.hom,
-        isOpenSubspace_preimage B S hS a₂.hom U₂.val X₂.property A₂.property
-        U₂.property⟩ with hV₂def
-  have hV₁qc : IsQuasiCompactSpace B S hS V₁.val.toFunctor := by
+  have hT₁qc : IsQuasiCompactSpace B S hS T₁.1 :=
+    isQuasiCompactSpace_source_of_isQuasiCompact B S hS X₁₂.2 hX₁₂qc hc₁p.2.1.2
+  have hT₂qc : IsQuasiCompactSpace B S hS T₂.1 :=
+    isQuasiCompactSpace_source_of_isQuasiCompact B S hS X₁₂.2 hX₁₂qc hc₂p.2.1.2
+  set V₁ : OpenSubspaces B S hS A₁.1 :=
+    ⟨U₁.1.preimage a₁.hom, isOpenSubspace_preimage B S hS a₁.hom U₁.1 X₁.2 A₁.2 U₁.2⟩ with hV₁def
+  set V₂ : OpenSubspaces B S hS A₂.1 :=
+    ⟨U₂.1.preimage a₂.hom, isOpenSubspace_preimage B S hS a₂.hom U₂.1 X₂.2 A₂.2 U₂.2⟩ with hV₂def
+  have hV₁qc : IsQuasiCompactSpace B S hS V₁.1.toFunctor := by
     have := isIso_fromPreimage_of_isBlowupAlong ha₁ U₁ hU₁Zc₁
-    exact isQuasiCompactSpace_of_iso B S hS (asIso (U₁.val.fromPreimage a₁.hom)).symm hU₁qc
-  have hV₂qc : IsQuasiCompactSpace B S hS V₂.val.toFunctor := by
+    exact isQuasiCompactSpace_of_iso B S hS (asIso (U₁.1.fromPreimage a₁.hom)).symm hU₁qc
+  have hV₂qc : IsQuasiCompactSpace B S hS V₂.1.toFunctor := by
     have := isIso_fromPreimage_of_isBlowupAlong ha₂ U₂ hU₂Zc₂
-    exact isQuasiCompactSpace_of_iso B S hS (asIso (U₂.val.fromPreimage a₂.hom)).symm hU₂qc
-  have hadm : ∀ {X A T T' : AlgebraicSpaces B S hS} {Uk : OpenSubspaces B S hS X.obj}
-      {K : ClosedSubspaces B S hS X₁₂.obj} (p : X₁₂ ⟶ X) (a : A ⟶ X) (st : T ⟶ A) (c : T ⟶ X₁₂)
-      (d : T' ⟶ T) (V : OpenSubspaces B S hS A.obj), V.val = Uk.val.preimage a.hom →
-      Uk.val.preimage p.hom = Subfunctor.range sU.hom → st.hom ≫ a.hom = c.hom ≫ p.hom →
-      IsFinitePresentation B S hS K.val.ι →
-      Disjoint (subspacePointSet B S hS X₁₂.obj (Subfunctor.range sU.hom))
-        (subspacePointSet B S hS X₁₂.obj K.val) →
+    exact isQuasiCompactSpace_of_iso B S hS (asIso (U₂.1.fromPreimage a₂.hom)).symm hU₂qc
+  have hadm : ∀ {X A T T' : AlgebraicSpaces B S hS} {Uk : OpenSubspaces B S hS X.1}
+      {K : ClosedSubspaces B S hS X₁₂.1} (p : X₁₂ ⟶ X) (a : A ⟶ X) (st : T ⟶ A) (c : T ⟶ X₁₂)
+      (d : T' ⟶ T) (V : OpenSubspaces B S hS A.1), V.1 = Uk.1.preimage a.hom →
+      Uk.1.preimage p.hom = Subfunctor.range sU.hom → st.hom ≫ a.hom = c.hom ≫ p.hom →
+      IsFinitePresentation B S hS K.1.ι →
+      Disjoint (subspacePointSet B S hS X₁₂.1 (Subfunctor.range sU.hom))
+        (subspacePointSet B S hS X₁₂.1 K.1) →
       IsBlowupAlong B S hS (preimageClosedSubspace c K) d →
-      IsAdmissibleBlowup B S hS ⟨V.val.preimage st.hom,
-        isOpenSubspace_preimage B S hS st.hom V.val A.property T.property V.property⟩ d := by
+      IsAdmissibleBlowup B S hS ⟨V.1.preimage st.hom,
+        isOpenSubspace_preimage B S hS st.hom V.1 A.2 T.2 V.2⟩ d := by
     intro X A T T' Uk K p a st c d V hV hO hsq hfp hdisj hd
     refine ⟨preimageClosedSubspace c K, isFinitePresentation_ι_preimage c K hfp, ?_, hd⟩
-    have heq : V.val.preimage st.hom = (Subfunctor.range sU.hom).preimage c.hom := by
+    have heq : V.1.preimage st.hom = (Subfunctor.range sU.hom).preimage c.hom := by
       rw [hV, ← hO, ← Subfunctor.preimage_comp, ← Subfunctor.preimage_comp, hsq]
     have := disjoint_subspacePointSet_preimage c.hom hdisj
     rw [← heq] at this
@@ -596,12 +586,12 @@ theorem exists_isAdmissibleBlowup_isOpenImmersion_of_isOpenImmersion
   have hUlift : IsPullbackDefined B S hS sU (sumClosedSubspaces B S hS X₁₂ K₁ K₂) := by
     refine isEffectiveCartierDivisor_of_isEmpty_points B S hS U _
       (isEmpty_points_preimage_of_disjoint_range B S hS sU.hom _ ?_)
-    change Disjoint _ (subspacePointSet B S hS X₁₂.obj (sumClosedSubspaces B S hS X₁₂ K₁ K₂).val)
+    show Disjoint _ (subspacePointSet B S hS X₁₂.1 (sumClosedSubspaces B S hS X₁₂ K₁ K₂).1)
     rw [subspacePointSet_sumClosedSubspaces]
-    have hsub : Set.range (pointsMap B S hS U.obj sU.hom) ⊆
-        subspacePointSet B S hS X₁₂.obj (Subfunctor.range sU.hom) := by
+    have hsub : Set.range (pointsMap B S hS U.1 sU.hom) ⊆
+        subspacePointSet B S hS X₁₂.1 (Subfunctor.range sU.hom) := by
       rintro _ ⟨x, rfl⟩
-      refine ⟨pointsMap B S hS U.obj (Subfunctor.toRange sU.hom) x, ?_⟩
+      refine ⟨pointsMap B S hS U.1 (Subfunctor.toRange sU.hom) x, ?_⟩
       rw [← pointsMap_comp_apply, Subfunctor.toRange_ι]
     exact Disjoint.mono_left hsub (Disjoint.union_right hOK₁ hOK₂)
   obtain ⟨lU, hlU, -⟩ := hβ.existsUnique_lift sU hUlift
@@ -619,7 +609,7 @@ theorem exists_isAdmissibleBlowup_isOpenImmersion_of_isOpenImmersion
   have hU' : ∀ {X X' : AlgebraicSpaces B S hS} (b : X' ⟶ X) (j : U ⟶ X) (v : U ⟶ X')
       [Mono j.hom] (hU : IsOpenSubspace B S hS (Subfunctor.range j.hom)),
       IsAdmissibleBlowup B S hS ⟨Subfunctor.range j.hom, hU⟩ b → v ≫ b = j →
-        ∃ ψ : U.obj ≅ ((Subfunctor.range j.hom).preimage b.hom).toFunctor,
+        ∃ ψ : U.1 ≅ ((Subfunctor.range j.hom).preimage b.hom).toFunctor,
           ψ.hom ≫ ((Subfunctor.range j.hom).preimage b.hom).ι = v.hom := by
     intro X X' b j v _ hU hb hvb
     obtain ⟨Kb, -, hKbU, hKb⟩ := hb
@@ -627,24 +617,24 @@ theorem exists_isAdmissibleBlowup_isOpenImmersion_of_isOpenImmersion
     exact Subfunctor.exists_iso_preimage_of_isIso_fromPreimage b.hom _ v.hom
       (Subfunctor.toRange j.hom)
       (by rw [Subfunctor.toRange_ι]; exact congrArg (fun k => k.hom) hvb)
-  obtain ⟨ψ₁, hψ₁⟩ := hU' (g₁ ≫ a₁) j₁ u₁ U₁.property hB₁ hu₁
-  obtain ⟨ψ₂, hψ₂⟩ := hU' (g₂ ≫ a₂) j₂ u₂ U₂.property hB₂ hu₂
+  obtain ⟨ψ₁, hψ₁⟩ := hU' (g₁ ≫ a₁) j₁ u₁ U₁.2 hB₁ hu₁
+  obtain ⟨ψ₂, hψ₂⟩ := hU' (g₂ ≫ a₂) j₂ u₂ U₂.2 hB₂ hu₂
   have hu₁o : IsOpenImmersion B S hS u₁.hom := by
     rw [← hψ₁]
     exact isOpenImmersion_comp B S hS _ _ (isOpenImmersion_of_isIso B S hS _)
-      (isOpenSubspace_preimage B S hS _ U₁.val X₁.property X₁'.property U₁.property).2
+      (isOpenSubspace_preimage B S hS _ U₁.1 X₁.2 X₁'.2 U₁.2).2
   have hu₂o : IsOpenImmersion B S hS u₂.hom := by
     rw [← hψ₂]
     exact isOpenImmersion_comp B S hS _ _ (isOpenImmersion_of_isIso B S hS _)
-      (isOpenSubspace_preimage B S hS _ U₂.val X₂.property X₂'.property U₂.property).2
-  have hD : IsSchemeTheoreticallyDense B S hS (U₁.val.preimage (g₁ ≫ a₁).hom) := by
+      (isOpenSubspace_preimage B S hS _ U₂.1 X₂.2 X₂'.2 U₂.2).2
+  have hD : IsSchemeTheoreticallyDense B S hS (U₁.1.preimage (g₁ ≫ a₁).hom) := by
     obtain ⟨Kg₁, -, -, hKg₁⟩ := hg₁
-    have h : IsSchemeTheoreticallyDense B S hS ((U₁.val.preimage a₁.hom).preimage g₁.hom) :=
+    have h : IsSchemeTheoreticallyDense B S hS ((U₁.1.preimage a₁.hom).preimage g₁.hom) :=
       isSchemeTheoreticallyDense_preimage_of_isBlowupAlong_of_isSchemeTheoreticallyDense
-        g₁ Kg₁ hKg₁ (U₁.val.preimage a₁.hom) hd₁
+        g₁ Kg₁ hKg₁ (U₁.1.preimage a₁.hom) hd₁
     rwa [← Subfunctor.preimage_comp] at h
-  have hDe : U₁.val.preimage (g₁ ≫ a₁).hom ≤ Subfunctor.range e₁.hom := by
-    calc U₁.val.preimage (g₁ ≫ a₁).hom = Subfunctor.range (U₁.val.preimage (g₁ ≫ a₁).hom).ι :=
+  have hDe : U₁.1.preimage (g₁ ≫ a₁).hom ≤ Subfunctor.range e₁.hom := by
+    calc U₁.1.preimage (g₁ ≫ a₁).hom = Subfunctor.range (U₁.1.preimage (g₁ ≫ a₁).hom).ι :=
           (Subfunctor.range_ι _).symm
       _ = Subfunctor.range (ψ₁.inv ≫ u₁.hom) := by rw [← hψ₁, Iso.inv_hom_id_assoc]
       _ ≤ Subfunctor.range u₁.hom := Subfunctor.range_comp_le _ _
@@ -656,24 +646,20 @@ theorem exists_isAdmissibleBlowup_isOpenImmersion_of_isOpenImmersion
   have hg₂p : IsProper B S hS g₂.hom := by
     obtain ⟨Kg₂, hKg₂fp, -, hKg₂⟩ := hg₂
     exact isProper_of_isBlowupAlong_of_isFinitePresentation B S hS Kg₂ g₂ hKg₂fp hKg₂
-  have hB₁p : IsProper B S hS (g₁ ≫
-      a₁).hom := isProper_comp B S hS X₁'.property A₁.property X₁.property _ _ hg₁p ha₁p
-  have hB₂p : IsProper B S hS (g₂ ≫
-      a₂).hom := isProper_comp B S hS X₂'.property A₂.property X₂.property _ _ hg₂p ha₂p
+  have hB₁p : IsProper B S hS (g₁ ≫ a₁).hom := isProper_comp B S hS X₁'.2 A₁.2 X₁.2 _ _ hg₁p ha₁p
+  have hB₂p : IsProper B S hS (g₂ ≫ a₂).hom := isProper_comp B S hS X₂'.2 A₂.2 X₂.2 _ _ hg₂p ha₂p
   set q₁ := (g₁ ≫ a₁) ≫ f₁ with hq₁def
   set q₂ := (g₂ ≫ a₂) ≫ f₂ with hq₂def
   have hq₁sep : IsSeparated B S hS q₁.hom := isSeparated_comp B S hS _ _ hB₁p.1 hX₁sep
   have hq₂sep : IsSeparated B S hS q₂.hom := isSeparated_comp B S hS _ _ hB₂p.1 hX₂sep
-  have hq₁ft : IsFiniteType B S hS q₁.hom :=
-    isFiniteType_comp' B S hS _ _ X₁.property Y.property hB₁p.2.1 hX₁ft
-  have hq₂ft : IsFiniteType B S hS q₂.hom :=
-    isFiniteType_comp' B S hS _ _ X₂.property Y.property hB₂p.2.1 hX₂ft
+  have hq₁ft : IsFiniteType B S hS q₁.hom := isFiniteType_comp' B S hS _ _ X₁.2 Y.2 hB₁p.2.1 hX₁ft
+  have hq₂ft : IsFiniteType B S hS q₂.hom := isFiniteType_comp' B S hS _ _ X₂.2 Y.2 hB₂p.2.1 hX₂ft
   have hw : e₁ ≫ q₁ = e₂ ≫ q₂ := by
     simp only [hq₁def, hq₂def, Category.assoc, reassoc_of% he₁B, reassoc_of% he₂B, hpw]
   have hwh : e₁.hom ≫ q₁.hom = e₂.hom ≫ q₂.hom := congrArg (fun k => k.hom) hw
   -- `X₁₂' ⟶ X₁' ×_Y X₂'` is a proper immersion, hence a closed immersion (Stacks 04NX).
   let qm : pullback q₁.hom q₂.hom ⟶ pullback f₁.hom f₂.hom :=
-    pullback.map q₁.hom q₂.hom f₁.hom f₂.hom (g₁ ≫ a₁).hom (g₂ ≫ a₂).hom (𝟙 Y.obj)
+    pullback.map q₁.hom q₂.hom f₁.hom f₂.hom (g₁ ≫ a₁).hom (g₂ ≫ a₂).hom (𝟙 Y.1)
       (Category.comp_id _) (Category.comp_id _)
   have hqm₁ : qm ≫ pullback.fst f₁.hom f₂.hom = pullback.fst q₁.hom q₂.hom ≫ (g₁ ≫ a₁).hom :=
     pullback.lift_fst _ _ _
@@ -689,8 +675,7 @@ theorem exists_isAdmissibleBlowup_isOpenImmersion_of_isOpenImmersion
   have hd₁p : IsProper B S hS d₁.hom :=
     isProper_of_isBlowupAlong_of_isFinitePresentation B S hS _ d₁
       (isFinitePresentation_ι_preimage c₁ K₂ hK₂fp) hd₁b
-  have hβp : IsProper B S hS β.hom :=
-    isProper_comp B S hS X₁₂'.property T₁.property X₁₂.property _ _ hd₁p hc₁p
+  have hβp : IsProper B S hS β.hom := isProper_comp B S hS X₁₂'.2 T₁.2 X₁₂.2 _ _ hd₁p hc₁p
   have hprop : IsProper B S hS (pullback.lift e₁.hom e₂.hom hwh ≫ qm) := by
     have heq : pullback.lift e₁.hom e₂.hom hwh ≫ qm = β.hom ≫ Zs.ι := by
       refine pullback.hom_ext ?_ ?_
@@ -699,11 +684,10 @@ theorem exists_isAdmissibleBlowup_isOpenImmersion_of_isOpenImmersion
       · rw [Category.assoc, hqm₂, pullback.lift_snd_assoc, Category.assoc]
         exact congrArg (fun k => k.hom) he₂B
     rw [heq]
-    exact isProper_comp B S hS X₁₂'.property X₁₂.property hP _ _ hβp
-      (isProper_of_isClosedImmersion B S hS X₁₂.property hP _ hZs.2)
+    exact isProper_comp B S hS X₁₂'.2 X₁₂.2 hP _ _ hβp
+      (isProper_of_isClosedImmersion B S hS X₁₂.2 hP _ hZs.2)
   have hc : IsClosedImmersion B S hS (pullback.lift e₁.hom e₂.hom hwh) :=
-    isClosedImmersion_lift_of_isProper X₁₂'.property X₁'.property X₂'.property Y.property hP hwh he₁
-      hq₂sep qm hqmsep hprop
+    isClosedImmersion_lift_of_isProper X₁₂'.2 X₁'.2 X₂'.2 Y.2 hP hwh he₁ hq₂sep qm hqmsep hprop
   -- Glue `X₁'` and `X₂'` along `X₁₂'` (Stacks 0DVJ).
   obtain ⟨W, i₁, i₂, hpo, hi₁, hi₂, Uw, ε, hi₂ε, hsqW⟩ :=
     exists_isPushout_isOpenImmersion_of_isOpenImmersion e₁ e₂ he₁ he₂
@@ -719,10 +703,10 @@ theorem exists_isAdmissibleBlowup_isOpenImmersion_of_isOpenImmersion
     refine isFiniteType_of_isElementaryDistinguishedSquare hZ hsqW g hYqc hYqs ?_ ?_
     · have heq : Uw.ι ≫ g.hom = ε.inv ≫ q₂.hom := by
         rw [← h₂]
-        change Uw.ι ≫ g.hom = ε.inv ≫ i₂.hom ≫ g.hom
+        show Uw.ι ≫ g.hom = ε.inv ≫ i₂.hom ≫ g.hom
         rw [hi₂ε, Category.assoc, Iso.inv_hom_id_assoc]
       rw [heq]
-      exact isFiniteType_comp' B S hS _ _ X₂'.property Y.property
+      exact isFiniteType_comp' B S hS _ _ X₂'.2 Y.2
         (isFiniteType_of_isClosedImmersion B S hS _ (isClosedImmersion_of_isIso B S hS _)) hq₂ft
     · rw [show i₁.hom ≫ g.hom = q₁.hom from congrArg (fun k => k.hom) h₁]
       exact hq₁ft

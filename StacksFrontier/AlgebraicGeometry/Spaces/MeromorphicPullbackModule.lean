@@ -128,7 +128,7 @@ noncomputable def regularSectionsLocalizationModule (F : (BigFppfOver B S hS)ᵒ
 
 section FractionRule
 
-variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (M : Modules.{u, u} B S hS Y.obj Y.property)
+variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (M : Modules.{u, u} B S hS Y.1 Y.2)
 
 /-- The `𝒪_Y(V)`-algebra structure on the sectionwise localization `𝒮_Y(V)⁻¹𝒪_Y(V)` carried by
 the change-of-rings presheaf: restriction of scalars along the component of
@@ -145,13 +145,13 @@ attribute [local instance] chartLocalizationAlgebra
 
 /-- Pullback of the numerator: the chart component of the unit of the Stacks 03D7 adjunction
 over a chart diagram, as an additive map of sections. -/
-noncomputable def chartNumeratorPullback (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
+noncomputable def chartNumeratorPullback (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
     M.val.obj (op d.V) →+ ((modulePullback B S hS f).obj M).val.obj (op d.U) :=
   AddMonoidHom.mk' ((modulePullbackChartFMap B S hS f M).app d)
     ((modulePullbackChartFMap B S hS f M).map_add d)
 
 /-- The numerator pullback is the chart component of the unit of the Stacks 03D7 adjunction. -/
-@[simp] theorem chartNumeratorPullback_apply (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+@[simp] theorem chartNumeratorPullback_apply (d : ChartDiagram B S hS X.1 Y.1 f.hom)
     (m : M.val.obj (op d.V)) :
     chartNumeratorPullback B S hS f M d m =
       (modulePullbackChartFMap B S hS f M).app d m :=
@@ -159,8 +159,8 @@ noncomputable def chartNumeratorPullback (d : ChartDiagram B S hS X.obj Y.obj f.
 
 /-- The numerator pullback is semilinear over the pullback of regular functions along the
 vertical scheme morphism of the diagram. -/
-theorem chartNumeratorPullback_smul (d : ChartDiagram B S hS X.obj Y.obj f.hom)
-    (r : chartRing B S hS Y.obj Y.property d.V) (m : M.val.obj (op d.V)) :
+theorem chartNumeratorPullback_smul (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+    (r : chartRing B S hS Y.1 Y.2 d.V) (m : M.val.obj (op d.V)) :
     chartNumeratorPullback B S hS f M d (r • m) =
       chartDiagramRestrict B S hS f d r • chartNumeratorPullback B S hS f M d m :=
   (modulePullbackChartFMap B S hS f M).map_smul d r m
@@ -170,16 +170,15 @@ tensor product: pulling a regular function back and then viewing it as a fractio
 as a fraction and then applying the fraction rule. -/
 theorem chartPullbackMeromorphicFunctions_algebraMap
     (hf : PullbacksMeromorphicSections B S hS f.hom)
-    (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
-    (chartPullbackMeromorphicFunctions B S hS X.property Y.property hf d).comp
-        (algebraMap (chartRing B S hS Y.obj Y.property d.V)
-          ((regularSectionsSubpresheaf B S hS Y.obj Y.property).localizationPresheaf.obj
-              (op d.V))) =
-      (algebraMap (chartRing B S hS X.obj X.property d.U)
-          ((regularSectionsSubpresheaf B S hS X.obj X.property).localizationPresheaf.obj
+    (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
+    (chartPullbackMeromorphicFunctions B S hS X.2 Y.2 hf d).comp
+        (algebraMap (chartRing B S hS Y.1 Y.2 d.V)
+          ((regularSectionsSubpresheaf B S hS Y.1 Y.2).localizationPresheaf.obj (op d.V))) =
+      (algebraMap (chartRing B S hS X.1 X.2 d.U)
+          ((regularSectionsSubpresheaf B S hS X.1 X.2).localizationPresheaf.obj
             (op d.U))).comp (chartDiagramRestrict B S hS f d) :=
   RingHom.ext fun r ↦
-    chartPullbackMeromorphicFunctions_toLocalizationPresheaf B S hS X.property Y.property hf d r
+    chartPullbackMeromorphicFunctions_toLocalizationPresheaf B S hS X.2 Y.2 hf d r
 
 /-- **The local fraction rule `m/b ↦ (f^*m)/(f^♯b)`.**  When pullbacks of meromorphic functions
 are defined for `f`, the pullback along a chart diagram carries the sectionwise localization
@@ -202,16 +201,16 @@ invertible module by \
 AlgebraicGeometry.Space.isRegularMeromorphicSection_pullbackMeromorphicSection"]
 noncomputable def chartPullbackMeromorphicSections
     (hf : PullbacksMeromorphicSections B S hS f.hom)
-    (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
-    (regularSectionsLocalizationModule B S hS Y.obj Y.property M).obj (op d.V) →+
-      (regularSectionsLocalizationModule B S hS X.obj X.property
+    (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
+    (regularSectionsLocalizationModule B S hS Y.1 Y.2 M).obj (op d.V) →+
+      (regularSectionsLocalizationModule B S hS X.1 X.2
         ((modulePullback B S hS f).obj M)).obj (op d.U) :=
-  tmulMap (chartRing B S hS Y.obj Y.property d.V)
-    ((regularSectionsSubpresheaf B S hS Y.obj Y.property).localizationPresheaf.obj (op d.V))
-    (chartRing B S hS X.obj X.property d.U)
-    ((regularSectionsSubpresheaf B S hS X.obj X.property).localizationPresheaf.obj (op d.U))
+  tmulMap (chartRing B S hS Y.1 Y.2 d.V)
+    ((regularSectionsSubpresheaf B S hS Y.1 Y.2).localizationPresheaf.obj (op d.V))
+    (chartRing B S hS X.1 X.2 d.U)
+    ((regularSectionsSubpresheaf B S hS X.1 X.2).localizationPresheaf.obj (op d.U))
     (chartDiagramRestrict B S hS f d)
-    (chartPullbackMeromorphicFunctions B S hS X.property Y.property hf d)
+    (chartPullbackMeromorphicFunctions B S hS X.2 Y.2 hf d)
     (chartPullbackMeromorphicFunctions_algebraMap B S hS f hf d)
     (M.val.obj (op d.V)) (((modulePullback B S hS f).obj M).val.obj (op d.U))
     (chartNumeratorPullback B S hS f M d) (chartNumeratorPullback_smul B S hS f M d)
@@ -223,13 +222,13 @@ rule on the structure sheaf as `a/b ↦ f^♯a/f^♯b`, this is the rule
 `m/b ↦ (f^*m)/(f^♯b)`. -/
 theorem chartPullbackMeromorphicSections_tmul
     (hf : PullbacksMeromorphicSections B S hS f.hom)
-    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
-    (a : (regularSectionsSubpresheaf B S hS Y.obj Y.property).localizationPresheaf.obj (op d.V))
+    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+    (a : (regularSectionsSubpresheaf B S hS Y.1 Y.2).localizationPresheaf.obj (op d.V))
     (m : M.val.obj (op d.V)) :
     chartPullbackMeromorphicSections B S hS f M hf d
-        (a ⊗ₜ[chartRing B S hS Y.obj Y.property d.V] m) =
-      (chartPullbackMeromorphicFunctions B S hS X.property Y.property hf d a) ⊗ₜ[
-        chartRing B S hS X.obj X.property d.U] ((modulePullbackChartFMap B S hS f M).app d m) :=
+        (a ⊗ₜ[chartRing B S hS Y.1 Y.2 d.V] m) =
+      (chartPullbackMeromorphicFunctions B S hS X.2 Y.2 hf d a) ⊗ₜ[
+        chartRing B S hS X.1 X.2 d.U] ((modulePullbackChartFMap B S hS f M).app d m) :=
   tmulMap_tmul _ _ _ _ _ _ _ _ _ _ _ a m
 
 /-- **The fraction rule is compatible with simultaneous étale restriction of the two charts of a
@@ -251,53 +250,60 @@ of this file for why neither can be replaced by a tensor product written over th
 structure, nor by `rw`. -/
 theorem chartPullbackMeromorphicSections_comp
     (hf : PullbacksMeromorphicSections B S hS f.hom)
-    (d d' : ChartDiagram B S hS X.obj Y.obj f.hom) (i : d'.U ⟶ d.U) (j : d'.V ⟶ d.V)
-    (h : (SmallEtale.toOver B S hS X.obj).map i ≫ d.g =
-      d'.g ≫ (SmallEtale.toOver B S hS Y.obj).map j)
-    (t : (regularSectionsLocalizationModule B S hS Y.obj Y.property M).obj (op d.V)) :
+    (d d' : ChartDiagram B S hS X.1 Y.1 f.hom) (i : d'.U ⟶ d.U) (j : d'.V ⟶ d.V)
+    (h : (SmallEtale.toOver B S hS X.1).map i ≫ d.g =
+      d'.g ≫ (SmallEtale.toOver B S hS Y.1).map j)
+    (t : (regularSectionsLocalizationModule B S hS Y.1 Y.2 M).obj (op d.V)) :
     chartPullbackMeromorphicSections B S hS f M hf d'
-        (((regularSectionsLocalizationModule B S hS Y.obj Y.property M).map j.op).hom t) =
-      (((regularSectionsLocalizationModule B S hS X.obj X.property
+        (((regularSectionsLocalizationModule B S hS Y.1 Y.2 M).map j.op).hom t) =
+      (((regularSectionsLocalizationModule B S hS X.1 X.2
           ((modulePullback B S hS f).obj M)).map i.op)).hom
         (chartPullbackMeromorphicSections B S hS f M hf d t) := by
-  have hcoeff : ∀ a : (regularSectionsSubpresheaf B S hS Y.obj Y.property).localizationPresheaf.obj
+  have hcoeff : ∀ a : (regularSectionsSubpresheaf B S hS Y.1 Y.2).localizationPresheaf.obj
         (op d.V),
-      chartPullbackMeromorphicFunctions B S hS X.property Y.property hf d'
-          (((regularSectionsSubpresheaf B S hS Y.obj Y.property).localizationPresheaf.map
-              j.op).hom a) =
-        ((regularSectionsSubpresheaf B S hS X.obj X.property).localizationPresheaf.map i.op).hom
-          (chartPullbackMeromorphicFunctions B S hS X.property Y.property hf d a) := fun a ↦
+      chartPullbackMeromorphicFunctions B S hS X.2 Y.2 hf d'
+          (((regularSectionsSubpresheaf B S hS Y.1 Y.2).localizationPresheaf.map j.op).hom a) =
+        ((regularSectionsSubpresheaf B S hS X.1 X.2).localizationPresheaf.map i.op).hom
+          (chartPullbackMeromorphicFunctions B S hS X.2 Y.2 hf d a) := fun a ↦
     RingHom.congr_fun
-      (chartPullbackMeromorphicFunctions_comp B S hS X.property Y.property hf d d' i j h) a
+      (chartPullbackMeromorphicFunctions_comp B S hS X.2 Y.2 hf d d' i j h) a
   have hnum : ∀ x : M.val.obj (op d.V),
       (modulePullbackChartFMap B S hS f M).app d' ((M.val.map j.op).hom x) =
         (((modulePullback B S hS f).obj M).val.map i.op).hom
           ((modulePullbackChartFMap B S hS f M).app d x) := fun x ↦
     (modulePullbackChartFMap B S hS f M).naturality d d' i j h x
-  induction t using TensorProduct.inductionOn with
+  induction t using TensorProduct.induction_on with
+  | zero =>
+    exact (congrArg (fun z ↦ chartPullbackMeromorphicSections B S hS f M hf d' z)
+        (map_zero ((regularSectionsLocalizationModule B S hS Y.1 Y.2 M).map j.op).hom)).trans
+      ((map_zero (chartPullbackMeromorphicSections B S hS f M hf d')).trans
+        (((congrArg (fun z ↦ ((regularSectionsLocalizationModule B S hS X.1 X.2
+                ((modulePullback B S hS f).obj M)).map i.op).hom z)
+              (map_zero (chartPullbackMeromorphicSections B S hS f M hf d))).trans
+            (map_zero ((regularSectionsLocalizationModule B S hS X.1 X.2
+              ((modulePullback B S hS f).obj M)).map i.op).hom)).symm))
   | add x y hx hy =>
     exact ((congrArg (fun z ↦ chartPullbackMeromorphicSections B S hS f M hf d' z)
-          (map_add ((regularSectionsLocalizationModule B S hS Y.obj Y.property M).map j.op).hom
+          (map_add ((regularSectionsLocalizationModule B S hS Y.1 Y.2 M).map j.op).hom
             x y)).trans
         (map_add (chartPullbackMeromorphicSections B S hS f M hf d') _ _)).trans
       (((congrArg₂ (· + ·) hx hy).trans
-          (map_add ((regularSectionsLocalizationModule B S hS X.obj X.property
+          (map_add ((regularSectionsLocalizationModule B S hS X.1 X.2
             ((modulePullback B S hS f).obj M)).map i.op).hom _ _).symm).trans
-        (congrArg (fun z ↦ ((regularSectionsLocalizationModule B S hS X.obj X.property
+        (congrArg (fun z ↦ ((regularSectionsLocalizationModule B S hS X.1 X.2
             ((modulePullback B S hS f).obj M)).map i.op).hom z)
           (map_add (chartPullbackMeromorphicSections B S hS f M hf d) x y).symm))
   | tmul a m =>
     refine Eq.trans (congrArg (chartPullbackMeromorphicSections B S hS f M hf d')
-        (cofMap_tmul
-            (regularSectionsSubpresheaf B S hS Y.obj Y.property).toLocalizationPresheaf M.val
+        (cofMap_tmul (regularSectionsSubpresheaf B S hS Y.1 Y.2).toLocalizationPresheaf M.val
           j.op a m))
       (Eq.trans (chartPullbackMeromorphicSections_tmul B S hS f M hf d' _ _)
         (Eq.trans ?_
           (Eq.trans (Eq.symm (cofMap_tmul
-              (regularSectionsSubpresheaf B S hS X.obj X.property).toLocalizationPresheaf
+              (regularSectionsSubpresheaf B S hS X.1 X.2).toLocalizationPresheaf
               ((modulePullback B S hS f).obj M).val i.op _ _))
             (Eq.symm (congrArg
-              (fun z ↦ ((regularSectionsLocalizationModule B S hS X.obj X.property
+              (fun z ↦ ((regularSectionsLocalizationModule B S hS X.1 X.2
                   ((modulePullback B S hS f).obj M)).map i.op).hom z)
               (chartPullbackMeromorphicSections_tmul B S hS f M hf d a m))))))
     rw [hcoeff]
@@ -325,11 +331,11 @@ invertible module by \
 AlgebraicGeometry.Space.isRegularMeromorphicSection_pullbackMeromorphicSection"]
 noncomputable def fmapMeromorphicSections
     (hf : PullbacksMeromorphicSections B S hS f.hom) :
-    FMap B S hS X.obj Y.obj f.hom
-      ((regularSectionsLocalizationModule B S hS X.obj X.property
+    FMap B S hS X.1 Y.1 f.hom
+      ((regularSectionsLocalizationModule B S hS X.1 X.2
           ((modulePullback B S hS f).obj M)).presheaf ⋙
         CategoryTheory.forget AddCommGrpCat.{u})
-      ((regularSectionsLocalizationModule B S hS Y.obj Y.property M).presheaf ⋙
+      ((regularSectionsLocalizationModule B S hS Y.1 Y.2 M).presheaf ⋙
         CategoryTheory.forget AddCommGrpCat.{u}) where
   app d := chartPullbackMeromorphicSections B S hS f M hf d
   naturality d d' i j h s :=

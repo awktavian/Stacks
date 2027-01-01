@@ -140,7 +140,7 @@ theorem exists_etale_stage_of_etale_cover_of_isLimit
   choose k U hU using h₁
   let V (x : c.pt) : Scheme.{u} := ((U x : (E (k x)).Opens) : Scheme.{u})
   let v (x : c.pt) : V x ⟶ c.pt := (U x : (E (k x)).Opens).ι ≫ f (k x)
-  have : ∀ x, IsAffine (V x) := fun x => (U x).property
+  have : ∀ x, IsAffine (V x) := fun x => (U x).2
   have : ∀ x, Etale (v x) := fun x => inferInstanceAs (Etale (_ ≫ _))
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun x => Set.range (v x))
     (fun x => (v x).isOpenMap.isOpen_range) (fun x _ => Set.mem_iUnion.mpr ⟨x, hU x⟩)
@@ -158,37 +158,37 @@ theorem exists_etale_stage_of_etale_cover_of_isLimit
       (by rw [← (hpb x).isoPullback_inv_snd]; infer_instance)
   choose ψ hψ using h₃
   obtain ⟨i, hi⟩ := IsCofiltered.inf_objs_exists (t.image fun x => (ψ x).left)
-  have hm : ∀ x : t, Nonempty (i ⟶ (ψ x.val).left) := fun x =>
-    hi (Finset.mem_image_of_mem _ x.property)
-  let φ (x : t) : i ⟶ i₀ x.val := (hm x).some ≫ (ψ x.val).hom
-  have hφ : ∀ x : t, Etale (pullback.snd (p₀ x.val) (D.map (φ x))) := by
+  have hm : ∀ x : t, Nonempty (i ⟶ (ψ x.1).left) := fun x =>
+    hi (Finset.mem_image_of_mem _ x.2)
+  let φ (x : t) : i ⟶ i₀ x.1 := (hm x).some ≫ (ψ x.1).hom
+  have hφ : ∀ x : t, Etale (pullback.snd (p₀ x.1) (D.map (φ x))) := by
     intro x
     rw [← etale_overPullback_map_homMk_iff]
-    have h := overPullback_map_comp (@Etale) (D.map (ψ x.val).hom) (D.map (hm x).some)
-      (Over.homMk (p₀ x.val) (Category.comp_id _) : Over.mk (p₀ x.val) ⟶ Over.mk (𝟙 _)) (hψ x.val)
+    have h := overPullback_map_comp (@Etale) (D.map (ψ x.1).hom) (D.map (hm x).some)
+      (Over.homMk (p₀ x.1) (Category.comp_id _) : Over.mk (p₀ x.1) ⟶ Over.mk (𝟙 _)) (hψ x.1)
     rwa [← D.map_comp] at h
-  refine ⟨i, t, inferInstance, fun x => pullback (D.map (φ x)) (p₀ x.val),
-    fun x => pullback.fst (D.map (φ x)) (p₀ x.val), fun x => k x.val,
-    fun x => (hpb x.val).lift (pullback.snd _ _ ≫ pullback.snd _ _) (pullback.fst _ _) ?_ ≫
-      (U x.val : (E (k x.val)).Opens).ι, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨i, t, inferInstance, fun x => pullback (D.map (φ x)) (p₀ x.1),
+    fun x => pullback.fst (D.map (φ x)) (p₀ x.1), fun x => k x.1,
+    fun x => (hpb x.1).lift (pullback.snd _ _ ≫ pullback.snd _ _) (pullback.fst _ _) ?_ ≫
+      (U x.1 : (E (k x.1)).Opens).ι, ?_, ?_, ?_, ?_, ?_⟩
   · rw [Category.assoc, ← pullback.condition, ← Category.assoc, ← pullback.condition,
       Category.assoc, c.w]
   · intro x
-    change Etale (pullback.fst _ _)
+    show Etale (pullback.fst _ _)
     rw [← pullbackSymmetry_hom_comp_snd]
     have := hφ x
     infer_instance
   · intro x
-    have : QuasiCompact (p₀ x.val) := (hp₀ x.val).2.1
-    have : QuasiCompact (pullback.fst (D.map (φ x)) (p₀ x.val)) :=
+    have : QuasiCompact (p₀ x.1) := (hp₀ x.1).2.1
+    have : QuasiCompact (pullback.fst (D.map (φ x)) (p₀ x.1)) :=
       MorphismProperty.of_isPullback (IsPullback.of_hasPullback _ _).flip inferInstance
-    exact QuasiCompact.compactSpace_of_compactSpace (pullback.fst (D.map (φ x)) (p₀ x.val))
+    exact QuasiCompact.compactSpace_of_compactSpace (pullback.fst (D.map (φ x)) (p₀ x.1))
   · intro x
-    have : QuasiSeparated (p₀ x.val) := (hp₀ x.val).2.2
-    have : QuasiSeparated (pullback.fst (D.map (φ x)) (p₀ x.val)) :=
+    have : QuasiSeparated (p₀ x.1) := (hp₀ x.1).2.2
+    have : QuasiSeparated (pullback.fst (D.map (φ x)) (p₀ x.1)) :=
       MorphismProperty.of_isPullback (IsPullback.of_hasPullback _ _).flip inferInstance
-    exact quasiSeparatedSpace_of_quasiSeparated (pullback.fst (D.map (φ x)) (p₀ x.val))
-  · exact fun x => (Category.assoc _ _ _).trans ((hpb x.val).lift_snd _ _ _)
+    exact quasiSeparatedSpace_of_quasiSeparated (pullback.fst (D.map (φ x)) (p₀ x.1))
+  · exact fun x => (Category.assoc _ _ _).trans ((hpb x.1).lift_snd _ _ _)
   · intro y
     obtain ⟨x, hx, w, rfl⟩ : ∃ x ∈ t, y ∈ Set.range (v x) := by
       simpa using ht (Set.mem_univ y)
@@ -237,7 +237,7 @@ lemma exists_range_pullback_snd_subset_of_isLimit
       rw [TopologicalSpace.Opens.coe_top]
       exact @isCompact_univ _ _ (this j₀)) (by
       intro x _
-      change ((baseChangeCone D c i X).π.app j₀ ≫ pullback.snd (D.map j₀.hom) r) x ∈ O
+      show ((baseChangeCone D c i X).π.app j₀ ≫ pullback.snd (D.map j₀.hom) r) x ∈ O
       rw [e₀]
       exact hO (Set.mem_range_self x))
   refine ⟨j.left, j.hom, ?_⟩
@@ -284,14 +284,14 @@ lemma exists_hom_pullback_comp_eq_of_isLimit
       have e : baseChangeTransition (D.map a.hom) (c.π.app i) (c.π.app a.left) (by simp) Xp ≫
           pullback.snd (D.map a.hom) Xp.hom = pullback.snd (c.π.app i) Xp.hom :=
         baseChangeTransition_snd _ _ _ _ Xp
-      change baseChangeTransition (D.map a.hom) (c.π.app i) (c.π.app a.left) (by simp) Xp ≫
+      show baseChangeTransition (D.map a.hom) (c.π.app i) (c.π.app a.left) (by simp) Xp ≫
         (pullback.snd (D.map a.hom) Xp.hom ≫ p) ≫ τ.app i = h ≫ x
       rw [hh, ← Category.assoc, ← Category.assoc, e]
-      change (pullback.snd (c.π.app i) p ≫ p) ≫ τ.app i = _
+      show (pullback.snd (c.π.app i) p ≫ p) ≫ τ.app i = _
       rw [← pullback.condition, Category.assoc])
   refine ⟨a.left, a.hom, g, hg₁, hg₂.trans ?_⟩
   have hτ : D.map a.hom ≫ τ.app i = τ.app a.left := by simp
-  change (pullback.snd (D.map a.hom) p ≫ p) ≫ τ.app i = pullback.fst (D.map a.hom) p ≫ τ.app a.left
+  show (pullback.snd (D.map a.hom) p ≫ p) ≫ τ.app i = pullback.fst (D.map a.hom) p ≫ τ.app a.left
   rw [Category.assoc, ← pullback.condition_assoc, hτ]
 
 /-- A pullback square exhibiting a scheme over the limit as the base change of a scheme over a

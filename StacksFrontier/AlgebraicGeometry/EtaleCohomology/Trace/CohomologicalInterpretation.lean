@@ -148,8 +148,8 @@ public theorem X_pow_dvd_lFunction_sub_partialProduct (m : ℕ) :
 `∑_{d ∣ m} d ∑_{deg x = d} tr((π_x^{m / d})^*)`. -/
 public theorem coeff_logDerivative_lFunction {m : ℕ} (hm : m ≠ 0) :
     coeff m (logDerivative D.lFunction)
-      = ∑ x ∈ (D.eulerSystem.support m).filter fun x => residueDegree f x.val ∣ m,
-          (residueDegree f x.val : Λ) * ((D.matrix x) ^ (m / residueDegree f x.val)).trace := by
+      = ∑ x ∈ (D.eulerSystem.support m).filter fun x => residueDegree f x.1 ∣ m,
+          (residueDegree f x.1 : Λ) * ((D.matrix x) ^ (m / residueDegree f x.1)).trace := by
   have hc (x : closedPoints X) (_ : x ∈ D.eulerSystem.support m) :
       constantCoeff (D.localFactor x) = 1 := constantCoeff_localFactor D x
   rw [PowerSeries.coeff_logDerivative_congr D.constantCoeff_lFunction
@@ -157,10 +157,10 @@ public theorem coeff_logDerivative_lFunction {m : ℕ} (hm : m ≠ 0) :
       (D.X_pow_dvd_lFunction_sub_partialProduct m),
     PowerSeries.logDerivative_finsetProd _ _ hc, map_sum, Finset.sum_filter]
   refine Finset.sum_congr rfl fun x _ => ?_
-  rw [localFactor, logDerivative_localEulerFactor _ (residueDegree_pos f x.val x.property).ne',
+  rw [localFactor, logDerivative_localEulerFactor _ (residueDegree_pos f x.1 x.2).ne',
     ← map_natCast C,
     PowerSeries.coeff_C_mul, coeff_traceSeries]
-  by_cases hx : residueDegree f x.val ∣ m
+  by_cases hx : residueDegree f x.1 ∣ m
   · simp [hx, hm]
   · simp [hx]
 
@@ -172,8 +172,8 @@ Möbius inversion from Theorem 64.20.5 applied to every finite extension of `k`.
 public def TraceFormula {ι : Type w} [Fintype ι] (deg : ι → ℤ) (rk : ι → ℕ)
     (B : ∀ a : ι, Matrix (Fin (rk a)) (Fin (rk a)) Λ) : Prop :=
   ∀ m : ℕ, m ≠ 0 →
-    ∑ x ∈ (D.eulerSystem.support m).filter fun x => residueDegree f x.val ∣ m,
-        (residueDegree f x.val : Λ) * ((D.matrix x) ^ (m / residueDegree f x.val)).trace
+    ∑ x ∈ (D.eulerSystem.support m).filter fun x => residueDegree f x.1 ∣ m,
+        (residueDegree f x.1 : Λ) * ((D.matrix x) ^ (m / residueDegree f x.1)).trace
       = ∑ a : ι, (if Even (deg a) then (1 : Λ) else -1) * ((B a) ^ m).trace
 
 /-- **Stacks Project, Tag 03V0**, Theorem 64.20.2 (Adic sheaves).  The L-function is the

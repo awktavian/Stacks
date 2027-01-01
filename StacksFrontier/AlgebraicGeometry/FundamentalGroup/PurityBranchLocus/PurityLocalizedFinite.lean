@@ -287,7 +287,7 @@ public theorem isRegularLocalRing_of_purityFiniteNormal (hPurity : PurityFiniteN
     exact hQne (hover Q hcon)
   have _ : Algebra.Etale A B := hPurity A B hnormal hdim2 hPS
   have _ : IsLocalHom (algebraMap A B) := by
-    refine ((IsLocalRing.local_hom_tfae (algebraMap A B)).out 5 1).mp ?_
+    refine ((IsLocalRing.local_hom_TFAE (algebraMap A B)).out 5 1).mp ?_
     exact hover _ (IsLocalization.AtPrime.under_maximalIdeal B 𝔮)
   refine (RingHom.isRegularLocalRing_iff_of_isEtaleLocalHom (algebraMap A B) ?_).mp hreg
   exact ⟨RingHom.flat_algebraMap_iff.mpr inferInstance,

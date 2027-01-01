@@ -192,13 +192,13 @@ def gradedCohomologyShiftIso (M : DifferentialGradedModule.{u, u, u} A) (k n : �
 regular module is the algebra with its own grading and differential. -/
 def regularCocycleOfCocycle (m : ℤ) (a : A.Cocycle m) :
     (regularModule A).gradedCocycles m :=
-  ⟨a.val, Subtype.ext a.property⟩
+  ⟨a.1, Subtype.ext a.2⟩
 
 /-- Every degree-`m` cocycle of the regular module comes from a degree-`m` cocycle of the
 algebra. -/
 theorem regularCocycleOfCocycle_surjective (m : ℤ) :
     Function.Surjective (regularCocycleOfCocycle A m) := fun x =>
-  ⟨⟨x.val, congrArg Subtype.val x.property⟩, rfl⟩
+  ⟨⟨x.1, congrArg Subtype.val x.2⟩, rfl⟩
 
 /-- The degree-`m` cohomology of the algebra maps onto the degree-`m` cohomology of the regular
 module; the two are in fact equal, but surjectivity is all that countability needs. -/

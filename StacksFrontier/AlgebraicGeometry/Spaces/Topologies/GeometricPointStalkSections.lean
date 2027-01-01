@@ -79,7 +79,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section PointSpace
 
-variable {X : AlgebraicSpaces B S hS} (x : GeometricPoint B S hS X.obj)
+variable {X : AlgebraicSpaces B S hS} (x : GeometricPoint B S hS X.1)
 
 /-- The algebraic space represented by the field spectrum of a geometric point. -/
 def geometricPointSpace : AlgebraicSpaces B S hS :=
@@ -91,7 +91,7 @@ def geometricPointHom : geometricPointSpace x ⟶ X :=
 
 /-- The canonical geometric point of the field spectrum of a geometric point: the same field, with
 the identity as its section. -/
-def geometricPointSpaceBase : GeometricPoint B S hS (geometricPointSpace x).obj :=
+def geometricPointSpaceBase : GeometricPoint B S hS (geometricPointSpace x).1 :=
   ⟨{ carrier := x.val.carrier
      contained := x.val.contained
      toBase := x.val.toBase
@@ -102,7 +102,7 @@ theorem geometricPointMap_geometricPointSpaceBase :
     geometricPointMap (geometricPointHom x).hom (geometricPointSpaceBase x) = x := by
   obtain ⟨⟨k, hk, t, v⟩, h⟩ := x
   exact Subtype.ext <|
-    congrArg (FieldValuedPoint.mk (F := X.obj) k hk t) (yonedaEquiv.apply_symm_apply v)
+    congrArg (FieldValuedPoint.mk (F := X.1) k hk t) (yonedaEquiv.apply_symm_apply v)
 
 /-- The identity lift of the canonical geometric point to the final object of the spaces-étale
 site of the field spectrum. -/
@@ -115,14 +115,14 @@ def spacesGeometricFiberBaseElement :
 étale neighbourhood of the canonical point, given by its chosen lift. -/
 def spacesGeometricFiberBaseHom
     (V : (spacesGeometricFiber (geometricPointSpaceBase x)).Elements) :
-    SpacesEtale.idObj B S hS (geometricPointSpace x) ⟶ V.obj :=
-  ObjectProperty.homMk (Over.homMk (ObjectProperty.homMk (yonedaEquiv.symm V.val.val)) (by
+    SpacesEtale.idObj B S hS (geometricPointSpace x) ⟶ V.1 :=
+  ObjectProperty.homMk (Over.homMk (ObjectProperty.homMk (yonedaEquiv.symm V.2.1)) (by
     apply ObjectProperty.hom_ext
     apply yonedaEquiv.injective
-    change yonedaEquiv (yonedaEquiv.symm V.val.val ≫
-        ((SpacesEtale.inclusion B S hS _).obj V.obj).hom.hom) = yonedaEquiv (𝟙 _)
+    change yonedaEquiv (yonedaEquiv.symm V.2.1 ≫
+        ((SpacesEtale.inclusion B S hS _).obj V.1).hom.hom) = yonedaEquiv (𝟙 _)
     rw [yonedaEquiv_comp, Equiv.apply_symm_apply]
-    exact V.val.property))
+    exact V.2.2))
 
 /-- **The identity lift is an initial étale neighbourhood of the canonical point of a field
 spectrum.** -/
@@ -132,14 +132,14 @@ def isInitialSpacesGeometricFiberBaseElement :
   IsInitial.ofUniqueHom
     (fun V => ⟨spacesGeometricFiberBaseHom x V, Subtype.ext (yonedaEquiv.apply_symm_apply _)⟩)
     (fun V m => by
-      refine Functor.Elements.hom_ext ?_
+      refine CategoryOfElements.ext _ _ _ ?_
       apply ObjectProperty.hom_ext
       apply Over.OverMorphism.ext
       apply ObjectProperty.hom_ext
       apply yonedaEquiv.injective
-      change m.hom.hom.left.hom.app _ (𝟙 _) = yonedaEquiv (yonedaEquiv.symm V.val.val)
+      change m.1.hom.left.hom.app _ (𝟙 _) = yonedaEquiv (yonedaEquiv.symm V.2.1)
       rw [Equiv.apply_symm_apply]
-      exact congrArg Subtype.val m.map_val)
+      exact congrArg Subtype.val m.2)
 
 variable (A : Type v) [Category.{w} A] [HasColimitsOfSize.{u, u} A]
 
@@ -179,7 +179,7 @@ end PointSpace
 
 section InverseImage
 
-variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (x : GeometricPoint B S hS X.obj)
+variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (x : GeometricPoint B S hS X.1)
   (A : Type v) [Category.{w} A] [HasProducts.{u} A] [HasColimitsOfSize.{u, u} A]
   [((spacesBaseChange B S hS f).functor.sheafPushforwardContinuous A
     (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X)).IsRightAdjoint]
@@ -212,7 +212,7 @@ end InverseImage
 
 section GeometricPoint
 
-variable {X : AlgebraicSpaces B S hS} (x : GeometricPoint B S hS X.obj)
+variable {X : AlgebraicSpaces B S hS} (x : GeometricPoint B S hS X.1)
   (A : Type v) [Category.{w} A] [HasProducts.{u} A] [HasColimitsOfSize.{u, u} A]
   [((spacesBaseChange B S hS (geometricPointHom x)).functor.sheafPushforwardContinuous A
     (SpacesEtale.topology B S hS X)
@@ -226,7 +226,7 @@ def spacesEtaleSheafFiberIsoInverseImageGamma :
       (spacesBaseChange B S hS (geometricPointHom x)).functor.sheafPullback A
           (SpacesEtale.topology B S hS X) (SpacesEtale.topology B S hS (geometricPointSpace x)) ⋙
         Sheaf.Γ (SpacesEtale.topology B S hS (geometricPointSpace x)) A :=
-  eqToIso (congrArg (fun z : GeometricPoint B S hS X.obj ↦ (spacesEtaleSitePoint z).sheafFiber
+  eqToIso (congrArg (fun z : GeometricPoint B S hS X.1 ↦ (spacesEtaleSitePoint z).sheafFiber
       (A := A)) (geometricPointMap_geometricPointSpaceBase x).symm) ≪≫
     (spacesEtaleSheafFiberInverseImageIso (geometricPointHom x) (geometricPointSpaceBase x)
       A).symm ≪≫
@@ -263,18 +263,7 @@ end Pushforward
 
 section Comparison
 
-/-- Restriction of sheaves of sets along spaces-étale base change has a left adjoint. Instance
-search no longer finds it within the default budget, so it is supplied as for abelian sheaves. -/
-local instance
-    isRightAdjoint_sheafPushforwardContinuous_spacesBaseChange_GeometricPointStalkSections
-    {X' Y' : AlgebraicSpaces B S hS} (g : X' ⟶ Y') :
-    ((spacesBaseChange B S hS g).functor.sheafPushforwardContinuous (Type (u + 1))
-      (SpacesEtale.topology B S hS Y') (SpacesEtale.topology B S hS X')).IsRightAdjoint :=
-  letI : ∀ F : (SpacesEtale B S hS Y')ᵒᵖ ⥤ Type (u + 1),
-      (spacesBaseChange B S hS g).functor.op.HasLeftKanExtension F := fun _ => inferInstance
-  inferInstance
-
-variable {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (x : GeometricPoint B S hS X.obj)
+variable {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (x : GeometricPoint B S hS X.1)
 
 /-- **The comparison map of Stacks 0DG1.** For a morphism `f : Y ⟶ X` of algebraic spaces and a
 geometric point `x̄ : Spec Ω ⟶ X`, the canonical map from the stalk `(f_* F)_x̄` to the global

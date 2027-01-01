@@ -87,6 +87,10 @@ derived-category statements must put the same
 
 @[expose] public section
 
+attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf
+  Stacks.SheafOfModules.TensorSheafification.structureSheaf
+
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 
 open Stacks.SheafOfModules.TensorStalkRingedSpace (ringStalk grpStalk)

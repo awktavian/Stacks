@@ -20,10 +20,6 @@ fibre ideal `I` (`AlgebraicGeometry.Space.fibreIdeal`), the inverse image of glo
   `Γ(X, ℱ) ⟶ Γ(X, ℱ/Iℱ)` is surjective, so is `Γ(X, ℱ) ⟶ Γ(h_U, p^*ℱ)`.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -34,19 +30,21 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
+attribute [local instance 5000] SheafOfModules.instAbelian
+
 /-- A morphism of modules that is an epimorphism on `H⁰` is surjective on global sections. -/
 theorem surjective_globalSections_map_of_epi_rightDerived_zero {B : BigFppfSite.{u}}
     {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-    {M N : Modules.{u, u} B S hS X.obj X.property} (φ : M ⟶ N)
-    (h : have := hasInjectiveResolutions_modules B S hS X.obj X.property
+    {M N : Modules.{u, u} B S hS X.1 X.2} (φ : M ⟶ N)
+    (h : have := hasInjectiveResolutions_modules B S hS X.1 X.2
       Epi (((globalSectionsFunctor.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)).rightDerived 0).map φ)) :
+        (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerived 0).map φ)) :
     Function.Surjective ((globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)).map φ).hom := by
-  have := hasInjectiveResolutions_modules B S hS X.obj X.property
-  have := preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B S hS X.obj X.property
+      (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).map φ).hom := by
+  have := hasInjectiveResolutions_modules B S hS X.1 X.2
+  have := preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B S hS X.1 X.2
   let Γ := globalSectionsFunctor.{u + 1, u, u, u}
-    (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
+    (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
   have e := Γ.rightDerivedZeroIsoSelf
   have hn : Γ.map φ = e.inv.app M ≫ (Γ.rightDerived 0).map φ ≫ e.hom.app N := by
     rw [← e.inv.naturality_assoc, Iso.inv_hom_id_app, Category.comp_id]
@@ -60,17 +58,16 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X : AlgebraicSpaces B S hS} {P T U : BigFppfOver B S hS} (ι : P ⟶ T)
   (hι : AlgebraicGeometry.IsClosedImmersion ((BigFppfOver.toScheme B S hS).map ι))
   [IsAffine ((BigFppfOver.toScheme B S hS).obj T)]
-  (f : X ⟶ representedAlgebraicSpace B S hS T) (p : yoneda.obj U ⟶ X.obj) (q : U ⟶ P)
+  (f : X ⟶ representedAlgebraicSpace B S hS T) (p : yoneda.obj U ⟶ X.1) (q : U ⟶ P)
   (hsq : IsPullback p (yoneda.map q) f.hom (yoneda.map ι))
 
-omit [IsAffine ((BigFppfOver.toScheme B S hS).obj T)] in
 include hsq in
 /-- If `Γ(X, ℱ) ⟶ Γ(X, ℱ/Iℱ)` is surjective, `I` being the fibre ideal, so is the inverse image of
 global sections `Γ(X, ℱ) ⟶ Γ(h_U, p^*ℱ)`. -/
 theorem surjective_globalSectionsPullbackMap_of_surjective_quotient
-    (G : Modules.{u, u} B S hS X.obj X.property)
+    (G : Modules.{u, u} B S hS X.1 X.2)
     (h : Function.Surjective ((globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)).map
+      (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).map
         (cokernel.π (idealPowSubmodule (fibreIdeal ι hι f) 1 G).ι)).hom) :
     Function.Surjective (globalSectionsPullbackMap B S hS
       (ObjectProperty.homMk p : representedAlgebraicSpace B S hS U ⟶ X) G).hom := by
@@ -97,7 +94,7 @@ theorem surjective_globalSectionsPullbackMap_of_surjective_quotient
   have hu : πK ≫ e.hom = (modulePullbackAdjunction B S hS P').unit.app G :=
     cokernel_π_comp_kerIdealSmulQuotientUnitIso_hom B S hS P' hpc G
   let Γ := globalSectionsFunctor.{u + 1, u, u, u}
-    (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
+    (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
   have hfac : globalSectionsPullbackMap B S hS P' G =
       Γ.map πM ≫ Γ.map (ψ ≫ e.hom) ≫
         (globalSectionsPushforwardIsoSite B S hS P').hom.app

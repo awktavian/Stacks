@@ -68,7 +68,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 `Ω_{X/Y} ⟶ F` of `𝒪_X`-modules onto the `Y`-derivations with values in `F`.  This is the
 universal property of Stacks 04CT read as a bijection. -/
 theorem bijective_universalDerivation_postcomp (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.obj X.property) :
+    (F : Modules.{u, u} B S hS X.1 X.2) :
     Function.Bijective
       (fun g : sheafOfDifferentials B S hS f ⟶ F ↦
         (universalDerivation B S hS f).postcomp g.val) :=
@@ -77,14 +77,14 @@ theorem bijective_universalDerivation_postcomp (f : X ⟶ Y)
 /-- The universal property of the sheaf of differentials of Stacks 04CT as a bijection:
 an `𝒪_X`-linear map `Ω_{X/Y} ⟶ F` is the same thing as a `Y`-derivation of `𝒪_X` with values
 in `F`, the correspondence being composition with `d_{X/Y}`. -/
-def differentialsHomEquiv (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.obj X.property) :
+def differentialsHomEquiv (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2) :
     (sheafOfDifferentials B S hS f ⟶ F) ≃
-      PresheafOfModulesOfCommRing.Derivation' F.val (structureSharpInverseImage B S hS f).hom :=
+      F.val.Derivation' (structureSharpInverseImage B S hS f).hom :=
   Equiv.ofBijective _ (bijective_universalDerivation_postcomp B S hS f F)
 
 /-- `AlgebraicGeometry.Space.differentialsHomEquiv` sends a morphism out of the sheaf of
 differentials to its composite with the universal derivation. -/
-theorem differentialsHomEquiv_apply (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.obj X.property)
+theorem differentialsHomEquiv_apply (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
     (g : sheafOfDifferentials B S hS f ⟶ F) :
     differentialsHomEquiv B S hS f F g = (universalDerivation B S hS f).postcomp g.val :=
   rfl
@@ -94,9 +94,9 @@ maps `θ : a^*Ω_{Y/Z} ⟶ C` correspond bijectively to the `Z`-derivations `D :
 `D = d_{Y/Z} ∘ θ` with `θ` transposed along the adjunction `a^* ⊣ a_*`. -/
 @[stacks 0619 "the bijection `θ ↔ D = d_{Y/B} ∘ θ`, stated at a general target module"]
 def derivationDirectImageEquiv (a : X ⟶ Y) (b : Y ⟶ Z)
-    (C : Modules.{u, u} B S hS X.obj X.property) :
+    (C : Modules.{u, u} B S hS X.1 X.2) :
     ((modulePullback B S hS a).obj (sheafOfDifferentials B S hS b) ⟶ C) ≃
-      PresheafOfModulesOfCommRing.Derivation' ((modulePushforward B S hS a).obj C).val
+      ((modulePushforward B S hS a).obj C).val.Derivation'
         (structureSharpInverseImage B S hS b).hom :=
   ((modulePullbackAdjunction B S hS a).homEquiv _ _).trans
     (differentialsHomEquiv B S hS b ((modulePushforward B S hS a).obj C))
@@ -105,7 +105,7 @@ def derivationDirectImageEquiv (a : X ⟶ Y) (b : Y ⟶ Z)
 universal derivation `d_{Y/Z}` followed by the transpose of `θ` along `a^* ⊣ a_*`. -/
 @[stacks 0619 "the equation `D = d_{Y/B} ∘ θ`"]
 theorem derivationDirectImageEquiv_apply (a : X ⟶ Y) (b : Y ⟶ Z)
-    (C : Modules.{u, u} B S hS X.obj X.property)
+    (C : Modules.{u, u} B S hS X.1 X.2)
     (θ : (modulePullback B S hS a).obj (sheafOfDifferentials B S hS b) ⟶ C) :
     derivationDirectImageEquiv B S hS a b C θ =
       (universalDerivation B S hS b).postcomp

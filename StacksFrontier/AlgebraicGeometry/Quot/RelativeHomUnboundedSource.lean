@@ -52,9 +52,6 @@ on the summands indexed by a subset `J ⊆ I` and zero on the others.
 * [Stacks Project, Tag 000J](https://stacks.math.columbia.edu/tag/000J)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Cardinal
@@ -83,22 +80,22 @@ theorem isInvertibleModule_unit_cutoffFreeBaseSpace :
 
 /-- The structure sheaf of `Spec ℤ` is of finite presentation. -/
 theorem isFinitePresentationOnSite_unit_cutoffFreeBaseSpace :
-    (SheafOfModules.unit _ : Modules.{u, u} B _ _ (cutoffFreeBaseSpace B).obj
-      (cutoffFreeBaseSpace B).property).IsFinitePresentationOnSite :=
+    (SheafOfModules.unit _ : Modules.{u, u} B _ _ (cutoffFreeBaseSpace B).1
+      (cutoffFreeBaseSpace B).2).IsFinitePresentationOnSite :=
   isFinitePresentationOnSite_of_isInvertibleModule _ (isInvertibleModule_unit_cutoffFreeBaseSpace B)
 
 /-- The structure sheaf of `Spec ℤ` is quasi-coherent. -/
 theorem isQuasicoherentOnSite_unit_cutoffFreeBaseSpace :
-    (SheafOfModules.unit _ : Modules.{u, u} B _ _ (cutoffFreeBaseSpace B).obj
-      (cutoffFreeBaseSpace B).property).IsQuasicoherentOnSite :=
+    (SheafOfModules.unit _ : Modules.{u, u} B _ _ (cutoffFreeBaseSpace B).1
+      (cutoffFreeBaseSpace B).2).IsQuasicoherentOnSite :=
   have := isFinitePresentationOnSite_unit_cutoffFreeBaseSpace B
   SheafOfModules.isQuasicoherentOnSite_of_isFinitePresentationOnSite _
 
 /-- A free module on `Spec ℤ` is quasi-coherent: it is a direct sum of copies of the structure
 sheaf (Stacks 03M1). -/
 theorem isQuasicoherentOnSite_free_cutoffFreeBaseSpace (I : Type u) :
-    (SheafOfModules.free I : Modules.{u, u} B _ _ (cutoffFreeBaseSpace B).obj
-      (cutoffFreeBaseSpace B).property).IsQuasicoherentOnSite :=
+    (SheafOfModules.free I : Modules.{u, u} B _ _ (cutoffFreeBaseSpace B).1
+      (cutoffFreeBaseSpace B).2).IsQuasicoherentOnSite :=
   isQuasicoherentOnSite_of_isColimit_cofan B _ _ _ _ (SheafOfModules.freeCofan I)
     (SheafOfModules.isColimitFreeCofan I) fun _ => isQuasicoherentOnSite_unit_cutoffFreeBaseSpace B
 
@@ -116,7 +113,7 @@ def freeOfCutoffHomSituation : HomSituation B (⊤_ Scheme.{u}) B.contains_termi
 /-- The morphism of the situation is of finite presentation: it is an identity. -/
 theorem isFinitePresentation_freeOfCutoffHomSituation :
     IsFinitePresentation B _ _ (freeOfCutoffHomSituation B).f.hom :=
-  ⟨isLocallyOfFinitePresentation_id B _ _ (cutoffFreeBaseSpace B).property,
+  ⟨isLocallyOfFinitePresentation_id B _ _ (cutoffFreeBaseSpace B).2,
     isQuasiCompact_of_isIso B _ _ (𝟙 _),
     isQuasiSeparated_of_isSeparated B _ _ (isSeparated_of_isIso B _ _ (𝟙 _))⟩
 
@@ -127,15 +124,14 @@ theorem isFinitePresentationOnSite_freeOfCutoffHomSituation_G :
 
 /-- The target module of the situation is flat over the base. -/
 theorem isFlatOver_freeOfCutoffHomSituation_G :
-    IsFlatOver B _ _ (freeOfCutoffHomSituation B).X.property (freeOfCutoffHomSituation B).f.hom
+    IsFlatOver B _ _ (freeOfCutoffHomSituation B).X.2 (freeOfCutoffHomSituation B).f.hom
       (freeOfCutoffHomSituation B).G :=
-  isFlatOver_of_isInvertibleModule (𝟙 _) _ (isFlat_id B _ _ (cutoffFreeBaseSpace B).property)
+  isFlatOver_of_isInvertibleModule (𝟙 _) _ (isFlat_id B _ _ (cutoffFreeBaseSpace B).2)
     (isInvertibleModule_unit_cutoffFreeBaseSpace B)
 
 /-- The target module of the situation has support proper over the base. -/
 theorem hasProperSupport_freeOfCutoffHomSituation_G :
-    HasProperSupport B _ _ (freeOfCutoffHomSituation B).X.property (freeOfCutoffHomSituation
-        B).base.property
+    HasProperSupport B _ _ (freeOfCutoffHomSituation B).X.2 (freeOfCutoffHomSituation B).base.2
       (freeOfCutoffHomSituation B).f.hom
       (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B _ _
         (isFinitePresentation_freeOfCutoffHomSituation B).1)
@@ -152,12 +148,12 @@ instance nonempty_terminalScheme : Nonempty (⊤_ Scheme.{u}) :=
 /-- The identity of the structure sheaf of `Spec ℤ` is not zero: its value on the identity chart
 is the identity of the nonzero ring `Γ(Spec ℤ)`. -/
 theorem id_unit_ne_zero_cutoffFreeBaseSpace :
-    (𝟙 (SheafOfModules.unit _ : Modules.{u, u} B _ _ (cutoffFreeBaseSpace B).obj
-      (cutoffFreeBaseSpace B).property)) ≠ 0 := by
+    (𝟙 (SheafOfModules.unit _ : Modules.{u, u} B _ _ (cutoffFreeBaseSpace B).1
+      (cutoffFreeBaseSpace B).2)) ≠ 0 := by
   intro h
   let U := idChart B _ B.contains_terminal (cutoffFreeBaseObject B)
-  let x : ((SheafOfModules.unit _ : Modules.{u, u} B _ _ (cutoffFreeBaseSpace B).obj
-      (cutoffFreeBaseSpace B).property).val.obj (op U) : Type u) := (1 : Γ(⊤_ Scheme.{u}, ⊤))
+  let x : ((SheafOfModules.unit _ : Modules.{u, u} B _ _ (cutoffFreeBaseSpace B).1
+      (cutoffFreeBaseSpace B).2).val.obj (op U) : Type u) := (1 : Γ(⊤_ Scheme.{u}, ⊤))
   have : Nonempty (⊤ : (⊤_ Scheme.{u}).Opens) :=
     ⟨⟨Nonempty.some inferInstance, trivial⟩⟩
   exact one_ne_zero (α := Γ(⊤_ Scheme.{u}, ⊤)) (congrArg (fun φ => (φ.val.app (op U)).hom x) h)
@@ -166,8 +162,8 @@ variable {B} in
 /-- The homomorphism `⊕_{i ∈ I} 𝒪 ⟶ 𝒪` which is the identity on the summands indexed by `J`
 and zero on the others. -/
 def indicatorHom {I : Type u} (J : Set I) :
-    (SheafOfModules.free I : Modules.{u, u} B _ _ (cutoffFreeBaseSpace B).obj
-      (cutoffFreeBaseSpace B).property) ⟶ SheafOfModules.unit _ :=
+    (SheafOfModules.free I : Modules.{u, u} B _ _ (cutoffFreeBaseSpace B).1
+      (cutoffFreeBaseSpace B).2) ⟶ SheafOfModules.unit _ :=
   (SheafOfModules.freeHomEquiv _).symm fun i =>
     (SheafOfModules.unit _).unitHomEquiv (by classical exact if i ∈ J then 𝟙 _ else 0)
 
@@ -231,7 +227,7 @@ theorem not_isAffineAlgebraicSpaceOverBase_freeOfCutoffHomSituation
   let e₁ : (freeOfCutoffHomSituation B).homAt T₀ ≃ ULift.{u + 1} (spacePointsOverObj p T₀) :=
     (c.app (op T₀)).symm.toEquiv
   -- the sections of `H` over `Spec ℤ` are the morphisms `Spec ℤ ⟶ W` of the site
-  let e₂ : H.obj.obj (op Z) ≃ (Z ⟶ W') := ((asIso p').app (op Z)).symm.toEquiv
+  let e₂ : H.1.obj (op Z) ≃ (Z ⟶ W') := ((asIso p').app (op Z)).symm.toEquiv
   -- a morphism `Spec ℤ ⟶ W` of schemes, with `W` affine, is determined by its map on global
   -- sections
   let φ : (Z ⟶ W') → (Γ((BigFppfOver.toScheme B _ _).obj W', ⊤) →
@@ -242,9 +238,9 @@ theorem not_isAffineAlgebraicSpaceOverBase_freeOfCutoffHomSituation
       (ext_of_isAffine (CommRingCat.hom_ext (RingHom.coe_inj h)))
   let k : Set (CutoffIndex B) → (Γ((BigFppfOver.toScheme B _ _).obj W', ⊤) →
       Γ((BigFppfOver.toScheme B _ _).obj Z, ⊤)) :=
-    fun J => φ (e₂ (e₁ (g J)).down.val)
+    fun J => φ (e₂ (e₁ (g J)).down.1)
   have hk : Function.Injective k := fun _ _ h =>
-    hg (e₁.injective (ULift.ext (Subtype.ext (e₂.injective (hφ h)))))
+    hg (e₁.injective (ULift.ext _ _ (Subtype.ext (e₂.injective (hφ h)))))
   have hle := mk_le_of_injective hk
   rw [mk_set, ← power_def, mk_out] at hle
   have hsections : ∀ (V : BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal)
@@ -262,8 +258,8 @@ relative Hom functor is not an algebraic space affine over the base: the situati
 theorem exists_homSituation_not_isAffineAlgebraicSpaceOverBase :
     ∃ (s : HomSituation B (⊤_ Scheme.{u}) B.contains_terminal)
       (hfp : IsFinitePresentation B _ _ s.f.hom),
-      s.G.IsFinitePresentationOnSite ∧ IsFlatOver B _ _ s.X.property s.f.hom s.G ∧
-      HasProperSupport B _ _ s.X.property s.base.property s.f.hom
+      s.G.IsFinitePresentationOnSite ∧ IsFlatOver B _ _ s.X.2 s.f.hom s.G ∧
+      HasProperSupport B _ _ s.X.2 s.base.2 s.f.hom
         (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B _ _ hfp.1)
         ((SheafOfModules.toSheaf _).obj s.G) ∧
       ∀ hc : ModulePushforwardCoherence B _ B.contains_terminal,
@@ -280,8 +276,8 @@ flat over `B`, with support proper over `B`, then `Hom(F, G)` is an algebraic sp
 theorem not_forall_isAffineAlgebraicSpaceOverBase :
     ¬ ∀ (S : Scheme.{u}) (hS : B.Contains S) (s : HomSituation B S hS)
       (hc : ModulePushforwardCoherence B S hS) (hfp : IsFinitePresentation B S hS s.f.hom),
-      s.G.IsFinitePresentationOnSite → IsFlatOver B S hS s.X.property s.f.hom s.G →
-      HasProperSupport B S hS s.X.property s.base.property s.f.hom
+      s.G.IsFinitePresentationOnSite → IsFlatOver B S hS s.X.2 s.f.hom s.G →
+      HasProperSupport B S hS s.X.2 s.base.2 s.f.hom
         (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS hfp.1)
         ((SheafOfModules.toSheaf _).obj s.G) →
       s.IsAffineAlgebraicSpaceOverBase hc := by

@@ -112,7 +112,7 @@ theorem exists_finrank_eq_disjoint_linearSubspace [IsAlgClosed k] [FiniteDimensi
     ∃ W : Submodule k V, Module.finrank k W = e ∧ Disjoint Z (linearSubspace k V W) := by
   induction e generalizing Z with
   | zero =>
-    have hbot : topologicalKrullDim Z = ⊥ := WithBot.lt_zero_iff_eq_bot.mp (by simpa using hdim)
+    have hbot : topologicalKrullDim Z = ⊥ := (WithBot.lt_zero_iff_eq_bot _).mp (by simpa using hdim)
     have hempty : Z = ∅ := by
       have := (topologicalKrullDim_eq_bot_iff_isEmpty Z).mp hbot
       exact Set.isEmpty_coe_sort.mp this
@@ -122,14 +122,14 @@ theorem exists_finrank_eq_disjoint_linearSubspace [IsAlgClosed k] [FiniteDimensi
     -- a linear form not vanishing at a point of any irreducible component of `Z`
     have hfin : (irreducibleComponents Z).Finite := NoetherianSpace.finite_irreducibleComponents
     let Wc : Set Z → Submodule k V := fun C =>
-      if h : C.Nonempty then pointSubmodule k V h.some.val else ⊥
+      if h : C.Nonempty then pointSubmodule k V h.some.1 else ⊥
     have hWc : ∀ C ∈ hfin.toFinset, Wc C ≠ ⊤ := by
       intro C hC
       have hne : C.Nonempty :=
         (hfin.mem_toFinset.mp hC).1.nonempty
-      simp only [Wc, hne, ↓reduceDIte]
+      simp only [Wc, dif_pos hne]
       intro htop
-      obtain ⟨x, hx⟩ := exists_ι_notMem k V hne.some.val
+      obtain ⟨x, hx⟩ := exists_ι_notMem k V hne.some.1
       exact hx ((mem_pointSubmodule_iff k V _ x).mp (htop ▸ Submodule.mem_top))
     obtain ⟨v, hv⟩ := Stacks.LinearAlgebra.exists_notMem_biUnion_of_infinite hfin.toFinset Wc hWc
     set H := linearSubspace k V (k ∙ v) with hH
@@ -139,10 +139,10 @@ theorem exists_finrank_eq_disjoint_linearSubspace [IsAlgClosed k] [FiniteDimensi
       rw [isNowhereDense_preimage_val_iff_forall_irreducibleComponents hAclosed]
       intro C hC hCA
       have hne : C.Nonempty := hC.1.nonempty
-      have hmem : (hne.some : Z).val ∈ H := (hCA ⟨hne.some, hne.some_mem, rfl⟩).2
+      have hmem : (hne.some : Z).1 ∈ H := (hCA ⟨hne.some, hne.some_mem, rfl⟩).2
       rw [hH, mem_linearSubspace_iff, Submodule.span_singleton_le_iff_mem] at hmem
       have := hv C (hfin.mem_toFinset.mpr hC)
-      simp only [Wc, hne, ↓reduceDIte] at this
+      simp only [Wc, dif_pos hne] at this
       exact this hmem
     have hAdim : topologicalKrullDim A < (e : WithBot ℕ∞) := by
       have h1 := hnd.topologicalKrullDim_add_one_le (hAclosed.preimage continuous_subtype_val)
@@ -158,7 +158,7 @@ theorem exists_finrank_eq_disjoint_linearSubspace [IsAlgClosed k] [FiniteDimensi
     obtain ⟨u, hu, hsub⟩ : ∃ u, u ∉ W' ∧
         linearSubspace k V W' ∩ linearSubspace k V (k ∙ u) ⊆ H := by
       by_cases hvW' : v ∈ W'
-      · obtain ⟨u, -, hu⟩ := IsConcreteLE.exists_of_lt hW'top
+      · obtain ⟨u, -, hu⟩ := SetLike.exists_of_lt hW'top
         exact ⟨u, hu, fun q hq => linearSubspace_antitone k V
           ((Submodule.span_singleton_le_iff_mem v W').mpr hvW') hq.1⟩
       · exact ⟨v, hvW', fun q hq => hq.2⟩

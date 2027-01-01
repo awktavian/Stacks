@@ -135,7 +135,7 @@ private theorem char_two_translated_impossible {k : Type*} [Field k] [CharP k 2]
     have hrem' : q - red ∈ Ideal.span {X (0 : Fin 2) ^ 2, X (1 : Fin 2) ^ 2} := hrem
     have hlow := coeff_low_of_mem_var_squares hrem'
     have hq_eq (m : Fin 2 →₀ ℕ) (h : (q - red).coeff m = 0) : q.coeff m = red.coeff m :=
-      sub_eq_zero.mp (by rwa [AddMonoidAlgebra.coeff_sub_apply] at h)
+      sub_eq_zero.mp (by rwa [coeff_sub] at h)
     have hcross : ∀ m ∈ ({0, Finsupp.single 0 1, Finsupp.single 1 1} :
         Set (Fin 2 →₀ ℕ)), (C t * X (0 : Fin 2) * X (1 : Fin 2)).coeff m = 0 := by
       intro m hm
@@ -421,7 +421,7 @@ theorem eq_smul_sq_affineLinear_of_mem_ideal_sq
             simp only [map_add, map_mul]
             ring_nf
             have htwoP : (2 : MvPolynomial (Fin 2) k) = 0 := by
-              change MvPolynomial.C (2 : k) = 0
+              show MvPolynomial.C (2 : k) = 0
               rw [htwo]
               simp
             rw [htwoP]

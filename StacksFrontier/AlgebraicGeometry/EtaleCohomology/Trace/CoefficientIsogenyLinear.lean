@@ -48,17 +48,17 @@ variable {B : BigEtaleSite.{u}} {X : B.Scheme} {ℓ : ℕ} [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [IsNoetherian X.obj]
+  [IsNoetherian X.1]
   {O O' : Type} [CommRing O] [Algebra ℤ_[ℓ] O] [CommRing O'] [Algebra ℤ_[ℓ] O']
   (F : LAdicSheaf.CoefficientSheaf B X ℓ O) (F' : LAdicSheaf.CoefficientSheaf B X ℓ O')
-  {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶ Spec (.of k))
+  {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k))
   [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
   (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [Algebra k kbar] (i : ℤ)
   (E : Type) [Field E] [Algebra ℚ_[ℓ] E] [Algebra O E] [Algebra O' E]
@@ -66,7 +66,7 @@ variable {B : BigEtaleSite.{u}} {X : B.Scheme} {ℓ : ℕ} [Fact ℓ.Prime]
   (φ : F.toLAdicSheaf ⟶ F'.toLAdicSheaf) (ψ : F'.toLAdicSheaf ⟶ F.toLAdicSheaf) (N : ℕ)
   (h₁ : φ ≫ ψ = (ℓ ^ N) • 𝟙 _) (h₂ : ψ ≫ φ = (ℓ ^ N) • 𝟙 _)
   (hφ : ∀ (o : O) (o' : O'), algebraMap O E o = algebraMap O' E o' →
-    φ ≫ (F'.act o').asHom = (F.act o).asHom ≫ φ)
+    φ ≫ F'.act o' = F.act o ≫ φ)
 
 omit [Fact ℓ.Prime] [Algebra ℚ_[ℓ] E] in
 /-- An element of a localization at the powers of `ℓ` has a multiple `ℓᵐ e` in the image. -/
@@ -87,8 +87,8 @@ theorem exists_natCast_pow_mul_eq_algebraMap₂ (e : E) :
   · rw [map_mul, ← ho, pow_add, map_pow, map_natCast, mul_assoc]
   · rw [map_mul, ← ho', pow_add, map_pow, map_natCast, mul_assoc, mul_comm ((ℓ : E) ^ a)]
 
-omit [Fintype k] [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] [Algebra ℚ_[ℓ] E]
-  [IsLocalization (Submonoid.powers (ℓ : O)) E] [IsLocalization (Submonoid.powers (ℓ : O')) E] in
+omit [Algebra ℚ_[ℓ] E] [IsLocalization (Submonoid.powers (ℓ : O)) E]
+  [IsLocalization (Submonoid.powers (ℓ : O')) E] in
 include hφ in
 /-- The map induced by `φ` commutes with the actions of `o ∈ O`, `o' ∈ O'` with the same image
 in `E`. -/
@@ -101,19 +101,18 @@ theorem rationalIsogeny_rationalIntegralRingHom (o : O) (o' : O')
         ((LAdicSheaf.rationalGeometricCompactlySupportedCohomologyIsogenyIso B X ℓ f j kbar φ ψ N
           h₁ h₂ i).hom v) := by
   have key : (ModuleCat.extendScalars.{0, 0, u + 1} (algebraMap ℤ_[ℓ] ℚ_[ℓ])).map
-        (LAdicSheaf.geometricCompactlySupportedCohomologyMap f j kbar (F.act o).asHom i) ≫
+        (LAdicSheaf.geometricCompactlySupportedCohomologyMap f j kbar (F.act o) i) ≫
       (ModuleCat.extendScalars.{0, 0, u + 1} (algebraMap ℤ_[ℓ] ℚ_[ℓ])).map
         (LAdicSheaf.geometricCompactlySupportedCohomologyMap f j kbar φ i) =
       (ModuleCat.extendScalars.{0, 0, u + 1} (algebraMap ℤ_[ℓ] ℚ_[ℓ])).map
         (LAdicSheaf.geometricCompactlySupportedCohomologyMap f j kbar φ i) ≫
       (ModuleCat.extendScalars.{0, 0, u + 1} (algebraMap ℤ_[ℓ] ℚ_[ℓ])).map
-        (LAdicSheaf.geometricCompactlySupportedCohomologyMap f j kbar (F'.act o').asHom i) := by
+        (LAdicSheaf.geometricCompactlySupportedCohomologyMap f j kbar (F'.act o') i) := by
     rw [← Functor.map_comp, ← Functor.map_comp,
       ← LAdicSheaf.geometricCompactlySupportedCohomologyMap_comp,
       ← LAdicSheaf.geometricCompactlySupportedCohomologyMap_comp, hφ o o' h]
   exact congrArg (fun t => t.hom v) key
 
-omit [Fintype k] [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] [Algebra ℚ_[ℓ] E] in
 include hφ in
 /-- **The map induced by `φ` is `E`-linear.** -/
 theorem rationalIsogeny_rationalRingHom (e : E)
@@ -136,8 +135,8 @@ theorem rationalIsogeny_rationalRingHom (e : E)
       G.rationalRingHom f j kbar i E (e * (ℓ : E) ^ m) w =
         (ℓ ^ m : ℕ) • G.rationalRingHom f j kbar i E e w := by
     intro R _ _ _ _ G w
-    rw [map_mul, mul_apply_eq_comp, map_pow, map_natCast, ← Nat.cast_pow,
-      natCast_apply_eq_smul, map_nsmul]
+    rw [map_mul, Module.End.mul_apply, map_pow, map_natCast, ← Nat.cast_pow,
+      Module.End.natCast_apply, map_nsmul]
   have hmain : (ℓ ^ m : ℕ) • c (F.rationalRingHom f j kbar i E e v) =
       (ℓ ^ m : ℕ) • F'.rationalRingHom f j kbar i E e (c v) := by
     rw [← map_nsmul c, ← hR F v, ← hR F' (c v), ho]
@@ -167,7 +166,6 @@ public def rationalIsogenyLinearEquiv :
     left_inv := c.left_inv
     right_inv := c.right_inv }
 
-omit [Fintype k] [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] [Algebra ℚ_[ℓ] E] in
 public theorem rationalIsogenyLinearEquiv_apply
     (v : LAdicSheaf.rationalGeometricCompactlySupportedCohomology B X ℓ f j kbar F.toLAdicSheaf i) :
     rationalIsogenyLinearEquiv F F' f j kbar i E φ ψ N h₁ h₂ hφ v =
@@ -177,7 +175,6 @@ public theorem rationalIsogenyLinearEquiv_apply
 
 variable (p q : ℕ) [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ q)
 
-omit [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] [Algebra ℚ_[ℓ] E] in
 /-- **The `E`-linear isogeny isomorphism commutes with `π_X^*`.** -/
 public theorem rationalIsogenyLinearEquiv_frobenius
     (v : LAdicSheaf.rationalGeometricCompactlySupportedCohomology B X ℓ f j kbar F.toLAdicSheaf i) :
@@ -189,7 +186,6 @@ public theorem rationalIsogenyLinearEquiv_frobenius
     j kbar φ ψ N h₁ h₂ i (canonicalCompactSupportFrobeniusNatTrans.{u, 0} ℤ_[ℓ] f j kbar p q hcard)
   exact (congrArg (fun t => t.hom v) h).symm
 
-omit [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] [Algebra ℚ_[ℓ] E] in
 include h₁ h₂ hφ in
 /-- **Isogenous sheaves with coefficients have the same `E`-linear Frobenius characteristic
 polynomials on `Hⁱ_c(X_k̄, - ⊗ ℚ_ℓ)`**, for an isogeny commuting with the actions of the two

@@ -44,10 +44,6 @@ stupid truncations `σ^{≤N}` of both complexes, which have finitely many nonze
 * [Stacks Project, Tag 0118](https://stacks.math.columbia.edu/tag/0118)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
@@ -128,8 +124,11 @@ section Amplitude
 open Stacks.RelativeComplexPushforward
   (relativeComplexProjectionFormulaIsoOfIsLocallyBoundedOfIsQuasicoherent)
 
-attribute [local implicit_reducible] structureSheafRing
+attribute [local implicit_reducible] structureSheafRing CategoryTheory.sheafCompose
   Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local instance_reducible] AlgebraicGeometry.SheafedSpace.sheaf
+attribute [local instance] Stacks.Topology.RingedSpaceSheafifyOpens.opensHasSheafifyAddCommGrpCat
+  Stacks.Topology.RingedSpaceSheafifyOpens.opensWEqualsLocallyBijectiveAddCommGrpCat
 attribute [local instance] Stacks.DeRhamDirectImage.abelian_modules
   Stacks.DeRhamDirectImage.isGrothendieckAbelian_modules
 
@@ -164,7 +163,7 @@ theorem isGE_derivedTensor_derivedPushforward_obj [QuasiCompact f] [QuasiSeparat
   let P : CochainComplex (Modules (inverseImageBase f)) ℤ :=
     ((RingedSpaceModuleAdjunction.modulePullback
       (inverseImageBaseProjection f)).mapHomologicalComplex (ComplexShape.up ℤ)).obj E₀
-  have hkflat : Stacks.SheafOfModules.KFlat (inverseImageBase f).sheaf F :=
+  have hkflat : Stacks.SheafOfModules.KFlat.KFlat (inverseImageBase f).sheaf F :=
     Stacks.Cohomology.LocallyBoundedKFlat.kFlat_of_isLocallyBounded_of_flat _ F hF hflat
   have ePull : (derivedPullback (inverseImageBaseProjection f)).obj E ≅
       DerivedCategory.Q.obj P :=
@@ -276,8 +275,9 @@ section Core
 
 open HomologicalComplex ComplexShape
 
-attribute [local implicit_reducible] structureSheafRing
+attribute [local implicit_reducible] structureSheafRing CategoryTheory.sheafCompose
   Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local instance_reducible] AlgebraicGeometry.SheafedSpace.sheaf
 
 variable {X Y S : Scheme.{u}} (a : X ⟶ S) (b : Y ⟶ S)
 
@@ -324,7 +324,9 @@ theorem isIso_mapBifunctorMap_f
   · rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f,
       Functor.mapBifunctorHomologicalComplex_map_app_f_f,
       Functor.mapBifunctorHomologicalComplex_obj_map_f_f]
-    infer_instance
+    exact IsIso.comp_isIso'
+      (((boxProductRelativeCurried a b).mapIso (asIso (φ.f p))).app (L.X q)).isIso_hom
+      (((boxProductRelativeCurried a b).obj (K'.X p)).mapIso (asIso (χ.f q))).isIso_hom
   · refine IsZero.isIso ?_ ?_ _
     · exact ((boxProductRelativeCurried a b).map_isZero h₁).obj _
     · exact ((boxProductRelativeCurried a b).map_isZero h₂).obj _

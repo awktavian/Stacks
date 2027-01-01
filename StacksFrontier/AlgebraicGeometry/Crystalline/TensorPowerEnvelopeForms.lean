@@ -107,13 +107,6 @@ about the forms is a step inside the proof of [Stacks, Tag 07LG] and is not itse
 * [Stacks Project, Proposition 60.21.3, Tag 07LG](https://stacks.math.columbia.edu/tag/07LG)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-
 @[expose] public section
 
 open DividedPowers
@@ -235,7 +228,7 @@ public noncomputable def tensorEnvelopeFormsSymmMap (n a : ℕ) :
 public theorem tensorEnvelopeFormsSymmAlgHom_comp (n : ℕ) :
     AlgHom.id (s.A : Type u) ((envelopeDPAlgebra s f).carrier n) =
       (tensorEnvelopeFormsSymmAlgHom s f n).comp (tensorEnvelopeFormsAlgHom s f n) :=
-  AlgHom.toRingHom_injective (RingHom.ext fun z ↦
+  AlgHom.coe_ringHom_injective (RingHom.ext fun z ↦
     ((tensorEnvelopeDPEquiv s f n).symm_apply_apply z).symm)
 
 /-- The composite of the two `A`-algebra maps, in the other order, is the identity. -/
@@ -243,7 +236,7 @@ public theorem tensorEnvelopeFormsAlgHom_comp (n : ℕ) :
     AlgHom.id (s.A : Type u) (setIndexedDividedPowerPolynomialAlgebra
         (polynomialDividedPowerEnvelope s f).object (ι × Fin n)) =
       (tensorEnvelopeFormsAlgHom s f n).comp (tensorEnvelopeFormsSymmAlgHom s f n) :=
-  AlgHom.toRingHom_injective (RingHom.ext fun z ↦
+  AlgHom.coe_ringHom_injective (RingHom.ext fun z ↦
     ((tensorEnvelopeDPEquiv s f n).apply_symm_apply z).symm)
 
 /-- **The identification `Ω^*_{D(b)} ≅ Ω̂^*_{D_{P,γ}(J)⟨ξ_i(j)⟩}` of the completed divided power

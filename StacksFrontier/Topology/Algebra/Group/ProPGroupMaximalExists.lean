@@ -47,7 +47,7 @@ theorem topologicalClosure_sSup_of_isChain {c : Set (Subgroup G)}
   have hxW : x ∈ ((↑) : K → G) ⁻¹' W := by
     rw [hWeq]
     simp
-  obtain ⟨s, hsW, hsS⟩ := mem_closure_iff.1 x.property W hW hxW
+  obtain ⟨s, hsW, hsS⟩ := mem_closure_iff.1 x.2 W hW hxW
   have hsK : s ∈ K := Subgroup.le_topologicalClosure _ hsS
   have hsN : x⁻¹ * ⟨s, hsK⟩ ∈ N.toSubgroup := by
     have : (⟨s, hsK⟩ : K) ∈ ((↑) : K → G) ⁻¹' W := hsW

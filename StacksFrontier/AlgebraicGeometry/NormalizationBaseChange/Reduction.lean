@@ -100,7 +100,7 @@ private theorem finite_irreducibleComponents_of_homeomorph {S T : Type*}
     (hT : (irreducibleComponents T).Finite) : (irreducibleComponents S).Finite := by
   have : Finite (irreducibleComponents T) := hT
   exact Finite.of_injective (fun Z : irreducibleComponents S =>
-    (⟨e '' Z.val, image_mem_irreducibleComponents_of_homeomorph e Z.property⟩ :
+    (⟨e '' Z.1, image_mem_irreducibleComponents_of_homeomorph e Z.2⟩ :
       irreducibleComponents T))
     fun _ _ h ↦ Subtype.ext (Set.image_injective.mpr e.injective (congrArg Subtype.val h))
 
@@ -123,7 +123,7 @@ theorem finite_irreducibleComponents_reduction (X : Scheme.{u})
       IsCompact (U : Set X.nilradical.subscheme) → (irreducibleComponents U).Finite := by
   intro U hU
   let eX := X.homeomorphNilradicalSubscheme
-  let V : X.Opens := ⟨eX '' (U : Set X.nilradical.subscheme), eX.isOpen_image.mpr U.is_open'⟩
+  let V : X.Opens := ⟨eX '' (U : Set X.nilradical.subscheme), eX.isOpen_image.mpr U.2⟩
   exact finite_irreducibleComponents_of_homeomorph
     ((eX.image (U : Set X.nilradical.subscheme)).trans (Homeomorph.setCongr rfl))
     (hX V (hU.image eX.continuous))
@@ -135,8 +135,8 @@ private theorem isReduced_genericPointResidueSpectrum (X : Scheme.{u}) :
     IsReduced (genericPointResidueSpectrum X) := by
   unfold genericPointResidueSpectrum
   have : ∀ i, IsReduced ((sigmaOpenCover
-      (fun η : genericPoints X ↦ Spec (.of (X.residueField η.val)))).X i) := by
-    change ∀ η : genericPoints X, IsReduced (Spec (.of (X.residueField η.val)))
+      (fun η : genericPoints X ↦ Spec (.of (X.residueField η.1)))).X i) := by
+    show ∀ η : genericPoints X, IsReduced (Spec (.of (X.residueField η.1)))
     intro η
     infer_instance
   exact IsReduced.of_openCover _ (sigmaOpenCover _)
@@ -149,7 +149,7 @@ theorem isReduced_normalizationScheme (X : Scheme.{u})
   have := quasiCompactFromGenericPointResidueFields X hX
   have := quasiSeparatedFromGenericPointResidueFields X
   have := isReduced_genericPointResidueSpectrum X
-  change IsReduced (fromGenericPointResidueFields X).normalization
+  show IsReduced (fromGenericPointResidueFields X).normalization
   infer_instance
 
 /-! ### The canonical factorization through the reduction -/
@@ -194,25 +194,25 @@ of `ζ` under the closed immersion of the reduction. -/
 @[simp]
 theorem genericPointsReductionEquiv_val (X : Scheme.{u})
     (ζ : genericPoints X.nilradical.subscheme) :
-    (X.genericPointsReductionEquiv ζ).val = X.nilradical.subschemeι ζ.val := rfl
+    (X.genericPointsReductionEquiv ζ).1 = X.nilradical.subschemeι ζ.1 := rfl
 
 /-- The morphism of spectra of residue fields at a generic point of the reduction of `X` and the
 matching generic point of `X`, induced by the closed immersion of the reduction. -/
 noncomputable def reductionResidueSpecHom (X : Scheme.{u})
     (ζ : genericPoints X.nilradical.subscheme) :
-    Spec (.of (X.nilradical.subscheme.residueField ζ.val)) ⟶
-      Spec (.of (X.residueField (X.genericPointsReductionEquiv ζ).val)) :=
-  Spec.map (X.nilradical.subschemeι.residueFieldMap ζ.val)
+    Spec (.of (X.nilradical.subscheme.residueField ζ.1)) ⟶
+      Spec (.of (X.residueField (X.genericPointsReductionEquiv ζ).1)) :=
+  Spec.map (X.nilradical.subschemeι.residueFieldMap ζ.1)
 
 /-- The closed immersion of the reduction of `X` is surjective on stalks, hence an isomorphism
 on residue fields, so it identifies the two spectra of residue fields. -/
 instance isIso_reductionResidueSpecHom (X : Scheme.{u})
     (ζ : genericPoints X.nilradical.subscheme) : IsIso (X.reductionResidueSpecHom ζ) :=
-  haveI : IsIso (X.nilradical.subschemeι.residueFieldMap ζ.val) :=
+  haveI : IsIso (X.nilradical.subschemeι.residueFieldMap ζ.1) :=
     (ConcreteCategory.isIso_iff_bijective _).2
-      ⟨(X.nilradical.subschemeι.residueFieldMap ζ.val).hom.injective,
-        surjective_residueFieldMap_of_surjectiveOnStalks X.nilradical.subschemeι ζ.val⟩
-  inferInstanceAs (IsIso (Spec.map (X.nilradical.subschemeι.residueFieldMap ζ.val)))
+      ⟨(X.nilradical.subschemeι.residueFieldMap ζ.1).hom.injective,
+        surjective_residueFieldMap_of_surjectiveOnStalks X.nilradical.subschemeι ζ.1⟩
+  inferInstanceAs (IsIso (Spec.map (X.nilradical.subschemeι.residueFieldMap ζ.1)))
 
 /-- The coproduct of the spectra of the residue fields at the generic points is the same for
 `X` and for the reduction of `X`. -/
@@ -232,8 +232,8 @@ theorem genericPointResidueSpectrumReductionIso_hom_fromGenericPointResidueField
     genericPointResidueSpectrum
   refine Limits.Sigma.hom_ext _ _ fun ζ ↦ ?_
   rw [Limits.Sigma.whiskerEquiv_hom, Limits.Sigma.ι_comp_map'_assoc, Iso.symm_inv, asIso_hom,
-    Limits.Sigma.ι_comp_desc, Limits.Sigma.ι_comp_desc_assoc]
-  exact Scheme.Hom.SpecMap_residueFieldMap_fromSpecResidueField X.nilradical.subschemeι ζ.val
+    Limits.Sigma.ι_desc, Limits.Sigma.ι_desc_assoc]
+  exact Scheme.Hom.SpecMap_residueFieldMap_fromSpecResidueField X.nilradical.subschemeι ζ.1
 
 /-! ### The normalization of `X` is the normalization of its reduction -/
 

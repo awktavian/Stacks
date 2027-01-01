@@ -40,6 +40,8 @@ commutes in `D(A)`.
 
 @[expose] public noncomputable section
 
+attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf
 
 open CategoryTheory CategoryTheory.Limits ComplexShape Opposite TopologicalSpace
 open AlgebraicGeometry
@@ -173,13 +175,13 @@ theorem cechLeftLeg_naturality (a : K ⟶ K₁) (b : M ⟶ M₁) :
   have h1 : HomologicalComplex.mapBifunctorMap ((totalCechComplexFunctorA S.sheaf ⊤ Ui hU).map
         a.hom) ((totalCechComplexFunctorA S.sheaf ⊤ Ui hU).map b.hom)
           (tensorModules (CoeffRing.{u} S.sheaf ⊤)) (up ℤ) ≫
-        Stacks.Cech.SheafTensorPairing.cechCupProductSheafTensor S.sheaf ⊤ K₁.obj M₁.obj Ui hU =
-      Stacks.Cech.SheafTensorPairing.cechCupProductSheafTensor S.sheaf ⊤ K.obj M.obj Ui hU ≫
+        Stacks.Cech.SheafTensorPairing.cechCupProductSheafTensor S.sheaf ⊤ K₁.1 M₁.1 Ui hU =
+      Stacks.Cech.SheafTensorPairing.cechCupProductSheafTensor S.sheaf ⊤ K.1 M.1 Ui hU ≫
         (totalCechComplexFunctorA S.sheaf ⊤ Ui hU).map (tensorPlusMap S a b).hom :=
     Stacks.Cech.SheafTensorPairing.cechCupProductSheafTensor_naturality S.sheaf ⊤ Ui hU a.hom b.hom
   exact (canonicalDerivedToTensorComp_paste (CoeffRing.{u} S.sheaf ⊤)
-    (Z := (totalCechComplexFunctorA S.sheaf ⊤ Ui hU).obj (tensorPlus S K M).obj)
-    (Z2 := (totalCechComplexFunctorA S.sheaf ⊤ Ui hU).obj (tensorPlus S K₁ M₁).obj) _ _ _ _ _ h1 _ _
+    (Z := (totalCechComplexFunctorA S.sheaf ⊤ Ui hU).obj (tensorPlus S K M).1)
+    (Z2 := (totalCechComplexFunctorA S.sheaf ⊤ Ui hU).obj (tensorPlus S K₁ M₁).1) _ _ _ _ _ h1 _ _
     (cechToBaseSections_naturality S Ui hU (tensorPlusMap S a b))).trans
       (Category.assoc _ _ _).symm
 
@@ -236,19 +238,18 @@ theorem eq_of_comp_isIso_eq {C : Type uC} [Category.{vC} C] {x y z : C} {g g' : 
 `Stacks.Cech.SheafTensorPairing.augmentationA`. -/
 theorem isIso_Q_map_augmentationA (T : CochainComplex.Plus
       (SheafOfModules.{u} (ringSheaf.{u, u, u} S.sheaf)))
-    (hT : ∀ n : ℤ, (Stacks.Cohomology.CechSheaf.abSheaf (T.obj.X n)).IsFlasque) :
+    (hT : ∀ n : ℤ, (Stacks.Cohomology.CechSheaf.abSheaf (T.1.X n)).IsFlasque) :
     IsIso (DerivedCategory.Q.map (Stacks.Cech.SheafTensorPairing.augmentationA S.sheaf ⊤ Ui hU
-      T.obj)) :=
+      T.1)) :=
   isIso_map_of_eq_hom_comp DerivedCategory.Q _ _ _
-    (Stacks.Cech.LinearCupProduct.cechAugmentationTotal_eq_sectionsToTotalCech S.sheaf ⊤ Ui
-        hU T.obj)
+    (Stacks.Cech.LinearCupProduct.cechAugmentationTotal_eq_sectionsToTotalCech S.sheaf ⊤ Ui hU T.1)
     (Stacks.Cech.Linear.isIso_sectionsToTotalCechDerived_of_isFlasque S.carrier
       (ringSheaf.{u, u, u} S.sheaf) ⊤ Ui hU T hT)
 
 /-- **[Stacks, Tag 0FKV] for a pair of bounded below complexes of flasque modules.** -/
 theorem cechLeftLeg_eq_cechRightLeg_of_isFlasque
-    (hK : ∀ n : ℤ, (Stacks.Cohomology.CechSheaf.abSheaf (K.obj.X n)).IsFlasque)
-    (hM : ∀ n : ℤ, (Stacks.Cohomology.CechSheaf.abSheaf (M.obj.X n)).IsFlasque) :
+    (hK : ∀ n : ℤ, (Stacks.Cohomology.CechSheaf.abSheaf (K.1.X n)).IsFlasque)
+    (hM : ∀ n : ℤ, (Stacks.Cohomology.CechSheaf.abSheaf (M.1.X n)).IsFlasque) :
     cechLeftLeg S Ui hU K M = cechRightLeg S Ui hU K M :=
   eq_of_isIso_comp_eq _
     (isIso_map_mkHom (Functor.uncurry.obj (tensorBase S)) _ _
@@ -278,9 +279,8 @@ factors, then the global cup product `μ`, then `RΓ(X, -)` of the canonical map
 theorem cupProductSquareCommutes :
     cechLeftLeg S Ui hU K M = cechRightLeg S Ui hU K M := by
   obtain ⟨K₁, M₁, a, b, -, -, hK₁ge, hM₁ge, hK₁fl, hM₁fl, hiso⟩ :=
-    Stacks.Cohomology.FlasqueReduction.exists_flasqueResolution_isIso_baseSections_map S K.obj M.obj
-      ((CochainComplex.plus_iff _ K.obj).mp K.property) ((CochainComplex.plus_iff _ M.obj).mp
-          M.property)
+    Stacks.Cohomology.FlasqueReduction.exists_flasqueResolution_isIso_baseSections_map S K.1 M.1
+      ((CochainComplex.plus_iff _ K.1).mp K.2) ((CochainComplex.plus_iff _ M.1).mp M.2)
   let K₂ : CochainComplex.Plus (SheafOfModules.{u} (ringSheaf.{u, u, u} S.sheaf)) :=
     ⟨K₁, (CochainComplex.plus_iff _ K₁).mpr hK₁ge⟩
   let M₂ : CochainComplex.Plus (SheafOfModules.{u} (ringSheaf.{u, u, u} S.sheaf)) :=

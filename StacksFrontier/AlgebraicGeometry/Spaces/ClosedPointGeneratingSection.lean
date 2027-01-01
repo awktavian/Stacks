@@ -51,14 +51,6 @@ along any morphism (Stacks 07TZ), `x` lies in the generating locus of `s`.
 * [Stacks Project, Tag 07TZ](https://stacks.math.columbia.edu/tag/07TZ)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite Stacks.Cohomology.SiteModules
@@ -73,12 +65,10 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 algebraic spaces: the inverse image commutes with tensor products naturally in both variables
 (Stacks 03EL). -/
 theorem isIso_modulePullback_map_tensorMap {X Z : AlgebraicSpaces B S hS} (i : Z ⟶ X)
-    {F F' : Modules.{u, u} B S hS X.obj X.property} (M : Modules.{u, u} B S hS X.obj
-        X.property) (f : F ⟶ F')
+    {F F' : Modules.{u, u} B S hS X.1 X.2} (M : Modules.{u, u} B S hS X.1 X.2) (f : F ⟶ F')
     (hf : IsIso ((modulePullback B S hS i).map f)) :
     IsIso ((modulePullback B S hS i).map
-      (((Stacks.SheafOfModules.Tensor.sheafTensor
-          (smallEtaleRingedSite B S hS X.obj X.property).O).map
+      (((Stacks.SheafOfModules.Tensor.sheafTensor (smallEtaleRingedSite B S hS X.1 X.2).O).map
         f).app M)) := by
   have hp : IsIso (X := ((modulePullback B S hS i).obj F, (modulePullback B S hS i).obj M))
       (Y := ((modulePullback B S hS i).obj F', (modulePullback B S hS i).obj M))
@@ -86,11 +76,9 @@ theorem isIso_modulePullback_map_tensorMap {X Z : AlgebraicSpaces B S hS} (i : Z
     rw [isIso_prod_iff]
     exact ⟨hf, (congrArg IsIso ((modulePullback B S hS i).map_id M)).mpr (IsIso.id _)⟩
   have key : (Functor.uncurry.obj
-      (Stacks.SheafOfModules.Tensor.sheafTensor
-          (smallEtaleRingedSite B S hS X.obj X.property).O)).map
+      (Stacks.SheafOfModules.Tensor.sheafTensor (smallEtaleRingedSite B S hS X.1 X.2).O)).map
         ((f, 𝟙 M) : (F, M) ⟶ (F', M)) =
-      ((Stacks.SheafOfModules.Tensor.sheafTensor
-          (smallEtaleRingedSite B S hS X.obj X.property).O).map
+      ((Stacks.SheafOfModules.Tensor.sheafTensor (smallEtaleRingedSite B S hS X.1 X.2).O).map
         f).app M := by
     rw [Functor.uncurry_obj_map]
     dsimp only
@@ -105,12 +93,13 @@ section Pullback
 /-- The pullback of a section `s`, viewed as a map out of the unit, is `s` pulled back, precomposed
 with the unit iso. -/
 private theorem unitHomEquiv_symm_modulePullbackSections {X Y : AlgebraicSpaces B S hS}
-    (g : Y ⟶ X) (M : Modules.{u, u} B S hS X.obj X.property) (s : M.sections) :
+    (g : Y ⟶ X) (M : Modules.{u, u} B S hS X.1 X.2) (s : M.sections) :
     ((modulePullback B S hS g).obj M).unitHomEquiv.symm (modulePullbackSections B S hS g M s) =
       (modulePullbackUnitIso B S hS g).inv ≫
         (modulePullback B S hS g).map (M.unitHomEquiv.symm s) :=
   Equiv.symm_apply_apply _ _
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] smallEtaleModulesAbelian
 
 /-- **The generating locus of a section of a quasi-coherent module of finite type pulls back
@@ -118,33 +107,33 @@ along any morphism**: for `g : Y ⟶ X`, the generating locus of `g^* s` is the 
 `s`.  The pullback carries the cokernel of `𝒪_X ⟶ 𝓜` to that of `𝒪_Y ⟶ g^* 𝓜`, and the support
 of a quasi-coherent module of finite type pulls back (Stacks 07TZ). -/
 theorem sectionGeneratingLocus_modulePullback_of_isFiniteTypeOnSite {X Y : AlgebraicSpaces B S hS}
-    (g : Y ⟶ X) (M : Modules.{u, u} B S hS X.obj X.property) (hM : M.IsQuasicoherentOnSite)
+    (g : Y ⟶ X) (M : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite)
     (hMft : SheafOfModules.IsFiniteTypeOnSite M) (s : M.sections) :
     sectionGeneratingLocus B S hS ((modulePullback B S hS g).obj M)
         (modulePullbackSections B S hS g M s) =
-      pointsMap B S hS Y.obj g.hom ⁻¹' sectionGeneratingLocus B S hS M s := by
+      pointsMap B S hS Y.1 g.hom ⁻¹' sectionGeneratingLocus B S hS M s := by
   set φ := M.unitHomEquiv.symm s with hφ
-  have := isClosedUnderCokernels_quasicoherentSheaves B S hS X.obj X.property
+  have := isClosedUnderCokernels_quasicoherentSheaves B S hS X.1 X.2
   have hadd : (modulePullback B S hS g).Additive :=
     (modulePullbackAdjunction B S hS g).left_adjoint_additive
   have hpres : PreservesColimitsOfSize.{0, 0} (modulePullback B S hS g) :=
     (modulePullbackAdjunction B S hS g).leftAdjoint_preservesColimits
   have hepi : Epi (modulePullbackUnitIso B S hS g).inv :=
     @IsIso.epi_of_iso _ _ _ _ _ (Iso.isIso_inv _)
-  let I : cokernel (C := Modules.{u, u} B S hS Y.obj Y.property)
+  let I : cokernel (C := Modules.{u, u} B S hS Y.1 Y.2)
       (((modulePullback B S hS g).obj M).unitHomEquiv.symm
         (modulePullbackSections B S hS g M s)) ≅
-      (modulePullback B S hS g).obj (cokernel (C := Modules.{u, u} B S hS X.obj X.property) φ) :=
-    cokernelIsoOfEq (C := Modules.{u, u} B S hS Y.obj Y.property)
+      (modulePullback B S hS g).obj (cokernel (C := Modules.{u, u} B S hS X.1 X.2) φ) :=
+    cokernelIsoOfEq (C := Modules.{u, u} B S hS Y.1 Y.2)
         (unitHomEquiv_symm_modulePullbackSections g M s) ≪≫
-      cokernelEpiComp (C := Modules.{u, u} B S hS Y.obj Y.property) _ _ ≪≫
+      @cokernelEpiComp (Modules.{u, u} B S hS Y.1 Y.2) _ _ _ _ _ _ _ hepi _ ≪≫
       (PreservesCokernel.iso (modulePullback B S hS g) φ).symm
-  have hCq : (cokernel (C := Modules.{u, u} B S hS X.obj X.property) φ).IsQuasicoherentOnSite :=
+  have hCq : (cokernel (C := Modules.{u, u} B S hS X.1 X.2) φ).IsQuasicoherentOnSite :=
     (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u} _).prop_cokernel φ
       (SheafOfModules.isQuasicoherentOnSite_unit _) hM
   have hCft : SheafOfModules.IsFiniteTypeOnSite
-      (cokernel (C := Modules.{u, u} B S hS X.obj X.property) φ) :=
-    isFiniteTypeOnSite_of_epi B S hS X.obj X.property (cokernel.π φ) hMft
+      (cokernel (C := Modules.{u, u} B S hS X.1 X.2) φ) :=
+    isFiniteTypeOnSite_of_epi B S hS X.1 X.2 (cokernel.π φ) hMft
   ext y
   rw [Set.mem_preimage, mem_sectionGeneratingLocus_iff, mem_sectionGeneratingLocus_iff,
     supportOfSheaf_eq_of_iso B S hS Y I,
@@ -154,85 +143,78 @@ end Pullback
 
 section ClosedPoint
 
+attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] HasDerivedCategory.standard pointTopology
 
 /-- **Stacks 0D2W, second paragraph of the proof: a section of a power of `𝓛` generating at a
 closed point.**  See the module docstring. -/
 theorem exists_mem_sectionGeneratingLocus_of_isClosed (hZ : B.Contains (⊤_ Scheme.{u}))
-    (X : AlgebraicSpaces B S hS) (hN : IsNoetherian B S hS hZ X.obj)
-    (L : Modules.{u, u} B S hS X.obj X.property)
-    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.obj X.property).O).property L]
-    (h : have := enoughInjectives_modules B S hS X.obj X.property
-      ∀ F : Modules.{u, u} B S hS X.obj X.property, IsCoherent B S hS X.obj X.property F →
+    (X : AlgebraicSpaces B S hS) (hN : IsNoetherian B S hS hZ X.1)
+    (L : Modules.{u, u} B S hS X.1 X.2)
+    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).property L]
+    (h : have := enoughInjectives_modules B S hS X.1 X.2
+      ∀ F : Modules.{u, u} B S hS X.1 X.2, IsCoherent B S hS X.1 X.2 F →
         ∃ n : ℕ, 1 ≤ n ∧ IsZero (((globalSectionsFunctor.{u + 1, u, u, u}
           (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS X.obj X.property).O)).rightDerived 1).obj
-            (twistStep B S hS X.obj X.property L n F)))
-    (x : points B S hS X.obj) (hx : IsClosed ({x} : Set (points B S hS X.obj))) :
-    ∃ d : ℕ, 0 < d ∧ ∃ s : (invertibleTensorPower B S hS X.obj X.property L d).sections,
-      x ∈ sectionGeneratingLocus B S hS (invertibleTensorPower B S hS X.obj X.property L d) s := by
-  have := enoughInjectives_modules B S hS X.obj X.property
-  have := preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B S hS X.obj X.property
-  have hXN : Fact (HasEtaleLocalProperty B S hS X.obj
+            (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerived 1).obj
+            (twistStep B S hS X.1 X.2 L n F)))
+    (x : points B S hS X.1) (hx : IsClosed ({x} : Set (points B S hS X.1))) :
+    ∃ d : ℕ, 0 < d ∧ ∃ s : (invertibleTensorPower B S hS X.1 X.2 L d).sections,
+      x ∈ sectionGeneratingLocus B S hS (invertibleTensorPower B S hS X.1 X.2 L d) s := by
+  have := enoughInjectives_modules B S hS X.1 X.2
+  have := preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B S hS X.1 X.2
+  have hXN : Fact (HasEtaleLocalProperty B S hS X.1
       (fun V : Scheme.{u} => IsLocallyNoetherian V)) := ⟨hN.2.2⟩
   -- the closed point as a closed immersion of the spectrum of a field
-  obtain ⟨p, hpx, hi⟩ := exists_fieldValuedPoint_isClosedImmersion B S hS X.property
-    (isDecentSpace_of_isNoetherian B S hS hZ X.property hN) x hx
+  obtain ⟨p, hpx, hi⟩ := exists_fieldValuedPoint_isClosedImmersion B S hS X.2
+    (isDecentSpace_of_isNoetherian B S hS hZ X.2 hN) x hx
   let Z : AlgebraicSpaces B S hS := ⟨yoneda.obj p.siteObject, isAlgebraicSpace_yoneda B S hS _⟩
-  let i : Z ⟶ X := ObjectProperty.homMk (fieldMorphism B S hS X.obj p)
+  let i : Z ⟶ X := ObjectProperty.homMk (fieldMorphism B S hS X.1 p)
   have hi' : IsClosedImmersion B S hS i.hom := hi
   let adj := modulePullbackAdjunction B S hS i
   have hη : ∀ M, Epi (adj.unit.app M) := fun M =>
     epi_modulePullbackAdjunction_unit_of_essImage_of_annihilated B S hS i hi'
       (fun N hN => essImage_modulePushforward_of_annihilatedByKerIdeal B S hS i hi' N hN) M
   let O := SheafOfModules.unit
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
   let η₀ := adj.unit.app O
   -- the ideal of the point is coherent
-  have hO : IsCoherent B S hS X.obj X.property O :=
+  have hO : IsCoherent B S hS X.1 X.2 O :=
     have := isCoherentOnSite_of_isInvertible O
       (@Stacks.SheafOfModules.isInvertible_unit _ _
-        (smallEtaleRingedSite B S hS X.obj X.property).J (structurePresheaf B S hS X.obj)
-        (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS X.obj X.property).O).property
+        (smallEtaleRingedSite B S hS X.1 X.2).J (structurePresheaf B S hS X.1)
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).property
         _ _)
-    isCoherent_of_isCoherentOnSite B S hS X.obj X.property O
-  have hQ : IsCoherent B S hS X.obj X.property ((modulePushforward B S hS i).obj
+    isCoherent_of_isCoherentOnSite B S hS X.1 X.2 O
+  have hQ : IsCoherent B S hS X.1 X.2 ((modulePushforward B S hS i).obj
       ((modulePullback B S hS i).obj O)) :=
-    isCoherent_of_iso B S hS X.property ((modulePushforward B S hS i).mapIso
+    isCoherent_of_iso B S hS X.2 ((modulePushforward B S hS i).mapIso
       (modulePullbackUnitIso B S hS i).symm)
       (isCoherent_structureSheafPushforward B S hS hN.2.2 i hi')
-  have hI : IsCoherent B S hS X.obj X.property (kernel
-      η₀) := isCoherent_kernel B S hS X.obj X.property hO hQ η₀
+  have hI : IsCoherent B S hS X.1 X.2 (kernel η₀) := isCoherent_kernel B S hS X.1 X.2 hO hQ η₀
   obtain ⟨d, hd, hvan⟩ := h _ hI
   -- tensoring by `𝓛^{⊗ d}`
-  let M := invertibleTensorPower B S hS X.obj X.property L d
-  have hpow : ∀ n : ℤ, Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.obj X.property).O).property
-      (invertibleTensorPower B S hS X.obj X.property L n) := fun n =>
+  let M := invertibleTensorPower B S hS X.1 X.2 L d
+  have hpow : ∀ n : ℤ, Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).property
+      (invertibleTensorPower B S hS X.1 X.2 L n) := fun n =>
     @Stacks.SheafOfModules.Invertible.tensorPower_isInvertible.{u, u + 1, u}
-      (smallEtaleRingedSite B S hS X.obj X.property).C _ (smallEtaleRingedSite B S hS X.obj
-          X.property).J
-      (structurePresheaf B S hS X.obj)
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.obj X.property).O).property
+      (smallEtaleRingedSite B S hS X.1 X.2).C _ (smallEtaleRingedSite B S hS X.1 X.2).J
+      (structurePresheaf B S hS X.1)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).property
       _ _ L hL n
   have hMinv := hpow d
-  have hMinv' : AlgebraicGeometry.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.obj X.property).O).property M :=
+  have hMinv' : AlgebraicGeometry.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).property M :=
     Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ M hMinv
   let T := (Stacks.SheafOfModules.Tensor.sheafTensor
-      (smallEtaleRingedSite B S hS X.obj X.property).O).flip.obj
+      (smallEtaleRingedSite B S hS X.1 X.2).O).flip.obj
     M
   have hT : T.IsEquivalence :=
     @Stacks.SheafOfModules.isEquivalence_tensorRightFunctor_of_isInvertible _ _
-      (smallEtaleRingedSite B S hS X.obj X.property).J (structurePresheaf B S hS X.obj)
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.obj X.property).O).property
+      (smallEtaleRingedSite B S hS X.1 X.2).J (structurePresheaf B S hS X.1)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).property
       _ _ M hMinv'
   -- `Γ(𝓛^{⊗ d}) ⟶ Γ((i_* i^* 𝒪_X) ⊗ 𝓛^{⊗ d})` is surjective
   have hSE : (ShortComplex.mk (kernel.ι η₀) η₀ (kernel.condition η₀)).ShortExact :=
@@ -241,42 +223,37 @@ theorem exists_mem_sectionGeneratingLocus_of_isClosed (hZ : B.Contains (⊤_ Sch
       epi_g := hη O }
   have hvan' : IsZero (((globalSectionsFunctor.{u + 1, u, u, u}
       (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.obj X.property).O)).rightDerived 1).obj
-            (T.obj (kernel η₀))) :=
+        (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerived 1).obj (T.obj (kernel η₀))) :=
     hvan
   have hsurj : Function.Surjective (SheafOfModules.sectionsMap (T.map η₀)) :=
     @surjective_sectionsMap_map_of_isZero_rightDerived_one B S hS X T hT
       (ShortComplex.mk (kernel.ι η₀) η₀ (kernel.condition η₀)) hSE hvan'
   -- the module `𝓝 = 𝒪_X ⊗ 𝓛^{⊗ -d}` and its pullback to the point, which is trivial
-  let N := twistStep B S hS X.obj X.property L (-(d : ℤ)) O
-  have hNinv : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.obj X.property).O).property N :=
+  let N := twistStep B S hS X.1 X.2 L (-(d : ℤ)) O
+  have hNinv : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).property N :=
     @Stacks.SheafOfModules.Invertible.isInvertible_of_iso _ _
-      (smallEtaleRingedSite B S hS X.obj X.property).J (structurePresheaf B S hS X.obj)
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.obj X.property).O).property
+      (smallEtaleRingedSite B S hS X.1 X.2).J (structurePresheaf B S hS X.1)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).property
       _ _ _ _
       (@Stacks.SheafOfModules.Invertible.tensorProductLeftUnitor.{u, u + 1, u}
-        (smallEtaleRingedSite B S hS X.obj X.property).C _
-            (smallEtaleRingedSite B S hS X.obj X.property).J
-        (structurePresheaf B S hS X.obj)
-        (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS X.obj X.property).O).property
+        (smallEtaleRingedSite B S hS X.1 X.2).C _ (smallEtaleRingedSite B S hS X.1 X.2).J
+        (structurePresheaf B S hS X.1)
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).property
         _ _ _).symm (hpow _)
   have hiN : IsInvertibleModule Z ((modulePullback B S hS i).obj N) :=
     Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry _ _ _
       (isInvertible_modulePullback_obj B S hS i N
         (Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ N hNinv))
   have hsub : Subsingleton (chartScheme (idEtaleChart B S hS p.siteObject)) := by
-    change Subsingleton (PrimeSpectrum p.carrier)
+    show Subsingleton (PrimeSpectrum p.carrier)
     infer_instance
   let t : chartScheme (idEtaleChart B S hS p.siteObject) :=
     pointsEquivScheme B S hS p.siteObject
-      ((p.tautologicalPoint B S hS X.obj).class B S hS (yoneda.obj p.siteObject))
+      ((p.tautologicalPoint B S hS X.1).class B S hS (yoneda.obj p.siteObject))
   obtain ⟨eN⟩ := nonempty_iso_unit_of_isInvertibleModule_of_forall_eq_top B S hS p.siteObject
     (R := CommRingCat.of p.carrier) rfl t
-    (fun W hW => eq_top_iff.2 fun y _ => (Subsingleton.elim t y) ▸ hW) Z.property _ hiN
+    (fun W hW => eq_top_iff.2 fun y _ => (Subsingleton.elim t y) ▸ hW) Z.2 _ hiN
   -- the epimorphism `θ : 𝓝 ⟶ i_* i^* 𝒪_X`
   let g : (modulePullback B S hS i).obj N ≅ (modulePullback B S hS i).obj O :=
     eN ≪≫ (modulePullbackUnitIso B S hS i).symm
@@ -287,14 +264,12 @@ theorem exists_mem_sectionGeneratingLocus_of_isClosed (hZ : B.Contains (⊤_ Sch
   -- the twist of `𝓝` by `𝓛^{⊗ d}` is `𝒪_X`, so `θ` twists to a generator
   let e₀ : O ≅ T.obj N :=
     (twistStepAddIso X L d (-(d : ℤ)) O ≪≫
-      eqToIso (congrArg (fun n : ℤ => twistStep B S hS X.obj X.property L n O)
+      eqToIso (congrArg (fun n : ℤ => twistStep B S hS X.1 X.2 L n O)
         (by simp : -(d : ℤ) + ((d : ℕ) : ℤ) = 0)) ≪≫
       @Stacks.SheafOfModules.Invertible.tensorProductRightUnitor.{u, u + 1, u}
-        (smallEtaleRingedSite B S hS X.obj X.property).C _
-            (smallEtaleRingedSite B S hS X.obj X.property).J
-        (structurePresheaf B S hS X.obj)
-        (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS X.obj X.property).O).property
+        (smallEtaleRingedSite B S hS X.1 X.2).C _ (smallEtaleRingedSite B S hS X.1 X.2).J
+        (structurePresheaf B S hS X.1)
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).property
         _ _ O).symm
   let τ : O ⟶ T.obj ((modulePushforward B S hS i).obj ((modulePullback B S hS i).obj O)) :=
     e₀.hom ≫ T.map θ
@@ -308,11 +283,9 @@ theorem exists_mem_sectionGeneratingLocus_of_isClosed (hZ : B.Contains (⊤_ Sch
       ((congrArg (T.obj _).unitHomEquiv.symm hσ).trans (Equiv.symm_apply_apply _ _))
   -- the section of `𝓛^{⊗ d}`
   let lam := @Stacks.SheafOfModules.Invertible.tensorProductLeftUnitor.{u, u + 1, u}
-    (smallEtaleRingedSite B S hS X.obj X.property).C _ (smallEtaleRingedSite B S hS X.obj
-        X.property).J
-    (structurePresheaf B S hS X.obj)
-    (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.obj X.property).O).property _ _ M
+    (smallEtaleRingedSite B S hS X.1 X.2).C _ (smallEtaleRingedSite B S hS X.1 X.2).J
+    (structurePresheaf B S hS X.1)
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).property _ _ M
   let s : M.sections := M.unitHomEquiv (σ' ≫ lam.hom)
   refine ⟨d, hd, s, ?_⟩
   -- pull back to the point
@@ -321,12 +294,12 @@ theorem exists_mem_sectionGeneratingLocus_of_isClosed (hZ : B.Contains (⊤_ Sch
     have := isCoherentOnSite_of_isInvertible M hMinv
     isFiniteTypeOnSite_of_isCoherentOnSite B S hS X M
   have hgl := sectionGeneratingLocus_modulePullback_of_isFiniteTypeOnSite i M hMq hMft s
-  have hz : pointsMap B S hS Z.obj i.hom
-      ((p.tautologicalPoint B S hS X.obj).class B S hS (yoneda.obj p.siteObject)) = x :=
-    (pointsMap_fieldMorphism_tautologicalPoint B S hS X.obj p).trans hpx
+  have hz : pointsMap B S hS Z.1 i.hom
+      ((p.tautologicalPoint B S hS X.1).class B S hS (yoneda.obj p.siteObject)) = x :=
+    (pointsMap_fieldMorphism_tautologicalPoint B S hS X.1 p).trans hpx
   rw [← hz, ← Set.mem_preimage, ← hgl, mem_sectionGeneratingLocus_iff]
   -- the pulled back section generates
-  have : Abelian (Modules.{u, u} B S hS Z.obj Z.property) := smallEtaleModulesAbelian (X := Z)
+  have : Abelian (Modules.{u, u} B S hS Z.1 Z.2) := smallEtaleModulesAbelian (X := Z)
   have hpres : PreservesColimitsOfSize.{0, 0} (modulePullback B S hS i) :=
     adj.leftAdjoint_preservesColimits
   have hs : M.unitHomEquiv.symm s = σ' ≫ lam.hom := Equiv.symm_apply_apply _ _

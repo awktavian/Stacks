@@ -171,18 +171,17 @@ theorem surjective_pstalkHom_toTensorSection (F G : X.Modules) (x : X) :
     Function.Surjective
       (pstalkHom (toTensorSection X.presheaf (schemeSheafCondition X) F G) x) := by
   have hIso : IsIso (C := PresheafOfModulesOfCommRing X.presheaf)
-      (sheafifyIsoTensorObj X.presheaf (schemeSheafCondition X) F G).hom.val :=
-    ((SheafOfModules.forget _).mapIso
-      (sheafifyIsoTensorObj X.presheaf (schemeSheafCondition X) F G)).isIso_hom
+      (tensorSheafIsoTensorObj X.presheaf (schemeSheafCondition X) F G).hom.val :=
+    (tensorPresheafIsoTensorObj X.presheaf (schemeSheafCondition X) F G).isIso_hom
   intro z
   obtain ⟨y, hy⟩ := (pstalkHom_bijective_of_isIso
-    (sheafifyIsoTensorObj X.presheaf (schemeSheafCondition X) F G).hom.val x).2 z
+    (tensorSheafIsoTensorObj X.presheaf (schemeSheafCondition X) F G).hom.val x).2 z
   obtain ⟨v, hv⟩ := (pstalkHom_toSheafify_bijective (preTensor F G) x).2 y
   exact ⟨v, (pstalkHom_comp
     (toSheafify X.presheaf (schemeSheafCondition X) (preTensor F G))
-    (sheafifyIsoTensorObj X.presheaf (schemeSheafCondition X) F G).hom.val x v).trans
+    (tensorSheafIsoTensorObj X.presheaf (schemeSheafCondition X) F G).hom.val x v).trans
     ((congrArg (pstalkHom
-      (sheafifyIsoTensorObj X.presheaf (schemeSheafCondition X) F G).hom.val x) hv).trans hy)⟩
+      (tensorSheafIsoTensorObj X.presheaf (schemeSheafCondition X) F G).hom.val x) hv).trans hy)⟩
 
 /-- Every germ of a section of the sectionwise tensor product, read in `F ⊗ G`, lies in the image
 of the stalk map of `mulSec`. -/
@@ -191,7 +190,8 @@ lemma mem_range_germ_tensorSectionLinear (F G : X.Modules) [IsInvertibleModule X
     (w : TensorProduct Γ(X, U) Γ(F, U) Γ(G, U)) :
     ((F ⊗ G).presheaf.germ U x hxU).hom (tensorSectionLinear F G U w)
       ∈ LinearMap.range (Stacks.ModuleStalk.map (mulSec F G n) x) := by
-  induction w using TensorProduct.inductionOn with
+  induction w using TensorProduct.induction_on with
+  | zero => simp
   | tmul m q => exact mem_range_germ_tensorSection F G n hx U hxU m q
   | add w w' hw hw' =>
       rw [map_add, map_add]

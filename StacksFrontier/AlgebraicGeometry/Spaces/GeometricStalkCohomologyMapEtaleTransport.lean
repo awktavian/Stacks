@@ -39,6 +39,9 @@ universe u v₁ v₂ v₃ u₁ u₂ u₃
 
 namespace AlgebraicGeometry.Space
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
 
@@ -84,7 +87,7 @@ variable {B S hS} in
 /-- The derived pullback-stalk comparison along equal morphisms, read through the identification
 of the two derived pullbacks. -/
 theorem derivedPullbackGeometricStalkMap_app_comp_map_congr {X₁ X : AlgebraicSpaces B S hS}
-    {m₁ m₂ : X₁ ⟶ X} (h : m₁ = m₂) (x : GeometricPoint B S hS X₁.obj)
+    {m₁ m₂ : X₁ ⟶ X} (h : m₁ = m₂) (x : GeometricPoint B S hS X₁.1)
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) :
     (derivedPullbackGeometricStalkMap m₁ x).app K ≫ (geometricDerivedStalk B S hS x).map
         ((smallEtaleDerivedModulePullbackCongr B S hS h).hom.app K) =
@@ -244,7 +247,7 @@ theorem geometricPointwiseBaseChange_iff_affineChartwiseBaseChange
       AffineChartwiseBaseChange B S hS f g f' g' sq.w K K' φ :=
   geometricPointwiseBaseChange_iff_affineChartwiseBaseChange_of sq K hK K' hK' φ
     (isIso_geometricStalkBaseChangeCohomologyMap_iff_affineQuadruple sq K K' φ)
-    (forall_isIso_geometricStalkBaseChangeCohomologyMap_iff_isIso_affineSectionsBaseChangeComp
+    (forall_isIso_geometricStalkBaseChangeCohomologyMap_iff_isIso_representedAffineSectionsBaseChangeComp
       B S hS)
 
 end AlgebraicGeometry.Space

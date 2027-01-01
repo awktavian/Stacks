@@ -39,18 +39,19 @@ inverse system has a product in the derived category.  None of these is a hypoth
 source, and each is a *theorem* once the module universe is large enough to contain the site --
 the only case in which the category of sheaves of modules is the one the source is talking about.
 
-This file therefore takes the module universe to be `max u v w` -- still an arbitrary universe,
+This file therefore takes the module universe to be `max u v r w` -- still an arbitrary universe,
 since `w` is arbitrary -- and discharges all five, so that the tag is available with no class
 hypothesis at all beyond the model of the derived category.  This is the same treatment, at the
-same module universe, that the module `TruncationTowerConvergenceUnconditional` of
-`StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedLimit` gives to [Stacks, Tag 0D6M] and
+same module universe, that
+`StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedLimit.TruncationTowerConvergenceUnconditional`
+gives to [Stacks, Tag 0D6M] and
 `StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedLimit.SectionsInjectivityUnconditional`
 to [Stacks, Tag 0D6L]; the five facts are the same five, and the discharges are those, reused.
 
 Note that the module universe of a `RingedSite` is also its *ring* universe:
 `AlgebraicGeometry.RingedSite.{u, v, w}` carries a structure sheaf of rings with sections in `w`,
 and the sheaves of `O`-modules here are `SheafOfModules.{w}`.  Taking the ringed site to be a
-`RingedSite.{u, v, max u v w}` is therefore what "the module universe is `max u v w`" means.
+`RingedSite.{u, v, max u v r w}` is therefore what "the module universe is `max u v r w`" means.
 
 ## Main definitions
 
@@ -69,9 +70,8 @@ and the sheaves of `O`-modules here are `SheafOfModules.{w}`.  Taking the ringed
 
 ## Implementation notes
 
-The five facts come from, in order,
-`Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp`,
-`Stacks.Cohomology.SiteModules.site_wEqualsLocallyBijective_addCommGrp`, the instance
+The five facts come from, in order, `Stacks.Cohomology.hasSheafifyMax`,
+`Stacks.Cohomology.wEqualsLocallyBijectiveMax`, the instance
 `Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck`,
 `Stacks.Cohomology.DerivedLimitSections.hasRightDerivedFunctorMaxRingedSite` (named for
 [Stacks, Tag 0D6L] at this module universe) and the local instance
@@ -81,16 +81,17 @@ formal: `SheafOfModules O` does not satisfy AB4*, so the countable products of i
 category come from termwise products of K-injective complexes, [Stacks, Tag 0BK6], which is made
 a local instance here so that `∏ᶜ` elaborates in the statement with no hypothesis.
 
-The first two are not instances: their types mention the extra module universe `w` only inside
-the coefficient universe `max u v w`, so instance search meets them with that universe
-undetermined and the resulting level constraints are the ones Lean reports as `stuck at
-solving universe constraint`.  Restating them with the ringed site named does not help -- the
-same constraint is then met while unifying the site of the goal with `X` -- so they are
-introduced by `haveI` in the bodies of the three definitions above, each of which has its type
-ascribed and so pins the coefficient universe before instance search runs.  Those three
-definitions exist only to carry the instances into the statement, where they cannot be inferred;
-this is the role `Stacks.Cohomology.DerivedLimitSections.derivedSectionsPresheafMax` plays for
-Tag 0D6L, and it is reused here for the cohomology presheaf itself.
+The first two are not instances, for the reason recorded at their definitions: their types
+mention the ring universe `r` and the extra module universe `w` only inside the coefficient
+universe `max u v r w`, so instance search meets them with those two universes undetermined and
+the resulting level constraints are the ones Lean reports as `stuck at solving universe
+constraint`.  Restating them with the ringed site named does not help -- the same constraint is
+then met while unifying the site of the goal with `X` -- so they are introduced by `haveI` in the
+bodies of the three definitions above, each of which has its type ascribed and so pins the
+coefficient universe before instance search runs.  Those three definitions exist only to carry
+the instances into the statement, where they cannot be inferred; this is the role
+`Stacks.Cohomology.DerivedLimitSections.derivedSectionsPresheafMax` plays for Tag 0D6L, and it is
+reused here for the cohomology presheaf itself.
 
 The short exact sequences are those of
 `Stacks.Cohomology.HypercohomologyEdge.exists_milnor_shortExact_derivedSections`, Tag 0BKX, whose
@@ -120,7 +121,7 @@ open AlgebraicGeometry Stacks.Cohomology.SiteCohomologyPresheaf
 
 namespace Stacks.Cohomology.DerivedLimitDiagram
 
-universe u v w
+universe u v r w
 
 attribute [local instance] HasDerivedCategory.standard
 
@@ -129,46 +130,42 @@ attribute [local instance]
 
 section LargeModules
 
-variable (X : RingedSite.{u, v, max u v w})
+variable (X : RingedSite.{u, v, max u v r w})
 
 /-- Sheafification of presheaves of modules on a ringed site whose module universe contains the
 site, with its instances supplied.  Sheafification of abelian presheaves and local bijectivity
 cannot be found by instance search at this universe shape, so the functor is given a name that
 carries them. -/
 abbrev sheafificationMax :
-    PresheafOfModules.{max u v w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj ⥤
-      SheafOfModules.{max u v w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O) :=
-  haveI := SiteModules.site_hasSheafify_addCommGrp.{u, v, w} (J := X.J)
-  haveI := SiteModules.site_wEqualsLocallyBijective_addCommGrp.{u, v, w} (J := X.J)
+    PresheafOfModules.{max u v r w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj ⥤
+      SheafOfModules.{max u v r w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O) :=
+  haveI := hasSheafifyMax.{u, v, r, w} (J := X.J)
+  haveI := wEqualsLocallyBijectiveMax.{u, v, r, w} (J := X.J)
   PresheafOfModules.sheafification (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj)
 
 /-- The Tag 0BKV associated-sheaf isomorphism `S ∘ P ≅ H` of a ringed site whose module universe
 contains the site, with its instances supplied: sheafifying the cohomology presheaf
 `U ↦ Hᵐ(U, -)` gives the cohomology sheaf `𝓗ᵐ`. -/
 abbrev sheafificationCohomologyPresheafIsoMax (m : ℤ) :
-    haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v w} X.J
-    haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v w} X.J
-    DerivedLimitSections.derivedSectionsPresheafMax.{u, v, w} X ⋙
+    DerivedLimitSections.derivedSectionsPresheafMax.{u, v, r, w} X ⋙
           DerivedCategory.homologyFunctor
-            (PresheafOfModules.{max u v w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj) m ⋙
-          sheafificationMax.{u, v, w} X ≅
+            (PresheafOfModules.{max u v r w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj) m ⋙
+          sheafificationMax.{u, v, r, w} X ≅
         DerivedCategory.homologyFunctor
-          (SheafOfModules.{max u v w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) m :=
-  haveI := SiteModules.site_hasSheafify_addCommGrp.{u, v, w} (J := X.J)
-  haveI := SiteModules.site_wEqualsLocallyBijective_addCommGrp.{u, v, w} (J := X.J)
+          (SheafOfModules.{max u v r w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) m :=
+  haveI := hasSheafifyMax.{u, v, r, w} (J := X.J)
+  haveI := wEqualsLocallyBijectiveMax.{u, v, r, w} (J := X.J)
   sheafificationCohomologyPresheafIso X m
 
 /-- Unbounded derived sections over an object of a ringed site whose module universe contains the
 site, with its instances supplied.  Its degree-`m` cohomology is the hypercohomology module
 `Hᵐ(U, -)` over the ring of sections `O(U)`. -/
 abbrev derivedSectionsMax (U : X.C) :
-    haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v w} X.J
-    haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v w} X.J
-    DerivedCategory (SheafOfModules.{max u v w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) ⥤
+    DerivedCategory (SheafOfModules.{max u v r w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) ⥤
       DerivedCategory
-        (ModuleCat.{max u v w} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (.op U))) :=
-  haveI := SiteModules.site_hasSheafify_addCommGrp.{u, v, w} (J := X.J)
-  haveI := SiteModules.site_wEqualsLocallyBijective_addCommGrp.{u, v, w} (J := X.J)
+        (ModuleCat.{max u v r w} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (.op U))) :=
+  haveI := hasSheafifyMax.{u, v, r, w} (J := X.J)
+  haveI := wEqualsLocallyBijectiveMax.{u, v, r, w} (J := X.J)
   Stacks.Cohomology.HypercohomologyEdge.derivedSections
     (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U
 
@@ -195,29 +192,27 @@ Nothing is assumed: sheafification, local bijectivity, Grothendieck abelianness,
 derived functor presenting cohomology and the countable product presenting the derived limit are
 all theorems at this module universe, and are supplied here. -/
 @[stacks 0BKW "the commuting square and the short exact sequences over the objects of the site"]
-theorem cohomologyDerivedLimitDiagram_unconditional :
-    haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v w} X.J
-    haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v w} X.J
-    ∀ (K : ℕᵒᵖ ⥤ DerivedCategory
-      (SheafOfModules.{max u v w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
+theorem cohomologyDerivedLimitDiagram_unconditional
+    (K : ℕᵒᵖ ⥤ DerivedCategory
+      (SheafOfModules.{max u v r w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
     (L : DerivedCategory
-      (SheafOfModules.{max u v w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
+      (SheafOfModules.{max u v r w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
     (p : L ⟶ ∏ᶜ fun n : ℕ ↦ K.obj ⟨n⟩)
-    (_ : ∃ δ : (∏ᶜ fun n : ℕ ↦ K.obj ⟨n⟩) ⟶ L⟦(1 : ℤ)⟧,
+    (hp : ∃ δ : (∏ᶜ fun n : ℕ ↦ K.obj ⟨n⟩) ⟶ L⟦(1 : ℤ)⟧,
       Triangle.mk p (Pi.lift fun n : ℕ ↦
         Pi.π (fun n : ℕ ↦ K.obj ⟨n⟩) n -
           Pi.π (fun n : ℕ ↦ K.obj ⟨n⟩) (n + 1) ≫
             K.map (homOfLE (Nat.le_succ n)).op) δ ∈
         distTriang (DerivedCategory
-          (SheafOfModules.{max u v w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))))
-    (m : ℤ),
-    let P := DerivedLimitSections.derivedSectionsPresheafMax.{u, v, w} X ⋙
+          (SheafOfModules.{max u v r w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))))
+    (m : ℤ) :
+    let P := DerivedLimitSections.derivedSectionsPresheafMax.{u, v, r, w} X ⋙
       DerivedCategory.homologyFunctor
-        (PresheafOfModules.{max u v w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj) m
+        (PresheafOfModules.{max u v r w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj) m
     let H := DerivedCategory.homologyFunctor
-      (SheafOfModules.{max u v w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) m
-    let S := sheafificationMax.{u, v, w} X
-    let e := sheafificationCohomologyPresheafIsoMax.{u, v, w} X m
+      (SheafOfModules.{max u v r w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) m
+    let S := sheafificationMax.{u, v, r, w} X
+    let e := sheafificationCohomologyPresheafIsoMax.{u, v, r, w} X m
     (∃ (a : P.obj L ⟶ limit (K ⋙ P))
       (b : H.obj L ⟶ limit (K ⋙ H))
       (c : S.obj (limit (K ⋙ P)) ⟶ limit (K ⋙ H)),
@@ -232,12 +227,12 @@ theorem cohomologyDerivedLimitDiagram_unconditional :
           S.map (limit.π (K ⋙ P) ⟨n⟩) ≫ e.hom.app (K.obj ⟨n⟩)) ∧
       (S.map a ≫ c = e.hom.app L ≫ b)) ∧
     ∀ U : X.C,
-      let RG := derivedSectionsMax.{u, v, w} X U
+      let RG := derivedSectionsMax.{u, v, r, w} X U
       let Mprev := DerivedCategory.homologyFunctor
-        (ModuleCat.{max u v w} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (.op U)))
+        (ModuleCat.{max u v r w} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (.op U)))
           (m - 1)
       let Mcur := DerivedCategory.homologyFunctor
-        (ModuleCat.{max u v w} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (.op U))) m
+        (ModuleCat.{max u v r w} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (.op U))) m
       let E := K ⋙ RG
       let Fprev := E ⋙ Mprev
       let Fcur := E ⋙ Mcur
@@ -252,20 +247,18 @@ theorem cohomologyDerivedLimitDiagram_unconditional :
         (ShortComplex.mk i q zero).ShortExact ∧
         ∀ n : ℕ, q ≫ limit.π Fcur ⟨n⟩ =
           Mcur.map (RG.map (p ≫ Pi.π (fun n : ℕ ↦ K.obj ⟨n⟩) n)) := by
-  have := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v w} X.J
-  have := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v w} X.J
-  intro K L p hp m P H S e
-  refine ⟨@cohomologyDerivedLimitDiagram.{u, v, max u v w, max u v w} X
-    (SiteModules.site_hasSheafify_addCommGrp.{u, v, w} (J := X.J))
-    (SiteModules.site_wEqualsLocallyBijective_addCommGrp.{u, v, w} (J := X.J))
+  intro P H S e
+  refine ⟨@cohomologyDerivedLimitDiagram.{u, v, max u v r w, max u v r w} X
+    (hasSheafifyMax.{u, v, r, w} (J := X.J))
+    (wEqualsLocallyBijectiveMax.{u, v, r, w} (J := X.J))
     inferInstance
-    (DerivedLimitSections.hasRightDerivedFunctorMaxRingedSite.{u, v, w} X) K L
+    (DerivedLimitSections.hasRightDerivedFunctorMaxRingedSite.{u, v, r, w} X) K L
     inferInstance p hp m, fun U ↦ ?_⟩
   obtain ⟨_, _, _, _, _, _, i, q, zero, _, _, hse, hq⟩ :=
     @Stacks.Cohomology.HypercohomologyEdge.exists_milnor_shortExact_derivedSections
       X.C _ X.J (Stacks.SheafOfModules.Tensor.ringSheaf X.O)
-      (SiteModules.site_hasSheafify_addCommGrp.{u, v, w} (J := X.J))
-      (SiteModules.site_wEqualsLocallyBijective_addCommGrp.{u, v, w} (J := X.J))
+      (hasSheafifyMax.{u, v, r, w} (J := X.J))
+      (wEqualsLocallyBijectiveMax.{u, v, r, w} (J := X.J))
       inferInstance U K inferInstance L p hp m
   exact ⟨i, q, zero, hse, hq⟩
 

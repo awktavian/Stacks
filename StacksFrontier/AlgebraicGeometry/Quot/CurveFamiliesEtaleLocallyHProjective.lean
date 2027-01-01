@@ -57,11 +57,11 @@ private theorem exists_isPullback_schemeSpaceMap {X : AlgebraicSpaces B integerB
     ∃ (X' : AlgebraicSpaces B integerBase hZ) (p : X' ⟶ X) (q : X' ⟶ schemeSpace T),
       IsPullback p q f (schemeSpaceMap g) := by
   let X' : AlgebraicSpaces B integerBase hZ :=
-    ⟨pullback f.hom (yoneda.map g), isAlgebraicSpace_pullback B integerBase hZ _ _ X.property
+    ⟨pullback f.hom (yoneda.map g), isAlgebraicSpace_pullback B integerBase hZ _ _ X.2
       (isAlgebraicSpace_yoneda _ _ _ _) (isAlgebraicSpace_yoneda _ _ _ _)⟩
   exact ⟨X', ObjectProperty.homMk (pullback.fst _ _), ObjectProperty.homMk (pullback.snd _ _),
-    Space.isPullback_homMk B integerBase hZ X.property (isAlgebraicSpace_yoneda _ _ _ _)
-      (isAlgebraicSpace_yoneda _ _ _ _) X'.property (IsPullback.of_hasPullback _ _)⟩
+    Space.isPullback_homMk B integerBase hZ X.2 (isAlgebraicSpace_yoneda _ _ _ _)
+      (isAlgebraicSpace_yoneda _ _ _ _) X'.2 (IsPullback.of_hasPullback _ _)⟩
 
 /-- **A relatively ample chart from a module ample on a fibre after an étale base change.** Let
 `X ⟶ S` be a family of curves, `φ : U ⟶ S` an étale morphism of the site, `X_U` a base change of
@@ -75,11 +75,11 @@ theorem exists_isRelativelyAmple_chart_of_isAmple_fibre_of_isAffine (X : CurveFa
     (φ : U ⟶ X.base) (hφ : Etale ((𝒯).map φ)) (u : (𝒯).obj U)
     {XU : AlgebraicSpaces B integerBase hZ} (qU : XU ⟶ X.total) (fU : XU ⟶ schemeSpace U)
     (sqU : IsPullback qU fU X.toBase (schemeSpaceMap φ))
-    (L : Space.Modules.{u, u} B integerBase hZ XU.obj XU.property)
-    (hL : Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ XU.obj)
+    (L : Space.Modules.{u, u} B integerBase hZ XU.1 XU.2)
+    (hL : Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ XU.1)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (Space.smallEtaleRingedSite B integerBase hZ XU.obj XU.property).O)).property L)
-    (j : yoneda.obj V ⟶ XU.obj)
+        (Space.smallEtaleRingedSite B integerBase hZ XU.1 XU.2).O)).property L)
+    (j : yoneda.obj V ⟶ XU.1)
     (v : V ⟶ F) (r : F ⟶ U) [IsAffine ((𝒯).obj F)] (y₀ : (𝒯).obj F)
     (hr : ∀ y, (𝒯).map r y = u) (hsq : IsPullback j (yoneda.map v) fU.hom (yoneda.map r))
     (hamp : ∃ hL : Stacks.Ample.IsInvertibleModule ((𝒯).obj V)
@@ -89,11 +89,11 @@ theorem exists_isRelativelyAmple_chart_of_isAmple_fibre_of_isAffine (X : CurveFa
       Smooth ((𝒯).map π) ∧ (𝒯).map φ u ∈ Set.range ((𝒯).map π) ∧
       ∃ (Xs : AlgebraicSpaces B integerBase hZ) (p : Xs ⟶ X.total) (q : Xs ⟶ schemeSpace T'),
         IsPullback p q X.toBase (schemeSpaceMap π) ∧
-        ∃ L' : Space.Modules.{u, u} B integerBase hZ Xs.obj Xs.property,
+        ∃ L' : Space.Modules.{u, u} B integerBase hZ Xs.1 Xs.2,
           Space.IsRelativelyAmple B integerBase hZ q L' := by
   have sqU' := AlgebraicSpaces.isPullback_hom B integerBase hZ sqU
   have hfU : Space.IsProper B integerBase hZ fU.hom :=
-    Space.isProper_of_isPullback_presheaf B integerBase hZ XU.property X.total.property
+    Space.isProper_of_isPullback_presheaf B integerBase hZ XU.2 X.total.2
       (isAlgebraicSpace_yoneda _ _ _ U)
       (isAlgebraicSpace_yoneda _ _ _ X.base) sqU' X.proper
   obtain ⟨O, huO, hrel⟩ :=
@@ -149,18 +149,18 @@ theorem isSmoothLocallyPolarized_of_curveFamily (G : CurveFamily B hZ) :
   have : Finite ι := (finite_genericPointsOne ((𝒯).obj V)).to_subtype
   have : Fintype ι := Fintype.ofFinite ι
   have key : ∀ ζ : ι, ∃ (U : BigFppfOver B integerBase hZ) (φ : U ⟶ G.base) (u : (𝒯).obj U)
-      (W : BigFppfOver B integerBase hZ) (e : yoneda.obj W ⟶ G.total.obj) (w : W.left.obj)
-      (hw : B.Contains (Spec (.of (W.left.obj.residueField w)))) (x : (𝒯).obj V),
-      x ∈ closure {ζ.val} ∧
+      (W : BigFppfOver B integerBase hZ) (e : yoneda.obj W ⟶ G.total.obj) (w : W.left.1)
+      (hw : B.Contains (Spec (.of (W.left.1.residueField w)))) (x : (𝒯).obj V),
+      x ∈ closure {ζ.1} ∧
       Space.pointsMap B integerBase hZ _ e (Space.presheafPoint B integerBase hZ W w hw) =
         Space.pointsMap B integerBase hZ _ j (Space.presheafPoint B integerBase hZ V x
           (B.residueField_spec_contains V.left.property x)) ∧
       Etale ((𝒯).map φ) ∧ (𝒯).map φ u = s ∧ IsIso (((𝒯).map φ).residueFieldMap u) ∧
       ∀ (T : BigFppfOver B integerBase hZ) (ψ : T ⟶ U), Etale ((𝒯).map ψ) →
-      ∀ (XU : AlgebraicSpaces B integerBase hZ) (qU : XU.obj ⟶ G.total.obj)
-        (fU : XU.obj ⟶ yoneda.obj T),
+      ∀ (XU : AlgebraicSpaces B integerBase hZ) (qU : XU.1 ⟶ G.total.obj)
+        (fU : XU.1 ⟶ yoneda.obj T),
         IsPullback qU fU fX (yoneda.map (ψ ≫ φ)) →
-        ∃ (P : BigFppfOver B integerBase hZ) (π : yoneda.obj P ⟶ XU.obj) (p : P ⟶ T) (rr : P ⟶ W)
+        ∃ (P : BigFppfOver B integerBase hZ) (π : yoneda.obj P ⟶ XU.1) (p : P ⟶ T) (rr : P ⟶ W)
           (hπ : Space.IsClosedImmersion B integerBase hZ π),
           π ≫ fU = yoneda.map p ∧ π ≫ qU = yoneda.map rr ≫ e ∧
           _root_.AlgebraicGeometry.IsFinite ((𝒯).map p) ∧
@@ -170,7 +170,7 @@ theorem isSmoothLocallyPolarized_of_curveFamily (G : CurveFamily B hZ) :
               π (isAlgebraicSpace_yoneda B integerBase hZ P) hπ⟩ := by
     intro ζ
     obtain ⟨A, hA, f, x, hxA, hxζ, hf, hx, O, hxO, hiso⟩ :=
-      exists_isRegular_isolated_of_mem_genericPointsOne hdim ζ.property
+      exists_isRegular_isolated_of_mem_genericPointsOne hdim ζ.2
     obtain ⟨W, e, w, hw, gW, he, hmono, hgW, hWaff, hpt⟩ :=
       exists_elementaryEtaleChart_of_mem_fibre G s v j hsq x
     have : Flat ((𝒯).map gW) :=
@@ -212,13 +212,13 @@ theorem isSmoothLocallyPolarized_of_curveFamily (G : CurveFamily B hZ) :
     fun ζ => hψ ζ (Finset.mem_univ ζ)
   choose ψ hψet hψφ hψσ using hψ'
   obtain ⟨XT, qT', fT', sqU⟩ := exists_isPullback_schemeSpaceMap G.toBase φT
-  let qT : XT.obj ⟶ G.total.obj := qT'.hom
-  let fT : XT.obj ⟶ yoneda.obj T := fT'.hom
+  let qT : XT.1 ⟶ G.total.obj := qT'.hom
+  let fT : XT.1 ⟶ yoneda.obj T := fT'.hom
   have sqT : IsPullback qT fT fX (yoneda.map φT) := AlgebraicSpaces.isPullback_hom B _ _ sqU
   have hP : ∀ ζ : ι, _ := fun ζ => hpiece ζ T (ψ ζ) (hψet ζ) XT qT fT
     (by rw [hψφ ζ]; exact sqT)
   choose P π p rr hπ hπfT hπqT hfin hpts hcart using hP
-  let Dζ : ι → Space.ClosedSubspaces B integerBase hZ XT.obj := fun ζ =>
+  let Dζ : ι → Space.ClosedSubspaces B integerBase hZ XT.1 := fun ζ =>
     ⟨Subfunctor.range (π ζ), Space.isClosedSubspace_range_of_isClosedImmersion B integerBase hZ
       (π ζ) (isAlgebraicSpace_yoneda B integerBase hZ (P ζ)) (hπ ζ)⟩
   let l := (Finset.univ : Finset ι).toList
@@ -227,13 +227,13 @@ theorem isSmoothLocallyPolarized_of_curveFamily (G : CurveFamily B hZ) :
     Space.isEffectiveCartierDivisor_sumClosedSubspacesList XT Dζ _
       (Space.isEffectiveCartierDivisor_emptyClosedSubspace XT) l fun ζ _ => hcart ζ
   let L := Space.associatedInvertibleSheaf B integerBase hZ XT D hD
-  have hLinv : Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ XT.obj)
+  have hLinv : Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ XT.1)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (Space.smallEtaleRingedSite B integerBase hZ XT.obj XT.property).O)).property L :=
+        (Space.smallEtaleRingedSite B integerBase hZ XT.1 XT.2).O)).property L :=
     Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry _ _ _
       (Space.associatedInvertibleSheaf_isInvertible B integerBase hZ XT D hD)
   let σs := Space.canonicalSection B integerBase hZ XT D hD
-  let jT : yoneda.obj V ⟶ XT.obj := sqT.lift j (yoneda.map (v ≫ σT)) (by
+  let jT : yoneda.obj V ⟶ XT.1 := sqT.lift j (yoneda.map (v ≫ σT)) (by
     rw [hsq'.w, ← hσT]
     simp only [Functor.map_comp, Category.assoc])
   have hjT : jT ≫ qT = j := sqT.lift_fst _ _ _
@@ -266,7 +266,7 @@ theorem isSmoothLocallyPolarized_of_curveFamily (G : CurveFamily B hZ) :
       Space.mem_subspacePointSet_sumClosedSubspacesList_iff]
     refine exists_congr fun ζ => and_congr_right fun _ => ?_
     have : Mono (π ζ) := Space.mono_of_isClosedImmersion B integerBase hZ (π ζ) (hπ ζ)
-    change _ ∈ Set.range (Space.pointsMap B integerBase hZ (Subfunctor.range (π ζ)).toFunctor
+    show _ ∈ Set.range (Space.pointsMap B integerBase hZ (Subfunctor.range (π ζ)).toFunctor
       (Subfunctor.range (π ζ)).ι) ↔ _
     rw [Space.range_pointsMap_ι_range_of_mono B integerBase hZ (π ζ)]
     rfl

@@ -91,12 +91,9 @@ Stacks 0427, `AlgebraicGeometry.Space.isLocallyQuasiFinite_isLocalAtTarget_fppf`
 Stacks 0AMP is a different matter.  Its source proof is an appeal to the bootstrap theorem
 Stacks 04S6 part (3), and it is equivalent to that condition rather than weaker than it: read
 over the terminal object of the site, "`b` is representable by algebraic spaces" for the
-structure morphism of a sheaf says that the sheaf is an algebraic space.  This file therefore
-proves Stacks 0AMP from the bootstrap theorem, taken as an input; the bootstrap theorem is
-proved in `StacksFrontier/AlgebraicGeometry/Spaces/Representable/Bootstrap/Unconditional.lean`, and
-the
-two are put together in
-`StacksFrontier/AlgebraicGeometry/Spaces/Representable/Bootstrap/FinalBootstrap.lean`.
+structure morphism of a sheaf says that the sheaf is an algebraic space.  So
+`AlgebraicGeometry.Space.IsRepresentabilityDescentAlongFlatSurjection` remains a hypothesis,
+discharged only by `AlgebraicGeometry.Space.isBootstrapAlgebraicSpaceAlongFlatSurjection_iff`.
 
 Local quasi-finiteness needs no hypothesis at all: Stacks 0427 is available at the fppf
 precoverage as `AlgebraicGeometry.Space.isLocallyQuasiFinite_isLocalAtTarget_fppf`, so
@@ -128,17 +125,6 @@ universe v u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-
-/-- Pullbacks of presheaves on the big fppf site of `S` (instance search times out without
-this shortcut). -/
-instance hasPullbacks_presheaf_SeparatedQuasiFiniteDescent :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-/-- Shortcut for `HasLimit (cospan f g)` on presheaves on the big fppf site of `S`. -/
-instance (priority := high) hasPullback_presheaf_SeparatedQuasiFiniteDescent
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
 
 /-! ### Flatness and local finite presentation as packaged properties -/
 

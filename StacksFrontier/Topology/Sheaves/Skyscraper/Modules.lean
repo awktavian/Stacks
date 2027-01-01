@@ -110,8 +110,7 @@ noncomputable def skyscraperAbStalkCocone (z : X) (V : Ab.{u}) :
   pt := V
   ι :=
     { app := fun U => AddCommGrpCat.ofHom
-        (AddMonoidHom.mk' (fun g : PLift (z ∈ U.unop.val) → V => g ⟨U.unop.property⟩)
-          (fun _ _ => rfl))
+        (AddMonoidHom.mk' (fun g : PLift (z ∈ U.unop.1) → V => g ⟨U.unop.2⟩) (fun _ _ => rfl))
       naturality := fun _ _ _ => rfl }
 
 /-- Evaluation of a germ at `z` of the skyscraper presheaf at `z`: the inverse of the

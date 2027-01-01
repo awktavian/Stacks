@@ -199,7 +199,7 @@ def AlgebraicStackPairHom.comp {X Y Z : AlgebraicStackPair.{u, w} B S S' hS hS' 
     (f : AlgebraicStackPairHom B S S' hS hS' g X Y)
     (k : AlgebraicStackPairHom B S S' hS hS' g Y Z) :
     AlgebraicStackPairHom B S S' hS hS' g X Z :=
-  ⟨f.val ≫ k.val, by rw [Category.assoc, k.property, f.property]⟩
+  ⟨f.val ≫ k.val, by rw [Category.assoc, k.2, f.2]⟩
 
 /-! ### Constructions A and B on objects -/
 
@@ -270,7 +270,7 @@ lemma isAlgebraicStack_of_pair_aux {X₀ : Type (u + 1)}
   subst hw
   refine (isAlgebraicStack_changeBase_iff.{u, w} B S S' hS hS' g
     ⟨X₀, instX, A ⋙ Over.iteratedSliceForward (Over.mk g)⟩).1 ?_
-  change IsAlgebraicStack.{u, w} B S' hS'
+  show IsAlgebraicStack.{u, w} B S' hS'
     ⟨X₀, instX, (A ⋙ Over.iteratedSliceForward (Over.mk g)) ⋙ Over.map g⟩
   rw [Over.comp_iteratedSliceForward_comp_map]
   exact hq
@@ -285,9 +285,9 @@ def algebraicStackConstructionB (X : AlgebraicStackPair.{u, w} B S S' hS hS' g) 
   ⟨⟨⟨X.1.val.val.obj, X.1.val.val.category,
       X.2.hom.toFunctor ⋙ Over.iteratedSliceForward (Over.mk g)⟩,
     isFiberedInGroupoids_of_pair_aux B S S' hS hS' g X.2.hom.toFunctor
-      X.1.val.val.p X.2.hom.w X.1.val.property⟩,
+      X.1.val.val.p X.2.hom.w X.1.val.2⟩,
     isAlgebraicStack_of_pair_aux.{u, w} B S S' hS hS' g X.2.hom.toFunctor
-      X.1.val.val.p X.2.hom.w X.1.property⟩
+      X.1.val.val.p X.2.hom.w X.1.2⟩
 
 /-- The structure functor produced by Construction B is the pair's 1-morphism to the stack
 represented by `S/S'`, read through the iterated-slice equivalence. -/
@@ -334,7 +334,7 @@ def algebraicStackConstructionObjEquiv :
   left_inv _ := rfl
   right_inv X :=
     algebraicStackConstructionA_algebraicStackConstructionB_aux.{u, w} B S S' hS hS' g
-      X.2.hom.toFunctor X.1.val.val.p X.2.hom.w X.1.val.property X.1.property
+      X.2.hom.toFunctor X.1.val.val.p X.2.hom.w X.1.val.2 X.1.2
 
 /-! ### Constructions A and B on 1-morphisms and 2-morphisms -/
 
@@ -358,7 +358,7 @@ def algebraicStackConstructionHomEquiv (𝒳 𝒴 : AlgebraicStacks.{u, w} B S h
     Bicategory.InducedBicategory.mkHom (Bicategory.InducedBicategory.mkHom
       { toFunctor := f.val.hom.toFunctor
         w := congrArg (fun F ↦ F ⋙ Over.iteratedSliceForward (Over.mk g))
-          (congrArg (fun h ↦ h.hom.toFunctor) f.property) })
+          (congrArg (fun h ↦ h.hom.toFunctor) f.2) })
   left_inv _ := rfl
   right_inv _ := rfl
 

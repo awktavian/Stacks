@@ -161,31 +161,31 @@ public noncomputable def opensHypercover {U : S.Opens} (R : Sieve U) :
     PreZeroHypercover.{u + 1} ((opensObj B S hS U).left) where
   I₀ := ULift.{u + 1} (Σ V : S.Opens, { h : V ⟶ U // R.arrows h })
   X i := (opensObj B S hS i.down.1).left
-  f i := ((opensToBig B S hS).map i.down.2.val).left
+  f i := ((opensToBig B S hS).map i.down.2.1).left
 
 /-- The members of `AlgebraicGeometry.BigFppfOver.opensHypercover B S hS R` are the inclusions of
 opens. -/
 @[simp]
 public theorem opensHypercover_f_hom {U : S.Opens} (R : Sieve U)
     (i : (opensHypercover B S hS R).I₀) :
-    ((opensHypercover B S hS R).f i).hom = S.homOfLE (leOfHom i.down.2.val) := rfl
+    ((opensHypercover B S hS R).f i).hom = S.homOfLE (leOfHom i.down.2.1) := rfl
 
 /-- A covering sieve of the small Zariski site of `S` cuts out an fppf covering family of the
 chosen category of schemes. -/
 public theorem isFppfCovering_opensHypercover {U : S.Opens} (R : Sieve U)
     (hR : R ∈ Opens.grothendieckTopology ↥S U) :
     IsFppfCovering (κ := B.cutoff) ⟨_, opensHypercover B S hS R⟩ := by
-  change Presieve.map B.inclusion (opensHypercover B S hS R).presieve₀ ∈
+  show Presieve.map B.inclusion (opensHypercover B S hS R).presieve₀ ∈
     Scheme.fppfPrecoverage.coverings _
   rw [PreZeroHypercover.presieve₀, Presieve.map_ofArrows]
   refine Scheme.zariskiPrecoverage_le_fppfPrecoverage _ ?_
   rw [Scheme.zariskiPrecoverage, Scheme.ofArrows_mem_precoverage_iff]
-  refine ⟨fun x ↦ ?_, fun i ↦ inferInstanceAs (IsOpenImmersion (S.homOfLE (leOfHom i.down.2.val)))⟩
-  obtain ⟨V, g, hg, hV⟩ := hR x.val x.property
-  refine ⟨⟨⟨V, g, hg⟩⟩, ⟨⟨x.val, hV⟩, ?_⟩⟩
-  change B.inclusion.map (((opensToBig B S hS).map g).left) _ = x
+  refine ⟨fun x ↦ ?_, fun i ↦ inferInstanceAs (IsOpenImmersion (S.homOfLE (leOfHom i.down.2.1)))⟩
+  obtain ⟨V, g, hg, hV⟩ := hR x.1 x.2
+  refine ⟨⟨⟨V, g, hg⟩⟩, ⟨⟨x.1, hV⟩, ?_⟩⟩
+  show B.inclusion.map (((opensToBig B S hS).map g).left) _ = x
   rw [ObjectProperty.ι_map, opensToBig_map, opensHom_left_hom]
-  exact (Scheme.homOfLE_apply' (leOfHom g) x.val hV).trans (Subtype.ext rfl)
+  exact (Scheme.homOfLE_apply' (leOfHom g) x.1 hV).trans (Subtype.ext rfl)
 
 /-- The small Zariski site of `S` is cover preserving in the big fppf category over `S`. -/
 public theorem coverPreserving_opensToBig :
@@ -201,10 +201,9 @@ public theorem coverPreserving_opensToBig :
   rw [← PreZeroHypercover.presieve₀_eq_of_combinatoriallyEquivalent hce] at hgen
   refine B.topology.superset_covering ((Sieve.generate_le_iff _ _).2 ?_) hgen
   rintro Y g ⟨i⟩
-  refine (Sieve.overEquiv_iff _ _).2 ⟨i.down.1, i.down.2.val, Over.homMk (𝟙 _) ?_,
-      i.down.2.property, ?_⟩
+  refine (Sieve.overEquiv_iff _ _).2 ⟨i.down.1, i.down.2.1, Over.homMk (𝟙 _) ?_, i.down.2.2, ?_⟩
   · exact (Category.id_comp _).trans
-      (ObjectProperty.hom_ext _ (S.homOfLE_ι (leOfHom i.down.2.val)).symm)
+      (ObjectProperty.hom_ext _ (S.homOfLE_ι (leOfHom i.down.2.1)).symm)
   · exact Over.OverMorphism.ext (Category.id_comp _).symm
 
 /-- The small Zariski site of `S` is continuous in the big fppf category over `S`. -/

@@ -49,6 +49,18 @@ attribute [local instance] HasDerivedCategory.standard moduleCat_hasLimitsOfSize
   SmallEtale.hasWeakSheafify_over_moduleCat_ring
   SmallEtale.isRightAdjoint_smallEtalePushforward_moduleCat_ring
 
+-- instances of `Stacks.Models.RegularModelSituation` whose conclusions (`QuasiCompact ?f`, ...)
+-- match every goal and send instance search into a loop; they are irrelevant here
+attribute [-instance] Stacks.Models.RegularModelSituation.commRingR
+  Stacks.Models.RegularModelSituation.isDomainR
+  Stacks.Models.RegularModelSituation.isDiscreteValuationRingR
+  Stacks.Models.RegularModelSituation.fieldK Stacks.Models.RegularModelSituation.algebraRK
+  Stacks.Models.RegularModelSituation.isFractionRingRK Stacks.Models.RegularModelSituation.fieldk
+  Stacks.Models.RegularModelSituation.algebraRk Stacks.Models.RegularModelSituation.isCurve
+  Stacks.Models.RegularModelSituation.smooth Stacks.Models.RegularModelSituation.flat
+  Stacks.Models.RegularModelSituation.locallyOfFiniteType
+  Stacks.Models.RegularModelSituation.quasiCompact
+
 section RightDerived
 
 variable (Λ : Type) [Ring Λ] {X Y : Scheme.{u}} (f : X ⟶ Y) (j : CompactificationOf (Over.mk f))
@@ -62,8 +74,7 @@ def lowerShriekHomologyIsoRightDerived (q : ℕ) :
   lowerShriekHomologyIsoSingle Λ f j q ≪≫
     Functor.isoWhiskerRight
       (Functor.isoWhiskerLeft (DerivedCategory.Plus.singleFunctor _ 0)
-          (etaleModuleExtensionByZero.{u, 0} Λ
-            j.immersion).rightDerivedFunctorPlusIsoMapDerivedCategoryPlus ≪≫
+          (etaleModuleExtensionByZero.{u, 0} Λ j.immersion).rightDerivedFunctorPlusIsoMapDerivedCategoryPlus ≪≫
         Stacks.DerivedFunctor.exactMapDerivedCategoryPlusSingle
           (etaleModuleExtensionByZero.{u, 0} Λ j.immersion) 0)
       (etaleModuleDerivedDirectImage.{u, 0} Λ j.toBase ⋙
@@ -138,8 +149,7 @@ theorem lowerShriekHomology_map_etaleModuleSMul {X Y : Scheme.{u}} (f : X ⟶ Y)
     (congrArg ((etaleModuleDirectImage.{u, 0} A j.toBase).rightDerived q).map
       (etaleModuleExtensionByZero_map_etaleModuleSMul j.immersion a G)).trans
       (rightDerived_etaleModuleDirectImage_map_etaleModuleSMul j.toBase a q _)
-  have h₂ : e.hom.app G ≫
-      (etaleModuleSMul Y a).app ((etaleModuleExtensionByZero.{u, 0} A j.immersion ⋙
+  have h₂ : e.hom.app G ≫ (etaleModuleSMul Y a).app ((etaleModuleExtensionByZero.{u, 0} A j.immersion ⋙
           (etaleModuleDirectImage.{u, 0} A j.toBase).rightDerived q).obj G) =
       (etaleModuleSMul Y a).app ((lowerShriekHomology A f j q).obj G) ≫ e.hom.app G :=
     (etaleModuleSMul Y a).naturality (e.hom.app G)

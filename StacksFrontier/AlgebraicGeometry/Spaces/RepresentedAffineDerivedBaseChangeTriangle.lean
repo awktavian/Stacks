@@ -100,7 +100,7 @@ theorem path_comp_eq_edge_congr {T : Type*} (Lf : T → (E₀ ⥤ E₂)) (pf : T
       rw [← reassoc_of% hn₀, reassoc_of% (hg (A₀.obj K))]
       simp only [← P₂.map_comp, Iso.hom_inv_id_app, Functor.comp_obj,
         CategoryTheory.Functor.map_id, Category.comp_id]
-    change (L₂.map (β₁.hom.app (Q₀.obj K)) ≫ β₂.hom.app (X₁.obj (Q₀.obj K)) ≫
+    show (L₂.map (β₁.hom.app (Q₀.obj K)) ≫ β₂.hom.app (X₁.obj (Q₀.obj K)) ≫
         Φ₂.map (ε.app (Q₀.obj K))) ≫ Φ₂.map (κ.app K) =
       (g.hom.app (Φ₀.obj (Q₀.obj K)) ≫ β.hom.app (Q₀.obj K)) ≫ Φ₂.map (κ.app K)
     simp only [Category.assoc] at ha ⊢
@@ -118,6 +118,7 @@ variable {MR MR' MA' V₀ V₁ V₂ T : Type*} [Category MR] [Category MR'] [Cat
   {F₀ : MR ⥤ V₀} {F₁ : MR' ⥤ V₁} {F₂ : MA' ⥤ V₂} [F₀.Additive] [F₁.Additive] [F₂.Additive]
   {q₁ : V₀ ⥤ V₁} {q₂ : V₁ ⥤ V₂} [q₁.Additive] [q₂.Additive]
   {y₁ : MR ⥤ MR'} {y₂ : MR' ⥤ MA'} {yc : MR ⥤ MA'} [y₁.Additive] [y₂.Additive] [yc.Additive]
+  [(y₁ ⋙ F₁).Additive] [(y₂ ⋙ F₂).Additive] [(yc ⋙ F₂).Additive]
   {Ψ : T → (V₀ ⥤ V₂)} [∀ t, (Ψ t).Additive]
 
 /-- **A path of two degreewise isomorphisms against a single one, on complexes.** -/
@@ -296,16 +297,13 @@ def representedAffineEdge :
         (representedSpaceMap_comp B S hS g₂ g))) ≫
     (representedAffineToposPullbackIso B S hS (g₂ ≫ g)).hom
 
-omit [IsAffine ((BigFppfOver.toScheme B S hS).obj U')] in
 /-- The comparison `representedAffineEdge` along `g₂ ≫ g` is an isomorphism. -/
-theorem isIso_representedAffineEdge : IsIso (representedAffineEdge B S hS g g₂) :=
+instance isIso_representedAffineEdge : IsIso (representedAffineEdge B S hS g g₂) :=
   @IsIso.comp_isIso _ _ _ _ _ _ _
     (Functor.isoWhiskerLeft (representedAffineToposAssociated B S hS U)
       (eqToIso (congrArg (smallEtaleModulePullbackFamily B S hS _ _)
         (representedSpaceMap_comp B S hS g₂ g)))).isIso_hom
     (representedAffineToposPullbackIso B S hS (g₂ ≫ g)).isIso_hom
-
-attribute [local instance] AlgebraicGeometry.Space.isIso_representedAffineEdge
 
 /-- The path through `U'` and the single edge differ by a scalar. -/
 theorem exists_representedAffinePathLeft_eq_edge :
@@ -402,9 +400,12 @@ theorem representedAffinePathLeft_eq_edge :
 
 end Triangle
 
-attribute [local instance] AlgebraicGeometry.Space.isIso_representedAffineEdge
-
 section DerivedTriangle
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 

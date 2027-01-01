@@ -116,10 +116,10 @@ theorem exists_isCompact_opens_superset {X : Scheme.{u}} {K : Set X} (hK : IsCom
       X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
     exact Set.mem_iUnion.mpr ⟨⟨U, hU⟩, hxU⟩
   obtain ⟨s, hs⟩ := hK.elim_finite_subcover (fun U : X.affineOpens ↦ ((U : X.Opens) : Set X))
-    (fun U ↦ (U : X.Opens).is_open') hcover
+    (fun U ↦ (U : X.Opens).2) hcover
   refine ⟨⟨⋃ U ∈ (s : Set X.affineOpens), ((U : X.Opens) : Set X),
-    isOpen_biUnion fun U _ ↦ (U : X.Opens).is_open'⟩, ?_, ?_⟩
-  · exact s.finite_toSet.isCompact_biUnion fun U _ ↦ U.property.isCompact
+    isOpen_biUnion fun U _ ↦ (U : X.Opens).2⟩, ?_, ?_⟩
+  · exact s.finite_toSet.isCompact_biUnion fun U _ ↦ U.2.isCompact
   · simpa using hs
 
 /-- **An open immersion into a locally Noetherian scheme is quasi-compact.** The preimage of a
@@ -155,7 +155,7 @@ differential of Stacks 0GU9. -/
 abbrev MilnorChainGroup (C : ChowSituation.{u}) {X : Scheme.{u}} (p : X ⟶ C.S) (m : ℤ)
     (n : ℕ) : Type u :=
   ↥(locallyFiniteDirectSum X (pointsOfDimension C p m)
-    fun x ↦ MilnorKTheory (X.residueField x.val) n)
+    fun x ↦ MilnorKTheory (X.residueField x.1) n)
 
 /-! ### The two transports of degree-one Milnor K-theory agree -/
 
@@ -175,7 +175,7 @@ theorem milnorKTransport_eq_milnorKOneTransport {k₁ k₂ : Type u} [Field k₁
   show milnorKUnitsMap (φ : k₁ →+* k₂) (milnorKTheoryOneAddEquiv k₁ y) =
     milnorKTheoryOneAddEquiv k₂ (milnorKOneTransport φ y)
   rw [milnorKOneTransport]
-  change milnorKUnitsMap (φ : k₁ →+* k₂) (milnorKTheoryOneAddEquiv k₁ y) =
+  show milnorKUnitsMap (φ : k₁ →+* k₂) (milnorKTheoryOneAddEquiv k₁ y) =
     milnorKTheoryOneAddEquiv k₂
       ((milnorKTheoryOneAddEquiv k₂).symm
         ((MonoidHom.toAdditive (Units.map (φ : k₁ →+* k₂).toMonoidHom))
@@ -195,15 +195,14 @@ include hbij in
 /-- The relative dimension of a point of `Z` is the relative dimension of its image: a morphism
 inducing an isomorphism on residue fields does not change relative dimension. -/
 theorem base_mem_pointsOfDimension {m : ℤ} (z : pointsOfDimension C (f ≫ p) m) :
-    f.base z.val ∈ pointsOfDimension C p m := by
+    f.base z.1 ∈ pointsOfDimension C p m := by
   rw [mem_pointsOfDimension,
-    ← relativeDimension_comp_of_bijective_residueFieldMap C.dimensionFunction f p z.val
-        (hbij z.val)]
-  exact z.property
+    ← relativeDimension_comp_of_bijective_residueFieldMap C.dimensionFunction f p z.1 (hbij z.1)]
+  exact z.2
 
 /-- The point of `X` underlying a point of `Z` of relative dimension `m`. -/
 abbrev immersionPoint (m : ℤ) (z : pointsOfDimension C (f ≫ p) m) : pointsOfDimension C p m :=
-  ⟨f.base z.val, base_mem_pointsOfDimension C p f hbij z⟩
+  ⟨f.base z.1, base_mem_pointsOfDimension C p f hbij z⟩
 
 include hinj in
 /-- Distinct points of `Z` have distinct images. -/
@@ -221,7 +220,7 @@ theorem exists_immersionPoint_eq {m : ℤ} (x : pointsOfDimension C p m)
   have hdim : z ∈ pointsOfDimension C (f ≫ p) m := by
     rw [mem_pointsOfDimension,
       relativeDimension_comp_of_bijective_residueFieldMap C.dimensionFunction f p z (hbij z), hz]
-    exact x.property
+    exact x.2
   exact ⟨⟨z, hdim⟩, Subtype.ext hz⟩
 
 /-- The isomorphism of residue fields induced at a point of `Z` by a morphism that is bijective
@@ -241,20 +240,20 @@ theorem milnorKTransport_eq_self {k : Type u} [Field k] (φ : k →+* k) (hφ : 
 local-finiteness condition: the coordinate at a point of `Z` is the coordinate at its image,
 transported along the isomorphism of residue fields. -/
 def milnorChainComapPi (m : ℤ) (n : ℕ) :
-    (∀ x : pointsOfDimension C p m, MilnorKTheory (X.residueField x.val) n) →+
-      ∀ z : pointsOfDimension C (f ≫ p) m, MilnorKTheory (Z.residueField z.val) n :=
+    (∀ x : pointsOfDimension C p m, MilnorKTheory (X.residueField x.1) n) →+
+      ∀ z : pointsOfDimension C (f ≫ p) m, MilnorKTheory (Z.residueField z.1) n :=
   AddMonoidHom.pi fun z ↦
-    (milnorKTransport ((immersionResidueFieldEquiv f hbij z.val : _ →+* _)) n).comp
+    (milnorKTransport ((immersionResidueFieldEquiv f hbij z.1 : _ →+* _)) n).comp
       (Pi.evalAddMonoidHom _ (immersionPoint C p f hbij m z))
 
 /-- The coordinate of the restriction at a point of `Z` is the coordinate at its image,
 transported along the isomorphism of residue fields. -/
 @[simp]
 theorem milnorChainComapPi_apply (m : ℤ) (n : ℕ)
-    (a : ∀ x : pointsOfDimension C p m, MilnorKTheory (X.residueField x.val) n)
+    (a : ∀ x : pointsOfDimension C p m, MilnorKTheory (X.residueField x.1) n)
     (z : pointsOfDimension C (f ≫ p) m) :
     milnorChainComapPi C p f hbij m n a z =
-      milnorKTransport ((immersionResidueFieldEquiv f hbij z.val : _ →+* _)) n
+      milnorKTransport ((immersionResidueFieldEquiv f hbij z.1 : _ →+* _)) n
         (a (immersionPoint C p f hbij m z)) :=
   rfl
 
@@ -263,16 +262,16 @@ include hinj in
 quasi-compact open of `Z` lies in a quasi-compact open of `X`, and distinct points of `Z` have
 distinct images. -/
 theorem milnorChainComapPi_mem (m : ℤ) (n : ℕ) (a : MilnorChainGroup C p m n) :
-    milnorChainComapPi C p f hbij m n a.val ∈
+    milnorChainComapPi C p f hbij m n a.1 ∈
       locallyFiniteDirectSum Z (pointsOfDimension C (f ≫ p) m)
-        fun z ↦ MilnorKTheory (Z.residueField z.val) n := by
+        fun z ↦ MilnorKTheory (Z.residueField z.1) n := by
   intro W hW
   obtain ⟨V, hV, hKV⟩ := exists_isCompact_opens_superset (hW.image f.continuous)
   refine Set.Finite.of_finite_image (f := immersionPoint C p f hbij m)
-    ((a.property V hV).subset ?_)
+    ((a.2 V hV).subset ?_)
     (Set.injOn_of_injective (immersionPoint_injective C p f hinj hbij m))
   rintro x ⟨z, ⟨hzW, hzne⟩, rfl⟩
-  refine ⟨hKV ⟨z.val, hzW, rfl⟩, fun h ↦ hzne ?_⟩
+  refine ⟨hKV ⟨z.1, hzW, rfl⟩, fun h ↦ hzne ?_⟩
   rw [milnorChainComapPi_apply, h, map_zero]
 
 include hinj in
@@ -282,7 +281,7 @@ def milnorChainComap (m : ℤ) (n : ℕ) :
   AddMonoidHom.codRestrict
     ((milnorChainComapPi C p f hbij m n).comp
       (locallyFiniteDirectSum X (pointsOfDimension C p m)
-        fun x ↦ MilnorKTheory (X.residueField x.val) n).subtype) _
+        fun x ↦ MilnorKTheory (X.residueField x.1) n).subtype) _
     (milnorChainComapPi_mem C p f hinj hbij m n)
 
 include hinj in
@@ -291,9 +290,9 @@ transported along the isomorphism of residue fields. -/
 @[simp]
 theorem milnorChainComap_apply (m : ℤ) (n : ℕ) (a : MilnorChainGroup C p m n)
     (z : pointsOfDimension C (f ≫ p) m) :
-    (milnorChainComap C p f hinj hbij m n a).val z =
-      milnorKTransport ((immersionResidueFieldEquiv f hbij z.val : _ →+* _)) n
-        (a.val (immersionPoint C p f hbij m z)) :=
+    (milnorChainComap C p f hinj hbij m n a).1 z =
+      milnorKTransport ((immersionResidueFieldEquiv f hbij z.1 : _ →+* _)) n
+        (a.1 (immersionPoint C p f hbij m z)) :=
   rfl
 
 /-! ### Extension by zero of chains along an immersion -/
@@ -302,11 +301,11 @@ theorem milnorChainComap_apply (m : ℤ) (n : ℕ) (a : MilnorChainGroup C p m n
 coordinate there, transported backwards along the isomorphism of residue fields. -/
 def milnorChainExtendHomOf {m : ℤ} {n : ℕ} (x : pointsOfDimension C p m)
     (z : pointsOfDimension C (f ≫ p) m) (hz : immersionPoint C p f hbij m z = x) :
-    (∀ w : pointsOfDimension C (f ≫ p) m, MilnorKTheory (Z.residueField w.val) n) →+
-      MilnorKTheory (X.residueField x.val) n :=
+    (∀ w : pointsOfDimension C (f ≫ p) m, MilnorKTheory (Z.residueField w.1) n) →+
+      MilnorKTheory (X.residueField x.1) n :=
   (milnorKTransport
       ((X.residueFieldCongr (congrArg Subtype.val hz)).commRingCatIsoToRingEquiv.toRingHom) n).comp
-    ((milnorKTransport ((immersionResidueFieldEquiv f hbij z.val).symm : _ →+* _) n).comp
+    ((milnorKTransport ((immersionResidueFieldEquiv f hbij z.1).symm : _ →+* _) n).comp
       (Pi.evalAddMonoidHom _ z))
 
 /-- The value of `milnorChainExtendHomOf` is the coordinate at `z`, transported backwards along
@@ -315,20 +314,20 @@ the isomorphism of residue fields and then along the identification of residue f
 @[simp]
 theorem milnorChainExtendHomOf_apply {m : ℤ} {n : ℕ} (x : pointsOfDimension C p m)
     (z : pointsOfDimension C (f ≫ p) m) (hz : immersionPoint C p f hbij m z = x)
-    (a : ∀ w : pointsOfDimension C (f ≫ p) m, MilnorKTheory (Z.residueField w.val) n) :
+    (a : ∀ w : pointsOfDimension C (f ≫ p) m, MilnorKTheory (Z.residueField w.1) n) :
     milnorChainExtendHomOf C p f hbij x z hz a =
       milnorKTransport
           ((X.residueFieldCongr
             (congrArg Subtype.val hz)).commRingCatIsoToRingEquiv.toRingHom) n
-        (milnorKTransport ((immersionResidueFieldEquiv f hbij z.val).symm : _ →+* _) n (a z)) :=
+        (milnorKTransport ((immersionResidueFieldEquiv f hbij z.1).symm : _ →+* _) n (a z)) :=
   rfl
 
 /-- At the image of `z` itself the outer transport is the identity. -/
 theorem milnorChainExtendHomOf_apply_rfl {m : ℤ} {n : ℕ}
     (z : pointsOfDimension C (f ≫ p) m)
-    (a : ∀ w : pointsOfDimension C (f ≫ p) m, MilnorKTheory (Z.residueField w.val) n) :
+    (a : ∀ w : pointsOfDimension C (f ≫ p) m, MilnorKTheory (Z.residueField w.1) n) :
     milnorChainExtendHomOf C p f hbij (immersionPoint C p f hbij m z) z rfl a =
-      milnorKTransport ((immersionResidueFieldEquiv f hbij z.val).symm : _ →+* _) n (a z) := by
+      milnorKTransport ((immersionResidueFieldEquiv f hbij z.1).symm : _ →+* _) n (a z) := by
   rw [milnorChainExtendHomOf_apply]
   exact milnorKTransport_eq_self _ (fun _ ↦ rfl) _ _
 
@@ -347,8 +346,8 @@ open Classical in
 /-- The coordinate at a point of `X` of the extension by zero of a chain on `Z`: the transported
 coordinate at the unique preimage if there is one, and zero otherwise. -/
 def milnorChainExtendAtHom {m : ℤ} {n : ℕ} (x : pointsOfDimension C p m) :
-    (∀ w : pointsOfDimension C (f ≫ p) m, MilnorKTheory (Z.residueField w.val) n) →+
-      MilnorKTheory (X.residueField x.val) n :=
+    (∀ w : pointsOfDimension C (f ≫ p) m, MilnorKTheory (Z.residueField w.1) n) →+
+      MilnorKTheory (X.residueField x.1) n :=
   if h : ∃ z, immersionPoint C p f hbij m z = x then
     milnorChainExtendHomOf C p f hbij x h.choose h.choose_spec
   else 0
@@ -361,7 +360,7 @@ theorem milnorChainExtendAtHom_of_eq {m : ℤ} {n : ℕ} (x : pointsOfDimension 
     milnorChainExtendAtHom C p f hbij x (n := n) =
       milnorChainExtendHomOf C p f hbij x z hz := by
   classical
-  rw [milnorChainExtendAtHom, dite_eq_left ⟨z, hz⟩]
+  rw [milnorChainExtendAtHom, dif_pos ⟨z, hz⟩]
   exact milnorChainExtendHomOf_congr C p f hinj hbij x _ z _ hz
 
 /-- At a point of `X` that is not the image of any point of `Z`, the extension by zero vanishes. -/
@@ -369,7 +368,7 @@ theorem milnorChainExtendAtHom_of_notMem {m : ℤ} {n : ℕ} (x : pointsOfDimens
     (hx : ∀ z, immersionPoint C p f hbij m z ≠ x) :
     milnorChainExtendAtHom C p f hbij x (n := n) = 0 := by
   classical
-  rw [milnorChainExtendAtHom, dite_eq_right]
+  rw [milnorChainExtendAtHom, dif_neg]
   rintro ⟨z, hz⟩
   exact hx z hz
 
@@ -378,20 +377,20 @@ theorem milnorChainExtendAtHom_of_notMem_range {m : ℤ} {n : ℕ} (x : pointsOf
     (hx : (x : X) ∉ Set.range f.base) :
     milnorChainExtendAtHom C p f hbij x (n := n) = 0 :=
   milnorChainExtendAtHom_of_notMem C p f hbij x
-    fun z hz ↦ hx ⟨z.val, congrArg Subtype.val hz⟩
+    fun z hz ↦ hx ⟨z.1, congrArg Subtype.val hz⟩
 
 /-- Extension by zero of a pointwise family of Milnor K-classes along an immersion, before the
 local-finiteness condition. -/
 def milnorChainExtendPi (m : ℤ) (n : ℕ) :
-    (∀ z : pointsOfDimension C (f ≫ p) m, MilnorKTheory (Z.residueField z.val) n) →+
-      ∀ x : pointsOfDimension C p m, MilnorKTheory (X.residueField x.val) n :=
+    (∀ z : pointsOfDimension C (f ≫ p) m, MilnorKTheory (Z.residueField z.1) n) →+
+      ∀ x : pointsOfDimension C p m, MilnorKTheory (X.residueField x.1) n :=
   AddMonoidHom.pi fun x ↦ milnorChainExtendAtHom C p f hbij x
 
 /-- The coordinate of `milnorChainExtendPi` at a point `x` of `X` is `milnorChainExtendAtHom` at
 `x`. -/
 @[simp]
 theorem milnorChainExtendPi_apply (m : ℤ) (n : ℕ)
-    (a : ∀ z : pointsOfDimension C (f ≫ p) m, MilnorKTheory (Z.residueField z.val) n)
+    (a : ∀ z : pointsOfDimension C (f ≫ p) m, MilnorKTheory (Z.residueField z.1) n)
     (x : pointsOfDimension C p m) :
     milnorChainExtendPi C p f hbij m n a x = milnorChainExtendAtHom C p f hbij x a :=
   rfl
@@ -400,9 +399,9 @@ theorem milnorChainExtendPi_apply (m : ℤ) (n : ℕ)
 transported backwards along the isomorphism of residue fields. -/
 private theorem milnorChainExtendAtHom_immersionPoint (hinj : Function.Injective f.base)
     {m : ℤ} {n : ℕ} (z : pointsOfDimension C (f ≫ p) m)
-    (a : ∀ w : pointsOfDimension C (f ≫ p) m, MilnorKTheory (Z.residueField w.val) n) :
+    (a : ∀ w : pointsOfDimension C (f ≫ p) m, MilnorKTheory (Z.residueField w.1) n) :
     milnorChainExtendAtHom C p f hbij (immersionPoint C p f hbij m z) a =
-      milnorKTransport ((immersionResidueFieldEquiv f hbij z.val).symm : _ →+* _) n (a z) := by
+      milnorKTransport ((immersionResidueFieldEquiv f hbij z.1).symm : _ →+* _) n (a z) := by
   rw [milnorChainExtendAtHom_of_eq C p f hinj hbij _ z rfl,
     milnorChainExtendHomOf_apply_rfl C p f hbij z]
 
@@ -412,14 +411,14 @@ of the extension is the image of the support, and the preimage of a quasi-compac
 a quasi-compact open of `Z`. -/
 theorem milnorChainExtendPi_mem (hqc : QuasiCompact f) (m : ℤ) (n : ℕ)
     (a : MilnorChainGroup C (f ≫ p) m n) :
-    milnorChainExtendPi C p f hbij m n a.val ∈
+    milnorChainExtendPi C p f hbij m n a.1 ∈
       locallyFiniteDirectSum X (pointsOfDimension C p m)
-        fun x ↦ MilnorKTheory (X.residueField x.val) n := by
+        fun x ↦ MilnorKTheory (X.residueField x.1) n := by
   intro V hV
   have hVc : IsCompact ((f ⁻¹ᵁ V : Z.Opens) : Set Z) :=
-    hqc.isCompact_preimage (V : Set X) V.is_open' hV
+    hqc.isCompact_preimage (V : Set X) V.2 hV
   refine Set.Finite.subset
-    ((a.property (f ⁻¹ᵁ V) hVc).image (immersionPoint C p f hbij m)) ?_
+    ((a.2 (f ⁻¹ᵁ V) hVc).image (immersionPoint C p f hbij m)) ?_
   rintro x ⟨hxV, hxne⟩
   have hex : ∃ z, immersionPoint C p f hbij m z = x := by
     by_contra hcon
@@ -440,7 +439,7 @@ def milnorChainExtend (hqc : QuasiCompact f) (m : ℤ) (n : ℕ) :
   AddMonoidHom.codRestrict
     ((milnorChainExtendPi C p f hbij m n).comp
       (locallyFiniteDirectSum Z (pointsOfDimension C (f ≫ p) m)
-        fun z ↦ MilnorKTheory (Z.residueField z.val) n).subtype) _
+        fun z ↦ MilnorKTheory (Z.residueField z.1) n).subtype) _
     (milnorChainExtendPi_mem C p f hinj hbij hqc m n)
 
 include hinj in
@@ -449,8 +448,8 @@ include hinj in
 @[simp]
 theorem milnorChainExtend_apply (hqc : QuasiCompact f) (m : ℤ) (n : ℕ)
     (a : MilnorChainGroup C (f ≫ p) m n) (x : pointsOfDimension C p m) :
-    (milnorChainExtend C p f hinj hbij hqc m n a).val x =
-      milnorChainExtendAtHom C p f hbij x a.val :=
+    (milnorChainExtend C p f hinj hbij hqc m n a).1 x =
+      milnorChainExtendAtHom C p f hbij x a.1 :=
   rfl
 
 include hinj in
@@ -462,16 +461,16 @@ theorem milnorChainComap_milnorChainExtend (hqc : QuasiCompact f) (m : ℤ) (n :
   refine AddMonoidHom.ext fun a ↦ Subtype.ext (funext fun z ↦ ?_)
   rw [AddMonoidHom.comp_apply, milnorChainComap_apply, milnorChainExtend_apply,
     milnorChainExtendAtHom_immersionPoint C p f hbij hinj z]
-  exact milnorKTransport_milnorKTransport_symm (immersionResidueFieldEquiv f hbij z.val) n (a.val z)
+  exact milnorKTransport_milnorKTransport_symm (immersionResidueFieldEquiv f hbij z.1) n (a.1 z)
 
 /-- Extending the restriction of a chain recovers the chain at the image of a point of `Z`. -/
 private theorem milnorChainExtendAtHom_milnorChainComap (hinj : Function.Injective f.base)
     {m : ℤ} {n : ℕ} (a : MilnorChainGroup C p m n) (z : pointsOfDimension C (f ≫ p) m) :
     milnorChainExtendAtHom C p f hbij (immersionPoint C p f hbij m z)
-        (milnorChainComap C p f hinj hbij m n a).val =
-      a.val (immersionPoint C p f hbij m z) := by
+        (milnorChainComap C p f hinj hbij m n a).1 =
+      a.1 (immersionPoint C p f hbij m z) := by
   rw [milnorChainExtendAtHom_immersionPoint C p f hbij hinj z, milnorChainComap_apply]
-  exact milnorKTransport_symm_milnorKTransport (immersionResidueFieldEquiv f hbij z.val) n _
+  exact milnorKTransport_symm_milnorKTransport (immersionResidueFieldEquiv f hbij z.1) n _
 
 end Immersion
 
@@ -515,7 +514,7 @@ theorem milnorChainComap_milnorChainExtend_eq_zero
   have hmem : (immersionPoint C p j (bijective_residueFieldMap_openImmersion j) m u : X) ∉
       Set.range i.base := by
     rw [hcomp]
-    exact fun hcon ↦ hcon ⟨u.val, rfl⟩
+    exact fun hcon ↦ hcon ⟨u.1, rfl⟩
   rw [milnorChainComap_apply, milnorChainExtend_apply,
     milnorChainExtendAtHom_of_notMem_range C p i
       (bijective_residueFieldMap_closedImmersion i) _ hmem, AddMonoidHom.zero_apply, map_zero]
@@ -537,12 +536,12 @@ theorem milnorChainExtend_milnorChainComap_add
         (milnorChainComap C p j (injective_base_of_isOpenImmersion j)
           (bijective_residueFieldMap_openImmersion j) m n a) = a := by
   refine Subtype.ext (funext fun x ↦ ?_)
-  change milnorChainExtendAtHom C p i (bijective_residueFieldMap_closedImmersion i) x
+  show milnorChainExtendAtHom C p i (bijective_residueFieldMap_closedImmersion i) x
         (milnorChainComap C p i (injective_base_of_isClosedImmersion i)
-          (bijective_residueFieldMap_closedImmersion i) m n a).val +
+          (bijective_residueFieldMap_closedImmersion i) m n a).1 +
       milnorChainExtendAtHom C p j (bijective_residueFieldMap_openImmersion j) x
         (milnorChainComap C p j (injective_base_of_isOpenImmersion j)
-          (bijective_residueFieldMap_openImmersion j) m n a).val = a.val x
+          (bijective_residueFieldMap_openImmersion j) m n a).1 = a.1 x
   by_cases hx : (x : X) ∈ Set.range j.base
   · have hxi : (x : X) ∉ Set.range i.base := by rw [hcomp]; exact fun hcon ↦ hcon hx
     obtain ⟨w, rfl⟩ :=
@@ -567,8 +566,7 @@ from `Y` and restriction to `U`. -/
 one Milnor degree n: the locally finite direct sums of Stacks 0GU2 for the closed subscheme, the \
 ambient scheme and the complementary open subscheme, together with the extension-by-zero map \
 from the closed subscheme and the restriction map to the open subscheme, as a short complex of \
-abelian groups; its compatibility with the two boundary maps of Stacks 0GU9, and the six-term \
-exact sequence \
+abelian groups; its compatibility with the two boundary maps of Stacks 0GU9, and the six-term exact sequence \
 the snake lemma yields from it, are proved not here but in \
 Stacks.Chow.milnorChowLocalization_exact, \
 Stacks.Chow.milnorChainComap_pointwiseMilnorBoundary, \

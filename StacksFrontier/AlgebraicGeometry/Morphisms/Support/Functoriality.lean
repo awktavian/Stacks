@@ -1,7 +1,6 @@
 module
 
 public import Mathlib.Algebra.Category.Grp.Zero
-import Mathlib.Algebra.Homology.ShortComplex.Ab
 public import StacksFrontier.AlgebraicGeometry.Morphisms.Support.Defs
 public import StacksFrontier.Topology.Sheaves.Modules.Exactness
 

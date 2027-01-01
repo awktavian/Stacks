@@ -52,7 +52,7 @@ theorem chart_toBase (E : X.Modules) [E.IsQuasicoherent] {U : X.Opens} (hU : IsA
         Spec.map (Stacks.AlgebraicGeometry.ProjBundleSurjection.strZeroSheaf (alg E) U) ≫
           hU.fromSpec := by
   rw [((bun E).chart_isPullback U hU).w]
-  change (Proj.toSpecZero _ ≫
+  show (Proj.toSpecZero _ ≫
     Spec.map (Stacks.AlgebraicGeometry.ProjBundleSurjection.strZeroSheaf (alg E) U) ≫
       hU.isoSpec.inv) ≫ U.ι = _
   rw [Category.assoc, Category.assoc, IsAffineOpen.isoSpec_inv_ι]
@@ -69,7 +69,7 @@ theorem pieceSegre_toBase {U : X.Opens} (hU : IsAffineOpen U) (a : (alg H).gradi
       CommRingCat.ofHom (algebraMap Γ(X, U) (pieceRing H G a b)) ≫
         (Scheme.ΓSpecIso (CommRingCat.of (pieceRing H G a b))).inv := by
     ext r
-    change segreΓ H G hU a b ((Stacks.AlgebraicGeometry.ProjBundleSurjection.strZeroSheaf
+    show segreΓ H G hU a b ((Stacks.AlgebraicGeometry.ProjBundleSurjection.strZeroSheaf
       (alg (tens H G)) U r : (alg (tens H G)).grading U 0) : (alg (tens H G)).sectionRing U) = _
     rw [Stacks.AlgebraicGeometry.ProjBundleSurjection.coe_strZeroSheaf_apply, segreΓ,
       RingHom.comp_apply, segreRingHom_strHom]
@@ -91,7 +91,7 @@ theorem segre_toBase :
     segre H G ≫ (bun (tens H G)).toBase =
       pullback.fst (bun H).toBase (bun G).toBase ≫ (bun H).toBase := by
   refine (pieceCover H G).hom_ext _ _ fun (i : PieceIndex H G) => ?_
-  change pieceMap H G i.hU i.a i.b ≫ _ = pieceMap H G i.hU i.a i.b ≫ _
+  show pieceMap H G i.hU i.a i.b ≫ _ = pieceMap H G i.hU i.a i.b ≫ _
   rw [← Category.assoc, pieceMap_segre, pieceSegre_toBase, pieceMap_toBase]
 
 end Base
@@ -118,7 +118,7 @@ theorem away_mem_of_ratios (E : X.Modules) [E.IsQuasicoherent] {U : X.Opens}
     (Stacks.SymGraded.isQuasicoherentPieces_of_isQuasicoherent E)
   have key : ∀ (n : ℕ), ∀ y ∈ SymPow.symmetricPower n Γ(X, U) Γ(E, U),
       ∀ (x : (alg E).sectionRing U) (hx : x ∈ (alg E).grading U (n • 1)), e x = y →
-        φ (Away.mk ((alg E).grading U) a.property n x hx) ∈ T := by
+        φ (Away.mk ((alg E).grading U) a.2 n x hx) ∈ T := by
     intro n
     induction n with
     | zero =>
@@ -132,7 +132,7 @@ theorem away_mem_of_ratios (E : X.Modules) [E.IsQuasicoherent] {U : X.Opens}
         rw [← Stacks.SymTwistChart.symSectionRingEquiv_symm_algebraMap E
           (Stacks.SymGraded.isQuasicoherentPieces_of_isQuasicoherent E) hU r]
         exact (e.symm_apply_apply x).symm.trans (congrArg e.symm hxy)
-      have : Away.mk ((alg E).grading U) a.property 0 x hx = awayAlgHom E a r := by
+      have : Away.mk ((alg E).grading U) a.2 0 x hx = awayAlgHom E a r := by
         apply HomogeneousLocalization.val_injective
         rw [Away.val_mk, val_awayAlgHom, hx']
         congr 1
@@ -146,7 +146,7 @@ theorem away_mem_of_ratios (E : X.Modules) [E.IsQuasicoherent] {U : X.Opens}
       rw [hsucc] at hy
       refine Submodule.mul_induction_on' (C := fun y _ => ∀ (x : (alg E).sectionRing U)
         (hx : x ∈ (alg E).grading U ((n + 1) • 1)), e x = y →
-          φ (Away.mk ((alg E).grading U) a.property (n + 1) x hx) ∈ T) ?_ ?_ hy
+          φ (Away.mk ((alg E).grading U) a.2 (n + 1) x hx) ∈ T) ?_ ?_ hy
       · intro y₁ hy₁ z hz x hx hxy
         obtain ⟨h, rfl⟩ := hz
         have hy₁' : e.symm y₁ ∈ (alg E).grading U (n • 1) := by
@@ -156,8 +156,8 @@ theorem away_mem_of_ratios (E : X.Modules) [E.IsQuasicoherent] {U : X.Opens}
           rwa [RingEquiv.apply_symm_apply]
         have hx' : x = e.symm y₁ * deg1 E hU h :=
           (e.symm_apply_apply x).symm.trans ((congrArg e.symm hxy).trans (map_mul e.symm _ _))
-        have : Away.mk ((alg E).grading U) a.property (n + 1) x hx =
-            Away.mk ((alg E).grading U) a.property n (e.symm y₁) hy₁' * ratioOf E hU a h := by
+        have : Away.mk ((alg E).grading U) a.2 (n + 1) x hx =
+            Away.mk ((alg E).grading U) a.2 n (e.symm y₁) hy₁' * ratioOf E hU a h := by
           apply HomogeneousLocalization.val_injective
           rw [HomogeneousLocalization.val_mul, Away.val_mk, Away.val_mk, ratioOf, ratio,
             Away.val_mk, Localization.mk_mul, hx']
@@ -177,15 +177,15 @@ theorem away_mem_of_ratios (E : X.Modules) [E.IsQuasicoherent] {U : X.Opens}
           exact hw
         have hx' : x = e.symm y₁ + e.symm y₂ :=
           (e.symm_apply_apply x).symm.trans ((congrArg e.symm hxy).trans (map_add e.symm _ _))
-        have : Away.mk ((alg E).grading U) a.property (n + 1) x hx =
-            Away.mk ((alg E).grading U) a.property (n + 1) (e.symm y₁) (hm y₁ hy₁) +
-              Away.mk ((alg E).grading U) a.property (n + 1) (e.symm y₂) (hm y₂ hy₂) := by
+        have : Away.mk ((alg E).grading U) a.2 (n + 1) x hx =
+            Away.mk ((alg E).grading U) a.2 (n + 1) (e.symm y₁) (hm y₁ hy₁) +
+              Away.mk ((alg E).grading U) a.2 (n + 1) (e.symm y₂) (hm y₂ hy₂) := by
           apply HomogeneousLocalization.val_injective
           rw [HomogeneousLocalization.val_add, Away.val_mk, Away.val_mk, Away.val_mk,
             Localization.add_mk_self, hx']
         rw [this, map_add]
         exact T.add_mem (ih₁ _ _ (e.apply_symm_apply y₁)) (ih₂ _ _ (e.apply_symm_apply y₂))
-  obtain ⟨n, x, hx, rfl⟩ := Away.mk_surjective ((alg E).grading U) a.property z
+  obtain ⟨n, x, hx, rfl⟩ := Away.mk_surjective ((alg E).grading U) a.2 z
   refine key n (e x) ?_ x hx rfl
   refine (Stacks.SymGraded.AffinePieces.mem_symmetricPower_symSectionRingEquiv E hU _ n x).mpr ?_
   simpa only [smul_eq_mul, mul_one] using hx
@@ -217,7 +217,8 @@ theorem surjective_segreRingHom : Function.Surjective (segreRingHom H G hU a b) 
     · rw [segreRingHom_deg1Tensor, ratioOf_secOf]
       rfl
   refine eq_top_iff.mpr fun w _ => ?_
-  induction w using TensorProduct.inductionOn with
+  induction w using TensorProduct.induction_on with
+  | zero => exact T.zero_mem
   | tmul x y =>
     have : x ⊗ₜ[Γ(X, U)] y = Algebra.TensorProduct.includeLeftRingHom x *
         (Algebra.TensorProduct.includeRight (R := Γ(X, U))).toRingHom y := by
@@ -265,7 +266,7 @@ theorem range_fromOfGlobalSections_segre :
     rw [Proj.fromOfGlobalSections_preimage_basicOpen _ _ _ Nat.one_pos (unitElt_mem H G hU a b),
       segreΓ_unitElt, Scheme.basicOpen_one]
     trivial
-  change _ ∈ (Proj.awayι _ (unitElt H G hU a b) (unitElt_mem H G hU a b) Nat.one_pos).opensRange
+  show _ ∈ (Proj.awayι _ (unitElt H G hU a b) (unitElt_mem H G hU a b) Nat.one_pos).opensRange
   rw [Proj.opensRange_awayι]
   exact hy
 
@@ -342,7 +343,7 @@ attribute [local instance] Stacks.SheafOfModules.monoidalCategoryPresheafOfModul
 `AlgebraicGeometry.Proj.awayι_preimage_basicOpen`. -/
 theorem ratio_eq_isLocalizationElem (E : X.Modules) [E.IsQuasicoherent] {U : X.Opens}
     (a x : (alg E).grading U 1) :
-    ratio E a x = Away.isLocalizationElem a.property x.property := by
+    ratio E a x = Away.isLocalizationElem a.2 x.2 := by
   apply HomogeneousLocalization.val_injective
   simp only [ratio, Away.val_mk, pow_one]
 
@@ -354,9 +355,9 @@ theorem mem_range_chartι_of_unit (E : X.Modules) [E.IsQuasicoherent] {U : X.Ope
     (hq : q ∈ (Spec _).basicOpen ((Scheme.ΓSpecIso _).inv (ratio E a x))) :
     chartι E hU a q ∈ Set.range (chartι E hU x) := by
   rw [basicOpen_eq_of_affine, ratio_eq_isLocalizationElem,
-    ← Proj.awayι_preimage_basicOpen _ a.property Nat.one_pos x.property Nat.one_pos] at hq
-  obtain ⟨q', hq'⟩ : Proj.awayι _ (a : (alg E).sectionRing U) a.property Nat.one_pos q ∈
-      (Proj.awayι _ (x : (alg E).sectionRing U) x.property Nat.one_pos).opensRange := by
+    ← Proj.awayι_preimage_basicOpen _ a.2 Nat.one_pos x.2 Nat.one_pos] at hq
+  obtain ⟨q', hq'⟩ : Proj.awayι _ (a : (alg E).sectionRing U) a.2 Nat.one_pos q ∈
+      (Proj.awayι _ (x : (alg E).sectionRing U) x.2 Nat.one_pos).opensRange := by
     rw [Proj.opensRange_awayι]
     exact hq
   refine ⟨q', ?_⟩
@@ -418,13 +419,13 @@ theorem preimage_unitChart (i : PieceIndex H G) :
           Proj.awayι _ (unitElt H G i.hU i.a i.b) (unitElt_mem H G i.hU i.a i.b) Nat.one_pos w := by
       apply ((bun (tens H G)).chart i.U i.hU).isOpenEmbedding.injective
       rw [← Scheme.Hom.comp_apply, ← Scheme.Hom.comp_apply]
-      change pieceSegre H G i.hU a' b' y = unitChart H G i.hU i.a i.b w
+      show pieceSegre H G i.hU a' b' y = unitChart H G i.hU i.a i.b w
       rw [hw, ← pieceMap_segre H G ⟨i.U, i.hU, a', b'⟩]
       rfl
     have h2 : y ∈ (Spec _).basicOpen (segreΓ H G i.hU a' b' (unitElt H G i.hU i.a i.b)) := by
       rw [← Proj.fromOfGlobalSections_preimage_basicOpen _ _
         (map_irrelevant_segreΓ H G i.hU a' b') Nat.one_pos (unitElt_mem H G i.hU i.a i.b)]
-      change _ ∈ Proj.basicOpen _ _
+      show _ ∈ Proj.basicOpen _ _
       rw [h1, ← Proj.opensRange_awayι _ _ (unitElt_mem H G i.hU i.a i.b) Nat.one_pos]
       exact ⟨w, rfl⟩
     rw [segreΓ, RingHom.comp_apply, unitElt, segreRingHom_deg1Tensor, basicOpen_tmul] at h2
@@ -435,14 +436,14 @@ theorem preimage_unitChart (i : PieceIndex H G) :
       rw [ratioOf]
       exact congrArg (ratio G b') (Subtype.ext (deg1_secOf i.hU G i.b))
     rw [hA, hB] at h2
-    change _ ∈ Set.range (pieceMap H G i.hU i.a i.b)
+    show _ ∈ Set.range (pieceMap H G i.hU i.a i.b)
     rw [range_pieceMap]
     refine ⟨?_, ?_⟩
-    · change pullback.fst (bun H).toBase (bun G).toBase (pieceMap H G i.hU a' b' y) ∈
+    · show pullback.fst (bun H).toBase (bun G).toBase (pieceMap H G i.hU a' b' y) ∈
         Set.range (chartι H i.hU i.a)
       rw [← Scheme.Hom.comp_apply, pieceMap_fst]
       exact mem_range_chartι_of_unit H i.hU a' i.a _ h2.1
-    · change pullback.snd (bun H).toBase (bun G).toBase (pieceMap H G i.hU a' b' y) ∈
+    · show pullback.snd (bun H).toBase (bun G).toBase (pieceMap H G i.hU a' b' y) ∈
         Set.range (chartι G i.hU i.b)
       rw [← Scheme.Hom.comp_apply, pieceMap_snd]
       exact mem_range_chartι_of_unit G i.hU b' i.b _ h2.2
@@ -486,11 +487,15 @@ theorem iSup_basicOpen_unitElt_eq_top {U : X.Opens} (hU : IsAffineOpen U) :
   refine Algebra.adjoin_le fun x hx => ?_
   obtain ⟨q, rfl⟩ := exists_deg1_eq hU (tens H G) ⟨x, hx⟩
   obtain ⟨t, rfl⟩ := (Stacks.SectionTensorFormula.tensorSectionEquiv H G hU).surjective q
-  induction t using TensorProduct.inductionOn with
+  induction t using TensorProduct.induction_on with
+  | zero =>
+    rw [map_zero]
+    simp only [deg1, map_zero]
+    exact Subalgebra.zero_mem _
   | tmul h g =>
     rw [Stacks.SectionTensorFormula.tensorSectionEquiv_tmul]
     refine Algebra.subset_adjoin ⟨(deg1' H hU h, deg1' G hU g), ?_⟩
-    change deg1Tensor H G hU (secOf hU H (deg1' H hU h)) (secOf hU G (deg1' G hU g)) = _
+    show deg1Tensor H G hU (secOf hU H (deg1' H hU h)) (secOf hU G (deg1' G hU g)) = _
     rw [secOf_deg1', secOf_deg1']
     rfl
   | add t₁ t₂ ih₁ ih₂ =>
@@ -545,7 +550,7 @@ theorem isClosedImmersion_segre : IsClosedImmersion (segre H G) := by
   have e : pullback.snd (segre H G) (unitChart H G i.hU i.a i.b) =
       h.isoPullback.inv ≫ pieceToUnit H G i.hU i.a i.b := by
     rw [Iso.eq_inv_comp, IsPullback.isoPullback_hom_snd]
-  change IsClosedImmersion (pullback.snd (segre H G) (unitChart H G i.hU i.a i.b))
+  show IsClosedImmersion (pullback.snd (segre H G) (unitChart H G i.hU i.a i.b))
   rw [e]
   have := isClosedImmersion_pieceToUnit H G i.hU i.a i.b
   infer_instance

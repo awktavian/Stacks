@@ -132,7 +132,7 @@ theorem map_baseRingHom_morphismRestrict (a : Γ(T, V)) :
       RingHom.comp_apply]
     exact congr($((↑(π ⁻¹ᵁ V) : Scheme).presheaf.map_id (op ⊤)) _)
   rw [h2, ← key, Scheme.Opens.ι_appIso]
-  change (Y.presheaf.map _ ≫ Y.presheaf.map _) (π.app V a) = _
+  show (Y.presheaf.map _ ≫ Y.presheaf.map _) (π.app V a) = _
   rw [← Functor.map_comp]
   exact congr($((Y.presheaf.map_id _).symm.trans (congrArg _ (Subsingleton.elim _ _))) _).symm
 
@@ -159,11 +159,11 @@ theorem exists_linearMap_pullbackGlobalSections_eq_one (L : Y.Modules) (s : Γ(L
     toFun := fun x => lam (ρ x)
     map_add' := fun x y => by rw [map_add, map_add]
     map_smul' := fun a x => ?_ }, ?_, fun hb => hb.comp ?_⟩
-  · change lam (L.presheaf.map _
+  · show lam (L.presheaf.map _
       (Scheme.Modules.Hom.app ((Scheme.Modules.restrictFunctorIsoPullback (π ⁻¹ᵁ V).ι).inv.app L)
         ⊤ ((Stacks.Cech.baseRingHom ((π ∣_ V) ≫ hV.isoSpec.hom) ⊤).hom a • x))) = a * lam (ρ x)
     rw [Scheme.Modules.Hom.app_smul]
-    change lam (L.presheaf.map (eqToHom (Scheme.Opens.ι_image_top (π ⁻¹ᵁ V)).symm).op
+    show lam (L.presheaf.map (eqToHom (Scheme.Opens.ι_image_top (π ⁻¹ᵁ V)).symm).op
       ((((π ⁻¹ᵁ V).ι.appIso ⊤).inv
           ((Stacks.Cech.baseRingHom ((π ∣_ V) ≫ hV.isoSpec.hom) ⊤).hom a) •
         (show Γ(L, (π ⁻¹ᵁ V).ι ''ᵁ ⊤) from Scheme.Modules.Hom.app
@@ -180,7 +180,7 @@ theorem exists_linearMap_pullbackGlobalSections_eq_one (L : Y.Modules) (s : Γ(L
       le_top le_top s
     have h4 : ρ (pullbackGlobalSections (π ⁻¹ᵁ V).ι L s) =
         L.presheaf.map (homOfLE le_top).op s := by
-      change L.presheaf.map _ (Scheme.Modules.Hom.app
+      show L.presheaf.map _ (Scheme.Modules.Hom.app
         ((Scheme.Modules.restrictFunctorIsoPullback (π ⁻¹ᵁ V).ι).inv.app L) ⊤
         (pullbackGlobalSections (π ⁻¹ᵁ V).ι L s)) = _
       rw [hpb, show Scheme.Modules.Hom.app
@@ -191,7 +191,7 @@ theorem exists_linearMap_pullbackGlobalSections_eq_one (L : Y.Modules) (s : Γ(L
           L.presheaf.map i (L.presheaf.map j z) = L.presheaf.map (j ≫ i) z := fun i j z => by
         rw [Functor.map_comp]; rfl
       exact (hcomp _ _ s).trans (congrArg (fun k => L.presheaf.map k s) (Subsingleton.elim _ _))
-    change lam (ρ _) = 1
+    show lam (ρ _) = 1
     rw [h4, hs]
   · refine (ConcreteCategory.bijective_of_isIso
       (L.presheaf.map (eqToHom (Scheme.Opens.ι_image_top (π ⁻¹ᵁ V)).symm).op)).comp ?_
@@ -201,12 +201,12 @@ theorem exists_linearMap_pullbackGlobalSections_eq_one (L : Y.Modules) (s : Γ(L
 /-- The pullback of an invertible module on `Y` to `π⁻¹(V)` is quasi-coherent and flat over
 `Spec Γ(T, V)`. -/
 private theorem isQuasicoherent_and_isFlatOver_pullback_restrict [Flat π] (L : Y.Modules)
-    (hL : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L) :
+    (hL : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L) :
     ((Scheme.Modules.pullback (π ⁻¹ᵁ V).ι).obj L).IsQuasicoherent ∧
       IsFlatOver ((π ∣_ V) ≫ hV.isoSpec.hom).toLRSHom.toShHom
         ((Scheme.Modules.pullback (π ⁻¹ᵁ V).ι).obj L) := by
   have hF : Stacks.SheafOfModules.IsInvertible (π ⁻¹ᵁ V).toScheme.presheaf
-      (π ⁻¹ᵁ V).toScheme.ringCatSheaf.property ((Scheme.Modules.pullback (π ⁻¹ᵁ V).ι).obj L) :=
+      (π ⁻¹ᵁ V).toScheme.ringCatSheaf.2 ((Scheme.Modules.pullback (π ⁻¹ᵁ V).ι).obj L) :=
     Stacks.RingedSpace.modulePullback_isInvertible_of (π ⁻¹ᵁ V).ι.toLRSHom.toShHom L hL
   exact ⟨Stacks.Picard.isQuasicoherent_of_isInvertible _ hF,
     (ProperFlatFibreEulerCharacteristic.isFinitePresentation_and_isFlatOver_of_isInvertible
@@ -220,7 +220,7 @@ higher cohomology over an affine open `V` of `T`. If the restriction of a global
 to `π⁻¹(V)` is sent to `1` by a `Γ(T, V)`-linear form, then `s` does not vanish identically on the
 fibre over any point of `V`. This is cohomology and base change in degree zero. -/
 theorem pullbackGlobalSections_fiberι_ne_zero [IsProper π] [Flat π] (L : Y.Modules)
-    (hL : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L)
+    (hL : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L)
     (hvan : ∀ p : ℕ, 0 < p → Subsingleton
       (((AlgebraicGeometry.moduleGlobalSections (π ⁻¹ᵁ V)).rightDerived p).obj
         ((Scheme.Modules.pullback (π ⁻¹ᵁ V).ι).obj L)))
@@ -259,7 +259,7 @@ open AlgebraicGeometry.ProperFlatFibreEulerCharacteristic in
 when the linear form is an isomorphism.** The restriction of `L` to the fibre over a point of `V`
 has no higher cohomology and a one-dimensional space of global sections. -/
 theorem cohomologyOverField_fiber_of_bijective [IsProper π] [Flat π] (L : Y.Modules)
-    (hL : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L)
+    (hL : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L)
     (hvan : ∀ p : ℕ, 0 < p → Subsingleton
       (((AlgebraicGeometry.moduleGlobalSections (π ⁻¹ᵁ V)).rightDerived p).obj
         ((Scheme.Modules.pullback (π ⁻¹ᵁ V).ι).obj L)))

@@ -33,8 +33,6 @@ objects is invariant under such an identification
 * [Stacks Project, Lemma 75.9.3 (Tag 08GP)](https://stacks.math.columbia.edu/tag/08GP)
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Cardinal
@@ -43,6 +41,7 @@ universe w u
 
 namespace AlgebraicGeometry.Space
 
+attribute [local instance 2000] SheafOfModules.instAbelian
 attribute [local instance 3000] Abelian.toPreadditive
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -86,7 +85,7 @@ namespace BaseChangeData
 /-- **The affine case of the descent of perfect objects along Situation 09RH.**  Perfect objects
 descend along a presented system over an affine algebraic space. -/
 theorem perfectObjectsDescend_of_isAffineSpace (β : D.BaseChangeData y Sys)
-    (hconv : SiteContainsBaseChangeLimits B S hS D.system) (hW : IsAffineSpace B S hS W.obj) :
+    (hconv : SiteContainsBaseChangeLimits B S hS D.system) (hW : IsAffineSpace B S hS W.1) :
     PerfectObjectsDescend Sys.proj := by
   obtain ⟨T, hT, ⟨e⟩⟩ := hW
   set u : yoneda.obj T ⟶ (stagesSystem D).obj (op (baseStage D)) := e.inv ≫ y.hom with hu

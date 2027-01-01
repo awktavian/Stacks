@@ -159,11 +159,11 @@ public noncomputable def dividedPowerEnvelopeDifferentialsEquiv
   let pOver : IdealPair.HomOver (IdealPair.Hom.ofRingHom f hJ)
       (IdealPair.Hom.ofDPMorphism a) := ⟨pPair, hpOver⟩
   let qData := (E.homEquiv C a).symm pOver
-  let q : DividedPowers.DPMorphism D.dividedPowers C.dividedPowers := qData.val
+  let q : DividedPowers.DPMorphism D.dividedPowers C.dividedPowers := qData.1
   have hqB : q.toRingHom.comp E.algebraMap.toRingHom = p := by
     have hh := E.homEquiv_apply C a qData
-    have hval : (E.homEquiv C a qData).val = pPair := by
-      change ((E.homEquiv C a) ((E.homEquiv C a).symm pOver)).val = pPair
+    have hval : (E.homEquiv C a qData).1 = pPair := by
+      change ((E.homEquiv C a) ((E.homEquiv C a).symm pOver)).1 = pPair
       exact congrArg Subtype.val (Equiv.apply_symm_apply (E.homEquiv C a) pOver)
     have hpairs :
         IdealPair.Hom.comp (IdealPair.Hom.ofDPMorphism q) E.algebraMap = pPair :=
@@ -192,7 +192,7 @@ public noncomputable def dividedPowerEnvelopeDifferentialsEquiv
   let prDP := DividedPowers.DPMorphism.mk' hpr
   let qpr := prDP.comp q
   have hqprA : qpr.comp E.structureMap = E.structureMap := by
-    have hqA := congrArg DividedPowers.DPMorphism.toRingHom qData.property
+    have hqA := congrArg DividedPowers.DPMorphism.toRingHom qData.2
     change q.toRingHom.comp E.structureMap.toRingHom = a.toRingHom at hqA
     apply DividedPowers.DPMorphism.ext
     ext x
@@ -229,7 +229,7 @@ public noncomputable def dividedPowerEnvelopeDifferentialsEquiv
     change pr (q.toRingHom x) = x
     exact congrArg (fun g : D →+* D => g x) hqfst
   have hqA : q.toRingHom.comp E.structureMap.toRingHom = a.toRingHom := by
-    have h := congrArg DividedPowers.DPMorphism.toRingHom qData.property
+    have h := congrArg DividedPowers.DPMorphism.toRingHom qData.2
     change q.toRingHom.comp E.structureMap.toRingHom = a.toRingHom at h
     exact h
   let dQ : DividedPowerDerivation A D E.structureMap.toRingHom M := {
@@ -452,7 +452,8 @@ public noncomputable def dividedPowerEnvelopeDifferentialsEquiv
   have hFG : F.comp g = LinearMap.id := by
     apply LinearMap.ext
     intro x
-    induction x using TensorProduct.inductionOn with
+    induction x using TensorProduct.induction_on with
+    | zero => simp
     | add x y hx hy =>
         simp only [map_add, hx, hy, LinearMap.id_apply]
     | tmul d w =>

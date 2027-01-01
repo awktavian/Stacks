@@ -44,19 +44,19 @@ variable (A : Type u) [CommRing A] (M : Submonoid A)
 submonoid `M`. -/
 public abbrev disjointResidueFieldProduct :=
   ∀ p : {p : minimalPrimes A // Disjoint (M : Set A) ((p : Ideal A) : Set A)},
-    @Ideal.ResidueField A _ p.val.val p.val.property.1.1
+    @Ideal.ResidueField A _ p.1.1 p.1.2.1.1
 
 /-- Restriction of the product of the residue fields of all minimal primes of `A` to the
 product over those disjoint from `M`. -/
 public noncomputable def restrictResidueFieldProduct :
     minimalPrimeResidueFieldProduct A →+* disjointResidueFieldProduct A M :=
-  RingHom.pi fun p ↦ Pi.evalRingHom _ p.val
+  RingHom.pi fun p ↦ Pi.evalRingHom _ p.1
 
 /-- The image of a ring element in the product of the minimal-prime residue fields has, at a
 minimal prime, the image of that element in the residue field of the prime. -/
 public theorem minimalPrimeResidueFieldProductHom_apply (a : A) (p : minimalPrimes A) :
     minimalPrimeResidueFieldProductHom A a p
-      = algebraMap A (@Ideal.ResidueField A _ p.val p.property.1.1) a :=
+      = algebraMap A (@Ideal.ResidueField A _ p.1 p.2.1.1) a :=
   rfl
 
 /-- Inverting the image of a submonoid `M` in the product of the residue fields of all minimal
@@ -76,20 +76,20 @@ public theorem isLocalization_disjointResidueFieldProduct (hA : (minimalPrimes A
   refine ⟨?_, ?_, ?_⟩
   · rintro ⟨-, s, hs, rfl⟩
     refine Pi.isUnit_iff.mpr fun p ↦ ?_
-    have : (p.val : Ideal A).IsPrime := p.val.property.1.1
+    have : (p.1 : Ideal A).IsPrime := p.1.2.1.1
     have key : algebraMap (minimalPrimeResidueFieldProduct A) (disjointResidueFieldProduct A M)
         (algebraMap A (minimalPrimeResidueFieldProduct A) s) p
-        = algebraMap A (p.val : Ideal A).ResidueField s := rfl
+        = algebraMap A (p.1 : Ideal A).ResidueField s := rfl
     rw [key, isUnit_iff_ne_zero, ne_eq, Ideal.algebraMap_residueField_eq_zero]
-    exact Set.disjoint_left.mp p.property hs
+    exact Set.disjoint_left.mp p.2 hs
   · intro y
     refine ⟨⟨fun p ↦ if h : Disjoint (M : Set A) ((p : Ideal A) : Set A) then y ⟨p, h⟩ else 0,
       1⟩, ?_⟩
     simp only [OneMemClass.coe_one, map_one, mul_one]
     funext p
-    change y p = dite (Disjoint (M : Set A) ((p.val : Ideal A) : Set A))
-      (fun h ↦ y ⟨p.val, h⟩) (fun _ ↦ 0)
-    rw [dite_eq_left p.property]
+    show y p = dite (Disjoint (M : Set A) ((p.1 : Ideal A) : Set A))
+      (fun h ↦ y ⟨p.1, h⟩) (fun _ ↦ 0)
+    rw [dite_eq_left p.2]
   · intro z₁ z₂ h
     obtain ⟨s, hsM, hsp⟩ := exists_mem_mem_of_not_disjoint A M hA
     refine ⟨⟨algebraMap A (minimalPrimeResidueFieldProduct A) s, ⟨s, hsM, rfl⟩⟩, ?_⟩
@@ -97,7 +97,7 @@ public theorem isLocalization_disjointResidueFieldProduct (hA : (minimalPrimes A
     simp only [Pi.mul_apply]
     by_cases hd : Disjoint (M : Set A) ((p : Ideal A) : Set A)
     · rw [show z₁ p = z₂ p from congrFun h ⟨p, hd⟩]
-    · have : (p : Ideal A).IsPrime := p.property.1.1
+    · have : (p : Ideal A).IsPrime := p.2.1.1
       have hz : algebraMap A (minimalPrimeResidueFieldProduct A) s p
           = algebraMap A (p : Ideal A).ResidueField s := rfl
       rw [hz, Ideal.algebraMap_residueField_eq_zero.mpr (hsp p hd), zero_mul, zero_mul]

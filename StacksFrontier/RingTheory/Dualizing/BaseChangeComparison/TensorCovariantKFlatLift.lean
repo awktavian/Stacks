@@ -130,10 +130,10 @@ variable (F : DerivedCategory (ModuleCat.{max uR uA uM} R) ⥤
 
 /-- The total tensor complex of two K-flat complexes is K-flat, in the sense of
 `CochainComplex.KFlat`. -/
-theorem kFlat_tensorComplex (K L : CochainComplex (ModuleCat.{max uR uM} R) ℤ)
-    (hK : IsKFlat.{uR, max uR uM} K) (hL : IsKFlat.{uR, max uR uM} L) :
-    CochainComplex.KFlat.{uR, uM} (tensorComplex.{uR, max uR uM} K L) :=
-  (isKFlat_iff_kFlat.{uR, max uR uM} _).mp (isKFlat_tensor.{uR, max uR uM} K L hK hL)
+theorem kFlat_tensorComplex (K L : CochainComplex (ModuleCat.{max uR uA uM} R) ℤ)
+    (hK : IsKFlat.{uR, max uR uA uM} K) (hL : IsKFlat.{uR, max uR uA uM} L) :
+    CochainComplex.KFlat.{uR, max uM uA} (tensorComplex.{uR, max uR uA uM} K L) :=
+  (isKFlat_iff_kFlat.{uR, max uR uA uM} _).mp (isKFlat_tensor.{uR, max uR uA uM} K L hK hL)
 
 include hF in
 /-- **The K-flat description of `F (Q K ⊗ᴸ_R Q L)`.**  For `K`, `L` K-flat the [stacks 0A63]
@@ -149,7 +149,7 @@ noncomputable def tensorKFlatComparisonIso (K L : CochainComplex (ModuleCat.{max
   F.mapIso (derivedTensor_comparison.{uR, max uR uA uM} R K L hL) ≪≫
     @asIso _ _ _ _ (comparison.app (tensorComplex.{uR, max uR uA uM} K L))
       (CochainComplex.DerivedExtensionScalars.isIso_comparison_app_of_kFlat f F comparison _
-        (kFlat_tensorComplex.{uR, max uM uA} K L hK hL))
+        (kFlat_tensorComplex.{uR, uA, uM} K L hK hL))
 
 include hF in
 /-- The K-flat description of `F (Q K ⊗ᴸ_R Q L)` is `F` applied to

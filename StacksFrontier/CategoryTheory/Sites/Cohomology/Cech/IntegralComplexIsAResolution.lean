@@ -397,9 +397,10 @@ private noncomputable def rangeExtraDegeneracy {A B : Type z}
     · intro j
       induction j using Fin.cases <;>
         simp [rangeAugmentedCechNerve, Arrow.cechNerve_map, rangeExtraDegeneracy_s]
-      simpa [rangeAugmentedCechNerve, SimplicialObject.δ, SimplexCategory.δ,
-        Arrow.cechNerve_map, Category.assoc]
-        using congrArg (fun h => h ≫ rangeSection f) (rangeAugmentation_δ f n i).symm
+      all_goals
+        simpa [rangeAugmentedCechNerve, SimplicialObject.δ, SimplexCategory.δ,
+          Arrow.cechNerve_map, Category.assoc]
+          using congrArg (fun h => h ≫ rangeSection f) (rangeAugmentation_δ f n i).symm
     · simp [rangeAugmentedCechNerve, Arrow.cechNerve_map, rangeExtraDegeneracy_s]
   s_comp_σ n i := by
     dsimp [SimplicialObject.σ, SimplexCategory.σ]
@@ -407,9 +408,10 @@ private noncomputable def rangeExtraDegeneracy {A B : Type z}
     · intro j
       induction j using Fin.cases <;>
         simp [rangeAugmentedCechNerve, Arrow.cechNerve_map, rangeExtraDegeneracy_s]
-      simpa [rangeAugmentedCechNerve, SimplicialObject.σ, SimplexCategory.σ,
-        Arrow.cechNerve_map, Category.assoc]
-        using congrArg (fun h => h ≫ rangeSection f) (rangeAugmentation_σ f n i).symm
+      all_goals
+        simpa [rangeAugmentedCechNerve, SimplicialObject.σ, SimplexCategory.σ,
+          Arrow.cechNerve_map, Category.assoc]
+          using congrArg (fun h => h ≫ rangeSection f) (rangeAugmentation_σ f n i).symm
     · simp [rangeAugmentedCechNerve, Arrow.cechNerve_map, rangeExtraDegeneracy_s]
 
 @[sga "4 V 1.11" "partial"]
@@ -467,7 +469,8 @@ private theorem freeAbelianYoneda_map_of (V U U' : C) (f : U ⟶ U')
       FreeAbelianGroup.of (⟨x.down ≫ f⟩ : ULift.{a} (V ⟶ U')) := by
   change (AddCommGrpCat.free.map ((uliftYoneda.{a}.map f).app (Opposite.op V)))
     (FreeAbelianGroup.of x) = _
-  exact FreeAbelianGroup.map_of_apply _
+  simp only [AddCommGrpCat.free_map_coe, FreeAbelianGroup.map_of]
+  rfl
 
 omit [HasCoproducts.{w} (Cᵒᵖ ⥤ AddCommGrpCat.{max v a})] in
 private theorem freeYonedaUliftIso_hom_of (V U : C)
@@ -523,7 +526,7 @@ private theorem freeCoproductIso_ι_of {I : Type w}
       (freeCoproductIso S).hom =
       AddCommGrpCat.free.map (TypeCat.ofHom (fun y : S i => ⟨i, y⟩)) := by
     simp only [freeCoproductIso, Iso.trans_hom, Iso.symm_hom,
-      PreservesCoproduct.iso_inv, Functor.mapIso_hom]
+      PreservesCoproduct.inv_hom, Functor.mapIso_hom]
     rw [← Category.assoc, ι_comp_sigmaComparison, ← Functor.map_comp,
       Types.coproductIso_ι_comp_hom]
   have h' := CategoryTheory.congr_fun h (FreeAbelianGroup.of x)
@@ -533,7 +536,9 @@ private theorem freeCoproductIso_ι_of {I : Type w}
         (freeCoproductIso S).hom
           ((Sigma.ι (fun i => AddCommGrpCat.free.obj (S i)) i) (FreeAbelianGroup.of x)) := rfl
   rw [hc] at h'
-  exact h'.trans (FreeAbelianGroup.map_of_apply x)
+  have hf : (TypeCat.ofHom (fun y : S i => ⟨i, y⟩) : S i ⟶ (Σ i, S i)) x =
+      ⟨i, x⟩ := rfl
+  simpa only [AddCommGrpCat.free_map_coe, FreeAbelianGroup.map_of, hf] using h'
 
 private theorem homology_isZero_of_pointwise
     {J : Type*} [Category* J] {A : Type*} [Category* A] [Abelian A]
@@ -873,7 +878,7 @@ private theorem integralCechTermCoproductIso_inv_ι (V : C) (n : ℕ)
         PreservesCoproduct.iso T (fun j => ev.obj (F j))).inv =
       T.map (ev.map (Sigma.ι F i))
   simp only [Iso.trans_inv, Functor.mapIso_inv,
-    PreservesCoproduct.iso_inv]
+    PreservesCoproduct.inv_hom]
   rw [← Category.assoc, ι_comp_sigmaComparison, ← Functor.map_comp,
     ι_comp_sigmaComparison]
 
@@ -917,6 +922,8 @@ private theorem integralCechTermNerveIso_ι (V : C) (n : ℕ)
             (FreeAbelianGroup.of x)))) =
       FreeAbelianGroup.of (cechSimplexNerveEquivHigh E V n ⟨i, x.down⟩)
   rw [freeCoproductIso_ι_of]
+  simp only [AddCommGrpCat.free_map_coe, FreeAbelianGroup.map_of,
+    Equiv.toIso_hom_hom_apply]
   rfl
 
 private noncomputable def evaluatedIntegralCechSimplicialIso (V : C) :

@@ -246,7 +246,7 @@ private theorem topologicalKrullDimAt_supp_resLE {X S : Scheme.{u}} (f : X ⟶ S
     pullback.map f' (V.toScheme.fromSpecResidueField (f' x')) f (S.fromSpecResidueField (f x))
       jX (Spec.map jSpecMap) jS hfac hjSpecMap
   have hjFib : jFib ≫ f.fiberι (f x) = f'.fiberι (f' x') ≫ jX := by
-    change pullback.lift
+    show pullback.lift
         (pullback.fst f' (V.toScheme.fromSpecResidueField (f' x')) ≫ jX)
         (pullback.snd f' (V.toScheme.fromSpecResidueField (f' x')) ≫ Spec.map jSpecMap) _ ≫
       pullback.fst f (S.fromSpecResidueField (f x)) = _
@@ -257,7 +257,7 @@ private theorem topologicalKrullDimAt_supp_resLE {X S : Scheme.{u}} (f : X ⟶ S
   let eGlobal : f.fiber (f x) ≃ₜ B := f.fiberHomeo (f x)
   have hAB : jX.base ⁻¹' B = A := by
     ext y
-    change f (jX y) = f x ↔ f' y = f' x'
+    show f (jX y) = f x ↔ f' y = f' x'
     have hfacAt : jS (f' y) = f (jX y) := ι_resLE_apply f V U hUV y
     constructor
     · intro hy
@@ -280,7 +280,7 @@ private theorem topologicalKrullDimAt_supp_resLE {X S : Scheme.{u}} (f : X ⟶ S
     apply eGlobal.injective
     rw [eGlobal.apply_symm_apply]
     apply Subtype.ext
-    change f.fiberι (f x) (jFib y) = jX (f'.fiberι (f' x') y)
+    show f.fiberι (f x) (jFib y) = jX (f'.fiberι (f' x') y)
     have hh := congrArg (fun q : f'.fiber (f' x') ⟶ X => q y) hjFib
     simpa only [Scheme.Hom.comp_apply] using hh
   have hjFibEmbedding : Topology.IsOpenEmbedding (fun y : f'.fiber (f' x') => jFib y) := by
@@ -295,7 +295,7 @@ private theorem topologicalKrullDimAt_supp_resLE {X S : Scheme.{u}} (f : X ⟶ S
     have hh' : f.fiberι (f x) (jFib (f'.asFiber x')) = x := by simpa [x', jX] using hh
     simpa [Scheme.Hom.fiberι_asFiber] using hh'
   have hT : T' = jFib ⁻¹' T := by
-    change SheafOfModules.supp ((Scheme.Modules.pullback (f'.fiberι (f' x'))).obj F') =
+    show SheafOfModules.supp ((Scheme.Modules.pullback (f'.fiberι (f' x'))).obj F') =
       jFib ⁻¹' SheafOfModules.supp
         ((Scheme.Modules.pullback (f.fiberι (f x))).obj F)
     rw [Stacks.Modules.supp_pullback (f'.fiberι (f' x')) F',
@@ -309,10 +309,10 @@ private theorem topologicalKrullDimAt_supp_resLE {X S : Scheme.{u}} (f : X ⟶ S
     rw [hT]
     simpa [hpt] using hx
   refine ⟨hmem, ?_⟩
-  change topologicalKrullDimAt T' ⟨f'.asFiber x', hmem⟩ =
+  show topologicalKrullDimAt T' ⟨f'.asFiber x', hmem⟩ =
     topologicalKrullDimAt T ⟨f.asFiber x, hx⟩
   have hmem' : f'.asFiber x' ∈ jFib ⁻¹' T := by
-    change jFib (f'.asFiber x') ∈ T
+    show jFib (f'.asFiber x') ∈ T
     rw [hpt]
     exact hx
   calc
@@ -347,12 +347,12 @@ theorem topologicalKrullDimAt_fiber_eq_supp {X S Z : Scheme.{u}} (f : X ⟶ S) (
     intro y
     constructor
     · rintro ⟨a, rfl⟩
-      have hm : i a.val ∈ Set.range (fun w : g.fiber (f x) => i (g.fiberι (f x) w)) :=
+      have hm : i a.1 ∈ Set.range (fun w : g.fiber (f x) => i (g.fiberι (f x) w)) :=
         ⟨(g.fiberHomeo (f x)).symm a, by simp [Scheme.Hom.fiberι_fiberHomeo_symm]⟩
       obtain ⟨t, ht, hty⟩ := (Set.mem_image _ _ _).mp (hRange ▸ hm)
       refine ⟨t, ht, ?_⟩
       apply Subtype.ext
-      change f.fiberι (f x) t = i a.val
+      show f.fiberι (f x) t = i a.1
       exact hty
     · rintro ⟨t, ht, rfl⟩
       have hm : f.fiberι (f x) t ∈
@@ -377,7 +377,7 @@ theorem topologicalKrullDimAt_fiber_eq_supp {X S Z : Scheme.{u}} (f : X ⟶ S) (
     have hzA : g.fiberHomeo (f x) zf = a := (g.fiberHomeo (f x)).apply_symm_apply a
     have hkz : k a = f.fiberHomeo (f x) (f.asFiber x) := by
       apply Subtype.ext
-      change i z = f.fiberι (f x) (f.asFiber x)
+      show i z = f.fiberι (f x) (f.asFiber x)
       rw [Scheme.Hom.fiberι_asFiber]
       exact hiz
     have he : Homeomorph.setCongr hkRange (hk.toHomeomorph a) = eSupport ⟨f.asFiber x, hx⟩ :=
@@ -774,7 +774,7 @@ private theorem overOpen_isElementary {T : Scheme.{u}} (O : T.Opens) (t : T) (ht
     (EtaleNeighborhood.isElementary_iff N).mp hN
   have hOpen : IsIso (O.ι.residueFieldMap (N.toBase N.point)) := inferInstance
   rw [EtaleNeighborhood.isElementary_iff]
-  change IsIso ((N.toBase ≫ O.ι).residueFieldMap N.point)
+  show IsIso ((N.toBase ≫ O.ι).residueFieldMap N.point)
   rw [Scheme.residueFieldMap_comp]
   exact IsIso.comp_isIso' hOpen hBase
 
@@ -818,49 +818,49 @@ theorem exists_elementaryDevissage {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFi
     S.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f x)) isOpen_univ
   obtain ⟨_, ⟨U₀, hU, rfl⟩, hxU, hUV⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open
-      (show x ∈ f ⁻¹ᵁ V₀ from hsV) (f ⁻¹ᵁ V₀).is_open'
+      (show x ∈ f ⁻¹ᵁ V₀ from hsV) (f ⁻¹ᵁ V₀).2
   let Uₐ : X.affineOpens := ⟨U₀, hU⟩
   let Vₐ : S.affineOpens := ⟨V₀, hV⟩
-  let f' : Uₐ.val.toScheme ⟶ Vₐ.val.toScheme := f.resLE Vₐ.val Uₐ.val hUV
-  let x' : Uₐ.val.toScheme := ⟨x, hxU⟩
-  let F' : Uₐ.val.toScheme.Modules := (Scheme.Modules.pullback Uₐ.val.ι).obj F
-  obtain ⟨hx', hdim⟩ := topologicalKrullDimAt_supp_resLE f F x Uₐ.val Vₐ.val hxU hUV hx
-  have : IsAffine Uₐ.val.toScheme := Uₐ.property
-  have : IsAffine Vₐ.val.toScheme := Vₐ.property
-  have : LocallyOfFiniteType f' := locallyOfFiniteType_resLE f Vₐ.val Uₐ.val hUV
-  obtain ⟨_, _⟩ := pullback_isFiniteType_and_isQuasicoherent Uₐ.val.ι F
+  let f' : Uₐ.1.toScheme ⟶ Vₐ.1.toScheme := f.resLE Vₐ.1 Uₐ.1 hUV
+  let x' : Uₐ.1.toScheme := ⟨x, hxU⟩
+  let F' : Uₐ.1.toScheme.Modules := (Scheme.Modules.pullback Uₐ.1.ι).obj F
+  obtain ⟨hx', hdim⟩ := topologicalKrullDimAt_supp_resLE f F x Uₐ.1 Vₐ.1 hxU hUV hx
+  have : IsAffine Uₐ.1.toScheme := Uₐ.2
+  have : IsAffine Vₐ.1.toScheme := Vₐ.2
+  have : LocallyOfFiniteType f' := locallyOfFiniteType_resLE f Vₐ.1 Uₐ.1 hUV
+  obtain ⟨_, _⟩ := pullback_isFiniteType_and_isQuasicoherent Uₐ.1.ι F
   obtain ⟨d⟩ := exists_of_isAffine f' F' x' hx'
-  let Uglobal := overOpen Uₐ.val x hxU d.U
-  have hfx : f' x' = (⟨f x, hsV⟩ : Vₐ.val.toScheme) := by
-    apply Vₐ.val.ι.isEmbedding.injective
-    exact ι_resLE_apply f Vₐ.val Uₐ.val hUV x'
+  let Uglobal := overOpen Uₐ.1 x hxU d.U
+  have hfx : f' x' = (⟨f x, hsV⟩ : Vₐ.1.toScheme) := by
+    apply Vₐ.1.ι.isEmbedding.injective
+    exact ι_resLE_apply f Vₐ.1 Uₐ.1 hUV x'
   let Vlocal := changeBasePoint d.V hfx
   have hVlocalElem : Vlocal.IsElementary :=
     changeBasePoint_isElementary d.V hfx d.elementary_V
-  let Vglobal := overOpen Vₐ.val (f x) hsV Vlocal
+  let Vglobal := overOpen Vₐ.1 (f x) hsV Vlocal
   have hdimension : topologicalKrullDimAt
       (SheafOfModules.supp ((Scheme.Modules.pullback (f.fiberι (f x))).obj F))
       ⟨f.asFiber x, hx⟩ = d.n := by
     rw [← hdim]
     exact d.dimension
   have hbase : Uglobal.toBase ≫ f = d.toBase ≫ Vglobal.toBase := by
-    change (d.U.toBase ≫ Uₐ.val.ι) ≫ f = d.toBase ≫ (Vlocal.toBase ≫ Vₐ.val.ι)
+    show (d.U.toBase ≫ Uₐ.1.ι) ≫ f = d.toBase ≫ (Vlocal.toBase ≫ Vₐ.1.ι)
     calc
-      (d.U.toBase ≫ Uₐ.val.ι) ≫ f = d.U.toBase ≫ (Uₐ.val.ι ≫ f) := Category.assoc _ _ _
-      _ = d.U.toBase ≫ (f' ≫ Vₐ.val.ι) := by rw [← Scheme.Hom.resLE_comp_ι f (e := hUV)]
-      _ = (d.U.toBase ≫ f') ≫ Vₐ.val.ι := (Category.assoc _ _ _).symm
-      _ = (d.toBase ≫ d.V.toBase) ≫ Vₐ.val.ι := by rw [d.commutes_base]
-      _ = d.toBase ≫ (Vlocal.toBase ≫ Vₐ.val.ι) := Category.assoc _ _ _
+      (d.U.toBase ≫ Uₐ.1.ι) ≫ f = d.U.toBase ≫ (Uₐ.1.ι ≫ f) := Category.assoc _ _ _
+      _ = d.U.toBase ≫ (f' ≫ Vₐ.1.ι) := by rw [← Scheme.Hom.resLE_comp_ι f (e := hUV)]
+      _ = (d.U.toBase ≫ f') ≫ Vₐ.1.ι := (Category.assoc _ _ _).symm
+      _ = (d.toBase ≫ d.V.toBase) ≫ Vₐ.1.ι := by rw [d.commutes_base]
+      _ = d.toBase ≫ (Vlocal.toBase ≫ Vₐ.1.ι) := Category.assoc _ _ _
   have hsheaf : (Scheme.Modules.pushforward d.i).obj d.G ≅
       (Scheme.Modules.pullback Uglobal.toBase).obj F := by
-    change _ ≅ (Scheme.Modules.pullback (d.U.toBase ≫ Uₐ.val.ι)).obj F
-    simpa [F'] using d.sheafIso ≪≫ (Scheme.Modules.pullbackComp d.U.toBase Uₐ.val.ι).app F
+    show _ ≅ (Scheme.Modules.pullback (d.U.toBase ≫ Uₐ.1.ι)).obj F
+    simpa [F'] using d.sheafIso ≪≫ (Scheme.Modules.pullbackComp d.U.toBase Uₐ.1.ι).app F
   exact ⟨{ n := d.n
            dimension := hdimension
            U := Uglobal
            V := Vglobal
-           elementary_U := overOpen_isElementary Uₐ.val x hxU d.U d.elementary_U
-           elementary_V := overOpen_isElementary Vₐ.val (f x) hsV Vlocal hVlocalElem
+           elementary_U := overOpen_isElementary Uₐ.1 x hxU d.U d.elementary_U
+           elementary_V := overOpen_isElementary Vₐ.1 (f x) hsV Vlocal hVlocalElem
            Z := d.Z
            Y := d.Y
            toBase := d.toBase

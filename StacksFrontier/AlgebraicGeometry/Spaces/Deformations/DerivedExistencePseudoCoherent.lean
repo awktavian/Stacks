@@ -35,22 +35,6 @@ In Situation [Stacks, Tag 0DIK] let `K = R lim_{D_QCoh(𝒪_X)}(Kₙ)` be the ob
 * [Stacks Project, Tag 0DIN](https://stacks.math.columbia.edu/tag/0DIN)
 -/
 
-attribute [local instance]
-  AlgebraicGeometry.Space.SeparatedDerivedExistenceSystem.hasProduct_spaceTower
-attribute [local instance] AlgebraicGeometry.Space.additive_shiftFunctor_spaceDerivedCategory
-attribute [local instance]
-  AlgebraicGeometry.Space.derivedCategoryB_isQuasicoherentOnSite_isStableUnderShift
-attribute [local instance] AlgebraicGeometry.Space.isTriangulated_spaceQuasicoherentProp
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.pretriangulated_spaceDerivedCategory
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -60,7 +44,9 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] Stacks.ModulesOnACategory.ChaoticComparison.sheafOfModules_hasDerivedCategory
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+  Stacks.ModulesOnACategory.ChaoticComparison.sheafOfModules_hasDerivedCategory
 
 namespace DerivedExistenceSystem
 
@@ -130,15 +116,14 @@ theorem isPseudoCoherentOnLimit_of_isPseudoCoherent_tensorSections
       (X : AlgebraicSpaces D.B (Spec R) hR)
       (_ : IsSeparated D.B _ hR (DerivedChow.toBase D.B _ hR X).hom)
       (hfp : IsFinitePresentation D.B _ hR (DerivedChow.toBase D.B _ hR X).hom)
-      (K : DerivedCategory (Modules.{u, u} D.B _ hR X.obj X.property)) (hK : QcohDerived D.B
-          _ hR X K)
-      (_ : ∀ E : DerivedCategory (Modules.{u, u} D.B _ hR X.obj X.property),
-        (smallEtaleRingedSite D.B _ hR X.obj X.property).IsPseudoCoherent E →
+      (K : DerivedCategory (Modules.{u, u} D.B _ hR X.1 X.2)) (hK : QcohDerived D.B _ hR X K)
+      (_ : ∀ E : DerivedCategory (Modules.{u, u} D.B _ hR X.1 X.2),
+        (smallEtaleRingedSite D.B _ hR X.1 X.2).IsPseudoCoherent E →
           StacksDraft.PseudoCoherence.IsPseudoCoherent
             ((representedAffineDerivedSections D.B _ hR (baseSiteObj D.B _ hR)).obj
               ((derivedModulePushforward D.B _ hR (DerivedChow.toBase D.B _ hR X)).obj
                 (((smallEtaleDerivedTensor D.B _ hR X).obj E).obj K)))),
-      IsRelativelyPseudoCoherent D.B _ hR X.obj X.property (DerivedChow.toBase D.B _ hR X).hom
+      IsRelativelyPseudoCoherent D.B _ hR X.1 X.2 (DerivedChow.toBase D.B _ hR X).hom
         (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation D.B _ hR hfp.1) ⟨K, hK⟩ :=
     fun R hR _ X hsep hfp K hK h ↦
       isRelativelyPseudoCoherent_of_isPseudoCoherent_derivedSections_tensor D.B (A := R) hR
@@ -200,8 +185,8 @@ theorem isPseudoCoherentOnLimit_coheratorObj_of_forall_isDerivedLimit
 /-- In Situation 0DIK let `K = R lim_{D_QCoh(𝒪_X)}(Kₙ) = DQ_X(L)` be the object of
 [Stacks, Tag 0DIL], for a coherator `adj : ι ⊣ DQ_X` and a derived limit `L = R lim_{D(𝒪_X)} Kₙ`
 of the tower `(Rjₙ,* Kₙ)`. Then `K` is pseudo-coherent on `X`. -/
-@[stacks 0DIN "K = R lim_{D_QCoh} K_n = DQ_X(R lim_{D(O_X)} K_n) is pseudo-coherent on X, for \
-  every choice of coherator and of derived limit; nothing is granted or assumed"]
+@[stacks 0DIN "K = R lim_{D_QCoh} K_n = DQ_X(R lim_{D(O_X)} K_n) is pseudo-coherent on X, for every \
+  choice of coherator and of derived limit; nothing is granted or assumed"]
 theorem isPseudoCoherentOnLimit_coheratorObj
     (DQ : spaceDerivedCategory D.B (limitBase D.system) D.containsLimitBase D.X.left ⥤
       (spaceQuasicoherentProp D.B (limitBase D.system) D.containsLimitBase

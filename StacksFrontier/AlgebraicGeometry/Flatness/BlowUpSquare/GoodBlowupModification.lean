@@ -139,7 +139,7 @@ theorem goodBlowupToBase_modification :
       (∀ C : AffineChart (S.pullback S.goodBlowupToBase S.isPullbackDefined_goodBlowupToBase),
         (∀ i : ℤ, (C.determinantalIdeal i).IsPrincipal) →
           Nonempty ((RingedSpace.PseudoCoherence.restrictModules (S.pullback S.goodBlowupToBase
-              S.isPullbackDefined_goodBlowupToBase).X.toRingedSpace C.U.val).mapDerivedCategory.obj
+              S.isPullbackDefined_goodBlowupToBase).X.toRingedSpace C.U.1).mapDerivedCategory.obj
                 (S.etaDerivedPullbackObject S.goodBlowupToBase
                   S.isPullbackDefined_goodBlowupToBase) ≅
             DerivedCategory.Q.obj C.specEtaComplex) ∧

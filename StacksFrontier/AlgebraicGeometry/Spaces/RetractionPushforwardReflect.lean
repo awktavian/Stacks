@@ -27,12 +27,13 @@ quasi-coherent module.
   isomorphic, compatibly with the identifications with `𝒢`.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
+
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 universe w' u
 
@@ -46,60 +47,55 @@ variable {X₀ X' : AlgebraicSpaces B S hS} {r : X' ⟶ X₀}
   {hrep : yoneda.relativelyRepresentable r.hom} {i : X₀ ⟶ X'} {hi : i ≫ r = 𝟙 X₀}
   {k : Type u} [Field k] {M : FGModuleCat.{u} k}
   {ψ₀ : k →+* Stacks.Cohomology.SiteModules.GlobalSectionRing
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X₀.obj X₀.property).O)}
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X₀.1 X₀.2).O)}
   {ψ' : k →+* Stacks.Cohomology.SiteModules.GlobalSectionRing
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X'.obj X'.property).O)}
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O)}
   {ι : ↥M →+ Stacks.Cohomology.SiteModules.GlobalSectionRing
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X'.obj X'.property).O)}
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O)}
   (hs : IsSplitThickeningBy B S hS r hrep i hi M ψ₀ ψ' ι)
-  {F₁ F₂ : Modules.{u, u} B S hS X'.obj X'.property}
+  {F₁ F₂ : Modules.{u, u} B S hS X'.1 X'.2}
 
 omit [Field k] in
 /-- The pullback of functions along a base-changed chart, as a ring homomorphism of chart
 rings. -/
 def sharpChart (r : X' ⟶ X₀) (hrep : yoneda.relativelyRepresentable r.hom)
-    (U : SmallEtale B S hS X₀.obj) :
-    chartRing B S hS X₀.obj X₀.property U →+*
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X'.obj X'.property).O).obj.obj
+    (U : SmallEtale B S hS X₀.1) :
+    chartRing B S hS X₀.1 X₀.2 U →+*
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O).obj.obj
         (op ((smallBaseChange B S hS r hrep).obj U)) :=
   ((smallBaseChangeSharp B S hS r hrep).hom.app (op U)).hom
 
 include hs in
 /-- **On an affine chart, a function of `X'` is a function of `X₀` plus a combination of the
 `ι v` with coefficients functions of `X₀`.** -/
-theorem exists_eq_sharp_add_sum (U : SmallEtale B S hS X₀.obj)
-    (hU : IsAffine ((SmallEtale.toOver B S hS X₀.obj ⋙ BigFppfOver.toScheme B S hS).obj U))
-    (a : (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X'.obj X'.property).O).obj.obj
+theorem exists_eq_sharp_add_sum (U : SmallEtale B S hS X₀.1)
+    (hU : IsAffine ((SmallEtale.toOver B S hS X₀.1 ⋙ BigFppfOver.toScheme B S hS).obj U))
+    (a : (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O).obj.obj
         (op ((smallBaseChange B S hS r hrep).obj U))) :
-    ∃ (b : chartRing B S hS X₀.obj X₀.property U) (n : ℕ) (v : Fin n → ↥M)
-      (c : Fin n → chartRing B S hS X₀.obj X₀.property U),
+    ∃ (b : chartRing B S hS X₀.1 X₀.2 U) (n : ℕ) (v : Fin n → ↥M)
+      (c : Fin n → chartRing B S hS X₀.1 X₀.2 U),
       a = sharpChart B S hS r hrep U b +
-        ∑ l, (ι (v l)).val (op ((smallBaseChange B S hS r hrep).obj U)) *
+        ∑ l, (ι (v l)).1 (op ((smallBaseChange B S hS r hrep).obj U)) *
           sharpChart B S hS r hrep U (c l) := by
-  let ρ : (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X'.obj X'.property).O).obj.obj
-        (op ((smallBaseChange B S hS r hrep).obj U)) →+* chartRing B S hS X₀.obj X₀.property U :=
+  let ρ : (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O).obj.obj
+        (op ((smallBaseChange B S hS r hrep).obj U)) →+* chartRing B S hS X₀.1 X₀.2 U :=
     chartDiagramRestrict B S hS i (retractionChartDiagram B S hS r hrep i hi U)
   let σ := sharpChart B S hS r hrep U
   have hk : RingHom.ker ρ = Ideal.span (Set.range fun v : ↥M =>
-      (ι v).val (op ((smallBaseChange B S hS r hrep).obj U))) := hs.ker_eq U hU
+      (ι v).1 (op ((smallBaseChange B S hS r hrep).obj U))) := hs.ker_eq U hU
   have hρσ : ∀ t, ρ (σ t) = t := fun t =>
     chartDiagramRestrict_retractionChartDiagram_smallBaseChangeSharp B S hS r hrep i hi U t
   have hmem : ∀ t, t - σ (ρ t) ∈ Ideal.span (Set.range fun v : ↥M =>
-      (ι v).val (op ((smallBaseChange B S hS r hrep).obj U))) := fun t => by
+      (ι v).1 (op ((smallBaseChange B S hS r hrep).obj U))) := fun t => by
     rw [← hk]
-    change ρ (t - σ (ρ t)) = 0
+    show ρ (t - σ (ρ t)) = 0
     rw [map_sub, hρσ, sub_self]
   obtain ⟨n, t, v, hsum⟩ : ∃ (n : ℕ) (t : Fin n →
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X'.obj X'.property).O).obj.obj
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O).obj.obj
         (op ((smallBaseChange B S hS r hrep).obj U))) (v : Fin n → ↥M),
-      a - σ (ρ a) = ∑ l, t l * (ι (v l)).val (op ((smallBaseChange B S hS r hrep).obj U)) := by
+      a - σ (ρ a) = ∑ l, t l * (ι (v l)).1 (op ((smallBaseChange B S hS r hrep).obj U)) := by
     refine Submodule.span_induction (p := fun x _ => ∃ (n : ℕ) (t : Fin n → _) (v : Fin n → ↥M),
-      x = ∑ l,
-          t l * (ι (v l)).val (op ((smallBaseChange B S hS r hrep).obj U))) ?_ ?_ ?_ ?_ (hmem a)
+      x = ∑ l, t l * (ι (v l)).1 (op ((smallBaseChange B S hS r hrep).obj U))) ?_ ?_ ?_ ?_ (hmem a)
     · rintro _ ⟨w, rfl⟩
       exact ⟨1, fun _ => 1, fun _ => w, by simp⟩
     · exact ⟨0, Fin.elim0, Fin.elim0, by simp⟩
@@ -108,16 +104,16 @@ theorem exists_eq_sharp_add_sum (U : SmallEtale B S hS X₀.obj)
     · rintro c x _ ⟨n, t, v, rfl⟩
       exact ⟨n, fun l => c * t l, v, by rw [smul_eq_mul, Finset.mul_sum]; simp [mul_assoc]⟩
   have hιt : ∀ (w : ↥M) (t : (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X'.obj X'.property).O).obj.obj
+      (smallEtaleRingedSite B S hS X'.1 X'.2).O).obj.obj
         (op ((smallBaseChange B S hS r hrep).obj U))),
-      (ι w).val (op ((smallBaseChange B S hS r hrep).obj U)) * t =
-        (ι w).val (op ((smallBaseChange B S hS r hrep).obj U)) * σ (ρ t) := by
+      (ι w).1 (op ((smallBaseChange B S hS r hrep).obj U)) * t =
+        (ι w).1 (op ((smallBaseChange B S hS r hrep).obj U)) * σ (ρ t) := by
     intro w t
-    have h2 : (ι w).val (op ((smallBaseChange B S hS r hrep).obj U)) * (t - σ (ρ t)) = 0 := by
+    have h2 : (ι w).1 (op ((smallBaseChange B S hS r hrep).obj U)) * (t - σ (ρ t)) = 0 := by
       refine Submodule.span_induction (p := fun x _ =>
-        (ι w).val (op ((smallBaseChange B S hS r hrep).obj U)) * x = 0) ?_ ?_ ?_ ?_ (hmem t)
+        (ι w).1 (op ((smallBaseChange B S hS r hrep).obj U)) * x = 0) ?_ ?_ ?_ ?_ (hmem t)
       · rintro _ ⟨w', rfl⟩
-        exact congrArg (fun s => s.val (op ((smallBaseChange B S hS r hrep).obj U)))
+        exact congrArg (fun s => s.1 (op ((smallBaseChange B S hS r hrep).obj U)))
           (hs.mul_eq_zero w w')
       · exact mul_zero _
       · intro x y _ _ hx hy
@@ -152,29 +148,28 @@ theorem retractionPushforward_hom_smul_of_isAffine
       (retractionPushforward B S hS r hrep).obj F₂)
     (hφ : ∀ v : ↥M, retractionMultiplication B S hS r hrep M ι F₁ v ≫ φ =
       φ ≫ retractionMultiplication B S hS r hrep M ι F₂ v)
-    (U : SmallEtale B S hS X₀.obj)
-    (hU : IsAffine ((SmallEtale.toOver B S hS X₀.obj ⋙ BigFppfOver.toScheme B S hS).obj U))
+    (U : SmallEtale B S hS X₀.1)
+    (hU : IsAffine ((SmallEtale.toOver B S hS X₀.1 ⋙ BigFppfOver.toScheme B S hS).obj U))
     (g : F₁.val.obj (op ((smallBaseChange B S hS r hrep).obj U)) →+
       F₂.val.obj (op ((smallBaseChange B S hS r hrep).obj U)))
     (hg : ∀ x, g x = φ.val.app (op U) x)
-    (a : (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X'.obj X'.property).O).obj.obj
+    (a : (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O).obj.obj
         (op ((smallBaseChange B S hS r hrep).obj U)))
     (x : F₁.val.obj (op ((smallBaseChange B S hS r hrep).obj U))) :
     g (a • x) = a • g x := by
   obtain ⟨b, n, v, c, rfl⟩ := exists_eq_sharp_add_sum B S hS hs U hU a
-  have hlin : ∀ (b : chartRing B S hS X₀.obj X₀.property U)
+  have hlin : ∀ (b : chartRing B S hS X₀.1 X₀.2 U)
       (y : F₁.val.obj (op ((smallBaseChange B S hS r hrep).obj U))),
       g (sharpChart B S hS r hrep U b • y) = sharpChart B S hS r hrep U b • g y := fun b y =>
     ((hg _).trans ((φ.val.app (op U)).hom.map_smul b y)).trans
       (congrArg (fun z => sharpChart B S hS r hrep U b • z) (hg y).symm)
   have hι : ∀ (w : ↥M) (y : F₁.val.obj (op ((smallBaseChange B S hS r hrep).obj U))),
-      g ((ι w).val (op ((smallBaseChange B S hS r hrep).obj U)) • y) =
-        (ι w).val (op ((smallBaseChange B S hS r hrep).obj U)) • g y := fun w y =>
+      g ((ι w).1 (op ((smallBaseChange B S hS r hrep).obj U)) • y) =
+        (ι w).1 (op ((smallBaseChange B S hS r hrep).obj U)) • g y := fun w y =>
     ((hg _).trans (congrArg (fun ψ => ψ.val.app (op U) y) (hφ w))).trans
-      (congrArg (fun z => (ι w).val (op ((smallBaseChange B S hS r hrep).obj U)) • z) (hg y).symm)
+      (congrArg (fun z => (ι w).1 (op ((smallBaseChange B S hS r hrep).obj U)) • z) (hg y).symm)
   exact g.map_smul_of_generators (sharpChart B S hS r hrep U)
-    (fun w => (ι w).val (op ((smallBaseChange B S hS r hrep).obj U))) hlin hι b v c x
+    (fun w => (ι w).1 (op ((smallBaseChange B S hS r hrep).obj U))) hlin hι b v c x
 
 omit [Field k] in
 /-- For an adjunction whose counit is invertible at `M` and `N`, every morphism `R M ⟶ R N` is the
@@ -210,12 +205,11 @@ omit [Field k] in
 /-- Sections of a module over an algebraic space agree as soon as their restrictions to all affine
 charts do. -/
 theorem modules_section_ext_of_isAffine {Z : AlgebraicSpaces B S hS}
-    (N : Modules.{u, u} B S hS Z.obj Z.property) {U : SmallEtale B S hS Z.obj} (x
-        y : N.val.obj (op U))
-    (h : ∀ (V : SmallEtale B S hS Z.obj) (j : V ⟶ U), IsAffine (chartScheme V) →
+    (N : Modules.{u, u} B S hS Z.1 Z.2) {U : SmallEtale B S hS Z.1} (x y : N.val.obj (op U))
+    (h : ∀ (V : SmallEtale B S hS Z.1) (j : V ⟶ U), IsAffine (chartScheme V) →
       N.val.map j.op x = N.val.map j.op y) : x = y :=
-  SmallEtale.C1573.eq_of_forall_isAffine B S hS Z.obj Z.property
-    (C1573.isSheaf_forget_factor B S hS Z.obj Z.property N) h
+  SmallEtale.C1573.eq_of_forall_isAffine B S hS Z.1 Z.2
+    (C1573.isSheaf_forget_factor B S hS Z.1 Z.2 N) h
 
 variable (r) in
 include hs in
@@ -226,9 +220,8 @@ theorem retractionPushforward_hom_smul
       (retractionPushforward B S hS r hrep).obj F₂)
     (hφ : ∀ v : ↥M, retractionMultiplication B S hS r hrep M ι F₁ v ≫ φ =
       φ ≫ retractionMultiplication B S hS r hrep M ι F₂ v)
-    (U : SmallEtale B S hS X₀.obj)
-    (a : (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X'.obj X'.property).O).obj.obj
+    (U : SmallEtale B S hS X₀.1)
+    (a : (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O).obj.obj
         (op ((smallBaseChange B S hS r hrep).obj U)))
     (x : F₁.val.obj (op ((smallBaseChange B S hS r hrep).obj U))) :
     let g : F₁.val.obj (op ((smallBaseChange B S hS r hrep).obj U)) →+
@@ -238,7 +231,7 @@ theorem retractionPushforward_hom_smul
   intro g
   let lhs : ((retractionPushforward B S hS r hrep).obj F₂).val.obj (op U) := g (a • x)
   let rhs : ((retractionPushforward B S hS r hrep).obj F₂).val.obj (op U) := a • g x
-  change lhs = rhs
+  show lhs = rhs
   refine modules_section_ext_of_isAffine B S hS _ lhs rhs fun V j hV => ?_
   let j' := (smallBaseChange B S hS r hrep).map j
   let gV : F₁.val.obj (op ((smallBaseChange B S hS r hrep).obj V)) →+
@@ -251,14 +244,13 @@ theorem retractionPushforward_hom_smul
   have e1 := hnat (a • x)
   have e2 := PresheafOfModules.map_smul F₁.val j'.op a x
   have e3 := haff ((Stacks.SheafOfModules.Tensor.ringSheaf
-    (smallEtaleRingedSite B S hS X'.obj X'.property).O).obj.map j'.op a) (F₁.val.map j'.op x)
+    (smallEtaleRingedSite B S hS X'.1 X'.2).O).obj.map j'.op a) (F₁.val.map j'.op x)
   have e4 := PresheafOfModules.map_smul F₂.val j'.op a (g x)
   have e5 := hnat x
   have key : F₂.val.map j'.op (g (a • x)) = F₂.val.map j'.op (a • g x) :=
     e1.trans ((congrArg gV e2).trans (e3.trans
       ((congrArg (fun z => (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X'.obj X'.property).O).obj.map j'.op a • z) e5.symm).trans
-            e4.symm)))
+        (smallEtaleRingedSite B S hS X'.1 X'.2).O).obj.map j'.op a • z) e5.symm).trans e4.symm)))
   exact key
 
 variable (r) in
@@ -303,7 +295,7 @@ variable (r hrep) in
 /-- The direct image along small-chart base change determines the restriction along base change
 of charts. -/
 theorem siteDirectImage_map_eq_of_retractionPushforward_map_eq
-    {G₁ G₂ : Modules.{u, u} B S hS X'.obj X'.property}
+    {G₁ G₂ : Modules.{u, u} B S hS X'.1 X'.2}
     {t t' : G₁ ⟶ G₂}
     (h : (retractionPushforward B S hS r hrep).map t =
       (retractionPushforward B S hS r hrep).map t') :
@@ -316,8 +308,7 @@ variable (r hrep) in
 /-- The direct image along small-chart base change is faithful on morphisms out of a
 quasi-coherent module, for an affine morphism. -/
 theorem retractionPushforward_map_injective (hr : IsAffineHom B S hS r.hom)
-    {G₁ G₂ : Modules.{u, u} B S hS X'.obj X'.property} (hG₁ : G₁.IsQuasicoherentOnSite)
-    {t t' : G₁ ⟶ G₂}
+    {G₁ G₂ : Modules.{u, u} B S hS X'.1 X'.2} (hG₁ : G₁.IsQuasicoherentOnSite) {t t' : G₁ ⟶ G₂}
     (h : (retractionPushforward B S hS r hrep).map t =
       (retractionPushforward B S hS r hrep).map t') :
     t = t' := by
@@ -338,7 +329,7 @@ theorem exists_iso_retractionPushforward_map_eq (hr : IsAffineHom B S hS r.hom)
     ∃ θ : F₁ ≅ F₂, (retractionPushforward B S hS r hrep).map θ.hom = φ.hom := by
   have hφ' : ∀ v : ↥M, retractionMultiplication B S hS r hrep M ι F₂ v ≫ φ.inv =
       φ.inv ≫ retractionMultiplication B S hS r hrep M ι F₁ v := fun v => by
-    rw [← Iso.cancel_iso_hom_left φ, ← Category.assoc, ← hφ v, Category.assoc, Iso.hom_inv_id,
+    rw [← cancel_epi φ.hom, ← Category.assoc, ← hφ v, Category.assoc, Iso.hom_inv_id,
       Category.comp_id, Iso.hom_inv_id_assoc]
   obtain ⟨θ₁, h₁⟩ := exists_retractionPushforward_map_eq B S hS r hs hr hF₁ hF₂ φ.hom hφ
   obtain ⟨θ₂, h₂⟩ := exists_retractionPushforward_map_eq B S hS r hs hr hF₂ hF₁ φ.inv hφ'
@@ -350,36 +341,36 @@ section Injective
 
 variable {i₂ : X₀ ⟶ X'} {hi₂ : i₂ ≫ r = 𝟙 X₀}
   {ψ'₂ : k →+* Stacks.Cohomology.SiteModules.GlobalSectionRing
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X'.obj X'.property).O)}
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O)}
   {ι₂ : ↥M →+ Stacks.Cohomology.SiteModules.GlobalSectionRing
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X'.obj X'.property).O)}
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O)}
   (hs₂ : IsSplitThickeningBy B S hS r hrep i₂ hi₂ M ψ₀ ψ'₂ ι₂)
-  {G : Modules.{u, u} B S hS X₀.obj X₀.property}
+  {G : Modules.{u, u} B S hS X₀.1 X₀.2}
   (ψ₁ : (modulePullback B S hS i).obj F₁ ≅ G) (ψ₂ : (modulePullback B S hS i₂).obj F₂ ≅ G)
   (hF₁ : F₁.IsQuasicoherentOnSite) (hF₂ : F₂.IsQuasicoherentOnSite)
-  (hflat₁ : ∀ U : SmallEtale B S hS X₀.obj,
-    IsAffine ((SmallEtale.toOver B S hS X₀.obj ⋙ BigFppfOver.toScheme B S hS).obj U) →
+  (hflat₁ : ∀ U : SmallEtale B S hS X₀.1,
+    IsAffine ((SmallEtale.toOver B S hS X₀.1 ⋙ BigFppfOver.toScheme B S hS).obj U) →
     ∀ n : Fin (Module.finrank k M) → F₁.val.obj (op (retractionChartDiagram B S hS r hrep i
       hi U).V),
-      ∑ j, (ι (Deformation.ModuleDeformation.stdBasis M j)).val
+      ∑ j, (ι (Deformation.ModuleDeformation.stdBasis M j)).1
           (op (retractionChartDiagram B S hS r hrep i hi U).V) • n j = 0 →
         ∀ j, n j ∈ (RingHom.ker (chartDiagramRestrict B S hS i
           (retractionChartDiagram B S hS r hrep i hi U))) •
-            (⊤ : Submodule (chartRing B S hS X'.obj X'.property
+            (⊤ : Submodule (chartRing B S hS X'.1 X'.2
                 (retractionChartDiagram B S hS r hrep i hi U).V)
               (F₁.val.obj (op (retractionChartDiagram B S hS r hrep i hi U).V))))
-  (hflat₂ : ∀ U : SmallEtale B S hS X₀.obj,
-    IsAffine ((SmallEtale.toOver B S hS X₀.obj ⋙ BigFppfOver.toScheme B S hS).obj U) →
+  (hflat₂ : ∀ U : SmallEtale B S hS X₀.1,
+    IsAffine ((SmallEtale.toOver B S hS X₀.1 ⋙ BigFppfOver.toScheme B S hS).obj U) →
     ∀ n : Fin (Module.finrank k M) → F₂.val.obj (op (retractionChartDiagram B S hS r hrep i₂
       hi₂ U).V),
-      ∑ j, (ι₂ (Deformation.ModuleDeformation.stdBasis M j)).val
+      ∑ j, (ι₂ (Deformation.ModuleDeformation.stdBasis M j)).1
           (op (retractionChartDiagram B S hS r hrep i₂ hi₂ U).V) • n j = 0 →
         ∀ j, n j ∈ (RingHom.ker (chartDiagramRestrict B S hS i₂
           (retractionChartDiagram B S hS r hrep i₂ hi₂ U))) •
-            (⊤ : Submodule (chartRing B S hS X'.obj X'.property
+            (⊤ : Submodule (chartRing B S hS X'.1 X'.2
                 (retractionChartDiagram B S hS r hrep i₂ hi₂ U).V)
               (F₂.val.obj (op (retractionChartDiagram B S hS r hrep i₂ hi₂ U).V))))
-  [HasExt.{w'} (Modules.{u, u} B S hS X₀.obj X₀.property)]
+  [HasExt.{w'} (Modules.{u, u} B S hS X₀.1 X₀.2)]
 
 variable (r) in
 include hs hs₂ in
@@ -420,7 +411,7 @@ theorem exists_iso_of_extensionClass_retractionCopowerExtension_eq
         retractionProjection B S hS r hrep i hi F₁ G ψ₁ ≫ ψ₁.inv := by
       rw [retractionProjection, Category.assoc, Iso.hom_inv_id, Category.comp_id]
     rw [e]
-    exact epi_comp' this (IsIso.epi_of_iso _)
+    infer_instance
   rw [eqToHom_refl, Category.id_comp]
   apply (cancel_epi (reductionMap B S hS r hrep i hi F₁)).1
   rwa [← Category.assoc, ← reductionMap_naturality]

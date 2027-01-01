@@ -88,6 +88,7 @@ universe u
 
 namespace Stacks.Sites
 
+attribute [local implicit_reducible] CategoryTheory.sheafCompose
 
 attribute [local instance] _root_.SheafOfModules.monoidalCategory
   _root_.SheafOfModules.symmetricCategory SheafOfModules.monoidalClosed

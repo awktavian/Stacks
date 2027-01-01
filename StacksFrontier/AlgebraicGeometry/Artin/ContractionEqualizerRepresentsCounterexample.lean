@@ -136,7 +136,7 @@ noncomputable def isInitialCompletionSheafEmpty (X : (BigFppfOver B S hS)ᵒᵖ 
     IsInitial (completionSheaf B S hS X ∅) :=
   isInitialCompletionSheafOfBotMem B S hS X ∅ fun U q =>
     BigFppfOver.bot_mem_topology U.unop
-      (Artin.ContractionSituation.isEmpty_toScheme_of_hasImageIn_empty q.property)
+      (Artin.ContractionSituation.isEmpty_toScheme_of_hasImageIn_empty q.2)
 
 end Space
 
@@ -193,11 +193,11 @@ noncomputable def isoUOfIsEmptyPoints (hX : IsEmpty (Space.points B S hS c.X')) 
   hom := Space.openSubspaceOfPointsRestrict B S hS (c.toTerminalOfIsEmptyPoints hX) c.T'ᶜ ∅
     (fun p _ => hX.elim p)
   inv := Space.homOfBotMem B S hS c.isAlgebraicSpace_X'.isSheaf c.T'ᶜ
-    (fun _ y => Space.bot_mem_of_mem_openSubspaceOfPoints B S hS rfl y.property)
+    (fun _ y => Space.bot_mem_of_mem_openSubspaceOfPoints B S hS rfl y.2)
   hom_inv_id := Space.hom_ext_of_bot_mem B S hS (Q := c.U'.toFunctor) (G := c.U'.toFunctor)
     (fun _ hU => ⟨fun _ _ => Subtype.ext
       ((Space.subsingleton_of_bot_mem B S hS c.isAlgebraicSpace_X'.isSheaf hU).elim _ _)⟩)
-    (fun U x => Space.bot_mem_of_isEmpty_points hX U x.val) _ _
+    (fun U x => Space.bot_mem_of_isEmpty_points hX U x.1) _ _
   inv_hom_id := Space.hom_ext_of_bot_mem B S hS
     (Q := (Space.openSubspaceOfPoints B S hS (yoneda.obj (BigFppfOver.terminalObj B S hS))
       ∅).toFunctor)
@@ -205,7 +205,7 @@ noncomputable def isoUOfIsEmptyPoints (hX : IsEmpty (Space.points B S hS c.X')) 
       ∅).toFunctor)
     (fun _ hU => ⟨fun _ _ => Subtype.ext ((Space.subsingleton_of_bot_mem B S hS
       (isAlgebraicSpace_yoneda B S hS _).isSheaf hU).elim _ _)⟩)
-    (fun _ y => Space.bot_mem_of_mem_openSubspaceOfPoints B S hS rfl y.property) _ _
+    (fun _ y => Space.bot_mem_of_mem_openSubspaceOfPoints B S hS rfl y.2) _ _
 
 /-- **A situation with no points has the final object as a literal solution.** If the algebraic
 space `X'` of a situation of Stacks 0GH8 has no points and its formal modification
@@ -218,7 +218,7 @@ noncomputable def solutionTerminalOfIsEmptyPoints (hX : IsEmpty (Space.points B 
     Solution c (yoneda.obj (BigFppfOver.terminalObj B S hS)) :=
   let hsrc : IsInitial (Space.completionSheaf B S hS c.X' c.T') :=
     Space.isInitialCompletionSheafOfBotMem B S hS _ _
-      (fun U q => Space.bot_mem_of_isEmpty_points hX U q.val.down)
+      (fun U q => Space.bot_mem_of_isEmpty_points hX U q.1.down)
   { isAlgebraicSpace_X := isAlgebraicSpace_yoneda B S hS _
     f := c.toTerminalOfIsEmptyPoints hX
     isProper_f := c.isProper_toTerminalOfIsEmptyPoints hX
@@ -248,7 +248,7 @@ noncomputable abbrev doubleBaseFold :
 theorem locallyOfFiniteType_toScheme_map_doubleBaseFold :
     LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map
       (doubleBaseFold (B := B) (S := S) (hS := hS))) := by
-  change LocallyOfFiniteType (B.inclusion.map (B.inclusion.preimage
+  show LocallyOfFiniteType (B.inclusion.map (B.inclusion.preimage
     (X := B.obj (B.contains_coprod_base hS)) (Y := B.obj hS)
     (coprod.desc (𝟙 (B.inclusion.obj (B.obj hS))) (𝟙 (B.inclusion.obj (B.obj hS))))))
   rw [B.inclusion.map_preimage]
@@ -441,7 +441,7 @@ theorem isIso_situation_g_doubleBaseEqualizer (hSN : IsLocallyNoetherian S) :
   let d := doubleBaseEqualizer B S hS hSN
   let hsrc : IsInitial (Space.completionSheaf B S hS d.eqz d.centerEqz) :=
     Space.isInitialCompletionSheafOfBotMem B S hS _ _ fun U q => Space.bot_mem_of_isEmpty_points
-      (isEmpty_points_eqz_doubleBaseEqualizer (B := B) (hS := hS) hSN) U q.val.down
+      (isEmpty_points_eqz_doubleBaseEqualizer (B := B) (hS := hS) hSN) U q.1.down
   let hZ : IsInitial (Space.completionSheaf B S hS
       (yoneda.obj (BigFppfOver.terminalObj B S hS)) d.Z) := by
     rw [show d.Z = ∅ from Z_doubleBaseEqualizer hSN]
@@ -499,7 +499,7 @@ theorem not_forall_nonempty_iso_diagonalFibre_of_solution (hSN : IsLocallyNoethe
   have heq : s.tripleOfHom hU _ (yoneda.map φ ≫ yoneda.map (BigFppfOver.doubleBaseInl B S hS)) =
       s.tripleOfHom hU _ (yoneda.map φ ≫ yoneda.map (BigFppfOver.doubleBaseInr B S hS)) :=
     (s.tripleOfHom_comp hU φ _).trans
-      ((y.property.1.symm.trans y.property.2).trans (s.tripleOfHom_comp hU φ _).symm)
+      ((y.2.1.symm.trans y.2.2).trans (s.tripleOfHom_comp hU φ _).symm)
   have hinj := s.tripleOfHom_injective hU ((Over.map V.hom).obj A.obj) hSN heq
   rw [← Functor.map_comp, ← Functor.map_comp] at hinj
   exact (isEmpty_of_comp_doubleBaseInl_eq φ (yoneda.map_injective hinj)).false

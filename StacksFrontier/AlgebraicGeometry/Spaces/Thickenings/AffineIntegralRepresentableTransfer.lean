@@ -119,17 +119,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
-this shortcut). -/
-local instance hasPullbacks_presheaf_AffineIntegralRepresentableTransfer :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-/-- The limit of a cospan of presheaves on the big fppf site over `S`, found directly. -/
-local instance (priority := high) hasPullback_presheaf_AffineIntegralRepresentableTransfer
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-! ### From an isomorphism with a representable presheaf to a cartesian square -/
 
 /-- An isomorphism of the fibre product of `f : F ⟶ G` and `g : yoneda.obj T ⟶ G` with the
@@ -394,7 +383,7 @@ end Square
 
 section Thickening
 
-variable {X Y : AlgebraicSpaces B S hS} {G : Subfunctor X.obj} {H : Subfunctor Y.obj}
+variable {X Y : AlgebraicSpaces B S hS} {G : Subfunctor X.1} {H : Subfunctor Y.1}
 
 /-- **Stacks 09ZY, part (1).** In a morphism of thickenings of algebraic spaces over `S` the
 morphism on the closed subspaces is affine if and only if the morphism on the ambient spaces
@@ -416,7 +405,7 @@ theorem isAffineHom_iff_isAffineHom_of_isThickening
       IsFinitePresentation B S hS g → IsSurjective B S hS g → IsAffineSpace B S hS X₀ →
       IsAffineSpace B S hS Y₀) :
     IsAffineHom B S hS f.left ↔ IsAffineHom B S hS f.right :=
-  isAffineHom_iff_isAffineHom_of_isClosedImmersion_square B S hS hG.1.1 X.property Y.property
+  isAffineHom_iff_isAffineHom_of_isClosedImmersion_square B S hS hG.1.1 X.2 Y.2
     f.left f.right hG.1.2 hG.2 hH.1.2 (Arrow.w f) h09YA h07SQ hFinitePresentation
 
 /-- **Stacks 09ZY, part (5).** In a morphism of thickenings of algebraic spaces over `S` the
@@ -439,8 +428,7 @@ theorem isIntegralHom_iff_isIntegralHom_of_isThickening
       IsFinitePresentation B S hS g → IsSurjective B S hS g → IsAffineSpace B S hS X₀ →
       IsAffineSpace B S hS Y₀) :
     IsIntegralHom B S hS f.left ↔ IsIntegralHom B S hS f.right :=
-  isIntegralHom_iff_isIntegralHom_of_isClosedImmersion_square B S hS hG.1.1 X.property hH.1.1
-    Y.property
+  isIntegralHom_iff_isIntegralHom_of_isClosedImmersion_square B S hS hG.1.1 X.2 hH.1.1 Y.2
     f.left f.right hG.1.2 hG.2 hH.1.2 (Arrow.w f) h09YA h07SQ hFinitePresentation
 
 /-- **Stacks 09ZY, part (9).** In a morphism of thickenings of algebraic spaces over `S` the
@@ -464,8 +452,7 @@ theorem relativelyRepresentable_iff_relativelyRepresentable_of_isThickening
       IsAffineSpace B S hS Y₀) :
     yoneda.relativelyRepresentable f.left ↔ yoneda.relativelyRepresentable f.right :=
   relativelyRepresentable_iff_relativelyRepresentable_of_isClosedImmersion_square B S hS
-    hG.1.1 X.property Y.property f.left f.right hG.1.2 hG.2 hH.1.2 (Arrow.w
-        f) h09YA h07SQ hFinitePresentation
+    hG.1.1 X.2 Y.2 f.left f.right hG.1.2 hG.2 hH.1.2 (Arrow.w f) h09YA h07SQ hFinitePresentation
 
 end Thickening
 

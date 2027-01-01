@@ -116,7 +116,7 @@ theorem isIsoStalksOver_torsionSectionSheafHom_kummerDivisorSection_standard :
       simpa only [Category.id_comp, Set.mem_preimage] using this
   set t' := (π ≫ affineLineBaseMap k pW).appTop (coordinate k) with ht'def
   have hloc := isLocalEquation_of_isPullback_origin k i V (π ≫ affineLineBaseMap k pW) ψ hpb
-  have hO : (⊤ : V.toScheme.Opens) ≤ V.ι ⁻¹ᵁ V := fun p _ => p.property
+  have hO : (⊤ : V.toScheme.Opens) ≤ V.ι ⁻¹ᵁ V := fun p _ => p.2
   have happ := appLE_ι_topIso_hom V hO t'
   have hNY : IsUnit ((N : ℕ) : Γ(pullback j V.ι, ⊤)) :=
     isUnit_natCast_globalSections_of_over (pullback.snd j V.ι ≫ V.ι ≫ g ≫ pW) hN
@@ -362,9 +362,9 @@ theorem isIsoStalksOver_torsionSectionSheafHom_kummerDivisorSection :
       (HasDerivedCategory.standard (Sheaf (smallEtaleTopology U₀) Ab.{u + 1}))
       (HasDerivedCategory.standard (Sheaf (smallEtaleTopology U) Ab.{u + 1})) N (NeZero.ne N) hN₀
       hNU _ i _ hj.subset hcov)
-    (@nsmul_kummerDivisorSection _ _ j N
+    (@nsmul_kummerDivisorSection _ _ j
       (HasDerivedCategory.standard (Sheaf (smallEtaleTopology U₀) Ab.{u + 1}))
-      (HasDerivedCategory.standard (Sheaf (smallEtaleTopology U) Ab.{u + 1})) (NeZero.ne N) hN₀
+      (HasDerivedCategory.standard (Sheaf (smallEtaleTopology U) Ab.{u + 1})) N (NeZero.ne N) hN₀
       hNU _ i _ hj.subset hcov)
     (nsmul_kummerTarget_section j _)
   have hiso := isIso_rightDerivedModelComparison_app j
@@ -377,9 +377,9 @@ theorem isIsoStalksOver_torsionSectionSheafHom_kummerDivisorSection :
           (HasDerivedCategory.standard (Sheaf (smallEtaleTopology U₀) Ab.{u + 1}))
           (HasDerivedCategory.standard (Sheaf (smallEtaleTopology U) Ab.{u + 1})) N (NeZero.ne N)
           hN₀ hNU _ i _ hj.subset hcov)
-        (@nsmul_kummerDivisorSection _ _ j N
+        (@nsmul_kummerDivisorSection _ _ j
           (HasDerivedCategory.standard (Sheaf (smallEtaleTopology U₀) Ab.{u + 1}))
-          (HasDerivedCategory.standard (Sheaf (smallEtaleTopology U) Ab.{u + 1})) (NeZero.ne N)
+          (HasDerivedCategory.standard (Sheaf (smallEtaleTopology U) Ab.{u + 1})) N (NeZero.ne N)
           hN₀ hNU _ i _ hj.subset hcov) ≫
         (rightDerivedModelComparison (smallEtalePushforwardAb j)
           (HasDerivedCategory.standard (Sheaf (smallEtaleTopology U₀) Ab.{u + 1}))

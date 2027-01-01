@@ -157,11 +157,11 @@ theorem val_baseChangeCyclePullback_eq_val_flatPullback (k E : Type u) [Field k]
     (hπ0 : AlgebraicGeometry.RelativeDimension
       (CategoryTheory.Limits.pullback.fst f (fieldExtensionBaseChangeSituation k E).g) 0)
     (i : ℤ) (z : CycleGroup (fieldChowSituation k) f i) :
-    (baseChangeCyclePullback (fieldExtensionBaseChangeSituation k E) f i z).val =
+    (baseChangeCyclePullback (fieldExtensionBaseChangeSituation k E) f i z).1 =
       (flatPullback (fieldChowSituation k)
         (CategoryTheory.Limits.pullback.fst f (fieldExtensionBaseChangeSituation k E).g ≫ f) f
         (CategoryTheory.Limits.pullback.fst f (fieldExtensionBaseChangeSituation k E).g) rfl 0
-        hπ0 i z).val := by
+        hπ0 i z).1 := by
   ext x
   have hdim : relativeDimension (fieldChowSituation E).dimensionFunction
         (CategoryTheory.Limits.pullback.snd f (fieldExtensionBaseChangeSituation k E).g) x =

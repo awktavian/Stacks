@@ -29,7 +29,7 @@ universe u
 namespace Stacks.BombieriStepanov
 
 /-- **The twisted Bombieri–Stepanov bound for a Dedekind ring with a rational point.** -/
-theorem exists_ncard_twisted_le {F : Type u} [Field F] [Finite F] (pr : ℕ) [Fact pr.Prime]
+theorem exists_ncard_twisted_le {F : Type u} [Field F] [Fintype F] (pr : ℕ) [Fact pr.Prime]
     [CharP F pr] {L : Type u} [Field L] [Algebra F L] [Algebra.EssFiniteType F L]
     (htr : Algebra.trdeg F L = 1) {A : Type u} [CommRing A] [IsDedekindDomain A] [Algebra F A]
     [Algebra.FiniteType F A] [Algebra A L] [IsScalarTower F A L] [IsFractionRing A L]
@@ -38,10 +38,9 @@ theorem exists_ncard_twisted_le {F : Type u} [Field F] [Finite F] (pr : ℕ) [Fa
     (σ : A ≃+* A) (hσF : ∀ c, σ (algebraMap F A c) = algebraMap F A c) {N : ℕ} (hN0 : N ≠ 0)
     (hN : ∀ a, (⇑σ)^[N] a = a) {Ω : Type*} [Field Ω] (ι : F →+* Ω) :
     ∃ γ : ℕ, ∀ e : ℕ, γ ^ 2 + 3 * γ + 1 < pr ^ e →
-      {φ : PointsOver A ι | ∀ a, φ.val (σ a) = φ.val a ^ (pr ^ e * pr ^ e)}.Finite ∧
-      {φ : PointsOver A ι | ∀ a, φ.val (σ a) = φ.val a ^ (pr ^ e * pr ^ e)}.ncard ≤
+      {φ : PointsOver A ι | ∀ a, φ.1 (σ a) = φ.1 a ^ (pr ^ e * pr ^ e)}.Finite ∧
+      {φ : PointsOver A ι | ∀ a, φ.1 (σ a) = φ.1 a ^ (pr ^ e * pr ^ e)}.ncard ≤
         pr ^ e * pr ^ e + (2 * γ + 1) * pr ^ e := by
-  have := Fintype.ofFinite F
   obtain ⟨M, p, _, _, _, _, hdvr, eL, heL⟩ := exists_curve_model F L htr
   let : Algebra A M.functionField := (eL.toRingHom.comp (algebraMap A L)).toAlgebra
   have : IsFractionRing A M.functionField :=
@@ -50,21 +49,20 @@ theorem exists_ncard_twisted_le {F : Type u} [Field F] [Finite F] (pr : ℕ) [Fa
   have hFA : ∀ c : F, algebraMap A M.functionField (algebraMap F A c) =
       (fieldToStalk p (genericPoint M)).hom c := by
     intro c
-    change eL (algebraMap A L (algebraMap F A c)) = _
+    show eL (algebraMap A L (algebraMap F A c)) = _
     rw [← IsScalarTower.algebraMap_apply, heL]
   have hF : ∀ c : F, ∃ a : A, algebraMap A M.functionField a =
       (fieldToStalk p (genericPoint M)).hom c := fun c => ⟨_, hFA c⟩
   obtain ⟨x₀, hx₀⟩ := exists_curvePlace_eq_localization p hdvr hF P₀ hP₀ne
   have hsurj : Function.Surjective fun c : F =>
-      IsLocalRing.residue (M.presheaf.stalk x₀.val) ((fieldToStalk p x₀.val).hom c) := by
+      IsLocalRing.residue (M.presheaf.stalk x₀.1) ((fieldToStalk p x₀.1).hom c) := by
     intro z
     obtain ⟨a, rfl⟩ := surjective_residue_comp_toStalk hx₀ z
     obtain ⟨c, hc⟩ := hP₀ a
     refine ⟨c, ?_⟩
     have hker := ker_residue_comp_toStalk hx₀
-    have h1 : a - algebraMap F A c ∈ RingHom.ker ((IsLocalRing.residue
-        (M.presheaf.stalk x₀.val)).comp
-        (toStalk x₀.val (forall_exists_algebraMap_eq hx₀))) := by
+    have h1 : a - algebraMap F A c ∈ RingHom.ker ((IsLocalRing.residue (M.presheaf.stalk x₀.1)).comp
+        (toStalk x₀.1 (forall_exists_algebraMap_eq hx₀))) := by
       rw [hker]
       exact hc
     rw [RingHom.mem_ker, map_sub, sub_eq_zero] at h1

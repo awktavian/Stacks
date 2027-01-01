@@ -120,7 +120,7 @@ theorem cmpUnderlying_id {p : 𝒳 ⥤ 𝒮} [p.IsFibered] {U W : 𝒮} {f : W �
     {F : p.Fiber U ⥤ p.Fiber W} (cF : CartStruct p f F) (a : p.Fiber U) :
     cmpUnderlying cF cF a = 𝟙 _ := by
   have : p.IsHomLift (𝟙 W) (𝟙 (Fiber.fiberInclusion.obj (F.obj a))) :=
-    IsHomLift.id (F.obj a).property
+    IsHomLift.id (F.obj a).2
   symm
   apply cmpUnderlying_uniq
   simp
@@ -230,18 +230,18 @@ open CartStruct
 /-- Action of `f*` on a morphism `ψ` of `p.Fiber U`, via the universal property. -/
 noncomputable def fiberPullbackMap {p : 𝒳 ⥤ 𝒮} [p.IsFibered] {U V : 𝒮} (f : V ⟶ U)
     {a b : p.Fiber U} (ψ : a ⟶ b) :
-    (Fiber.mk (IsPreFibered.pullbackObj_proj a.property f) : p.Fiber V) ⟶
-      Fiber.mk (IsPreFibered.pullbackObj_proj b.property f) := by
+    (Fiber.mk (IsPreFibered.pullbackObj_proj a.2 f) : p.Fiber V) ⟶
+      Fiber.mk (IsPreFibered.pullbackObj_proj b.2 f) := by
   have hf' : f = 𝟙 V ≫ f := by simp
   have hlift : p.IsHomLift f
-      (IsPreFibered.pullbackMap a.property f ≫ Fiber.fiberInclusion.map ψ) := by
+      (IsPreFibered.pullbackMap a.2 f ≫ Fiber.fiberInclusion.map ψ) := by
     have h2 : p.IsHomLift (f ≫ 𝟙 U)
-        (IsPreFibered.pullbackMap a.property f ≫ Fiber.fiberInclusion.map ψ) :=
-      IsHomLift.comp p f (𝟙 U) (IsPreFibered.pullbackMap a.property f) (Fiber.fiberInclusion.map ψ)
+        (IsPreFibered.pullbackMap a.2 f ≫ Fiber.fiberInclusion.map ψ) :=
+      IsHomLift.comp p f (𝟙 U) (IsPreFibered.pullbackMap a.2 f) (Fiber.fiberInclusion.map ψ)
     simpa using h2
   exact Fiber.homMk p V
-    (IsStronglyCartesian.map p f (IsPreFibered.pullbackMap b.property f) hf'
-      (IsPreFibered.pullbackMap a.property f ≫ Fiber.fiberInclusion.map ψ))
+    (IsStronglyCartesian.map p f (IsPreFibered.pullbackMap b.2 f) hf'
+      (IsPreFibered.pullbackMap a.2 f ≫ Fiber.fiberInclusion.map ψ))
 
 /-- The underlying `𝒳`-morphism of `fiberPullbackMap f ψ` is the morphism supplied by the
 universal property of the chosen cartesian lift of `f` at `b`, applied to
@@ -249,8 +249,8 @@ universal property of the chosen cartesian lift of `f` at `b`, applied to
 theorem fiberPullbackMap_incl {p : 𝒳 ⥤ 𝒮} [p.IsFibered] {U V : 𝒮} (f : V ⟶ U)
     {a b : p.Fiber U} (ψ : a ⟶ b) (hf' : f = 𝟙 V ≫ f) :
     Fiber.fiberInclusion.map (fiberPullbackMap f ψ) =
-      IsStronglyCartesian.map p f (IsPreFibered.pullbackMap b.property f) hf'
-        (IsPreFibered.pullbackMap a.property f ≫ Fiber.fiberInclusion.map ψ) := by
+      IsStronglyCartesian.map p f (IsPreFibered.pullbackMap b.2 f) hf'
+        (IsPreFibered.pullbackMap a.2 f ≫ Fiber.fiberInclusion.map ψ) := by
   unfold fiberPullbackMap
   simp [Fiber.fiberInclusion_homMk]
 
@@ -259,22 +259,22 @@ they form with `ψ` and `fiberPullbackMap f ψ` commutes. This is the `naturalit
 `cartPullback`. -/
 theorem fiberPullbackMap_comm {p : 𝒳 ⥤ 𝒮} [p.IsFibered] {U V : 𝒮} (f : V ⟶ U)
     {a b : p.Fiber U} (ψ : a ⟶ b) :
-    Fiber.fiberInclusion.map (fiberPullbackMap f ψ) ≫ IsPreFibered.pullbackMap b.property f =
-      IsPreFibered.pullbackMap a.property f ≫ Fiber.fiberInclusion.map ψ := by
+    Fiber.fiberInclusion.map (fiberPullbackMap f ψ) ≫ IsPreFibered.pullbackMap b.2 f =
+      IsPreFibered.pullbackMap a.2 f ≫ Fiber.fiberInclusion.map ψ := by
   rw [fiberPullbackMap_incl f ψ (by simp)]
   exact IsStronglyCartesian.fac _ _ _ _ _
 
 /-- Definition 3: the pullback functor `f* : p.Fiber U ⥤ p.Fiber V`. -/
 noncomputable def fiberPullback {p : 𝒳 ⥤ 𝒮} [p.IsFibered] {U V : 𝒮} (f : V ⟶ U) :
     p.Fiber U ⥤ p.Fiber V where
-  obj a := Fiber.mk (IsPreFibered.pullbackObj_proj a.property f)
+  obj a := Fiber.mk (IsPreFibered.pullbackObj_proj a.2 f)
   map ψ := fiberPullbackMap f ψ
   map_id a := by
     apply Fiber.fiberInclusion.map_injective
     rw [fiberPullbackMap_incl f (𝟙 a) (by simp)]
-    have h1 : p.IsHomLift (𝟙 V) (𝟙 (IsPreFibered.pullbackObj a.property f)) :=
-      IsHomLift.id (IsPreFibered.pullbackObj_proj a.property f)
-    refine (IsStronglyCartesian.map_uniq p f (IsPreFibered.pullbackMap a.property f) (by simp) _
+    have h1 : p.IsHomLift (𝟙 V) (𝟙 (IsPreFibered.pullbackObj a.2 f)) :=
+      IsHomLift.id (IsPreFibered.pullbackObj_proj a.2 f)
+    refine (IsStronglyCartesian.map_uniq p f (IsPreFibered.pullbackMap a.2 f) (by simp) _
       (𝟙 _) ?_).symm
     rw [Category.id_comp, CategoryTheory.Functor.map_id]
     exact (Category.comp_id _).symm
@@ -287,7 +287,7 @@ noncomputable def fiberPullback {p : 𝒳 ⥤ 𝒮} [p.IsFibered] {U V : 𝒮} (
       IsHomLift.comp_of_lift_id p V
         (Fiber.fiberInclusion.map (fiberPullbackMap f ψ))
         (Fiber.fiberInclusion.map (fiberPullbackMap f ψ'))
-    refine (IsStronglyCartesian.map_uniq p f (IsPreFibered.pullbackMap c.property f) (by simp) _
+    refine (IsStronglyCartesian.map_uniq p f (IsPreFibered.pullbackMap c.2 f) (by simp) _
       (Fiber.fiberInclusion.map (fiberPullbackMap f ψ) ≫
         Fiber.fiberInclusion.map (fiberPullbackMap f ψ')) ?_).symm
     rw [Category.assoc, fiberPullbackMap_comm f ψ', ← Category.assoc,
@@ -296,12 +296,12 @@ noncomputable def fiberPullback {p : 𝒳 ⥤ 𝒮} [p.IsFibered] {U V : 𝒮} (
 /-- On objects, `f*` sends `a` to the source of the chosen strongly cartesian lift of `f`
 ending at `a` (a correctness statement for Definition 3). -/
 theorem fiberPullback_obj {p : 𝒳 ⥤ 𝒮} [p.IsFibered] {U V : 𝒮} (f : V ⟶ U) (a : p.Fiber U) :
-    (fiberPullback f).obj a = Fiber.mk (IsPreFibered.pullbackObj_proj a.property f) := rfl
+    (fiberPullback f).obj a = Fiber.mk (IsPreFibered.pullbackObj_proj a.2 f) := rfl
 
 /-- The canonical cartesian structure on `f*` over `f`, with projections `pullbackMap`. -/
 noncomputable def cartPullback {p : 𝒳 ⥤ 𝒮} [p.IsFibered] {U V : 𝒮} (f : V ⟶ U) :
     CartStruct p f (fiberPullback f) where
-  proj a := IsPreFibered.pullbackMap a.property f
+  proj a := IsPreFibered.pullbackMap a.2 f
   isCart _ := inferInstance
   naturality ψ := fiberPullbackMap_comm f ψ
 
@@ -310,7 +310,7 @@ noncomputable def cartId {p : 𝒳 ⥤ 𝒮} [p.IsFibered] (U : 𝒮) :
     CartStruct p (𝟙 U) (𝟭 (p.Fiber U)) where
   proj a := 𝟙 (Fiber.fiberInclusion.obj a)
   isCart a := by
-    have : p.IsHomLift (𝟙 U) (𝟙 (Fiber.fiberInclusion.obj a)) := IsHomLift.id a.property
+    have : p.IsHomLift (𝟙 U) (𝟙 (Fiber.fiberInclusion.obj a)) := IsHomLift.id a.2
     exact IsStronglyCartesian.of_isIso p (𝟙 U) (𝟙 (Fiber.fiberInclusion.obj a))
   naturality {a b} ψ := by simp
 
@@ -321,13 +321,12 @@ noncomputable def cartComp {p : 𝒳 ⥤ 𝒮} [p.IsFibered] {U V W : 𝒮} (f :
 
 /-- The projections of `cartPullback f` are the chosen cartesian lifts of `f`. -/
 theorem cartPullback_proj {p : 𝒳 ⥤ 𝒮} [p.IsFibered] {U V : 𝒮} (f : V ⟶ U) (a : p.Fiber U) :
-    (cartPullback f).proj a = IsPreFibered.pullbackMap a.property f := rfl
+    (cartPullback f).proj a = IsPreFibered.pullbackMap a.2 f := rfl
 
 /-- The comparison from the chosen pullback along an identity to the identity functor is the
 chosen cartesian lift of that identity: the triangle defining it has `𝟙` on the right. -/
 theorem cmpUnderlying_cartPullback_cartId {p : 𝒳 ⥤ 𝒮} [p.IsFibered] (U : 𝒮) (a : p.Fiber U) :
-    cmpUnderlying (cartPullback (𝟙 U)) (cartId
-        U) a = IsPreFibered.pullbackMap a.property (𝟙 U) := by
+    cmpUnderlying (cartPullback (𝟙 U)) (cartId U) a = IsPreFibered.pullbackMap a.2 (𝟙 U) := by
   have h := cmpUnderlying_fac (cartPullback (𝟙 U)) (cartId U) a
   rwa [show (cartId U).proj a = 𝟙 _ from rfl, Category.comp_id] at h
 
@@ -391,10 +390,10 @@ composition with the cartesian projection. -/
 theorem fiberHom_ext_pullback {p : 𝒳 ⥤ 𝒮} [p.IsFibered] {U V : 𝒮} (g : V ⟶ U)
     {c : p.Fiber V} {X : p.Fiber U}
     (m₁ m₂ : c ⟶ (fiberPullback g).obj X)
-    (h : Fiber.fiberInclusion.map m₁ ≫ IsPreFibered.pullbackMap X.property g =
-         Fiber.fiberInclusion.map m₂ ≫ IsPreFibered.pullbackMap X.property g) : m₁ = m₂ := by
+    (h : Fiber.fiberInclusion.map m₁ ≫ IsPreFibered.pullbackMap X.2 g =
+         Fiber.fiberInclusion.map m₂ ≫ IsPreFibered.pullbackMap X.2 g) : m₁ = m₂ := by
   apply Fiber.fiberInclusion.map_injective
-  exact IsStronglyCartesian.ext p g (IsPreFibered.pullbackMap X.property g) (g := 𝟙 V) h
+  exact IsStronglyCartesian.ext p g (IsPreFibered.pullbackMap X.2 g) (g := 𝟙 V) h
 
 /-! ## Coherences (Stacks 02XO) -/
 
@@ -404,8 +403,8 @@ because `(f ≫ g) ≫ h` and `f ≫ (g ≫ h)` are equal but not syntactically 
 chosen pullback objects are only equal up to `eqToHom`. -/
 theorem pullbackMap_congr {p : 𝒳 ⥤ 𝒮} [p.IsFibered] {U V : 𝒮} (X : p.Fiber U)
     {g g' : V ⟶ U} (h : g = g') :
-    IsPreFibered.pullbackMap X.property g
-      = eqToHom (by rw [h]) ≫ IsPreFibered.pullbackMap X.property g' := by
+    IsPreFibered.pullbackMap X.2 g
+      = eqToHom (by rw [h]) ≫ IsPreFibered.pullbackMap X.2 g' := by
   subst h
   simp
 
@@ -438,7 +437,7 @@ theorem pbMapComp_associator (p : 𝒳 ⥤ 𝒮) [p.IsFibered]
     pbMapComp_inv_app p f (g ≫ h), cmpUnderlying_fac,
     show (cartComp f.as.unop (g ≫ h).as.unop).proj X
       = (cartPullback (g ≫ h).as.unop).proj ((pbMap p f).toFunctor.obj X)
-          ≫ IsPreFibered.pullbackMap X.property f.as.unop from rfl]
+          ≫ IsPreFibered.pullbackMap X.2 f.as.unop from rfl]
   -- Cancel the `(g, h)`-comparison against its triangle, and expand what is left of it.
   rw [pbMapComp_inv_app p g h,
     ← Category.assoc (cmpUnderlying (cartComp g.as.unop h.as.unop)
@@ -446,24 +445,23 @@ theorem pbMapComp_associator (p : 𝒳 ⥤ 𝒮) [p.IsFibered]
     cmpUnderlying_fac,
     show (cartComp g.as.unop h.as.unop).proj ((pbMap p f).toFunctor.obj X)
       = IsPreFibered.pullbackMap ((fiberPullback g.as.unop).obj
-            ((pbMap p f).toFunctor.obj X)).property h.as.unop
-          ≫ IsPreFibered.pullbackMap ((pbMap p f).toFunctor.obj X).property g.as.unop from rfl]
+            ((pbMap p f).toFunctor.obj X)).2 h.as.unop
+          ≫ IsPreFibered.pullbackMap ((pbMap p f).toFunctor.obj X).2 g.as.unop from rfl]
   -- Slide the `h`-pullback of the `(f, g)`-comparison past the chosen lift of `h`.
   rw [Category.assoc (IsPreFibered.pullbackMap ((fiberPullback g.as.unop).obj
-        ((pbMap p f).toFunctor.obj X)).property h.as.unop),
+        ((pbMap p f).toFunctor.obj X)).2 h.as.unop),
     ← Category.assoc (Fiber.fiberInclusion.map
         (fiberPullbackMap h.as.unop ((pbMapComp p f g).hom.toNatTrans.app X)))
       (IsPreFibered.pullbackMap ((fiberPullback g.as.unop).obj
-        ((pbMap p f).toFunctor.obj X)).property h.as.unop),
+        ((pbMap p f).toFunctor.obj X)).2 h.as.unop),
     fiberPullbackMap_comm h.as.unop, pbMapComp_hom_app]
   -- Telescope the `(f, g)`- and then the `(f ≫ g, h)`-comparison against their triangles.
-  rw [show IsPreFibered.pullbackMap ((pbMap p f).toFunctor.obj X).property g.as.unop
-          ≫ IsPreFibered.pullbackMap X.property f.as.unop
+  rw [show IsPreFibered.pullbackMap ((pbMap p f).toFunctor.obj X).2 g.as.unop
+          ≫ IsPreFibered.pullbackMap X.2 f.as.unop
       = (cartComp f.as.unop g.as.unop).proj X from rfl,
-    Category.assoc
-        (IsPreFibered.pullbackMap ((fiberPullback (f ≫ g).as.unop).obj X).property h.as.unop),
+    Category.assoc (IsPreFibered.pullbackMap ((fiberPullback (f ≫ g).as.unop).obj X).2 h.as.unop),
     cmpUnderlying_fac,
-    show IsPreFibered.pullbackMap ((fiberPullback (f ≫ g).as.unop).obj X).property h.as.unop
+    show IsPreFibered.pullbackMap ((fiberPullback (f ≫ g).as.unop).obj X).2 h.as.unop
           ≫ (cartPullback (f ≫ g).as.unop).proj X
       = (cartComp (f ≫ g).as.unop h.as.unop).proj X from rfl,
     cmpUnderlying_fac]
@@ -488,12 +486,11 @@ theorem pbMapComp_left_unitor (p : 𝒳 ⥤ 𝒮) [p.IsFibered]
   simp only [eqToHom_refl, Category.id_comp]
   rw [pbMap_map, fiberPullbackMap_comm, pbMapId_hom_app,
     cmpUnderlying_cartPullback_cartId,
-    show IsPreFibered.pullbackMap ((fiberPullback (𝟙 b₀ : b₀ ⟶ b₀).as.unop).obj X).property
-        f.as.unop ≫
-        IsPreFibered.pullbackMap X.property (𝟙 b₀.as.unop)
+    show IsPreFibered.pullbackMap ((fiberPullback (𝟙 b₀ : b₀ ⟶ b₀).as.unop).obj X).2 f.as.unop ≫
+        IsPreFibered.pullbackMap X.2 (𝟙 b₀.as.unop)
       = (cartComp (𝟙 b₀ : b₀ ⟶ b₀).as.unop f.as.unop).proj X from rfl,
     cmpUnderlying_fac]
-  change IsPreFibered.pullbackMap X.property (𝟙 b₀ ≫ f).as.unop = _
+  change IsPreFibered.pullbackMap X.2 (𝟙 b₀ ≫ f).as.unop = _
   rw [pullbackMap_congr X (show ((𝟙 b₀ ≫ f).as.unop) = f.as.unop by simp)]
 
 /-- The right unitor coherence of the pullback pseudofunctor (the `map₂_right_unitor` field of
@@ -514,11 +511,11 @@ theorem pbMapComp_right_unitor (p : 𝒳 ⥤ 𝒮) [p.IsFibered]
     CategoryTheory.eqToHom_map, CategoryTheory.eqToHom_map, pbMapComp_hom_app]
   simp only [eqToHom_refl, Category.id_comp]
   rw [pbMapId_hom_app, cmpUnderlying_cartPullback_cartId,
-    show IsPreFibered.pullbackMap ((pbMap p f).toFunctor.obj X).property (𝟙 b₁.as.unop) ≫
-        IsPreFibered.pullbackMap X.property f.as.unop
+    show IsPreFibered.pullbackMap ((pbMap p f).toFunctor.obj X).2 (𝟙 b₁.as.unop) ≫
+        IsPreFibered.pullbackMap X.2 f.as.unop
       = (cartComp f.as.unop (𝟙 b₁ : b₁ ⟶ b₁).as.unop).proj X from rfl,
     cmpUnderlying_fac]
-  change IsPreFibered.pullbackMap X.property (f ≫ 𝟙 b₁).as.unop = _
+  change IsPreFibered.pullbackMap X.2 (f ≫ 𝟙 b₁).as.unop = _
   rw [pullbackMap_congr X (show ((f ≫ 𝟙 b₁).as.unop) = f.as.unop by simp)]
 
 /-- Statement 1 (Stacks 02XO).  The pullback pseudofunctor associated to a fibred category
@@ -567,7 +564,7 @@ theorem pullbackPseudofunctor_mapComp_compatible (p : 𝒳 ⥤ 𝒮) [p.IsFibere
     {U V W : LocallyDiscrete 𝒮ᵒᵖ} (φ : U ⟶ V) (γ : V ⟶ W) (X : ↑(pbObj p U)) :
     Fiber.fiberInclusion.map (((pullbackPseudofunctor p).mapComp φ γ).hom.toNatTrans.app X)
         ≫ (cartComp φ.as.unop γ.as.unop).proj X =
-      IsPreFibered.pullbackMap X.property (φ ≫ γ).as.unop := by
+      IsPreFibered.pullbackMap X.2 (φ ≫ γ).as.unop := by
   rw [pullbackPseudofunctor_mapComp, pbMapComp_hom_app]
   exact cmpUnderlying_fac _ _ _
 
@@ -582,7 +579,7 @@ theorem pbMapComp_uniq (p : 𝒳 ⥤ 𝒮) [p.IsFibered]
     (hθ : ∀ X : ↑(pbObj p U),
       Fiber.fiberInclusion.map (θ.hom.toNatTrans.app X) ≫
           (cartComp φ.as.unop γ.as.unop).proj X =
-        IsPreFibered.pullbackMap X.property (φ ≫ γ).as.unop) :
+        IsPreFibered.pullbackMap X.2 (φ ≫ γ).as.unop) :
     θ = pbMapComp p φ γ := by
   apply Iso.ext
   apply Cat.Hom₂.ext

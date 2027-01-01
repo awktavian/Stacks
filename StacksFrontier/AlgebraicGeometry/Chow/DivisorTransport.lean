@@ -83,7 +83,7 @@ theorem algebraicCycle_map_comp_relativeDimension (C : ChowSituation.{u}) {X Y Z
     refine finsum_mem_congr rfl fun x _ ↦ ?_
     by_cases hdim : wx x = wz (g.base (f.base x)) <;>
       simp [AlgebraicCycle.mapCoeff, hwfg, hdim]
-  change AlgebraicCycle.map g wy wz (AlgebraicCycle.map f wx wy c) z =
+  show AlgebraicCycle.map g wy wz (AlgebraicCycle.map f wx wy c) z =
     AlgebraicCycle.map (f ≫ g) wx wz c z
   rw [hmapf, hmapg, hmapfg]
   exact congrArg (fun d : AlgebraicCycle Z ℤ ↦ d z)
@@ -168,7 +168,7 @@ theorem properPushforwardKillsPrincipalDivisor_of_isClosedImmersion (C : ChowSit
       ((V.map p).subschemeι ≫ sY) φ hφ z).symm
   refine Or.inr ⟨hT, ?_, rationalFunctionsUnitsMulEquivOfIso φ g, ?_⟩
   · rwa [schemeDeltaDimension_of_iso C (V.subschemeι ≫ sX) ((V.map p).subschemeι ≫ sY) φ hφ]
-  set c := principalCycle V.subscheme ((rationalFunctionsEquivFunctionField V.subscheme).val
+  set c := principalCycle V.subscheme ((rationalFunctionsEquivFunctionField V.subscheme).1
     (g : rationalFunctions V.subscheme))
   refine (algebraicCycle_map_comp_relativeDimension C (V.subschemeι ≫ sX) sX sY V.subschemeι p
     rfl hp c).trans ?_

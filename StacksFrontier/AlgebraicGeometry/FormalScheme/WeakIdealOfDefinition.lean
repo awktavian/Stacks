@@ -84,11 +84,11 @@ structure IdealSheaf (X : LTRS.{u}) where
   ideal : (U : Opens X) → Ideal (X.presheaf.obj (op U)).α
   /-- Restriction carries the ideal of an open into the ideal of a smaller one. -/
   map_mem : ∀ {U V : Opens X} (h : V ≤ U) {s : (X.presheaf.obj (op U)).α},
-    s ∈ ideal U → (X.presheaf.map (homOfLE h).op).val s ∈ ideal V
+    s ∈ ideal U → (X.presheaf.map (homOfLE h).op).1 s ∈ ideal V
   /-- A section belonging to the ideal near every point of its domain belongs to it. -/
   mem_of_locally_mem : ∀ {U : Opens X} {s : (X.presheaf.obj (op U)).α},
     (∀ x ∈ U, ∃ (V : Opens X) (h : V ≤ U),
-        x ∈ V ∧ (X.presheaf.map (homOfLE h).op).val s ∈ ideal V) → s ∈ ideal U
+        x ∈ V ∧ (X.presheaf.map (homOfLE h).op).1 s ∈ ideal V) → s ∈ ideal U
 
 namespace IdealSheaf
 
@@ -129,10 +129,10 @@ topologically nilpotent is topologically nilpotent: the vertex carries the topol
 the projections. -/
 private theorem isTopologicallyNilpotent_of_isLimit {J : Type u} [Category.{u} J]
     {F : J ⥤ TopCommRingCat.{u}} {c : Cone F} (hc : IsLimit c) (x : c.pt.α)
-    (hx : ∀ j, IsTopologicallyNilpotent ((c.π.app j).val x)) :
+    (hx : ∀ j, IsTopologicallyNilpotent ((c.π.app j).1 x)) :
     IsTopologicallyNilpotent x := by
   have ht : (inferInstance : TopologicalSpace c.pt.α) =
-      ⨅ j, TopologicalSpace.induced ((c.π.app j).val : c.pt.α → (F.obj j).α) inferInstance :=
+      ⨅ j, TopologicalSpace.induced ((c.π.app j).1 : c.pt.α → (F.obj j).α) inferInstance :=
     TopCat.induced_of_isLimit ((forget₂ TopCommRingCat TopCat).mapCone c)
       (isLimitOfPreserves (forget₂ TopCommRingCat TopCat) hc)
   change Filter.Tendsto (x ^ ·) Filter.atTop (nhds (0 : c.pt.α))
@@ -146,7 +146,7 @@ private theorem isTopologicallyNilpotent_of_isLimit {J : Type u} [Category.{u} J
 is itself topologically nilpotent. -/
 private theorem isTopologicallyNilpotent_of_iSup {ι : Type u} (U : ι → Opens X)
     (x : (X.presheaf.obj (op (iSup U))).α)
-    (hx : ∀ i, IsTopologicallyNilpotent ((X.presheaf.map (homOfLE (le_iSup U i)).op).val x)) :
+    (hx : ∀ i, IsTopologicallyNilpotent ((X.presheaf.map (homOfLE (le_iSup U i)).op).1 x)) :
     IsTopologicallyNilpotent x := by
   obtain ⟨hc⟩ := X.IsSheaf.isSheafPairwiseIntersections U
   refine isTopologicallyNilpotent_of_isLimit hc x fun j => ?_
@@ -156,16 +156,16 @@ private theorem isTopologicallyNilpotent_of_iSup {ι : Type u} (U : ι → Opens
     | single i => exact hx i
     | pair i j =>
       have heq : (X.presheaf.map (homOfLE ((inf_le_left : U i ⊓ U j ≤ U i).trans
-            (le_iSup U i))).op).val x =
-          (X.presheaf.map (homOfLE (inf_le_left : U i ⊓ U j ≤ U i)).op).val
-            ((X.presheaf.map (homOfLE (le_iSup U i)).op).val x) := by
-        change (X.presheaf.map _).val x = ((X.presheaf.map _ ≫ X.presheaf.map _).val x)
+            (le_iSup U i))).op).1 x =
+          (X.presheaf.map (homOfLE (inf_le_left : U i ⊓ U j ≤ U i)).op).1
+            ((X.presheaf.map (homOfLE (le_iSup U i)).op).1 x) := by
+        change (X.presheaf.map _).1 x = ((X.presheaf.map _ ≫ X.presheaf.map _).1 x)
         rw [← X.presheaf.map_comp]
         rfl
       change IsTopologicallyNilpotent ((X.presheaf.map (homOfLE ((inf_le_left :
-        U i ⊓ U j ≤ U i).trans (le_iSup U i))).op).val x)
+        U i ⊓ U j ≤ U i).trans (le_iSup U i))).op).1 x)
       rw [heq]
-      exact IsTopologicallyNilpotent.map (X.presheaf.map _).property (hx i)
+      exact IsTopologicallyNilpotent.map (X.presheaf.map _).2 (hx i)
 
 /-- The ideal of sections over a finite union of opens is a weak ideal of definition as soon as
 the ideals of sections over the members are: it is cut out by finitely many open conditions, and
@@ -176,18 +176,18 @@ theorem isWeakIdealOfDefinition_iSup (I : IdealSheaf X) {ι : Type u} [Finite ι
     TopologicalRing.IsWeakIdealOfDefinition (I.ideal (iSup U)) := by
   have hmem (x : (X.presheaf.obj (op (iSup U))).α) :
       x ∈ I.ideal (iSup U) ↔
-        ∀ i, (X.presheaf.map (homOfLE (le_iSup U i)).op).val x ∈ I.ideal (U i) := by
+        ∀ i, (X.presheaf.map (homOfLE (le_iSup U i)).op).1 x ∈ I.ideal (U i) := by
     refine ⟨fun hx i => I.map_mem (le_iSup U i) hx, fun hx => I.mem_of_locally_mem fun y hy => ?_⟩
     obtain ⟨i, hi⟩ := Opens.mem_iSup.mp hy
     exact ⟨U i, le_iSup U i, hi, hx i⟩
   refine ⟨?_, fun x hx => isTopologicallyNilpotent_of_iSup U x fun i =>
     (hI i).2 _ (I.map_mem (le_iSup U i) hx)⟩
   have heq : (I.ideal (iSup U) : Set _) =
-      ⋂ i, ((X.presheaf.map (homOfLE (le_iSup U i)).op).val) ⁻¹' (I.ideal (U i) : Set _) := by
+      ⋂ i, ((X.presheaf.map (homOfLE (le_iSup U i)).op).1) ⁻¹' (I.ideal (U i) : Set _) := by
     ext x
     simp only [Set.mem_iInter, Set.mem_preimage, SetLike.mem_coe, hmem]
   rw [heq]
-  exact isOpen_iInter_of_finite fun i => (hI i).1.preimage (X.presheaf.map _).property
+  exact isOpen_iInter_of_finite fun i => (hI i).1.preimage (X.presheaf.map _).2
 
 /-- On a quasi-compact open the weak ideal-of-definition condition is local: if every point of
 `V` has a neighbourhood inside `V` over which the ideal of sections is a weak ideal of

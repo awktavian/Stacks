@@ -48,9 +48,6 @@ Stacks 07TH the cartesian `O`-modules then have kernels, and form an abelian cat
 * [Stacks Project, Tag 0D7K](https://stacks.math.columbia.edu/tag/0D7K)
 -/
 
-attribute [local instance]
-  CategoryTheory.SimplicialSiteSituation.cartesianModulePairFunctor_faithful
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Sites AlgebraicGeometry
@@ -138,11 +135,9 @@ namespace SimplicialSiteSituation
 variable (S : SimplicialSiteSituation.{u}) (O : Sheaf S.totalTopology CommRingCat.{u})
 
 /-- The pullback of sheaves of modules along a simplicial transition is additive. -/
-theorem componentModulePullback_additive {m n : SimplexCategory} (φ : m ⟶ n) :
+instance componentModulePullback_additive {m n : SimplexCategory} (φ : m ⟶ n) :
     (S.componentModulePullback O φ).Additive :=
   AlgebraicGeometry.RingedToposHom.pullbackModules_additive (S.transitionRingedToposHom O φ)
-
-attribute [local instance] CategoryTheory.SimplicialSiteSituation.componentModulePullback_additive
 
 /-- Naturality of the left identification of the cocycle condition. -/
 theorem glueModulesLeft_naturality {F F' : (S.componentRingedTopos O ⦋0⦌).Modules}
@@ -424,28 +419,19 @@ def forgetEqualizerForkIsLimit : IsLimit ((forget S O).mapCone (equalizerFork S 
       (kernelIsKernel (f.map - g.map)))
 
 /-- Forgetting to degree zero preserves the equalizer of two morphisms of pairs. -/
-theorem forget_preservesLimit_parallelPair : PreservesLimit (parallelPair f g) (forget S O) :=
+instance forget_preservesLimit_parallelPair : PreservesLimit (parallelPair f g) (forget S O) :=
   preservesLimit_of_preserves_limit_cone (equalizerForkIsLimit S O f g)
     (forgetEqualizerForkIsLimit S O f g)
 
-attribute [local instance]
-  CategoryTheory.SimplicialSiteSituation.CartesianModulePair.forget_preservesLimit_parallelPair
-
 omit f g in
 /-- Forgetting to degree zero preserves equalizers. -/
-theorem forget_preservesEqualizers :
+instance forget_preservesEqualizers :
     PreservesLimitsOfShape WalkingParallelPair (forget S O) where
   preservesLimit {K} := preservesLimit_of_iso_diagram _ (diagramIsoParallelPair K).symm
 
 end Equalizer
 
 end CartesianModulePair
-
-attribute [local instance]
-  CategoryTheory.SimplicialSiteSituation.CartesianModulePair.forget_preservesEqualizers
-
-attribute [local instance]
-  CategoryTheory.SimplicialSiteSituation.CartesianModulePair.forget_preservesLimit_parallelPair
 
 section Abelian
 
@@ -477,33 +463,33 @@ instance cartesianDegreeZero_reflectsIsomorphisms :
     exact isIso_of_reflects_iso f (S.cartesianModulePairFunctor O ⋙ CartesianModulePair.forget S O)
 
 /-- Cartesian modules are closed under coequalizers in `Mod(O)`. -/
-theorem isCartesianModule_isClosedUnderColimitsOfShape_parallelPair :
+instance isCartesianModule_isClosedUnderColimitsOfShape_parallelPair :
     ObjectProperty.IsClosedUnderColimitsOfShape (S.IsCartesianModule O) WalkingParallelPair :=
   S.isCartesianModule_isClosedUnderColimitsOfShape O WalkingParallelPair
 
-attribute [local instance]
-  CategoryTheory.SimplicialSiteSituation.isCartesianModule_isClosedUnderColimitsOfShape_parallelPair
-
 /-- Cartesian modules are closed under finite coproducts in `Mod(O)`. -/
-theorem isCartesianModule_isClosedUnderColimitsOfShape_discrete (n : ℕ) :
+instance isCartesianModule_isClosedUnderColimitsOfShape_discrete (n : ℕ) :
     ObjectProperty.IsClosedUnderColimitsOfShape (S.IsCartesianModule O) (Discrete (Fin n)) :=
   S.isCartesianModule_isClosedUnderColimitsOfShape O (Discrete (Fin n))
 
-attribute [local instance]
-  CategoryTheory.SimplicialSiteSituation.isCartesianModule_isClosedUnderColimitsOfShape_discrete
+/-- Cartesian modules have coequalizers, computed in `Mod(O)`. -/
+instance cartesianModuleSheaf_hasCoequalizers : HasCoequalizers (S.CartesianModuleSheaf O) :=
+  hasColimitsOfShape_of_hasColimitsOfShape_createsColimitsOfShape
+    (ObjectProperty.ι (S.IsCartesianModule O))
+
+/-- Cartesian modules have cokernels. -/
+instance cartesianModuleSheaf_hasCokernels : HasCokernels (S.CartesianModuleSheaf O) :=
+  hasCokernels_of_hasCoequalizers _
 
 /-- Cartesian modules have finite products: they are closed under finite coproducts in `Mod(O)`,
 which are biproducts. -/
-theorem cartesianModuleSheaf_hasFiniteProducts : HasFiniteProducts (S.CartesianModuleSheaf O) :=
+instance cartesianModuleSheaf_hasFiniteProducts : HasFiniteProducts (S.CartesianModuleSheaf O) :=
   have : HasFiniteCoproducts (S.CartesianModuleSheaf O) := ⟨fun _ =>
     hasColimitsOfShape_of_hasColimitsOfShape_createsColimitsOfShape
     (ObjectProperty.ι (S.IsCartesianModule O))⟩
   have : HasFiniteBiproducts (S.CartesianModuleSheaf O) :=
     HasFiniteBiproducts.of_hasFiniteCoproducts
   inferInstance
-
-attribute [local instance]
-  CategoryTheory.SimplicialSiteSituation.cartesianModuleSheaf_hasFiniteProducts
 
 /-- The degree-zero restriction of cartesian modules preserves coequalizers. -/
 instance cartesianDegreeZero_preservesCoequalizers :
@@ -525,13 +511,14 @@ variable [PreservesFiniteLimits (S.componentModulePullback O (SimplexCategory.δ
 instance cartesianModuleSheaf_hasEqualizers : HasEqualizers (S.CartesianModuleSheaf O) :=
   Adjunction.hasLimitsOfShape_of_equivalence (S.cartesianModulePairFunctor O)
 
+/-- Cartesian modules have kernels. -/
+instance cartesianModuleSheaf_hasKernels : HasKernels (S.CartesianModuleSheaf O) :=
+  hasKernels_of_hasEqualizers _
+
 /-- The degree-zero restriction of cartesian modules preserves equalizers. -/
-theorem cartesianDegreeZero_preservesEqualizers :
+instance cartesianDegreeZero_preservesEqualizers :
     PreservesLimitsOfShape WalkingParallelPair (S.cartesianDegreeZero O) :=
   preservesLimitsOfShape_of_natIso (S.cartesianDegreeZeroIso O)
-
-attribute [local instance]
-  CategoryTheory.SimplicialSiteSituation.cartesianDegreeZero_preservesEqualizers
 
 /-- The coimage-image comparison of a morphism of cartesian modules is an isomorphism: it is one
 after the degree-zero restriction, which preserves kernels and cokernels and reflects
@@ -565,11 +552,7 @@ The kernel of a morphism of pairs carries the restricted comparison isomorphism,
 condition lives on the degree-two component; it can be cancelled against the pullback of the
 kernel inclusion to the vertex `2` (through `δ²₁` or `δ²₀`) or to the vertex `0` (through `δ²₁`
 or `δ²₂`), which is a monomorphism as soon as one degree-two face is flat. -/
-@[stacks 0D7K "corrected form of the positive assertion, which is false as written (the \
-  source's hypothesis, flatness of f_{δ¹₁} and f_{δ¹₀} alone, does not suffice: see \
-  CategoryTheory.PointSimplicialSite.RatioCounterexample.exists_not_abelian_cartesianModuleSheaf\
-  ); with one of f_{δ²₀}, f_{δ²₁}, f_{δ²₂} flat as well the cartesian O-modules form an abelian \
-  category, with the additive structure of Mod(O)"]
+@[stacks 0D7K "corrected form of the positive assertion, which is false as written (the source's hypothesis, flatness of f_{δ¹₁} and f_{δ¹₀} alone, does not suffice: see CategoryTheory.PointSimplicialSite.RatioCounterexample.exists_not_abelian_cartesianModuleSheaf); with one of f_{δ²₀}, f_{δ²₁}, f_{δ²₂} flat as well the cartesian O-modules form an abelian category, with the additive structure of Mod(O)"]
 abbrev cartesianModuleSheafAbelian
     (h₁ : (S.transitionRingedToposHom O (SimplexCategory.δ (1 : Fin 2))).IsFlat)
     (h₀ : (S.transitionRingedToposHom O (SimplexCategory.δ (0 : Fin 2))).IsFlat)

@@ -103,7 +103,7 @@ theorem isThickening_residueField_and_not_isIdealOfDefinition [IsDomain A]
         (@Stacks.Thickenings.IsThickening : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS)))
       (formalSpectrumInclusion D (OrderDual.toDual J)) ∧
-      ¬ TopologicalRing.IsIdealOfDefinition J.val :=
+      ¬ TopologicalRing.IsIdealOfDefinition J.1 :=
   ⟨isThickening_residueField π hadic hrad D,
     not_isIdealOfDefinition_maximalIdeal π hval hπm hadic hnotfg⟩
 
@@ -151,7 +151,7 @@ theorem isThickening_residueField_not_from_idealOfDefinition
         (@Stacks.Thickenings.IsThickening : MorphismProperty Scheme.{0})
         (BigFppfOver.toScheme B S hS)))
       (formalSpectrumInclusion D (OrderDual.toDual J)) ∧
-      ¬ TopologicalRing.IsIdealOfDefinition J.val :=
+      ¬ TopologicalRing.IsIdealOfDefinition J.1 :=
   isThickening_residueField_and_not_isIdealOfDefinition (p : PadicComplexInt p)
     (isValuationRing p) (natCast_mem_maximalIdeal p) (isAdic_span_p p) (radical_span_p p)
     (not_fg_maximalIdeal p) D

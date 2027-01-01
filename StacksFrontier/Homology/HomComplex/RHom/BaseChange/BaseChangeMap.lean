@@ -626,7 +626,7 @@ private theorem transpose_theta (K L M : CochainComplex (ModuleCat R) ℤ) :
   apply GradedObject.Monoidal.tensorObj₃'_ext
   intro p q r h
   rw [GradedObject.Monoidal.ιTensorObj₃'_eq _ _ _ p q r n h (p + q) rfl]
-  change (ιTensorObj K (HomComplexR R M L) p q (p + q) rfl ▷ M.X r) ≫
+  show (ιTensorObj K (HomComplexR R M L) p q (p + q) rfl ▷ M.X r) ≫
       ιTensorObj (K ⊗ HomComplexR R M L) M (p + q) r n h ≫ _ =
     (ιTensorObj K (HomComplexR R M L) p q (p + q) rfl ▷ M.X r) ≫
       ιTensorObj (K ⊗ HomComplexR R M L) M (p + q) r n h ≫
@@ -638,19 +638,20 @@ private theorem transpose_theta (K L M : CochainComplex (ModuleCat R) ℤ) :
   apply ModuleCat.hom_ext
   apply TensorProduct.ext'
   intro z m
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => simp
   | add x y hx hy => simpa [TensorProduct.add_tmul] using congrArg₂ (· + ·) hx hy
   | tmul x φ =>
     change Cochain M L q at φ
-    change (Stacks.DerivedTensorHomDiagonal.chainTensorHomEquiv (K ⊗ HomComplexR R M L) M (K ⊗ L)
+    show (Stacks.DerivedTensorHomDiagonal.chainTensorHomEquiv (K ⊗ HomComplexR R M L) M (K ⊗ L)
       (Stacks.HomComplex.TensorHomComparison.theta K L M)).f n
       ((ιTensorObj (K ⊗ HomComplexR R M L) M (p + q) r n h)
         ((ιTensorObj K (HomComplexR R M L) p q (p + q) rfl (x ⊗ₜ[R] φ)) ⊗ₜ[R] m)) = _
     rw [Stacks.DerivedTensorHomDiagonal.chainTensorHomEquiv_apply]
-    change ((Stacks.HomComplex.TensorHomComparison.thetaDeg K L M (p + q))
+    show ((Stacks.HomComplex.TensorHomComparison.thetaDeg K L M (p + q))
       ((ιTensorObj K (HomComplexR R M L) p q (p + q) rfl).hom (x ⊗ₜ[R] φ))).v r n (by omega) m = _
     rw [Stacks.HomComplex.TensorHomComparison.theta_apply]
-    change (ιTensorObj K L p (n - p) n (by omega)) (x ⊗ₜ[R] φ.v r (n - p) (by omega) m) =
+    show (ιTensorObj K L p (n - p) n (by omega)) (x ⊗ₜ[R] φ.v r (n - p) (by omega) m) =
       (K ◁ Stacks.DerivedTensorHomDiagonal.chainTensorHomEquiv (HomComplexR R M L) M L (𝟙 _)).f n
         ((ιTensorObj K (HomComplexR R M L ⊗ M) p (q + r) n (by omega))
           (x ⊗ₜ[R] (ιTensorObj (HomComplexR R M L) M q r (q + r) rfl (φ ⊗ₜ[R] m))))
@@ -658,7 +659,7 @@ private theorem transpose_theta (K L M : CochainComplex (ModuleCat R) ℤ) :
       Stacks.DerivedTensorHomDiagonal.chainTensorHomEquiv_apply]
     have hn : n - p = q + r := by omega
     simp only [HomologicalComplex.id_f, ModuleCat.id_apply]
-    change (ιTensorObj K L p (n - p) n (by omega)).hom
+    show (ιTensorObj K L p (n - p) n (by omega)).hom
       (x ⊗ₜ[R] (φ.v r (n - p) (by omega)).hom m) =
         (ιTensorObj K L p (q + r) n (by omega)).hom
           (x ⊗ₜ[R] (φ.v r (q + r) (by omega)).hom m)

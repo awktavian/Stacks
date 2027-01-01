@@ -1,6 +1,5 @@
 module
 
-public import Mathlib.AlgebraicGeometry.PullbackCarrier
 public import StacksFrontier.AlgebraicGeometry.Morphisms.ProperCoproduct
 import StacksCore.Tactic.EgaSgaAttribute
 
@@ -96,8 +95,8 @@ theorem exists_finite_affineOpens_subset_of_isCompact {X : Scheme.{u}} (O : X.Op
     (fun W (_ : W ∈ {W : X.Opens | IsAffineOpen W ∧ W ≤ O}) => W.isOpen) hcov
   have : Finite b := hbfin.to_subtype
   obtain ⟨n, ⟨e⟩⟩ := Finite.exists_equiv_fin b
-  refine ⟨n, fun l => ((e.symm l : b) : X.Opens), fun l => (hb (e.symm l).property).1,
-    fun l => (hb (e.symm l).property).2, hbcov.trans ?_⟩
+  refine ⟨n, fun l => ((e.symm l : b) : X.Opens), fun l => (hb (e.symm l).2).1,
+    fun l => (hb (e.symm l).2).2, hbcov.trans ?_⟩
   rw [Set.biUnion_eq_iUnion]
   exact (e.symm.surjective.iUnion_comp fun W : b => ((W : X.Opens) : Set X)).ge
 
@@ -142,7 +141,7 @@ theorem exists_finite_affine_cover_preimage_pullback_fst {U V V' A Uj : Scheme.{
   have hrange : ∀ l, Set.range ((W l).ι ≫ π) ⊆ Set.range uj := by
     intro l x hx
     obtain ⟨y, rfl⟩ := hx
-    have hy : (W l).ι y ∈ (π ⁻¹ᵁ uj.opensRange : V'.Opens) := hWle l y.property
+    have hy : (W l).ι y ∈ (π ⁻¹ᵁ uj.opensRange : V'.Opens) := hWle l y.2
     rw [Scheme.Hom.comp_apply]
     exact hy
   refine ⟨n, fun l => pullback (α ≫ ϖ) ((W l).ι ≫ π),

@@ -24,8 +24,7 @@ Stacks 04RU carried as an explicit hypothesis,
 assumption: all three clauses of Stacks 04RU are proved in this library, clause (3) — the
 groupoid structure on the finite part together with its morphism to the given groupoid — in
 `StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/More/FinitePart/Groupoid.lean` at line 2036 and
-in `StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/More/FinitePart/GroupoidStructure.lean` at
-line 655, and
+in `StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/More/FinitePart/GroupoidStructure.lean` at line 655, and
 `AlgebraicGeometry.Space.finitePartSubgroupoid` discharges it.
 
 The scheme-to-space comparison the statement needs is
@@ -85,16 +84,16 @@ theorem identity_eq_of_idempotent {J : Type u} [Category.{v} J] (G : GroupoidInF
     (ha : G.compose T a a (hs.trans ht.symm) = a) : G.identity T x = a := by
   let e := G.evaluationArrowEquiv T x x
   let f : x ⟶ x := e.symm ⟨a, hs, ht⟩
-  have hf : (e f).val = a := congrArg Subtype.val (e.apply_symm_apply _)
+  have hf : (e f).1 = a := congrArg Subtype.val (e.apply_symm_apply _)
   have hff : f ≫ f = f := by
     refine e.injective (Subtype.ext ?_)
     dsimp only [e]
     rw [G.evaluationArrowEquiv_comp]
-    simpa only [show (G.evaluationArrowEquiv T x x f).val = a from hf] using ha
+    simpa only [show (G.evaluationArrowEquiv T x x f).1 = a from hf] using ha
   have hid : f = 𝟙 x := by
     apply (cancel_mono f).1
     simpa using hff
-  exact (congrArg (fun g => (e g).val) hid).symm.trans hf
+  exact (congrArg (fun g => (e g).1) hid).symm.trans hf
 
 end Deformation.GroupoidInFunctors
 
@@ -125,25 +124,25 @@ theorem contains_identityOnPoints_of_openFiniteSubgroupoid
   let T := Opposite.op p.siteObject
   let x : F.Evaluation T := p.value
   let a := F.identity T x
-  have hs : G.source.hom.app T a.val = p.value :=
-    (F.evaluationArrowEquiv T x x (𝟙 x)).property.1
-  have ht : G.target.hom.app T a.val = p.value :=
-    (F.evaluationArrowEquiv T x x (𝟙 x)).property.2
+  have hs : G.source.hom.app T a.1 = p.value :=
+    (F.evaluationArrowEquiv T x x (𝟙 x)).2.1
+  have ht : G.target.hom.app T a.1 = p.value :=
+    (F.evaluationArrowEquiv T x x (𝟙 x)).2.2
   have haa : F.compose T a a (hs.trans ht.symm) = a := by
     have hh := F.evaluationArrowEquiv_comp T (𝟙 x) (𝟙 x)
     rw [Category.id_comp] at hh
     exact hh.symm
-  have hid : G.toGroupoidInFunctors.identity T p.value = a.val :=
+  have hid : G.toGroupoidInFunctors.identity T p.value = a.1 :=
     Deformation.GroupoidInFunctors.identity_eq_of_idempotent G.toGroupoidInFunctors T
-      p.value a.val hs ht
+      p.value a.1 hs ht
       ((H.comp_restricts T ⟨(a, a), hs.trans ht.symm⟩).symm.trans
         (congrArg Subtype.val haa))
   refine ⟨Space.FieldValuedPoint.class C S hS H.arrows.toFunctor
     { carrier := p.carrier, field := p.field, contained := p.contained,
       toBase := p.toBase, value := a }, ?_⟩
-  change Space.FieldValuedPoint.class C S hS G.arrows.obj
+  show Space.FieldValuedPoint.class C S hS G.arrows.obj
     { carrier := p.carrier, field := p.field, contained := p.contained,
-      toBase := p.toBase, value := a.val } = _
+      toBase := p.toBase, value := a.1 } = _
   rw [← hid]
   rfl
 
@@ -164,8 +163,7 @@ projection and the universal finite open and closed subspace of `R ×_{s, U, g} 
 `StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/More/FinitePart/Groupoid.lean` at lines 277 and
 322, and clause (3) — the groupoid structure on that subspace and the morphism of groupoids to
 the given one — in the same file at line 2036 and in
-`StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/More/FinitePart/GroupoidStructure.lean` at
-line 655.  This structure packages what the
+`StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/More/FinitePart/GroupoidStructure.lean` at line 655.  This structure packages what the
 consumers below use, and `AlgebraicGeometry.Space.finitePartSubgroupoid` builds it. -/
 structure FinitePartSubgroupoid (G : GroupoidInAlgebraicSpaces C S hS B) where
   /-- The new space of objects `U'`. -/

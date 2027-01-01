@@ -17,8 +17,8 @@ of the chosen ones. Its module docstring records what is then still owed: *the q
 This file makes that reduction a theorem rather than a remark. It assembles the closure
 construction, the subsheaf, the directedness proved in
 `StacksFrontier/AlgebraicGeometry/CardinalGeneration/Filtered.lean`, and the colimit criterion of
-`StacksFrontier/AlgebraicGeometry/Properties/GabberResult/Colimit.lean` into a proof of **both**
-open assertions of Stacks 077N from exactly those two properties — and from nothing else. So the
+`StacksFrontier/AlgebraicGeometry/Properties/GabberResult/Colimit.lean` into a proof of **both** open
+assertions of Stacks 077N from exactly those two properties — and from nothing else. So the
 remaining obligation is now a pair of Lean propositions that can be stated, discharged and gated
 independently, and the rest of the tag is mechanized.
 
@@ -104,7 +104,7 @@ public theorem mem_range_submoduleHom_app (N : F.Submodule) (U : X.Opens) (t : �
     t ∈ Set.range ((submoduleHom F N).app U) ↔ t ∈ N.toSubmodule.obj (op U) := by
   constructor
   · rintro ⟨y, rfl⟩
-    exact y.property
+    exact y.2
   · intro ht
     exact ⟨(⟨t, ht⟩ : N.toSubmodule.obj (op U)), rfl⟩
 
@@ -122,18 +122,18 @@ public theorem mem_range_mk_arrow_app {M : X.Modules} (f : M ⟶ F) [Mono f] (U 
 
 /-- The family of sections of `F` which over an affine open `V` consists of the restriction of a
 fixed section `s` over `U`, when `V ≤ U`, and is empty otherwise. -/
-public def singletonFamily {U : X.affineOpens} (s : Γ(F, U.val)) (V : X.affineOpens) :
-    Set Γ(F, V.val) :=
-  {y | ∃ h : V.val ≤ U.val, F.presheaf.map (homOfLE h).op s = y}
+public def singletonFamily {U : X.affineOpens} (s : Γ(F, U.1)) (V : X.affineOpens) :
+    Set Γ(F, V.1) :=
+  {y | ∃ h : V.1 ≤ U.1, F.presheaf.map (homOfLE h).op s = y}
 
 /-- `singletonFamily` is empty or a singleton. -/
-public theorem subsingleton_singletonFamily {U : X.affineOpens} (s : Γ(F, U.val))
+public theorem subsingleton_singletonFamily {U : X.affineOpens} (s : Γ(F, U.1))
     (V : X.affineOpens) : (singletonFamily F s V).Subsingleton := by
   rintro y ⟨h1, rfl⟩ z ⟨h2, rfl⟩
   rfl
 
 /-- The fixed section itself belongs to `singletonFamily` over its own affine open. -/
-public theorem self_mem_singletonFamily {U : X.affineOpens} (s : Γ(F, U.val)) :
+public theorem self_mem_singletonFamily {U : X.affineOpens} (s : Γ(F, U.1)) :
     s ∈ singletonFamily F s U :=
   ⟨le_rfl, res_self F s⟩
 
@@ -148,7 +148,7 @@ public theorem isCompatible_top [F.IsQuasicoherent] :
   intro U W h
   dsimp only
   refine le_antisymm ?_ le_top
-  rw [← span_range_restrict_eq_top F U.property W.property h]
+  rw [← span_range_restrict_eq_top F U.2 W.2 h]
   refine Submodule.span_mono ?_
   rintro y ⟨m, rfl⟩
   exact ⟨m, trivial, rfl⟩
@@ -183,15 +183,15 @@ one still of size at most `κ`, `sheafSubmodule` turns that into a subsheaf, and
 public theorem exists_cardinalGeneratedQuasicoherentSubobject_of_section
     [F.IsQuasicoherent] {κ : Cardinal.{u}} (hκ : Cardinal.aleph0 ≤ κ)
     (hX : Cardinal.mk X.affineOpens ≤ κ)
-    (hqc : ∀ (N : ∀ V : X.affineOpens, Submodule Γ(X, V.val) Γ(F, V.val))
+    (hqc : ∀ (N : ∀ V : X.affineOpens, Submodule Γ(X, V.1) Γ(F, V.1))
       (hN : IsCompatible F N), (submoduleObj F (sheafSubmodule F N hN)).IsQuasicoherent)
-    (hbd : ∀ (T : ∀ V : X.affineOpens, Set Γ(F, V.val)), (∀ V, Cardinal.mk (T V) ≤ κ) →
-      ∀ hN : IsCompatible F (fun V ↦ Submodule.span Γ(X, V.val) (T V)),
+    (hbd : ∀ (T : ∀ V : X.affineOpens, Set Γ(F, V.1)), (∀ V, Cardinal.mk (T V) ≤ κ) →
+      ∀ hN : IsCompatible F (fun V ↦ Submodule.span Γ(X, V.1) (T V)),
         IsCardinalGenerated.{u, u, u}
-          (submoduleObj F (sheafSubmodule F (fun V ↦ Submodule.span Γ(X, V.val) (T V)) hN)) κ)
-    (U : X.affineOpens) (s : Γ(F, U.val)) :
+          (submoduleObj F (sheafSubmodule F (fun V ↦ Submodule.span Γ(X, V.1) (T V)) hN)) κ)
+    (U : X.affineOpens) (s : Γ(F, U.1)) :
     ∃ G : CardinalGeneratedQuasicoherentSubobject F κ,
-      s ∈ Set.range (G.obj.arrow.app U.val) := by
+      s ∈ Set.range (G.obj.arrow.app U.1) := by
   classical
   -- the one-element family containing `s`, of size at most one
   have hS : ∀ V, Cardinal.mk (singletonFamily F s V) ≤ κ := fun V ↦
@@ -199,8 +199,8 @@ public theorem exists_cardinalGeneratedQuasicoherentSubobject_of_section
   -- the closure construction enlarges it to a compatible family, still of size at most `κ`
   obtain ⟨T, hST, hT, hTcomp⟩ :=
     exists_bounded_compatible_family F hκ hX (singletonFamily F s) hS
-  set N : ∀ V : X.affineOpens, Submodule Γ(X, V.val) Γ(F, V.val) :=
-    fun V ↦ Submodule.span Γ(X, V.val) (T V) with hNdef
+  set N : ∀ V : X.affineOpens, Submodule Γ(X, V.1) Γ(F, V.1) :=
+    fun V ↦ Submodule.span Γ(X, V.1) (T V) with hNdef
   have hN : IsCompatible F N := isCompatible_span F T hTcomp
   -- the subsheaf it cuts out, read in `X.Modules`
   set M : X.Modules := submoduleObj F (sheafSubmodule F N hN) with hMdef
@@ -214,8 +214,8 @@ public theorem exists_cardinalGeneratedQuasicoherentSubobject_of_section
   · exact @isCardinalGenerated_of_epi _ _ _ _ _ _ _ _ _ (Subobject.underlyingIso f).inv
       (@CategoryTheory.IsIso.epi_of_iso _ _ _ _ _ (CategoryTheory.Iso.isIso_inv _)) _ hMgen
   · -- and `s` is a section of it over `U`, because it survived the closure
-    refine mem_range_mk_arrow_app F f U.val s ?_
-    refine (mem_range_submoduleHom_app F (sheafSubmodule F N hN) U.val s).mpr ?_
+    refine mem_range_mk_arrow_app F f U.1 s ?_
+    refine (mem_range_submoduleHom_app F (sheafSubmodule F N hN) U.1 s).mpr ?_
     have hmem : s ∈ N U := Submodule.subset_span (hST U (self_mem_singletonFamily F s))
     rw [obj_sheafSubmodule F N hN U]
     exact hmem
@@ -228,13 +228,13 @@ and the two hypotheses of the colimit criterion
 `Stacks.AlgebraicGeometry.CardinalGeneration.isColimit_cocone_of_exists_mem` are therefore reduced
 to the single statement above. -/
 public def isColimit_cardinalGeneratedQuasicoherentSubobjectCocone_of [F.IsQuasicoherent]
-    (hqc : ∀ (N : ∀ V : X.affineOpens, Submodule Γ(X, V.val) Γ(F, V.val))
+    (hqc : ∀ (N : ∀ V : X.affineOpens, Submodule Γ(X, V.1) Γ(F, V.1))
       (hN : IsCompatible F N), (submoduleObj F (sheafSubmodule F N hN)).IsQuasicoherent)
-    (hbd : ∀ (T : ∀ V : X.affineOpens, Set Γ(F, V.val)),
+    (hbd : ∀ (T : ∀ V : X.affineOpens, Set Γ(F, V.1)),
       (∀ V, Cardinal.mk (T V) ≤ cardinalBound X) →
-      ∀ hN : IsCompatible F (fun V ↦ Submodule.span Γ(X, V.val) (T V)),
+      ∀ hN : IsCompatible F (fun V ↦ Submodule.span Γ(X, V.1) (T V)),
         IsCardinalGenerated.{u, u, u}
-          (submoduleObj F (sheafSubmodule F (fun V ↦ Submodule.span Γ(X, V.val) (T V)) hN))
+          (submoduleObj F (sheafSubmodule F (fun V ↦ Submodule.span Γ(X, V.1) (T V)) hN))
           (cardinalBound X)) :
     IsColimit (cardinalGeneratedQuasicoherentSubobjectCocone F (cardinalBound X)) :=
   isColimit_cocone_of_exists_mem F (cardinalBound X)

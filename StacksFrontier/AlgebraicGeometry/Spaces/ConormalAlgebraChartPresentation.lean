@@ -89,7 +89,8 @@ theorem TensorProduct.exists_one_tmul_eq_of_surjective {R A M : Type*} [CommRing
     [CommRing A] [Algebra R A] [AddCommGroup M] [Module R M]
     (hψ : Function.Surjective (algebraMap R A)) (z : A ⊗[R] M) :
     ∃ m : M, (1 : A) ⊗ₜ[R] m = z := by
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => exact ⟨0, TensorProduct.tmul_zero _ _⟩
   | tmul a m =>
     obtain ⟨r, rfl⟩ := hψ a
     refine ⟨r • m, ?_⟩
@@ -133,7 +134,7 @@ theorem exists_mem_le_span_sup_sq (P : GradedPresentation R S c' 1 N) {c : ℕ}
     ∃ f : Fin c → R, (∀ k, f k ∈ P.J) ∧ P.J ≤ Ideal.span (Set.range f) ⊔ P.J ^ 2 := by
   classical
   choose a ha using fun k : Fin c => P.surjective_g (b k)
-  refine ⟨fun k => (a k : R), fun k => by simpa using (a k).property, fun x hx => ?_⟩
+  refine ⟨fun k => (a k : R), fun k => by simpa using (a k).2, fun x hx => ?_⟩
   have hx1 : x ∈ P.J ^ 1 := by rwa [pow_one]
   set t := P.g ⟨x, hx1⟩ with ht
   choose r hr using fun k : Fin c => P.surjective_ψ (b.repr t k)
@@ -168,7 +169,7 @@ attribute [local instance] AlgebraicGeometry.Space.isContinuous_smallBaseChange
 /-- **The kernel of pullback of regular functions to the base-changed chart is the kernel ideal
 sheaf.** -/
 theorem ker_chartDiagramRestrict_baseChangeChartDiagram (k : Z ⟶ X)
-    (hk : yoneda.relativelyRepresentable k.hom) (V : SmallEtale B S hS X.obj) :
+    (hk : yoneda.relativelyRepresentable k.hom) (V : SmallEtale B S hS X.1) :
     RingHom.ker (chartDiagramRestrict B S hS k (baseChangeChartDiagram B S hS k hk V)) =
       (kernelIdealSheaf B S hS k).obj (op V) := by
   rw [kernelIdealSheaf_obj, ker_structureSharp_eq B S hS k hk V,
@@ -177,47 +178,46 @@ theorem ker_chartDiagramRestrict_baseChangeChartDiagram (k : Z ⟶ X)
 
 /-- The base change of a chart along a closed immersion is a closed immersion of schemes. -/
 theorem isClosedImmersion_baseChangeChartDiagram_g (k : Z ⟶ X)
-    (hk : IsClosedImmersion B S hS k.hom) (V : SmallEtale B S hS X.obj) :
+    (hk : IsClosedImmersion B S hS k.hom) (V : SmallEtale B S hS X.1) :
     _root_.AlgebraicGeometry.IsClosedImmersion
       ((BigFppfOver.toScheme B S hS).map (baseChangeChartDiagram B S hS k hk.1 V).g) :=
-  hk.2 V.obj.hom (hk.1.fst V.obj.hom) (hk.1.snd V.obj.hom) (hk.1.isPullback V.obj.hom)
+  hk.2 V.1.hom (hk.1.fst V.1.hom) (hk.1.snd V.1.hom) (hk.1.isPullback V.1.hom)
 
 /-- **The base change of an affine chart along a closed immersion is affine, and pullback of
 regular functions onto it is surjective.** -/
 theorem isAffine_and_surjective_baseChangeChartDiagram (k : Z ⟶ X)
-    (hk : IsClosedImmersion B S hS k.hom) (V : SmallEtale B S hS X.obj)
+    (hk : IsClosedImmersion B S hS k.hom) (V : SmallEtale B S hS X.1)
     (hV : IsAffine (chartScheme V)) :
     IsAffine (chartScheme (baseChangeChartDiagram B S hS k hk.1 V).U) ∧
       Function.Surjective
         (chartDiagramRestrict B S hS k (baseChangeChartDiagram B S hS k hk.1 V)) := by
   have : _root_.AlgebraicGeometry.IsClosedImmersion
-      ((BigFppfOver.toScheme B S hS).map (hk.1.snd V.obj.hom)) :=
+      ((BigFppfOver.toScheme B S hS).map (hk.1.snd V.1.hom)) :=
     isClosedImmersion_baseChangeChartDiagram_g B S hS k hk V
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left) := hV
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left) := hV
   exact _root_.AlgebraicGeometry.IsClosedImmersion.isAffine_surjective_of_isAffine
-    ((BigFppfOver.toScheme B S hS).map (hk.1.snd V.obj.hom))
+    ((BigFppfOver.toScheme B S hS).map (hk.1.snd V.1.hom))
 
 /-! ### The sections of the powers of the kernel ideal sheaf over an affine chart -/
 
 /-- **Over an affine chart the sections of `𝓘ⁿ` are `𝓘(V)ⁿ`**, for the kernel ideal sheaf `𝓘` of
 a closed immersion. -/
 theorem sectionIdeal_kernelIdealSheafZPow_eq_pow (k : Z ⟶ X)
-    (hk : IsClosedImmersion B S hS k.hom) (V : SmallEtale B S hS X.obj)
+    (hk : IsClosedImmersion B S hS k.hom) (V : SmallEtale B S hS X.1)
     (hV : IsAffine (chartScheme V)) (n : ℕ) :
-    Stacks.Sites.sectionIdeal (O := (smallEtaleRingedSite B S hS X.obj X.property).O)
+    Stacks.Sites.sectionIdeal (O := (smallEtaleRingedSite B S hS X.1 X.2).O)
         (kernelIdealSheafZPow B S hS k (n : ℤ)) (op V) =
-      Stacks.Sites.sectionIdeal (O := (smallEtaleRingedSite B S hS X.obj X.property).O)
+      Stacks.Sites.sectionIdeal (O := (smallEtaleRingedSite B S hS X.1 X.2).O)
         (kernelIdealSheaf B S hS k) (op V) ^ n := by
   have hpow : kernelIdealSheafZPow B S hS k (n : ℤ) =
       idealPowSubmodule (kernelIdealSheaf B S hS k) n (SheafOfModules.unit
-        (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS X.obj X.property).O)) := by
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)) := by
     have h := SheafOfModules.idealSheafZPow_of_nonneg (kernelIdealSheaf B S hS k)
       (Int.natCast_nonneg n)
     rw [Int.toNat_natCast] at h
     exact h.trans (idealSheafPow_eq_idealPowSubmodule_ringSheaf B S hS X _ n)
   rw [hpow]
-  exact (chartSubmodule_idealPowSubmodule_eq_of_isAffine B S hS X.obj X.property
+  exact (chartSubmodule_idealPowSubmodule_eq_of_isAffine B S hS X.1 X.2
     (kernelIdealSheaf B S hS k) _ isCartesianOnAffineCharts_unit
     (isCartesianOnAffineCharts_kernelIdealSheaf B S hS k
       (isQuasiCompact_of_isClosedImmersion' B S hS hk)) n hV).trans (Ideal.mul_top _)
@@ -226,32 +226,32 @@ theorem sectionIdeal_kernelIdealSheafZPow_eq_pow (k : Z ⟶ X)
 
 section ClassMap
 
-variable (k : Z ⟶ X) (hk : IsClosedImmersion B S hS k.hom) (V : SmallEtale B S hS X.obj)
+variable (k : Z ⟶ X) (hk : IsClosedImmersion B S hS k.hom) (V : SmallEtale B S hS X.1)
   (hV : IsAffine (chartScheme V))
 
 /-- The ideal `I = 𝓘(V)` of functions on the chart `V` vanishing on `Z_V`. -/
-noncomputable abbrev conormalChartIdeal : Ideal (chartRing B S hS X.obj X.property V) :=
-  chartSectionIdeal B S hS X.obj X.property (kernelIdealSheaf B S hS k) V
+noncomputable abbrev conormalChartIdeal : Ideal (chartRing B S hS X.1 X.2 V) :=
+  chartSectionIdeal B S hS X.1 X.2 (kernelIdealSheaf B S hS k) V
 
 include hk hV in
 /-- Over an affine chart, every element of `Iⁿ` is a section of `𝓘ⁿ` over `V`. -/
-theorem mem_kernelIdealSheafZPow_of_mem_pow (n : ℕ) {x : chartRing B S hS X.obj X.property V}
+theorem mem_kernelIdealSheafZPow_of_mem_pow (n : ℕ) {x : chartRing B S hS X.1 X.2 V}
     (hx : x ∈ conormalChartIdeal B S hS k V ^ n) :
     x ∈ (kernelIdealSheafZPow B S hS k (n : ℤ)).obj (op V) := by
-  change x ∈ Stacks.Sites.sectionIdeal (O := (smallEtaleRingedSite B S hS X.obj X.property).O)
+  show x ∈ Stacks.Sites.sectionIdeal (O := (smallEtaleRingedSite B S hS X.1 X.2).O)
     (kernelIdealSheafZPow B S hS k (n : ℤ)) (op V)
   rwa [sectionIdeal_kernelIdealSheafZPow_eq_pow B S hS k hk V hV n]
 
 /-- The `n`-th power of the kernel ideal sheaf, as an `𝒪_X`-module in the spelling whose sections
 are modules over `AlgebraicGeometry.Space.chartRing`. -/
-noncomputable abbrev kernelPowModule (n : ℤ) : Modules.{u, u} B S hS X.obj X.property :=
+noncomputable abbrev kernelPowModule (n : ℤ) : Modules.{u, u} B S hS X.1 X.2 :=
   (kernelIdealSheafZPow B S hS k n).toSheafOfModules
 
 /-- The section of `𝓘ⁿ` over `V` determined by an element of `Iⁿ`. -/
 noncomputable def kernelIdealSheafZPowSection (n : ℕ)
     (x : ↥(conormalChartIdeal B S hS k V ^ n)) :
     (kernelPowModule B S hS k (n : ℤ)).val.obj (op V) :=
-  ⟨x.val, mem_kernelIdealSheafZPow_of_mem_pow B S hS k hk V hV n x.property⟩
+  ⟨x.1, mem_kernelIdealSheafZPow_of_mem_pow B S hS k hk V hV n x.2⟩
 
 /-- The section of `𝓘ⁿ` determined by an element of `Iⁿ` is additive in that element. -/
 theorem kernelIdealSheafZPowSection_add (n : ℕ) (x y : ↥(conormalChartIdeal B S hS k V ^ n)) :
@@ -283,7 +283,7 @@ theorem conormalChartClass_apply (n : ℕ) (x : ↥(conormalChartIdeal B S hS k 
   rfl
 
 /-- **The class map is semilinear over pullback of regular functions.** -/
-theorem conormalChartClass_smul (n : ℕ) (r : chartRing B S hS X.obj X.property V)
+theorem conormalChartClass_smul (n : ℕ) (r : chartRing B S hS X.1 X.2 V)
     (x : ↥(conormalChartIdeal B S hS k V ^ n)) :
     conormalChartClass B S hS k hk V hV n (r • x) =
       chartDiagramRestrict B S hS k (baseChangeChartDiagram B S hS k hk.1 V) r •
@@ -316,12 +316,11 @@ theorem exists_kernelIdealSheafZPowSection_eq (n : ℕ)
     (m : (kernelPowModule B S hS k (n : ℤ)).val.obj (op V)) :
     ∃ x : ↥(conormalChartIdeal B S hS k V ^ n),
       kernelIdealSheafZPowSection B S hS k hk V hV n x = m := by
-  have hm : (m.val : chartRing B S hS X.obj X.property V) ∈ conormalChartIdeal B S hS k V ^ n := by
-    have hm' : m.val ∈ Stacks.Sites.sectionIdeal (O :=
-        (smallEtaleRingedSite B S hS X.obj X.property).O)
-        (kernelIdealSheafZPow B S hS k (n : ℤ)) (op V) := m.property
+  have hm : (m.1 : chartRing B S hS X.1 X.2 V) ∈ conormalChartIdeal B S hS k V ^ n := by
+    have hm' : m.1 ∈ Stacks.Sites.sectionIdeal (O := (smallEtaleRingedSite B S hS X.1 X.2).O)
+        (kernelIdealSheafZPow B S hS k (n : ℤ)) (op V) := m.2
     rwa [sectionIdeal_kernelIdealSheafZPow_eq_pow B S hS k hk V hV n] at hm'
-  exact ⟨⟨m.val, hm⟩, Subtype.ext rfl⟩
+  exact ⟨⟨m.1, hm⟩, Subtype.ext rfl⟩
 
 /-- The base change comparison on a pure tensor `1 ⊗ s` is the chart section of `s`. -/
 theorem modulePullbackChartBaseChange_one_tmul_kernelPowModule (n : ℕ)
@@ -329,8 +328,8 @@ theorem modulePullbackChartBaseChange_one_tmul_kernelPowModule (n : ℕ)
     letI := chartDiagramAlgebra B S hS k (baseChangeChartDiagram B S hS k hk.1 V)
     modulePullbackChartBaseChange B S hS k (kernelPowModule B S hS k (n : ℤ))
         (baseChangeChartDiagram B S hS k hk.1 V)
-        ((1 : chartRing B S hS Z.obj Z.property (baseChangeChartDiagram B S hS k hk.1 V).U) ⊗ₜ[
-          chartRing B S hS X.obj X.property (baseChangeChartDiagram B S hS k hk.1 V).V] s) =
+        ((1 : chartRing B S hS Z.1 Z.2 (baseChangeChartDiagram B S hS k hk.1 V).U) ⊗ₜ[
+          chartRing B S hS X.1 X.2 (baseChangeChartDiagram B S hS k hk.1 V).V] s) =
       modulePullbackChartSection B S hS k (kernelPowModule B S hS k (n : ℤ))
         (baseChangeChartDiagram B S hS k hk.1 V) s :=
   let := chartDiagramAlgebra B S hS k (baseChangeChartDiagram B S hS k hk.1 V)
@@ -355,37 +354,37 @@ theorem kernelIdealSheafZPowSection_mem_smul_top_iff (n : ℕ)
     (x : ↥(conormalChartIdeal B S hS k V ^ n)) :
     kernelIdealSheafZPowSection B S hS k hk V hV n x ∈
         conormalChartIdeal B S hS k V •
-          (⊤ : Submodule (chartRing B S hS X.obj X.property V)
+          (⊤ : Submodule (chartRing B S hS X.1 X.2 V)
             ((kernelPowModule B S hS k (n : ℤ)).val.obj (op V))) ↔
-      (x : chartRing B S hS X.obj X.property V) ∈ conormalChartIdeal B S hS k V ^ (n + 1) := by
-  let φ : (kernelPowModule B S hS k (n : ℤ)).val.obj (op V) →ₗ[chartRing B S hS X.obj X.property V]
-      chartRing B S hS X.obj X.property V :=
-    { toFun := fun m => m.val
+      (x : chartRing B S hS X.1 X.2 V) ∈ conormalChartIdeal B S hS k V ^ (n + 1) := by
+  let φ : (kernelPowModule B S hS k (n : ℤ)).val.obj (op V) →ₗ[chartRing B S hS X.1 X.2 V]
+      chartRing B S hS X.1 X.2 V :=
+    { toFun := fun m => m.1
       map_add' := fun _ _ => rfl
       map_smul' := fun _ _ => rfl }
   have hrange : LinearMap.range φ = conormalChartIdeal B S hS k V ^ n := by
     refine le_antisymm ?_ fun y hy => ?_
     · rintro _ ⟨m, rfl⟩
       obtain ⟨x, rfl⟩ := exists_kernelIdealSheafZPowSection_eq B S hS k hk V hV n m
-      exact x.property
+      exact x.2
     · exact ⟨kernelIdealSheafZPowSection B S hS k hk V hV n ⟨y, hy⟩, rfl⟩
   exact mem_smul_top_iff_of_injective_range_eq_pow _ n φ (fun _ _ h => Subtype.ext h) hrange _
 
 /-- **The kernel of the class map is `Iⁿ⁺¹`.** -/
 theorem conormalChartClass_eq_zero_iff (n : ℕ) (x : ↥(conormalChartIdeal B S hS k V ^ n)) :
     conormalChartClass B S hS k hk V hV n x = 0 ↔
-      (x : chartRing B S hS X.obj X.property V) ∈ conormalChartIdeal B S hS k V ^ (n + 1) := by
+      (x : chartRing B S hS X.1 X.2 V) ∈ conormalChartIdeal B S hS k V ^ (n + 1) := by
   let := chartDiagramAlgebra B S hS k (baseChangeChartDiagram B S hS k hk.1 V)
   have h1 : conormalChartClass B S hS k hk V hV n x =
       modulePullbackChartBaseChange B S hS k (kernelPowModule B S hS k (n : ℤ))
         (baseChangeChartDiagram B S hS k hk.1 V)
-        ((1 : chartRing B S hS Z.obj Z.property (baseChangeChartDiagram B S hS k hk.1 V).U) ⊗ₜ[
-          chartRing B S hS X.obj X.property (baseChangeChartDiagram B S hS k hk.1 V).V]
+        ((1 : chartRing B S hS Z.1 Z.2 (baseChangeChartDiagram B S hS k hk.1 V).U) ⊗ₜ[
+          chartRing B S hS X.1 X.2 (baseChangeChartDiagram B S hS k hk.1 V).V]
           kernelIdealSheafZPowSection B S hS k hk V hV n x) :=
     (modulePullbackChartBaseChange_one_tmul_kernelPowModule B S hS k hk V n _).symm
   have h2 := TensorProduct.one_tmul_eq_zero_iff_of_surjective
-    (R := chartRing B S hS X.obj X.property (baseChangeChartDiagram B S hS k hk.1 V).V)
-    (A := chartRing B S hS Z.obj Z.property (baseChangeChartDiagram B S hS k hk.1 V).U)
+    (R := chartRing B S hS X.1 X.2 (baseChangeChartDiagram B S hS k hk.1 V).V)
+    (A := chartRing B S hS Z.1 Z.2 (baseChangeChartDiagram B S hS k hk.1 V).U)
     (M := (kernelPowModule B S hS k (n : ℤ)).val.obj
       (op (baseChangeChartDiagram B S hS k hk.1 V).V))
     (isAffine_and_surjective_baseChangeChartDiagram B S hS k hk V hV).2
@@ -394,8 +393,8 @@ theorem conormalChartClass_eq_zero_iff (n : ℕ) (x : ↥(conormalChartIdeal B S
     (baseChangeChartDiagram B S hS k hk.1 V)),
     (bijective_modulePullbackChartBaseChange_kernelPowModule B S hS k hk V hV n).1.eq_iff]
   have hker : RingHom.ker (algebraMap
-      (chartRing B S hS X.obj X.property (baseChangeChartDiagram B S hS k hk.1 V).V)
-      (chartRing B S hS Z.obj Z.property (baseChangeChartDiagram B S hS k hk.1 V).U)) =
+      (chartRing B S hS X.1 X.2 (baseChangeChartDiagram B S hS k hk.1 V).V)
+      (chartRing B S hS Z.1 Z.2 (baseChangeChartDiagram B S hS k hk.1 V).U)) =
       conormalChartIdeal B S hS k V :=
     ker_chartDiagramRestrict_baseChangeChartDiagram B S hS k hk.1 V
   rw [h2, hker]
@@ -404,11 +403,10 @@ theorem conormalChartClass_eq_zero_iff (n : ℕ) (x : ↥(conormalChartIdeal B S
 /-- **The graded presentation of `𝒞_{Z/X,n}(Z_V)` by the `n`-th power of `I = 𝓘(V)`**, for a
 finite generating sequence `f` of `I`: the class map `Iⁿ ⟶ 𝒞_{Z/X,n}(Z_V)` is surjective, has
 kernel `Iⁿ⁺¹` and is semilinear over the surjection `𝒪_X(V) ⟶ 𝒪_Z(Z_V)` with kernel `I`. -/
-noncomputable def conormalChartPresentation {c : ℕ} (f : Fin c →
-    chartRing B S hS X.obj X.property V)
+noncomputable def conormalChartPresentation {c : ℕ} (f : Fin c → chartRing B S hS X.1 X.2 V)
     (hf : conormalChartIdeal B S hS k V = Ideal.span (Set.range f)) (n : ℕ) :
-    Stacks.RingTheory.QuasiRegular.GradedPresentation (chartRing B S hS X.obj X.property V)
-      (chartRing B S hS Z.obj Z.property (baseChangeChartDiagram B S hS k hk.1 V).U) c n
+    Stacks.RingTheory.QuasiRegular.GradedPresentation (chartRing B S hS X.1 X.2 V)
+      (chartRing B S hS Z.1 Z.2 (baseChangeChartDiagram B S hS k hk.1 V).U) c n
       (((modulePullback B S hS k).obj (kernelPowModule B S hS k (n : ℤ))).val.obj
         (op (baseChangeChartDiagram B S hS k hk.1 V).U)) where
   f := f
@@ -428,7 +426,7 @@ end ClassMap
 
 section Mul
 
-variable (k : Z ⟶ X) (hk : yoneda.relativelyRepresentable k.hom) (V : SmallEtale B S hS X.obj)
+variable (k : Z ⟶ X) (hk : yoneda.relativelyRepresentable k.hom) (V : SmallEtale B S hS X.1)
 
 /-- **The chart sections of the conormal algebra multiply as the sections of the powers of the
 kernel ideal sheaf do**, read through an equality of degrees: over the base-changed chart, the
@@ -464,7 +462,7 @@ end Mul
 
 section Generation
 
-variable (k : Z ⟶ X) (hk : IsClosedImmersion B S hS k.hom) (V : SmallEtale B S hS X.obj)
+variable (k : Z ⟶ X) (hk : IsClosedImmersion B S hS k.hom) (V : SmallEtale B S hS X.1)
   (hV : IsAffine (chartScheme V))
   (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS Z))
   (Φ : SheafOfModules.GradedAlgebra.UnitalHom A (conormalAlgebra B S hS k))
@@ -477,14 +475,14 @@ noncomputable def toKernelPowPullback (m : ℤ) :
 
 /-- The multiplication of the conormal algebra, with source and target spelled as inverse images
 of powers of the kernel ideal sheaf. -/
-noncomputable def kernelPowPullbackMul (i j : ℤ) (W : (SmallEtale B S hS Z.obj)ᵒᵖ) :
+noncomputable def kernelPowPullbackMul (i j : ℤ) (W : (SmallEtale B S hS Z.1)ᵒᵖ) :
     ((modulePullback B S hS k).obj (kernelPowModule B S hS k i)).val.obj W →
       ((modulePullback B S hS k).obj (kernelPowModule B S hS k j)).val.obj W →
         ((modulePullback B S hS k).obj (kernelPowModule B S hS k (i + j))).val.obj W :=
   fun x y => ((conormalAlgebra B S hS k).mul i j).app W x y
 
 /-- The degreewise components of a homomorphism into the conormal algebra are multiplicative. -/
-theorem toKernelPowPullback_map_mul (i j : ℤ) (W : (SmallEtale B S hS Z.obj)ᵒᵖ)
+theorem toKernelPowPullback_map_mul (i j : ℤ) (W : (SmallEtale B S hS Z.1)ᵒᵖ)
     (x : (A.piece i).val.obj W) (y : (A.piece j).val.obj W) :
     (toKernelPowPullback B S hS k A Φ (i + j)).val.app W ((A.mul i j).app W x y) =
       kernelPowPullbackMul B S hS k i j W ((toKernelPowPullback B S hS k A Φ i).val.app W x)
@@ -492,7 +490,7 @@ theorem toKernelPowPullback_map_mul (i j : ℤ) (W : (SmallEtale B S hS Z.obj)�
   Φ.map_mul i j W x y
 
 /-- The degreewise components commute with transport along an equality of degrees. -/
-theorem toKernelPowPullback_eqToHom {i j : ℤ} (h : i = j) (W : (SmallEtale B S hS Z.obj)ᵒᵖ)
+theorem toKernelPowPullback_eqToHom {i j : ℤ} (h : i = j) (W : (SmallEtale B S hS Z.1)ᵒᵖ)
     (y : (A.piece i).val.obj W) :
     (eqToHom (congrArg (fun m => (modulePullback B S hS k).obj (kernelPowModule B S hS k m))
         h)).val.app W ((toKernelPowPullback B S hS k A Φ i).val.app W y) =
@@ -584,7 +582,7 @@ theorem surjective_toKernelPowPullback_app
 
 /-- The function `1` lies in `I⁰`. -/
 theorem one_mem_conormalChartIdeal_pow_zero :
-    (1 : chartRing B S hS X.obj X.property V) ∈ conormalChartIdeal B S hS k V ^ 0 := by
+    (1 : chartRing B S hS X.1 X.2 V) ∈ conormalChartIdeal B S hS k V ^ 0 := by
   simp
 
 /-- **The class of `1` in degree zero is the unit of the conormal algebra.**  The unit `u` of the

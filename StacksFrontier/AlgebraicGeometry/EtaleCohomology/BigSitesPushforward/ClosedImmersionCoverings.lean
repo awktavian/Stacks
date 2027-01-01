@@ -99,7 +99,7 @@ private theorem etale_affine_lifting
     simp only [RingEquiv.apply_symm_apply, e₀, RingEquiv.trans_apply,
       Ideal.quotEquivOfEq_mk, RingHom.quotientKerEquivOfSurjective_apply_mk]
     symm
-    change ψ (algebraMap A C a) = algebraMap B S (b (Ideal.Quotient.mk I a))
+    show ψ (algebraMap A C a) = algebraMap B S (b (Ideal.Quotient.mk I a))
     rw [AlgHom.commutes]
     rfl
 
@@ -139,28 +139,28 @@ private theorem smooth_affine_lifting :
       A (A ⧸ I) Ideal.Quotient.mk_surjective B
   refine ⟨s, Subtype.val, by simpa using hs, ?_⟩
   intro j
-  obtain ⟨C, hC, hAlg, hStd, ⟨F⟩⟩ := hs' j.val j.property
+  obtain ⟨C, hC, hAlg, hStd, ⟨F⟩⟩ := hs' j.1 j.2
   let : CommRing C := hC
   let : Algebra A C := hAlg
   let : Algebra.IsStandardSmooth A C := hStd
   let q : A →+* C := algebraMap A C
   let G := Algebra.TensorProduct.quotIdealMapEquivQuotTensor (A := A) C I
-  let e : Localization.Away j.val ≃+* C ⧸ Ideal.map q I :=
+  let e : Localization.Away j.1 ≃+* C ⧸ Ideal.map q I :=
     F.toRingEquiv.trans G.symm.toRingEquiv
   refine ⟨C, hC, q, ?_, e, ?_⟩
   · exact ringMapHasTopology_algebraMap .smooth inferInstance
   · intro a
     apply G.injective
     simp only [e, RingEquiv.trans_apply]
-    change G (G.symm (F (algebraMap B (Localization.Away j.val)
+    show G (G.symm (F (algebraMap B (Localization.Away j.1)
         (algebraMap (A ⧸ I) B (Ideal.Quotient.mk I a))))) = G _
     rw [AlgEquiv.apply_symm_apply]
     calc
-      F (algebraMap B (Localization.Away j.val)
+      F (algebraMap B (Localization.Away j.1)
           (algebraMap (A ⧸ I) B (Ideal.Quotient.mk I a))) =
           algebraMap (A ⧸ I) (TensorProduct A (A ⧸ I) C)
             (Ideal.Quotient.mk I a) := by
-        rw [← IsScalarTower.algebraMap_apply (A ⧸ I) B (Localization.Away j.val)]
+        rw [← IsScalarTower.algebraMap_apply (A ⧸ I) B (Localization.Away j.1)]
         exact F.commutes _
       _ = G (Ideal.Quotient.mk (Ideal.map q I) (q a)) := by
         have hq : Ideal.Quotient.mk (Ideal.map q I) (q a) =
@@ -207,9 +207,9 @@ public theorem exists_syntomic_zariskiCover_baseChange_of_isClosedImmersion
   let : Algebra.Syntomic (A ⧸ I) B := hb
   obtain ⟨s, hs, hloc⟩ :=
     Algebra.Syntomic.exists_span_eq_top_algEquiv_quotient (R := A) (S := B) I
-  refine ⟨{g // g ∈ s}, (·.val), by simpa using hs, ?_⟩
+  refine ⟨{g // g ∈ s}, (·.1), by simpa using hs, ?_⟩
   intro g
-  obtain ⟨T, hT, hAlg, hrgci, ⟨e⟩⟩ := hloc g.val g.property
+  obtain ⟨T, hT, hAlg, hrgci, ⟨e⟩⟩ := hloc g.1 g.2
   let : CommRing T := hT
   let : Algebra A T := hAlg
   let q : A →+* T := algebraMap A T
@@ -219,12 +219,12 @@ public theorem exists_syntomic_zariskiCover_baseChange_of_isClosedImmersion
   · intro a
     apply e.injective
     calc
-      e (e.symm (algebraMap B (Localization.Away g.val)
+      e (e.symm (algebraMap B (Localization.Away g.1)
         (b (Ideal.Quotient.mk I a)))) =
-          algebraMap B (Localization.Away g.val) (b (Ideal.Quotient.mk I a)) := e.apply_symm_apply _
-      _ = algebraMap B (Localization.Away g.val) (algebraMap A B a) := rfl
-      _ = algebraMap A (Localization.Away g.val) a :=
-        (IsScalarTower.algebraMap_apply A B (Localization.Away g.val) a).symm
+          algebraMap B (Localization.Away g.1) (b (Ideal.Quotient.mk I a)) := e.apply_symm_apply _
+      _ = algebraMap B (Localization.Away g.1) (algebraMap A B a) := rfl
+      _ = algebraMap A (Localization.Away g.1) a :=
+        (IsScalarTower.algebraMap_apply A B (Localization.Away g.1) a).symm
       _ = e (Ideal.Quotient.mk (Ideal.map q I) (q a)) := by
         symm
         simp [q]

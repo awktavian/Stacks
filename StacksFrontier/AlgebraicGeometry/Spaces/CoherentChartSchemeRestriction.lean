@@ -105,14 +105,14 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (M : SheafOfModules.{u} (structureRingSheaf B S hS X))
 
 /-- The object of the big fppf site over `S` underlying an étale chart of `X`. -/
-noncomputable abbrev chartFppfObject (V : SmallEtale B S hS X.obj) : BigFppfOver B S hS :=
-  (SmallEtale.toOver B S hS X.obj).obj V
+noncomputable abbrev chartFppfObject (V : SmallEtale B S hS X.1) : BigFppfOver B S hS :=
+  (SmallEtale.toOver B S hS X.1).obj V
 
 /-- The étale chart of `X` which a Zariski open `W` of the chart's scheme becomes under the
 comparison equivalences of Stacks 04M0 and of the representable case of Stacks 03ED. -/
-noncomputable abbrev openChartOfComparison (V : SmallEtale B S hS X.obj)
-    (W : (chartScheme V).Opens) : SmallEtale B S hS X.obj :=
-  ((SmallEtale.chartLocalizationEquivalence B S hS X.obj V).functor.obj
+noncomputable abbrev openChartOfComparison (V : SmallEtale B S hS X.1)
+    (W : (chartScheme V).Opens) : SmallEtale B S hS X.1 :=
+  ((SmallEtale.chartLocalizationEquivalence B S hS X.1 V).functor.obj
     ((representedSmallEtaleEquivalence B S hS (chartFppfObject B S hS X V)).inverse.obj
       (_root_.AlgebraicGeometry.SmallEtale.opensObj (associatedBigEtaleSite B)
         (chartScheme V) (chartFppfObject B S hS X V).left.property W))).left
@@ -120,24 +120,24 @@ noncomputable abbrev openChartOfComparison (V : SmallEtale B S hS X.obj)
 /-- **At the whole chart, the comparison equivalences give back the chart.**  The étale chart of
 `X` attached by `AlgebraicGeometry.Space.openChartOfComparison` to the open `⊤` of the chart's
 scheme is isomorphic to the chart itself. -/
-noncomputable def openChartOfComparisonTopIso (V : SmallEtale B S hS X.obj) :
+noncomputable def openChartOfComparisonTopIso (V : SmallEtale B S hS X.1) :
     openChartOfComparison B S hS X V ⊤ ≅ V :=
   (Over.forget V).mapIso
     ((((_root_.AlgebraicGeometry.SmallEtale.isTerminalOpensObjTop (associatedBigEtaleSite B)
         (chartScheme V) (chartFppfObject B S hS X V).left.property).isTerminalObj
           (representedSmallEtaleEquivalence B S hS
             (chartFppfObject B S hS X V)).inverse _).isTerminalObj
-          (SmallEtale.chartLocalizationEquivalence B S hS X.obj V).functor _).uniqueUpToIso
+          (SmallEtale.chartLocalizationEquivalence B S hS X.1 V).functor _).uniqueUpToIso
       Over.mkIdTerminal)
 
 /-- The scheme of the chart attached to the whole of a chart's scheme is affine as soon as the
 chart's scheme is. -/
-theorem isAffine_chartScheme_openChartOfComparison_top (V : SmallEtale B S hS X.obj)
+theorem isAffine_chartScheme_openChartOfComparison_top (V : SmallEtale B S hS X.1)
     (hV : IsAffine (chartScheme V)) :
     IsAffine (chartScheme (openChartOfComparison B S hS X V ⊤)) :=
   have : IsIso (openChartOfComparisonTopIso B S hS X V).hom := Iso.isIso_hom _
-  have : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj V) := hV
-  IsAffine.of_isIso ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).map
+  have : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj V) := hV
+  IsAffine.of_isIso ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).map
     (openChartOfComparisonTopIso B S hS X V).hom)
 
 end AlgebraicGeometry.Space
@@ -192,7 +192,7 @@ theorem bijective_reindexBackSharp_app (e : C' ≌ C)
     (R : CategoryTheory.Sheaf J RingCat.{w}) (A : C) :
     Function.Bijective ((reindexBackSharp (J' := J') e R).hom.app (Opposite.op A)).hom := by
   have : IsIso ((reindexBackSharp (J' := J') e R).hom.app (Opposite.op A)) := by
-    change IsIso (R.obj.map (e.counit.app A).op)
+    show IsIso (R.obj.map (e.counit.app A).op)
     infer_instance
   exact ConcreteCategory.bijective_of_isIso
     ((reindexBackSharp (J' := J') e R).hom.app (Opposite.op A))
@@ -237,7 +237,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 an affine étale chart, the global sections of the `AlgebraicGeometry.Scheme.Modules` which `M`
 becomes on the chart's scheme form a finite module over the global functions of that scheme. -/
 theorem moduleFinite_sectionsTop_chartSchemeModule
-    (hM : IsCoherent B S hS X.obj X.property M) (V : SmallEtale B S hS X.obj)
+    (hM : IsCoherent B S hS X.1 X.2 M) (V : SmallEtale B S hS X.1)
     (hV : IsAffine (chartScheme V)) :
     Module.Finite ((chartScheme V).ringCatSheaf.obj.obj (op (⊤ : (chartScheme V).Opens)))
       ((chartSchemeModule B S hS X M hM.toIsQuasicoherentOnSite V).val.obj
@@ -245,18 +245,18 @@ theorem moduleFinite_sectionsTop_chartSchemeModule
   let T := _root_.AlgebraicGeometry.SmallEtale.opensObj (associatedBigEtaleSite B)
     (chartScheme V) (chartFppfObject B S hS X V).left.property ⊤
   let R := (representedSmallEtaleEquivalence B S hS (chartFppfObject B S hS X V)).inverse.obj T
-  have h0 := moduleFinite_sections_of_isCoherent B S hS X.obj X.property M hM
+  have h0 := moduleFinite_sections_of_isCoherent B S hS X.1 X.2 M hM
     (isAffine_chartScheme_openChartOfComparison_top B S hS X V hV)
   have h1 := Stacks.SheafOfModules.moduleFinite_sections_pushforward
     (𝟙 ((structureRingSheaf B S hS X).over V)) M
-    ((SmallEtale.chartLocalizationEquivalence B S hS X.obj V).functor.obj R)
+    ((SmallEtale.chartLocalizationEquivalence B S hS X.1 V).functor.obj R)
     (fun x => ⟨x, rfl⟩) h0
   have h2 := @Stacks.SheafOfModules.moduleFinite_sections_pushforward
-    (SmallEtale B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V))) inferInstance
+    (SmallEtale B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V))) inferInstance
     (Over V) inferInstance
-    (SmallEtale.topology B S hS (chartSpace B S hS X V).obj)
-    ((SmallEtale.topology B S hS X.obj).over V)
-    (SmallEtale.chartLocalizationEquivalence B S hS X.obj V).functor
+    (SmallEtale.topology B S hS (chartSpace B S hS X V).1)
+    ((SmallEtale.topology B S hS X.1).over V)
+    (SmallEtale.chartLocalizationEquivalence B S hS X.1 V).functor
     (chartStructureRingSheaf B S hS X V) ((structureRingSheaf B S hS X).over V)
     (isContinuous_chartLocalization_chartSpace B S hS X V)
     (𝟙 (chartStructureRingSheaf B S hS X V)) (M.over V)
@@ -279,8 +279,8 @@ theorem moduleFinite_sectionsTop_chartSchemeModule
     (chartSchemeModuleIsoRestrictModule B S hS X M hM.toIsQuasicoherentOnSite V) ⊤ h4
 
 /-- **The chart restriction of a coherent module is of finite type on an affine chart.** -/
-theorem isFiniteType_chartSchemeModule (hM : IsCoherent B S hS X.obj X.property M)
-    (V : SmallEtale B S hS X.obj) (hV : IsAffine (chartScheme V)) :
+theorem isFiniteType_chartSchemeModule (hM : IsCoherent B S hS X.1 X.2 M)
+    (V : SmallEtale B S hS X.1) (hV : IsAffine (chartScheme V)) :
     SheafOfModules.IsFiniteType (chartSchemeModule B S hS X M hM.toIsQuasicoherentOnSite V) :=
   have _hq : SheafOfModules.IsQuasicoherent
       (chartSchemeModule B S hS X M hM.toIsQuasicoherentOnSite V) :=
@@ -294,8 +294,8 @@ theorem isFiniteType_chartSchemeModule (hM : IsCoherent B S hS X.obj X.property 
 
 /-- **The chart restriction of a coherent module on an algebraic space is coherent over a
 Noetherian affine chart.** -/
-theorem isCoherent_chartSchemeModule (hM : IsCoherent B S hS X.obj X.property M)
-    (V : SmallEtale B S hS X.obj) (hV : IsNoetherianAffineChart B S hS X.obj V) :
+theorem isCoherent_chartSchemeModule (hM : IsCoherent B S hS X.1 X.2 M)
+    (V : SmallEtale B S hS X.1) (hV : IsNoetherianAffineChart B S hS X.1 V) :
     SheafOfModules.IsCoherent (chartSchemeModule B S hS X M hM.toIsQuasicoherentOnSite V) :=
   have haff : IsAffine (chartScheme V) := hV.1
   have hln : IsLocallyNoetherian (chartScheme V) :=
@@ -316,11 +316,11 @@ affine chart.** There is an étale chart whose underlying scheme is affine with 
 of global sections, which is surjective on points, and on which the chart restriction of a
 coherent `𝒪_X`-module is a coherent `AlgebraicGeometry.Scheme.Modules`. -/
 theorem exists_surjective_isNoetherianAffineChart_isCoherent_chartSchemeModule
-    (hZ : B.Contains (⊤_ Scheme.{u})) (hN : IsNoetherian B S hS hZ X.obj)
-    (hM : IsCoherent B S hS X.obj X.property M) :
-    ∃ V : SmallEtale B S hS X.obj, IsNoetherianAffineChart B S hS X.obj V ∧
+    (hZ : B.Contains (⊤_ Scheme.{u})) (hN : IsNoetherian B S hS hZ X.1)
+    (hM : IsCoherent B S hS X.1 X.2 M) :
+    ∃ V : SmallEtale B S hS X.1, IsNoetherianAffineChart B S hS X.1 V ∧
       Function.Surjective (pointsMap B S hS
-          (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V)) V.obj.hom) ∧
+          (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V)) V.1.hom) ∧
         SheafOfModules.IsCoherent
           (chartSchemeModule B S hS X M hM.toIsQuasicoherentOnSite V) := by
   obtain ⟨V, hV, -, hsurj⟩ := exists_surjective_isNoetherianAffineChart B S hS hZ X hN

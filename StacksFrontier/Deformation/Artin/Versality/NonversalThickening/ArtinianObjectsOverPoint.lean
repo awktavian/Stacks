@@ -36,6 +36,7 @@ namespace Deformation.Artin
 universe u v w
 
 attribute [local implicit_reducible] Functor.Fiber Functor.Fiber.fiberInclusion
+attribute [local instance_reducible] CategoryTheory.Over.post
 attribute [local instance] Deformation.Artin.residueFieldAlgebra
 attribute [local instance_reducible] AlgebraicGeometry.Scheme.residueField
 
@@ -88,7 +89,7 @@ theorem exists_cartesian_iso_lift
   have hm : p.IsStronglyCartesian e.inv m := c.isStronglyCartesian e.inv xf
   let : IsIso e.inv := inferInstance
   have hmi : IsIso m := Functor.IsStronglyCartesian.isIso_of_base_isIso p e.inv m
-  exact ⟨yf.val, yf.property, m, hm.toIsHomLift, hmi⟩
+  exact ⟨yf.1, yf.2, m, hm.toIsHomLift, hmi⟩
 
 /-- In a category fibred in groupoids, every arrow is Cartesian.  This is the transport
 fact needed to compare the supplied Artinian obstruction with its successive chosen pullbacks. -/
@@ -218,7 +219,7 @@ theorem artinianLocalAlgOverMap_comp
       artinianLocalAlgOverMap B S hS sMap hA hD (f ≫ g) := by
   apply Over.OverMorphism.ext
   apply ObjectProperty.hom_ext
-  change Spec.map (CommRingCat.ofHom g.hom.toRingHom) ≫
+  show Spec.map (CommRingCat.ofHom g.hom.toRingHom) ≫
       Spec.map (CommRingCat.ofHom f.hom.toRingHom) =
     Spec.map (CommRingCat.ofHom (f ≫ g).hom.toRingHom)
   rw [← Spec.map_comp]
@@ -233,7 +234,7 @@ theorem artinianLocalAlgOverMap_id
     artinianLocalAlgOverMap B S hS sMap hA hA (𝟙 A) = 𝟙 _ := by
   apply Over.OverMorphism.ext
   apply ObjectProperty.hom_ext
-  change Spec.map (𝟙 _) = 𝟙 _
+  show Spec.map (𝟙 _) = 𝟙 _
   simp
 
 noncomputable def artinianLocalAlgOverIsoOfEq
@@ -329,7 +330,7 @@ private theorem fiberSquareComparison_iso_fac
     Functor.Fiber.fiberInclusion.map
         ((Deformation.Artin.fiberSquareComparison p c f g i j h).obj z).iso.hom ≫
       c.map g (c.obj j z) ≫ c.map j z = c.map f (c.obj i z) ≫ c.map i z := by
-  change Functor.Fiber.fiberInclusion.map
+  show Functor.Fiber.fiberInclusion.map
     ((c.objCompIso f i z).inv ≫
       (eqToHom (congrArg c.pullbackFunctor h)).app z ≫ (c.objCompIso g j z).hom) ≫
         c.map g (c.obj j z) ≫ c.map j z = _
@@ -345,9 +346,9 @@ theorem exists_glued_object_of_fiberSquareComparison
     (h : f ≫ i = g ≫ j)
     (hE : (Deformation.Artin.fiberSquareComparison p c f g i j h).IsEquivalence)
     (a : p.Fiber U) (x : p.Fiber V) (b : p.Fiber W)
-    (α : a.val ⟶ x.val) (β : a.val ⟶ b.val)
+    (α : a.1 ⟶ x.1) (β : a.1 ⟶ b.1)
     [p.IsHomLift f α] [p.IsHomLift g β] :
-    ∃ (y : p.Fiber Z) (r : x.val ⟶ y.val) (s : b.val ⟶ y.val),
+    ∃ (y : p.Fiber Z) (r : x.1 ⟶ y.1) (s : b.1 ⟶ y.1),
       p.IsHomLift i r ∧ p.IsHomLift j s ∧ α ≫ r = β ≫ s := by
   let ea : c.obj f x ≅ a := Functor.fiberIsoOfCartesian f (c.map f x) α
     inferInstance (isCartesian_of_fiberedInGroupoids p hp f α)
@@ -357,8 +358,8 @@ theorem exists_glued_object_of_fiberSquareComparison
   obtain ⟨y, ⟨e⟩⟩ := exists_fiberSquare_object p c f g i j h hE d
   let er : x ⟶ c.obj i y := e.inv.fst
   let es : b ⟶ c.obj j y := e.inv.snd
-  let r : x.val ⟶ y.val := Functor.Fiber.fiberInclusion.map er ≫ c.map i y
-  let s : b.val ⟶ y.val := Functor.Fiber.fiberInclusion.map es ≫ c.map j y
+  let r : x.1 ⟶ y.1 := Functor.Fiber.fiberInclusion.map er ≫ c.map i y
+  let s : b.1 ⟶ y.1 := Functor.Fiber.fiberInclusion.map es ≫ c.map j y
   have hr : p.IsHomLift i r := inferInstance
   have hs : p.IsHomLift j s := inferInstance
   refine ⟨y, r, s, hr, hs, ?_⟩

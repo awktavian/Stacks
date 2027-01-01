@@ -75,28 +75,27 @@ prime. -/
 public theorem quasiFiniteAt_iff_exists_affineOpens
     {X S : Scheme.{u}} (f : X ⟶ S) (x : X) :
     quasiFiniteAt f x ↔
-      ∃ (U : S.affineOpens) (V : X.affineOpens) (hxV : x ∈ V.val)
-        (hVU : V.val ≤ f ⁻¹ᵁ U.val),
+      ∃ (U : S.affineOpens) (V : X.affineOpens) (hxV : x ∈ V.1)
+        (hVU : V.1 ≤ f ⁻¹ᵁ U.1),
         (f.appLE U V hVU).hom.FiniteType ∧
           (f.appLE U V hVU).hom.QuasiFiniteAt
-            (V.property.primeIdealOf ⟨x, hxV⟩).asIdeal := by
+            (V.2.primeIdealOf ⟨x, hxV⟩).asIdeal := by
   constructor
   · rintro ⟨⟨U, V, hxV, hVU, hft⟩, hqf⟩
-    exact ⟨U, V, hxV, hVU, hft, hqf.quasiFiniteAt V.property U.property hVU hxV⟩
+    exact ⟨U, V, hxV, hVU, hft, hqf.quasiFiniteAt V.2 U.2 hVU hxV⟩
   · rintro ⟨U, V, hxV, hVU, hft, hqf⟩
     refine ⟨⟨U, V, hxV, hVU, hft⟩, ?_⟩
     let _ := (f.appLE U V hVU).hom.toAlgebra
-    let p := (U.property.primeIdealOf ⟨f x, hVU hxV⟩).asIdeal
-    let q := (V.property.primeIdealOf ⟨x, hxV⟩).asIdeal
+    let p := (U.2.primeIdealOf ⟨f x, hVU hxV⟩).asIdeal
+    let q := (V.2.primeIdealOf ⟨x, hxV⟩).asIdeal
     have : q.LiesOver p :=
-      ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE U.val U.property V.val V.property hVU
-          hxV).asIdeal).symm⟩
+      ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE U.1 U.2 V.1 V.2 hVU hxV).1).symm⟩
     let _ := Localization.AtPrime.algebraOfLiesOver p q
     let _ := hqf
     exact (RingHom.QuasiFinite.respectsIso.arrow_mk_iso_iff
-      (IsAffineOpen.arrowStalkMapIso f U.val U.property V.val V.property hVU hxV)).mpr
+      (IsAffineOpen.arrowStalkMapIso f U.1 U.2 V.1 V.2 hVU hxV)).mpr
       (RingHom.quasiFinite_algebraMap.mpr (Algebra.QuasiFinite.of_restrictScalars
-        Γ(S, U.val) (Localization.AtPrime p) (Localization.AtPrime q)))
+        Γ(S, U.1) (Localization.AtPrime p) (Localization.AtPrime q)))
 
 add_to_stacks 01TD "the local finite-type condition in parts (2) and (3)"
   AlgebraicGeometry.LocallyOfFiniteType
@@ -113,8 +112,8 @@ add_to_stacks 01TJ and_right_comm
 private lemma finiteTypeAt_iff_exists_affineOpens
     {X S : Scheme.{u}} (f : X ⟶ S) (x : X) :
     AlgebraicGeometry.finiteTypeAt f x ↔
-      ∃ (U : S.affineOpens) (V : X.affineOpens) (_ : x ∈ V.val)
-        (hVU : V.val ≤ f ⁻¹ᵁ U.val),
+      ∃ (U : S.affineOpens) (V : X.affineOpens) (_ : x ∈ V.1)
+        (hVU : V.1 ≤ f ⁻¹ᵁ U.1),
         (f.appLE U V hVU).hom.FiniteType := by
   simp only [AlgebraicGeometry.finiteTypeAt]
 
@@ -142,7 +141,7 @@ public theorem forall_quasiFiniteAt_iff {X S : Scheme.{u}} (f : X ⟶ S) :
     intro y
     rw [isDiscrete_iff_discreteTopology, discreteTopology_iff_isOpen_singleton]
     rintro ⟨x, (rfl : f x = y)⟩
-    change IsOpen ({⟨x, by simp⟩} : Set (f ⁻¹' {f x}))
+    show IsOpen ({⟨x, by simp⟩} : Set (f ⁻¹' {f x}))
     simpa only [Set.image_singleton, Scheme.Hom.asFiber, Homeomorph.apply_symm_apply]
       using (f.fiberHomeo (f x)).isOpen_image.mpr
         (Scheme.Hom.quasiFiniteAt_iff_isOpen_singleton_asFiber.mp (h x).2)
@@ -187,13 +186,13 @@ quasi-finite at every prime. -/
 public theorem locallyQuasiFinite_conditions_tfae {X S : Scheme.{u}} (f : X ⟶ S) :
     List.TFAE [
       LocallyOfFiniteType f ∧ LocallyQuasiFinite f,
-      ∀ (V : S.affineOpens) (U : X.affineOpens) (e : U.val ≤ f ⁻¹ᵁ V.val),
+      ∀ (V : S.affineOpens) (U : X.affineOpens) (e : U.1 ≤ f ⁻¹ᵁ V.1),
         (f.appLE V U e).hom.FiniteType ∧ (f.appLE V U e).hom.QuasiFinite,
       ∃ 𝒱 : Set S.Opens, sSup 𝒱 = ⊤ ∧ ∀ V ∈ 𝒱, ∃ 𝒰 : Set X.Opens, sSup 𝒰 = f ⁻¹ᵁ V ∧
         ∀ U ∈ 𝒰, ∃ e : U ≤ f ⁻¹ᵁ V,
           LocallyOfFiniteType (f.resLE V U e) ∧ LocallyQuasiFinite (f.resLE V U e),
-      ∃ 𝒱 : Set S.affineOpens, (⨆ V ∈ 𝒱, V.val) = ⊤ ∧ ∀ V ∈ 𝒱, ∃ 𝒰 : Set X.affineOpens,
-        (⨆ U ∈ 𝒰, U.val) = f ⁻¹ᵁ V.val ∧ ∀ U ∈ 𝒰, ∃ e : U.val ≤ f ⁻¹ᵁ V.val,
+      ∃ 𝒱 : Set S.affineOpens, (⨆ V ∈ 𝒱, V.1) = ⊤ ∧ ∀ V ∈ 𝒱, ∃ 𝒰 : Set X.affineOpens,
+        (⨆ U ∈ 𝒰, U.1) = f ⁻¹ᵁ V.1 ∧ ∀ U ∈ 𝒰, ∃ e : U.1 ≤ f ⁻¹ᵁ V.1,
           (f.appLE V U e).hom.FiniteType ∧ (f.appLE V U e).hom.QuasiFinite] := by
   have : locallyQuasiFiniteConditions.RespectsRight @IsOpenImmersion :=
     have := HasRingHomProperty.respects_isOpenImmersion (P := locallyQuasiFiniteConditions)
@@ -204,7 +203,7 @@ public theorem locallyQuasiFinite_conditions_tfae {X S : Scheme.{u}} (f : X ⟶ 
   tfae_have 2 → 4 := by
     intro h
     refine ⟨Set.univ, iSup_univ.trans (iSup_affineOpens_eq_top S), fun V _ ↦
-      ⟨{U | U.val ≤ f ⁻¹ᵁ V.val}, le_antisymm (iSup₂_le fun U hU ↦ hU) ?_,
+      ⟨{U | U.1 ≤ f ⁻¹ᵁ V.1}, le_antisymm (iSup₂_le fun U hU ↦ hU) ?_,
         fun U hU ↦ ⟨hU, h V U hU⟩⟩⟩
     intro x hx
     obtain ⟨U, hU, hxU, hUV⟩ :=
@@ -216,12 +215,12 @@ public theorem locallyQuasiFinite_conditions_tfae {X S : Scheme.{u}} (f : X ⟶ 
     refine (HasRingHomProperty.iff_exists_appLE (P := locallyQuasiFiniteConditions)
       finiteType_and_quasiFinite_stableUnderCompositionWithLocalizationAwaySource).mpr
       fun x ↦ ?_
-    obtain ⟨V, hV, hxV⟩ : ∃ V ∈ 𝒱, f x ∈ V.val := by
-      have : f x ∈ ⨆ V ∈ 𝒱, V.val := h𝒱 ▸ trivial
+    obtain ⟨V, hV, hxV⟩ : ∃ V ∈ 𝒱, f x ∈ V.1 := by
+      have : f x ∈ ⨆ V ∈ 𝒱, V.1 := h𝒱 ▸ trivial
       simpa only [TopologicalSpace.Opens.mem_iSup, exists_prop] using this
     obtain ⟨𝒰, h𝒰, H'⟩ := H V hV
-    obtain ⟨U, hU, hxU⟩ : ∃ U ∈ 𝒰, x ∈ U.val := by
-      have : x ∈ ⨆ U ∈ 𝒰, U.val := h𝒰 ▸ hxV
+    obtain ⟨U, hU, hxU⟩ : ∃ U ∈ 𝒰, x ∈ U.1 := by
+      have : x ∈ ⨆ U ∈ 𝒰, U.1 := h𝒰 ▸ hxV
       simpa only [TopologicalSpace.Opens.mem_iSup, exists_prop] using this
     obtain ⟨e, he⟩ := H' U hU
     exact ⟨V, U, hxU, e, he⟩

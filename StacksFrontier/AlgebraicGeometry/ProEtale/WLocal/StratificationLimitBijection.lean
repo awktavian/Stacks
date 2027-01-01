@@ -120,10 +120,10 @@ theorem stratificationLimit_closedScheme_bijective (L : StratificationLimit A) :
           TypeCat.Hom.hom g (ULift.up ())) (hlim.fac t (Opposite.op E))
     refine ⟨y, ?_⟩
     rw [hstageValue y (∅ : Finset A), hycoord]
-    change (closedStrataToBase (∅ : Finset A)).base
+    show (closedStrataToBase (∅ : Finset A)).base
       ((L.closedStage (∅ : Finset A)).hom.base
         ((L.closedStage (∅ : Finset A)).inv.base (yStage p ∅))) = _
-    rw [Scheme.inv_hom_apply]
+    rw [schemeIso_hom_inv_base_apply]
     exact hyStage p (∅ : Finset A)
 
 /-- The morphism `X_w → X` induces a bijection from the limiting closed subscheme `Z` onto

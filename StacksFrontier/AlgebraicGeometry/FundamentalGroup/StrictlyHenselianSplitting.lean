@@ -170,7 +170,7 @@ theorem exists_iso_pi_of_henselian_of_isSepClosed
         (algebraMap R (ULift.{u} (Fin n) → R))) = Y.hom := by
   let : IsFinite Y.hom := Y.prop.1
   let : IsAffine ((Functor.fromPUnit (Spec (CommRingCat.of R))).obj Y.right) := by
-    change IsAffine (Spec (CommRingCat.of R))
+    show IsAffine (Spec (CommRingCat.of R))
     infer_instance
   let : IsAffine Y.left := isAffine_of_isAffineHom Y.hom
   let : Etale Y.hom := Y.prop.2
@@ -200,13 +200,13 @@ theorem exists_iso_pi_of_henselian_of_isSepClosed
   simp only [← Category.assoc, Iso.inv_hom_id, Category.id_comp]
   have hf : inv f = Spec.map i.inv := by
     apply IsIso.inv_eq_of_hom_inv_id
-    change Spec.map i.hom ≫ Spec.map i.inv = 𝟙 _
+    show Spec.map i.hom ≫ Spec.map i.inv = 𝟙 _
     rw [← Spec.map_comp]
     simp
   rw [hf, ← Spec.map_comp, ← Spec.map_preimage (Y.left.isoSpec.inv ≫ Y.hom)]
   refine Spec.map_inj.mpr (CommRingCat.hom_ext ?_)
   ext r
-  change e.symm ((algebraMap R (ULift.{u} (Fin n) → R)) r) =
+  show e.symm ((algebraMap R (ULift.{u} (Fin n) → R)) r) =
     (algebraMap R Γ(Y.left, ⊤)) r
   exact e.symm.commutes r
 
@@ -228,7 +228,7 @@ theorem exists_factor_sigma_of_connectedSpace
     rcases h : (sigmaMk g).symm (f z) with ⟨j, w⟩
     have hj : j = i := by
       have hqz : q z = j := by simp [q, h]
-      exact hqz.symm.trans (hq.isConst_of_preconnectedSpace z x)
+      exact hqz.symm.trans (PreconnectedSpace.constant inferInstance hq)
     have hzw : (sigmaMk g) ⟨j, w⟩ = f z := by
       simpa [h] using (sigmaMk g).apply_symm_apply (f z)
     subst j

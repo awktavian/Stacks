@@ -152,7 +152,6 @@ open Stacks.Perfect.CechDerivedSupport (equationsClosedSet)
 open Stacks.Perfect.ExtendedAlternatingCech
 open Stacks.Perfect.SupportedFraction
 open scoped AlgebraicGeometry
-open ComplexShape (embeddingUpNat_f)
 
 universe u
 

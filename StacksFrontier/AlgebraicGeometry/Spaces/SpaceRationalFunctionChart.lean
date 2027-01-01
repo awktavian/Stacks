@@ -125,10 +125,10 @@ theorem isOpenImmersion_yoneda_map_openSubHom (A : BigFppfOver B S hS)
 
 /-- A Zariski-open chart of an open immersion chart is again an open immersion chart. -/
 theorem isOpenImmersion_openChart {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (C : SmallEtale B S hS F) (hC : IsOpenImmersion B S hS C.obj.hom)
+    (C : SmallEtale B S hS F) (hC : IsOpenImmersion B S hS C.1.hom)
     (O : (chartScheme C).Opens) :
-    IsOpenImmersion B S hS (openChart B S hS F C O).obj.hom := by
-  change IsOpenImmersion B S hS (yoneda.map (openSubHom C.obj.left O) ≫ C.obj.hom)
+    IsOpenImmersion B S hS (openChart B S hS F C O).1.hom := by
+  show IsOpenImmersion B S hS (yoneda.map (openSubHom C.obj.left O) ≫ C.1.hom)
   exact isOpenImmersion_comp B S hS _ _ (isOpenImmersion_yoneda_map_openSubHom _ O) hC
 
 namespace CodimensionZeroPresentation
@@ -142,7 +142,7 @@ variable {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (P : CodimensionZeroPresent
 /-- The point set of the chart presenting the dense open subspace is dense. -/
 theorem denseRange_pointsMap_chart :
     DenseRange (pointsMap B S hS (yoneda.obj P.scheme) P.chart) := by
-  change Dense (Set.range (pointsMap B S hS (yoneda.obj P.scheme) P.chart))
+  show Dense (Set.range (pointsMap B S hS (yoneda.obj P.scheme) P.chart))
   rw [show pointsMap B S hS (yoneda.obj P.scheme) P.chart =
       pointsMap B S hS P.sub.toFunctor P.sub.ι ∘
         pointsMap B S hS (yoneda.obj P.scheme) P.iso.hom from
@@ -151,14 +151,14 @@ theorem denseRange_pointsMap_chart :
   exact P.denseRange
 
 /-- The structure morphism of the schematic chart is an open immersion. -/
-theorem isOpenImmersion_schematicChart : IsOpenImmersion B S hS (P.schematicChart).obj.hom := by
+theorem isOpenImmersion_schematicChart : IsOpenImmersion B S hS (P.schematicChart).1.hom := by
   rw [schematicChart_hom]
   exact P.presheaf_isOpenImmersion_chart
 
 /-- The point set of the schematic chart is dense. -/
 theorem denseRange_pointsMap_schematicChart :
     DenseRange (pointsMap B S hS (yoneda.obj (P.schematicChart).obj.left)
-      (P.schematicChart).obj.hom) :=
+      (P.schematicChart).1.hom) :=
   P.denseRange_pointsMap_chart
 
 end Schematic
@@ -167,18 +167,18 @@ end Schematic
 
 section Generic
 
-variable {X : AlgebraicSpaces B S hS} (P : CodimensionZeroPresentation B S hS X.obj)
+variable {X : AlgebraicSpaces B S hS} (P : CodimensionZeroPresentation B S hS X.1)
 
 /-- **A dense Zariski open of the schematic chart is a generic chart.** -/
 theorem isGenericChart_openChart_schematicChart
-    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.obj)
+    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1)
     (Ω : (chartScheme P.schematicChart).Opens)
     (hΩ : Dense (Ω : Set (chartScheme P.schematicChart))) :
-    P.IsGenericChart (openChart B S hS X.obj P.schematicChart Ω) := by
-  set C := openChart B S hS X.obj P.schematicChart Ω with hC
-  have hOI : IsOpenImmersion B S hS C.obj.hom :=
+    P.IsGenericChart (openChart B S hS X.1 P.schematicChart Ω) := by
+  set C := openChart B S hS X.1 P.schematicChart Ω with hC
+  have hOI : IsOpenImmersion B S hS C.1.hom :=
     isOpenImmersion_openChart P.schematicChart P.isOpenImmersion_schematicChart Ω
-  have hdense : DenseRange (pointsMap B S hS (yoneda.obj C.obj.left) C.obj.hom) :=
+  have hdense : DenseRange (pointsMap B S hS (yoneda.obj C.obj.left) C.1.hom) :=
     denseRange_pointsMap_openChart P.schematicChart P.denseRange_pointsMap_schematicChart Ω hΩ
   have hdense' :
       Dense (Set.range (pointsMap B S hS (chartRange C).toFunctor (chartRange C).ι)) := by
@@ -187,8 +187,8 @@ theorem isGenericChart_openChart_schematicChart
   refine ⟨mono_of_presheaf_isOpenImmersion hOI, fun y hy => ?_⟩
   refine exists_hom_of_range_pointsMap_subset C hOI (P.fromSpecStalk hy) ?_
   rintro _ ⟨w, rfl⟩
-  rw [P.pointsMap_fromSpecStalk hy X.property w, ← range_pointsMap_ι_chartRange C hOI]
-  exact mem_range_pointsMap_ι_of_localRingDimension_eq_zero B S hS X.property hfin
+  rw [P.pointsMap_fromSpecStalk hy X.2 w, ← range_pointsMap_ι_chartRange C hOI]
+  exact mem_range_pointsMap_ι_of_localRingDimension_eq_zero B S hS X.2 hfin
     (isOpenSubspace_chartRange C hOI) hdense' y hy
 
 end Generic
@@ -202,40 +202,40 @@ variable {X : AlgebraicSpaces B S hS}
 /-- **A generic chart contained in a dense open subspace.**  The data of a generic chart for a
 presentation `P` of the schematic locus at the codimension-zero points, together with a
 factorization of its structure morphism through a given subfunctor of `X`. -/
-structure GenericChartIn (P : CodimensionZeroPresentation B S hS X.obj) (W : Subfunctor X.obj) where
+structure GenericChartIn (P : CodimensionZeroPresentation B S hS X.1) (W : Subfunctor X.1) where
   /-- The underlying étale chart. -/
-  chart : SmallEtale B S hS X.obj
+  chart : SmallEtale B S hS X.1
   /-- It is a generic chart for the presentation. -/
   isGenericChart : P.IsGenericChart chart
   /-- Its structure morphism is an open immersion. -/
-  isOpenImmersion : IsOpenImmersion B S hS chart.obj.hom
+  isOpenImmersion : IsOpenImmersion B S hS chart.1.hom
   /-- Its point set is dense. -/
-  denseRange : DenseRange (pointsMap B S hS (yoneda.obj chart.obj.left) chart.obj.hom)
+  denseRange : DenseRange (pointsMap B S hS (yoneda.obj chart.obj.left) chart.1.hom)
   /-- The factorization of its structure morphism through the subfunctor. -/
   factor : yoneda.obj chart.obj.left ⟶ W.toFunctor
   /-- The factorization does factor the structure morphism. -/
-  factor_comp : factor ≫ W.ι = chart.obj.hom
+  factor_comp : factor ≫ W.ι = chart.1.hom
 
 /-- **Every dense open subspace contains a generic chart.** -/
-theorem nonempty_genericChartIn (P : CodimensionZeroPresentation B S hS X.obj)
-    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.obj) {W : Subfunctor X.obj}
-    (hW : IsDenseOpenSubspace B S hS X.property W) : Nonempty (GenericChartIn P W) := by
+theorem nonempty_genericChartIn (P : CodimensionZeroPresentation B S hS X.1)
+    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1) {W : Subfunctor X.1}
+    (hW : IsDenseOpenSubspace B S hS X.2 W) : Nonempty (GenericChartIn P W) := by
   obtain ⟨Ω, hΩ, τ, hτ⟩ := exists_dense_open_le_of_isDenseOpenSubspace P.schematicChart
-    P.isOpenImmersion_schematicChart hW.1 hW.2
-  exact ⟨⟨openChart B S hS X.obj P.schematicChart Ω,
+    P.isOpenImmersion_schematicChart P.denseRange_pointsMap_schematicChart hW.1 hW.2
+  exact ⟨⟨openChart B S hS X.1 P.schematicChart Ω,
     P.isGenericChart_openChart_schematicChart hfin Ω hΩ,
     isOpenImmersion_openChart P.schematicChart P.isOpenImmersion_schematicChart Ω,
     denseRange_pointsMap_openChart P.schematicChart P.denseRange_pointsMap_schematicChart Ω hΩ,
     τ, hτ⟩⟩
 
 /-- **Every dense open subspace contains a generic chart**, in existential form. -/
-theorem exists_isGenericChart_factoring (P : CodimensionZeroPresentation B S hS X.obj)
-    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.obj) {W : Subfunctor X.obj}
-    (hW : IsDenseOpenSubspace B S hS X.property W) :
-    ∃ (C : SmallEtale B S hS X.obj) (_ : P.IsGenericChart C)
-      (_ : IsOpenImmersion B S hS C.obj.hom)
-      (_ : DenseRange (pointsMap B S hS (yoneda.obj C.obj.left) C.obj.hom))
-      (τ : yoneda.obj C.obj.left ⟶ W.toFunctor), τ ≫ W.ι = C.obj.hom :=
+theorem exists_isGenericChart_factoring (P : CodimensionZeroPresentation B S hS X.1)
+    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1) {W : Subfunctor X.1}
+    (hW : IsDenseOpenSubspace B S hS X.2 W) :
+    ∃ (C : SmallEtale B S hS X.1) (_ : P.IsGenericChart C)
+      (_ : IsOpenImmersion B S hS C.1.hom)
+      (_ : DenseRange (pointsMap B S hS (yoneda.obj C.obj.left) C.1.hom))
+      (τ : yoneda.obj C.obj.left ⟶ W.toFunctor), τ ≫ W.ι = C.1.hom :=
   let D := (nonempty_genericChartIn P hfin hW).some
   ⟨D.chart, D.isGenericChart, D.isOpenImmersion, D.denseRange, D.factor, D.factor_comp⟩
 
@@ -243,49 +243,49 @@ theorem exists_isGenericChart_factoring (P : CodimensionZeroPresentation B S hS 
 
 /-- A factorization of a morphism from a representable presheaf through a subfunctor is
 unique, the inclusion of a subfunctor being a monomorphism. -/
-theorem factor_unique {W : Subfunctor X.obj} {A : BigFppfOver B S hS}
+theorem factor_unique {W : Subfunctor X.1} {A : BigFppfOver B S hS}
     {τ τ' : yoneda.obj A ⟶ W.toFunctor} (h : τ ≫ W.ι = τ' ≫ W.ι) : τ = τ' :=
   (cancel_mono W.ι).mp h
 
 /-- **The coordinate at an étale chart of a morphism from a subfunctor of `X` to the relative
 affine line**, for a chart whose structure morphism factors through that subfunctor. -/
-noncomputable def chartCoord {W : Subfunctor X.obj} (ν : W.toFunctor ⟶ affineLineFunctor B S hS)
-    (U : SmallEtale B S hS X.obj) (τ : yoneda.obj U.obj.left ⟶ W.toFunctor) :
-    (structurePresheaf B S hS X.obj).obj (op U) :=
+noncomputable def chartCoord {W : Subfunctor X.1} (ν : W.toFunctor ⟶ affineLineFunctor B S hS)
+    (U : SmallEtale B S hS X.1) (τ : yoneda.obj U.obj.left ⟶ W.toFunctor) :
+    (structurePresheaf B S hS X.1).obj (op U) :=
   affineLineCoordinate B S hS (op U.obj.left) (ν.app (op U.obj.left) (yonedaEquiv τ))
 
 /-- **The coordinate of a rational function is compatible with restriction of charts.** -/
-theorem structurePresheaf_map_chartCoord {W : Subfunctor X.obj}
-    (ν : W.toFunctor ⟶ affineLineFunctor B S hS) {U U' : SmallEtale B S hS X.obj} (g : U' ⟶ U)
+theorem structurePresheaf_map_chartCoord {W : Subfunctor X.1}
+    (ν : W.toFunctor ⟶ affineLineFunctor B S hS) {U U' : SmallEtale B S hS X.1} (g : U' ⟶ U)
     (τ : yoneda.obj U.obj.left ⟶ W.toFunctor) :
-    ((structurePresheaf B S hS X.obj).map g.op).hom (chartCoord ν U τ) =
+    ((structurePresheaf B S hS X.1).map g.op).hom (chartCoord ν U τ) =
       chartCoord ν U' (yoneda.map g.hom.left ≫ τ) := by
   rw [chartCoord, chartCoord, ← yonedaEquiv_naturality, NatTrans.naturality_apply,
     affineLineCoordinate_map]
   rfl
 
 /-- Restricting a representative to a smaller dense open subspace does not change its class. -/
-theorem toRationalMap_homOfLe_comp {U W : Subfunctor X.obj}
-    (hU : IsDenseOpenSubspace B S hS X.property U) (hW : IsDenseOpenSubspace B S hS X.property W)
+theorem toRationalMap_homOfLe_comp {U W : Subfunctor X.1}
+    (hU : IsDenseOpenSubspace B S hS X.2 U) (hW : IsDenseOpenSubspace B S hS X.2 W)
     (h : W ≤ U) (ν : U.toFunctor ⟶ affineLineFunctor B S hS) :
     PartialMap.toRationalMap B S hS
         (⟨W, hW, Subfunctor.homOfLe h ≫ ν⟩ :
-          PartialMap B S hS X.property (affineLineFunctor B S hS)) =
+          PartialMap B S hS X.2 (affineLineFunctor B S hS)) =
       PartialMap.toRationalMap B S hS ⟨U, hU, ν⟩ :=
   (PartialMap.toRationalMap_eq_iff B S hS).mpr ⟨W, hW, le_rfl, h, rfl⟩
 
 /-- **Two rational functions are the classes of representatives on one dense open
 subspace.** -/
-theorem exists_common_rep (x y : rationalFunctions B S hS X.property) :
-    ∃ (W : Subfunctor X.obj) (hW : IsDenseOpenSubspace B S hS X.property W)
+theorem exists_common_rep (x y : rationalFunctions B S hS X.2) :
+    ∃ (W : Subfunctor X.1) (hW : IsDenseOpenSubspace B S hS X.2 W)
       (νx νy : W.toFunctor ⟶ affineLineFunctor B S hS),
       PartialMap.toRationalMap B S hS
-          (⟨W, hW, νx⟩ : PartialMap B S hS X.property (affineLineFunctor B S hS)) = x ∧
+          (⟨W, hW, νx⟩ : PartialMap B S hS X.2 (affineLineFunctor B S hS)) = x ∧
         PartialMap.toRationalMap B S hS
-          (⟨W, hW, νy⟩ : PartialMap B S hS X.property (affineLineFunctor B S hS)) = y := by
+          (⟨W, hW, νy⟩ : PartialMap B S hS X.2 (affineLineFunctor B S hS)) = y := by
   obtain ⟨fx, hfx⟩ := RationalMap.exists_rep B S hS x
   obtain ⟨fy, hfy⟩ := RationalMap.exists_rep B S hS y
-  obtain ⟨W, hW, hWx, hWy⟩ := exists_isDenseOpenSubspace_le B S hS X.property
+  obtain ⟨W, hW, hWx, hWy⟩ := exists_isDenseOpenSubspace_le B S hS X.2
     fx.dense_open_domain fy.dense_open_domain
   exact ⟨W, hW, Subfunctor.homOfLe hWx ≫ fx.hom, Subfunctor.homOfLe hWy ≫ fy.hom,
     (toRationalMap_homOfLe_comp fx.dense_open_domain hW hWx fx.hom).trans hfx,
@@ -294,30 +294,29 @@ theorem exists_common_rep (x y : rationalFunctions B S hS X.property) :
 /-! ### The meromorphic function attached to a partial map -/
 
 /-- The component at an étale chart of the canonical map `𝒪_X ⟶ 𝒦_X`. -/
-noncomputable abbrev chartToMeromorphic (U : SmallEtale B S hS X.obj) :
-    (structurePresheaf B S hS X.obj).obj (op U) →+*
-      (meromorphicFunctionSheaf B S hS X.obj X.property).obj.obj (op U) :=
-  ((toMeromorphicFunctionSheaf B S hS X.obj X.property).hom.app (op U)).hom
+noncomputable abbrev chartToMeromorphic (U : SmallEtale B S hS X.1) :
+    (structurePresheaf B S hS X.1).obj (op U) →+*
+      (meromorphicFunctionSheaf B S hS X.1 X.2).obj.obj (op U) :=
+  ((toMeromorphicFunctionSheaf B S hS X.1 X.2).hom.app (op U)).hom
 
 /-- The canonical map `𝒪_X ⟶ 𝒦_X` is natural in the chart. -/
-theorem chartToMeromorphic_naturality {U V : SmallEtale B S hS X.obj} (g : V ⟶ U)
-    (x : (structurePresheaf B S hS X.obj).obj (op U)) :
-    chartToMeromorphic V (((structurePresheaf B S hS X.obj).map g.op).hom x) =
-      ((meromorphicFunctionSheaf B S hS X.obj X.property).obj.map
-          g.op).hom (chartToMeromorphic U x) :=
+theorem chartToMeromorphic_naturality {U V : SmallEtale B S hS X.1} (g : V ⟶ U)
+    (x : (structurePresheaf B S hS X.1).obj (op U)) :
+    chartToMeromorphic V (((structurePresheaf B S hS X.1).map g.op).hom x) =
+      ((meromorphicFunctionSheaf B S hS X.1 X.2).obj.map g.op).hom (chartToMeromorphic U x) :=
   ConcreteCategory.congr_hom
-    ((toMeromorphicFunctionSheaf B S hS X.obj X.property).hom.naturality g.op) x
+    ((toMeromorphicFunctionSheaf B S hS X.1 X.2).hom.naturality g.op) x
 
 section Meromorphic
 
-variable (P : CodimensionZeroPresentation B S hS X.obj)
+variable (P : CodimensionZeroPresentation B S hS X.1)
     (hwa : ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS X, localRingDimension B S hS z = 0)
-    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.obj)
+    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1)
 
 include hfin in
 /-- A chosen generic chart inside a dense open subspace. -/
-noncomputable def chosenGenericChart {W : Subfunctor X.obj}
-    (hW : IsDenseOpenSubspace B S hS X.property W) : GenericChartIn P W :=
+noncomputable def chosenGenericChart {W : Subfunctor X.1}
+    (hW : IsDenseOpenSubspace B S hS X.2 W) : GenericChartIn P W :=
   (nonempty_genericChartIn P hfin hW).some
 
 include hwa hfin in
@@ -329,25 +328,25 @@ The two sides agree after restriction to `U ×_X C`, which is injective by
 `CodimensionZeroPresentation.IsGenericChart.bijective_meromorphicFunctionSheaf_map_prodFst`; there
 both become the coordinate at `U ×_X C`, because the two factorizations of the structure morphism
 of `U ×_X C` through the subfunctor agree. -/
-theorem val_eq_chartCoord {W : Subfunctor X.obj} (ν : W.toFunctor ⟶ affineLineFunctor B S hS)
-    (D : GenericChartIn P W) (m : MeromorphicFunction B S hS X.obj X.property)
+theorem val_eq_chartCoord {W : Subfunctor X.1} (ν : W.toFunctor ⟶ affineLineFunctor B S hS)
+    (D : GenericChartIn P W) (m : MeromorphicFunction B S hS X.1 X.2)
     (hm : m.val (op D.chart) = chartToMeromorphic D.chart (chartCoord ν D.chart D.factor))
-    (U : SmallEtale B S hS X.obj) (τ : yoneda.obj U.obj.left ⟶ W.toFunctor)
-    (hτ : τ ≫ W.ι = U.obj.hom) :
+    (U : SmallEtale B S hS X.1) (τ : yoneda.obj U.obj.left ⟶ W.toFunctor)
+    (hτ : τ ≫ W.ι = U.1.hom) :
     m.val (op U) = chartToMeromorphic U (chartCoord ν U τ) := by
-  have hfac : yoneda.map (SmallEtale.prodSnd B S hS X.obj U D.chart).hom.left ≫ D.factor =
-      yoneda.map (SmallEtale.prodFst B S hS X.obj U D.chart).hom.left ≫ τ := by
+  have hfac : yoneda.map (SmallEtale.prodSnd B S hS X.1 U D.chart).hom.left ≫ D.factor =
+      yoneda.map (SmallEtale.prodFst B S hS X.1 U D.chart).hom.left ≫ τ := by
     refine factor_unique ?_
     rw [Category.assoc, Category.assoc, D.factor_comp, hτ]
     exact (CodimensionZeroPresentation.map_prodFst_comp_hom U D.chart).symm
   refine (D.isGenericChart.bijective_meromorphicFunctionSheaf_map_prodFst hwa hfin U).injective ?_
-  show ((meromorphicFunctionSheaf B S hS X.obj X.property).obj.map
-        (SmallEtale.prodFst B S hS X.obj U D.chart).op).hom (m.val (op U)) =
-      ((meromorphicFunctionSheaf B S hS X.obj X.property).obj.map
-        (SmallEtale.prodFst B S hS X.obj U D.chart).op).hom
+  show ((meromorphicFunctionSheaf B S hS X.1 X.2).obj.map
+        (SmallEtale.prodFst B S hS X.1 U D.chart).op).hom (m.val (op U)) =
+      ((meromorphicFunctionSheaf B S hS X.1 X.2).obj.map
+        (SmallEtale.prodFst B S hS X.1 U D.chart).op).hom
           (chartToMeromorphic U (chartCoord ν U τ))
-  rw [meromorphicFunction_val_naturality m (SmallEtale.prodFst B S hS X.obj U D.chart),
-    ← meromorphicFunction_val_naturality m (SmallEtale.prodSnd B S hS X.obj U D.chart), hm,
+  rw [meromorphicFunction_val_naturality m (SmallEtale.prodFst B S hS X.1 U D.chart),
+    ← meromorphicFunction_val_naturality m (SmallEtale.prodSnd B S hS X.1 U D.chart), hm,
     ← chartToMeromorphic_naturality, ← chartToMeromorphic_naturality,
     structurePresheaf_map_chartCoord, structurePresheaf_map_chartCoord, hfac]
 
@@ -356,8 +355,8 @@ include P hwa hfin in
 unique meromorphic function whose value at the chosen generic chart inside the domain is the
 coordinate of the partial map there. -/
 noncomputable def meromorphicOfPartial
-    (f : PartialMap B S hS X.property (affineLineFunctor B S hS)) :
-    MeromorphicFunction B S hS X.obj X.property :=
+    (f : PartialMap B S hS X.2 (affineLineFunctor B S hS)) :
+    MeromorphicFunction B S hS X.1 X.2 :=
   ((chosenGenericChart P hfin f.dense_open_domain).isGenericChart.genericChartSectionsRingEquiv
       hwa hfin).symm
     (chartToMeromorphic (chosenGenericChart P hfin f.dense_open_domain).chart
@@ -367,7 +366,7 @@ noncomputable def meromorphicOfPartial
 /-- The defining property of
 `AlgebraicGeometry.Space.meromorphicOfPartial` at the chosen generic chart. -/
 theorem meromorphicOfPartial_val_chosenChart
-    (f : PartialMap B S hS X.property (affineLineFunctor B S hS)) :
+    (f : PartialMap B S hS X.2 (affineLineFunctor B S hS)) :
     (meromorphicOfPartial P hwa hfin f).val
         (op (chosenGenericChart P hfin f.dense_open_domain).chart) =
       chartToMeromorphic (chosenGenericChart P hfin f.dense_open_domain).chart
@@ -378,9 +377,9 @@ theorem meromorphicOfPartial_val_chosenChart
 
 /-- **The value of `AlgebraicGeometry.Space.meromorphicOfPartial` at every étale chart lying in
 the domain of the partial map** is the coordinate of the partial map at that chart. -/
-theorem meromorphicOfPartial_val (f : PartialMap B S hS X.property (affineLineFunctor B S hS))
-    (U : SmallEtale B S hS X.obj) (τ : yoneda.obj U.obj.left ⟶ f.domain.toFunctor)
-    (hτ : τ ≫ f.domain.ι = U.obj.hom) :
+theorem meromorphicOfPartial_val (f : PartialMap B S hS X.2 (affineLineFunctor B S hS))
+    (U : SmallEtale B S hS X.1) (τ : yoneda.obj U.obj.left ⟶ f.domain.toFunctor)
+    (hτ : τ ≫ f.domain.ι = U.1.hom) :
     (meromorphicOfPartial P hwa hfin f).val (op U) =
       chartToMeromorphic U (chartCoord f.hom U τ) :=
   val_eq_chartCoord P hwa hfin f.hom (chosenGenericChart P hfin f.dense_open_domain) _
@@ -390,13 +389,13 @@ theorem meromorphicOfPartial_val (f : PartialMap B S hS X.property (affineLineFu
 common dense open subspace lies in both domains, and the coordinates of the two partial maps
 there agree, so the two meromorphic functions have the same value at that chart. -/
 theorem meromorphicOfPartial_congr
-    {f g : PartialMap B S hS X.property (affineLineFunctor B S hS)}
+    {f g : PartialMap B S hS X.2 (affineLineFunctor B S hS)}
     (h : PartialMap.Equivalent B S hS f g) :
     meromorphicOfPartial P hwa hfin f = meromorphicOfPartial P hwa hfin g := by
   obtain ⟨W, hW, hWf, hWg, heq⟩ := h
   obtain ⟨D⟩ := nonempty_genericChartIn P hfin hW
-  have hfac : ∀ {V : Subfunctor X.obj} (hV : W ≤ V),
-      (D.factor ≫ Subfunctor.homOfLe hV) ≫ V.ι = D.chart.obj.hom := fun hV => by
+  have hfac : ∀ {V : Subfunctor X.1} (hV : W ≤ V),
+      (D.factor ≫ Subfunctor.homOfLe hV) ≫ V.ι = D.chart.1.hom := fun hV => by
     rw [Category.assoc, Subfunctor.homOfLe_ι, D.factor_comp]
   refine (D.isGenericChart.bijective_val_genericChart hwa hfin).injective ?_
   show (meromorphicOfPartial P hwa hfin f).val (op D.chart) =
@@ -412,23 +411,23 @@ include P hwa hfin in
 /-- **The canonical map from the rational functions on `X` to the meromorphic functions on
 `X`.** -/
 noncomputable def rationalToMeromorphic :
-    rationalFunctions B S hS X.property → MeromorphicFunction B S hS X.obj X.property :=
+    rationalFunctions B S hS X.2 → MeromorphicFunction B S hS X.1 X.2 :=
   Quotient.lift (meromorphicOfPartial P hwa hfin)
     fun _ _ h => meromorphicOfPartial_congr P hwa hfin h
 
 /-- `AlgebraicGeometry.Space.rationalToMeromorphic` computes the meromorphic function of a
 representative. -/
 theorem rationalToMeromorphic_toRationalMap
-    (f : PartialMap B S hS X.property (affineLineFunctor B S hS)) :
+    (f : PartialMap B S hS X.2 (affineLineFunctor B S hS)) :
     rationalToMeromorphic P hwa hfin (PartialMap.toRationalMap B S hS f) =
       meromorphicOfPartial P hwa hfin f :=
   rfl
 
 /-- **The value of `AlgebraicGeometry.Space.rationalToMeromorphic` at every étale chart lying in
 the domain of a representative.** -/
-theorem rationalToMeromorphic_val (f : PartialMap B S hS X.property (affineLineFunctor B S hS))
-    (U : SmallEtale B S hS X.obj) (τ : yoneda.obj U.obj.left ⟶ f.domain.toFunctor)
-    (hτ : τ ≫ f.domain.ι = U.obj.hom) :
+theorem rationalToMeromorphic_val (f : PartialMap B S hS X.2 (affineLineFunctor B S hS))
+    (U : SmallEtale B S hS X.1) (τ : yoneda.obj U.obj.left ⟶ f.domain.toFunctor)
+    (hτ : τ ≫ f.domain.ι = U.1.hom) :
     (rationalToMeromorphic P hwa hfin (PartialMap.toRationalMap B S hS f)).val (op U) =
       chartToMeromorphic U (chartCoord f.hom U τ) :=
   meromorphicOfPartial_val P hwa hfin f U τ hτ
@@ -437,27 +436,26 @@ theorem rationalToMeromorphic_val (f : PartialMap B S hS X.property (affineLineF
 
 /-- **The value at a chart lying in `W` of the meromorphic function of a representative defined
 on a dense open subspace `W`.** -/
-theorem val_rationalToMeromorphic_mk {W : Subfunctor X.obj}
-    (hW : IsDenseOpenSubspace B S hS X.property W) (ν : W.toFunctor ⟶ affineLineFunctor B S hS)
-    (U : SmallEtale B S hS X.obj) (τ : yoneda.obj U.obj.left ⟶ W.toFunctor)
-    (hτ : τ ≫ W.ι = U.obj.hom) :
+theorem val_rationalToMeromorphic_mk {W : Subfunctor X.1}
+    (hW : IsDenseOpenSubspace B S hS X.2 W) (ν : W.toFunctor ⟶ affineLineFunctor B S hS)
+    (U : SmallEtale B S hS X.1) (τ : yoneda.obj U.obj.left ⟶ W.toFunctor)
+    (hτ : τ ≫ W.ι = U.1.hom) :
     (rationalToMeromorphic P hwa hfin (PartialMap.toRationalMap B S hS
-        (⟨W, hW, ν⟩ : PartialMap B S hS X.property (affineLineFunctor B S hS)))).val (op U) =
+        (⟨W, hW, ν⟩ : PartialMap B S hS X.2 (affineLineFunctor B S hS)))).val (op U) =
       chartToMeromorphic U
         (affineLineCoordinate B S hS (op U.obj.left) (ν.app (op U.obj.left) (yonedaEquiv τ))) :=
   rationalToMeromorphic_val P hwa hfin
-    (⟨W, hW, ν⟩ : PartialMap B S hS X.property (affineLineFunctor B S hS)) U τ hτ
+    (⟨W, hW, ν⟩ : PartialMap B S hS X.2 (affineLineFunctor B S hS)) U τ hτ
 
 /-- The value at a generic chart of `rationalToMeromorphic` of a class with representative `ν`. -/
 private theorem val_rationalToMeromorphic_chart
-    (P : CodimensionZeroPresentation B S hS X.obj)
+    (P : CodimensionZeroPresentation B S hS X.1)
     (hwa : ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS X, localRingDimension B S hS z = 0)
-    (hfin : HasLocallyFiniteIrreducibleComponents B S hS
-        X.obj) {x : rationalFunctions B S hS X.property}
-    {W : Subfunctor X.obj} {hW : IsDenseOpenSubspace B S hS X.property W}
+    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1) {x : rationalFunctions B S hS X.2}
+    {W : Subfunctor X.1} {hW : IsDenseOpenSubspace B S hS X.2 W}
     {ν : W.toFunctor ⟶ affineLineFunctor B S hS}
     (hx : PartialMap.toRationalMap B S hS
-      (⟨W, hW, ν⟩ : PartialMap B S hS X.property (affineLineFunctor B S hS)) = x)
+      (⟨W, hW, ν⟩ : PartialMap B S hS X.2 (affineLineFunctor B S hS)) = x)
     (D : GenericChartIn P W) :
     (rationalToMeromorphic P hwa hfin x).val (op D.chart) =
       chartToMeromorphic D.chart
@@ -467,19 +465,18 @@ private theorem val_rationalToMeromorphic_chart
   exact val_rationalToMeromorphic_mk P hwa hfin hW ν D.chart D.factor D.factor_comp
 
 /-- **`AlgebraicGeometry.Space.rationalToMeromorphic` is additive.** -/
-theorem rationalToMeromorphic_add (x y : rationalFunctions B S hS X.property) :
+theorem rationalToMeromorphic_add (x y : rationalFunctions B S hS X.2) :
     rationalToMeromorphic P hwa hfin (x + y) =
       rationalToMeromorphic P hwa hfin x + rationalToMeromorphic P hwa hfin y := by
   obtain ⟨W, hW, νx, νy, hx, hy⟩ := exists_common_rep x y
-  obtain ⟨a, m, ha, hm, hadd, hmul⟩ := (rationalFunctionsRing B S hS
-      X.property).choose_spec.1 W hW νx νy
+  obtain ⟨a, m, ha, hm, hadd, hmul⟩ := (rationalFunctionsRing B S hS X.2).choose_spec.1 W hW νx νy
   obtain ⟨D⟩ := nonempty_genericChartIn P hfin hW
   have hsum : PartialMap.toRationalMap B S hS
-      (⟨W, hW, a⟩ : PartialMap B S hS X.property (affineLineFunctor B S hS)) = x + y := by
+      (⟨W, hW, a⟩ : PartialMap B S hS X.2 (affineLineFunctor B S hS)) = x + y := by
     rw [← hx, ← hy]
     exact hadd
   refine (D.isGenericChart.bijective_val_genericChart hwa hfin).injective ?_
-  change (rationalToMeromorphic P hwa hfin (x + y)).val (op D.chart) =
+  show (rationalToMeromorphic P hwa hfin (x + y)).val (op D.chart) =
     (rationalToMeromorphic P hwa hfin x).val (op D.chart) +
       (rationalToMeromorphic P hwa hfin y).val (op D.chart)
   rw [val_rationalToMeromorphic_chart P hwa hfin hsum D,
@@ -489,19 +486,18 @@ theorem rationalToMeromorphic_add (x y : rationalFunctions B S hS X.property) :
   exact map_add _ _ _
 
 /-- **`AlgebraicGeometry.Space.rationalToMeromorphic` is multiplicative.** -/
-theorem rationalToMeromorphic_mul (x y : rationalFunctions B S hS X.property) :
+theorem rationalToMeromorphic_mul (x y : rationalFunctions B S hS X.2) :
     rationalToMeromorphic P hwa hfin (x * y) =
       rationalToMeromorphic P hwa hfin x * rationalToMeromorphic P hwa hfin y := by
   obtain ⟨W, hW, νx, νy, hx, hy⟩ := exists_common_rep x y
-  obtain ⟨a, m, ha, hm, hadd, hmul⟩ := (rationalFunctionsRing B S hS
-      X.property).choose_spec.1 W hW νx νy
+  obtain ⟨a, m, ha, hm, hadd, hmul⟩ := (rationalFunctionsRing B S hS X.2).choose_spec.1 W hW νx νy
   obtain ⟨D⟩ := nonempty_genericChartIn P hfin hW
   have hprod : PartialMap.toRationalMap B S hS
-      (⟨W, hW, m⟩ : PartialMap B S hS X.property (affineLineFunctor B S hS)) = x * y := by
+      (⟨W, hW, m⟩ : PartialMap B S hS X.2 (affineLineFunctor B S hS)) = x * y := by
     rw [← hx, ← hy]
     exact hmul
   refine (D.isGenericChart.bijective_val_genericChart hwa hfin).injective ?_
-  change (rationalToMeromorphic P hwa hfin (x * y)).val (op D.chart) =
+  show (rationalToMeromorphic P hwa hfin (x * y)).val (op D.chart) =
     (rationalToMeromorphic P hwa hfin x).val (op D.chart) *
       (rationalToMeromorphic P hwa hfin y).val (op D.chart)
   rw [val_rationalToMeromorphic_chart P hwa hfin hprod D,
@@ -512,24 +508,24 @@ theorem rationalToMeromorphic_mul (x y : rationalFunctions B S hS X.property) :
 
 /-- **`AlgebraicGeometry.Space.rationalToMeromorphic` sends zero to zero.** -/
 theorem rationalToMeromorphic_zero : rationalToMeromorphic P hwa hfin 0 = 0 := by
-  obtain ⟨z, o, hz, ho, hzero, hone⟩ := (rationalFunctionsRing B S hS X.property).choose_spec.2.1 ⊤
-    (isDenseOpenSubspace_top B S hS X.property)
-  obtain ⟨D⟩ := nonempty_genericChartIn P hfin (isDenseOpenSubspace_top B S hS X.property)
+  obtain ⟨z, o, hz, ho, hzero, hone⟩ := (rationalFunctionsRing B S hS X.2).choose_spec.2.1 ⊤
+    (isDenseOpenSubspace_top B S hS X.2)
+  obtain ⟨D⟩ := nonempty_genericChartIn P hfin (isDenseOpenSubspace_top B S hS X.2)
   refine (D.isGenericChart.bijective_val_genericChart hwa hfin).injective ?_
   show (rationalToMeromorphic P hwa hfin 0).val (op D.chart) =
-    (0 : MeromorphicFunction B S hS X.obj X.property).val (op D.chart)
+    (0 : MeromorphicFunction B S hS X.1 X.2).val (op D.chart)
   rw [val_rationalToMeromorphic_chart P hwa hfin hzero D,
     hz (op D.chart.obj.left) (yonedaEquiv D.factor)]
   exact map_zero _
 
 /-- **`AlgebraicGeometry.Space.rationalToMeromorphic` sends one to one.** -/
 theorem rationalToMeromorphic_one : rationalToMeromorphic P hwa hfin 1 = 1 := by
-  obtain ⟨z, o, hz, ho, hzero, hone⟩ := (rationalFunctionsRing B S hS X.property).choose_spec.2.1 ⊤
-    (isDenseOpenSubspace_top B S hS X.property)
-  obtain ⟨D⟩ := nonempty_genericChartIn P hfin (isDenseOpenSubspace_top B S hS X.property)
+  obtain ⟨z, o, hz, ho, hzero, hone⟩ := (rationalFunctionsRing B S hS X.2).choose_spec.2.1 ⊤
+    (isDenseOpenSubspace_top B S hS X.2)
+  obtain ⟨D⟩ := nonempty_genericChartIn P hfin (isDenseOpenSubspace_top B S hS X.2)
   refine (D.isGenericChart.bijective_val_genericChart hwa hfin).injective ?_
   show (rationalToMeromorphic P hwa hfin 1).val (op D.chart) =
-    (1 : MeromorphicFunction B S hS X.obj X.property).val (op D.chart)
+    (1 : MeromorphicFunction B S hS X.1 X.2).val (op D.chart)
   rw [val_rationalToMeromorphic_chart P hwa hfin hone D,
     ho (op D.chart.obj.left) (yonedaEquiv D.factor)]
   exact map_one _
@@ -538,7 +534,7 @@ include P hwa hfin in
 /-- **The canonical ring homomorphism from the rational functions on `X` to the meromorphic
 functions on `X`.** -/
 noncomputable def rationalToMeromorphicRingHom :
-    rationalFunctions B S hS X.property →+* MeromorphicFunction B S hS X.obj X.property where
+    rationalFunctions B S hS X.2 →+* MeromorphicFunction B S hS X.1 X.2 where
   toFun := rationalToMeromorphic P hwa hfin
   map_one' := rationalToMeromorphic_one P hwa hfin
   map_mul' := rationalToMeromorphic_mul P hwa hfin
@@ -566,31 +562,31 @@ theorem injective_rationalToMeromorphic :
       νy.app (op D.chart.obj.left) (yonedaEquiv D.factor) :=
     affineLineCoordinate_injective B S hS (op D.chart.obj.left)
       (injective_toMeromorphicFunctionSheaf_app B S hS X hwa hfin D.chart hval)
-  have hZdense : Dense (Set.range (pointsMap B S hS (Subfunctor.range D.chart.obj.hom).toFunctor
-      (Subfunctor.range D.chart.obj.hom).ι)) := by
+  have hZdense : Dense (Set.range (pointsMap B S hS (Subfunctor.range D.chart.1.hom).toFunctor
+      (Subfunctor.range D.chart.1.hom).ι)) := by
     have h := range_pointsMap_ι_chartRange D.chart D.isOpenImmersion
     rw [chartRange_eq_range] at h
     rw [h]
     exact D.denseRange
-  have hZ : IsDenseOpenSubspace B S hS X.property (Subfunctor.range D.chart.obj.hom) :=
+  have hZ : IsDenseOpenSubspace B S hS X.2 (Subfunctor.range D.chart.1.hom) :=
     ⟨isOpenSubspace_chartRange D.chart D.isOpenImmersion, hZdense⟩
-  have hι : inv (Subfunctor.toRange D.chart.obj.hom) ≫ D.chart.obj.hom =
-      (Subfunctor.range D.chart.obj.hom).ι :=
-    (IsIso.inv_comp_eq _).2 (Subfunctor.toRange_ι D.chart.obj.hom).symm
-  have hle : Subfunctor.range D.chart.obj.hom ≤ W :=
-    Subfunctor.le_of_comp_eq_ι (inv (Subfunctor.toRange D.chart.obj.hom) ≫ D.factor) (by
+  have hι : inv (Subfunctor.toRange D.chart.1.hom) ≫ D.chart.1.hom =
+      (Subfunctor.range D.chart.1.hom).ι :=
+    (IsIso.inv_comp_eq _).2 (Subfunctor.toRange_ι D.chart.1.hom).symm
+  have hle : Subfunctor.range D.chart.1.hom ≤ W :=
+    Subfunctor.le_of_comp_eq_ι (inv (Subfunctor.toRange D.chart.1.hom) ≫ D.factor) (by
       rw [Category.assoc, D.factor_comp]
       exact hι)
-  have hfactor : Subfunctor.toRange D.chart.obj.hom ≫ Subfunctor.homOfLe hle = D.factor := by
+  have hfactor : Subfunctor.toRange D.chart.1.hom ≫ Subfunctor.homOfLe hle = D.factor := by
     refine factor_unique ?_
     rw [Category.assoc, Subfunctor.homOfLe_ι, Subfunctor.toRange_ι, D.factor_comp]
   have heq : Subfunctor.homOfLe hle ≫ νx = Subfunctor.homOfLe hle ≫ νy := by
-    refine (cancel_epi (Subfunctor.toRange D.chart.obj.hom)).mp ?_
+    refine (cancel_epi (Subfunctor.toRange D.chart.1.hom)).mp ?_
     rw [← Category.assoc, ← Category.assoc, hfactor]
     refine yonedaEquiv.injective ?_
     rw [yonedaEquiv_comp, yonedaEquiv_comp, hcoord]
   rw [← hx, ← hy, PartialMap.toRationalMap_eq_iff]
-  exact ⟨Subfunctor.range D.chart.obj.hom, hZ, hle, hle, heq⟩
+  exact ⟨Subfunctor.range D.chart.1.hom, hZ, hle, hle, heq⟩
 
 end Meromorphic
 

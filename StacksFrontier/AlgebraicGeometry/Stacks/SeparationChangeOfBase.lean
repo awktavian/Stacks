@@ -62,8 +62,7 @@ conclusions of the other two conditions are not of that shape:
 the target, and `AlgebraicGeometry.Space.IsProper` is a conjunction of four clauses of which the
 first is a closed-immersion condition on a diagonal and the last is a condition on the topology of
 the point set of every base change. Quasi-compactness and quasi-separatedness are read over two
-bases in `StacksFrontier/AlgebraicGeometry/Spaces/QuasiCompactSmallerBase.lean`, which is Stacks
-03HE
+bases in `StacksFrontier/AlgebraicGeometry/Spaces/QuasiCompactSmallerBase.lean`, which is Stacks 03HE
 and Stacks 03HL part (3); the separated and universally closed clauses of Stacks 03ZM are read
 over two bases in `StacksFrontier/AlgebraicGeometry/Spaces/ProperSmallerBase.lean`, the universally
 closed one resting on the comparison of point sets and point topologies of
@@ -156,8 +155,7 @@ theorem isQuasiDMOver_changeOfBase (𝒳' : AlgebraicStacks.{u, w} B S' hS')
       (Stack.changeOfBase B S S' hS hS' g 𝒳')).hom.w
     y hy (presheafOfCategories (F ⋙ typeToCat)).p e
   have hprop := hview (Over.mk (U.hom ≫ g)) y' hy' F hF he'
-  exact (Space.holdsOnEveryEtaleChart_spacesOverSmallerBaseFunctor_iff B U.left.obj S
-      U.left.property hS
+  exact (Space.holdsOnEveryEtaleChart_spacesOverSmallerBaseFunctor_iff B U.left.1 S U.left.2 hS
     U.hom S' hS' g (U.hom ≫ g) rfl _ F hF).mp hprop
 
 /-- **Stacks 050G, the quasi-separated key.** Being quasi-separated over the base is stable under
@@ -182,9 +180,9 @@ theorem isQuasiSeparatedOver_changeOfBase (𝒳' : AlgebraicStacks.{u, w} B S' h
     y hy (presheafOfCategories (F ⋙ typeToCat)).p e
   have hprop := (isQuasiSeparated_iff_forall B S' hS' _).1 hview
     (Over.mk (U.hom ≫ g)) y' hy' F hF he'
-  exact ⟨Space.isQuasiCompact_spacesOverSmallerBaseFunctor_of B U.left.obj S U.left.property hS
+  exact ⟨Space.isQuasiCompact_spacesOverSmallerBaseFunctor_of B U.left.1 S U.left.2 hS
       U.hom S' hS' g (U.hom ≫ g) rfl F hF hprop.1,
-    Space.isQuasiSeparated_spacesOverSmallerBaseFunctor_of B U.left.obj S U.left.property hS
+    Space.isQuasiSeparated_spacesOverSmallerBaseFunctor_of B U.left.1 S U.left.2 hS
       U.hom S' hS' g (U.hom ≫ g) rfl F hF hprop.2⟩
 
 /-- **Stacks 050G, the separated key.** Being separated over the base is stable under change of
@@ -207,7 +205,7 @@ theorem isSeparatedOver_changeOfBase (𝒳' : AlgebraicStacks.{u, w} B S' hS')
       (Stack.changeOfBase B S S' hS hS' g 𝒳')).hom.w
     y hy (presheafOfCategories (F ⋙ typeToCat)).p e
   have hprop := hview (Over.mk (U.hom ≫ g)) y' hy' F hF he'
-  exact Space.isProper_spacesOverSmallerBaseFunctor_of B U.left.obj S U.left.property hS
+  exact Space.isProper_spacesOverSmallerBaseFunctor_of B U.left.1 S U.left.2 hS
     U.hom S' hS' g (U.hom ≫ g) rfl F hF hprop
 
 end AlgebraicGeometry.Stack.AlgebraicStacks
@@ -345,17 +343,17 @@ fppf precoverage, and neither is proved at unramifiedness. -/
 abbrev HasEtaleChartProperty (P : MorphismProperty Scheme.{u})
     {𝒳 𝒴 : CatFiberedInGroupoids.{u, v, u + 1, w} (BigFppfOver B' T hT)} (f : 𝒳 ⟶ 𝒴) : Prop :=
   ∀ (U : BigFppfOver B' T hT)
-    (y : BigFppfOver B' U.left.obj U.left.property ⥤ 𝒴.val.obj)
+    (y : BigFppfOver B' U.left.1 U.left.2 ⥤ 𝒴.val.obj)
     (_hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-    (F : (BigFppfOver B' U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-    (hF : IsAlgebraicSpace B' U.left.obj U.left.property F),
+    (F : (BigFppfOver B' U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace B' U.left.1 U.left.2 F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
           (CatFiberedInGroupoids.homFunctor f))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       Space.HoldsOnEveryEtaleChart B' T hT P
         (algebraicSpaceMap B' T hT U
-          ((spacesOverSmallerBaseFunctor B' U.left.obj T U.left.property hT U.hom).obj ⟨F, hF⟩)).hom
+          ((spacesOverSmallerBaseFunctor B' U.left.1 T U.left.2 hT U.hom).obj ⟨F, hF⟩)).hom
 
 end ChartProperty
 
@@ -383,8 +381,7 @@ theorem holdsOnEveryEtaleChart_changeBaseHom_iff (P : MorphismProperty Scheme.{u
     have key := hbig ((Over.map g).obj U) y
       (comp_changeBase_p_eq_map B S S' hS hS' g 𝒴.val U y hy) F hF
       ⟨TwoFibreProductOver.unrelocalizeFstEquivalenceOver_trans g hy f.hom.w E⟩
-    exact (Space.holdsOnEveryEtaleChart_spacesOverSmallerBaseFunctor_iff B U.left.obj S
-        U.left.property hS
+    exact (Space.holdsOnEveryEtaleChart_spacesOverSmallerBaseFunctor_iff B U.left.1 S U.left.2 hS
       U.hom S' hS' g (U.hom ≫ g) rfl P F hF).1 key
   · intro hsmall U' y hy' F hF hE'
     obtain ⟨E'⟩ := hE'
@@ -392,8 +389,7 @@ theorem holdsOnEveryEtaleChart_changeBaseHom_iff (P : MorphismProperty Scheme.{u
     rw [← hg, Over.mapComp_eq] at E'
     have key := hsmall (Over.mk h₀) y hy F hF
       ⟨TwoFibreProductOver.fstEquivalenceOver_trans g hy f.hom.w E'⟩
-    exact (Space.holdsOnEveryEtaleChart_spacesOverSmallerBaseFunctor_iff B U'.left.obj S
-        U'.left.property
+    exact (Space.holdsOnEveryEtaleChart_spacesOverSmallerBaseFunctor_iff B U'.left.1 S U'.left.2
       hS h₀ S' hS' g U'.hom hg P F hF).2 key
 
 /-- **The relative diagonal commutes with Construction A.** The relative diagonal of the

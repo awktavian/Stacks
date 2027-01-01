@@ -27,7 +27,8 @@ in `Λ^♮`. That `R π_*` preserves `D_ctf` along proper morphisms, the proposi
   the closed subschemes of `X` disjoint from `U`.
 * `cohomologicalTraceFormula_extensionByZero_of_isCtf_of_isSeparated_of_properDirectImageCtfInput`:
   `T''(X̄, j_! K) = T'(X̄, j_! K)` for every compactification.
-* `perfectDerivedTrace_compactSupportFrobenius_eq_sum_of_isCtf_of_properDirectImageCtfInput`:
+* `perfectDerivedTrace_canonicalCompactSupportFrobenius_eq_sum_of_isCtf_of_isSeparated_of_`
+  `properDirectImageCtfInput`:
   the trace formula of [Stacks, Tag 03V3].
 
 ## References
@@ -123,14 +124,6 @@ theorem cohomologicalTraceFormula_extensionByZero_of_openClosed_step
       refine h₁ ⟨s.base x', ?_⟩
       change (s ≫ Zc.subschemeι).base x' = (u ≫ J.immersion).base y
       rw [← pullback.condition, Scheme.Hom.comp_apply, Scheme.Hom.comp_apply, ← hy]
-    have : IsClosedImmersion e := inferInstanceAs
-      (IsClosedImmersion (pullback.fst J.immersion Zc.subschemeι))
-    have : IsFinite e := inferInstance
-    have : LocallyOfFiniteType e :=
-      ((IsFinite.iff_isIntegralHom_and_locallyOfFiniteType e).mp ‹_›).2
-    have : QuasiCompact e := inferInstance
-    have : LocallyOfFiniteType (e ≫ f) := inferInstance
-    have : QuasiCompact (e ≫ f) := inferInstance
     have hX' : B.Contains (pullback J.immersion Zc.subschemeι) :=
       (Scheme.size_le_of_locallyOfFiniteType_of_quasiCompact (e ≫ f)).trans_lt hk
     have hs : s ≫ Zc.subschemeι ≫ J.toBase = e ≫ f := by
@@ -167,13 +160,13 @@ theorem exists_hasAffineCoverOfCard (X : Scheme.{u}) [CompactSpace X] :
     rw [TopologicalSpace.Opens.mem_iSup] at hx
     exact Set.mem_iUnion.2 hx
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover
-    (fun x => ((X.affineCover.f x).opensRange : Set X))
-    (fun x => (X.affineCover.f x).opensRange.is_open') hcov
-  refine ⟨t.card, fun i => X.affineCover.X (t.equivFin.symm i).val,
-    fun i => X.affineCover.f (t.equivFin.symm i).val, fun i => inferInstance,
+    (fun x => ((X.affineCover.f x).opensRange : Set X)) (fun x => (X.affineCover.f x).opensRange.2)
+    hcov
+  refine ⟨t.card, fun i => X.affineCover.X (t.equivFin.symm i).1,
+    fun i => X.affineCover.f (t.equivFin.symm i).1, fun i => inferInstance,
     fun i => inferInstance, fun x => ?_⟩
   obtain ⟨y, hy, hxy⟩ := Set.mem_iUnion₂.1 (ht (Set.mem_univ x))
-  exact ⟨t.equivFin ⟨y, hy⟩, (congrArg (fun w : t => x ∈ Set.range (X.affineCover.f w.val).base)
+  exact ⟨t.equivFin ⟨y, hy⟩, (congrArg (fun w : t => x ∈ Set.range (X.affineCover.f w.1).base)
     (t.equivFin.symm_apply_apply ⟨y, hy⟩)).mpr hxy⟩
 
 /-- A closed subscheme of `X` missing the image of the first of `n + 1` affine opens covering `X`
@@ -274,10 +267,6 @@ theorem cohomologicalTraceFormula_extensionByZero_of_isCtf_of_hasAffineCoverOfCa
         hU hA hk (fun KA hKA hKAs => IHd m (by omega) 1 fA hA hdimA hcovA JA KA hKA hKAs)
         Ku hKu hKus
     · intro X' e _ hrange hX' Jz K' hK' hK's
-      have : IsFinite e := inferInstance
-      have : LocallyOfFiniteType e :=
-        ((IsFinite.iff_isIntegralHom_and_locallyOfFiniteType e).mp ‹_›).2
-      have : LocallyOfFiniteType (e ≫ f) := inferInstance
       refine IHn (e ≫ f) hX' (e.isClosedEmbedding.isInducing.topologicalKrullDim_le.trans hdim)
         (hasAffineCoverOfCard_of_isClosedImmersion Y ι hι hY hcov e (fun x' hx' => hrange x' ?_))
         Jz K' hK' hK's
@@ -291,8 +280,7 @@ separated of finite type over `k`, lying in the big étale site, a compactificat
 and a bounded below complex `K` whose class lies in `D_ctf(X, Λ)`, `RΓ(X̄_k̄, j_! K)` is perfect
 and the trace of the geometric Frobenius on it is the sum of the local terms of `K` at the rational
 points. -/
-theorem
-    cohomologicalTraceFormula_extensionByZero_of_isCtf_of_isSeparated_of_properDirectImageCtfInput
+theorem cohomologicalTraceFormula_extensionByZero_of_isCtf_of_isSeparated_of_properDirectImageCtfInput
     (hΛ : (Nat.card Λ : k) ≠ 0) (hctf : ProperDirectImageCtfInput B Λ) {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [LocallyOfFiniteType f] [IsSeparated f] [QuasiCompact f]
     (J : CompactificationOf (Over.mk f)) (K : CochainComplex.Plus (EtaleModules.{u, 0} Λ X))
@@ -327,7 +315,7 @@ and `RΓ_c(X_k̄, K)` are perfect and `Tr(π_X^* | RΓ_c(X_k̄, K)) = ∑_{x ∈
 
 That `R π_*` preserves `D_ctf` along proper morphisms is the hypothesis `hctf`
 (`Stacks.EtaleCohomology.ProperDirectImageCtfInput`). -/
-theorem perfectDerivedTrace_compactSupportFrobenius_eq_sum_of_isCtf_of_properDirectImageCtfInput
+theorem perfectDerivedTrace_canonicalCompactSupportFrobenius_eq_sum_of_isCtf_of_isSeparated_of_properDirectImageCtfInput
     (hΛ : (Nat.card Λ : k) ≠ 0) (hctf : ProperDirectImageCtfInput B Λ) {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [LocallyOfFiniteType f] [IsSeparated f] [QuasiCompact f]
     [Fintype (rationalPoints f)] (J : CompactificationOf (Over.mk f))
@@ -337,9 +325,8 @@ theorem perfectDerivedTrace_compactSupportFrobenius_eq_sum_of_isCtf_of_properDir
         (DerivedCategory.Plus.ι.obj (compactSupportFrobeniusCohomology.{u, 0} Λ f J kbar K))),
       perfectDerivedTrace Λ ⟨_, hperf⟩ (DerivedCategory.Plus.ι.map
           (canonicalCompactSupportFrobenius.{u, 0} Λ f J kbar p q hcard K)) =
-        ∑ x : rationalPoints f, perfectDerivedTrace Λ ⟨_, hKs (rationalGeometricPoint kbar x.val)⟩
-          (DerivedCategory.Q.map
-              (rationalPointStalkFrobenius.{u, 0} Λ kbar p q hcard x.val K)) := by
+        ∑ x : rationalPoints f, perfectDerivedTrace Λ ⟨_, hKs (rationalGeometricPoint kbar x.1)⟩
+          (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, 0} Λ kbar p q hcard x.1 K)) := by
   have hKs := hasPerfectStalks_of_isCtf B hX Λ K hK
   exact ⟨hKs,
     perfectDerivedTrace_canonicalCompactSupportFrobenius_eq_sum_of_cohomologicalTraceFormula

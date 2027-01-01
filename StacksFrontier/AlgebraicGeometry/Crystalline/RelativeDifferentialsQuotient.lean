@@ -64,8 +64,7 @@ variable (T : DividedPowerScheme.{u}) (Y : Scheme.{u}) (f : T.scheme ⟶ Y)
 
 /-- The universal divided power derivation read as a derivation of `𝒪_T` along the comorphism of
 `f`: a divided power derivation kills every section pulled back from an open of the base. -/
-def dpComorphismDerivation :
-    PresheafOfModulesOfCommRing.Derivation (dpDifferentialsSheaf T Y f).val f.c where
+def dpComorphismDerivation : (dpDifferentialsSheaf T Y f).val.Derivation f.c where
   d {W} := AddMonoidHom.mk' (sheafApp T Y f W.unop) (sheafApp_add T Y f W.unop)
   d_mul a b := sheafApp_mul T Y f _ a b
   d_map i x := (sheafApp_naturality T Y f i.unop x).symm
@@ -91,7 +90,7 @@ derivation. -/
 theorem toDpDifferentials_d (W : T.scheme.Opens) (x : Γ(T.scheme, W)) :
     (toDpDifferentials T Y f).val.app (op W)
         ((Scheme.Hom.universalRelativeDerivation f).d x) = sheafApp T Y f W x :=
-  PresheafOfModulesOfCommRing.Derivation.congr_d
+  PresheafOfModules.Derivation.congr_d
     (Scheme.Hom.existsUnique_hom_relativeDifferentials f _
       (dpStructuralDerivation T Y f)).choose_spec.1 x
 
@@ -155,7 +154,7 @@ theorem map_dpRelationSection {W W' : T.scheme.Opens} (i : op W ⟶ op W')
   have hdp (m : ℕ) :
       T.scheme.sheaf.obj.map i ((T.dividedPowers.dividedPowers (op W)).dpow m x) =
         (T.dividedPowers.dividedPowers (op W')).dpow m (T.scheme.sheaf.obj.map i x) :=
-    (T.dividedPowers.naturality i).map_dpow x.property
+    (T.dividedPowers.naturality i).map_dpow x.2
   have hdpR (m : ℕ) :
       T.scheme.ringCatSheaf.obj.map i ((T.dividedPowers.dividedPowers (op W)).dpow m
           (x : ↑(T.scheme.sheaf.obj.obj (op W)))) =
@@ -184,7 +183,7 @@ theorem toDpDifferentials_dpRelationSection (W : T.scheme.Opens)
   rw [dpRelationSection_eq, dpRelation_eq, map_sub, smul_eq_ringCatSheaf_smul T Y f W, hsmul,
     hd, hd]
   exact sub_eq_zero_of_eq
-    (sheafApp_dpow T Y f W n (x : ↑(T.scheme.sheaf.obj.obj (op W))) x.property)
+    (sheafApp_dpow T Y f W n (x : ↑(T.scheme.sheaf.obj.obj (op W))) x.2)
 
 end Crystalline
 

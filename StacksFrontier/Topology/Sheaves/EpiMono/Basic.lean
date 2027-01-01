@@ -82,26 +82,19 @@ exactly the two presheaf clauses of this tag, so they are used here rather than 
 /-- **Stacks 0H7H (2), monomorphism / injective on opens.**  A morphism of sheaves
 of types is a monomorphism if and only if every component `f.1.app U` is injective. -/
 theorem sheaf_mono_iff_app_injective {F G : TopCat.Sheaf (Type u) X} (f : F ⟶ G) :
-    Mono f ↔ ∀ U : (Opens X)ᵒᵖ, Function.Injective (f.hom.app U) := by
+    Mono f ↔ ∀ U : (Opens X)ᵒᵖ, Function.Injective (f.1.app U) := by
   refine (CategoryTheory.Sheaf.Hom.mono_iff_presheaf_mono
       (Opens.grothendieckTopology X) (Type u) f).trans ?_
-  exact presheaf_mono_iff_injective f.hom
+  exact presheaf_mono_iff_injective f.1
 
 /-- **Stacks 0H7H (2), monomorphism / injective on stalks.**  A morphism of sheaves
 of types is a monomorphism if and only if it is injective on every stalk. -/
 @[sga "4 IV 6.4.3" "special case", sga "4 IV 8.4.1"]
 theorem sheaf_mono_iff_stalk_injective {F G : TopCat.Sheaf (Type u) X} (f : F ⟶ G) :
-    Mono f ↔ ∀ x : X, Function.Injective ((TopCat.Presheaf.stalkFunctor (Type u) x).map f.hom) := by
+    Mono f ↔ ∀ x : X, Function.Injective ((TopCat.Presheaf.stalkFunctor (Type u) x).map f.1) := by
   refine (TopCat.Presheaf.mono_iff_stalk_mono f).trans ?_
   refine forall_congr' (fun x => ?_)
   exact CategoryTheory.mono_iff_injective _
-
-/-- **Stacks 0H7H (2), epimorphism / surjective map of sheaves.**  A morphism of sheaves of
-types is an epimorphism if and only if it is surjective in the sense of Stacks 007U (5), i.e.
-locally surjective. -/
-theorem sheaf_epi_iff_isLocallySurjective {F G : TopCat.Sheaf (Type u) X} (f : F ⟶ G) :
-    Epi f ↔ TopCat.Presheaf.IsLocallySurjective f.hom :=
-  (TopCat.Sheaf.isLocallySurjective_iff_epi f).symm
 
 /-- **Stacks 0H7H (2), epimorphism / surjective on stalks.**  A morphism of sheaves
 of types is an epimorphism if and only if it is surjective on every stalk.
@@ -111,9 +104,9 @@ with `TopCat.Presheaf.locally_surjective_iff_surjective_on_stalks` (locally surj
 iff surjective on stalks). -/
 @[sga "4 IV 6.4.3" "special case"]
 theorem sheaf_epi_iff_stalk_surjective {F G : TopCat.Sheaf (Type u) X} (f : F ⟶ G) :
-    Epi f ↔ ∀ x : X, Function.Surjective ((TopCat.Presheaf.stalkFunctor (Type u) x).map f.hom) := by
+    Epi f ↔ ∀ x : X, Function.Surjective ((TopCat.Presheaf.stalkFunctor (Type u) x).map f.1) := by
   rw [← TopCat.Sheaf.isLocallySurjective_iff_epi]
-  exact TopCat.Presheaf.locally_surjective_iff_surjective_on_stalks f.hom
+  exact TopCat.Presheaf.locally_surjective_iff_surjective_on_stalks f.1
 
 /-! ## Full bundled statement of tag 0H7H -/
 
@@ -148,54 +141,15 @@ theorem StacksDefinitionInjective :
         Epi f ↔ ∀ U : (Opens X)ᵒᵖ, Function.Surjective (f.app U)) ∧
     -- Part (2): sheaves
     (∀ {F G : TopCat.Sheaf (Type u) X} (f : F ⟶ G),
-        Mono f ↔ ∀ U : (Opens X)ᵒᵖ, Function.Injective (f.hom.app U)) ∧
+        Mono f ↔ ∀ U : (Opens X)ᵒᵖ, Function.Injective (f.1.app U)) ∧
     (∀ {F G : TopCat.Sheaf (Type u) X} (f : F ⟶ G),
         Mono f ↔ ∀ x : X,
-          Function.Injective ((TopCat.Presheaf.stalkFunctor (Type u) x).map f.hom)) ∧
+          Function.Injective ((TopCat.Presheaf.stalkFunctor (Type u) x).map f.1)) ∧
     (∀ {F G : TopCat.Sheaf (Type u) X} (f : F ⟶ G),
         Epi f ↔ ∀ x : X,
-          Function.Surjective ((TopCat.Presheaf.stalkFunctor (Type u) x).map f.hom)) :=
+          Function.Surjective ((TopCat.Presheaf.stalkFunctor (Type u) x).map f.1)) :=
   ⟨@presheaf_mono_iff_injective X,
    @presheaf_epi_iff_surjective X,
    @sheaf_mono_iff_app_injective X,
    @sheaf_mono_iff_stalk_injective X,
-   @sheaf_epi_iff_stalk_surjective X⟩
-
-/--
-**Stacks 0H7H.** Let `X : TopCat`.
-
-1. A morphism `f : F ⟶ G` of presheaves of types on `X` is a monomorphism (resp. an
-   epimorphism) iff it is injective (resp. surjective) on every open set, i.e. iff it is an
-   injective (resp. surjective) map of presheaves (Stacks 007U (2), (3)).
-2. A morphism `f : F ⟶ G` of sheaves of types on `X`
-   - is a monomorphism iff it is injective on every open set (an injective map of sheaves,
-     Stacks 007U (4)), iff it is injective on every stalk;
-   - is an epimorphism iff it is locally surjective (a surjective map of sheaves,
-     Stacks 007U (5); `TopCat.Presheaf.IsLocallySurjective` is that notion by
-     `SheafInjectiveSurjective.isLocallySurjective_iff_exists_cover`), iff it is surjective
-     on every stalk.
--/
-@[stacks 0H7H]
-theorem presheaf_sheaf_epi_mono_iff_surjective_injective :
-    -- Part (1): presheaves
-    (∀ {F G : TopCat.Presheaf (Type u) X} (f : F ⟶ G),
-        Mono f ↔ ∀ U : (Opens X)ᵒᵖ, Function.Injective (f.app U)) ∧
-    (∀ {F G : TopCat.Presheaf (Type u) X} (f : F ⟶ G),
-        Epi f ↔ ∀ U : (Opens X)ᵒᵖ, Function.Surjective (f.app U)) ∧
-    -- Part (2): sheaves
-    (∀ {F G : TopCat.Sheaf (Type u) X} (f : F ⟶ G),
-        Mono f ↔ ∀ U : (Opens X)ᵒᵖ, Function.Injective (f.hom.app U)) ∧
-    (∀ {F G : TopCat.Sheaf (Type u) X} (f : F ⟶ G),
-        Mono f ↔ ∀ x : X,
-          Function.Injective ((TopCat.Presheaf.stalkFunctor (Type u) x).map f.hom)) ∧
-    (∀ {F G : TopCat.Sheaf (Type u) X} (f : F ⟶ G),
-        Epi f ↔ TopCat.Presheaf.IsLocallySurjective f.hom) ∧
-    (∀ {F G : TopCat.Sheaf (Type u) X} (f : F ⟶ G),
-        Epi f ↔ ∀ x : X,
-          Function.Surjective ((TopCat.Presheaf.stalkFunctor (Type u) x).map f.hom)) :=
-  ⟨@presheaf_mono_iff_injective X,
-   @presheaf_epi_iff_surjective X,
-   @sheaf_mono_iff_app_injective X,
-   @sheaf_mono_iff_stalk_injective X,
-   @sheaf_epi_iff_isLocallySurjective X,
    @sheaf_epi_iff_stalk_surjective X⟩

@@ -113,7 +113,7 @@ public def etaleNeighborhoodProEt (U : SmallEtale B S hS)
     (u : (geometricPointFiber B S hS s).obj U) :
     (proetalePointFiber S s).Elements :=
   (proetalePointFiber S s).elementsMk (Scheme.ProEt.mk (B.inclusion.map U.obj.hom))
-    (Over.homMk u.val u.property)
+    (Over.homMk u.1 u.2)
 
 /-- The factorization of the structure morphism of the strict henselization at `s` through a
 pointed étale neighborhood `(U, u)` of `s`, carrying the canonical geometric point of the
@@ -122,7 +122,7 @@ public def strictHenselizationEtaleFactor (U : SmallEtale B S hS)
     (u : (geometricPointFiber B S hS s).obj U) :
     strictHenselization B S hS s ⟶ (SmallEtale.toScheme B S hS).obj U :=
   ((isInitial_strictHenselizationPoint B S hS s).to
-    (etaleNeighborhoodProEt B S hS s U u)).hom.left
+    (etaleNeighborhoodProEt B S hS s U u)).1.left
 
 /-- The factorization through a pointed étale neighborhood lies over the base scheme. -/
 public theorem strictHenselizationEtaleFactor_comp (U : SmallEtale B S hS)
@@ -131,17 +131,17 @@ public theorem strictHenselizationEtaleFactor_comp (U : SmallEtale B S hS)
       strictHenselizationToBase B S hS s :=
   MorphismProperty.Over.w
     ((isInitial_strictHenselizationPoint B S hS s).to
-      (etaleNeighborhoodProEt B S hS s U u)).hom
+      (etaleNeighborhoodProEt B S hS s U u)).1
 
 /-- The factorization through a pointed étale neighborhood carries the canonical geometric point
 of the strict henselization to the chosen lift. -/
 public theorem geometricPointToStrictHenselization_comp_strictHenselizationEtaleFactor
     (U : SmallEtale B S hS) (u : (geometricPointFiber B S hS s).obj U) :
     geometricPointToStrictHenselization B S hS s ≫
-      strictHenselizationEtaleFactor B S hS s U u = u.val :=
+      strictHenselizationEtaleFactor B S hS s U u = u.1 :=
   congrArg Over.Hom.left
     ((isInitial_strictHenselizationPoint B S hS s).to
-      (etaleNeighborhoodProEt B S hS s U u)).map_val
+      (etaleNeighborhoodProEt B S hS s U u)).2
 
 /-- The factorization through a pointed étale neighborhood is the only morphism over the base
 scheme carrying the canonical geometric point of the strict henselization to the chosen lift. -/
@@ -149,9 +149,9 @@ public theorem strictHenselizationEtaleFactor_unique (U : SmallEtale B S hS)
     (u : (geometricPointFiber B S hS s).obj U)
     (f : strictHenselization B S hS s ⟶ (SmallEtale.toScheme B S hS).obj U)
     (hf : f ≫ B.inclusion.map U.obj.hom = strictHenselizationToBase B S hS s)
-    (hu : geometricPointToStrictHenselization B S hS s ≫ f = u.val) :
+    (hu : geometricPointToStrictHenselization B S hS s ≫ f = u.1) :
     f = strictHenselizationEtaleFactor B S hS s U u :=
-  congrArg (fun m => m.hom.left) ((isInitial_strictHenselizationPoint B S hS s).hom_ext
+  congrArg (fun m => m.1.left) ((isInitial_strictHenselizationPoint B S hS s).hom_ext
     (Y := etaleNeighborhoodProEt B S hS s U u)
     ⟨MorphismProperty.Over.homMk f hf, Over.OverMorphism.ext hu⟩
     ((isInitial_strictHenselizationPoint B S hS s).to (etaleNeighborhoodProEt B S hS s U u)))
@@ -189,7 +189,7 @@ public def specializationFiberHom (σ : GeometricSpecialization B S hS s) :
 neighborhood, composed with the lift of the geometric specialization. -/
 public theorem specializationFiberHom_app_val (σ : GeometricSpecialization B S hS s)
     (U : SmallEtale B S hS) (u : (geometricPointFiber B S hS s).obj U) :
-    ((specializationFiberHom σ).app U u).val =
+    ((specializationFiberHom σ).app U u).1 =
       σ.lift ≫ strictHenselizationEtaleFactor B S hS s U u :=
   rfl
 
@@ -200,30 +200,30 @@ public def specializationMapOnStalks (σ : GeometricSpecialization B S hS s)
     {A : Type v} [Category.{w} A] [HasColimitsOfSize.{u, u} A]
     (F : (SmallEtale B S hS)ᵒᵖ ⥤ A) :
     etaleStalk B S hS s F ⟶ etaleStalk B S hS σ.target F :=
-  colimit.pre ((Functor.Elements.π (geometricPointFiber B S hS σ.target)).op ⋙ F)
-    (NatTrans.mapElements (specializationFiberHom σ)).op
+  colimit.pre ((CategoryOfElements.π (geometricPointFiber B S hS σ.target)).op ⋙ F)
+    (CategoryOfElements.map (specializationFiberHom σ)).op
 
 /-- The colimit insertion at an étale neighborhood of `s`, followed by the specialization map,
 is the colimit insertion at the specialized étale neighborhood. -/
 public theorem ι_comp_specializationMapOnStalks (σ : GeometricSpecialization B S hS s)
     {A : Type v} [Category.{w} A] [HasColimitsOfSize.{u, u} A]
     (F : (SmallEtale B S hS)ᵒᵖ ⥤ A) (e : (geometricPointFiber B S hS s).Elements) :
-    colimit.ι ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙ F) (op e) ≫
+    colimit.ι ((CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙ F) (op e) ≫
         specializationMapOnStalks σ F =
-      colimit.ι ((Functor.Elements.π (geometricPointFiber B S hS σ.target)).op ⋙ F)
-        (op ((NatTrans.mapElements (specializationFiberHom σ)).obj e)) :=
-  colimit.ι_pre ((Functor.Elements.π (geometricPointFiber B S hS σ.target)).op ⋙ F)
-    (NatTrans.mapElements (specializationFiberHom σ)).op (op e)
+      colimit.ι ((CategoryOfElements.π (geometricPointFiber B S hS σ.target)).op ⋙ F)
+        (op ((CategoryOfElements.map (specializationFiberHom σ)).obj e)) :=
+  colimit.ι_pre ((CategoryOfElements.π (geometricPointFiber B S hS σ.target)).op ⋙ F)
+    (CategoryOfElements.map (specializationFiberHom σ)).op (op e)
 
 /-- For sheaves of sets the specialization map sends the germ of a section at an étale
 neighborhood of `s` to the germ of the same section at the specialized neighborhood. -/
 public theorem specializationMapOnStalks_ι (σ : GeometricSpecialization B S hS s)
     (F : (SmallEtale B S hS)ᵒᵖ ⥤ Type (u + 1))
-    (e : (geometricPointFiber B S hS s).Elements) (z : F.obj (op e.obj)) :
+    (e : (geometricPointFiber B S hS s).Elements) (z : F.obj (op e.1)) :
     specializationMapOnStalks σ F
-        (colimit.ι ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙ F) (op e) z) =
-      colimit.ι ((Functor.Elements.π (geometricPointFiber B S hS σ.target)).op ⋙ F)
-        (op ((NatTrans.mapElements (specializationFiberHom σ)).obj e)) z :=
+        (colimit.ι ((CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙ F) (op e) z) =
+      colimit.ι ((CategoryOfElements.π (geometricPointFiber B S hS σ.target)).op ⋙ F)
+        (op ((CategoryOfElements.map (specializationFiberHom σ)).obj e)) z :=
   congrArg (fun k => k z) (ι_comp_specializationMapOnStalks σ F e)
 
 namespace GeometricSpecialization
@@ -231,13 +231,13 @@ namespace GeometricSpecialization
 /-- Transport a geometric specialization of a geometric point `s'` of `S'` along a morphism of
 strict henselizations lying over `g : S' ⟶ S`: its image in `S` is the image of the original
 one, and its lift is the composite of the original lift with that morphism. -/
-public def map {B : BigEtaleSite.{u}} {S S' : B.Scheme} {s' : GeometricPoint S'.obj}
-    (σ : GeometricSpecialization B S'.obj S'.property s') (g : S' ⟶ S)
-    (h : strictHenselization B S'.obj S'.property s' ⟶
-      strictHenselization B S.obj S.property (s'.map (B.inclusion.map g)))
-    (hbase : h ≫ strictHenselizationToBase B S.obj S.property (s'.map (B.inclusion.map g)) =
-      strictHenselizationToBase B S'.obj S'.property s' ≫ B.inclusion.map g) :
-    GeometricSpecialization B S.obj S.property (s'.map (B.inclusion.map g)) where
+public def map {B : BigEtaleSite.{u}} {S S' : B.Scheme} {s' : GeometricPoint S'.1}
+    (σ : GeometricSpecialization B S'.1 S'.property s') (g : S' ⟶ S)
+    (h : strictHenselization B S'.1 S'.property s' ⟶
+      strictHenselization B S.1 S.property (s'.map (B.inclusion.map g)))
+    (hbase : h ≫ strictHenselizationToBase B S.1 S.property (s'.map (B.inclusion.map g)) =
+      strictHenselizationToBase B S'.1 S'.property s' ≫ B.inclusion.map g) :
+    GeometricSpecialization B S.1 S.property (s'.map (B.inclusion.map g)) where
   target := σ.target.map (B.inclusion.map g)
   lift := σ.lift ≫ h
   lift_comp := by
@@ -250,42 +250,42 @@ end GeometricSpecialization
 /-- The specialization of a lift of `s'` to a base change `V ×_S S'` is the base change of the
 specialization of the corresponding lift of the image of `s'` to `V`. -/
 private theorem specializationFiberHom_baseChange_val {B : BigEtaleSite.{u}} {S S' : B.Scheme}
-    (g : S' ⟶ S) (s' : GeometricPoint S'.obj)
-    (σ : GeometricSpecialization B S'.obj S'.property s')
-    (h : strictHenselization B S'.obj S'.property s' ⟶
-      strictHenselization B S.obj S.property (s'.map (B.inclusion.map g)))
-    (hbase : h ≫ strictHenselizationToBase B S.obj S.property (s'.map (B.inclusion.map g)) =
-      strictHenselizationToBase B S'.obj S'.property s' ≫ B.inclusion.map g)
-    (hpoint : geometricPointToStrictHenselization B S'.obj S'.property s' ≫ h =
-      geometricPointToStrictHenselization B S.obj S.property (s'.map (B.inclusion.map g)))
-    (V : SmallEtale B S.obj S.property)
-    (v : (geometricPointFiber B S.obj S.property (s'.map (B.inclusion.map g))).obj V)
-    (u : (geometricPointFiber B S'.obj S'.property s').obj ((smallEtaleBaseChange B g).obj V))
-    (hu : u.val ≫ B.inclusion.map (pullback.fst V.obj.hom g) = v.val) :
-    ((specializationFiberHom σ).app ((smallEtaleBaseChange B g).obj V) u).val ≫
+    (g : S' ⟶ S) (s' : GeometricPoint S'.1)
+    (σ : GeometricSpecialization B S'.1 S'.property s')
+    (h : strictHenselization B S'.1 S'.property s' ⟶
+      strictHenselization B S.1 S.property (s'.map (B.inclusion.map g)))
+    (hbase : h ≫ strictHenselizationToBase B S.1 S.property (s'.map (B.inclusion.map g)) =
+      strictHenselizationToBase B S'.1 S'.property s' ≫ B.inclusion.map g)
+    (hpoint : geometricPointToStrictHenselization B S'.1 S'.property s' ≫ h =
+      geometricPointToStrictHenselization B S.1 S.property (s'.map (B.inclusion.map g)))
+    (V : SmallEtale B S.1 S.property)
+    (v : (geometricPointFiber B S.1 S.property (s'.map (B.inclusion.map g))).obj V)
+    (u : (geometricPointFiber B S'.1 S'.property s').obj ((smallEtaleBaseChange B g).obj V))
+    (hu : u.1 ≫ B.inclusion.map (pullback.fst V.obj.hom g) = v.1) :
+    ((specializationFiberHom σ).app ((smallEtaleBaseChange B g).obj V) u).1 ≫
         B.inclusion.map (pullback.fst V.obj.hom g) =
-      ((specializationFiberHom (σ.map g h hbase)).app V v).val := by
+      ((specializationFiberHom (σ.map g h hbase)).app V v).1 := by
   have := preservesPullbacks_bigEtaleSiteInclusion B
   have hp := (IsPullback.of_hasPullback V.obj.hom g).map B.inclusion
-  have hw : (h ≫ strictHenselizationEtaleFactor B S.obj S.property
+  have hw : (h ≫ strictHenselizationEtaleFactor B S.1 S.property
         (s'.map (B.inclusion.map g)) V v) ≫ B.inclusion.map V.obj.hom =
-      strictHenselizationToBase B S'.obj S'.property s' ≫ B.inclusion.map g := by
+      strictHenselizationToBase B S'.1 S'.property s' ≫ B.inclusion.map g := by
     rwa [Category.assoc, strictHenselizationEtaleFactor_comp]
-  have hqk : geometricPointToStrictHenselization B S'.obj S'.property s' ≫
-      hp.lift (h ≫ strictHenselizationEtaleFactor B S.obj S.property
+  have hqk : geometricPointToStrictHenselization B S'.1 S'.property s' ≫
+      hp.lift (h ≫ strictHenselizationEtaleFactor B S.1 S.property
           (s'.map (B.inclusion.map g)) V v)
-        (strictHenselizationToBase B S'.obj S'.property s') hw = u.val := by
+        (strictHenselizationToBase B S'.1 S'.property s') hw = u.1 := by
     apply hp.hom_ext
     · rw [Category.assoc, hp.lift_fst, ← Category.assoc, hpoint,
       geometricPointToStrictHenselization_comp_strictHenselizationEtaleFactor]
       exact hu.symm
     · rw [Category.assoc, hp.lift_snd]
-      exact (geometricPointToStrictHenselization_comp B S'.obj S'.property s').trans u.property.symm
-  have key : strictHenselizationEtaleFactor B S'.obj S'.property s'
+      exact (geometricPointToStrictHenselization_comp B S'.1 S'.property s').trans u.2.symm
+  have key : strictHenselizationEtaleFactor B S'.1 S'.property s'
         ((smallEtaleBaseChange B g).obj V) u ≫ B.inclusion.map (pullback.fst V.obj.hom g) =
-      h ≫ strictHenselizationEtaleFactor B S.obj S.property
+      h ≫ strictHenselizationEtaleFactor B S.1 S.property
         (s'.map (B.inclusion.map g)) V v :=
-    ((strictHenselizationEtaleFactor_unique B S'.obj S'.property s'
+    ((strictHenselizationEtaleFactor_unique B S'.1 S'.property s'
       ((smallEtaleBaseChange B g).obj V) u _ (hp.lift_snd _ _ _) hqk).symm =≫ _).trans
       (hp.lift_fst _ _ hw)
   rw [specializationFiberHom_app_val, specializationFiberHom_app_val, Category.assoc, key,
@@ -301,59 +301,59 @@ from `s'` to `σ` is the specialization map of `F` from the image of `s'` to the
 under the identification of the stalks of an inverse image with the stalks of `F`. -/
 @[stacks 0GJ6]
 public theorem specializationMapOnStalks_smallEtalePullback (B : BigEtaleSite.{u})
-    (S S' : B.Scheme) (g : S' ⟶ S) (s' : GeometricPoint S'.obj)
-    (σ : GeometricSpecialization B S'.obj S'.property s')
-    (h : strictHenselization B S'.obj S'.property s' ⟶
-      strictHenselization B S.obj S.property (s'.map (B.inclusion.map g)))
-    (hbase : h ≫ strictHenselizationToBase B S.obj S.property (s'.map (B.inclusion.map g)) =
-      strictHenselizationToBase B S'.obj S'.property s' ≫ B.inclusion.map g)
-    (hpoint : geometricPointToStrictHenselization B S'.obj S'.property s' ≫ h =
-      geometricPointToStrictHenselization B S.obj S.property (s'.map (B.inclusion.map g)))
-    (F : Sheaf (SmallEtale.topology B S.obj S.property) (Type (u + 1))) :
+    (S S' : B.Scheme) (g : S' ⟶ S) (s' : GeometricPoint S'.1)
+    (σ : GeometricSpecialization B S'.1 S'.property s')
+    (h : strictHenselization B S'.1 S'.property s' ⟶
+      strictHenselization B S.1 S.property (s'.map (B.inclusion.map g)))
+    (hbase : h ≫ strictHenselizationToBase B S.1 S.property (s'.map (B.inclusion.map g)) =
+      strictHenselizationToBase B S'.1 S'.property s' ≫ B.inclusion.map g)
+    (hpoint : geometricPointToStrictHenselization B S'.1 S'.property s' ≫ h =
+      geometricPointToStrictHenselization B S.1 S.property (s'.map (B.inclusion.map g)))
+    (F : Sheaf (SmallEtale.topology B S.1 S.property) (Type (u + 1))) :
     specializationMapOnStalks σ
           (((smallEtaleBaseChange B g).sheafPullback (Type (u + 1))
-            (SmallEtale.topology B S.obj S.property)
-            (SmallEtale.topology B S'.obj S'.property)).obj F).obj ≫
+            (SmallEtale.topology B S.1 S.property)
+            (SmallEtale.topology B S'.1 S'.property)).obj F).obj ≫
         (smallEtalePullbackStalkIso B g σ.target).hom.app F =
       (smallEtalePullbackStalkIso B g s').hom.app F ≫
         specializationMapOnStalks (σ.map g h hbase) F.obj := by
   have := preservesPullbacks_bigEtaleSiteInclusion B
   ext z
   let I := (smallEtalePullbackStalkIso B g s').app F
-  obtain ⟨⟨@⟨V, v⟩⟩, t, ht⟩ := Types.jointly_surjective' (I.hom z)
+  obtain ⟨⟨⟨V, v⟩⟩, t, ht⟩ := Types.jointly_surjective' (I.hom z)
   let hp := (IsPullback.of_hasPullback V.obj.hom g).map B.inclusion
-  let u : (geometricPointFiber B S'.obj S'.property s').obj ((smallEtaleBaseChange B g).obj V) :=
-    ⟨hp.lift v.val s'.hom v.property, hp.lift_snd _ _ _⟩
-  let U := (geometricPointFiber B S'.obj S'.property s').elementsMk
+  let u : (geometricPointFiber B S'.1 S'.property s').obj ((smallEtaleBaseChange B g).obj V) :=
+    ⟨hp.lift v.1 s'.hom v.2, hp.lift_snd _ _ _⟩
+  let U := (geometricPointFiber B S'.1 S'.property s').elementsMk
     ((smallEtaleBaseChange B g).obj V) u
-  let W := (geometricPointFiber B S.obj S.property (s'.map (B.inclusion.map g))).elementsMk V v
+  let W := (geometricPointFiber B S.1 S.property (s'.map (B.inclusion.map g))).elementsMk V v
   let P := (((smallEtaleBaseChange B g).sheafPullback (Type (u + 1))
-    (SmallEtale.topology B S.obj S.property)
-    (SmallEtale.topology B S'.obj S'.property)).obj F).obj
-  have hu : u.val ≫ B.inclusion.map (pullback.fst V.obj.hom g) = v.val := hp.lift_fst _ _ _
-  have hU : U.val.val ≫ (SmallEtale.toScheme B S'.obj S'.property).map (𝟙 U.obj) ≫
-      B.inclusion.map (pullback.fst W.obj.obj.hom g) = W.val.val := by
+    (SmallEtale.topology B S.1 S.property)
+    (SmallEtale.topology B S'.1 S'.property)).obj F).obj
+  have hu : u.1 ≫ B.inclusion.map (pullback.fst V.obj.hom g) = v.1 := hp.lift_fst _ _ _
+  have hU : U.2.1 ≫ (SmallEtale.toScheme B S'.1 S'.property).map (𝟙 U.1) ≫
+      B.inclusion.map (pullback.fst W.1.obj.hom g) = W.2.1 := by
     simpa only [CategoryTheory.Functor.map_id, Category.id_comp] using hu
   have hsource := smallEtalePullbackStalkIso_germ B g s' F U W (𝟙 _) hU t
-  let z' := colimit.ι ((Functor.Elements.π (geometricPointFiber B S'.obj S'.property s')).op ⋙ P)
-    (op U) (pullbackSectionAlong B g F W.obj U.obj (𝟙 _) t)
+  let z' := colimit.ι ((CategoryOfElements.π (geometricPointFiber B S'.1 S'.property s')).op ⋙ P)
+    (op U) (pullbackSectionAlong B g F W.1 U.1 (𝟙 _) t)
   obtain rfl : z = z' := I.toEquiv.injective (ht.symm.trans hsource.symm)
-  let Uσ := (NatTrans.mapElements (specializationFiberHom σ)).obj U
-  let Wσ := (NatTrans.mapElements (specializationFiberHom (σ.map g h hbase))).obj W
-  have hσ : Uσ.val.val ≫ (SmallEtale.toScheme B S'.obj S'.property).map (𝟙 Uσ.obj) ≫
-      B.inclusion.map (pullback.fst Wσ.obj.obj.hom g) = Wσ.val.val := by
-    change ((specializationFiberHom σ).app ((smallEtaleBaseChange B g).obj V) u).val ≫
-      (SmallEtale.toScheme B S'.obj S'.property).map
+  let Uσ := (CategoryOfElements.map (specializationFiberHom σ)).obj U
+  let Wσ := (CategoryOfElements.map (specializationFiberHom (σ.map g h hbase))).obj W
+  have hσ : Uσ.2.1 ≫ (SmallEtale.toScheme B S'.1 S'.property).map (𝟙 Uσ.1) ≫
+      B.inclusion.map (pullback.fst Wσ.1.obj.hom g) = Wσ.2.1 := by
+    show ((specializationFiberHom σ).app ((smallEtaleBaseChange B g).obj V) u).1 ≫
+      (SmallEtale.toScheme B S'.1 S'.property).map
         (𝟙 ((smallEtaleBaseChange B g).obj V)) ≫
         B.inclusion.map (pullback.fst V.obj.hom g) = _
     rw [CategoryTheory.Functor.map_id, Category.id_comp]
     exact specializationFiberHom_baseChange_val g s' σ h hbase hpoint V v u hu
-  change (smallEtalePullbackStalkIso B g σ.target).hom.app F
+  show (smallEtalePullbackStalkIso B g σ.target).hom.app F
       (specializationMapOnStalks σ P z') =
     specializationMapOnStalks (σ.map g h hbase) F.obj (I.hom z')
   rw [specializationMapOnStalks_ι σ P U
-    (pullbackSectionAlong B g F W.obj U.obj (𝟙 _) t),
-    show I.hom z' = colimit.ι ((Functor.Elements.π (geometricPointFiber B S.obj S.property
+    (pullbackSectionAlong B g F W.1 U.1 (𝟙 _) t),
+    show I.hom z' = colimit.ι ((CategoryOfElements.π (geometricPointFiber B S.1 S.property
       (s'.map (B.inclusion.map g)))).op ⋙ F.obj) (op W) t from hsource,
     specializationMapOnStalks_ι (σ.map g h hbase) F.obj W t]
   exact smallEtalePullbackStalkIso_germ B g σ.target F Uσ Wσ (𝟙 _) hσ t

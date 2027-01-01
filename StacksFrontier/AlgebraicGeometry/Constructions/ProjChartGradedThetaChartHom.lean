@@ -87,8 +87,8 @@ file in hand — the gluing of the charts into a single morphism
 `𝒪_X(n) ⟶ (r_{L, ψ})_* (L^{⊗ n}|_{U(ψ)})` on `Proj 𝒜` by
 `Stacks.AlgebraicGeometry.ModuleHomGlue.existsUnique_hom_of_restrict_cover`, the multiplicativity
 of the resulting family over an *arbitrary* open of `Proj 𝒜`, and the adjoint transpose — are all
-taken in `StacksFrontier.AlgebraicGeometry.Constructions.ProjChartGradedThetaBuild`, which builds
-`θ` and carries the tag. The transpose used there is the non-unital companion of
+taken in `StacksFrontier.AlgebraicGeometry.Constructions.ProjChartGradedThetaBuild`, which builds `θ`
+and carries the tag. The transpose used there is the non-unital companion of
 `Stacks.RingedSpace.transposeUnitalHom`; that namespace is `Stacks.RingedSpace`, with no
 `SymmetricPullback` component.
 
@@ -271,7 +271,7 @@ def chartΓLinearMap (hf : f ∈ 𝒜 e) (he : 0 < e) (n : ℤ) :
                  LocalizedModule.Away f A)),
            smul_mem_gradedPiece 𝒜 _ hf n ρ
              (sectionsTwistEquivGradedPiece 𝒜 hf he n
-               ((chartSectionsIso 𝒜 (twistM 𝒜 n) hf he).hom x)).property⟩ :=
+               ((chartSectionsIso 𝒜 (twistM 𝒜 n) hf he).hom x)).2⟩ :=
       Subtype.ext (coe_sectionsTwistEquivGradedPiece_smul 𝒜 hf he n ρ _)
     have h3 := intChartSection_smul ψ hf (ψ.chartOpen_eq hf he).le he n ρ
       (sectionsTwistEquivGradedPiece 𝒜 hf he n

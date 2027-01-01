@@ -156,13 +156,13 @@ public instance isIso_pairDesc (i : X ⟶ S) : IsIso (pairDesc i) := by
 public lemma sigmaι_comp_pairDesc (i : X ⟶ S) (b c : Bool) :
     Sigma.ι (fun p : Bool × Bool => pairPiece i p.1 p.2) (b, c) ≫ pairDesc i =
       pairHom i b c :=
-  Sigma.ι_comp_desc _ _
+  Sigma.ι_desc _ _
 
 /-- The inclusion of a summand followed by the structure morphism of the disjoint union is the
 structure morphism of the summand. -/
 private theorem sigmaι_comp_total_hom (i : X ⟶ S) (b : Bool) :
     Sigma.ι (piece S X) b ≫ (total i).hom = pieceMap i b :=
-  Sigma.ι_comp_desc _ _
+  Sigma.ι_desc _ _
 
 /-- The multiplication of the group law on a summand of the fibre square. -/
 public noncomputable def pairMul (i : X ⟶ S) [Mono i] (b c : Bool) :
@@ -179,7 +179,7 @@ public noncomputable def mulOnPullback (i : X ⟶ S) [Mono i] :
 public lemma pairHom_comp_mulOnPullback (i : X ⟶ S) [Mono i] (b c : Bool) :
     pairHom i b c ≫ mulOnPullback i = (pairMul i b c).left := by
   rw [← sigmaι_comp_pairDesc i b c, mulOnPullback, Category.assoc, IsIso.hom_inv_id_assoc]
-  exact Sigma.ι_comp_desc _ _
+  exact Sigma.ι_desc _ _
 
 /-- The multiplication on the fibre square is a morphism over the base. -/
 public lemma mulOnPullback_comp_hom (i : X ⟶ S) [Mono i] :
@@ -253,7 +253,7 @@ public lemma total_hom_ext (i : X ⟶ S) {T Z : CategoryTheory.Over S} (f : T �
     (fun b => Sigma.ι (piece S X) b) f.left hπ
   refine (cancel_epi (Sigma.desc fun b => pullback.fst f.left (Sigma.ι (piece S X) b))).mp ?_
   refine Sigma.hom_ext _ _ fun b => ?_
-  simp only [Sigma.ι_comp_desc_assoc]
+  simp only [Sigma.ι_desc_assoc]
   have ht : pullback.snd f.left (Sigma.ι (piece S X) b) ≫ (part i b).hom =
       (Over.mk (pullback.fst f.left (Sigma.ι (piece S X) b) ≫ T.hom)).hom := by
     change pullback.snd f.left (Sigma.ι (piece S X) b) ≫ pieceMap i b =
@@ -302,10 +302,10 @@ public lemma not_flat_total (i : X ⟶ S) (hi : ¬ Flat i) : ¬ Flat (total i).h
 connected. -/
 public lemma isConnected_fibre_range_section {S G : Scheme.{u}}
     (p : G ⟶ S) (e : S ⟶ G) (he : e ≫ p = 𝟙 S) (s : S) :
-    _root_.IsConnected {g : {g : G // p g = s} | g.val ∈ Set.range e} := by
+    _root_.IsConnected {g : {g : G // p g = s} | g.1 ∈ Set.range e} := by
   have hs (t : S) : p (e t) = t := by
     simpa using congrArg (fun f : S ⟶ S ↦ f t) he
-  have hset : {g : {g : G // p g = s} | g.val ∈ Set.range e} = {(⟨e s, hs s⟩ :
+  have hset : {g : {g : G // p g = s} | g.1 ∈ Set.range e} = {(⟨e s, hs s⟩ :
       {g : G // p g = s})} := by
     ext g
     constructor
@@ -330,7 +330,7 @@ public lemma identityComponent (i : X ⟶ S) [Mono i] :
           Set.range (η[total i]).left = (U : Set (total i).left) ∧
             ∀ s : S, _root_.IsConnected
               {g : {g : (total i).left // (total i).hom g = s} |
-                g.val ∈ (U : Set (total i).left)} := by
+                g.1 ∈ (U : Set (total i).left)} := by
   let := grpObj i
   let e : S ⟶ (total i).left := Sigma.ι (piece S X) false
   have he : e ≫ (total i).hom = 𝟙 S := sigmaι_comp_total_hom i false
@@ -372,13 +372,13 @@ public theorem exists_groupScheme_flat_identityComponent_not_flat :
               Set.range (η[G]).left = (U : Set G.left) ∧
                 ∀ s : S,
                   _root_.IsConnected {g : {g : G.left // G.hom g = s} |
-                    (g.val : G.left) ∈ (U : Set G.left)} := by
+                    (g.1 : G.left) ∈ (U : Set G.left)} := by
   let f : ULift.{u} ℤ →+* ULift.{u} (ZMod 2) := RingHom.ulift (Int.castRingHom (ZMod 2))
   let i := Spec.map (CommRingCat.ofHom f)
   have hf : Function.Surjective f := by
     intro x
     obtain ⟨n, hn⟩ := ZMod.intCast_surjective x.down
-    exact ⟨⟨n⟩, ULift.ext hn⟩
+    exact ⟨⟨n⟩, ULift.ext _ _ hn⟩
   have : IsClosedImmersion i := IsClosedImmersion.spec_of_surjective _ hf
   have hi : ¬ Flat i := by
     rw [Flat.SpecMap_iff]

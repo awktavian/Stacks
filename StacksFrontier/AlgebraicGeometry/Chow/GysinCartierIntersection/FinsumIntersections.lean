@@ -72,24 +72,24 @@ open CategoryTheory.Limits Opposite
 
 private lemma ker_subscheme_stalkMap_eq_map_ideal
     {X : Scheme.{u}} (D : X.IdealSheafData) (U : X.affineOpens)
-    (y : D.subscheme) (hy : D.subschemeι y ∈ U.val) :
+    (y : D.subscheme) (hy : D.subschemeι y ∈ U.1) :
     RingHom.ker (D.subschemeι.stalkMap y).hom =
-      (D.ideal U).map (X.presheaf.germ U.val (D.subschemeι y) hy).hom := by
-  let V : D.subscheme.affineOpens := ⟨D.subschemeι ⁻¹ᵁ U.val, U.property.preimage D.subschemeι⟩
-  let p := U.property.primeIdealOf ⟨D.subschemeι y, hy⟩
-  let q := V.property.primeIdealOf ⟨y, hy⟩
-  let f := (D.subschemeι.app U.val).hom
-  let : Algebra Γ(X, U.val) (X.presheaf.stalk (D.subschemeι y)) :=
+      (D.ideal U).map (X.presheaf.germ U.1 (D.subschemeι y) hy).hom := by
+  let V : D.subscheme.affineOpens := ⟨D.subschemeι ⁻¹ᵁ U.1, U.2.preimage D.subschemeι⟩
+  let p := U.2.primeIdealOf ⟨D.subschemeι y, hy⟩
+  let q := V.2.primeIdealOf ⟨y, hy⟩
+  let f := (D.subschemeι.app U.1).hom
+  let : Algebra Γ(X, U.1) (X.presheaf.stalk (D.subschemeι y)) :=
     X.presheaf.algebra_section_stalk ⟨D.subschemeι y, hy⟩
-  let : Algebra Γ(D.subscheme, V.val) (D.subscheme.presheaf.stalk y) :=
+  let : Algebra Γ(D.subscheme, V.1) (D.subscheme.presheaf.stalk y) :=
     D.subscheme.presheaf.algebra_section_stalk ⟨y, hy⟩
   let : IsLocalization.AtPrime (X.presheaf.stalk (D.subschemeι y)) p.asIdeal :=
-    U.property.isLocalization_stalk ⟨D.subschemeι y, hy⟩
+    U.2.isLocalization_stalk ⟨D.subschemeι y, hy⟩
   let : IsLocalization.AtPrime (D.subscheme.presheaf.stalk y) q.asIdeal :=
-    V.property.isLocalization_stalk ⟨y, hy⟩
+    V.2.isLocalization_stalk ⟨y, hy⟩
   have hp : q.asIdeal.comap f = p.asIdeal := by
-    have h := IsAffineOpen.comap_primeIdealOf_appLE U.val U.property V.val V.property
-      (show V.val ≤ D.subschemeι ⁻¹ᵁ U.val from le_rfl) (show y ∈ V.val from hy)
+    have h := IsAffineOpen.comap_primeIdealOf_appLE U.1 U.2 V.1 V.2
+      (show V.1 ≤ D.subschemeι ⁻¹ᵁ U.1 from le_rfl) (show y ∈ V.1 from hy)
     simpa [Scheme.Hom.appLE, f, p, q, V, Functor.map_id] using congrArg PrimeSpectrum.asIdeal h
   have hcomp : p.asIdeal.primeCompl.map f = q.asIdeal.primeCompl := by
     simpa only [hp] using
@@ -97,7 +97,7 @@ private lemma ker_subscheme_stalkMap_eq_map_ideal
   have heq := IsLocalization.map_unique (M := p.asIdeal.primeCompl)
     (Q := D.subscheme.presheaf.stalk y) (g := f)
     (hcomp.symm ▸ p.asIdeal.primeCompl.le_comap_map)
-    (D.subschemeι.stalkMap y).hom (fun a => D.subschemeι.germ_stalkMap_apply U.val y hy a)
+    (D.subschemeι.stalkMap y).hom (fun a => D.subschemeι.germ_stalkMap_apply U.1 y hy a)
   rw [← heq, IsLocalization.ker_map _ f hcomp]
   rw [D.ker_subschemeι_app U]
   rfl
@@ -140,9 +140,9 @@ theorem exists_affine_frame_subset (X : Scheme.{u}) (L : X.Modules)
     [AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
     (x : X) (V : X.Opens) (hx : x ∈ V) :
     ∃ (U : X.affineOpens)
-      (_ : L.over U.val ≅ SheafOfModules.unit (X.ringCatSheaf.over U.val))
-      (_ : Γ(L, U.val) ≃ₗ[Γ(X, U.val)] Γ(X, U.val)),
-      x ∈ U.val ∧ U.val ≤ V := by
+      (eU : L.over U.1 ≅ SheafOfModules.unit (X.ringCatSheaf.over U.1))
+      (e : Γ(L, U.1) ≃ₗ[Γ(X, U.1)] Γ(X, U.1)),
+      x ∈ U.1 ∧ U.1 ≤ V := by
   classical
   have hfree :=
     (Stacks.ModuleDescent.isInvertible_iff_isFiniteLocallyFreeOfRank_one X L).mp inferInstance
@@ -173,12 +173,12 @@ theorem exists_affine_frame_subset (X : Scheme.{u}) (L : X.Modules)
     (asIso (q.generators i).π).symm ≪≫ eFree ≪≫ eUnit
   let f : (U : X.Opens) ⟶ q.X i := homOfLE hUqi
   let F := SheafOfModules.overMap X.ringCatSheaf f
-  let eU : L.over U.val ≅ SheafOfModules.unit (X.ringCatSheaf.over U.val) :=
+  let eU : L.over U.1 ≅ SheafOfModules.unit (X.ringCatSheaf.over U.1) :=
     ((SheafOfModules.overFunctorMap X.ringCatSheaf f).app L).symm ≪≫
       F.mapIso eV ≪≫ SheafOfModules.overMapUnitIso f
   let z := Opposite.op (Over.mk (𝟙 (U : X.Opens)))
   let eΓ : Γ(L, U) ≃ₗ[Γ(X, U)] Γ(X, U) :=
-    ((_root_.SheafOfModules.evaluation (X.ringCatSheaf.over U.val) z).mapIso eU).toLinearEquiv
+    ((_root_.SheafOfModules.evaluation (X.ringCatSheaf.over U.1) z).mapIso eU).toLinearEquiv
   exact ⟨U, eU, eΓ, hxW, hUV⟩
 
 /-- At a point of the zero scheme of a global section `s` of an invertible module, the germ of the
@@ -188,19 +188,19 @@ lemma frame_coordinate_mem_maximalIdeal
     (X : Scheme.{u}) (L : X.Modules)
     [AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
     (s : L.sections) (U : X.affineOpens)
-    (eU : L.over U.val ≅ SheafOfModules.unit (X.ringCatSheaf.over U.val))
-    (x : X) (hxU : x ∈ U.val)
+    (eU : L.over U.1 ≅ SheafOfModules.unit (X.ringCatSheaf.over U.1))
+    (x : X) (hxU : x ∈ U.1)
     (hxD : x ∈ (Stacks.Divisors.zeroScheme X L (s.eval (.op ⊤))).support) :
-    (X.presheaf.germ U.val x hxU).hom
+    (X.presheaf.germ U.1 x hxU).hom
       (Stacks.Divisors.frameSections X L eU
         (L.presheaf.map (homOfLE le_top).op (s.eval (.op ⊤)))) ∈
       IsLocalRing.maximalIdeal (X.presheaf.stalk x) := by
   let D := Stacks.Divisors.zeroScheme X L (s.eval (.op ⊤))
   let e := Stacks.Divisors.frameSections X L eU
   let a := e (L.presheaf.map (homOfLE le_top).op (s.eval (.op ⊤)))
-  have hgen : D.ideal U = Ideal.span ({a} : Set Γ(X, U.val)) :=
+  have hgen : D.ideal U = Ideal.span ({a} : Set Γ(X, U.1)) :=
     Stacks.Divisors.zeroScheme_ideal_of_trivialization X L (s.eval (.op ⊤)) U e a rfl
-  have hxZero : x ∈ X.zeroLocus (U := U.val) (D.ideal U : Set Γ(X, U.val)) :=
+  have hxZero : x ∈ X.zeroLocus (U := U.1) (D.ideal U : Set Γ(X, U.1)) :=
     (D.mem_support_iff_of_mem hxU).mp hxD
   rw [Scheme.mem_zeroLocus_iff] at hxZero
   have haI : a ∈ D.ideal U := by
@@ -215,13 +215,13 @@ lemma ker_zeroScheme_stalkMap_of_frame
     (X : Scheme.{u}) (L : X.Modules)
     [AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
     (s : L.sections) (U : X.affineOpens)
-    (eU : L.over U.val ≅ SheafOfModules.unit (X.ringCatSheaf.over U.val))
+    (eU : L.over U.1 ≅ SheafOfModules.unit (X.ringCatSheaf.over U.1))
     (y : (Stacks.Divisors.zeroScheme X L (s.eval (.op ⊤))).subscheme)
-    (hy : (Stacks.Divisors.zeroScheme X L (s.eval (.op ⊤))).subschemeι y ∈ U.val) :
+    (hy : (Stacks.Divisors.zeroScheme X L (s.eval (.op ⊤))).subschemeι y ∈ U.1) :
     RingHom.ker ((Stacks.Divisors.zeroScheme X L (s.eval (.op ⊤))).subschemeι.stalkMap y).hom =
-      Ideal.span {(X.presheaf.germ U.val _ hy).hom
-                    (Stacks.Divisors.frameSections X L eU
-                      (L.presheaf.map (homOfLE le_top).op (s.eval (.op ⊤))))} := by
+      Ideal.span {(X.presheaf.germ U.1 _ hy).hom
+        (Stacks.Divisors.frameSections X L eU
+          (L.presheaf.map (homOfLE le_top).op (s.eval (.op ⊤))))} := by
   rw [ker_subscheme_stalkMap_eq_map_ideal _ U y hy,
     Stacks.Divisors.zeroScheme_ideal_of_trivialization X L (s.eval (.op ⊤)) U
       (Stacks.Divisors.frameSections X L eU) _ rfl,
@@ -267,7 +267,7 @@ private lemma isCohenMacaulayAtMaximalIdeal_of_supportDim_eq_zero
     [AddCommGroup M] [Module R M] [Module.Finite R M] [Nontrivial M]
     (hM : Module.supportDim R M = 0) :
     Module.IsCohenMacaulayAtMaximalIdeal R M := by
-  change (Module.depth R (IsLocalRing.maximalIdeal R) M : WithBot ℕ∞) =
+  show (Module.depth R (IsLocalRing.maximalIdeal R) M : WithBot ℕ∞) =
     Module.supportDim R M
   rw [depth_eq_zero_of_supportDim_eq_zero hM, hM]
   norm_num
@@ -279,7 +279,7 @@ private lemma isCohenMacaulayAtMaximalIdeal_iff_quotSMulTop
     (hx : IsSMulRegular M x) :
     Module.IsCohenMacaulayAtMaximalIdeal R M ↔
       Module.IsCohenMacaulayAtMaximalIdeal R (QuotSMulTop x M) := by
-  change (Module.depth R (IsLocalRing.maximalIdeal R) M : WithBot ℕ∞) =
+  show (Module.depth R (IsLocalRing.maximalIdeal R) M : WithBot ℕ∞) =
       Module.supportDim R M ↔
     (Module.depth R (IsLocalRing.maximalIdeal R) (QuotSMulTop x M) : WithBot ℕ∞) =
       Module.supportDim R (QuotSMulTop x M)
@@ -342,7 +342,7 @@ private lemma relativeDimension_le_schemeDeltaDimension_at
   rw [schemeDeltaDimension_eq_iSup]
   exact (WithBotTop.coe_le_coe.mpr hrel).trans (le_iSup (fun V : irreducibleComponents X =>
     (deltaDimension C f
-      ⟨V, V.property.1, isClosed_of_mem_irreducibleComponents (V : Set X) V.property⟩ : EInt)) Wc)
+      ⟨V, V.2.1, isClosed_of_mem_irreducibleComponents (V : Set X) V.2⟩ : EInt)) Wc)
 
 /-- The relative dimension at a point of a closed subscheme is at most the delta-dimension of that
 subscheme. -/
@@ -394,7 +394,7 @@ private lemma point_is_generic_in_reducedPointClosure {Y : Scheme.{u}} (y : Y) :
   apply isGenericPoint_def.mpr
   rw [D.subschemeι.isEmbedding.closure_eq_preimage_closure_image,
     Set.image_singleton, hzy]
-  change D.subschemeι ⁻¹' closure ({y} : Set Y) = Set.univ
+  show D.subschemeι ⁻¹' closure ({y} : Set Y) = Set.univ
   rw [← hsup, ← D.range_subschemeι]
   simp
 
@@ -419,8 +419,8 @@ private theorem schemeDeltaDimension_eq_genericPoint_of_integral
   rw [schemeDeltaDimension_eq_iSup, ciSup_subsingleton W]
   exact congrArg (fun z : ℤ => (z : EInt))
     (deltaDimension_eq_of_isGenericPoint C p
-      ⟨(W : Set X), W.property.1,
-        isClosed_of_mem_irreducibleComponents (W : Set X) W.property⟩
+      ⟨(W : Set X), W.2.1,
+        isClosed_of_mem_irreducibleComponents (W : Set X) W.2⟩
       (genericPoint X) (genericPoint_spec X))
 
 attribute [local instance] Classical.propDecidable
@@ -439,15 +439,15 @@ private lemma cycle_reducedPointClosure_apply
     (p : X ⟶ C.S) [LocallyOfFiniteType p] (k : ℤ) (x y : X)
     (hx : relativeDimension C.dimensionFunction p x = k) :
     (cycleAssociatedToClosedSubscheme C p
-      (reducedPointClosure x).subschemeι k).val y = if x = y then 1 else 0 := by
+      (reducedPointClosure x).subschemeι k).1 y = if x = y then 1 else 0 := by
   classical
   let W := reducedPointClosure x
   let : IsIntegral W.subscheme := isIntegral_reducedPointClosure x
-  have hg : ∀ ξ : genericPoints W.subscheme, W.subschemeι ξ.val = x := by
+  have hg : ∀ ξ : genericPoints W.subscheme, W.subschemeι ξ.1 = x := by
     intro ξ
-    have hξ : IsGenericPoint ξ.val (Set.univ : Set W.subscheme) := by
-      have h := ξ.property
-      change closure ({ξ.val} : Set W.subscheme) ∈ irreducibleComponents W.subscheme at h
+    have hξ : IsGenericPoint ξ.1 (Set.univ : Set W.subscheme) := by
+      have h := ξ.2
+      change closure ({ξ.1} : Set W.subscheme) ∈ irreducibleComponents W.subscheme at h
       rw [irreducibleComponents_eq_singleton, Set.mem_singleton_iff] at h
       exact isGenericPoint_def.mpr h
     have heq := hξ.eq (genericPoint_spec W.subscheme)
@@ -458,14 +458,14 @@ private lemma cycle_reducedPointClosure_apply
     obtain ⟨z, hz, hzg⟩ := point_is_generic_in_reducedPointClosure x
     change W.subschemeι z = x at hz
     let ξ : genericPoints W.subscheme := ⟨z, by
-      change closure ({z} : Set W.subscheme) ∈ irreducibleComponents W.subscheme
+      show closure ({z} : Set W.subscheme) ∈ irreducibleComponents W.subscheme
       rw [irreducibleComponents_eq_singleton, Set.mem_singleton_iff]
       exact hzg⟩
     have h := cycleAssociatedToClosedSubscheme_apply C p W.subschemeι k ξ
       (by simpa only [ξ, hz] using hx)
     rw [componentMultiplicity_eq_one_of_reduced] at h
     simpa only [ξ, hz, ite_true] using h
-  · rw [ite_eq_right hxy]
+  · rw [if_neg hxy]
     apply cycleAssociatedToClosedSubscheme_apply_eq_zero
     rintro ⟨ξ, hξ, _⟩
     exact hxy ((hg ξ).symm.trans hξ)
@@ -474,52 +474,52 @@ private lemma cycle_reducedPointClosure_apply
 lemma cycle_dimension_at_support
     (C : ChowSituation.{u}) {X : Scheme.{u}}
     (p : X ⟶ C.S) [LocallyOfFiniteType p] (k : ℤ)
-    (α : CycleGroup C p k) (x : X) (hx : α.val x ≠ 0) :
+    (α : CycleGroup C p k) (x : X) (hx : α.1 x ≠ 0) :
     relativeDimension C.dimensionFunction p x = k := by
   let W : IrreducibleCloseds X := irreducibleSetEquivPoints.symm x
   have hg : W.isIrreducible.genericPoint = x :=
     irreducibleSetEquivPoints.apply_symm_apply x
-  have h := α.property W (by simpa [hg] using hx)
+  have h := α.2 W (by simpa [hg] using hx)
   simpa only [deltaDimension, hg] using h
 
 lemma cycle_eq_finsum_reducedPointClosure
     (C : ChowSituation.{u}) {X : Scheme.{u}}
     (p : X ⟶ C.S) [LocallyOfFiniteType p] (k : ℤ)
     (α : CycleGroup C p k) (x : X) :
-    α.val x = ∑ᶠ y : {y : X // α.val y ≠ 0}, α.val y.val *
+    α.1 x = ∑ᶠ y : {y : X // α.1 y ≠ 0}, α.1 y.1 *
       (cycleAssociatedToClosedSubscheme C p
-        (reducedPointClosure y.val).subschemeι k).val x := by
+        (reducedPointClosure y.1).subschemeι k).1 x := by
   classical
-  have hc (y : {y : X // α.val y ≠ 0}) := cycle_reducedPointClosure_apply C p k y.val x
-    (cycle_dimension_at_support C p k α y.val y.property)
+  have hc (y : {y : X // α.1 y ≠ 0}) := cycle_reducedPointClosure_apply C p k y.1 x
+    (cycle_dimension_at_support C p k α y.1 y.2)
   simp_rw [hc]
-  by_cases hx : α.val x = 0
+  by_cases hx : α.1 x = 0
   · rw [hx]
     symm
     apply finsum_eq_zero_of_forall_eq_zero
     intro y
-    rw [ite_eq_right (fun (h : y.val = x) => y.property (by rw [h]; exact hx)), mul_zero]
-  · let y : {y : X // α.val y ≠ 0} := ⟨x, hx⟩
+    rw [if_neg (fun (h : y.1 = x) => y.2 (by rw [h]; exact hx)), mul_zero]
+  · let y : {y : X // α.1 y ≠ 0} := ⟨x, hx⟩
     rw [finsum_eq_single _ y]
     · simp [y]
     · intro z hz
-      rw [ite_eq_right (fun h => hz (Subtype.ext h)), mul_zero]
+      rw [if_neg (fun h => hz (Subtype.ext h)), mul_zero]
 
 lemma locallyFinite_reducedPointClosure_support
     {X : Scheme.{u}} (α : AlgebraicCycle X ℤ) :
     LocallyFinite (fun x : {x : X // α x ≠ 0} =>
-      ((reducedPointClosure x.val).support : Set X)) := by
+      ((reducedPointClosure x.1).support : Set X)) := by
   intro x
   obtain ⟨V, hV, hfin⟩ := α.locallyFiniteSupport x
   obtain ⟨U, hUV, hU, hxU⟩ := mem_nhds_iff.mp hV
   refine ⟨U, hU.mem_nhds hxU, ?_⟩
-  apply (hfin.preimage (f := fun y : {y : X // α y ≠ 0} => y.val)
+  apply (hfin.preimage (f := fun y : {y : X // α y ≠ 0} => y.1)
     Subtype.val_injective.injOn).subset
   rintro y ⟨z, hz, hzU⟩
-  have hzy : y.val ⤳ z := by
+  have hzy : y.1 ⤳ z := by
     rw [specializes_iff_mem_closure]
     simpa [reducedPointClosure] using hz
-  exact ⟨hUV (hzy.mem_open hU hzU), y.property⟩
+  exact ⟨hUV (hzy.mem_open hU hzU), y.2⟩
 
 /-- A point carrying a nonzero coefficient in the fundamental cycle of a closed subscheme lies in
 that closed subscheme. -/
@@ -527,13 +527,13 @@ lemma closedSubscheme_cycle_nonzero_mem_support
     (C : ChowSituation.{u}) {X Z : Scheme.{u}}
     (p : X ⟶ C.S) [LocallyOfFiniteType p]
     (i : Z ⟶ X) [IsClosedImmersion i] (k : ℤ) (x : X)
-    (h : (cycleAssociatedToClosedSubscheme C p i k).val x ≠ 0) :
+    (h : (cycleAssociatedToClosedSubscheme C p i k).1 x ≠ 0) :
     x ∈ Set.range i := by
   by_contra hx
   have hz := cycleAssociatedToClosedSubscheme_apply_eq_zero
     C p i k x (by
       rintro ⟨ξ, hξ, _⟩
-      exact hx ⟨ξ.val, hξ⟩)
+      exact hx ⟨ξ.1, hξ⟩)
   exact h hz
 
 /-- If no integral closed subscheme occurring in a `(k+1)`-cycle `α` is contained in the zero
@@ -545,33 +545,33 @@ lemma gysinHomomorphism_eq_finsum_intersections
     (L : X.Modules)
     [AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
     (s : Γ(L, ⊤)) (α : CycleGroup C p (k + 1))
-    (havoid : ∀ x : X, α.val x ≠ 0 →
+    (havoid : ∀ x : X, α.1 x ≠ 0 →
       ¬ Stacks.Divisors.zeroScheme X L s ≤ reducedPointClosure x) :
     ∃ β : CycleGroup C ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) k,
       gysinHomomorphismOfInvertible C p k L s α = QuotientAddGroup.mk β ∧
       ∀ x : (Stacks.Divisors.zeroScheme X L s).subscheme,
-        β.val x = ∑ᶠ y : {y : X // α.val y ≠ 0}, α.val y.val *
+        β.1 x = ∑ᶠ y : {y : X // α.1 y ≠ 0}, α.1 y.1 *
           (cycleAssociatedToClosedSubscheme C
             ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p)
-            (((reducedPointClosure y.val).comap
-              (Stacks.Divisors.zeroScheme X L s).subschemeι).subschemeι) k).val x := by
+            (((reducedPointClosure y.1).comap
+              (Stacks.Divisors.zeroScheme X L s).subschemeι).subschemeι) k).1 x := by
   classical
-  let J := {y : X // α.val y ≠ 0}
-  let W : J → X.IdealSheafData := fun y => reducedPointClosure y.val
-  have hW (y : J) : IsIntegral (W y).subscheme := isIntegral_reducedPointClosure y.val
+  let J := {y : X // α.1 y ≠ 0}
+  let W : J → X.IdealSheafData := fun y => reducedPointClosure y.1
+  have hW (y : J) : IsIntegral (W y).subscheme := isIntegral_reducedPointClosure y.1
   have hd (y : J) : schemeDeltaDimension C ((W y).subschemeι ≫ p) =
       ((k + 1 : ℤ) : EInt) := by
     rw [reducedPointClosure_schemeDeltaDimension,
-      cycle_dimension_at_support C p (k + 1) α y.val y.property]
+      cycle_dimension_at_support C p (k + 1) α y.1 y.2]
   obtain ⟨β, hβ, hb⟩ := gysinHomomorphismOfInvertible_finsum C p k L s W hW hd
-    (locallyFinite_reducedPointClosure_support α.val) (fun y => α.val y.val) α
+    (locallyFinite_reducedPointClosure_support α.1) (fun y => α.1 y.1) α
     (cycle_eq_finsum_reducedPointClosure C p (k + 1) α)
   refine ⟨β, hβ, fun x => ?_⟩
   rw [hb]
   apply finsum_congr
   intro y
   congr 2
-  simp only [gysinComponentCycle, W, dite_eq_right (havoid y.val y.property)]
+  simp only [gysinComponentCycle, W, dif_neg (havoid y.1 y.2)]
 
 
 
@@ -601,7 +601,7 @@ lemma length_quotient_sup_ker_eq_length_quotient_map
     rw [RingHom.quotientKerEquivOfSurjective_apply_mk]
   have hcomp : (e0 : D →+* C).comp (Ideal.Quotient.mk q) = ψ := RingHom.ext he0
   have hIJ : JC = Ideal.map (e0 : D →+* C) I := by
-    change Ideal.map ψ J = Ideal.map (e0 : D →+* C) (Ideal.map (Ideal.Quotient.mk q) J)
+    show Ideal.map ψ J = Ideal.map (e0 : D →+* C) (Ideal.map (Ideal.Quotient.mk q) J)
     rw [Ideal.map_map, hcomp]
   let e1 : D ⧸ I ≃+* C ⧸ JC := Ideal.quotientEquiv I JC e0 hIJ
   let eDQ : D ⧸ I ≃+* B ⧸ (q ⊔ J) :=
@@ -617,10 +617,10 @@ lemma length_quotient_sup_ker_eq_length_quotient_map
   have he : ∀ b : B,
       e (algebraMap B (B ⧸ (q ⊔ J)) b) = algebraMap B (C ⧸ JC) b := by
     intro b
-    change e (Ideal.Quotient.mk (q ⊔ J) b) = Ideal.Quotient.mk JC (ψ b)
-    change e1 (eDQ.symm (Ideal.Quotient.mk (q ⊔ J) b)) = _
+    show e (Ideal.Quotient.mk (q ⊔ J) b) = Ideal.Quotient.mk JC (ψ b)
+    show e1 (eDQ.symm (Ideal.Quotient.mk (q ⊔ J) b)) = _
     rw [DoubleQuot.quotQuotEquivQuotSup_symm_quotQuotMk]
-    change (Ideal.quotientEquiv I JC e0 hIJ)
+    show (Ideal.quotientEquiv I JC e0 hIJ)
       (Ideal.Quotient.mk I (Ideal.Quotient.mk q b)) = _
     rw [Ideal.quotientEquiv_mk, RingHom.quotientKerEquivOfSurjective_apply_mk]
   let eA : (B ⧸ (q ⊔ J)) ≃ₐ[B] (C ⧸ JC) :=

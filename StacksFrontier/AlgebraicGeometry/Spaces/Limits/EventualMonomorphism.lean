@@ -141,18 +141,6 @@ end CategoryTheory.Limits
 
 namespace AlgebraicGeometry.Space
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-private instance hasPullbacks_presheaf_eventualMonomorphism
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (contains : B.Contains S) :
-    HasPullbacks ((BigFppfOver B S contains)ᵒᵖ ⥤ Type u) := inferInstance
-
-private instance (priority := high) hasPullback_presheaf_eventualMonomorphism
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {contains : B.Contains S}
-    {X Y Z : (BigFppfOver B S contains)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- **Stacks 0828, part (4).** Let `X = lim Xᵢ` be a directed limit of algebraic spaces over an
 algebraic space `Bspace`, with affine transition morphisms and quasi-separated stages, and let
 `f : Y ⟶ X` be a monomorphism whose source is quasi-compact and locally of finite type over
@@ -203,46 +191,44 @@ theorem eventually_mono_comp_limitπ
   have : Nonempty (LimitTail I i₀) := ⟨⟨i₀, le_rfl⟩⟩
   have : IsDirected (LimitTail I i₀) (· ≤ ·) := by
     refine ⟨fun x y => ?_⟩
-    obtain ⟨k, hxk, hyk⟩ := IsDirected.directed (r := (· ≤ ·)) x.val y.val
-    exact ⟨⟨k, x.property.trans hxk⟩, hxk, hyk⟩
+    obtain ⟨k, hxk, hyk⟩ := IsDirected.directed (r := (· ≤ ·)) x.1 y.1
+    exact ⟨⟨k, x.2.trans hxk⟩, hxk, hyk⟩
   let G : (LimitTail I i₀)ᵒᵖ ⥤ Iᵒᵖ :=
     (limitTailOverEquiv i₀).functor ⋙ Over.forget (op i₀)
   have : G.Initial := by dsimp only [G]; infer_instance
   have hδt : IsLimit (δ.whisker G) := (Functor.Initial.isLimitWhiskerEquiv G δ).symm hδ
   -- The tail system lies over `Z_{i₀}`.
   let τ : (G ⋙ Z) ⟶ (Functor.const ((LimitTail I i₀)ᵒᵖ)).obj (Z.obj (op i₀)) :=
-    { app := fun j => Z.map (homOfLE j.unop.property).op
+    { app := fun j => Z.map (homOfLE j.unop.2).op
       naturality := fun j k φ =>
-        ((Z.map_comp (G.map φ) ((homOfLE k.unop.property).op)).symm.trans
+        ((Z.map_comp (G.map φ) ((homOfLE k.unop.2).op)).symm.trans
             (congrArg (fun x : G.obj j ⟶ op i₀ => Z.map x) (Subsingleton.elim _ _))).trans
           (Category.comp_id _).symm }
   have hτ : (δ.whisker G).π ≫ τ =
       (Functor.const ((LimitTail I i₀)ᵒᵖ)).map (δ.π.app (op i₀)) :=
-    NatTrans.ext (funext fun j =>
-        (δ.w (homOfLE j.unop.property).op).trans (Category.id_comp _).symm)
+    NatTrans.ext (funext fun j => (δ.w (homOfLE j.unop.2).op).trans (Category.id_comp _).symm)
   have hgFT : IsLocallyOfFiniteType B S contains (f ≫ c.π.app (op i₀)) := by
     refine isLocallyOfFiniteType_of_comp B S contains algebraic (algebraicStage i₀)
       algebraicBase _ (t.app (op i₀)) ?_
     have hi : c.π.app (op i₀) ≫ t.app (op i₀) = s := by
-      exact congrArg (fun η => η.app (op i₀)) commutes
+      simpa using congrArg (fun η => η.app (op i₀)) commutes
     simpa only [Category.assoc, hi] using finiteType
   -- Part (3) at the tail system.
   have hres := eventually_isIso_comp_limitπ B S contains (Z.obj (op i₀)) (hZalg (op i₀))
-    (G ⋙ Z) (fun j => hZalg (op j.val)) τ (δ.whisker G) hδt (δ.π.app (op i₀)) hτ Y algebraic
+    (G ⋙ Z) (fun j => hZalg (op j.1)) τ (δ.whisker G) hδt (δ.π.app (op i₀)) hτ Y algebraic
     (𝟙 Y) (IsIso.id Y)
     (fun j => isQuasiCompactSpace_pullback B S contains B.contains_terminal _ _ algebraic
-      (algebraicStage j.val) quasiCompact quasiCompact (quasiSeparated j.val))
+      (algebraicStage j.1) quasiCompact quasiCompact (quasiSeparated j.1))
     (fun j => isLocallyOfFiniteType_of_isClosedImmersion B S contains _
-      (hZclosed (homOfLE j.property).op))
+      (hZclosed (homOfLE j.2).op))
     (fun x y h => hZclosed (G.map (homOfLE h).op))
     (by
       convert isLocallyOfFinitePresentation_pullbackDiagonal B S contains _ algebraic
         (algebraicStage i₀) hgFT using 1
       exact Category.id_comp _)
   obtain ⟨j₀, hj₀⟩ := eventually_atTop.1 hres
-  refine eventually_atTop.2 ⟨j₀.val, fun i hi => ?_⟩
-  have hiso : IsIso (𝟙 Y ≫ pullback.diagonal (f ≫ c.π.app (op i))) := hj₀ ⟨i,
-      j₀.property.trans hi⟩ hi
+  refine eventually_atTop.2 ⟨j₀.1, fun i hi => ?_⟩
+  have hiso : IsIso (𝟙 Y ≫ pullback.diagonal (f ≫ c.π.app (op i))) := hj₀ ⟨i, j₀.2.trans hi⟩ hi
   rw [Category.id_comp] at hiso
   exact (pullback.isIso_diagonal_iff (f ≫ c.π.app (op i))).1 hiso
 

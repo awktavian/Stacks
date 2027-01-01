@@ -5,9 +5,6 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.CoherentAdicDirectImageCom
 public import StacksFrontier.AlgebraicGeometry.Spaces.EtaleSourceModuleFMapCompDischarge
 public import StacksFrontier.AlgebraicGeometry.Spaces.ModulePullbackSpellingBridge
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 namespace Stacks.TensorProduct.C1573
 end Stacks.TensorProduct.C1573
 namespace AlgebraicGeometry.Space.C1573
@@ -40,6 +37,9 @@ universe u
 
 open _root_.CategoryTheory.C1573
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.submoduleCompleteLattice
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 /-- **Bijectivity of a map out of a tensor product is detected after a bijective change of the
 tensor product**: if `e ∘ Θ` and `Ψ ∘ τ` agree on pure tensors, with `τ`, `Ψ` and `e` bijective
@@ -52,7 +52,8 @@ theorem Stacks.TensorProduct.C1573.bijective_of_tmul_eq_of_bijective {R : Type*}
     (Ψ : P →+ N') (hΨ : Function.Bijective Ψ) (e : N ≃+ N')
     (h : ∀ a m, e (Θ (a ⊗ₜ m)) = Ψ (τ (a ⊗ₜ m))) : Function.Bijective Θ := by
   have key : ∀ t, e (Θ t) = Ψ (τ t) := fun t => by
-    induction t using TensorProduct.inductionOn with
+    induction t using TensorProduct.induction_on with
+    | zero => simp
     | tmul a m => exact h a m
     | add t₁ t₂ h₁ h₂ => rw [map_add, map_add, map_add, map_add, h₁, h₂]
   have hΘ : ⇑Θ = e.symm ∘ (Ψ ∘ τ) := funext fun t => by
@@ -66,34 +67,32 @@ open _root_.AlgebraicGeometry.C1573 _root_.AlgebraicGeometry.Space.C1573
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : yoneda.relativelyRepresentable f.hom)
   (J : (SheafOfModules.unit
-    ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y.obj Y.property).O))).Submodule)
-  (F : Modules.{u, u} B S hS X.obj X.property)
-  (G : CoherentAdicSystems B S hS Y.obj Y.property J)
+    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))).Submodule)
+  (F : Modules.{u, u} B S hS X.1 X.2)
+  (G : CoherentAdicSystems B S hS Y.1 Y.2 J)
   (β : G.obj ⋙ modulePullback B S hS f ≅
-    adicQuotientSystem B S hS X.obj X.property (inverseImageIdeal B S hS f hf J) F)
+    adicQuotientSystem B S hS X.1 X.2 (inverseImageIdeal B S hS f hf J) F)
 
 /-- **The maps `γ_n : 𝒢_n ⟶ f_*f^*𝒢_n ⟶ f_*(𝓕/𝓘ⁿ⁺¹𝓕)` of Stacks 08BD**: the adjunction map
 followed by `f_*β_n`. -/
 def C1573.directImageUnitComparison :
-    G.obj ⟶ adicQuotientSystem B S hS X.obj X.property (inverseImageIdeal B S hS f hf J) F ⋙
+    G.obj ⟶ adicQuotientSystem B S hS X.1 X.2 (inverseImageIdeal B S hS f hf J) F ⋙
       modulePushforward B S hS f :=
   pullbackPushforwardUnitSystem B S hS f G.obj ≫
     Functor.whiskerRight β.hom (modulePushforward B S hS f)
 
-variable (V : SmallEtale B S hS Y.obj) [IsAffine (chartScheme V)]
+variable (V : SmallEtale B S hS Y.1) [IsAffine (chartScheme V)]
   [IsLocallyNoetherian (chartScheme ((smallBaseChange B S hS f hf).obj V))]
-  (hF : IsCoherent B S hS X.obj X.property F)
+  (hF : IsCoherent B S hS X.1 X.2 F)
   (hJ : IsCartesianOnAffineCharts J.toSheafOfModules)
-  (hJfg : ∀ Q : SmallEtale B S hS Y.obj, IsAffine (chartScheme Q) →
+  (hJfg : ∀ Q : SmallEtale B S hS Y.1, IsAffine (chartScheme Q) →
     (chartSectionsIdeal B S hS Y J Q).FG)
 
 /-- The identification of the sections over `V` of `f_*(𝓕/𝓘ⁿ⁺¹𝓕)` with the global sections of
 `f_{V*}(𝓕|_U/ℐⁿ⁺¹)`, with target the evaluation at `⊤`. -/
 def C1573.chartDirectImageAdicQuotientEvalIso (n : ℕ) :
     (chartSectionsTop B S hS V).obj ((modulePushforward B S hS f).obj
-        (smallEtaleAdicQuotient B S hS X.obj X.property (inverseImageIdeal B S hS f hf J)
-            (n + 1) F)) ≅
+        (smallEtaleAdicQuotient B S hS X.1 X.2 (inverseImageIdeal B S hS f hf J) (n + 1) F)) ≅
       (SheafOfModules.evaluation (chartScheme V).ringCatSheaf (op ⊤)).obj
         ((Scheme.Modules.pushforward (chartBaseChangeSchemeHom B S hS f hf V)).obj
           (((Stacks.Algebraization.completionFunctor _ (chartBaseChangeIdeal B S hS f hf V J)).obj
@@ -127,10 +126,10 @@ theorem C1573.chartGammaSections_naturality (n : ℕ) :
     ((directImageUnitComparison B S hS f hf J F G β).naturality (homOfLE (Nat.le_add_right n 1)).op)
   have h2 := congrArg (fun k => ((modulePushforward B S hS f).map k).val.app (op V)
       (((directImageUnitComparison B S hS f hf J F G β).app (op (n + 1))).val.app (op V) m))
-    (adicQuotientSystem_map_succ B S hS X.obj X.property (inverseImageIdeal B S hS f hf J) F n)
+    (adicQuotientSystem_map_succ B S hS X.1 X.2 (inverseImageIdeal B S hS f hf J) F n)
   have h3 := chartDirectImageAdicQuotientIso_transition B S hS f hf V J F hF hJ hJfg n
     (((directImageUnitComparison B S hS f hf J F G β).app (op (n + 1))).val.app (op V) m)
-  change (chartDirectImageAdicQuotientIso B S hS f hf V J F hF hJ hJfg n).hom
+  show (chartDirectImageAdicQuotientIso B S hS f hf V J F hF hJ hJfg n).hom
       (((directImageUnitComparison B S hS f hf J F G β).app (op n)).val.app (op V)
         ((G.obj.map (homOfLE (Nat.le_add_right n 1)).op).val.app (op V) m)) = _
   exact (congrArg (chartDirectImageAdicQuotientIso B S hS f hf V J F hF hJ hJfg n).hom h1).trans
@@ -140,7 +139,7 @@ omit [IsAffine (chartScheme V)]
   [IsLocallyNoetherian (chartScheme ((smallBaseChange B S hS f hf).obj V))] in
 /-- **The isomorphism `β_n` carries the chart section of the pullback to the image of `γ_n`**:
 `β_n(f^*s|_U) = γ_n(s)|_U` over a chart diagram `U ⟶ V`. -/
-theorem C1573.β_modulePullbackChartSection (n : ℕ) (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+theorem C1573.β_modulePullbackChartSection (n : ℕ) (d : ChartDiagram B S hS X.1 Y.1 f.hom)
     (s : (G.obj.obj (op n)).val.obj (op d.V)) :
     (β.hom.app (op n)).val.app (op d.U)
         (modulePullbackChartSection B S hS f (G.obj.obj (op n)) d s) =

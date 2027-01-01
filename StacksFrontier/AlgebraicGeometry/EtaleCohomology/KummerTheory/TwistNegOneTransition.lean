@@ -33,7 +33,7 @@ the right (`Stacks.Kummer.bijective_twistNegOneModuleEvalRoot`), and such scheme
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
 
-universe u v w
+universe u v
 
 namespace Stacks.Kummer
 
@@ -57,17 +57,17 @@ theorem dvd_of_mul_eq {ℓ N N' : ℕ} (hN : ℓ * N = N') : N ∣ N' := ⟨ℓ,
 
 /-- Restriction of scalars from `ℤ/N` to `ℤ/N'`, `N' = ℓN`. -/
 abbrev zmodRestrict (ℓ N N' : ℕ) (hN : ℓ * N = N') :
-    ModuleCat.{w} (ZMod N) ⥤ ModuleCat.{w} (ZMod N') :=
+    ModuleCat.{max (u + 1) v} (ZMod N) ⥤ ModuleCat.{max (u + 1) v} (ZMod N') :=
   ModuleCat.restrictScalars (ZMod.castHom (dvd_of_mul_eq hN) (ZMod N))
 
 /-- **The `ℓ`-th power map `μ_{ℓN} ⟶ μ_N` of sheaves of `ℤ/ℓN`-modules**, `μ_N` being a
 `ℤ/ℓN`-module by restriction of scalars. -/
 def rootsOfUnityModulePowMap :
     rootsOfUnityModule.{u, v} X N' ⟶
-      (sheafCompose X.smallEtaleTopology (zmodRestrict.{max (u + 1) v} ℓ N N' hN)).obj
+      (sheafCompose X.smallEtaleTopology (zmodRestrict.{u, v} ℓ N N' hN)).obj
         (rootsOfUnityModule.{u, v} X N) :=
   ⟨{ app := fun U => ModuleCat.ofHom (X := (rootsOfUnityModule.{u, v} X N').obj.obj U)
-        (Y := ((sheafCompose X.smallEtaleTopology (zmodRestrict.{max (u + 1) v} ℓ N N' hN)).obj
+        (Y := ((sheafCompose X.smallEtaleTopology (zmodRestrict.{u, v} ℓ N N' hN)).obj
           (rootsOfUnityModule.{u, v} X N)).obj.obj U)
         { toFun := fun s => (rootsOfUnityPowMap.{u, v} X ℓ N N' hN).hom.app U s
           map_add' := fun a b => map_add ((rootsOfUnityPowMap.{u, v} X ℓ N N' hN).hom.app U).hom a b
@@ -93,22 +93,20 @@ variable (G : Sheaf X.smallEtaleTopology (ModuleCat.{max (u + 1) v} (ZMod N)))
 the source read as a sheaf of `ℤ/ℓN`-modules by restriction of scalars: a local morphism
 `β : μ_N|_U ⟶ G|_U` goes to `p|_U ≫ β`. -/
 def twistNegOnePrecompPow :
-    (sheafCompose X.smallEtaleTopology (zmodRestrict.{max (u + 1) v} ℓ N N' hN)).obj
+    (sheafCompose X.smallEtaleTopology (zmodRestrict.{u, v} ℓ N N' hN)).obj
         (twistNegOneModule.{u, v} X N G) ⟶
       Stacks.ConstantSheaf.moduleSheafHom X.smallEtaleTopology (ZMod N')
         (rootsOfUnityModule.{u, v} X N')
-        ((sheafCompose X.smallEtaleTopology (zmodRestrict.{max (u + 1) v} ℓ N N' hN)).obj G) :=
+        ((sheafCompose X.smallEtaleTopology (zmodRestrict.{u, v} ℓ N N' hN)).obj G) :=
   ⟨{ app := fun U => ModuleCat.ofHom
-        (X := ((sheafCompose X.smallEtaleTopology (zmodRestrict.{max (u + 1) v} ℓ N N' hN)).obj
+        (X := ((sheafCompose X.smallEtaleTopology (zmodRestrict.{u, v} ℓ N N' hN)).obj
           (twistNegOneModule.{u, v} X N G)).obj.obj U)
         (Y := (Stacks.ConstantSheaf.moduleSheafHom X.smallEtaleTopology (ZMod N')
           (rootsOfUnityModule.{u, v} X N')
-          ((sheafCompose X.smallEtaleTopology (zmodRestrict.{max (u + 1) v} ℓ N N' hN)).obj
-            G)).obj.obj U)
+          ((sheafCompose X.smallEtaleTopology (zmodRestrict.{u, v} ℓ N N' hN)).obj G)).obj.obj U)
         { toFun := fun β => (X.smallEtaleTopology.overPullback _ U.unop).map
               (rootsOfUnityModulePowMap.{u, v} X ℓ N N' hN) ≫
-            (sheafCompose (X.smallEtaleTopology.over U.unop)
-              (zmodRestrict.{max (u + 1) v} ℓ N N' hN)).map β
+            (sheafCompose (X.smallEtaleTopology.over U.unop) (zmodRestrict.{u, v} ℓ N N' hN)).map β
           map_add' := fun a b => by
             apply Sheaf.hom_ext
             apply NatTrans.ext
@@ -140,14 +138,14 @@ theorem bijective_twistNegOnePrecompPow_app (W : X.Etale) {k : Type u} [Field k]
     (hζ' : IsPrimitiveRoot (ζ ^ ℓ) N) :
     Function.Bijective ((twistNegOnePrecompPow.{u, v} X ℓ N N' hN G).hom.app (op W)) := by
   have hK := bijective_twistNegOneModuleEvalRoot.{u, v} W κ hζ
-    ((sheafCompose X.smallEtaleTopology (zmodRestrict.{max (u + 1) v} ℓ N N' hN)).obj G)
+    ((sheafCompose X.smallEtaleTopology (zmodRestrict.{u, v} ℓ N N' hN)).obj G)
   have hK' := bijective_twistNegOneModuleEvalRoot.{u, v} W κ hζ' G
   have hcomp : ∀ β, twistNegOneModuleEvalRoot.{u, v} W κ hζ
-      ((sheafCompose X.smallEtaleTopology (zmodRestrict.{max (u + 1) v} ℓ N N' hN)).obj G)
+      ((sheafCompose X.smallEtaleTopology (zmodRestrict.{u, v} ℓ N N' hN)).obj G)
         ((twistNegOnePrecompPow.{u, v} X ℓ N N' hN G).hom.app (op W) β) =
       twistNegOneModuleEvalRoot.{u, v} W κ hζ' G β := by
     intro β
-    change β.hom.app (op (Over.mk (𝟙 W))) ((rootsOfUnityPowMap.{u, v} X ℓ N N' hN).hom.app (op W)
+    show β.hom.app (op (Over.mk (𝟙 W))) ((rootsOfUnityPowMap.{u, v} X ℓ N N' hN).hom.app (op W)
       (sliceRootSection.{u, v} W κ hζ (Over.mk (𝟙 W)) 1)) =
         β.hom.app (op (Over.mk (𝟙 W))) (sliceRootSection.{u, v} W κ hζ' (Over.mk (𝟙 W)) 1)
     have h := rootsOfUnityPowMap_sliceRootSection.{u, v} ℓ N N' hN W κ hζ hζ' (Over.mk (𝟙 W)) 1
@@ -184,11 +182,11 @@ theorem isIso_twistNegOnePrecompPow : IsIso (twistNegOnePrecompPow.{u, v} X ℓ 
         (fun _ : PUnit.{u + 2} => cyclotomicBaseChangeπ f N' U)).2
         (Set.eq_univ_of_forall fun p => Set.mem_iUnion.2 ⟨PUnit.unit, by
           rw [range_cyclotomicBaseChangeπ]; trivial⟩))
-  let Hsrc := (sheafCompose X.smallEtaleTopology (zmodRestrict.{max (u + 1) v} ℓ N N' hN)).obj
+  let Hsrc := (sheafCompose X.smallEtaleTopology (zmodRestrict.{u, v} ℓ N N' hN)).obj
     (twistNegOneModule.{u, v} X N G)
   let Htgt := Stacks.ConstantSheaf.moduleSheafHom X.smallEtaleTopology (ZMod N')
     (rootsOfUnityModule.{u, v} X N')
-    ((sheafCompose X.smallEtaleTopology (zmodRestrict.{max (u + 1) v} ℓ N N' hN)).obj G)
+    ((sheafCompose X.smallEtaleTopology (zmodRestrict.{u, v} ℓ N N' hN)).obj G)
   have hnat : ∀ (U : X.Etale) (a : ToType (Hsrc.obj.obj (op U))),
       P.hom.app (op (cyclotomicBaseChange f N' U))
           (Hsrc.obj.map (cyclotomicBaseChangeπ f N' U).op a) =
@@ -209,9 +207,9 @@ the unique `β : μ_N ⟶ G` with `p ≫ β = α ≫ t`, `p` the `ℓ`-th power 
 @[sga "4 XVIII 1.1.1" "i = -1"]
 def twistNegOneModuleTransition (G' : Sheaf X.smallEtaleTopology
       (ModuleCat.{max (u + 1) v} (ZMod N')))
-    (t : G' ⟶ (sheafCompose X.smallEtaleTopology (zmodRestrict.{max (u + 1) v} ℓ N N' hN)).obj G) :
+    (t : G' ⟶ (sheafCompose X.smallEtaleTopology (zmodRestrict.{u, v} ℓ N N' hN)).obj G) :
     twistNegOneModule.{u, v} X N' G' ⟶
-      (sheafCompose X.smallEtaleTopology (zmodRestrict.{max (u + 1) v} ℓ N N' hN)).obj
+      (sheafCompose X.smallEtaleTopology (zmodRestrict.{u, v} ℓ N N' hN)).obj
         (twistNegOneModule.{u, v} X N G) :=
   twistNegOneModuleMap.{u, v} X N' t ≫
     @inv _ _ _ _ (twistNegOnePrecompPow.{u, v} X ℓ N N' hN G)
@@ -222,7 +220,7 @@ include f in
 with `t`. -/
 theorem twistNegOneModuleTransition_comp_precompPow (G' : Sheaf X.smallEtaleTopology
       (ModuleCat.{max (u + 1) v} (ZMod N')))
-    (t : G' ⟶ (sheafCompose X.smallEtaleTopology (zmodRestrict.{max (u + 1) v} ℓ N N' hN)).obj G) :
+    (t : G' ⟶ (sheafCompose X.smallEtaleTopology (zmodRestrict.{u, v} ℓ N N' hN)).obj G) :
     twistNegOneModuleTransition X ℓ N N' hN G f G' t ≫ twistNegOnePrecompPow.{u, v} X ℓ N N' hN G =
       twistNegOneModuleMap.{u, v} X N' t := by
   have := isIso_twistNegOnePrecompPow.{u, v} X ℓ N N' hN G f

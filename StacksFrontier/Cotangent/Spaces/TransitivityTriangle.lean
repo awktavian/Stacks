@@ -60,9 +60,6 @@ derived pullback of Stacks 06YY is stated for.
 * [Stacks Project, Tag 06YY](https://stacks.math.columbia.edu/tag/06YY)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.hasSheafify_smallEtaleRingedTopos
-attribute [local instance] AlgebraicGeometry.Space.wEqualsLocallyBijective_smallEtaleRingedTopos
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -87,7 +84,7 @@ noncomputable def smallEtaleFSharpInverseImageULift :
         (smallToposMorphism B S hS f)).obj (smallEtaleStructureSheafULift B S hS Y) ⟶
       smallEtaleStructureSheafULift B S hS X :=
   (smallEtaleInverseImageRingULiftIso f).inv.app (smallEtaleRingedTopos B S hS Y).O ≫
-    (SheafOfModules.sheafULift.{u, u + 1, u} (SmallEtale.topology B S hS X.obj)).map
+    (SheafOfModules.sheafULift.{u, u + 1, u} (SmallEtale.topology B S hS X.1)).map
       (smallEtaleRingedToposHom B S hS f).fSharpInverseImage
 
 /-- **The morphism of small étale ringed topoi of a morphism of algebraic spaces, at the
@@ -114,7 +111,7 @@ theorem smallEtaleRingedToposHomULift_fSharpInverseImage :
 at the two universes, an isomorphism of the base rings. -/
 noncomputable def smallEtaleRingedToposHomULift_cotangentComplexIso :
     (smallEtaleRingedToposHomULift f).cotangentComplex ≅ cotangentComplex B S hS f :=
-  Sheaf.squareCotangentComplexIso.{u + 1, u, u} (J := SmallEtale.topology B S hS X.obj)
+  Sheaf.squareCotangentComplexIso.{u + 1, u, u} (J := SmallEtale.topology B S hS X.1)
       (a := (smallEtaleInverseImageRingULiftIso f).inv.app (smallEtaleRingedTopos B S hS Y).O)
       (b := 𝟙 _)
       (by rw [smallEtaleRingedToposHomULift_fSharpInverseImage, Category.comp_id]; rfl) ≪≫
@@ -135,13 +132,13 @@ noncomputable def towerBaseULiftIso :
         (smallToposMorphism B S hS p)).obj
         ((inverseImageCommRingFunctor.{u + 1, u + 1, u, u + 1, u, u + 1}
           (smallToposMorphism B S hS f)).obj (smallEtaleStructureSheafULift B S hS Z)) ≅
-      (SheafOfModules.sheafULift.{u, u + 1, u} (SmallEtale.topology B S hS W.obj)).obj
+      (SheafOfModules.sheafULift.{u, u + 1, u} (SmallEtale.topology B S hS W.1)).obj
         ((smallEtaleInverseImageRing B S hS (p ≫ f)).obj (smallEtaleRingedTopos B S hS Z).O) :=
   (inverseImageCommRingFunctor.{u + 1, u + 1, u, u + 1, u, u + 1}
       (smallToposMorphism B S hS p)).mapIso
       ((smallEtaleInverseImageRingULiftIso f).app (smallEtaleRingedTopos B S hS Z).O).symm ≪≫
     ((smallEtaleInverseImageRingULiftIso p).app _).symm ≪≫
-    (SheafOfModules.sheafULift.{u, u + 1, u} (SmallEtale.topology B S hS W.obj)).mapIso
+    (SheafOfModules.sheafULift.{u, u + 1, u} (SmallEtale.topology B S hS W.1)).mapIso
       ((smallEtaleRingedToposHom_compInverseImageRingIso B S hS p f).app
         (smallEtaleRingedTopos B S hS Z).O)
 
@@ -152,7 +149,7 @@ theorem towerBaseMap_comp_fSharpInverseImage_ulift :
         (smallToposMorphism B S hS p)).map (smallEtaleFSharpInverseImageULift f) ≫
         smallEtaleFSharpInverseImageULift p =
       (towerBaseULiftIso p f).hom ≫
-        (SheafOfModules.sheafULift.{u, u + 1, u} (SmallEtale.topology B S hS W.obj)).map
+        (SheafOfModules.sheafULift.{u, u + 1, u} (SmallEtale.topology B S hS W.1)).map
           (smallEtaleRingedToposHom B S hS (p ≫ f)).fSharpInverseImage := by
   have hnat := (smallEtaleInverseImageRingULiftIso p).inv.naturality
     (smallEtaleRingedToposHom B S hS f).fSharpInverseImage
@@ -169,7 +166,7 @@ noncomputable def compCotangentComplexULiftIso :
     ((smallEtaleRingedToposHomULift f).comp (smallEtaleRingedToposHomULift p)).cotangentComplex ≅
       cotangentComplex B S hS (p ≫ f) :=
   RingedToposHom.compCotangentComplexIso.{u, u + 1, u, u, u + 1} _ _ ≪≫
-    Sheaf.squareCotangentComplexIso.{u + 1, u, u} (J := SmallEtale.topology B S hS W.obj)
+    Sheaf.squareCotangentComplexIso.{u + 1, u, u} (J := SmallEtale.topology B S hS W.1)
       (a := (towerBaseULiftIso p f).hom) (b := 𝟙 _)
       (by
         refine (Category.comp_id _).trans ?_
@@ -180,6 +177,9 @@ noncomputable def compCotangentComplexULiftIso :
     SheafOfModules.restrictScalarsIdComplexIso _ (CategoryTheory.Functor.map_id _ _) _
 
 attribute [local instance 10000] HasDerivedCategory.standard
+
+attribute [-instance] CategoryTheory.Sheaf.hasSheafifyAddCommGrpCat
+  CategoryTheory.Sheaf.wEqualsLocallyBijectiveAddCommGrpCat
 
 /-- Sheafification of abelian groups on the small étale site of an algebraic space at the
 universe of the site, in the spelling of the lifted small étale ringed topos. -/
@@ -257,7 +257,7 @@ pullback is that base change by Stacks 08SV. -/
 noncomputable def derivedPullbackCotangentComplexIso :
     (derivedPullbackULift p).obj (cotangentComplexDerived B S hS f) ≅
       DerivedCategory.Q.obj (Sheaf.baseChangedCotangentComplex.{u + 1, u, u}
-        (SmallEtale.topology B S hS W.obj)
+        (SmallEtale.topology B S hS W.1)
         (RingedToposHom.towerBaseMap.{u, u + 1, u, u, u + 1, u, u, u + 1, u + 1}
           (smallEtaleRingedToposHomULift f) (smallEtaleRingedToposHomULift p))
         (smallEtaleRingedToposHomULift p).fSharpInverseImage) :=

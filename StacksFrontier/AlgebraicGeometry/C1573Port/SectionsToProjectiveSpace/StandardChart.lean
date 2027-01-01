@@ -103,7 +103,7 @@ theorem C1573.away_ringHom_ext_ratio {P : Type*} [CommRing P] (j : Fin (n + 1))
   · simp only [RingHom.coe_comp, Function.comp_apply,
       Stacks.AlgebraicGeometry.ProjPolyChart.chartHom_X,
       Stacks.AlgebraicGeometry.ProjPolyChart.chartCoord]
-    exact h k.val
+    exact h k.1
 
 /-- **The inclusion of a standard chart is the morphism of its ratio coordinates.** -/
 theorem C1573.chartOpen_ι_eq (j : Fin (n + 1)) :
@@ -134,9 +134,9 @@ theorem C1573.chartOpen_ι_eq (j : Fin (n + 1)) :
         (X_mem_coordGrading_one j) 1 (MvPolynomial.X l) (X_mem_coordGrading_smul l)
         (v := 1) (by rw [mul_one, hj, map_one]),
       one_pow, mul_one, sectionsHom_X]
-    change (Y.basicOpen (s j)).ι.appTop (s l) = _
+    show (Y.basicOpen (s j)).ι.appTop (s l) = _
     rw [Scheme.Opens.ι_appTop, Scheme.Opens.topIso_inv, sectionsHom_X]
-    change _ = (Y.presheaf.map (homOfLE le_top).op ≫ Y.presheaf.map (eqToHom _).op) (s l)
+    show _ = (Y.presheaf.map (homOfLE le_top).op ≫ Y.presheaf.map (eqToHom _).op) (s l)
     rw [← Functor.map_comp]
     rfl
 

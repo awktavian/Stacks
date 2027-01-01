@@ -32,17 +32,19 @@ This is the transport, along an isomorphism of modules, used in the proof of Sta
 
 open CategoryTheory CategoryTheory.Limits
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 universe u
 
 namespace AlgebraicGeometry.Space.QuotSituation
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (D : QuotSituation B S hS)
-  {G : Modules.{u, u} B S hS D.X.obj D.X.property} {hG : G.IsQuasicoherentOnSite} (φ : D.F ⟶
-      G) [IsIso φ]
-  (L : Modules.{u, u} B S hS D.X.obj D.X.property)
-  [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.obj)
+  {G : Modules.{u, u} B S hS D.X.1 D.X.2} {hG : G.IsQuasicoherentOnSite} (φ : D.F ⟶ G) [IsIso φ]
+  (L : Modules.{u, u} B S hS D.X.1 D.X.2)
+  [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.1)
     ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).property L]
+      (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).property L]
   (P : ℤ → ℤ)
 
 /-- Along an isomorphism `φ : F ⟶ G`, every member of `Quot_{F/X/B}(T)` comes from a member of
@@ -52,12 +54,8 @@ theorem exists_quotientSubobject_eq_of_isIso {T : SchemesOver D.Y}
     ∃ L : Subobject ((D.withModule G hG).baseChangeModule T),
       L ∈ (D.withModule G hG).properlySupportedQuotients T ∧ D.quotientSubobject φ T L = K := by
   refine (D.exists_quotientSubobject_eq_iff (hG := hG) φ hK).2 ?_
-  have hI : IsIso ((modulePullback B S hS (D.sourceProjection T)).map φ) :=
-    Functor.map_isIso _ φ
-  have hM : Mono ((modulePullback B S hS (D.sourceProjection T)).map φ) :=
-    @IsIso.mono_of_iso _ _ _ _ _ hI
   have h1 : (modulePullback B S hS (D.sourceProjection T)).map (kernel.ι φ) = 0 :=
-    (@cancel_mono _ _ _ _ _ ((modulePullback B S hS (D.sourceProjection T)).map φ) hM _ _).1
+    (cancel_mono ((modulePullback B S hS (D.sourceProjection T)).map φ)).1
       ((D.map_kernel_ι_comp_baseChangeModuleMap φ T).trans (zero_comp).symm)
   rw [h1, zero_comp]
 
@@ -78,17 +76,17 @@ def hilbertPolynomialQuotWithModuleIso :
   @asIso _ _ _ _ (Subfunctor.lift (((D.withModule G hG).hilbertPolynomialQuot L P).ι ≫
       D.quotSiteInclusion φ) (by
         rintro T _ ⟨x, rfl⟩
-        exact (D.mem_hilbertPolynomialQuot_withModule_iff φ L P x.val).1 x.property)) (by
+        exact (D.mem_hilbertPolynomialQuot_withModule_iff φ L P x.1).1 x.2)) (by
     rw [NatTrans.isIso_iff_isIso_app]
     intro T
     rw [isIso_iff_bijective]
     refine ⟨fun x x' h => Subtype.ext (D.quotSiteInclusion_injective φ T
       (congrArg Subtype.val h)), fun y => ?_⟩
-    obtain ⟨x, hx⟩ := D.exists_inclusionFamily_eq_of_isIso φ y.val
+    obtain ⟨x, hx⟩ := D.exists_inclusionFamily_eq_of_isIso φ y.1
     have hy : (D.quotSiteInclusion φ).app T x ∈ (D.hilbertPolynomialQuot L P).obj T := by
       change D.inclusionFamily φ x ∈ _
       rw [hx]
-      exact y.property
+      exact y.2
     exact ⟨⟨x, (D.mem_hilbertPolynomialQuot_withModule_iff φ L P x).2 hy⟩, Subtype.ext hx⟩)
 
 /-- The isomorphism `Quot^{P, L}_{G/X/B} ≅ Quot^{P, L}_{F/X/B}` is an isomorphism over `B`. -/

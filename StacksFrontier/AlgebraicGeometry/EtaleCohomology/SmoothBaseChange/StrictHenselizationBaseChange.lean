@@ -76,7 +76,7 @@ theorem isPushout_strictHenselizationBaseChange :
   let s := x.map f
   let p : ∀ a : etaleNeighborhoodAffineIndex B S hS s,
       (etaleNeighborhoodAffineDiagram B S hS s).obj a ⟶ S :=
-    fun a => B.inclusion.map ((etaleNeighborhoodAffineInclusion B S hS s).obj a).obj.obj.hom
+    fun a => B.inclusion.map ((etaleNeighborhoodAffineInclusion B S hS s).obj a).1.obj.hom
   have : ∀ a, LocallyOfFiniteType (p a) := fun a => inferInstance
   have : ∀ a, LocallyQuasiFinite (p a) := fun a => (locallyQuasiFinite_of_etale (p a)).2
   exact isPushout_etaleLocalRingHom_of_limit B hX hS
@@ -85,7 +85,7 @@ theorem isPushout_strictHenselizationBaseChange :
     (IsPullback.of_hasPullback f (strictHenselizationToBase B S hS s)) p
     (strictHenselizationAffineCone_π_comp_hom_eq B S hS s)
     (fun {i j} a => (B.inclusion.map_comp _ _).symm.trans (congrArg B.inclusion.map
-      ((etaleNeighborhoodAffineInclusion B S hS s).map a).hom.hom.w))
+      ((etaleNeighborhoodAffineInclusion B S hS s).map a).1.hom.w))
     (strictHenselizationBaseChangePoint B hS f x)
 
 /-! ### The strict henselizations of the base agree -/
@@ -138,7 +138,7 @@ theorem isIso_baseChangeStrictHenselizationMap :
       (hσ ▸ geometricPointToStrictHenselization_comp B S hS s)
   have hθ : IsIso (strictHenselizationToBase B _ hS₁ σ) := by
     refine isIso_strictHenselizationToBase_of_strictlyHenselian B _ hS₁ σ ?_
-    change σ.hom default = _
+    show σ.hom default = _
     rw [hσ]
     exact geometricPointToStrictHenselization_base_default B S hS s
   have hsq : strictHenselizationSquareMap B hS₁ hS π σ =

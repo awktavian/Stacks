@@ -4,7 +4,6 @@ public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
 public import StacksFrontier.AlgebraicGeometry.RestrictionComparison.OverSquare
 public import StacksFrontier.AlgebraicGeometry.Spaces.FinitePresentationBaseChange
 public import StacksFrontier.CategoryTheory.Comma.IsoComma
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Algebraic spaces of finite presentation over an object of the big fppf site
@@ -121,7 +120,7 @@ noncomputable def baseChange {X Y : BigFppfOver B S hS} (j : X ⟶ Y) :
   ObjectProperty.lift _
     (ObjectProperty.ι (IsFinitePresentationSpaceOver B S hS Y) ⋙
       Over.pullback (yoneda.map j))
-    fun F ↦ isFinitePresentationSpaceOver_pullback B S hS j F.property
+    fun F ↦ isFinitePresentationSpaceOver_pullback B S hS j F.2
 
 /-- Base change along an identity of the big fppf site of `S` is isomorphic to the identity
 functor. -/

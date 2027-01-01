@@ -71,15 +71,15 @@ affine open mapping into an affine open of the target, on which the morphism ind
 of finite type. -/
 lemma exists_affineChart_finiteType {X S : Scheme.{u}} (f : X ⟶ S)
     [LocallyOfFiniteType f] (x : X) :
-    ∃ (U : S.affineOpens) (V : X.affineOpens) (_ : x ∈ V.val)
-      (hVU : V.val ≤ f ⁻¹ᵁ U.val), (f.appLE U V hVU).hom.FiniteType := by
+    ∃ (U : S.affineOpens) (V : X.affineOpens) (_ : x ∈ V.1)
+      (hVU : V.1 ≤ f ⁻¹ᵁ U.1), (f.appLE U V hVU).hom.FiniteType := by
   obtain ⟨_, ⟨U₀, hU₀, rfl⟩, hxU, -⟩ :=
     S.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f x)) isOpen_univ
   let U : S.affineOpens := ⟨U₀, hU₀⟩
   obtain ⟨_, ⟨V₀, hV₀, rfl⟩, hxV, hVU⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hxU (f ⁻¹ᵁ U.val).is_open'
+    X.isBasis_affineOpens.exists_subset_of_mem_open hxU (f ⁻¹ᵁ U.1).2
   let V : X.affineOpens := ⟨V₀, hV₀⟩
-  exact ⟨U, V, hxV, hVU, f.finiteType_appLE U.property V.property hVU⟩
+  exact ⟨U, V, hxV, hVU, f.finiteType_appLE U.2 V.2 hVU⟩
 
 /-- Flatness over `R` is transported along a semilinear equivalence of modules, when the `R`-module
 structures are restricted along compatible ring maps. -/
@@ -137,7 +137,7 @@ theorem flatOverAt_iff_closedPushforward
   obtain ⟨e⟩ :=
     AlgebraicGeometry.stalk_isomorphic_pushforward_of_finite_singleton_fiber
       i z hfiber G
-  change Module.Flat R (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) M₁.presheaf (i z)) ↔
+  show Module.Flat R (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) M₁.presheaf (i z)) ↔
     Module.Flat R (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) M₂.presheaf z)
   let e' : (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) M₁.presheaf (i z)) ≃ₗ[A]
       (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) M₂.presheaf z) := e.toLinearEquiv.symm
@@ -161,7 +161,7 @@ theorem flatOverAt_iff_of_iso
     Module.compHom _ (f.stalkMap x).hom
   let : Module (S.presheaf.stalk (f x)) (G.presheaf.stalk x) :=
     Module.compHom _ (f.stalkMap x).hom
-  change Module.Flat (S.presheaf.stalk (f x)) (F.presheaf.stalk x) ↔
+  show Module.Flat (S.presheaf.stalk (f x)) (F.presheaf.stalk x) ↔
     Module.Flat (S.presheaf.stalk (f x)) (G.presheaf.stalk x)
   let e' := Stacks.ModuleStalk.equivOfIso e x
   exact flat_compHom_iff_of_semilinearEquiv (f.stalkMap x).hom (f.stalkMap x).hom
@@ -193,23 +193,23 @@ immersion of `V` into `𝐀ⁿ` over `Γ(S, U)` followed by a morphism locally o
 presentation to `S`. -/
 lemma exists_finiteTypeAffineClosedImmersion {X S : Scheme.{u}}
     (f : X ⟶ S) [LocallyOfFiniteType f] (x : X) :
-    ∃ (U : S.affineOpens) (V : X.affineOpens) (_hx : x ∈ V.val)
-      (_hVU : V.val ≤ f ⁻¹ᵁ U.val) (n : ℕ)
-      (i : V.val.toScheme ⟶ Spec (.of (MvPolynomial (Fin n) Γ(S, U))))
+    ∃ (U : S.affineOpens) (V : X.affineOpens) (_hx : x ∈ V.1)
+      (_hVU : V.1 ≤ f ⁻¹ᵁ U.1) (n : ℕ)
+      (i : V.1.toScheme ⟶ Spec (.of (MvPolynomial (Fin n) Γ(S, U))))
       (p : Spec (.of (MvPolynomial (Fin n) Γ(S, U))) ⟶ S),
-      IsClosedImmersion i ∧ LocallyOfFinitePresentation p ∧ i ≫ p = V.val.ι ≫ f := by
+      IsClosedImmersion i ∧ LocallyOfFinitePresentation p ∧ i ≫ p = V.1.ι ≫ f := by
   obtain ⟨U, V, hx, hVU, hft⟩ := exists_affineChart_finiteType f x
-  have hU : IsAffineOpen U.val := U.property
-  have hV : IsAffineOpen V.val := V.property
+  have hU : IsAffineOpen U.1 := U.2
+  have hV : IsAffineOpen V.1 := V.2
   let R := Γ(S, U)
   let B := Γ(X, V)
-  let : Algebra R B := (f.appLE U.val V.val hVU).hom.toAlgebra
+  let : Algebra R B := (f.appLE U.1 V.1 hVU).hom.toAlgebra
   let : Algebra.FiniteType R B := hft
   obtain ⟨n, ψ, hψ⟩ :=
     Algebra.FiniteType.iff_quotient_mvPolynomial''.mp hft
   let P := MvPolynomial (Fin n) R
   let A := Spec (.of P)
-  let i : V.val.toScheme ⟶ A := hV.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom ψ.toRingHom)
+  let i : V.1.toScheme ⟶ A := hV.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom ψ.toRingHom)
   let p : A ⟶ S := Spec.map (CommRingCat.ofHom (algebraMap R P)) ≫ hU.fromSpec
   have hi : IsClosedImmersion i :=
     (MorphismProperty.cancel_left_of_respectsIso @IsClosedImmersion
@@ -223,12 +223,12 @@ lemma exists_finiteTypeAffineClosedImmersion {X S : Scheme.{u}}
     have : IsOpenImmersion hU.fromSpec := hU.isOpenImmersion_fromSpec
     dsimp [p]
     infer_instance
-  have hcomp : i ≫ p = V.val.ι ≫ f := by
+  have hcomp : i ≫ p = V.1.ι ≫ f := by
     dsimp [i, p, A, P]
     have hc : ψ.toRingHom.comp (algebraMap R (MvPolynomial (Fin n) R)) =
-        (f.appLE U.val V.val hVU).hom := by
+        (f.appLE U.1 V.1 hVU).hom := by
       ext r
-      change ψ (algebraMap R (MvPolynomial (Fin n) R) r) = algebraMap R B r
+      show ψ (algebraMap R (MvPolynomial (Fin n) R) r) = algebraMap R B r
       rw [ψ.commutes r]
     calc
       (hV.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom ψ.toRingHom)) ≫
@@ -238,10 +238,10 @@ lemma exists_finiteTypeAffineClosedImmersion {X S : Scheme.{u}}
               Spec.map (CommRingCat.ofHom (algebraMap R (MvPolynomial (Fin n) R)))) ≫
             hU.fromSpec := by
         simp [Category.assoc]
-      _ = hV.isoSpec.hom ≫ Spec.map (f.appLE U.val V.val hVU) ≫ hU.fromSpec := by
+      _ = hV.isoSpec.hom ≫ Spec.map (f.appLE U.1 V.1 hVU) ≫ hU.fromSpec := by
         rw [← Spec.map_comp, ← CommRingCat.ofHom_comp, hc]
         simp only [CommRingCat.ofHom_hom]
-      _ = V.val.ι ≫ f := by
+      _ = V.1.ι ≫ f := by
         rw [IsAffineOpen.SpecMap_appLE_fromSpec f hU hV hVU, ← Category.assoc,
           hV.isoSpec_hom_fromSpec]
   exact ⟨U, V, hx, hVU, n, i, p, hi, hp, hcomp⟩

@@ -65,7 +65,7 @@ theorem baseSectionHom_comp {F : Scheme.{u}} (j : F ⟶ X) (U : X.Opens) :
 the global function on `X` given by `a` along `g`. -/
 theorem baseTop_comp {F : Scheme.{u}} (j : F ⟶ X) (a : R) :
     baseTop (j ≫ g) a = j.appTop (baseTop g a) := by
-  change ((Scheme.ΓSpecIso (.of R)).inv ≫ (j ≫ g).appTop).hom a = _
+  show ((Scheme.ΓSpecIso (.of R)).inv ≫ (j ≫ g).appTop).hom a = _
   rw [Scheme.Hom.comp_appTop]
   rfl
 
@@ -115,15 +115,15 @@ def quoMap (m : ℕ) : quo g I G m ⟶
     (φ.u ≫ (Scheme.Modules.pushforward φ.j).map (quoπ (φ.j ≫ g) I φ.G' m)) (by
       refine Stacks.Coherent.idealPowerMultiple_ι_comp_eq_zero_of_app_smul _ _ _
         fun U b hb y => ?_
-      change (quoπ (φ.j ≫ g) I φ.G' m).app (φ.j ⁻¹ᵁ U.val) (φ.u.app U.val (b • y)) = 0
+      change (quoπ (φ.j ≫ g) I φ.G' m).app (φ.j ⁻¹ᵁ U.1) (φ.u.app U.1 (b • y)) = 0
       rw [Scheme.Modules.Hom.app_smul]
-      let V : (φ.F).affineOpens := ⟨φ.j ⁻¹ᵁ U.val, U.property.preimage φ.j⟩
-      change (quoπ (φ.j ≫ g) I φ.G' m).app V.val
-        ((φ.j.app U.val).hom b • (show Γ(φ.G', φ.j ⁻¹ᵁ U.val) from φ.u.app U.val y)) = 0
+      let V : (φ.F).affineOpens := ⟨φ.j ⁻¹ᵁ U.1, U.2.preimage φ.j⟩
+      change (quoπ (φ.j ≫ g) I φ.G' m).app V.1
+        ((φ.j.app U.1).hom b • (show Γ(φ.G', φ.j ⁻¹ᵁ U.1) from φ.u.app U.1 y)) = 0
       rw [quoπ_app_eq_zero_iff]
       refine Submodule.smul_mem_smul ?_ Submodule.mem_top
       rw [baseIdealSheaf_ideal_eq_map, ← Ideal.map_pow] at hb
-      have := Ideal.mem_map_of_mem (φ.j.app U.val).hom hb
+      have := Ideal.mem_map_of_mem (φ.j.app U.1).hom hb
       rwa [Ideal.map_map, ← baseSectionHom_comp, Ideal.map_pow] at this)
 
 /-- The map `ℱ / Iᵐℱ ⟶ j_* (ℱ' / Iᵐℱ')` composed with the quotient map `ℱ ⟶ ℱ / Iᵐℱ` is `u`
@@ -153,8 +153,8 @@ def gradedSC : ShortComplex X.Modules :=
 `rₖ ∈ Iⁿ⁺¹` form a basis of `Iⁿ⁺¹ / Iⁿ⁺²` over `R / I`, then
 `0 → (ℱ / Iℱ)ᵈ → ℱ / Iⁿ⁺²ℱ → ℱ / Iⁿ⁺¹ℱ → 0` is short exact. -/
 theorem gradedSC_shortExact
-    (hflat : ∀ U : X.affineOpens, (baseSectionHom R g U.val).Flat ∧
-      Module.Flat Γ(X, U.val) Γ(G, U.val))
+    (hflat : ∀ U : X.affineOpens, (baseSectionHom R g U.1).Flat ∧
+      Module.Flat Γ(X, U.1) Γ(G, U.1))
     (hspan : I ^ (n + 1) ≤ Ideal.span (Set.range r) ⊔ I ^ (n + 2))
     (hind : ∀ a : Fin d → R, ∑ k, a k * r k ∈ I ^ (n + 2) → ∀ k, a k ∈ I) :
     (gradedSC g I G r hr).ShortExact := by
@@ -243,13 +243,13 @@ If `Γ(F, ℱ' / Iⁿ⁺²ℱ') → Γ(F, ℱ' / Iⁿ⁺¹ℱ')` is surjective o
 `H¹(X, ℱ / Iℱ) → H¹(X, j_* (ℱ' / Iℱ'))` induced by the faces are jointly injective, then
 `Γ(X, ℱ / Iⁿ⁺²ℱ) → Γ(X, ℱ / Iⁿ⁺¹ℱ)` is surjective. -/
 theorem surjective_quoDrop_app_top
-    (hflat : ∀ U : X.affineOpens, (baseSectionHom R g U.val).Flat ∧
-      Module.Flat Γ(X, U.val) Γ(G, U.val))
+    (hflat : ∀ U : X.affineOpens, (baseSectionHom R g U.1).Flat ∧
+      Module.Flat Γ(X, U.1) Γ(G, U.1))
     (hspan : I ^ (n + 1) ≤ Ideal.span (Set.range r) ⊔ I ^ (n + 2))
     (hind : ∀ a : Fin d → R, ∑ k, a k * r k ∈ I ^ (n + 2) → ∀ k, a k ∈ I)
     {ι : Type*} (φ : ι → Face G)
-    (hflatF : ∀ i, ∀ U : (φ i).F.affineOpens, (baseSectionHom R ((φ i).j ≫ g) U.val).Flat ∧
-      Module.Flat Γ((φ i).F, U.val) Γ((φ i).G', U.val))
+    (hflatF : ∀ i, ∀ U : (φ i).F.affineOpens, (baseSectionHom R ((φ i).j ≫ g) U.1).Flat ∧
+      Module.Flat Γ((φ i).F, U.1) Γ((φ i).G', U.1))
     (hsurj : ∀ i, Function.Surjective ((quoDrop ((φ i).j ≫ g) I (φ i).G' (n + 1)).app ⊤))
     (hinj : ∀ c : (H X 1).obj (quo g I G 1),
       (∀ i, ((H X 1).map ((φ i).quoMap 1)).hom c = 0) → c = 0) :

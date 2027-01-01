@@ -178,7 +178,7 @@ theorem nonempty_ringEquiv_constantCoeffInBase_of_isPullback_data
   have hinj : Function.Injective (algebraMap k K) := (algebraMap k K).injective
   have hpair : ∀ p : ↥(RingHom.pullback (algebraMap k K) g),
       algebraMap k K (p : k × S).1 = g (p : k × S).2 :=
-    fun p => RingHom.mem_eqLocus.mp p.property
+    fun p => RingHom.mem_eqLocus.mp p.2
   have hmem : ∀ p : ↥(RingHom.pullback (algebraMap k K) g),
       Θ (p : k × S).2 ∈ constantCoeffInBase k K := by
     intro p
@@ -199,9 +199,9 @@ theorem nonempty_ringEquiv_constantCoeffInBase_of_isPullback_data
   · rintro ⟨f, c, hc⟩
     refine ⟨⟨(c, Θ.symm f), ?_⟩, Subtype.ext ?_⟩
     · refine RingHom.mem_eqLocus.mpr ?_
-      change algebraMap k K c = g (Θ.symm f)
+      show algebraMap k K c = g (Θ.symm f)
       rw [← hΘ, Θ.apply_symm_apply, hc]
-    · change Θ (Θ.symm f) = f
+    · show Θ (Θ.symm f) = f
       exact Θ.apply_symm_apply f
 
 /-- **The power series with constant coefficient in the base depend only on the base algebra up to
@@ -264,10 +264,10 @@ theorem _root_.IsLocalRing.exists_residueFieldRingEquiv_of_surjective
     ⟨RingHom.injective _, fun x => ?_⟩, fun a => ?_⟩
   · obtain ⟨a, ha⟩ := hr x
     exact ⟨IsLocalRing.residue A a, by
-      change IsLocalRing.ResidueField.lift r (IsLocalRing.residue A a) = x
+      show IsLocalRing.ResidueField.lift r (IsLocalRing.residue A a) = x
       rw [IsLocalRing.ResidueField.lift_residue_apply]
       exact ha⟩
-  · change IsLocalRing.ResidueField.lift r (IsLocalRing.residue A a) = r a
+  · show IsLocalRing.ResidueField.lift r (IsLocalRing.residue A a) = r a
     rw [IsLocalRing.ResidueField.lift_residue_apply]
 
 /-- **A complete regular local algebra of dimension one over a field is the power series ring in
@@ -299,7 +299,7 @@ theorem exists_ringEquiv_powerSeries_of_isRegularLocalRing
     intro x
     obtain ⟨a, ha⟩ := φ.surjective (PowerSeries.C x)
     refine ⟨a, ?_⟩
-    change constantCoeff (φ a) = x
+    show constantCoeff (φ a) = x
     rw [ha, constantCoeff_C]
   obtain ⟨θ', hθ'⟩ := IsLocalRing.exists_residueFieldRingEquiv_of_surjective
     ((constantCoeff (R := IsLocalRing.ResidueField A)).comp φ.toRingHom) hsurj

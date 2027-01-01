@@ -9,10 +9,6 @@ public import StacksFrontier.AlgebraicGeometry.TopDegreeBaseChange.TopDegreeTens
 # The right vertical arrow of Tag 0G89 under restriction to an open
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Category Opposite TopologicalSpace AlgebraicGeometry
@@ -104,7 +100,7 @@ theorem derivedPullbackTopDegreeIsoPullback_congr {Y' Y : RingedSpace.{u, u}} {q
     (h : q = q') (N : DerivedCategory (SheafOfModules.{u} (structureSheafRing Y))) (d : ℤ)
     (hN : DerivedCategory.TStructure.t.IsLE N d) :
     (DerivedCategory.homologyFunctor (SheafOfModules.{u} (structureSheafRing Y')) d).map
-        (eqToHom (congrArg (fun r : Y' ⟶ Y => (derivedPullback r).obj N) h)) ≫
+        (eqToHom (congrArg (fun r => (derivedPullback r).obj N) h)) ≫
       (Stacks.AlgebraicGeometry.TopDegreeBaseChange.derivedPullbackTopDegreeIsoPullback q' N d
         hN).hom =
     (Stacks.AlgebraicGeometry.TopDegreeBaseChange.derivedPullbackTopDegreeIsoPullback q N d
@@ -371,9 +367,8 @@ theorem ofRestrict_comp_toShHom :
 /-- A transport along an equality of morphisms is natural. -/
 theorem derivedPullback_map_comp_eqToHom {Y' Y : RingedSpace.{u, u}} {q q' : Y' ⟶ Y}
     (h : q = q') {K L : DerivedCategory (SheafOfModules.{u} (structureSheafRing Y))} (φ : K ⟶ L) :
-    (derivedPullback q).map φ ≫ eqToHom (congrArg (fun r : Y' ⟶ Y => (derivedPullback r).obj L) h) =
-      eqToHom (congrArg (fun r : Y' ⟶ Y => (derivedPullback r).obj K) h) ≫
-        (derivedPullback q').map φ := by
+    (derivedPullback q).map φ ≫ eqToHom (congrArg (fun r => (derivedPullback r).obj L) h) =
+      eqToHom (congrArg (fun r => (derivedPullback r).obj K) h) ≫ (derivedPullback q').map φ := by
   subst h
   simp
 
@@ -388,9 +383,7 @@ def restrictSquareHom
         ((derivedPullback (X.toRingedSpace.ofRestrict W.isOpenEmbedding)).obj K) :=
   (derivedPullbackCompIsoCanonical (X'.toRingedSpace.ofRestrict (g ⁻¹ᵁ W).isOpenEmbedding)
       g.toLRSHom.toShHom).hom.app K ≫
-    eqToHom (congrArg
-      (fun r : X'.toRingedSpace.restrict (g ⁻¹ᵁ W).isOpenEmbedding ⟶ X.toRingedSpace =>
-        (derivedPullback r).obj K) (ofRestrict_comp_toShHom g W)) ≫
+    eqToHom (congrArg (fun r => (derivedPullback r).obj K) (ofRestrict_comp_toShHom g W)) ≫
     (derivedPullbackCompIsoCanonical (restrictHom g W)
       (X.toRingedSpace.ofRestrict W.isOpenEmbedding)).inv.app K
 
@@ -403,9 +396,7 @@ def restrictSquareInv
         ((derivedPullback g.toLRSHom.toShHom).obj K) :=
   (derivedPullbackCompIsoCanonical (restrictHom g W)
       (X.toRingedSpace.ofRestrict W.isOpenEmbedding)).hom.app K ≫
-    eqToHom (congrArg
-      (fun r : X'.toRingedSpace.restrict (g ⁻¹ᵁ W).isOpenEmbedding ⟶ X.toRingedSpace =>
-        (derivedPullback r).obj K) (ofRestrict_comp_toShHom g W)).symm ≫
+    eqToHom (congrArg (fun r => (derivedPullback r).obj K) (ofRestrict_comp_toShHom g W)).symm ≫
     (derivedPullbackCompIsoCanonical (X'.toRingedSpace.ofRestrict (g ⁻¹ᵁ W).isOpenEmbedding)
       g.toLRSHom.toShHom).inv.app K
 
@@ -662,11 +653,9 @@ theorem derivedToOrdinaryPullbackSingle_restrictSquare
           (modulePullback (X'.toRingedSpace.ofRestrict (g ⁻¹ᵁ W).isOpenEmbedding)).map φ) := by
   have n₁ := Stacks.AlgebraicGeometry.TopDegreeBaseChange.derivedToOrdinaryPullbackSingle_naturality
     (X'.toRingedSpace.ofRestrict (g ⁻¹ᵁ W).isOpenEmbedding) φ 0
-  open Stacks.AlgebraicGeometry.TopDegreeBaseChange in
-  have p₁ := derivedPullbackCompIsoCanonical_hom_app_comp_derivedToOrdinaryPullbackSingle
+  have p₁ := Stacks.AlgebraicGeometry.TopDegreeBaseChange.derivedPullbackCompIsoCanonical_hom_app_comp_derivedToOrdinaryPullbackSingle
     (X'.toRingedSpace.ofRestrict (g ⁻¹ᵁ W).isOpenEmbedding) g.toLRSHom.toShHom M
-  open Stacks.AlgebraicGeometry.TopDegreeBaseChange in
-  have p₂ := derivedPullbackCompIsoCanonical_hom_app_comp_derivedToOrdinaryPullbackSingle
+  have p₂ := Stacks.AlgebraicGeometry.TopDegreeBaseChange.derivedPullbackCompIsoCanonical_hom_app_comp_derivedToOrdinaryPullbackSingle
     (restrictHom g W) (X.toRingedSpace.ofRestrict W.isOpenEmbedding) M
   have t := derivedToOrdinaryPullbackSingle_congr (ofRestrict_comp_toShHom g W).symm M
   have p₁' := transverse_inv_square' _ _ _ _ _ _ (p₁.trans (assoc _ _ _).symm)
@@ -759,18 +748,16 @@ theorem supportedBaseChangePull_restrict_forms (c : ℤ)
   have nat' := nat.trans (congrArg (fun a => supportedBaseChangePull (restrictHom g W)
     (closedSubsetPreimage (X.toRingedSpace.ofRestrict W.isOpenEmbedding) Zs)
     (isClosed_closedSubsetPreimage _ Zs hZs) c a hLEW₁) ((assoc _ _ _).trans ac).symm)
-  have gm := (congrArg (modulePullback (restrictHom g W)).map
-      (supportCohomologyPullbackIso_hom_eq_excisionHomology
-        (X.toRingedSpace.ofRestrict W.isOpenEmbedding) Zs hZs c F)).trans
-    ((modulePullback (restrictHom g W)).map_comp
-      (excisionHomology (X.toRingedSpace.ofRestrict W.isOpenEmbedding) Zs hZs c
-        ((DerivedCategory.singleFunctor _ 0).obj F))
-      ((DerivedCategory.homologyFunctor _ c).map
-        ((derivedSupportedPushforward (X.toRingedSpace.restrict W.isOpenEmbedding)
-          (closedSubsetPreimage (X.toRingedSpace.ofRestrict W.isOpenEmbedding) Zs)
-          (isClosed_closedSubsetPreimage _ Zs hZs)).map
-          (Stacks.AlgebraicGeometry.TopDegreeBaseChange.derivedToOrdinaryPullbackSingle
-            (X.toRingedSpace.ofRestrict W.isOpenEmbedding) F 0))))
+  have gm := (modulePullback (restrictHom g W)).map_comp
+    (excisionHomology (X.toRingedSpace.ofRestrict W.isOpenEmbedding) Zs hZs c
+      ((DerivedCategory.singleFunctor _ 0).obj F))
+    ((DerivedCategory.homologyFunctor _ c).map
+      ((derivedSupportedPushforward (X.toRingedSpace.restrict W.isOpenEmbedding)
+        (closedSubsetPreimage (X.toRingedSpace.ofRestrict W.isOpenEmbedding) Zs)
+        (isClosed_closedSubsetPreimage _ Zs hZs)).map
+        (Stacks.AlgebraicGeometry.TopDegreeBaseChange.derivedToOrdinaryPullbackSingle
+          (X.toRingedSpace.ofRestrict W.isOpenEmbedding) F 0)))
+  rw [← supportCohomologyPullbackIso_hom_eq_excisionHomology] at gm
   exact transverse_res_final_chain _ _ _ _ _ _ _ _ _ _ _ _ _
     (supportCohomologyPullbackIso_hom_eq_excisionHomology _ _ _ c F') L1 te pc nat' gm
 

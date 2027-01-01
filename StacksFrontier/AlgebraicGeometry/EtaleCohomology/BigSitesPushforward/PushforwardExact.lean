@@ -101,7 +101,7 @@ private theorem almostLift
     rwa [Sieve.functorPushforward_bot] at h
   · right
     change (S.functorPushforward eD.inverse) (v.map (eC.inverse.map f)) at hS1
-    change S (eD.functor.map (v.map (eC.inverse.map f)))
+    show S (eD.functor.map (v.map (eC.inverse.map f)))
     have hS2 : S (eD.functor.map (v.map (eC.inverse.map f)) ≫
         eD.counit.app (eD.functor.obj (v.obj (eC.inverse.obj U)))) :=
       (Sieve.mem_functorPushforward_inverse (e := eD)
@@ -155,7 +155,7 @@ private theorem exactSmallify
     (Iso.isoInverseComp (G := ED.symm) hpush₂).symm
   have : PreservesFiniteLimits P' := ((exactFunctor_iff P').mp hG).1
   have : PreservesFiniteColimits P' := ((exactFunctor_iff P').mp hG).2
-  change PreservesFiniteLimits P ∧ PreservesFiniteColimits P
+  show PreservesFiniteLimits P ∧ PreservesFiniteColimits P
   exact ⟨preservesFiniteLimits_of_natIso htransport,
     preservesFiniteColimits_of_natIso htransport⟩
 
@@ -174,13 +174,13 @@ public theorem bigSyntomicPushforward_preservesConnectedColimits
     (I : Type t) [Category.{t'} I] [IsConnected I] [HasColimitsOfShape I (Type (u + 1))] :
     PreservesColimitsOfShape I
       ((Over.pullback f).sheafPushforwardContinuous (Type (u + 1))
-        (AlgebraicGeometry.BigSyntomicOver.topology B Y.obj Y.property)
-        (AlgebraicGeometry.BigSyntomicOver.topology B X.obj X.property)) := by
-  have : HasWeakSheafify (AlgebraicGeometry.BigSyntomicOver.topology B Y.obj Y.property)
+        (AlgebraicGeometry.BigSyntomicOver.topology B Y.1 Y.2)
+        (AlgebraicGeometry.BigSyntomicOver.topology B X.1 X.2)) := by
+  have : HasWeakSheafify (AlgebraicGeometry.BigSyntomicOver.topology B Y.1 Y.2)
       (Type (u + 1)) := inferInstance
-  have : HasWeakSheafify (AlgebraicGeometry.BigSyntomicOver.topology B X.obj X.property)
+  have : HasWeakSheafify (AlgebraicGeometry.BigSyntomicOver.topology B X.1 X.2)
       (Type (u + 1)) := inferInstance
-  have : (AlgebraicGeometry.BigSyntomicOver.topology B X.obj X.property).WEqualsLocallyBijective
+  have : (AlgebraicGeometry.BigSyntomicOver.topology B X.1 X.2).WEqualsLocallyBijective
       (Type (u + 1)) := inferInstance
   exact Functor.preservesColimitsOfShape_sheafPushforwardContinuous_of_isAlmostCocontinuous
     (Over.pullback f) _ _ (AlgebraicGeometry.bigSyntomicPullback_isAlmostCocontinuous B f) I
@@ -193,8 +193,8 @@ public theorem bigSyntomicPushforward_preservesPushouts
     [IsClosedImmersion (B.inclusion.map f)] :
     PreservesColimitsOfShape WalkingSpan
       ((Over.pullback f).sheafPushforwardContinuous (Type (u + 1))
-        (AlgebraicGeometry.BigSyntomicOver.topology B Y.obj Y.property)
-        (AlgebraicGeometry.BigSyntomicOver.topology B X.obj X.property)) :=
+        (AlgebraicGeometry.BigSyntomicOver.topology B Y.1 Y.2)
+        (AlgebraicGeometry.BigSyntomicOver.topology B X.1 X.2)) :=
   bigSyntomicPushforward_preservesConnectedColimits B f WalkingSpan
 
 /-- **Stacks Project, Tag 04C4, part (1): coequalizers.** Direct image of sheaves of sets by a
@@ -206,8 +206,8 @@ public theorem bigSyntomicPushforward_preservesCoequalizers
     [IsClosedImmersion (B.inclusion.map f)] :
     PreservesColimitsOfShape WalkingParallelPair
       ((Over.pullback f).sheafPushforwardContinuous (Type (u + 1))
-        (AlgebraicGeometry.BigSyntomicOver.topology B Y.obj Y.property)
-        (AlgebraicGeometry.BigSyntomicOver.topology B X.obj X.property)) :=
+        (AlgebraicGeometry.BigSyntomicOver.topology B Y.1 Y.2)
+        (AlgebraicGeometry.BigSyntomicOver.topology B X.1 X.2)) :=
   bigSyntomicPushforward_preservesConnectedColimits B f WalkingParallelPair
 
 /-- **Stacks Project, Tag 04C4, part (1).** Direct image of sheaves of sets by a closed immersion
@@ -219,13 +219,13 @@ public theorem bigSmoothPushforward_preservesConnectedColimits
     (I : Type t) [Category.{t'} I] [IsConnected I] [HasColimitsOfShape I (Type (u + 1))] :
     PreservesColimitsOfShape I
       ((Over.pullback f).sheafPushforwardContinuous (Type (u + 1))
-        (AlgebraicGeometry.BigSmoothOver.topology B Y.obj Y.property)
-        (AlgebraicGeometry.BigSmoothOver.topology B X.obj X.property)) := by
-  have : HasWeakSheafify (AlgebraicGeometry.BigSmoothOver.topology B Y.obj Y.property)
+        (AlgebraicGeometry.BigSmoothOver.topology B Y.1 Y.2)
+        (AlgebraicGeometry.BigSmoothOver.topology B X.1 X.2)) := by
+  have : HasWeakSheafify (AlgebraicGeometry.BigSmoothOver.topology B Y.1 Y.2)
       (Type (u + 1)) := inferInstance
-  have : HasWeakSheafify (AlgebraicGeometry.BigSmoothOver.topology B X.obj X.property)
+  have : HasWeakSheafify (AlgebraicGeometry.BigSmoothOver.topology B X.1 X.2)
       (Type (u + 1)) := inferInstance
-  have : (AlgebraicGeometry.BigSmoothOver.topology B X.obj X.property).WEqualsLocallyBijective
+  have : (AlgebraicGeometry.BigSmoothOver.topology B X.1 X.2).WEqualsLocallyBijective
       (Type (u + 1)) := inferInstance
   exact Functor.preservesColimitsOfShape_sheafPushforwardContinuous_of_isAlmostCocontinuous
     (Over.pullback f) _ _ (AlgebraicGeometry.bigSmoothPullback_isAlmostCocontinuous B f) I
@@ -238,8 +238,8 @@ public theorem bigSmoothPushforward_preservesPushouts
     [IsClosedImmersion ((ObjectProperty.ι _).map f)] :
     PreservesColimitsOfShape WalkingSpan
       ((Over.pullback f).sheafPushforwardContinuous (Type (u + 1))
-        (AlgebraicGeometry.BigSmoothOver.topology B Y.obj Y.property)
-        (AlgebraicGeometry.BigSmoothOver.topology B X.obj X.property)) :=
+        (AlgebraicGeometry.BigSmoothOver.topology B Y.1 Y.2)
+        (AlgebraicGeometry.BigSmoothOver.topology B X.1 X.2)) :=
   bigSmoothPushforward_preservesConnectedColimits B f WalkingSpan
 
 /-- **Stacks Project, Tag 04C4, part (1): coequalizers.** Direct image of sheaves of sets by a
@@ -250,8 +250,8 @@ public theorem bigSmoothPushforward_preservesCoequalizers
     [IsClosedImmersion ((ObjectProperty.ι _).map f)] :
     PreservesColimitsOfShape WalkingParallelPair
       ((Over.pullback f).sheafPushforwardContinuous (Type (u + 1))
-        (AlgebraicGeometry.BigSmoothOver.topology B Y.obj Y.property)
-        (AlgebraicGeometry.BigSmoothOver.topology B X.obj X.property)) :=
+        (AlgebraicGeometry.BigSmoothOver.topology B Y.1 Y.2)
+        (AlgebraicGeometry.BigSmoothOver.topology B X.1 X.2)) :=
   bigSmoothPushforward_preservesConnectedColimits B f WalkingParallelPair
 
 /-- **Stacks Project, Tag 04C4, part (1).** Direct image of sheaves of sets by a closed immersion
@@ -263,13 +263,13 @@ public theorem bigEtalePushforward_preservesConnectedColimits
     (I : Type t) [Category.{t'} I] [IsConnected I] [HasColimitsOfShape I (Type (u + 1))] :
     PreservesColimitsOfShape I
       ((Over.pullback f).sheafPushforwardContinuous (Type (u + 1))
-        (AlgebraicGeometry.BigEtaleOver.topology B Y.obj Y.property)
-        (AlgebraicGeometry.BigEtaleOver.topology B X.obj X.property)) := by
-  have : HasWeakSheafify (AlgebraicGeometry.BigEtaleOver.topology B Y.obj Y.property)
+        (AlgebraicGeometry.BigEtaleOver.topology B Y.1 Y.2)
+        (AlgebraicGeometry.BigEtaleOver.topology B X.1 X.2)) := by
+  have : HasWeakSheafify (AlgebraicGeometry.BigEtaleOver.topology B Y.1 Y.2)
       (Type (u + 1)) := inferInstance
-  have : HasWeakSheafify (AlgebraicGeometry.BigEtaleOver.topology B X.obj X.property)
+  have : HasWeakSheafify (AlgebraicGeometry.BigEtaleOver.topology B X.1 X.2)
       (Type (u + 1)) := inferInstance
-  have : (AlgebraicGeometry.BigEtaleOver.topology B X.obj X.property).WEqualsLocallyBijective
+  have : (AlgebraicGeometry.BigEtaleOver.topology B X.1 X.2).WEqualsLocallyBijective
       (Type (u + 1)) := inferInstance
   exact Functor.preservesColimitsOfShape_sheafPushforwardContinuous_of_isAlmostCocontinuous
     (Over.pullback f) _ _ (AlgebraicGeometry.bigEtalePullback_isAlmostCocontinuous B f) I
@@ -282,8 +282,8 @@ public theorem bigEtalePushforward_preservesPushouts
     [IsClosedImmersion (B.inclusion.map f)] :
     PreservesColimitsOfShape WalkingSpan
       ((Over.pullback f).sheafPushforwardContinuous (Type (u + 1))
-        (AlgebraicGeometry.BigEtaleOver.topology B Y.obj Y.property)
-        (AlgebraicGeometry.BigEtaleOver.topology B X.obj X.property)) :=
+        (AlgebraicGeometry.BigEtaleOver.topology B Y.1 Y.2)
+        (AlgebraicGeometry.BigEtaleOver.topology B X.1 X.2)) :=
   bigEtalePushforward_preservesConnectedColimits B f WalkingSpan
 
 /-- **Stacks Project, Tag 04C4, part (1): coequalizers.** Direct image of sheaves of sets by a
@@ -294,8 +294,8 @@ public theorem bigEtalePushforward_preservesCoequalizers
     [IsClosedImmersion (B.inclusion.map f)] :
     PreservesColimitsOfShape WalkingParallelPair
       ((Over.pullback f).sheafPushforwardContinuous (Type (u + 1))
-        (AlgebraicGeometry.BigEtaleOver.topology B Y.obj Y.property)
-        (AlgebraicGeometry.BigEtaleOver.topology B X.obj X.property)) :=
+        (AlgebraicGeometry.BigEtaleOver.topology B Y.1 Y.2)
+        (AlgebraicGeometry.BigEtaleOver.topology B X.1 X.2)) :=
   bigEtalePushforward_preservesConnectedColimits B f WalkingParallelPair
 
 /-! ### Abelian sheaves: exactness -/
@@ -307,8 +307,8 @@ public theorem bigSyntomicPushforward_isExact
     [IsClosedImmersion (B.inclusion.map f)] :
     QuasiMorphismOfSites.IsExact
       ((Over.pullback f).sheafPushforwardContinuous Ab.{u + 1}
-        (AlgebraicGeometry.BigSyntomicOver.topology B Y.obj Y.property)
-        (AlgebraicGeometry.BigSyntomicOver.topology B X.obj X.property)) := by
+        (AlgebraicGeometry.BigSyntomicOver.topology B Y.1 Y.2)
+        (AlgebraicGeometry.BigSyntomicOver.topology B X.1 X.2)) := by
   exact exactSmallify (Over.mapPullbackAdj f)
     (AlgebraicGeometry.bigSyntomicPullback_isAlmostCocontinuous B f)
 
@@ -319,8 +319,8 @@ public theorem bigSmoothPushforward_isExact
     [IsClosedImmersion ((ObjectProperty.ι _).map f)] :
     QuasiMorphismOfSites.IsExact
       ((Over.pullback f).sheafPushforwardContinuous Ab.{u + 1}
-        (AlgebraicGeometry.BigSmoothOver.topology B Y.obj Y.property)
-        (AlgebraicGeometry.BigSmoothOver.topology B X.obj X.property)) := by
+        (AlgebraicGeometry.BigSmoothOver.topology B Y.1 Y.2)
+        (AlgebraicGeometry.BigSmoothOver.topology B X.1 X.2)) := by
   exact exactSmallify (Over.mapPullbackAdj f)
     (AlgebraicGeometry.bigSmoothPullback_isAlmostCocontinuous B f)
 
@@ -331,8 +331,8 @@ public theorem bigEtalePushforward_isExact
     [IsClosedImmersion (B.inclusion.map f)] :
     QuasiMorphismOfSites.IsExact
       ((Over.pullback f).sheafPushforwardContinuous Ab.{u + 1}
-        (AlgebraicGeometry.BigEtaleOver.topology B Y.obj Y.property)
-        (AlgebraicGeometry.BigEtaleOver.topology B X.obj X.property)) := by
+        (AlgebraicGeometry.BigEtaleOver.topology B Y.1 Y.2)
+        (AlgebraicGeometry.BigEtaleOver.topology B X.1 X.2)) := by
   exact exactSmallify (Over.mapPullbackAdj f)
     (AlgebraicGeometry.bigEtalePullback_isAlmostCocontinuous B f)
 

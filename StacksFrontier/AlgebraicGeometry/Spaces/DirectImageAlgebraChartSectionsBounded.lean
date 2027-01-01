@@ -51,27 +51,27 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The global functions on an étale chart of an algebraic space are at most `2 ^ size` of the
 chart's scheme. -/
 theorem mk_sections_structureRingSheaf_le_two_pow_size (X : AlgebraicSpaces B S hS)
-    (W : SmallEtale B S hS X.obj) :
+    (W : SmallEtale B S hS X.1) :
     Cardinal.mk (ToType ((structureRingSheaf B S hS X).obj.obj (op W))) ≤
       2 ^ (chartScheme W).size :=
   Scheme.mk_sections_le_two_pow_size
-    ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj W) ⊤
+    ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj W) ⊤
 
 /-- The global functions on an étale chart of an algebraic space are fewer than the site's
 cutoff. -/
 theorem mk_sections_structureRingSheaf_lt_cutoff (X : AlgebraicSpaces B S hS)
-    (W : SmallEtale B S hS X.obj) :
+    (W : SmallEtale B S hS X.1) :
     Cardinal.mk (ToType ((structureRingSheaf B S hS X).obj.obj (op W))) < B.cutoff :=
   (mk_sections_structureRingSheaf_le_two_pow_size B S hS X W).trans_lt
-    (B.cutoff_isStrongPrelimit ((SmallEtale.toOver B S hS X.obj).obj W).left.property)
+    (B.cutoff_isStrongPrelimit ((SmallEtale.toOver B S hS X.1).obj W).left.2)
 
 /-- For every morphism `f : Y ⟶ X` of algebraic spaces, the sections of the direct-image algebra
 `f_* 𝒪_Y` over an étale chart of `X` are fewer than the site's cutoff. -/
 theorem mk_sections_pushforwardAlgebra_lt_cutoff {X : AlgebraicSpaces B S hS} (Y : Over X)
-    (V : SmallEtale B S hS X.obj) :
+    (V : SmallEtale B S hS X.1) :
     Cardinal.mk (ToType ((pushforwardAlgebra B S hS Y).right.obj.obj (op V))) < B.cutoff := by
   obtain ⟨W, W', a, b, ⟨e⟩⟩ := exists_smallEtaleDirectImageChartEqualizerEquiv B S hS Y.hom
-    ((sheafCompose (SmallEtale.topology B S hS Y.left.obj)
+    ((sheafCompose (SmallEtale.topology B S hS Y.left.1)
       (CategoryTheory.forget RingCat.{u})).obj (structureRingSheaf B S hS Y.left)) V
   exact ((Cardinal.mk_congr e).trans_le
     (Cardinal.mk_le_of_injective Subtype.val_injective)).trans_lt
@@ -80,7 +80,7 @@ theorem mk_sections_pushforwardAlgebra_lt_cutoff {X : AlgebraicSpaces B S hS} (Y
 /-- Every value of the direct-image functor of Stacks 081V has fewer sections over every étale
 chart than the site's cutoff. -/
 theorem mk_sections_affinePushforwardQuasicoherentAlgebraFunctor_lt_cutoff
-    (X : AlgebraicSpaces B S hS) (Y : AffineOver B S hS X) (V : SmallEtale B S hS X.obj) :
+    (X : AlgebraicSpaces B S hS) (Y : AffineOver B S hS X) (V : SmallEtale B S hS X.1) :
     Cardinal.mk (ToType
         (((affinePushforwardQuasicoherentAlgebraFunctor B S hS X).obj (op Y)).obj.right.obj.obj
           (op V))) < B.cutoff :=
@@ -90,7 +90,7 @@ theorem mk_sections_affinePushforwardQuasicoherentAlgebraFunctor_lt_cutoff
 quasi-coherent `𝒪_X`-algebra has fewer sections over every étale chart than the site's cutoff. -/
 theorem mk_sections_lt_cutoff_of_essSurj (X : AlgebraicSpaces B S hS)
     (h : (affinePushforwardQuasicoherentAlgebraFunctor B S hS X).EssSurj)
-    (A : QuasicoherentAlgebra B S hS X) (V : SmallEtale B S hS X.obj) :
+    (A : QuasicoherentAlgebra B S hS X) (V : SmallEtale B S hS X.1) :
     Cardinal.mk (ToType (A.obj.right.obj.obj (op V))) < B.cutoff :=
   have := h
   (Cardinal.mk_congr

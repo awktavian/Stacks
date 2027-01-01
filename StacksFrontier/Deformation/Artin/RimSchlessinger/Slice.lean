@@ -135,7 +135,7 @@ variable {𝒞 : Type u₁} [Category.{v₁} 𝒞] {T : 𝒞}
 
 /-- The structure morphism `Z ⟶ T` of an object of the fibre of the slice `𝒞/T` over `Z`. -/
 public def sliceBase {Z : 𝒞} (a : (Over.forget T).Fiber Z) : Z ⟶ T :=
-  eqToHom a.property.symm ≫ a.val.hom
+  eqToHom a.2.symm ≫ a.1.hom
 
 /-- The object of the fibre of the slice `𝒞/T` over `Z` attached to a morphism `Z ⟶ T`. -/
 public def sliceFiberMk {Z : 𝒞} (z : Z ⟶ T) : (Over.forget T).Fiber Z :=
@@ -165,8 +165,8 @@ public theorem sliceBase_of_hom {Z : 𝒞} {a b : (Over.forget T).Fiber Z} (φ :
     sliceBase a = sliceBase b := by
   have hφ := CategoryTheory.IsHomLift.fac' (Over.forget T) (𝟙 Z)
     (Functor.Fiber.fiberInclusion.map φ)
-  have hw : φ.val.left ≫ b.val.hom = a.val.hom := Over.w φ.val
-  have hleft : φ.val.left = eqToHom a.property ≫ 𝟙 Z ≫ eqToHom b.property.symm := hφ
+  have hw : φ.1.left ≫ b.1.hom = a.1.hom := Over.w φ.1
+  have hleft : φ.1.left = eqToHom a.2 ≫ 𝟙 Z ≫ eqToHom b.2.symm := hφ
   rw [hleft, Category.id_comp, eqToHom_trans] at hw
   simp only [sliceBase, ← hw, ← Category.assoc, eqToHom_trans]
 
@@ -174,15 +174,15 @@ public theorem sliceBase_of_hom {Z : 𝒞} {a b : (Over.forget T).Fiber Z} (φ :
 morphism. -/
 public def sliceFiberHom {Z : 𝒞} {a b : (Over.forget T).Fiber Z}
     (hab : sliceBase a = sliceBase b) : a ⟶ b :=
-  ⟨Over.homMk (eqToHom (a.property.trans b.property.symm)) (by
+  ⟨Over.homMk (eqToHom (a.2.trans b.2.symm)) (by
       simp only [sliceBase] at hab
-      calc eqToHom (a.property.trans b.property.symm) ≫ b.val.hom
-          = eqToHom a.property ≫ eqToHom b.property.symm ≫ b.val.hom := by
+      calc eqToHom (a.2.trans b.2.symm) ≫ b.1.hom
+          = eqToHom a.2 ≫ eqToHom b.2.symm ≫ b.1.hom := by
             rw [← Category.assoc, eqToHom_trans]
-        _ = eqToHom a.property ≫ eqToHom a.property.symm ≫ a.val.hom := by rw [← hab]
-        _ = a.val.hom := by
+        _ = eqToHom a.2 ≫ eqToHom a.2.symm ≫ a.1.hom := by rw [← hab]
+        _ = a.1.hom := by
             rw [← Category.assoc, eqToHom_trans, eqToHom_refl, Category.id_comp]),
-    CategoryTheory.IsHomLift.of_fac' (Over.forget T) (𝟙 Z) _ a.property b.property (by simp)⟩
+    CategoryTheory.IsHomLift.of_fac' (Over.forget T) (𝟙 Z) _ a.2 b.2 (by simp)⟩
 
 /-- Two objects of the fibre of a slice with the same structure morphism are isomorphic in
 the fibre. -/
@@ -200,10 +200,10 @@ public theorem sliceBase_choiceOfPullbacks_obj (c : (Over.forget T).ChoiceOfPull
     sliceBase (c.obj i a) = i ≫ sliceBase a := by
   have : (Over.forget T).IsStronglyCartesian i (c.map i a) := c.isStronglyCartesian i a
   have hφ := CategoryTheory.IsHomLift.fac' (Over.forget T) i (c.map i a)
-  have hw : (c.map i a).left ≫ a.val.hom = (c.obj i a).val.hom := Over.w (c.map i a)
-  have hleft : (c.map i a).left = eqToHom (c.obj i a).property ≫ i ≫ eqToHom a.property.symm := hφ
+  have hw : (c.map i a).left ≫ a.1.hom = (c.obj i a).1.hom := Over.w (c.map i a)
+  have hleft : (c.map i a).left = eqToHom (c.obj i a).2 ≫ i ≫ eqToHom a.2.symm := hφ
   rw [hleft] at hw
-  simp only [sliceBase, ← hw, Category.assoc, ← Category.assoc (eqToHom (c.obj i a).property.symm),
+  simp only [sliceBase, ← hw, Category.assoc, ← Category.assoc (eqToHom (c.obj i a).2.symm),
     eqToHom_trans, eqToHom_refl, Category.id_comp]
 
 /-- A morphism in the fibre between two chosen pullbacks identifies the composites of the
@@ -310,10 +310,10 @@ public theorem pushout_test_over {𝒟 : Type u₂} [Category.{v₂} 𝒟] {ℰ 
           Over.w v, Over.w j']
     refine ⟨Over.homMk (G.preimage d) hstruct, ?_, ?_⟩
     · refine Over.OverMorphism.ext (G.map_injective ?_)
-      change G.map (j'.left ≫ G.preimage d) = G.map v.left
+      show G.map (j'.left ≫ G.preimage d) = G.map v.left
       rw [G.map_comp, hpre, hdj]
     · refine Over.OverMorphism.ext (G.map_injective ?_)
-      change G.map (i'.left ≫ G.preimage d) = G.map u.left
+      show G.map (i'.left ≫ G.preimage d) = G.map u.left
       rw [G.map_comp, hpre, hdi]
 
 end Transport

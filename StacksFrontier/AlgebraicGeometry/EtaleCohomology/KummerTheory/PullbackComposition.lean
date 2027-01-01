@@ -24,10 +24,6 @@ along `a` and then along `b` is restriction along `b ≫ a`, read through the co
 * `Stacks.EtaleCohomology.rootsOfUnityPullbackMap_comp`: `b^* (a^* x) = (b ≫ a)^* x`.
 -/
 
-attribute [local instance high]
-  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
-  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Abelian Opposite
@@ -81,7 +77,7 @@ theorem multiplicativeDirectImageComparison_comp :
   ext V s
   obtain ⟨x, rfl⟩ := ofUnit_surjective (X := X) (U := V.unop) s
   have hfst := smallEtaleBaseChangeComp'_inv_fst b a ba hba V.unop
-  change ofUnit.{u, v} (Units.map
+  show ofUnit.{u, v} (Units.map
       (pullback.fst ((smallEtaleBaseChange a).obj V.unop).hom b).appTop.hom.toMonoidHom
       (Units.map (pullback.fst V.unop.hom a).appTop.hom.toMonoidHom x)) =
     ((etaleAbelianDirectImageCompIso'.{u, v} b a ba hba).inv.app
@@ -103,8 +99,7 @@ theorem multiplicativeInverseImageComparison_comp :
         multiplicativeInverseImageComparison.{u, v} b =
       (etaleAbelianInverseImageCompIso'.{u, v} b a ba hba).inv.app
           (multiplicativeSheaf.{u, v} X) ≫
-        multiplicativeInverseImageComparison.{u, v} ba :=
-  by
+        multiplicativeInverseImageComparison.{u, v} ba := by
   have hconj := unit_conjugateEquiv (etaleAbelianInverseImageDirectImageAdj.{u, v} ba)
     ((etaleAbelianInverseImageDirectImageAdj.{u, v} a).comp
       (etaleAbelianInverseImageDirectImageAdj.{u, v} b))
@@ -158,25 +153,20 @@ theorem rootsOfUnityInverseImageComparison_comp (n : ℕ) :
   exact (etaleAbelianInverseImageCompIso'.{u, v} b a ba hba).inv.naturality
     (rootsOfUnityι.{u, v} X n)
 
-variable [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X;
-    HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
-  [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y;
-    HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
-  [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z;
-    HasExt.{w} (Sheaf Z.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+variable [HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+  [HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+  [HasExt.{w} (Sheaf Z.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
 
 include hba in
 /-- Restriction along `a` and then along `b` is restriction along `b ≫ a` followed by the
 comparison `(b ≫ a)^{-1} F ≅ b^{-1} a^{-1} F`. -/
 theorem etaleCohomologyRestrictionMap_comp_eq_map_hom
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) (q : ℕ)
-    (x : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-      Sheaf.H.{w} F q) :
+    (x : Sheaf.H.{w} F q) :
     etaleCohomologyRestrictionMap.{u, v, w} b ((etaleAbelianInverseImage.{u, v} a).obj F) q
         (etaleCohomologyRestrictionMap.{u, v, w} a F q x) =
       Sheaf.H.map ((etaleAbelianInverseImageCompIso'.{u, v} b a ba hba).hom.app F) q
-        (etaleCohomologyRestrictionMap.{u, v, w} ba F q x) :=
-  by
+        (etaleCohomologyRestrictionMap.{u, v, w} ba F q x) := by
   rw [etaleCohomologyRestrictionMap_apply.{u, v, w} ba F q x,
     etaleCohomologyRestrictionMap_apply.{u, v, w} a F q x,
     etaleCohomologyRestrictionMap_apply.{u, v, w} b _ q, Sheaf.H.map_apply]
@@ -191,12 +181,9 @@ theorem etaleCohomologyRestrictionMap_comp_eq_map_hom
 include hba in
 /-- **Pullback on `H^q(-, μ_n)` is functorial**: `b^* (a^* x) = (b ≫ a)^* x` for
 `Stacks.EtaleCohomology.rootsOfUnityPullbackMap`. -/
-theorem rootsOfUnityPullbackMap_comp (n q : ℕ)
-    (x : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-      Sheaf.H.{w} (rootsOfUnitySheaf.{u, v} X n) q) :
+theorem rootsOfUnityPullbackMap_comp (n q : ℕ) (x : Sheaf.H.{w} (rootsOfUnitySheaf.{u, v} X n) q) :
     rootsOfUnityPullbackMap.{u, v, w} b n q (rootsOfUnityPullbackMap.{u, v, w} a n q x) =
-      rootsOfUnityPullbackMap.{u, v, w} ba n q x :=
-  by
+      rootsOfUnityPullbackMap.{u, v, w} ba n q x := by
   have hres := etaleCohomologyRestrictionMap_comp_eq_map_hom.{u, v, w} a b ba hba
     (rootsOfUnitySheaf.{u, v} X n) q x
   simp only [rootsOfUnityPullbackMap_apply, Sheaf.H.map_apply]

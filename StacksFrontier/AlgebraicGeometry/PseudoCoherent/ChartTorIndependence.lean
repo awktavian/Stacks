@@ -116,7 +116,10 @@ private def restrictTensorIso (M : ModuleCat.{u} R) :
       map_add' := fun _ _ ↦ rfl
       map_smul' := by
         intro r z
-        induction z using TensorProduct.inductionOn with
+        induction z using TensorProduct.induction_on with
+        | zero =>
+            change (algebraMap R P r) • (0 : TensorProduct R A M) = r • (0 : TensorProduct R A M)
+            rw [smul_zero, smul_zero]
         | tmul a m =>
             change ((algebraMap R P r) • a) ⊗ₜ[R] m = (r • a) ⊗ₜ[R] m
             rw [IsScalarTower.algebraMap_smul P r a]
@@ -169,10 +172,12 @@ private def cancelBaseChangeNatIso :
   apply ModuleCat.hom_ext
   ext z
   obtain ⟨z, rfl⟩ := (tensorObjCarrierAddEquiv R P A M).surjective z
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => rfl
   | tmul a m =>
       obtain ⟨m, rfl⟩ := (extendScalarsCarrierAddEquiv R P M).surjective m
-      induction m using TensorProduct.inductionOn with
+      induction m using TensorProduct.induction_on with
+      | zero => rfl
       | tmul p x => rfl
       | add x y hx hy =>
           rw [map_add, TensorProduct.tmul_add, map_add]
@@ -317,26 +322,26 @@ then for affine opens `U ⊆ f⁻¹(V)` and `V' ⊆ g⁻¹(V)` the rings `Γ(U)`
 independent over `Γ(V)`. -/
 private theorem torIndependent_sections_of_torIndependent {X S S' : Scheme.{u}} (f : X ⟶ S)
     (g : S' ⟶ S) (htor : TorIndependent f g) (V : S.affineOpens) (V' : S'.affineOpens)
-    (hV' : V'.val ≤ g ⁻¹ᵁ V.val) (U : X.affineOpens) (hUV : U.val ≤ f ⁻¹ᵁ V.val) :
-    letI := (g.resLE V.val V'.val hV').appTop.hom.toAlgebra
-    letI := (f.resLE V.val U.val hUV).appTop.hom.toAlgebra
-    Algebra.TorIndependent Γ((V.val : Scheme.{u}), ⊤) Γ((U.val : Scheme.{u}), ⊤)
-      Γ((V'.val : Scheme.{u}), ⊤) := by
-  let := (g.resLE V.val V'.val hV').appTop.hom.toAlgebra
-  let := (f.resLE V.val U.val hUV).appTop.hom.toAlgebra
-  let : Algebra Γ(S, V.val) Γ(X, U.val) := (f.appLE V.val U.val hUV).hom.toAlgebra
-  let : Algebra Γ(S, V.val) Γ(S', V'.val) := (g.appLE V.val V'.val hV').hom.toAlgebra
+    (hV' : V'.1 ≤ g ⁻¹ᵁ V.1) (U : X.affineOpens) (hUV : U.1 ≤ f ⁻¹ᵁ V.1) :
+    letI := (g.resLE V.1 V'.1 hV').appTop.hom.toAlgebra
+    letI := (f.resLE V.1 U.1 hUV).appTop.hom.toAlgebra
+    Algebra.TorIndependent Γ((V.1 : Scheme.{u}), ⊤) Γ((U.1 : Scheme.{u}), ⊤)
+      Γ((V'.1 : Scheme.{u}), ⊤) := by
+  let := (g.resLE V.1 V'.1 hV').appTop.hom.toAlgebra
+  let := (f.resLE V.1 U.1 hUV).appTop.hom.toAlgebra
+  let : Algebra Γ(S, V.1) Γ(X, U.1) := (f.appLE V.1 U.1 hUV).hom.toAlgebra
+  let : Algebra Γ(S, V.1) Γ(S', V'.1) := (g.appLE V.1 V'.1 hV').hom.toAlgebra
   have hCrit := ((torIndependent_tfae f g).out 1 2).mp htor
-  have hbig : Algebra.TorIndependent Γ(S, V.val) Γ(X, U.val) Γ(S', V'.val) :=
-    hCrit U.val U.property V'.val V'.property V.val V.property hUV hV'
+  have hbig : Algebra.TorIndependent Γ(S, V.1) Γ(X, U.1) Γ(S', V'.1) :=
+    hCrit U.1 U.2 V'.1 V'.2 V.1 V.2 hUV hV'
   refine (RingTheory.TorIndependence.torIndependent_iff_isZero_tor _ _ _).1
-    ((torIndependent_congr Γ(S, V.val) Γ(X, U.val) Γ(S', V'.val) _ _ _
-      (V.val.topIso).symm.commRingCatIsoToRingEquiv
-      (U.val.topIso).symm.commRingCatIsoToRingEquiv
-      (V'.val.topIso).symm.commRingCatIsoToRingEquiv ?_ ?_).mp
+    ((torIndependent_congr Γ(S, V.1) Γ(X, U.1) Γ(S', V'.1) _ _ _
+      (V.1.topIso).symm.commRingCatIsoToRingEquiv
+      (U.1.topIso).symm.commRingCatIsoToRingEquiv
+      (V'.1.topIso).symm.commRingCatIsoToRingEquiv ?_ ?_).mp
       ((RingTheory.TorIndependence.torIndependent_iff_isZero_tor _ _ _).2 hbig))
-  · exact comp_apply_eq_of_comp_eq (appLE_topIso_inv_eq_resLE_appTop f V.val U.val hUV)
-  · exact comp_apply_eq_of_comp_eq (appLE_topIso_inv_eq_resLE_appTop g V.val V'.val hV')
+  · exact comp_apply_eq_of_comp_eq (appLE_topIso_inv_eq_resLE_appTop f V.1 U.1 hUV)
+  · exact comp_apply_eq_of_comp_eq (appLE_topIso_inv_eq_resLE_appTop g V.1 V'.1 hV')
 
 /-- **Tor independence of affine schemes is Tor independence of their rings of sections.** -/
 private theorem torIndependent_of_isAffine {X Y Z : Scheme.{u}} [IsAffine X] [IsAffine Y]
@@ -368,60 +373,60 @@ change along `Γ(V) ⟶ Γ(V')`, so `Algebra.torIndependent_of_isPushout_of_flat
 passage between the two. -/
 private theorem torIndependent_affineSpaceChart {X S S' : Scheme.{u}} (f : X ⟶ S) (g : S' ⟶ S)
     (htor : TorIndependent f g) (V : S.affineOpens) (V' : S'.affineOpens)
-    (hV' : V'.val ≤ g ⁻¹ᵁ V.val) (U : X.affineOpens) (hUV : U.val ≤ f ⁻¹ᵁ V.val) (ι : Type u)
-    (i : (U.val : Scheme.{u}) ⟶ 𝔸(ι; (V.val : Scheme.{u})))
-    (hio : i ≫ 𝔸(ι; (V.val : Scheme.{u})) ↘ (V.val : Scheme.{u}) = f.resLE V.val U.val hUV) :
-    TorIndependent i (AffineSpace.map ι (g.resLE V.val V'.val hV')) := by
-  have hVa : IsAffine (V.val : Scheme.{u}) := V.property
-  have hV'a : IsAffine (V'.val : Scheme.{u}) := V'.property
-  have hUa : IsAffine (U.val : Scheme.{u}) := U.property
-  set q : (V'.val : Scheme.{u}) ⟶ (V.val : Scheme.{u}) := g.resLE V.val V'.val hV'
-  set fU : (U.val : Scheme.{u}) ⟶ (V.val : Scheme.{u}) := f.resLE V.val U.val hUV with hfU
+    (hV' : V'.1 ≤ g ⁻¹ᵁ V.1) (U : X.affineOpens) (hUV : U.1 ≤ f ⁻¹ᵁ V.1) (ι : Type u)
+    (i : (U.1 : Scheme.{u}) ⟶ 𝔸(ι; (V.1 : Scheme.{u})))
+    (hio : i ≫ 𝔸(ι; (V.1 : Scheme.{u})) ↘ (V.1 : Scheme.{u}) = f.resLE V.1 U.1 hUV) :
+    TorIndependent i (AffineSpace.map ι (g.resLE V.1 V'.1 hV')) := by
+  have hVa : IsAffine (V.1 : Scheme.{u}) := V.2
+  have hV'a : IsAffine (V'.1 : Scheme.{u}) := V'.2
+  have hUa : IsAffine (U.1 : Scheme.{u}) := U.2
+  set q : (V'.1 : Scheme.{u}) ⟶ (V.1 : Scheme.{u}) := g.resLE V.1 V'.1 hV'
+  set fU : (U.1 : Scheme.{u}) ⟶ (V.1 : Scheme.{u}) := f.resLE V.1 U.1 hUV with hfU
   set r := AffineSpace.map ι q with hr
-  have hiLE : (⊤ : (U.val : Scheme.{u}).Opens) ≤ i ⁻¹ᵁ ⊤ := by simp
-  have hrLE : (⊤ : (𝔸(ι; (V'.val : Scheme.{u}))).Opens) ≤ r ⁻¹ᵁ ⊤ := by simp
+  have hiLE : (⊤ : (U.1 : Scheme.{u}).Opens) ≤ i ⁻¹ᵁ ⊤ := by simp
+  have hrLE : (⊤ : (𝔸(ι; (V'.1 : Scheme.{u}))).Opens) ≤ r ⁻¹ᵁ ⊤ := by simp
   -- The algebra structures on the five rings of sections.
-  let algRvRv' : Algebra Γ((V.val : Scheme.{u}), ⊤) Γ((V'.val : Scheme.{u}), ⊤) :=
+  let algRvRv' : Algebra Γ((V.1 : Scheme.{u}), ⊤) Γ((V'.1 : Scheme.{u}), ⊤) :=
     (q.appTop).hom.toAlgebra
-  let algRvU : Algebra Γ((V.val : Scheme.{u}), ⊤) Γ((U.val : Scheme.{u}), ⊤) :=
+  let algRvU : Algebra Γ((V.1 : Scheme.{u}), ⊤) Γ((U.1 : Scheme.{u}), ⊤) :=
     (fU.appTop).hom.toAlgebra
-  let algPU : Algebra Γ(𝔸(ι; (V.val : Scheme.{u})), ⊤) Γ((U.val : Scheme.{u}), ⊤) :=
+  let algPU : Algebra Γ(𝔸(ι; (V.1 : Scheme.{u})), ⊤) Γ((U.1 : Scheme.{u}), ⊤) :=
     (i.appLE ⊤ ⊤ hiLE).hom.toAlgebra
-  let algPP' : Algebra Γ(𝔸(ι; (V.val : Scheme.{u})), ⊤) Γ(𝔸(ι; (V'.val : Scheme.{u})), ⊤) :=
+  let algPP' : Algebra Γ(𝔸(ι; (V.1 : Scheme.{u})), ⊤) Γ(𝔸(ι; (V'.1 : Scheme.{u})), ⊤) :=
     (r.appLE ⊤ ⊤ hrLE).hom.toAlgebra
-  let algMvU : Algebra (MvPolynomial ι Γ((V.val : Scheme.{u}), ⊤)) Γ((U.val : Scheme.{u}), ⊤) :=
+  let algMvU : Algebra (MvPolynomial ι Γ((V.1 : Scheme.{u}), ⊤)) Γ((U.1 : Scheme.{u}), ⊤) :=
     ((i.appLE ⊤ ⊤ hiLE).hom.comp
-      (affineSpaceΓIso ι (V.val : Scheme.{u})).hom.hom).toAlgebra
-  have hbase : (𝔸(ι; (V.val : Scheme.{u})) ↘ (V.val : Scheme.{u})).appTop ≫ i.appTop =
+      (affineSpaceΓIso ι (V.1 : Scheme.{u})).hom.hom).toAlgebra
+  have hbase : (𝔸(ι; (V.1 : Scheme.{u})) ↘ (V.1 : Scheme.{u})).appTop ≫ i.appTop =
       fU.appTop := by
     rw [← Scheme.Hom.comp_appTop, hio, hfU]
-  have towerU : IsScalarTower Γ((V.val : Scheme.{u}), ⊤)
-      (MvPolynomial ι Γ((V.val : Scheme.{u}), ⊤)) Γ((U.val : Scheme.{u}), ⊤) := by
+  have towerU : IsScalarTower Γ((V.1 : Scheme.{u}), ⊤)
+      (MvPolynomial ι Γ((V.1 : Scheme.{u}), ⊤)) Γ((U.1 : Scheme.{u}), ⊤) := by
     refine IsScalarTower.of_algebraMap_eq fun x => ?_
     change (fU.appTop).hom x =
-      (i.appLE ⊤ ⊤ hiLE).hom ((affineSpaceΓIso ι (V.val : Scheme.{u})).hom (MvPolynomial.C x))
+      (i.appLE ⊤ ⊤ hiLE).hom ((affineSpaceΓIso ι (V.1 : Scheme.{u})).hom (MvPolynomial.C x))
     rw [affineSpaceΓIso_hom_C, appLE_top_top]
     exact (comp_apply_eq_of_comp_eq hbase x).symm
   -- Tor independence ascends to the polynomial rings.
-  have htorMv : Algebra.TorIndependent (MvPolynomial ι Γ((V.val : Scheme.{u}), ⊤))
-      Γ((U.val : Scheme.{u}), ⊤) (MvPolynomial ι Γ((V'.val : Scheme.{u}), ⊤)) :=
-    Algebra.torIndependent_of_isPushout_of_flat Γ((V.val : Scheme.{u}), ⊤)
-      (MvPolynomial ι Γ((V.val : Scheme.{u}), ⊤)) Γ((U.val : Scheme.{u}), ⊤)
-      Γ((V'.val : Scheme.{u}), ⊤) (MvPolynomial ι Γ((V'.val : Scheme.{u}), ⊤))
+  have htorMv : Algebra.TorIndependent (MvPolynomial ι Γ((V.1 : Scheme.{u}), ⊤))
+      Γ((U.1 : Scheme.{u}), ⊤) (MvPolynomial ι Γ((V'.1 : Scheme.{u}), ⊤)) :=
+    Algebra.torIndependent_of_isPushout_of_flat Γ((V.1 : Scheme.{u}), ⊤)
+      (MvPolynomial ι Γ((V.1 : Scheme.{u}), ⊤)) Γ((U.1 : Scheme.{u}), ⊤)
+      Γ((V'.1 : Scheme.{u}), ⊤) (MvPolynomial ι Γ((V'.1 : Scheme.{u}), ⊤))
       (torIndependent_sections_of_torIndependent f g htor V V' hV' U hUV)
   -- Transport to the sections of the two affine spaces.
-  have htorP : Algebra.TorIndependent Γ(𝔸(ι; (V.val : Scheme.{u})), ⊤)
-      Γ((U.val : Scheme.{u}), ⊤) Γ(𝔸(ι; (V'.val : Scheme.{u})), ⊤) := by
+  have htorP : Algebra.TorIndependent Γ(𝔸(ι; (V.1 : Scheme.{u})), ⊤)
+      Γ((U.1 : Scheme.{u}), ⊤) Γ(𝔸(ι; (V'.1 : Scheme.{u})), ⊤) := by
     refine (RingTheory.TorIndependence.torIndependent_iff_isZero_tor _ _ _).1
       ((torIndependent_congr _ _ _ _ _ _
-        (affineSpaceΓIso ι (V.val : Scheme.{u})).commRingCatIsoToRingEquiv
-        (RingEquiv.refl Γ((U.val : Scheme.{u}), ⊤))
-        (affineSpaceΓIso ι (V'.val : Scheme.{u})).commRingCatIsoToRingEquiv ?_ ?_).mp
+        (affineSpaceΓIso ι (V.1 : Scheme.{u})).commRingCatIsoToRingEquiv
+        (RingEquiv.refl Γ((U.1 : Scheme.{u}), ⊤))
+        (affineSpaceΓIso ι (V'.1 : Scheme.{u})).commRingCatIsoToRingEquiv ?_ ?_).mp
         ((RingTheory.TorIndependence.torIndependent_iff_isZero_tor _ _ _).2 htorMv))
     · exact fun _ => rfl
     · have hcomm : CommRingCat.ofHom (MvPolynomial.map (q.appTop).hom) ≫
-          (affineSpaceΓIso ι (V'.val : Scheme.{u})).hom =
-          (affineSpaceΓIso ι (V.val : Scheme.{u})).hom ≫ r.appLE ⊤ ⊤ hrLE := by
+          (affineSpaceΓIso ι (V'.1 : Scheme.{u})).hom =
+          (affineSpaceΓIso ι (V.1 : Scheme.{u})).hom ≫ r.appLE ⊤ ⊤ hrLE := by
         rw [appLE_top_top, hr, affineSpaceΓIso_map]
       exact comp_apply_eq_of_comp_eq hcomm
   -- Read the conclusion off the affine criterion.

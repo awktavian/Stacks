@@ -172,7 +172,7 @@ public def towerDiagram (c : M →ₗ[B] N)
   isScalarTowerB₁B₂N₂ := inferInstanceAs (IsScalarTower B C N)
   mapN := c
   map_I := fun i ↦ by
-    rw [Ideal.mem_bot.mp i.property, map_zero]
+    rw [Ideal.mem_bot.mp i.2, map_zero]
     exact Submodule.zero_mem _
   map_c := fun i ↦ by
     have h₁ : (algebraExtensionProblem A B M).c = 0 := rfl
@@ -219,11 +219,11 @@ variable (c : M →ₗ[B] N)
 public def towerRelation
     (x : RingHom.ker (problemPresentationToB (algebraExtensionProblem A B N))) :
     RingHom.ker (problemPresentationToB (algebraExtensionProblem A C N)) :=
-  ⟨towerPolyHom A B C x.val, by
+  ⟨towerPolyHom A B C x.1, by
     apply RingHom.mem_ker.mpr
     refine (Algebra.Generators.Hom.algebraMap_toAlgHom
-      (towerPresentationHom A B C) x.val).trans ?_
-    exact (congrArg (algebraMap B C) (RingHom.mem_ker.mp x.property)).trans (map_zero _)⟩
+      (towerPresentationHom A B C) x.1).trans ?_
+    exact (congrArg (algebraMap B C) (RingHom.mem_ker.mp x.2)).trans (map_zero _)⟩
 
 /-- The evaluation at the chosen lifts of a solution over `C`, on relations of `A[C] → C`. -/
 public def towerRelationEval
@@ -311,13 +311,13 @@ public lemma relationEval₂_towerDiagram
     towerRelationEval A C Y (towerRelation A B C x)
       = relationEval₂ (towerDiagram A B C c X Y) x := by
   have h₁ : kernelInclusion Y (relationEval₂ (towerDiagram A B C c X Y) x)
-      = towerEval₂ A B C c X Y x.val :=
+      = towerEval₂ A B C c X Y x.1 :=
     relationEval₂_spec (towerDiagram A B C c X Y) x
   have h₂ : kernelInclusion Y (solutionRelationEval Y (towerRelation A B C x))
-      = towerSolutionEval A C Y (towerPolyHom A B C x.val) :=
+      = towerSolutionEval A C Y (towerPolyHom A B C x.1) :=
     kernelInclusion_solutionRelationEval Y (towerRelation A B C x)
   exact kernelInclusion_injective Y
-    (h₂.trans ((towerEval₂_eq A B C c X Y x.val).symm.trans h₁.symm))
+    (h₂.trans ((towerEval₂_eq A B C c X Y x.1).symm.trans h₁.symm))
 
 public lemma towerFunctional_mk
     (x : RingHom.ker (problemPresentationToB (algebraExtensionProblem A B N))) :
@@ -342,8 +342,8 @@ public lemma towerConormal_mk_reducedRelationOf
     (reducedRelationOf (algebraExtensionProblem A B N) x)).trans ?_
   refine congrArg (Algebra.Extension.Cotangent.mk
     (P := (Algebra.Generators.self A C).toExtension)) (Subtype.ext ?_)
-  change towerPolyHom A B C (reduceCoefficients (algebraExtensionProblem A B N) x.val)
-    = reduceCoefficients (algebraExtensionProblem A C N) (towerPolyHom A B C x.val)
+  change towerPolyHom A B C (reduceCoefficients (algebraExtensionProblem A B N) x.1)
+    = reduceCoefficients (algebraExtensionProblem A C N) (towerPolyHom A B C x.1)
   exact congrArg (towerPolyHom A B C) (MvPolynomial.map_id _) |>.trans (MvPolynomial.map_id _).symm
 
 @[simp]
@@ -432,7 +432,7 @@ public lemma extCokernelIso_classEquiv_base :
   have h : squareZeroAlgebraExtensionClassesEquivExtOne A B M
       (Quotient.mk (SquareZeroExtensionProblem.CompatibleExtension.isomorphicSetoid
         (algebraExtensionProblem A B M)) X)
-      = (obstructionClass (comparisonDiagram (splitAlgebraExtension A B M) X)).val :=
+      = (obstructionClass (comparisonDiagram (splitAlgebraExtension A B M) X)).1 :=
     isomorphismClasses_vsub_eq_obstructionClass (algebraExtensionProblem A B M)
       ⟨splitAlgebraExtension A B M⟩ (splitAlgebraExtension A B M) X
   rw [h]
@@ -452,7 +452,7 @@ public lemma naiveCotangentExtOneMap_classEquiv :
           (algebraExtensionProblem A B M)) X))
       = (extCokernelIso A B N).symm
         (Submodule.Quotient.mk (towerConormalPush A B c (baseObstruction A B X))) := by
-  change (extCokernelIso A B N).symm (conormalCokernelPush A B c
+  show (extCokernelIso A B N).symm (conormalCokernelPush A B c
     (extCokernelIso A B M (squareZeroAlgebraExtensionClassesEquivExtOne A B M
       (Quotient.mk (SquareZeroExtensionProblem.CompatibleExtension.isomorphicSetoid
         (algebraExtensionProblem A B M)) X)))) = _
@@ -465,7 +465,7 @@ public lemma naiveCotangentExtOneTowerMap_classEquiv :
           (algebraExtensionProblem A C N)) Y))
       = (extCokernelIso A B N).symm
         (Submodule.Quotient.mk (towerConormalPullback A B C (towerObstruction A C Y))) := by
-  change (extCokernelIso A B N).symm (conormalCokernelPullback A B C
+  show (extCokernelIso A B N).symm (conormalCokernelPullback A B C
     (extCokernelIso A C N (squareZeroAlgebraExtensionClassesEquivExtOne A C N
       (Quotient.mk (SquareZeroExtensionProblem.CompatibleExtension.isomorphicSetoid
         (algebraExtensionProblem A C N)) Y)))) = _

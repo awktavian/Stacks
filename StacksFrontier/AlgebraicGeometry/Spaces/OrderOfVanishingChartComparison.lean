@@ -57,8 +57,11 @@ Cofilteredness of the category of elementary étale neighbourhoods of a point of
 space, which is Stacks 0BGV, is *not* a hypothesis of the comparison: it is
 `AlgebraicGeometry.Space.ElementaryEtaleNeighborhood.isCofiltered_of_nonempty`, and the
 neighbourhood `U` the comparison is stated at is itself the witness of the nonemptiness that
-lemma asks for. The two lemmas about the map on stalks below do not need it at all.
-Locality, Noetherianness and the dimension bound for `𝒪^h_{X, ξ}` are carried as
+lemma asks for. It is still carried by the two lemmas about the map on stalks below, where it
+costs nothing — their callers in
+`StacksFrontier/AlgebraicGeometry/Spaces/Decent/PrimeDivisorFunctionFieldEmbedding.lean` and
+`StacksFrontier/AlgebraicGeometry/Spaces/Decent/PrimeDivisorGeneratorRatio.lean` discharge it the
+same way. Locality, Noetherianness and the dimension bound for `𝒪^h_{X, ξ}` are carried as
 instance arguments, as they are for `AlgebraicGeometry.Space.PrimeDivisor.ord` itself; locality
 is `AlgebraicGeometry.Space.henselianLocalRing_isLocalRing`, and at the generic point of a prime
 divisor of a decent, locally Noetherian, integral algebraic space the other two are available
@@ -68,12 +71,11 @@ too, as `AlgebraicGeometry.Space.PrimeDivisor.isNoetherianRing_genericHenselianL
 The rational function is presented through the comparison map rather than through the embedding
 `R(X) → Q(𝒪^h_{X, ξ})` of Stacks 0ENK, which is
 `AlgebraicGeometry.Space.PrimeDivisor.rationalFunctionsToGenericTotalFractionRing`. The two are
-identified in `StacksFrontier/AlgebraicGeometry/Spaces/OrderOfVanishingSchematicLocus.lean`, on the
-way
-to the full statement of Stacks 0ENM,
-`AlgebraicGeometry.Space.PrimeDivisor.ord_eq_ord_schematicLocus`; what that needs is the
-independence of the embedding of the affine elementary étale neighbourhood it is computed on, which
-is `AlgebraicGeometry.Space.PrimeDivisor.neighborhoodTotalFractionRingToGeneric_pullback_eq`.
+identified in
+`StacksFrontier/AlgebraicGeometry/Spaces/OrderOfVanishingSchematicLocus.lean`, which assembles the
+full statement of Stacks 0ENM from this comparison; what that needs is the independence of the
+embedding of the affine elementary étale neighbourhood it is computed on, which is
+`AlgebraicGeometry.Space.PrimeDivisor.neighborhoodTotalFractionRingToGeneric_pullback_eq`.
 
 The scheme-level order of vanishing is `AlgebraicGeometry.Scheme.ord` of the ambient library,
 which is Divisors, Definition 02RJ; no declaration in this repository carries `@[stacks 02RJ]`.
@@ -108,10 +110,8 @@ theorem Scheme.ord_mk' {X : Scheme.{u}} [AlgebraicGeometry.IsIntegral X] [IsLoca
   have : Ring.KrullDimLE 1 (X.presheaf.stalk z) := krullDimLE_of_coheight_le hz.le
   rw [Scheme.ord_eq_ordHom_of_coheight_eq_one hz,
     show Scheme.ordHom z hz = Ring.ordFrac (X.presheaf.stalk z) from rfl, Ring.ordFrac_eq_div,
-    Ring.ordMonoidWithZeroHom_eq_coe _ a.property
-        (ENat.natCast_toNat (Ring.ord_ne_top a.property)).symm,
-    Ring.ordMonoidWithZeroHom_eq_coe _ b.property
-        (ENat.natCast_toNat (Ring.ord_ne_top b.property)).symm]
+    Ring.ordMonoidWithZeroHom_eq_coe _ a.2 (ENat.natCast_toNat (Ring.ord_ne_top a.2)).symm,
+    Ring.ordMonoidWithZeroHom_eq_coe _ b.2 (ENat.natCast_toNat (Ring.ord_ne_top b.2)).symm]
   simp [← WithZero.coe_div, ← ofAdd_sub]
 
 namespace Space
@@ -122,61 +122,73 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
     (hdec : IsDecentSpace B S hS X) (Z : PrimeDivisor B S hS X)
     [IsLocalRing ↥(Z.genericHenselianLocalRing B S hS hX hdec)]
+    (hCofiltered :
+      IsCofiltered (ElementaryEtaleNeighborhood B S hS X hX (Z.genericPoint B S hS X)))
     (U : ElementaryEtaleNeighborhood B S hS X hX (Z.genericPoint B S hS X))
 
+include hCofiltered in
 /-- The canonical map from the stalk of an elementary étale neighbourhood of the generic point of
 a prime divisor into the henselian local ring there carries nonzerodivisors to nonzerodivisors,
 being the structure map of a henselization. -/
 theorem stalkToHenselianLocalRing_mem_nonZeroDivisors
-    {r : ↥(U.scheme.left.obj.presheaf.stalk U.point)}
-    (hr : r ∈ (↥(U.scheme.left.obj.presheaf.stalk U.point))⁰) :
+    {r : ↥(U.scheme.left.1.presheaf.stalk U.point)}
+    (hr : r ∈ (↥(U.scheme.left.1.presheaf.stalk U.point))⁰) :
     stalkToHenselianLocalRing B S hS X hX (Z.genericPoint B S hS X) hdec U r ∈
       (↥(Z.genericHenselianLocalRing B S hS hX hdec))⁰ := by
   let := stalkAlgebra B S hS X hX (Z.genericPoint B S hS X) hdec U
   let := henselianLocalRing_isHenselization B S hS X hX (Z.genericPoint B S hS X) hdec U
   exact IsLocalRing.IsHenselization.algebraMap_mem_nonZeroDivisors
-    (IsLocalRing.ResidueField ↥(U.scheme.left.obj.presheaf.stalk U.point)) hr
+    (IsLocalRing.ResidueField ↥(U.scheme.left.1.presheaf.stalk U.point)) hr
 
+include hCofiltered in
 /-- The length of the quotient by a principal ideal is unchanged by the canonical map from the
 stalk of an elementary étale neighbourhood into the henselian local ring: that map is the
 structure map of a henselization, which is flat and local with the maximal ideal extended. -/
-theorem ord_stalkToHenselianLocalRing (r : U.scheme.left.obj.presheaf.stalk U.point) :
+theorem ord_stalkToHenselianLocalRing (r : U.scheme.left.1.presheaf.stalk U.point) :
     Ring.ord ↥(Z.genericHenselianLocalRing B S hS hX hdec)
         (stalkToHenselianLocalRing B S hS X hX (Z.genericPoint B S hS X) hdec U r) =
-      Ring.ord ↥(U.scheme.left.obj.presheaf.stalk U.point) r := by
+      Ring.ord ↥(U.scheme.left.1.presheaf.stalk U.point) r := by
   let := stalkAlgebra B S hS X hX (Z.genericPoint B S hS X) hdec U
   let := henselianLocalRing_isHenselization B S hS X hX (Z.genericPoint B S hS X) hdec U
   exact IsLocalRing.IsHenselization.ord_algebraMap
-    (IsLocalRing.ResidueField ↥(U.scheme.left.obj.presheaf.stalk U.point)) r
+    (IsLocalRing.ResidueField ↥(U.scheme.left.1.presheaf.stalk U.point)) r
 
 /-! ### The comparison of the two orders of vanishing -/
 
-variable [AlgebraicGeometry.IsIntegral U.scheme.left.obj]
+variable [AlgebraicGeometry.IsIntegral U.scheme.left.1]
 
 /-- The map from the function field of an integral elementary étale neighbourhood of the generic
 point of a prime divisor to the total ring of fractions of the henselian local ring there,
-induced by the canonical map on stalks. -/
+induced by the canonical map on stalks.
+
+Cofilteredness of the elementary étale neighbourhoods of the generic point, which is Stacks
+0BGV, is not a hypothesis: the neighbourhood `U` witnesses the nonemptiness that
+`AlgebraicGeometry.Space.ElementaryEtaleNeighborhood.isCofiltered_of_nonempty` asks for. -/
 noncomputable def PrimeDivisor.functionFieldToTotalFractionRing :
-    ↥U.scheme.left.obj.functionField →+* Z.genericTotalFractionRing B S hS hX hdec :=
+    ↥U.scheme.left.1.functionField →+* Z.genericTotalFractionRing B S hS hX hdec :=
   IsLocalization.map (T := (↥(Z.genericHenselianLocalRing B S hS hX hdec))⁰) _
     (stalkToHenselianLocalRing B S hS X hX (Z.genericPoint B S hS X) hdec U)
     fun _ hr =>
-      stalkToHenselianLocalRing_mem_nonZeroDivisors B S hS hX hdec Z U hr
+      stalkToHenselianLocalRing_mem_nonZeroDivisors B S hS hX hdec Z
+        (ElementaryEtaleNeighborhood.isCofiltered_of_nonempty B S hS X hX
+          (Z.genericPoint B S hS X) ⟨U⟩) U hr
 
 /-- The induced map on fractions sends `a / b` to the fraction of the images of `a` and `b`. -/
 theorem PrimeDivisor.functionFieldToTotalFractionRing_mk'
-    (a : U.scheme.left.obj.presheaf.stalk U.point)
-    (b : (↥(U.scheme.left.obj.presheaf.stalk U.point))⁰) :
+    (a : U.scheme.left.1.presheaf.stalk U.point)
+    (b : (↥(U.scheme.left.1.presheaf.stalk U.point))⁰) :
     Z.functionFieldToTotalFractionRing B S hS hX hdec U (IsLocalization.mk' _ a b) =
       IsLocalization.mk' (Z.genericTotalFractionRing B S hS hX hdec)
         (stalkToHenselianLocalRing B S hS X hX (Z.genericPoint B S hS X) hdec U a)
         ⟨stalkToHenselianLocalRing B S hS X hX (Z.genericPoint B S hS X) hdec U b,
-          stalkToHenselianLocalRing_mem_nonZeroDivisors B S hS hX hdec Z U b.property⟩ :=
+          stalkToHenselianLocalRing_mem_nonZeroDivisors B S hS hX hdec Z
+            (ElementaryEtaleNeighborhood.isCofiltered_of_nonempty B S hS X hX
+              (Z.genericPoint B S hS X) ⟨U⟩) U b.2⟩ :=
   IsLocalization.map_mk' ..
 
 variable [IsNoetherianRing ↥(Z.genericHenselianLocalRing B S hS hX hdec)]
     [Ring.KrullDimLE 1 ↥(Z.genericHenselianLocalRing B S hS hX hdec)]
-    [IsLocallyNoetherian U.scheme.left.obj]
+    [IsLocallyNoetherian U.scheme.left.1]
 
 /-- **Stacks 0ENM.** The order of vanishing along a prime divisor `Z` of the image of a nonzero
 rational function `f` of an elementary étale neighbourhood `U` of the generic point of `Z` is
@@ -193,22 +205,24 @@ unchanged. -/
   total rings of fractions; Noetherianness and the dimension bound for the henselian local ring
   are hypotheses"]
 theorem PrimeDivisor.ord_functionFieldToTotalFractionRing
-    (hcoh : coheight U.point = 1) (f : ↥U.scheme.left.obj.functionField) (hf : f ≠ 0) :
+    (hcoh : coheight U.point = 1) (f : ↥U.scheme.left.1.functionField) (hf : f ≠ 0) :
     Z.ord B S hS hX hdec (Z.functionFieldToTotalFractionRing B S hS hX hdec U f)
         ((isUnit_iff_ne_zero.mpr hf).map
           (Z.functionFieldToTotalFractionRing B S hS hX hdec U)) =
-      U.scheme.left.obj.ord f U.point := by
+      U.scheme.left.1.ord f U.point := by
+  have hCof := ElementaryEtaleNeighborhood.isCofiltered_of_nonempty B S hS X hX
+    (Z.genericPoint B S hS X) ⟨U⟩
   obtain ⟨⟨a, b⟩, rfl⟩ := IsLocalization.mk'_surjective
-    (nonZeroDivisors ↥(U.scheme.left.obj.presheaf.stalk U.point)) f
-  have ha : a ∈ (↥(U.scheme.left.obj.presheaf.stalk U.point))⁰ :=
+    (nonZeroDivisors ↥(U.scheme.left.1.presheaf.stalk U.point)) f
+  have ha : a ∈ (↥(U.scheme.left.1.presheaf.stalk U.point))⁰ :=
     mem_nonZeroDivisors_of_ne_zero fun h => hf (by simp [h])
-  have hmem {r} := stalkToHenselianLocalRing_mem_nonZeroDivisors B S hS hX hdec Z U (r := r)
+  have hmem {r} := stalkToHenselianLocalRing_mem_nonZeroDivisors B S hS hX hdec Z hCof U (r := r)
   have key := Z.functionFieldToTotalFractionRing_mk' B S hS hX hdec U a b
   rw [Z.ord_congr B S hS hX hdec _ (key ▸ (isUnit_iff_ne_zero.mpr hf).map
     (Z.functionFieldToTotalFractionRing B S hS hX hdec U)) key]
-  refine ((Z.ord_mk' B S hS hX hdec ⟨_, hmem ha⟩ ⟨_, hmem b.property⟩ _).trans ?_).trans
+  refine ((Z.ord_mk' B S hS hX hdec ⟨_, hmem ha⟩ ⟨_, hmem b.2⟩ _).trans ?_).trans
     (Scheme.ord_mk' hcoh ⟨a, ha⟩ b).symm
-  simp only [ord_stalkToHenselianLocalRing B S hS hX hdec Z U]
+  simp only [ord_stalkToHenselianLocalRing B S hS hX hdec Z hCof U]
 
 end Space
 

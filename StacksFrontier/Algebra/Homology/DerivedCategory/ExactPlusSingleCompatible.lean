@@ -63,10 +63,14 @@ theorem mapCochainComplexSingleFunctor_comp_inv_app (Y : C₀) :
             ((U₁.mapCochainComplexSingleFunctor 0).inv.app Y) ≫
           (c.hom.mapHomologicalComplex (ComplexShape.up ℤ)).app
             ((CochainComplex.singleFunctor C₀ 0).obj Y) := by
-  ext
-  simpa [Functor.mapCochainComplexSingleFunctor, CochainComplex.singleFunctor,
-    CochainComplex.singleFunctors, HomologicalComplex.single_map_f_self,
-    HomologicalComplex.singleObjXSelf] using (c.hom.naturality _).symm
+  ext i
+  by_cases h : i = 0
+  · subst h
+    simpa [Functor.mapCochainComplexSingleFunctor, CochainComplex.singleFunctor,
+      CochainComplex.singleFunctors, HomologicalComplex.single_map_f_self,
+      HomologicalComplex.singleObjXSelf] using (c.hom.naturality _).symm
+  · simp [Functor.mapCochainComplexSingleFunctor, CochainComplex.singleFunctor,
+      CochainComplex.singleFunctors, h]
 
 end Complexes
 
@@ -209,7 +213,7 @@ theorem exactMapDerivedCategoryPlusSingle_comp_inv_app (Y : C₀) :
           (exactMapDerivedCategoryPlusSingle U 0).inv.app Y) =
       (DerivedCategory.singleFunctor C₂ 0).map (c.hom.app Y) ≫
         (U.mapDerivedCategorySingleFunctor 0).inv.app Y := by
-    change (DerivedCategory.singleFunctor C₂ 0).map (c.hom.app Y) ≫
+    show (DerivedCategory.singleFunctor C₂ 0).map (c.hom.app Y) ≫
       DerivedCategory.Plus.ι.map ((exactMapDerivedCategoryPlusSingle U 0).inv.app Y) = _
     rw [ι_map_exactMapDerivedCategoryPlusSingle_inv_app]
     rfl
@@ -227,7 +231,7 @@ theorem exactMapDerivedCategoryPlusSingle_comp_inv_app (Y : C₀) :
             (mapDerivedNatTrans c.hom).app
               (DerivedCategory.Plus.ι.obj
                 ((DerivedCategory.Plus.singleFunctor C₀ 0).obj Y))) := by
-    change DerivedCategory.Plus.ι.map
+    show DerivedCategory.Plus.ι.map
           ((exactMapDerivedCategoryPlusSingle U₂ 0).inv.app (U₁.obj Y)) ≫
         U₂.mapDerivedCategory.map (DerivedCategory.Plus.ι.map
             ((exactMapDerivedCategoryPlusSingle U₁ 0).inv.app Y)) ≫

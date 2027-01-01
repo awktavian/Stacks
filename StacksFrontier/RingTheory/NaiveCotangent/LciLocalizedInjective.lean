@@ -242,8 +242,8 @@ theorem injective_onH₁_baseChange_of_flat {f : ChainMap A B}
     rw [ker_baseChange_eq_range_baseChange_subtype T A] at h2
     exact LinearMap.mem_range.mp h2
   intro ξ η hξη
-  obtain ⟨w, hw⟩ := hsub ξ.val ξ.property
-  obtain ⟨w', hw'⟩ := hsub η.val η.property
+  obtain ⟨w, hw⟩ := hsub ξ.1 ξ.2
+  obtain ⟨w', hw'⟩ := hsub η.1 η.2
   have key : LinearMap.baseChange T (H₁ B).subtype (LinearMap.baseChange T f.onH₁ w) =
       LinearMap.baseChange T (H₁ B).subtype (LinearMap.baseChange T f.onH₁ w') := by
     rw [← baseChange_f₁_baseChange_subtype T f, ← baseChange_f₁_baseChange_subtype T f, hw, hw']

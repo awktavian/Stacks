@@ -150,7 +150,8 @@ theorem lower_compat
     comp_assocInv x F G γ, assocInv_comp j₁ b₁ G (α₁ ▷ G)] at h₁
   simp only [Category.assoc]
   repeat first
-    | rw [assocInv_comp] | rw [assocHom_comp] | rw [comp_assocInv]
+    | rw [assocInv_comp] | rw [assocHom_comp] | rw [comp_assocInv] | rw [comp_assocHom]
+    | rw [assocInv_comp'] | rw [assocHom_comp'] | rw [comp_assocInv'] | rw [comp_assocHom']
   refine hom₂_ext_app fun A => ?_
   have hc := fun B => congrArg (fun t : (j₁ ≫ a₁ ≫ y) ⟶ _ => t.hom.toNatTrans.app B) h₁
   have hn := β₁.hom.toNatTrans.naturality (c₂.hom.toNatTrans.app A)
@@ -246,9 +247,9 @@ structure ValuativeSquare (f : 𝒳 ⟶ 𝒴) where
   /-- The generic point of `𝒳`. -/
   x : schemeFibredCategory B S hS
       (siteObject B S hS field_mem
-        (Spec.map (CommRingCat.ofHom (algebraMap R K)) ≫ base)) ⟶ 𝒳.val
+        (Spec.map (CommRingCat.ofHom (algebraMap R K)) ≫ base)) ⟶ 𝒳.1
   /-- The special point of `𝒴`. -/
-  y : schemeFibredCategory B S hS (siteObject B S hS ring_mem base) ⟶ 𝒴.val
+  y : schemeFibredCategory B S hS (siteObject B S hS ring_mem base) ⟶ 𝒴.1
   /-- The 2-morphism making the square 2-commute. -/
   γ : (j ≫ y) ⟶ (x ≫ f.hom)
 

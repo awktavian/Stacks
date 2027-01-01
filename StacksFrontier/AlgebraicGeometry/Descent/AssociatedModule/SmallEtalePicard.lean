@@ -195,15 +195,24 @@ instance essSurj_invertibleAssociatedModule : (invertibleAssociatedModule B S hS
     obtain ⟨L, hL, ⟨e⟩⟩ := exists_isInvertible_associatedModule_iso B S hS N
     exact ⟨⟨L, hL⟩, ⟨ObjectProperty.isoMk _ e⟩⟩
 
+/-- Sheafification of abelian presheaves on the small étale site, at the spelling
+`(smallEtaleRingedSite B S hS).J`, which instance search does not unfold to `topology B S hS`. -/
+instance hasWeakSheafify_smallEtaleRingedSite_J :
+    HasWeakSheafify (smallEtaleRingedSite B S hS).J AddCommGrpCat.{u} :=
+  (inferInstance : HasWeakSheafify (topology B S hS) AddCommGrpCat.{u})
+
+/-- Local bijectivity of the weak equivalences on the small étale site, at the spelling
+`(smallEtaleRingedSite B S hS).J`. -/
+instance wEqualsLocallyBijective_smallEtaleRingedSite_J :
+    (smallEtaleRingedSite B S hS).J.WEqualsLocallyBijective AddCommGrpCat.{u} :=
+  (inferInstance : (topology B S hS).WEqualsLocallyBijective AddCommGrpCat.{u})
+
 /-- The group structure of the Picard group of the small étale ringed site, at the spelling
 `(smallEtaleRingedSite B S hS).O.obj`, where instance search does not find it on its own. -/
-@[instance_reducible]
-noncomputable def addCommGroupPicardGroupSmallEtaleRingedSite :
+noncomputable instance addCommGroupPicardGroupSmallEtaleRingedSite :
     AddCommGroup (PicardGroup (smallEtaleRingedSite B S hS).O.obj
       (Tensor.ringSheaf (smallEtaleRingedSite B S hS).O).property) :=
   @instAddCommGroupPicardGroup _ _ (smallEtaleRingedSite B S hS).J _ _ inferInstance inferInstance
-
-attribute [local instance] AlgebraicGeometry.SmallEtale.addCommGroupPicardGroupSmallEtaleRingedSite
 
 /-- `𝓕 ↦ 𝓕^a` is a bijection on isomorphism classes of invertible modules. -/
 noncomputable def invertibleAssociatedModuleSkeletonEquiv :
@@ -230,7 +239,7 @@ theorem picardGroupAssociatedModuleEquiv_picardClass (L : S.Modules)
         (Tensor.ringSheaf (smallEtaleRingedSite B S hS).O).property
         ((associatedModule B S hS).obj L)
         (isInvertible_ringSheaf_associatedModule B S hS L hL) := by
-  change picardClassEquiv _ _ ((invertibleAssociatedModule B S hS).mapSkeleton.obj
+  show picardClassEquiv _ _ ((invertibleAssociatedModule B S hS).mapSkeleton.obj
     ((picardClassEquiv _ _).symm (picardClassEquiv _ _ (toSkeleton ⟨L, hL⟩)))) = _
   rw [Equiv.symm_apply_apply, Functor.mapSkeleton_obj_toSkeleton]
   rfl
@@ -245,14 +254,14 @@ noncomputable def picardGroupAssociatedModuleAddEquiv :
   map_add' x y := by
     obtain ⟨L, hL, rfl⟩ := exists_picardClass_eq _ _ x
     obtain ⟨N, hN, rfl⟩ := exists_picardClass_eq _ _ y
-    have := hL
-    have := hN
+    haveI := hL
+    haveI := hN
     have hLN := isInvertible_tensorSheaf S.presheaf
       (Stacks.RingedSpace.structureIsSheaf S.toRingedSpace) L N
     have hLa := isInvertible_ringSheaf_associatedModule B S hS L hL
     have hNa := isInvertible_ringSheaf_associatedModule B S hS N hN
-    have := hLa
-    have := hNa
+    haveI := hLa
+    haveI := hNa
     have hLNa := isInvertible_tensorSheaf (smallEtaleRingedSite B S hS).O.obj
       (Tensor.ringSheaf (smallEtaleRingedSite B S hS).O).property
       ((associatedModule B S hS).obj L) ((associatedModule B S hS).obj N)

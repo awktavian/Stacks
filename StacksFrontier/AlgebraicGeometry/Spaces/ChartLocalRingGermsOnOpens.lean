@@ -70,20 +70,20 @@ point of the open of a function defined on the open, transported along the stalk
 inclusion, is the germ of the same function read as a global function on the open subscheme. -/
 theorem germ_stalkMap_openTop (Z : Scheme.{u}) (W : Z.Opens) (p : W.toScheme)
     (a : Γ(Z, W)) :
-    (W.ι.stalkMap p).hom (Z.presheaf.germ W p.val p.property a) =
+    (W.ι.stalkMap p).hom (Z.presheaf.germ W p.1 p.2 a) =
       W.toScheme.presheaf.germ ⊤ p trivial (W.topIso.inv a) := by
   have hmap : (W.topIso.inv : Γ(Z, W) ⟶ Γ(W.toScheme, ⊤)) =
       Z.presheaf.map (homOfLE (le_of_eq W.ι_image_top)).op := rfl
   have h1 := Scheme.Opens.germ_stalkIso_inv W ⊤ p trivial
   rw [Scheme.Opens.stalkIso_inv W p] at h1
   have h3 := (ConcreteCategory.comp_apply
-      (Z.presheaf.germ (W.ι ''ᵁ (⊤ : W.toScheme.Opens)) p.val ⟨p, trivial, rfl⟩)
+      (Z.presheaf.germ (W.ι ''ᵁ (⊤ : W.toScheme.Opens)) p.1 ⟨p, trivial, rfl⟩)
       (W.ι.stalkMap p) (W.topIso.inv a)).symm.trans
     (ConcreteCategory.congr_hom h1 (W.topIso.inv a))
   refine Eq.trans (congrArg _ ?_) h3
   rw [hmap]
   exact (ConcreteCategory.congr_hom
-    (Z.presheaf.germ_res (homOfLE (le_of_eq W.ι_image_top)) p.val ⟨p, trivial, rfl⟩) a).symm
+    (Z.presheaf.germ_res (homOfLE (le_of_eq W.ι_image_top)) p.1 ⟨p, trivial, rfl⟩) a).symm
 
 /-- `AlgebraicGeometry.Space.germ_stalkMap_openTop` with the point of the ambient scheme given
 by an equation rather than as the image of the point of the open. -/
@@ -122,10 +122,9 @@ theorem chartLocalRingToEtaleLocalRing_germ_open {x : GeometricPoint B S hS X}
   have hWsize : E.Contains W.toScheme := (Scheme.size_coe_opens_le _ W).trans_lt hV
   let W' : _root_.AlgebraicGeometry.SmallEtale E Y hV :=
     ⟨Over.mk (ObjectProperty.homMk W.ι : E.obj W.toScheme hWsize ⟶ E.obj Y hV), by
-      change Etale W.ι
+      show Etale W.ι
       infer_instance⟩
-  let n : (geometricPointFiber E Y hV g).Elementsᵒᵖ :=
-    op ((geometricPointFiber E Y hV g).elementsMk W' ⟨pt, hpt⟩)
+  let n : (geometricPointFiber E Y hV g).Elementsᵒᵖ := op ⟨W', pt, hpt⟩
   let pW : W.toScheme := pt (closedPoint g.residueField)
   have hpW : W.ι pW = chartPoint B S hS X V :=
     (Scheme.Hom.comp_apply pt W.ι _).symm.trans
@@ -138,7 +137,7 @@ theorem chartLocalRingToEtaleLocalRing_germ_open {x : GeometricPoint B S hS X}
   refine Eq.trans ?_ (structureSheafStalkFromLocalRing_germ E Y hV g n
     ((chartScheme V.chart).presheaf.germ W (chartPoint B S hS X V) hw a) a'
     (germ_stalkMap_openTop_of_eq Y W pW (chartPoint B S hS X V) hpW hw a))
-  change e.val ((c.val.trans e.val.symm)
+  show e.val ((c.val.trans e.val.symm)
     (algebraMap _ T.strictHenselization
       ((chartScheme V.chart).presheaf.germ W (chartPoint B S hS X V) hw a))) = _
   rw [RingEquiv.trans_apply, e.val.apply_symm_apply]

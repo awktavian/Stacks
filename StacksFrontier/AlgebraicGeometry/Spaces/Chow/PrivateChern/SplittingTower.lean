@@ -99,7 +99,7 @@ private theorem flatPullbackMap_apply_eq_of_isEtale
     (hc : ∀ Z : IntegralClosedSubspace D.site D.base D.base_mem W,
       (∃ C, Z.preimageComponent D.site D.base D.base_mem j hV.1
         (D.isDecentSpace_of_isGood sV hV) hW.1 C = T) ↔ c = Z) :
-    (flatPullbackMap D sV hV sW hW j hjc 0 hflat hr k n hkn α).val T = α.val c := by
+    (flatPullbackMap D sV hV sW hW j hjc 0 hflat hr k n hkn α).1 T = α.1 c := by
   classical
   rw [flatPullbackMap_apply]
   have hmult : ∀ Z : IntegralClosedSubspace D.site D.base D.base_mem W,
@@ -136,10 +136,10 @@ theorem exists_preimageComponent_id_eq_iff
         (D.isDecentSpace_of_isGood sX hX) hX.1 C = Z := by
     intro C
     have hC : (C : Set (Z.preimagePointSet D.site D.base D.base_mem (𝟙 X))) = Set.univ := by
-      simpa only [hcomp, Set.mem_singleton_iff] using C.property
+      simpa only [hcomp, Set.mem_singleton_iff] using C.2
     refine injective_integralClosedSubspaceSupport D.site D.base D.base_mem hX.1
       (TopologicalSpace.IrreducibleCloseds.ext ?_)
-    change subspacePointSet D.site D.base D.base_mem X
+    show subspacePointSet D.site D.base D.base_mem X
         (Z.preimageComponent D.site D.base D.base_mem (𝟙 X) hX.1
           (D.isDecentSpace_of_isGood sX hX) hX.1 C).subspace =
       subspacePointSet D.site D.base D.base_mem X Z.subspace
@@ -156,8 +156,8 @@ algebraic space `X/B`, `(id_X)^* α = α`, the identity being flat of relative d
 theorem flatPullbackMap_id (hflat : IsFlat D.site D.base D.base_mem (𝟙 X))
     (hr : HasRelativeDimension 0 D.site D.base D.base_mem (𝟙 X)) (k n : ℤ)
     (hkn : k + ((0 : ℕ) : ℤ) = n) (α : CycleGroup D sX k) :
-    (flatPullbackMap D sX hX sX hX (𝟙 X) (Category.id_comp sX) 0 hflat hr k n hkn α).val =
-      α.val := by
+    (flatPullbackMap D sX hX sX hX (𝟙 X) (Category.id_comp sX) 0 hflat hr k n hkn α).1 =
+      α.1 := by
   funext T
   exact flatPullbackMap_apply_eq_of_isEtale D sX hX sX hX (𝟙 X) (Category.id_comp sX)
     (isEtale_of_isIso D.site D.base D.base_mem (𝟙 X)) hflat hr k n hkn α _ _
@@ -215,7 +215,7 @@ theorem exists_preimageComponent_eq_iff_of_isIso (j : U ⟶ X) [IsIso j]
         φ ⁻¹' subspacePointSet D.site D.base D.base_mem X Z.subspace := by
     intro C
     have hC : (C : Set (Z.preimagePointSet D.site D.base D.base_mem j)) = Set.univ := by
-      simpa only [hcomp, Set.mem_singleton_iff] using C.property
+      simpa only [hcomp, Set.mem_singleton_iff] using C.2
     rw [IntegralClosedSubspace.subspacePointSet_preimageComponent, hC, Set.image_univ,
       Subtype.range_coe, hpre]
   have hcl : subspacePointSet D.site D.base D.base_mem X
@@ -229,14 +229,14 @@ theorem exists_preimageComponent_eq_iff_of_isIso (j : U ⟶ X) [IsIso j]
   · rintro ⟨C, rfl⟩
     refine injective_integralClosedSubspaceSupport D.site D.base D.base_mem hX.1
       (TopologicalSpace.IrreducibleCloseds.ext ?_)
-    change subspacePointSet D.site D.base D.base_mem X _ =
+    show subspacePointSet D.site D.base D.base_mem X _ =
       subspacePointSet D.site D.base D.base_mem X Z.subspace
     rw [hcl, hsupp C, Set.image_preimage_eq _ φ.surjective]
   · intro h
     refine ⟨⟨Set.univ, hcomp ▸ Set.mem_singleton _⟩, ?_⟩
     refine injective_integralClosedSubspaceSupport D.site D.base D.base_mem hU.1
       (TopologicalSpace.IrreducibleCloseds.ext ?_)
-    change subspacePointSet D.site D.base D.base_mem U _ =
+    show subspacePointSet D.site D.base D.base_mem U _ =
       subspacePointSet D.site D.base D.base_mem U T.subspace
     rw [hsupp, ← h, hcl, Set.preimage_image_eq _ φ.injective]
 

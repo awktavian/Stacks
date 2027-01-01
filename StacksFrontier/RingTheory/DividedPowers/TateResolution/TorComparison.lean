@@ -259,10 +259,10 @@ variable {R : Type u} {A : Type v} [CommRing R] [Ring A] [Algebra R A]
 submodule of the algebra are the same module. -/
 public def gradeCyclesEquivCoefficientCycles (n : ℕ) :
     ↥(gradeCycles 𝒜 d n) ≃ₗ[R] ↥(coefficientCycles 𝒜 d h0 n) where
-  toFun x := ⟨((x : ↥(𝒜 n)) : A), (x : ↥(𝒜 n)).property, (mem_gradeCycles_iff 𝒜 d).mp x.property⟩
+  toFun x := ⟨((x : ↥(𝒜 n)) : A), (x : ↥(𝒜 n)).2, (mem_gradeCycles_iff 𝒜 d).mp x.2⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
-  invFun y := ⟨⟨(y : A), y.property.1⟩, (mem_gradeCycles_iff 𝒜 d).mpr y.property.2⟩
+  invFun y := ⟨⟨(y : A), y.2.1⟩, (mem_gradeCycles_iff 𝒜 d).mpr y.2.2⟩
   left_inv _ := rfl
   right_inv _ := rfl
 

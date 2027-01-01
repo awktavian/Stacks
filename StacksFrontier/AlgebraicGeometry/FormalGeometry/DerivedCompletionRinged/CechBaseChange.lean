@@ -109,10 +109,6 @@ with tensor products is a natural isomorphism of bifunctors (Stacks 0GMW).
 * [Stacks Project, Tag 0662](https://stacks.math.columbia.edu/tag/0662)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -121,12 +117,8 @@ namespace AlgebraicGeometry.RingedSite
 
 universe u
 
--- `hasWeakSheafifyAddCommGrpCat` (from `AwayKFlat.lean`) at high priority, so that the
--- declarations below meet weak sheafification as that one named term.
-attribute [local instance high] hasWeakSheafifyAddCommGrpCat
-
 variable (X : RingedSite.{u, u, u}) [HasWeakSheafify X.J CommRingCat.{u}]
-  [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasSheafify X.J AddCommGrpCat.{u}]
   [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).Additive]
   [∀ A, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj A).Additive]
   {r : ℕ} (f : Fin r → Presheaf.globalSections (X.O.obj ⋙ forget CommRingCat.{u}))
@@ -162,6 +154,7 @@ def awayTensorCechIso :
 section Discharge
 
 omit [HasWeakSheafify X.J CommRingCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  [HasSheafify X.J AddCommGrpCat.{u}]
   [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).Additive]
   [∀ A, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj A).Additive] in
 /-- For `S ⊆ T` the value of `f_S` divides that of `f_T` over every object. -/
@@ -183,7 +176,7 @@ private theorem exists_toAwaySheaf_comp_eq_of_dvd (Y : RingedSite.{u, u, u})
     fun U n => isUnit_toAwaySheaf_of_dvd Y U (hd U) n
   exact ⟨φ, hφ⟩
 
-omit [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+omit [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasSheafify X.J AddCommGrpCat.{u}]
   [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).Additive]
   [∀ A, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj A).Additive] in
 /-- The quotient `f_T / f_S` for `S ⊆ T ⊆ S ∪ {j}` becomes invertible in `𝒪_{g f_S}` when `f_j`
@@ -208,7 +201,7 @@ theorem isUnit_toAwaySheaf_mulProdGlobalSection_sdiff (j : Fin r)
   · rw [hc, Finset.prod_singleton]
     exact isUnit_toAwaySheaf_of_comp X ψ hψ U n (hj U n)
 
-omit [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+omit [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasSheafify X.J AddCommGrpCat.{u}]
   [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).Additive]
   [∀ A, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj A).Additive] in
 /-- Every power of `g f_T` becomes invertible in `𝒪_{g f_S}` for `S ⊆ T ⊆ S ∪ {j}` and `f_j`
@@ -231,7 +224,8 @@ theorem isUnit_toAwaySheaf_mulProdGlobalSection (j : Fin r)
   exact (isUnit_toAwaySheaf_mulProdGlobalSection_sdiff X f g j hj hTS U n).mul
     (isUnit_toAwaySheaf (mulGlobalSection X g (prodGlobalSection f S)) U n)
 
-omit [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).Additive]
+omit [HasSheafify X.J AddCommGrpCat.{u}]
+  [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).Additive]
   [∀ A, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj A).Additive] in
 /-- **Tensoring with `𝒪_g` inverts the transition maps that adjoin only the index `j`**, as soon
 as `f_j` is invertible in `𝒪_g`. This is the hypothesis `hiso` below, discharged: by

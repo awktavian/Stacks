@@ -76,7 +76,7 @@ theorem properPushforward_id (k : ℤ) (α : CycleGroup C sA k) :
   apply Subtype.ext
   apply Function.locallyFinsuppWithin.ext
   intro z
-  rw [show (properPushforward C sA sA (𝟙 A) (Category.id_comp sA) k α).val z = _ from
+  rw [show (properPushforward C sA sA (𝟙 A) (Category.id_comp sA) k α).1 z = _ from
     properPushforward_apply C sA sA (𝟙 A) (Category.id_comp sA) k α z]
   simp
 
@@ -165,7 +165,7 @@ theorem properChowPushforward_id (k : ℤ)
       AddMonoidHom.id (chowGroup C sA k) := by
   refine (eq_properChowPushforward C sA sA (𝟙 A) (Category.id_comp sA) k hfac
     (AddMonoidHom.id (chowGroup C sA k)) (AddMonoidHom.ext fun α ↦ ?_)).symm
-  change QuotientAddGroup.mk' (rationalEquivalences C sA k) α =
+  show QuotientAddGroup.mk' (rationalEquivalences C sA k) α =
     QuotientAddGroup.mk' (rationalEquivalences C sA k)
       (properPushforwardHom C sA sA (𝟙 A) (Category.id_comp sA) k α)
   rw [properPushforwardHom_apply, properPushforward_id]

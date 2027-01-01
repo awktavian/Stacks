@@ -58,11 +58,10 @@ objectwise `PresheafOfModules.tensorObj` of
 `StacksFrontier/Algebra/Category/ModuleCat/Sheaf/SheafificationTensor.lean`, and the ringed-space
 `Stacks.SheafOfModules.TensorStalkRingedSpace.presheafTensor` of
 `StacksFrontier/Algebra/Category/ModuleCat/Sheaf/TensorStalkRingedSpace.lean`. On a scheme they
-agree on the nose: `presheafTensor X.toRingedSpace F.val G.val = tensorObj F.val G.val` is
-`rfl`. The tensor product of sheaves of modules is the *sealed* sheafification of that presheaf,
-which `Stacks.SheafOfModules.Tensor.sheafTensorObjIso` identifies with its image under
-`sheafify X`, so Tag 01CE transports to the sheafified objectwise tensor product along that one
-isomorphism; that is all `isQuasicoherent_sheafifyTensorObjVal` below does.
+agree on the nose: `presheafTensor X.toRingedSpace F.val G.val = tensorObj F.val G.val` and
+`TensorStalkRingedSpace.sheafifyFunctor X.toRingedSpace = sheafify X` are both `rfl`, so Tag
+01CE applies to the sheafified objectwise tensor product with no comparison morphism at all.
+That is why `isQuasicoherent_sheafifyTensorObjVal` below has a one-term proof.
 
 For a summand of the balance map's source the two factors are not both underlying presheaves of
 sheaves of modules: the summand is `P^r ⊗_O (A^s ⊗_O N^t)`, whose right-hand factor is itself a
@@ -127,14 +126,11 @@ theorem isQuasicoherent_sheafifyVal (M : SheafOfModules.{u} 𝒪ˢ[X])
 
 /-- **Tag 01CE at the objectwise spelling.** The associated sheaf of the objectwise tensor
 product of the presheaves underlying two quasi-coherent sheaves of modules is quasi-coherent:
-that associated sheaf is isomorphic, by `Stacks.SheafOfModules.Tensor.sheafTensorObjIso`, to the
-tensor product of sheaves of modules of Tag 01CA. -/
+that associated sheaf is the tensor product of sheaves of modules of Tag 01CA on the nose. -/
 theorem isQuasicoherent_sheafifyTensorObjVal (F G : SheafOfModules.{u} 𝒪ˢ[X])
     (hF : F.IsQuasicoherent) (hG : G.IsQuasicoherent) :
     ((sheafify X).obj (PresheafOfModules.tensorObj F.val G.val)).IsQuasicoherent :=
-  (SheafOfModules.isQuasicoherent 𝒪ˢ[X]).prop_of_iso
-    (Stacks.SheafOfModules.Tensor.sheafTensorObjIso X.sheaf F G)
-    (@AlgebraicGeometry.tensorSheaf_isQuasicoherent X.toRingedSpace F G hF hG)
+  @AlgebraicGeometry.tensorSheaf_isQuasicoherent X.toRingedSpace F G hF hG
 
 /-- **The associated sheaf of an objectwise tensor product of presheaves of modules is
 quasi-coherent as soon as the associated sheaves of the two factors are.** Neither factor need
@@ -146,7 +142,7 @@ theorem isQuasicoherent_sheafifyTensorObj (P Q : PresheafOfModules.{u} (𝒪ˢ[X
   (SheafOfModules.isQuasicoherent 𝒪ˢ[X]).prop_of_iso
     ((PresheafOfModules.sheafificationTensorIso.{u, u, u, u, u}
       (Opens.grothendieckTopology X.carrier) (𝟙 X.sheaf.obj)).app (P, Q))
-    (@AlgebraicGeometry.tensorSheaf_isQuasicoherent X.toRingedSpace _ _ hP hQ)
+    (isQuasicoherent_sheafifyTensorObjVal X ((sheafify X).obj P) ((sheafify X).obj Q) hP hQ)
 
 /-- **The associated sheaf of a coproduct of presheaves of modules whose associated sheaves are
 quasi-coherent is quasi-coherent.** Sheafification is a left adjoint, so it carries the
@@ -187,7 +183,7 @@ quasi-coherent. -/
 theorem isQuasicoherent_sheafifyTensorSummand {n : ℤ} (p : TensorIndex n) :
     ((sheafify X).obj
       (RelativeTensor.tensorSummand (Osharp := X.sheaf) P N p)).IsQuasicoherent :=
-  isQuasicoherent_sheafifyTensorObjVal X _ _ (hP p.val.1) (hN p.val.2)
+  isQuasicoherent_sheafifyTensorObjVal X _ _ (hP p.1.1) (hN p.1.2)
 
 include hA hP hN in
 /-- The associated sheaf of a summand `P^r ⊗_O A^s ⊗_O N^t` of the source of a balance map is
@@ -196,8 +192,8 @@ theorem isQuasicoherent_sheafifyRelationSummand {n : ℤ} (i : RelationIndex n) 
     ((sheafify X).obj
       (RelativeTensor.relationSummand (Osharp := X.sheaf) P N i)).IsQuasicoherent :=
   isQuasicoherent_sheafifyTensorObj X _ _
-    (isQuasicoherent_sheafifyVal X (P.piece i.val.1) (hP i.val.1))
-    (isQuasicoherent_sheafifyTensorObjVal X _ _ (hA i.val.2.1) (hN i.val.2.2))
+    (isQuasicoherent_sheafifyVal X (P.piece i.1.1) (hP i.1.1))
+    (isQuasicoherent_sheafifyTensorObjVal X _ _ (hA i.1.2.1) (hN i.1.2.2))
 
 include hA hP hN in
 /-- **Every homogeneous piece of the relative tensor product `P ⊗_A N` is quasi-coherent**, when

@@ -91,7 +91,7 @@ theorem isPullbackDefined_goodBlowupToBase :
     fun y hy => ?_
   obtain ⟨V, hyV⟩ := S.exists_mem_preimage_chartOpens S.goodBlowupToBase y
   have hN : Stacks.Divisors.IsEffectiveCartierDivisor
-      ((S.D.comap S.goodBlowupToBase).comap (S.goodBlowupToBase ⁻¹ᵁ V.val).ι) := by
+      ((S.D.comap S.goodBlowupToBase).comap (S.goodBlowupToBase ⁻¹ᵁ V.1).ι) := by
     rw [← Scheme.IdealSheafData.comap_comp]
     exact (S.isGoodOver_ι_comp_goodBlowupToBase V).pullbackDefined
   obtain ⟨A, hA, hyA, -, t, htreg, hspan⟩ :=
@@ -106,7 +106,7 @@ domain. -/
 theorem chartPieceToBase_apply_mem (V : S.chartOpens)
     (z : AlgebraicGeometry.blowUp (S.chartOf V).blowupCentreIdealSheaf) :
     (S.chartPieceToBase V).base z ∈ ((S.chartOf V).U : S.X.Opens) :=
-  ((AlgebraicGeometry.blowUpToBase (S.chartOf V).blowupCentreIdealSheaf).base z).property
+  ((AlgebraicGeometry.blowUpToBase (S.chartOf V).blowupCentreIdealSheaf).base z).2
 
 /-- **The determinantal ideals of a chart become principal on a small affine open of `X'` above
 its domain.**  Let `V` be a member of the basis of chart domains, `C` the chosen chart with that
@@ -152,7 +152,7 @@ theorem exists_affineOpen_isPrincipal_map_determinantalIdeal (V : S.chartOpens)
       S.goodBlowupToBase ⁻¹ᵁ ((S.chartOf V).U : S.X.Opens) := by
     intro x hx
     obtain ⟨z', -, rfl⟩ := hAle hx
-    change S.goodBlowupToBase.base ((S.goodBlowupChart V).base z') ∈
+    show S.goodBlowupToBase.base ((S.goodBlowupChart V).base z') ∈
       ((S.chartOf V).U : S.X.Opens)
     rw [← Scheme.Hom.comp_apply, S.goodBlowupChart_comp_goodBlowupToBase V]
     exact S.chartPieceToBase_apply_mem V z'
@@ -173,13 +173,13 @@ theorem exists_affineOpen_isPrincipal_map_determinantalIdeal (V : S.chartOpens)
       IsOpenImmersion.lift (S.goodBlowupChart V) (A : S.goodBlowup.Opens).ι hrange ⁻¹ᵁ
         (A' : (AlgebraicGeometry.blowUp (S.chartOf V).blowupCentreIdealSheaf).Opens) := by
     intro w _
-    obtain ⟨z', hz'A', hz'⟩ := hAle w.property
+    obtain ⟨z', hz'A', hz'⟩ := hAle w.2
     have hj : (S.goodBlowupChart V).base
         ((IsOpenImmersion.lift (S.goodBlowupChart V) (A : S.goodBlowup.Opens).ι hrange).base w)
         = (S.goodBlowupChart V).base z' := by
       rw [← Scheme.Hom.comp_apply, hafac]
       exact hz'.symm
-    change (IsOpenImmersion.lift (S.goodBlowupChart V) (A : S.goodBlowup.Opens).ι hrange).base w ∈
+    show (IsOpenImmersion.lift (S.goodBlowupChart V) (A : S.goodBlowup.Opens).ι hrange).base w ∈
       (A' : (AlgebraicGeometry.blowUp (S.chartOf V).blowupCentreIdealSheaf).Opens)
     rw [(S.goodBlowupChart V).isOpenEmbedding.injective hj]
     exact hz'A'
@@ -197,14 +197,14 @@ theorem exists_affineOpen_isPrincipal_map_determinantalIdeal (V : S.chartOpens)
         AlgebraicGeometry.blowUpToBase (S.chartOf V).blowupCentreIdealSheaf) ≫
           ((S.chartOf V).U : S.X.Opens).ι) ⁻¹ᵁ ((S.chartOf V).U : S.X.Opens) :=
     fun x _ => ((IsOpenImmersion.lift (S.goodBlowupChart V) (A : S.goodBlowup.Opens).ι hrange ≫
-      AlgebraicGeometry.blowUpToBase (S.chartOf V).blowupCentreIdealSheaf).base x).property
+      AlgebraicGeometry.blowUpToBase (S.chartOf V).blowupCentreIdealSheaf).base x).2
   have hle2 : (⊤ : (A : S.goodBlowup.Opens).toScheme.Opens) ≤
       ((A : S.goodBlowup.Opens).ι ≫ S.goodBlowupToBase) ⁻¹ᵁ
         ((S.chartOf V).U : S.X.Opens) :=
-    fun x _ => hAb x.property
+    fun x _ => hAb x.2
   have hle3 : (⊤ : (A : S.goodBlowup.Opens).toScheme.Opens) ≤
       (A : S.goodBlowup.Opens).ι ⁻¹ᵁ (A : S.goodBlowup.Opens) :=
-    fun x _ => x.property
+    fun x _ => x.2
   refine ⟨A, hAb, hyA, fun i => ?_⟩
   by_cases hi : i ∈ (S.chartOf V).complex.bounded.toFinset
   · refine isPrincipal_of_isPrincipal_map (A : S.goodBlowup.Opens).topIso.inv.hom

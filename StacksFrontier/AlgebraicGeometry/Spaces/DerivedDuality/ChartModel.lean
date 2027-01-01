@@ -24,13 +24,13 @@ algebraic space), and the equivalence carries one structure sheaf to the other.
 * [Stacks Project, Tag 04M0](https://stacks.math.columbia.edu/tag/04M0)
 -/
 
-attribute [local instance] AlgebraicGeometry.SmallEtale.modelSite_hasPullbacks
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace AlgebraicGeometry.Space
 
@@ -55,7 +55,7 @@ def reprModelEquiv : (reprSite B S hS U).C ≌ (reprBaseSite B S hS U).C :=
         U.left.property))
 
 /-- The functor of `reprModelEquiv` is a dense subsite inclusion. -/
-theorem reprModelEquiv_functor_isDenseSubsite :
+instance reprModelEquiv_functor_isDenseSubsite :
     (reprModelEquiv B S hS U).functor.IsDenseSubsite (reprSite B S hS U).J
       (reprBaseSite B S hS U).J := by
   have h₁ : (smallEtaleModelEquivalence B S hS (yoneda.obj U)).functor.IsDenseSubsite
@@ -123,6 +123,20 @@ instance reprModelEquiv_inverse_isDenseSubsite :
     (smallEtaleModelTopology B S hS (yoneda.obj U)) _
     (smallEtaleModelEquivalence B S hS (yoneda.obj U)).symm h₃₂ h₁
 
+/-- The functor of `reprModelEquiv` is continuous. -/
+instance reprModelEquiv_functor_isContinuous :
+    (reprModelEquiv B S hS U).functor.IsContinuous (reprSite B S hS U).J
+      (reprBaseSite B S hS U).J :=
+  @Functor.IsDenseSubsite.instIsContinuous _ _ _ _ _ _ _
+    (reprModelEquiv_functor_isDenseSubsite B S hS U)
+
+/-- The inverse of `reprModelEquiv` is continuous. -/
+instance reprModelEquiv_inverse_isContinuous :
+    (reprModelEquiv B S hS U).inverse.IsContinuous (reprBaseSite B S hS U).J
+      (reprSite B S hS U).J :=
+  @Functor.IsDenseSubsite.instIsContinuous _ _ _ _ _ _ _
+    (reprModelEquiv_inverse_isDenseSubsite B S hS U)
+
 /-- **The structure map of `reprModelEquiv`**: the structure sheaf of the model of `h_U` is
 carried to the structure sheaf of the model of the scheme of `U`, through the identification of
 the structure sheaves of `h_U` and of the scheme (`representedStructureMap`) and the structure
@@ -186,17 +200,15 @@ abbrev reprProjBack : (reprSite B S hS U).C ⥤
       U.left.property).inverse
 
 /-- The projection `reprProj` is continuous. -/
-theorem reprProj_isContinuous :
+instance reprProj_isContinuous :
     (reprProj B S hS U).IsContinuous (reprSite B S hS U).J
       (representedSchemeSmallEtaleTopology B S hS U) :=
   @Functor.isContinuous_comp _ _ _ _ _ _ _ _ _ (SmallEtale.topology B S hS (yoneda.obj U)) _
     (smallEtaleModelEquivalence_functor_isContinuous B S hS (yoneda.obj U))
     (isContinuous_representedSmallEtaleEquivalence_functor B S hS U)
 
-attribute [local instance] AlgebraicGeometry.Space.reprProj_isContinuous
-
 /-- The functor `reprProjBack` is continuous. -/
-theorem reprProjBack_isContinuous :
+instance reprProjBack_isContinuous :
     (reprProjBack B S hS U).IsContinuous (reprSite B S hS U).J
       (representedSchemeSmallEtaleTopology B S hS U) :=
   @Functor.isContinuous_comp _ _ _ _ _ _ _ _ _ (reprBaseSite B S hS U).J _
@@ -204,8 +216,6 @@ theorem reprProjBack_isContinuous :
       (reprScheme B S hS U) U.left.property).inverse.IsContinuous
         (SmallEtale.smallModelTopology (associatedBigEtaleSite B) (reprScheme B S hS U)
           U.left.property) (representedSchemeSmallEtaleTopology B S hS U)))
-
-attribute [local instance] AlgebraicGeometry.Space.reprProjBack_isContinuous
 
 /-- The two projections agree, through the unit of the comparison of the small étale site of
 the scheme with its model. -/
@@ -280,10 +290,8 @@ def reprModelModulesIso :
 /-! ### Duality charts on the model of a represented algebraic space -/
 
 /-- The model of `h_U` has fibre products. -/
-theorem reprSite_hasPullbacks : HasPullbacks (reprSite B S hS U).C :=
+instance reprSite_hasPullbacks : HasPullbacks (reprSite B S hS U).C :=
   inferInstanceAs (HasPullbacks (SmallEtaleModel B S hS (yoneda.obj U)))
-
-attribute [local instance] AlgebraicGeometry.Space.reprSite_hasPullbacks
 
 variable [_root_.AlgebraicGeometry.IsAffine (reprScheme B S hS U)]
   [_root_.AlgebraicGeometry.IsNoetherian (reprScheme B S hS U)]

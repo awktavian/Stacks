@@ -182,7 +182,7 @@ theorem PrimeDivisor.exists_closureImage_eq
     exact Z.codimension_integralClosedSubspaceSupport D.site D.base D.base_mem hX
   refine ⟨A.toPrimeDivisor D.site D.base D.base_mem hU hcod,
     PrimeDivisor.eq_of_subspace_eq D.site D.base D.base_mem ?_⟩
-  change (IntegralClosedSubspace.closureImage D.site D.base D.base_mem hX hXdec j
+  show (IntegralClosedSubspace.closureImage D.site D.base D.base_mem hX hXdec j
       ((A.toPrimeDivisor D.site D.base D.base_mem hU hcod).toIntegralClosedSubspace
         D.site D.base D.base_mem)).subspace = Z.subspace
   rw [IntegralClosedSubspace.toIntegralClosedSubspace_toPrimeDivisor, hA]
@@ -311,7 +311,7 @@ theorem embLiftOfOpenImmersion_eq_transport
         Z.genericPoint D.site D.base D.base_mem X := ⟨Z', h⟩
   rw [show embLiftOfOpenImmersion D hX hU hXdec hUdec hj e embU emb0 Z =
       embTransportOfGenericPointEq D hX hU hXdec hUdec hj e embU hex.choose hex.choose_spec from
-    dite_eq_left hex]
+    dif_pos hex]
   exact embTransportOfGenericPointEq_congr D hX hU hXdec hUdec hj e embU hex.choose_spec h
 
 /-- The embedding chosen at the prime divisor on the closure of the image of `Z'` carries a
@@ -404,7 +404,7 @@ theorem locallyFinite_primeDivisorCoefficients_of_isOpenImmersion
       (f := fun Z : PrimeDivisor D.site D.base D.base_mem A =>
         if src Z = 0 then ∅ else Z.support D.site D.base D.base_mem A)
       (fun Z hZ => ?_) (fun Z => ?_) hsrcfin
-    · refine ite_eq_right fun hc => ?_
+    · refine if_neg fun hc => ?_
       obtain ⟨Z₀, hZ₀⟩ :=
         PrimeDivisor.exists_closureImage_eq D hC hA hCdec hAdec hmopen Z hc.2
       exact hZ Z₀ hZ₀
@@ -412,7 +412,7 @@ theorem locallyFinite_primeDivisorCoefficients_of_isOpenImmersion
           D.site D.base D.base_mem C =
           closure (pointsMap D.site D.base D.base_mem A m ''
             Z.support D.site D.base D.base_mem A) := by
-        change subspacePointSet D.site D.base D.base_mem C
+        show subspacePointSet D.site D.base D.base_mem C
             (Z.closureImage D.site D.base D.base_mem hC hA hCdec hmopen).subspace = _
         rw [PrimeDivisor.subspace_closureImage,
           IntegralClosedSubspace.subspacePointSet_closureImage]
@@ -420,8 +420,8 @@ theorem locallyFinite_primeDivisorCoefficients_of_isOpenImmersion
       by_cases hc : coeff (Z.closureImage D.site D.base D.base_mem hC hA hCdec hmopen) ≠ 0 ∧
           (Z.closureImage D.site D.base D.base_mem hC hA hCdec hmopen).genericPoint
             D.site D.base D.base_mem C ∈ Set.range (pointsMap D.site D.base D.base_mem A m)
-      · rw [ite_eq_left hc, ite_eq_right (by rw [← hagree Z]; exact hc.1), hsupp]
-      · rw [ite_eq_right hc]
+      · rw [if_pos hc, if_neg (by rw [← hagree Z]; exact hc.1), hsupp]
+      · rw [if_neg hc]
         exact Set.empty_subset _
   -- the whole family is covered by the two halves
   intro x
@@ -562,9 +562,9 @@ theorem exists_isPrincipalDivisorCycle_closureImage (k : ℤ)
     ∃ c' : CycleGroup D ((closureSubspace D sX hX j W).subspace.ι ≫ sX) k,
       IsPrincipalDivisorCycle D ((closureSubspace D sX hX j W).subspace.ι ≫ sX) k c' ∧
         ∀ V : IntegralClosedSubspace D.site D.base D.base_mem W.subspace.toFunctor,
-          c'.val (IntegralClosedSubspace.closureImage D.site D.base D.base_mem
+          c'.1 (IntegralClosedSubspace.closureImage D.site D.base D.base_mem
             (closureSubspace D sX hX j W).isClosedSubspace.1
-            (closureSubspace D sX hX j W).isIntegralSpace.2.1 m V) = c.val V := by
+            (closureSubspace D sX hX j W).isIntegralSpace.2.1 m V) = c.1 V := by
   classical
   have hW'good : D.IsGood ((closureSubspace D sX hX j W).subspace.ι ≫ sX) :=
     isGood_integralClosedSubspace D sX hX (closureSubspace D sX hX j W)
@@ -637,7 +637,7 @@ theorem exists_isPrincipalDivisorCycle_closureImage (k : ℤ)
           hW'good (closureSubspace D sX hX j W).isIntegralSpace.2.1 embX fX hfunits
           (IntegralClosedSubspace.closureImage D.site D.base D.base_mem
             (closureSubspace D sX hX j W).isClosedSubspace.1
-            (closureSubspace D sX hX j W).isIntegralSpace.2.1 m V) = c.val V := by
+            (closureSubspace D sX hX j W).isIntegralSpace.2.1 m V) = c.1 V := by
     intro V
     rw [principalDivisorCycleCoefficients_closureImage_of_ord_eq D
       ((closureSubspace D sX hX j W).subspace.ι ≫ sX) hW'good (W.subspace.ι ≫ sU) hWg
@@ -665,7 +665,7 @@ theorem exists_isPrincipalDivisorCycle_closureImage (k : ℤ)
           (hfunits (Z.closureImage D.site D.base D.base_mem
             (closureSubspace D sX hX j W).isClosedSubspace.1 W.isClosedSubspace.1
             (closureSubspace D sX hX j W).isIntegralSpace.2.1 hmopen)) =
-        c.val (Z.toIntegralClosedSubspace D.site D.base D.base_mem) := by
+        c.1 (Z.toIntegralClosedSubspace D.site D.base D.base_mem) := by
     intro Z
     rw [← principalDivisorCoefficients_apply,
       ← principalDivisorCycleCoefficients_toIntegralClosedSubspace D
@@ -679,9 +679,9 @@ theorem exists_isPrincipalDivisorCycle_closureImage (k : ℤ)
     exact hcoeff _
   have hsrcfin : LocallyFinite
       fun Z : PrimeDivisor D.site D.base D.base_mem W.subspace.toFunctor =>
-        if c.val (Z.toIntegralClosedSubspace D.site D.base D.base_mem) = 0 then ∅
+        if c.1 (Z.toIntegralClosedSubspace D.site D.base D.base_mem) = 0 then ∅
         else Z.support D.site D.base D.base_mem W.subspace.toFunctor :=
-    c.property.1.comp_injective
+    c.2.1.comp_injective
       (PrimeDivisor.injective_toIntegralClosedSubspace D.site D.base D.base_mem)
   have hAne : Nonempty (points D.site D.base D.base_mem W.subspace.toFunctor) := by
     have := W.isIntegralSpace.2.2

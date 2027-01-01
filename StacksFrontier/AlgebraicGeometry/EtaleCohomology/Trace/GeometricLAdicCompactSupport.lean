@@ -59,8 +59,7 @@ the maps of the inverse system are induced by the transition maps of `F`.
 
 ## Implementation notes
 
-The coefficients are `ℤ_[ℓ]` at every level, as in the statement of Tag 03UT: the levels are
-restricted to
+The coefficients are `ℤ_[ℓ]` at every level, as in the statement of Tag 03UT: the levels are restricted to
 `ℤ_[ℓ]` on the sheaves, before cohomology is taken, so that the inverse system lives in one
 category and its maps are induced by the transition maps of `F` with no comparison of
 cohomology over different rings.
@@ -95,6 +94,7 @@ attribute [local instance] HasDerivedCategory.standard moduleCat_hasLimitsOfSize
 section Negative
 
 variable (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
+  [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
   (j : CompactificationOf (Over.mk f)) (Λ : Type r) [Ring Λ]
 
 /-- `RΓ_c(X, -)` carries a complex concentrated in degrees `≥ a` to one concentrated in degrees
@@ -138,26 +138,27 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
 variable [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
   ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.obj S.property)
-    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+    (SmallEtale.topology B S.1 S.property)
+    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 variable [∀ n : ℕ, HasWeakSheafify
-  (SmallEtale.topology B X.obj X.property)
+  (SmallEtale.topology B X.1 X.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-variable [IsNoetherian X.obj] [Fact ℓ.Prime]
+variable [IsNoetherian X.1] [Fact ℓ.Prime]
 
-variable {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
+variable {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k))
+  [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
   (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [Algebra k kbar]
 
 /-- A sheaf of `ℤ_[ℓ]`-modules on the small étale site of Stacks 021B, read on Mathlib's small
 étale site (`AlgebraicGeometry.SmallEtale.sheafEquiv`) and placed in degree zero as a bounded
 below complex. -/
 public def padicCoefficientComplex :
-    Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} ℤ_[ℓ]) ⥤
-      CochainComplex.Plus (EtaleModules.{u, 0} ℤ_[ℓ] X.obj) :=
-  (SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor ⋙
+    Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} ℤ_[ℓ]) ⥤
+      CochainComplex.Plus (EtaleModules.{u, 0} ℤ_[ℓ] X.1) :=
+  (SmallEtale.sheafEquiv B X.1 X.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor ⋙
     ObjectProperty.lift _ (HomologicalComplex.single _ (ComplexShape.up ℤ) 0)
       (fun _ => ⟨0, inferInstance⟩)
 
@@ -167,7 +168,7 @@ small étale site of Stacks 021B: the `i`-th cohomology of the canonical
 `Stacks.EtaleCohomology.compactSupportFrobeniusFunctor`, the complex on which the canonical
 geometric Frobenius acts. -/
 public def geometricCompactSupportPadicCohomology (i : ℤ) :
-    Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} ℤ_[ℓ]) ⥤
+    Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} ℤ_[ℓ]) ⥤
       ModuleCat.{u + 1} ℤ_[ℓ] :=
   padicCoefficientComplex B X ℓ ⋙ compactSupportFrobeniusFunctor.{u, 0} ℤ_[ℓ] f j kbar ⋙
     DerivedCategory.Plus.homologyFunctor (ModuleCat.{u + 1} ℤ_[ℓ]) i
@@ -286,7 +287,7 @@ end Pullback
 
 section Frobenius
 
-variable [Fintype k] (p q : ℕ) [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ q)
+variable (p q : ℕ) [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ q)
   (F : LAdicSheaf B X ℓ) (i : ℤ)
 
 /-- **`π_X^*` on `Hⁱ_c(X_k̄, F)`**: the endomorphism of the limit induced by the canonical
@@ -321,25 +322,14 @@ end Frobenius
 
 /-! ### Vanishing in negative degrees -/
 
-omit [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
-  ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
-    (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.obj S.property)
-    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
-      (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
-    (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [AlgebraicGeometry.IsNoetherian X.obj] in
 /-- `Hⁱ_c(X_k̄, G|_{X_k̄}) = 0` for `i < 0`. -/
 public theorem isZero_geometricCompactSupportPadicCohomology_obj_of_neg
-    (G : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} ℤ_[ℓ])) (i : ℤ)
+    (G : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} ℤ_[ℓ])) (i : ℤ)
     (hi : i < 0) :
     IsZero ((geometricCompactSupportPadicCohomology B X ℓ f j kbar i).obj G) := by
   have : ((padicCoefficientComplex B X ℓ).obj G).obj.IsStrictlyGE 0 := by
-    change CochainComplex.IsStrictlyGE ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj
-      ((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.obj G)) 0
+    show CochainComplex.IsStrictlyGE ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj
+      ((SmallEtale.sheafEquiv B X.1 X.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.obj G)) 0
     infer_instance
   have := isGE_compactSupportFrobeniusFunctor_obj.{u, 0} ℤ_[ℓ] f j kbar
     ((padicCoefficientComplex B X ℓ).obj G) 0
@@ -350,8 +340,7 @@ public theorem LAdicSheaf.isZero_geometricCompactlySupportedCohomology_of_neg
     (F : LAdicSheaf B X ℓ) (i : ℤ) (hi : i < 0) :
     IsZero (LAdicSheaf.geometricCompactlySupportedCohomology B X ℓ f j kbar F i) :=
   (IsZero.iff_id_eq_zero _).2 (limit.hom_ext fun n =>
-    (isZero_geometricCompactSupportPadicCohomology_obj_of_neg B X ℓ f j kbar
-      (LAdicSheaf.padicLevel B X ℓ F n.unop) i hi).eq_of_tgt _ _)
+    (isZero_geometricCompactSupportPadicCohomology_obj_of_neg B X ℓ f j kbar _ i hi).eq_of_tgt _ _)
 
 /-- **`Hⁱ_c(X_k̄, F ⊗ Q_ℓ) = 0` for `i < 0`**, for every ℓ-adic sheaf `F` on a separated scheme of
 finite type over a field, every extension field `k̄` and every compactification: the lower half
@@ -363,7 +352,3 @@ public theorem LAdicSheaf.isZero_rationalGeometricCompactlySupportedCohomology_o
     IsZero (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B X ℓ f j kbar F i) :=
   Functor.map_isZero _
     (LAdicSheaf.isZero_geometricCompactlySupportedCohomology_of_neg B X ℓ f j kbar F i hi)
-
-end EtaleCohomology
-
-end Stacks

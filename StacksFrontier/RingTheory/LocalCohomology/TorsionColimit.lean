@@ -102,7 +102,7 @@ lemma quotientHom_ext (I : Ideal R) (M : ModuleCat.{u} R)
   intro x
   obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective x
   have hr : Ideal.Quotient.mk I r = r • (1 : R ⧸ I) := by
-    change Ideal.Quotient.mk I r = Ideal.Quotient.mk I r * 1
+    show Ideal.Quotient.mk I r = Ideal.Quotient.mk I r * 1
     exact (mul_one _).symm
   rw [hr, map_smul, map_smul, h]
 
@@ -136,10 +136,10 @@ lemma singleEval_mem (I : Ideal R)
     singleEval R I J q z ∈ Submodule.torsionBySet R (J.X q) I := by
   rw [Submodule.mem_torsionBySet_iff]
   intro a
-  change a.val • (Cochain.fromSingleEquiv (zero_add q) z) 1 = 0
+  show a.val • (Cochain.fromSingleEquiv (zero_add q) z) 1 = 0
   rw [← map_smul]
   have h : a.val • (1 : R ⧸ I) = 0 := by
-    change Ideal.Quotient.mk I a.val * 1 = 0
+    show Ideal.Quotient.mk I a.val * 1 = 0
     rw [mul_one, Ideal.Quotient.eq_zero_iff_mem.mpr a.property]
   rw [h, map_zero]
 
@@ -194,12 +194,12 @@ lemma homPowersToTorsion_naturality (I : Ideal R)
   intro z
   apply Subtype.ext
   obtain ⟨f, rfl⟩ := Cochain.fromSingleMk_surjective z q (zero_add q)
-  change singleEval R (I ^ (n + 1)) J q
+  show singleEval R (I ^ (n + 1)) J q
       ((Cochain.ofHom ((CochainComplex.singleFunctor _ 0).map
         (quotientPowerSucc R I n))).comp (Cochain.fromSingleMk f (zero_add q)) (zero_add q)) =
     singleEval R (I ^ n) J q (Cochain.fromSingleMk f (zero_add q))
   rw [← Cochain.fromSingleMk_precomp, singleEval_fromSingleMk, singleEval_fromSingleMk]
-  change f (Ideal.Quotient.factorPowSucc I n 1) = f 1
+  show f (Ideal.Quotient.factorPowSucc I n 1) = f 1
   rw [map_one]
 
 /-- The cocone on the system of Hom complexes with vertex the `I`-power-torsion subcomplex. -/
@@ -296,10 +296,10 @@ lemma cycleToDerived_ker (L J : CochainComplex (ModuleCat.{u} R) ℤ)
     (cycleToDerived R L J q).ker = LinearMap.range
       ((CochainComplex.HomComplexR R L J).sc' (q - 1) q (q + 1)).moduleCatToCycles := by
   ext z
-  change cycleToDerived R L J q z = 0 ↔ _
+  show cycleToDerived R L J q z = 0 ↔ _
   have hz : cycleToDerived R L J q z = 0 ↔
       cycleAsCocycle R L J q z ∈ coboundaries L J q := by
-    change (cohomologyClassRHomAddEquivOfIsKInjective L J q)
+    show (cohomologyClassRHomAddEquivOfIsKInjective L J q)
       (CohomologyClass.mk (cycleAsCocycle R L J q z)) = 0 ↔ _
     rw [map_eq_zero_iff _ (cohomologyClassRHomAddEquivOfIsKInjective L J q).injective,
       CohomologyClass.mk_eq_zero_iff]
@@ -332,7 +332,7 @@ lemma quotientToDerivedEquiv_mk
     (L J : CochainComplex (ModuleCat.{u} R) ℤ) [J.IsKInjective] (q : ℤ)
     (z : homCycles R L J q) :
     quotientToDerivedEquiv R L J q (Submodule.Quotient.mk z) = cycleToDerived R L J q z := by
-  change (cycleToDerived R L J q).quotKerEquivOfSurjective
+  show (cycleToDerived R L J q).quotKerEquivOfSurjective
     (cycleToDerived_surjective R L J q)
       ((Submodule.quotEquivOfEq _ _ (cycleToDerived_ker R L J q).symm)
         (Submodule.Quotient.mk z)) = _
@@ -355,7 +355,7 @@ lemma cycleToDerived_precomp {L L' : CochainComplex (ModuleCat.{u} R) ℤ}
     cycleToDerived R L' J q (cyclePrecomp R J f q z) =
       DerivedCategory.Qh.map ((HomotopyCategory.quotient _ _).map f) ≫
         cycleToDerived R L J q z := by
-  change DerivedCategory.Qh.map (CohomologyClass.toHom
+  show DerivedCategory.Qh.map (CohomologyClass.toHom
       (CohomologyClass.mk ((cycleAsCocycle R L J q z).precomp f))) = _
   rw [CohomologyClass.toHom_mk, Cocycle.equivHomShift_symm_precomp,
     Functor.map_comp, Functor.map_comp]
@@ -426,11 +426,11 @@ lemma homologyToDerivedEquiv_precomp
     ((H'.sc' (q - 1) q (q + 1)).moduleCatLeftHomologyData.homologyIso).hom) hn
   simp only [Category.assoc] at ht
   rw [hd] at ht
-  change quotientToDerivedEquiv R L' J q
+  show quotientToDerivedEquiv R L' J q
     ((homologyMap ψ q ≫ (H'.homologyIsoSc' _ q _ (by simp) (by simp)).hom ≫
       ((H'.sc' (q - 1) q (q + 1)).moduleCatLeftHomologyData.homologyIso).hom) x) = _
   rw [ht]
-  change quotientToDerivedEquiv R L' J q ((quotientToDerivedEquiv R L' J q).symm _) = _
+  show quotientToDerivedEquiv R L' J q ((quotientToDerivedEquiv R L' J q).symm _) = _
   exact LinearEquiv.apply_symm_apply _ _
 
 /-- The single complex on `R/I^n`, viewed in the derived category through the homotopy category,
@@ -499,7 +499,7 @@ lemma homologyExtPointIso_naturality (I : Ideal R)
   simp only [ConcreteCategory.comp_apply] at hx
   simp only [Functor.comp_map, derivedHomPowersOf, derivedHomPowers, extPowers,
     Functor.ofSequence_map_homOfLE_succ]
-  change ((quotientSourceIso R I (n + 1)).inv ≫
+  show ((quotientSourceIso R I (n + 1)).inv ≫
       homologyToDerivedEquiv R _ J q
         (((DerivedCategory.homologyFunctorFactors (ModuleCat.{u} R) q).app _).hom
           ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) q).map
@@ -542,6 +542,25 @@ noncomputable def derivedHomPowersHomologyIsoExt (I : Ideal R)
 
 section
 
+variable {A : Type*} [Category A] [Abelian A]
+
+/-- Homology commutes with colimits of `ℕ`-indexed systems of cochain complexes when colimits
+over `ℕ` are exact: `H^i` is the short complex functor in degree `i` followed by the homology of
+short complexes (`HomologicalComplex.homologyFunctorIso`), and both factors preserve colimits of
+shape `ℕ`. -/
+@[ega "III 1.1.6" "more general"]
+lemma preservesColimitsOfShape_homologyFunctor
+    [HasColimitsOfShape ℕ A] [HasExactColimitsOfShape ℕ A] (i : ℤ) :
+    PreservesColimitsOfShape ℕ
+      (HomologicalComplex.homologyFunctor A (ComplexShape.up ℤ) i) :=
+  have := CochainComplex.Kunneth.preservesColimitsOfShape_shortComplexFunctor (A := A) (J := ℕ) i
+  have := Stacks.HomologyColimit.preservesColimitsOfShape_shortComplex_homologyFunctor
+    (A := A) (J := ℕ)
+  preservesColimitsOfShape_of_natIso
+    (HomologicalComplex.homologyFunctorIso A (ComplexShape.up ℤ) i).symm
+
+attribute [local instance] preservesColimitsOfShape_homologyFunctor
+
 /-- Universe lifting of modules preserves sequential colimits. -/
 lemma ulift_preservesSequentialColimits :
     PreservesColimitsOfShape.{0, 0} ℕ (ModuleCat.uliftFunctor.{u + 1, u} R) := by
@@ -569,7 +588,7 @@ lemma ulift_preservesSequentialColimits :
   let : ReflectsColimitsOfShape.{0, 0} ℕ V :=
     reflectsColimitsOfShape_of_reflectsIsomorphisms
   let : PreservesColimitsOfShape.{0, 0} ℕ (U ⋙ V) := by
-    change PreservesColimitsOfShape.{0, 0} ℕ
+    show PreservesColimitsOfShape.{0, 0} ℕ
       (forget (ModuleCat.{u} R) ⋙ CategoryTheory.uliftFunctor.{u + 1})
     infer_instance
   exact preservesColimitsOfShape_of_reflects_of_preserves U V
@@ -600,7 +619,7 @@ noncomputable def localCohomologyHomologyIsoColimitExt (I : Ideal R)
   letI : HasExactColimitsOfShape ℕ (ModuleCat.{u} R) :=
     (AB5OfSize_of_univLE.{0, 0, u, u} (ModuleCat.{u} R)).ofShape ℕ
   letI : PreservesColimitsOfShape ℕ H :=
-    Stacks.HomologyColimit.preservesColimitsOfShape_homologyFunctor (A := ModuleCat.{u} R) _ q
+    preservesColimitsOfShape_homologyFunctor (A := ModuleCat.{u} R) q
   let e : F ⋙ H ⋙ U ≅
       derivedHomPowersOf R I K ⋙ DerivedCategory.homologyFunctor _ q ⋙ U := by
     change F ⋙ H ⋙ U ≅ derivedHomPowers R I J ⋙ DerivedCategory.homologyFunctor _ q ⋙ U
@@ -622,7 +641,7 @@ theorem localCohomology_isHomotopyColimit_derivedHomPowers (I : Ideal R)
     (K : DerivedCategory (ModuleCat.{u} R)) :
     IsHomotopyColimit (derivedHomPowersOf R I K) (localCohomology R I K) := by
   let J := kInjectiveRepresentative R K
-  change IsHomotopyColimit (derivedHomPowers R I J)
+  show IsHomotopyColimit (derivedHomPowers R I J)
     (DerivedCategory.Q.obj (powerTorsionComplex R I J))
   let e := DerivedCategory.Q.mapIso (homPowersColimitIso R I J)
   let : HasExactColimitsOfShape ℕ (ModuleCat.{u} R) :=

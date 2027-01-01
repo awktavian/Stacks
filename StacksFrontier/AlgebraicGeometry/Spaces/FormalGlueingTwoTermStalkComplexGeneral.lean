@@ -74,9 +74,9 @@ private theorem isIso_kernelMap_and_mono_cokernelMap_of_isIso_inverseImage_gener
     (hf'int : IsIntegralHom B S hS f'.hom) (hf'inj : UniversallyInjective B S hS f'.hom)
     (sq : IsPullback f' i' i f) (j : V ⟶ Y)
     (hjr : yoneda.relativelyRepresentable j.hom)
-    (hcompl : (Set.range (pointsMap B S hS W.obj i'.hom))ᶜ ⊆
-      Set.range (pointsMap B S hS V.obj j.hom))
-    (y : GeometricPoint B S hS Y.obj) (G H : abelianSheaves.{u + 1} B S hS Y) (u : G ⟶ H)
+    (hcompl : (Set.range (pointsMap B S hS W.1 i'.hom))ᶜ ⊆
+      Set.range (pointsMap B S hS V.1 j.hom))
+    (y : GeometricPoint B S hS Y.1) (G H : abelianSheaves.{u + 1} B S hS Y) (u : G ⟶ H)
     (hLu : IsIso ((smallEtaleAbelianInverseImage B S hS j hjr).map u)) :
     IsIso (kernel.map
         ((smallEtaleAbelianDirectImage B S hS f ⋙
@@ -91,7 +91,7 @@ private theorem isIso_kernelMap_and_mono_cokernelMap_of_isIso_inverseImage_gener
         ((smallEtaleAbelianStalk B S hS y).map u)
         ((smallEtaleAbelianDirectImageStalkMap B S hS f y).app G)
         ((smallEtaleAbelianDirectImageStalkMap B S hS f y).app H)
-        ((smallEtaleAbelianDirectImageStalkMap B S hS f y).naturality u).symm) := by
+        ((smallEtaleAbelianDirectImageStalkMap B S hS f y).naturality u)) := by
   have hLex : PreservesFiniteLimits (smallEtaleAbelianInverseImage B S hS j hjr) :=
     preservesFiniteLimits_smallEtaleAbelianInverseImage B S hS j hjr
   have hLcol : PreservesColimits (smallEtaleAbelianInverseImage B S hS j hjr) :=
@@ -105,7 +105,7 @@ private theorem isIso_kernelMap_and_mono_cokernelMap_of_isIso_inverseImage_gener
       smallEtaleAbelianStalk B S hS (geometricPointMap f.hom y)).Additive := inferInstance
   -- The comparison is invertible at every abelian sheaf supported on `|W|`.
   have hα : ∀ T : abelianSheaves.{u + 1} B S hS Y,
-      supportOfSheaf B S hS Y.obj T ⊆ Set.range (pointsMap B S hS W.obj i'.hom) →
+      supportOfSheaf B S hS Y.1 T ⊆ Set.range (pointsMap B S hS W.1 i'.hom) →
         IsIso ((smallEtaleAbelianDirectImageStalkMap B S hS f y).app T) := fun T hT =>
     isIso_app_smallEtaleAbelianDirectImageStalkMap_of_support_of_isPullback B S hS f i hi
       i' hi' f' hf'int hf'inj sq y _ hT
@@ -113,7 +113,7 @@ private theorem isIso_kernelMap_and_mono_cokernelMap_of_isIso_inverseImage_gener
   -- supported on `|W|`, their restrictions to `V` being zero.
   have hsupp : ∀ T : abelianSheaves.{u + 1} B S hS Y,
       IsZero ((smallEtaleAbelianInverseImage B S hS j hjr).obj T) →
-        supportOfSheaf B S hS Y.obj T ⊆ Set.range (pointsMap B S hS W.obj i'.hom) := fun T hT =>
+        supportOfSheaf B S hS Y.1 T ⊆ Set.range (pointsMap B S hS W.1 i'.hom) := fun T hT =>
     supportOfSheaf_subset_of_isZero_smallEtaleAbelianInverseImage B S hS j hjr _ hcompl _ hT
   have hsuppK := hsupp _ ((isZero_kernel_of_mono
     ((smallEtaleAbelianInverseImage B S hS j hjr).map u)).of_iso
@@ -146,13 +146,13 @@ private theorem isIso_kernelMap_and_mono_cokernelMap_of_isIso_inverseImage_gener
     (smallEtaleAbelianPushforward.{u + 1} B S hS i' hi'.rep) _ hessKp
   have := hJinj
   have := hemono
-  have hsuppJ : supportOfSheaf B S hS Y.obj J ⊆ Set.range (pointsMap B S hS W.obj i'.hom) :=
+  have hsuppJ : supportOfSheaf B S hS Y.1 J ⊆ Set.range (pointsMap B S hS W.1 i'.hom) :=
     supportOfSheaf_subset_of_essImage B S hS i' hi' J hJess
   have hlocsurj : Sheaf.IsLocallySurjective (cokernel.π e) :=
     (Sheaf.isLocallySurjective_iff_epi' (φ := cokernel.π e)).2 inferInstance
-  have hsuppCe : supportOfSheaf B S hS Y.obj (cokernel e) ⊆
-      Set.range (pointsMap B S hS W.obj i'.hom) := fun x hx =>
-    hsuppJ (supportOfSheaf_subset_of_isLocallySurjective B S hS Y.obj Y.property
+  have hsuppCe : supportOfSheaf B S hS Y.1 (cokernel e) ⊆
+      Set.range (pointsMap B S hS W.1 i'.hom) := fun x hx =>
+    hsuppJ (supportOfSheaf_subset_of_isLocallySurjective B S hS Y.1 Y.property
       (cokernel.π e) hx)
   have hαJ := hα _ hsuppJ
   have hαCe := hα _ hsuppCe
@@ -197,10 +197,10 @@ kernels and an injection on cokernels. -/
 @[stacks 0AER "isomorphism on kernels and injection on cokernels of the two-term stalk
   complexes, for an arbitrary morphism of algebraic spaces"]
 theorem isIso_kernelMap_and_mono_cokernelMap_directImageStalkMap (f : Y ⟶ X)
-    (Z : ClosedSubspaces B S hS X.obj)
-    (hint : IsIntegralHom B S hS (Z.val.fromPreimage f.hom))
-    (hinj : UniversallyInjective B S hS (Z.val.fromPreimage f.hom))
-    (y : GeometricPoint B S hS Y.obj) (G : abelianSheaves.{u + 1} B S hS Y) :
+    (Z : ClosedSubspaces B S hS X.1)
+    (hint : IsIntegralHom B S hS (Z.1.fromPreimage f.hom))
+    (hinj : UniversallyInjective B S hS (Z.1.fromPreimage f.hom))
+    (y : GeometricPoint B S hS Y.1) (G : abelianSheaves.{u + 1} B S hS Y) :
     IsIso (kernel.map
         ((smallEtaleAbelianDirectImage B S hS f ⋙
             smallEtaleAbelianStalk B S hS (geometricPointMap f.hom y)).map
@@ -222,9 +222,9 @@ theorem isIso_kernelMap_and_mono_cokernelMap_directImageStalkMap (f : Y ⟶ X)
         ((smallEtaleAbelianDirectImageStalkMap B S hS f y).app
           (smallEtaleAbelianRestrictionPushforward B S hS f Z G))
         ((smallEtaleAbelianDirectImageStalkMap B S hS f y).naturality
-          (smallEtaleAbelianRestrictionUnit B S hS f Z G)).symm) := by
-  have hWc : IsClosedSubspace B S hS (Z.val.preimage f.hom) :=
-    isClosedSubspace_preimage B S hS f.hom Z.val X.property Y.property Z.property
+          (smallEtaleAbelianRestrictionUnit B S hS f Z G))) := by
+  have hWc : IsClosedSubspace B S hS (Z.1.preimage f.hom) :=
+    isClosedSubspace_preimage B S hS f.hom Z.1 X.property Y.property Z.2
   have hff := fullyFaithfulSmallEtaleRestrictionOfIsOpenImmersion B S hS
     (openComplementPreimageι B S hS f Z) (isOpenImmersion_openComplementPreimageι B S hS f Z)
     AddCommGrpCat.{u + 1}
@@ -245,16 +245,16 @@ theorem isIso_kernelMap_and_mono_cokernelMap_directImageStalkMap (f : Y ⟶ X)
       (openComplementPreimageι B S hS f Z)
       (relativelyRepresentable_openComplementPreimageι B S hS f Z)) G
   exact isIso_kernelMap_and_mono_cokernelMap_of_isIso_inverseImage_general B S hS f
-    (ObjectProperty.homMk Z.val.ι :
-      (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ X) Z.property.2
-    (ObjectProperty.homMk (Z.val.preimage f.hom).ι :
-      (⟨(Z.val.preimage f.hom).toFunctor, hWc.1⟩ : AlgebraicSpaces B S hS) ⟶ Y) hWc.2
-    (ObjectProperty.homMk (Z.val.fromPreimage f.hom) :
-      (⟨(Z.val.preimage f.hom).toFunctor, hWc.1⟩ : AlgebraicSpaces B S hS) ⟶
-        (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS)) hint hinj
+    (ObjectProperty.homMk Z.1.ι :
+      (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ X) Z.2.2
+    (ObjectProperty.homMk (Z.1.preimage f.hom).ι :
+      (⟨(Z.1.preimage f.hom).toFunctor, hWc.1⟩ : AlgebraicSpaces B S hS) ⟶ Y) hWc.2
+    (ObjectProperty.homMk (Z.1.fromPreimage f.hom) :
+      (⟨(Z.1.preimage f.hom).toFunctor, hWc.1⟩ : AlgebraicSpaces B S hS) ⟶
+        (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS)) hint hinj
     (IsPullback.of_map_of_faithful
       (F := ObjectProperty.ι (fun T : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u =>
-        IsAlgebraicSpace B S hS T)) (Subfunctor.isPullback_preimage f.hom Z.val))
+        IsAlgebraicSpace B S hS T)) (Subfunctor.isPullback_preimage f.hom Z.1))
     (openComplementPreimageι B S hS f Z)
     (relativelyRepresentable_openComplementPreimageι B S hS f Z)
     (range_pointsMap_openComplementPreimageι B S hS f Z).symm.subset

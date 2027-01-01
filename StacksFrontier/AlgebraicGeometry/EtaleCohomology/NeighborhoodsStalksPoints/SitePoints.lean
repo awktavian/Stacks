@@ -104,8 +104,8 @@ private theorem exists_natTrans_of_finite_cofinal {C : Type u} [Category.{v} C]
     (F : C ⥤ Type w) (G : C ⥤ Type t) [IsCofiltered F.Elements]
     (P : ObjectProperty F.Elements)
     (hrefine : ∀ a, ∃ b : P.FullSubcategory, Nonempty (b.obj ⟶ a))
-    (hfinite : ∀ b : P.FullSubcategory, Finite (G.obj b.obj.obj))
-    (hne : ∀ b : P.FullSubcategory, Nonempty (G.obj b.obj.obj)) :
+    (hfinite : ∀ b : P.FullSubcategory, Finite (G.obj b.obj.1))
+    (hne : ∀ b : P.FullSubcategory, Nonempty (G.obj b.obj.1)) :
     ∃ c : ∀ X, F.obj X → G.obj X,
       ∀ {X Y} (f : X ⟶ Y) (x : F.obj X), G.map f (c X x) = c Y (F.map f x) := by
   let K := P.ι
@@ -113,62 +113,62 @@ private theorem exists_natTrans_of_finite_cofinal {C : Type u} [Category.{v} C]
     Functor.initial_of_exists_of_isCofiltered_of_fullyFaithful K hrefine
   have : IsCofiltered P.FullSubcategory :=
     IsCofiltered.of_exists_of_isCofiltered_of_fullyFaithful K hrefine
-  let H := Functor.Elements.π F ⋙ G
+  let H := CategoryOfElements.π F ⋙ G
   have (b : P.FullSubcategory) : Finite ((K ⋙ H).obj b) := hfinite b
   have (b : P.FullSubcategory) : Nonempty ((K ⋙ H).obj b) := hne b
   obtain ⟨s, hs⟩ := nonempty_sections_of_initial K H
     (nonempty_sections_of_finite_cofiltered_system (K ⋙ H))
-  refine ⟨fun X x => s (F.elementsMk X x), ?_⟩
+  refine ⟨fun X x => s ⟨X, x⟩, ?_⟩
   intro X Y f x
-  exact hs (Functor.Elements.homMk (x := F.elementsMk X x) (y := F.elementsMk Y (F.map f x)) f rfl)
+  exact hs (CategoryOfElements.homMk ⟨X, x⟩ ⟨Y, F.map f x⟩ f rfl)
 
 /-- A natural family of maps between two functors with cofiltered categories of elements is
 bijective everywhere as soon as it is bijective on a cofinal class of objects. -/
 private theorem bijective_of_bijective_on_cofinal {C : Type u} [Category.{v} C]
     (F : C ⥤ Type w) (G : C ⥤ Type t) [IsCofiltered F.Elements] [IsCofiltered G.Elements]
     (P : ObjectProperty C)
-    (hF : ∀ a : F.Elements, ∃ b : F.Elements, P b.obj ∧ Nonempty (b ⟶ a))
-    (hG : ∀ a : G.Elements, ∃ b : G.Elements, P b.obj ∧ Nonempty (b ⟶ a))
+    (hF : ∀ a : F.Elements, ∃ b : F.Elements, P b.1 ∧ Nonempty (b ⟶ a))
+    (hG : ∀ a : G.Elements, ∃ b : G.Elements, P b.1 ∧ Nonempty (b ⟶ a))
     (α : ∀ X, F.obj X → G.obj X)
     (hnat : ∀ {X Y} (f : X ⟶ Y) (a : F.obj X), G.map f (α X a) = α Y (F.map f a))
     (hα : ∀ X, P X → Function.Bijective (α X)) (X : C) :
     Function.Bijective (α X) := by
   constructor
   · intro a b hab
-    let A : F.Elements := F.elementsMk X a
-    let B : F.Elements := F.elementsMk X b
+    let A : F.Elements := ⟨X, a⟩
+    let B : F.Elements := ⟨X, b⟩
     let T := IsCofiltered.min A B
     obtain ⟨T', hT', ⟨r⟩⟩ := hF T
     let f := r ≫ IsCofiltered.minToLeft A B
     let g := r ≫ IsCofiltered.minToRight A B
-    let U : G.Elements := G.elementsMk T'.obj (α T'.obj T'.val)
-    let V : G.Elements := G.elementsMk X (α X a)
-    let f' : U ⟶ V := ⟨f.hom, by simpa only [f.map_val] using (hnat f.hom T'.val)⟩
-    let g' : U ⟶ V := ⟨g.hom, by
-      change G.map g.hom (α T'.obj T'.val) = α X a
-      rw [hnat, g.map_val]
+    let U : G.Elements := ⟨T'.1, α T'.1 T'.2⟩
+    let V : G.Elements := ⟨X, α X a⟩
+    let f' : U ⟶ V := ⟨f.1, by simpa only [f.2] using (hnat f.1 T'.2)⟩
+    let g' : U ⟶ V := ⟨g.1, by
+      show G.map g.1 (α T'.1 T'.2) = α X a
+      rw [hnat, g.2]
       exact hab.symm⟩
     let W := IsCofiltered.eq f' g'
     let e := IsCofiltered.eqHom f' g'
     obtain ⟨W', hW', ⟨r'⟩⟩ := hG W
     let k := r' ≫ e
-    obtain ⟨c, hc⟩ := (hα W'.obj hW').2 W'.val
-    have hk : F.map k.hom c = T'.val := (hα T'.obj hT').1 (by
+    obtain ⟨c, hc⟩ := (hα W'.1 hW').2 W'.2
+    have hk : F.map k.1 c = T'.2 := (hα T'.1 hT').1 (by
       rw [← hnat, hc]
-      exact k.map_val)
-    have heq : k.hom ≫ f.hom = k.hom ≫ g.hom := by
-      change (r'.hom ≫ e.hom) ≫ f.hom = (r'.hom ≫ e.hom) ≫ g.hom
+      exact k.2)
+    have heq : k.1 ≫ f.1 = k.1 ≫ g.1 := by
+      show (r'.1 ≫ e.1) ≫ f.1 = (r'.1 ≫ e.1) ≫ g.1
       rw [Category.assoc, Category.assoc]
-      exact congrArg (fun h => r'.hom ≫ h.hom) (IsCofiltered.eq_condition f' g')
+      exact congrArg (fun h => r'.1 ≫ h.1) (IsCofiltered.eq_condition f' g')
     calc
-      a = F.map f.hom T'.val := f.map_val.symm
-      _ = F.map (k.hom ≫ f.hom) c := by rw [Functor.map_comp_apply, hk]
-      _ = F.map (k.hom ≫ g.hom) c := by rw [heq]
-      _ = b := by rw [Functor.map_comp_apply, hk, g.map_val]
+      a = F.map f.1 T'.2 := f.2.symm
+      _ = F.map (k.1 ≫ f.1) c := by rw [Functor.map_comp_apply, hk]
+      _ = F.map (k.1 ≫ g.1) c := by rw [heq]
+      _ = b := by rw [Functor.map_comp_apply, hk, g.2]
   · intro a
-    obtain ⟨T, hT, ⟨f⟩⟩ := hG (G.elementsMk X a)
-    obtain ⟨b, hb⟩ := (hα T.obj hT).2 T.val
-    exact ⟨F.map f.hom b, by rw [← hnat, hb]; exact f.map_val⟩
+    obtain ⟨T, hT, ⟨f⟩⟩ := hG ⟨X, a⟩
+    obtain ⟨b, hb⟩ := (hα T.1 hT).2 T.2
+    exact ⟨F.map f.1 b, by rw [← hnat, hb]; exact f.2⟩
 
 /-! ### Clopen equalizers and finiteness of geometric lifts -/
 
@@ -190,7 +190,7 @@ private theorem exists_isClosed_opens_equalizer {T X S : Scheme.{u}}
   · exact δ.isClosedEmbedding.isClosed_range.preimage k.continuous
   · have hr : Set.range (U.ι ≫ k) ⊆ Set.range δ := by
       rintro _ ⟨w, rfl⟩
-      exact w.property
+      exact w.2
     let l := IsOpenImmersion.lift δ (U.ι ≫ k) hr
     have hl : l ≫ δ = U.ι ≫ k := IsOpenImmersion.lift_fac _ _ _
     have h₁ := congrArg (fun a => a ≫ pullback.fst h h) hl
@@ -203,7 +203,7 @@ private theorem exists_isClosed_opens_equalizer {T X S : Scheme.{u}}
       apply pullback.hom_ext <;>
         simp only [Category.assoc, pullback.lift_fst, pullback.lift_snd,
           pullback.diagonal_fst, pullback.diagonal_snd, Category.comp_id, ha, k, δ]
-    change k (a w) ∈ Set.range δ
+    show k (a w) ∈ Set.range δ
     exact ⟨(a ≫ f) w, (congrArg (fun a => a w) hk).symm⟩
 
 /-- An étale affine scheme over a field has finitely many sections.
@@ -215,23 +215,23 @@ private theorem finite_sections_etale_affine {X : Scheme.{u}} [IsAffine X]
     Finite {g : Spec (.of Ω) ⟶ X // g ≫ f = 𝟙 _} := by
   let e := X.isoSpec
   suffices h : Finite {g : Spec (.of Ω) ⟶ Spec Γ(X, ⊤) // g ≫ (e.inv ≫ f) = 𝟙 _} from
-    Finite.of_injective (fun g => (⟨g.val ≫ e.hom, by simp [g.property]⟩ :
+    Finite.of_injective (fun g => (⟨g.1 ≫ e.hom, by simp [g.2]⟩ :
       {g : Spec (.of Ω) ⟶ Spec Γ(X, ⊤) // g ≫ (e.inv ≫ f) = 𝟙 _}))
       fun a b h ↦ Subtype.ext ((cancel_mono e.hom).mp (congrArg Subtype.val h))
   let φ := Spec.homEquiv (e.inv ≫ f)
   have hf : Etale (Spec.map φ) := by
-    change Etale (Spec.map (Spec.homEquiv (e.inv ≫ f)))
+    show Etale (Spec.map (Spec.homEquiv (e.inv ≫ f)))
     simpa using (inferInstance : Etale (e.inv ≫ f))
   let := φ.hom.toAlgebra
   have : Algebra.Etale Ω Γ(X, ⊤) := (HasRingHomProperty.Spec_iff (P := @Etale)).mp hf
   have : Module.Finite Ω Γ(X, ⊤) := Algebra.FormallyUnramified.finite_of_free _ _
   let t (g : {g : Spec (.of Ω) ⟶ Spec Γ(X, ⊤) // g ≫ (e.inv ≫ f) = 𝟙 _}) :
       Γ(X, ⊤) →ₐ[Ω] Ω :=
-    { __ := (Spec.homEquiv g.val).hom
+    { __ := (Spec.homEquiv g.1).hom
       commutes' := by
         intro r
-        have hg := congrArg (fun k => Spec.homEquiv k) g.property
-        change ((Spec.homEquiv g.val).hom) (φ.hom r) = r
+        have hg := congrArg (fun k => Spec.homEquiv k) g.2
+        show ((Spec.homEquiv g.1).hom) (φ.hom r) = r
         simpa [φ] using congrArg (fun k => k.hom r) hg }
   exact Finite.of_injective t fun a b h ↦ Subtype.ext <| Spec.homEquiv.injective <| by
     ext r
@@ -248,11 +248,11 @@ private theorem finite_geometric_lifts {X S : Scheme.{u}} [IsAffine X]
   let Y := pullback f s
   have : Finite {g : Spec (.of Ω) ⟶ Y // g ≫ pullback.snd f s = 𝟙 _} :=
     finite_sections_etale_affine (pullback.snd f s)
-  refine Finite.of_injective (fun g => (⟨pullback.lift g.val (𝟙 _) (by simpa using g.property),
+  refine Finite.of_injective (fun g => (⟨pullback.lift g.1 (𝟙 _) (by simpa using g.2),
     pullback.lift_snd _ _ _⟩ : {g : Spec (.of Ω) ⟶ Y // g ≫ pullback.snd f s = 𝟙 _}))
     fun a b h ↦ Subtype.ext ?_
   exact (pullback.lift_fst _ _ _).symm.trans
-    ((congrArg (fun g => g.val ≫ pullback.fst f s) h).trans (pullback.lift_fst _ _ _))
+    ((congrArg (fun g => g.1 ≫ pullback.fst f s) h).trans (pullback.lift_fst _ _ _))
 
 /-! ### Lifting elements of a fibre along coverings and along clopens -/
 
@@ -268,7 +268,7 @@ on covering sieves. -/
 private theorem fiber_exists_of_jointlySurjective
     (p : (SmallEtale.topology B S hS).Point.{max u w}) {X : SmallEtale B S hS} {ι : Type*}
     (Y : ι → SmallEtale B S hS) (f : ∀ i, Y i ⟶ X)
-    (hc : ∀ x : X.obj.left.obj, ∃ i, x ∈ Set.range (B.inclusion.map (f i).hom.left))
+    (hc : ∀ x : X.obj.left.1, ∃ i, x ∈ Set.range (B.inclusion.map (f i).hom.left))
     (a : p.fiber.obj X) : ∃ i b, p.fiber.map (f i) b = a :=
   p.fiber_jointly_surjective_of_ofArrows f
     (SmallEtale.generate_ofArrows_mem_topology_of_jointlySurjective B S hS Y f hc) a
@@ -309,25 +309,25 @@ variable (s : GeometricPoint S)
 /-- A lift of a geometric point landing in an open subset factors through that open. -/
 private theorem geometricPointFiber_lift_of_mem (X : SmallEtale B S hS)
     (U : ((SmallEtale.toScheme B S hS).obj X).Opens)
-    (a : (geometricPointFiber B S hS s).obj X) (ha : a.val default ∈ U) :
+    (a : (geometricPointFiber B S hS s).obj X) (ha : a.1 default ∈ U) :
     ∃ b, (geometricPointFiber B S hS s).map (SmallEtale.openObjectι B S hS X U) b = a := by
-  have hr : Set.range a.val ⊆ Set.range U.ι := by
+  have hr : Set.range a.1 ⊆ Set.range U.ι := by
     rintro _ ⟨z, rfl⟩
-    exact ⟨⟨a.val z, by rwa [Subsingleton.elim z default]⟩, rfl⟩
-  let b := IsOpenImmersion.lift U.ι a.val hr
-  have hb : b ≫ U.ι = a.val := IsOpenImmersion.lift_fac _ _ _
+    exact ⟨⟨a.1 z, by rwa [Subsingleton.elim z default]⟩, rfl⟩
+  let b := IsOpenImmersion.lift U.ι a.1 hr
+  have hb : b ≫ U.ι = a.1 := IsOpenImmersion.lift_fac _ _ _
   have hι : (SmallEtale.toScheme B S hS).map (SmallEtale.openObjectι B S hS X U) = U.ι :=
     SmallEtale.openObjectι_map B S hS X U
   refine ⟨⟨b, ?_⟩, ?_⟩
-  · change b ≫ B.inclusion.map (SmallEtale.openObject B S hS X U).obj.hom = s.hom
+  · show b ≫ B.inclusion.map (SmallEtale.openObject B S hS X U).obj.hom = s.hom
     have hcomp : (SmallEtale.toScheme B S hS).map (SmallEtale.openObjectι B S hS X U) ≫
         B.inclusion.map X.obj.hom =
         B.inclusion.map (SmallEtale.openObject B S hS X U).obj.hom :=
       SmallEtale.toScheme_map_comp B S hS _
     rw [← hcomp, hι, ← Category.assoc, hb]
-    exact a.property
+    exact a.2
   · apply Subtype.ext
-    change b ≫ (SmallEtale.toScheme B S hS).map (SmallEtale.openObjectι B S hS X U) = a.val
+    show b ≫ (SmallEtale.toScheme B S hS).map (SmallEtale.openObjectι B S hS X U) = a.1
     rwa [hι]
 
 /-- A lift of a geometric point factors through a clopen of an object of the site or through its
@@ -342,7 +342,7 @@ private theorem geometricPointFiber_lift_or_lift_compl (X : SmallEtale B S hS)
           (SmallEtale.openObject B S hS X (opensCompl U hc)),
         (geometricPointFiber B S hS s).map
           (SmallEtale.openObjectι B S hS X (opensCompl U hc)) b = a := by
-  by_cases ha : a.val default ∈ U
+  by_cases ha : a.1 default ∈ U
   · exact Or.inl (geometricPointFiber_lift_of_mem B S hS s X U a ha)
   · exact Or.inr (geometricPointFiber_lift_of_mem B S hS s X _ a ha)
 
@@ -366,50 +366,50 @@ private theorem injective_of_natTo_geometricPointFiber
     Function.Injective (α X) := by
   have : IsAffine (B.inclusion.obj X.obj.left) := hX
   intro a b hab
-  let A : F.Elements := F.elementsMk X a
-  let D : F.Elements := F.elementsMk X b
+  let A : F.Elements := ⟨X, a⟩
+  let D : F.Elements := ⟨X, b⟩
   let T := IsCofiltered.min A D
   let f := IsCofiltered.minToLeft A D
   let g := IsCofiltered.minToRight A D
   let τ := SmallEtale.toScheme B S hS
-  have hfg : τ.map f.hom ≫ B.inclusion.map X.obj.hom =
-      τ.map g.hom ≫ B.inclusion.map X.obj.hom := by
+  have hfg : τ.map f.1 ≫ B.inclusion.map X.obj.hom =
+      τ.map g.1 ≫ B.inclusion.map X.obj.hom := by
     rw [SmallEtale.toScheme_map_comp, SmallEtale.toScheme_map_comp]
   obtain ⟨U, hc, heq, hmem⟩ := exists_isClosed_opens_equalizer
-    (τ.map f.hom) (τ.map g.hom) (B.inclusion.map X.obj.hom) hfg
-  have ht : (α T.obj T.val).val ≫ τ.map f.hom = (α T.obj T.val).val ≫ τ.map g.hom := by
-    have hf := hnat f.hom T.val
-    have hg := hnat g.hom T.val
-    rw [f.map_val] at hf
-    rw [g.map_val] at hg
+    (τ.map f.1) (τ.map g.1) (B.inclusion.map X.obj.hom) hfg
+  have ht : (α T.1 T.2).1 ≫ τ.map f.1 = (α T.1 T.2).1 ≫ τ.map g.1 := by
+    have hf := hnat f.1 T.2
+    have hg := hnat g.1 T.2
+    rw [f.2] at hf
+    rw [g.2] at hg
     exact congrArg Subtype.val (hf.trans (hab.trans hg.symm))
-  rcases hlift T.obj U hc T.val with ⟨c, hca⟩ | ⟨c, hca⟩
-  · have hf : SmallEtale.openObjectι B S hS T.obj U ≫ f.hom =
-        SmallEtale.openObjectι B S hS T.obj U ≫ g.hom := by
+  rcases hlift T.1 U hc T.2 with ⟨c, hca⟩ | ⟨c, hca⟩
+  · have hf : SmallEtale.openObjectι B S hS T.1 U ≫ f.1 =
+        SmallEtale.openObjectι B S hS T.1 U ≫ g.1 := by
       refine (SmallEtale.inclusion B S hS).map_injective
         (Over.OverMorphism.ext (B.inclusion.map_injective ?_))
-      change τ.map (SmallEtale.openObjectι B S hS T.obj U ≫ f.hom) =
-        τ.map (SmallEtale.openObjectι B S hS T.obj U ≫ g.hom)
+      show τ.map (SmallEtale.openObjectι B S hS T.1 U ≫ f.1) =
+        τ.map (SmallEtale.openObjectι B S hS T.1 U ≫ g.1)
       rw [Functor.map_comp, Functor.map_comp, SmallEtale.openObjectι_map]
       exact heq
     calc
-      a = F.map f.hom T.val := f.map_val.symm
-      _ = F.map (SmallEtale.openObjectι B S hS T.obj U ≫ f.hom) c := by
+      a = F.map f.1 T.2 := f.2.symm
+      _ = F.map (SmallEtale.openObjectι B S hS T.1 U ≫ f.1) c := by
           rw [Functor.map_comp_apply, hca]
-      _ = F.map (SmallEtale.openObjectι B S hS T.obj U ≫ g.hom) c := by rw [hf]
-      _ = b := by rw [Functor.map_comp_apply, hca, g.map_val]
-  · have hn := hnat (SmallEtale.openObjectι B S hS T.obj (opensCompl U hc)) c
+      _ = F.map (SmallEtale.openObjectι B S hS T.1 U ≫ g.1) c := by rw [hf]
+      _ = b := by rw [Functor.map_comp_apply, hca, g.2]
+  · have hn := hnat (SmallEtale.openObjectι B S hS T.1 (opensCompl U hc)) c
     rw [hca] at hn
-    have hval : (α _ c).val ≫
-        τ.map (SmallEtale.openObjectι B S hS T.obj (opensCompl U hc)) = (α T.obj T.val).val :=
+    have hval : (α _ c).1 ≫
+        τ.map (SmallEtale.openObjectι B S hS T.1 (opensCompl U hc)) = (α T.1 T.2).1 :=
       congrArg Subtype.val hn
-    have hmemU : ((α T.obj T.val).val) default ∈ U := hmem _ ht default
-    have hcompose : ((α T.obj T.val).val) default =
-        (opensCompl U hc).ι (((α _ c).val) default) := by
+    have hmemU : ((α T.1 T.2).1) default ∈ U := hmem _ ht default
+    have hcompose : ((α T.1 T.2).1) default =
+        (opensCompl U hc).ι (((α _ c).1) default) := by
       conv_lhs => rw [← hval]
       rw [SmallEtale.openObjectι_map, Scheme.Hom.comp_apply]
     rw [hcompose] at hmemU
-    exact absurd hmemU (((α _ c).val) default).property
+    exact absurd hmemU (((α _ c).1) default).2
 
 /-! ### Comparing the fibre with the lifts of a geometric point above the support -/
 
@@ -473,7 +473,7 @@ private theorem fiber_nonempty_of_mem_imageOpen
     (fun _ : PUnit.{u + 1} => X) (fun _ => etaleImageFactor B S hS X)
     (fun y => by
       refine ⟨PUnit.unit, ?_⟩
-      obtain ⟨z, hz⟩ := (show (y.val : S) ∈ Set.range (B.inclusion.map X.obj.hom) from y.property)
+      obtain ⟨z, hz⟩ := (show (y.1 : S) ∈ Set.range (B.inclusion.map X.obj.hom) from y.2)
       refine ⟨z, ?_⟩
       rw [show B.inclusion.map (etaleImageFactor B S hS X).hom.left =
         (SmallEtale.toScheme B S hS).map (etaleImageFactor B S hS X) from rfl,
@@ -483,7 +483,7 @@ private theorem fiber_nonempty_of_mem_imageOpen
         (smallEtaleImageOpen B S hS X).ι ((imageOpenLift B S hS X) z)
             = B.inclusion.map X.obj.hom z :=
           congrArg (fun k => k z) (imageOpenLift_ι_fac B S hS X)
-        _ = y.val := hz)
+        _ = y.1 := hz)
     (Classical.choice ((hx (smallEtaleImageOpen B S hS X)).mp hxX))
   exact ⟨b⟩
 
@@ -507,15 +507,15 @@ private theorem exists_natTo_geometricPointFiber
       ∀ {X Y} (f : X ⟶ Y) (a : p.fiber.obj X),
         (geometricPointFiber B S hS s).map f (c X a) = c Y (p.fiber.map f a) :=
   exists_natTrans_of_finite_cofinal p.fiber (geometricPointFiber B S hS s)
-    (fun a => IsAffine ((SmallEtale.toScheme B S hS).obj a.obj))
+    (fun a => IsAffine ((SmallEtale.toScheme B S hS).obj a.1))
     (fun a => by
       obtain ⟨b, hb, hba⟩ := exists_isAffine_refinement_fiber B S hS p a
       exact ⟨⟨b, hb⟩, hba⟩)
-    (fun b => finite_geometricPointFiber_obj B S hS s b.obj.obj b.property)
+    (fun b => finite_geometricPointFiber_obj B S hS s b.obj.1 b.property)
     (fun b => by
-      obtain ⟨y, hy⟩ := mem_imageOpen_of_fiber_nonempty B S hS p x hx b.obj.obj ⟨b.obj.val⟩
+      obtain ⟨y, hy⟩ := mem_imageOpen_of_fiber_nonempty B S hS p x hx b.obj.1 ⟨b.obj.2⟩
       obtain ⟨g, hg, -⟩ := Scheme.exists_fac_of_etale_of_isSepClosed
-        (B.inclusion.map b.obj.obj.obj.hom) s.hom y (hy.trans hs.symm)
+        (B.inclusion.map b.obj.1.obj.hom) s.hom y (hy.trans hs.symm)
       exact ⟨⟨g, hg⟩⟩)
 
 /-- Every étale neighbourhood of a geometric point above the support of a point of the site has
@@ -524,12 +524,12 @@ private theorem fiber_nonempty_of_geometricPointFiber_elements
     (p : (SmallEtale.topology B S hS).Point.{max u w}) (x : S)
     (hx : ∀ U : S.Opens, (x ∈ (U : Set S)) ↔ Nonempty ((openFiber B S hS p).obj U))
     (s : GeometricPoint S) (hsx : s.hom default = x)
-    (a : (geometricPointFiber B S hS s).Elements) : Nonempty (p.fiber.obj a.obj) := by
-  apply fiber_nonempty_of_mem_imageOpen B S hS p x hx a.obj
-  change x ∈ Set.range (B.inclusion.map a.obj.obj.hom).base
-  refine ⟨a.val.val default, ?_⟩
-  have h := congrArg (fun f => f default) a.val.property
-  change (a.val.val ≫ B.inclusion.map a.obj.obj.hom) default = s.hom default at h
+    (a : (geometricPointFiber B S hS s).Elements) : Nonempty (p.fiber.obj a.1) := by
+  apply fiber_nonempty_of_mem_imageOpen B S hS p x hx a.1
+  show x ∈ Set.range (B.inclusion.map a.1.obj.hom).base
+  refine ⟨a.2.1 default, ?_⟩
+  have h := congrArg (fun f => f default) a.2.2
+  change (a.2.1 ≫ B.inclusion.map a.1.obj.hom) default = s.hom default at h
   rw [Scheme.Hom.comp_apply] at h
   exact h.trans hsx
 
@@ -551,13 +551,13 @@ private theorem exists_fiber_equiv_geometricPointFiber
     injective_of_natTo_geometricPointFiber B S hS s p.fiber
       (fiber_lift_or_lift_compl B S hS p) α hαnat X hX
   obtain ⟨c, hc⟩ := exists_natTrans_of_finite_cofinal G p.fiber
-    (fun a => IsAffine ((SmallEtale.toScheme B S hS).obj a.obj))
+    (fun a => IsAffine ((SmallEtale.toScheme B S hS).obj a.1))
     (fun a => by
       obtain ⟨b, hb, hba⟩ := exists_isAffine_refinement_geometricPointFiber B S hS s a
       exact ⟨⟨b, hb⟩, hba⟩)
     (fun b => by
-      have := finite_geometricPointFiber_obj B S hS s b.obj.obj b.property
-      exact Finite.of_injective (α b.obj.obj) (hinj b.obj.obj b.property))
+      have := finite_geometricPointFiber_obj B S hS s b.obj.1 b.property
+      exact Finite.of_injective (α b.obj.1) (hinj b.obj.1 b.property))
     (fun b => fiber_nonempty_of_geometricPointFiber_elements B S hS p x hx s hs b.obj)
   have hbij (X : SmallEtale B S hS)
       (hX : IsAffine ((SmallEtale.toScheme B S hS).obj X)) : Function.Bijective (α X) := by
@@ -610,37 +610,37 @@ private def elementsEquivalenceOfFiberEquivs {C : Type u} [Category.{v} C]
     (he : ∀ {X Y} (f : X ⟶ Y) (a : F.obj X), G.map f (e X a) = e Y (F.map f a)) :
     F.Elements ≌ G.Elements where
   functor :=
-    { obj a := G.elementsMk a.obj (e a.obj a.val)
-      map {a b} f := ⟨f.hom, (he f.hom a.val).trans (congrArg (e b.obj) f.map_val)⟩
+    { obj a := ⟨a.1, e a.1 a.2⟩
+      map {a b} f := ⟨f.1, (he f.1 a.2).trans (congrArg (e b.1) f.2)⟩
       map_id a := rfl
       map_comp f g := rfl }
   inverse :=
-    { obj a := F.elementsMk a.obj ((e a.obj).symm a.val)
-      map {a b} f := ⟨f.hom, by
-        apply (e b.obj).injective
+    { obj a := ⟨a.1, (e a.1).symm a.2⟩
+      map {a b} f := ⟨f.1, by
+        apply (e b.1).injective
         rw [← he]
         simp⟩
       map_id a := rfl
       map_comp f g := rfl }
   unitIso := NatIso.ofComponents (fun a =>
-    Functor.Elements.isoMk (Iso.refl _) (by
-      change F.map (𝟙 a.obj) a.val = (e a.obj).symm (e a.obj a.val)
+    CategoryOfElements.isoMk _ _ (Iso.refl _) (by
+      change F.map (𝟙 a.1) a.2 = (e a.1).symm (e a.1 a.2)
       simp)) (by
       intro a b f
-      apply Functor.Elements.hom_ext
-      change f.hom ≫ 𝟙 _ = 𝟙 _ ≫ f.hom
+      apply CategoryOfElements.ext
+      change f.1 ≫ 𝟙 _ = 𝟙 _ ≫ f.1
       simp)
   counitIso := NatIso.ofComponents (fun a =>
-    Functor.Elements.isoMk (Iso.refl _) (by
-      change G.map (𝟙 a.obj) (e a.obj ((e a.obj).symm a.val)) = a.val
+    CategoryOfElements.isoMk _ _ (Iso.refl _) (by
+      change G.map (𝟙 a.1) (e a.1 ((e a.1).symm a.2)) = a.2
       simp)) (by
       intro a b f
-      apply Functor.Elements.hom_ext
-      change f.hom ≫ 𝟙 _ = 𝟙 _ ≫ f.hom
+      apply CategoryOfElements.ext
+      change f.1 ≫ 𝟙 _ = 𝟙 _ ≫ f.1
       simp)
   functor_unitIso_comp a := by
-    apply Functor.Elements.hom_ext
-    change (𝟙 a.obj) ≫ 𝟙 a.obj = 𝟙 a.obj
+    apply CategoryOfElements.ext
+    change (𝟙 a.1) ≫ 𝟙 a.1 = 𝟙 a.1
     simp
 
 /-- Equivalent fibre functors have naturally isomorphic presheaf stalk functors. The comparison
@@ -652,24 +652,24 @@ private noncomputable def presheafFiberIsoOfFiberIso
     [HasColimitsOfShape F.Elementsᵒᵖ (Type w)]
     [HasColimitsOfShape G.Elementsᵒᵖ (Type w)] :
     (Functor.whiskeringLeft F.Elementsᵒᵖ Cᵒᵖ (Type w)).obj
-        (Functor.Elements.π F).op ⋙ colim ≅
+        (CategoryOfElements.π F).op ⋙ colim ≅
       (Functor.whiskeringLeft G.Elementsᵒᵖ Cᵒᵖ (Type w)).obj
-        (Functor.Elements.π G).op ⋙ colim := by
+        (CategoryOfElements.π G).op ⋙ colim := by
   let E := elementsEquivalenceOfFiberEquivs e he
   let K := E.functor.op
-  have hK : K ⋙ (Functor.Elements.π G).op = (Functor.Elements.π F).op := rfl
+  have hK : K ⋙ (CategoryOfElements.π G).op = (CategoryOfElements.π F).op := rfl
   have : K.Final := Functor.final_equivalence_comp (𝟭 _) K
-  let H := (Functor.whiskeringLeft G.Elementsᵒᵖ Cᵒᵖ (Type w)).obj (Functor.Elements.π G).op
+  let H := (Functor.whiskeringLeft G.Elementsᵒᵖ Cᵒᵖ (Type w)).obj (CategoryOfElements.π G).op
   let HK := (Functor.whiskeringLeft F.Elementsᵒᵖ G.Elementsᵒᵖ (Type w)).obj K
   have hH : H ⋙ HK =
       (Functor.whiskeringLeft F.Elementsᵒᵖ Cᵒᵖ (Type w)).obj
-        (K ⋙ (Functor.Elements.π G).op) := rfl
+        (K ⋙ (CategoryOfElements.π G).op) := rfl
   have hcomp := congrArg
     (fun q : F.Elementsᵒᵖ ⥤ Cᵒᵖ =>
       (Functor.whiskeringLeft F.Elementsᵒᵖ Cᵒᵖ (Type w)).obj q ⋙ colim) hK
   have hsrc : (H ⋙ HK) ⋙ colim =
       (Functor.whiskeringLeft F.Elementsᵒᵖ Cᵒᵖ (Type w)).obj
-        (Functor.Elements.π F).op ⋙ colim := by
+        (CategoryOfElements.π F).op ⋙ colim := by
     rw [hH, hcomp]
   exact (eqToIso hsrc).symm ≪≫ Functor.associator H HK colim ≪≫
     Functor.isoWhiskerLeft H (Functor.Final.colimIso K)
@@ -684,10 +684,10 @@ private noncomputable def sheafFiberIsoOfFiberIso
     [HasColimitsOfShape G.Elementsᵒᵖ (Type w)] :
     sheafToPresheaf J (Type w) ⋙
         ((Functor.whiskeringLeft F.Elementsᵒᵖ Cᵒᵖ (Type w)).obj
-          (Functor.Elements.π F).op ⋙ colim) ≅
+          (CategoryOfElements.π F).op ⋙ colim) ≅
       sheafToPresheaf J (Type w) ⋙
         ((Functor.whiskeringLeft G.Elementsᵒᵖ Cᵒᵖ (Type w)).obj
-          (Functor.Elements.π G).op ⋙ colim) :=
+          (CategoryOfElements.π G).op ⋙ colim) :=
   Functor.isoWhiskerLeft (sheafToPresheaf J (Type w)) (presheafFiberIsoOfFiberIso e he)
 
 /-- **Stacks 04HU, part (2).** Every point of the small étale topos of `S` has the geometric
@@ -706,7 +706,7 @@ public theorem exists_geometricPoint_inverseImage_iso
       Nonempty (p.inverseImage ≅
         sheafToPresheaf (SmallEtale.topology B S hS) (Type (u + 1)) ⋙
           (Functor.whiskeringLeft _ _ _).obj
-            (Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙
+            (CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙
           colim) := by
   obtain ⟨Φ, hΦ⟩ := p.exists_sitePoint_fiber_eq
   obtain ⟨s, e, he⟩ := exists_fiber_equiv_geometricPointFiber.{u, u + 1} B S hS Φ

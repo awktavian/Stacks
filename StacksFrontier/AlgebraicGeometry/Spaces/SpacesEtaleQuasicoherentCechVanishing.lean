@@ -181,12 +181,9 @@ theorem chartStructureRingHom_apply (V : SmallEtale B S hS Y.obj)
 /-- **The sections of `ℳ` over a chart are a module over the coordinate ring of the chart's
 scheme**, by restriction of scalars along
 `AlgebraicGeometry.Space.SmallEtale.chartStructureRingHom`. -/
-@[instance_reducible]
-def moduleChartSections (V : SmallEtale B S hS Y.obj) :
+instance moduleChartSections (V : SmallEtale B S hS Y.obj) :
     Module (Γ(chartScheme V, ⊤) : Type u) (chartSections B S hS Y M V) :=
   Module.compHom _ (chartStructureRingHom B S hS Y V)
-
-attribute [local instance] AlgebraicGeometry.Space.SmallEtale.moduleChartSections
 
 /-- A section of the coordinate ring acts on sections of `ℳ` over a chart through
 `chartStructureRingHom`. -/
@@ -218,7 +215,7 @@ theorem chartSectionsRestrict_comp {V V' V'' : SmallEtale B S hS Y.obj} (g : V' 
     (h : V'' ⟶ V') (m : chartSections B S hS Y M V) :
     chartSectionsRestrict B S hS Y M h (chartSectionsRestrict B S hS Y M g m) =
       chartSectionsRestrict B S hS Y M (h ≫ g) m := by
-  change ((comparisonCoefficients B S hS Y M).map g.op ≫
+  show ((comparisonCoefficients B S hS Y M).map g.op ≫
     (comparisonCoefficients B S hS Y M).map h.op) m = _
   rw [← (comparisonCoefficients B S hS Y M).map_comp, ← op_comp]
   rfl
@@ -396,13 +393,10 @@ abbrev sliceAlg (Zo : (Over W)ᵒᵖ) : CommAlgCat.{u} (ULift.{u}
     ((sliceToOver B S hS Y.obj W).obj Zo.unop)).unop
 
 /-- The module structure on the sections, in the coordinate-algebra spelling. -/
-@[instance_reducible]
-def moduleSliceAlgChartSections (Zo : (Over W)ᵒᵖ) :
+instance moduleSliceAlgChartSections (Zo : (Over W)ᵒᵖ) :
     Module (sliceAlg (B := B) (S := S) (hS := hS) (Y := Y) Zo : Type u)
       (chartSections B S hS Y M Zo.unop.left) :=
   moduleChartSections B S hS Y M Zo.unop.left
-
-attribute [local instance] AlgebraicGeometry.Space.SmallEtale.moduleSliceAlgChartSections
 
 /-- The bilinear data of the comparison: `(a, x) ↦ a • x|_V`. -/
 def baseChangeBilin (Zo : (Over W)ᵒᵖ) :
@@ -561,8 +555,6 @@ theorem isIso_baseChangeComparisonApp (hY : IsAlgebraicSpace B S hS Y.obj)
     (bijective_baseChangeComparisonApp B S hS Y M hY hM Zo hZ)
 
 end Slice
-
-attribute [local instance] AlgebraicGeometry.Space.SmallEtale.moduleSliceAlgChartSections
 
 /-! ### The Čech vanishing -/
 

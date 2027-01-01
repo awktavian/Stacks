@@ -62,14 +62,14 @@ or beyond `a`, the slice over `j` of the opposite of the upper set `{i // a ≤ 
 over `j` of the opposite of the whole preorder: every index at or beyond `j` is at or beyond
 `a`. The functor is `CategoryTheory.Over.post` of the inclusion. -/
 def overOpSubtypeGeEquivalence {I : Type u} [Preorder I] (a : I) (j : {i : I // a ≤ i}ᵒᵖ) :
-    Over j ≌ Over (op j.unop.val) :=
+    Over j ≌ Over (op j.unop.1) :=
   CategoryTheory.Equivalence.mk (Over.post (Subtype.mono_coe fun i => a ≤ i).functor.op)
-    { obj k := Over.mk (X := j) (Y := op ⟨k.left.unop, j.unop.property.trans (leOfHom k.hom.unop)⟩)
-        (homOfLE (show j.unop ≤ ⟨k.left.unop, j.unop.property.trans (leOfHom k.hom.unop)⟩ from
+    { obj k := Over.mk (X := j) (Y := op ⟨k.left.unop, j.unop.2.trans (leOfHom k.hom.unop)⟩)
+        (homOfLE (show j.unop ≤ ⟨k.left.unop, j.unop.2.trans (leOfHom k.hom.unop)⟩ from
           leOfHom k.hom.unop)).op
       map {k l} f := Over.homMk (homOfLE
-        (show (⟨l.left.unop, j.unop.property.trans (leOfHom l.hom.unop)⟩ : {i : I // a ≤ i}) ≤
-          ⟨k.left.unop, j.unop.property.trans (leOfHom k.hom.unop)⟩ from leOfHom f.left.unop)).op
+        (show (⟨l.left.unop, j.unop.2.trans (leOfHom l.hom.unop)⟩ : {i : I // a ≤ i}) ≤
+          ⟨k.left.unop, j.unop.2.trans (leOfHom k.hom.unop)⟩ from leOfHom f.left.unop)).op
       map_id _ := rfl
       map_comp _ _ := rfl }
     (NatIso.ofComponents (fun k => Over.isoMk (Iso.refl _)) (fun _ => rfl))
@@ -112,16 +112,6 @@ end LimitInSite
 namespace Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
-without this shortcut). -/
-instance hasPullbacks_presheaf_baseChangeLimits :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-instance (priority := high) hasPullback_presheaf_baseChangeLimits
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
 
 /-- **The convention passes along an identification of diagrams of base changes.** If the
 slice over `i` is equivalent to the slice over `i'` by `e`, and the diagram of base changes of

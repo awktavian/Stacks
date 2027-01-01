@@ -131,13 +131,13 @@ theorem cycleCoeffOfClosedSubspace_eq_cycleAssociatedToClosedSubscheme_chart
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X) (v : chartScheme V)
     (hv : chartSchemeToPoints D.site D.base D.base_mem X V v =
       Z.ambientGenericPoint D.site D.base D.base_mem) :
-    haveI := locallyOfFiniteType_id_chartChowSituation D sX hX V hs
-    haveI := isClosedImmersion_closedSubspaceBaseChangeChartProj D.site D.base D.base_mem
+    haveI hft := locallyOfFiniteType_id_chartChowSituation D sX hX V hs
+    haveI hci := isClosedImmersion_closedSubspaceBaseChangeChartProj D.site D.base D.base_mem
       hX.1 Y hY V
     cycleCoeffOfClosedSubspace D sX hX Y hY k γ Z =
       (Stacks.Chow.cycleAssociatedToClosedSubscheme (chartChowSituation D sX hX V hs)
         (𝟙 (chartScheme V))
-        (closedSubspaceBaseChangeChartProj D.site D.base D.base_mem hX.1 Y hY V) k).val v := by
+        (closedSubspaceBaseChangeChartProj D.site D.base D.base_mem hX.1 Y hY V) k).1 v := by
   classical
   have hft := locallyOfFiniteType_id_chartChowSituation D sX hX V hs
   have hci := isClosedImmersion_closedSubspaceBaseChangeChartProj D.site D.base D.base_mem
@@ -198,12 +198,12 @@ theorem cycleCoeffOfClosedSubspace_eq_cycleAssociatedToClosedSubscheme_chart
       · -- no lift of `v` is a generic point, so both coefficients vanish
         have hnone : ¬ ∃ ξ : genericPoints
             (chartScheme (closedSubspaceBaseChangeChart D.site D.base D.base_mem hX.1 Y hY V)),
-            closedSubspaceBaseChangeChartProj D.site D.base D.base_mem hX.1 Y hY V ξ.val = v ∧
+            closedSubspaceBaseChangeChartProj D.site D.base D.base_mem hX.1 Y hY V ξ.1 = v ∧
               Stacks.Chow.relativeDimension (chartChowSituation D sX hX V hs).dimensionFunction
                 (𝟙 (chartScheme V)) v = k := by
           rintro ⟨ξ, hξ, -⟩
           refine hgen ((mem_genericPoints_iff_of_chartSchemeToPoints_eq D.site D.base D.base_mem
-            ⟨Y.toFunctor, hY.1⟩ hYLN _ _ ξ.val y ?_).mp ξ.property)
+            ⟨Y.toFunctor, hY.1⟩ hYLN _ _ ξ.1 y ?_).mp ξ.2)
           exact hemb.injective (by rw [← hcomm, ← hcomm, hξ, hy])
         rw [Stacks.Chow.cycleAssociatedToClosedSubscheme_apply_eq_zero
           (chartChowSituation D sX hX V hs) (𝟙 (chartScheme V)) _ k v hnone,
@@ -228,7 +228,7 @@ theorem cycleCoeffOfClosedSubspace_eq_cycleAssociatedToClosedSubscheme_chart
         hX.1 Z (isClosed_subspacePointSet_of_isClosedSubspace D hX.1 Y hY) ?_)
       rw [← hv, ← hξ,
         chartSchemeToPoints_closedSubspaceBaseChangeChartProj D.site D.base D.base_mem
-          hX.1 Y hY V ξ.val]
+          hX.1 Y hY V ξ.1]
       exact ⟨_, rfl⟩
   · -- the δ-dimension condition fails on both sides
     rw [cycleCoeffOfClosedSubspace, ite_eq_right hk,

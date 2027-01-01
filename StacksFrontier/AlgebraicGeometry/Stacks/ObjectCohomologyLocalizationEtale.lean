@@ -277,8 +277,8 @@ variable (S : Scheme.{u}) (hS : B.Contains S)
   (x : 𝒳)
 
 /-- The scheme an object of `𝒳` lies over is contained in the big étale site carried by `B`. -/
-theorem toBigEtaleSite_contains_left : B.toBigEtaleSite.Contains (p.obj x).left.obj :=
-  (p.obj x).left.property
+theorem toBigEtaleSite_contains_left : B.toBigEtaleSite.Contains (p.obj x).left.1 :=
+  (p.obj x).left.2
 
 /-- The inverse image `x^{-1}F` of an étale sheaf on `𝒳`, restricted to the small étale site of
 `U`, has the underlying presheaf of Stacks 06W1: the restriction `F|_{U_{étale}}`
@@ -291,13 +291,13 @@ def objectInverseImageSmallEtaleIso :
     haveI := isDenseSubsite_overPost B S hS p hp B.etaleTopology x
     haveI := isEquivalence_overPost B S hS p hp x
     objectInverseImage B S hS p B.etaleTopology x ⋙
-        smallEtaleSheafRestriction.{u, max v w} B (p.obj x).left.obj
+        smallEtaleSheafRestriction.{u, max v w} B (p.obj x).left.1
           (toBigEtaleSite_contains_left B S hS p x) ⋙
           sheafToPresheaf _ AddCommGrpCat.{max v w (u + 1)} ≅
       sheafToPresheaf (associatedTopology B S hS p B.etaleTopology)
           AddCommGrpCat.{max v w (u + 1)} ⋙
         (Functor.whiskeringLeft _ _ AddCommGrpCat.{max v w (u + 1)}).obj
-          ((smallEtaleInclusion B B.toBigEtaleSite rfl (p.obj x).left.obj
+          ((smallEtaleInclusion B B.toBigEtaleSite rfl (p.obj x).left.1
             (toBigEtaleSite_contains_left B S hS p x)).op ⋙
             (Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).inv.op ⋙ (Over.forget x).op) :=
   haveI := Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{max v w, w, u + 1}
@@ -314,8 +314,7 @@ def objectInverseImageSmallEtaleIso :
         ((associatedTopology B S hS p B.etaleTopology).over x) (B.etaleTopology.over (p.obj x).left)
         (Over.post (X := x) (p ⋙ Over.forget (B.obj hS))))
       ((Functor.whiskeringLeft _ _ AddCommGrpCat.{max v w (u + 1)}).obj
-        (smallEtaleInclusionOver B (p.obj x).left.obj
-            (toBigEtaleSite_contains_left B S hS p x)).op))
+        (smallEtaleInclusionOver B (p.obj x).left.1 (toBigEtaleSite_contains_left B S hS p x)).op))
 
 /-- **The restriction `F|_{U_{étale}}` of Stacks 06W1, as a functor on abelian sheaves.** An
 abelian sheaf `F` on `𝒳_{étale}` is sent to the abelian sheaf on the small étale site of the scheme
@@ -325,7 +324,7 @@ it is isomorphic to the restriction of `x^{-1}F`
 (`AlgebraicGeometry.Stack.objectInverseImageSmallEtaleIso`). -/
 def objectSmallEtaleRestriction :
     Sheaf (associatedTopology B S hS p B.etaleTopology) AddCommGrpCat.{max v w (u + 1)} ⥤
-      Sheaf (SmallEtale.topology B.toBigEtaleSite (p.obj x).left.obj
+      Sheaf (SmallEtale.topology B.toBigEtaleSite (p.obj x).left.1
         (toBigEtaleSite_contains_left B S hS p x)) AddCommGrpCat.{max v w (u + 1)} :=
   haveI := Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{max v w, w, u + 1}
     (J := (associatedTopology B S hS p B.etaleTopology).over x)
@@ -336,12 +335,11 @@ def objectSmallEtaleRestriction :
   { obj F := ⟨restrictToSmallEtale B B.toBigEtaleSite rfl S hS p hp x F.obj,
       (Presheaf.isSheaf_of_iso_iff ((objectInverseImageSmallEtaleIso B S hS p hp x).app F)).1
         ((objectInverseImage B S hS p B.etaleTopology x ⋙
-          smallEtaleSheafRestriction.{u, max v w} B (p.obj x).left.obj
-            (toBigEtaleSite_contains_left B S hS p x)).obj F).property⟩
-    map f := ObjectProperty.homMk
-      (Functor.whiskerLeft ((smallEtaleInclusion B B.toBigEtaleSite rfl (p.obj x).left.obj
+          smallEtaleSheafRestriction.{u, max v w} B (p.obj x).left.1
+            (toBigEtaleSite_contains_left B S hS p x)).obj F).cond⟩
+    map f := ⟨Functor.whiskerLeft ((smallEtaleInclusion B B.toBigEtaleSite rfl (p.obj x).left.1
       (toBigEtaleSite_contains_left B S hS p x)).op ⋙
-        (Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).inv.op ⋙ (Over.forget x).op) f.hom) }
+        (Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).inv.op ⋙ (Over.forget x).op) f.hom⟩ }
 
 /-- The restriction of `x^{-1}F` to the small étale site of `U` is the restriction
 `F|_{U_{étale}}` of Stacks 06W1, naturally in the abelian sheaf `F`. -/
@@ -352,7 +350,7 @@ def objectInverseImageSmallEtaleSheafIso :
       (J := B.etaleTopology.over (p.obj x).left)
     haveI := isDenseSubsite_overPost B S hS p hp B.etaleTopology x
     objectInverseImage B S hS p B.etaleTopology x ⋙
-        smallEtaleSheafRestriction.{u, max v w} B (p.obj x).left.obj
+        smallEtaleSheafRestriction.{u, max v w} B (p.obj x).left.1
           (toBigEtaleSite_contains_left B S hS p x) ≅
       objectSmallEtaleRestriction B S hS p hp x :=
   haveI := Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{max v w, w, u + 1}
@@ -390,25 +388,25 @@ def etaleCohomologyOverObjectIso (n : ℕ) :
     haveI := Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{max v w, w, u + 1}
       (J := (associatedTopology B S hS p B.etaleTopology).over x)
     haveI := Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{u + 1, u, max v w}
-      (J := SmallEtale.topology B.toBigEtaleSite (p.obj x).left.obj
+      (J := SmallEtale.topology B.toBigEtaleSite (p.obj x).left.1
         (toBigEtaleSite_contains_left B S hS p x))
     haveI := Stacks.Cohomology.SiteModules.site_hasExt_addCommGrp.{max v w, w, u + 1}
       (J := (associatedTopology B S hS p B.etaleTopology).over x)
     haveI := Stacks.Cohomology.SiteModules.site_hasExt_addCommGrp.{u + 1, u, max v w}
-      (J := SmallEtale.topology B.toBigEtaleSite (p.obj x).left.obj
+      (J := SmallEtale.topology B.toBigEtaleSite (p.obj x).left.1
         (toBigEtaleSite_contains_left B S hS p x))
     (associatedTopology B S hS p B.etaleTopology).overPullback
         AddCommGrpCat.{max v w (u + 1)} x ⋙
         Sheaf.functorH ((associatedTopology B S hS p B.etaleTopology).over x) n ≅
       objectSmallEtaleRestriction B S hS p hp x ⋙
-        Sheaf.functorH (SmallEtale.topology B.toBigEtaleSite (p.obj x).left.obj
+        Sheaf.functorH (SmallEtale.topology B.toBigEtaleSite (p.obj x).left.1
           (toBigEtaleSite_contains_left B S hS p x)) n :=
   haveI := Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{u + 1, u, max v w}
     (J := B.etaleTopology.over (p.obj x).left)
   haveI := isDenseSubsite_overPost B S hS p hp B.etaleTopology x
   cohomologyOverObjectIso B S hS p hp B.etaleTopology x n ≪≫
     Functor.isoWhiskerLeft _
-      (bigSmallEtaleCohomologyIso.{u, max v w} B (p.obj x).left.obj
+      (bigSmallEtaleCohomologyIso.{u, max v w} B (p.obj x).left.1
         (toBigEtaleSite_contains_left B S hS p x) n).symm ≪≫
     (Functor.associator _ _ _).symm ≪≫
     Functor.isoWhiskerRight (objectInverseImageSmallEtaleSheafIso B S hS p hp x) _
@@ -419,15 +417,15 @@ def etaleCohomologyOverObjectIso (n : ℕ) :
 restriction to `U_{étale}` of the structure sheaf of the big étale site of `U`, so that its ring
 of sections over `V → U` étale is `Γ(V, O_V)` (lifted to the universe of the modules). -/
 abbrev objectSmallEtaleRing :
-    Sheaf (SmallEtale.topology B.toBigEtaleSite (p.obj x).left.obj
+    Sheaf (SmallEtale.topology B.toBigEtaleSite (p.obj x).left.1
       (toBigEtaleSite_contains_left B S hS p x)) RingCat.{max u v w (u + 1)} :=
-  haveI := smallEtaleInclusionOver_isContinuous B (p.obj x).left.obj
+  haveI := smallEtaleInclusionOver_isContinuous B (p.obj x).left.1
     (toBigEtaleSite_contains_left B S hS p x)
-  ((smallEtaleInclusionOver B (p.obj x).left.obj
+  ((smallEtaleInclusionOver B (p.obj x).left.1
       (toBigEtaleSite_contains_left B S hS p x)).sheafPushforwardContinuous
     RingCat.{max u v w (u + 1)} _ _).obj
-    (baseRingStructureSheafLift.{u, max v w} B B.etaleTopology (etaleTopology_le_topology B)
-      (p.obj x).left.obj (p.obj x).left.property)
+    (baseRingStructureSheafLift.{u, v, w} B B.etaleTopology (etaleTopology_le_topology B)
+      (p.obj x).left.1 (p.obj x).left.2)
 
 /-- **The restriction `F|_{U_{étale}}` of a sheaf of `O_𝒳`-modules on `𝒳_{étale}`**: the inverse
 image `x^{-1}F` (`AlgebraicGeometry.Stack.objectModuleInverseImage`), a module over the
@@ -439,11 +437,11 @@ noncomputable abbrev objectSmallEtaleModuleRestriction :
         (ringStructureSheaf.{u, v, w, u + 1} B S hS p hp B.etaleTopology
           (etaleTopology_le_topology B)) ⥤
       SheafOfModules.{max u v w (u + 1)} (objectSmallEtaleRing B S hS p x) :=
-  haveI := smallEtaleInclusionOver_isContinuous B (p.obj x).left.obj
+  haveI := smallEtaleInclusionOver_isContinuous B (p.obj x).left.1
     (toBigEtaleSite_contains_left B S hS p x)
   objectModuleInverseImage B S hS p hp B.etaleTopology x (etaleTopology_le_topology B) ⋙
     SheafOfModules.pushforward.{max u v w (u + 1)}
-      (F := smallEtaleInclusionOver B (p.obj x).left.obj (toBigEtaleSite_contains_left B S hS p x))
+      (F := smallEtaleInclusionOver B (p.obj x).left.1 (toBigEtaleSite_contains_left B S hS p x))
       (𝟙 (objectSmallEtaleRing B S hS p x))
 
 /-- **The underlying abelian sheaf of `F|_{U_{étale}}`** is the restriction of Stacks 06W1 of the
@@ -459,24 +457,24 @@ def objectSmallEtaleModuleRestrictionToSheafIso :
   haveI := Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{u + 1, u, max v w}
     (J := B.etaleTopology.over (p.obj x).left)
   haveI := isDenseSubsite_overPost B S hS p hp B.etaleTopology x
-  haveI := smallEtaleInclusionOver_isContinuous B (p.obj x).left.obj
+  haveI := smallEtaleInclusionOver_isContinuous B (p.obj x).left.1
     (toBigEtaleSite_contains_left B S hS p x)
   let κ := Stacks.Cohomology.SiteEquivalence.moduleRestrictionEquivalenceInverseCompToSheafIso
     ((associatedTopology B S hS p B.etaleTopology).over x) (B.etaleTopology.over (p.obj x).left)
     (Over.post (X := x) (p ⋙ Over.forget (B.obj hS)))
-    (baseRingStructureSheafLift.{u, max v w} B B.etaleTopology (etaleTopology_le_topology B)
-      (p.obj x).left.obj (p.obj x).left.property)
-  let R := smallEtaleSheafRestriction.{u, max v w} B (p.obj x).left.obj
+    (baseRingStructureSheafLift.{u, v, w} B B.etaleTopology (etaleTopology_le_topology B)
+      (p.obj x).left.1 (p.obj x).left.2)
+  let R := smallEtaleSheafRestriction.{u, max v w} B (p.obj x).left.1
     (toBigEtaleSite_contains_left B S hS p x)
   let O := ringStructureSheaf.{u, v, w, u + 1} B S hS p hp B.etaleTopology
     (etaleTopology_le_topology B)
   let M := objectModuleInverseImage B S hS p hp B.etaleTopology x (etaleTopology_le_topology B)
   let Pm := SheafOfModules.pushforward.{max u v w (u + 1)}
-    (F := smallEtaleInclusionOver B (p.obj x).left.obj (toBigEtaleSite_contains_left B S hS p x))
+    (F := smallEtaleInclusionOver B (p.obj x).left.1 (toBigEtaleSite_contains_left B S hS p x))
     (𝟙 (objectSmallEtaleRing B S hS p x))
   let T := SheafOfModules.toSheaf (objectSmallEtaleRing B S hS p x)
-  let T' := SheafOfModules.toSheaf (baseRingStructureSheafLift.{u, max v w} B B.etaleTopology
-    (etaleTopology_le_topology B) (p.obj x).left.obj (p.obj x).left.property)
+  let T' := SheafOfModules.toSheaf (baseRingStructureSheafLift.{u, v, w} B B.etaleTopology
+    (etaleTopology_le_topology B) (p.obj x).left.1 (p.obj x).left.2)
   let T'' := SheafOfModules.toSheaf (O.over x)
   let Ov := SheafOfModules.overFunctor O x
   let Pi := (Functor.IsDenseSubsite.sheafEquiv
@@ -485,8 +483,8 @@ def objectSmallEtaleModuleRestrictionToSheafIso :
   let Ei := (Stacks.DenseSubsiteModules.moduleRestrictionEquivalence
     ((associatedTopology B S hS p B.etaleTopology).over x) (B.etaleTopology.over (p.obj x).left)
     (Over.post (X := x) (p ⋙ Over.forget (B.obj hS)))
-    (baseRingStructureSheafLift.{u, max v w} B B.etaleTopology (etaleTopology_le_topology B)
-      (p.obj x).left.obj (p.obj x).left.property)).inverse
+    (baseRingStructureSheafLift.{u, v, w} B B.etaleTopology (etaleTopology_le_topology B)
+      (p.obj x).left.1 (p.obj x).left.2)).inverse
   have h₁ : Pm ⋙ T = T' ⋙ R := rfl
   have h₂ : Ov ⋙ T'' = SheafOfModules.toSheaf O ⋙
       (associatedTopology B S hS p B.etaleTopology).overPullback
@@ -535,30 +533,30 @@ def etaleModuleCohomologyOverObjectIso (n : ℕ) :
             (etaleTopology_le_topology B)).over x) n ≅
       objectSmallEtaleModuleRestriction B S hS p hp x ⋙
         Stacks.Cohomology.BiggerSiteModules.moduleFunctorH.{max v w, u, u + 1}
-          (SmallEtale.topology B.toBigEtaleSite (p.obj x).left.obj
+          (SmallEtale.topology B.toBigEtaleSite (p.obj x).left.1
             (toBigEtaleSite_contains_left B S hS p x))
           (objectSmallEtaleRing B S hS p x) n :=
-  haveI := smallEtaleInclusionOver_isContinuous B (p.obj x).left.obj
+  haveI := smallEtaleInclusionOver_isContinuous B (p.obj x).left.1
     (toBigEtaleSite_contains_left B S hS p x)
   moduleCohomologyOverObjectIso B S hS p hp B.etaleTopology x (etaleTopology_le_topology B) n ≪≫
     Functor.isoWhiskerLeft
       (objectModuleInverseImage B S hS p hp B.etaleTopology x (etaleTopology_le_topology B))
       (Stacks.Cohomology.ModuleAbelianComparison.moduleFunctorHIsoOfIsTerminal.{max v w, u, u + 1}
           (B.etaleTopology.over (p.obj x).left)
-          (baseRingStructureSheafLift.{u, max v w} B B.etaleTopology (etaleTopology_le_topology B)
-            (p.obj x).left.obj (p.obj x).left.property) Over.mkIdTerminal n ≪≫
+          (baseRingStructureSheafLift.{u, v, w} B B.etaleTopology (etaleTopology_le_topology B)
+            (p.obj x).left.1 (p.obj x).left.2) Over.mkIdTerminal n ≪≫
         Functor.isoWhiskerLeft _
-          (bigSmallEtaleCohomologyIso.{u, max v w} B (p.obj x).left.obj
+          (bigSmallEtaleCohomologyIso.{u, max v w} B (p.obj x).left.1
             (toBigEtaleSite_contains_left B S hS p x) n).symm ≪≫
         (Functor.associator _ _ _).symm ≪≫
         Functor.isoWhiskerLeft
           (SheafOfModules.pushforward.{max u v w (u + 1)}
-            (F := smallEtaleInclusionOver B (p.obj x).left.obj
+            (F := smallEtaleInclusionOver B (p.obj x).left.1
               (toBigEtaleSite_contains_left B S hS p x))
             (𝟙 (objectSmallEtaleRing B S hS p x)))
           (Stacks.Cohomology.ModuleAbelianComparison.moduleFunctorHIsoOfIsTerminal.{max v w, u,
             u + 1} _ (objectSmallEtaleRing B S hS p x)
-            (SmallEtale.finalIsTerminal B.toBigEtaleSite (p.obj x).left.obj
+            (SmallEtale.finalIsTerminal B.toBigEtaleSite (p.obj x).left.1
               (toBigEtaleSite_contains_left B S hS p x)) n).symm) ≪≫
     (Functor.associator _ _ _).symm
 
@@ -622,25 +620,25 @@ def cohomologyOverObjectComparison (τ : SiteKind) (n : ℕ) :
             (B.baseTopology_le_topology τ) ⋙
           Stacks.Cohomology.BiggerSiteModules.moduleFunctorH.{max v w, u, u + 1}
             ((B.baseTopology τ).over (p.obj x).left)
-            (baseRingStructureSheafLift.{u, max v w} B (B.baseTopology τ)
-              (B.baseTopology_le_topology τ) (p.obj x).left.obj (p.obj x).left.property) n) ×
+            (baseRingStructureSheafLift.{u, v, w} B (B.baseTopology τ)
+              (B.baseTopology_le_topology τ) (p.obj x).left.1 (p.obj x).left.2) n) ×
     (τ = .etale →
       (
         haveI := Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{max v w, w, u + 1}
           (J := (associatedTopology B S hS p B.etaleTopology).over x)
         haveI := Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{u + 1, u, max v w}
-          (J := SmallEtale.topology B.toBigEtaleSite (p.obj x).left.obj
+          (J := SmallEtale.topology B.toBigEtaleSite (p.obj x).left.1
             (toBigEtaleSite_contains_left B S hS p x))
         haveI := Stacks.Cohomology.SiteModules.site_hasExt_addCommGrp.{max v w, w, u + 1}
           (J := (associatedTopology B S hS p B.etaleTopology).over x)
         haveI := Stacks.Cohomology.SiteModules.site_hasExt_addCommGrp.{u + 1, u, max v w}
-          (J := SmallEtale.topology B.toBigEtaleSite (p.obj x).left.obj
+          (J := SmallEtale.topology B.toBigEtaleSite (p.obj x).left.1
             (toBigEtaleSite_contains_left B S hS p x))
         (associatedTopology B S hS p B.etaleTopology).overPullback
             AddCommGrpCat.{max v w (u + 1)} x ⋙
             Sheaf.functorH ((associatedTopology B S hS p B.etaleTopology).over x) n ≅
           objectSmallEtaleRestriction B S hS p hp x ⋙
-            Sheaf.functorH (SmallEtale.topology B.toBigEtaleSite (p.obj x).left.obj
+            Sheaf.functorH (SmallEtale.topology B.toBigEtaleSite (p.obj x).left.1
               (toBigEtaleSite_contains_left B S hS p x)) n) ×
       (
         SheafOfModules.overFunctor (ringStructureSheaf.{u, v, w, u + 1} B S hS p hp
@@ -651,7 +649,7 @@ def cohomologyOverObjectComparison (τ : SiteKind) (n : ℕ) :
                 (etaleTopology_le_topology B)).over x) n ≅
           objectSmallEtaleModuleRestriction B S hS p hp x ⋙
             Stacks.Cohomology.BiggerSiteModules.moduleFunctorH.{max v w, u, u + 1}
-              (SmallEtale.topology B.toBigEtaleSite (p.obj x).left.obj
+              (SmallEtale.topology B.toBigEtaleSite (p.obj x).left.1
                 (toBigEtaleSite_contains_left B S hS p x))
               (objectSmallEtaleRing B S hS p x) n)) :=
   ⟨cohomologyOverObjectIso B S hS p hp (B.baseTopology τ) x n,

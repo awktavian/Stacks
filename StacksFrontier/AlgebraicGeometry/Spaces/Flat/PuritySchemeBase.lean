@@ -146,12 +146,12 @@ with `a ≫ f = h_α`, then the point of `V` underlying the image under `|f|` of
 cut out by a point `p` of `|h_U|` is the image under `α` of the point of `U` underlying `p`. -/
 private theorem toScheme_map_pointsToScheme_chart {V : BigFppfOver B S hS}
     {X : AlgebraicSpaces B S hS} (f : X ⟶ schemeSpace V) {U : BigFppfOver B S hS}
-    (a : yoneda.obj U ⟶ X.obj) (α : U ⟶ V)
+    (a : yoneda.obj U ⟶ X.1) (α : U ⟶ V)
     (hαmap : (a ≫ f.hom : yoneda.obj U ⟶ yoneda.obj V) = yoneda.map α)
     (p : points B S hS (yoneda.obj U)) :
     (BigFppfOver.toScheme B S hS).map α (pointsToScheme B S hS U p) =
       pointsToScheme B S hS V
-        (pointsMap B S hS X.obj f.hom (pointsMap B S hS (yoneda.obj U) a p)) :=
+        (pointsMap B S hS X.1 f.hom (pointsMap B S hS (yoneda.obj U) a p)) :=
   (pointsToScheme_pointsMap B S hS α p).symm.trans
     (congrArg (pointsToScheme B S hS V)
       ((congrArg (fun m : yoneda.obj U ⟶ yoneda.obj V =>
@@ -181,18 +181,18 @@ reads it, and nothing further is required of the data -- in particular no affine
 affine etale chart being chosen inside the proof as the source chooses it"]
 theorem exists_specializes_isRelativeWeaklyAssociatedPoint_fibre_schemeBase
     (V : BigFppfOver B S hS) {X : AlgebraicSpaces B S hS} (f : X ⟶ schemeSpace V)
-    (hXdec : IsDecentSpace B S hS X.obj) (hf : IsLocallyOfFiniteType B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite]
-    [SheafOfModules.IsFiniteTypeOnSite F] (s : points B S hS (schemeSpace V).obj)
-    (hflat : ∀ t : points B S hS X.obj, pointsMap B S hS X.obj f.hom t = s →
-      IsFlatOverAtPoint B S hS X.property f.hom F t)
-    {x' : points B S hS X.obj} (hx' : IsRelativeWeaklyAssociatedPoint B S hS f F x')
-    (hmeets : ∃ t : points B S hS X.obj, x' ⤳ t ∧ pointsMap B S hS X.obj f.hom t = s) :
-    ∃ x : points B S hS X.obj, x' ⤳ x ∧ pointsMap B S hS X.obj f.hom x = s ∧
+    (hXdec : IsDecentSpace B S hS X.1) (hf : IsLocallyOfFiniteType B S hS f.hom)
+    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite]
+    [SheafOfModules.IsFiniteTypeOnSite F] (s : points B S hS (schemeSpace V).1)
+    (hflat : ∀ t : points B S hS X.1, pointsMap B S hS X.1 f.hom t = s →
+      IsFlatOverAtPoint B S hS X.2 f.hom F t)
+    {x' : points B S hS X.1} (hx' : IsRelativeWeaklyAssociatedPoint B S hS f F x')
+    (hmeets : ∃ t : points B S hS X.1, x' ⤳ t ∧ pointsMap B S hS X.1 f.hom t = s) :
+    ∃ x : points B S hS X.1, x' ⤳ x ∧ pointsMap B S hS X.1 f.hom x = s ∧
       IsRelativeWeaklyAssociatedPoint B S hS f F x := by
   obtain ⟨t, hspec, hts⟩ := hmeets
   -- An étale scheme chart of `X` through `t`, taken affine as the source takes it.
-  obtain ⟨U, a, -, haps, u, hau⟩ := exists_affine_etale_chart_at_point B S hS X.obj X.property t
+  obtain ⟨U, a, -, haps, u, hau⟩ := exists_affine_etale_chart_at_point B S hS X.1 X.2 t
   have ha : IsEtale B S hS a := (isEtale_iff_presheaf_of_yoneda B S hS a).2 haps
   -- Yoneda fullness factors `a ≫ f` through a morphism of the site.
   obtain ⟨α, hαmap⟩ :
@@ -205,11 +205,9 @@ theorem exists_specializes_isRelativeWeaklyAssociatedPoint_fibre_schemeBase
   have hαft : LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map α) :=
     locallyOfFiniteType_chartDiagram B S hS hf
       (etaleChartDiagramOfFactorization B S hS f a ha α hαmap)
-  have hNqc : (restrictToChart B S hS X.property F
-      (etaleChartOfIsEtale B S hS a ha)).IsQuasicoherent :=
+  have hNqc : (restrictToChart B S hS X.2 F (etaleChartOfIsEtale B S hS a ha)).IsQuasicoherent :=
     isQuasicoherent_restrictToChart B S hS X F inferInstance (etaleChartOfIsEtale B S hS a ha)
-  have hNft : (restrictToChart B S hS X.property F
-      (etaleChartOfIsEtale B S hS a ha)).IsFiniteType :=
+  have hNft : (restrictToChart B S hS X.2 F (etaleChartOfIsEtale B S hS a ha)).IsFiniteType :=
     isFiniteType_restrictToChart B S hS X F inferInstance inferInstance
       (etaleChartOfIsEtale B S hS a ha)
   -- The comparison of the two relative weak assassins on the chart.
@@ -219,7 +217,7 @@ theorem exists_specializes_isRelativeWeaklyAssociatedPoint_fibre_schemeBase
       (ObjectProperty.homMk a : schemeSpace U ⟶ X) ha F inferInstance
   have hchart : _root_.AlgebraicGeometry.relativeWeaklyAssociatedPoints
         ((BigFppfOver.toScheme B S hS).map α)
-        (restrictToChart B S hS X.property F (etaleChartOfIsEtale B S hS a ha)) =
+        (restrictToChart B S hS X.2 F (etaleChartOfIsEtale B S hS a ha)) =
       _root_.AlgebraicGeometry.relativeWeaklyAssociatedPoints
         ((BigFppfOver.toScheme B S hS).map α)
         (representedChartModule B S hS
@@ -236,27 +234,27 @@ theorem exists_specializes_isRelativeWeaklyAssociatedPoint_fibre_schemeBase
         pointsToScheme B S hS U w ∈
           _root_.AlgebraicGeometry.relativeWeaklyAssociatedPoints
             ((BigFppfOver.toScheme B S hS).map α)
-            (restrictToChart B S hS X.property F (etaleChartOfIsEtale B S hS a ha)) := fun w => by
+            (restrictToChart B S hS X.2 F (etaleChartOfIsEtale B S hS a ha)) := fun w => by
     rw [hchart, hgα]
     exact isRelativeWeaklyAssociatedPoint_iff_mem_relativeWeaklyAssociatedPoints B S hS α _
       hGqc w
   -- Lift the specialization `x' ⤳ t` to the chart, by decency.
-  obtain ⟨u', hu'spec, hu'x⟩ := exists_specialization_lift_of_isDecentSpace B S hS X.obj X.property
+  obtain ⟨u', hu'spec, hu'x⟩ := exists_specialization_lift_of_isDecentSpace B S hS X.1 X.2
     hXdec t x' hspec U a haps u hau
   -- Transport the relative weak assassin to the chart, and across the comparison.
   have hu'mem : pointsToScheme B S hS U u' ∈
       _root_.AlgebraicGeometry.relativeWeaklyAssociatedPoints
         ((BigFppfOver.toScheme B S hS).map α)
-        (restrictToChart B S hS X.property F (etaleChartOfIsEtale B S hS a ha)) :=
+        (restrictToChart B S hS X.2 F (etaleChartOfIsEtale B S hS a ha)) :=
     (hbridge u').1 ((isRelativeWeaklyAssociatedPoint_modulePullback_iff B S hS
         (ObjectProperty.homMk a : schemeSpace U ⟶ X) ha f F u').2 (by
-      change IsRelativeWeaklyAssociatedPoint B S hS f F (pointsMap B S hS (yoneda.obj U) a u')
+      show IsRelativeWeaklyAssociatedPoint B S hS f F (pointsMap B S hS (yoneda.obj U) a u')
       rw [hu'x]
       exact hx'))
   -- A point of `U` over the point of `V` underlying `s` cuts out a point of `|X|` over `s`.
   have hoverpt : ∀ w : (BigFppfOver.toScheme B S hS).obj U,
       (BigFppfOver.toScheme B S hS).map α w = pointsToScheme B S hS V s →
-      IsFlatOverAtPoint B S hS X.property f.hom F
+      IsFlatOverAtPoint B S hS X.2 f.hom F
         (pointsMap B S hS (yoneda.obj U) a ((pointsEquivScheme B S hS U).symm w)) := by
     intro w hw
     refine hflat _ (injective_pointsToScheme B S hS V ?_)
@@ -271,7 +269,7 @@ theorem exists_specializes_isRelativeWeaklyAssociatedPoint_fibre_schemeBase
       (pointsToScheme B S hS V s), AlgebraicGeometry.IsFlatOverAt
         (LocallyRingedSpace.forgetToSheafedSpace.map
           ((BigFppfOver.toScheme B S hS).map α).toLRSHom)
-        (restrictToChart B S hS X.property F (etaleChartOfIsEtale B S hS a ha))
+        (restrictToChart B S hS X.2 F (etaleChartOfIsEtale B S hS a ha))
         (((BigFppfOver.toScheme B S hS).map α).fiberι (pointsToScheme B S hS V s) z) :=
     fun z => (isFlatOverAtPoint_iff_isFlatOverAtOnChartDiagram B S hS f F inferInstance
         (etaleChartDiagramOfFactorization B S hS f a ha α hαmap) _).1
@@ -281,7 +279,7 @@ theorem exists_specializes_isRelativeWeaklyAssociatedPoint_fibre_schemeBase
       pointsToScheme B S hS V s :=
     (toScheme_map_pointsToScheme_chart B S hS f a α hαmap u).trans
       (congrArg (pointsToScheme B S hS V)
-        ((congrArg (pointsMap B S hS X.obj f.hom) hau).trans hts))
+        ((congrArg (pointsMap B S hS X.1 f.hom) hau).trans hts))
   have hcoe : ((schemePointsHomeomorph B S hS U) :
       points B S hS (yoneda.obj U) → (BigFppfOver.toScheme B S hS).obj U) =
       pointsToScheme B S hS U := rfl
@@ -291,7 +289,7 @@ theorem exists_specializes_isRelativeWeaklyAssociatedPoint_fibre_schemeBase
   -- Stacks 05L3 on the chart.
   obtain ⟨y, hyspec, hyover, hymem⟩ :=
     exists_specializes_mem_relativeWeaklyAssociatedPoints ((BigFppfOver.toScheme B S hS).map α)
-      hαft (restrictToChart B S hS X.property F (etaleChartOfIsEtale B S hS a ha)) hNqc hNft
+      hαft (restrictToChart B S hS X.2 F (etaleChartOfIsEtale B S hS a ha)) hNqc hNft
       (pointsToScheme B S hS V s) hflat' hu'mem hspecU huover
   obtain ⟨v₀, hv₀⟩ := surjective_pointsToScheme B S hS U y
   have hspecv : u' ⤳ v₀ := by

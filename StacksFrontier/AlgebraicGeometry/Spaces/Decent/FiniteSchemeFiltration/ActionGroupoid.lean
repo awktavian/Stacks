@@ -23,18 +23,6 @@ universe u v u₁ v₁
 
 namespace AlgebraicGeometry.Space
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance hasPullbacks_presheaf_actionGroupoid
-    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
-    HasPullbacks ((AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_actionGroupoid
-    {B : AlgebraicGeometry.BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-    {X Y Z : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- Coordinate permutations restricted to the distinct-tuple locus. -/
 noncomputable def distinctFiberPowerPermute
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -178,11 +166,10 @@ noncomputable def distinctFiberPowerAction
     (hc : AlgebraicGeometry.Space.IsClosedImmersion B S hS (pullback.diagonal f)) (n : ℕ) :
     Equiv.Perm (Fin (n + 1)) →*
       End (distinctFiberPowerLocus B S hS f hf ho hc n).toScheme where
-  toFun σ := .of (distinctFiberPowerPermute B S hS f hf ho hc n σ.symm)
-  map_one' := End.ext (distinctFiberPowerPermute_refl B S hS f hf ho hc n)
+  toFun σ := distinctFiberPowerPermute B S hS f hf ho hc n σ.symm
+  map_one' := distinctFiberPowerPermute_refl B S hS f hf ho hc n
   map_mul' σ τ := by
-    ext1
-    rw [End.mul_asHom, distinctFiberPowerPermute_comp, Equiv.Perm.mul_def,
+    rw [End.mul_def, distinctFiberPowerPermute_comp, Equiv.Perm.mul_def,
       Equiv.symm_trans]
 
 /-- A set-theoretic mapping condition between two opens, read as an inequality of opens. -/
@@ -288,7 +275,7 @@ private theorem property_fiberPower
   induction n with
   | zero => exact hP
   | succ n ih =>
-      change P.presheaf (hf.fst (fiberPower f hf n).2 ≫ f)
+      show P.presheaf (hf.fst (fiberPower f hf n).2 ≫ f)
       rw [hf.w]
       exact P.presheaf.comp_mem _ _
         (P.presheaf.of_isPullback (hf.isPullback (fiberPower f hf n).2) hP) ih
@@ -368,14 +355,14 @@ noncomputable def distinctFiberPowerSiteAction
     (hc : AlgebraicGeometry.Space.IsClosedImmersion B S hS (pullback.diagonal f)) (n : ℕ) :
     Equiv.Perm (Fin (n + 1)) →* End (opensSiteObject B S hS
       (fiberPower f hf n).1 (distinctFiberPowerLocus B S hS f hf ho hc n)) where
-  toFun σ := .of (openSubschemeMap B S hS
+  toFun σ := openSubschemeMap B S hS
     (distinctFiberPowerLocus B S hS f hf ho hc n)
     (distinctFiberPowerLocus B S hS f hf ho hc n) (fiberPowerPermute f hf n σ.symm)
-    (mapsTo_distinctFiberPowerLocus B S hS f hf ho hc n σ.symm))
-  map_one' := End.ext <| (AlgebraicGeometry.BigFppfOver.toScheme B S hS).map_injective
+    (mapsTo_distinctFiberPowerLocus B S hS f hf ho hc n σ.symm)
+  map_one' := (AlgebraicGeometry.BigFppfOver.toScheme B S hS).map_injective
     (distinctFiberPowerPermute_refl B S hS f hf ho hc n)
-  map_mul' σ τ := End.ext <| (AlgebraicGeometry.BigFppfOver.toScheme B S hS).map_injective
-    (congrArg End.asHom ((distinctFiberPowerAction B S hS f hf ho hc n).map_mul σ τ))
+  map_mul' σ τ := (AlgebraicGeometry.BigFppfOver.toScheme B S hS).map_injective
+    ((distinctFiberPowerAction B S hS f hf ho hc n).map_mul σ τ)
 
 theorem injective_distinctFiberPowerSiteAction
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -387,8 +374,7 @@ theorem injective_distinctFiberPowerSiteAction
     (g : T ⟶ opensSiteObject B S hS (fiberPower f hf n).1
       (distinctFiberPowerLocus B S hS f hf ho hc n))
     (hT : Nonempty ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj T)) :
-    Function.Injective
-      (fun σ => g ≫ (distinctFiberPowerSiteAction B S hS f hf ho hc n σ).asHom) := by
+    Function.Injective (fun σ => g ≫ distinctFiberPowerSiteAction B S hS f hf ho hc n σ) := by
   let i := opensSiteObjectInclusion B S hS (fiberPower f hf n).1
     (distinctFiberPowerLocus B S hS f hf ho hc n)
   have hg : Set.range ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map (g ≫ i)) ⊆
@@ -409,7 +395,7 @@ theorem residueFieldFaithful_of_siteFree
     (a : G →* Aut U)
     (hfree : ∀ (T : AlgebraicGeometry.BigFppfOver B S hS) (g : T ⟶ U),
       Nonempty ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj T) →
-        Function.Injective (fun σ => g ≫ (a σ).asIso.hom)) :
+        Function.Injective (fun σ => g ≫ (a σ).hom)) :
     AlgebraicGeometry.Space.ActsNontriviallyOnFixedResidueFields
       ((Over.post B.inclusion).obj U) G
       (((Over.post B.inclusion).mapAut U).comp a) := by
@@ -424,15 +410,15 @@ theorem residueFieldFaithful_of_siteFree
   let T : AlgebraicGeometry.BigFppfOver B S hS := Over.mk (z ≫ U.hom)
   let g : T ⟶ U := Over.homMk z (by rfl)
   have hfixed : Y.fromSpecResidueField x ≫
-      ((q.mapAut U).comp a σ).asIso.hom.left = Y.fromSpecResidueField x := by
+      ((q.mapAut U).comp a σ).hom.left = Y.fromSpecResidueField x := by
     have hmap := Scheme.Hom.SpecMap_residueFieldMap_fromSpecResidueField
-      (f := ((q.mapAut U).comp a σ).asIso.hom.left) x
+      (f := ((q.mapAut U).comp a σ).hom.left) x
     rw [hres] at hmap
     exact hmap.symm.trans (Y.residueFieldCongr_fromSpecResidueField hx)
-  have hsite : g ≫ (a σ).asIso.hom = g := by
+  have hsite : g ≫ (a σ).hom = g := by
     apply Over.OverMorphism.ext
     apply B.inclusion.map_injective
-    change B.inclusion.map (z ≫ (a σ).asIso.hom.left) = B.inclusion.map z
+    show B.inclusion.map (z ≫ (a σ).hom.left) = B.inclusion.map z
     rw [Functor.map_comp]
     have hz : B.inclusion.map z = Y.fromSpecResidueField x := by
       dsimp only [z]
@@ -440,12 +426,12 @@ theorem residueFieldFaithful_of_siteFree
     rw [hz]
     exact hfixed
   have hT : Nonempty (q.obj T).left := by
-    change Nonempty (Spec (Y.residueField x))
+    show Nonempty (Spec (Y.residueField x))
     infer_instance
   apply hσ
   apply hfree T g hT
   simp only [map_one]
-  change g ≫ (a σ).asIso.hom = g ≫ 𝟙 U
+  show g ≫ (a σ).hom = g ≫ 𝟙 U
   simpa only [Category.comp_id] using hsite
 
 private theorem actionRelationSource_desc
@@ -456,7 +442,7 @@ private theorem actionRelationSource_desc
   apply Sigma.hom_ext
   intro g
   rw [← Category.assoc, actionRelationUnderlyingIso_inv_ι]
-  change (Sigma.ι (fun _ : G ↦ U) g ≫
+  show (Sigma.ι (fun _ : G ↦ U) g ≫
     AlgebraicGeometry.Space.actionRelationSource U G).left = _
   simp [AlgebraicGeometry.Space.actionRelationSource]
 
@@ -465,11 +451,11 @@ private theorem actionRelationTarget_desc
     (a : G →* Aut U) :
     (actionRelationUnderlyingIso U G).inv ≫
         (AlgebraicGeometry.Space.actionRelationTarget U G a).left =
-      Sigma.desc (fun g : G ↦ (a g).asIso.hom.left) := by
+      Sigma.desc (fun g : G ↦ (a g).hom.left) := by
   apply Sigma.hom_ext
   intro g
   rw [← Category.assoc, actionRelationUnderlyingIso_inv_ι]
-  change (Sigma.ι (fun _ : G ↦ U) g ≫
+  show (Sigma.ι (fun _ : G ↦ U) g ≫
     AlgebraicGeometry.Space.actionRelationTarget U G a).left = _
   simp [AlgebraicGeometry.Space.actionRelationTarget]
 
@@ -531,8 +517,8 @@ theorem actionRelationTarget_isFiniteLocallyFree
     (a : G →* Aut U) :
     Stacks.Morphisms.IsFiniteLocallyFree
       (AlgebraicGeometry.Space.actionRelationTarget U G a).left :=
-  let (g : G) : IsIso (a g).asIso.hom.left := ((Over.forget S).mapIso (a g).asIso).isIso_hom
-  isFiniteLocallyFree_of_inv_comp_eq_sigmaDesc U G _ (fun g : G ↦ (a g).asIso.hom.left)
+  let (g : G) : IsIso (a g).hom.left := ((Over.forget S).mapIso (a g)).isIso_hom
+  isFiniteLocallyFree_of_inv_comp_eq_sigmaDesc U G _ (fun g : G ↦ (a g).hom.left)
     (actionRelationTarget_desc U G a)
 
 /-- A property of the source and target maps holds for a groupoid scheme extending a
@@ -552,7 +538,7 @@ private theorem source_target_iff_of_extendsRelation
   subst objects
   subst arrows
   simp only [eqToHom_refl, Category.id_comp, Category.comp_id] at hs' ht'
-  change Q source target ↔ _
+  show Q source target ↔ _
   rw [hs', ht']
 
 theorem finiteLocallyFree_of_extendsRelation
@@ -638,10 +624,9 @@ theorem exists_openSubspace_etaleImage
       (AlgebraicGeometry.Space.isOpenMap_pointsMap_of_isEtale B S hS f
         (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS V) hX hf).isOpen_range⟩
   let U := I.symm O
-  refine ⟨U.val, U.property, ?_⟩
+  refine ⟨U.1, U.2, ?_⟩
   have h := AlgebraicGeometry.Space.openSubspacesOrderIso_apply B S hS X hX U
-  change (I U).carrier = Set.range (AlgebraicGeometry.Space.pointsMap B S hS U.val.toFunctor
-      U.val.ι) at h
+  change (I U).1 = Set.range (AlgebraicGeometry.Space.pointsMap B S hS U.1.toFunctor U.1.ι) at h
   rw [show I U = O by exact I.apply_symm_apply O] at h
   exact h.symm
 

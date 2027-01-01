@@ -242,7 +242,7 @@ def schemeSliceStack : AlgebraicStacks.{u, w} B S hS :=
   ⟨schemeSlice B S hS U, isAlgebraicStack_schemeSlice.{u, w} B S hS U⟩
 
 variable {𝒴 : AlgebraicStacks.{u, w} B S hS}
-    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.val.obj)
+    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.val.obj)
     (hy : y ⋙ 𝒴.val.val.p = Over.map U.hom)
 
 /-- A scheme-valued point of an algebraic stack, read as a 1-morphism of algebraic stacks out of
@@ -282,10 +282,10 @@ end MapDiagSimp
 section Bridge
 
 variable {𝒳 𝒴 : AlgebraicStacks.{u, w} B S hS} (f : 𝒳 ⟶ 𝒴) (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.val.obj)
+    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.val.obj)
     (hy : y ⋙ 𝒴.val.val.p = Over.map U.hom)
-    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-    (hF : IsAlgebraicSpace B U.left.obj U.left.property F)
+    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F)
     (e : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.val.p 𝒴.val.val.p y
         (CatFiberedInGroupoids.homFunctor f.hom))
@@ -307,15 +307,14 @@ theorem isClosedImmersion_relativeDiagonal_baseChange_iff_isSeparated :
           (schemeSliceStackMap.{u, w} B S hS U y hy)).snd.hom) ↔
       Space.IsSeparated B S hS
         (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
-              ⟨F, hF⟩)).hom := by
+          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom := by
   set 𝒴' : AlgebraicStacks.{u, w} B S hS := schemeSliceStack.{u, w} B S hS U
   set g : 𝒴' ⟶ 𝒴 := schemeSliceStackMap.{u, w} B S hS U y hy
   set Q := twoFibreProductAlgebraicStack B S hS f g
   set f' := (twoFibreProductSquareAlgebraicStacks B S hS f g).snd
   set A := (OverShriek.relocalizePresheafFunctor U.hom).obj F
   have hA : IsAlgebraicSpace B S hS A :=
-    isAlgebraicSpace_viewOver B U.left.obj S U.left.property hS U.hom F hF
+    isAlgebraicSpace_viewOver B U.left.1 S U.left.2 hS U.hom F hF
   set eP := relocalizeFibreEquivalence B S hS U f.hom y F e
   set eQ := (twoFibreProductSwapEquivalenceOver B S hS f.hom g.hom).symm.trans eP
   have hQrep : IsRepresentableByAlgebraicSpace B S hS Q.val := ⟨A, hA, ⟨eQ⟩⟩
@@ -353,7 +352,7 @@ along `y`. Then the relative diagonal of the base change `𝒳 ×_𝒴 U ⟶ U` 
 type in the sense of Stacks 04XB. -/
 theorem presheaf_locallyOfFiniteType_relativeDiagonal_baseChange :
     ∀ (V : BigFppfOver B S hS)
-      (zz : BigFppfOver B V.left.obj V.left.property ⥤
+      (zz : BigFppfOver B V.left.1 V.left.2 ⥤
         (twoFibreProduct B S hS (schemeSliceStack.{u, w} B S hS U).val
           (twoFibreProductAlgebraicStack B S hS f
             (schemeSliceStackMap.{u, w} B S hS U y hy)).val
@@ -372,8 +371,8 @@ theorem presheaf_locallyOfFiniteType_relativeDiagonal_baseChange :
             (schemeSliceStackMap.{u, w} B S hS U y hy)).snd.hom.hom
           (twoFibreProductSquareAlgebraicStacks B S hS f
             (schemeSliceStackMap.{u, w} B S hS U y hy)).snd.hom.hom).val.p = Over.map V.hom)
-      (G : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
-      (hG : IsAlgebraicSpace B V.left.obj V.left.property G),
+      (G : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
+      (hG : IsAlgebraicSpace B V.left.1 V.left.2 G),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map V.hom)
           (twoFibreProductAlgebraicStack B S hS f
@@ -398,7 +397,7 @@ theorem presheaf_locallyOfFiniteType_relativeDiagonal_baseChange :
         (@AlgebraicGeometry.LocallyOfFiniteType.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS)).presheaf
           (algebraicSpaceMap B S hS V
-            ((spacesOverSmallerBaseFunctor B V.left.obj S V.left.property hS V.hom).obj
+            ((spacesOverSmallerBaseFunctor B V.left.1 S V.left.2 hS V.hom).obj
               ⟨G, hG⟩)).hom := by
   set 𝒴' : AlgebraicStacks.{u, w} B S hS := schemeSliceStack.{u, w} B S hS U
   set g : 𝒴' ⟶ 𝒴 := schemeSliceStackMap.{u, w} B S hS U y hy
@@ -406,7 +405,7 @@ theorem presheaf_locallyOfFiniteType_relativeDiagonal_baseChange :
   set f' := (twoFibreProductSquareAlgebraicStacks B S hS f g).snd
   set A := (OverShriek.relocalizePresheafFunctor U.hom).obj F
   have hA : IsAlgebraicSpace B S hS A :=
-    isAlgebraicSpace_viewOver B U.left.obj S U.left.property hS U.hom F hF
+    isAlgebraicSpace_viewOver B U.left.1 S U.left.2 hS U.hom F hF
   set eP := relocalizeFibreEquivalence B S hS U f.hom y F e
   set eQ := (twoFibreProductSwapEquivalenceOver B S hS f.hom g.hom).symm.trans eP
   have hQrep : IsRepresentableByAlgebraicSpace B S hS Q.val := ⟨A, hA, ⟨eQ⟩⟩
@@ -429,11 +428,11 @@ end Bridge
 section Lift
 
 variable {𝒳 𝒴 : AlgebraicStacks.{u, w} B S hS} (f : 𝒳 ⟶ 𝒴) (W : BigFppfOver B S hS)
-    (z : BigFppfOver B W.left.obj W.left.property ⥤
+    (z : BigFppfOver B W.left.1 W.left.2 ⥤
       (twoFibreProduct B S hS 𝒴.val 𝒳.val 𝒳.val f.hom.hom f.hom.hom).val.obj)
     (hz : z ⋙ (twoFibreProduct B S hS 𝒴.val 𝒳.val 𝒳.val f.hom.hom f.hom.hom).val.p =
       Over.map W.hom)
-    (y : BigFppfOver B W.left.obj W.left.property ⥤ 𝒴.val.val.obj)
+    (y : BigFppfOver B W.left.1 W.left.2 ⥤ 𝒴.val.val.obj)
     (hy : y ⋙ 𝒴.val.val.p = Over.map W.hom)
 
 include hz in
@@ -447,7 +446,7 @@ base change of `Δ_{𝒰/W}` is equivalent, over the big fppf site of `W`, to th
 theorem exists_schemePoint_relativeDiagonal_baseChange
     (hzy : z ⋙ TwoFibreProductOver.fst 𝒳.val.val.p 𝒳.val.val.p 𝒴.val.val.p
       f.hom.hom.toFunctor f.hom.hom.toFunctor ⋙ f.hom.hom.toFunctor = y) :
-    ∃ (zz : BigFppfOver B W.left.obj W.left.property ⥤
+    ∃ (zz : BigFppfOver B W.left.1 W.left.2 ⥤
         (twoFibreProduct B S hS (schemeSliceStack.{u, w} B S hS W).val
           (twoFibreProductAlgebraicStack B S hS f
             (schemeSliceStackMap.{u, w} B S hS W y hy)).val
@@ -501,7 +500,7 @@ theorem exists_schemePoint_relativeDiagonal_baseChange
       f.hom.hom.toFunctor f.hom.hom.toFunctor) ⋙ 𝒳.val.val.p =
       z ⋙ (twoFibreProduct B S hS 𝒴.val 𝒳.val 𝒳.val f.hom.hom f.hom.hom).val.p :=
     congrArg (fun k => z ⋙ k) TwoFibreProductOver.snd_comp_eq
-  have hid : (𝟭 (BigFppfOver B W.left.obj W.left.property)) ⋙
+  have hid : (𝟭 (BigFppfOver B W.left.1 W.left.2)) ⋙
       (schemeSliceStack.{u, w} B S hS W).val.val.p =
       z ⋙ (twoFibreProduct B S hS 𝒴.val 𝒳.val 𝒳.val f.hom.hom f.hom.hom).val.p := hz.symm
   set u₁ := TwoFibreProductOver.lift 𝒳.val.val.p (schemeSliceStack.{u, w} B S hS W).val.val.p
@@ -510,10 +509,10 @@ theorem exists_schemePoint_relativeDiagonal_baseChange
     (z ⋙ (twoFibreProduct B S hS 𝒴.val 𝒳.val 𝒳.val f.hom.hom f.hom.hom).val.p)
     (z ⋙ TwoFibreProductOver.fst 𝒳.val.val.p 𝒳.val.val.p 𝒴.val.val.p
       f.hom.hom.toFunctor f.hom.hom.toFunctor)
-    (𝟭 (BigFppfOver B W.left.obj W.left.property)) hz₁ hid (Iso.refl _)
+    (𝟭 (BigFppfOver B W.left.1 W.left.2)) hz₁ hid (Iso.refl _)
     (fun V => IsHomLift.id ((Functor.congr_obj f.hom.hom.w ((z.obj V).x)).trans
       (z.obj V).hx))
-  have hnat : ∀ {V V' : BigFppfOver B W.left.obj W.left.property} (k : V ⟶ V'),
+  have hnat : ∀ {V V' : BigFppfOver B W.left.1 W.left.2} (k : V ⟶ V'),
       f.hom.hom.toFunctor.map ((z.map k).b) ≫ (z.obj V').iso.inv =
         (z.obj V).iso.inv ≫ f.hom.hom.toFunctor.map ((z.map k).a) := fun {V V'} k =>
     (CatFiberedInGroupoids.inv_comp_eq_comp_inv (z.obj V).iso (z.obj V').iso
@@ -521,7 +520,7 @@ theorem exists_schemePoint_relativeDiagonal_baseChange
       (z.map k).w).symm
   set t₂ : (z ⋙ TwoFibreProductOver.snd 𝒳.val.val.p 𝒳.val.val.p 𝒴.val.val.p
         f.hom.hom.toFunctor f.hom.hom.toFunctor) ⋙ f.hom.hom.toFunctor ≅
-      (𝟭 (BigFppfOver B W.left.obj W.left.property)) ⋙
+      (𝟭 (BigFppfOver B W.left.1 W.left.2)) ⋙
         CatFiberedInGroupoids.homFunctor (schemeSliceMap B S hS W
           (z ⋙ TwoFibreProductOver.fst 𝒳.val.val.p 𝒳.val.val.p 𝒴.val.val.p
             f.hom.hom.toFunctor f.hom.hom.toFunctor ⋙ f.hom.hom.toFunctor) hy) :=
@@ -532,11 +531,11 @@ theorem exists_schemePoint_relativeDiagonal_baseChange
     (z ⋙ (twoFibreProduct B S hS 𝒴.val 𝒳.val 𝒳.val f.hom.hom f.hom.hom).val.p)
     (z ⋙ TwoFibreProductOver.snd 𝒳.val.val.p 𝒳.val.val.p 𝒴.val.val.p
       f.hom.hom.toFunctor f.hom.hom.toFunctor)
-    (𝟭 (BigFppfOver B W.left.obj W.left.property)) hz₂ hid t₂
+    (𝟭 (BigFppfOver B W.left.1 W.left.2)) hz₂ hid t₂
     (fun V => by
       have := (z.obj V).vertical
       exact IsHomLift.lift_id_inv 𝒴.val.val.p ((z.obj V).base) ((z.obj V).iso))
-  set zhat : BigFppfOver B W.left.obj W.left.property ⥤
+  set zhat : BigFppfOver B W.left.1 W.left.2 ⥤
       (twoFibreProduct B S hS (schemeSliceStack.{u, w} B S hS W).val Q.val Q.val
         f'.hom.hom f'.hom.hom).val.obj :=
     TwoFibreProductOver.lift Q.val.val.p Q.val.val.p
@@ -579,9 +578,9 @@ theorem exists_schemePoint_relativeDiagonal_baseChange
             refine TwoFibreProductOver.Hom.ext' ?_ ?_ <;> exact Category.comp_id _ })
       (fun k => by
         refine TwoFibreProductOver.Hom.ext' ?_ ?_
-        · change (z.map k).a ≫ 𝟙 _ = 𝟙 _ ≫ (z.map k).a
+        · show (z.map k).a ≫ 𝟙 _ = 𝟙 _ ≫ (z.map k).a
           simp
-        · change (z.map k).b ≫ 𝟙 _ = 𝟙 _ ≫ (z.map k).b
+        · show (z.map k).b ≫ 𝟙 _ = 𝟙 _ ≫ (z.map k).b
           simp)
   have hzhatp : zhat ⋙ (twoFibreProduct B S hS (schemeSliceStack.{u, w} B S hS W).val Q.val
       Q.val f'.hom.hom f'.hom.hom).val.p = Over.map W.hom :=
@@ -607,7 +606,7 @@ variable {𝒳 𝒴 : AlgebraicStacks.{u, w} B S hS} (f : 𝒳 ⟶ 𝒴)
 
 /-- A scheme-valued point `z` of `𝒳 ×_𝒴 𝒳` induces a scheme-valued point of `𝒴`. -/
 private theorem comp_fst_comp_comp_eq (W : BigFppfOver B S hS)
-    (z : BigFppfOver B W.left.obj W.left.property ⥤
+    (z : BigFppfOver B W.left.1 W.left.2 ⥤
       (twoFibreProduct B S hS 𝒴.val 𝒳.val 𝒳.val f.hom.hom f.hom.hom).val.obj)
     (hz : z ⋙ (twoFibreProduct B S hS 𝒴.val 𝒳.val 𝒳.val f.hom.hom f.hom.hom).val.p =
       Over.map W.hom) :
@@ -653,12 +652,12 @@ along a scheme-valued point of `𝒳 ×_{f, 𝒴, f} 𝒳` has structural morphi
 represented base changes are locally of finite type. -/
 theorem presheaf_locallyOfFiniteType_relativeDiagonal :
     ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.obj U.left.property ⥤
+      (y : BigFppfOver B U.left.1 U.left.2 ⥤
         (twoFibreProduct B S hS 𝒴.val 𝒳.val 𝒳.val f.hom.hom f.hom.hom).val.obj)
       (_hy : y ⋙ (twoFibreProduct B S hS 𝒴.val 𝒳.val 𝒳.val f.hom.hom f.hom.hom).val.p
         = Over.map U.hom)
-      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
+      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.val.p
           (twoFibreProduct B S hS 𝒴.val 𝒳.val 𝒳.val f.hom.hom f.hom.hom).val.p y
@@ -669,8 +668,7 @@ theorem presheaf_locallyOfFiniteType_relativeDiagonal :
         (@AlgebraicGeometry.LocallyOfFiniteType.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS)).presheaf
           (algebraicSpaceMap B S hS U
-            ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
-                ⟨F, hF⟩)).hom := by
+            ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom := by
   rintro W z hz G hG ⟨eG⟩
   have hy := comp_fst_comp_comp_eq B S hS f W z hz
   obtain ⟨F₀, hF₀, ⟨e₀⟩⟩ := hf W _ hy

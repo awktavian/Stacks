@@ -118,8 +118,7 @@ def integralTransformIntegrand
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
       ⟨(pullback X.hom Y.hom).presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ ((pullback X.hom Y.hom).presheaf)
-          (forget₂ CommRingCat RingCat)
-              ((pullback X.hom Y.hom).ringCatSheaf.property)⟩).obj (K.obj))
+          (forget₂ CommRingCat RingCat) ((pullback X.hom Y.hom).ringCatSheaf.2)⟩).obj (K.obj))
 
 /-- The pullback--tensor--pushforward formula of Tag 0FZB is the integrand followed by direct
 image along the second projection. -/
@@ -160,12 +159,12 @@ theorem exactFunctor_integralTransformIntegrand
         ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
           ⟨(pullback X.hom Y.hom).presheaf,
             Presheaf.isSheaf_of_isSheaf_comp _ ((pullback X.hom Y.hom).presheaf)
-              (forget₂ CommRingCat RingCat) ((pullback X.hom Y.hom).ringCatSheaf.property)⟩).obj
+              (forget₂ CommRingCat RingCat) ((pullback X.hom Y.hom).ringCatSheaf.2)⟩).obj
               (K.obj))) :=
     (exactFunctor _ _).prop_of_iso
       (Functor.isoWhiskerLeft (Scheme.Modules.pullback (pullback.fst X.hom Y.hom))
         ((Stacks.SheafOfModules.TensorPower.tensorLeftIsoTensorRight
-          ((pullback X.hom Y.hom)).presheaf ((pullback X.hom Y.hom)).ringCatSheaf.property
+          ((pullback X.hom Y.hom)).presheaf ((pullback X.hom Y.hom)).ringCatSheaf.2
           (K.obj)))).symm
       (Stacks.SheafOfModules.pullbackTensorFunctor_exact
         (pullback.fst X.hom Y.hom).toLRSHom.toShHom K.obj hK)
@@ -174,14 +173,14 @@ theorem exactFunctor_integralTransformIntegrand
         ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
           ⟨(pullback X.hom Y.hom).presheaf,
             Presheaf.isSheaf_of_isSheaf_comp _ ((pullback X.hom Y.hom).presheaf)
-              (forget₂ CommRingCat RingCat) ((pullback X.hom Y.hom).ringCatSheaf.property)⟩).obj
+              (forget₂ CommRingCat RingCat) ((pullback X.hom Y.hom).ringCatSheaf.2)⟩).obj
               (K.obj))) := ((exactFunctor_iff _).mp h).1
   have hcolim : PreservesFiniteColimits
       (Scheme.Modules.pullback (pullback.fst X.hom Y.hom) ⋙
         ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
           ⟨(pullback X.hom Y.hom).presheaf,
             Presheaf.isSheaf_of_isSheaf_comp _ ((pullback X.hom Y.hom).presheaf)
-              (forget₂ CommRingCat RingCat) ((pullback X.hom Y.hom).ringCatSheaf.property)⟩).obj
+              (forget₂ CommRingCat RingCat) ((pullback X.hom Y.hom).ringCatSheaf.2)⟩).obj
               (K.obj))) := ((exactFunctor_iff _).mp h).2
   refine (exactFunctor_iff _).mpr ⟨?_, ?_⟩
   · exact @comp_preservesFiniteLimits _ _ _ _ _ _
@@ -190,7 +189,7 @@ theorem exactFunctor_integralTransformIntegrand
         ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
           ⟨(pullback X.hom Y.hom).presheaf,
             Presheaf.isSheaf_of_isSheaf_comp _ ((pullback X.hom Y.hom).presheaf)
-              (forget₂ CommRingCat RingCat) ((pullback X.hom Y.hom).ringCatSheaf.property)⟩).obj
+              (forget₂ CommRingCat RingCat) ((pullback X.hom Y.hom).ringCatSheaf.2)⟩).obj
               (K.obj))) inferInstance hlim
   · exact @comp_preservesFiniteColimits _ _ _ _ _ _
       (ObjectProperty.ι (SheafOfModules.isQuasicoherent X.left.ringCatSheaf))
@@ -198,7 +197,7 @@ theorem exactFunctor_integralTransformIntegrand
         ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
           ⟨(pullback X.hom Y.hom).presheaf,
             Presheaf.isSheaf_of_isSheaf_comp _ ((pullback X.hom Y.hom).presheaf)
-              (forget₂ CommRingCat RingCat) ((pullback X.hom Y.hom).ringCatSheaf.property)⟩).obj
+              (forget₂ CommRingCat RingCat) ((pullback X.hom Y.hom).ringCatSheaf.2)⟩).obj
               (K.obj))) inferInstance hcolim
 
 /-- The integrand preserves zero morphisms: it preserves initial objects, being right exact. -/

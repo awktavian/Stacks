@@ -63,12 +63,10 @@ site of `Z` to its big étale site, and `a_Z⁻¹` is the abelian inverse image 
 `AlgebraicGeometry.fppfToSmallEtaleMorphism B Z`. -/
 def SchemeFppfEtaleHigherVanishing (B : BigFppfSite.{u}) : Prop :=
   ∀ (Z : B.Schemes)
-    (F : Sheaf (SmallEtale.topology (associatedBigEtaleSite B) Z.obj Z.property)
-        AddCommGrpCat.{u + 1})
+    (F : Sheaf (SmallEtale.topology (associatedBigEtaleSite B) Z.1 Z.2) AddCommGrpCat.{u + 1})
     (p : ℕ), 0 < p →
     IsZero ((((𝟭 (Over Z)).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-      (BigEtaleOver.topology (associatedBigEtaleSite B) Z.obj Z.property)
-          (B.topology.over Z)).rightDerived
+      (BigEtaleOver.topology (associatedBigEtaleSite B) Z.1 Z.2) (B.topology.over Z)).rightDerived
         p).obj ((CategoryTheory.Sites.abelianInverseImage (fppfToSmallEtaleMorphism B Z)).obj F))
 
 end AlgebraicGeometry
@@ -85,7 +83,7 @@ fppf slice at `X`: schemes over `A`, as objects of the big fppf site of `X`. -/
 abbrev schemeSliceToBigFppf :
     BigEtaleOver (associatedBigEtaleSite E.fppfSite) A.left.obj A.left.property ⥤ Over X :=
   Space.schemeSliceToSpaceSliceEtale E A s ⋙
-    (Over.postEquiv (canonicalSpaceEquivalence T E h).val (X := X)).inverse
+    (Over.postEquiv (canonicalSpaceEquivalence T E h).1 (X := X)).inverse
 
 /-- The functor `schemeSliceToBigFppf` is continuous for the fppf topology on the schemes over `A`
 and the fppf topology on the slice at `X`. -/
@@ -180,7 +178,7 @@ def fppfToBigEtalePushforwardFullyFaithful (B : BigFppfSite.{u}) (Z : B.Schemes)
   Functor.FullyFaithful.ofIso
     ({ preimage := fun f ↦ ObjectProperty.homMk f.hom } :
       ((𝟭 (Over Z)).sheafPushforwardContinuous (Type (u + 1))
-        (BigEtaleOver.topology (associatedBigEtaleSite B) Z.obj Z.property)
+        (BigEtaleOver.topology (associatedBigEtaleSite B) Z.1 Z.2)
         (B.topology.over Z)).FullyFaithful)
     (AlgebraicGeometry.fppfToBigEtale_pushforwardIso B Z).symm
 
@@ -299,7 +297,7 @@ def schemeSliceToBigFppfRestriction_abelianInverseImageIso :
 sheaf. -/
 def fppfToSmallEtale_abelianInverseImage_comp_pushforwardIso :
     CategoryTheory.Sites.abelianInverseImage (fppfToSmallEtaleMorphism T E h X) ⋙
-        (Over.postEquiv (canonicalSpaceEquivalence T E h).val
+        (Over.postEquiv (canonicalSpaceEquivalence T E h).1
           (X := X)).inverse.sheafPushforwardContinuous
           AddCommGrpCat.{u + 1} (E.bigEtaleTopology (etaleSpace T E h X))
           (BigFppfSpaceOver.topology T X) ≅
@@ -311,7 +309,7 @@ def fppfToSmallEtale_abelianInverseImage_comp_pushforwardIso :
     HasBinaryBiproducts.of_hasBinaryProducts
   have _ : PreservesFiniteLimits
       (CategoryTheory.Sites.abelianInverseImage (fppfToSmallEtaleMorphism T E h X) ⋙
-        (Over.postEquiv (canonicalSpaceEquivalence T E h).val
+        (Over.postEquiv (canonicalSpaceEquivalence T E h).1
           (X := X)).inverse.sheafPushforwardContinuous
           AddCommGrpCat.{u + 1} (E.bigEtaleTopology (etaleSpace T E h X))
           (BigFppfSpaceOver.topology T X)) := by
@@ -320,7 +318,7 @@ def fppfToSmallEtale_abelianInverseImage_comp_pushforwardIso :
     · exact @PreservesLimits.preservesFiniteLimits _ _ _ _ _
         (Functor.preservesLimits_sheafPushforwardContinuous _ _ _ _)
   have _ : (CategoryTheory.Sites.abelianInverseImage (fppfToSmallEtaleMorphism T E h X) ⋙
-      (Over.postEquiv (canonicalSpaceEquivalence T E h).val
+      (Over.postEquiv (canonicalSpaceEquivalence T E h).1
           (X := X)).inverse.sheafPushforwardContinuous
         AddCommGrpCat.{u + 1} (E.bigEtaleTopology (etaleSpace T E h X))
         (BigFppfSpaceOver.topology T X)).Additive :=
@@ -338,7 +336,7 @@ def fppfToSmallEtale_abelianInverseImage_comp_pushforwardIso :
 `ε_{X,*}a_X⁻¹ = π_X⁻¹` and Stacks 0DGC. -/
 def fppfToSmallEtale_abelianInverseImage_comp_restrictionIso :
     CategoryTheory.Sites.abelianInverseImage (fppfToSmallEtaleMorphism T E h X) ⋙
-        (Over.postEquiv (canonicalSpaceEquivalence T E h).val
+        (Over.postEquiv (canonicalSpaceEquivalence T E h).1
           (X := X)).inverse.sheafPushforwardContinuous
           AddCommGrpCat.{u + 1} (E.bigEtaleTopology (etaleSpace T E h X))
           (BigFppfSpaceOver.topology T X) ⋙
@@ -380,14 +378,14 @@ theorem isZero_rightDerived_fppfToBigEtale_abelianInverseImage_of
     (hsch : SchemeFppfEtaleHigherVanishing E.fppfSite)
     (F : Sheaf (Space.SpacesEtale.topology E.fppfSite S E.fppf_mem (etaleSpace T E h X))
       AddCommGrpCat.{u + 1}) (p : ℕ) (hp : 0 < p) :
-    IsZero ((((Over.postEquiv (canonicalSpaceEquivalence T E h).val
+    IsZero ((((Over.postEquiv (canonicalSpaceEquivalence T E h).1
       (X := X)).inverse.sheafPushforwardContinuous
       AddCommGrpCat.{u + 1} (E.bigEtaleTopology (etaleSpace T E h X))
       (BigFppfSpaceOver.topology T X)).rightDerived p).obj
         ((CategoryTheory.Sites.abelianInverseImage (fppfToSmallEtaleMorphism T E h X)).obj F)) := by
   let J := E.bigEtaleTopology (etaleSpace T E h X)
   let K := BigFppfSpaceOver.topology T X
-  let u := (Over.postEquiv (canonicalSpaceEquivalence T E h).val (X := X)).inverse
+  let u := (Over.postEquiv (canonicalSpaceEquivalence T E h).1 (X := X)).inverse
   let M := (CategoryTheory.Sites.abelianInverseImage (fppfToSmallEtaleMorphism T E h X)).obj F
   let I := injectiveResolution M
   let P := (Stacks.Cohomology.SectionComplexVanishing.pushforwardSections J K u I).homology p

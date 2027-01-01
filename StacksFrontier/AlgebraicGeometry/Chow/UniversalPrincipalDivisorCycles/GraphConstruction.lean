@@ -20,8 +20,7 @@ of Tag 02RQ in that situation:
 
 The geometry behind these statements is proved in
 `StacksFrontier.AlgebraicGeometry.Chow.UniversalPrincipalDivisor` and the files under
-`StacksFrontier.AlgebraicGeometry.Chow.UniversalPrincipalDivisorCycles` for an open whose inclusion
-is
+`StacksFrontier.AlgebraicGeometry.Chow.UniversalPrincipalDivisorCycles` for an open whose inclusion is
 quasi-compact. Here that is automatic: `X` is locally of finite type over the locally Noetherian
 base, hence locally Noetherian, so every open immersion into `X` is quasi-compact (Tag 01OX). From
 it and the nonemptiness of `U` follow the remaining facts the statements use: `Y` is integral and
@@ -53,7 +52,7 @@ namespace Stacks.Chow
 /-- A nonempty open of an integral scheme is dense. -/
 theorem dense_opens_of_nonempty {X : Scheme.{u}} [IsIntegral X] (U : X.Opens)
     [Nonempty U.toScheme] : Dense (U : Set X) :=
-  U.is_open'.dense (Set.nonempty_coe_sort.mp ‹_›)
+  U.2.dense (Set.nonempty_coe_sort.mp ‹_›)
 
 attribute [instance] locallyOfFiniteType_graphBaseMorphism isClosedImmersion_graphZeroFiber_comp
   isClosedImmersion_graphInfinityFiber_comp
@@ -123,7 +122,7 @@ theorem principalDivisorCycle_graphClosure_eq_fibreCycles_sub [IsIntegral X] (n 
     (g : (Γ(X, U))ˣ) :
     principalDivisorCycle C (graphBaseMorphism sX U ↑g)
         (schemeDeltaDimension_graphClosure_of_chowSituation C sX n dimX U g)
-        ((rationalFunctionsEquivFunctionField (graphClosure sX U ↑g)).val
+        ((rationalFunctionsEquivFunctionField (graphClosure sX U ↑g)).1
           ↑(graphRationalFunction sX U g (graphPreimageDense_of_chowSituation C sX U ↑g))) =
       cycleAssociatedToClosedSubscheme C (graphBaseMorphism sX U ↑g)
           (graphZeroFiber sX U ↑g).subschemeι (n - 1) -
@@ -139,11 +138,11 @@ theorem principalDivisorCycle_eq_properPushforward_graphClosure [IsIntegral X] (
     (dimX : schemeDeltaDimension C sX = (n : EInt)) (f : (rationalFunctions X)ˣ) (U : X.Opens)
     [Nonempty U.toScheme] (g : (Γ(X, U))ˣ)
     (f_eq : ofSection X ⟨U, dense_opens_of_nonempty U⟩ ↑g = (f : rationalFunctions X)) :
-    principalDivisorCycle C sX dimX ((rationalFunctionsEquivFunctionField X).val ↑f) =
+    principalDivisorCycle C sX dimX ((rationalFunctionsEquivFunctionField X).1 ↑f) =
       properPushforward C (graphBaseMorphism sX U ↑g) sX (graphProjection sX U ↑g) rfl (n - 1)
         (principalDivisorCycle C (graphBaseMorphism sX U ↑g)
           (schemeDeltaDimension_graphClosure_of_chowSituation C sX n dimX U g)
-          ((rationalFunctionsEquivFunctionField (graphClosure sX U ↑g)).val
+          ((rationalFunctionsEquivFunctionField (graphClosure sX U ↑g)).1
             ↑(graphRationalFunction sX U g (graphPreimageDense_of_chowSituation C sX U ↑g)))) :=
   have := quasiCompact_opens_ι_of_chowSituation C sX U
   principalDivisorCycle_eq_properPushforward C sX U g n dimX f _ f_eq _ _ _ _ _
@@ -155,7 +154,7 @@ theorem principalDivisorCycle_eq_imageFibreCycles_sub [IsIntegral X] (n : ℤ)
     (dimX : schemeDeltaDimension C sX = (n : EInt)) (f : (rationalFunctions X)ˣ) (U : X.Opens)
     [Nonempty U.toScheme] (g : (Γ(X, U))ˣ)
     (f_eq : ofSection X ⟨U, dense_opens_of_nonempty U⟩ ↑g = (f : rationalFunctions X)) :
-    principalDivisorCycle C sX dimX ((rationalFunctionsEquivFunctionField X).val ↑f) =
+    principalDivisorCycle C sX dimX ((rationalFunctionsEquivFunctionField X).1 ↑f) =
       cycleAssociatedToClosedSubscheme C sX
           ((graphZeroFiber sX U ↑g).subschemeι ≫ graphProjection sX U ↑g) (n - 1) -
         cycleAssociatedToClosedSubscheme C sX

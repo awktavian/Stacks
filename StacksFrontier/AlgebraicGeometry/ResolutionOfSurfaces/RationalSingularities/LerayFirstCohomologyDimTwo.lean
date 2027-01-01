@@ -35,10 +35,6 @@ so that `Γ(g_* Q) ⟶ Γ(R¹g_*𝒪_{X'})` is onto; surjectivity of
 * [Stacks Project, Tag 01F2](https://stacks.math.columbia.edu/tag/01F2)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(R)` for sheaves of modules on a small site.
@@ -92,7 +88,7 @@ theorem subsingleton_sections_of_shortExact {X : Scheme.{u}}
   intro y
   obtain ⟨z, rfl⟩ := hsurjg y
   obtain ⟨c, rfl⟩ := hf z
-  change (Γ.map S.f ≫ Γ.map S.g).hom c = 0
+  show (Γ.map S.f ≫ Γ.map S.g).hom c = 0
   rw [← Functor.map_comp, S.zero, Functor.map_zero]
   rfl
 
@@ -151,7 +147,7 @@ theorem exists_injective_firstCohomology_and_sections_rightDerived_eq_zero {X X'
       map_smul' := fun r c => (Γ.map m).hom.map_smul r c }
   have hcomp : ∀ i : Γ.obj (P.obj I),
       mΓ ((Γ.map (cokernel.π (P.map ι))).hom i) = (Γ'.map πQ).hom i := fun i => by
-    change (Γ.map (cokernel.π (P.map ι)) ≫ Γ.map m).hom i = _
+    show (Γ.map (cokernel.π (P.map ι)) ≫ Γ.map m).hom i = _
     rw [← Functor.map_comp, cokernel.π_desc]
     rfl
   have hle : LinearMap.range (Γ.map (cokernel.π (P.map ι))).hom ≤
@@ -203,7 +199,7 @@ theorem exists_injective_firstCohomology_and_sections_rightDerived_eq_zero {X X'
   have hR1I : IsZero ((P.rightDerived 1).obj I) := P.isZero_rightDerived_obj_injective_succ 0 I
   have hz' : P.map πQ ≫ (uP.app (cokernel ι) ≫ δP) = 0 := by
     rw [← Category.assoc, uP.naturality, Category.assoc]
-    change uP.app I ≫ ((P.rightDerived 0).map πQ ≫ DP.δ hS₂ 0) = 0
+    show uP.app I ≫ ((P.rightDerived 0).map πQ ≫ DP.δ hS₂ 0) = 0
     rw [show (P.rightDerived 0).map πQ ≫ DP.δ hS₂ 0 = 0 from DP.map_g_δ hS₂ 0, comp_zero]
   let S' := ShortComplex.mk (P.map πQ) (uP.app (cokernel ι) ≫ δP) hz'
   have hS' : S'.Exact := by
@@ -242,9 +238,8 @@ theorem subsingleton_sections_of_subsingleton {X : Scheme.{u}}
     (M : SheafOfModules.{u} X.ringCatSheaf)
     (h : Subsingleton ((Scheme.sectionsFunctor X).obj M)) : Subsingleton M.sections := by
   refine ⟨fun s t => Subtype.ext (funext fun U => ?_)⟩
-  rw [← s.property (homOfLE (le_top : U.unop ≤ ⊤)).op,
-      ← t.property (homOfLE (le_top : U.unop ≤ ⊤)).op,
-    @Subsingleton.elim _ h (s.val (op ⊤)) (t.val (op ⊤))]
+  rw [← s.2 (homOfLE (le_top : U.unop ≤ ⊤)).op, ← t.2 (homOfLE (le_top : U.unop ≤ ⊤)).op,
+    @Subsingleton.elim _ h (s.1 (op ⊤)) (t.1 (op ⊤))]
 
 /-- **The low-degree Leray sequence of [Stacks, Tag 0AXF] (1) over a two-dimensional local ring.**
 Let `A` be a two-dimensional Noetherian normal local domain. For every modification

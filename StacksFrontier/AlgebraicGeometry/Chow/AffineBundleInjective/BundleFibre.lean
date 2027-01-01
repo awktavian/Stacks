@@ -169,40 +169,40 @@ open Classical in
 condition: the coordinate at a point `ξ` of relative dimension `m'` is the class at `f ξ`, carried
 along `κ(f ξ) → κ(ξ)`, when `f ξ` has relative dimension `m`, and zero otherwise. -/
 def bundleChainPullbackPi (m m' : ℤ) (n : ℕ)
-    (a : ∀ y : pointsOfDimension C sY m, MilnorKTheory (Y.residueField y.val) n) :
-    ∀ ξ : pointsOfDimension C sX m', MilnorKTheory (X.residueField ξ.val) n := fun ξ ↦
-  if h : f.base ξ.val ∈ pointsOfDimension C sY m then
-    milnorKTransport (f.residueFieldMap ξ.val).hom n (a ⟨f.base ξ.val, h⟩)
+    (a : ∀ y : pointsOfDimension C sY m, MilnorKTheory (Y.residueField y.1) n) :
+    ∀ ξ : pointsOfDimension C sX m', MilnorKTheory (X.residueField ξ.1) n := fun ξ ↦
+  if h : f.base ξ.1 ∈ pointsOfDimension C sY m then
+    milnorKTransport (f.residueFieldMap ξ.1).hom n (a ⟨f.base ξ.1, h⟩)
   else 0
 
 omit [LocallyOfFiniteType sX] [LocallyOfFiniteType sY] in
 /-- The coordinate of `bundleChainPullbackPi` at a point `ξ` whose image `f ξ` has relative
 dimension `m` is the class at `f ξ` carried along `κ(f ξ) → κ(ξ)`. -/
 theorem bundleChainPullbackPi_of_mem {m m' : ℤ} {n : ℕ}
-    (a : ∀ y : pointsOfDimension C sY m, MilnorKTheory (Y.residueField y.val) n)
-    (ξ : pointsOfDimension C sX m') (h : f.base ξ.val ∈ pointsOfDimension C sY m) :
+    (a : ∀ y : pointsOfDimension C sY m, MilnorKTheory (Y.residueField y.1) n)
+    (ξ : pointsOfDimension C sX m') (h : f.base ξ.1 ∈ pointsOfDimension C sY m) :
     bundleChainPullbackPi C sX sY f m m' n a ξ =
-      milnorKTransport (f.residueFieldMap ξ.val).hom n (a ⟨f.base ξ.val, h⟩) := by
+      milnorKTransport (f.residueFieldMap ξ.1).hom n (a ⟨f.base ξ.1, h⟩) := by
   classical
-  rw [bundleChainPullbackPi, dite_eq_left h]
+  rw [bundleChainPullbackPi, dif_pos h]
 
 omit [LocallyOfFiniteType sX] [LocallyOfFiniteType sY] in
 /-- The coordinate of `bundleChainPullbackPi` at a point `ξ` whose image `f ξ` is not of relative
 dimension `m` is zero. -/
 theorem bundleChainPullbackPi_of_notMem {m m' : ℤ} {n : ℕ}
-    (a : ∀ y : pointsOfDimension C sY m, MilnorKTheory (Y.residueField y.val) n)
-    (ξ : pointsOfDimension C sX m') (h : f.base ξ.val ∉ pointsOfDimension C sY m) :
+    (a : ∀ y : pointsOfDimension C sY m, MilnorKTheory (Y.residueField y.1) n)
+    (ξ : pointsOfDimension C sX m') (h : f.base ξ.1 ∉ pointsOfDimension C sY m) :
     bundleChainPullbackPi C sX sY f m m' n a ξ = 0 := by
   classical
-  rw [bundleChainPullbackPi, dite_eq_right h]
+  rw [bundleChainPullbackPi, dif_neg h]
 
 /-- If the coordinate of `bundleChainPullbackPi` at `ξ` is nonzero, then `f ξ` has relative
 dimension `m`. -/
 private theorem mem_of_bundleChainPullbackPi_ne_zero {X Y : Scheme.{u}} (sX : X ⟶ C.S)
     (sY : Y ⟶ C.S) (f : X ⟶ Y) {m m' : ℤ} {n : ℕ}
-    (a : ∀ y : pointsOfDimension C sY m, MilnorKTheory (Y.residueField y.val) n)
+    (a : ∀ y : pointsOfDimension C sY m, MilnorKTheory (Y.residueField y.1) n)
     (ξ : pointsOfDimension C sX m') (h : bundleChainPullbackPi C sX sY f m m' n a ξ ≠ 0) :
-    f.base ξ.val ∈ pointsOfDimension C sY m := by
+    f.base ξ.1 ∈ pointsOfDimension C sY m := by
   by_contra h'
   exact h (bundleChainPullbackPi_of_notMem C sX sY f a ξ h')
 
@@ -212,27 +212,27 @@ into a quasi-compact open of `Y`, which carries only finitely many classes, and 
 only the generic point of the fibre has the right relative dimension. -/
 theorem bundleChainPullbackPi_mem {m m' : ℤ} (hm : m' = m + r) {n : ℕ}
     (a : MilnorChainGroup C sY m n) :
-    bundleChainPullbackPi C sX sY f m m' n a.val ∈
+    bundleChainPullbackPi C sX sY f m m' n a.1 ∈
       locallyFiniteDirectSum X (pointsOfDimension C sX m')
-        fun ξ ↦ MilnorKTheory (X.residueField ξ.val) n := by
+        fun ξ ↦ MilnorKTheory (X.residueField ξ.1) n := by
   classical
   intro W hW
   obtain ⟨V, hV, hWV⟩ := exists_isCompact_opens_superset (hW.image f.continuous)
-  have hF := a.property V hV
-  refine Set.Finite.of_finite_image (f := fun ξ : pointsOfDimension C sX m' ↦ f.base ξ.val)
+  have hF := a.2 V hV
+  refine Set.Finite.of_finite_image (f := fun ξ : pointsOfDimension C sX m' ↦ f.base ξ.1)
     ((hF.image fun y : pointsOfDimension C sY m ↦ (y : Y)).subset ?_) ?_
   · rintro _ ⟨ξ, ⟨hξW, hξne⟩, rfl⟩
-    by_cases h : f.base ξ.val ∈ pointsOfDimension C sY m
-    · refine ⟨⟨f.base ξ.val, h⟩, ⟨hWV ⟨ξ.val, hξW, rfl⟩, fun h0 ↦ hξne ?_⟩, rfl⟩
-      rw [bundleChainPullbackPi_of_mem C sX sY f a.val ξ h, h0, map_zero]
-    · exact absurd (bundleChainPullbackPi_of_notMem C sX sY f a.val ξ h) hξne
+    by_cases h : f.base ξ.1 ∈ pointsOfDimension C sY m
+    · refine ⟨⟨f.base ξ.1, h⟩, ⟨hWV ⟨ξ.1, hξW, rfl⟩, fun h0 ↦ hξne ?_⟩, rfl⟩
+      rw [bundleChainPullbackPi_of_mem C sX sY f a.1 ξ h, h0, map_zero]
+    · exact absurd (bundleChainPullbackPi_of_notMem C sX sY f a.1 ξ h) hξne
   · rintro ξ ⟨-, hξ⟩ ξ' ⟨-, hξ'⟩ heq
     have hdim : ∀ η : pointsOfDimension C sX m',
-        bundleChainPullbackPi C sX sY f m m' n a.val η ≠ 0 →
-          relativeDimension C.dimensionFunction sX η.val =
-            relativeDimension C.dimensionFunction sY (f.base η.val) + r := fun η hη ↦ by
-      rw [(mem_pointsOfDimension C sX).mp η.property, (mem_pointsOfDimension C sY).mp
-        (mem_of_bundleChainPullbackPi_ne_zero C sX sY f a.val η hη), hm]
+        bundleChainPullbackPi C sX sY f m m' n a.1 η ≠ 0 →
+          relativeDimension C.dimensionFunction sX η.1 =
+            relativeDimension C.dimensionFunction sY (f.base η.1) + r := fun η hη ↦ by
+      rw [(mem_pointsOfDimension C sX).mp η.2, (mem_pointsOfDimension C sY).mp
+        (mem_of_bundleChainPullbackPi_ne_zero C sX sY f a.1 η hη), hm]
     exact Subtype.ext (eq_of_relativeDimension_eq_add_of_isAffineSpaceBundle C sX sY f hbase hb
       heq (hdim ξ hξ) (hdim ξ' hξ'))
 
@@ -242,21 +242,20 @@ carried, along `κ(y) → κ(ξ)`, to the generic point `ξ` of the fibre over `
 that fibre of relative dimension `m'`. -/
 def bundleChainPullback (m m' : ℤ) (hm : m' = m + r) (n : ℕ) :
     MilnorChainGroup C sY m n →+ MilnorChainGroup C sX m' n where
-  toFun a := ⟨bundleChainPullbackPi C sX sY f m m' n a.val,
+  toFun a := ⟨bundleChainPullbackPi C sX sY f m m' n a.1,
     bundleChainPullbackPi_mem C sX sY f hbase hb hm a⟩
   map_zero' := Subtype.ext (funext fun ξ ↦ by
     classical
     change bundleChainPullbackPi C sX sY f m m' n 0 ξ = 0
-    by_cases h : f.base ξ.val ∈ pointsOfDimension C sY m
+    by_cases h : f.base ξ.1 ∈ pointsOfDimension C sY m
     · rw [bundleChainPullbackPi_of_mem C sX sY f _ ξ h]
       exact map_zero _
     · exact bundleChainPullbackPi_of_notMem C sX sY f _ ξ h)
   map_add' a b := Subtype.ext (funext fun ξ ↦ by
     classical
-    change bundleChainPullbackPi C sX sY f m m' n (a.val + b.val) ξ =
-      bundleChainPullbackPi C sX sY f m m' n a.val ξ +
-          bundleChainPullbackPi C sX sY f m m' n b.val ξ
-    by_cases h : f.base ξ.val ∈ pointsOfDimension C sY m
+    change bundleChainPullbackPi C sX sY f m m' n (a.1 + b.1) ξ =
+      bundleChainPullbackPi C sX sY f m m' n a.1 ξ + bundleChainPullbackPi C sX sY f m m' n b.1 ξ
+    by_cases h : f.base ξ.1 ∈ pointsOfDimension C sY m
     · rw [bundleChainPullbackPi_of_mem C sX sY f _ ξ h,
         bundleChainPullbackPi_of_mem C sX sY f _ ξ h,
         bundleChainPullbackPi_of_mem C sX sY f _ ξ h]
@@ -269,18 +268,18 @@ def bundleChainPullback (m m' : ℤ) (hm : m' = m + r) (n : ℕ) :
 class at `f ξ` carried along `κ(f ξ) → κ(ξ)`. -/
 theorem bundleChainPullback_apply_of_mem {m m' : ℤ} (hm : m' = m + r) {n : ℕ}
     (a : MilnorChainGroup C sY m n) (ξ : pointsOfDimension C sX m')
-    (h : f.base ξ.val ∈ pointsOfDimension C sY m) :
-    (bundleChainPullback C sX sY f hbase hb m m' hm n a).val ξ =
-      milnorKTransport (f.residueFieldMap ξ.val).hom n (a.val ⟨f.base ξ.val, h⟩) :=
-  bundleChainPullbackPi_of_mem C sX sY f a.val ξ h
+    (h : f.base ξ.1 ∈ pointsOfDimension C sY m) :
+    (bundleChainPullback C sX sY f hbase hb m m' hm n a).1 ξ =
+      milnorKTransport (f.residueFieldMap ξ.1).hom n (a.1 ⟨f.base ξ.1, h⟩) :=
+  bundleChainPullbackPi_of_mem C sX sY f a.1 ξ h
 
 /-- The pullback of a chain vanishes at a point `ξ` whose image `f ξ` is not of relative
 dimension `m`. -/
 theorem bundleChainPullback_apply_of_notMem {m m' : ℤ} (hm : m' = m + r) {n : ℕ}
     (a : MilnorChainGroup C sY m n) (ξ : pointsOfDimension C sX m')
-    (h : f.base ξ.val ∉ pointsOfDimension C sY m) :
-    (bundleChainPullback C sX sY f hbase hb m m' hm n a).val ξ = 0 :=
-  bundleChainPullbackPi_of_notMem C sX sY f a.val ξ h
+    (h : f.base ξ.1 ∉ pointsOfDimension C sY m) :
+    (bundleChainPullback C sX sY f hbase hb m m' hm n a).1 ξ = 0 :=
+  bundleChainPullbackPi_of_notMem C sX sY f a.1 ξ h
 
 /-- **Pulling back commutes with restriction to the preimage of a set.** -/
 theorem milnorChainRestrict_preimage_bundleChainPullback (T : Set Y) {m m' : ℤ}
@@ -289,30 +288,30 @@ theorem milnorChainRestrict_preimage_bundleChainPullback (T : Set Y) {m m' : ℤ
         (bundleChainPullback C sX sY f hbase hb m m' hm n a) =
       bundleChainPullback C sX sY f hbase hb m m' hm n (milnorChainRestrict C sY T m n a) := by
   refine Subtype.ext (funext fun ξ ↦ ?_)
-  by_cases h : f.base ξ.val ∈ pointsOfDimension C sY m
-  · by_cases hT : f.base ξ.val ∈ T
-    · rw [milnorChainRestrict_apply_of_mem _ (show ξ.val ∈ f.base ⁻¹' T from hT),
+  by_cases h : f.base ξ.1 ∈ pointsOfDimension C sY m
+  · by_cases hT : f.base ξ.1 ∈ T
+    · rw [milnorChainRestrict_apply_of_mem _ (show ξ.1 ∈ f.base ⁻¹' T from hT),
         bundleChainPullback_apply_of_mem C sX sY f hbase hb hm _ ξ h,
         bundleChainPullback_apply_of_mem C sX sY f hbase hb hm _ ξ h,
-        milnorChainRestrict_apply_of_mem (x := ⟨f.base ξ.val, h⟩) _ hT]
-    · rw [milnorChainRestrict_apply_of_notMem _ (show ξ.val ∉ f.base ⁻¹' T from hT),
+        milnorChainRestrict_apply_of_mem (x := ⟨f.base ξ.1, h⟩) _ hT]
+    · rw [milnorChainRestrict_apply_of_notMem _ (show ξ.1 ∉ f.base ⁻¹' T from hT),
         bundleChainPullback_apply_of_mem C sX sY f hbase hb hm _ ξ h,
-        milnorChainRestrict_apply_of_notMem (x := ⟨f.base ξ.val, h⟩) _ hT, map_zero]
-  · by_cases hT : f.base ξ.val ∈ T
-    · rw [milnorChainRestrict_apply_of_mem _ (show ξ.val ∈ f.base ⁻¹' T from hT),
+        milnorChainRestrict_apply_of_notMem (x := ⟨f.base ξ.1, h⟩) _ hT, map_zero]
+  · by_cases hT : f.base ξ.1 ∈ T
+    · rw [milnorChainRestrict_apply_of_mem _ (show ξ.1 ∈ f.base ⁻¹' T from hT),
         bundleChainPullback_apply_of_notMem C sX sY f hbase hb hm _ ξ h,
         bundleChainPullback_apply_of_notMem C sX sY f hbase hb hm _ ξ h]
-    · rw [milnorChainRestrict_apply_of_notMem _ (show ξ.val ∉ f.base ⁻¹' T from hT),
+    · rw [milnorChainRestrict_apply_of_notMem _ (show ξ.1 ∉ f.base ⁻¹' T from hT),
         bundleChainPullback_apply_of_notMem C sX sY f hbase hb hm _ ξ h]
 
 /-- **The pullback of chains is supported at the generic points of the fibres.** -/
 theorem relativeDimension_eq_add_of_bundleChainPullback_ne_zero {m m' : ℤ} (hm : m' = m + r)
     {n : ℕ} (a : MilnorChainGroup C sY m n) {ξ : pointsOfDimension C sX m'}
-    (h : (bundleChainPullback C sX sY f hbase hb m m' hm n a).val ξ ≠ 0) :
-    f.base ξ.val ∈ pointsOfDimension C sY m ∧ a.val ⟨f.base ξ.val, by
+    (h : (bundleChainPullback C sX sY f hbase hb m m' hm n a).1 ξ ≠ 0) :
+    f.base ξ.1 ∈ pointsOfDimension C sY m ∧ a.1 ⟨f.base ξ.1, by
       by_contra h'
       exact h (bundleChainPullback_apply_of_notMem C sX sY f hbase hb hm a ξ h')⟩ ≠ 0 := by
-  have hmem := mem_of_bundleChainPullbackPi_ne_zero C sX sY f a.val ξ h
+  have hmem := mem_of_bundleChainPullbackPi_ne_zero C sX sY f a.1 ξ h
   refine ⟨hmem, fun h0 ↦ h ?_⟩
   rw [bundleChainPullback_apply_of_mem C sX sY f hbase hb hm a ξ hmem, h0, map_zero]
 
@@ -331,7 +330,7 @@ theorem bundleChainPullback_zero_injective {m m' : ℤ} (hm : m' = m + r) :
   subst hξ
   have hξm : ξ ∈ pointsOfDimension C sX m' := by
     rw [mem_pointsOfDimension, hξdim, (mem_pointsOfDimension C sY).mp hyd, hm]
-  have h0 := congrArg (fun c : MilnorChainGroup C sX m' 0 ↦ c.val ⟨ξ, hξm⟩) ha
+  have h0 := congrArg (fun c : MilnorChainGroup C sX m' 0 ↦ c.1 ⟨ξ, hξm⟩) ha
   simp only [ZeroMemClass.coe_zero, Pi.zero_apply] at h0
   rw [bundleChainPullback_apply_of_mem C sX sY f hbase hb hm a _ hyd] at h0
   have h1 := congrArg (milnorKTheoryZeroAddEquiv (X.residueField ξ)) h0

@@ -28,10 +28,6 @@ by `c`, `e(g^* a, g^* b) = (w c) e(a, b)`.
   `e(g^* a, g^* b) = (w c) e(a, b)`.
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Abelian AlgebraicGeometry
@@ -90,7 +86,7 @@ theorem exists_weilPairing_of_twist [IsAlgClosed k] [IsCurve k f] [Smooth f] [Is
   have hN0 : N ≠ 0 := (pow_pos hp.pos n).ne'
   have hNk : IsUnit (N : k) := by rw [hNdef, Nat.cast_pow]; exact hℓ.pow n
   have : NeZero (N : k) := ⟨hNk.ne_zero⟩
-  obtain ⟨ζ, hζ⟩ := HasEnoughRootsOfUnity.exists_isPrimitiveRoot k N
+  obtain ⟨ζ, hζ⟩ := HasEnoughRootsOfUnity.exists_primitiveRoot k N
   have : IsIntegral X := IsCurve.toIsVariety.toIsIntegral (k := k) (f := f)
   have hX : IsUnit ((N : ℕ) : Γ(X, ⊤)) := Stacks.Kummer.isUnit_globalSections f hNk
   have hsurj := Stacks.Kummer.surjective_sheafH_map_powMap_zero.{u + 1, u, u + 1} X (n := N)
@@ -127,14 +123,14 @@ theorem exists_weilPairing_of_twist [IsAlgClosed k] [IsCurve k f] [Smooth f] [Is
       obtain ⟨x, rfl⟩ := κ.surjective a
       rw [AddEquiv.symm_apply_apply]
       apply Subtype.ext
-      change schemePullbackClassHom g ((κ x : Submodule.torsionBy ℤ (ofScheme X) _) : ofScheme X) =
+      show schemePullbackClassHom g ((κ x : Submodule.torsionBy ℤ (ofScheme X) _) : ofScheme X) =
         (w : ℤ) • ((κ (constantExtRestriction (ZMod N) g 1 x) :
           Submodule.torsionBy ℤ (ofScheme X) _) : ofScheme X)
       rw [hκ, hκ, ← Stacks.Kummer.h1RootsOfUnityAddEquivPicardTorsion_naturality.{u + 1, u + 1, u}
         g N hN0 hX hX hsurj hsurj, htw, map_zsmul]
       rfl)
     (fun z => by
-      change (w : ℤ) • Stacks.Kummer.smoothProperCurveTrace f hNk
+      show (w : ℤ) • Stacks.Kummer.smoothProperCurveTrace f hNk
           (extRootsOfUnityAddEquiv f hζ hN0 2 (constantExtRestriction (ZMod N) g 2 z)) =
         c • Stacks.Kummer.smoothProperCurveTrace f hNk (extRootsOfUnityAddEquiv f hζ hN0 2 z)
       rw [← map_zsmul, ← htw]

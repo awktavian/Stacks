@@ -87,7 +87,7 @@ fibres of `fiber n` at those points are singletons. -/
 lemma sections_eq_of_lt (x n : ℕ) (hn : x < n)
     (σ τ : ((presheafSystem sheafSystem).obj n).obj (op (pt x))) : σ = τ := by
   refine funext fun y => funext fun p => ?_
-  have hy : (y : ℕ) = x := eq_of_mem_pt y.property
+  have hy : (y : ℕ) = x := eq_of_mem_pt y.2
   exact absurd (le_of_le_of_eq p.down hy) (by omega)
 
 /-- The constant section of value `c` of `ℱ₀` over the whole space. -/

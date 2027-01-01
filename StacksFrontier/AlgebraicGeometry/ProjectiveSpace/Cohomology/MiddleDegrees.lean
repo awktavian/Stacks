@@ -573,7 +573,7 @@ theorem range_laurentCechDiffRestrict_le_ker :
       ≤ LinearMap.ker (laurentCechDiffRestrict R n d (q + 1)) := by
   rintro _ ⟨b, rfl⟩
   refine LinearMap.mem_ker.2 (Subtype.ext ?_)
-  change laurentCechDiff R n (laurentCechDiff R n (b : LaurentCochain R n)) = 0
+  show laurentCechDiff R n (laurentCechDiff R n (b : LaurentCochain R n)) = 0
   exact LinearMap.congr_fun laurentCechDiff_comp_self (b : LaurentCochain R n)
 
 /-- Coboundaries are all the cocycles as soon as every cocycle is the differential of a cochain. -/
@@ -583,7 +583,7 @@ private theorem range_laurentCechDiffRestrict_eq_ker
     LinearMap.range (laurentCechDiffRestrict R n d q)
       = LinearMap.ker (laurentCechDiffRestrict R n d (q + 1)) :=
   le_antisymm range_laurentCechDiffRestrict_le_ker fun c hc => by
-    obtain ⟨b, hb, hbc⟩ := h c c.property (congrArg Subtype.val (LinearMap.mem_ker.1 hc))
+    obtain ⟨b, hb, hbc⟩ := h c c.2 (congrArg Subtype.val (LinearMap.mem_ker.1 hc))
     exact ⟨⟨b, hb⟩, Subtype.ext hbc⟩
 
 /-- **`Hᵠ(ℙⁿ_R, 𝒪(d)) = 0` for `0 < q < n`, at the Čech level in the monomial model**: the
@@ -651,14 +651,14 @@ theorem ker_laurentCechDiffRestrict_zero_eq_bot (hn : 0 < n) (hd : d < 0) :
     rw [← twistChart_iInf_singleton n hn d]
     refine (Submodule.mem_iInf _).2 fun i => ?_
     rw [apply_singleton_eq_of_laurentCechDiff_eq_zero hz 0 i, ← Finset.coe_singleton]
-    exact (mem_laurentCechCochains.1 c.property).1 {i}
+    exact (mem_laurentCechCochains.1 c.2).1 {i}
   have hzero : (c : LaurentCochain R n) {(0 : Fin (n + 1))} = 0 :=
     (Submodule.eq_bot_iff _).1 (twistChart_eq_bot_of_neg n hd) _ hmem
-  change (c : LaurentCochain R n) S = 0
+  show (c : LaurentCochain R n) S = 0
   by_cases hS : S.card = 0 + 1
   · obtain ⟨i, rfl⟩ := Finset.card_eq_one.1 hS
     rw [apply_singleton_eq_of_laurentCechDiff_eq_zero hz i 0, hzero]
-  · exact (mem_laurentCechCochains.1 c.property).2 S hS
+  · exact (mem_laurentCechCochains.1 c.2).2 S hS
 
 
 /-- A degree-`d` polynomial section of `𝒪(d)` read as a degree-zero Čech cochain of the standard
@@ -686,7 +686,7 @@ theorem laurentDiagonalCochain_mem (z : twistChart R n d (∅ : Set (Fin (n + 1)
   · rw [laurentDiagonalCochain_apply]
     by_cases hc : S.card = 1
     · rw [ite_eq_left hc]
-      exact twistChart_mono (Set.empty_subset _) z.property
+      exact twistChart_mono (Set.empty_subset _) z.2
     · rw [ite_eq_right hc]
       exact zero_mem _
   · rw [laurentDiagonalCochain_apply, ite_eq_right (by simpa using hS)]
@@ -748,13 +748,13 @@ def laurentCechCohomologyZeroEquiv (hn : 0 < n) :
           ((x : laurentCechCochains R n d 0) : LaurentCochain R n)) h),
       fun c => by
         have hz : laurentCechDiff R n (c : LaurentCochain R n) = 0 :=
-          congrArg Subtype.val (LinearMap.mem_ker.1 c.property)
+          congrArg Subtype.val (LinearMap.mem_ker.1 c.2)
         have hmem : (c : LaurentCochain R n) {(0 : Fin (n + 1))}
             ∈ twistChart R n d (∅ : Set (Fin (n + 1))) := by
           rw [← twistChart_iInf_singleton n hn d]
           refine (Submodule.mem_iInf _).2 fun i => ?_
           rw [apply_singleton_eq_of_laurentCechDiff_eq_zero hz 0 i, ← Finset.coe_singleton]
-          exact (mem_laurentCechCochains.1 (c : laurentCechCochains R n d 0).property).1 {i}
+          exact (mem_laurentCechCochains.1 (c : laurentCechCochains R n d 0).2).1 {i}
         refine ⟨⟨_, hmem⟩, Subtype.ext (Subtype.ext (funext fun S => ?_))⟩
         rw [laurentDiagonalCocycle_coe, laurentDiagonalCochain_apply]
         by_cases hS : S.card = 1
@@ -762,7 +762,7 @@ def laurentCechCohomologyZeroEquiv (hn : 0 < n) :
           rw [ite_eq_left (by simp)]
           exact apply_singleton_eq_of_laurentCechDiff_eq_zero hz 0 i
         · rw [ite_eq_right hS,
-            (mem_laurentCechCochains.1 (c : laurentCechCochains R n d 0).property).2 S
+            (mem_laurentCechCochains.1 (c : laurentCechCochains R n d 0).2).2 S
               (by simpa using hS)]⟩
 
 
@@ -805,7 +805,7 @@ theorem range_laurentTopCechDiff (R : Type u) [CommRing R] (m : ℕ) (d : ℤ) :
     refine Submodule.sum_mem _ fun i _ => zsmul_mem ?_ _
     refine le_iSup (fun j => twistChart R (m + 1) d ({j}ᶜ : Set (Fin (m + 1 + 1)))) i ?_
     rw [← coe_univ_erase m i]
-    exact (mem_laurentCechCochains.1 b.property).1 _
+    exact (mem_laurentCechCochains.1 b.2).1 _
   · have hcard : (Finset.univ.erase i).card = m + 1 := by
       rw [Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ, Fintype.card_fin]
       omega
@@ -813,14 +813,14 @@ theorem range_laurentTopCechDiff (R : Type u) [CommRing R] (m : ℕ) (d : ℤ) :
         if S = Finset.univ.erase i then Cech.cechSign Finset.univ i • x else 0)
           ∈ laurentCechCochains R (m + 1) d m := by
       refine ⟨fun S => ?_, fun S hS => ?_⟩
-      · change (if S = Finset.univ.erase i then Cech.cechSign Finset.univ i • x else 0)
+      · show (if S = Finset.univ.erase i then Cech.cechSign Finset.univ i • x else 0)
           ∈ twistChart R (m + 1) d (S : Set (Fin (m + 1 + 1)))
         by_cases hSi : S = Finset.univ.erase i
         · rw [ite_eq_left hSi, hSi, coe_univ_erase m i]
           exact zsmul_mem hx _
         · rw [ite_eq_right hSi]
           exact zero_mem _
-      · change (if S = Finset.univ.erase i then Cech.cechSign Finset.univ i • x else 0) = 0
+      · show (if S = Finset.univ.erase i then Cech.cechSign Finset.univ i • x else 0) = 0
         refine ite_eq_right fun hSi => hS ?_
         rw [hSi]
         exact hcard
@@ -832,11 +832,11 @@ theorem range_laurentTopCechDiff (R : Type u) [CommRing R] (m : ℕ) (d : ℤ) :
           Finset.mem_erase.2 ⟨fun h => hj h.symm, Finset.mem_univ i⟩
         rw [hcon] at hmem
         exact (Finset.mem_erase.1 hmem).1 rfl
-      change Cech.cechSign Finset.univ j •
+      show Cech.cechSign Finset.univ j •
         (if Finset.univ.erase j = Finset.univ.erase i then
           Cech.cechSign Finset.univ i • x else 0) = 0
       rw [ite_eq_right hne, smul_zero]
-    · change Cech.cechSign Finset.univ i •
+    · show Cech.cechSign Finset.univ i •
         (if Finset.univ.erase i = Finset.univ.erase i then
           Cech.cechSign Finset.univ i • x else 0) = x
       rw [ite_eq_left rfl, cechSign_smul_cechSign_smul]

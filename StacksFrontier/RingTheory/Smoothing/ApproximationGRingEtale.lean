@@ -273,12 +273,12 @@ private theorem exists_awaySolution {A S : Type u} [CommRing A] [CommRing S] [Al
       sol i * algebraMap E S (algebraMap A E (c : A)) = algebraMap E S x := by
     intro i
     obtain ⟨⟨x, s⟩, e⟩ := IsLocalization.surj (Algebra.algebraMapSubmonoid E M) (sol i)
-    obtain ⟨c, hc, hcs⟩ := Submonoid.mem_map.mp s.property
+    obtain ⟨c, hc, hcs⟩ := Submonoid.mem_map.mp s.2
     exact ⟨x, ⟨c, hc⟩, by rw [show algebraMap A E c = (s : E) from hcs]; exact e⟩
   choose x c hxc using hfrac
   -- A common denominator for the `n` coordinates.
   set u : A := ∏ i, (c i : A) with hu
-  have hu_mem : u ∈ M := Submonoid.prod_mem _ fun i _ => (c i).property
+  have hu_mem : u ∈ M := Submonoid.prod_mem _ fun i _ => (c i).2
   set w : E := algebraMap A E u with hw
   have hw_mem : w ∈ Algebra.algebraMapSubmonoid E M := ⟨u, hu_mem, rfl⟩
   set d : Fin n → A := fun i => ∏ k ∈ Finset.univ.erase i, (c k : A) with hd
@@ -319,7 +319,7 @@ private theorem exists_awaySolution {A S : Type u} [CommRing A] [CommRing S] [Al
     obtain ⟨z, hz⟩ := IsLocalization.exists_of_eq
       (M := (Algebra.algebraMapSubmonoid E M).map (algebraMap E (Localization.Away w)))
       (S := S) (x := y j) (y := 0) (by rw [hyS j, _root_.map_zero])
-    obtain ⟨z', hz', hz'z⟩ := Submonoid.mem_map.mp z.property
+    obtain ⟨z', hz', hz'z⟩ := Submonoid.mem_map.mp z.2
     obtain ⟨v, hv, hvz⟩ := Submonoid.mem_map.mp hz'
     refine ⟨⟨v, hv⟩, ?_⟩
     have heq : algebraMap A (Localization.Away w) v = (z : Localization.Away w) := by
@@ -327,7 +327,7 @@ private theorem exists_awaySolution {A S : Type u} [CommRing A] [CommRing S] [Al
     rw [heq, hz, mul_zero]
   choose v hv using hvex
   set v₀ : A := ∏ j, (v j : A) with hv₀
-  have hv₀_mem : v₀ ∈ M := Submonoid.prod_mem _ fun j _ => (v j).property
+  have hv₀_mem : v₀ ∈ M := Submonoid.prod_mem _ fun j _ => (v j).2
   set w₂ : Localization.Away w := algebraMap A (Localization.Away w) v₀ with hw₂
   have hw₂unit : IsUnit (algebraMap (Localization.Away w) S w₂) := by
     rw [hw₂, ← IsScalarTower.algebraMap_apply A (Localization.Away w) S,

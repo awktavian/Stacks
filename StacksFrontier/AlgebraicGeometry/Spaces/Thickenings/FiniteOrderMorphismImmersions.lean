@@ -132,18 +132,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance hasPullbacks_presheaf_FiniteOrderMorphismImmersions
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_FiniteOrderMorphismImmersions
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-! ### Universal injectivity of the image of a surjection -/
 
 section UniversallyInjective
@@ -271,7 +259,7 @@ conversely"]
 theorem isFinite_iff : IsFinite B S hS M.f ↔ IsFinite B S hS M.f' :=
   ((isFinite_tfae B S hS M.sourceThickening.1.1 M.targetThickening.1.1 M.f).out 1 2).trans
     ((and_congr M.isProper_iff M.isLocallyQuasiFinite_iff).trans
-      ((isFinite_tfae B S hS M.X'.property M.Y'.property M.f').out 1 2).symm)
+      ((isFinite_tfae B S hS M.X'.2 M.Y'.2 M.f').out 1 2).symm)
 
 /-! ### Closed immersions -/
 
@@ -289,7 +277,7 @@ universally injective: it is a closed immersion, and by Stacks 05W8 a closed imm
 universally closed, unramified, universally injective morphism. -/
 theorem universallyInjective_targetThickening_ι :
     UniversallyInjective B S hS M.Y.ι :=
-  ((isClosedImmersion_iff_and M.targetThickening.1.1 M.Y'.property M.Y.ι).mp
+  ((isClosedImmersion_iff_and M.targetThickening.1.1 M.Y'.2 M.Y.ι).mp
     M.targetThickening.1.2).2.2
 
 /-- **Stacks 09ZZ, part (1).** Being a closed immersion is invariant under a cartesian morphism
@@ -315,15 +303,14 @@ theorem isClosedImmersion_iff :
   obtain ⟨huc, hunram, huinj⟩ :=
     (isClosedImmersion_iff_and M.sourceThickening.1.1 M.targetThickening.1.1 M.f).mp hf
   refine (isClosedImmersion_iff_and
-    M.X'.property M.Y'.property M.f').mpr ⟨?_, M.isUnramified_iff.mp hunram, ?_⟩
+    M.X'.2 M.Y'.2 M.f').mpr ⟨?_, M.isUnramified_iff.mp hunram, ?_⟩
   · exact (universallyClosed_iff_universallyClosed_of_isThickening B S hS M.sourceThickening
       M.targetThickening M.morphism).mp huc
   · have hcomp : UniversallyInjective B S hS (M.f ≫ M.Y.ι) :=
-      universallyInjective_comp B S hS M.targetThickening.1.1 M.Y'.property M.f M.Y.ι huinj
+      universallyInjective_comp B S hS M.targetThickening.1.1 M.Y'.2 M.f M.Y.ι huinj
         M.universallyInjective_targetThickening_ι
     rw [show M.f ≫ M.Y.ι = M.X.ι ≫ M.f' from M.morphism.w] at hcomp
-    exact universallyInjective_of_isSurjective_comp B S hS M.sourceThickening.1.1 M.X'.property
-      M.Y'.property
+    exact universallyInjective_of_isSurjective_comp B S hS M.sourceThickening.1.1 M.X'.2 M.Y'.2
       M.X.ι M.f' hcomp M.sourceThickening.2
 
 /-! ### Immersions -/
@@ -346,7 +333,7 @@ theorem isImmersion_right_of_isClosedImmersion_into_openSubspace
   obtain ⟨V', ⟨hV'open, rfl⟩, -⟩ :=
     existsUnique_isOpenSubspace_preimage_eq_of_isThickening B S hS M.targetThickening V hV
   let V'sp : AlgebraicSpaces B S hS := ⟨V'.toFunctor, hV'open.1⟩
-  let W : Subfunctor V'sp.obj := M.Y.preimage V'.ι
+  let W : Subfunctor V'sp.1 := M.Y.preimage V'.ι
   have hWorder : IsFiniteOrderThickening B S hS V'sp W :=
     isFiniteOrderThickening_preimage B S hS M.Y (ObjectProperty.homMk V'.ι : V'sp ⟶ M.Y')
       M.targetFiniteOrder
@@ -364,7 +351,7 @@ theorem isImmersion_right_of_isClosedImmersion_into_openSubspace
     exact M.morphism.w
   -- The ambient morphism factors through `V'`, because the two thickenings are bijective
   -- on points.
-  have hrange : Set.range (pointsMap B S hS M.X'.obj M.f') ⊆
+  have hrange : Set.range (pointsMap B S hS M.X'.1 M.f') ⊆
       Set.range (pointsMap B S hS V'.toFunctor V'.ι) := by
     rintro y' ⟨x', rfl⟩
     obtain ⟨x, hx⟩ := M.sourceThickening.2 x'
@@ -375,8 +362,7 @@ theorem isImmersion_right_of_isClosedImmersion_into_openSubspace
     rw [hmaps] at h
     exact h.symm.trans (congrFun (pointsMap_comp B S hS M.X.toFunctor M.X.ι M.f') x)
   obtain ⟨g', hg'⟩ :=
-    (factorsThrough_openSubspace_iff_points B S hS M.Y'.property M.X'.property V' hV'open
-        M.f').2 hrange
+    (factorsThrough_openSubspace_iff_points B S hS M.Y'.2 M.X'.2 V' hV'open M.f').2 hrange
   have hw : (c ≫ e.hom) ≫ W.ι = M.X.ι ≫ g' := by
     rw [Category.assoc, he_snd]
     exact (cancel_mono V'.ι).mp (by rw [hmaps, Category.assoc, hg'])

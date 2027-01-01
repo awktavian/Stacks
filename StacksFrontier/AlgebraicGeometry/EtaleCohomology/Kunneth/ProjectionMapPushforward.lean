@@ -67,8 +67,8 @@ The base change maps of the square appear with an equation of the square each
 (`w'`, `w''`): matching two base change maps whose equations are different proofs of the same
 equation unfolds the base change map in the kernel.
 
-The derived categories are the standard model, as at line 394 of
-`StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPushforward/AdjunctionForRingedTopoi.lean`.
+The derived categories are the standard model, as in
+`StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPushforward/AdjunctionForRingedTopoi.lean:394`.
 
 ## References
 
@@ -76,13 +76,6 @@ The derived categories are the standard model, as at line 394 of
 * [Stacks Project, Tag 0F0G](https://stacks.math.columbia.edu/tag/0F0G)
 * [Stacks Project, Tag 07A4](https://stacks.math.columbia.edu/tag/07A4)
 -/
-
-attribute [local instance]
-  Stacks.EtaleCohomology.EtaleCoefficients.hasLeftDerivedFunctor_ringedToposHom
-attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.hasMapBifunctor_sheafTensor
-attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.pullbackCommShift
-attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.sheafTensor_additive
-attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.sheafTensor_obj_additive
 
 @[expose] public noncomputable section
 
@@ -126,7 +119,7 @@ end Stacks.ProjectionFormula
 namespace Stacks.EtaleCohomology.EtaleCoefficients
 
 -- `derivedPullback` (`StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPushforward/
--- AdjunctionForRingedTopoi.lean:394`) is stated for the standard model of the derived category.
+-- StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPushforward/AdjunctionForRingedTopoi.lean:394`) is stated for the standard model of the derived category.
 attribute [local instance] HasDerivedCategory.standard
 
 variable (Λ : Type (u + 1)) [CommRing Λ]
@@ -137,7 +130,8 @@ section Unit
 
 /-- The structure sheaf `Λ̲[0]` of `D(X_étale, Λ)`. -/
 abbrev unit (X : Scheme.{u}) : DerivedModules Λ X :=
-  Stacks.DerivedTensor.RingedSite.unitObject (ringedTopos Λ X)
+  Stacks.DerivedTensor.RingedSite.unitObject
+    ⟨(ringedTopos Λ X).C, (ringedTopos Λ X).J, (ringedTopos Λ X).O⟩
 
 /-- Tensoring on the left by `H`, read through the bifunctor with interchanged variables, is
 `H ⊗^L -`. -/
@@ -154,11 +148,11 @@ def tensorRightOfSwapIso {X : Scheme.{u}} (H : DerivedModules Λ X) :
 constraint of the derived tensor product. -/
 def tensorUnitIso (X : Scheme.{u}) : (tensor Λ X).obj (unit Λ X) ≅ 𝟭 (DerivedModules Λ X) :=
   Stacks.DerivedTensor.RingedSite.DerivedTensorProduct.tensorFlipSlotIso
-      (ringedTopos Λ X)
+      ⟨(ringedTopos Λ X).C, (ringedTopos Λ X).J, (ringedTopos Λ X).O⟩
       (Stacks.DerivedTensor.RingedSite.canonicalDerivedTensorProduct (ringedTopos Λ X).O)
       (unit Λ X) ≪≫
     Stacks.DerivedTensor.RingedSite.DerivedTensorProduct.rightUnitorNatIso
-      (ringedTopos Λ X)
+      ⟨(ringedTopos Λ X).C, (ringedTopos Λ X).J, (ringedTopos Λ X).O⟩
       (Stacks.DerivedTensor.RingedSite.canonicalDerivedTensorProduct (ringedTopos Λ X).O)
 
 /-- Tensoring on the left by an object isomorphic to `Λ̲[0]` is an equivalence. -/
@@ -204,12 +198,12 @@ theorem isIso_projectionMap_of_iso_unit {X' Y : Scheme.{u}} (h : Y ⟶ X')
 def tensorUnitShiftIso (X : Scheme.{u}) (s : ℤ) :
     (tensor Λ X).obj ((unit Λ X)⟦s⟧) ≅ shiftFunctor (DerivedModules Λ X) s :=
   Stacks.DerivedTensor.RingedSite.DerivedTensorProduct.tensorFlipSlotIso
-      (ringedTopos Λ X)
+      ⟨(ringedTopos Λ X).C, (ringedTopos Λ X).J, (ringedTopos Λ X).O⟩
       (Stacks.DerivedTensor.RingedSite.canonicalDerivedTensorProduct (ringedTopos Λ X).O)
       ((unit Λ X)⟦s⟧) ≪≫
     Functor.flipObjShiftIsoOfUnitor (tensor Λ X) (unit Λ X)
       (Stacks.DerivedTensor.RingedSite.DerivedTensorProduct.rightUnitorNatIso
-        (ringedTopos Λ X)
+        ⟨(ringedTopos Λ X).C, (ringedTopos Λ X).J, (ringedTopos Λ X).O⟩
         (Stacks.DerivedTensor.RingedSite.canonicalDerivedTensorProduct (ringedTopos Λ X).O)) s
 
 /-- Tensoring on the left by an object isomorphic to a shift of `Λ̲[0]` is an equivalence. -/

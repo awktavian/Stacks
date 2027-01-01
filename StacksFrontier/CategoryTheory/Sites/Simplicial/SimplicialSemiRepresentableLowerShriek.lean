@@ -5,7 +5,6 @@ public import StacksFrontier.CategoryTheory.Sites.CoverLifting
 public import StacksFrontier.CategoryTheory.Sites.Simplicial.AugmentationCechComplex
 public import StacksFrontier.CategoryTheory.Sites.Simplicial.SimplicialSemiRepresentableSite
 public import StacksFrontier.CategoryTheory.Sites.Simplicial.TotalAugmentationComponents
-public import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-!
 # Lower shriek along the augmentation of the site of a simplicial semi-representable object

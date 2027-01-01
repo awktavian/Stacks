@@ -62,8 +62,8 @@ What is left is the conjugate of
 The morphism of schemes below `ψ ∘ φ` is only *provably* the composite of the ones below `ψ` and
 below `φ`, so each of the two statements of the conjugate file used here is restated at a
 morphism `ab` together with a proof `a ≫ b = ab` and proved by substituting that proof, exactly
-as the module
-`StacksFrontier.AlgebraicGeometry.Stacks.Quasicoherent.SmallEtaleSheafifiedBaseChangeComposition`
+as
+`StacksFrontier/AlgebraicGeometry/Stacks/Quasicoherent/SmallEtaleSheafifiedBaseChangeComposition.lean`
 does for the pullbacks themselves.
 
 No new Stacks tag is registered.  Stacks 075D (1) is tagged where it is proved — on
@@ -228,11 +228,11 @@ sections.  The hypothesis is the law on that side, and
 the interchange term of the conclusion transpose to the composition law of the pushforwards
 appearing in it.  No hypothesis on the arrows or on the sheaves is used. -/
 public theorem sheafifiedPullbackComparison_map_comp_of_homEquiv
-    {𝒩 : SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj z).left.obj
+    {𝒩 : SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj z).left.1
       (contains_base B E h S hS p z))}
-    {𝒩' : SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj y).left.obj
+    {𝒩' : SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj y).left.1
       (contains_base B E h S hS p y))}
-    {𝓜 : SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj x).left.obj
+    {𝓜 : SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj x).left.1
       (contains_base B E h S hS p x))}
     (sψ : (sheafifiedPullbackComparison B E h S hS p hp τ hτ ψ).obj 𝒩 ⟶ 𝒩')
     (sφ : (sheafifiedPullbackComparison B E h S hS p hp τ hτ φ).obj 𝒩' ⟶ 𝓜)

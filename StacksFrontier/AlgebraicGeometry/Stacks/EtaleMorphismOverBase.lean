@@ -83,7 +83,7 @@ theorem exists_etaleChart_of_isDeligneMumfordStack_twoFibreProduct
       (cc : fibredCategory B S hS U ⟶
         (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} f b).pt)
       (h : U ⟶ V)
-      (_e : (associatedMap B S hS h).val ≅
+      (_e : (associatedMap B S hS h).1 ≅
         cc ≫ (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} f b).snd),
       IsRelativelyEtale B S hS cc ∧
       IsSurjectiveOnObjects B S hS (fibredCategory B S hS U).val.p
@@ -96,7 +96,7 @@ theorem exists_etaleChart_of_isDeligneMumfordStack_twoFibreProduct
   let aInv : fibredCategory B S hS (yoneda.obj Wsch) ⟶ schemeFibredCategory B S hS Wsch :=
     equivalenceOverInvMap B S hS (yoneda.obj Wsch) eU
   have haInvEquiv : Functor.IsEquivalence aInv.hom.toFunctor := by
-    change Functor.IsEquivalence eU.inv.functor
+    show Functor.IsEquivalence eU.inv.functor
     exact eU.toEquivalence.symm.isEquivalence_functor
   let cc : fibredCategory B S hS (yoneda.obj Wsch) ⟶ J₀.pt := aInv ≫ pres
   have hccsu : IsSurjectiveOnObjects B S hS
@@ -229,9 +229,9 @@ theorem isEtale_of_isEtale_over_base_of_isDeligneMumfordStack_twoFibreProduct
       (isRelativelyEtale_baseChange B S hS _ _ _ cc₁ T.fst outer.swap
         (Bicategory.isTwoFibreProduct_swap houter) hcc₁et)
   -- the top horizontal morphism of the outer rectangle is `h₂ ≫ h₁`
-  let eOut : (associatedMap B S hS (h₂ ≫ h₁)).val ≅ ccOut ≫ Kout.fst :=
+  let eOut : (associatedMap B S hS (h₂ ≫ h₁)).1 ≅ ccOut ≫ Kout.fst :=
     eqToIso (associatedMap_comp B S hS h₂ h₁) ≪≫
-      Bicategory.whiskerLeftIso (associatedMap B S hS h₂).val e₁ ≪≫
+      Bicategory.whiskerLeftIso (associatedMap B S hS h₂).1 e₁ ≪≫
       Bicategory.whiskerRightIso k₂.isoFst (cc₁ ≫ Jq.snd) ≪≫
       Bicategory.whiskerRightIso (Bicategory.whiskerLeftIso k₂.hom outer.iso) Jq.snd
   -- the outer rectangle, read over `p` through `η`, is a diagram of the test of `p`

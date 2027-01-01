@@ -48,9 +48,9 @@ private theorem eq_of_specializes_genericPoints {Y : Scheme} {η y : Y}
 private theorem prime_stalk_eq_closedPoint {Y : Scheme} {η : Y}
     (hη : η ∈ genericPoints Y) (p : PrimeSpectrum (Y.presheaf.stalk η)) :
     p = IsLocalRing.closedPoint (Y.presheaf.stalk η) := by
-  let p' : Spec (Y.presheaf.stalk η) := ⟨p.asIdeal, p.isPrime⟩
+  let p' : Spec (Y.presheaf.stalk η) := ⟨p.asIdeal, p.2⟩
   apply (Y.fromSpecStalk η).isEmbedding.injective
-  change (Y.fromSpecStalk η) p' = (Y.fromSpecStalk η) _
+  show (Y.fromSpecStalk η) p' = (Y.fromSpecStalk η) _
   have hp : (Y.fromSpecStalk η) p' ⤳ η := by
     have hrange : (Y.fromSpecStalk η) p' ∈ Set.range (Y.fromSpecStalk η) := ⟨p', rfl⟩
     rwa [Scheme.range_fromSpecStalk] at hrange
@@ -149,10 +149,10 @@ theorem comap_nilradical_fiberι {X Y : Scheme.{u}} (f : X ⟶ Y)
     pullback.lift_snd _ _ _
   have hzF : zToT ≫ tToF = pullback.fst (f.fiberι η) redι := by
     apply pullback.hom_ext
-    · change (zToT ≫ tToF) ≫ f.fiberι η = pullback.fst _ _ ≫ f.fiberι η
+    · show (zToT ≫ tToF) ≫ f.fiberι η = pullback.fst _ _ ≫ f.fiberι η
       simp [htF₁, reassoc_of% hzT₁, pullback.condition]
     · apply (cancel_mono q).1
-      change (zToT ≫ tToF) ≫ f.fiberToSpecResidueField η ≫ q =
+      show (zToT ≫ tToF) ≫ f.fiberToSpecResidueField η ≫ q =
         (pullback.fst _ _ ≫ f.fiberToSpecResidueField η) ≫ q
       simp [reassoc_of% htF₂, hℓ, hzT₂]
   have hZ : IsReduced (pullback (f.fiberι η) X.nilradical.subschemeι) := by
@@ -162,9 +162,9 @@ theorem comap_nilradical_fiberι {X Y : Scheme.{u}} (f : X ⟶ Y)
       · simp [hzT₁, htZ₂]
       · simp [hzT₂, reassoc_of% htZ₁, reassoc_of% htF₂, hℓ]
     · apply pullback.hom_ext
-      · change zToT ≫ tToZ ≫ pullback.fst (f.fiberι η) redι = 𝟙 _ ≫ pullback.fst (f.fiberι η) redι
+      · show zToT ≫ tToZ ≫ pullback.fst (f.fiberι η) redι = 𝟙 _ ≫ pullback.fst (f.fiberι η) redι
         rw [htZ₁, hzF, Category.id_comp]
-      · change zToT ≫ tToZ ≫ pullback.snd (f.fiberι η) redι = 𝟙 _ ≫ pullback.snd (f.fiberι η) redι
+      · show zToT ≫ tToZ ≫ pullback.snd (f.fiberι η) redι = 𝟙 _ ≫ pullback.snd (f.fiberι η) redι
         rw [htZ₂, hzT₁, Category.id_comp]
   let i := pullback.fst (f.fiberι η) X.nilradical.subschemeι
   have hker : i.ker = X.nilradical.comap (f.fiberι η) := by

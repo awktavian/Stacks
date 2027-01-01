@@ -191,8 +191,8 @@ private lemma finiteSupport_of_quasiCompact (W : C) (hW : J.IsQuasiCompactObject
       Sieve.generate_sieve]
     exact locally_finiteSupport F c hc (op W) x)
   have hi (i : S.arrows.preZeroHypercover.I₀) : ∃ t : Finset ι,
-      (projector F c hc t).val.app (op i.val.1) (c.pt.val.map i.val.2.op x) =
-        c.pt.val.map i.val.2.op x := i.property
+      (projector F c hc t).val.app (op i.1.1) (c.pt.val.map i.1.2.op x) =
+        c.pt.val.map i.1.2.op x := i.2
   choose t ht using hi
   let e : Finset ι := hfin.toFinset.biUnion t
   refine ⟨e, ?_⟩
@@ -203,17 +203,17 @@ private lemma finiteSupport_of_quasiCompact (W : C) (hW : J.IsQuasiCompactObject
   change c.pt.val.map (V.f j).op ((projector F c hc e).val.app (op W) x) =
     c.pt.val.map (V.f j).op x
   rw [← φ.w₀ j]
-  change c.pt.val.map ((φ.h₀ j) ≫ (φ.s₀ j).val.2).op
+  change c.pt.val.map ((φ.h₀ j) ≫ (φ.s₀ j).1.2).op
     ((projector F c hc e).val.app (op W) x) = _
   have hx := fixed_of_subset F c hc
     (show t (φ.s₀ j) ⊆ e from Finset.subset_biUnion_of_mem t
       (hfin.mem_toFinset.mpr ⟨j, rfl⟩)) _ _ (ht (φ.s₀ j))
-  change c.pt.val.map ((φ.s₀ j).val.2.op ≫ (φ.h₀ j).op)
+  change c.pt.val.map ((φ.s₀ j).1.2.op ≫ (φ.h₀ j).op)
     ((projector F c hc e).val.app (op W) x) =
-    c.pt.val.map ((φ.s₀ j).val.2.op ≫ (φ.h₀ j).op) x
+    c.pt.val.map ((φ.s₀ j).1.2.op ≫ (φ.h₀ j).op) x
   have hmc (y : c.pt.val.obj (op W)) :
-      c.pt.val.map ((φ.s₀ j).val.2.op ≫ (φ.h₀ j).op) y =
-        c.pt.val.map (φ.h₀ j).op (c.pt.val.map (φ.s₀ j).val.2.op y) :=
+      c.pt.val.map ((φ.s₀ j).1.2.op ≫ (φ.h₀ j).op) y =
+        c.pt.val.map (φ.h₀ j).op (c.pt.val.map (φ.s₀ j).1.2.op y) :=
     PresheafOfModules.map_comp_apply c.pt.val _ _ y
   rw [hmc, hmc, ← PresheafOfModules.naturality_apply, hx]
 

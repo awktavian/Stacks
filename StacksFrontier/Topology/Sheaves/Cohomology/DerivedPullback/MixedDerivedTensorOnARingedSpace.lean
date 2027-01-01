@@ -76,18 +76,19 @@ that class is a `Prop`.
 **The `O_X`-linear statement, in two constructions.**  Both sides of Stacks 08DE are genuinely
 `O_X`-modules — `F ⊗_{f⁻¹O_Y} f⁻¹G` inherits the `O_X`-action from `F`, the tensor product being
 taken over the smaller sheaf of rings `f⁻¹O_Y ⟶ O_X` — and the source states the tag for `F` in
-`D(O_X)` and `G` in `D(O_Y)`.  The registered declaration `derivedLinearMixedTensorIso` is that
-statement in `D(O_X)`.
+`D(O_X)` and `G` in `D(O_Y)`.  Both registered declarations are that statement in `D(O_X)`; they
+differ in how the right-hand bifunctor is built.
 
-`spaceDerivedLinearMixedTensorIso` is an intermediate comparison and is not the tag: its
-right-hand side `spaceLinearDerivedMixedTensor` is `F ⊗^L_{O_X} Lh^*(f⁻¹G)`, the derived tensor
-product over `O_X` with the derived extension of scalars of `f⁻¹G`, and the comparison is the
-whiskering of Stacks 0G6R — `Lf^* ≅ Lg^* ⋙ Lh^*` — into the second variable.  No identification
-of that bifunctor with the derived mixed tensor product over `f⁻¹O_Y` is proved here.
+`spaceDerivedLinearMixedTensorIso` builds it from `Stacks.MixedTensor.sheafMixedTensorRight`, the
+sheaf-of-modules analogue of `TensorProduct.AlgebraTensorModule`: the tensor product of an
+`O_X`-module with an `f⁻¹O_Y`-module over `f⁻¹O_Y`, with the `O_X`-action of the first factor,
+whose sections are `F(U) ⊗_{f⁻¹O_Y(U)} N(U)`.  The `O_X`-linear cancellation of a base change
+(`Stacks.MixedTensor.sheafMixedBaseChangeIso`) identifies that bifunctor with `F ⊗_{O_X} h^*N`,
+and the comparison is then the whiskering of Stacks 0G6R — `Lf^* ≅ Lg^* ⋙ Lh^*` — into the
+second variable.
 
-`derivedLinearMixedTensorIso` builds the right-hand side as the derived bifunctor of the
-sectionwise mixed tensor product `(H, N) ↦ (H ⊗_{f⁻¹O_Y} N)^#`, computed by K-flat resolutions with
-flat terms of `N`; the
+`derivedLinearMixedTensorIso` builds it as the derived bifunctor of the sectionwise mixed tensor
+product `(H, N) ↦ (H ⊗_{f⁻¹O_Y} N)^#`, computed by K-flat resolutions with flat terms of `N`; the
 isomorphism is, on a K-flat complex `G` with flat terms, the underived identity
 `F ⊗_{O_X} f^*G ≅ F ⊗_{f⁻¹O_Y} f⁻¹G` of sheaves of `O_X`-modules in each bidegree, as in the
 source's proof.

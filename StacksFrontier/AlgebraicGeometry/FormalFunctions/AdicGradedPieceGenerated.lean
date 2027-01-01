@@ -328,14 +328,14 @@ for `Γ(M, V)` at the transparency of instance search — the device of
 `Stacks.AlgebraicGeometry.IdealPowerColimit.smulToModule_app_toTensorSheafSection`. -/
 public theorem idealPowIdealTensorToModule_app_toTensorSheafSection (V : X.Opens)
     (a : Γ(idealPow J n, V)) (b : Γ(idealPowSmul J 1 M, V)) (r : Γ(X, V)) (y : Γ(M, V))
-    (hr : (idealPowInclusion J n).app V a = r) (hy : b.val = y) :
+    (hr : (idealPowInclusion J n).app V a = r) (hy : b.1 = y) :
     (idealPowIdealTensorToModule J M n).app V
         (toTensorSheafSection X.toRingedSpace (idealPow J n) (idealPowSmul J 1 M) (op V)
           (a ⊗ₜ[X.presheaf.obj (op V)] b))
       = r • y := by
   subst hy
   refine Eq.trans ?_
-    (smulToModule_app_toTensorSheafSection (idealPowInclusion J n) M V a b.val r hr)
+    (smulToModule_app_toTensorSheafSection (idealPowInclusion J n) M V a b.1 r hr)
   exact congrArg (ConcreteCategory.hom ((idealPowTensorToModule J n M).app V))
     (tensorSheafMap_app_toTensorSheafSection X.toRingedSpace _ _ _ _ _ _ V a b)
 
@@ -354,31 +354,31 @@ public theorem exists_mem_succ_idealPowIdealTensorToModule [M.IsQuasicoherent] (
         (Stacks.Algebraization.idealPowerMultiple J (n + 1) M).toSubmodule.obj (op V) := by
   obtain ⟨V, hV, hpV, m, a, b, heq⟩ :=
     exists_affineOpen_sum_toTensorSheafSection (idealPow J n) (idealPowSmul J 1 M) W t p hp
-  refine ⟨V.val, hV, hpV, ?_⟩
-  have htarget : J.ideal V ^ (n + 1) • (⊤ : Submodule Γ(X, V.val) Γ(M, V.val)) ≤
-      (Stacks.Algebraization.idealPowerMultiple J (n + 1) M).toSubmodule.obj (op V.val) :=
+  refine ⟨V.1, hV, hpV, ?_⟩
+  have htarget : J.ideal V ^ (n + 1) • (⊤ : Submodule Γ(X, V.1) Γ(M, V.1)) ≤
+      (Stacks.Algebraization.idealPowerMultiple J (n + 1) M).toSubmodule.obj (op V.1) :=
     (idealPowerMultiple_obj_affineOpen J (n + 1) M V).ge
-  have hterm : ∀ j : Fin m, (idealPowIdealTensorToModule J M n).app V.val
-      (toTensorSheafSection X.toRingedSpace (idealPow J n) (idealPowSmul J 1 M) (op V.val)
-        (a j ⊗ₜ[X.presheaf.obj (op V.val)] b j)) ∈
-      J.ideal V ^ (n + 1) • (⊤ : Submodule Γ(X, V.val) Γ(M, V.val)) := by
+  have hterm : ∀ j : Fin m, (idealPowIdealTensorToModule J M n).app V.1
+      (toTensorSheafSection X.toRingedSpace (idealPow J n) (idealPowSmul J 1 M) (op V.1)
+        (a j ⊗ₜ[X.presheaf.obj (op V.1)] b j)) ∈
+      J.ideal V ^ (n + 1) • (⊤ : Submodule Γ(X, V.1) Γ(M, V.1)) := by
     intro j
-    obtain ⟨r, hr⟩ : ∃ r : Γ(X, V.val), (idealPowInclusion J n).app V.val (a j) = r := ⟨_, rfl⟩
-    obtain ⟨y, hy⟩ : ∃ y : Γ(M, V.val), (b j).val = y := ⟨_, rfl⟩
-    rw [idealPowIdealTensorToModule_app_toTensorSheafSection J M n V.val (a j) (b j) r y hr hy]
-    have hrmem : r ∈ (J.ideal V ^ n : Ideal Γ(X, V.val)) := by
+    obtain ⟨r, hr⟩ : ∃ r : Γ(X, V.1), (idealPowInclusion J n).app V.1 (a j) = r := ⟨_, rfl⟩
+    obtain ⟨y, hy⟩ : ∃ y : Γ(M, V.1), (b j).1 = y := ⟨_, rfl⟩
+    rw [idealPowIdealTensorToModule_app_toTensorSheafSection J M n V.1 (a j) (b j) r y hr hy]
+    have hrmem : r ∈ (J.ideal V ^ n : Ideal Γ(X, V.1)) := by
       rw [← obj_idealPow_affineOpen J n V, ← hr]
-      exact (a j).property
-    have hymem : y ∈ J.ideal V ^ 1 • (⊤ : Submodule Γ(X, V.val) Γ(M, V.val)) := by
+      exact (a j).2
+    have hymem : y ∈ J.ideal V ^ 1 • (⊤ : Submodule Γ(X, V.1) Γ(M, V.1)) := by
       refine (idealPowerMultiple_obj_affineOpen J 1 M V).le ?_
       rw [← hy]
-      exact (b j).property
+      exact (b j).2
     have hmul := Submodule.smul_mem_smul hrmem hymem
     rwa [← Submodule.smul_assoc, Ideal.smul_eq_mul, ← pow_add] at hmul
   refine htarget ?_
   refine Eq.subst (motive := fun z ↦ z ∈ J.ideal V ^ (n + 1) •
-      (⊤ : Submodule Γ(X, V.val) Γ(M, V.val)))
-    (Eq.trans (congrArg (ConcreteCategory.hom ((idealPowIdealTensorToModule J M n).app V.val)) heq)
+      (⊤ : Submodule Γ(X, V.1) Γ(M, V.1)))
+    (Eq.trans (congrArg (ConcreteCategory.hom ((idealPowIdealTensorToModule J M n).app V.1)) heq)
       (map_sum _ _ _)).symm ?_
   exact Submodule.sum_mem _ fun j _ ↦ hterm j
 

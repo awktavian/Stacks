@@ -150,14 +150,14 @@ private lemma isQuasicoherent_of_affine_restrict (X : Scheme.{u}) (M : X.Modules
     (h : ∀ U : X.Opens, IsAffineOpen U → (M.restrict U.ι).IsQuasicoherent) :
     M.IsQuasicoherent := by
   obtain ⟨S, hS, hcov⟩ := Opens.isBasis_iff_cover.mp X.isBasis_affineOpens ⊤
-  let U : S → X.Opens := fun i ↦ i.val
+  let U : S → X.Opens := fun i ↦ i.1
   have cov : (Opens.grothendieckTopology X).CoversTop U := by
     rw [Opens.coversTop_iff, IsOpenCover]
     exact (sSup_eq_iSup' S).symm.trans hcov.symm
   refine SheafOfModules.QuasicoherentData.isQuasicoherent.{u, u, u, u} (M := M)
     (SheafOfModules.QuasicoherentData.mk (M := M) S U cov (fun i ↦ ?_))
-  have : (M.restrict (U i).ι).IsQuasicoherent := h (U i) (hS i.property)
-  have : IsAffine (U i).toScheme := hS i.property
+  have : (M.restrict (U i).ι).IsQuasicoherent := h (U i) (hS i.2)
+  have : IsAffine (U i).toScheme := hS i.2
   have : ((overEquiv (U i)).inverse).IsEquivalence :=
     (overEquiv (U i)).isEquivalence_inverse
   let F := (overEquiv (U i)).inverse
@@ -208,7 +208,7 @@ private theorem isZero_rightDerived1_subobject_biprod
     apply biprod.hom_ext
     · simpa only [u, Category.assoc, zero_comp] using hf
     · simp only [Category.assoc, zero_comp]
-      change f ≫ kernel.ι q ≫ p = 0
+      show f ≫ kernel.ι q ≫ p = 0
       simpa [q] using f ≫= kernel.condition_assoc q (imageSubobject p).arrow
   have : M.IsQuasicoherent := hMqc
   have himageQC : (Subobject.underlying.obj (imageSubobject p)).IsQuasicoherent := by
@@ -295,13 +295,13 @@ private theorem preimage_sup_eq_top_and_inf_eq_bot {X Y : Scheme.{u}} (i : Y ⟶
   have hyV (y : Y) : i.base y ∈ V ↔ i.base y ≠ x := Set.ext_iff.mp hV _
   constructor
   · ext y
-    change (i.base y ∈ U ∨ i.base y ∈ V) ↔ True
+    show (i.base y ∈ U ∨ i.base y ∈ V) ↔ True
     refine iff_true_intro ?_
     rcases hyW y with hyZ | hyx
     · exact Or.inr ((hyV y).2 fun heq => hyZ (heq ▸ hxU))
     · exact Or.inl (hyx ▸ hxU)
   · ext y
-    change (i.base y ∈ U ∧ i.base y ∈ V) ↔ False
+    show (i.base y ∈ U ∧ i.base y ∈ V) ↔ False
     refine iff_false_intro ?_
     rintro ⟨hyU, hyNotx⟩
     rcases hyW y with hyZ | hyx
@@ -344,7 +344,7 @@ private theorem exists_basicOpen_containing_closedPoint_subset_affine
   let A : D.subscheme.Opens := i ⁻¹ᵁ U
   let B : D.subscheme.Opens := i ⁻¹ᵁ Xminusx
   have hrange : Set.range i.base = (W : Set X) := by
-    change Set.range (D.subschemeι : D.subscheme → X) = (W : Set X)
+    show Set.range (D.subschemeι : D.subscheme → X) = (W : Set X)
     rw [AlgebraicGeometry.Scheme.IdealSheafData.range_subschemeι]
     simp [D, W]
   obtain ⟨hcover, hdisj⟩ := preimage_sup_eq_top_and_inf_eq_bot i U Xminusx x hxU rfl hrange
@@ -358,7 +358,7 @@ private theorem exists_basicOpen_containing_closedPoint_subset_affine
   obtain ⟨y, hy⟩ : x ∈ Set.range i.base := hrange ▸ (Or.inr rfl : x ∈ (W : Set X))
   refine ⟨f, ?_, ?_⟩
   · have hx' : i.base y ∈ X.basicOpen f := by
-      change y ∈ i ⁻¹ᵁ X.basicOpen f
+      show y ∈ i ⁻¹ᵁ X.basicOpen f
       rw [AlgebraicGeometry.Scheme.Hom.preimage_basicOpen_top i f]
       exact hA_le (show i.base y ∈ U from hy ▸ hxU)
     simpa [hy] using hx'
@@ -366,7 +366,7 @@ private theorem exists_basicOpen_containing_closedPoint_subset_affine
     by_contra hzu
     obtain ⟨y, rfl⟩ : z ∈ Set.range i.base := hrange ▸ (Or.inl hzu : z ∈ (W : Set X))
     have hyB : y ∈ B := by
-      change i.base y ∉ ({x} : Set X)
+      show i.base y ∉ ({x} : Set X)
       exact fun heq => hzu (Set.mem_singleton_iff.mp heq ▸ hxU)
     have hybasic : y ∈ D.subscheme.basicOpen (i.appTop f) := by
       rwa [← AlgebraicGeometry.Scheme.Hom.preimage_basicOpen_top i f]
@@ -399,16 +399,16 @@ private theorem exists_affine_basicOpen_mem_of_forall_isZero_H1_ideal
       trivial
     exact Opens.mem_iSup.mp hyTop
   obtain ⟨f, hybasic, hfU⟩ :=
-    exists_basicOpen_containing_closedPoint_subset_affine X hH₁ U U.property y hyU hyclosed
-  let fU : Γ(X, U.val) := X.presheaf.map (homOfLE (show U.val ≤ ⊤ from le_top)).op f
-  have hres := basicOpen_res_top f U.val
+    exists_basicOpen_containing_closedPoint_subset_affine X hH₁ U U.2 y hyU hyclosed
+  let fU : Γ(X, U.1) := X.presheaf.map (homOfLE (show U.1 ≤ ⊤ from le_top)).op f
+  have hres := basicOpen_res_top f U.1
   have hbasic : X.basicOpen f = X.basicOpen fU := by
     rw [inf_eq_right.mpr hfU] at hres
     exact hres.symm
   refine ⟨f, ?_⟩
   rw [hbasic] at hybasic ⊢
   exact ⟨(X.affineBasicOpen fU).property,
-    (specializes_iff_mem_closure.mpr hyx).mem_open (X.basicOpen fU).is_open' hybasic⟩
+    (specializes_iff_mem_closure.mpr hyx).mem_open (X.basicOpen fU).2 hybasic⟩
 
 private abbrev FinIndex (n : ℕ) := ULift.{u, 0} (Fin n)
 
@@ -481,7 +481,7 @@ private theorem sectionsMap_unitHomEquiv_symm_eval
     (SheafOfModules.sectionsMap ((SheafOfModules.unit X.ringCatSheaf).unitHomEquiv.symm r)
       s).eval (Opposite.op ⊤) =
       @Mul.mul Γ(X, ⊤) inferInstance (r.eval (Opposite.op ⊤)) (s.eval (Opposite.op ⊤)) := by
-  change @Mul.mul Γ(X, ⊤) inferInstance (s.eval (Opposite.op ⊤)) (r.eval (Opposite.op ⊤)) = _
+  show @Mul.mul Γ(X, ⊤) inferInstance (s.eval (Opposite.op ⊤)) (r.eval (Opposite.op ⊤)) = _
   exact mul_comm _ _
 
 private noncomputable def sectionFromTop
@@ -503,7 +503,7 @@ private theorem sectionFromTop_eval_top
     (X : Scheme.{u}) (M : SheafOfModules X.ringCatSheaf)
     (t : ToType (M.val.obj (Opposite.op ⊤))) :
     (sectionFromTop X M t).eval (Opposite.op ⊤) = t := by
-  change M.val.map (homOfLE (show ⊤ ≤ ⊤ from le_top)).op t = t
+  show M.val.map (homOfLE (show ⊤ ≤ ⊤ from le_top)).op t = t
   rw [show (homOfLE (show ⊤ ≤ ⊤ from le_top)).op = 𝟙 (Opposite.op ⊤) from
     Subsingleton.elim _ _]
   exact congrArg (fun f => f t) (M.val.map_id _)
@@ -531,14 +531,14 @@ private theorem span_germ_sectionFromTop_eq_top (X : Scheme.{u}) {I : Type u}
     have hunit : e gmod = ConcreteCategory.hom
         (TopCat.Presheaf.germ (C := RingCat) (X := X.toTopCat) X.ringCatSheaf.obj ⊤ x
           (Set.mem_univ x)) (f i) := by
-      change e ((TopCat.Presheaf.Γgerm unit.val.presheaf x).hom
+      show e ((TopCat.Presheaf.Γgerm unit.val.presheaf x).hom
         ((family i).eval (Opposite.op ⊤))) = _
       rw [show (family i).eval (Opposite.op ⊤) = f i from sectionFromTop_eval_top X unit (f i)]
-      change LocallyFreeRank.unitStalkLEquiv X.ringCatSheaf.obj x
+      show LocallyFreeRank.unitStalkLEquiv X.ringCatSheaf.obj x
         (TopCat.Presheaf.germ unit.val.presheaf ⊤ x (Set.mem_univ x) (f i)) = _
       exact LocallyFreeRank.unitStalkLEquiv_germ X.ringCatSheaf.obj x ⊤ (Set.mem_univ x) (f i)
     rw [hunit]
-    change ConcreteCategory.hom
+    show ConcreteCategory.hom
         (TopCat.Presheaf.germ (C := RingCat) (X := X.toTopCat) X.ringCatSheaf.obj ⊤ x
           (Set.mem_univ x)) (f i) =
       (SemilinearStalk.commStalkRingEquiv X.sheaf.obj x).symm
@@ -654,7 +654,7 @@ private theorem eval_unitHomEquiv_comp_freeHomEquiv_symm_mem_span (X : Scheme.{u
       { toFun g := (unit.unitHomEquiv g).eval (.op ⊤)
         map_zero' := rfl
         map_add' _ _ := rfl }
-    change ev (η ≫ q) = _
+    show ev (η ≫ q) = _
     rw [htotal, map_sum]
     exact Finset.sum_congr rfl (fun i _ => hterm i)
   rw [← hr, hsum]
@@ -667,11 +667,10 @@ private theorem idealSpan_eq_top_of_finite_basicOpen_cover
       (Subobject.underlying.obj I).IsQuasicoherent →
         IsZero (((SheafOfModules.evaluation X.ringCatSheaf (Opposite.op ⊤)).rightDerived 1).obj
           (Subobject.underlying.obj I)))
-    {I : Type u} [Finite I] [Nonempty I]
+    {I : Type u} [Fintype I] [Nonempty I]
     (f : I → Γ(X, ⊤)) (hcover : ∀ x : X, ∃ i, x ∈ X.basicOpen (f i)) :
     Ideal.span (Set.range f) = ⊤ := by
   classical
-  have := Fintype.ofFinite I
   let unit := SheafOfModules.unit X.ringCatSheaf
   let family : I → unit.sections := fun i => sectionFromTop X unit (f i)
   let q := unit.freeHomEquiv.symm family
@@ -687,7 +686,7 @@ private theorem idealSpan_eq_top_of_finite_basicOpen_cover
     rw [SheafOfModules.unitHomEquiv_comp_apply]
     dsimp only [η]
     rw [Equiv.apply_symm_apply]
-    change ConcreteCategory.hom (E.map q)
+    show ConcreteCategory.hom (E.map q)
       ((sectionFromTop X (SheafOfModules.free I) t).eval (Opposite.op ⊤)) = _
     exact (congrArg (ConcreteCategory.hom (E.map q))
       (sectionFromTop_eval_top X (SheafOfModules.free I) t)).trans ht

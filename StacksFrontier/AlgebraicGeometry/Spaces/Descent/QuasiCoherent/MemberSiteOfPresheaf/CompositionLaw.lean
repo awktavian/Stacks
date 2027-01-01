@@ -33,6 +33,8 @@ variable {I : Type v} {X : AlgebraicSpaces B S hS} (Yi : I → AlgebraicSpaces B
 
 section CoverDense
 
+variable [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.1)]
+
 /-! ### The composition law at the charts of the members -/
 
 /-- **The composition law of the restriction map of the presheaf attached to a descent datum,
@@ -56,8 +58,8 @@ the nose and which makes **every** later identification of charts pay for that i
 well: the instantiation times out at `isDefEq` without the pinning and takes under two
 seconds with it. -/
 theorem memberTransitionEtaleForm_comp (D : DescentDatum B S hS Yi f) {i j k : I}
-    (V : SmallEtale B S hS (Yi i).obj) (V' : SmallEtale B S hS (Yi j).obj)
-    (V'' : SmallEtale B S hS (Yi k).obj)
+    (V : SmallEtale B S hS (Yi i).1) (V' : SmallEtale B S hS (Yi j).1)
+    (V'' : SmallEtale B S hS (Yi k).1)
     (a : (smallEtalePostcomp B S hS (f j) (hf j)).obj V' ⟶
       (smallEtalePostcomp B S hS (f i) (hf i)).obj V)
     (b : (smallEtalePostcomp B S hS (f k) (hf k)).obj V'' ⟶
@@ -84,7 +86,7 @@ theorem memberTransitionEtaleForm_comp (D : DescentDatum B S hS Yi f) {i j k : I
     (he : HEq e ((smallEtalePostcomp B S hS (memberChartMap B S hS Yi f hf V' V' idq)
       (isEtale_memberChartMap B S hS Yi f hf V' V' idq)).map (memberChartSpaceHom B S hS Yi f hf V'
       V'' b)))
-    (W : SmallEtale B S hS (Yi i).obj)
+    (W : SmallEtale B S hS (Yi i).1)
     (eg : ((smallEtalePostcomp B S hS (memberChartMap B S hS Yi f hf V V' a)
       (isEtale_memberChartMap B S hS Yi f hf V V' a)).obj
       (chartSpaceIdChart B S hS (Yi j) V')) ⟶ W)
@@ -333,8 +335,6 @@ theorem memberDatumAb_comp_apply (D : DescentDatum B S hS Yi f) (p q r : (Member
 
 
 /-! ### The sections of the presheaf of abelian groups, and the composition law on them -/
-
-variable [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.obj)]
 
 /-- **The composition law of the restriction map, retyped onto the sections of the presheaf of
 abelian groups.**  `.memberDatumAb_comp_apply` states the law at the type its own two sides

@@ -2,7 +2,6 @@ module
 
 public import StacksFrontier.AlgebraicGeometry.Stacks.WeierstrassCubicIsoAction
 public import StacksFrontier.AlgebraicGeometry.Stacks.WeierstrassCubicIso
-import Mathlib.RingTheory.Flat.TorsionFree
 
 /-!
 # Isomorphisms of plane Weierstrass cubics are coordinate changes
@@ -63,7 +62,7 @@ theorem smul_basis_eq_eval₂ (W : WeierstrassCurve R) (p q : Polynomial R) :
     p • (1 : W.toAffine.CoordinateRing) + q • WeierstrassCurve.Affine.CoordinateRing.mk W.toAffine
       Polynomial.X =
         p.eval₂ (algebraMap R _) (affX W) + q.eval₂ (algebraMap R _) (affX W) * affY W := by
-  change _ + q • affY W = _
+  show _ + q • affY W = _
   rw [← smul_one_mul q, smul_one_eq_eval₂, smul_one_eq_eval₂]
 
 /-- The coefficients of `r + s x + t y` in `R[x, y]/(f)` are determined by it. -/
@@ -80,9 +79,9 @@ theorem eq_of_add_mul_add_mul_eq (W : WeierstrassCurve R) {r s t r' s' t' : R}
       linear_combination h + map_sub (algebraMap R W.toAffine.CoordinateRing) r r' +
         affX W * map_sub (algebraMap R W.toAffine.CoordinateRing) s s' +
         affY W * map_sub (algebraMap R W.toAffine.CoordinateRing) t t'))
-  have h1 := congrArg (fun p : Polynomial R => p.coeff 0) hp
-  have h2 := congrArg (fun p : Polynomial R => p.coeff 1) hp
-  have h3 := congrArg (fun p : Polynomial R => p.coeff 0) hq
+  have h1 := congrArg (Polynomial.coeff · 0) hp
+  have h2 := congrArg (Polynomial.coeff · 1) hp
+  have h3 := congrArg (Polynomial.coeff · 0) hq
   simp only [Polynomial.coeff_add, Polynomial.coeff_C,
     Polynomial.coeff_zero, Polynomial.coeff_C_mul, Polynomial.coeff_X] at h1 h2 h3
   norm_num at h1 h2 h3
@@ -127,11 +126,11 @@ theorem eq_of_affineChartHom_mk_cubicOf_eq_zero {W V : WeierstrassCurve R}
         map_sub (algebraMap R W.toAffine.CoordinateRing) V.a₆ W.a₆ +
         affX W * affY W * map_sub (algebraMap R W.toAffine.CoordinateRing) V.a₁ W.a₁ +
         affY W * map_sub (algebraMap R W.toAffine.CoordinateRing) V.a₃ W.a₃))
-  have e1 := congrArg (fun p : Polynomial R => p.coeff 1) hq
-  have e3 := congrArg (fun p : Polynomial R => p.coeff 0) hq
-  have e2 := congrArg (fun p : Polynomial R => p.coeff 2) hp
-  have e4 := congrArg (fun p : Polynomial R => p.coeff 1) hp
-  have e6 := congrArg (fun p : Polynomial R => p.coeff 0) hp
+  have e1 := congrArg (Polynomial.coeff · 1) hq
+  have e3 := congrArg (Polynomial.coeff · 0) hq
+  have e2 := congrArg (Polynomial.coeff · 2) hp
+  have e4 := congrArg (Polynomial.coeff · 1) hp
+  have e6 := congrArg (Polynomial.coeff · 0) hp
   simp only [Polynomial.coeff_neg, Polynomial.coeff_add, Polynomial.coeff_C_mul_X_pow,
     Polynomial.coeff_C_mul_X, Polynomial.coeff_C, Polynomial.coeff_zero] at e1 e2 e3 e4 e6
   norm_num at e1 e2 e3 e4 e6
@@ -230,8 +229,14 @@ theorem chartYZ_mem_nonZeroDivisors (W : WeierstrassCurve R) :
   have hX : (Polynomial.X : Polynomial R) • y = 0 := by
     rw [Algebra.smul_def, AdjoinRoot.algebraMap_eq, mul_comm]
     exact hy
-  exact Module.Flat.isSMulRegular_of_isRegular Polynomial.isRegular_X
-    (hX.trans (smul_zero _).symm)
+  have h := congrArg (chartYPowerBasis W).basis.repr hX
+  rw [map_smul, map_zero] at h
+  have h0 : (chartYPowerBasis W).basis.repr y = 0 := by
+    refine Finsupp.ext fun i => ?_
+    have hi := congrArg (· i) h
+    simp only [Finsupp.smul_apply, smul_eq_mul, Finsupp.coe_zero, Pi.zero_apply] at hi
+    exact (mem_nonZeroDivisors_iff_left.mp Polynomial.X_mem_nonzeroDivisors) _ hi
+  exact (chartYPowerBasis W).basis.repr.map_eq_zero_iff.mp h0
 
 /-- **An endomorphism of the plane cubic which is the identity on the chart `D₊(z)` and on the
 zero section is the identity.** On points it is the identity, since the zero section is the
@@ -409,17 +414,17 @@ theorem smul_eq_of_zChartHom (γ : WeierstrassCurve.VariableChange R)
         affineChartHom_algebraMap, zChartHom_algebraMap F hz hF]
     · fin_cases i
       · simp only [RingHom.comp_apply]
-        change zChartHom F hz (affineChartHom W (coordOf W 0)) = _
+        show zChartHom F hz (affineChartHom W (coordOf W 0)) = _
         rw [show affineChartHom W (coordOf W 0) = affX W by simp [affineChartHom, coordLift_mk],
           hx]
         simp [substOf, affineChartHom, coordLift_mk, algebraMap_coordinateRing, affX]
       · simp only [RingHom.comp_apply]
-        change zChartHom F hz (affineChartHom W (coordOf W 1)) = _
+        show zChartHom F hz (affineChartHom W (coordOf W 1)) = _
         rw [show affineChartHom W (coordOf W 1) = affY W by simp [affineChartHom, coordLift_mk],
           hy]
         simp [substOf, affineChartHom, coordLift_mk, algebraMap_coordinateRing, affX, affY]
       · simp only [RingHom.comp_apply]
-        change zChartHom F hz (affineChartHom W (coordOf W 2)) = _
+        show zChartHom F hz (affineChartHom W (coordOf W 2)) = _
         rw [affineChartHom_coordOf_two, map_one]
         simp [substOf, affineChartHom, coordLift_mk]
   have h := congr($hcomp (cubicOf W))
@@ -483,13 +488,13 @@ theorem exists_unique_variableChange (C C' : WeierstrassCurve R)
         (changeChartHom γ C) (changeChartHom_coordOf_two γ C)]
       congr 3
       refine AdjoinRoot.ringHom_ext (Polynomial.ringHom_ext (fun a => ?_) ?_) ?_
-      · change zChartHom F hz (algebraMap R _ a) =
+      · show zChartHom F hz (algebraMap R _ a) =
           chartZLift _ (changeChartHom_coordOf_two γ C) (algebraMap R _ a)
         rw [zChartHom_algebraMap F hz hF, chartZLift_algebraMap _ (changeChartHom_coordOf_two γ C),
           changeChartHom_algebraMap]
-      · change zChartHom F hz (affX C) = chartZLift _ (changeChartHom_coordOf_two γ C) (affX C)
+      · show zChartHom F hz (affX C) = chartZLift _ (changeChartHom_coordOf_two γ C) (affX C)
         rw [hx, chartZLift_affX, changeChartHom_coordOf_zero]
-      · change zChartHom F hz (affY C) = chartZLift _ (changeChartHom_coordOf_two γ C) (affY C)
+      · show zChartHom F hz (affY C) = chartZLift _ (changeChartHom_coordOf_two γ C) (affY C)
         rw [hy, chartZLift_affY, changeChartHom_coordOf_one]
     · rw [hz, zeroOf_changeMap]
   exact ⟨γ, ⟨hγ, hex⟩, fun γ' ⟨h', hα'⟩ => variableChange_unique h' hγ F hz hα' hex⟩

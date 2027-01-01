@@ -98,16 +98,6 @@ section
 
 attribute [local instance] pointTopology
 
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
-without this shortcut). -/
-private instance hasPullbacks_presheaf :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-private instance (priority := high) hasPullback_presheaf
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-! ### Permanence of the member condition of a topology -/
 
 /-- A composite of two morphisms of algebraic spaces over `S` which `τ` admits as members of a
@@ -207,20 +197,20 @@ private theorem isCovering_of_isMember (τ : Topology) (hτ : τ ≠ .fpqc) {I :
 space over `S`. -/
 def openObject {Y : AlgebraicSpaces B S hS}
     (W : {W : Subfunctor Y.obj // IsOpenSubspace B S hS W}) : AlgebraicSpaces B S hS :=
-  ⟨W.val.toFunctor, W.property.1⟩
+  ⟨W.1.toFunctor, W.2.1⟩
 
 /-- The inclusion of an open subspace of **Stacks 02YU** into its ambient algebraic space, as a
 morphism of algebraic spaces over `S`. -/
 def openInclusion {Y : AlgebraicSpaces B S hS}
     (W : {W : Subfunctor Y.obj // IsOpenSubspace B S hS W}) : openObject B S hS W ⟶ Y :=
-  ObjectProperty.homMk W.val.ι
+  ObjectProperty.homMk W.1.ι
 
 /-- The inclusion of an open subspace is étale: an open immersion of algebraic spaces over `S`
 is étale after every representable base change. -/
 private theorem isEtale_openInclusion {Y : AlgebraicSpaces B S hS}
     (W : {W : Subfunctor Y.obj // IsOpenSubspace B S hS W}) :
     IsEtale B S hS (openInclusion B S hS W).hom :=
-  isEtale_of_presheaf_etale B S hS (presheaf_etale_of_isOpenImmersion B S hS W.property.2)
+  isEtale_of_presheaf_etale B S hS (presheaf_etale_of_isOpenImmersion B S hS W.2.2)
 
 /-- The restriction of `f : X ⟶ Y` over an open subspace `W` of `Y`, that is the base change of
 `f` along the inclusion of `W`, has the property `P`. -/
@@ -255,7 +245,7 @@ private theorem subfunctor_le_preimage_of_factor
     (f : Y ⟶ X)
     (h : U.toFunctor ⟶ V.toFunctor) (hh : h ≫ V.ι = U.ι ≫ f) : U ≤ V.preimage f := by
   intro T x hx
-  change f.app T (U.ι.app T ⟨x, hx⟩) ∈ V.obj T
+  show f.app T (U.ι.app T ⟨x, hx⟩) ∈ V.obj T
   have hval : V.ι.app T (h.app T ⟨x, hx⟩) = f.app T (U.ι.app T ⟨x, hx⟩) := by
     have hval' := congrArg (fun α ↦ α ⟨x, hx⟩) (congrArg (fun α ↦ α.app T) hh)
     change (V.ι.app T ∘ h.app T) ⟨x, hx⟩ = (f.app T ∘ U.ι.app T) ⟨x, hx⟩ at hval'
@@ -266,8 +256,8 @@ private theorem subfunctor_le_preimage_of_factor
 /-- A containment of open subspaces is the same as a containment of their point sets. -/
 private theorem range_pointsMap_subset_iff {Y : AlgebraicSpaces B S hS}
     {U V : {U : Subfunctor Y.obj // IsOpenSubspace B S hS U}} :
-    Set.range (pointsMap B S hS U.val.toFunctor U.val.ι) ⊆
-      Set.range (pointsMap B S hS V.val.toFunctor V.val.ι) ↔ U.val ≤ V.val := by
+    Set.range (pointsMap B S hS U.1.toFunctor U.1.ι) ⊆
+      Set.range (pointsMap B S hS V.1.toFunctor V.1.ι) ↔ U.1 ≤ V.1 := by
   rw [← openSubspacesOrderIso_apply B S hS Y.obj Y.property U,
     ← openSubspacesOrderIso_apply B S hS Y.obj Y.property V]
   exact (openSubspacesOrderIso B S hS Y.obj Y.property).le_iff_le
@@ -282,11 +272,10 @@ private abbrev GoodArrow (τ : Topology) (P : MorphismProperty (AlgebraicSpaces 
     τ.IsMember B S hS q.2.hom ∧ P (pullback.snd f q.2)}
 
 /-- The set of points of the target hit by one such morphism. -/
-private noncomputable def goodArrowPointSet (τ : Topology)
-    (P : MorphismProperty (AlgebraicSpaces B S hS))
+private def goodArrowPointSet (τ : Topology) (P : MorphismProperty (AlgebraicSpaces B S hS))
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (q : GoodArrow B S hS τ P f) : Set (points B S hS Y.obj) :=
-  Set.range (pointsMap B S hS q.val.1.obj q.val.2.hom)
+  Set.range (pointsMap B S hS q.1.1.obj q.1.2.hom)
 
 /-- The union of the point sets of all such morphisms is open, each of them being open. -/
 private theorem isOpen_iUnion_goodArrowPointSet (τ : Topology) (hτ : τ ≠ .fpqc)
@@ -294,11 +283,11 @@ private theorem isOpen_iUnion_goodArrowPointSet (τ : Topology) (hτ : τ ≠ .f
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
     IsOpen (⋃ q : GoodArrow B S hS τ P f, goodArrowPointSet B S hS τ P f q) :=
   isOpen_iUnion fun q ↦
-    (isOpenMorphism_of_isMember B S hS τ hτ q.val.1.property Y.property q.property.1).isOpen_range
+    (isOpenMorphism_of_isMember B S hS τ hτ q.1.1.property Y.property q.2.1).isOpen_range
 
 /-- The union of the point sets of all morphisms `τ` admits along which the base change of `f`
 has `P`, as an open subset of the space of points of the target. -/
-private noncomputable def goodArrowUnionOpen (τ : Topology) (hτ : τ ≠ .fpqc)
+private def goodArrowUnionOpen (τ : Topology) (hτ : τ ≠ .fpqc)
     (P : MorphismProperty (AlgebraicSpaces B S hS))
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
     TopologicalSpace.Opens (points B S hS Y.obj) :=
@@ -316,8 +305,8 @@ private noncomputable def goodArrowOpenSubspace (τ : Topology) (hτ : τ ≠ .f
 private theorem goodArrowOpenSubspace_points (τ : Topology) (hτ : τ ≠ .fpqc)
     (P : MorphismProperty (AlgebraicSpaces B S hS))
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
-    Set.range (pointsMap B S hS (goodArrowOpenSubspace B S hS τ hτ P f).val.toFunctor
-      (goodArrowOpenSubspace B S hS τ hτ P f).val.ι) =
+    Set.range (pointsMap B S hS (goodArrowOpenSubspace B S hS τ hτ P f).1.toFunctor
+      (goodArrowOpenSubspace B S hS τ hτ P f).1.ι) =
       ⋃ q : GoodArrow B S hS τ P f, goodArrowPointSet B S hS τ P f q := by
   simpa [goodArrowOpenSubspace, goodArrowUnionOpen] using
     (openSubspacesOrderIso_apply B S hS Y.obj Y.property
@@ -327,9 +316,9 @@ private theorem goodArrow_range_subset (τ : Topology) (hτ : τ ≠ .fpqc)
     (P : MorphismProperty (AlgebraicSpaces B S hS))
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (q : GoodArrow B S hS τ P f) :
-    Set.range (pointsMap B S hS q.val.1.obj q.val.2.hom) ⊆
-      Set.range (pointsMap B S hS (goodArrowOpenSubspace B S hS τ hτ P f).val.toFunctor
-        (goodArrowOpenSubspace B S hS τ hτ P f).val.ι) := by
+    Set.range (pointsMap B S hS q.1.1.obj q.1.2.hom) ⊆
+      Set.range (pointsMap B S hS (goodArrowOpenSubspace B S hS τ hτ P f).1.toFunctor
+        (goodArrowOpenSubspace B S hS τ hτ P f).1.ι) := by
   rw [goodArrowOpenSubspace_points B S hS τ hτ P f]
   rintro x ⟨z, rfl⟩
   exact Set.mem_iUnion.mpr ⟨q, ⟨z, rfl⟩⟩
@@ -339,18 +328,18 @@ private theorem goodArrow_factorsThrough (τ : Topology) (hτ : τ ≠ .fpqc)
     (P : MorphismProperty (AlgebraicSpaces B S hS))
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (q : GoodArrow B S hS τ P f) :
-    ∃ h : q.val.1.obj ⟶ (goodArrowOpenSubspace B S hS τ hτ P f).val.toFunctor,
-      h ≫ (goodArrowOpenSubspace B S hS τ hτ P f).val.ι = q.val.2.hom :=
-  (factorsThrough_openSubspace_iff_points B S hS Y.property q.val.1.property
-    (goodArrowOpenSubspace B S hS τ hτ P f).val (goodArrowOpenSubspace B S hS τ hτ P f).property
-    q.val.2.hom).2 (goodArrow_range_subset B S hS τ hτ P f q)
+    ∃ h : q.1.1.obj ⟶ (goodArrowOpenSubspace B S hS τ hτ P f).1.toFunctor,
+      h ≫ (goodArrowOpenSubspace B S hS τ hτ P f).1.ι = q.1.2.hom :=
+  (factorsThrough_openSubspace_iff_points B S hS Y.property q.1.1.property
+    (goodArrowOpenSubspace B S hS τ hτ P f).1 (goodArrowOpenSubspace B S hS τ hτ P f).2
+    q.1.2.hom).2 (goodArrow_range_subset B S hS τ hτ P f q)
 
 /-- The factorization of such a morphism through the open subspace. -/
 private noncomputable def goodArrowFactor (τ : Topology) (hτ : τ ≠ .fpqc)
     (P : MorphismProperty (AlgebraicSpaces B S hS))
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (q : GoodArrow B S hS τ P f) :
-    q.val.1 ⟶ openObject B S hS (goodArrowOpenSubspace B S hS τ hτ P f) :=
+    q.1.1 ⟶ openObject B S hS (goodArrowOpenSubspace B S hS τ hτ P f) :=
   ObjectProperty.homMk (Classical.choose (goodArrow_factorsThrough B S hS τ hτ P f q))
 
 private theorem goodArrowFactor_fac (τ : Topology) (hτ : τ ≠ .fpqc)
@@ -358,7 +347,7 @@ private theorem goodArrowFactor_fac (τ : Topology) (hτ : τ ≠ .fpqc)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (q : GoodArrow B S hS τ P f) :
     goodArrowFactor B S hS τ hτ P f q ≫
-      openInclusion B S hS (goodArrowOpenSubspace B S hS τ hτ P f) = q.val.2 :=
+      openInclusion B S hS (goodArrowOpenSubspace B S hS τ hτ P f) = q.1.2 :=
   ObjectProperty.hom_ext _
     (Classical.choose_spec (goodArrow_factorsThrough B S hS τ hτ P f q))
 
@@ -371,8 +360,8 @@ private theorem isMember_of_factorsThrough_openInclusion (τ : Topology)
     {g : Z ⟶ Y} (hg : τ.IsMember B S hS g.hom) (h : Z ⟶ openObject B S hS W)
     (hh : h ≫ openInclusion B S hS W = g) : τ.IsMember B S hS h.hom := by
   have hmono : Mono (openInclusion B S hS W) := by
-    have : Mono W.val.ι := inferInstance
-    refine ⟨fun a b hab ↦ ObjectProperty.hom_ext _ ((cancel_mono W.val.ι).1 ?_)⟩
+    have : Mono W.1.ι := inferInstance
+    refine ⟨fun a b hab ↦ ObjectProperty.hom_ext _ ((cancel_mono W.1.ι).1 ?_)⟩
     exact congrArg (fun k ↦ k.hom) hab
   have hpb : IsPullback (𝟙 Z) h g (openInclusion B S hS W) :=
     IsPullback.of_horiz_isIso_mono ⟨by simp [hh]⟩
@@ -385,7 +374,7 @@ private theorem isMember_goodArrowFactor (τ : Topology) (hτ : τ ≠ .fpqc)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (q : GoodArrow B S hS τ P f) :
     τ.IsMember B S hS (goodArrowFactor B S hS τ hτ P f q).hom :=
-  isMember_of_factorsThrough_openInclusion B S hS τ q.property.1 _
+  isMember_of_factorsThrough_openInclusion B S hS τ q.2.1 _
     (goodArrowFactor_fac B S hS τ hτ P f q)
 
 /-- The factorizations through the open subspace are jointly surjective on its points: the
@@ -393,25 +382,25 @@ inclusion of the open subspace is injective on points by **Stacks 06RV**, and th
 open subspace are by construction the union of the images of the chosen morphisms. -/
 private theorem isJointlySurjective_goodArrowFactor (τ : Topology) (hτ : τ ≠ .fpqc)
     (P : MorphismProperty (AlgebraicSpaces B S hS)) {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
-    IsJointlySurjective B S hS (fun q : GoodArrow B S hS τ P f ↦ q.val.1.obj)
+    IsJointlySurjective B S hS (fun q : GoodArrow B S hS τ P f ↦ q.1.1.obj)
       (fun q ↦ (goodArrowFactor B S hS τ hτ P f q).hom) := by
   set W := goodArrowOpenSubspace B S hS τ hτ P f with hW
   refine Set.eq_univ_iff_forall.mpr fun x ↦ ?_
-  have hx : pointsMap B S hS W.val.toFunctor W.val.ι x ∈
+  have hx : pointsMap B S hS W.1.toFunctor W.1.ι x ∈
       ⋃ q : GoodArrow B S hS τ P f, goodArrowPointSet B S hS τ P f q := by
     rw [← goodArrowOpenSubspace_points B S hS τ hτ P f]
     exact ⟨x, rfl⟩
   obtain ⟨q, z, hz⟩ := Set.mem_iUnion.mp hx
-  refine Set.mem_iUnion.mpr ⟨q, z, pointsMap_injective_of_mono B S hS W.val.ι ?_⟩
-  calc pointsMap B S hS W.val.toFunctor W.val.ι
-        (pointsMap B S hS q.val.1.obj (goodArrowFactor B S hS τ hτ P f q).hom z)
-      = pointsMap B S hS q.val.1.obj
-          ((goodArrowFactor B S hS τ hτ P f q).hom ≫ W.val.ι) z :=
+  refine Set.mem_iUnion.mpr ⟨q, z, pointsMap_injective_of_mono B S hS W.1.ι ?_⟩
+  calc pointsMap B S hS W.1.toFunctor W.1.ι
+        (pointsMap B S hS q.1.1.obj (goodArrowFactor B S hS τ hτ P f q).hom z)
+      = pointsMap B S hS q.1.1.obj
+          ((goodArrowFactor B S hS τ hτ P f q).hom ≫ W.1.ι) z :=
         (pointsMap_comp_apply B S hS _ _ z).symm
-    _ = pointsMap B S hS q.val.1.obj q.val.2.hom z :=
-      congrArg (fun k ↦ pointsMap B S hS q.val.1.obj k.hom z)
+    _ = pointsMap B S hS q.1.1.obj q.1.2.hom z :=
+      congrArg (fun k ↦ pointsMap B S hS q.1.1.obj k.hom z)
         (goodArrowFactor_fac B S hS τ hτ P f q)
-    _ = pointsMap B S hS W.val.toFunctor W.val.ι x := hz
+    _ = pointsMap B S hS W.1.toFunctor W.1.ι x := hz
 
 /-- The restriction of `f` over that open subspace has `P`: the factorizations form a
 `τ`-covering of it along which the base changes of `f` have `P`. -/
@@ -422,11 +411,11 @@ private theorem hasPropertyOnOpen_goodArrowOpenSubspace (τ : Topology) (hτ : �
     HasPropertyOnOpen B S hS P f (goodArrowOpenSubspace B S hS τ hτ P f) := by
   set W := goodArrowOpenSubspace B S hS τ hτ P f with hW
   set E := (equivShrink.{v} (GoodArrow B S hS τ P f)).symm with hE
-  have hR : Presieve.ofArrows (fun j : Shrink.{v} (GoodArrow B S hS τ P f) ↦ (E j).val.1)
+  have hR : Presieve.ofArrows (fun j : Shrink.{v} (GoodArrow B S hS τ P f) ↦ (E j).1.1)
       (fun j ↦ goodArrowFactor B S hS τ hτ P f (E j)) ∈
         Topology.precoverage.{u, v} τ B S hS (openObject B S hS W) :=
     ⟨Shrink.{v} (GoodArrow B S hS τ P f), _, _, rfl,
-      isCovering_of_isMember B S hS τ hτ _ _ W.property.1 (fun j ↦ (E j).val.1.property)
+      isCovering_of_isMember B S hS τ hτ _ _ W.2.1 (fun j ↦ (E j).1.1.property)
         (fun j ↦ isMember_goodArrowFactor B S hS τ hτ P f (E j))
         (isJointlySurjective_reindex B S hS
           (isJointlySurjective_goodArrowFactor B S hS τ hτ P f) E.surjective)⟩
@@ -435,7 +424,7 @@ private theorem hasPropertyOnOpen_goodArrowOpenSubspace (τ : Topology) (hτ : �
   have hdirect : P (pullback.snd f (goodArrowFactor B S hS τ hτ P f (E j) ≫
       openInclusion B S hS W)) := by
     rw [goodArrowFactor_fac B S hS τ hτ P f (E j)]
-    exact (E j).property.2
+    exact (E j).2.2
   exact (pullback_snd_comp_iff P f (openInclusion B S hS W)
     (goodArrowFactor B S hS τ hτ P f (E j))).2 hdirect
 
@@ -447,19 +436,12 @@ private theorem goodArrowOpenSubspace_isLargest (τ : Topology) (hτ : τ ≠ .f
     ∃ W : {W : Subfunctor Y.obj // IsOpenSubspace B S hS W},
       HasPropertyOnOpen B S hS P f W ∧
         ∀ V : {V : Subfunctor Y.obj // IsOpenSubspace B S hS V},
-          HasPropertyOnOpen B S hS P f V → V.val ≤ W.val := by
+          HasPropertyOnOpen B S hS P f V → V.1 ≤ W.1 := by
   refine ⟨goodArrowOpenSubspace B S hS τ hτ P f,
     hasPropertyOnOpen_goodArrowOpenSubspace.{u, v} B S hS τ hτ P f, fun V hV ↦ ?_⟩
   exact (range_pointsMap_subset_iff B S hS).1 (goodArrow_range_subset B S hS τ hτ P f
     ⟨⟨openObject B S hS V, openInclusion B S hS V⟩,
       isMember_of_isEtale B S hS τ Y.property (isEtale_openInclusion B S hS V), hV⟩)
-
-/-- The admissible morphisms into `Y` form a type of the universe of algebraic spaces (instance
-search times out on this). -/
-private instance small_goodArrow (τ : Topology) (P : MorphismProperty (AlgebraicSpaces B S hS))
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
-    Small.{u + 1} (GoodArrow B S hS τ P f) :=
-  small_self _
 
 /-! ### Stacks 06R2 -/
 
@@ -475,7 +457,7 @@ noncomputable def largestOpenSubspace (τ : Topology) (hτ : τ ≠ .fpqc)
     {W : {W : Subfunctor Y.obj // IsOpenSubspace B S hS W} //
       HasPropertyOnOpen B S hS P f W ∧
         ∀ V : {V : Subfunctor Y.obj // IsOpenSubspace B S hS V},
-          HasPropertyOnOpen B S hS P f V → V.val ≤ W.val} :=
+          HasPropertyOnOpen B S hS P f V → V.1 ≤ W.1} :=
   Classical.choice (by
     obtain ⟨W, hW⟩ := goodArrowOpenSubspace_isLargest.{u, u + 1} B S hS τ hτ P f
     exact ⟨⟨W, hW⟩⟩)
@@ -486,11 +468,11 @@ private theorem largestOpenSubspace_spec (τ : Topology) (hτ : τ ≠ .fpqc)
     (P : MorphismProperty (AlgebraicSpaces B S hS))
     [P.IsLocalAtTarget (Topology.precoverage.{u, u + 1} τ B S hS)]
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
-    HasPropertyOnOpen B S hS P f (largestOpenSubspace B S hS τ hτ P f).val ∧
+    HasPropertyOnOpen B S hS P f (largestOpenSubspace B S hS τ hτ P f).1 ∧
       ∀ V : {V : Subfunctor Y.obj // IsOpenSubspace B S hS V},
         HasPropertyOnOpen B S hS P f V →
-          V.val ≤ (largestOpenSubspace B S hS τ hτ P f).val.val :=
-  (largestOpenSubspace B S hS τ hτ P f).property
+          V.1 ≤ (largestOpenSubspace B S hS τ hτ P f).1.1 :=
+  (largestOpenSubspace B S hS τ hτ P f).2
 
 /-- **Stacks 06R2**, part (1). A morphism `g : Y' ⟶ Y` which `τ` admits as a member of a
 covering family and along which the base change of `f` has `P` factors through the largest open
@@ -501,13 +483,13 @@ theorem factorsThrough_largestOpenSubspace (τ : Topology) (hτ : τ ≠ .fpqc)
     [P.IsLocalAtTarget (Topology.precoverage.{u, u + 1} τ B S hS)]
     {X Y Y' : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y' ⟶ Y)
     (hg : τ.IsMember B S hS g.hom) (hP : P (pullback.snd f g)) :
-    ∃ h : Y' ⟶ openObject B S hS (largestOpenSubspace B S hS τ hτ P f).val,
-      h ≫ openInclusion B S hS (largestOpenSubspace B S hS τ hτ P f).val = g := by
+    ∃ h : Y' ⟶ openObject B S hS (largestOpenSubspace B S hS τ hτ P f).1,
+      h ≫ openInclusion B S hS (largestOpenSubspace B S hS τ hτ P f).1 = g := by
   have hle := (largestOpenSubspace_spec.{u} B S hS τ hτ P f).2
     (goodArrowOpenSubspace B S hS τ hτ P f)
     (hasPropertyOnOpen_goodArrowOpenSubspace.{u, u + 1} B S hS τ hτ P f)
   obtain ⟨h, hh⟩ := (factorsThrough_openSubspace_iff_points B S hS Y.property Y'.property
-    (largestOpenSubspace B S hS τ hτ P f).val.val (largestOpenSubspace B S hS τ hτ P f).val.property
+    (largestOpenSubspace B S hS τ hτ P f).1.1 (largestOpenSubspace B S hS τ hτ P f).1.2
     g.hom).2 ((goodArrow_range_subset B S hS τ hτ P f ⟨⟨Y', g⟩, hg, hP⟩).trans
       ((range_pointsMap_subset_iff B S hS).2 hle))
   exact ⟨ObjectProperty.homMk h, ObjectProperty.hom_ext _ hh⟩
@@ -521,45 +503,45 @@ theorem largestOpenSubspace_baseChange (τ : Topology) (hτ : τ ≠ .fpqc)
     [P.IsLocalAtTarget (Topology.precoverage.{u, u + 1} τ B S hS)]
     {X Y Y' : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y' ⟶ Y)
     (hg : τ.IsMember B S hS g.hom) :
-    (largestOpenSubspace B S hS τ hτ P (pullback.snd f g)).val.val =
-      ((largestOpenSubspace B S hS τ hτ P f).val.val).preimage g.hom := by
+    (largestOpenSubspace B S hS τ hτ P (pullback.snd f g)).1.1 =
+      ((largestOpenSubspace B S hS τ hτ P f).1.1).preimage g.hom := by
   set L := largestOpenSubspace B S hS τ hτ P f with hL0
   set L' := largestOpenSubspace B S hS τ hτ P (pullback.snd f g) with hL0'
   set V : {V : Subfunctor Y'.obj // IsOpenSubspace B S hS V} :=
-    ⟨L.val.val.preimage g.hom,
-      isOpenSubspace_preimage B S hS g.hom L.val.val Y.property Y'.property L.val.property⟩ with hV0
+    ⟨L.1.1.preimage g.hom,
+      isOpenSubspace_preimage B S hS g.hom L.1.1 Y.property Y'.property L.1.2⟩ with hV0
   have hL := largestOpenSubspace_spec.{u} B S hS τ hτ P f
   have hL' := largestOpenSubspace_spec.{u} B S hS τ hτ P (pullback.snd f g)
   -- The largest open locus of the base change is contained in the inverse image, by part (1).
-  have hfwd : L'.val.val ≤ V.val := by
-    have hdirect : P (pullback.snd f (openInclusion B S hS L'.val ≫ g)) :=
-      (pullback_snd_comp_iff P f g (openInclusion B S hS L'.val)).mp hL'.1
+  have hfwd : L'.1.1 ≤ V.1 := by
+    have hdirect : P (pullback.snd f (openInclusion B S hS L'.1 ≫ g)) :=
+      (pullback_snd_comp_iff P f g (openInclusion B S hS L'.1)).mp hL'.1
     obtain ⟨h, hfac⟩ := factorsThrough_largestOpenSubspace B S hS τ hτ P f
-      (openInclusion B S hS L'.val ≫ g)
-      (isMember_comp B S hS τ (openObject B S hS L'.val).property Y'.property Y.property
-        (isMember_of_isEtale B S hS τ Y'.property (isEtale_openInclusion B S hS L'.val)) hg)
+      (openInclusion B S hS L'.1 ≫ g)
+      (isMember_comp B S hS τ (openObject B S hS L'.1).property Y'.property Y.property
+        (isMember_of_isEtale B S hS τ Y'.property (isEtale_openInclusion B S hS L'.1)) hg)
       hdirect
     exact subfunctor_le_preimage_of_factor B S hS g.hom h.hom
       (congrArg (fun k ↦ k.hom) hfac)
   -- Conversely the restriction of the base change over the inverse image has `P`, because the
   -- inverse image is the base change along `g` of the largest open locus of `f`.
   refine le_antisymm hfwd (hL'.2 V ?_)
-  set r : openObject B S hS V ⟶ openObject B S hS L.val :=
-    ObjectProperty.homMk (L.val.val.fromPreimage g.hom) with hr0
-  have hpullCat : IsPullback r (openInclusion B S hS V) (openInclusion B S hS L.val) g :=
+  set r : openObject B S hS V ⟶ openObject B S hS L.1 :=
+    ObjectProperty.homMk (L.1.1.fromPreimage g.hom) with hr0
+  have hpullCat : IsPullback r (openInclusion B S hS V) (openInclusion B S hS L.1) g :=
     IsPullback.of_map_of_faithful
       (F := ObjectProperty.ι (fun T : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u =>
-        IsAlgebraicSpace B S hS T)) (Subfunctor.isPullback_preimage g.hom L.val.val)
+        IsAlgebraicSpace B S hS T)) (Subfunctor.isPullback_preimage g.hom L.1.1)
   have hr : τ.IsMember B S hS r.hom :=
     isMember_of_isPullback B S hS τ (openInclusion B S hS V) r g
-      (openInclusion B S hS L.val) hpullCat.flip hg
-  have hbase : P (pullback.snd (pullback.snd f (openInclusion B S hS L.val)) r) :=
+      (openInclusion B S hS L.1) hpullCat.flip hg
+  have hbase : P (pullback.snd (pullback.snd f (openInclusion B S hS L.1)) r) :=
     MorphismProperty.IsLocalAtTarget.pullbackSnd
       (mem_precoverage_idPair.{u, u + 1} τ r hr) (Presieve.ofArrows.mk (ULift.up true)) hL.1
   have hdirect : P (pullback.snd f (openInclusion B S hS V ≫ g)) :=
     pullback_snd_of_eq P f hpullCat.w.symm
-      ((pullback_snd_comp_iff P f (openInclusion B S hS L.val) r).mp hbase)
-  change P (pullback.snd (pullback.snd f g) (openInclusion B S hS V))
+      ((pullback_snd_comp_iff P f (openInclusion B S hS L.1) r).mp hbase)
+  show P (pullback.snd (pullback.snd f g) (openInclusion B S hS V))
   exact (pullback_snd_comp_iff P f g (openInclusion B S hS V)).mpr hdirect
 
 /-- **Stacks 06R2**, part (3). The largest open locus of the base change of `f` along a member
@@ -571,8 +553,8 @@ theorem largestOpenSubspace_covering (τ : Topology) (hτ : τ ≠ .fpqc)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) {I : Type v}
     (Yi : I → AlgebraicSpaces B S hS) (g : ∀ i, Yi i ⟶ Y)
     (hg : τ.IsCovering B S hS (fun i ↦ (Yi i).obj) (fun i ↦ (g i).hom)) (i : I) :
-    (largestOpenSubspace B S hS τ hτ P (pullback.snd f (g i))).val.val =
-      ((largestOpenSubspace B S hS τ hτ P f).val.val).preimage (g i).hom := by
+    (largestOpenSubspace B S hS τ hτ P (pullback.snd f (g i))).1.1 =
+      ((largestOpenSubspace B S hS τ hτ P f).1.1).preimage (g i).hom := by
   refine largestOpenSubspace_baseChange B S hS τ hτ P f (g i) ?_
   obtain ⟨-, -, hc⟩ := hg
   cases τ with

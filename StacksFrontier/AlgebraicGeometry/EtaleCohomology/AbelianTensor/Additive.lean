@@ -41,10 +41,6 @@ an additive functor between categories of abelian étale sheaves, whose double c
 images of total complexes of the tensor product.
 -/
 
-attribute [local instance high]
-  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
-  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
@@ -59,10 +55,10 @@ attribute [local instance] AddCommGrpCat.monoidalCategory
 equivalence with modules over a copy of `ℤ` is monoidal, faithful and additive, and the tensor
 product of modules is additive in each variable. -/
 instance monoidalPreadditive_general : MonoidalPreadditive AddCommGrpCat.{w} := by
-  let : (uliftIntEquivalence.{w}).inverse.Monoidal := by
+  letI : (uliftIntEquivalence.{w}).inverse.Monoidal := by
     change (Monoidal.equivalenceTransported (uliftIntEquivalence.{w})).inverse.Monoidal
     infer_instance
-  let : (uliftIntEquivalence.{w}).inverse.Additive :=
+  letI : (uliftIntEquivalence.{w}).inverse.Additive :=
     (uliftIntEquivalence.{w}).inverse.additive_of_preserves_binary_products
   exact monoidalPreadditive_of_faithful (uliftIntEquivalence.{w}).inverse
 
@@ -81,7 +77,6 @@ variable (X : Scheme.{u})
 variable.** -/
 instance etaleAbelianMonoidalPreadditive :
     MonoidalPreadditive (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
   letI := isMonoidal_W_smallEtale.{u, v} X
   Sheaf.monoidalPreadditive X.smallEtaleTopology
 

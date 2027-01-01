@@ -61,7 +61,7 @@ end CategoryTheory
 
 namespace AlgebraicGeometry
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k))
   [IsCurve k f] [Smooth f] [GeometricallyConnected f] (kbar : Type u) [Field kbar]
   [Algebra k kbar] [IsAlgClosed kbar] [Algebra.IsAlgebraic k kbar] [Algebra.IsSeparable k kbar]
   (y : GeometricPoint (fieldBaseChange (Over.mk f) kbar)) (Λ : Type) [Ring Λ] [Finite Λ]
@@ -77,7 +77,6 @@ theorem nonempty_compactificationOf_of_isCurve : Nonempty (CompactificationOf (O
   exact ⟨⟨StructuredArrow.mk (Y := Over.mk q) (Over.homMk (U := Over.mk f) j hjq),
     ⟨inferInstanceAs (IsOpenImmersion j), isProper_of_isProjectiveMorphism q hproj⟩⟩⟩
 
-omit [Smooth f] in
 /-- **The cyclotomic dual `M ↦ Hom(M, μ_n(k̄))`, `n = #Λ`, is an anti-equivalence** from finite
 `Λ`-modules with a continuous action of `π₁(X, η̄)` to finite `Λᵐᵒᵖ`-modules with a continuous
 action: it is the character dual of the Tate twist `M(-1)`, and the Tate twist is an
@@ -106,7 +105,7 @@ theorem finite_geometricRepresentationCohomology_of_elementwiseEffaceable (Λ' :
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom) Λ' f kbar).ElementwiseEffaceable)
     (q : ℕ)
     (P : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ' (EtaleFundamentalGroup X.obj
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ' (EtaleFundamentalGroup X.1
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) :
     letI := connectedSpace_of_isCurve B X f
@@ -148,11 +147,11 @@ theorem exists_epi_map_cyclotomicDual_eq_zero (hΛ : IsUnit ((Nat.card Λ : ℕ)
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom) Λᵐᵒᵖ f kbar).ElementwiseEffaceable)
     (m : ℕ) (hm : 1 ≤ m)
     (N : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) :
     letI := connectedSpace_of_isCurve B X f
-    ∃ (N' : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
+    ∃ (N' : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) (π' : N' ⟶ N),
       Epi π' ∧ ((geometricRepresentationCohomology.{u, 0} B X

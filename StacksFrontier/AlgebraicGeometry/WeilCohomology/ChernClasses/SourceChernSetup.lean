@@ -48,8 +48,8 @@ namespace Stacks.WeilCohomology
 read off it beyond its value: `AlgebraicGeometry.Scheme.picardClass_eq_iff` says equality in
 `Pic(X)` *is* isomorphism. -/
 theorem picardClassOf_eq_of_iso (X : Scheme.{u}) (L L' : X.Modules)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L)
-    (hL' : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L')
+    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L)
+    (hL' : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L')
     (e : L ≅ L') : picardClassOf X L hL = picardClassOf X L' hL' :=
   (Scheme.picardClass_eq_iff X L L' _ _).mpr ⟨e⟩
 
@@ -72,6 +72,7 @@ surjection, and the rank of that kernel is
 `Stacks.WeilCohomology.BundleObject.isFiniteLocallyFreeOfRank_kernel_quot`. -/
 @[ega "IV 19.4.11", sga "6 VII 1.8" "partial"]
 def toBundleDatum (B : BundleObject S X E r) : BundleDatum S X E r :=
+  haveI hepi : Epi B.quot := B.epi_quot
   { bundle := B.bundle
     proj := B.proj
     flat := B.flat_map_proj
@@ -81,7 +82,7 @@ def toBundleDatum (B : BundleObject S X E r) : BundleDatum S X E r :=
     incl := kernel.ι B.quot
     quot := B.quot
     incl_comp_quot := kernel.condition B.quot
-    shortExact := { exact := ShortComplex.exact_kernel B.quot, epi_g := B.epi_quot }
+    shortExact := { exact := ShortComplex.exact_kernel B.quot }
     sub_rank := B.isFiniteLocallyFreeOfRank_kernel_quot }
 
 /-- The bundle of `B.toBundleDatum` is the projective bundle `B.bundle`. -/
@@ -212,7 +213,7 @@ variable {C : Type w} [Category.{v₁} C] {S : C ⥤ Scheme.{u}} (𝔄 : ChernSe
 subgroup. -/
 theorem natCast_mem_grade_zero (X : C) (n : ℕ) : (n : 𝔄.A X) ∈ 𝔄.grade X 0 := by
   induction n with
-  | zero => simp
+  | zero => simpa using (𝔄.grade X 0).zero_mem
   | succ k ih => rw [Nat.cast_succ]; exact (𝔄.grade X 0).add_mem ih (𝔄.one_mem X)
 
 end ChernSetup

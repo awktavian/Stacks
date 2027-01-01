@@ -212,12 +212,12 @@ theorem isQuasicoherentOnSite_laurentAlgebra_piece_of_isInvertible (n : ℤ) :
 
 /-- `AlgebraicGeometry.Space.isInvertible_pointLine`, at the spelling of the scheme of `T` through
 `AlgebraicGeometry.BigFppfOver.toScheme`. -/
-instance isInvertible_pointLine_toScheme (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj) :
+instance isInvertible_pointLine_toScheme (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1) :
     Stacks.SheafOfModules.IsInvertible ((BigFppfOver.toScheme B S hS).obj T).toRingedSpace.presheaf
       (isSheafStruct _) (pointLine B S hS L T x) :=
   isInvertible_pointLine B S hS L T x
 
-variable {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) (x : yoneda.obj T ⟶ X.obj)
+variable {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) (x : yoneda.obj T ⟶ X.1)
 
 /-- The pullback of the restriction of `ℒ` along a morphism of test objects is invertible. -/
 instance isInvertible_pullback_pointLine :
@@ -230,15 +230,13 @@ instance isInvertible_pullback_pointLine :
 
 /-- The comparison of the restrictions of the Laurent algebra of `ℒ` along a morphism of test
 objects is an isomorphism in every degree. -/
-theorem isIso_pointComparison_laurentAlgebra_app (n : ℤ) :
+instance isIso_pointComparison_laurentAlgebra_app (n : ℤ) :
     IsIso ((pointComparison (Stacks.SheafOfModules.TensorPower.laurentAlgebra
       (smallEtaleRingedTopos B S hS X).O.obj
       (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS X).O).property L)
         τ x (yoneda.map τ ≫ x) rfl).app n) :=
   isIso_pointComparison_app _ (isQuasicoherentOnSite_laurentAlgebra_piece_of_isInvertible L) τ x _
     rfl n
-
-attribute [local instance] AlgebraicGeometry.Space.isIso_pointComparison_laurentAlgebra_app
 
 /-- The comparison `τ^*(x^*(⨁ ℒ^{⊗ n})) ⟶ (x ∘ τ)^*(⨁ ℒ^{⊗ n})` of the restrictions of the
 Laurent algebra of `ℒ`, as a unital homomorphism. -/
@@ -256,18 +254,14 @@ def pointLaurentComparison :
   SheafOfModules.GradedAlgebra.UnitalHom.ofHomOfIsIso (pointComparison _ τ x _ rfl)
 
 /-- Each degree component of `pointLaurentComparison L τ x` is an isomorphism. -/
-theorem isIso_pointLaurentComparison_app (n : ℤ) :
+instance isIso_pointLaurentComparison_app (n : ℤ) :
     IsIso ((pointLaurentComparison L τ x).app n) :=
   isIso_pointComparison_laurentAlgebra_app L τ x n
 
-attribute [local instance] AlgebraicGeometry.Space.isIso_pointLaurentComparison_app
-
 /-- `AlgebraicGeometry.Space.isIso_pointLaurentHom_app`, as an instance. -/
-theorem instIsIso_pointLaurentHom_app (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj) (n : ℤ) :
+instance instIsIso_pointLaurentHom_app (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1) (n : ℤ) :
     IsIso ((pointLaurentHom B S hS L T x).app n) :=
   isIso_pointLaurentHom_app B S hS L T x n
-
-attribute [local instance] AlgebraicGeometry.Space.instIsIso_pointLaurentHom_app
 
 /-- **The comparison of the Laurent algebras of the restrictions of `ℒ` along `τ : T' ⟶ T`**,
 `⨁ ((x ∘ τ)^*ℒ)^{⊗ n} ⟶ ⨁ (τ^*(x^*ℒ))^{⊗ n}`: the inverse of the identification of the
@@ -337,12 +331,6 @@ theorem pointComparison_comp_pointLaurentHom_app (n : ℤ) :
 
 end AlgebraicGeometry.Space
 
-attribute [local instance] AlgebraicGeometry.Space.instIsIso_pointLaurentHom_app
-
-attribute [local instance] AlgebraicGeometry.Space.isIso_pointComparison_laurentAlgebra_app
-
-attribute [local instance] AlgebraicGeometry.Space.isIso_pointLaurentComparison_app
-
 namespace AlgebraicGeometry.Space
 
 open Stacks.Sheaves.GradedAlgebraEssentiallySmall (gradedPull)
@@ -366,7 +354,7 @@ point `x : T ⟶ X`**: the comparison `(f ∘ x)^*𝒜 ≅ x^*(f^*𝒜)` of
 `AlgebraicGeometry.Space.pullbackPointHom`, the restriction of `ψ`
 (`AlgebraicGeometry.Space.pointAlgebraHom`) and the identification
 `x^*(⨁ ℒ^{⊗ n}) ≅ ⨁ (x^*ℒ)^{⊗ n}` (`AlgebraicGeometry.Space.pointLaurentHom`). -/
-def pointPsi (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj) :
+def pointPsi (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1) :
     SheafOfModules.GradedAlgebra.UnitalHom
       (zariskiReading T (etalePointAlgebra A T (x ≫ f.hom)))
       (laurent (pointLine B S hS L T x)) :=
@@ -375,7 +363,7 @@ def pointPsi (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj) :
     ((pointAlgebraHom ψ T x).comp (pointLaurentHom B S hS L T x))
 
 /-- The components of `pointPsi`. -/
-theorem pointPsi_app (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj) (n : ℤ) :
+theorem pointPsi_app (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1) (n : ℤ) :
     (pointPsi f A L ψ T x).app n =
       @inv _ _ _ _ ((pullbackPointHom f A (Iso.refl _) T x).app n)
           (isIso_pullbackPointHom_app f A (Iso.refl _) T x n) ≫
@@ -383,7 +371,7 @@ theorem pointPsi_app (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj) (n : 
   rfl
 
 /-- The pullback of the components of `pointPsi`. -/
-theorem map_pointPsi_app {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) (x : yoneda.obj T ⟶ X.obj)
+theorem map_pointPsi_app {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) (x : yoneda.obj T ⟶ X.1)
     (n : ℤ) :
     (pullbackFunctor (ringedSpaceHom ((BigFppfOver.toScheme B S hS).map τ))).map
         ((pointPsi f A L ψ T x).app n) =
@@ -396,7 +384,7 @@ theorem map_pointPsi_app {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) (x : yoneda
 /-- The comparison `(f ∘ x)^*𝒜 ≅ x^*(f^*𝒜)` of the restrictions commutes with the comparisons of
 the two restriction data along a morphism `τ : T' ⟶ T` of test objects, in inverted form. -/
 theorem pointComparison_comp_inv_pullbackPointHom_app {T T' : BigFppfOver B S hS}
-    (τ : T' ⟶ T) (x : yoneda.obj T ⟶ X.obj)
+    (τ : T' ⟶ T) (x : yoneda.obj T ⟶ X.1)
     (hτ : yoneda.map τ ≫ x ≫ f.hom = (yoneda.map τ ≫ x) ≫ f.hom) (n : ℤ) :
     (pointComparison A τ (x ≫ f.hom) ((yoneda.map τ ≫ x) ≫ f.hom) hτ).app n ≫
         @inv _ _ _ _ ((pullbackPointHom f A (Iso.refl _) T' (yoneda.map τ ≫ x)).app n)
@@ -416,7 +404,7 @@ the comparison `τ^*((f ∘ x)^*𝒜) ⟶ (f ∘ x ∘ τ)^*𝒜` followed by th
 is the pullback of the restriction at `x`, followed by the comparison of the tensor powers and
 the Laurent algebra map of the identification `τ^*(x^*ℒ) ≅ (x ∘ τ)^*ℒ`. -/
 theorem pointComparison_comp_pointPsi_app {T T' : BigFppfOver B S hS}
-    (τ : T' ⟶ T) (x : yoneda.obj T ⟶ X.obj)
+    (τ : T' ⟶ T) (x : yoneda.obj T ⟶ X.1)
     (hτ : yoneda.map τ ≫ x ≫ f.hom = (yoneda.map τ ≫ x) ≫ f.hom) (n : ℤ) :
     (pointComparison A τ (x ≫ f.hom) ((yoneda.map τ ≫ x) ≫ f.hom) hτ).app n ≫
         (pointPsi f A L ψ T' (yoneda.map τ ≫ x)).app n =
@@ -475,8 +463,7 @@ followed by the pullback of `x^*ψ`, the comparison of the tensor powers and the
 of `τ^*(x^*ℒ) ≅ (x ∘ τ)^*ℒ`, is `(x ∘ τ)^*ψ`. -/
 theorem restrict_comp_pointPsi_app
     {T T' : BigFppfOver s.shrink.site s.shrink.base s.shrink.containsBase} (τ : T' ⟶ T)
-    (x : yoneda.obj T ⟶ X.obj) (hg : yoneda.map τ ≫ x ≫ f.hom = (yoneda.map τ ≫ x) ≫
-        f.hom) (n : ℤ) :
+    (x : yoneda.obj T ⟶ X.1) (hg : yoneda.map τ ≫ x ≫ f.hom = (yoneda.map τ ≫ x) ≫ f.hom) (n : ℤ) :
     (s.quadrupleRestriction.restrict τ (x ≫ f.hom) ((yoneda.map τ ≫ x) ≫ f.hom) hg).app n ≫
         (pullbackFunctor (ringedSpaceHom
           ((BigFppfOver.toScheme s.shrink.site s.shrink.base s.shrink.containsBase).map τ))).map
@@ -495,7 +482,7 @@ theorem restrict_comp_pointPsi_app
 over the identity of `T`** (Section 01NS): `twistingOfUnitalHom` of `pointPsi`, read through the
 identification `(𝟙_T)^*((f ∘ x)^*𝒜) = (f ∘ x)^*𝒜`. -/
 def pointTwisting (T : BigFppfOver s.shrink.site s.shrink.base s.shrink.containsBase)
-    (x : yoneda.obj T ⟶ X.obj) :
+    (x : yoneda.obj T ⟶ X.1) :
     Twisting (𝟙 ((BigFppfOver.toScheme s.shrink.site s.shrink.base s.shrink.containsBase).obj T))
       (situationAlgebra (s.shrink.pointAlgebra T (x ≫ f.hom))) 1
       (pointLine s.shrink.site s.shrink.base s.shrink.containsBase L T x) :=
@@ -510,7 +497,7 @@ def pointTwisting (T : BigFppfOver s.shrink.site s.shrink.base s.shrink.contains
 /-- **`(x ∘ τ)^*ψ` is the pullback of `x^*ψ` along `τ`**, as the restriction datum of
 `AlgebraicGeometry.Space.RelativeProjSituation.InvertibleTwistingRestriction` demands. -/
 theorem pointTwisting_map {T T' : BigFppfOver s.shrink.site s.shrink.base s.shrink.containsBase}
-    (τ : T' ⟶ T) (x : yoneda.obj T ⟶ X.obj) :
+    (τ : T' ⟶ T) (x : yoneda.obj T ⟶ X.1) :
     s.pointTwisting f L ψ T' (yoneda.map τ ≫ x) =
       (Twisting.congrBase (CategoryTheory.Functor.map_id _ T')
         (s.quadrupleRestriction.squareTwisting s.shrink.contains_relativeProj_pointAlgebra
@@ -545,7 +532,7 @@ namespace InvertibleTwistingRestriction
 
 /-- The restriction of `ℒ` to a scheme point of a test object of the site of `s` is invertible. -/
 instance isInvertibleModule_ofUnitalHom_line (T : BigFppfOver s.site s.base s.containsBase)
-    (x : yoneda.obj T ⟶ X.obj) :
+    (x : yoneda.obj T ⟶ X.1) :
     Stacks.Ample.IsInvertibleModule _ ((ofUnitalHom s f L ψ).line T x) :=
   (ofUnitalHom s f L ψ).isInvertible T x
 
@@ -574,7 +561,7 @@ of `ψ` to `W` (`pointTwisting`, the map of `AlgebraicGeometry.Space.pointPsi`).
 @[stacks 0D2Z "clause (2)(a), for a pair (L, psi) on an algebraic space X: a scheme W -> X over \
 which psi|_W is surjective in some degree k >= 1 factors through U(psi)"]
 theorem mem_locus_ofUnitalHom_of_epi {W : BigFppfOver s.site s.base s.containsBase}
-    (w : yoneda.obj W ⟶ X.obj) {k : ℕ} (hk : 0 < k)
+    (w : yoneda.obj W ⟶ X.1) {k : ℕ} (hk : 0 < k)
     [Epi (((ofUnitalHom s f L ψ).twisting W w).app (k : ℤ))] :
     yonedaEquiv w ∈ (ofUnitalHom s f L ψ).locus.obj (op W) :=
   (ofUnitalHom s f L ψ).mem_locus_of_epi w hk
@@ -587,7 +574,7 @@ the quadruple `(k, W ⟶ Y, ℒ^{⊗ k}|_W, ψ|_W)`. -/
 over which psi|_W is surjective in degree k >= 1, W -> U(psi) -> Proj_Y(A) is the morphism \
 attached to the quadruple (k, W -> Y, L^k|_W, psi|_W)"]
 theorem factor_invertibleMorphism_ofUnitalHom_of_epi {W : BigFppfOver s.site s.base s.containsBase}
-    (w : yoneda.obj W ⟶ X.obj) {k : ℕ} (hk : 0 < k)
+    (w : yoneda.obj W ⟶ X.1) {k : ℕ} (hk : 0 < k)
     [Epi (((ofUnitalHom s f L ψ).twisting W w).app (k : ℤ))] :
     (ofUnitalHom s f L ψ).factor w (mem_locus_ofUnitalHom_of_epi s f L ψ w hk) ≫
         (ofUnitalHom s f L ψ).invertibleMorphism =
@@ -603,7 +590,7 @@ space X: it is the only morphism U(psi) -> Proj_Y(A) over Y with clause (2)(b)"]
 theorem eq_invertibleMorphism_ofUnitalHom
     (Φ : (ofUnitalHom s f L ψ).locus.toFunctor ⟶ s.relativeProjFunctor)
     (hΦπ : Φ ≫ s.relativeProjπ = (ofUnitalHom s f L ψ).locus.ι ≫ f.hom)
-    (hΦ : ∀ {W : BigFppfOver s.site s.base s.containsBase} (w : yoneda.obj W ⟶ X.obj) {k : ℕ}
+    (hΦ : ∀ {W : BigFppfOver s.site s.base s.containsBase} (w : yoneda.obj W ⟶ X.1) {k : ℕ}
       (hk : 0 < k) [Epi (((ofUnitalHom s f L ψ).twisting W w).app (k : ℤ))],
       (ofUnitalHom s f L ψ).factor w (mem_locus_ofUnitalHom_of_epi s f L ψ w hk) ≫ Φ =
         (ofUnitalHom s f L ψ).quadruplePoint w hk) :
@@ -625,8 +612,8 @@ commutative square `g ∘ f' = f ∘ g'` with `X'`, `Y'` schemes and `ψ'` the p
 X and an arbitrary commutative square g o f' = f o g' with X', Y' schemes: U(psi') = \
 (g')^{-1}(U(psi)) and r_{psi',L'} is the base change of r_{L,psi}"]
 theorem invertibleMorphism_baseChange_square_ofUnitalHom
-    {X' Y' : BigFppfOver s.site s.base s.containsBase} (g' : yoneda.obj X' ⟶ X.obj)
-    (f' : X' ⟶ Y') (g : yoneda.obj Y' ⟶ s.space.obj) (hsq : yoneda.map f' ≫ g = g' ≫ f.hom) :
+    {X' Y' : BigFppfOver s.site s.base s.containsBase} (g' : yoneda.obj X' ⟶ X.1)
+    (f' : X' ⟶ Y') (g : yoneda.obj Y' ⟶ s.space.1) (hsq : yoneda.map f' ≫ g = g' ≫ f.hom) :
     (ofUnitalHom s f L ψ).locus.preimage g' = subspaceOfOpens s.site s.base s.containsBase X'
         (toGradedPowerMap ((ofUnitalHom s f L ψ).squarePsi g' f' g hsq)).coveringOpen ∧
     ∀ {T : BigFppfOver s.site s.base s.containsBase} (t : T ⟶ X')
@@ -634,7 +621,7 @@ theorem invertibleMorphism_baseChange_square_ofUnitalHom
       (s.relativeProjPoints.pointEquivProjOver Y' g (t ≫ f')
           ⟨(ofUnitalHom s f L ψ).factor (yoneda.map t ≫ g') ht ≫
               (ofUnitalHom s f L ψ).invertibleMorphism,
-            (ofUnitalHom s f L ψ).factor_invertibleMorphism_comp_π g' f' g hsq t ht⟩).val =
+            (ofUnitalHom s f L ψ).factor_invertibleMorphism_comp_π g' f' g hsq t ht⟩).1 =
         liftOfPreimageEqTop _ ((BigFppfOver.toScheme s.site s.base s.containsBase).map t)
             ((ofUnitalHom s f L ψ).preimage_coveringOpen_squarePsi_eq_top g' f' g hsq t ht) ≫
           (toGradedPowerMap ((ofUnitalHom s f L ψ).squarePsi g' f' g hsq)).globalMorphism

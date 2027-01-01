@@ -77,7 +77,7 @@ private lemma normalizationFiberResidueMap_comp_algebraMap
         (algebraMap (X.presheaf.stalk x)
           (normalizationPushforwardStalk X hX x)) := by
   rcases y with ⟨y, rfl⟩
-  change ((Scheme.normalization X hX).residueFieldMap y).hom.comp
+  show ((Scheme.normalization X hX).residueFieldMap y).hom.comp
       (X.residue _).hom = _
   rw [← CommRingCat.hom_comp, Scheme.residue_residueFieldMap]
   rfl
@@ -181,7 +181,7 @@ private theorem localizedPrime_isMaximal_and_liesOver
   let L := Localization (Submonoid.map φ M)
   let A := Localization M
   let : IsLocalization N L := by
-    change IsLocalization (Submonoid.map φ M) L
+    show IsLocalization (Submonoid.map φ M) L
     infer_instance
   let : Algebra R L := Algebra.compHom L φ
   let : Algebra A L := localizationAlgebra M T
@@ -215,16 +215,16 @@ private theorem localizedPrime_isMaximal_and_liesOver
       exact hmaxBase
     let : (q.asIdeal.map (algebraMap T L)).IsPrime :=
       IsLocalization.isPrime_of_isPrime_disjoint N L q.asIdeal q.isPrime hdisj
-    exact Ideal.isMaximal_of_isIntegral_of_isMaximal_under (R := A)
+    exact Ideal.isMaximal_of_isIntegral_of_isMaximal_comap
       (q.asIdeal.map (algebraMap T L)) hmaxContract
   · have := hQ.isPrime
     have hQcontract : Q.comap (algebraMap A L) = IsLocalRing.maximalIdeal A :=
       IsLocalRing.eq_maximalIdeal
-        (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := A) (S := L) Q)
+        (Ideal.isMaximal_comap_of_isIntegral_of_isMaximal (R := A) (S := L) Q)
     have hComp : (Q.comap (algebraMap T L)).comap φ =
         (Q.comap (algebraMap A L)).comap (algebraMap R A) := by
       ext r
-      change algebraMap T L (algebraMap R T r) ∈ Q ↔
+      show algebraMap T L (algebraMap R T r) ∈ Q ↔
         algebraMap A L (algebraMap R A r) ∈ Q
       rw [← IsScalarTower.algebraMap_apply R T L,
         ← IsScalarTower.algebraMap_apply R A L]
@@ -239,10 +239,10 @@ private noncomputable def pointToMaximalLocalization
   let T := Γ(Y, f ⁻¹ᵁ U)
   let M : Submonoid T := Submonoid.map (f.app U).hom (hU.primeIdealOf ⟨x, hx⟩).asIdeal.primeCompl
   let L := Localization M
-  have hyV : y.val ∈ f ⁻¹ᵁ U := (congrArg (· ∈ U) y.property).mpr hx
-  let q : PrimeSpectrum T := (hU.preimage f).primeIdealOf ⟨y.val, hyV⟩
+  have hyV : y.1 ∈ f ⁻¹ᵁ U := (congrArg (· ∈ U) y.2).mpr hx
+  let q : PrimeSpectrum T := (hU.preimage f).primeIdealOf ⟨y.1, hyV⟩
   have hqp : q.comap (f.app U).hom = hU.primeIdealOf ⟨x, hx⟩ :=
-    comap_primeIdealOf_preimage f hU hx y.property hyV
+    comap_primeIdealOf_preimage f hU hx y.2 hyV
   let qL := (IsLocalization.primeSpectrumOrderIso M L).symm
     ⟨q, disjoint_map_primeCompl_of_comap_eq _ hqp⟩
   have hqLmax : qL.asIdeal.IsMaximal := by
@@ -262,7 +262,7 @@ private noncomputable def pointOfMaximalLocalization
   let p := hU.primeIdealOf ⟨x, hx⟩
   let M : Submonoid T := Submonoid.map (f.app U).hom p.asIdeal.primeCompl
   let q : PrimeSpectrum T :=
-    (IsLocalization.primeSpectrumOrderIso M (Localization M) m.toPrimeSpectrum).val
+    (IsLocalization.primeSpectrumOrderIso M (Localization M) m.toPrimeSpectrum).1
   have := m.isMaximal
   have hqp : q.comap (f.app U).hom = p :=
     PrimeSpectrum.ext
@@ -300,24 +300,24 @@ private noncomputable def pointsOverEquivMaximalLocalization
   let maxToPoint := pointOfMaximalLocalization f x U hU hx
   have left_inv (y : {y : Y // f y = x}) : maxToPoint (pointToMax y) = y := by
     apply Subtype.ext
-    have hyV : y.val ∈ V := (congrArg (· ∈ U) y.property).mpr hx
-    let q : PrimeSpectrum T := hV.primeIdealOf ⟨y.val, hyV⟩
+    have hyV : y.1 ∈ V := (congrArg (· ∈ U) y.2).mpr hx
+    let q : PrimeSpectrum T := hV.primeIdealOf ⟨y.1, hyV⟩
     have hdisj : Disjoint (M : Set T) q.asIdeal :=
-      disjoint_map_primeCompl_of_comap_eq _ (comap_primeIdealOf_preimage f hU hx y.property hyV)
+      disjoint_map_primeCompl_of_comap_eq _ (comap_primeIdealOf_preimage f hU hx y.2 hyV)
     have hprime : (pointToMax y).toPrimeSpectrum = eLoc.symm ⟨q, hdisj⟩ := PrimeSpectrum.ext rfl
-    change hV.fromSpec (eLoc (pointToMax y).toPrimeSpectrum).val = y.val
+    change hV.fromSpec (eLoc (pointToMax y).toPrimeSpectrum).1 = y.1
     rw [hprime, eLoc.apply_symm_apply]
     exact hV.fromSpec_primeIdealOf _
   have right_inv (m : MaximalSpectrum L) : pointToMax (maxToPoint m) = m := by
     apply MaximalSpectrum.ext
-    let z : V := hV.isoSpec.inv (eLoc m.toPrimeSpectrum).val
-    have hq : hV.primeIdealOf z = (eLoc m.toPrimeSpectrum).val :=
-      congrArg (fun g => g (eLoc m.toPrimeSpectrum).val)
+    let z : V := hV.isoSpec.inv (eLoc m.toPrimeSpectrum).1
+    have hq : hV.primeIdealOf z = (eLoc m.toPrimeSpectrum).1 :=
+      congrArg (fun g => g (eLoc m.toPrimeSpectrum).1)
         (congrArg (fun g : Scheme.Hom _ _ => g.base) hV.isoSpec.inv_hom_id)
     have hdisj : Disjoint (M : Set T) (hV.primeIdealOf z).asIdeal := by
-      rw [show (hV.primeIdealOf z).asIdeal = (eLoc m.toPrimeSpectrum).val.asIdeal from
+      rw [show (hV.primeIdealOf z).asIdeal = (eLoc m.toPrimeSpectrum).1.asIdeal from
         congrArg PrimeSpectrum.asIdeal hq]
-      exact (eLoc m.toPrimeSpectrum).property
+      exact (eLoc m.toPrimeSpectrum).2
     have hsub :
         (⟨hV.primeIdealOf z, hdisj⟩ :
           {q : PrimeSpectrum T // Disjoint (M : Set T) q.asIdeal}) =
@@ -332,12 +332,12 @@ private lemma normalizationFiberResidueMap_comp_germ
     (X : Scheme.{u})
     (hX : ∀ U : X.Opens, IsCompact (U : Set X) → (irreducibleComponents U).Finite)
     (x : X) (y : {y : Scheme.normalizationScheme X hX // Scheme.normalization X hX y = x})
-    (U : X.Opens) (hxU : x ∈ U) (hyV : y.val ∈ Scheme.normalization X hX ⁻¹ᵁ U) :
+    (U : X.Opens) (hxU : x ∈ U) (hyV : y.1 ∈ Scheme.normalization X hX ⁻¹ᵁ U) :
     (normalizationFiberResidueMap X hX x y).comp
         (((Scheme.normalization X hX).base _* (Scheme.normalizationScheme X hX).presheaf).germ
           U x hxU).hom =
-      ((Scheme.normalizationScheme X hX).residue y.val).hom.comp
-        ((Scheme.normalizationScheme X hX).presheaf.germ _ y.val hyV).hom := by
+      ((Scheme.normalizationScheme X hX).residue y.1).hom.comp
+        ((Scheme.normalizationScheme X hX).presheaf.germ _ y.1 hyV).hom := by
   rcases y with ⟨y, rfl⟩
   exact congrArg ((Scheme.normalizationScheme X hX).residue y).hom.comp
     (congrArg CommRingCat.Hom.hom (TopCat.Presheaf.stalkPushforward_germ CommRingCat
@@ -418,7 +418,7 @@ private lemma IsAffineOpen.residueFieldEquivPrimeIdealOf_comp_residue_germ {Z : 
   let q := hV.primeIdealOf ⟨z, hz⟩
   have hzq : hV.fromSpec q = z := hV.fromSpec_primeIdealOf ⟨z, hz⟩
   have hqV : hV.fromSpec q ∈ V := hzq.symm ▸ hz
-  change (Scheme.Spec.residueFieldIso (CommRingCat.of Γ(Z, V)) q).hom.hom.comp
+  show (Scheme.Spec.residueFieldIso (CommRingCat.of Γ(Z, V)) q).hom.hom.comp
       ((hV.fromSpec.residueFieldMap q).hom.comp
         ((Z.residueFieldCongr hzq.symm).hom.hom.comp
           ((Z.residue z).hom.comp (Z.presheaf.germ V z hz).hom))) = _
@@ -447,10 +447,10 @@ private lemma exists_residueField_equiv_quotient_of_localization {T S : Type*} [
       qL.bijective_algebraMap_quotient_residueField
   let eQuot : (S ⧸ M) ≃+* (L ⧸ qL) := Ideal.quotientEquiv M qL eSL.toRingEquiv hM.symm
   refine ⟨eLocal.toRingEquiv.trans eQuotL.symm |>.trans eQuot.symm, fun t => ?_⟩
-  change eQuot.symm (eQuotL.symm (eLocal (algebraMap T q.ResidueField t))) =
+  show eQuot.symm (eQuotL.symm (eLocal (algebraMap T q.ResidueField t))) =
     Ideal.Quotient.mk M (algebraMap T S t)
   rw [eLocal.commutes, eQuot.symm_apply_eq, eQuotL.symm_apply_eq]
-  change (algebraMap T qL.ResidueField) t =
+  show (algebraMap T qL.ResidueField) t =
     algebraMap (L ⧸ qL) qL.ResidueField (Ideal.Quotient.mk qL (eSL (algebraMap T S t)))
   rw [eSL.commutes]
   exact (IsScalarTower.algebraMap_apply T L qL.ResidueField t).trans
@@ -499,8 +499,8 @@ private lemma exists_residueFieldEquiv_normalizationFiberEquivOfAffine
   have : IsLocalization N S := normalizationPushforwardStalk_isLocalization X hX x U hU hxU
   let eSL : S ≃ₐ[T] L := normalizationPushforwardStalkLocalizationEquiv X hX x U hU hxU
   let M : Ideal S := (normalizationFiberEquivOfAffine X hX x U hU hxU y).asIdeal
-  have hyV : y.val ∈ V := (congrArg (· ∈ U) y.property).mpr hxU
-  let q : PrimeSpectrum T := hV.primeIdealOf ⟨y.val, hyV⟩
+  have hyV : y.1 ∈ V := (congrArg (· ∈ U) y.property).mpr hxU
+  let q : PrimeSpectrum T := hV.primeIdealOf ⟨y.1, hyV⟩
   have hqp : q.comap φ = p := comap_primeIdealOf_preimage ν hU hxU y.property hyV
   let qL : Ideal L := q.asIdeal.map (algebraMap T L)
   have hqLmax : qL.IsMaximal :=
@@ -511,21 +511,21 @@ private lemma exists_residueFieldEquiv_normalizationFiberEquivOfAffine
     exact qL.map_comap_of_surjective _ eSL.toRingEquiv.surjective
   obtain ⟨e, he⟩ := exists_residueField_equiv_quotient_of_localization N eSL q.asIdeal
     (disjoint_map_primeCompl_of_comap_eq φ hqp) M hqLmax hMmap
-  let eY := hV.residueFieldEquivPrimeIdealOf y.val hyV
+  let eY := hV.residueFieldEquivPrimeIdealOf y.1 hyV
   have hEvalY : (eY.toRingHom.comp (normalizationFiberResidueMap X hX x y)).comp
       (algebraMap T S) = algebraMap T q.asIdeal.ResidueField := by
     have hNchart :
         (normalizationFiberResidueMap X hX x y).comp (algebraMap T S) =
-          ((Scheme.normalizationScheme X hX).residue y.val).hom.comp
-            ((Scheme.normalizationScheme X hX).presheaf.germ V y.val hyV).hom :=
+          ((Scheme.normalizationScheme X hX).residue y.1).hom.comp
+            ((Scheme.normalizationScheme X hX).presheaf.germ V y.1 hyV).hom :=
       normalizationFiberResidueMap_comp_germ X hX x y U hxU hyV
     rw [RingHom.comp_assoc, hNchart]
-    exact hV.residueFieldEquivPrimeIdealOf_comp_residue_germ y.val hyV
+    exact hV.residueFieldEquivPrimeIdealOf_comp_residue_germ y.1 hyV
   refine ⟨eY.trans e, IsLocalization.ringHom_ext N (RingHom.ext fun t => ?_)⟩
   have hval : eY (normalizationFiberResidueMap X hX x y (algebraMap T S t)) =
       algebraMap T q.asIdeal.ResidueField t := by
     simpa using RingHom.congr_fun hEvalY t
-  change e (eY (normalizationFiberResidueMap X hX x y (algebraMap T S t))) =
+  show e (eY (normalizationFiberResidueMap X hX x y (algebraMap T S t))) =
     Ideal.Quotient.mk M (algebraMap T S t)
   rw [hval]
   exact he t

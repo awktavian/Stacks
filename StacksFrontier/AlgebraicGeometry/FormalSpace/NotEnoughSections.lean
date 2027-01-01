@@ -70,7 +70,7 @@ component at the stage `i`. -/
 theorem sectionsProjection_apply {I : Type (u + 1)} [Category I]
     (D : I ⥤ BigAffineFppf B S hS) (i : I)
     (f : (sectionDiagram B S hS D ⋙ forget CommRingCat.{u}).sections) :
-    sectionsProjection B S hS D i f = f.val (op i) := rfl
+    sectionsProjection B S hS D i f = f.1 (op i) := rfl
 
 /-- If the inverse limit of the section rings of an affine presentation is a field, then no
 element of it separates two points of a stage: the component of each element at a stage either
@@ -80,9 +80,9 @@ theorem mem_basicOpen_iff_of_isField {I : Type (u + 1)} [Category I]
     (hfield : IsField (sectionDiagram B S hS D ⋙ forget CommRingCat.{u}).sections)
     (f : (sectionDiagram B S hS D ⋙ forget CommRingCat.{u}).sections) (i : I)
     (x y : (BigAffineFppf.toScheme B S hS).obj (D.obj i)) :
-    x ∈ ((BigAffineFppf.toScheme B S hS).obj (D.obj i)).basicOpen (f.val (op i)) ↔
-      y ∈ ((BigAffineFppf.toScheme B S hS).obj (D.obj i)).basicOpen (f.val (op i)) := by
-  change x ∈ ((BigAffineFppf.toScheme B S hS).obj (D.obj i)).basicOpen
+    x ∈ ((BigAffineFppf.toScheme B S hS).obj (D.obj i)).basicOpen (f.1 (op i)) ↔
+      y ∈ ((BigAffineFppf.toScheme B S hS).obj (D.obj i)).basicOpen (f.1 (op i)) := by
+  show x ∈ ((BigAffineFppf.toScheme B S hS).obj (D.obj i)).basicOpen
       (sectionsProjection B S hS D i f) ↔
     y ∈ ((BigAffineFppf.toScheme B S hS).obj (D.obj i)).basicOpen
       (sectionsProjection B S hS D i f)
@@ -220,8 +220,8 @@ theorem exists_isAffineFormalAlgebraicSpace_not_enough_sections :
         (∀ i : I, Infinite ((BigAffineFppf.toScheme B S hS).obj (D.obj i))) ∧
         ∀ (f : (sectionDiagram B S hS D ⋙ forget CommRingCat.{u}).sections) (i : I)
           (x y : (BigAffineFppf.toScheme B S hS).obj (D.obj i)),
-          x ∈ ((BigAffineFppf.toScheme B S hS).obj (D.obj i)).basicOpen (f.val (op i)) ↔
-            y ∈ ((BigAffineFppf.toScheme B S hS).obj (D.obj i)).basicOpen (f.val (op i))) ∧
+          x ∈ ((BigAffineFppf.toScheme B S hS).obj (D.obj i)).basicOpen (f.1 (op i)) ↔
+            y ∈ ((BigAffineFppf.toScheme B S hS).obj (D.obj i)).basicOpen (f.1 (op i))) ∧
       Infinite (Space.pointsULift.{u + 1} B S hS X.obj) ∧
       ∃ (T : BigFppfOver B S hS)
         (ι : (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).obj T ⟶ X),

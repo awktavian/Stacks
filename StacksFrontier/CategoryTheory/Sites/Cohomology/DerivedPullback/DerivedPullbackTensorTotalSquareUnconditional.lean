@@ -15,8 +15,8 @@ cochain complexes of `O_D`-modules. **Stacks 0FPH** asserts that the square whos
 
 commutes.
 
-`Stacks.Sheaves.DerivedPullback.derivedPullback_toTensor_square` of the module
-`StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedPullback.DerivedPullbackTensorTotalSquare`
+`Stacks.Sheaves.DerivedPullback.derivedPullback_toTensor_square` of
+`StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPullback/DerivedPullbackTensorTotalSquare.lean`
 proves exactly that, but in a binder context carrying seven instance arguments beyond the data of
 the source: the existence of the left derived functor `Lf^*`, the additivity of `⊗_O` in each
 variable on either side, and the existence of the total tensor complexes on either side.
@@ -55,7 +55,7 @@ statement is literally the equation of the conditional theorem.
 
 What remains narrower than the source is not a hypothesis but the *presentation*: the morphism
 of ringed topoi is one presented by a morphism of the underlying sites, over
-`RingedSite.{u, u, u}`. Passing from an arbitrary morphism of ringed topoi
+`RingedTopos.{u, u, u}`. Passing from an arbitrary morphism of ringed topoi
 (`AlgebraicGeometry.RingedToposHom`) to a site presentation is Stacks 03CI and is a library-wide
 transport — every input of the proof (Stacks 07A4, 06YY, 0G7E, 03EL) exists only in the
 site-presented form — so it is recorded in the tag note, as the `@[stacks 07A6]` note of
@@ -81,7 +81,7 @@ universe u
 
 attribute [local instance] HasDerivedCategory.standard
 
-variable {X Y : RingedSite.{u, u, u}}
+variable {X Y : RingedTopos.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -109,7 +109,7 @@ topoi.
 The existence of `Lf^*` is not assumed: it is `hasLeftDerivedFunctor_pullbackOnHomotopy`, the
 existence assertion of Stacks 06YY, which holds along every morphism of ringed topoi. -/
 @[stacks 0FPH "for a morphism of ringed topoi presented by a morphism of the underlying sites,
-at RingedSite.{u, u, u}"]
+at RingedTopos.{u, u, u}"]
 theorem derivedPullback_toTensor_square_unconditional
     (K M : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) ℤ) :
     haveI := hasLeftDerivedFunctor_pullbackOnHomotopy f hmos

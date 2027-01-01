@@ -66,9 +66,9 @@ public theorem notMem_support_of_one_tmul_eq_zero {W : Type u} [AddCommGroup W] 
   intro y
   have h3 : TensorProduct.mk B (Localization.AtPrime q.asIdeal) W 1 (y : W) =
       TensorProduct.mk B (Localization.AtPrime q.asIdeal) W 1 0 :=
-    (hY y.val y.property).trans (map_zero _).symm
+    (hY y.1 y.2).trans (map_zero _).symm
   obtain ⟨c, hc⟩ := IsLocalizedModule.exists_of_eq (S := q.asIdeal.primeCompl) h3
-  exact ⟨c, c.property, Subtype.ext (hc.trans (smul_zero _))⟩
+  exact ⟨c, c.2, Subtype.ext (hc.trans (smul_zero _))⟩
 
 /-- **An element of a finite module over a Noetherian local ring which dies in the base change
 to an adic completion at an ideal in the maximal ideal is zero**: the completion of a finite
@@ -81,7 +81,7 @@ public theorem eq_zero_of_one_tmul_adicCompletion {R : Type u} [CommRing R] [IsN
   have h1 := congrArg (AdicCompletion.ofTensorProduct I V) hv
   rw [AdicCompletion.ofTensorProduct_tmul, one_smul, map_zero] at h1
   have : IsHausdorff I V := IsHausdorff.of_le_jacobson I V
-    (hI.trans (IsLocalRing.ringJacobson_eq_maximalIdeal R).ge)
+    (le_trans hI (IsLocalRing.maximalIdeal_le_jacobson ⊥))
   exact (AdicCompletion.of_injective I V) (h1.trans (map_zero _).symm)
 
 /-- The comparison from the carrier of an extension of scalars to the tensor product,
@@ -122,7 +122,7 @@ public theorem isLocalRing_pointCompletion (hq : IB ≤ q.asIdeal) :
     IsLocalRing (pointCompletion IB q) :=
   Stacks.AdicCompletionDimension.isLocalRing_adicCompletion_of_le_maximalIdeal _ (by
     rw [Ideal.map_le_iff_le_comap]
-    exact hq.trans (IsLocalization.AtPrime.under_maximalIdeal (Localization.AtPrime q.asIdeal)
+    exact hq.trans (IsLocalization.AtPrime.comap_maximalIdeal (Localization.AtPrime q.asIdeal)
       q.asIdeal).ge)
 
 /-- `(B_𝔮)^∧` is Noetherian. -/
@@ -267,7 +267,7 @@ public theorem exists_notMem_support_range_ker_of_localDuality (hq : IB ≤ q.as
     have h2 := congrArg (fun φ => φ.hom (u₂ K' ((θ₁.app (op K')).hom (u₁ K' y))))
       (θ₂.naturality (e₁.map g).op)
     simp only [ModuleCat.hom_comp, LinearMap.coe_comp] at h1 h2
-    change (θ₂.app (op (e₁.obj K))).hom (u₂ K ((θ₁.app (op K)).hom
+    show (θ₂.app (op (e₁.obj K))).hom (u₂ K ((θ₁.app (op K)).hom
       (u₁ K (((dualizingExtFunctor ωB i).map g.op).hom y)))) = _
     have h1' : (θ₁.app (op K)).hom (u₁ K (((dualizingExtFunctor ωB i).map g.op).hom y)) =
         ((dualizingExtFunctor ωq i).map (e₁.map g).op).hom
@@ -299,7 +299,7 @@ public theorem exists_notMem_support_range_ker_of_localDuality (hq : IB ≤ q.as
       ((dualizingExtFunctor ωq i).obj (op (e₁.obj K)))) h2).trans (map_zero _)
     have h4 := eq_zero_of_one_tmul_adicCompletion (IB.map (algebraMap B Bq)) (by
       rw [Ideal.map_le_iff_le_comap]
-      exact hq.trans (IsLocalization.AtPrime.under_maximalIdeal Bq q.asIdeal).ge) _ h3
+      exact hq.trans (IsLocalization.AtPrime.comap_maximalIdeal Bq q.asIdeal).ge) _ h3
     have h5 : u₁ K z = 0 :=
       (ConcreteCategory.bijective_of_isIso (θ₁.app (op K))).1 (h4.trans (map_zero _).symm)
     exact (congrArg (extendScalarsToTensor (S := Bq)

@@ -76,7 +76,7 @@ of Stacks 0G7E and to the `CyclesIsFlat` input: all three are theorems of the tr
 `Stacks.Sheaves.DerivedPullback.KFlatPullback.cyclesIsFlat`) and are supplied here rather than
 carried.
 
-*The universe narrowing, inherited.* Both ringed topoi are taken at `RingedSite.{u, u, u}`: the
+*The universe narrowing, inherited.* Both ringed topoi are taken at `RingedTopos.{u, u, u}`: the
 object, morphism and section universes agree, and the site is small. This is **not** chosen
 here. The derived tensor product of Stacks 06YU is available only at those universes, a
 narrowing `Stacks.DerivedTensor.RingedSite.exists_derivedTensorProduct` records as coming down
@@ -161,7 +161,7 @@ section Localization
 
 attribute [local instance] HasDerivedCategory.standard
 
-variable (Y : RingedSite.{u, u, u})
+variable (Y : RingedTopos.{u, u, u})
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify Y.J AddCommGrpCat.{u}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
@@ -255,7 +255,7 @@ section Models
 
 attribute [local instance] HasDerivedCategory.standard
 
-variable {X Y : RingedSite.{u, u, u}}
+variable {X Y : RingedTopos.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -431,21 +431,7 @@ omit [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).Additive]
       (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O) (ComplexShape.up ℤ)] in
 /-- The computation of `Lf^*` on K-flat complexes with flat terms, paired over two factors, is
 natural in the pair of complexes. -/
-lemma flatPullbackIso_prod_naturality {K K' L L' : CochainComplex
-    (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) ℤ}
-    (a : K ⟶ K') (b : L ⟶ L')
-    (hK : CochainComplex.KFlatBifunctor.KFlat
-      (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O) K)
-    (hK' : CochainComplex.KFlatBifunctor.KFlat
-      (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O) K')
-    (hL : CochainComplex.KFlatBifunctor.KFlat
-      (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O) L)
-    (hL' : CochainComplex.KFlatBifunctor.KFlat
-      (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O) L')
-    (hflatK : ∀ i : ℤ, AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := Y.O) (K.X i))
-    (hflatK' : ∀ i : ℤ, AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := Y.O) (K'.X i))
-    (hflatL : ∀ i : ℤ, AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := Y.O) (L.X i))
-    (hflatL' : ∀ i : ℤ, AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := Y.O) (L'.X i)) :
+lemma flatPullbackIso_prod_naturality :
     ((derivedPullback f).prod (derivedPullback f)).map
         ((DerivedCategory.Q.map a, DerivedCategory.Q.map b) :
           ((DerivedCategory.Q.obj K, DerivedCategory.Q.obj L) : _ × _) ⟶

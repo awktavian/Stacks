@@ -215,7 +215,7 @@ public theorem exists_isInvertible_pullback_iso_of_isContraction
           (fun x' hx' => by by_contra hn; exact hx' ⟨x', hn, rfl⟩) (hUiso i).some⟩
   -- the transition functions descend
   have : DiscreteTopology ((((⊤ : X'.Opens) : Set X')ᶜ : Set X')) :=
-    ⟨eq_bot_of_singletons_open fun x => (x.property (Set.mem_univ x.val)).elim⟩
+    ⟨eq_bot_of_singletons_open fun x => (x.2 (Set.mem_univ x.1)).elim⟩
   exact Stacks.PicFinite.exists_isInvertible_modulePullback_iso_of_forall_isIso_app b ⊤
     (fun W _ => hO W) L hcov
 

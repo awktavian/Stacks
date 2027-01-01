@@ -67,7 +67,7 @@ def PrimeDivisor.genericChart :
 
 /-- The chart at the generic point of a prime divisor is affine. -/
 instance PrimeDivisor.isAffine_genericChart :
-    IsAffine (Z.genericChart B S hS hX hdec).scheme.left.obj :=
+    IsAffine (Z.genericChart B S hS hX hdec).scheme.left.1 :=
   (exists_affine_elementaryEtaleNeighborhood' B S hS hX hdec
     (Z.genericPoint B S hS X)).choose_spec.1
 
@@ -76,7 +76,7 @@ include hN in
 locally Noetherian. -/
 theorem PrimeDivisor.isLocallyNoetherian_chart
     (U : ElementaryEtaleNeighborhood B S hS X hX (Z.genericPoint B S hS X)) :
-    IsLocallyNoetherian U.scheme.left.obj :=
+    IsLocallyNoetherian U.scheme.left.1 :=
   (exists_atlas_iff_forall_etale B S hS X (fun T : Scheme.{u} => IsLocallyNoetherian T) hX).mp hN
     U.scheme U.toSpace
     ((isEtale_iff_presheaf_of_yoneda B S hS U.toSpace).1 U.etale_toSpace)
@@ -84,7 +84,7 @@ theorem PrimeDivisor.isLocallyNoetherian_chart
 include hN in
 /-- The chart at the generic point of a prime divisor is locally Noetherian. -/
 theorem PrimeDivisor.isLocallyNoetherian_genericChart :
-    IsLocallyNoetherian (Z.genericChart B S hS hX hdec).scheme.left.obj :=
+    IsLocallyNoetherian (Z.genericChart B S hS hX hdec).scheme.left.1 :=
   Z.isLocallyNoetherian_chart B S hS hX hN (Z.genericChart B S hS hX hdec)
 
 include hInt in
@@ -92,7 +92,7 @@ include hInt in
 reduced. -/
 theorem PrimeDivisor.isReduced_chart
     (U : ElementaryEtaleNeighborhood B S hS X hX (Z.genericPoint B S hS X)) :
-    IsReduced U.scheme.left.obj :=
+    IsReduced U.scheme.left.1 :=
   (exists_atlas_iff_forall_etale B S hS X (fun T : Scheme.{u} => IsReduced T) hX).mp
     hInt.hasEtaleLocalProperty_isReduced U.scheme U.toSpace
     ((isEtale_iff_presheaf_of_yoneda B S hS U.toSpace).1 U.etale_toSpace)
@@ -100,7 +100,7 @@ theorem PrimeDivisor.isReduced_chart
 include hInt in
 /-- The chart at the generic point of a prime divisor is reduced. -/
 theorem PrimeDivisor.isReduced_genericChart :
-    IsReduced (Z.genericChart B S hS hX hdec).scheme.left.obj :=
+    IsReduced (Z.genericChart B S hS hX hdec).scheme.left.1 :=
   Z.isReduced_chart B S hS hX hInt (Z.genericChart B S hS hX hdec)
 
 /-! ### From the chart to the henselian local ring -/
@@ -110,14 +110,14 @@ canonical map of Stacks 0EMY into the henselian local ring at the generic point 
 divisor. -/
 def PrimeDivisor.neighborhoodSectionsToGenericHenselianLocalRing
     (U : ElementaryEtaleNeighborhood B S hS X hX (Z.genericPoint B S hS X)) :
-    Γ(U.scheme.left.obj, ⊤) →+* ↥(Z.genericHenselianLocalRing B S hS hX hdec) :=
+    Γ(U.scheme.left.1, ⊤) →+* ↥(Z.genericHenselianLocalRing B S hS hX hdec) :=
   (stalkToHenselianLocalRing B S hS X hX (Z.genericPoint B S hS X) hdec U).comp
-    (U.scheme.left.obj.presheaf.germ ⊤ U.point trivial).hom
+    (U.scheme.left.1.presheaf.germ ⊤ U.point trivial).hom
 
 /-- The composite of the germ at the marked point of the chart with the canonical map of Stacks
 0EMY into the henselian local ring at the generic point of a prime divisor. -/
 def PrimeDivisor.chartSectionsToGenericHenselianLocalRing :
-    Γ((Z.genericChart B S hS hX hdec).scheme.left.obj, ⊤) →+*
+    Γ((Z.genericChart B S hS hX hdec).scheme.left.1, ⊤) →+*
       ↥(Z.genericHenselianLocalRing B S hS hX hdec) :=
   Z.neighborhoodSectionsToGenericHenselianLocalRing B S hS hX hdec
     (Z.genericChart B S hS hX hdec)
@@ -128,22 +128,26 @@ nonzerodivisors. -/
 theorem PrimeDivisor.nonZeroDivisors_le_comap_neighborhoodSectionsToGenericHenselianLocalRing
     [IsLocalRing ↥(Z.genericHenselianLocalRing B S hS hX hdec)]
     (U : ElementaryEtaleNeighborhood B S hS X hX (Z.genericPoint B S hS X))
-    [IsAffine U.scheme.left.obj] :
-    (Γ(U.scheme.left.obj, ⊤))⁰ ≤
+    [IsAffine U.scheme.left.1]
+    (hCofiltered :
+      IsCofiltered (ElementaryEtaleNeighborhood B S hS X hX (Z.genericPoint B S hS X))) :
+    (Γ(U.scheme.left.1, ⊤))⁰ ≤
       ((↥(Z.genericHenselianLocalRing B S hS hX hdec))⁰).comap
         (Z.neighborhoodSectionsToGenericHenselianLocalRing B S hS hX hdec U) :=
-  fun _ ha => stalkToHenselianLocalRing_mem_nonZeroDivisors B S hS hX hdec Z U
-    (U.scheme.left.obj.nonZeroDivisors_le_comap_germ_top U.point ha)
+  fun _ ha => stalkToHenselianLocalRing_mem_nonZeroDivisors B S hS hX hdec Z hCofiltered U
+    (U.scheme.left.1.nonZeroDivisors_le_comap_germ_top U.point ha)
 
 /-- The composite map from the global sections of the chart into the henselian local ring at
 the generic point of a prime divisor carries nonzerodivisors to nonzerodivisors. -/
 theorem PrimeDivisor.nonZeroDivisors_le_comap_chartSectionsToGenericHenselianLocalRing
-    [IsLocalRing ↥(Z.genericHenselianLocalRing B S hS hX hdec)] :
-    (Γ((Z.genericChart B S hS hX hdec).scheme.left.obj, ⊤))⁰ ≤
+    [IsLocalRing ↥(Z.genericHenselianLocalRing B S hS hX hdec)]
+    (hCofiltered :
+      IsCofiltered (ElementaryEtaleNeighborhood B S hS X hX (Z.genericPoint B S hS X))) :
+    (Γ((Z.genericChart B S hS hX hdec).scheme.left.1, ⊤))⁰ ≤
       ((↥(Z.genericHenselianLocalRing B S hS hX hdec))⁰).comap
         (Z.chartSectionsToGenericHenselianLocalRing B S hS hX hdec) :=
   Z.nonZeroDivisors_le_comap_neighborhoodSectionsToGenericHenselianLocalRing B S hS hX hdec
-    (Z.genericChart B S hS hX hdec)
+    (Z.genericChart B S hS hX hdec) hCofiltered
 
 /-- The map on total rings of fractions induced by the composite from the global sections of an
 elementary étale neighbourhood into the henselian local ring at the generic point of a prime
@@ -151,19 +155,25 @@ divisor. -/
 def PrimeDivisor.neighborhoodTotalFractionRingToGeneric
     [IsLocalRing ↥(Z.genericHenselianLocalRing B S hS hX hdec)]
     (U : ElementaryEtaleNeighborhood B S hS X hX (Z.genericPoint B S hS X))
-    [IsAffine U.scheme.left.obj] :
-    FractionRing Γ(U.scheme.left.obj, ⊤) →+* Z.genericTotalFractionRing B S hS hX hdec :=
+    [IsAffine U.scheme.left.1]
+    (hCofiltered :
+      IsCofiltered (ElementaryEtaleNeighborhood B S hS X hX (Z.genericPoint B S hS X))) :
+    FractionRing Γ(U.scheme.left.1, ⊤) →+* Z.genericTotalFractionRing B S hS hX hdec :=
   IsLocalization.map (T := (↥(Z.genericHenselianLocalRing B S hS hX hdec))⁰) _
     (Z.neighborhoodSectionsToGenericHenselianLocalRing B S hS hX hdec U)
-    (Z.nonZeroDivisors_le_comap_neighborhoodSectionsToGenericHenselianLocalRing B S hS hX hdec U)
+    (Z.nonZeroDivisors_le_comap_neighborhoodSectionsToGenericHenselianLocalRing B S hS hX hdec U
+      hCofiltered)
 
 /-- The map on total rings of fractions induced by the composite from the global sections of
 the chart into the henselian local ring at the generic point of a prime divisor. -/
 def PrimeDivisor.chartTotalFractionRingToGeneric
-    [IsLocalRing ↥(Z.genericHenselianLocalRing B S hS hX hdec)] :
-    FractionRing Γ((Z.genericChart B S hS hX hdec).scheme.left.obj, ⊤) →+*
+    [IsLocalRing ↥(Z.genericHenselianLocalRing B S hS hX hdec)]
+    (hCofiltered :
+      IsCofiltered (ElementaryEtaleNeighborhood B S hS X hX (Z.genericPoint B S hS X))) :
+    FractionRing Γ((Z.genericChart B S hS hX hdec).scheme.left.1, ⊤) →+*
       Z.genericTotalFractionRing B S hS hX hdec :=
   Z.neighborhoodTotalFractionRingToGeneric B S hS hX hdec (Z.genericChart B S hS hX hdec)
+    hCofiltered
 
 /-! ### The canonical map of Stacks 0ENK -/
 
@@ -176,11 +186,13 @@ generic point, and then pushed along `A → 𝒪_{U, u} → 𝒪^h_{X, ξ}`. -/
   ring of fractions of the henselian local ring at the generic point of a prime divisor"]
 def PrimeDivisor.rationalFunctionsToGenericTotalFractionRing :
     rationalFunctions B S hS hX →+* Z.genericTotalFractionRing B S hS hX hdec := by
+  have hCof := ElementaryEtaleNeighborhood.isCofiltered_of_nonempty B S hS X hX
+    (Z.genericPoint B S hS X) ⟨Z.genericChart B S hS hX hdec⟩
   have _ : IsLocalRing ↥(Z.genericHenselianLocalRing B S hS hX hdec) :=
     henselianLocalRing_isLocalRing B S hS X hX (Z.genericPoint B S hS X) hdec
   have _ := Z.isLocallyNoetherian_genericChart B S hS hX hdec hN
   have _ := Z.isReduced_genericChart B S hS hX hdec hInt
-  exact (Z.chartTotalFractionRingToGeneric B S hS hX hdec).comp
+  exact (Z.chartTotalFractionRingToGeneric B S hS hX hdec hCof).comp
     (rationalFunctionsToTotalFractionRing B S hS hX (Z.genericChart B S hS hX hdec).scheme
       (Z.genericChart B S hS hX hdec).toSpace (Z.genericChart B S hS hX hdec).etale_toSpace)
 

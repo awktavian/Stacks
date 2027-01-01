@@ -87,8 +87,8 @@ public theorem eq_of_etaleStalkPresheafFunctor_map_eq
     obtain ⟨W, k, y', hy', heq⟩ :=
       (Φ.toPresheafFiber_eq_iff' (P := G.obj) V p (α.hom.app (op V) a)
         (β.hom.app (op V) a)).1 hgerm
-    refine ⟨W, k, heq, ⟨y'.val default, ?_⟩⟩
-    have h1 : y'.val ≫ (SmallEtale.toScheme B X hX).map k = p.val := congrArg Subtype.val hy'
+    refine ⟨W, k, heq, ⟨y'.1 default, ?_⟩⟩
+    have h1 : y'.1 ≫ (SmallEtale.toScheme B X hX).map k = p.1 := congrArg Subtype.val hy'
     rw [← geometricPointOfEtalePointLift_base B X hX V x, ← h1]
     rfl
   exact G.property.isSeparated _ _ hcov _ _ fun _ _ hf => hf
@@ -131,7 +131,7 @@ public theorem jointlyFaithful_smallEtaleSetPullback
   obtain ⟨i, y, hy⟩ := hsurj (s.hom default)
   set x : GeometricPoint (Y i).obj := GeometricPoint.ofPoint (Y i).obj y with hxdef
   have hbase : (x.map (B.inclusion.map (inclusions i))).hom default = s.hom default := by
-    change (B.inclusion.map (inclusions i)).base (x.hom default) = s.hom default
+    show (B.inclusion.map (inclusions i)).base (x.hom default) = s.hom default
     rwa [hxdef, GeometricPoint.ofPoint_liesOver]
   -- The stalk of the inverse image at `x` is the stalk at the image point of `x`.
   have hpushed := map_eq_map_of_iso_hom (smallEtalePullbackStalkIso B (inclusions i) x) α β

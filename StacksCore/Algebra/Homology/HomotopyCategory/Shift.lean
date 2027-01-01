@@ -338,16 +338,19 @@ lemma homologyShiftIso_hom (K : ChainComplex C ℤ) (n a a' : ℤ) (ha' : a + n 
   -- the arrow carries the `sc` one. `exact` unifies at default transparency.
   exact (Category.id_comp _).trans (Category.comp_id _)
 
+-- the unprimed `shortComplexFunctor` is a separate declaration from the `'` one made
+-- `implicit_reducible` at the top of this section, and is needed here as well
+attribute [local implicit_reducible] HomologicalComplex.shortComplexFunctor in
 /-- The identification of 011B carries the class of a cycle of `K⟦n⟧` to the class of its
 transport to `K`. This is the chain twin of `CochainComplex.liftCycles_shift_homologyπ`, turned to
 the `hom` direction, and it is the one lemma 011E rests on.
 
 **This proof is definitional, not lemma-driven.** It unfolds `liftCycles`, `homologyπ`, `homology`
 and `cycles` and closes by `rfl`, so it depends on the *shape* of Mathlib's homology API rather
-than on any stated property of it; Mathlib's `@[implicit_reducible]` on
-`HomologicalComplex.shortComplexFunctor` and `shortComplexFunctor'` is what lets
-`ShortComplex.liftCycles_comp_cyclesMap_assoc` fire. A Mathlib bump that reshapes
-`HomologicalComplex.homology` will break this and nothing else here. -/
+than on any stated property of it; the two `implicit_reducible` attributes are what let
+`ShortComplex.liftCycles_comp_cyclesMap_assoc` fire, and dropping either turns the `rfl` into a
+bare mismatch with no diagnostic. A Mathlib bump that reshapes `HomologicalComplex.homology` will
+break this and nothing else here. -/
 @[reassoc]
 lemma liftCycles_homologyπ_homologyShiftIso (K : ChainComplex C ℤ) {A : C} {n i : ℤ}
     (f : A ⟶ (K⟦n⟧).X i) (j : ℤ) (hj : (ComplexShape.down ℤ).next i = j)

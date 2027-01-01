@@ -92,17 +92,17 @@ piece by `Stacks.Chow.mem_genericPoints_iff_of_isOpenEmbedding`, and the two com
 same multiplicity by `Stacks.Chow.componentMultiplicity_eq_of_isOpenImmersion_ambient`. -/
 theorem cycleAssociatedToClosedSubscheme_apply_of_mem_range_of_isOpenImmersion
     (h : g ≫ ι = ι') (k : ℤ) (ξ : genericPoints A)
-    (hd : relativeDimension C.dimensionFunction p (ι ξ.val) = k) (a : A') (ha : g a = ξ.val) :
-    (cycleAssociatedToClosedSubscheme C p ι' k).val (ι ξ.val) =
-      (cycleAssociatedToClosedSubscheme C p ι k).val (ι ξ.val) := by
+    (hd : relativeDimension C.dimensionFunction p (ι ξ.1) = k) (a : A') (ha : g a = ξ.1) :
+    (cycleAssociatedToClosedSubscheme C p ι' k).1 (ι ξ.1) =
+      (cycleAssociatedToClosedSubscheme C p ι k).1 (ι ξ.1) := by
   have hgen : a ∈ genericPoints A' :=
-    (mem_genericPoints_iff_of_isOpenEmbedding g.isOpenEmbedding a).mpr (ha ▸ ξ.property)
-  have hι' : ι' a = ι ξ.val := by
+    (mem_genericPoints_iff_of_isOpenEmbedding g.isOpenEmbedding a).mpr (ha ▸ ξ.2)
+  have hι' : ι' a = ι ξ.1 := by
     rw [← h, Scheme.Hom.comp_apply, ha]
   rw [← hι', cycleAssociatedToClosedSubscheme_apply C p ι' k ⟨a, hgen⟩ (hι' ▸ hd), hι',
     cycleAssociatedToClosedSubscheme_apply C p ι k ξ hd,
-    componentMultiplicity_eq_of_isOpenImmersion_ambient ι ι' g ⟨a, hgen⟩ (ha ▸ ξ.property),
-    show (⟨g a, ha ▸ ξ.property⟩ : genericPoints A) = ξ from Subtype.ext ha]
+    componentMultiplicity_eq_of_isOpenImmersion_ambient ι ι' g ⟨a, hgen⟩ (ha ▸ ξ.2),
+    show (⟨g a, ha ▸ ξ.2⟩ : genericPoints A) = ξ from Subtype.ext ha]
 
 omit [IsOpenImmersion g] in
 /-- **The cycle of a piece has coefficient zero at the image of a point of `A` lying outside that
@@ -110,10 +110,10 @@ piece.** A generic point of the piece has the same image in `X` as its image in 
 injective. -/
 theorem cycleAssociatedToClosedSubscheme_apply_eq_zero_of_notMem_range_of_isOpenImmersion
     (h : g ≫ ι = ι') (k : ℤ) {a : A} (ha : a ∉ Set.range g.base) :
-    (cycleAssociatedToClosedSubscheme C p ι' k).val (ι a) = 0 := by
+    (cycleAssociatedToClosedSubscheme C p ι' k).1 (ι a) = 0 := by
   refine cycleAssociatedToClosedSubscheme_apply_eq_zero C p ι' k (ι a) ?_
   rintro ⟨η, hη, -⟩
-  refine ha ⟨η.val, ι.isClosedEmbedding.injective ?_⟩
+  refine ha ⟨η.1, ι.isClosedEmbedding.injective ?_⟩
   rw [← Scheme.Hom.comp_apply, h, hη]
 
 omit [IsClosedImmersion ι] in
@@ -124,12 +124,11 @@ in `X`. -/
 theorem cycleAssociatedToClosedSubscheme_apply_eq_zero_of_isOpenImmersion (h : g ≫ ι = ι')
     (k : ℤ) (x : X)
     (hx : ¬ ∃ ξ : genericPoints A,
-      ι ξ.val = x ∧ relativeDimension C.dimensionFunction p x = k) :
-    (cycleAssociatedToClosedSubscheme C p ι' k).val x = 0 := by
+      ι ξ.1 = x ∧ relativeDimension C.dimensionFunction p x = k) :
+    (cycleAssociatedToClosedSubscheme C p ι' k).1 x = 0 := by
   refine cycleAssociatedToClosedSubscheme_apply_eq_zero C p ι' k x ?_
   rintro ⟨η, hη, hdim⟩
-  refine hx
-      ⟨⟨g η.val, (mem_genericPoints_iff_of_isOpenEmbedding g.isOpenEmbedding η.val).mp η.property⟩,
+  refine hx ⟨⟨g η.1, (mem_genericPoints_iff_of_isOpenEmbedding g.isOpenEmbedding η.1).mp η.2⟩,
     ?_, hdim⟩
   rw [← Scheme.Hom.comp_apply, h, hη]
 
@@ -164,17 +163,17 @@ theorem cycleAssociatedToClosedSubscheme_eq_add_of_isOpenImmersion_pieces
   refine Subtype.ext ?_
   apply Function.locallyFinsuppWithin.ext
   intro x
-  change (cycleAssociatedToClosedSubscheme C p ι k).val x =
-    (cycleAssociatedToClosedSubscheme C p ι₁ k).val x +
-      (cycleAssociatedToClosedSubscheme C p ι₂ k).val x
+  show (cycleAssociatedToClosedSubscheme C p ι k).1 x =
+    (cycleAssociatedToClosedSubscheme C p ι₁ k).1 x +
+      (cycleAssociatedToClosedSubscheme C p ι₂ k).1 x
   by_cases hA : ∃ ξ : genericPoints A,
-      ι ξ.val = x ∧ relativeDimension C.dimensionFunction p x = k
+      ι ξ.1 = x ∧ relativeDimension C.dimensionFunction p x = k
   · obtain ⟨ξ, hξ, hd⟩ := hA
     subst hξ
-    wlog hmem : ξ.val ∈ Set.range g₁.base generalizing A₁ A₂ ι₁ ι₂ g₁ g₂ h₁ h₂
+    wlog hmem : ξ.1 ∈ Set.range g₁.base generalizing A₁ A₂ ι₁ ι₂ g₁ g₂ h₁ h₂
     · rw [add_comm]
       exact this ι₂ ι₁ g₂ g₁ h₂ h₁ hdisjoint.symm (by rwa [Set.union_comm])
-        ((hcover ▸ Set.mem_univ ξ.val).resolve_left hmem)
+        ((hcover ▸ Set.mem_univ ξ.1).resolve_left hmem)
     rw [cycleAssociatedToClosedSubscheme_apply_eq_zero_of_notMem_range_of_isOpenImmersion
         C p ι ι₂ g₂ h₂ k (fun hc ↦ hdisjoint.le_bot ⟨hmem, hc⟩), add_zero]
     obtain ⟨a, ha⟩ := hmem

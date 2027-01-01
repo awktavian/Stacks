@@ -154,7 +154,7 @@ theorem lt_aleph0_cardinalSum_iff {ι : Type u} {f : ι → Cardinal.{max u v}} 
     exact hi
   rw [← Set.finite_coe_iff]
   refine Finite.of_injective
-    (fun i : ↑{i : ι | f i ≠ 0} => (⟨i.val, (hne i.val i.property).some⟩ : Σ i, (f i).out)) ?_
+    (fun i : ↑{i : ι | f i ≠ 0} => (⟨i.1, (hne i.1 i.2).some⟩ : Σ i, (f i).out)) ?_
   intro a b hab
   exact Subtype.ext (congrArg Sigma.fst hab)
 

@@ -82,7 +82,7 @@ theorem hasCompactification_of_isNoetherian {X S : Scheme.{u}} (f : X ⟶ S) [Is
     exists_finite_dense_affine_open_cover (X := X)
   -- The empty open: empty, hence affine, hence quasi-affine.
   have hbot : HasCompactification ((⊥ : X.Opens).ι ≫ f) := by
-    have : IsEmpty ((⊥ : X.Opens) : Scheme.{u}) := ⟨fun x => x.property⟩
+    have : IsEmpty ((⊥ : X.Opens) : Scheme.{u}) := ⟨fun x => x.2⟩
     exact HasCompactification.of_isQuasiAffine _
   -- A member of the cover: affine, hence quasi-affine.
   have hmem : ∀ V ∈ F, HasCompactification (V.ι ≫ f) := by
@@ -116,8 +116,8 @@ theorem hasCompactification_of_isNoetherian {X S : Scheme.{u}} (f : X ⟶ S) [Is
           -- the two opens of `W`
           have hcover : (W.ι ⁻¹ᵁ V) ⊔ (W.ι ⁻¹ᵁ G.sup id) = ⊤ := by
             ext x
-            change (x.val ∈ V ∨ x.val ∈ G.sup id) ↔ True
-            exact iff_true_intro x.property
+            show (x.1 ∈ V ∨ x.1 ∈ G.sup id) ↔ True
+            exact iff_true_intro x.2
           -- the inverse image of the dense open lies in both and is dense
           obtain ⟨V₀, hV₀⟩ := hGne
           have hUV : U ≤ V := hFle V hVF

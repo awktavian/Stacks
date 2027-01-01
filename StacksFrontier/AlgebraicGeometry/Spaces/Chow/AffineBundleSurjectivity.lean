@@ -161,7 +161,7 @@ theorem eq_zero_of_forall_deltaValue_le {d k : ℤ}
     α = 0 := by
   refine Subtype.ext (funext fun T => ?_)
   by_contra hT
-  have hdim := α.property.2 T hT
+  have hdim := α.2.2 T hT
   have hle := inducedDimensionValue_le_add_of_hasRelativeDimension D sX hX sY hY f hbase r hr
     (T.ambientGenericPoint D.site D.base D.base_mem)
   have hy := hd (pointsMap D.site D.base D.base_mem X f
@@ -198,11 +198,11 @@ theorem flatPullbackMap_coe_locallyFiniteCycleSum {I : Type*} (m n : ℤ) (hmn :
     (T : I → Set (points D.site D.base D.base_mem Y)) (hT : LocallyFinite T)
     (γ : I → CycleGroup D sY m)
     (hγT : ∀ (i : I) (Z : IntegralClosedSubspace D.site D.base D.base_mem Y),
-      (γ i).val Z ≠ 0 → subspacePointSet D.site D.base D.base_mem Y Z.subspace ⊆ T i)
+      (γ i).1 Z ≠ 0 → subspacePointSet D.site D.base D.base_mem Y Z.subspace ⊆ T i)
     (A : IntegralClosedSubspace D.site D.base D.base_mem X) :
     (flatPullbackMap D sX hX sY hY f hbase r hflat hr m n hmn
-        (locallyFiniteCycleSum D sY m T hT γ hγT)).val A =
-      ∑ᶠ i : I, (flatPullbackMap D sX hX sY hY f hbase r hflat hr m n hmn (γ i)).val A := by
+        (locallyFiniteCycleSum D sY m T hT γ hγT)).1 A =
+      ∑ᶠ i : I, (flatPullbackMap D sX hX sY hY f hbase r hflat hr m n hmn (γ i)).1 A := by
   simp only [flatPullbackMap_apply, locallyFiniteCycleSum_apply]
   by_cases hex : ∃ Z₀, flatPullbackMult D sX hX sY hY f hbase r hflat hr Z₀ A ≠ 0
   · obtain ⟨Z₀, hZ₀⟩ := hex
@@ -222,10 +222,10 @@ theorem finite_support_flatPullbackMap_coe {I : Type*} (m n : ℤ) (hmn : m + (r
     (T : I → Set (points D.site D.base D.base_mem Y)) (hT : LocallyFinite T)
     (γ : I → CycleGroup D sY m)
     (hγT : ∀ (i : I) (Z : IntegralClosedSubspace D.site D.base D.base_mem Y),
-      (γ i).val Z ≠ 0 → subspacePointSet D.site D.base D.base_mem Y Z.subspace ⊆ T i)
+      (γ i).1 Z ≠ 0 → subspacePointSet D.site D.base D.base_mem Y Z.subspace ⊆ T i)
     (A : IntegralClosedSubspace D.site D.base D.base_mem X) :
     (Function.support fun i : I =>
-      (flatPullbackMap D sX hX sY hY f hbase r hflat hr m n hmn (γ i)).val A).Finite := by
+      (flatPullbackMap D sX hX sY hY f hbase r hflat hr m n hmn (γ i)).1 A).Finite := by
   by_cases hex : ∃ Z₀, flatPullbackMult D sX hX sY hY f hbase r hflat hr Z₀ A ≠ 0
   · obtain ⟨Z₀, hZ₀⟩ := hex
     refine (finite_support_locallyFiniteCycleCoeff D sY m T hT γ hγT Z₀).subset fun i hi => ?_
@@ -253,12 +253,12 @@ theorem cycleGroupClosedPushforward_integralCycle_coe {i : X ⟶ Y}
     (hi : IsClosedImmersion D.site D.base D.base_mem i) (hic : i ≫ sY = sX) (k : ℤ)
     (W : IntegralClosedSubspace D.site D.base D.base_mem X) (hW : deltaDimension D sX W = k) :
     (cycleGroupClosedPushforward D hY.1 hX.1 (D.isDecentSpace_of_isGood sY hY) hi sY hY.2.2 sX
-        hic k (integralCycle D sX k W hW)).val =
+        hic k (integralCycle D sX k W hW)).1 =
       integralCycleCoeff D (IntegralClosedSubspace.pushforward D.site D.base D.base_mem hY.1 hX.1
         (D.isDecentSpace_of_isGood sY hY) hi W) := by
   classical
   funext T
-  change cycleClosedPushforward D hY.1 hX.1 _ hi (integralCycleCoeff D W) T = _
+  show cycleClosedPushforward D hY.1 hX.1 _ hi (integralCycleCoeff D W) T = _
   by_cases hT : ∃ T0, IntegralClosedSubspace.pushforward D.site D.base D.base_mem hY.1 hX.1
       (D.isDecentSpace_of_isGood sY hY) hi T0 = T
   · obtain ⟨T0, rfl⟩ := hT
@@ -307,9 +307,9 @@ theorem isFlatPullbackSurjective_of_forall_integralClosedSubspace
   intro α
   have hXdec := D.isDecentSpace_of_isGood sX hX
   have hYdec := D.isDecentSpace_of_isGood sY hY
-  let I := {W : IntegralClosedSubspace D.site D.base D.base_mem X // α.val W ≠ 0}
+  let I := {W : IntegralClosedSubspace D.site D.base D.base_mem X // α.1 W ≠ 0}
   let ZW : I → IntegralClosedSubspace D.site D.base D.base_mem Y := fun W =>
-    IntegralClosedSubspace.closureImage D.site D.base D.base_mem hY.1 hYdec f W.val
+    IntegralClosedSubspace.closureImage D.site D.base D.base_mem hY.1 hYdec f W.1
   have hPc : ∀ W : I, IsClosedSubspace D.site D.base D.base_mem ((ZW W).subspace.preimage f) :=
     fun W => isClosedSubspace_preimage_of_isClosedSubspace D sX hX sY hY f _
       (ZW W).isClosedSubspace
@@ -320,32 +320,32 @@ theorem isFlatPullbackSurjective_of_forall_integralClosedSubspace
         subspacePointSet D.site D.base D.base_mem Y (ZW W).subspace := fun W =>
     subspacePointSet_preimage D.site D.base D.base_mem f _
   -- each `W` lies in the inverse image of the closure of its image
-  have hsubW : ∀ W : I, subspacePointSet D.site D.base D.base_mem X W.val.subspace ⊆
+  have hsubW : ∀ W : I, subspacePointSet D.site D.base D.base_mem X W.1.subspace ⊆
       Set.range (pointsMap D.site D.base D.base_mem _ ((ZW W).subspace.preimage f).ι) := by
     intro W x hx
-    change x ∈ subspacePointSet D.site D.base D.base_mem X ((ZW W).subspace.preimage f)
+    show x ∈ subspacePointSet D.site D.base D.base_mem X ((ZW W).subspace.preimage f)
     rw [hPpts W, Set.mem_preimage, IntegralClosedSubspace.subspacePointSet_closureImage]
     exact subset_closure ⟨x, hx, rfl⟩
   choose W' hW' using fun W : I => IntegralClosedSubspace.exists_pushforward_eq D.site D.base
-    D.base_mem hX.1 (hPc W).1 hXdec (D.isDecentSpace_of_isGood _ (hPgood W)) (hPc W).2 W.val
+    D.base_mem hX.1 (hPc W).1 hXdec (D.isDecentSpace_of_isGood _ (hPgood W)) (hPc W).2 W.1
     (hsubW W)
   have hW'dim : ∀ W : I, deltaDimension D (((ZW W).subspace.preimage f).ι ≫ sX) (W' W) =
       k + (r : ℤ) := fun W => by
     rw [← IntegralClosedSubspace.deltaDimension_pushforward D sX hX.2.2 hX.1 (hPc W).1 hXdec
       (hPc W).2 (W' W), hW' W]
-    exact α.property.2 W.val W.property
+    exact α.2.2 W.1 W.2
   choose β' hβ' using fun W : I => hZ (ZW W)
     (integralCycle D _ (k + (r : ℤ)) (W' W) (hW'dim W))
   -- the summands of `β`
-  let γ : I → CycleGroup D sY k := fun W => α.val W.val •
+  let γ : I → CycleGroup D sY k := fun W => α.1 W.1 •
     cycleGroupClosedPushforward D hY.1 (ZW W).isClosedSubspace.1 hYdec (ZW W).isClosedSubspace.2
       sY hY.2.2 ((ZW W).subspace.ι ≫ sY) rfl k (β' W)
   have hγT : ∀ (W : I) (Z : IntegralClosedSubspace D.site D.base D.base_mem Y),
-      (γ W).val Z ≠ 0 → subspacePointSet D.site D.base D.base_mem Y Z.subspace ⊆
+      (γ W).1 Z ≠ 0 → subspacePointSet D.site D.base D.base_mem Y Z.subspace ⊆
         subspacePointSet D.site D.base D.base_mem Y (ZW W).subspace := by
     intro W Z hZne
     have hne : (cycleGroupClosedPushforward D hY.1 (ZW W).isClosedSubspace.1 hYdec
-        (ZW W).isClosedSubspace.2 sY hY.2.2 ((ZW W).subspace.ι ≫ sY) rfl k (β' W)).val Z ≠ 0 := by
+        (ZW W).isClosedSubspace.2 sY hY.2.2 ((ZW W).subspace.ι ≫ sY) rfl k (β' W)).1 Z ≠ 0 := by
       intro h0
       apply hZne
       simp only [γ, AddSubgroup.coe_zsmul, Pi.smul_apply, h0, smul_zero]
@@ -358,17 +358,16 @@ theorem isFlatPullbackSurjective_of_forall_integralClosedSubspace
     · exact absurd (cycleClosedPushforward_apply_of_forall_ne D hY.1 _ hYdec _ _ Z
         fun T0 hT0 => hT ⟨T0, hT0⟩) hne
   -- local finiteness of the closures of the images
-  have hαlf :
-      LocallyFinite fun W : I => subspacePointSet D.site D.base D.base_mem X W.val.subspace :=
+  have hαlf : LocallyFinite fun W : I => subspacePointSet D.site D.base D.base_mem X W.1.subspace :=
     by
-      have h := α.property.1.comp_injective (Subtype.val_injective (p := fun W => α.val W ≠ 0))
+      have h := α.2.1.comp_injective (Subtype.val_injective (p := fun W => α.1 W ≠ 0))
       refine h.subset fun W => ?_
-      simp only [Function.comp_apply, ite_eq_right W.property, subset_refl]
+      simp only [Function.comp_apply, if_neg W.2, subset_refl]
   have hlf : LocallyFinite fun W : I => subspacePointSet D.site D.base D.base_mem Y
       (ZW W).subspace := by
     have h := (locallyFinite_closure_image_pointsMap D sX hX sY hY hbase hqc
-      (fun W : I => subspacePointSet D.site D.base D.base_mem X W.val.subspace)
-      (fun W => isClosed_range_pointsMap_integralClosedSubspace D.site D.base D.base_mem hX.1 W.val)
+      (fun W : I => subspacePointSet D.site D.base D.base_mem X W.1.subspace)
+      (fun W => isClosed_range_pointsMap_integralClosedSubspace D.site D.base D.base_mem hX.1 W.1)
       hαlf).1
     refine h.subset fun W => ?_
     rw [IntegralClosedSubspace.subspacePointSet_closureImage]
@@ -378,7 +377,7 @@ theorem isFlatPullbackSurjective_of_forall_integralClosedSubspace
       (flatPullbackMap D sX hX sY hY f hbase r hflat hr k (k + (r : ℤ)) rfl
           (cycleGroupClosedPushforward D hY.1 (ZW W).isClosedSubspace.1 hYdec
             (ZW W).isClosedSubspace.2 sY hY.2.2 ((ZW W).subspace.ι ≫ sY) rfl k (β' W)) -
-        integralCycle D sX (k + (r : ℤ)) W.val (α.property.2 W.val W.property))
+        integralCycle D sX (k + (r : ℤ)) W.1 (α.2.2 W.1 W.2))
       (subspacePointSet D.site D.base D.base_mem X ((ZW W).subspace.preimage f)) := by
     intro W
     have h1 := ((hβ' W).closedPushforward (sT := ((ZW W).subspace.preimage f).ι ≫ sX)
@@ -396,11 +395,11 @@ theorem isFlatPullbackSurjective_of_forall_integralClosedSubspace
     refine h.subset fun W => ?_
     rw [hPpts W]
   have hrat := isCycleFamilySumWithin_finsum D sX hX (k + (r : ℤ)) _ hfam
-    (fun W => α.val W.val • (flatPullbackMap D sX hX sY hY f hbase r hflat hr k (k + (r : ℤ)) rfl
+    (fun W => α.1 W.1 • (flatPullbackMap D sX hX sY hY f hbase r hflat hr k (k + (r : ℤ)) rfl
           (cycleGroupClosedPushforward D hY.1 (ZW W).isClosedSubspace.1 hYdec
             (ZW W).isClosedSubspace.2 sY hY.2.2 ((ZW W).subspace.ι ≫ sY) rfl k (β' W)) -
-        integralCycle D sX (k + (r : ℤ)) W.val (α.property.2 W.val W.property)))
-    (fun W => (hRW W).zsmul neg_mem_canonicalPrincipalDivisors (α.val W.val))
+        integralCycle D sX (k + (r : ℤ)) W.1 (α.2.2 W.1 W.2)))
+    (fun W => (hRW W).zsmul neg_mem_canonicalPrincipalDivisors (α.1 W.1))
     (α := flatPullbackMap D sX hX sY hY f hbase r hflat hr k
       (k + (r : ℤ)) rfl (locallyFiniteCycleSum D sY k _ hlf γ hγT) - α) (fun A => ?_)
   · exact IsCycleFamilySumWithin.down D (hrat.mono (Set.subset_univ _))
@@ -409,30 +408,28 @@ theorem isFlatPullbackSurjective_of_forall_integralClosedSubspace
     (k + (r : ℤ)) rfl _ hlf γ hγT A
   have hfin₁ := finite_support_flatPullbackMap_coe D sX hX sY hY f hbase r hflat hr k
     (k + (r : ℤ)) rfl _ hlf γ hγT A
-  have hα : α.val A = ∑ᶠ W : I, α.val W.val * integralCycleCoeff D W.val A := by
-    by_cases hA : α.val A = 0
+  have hα : α.1 A = ∑ᶠ W : I, α.1 W.1 * integralCycleCoeff D W.1 A := by
+    by_cases hA : α.1 A = 0
     · rw [hA]
       refine (finsum_eq_zero_of_forall_eq_zero fun W => ?_).symm
-      have hWA : A ≠ W.val := fun h => W.property (h ▸ hA)
-      rw [integralCycleCoeff_eq_zero D W.val hWA, mul_zero]
+      have hWA : A ≠ W.1 := fun h => W.2 (h ▸ hA)
+      rw [integralCycleCoeff_eq_zero D W.1 hWA, mul_zero]
     · rw [finsum_eq_single _ ⟨A, hA⟩ (fun W hW => by
-        have hWA : A ≠ W.val := fun h => hW (Subtype.ext h.symm)
-        rw [integralCycleCoeff_eq_zero D W.val hWA, mul_zero]),
+        have hWA : A ≠ W.1 := fun h => hW (Subtype.ext h.symm)
+        rw [integralCycleCoeff_eq_zero D W.1 hWA, mul_zero]),
         integralCycleCoeff_self, mul_one]
-  have hfin₂ :
-      (Function.support fun W : I => α.val W.val * integralCycleCoeff D W.val A).Finite := by
+  have hfin₂ : (Function.support fun W : I => α.1 W.1 * integralCycleCoeff D W.1 A).Finite := by
     refine Set.Subsingleton.finite fun W₁ hW₁ W₂ hW₂ => Subtype.ext ?_
-    have key : ∀ W : I,
-        W ∈ Function.support (fun W : I => α.val W.val * integralCycleCoeff D W.val A) →
-          W.val = A := fun W hW => by
+    have key : ∀ W : I, W ∈ Function.support (fun W : I => α.1 W.1 * integralCycleCoeff D W.1 A) →
+        W.1 = A := fun W hW => by
       by_contra hWA
-      exact hW (show α.val W.val * integralCycleCoeff D W.val A = 0 by
-        rw [integralCycleCoeff_eq_zero D W.val (Ne.symm hWA), mul_zero])
+      exact hW (show α.1 W.1 * integralCycleCoeff D W.1 A = 0 by
+        rw [integralCycleCoeff_eq_zero D W.1 (Ne.symm hWA), mul_zero])
     rw [key W₁ hW₁, key W₂ hW₂]
   have hγc : ∀ W : I, (flatPullbackMap D sX hX sY hY f hbase r hflat hr k (k + (r : ℤ)) rfl
-      (γ W)).val A = α.val W.val * (flatPullbackMap D sX hX sY hY f hbase r hflat hr k (k + (r : ℤ))
+      (γ W)).1 A = α.1 W.1 * (flatPullbackMap D sX hX sY hY f hbase r hflat hr k (k + (r : ℤ))
         rfl (cycleGroupClosedPushforward D hY.1 (ZW W).isClosedSubspace.1 hYdec
-          (ZW W).isClosedSubspace.2 sY hY.2.2 ((ZW W).subspace.ι ≫ sY) rfl k (β' W))).val A :=
+          (ZW W).isClosedSubspace.2 sY hY.2.2 ((ZW W).subspace.ι ≫ sY) rfl k (β' W))).1 A :=
     fun W => by simp only [γ, map_zsmul, AddSubgroup.coe_zsmul, Pi.smul_apply, smul_eq_mul]
   rw [AddSubgroupClass.coe_sub, Pi.sub_apply, hsum, hα, ← finsum_sub_distrib hfin₁ hfin₂]
   refine finsum_congr fun W => ?_
@@ -533,7 +530,7 @@ theorem isFlatPullbackSurjective_of_isIntegralSpace
     have h₁ := subspacePointSet_preimage D.site D.base D.base_mem f Y'
     have h₂ := preimage_image_pointsMap_of_isPullback D.site D.base D.base_mem sq.flip Set.univ
     simp only [Set.image_univ, Set.preimage_univ] at h₂
-    change subspacePointSet D.site D.base D.base_mem X (Y'.preimage f) = _
+    show subspacePointSet D.site D.base D.base_mem X (Y'.preimage f) = _
     rw [h₁, ← h₂, subspacePointSet, hY'pts, hF, Set.preimage_compl]
   -- Stacks 0EQ7
   obtain ⟨γ, hγ⟩ :=

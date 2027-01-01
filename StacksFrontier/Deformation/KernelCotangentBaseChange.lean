@@ -97,7 +97,7 @@ theorem kernelCotangentModule_smul (f : R' →+* R) (hf : Function.Surjective f)
     letI := kernelCotangentModule f hf
     f s • x = s • x := by
   let := kernelCotangentModule f hf
-  change (RingHom.quotientKerEquivOfSurjective hf).symm (f s) • x = s • x
+  show (RingHom.quotientKerEquivOfSurjective hf).symm (f s) • x = s • x
   rw [RingHom.quotientKerEquivOfSurjective_symm_apply hf s, ← Ideal.Quotient.algebraMap_eq]
   exact IsScalarTower.algebraMap_smul (R' ⧸ RingHom.ker f) s x
 
@@ -115,7 +115,7 @@ noncomputable def kernelCotangentMap (f : R' →+* R) (hf : Function.Surjective 
   letI : Module R' (RingHom.ker g).Cotangent := Module.compHom _ g'
   let φ : (RingHom.ker f) →ₗ[R'] (RingHom.ker g).Cotangent :=
     { toFun := fun a => (RingHom.ker g).toCotangent
-        ⟨g' (a : R'), map_ker_le_ker f g g' σ hcomm (Ideal.mem_map_of_mem _ a.property)⟩
+        ⟨g' (a : R'), map_ker_le_ker f g g' σ hcomm (Ideal.mem_map_of_mem _ a.2)⟩
       map_add' := fun a b => by
         refine Eq.trans (congrArg _ (Subtype.ext ?_)) ((RingHom.ker g).toCotangent.map_add _ _)
         exact map_add g' (a : R') (b : R')
@@ -130,8 +130,8 @@ noncomputable def kernelCotangentMap (f : R' →+* R) (hf : Function.Surjective 
       change g' ((a * b : RingHom.ker f) : R') ∈ _
       rw [show ((a * b : RingHom.ker f) : R') = (a : R') * (b : R') from rfl, map_mul]
       exact Ideal.mul_mem_mul
-        (map_ker_le_ker f g g' σ hcomm (Ideal.mem_map_of_mem _ a.property))
-        (map_ker_le_ker f g g' σ hcomm (Ideal.mem_map_of_mem _ b.property))
+        (map_ker_le_ker f g g' σ hcomm (Ideal.mem_map_of_mem _ a.2))
+        (map_ker_le_ker f g g' σ hcomm (Ideal.mem_map_of_mem _ b.2))
   refine { toFun := ψ, map_add' := ψ.map_add, map_smul' := fun r x => ?_ }
   obtain ⟨s, rfl⟩ := hf r
   rw [kernelCotangentModule_smul f hf s x, ψ.map_smul s x]
@@ -149,7 +149,7 @@ theorem kernelCotangentMap_toCotangent (f : R' →+* R) (hf : Function.Surjectiv
     (hcomm : σ.comp f = g.comp g') (a : RingHom.ker f) :
     kernelCotangentMap f hf g hg g' σ hcomm ((RingHom.ker f).toCotangent a) =
       (RingHom.ker g).toCotangent
-        ⟨g' (a : R'), map_ker_le_ker f g g' σ hcomm (Ideal.mem_map_of_mem _ a.property)⟩ :=
+        ⟨g' (a : R'), map_ker_le_ker f g g' σ hcomm (Ideal.mem_map_of_mem _ a.2)⟩ :=
   rfl
 
 /-- The comparison map is additive. -/
@@ -320,7 +320,7 @@ theorem kernelCotangentBaseChange_surjective (f : R' →+* R) (hf : Function.Sur
         exact Submodule.smul_mem _ (g a) (ihu hu')
   rintro y -
   obtain ⟨b, rfl⟩ := Ideal.toCotangent_surjective (RingHom.ker g) y
-  exact key (b : S') (hJ.le b.property) b.property
+  exact key (b : S') (hJ.le b.2) b.2
 
 end BaseChange
 
@@ -351,7 +351,7 @@ theorem kernelCotangentBaseChange_injective (f : R' →+* R) (hf : Function.Surj
   -- `ψ` lifts `g'` to a map of kernels, `q` is its base change to `S'`.
   let ψ : (RingHom.ker f) →ₗ[R'] (RingHom.ker g) :=
     { toFun := fun a => ⟨g' (a : R'),
-        map_ker_le_ker f g g' (algebraMap R S) hcomm (Ideal.mem_map_of_mem _ a.property)⟩
+        map_ker_le_ker f g g' (algebraMap R S) hcomm (Ideal.mem_map_of_mem _ a.2)⟩
       map_add' := fun a b => Subtype.ext (map_add g' (a : R') (b : R'))
       map_smul' := fun r a => Subtype.ext (map_mul g' r (a : R')) }
   let q : S' ⊗[R'] (RingHom.ker f) →ₗ[S'] (RingHom.ker g) := LinearMap.liftBaseChange S' ψ
@@ -360,7 +360,7 @@ theorem kernelCotangentBaseChange_injective (f : R' →+* R) (hf : Function.Surj
     { toFun := fun a => 1 ⊗ₜ[R] (RingHom.ker f).toCotangent a
       map_add' := fun a b => by rw [map_add, TensorProduct.tmul_add]
       map_smul' := fun r a => by
-        change (1 : S) ⊗ₜ[R] (RingHom.ker f).toCotangent (r • a)
+        show (1 : S) ⊗ₜ[R] (RingHom.ker f).toCotangent (r • a)
           = g (g' r) • ((1 : S) ⊗ₜ[R] (RingHom.ker f).toCotangent a)
         rw [map_smul, ← kernelCotangentModule_smul f hf r, ← hσ r,
           ← TensorProduct.smul_tmul, TensorProduct.smul_tmul',
@@ -372,7 +372,8 @@ theorem kernelCotangentBaseChange_injective (f : R' →+* R) (hf : Function.Surj
       ((q w : S') : S') =
         TensorProduct.rid R' S' (LinearMap.lTensor S' (Submodule.subtype _) w) := by
     intro w
-    induction w using TensorProduct.inductionOn with
+    induction w using TensorProduct.induction_on with
+    | zero => simp [q]
     | tmul s a => simp [q, ψ, Algebra.smul_def, RingHom.algebraMap_toAlgebra, mul_comm]
     | add u v hu hv => simp only [map_add, Submodule.coe_add, hu, hv]
   have hqinj : Function.Injective q := by
@@ -385,12 +386,13 @@ theorem kernelCotangentBaseChange_injective (f : R' →+* R) (hf : Function.Surj
   -- `p` is surjective.
   have hpsurj : Function.Surjective p := by
     intro x
-    induction x using TensorProduct.inductionOn with
+    induction x using TensorProduct.induction_on with
+    | zero => exact ⟨0, map_zero _⟩
     | tmul s m =>
         obtain ⟨s', rfl⟩ := hg s
         obtain ⟨a, rfl⟩ := Ideal.toCotangent_surjective (RingHom.ker f) m
         refine ⟨s' ⊗ₜ[R'] a, ?_⟩
-        change g s' • ((1 : S) ⊗ₜ[R] (RingHom.ker f).toCotangent a) = _
+        show g s' • ((1 : S) ⊗ₜ[R] (RingHom.ker f).toCotangent a) = _
         rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one]
     | add u v hu hv =>
         obtain ⟨yu, rfl⟩ := hu
@@ -401,13 +403,14 @@ theorem kernelCotangentBaseChange_injective (f : R' →+* R) (hf : Function.Surj
       kernelCotangentBaseChange f hf g hg g' hcomm (p w) =
         (RingHom.ker g).toCotangent (q w) := by
     intro w
-    induction w using TensorProduct.inductionOn with
+    induction w using TensorProduct.induction_on with
+    | zero => simp [p, q]
     | tmul s a =>
-        change kernelCotangentBaseChange f hf g hg g' hcomm
+        show kernelCotangentBaseChange f hf g hg g' hcomm
             (g s • ((1 : S) ⊗ₜ[R] (RingHom.ker f).toCotangent a)) = _
         rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one, kernelCotangentBaseChange_tmul,
           kernelCotangentMap_toCotangent]
-        change _ = (RingHom.ker g).toCotangent (s • ψ a)
+        show _ = (RingHom.ker g).toCotangent (s • ψ a)
         rw [map_smul, ← kernelCotangentModule_smul g hg s]
         rfl
     | add u v hu hv => simp only [map_add, hu, hv]
@@ -423,7 +426,7 @@ theorem kernelCotangentBaseChange_injective (f : R' →+* R) (hf : Function.Surj
         obtain ⟨a, ha, rfl⟩ := hz
         have haI : a ∈ RingHom.ker f := (Ideal.pow_le_self two_ne_zero) ha
         refine ⟨1 ⊗ₜ[R'] ⟨a, haI⟩, by simp [q, ψ], ?_⟩
-        change (1 : S') • ((1 : S) ⊗ₜ[R] (RingHom.ker f).toCotangent ⟨a, haI⟩) = 0
+        show (1 : S') • ((1 : S) ⊗ₜ[R] (RingHom.ker f).toCotangent ⟨a, haI⟩) = 0
         rw [(Ideal.toCotangent_eq_zero _ _).mpr ha, TensorProduct.tmul_zero, smul_zero]
     | zero => exact ⟨0, by simp [q], map_zero _⟩
     | add u v _ _ ihu ihv =>

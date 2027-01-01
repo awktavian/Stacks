@@ -145,19 +145,6 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance] pointTopology
 
-/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
-times out under Lean v4.35.0. -/
-local instance (priority := high) hasPullbacks_presheaf_genericFlatness
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-local instance (priority := high) hasPullback_presheaf_genericFlatness
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  (hasPullbacks_presheaf_genericFlatness B S hS).has_limit _
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
@@ -400,7 +387,7 @@ private theorem exists_dense_open_genericFlatness_etaleAffine
     have hpu : pointOfEtaleChart B S hS
         ⟨CostructuredArrow.mk (pU ≫ pullback.fst f b), hpE⟩
         (pointsEquivScheme B S hS Ua uu) = x := by
-      change pointsMap B S hS (yoneda.obj Ua) (pU ≫ pullback.fst f b)
+      show pointsMap B S hS (yoneda.obj Ua) (pU ≫ pullback.fst f b)
         ((pointsEquivScheme B S hS Ua).symm (pointsEquivScheme B S hS Ua uu)) = x
       simp only [Equiv.symm_apply_apply, pointsMap_comp, Function.comp_apply, huu, hwX]
     rw [← hpu]
@@ -478,41 +465,41 @@ private theorem exists_etaleCover_genericFlatness
       (MorphismProperty.inverseImage
         (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS)).presheaf
-        (yoneda.map (openSiteObjectHom B S hS V₀ i.val) ≫ q) := by
+        (yoneda.map (openSiteObjectHom B S hS V₀ i.1) ≫ q) := by
     intro i
     exact MorphismProperty.comp_mem _ _ _
-      (presheaf_etale_yonedaMap_openSiteObjectHom B S hS V₀ i.val) hqE
+      (presheaf_etale_yonedaMap_openSiteObjectHom B S hS V₀ i.1) hqE
   have hdata : ∀ i : ((BigFppfOver.toScheme B S hS).obj V₀).affineOpens,
-      ∃ W : ((BigFppfOver.toScheme B S hS).obj (openSiteObject B S hS V₀ i.val)).Opens,
-        Dense (W : Set ((BigFppfOver.toScheme B S hS).obj (openSiteObject B S hS V₀ i.val))) ∧
-        (∀ c : yoneda.obj (openSiteObject B S hS (openSiteObject B S hS V₀ i.val) W) ⟶ Y,
-          c = yoneda.map (openSiteObjectHom B S hS (openSiteObject B S hS V₀ i.val) W) ≫
-              (yoneda.map (openSiteObjectHom B S hS V₀ i.val) ≫ q) →
+      ∃ W : ((BigFppfOver.toScheme B S hS).obj (openSiteObject B S hS V₀ i.1)).Opens,
+        Dense (W : Set ((BigFppfOver.toScheme B S hS).obj (openSiteObject B S hS V₀ i.1))) ∧
+        (∀ c : yoneda.obj (openSiteObject B S hS (openSiteObject B S hS V₀ i.1) W) ⟶ Y,
+          c = yoneda.map (openSiteObjectHom B S hS (openSiteObject B S hS V₀ i.1) W) ≫
+              (yoneda.map (openSiteObjectHom B S hS V₀ i.1) ≫ q) →
             IsFlat B S hS (pullback.snd f c) ∧
               IsLocallyOfFinitePresentation B S hS (pullback.snd f c)) ∧
         ∀ (x : points B S hS X)
-            (v : points B S hS (yoneda.obj (openSiteObject B S hS V₀ i.val))),
+            (v : points B S hS (yoneda.obj (openSiteObject B S hS V₀ i.1))),
           pointsMap B S hS X f x =
-              pointsMap B S hS (yoneda.obj (openSiteObject B S hS V₀ i.val))
-                (yoneda.map (openSiteObjectHom B S hS V₀ i.val) ≫ q) v →
-            pointsEquivScheme B S hS (openSiteObject B S hS V₀ i.val) v ∈ W →
+              pointsMap B S hS (yoneda.obj (openSiteObject B S hS V₀ i.1))
+                (yoneda.map (openSiteObjectHom B S hS V₀ i.1) ≫ q) v →
+            pointsEquivScheme B S hS (openSiteObject B S hS V₀ i.1) v ∈ W →
               x ∈ flatLocus B S hS hX f F ∧
                 x ∈ finitePresentationLocus B S hS hX F := by
     intro i
     have : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      (openSiteObject B S hS V₀ i.val)) := i.property
+      (openSiteObject B S hS V₀ i.1)) := i.2
     have : IsReduced ((BigFppfOver.toScheme B S hS).obj
-      (openSiteObject B S hS V₀ i.val)) := inferInstanceAs (IsReduced i.val.toScheme)
+      (openSiteObject B S hS V₀ i.1)) := inferInstanceAs (IsReduced i.1.toScheme)
     exact exists_dense_open_genericFlatness_etaleAffine B S hS hX hY f hf F hqc hft
-      (openSiteObject B S hS V₀ i.val) _ (hbE i)
+      (openSiteObject B S hS V₀ i.1) _ (hbE i)
   choose Wo hWdense hWmor hWpt using hdata
   refine ⟨((BigFppfOver.toScheme B S hS).obj V₀).affineOpens,
-    fun i => openSiteObject B S hS (openSiteObject B S hS V₀ i.val) (Wo i),
-    fun i => yoneda.map (openSiteObjectHom B S hS (openSiteObject B S hS V₀ i.val) (Wo i)) ≫
-      (yoneda.map (openSiteObjectHom B S hS V₀ i.val) ≫ q),
+    fun i => openSiteObject B S hS (openSiteObject B S hS V₀ i.1) (Wo i),
+    fun i => yoneda.map (openSiteObjectHom B S hS (openSiteObject B S hS V₀ i.1) (Wo i)) ≫
+      (yoneda.map (openSiteObjectHom B S hS V₀ i.1) ≫ q),
     fun i => MorphismProperty.comp_mem _ _ _
       (presheaf_etale_yonedaMap_openSiteObjectHom B S hS
-        (openSiteObject B S hS V₀ i.val) (Wo i)) (hbE i),
+        (openSiteObject B S hS V₀ i.1) (Wo i)) (hbE i),
     fun i => hWmor i, ?_, ?_⟩
   · rw [dense_iff_inter_open]
     intro O hOopen hOne
@@ -525,7 +512,7 @@ private theorem exists_etaleCover_genericFlatness
     have hzO₁ : pointsEquivScheme B S hS V₀ v₀ ∈
         (pointsEquivScheme B S hS V₀).symm ⁻¹'
           (pointsMap B S hS (yoneda.obj V₀) q ⁻¹' O) := by
-      change pointsMap B S hS (yoneda.obj V₀) q
+      show pointsMap B S hS (yoneda.obj V₀) q
         ((pointsEquivScheme B S hS V₀).symm (pointsEquivScheme B S hS V₀ v₀)) ∈ O
       rw [Equiv.symm_apply_apply, hv₀]
       exact hyO
@@ -533,31 +520,31 @@ private theorem exists_etaleCover_genericFlatness
       ((BigFppfOver.toScheme B S hS).obj V₀).isBasis_affineOpens.exists_subset_of_mem_open
         hzO₁ hO₁open
     obtain ⟨i, rfl⟩ : ∃ i : ((BigFppfOver.toScheme B S hS).obj V₀).affineOpens,
-        i.val = Aff := ⟨⟨Aff, hAffmem⟩, rfl⟩
+        i.1 = Aff := ⟨⟨Aff, hAffmem⟩, rfl⟩
     have hNe : Nonempty ((BigFppfOver.toScheme B S hS).obj
-        (openSiteObject B S hS V₀ i.val)) := ⟨⟨pointsEquivScheme B S hS V₀ v₀, hzAff⟩⟩
+        (openSiteObject B S hS V₀ i.1)) := ⟨⟨pointsEquivScheme B S hS V₀ v₀, hzAff⟩⟩
     obtain ⟨w, hw⟩ := (hWdense i).nonempty
     obtain ⟨t, htw⟩ : ∃ t, pointsEquivScheme B S hS (openSiteObject B S hS
-        (openSiteObject B S hS V₀ i.val) (Wo i)) t = ⟨w, hw⟩ :=
+        (openSiteObject B S hS V₀ i.1) (Wo i)) t = ⟨w, hw⟩ :=
       ⟨_, Equiv.apply_symm_apply _ _⟩
-    have h1 : pointsEquivScheme B S hS (openSiteObject B S hS V₀ i.val)
+    have h1 : pointsEquivScheme B S hS (openSiteObject B S hS V₀ i.1)
         (pointsMap B S hS _ (yoneda.map
-          (openSiteObjectHom B S hS (openSiteObject B S hS V₀ i.val) (Wo i))) t) = w := by
+          (openSiteObjectHom B S hS (openSiteObject B S hS V₀ i.1) (Wo i))) t) = w := by
       rw [pointsEquivScheme_pointsMap_yoneda, map_openSiteObjectHom, htw]
       rfl
-    have h3 : (BigFppfOver.toScheme B S hS).map (openSiteObjectHom B S hS V₀ i.val) w ∈
-        (i.val : Set ((BigFppfOver.toScheme B S hS).obj V₀)) := by
+    have h3 : (BigFppfOver.toScheme B S hS).map (openSiteObjectHom B S hS V₀ i.1) w ∈
+        (i.1 : Set ((BigFppfOver.toScheme B S hS).obj V₀)) := by
       rw [map_openSiteObjectHom]
-      exact w.property
+      exact w.2
     refine ⟨pointsMap B S hS _
-      (yoneda.map (openSiteObjectHom B S hS (openSiteObject B S hS V₀ i.val) (Wo i)) ≫
-        yoneda.map (openSiteObjectHom B S hS V₀ i.val) ≫ q) t, ?_, ?_⟩
+      (yoneda.map (openSiteObjectHom B S hS (openSiteObject B S hS V₀ i.1) (Wo i)) ≫
+        yoneda.map (openSiteObjectHom B S hS V₀ i.1) ≫ q) t, ?_, ?_⟩
     · simp only [pointsMap_comp, Function.comp_apply]
-      have h4 : pointsMap B S hS _ (yoneda.map (openSiteObjectHom B S hS V₀ i.val))
+      have h4 : pointsMap B S hS _ (yoneda.map (openSiteObjectHom B S hS V₀ i.1))
           (pointsMap B S hS _ (yoneda.map
-            (openSiteObjectHom B S hS (openSiteObject B S hS V₀ i.val) (Wo i))) t) =
+            (openSiteObjectHom B S hS (openSiteObject B S hS V₀ i.1) (Wo i))) t) =
           (pointsEquivScheme B S hS V₀).symm
-            ((BigFppfOver.toScheme B S hS).map (openSiteObjectHom B S hS V₀ i.val) w) := by
+            ((BigFppfOver.toScheme B S hS).map (openSiteObjectHom B S hS V₀ i.1) w) := by
         refine (Equiv.eq_symm_apply _).mpr ?_
         rw [pointsEquivScheme_pointsMap_yoneda, h1]
       rw [h4]
@@ -566,11 +553,11 @@ private theorem exists_etaleCover_genericFlatness
   · intro i x hx
     obtain ⟨t, ht⟩ := hx
     refine hWpt i x (pointsMap B S hS _
-      (yoneda.map (openSiteObjectHom B S hS (openSiteObject B S hS V₀ i.val) (Wo i))) t)
+      (yoneda.map (openSiteObjectHom B S hS (openSiteObject B S hS V₀ i.1) (Wo i))) t)
       ?_ ?_
     · simp only [← ht, pointsMap_comp, Function.comp_apply]
     · rw [pointsEquivScheme_pointsMap_yoneda, map_openSiteObjectHom]
-      exact (pointsEquivScheme B S hS _ t).property
+      exact (pointsEquivScheme B S hS _ t).2
 
 /-- The range on points of an étale morphism from a representable presheaf is open. -/
 private theorem isOpen_range_pointsMap_of_presheaf_etale

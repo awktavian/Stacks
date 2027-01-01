@@ -66,7 +66,7 @@ public noncomputable def kernelModule
       ∀ i : RingHom.ker f.hom.toRingHom, a * (i : A') = 0) :
     Module k (RingHom.ker f.hom.toRingHom) := by
   letI : Module (ResidueField A') (RingHom.ker f.hom.toRingHom) :=
-    Module.IsTorsionBySet.module fun i a => Subtype.ext (hann a.val a.property i)
+    Module.IsTorsionBySet.module fun i a => Subtype.ext (hann a.1 a.2 i)
   exact Module.compHom _ A'.residueEquiv.symm.toRingHom
 
 /-- An element of the kernel of a morphism of Artinian local algebras lies in the maximal
@@ -78,8 +78,8 @@ public lemma kernel_mem_maximalIdeal
     (i : A') ∈ maximalIdeal A' := by
   have : IsLocalHom f.hom.toRingHom := f.isLocal
   rw [← maximalIdeal_comap f.hom.toRingHom]
-  change f.hom.toRingHom (i : A') ∈ maximalIdeal A
-  rw [RingHom.mem_ker.mp i.property]
+  show f.hom.toRingHom (i : A') ∈ maximalIdeal A
+  rw [RingHom.mem_ker.mp i.2]
   exact zero_mem _
 
 end
@@ -104,7 +104,7 @@ public lemma homToResidueFieldObject_unique
       (residue (residueFieldObject.{u, v, w} Λ k)) := by
     apply (RingHom.injective_iff_ker_eq_bot _).2
     rw [ker_residue]
-    change maximalIdeal (ULift.{v} k) = ⊥
+    show maximalIdeal (ULift.{v} k) = ⊥
     exact maximalIdeal_eq_bot
   exact hinj <| (residueFieldObject.{u, v, w} Λ k).residueEquiv.injective <|
     (g.residue_comm a).trans (h.residue_comm a).symm

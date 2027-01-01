@@ -57,7 +57,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : Algebra
 section Reading
 
 variable {T : BigFppfOver B S hS} (ψ : representedAlgebraicSpace B S hS T ⟶ X)
-  {E E' E'' : Modules.{u, u} B S hS X.obj X.property}
+  {E E' E'' : Modules.{u, u} B S hS X.1 X.2}
 
 /-- The inverse of the equivalence of modules on a represented space is additive. -/
 theorem additive_representedSmallEtaleModuleEquivalence_inverse (T : BigFppfOver B S hS) :
@@ -130,22 +130,21 @@ theorem pullback_map_iso_comp_comp_iso_eq_zero_iff {T Y : Scheme.{u}} (g : T ⟶
 
 section Main
 
-variable (E E' : Modules.{u, u} B S hS X.obj X.property) [hE : E.IsQuasicoherentOnSite]
+variable (E E' : Modules.{u, u} B S hS X.1 X.2) [hE : E.IsQuasicoherentOnSite]
   [hE' : E'.IsQuasicoherentOnSite] (u : E ⟶ E') (σ : E' ⟶ E) (hσ : σ ≫ u = 𝟙 E')
   (hfree : SheafOfModules.IsFiniteLocallyFreeOnSite E)
   (hfree' : SheafOfModules.IsFiniteLocallyFreeOnSite E')
   (σ₀ : SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-    (smallEtaleRingedSite B S hS X.obj X.property).O)) ⟶ E)
+    (smallEtaleRingedSite B S hS X.1 X.2).O)) ⟶ E)
   (τ : E ⟶ SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-    (smallEtaleRingedSite B S hS X.obj X.property).O)))
+    (smallEtaleRingedSite B S hS X.1 X.2).O)))
   (hsplit : τ ≫ σ₀ + u ≫ σ = 𝟙 E) (hσ₀u : σ₀ ≫ u = 0)
 
 /-- **The hyperplane section of `σ₀ : 𝒪_X ⟶ ℰ`** on the projective bundle `P = 𝐏(ℰ)`, as a
 morphism `𝒪_P ≅ π^*𝒪_X ⟶ π^*ℰ ⟶ 𝒪_P(1)`. -/
 def projectiveBundleSectionHom :
     SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS (projectiveBundle E hfree).obj
-          (projectiveBundle E hfree).property).O)) ⟶
+      (smallEtaleRingedSite B S hS (projectiveBundle E hfree).1 (projectiveBundle E hfree).2).O)) ⟶
       (projectiveBundleTwist E hfree).obj :=
   (modulePullbackUnitIso B S hS (projectiveBundleProj E hfree)).inv ≫
     (modulePullback B S hS (projectiveBundleProj E hfree)).map σ₀ ≫
@@ -163,7 +162,7 @@ theorem unitHomEquiv_symm_projectiveBundleSection :
 
 /-- **The hyperplane section of the chart bundle `𝐏(ℰ|_V)` pulls back to zero along `g`**: the
 inverse image along `g` of `ρ^*σ₀` followed by the tautological quotient vanishes. -/
-def ChartSectionPullbackVanishes (V : SmallEtale B S hS X.obj) {T : Scheme.{u}}
+def ChartSectionPullbackVanishes (V : SmallEtale B S hS X.1) {T : Scheme.{u}}
     (g : T ⟶ chartBundle E V) : Prop :=
   (Scheme.Modules.pullback g).map
     ((Scheme.Modules.pullback (chartBundleToChart E V)).map
@@ -220,7 +219,7 @@ theorem projectiveBundleChart_app_mem_zeroScheme_iff {b : BigFppfOver B S hS}
       (presentationChart (projectiveBundlePresentation X))) :
     (projectiveBundleChart E hfree).app (op b) y ∈
         (zeroScheme B S hS (projectiveBundle E hfree) (projectiveBundleTwist E hfree).obj
-          (projectiveBundleSection E hfree σ₀)).val.obj (op b) ↔
+          (projectiveBundleSection E hfree σ₀)).1.obj (op b) ↔
       ChartSectionPullbackVanishes E σ₀ (presentationChart (projectiveBundlePresentation X))
         ((BigFppfOver.toScheme B S hS).map y) := by
   have hinv := Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ _
@@ -230,7 +229,7 @@ theorem projectiveBundleChart_app_mem_zeroScheme_iff {b : BigFppfOver B S hS}
         representedAlgebraicSpace B S hS b ⟶ projectiveBundle E hfree) =
         representedSpaceMap B S hS y ≫ projectiveBundleAtlas E hfree := by
     refine ObjectProperty.hom_ext _ ?_
-    change yonedaEquiv.symm ((projectiveBundleChart E hfree).app (op b) y) =
+    show yonedaEquiv.symm ((projectiveBundleChart E hfree).app (op b) y) =
       yoneda.map y ≫ projectiveBundleChart E hfree
     apply yonedaEquiv.injective
     rw [Equiv.apply_symm_apply, yonedaEquiv_comp, yonedaEquiv_yoneda_map]
@@ -248,7 +247,7 @@ theorem projectiveBundleChart_app_mem_zeroScheme_iff {b : BigFppfOver B S hS}
     ((Scheme.Modules.pullback (chartBundleToChart E (bundleBaseChart X))).map
       (schemeReadingMap (chartToSpace B S hS X (bundleBaseChart X)) σ₀))
     (chartBundleTautological E (bundleBaseChart X)) C).trans ?_
-  change ChartSectionPullbackVanishes E σ₀ (bundleBaseChart X)
+  show ChartSectionPullbackVanishes E σ₀ (bundleBaseChart X)
     (_root_.AlgebraicGeometry.SmallEtale.schemeHom (associatedBigEtaleSite B) y.left) ↔ _
   exact Iff.rfl
 
@@ -258,7 +257,7 @@ the hyperplane section** `s` of `σ₀`, as subfunctors of `𝐏(ℰ)`. -/
 theorem range_projectiveBundleMapOfSplitEpi_eq_zeroScheme :
     Subfunctor.range (projectiveBundleMapOfSplitEpi E E' u σ hσ hfree hfree').hom =
       (zeroScheme B S hS (projectiveBundle E hfree) (projectiveBundleTwist E hfree).obj
-        (projectiveBundleSection E hfree σ₀)).val := by
+        (projectiveBundleSection E hfree σ₀)).1 := by
   have := mono_of_isClosedImmersion B S hS _
     (isClosedImmersion_projectiveBundleMapOfSplitEpi E E' u σ hσ hfree hfree')
   refine Subfunctor.eq_of_preimage_eq_of_isLocallySurjective (BigFppfOver.topology B S hS)
@@ -267,7 +266,7 @@ theorem range_projectiveBundleMapOfSplitEpi_eq_zeroScheme :
       ((isSheaf_iff_isSheaf_of_type _ _).1 (projectiveBundle E' hfree').property.isSheaf))
     ((isSheaf_iff_isSheaf_of_type _ _).1
       (zeroScheme B S hS (projectiveBundle E hfree) (projectiveBundleTwist E hfree).obj
-        (projectiveBundleSection E hfree σ₀)).property.1.isSheaf)
+        (projectiveBundleSection E hfree σ₀)).2.1.isSheaf)
     (projectiveBundleChart E hfree)
     (isLocallySurjective_of_surjective_etale B S hS _
       (projectiveBundleChartPresentation E hfree).surjective

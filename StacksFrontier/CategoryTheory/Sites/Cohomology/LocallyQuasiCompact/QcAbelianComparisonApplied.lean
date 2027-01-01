@@ -40,11 +40,6 @@ Condition (0EZ6) of Situation 0EZ3 holds for the sheaves pulled back from the sp
 * [Stacks Project, Tag 0EZI](https://stacks.math.columbia.edu/tag/0EZI)
 -/
 
-/- The coefficients of this file sit at `max (u + 1) v`, above the universes of the sites, where
-Mathlib's plus construction does not reach: sheafification there is
-`Stacks.SheafOfModules.coefficientSheafification`, installed as a local instance. -/
-attribute [local instance high] Stacks.SheafOfModules.coefficientSheafification
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace
@@ -128,7 +123,7 @@ def qcTopologicalHigherDirectImageIsoOfVanishing (hf : S.properMorphisms f) (i :
       (S.abelianComparisonInverseImage.{u, w, max (u + 1) v} Y).obj
         (((spaceDirectImage S f AddCommGrpCat.{max (u + 1) v}).rightDerived i).obj F) :=
     rightDerivedZariskiBaseChangeIso.{u, w, v} S f
-      (isSeparatedMap_and_isProperMap_of_properMorphisms S f hf) F i
+      (isProperMap_of_properMorphisms S f hf) F i
   have hcmp : IsIso ((qcHigherDirectImageComparison.{u, w, v} S f i).app
       ((qcTopologicalAbelianInverseImage.{u, w, v} S X).obj F)) := by
     refine isIso_qcHigherDirectImageComparison_app.{u, w, v} S f i _

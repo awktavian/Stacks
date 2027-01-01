@@ -45,9 +45,8 @@ statement about the universal derivations and not about the modules alone.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.IsSchemeSquareDifferentialsIso`: the one statement this reduction of
-  Stacks 05ZC takes — invertibility of the comparison map of Stacks 04CX for a cartesian square of
-  schemes of
+* `AlgebraicGeometry.Space.IsSchemeSquareDifferentialsIso`: the one statement Stacks 05ZC still
+  needs — invertibility of the comparison map of Stacks 04CX for a cartesian square of schemes of
   the site, read as a square of represented algebraic spaces.
 
 ## Main results
@@ -85,8 +84,6 @@ any comparison between independently chosen charts.
 * [Stacks Project, Tag 02X1](https://stacks.math.columbia.edu/tag/02X1), the lifting of a chart
   along a morphism, which is what the tower is built from.
 -/
-
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleModules_hasBinaryBiproducts
 
 @[expose] public section
 
@@ -142,7 +139,7 @@ theorem isIso_of_isSheafOfDifferentialsMap_of_isPullback_of_schemeSquare
     {c : (modulePullback B S hS g').obj (sheafOfDifferentials B S hS p) ⟶
       sheafOfDifferentials B S hS p'}
     (hc : IsSheafOfDifferentialsMap B S hS g' p p' c) : IsIso c := by
-  obtain ⟨C⟩ := exists_baseChangeChartTower B S hS X.property Y.property Y.property Y'.property
+  obtain ⟨C⟩ := exists_baseChangeChartTower B S hS X.2 Y.2 Y.2 Y'.2
     (IsPullback.of_id_snd (f := g.hom)) (AlgebraicSpaces.isPullback_hom B S hS h)
   have hcomm : (ObjectProperty.homMk C.cU : schemeSpace _ ⟶ X') ≫ p' =
       schemeSpaceMap C.fU ≫ (ObjectProperty.homMk C.cV : schemeSpace _ ⟶ Y') :=
@@ -153,7 +150,7 @@ theorem isIso_of_isSheafOfDifferentialsMap_of_isPullback_of_schemeSquare
   have hk : schemeSpaceMap C.qU ≫ schemeSpaceMap C.α =
       schemeSpaceMap C.fU ≫ schemeSpaceMap C.pV :=
     ObjectProperty.hom_ext _ (by
-      change yoneda.map C.qU ≫ yoneda.map C.α = yoneda.map C.fU ≫ yoneda.map C.pV
+      show yoneda.map C.qU ≫ yoneda.map C.α = yoneda.map C.fU ≫ yoneda.map C.pV
       rw [← Functor.map_comp, ← Functor.map_comp]
       exact congrArg yoneda.map (pullback.condition (f := C.α) (g := C.pV)))
   have htop : (ObjectProperty.homMk C.cU : schemeSpace _ ⟶ X') ≫ g' =

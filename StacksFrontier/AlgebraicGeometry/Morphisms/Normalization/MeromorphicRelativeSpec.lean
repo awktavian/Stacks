@@ -140,7 +140,7 @@ def closureSectionsAlgEquiv (X : Scheme.{u}) [IsReduced X]
   · exact congrArg (fun g : X.sheaf ⟶ X.totalQuotientSheaf => (g.hom.app (op U)).hom a) hw
   · have hval := Subtype.ext_iff.mp hxy
     exact QuasicoherentAlgebra.injective_integralClosureAlgebraι_app A U hval
-  · obtain ⟨x, hx⟩ := hrange.ge y.property
+  · obtain ⟨x, hx⟩ := hrange.ge y.2
     exact ⟨x, Subtype.ext hx⟩
 
 /-- Over an affine open the meromorphic functions and the sections of the generic-point residue
@@ -155,7 +155,7 @@ def meroGenericAlgEquiv (X : Scheme.{u}) [IsReduced X]
       (weaklyAssociatedPointsOfScheme_eq_genericPoints X).le hfinite hU
   have : Finite (genericPoints (U : Set X)) :=
     (genericPoints.finite (hfinite U hU.isCompact)).to_subtype
-  have : Finite {η : genericPoints X // η.val ∈ U} :=
+  have : Finite {η : genericPoints X // η.1 ∈ U} :=
     Finite.of_injective (genericPointsInOpenEquiv X U) (genericPointsInOpenEquiv X U).injective
   exact (IsLocalization.algEquiv (nonZeroDivisors Γ(X, U))
       (X.totalQuotientSheaf.presheaf.obj (op U)) (FractionRing Γ(X, U))).trans
@@ -187,7 +187,7 @@ lemma meroGenericAlgEquiv_naturality (X : Scheme.{u}) [IsReduced X]
       (weaklyAssociatedPointsOfScheme_eq_genericPoints X).le hfinite hV
   apply CommRingCat.hom_ext
   apply IsLocalization.ringHom_ext (nonZeroDivisors Γ(X, V))
-  change (X.toTotalQuotientSheaf.hom.app (op V) ≫
+  show (X.toTotalQuotientSheaf.hom.app (op V) ≫
       X.totalQuotientSheaf.presheaf.map (homOfLE h).op ≫
       CommRingCat.ofHom (meroGenericAlgEquiv X hfinite U hU).toRingHom).hom =
     (X.toTotalQuotientSheaf.hom.app (op V) ≫
@@ -223,7 +223,7 @@ lemma closureGenericAlgEquiv_naturality (X : Scheme.{u}) [IsReduced X]
   let ι := (QuasicoherentAlgebra.integralClosureAlgebraι X.meromorphicAlgebra).right.hom
   let ρ := X.meromorphicIntegralClosure.right.presheaf.map (homOfLE h).op
   ext x
-  change (meroGenericAlgEquiv X hfinite U hU) ((ι.app (op U)).hom (ρ.hom x)) = _
+  show (meroGenericAlgEquiv X hfinite U hU) ((ι.app (op U)).hom (ρ.hom x)) = _
   have hi := congrArg (fun g => g x) (ι.naturality (homOfLE h).op)
   exact (congrArg (meroGenericAlgEquiv X hfinite U hU).toRingHom hi).trans
     (congrArg (fun g => g ((ι.app (op V)).hom x))
@@ -287,7 +287,7 @@ lemma normalizationSectionsIso_naturality (X : Scheme.{u}) [IsReduced X]
           (homOfLE ((X.normalization hfinite).preimage_mono h)).op := by
   let := X.quasiCompactFromGenericPointResidueFields hfinite
   let := X.quasiSeparatedFromGenericPointResidueFields
-  change X.meromorphicIntegralClosure.right.presheaf.map (homOfLE h).op ≫
+  show X.meromorphicIntegralClosure.right.presheaf.map (homOfLE h).op ≫
       (closureGenericAlgEquiv X hfinite U hU).toRingEquiv.toCommRingCatIso.hom ≫
         (X.fromGenericPointResidueFields.normalizationObjIso hU).symm.hom =
     (closureGenericAlgEquiv X hfinite V hV).toRingEquiv.toCommRingCatIso.hom ≫
@@ -328,34 +328,33 @@ lemma chart_isPullback (X : Scheme.{u}) [IsReduced X]
     (hfinite : ∀ U : X.Opens, IsCompact (U : Set X) → (irreducibleComponents U).Finite)
     (W : X.affineOpens) :
     IsPullback
-      (Spec.map (normalizationSectionsIso X hfinite W.val W.property).inv ≫
-        (isAffineOpen_preimage_normalization X hfinite W.property).fromSpec)
+      (Spec.map (normalizationSectionsIso X hfinite W.1 W.2).inv ≫
+        (isAffineOpen_preimage_normalization X hfinite W.2).fromSpec)
       (specSectionsToOpen (X.meromorphicIntegralClosureSituation hfinite) W)
-      (X.normalization hfinite) W.val.ι := by
-  have hN := isAffineOpen_preimage_normalization X hfinite W.property
-  let e := normalizationSectionsIso X hfinite W.val W.property
-  let E : Spec (X.meromorphicIntegralClosure.right.presheaf.obj (op W.val)) ≅
-      (X.normalization hfinite ⁻¹ᵁ W.val).toScheme :=
+      (X.normalization hfinite) W.1.ι := by
+  have hN := isAffineOpen_preimage_normalization X hfinite W.2
+  let e := normalizationSectionsIso X hfinite W.1 W.2
+  let E : Spec (X.meromorphicIntegralClosure.right.presheaf.obj (op W.1)) ≅
+      (X.normalization hfinite ⁻¹ᵁ W.1).toScheme :=
     Scheme.Spec.mapIso e.symm.op ≪≫ hN.isoSpec.symm
-  have hc : E.hom ≫ X.normalization hfinite ∣_ W.val =
+  have hc : E.hom ≫ X.normalization hfinite ∣_ W.1 =
       specSectionsToOpen (X.meromorphicIntegralClosureSituation hfinite) W := by
-    apply (cancel_mono W.val.ι).mp
-    change Spec.map e.inv ≫ hN.isoSpec.inv ≫ (X.normalization hfinite ∣_ W.val) ≫ W.val.ι = _
+    apply (cancel_mono W.1.ι).mp
+    show Spec.map e.inv ≫ hN.isoSpec.inv ≫ (X.normalization hfinite ∣_ W.1) ≫ W.1.ι = _
     rw [morphismRestrict_ι]
-    change Spec.map e.inv ≫ hN.fromSpec ≫ X.normalization hfinite = _
-    rw [← IsAffineOpen.SpecMap_appLE_fromSpec (X.normalization hfinite) W.property hN le_rfl,
+    show Spec.map e.inv ≫ hN.fromSpec ≫ X.normalization hfinite = _
+    rw [← IsAffineOpen.SpecMap_appLE_fromSpec (X.normalization hfinite) W.2 hN le_rfl,
       ← Spec.map_comp_assoc]
-    have ha : (X.normalization hfinite).appLE W.val (X.normalization hfinite ⁻¹ᵁ W.val) le_rfl ≫
-        e.inv = X.meromorphicIntegralClosure.hom.hom.app (op W.val) := by
-      rw [← Scheme.Hom.app_eq_appLE,
-          ← algebraMap_normalizationSectionsIso X hfinite W.val W.property]
+    have ha : (X.normalization hfinite).appLE W.1 (X.normalization hfinite ⁻¹ᵁ W.1) le_rfl ≫
+        e.inv = X.meromorphicIntegralClosure.hom.hom.app (op W.1) := by
+      rw [← Scheme.Hom.app_eq_appLE, ← algebraMap_normalizationSectionsIso X hfinite W.1 W.2]
       exact e.comp_inv_eq.mpr rfl
     rw [ha]
     rfl
-  refine (isPullback_morphismRestrict (X.normalization hfinite) W.val).flip.of_iso
+  refine (isPullback_morphismRestrict (X.normalization hfinite) W.1).flip.of_iso
     E.symm (Iso.refl _) (Iso.refl _) (Iso.refl _) ?_ ?_ ?_ ?_
-  · change (X.normalization hfinite ⁻¹ᵁ W.val).ι ≫ 𝟙 _ =
-      E.inv ≫ E.hom ≫ (X.normalization hfinite ⁻¹ᵁ W.val).ι
+  · show (X.normalization hfinite ⁻¹ᵁ W.1).ι ≫ 𝟙 _ =
+      E.inv ≫ E.hom ≫ (X.normalization hfinite ⁻¹ᵁ W.1).ι
     simp only [Category.comp_id, Iso.inv_hom_id_assoc]
   · exact (Category.comp_id _).trans
       ((E.inv_hom_id_assoc _).symm.trans (congrArg (CategoryStruct.comp E.inv) hc))
@@ -365,21 +364,20 @@ lemma chart_isPullback (X : Scheme.{u}) [IsReduced X]
 along an inclusion of affine opens. -/
 lemma chart_naturality (X : Scheme.{u}) [IsReduced X]
     (hfinite : ∀ U : X.Opens, IsCompact (U : Set X) → (irreducibleComponents U).Finite)
-    (W W' : X.affineOpens) (h : W.val ≤ W'.val) :
+    (W W' : X.affineOpens) (h : W.1 ≤ W'.1) :
     Spec.map (X.meromorphicIntegralClosure.right.presheaf.map (homOfLE h).op) ≫
-        Spec.map (normalizationSectionsIso X hfinite W'.val W'.property).inv ≫
-          (isAffineOpen_preimage_normalization X hfinite W'.property).fromSpec =
-      Spec.map (normalizationSectionsIso X hfinite W.val W.property).inv ≫
-        (isAffineOpen_preimage_normalization X hfinite W.property).fromSpec := by
-  let e := normalizationSectionsIso X hfinite W.val W.property
-  let e' := normalizationSectionsIso X hfinite W'.val W'.property
+        Spec.map (normalizationSectionsIso X hfinite W'.1 W'.2).inv ≫
+          (isAffineOpen_preimage_normalization X hfinite W'.2).fromSpec =
+      Spec.map (normalizationSectionsIso X hfinite W.1 W.2).inv ≫
+        (isAffineOpen_preimage_normalization X hfinite W.2).fromSpec := by
+  let e := normalizationSectionsIso X hfinite W.1 W.2
+  let e' := normalizationSectionsIso X hfinite W'.1 W'.2
   have hei : e'.inv ≫ X.meromorphicIntegralClosure.right.presheaf.map (homOfLE h).op =
       (X.normalizationScheme hfinite).presheaf.map
           (homOfLE ((X.normalization hfinite).preimage_mono h)).op ≫ e.inv := by
     apply (cancel_epi e'.hom).mp
     simp only [Iso.hom_inv_id_assoc]
-    rw [← Category.assoc,
-        ← normalizationSectionsIso_naturality X hfinite W.val W'.val W.property W'.property h,
+    rw [← Category.assoc, ← normalizationSectionsIso_naturality X hfinite W.1 W'.1 W.2 W'.2 h,
       Category.assoc, Iso.hom_inv_id, Category.comp_id]
   rw [← Spec.map_comp_assoc, hei, Spec.map_comp, Category.assoc, IsAffineOpen.map_fromSpec]
 
@@ -397,9 +395,8 @@ def normalizationGluedSpectrum (X : Scheme.{u}) [IsReduced X]
     GluedSpectrum (X.meromorphicIntegralClosureSituation hfinite) where
   scheme := X.normalizationScheme hfinite
   toBase := X.normalization hfinite
-  chart W := Spec.map (MeromorphicNormalization.normalizationSectionsIso X hfinite W.val
-      W.property).inv ≫
-    (MeromorphicNormalization.isAffineOpen_preimage_normalization X hfinite W.property).fromSpec
+  chart W := Spec.map (MeromorphicNormalization.normalizationSectionsIso X hfinite W.1 W.2).inv ≫
+    (MeromorphicNormalization.isAffineOpen_preimage_normalization X hfinite W.2).fromSpec
   chart_isPullback W := MeromorphicNormalization.chart_isPullback X hfinite W
   chart_naturality h := MeromorphicNormalization.chart_naturality X hfinite _ _ h
 

@@ -6,38 +6,38 @@ import StacksCore.Tactic.EgaSgaAttribute
 /-!
 # Going up or going down plus surjectivity forces a dimension inequality
 
-Let `R → S` be a map of commutative rings with unit. A prime `q` of `S` *lies over* a
-prime `p` of `R` when `q ∩ R = p`, i.e. `p` is the contraction of `q`, and the
-induced map `Spec(S) → Spec(R)` sends `q ↦ q ∩ R`.
+Let `φ : R → S` be a map of commutative rings with unit. A prime `q` of `S` *lies over* a
+prime `p` of `R` when `φ⁻¹(q) = p`, i.e. `p` is the contraction of `q` along `φ`, and the
+induced map `Spec(S) → Spec(R)` sends `q ↦ φ⁻¹(q)`.
 
 ## Main results
 
-If `R → S` satisfies either going up or going down, and the induced map `Spec(S) → Spec(R)`
+If `φ` satisfies either going up or going down, and the induced map `Spec(S) → Spec(R)`
 is surjective, then `dim(R) ≤ dim(S)`.
 
 The disjunction is inclusive — one of the two hypotheses suffices — so it is recorded as
-two statements, `ringKrullDim_le_of_hasGoingUp` and `ringKrullDim_le_of_hasGoingDown`. Going
-up and going down are Mathlib's `Algebra.HasGoingUp` and `Algebra.HasGoingDown` (Stacks 00HV).
-Krull dimension is `ringKrullDim`, valued in the extended natural numbers `WithBot ℕ∞`, whose
+two statements, `ringKrullDim_le_of_goingUp` and `ringKrullDim_le_of_goingDown`. Krull
+dimension is `ringKrullDim`, valued in the extended natural numbers `WithBot ℕ∞`, whose
 ordering handles the degenerate zero-ring case `⊥` uniformly.
 
 Surjectivity of `Spec(S) → Spec(R)` is expressed through
-`PrimeSpectrum.comap (algebraMap R S) : PrimeSpectrum S → PrimeSpectrum R`: it says precisely
-that every prime `p` of `R` has a prime `q` of `S` lying over `p`.
+`PrimeSpectrum.comap φ : PrimeSpectrum S → PrimeSpectrum R`: it says precisely that every
+prime `p` of `R` has a prime `q` of `S` with `φ⁻¹(q) = p`, that is, lying over `p`.
 
 ## Proof outline
 
 Assume going up and take a chain of primes `p₀ ⊊ p₁ ⊊ ⋯ ⊊ p_e` in `R`. Surjectivity
 gives a prime `q₀` of `S` lying over `p₀`, and going up extends this inductively to
-`q₀ ⊊ q₁ ⊊ ⋯ ⊊ q_e` with `q_i` lying over `p_i` (Mathlib's
-`Ideal.exists_ltSeries_of_hasGoingUp`). Hence `dim(S) ≥ e` for every chain length `e` realized
-in `R`, giving `dim(S) ≥ dim(R)`. Going down is analogous, building the chain downward from a
-prime lying over `p_e` (`Ideal.exists_ltSeries_of_hasGoingDown`).
+`q₀ ⊆ q₁ ⊆ ⋯ ⊆ q_e` with `q_i` lying over `p_i`. Since the `p_i` increase strictly and
+`q_i` contracts to `p_i`, the `q_i` increase strictly too, so `q₀ ⊊ ⋯ ⊊ q_e` is a chain
+of length `e` in `S`. Hence `dim(S) ≥ e` for every chain length `e` realized in `R`,
+giving `dim(S) ≥ dim(R)`. Going down is analogous, building the chain downward from a
+prime lying over `p_e`.
 -/
 
 @[expose] public section
 
-variable {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
+variable {R S : Type*} [CommRing R] [CommRing S]
 
 open Order
 
@@ -54,91 +54,166 @@ theorem krullDim_le_of_chain_lift {α β : Type*} [Preorder α] [Preorder β]
   obtain ⟨m, hm⟩ := H l
   exact le_iSup_of_le m (by exact_mod_cast hm)
 
+/-- Contracting along `φ` detects strictness: if `Q ≤ Q'` have different contractions,
+then `Q < Q'`. -/
+private theorem lt_of_le_of_comap_ne (φ : R →+* S) {Q Q' : PrimeSpectrum S} (h : Q ≤ Q')
+    (h' : PrimeSpectrum.comap φ Q ≠ PrimeSpectrum.comap φ Q') : Q < Q' :=
+  lt_of_le_of_ne h fun e => h' (congrArg _ e)
+
 /-- **Chain-lifting lemma, going-up version.**
 Under going up and surjectivity of `Spec(S) → Spec(R)`, every chain of primes in `R`
-lifts to a chain in `S` of the same length: surjectivity supplies a prime of `S` over the
-first prime of the chain, and Mathlib's `Ideal.exists_ltSeries_of_hasGoingUp` lifts the chain
-from there. -/
-theorem chain_lift_of_hasGoingUp [Algebra.HasGoingUp R S]
-    (hsurj : Function.Surjective (PrimeSpectrum.comap (algebraMap R S)))
+lifts to a chain in `S` of the same length.
+
+Let `l` be a chain `p₀ < p₁ < ⋯ < p_e` in `Spec(R)` with `e = l.length`. The lifted chain
+`m` in `Spec(S)` is built index by index, maintaining `comap φ (m i) = l i`.
+
+At the base, surjectivity of `PrimeSpectrum.comap φ` produces a prime lying over `l 0`.
+At the inductive step, given a prime `q` of `S` lying over `l i`, the chain supplies
+`(l i).asIdeal ≤ (l (i+1)).asIdeal` with both ideals prime, so going up yields a prime
+`q'` of `S` with `q ≤ q'` lying over `(l (i+1)).asIdeal`.
+
+The extension is strict: `l` increases strictly, so the contractions `l i` and `l (i+1)`
+differ, and monotonicity of `comap φ` then rules out `q = q'`. Hence the construction is
+strictly monotone on `Fin (e+1)` and packages into an `LTSeries` of length
+`e = l.length`. -/
+theorem chain_lift_goingUp (φ : R →+* S) (hup : GoingUp_00oh φ)
+    (hsurj : Function.Surjective (PrimeSpectrum.comap φ))
     (l : LTSeries (PrimeSpectrum R)) :
     ∃ m : LTSeries (PrimeSpectrum S), l.length ≤ m.length := by
-  obtain ⟨q, hq⟩ := hsurj l.head
-  have : q.asIdeal.LiesOver l.head.asIdeal := ⟨(congrArg PrimeSpectrum.asIdeal hq).symm⟩
-  obtain ⟨m, hm, -⟩ := Ideal.exists_ltSeries_of_hasGoingUp l q.asIdeal
+  classical
+  set e := l.length with he
+  -- motive: an LTSeries prefix of length i whose last element lies over l i
+  let motive : Fin (e + 1) → Prop := fun i =>
+    ∃ m : LTSeries (PrimeSpectrum S), m.length = (i : ℕ) ∧ PrimeSpectrum.comap φ m.last = l i
+  have base : motive 0 := by
+    obtain ⟨q, hq⟩ := hsurj (l 0)
+    exact ⟨RelSeries.singleton _ q, by simp, by simpa using hq⟩
+  have step : ∀ i : Fin e, motive i.castSucc → motive i.succ := by
+    rintro i ⟨m, hmlen, hmlast⟩
+    have hlt : l i.castSucc < l i.succ := l.step i
+    obtain ⟨q', hq'prime, hq'le, hq'lies⟩ := hup (l i.castSucc).asIdeal (l i.succ).asIdeal
+      (l i.castSucc).isPrime (l i.succ).isPrime
+      ((PrimeSpectrum.asIdeal_le_asIdeal _ _).mpr hlt.le) m.last.asIdeal m.last.isPrime
+      (by rw [LiesOver_00oh, ← PrimeSpectrum.comap_asIdeal, hmlast])
+    have hQcomap : PrimeSpectrum.comap φ ⟨q', hq'prime⟩ = l i.succ :=
+      PrimeSpectrum.ext hq'lies
+    refine ⟨m.snoc ⟨q', hq'prime⟩ (lt_of_le_of_comap_ne φ
+      ((PrimeSpectrum.asIdeal_le_asIdeal _ _).mpr hq'le) ?_), ?_, ?_⟩
+    · rw [hmlast, hQcomap]; exact hlt.ne
+    · simp [hmlen]
+    · rw [RelSeries.last_snoc]; exact hQcomap
+  obtain ⟨m, hm, -⟩ := Fin.induction (motive := motive) base step (Fin.last e)
   exact ⟨m, hm.ge⟩
 
 /-- **Chain-lifting lemma, going-down version.**
 Under going down and surjectivity of `Spec(S) → Spec(R)`, every chain of primes in `R`
-lifts to a chain in `S` of the same length: surjectivity supplies a prime of `S` over the
-last prime of the chain, and Mathlib's `Ideal.exists_ltSeries_of_hasGoingDown` lifts the chain
-from there. -/
-theorem chain_lift_of_hasGoingDown [Algebra.HasGoingDown R S]
-    (hsurj : Function.Surjective (PrimeSpectrum.comap (algebraMap R S)))
+lifts to a chain in `S` of the same length.
+
+Dual to `chain_lift_goingUp`: for a chain `p₀ < p₁ < ⋯ < p_e` in `Spec(R)` with
+`e = l.length`, the lifted chain is built from the top downward. Surjectivity supplies a
+prime over `p_e`, and given a prime over `p_{i+1}`, going down yields a prime of `S`
+below it lying over `p_i`.
+
+Strictness is as in the going-up case: consecutive contractions `l i` and `l (i+1)`
+differ, so monotonicity of `comap φ` forces the inclusion to be strict. The result
+packages into an `LTSeries` of length `e`. -/
+theorem chain_lift_goingDown (φ : R →+* S) (hdown : GoingDown_00oh φ)
+    (hsurj : Function.Surjective (PrimeSpectrum.comap φ))
     (l : LTSeries (PrimeSpectrum R)) :
     ∃ m : LTSeries (PrimeSpectrum S), l.length ≤ m.length := by
-  obtain ⟨q, hq⟩ := hsurj l.last
-  have : q.asIdeal.LiesOver l.last.asIdeal := ⟨(congrArg PrimeSpectrum.asIdeal hq).symm⟩
-  obtain ⟨m, hm, -⟩ := Ideal.exists_ltSeries_of_hasGoingDown l q.asIdeal
-  exact ⟨m, hm.ge⟩
+  classical
+  set e := l.length with he
+  -- motive: an LTSeries suffix of length e - i whose head lies over l i
+  let motive : Fin (e + 1) → Prop := fun i =>
+    ∃ m : LTSeries (PrimeSpectrum S), m.length = e - (i : ℕ) ∧ PrimeSpectrum.comap φ m.head = l i
+  have base : motive (Fin.last e) := by
+    obtain ⟨q, hq⟩ := hsurj (l (Fin.last e))
+    exact ⟨RelSeries.singleton _ q, by simp, by simpa using hq⟩
+  have step : ∀ i : Fin e, motive i.succ → motive i.castSucc := by
+    rintro i ⟨m, hmlen, hmhead⟩
+    have hlt : l i.castSucc < l i.succ := l.step i
+    obtain ⟨q', hq'prime, hq'le, hq'lies⟩ := hdown (l i.castSucc).asIdeal (l i.succ).asIdeal
+      (l i.castSucc).isPrime (l i.succ).isPrime
+      ((PrimeSpectrum.asIdeal_le_asIdeal _ _).mpr hlt.le) m.head.asIdeal m.head.isPrime
+      (by rw [LiesOver_00oh, ← PrimeSpectrum.comap_asIdeal, hmhead])
+    have hQcomap : PrimeSpectrum.comap φ ⟨q', hq'prime⟩ = l i.castSucc :=
+      PrimeSpectrum.ext hq'lies
+    refine ⟨m.cons ⟨q', hq'prime⟩ (lt_of_le_of_comap_ne φ
+      ((PrimeSpectrum.asIdeal_le_asIdeal _ _).mpr hq'le) ?_), ?_, ?_⟩
+    · rw [hmhead, hQcomap]; exact hlt.ne
+    · simp only [RelSeries.cons_length, hmlen]
+      have : (i.castSucc : ℕ) + 1 = (i.succ : ℕ) := by simp
+      omega
+    · rw [RelSeries.head_cons]; exact hQcomap
+  obtain ⟨m, hm, -⟩ := Fin.reverseInduction (motive := motive) base step 0
+  exact ⟨m, by simpa using hm.ge⟩
 
 /-- **Going-up version.**
-If `R → S` satisfies going up and the induced map `Spec(S) → Spec(R)` is
+If `φ : R → S` satisfies going up and the induced map `Spec(S) → Spec(R)` is
 surjective, then `dim(R) ≤ dim(S)`.
 
-This follows from `chain_lift_of_hasGoingUp` through `krullDim_le_of_chain_lift`, since
+This follows from `chain_lift_goingUp` through `krullDim_le_of_chain_lift`, since
 `ringKrullDim R` is `krullDim (PrimeSpectrum R)` by definition. -/
 @[stacks 00OH, ega "IV 5.4.1" "(ii), special case"]
-theorem ringKrullDim_le_of_hasGoingUp [Algebra.HasGoingUp R S]
-    (hsurj : Function.Surjective (PrimeSpectrum.comap (algebraMap R S))) :
+theorem ringKrullDim_le_of_goingUp (φ : R →+* S) (hup : GoingUp_00oh φ)
+    (hsurj : Function.Surjective (PrimeSpectrum.comap φ)) :
     ringKrullDim R ≤ ringKrullDim S :=
-  krullDim_le_of_chain_lift (chain_lift_of_hasGoingUp hsurj)
+  krullDim_le_of_chain_lift (chain_lift_goingUp φ hup hsurj)
 
 /-- **Going-down version.**
-If `R → S` satisfies going down and the induced map `Spec(S) → Spec(R)` is
+If `φ : R → S` satisfies going down and the induced map `Spec(S) → Spec(R)` is
 surjective, then `dim(R) ≤ dim(S)`.
 
-This follows from `chain_lift_of_hasGoingDown` through `krullDim_le_of_chain_lift`. -/
+This follows from `chain_lift_goingDown` through `krullDim_le_of_chain_lift`. -/
 @[stacks 00OH, ega "IV 5.4.1" "(ii), special case"]
-theorem ringKrullDim_le_of_hasGoingDown [Algebra.HasGoingDown R S]
-    (hsurj : Function.Surjective (PrimeSpectrum.comap (algebraMap R S))) :
+theorem ringKrullDim_le_of_goingDown (φ : R →+* S) (hdown : GoingDown_00oh φ)
+    (hsurj : Function.Surjective (PrimeSpectrum.comap φ)) :
     ringKrullDim R ≤ ringKrullDim S :=
-  krullDim_le_of_chain_lift (chain_lift_of_hasGoingDown hsurj)
+  krullDim_le_of_chain_lift (chain_lift_goingDown φ hdown hsurj)
 
 -- ===== merged from Sec112/Tag00OI =====
 
 /-!
 # Homomorphisms and dimension: going up and maximal ideals
 
-Let `R → S` be a ring map of commutative rings.
+Let `φ : R → S` be a ring homomorphism of commutative rings.
 
-A prime ideal `q ⊆ S` *lies over* a prime ideal `p ⊆ R` if the contraction `q.under R` of `q`
-equals `p`. For any prime ideal `q ⊆ S` its contraction is automatically a prime ideal of `R`.
+A prime ideal `q ⊆ S` *lies over* a prime ideal `p ⊆ R` if the inverse image
+(contraction) of `q` under `φ` equals `p`, i.e. `φ⁻¹(q) = p`. For any prime ideal
+`q ⊆ S` its contraction `φ⁻¹(q)` is automatically a prime ideal of `R`; see
+`Ideal.comap_isPrime`.
 
-The ring map satisfies *going up* (Mathlib's `Algebra.HasGoingUp`, Stacks 00HV) if, given prime
-ideals `p ⊆ p'` in `R` and a prime ideal `q` in `S` lying over `p`, there exists a prime ideal
-`q'` of `S` with `q ⊆ q'` which lies over `p'`.
+The ring map `φ` satisfies *going up* if, given prime ideals `p ⊆ p'` in `R` and a
+prime ideal `q` in `S` lying over `p`, there exists a prime ideal `q'` of `S` with
+`q ⊆ q'` which lies over `p'`.
+
+## Main definitions
+
+* `LiesOver`: a prime ideal of `S` lies over a prime ideal of `R` under `φ`.
+* `GoingUp`: the going up property of a ring map.
 
 ## Main results
 
-* `Ideal.isMaximal_under_of_hasGoingUp`: if `R → S` satisfies going up and `q ⊆ S` is a maximal
-  ideal, then its contraction `q.under R` is a maximal ideal of `R`.
+* `comap_isMaximal_of_goingUp`: if `φ` satisfies going up and `q ⊆ S` is a maximal
+  ideal, then its inverse image `φ⁻¹(q) ⊆ R` is a maximal ideal of `R`.
 -/
 
 @[expose] public section
 
-variable {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
+variable {R S : Type*} [CommRing R] [CommRing S]
 
-/-- **Stacks Tag 00OI.** If `R → S` satisfies going up and `q ⊆ S` is a maximal
-ideal, then its contraction `q.under R` is a maximal ideal of `R`. -/
+/-- **Stacks Tag 00OI.** If `φ : R → S` satisfies going up and `q ⊆ S` is a maximal
+ideal, then its contraction `φ⁻¹(q)` is a maximal ideal of `R`. -/
 @[stacks 00OI]
-theorem Ideal.isMaximal_under_of_hasGoingUp [Algebra.HasGoingUp R S]
-    (q : Ideal S) [hq : q.IsMaximal] : (q.under R).IsMaximal := by
-  -- get a maximal ideal `p'` containing the proper ideal `q.under R`, and apply going up
-  obtain ⟨p', hp'max, hpp'⟩ := exists_le_maximal (q.under R) (IsPrime.under R q).ne_top
-  obtain ⟨q', hqq', hq'prime, hq'lo⟩ := exists_ideal_ge_liesOver_of_le (p := q.under R) q hpp'
-  -- q is maximal, q ⊆ q', q' prime hence proper, so q' = q and p' = q.under R
-  rwa [hq'lo.over, ← hq.eq_of_le hq'prime.ne_top hqq'] at hp'max
+theorem comap_isMaximal_of_goingUp (φ : R →+* S) (hφ : GoingUp φ)
+    (q : Ideal S) (hq : q.IsMaximal) :
+    (Ideal.comap φ q).IsMaximal := by
+  -- get a maximal ideal `p'` containing the proper ideal `φ⁻¹(q)`, and apply going up
+  obtain ⟨p', hp'max, hpp'⟩ := Ideal.exists_le_maximal _ (Ideal.comap_isPrime φ q).ne_top
+  obtain ⟨q', hq'prime, hqq', hq'lo⟩ :=
+    hφ _ p' (Ideal.comap_isPrime φ q) hp'max.isPrime hpp' q hq.isPrime rfl
+  -- q is maximal, q ⊆ q', q' prime hence proper, so q' = q and p' = comap φ q
+  rwa [← hq'lo, ← hq.eq_of_le hq'prime.ne_top hqq'] at hp'max
 
 -- ===== merged from Sec112/Tag00OJ =====
 
@@ -197,7 +272,7 @@ theorem integral_dim_up
     rw [← PrimeSpectrum.asIdeal_lt_asIdeal] at hpq ⊢
     rw [PrimeSpectrum.comap_asIdeal, PrimeSpectrum.comap_asIdeal, ← halg]
     have := p.isPrime
-    exact Ideal.IsIntegral.under_lt_under hpq
+    exact Ideal.IsIntegral.comap_lt_comap hpq
   · -- (b) closed points map to closed points (maximal contracts to maximal)
     intro q hq
     rw [PrimeSpectrum.isClosed_singleton_iff_isMaximal] at hq ⊢

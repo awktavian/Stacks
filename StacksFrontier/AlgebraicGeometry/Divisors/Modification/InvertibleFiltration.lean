@@ -91,7 +91,7 @@ theorem isModification_imageι_comp {X P : Scheme.{u}} [IsIntegral X] (p : P ⟶
   have : IsReduced s.image := inferInstance
   have : IrreducibleSpace s.image := by
     refine (irreducibleSpace_def _).mpr ?_
-    change IsIrreducible (Set.univ : Set s.image)
+    show IsIrreducible (Set.univ : Set s.image)
     rw [← s.toImage.denseRange.closure_range]
     simpa only [Set.image_univ] using
       ((IrreducibleSpace.isIrreducible_univ U.toScheme).image
@@ -130,7 +130,7 @@ structure BundleSplittingDatum (Y : Scheme.{u}) (E : Y.Modules) (r : ℕ) where
     ((ShortComplex.mk incl quot incl_comp_quot).map (Scheme.Modules.pullback h)).ShortExact
   /-- The twist is invertible. -/
   twist_isInvertible : AlgebraicGeometry.SheafOfModules.IsInvertible bundle.presheaf
-    bundle.ringCatSheaf.property twist
+    bundle.ringCatSheaf.2 twist
   /-- The tautological kernel has rank one less than `E`. -/
   sub_rank : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} sub r
   /-- An open of the base. -/
@@ -158,7 +158,7 @@ theorem exists_modification_hasInvertibleFiltration
     ∃ (X' : Scheme.{u}) (f : X' ⟶ X), IsModification f ∧
       HasInvertibleFiltration X' ((Scheme.Modules.pullback f).obj E) r := by
   induction r using Nat.strong_induction_on generalizing X with
-  | ind r ih =>
+  | h r ih =>
     by_cases hr : r ≤ 1
     · exact ⟨X, 𝟙 X, isModification_id X,
         HasInvertibleFiltration.of_iso ((Scheme.Modules.pullbackId X).app E).symm

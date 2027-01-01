@@ -55,16 +55,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
-without this shortcut). -/
-local instance hasPullbacks_presheaf_ProjectiveSpaceImmersionOfHProjective :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_ProjectiveSpaceImmersionOfHProjective
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- **The diagram `Z ⟶ P^n_X` of Stacks 08AQ for a scheme H-projective over the base.**
 
 Let `T` be an object of the big fppf site of `S`, `f : X ⟶ h_T` a separated morphism of
@@ -98,17 +88,17 @@ theorem exists_projectiveSpaceImmersion_of_isClosedImmersion
   -- The coordinates `Z ⟶ P^n_T ⟶ P^n_S`, as a morphism of the site.
   have hk : (i ≫ projectiveSpaceOverMap n T.hom.hom) ≫ (projectiveSpaceOver n S ↘ S) =
       Z.hom.hom := by
-    change (i ≫ projectiveSpaceOverMap n T.hom.hom) ≫ pullback.fst (terminal.from S)
+    show (i ≫ projectiveSpaceOverMap n T.hom.hom) ≫ pullback.fst (terminal.from S)
       (terminal.from (projectiveSpaceAtUniverse.{u} n)) = Z.hom.hom
     rw [Category.assoc, projectiveSpaceOverMap_fst, ← Category.assoc]
-    change (i ≫ (projectiveSpaceOver n T₀ ↘ T₀)) ≫ T.hom.hom = Z.hom.hom
+    show (i ≫ (projectiveSpaceOver n T₀ ↘ T₀)) ≫ T.hom.hom = Z.hom.hom
     rw [hiψ]
     exact congrArg (fun φ => φ.hom) (Over.w ψ)
   let k : Z ⟶ projectiveSpaceSiteObj B S hS n hP :=
     Over.homMk (ObjectProperty.homMk (i ≫ projectiveSpaceOverMap n T.hom.hom)) (by ext1; exact hk)
-  let base0 : X.obj ⟶ yoneda.obj (baseSiteObj B S hS) := hT.from X.obj
+  let base0 : X.1 ⟶ yoneda.obj (baseSiteObj B S hS) := hT.from X.1
   let PX : AlgebraicSpaces B S hS :=
-    ⟨pullback base0 (yoneda.map toB), isAlgebraicSpace_pullback B S hS _ _ X.property
+    ⟨pullback base0 (yoneda.map toB), isAlgebraicSpace_pullback B S hS _ _ X.2
       (isAlgebraicSpace_yoneda B S hS _) (isAlgebraicSpace_yoneda B S hS _)⟩
   let immh : yoneda.obj Z ⟶ pullback base0 (yoneda.map toB) :=
     pullback.lift q.hom (yoneda.map k) (hT.hom_ext _ _)

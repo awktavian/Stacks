@@ -59,7 +59,7 @@ section Image
 
 variable {X : AlgebraicSpaces B S hS} {V R : BigFppfOver B S hS}
   (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V))
-  (hR : IsAffine ((BigFppfOver.toScheme B S hS).obj R)) {φ : yoneda.obj V ⟶ X.obj}
+  (hR : IsAffine ((BigFppfOver.toScheme B S hS).obj R)) {φ : yoneda.obj V ⟶ X.1}
   (hs : (MorphismProperty.presheaf (MorphismProperty.inverseImage
     (@Surjective.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) φ)
   (he : (MorphismProperty.presheaf (MorphismProperty.inverseImage
@@ -79,7 +79,7 @@ The composite is quasi-compact, so by Stacks 082Z the defining ideal is the kern
 with `s` is the projection to `V`. -/
 theorem definingIdealAt_schemeTheoreticImage_chart {Z : BigFppfOver B S hS} (ν : Z ⟶ V)
     [hν : _root_.AlgebraicGeometry.IsClosedImmersion ((BigFppfOver.toScheme B S hS).map ν)] :
-    definingIdealAt B S hS X (schemeTheoreticImage B S hS (yoneda.map ν ≫ φ) X.property)
+    definingIdealAt B S hS X (schemeTheoreticImage B S hS (yoneda.map ν ≫ φ) X.2)
         (op (chartOfSurjectiveEtale B S hS X he)) =
       ((RingHom.ker ((BigFppfOver.toScheme B S hS).map ν).appTop.hom).map
         ((BigFppfOver.toScheme B S hS).map t).appTop.hom).comap
@@ -97,14 +97,14 @@ theorem definingIdealAt_schemeTheoreticImage_chart {Z : BigFppfOver B S hS} (ν 
           (@AlgebraicGeometry.QuasiCompact.{u} : MorphismProperty Scheme.{u}) F)
         (F := yoneda)).2 (inferInstance : QuasiCompact (F.map ν)))
   have hqc : IsQuasiCompact B S hS (yoneda.map ν ≫ φ) :=
-    IsQuasiCompact.comp B S hS (isAlgebraicSpace_yoneda B S hS V) X.property hqcν
+    IsQuasiCompact.comp B S hS (isAlgebraicSpace_yoneda B S hS V) X.2 hqcν
       (isQuasiCompact_of_isPullback_of_isAffine B S hS hV hR φ hs he t s hpb)
   let f : schemeSpace Z ⟶ X := ObjectProperty.homMk (yoneda.map ν ≫ φ)
   have h082 : definingIdealSheaf B S hS X
-      (schemeTheoreticImage B S hS (yoneda.map ν ≫ φ) X.property) = kernelIdealSheaf B S hS f :=
+      (schemeTheoreticImage B S hS (yoneda.map ν ≫ φ) X.2) = kernelIdealSheaf B S hS f :=
     definingIdealSheaf_schemeTheoreticImage_eq_kernelIdealSheaf B S hS f hqc
   have hrep : yoneda.relativelyRepresentable f.hom :=
-    X.property.diagonal_representable.of_diag _
+    X.2.diagonal_representable.of_diag _
   have hval := congrArg
     (fun N : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule =>
       N.obj (op (chartOfSurjectiveEtale B S hS X he))) h082
@@ -147,7 +147,7 @@ theorem definingIdealAt_schemeTheoreticImage_chart {Z : BigFppfOver B S hS} (ν 
       ((RingHom.ker (F.map ν).appTop.hom).map (F.map t).appTop.hom).comap
         (F.map s).appTop.hom := by
     rw [hπ₂, Scheme.Hom.comp_appTop]
-    change RingHom.ker ((F.map c).appTop.hom.comp (F.map s).appTop.hom) = _
+    show RingHom.ker ((F.map c).appTop.hom.comp (F.map s).appTop.hom) = _
     rw [← RingHom.comap_ker, hkerc']
   exact key
 
@@ -190,24 +190,24 @@ An étale chart `W` of `X` is covered by `W ×_X V`, which maps to `V`; the char
 that of the ideal of global functions it cuts out, and the vanishing descends from the covering
 to `W`. -/
 theorem isNthOrderThickening_of_chartKer_pow_eq_bot {X : AlgebraicSpaces B S hS}
-    {V : BigFppfOver B S hS} {φ : yoneda.obj V ⟶ X.obj}
+    {V : BigFppfOver B S hS} {φ : yoneda.obj V ⟶ X.1}
     (hs : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Surjective.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) φ)
     (he : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) φ)
-    (H : ClosedSubspaces B S hS X.obj)
-    (hH : Function.Surjective (pointsMap B S hS H.val.toFunctor H.val.ι)) (n : ℕ)
+    (H : ClosedSubspaces B S hS X.1)
+    (hH : Function.Surjective (pointsMap B S hS H.1.toFunctor H.1.ι)) (n : ℕ)
     (hn : chartKer B S hS X H φ ^ (n + 1) = ⊥) :
-    IsNthOrderThickening B S hS n X H.val := by
+    IsNthOrderThickening B S hS n X H.1 := by
   set F := BigFppfOver.toScheme B S hS
-  refine ⟨⟨H.property, hH⟩, fun W => ?_⟩
+  refine ⟨⟨H.2, hH⟩, fun W => ?_⟩
   have hrep : yoneda.relativelyRepresentable φ := he.rep
-  set T : BigFppfOver B S hS := hrep.pullback W.obj.hom
-  set π : T ⟶ W.obj.left := hrep.snd W.obj.hom
-  obtain ⟨m, hm⟩ := yoneda.map_surjective (hrep.fst W.obj.hom)
-  have hpb : IsPullback (yoneda.map m) (yoneda.map π) φ W.obj.hom := by
+  set T : BigFppfOver B S hS := hrep.pullback W.1.hom
+  set π : T ⟶ W.1.left := hrep.snd W.1.hom
+  obtain ⟨m, hm⟩ := yoneda.map_surjective (hrep.fst W.1.hom)
+  have hpb : IsPullback (yoneda.map m) (yoneda.map π) φ W.1.hom := by
     rw [hm]
-    exact hrep.isPullback W.obj.hom
+    exact hrep.isPullback W.1.hom
   have hstE : MorphismProperty.IsStableUnderBaseChange
       (MorphismProperty.presheaf (MorphismProperty.inverseImage
         (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u}) F)) :=
@@ -232,23 +232,23 @@ theorem isNthOrderThickening_of_chartKer_pow_eq_bot {X : AlgebraicSpaces B S hS}
     MorphismProperty.of_relative_map hπSurj
   have hπEtale : AlgebraicGeometry.Etale (F.map π) := hπEt'
   have hπSurjective : AlgebraicGeometry.Surjective (F.map π) := hπSurj'
-  let W' : SmallEtale B S hS X.obj :=
-    ⟨CostructuredArrow.mk (yoneda.map π ≫ W.obj.hom),
-      etale_comp_of_scheme B S hS π W.obj.hom hπEtale W.property⟩
+  let W' : SmallEtale B S hS X.1 :=
+    ⟨CostructuredArrow.mk (yoneda.map π ≫ W.1.hom),
+      etale_comp_of_scheme B S hS π W.1.hom hπEtale W.2⟩
   let a : W' ⟶ W := ObjectProperty.homMk (CostructuredArrow.homMk π rfl)
   have hcov : Presieve.ofArrows
-      (fun _ : PUnit.{u + 1} => F.obj ((SmallEtale.toOver B S hS X.obj).obj W'))
-      (fun _ => F.map ((SmallEtale.toOver B S hS X.obj).map a)) ∈
-      Scheme.etalePrecoverage (F.obj ((SmallEtale.toOver B S hS X.obj).obj W)) :=
+      (fun _ : PUnit.{u + 1} => F.obj ((SmallEtale.toOver B S hS X.1).obj W'))
+      (fun _ => F.map ((SmallEtale.toOver B S hS X.1).map a)) ∈
+      Scheme.etalePrecoverage (F.obj ((SmallEtale.toOver B S hS X.1).obj W)) :=
     (AlgebraicGeometry.Scheme.ofArrows_mem_precoverage_iff (@AlgebraicGeometry.Etale.{u})).mpr
-      ⟨fun x => ⟨PUnit.unit, hπSurjective.surj x⟩, fun _ => hπEtale⟩
+      ⟨fun x => ⟨PUnit.unit, hπSurjective.1 x⟩, fun _ => hπEtale⟩
   refine definingIdealAt_pow_eq_bot_of_ofArrows B S hS X H n W (fun _ : PUnit.{u + 1} => W')
-    (fun _ => a) (SmallEtale.ofArrows_mem_topology B S hS X.obj _ _ hcov) fun _ => ?_
-  have hψ : yoneda.map m ≫ φ = W'.obj.hom := by
+    (fun _ => a) (SmallEtale.ofArrows_mem_topology B S hS X.1 _ _ hcov) fun _ => ?_
+  have hψ : yoneda.map m ≫ φ = W'.1.hom := by
     rw [hm]
-    exact hrep.w W.obj.hom
-  have hker : (F.map (H.property.2.rep.snd W'.obj.hom)).ker ^ (n + 1) = ⊥ := by
-    rw [← chartKer_eq B S hS X H W'.obj.hom, ← comap_chartKer B S hS X H φ m _ hψ,
+    exact hrep.w W.1.hom
+  have hker : (F.map (H.2.2.rep.snd W'.1.hom)).ker ^ (n + 1) = ⊥ := by
+    rw [← chartKer_eq B S hS X H W'.1.hom, ← comap_chartKer B S hS X H φ m _ hψ,
       ← Stacks.IdealSheaf.comap_pow, hn, Scheme.IdealSheafData.comap_bot]
   rw [definingIdealAt_eq_ker, Scheme.Γ_map_op]
   exact Scheme.ker_appTop_pow_eq_bot _ inferInstance hker

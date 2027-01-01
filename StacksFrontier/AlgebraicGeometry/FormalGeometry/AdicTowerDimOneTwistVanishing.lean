@@ -63,9 +63,9 @@ theorem epi_freeHomEquiv_symm_of_mem_span {X : Scheme.{u}} (F : X.Modules) {ι :
   rw [Stacks.AlgebraicGeometry.FlatBaseChange.generates_iff_span_germTop_eq_top]
   intro x
   refine eq_top_iff.mpr fun y _ => ?_
-  obtain ⟨V, hxV, m, rfl⟩ := TopCat.Presheaf.exists_germ_eq F.val.presheaf y
+  obtain ⟨V, hxV, m, rfl⟩ := TopCat.Presheaf.germ_exist F.val.presheaf y
   obtain ⟨_, ⟨W, hW, rfl⟩, hxW, hWV⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hxV V.is_open'
+    X.isBasis_affineOpens.exists_subset_of_mem_open hxV V.2
   rw [← TopCat.Presheaf.germ_res_apply F.val.presheaf (homOfLE hWV) x hxW m]
   have key : ∀ z ∈ Submodule.span Γ(X, W)
       (Set.range fun i => (show Γ(F, W) from (s i).eval (op W))),
@@ -77,10 +77,10 @@ theorem epi_freeHomEquiv_symm_of_mem_span {X : Scheme.{u}} (F : X.Modules) {ι :
     | mem z hz =>
       obtain ⟨i, rfl⟩ := hz
       refine Submodule.subset_span ⟨i, ?_⟩
-      change (TopCat.Presheaf.germ F.val.presheaf ⊤ x trivial) ((s i).eval (op ⊤)) = _
+      show (TopCat.Presheaf.germ F.val.presheaf ⊤ x trivial) ((s i).eval (op ⊤)) = _
       rw [← TopCat.Presheaf.germ_res_apply F.val.presheaf (homOfLE le_top) x hxW]
       congr 1
-      exact (s i).property (homOfLE (le_top : W ≤ ⊤)).op
+      exact (s i).2 (homOfLE (le_top : W ≤ ⊤)).op
     | zero =>
       convert Submodule.zero_mem _ using 1
       exact map_zero _
@@ -124,7 +124,7 @@ theorem span_idealGenerators [IsNoetherianRing A] (n : ℕ) :
 /-- Each chosen generator lies in the ideal of `Sₙ` in `Sₙ₊₁`. -/
 theorem mem_thickeningIdeal_of_mem_idealGenerators [IsNoetherianRing A] (n : ℕ)
     (g : idealGenerators A I n) : (g : Γ(adicThickening A I (n + 1), ⊤)) ∈ thickeningIdeal A I n :=
-  span_idealGenerators (A := A) (I := I) n ▸ Ideal.subset_span g.property
+  span_idealGenerators (A := A) (I := I) n ▸ Ideal.subset_span g.2
 
 variable {Xn : ℕ → Scheme.{u}}
   (q : ∀ n, Xn n ⟶ adicThickening A I n) (t : ∀ n, Xn n ⟶ Xn (n + 1))
@@ -170,7 +170,7 @@ theorem idealInclusionApp_idealGeneratorSections [IsNoetherianRing A] (n : ℕ)
   refine (PresheafOfModules.naturality_apply
     (kernel.ι (SheafOfModules.unitToPushforwardObjUnit (t n).toRingCatSheafHom)).val
     (homOfLE (le_top : U ≤ ⊤)).op _).trans ?_
-  change (Xn (n + 1)).presheaf.map _ (idealInclusionApp t n ⊤ _) = _
+  show (Xn (n + 1)).presheaf.map _ (idealInclusionApp t n ⊤ _) = _
   rw [(exists_idealSection q t hcart n g).choose_spec]
   rfl
 
@@ -228,14 +228,12 @@ theorem isZero_rightDerived_one_pullback_freeTwist {X₀ X : Scheme.{u}} (j : X�
       (tensorModules X₀ (Stacks.SectionRingGeometric.unitModule X₀)
         (tensorPowModule X₀ L₀ (d : ℤ))))) :
     IsZero (((moduleGlobalSections X₀).rightDerived 1).obj ((Scheme.Modules.pullback j).obj
-      (tensorModules X (SheafOfModules.free (R := X.ringCatSheaf) κ)
-        (tensorPowModule X L (d : ℤ))))) := by
+      (tensorModules X (SheafOfModules.free κ) (tensorPowModule X L (d : ℤ))))) := by
   have h1 := Stacks.AlgebraicGeometry.AmpleTwistAcyclicity.isZero_Hgroup_tensorModules_free X₀
     (Stacks.SectionRingGeometric.unitModule X₀) L₀ κ 1 d h
   let e : (Scheme.Modules.pullback j).obj
-      (tensorModules X (SheafOfModules.free (R := X.ringCatSheaf) κ)
-        (tensorPowModule X L (d : ℤ))) ≅
-      tensorModules X₀ (tensorModules X₀ (SheafOfModules.free (R := X₀.ringCatSheaf) κ)
+      (tensorModules X (SheafOfModules.free κ) (tensorPowModule X L (d : ℤ))) ≅
+      tensorModules X₀ (tensorModules X₀ (SheafOfModules.free κ)
         (Stacks.SectionRingGeometric.unitModule X₀)) (tensorPowModule X₀ L₀ (d : ℤ)) :=
     pullbackTensorModulesIso j _ _ ≪≫ tensorModulesMapIso X₀
       (Scheme.Modules.pullbackFreeIso j κ ≪≫

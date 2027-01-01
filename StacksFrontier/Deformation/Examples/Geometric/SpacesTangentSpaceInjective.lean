@@ -60,40 +60,39 @@ section Iso
 variable {V : FGModuleCat.{u} k}
   (x x' : (spaceDeformationProjection B hΛ hSpec X hX toK).Fiber
     ((squareZeroExtensionArtinian Λ k).obj V))
-  (f : spaceTotalSpace B hΛ hSpec x.val.left ≅ spaceTotalSpace B hΛ hSpec x'.val.left)
-  (harr : spaceDefoArrow B hΛ hSpec X hX toK x.val ≫ f.hom =
-      spaceDefoArrow B hΛ hSpec X hX toK x'.val)
+  (f : spaceTotalSpace B hΛ hSpec x.1.left ≅ spaceTotalSpace B hΛ hSpec x'.1.left)
+  (harr : spaceDefoArrow B hΛ hSpec X hX toK x.1 ≫ f.hom = spaceDefoArrow B hΛ hSpec X hX toK x'.1)
   (hstr : f.hom ≫ spaceTangentStructureMap B hΛ hSpec X hX toK x' =
     spaceTangentStructureMap B hΛ hSpec X hX toK x)
 
 /-- The identification of the coefficient algebras of two points over `k[V]`. -/
 theorem spaceFiber_base_eq_base :
-    x.val.left.base = x'.val.left.base :=
+    x.1.left.base = x'.1.left.base :=
   (spaceFiber_base_eq B hΛ hSpec X hX toK x).trans (spaceFiber_base_eq B hΛ hSpec X hX toK x').symm
 
 include hstr in
 /-- An isomorphism of total spaces over `Spec k[V]` commutes with the structure morphisms to the
 spectra of the coefficient algebras, through their identification. -/
 theorem inv_comp_toBase_eq :
-    f.inv.hom ≫ x.val.left.toBase = x'.val.left.toBase ≫ yoneda.map
+    f.inv.hom ≫ x.1.left.toBase = x'.1.left.toBase ≫ yoneda.map
       (spaceBaseOverMap B hΛ hSpec
         (eqToHom (spaceFiber_base_eq_base B hΛ hSpec X hX toK x x'))) := by
   have hh := congrArg (fun g => g.hom) hstr
-  change f.hom.hom ≫ x'.val.left.toBase ≫ yoneda.map (spaceBaseOverMap B hΛ hSpec
+  change f.hom.hom ≫ x'.1.left.toBase ≫ yoneda.map (spaceBaseOverMap B hΛ hSpec
       (eqToHom (spaceFiber_base_eq B hΛ hSpec X hX toK x').symm)) =
-    x.val.left.toBase ≫ yoneda.map (spaceBaseOverMap B hΛ hSpec
+    x.1.left.toBase ≫ yoneda.map (spaceBaseOverMap B hΛ hSpec
       (eqToHom (spaceFiber_base_eq B hΛ hSpec X hX toK x).symm)) at hh
   rw [spaceBaseOverMap_eqToHom, spaceBaseOverMap_eqToHom, eqToHom_map, eqToHom_map] at hh
   rw [spaceBaseOverMap_eqToHom, eqToHom_map]
   have hinv : f.inv.hom ≫ f.hom.hom = 𝟙 _ := congrArg (fun g => g.hom) f.inv_hom_id
-  calc f.inv.hom ≫ x.val.left.toBase =
-        f.inv.hom ≫ (x.val.left.toBase ≫ eqToHom (congrArg (yoneda.obj)
+  calc f.inv.hom ≫ x.1.left.toBase =
+        f.inv.hom ≫ (x.1.left.toBase ≫ eqToHom (congrArg (yoneda.obj)
           (congrArg (spaceBaseOver B hΛ hSpec) (spaceFiber_base_eq B hΛ hSpec X hX toK x)))) ≫
           eqToHom (congrArg (yoneda.obj)
             (congrArg (spaceBaseOver B hΛ hSpec)
               (spaceFiber_base_eq B hΛ hSpec X hX toK x))).symm := by
         simp only [Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
-    _ = (f.inv.hom ≫ f.hom.hom) ≫ x'.val.left.toBase ≫ eqToHom _ := by
+    _ = (f.inv.hom ≫ f.hom.hom) ≫ x'.1.left.toBase ≫ eqToHom _ := by
         rw [← hh]
         simp only [Category.assoc, eqToHom_trans]
     _ = _ := by rw [hinv, Category.id_comp]
@@ -101,7 +100,7 @@ theorem inv_comp_toBase_eq :
 /-- **The morphism of flat families given by an isomorphism of total spaces over `Spec k[V]`**:
 the identification of the coefficient algebras, and the inverse of the isomorphism, whose square
 over the identification of the spectra is cartesian because both are isomorphisms. -/
-def spaceFamilyHomOfIso : x.val.left ⟶ x'.val.left where
+def spaceFamilyHomOfIso : x.1.left ⟶ x'.1.left where
   base := eqToHom (spaceFiber_base_eq_base B hΛ hSpec X hX toK x x')
   map := f.inv.hom
   cartesian := by
@@ -116,10 +115,10 @@ include harr in
 /-- The morphism of flat families given by an isomorphism of total spaces under `X` is a
 morphism of the deformation category. -/
 theorem spaceFamilyHomOfIso_comp :
-    spaceFamilyHomOfIso B hΛ hSpec X hX toK x x' f hstr ≫ x'.val.hom = x.val.hom := by
+    spaceFamilyHomOfIso B hΛ hSpec X hX toK x x' f hstr ≫ x'.1.hom = x.1.hom := by
   apply FlatAlgebraicSpaceFamily.Hom.ext
   · exact isTerminal_residueFieldBase.hom_ext _ _
-  · change x'.val.hom.map ≫ f.inv.hom = x.val.hom.map
+  · show x'.1.hom.map ≫ f.inv.hom = x.1.hom.map
     have h := congrArg (fun g => (g ≫ f.inv).hom) harr
     simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id] at h
     exact h.symm
@@ -129,15 +128,14 @@ theorem spaceFamilyHomOfIso_comp :
 def spaceFiberHomOfIso : x ⟶ x' :=
   ⟨Over.homMk (spaceFamilyHomOfIso B hΛ hSpec X hX toK x x' f hstr)
       (spaceFamilyHomOfIso_comp B hΛ hSpec X hX toK x x' f harr hstr),
-    IsHomLift.of_fac' _ _ _ x.property x'.property (by
+    IsHomLift.of_fac' _ _ _ x.2 x'.2 (by
       change eqToHom (spaceFiber_base_eq_base B hΛ hSpec X hX toK x x') = _
       simp only [eqToHom_trans, Category.id_comp])⟩
 
 include harr in
 /-- The inverse of an isomorphism of total spaces under `X` is under `X`. -/
 theorem spaceDefoArrow_comp_inv :
-    spaceDefoArrow B hΛ hSpec X hX toK x'.val ≫ f.inv =
-      spaceDefoArrow B hΛ hSpec X hX toK x.val := by
+    spaceDefoArrow B hΛ hSpec X hX toK x'.1 ≫ f.inv = spaceDefoArrow B hΛ hSpec X hX toK x.1 := by
   rw [← harr, Category.assoc, Iso.hom_inv_id, Category.comp_id]
 
 include hstr in

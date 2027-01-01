@@ -173,7 +173,7 @@ namespace CategoryTheory.SimplicialObject.EilenbergMacLane
 functions `Fin (m.len + 1) → Fin (n.len + 1)`. -/
 noncomputable instance simplexHomFintype (m n : SimplexCategory) : Fintype (m ⟶ n) :=
   Fintype.ofEquiv {f : Fin (m.len + 1) → Fin (n.len + 1) // Monotone f}
-    { toFun := fun f => SimplexCategory.Hom.mk ⟨f.val, f.property⟩
+    { toFun := fun f => SimplexCategory.Hom.mk ⟨f.1, f.2⟩
       invFun := fun g => ⟨g.toOrderHom, g.toOrderHom.monotone⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => SimplexCategory.Hom.ext _ _ (OrderHom.ext _ _ rfl) }
@@ -218,7 +218,7 @@ theorem subtype_indicator_sum {b : Type} [Fintype b] [DecidableEq b]
     · simp
   · rw [dite_eq_right hx]
     refine Finset.sum_eq_zero fun β _ => ?_
-    have : (β : b) ≠ x := fun hbx => hx (hbx ▸ β.property)
+    have : (β : b) ≠ x := fun hbx => hx (hbx ▸ β.2)
     rw [ite_eq_right this, zero_comp]
 
 variable {𝒜 : Type*} [Category 𝒜] [Abelian 𝒜] [HasFiniteBiproducts 𝒜]
@@ -273,7 +273,7 @@ noncomputable def emObject (A : 𝒜) (T : SimplexCategory)
     biproduct.matrix
       (fun (α : {α : a.unop ⟶ T // P a.unop α})
            (β : {α : b.unop ⟶ T // P b.unop α}) =>
-        if β.val = φ.unop ≫ α.val then (𝟙 A) else (0 : A ⟶ A))
+        if β.1 = φ.unop ≫ α.1 then (𝟙 A) else (0 : A ⟶ A))
   map_id X := by
     rw [← biproduct_matrix_id A]
     congr 1
@@ -285,17 +285,17 @@ noncomputable def emObject (A : 𝒜) (T : SimplexCategory)
     rw [biproduct_matrix_comp]
     congr 1
     ext α γ
-    rw [subtype_indicator_sum (P Y.unop) A A (f.unop ≫ α.val)
+    rw [subtype_indicator_sum (P Y.unop) A A (f.unop ≫ α.1)
       (fun β => if (γ:Z.unop⟶T) = g.unop ≫ (β:Y.unop⟶T) then (𝟙 A) else (0:A⟶A))]
-    have hassoc : (f ≫ g).unop ≫ α.val = g.unop ≫ f.unop ≫ α.val := by simp
-    by_cases hβ : P Y.unop (f.unop ≫ α.val)
+    have hassoc : (f ≫ g).unop ≫ α.1 = g.unop ≫ f.unop ≫ α.1 := by simp
+    by_cases hβ : P Y.unop (f.unop ≫ α.1)
     · rw [dite_eq_left hβ, hassoc]
     · rw [dite_eq_right hβ]
-      have hne : (γ:Z.unop⟶T) ≠ (f ≫ g).unop ≫ α.val := by
+      have hne : (γ:Z.unop⟶T) ≠ (f ≫ g).unop ≫ α.1 := by
         intro heq
         rw [hassoc] at heq
-        refine hβ (hP g.unop f.unop α.val α.property ?_)
-        rw [← heq]; exact γ.property
+        refine hβ (hP g.unop f.unop α.1 α.2 ?_)
+        rw [← heq]; exact γ.2
       rw [ite_eq_right hne]
 
 /-- The structure map of `emObject` attached to `φ`, as a biproduct matrix. -/
@@ -305,7 +305,7 @@ theorem emObject_map (A : 𝒜) (T : SimplexCategory)
       P c α → P a (g ≫ h ≫ α) → P b (h ≫ α)) {a b : SimplexCategoryᵒᵖ} (φ : a ⟶ b) :
     (emObject A T P hP).map φ = biproduct.matrix
       (fun (α : {α : a.unop ⟶ T // P a.unop α}) (β : {α : b.unop ⟶ T // P b.unop α}) =>
-        if β.val = φ.unop ≫ α.val then (𝟙 A) else (0 : A ⟶ A)) :=
+        if β.1 = φ.unop ≫ α.1 then (𝟙 A) else (0 : A ⟶ A)) :=
   rfl
 
 /-- The relabeling morphism of two `emObject`s induced by postcomposition with a fixed
@@ -328,43 +328,43 @@ noncomputable def emRelabel (A : 𝒜) (T₁ T₂ : SimplexCategory)
     biproduct.matrix
       (fun (α : {α : n.unop ⟶ T₁ // P n.unop α})
            (β : {α : n.unop ⟶ T₂ // Q n.unop α}) =>
-        if β.val = α.val ≫ ρ then (𝟙 A) else (0 : A ⟶ A))
+        if β.1 = α.1 ≫ ρ then (𝟙 A) else (0 : A ⟶ A))
   naturality {a b} φ := by
     rw [emObject_map, emObject_map, biproduct_matrix_comp, biproduct_matrix_comp]
     congr 1
     ext α β
-    rw [subtype_indicator_sum (P b.unop) A A (φ.unop ≫ α.val)
+    rw [subtype_indicator_sum (P b.unop) A A (φ.unop ≫ α.1)
       (fun α' => if (β:b.unop⟶T₂) = (α':b.unop⟶T₁) ≫ ρ then (𝟙 A) else (0:A⟶A))]
-    rw [subtype_indicator_sum (Q a.unop) A A (α.val ≫ ρ)
+    rw [subtype_indicator_sum (Q a.unop) A A (α.1 ≫ ρ)
       (fun β' => if (β:b.unop⟶T₂) = φ.unop ≫ (β':a.unop⟶T₂) then (𝟙 A) else (0:A⟶A))]
-    by_cases hcase : (β:b.unop⟶T₂) = φ.unop ≫ α.val ≫ ρ
-    · have hPg : P b.unop (φ.unop ≫ α.val) := by
+    by_cases hcase : (β:b.unop⟶T₂) = φ.unop ≫ α.1 ≫ ρ
+    · have hPg : P b.unop (φ.unop ≫ α.1) := by
         apply hL
-        have : (φ.unop ≫ α.val) ≫ ρ = β.val := by rw [Category.assoc, hcase]
-        rw [this]; exact β.property
-      have hQg : Q a.unop (α.val ≫ ρ) := by
+        have : (φ.unop ≫ α.1) ≫ ρ = β.1 := by rw [Category.assoc, hcase]
+        rw [this]; exact β.2
+      have hQg : Q a.unop (α.1 ≫ ρ) := by
         apply hR φ.unop
-        have : φ.unop ≫ (α.val ≫ ρ) = β.val := by rw [hcase]
-        rw [this]; exact β.property
+        have : φ.unop ≫ (α.1 ≫ ρ) = β.1 := by rw [hcase]
+        rw [this]; exact β.2
       rw [dite_eq_left hPg, dite_eq_left hQg]
-      have e1 : (β:b.unop⟶T₂) = (φ.unop ≫ α.val) ≫ ρ := by rw [Category.assoc]; exact hcase
-      have e2 : (β:b.unop⟶T₂) = φ.unop ≫ (α.val ≫ ρ) := hcase
+      have e1 : (β:b.unop⟶T₂) = (φ.unop ≫ α.1) ≫ ρ := by rw [Category.assoc]; exact hcase
+      have e2 : (β:b.unop⟶T₂) = φ.unop ≫ (α.1 ≫ ρ) := hcase
       rw [ite_eq_left e1, ite_eq_left e2]
-    · have h1 : (∀ _ : P b.unop (φ.unop ≫ α.val),
-          (if (β:b.unop⟶T₂) = (φ.unop ≫ α.val) ≫ ρ then (𝟙 A) else (0:A⟶A)) = 0) := by
+    · have h1 : (∀ _ : P b.unop (φ.unop ≫ α.1),
+          (if (β:b.unop⟶T₂) = (φ.unop ≫ α.1) ≫ ρ then (𝟙 A) else (0:A⟶A)) = 0) := by
         intro _
         rw [ite_eq_right]; intro h; exact hcase (by rw [h, Category.assoc])
-      have h2 : (∀ _ : Q a.unop (α.val ≫ ρ),
-          (if (β:b.unop⟶T₂) = φ.unop ≫ (α.val ≫ ρ) then (𝟙 A) else (0:A⟶A)) = 0) := by
+      have h2 : (∀ _ : Q a.unop (α.1 ≫ ρ),
+          (if (β:b.unop⟶T₂) = φ.unop ≫ (α.1 ≫ ρ) then (𝟙 A) else (0:A⟶A)) = 0) := by
         intro _
         rw [ite_eq_right]; intro h; exact hcase h
-      by_cases hPg : P b.unop (φ.unop ≫ α.val)
+      by_cases hPg : P b.unop (φ.unop ≫ α.1)
       · rw [dite_eq_left hPg, h1 hPg]
-        by_cases hQg : Q a.unop (α.val ≫ ρ)
+        by_cases hQg : Q a.unop (α.1 ≫ ρ)
         · rw [dite_eq_left hQg, h2 hQg]
         · rw [dite_eq_right hQg]
       · rw [dite_eq_right hPg]
-        by_cases hQg : Q a.unop (α.val ≫ ρ)
+        by_cases hQg : Q a.unop (α.1 ≫ ρ)
         · rw [dite_eq_left hQg, h2 hQg]
         · rw [dite_eq_right hQg]
 
@@ -443,7 +443,7 @@ theorem emIota_app (A : 𝒜) (k : ℕ) (n : SimplexCategoryᵒᵖ) :
     (emIota A k).app n = biproduct.matrix
       (fun (α : {α : n.unop ⟶ SimplexCategory.mk k // coversBelow k α})
            (β : {α : n.unop ⟶ SimplexCategory.mk (k + 1) // coversBelow k α}) =>
-        if β.val = α.val ≫ bottomIncl k then (𝟙 A) else (0 : A ⟶ A)) := by
+        if β.1 = α.1 ≫ bottomIncl k then (𝟙 A) else (0 : A ⟶ A)) := by
   unfold emIota emRelabel
   rfl
 
@@ -465,7 +465,7 @@ theorem emPi_app (A : 𝒜) (k : ℕ) (n : SimplexCategoryᵒᵖ) :
     (emPi A k).app n = biproduct.matrix
       (fun (β : {α : n.unop ⟶ SimplexCategory.mk (k + 1) // coversBelow k α})
            (γ : {α : n.unop ⟶ SimplexCategory.mk (k + 1) // coversBelow (k + 1) α}) =>
-        if γ.val = β.val ≫ 𝟙 _ then (𝟙 A) else (0 : A ⟶ A)) := by
+        if γ.1 = β.1 ≫ 𝟙 _ then (𝟙 A) else (0 : A ⟶ A)) := by
   unfold emPi emRelabel
   rfl
 
@@ -475,13 +475,13 @@ theorem emIota_emPi_app_zero (A : 𝒜) (k : ℕ) (n : SimplexCategoryᵒᵖ) :
   rw [emIota_app, emPi_app, biproduct_matrix_comp]
   refine biproduct.hom_ext _ _ fun β => biproduct.hom_ext' _ _ fun γ => ?_
   simp only [biproduct.matrix_π, biproduct.ι_desc, Limits.comp_zero, Limits.zero_comp]
-  rw [subtype_indicator_sum (coversBelow k) A A (γ.val ≫ bottomIncl k)
+  rw [subtype_indicator_sum (coversBelow k) A A (γ.1 ≫ bottomIncl k)
     (fun x => if (β:n.unop ⟶ SimplexCategory.mk (k+1)) = (x:n.unop ⟶ SimplexCategory.mk (k+1)) ≫ 𝟙 _
       then (𝟙 A) else (0:A⟶A))]
-  have hfalse : (β:n.unop ⟶ SimplexCategory.mk (k+1)) ≠ (γ.val ≫ bottomIncl k) ≫ 𝟙 _ := by
+  have hfalse : (β:n.unop ⟶ SimplexCategory.mk (k+1)) ≠ (γ.1 ≫ bottomIncl k) ≫ 𝟙 _ := by
     rw [Category.comp_id]
-    exact fun heq => not_coversBelow_comp_bottomIncl k γ.val (heq ▸ β.property)
-  by_cases hc : coversBelow k (γ.val ≫ bottomIncl k)
+    exact fun heq => not_coversBelow_comp_bottomIncl k γ.1 (heq ▸ β.2)
+  by_cases hc : coversBelow k (γ.1 ≫ bottomIncl k)
   · rw [dite_eq_left hc, ite_eq_right hfalse]
   · rw [dite_eq_right hc]
 
@@ -508,7 +508,7 @@ noncomputable def retractionApp (A : 𝒜) (k : ℕ) (n : SimplexCategoryᵒᵖ)
   biproduct.matrix
     (fun (β : {α : n.unop ⟶ SimplexCategory.mk (k + 1) // coversBelow k α})
          (α : {α : n.unop ⟶ SimplexCategory.mk k // coversBelow k α}) =>
-      if β.val = α.val ≫ bottomIncl k then (𝟙 A) else (0 : A ⟶ A))
+      if β.1 = α.1 ≫ bottomIncl k then (𝟙 A) else (0 : A ⟶ A))
 
 /-- Degreewise section matrix `K(A,k+1)_n ⟶ E_n`: sends the summand of `K(A,k+1)_n` indexed by
 a surjective `γ : [n] → [k+1]` by `𝟙` into the same-underlying summand `β = γ` of `E_n` (which
@@ -518,7 +518,7 @@ noncomputable def sectionApp (A : 𝒜) (k : ℕ) (n : SimplexCategoryᵒᵖ) :
   biproduct.matrix
     (fun (γ : {α : n.unop ⟶ SimplexCategory.mk (k + 1) // coversBelow (k + 1) α})
          (β : {α : n.unop ⟶ SimplexCategory.mk (k + 1) // coversBelow k α}) =>
-      if β.val = γ.val then (𝟙 A) else (0 : A ⟶ A))
+      if β.1 = γ.1 then (𝟙 A) else (0 : A ⟶ A))
 
 /-- The sum of two biproduct matrices is the biproduct matrix of the entrywise sum. -/
 theorem biproduct_matrix_add {J K : Type} [Finite J] [Finite K]
@@ -540,71 +540,71 @@ theorem retractionApp_add_sectionApp_id (A : 𝒜) (k : ℕ) (n : SimplexCategor
       (β : {α : n.unop ⟶ SimplexCategory.mk (k+1) // coversBelow k α})
       (β' : {α : n.unop ⟶ SimplexCategory.mk (k+1) // coversBelow k α}) =>
       (∑ x : {α : n.unop ⟶ SimplexCategory.mk k // coversBelow k α},
-        (if β.val = x.val ≫ bottomIncl k then (𝟙 A) else (0:A⟶A)) ≫
-          (if β'.val = x.val ≫ bottomIncl k then (𝟙 A) else (0:A⟶A))) +
+        (if β.1 = x.1 ≫ bottomIncl k then (𝟙 A) else (0:A⟶A)) ≫
+          (if β'.1 = x.1 ≫ bottomIncl k then (𝟙 A) else (0:A⟶A))) +
       (∑ y : {α : n.unop ⟶ SimplexCategory.mk (k+1) // coversBelow (k+1) α},
-        (if y.val = β.val ≫ 𝟙 _ then (𝟙 A) else (0:A⟶A)) ≫
-          (if β'.val = y.val then (𝟙 A) else (0:A⟶A))))
+        (if y.1 = β.1 ≫ 𝟙 _ then (𝟙 A) else (0:A⟶A)) ≫
+          (if β'.1 = y.1 then (𝟙 A) else (0:A⟶A))))
       = biproduct.matrix
           (fun a b : {α : n.unop ⟶ SimplexCategory.mk (k+1) // coversBelow k α} =>
             if b = a then 𝟙 A else (0 : A ⟶ A)) := by
     congr 1
     ext β β'
     have hsum2 : (∑ y : {α : n.unop ⟶ SimplexCategory.mk (k+1) // coversBelow (k+1) α},
-        (if y.val = β.val ≫ 𝟙 _ then (𝟙 A) else (0:A⟶A)) ≫
-          (if β'.val = y.val then (𝟙 A) else (0:A⟶A)))
-        = if h : coversBelow (k+1) β.val then
-            (if β'.val = β.val then (𝟙 A) else (0:A⟶A)) else 0 := by
-      have := subtype_indicator_sum (coversBelow (k+1)) A A β.val
-        (fun y => if β'.val = (y:n.unop ⟶ SimplexCategory.mk (k+1)) then (𝟙 A) else (0:A⟶A))
+        (if y.1 = β.1 ≫ 𝟙 _ then (𝟙 A) else (0:A⟶A)) ≫
+          (if β'.1 = y.1 then (𝟙 A) else (0:A⟶A)))
+        = if h : coversBelow (k+1) β.1 then
+            (if β'.1 = β.1 then (𝟙 A) else (0:A⟶A)) else 0 := by
+      have := subtype_indicator_sum (coversBelow (k+1)) A A β.1
+        (fun y => if β'.1 = (y:n.unop ⟶ SimplexCategory.mk (k+1)) then (𝟙 A) else (0:A⟶A))
       simp only [Category.comp_id] at this ⊢
       rw [← this]
     rw [hsum2]
-    by_cases hβ : coversBelow (k+1) β.val
+    by_cases hβ : coversBelow (k+1) β.1
     · rw [dite_eq_left hβ]
       have hsum1 : (∑ x : {α : n.unop ⟶ SimplexCategory.mk k // coversBelow k α},
-          (if β.val = x.val ≫ bottomIncl k then (𝟙 A) else (0:A⟶A)) ≫
-            (if β'.val = x.val ≫ bottomIncl k then (𝟙 A) else (0:A⟶A))) = 0 := by
+          (if β.1 = x.1 ≫ bottomIncl k then (𝟙 A) else (0:A⟶A)) ≫
+            (if β'.1 = x.1 ≫ bottomIncl k then (𝟙 A) else (0:A⟶A))) = 0 := by
         apply Finset.sum_eq_zero
         intro x _
         rw [ite_eq_right, zero_comp]
-        exact fun heq => not_coversBelow_comp_bottomIncl k x.val (heq ▸ hβ)
+        exact fun heq => not_coversBelow_comp_bottomIncl k x.1 (heq ▸ hβ)
       rw [hsum1, zero_add]
       by_cases h : β' = β
       · subst h; rw [ite_eq_left rfl, ite_eq_left rfl]
       · rw [ite_eq_right h, ite_eq_right]
         intro heq; exact h (Subtype.ext heq)
     · rw [dite_eq_right hβ, add_zero]
-      have hlast : Fin.last (k+1) ∉ imageFinset β.val := by
+      have hlast : Fin.last (k+1) ∉ imageFinset β.1 := by
         intro hmem
         apply hβ
         intro i hi
         rcases Nat.lt_or_ge (i:ℕ) (k+1) with hik | hik
-        · exact β.property i (by omega)
+        · exact β.2 i (by omega)
         · have : i = Fin.last (k+1) := by
             apply Fin.ext; rw [Fin.val_last]; omega
           rw [this]; exact hmem
-      have hne : ∀ i, β.val.toOrderHom i ≠ Fin.last (k+1) := by
+      have hne : ∀ i, β.1.toOrderHom i ≠ Fin.last (k+1) := by
         intro i hcon
         apply hlast
         simp only [imageFinset, Finset.mem_image, Finset.mem_univ, true_and]
         exact ⟨i, hcon⟩
       set α₀fun : Fin (n.unop.len + 1) → Fin (k + 1) :=
-        fun i => (β.val.toOrderHom i).castPred (hne i) with hα₀fun
+        fun i => (β.1.toOrderHom i).castPred (hne i) with hα₀fun
       have hα₀mono : Monotone α₀fun := by
         intro i j hij
         simp only [hα₀fun]
         rw [Fin.castPred_le_castPred_iff]
-        exact β.val.toOrderHom.monotone.imp hij
+        exact β.1.toOrderHom.monotone.imp hij
       set α₀ : n.unop ⟶ SimplexCategory.mk k :=
         SimplexCategory.Hom.mk ⟨α₀fun, hα₀mono⟩ with hα₀
-      have hfact : α₀ ≫ bottomIncl k = β.val := by
+      have hfact : α₀ ≫ bottomIncl k = β.1 := by
         apply SimplexCategory.Hom.ext
         apply OrderHom.ext
         funext i
         simp [hα₀, hα₀fun]
       have hα₀adm : coversBelow k α₀ :=
-        (coversBelow_comp_bottomIncl_iff k α₀).1 (hfact ▸ β.property)
+        (coversBelow_comp_bottomIncl_iff k α₀).1 (hfact ▸ β.2)
       rw [Finset.sum_eq_single (⟨α₀, hα₀adm⟩ : {α : n.unop ⟶ SimplexCategory.mk k // coversBelow k
           α})]
       · rw [ite_eq_left (by rw [hfact]), Category.id_comp]
@@ -629,17 +629,16 @@ theorem emIota_retractionApp_id (A : 𝒜) (k : ℕ) (n : SimplexCategoryᵒᵖ)
   have key : (biproduct.matrix fun (α : {α : n.unop ⟶ SimplexCategory.mk k // coversBelow k α})
       (α' : {α : n.unop ⟶ SimplexCategory.mk k // coversBelow k α}) =>
       ∑ x : {α : n.unop ⟶ SimplexCategory.mk (k + 1) // coversBelow k α},
-        (if (x:n.unop ⟶ SimplexCategory.mk (k+1)) = α.val ≫ bottomIncl k then (𝟙 A) else (0:A⟶A)) ≫
-          (if (x:n.unop ⟶ SimplexCategory.mk (k+1)) = α'.val ≫
-              bottomIncl k then (𝟙 A) else (0:A⟶A)))
+        (if (x:n.unop ⟶ SimplexCategory.mk (k+1)) = α.1 ≫ bottomIncl k then (𝟙 A) else (0:A⟶A)) ≫
+          (if (x:n.unop ⟶ SimplexCategory.mk (k+1)) = α'.1 ≫ bottomIncl k then (𝟙 A) else (0:A⟶A)))
       = biproduct.matrix (fun a b : {α : n.unop ⟶ SimplexCategory.mk k // coversBelow k α} =>
           if b = a then 𝟙 A else (0 : A ⟶ A)) := by
     congr 1
     ext α α'
-    have hadm : coversBelow k (α.val ≫ bottomIncl k) :=
-      (coversBelow_comp_bottomIncl_iff k α.val).2 α.property
-    rw [subtype_indicator_sum (coversBelow k) A A (α.val ≫ bottomIncl k)
-      (fun β => if (β:n.unop ⟶ SimplexCategory.mk (k+1)) = α'.val ≫ bottomIncl k
+    have hadm : coversBelow k (α.1 ≫ bottomIncl k) :=
+      (coversBelow_comp_bottomIncl_iff k α.1).2 α.2
+    rw [subtype_indicator_sum (coversBelow k) A A (α.1 ≫ bottomIncl k)
+      (fun β => if (β:n.unop ⟶ SimplexCategory.mk (k+1)) = α'.1 ≫ bottomIncl k
         then (𝟙 A) else (0:A⟶A))]
     rw [dite_eq_left hadm]
     by_cases h : α' = α
@@ -658,18 +657,18 @@ theorem sectionApp_emPi_id (A : 𝒜) (k : ℕ) (n : SimplexCategoryᵒᵖ) :
       (γ : {α : n.unop ⟶ SimplexCategory.mk (k + 1) // coversBelow (k + 1) α})
       (γ' : {α : n.unop ⟶ SimplexCategory.mk (k + 1) // coversBelow (k + 1) α}) =>
       ∑ x : {α : n.unop ⟶ SimplexCategory.mk (k + 1) // coversBelow k α},
-        (if (x:n.unop ⟶ SimplexCategory.mk (k+1)) = γ.val then (𝟙 A) else (0:A⟶A)) ≫
-          (if γ'.val = (x:n.unop ⟶ SimplexCategory.mk (k+1)) ≫ 𝟙 _ then (𝟙 A) else (0:A⟶A)))
+        (if (x:n.unop ⟶ SimplexCategory.mk (k+1)) = γ.1 then (𝟙 A) else (0:A⟶A)) ≫
+          (if γ'.1 = (x:n.unop ⟶ SimplexCategory.mk (k+1)) ≫ 𝟙 _ then (𝟙 A) else (0:A⟶A)))
       = biproduct.matrix
           (fun a b : {α : n.unop ⟶ SimplexCategory.mk (k + 1) // coversBelow (k + 1) α} =>
             if b = a then 𝟙 A else (0 : A ⟶ A)) := by
     congr 1
     ext γ γ'
-    have hadm : coversBelow k γ.val := by
+    have hadm : coversBelow k γ.1 := by
       intro i hi
-      exact γ.property i (by omega)
-    rw [subtype_indicator_sum (coversBelow k) A A γ.val
-      (fun β => if γ'.val = (β:n.unop ⟶ SimplexCategory.mk (k+1)) ≫ 𝟙 _
+      exact γ.2 i (by omega)
+    rw [subtype_indicator_sum (coversBelow k) A A γ.1
+      (fun β => if γ'.1 = (β:n.unop ⟶ SimplexCategory.mk (k+1)) ≫ 𝟙 _
         then (𝟙 A) else (0:A⟶A))]
     rw [dite_eq_left hadm]
     rw [Category.comp_id]

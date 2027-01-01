@@ -113,18 +113,18 @@ private lemma exists_nonzero_nilpotent_fraction_lift {R B K : Type*}
   obtain ⟨⟨b, c⟩, hcb⟩ := IsLocalizedModule.surj (nonZeroDivisors R) g a
   have hcb' : (c : R) • a = g b := by
     simpa only [Submonoid.smul_def] using hcb
-  have hc : c.val ≠ 0 := nonZeroDivisors.ne_zero c.property
-  have hcK : algebraMap R K c.val ≠ 0 := fun he =>
+  have hc : c.1 ≠ 0 := nonZeroDivisors.ne_zero c.2
+  have hcK : algebraMap R K c.1 ≠ 0 := fun he =>
     hc (IsFractionRing.injective R K (by simp at he))
-  have hsc : c.val • a = (algebraMap R K c.val) • a :=
-    (IsScalarTower.algebraMap_smul K c.val a).symm
+  have hsc : c.1 • a = (algebraMap R K c.1) • a :=
+    (IsScalarTower.algebraMap_smul K c.1 a).symm
   have hnil : IsNilpotent (g b) := by
     obtain ⟨n, hn⟩ := ha
     refine ⟨n, ?_⟩
     rw [← hcb', hsc, smul_pow, hn, smul_zero]
   have hne : g b ≠ 0 := by
     intro hb
-    have hzero : (algebraMap R K c.val) • a = 0 := by
+    have hzero : (algebraMap R K c.1) • a = 0 := by
       rw [← hsc, hcb', hb]
     exact ha0 ((smul_eq_zero.mp hzero).resolve_left hcK)
   refine ⟨b, ?_, hne⟩
@@ -142,10 +142,10 @@ private lemma exists_nonzero_scalar_annihilating_power {R B K : Type*}
     simpa only [Algebra.TensorProduct.includeRight_apply] using hnil
   obtain ⟨n, hn⟩ := hnil'
   have heq : g (b ^ n) = g 0 := by
-    change Algebra.TensorProduct.includeRight (R := R) (A := K) (B := B) (b ^ n) = _
+    show Algebra.TensorProduct.includeRight (R := R) (A := K) (B := B) (b ^ n) = _
     rw [map_pow, hn, map_zero]
   obtain ⟨c, hc⟩ := (IsLocalizedModule.eq_iff_exists (nonZeroDivisors R) g).mp heq
-  exact ⟨c.val, nonZeroDivisors.ne_zero c.property, n,
+  exact ⟨c.1, nonZeroDivisors.ne_zero c.2, n,
     by simpa [Submonoid.smul_def, Algebra.smul_def] using hc⟩
 
 private lemma no_nonzero_scalar_annihilator_of_tmul_ne_zero {R B K : Type*}
@@ -186,8 +186,8 @@ private lemma algebraMap_ne_zero_away_of_no_scalar_annihilator
   obtain ⟨c, hc⟩ :=
     (IsLocalizedModule.eq_iff_exists
       (Algebra.algebraMapSubmonoid B (Submonoid.powers f)) g).mp hg
-  have hc' : c.val * b = 0 := by simpa [Submonoid.smul_def, Algebra.smul_def] using hc
-  obtain ⟨r, hr, hrc⟩ := (Submonoid.mem_map).mp c.property
+  have hc' : c.1 * b = 0 := by simpa [Submonoid.smul_def, Algebra.smul_def] using hc
+  obtain ⟨r, hr, hrc⟩ := (Submonoid.mem_map).mp c.2
   obtain ⟨n, hn⟩ := (Submonoid.mem_powers_iff r f).mp hr
   rw [← hrc, ← hn] at hc'
   exact hno (f ^ n) (pow_ne_zero _ hf) (by simpa using hc')
@@ -234,10 +234,10 @@ private theorem mulLiftOfAnnihilator_apply {R B : Type*} [CommRing R] [CommRing 
   let f : B →ₗ[B] B := LinearMap.mulLeft B h
   have hI : I ≤ f.ker := by
     intro x hx
-    change h * x = 0
+    show h * x = 0
     rw [mul_comm]
     exact (Submodule.mem_annihilator_span_singleton h x).mp hx
-  change (I.liftQ f hI) (Submodule.Quotient.mk x) = h * x
+  show (I.liftQ f hI) (Submodule.Quotient.mk x) = h * x
   rw [Submodule.liftQ_apply]
   simp [f, LinearMap.mulLeft]
 
@@ -274,7 +274,7 @@ private lemma mulLiftOfAnnihilator_shortExact {R B : Type*} [CommRing R] [CommRi
     · rintro x ⟨c, rfl⟩
       obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective c
       rw [mulLiftOfAnnihilator_apply]
-      change h * b ∈ J.mkQ.ker
+      show h * b ∈ J.mkQ.ker
       rw [J.ker_mkQ]
       exact (Ideal.mem_span_singleton).2 (dvd_mul_of_dvd_left (dvd_refl h) b)
   · exact J.mkQ_surjective
@@ -331,16 +331,16 @@ private lemma not_isReduced_fiber_of_freeAway
   let q : Bf →ₗ[Rf] Df := (q₀.baseChange Sf).restrictScalars Rf
   have hseq := mulLiftOfAnnihilator_shortExact (R := B) h
   have hi : Function.Injective i := by
-    change Function.Injective (i₀.baseChange Sf)
-    rw [LinearMap.baseChange_eq_lTensor]
+    show Function.Injective (i₀.baseChange Sf)
+    rw [LinearMap.baseChange_eq_ltensor]
     exact Module.Flat.lTensor_preserves_injective_linearMap i₀ hseq.1
   have hExact : Function.Exact i q := by
-    change Function.Exact (i₀.baseChange Sf) (q₀.baseChange Sf)
-    rw [LinearMap.baseChange_eq_lTensor, LinearMap.baseChange_eq_lTensor]
+    show Function.Exact (i₀.baseChange Sf) (q₀.baseChange Sf)
+    rw [LinearMap.baseChange_eq_ltensor, LinearMap.baseChange_eq_ltensor]
     exact Module.Flat.lTensor_exact Sf hseq.2.1
   have hsurj : Function.Surjective q := by
-    change Function.Surjective (q₀.baseChange Sf)
-    rw [LinearMap.baseChange_eq_lTensor]
+    show Function.Surjective (q₀.baseChange Sf)
+    rw [LinearMap.baseChange_eq_ltensor]
     exact LinearMap.lTensor_surjective Sf hseq.2.2
   have : Module.Free Rf Cf := hC.2.2.2
   have : Module.Free Rf Df := hD.2.2.2
@@ -435,7 +435,7 @@ private lemma spec_away_square_isPullback {R B : Type u} [CommRing R] [CommRing 
     Scheme.Spec.mapIso eBA.toRingEquiv.symm.toCommRingCatIso.op ≪≫ (pullbackSpecIso R B Rf).symm
   have hbase (x : R) : algebraMap B Bf (algebraMap R B x) =
       algebraMap Rf Bf (algebraMap R Rf x) := by
-    change Algebra.TensorProduct.includeRight (algebraMap R B x) = _
+    show Algebra.TensorProduct.includeRight (algebraMap R B x) = _
     rw [Algebra.TensorProduct.includeRight_apply, Algebra.TensorProduct.algebraMap_apply]
     calc
       (1 : Sf) ⊗ₜ[B] algebraMap R B x =
@@ -453,14 +453,14 @@ private lemma spec_away_square_isPullback {R B : Type u} [CommRing R] [CommRing 
   have hsq : CommSq jX F' F jY := ⟨by
     rw [← Spec.map_comp, ← Spec.map_comp]
     exact congrArg Spec.map (CommRingCat.hom_ext (RingHom.ext hbase))⟩
-  change IsPullback jX F' F jY
+  show IsPullback jX F' F jY
   refine IsPullback.of_iso_pullback hsq e ?_ ?_
   all_goals
     simp only [e, Iso.trans_hom, Iso.symm_hom]
     rw [Category.assoc]
     first | rw [pullbackSpecIso_inv_fst] | rw [pullbackSpecIso_inv_snd]
     simp only [Functor.mapIso_hom, Iso.op_hom]
-    change Scheme.Spec.map _ ≫ Scheme.Spec.map _ = Scheme.Spec.map _
+    show Scheme.Spec.map _ ≫ Scheme.Spec.map _ = Scheme.Spec.map _
     rw [← Scheme.Spec.map_comp]
     apply congrArg Scheme.Spec.map
     apply Quiver.Hom.unop_inj
@@ -469,7 +469,7 @@ private lemma spec_away_square_isPullback {R B : Type u} [CommRing R] [CommRing 
     exact eBA.symm.commutes b
   · apply IsLocalization.ringHom_ext (Submonoid.powers f)
     ext x
-    change eBA.toRingEquiv.symm (algebraMap Rf T (algebraMap R Rf x)) =
+    show eBA.toRingEquiv.symm (algebraMap Rf T (algebraMap R Rf x)) =
       algebraMap Rf Bf (algebraMap R Rf x)
     rw [← IsScalarTower.algebraMap_apply R Rf T, IsScalarTower.algebraMap_apply R B T]
     exact (eBA.symm.commutes (algebraMap R B x)).trans (hbase x)
@@ -523,7 +523,7 @@ private lemma exists_open_forall_not_isReduced_fiber_affine
     simpa [Rf, Sf, Bf, F, F', jX, jY] using
       (spec_away_square_isPullback (R := R) (B := B) a)
   let W : (Spec (.of R)).Opens := jY.opensRange
-  refine ⟨W, W.is_open', ?_, ?_⟩
+  refine ⟨W, W.2, ?_, ?_⟩
   · have : IsDomain Rf := IsLocalization.Away.isDomain (S := Rf) ha
     exact ⟨jY (genericPoint (Spec (.of Rf))), ⟨_, rfl⟩⟩
   · intro y hy
@@ -565,14 +565,14 @@ private lemma exists_open_forall_not_isReduced_fiber_spec_target
     (HasRingHomProperty.Spec_iff (P := @LocallyOfFiniteType)).mp inferInstance
   have hφnr : ¬ IsReduced ((Spec.map (CommRingCat.ofHom (algebraMap R S))).fiber
       (genericPoint (Spec R))) := by
-    change ¬ IsReduced ((Spec.map φ).fiber (genericPoint (Spec R)))
+    show ¬ IsReduced ((Spec.map φ).fiber (genericPoint (Spec R)))
     exact hφ ▸ hi
   obtain ⟨V, hVo, hVne, hV⟩ :=
     exists_open_forall_not_isReduced_fiber_affine (R := R) (B := S) hφnr
   refine ⟨V, hVo, hVne, ?_⟩
   intro y hy hred
   apply hV y hy
-  change IsReduced ((Spec.map φ).fiber y)
+  show IsReduced ((Spec.map φ).fiber y)
   rw [hφ]
   exact isReduced_fiber_comp (X.affineCover.f i) f y
 
@@ -644,7 +644,7 @@ theorem geometricallyReduced_fiber_set_eq_preimage_of_isPullback
     {y' : Y' | GeometricallyReduced (f'.fiberToSpecResidueField y')} =
       g ⁻¹' {y : Y | GeometricallyReduced (f.fiberToSpecResidueField y)} := by
   ext y'
-  change GeometricallyReduced (f'.fiberToSpecResidueField y') ↔
+  show GeometricallyReduced (f'.fiberToSpecResidueField y') ↔
     GeometricallyReduced (f.fiberToSpecResidueField (g y'))
   let : Algebra (Y.residueField (g y')) (Y'.residueField y') :=
     (g.residueFieldMap y').hom.toAlgebra

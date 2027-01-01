@@ -105,7 +105,7 @@ private theorem exists_open_fibers_disjoint_of_generic_disjoint {X Y : Scheme.{u
   have : PreirreducibleSpace Y := ⟨by simpa using hη.isIrreducible.isPreirreducible⟩
   have : IrreducibleSpace Y := ⟨⟨η⟩⟩
   have hηgp : η ∈ genericPoints Y := by
-    change closure ({η} : Set Y) ∈ irreducibleComponents Y
+    show closure ({η} : Set Y) ∈ irreducibleComponents Y
     rw [show closure ({η} : Set Y) = Set.univ from hη.def, irreducibleComponents_eq_singleton]
     simp
   have hηg : η ∉ Set.range g := by
@@ -120,7 +120,7 @@ private theorem exists_open_fibers_disjoint_of_generic_disjoint {X Y : Scheme.{u
   obtain ⟨t, ht⟩ := (hmem (f.fiberι y z)).2 ⟨hzA, hzB⟩
   have htg : g t = y := by simpa [g] using (congrArg f ht).trans (f.apply_fiberι y z)
   have htV : t ∈ g ⁻¹ᵁ V := by
-    change g t ∈ V
+    show g t ∈ V
     rwa [htg]
   rw [hpre] at htV
   exact (Opens.mem_bot.mp htV).elim
@@ -165,9 +165,9 @@ private theorem exists_open_natCard_fiber_components_ge_of_partition {X Y : Sche
   let I : ι → X.IdealSheafData := fun i => componentClosureSubscheme f η (C i)
   let Z : ι → Set X := fun i => ((I i).support : Set X)
   have hZeq : ∀ i, Z i = closure (f.fiberι η '' C i) := fun i => by
-    change ((componentClosureSubscheme f η (C i)).support : Set X) = _
+    show ((componentClosureSubscheme f η (C i)).support : Set X) = _
     rw [componentClosureSubscheme_support]
-  have hZclosed : ∀ i, IsClosed (Z i) := fun i => (I i).support.isClosed'
+  have hZclosed : ∀ i, IsClosed (Z i) := fun i => (I i).support.2
   have hZgeneric : ∀ i, f.fiberι η ⁻¹' Z i = C i := fun i =>
     componentClosureSubscheme_preimage_support f η (C i) (hCclosed i)
   obtain ⟨Vcover, hVcoverOpen, hVcoverNonempty, hVcover⟩ :=
@@ -186,7 +186,7 @@ private theorem exists_open_natCard_fiber_components_ge_of_partition {X Y : Sche
     obtain ⟨W, hηW, hW⟩ := exists_open_fibers_disjoint_of_generic_disjoint f η hη
       (Z p.1) (Z p.2) (hZclosed p.1) (hZclosed p.2)
       (by simpa only [hZgeneric] using hCdisjoint p.1 p.2 hp)
-    exact ⟨(W : Set Y), W.is_open', hηW, fun _ y hy => hW y hy⟩
+    exact ⟨(W : Set Y), W.2, hηW, fun _ y hy => hW y hy⟩
   choose W hWOpen hηW hWDisjoint using hpair
   refine ⟨(Vcover ∩ ⋂ i, Vi i) ∩ ⋂ p : ι × ι, W p, ?_, ⟨η, ?_⟩, ?_⟩
   · exact (hVcoverOpen.inter (isOpen_iInter_of_finite hViOpen)).inter
@@ -217,7 +217,7 @@ theorem exists_open_natCard_connectedComponents_fiber_ge {X Y : Scheme.{u}} (f :
   have hCcover : ∀ x : f.fiber η, ∃ c, x ∈ C c := by
     intro x
     refine ⟨ConnectedComponents.mk x, ?_⟩
-    change x ∈ connectedComponent (rep (ConnectedComponents.mk x))
+    show x ∈ connectedComponent (rep (ConnectedComponents.mk x))
     rw [ConnectedComponents.coe_eq_coe.mp (hrep (ConnectedComponents.mk x))]
     exact mem_connectedComponent
   have hCdisjoint : ∀ c d, c ≠ d → Disjoint (C c) (C d) := by

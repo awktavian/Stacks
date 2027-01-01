@@ -98,15 +98,15 @@ private theorem flatPullbackMap_id {Y : D.Ambient} (sY : Y ⟶ D.space) (hY : D.
   have hmult : ∀ W T : IntegralClosedSubspace D.site D.base D.base_mem Y,
       flatPullbackMult D sY hY sY hY (𝟙 Y) (Category.id_comp sY) 0 hfl hr W T =
         integralCycleCoeff D W T := fun W T => by
-    change cycleCoeffOfClosedSubspace D sY hY (W.subspace.preimage (𝟙 Y)) _ _
+    show cycleCoeffOfClosedSubspace D sY hY (W.subspace.preimage (𝟙 Y)) _ _
       (canonicalGeometricPoint D.site D.base D.base_mem _) T = _
     rw [cycleCoeffOfClosedSubspace_eq_of_subfunctor_eq D sY hY _ _ W.isClosedSubspace
         (Subfunctor.preimage_id _),
       cycleCoeffOfClosedSubspace_integralClosedSubspace D sY hY W _ (by simp)]
   refine Subtype.ext (funext fun T => ?_)
   rw [flatPullbackMap_apply, finsum_eq_single _ T fun W hW => by
-      rw [hmult, integralCycleCoeff, ite_eq_right (Ne.symm hW), mul_zero],
-    hmult, integralCycleCoeff, ite_eq_left rfl, mul_one]
+      rw [hmult, integralCycleCoeff, if_neg (Ne.symm hW), mul_zero],
+    hmult, integralCycleCoeff, if_pos rfl, mul_one]
 
 /-- **Stacks 0EQR at a representative, into an arbitrary degree.**  The form of
 `AlgebraicGeometry.Space.chowClassCanonical_flatPullbackMap_firstChernCapCycleMap` whose target
@@ -392,7 +392,7 @@ private theorem chowClassCanonical_properCyclePushforward_firstChernCapCycleMap_
     (hqB : q.hom ≫ sQ = sP) (hq : IsProper D.site D.base D.base_mem q.hom)
     (i : (⟨Q, hQ.1⟩ : AlgebraicSpaces D.site D.base D.base_mem) ⟶ R) (f : R ⟶ T)
     (f' : (⟨P, hP.1⟩ : AlgebraicSpaces D.site D.base D.base_mem) ⟶ T)
-    (hcomp : (q ≫ i) ≫ f = f') (L : Modules.{u, u} D.site D.base D.base_mem T.obj T.property)
+    (hcomp : (q ≫ i) ≫ f = f') (L : Modules.{u, u} D.site D.base D.base_mem T.1 T.2)
     (hL : IsInvertibleModule T L) (k : ℤ) (y : CycleGroup D sP (k + 1)) :
     chowClassCanonical.{u + 1} D sQ hQ k
         (properCyclePushforward D sP hP sQ hQ hqB hq.2.1.2 k
@@ -484,33 +484,33 @@ local notation "h𝔼'" => isGood_vanishingLocus D (pullback.fst (𝟙 X) g ≫ 
 With `g₀ : E' ⟶ D'` the projection of Stacks 0ER3, `iso_*(e''_* w) = g₀^* w` for every cycle `w`
 on `D'`, where `e'' : D' ≅ X''`. -/
 private theorem properCyclePushforward_iso_firstChernBivariantTestIso
-    (hXd : D.IsGood (pullback.fst (𝟙 X) ((𝔻).val.ι ≫ g) ≫ sX))
-    (iso : pullback (𝟙 X) ((𝔻).val.ι ≫ g) ≅ (𝔼').val.toFunctor)
-    (hbase : iso.hom ≫ ((𝔼').val.ι ≫ pullback.fst (𝟙 X) g ≫ sX) =
-      pullback.fst (𝟙 X) ((𝔻).val.ι ≫ g) ≫ sX)
+    (hXd : D.IsGood (pullback.fst (𝟙 X) ((𝔻).1.ι ≫ g) ≫ sX))
+    (iso : pullback (𝟙 X) ((𝔻).1.ι ≫ g) ≅ (𝔼').1.toFunctor)
+    (hbase : iso.hom ≫ ((𝔼').1.ι ≫ pullback.fst (𝟙 X) g ≫ sX) =
+      pullback.fst (𝟙 X) ((𝔻).1.ι ≫ g) ≫ sX)
     (hisoProper : IsProper D.site D.base D.base_mem iso.hom)
-    (g₀ : (𝔼').val.toFunctor ⟶ (𝔻).val.toFunctor)
-    (hab : iso.hom ≫ g₀ = pullback.snd (𝟙 X) ((𝔻).val.ι ≫ g))
-    (hg₀B : g₀ ≫ (𝔻).val.ι ≫ g ≫ sX = (𝔼').val.ι ≫ pullback.fst (𝟙 X) g ≫ sX)
+    (g₀ : (𝔼').1.toFunctor ⟶ (𝔻).1.toFunctor)
+    (hab : iso.hom ≫ g₀ = pullback.snd (𝟙 X) ((𝔻).1.ι ≫ g))
+    (hg₀B : g₀ ≫ (𝔻).1.ι ≫ g ≫ sX = (𝔼').1.ι ≫ pullback.fst (𝟙 X) g ≫ sX)
     (hg₀f : IsFlat D.site D.base D.base_mem g₀)
     (hg₀r : HasRelativeDimension 0 D.site D.base D.base_mem g₀) (k : ℤ)
-    (w : CycleGroup D ((𝔻).val.ι ≫ g ≫ sX) k) :
-    properCyclePushforward D (pullback.fst (𝟙 X) ((𝔻).val.ι ≫ g) ≫ sX) hXd
-        ((𝔼').val.ι ≫ pullback.fst (𝟙 X) g ≫ sX) h𝔼' hbase hisoProper.2.1.2 (k - 1 + 1)
+    (w : CycleGroup D ((𝔻).1.ι ≫ g ≫ sX) k) :
+    properCyclePushforward D (pullback.fst (𝟙 X) ((𝔻).1.ι ≫ g) ≫ sX) hXd
+        ((𝔼').1.ι ≫ pullback.fst (𝟙 X) g ≫ sX) h𝔼' hbase hisoProper.2.1.2 (k - 1 + 1)
         (cycleGroupDegreeCongr D _ (Int.sub_add_cancel k 1).symm
-          (properCyclePushforward D (((𝔻).val.ι ≫ g) ≫ sX) h𝔻
-            (pullback.fst (𝟙 X) ((𝔻).val.ι ≫ g) ≫ sX) hXd
-            (firstChernBivariantTestIso_hom_comp D sX ((𝔻).val.ι ≫ g))
+          (properCyclePushforward D (((𝔻).1.ι ≫ g) ≫ sX) h𝔻
+            (pullback.fst (𝟙 X) ((𝔻).1.ι ≫ g) ≫ sX) hXd
+            (firstChernBivariantTestIso_hom_comp D sX ((𝔻).1.ι ≫ g))
             (isProper_of_isIso D.site D.base D.base_mem
-              (firstChernBivariantTestIso D ((𝔻).val.ι ≫ g)).hom).2.1.2 k w)) =
-      flatPullbackMap D ((𝔼').val.ι ≫ pullback.fst (𝟙 X) g ≫ sX) h𝔼' ((𝔻).val.ι ≫ g ≫ sX) h𝔻 g₀
+              (firstChernBivariantTestIso D ((𝔻).1.ι ≫ g)).hom).2.1.2 k w)) =
+      flatPullbackMap D ((𝔼').1.ι ≫ pullback.fst (𝟙 X) g ≫ sX) h𝔼' ((𝔻).1.ι ≫ g ≫ sX) h𝔻 g₀
         hg₀B 0 hg₀f hg₀r k (k - 1 + 1) (Int.add_zero k |>.trans (Int.sub_add_cancel k 1).symm)
         w :=
   (properCyclePushforward_cycleGroupDegreeCongr D _ hXd _ h𝔼' hbase hisoProper.2.1.2
     (Int.sub_add_cancel k 1).symm _).trans <|
   (congrArg (fun x => cycleGroupDegreeCongr D _ (Int.sub_add_cancel k 1).symm
     (properCyclePushforward D _ hXd _ h𝔼' hbase hisoProper.2.1.2 k x))
-    (properCyclePushforward_firstChernBivariantTestIso D sX ((𝔻).val.ι ≫ g) h𝔻 hXd k w)).trans <|
+    (properCyclePushforward_firstChernBivariantTestIso D sX ((𝔻).1.ι ≫ g) h𝔻 hXd k w)).trans <|
   (congrArg (cycleGroupDegreeCongr D _ (Int.sub_add_cancel k 1).symm)
     (properCyclePushforward_flatPullbackMap_of_isIso D _ hXd _ h𝔼' _ h𝔻 hab
       (pullbackSnd_id_comp D sX _) hg₀B hbase hisoProper.2.1.2 0 _ _ hg₀f hg₀r k k
@@ -525,14 +525,14 @@ include hL in
 
   `[iso_*(c₁(fst''^*ℒ) ∩ y)] = [(i')^*(c₁(fst'^*ℒ) ∩ a)]`. -/
 private theorem chowClassCanonical_properCyclePushforward_firstChernCap_eq_gysin
-    (hXd : D.IsGood (pullback.fst (𝟙 X) ((𝔻).val.ι ≫ g) ≫ sX))
-    (iso : pullback (𝟙 X) ((𝔻).val.ι ≫ g) ≅ (𝔼').val.toFunctor)
-    (hbase : iso.hom ≫ ((𝔼').val.ι ≫ pullback.fst (𝟙 X) g ≫ sX) =
-      pullback.fst (𝟙 X) ((𝔻).val.ι ≫ g) ≫ sX)
+    (hXd : D.IsGood (pullback.fst (𝟙 X) ((𝔻).1.ι ≫ g) ≫ sX))
+    (iso : pullback (𝟙 X) ((𝔻).1.ι ≫ g) ≅ (𝔼').1.toFunctor)
+    (hbase : iso.hom ≫ ((𝔼').1.ι ≫ pullback.fst (𝟙 X) g ≫ sX) =
+      pullback.fst (𝟙 X) ((𝔻).1.ι ≫ g) ≫ sX)
     (hisoProper : IsProper D.site D.base D.base_mem iso.hom)
-    (hfst : iso.hom ≫ (𝔼').val.ι ≫ pullback.fst (𝟙 X) g = pullback.fst (𝟙 X) ((𝔻).val.ι ≫ g))
-    (g₀ : (𝔼').val.toFunctor ⟶ (𝔻).val.toFunctor)
-    (hsq : IsPullback g₀ (𝔼').val.ι (𝔻).val.ι (pullback.snd (𝟙 X) g))
+    (hfst : iso.hom ≫ (𝔼').1.ι ≫ pullback.fst (𝟙 X) g = pullback.fst (𝟙 X) ((𝔻).1.ι ≫ g))
+    (g₀ : (𝔼').1.toFunctor ⟶ (𝔻).1.toFunctor)
+    (hsq : IsPullback g₀ (𝔼').1.ι (𝔻).1.ι (pullback.snd (𝟙 X) g))
     (hsndf : IsFlat D.site D.base D.base_mem (pullback.snd (𝟙 X) g))
     (hsndr : HasRelativeDimension 0 D.site D.base D.base_mem (pullback.snd (𝟙 X) g))
     (hg₀f : IsFlat D.site D.base D.base_mem g₀)
@@ -542,23 +542,23 @@ private theorem chowClassCanonical_properCyclePushforward_firstChernCap_eq_gysin
     (ha : a = flatPullbackMap D (pullback.fst (𝟙 X) g ≫ sX) hX' (g ≫ sX) hY'
       (pullback.snd (𝟙 X) g) (pullbackSnd_id_comp D sX g) 0 hsndf hsndr (k + 1) (k - 1 + 1 + 1)
       ((Int.add_zero (k + 1)).trans (congrArg (· + 1) (Int.sub_add_cancel k 1).symm)) α)
-    (y : CycleGroup D (pullback.fst (𝟙 X) ((𝔻).val.ι ≫ g) ≫ sX) (k - 1 + 1))
-    (hy : properCyclePushforward D (pullback.fst (𝟙 X) ((𝔻).val.ι ≫ g) ≫ sX) hXd
-        ((𝔼').val.ι ≫ pullback.fst (𝟙 X) g ≫ sX) h𝔼' hbase hisoProper.2.1.2 (k - 1 + 1) y =
-      flatPullbackMap D ((𝔼').val.ι ≫ pullback.fst (𝟙 X) g ≫ sX) h𝔼' ((𝔻).val.ι ≫ g ≫ sX) h𝔻 g₀
+    (y : CycleGroup D (pullback.fst (𝟙 X) ((𝔻).1.ι ≫ g) ≫ sX) (k - 1 + 1))
+    (hy : properCyclePushforward D (pullback.fst (𝟙 X) ((𝔻).1.ι ≫ g) ≫ sX) hXd
+        ((𝔼').1.ι ≫ pullback.fst (𝟙 X) g ≫ sX) h𝔼' hbase hisoProper.2.1.2 (k - 1 + 1) y =
+      flatPullbackMap D ((𝔼').1.ι ≫ pullback.fst (𝟙 X) g ≫ sX) h𝔼' ((𝔻).1.ι ≫ g ≫ sX) h𝔻 g₀
         (comp_structure_of_isPullback D (g ≫ sX) (pullback.fst (𝟙 X) g ≫ sX)
           (pullbackSnd_id_comp D sX g) hsq) 0 hg₀f hg₀r k (k - 1 + 1)
         (Int.add_zero k |>.trans (Int.sub_add_cancel k 1).symm)
         (gysinCycleMap D (g ≫ sX) 𝔻 h𝔻 k (sectionGysinRule D (g ≫ sX) hY' M t k hM) α)) :
-    chowClassCanonical.{u + 1} D ((𝔼').val.ι ≫ pullback.fst (𝟙 X) g ≫ sX) h𝔼' (k - 1)
-        (properCyclePushforward D (pullback.fst (𝟙 X) ((𝔻).val.ι ≫ g) ≫ sX) hXd
-          ((𝔼').val.ι ≫ pullback.fst (𝟙 X) g ≫ sX) h𝔼' hbase hisoProper.2.1.2 (k - 1)
+    chowClassCanonical.{u + 1} D ((𝔼').1.ι ≫ pullback.fst (𝟙 X) g ≫ sX) h𝔼' (k - 1)
+        (properCyclePushforward D (pullback.fst (𝟙 X) ((𝔻).1.ι ≫ g) ≫ sX) hXd
+          ((𝔼').1.ι ≫ pullback.fst (𝟙 X) g ≫ sX) h𝔼' hbase hisoProper.2.1.2 (k - 1)
           (firstChernCapCycleMap D _ hXd (k - 1) (canonicalFirstChernRule D _ hXd
             ((modulePullback D.site D.base D.base_mem
-              (firstChernBivariantFst D sX hX ((𝔻).val.ι ≫ g) hXd)).obj L)
-            (modulePullbackInvertible (firstChernBivariantFst D sX hX ((𝔻).val.ι ≫ g) hXd) L hL)
+              (firstChernBivariantFst D sX hX ((𝔻).1.ι ≫ g) hXd)).obj L)
+            (modulePullbackInvertible (firstChernBivariantFst D sX hX ((𝔻).1.ι ≫ g) hXd) L hL)
             (k - 1)) y)) =
-      chowClassCanonical.{u + 1} D ((𝔼').val.ι ≫ pullback.fst (𝟙 X) g ≫ sX) h𝔼' (k - 1)
+      chowClassCanonical.{u + 1} D ((𝔼').1.ι ≫ pullback.fst (𝟙 X) g ≫ sX) h𝔼' (k - 1)
         (gysinCycleMap D (pullback.fst (𝟙 X) g ≫ sX) 𝔼' h𝔼' (k - 1)
           (sectionGysinRule D (pullback.fst (𝟙 X) g ≫ sX) hX' 𝕃' 𝕤' (k - 1) h𝕃')
           (firstChernCapCycleMap D _ hX' (k - 1 + 1) (canonicalFirstChernRule D _ hX'
@@ -577,7 +577,7 @@ private theorem chowClassCanonical_properCyclePushforward_firstChernCap_eq_gysin
     ((Int.add_zero (k + 1)).trans (congrArg (· + 1) (Int.sub_add_cancel k 1).symm)) α
   rw [← ha, ← hy] at h6₀
   have h6 := congrArg (canonicalFirstChernCapCanonicalChowMap D
-    ((𝔼').val.ι ≫ pullback.fst (𝟙 X) g ≫ sX) h𝔼' (k - 1)
+    ((𝔼').1.ι ≫ pullback.fst (𝟙 X) g ≫ sX) h𝔼' (k - 1)
       (closedSubspaceRestrictSheaf D (pullback.fst (𝟙 X) g ≫ sX) hX'
         ((modulePullback D.site D.base D.base_mem (firstChernBivariantFst D sX hX g hX')).obj L)
         𝔼') hNE) h6₀
@@ -587,7 +587,7 @@ private theorem chowClassCanonical_properCyclePushforward_firstChernCap_eq_gysin
   exact chowClassCanonical_properCyclePushforward_firstChernCapCycleMap_modulePullback D
     _ hXd _ h𝔼' (ObjectProperty.homMk iso.hom) hbase hisoProper
     (closedSubspaceInclusion D.site D.base D.base_mem ⟨pullback (𝟙 X) g, hX'.1⟩ 𝔼')
-    (firstChernBivariantFst D sX hX g hX') (firstChernBivariantFst D sX hX ((𝔻).val.ι ≫ g) hXd)
+    (firstChernBivariantFst D sX hX g hX') (firstChernBivariantFst D sX hX ((𝔻).1.ι ≫ g) hXd)
     (ObjectProperty.hom_ext _ hfst) L hL (k - 1) y
 
 /-- **Stacks 0ERJ (3) for the cap operation of Stacks 0ERM: compatibility with the refined Gysin
@@ -603,28 +603,28 @@ refined Gysin maps of Stacks 0ER1.  This is the shape of the field `gysin_natura
 0ERJ at `f = 𝟙 X` and `p = 1`, with the transport of `CH_{k-1+1}` to `CH_{k+1-1}` written on Chow
 groups (`AlgebraicGeometry.Space.chowGroupCanonicalDegreeCongr`). -/
 theorem firstChernBivariantCap_gysin_naturality
-    (hXd : D.IsGood (pullback.fst (𝟙 X) ((𝔻).val.ι ≫ g) ≫ sX))
-    (iso : pullback (𝟙 X) ((𝔻).val.ι ≫ g) ≅ (𝔼').val.toFunctor)
-    (hiso : iso.hom ≫ (𝔼').val.ι = bivariantBaseChangeMap D (𝟙 X) g (𝔻).val.ι)
-    (hbase : iso.hom ≫ ((𝔼').val.ι ≫ pullback.fst (𝟙 X) g ≫ sX) =
-      pullback.fst (𝟙 X) ((𝔻).val.ι ≫ g) ≫ sX)
+    (hXd : D.IsGood (pullback.fst (𝟙 X) ((𝔻).1.ι ≫ g) ≫ sX))
+    (iso : pullback (𝟙 X) ((𝔻).1.ι ≫ g) ≅ (𝔼').1.toFunctor)
+    (hiso : iso.hom ≫ (𝔼').1.ι = bivariantBaseChangeMap D (𝟙 X) g (𝔻).1.ι)
+    (hbase : iso.hom ≫ ((𝔼').1.ι ≫ pullback.fst (𝟙 X) g ≫ sX) =
+      pullback.fst (𝟙 X) ((𝔻).1.ι ≫ g) ≫ sX)
     (hisoProper : IsProper D.site D.base D.base_mem iso.hom) (k : ℤ)
     (α : CycleGroup D (g ≫ sX) (k + 1)) :
     ∃ (β : CycleGroup D (pullback.fst (𝟙 X) g ≫ sX) (k - 1 + 1))
-      (γ : CycleGroup D (pullback.fst (𝟙 X) ((𝔻).val.ι ≫ g) ≫ sX) (k - 1)),
+      (γ : CycleGroup D (pullback.fst (𝟙 X) ((𝔻).1.ι ≫ g) ≫ sX) (k - 1)),
       firstChernBivariantCap D sX hX L hL g hY' hX' (k + 1)
           (chowClassCanonical.{u + 1} D (g ≫ sX) hY' (k + 1) α) =
         chowGroupCanonicalDegreeCongr D (pullback.fst (𝟙 X) g ≫ sX) hX'
           ((Int.sub_add_cancel k 1).trans (Int.add_sub_cancel k 1).symm)
           (chowClassCanonical.{u + 1} D (pullback.fst (𝟙 X) g ≫ sX) hX' (k - 1 + 1) β) ∧
-      firstChernBivariantCap D sX hX L hL ((𝔻).val.ι ≫ g) h𝔻 hXd k
-          (chowClassCanonical.{u + 1} D ((𝔻).val.ι ≫ g ≫ sX) h𝔻 k
+      firstChernBivariantCap D sX hX L hL ((𝔻).1.ι ≫ g) h𝔻 hXd k
+          (chowClassCanonical.{u + 1} D ((𝔻).1.ι ≫ g ≫ sX) h𝔻 k
             (gysinCycleMap D (g ≫ sX) 𝔻 h𝔻 k (sectionGysinRule D (g ≫ sX) hY' M t k hM) α)) =
-        chowClassCanonical.{u + 1} D (pullback.fst (𝟙 X) ((𝔻).val.ι ≫ g) ≫ sX) hXd (k - 1) γ ∧
-      chowClassCanonical.{u + 1} D ((𝔼').val.ι ≫ pullback.fst (𝟙 X) g ≫ sX) h𝔼' (k - 1)
-          (properCyclePushforward D (pullback.fst (𝟙 X) ((𝔻).val.ι ≫ g) ≫ sX) hXd
-            ((𝔼').val.ι ≫ pullback.fst (𝟙 X) g ≫ sX) h𝔼' hbase hisoProper.2.1.2 (k - 1) γ) =
-        chowClassCanonical.{u + 1} D ((𝔼').val.ι ≫ pullback.fst (𝟙 X) g ≫ sX) h𝔼' (k - 1)
+        chowClassCanonical.{u + 1} D (pullback.fst (𝟙 X) ((𝔻).1.ι ≫ g) ≫ sX) hXd (k - 1) γ ∧
+      chowClassCanonical.{u + 1} D ((𝔼').1.ι ≫ pullback.fst (𝟙 X) g ≫ sX) h𝔼' (k - 1)
+          (properCyclePushforward D (pullback.fst (𝟙 X) ((𝔻).1.ι ≫ g) ≫ sX) hXd
+            ((𝔼').1.ι ≫ pullback.fst (𝟙 X) g ≫ sX) h𝔼' hbase hisoProper.2.1.2 (k - 1) γ) =
+        chowClassCanonical.{u + 1} D ((𝔼').1.ι ≫ pullback.fst (𝟙 X) g ≫ sX) h𝔼' (k - 1)
           (gysinCycleMap D (pullback.fst (𝟙 X) g ≫ sX) 𝔼' h𝔼' (k - 1)
             (sectionGysinRule D (pullback.fst (𝟙 X) g ≫ sX) hX' 𝕃' 𝕤' (k - 1) h𝕃') β) := by
   have he' := isProper_of_isIso D.site D.base D.base_mem (firstChernBivariantTestIso D g).hom
@@ -643,11 +643,11 @@ theorem firstChernBivariantCap_gysin_naturality
     (pullback.fst (𝟙 X) g ≫ sX) hX' (ObjectProperty.homMk (pullback.snd (𝟙 X) g)) M t hM
   have hg₀ := isFlat_and_hasRelativeDimension_gysinPullbackProjection D (g ≫ sX) hY'
     (pullback.fst (𝟙 X) g ≫ sX) hX' (pullbackSnd_id_comp D sX g) 0 hsndf hsndr M t hsq
-  have hab : iso.hom ≫ g₀ = pullback.snd (𝟙 X) ((𝔻).val.ι ≫ g) := by
-    rw [← cancel_mono (𝔻).val.ι, Category.assoc, hsq.w, ← Category.assoc, hiso]
+  have hab : iso.hom ≫ g₀ = pullback.snd (𝟙 X) ((𝔻).1.ι ≫ g) := by
+    rw [← cancel_mono (𝔻).1.ι, Category.assoc, hsq.w, ← Category.assoc, hiso]
     simp
-  have hfst : iso.hom ≫ (𝔼').val.ι ≫ pullback.fst (𝟙 X) g =
-      pullback.fst (𝟙 X) ((𝔻).val.ι ≫ g) := by
+  have hfst : iso.hom ≫ (𝔼').1.ι ≫ pullback.fst (𝟙 X) g =
+      pullback.fst (𝟙 X) ((𝔻).1.ι ≫ g) := by
     rw [← Category.assoc, hiso]
     simp
   have hy := properCyclePushforward_iso_firstChernBivariantTestIso D sX g hY' hX' M t hXd iso
@@ -663,7 +663,7 @@ theorem firstChernBivariantCap_gysin_naturality
         ((Int.sub_add_cancel k 1).trans (Int.add_sub_cancel k 1).symm)
         (congrArg (· + 1) ((Int.sub_add_cancel k 1).trans (Int.add_sub_cancel k 1).symm)),
       cycleGroupDegreeCongr_cycleGroupDegreeCongr]
-  · exact firstChernBivariantCap_chowClassCanonical D sX hX L hL ((𝔻).val.ι ≫ g) h𝔻 hXd k _
+  · exact firstChernBivariantCap_chowClassCanonical D sX hX L hL ((𝔻).1.ι ≫ g) h𝔻 hXd k _
 
 end GysinNaturality
 

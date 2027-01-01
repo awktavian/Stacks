@@ -43,7 +43,7 @@ variable {A B : Type u} [CommRing A] [CommRing B] (ψ : A →+* B)
 theorem isTorsionBySet_ker_of_sq_eq_bot (hsq : RingHom.ker ψ ^ 2 = ⊥) :
     Module.IsTorsionBySet A (RingHom.ker ψ) (RingHom.ker ψ : Set A) := fun x a => by
   refine Subtype.ext ?_
-  have hmem := Ideal.mul_mem_mul a.property x.property
+  have hmem := Ideal.mul_mem_mul a.2 x.2
   rw [← pow_two, hsq, Ideal.mem_bot] at hmem
   simpa only [Submodule.coe_smul, smul_eq_mul, ZeroMemClass.coe_zero] using hmem
 
@@ -64,7 +64,7 @@ theorem squareZeroKerModule_smul (hψ : Function.Surjective ψ) (hsq : RingHom.k
   have he : (RingHom.quotientKerEquivOfSurjective hψ).symm (ψ a) = Ideal.Quotient.mk _ a :=
     (RingEquiv.symm_apply_eq _).2 (RingHom.quotientKerEquivOfSurjective_apply_mk hψ a).symm
   let := (isTorsionBySet_ker_of_sq_eq_bot ψ hsq).module
-  change (((RingHom.quotientKerEquivOfSurjective hψ).symm (ψ a) • x : RingHom.ker ψ) : A) = _
+  show (((RingHom.quotientKerEquivOfSurjective hψ).symm (ψ a) • x : RingHom.ker ψ) : A) = _
   rw [he, Module.IsTorsionBySet.mk_smul]
   rfl
 
@@ -101,7 +101,7 @@ variable (hψ : Function.Surjective ψ) (hsq : RingHom.ker ψ ^ 2 = ⊥)
 def squareZeroKerRestrict (x : RingHom.ker ψ') : RingHom.ker ψ :=
   ⟨τ x, by
     rw [RingHom.mem_ker, ← RingHom.comp_apply, hτ]
-    exact x.property⟩
+    exact x.2⟩
 
 /-- **The `B`-linear map `Ker(ψ') ⟶ Ker(ψ)` induced by `τ : A' →+* A` with `ψ ∘ τ = ψ'`.** -/
 def squareZeroKerMap : squareZeroKer ψ' hψ' hsq' ⟶ squareZeroKer ψ hψ hsq :=
@@ -109,7 +109,7 @@ def squareZeroKerMap : squareZeroKer ψ' hψ' hsq' ⟶ squareZeroKer ψ hψ hsq 
   letI := squareZeroKerModule ψ' hψ' hsq'
   ModuleCat.ofHom
     { toFun := squareZeroKerRestrict ψ ψ' τ hτ
-      map_add' := fun x y => Subtype.ext (map_add τ x.val y.val)
+      map_add' := fun x y => Subtype.ext (map_add τ x.1 y.1)
       map_smul' := fun b x => by
         obtain ⟨a, rfl⟩ := hψ' b
         refine Subtype.ext ?_
@@ -133,22 +133,22 @@ variable {A B A' B' : Type u} [CommRing A] [CommRing B] [CommRing A'] [CommRing 
 
 include hαβ in
 /-- `α` carries the kernel of `ψ` into the kernel of `ψ'`. -/
-theorem map_mem_ker_of_ringEquiv_comp_eq (x : RingHom.ker ψ) : α x.val ∈ RingHom.ker ψ' := by
+theorem map_mem_ker_of_ringEquiv_comp_eq (x : RingHom.ker ψ) : α x.1 ∈ RingHom.ker ψ' := by
   rw [RingHom.mem_ker]
-  have h := congrArg (fun f => f x.val) hαβ
+  have h := congrArg (fun f => f x.1) hαβ
   simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom] at h
-  rw [h, (RingHom.mem_ker).1 x.property, map_zero]
+  rw [h, (RingHom.mem_ker).1 x.2, map_zero]
 
 include hαβ in
 /-- `α⁻¹` carries the kernel of `ψ'` into the kernel of `ψ`, when `β` is injective. -/
 theorem symm_map_mem_ker_of_comp_eq (hβ : Function.Injective β) (y : RingHom.ker ψ') :
-    α.symm y.val ∈ RingHom.ker ψ := by
+    α.symm y.1 ∈ RingHom.ker ψ := by
   rw [RingHom.mem_ker]
   refine hβ ?_
-  have h := congrArg (fun f => f (α.symm y.val)) hαβ
+  have h := congrArg (fun f => f (α.symm y.1)) hαβ
   simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom,
     RingEquiv.apply_symm_apply] at h
-  rw [← h, (RingHom.mem_ker).1 y.property, map_zero]
+  rw [← h, (RingHom.mem_ker).1 y.2, map_zero]
 
 /-- **Transport of square-zero kernels along a commutative square.** For a commutative square
 `ψ' ∘ α = β ∘ ψ` of rings with `α` an isomorphism and `β` injective, `α` identifies the
@@ -158,7 +158,7 @@ def squareZeroKerRestrictScalarsIso (hβ : Function.Injective β) :
   letI := squareZeroKerModule ψ hψ hsq
   letI := squareZeroKerModule ψ' hψ' hsq'
   have hsmul : ∀ (b : B) (x : RingHom.ker ψ),
-      α ((b • x : RingHom.ker ψ) : A) = ((β b • (⟨α x.val, map_mem_ker_of_ringEquiv_comp_eq (ψ := ψ)
+      α ((b • x : RingHom.ker ψ) : A) = ((β b • (⟨α x.1, map_mem_ker_of_ringEquiv_comp_eq (ψ := ψ)
         (ψ' := ψ') (α := α) (β := β) hαβ x⟩ : RingHom.ker ψ') : RingHom.ker ψ') : A') :=
     fun b x => by
     obtain ⟨a, rfl⟩ := hψ b
@@ -167,15 +167,14 @@ def squareZeroKerRestrictScalarsIso (hβ : Function.Injective β) :
     rw [squareZeroKerModule_smul ψ hψ hsq, ← h, squareZeroKerModule_smul ψ' hψ' hsq', map_mul]
   let L : squareZeroKer ψ hψ hsq ≃ₗ[B]
       (ModuleCat.restrictScalars.{u} β).obj (squareZeroKer ψ' hψ' hsq') :=
-    { toFun := fun x =>
-        (show RingHom.ker ψ' from ⟨α x.val, map_mem_ker_of_ringEquiv_comp_eq (ψ := ψ)
-          (ψ' := ψ') (α := α) (β := β) hαβ x⟩)
-      map_add' := fun x y => Subtype.ext (map_add α x.val y.val)
+    { toFun := fun x => (show RingHom.ker ψ' from ⟨α x.1, map_mem_ker_of_ringEquiv_comp_eq (ψ := ψ)
+        (ψ' := ψ') (α := α) (β := β) hαβ x⟩)
+      map_add' := fun x y => Subtype.ext (map_add α x.1 y.1)
       map_smul' := fun b x => Subtype.ext (hsmul b x)
-      invFun := fun y => (show RingHom.ker ψ from ⟨α.symm (show RingHom.ker ψ' from y).val,
+      invFun := fun y => (show RingHom.ker ψ from ⟨α.symm (show RingHom.ker ψ' from y).1,
         symm_map_mem_ker_of_comp_eq (ψ := ψ) (ψ' := ψ') (α := α) (β := β) hαβ hβ y⟩)
-      left_inv := fun x => Subtype.ext (α.symm_apply_apply (show RingHom.ker ψ from x).val)
-      right_inv := fun y => Subtype.ext (α.apply_symm_apply (show RingHom.ker ψ' from y).val) }
+      left_inv := fun x => Subtype.ext (α.symm_apply_apply (show RingHom.ker ψ from x).1)
+      right_inv := fun y => Subtype.ext (α.apply_symm_apply (show RingHom.ker ψ' from y).1) }
   L.toModuleIso
 
 end Transport

@@ -325,13 +325,13 @@ subscheme and has the relative dimension at which the cycle is formed. -/
 theorem mem_range_and_relativeDimension_of_cycleAssociatedToClosedSubscheme_ne_zero
     (C : ChowSituation.{u}) {Z W : Scheme.{u}} (p : Z ⟶ C.S) [LocallyOfFiniteType p]
     (i : W ⟶ Z) [IsClosedImmersion i] (n : ℤ) (z : Z)
-    (h : (cycleAssociatedToClosedSubscheme C p i n).val z ≠ 0) :
+    (h : (cycleAssociatedToClosedSubscheme C p i n).1 z ≠ 0) :
     z ∈ Set.range i.base ∧ relativeDimension C.dimensionFunction p z = n := by
   change closedSubschemeCycleCoeff C p i n z ≠ 0 at h
   unfold closedSubschemeCycleCoeff at h
   split_ifs at h with hex
   · obtain ⟨ξ, h1, h2⟩ := hex
-    exact ⟨⟨ξ.val, h1⟩, h2⟩
+    exact ⟨⟨ξ.1, h1⟩, h2⟩
   · exact absurd rfl h
 
 /-! ### The intersection product of two cycles with reindexed components -/
@@ -485,7 +485,7 @@ end GenericPoints
 point. -/
 private theorem fundamentalCycle_apply_genericPoint {k : Type u} [Field k] {Z : Scheme.{u}}
     (p : Z ⟶ Spec (.of k)) [IsVariety k p] (d : ℕ) (hd : topologicalKrullDim Z = (d : WithBot ℕ∞)) :
-    (cycleAssociatedToClosedSubscheme (fieldChowSituation k) p (𝟙 Z) (d : ℤ)).val
+    (cycleAssociatedToClosedSubscheme (fieldChowSituation k) p (𝟙 Z) (d : ℤ)).1
       (genericPoint Z) = 1 :=
   cycleAssociatedToClosedSubscheme_isIntegral_apply_genericPoint (fieldChowSituation k) p (𝟙 Z)
     (d : ℤ) (by simpa using relativeDimension_genericPoint p d hd)
@@ -495,7 +495,7 @@ generic point. -/
 private theorem eq_genericPoint_of_cycleAssociatedToClosedSubscheme_ne_zero
     (C : ChowSituation.{u}) {Y Z : Scheme.{u}} (sY : Y ⟶ C.S) [LocallyOfFiniteType sY]
     (i : Z ⟶ Y) [IsClosedImmersion i] [IsIntegral Z] (n : ℤ) {y : Y}
-    (h : (cycleAssociatedToClosedSubscheme C sY i n).val y ≠ 0) :
+    (h : (cycleAssociatedToClosedSubscheme C sY i n).1 y ≠ 0) :
     y = i (genericPoint Z) :=
   of_not_not fun hne ↦
     h (cycleAssociatedToClosedSubscheme_isIntegral_apply_of_ne C sY i n hne)
@@ -528,8 +528,8 @@ private theorem eq_genericPoint_of_exteriorProductWeight_ne_zero (C : ChowSituat
 /-- A point at which a cycle of dimension `n` is nonzero has relative dimension `n`. -/
 private theorem relativeDimension_eq_of_cycle_apply_ne_zero (C : ChowSituation.{u})
     {X : Scheme.{u}} (f : X ⟶ C.S) [LocallyOfFiniteType f] {n : ℤ} (α : CycleGroup C f n) {x : X}
-    (hα : α.val x ≠ 0) : relativeDimension C.dimensionFunction f x = n :=
-  (mem_cyclesOfDimension_iff_forall_point C f _ α.val).1 α.property x hα
+    (hα : α.1 x ≠ 0) : relativeDimension C.dimensionFunction f x = n :=
+  (mem_cyclesOfDimension_iff_forall_point C f _ α.1).1 α.2 x hα
 
 /-! ### The cycles `α × [Y]` and `[X] × β` -/
 
@@ -543,11 +543,11 @@ theorem exteriorProduct_fundamentalCycle_apply_fstFibreGenericPoint (dY : ℕ)
     (hdY : topologicalKrullDim Y = (dY : WithBot ℕ∞)) (r : ℕ)
     (α : CycleGroup (fieldChowSituation k) sX (r : ℤ)) (x : X) :
     (exteriorProduct (fieldChowSituation k) sX sY (r : ℤ) (dY : ℤ) α
-        (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sY (𝟙 Y) (dY : ℤ))).val
-      (fstFibreGenericPoint sX sY x) = α.val x := by
+        (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sY (𝟙 Y) (dY : ℤ))).1
+      (fstFibreGenericPoint sX sY x) = α.1 x := by
   rw [exteriorProduct_apply, fst_fstFibreGenericPoint, snd_fstFibreGenericPoint,
     fundamentalCycle_apply_genericPoint sY dY hdY, mul_one]
-  by_cases hα : α.val x = 0
+  by_cases hα : α.1 x = 0
   · rw [hα, zero_mul]
   have hw := exteriorProductWeight_apply_genericPoint (fieldChowSituation k) sX sY
     ((r : ℤ) + (dY : ℤ)) x (genericPoint Y) _ (exteriorProductIdeal_genericPoint_right sX sY x)
@@ -561,11 +561,11 @@ theorem fundamentalCycle_exteriorProduct_apply_sndFibreGenericPoint (dX : ℕ)
     (hdX : topologicalKrullDim X = (dX : WithBot ℕ∞)) (s : ℕ)
     (β : CycleGroup (fieldChowSituation k) sY (s : ℤ)) (y : Y) :
     (exteriorProduct (fieldChowSituation k) sX sY (dX : ℤ) (s : ℤ)
-        (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sX (𝟙 X) (dX : ℤ)) β).val
-      (sndFibreGenericPoint sX sY y) = β.val y := by
+        (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sX (𝟙 X) (dX : ℤ)) β).1
+      (sndFibreGenericPoint sX sY y) = β.1 y := by
   rw [exteriorProduct_apply, fst_sndFibreGenericPoint, snd_sndFibreGenericPoint,
     fundamentalCycle_apply_genericPoint sX dX hdX, one_mul]
-  by_cases hβ : β.val y = 0
+  by_cases hβ : β.1 y = 0
   · rw [hβ, zero_mul]
   have hw := exteriorProductWeight_apply_genericPoint (fieldChowSituation k) sX sY
     ((dX : ℤ) + (s : ℤ)) (genericPoint X) y _ (exteriorProductIdeal_genericPoint_left sX sY y)
@@ -578,7 +578,7 @@ theorem fundamentalCycle_exteriorProduct_apply_sndFibreGenericPoint (dX : ℕ)
 theorem eq_fstFibreGenericPoint_of_exteriorProduct_fundamentalCycle_ne_zero (dY r : ℕ)
     (α : CycleGroup (fieldChowSituation k) sX (r : ℤ)) (p : (pullback sX sY : Scheme.{u}))
     (hp : (exteriorProduct (fieldChowSituation k) sX sY (r : ℤ) (dY : ℤ) α
-        (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sY (𝟙 Y) (dY : ℤ))).val p ≠ 0) :
+        (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sY (𝟙 Y) (dY : ℤ))).1 p ≠ 0) :
     p = fstFibreGenericPoint sX sY ((pullback.fst sX sY).base p) := by
   rw [exteriorProduct_apply] at hp
   obtain ⟨h12, hw⟩ := mul_ne_zero_iff.1 hp
@@ -593,7 +593,7 @@ theorem eq_fstFibreGenericPoint_of_exteriorProduct_fundamentalCycle_ne_zero (dY 
 theorem eq_sndFibreGenericPoint_of_fundamentalCycle_exteriorProduct_ne_zero (dX s : ℕ)
     (β : CycleGroup (fieldChowSituation k) sY (s : ℤ)) (q : (pullback sX sY : Scheme.{u}))
     (hq : (exteriorProduct (fieldChowSituation k) sX sY (dX : ℤ) (s : ℤ)
-        (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sX (𝟙 X) (dX : ℤ)) β).val q ≠ 0) :
+        (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sX (𝟙 X) (dX : ℤ)) β).1 q ≠ 0) :
     q = sndFibreGenericPoint sX sY ((pullback.snd sX sY).base q) := by
   rw [exteriorProduct_apply] at hq
   obtain ⟨h12, hw⟩ := mul_ne_zero_iff.1 hq
@@ -654,9 +654,9 @@ theorem snd_eq_of_exteriorProductWeight_ne_zero (x : X) (y : Y) (r s : ℕ)
         h'.symm)
   have hdimlt := topologicalKrullDim_lt_of_lt_irreducibleCloseds _ _
     hlt (by
-      change topologicalKrullDim (closure ({y'} : Set Y)) ≠ ⊤
+      show topologicalKrullDim (closure ({y'} : Set Y)) ≠ ⊤
       rw [ht]
-      exact (WithBot.coe_lt_coe.mpr (ENat.natCast_lt_top t)).ne)
+      exact (WithBot.coe_lt_coe.mpr (ENat.coe_lt_top t)).ne)
   change topologicalKrullDim (closure ({y'} : Set Y)) <
     topologicalKrullDim (closure ({y} : Set Y)) at hdimlt
   rw [ht, hsy, Nat.cast_lt] at hdimlt
@@ -688,7 +688,7 @@ theorem torFormulaSubvarietyProductTotal_fibreGenericPoints
     torFormulaSubvarietyProductTotal (fieldChowSituation k) (pullback.fst sX sY ≫ sX) hP
         ((r : ℤ) + (s : ℤ)) (fstFibreGenericPoint sX sY x) (sndFibreGenericPoint sX sY y) =
       (cycleAssociatedToClosedSubscheme (fieldChowSituation k) (pullback.fst sX sY ≫ sX)
-        (exteriorProductIdeal sX sY x y).subschemeι ((r : ℤ) + (s : ℤ))).val := by
+        (exteriorProductIdeal sX sY x y).subschemeι ((r : ℤ) + (s : ℤ))).1 := by
   set V := integralComponentAt (fstFibreGenericPoint sX sY x) with hVdef
   set W := integralComponentAt (sndFibreGenericPoint sX sY y) with hWdef
   have hV : V = (Scheme.IdealSheafData.vanishingIdeal
@@ -734,7 +734,7 @@ theorem exteriorProductWeight_eq_cycleAssociatedToClosedSubscheme (C : ChowSitua
     [LocallyOfFiniteType g] (j : ℤ) (x : X) (y : Y) (z : (pullback f g : Scheme.{u})) :
     exteriorProductWeight C f g j x y z =
       (cycleAssociatedToClosedSubscheme C (pullback.fst f g ≫ f)
-        (exteriorProductIdeal f g x y).subschemeι j).val z :=
+        (exteriorProductIdeal f g x y).subschemeι j).1 z :=
   rfl
 
 /-! ### Stacks 0B0R -/
@@ -766,13 +766,13 @@ theorem flatPullback_projections_eq_exteriorProduct (dX dY : ℕ)
     (α : CycleGroup (fieldChowSituation k) sX (r : ℤ))
     (β : CycleGroup (fieldChowSituation k) sY (s : ℤ)) :
     (flatPullback (fieldChowSituation k) (pullback.fst sX sY ≫ sX) sY (pullback.snd sX sY)
-        pullback.condition.symm dX (relativeDimension_pullbackSnd sX sY dX hdX) (s : ℤ) β).val =
+        pullback.condition.symm dX (relativeDimension_pullbackSnd sX sY dX hdX) (s : ℤ) β).1 =
       (exteriorProduct (fieldChowSituation k) sX sY (dX : ℤ) (s : ℤ)
-        (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sX (𝟙 X) (dX : ℤ)) β).val ∧
+        (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sX (𝟙 X) (dX : ℤ)) β).1 ∧
     (flatPullback (fieldChowSituation k) (pullback.fst sX sY ≫ sX) sX (pullback.fst sX sY) rfl dY
-        (relativeDimension_pullbackFst sX sY dY hdY) (r : ℤ) α).val =
+        (relativeDimension_pullbackFst sX sY dY hdY) (r : ℤ) α).1 =
       (exteriorProduct (fieldChowSituation k) sX sY (r : ℤ) (dY : ℤ) α
-        (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sY (𝟙 Y) (dY : ℤ))).val :=
+        (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sY (𝟙 Y) (dY : ℤ))).1 :=
   ⟨flatPullbackSnd_eq_fundamentalCycle_exteriorProduct (fieldChowSituation k) sX sY dX _
       (relativeDimension_genericPoint sX dX hdX) (s : ℤ) β,
     flatPullbackFst_eq_exteriorProduct_fundamentalCycle (fieldChowSituation k) sX sY dY _
@@ -788,9 +788,9 @@ theorem intersectProperly_exteriorProduct_fundamentalCycle (dX dY : ℕ)
     (β : CycleGroup (fieldChowSituation k) sY (s : ℤ)) :
     AlgebraicCycle.IntersectProperly
       (exteriorProduct (fieldChowSituation k) sX sY (r : ℤ) (dY : ℤ) α
-        (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sY (𝟙 Y) (dY : ℤ))).val
+        (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sY (𝟙 Y) (dY : ℤ))).1
       (exteriorProduct (fieldChowSituation k) sX sY (dX : ℤ) (s : ℤ)
-        (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sX (𝟙 X) (dX : ℤ)) β).val := by
+        (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sX (𝟙 X) (dX : ℤ)) β).1 := by
   intro W V hW hV
   set x := (pullback.fst sX sY).base W.isIrreducible.genericPoint with hxdef
   set y := (pullback.snd sX sY).base V.isIrreducible.genericPoint with hydef
@@ -798,10 +798,10 @@ theorem intersectProperly_exteriorProduct_fundamentalCycle (dX dY : ℕ)
   have hv := eq_sndFibreGenericPoint_of_fundamentalCycle_exteriorProduct_ne_zero sX sY dX s β _ hV
   rw [← hxdef] at hw
   rw [← hydef] at hv
-  have hαx : α.val x ≠ 0 := by
+  have hαx : α.1 x ≠ 0 := by
     rw [← exteriorProduct_fundamentalCycle_apply_fstFibreGenericPoint sX sY dY hdY r α x, ← hw]
     exact hW
-  have hβy : β.val y ≠ 0 := by
+  have hβy : β.1 y ≠ 0 := by
     rw [← fundamentalCycle_exteriorProduct_apply_sndFibreGenericPoint sX sY dX hdX s β y, ← hv]
     exact hV
   have hrx : relativeDimension (fieldChowSituation k).dimensionFunction sX x = r :=
@@ -849,21 +849,21 @@ theorem exteriorProduct_eq_intersectionProduct (hX : IsRegular X) (hY : IsRegula
     (hdY : topologicalKrullDim Y = (dY : WithBot ℕ∞)) (r s : ℕ)
     (α : CycleGroup (fieldChowSituation k) sX (r : ℤ))
     (β : CycleGroup (fieldChowSituation k) sY (s : ℤ)) :
-    (exteriorProduct (fieldChowSituation k) sX sY (r : ℤ) (s : ℤ) α β).val =
+    (exteriorProduct (fieldChowSituation k) sX sY (r : ℤ) (s : ℤ) α β).1 =
       torFormulaCycleIntersectionProduct (fieldChowSituation k) (pullback.fst sX sY ≫ sX)
         (isRegular_pullback_of_isRegular sX sY hX hY) ((r : ℤ) + (s : ℤ))
         (exteriorProduct (fieldChowSituation k) sX sY (r : ℤ) (dY : ℤ) α
-          (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sY (𝟙 Y) (dY : ℤ))).val
+          (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sY (𝟙 Y) (dY : ℤ))).1
         (exteriorProduct (fieldChowSituation k) sX sY (dX : ℤ) (s : ℤ)
-          (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sX (𝟙 X) (dX : ℤ)) β).val := by
+          (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sX (𝟙 X) (dX : ℤ)) β).1 := by
   classical
   have : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace sX
   have : CompactSpace Y := QuasiCompact.compactSpace_of_compactSpace sY
-  have hαfin := finite_support_of_compactSpace α.val
-  have hβfin := finite_support_of_compactSpace β.val
+  have hαfin := finite_support_of_compactSpace α.1
+  have hβfin := finite_support_of_compactSpace β.1
   have hP := isRegular_pullback_of_isRegular sX sY hX hY
   rw [torFormulaCycleIntersectionProduct, cycleIntersectionProduct_eq_sum_of_reindex _ _ _
-    α.val β.val hαfin.toFinset hβfin.toFinset (fun x hx ↦ hαfin.mem_toFinset.2 hx)
+    α.1 β.1 hαfin.toFinset hβfin.toFinset (fun x hx ↦ hαfin.mem_toFinset.2 hx)
     (fun y hy ↦ hβfin.mem_toFinset.2 hy) (fstFibreGenericPoint sX sY)
     (sndFibreGenericPoint sX sY) (fstFibreGenericPoint_injective sX sY)
     (sndFibreGenericPoint_injective sX sY)
@@ -893,7 +893,7 @@ theorem exteriorProduct_eq_intersectionProduct (hX : IsRegular X) (hY : IsRegula
   set x₀ := (pullback.fst sX sY).base z
   set y₀ := (pullback.snd sX sY).base z
   rw [Finset.sum_eq_single x₀]
-  · by_cases hα : α.val x₀ = 0
+  · by_cases hα : α.1 x₀ = 0
     · simp [hα]
     have hx₀ : x₀ ∈ hαfin.toFinset := hαfin.mem_toFinset.2 hα
     rw [Finset.sum_eq_single y₀]
@@ -905,14 +905,14 @@ theorem exteriorProduct_eq_intersectionProduct (hX : IsRegular X) (hY : IsRegula
           (hrel' y hy) z hw).symm
       rw [hw, mul_zero]
     · intro hy₀
-      have : β.val y₀ = 0 := by simpa using hy₀
+      have : β.1 y₀ = 0 := by simpa using hy₀
       simp [this]
   · intro x _ hne
     refine Finset.sum_eq_zero fun y _ ↦ ?_
     rw [exteriorProductWeight_eq_zero_of_ne (fieldChowSituation k) sX sY _ x y z
       (Ne.symm hne), mul_zero]
   · intro hx₀
-    have : α.val x₀ = 0 := by simpa using hx₀
+    have : α.1 x₀ = 0 := by simpa using hx₀
     simp [this]
 
 /-- **Stacks Project, Tag 0B0R.** Let `X` and `Y` be nonsingular varieties over an algebraically
@@ -939,34 +939,34 @@ theorem exteriorProduct_projections (hX : IsRegular X) (hY : IsRegular Y) (dX dY
     (β : CycleGroup (fieldChowSituation k) sY (s : ℤ)) :
     -- (1)
     ((flatPullback (fieldChowSituation k) (pullback.fst sX sY ≫ sX) sY (pullback.snd sX sY)
-        pullback.condition.symm dX (relativeDimension_pullbackSnd sX sY dX hdX) (s : ℤ) β).val =
+        pullback.condition.symm dX (relativeDimension_pullbackSnd sX sY dX hdX) (s : ℤ) β).1 =
       (exteriorProduct (fieldChowSituation k) sX sY (dX : ℤ) (s : ℤ)
-        (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sX (𝟙 X) (dX : ℤ)) β).val ∧
+        (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sX (𝟙 X) (dX : ℤ)) β).1 ∧
     (flatPullback (fieldChowSituation k) (pullback.fst sX sY ≫ sX) sX (pullback.fst sX sY) rfl dY
-        (relativeDimension_pullbackFst sX sY dY hdY) (r : ℤ) α).val =
+        (relativeDimension_pullbackFst sX sY dY hdY) (r : ℤ) α).1 =
       (exteriorProduct (fieldChowSituation k) sX sY (r : ℤ) (dY : ℤ) α
-        (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sY (𝟙 Y) (dY : ℤ))).val) ∧
+        (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sY (𝟙 Y) (dY : ℤ))).1) ∧
     -- (2)
     AlgebraicCycle.IntersectProperly
       (exteriorProduct (fieldChowSituation k) sX sY (r : ℤ) (dY : ℤ) α
-        (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sY (𝟙 Y) (dY : ℤ))).val
+        (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sY (𝟙 Y) (dY : ℤ))).1
       (exteriorProduct (fieldChowSituation k) sX sY (dX : ℤ) (s : ℤ)
-        (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sX (𝟙 X) (dX : ℤ)) β).val ∧
+        (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sX (𝟙 X) (dX : ℤ)) β).1 ∧
     -- (3)
-    ((exteriorProduct (fieldChowSituation k) sX sY (r : ℤ) (s : ℤ) α β).val =
+    ((exteriorProduct (fieldChowSituation k) sX sY (r : ℤ) (s : ℤ) α β).1 =
       torFormulaCycleIntersectionProduct (fieldChowSituation k) (pullback.fst sX sY ≫ sX)
         (isRegular_pullback_of_isRegular sX sY hX hY) ((r : ℤ) + (s : ℤ))
         (exteriorProduct (fieldChowSituation k) sX sY (r : ℤ) (dY : ℤ) α
-          (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sY (𝟙 Y) (dY : ℤ))).val
+          (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sY (𝟙 Y) (dY : ℤ))).1
         (exteriorProduct (fieldChowSituation k) sX sY (dX : ℤ) (s : ℤ)
-          (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sX (𝟙 X) (dX : ℤ)) β).val ∧
-    (exteriorProduct (fieldChowSituation k) sX sY (r : ℤ) (s : ℤ) α β).val =
+          (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sX (𝟙 X) (dX : ℤ)) β).1 ∧
+    (exteriorProduct (fieldChowSituation k) sX sY (r : ℤ) (s : ℤ) α β).1 =
       torFormulaCycleIntersectionProduct (fieldChowSituation k) (pullback.fst sX sY ≫ sX)
         (isRegular_pullback_of_isRegular sX sY hX hY) ((r : ℤ) + (s : ℤ))
         (flatPullback (fieldChowSituation k) (pullback.fst sX sY ≫ sX) sX (pullback.fst sX sY)
-          rfl dY (relativeDimension_pullbackFst sX sY dY hdY) (r : ℤ) α).val
+          rfl dY (relativeDimension_pullbackFst sX sY dY hdY) (r : ℤ) α).1
         (flatPullback (fieldChowSituation k) (pullback.fst sX sY ≫ sX) sY (pullback.snd sX sY)
-          pullback.condition.symm dX (relativeDimension_pullbackSnd sX sY dX hdX) (s : ℤ) β).val)
+          pullback.condition.symm dX (relativeDimension_pullbackSnd sX sY dX hdX) (s : ℤ) β).1)
     := by
   obtain ⟨h1β, h1α⟩ := flatPullback_projections_eq_exteriorProduct sX sY dX dY hdX hdY r s α β
   have h3 := exteriorProduct_eq_intersectionProduct sX sY hX hY dX dY hdX hdY r s α β

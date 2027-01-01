@@ -124,8 +124,8 @@ theorem isClosed_support (obj : CoherentObject D) : IsClosed (D.support obj.T ob
 /-- The reduced induced closed subspace of `Y_T` supported on the support of the module of an
 object of `Coh_{Y/B}`. -/
 abbrev supportSubspace (obj : CoherentObject D) (hU : IsClosed (D.support obj.T obj.F)) :
-    Subfunctor (D.space obj.T).obj :=
-  reducedClosedSubspace B S hS (D.space obj.T).obj (D.space obj.T).property
+    Subfunctor (D.space obj.T).1 :=
+  reducedClosedSubspace B S hS (D.space obj.T).1 (D.space obj.T).2
     (D.support obj.T obj.F) hU
 
 /-- The support subspace of the module of an object of `Coh_{Y/B}` is proper over the test
@@ -140,7 +140,7 @@ theorem isClosedMorphism_supportSubspace (obj : CoherentObject D)
     (hU : IsClosed (D.support obj.T obj.F)) :
     IsClosedMorphism B S hS ((supportSubspace D obj hU).ι ≫ (D.projection obj.T).hom) :=
   isClosed_of_universallyClosed B S hS
-    ((schemeSpaceFunctor B S hS).obj obj.T.left).property _
+    ((schemeSpaceFunctor B S hS).obj obj.T.left).2 _
     (isProper_supportSubspace D obj hU).universallyClosed
 
 /-! ### The locus above which the support lands in the open subspace -/
@@ -149,7 +149,7 @@ theorem isClosedMorphism_supportSubspace (obj : CoherentObject D)
 the open subspace `X_T ⊆ Y_T`. -/
 def supportFactorizationLocus (hπ : π ≫ D.f = bX) (obj : CoherentObject D)
     (hU : IsClosed (D.support obj.T obj.F)) :
-    Subfunctor ((schemeSpaceFunctor B S hS).obj obj.T.left).obj :=
+    Subfunctor ((schemeSpaceFunctor B S hS).obj obj.T.left).1 :=
   factorizationLocus B S hS (baseChangeOfMap D hπ obj.T).hom (supportSubspace D obj hU).ι
     ((supportSubspace D obj hU).ι ≫ (D.projection obj.T).hom)
 
@@ -157,13 +157,13 @@ def supportFactorizationLocus (hπ : π ≫ D.f = bX) (obj : CoherentObject D)
 lies in `X_T`. -/
 theorem mem_supportFactorizationLocus_iff (hπ : π ≫ D.f = bX) (obj : CoherentObject D)
     (hU : IsClosed (D.support obj.T obj.F))
-    (t : points B S hS ((schemeSpaceFunctor B S hS).obj obj.T.left).obj) :
+    (t : points B S hS ((schemeSpaceFunctor B S hS).obj obj.T.left).1) :
     t ∈ Set.range (pointsMap B S hS (supportFactorizationLocus D hπ obj hU).toFunctor
         (supportFactorizationLocus D hπ obj hU).ι) ↔
       ∀ z : points B S hS (supportSubspace D obj hU).toFunctor,
         pointsMap B S hS _ ((supportSubspace D obj hU).ι ≫ (D.projection obj.T).hom) z = t →
           pointsMap B S hS _ (supportSubspace D obj hU).ι z ∈
-            Set.range (pointsMap B S hS (baseChangeSpace bX obj.T).obj
+            Set.range (pointsMap B S hS (baseChangeSpace bX obj.T).1
               (baseChangeOfMap D hπ obj.T).hom) := by
   rw [supportFactorizationLocus, range_pointsMap_ι_factorizationLocus]
   exact ⟨fun h z hz ↦ by_contra fun hn ↦ h ⟨z, hn, hz⟩, fun h ⟨z, hz, hzt⟩ ↦ hz (h z hzt)⟩
@@ -178,7 +178,7 @@ theorem isOpenSubspace_supportFactorizationLocus (hπ : π ≫ D.f = bX)
     (hU : IsClosed (D.support obj.T obj.F)) :
     IsOpenSubspace B S hS (supportFactorizationLocus D hπ obj hU) :=
   isOpenSubspace_factorizationLocus B S hS
-    ((schemeSpaceFunctor B S hS).obj obj.T.left).property
+    ((schemeSpaceFunctor B S hS).obj obj.T.left).2
     (isOpenImmersion_baseChangeOfMap D hπ hopen obj.T) _
     (isClosedMorphism_supportSubspace D obj hU)
 
@@ -191,19 +191,19 @@ theorem factorsThrough_supportFactorizationLocus_iff (hπ : π ≫ D.f = bX)
     (hopen : IsOpenImmersion B S hS π.hom) (obj : CoherentObject D)
     (hU : IsClosed (D.support obj.T obj.F))
     {T' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hT' : IsAlgebraicSpace B S hS T')
-    (g : T' ⟶ ((schemeSpaceFunctor B S hS).obj obj.T.left).obj) :
+    (g : T' ⟶ ((schemeSpaceFunctor B S hS).obj obj.T.left).1) :
     (∃ l : T' ⟶ (supportFactorizationLocus D hπ obj hU).toFunctor,
         l ≫ (supportFactorizationLocus D hπ obj hU).ι = g) ↔
       ∃ l : pullback ((supportSubspace D obj hU).ι ≫ (D.projection obj.T).hom) g ⟶
-          (baseChangeSpace bX obj.T).obj,
+          (baseChangeSpace bX obj.T).1,
         l ≫ (baseChangeOfMap D hπ obj.T).hom =
           pullback.fst ((supportSubspace D obj hU).ι ≫ (D.projection obj.T).hom) g ≫
             (supportSubspace D obj hU).ι :=
-  factorsThrough_factorizationLocus_iff B S hS (baseChangeSpace bX obj.T).property
-    (D.space obj.T).property
-    (isClosedSubspace_reducedClosedSubspace B S hS (D.space obj.T).obj (D.space obj.T).property
+  factorsThrough_factorizationLocus_iff B S hS (baseChangeSpace bX obj.T).2
+    (D.space obj.T).2
+    (isClosedSubspace_reducedClosedSubspace B S hS (D.space obj.T).1 (D.space obj.T).2
       (D.support obj.T obj.F) hU).1
-    ((schemeSpaceFunctor B S hS).obj obj.T.left).property
+    ((schemeSpaceFunctor B S hS).obj obj.T.left).2
     (isOpenImmersion_baseChangeOfMap D hπ hopen obj.T) _
     (isClosedMorphism_supportSubspace D obj hU) hT' g
 

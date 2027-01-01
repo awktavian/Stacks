@@ -23,16 +23,19 @@ handled by the general machinery of `Mathlib.CategoryTheory.MorphismProperty.Ind
 
 ## Main definitions
 
+* `RingHom.IsLocalIso`: being a local isomorphism, for a bare ring map rather than for an
+  algebra. This is `Algebra.IsLocalIso` read through `RingHom.toAlgebra`.
 * `CommRingCat.localIso` (imported): being a local isomorphism, as a morphism property on
   `CommRingCat`. It is defined in `StacksFrontier.AlgebraicGeometry.ProEtale.IndZariski` as
   `RingHom.Locally RingHom.IsStandardOpenImmersion`, which
-  `CommRingCat.localIso_ofHom_algebraMap_iff` identifies with Mathlib's `Algebra.IsLocalIso` on
-  the structure map of an algebra.
+  `RingHom.isLocalIso_iff_locally` identifies with `RingHom.IsLocalIso`.
 
 ## Main results
 
-* `Algebra.IsLocalIso.finitePresentation`: a local isomorphism is of finite presentation, with the
-  base and the algebra in independent universes.
+* `RingHom.IsLocalIso.stableUnderComposition`, `RingHom.IsLocalIso.respectsIso`,
+  `RingHom.IsLocalIso.isStableUnderBaseChange`, `RingHom.IsLocalIso.containsIdentities`:
+  the permanence properties of local isomorphisms, in the `RingHom` spelling.
+* `RingHom.IsLocalIso.finitePresentation`: a local isomorphism is of finite presentation.
 * `CommRingCat.localIso_le_isFinitelyPresentable`: a local isomorphism is a finitely presentable
   morphism of `CommRingCat`, which is the size hypothesis every result about
   `CategoryTheory.MorphismProperty.ind` needs.
@@ -92,14 +95,92 @@ universe u v t
 
 open CategoryTheory Limits TensorProduct
 
+namespace RingHom
+
+variable {R S T : Type*} [CommRing R] [CommRing S] [CommRing T] (f : R →+* S) (g : S →+* T)
+
+/-- A ring map is a **local isomorphism** if, source locally in the geometric sense, it is a
+standard open immersion. This is `Algebra.IsLocalIso` for the algebra structure that the ring
+map itself induces. -/
+def IsLocalIso : Prop :=
+  letI := f.toAlgebra
+  Algebra.IsLocalIso R S
+
+/-- For an algebra, the structure map is a local isomorphism exactly when the algebra is. -/
+lemma isLocalIso_algebraMap [Algebra R S] :
+    (algebraMap R S).IsLocalIso ↔ Algebra.IsLocalIso R S := by
+  rw [IsLocalIso, toAlgebra_algebraMap]
+
+/-- Being a local isomorphism is being Zariski-locally a standard open immersion. This
+identifies the `Algebra.IsLocalIso` spelling used in this file with the one that
+`StacksFrontier.AlgebraicGeometry.ProEtale.IndZariski` uses to define `CommRingCat.localIso`. -/
+lemma isLocalIso_iff_locally {R S : Type u} [CommRing R] [CommRing S] (f : R →+* S) :
+    f.IsLocalIso ↔ RingHom.Locally RingHom.IsStandardOpenImmersion f := by
+  algebraize [f]
+  rw [← f.algebraMap_toAlgebra, isLocalIso_algebraMap, Algebra.isLocalIso_iff_locally]
+
+end RingHom
+
+namespace RingHom.IsLocalIso
+
+variable {R S T : Type*} [CommRing R] [CommRing S] [CommRing T] {f : R →+* S} {g : S →+* T}
+
+/-- A ring map that is a local isomorphism makes its target a local isomorphism as an algebra
+over its source, for the induced algebra structure. -/
+lemma toAlgebra (hf : f.IsLocalIso) :
+    @Algebra.IsLocalIso R S _ _ f.toAlgebra :=
+  let := f.toAlgebra; hf
+
+/-- A bijective ring map is a local isomorphism. -/
+lemma of_bijective (hf : Function.Bijective f) : f.IsLocalIso :=
+  let := f.toAlgebra
+  let : Algebra.IsStandardOpenImmersion R S :=
+    ⟨1, IsLocalization.away_of_isUnit_of_bijective _ isUnit_one hf⟩
+  (inferInstance : Algebra.IsLocalIso R S)
+
+/-- The identity map of a ring is a local isomorphism. -/
+lemma id (R : Type*) [CommRing R] : (RingHom.id R).IsLocalIso :=
+  of_bijective Function.bijective_id
+
+/-- The composition of two local isomorphisms is a local isomorphism. -/
+lemma comp (hf : f.IsLocalIso) (hg : g.IsLocalIso) : (g.comp f).IsLocalIso := by
+  algebraize [f, g, g.comp f]
+  have : Algebra.IsLocalIso R S := hf
+  have : Algebra.IsLocalIso S T := hg
+  exact .trans _ S _
+
+/-- Local isomorphisms contain the identities. -/
+theorem containsIdentities : ContainsIdentities.{u} IsLocalIso := id
+
+/-- Local isomorphisms are stable under composition. -/
+theorem stableUnderComposition : StableUnderComposition.{u} IsLocalIso := @comp
+
+/-- Being a local isomorphism only depends on a ring map up to isomorphism of source and
+target. -/
+theorem respectsIso : RespectsIso.{u} IsLocalIso :=
+  stableUnderComposition.respectsIso fun e ↦ of_bijective e.bijective
+
+/-- Local isomorphisms are stable under base change. -/
+theorem isStableUnderBaseChange : IsStableUnderBaseChange.{u} IsLocalIso := by
+  refine .mk respectsIso ?_
+  introv h
+  rw [isLocalIso_algebraMap] at h ⊢
+  infer_instance
+
 /-- A local isomorphism is of finite presentation: its target is covered by finitely many
 standard open immersions, each of which is a localization away from one element and hence of
 finite presentation, and finite presentation is Zariski local on the target. -/
-theorem Algebra.IsLocalIso.finitePresentation {R S : Type*} [CommRing R] [CommRing S]
-    [Algebra R S] [Algebra.IsLocalIso R S] : Algebra.FinitePresentation R S :=
-  .of_span_eq_top_target _ (span_isStandardOpenImmersion_eq_top R S) fun g hg => by
-    obtain ⟨r, hr⟩ := (Algebra.isStandardOpenImmersion_iff R (Localization.Away g)).mp hg
-    exact IsLocalization.Away.finitePresentation r
+theorem finitePresentation (hf : f.IsLocalIso) : f.FinitePresentation := by
+  algebraize [f]
+  have : Algebra.IsLocalIso R S := hf
+  have hfp : Algebra.FinitePresentation R S :=
+    Algebra.FinitePresentation.of_span_eq_top_target _
+      (Algebra.IsLocalIso.span_isStandardOpenImmersion_eq_top R S) fun g hg => by
+        obtain ⟨r, hr⟩ := (Algebra.isStandardOpenImmersion_iff R (Localization.Away g)).mp hg
+        exact IsLocalization.Away.finitePresentation r
+  exact RingHom.finitePresentation_algebraMap.mpr hfp
+
+end RingHom.IsLocalIso
 
 namespace CommRingCat
 
@@ -107,18 +188,18 @@ namespace CommRingCat
 -- unfolding `CommRingCat.localIso_iff`, and its `RespectsIso`, `IsStableUnderComposition` and
 -- `IsStableUnderCobaseChange` instances are defined in
 -- `StacksFrontier.AlgebraicGeometry.ProEtale.IndZariski`. That file states the property as
--- `RingHom.Locally RingHom.IsStandardOpenImmersion`, which `Algebra.isLocalIso_iff_locally`
--- identifies with `Algebra.IsLocalIso` on the structure map of an algebra.
+-- `RingHom.Locally RingHom.IsStandardOpenImmersion`, which `RingHom.isLocalIso_iff_locally`
+-- identifies with `RingHom.IsLocalIso`.
 
-/-- `CommRingCat.localIso` on the structure map of an algebra is `Algebra.IsLocalIso`. -/
-lemma localIso_ofHom_algebraMap_iff {R S : Type u} [CommRing R] [CommRing S] [Algebra R S] :
-    localIso (ofHom (algebraMap R S)) ↔ Algebra.IsLocalIso R S :=
-  (localIso_iff _).trans Algebra.isLocalIso_iff_locally.symm
+/-- `CommRingCat.localIso` on a bundled ring map is `RingHom.IsLocalIso` on the ring map. -/
+lemma localIso_ofHom_iff {R S : Type u} [CommRing R] [CommRing S] (f : R →+* S) :
+    localIso (ofHom f) ↔ f.IsLocalIso :=
+  (localIso_iff _).trans (RingHom.isLocalIso_iff_locally f).symm
 
 /-- Identity morphisms of commutative rings are local isomorphisms. -/
 instance : (localIso.{u}).ContainsIdentities where
-  id_mem _ := (localIso_iff _).mpr (RingHom.locally_of RingHom.IsStandardOpenImmersion.respectsIso
-    _ (RingHom.IsStandardOpenImmersion.id _))
+  id_mem R := (localIso_iff _).mpr ((RingHom.isLocalIso_iff_locally _).mp
+    (RingHom.IsLocalIso.id R))
 
 /-- Precomposing a local isomorphism with a local isomorphism gives a local isomorphism. -/
 instance : (localIso.{u}).RespectsLeft localIso.{u} where
@@ -176,8 +257,8 @@ theorem isIndZariski_iff_ind_algebraMap {A B : Type u} [CommRing A] [CommRing B]
       (CommRingCat.localIso.{u}).underObj.inverseImage
         (commAlgCatEquivUnder (CommRingCat.of A)).functor := by
     ext S
-    change Algebra.IsLocalIso A S ↔ CommRingCat.localIso (CommRingCat.ofHom (algebraMap A S))
-    exact CommRingCat.localIso_ofHom_algebraMap_iff.symm
+    show Algebra.IsLocalIso A S ↔ CommRingCat.localIso (CommRingCat.ofHom (algebraMap A S))
+    rw [CommRingCat.localIso_ofHom_iff, RingHom.isLocalIso_algebraMap]
   rw [show IsIndZariski.{u, u, u} A B ↔
       ObjectProperty.ind.{u} (fun C : CommAlgCat.{u} A ↦ Algebra.IsLocalIso A C)
         (CommAlgCat.of A B) from
@@ -211,7 +292,7 @@ theorem isIndZariski_comp_of_isLocalIso (A B C : Type u) [CommRing A] [CommRing 
   rw [ofHom_algebraMap_comp A B C]
   exact MorphismProperty.RespectsLeft.precomp (Q := CommRingCat.localIso.{u})
     (CommRingCat.ofHom (algebraMap A B))
-    (CommRingCat.localIso_ofHom_algebraMap_iff.mpr ‹_›) _ hBC
+    ((CommRingCat.localIso_ofHom_iff _).mpr (RingHom.isLocalIso_algebraMap.mpr ‹_›)) _ hBC
 
 /-- **An ind-Zariski algebra stays ind-Zariski after cobase change.** Let `A → B` and `A → A'` be
 ring maps and let `B'` be a pushout of `B` and `A'` over `A`, that is, `B' = B ⊗[A] A'`. If `A'`

@@ -136,7 +136,7 @@ attribute [local instance] Algebra.TensorProduct.rightAlgebra
 
 private noncomputable def snAffineDiagram (X : Scheme.{u}) :
     X.AffineZariskiSiteᵒᵖ ⥤ CommRingCat.{u} where
-  obj U := CommRingCat.of (Algebra.seminormalization Γ(X, U.unop.val))
+  obj U := CommRingCat.of (Algebra.seminormalization Γ(X, U.unop.1))
   map {V U} i := CommRingCat.ofHom (seminormalizationMap (restrictionRingMap X i.unop))
   map_id U := by
     apply CommRingCat.hom_ext
@@ -154,7 +154,7 @@ private noncomputable def snAffineDiagram (X : Scheme.{u}) :
 private noncomputable def snAffineDiagramMap (X : Scheme.{u}) :
     (toOpensFunctor X).op ⋙ X.presheaf ⟶ snAffineDiagram X where
   app U := CommRingCat.ofHom
-    (algebraMap Γ(X, U.unop.val) (Algebra.seminormalization Γ(X, U.unop.val)))
+    (algebraMap Γ(X, U.unop.1) (Algebra.seminormalization Γ(X, U.unop.1)))
   naturality {U V} i := by
     apply CommRingCat.hom_ext
     exact (seminormalizationMap_spec (restrictionRingMap X i.unop)).symm
@@ -162,7 +162,7 @@ private noncomputable def snAffineDiagramMap (X : Scheme.{u}) :
 private theorem snAffineDiagramMap_coequifibered (X : Scheme.{u}) :
     (snAffineDiagramMap X).Coequifibered := by
   refine coequifibered_iff_forall_isLocalizationAway.mpr fun U r ↦ ?_
-  let A := Γ(X, U.val)
+  let A := Γ(X, U.1)
   let B := Γ(X, X.basicOpen r)
   let N := Algebra.seminormalization A
   let N' := Algebra.seminormalization B
@@ -172,7 +172,7 @@ private theorem snAffineDiagramMap_coequifibered (X : Scheme.{u}) :
   have hφ : φ = φ' := by
     ext x
     rfl
-  let _ : IsLocalization.Away r B := U.property.isLocalization_basicOpen r
+  let _ : IsLocalization.Away r B := U.2.isLocalization_basicOpen r
   let _ : IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap A B))) :=
     IsOpenImmersion.of_isLocalization r
   let _ : Algebra A N := inferInstance
@@ -191,7 +191,7 @@ private theorem snAffineDiagramMap_coequifibered (X : Scheme.{u}) :
   let eAlg : (B ⊗[A] N) ≃ₐ[N] N' := AlgEquiv.ofRingEquiv (R := N) (f := e)
     fun n => congrArg (fun f : N →+* N' => f n) he'
   let _ : IsLocalization.Away (algebraMap A N (r : A)) (B ⊗[A] N) := inferInstance
-  change IsLocalization.Away (algebraMap A N (r : A)) N'
+  show IsLocalization.Away (algebraMap A N (r : A)) N'
   exact IsLocalization.isLocalization_of_algEquiv _ eAlg
 
 private noncomputable def snRelativeGluingData (X : Scheme.{u}) :=
@@ -207,22 +207,22 @@ private theorem snRelativeGluingData_local_universalHomeomorphism
     (X : Scheme.{u}) (U : X.AffineZariskiSite) :
     UniversalHomeomorphism ((snRelativeGluingData X).natTrans.app U) := by
   constructor
-  change (topologically @IsHomeomorph).universally
+  show (topologically @IsHomeomorph).universally
     (Spec.map (CommRingCat.ofHom
-      (algebraMap Γ(X, U.val) (Algebra.seminormalization Γ(X, U.val)))) ≫ U.property.isoSpec.inv)
+      (algebraMap Γ(X, U.1) (Algebra.seminormalization Γ(X, U.1)))) ≫ U.2.isoSpec.inv)
   rw [MorphismProperty.cancel_right_of_respectsIso
-    (P := (topologically @IsHomeomorph).universally) _ U.property.isoSpec.inv]
-  exact (seminormalization_universalHomeomorphism Γ(X, U.val)).universally_isHomeomorph
+    (P := (topologically @IsHomeomorph).universally) _ U.2.isoSpec.inv]
+  exact (seminormalization_universalHomeomorphism Γ(X, U.1)).universally_isHomeomorph
 
 private theorem snRelativeGluingData_local_residueFieldIsomorphisms
     (X : Scheme.{u}) (U : X.AffineZariskiSite)
     (z : (snRelativeGluingData X).functor.obj U) :
     IsIso (((snRelativeGluingData X).natTrans.app U).residueFieldMap z) := by
-  change IsIso ((Spec.map (CommRingCat.ofHom
-      (algebraMap Γ(X, U.val) (Algebra.seminormalization Γ(X, U.val)))) ≫
-        U.property.isoSpec.inv).residueFieldMap z)
+  show IsIso ((Spec.map (CommRingCat.ofHom
+      (algebraMap Γ(X, U.1) (Algebra.seminormalization Γ(X, U.1)))) ≫
+        U.2.isoSpec.inv).residueFieldMap z)
   refine isIso_residueFieldMap_comp_of_forall _ _ ?_ (fun _ => inferInstance) z
-  exact seminormalization_inducesResidueFieldIsomorphisms Γ(X, U.val)
+  exact seminormalization_inducesResidueFieldIsomorphisms Γ(X, U.1)
 
 private theorem snRelativeGluingData_toBase_universalHomeomorphism (X : Scheme.{u}) :
     UniversalHomeomorphism (snRelativeGluingData X).toBase := by
@@ -289,7 +289,7 @@ private theorem snCandidateMap_comp (A B : Type u) [CommRing A] [CommRing B]
       algebraMap A (Algebra.seminormalization A) := by
   let f := (seminormalizationAlgebraObject_isTerminal A).from
     (⟨CommAlgCat.of A B, hB⟩ : SeminormalizationAlgebraCategory A)
-  change (f.hom.hom.toRingHom).comp (algebraMap A B) =
+  show (f.hom.hom.toRingHom).comp (algebraMap A B) =
     algebraMap A (Algebra.seminormalization A)
   ext a
   exact f.hom.hom.commutes a
@@ -308,14 +308,14 @@ private theorem snCandidateMap_unique (A B : Type u) [CommRing A] [CommRing B]
     { toRingHom := ψ
       commutes' := fun a => by
         have h := congrArg (fun k : A →+* Algebra.seminormalization A => k a) hψ
-        change ψ (algebraMap A B a) = algebraMap A (Algebra.seminormalization A) a
+        show ψ (algebraMap A B a) = algebraMap A (Algebra.seminormalization A) a
         exact h }
   let g : C ⟶ Nobj := ObjectProperty.homMk (CommAlgCat.ofHom eψ)
   have heq := t.hom_ext g (t.from C)
-  change ψ = snCandidateMap A B hB
+  show ψ = snCandidateMap A B hB
   ext b
   have hb := congrArg (fun q => q.hom.hom b) heq
-  change ψ b = (t.from C).hom.hom b
+  show ψ b = (t.from C).hom.hom b
   exact hb
 
 /-! ### Initiality -/
@@ -323,113 +323,113 @@ private theorem snCandidateMap_unique (A B : Type u) [CommRing A] [CommRing B]
 /-- On an affine open `U`, the ring map `Γ(U, ⊤) → Γ(Z, ⊤)` of an affine base change
 `Z → U` corresponds to the composite `Spec Γ(Z, ⊤) ≅ Z → U → Spec Γ(U, ⊤)`. -/
 private theorem spec_map_snd_appTop_comp_topIso_inv {X Y : Scheme.{u}} (f : Y ⟶ X)
-    (U : X.AffineZariskiSite) [IsAffine (pullback f U.val.ι)] :
+    (U : X.AffineZariskiSite) [IsAffine (pullback f U.1.ι)] :
     Spec.map (CommRingCat.ofHom
-      ((pullback.snd f U.val.ι).appTop.hom.comp U.val.topIso.inv.hom)) =
-      (pullback f U.val.ι).isoSpec.inv ≫ pullback.snd f U.val.ι ≫ U.val.toSpecΓ := by
-  let _ : IsAffine U.val.toScheme := U.property
+      ((pullback.snd f U.1.ι).appTop.hom.comp U.1.topIso.inv.hom)) =
+      (pullback f U.1.ι).isoSpec.inv ≫ pullback.snd f U.1.ι ≫ U.1.toSpecΓ := by
+  let _ : IsAffine U.1.toScheme := U.2
   rw [CommRingCat.ofHom_comp, Spec.map_comp]
-  have hnat : Spec.map ((pullback.snd f U.val.ι).appTop) ≫ U.val.toScheme.isoSpec.inv =
-      (pullback f U.val.ι).isoSpec.inv ≫ (pullback.snd f U.val.ι) :=
-    Scheme.isoSpec_inv_naturality (pullback.snd f U.val.ι)
+  have hnat : Spec.map ((pullback.snd f U.1.ι).appTop) ≫ U.1.toScheme.isoSpec.inv =
+      (pullback f U.1.ι).isoSpec.inv ≫ (pullback.snd f U.1.ι) :=
+    Scheme.isoSpec_inv_naturality (pullback.snd f U.1.ι)
   calc
-    _ = (Spec.map ((pullback.snd f U.val.ι).appTop) ≫ U.val.toScheme.isoSpec.inv) ≫
-          U.val.toScheme.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom U.val.topIso.inv.hom) := by
+    _ = (Spec.map ((pullback.snd f U.1.ι).appTop) ≫ U.1.toScheme.isoSpec.inv) ≫
+          U.1.toScheme.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom U.1.topIso.inv.hom) := by
       simp
       rfl
-    _ = ((pullback f U.val.ι).isoSpec.inv ≫ (pullback.snd f U.val.ι)) ≫
-          U.val.toScheme.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom U.val.topIso.inv.hom) := by
+    _ = ((pullback f U.1.ι).isoSpec.inv ≫ (pullback.snd f U.1.ι)) ≫
+          U.1.toScheme.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom U.1.topIso.inv.hom) := by
       rw [hnat]
-    _ = (pullback f U.val.ι).isoSpec.inv ≫ (pullback.snd f U.val.ι) ≫ U.val.toSpecΓ := by
-      exact congrArg (fun g => (pullback f U.val.ι).isoSpec.inv ≫ (pullback.snd f U.val.ι) ≫ g)
-        U.property.isoSpec_hom
+    _ = (pullback f U.1.ι).isoSpec.inv ≫ (pullback.snd f U.1.ι) ≫ U.1.toSpecΓ := by
+      exact congrArg (fun g => (pullback f U.1.ι).isoSpec.inv ≫ (pullback.snd f U.1.ι) ≫ g)
+        U.2.isoSpec_hom
 
 private theorem snLocalTarget_candidate {X Y : Scheme.{u}} (f : Y ⟶ X)
     (hf : IsSeminormalizationCandidate X (Over.mk f)) (U : X.AffineZariskiSite)
-    (φ : Γ(X, U.val) →+* Γ(pullback f U.val.ι, ⊤))
-    [Algebra Γ(X, U.val) Γ(pullback f U.val.ι, ⊤)]
-    (hφ : algebraMap Γ(X, U.val) Γ(pullback f U.val.ι, ⊤) = φ)
-    (hφ' : φ = (pullback.snd f U.val.ι).appTop.hom.comp U.val.topIso.inv.hom) :
-    IsSeminormalizationCandidateAlgebra (Γ(X, U.val))
-      (CommAlgCat.of (Γ(X, U.val)) (Γ(pullback f U.val.ι, ⊤))) := by
+    (φ : Γ(X, U.1) →+* Γ(pullback f U.1.ι, ⊤))
+    [Algebra Γ(X, U.1) Γ(pullback f U.1.ι, ⊤)]
+    (hφ : algebraMap Γ(X, U.1) Γ(pullback f U.1.ι, ⊤) = φ)
+    (hφ' : φ = (pullback.snd f U.1.ι).appTop.hom.comp U.1.topIso.inv.hom) :
+    IsSeminormalizationCandidateAlgebra (Γ(X, U.1))
+      (CommAlgCat.of (Γ(X, U.1)) (Γ(pullback f U.1.ι, ⊤))) := by
   have hfU : UniversalHomeomorphism f := hf.1
   have hfres : ∀ y : Y, IsIso (f.residueFieldMap y) := hf.2
-  let Z := pullback f U.val.ι
+  let Z := pullback f U.1.ι
   let _ : IsAffineHom f := hf.isAffineHom
-  let _ : IsAffine U.val.toScheme := U.property
+  let _ : IsAffine U.1.toScheme := U.2
   let _ : IsAffine Z := inferInstance
-  have hlocal : (topologically @IsHomeomorph).universally (pullback.snd f U.val.ι) :=
-    MorphismProperty.pullback_snd f U.val.ι hfU.universally_isHomeomorph
+  have hlocal : (topologically @IsHomeomorph).universally (pullback.snd f U.1.ι) :=
+    MorphismProperty.pullback_snd f U.1.ι hfU.universally_isHomeomorph
   have hspecEq : Spec.map (CommRingCat.ofHom φ) =
-      Z.isoSpec.inv ≫ (pullback.snd f U.val.ι) ≫ U.val.toSpecΓ := by
+      Z.isoSpec.inv ≫ (pullback.snd f U.1.ι) ≫ U.1.toSpecΓ := by
     rw [hφ']
     exact spec_map_snd_appTop_comp_topIso_inv f U
-  have hright : IsIso U.val.toSpecΓ := by
+  have hright : IsIso U.1.toSpecΓ := by
     dsimp [Scheme.Opens.toSpecΓ]
     infer_instance
   refine ⟨?_, ?_⟩
   · constructor
-    change (topologically @IsHomeomorph).universally
+    show (topologically @IsHomeomorph).universally
       (Spec.map (CommRingCat.ofHom (algebraMap _ _)))
     rw [hφ, hspecEq]
     exact (MorphismProperty.cancel_left_of_respectsIso
       (P := (topologically @IsHomeomorph).universally) Z.isoSpec.inv _).mpr
         ((MorphismProperty.cancel_right_of_respectsIso
-          (P := (topologically @IsHomeomorph).universally) (pullback.snd f U.val.ι)
-            U.val.toSpecΓ).mpr hlocal)
+          (P := (topologically @IsHomeomorph).universally) (pullback.snd f U.1.ι)
+            U.1.toSpecΓ).mpr hlocal)
   · intro z
-    change IsIso ((Spec.map (CommRingCat.ofHom (algebraMap _ _))).residueFieldMap z)
+    show IsIso ((Spec.map (CommRingCat.ofHom (algebraMap _ _))).residueFieldMap z)
     rw [hφ, hspecEq]
     refine isIso_residueFieldMap_comp_of_forall _ _ (fun _ => inferInstance) ?_ z
     intro w
     refine isIso_residueFieldMap_comp_of_forall _ _ ?_ (fun _ => inferInstance) w
-    exact fun v => pullback_snd_residueFieldMap_isIso f U.val.ι v
-      (hfres (pullback.fst f U.val.ι v))
+    exact fun v => pullback_snd_residueFieldMap_isIso f U.1.ι v
+      (hfres (pullback.fst f U.1.ι v))
 
 private noncomputable def snLocalMap {X Y : Scheme.{u}} (f : Y ⟶ X)
     (hf : IsSeminormalizationCandidate X (Over.mk f)) (U : X.AffineZariskiSite) :
-    (snRelativeGluingData X).functor.obj U ⟶ pullback f U.val.ι := by
-  let A := Γ(X, U.val)
-  let B := Γ(pullback f U.val.ι, ⊤)
-  let Z := pullback f U.val.ι
+    (snRelativeGluingData X).functor.obj U ⟶ pullback f U.1.ι := by
+  let A := Γ(X, U.1)
+  let B := Γ(pullback f U.1.ι, ⊤)
+  let Z := pullback f U.1.ι
   let _ : IsAffineHom f := hf.isAffineHom
-  let _ : IsAffine U.val.toScheme := U.property
+  let _ : IsAffine U.1.toScheme := U.2
   let _ : IsAffine Z := inferInstance
-  let φ : A →+* B := (pullback.snd f U.val.ι).appTop.hom.comp U.val.topIso.inv.hom
+  let φ : A →+* B := (pullback.snd f U.1.ι).appTop.hom.comp U.1.topIso.inv.hom
   let _ : Algebra A B := φ.toAlgebra
   have hφ : algebraMap A B = φ := by simp [φ, RingHom.algebraMap_toAlgebra]
   have hB := snLocalTarget_candidate f hf U φ hφ rfl
   let ψ := snCandidateMap A B hB
   change Spec (CommRingCat.of (Algebra.seminormalization A)) ⟶ Z
-  exact Spec.map (CommRingCat.ofHom ψ) ≫ (pullback f U.val.ι).isoSpec.inv
+  exact Spec.map (CommRingCat.ofHom ψ) ≫ (pullback f U.1.ι).isoSpec.inv
 
 private theorem snLocalMap_snd {X Y : Scheme.{u}} (f : Y ⟶ X)
     (hf : IsSeminormalizationCandidate X (Over.mk f)) (U : X.AffineZariskiSite) :
-    snLocalMap f hf U ≫ pullback.snd f U.val.ι =
+    snLocalMap f hf U ≫ pullback.snd f U.1.ι =
       (snRelativeGluingData X).natTrans.app U := by
-  let A := Γ(X, U.val)
-  let B := Γ(pullback f U.val.ι, ⊤)
-  let Z := pullback f U.val.ι
+  let A := Γ(X, U.1)
+  let B := Γ(pullback f U.1.ι, ⊤)
+  let Z := pullback f U.1.ι
   let _ : IsAffineHom f := hf.isAffineHom
-  let _ : IsAffine U.val.toScheme := U.property
+  let _ : IsAffine U.1.toScheme := U.2
   let _ : IsAffine Z := inferInstance
-  let φ : A →+* B := (pullback.snd f U.val.ι).appTop.hom.comp U.val.topIso.inv.hom
+  let φ : A →+* B := (pullback.snd f U.1.ι).appTop.hom.comp U.1.topIso.inv.hom
   let _ : Algebra A B := φ.toAlgebra
   have hφ : algebraMap A B = φ := by simp [φ, RingHom.algebraMap_toAlgebra]
   have hB := snLocalTarget_candidate f hf U φ hφ rfl
   let ψ := snCandidateMap A B hB
   have hψ := snCandidateMap_comp A B hB
   have hspec : Spec.map (CommRingCat.ofHom φ) =
-      Z.isoSpec.inv ≫ (pullback.snd f U.val.ι) ≫ U.val.toSpecΓ :=
+      Z.isoSpec.inv ≫ (pullback.snd f U.1.ι) ≫ U.1.toSpecΓ :=
     spec_map_snd_appTop_comp_topIso_inv f U
-  change Spec.map (CommRingCat.ofHom ψ) ≫ Z.isoSpec.inv ≫ (pullback.snd f U.val.ι) =
+  show Spec.map (CommRingCat.ofHom ψ) ≫ Z.isoSpec.inv ≫ (pullback.snd f U.1.ι) =
     Spec.map (CommRingCat.ofHom (algebraMap A (Algebra.seminormalization A))) ≫
-      U.property.isoSpec.inv
-  refine (cancel_mono U.property.isoSpec.hom).mp ?_
+      U.2.isoSpec.inv
+  refine (cancel_mono U.2.isoSpec.hom).mp ?_
   calc
     _ = Spec.map (CommRingCat.ofHom ψ) ≫
-          (Z.isoSpec.inv ≫ (pullback.snd f U.val.ι) ≫ U.val.toSpecΓ) := by
-            simp [Category.assoc, U.property.isoSpec_hom]
+          (Z.isoSpec.inv ≫ (pullback.snd f U.1.ι) ≫ U.1.toSpecΓ) := by
+            simp [Category.assoc, U.2.isoSpec_hom]
     _ = Spec.map (CommRingCat.ofHom ψ) ≫ Spec.map (CommRingCat.ofHom φ) := by
           rw [← hspec]
     _ = Spec.map (CommRingCat.ofHom (ψ.comp φ)) := by
@@ -439,63 +439,63 @@ private theorem snLocalMap_snd {X Y : Scheme.{u}} (f : Y ⟶ X)
           (CommRingCat.ofHom (algebraMap A (Algebra.seminormalization A))) := by
           congr 1
           apply CommRingCat.hom_ext
-          change ψ.comp φ = algebraMap A (Algebra.seminormalization A)
+          show ψ.comp φ = algebraMap A (Algebra.seminormalization A)
           rw [← hφ]
           exact hψ
     _ = (Spec.map
           (CommRingCat.ofHom (algebraMap A (Algebra.seminormalization A))) ≫
-            U.property.isoSpec.inv) ≫ U.property.isoSpec.hom := by simp [Category.assoc]
+            U.2.isoSpec.inv) ≫ U.2.isoSpec.hom := by simp [Category.assoc]
 
 private theorem snLocalMap_unique {X Y : Scheme.{u}} (f : Y ⟶ X)
     (hf : IsSeminormalizationCandidate X (Over.mk f)) (U : X.AffineZariskiSite)
-    (g : (snRelativeGluingData X).functor.obj U ⟶ pullback f U.val.ι)
-    (hg : g ≫ pullback.snd f U.val.ι = (snRelativeGluingData X).natTrans.app U) :
+    (g : (snRelativeGluingData X).functor.obj U ⟶ pullback f U.1.ι)
+    (hg : g ≫ pullback.snd f U.1.ι = (snRelativeGluingData X).natTrans.app U) :
     g = snLocalMap f hf U := by
-  let A := Γ(X, U.val)
-  let B := Γ(pullback f U.val.ι, ⊤)
+  let A := Γ(X, U.1)
+  let B := Γ(pullback f U.1.ι, ⊤)
   let N := Algebra.seminormalization A
-  let Z := pullback f U.val.ι
+  let Z := pullback f U.1.ι
   change Spec (CommRingCat.of N) ⟶ Z at g
-  change g ≫ pullback.snd f U.val.ι =
-    Spec.map (CommRingCat.ofHom (algebraMap A N)) ≫ U.property.isoSpec.inv at hg
+  change g ≫ pullback.snd f U.1.ι =
+    Spec.map (CommRingCat.ofHom (algebraMap A N)) ≫ U.2.isoSpec.inv at hg
   let _ : IsAffineHom f := hf.isAffineHom
-  let _ : IsAffine U.val.toScheme := U.property
+  let _ : IsAffine U.1.toScheme := U.2
   let _ : IsAffine Z := inferInstance
-  let φ : A →+* B := (pullback.snd f U.val.ι).appTop.hom.comp U.val.topIso.inv.hom
+  let φ : A →+* B := (pullback.snd f U.1.ι).appTop.hom.comp U.1.topIso.inv.hom
   let _ : Algebra A B := φ.toAlgebra
   have hφ : algebraMap A B = φ := by simp [φ, RingHom.algebraMap_toAlgebra]
   have hB := snLocalTarget_candidate f hf U φ hφ rfl
   let θ := Scheme.ΓSpecIso (CommRingCat.of N)
   let ψ : B →+* N := θ.hom.hom.comp g.appTop.hom
   have hnat : (snRelativeGluingData X).natTrans.app U =
-      Spec.map (CommRingCat.ofHom (algebraMap A N)) ≫ U.property.isoSpec.inv := rfl
+      Spec.map (CommRingCat.ofHom (algebraMap A N)) ≫ U.2.isoSpec.inv := rfl
   have htop := congrArg (fun k => k.appTop) hg
   have hcompRaw := congrArg
-    (fun k : CommRingCat.Hom _ _ => (k ≫ θ.hom).hom.comp U.val.topIso.inv.hom) htop
+    (fun k : CommRingCat.Hom _ _ => (k ≫ θ.hom).hom.comp U.1.topIso.inv.hom) htop
   have hcomp : θ.hom.hom.comp
-      (g.appTop.hom.comp ((pullback.snd f U.val.ι).appTop.hom.comp U.val.topIso.inv.hom)) =
+      (g.appTop.hom.comp ((pullback.snd f U.1.ι).appTop.hom.comp U.1.topIso.inv.hom)) =
       θ.hom.hom.comp
-        (((snRelativeGluingData X).natTrans.app U).appTop.hom.comp U.val.topIso.inv.hom) := by
+        (((snRelativeGluingData X).natTrans.app U).appTop.hom.comp U.1.topIso.inv.hom) := by
     rw [Scheme.Hom.comp_appTop] at hcompRaw
     change _ = _ at hcompRaw
     exact hcompRaw
   have hnatRing : θ.hom.hom.comp
-      (((snRelativeGluingData X).natTrans.app U).appTop.hom.comp U.val.topIso.inv.hom) =
+      (((snRelativeGluingData X).natTrans.app U).appTop.hom.comp U.1.topIso.inv.hom) =
       θ.hom.hom.comp
       ((Spec.map (CommRingCat.ofHom (algebraMap A N))).appTop.hom.comp
         (Scheme.ΓSpecIso (CommRingCat.of A)).inv.hom) := by
-    have hcancel : U.val.topIso.inv ≫ U.property.isoSpec.inv.appTop =
+    have hcancel : U.1.topIso.inv ≫ U.2.isoSpec.inv.appTop =
         (Scheme.ΓSpecIso (CommRingCat.of A)).inv := by
-      rw [U.property.isoSpec_inv_appTop]
-      rw [← Category.assoc, U.val.topIso.inv_hom_id, Category.id_comp]
+      rw [U.2.isoSpec_inv_appTop]
+      rw [← Category.assoc, U.1.topIso.inv_hom_id, Category.id_comp]
       rfl
-    have hcancelRing : U.property.isoSpec.inv.appTop.hom.comp U.val.topIso.inv.hom =
+    have hcancelRing : U.2.isoSpec.inv.appTop.hom.comp U.1.topIso.inv.hom =
         (Scheme.ΓSpecIso (CommRingCat.of A)).inv.hom :=
       congrArg CommRingCat.Hom.hom hcancel
     rw [hnat]
-    change θ.hom.hom.comp
+    show θ.hom.hom.comp
       ((Spec.map (CommRingCat.ofHom (algebraMap A N))).appTop.hom.comp
-        (U.property.isoSpec.inv.appTop.hom.comp U.val.topIso.inv.hom)) = _
+        (U.2.isoSpec.inv.appTop.hom.comp U.1.topIso.inv.hom)) = _
     rw [hcancelRing]
   have hGammaSpec := Scheme.ΓSpecIso_naturality (CommRingCat.ofHom (algebraMap A N))
   have hGammaSpecRing : θ.hom.hom.comp
@@ -517,8 +517,8 @@ private theorem snLocalMap_unique {X Y : Scheme.{u}} (f : Y ⟶ X)
           congrArg CommRingCat.Hom.hom (Scheme.ΓSpecIso (CommRingCat.of A)).inv_hom_id
         rw [RingHom.comp_assoc, hIso, RingHom.comp_id]
   have hψ : ψ.comp φ = algebraMap A N := by
-    change θ.hom.hom.comp (g.appTop.hom.comp
-      ((pullback.snd f U.val.ι).appTop.hom.comp U.val.topIso.inv.hom)) = _
+    show θ.hom.hom.comp (g.appTop.hom.comp
+      ((pullback.snd f U.1.ι).appTop.hom.comp U.1.topIso.inv.hom)) = _
     exact hcomp.trans (hnatRing.trans hGammaSpec_map)
   have hψeq := snCandidateMap_unique A B hB ψ hψ
   have hmaps : Spec.map (CommRingCat.ofHom ψ) =
@@ -526,7 +526,7 @@ private theorem snLocalMap_unique {X Y : Scheme.{u}} (f : Y ⟶ X)
     congr 1
     apply CommRingCat.hom_ext
     exact hψeq
-  change g = Spec.map (CommRingCat.ofHom (snCandidateMap A B hB)) ≫ Z.isoSpec.inv
+  show g = Spec.map (CommRingCat.ofHom (snCandidateMap A B hB)) ≫ Z.isoSpec.inv
   apply (cancel_mono Z.isoSpec.hom).mp
   calc
     g ≫ Z.isoSpec.hom = Spec.map (CommRingCat.ofHom ψ) := by
@@ -539,7 +539,7 @@ private theorem snLocalMap_unique {X Y : Scheme.{u}} (f : Y ⟶ X)
 private noncomputable def snLocalLift {X Y : Scheme.{u}} (f : Y ⟶ X)
     (hf : IsSeminormalizationCandidate X (Over.mk f)) (U : X.AffineZariskiSite) :
     (snRelativeGluingData X).functor.obj U ⟶ Y :=
-  snLocalMap f hf U ≫ pullback.fst f U.val.ι
+  snLocalMap f hf U ≫ pullback.fst f U.1.ι
 
 private theorem snLocalLift_naturality {X Y : Scheme.{u}} (f : Y ⟶ X)
     (hf : IsSeminormalizationCandidate X (Over.mk f)) {U V : X.AffineZariskiSite}
@@ -547,34 +547,34 @@ private theorem snLocalLift_naturality {X Y : Scheme.{u}} (f : Y ⟶ X)
     (snRelativeGluingData X).functor.map i ≫ snLocalLift f hf V = snLocalLift f hf U := by
   let d := snRelativeGluingData X
   let 𝒰 := Scheme.AffineZariskiSite.directedCover X
-  let e : U.val.toScheme ⟶ V.val.toScheme := 𝒰.trans i
+  let e : U.1.toScheme ⟶ V.1.toScheme := 𝒰.trans i
   have hNat : d.functor.map i ≫ d.natTrans.app V = d.natTrans.app U ≫ e :=
     d.natTrans.naturality i
-  have hcover : e ≫ V.val.ι = U.val.ι := 𝒰.trans_map i
-  let g : d.functor.obj U ⟶ pullback f U.val.ι :=
+  have hcover : e ≫ V.1.ι = U.1.ι := 𝒰.trans_map i
+  let g : d.functor.obj U ⟶ pullback f U.1.ι :=
     pullback.lift
-      (d.functor.map i ≫ snLocalMap f hf V ≫ pullback.fst f V.val.ι)
+      (d.functor.map i ≫ snLocalMap f hf V ≫ pullback.fst f V.1.ι)
       (d.natTrans.app U) (by
         calc
-          (d.functor.map i ≫ snLocalMap f hf V ≫ pullback.fst f V.val.ι) ≫ f =
+          (d.functor.map i ≫ snLocalMap f hf V ≫ pullback.fst f V.1.ι) ≫ f =
               (d.functor.map i ≫ snLocalMap f hf V) ≫
-                (pullback.fst f V.val.ι ≫ f) := by simp only [Category.assoc]
+                (pullback.fst f V.1.ι ≫ f) := by simp only [Category.assoc]
           _ = (d.functor.map i ≫ snLocalMap f hf V) ≫
-                (pullback.snd f V.val.ι ≫ V.val.ι) := by rw [pullback.condition]
-          _ = (d.functor.map i ≫ (snLocalMap f hf V ≫ pullback.snd f V.val.ι)) ≫ V.val.ι :=
-                congrArg (fun t => t ≫ V.val.ι) (Category.assoc _ _ _)
-          _ = (d.functor.map i ≫ d.natTrans.app V) ≫ V.val.ι :=
-                congrArg (fun t => (d.functor.map i ≫ t) ≫ V.val.ι) (snLocalMap_snd f hf V)
-          _ = (d.natTrans.app U ≫ e) ≫ V.val.ι :=
-                congrArg (fun t => t ≫ V.val.ι) hNat
-          _ = d.natTrans.app U ≫ e ≫ V.val.ι := Category.assoc _ _ _
-          _ = d.natTrans.app U ≫ U.val.ι :=
+                (pullback.snd f V.1.ι ≫ V.1.ι) := by rw [pullback.condition]
+          _ = (d.functor.map i ≫ (snLocalMap f hf V ≫ pullback.snd f V.1.ι)) ≫ V.1.ι :=
+                congrArg (fun t => t ≫ V.1.ι) (Category.assoc _ _ _)
+          _ = (d.functor.map i ≫ d.natTrans.app V) ≫ V.1.ι :=
+                congrArg (fun t => (d.functor.map i ≫ t) ≫ V.1.ι) (snLocalMap_snd f hf V)
+          _ = (d.natTrans.app U ≫ e) ≫ V.1.ι :=
+                congrArg (fun t => t ≫ V.1.ι) hNat
+          _ = d.natTrans.app U ≫ e ≫ V.1.ι := Category.assoc _ _ _
+          _ = d.natTrans.app U ≫ U.1.ι :=
                 congrArg (fun t => d.natTrans.app U ≫ t) hcover)
   calc
     d.functor.map i ≫ snLocalLift f hf V =
-        d.functor.map i ≫ snLocalMap f hf V ≫ pullback.fst f V.val.ι := rfl
-    _ = g ≫ pullback.fst f U.val.ι := (pullback.lift_fst _ _ _).symm
-    _ = snLocalMap f hf U ≫ pullback.fst f U.val.ι := by
+        d.functor.map i ≫ snLocalMap f hf V ≫ pullback.fst f V.1.ι := rfl
+    _ = g ≫ pullback.fst f U.1.ι := (pullback.lift_fst _ _ _).symm
+    _ = snLocalMap f hf U ≫ pullback.fst f U.1.ι := by
       rw [snLocalMap_unique f hf U g (pullback.lift_snd _ _ _)]
     _ = snLocalLift f hf U := rfl
 
@@ -596,10 +596,10 @@ private theorem snSchemeMap_over {X Y : Scheme.{u}} (f : Y ⟶ X)
     snSchemeMap f hf ≫ f = (snRelativeGluingData X).toBase := by
   let d := snRelativeGluingData X
   refine colimit.hom_ext fun U => ?_
-  change (colimit.ι d.functor U ≫ colimit.desc d.functor (snSchemeCocone f hf)) ≫ f =
+  show (colimit.ι d.functor U ≫ colimit.desc d.functor (snSchemeCocone f hf)) ≫ f =
       colimit.ι d.functor U ≫ d.toBase
   rw [colimit.ι_desc, d.ι_toBase]
-  change snLocalLift f hf U ≫ f = d.natTrans.app U ≫ U.val.ι
+  show snLocalLift f hf U ≫ f = d.natTrans.app U ≫ U.1.ι
   rw [snLocalLift, Category.assoc, pullback.condition, ← Category.assoc, snLocalMap_snd]
   rfl
 
@@ -610,17 +610,17 @@ private theorem snSchemeMap_unique {X Y : Scheme.{u}} (f : Y ⟶ X)
     g = snSchemeMap f hf := by
   let d := snRelativeGluingData X
   refine colimit.hom_ext fun U => ?_
-  let gU : d.functor.obj U ⟶ pullback f U.val.ι := pullback.lift
+  let gU : d.functor.obj U ⟶ pullback f U.1.ι := pullback.lift
     (colimit.ι d.functor U ≫ g) (d.natTrans.app U) (by
       rw [Category.assoc, hg, d.ι_toBase]
       rfl)
   calc
-    colimit.ι d.functor U ≫ g = gU ≫ pullback.fst f U.val.ι := (pullback.lift_fst _ _ _).symm
+    colimit.ι d.functor U ≫ g = gU ≫ pullback.fst f U.1.ι := (pullback.lift_fst _ _ _).symm
     _ = snLocalLift f hf U := by
       rw [snLocalMap_unique f hf U gU (pullback.lift_snd _ _ _)]
       rfl
     _ = colimit.ι d.functor U ≫ snSchemeMap f hf := by
-      change snLocalLift f hf U =
+      show snLocalLift f hf U =
         colimit.ι d.functor U ≫ colimit.desc d.functor (snSchemeCocone f hf)
       rw [colimit.ι_desc]
       rfl
@@ -635,11 +635,11 @@ private theorem snSchemeOver_isSeminormal (X : Scheme.{u}) :
   let i := d.cover.idx x
   obtain ⟨y, hy⟩ := d.cover.covers x
   have hmap : IsOpenImmersion (d.cover.f i) := d.cover.map_prop i
-  let U := i.val
+  let U := i.1
   let A := Γ(X, U)
   let N := Algebra.seminormalization A
   let _ : IsAffine (d.functor.obj i) := by
-    change IsAffine (Spec (CommRingCat.of N))
+    show IsAffine (Spec (CommRingCat.of N))
     infer_instance
   let V : d.glued.Opens := (d.cover.f i).opensRange
   have hRange : Set.range (d.cover.f i) = Set.range V.ι := by
@@ -648,10 +648,10 @@ private theorem snSchemeOver_isSeminormal (X : Scheme.{u}) :
     IsOpenImmersion.isoOfRangeEq (f := d.cover.f i) (g := V.ι) (H := hmap) hRange
   have hAffineV : IsAffineOpen V := IsAffine.of_isIso e.inv
   have hxV : x ∈ V := by
-    change ∃ z, d.cover.f i z = x
+    show ∃ z, d.cover.f i z = x
     exact ⟨y, by simpa [i] using hy⟩
   refine ⟨⟨V, hAffineV⟩, hxV, ?_⟩
-  change IsSeminormalRing Γ(d.glued, V)
+  show IsSeminormalRing Γ(d.glued, V)
   have himg : e.hom ''ᵁ (⊤ : (d.functor.obj i).Opens) = (⊤ : V.toScheme.Opens) := by
     rw [Scheme.Hom.image_top_eq_opensRange, Scheme.Hom.opensRange_of_isIso]
   let eΓ : Γ(V.toScheme, ⊤) ≃+* N :=
@@ -692,8 +692,7 @@ noncomputable instance hasInitial_seminormalizationCategory (X : Scheme.{u}) :
     HasInitial (SeminormalizationCategory X) :=
   (snOverObject_isInitial X).hasInitial
 
-/-- Tag 0EUS's `seminormalization_initial` assertion, restated with the binder of the tag's
-statement, to record
+/-- Tag 0EUS's `seminormalization_initial` assertion, restated with the binder of the tag's statement, to record
 that nothing is assumed about `X`. -/
 example (X : Scheme.{u}) : HasInitial (SeminormalizationCategory X) :=
   hasInitial_seminormalizationCategory X

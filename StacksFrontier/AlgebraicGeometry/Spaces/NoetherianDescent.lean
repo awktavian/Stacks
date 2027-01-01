@@ -11,7 +11,6 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.Affine
 public import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.EtaleLocalProperty
 public import StacksFrontier.AlgebraicGeometry.Spaces.SurjectiveOnPoints
 public import StacksFrontier.RingTheory.Flat.FaithfullyFlat.Descent
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Descent of local Noetherianity along a surjective affine flat morphism
@@ -74,14 +73,14 @@ theorem hasEtaleLocalProperty_isLocallyNoetherian_of_surjective_affine_flat
     HasEtaleLocalProperty B S hS T (fun W : Scheme.{u} => IsLocallyNoetherian W) := by
   obtain ⟨U, u, huSurjective, huEtale⟩ := hT.exists_atlas
   refine ⟨U, u, huSurjective, huEtale, ?_⟩
-  change IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj U)
+  show IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj U)
   set X := (BigFppfOver.toScheme B S hS).obj U
   rw [isLocallyNoetherian_iff_of_iSup_eq_top (S := fun i : X.affineOpens => i)
     (iSup_affineOpens_eq_top X)]
   intro i
   -- The affine open `i` of `X`, viewed as an object `V` of the big fppf site over `S`.
   have hVcut : B.Contains ((i : X.Opens) : Scheme.{u}) :=
-    (Scheme.size_coe_opens_le X (i : X.Opens)).trans_lt U.left.property
+    (Scheme.size_coe_opens_le X (i : X.Opens)).trans_lt U.left.2
   set ab : B.obj hVcut ⟶ U.left :=
     B.inclusion.preimage
       (show B.inclusion.obj (B.obj hVcut) ⟶ B.inclusion.obj U.left from (i : X.Opens).ι)
@@ -97,7 +96,7 @@ theorem hasEtaleLocalProperty_isLocallyNoetherian_of_surjective_affine_flat
       (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf g :=
     etale_comp_of_scheme B S hS vU u hvUEtale huEtale
-  have hVaffine : IsAffine ((BigFppfOver.toScheme B S hS).obj V) := i.property
+  have hVaffine : IsAffine ((BigFppfOver.toScheme B S hS).obj V) := i.2
   -- Affineness of `p` presents its base change along that chart.
   obtain ⟨W, wZ, q, sq⟩ := hpAffine ⟨V, hVaffine⟩ g
   have hWaffine : IsAffine ((BigFppfOver.toScheme B S hS).obj

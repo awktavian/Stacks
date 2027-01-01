@@ -111,28 +111,21 @@ variable (D : MorphismOfThickenings.{u})
 theorem isIso_tensorSheafMap_id_right {Y : RingedSpace.{u, u}}
     {A B : SheafOfModules.{u} (structureSheafRing Y)} (f : A ⟶ B) (hf : IsIso f)
     (C : SheafOfModules.{u} (structureSheafRing Y)) :
-    IsIso (((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor
-      ⟨((Y)).presheaf, ((Y)).IsSheaf⟩)).map ((f, (𝟙 C)) : (_, _) ⟶ (_, _)))) :=
-  (((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor
-      ⟨((Y)).presheaf, ((Y)).IsSheaf⟩))).mapIso
+    IsIso (((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor ⟨((Y)).presheaf, ((Y)).IsSheaf⟩)).map ((f, (𝟙 C)) : (_, _) ⟶ (_, _)))) :=
+  (((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor ⟨((Y)).presheaf, ((Y)).IsSheaf⟩))).mapIso
     (Iso.prod (@asIso _ _ _ _ f hf) (Iso.refl C))).isIso_hom
 
 /-- **The right unitor `𝒜 ⊗_{𝒪_Y} 𝒪_Y ≅ 𝒜` is natural**: both sides send the local section
 `a ⊗ r` to `r • g(a)`. -/
 theorem tensorSheafMap_comp_tensorSheafUnitRightIso {Y : RingedSpace.{u, u}}
     {A B : SheafOfModules.{u} (structureSheafRing Y)} (g : A ⟶ B) :
-    ((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor
-      ⟨(Y).presheaf, (Y).IsSheaf⟩)).map
-        ((g, (𝟙 (SheafOfModules.unit (structureSheafRing Y)))) : (_, _) ⟶ (_, _))) ≫
+    ((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor ⟨(Y).presheaf, (Y).IsSheaf⟩)).map ((g, (𝟙 (SheafOfModules.unit (structureSheafRing Y)))) : (_, _) ⟶ (_, _))) ≫
         (AlgebraicGeometry.SheafOfModules.tensorSheafUnitRightIso Y B).hom =
       (AlgebraicGeometry.SheafOfModules.tensorSheafUnitRightIso Y A).hom ≫ g := by
   refine tensorSheaf_hom_ext fun V a r₀ => ?_
   let r : (structureSheafRing Y).obj.obj (op V) := r₀
   calc ((AlgebraicGeometry.SheafOfModules.tensorSheafUnitRightIso Y B).hom.val.app (op V)).hom
-          (((((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor
-              ⟨(Y).presheaf, (Y).IsSheaf⟩)).map
-                ((g, (𝟙 (SheafOfModules.unit (structureSheafRing Y)))) :
-                  (_, _) ⟶ (_, _)))).val.app
+          (((((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor ⟨(Y).presheaf, (Y).IsSheaf⟩)).map ((g, (𝟙 (SheafOfModules.unit (structureSheafRing Y)))) : (_, _) ⟶ (_, _)))).val.app
             (op V)).hom (toTensorSheafSection Y A _ (op V) (a ⊗ₜ[Y.presheaf.obj (op V)] r₀)))
       = ((AlgebraicGeometry.SheafOfModules.tensorSheafUnitRightIso Y B).hom.val.app (op V)).hom
           (toTensorSheafSection Y B _ (op V)
@@ -141,14 +134,12 @@ theorem tensorSheafMap_comp_tensorSheafUnitRightIso {Y : RingedSpace.{u, u}}
     _ = r • (g.val.app (op V)).hom a :=
         AlgebraicGeometry.SheafOfModules.tensorSheafUnitRightIso_hom_toTensorSheafSection Y B
           (op V) _ r
-    _ = (g.val.app (op V)).hom (r • (show A.val.obj (op V) from a)) :=
-        ((g.val.app (op V)).hom.map_smul r a).symm
+    _ = (g.val.app (op V)).hom (r • (show A.val.obj (op V) from a)) := ((g.val.app (op V)).hom.map_smul r a).symm
     _ = (g.val.app (op V)).hom
           (((AlgebraicGeometry.SheafOfModules.tensorSheafUnitRightIso Y A).hom.val.app
             (op V)).hom (toTensorSheafSection Y A _ (op V) (a ⊗ₜ[Y.presheaf.obj (op V)] r₀))) :=
-        congrArg _
-          (AlgebraicGeometry.SheafOfModules.tensorSheafUnitRightIso_hom_toTensorSheafSection
-            Y A (op V) a r).symm
+        congrArg _ (AlgebraicGeometry.SheafOfModules.tensorSheafUnitRightIso_hom_toTensorSheafSection
+          Y A (op V) a r).symm
 
 /-- In a commutative square with three isomorphic sides, the fourth side is an isomorphism. -/
 private theorem isIso_of_comm_sq_of_isIso {𝒞 : Type*} [Category 𝒞] {A B C D : 𝒞}
@@ -160,9 +151,7 @@ private theorem isIso_of_comm_sq_of_isIso {𝒞 : Type*} [Category 𝒞] {A B C 
 the right unitors. -/
 theorem isIso_of_isIso_tensorSheafMap_unit {Y : RingedSpace.{u, u}}
     {A B : SheafOfModules.{u} (structureSheafRing Y)} (g : A ⟶ B)
-    (hg : IsIso (((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor
-      ⟨(Y).presheaf, (Y).IsSheaf⟩)).map
-        ((g, (𝟙 (SheafOfModules.unit (structureSheafRing Y)))) : (_, _) ⟶ (_, _))))) :
+    (hg : IsIso (((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor ⟨(Y).presheaf, (Y).IsSheaf⟩)).map ((g, (𝟙 (SheafOfModules.unit (structureSheafRing Y)))) : (_, _) ⟶ (_, _))))) :
     IsIso g :=
   isIso_of_comm_sq_of_isIso (tensorSheafMap_comp_tensorSheafUnitRightIso g) hg
     (AlgebraicGeometry.SheafOfModules.tensorSheafUnitRightIso Y A).isIso_hom
@@ -171,9 +160,7 @@ theorem isIso_of_isIso_tensorSheafMap_unit {Y : RingedSpace.{u, u}}
 /-- **Tensoring with a module isomorphic to the structure sheaf reflects isomorphisms.** -/
 theorem isIso_of_isIso_tensorSheafMap_id_right {Y : RingedSpace.{u, u}}
     {A B G : SheafOfModules.{u} (structureSheafRing Y)} (g : A ⟶ B)
-    (e : G ≅ SheafOfModules.unit (structureSheafRing Y))
-    (hg : IsIso (((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor
-      ⟨(Y).presheaf, (Y).IsSheaf⟩)).map ((g, (𝟙 G)) : (_, _) ⟶ (_, _))))) :
+    (e : G ≅ SheafOfModules.unit (structureSheafRing Y)) (hg : IsIso (((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor ⟨(Y).presheaf, (Y).IsSheaf⟩)).map ((g, (𝟙 G)) : (_, _) ⟶ (_, _))))) :
     IsIso g :=
   isIso_of_isIso_tensorSheafMap_unit g
     (isIso_of_comm_sq_of_isIso (tensorSheafMap_id_comm g e.hom) hg
@@ -337,8 +324,7 @@ noncomputable def liftCoefficientIso {F : SheafOfModules.{u} (structureSheafRing
 
 /-- The acting group of Tag 08VR clause (3), `Hom_{𝒪_X}(ℱ, f^* 𝒥 ⊗_{𝒪_X} ℱ)`, identified with
 the acting group of **Stacks 08LJ** for a flat lift. -/
-noncomputable def liftHomEquiv {F : SheafOfModules.{u} (structureSheafRing D.X)}
-    (A : FlatLift D F) :
+noncomputable def liftHomEquiv {F : SheafOfModules.{u} (structureSheafRing D.X)} (A : FlatLift D F) :
     ((modulePullback D.i).obj A.module' ⟶ restrictionTensorBaseIdeal D A.module') ≃
       (F ⟶ baseIdealTensor D F) :=
   Iso.homCongr A.identification (liftCoefficientIso D A)
@@ -353,7 +339,7 @@ theorem existsUnique_identityLiftDifference (hi : IsFirstOrderThickening D.i) (h
     ∃! δ : F ⟶ baseIdealTensor D F,
       infinitesimalHomEquiv D.i hi A.module' A.module'
             ((liftHomEquiv D A).symm δ ≫ (infinitesimalTensorIso D hs A.module' A.flat).hom) ≫
-          infinitesimalι D.i A.module' + φ₁.val = φ₂.val := by
+          infinitesimalι D.i A.module' + φ₁.1 = φ₂.1 := by
   obtain ⟨δ₀, hδ₀, huniq⟩ := mapLift_isPrincipalHomogeneous_tensor D hi hs A.module' A.module'
     A.flat (𝟙 ((modulePullback D.i).obj A.module'))
     ⟨⟨𝟙 A.module', (modulePullback D.i).map_id A.module'⟩⟩ φ₁ φ₂
@@ -430,15 +416,12 @@ theorem existsUnique_eq_one_add_liftInfinitesimalEndo (hi : IsFirstOrderThickeni
 `Hom_{𝒪_X}(ℱ, f^* 𝒥 ⊗_{𝒪_X} ℱ)`**, by `δ ↦ 1 + ε_δ`. -/
 noncomputable def identityLiftAutEquiv (hi : IsFirstOrderThickening D.i) (hs : D.IsStrict)
     {F : SheafOfModules.{u} (structureSheafRing D.X)} (A : FlatLift D F) :
-    { φ : A.module' ≅ A.module' //
-        (modulePullback D.i).map φ.hom = 𝟙 ((modulePullback D.i).obj A.module') } ≃
+    { φ : A.module' ≅ A.module' // (modulePullback D.i).map φ.hom = 𝟙 ((modulePullback D.i).obj A.module') } ≃
       (F ⟶ baseIdealTensor D F) where
-  toFun φ := (existsUnique_eq_one_add_liftInfinitesimalEndo D hi hs A φ.val.hom
-      φ.property).exists.choose
+  toFun φ := (existsUnique_eq_one_add_liftInfinitesimalEndo D hi hs A φ.1.hom φ.2).exists.choose
   invFun δ := ⟨identityLiftAut D hi hs A δ, modulePullback_map_identityLiftAut_hom D hi hs A δ⟩
   left_inv φ := Subtype.ext (Iso.ext
-    (existsUnique_eq_one_add_liftInfinitesimalEndo D hi hs A φ.val.hom
-        φ.property).exists.choose_spec.symm)
+    (existsUnique_eq_one_add_liftInfinitesimalEndo D hi hs A φ.1.hom φ.2).exists.choose_spec.symm)
   right_inv δ :=
     (existsUnique_eq_one_add_liftInfinitesimalEndo D hi hs A _
       (modulePullback_map_identityLiftAut_hom D hi hs A δ)).unique
@@ -448,10 +431,9 @@ noncomputable def identityLiftAutEquiv (hi : IsFirstOrderThickening D.i) (hs : D
 /-- The automorphism attached to `identityLiftAutEquiv φ` is `φ`. -/
 theorem identityLiftAutEquiv_spec (hi : IsFirstOrderThickening D.i) (hs : D.IsStrict)
     {F : SheafOfModules.{u} (structureSheafRing D.X)} (A : FlatLift D F)
-    (φ : { φ : A.module' ≅ A.module' //
-      (modulePullback D.i).map φ.hom = 𝟙 ((modulePullback D.i).obj A.module') }) :
-    φ.val.hom = 𝟙 A.module' + liftInfinitesimalEndo D hi hs A (identityLiftAutEquiv D hi hs A φ) :=
-  (existsUnique_eq_one_add_liftInfinitesimalEndo D hi hs A φ.val.hom φ.property).exists.choose_spec
+    (φ : { φ : A.module' ≅ A.module' // (modulePullback D.i).map φ.hom = 𝟙 ((modulePullback D.i).obj A.module') }) :
+    φ.1.hom = 𝟙 A.module' + liftInfinitesimalEndo D hi hs A (identityLiftAutEquiv D hi hs A φ) :=
+  (existsUnique_eq_one_add_liftInfinitesimalEndo D hi hs A φ.1.hom φ.2).exists.choose_spec
 
 /-- **Stacks Project, Tag 08VR**, clause (3). Given a lift `ℱ'` of `ℱ` to an `𝒪_{X'}`-module
 flat over `S'`, the set of automorphisms of `ℱ'` which pull back to the identity of `ℱ` is
@@ -463,10 +445,9 @@ theorem exists_identityLiftAut_equiv_ext_zero [CategoryTheory.HasExt.{w}
       (SheafOfModules.{u} (structureSheafRing D.X))]
     (hi : IsFirstOrderThickening D.i) (hs : D.IsStrict)
     {F : SheafOfModules.{u} (structureSheafRing D.X)} (A : FlatLift D F) :
-    ∃ e : { φ : A.module' ≅ A.module' //
-          (modulePullback D.i).map φ.hom = 𝟙 ((modulePullback D.i).obj A.module') } ≃
+    ∃ e : { φ : A.module' ≅ A.module' // (modulePullback D.i).map φ.hom = 𝟙 ((modulePullback D.i).obj A.module') } ≃
         CategoryTheory.Abelian.Ext.{w} F (baseIdealTensor D F) 0,
-      ∀ φ, φ.val.hom = 𝟙 A.module' +
+      ∀ φ, φ.1.hom = 𝟙 A.module' +
         liftInfinitesimalEndo D hi hs A (CategoryTheory.Abelian.Ext.homEquiv₀ (e φ)) :=
   ⟨(identityLiftAutEquiv D hi hs A).trans CategoryTheory.Abelian.Ext.homEquiv₀.symm, fun φ => by
     rw [Equiv.trans_apply, Equiv.apply_symm_apply]

@@ -35,13 +35,6 @@ quasi-coherent cohomology (Stacks 03BU for derived fibres,
 * [Stacks Project, Tag 03BU](https://stacks.math.columbia.edu/tag/03BU)
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory
@@ -50,6 +43,7 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 /- The standard model of the derived category is forced by
 `AlgebraicGeometry.Space.smallEtaleDerivedModulePullback`. -/
 attribute [local instance 10000] HasDerivedCategory.standard
@@ -64,14 +58,13 @@ theorem derivedFibreBetti_derivedPullback (g : Y' ⟶ Y)
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
     (hK : DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS Y.obj Y.property).O))) K)
-    (n : ℤ) (x : points B S hS Y'.obj) :
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))) K)
+    (n : ℤ) (x : points B S hS Y'.1) :
     derivedFibreBetti Y' ((smallEtaleDerivedModulePullback B S hS g).obj K) n x =
-      derivedFibreBetti Y K n (pointsMap B S hS Y'.obj g.hom x) := by
+      derivedFibreBetti Y K n (pointsMap B S hS Y'.1 g.hom x) := by
   rw [derivedFibreBetti_apply, derivedFibreBetti_apply, derivedFibreBettiAt_derivedPullback]
   refine derivedFibreBettiAt_eq_of_class_eq B S hS Y K hK n ?_
-  change Quot.mk _ _ = Quot.mk _ (Quot.out (pointsMap B S hS Y'.obj g.hom x))
+  show Quot.mk _ _ = Quot.mk _ (Quot.out (pointsMap B S hS Y'.1 g.hom x))
   rw [Quot.out_eq]
   conv_rhs => rw [← Quot.out_eq x]
   rfl
@@ -83,20 +76,19 @@ theorem derivedFibreEuler_derivedPullback (g : Y' ⟶ Y)
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
     (hK : DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS Y.obj Y.property).O))) K)
-    (x : points B S hS Y'.obj) :
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))) K)
+    (x : points B S hS Y'.1) :
     derivedFibreEuler Y' ((smallEtaleDerivedModulePullback B S hS g).obj K) x =
-      derivedFibreEuler Y K (pointsMap B S hS Y'.obj g.hom x) := by
+      derivedFibreEuler Y K (pointsMap B S hS Y'.1 g.hom x) := by
   simp only [derivedFibreEuler_apply, derivedFibreBetti_derivedPullback g K hK]
 
 /-- **The derived-fibre Euler characteristic of the derived pullback of a perfect object** is the
 derived-fibre Euler characteristic of the object composed with the map on points. -/
 theorem derivedFibreEuler_derivedPullback_of_isPerfect (g : Y' ⟶ Y)
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
-    (hK : (smallEtaleRingedSite B S hS Y.obj Y.property).IsPerfect K) (x : points B S hS Y'.obj) :
+    (hK : (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect K) (x : points B S hS Y'.1) :
     derivedFibreEuler Y' ((smallEtaleDerivedModulePullback B S hS g).obj K) x =
-      derivedFibreEuler Y K (pointsMap B S hS Y'.obj g.hom x) :=
+      derivedFibreEuler Y K (pointsMap B S hS Y'.1 g.hom x) :=
   derivedFibreEuler_derivedPullback g K (derivedCategoryB_of_isPerfect B S hS Y K hK) x
 
 end AlgebraicGeometry.Space

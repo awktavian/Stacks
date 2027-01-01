@@ -50,16 +50,6 @@ the cocycle condition for those squares.
 * [Stacks Project, Tag 0D6D](https://stacks.math.columbia.edu/tag/0D6D)
 -/
 
-open AlgebraicGeometry.Space.SimplicialSpacesEtaleSite
-  (hasLeftDerivedFunctor_pullbackOnHomotopy_strictComponentRingedToposHom)
-
-attribute [local instance]
-  hasLeftDerivedFunctor_pullbackOnHomotopy_strictComponentRingedToposHom
-attribute [local instance]
-  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleRingedToposHom
-attribute [local instance]
-  CategoryTheory.SimplicialSiteSituation.hasLeftDerivedFunctor_transitionPullbackOnHomotopy
-
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite CategoryTheory.Limits AlgebraicGeometry
@@ -79,7 +69,7 @@ namespace AlgebraicGeometry.RingedToposHom.TwoIso
 
 universe v' u' w
 
-variable {X Y Z : RingedSite.{u', v', w}}
+variable {X Y Z : RingedTopos.{v', u', w}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]
@@ -141,7 +131,7 @@ theorem pullbackModulesCompIso_four_symm_eq (φ : RingedToposHom X Y) (ψ : Ring
     simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id, Iso.hom_inv_id_assoc]
   apply (conjugateEquiv Aχ (Aψ.comp Aφ)).injective
   rw [← conjugateEquiv_comp Aχ Ac (Aψ.comp Aφ)]
-  change _ = conjugateEquiv Aχ Ac _ ≫ conjugateEquiv Ac (Aψ.comp Aφ)
+  show _ = conjugateEquiv Aχ Ac _ ≫ conjugateEquiv Ac (Aψ.comp Aφ)
     (Adjunction.leftAdjointUniq _ _).inv
   rw [hR1, hR2]
   refine (hL.trans ?_)
@@ -260,7 +250,7 @@ projection for `t'`, is the first projection for `t`. -/
 theorem spacesBaseChange_eqToHom_hom_left_fst {Y Z : AlgebraicSpaces B S hS} {t t' : Y ⟶ Z}
     (h : t = t') (W : SpacesEtale B S hS Z) :
     (eqToHom (congrArg (fun t => (spacesBaseChange B S hS t).functor.obj W) h)).hom.left ≫
-        pullback.fst W.obj.hom t' = pullback.fst W.obj.hom t := by
+        pullback.fst W.1.hom t' = pullback.fst W.1.hom t := by
   subst h
   exact Category.id_comp _
 
@@ -269,16 +259,16 @@ two first projections, is the first projection of the base change along the comp
 theorem spacesBaseChange_comp_inv_app_hom_left_fst_fst {Y Y' Z : AlgebraicSpaces B S hS}
     (f : Y ⟶ Y') (g : Y' ⟶ Z) (W : SpacesEtale B S hS Z) :
     ((spacesBaseChange_comp B S hS f g).inv.app W).hom.left ≫
-        pullback.fst (pullback.snd W.obj.hom g) f ≫ pullback.fst W.obj.hom g =
-      pullback.fst W.obj.hom (f ≫ g) := by
+        pullback.fst (pullback.snd W.1.hom g) f ≫ pullback.fst W.1.hom g =
+      pullback.fst W.1.hom (f ≫ g) := by
   have hp : ((spacesBaseChange_comp B S hS f g).hom.app W).hom.left ≫
-      pullback.fst W.obj.hom (f ≫ g) = pullback.fst (pullback.snd W.obj.hom g) f ≫
-        pullback.fst W.obj.hom g := spacesBaseChange_comp_projection B S hS f g W
+      pullback.fst W.1.hom (f ≫ g) = pullback.fst (pullback.snd W.1.hom g) f ≫
+        pullback.fst W.1.hom g := spacesBaseChange_comp_projection B S hS f g W
   have e : ((spacesBaseChange_comp B S hS f g).inv.app W).hom.left ≫
       ((spacesBaseChange_comp B S hS f g).hom.app W).hom.left = 𝟙 _ :=
     congrArg (fun k => k.hom.left) ((spacesBaseChange_comp B S hS f g).inv_hom_id_app W)
   exact (congrArg (((spacesBaseChange_comp B S hS f g).inv.app W).hom.left ≫ ·) hp.symm).trans
-    ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ pullback.fst W.obj.hom (f ≫ g)) e).trans
+    ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ pullback.fst W.1.hom (f ≫ g)) e).trans
       (Category.id_comp _)))
 
 /-- A chase of five commutative triangles and squares, with every morphism a variable. -/
@@ -307,14 +297,14 @@ theorem StrictObj.transitionRealizeIso_comp_inv {l m n : SimplexCategory} (ψ : 
       (StrictObj.transitionRealizeIso (ψ ≫ φ) x).inv := by
   refine ObjectProperty.hom_ext _ (Over.OverMorphism.ext (pullback.hom_ext ?_ ?_))
   · have h₂ : (StrictObj.transitionRealizeIso φ (x.transition ψ)).inv.hom.left ≫
-        pullback.fst x.obj.obj.hom (X.map ((x.simplex ≫ ψ) ≫ φ).op) =
+        pullback.fst x.obj.1.hom (X.map ((x.simplex ≫ ψ) ≫ φ).op) =
           pullback.fst _ _ ≫ pullback.fst _ _ := StrictObj.transitionRealizeInv_fst φ _
     have h₃ := spacesBaseChange_map_fst (X.map φ.op) (StrictObj.transitionRealizeIso ψ x).inv
     have h₃' : (StrictObj.transitionRealizeIso ψ x).inv.hom.left ≫
-        pullback.fst x.obj.obj.hom (X.map (x.simplex ≫ ψ).op) =
+        pullback.fst x.obj.1.hom (X.map (x.simplex ≫ ψ).op) =
           pullback.fst _ _ ≫ pullback.fst _ _ := StrictObj.transitionRealizeInv_fst ψ x
     have hL : (StrictObj.transitionRealizeIso (ψ ≫ φ) x).inv.hom.left ≫
-        pullback.fst x.obj.obj.hom (X.map (x.simplex ≫ ψ ≫ φ).op) =
+        pullback.fst x.obj.1.hom (X.map (x.simplex ≫ ψ ≫ φ).op) =
           pullback.fst _ _ ≫ pullback.fst _ _ := StrictObj.transitionRealizeInv_fst (ψ ≫ φ) x
     exact (comp_four_chase _ _ _ _ _ _ _ _ _ _ _ _ _ h₂ h₃ h₃'
       (spacesBaseChange_comp_inv_app_hom_left_fst_fst (X.map φ.op) (X.map ψ.op) x.realize)
@@ -511,8 +501,7 @@ theorem strictComponentDerivedTransitionIso_comp {l m n : SimplexCategory} (ψ :
     (spacesEtaleRingedToposHomCompTwoIsoSpacesEtaleRingedToposHomComp (X.map φ.op) (X.map ψ.op))
     (congrArg spacesEtaleRingedToposHom (SimplicialObject.map_op_comp_map_op X ψ φ))
     (fun K' => by
-      open SimplicialSiteSituation in
-      simp only [derivedTransitionPullbackIsoDerivedPullbackSimplicialSmallEtaleStrictBridge,
+      simp only [SimplicialSiteSituation.derivedTransitionPullbackIsoDerivedPullbackSimplicialSmallEtaleStrictBridge,
         Iso.refl_hom, NatTrans.id_app]
       refine (Category.comp_id _).trans (((strictSituation X).derivedTransitionCompComparison_app_eq
         (strictStructureSheaf X) ψ φ K').trans ?_)

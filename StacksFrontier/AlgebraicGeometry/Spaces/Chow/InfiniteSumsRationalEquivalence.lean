@@ -65,13 +65,13 @@ variable (D : BaseSpaceDimensionSituation.{u})
 /-- The coefficient family of the sum `∑ α_i` of a family of `k`-cycles on `X`. -/
 def locallyFiniteCycleSumCoeff (sX : X ⟶ D.space) (k : ℤ) (α : I → CycleGroup D sX k)
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X) : ℤ :=
-  ∑ᶠ i : I, (α i).val Z
+  ∑ᶠ i : I, (α i).1 Z
 
 /-- A nonzero coefficient of the sum `∑ α_i` comes from a nonzero coefficient of one of the
 summands. -/
 theorem exists_ne_zero_of_locallyFiniteCycleSumCoeff_ne_zero (sX : X ⟶ D.space) (k : ℤ)
     (α : I → CycleGroup D sX k) (Z : IntegralClosedSubspace D.site D.base D.base_mem X)
-    (hZ : locallyFiniteCycleSumCoeff D sX k α Z ≠ 0) : ∃ i, (α i).val Z ≠ 0 := by
+    (hZ : locallyFiniteCycleSumCoeff D sX k α Z ≠ 0) : ∃ i, (α i).1 Z ≠ 0 := by
   by_contra hall
   exact hZ (finsum_eq_zero_of_forall_eq_zero fun i => not_not.1 (not_exists.1 hall i))
 
@@ -82,9 +82,9 @@ theorem finite_support_locallyFiniteCycleCoeff (sX : X ⟶ D.space) (k : ℤ)
     (T : I → Set (points D.site D.base D.base_mem X)) (hT : LocallyFinite T)
     (α : I → CycleGroup D sX k)
     (hαT : ∀ (i : I) (Z : IntegralClosedSubspace D.site D.base D.base_mem X),
-      (α i).val Z ≠ 0 → subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆ T i)
+      (α i).1 Z ≠ 0 → subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆ T i)
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X) :
-    (Function.support fun i : I => (α i).val Z).Finite := by
+    (Function.support fun i : I => (α i).1 Z).Finite := by
   set ξ : points D.site D.base D.base_mem X :=
     pointsMap D.site D.base D.base_mem Z.subspace.toFunctor Z.subspace.ι
       (Z.genericPoint D.site D.base D.base_mem) with hξ
@@ -101,11 +101,11 @@ theorem locallyFiniteCycleSumCoeff_mem_cyclesOfDimension (sX : X ⟶ D.space) (k
     (T : I → Set (points D.site D.base D.base_mem X)) (hT : LocallyFinite T)
     (α : I → CycleGroup D sX k)
     (hαT : ∀ (i : I) (Z : IntegralClosedSubspace D.site D.base D.base_mem X),
-      (α i).val Z ≠ 0 → subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆ T i) :
+      (α i).1 Z ≠ 0 → subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆ T i) :
     locallyFiniteCycleSumCoeff D sX k α ∈ cyclesOfDimension D sX k := by
   refine ⟨fun x => ?_, fun Z hZ => ?_⟩
   · obtain ⟨V, hV, hVfin⟩ := hT x
-    choose U hU hUfin using fun i : I => (α i).property.1 x
+    choose U hU hUfin using fun i : I => (α i).2.1 x
     set F : Set I := {i : I | (T i ∩ V).Nonempty} with hF
     refine ⟨V ∩ (⋂ i ∈ F, U i),
       Filter.inter_mem hV ((Filter.biInter_mem hVfin).2 fun i _ => hU i), ?_⟩
@@ -121,7 +121,7 @@ theorem locallyFiniteCycleSumCoeff_mem_cyclesOfDimension (sX : X ⟶ D.space) (k
     refine Set.mem_iUnion₂.2 ⟨i, hiF, p, ?_, Set.mem_iInter₂.1 hpV.2 i hiF⟩
     simpa [hi] using hpZ'
   · obtain ⟨i, hi⟩ := exists_ne_zero_of_locallyFiniteCycleSumCoeff_ne_zero D sX k α Z hZ
-    exact (α i).property.2 Z hi
+    exact (α i).2.2 Z hi
 
 /-- The sum `∑ α_i` of a family of `k`-cycles supported on the members of a locally finite
 collection of subsets of `|X|`, as an element of `Z_k(X)`. -/
@@ -129,7 +129,7 @@ def locallyFiniteCycleSum (sX : X ⟶ D.space) (k : ℤ)
     (T : I → Set (points D.site D.base D.base_mem X)) (hT : LocallyFinite T)
     (α : I → CycleGroup D sX k)
     (hαT : ∀ (i : I) (Z : IntegralClosedSubspace D.site D.base D.base_mem X),
-      (α i).val Z ≠ 0 → subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆ T i) :
+      (α i).1 Z ≠ 0 → subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆ T i) :
     CycleGroup D sX k :=
   ⟨locallyFiniteCycleSumCoeff D sX k α,
     locallyFiniteCycleSumCoeff_mem_cyclesOfDimension D sX k T hT α hαT⟩
@@ -141,9 +141,9 @@ theorem locallyFiniteCycleSum_apply (sX : X ⟶ D.space) (k : ℤ)
     (T : I → Set (points D.site D.base D.base_mem X)) (hT : LocallyFinite T)
     (α : I → CycleGroup D sX k)
     (hαT : ∀ (i : I) (Z : IntegralClosedSubspace D.site D.base D.base_mem X),
-      (α i).val Z ≠ 0 → subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆ T i)
+      (α i).1 Z ≠ 0 → subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆ T i)
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X) :
-    (locallyFiniteCycleSum D sX k T hT α hαT).val Z = ∑ᶠ i : I, (α i).val Z :=
+    (locallyFiniteCycleSum D sX k T hT α hαT).1 Z = ∑ᶠ i : I, (α i).1 Z :=
   rfl
 
 /-! ### Rational equivalence on a subset -/
@@ -183,9 +183,9 @@ theorem rationallyEquivalent_locallyFiniteCycleSum (sX : X ⟶ D.space) (hX : D.
     (T : I → Set (points D.site D.base D.base_mem X)) (hT : LocallyFinite T)
     (α β : I → CycleGroup D sX k)
     (hαT : ∀ (i : I) (Z : IntegralClosedSubspace D.site D.base D.base_mem X),
-      (α i).val Z ≠ 0 → subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆ T i)
+      (α i).1 Z ≠ 0 → subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆ T i)
     (hβT : ∀ (i : I) (Z : IntegralClosedSubspace D.site D.base D.base_mem X),
-      (β i).val Z ≠ 0 → subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆ T i)
+      (β i).1 Z ≠ 0 → subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆ T i)
     (hαβ : ∀ i, RationallyEquivalentOn.{v} D sX hX k (T i) (α i) (β i)) :
     RationallyEquivalent.{v} D sX hX k (locallyFiniteCycleSum D sX k T hT α hαT)
       (locallyFiniteCycleSum D sX k T hT β hβT) := by
@@ -200,11 +200,11 @@ theorem rationallyEquivalent_locallyFiniteCycleSum (sX : X ⟶ D.space) (hX : D.
   have hβfin := finite_support_locallyFiniteCycleCoeff D sX k T hT β hβT Z
   have hsigfin := finite_support_cycleFamilyCoeff D sX hX (fun ij : Σ i, J i => W ij.1 ij.2)
     hfin k (fun ij => c ij.1 ij.2) Z
-  have hterm : ∀ i : I, (α i).val Z - (β i).val Z =
-      ∑ᶠ j : J i, (integralClosedSubspacePushforward D sX hX (W i j) k (c i j)).val Z := by
+  have hterm : ∀ i : I, (α i).1 Z - (β i).1 Z =
+      ∑ᶠ j : J i, (integralClosedSubspacePushforward D sX hX (W i j) k (c i j)).1 Z := by
     intro i
-    simpa using congrArg (fun γ : CycleGroup D sX k => γ.val Z) (hsum i)
-  change (∑ᶠ i : I, (α i).val Z) - (∑ᶠ i : I, (β i).val Z) = _
+    simpa using congrArg (fun γ : CycleGroup D sX k => γ.1 Z) (hsum i)
+  show (∑ᶠ i : I, (α i).1 Z) - (∑ᶠ i : I, (β i).1 Z) = _
   rw [← finsum_sub_distrib hαfin hβfin, cycleFamilySum_apply]
   exact (finsum_congr hterm).trans (Stacks.Chow.finsum_sigma _ hsigfin).symm
 

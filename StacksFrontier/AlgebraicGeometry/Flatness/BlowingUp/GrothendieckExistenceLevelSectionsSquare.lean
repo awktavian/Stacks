@@ -66,10 +66,6 @@ functors exist.
 * [Stacks Project, Tag 0D5W](https://stacks.math.columbia.edu/tag/0D5W)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -444,13 +440,13 @@ theorem sheaf_square_mate {U' U X' X : RingedSpace.{u, u}}
               (La'.obj O) G) ≫
           Rb'.map ((TUn.obj (Lb'.obj G)).map uO ≫ ruN (Lb'.obj G) ≫ bridge')) ≫
         (Stacks.Cohomology.DerivedBaseChange.Mate.derivedPushforwardComparisonSquare adja adja'
-          adjb adjb' eg ef).app Z =
+          adjb adjb' eg ef).natTrans.app Z =
       flipX ≫
         adjunctionTensorMap adjb (Functor.uncurry.obj TX) (Functor.uncurry.obj TU) αb O M ≫
         Rb.map (luU ≫ ψ) :=
   sheaf_square adjb adjb' TX TXn TU TUn αb αb' s bcO uO (ruN (Lb'.obj G)) bridge'
     (Stacks.Cohomology.DerivedBaseChange.Mate.derivedPushforwardComparisonSquare adja adja'
-      adjb adjb' eg ef)
+      adjb adjb' eg ef).natTrans
     (fun K => Stacks.Cohomology.DerivedBaseChange.Mate.derivedBaseChangeMap adja adja' eg ef K)
     (fun K => Stacks.Cohomology.DerivedBaseChange.Mate.derivedBaseChangeMap_unit_fac adja adja'
       adjb adjb' eg ef K)
@@ -758,7 +754,7 @@ theorem sheaf_square_ringedSpace (sq1 : a' ≫ b = b' ≫ a) (sq2 : b' ≫ a = a
               tensorRightUnitorHom U' ((derivedPullback b').obj G) ≫ bridge')) ≫
       (Mate.derivedPushforwardComparisonSquare (derivedAdjunction a) (derivedAdjunction a')
         (derivedAdjunction b) (derivedAdjunction b') (derivedPullbackCompIsoLeft b' a' a b sq2)
-        (Stacks.DerivedPullback.Composition.derivedPullbackCompIsoCanonical b' a)).app Z =
+        (Stacks.DerivedPullback.Composition.derivedPullbackCompIsoCanonical b' a)).natTrans.app Z =
     tensorBraidingHom X M ((derivedPushforward b).obj (singleUnit U)) ≫
       projectionFormulaMap b (singleUnit U) M ≫
       (derivedPushforward b).map (tensorLeftUnitorHom U ((derivedPullback b).obj M) ≫ ψ) :=
@@ -834,7 +830,7 @@ theorem leraySquare_levelOpen (U : S.X.left.Opens) (n : ℕ)
             (S.closedImmersion n).toLRSHom.toShHom U.ι.toLRSHom.toShHom (S.levelOpen_square U n))
           (Stacks.DerivedPullback.Composition.derivedPullbackCompIsoCanonical
             (S.levelOpen U n).ι.toLRSHom.toShHom
-            (S.closedImmersion n).toLRSHom.toShHom)) Y := by
+            (S.closedImmersion n).toLRSHom.toShHom)).natTrans Y := by
   have sqS : (S.levelOpen U n).ι ≫ S.closedImmersion n = S.levelOpenImmersion U n ≫ U.ι :=
     (morphismRestrict_ι _ _).symm
   have hk' : ((S.levelOpen U n).ι ≫ S.closedImmersion n) ≫ S.X.hom =
@@ -1112,8 +1108,7 @@ theorem levelSectionsSquare_eq (U : S.X.left.Opens) (hU : IsCompact (U : Set S.X
     (S.levelOpen U n).ι.toLRSHom.toShHom U.ι.toLRSHom.toShHom
     (S.closedImmersion n).toLRSHom.toShHom (S.levelOpen_square U n).symm (S.levelOpen_square U n)
     (G := (DerivedCategory.singleFunctor
-      (SheafOfModules.{u} (structureSheafRing (schemeAt S.system S.X n).toSheafedSpace)) 0).obj
-        (S.F n))
+      (SheafOfModules (structureSheafRing (schemeAt S.system S.X n).toSheafedSpace)) 0).obj (S.F n))
     ((@closedImmersionDerivedPushforwardSingleIso _ _ (S.closedImmersion n)
       (S.closedSchemeProjection n)).hom.app (S.F n))
     (derivedPullbackSingleIsoOfFlat (S.levelOpen U n).ι (S.F n)).hom _ rfl

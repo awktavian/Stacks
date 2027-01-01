@@ -72,14 +72,14 @@ section CofinalStages
 
 variable {R : Type u} [CommRing R] [TopologicalSpace R] (D : QuotientSystem B S hS R)
   (J : ℕ → { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I })
-  (hmono : ∀ n, (J (n + 1)).val ≤ (J n).val)
+  (hmono : ∀ n, (J (n + 1)).1 ≤ (J n).1)
 
 attribute [-instance] CategoryTheory.catToReflQuiver in
 /-- Two morphisms out of a formal spectrum agree as soon as they agree on a sequence of quotient
 stages cofinal among all of them. -/
 theorem formalSpectrum_hom_ext_of_cofinal
     (hcofinal : ∀ I : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      ∃ n, (J n).val ≤ I.val)
+      ∃ n, (J n).1 ≤ I.1)
     {Y : FppfSheaf B S hS} {a b : formalSpectrum D ⟶ Y}
     (h : ∀ n, formalSpectrumInclusion D (OrderDual.toDual (J n)) ≫ a =
       formalSpectrumInclusion D (OrderDual.toDual (J n)) ≫ b) :
@@ -97,7 +97,7 @@ attribute [-instance] CategoryTheory.catToReflQuiver in
 them determines a morphism out of the formal spectrum. -/
 theorem exists_formalSpectrum_hom_of_cofinal
     (hcofinal : ∀ I : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      ∃ n, (J n).val ≤ I.val)
+      ∃ n, (J n).1 ≤ I.1)
     {Y : FppfSheaf B S hS}
     (x : ∀ n, (formalSpectrumDiagram D).obj (OrderDual.toDual (J n)) ⟶ Y)
     (hx : ∀ n, (formalSpectrumDiagram D).map
@@ -105,7 +105,7 @@ theorem exists_formalSpectrum_hom_of_cofinal
         x (n + 1) = x n) :
     ∃ q : formalSpectrum D ⟶ Y,
       ∀ n, formalSpectrumInclusion D (OrderDual.toDual (J n)) ≫ q = x n := by
-  have hJ : Antitone fun n => (J n).val := antitone_nat_of_succ_le hmono
+  have hJ : Antitone fun n => (J n).1 := antitone_nat_of_succ_le hmono
   have hPmono : Monotone (fun n => OrderDual.toDual (J n)) := fun _ _ h => hJ h
   let P := hPmono.functor
   have hfinal : P.Final :=
@@ -128,7 +128,7 @@ theorem exists_formalSpectrum_hom_of_cofinal
                rw [Subsingleton.elim f (homOfLE (leOfHom f))]
                simpa using hnat n k (leOfHom f) } }
   refine ⟨(Functor.Final.colimitIso P G).inv ≫ colimit.desc H c, fun n => ?_⟩
-  change colimit.ι G (P.obj n) ≫ (Functor.Final.colimitIso P G).inv ≫ colimit.desc H c = x n
+  show colimit.ι G (P.obj n) ≫ (Functor.Final.colimitIso P G).inv ≫ colimit.desc H c = x n
   rw [← Category.assoc, Functor.Final.ι_colimitIso_inv P G n]
   exact colimit.ι_desc c n
 
@@ -142,8 +142,8 @@ variable {W : Type u} [CommRing W] [TopologicalSpace W] [IsTopologicalRing W] {I
 definition: a weak ideal of definition is open, so it contains a power of the ideal. -/
 theorem exists_adicStage_le (hadic : _root_.IsAdic I)
     (K : { K : Ideal W // TopologicalRing.IsWeakIdealOfDefinition K }) :
-    ∃ n, (adicStage hadic n).val ≤ K.val := by
-  obtain ⟨n, hn⟩ := (isAdic_iff.mp hadic).2 _ (K.property.1.mem_nhds K.val.zero_mem)
+    ∃ n, (adicStage hadic n).1 ≤ K.1 := by
+  obtain ⟨n, hn⟩ := (isAdic_iff.mp hadic).2 _ (K.2.1.mem_nhds K.1.zero_mem)
   exact ⟨n, (Ideal.pow_le_pow_right (Nat.le_succ n)).trans hn⟩
 
 /-- If `a'` restricts to `a` along `t`, then the section of `Y` attached to `a ≫ q` is the
@@ -219,21 +219,21 @@ a disjoint union of spectra of finite separable extensions of `k` (Stacks 02GL).
 theorem exists_finite_separable_section_of_isRepresentableEtale {X Y : FppfSheaf B S hS}
     (f : X ⟶ Y) (hf : IsRepresentableEtale B S hS f) (k : Type u) [Field k]
     (hk : B.Contains (Spec (.of k))) (pk : Spec (.of k) ⟶ S)
-    (y : Y.obj.obj (op (specOver (hS := hS) hk pk).obj))
+    (y : Y.obj.obj (op (specOver (hS := hS) hk pk).1))
     (V : BigFppfOver B S hS) (hV : Nonempty ((BigFppfOver.toScheme B S hS).obj V))
-    (t : V ⟶ (specOver (hS := hS) hk pk).obj) (x : X.obj.obj (op V))
+    (t : V ⟶ (specOver (hS := hS) hk pk).1) (x : X.obj.obj (op V))
     (hx : f.hom.app (op V) x = Y.obj.map t.op y) :
     ∃ (L : Type u) (_ : Field L) (_ : Algebra k L) (_ : Module.Finite k L)
       (_ : Algebra.IsSeparable k L) (hL : B.Contains (Spec (.of L)))
       (b : X.obj.obj (op (specOver (hS := hS) hL
-        (Spec.map (CommRingCat.ofHom (algebraMap k L)) ≫ pk)).obj)),
+        (Spec.map (CommRingCat.ofHom (algebraMap k L)) ≫ pk)).1)),
       f.hom.app _ b = Y.obj.map (Over.homMk (ObjectProperty.homMk
         (Spec.map (CommRingCat.ofHom (algebraMap k L)))) (by rfl) :
-          (specOver (hS := hS) hL (Spec.map (CommRingCat.ofHom (algebraMap k L)) ≫ pk)).obj ⟶
-            (specOver (hS := hS) hk pk).obj).op y := by
+          (specOver (hS := hS) hL (Spec.map (CommRingCat.ofHom (algebraMap k L)) ≫ pk)).1 ⟶
+            (specOver (hS := hS) hk pk).1).op y := by
   classical
   let C := BigFppfOver.toScheme B S hS
-  let T₀ := (specOver (hS := hS) hk pk).obj
+  let T₀ := (specOver (hS := hS) hk pk).1
   let ξ : (uliftYoneda.{u + 1}).obj T₀ ⟶ Y.obj := uliftYonedaEquiv.symm y
   obtain ⟨U, φ, hφs, hφe⟩ := (hf.1 T₀ ξ).exists_atlas
   obtain ⟨u, hu⟩ := (ULiftYoneda.fullyFaithful.{u + 1} (C := BigFppfOver B S hS)).map_surjective
@@ -261,18 +261,18 @@ theorem exists_finite_separable_section_of_isRepresentableEtale {X Y : FppfSheaf
   let i : Iu := ((sigmaMk (fun i => Spec (.of (K i)))).symm (e.hom w)).1
   let v : Spec (.of (K i)) ⟶ C.obj U := Sigma.ι (fun i => Spec (.of (K i))) i ≫ e.inv
   have hv : v ≫ C.map u = Spec.map (CommRingCat.ofHom (algebraMap k (K i))) := by
-    change (Sigma.ι (fun i => Spec (.of (K i))) i ≫ e.inv) ≫
+    show (Sigma.ι (fun i => Spec (.of (K i))) i ≫ e.inv) ≫
       (show C.obj U ⟶ Spec (.of k) from C.map u) = _
-    rw [Category.assoc, ← he, e.inv_hom_id_assoc, Sigma.ι_comp_desc]
+    rw [Category.assoc, ← he, e.inv_hom_id_assoc, Sigma.ι_desc]
   have hL : B.Contains (Spec (.of (K i))) :=
     Scheme.size_Spec_lt_of_finiteType B.aleph0_lt_cutoff B.cutoff_isStrongPrelimit
       k (K i) hk
-  let Lo := (specOver (hS := hS) hL (Spec.map (CommRingCat.ofHom (algebraMap k (K i))) ≫ pk)).obj
+  let Lo := (specOver (hS := hS) hL (Spec.map (CommRingCat.ofHom (algebraMap k (K i))) ≫ pk)).1
   let j : Lo ⟶ T₀ := Over.homMk (ObjectProperty.homMk
     (Spec.map (CommRingCat.ofHom (algebraMap k (K i))))) (by rfl)
   let v' : Lo ⟶ U := Over.homMk (ObjectProperty.homMk v) (by
     apply ObjectProperty.hom_ext
-    change v ≫ U.hom.hom = _
+    show v ≫ U.hom.hom = _
     have ht := congrArg (fun z => z.hom) u.w
     change C.map u ≫ pk = U.hom.hom at ht
     rw [← ht]
@@ -323,10 +323,10 @@ theorem exists_etale_root_of_finite_separable (R : Type u) [CommRing R] (k : Typ
     fun q => (Polynomial.aeval_map_algebraMap k pb.gen q).symm
   have hmap : P.HasMap pb.gen := by
     refine ⟨?_, ?_⟩
-    · change aeval pb.gen G = 0
+    · show aeval pb.gen G = 0
       rw [haeval, hG]
       exact minpoly.aeval _ _
-    · change IsUnit (aeval pb.gen (derivative G))
+    · show IsUnit (aeval pb.gen (derivative G))
       rw [haeval, ← Polynomial.derivative_map, hG]
       exact (Polynomial.Separable.aeval_derivative_ne_zero
         (Algebra.IsSeparable.isSeparable k pb.gen) (minpoly.aeval _ _)).isUnit
@@ -340,7 +340,7 @@ theorem exists_etale_root_of_finite_separable (R : Type u) [CommRing R] (k : Typ
   have h2 : (RingHom.ker π).map (algebraMap R L) = ⊥ := by
     rw [eq_bot_iff, Ideal.map_le_iff_le_comap]
     intro r hr
-    change algebraMap k L (π r) = 0
+    show algebraMap k L (π r) = 0
     rw [RingHom.mem_ker.mp hr, map_zero]
   rw [Ideal.map_map, hc, h2] at h1
   exact bot_ne_top h1
@@ -357,9 +357,9 @@ maximal ideal, which is prime. -/
 theorem weakIdeal_le_maximalIdeal {R : Type u} [CommRing R] [IsLocalRing R] [TopologicalSpace R]
     (hm : IsOpen ((IsLocalRing.maximalIdeal R : Ideal R) : Set R))
     (J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I }) :
-    J.val ≤ IsLocalRing.maximalIdeal R := by
+    J.1 ≤ IsLocalRing.maximalIdeal R := by
   intro x hx
-  obtain ⟨n, hn⟩ := ((J.property.2 x hx).eventually (hm.mem_nhds (Ideal.zero_mem _))).exists
+  obtain ⟨n, hn⟩ := ((J.2.2 x hx).eventually (hm.mem_nhds (Ideal.zero_mem _))).exists
   exact (IsLocalRing.maximalIdeal.isMaximal R).isPrime.mem_of_pow_mem n hn
 
 /-- The residue field stage of the formal spectrum of a local ring with the adic topology. -/
@@ -375,7 +375,7 @@ abbrev residueStageMap {R : Type u} [CommRing R] [IsLocalRing R] [TopologicalSpa
     (D : QuotientSystem B S hS R) (L : Type u) [Field L]
     [Algebra (IsLocalRing.ResidueField R) L] (hL : B.Contains (Spec (.of L))) :
     (specOver (hS := hS) hL (Spec.map (CommRingCat.ofHom
-        (algebraMap (IsLocalRing.ResidueField R) L)) ≫ D.overS (residueStage hRadic))).obj ⟶
+        (algebraMap (IsLocalRing.ResidueField R) L)) ≫ D.overS (residueStage hRadic))).1 ⟶
       (BigAffineFppf.inclusion B S hS).obj (D.stage (residueStage hRadic)) :=
   Over.homMk (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom
     (algebraMap (IsLocalRing.ResidueField R) L)))) (by rfl)
@@ -405,7 +405,7 @@ theorem exists_finite_separable_section_of_pointsULift_pullback {X Y : FppfSheaf
       (_ : Algebra.IsSeparable (IsLocalRing.ResidueField R) L)
       (hL : B.Contains (Spec (.of L)))
       (bL : X.obj.obj (op (specOver (hS := hS) hL (Spec.map (CommRingCat.ofHom
-        (algebraMap (IsLocalRing.ResidueField R) L)) ≫ D.overS (residueStage hRadic))).obj)),
+        (algebraMap (IsLocalRing.ResidueField R) L)) ≫ D.overS (residueStage hRadic))).1)),
       f.hom.app _ bL = Y.obj.map (residueStageMap hRadic D L hL).op
         (Sheaf.sectionEquiv (BigFppfOver.topology B S hS)
           (formalSpectrumInclusion D (OrderDual.toDual (residueStage hRadic)) ≫ p)) := by
@@ -428,18 +428,18 @@ theorem exists_finite_separable_section_of_pointsULift_pullback {X Y : FppfSheaf
     (fun _ _ φ => D.isThickening_map_diagram φ) (Iso.refl _) Kaff a
   let Jm := residueStage hRadic
   let jj := OrderDual.ofDual j
-  have hjm : jj.val ≤ Jm.val :=
+  have hjm : jj.1 ≤ Jm.1 :=
     weakIdeal_le_maximalIdeal (by simpa using (isAdic_iff.mp hRadic).1 1) _
-  let gs : Spec (.of z₀.carrier) ⟶ Spec (.of (R ⧸ jj.val)) :=
+  let gs : Spec (.of z₀.carrier) ⟶ Spec (.of (R ⧸ jj.1)) :=
     (BigAffineFppf.toScheme B S hS).map g
-  let φ : R ⧸ jj.val →+* z₀.carrier := (Spec.preimage gs).hom
-  have hφ : ∀ r ∈ Jm.val, φ (Ideal.Quotient.mk _ r) = 0 := by
+  let φ : R ⧸ jj.1 →+* z₀.carrier := (Spec.preimage gs).hom
+  have hφ : ∀ r ∈ Jm.1, φ (Ideal.Quotient.mk _ r) = 0 := by
     intro r hr
-    obtain ⟨n, hn⟩ := (isAdic_iff.mp hRadic).2 _ (jj.property.1.mem_nhds (Ideal.zero_mem _))
+    obtain ⟨n, hn⟩ := (isAdic_iff.mp hRadic).2 _ (jj.2.1.mem_nhds (Ideal.zero_mem _))
     exact IsNilpotent.eq_zero ⟨n, by rw [← map_pow, ← map_pow,
       Ideal.Quotient.eq_zero_iff_mem.mpr (hn (Ideal.pow_mem_pow hr n)), map_zero]⟩
-  let : Field (R ⧸ Jm.val) := Ideal.Quotient.field _
-  let ψ : R ⧸ Jm.val →+* z₀.carrier :=
+  let : Field (R ⧸ Jm.1) := Ideal.Quotient.field _
+  let ψ : R ⧸ Jm.1 →+* z₀.carrier :=
     Ideal.Quotient.lift _ (φ.comp (Ideal.Quotient.mk _)) hφ
   have hψ : ψ.comp (Ideal.Quotient.factor hjm) = φ := by ext; rfl
   have hgs : Spec.map (CommRingCat.ofHom ψ) ≫
@@ -451,7 +451,7 @@ theorem exists_finite_separable_section_of_pointsULift_pullback {X Y : FppfSheaf
     apply ObjectProperty.hom_ext
     have hw := congrArg (fun z => z.hom) g.hom.w
     change gs ≫ D.overS jj = z₀.toBase at hw
-    change Spec.map (CommRingCat.ofHom ψ) ≫ D.overS Jm = z₀.toBase
+    show Spec.map (CommRingCat.ofHom ψ) ≫ D.overS Jm = z₀.toBase
     rw [← D.compatible jj Jm hjm, ← Category.assoc, hgs, hw])
   have hgt : (BigAffineFppf.inclusion B S hS).map g =
       t ≫ (BigAffineFppf.inclusion B S hS).map (D.transition hjm) :=
@@ -472,7 +472,7 @@ theorem exists_finite_separable_section_of_pointsULift_pullback {X Y : FppfSheaf
       Y.obj.map t.op y₀ :=
     (Sheaf.sectionEquiv_comp _ b f).symm.trans ((congrArg _ hab).trans
       (sectionEquiv_comp_eq_map t ha p))
-  exact exists_finite_separable_section_of_isRepresentableEtale f hf (R ⧸ Jm.val) (D.inSite Jm)
+  exact exists_finite_separable_section_of_isRepresentableEtale f hf (R ⧸ Jm.1) (D.inSite Jm)
     (D.overS Jm) y₀ Kobj (inferInstanceAs (Nonempty (Spec (.of z₀.carrier)))) t
     (Sheaf.sectionEquiv (BigFppfOver.topology B S hS) b) hx
 
@@ -540,38 +540,37 @@ theorem exists_lift_of_pointsULift_pullback_of_isRepresentableEtale {X Y : FppfS
   obtain ⟨DW, e, he⟩ := exists_quotientSystem_continuousHom hRweak D (algebraMap R W)
     (continuous_of_isAdic_of_map_le hRadic hWadic _ hmle) hWcard
   let KW := adicStage hWadic 0
-  have hKW : KW.val = IsLocalRing.maximalIdeal W := by simp [KW, adicStage]
-  have hmKW : (residueStage hRadic).val ≤ Ideal.comap e.toRingHom KW.val := by
+  have hKW : KW.1 = IsLocalRing.maximalIdeal W := by simp [KW, adicStage]
+  have hmKW : (residueStage hRadic).1 ≤ Ideal.comap e.toRingHom KW.1 := by
     rw [he, hKW]
     exact Ideal.map_le_iff_le_comap.mp hmle
-  let ρ : IsLocalRing.ResidueField R →+* W ⧸ KW.val := Ideal.quotientMap KW.val e.toRingHom hmKW
-  let : Algebra (IsLocalRing.ResidueField R) (W ⧸ KW.val) := ρ.toAlgebra
-  let w : W ⧸ KW.val := Ideal.Quotient.mk KW.val (gW a₀)
+  let ρ : IsLocalRing.ResidueField R →+* W ⧸ KW.1 := Ideal.quotientMap KW.1 e.toRingHom hmKW
+  let : Algebra (IsLocalRing.ResidueField R) (W ⧸ KW.1) := ρ.toAlgebra
+  let w : W ⧸ KW.1 := Ideal.Quotient.mk KW.1 (gW a₀)
   have hw : Polynomial.aeval w (minpoly (IsLocalRing.ResidueField R)
       (Field.powerBasisOfFiniteOfSeparable (IsLocalRing.ResidueField R) L).gen) = 0 := by
     have hc : ρ.comp (IsLocalRing.residue R) =
-        ((Ideal.Quotient.mk KW.val).comp gW).comp (algebraMap R A) := by
+        ((Ideal.Quotient.mk KW.1).comp gW).comp (algebraMap R A) := by
       ext r
-      change Ideal.Quotient.mk KW.val (e.toRingHom r) = Ideal.Quotient.mk KW.val (gW
-          (algebraMap R A r))
+      show Ideal.Quotient.mk KW.1 (e.toRingHom r) = Ideal.Quotient.mk KW.1 (gW (algebraMap R A r))
       rw [he, ← RingHom.comp_apply gW, hgcomp]
     rw [← hGmap, Polynomial.aeval_def, Polynomial.eval₂_map]
-    change Polynomial.eval₂ (ρ.comp (IsLocalRing.residue R)) w G = 0
-    rw [hc, show w = ((Ideal.Quotient.mk KW.val).comp gW) a₀ from rfl, ← Polynomial.hom_eval₂,
+    show Polynomial.eval₂ (ρ.comp (IsLocalRing.residue R)) w G = 0
+    rw [hc, show w = ((Ideal.Quotient.mk KW.1).comp gW) a₀ from rfl, ← Polynomial.hom_eval₂,
       ← Polynomial.aeval_def, haG, map_zero]
-  let μr : L →ₐ[IsLocalRing.ResidueField R] W ⧸ KW.val :=
+  let μr : L →ₐ[IsLocalRing.ResidueField R] W ⧸ KW.1 :=
     (Field.powerBasisOfFiniteOfSeparable (IsLocalRing.ResidueField R) L).lift w hw
   have hμr : μr.toRingHom.comp (algebraMap (IsLocalRing.ResidueField R) L) =
-      Ideal.quotientMap KW.val e.toRingHom hmKW :=
+      Ideal.quotientMap KW.1 e.toRingHom hmKW :=
     μr.comp_algebraMap
   have hsp : Spec.map (CommRingCat.ofHom μr.toRingHom) ≫ Spec.map (CommRingCat.ofHom
       (algebraMap (IsLocalRing.ResidueField R) L)) =
-        Spec.map (CommRingCat.ofHom (Ideal.quotientMap KW.val e.toRingHom hmKW)) := by
+        Spec.map (CommRingCat.ofHom (Ideal.quotientMap KW.1 e.toRingHom hmKW)) := by
     rw [← Spec.map_comp, ← CommRingCat.ofHom_comp, hμr]
     rfl
   let μ : (BigAffineFppf.inclusion B S hS).obj (DW.stage KW) ⟶
       (specOver (hS := hS) hL (Spec.map (CommRingCat.ofHom
-        (algebraMap (IsLocalRing.ResidueField R) L)) ≫ D.overS (residueStage hRadic))).obj :=
+        (algebraMap (IsLocalRing.ResidueField R) L)) ≫ D.overS (residueStage hRadic))).1 :=
     Over.homMk (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom μr.toRingHom)))
       (ObjectProperty.hom_ext _ (((reassoc_of% hsp) _).trans
         (e.overS (residueStage hRadic) KW hmKW)))
@@ -606,8 +605,8 @@ noncomputable def residuePoint {R : Type u} [CommRing R] [IsLocalRing R] [Topolo
     [IsTopologicalRing R] (hRadic : _root_.IsAdic (IsLocalRing.maximalIdeal R))
     (D : QuotientSystem B S hS R) :
     Space.FieldValuedPointULift.{u + 1} B S hS (formalSpectrum D).obj :=
-  letI : Field (R ⧸ (residueStage hRadic).val) := Ideal.Quotient.field _
-  { carrier := R ⧸ (residueStage hRadic).val
+  letI : Field (R ⧸ (residueStage hRadic).1) := Ideal.Quotient.field _
+  { carrier := R ⧸ (residueStage hRadic).1
     contained := D.inSite (residueStage hRadic)
     toBase := D.overS (residueStage hRadic)
     value := Sheaf.sectionEquiv (BigFppfOver.topology B S hS)

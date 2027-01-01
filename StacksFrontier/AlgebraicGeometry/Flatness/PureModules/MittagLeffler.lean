@@ -66,20 +66,20 @@ universe u v w x y z
 direct sum. -/
 private noncomputable def finiteDirectSumIncl {R ι : Type*} [CommRing R]
     {F : ι → Type*} [∀ i, AddCommGroup (F i)] [∀ i, Module R (F i)] [DecidableEq ι]
-    (s : Finset ι) : (⨁ i : {i // i ∈ s}, F i.val) →ₗ[R] ⨁ i : ι, F i := by
+    (s : Finset ι) : (⨁ i : {i // i ∈ s}, F i.1) →ₗ[R] ⨁ i : ι, F i := by
   classical
-  exact DirectSum.toModule R {i // i ∈ s} (⨁ i : ι, F i) fun i => DirectSum.lof R ι F i.val
+  exact DirectSum.toModule R {i // i ∈ s} (⨁ i : ι, F i) fun i => DirectSum.lof R ι F i.1
 
 private lemma finiteDirectSumIncl_lof {R ι : Type*} [CommRing R]
     {F : ι → Type*} [∀ i, AddCommGroup (F i)] [∀ i, Module R (F i)]
-    [DecidableEq ι] (s : Finset ι) (j : {i // i ∈ s}) (x : F j.val) :
+    [DecidableEq ι] (s : Finset ι) (j : {i // i ∈ s}) (x : F j.1) :
     finiteDirectSumIncl (R := R) (F := F) s
-      (DirectSum.lof R {i // i ∈ s} (fun i => F i.val) j x) = DirectSum.lof R ι F j.val x := by
-  change DirectSum.toModule R {i // i ∈ s} (⨁ i : ι, F i)
-    (fun i => DirectSum.lof R ι F i.val)
-    (DirectSum.lof R {i // i ∈ s} (fun i => F i.val) j x) = _
-  exact DirectSum.toModule_lof (R := R) (M := fun i : {i // i ∈ s} => F i.val)
-    (N := ⨁ i : ι, F i) (φ := fun i => DirectSum.lof R ι F i.val) j x
+      (DirectSum.lof R {i // i ∈ s} (fun i => F i.1) j x) = DirectSum.lof R ι F j.1 x := by
+  show DirectSum.toModule R {i // i ∈ s} (⨁ i : ι, F i)
+    (fun i => DirectSum.lof R ι F i.1)
+    (DirectSum.lof R {i // i ∈ s} (fun i => F i.1) j x) = _
+  exact DirectSum.toModule_lof (R := R) (M := fun i : {i // i ∈ s} => F i.1)
+    (N := ⨁ i : ι, F i) (φ := fun i => DirectSum.lof R ι F i.1) j x
 
 private lemma finiteDirectSumIncl_subtypeDomain {R ι : Type*} [CommRing R]
     {F : ι → Type*} [∀ i, AddCommGroup (F i)] [∀ i, Module R (F i)]
@@ -94,11 +94,11 @@ private lemma finiteDirectSumIncl_subtypeDomain {R ι : Type*} [CommRing R]
       by_cases hi : i ∈ s
       · let hj : {i // i ∈ s} := ⟨i, hi⟩
         have hsub : (DirectSum.lof R ι F i x).subtypeDomain (fun i => i ∈ s) =
-            DirectSum.lof R {i // i ∈ s} (fun j => F j.val) hj x := by
+            DirectSum.lof R {i // i ∈ s} (fun j => F j.1) hj x := by
           ext j
-          change DirectSum.component R ι F j.val (DirectSum.lof R ι F i x) =
-            DirectSum.component R {i // i ∈ s} (fun j => F j.val) j
-              (DirectSum.lof R {i // i ∈ s} (fun j => F j.val) hj x)
+          show DirectSum.component R ι F j.1 (DirectSum.lof R ι F i x) =
+            DirectSum.component R {i // i ∈ s} (fun j => F j.1) j
+              (DirectSum.lof R {i // i ∈ s} (fun j => F j.1) hj x)
           rw [DirectSum.component.of, DirectSum.component.of]
           by_cases hji : (j : ι) = i
           · have hj' : j = hj := Subtype.ext hji
@@ -115,19 +115,19 @@ private lemma finiteDirectSumIncl_subtypeDomain {R ι : Type*} [CommRing R]
         by_cases hj : j ∈ s
         · rw [DFinsupp.filter_apply_pos _ hj]
         · rw [DFinsupp.filter_apply_neg _ hj]
-          change DirectSum.component R ι F j (DirectSum.lof R ι F i x) = 0
+          show DirectSum.component R ι F j (DirectSum.lof R ι F i x) = 0
           rw [DirectSum.component.of]
           simp [show i ≠ j from fun h => hj (h ▸ hi)]
       · have hsub : (DirectSum.lof R ι F i x).subtypeDomain (fun i => i ∈ s) = 0 := by
           ext j
-          change DirectSum.component R ι F j.val (DirectSum.lof R ι F i x) = 0
+          show DirectSum.component R ι F j.1 (DirectSum.lof R ι F i x) = 0
           rw [DirectSum.component.of]
-          simp [show i ≠ (j : ι) from fun h => hi (h ▸ j.property)]
+          simp [show i ≠ (j : ι) from fun h => hi (h ▸ j.2)]
         rw [hsub]
         ext j
         by_cases hj : j ∈ s
         · rw [DFinsupp.filter_apply_pos _ hj]
-          change 0 = DirectSum.component R ι F j (DirectSum.lof R ι F i x)
+          show 0 = DirectSum.component R ι F j (DirectSum.lof R ι F i x)
           rw [DirectSum.component.of]
           simp [show i ≠ j from fun h => hi (h ▸ hj)]
         · simp [DFinsupp.filter_apply_neg _ hj, finiteDirectSumIncl]
@@ -137,7 +137,7 @@ private lemma finiteDirectSumIncl_subtypeDomain {R ι : Type*} [CommRing R]
 type. -/
 private noncomputable def finiteDirectSumProj {R ι : Type*} [CommRing R]
     {F : ι → Type*} [∀ i, AddCommGroup (F i)] [∀ i, Module R (F i)] [DecidableEq ι]
-    (s : Finset ι) : (⨁ i : ι, F i) →ₗ[R] ⨁ i : {i // i ∈ s}, F i.val := by
+    (s : Finset ι) : (⨁ i : ι, F i) →ₗ[R] ⨁ i : {i // i ∈ s}, F i.1 := by
   classical
   exact DFinsupp.subtypeDomainLinearMap R F (fun i => i ∈ s)
 
@@ -150,24 +150,24 @@ private lemma finiteDirectSumProj_comp_incl {R ι : Type*} [CommRing R]
   induction x using DirectSum.induction_on with
   | zero => simp
   | of i y =>
-      change finiteDirectSumProj (R := R) (F := F) s
+      show finiteDirectSumProj (R := R) (F := F) s
         (finiteDirectSumIncl (R := R) (F := F) s
-          (DirectSum.lof R {i // i ∈ s} (fun j => F j.val) i y)) = _
-      rw [finiteDirectSumIncl_lof, ← DirectSum.lof_eq_of R {i // i ∈ s} (fun j => F j.val) i y]
-      change DFinsupp.subtypeDomain (fun k => k ∈ s)
-        (DirectSum.lof R ι F i.val y) = DirectSum.lof R {i // i ∈ s} (fun j => F j.val) i y
+          (DirectSum.lof R {i // i ∈ s} (fun j => F j.1) i y)) = _
+      rw [finiteDirectSumIncl_lof, ← DirectSum.lof_eq_of R {i // i ∈ s} (fun j => F j.1) i y]
+      show DFinsupp.subtypeDomain (fun k => k ∈ s)
+        (DirectSum.lof R ι F i.1 y) = DirectSum.lof R {i // i ∈ s} (fun j => F j.1) i y
       ext j
-      change (DFinsupp.subtypeDomain (fun k => k ∈ s) (DirectSum.lof R ι F i.val y)) j =
-        (DirectSum.lof R {i // i ∈ s} (fun j => F j.val) i y) j
+      show (DFinsupp.subtypeDomain (fun k => k ∈ s) (DirectSum.lof R ι F i.1 y)) j =
+        (DirectSum.lof R {i // i ∈ s} (fun j => F j.1) i y) j
       rw [DFinsupp.subtypeDomain_apply]
-      change DirectSum.component R ι F j.val (DirectSum.lof R ι F i.val y) =
-        DirectSum.component R {i // i ∈ s} (fun j => F j.val) j
-          (DirectSum.lof R {i // i ∈ s} (fun j => F j.val) i y)
+      show DirectSum.component R ι F j.1 (DirectSum.lof R ι F i.1 y) =
+        DirectSum.component R {i // i ∈ s} (fun j => F j.1) j
+          (DirectSum.lof R {i // i ∈ s} (fun j => F j.1) i y)
       rw [DirectSum.component.of, DirectSum.component.of]
       by_cases hji : i = j
       · subst j
         simp
-      · have hji' : i.val ≠ j.val := fun h => hji (Subtype.ext h)
+      · have hji' : i.1 ≠ j.1 := fun h => hji (Subtype.ext h)
         simp [hji, hji']
   | add x y hx hy => rw [map_add, map_add, hx, hy]
 
@@ -177,20 +177,21 @@ private lemma directSumLeft_comp_map_finiteDirectSumIncl {R ι : Type*} (M : Typ
     (TensorProduct.directSumLeft R R F M).toLinearMap.comp
         (TensorProduct.map (finiteDirectSumIncl s) LinearMap.id) =
       (finiteDirectSumIncl (R := R) (F := fun i => F i ⊗[R] M) s).comp
-        (TensorProduct.directSumLeft R R (fun i : {i // i ∈ s} => F i.val) M).toLinearMap := by
+        (TensorProduct.directSumLeft R R (fun i : {i // i ∈ s} => F i.1) M).toLinearMap := by
   refine LinearMap.ext fun t => ?_
-  induction t using TensorProduct.inductionOn with
+  induction t using TensorProduct.induction_on with
+  | zero => simp
   | tmul x m =>
       induction x using DirectSum.induction_on with
       | zero => simp
       | of j y =>
-          rw [← DirectSum.lof_eq_of R {i // i ∈ s} (fun j => F j.val) j y]
-          change TensorProduct.directSumLeft R R F M
+          rw [← DirectSum.lof_eq_of R {i // i ∈ s} (fun j => F j.1) j y]
+          show TensorProduct.directSumLeft R R F M
               (finiteDirectSumIncl (R := R) (F := F) s
-                (DirectSum.lof R {i // i ∈ s} (fun j => F j.val) j y) ⊗ₜ[R] m) =
+                (DirectSum.lof R {i // i ∈ s} (fun j => F j.1) j y) ⊗ₜ[R] m) =
             finiteDirectSumIncl (R := R) (F := fun i => F i ⊗[R] M) s
-              (TensorProduct.directSumLeft R R (fun i : {i // i ∈ s} => F i.val) M
-                (DirectSum.lof R {i // i ∈ s} (fun j => F j.val) j y ⊗ₜ[R] m))
+              (TensorProduct.directSumLeft R R (fun i : {i // i ∈ s} => F i.1) M
+                (DirectSum.lof R {i // i ∈ s} (fun j => F j.1) j y ⊗ₜ[R] m))
           rw [finiteDirectSumIncl_lof, TensorProduct.directSumLeft_tmul_lof,
             TensorProduct.directSumLeft_tmul_lof, finiteDirectSumIncl_lof]
       | add x y hx hy => rw [TensorProduct.add_tmul, map_add, map_add, hx, hy]
@@ -204,7 +205,8 @@ private lemma tensorMap_comp_left {R A B C M : Type*} [CommRing R]
       (TensorProduct.map g (LinearMap.id : M →ₗ[R] M)).comp
         (TensorProduct.map f (LinearMap.id : M →ₗ[R] M)) := by
   refine LinearMap.ext fun x => ?_
-  induction x using TensorProduct.inductionOn with
+  induction x using TensorProduct.induction_on with
+  | zero => simp
   | tmul a m => rfl
   | add x y hx hy => rw [map_add, map_add, hx, hy]
 
@@ -215,26 +217,26 @@ private lemma tensor_lift_finite_support {R ι M : Type*} [CommRing R]
     (F : ι → Type*) [∀ i, AddCommGroup (F i)] [∀ i, Module R (F i)]
     (N : Type*) [AddCommGroup N] [Module R N]
     (e : N ≃ₗ[R] ⨁ i, F i) (z : N ⊗[R] M) :
-    ∃ (s : Finset ι) (w : (⨁ i : {i // i ∈ s}, F i.val) ⊗[R] M),
+    ∃ (s : Finset ι) (w : (⨁ i : {i // i ∈ s}, F i.1) ⊗[R] M),
       TensorProduct.map ((e.symm.toLinearMap).comp (finiteDirectSumIncl s))
         LinearMap.id w = z := by
   classical
   let v := TensorProduct.directSumLeft R R F M (TensorProduct.map e.toLinearMap LinearMap.id z)
   let s := v.support
   let J := {i // i ∈ s}
-  let w₀ : ⨁ i : J, F i.val ⊗[R] M := v.subtypeDomain (fun i => i ∈ s)
-  let k : (⨁ i : J, F i.val ⊗[R] M) →ₗ[R] ⨁ i : ι, F i ⊗[R] M :=
+  let w₀ : ⨁ i : J, F i.1 ⊗[R] M := v.subtypeDomain (fun i => i ∈ s)
+  let k : (⨁ i : J, F i.1 ⊗[R] M) →ₗ[R] ⨁ i : ι, F i ⊗[R] M :=
     finiteDirectSumIncl (R := R) (F := fun i => F i ⊗[R] M) s
   have hk : k w₀ = v := by
-    change finiteDirectSumIncl (R := R) (F := fun i => F i ⊗[R] M) s
+    show finiteDirectSumIncl (R := R) (F := fun i => F i ⊗[R] M) s
       (v.subtypeDomain (fun i => i ∈ s)) = v
     rw [finiteDirectSumIncl_subtypeDomain]
     ext i
     by_cases hi : v i = 0
     · simp [hi]
     · simp [s, hi]
-  let w := (TensorProduct.directSumLeft R R (fun i : J => F i.val) M).symm w₀
-  let a : (⨁ i : J, F i.val) →ₗ[R] ⨁ i, F i := finiteDirectSumIncl s
+  let w := (TensorProduct.directSumLeft R R (fun i : J => F i.1) M).symm w₀
+  let a : (⨁ i : J, F i.1) →ₗ[R] ⨁ i, F i := finiteDirectSumIncl s
   refine ⟨s, w, ?_⟩
   have hmap : TensorProduct.map a LinearMap.id w =
       TensorProduct.map e.toLinearMap LinearMap.id z :=
@@ -259,7 +261,8 @@ private lemma tensorMap_scalarEnd_eq_smul {R S N M : Type*} [CommRing R] [CommRi
     [AddCommGroup M] [Module R M] (s : S) (z : N ⊗[R] M) :
     TensorProduct.map (scalarEnd (R := R) (S := S) (N := N) s)
       (LinearMap.id : M →ₗ[R] M) z = s • z := by
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => simp
   | tmul n m => rfl
   | add x y hx hy => rw [map_add, smul_add, hx, hy]
 
@@ -312,12 +315,11 @@ private lemma surjective_of_add_eq_id_of_mem_maximalIdeal_smul {R P : Type*} [Co
     refine ⟨x, ?_⟩
     have hbzero : Q.mkQ (b x) = 0 := by
       rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
-      change b x ∈ m • (⊤ : Submodule R P)
+      show b x ∈ m • (⊤ : Submodule R P)
       exact Submodule.set_smul_le _ _ _ (fun r y hr hy => Submodule.smul_mem_smul hr hy) (hb x)
     have hsumx : a x + b x = x := LinearMap.congr_fun hab x
     rw [LinearMap.comp_apply, ← congrArg Q.mkQ hsumx, map_add, hbzero, add_zero]
-  exact LinearMap.surjective_of_surjective_comp_mkQ a m
-    (IsLocalRing.ringJacobson_eq_maximalIdeal R).ge
+  exact LinearMap.surjective_of_surjective_comp_mkQ a m (IsLocalRing.maximalIdeal_le_jacobson ⊥)
     (by simpa [Q] using hmodSurj)
 
 /-- **Stacks Project, Tag 05IU.** An associated prime of a tensor product of a direct sum of
@@ -346,7 +348,7 @@ theorem associatedPrime_add_map_maximalIdeal_ne_top_of_directSum_finite
   have hz_ne : z ≠ 0 := fun hz => hqPrime.ne_top (hzcol.symm.trans (by simp [hz]))
   obtain ⟨s, w, hw⟩ := tensor_lift_finite_support (R := R) (ι := ι) (M := M) F N e z
   let J := {i // i ∈ s}
-  let P := ⨁ i : J, F i.val
+  let P := ⨁ i : J, F i.1
   let incP : P →ₗ[R] ⨁ i : ι, F i := finiteDirectSumIncl s
   let projP : (⨁ i : ι, F i) →ₗ[R] P := finiteDirectSumProj s
   let incN : P →ₗ[R] N := e.symm.toLinearMap.comp incP
@@ -354,7 +356,7 @@ theorem associatedPrime_add_map_maximalIdeal_ne_top_of_directSum_finite
   let a : P →ₗ[R] P := (projN.comp (scalarEnd (R := R) (S := S) f)).comp incN
   let b : P →ₗ[R] P := (projN.comp (scalarEnd (R := R) (S := S) g)).comp incN
   let _ : Fintype J := Fintype.ofFinite J
-  let _ : ∀ i : J, Module.Finite R (F i.val) := fun i => hF i.val
+  let _ : ∀ i : J, Module.Finite R (F i.1) := fun i => hF i.1
   let _ : Module.Finite R P := by infer_instance
   have hE : e.toLinearMap.comp e.symm.toLinearMap = LinearMap.id :=
     LinearMap.ext e.apply_symm_apply
@@ -363,7 +365,7 @@ theorem associatedPrime_add_map_maximalIdeal_ne_top_of_directSum_finite
       finiteDirectSumProj_comp_incl (R := R) (F := F) s
   have hab : a + b = LinearMap.id := by
     refine LinearMap.ext fun x => ?_
-    change projN (f • incN x) + projN (g • incN x) = x
+    show projN (f • incN x) + projN (g • incN x) = x
     rw [← map_add, ← add_smul, hfg, one_smul]
     exact LinearMap.congr_fun hRetract x
   have hsurj : Function.Surjective a :=
@@ -401,12 +403,12 @@ theorem associatedPrime_add_map_maximalIdeal_ne_top_of_countable_mittagLeffler
     Module.exists_sSupIndep_finitePresentation_of_countable_span_of_mittagLeffler
       R N hcg ((isMittagLeffler_def_iff R N).mp hML)
   exact associatedPrime_add_map_maximalIdeal_ne_top_of_directSum_finite
-    R S N _ (fun i : { i : Submodule R N // i ∈ T } => i.val)
+    R S N _ (fun i : { i : Submodule R N // i ∈ T } => i.1)
     (fun i => by
-      let _ : Module.FinitePresentation R i.val := hTfp i.val i.property
+      let _ : Module.FinitePresentation R i.1 := hTfp i.1 i.2
       infer_instance)
     (LinearEquiv.ofBijective
-      (DirectSum.coeLinearMap fun i : { i : Submodule R N // i ∈ T } => (i.val : Submodule R N))
+      (DirectSum.coeLinearMap fun i : { i : Submodule R N // i ∈ T } => (i.1 : Submodule R N))
       (DirectSum.isInternal_submodule_of_iSupIndep_of_iSup_eq_top
         ((sSupIndep_iff T).1 hTindep) ((sSup_eq_iSup' T).symm.trans hTtop))).symm M q hq
 

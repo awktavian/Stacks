@@ -76,7 +76,7 @@ theorem isSheaf_bigToSmallEtale_inverseImage
     (G : Sheaf (Space.SpacesEtale.topology E.fppfSite S E.fppf_mem (etaleSpace P E h X))
       (Type (u + 1))) :
     Presheaf.IsSheaf (BigPHSpaceOver.topology P X)
-      ((Over.postEquiv (canonicalSpaceEquivalence P E h).val (X := X)).functor.op ⋙
+      ((Over.postEquiv (canonicalSpaceEquivalence P E h).1 (X := X)).functor.op ⋙
         ((E.bigToSmallEtaleMorphism (etaleSpace P E h X)).inverseImage.obj G).obj) := by
   cases P with
   | mk pSchemeSite pSchemeMem pFppfSite pFppfMem pCutoffEq pInitial pInitialSmall pInitialPH
@@ -92,7 +92,7 @@ theorem isSheaf_bigToSmallEtale_inverseImage
         ⟨eSchemeSite, eSchemeMem, pFppfSite, eFppfMem, eInitial, eInitialSmall, eInitialEtale,
           eBound, eOrdinal, eOrdinalLim, eInitialBounded, eIsSite, eRepresentative⟩
       let Q := ((E'.bigToSmallEtaleMorphism X).inverseImage.obj G).obj
-      change Presheaf.IsSheaf (BigPHSpaceOver.topology P' X) Q
+      show Presheaf.IsSheaf (BigPHSpaceOver.topology P' X) Q
       rw [isSheaf_iff_isSheaf_of_type]
       exact Space.isSheaf_of_etale_and_properSurjective P' X Q
         (E'.isEtaleSheafOver_inverseImage X G)
@@ -106,7 +106,7 @@ and `K` is in its essential image. -/
 theorem isIso_phToBigEtaleMorphism_unit_app_of_isSheaf (X : P.Spaces)
     (K : Sheaf (E.bigEtaleTopology (etaleSpace P E h X)) (Type (u + 1)))
     (hK : Presheaf.IsSheaf (BigPHSpaceOver.topology P X)
-      ((Over.postEquiv (canonicalSpaceEquivalence P E h).val (X := X)).functor.op ⋙ K.obj)) :
+      ((Over.postEquiv (canonicalSpaceEquivalence P E h).1 (X := X)).functor.op ⋙ K.obj)) :
     IsIso ((phToBigEtaleMorphism P E h X).adj.unit.app K) := by
   cases P with
   | mk pSchemeSite pSchemeMem pFppfSite pFppfMem pCutoffEq pInitial pInitialSmall pInitialPH
@@ -151,7 +151,7 @@ theorem isIso_phToSmallEtale_unit_app
     IsIso ((phToSmallEtaleMorphism P E h X).adj.unit.app ℱ) := by
   have := E.isIso_bigToSmallEtaleMorphism_unit (etaleSpace P E h X)
   have := isIso_phToBigEtale_unit_app_inverseImage P E h X ℱ
-  change IsIso (((E.bigToSmallEtaleMorphism (etaleSpace P E h X)).adj.comp
+  show IsIso (((E.bigToSmallEtaleMorphism (etaleSpace P E h X)).adj.comp
     (phToBigEtaleMorphism P E h X).adj).unit.app ℱ)
   rw [Adjunction.comp_unit_app]
   infer_instance
@@ -206,10 +206,10 @@ theorem isSheaf_of_forget_iso_bigToSmallEtale_inverseImage
     (e : (sheafCompose _ (forget AddCommGrpCat.{u + 1})).obj K ≅
       (E.bigToSmallEtaleMorphism (etaleSpace P E h X)).inverseImage.obj G) :
     Presheaf.IsSheaf (BigPHSpaceOver.topology P X)
-      ((Over.postEquiv (canonicalSpaceEquivalence P E h).val (X := X)).functor.op ⋙ K.obj) := by
+      ((Over.postEquiv (canonicalSpaceEquivalence P E h).1 (X := X)).functor.op ⋙ K.obj) := by
   rw [Presheaf.isSheaf_iff_isSheaf_forget (s := forget AddCommGrpCat.{u + 1})]
   refine (Presheaf.isSheaf_of_iso_iff (Functor.isoWhiskerLeft
-    (Over.postEquiv (canonicalSpaceEquivalence P E h).val (X := X)).functor.op
+    (Over.postEquiv (canonicalSpaceEquivalence P E h).1 (X := X)).functor.op
     ((sheafToPresheaf _ _).mapIso e))).2 ?_
   exact isSheaf_bigToSmallEtale_inverseImage P E h X G
 
@@ -222,7 +222,7 @@ theorem isSheaf_bigToSmallEtale_abelianInverseImage
     (ℱ : Sheaf (Space.SpacesEtale.topology E.fppfSite S E.fppf_mem (etaleSpace P E h X))
       AddCommGrpCat.{u + 1}) :
     Presheaf.IsSheaf (BigPHSpaceOver.topology P X)
-      ((Over.postEquiv (canonicalSpaceEquivalence P E h).val (X := X)).functor.op ⋙
+      ((Over.postEquiv (canonicalSpaceEquivalence P E h).1 (X := X)).functor.op ⋙
         ((Sites.abelianInverseImage (E.bigToSmallEtaleMorphism (etaleSpace P E h X))).obj ℱ).obj) :=
   isSheaf_of_forget_iso_bigToSmallEtale_inverseImage P E h X _ _
     ((Sites.abelianInverseImage_forgetIso (E.bigToSmallEtaleMorphism (etaleSpace P E h X))).app ℱ)

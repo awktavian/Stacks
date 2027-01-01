@@ -60,13 +60,6 @@ No tag attribute is placed: the degree-zero identification is a step inside the 
 * [Stacks Project, Tag 07HZ](https://stacks.math.columbia.edu/tag/07HZ)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-
 @[expose] public section
 
 open DividedPowers
@@ -130,7 +123,7 @@ public theorem completedTensorUnitAddEquivOfComplete_of_tmul (e : Omega ≃ₗ[D
     completedTensorUnitAddEquivOfComplete p D Omega M e
         (toCompletedTensor p D Omega M (m ⊗ₜ[D] omega)) = e omega • m := by
   refine (adicCompletionOfAddEquiv p D M).injective ?_
-  change (adicCompletionOfAddEquiv p D M) ((adicCompletionOfAddEquiv p D M).symm
+  show (adicCompletionOfAddEquiv p D M) ((adicCompletionOfAddEquiv p D M).symm
     (completedTensorUnitEquiv p D Omega M e
       (toCompletedTensor p D Omega M (m ⊗ₜ[D] omega)))) = _
   rw [AddEquiv.apply_symm_apply, completedTensorUnitEquiv_of_tmul,

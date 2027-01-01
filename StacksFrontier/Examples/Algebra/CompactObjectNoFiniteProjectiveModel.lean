@@ -32,11 +32,8 @@ is **a mistake in the Stacks Project, pending review**: it is **contradicted by 
 [Stacks, Tag 09R5]**, whose compact object over the bounded algebra of §09R4 has no finite
 graded-projective representative at all. No step of the refutation is left on paper.
 
-What the source's proof does establish is proved in
-`StacksFrontier/Algebra/DifferentialGraded/Module/CompactFiniteFree.lean`, where the tag is
-registered
-on the corrected equivalence
-`DifferentialGradedModule.isCompactObject_tfae_exists_retract`:
+What the source's proof does establish is registered under the tag, in
+`StacksFrontier/Algebra/DifferentialGraded/Module/CompactFiniteFree.lean`:
 `DifferentialGradedModule.exists_retract_isFiniteFreeAsGradedModule_of_isCompactObject` says that
 a compact object is a **direct summand** in `D(A, d)` of the image of a module which is **finite
 free** as a graded module and satisfies `Hom_{K(A, d)} = Hom_{D(A, d)}`, with no boundedness
@@ -172,8 +169,7 @@ spelling by `Stacks.Examples.moduleOppositeDualNumber`.
 `DifferentialGradedModule.cohomologyFunctorIso` identifies it on a module with the explicit
 cocycles-modulo-coboundaries description. Both pre-triangulated structures on `K(A, d)` are in
 scope; the cone-triangle one is given priority, as in
-`StacksFrontier/Algebra/DifferentialGraded/Module/DerivedCohomology.lean`, while the statement of
-the
+`StacksFrontier/Algebra/DifferentialGraded/Module/DerivedCohomology.lean`, while the statement of the
 tagged result is phrased in the primed derived category of
 `StacksFrontier/Algebra/DifferentialGraded/Module/DerivedCategory.lean`, matching Tag 09RB.
 
@@ -535,7 +531,8 @@ theorem baseChangeDifferential_comp_self {R B M : Type*} [CommRing R] [CommRing 
     baseChangeDifferential d δ hδ hd ∘ₗ baseChangeDifferential d δ hδ hd = 0 := by
   refine LinearMap.ext fun z => ?_
   change baseChangeDifferential d δ hδ hd (baseChangeDifferential d δ hδ hd z) = 0
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => simp only [map_zero]
   | add x y hx hy => simp only [map_add, hx, hy, add_zero]
   | tmul b x => rw [baseChangeDifferential_tmul, baseChangeDifferential_tmul, hdd,
       TensorProduct.tmul_zero]
@@ -598,7 +595,8 @@ theorem tensor_one_surjective_of_surjective {R B M : Type*} [CommRing R] [CommRi
     [Algebra R B] [AddCommGroup M] [Module R M] (h : Function.Surjective (algebraMap R B)) :
     Function.Surjective fun x : M => (1 : B) ⊗ₜ[R] x := by
   intro z
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => exact ⟨0, by simp⟩
   | tmul b m =>
     obtain ⟨a, rfl⟩ := h b
     exact ⟨a • m, one_tmul_smul_eq_algebraMap_tmul a m⟩
@@ -846,7 +844,7 @@ theorem gradingProjection_d (P : DifferentialGradedModule.{u, u, u} A) (n : ℤ)
 /-- Membership in the degree-zero coboundaries, with the source degree written as `-1`. -/
 theorem mem_gradedCoboundaries_zero (P : DifferentialGradedModule.{u, u, u} A)
     (x : P.gradedCocycles 0) :
-    x ∈ P.gradedCoboundaries 0 ↔ ∃ y : P.grading (-1), P.d y = (x.val : P.M) := by
+    x ∈ P.gradedCoboundaries 0 ↔ ∃ y : P.grading (-1), P.d y = (x.1 : P.M) := by
   rw [P.gradedCoboundaries_eq_range (show (-1 : ℤ) + 1 = 0 by norm_num)]
   constructor
   · rintro ⟨y, rfl⟩
@@ -896,10 +894,10 @@ def totalHomologyEquivGradedCohomology (P : DifferentialGradedModule.{u, u, u} A
     (LinearMap.ker P.d ⧸ (LinearMap.range P.d).comap (LinearMap.ker P.d).subtype) ≃ₗ[R]
       (gradedCohomologyFunctor A 0).obj P := by
   let g : LinearMap.ker P.d →ₗ[R] P.gradedCocycles 0 :=
-    { toFun := fun x => ⟨⟨gradingProjection P 0 x.val, gradingProjection_mem P 0 x.val⟩, by
+    { toFun := fun x => ⟨⟨gradingProjection P 0 x.1, gradingProjection_mem P 0 x.1⟩, by
         refine Subtype.ext ?_
-        change P.d (gradingProjection P 0 x.val) = 0
-        rw [gradingProjection_d, show P.d x.val = 0 from x.property, map_zero]⟩
+        change P.d (gradingProjection P 0 x.1) = 0
+        rw [gradingProjection_d, show P.d x.1 = 0 from x.2, map_zero]⟩
       map_add' := fun x y => Subtype.ext (Subtype.ext (map_add _ _ _))
       map_smul' := fun r x => Subtype.ext (Subtype.ext (map_smul _ _ _)) }
   let F : LinearMap.ker P.d →ₗ[R] (gradedCohomologyFunctor A 0).obj P :=
@@ -911,22 +909,21 @@ def totalHomologyEquivGradedCohomology (P : DifferentialGradedModule.{u, u, u} A
     rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero, mem_gradedCoboundaries_zero]
     constructor
     · rintro ⟨y, hy⟩
-      have h₂ : gradingProjection P 0 x.val ∈ LinearMap.range P.d := ⟨y.val, hy⟩
-      simpa using (LinearMap.range P.d).add_mem (sub_gradingProjection_mem_range P h x.val
-          x.property) h₂
+      have h₂ : gradingProjection P 0 x.1 ∈ LinearMap.range P.d := ⟨y.1, hy⟩
+      simpa using (LinearMap.range P.d).add_mem (sub_gradingProjection_mem_range P h x.1 x.2) h₂
     · rintro ⟨y, hy⟩
       refine ⟨⟨gradingProjection P (-1) y, gradingProjection_mem P (-1) y⟩, ?_⟩
-      change P.d (gradingProjection P (-1) y) = gradingProjection P 0 x.val
+      change P.d (gradingProjection P (-1) y) = gradingProjection P 0 x.1
       rw [gradingProjection_d, show ((-1 : ℤ) + 1) = 0 by norm_num, hy]
   have hsurj : Function.Surjective F := by
     intro z
     induction z using Submodule.Quotient.induction_on with
     | H c =>
-      have hd : P.d (c.val : P.M) = 0 := congrArg Subtype.val (mem_gradedCocycles.1 c.property)
-      refine ⟨⟨(c.val : P.M), hd⟩, ?_⟩
-      have hg : g ⟨(c.val : P.M), hd⟩ = c :=
-        Subtype.ext (Subtype.ext (gradingProjection_of_mem P 0 c.val.property))
-      change (P.gradedCoboundaries 0).mkQ (g ⟨(c.val : P.M), hd⟩) = Submodule.Quotient.mk c
+      have hd : P.d (c.1 : P.M) = 0 := congrArg Subtype.val (mem_gradedCocycles.1 c.2)
+      refine ⟨⟨(c.1 : P.M), hd⟩, ?_⟩
+      have hg : g ⟨(c.1 : P.M), hd⟩ = c :=
+        Subtype.ext (Subtype.ext (gradingProjection_of_mem P 0 c.1.2))
+      change (P.gradedCoboundaries 0).mkQ (g ⟨(c.1 : P.M), hd⟩) = Submodule.Quotient.mk c
       rw [hg]
       rfl
   exact (Submodule.quotEquivOfEq _ _ hker.symm).trans (F.quotKerEquivOfSurjective hsurj)

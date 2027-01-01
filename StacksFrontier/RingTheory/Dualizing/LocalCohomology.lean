@@ -192,7 +192,7 @@ private lemma restrictScalars_preserves_powerTorsion
   intro m
   obtain ⟨n, hn, hkill⟩ := hM m
   refine ⟨n, hn, fun a ha ↦ ?_⟩
-  change algebraMap R S a • m = 0
+  show algebraMap R S a • m = 0
   exact hkill _ (by rw [← Ideal.map_pow]; exact Ideal.mem_map_of_mem _ ha)
 
 private lemma extendRestrictScalars_unit_isIso_of_powerTorsion
@@ -223,7 +223,7 @@ private lemma extendRestrictScalars_unit_isIso_of_powerTorsion
   have hunit : Function.Bijective (fun m : M => E ((1 : S) ⊗ₜ[R] m)) :=
     E.bijective.comp hunit0
   apply (ConcreteCategory.isIso_iff_bijective _).2
-  convert hunit using 1 <;> rfl
+  convert hunit using 1 <;> try rfl
 
 private theorem preservesFiniteLimits_extendScalars_flat
     (R : Type u) (S : Type v) [CommRing R] [CommRing S]

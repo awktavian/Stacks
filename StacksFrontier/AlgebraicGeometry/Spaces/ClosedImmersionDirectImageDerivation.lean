@@ -87,9 +87,9 @@ noncomputable abbrev structureCounitIso (i : Z ⟶ X) (hi : IsClosedImmersion B 
 /-- An `𝒪_Z`-module read as an `i⁻¹i_*𝒪_Z`-module along the counit.  This is the shape
 `AlgebraicGeometry.SheafOfModules.derivationEquivOfRingDataIso` states its source at. -/
 noncomputable abbrev counitRestrictScalars (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom)
-    (W : Modules.{u, u} B S hS Z.obj Z.property) :=
+    (W : Modules.{u, u} B S hS Z.1 Z.2) :=
   (SheafOfModules.restrictScalars
-    ((Stacks.forgetCommRingSheaf.{u, u + 1, u} (SmallEtale.topology B S hS Z.obj)).map
+    ((Stacks.forgetCommRingSheaf.{u, u + 1, u} (SmallEtale.topology B S hS Z.1)).map
       (structureCounitIso B S hS i hi).hom)).obj W
 
 /-- **`Der_B(i_*𝒪_Z, i_*W) ≃ Der_B(𝒪_Z, W)` for a closed immersion.**  A `B`-derivation of the
@@ -100,15 +100,14 @@ commute with the structure maps by
 `AlgebraicGeometry.Space.inverseImageStructureSharpCounit_square`. -/
 noncomputable def directImageDerivationEquiv (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) (b : X ⟶ Bb)
-    (W : Modules.{u, u} B S hS Z.obj Z.property) :
-    PresheafOfModulesOfCommRing.Derivation'
-      ((directImageModules (smallEtaleRingedToposHom B S hS i).toToposHom
+    (W : Modules.{u, u} B S hS Z.1 Z.2) :
+    ((directImageModules (smallEtaleRingedToposHom B S hS i).toToposHom
           (Stacks.SheafOfModules.Tensor.ringSheaf
             ((pushforwardCommRingFunctor (smallToposMorphismTypeU B S hS i)).obj
               (smallEtaleRingedTopos B S hS Z).O))).obj
-        (counitRestrictScalars B S hS i hi W)).val
+        (counitRestrictScalars B S hS i hi W)).val.Derivation'
       (directImageBase B S hS i b).hom ≃
-      PresheafOfModulesOfCommRing.Derivation' W.val
+      W.val.Derivation'
         ((smallEtaleRingedToposHom B S hS (i ≫ b)).fSharpInverseImage).hom :=
   (inverseImageDerivationEquiv (smallEtaleRingedToposHom B S hS i).toToposHom
       (directImageBase B S hS i b) (counitRestrictScalars B S hS i hi W)).symm.trans
@@ -124,13 +123,12 @@ for the transposition, `AlgebraicGeometry.Space.derivationEquivOfRingDataIso_pos
 transport along the ring data. -/
 lemma directImageDerivationEquiv_postcomp (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) (b : X ⟶ Bb)
-    {W W' : Modules.{u, u} B S hS Z.obj Z.property} (k : W ⟶ W')
-    (D : PresheafOfModulesOfCommRing.Derivation'
-      ((directImageModules (smallEtaleRingedToposHom B S hS i).toToposHom
+    {W W' : Modules.{u, u} B S hS Z.1 Z.2} (k : W ⟶ W')
+    (D : ((directImageModules (smallEtaleRingedToposHom B S hS i).toToposHom
           (Stacks.SheafOfModules.Tensor.ringSheaf
             ((pushforwardCommRingFunctor (smallToposMorphismTypeU B S hS i)).obj
               (smallEtaleRingedTopos B S hS Z).O))).obj
-        (counitRestrictScalars B S hS i hi W)).val
+        (counitRestrictScalars B S hS i hi W)).val.Derivation'
       (directImageBase B S hS i b).hom) :
     directImageDerivationEquiv B S hS i hi b W'
         (D.postcomp ((directImageModules (smallEtaleRingedToposHom B S hS i).toToposHom
@@ -138,7 +136,7 @@ lemma directImageDerivationEquiv_postcomp (i : Z ⟶ X)
             ((pushforwardCommRingFunctor (smallToposMorphismTypeU B S hS i)).obj
               (smallEtaleRingedTopos B S hS Z).O))).map
           ((SheafOfModules.restrictScalars
-            ((Stacks.forgetCommRingSheaf.{u, u + 1, u} (SmallEtale.topology B S hS Z.obj)).map
+            ((Stacks.forgetCommRingSheaf.{u, u + 1, u} (SmallEtale.topology B S hS Z.1)).map
               (structureCounitIso B S hS i hi).hom)).map k)).val) =
       (directImageDerivationEquiv B S hS i hi b W D).postcomp k.val :=
   (congrArg (SheafOfModules.derivationEquivOfRingDataIso

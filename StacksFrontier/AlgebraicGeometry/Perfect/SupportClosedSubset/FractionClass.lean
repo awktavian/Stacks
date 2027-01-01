@@ -46,12 +46,12 @@ namespace AlgebraicGeometry.ExtendedAlternatingCech
 
 private lemma exists_omit_index {p : ℕ}
     (q : CechCochains.OrdIndex (I := Fin (p + 2)) p) :
-    ∃ i : Fin (p + 2), q.val = i.succAbove := by
+    ∃ i : Fin (p + 2), q.1 = i.succAbove := by
   classical
-  let S : Set (Fin (p + 2)) := Set.range q.val
+  let S : Set (Fin (p + 2)) := Set.range q.1
   have hcard : S.ncard = p + 1 := by
     rw [Set.ncard_eq_toFinset_card]
-    simp [S, Finset.card_image_of_injective, q.property.injective]
+    simp [S, Finset.card_image_of_injective, q.2.injective]
   have hnot : S ≠ Set.univ := by
     intro h
     rw [h, Set.ncard_univ] at hcard
@@ -67,9 +67,9 @@ private lemma exists_omit_index {p : ℕ}
     omega
   have heq : S = ({i}ᶜ : Set (Fin (p + 2))) :=
     Set.eq_of_subset_of_ncard_le hsub (hcompl.trans hcard.symm).le
-  have hrange : Set.range q.val = Set.range i.succAbove := by
+  have hrange : Set.range q.1 = Set.range i.succAbove := by
     simpa [S, Fin.range_succAbove] using heq
-  exact ⟨i, q.property.eq_of_range_eq (Fin.strictMono_succAbove i) hrange⟩
+  exact ⟨i, q.2.eq_of_range_eq (Fin.strictMono_succAbove i) hrange⟩
 
 private def topOrdIndex (n : ℕ) :
     CechCochains.OrdIndex (I := Fin (n + 2)) (n + 1) :=
@@ -79,11 +79,11 @@ private lemma topOrdIndex_unique {n : ℕ}
     (q : CechCochains.OrdIndex (I := Fin (n + 2)) (n + 1)) :
     q = topOrdIndex n := by
   apply Subtype.ext
-  apply q.property.eq_of_range_eq (strictMono_id : StrictMono (id : Fin (n + 2) → Fin (n + 2)))
-  have hcard : (Set.range q.val).ncard = n + 2 := by
+  apply q.2.eq_of_range_eq (strictMono_id : StrictMono (id : Fin (n + 2) → Fin (n + 2)))
+  have hcard : (Set.range q.1).ncard = n + 2 := by
     rw [Set.ncard_eq_toFinset_card]
-    simp [Finset.card_image_of_injective, q.property.injective]
-  have heq : Set.range q.val = Set.univ := by
+    simp [Finset.card_image_of_injective, q.2.injective]
+  have heq : Set.range q.1 = Set.univ := by
     apply Set.eq_of_subset_of_ncard_le (Set.subset_univ _)
     rw [hcard, Set.ncard_univ]
     simp
@@ -147,14 +147,14 @@ private lemma section_map_natural {X : Scheme} {M N : X.Modules} (φ : M ⟶ N)
 /-- The intersection of the principal opens inside `W` is contained in `W`. -/
 private lemma cech_inter_le {X : Scheme} {c : ℕ} (f : Fin c → Γ(X, ⊤)) (W : X.Opens) {p : ℕ}
     (q : CechCochains.OrdIndex (I := Fin c) p) :
-    CechCochains.inter (fun i => W ⊓ X.basicOpen (f i)) q.val ≤ W :=
+    CechCochains.inter (fun i => W ⊓ X.basicOpen (f i)) q.1 ≤ W :=
   (iInf_le _ 0).trans inf_le_left
 
 private lemma cech_inter_mono {X : Scheme} {c : ℕ} (f : Fin c → Γ(X, ⊤))
     (p : ℕ) (q : CechCochains.OrdIndex (I := Fin c) p) {W V : X.Opens}
     (hWV : W ≤ V) :
-    CechCochains.inter (fun i => W ⊓ X.basicOpen (f i)) q.val ≤
-      CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) q.val := by
+    CechCochains.inter (fun i => W ⊓ X.basicOpen (f i)) q.1 ≤
+      CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) q.1 := by
   simpa only [CechCochains.inter] using
     (iInf_mono (fun _ : Fin (p + 1) => inf_le_inf hWV le_rfl))
 
@@ -168,10 +168,10 @@ private lemma rw_addEquiv_eqToHom_apply {X : Scheme} (F : X.Modules)
 private lemma image_preimage_equationsOpen {X : Scheme.{u}} {c : ℕ} (f : Fin c → Γ(X, ⊤))
     (p : ℕ) (q : CechCochains.OrdIndex (I := Fin c) p) (W : X.Opens) :
     (equationsOpen f p q).ι ''ᵁ ((equationsOpen f p q).ι ⁻¹ᵁ W) =
-      CechCochains.inter (fun j => W ⊓ X.basicOpen (f j)) q.val := by
+      CechCochains.inter (fun j => W ⊓ X.basicOpen (f j)) q.1 := by
   rw [Scheme.Hom.image_preimage_eq_opensRange_inf, Scheme.Opens.opensRange_ι]
   simp only [equationsOpen, CechCochains.inter,
-    inf_comm (⨅ k, X.basicOpen (f (q.val k))) W, inf_iInf]
+    inf_comm (⨅ k, X.basicOpen (f (q.1 k))) W, inf_iInf]
 
 private lemma restrictAppIso_pullback_restrict {Y X : Scheme.{u}} (i : Y ⟶ X)
     [IsOpenImmersion i] (F : X.Modules) {W V : Y.Opens} (h : W ≤ V)
@@ -212,10 +212,10 @@ private lemma restrictedModuleSection_restrict {X : Scheme.{u}} {c : ℕ}
   let i := (equationsOpen f p q).ι
   have hpre : i ⁻¹ᵁ W ≤ i ⁻¹ᵁ V := fun _ hx => hWV hx
   have hW : i ''ᵁ (i ⁻¹ᵁ W) =
-      CechCochains.inter (fun j => W ⊓ X.basicOpen (f j)) q.val :=
+      CechCochains.inter (fun j => W ⊓ X.basicOpen (f j)) q.1 :=
     image_preimage_equationsOpen f p q W
   have hV : i ''ᵁ (i ⁻¹ᵁ V) =
-      CechCochains.inter (fun j => V ⊓ X.basicOpen (f j)) q.val :=
+      CechCochains.inter (fun j => V ⊓ X.basicOpen (f j)) q.1 :=
     image_preimage_equationsOpen f p q V
   have hcore :
       (F.presheaf.map (homOfLE (i.image_mono hpre)).op)
@@ -229,15 +229,15 @@ private lemma restrictedModuleSection_restrict {X : Scheme.{u}} {c : ℕ}
   simp only [restrictedModule, Scheme.Modules.pushforward_obj_obj] at z ⊢
   let IW := i ''ᵁ (i ⁻¹ᵁ W)
   let IV := i ''ᵁ (i ⁻¹ᵁ V)
-  let JW := CechCochains.inter (fun j => W ⊓ X.basicOpen (f j)) q.val
-  let JV := CechCochains.inter (fun j => V ⊓ X.basicOpen (f j)) q.val
+  let JW := CechCochains.inter (fun j => W ⊓ X.basicOpen (f j)) q.1
+  let JV := CechCochains.inter (fun j => V ⊓ X.basicOpen (f j)) q.1
   let eW : Γ(F, IW) ≃+ Γ(F, JW) := by
-    change Γ(F, i ''ᵁ (i ⁻¹ᵁ W)) ≃+ Γ(F, CechCochains.inter
-      (fun j => W ⊓ X.basicOpen (f j)) q.val)
+    show Γ(F, i ''ᵁ (i ⁻¹ᵁ W)) ≃+ Γ(F, CechCochains.inter
+      (fun j => W ⊓ X.basicOpen (f j)) q.1)
     rw [← hW]
   let eV : Γ(F, IV) ≃+ Γ(F, JV) := by
-    change Γ(F, i ''ᵁ (i ⁻¹ᵁ V)) ≃+ Γ(F, CechCochains.inter
-      (fun j => V ⊓ X.basicOpen (f j)) q.val)
+    show Γ(F, i ''ᵁ (i ⁻¹ᵁ V)) ≃+ Γ(F, CechCochains.inter
+      (fun j => V ⊓ X.basicOpen (f j)) q.1)
     rw [← hV]
   let av : Γ(F, IV) := (F.restrictAppIso i (i ⁻¹ᵁ V)).hom
     (((Scheme.Modules.restrictFunctorIsoPullback i).inv.app F).app (i ⁻¹ᵁ V) z)
@@ -251,7 +251,7 @@ private lemma restrictedModuleSection_restrict {X : Scheme.{u}} {c : ℕ}
     simpa [eV, IV, JV] using rw_addEquiv_eqToHom_apply F hV a
   have heW (a : Γ(F, IW)) : eW a = (F.presheaf.map (eqToHom hW.symm).op) a := by
     simpa [eW, IW, JW] using rw_addEquiv_eqToHom_apply F hW a
-  change (F.presheaf.map (homOfLE (cech_inter_mono f p q hWV)).op)
+  show (F.presheaf.map (homOfLE (cech_inter_mono f p q hWV)).op)
       (restrictedModuleSection f F p q V z) =
     restrictedModuleSection f F p q W
       ((restrictedModule f F p q).presheaf.map (homOfLE hWV).op z)
@@ -271,7 +271,7 @@ private lemma sectionsIso_restrict {X : Scheme.{u}} {c : ℕ}
   let ψ := ((data f F).termIso p).hom ≫ Pi.π _ q
   have hnat := section_map_natural ψ hWV x
   rw [Data.sectionsIso_compat, Data.sectionsIso_compat]
-  change (F.presheaf.map (homOfLE (cech_inter_mono f p q hWV)).op)
+  show (F.presheaf.map (homOfLE (cech_inter_mono f p q hWV)).op)
       (restrictedModuleSection f F p q V (ψ.app V x)) =
     restrictedModuleSection f F p q W
       (ψ.app W (((data f F).complex.X (p + 1)).presheaf.map (homOfLE hWV).op x))
@@ -292,10 +292,10 @@ private lemma unit_prod_on_inter {X : Scheme.{u}} {c : ℕ}
     (f : Fin c → Γ(X, ⊤)) (V : X.Opens) (p : ℕ)
     (q : CechCochains.OrdIndex (I := Fin c) p) :
     IsUnit ((X.presheaf.map (homOfLE (show
-      CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) q.val ≤ ⊤ from le_top)).op)
-      (∏ k, f (q.val k))) := by
+      CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) q.1 ≤ ⊤ from le_top)).op)
+      (∏ k, f (q.1 k))) := by
   rw [map_prod, IsUnit.prod_univ_iff]
-  exact fun k => unit_on_basic_open_le (f (q.val k)) ((iInf_le _ k).trans inf_le_right)
+  exact fun k => unit_on_basic_open_le (f (q.1 k)) ((iInf_le _ k).trans inf_le_right)
 
 private lemma unit_inverse_smul {R M : Type*} [CommRing R] [AddCommGroup M]
     [Module R M] (u : Rˣ) (x : M) :
@@ -336,11 +336,11 @@ private lemma prod_smul_sectionsIso_restrict {X : Scheme.{u}} {c : ℕ}
     (s : Γ(F, V)) (x : Γ((data f F).complex.X (c + 1), V))
     (q : CechCochains.OrdIndex (I := Fin (c + 1)) c)
     (hx : (X.presheaf.map (homOfLE le_top :
-        CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) q.val ⟶ ⊤).op (∏ i, f i)) •
+        CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) q.1 ⟶ ⊤).op (∏ i, f i)) •
         ((data f F).sectionsIso c V x q) =
       F.presheaf.map (homOfLE (cech_inter_le f V q)).op s) :
     (X.presheaf.map (homOfLE le_top :
-        CechCochains.inter (fun i => W ⊓ X.basicOpen (f i)) q.val ⟶ ⊤).op (∏ i, f i)) •
+        CechCochains.inter (fun i => W ⊓ X.basicOpen (f i)) q.1 ⟶ ⊤).op (∏ i, f i)) •
         ((data f F).sectionsIso c W
           (((data f F).complex.X (c + 1)).presheaf.map (homOfLE hWV).op x) q) =
       F.presheaf.map (homOfLE ((cech_inter_le f W q).trans hWV)).op s := by
@@ -351,7 +351,7 @@ private lemma prod_smul_sectionsIso_restrict {X : Scheme.{u}} {c : ℕ}
 private lemma exists_boundary_one {X : Scheme.{u}} (f : Fin 1 → Γ(X, ⊤)) (F : X.Modules)
     (W : X.Opens) (x y : Γ((data f F).complex.X 1, W)) (a : Γ(F, W))
     (q : CechCochains.OrdIndex (I := Fin 1) 0)
-    (hTU : CechCochains.inter (fun i => W ⊓ X.basicOpen (f i)) q.val ≤ W)
+    (hTU : CechCochains.inter (fun i => W ⊓ X.basicOpen (f i)) q.1 ≤ W)
     (hxy : (data f F).sectionsIso 0 W x q - (data f F).sectionsIso 0 W y q =
       F.presheaf.map (homOfLE hTU).op a) :
     ∃ z, ((data f F).complex.d 0 1).app W z = x - y := by
@@ -369,48 +369,48 @@ private def boundaryCochain {X : Scheme.{u}} {n : ℕ} (f : Fin (n + 2) → Γ(X
     CechCochains.OrdCochain (fun i => W ⊓ X.basicOpen (f i)) (Scheme.Modules.presheaf F) n :=
   fun q => ((-1 : ℤ) ^ (omittedIndex q : ℕ)) •
     ((↑((unit_prod_on_inter f W n q).unit⁻¹) :
-        Γ(X, CechCochains.inter (fun i => W ⊓ X.basicOpen (f i)) q.val)) •
+        Γ(X, CechCochains.inter (fun i => W ⊓ X.basicOpen (f i)) q.1)) •
       F.presheaf.map (homOfLE (cech_inter_le f W q)).op (a (omittedIndex q)))
 
 private lemma prod_res_eq_mul_face {X : Scheme.{u}} {n : ℕ} (f : Fin (n + 2) → Γ(X, ⊤))
     (W : X.Opens) (i : Fin (n + 2))
-    (h : CechCochains.inter (fun k => W ⊓ X.basicOpen (f k)) (topOrdIndex n).val ≤
-      CechCochains.inter (fun k => W ⊓ X.basicOpen (f k)) (faceOrdIndex n i).val) :
+    (h : CechCochains.inter (fun k => W ⊓ X.basicOpen (f k)) (topOrdIndex n).1 ≤
+      CechCochains.inter (fun k => W ⊓ X.basicOpen (f k)) (faceOrdIndex n i).1) :
     X.presheaf.map (homOfLE le_top :
-        CechCochains.inter (fun k => W ⊓ X.basicOpen (f k)) (topOrdIndex n).val ⟶ ⊤).op
+        CechCochains.inter (fun k => W ⊓ X.basicOpen (f k)) (topOrdIndex n).1 ⟶ ⊤).op
         (∏ k, f k) =
       X.presheaf.map (homOfLE le_top :
-          CechCochains.inter (fun k => W ⊓ X.basicOpen (f k)) (topOrdIndex n).val ⟶ ⊤).op
+          CechCochains.inter (fun k => W ⊓ X.basicOpen (f k)) (topOrdIndex n).1 ⟶ ⊤).op
           (f i) *
         X.presheaf.map (homOfLE h).op (X.presheaf.map (homOfLE le_top :
-          CechCochains.inter (fun k => W ⊓ X.basicOpen (f k)) (faceOrdIndex n i).val ⟶ ⊤).op
-          (∏ k : Fin (n + 1), f ((faceOrdIndex n i).val k))) := by
+          CechCochains.inter (fun k => W ⊓ X.basicOpen (f k)) (faceOrdIndex n i).1 ⟶ ⊤).op
+          (∏ k : Fin (n + 1), f ((faceOrdIndex n i).1 k))) := by
   rw [Fin.prod_univ_succAbove f i, map_mul, ← X.presheaf.map_comp_apply, ← op_comp]
   rfl
 
 private lemma smul_face_boundaryCochain {X : Scheme.{u}} {n : ℕ} (f : Fin (n + 2) → Γ(X, ⊤))
     (F : X.Modules) (W : X.Opens) (a : Fin (n + 2) → Γ(F, W))
-    (hTopU : CechCochains.inter (fun k => W ⊓ X.basicOpen (f k)) (topOrdIndex n).val ≤ W)
+    (hTopU : CechCochains.inter (fun k => W ⊓ X.basicOpen (f k)) (topOrdIndex n).1 ≤ W)
     (i : Fin (n + 2)) :
     X.presheaf.map (homOfLE le_top :
-        CechCochains.inter (fun k => W ⊓ X.basicOpen (f k)) (topOrdIndex n).val ⟶ ⊤).op
+        CechCochains.inter (fun k => W ⊓ X.basicOpen (f k)) (topOrdIndex n).1 ⟶ ⊤).op
         (∏ k, f k) •
       (((-1 : ℤ) ^ (i : ℕ)) • CechCochains.restr (Scheme.Modules.presheaf F)
-        (CechCochains.inter_le_omit (fun k => W ⊓ X.basicOpen (f k)) (topOrdIndex n).val i)
-        (boundaryCochain f F W a ⟨(topOrdIndex n).val ∘ i.succAbove,
-          CechCochains.strictMono_omit (topOrdIndex n).property i⟩)) =
+        (CechCochains.inter_le_omit (fun k => W ⊓ X.basicOpen (f k)) (topOrdIndex n).1 i)
+        (boundaryCochain f F W a ⟨(topOrdIndex n).1 ∘ i.succAbove,
+          CechCochains.strictMono_omit (topOrdIndex n).2 i⟩)) =
       X.presheaf.map (homOfLE le_top :
-          CechCochains.inter (fun k => W ⊓ X.basicOpen (f k)) (topOrdIndex n).val ⟶ ⊤).op
+          CechCochains.inter (fun k => W ⊓ X.basicOpen (f k)) (topOrdIndex n).1 ⟶ ⊤).op
           (f i) •
         F.presheaf.map (homOfLE hTopU).op (a i) := by
-  have hTi : CechCochains.inter (fun k => W ⊓ X.basicOpen (f k)) (topOrdIndex n).val ≤
-      CechCochains.inter (fun k => W ⊓ X.basicOpen (f k)) (faceOrdIndex n i).val :=
+  have hTi : CechCochains.inter (fun k => W ⊓ X.basicOpen (f k)) (topOrdIndex n).1 ≤
+      CechCochains.inter (fun k => W ⊓ X.basicOpen (f k)) (faceOrdIndex n i).1 :=
     CechCochains.inter_le_omit _ _ i
   have hWi := cech_inter_le f W (faceOrdIndex n i)
   have hu := unit_prod_on_inter f W n (faceOrdIndex n i)
   have hz : boundaryCochain f F W a (faceOrdIndex n i) = ((-1 : ℤ) ^ (i : ℕ)) •
       ((↑(hu.unit⁻¹) :
-          Γ(X, CechCochains.inter (fun k => W ⊓ X.basicOpen (f k)) (faceOrdIndex n i).val)) •
+          Γ(X, CechCochains.inter (fun k => W ⊓ X.basicOpen (f k)) (faceOrdIndex n i).1)) •
         F.presheaf.map (homOfLE hWi).op (a i)) := by
     simp [boundaryCochain, omittedIndex_faceOrdIndex]
   have h := congrArg (F.presheaf.map (homOfLE hTi).op)
@@ -418,7 +418,7 @@ private lemma smul_face_boundaryCochain {X : Scheme.{u}} {n : ℕ} (f : Fin (n +
   rw [Scheme.Modules.map_smul, Scheme.Modules.map_smul] at h
   rw [prod_res_eq_mul_face f W i hTi, mul_smul]
   congr 1
-  change _ • (((-1 : ℤ) ^ (i : ℕ)) •
+  show _ • (((-1 : ℤ) ^ (i : ℕ)) •
     F.presheaf.map (homOfLE hTi).op (boundaryCochain f F W a (faceOrdIndex n i))) = _
   rw [hz, map_zsmul, sign_smul_sign]
   simpa [← F.presheaf.map_comp_apply, ← op_comp, homOfLE_comp] using h
@@ -426,19 +426,19 @@ private lemma smul_face_boundaryCochain {X : Scheme.{u}} {n : ℕ} (f : Fin (n +
 private lemma exists_boundary_succ {X : Scheme.{u}} {n : ℕ} (f : Fin (n + 2) → Γ(X, ⊤))
     (F : X.Modules) (W : X.Opens) (x y : Γ((data f F).complex.X (n + 2), W))
     (a : Fin (n + 2) → Γ(F, W))
-    (hTopU : CechCochains.inter (fun i => W ⊓ X.basicOpen (f i)) (topOrdIndex n).val ≤ W)
+    (hTopU : CechCochains.inter (fun i => W ⊓ X.basicOpen (f i)) (topOrdIndex n).1 ≤ W)
     (hxy : X.presheaf.map (homOfLE le_top :
-        CechCochains.inter (fun i => W ⊓ X.basicOpen (f i)) (topOrdIndex n).val ⟶ ⊤).op
+        CechCochains.inter (fun i => W ⊓ X.basicOpen (f i)) (topOrdIndex n).1 ⟶ ⊤).op
         (∏ i, f i) •
         ((data f F).sectionsIso (n + 1) W x (topOrdIndex n) -
           (data f F).sectionsIso (n + 1) W y (topOrdIndex n)) =
       ∑ i, X.presheaf.map (homOfLE le_top :
-          CechCochains.inter (fun i => W ⊓ X.basicOpen (f i)) (topOrdIndex n).val ⟶ ⊤).op
+          CechCochains.inter (fun i => W ⊓ X.basicOpen (f i)) (topOrdIndex n).1 ⟶ ⊤).op
           (f i) •
         F.presheaf.map (homOfLE hTopU).op (a i)) :
     ∃ z, ((data f F).complex.d (n + 1) (n + 2)).app W z = x - y := by
   have hu : IsUnit (X.presheaf.map (homOfLE le_top :
-      CechCochains.inter (fun i => W ⊓ X.basicOpen (f i)) (topOrdIndex n).val ⟶ ⊤).op
+      CechCochains.inter (fun i => W ⊓ X.basicOpen (f i)) (topOrdIndex n).1 ⟶ ⊤).op
       (∏ i, f i)) :=
     unit_prod_on_inter f W (n + 1) (topOrdIndex n)
   refine ⟨((data f F).sectionsIso n W).symm (boundaryCochain f F W a),
@@ -446,15 +446,15 @@ private lemma exists_boundary_succ {X : Scheme.{u}} {n : ℕ} (f : Fin (n + 2) �
   rw [(data f F).differential_succ n W, AddEquiv.apply_symm_apply, map_sub]
   funext q
   obtain rfl := topOrdIndex_unique q
-  change _ = (data f F).sectionsIso (n + 1) W x (topOrdIndex n) -
+  show _ = (data f F).sectionsIso (n + 1) W x (topOrdIndex n) -
     (data f F).sectionsIso (n + 1) W y (topOrdIndex n)
   apply hu.smul_left_cancel.mp
   rw [hxy]
-  change _ • (∑ i : Fin (n + 2), ((-1 : ℤ) ^ (i : ℕ)) •
+  show _ • (∑ i : Fin (n + 2), ((-1 : ℤ) ^ (i : ℕ)) •
     CechCochains.restr (Scheme.Modules.presheaf F)
-      (CechCochains.inter_le_omit (fun k => W ⊓ X.basicOpen (f k)) (topOrdIndex n).val i)
-      (boundaryCochain f F W a ⟨(topOrdIndex n).val ∘ i.succAbove,
-        CechCochains.strictMono_omit (topOrdIndex n).property i⟩)) = _
+      (CechCochains.inter_le_omit (fun k => W ⊓ X.basicOpen (f k)) (topOrdIndex n).1 i)
+      (boundaryCochain f F W a ⟨(topOrdIndex n).1 ∘ i.succAbove,
+        CechCochains.strictMono_omit (topOrdIndex n).2 i⟩)) = _
   rw [Finset.smul_sum]
   exact Finset.sum_congr rfl fun i _ => smul_face_boundaryCochain f F W a hTopU i
 
@@ -466,34 +466,34 @@ private lemma exists_boundary_of_eq_mod_equations {X : Scheme.{u}} {c : ℕ}
       ∑ i, (X.presheaf.map (homOfLE le_top : W ⟶ ⊤).op (f i)) • a i)
     (hx : ∀ q : CechCochains.OrdIndex (I := Fin (c + 1)) c,
       (X.presheaf.map (homOfLE le_top :
-        CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) q.val ⟶ ⊤).op
+        CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) q.1 ⟶ ⊤).op
         (∏ i, f i)) •
         ((data f F).sectionsIso c V x q) =
       (Scheme.Modules.presheaf F).map
         (homOfLE (show
-          CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) q.val ≤ V from
+          CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) q.1 ≤ V from
             (iInf_le _ (0 : Fin (c + 1))).trans inf_le_left)).op s)
     (hy : ∀ q : CechCochains.OrdIndex (I := Fin (c + 1)) c,
       (X.presheaf.map (homOfLE le_top :
-        CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) q.val ⟶ ⊤).op
+        CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) q.1 ⟶ ⊤).op
         (∏ i, f i)) •
         ((data f F).sectionsIso c V y q) =
       (Scheme.Modules.presheaf F).map
         (homOfLE (show
-          CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) q.val ≤ V from
+          CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) q.1 ≤ V from
             (iInf_le _ (0 : Fin (c + 1))).trans inf_le_left)).op t) :
     ∃ z, ((data f F).complex.d c (c + 1)).app W z =
       ((data f F).complex.X (c + 1)).presheaf.map (homOfLE hWV).op x -
         ((data f F).complex.X (c + 1)).presheaf.map (homOfLE hWV).op y := by
   have key (q : CechCochains.OrdIndex (I := Fin (c + 1)) c) :
       X.presheaf.map (homOfLE le_top :
-        CechCochains.inter (fun i => W ⊓ X.basicOpen (f i)) q.val ⟶ ⊤).op (∏ i, f i) •
+        CechCochains.inter (fun i => W ⊓ X.basicOpen (f i)) q.1 ⟶ ⊤).op (∏ i, f i) •
         ((data f F).sectionsIso c W (((data f F).complex.X (c + 1)).presheaf.map
             (homOfLE hWV).op x) q -
           (data f F).sectionsIso c W (((data f F).complex.X (c + 1)).presheaf.map
             (homOfLE hWV).op y) q) =
       ∑ i, X.presheaf.map (homOfLE le_top :
-          CechCochains.inter (fun i => W ⊓ X.basicOpen (f i)) q.val ⟶ ⊤).op (f i) •
+          CechCochains.inter (fun i => W ⊓ X.basicOpen (f i)) q.1 ⟶ ⊤).op (f i) •
         F.presheaf.map (homOfLE (cech_inter_le f W q)).op (a i) := by
     rw [smul_sub, prod_smul_sectionsIso_restrict f F hWV s x q (hx q),
       prod_smul_sectionsIso_restrict f F hWV t y q (hy q), ← map_sub]
@@ -509,7 +509,7 @@ private lemma exists_boundary_of_eq_mod_equations {X : Scheme.{u}} {c : ℕ}
           fin_cases i
           fin_cases j
           simp_all⟩
-      have hWB : CechCochains.inter (fun i => W ⊓ X.basicOpen (f i)) q.val ≤
+      have hWB : CechCochains.inter (fun i => W ⊓ X.basicOpen (f i)) q.1 ≤
           X.basicOpen (f 0) := by
         simp only [CechCochains.inter, q]
         exact (iInf_le _ 0).trans inf_le_right
@@ -535,21 +535,21 @@ public lemma cokernel_π_app_eq_of_eq_mod_equations
         ∑ i, (X.presheaf.map (homOfLE le_top : U j ⟶ ⊤).op (f i)) • a j i)
     (hx : ∀ q : CechCochains.OrdIndex (I := Fin (c + 1)) c,
       (X.presheaf.map (homOfLE le_top :
-        CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) q.val ⟶ ⊤).op
+        CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) q.1 ⟶ ⊤).op
         (∏ i, f i)) •
         ((data f F).sectionsIso c V x q) =
       (Scheme.Modules.presheaf F).map
         (homOfLE (show
-          CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) q.val ≤ V from
+          CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) q.1 ≤ V from
             (iInf_le _ (0 : Fin (c + 1))).trans inf_le_left)).op s)
     (hy : ∀ q : CechCochains.OrdIndex (I := Fin (c + 1)) c,
       (X.presheaf.map (homOfLE le_top :
-        CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) q.val ⟶ ⊤).op
+        CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) q.1 ⟶ ⊤).op
         (∏ i, f i)) •
         ((data f F).sectionsIso c V y q) =
       (Scheme.Modules.presheaf F).map
         (homOfLE (show
-          CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) q.val ≤ V from
+          CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) q.1 ≤ V from
             (iInf_le _ (0 : Fin (c + 1))).trans inf_le_left)).op t) :
     (cokernel.π ((data f F).complex.d c (c + 1))).app V x =
       (cokernel.π ((data f F).complex.d c (c + 1))).app V y := by

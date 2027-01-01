@@ -7,8 +7,6 @@ public import Mathlib.CategoryTheory.Sites.Adjunction
 public import Mathlib.CategoryTheory.Sites.Equivalence
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.CategoryTheory.Sites.LocallyConstant.BoundedComplexInduction
--- Imported for the priority it gives Mathlib's `hasColimitsEssentiallySmallSite`.
-public import StacksFrontier.CategoryTheory.Sites.AbelianSheafificationExistence
 
 /-!
 # Local models by constant complexes on a site of arbitrary size
@@ -71,7 +69,8 @@ attribute [local instance] HasDerivedCategory.standard
 -- presheaves, so the two ways of restricting a transported sheaf to a transported object agree
 -- definitionally; the identifications go through these names, which are made transparent to
 -- unification here.
-attribute [local implicit_reducible] CategoryTheory.Functor.sheafPushforwardContinuous
+attribute [local implicit_reducible] CategoryTheory.constantSheaf
+  CategoryTheory.Functor.sheafPushforwardContinuous
   CategoryTheory.Equivalence.sheafCongr CategoryTheory.Equivalence.sheafCongr.functor
 
 /-! ### Sheafification of module-valued presheaves -/

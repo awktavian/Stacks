@@ -85,7 +85,7 @@ theorem prop_of_etale_smooth_surjective_diagram
     {X Y U V : AlgebraicSpaces B S hS} (f : X ⟶ Y) (b : V ⟶ Y)
     (e : U ⟶ AlgebraicSpaces.fiberProduct B S hS f b)
     (hb : IsSmooth B S hS b.hom) (he : IsEtale B S hS e.hom)
-    (hsurj : Function.Surjective (pointsMap B S hS U.obj
+    (hsurj : Function.Surjective (pointsMap B S hS U.1
       (e ≫ (ObjectProperty.homMk (pullback.fst f.hom b.hom) :
         AlgebraicSpaces.fiberProduct B S hS f b ⟶ X)).hom))
     (hPh : P (e ≫ (ObjectProperty.homMk (pullback.snd f.hom b.hom) :
@@ -135,9 +135,9 @@ theorem prop_of_etale_smooth_surjective_square
           (ObjectProperty.homMk φ : (⟨F, hF⟩ : AlgebraicSpaces B S hS) ⟶ ⟨G, hG⟩)
           (ObjectProperty.homMk β : (⟨V, hV⟩ : AlgebraicSpaces B S hS) ⟶ ⟨G, hG⟩))
     hβ he ?_ ?_
-  · change Function.Surjective (pointsMap B S hS U (pullback.lift α h hcomm ≫ pullback.fst φ β))
+  · show Function.Surjective (pointsMap B S hS U (pullback.lift α h hcomm ≫ pullback.fst φ β))
     rwa [pullback.lift_fst]
-  · change P (ObjectProperty.homMk (pullback.lift α h hcomm ≫ pullback.snd φ β) :
+  · show P (ObjectProperty.homMk (pullback.lift α h hcomm ≫ pullback.snd φ β) :
       (⟨U, hU⟩ : AlgebraicSpaces B S hS) ⟶ ⟨V, hV⟩)
     rwa [pullback.lift_snd]
 

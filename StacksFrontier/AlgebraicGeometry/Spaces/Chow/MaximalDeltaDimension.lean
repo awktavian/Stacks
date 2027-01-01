@@ -62,7 +62,7 @@ theorem isGenericPoint_of_deltaDimensionClosed_le (f : X ⟶ D.space) (hf : D.Is
     (t : points D.site D.base D.base_mem X) (ht : t ∈ T) (k : ℤ)
     (hbound : deltaDimensionClosed D f hf T hT ≤ (k : EInt))
     (hdim : inducedDimensionValue D.site D.base D.base_mem D.delta f t = k) :
-    ∃ Z : irreducibleComponents T, IsGenericPoint (⟨t, ht⟩ : T) Z.val := by
+    ∃ Z : irreducibleComponents T, IsGenericPoint (⟨t, ht⟩ : T) Z.1 := by
   classical
   have hanti : ∀ ⦃x y : points D.site D.base D.base_mem X⦄, x ⤳ y → x ≠ y →
       inducedDimensionValue D.site D.base D.base_mem D.delta f y <
@@ -85,9 +85,9 @@ theorem isGenericPoint_of_deltaDimensionClosed_le (f : X ⟶ D.space) (hf : D.Is
   have hbound' :
       (⨆ Z : irreducibleComponents T,
         (inducedDimensionValue D.site D.base D.base_mem D.delta f
-          Z.property.1.genericPoint.val : EInt)) ≤ (k : EInt) := hbound
+          Z.2.1.genericPoint.1 : EInt)) ≤ (k : EInt) := hbound
   have hηle :
-      inducedDimensionValue D.site D.base D.base_mem D.delta f hW.1.genericPoint.val ≤ k :=
+      inducedDimensionValue D.site D.base D.base_mem D.delta f hW.1.genericPoint.1 ≤ k :=
     WithBotTop.coe_le_coe.mp ((le_iSup _ (⟨W, hW⟩ : irreducibleComponents T)).trans hbound')
   by_cases hηt : hW.1.genericPoint = (⟨t, ht⟩ : T)
   · exact ⟨⟨W, hW⟩, by simpa [hηt] using hη⟩

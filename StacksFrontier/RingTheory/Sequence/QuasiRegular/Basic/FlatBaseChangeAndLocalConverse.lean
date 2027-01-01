@@ -97,7 +97,7 @@ theorem map_equiv_baseChange {bc : M →ₗ[R] N} (hbc : IsBaseChange S bc)
     Submodule.map (hbc.equiv : S ⊗[R] M →ₗ[S] N) (P.baseChange S) =
       Submodule.span S (bc '' P) := by
   rw [Submodule.baseChange_eq_span, Submodule.map_span, Submodule.map_coe, ← Set.image_comp]
-  refine congrArg _ (Set.image_congr' rfl fun x => ?_)
+  refine congrArg _ (Set.image_congr' fun x => ?_)
   simp
 
 /-- **A submodule of `M` base-changes to the `S`-span of its image in `N`.** If `bc : M →ₗ[R] N`
@@ -448,7 +448,7 @@ private theorem exists_sum_fpow_smul_eq_of_mem_JpowM {f : Fin c → R} {n : ℕ}
   classical
   rw [JpowM_eq_span] at hx
   obtain ⟨k, a, g, hgsum⟩ := Submodule.mem_span_set'.mp hx
-  choose d mm hd hgd using fun t : Fin k => (g t).property
+  choose d mm hd hgd using fun t : Fin k => (g t).2
   refine ⟨k, d, fun t => a t • mm t, hd, ?_⟩
   rw [← hgsum]
   exact Finset.sum_congr rfl fun t _ => by rw [hgd t, smul_comm]
@@ -581,7 +581,8 @@ private theorem isSMulRegular_quotient_of_isQuasiRegular [IsLocalRing R] [IsNoet
   have : IsLocalRing (R ⧸ K) :=
     IsLocalRing.of_surjective' (Ideal.Quotient.mk K) Ideal.Quotient.mk_surjective
   have : IsLocalHom (Ideal.Quotient.mk K) :=
-    isLocalHom_of_le_jacobson (hK.trans (IsLocalRing.ringJacobson_eq_maximalIdeal R).ge)
+    isLocalHom_of_le_jacobson_bot K
+      (hK.trans (IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top).ge)
   have : Module.Finite (R ⧸ K) (M ⧸ (K • ⊤ : Submodule R M)) :=
     Module.Finite.of_restrictScalars_finite R (R ⧸ K) _
   have hreg :=

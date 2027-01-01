@@ -153,8 +153,8 @@ theorem isInvertibleModule_essModule :
 `X_T ≅ yoneda Z`. -/
 abbrev essLineBundle :
     Space.Modules.{u, u} B integerBase B.contains_integerBase
-      ((properFlatPicardSituation X₀).baseChange (essTest c)).obj
-      ((properFlatPicardSituation X₀).baseChange (essTest c)).property :=
+      ((properFlatPicardSituation X₀).baseChange (essTest c)).1
+      ((properFlatPicardSituation X₀).baseChange (essTest c)).2 :=
   (Space.modulePullback B integerBase B.contains_integerBase (essIso c).inv).obj (essModule c)
 
 /-- **The object of the Picard stack of a polarized family over `X₀`**: its test scheme, with the
@@ -423,7 +423,7 @@ theorem amplePolarizedFunctor_comp_projection :
       (schemeOverIntegers B).obj V.left = V := by
     intro V
     obtain ⟨V, ⟨⟨⟩⟩, h⟩ := V
-    change Over.mk _ = Over.mk h
+    show Over.mk _ = Over.mk h
     congr 1
     apply ObjectProperty.hom_ext
     exact specULiftZIsTerminal.hom_ext _ _

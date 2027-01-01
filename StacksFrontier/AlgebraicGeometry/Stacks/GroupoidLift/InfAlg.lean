@@ -53,7 +53,7 @@ abbrev fib3 : SmallAlg A' κ := SmallAlg.mk (fib3Sub e) (card_fib3_lt e hκ)
 /-- The three projections. -/
 def fib3Proj (k : Fin 3) : fib3 e hκ ⟶ C' :=
   SmallAlg.homMk
-    { toFun := fun x ↦ ![x.val.1, x.val.2.1, x.val.2.2] k
+    { toFun := fun x ↦ ![x.1.1, x.1.2.1, x.1.2.2] k
       map_one' := by fin_cases k <;> rfl
       map_mul' := fun x y ↦ by fin_cases k <;> rfl
       map_zero' := by fin_cases k <;> rfl
@@ -62,7 +62,7 @@ def fib3Proj (k : Fin 3) : fib3 e hκ ⟶ C' :=
 
 /-- The `k`-th projection sends a triple to its `k`-th entry. -/
 theorem fib3Proj_apply (k : Fin 3) (x : (fib3 e hκ).obj) :
-    (fib3Proj e hκ k).hom.hom x = ![x.val.1, x.val.2.1, x.val.2.2] k := rfl
+    (fib3Proj e hκ k).hom.hom x = ![x.1.1, x.1.2.1, x.1.2.2] k := rfl
 
 /-- The diagonal. -/
 def fib3Diag : C' ⟶ fib3 e hκ :=
@@ -93,14 +93,14 @@ def fib3Sq : SqZero (fib3 e hκ) C where
   sq := by
     rw [pow_two]
     refine le_bot_iff.mp (Ideal.mul_le.mpr fun x hx y hy ↦ ?_)
-    have hx₀ : e.q.hom.hom x.val.1 = 0 := hx
-    have hy₀ : e.q.hom.hom y.val.1 = 0 := hy
+    have hx₀ : e.q.hom.hom x.1.1 = 0 := hx
+    have hy₀ : e.q.hom.hom y.1.1 = 0 := hy
     have h : ∀ {a b : C'.obj}, e.q.hom.hom a = 0 → e.q.hom.hom b = 0 → a * b = 0 :=
       fun ha hb ↦ mul_eq_zero_of_ker e.q.hom.hom e.sq ha hb
     rw [Ideal.mem_bot]
     refine Subtype.ext (Prod.ext (h hx₀ hy₀) (Prod.ext ?_ ?_))
-    · exact h (x.property.1 ▸ hx₀) (y.property.1 ▸ hy₀)
-    · exact h (x.property.2 ▸ hx₀) (y.property.2 ▸ hy₀)
+    · exact h (x.2.1 ▸ hx₀) (y.2.1 ▸ hy₀)
+    · exact h (x.2.2 ▸ hx₀) (y.2.2 ▸ hy₀)
 
 
 /-- The product of two elements of the kernel of `e.q` vanishes. -/
@@ -111,18 +111,18 @@ theorem fib3_mul_eq_zero {a b : C'.obj} (ha : e.q.hom.hom a = 0) (hb : e.q.hom.h
 /-- **The affine combination `a + c₁ (b - a) + c₂ (d - a)`** of a triple, a map of algebras. -/
 def fib3Sigma (c₁ c₂ : C'.obj) : fib3 e hκ ⟶ C' :=
   SmallAlg.homMk
-    { toFun := fun x ↦ x.val.1 + c₁ * (x.val.2.1 - x.val.1) + c₂ * (x.val.2.2 - x.val.1)
+    { toFun := fun x ↦ x.1.1 + c₁ * (x.1.2.1 - x.1.1) + c₂ * (x.1.2.2 - x.1.1)
       map_one' := by
         change (1 : C'.obj) + c₁ * (1 - 1) + c₂ * (1 - 1) = 1
         ring
       map_mul' := fun x y ↦ by
-        change x.val.1 * y.val.1 + c₁ * (x.val.2.1 * y.val.2.1 - x.val.1 * y.val.1) +
-            c₂ * (x.val.2.2 * y.val.2.2 - x.val.1 * y.val.1) =
-          (x.val.1 + c₁ * (x.val.2.1 - x.val.1) + c₂ * (x.val.2.2 - x.val.1)) *
-            (y.val.1 + c₁ * (y.val.2.1 - y.val.1) + c₂ * (y.val.2.2 - y.val.1))
-        have k : ∀ (z : (fib3 e hκ).obj), e.q.hom.hom (z.val.2.1 - z.val.1) = 0 ∧
-            e.q.hom.hom (z.val.2.2 - z.val.1) = 0 := fun z ↦
-          ⟨by rw [map_sub, z.property.1, sub_self], by rw [map_sub, z.property.2, sub_self]⟩
+        change x.1.1 * y.1.1 + c₁ * (x.1.2.1 * y.1.2.1 - x.1.1 * y.1.1) +
+            c₂ * (x.1.2.2 * y.1.2.2 - x.1.1 * y.1.1) =
+          (x.1.1 + c₁ * (x.1.2.1 - x.1.1) + c₂ * (x.1.2.2 - x.1.1)) *
+            (y.1.1 + c₁ * (y.1.2.1 - y.1.1) + c₂ * (y.1.2.2 - y.1.1))
+        have k : ∀ (z : (fib3 e hκ).obj), e.q.hom.hom (z.1.2.1 - z.1.1) = 0 ∧
+            e.q.hom.hom (z.1.2.2 - z.1.1) = 0 := fun z ↦
+          ⟨by rw [map_sub, z.2.1, sub_self], by rw [map_sub, z.2.2, sub_self]⟩
         have h₁ := fib3_mul_eq_zero e (k x).1 (k y).1
         have h₂ := fib3_mul_eq_zero e (k x).1 (k y).2
         have h₃ := fib3_mul_eq_zero e (k x).2 (k y).1
@@ -133,8 +133,8 @@ def fib3Sigma (c₁ c₂ : C'.obj) : fib3 e hκ ⟶ C' :=
         change (0 : C'.obj) + c₁ * (0 - 0) + c₂ * (0 - 0) = 0
         ring
       map_add' := fun x y ↦ by
-        change x.val.1 + y.val.1 + c₁ * (x.val.2.1 + y.val.2.1 - (x.val.1 + y.val.1)) +
-            c₂ * (x.val.2.2 + y.val.2.2 - (x.val.1 + y.val.1)) = _
+        change x.1.1 + y.1.1 + c₁ * (x.1.2.1 + y.1.2.1 - (x.1.1 + y.1.1)) +
+            c₂ * (x.1.2.2 + y.1.2.2 - (x.1.1 + y.1.1)) = _
         ring
       commutes' := fun a ↦ by
         change algebraMap A' C'.obj a + c₁ * (algebraMap A' C'.obj a - algebraMap A' C'.obj a) +
@@ -143,8 +143,7 @@ def fib3Sigma (c₁ c₂ : C'.obj) : fib3 e hκ ⟶ C' :=
 
 /-- `fib3Sigma e hκ c₁ c₂` sends `(a, b, d)` to `a + c₁ (b - a) + c₂ (d - a)`. -/
 theorem fib3Sigma_apply (c₁ c₂ : C'.obj) (x : (fib3 e hκ).obj) :
-    (fib3Sigma e hκ c₁ c₂).hom.hom x = x.val.1 + c₁ * (x.val.2.1 - x.val.1) + c₂ * (x.val.2.2 -
-        x.val.1) :=
+    (fib3Sigma e hκ c₁ c₂).hom.hom x = x.1.1 + c₁ * (x.1.2.1 - x.1.1) + c₂ * (x.1.2.2 - x.1.1) :=
   rfl
 
 /-- The affine combination `fib3Sigma e hκ c₁ c₂` is a retraction of the diagonal. -/
@@ -152,7 +151,7 @@ theorem fib3Diag_sigma (c₁ c₂ : C'.obj) : fib3Diag e hκ ≫ fib3Sigma e hκ
   apply ObjectProperty.hom_ext
   apply CommAlgCat.hom_ext
   ext c
-  change c + c₁ * (c - c) + c₂ * (c - c) = c
+  show c + c₁ * (c - c) + c₂ * (c - c) = c
   ring
 
 /-- Three lifts with a common reduction, as a point of the algebra of triples. -/

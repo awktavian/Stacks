@@ -81,6 +81,10 @@ open CategoryTheory CategoryTheory.Limits Opposite
 open Stacks.Cohomology.SiteModules
 open scoped IsMulCommutative
 
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 universe u
 
 namespace AlgebraicGeometry.Space
@@ -92,8 +96,8 @@ section Tower
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
   {A : Type u} [CommRing A]
   (φ : A →+* ↥(GlobalSectionRing
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))))
-  (F : Modules.{u, u} B S hS X.obj X.property) (I : Ideal A) (p : ℕ)
+    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))))
+  (F : Modules.{u, u} B S hS X.1 X.2) (I : Ideal A) (p : ℕ)
 
 /-- The `n`-th term `Hᵖ(X, F / Iⁿ F)` of the tower of the theorem on formal functions. -/
 abbrev adicCohomology (n : ℕ) : ModuleCat.{u + 1} A :=
@@ -210,7 +214,7 @@ theorem bijective_adicCompletion_of_of_finite {R : Type u} [CommRing R] [IsNoeth
   have key : ⇑(AdicCompletion.of I M) =
       ⇑(AdicCompletion.congr I e) ∘ ⇑(AdicCompletion.of I (Shrink.{u} M)) ∘ ⇑e.symm := by
     funext x
-    change _ = AdicCompletion.map I e.toLinearMap (AdicCompletion.of I _ (e.symm x))
+    show _ = AdicCompletion.map I e.toLinearMap (AdicCompletion.of I _ (e.symm x))
     rw [AdicCompletion.map_of]
     simp
   rw [key]
@@ -226,46 +230,43 @@ variable {B : BigFppfSite.{u}} {A : Type u} [CommRing A] {hA : B.Contains (Spec 
   (X : AlgebraicSpaces B (Spec (.of A)) hA)
 
 variable [IsNoetherianRing A]
-  (hX : IsProper B (Spec (.of A)) hA ((isTerminal_yoneda_obj_base B _ hA).from X.obj))
-  (F : Modules.{u, u} B (Spec (.of A)) hA X.obj X.property) [IsCoherent B (Spec (.of A)) hA X.obj
-      X.property F]
+  (hX : IsProper B (Spec (.of A)) hA ((isTerminal_yoneda_obj_base B _ hA).from X.1))
+  (F : Modules.{u, u} B (Spec (.of A)) hA X.1 X.2) [IsCoherent B (Spec (.of A)) hA X.1 X.2 F]
   (I : Ideal A) (p : ℕ)
 
 /-- The structure morphism of a proper algebraic space over `Spec A`, as a morphism to the
 algebraic space of the base object, in the form [Stacks, Tag 08AX] takes. -/
 abbrev toBaseObjectSpace : X ⟶ schemeSpace (baseObject A B hA) :=
-  ObjectProperty.homMk ((isTerminal_yoneda_obj_base B _ hA).from X.obj)
+  ObjectProperty.homMk ((isTerminal_yoneda_obj_base B _ hA).from X.1)
 
 include hX in
 /-- [Stacks, Tag 08AX] for the proper algebraic space `X`, read off the base theorem. -/
 theorem exists_range_cohomologyIdealPowerTr_le (q : ℕ) :
     ∃ c : ℕ, ∀ n m : ℕ, c ≤ m →
       LinearMap.range
-          (cohomologyIdealPowerTr (baseRingHom A B hA X.obj X.property) F I q
-              (Nat.le_add_right n m)) ≤
+          (cohomologyIdealPowerTr (baseRingHom A B hA X.1 X.2) F I q (Nat.le_add_right n m)) ≤
         I ^ (m - c) •
-          (⊤ : Submodule A (cohomologyIdealPower (baseRingHom A B hA X.obj X.property) F I q n)) :=
+          (⊤ : Submodule A (cohomologyIdealPower (baseRingHom A B hA X.1 X.2) F I q n)) :=
   (exists_surjective_cohomologyIdealPowerMul_and_range_le (toBaseObjectSpace X) hX F I q).imp
     fun _ => And.right
 
 include hX in
 /-- `Iⁿ F` is coherent on the proper, hence Noetherian, algebraic space `X`. -/
 theorem isCoherent_idealMultiple_of_isProper (J : Ideal A) :
-    IsCoherent B (Spec (.of A)) hA X.obj X.property (idealMultiple
-        (baseRingHom A B hA X.obj X.property) F J) := by
-  have : Fact (HasEtaleLocalProperty B (Spec (.of A)) hA X.obj
+    IsCoherent B (Spec (.of A)) hA X.1 X.2 (idealMultiple (baseRingHom A B hA X.1 X.2) F J) := by
+  have : Fact (HasEtaleLocalProperty B (Spec (.of A)) hA X.1
       (fun V : Scheme.{u} => IsLocallyNoetherian V)) :=
     ⟨(isNoetherian_of_isProper_toBase A X hX).2.2⟩
-  exact isCoherent_idealMultiple (baseRingHom A B hA X.obj X.property) F J inferInstance
+  exact isCoherent_idealMultiple (baseRingHom A B hA X.1 X.2) F J inferInstance
 
 include hX in
 /-- [Stacks, Tag 08AS] for the modules `Iⁿ F`: their cohomology is finite over `A`. -/
 theorem moduleFinite_cohomologyIdealPower (q n : ℕ) :
-    Module.Finite A (cohomologyIdealPower (baseRingHom A B hA X.obj X.property) F I q n) := by
+    Module.Finite A (cohomologyIdealPower (baseRingHom A B hA X.1 X.2) F I q n) := by
   have := isCoherent_idealMultiple_of_isProper X hX F (I ^ n)
-  exact moduleFinite_cohomology_of_isProper X.obj X.property
-    ((isTerminal_yoneda_obj_base B _ hA).from X.obj) hX
-    (idealMultiple (baseRingHom A B hA X.obj X.property) F (I ^ n)) q
+  exact moduleFinite_cohomology_of_isProper X.1 X.2
+    ((isTerminal_yoneda_obj_base B _ hA).from X.1) hX
+    (idealMultiple (baseRingHom A B hA X.1 X.2) F (I ^ n)) q
 
 include hX in
 /-- **Stacks 08AY**, clauses (1) and (3), for a proper algebraic space over a Noetherian ring.
@@ -277,36 +278,34 @@ the Mittag-Leffler condition, follows from clause (3) by
 `Stacks.AdicCohomologyBound.exists_range_transition_stable`. -/
 theorem exists_adicCohomology_bounds :
     ∃ c : ℕ, (∀ n : ℕ, c ≤ n →
-        LinearMap.ker (adicCohomologyProj (baseRingHom A B hA X.obj X.property) F I p n) ≤
-        I ^ (n - c) • (⊤ : Submodule A (cohomologyRes (baseRingHom A B hA X.obj X.property) p F))) ∧
+        LinearMap.ker (adicCohomologyProj (baseRingHom A B hA X.1 X.2) F I p n) ≤
+        I ^ (n - c) • (⊤ : Submodule A (cohomologyRes (baseRingHom A B hA X.1 X.2) p F))) ∧
       ∀ n : ℕ, ∃ c₂ : ℕ, n ≤ c₂ ∧ ∀ (k : ℕ) (h : n ≤ k), c₂ ≤ k →
-        LinearMap.range (adicCohomologyMap (baseRingHom A B hA X.obj X.property) F I p n k h) =
-          LinearMap.range (adicCohomologyProj (baseRingHom A B hA X.obj X.property) F I p n) := by
+        LinearMap.range (adicCohomologyMap (baseRingHom A B hA X.1 X.2) F I p n k h) =
+          LinearMap.range (adicCohomologyProj (baseRingHom A B hA X.1 X.2) F I p n) := by
   obtain ⟨c₀, hc₀⟩ := exists_range_cohomologyIdealPowerTr_le X hX F I p
   obtain ⟨c₁, hc₁⟩ := exists_range_cohomologyIdealPowerTr_le X hX F I (p + 1)
   refine ⟨max c₀ c₁, ?_, fun n => ?_⟩
   · refine Stacks.AdicCohomologyBound.ker_le_pow_smul_top I
-      (cohomologyIdealPowerProj (baseRingHom A B hA X.obj X.property) F I p)
-      (adicCohomologyProj (baseRingHom A B hA X.obj X.property) F I p) (max c₀ c₁)
-      (ker_adicCohomologyProj_le (baseRingHom A B hA X.obj X.property) F I p) fun n hn => ?_
+      (cohomologyIdealPowerProj (baseRingHom A B hA X.1 X.2) F I p)
+      (adicCohomologyProj (baseRingHom A B hA X.1 X.2) F I p) (max c₀ c₁)
+      (ker_adicCohomologyProj_le (baseRingHom A B hA X.1 X.2) F I p) fun n hn => ?_
     rw [cohomologyIdealPowerProj_eq_comp, LinearMap.range_comp]
-    refine (Submodule.map_mono
-        (range_cohomologyIdealPowerTr_le (baseRingHom A B hA X.obj X.property) F I p
+    refine (Submodule.map_mono (range_cohomologyIdealPowerTr_le (baseRingHom A B hA X.1 X.2) F I p
       (le_max_left c₀ c₁) hc₀ 0 n (Nat.zero_le n) (by omega))).trans ?_
     rw [Submodule.map_smul'']
     exact Submodule.smul_mono le_rfl le_top
   · exact Stacks.AdicCohomologyBound.exists_range_transition_eq_range_proj I
-      (adicCohomologyProj (baseRingHom A B hA X.obj X.property) F I p)
-      (adicCohomologyMap (baseRingHom A B hA X.obj X.property) F I p)
-      (adicCohomologyBoundary (baseRingHom A B hA X.obj X.property) F I p)
-      (fun m n h =>
-          cohomologyIdealPowerTr (baseRingHom A B hA X.obj X.property) F I (p + 1) h) (max c₀ c₁)
+      (adicCohomologyProj (baseRingHom A B hA X.1 X.2) F I p)
+      (adicCohomologyMap (baseRingHom A B hA X.1 X.2) F I p)
+      (adicCohomologyBoundary (baseRingHom A B hA X.1 X.2) F I p)
+      (fun m n h => cohomologyIdealPowerTr (baseRingHom A B hA X.1 X.2) F I (p + 1) h) (max c₀ c₁)
       (moduleFinite_cohomologyIdealPower X hX F I (p + 1))
-      (adicCohomologyMap_comp_proj (baseRingHom A B hA X.obj X.property) F I p)
-      (adicCohomologyBoundary_comp_map (baseRingHom A B hA X.obj X.property) F I p)
-      (ker_adicCohomologyBoundary_le (baseRingHom A B hA X.obj X.property) F I p)
-      (pow_smul_top_adicCohomology_eq_bot (baseRingHom A B hA X.obj X.property) F I p)
-      (range_cohomologyIdealPowerTr_le (baseRingHom A B hA X.obj X.property) F I (p + 1)
+      (adicCohomologyMap_comp_proj (baseRingHom A B hA X.1 X.2) F I p)
+      (adicCohomologyBoundary_comp_map (baseRingHom A B hA X.1 X.2) F I p)
+      (ker_adicCohomologyBoundary_le (baseRingHom A B hA X.1 X.2) F I p)
+      (pow_smul_top_adicCohomology_eq_bot (baseRingHom A B hA X.1 X.2) F I p)
+      (range_cohomologyIdealPowerTr_le (baseRingHom A B hA X.1 X.2) F I (p + 1)
         (le_max_right c₀ c₁) hc₁) n
 
 /-! ### Stacks 08AZ and Stacks 08B0 -/
@@ -314,13 +313,13 @@ theorem exists_adicCohomology_bounds :
 /-- The limit `limₙ Hᵖ(X, F / Iⁿ F)` of the tower of the theorem on formal functions. -/
 abbrev adicCohomologyLimit :=
   Stacks.IntertwinedFiltration.towerLimit
-    (fun n => adicCohomology (baseRingHom A B hA X.obj X.property) F I p n)
-    (adicCohomologyMap (baseRingHom A B hA X.obj X.property) F I p)
+    (fun n => adicCohomology (baseRingHom A B hA X.1 X.2) F I p n)
+    (adicCohomologyMap (baseRingHom A B hA X.1 X.2) F I p)
 
 /-- The map `Hᵖ(X, F) ⟶ limₙ Hᵖ(X, F / Iⁿ F)` assembled from the projections. -/
 def adicCohomologyLimitMap :
-    cohomologyRes (baseRingHom A B hA X.obj X.property) p F →ₗ[A] adicCohomologyLimit X F I p where
-  toFun x := ⟨fun n => adicCohomologyProj (baseRingHom A B hA X.obj X.property) F I p n x,
+    cohomologyRes (baseRingHom A B hA X.1 X.2) p F →ₗ[A] adicCohomologyLimit X F I p where
+  toFun x := ⟨fun n => adicCohomologyProj (baseRingHom A B hA X.1 X.2) F I p n x,
     fun m n h => by
       rw [← LinearMap.comp_apply, adicCohomologyMap_comp_proj]⟩
   map_add' x y := Subtype.ext (funext fun n => map_add _ x y)
@@ -337,34 +336,33 @@ the passage from them to the isomorphism is
 `Stacks.IntertwinedFiltration.adicCompletionEquivTowerLimitOfEventualRange`.  The claim of the
 tag that the isomorphism is a homeomorphism for the limit topologies is not asserted here. -/
 def formalFunctionsEquivOfIsProper :
-    AdicCompletion I (cohomologyRes (baseRingHom A B hA X.obj X.property) p F) ≃ₗ[A]
+    AdicCompletion I (cohomologyRes (baseRingHom A B hA X.1 X.2) p F) ≃ₗ[A]
       adicCohomologyLimit X F I p :=
   have h := exists_adicCohomology_bounds X hX F I p
   Stacks.IntertwinedFiltration.adicCompletionEquivTowerLimitOfEventualRange
-    (fun n => adicCohomology (baseRingHom A B hA X.obj X.property) F I p n)
-    (adicCohomologyMap (baseRingHom A B hA X.obj X.property) F I p)
-    (adicCohomologyProj (baseRingHom A B hA X.obj X.property) F I p) I h.choose
-    (adicCohomologyMap_comp_proj (baseRingHom A B hA X.obj X.property) F I p)
-    (pow_smul_top_le_ker_adicCohomologyProj (baseRingHom A B hA X.obj X.property) F I p)
+    (fun n => adicCohomology (baseRingHom A B hA X.1 X.2) F I p n)
+    (adicCohomologyMap (baseRingHom A B hA X.1 X.2) F I p)
+    (adicCohomologyProj (baseRingHom A B hA X.1 X.2) F I p) I h.choose
+    (adicCohomologyMap_comp_proj (baseRingHom A B hA X.1 X.2) F I p)
+    (pow_smul_top_le_ker_adicCohomologyProj (baseRingHom A B hA X.1 X.2) F I p)
     h.choose_spec.1 h.choose_spec.2
 
 /-- **The isomorphism of Stacks 08AZ is the canonical one**: on the image of a class
 `x ∈ Hᵖ(X, F)` in the completion it is the family of images of `x` in the `Hᵖ(X, F / Iⁿ F)`. -/
-theorem formalFunctionsEquivOfIsProper_of (x : cohomologyRes
-    (baseRingHom A B hA X.obj X.property) p F) :
+theorem formalFunctionsEquivOfIsProper_of (x : cohomologyRes (baseRingHom A B hA X.1 X.2) p F) :
     formalFunctionsEquivOfIsProper X hX F I p
-        (AdicCompletion.of I (cohomologyRes (baseRingHom A B hA X.obj X.property) p F) x) =
+        (AdicCompletion.of I (cohomologyRes (baseRingHom A B hA X.1 X.2) p F) x) =
       adicCohomologyLimitMap X F I p x :=
   rfl
 
 /-- The `n`-th component of the isomorphism of Stacks 08AZ carries the image of a class `x` to the
 image of `x` in `Hᵖ(X, F / Iⁿ F)`. -/
 theorem formalFunctionsEquivOfIsProper_proj_of (n : ℕ)
-    (x : cohomologyRes (baseRingHom A B hA X.obj X.property) p F) :
+    (x : cohomologyRes (baseRingHom A B hA X.1 X.2) p F) :
     Stacks.IntertwinedFiltration.towerLimit.proj n
         (formalFunctionsEquivOfIsProper X hX F I p
-          (AdicCompletion.of I (cohomologyRes (baseRingHom A B hA X.obj X.property) p F) x)) =
-      adicCohomologyProj (baseRingHom A B hA X.obj X.property) F I p n x :=
+          (AdicCompletion.of I (cohomologyRes (baseRingHom A B hA X.1 X.2) p F) x)) =
+      adicCohomologyProj (baseRingHom A B hA X.1 X.2) F I p n x :=
   rfl
 
 include hX in
@@ -374,12 +372,12 @@ include hX in
 ([Stacks, Tag 00MA]), so the completion in [Stacks, Tag 08AZ] is not necessary. -/
 theorem bijective_adicCohomologyLimitMap_of_isAdicComplete [IsAdicComplete I A] :
     Function.Bijective (adicCohomologyLimitMap X F I p) := by
-  have hfin : Module.Finite A (cohomologyRes (baseRingHom A B hA X.obj X.property) p F) :=
-    moduleFinite_cohomology_of_isProper X.obj X.property
-      ((isTerminal_yoneda_obj_base B _ hA).from X.obj) hX F p
+  have hfin : Module.Finite A (cohomologyRes (baseRingHom A B hA X.1 X.2) p F) :=
+    moduleFinite_cohomology_of_isProper X.1 X.2
+      ((isTerminal_yoneda_obj_base B _ hA).from X.1) hX F p
   have e : ⇑(adicCohomologyLimitMap X F I p) =
       ⇑(formalFunctionsEquivOfIsProper X hX F I p) ∘
-        ⇑(AdicCompletion.of I (cohomologyRes (baseRingHom A B hA X.obj X.property) p F)) :=
+        ⇑(AdicCompletion.of I (cohomologyRes (baseRingHom A B hA X.1 X.2) p F)) :=
     funext fun x => (formalFunctionsEquivOfIsProper_of X hX F I p x).symm
   rw [e]
   exact (formalFunctionsEquivOfIsProper X hX F I p).bijective.comp
@@ -388,7 +386,7 @@ theorem bijective_adicCohomologyLimitMap_of_isAdicComplete [IsAdicComplete I A] 
 /-- **Stacks 08B0**, as an isomorphism: over a complete Noetherian base,
 `Hᵖ(X, F) ≅ limₙ Hᵖ(X, F / Iⁿ F)`, the map being the one assembled from the projections. -/
 def formalFunctionsCompleteEquivOfIsProper [IsAdicComplete I A] :
-    cohomologyRes (baseRingHom A B hA X.obj X.property) p F ≃ₗ[A] adicCohomologyLimit X F I p :=
+    cohomologyRes (baseRingHom A B hA X.1 X.2) p F ≃ₗ[A] adicCohomologyLimit X F I p :=
   LinearEquiv.ofBijective _ (bijective_adicCohomologyLimitMap_of_isAdicComplete X hX F I p)
 
 end Proper

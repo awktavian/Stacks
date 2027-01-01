@@ -104,7 +104,7 @@ theorem AlgebraicGeometry.fittingIdeal_zero_appTop_eq_ker_mul {V A A₁ A₂ : S
     { toFun := fun x => (q (i₁.appTop x), i₂.appTop x)
       map_add' := fun x y => by simp
       map_smul' := fun c x => by
-        change (q (i₁.appTop (s.appTop c * x)), i₂.appTop (s.appTop c * x)) =
+        show (q (i₁.appTop (s.appTop c * x)), i₂.appTop (s.appTop c * x)) =
           (c • q (i₁.appTop x), s₂.appTop c * i₂.appTop x)
         have e : ∀ {A' : Scheme.{u}} (i : A' ⟶ A) (s' : A' ⟶ V), i ≫ s = s' →
             i.appTop (s.appTop c) = s'.appTop c := fun i s' h => by
@@ -112,7 +112,7 @@ theorem AlgebraicGeometry.fittingIdeal_zero_appTop_eq_ker_mul {V A A₁ A₂ : S
           rfl
         simp only [map_mul, e i₁ s₁ h₁, e i₂ s₂ h₂]
         refine Prod.ext ?_ rfl
-        change q (s₁.appTop c) * q (i₁.appTop x) = _
+        show q (s₁.appTop c) * q (i₁.appTop x) = _
         rw [Algebra.smul_def]
         congr 1
         exact (RingHom.quotientKerEquivOfSurjective hsurj).symm_apply_apply c }
@@ -130,17 +130,6 @@ attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
-times out under Lean v4.35.0. -/
-local instance (priority := high) hasPullbacks_presheaf_FittingIdealEtaleClopenSplitting :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-local instance (priority := high) hasPullback_presheaf_FittingIdealEtaleClopenSplitting
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  hasPullbacks_presheaf_FittingIdealEtaleClopenSplitting.has_limit _
-
 /-! ### The pieces of the fibre product -/
 
 section Pieces
@@ -150,7 +139,7 @@ variable {X W Z : AlgebraicSpaces B S hS} (φ : W ⟶ X) (τ : Z ⟶ X)
 /-- The fibre product `W ×_X Z` of two morphisms of algebraic spaces is an algebraic space. -/
 theorem isAlgebraicSpace_pullback_hom :
     IsAlgebraicSpace B S hS (pullback φ.hom τ.hom) :=
-  isAlgebraicSpace_pullback B S hS φ.hom τ.hom W.property Z.property X.property
+  isAlgebraicSpace_pullback B S hS φ.hom τ.hom W.2 Z.2 X.2
 
 /-- The open subspace of `W ×_X Z` cut out by an open set `T` of its points, as an algebraic
 space. -/
@@ -172,38 +161,38 @@ section Chart
 
 variable {X W Z : AlgebraicSpaces B S hS} (φ : W ⟶ X)
   (τ : Z ⟶ X) (hτ : yoneda.relativelyRepresentable τ.hom)
-  (V : SmallEtale B S hS W.obj)
+  (V : SmallEtale B S hS W.1)
 
 /-- Over an étale chart `V` of `W`, the canonical morphism from the chart `V ×_X Z` of `Z` to the
 fibre product `W ×_X Z`. -/
 noncomputable def chartToFibre :
-    yoneda.obj (hτ.pullback (V.obj.hom ≫ φ.hom)) ⟶ pullback φ.hom τ.hom :=
-  pullback.lift (yoneda.map (hτ.snd (V.obj.hom ≫ φ.hom)) ≫ V.obj.hom)
-    (hτ.fst (V.obj.hom ≫ φ.hom)) (by rw [hτ.w, Category.assoc])
+    yoneda.obj (hτ.pullback (V.1.hom ≫ φ.hom)) ⟶ pullback φ.hom τ.hom :=
+  pullback.lift (yoneda.map (hτ.snd (V.1.hom ≫ φ.hom)) ≫ V.1.hom)
+    (hτ.fst (V.1.hom ≫ φ.hom)) (by rw [hτ.w, Category.assoc])
 
 /-- The composite of `chartToFibre` with the first projection to `W` is the composite of the
 projection `V ×_X Z ⟶ V` with `V ⟶ W`. -/
 @[reassoc (attr := simp)]
 theorem chartToFibre_fst :
     chartToFibre φ τ hτ V ≫ pullback.fst φ.hom τ.hom =
-      yoneda.map (hτ.snd (V.obj.hom ≫ φ.hom)) ≫ V.obj.hom :=
+      yoneda.map (hτ.snd (V.1.hom ≫ φ.hom)) ≫ V.1.hom :=
   pullback.lift_fst _ _ _
 
 /-- The composite of `chartToFibre` with the second projection to `Z` is the projection
 `V ×_X Z ⟶ Z`. -/
 @[reassoc (attr := simp)]
 theorem chartToFibre_snd :
-    chartToFibre φ τ hτ V ≫ pullback.snd φ.hom τ.hom = hτ.fst (V.obj.hom ≫ φ.hom) :=
+    chartToFibre φ τ hτ V ≫ pullback.snd φ.hom τ.hom = hτ.fst (V.1.hom ≫ φ.hom) :=
   pullback.lift_snd _ _ _
 
 /-- The chart `V ×_X Z` is the base change of `W ×_X Z ⟶ W` along `V ⟶ W`. -/
 theorem isPullback_chartToFibre :
-    IsPullback (chartToFibre φ τ hτ V) (yoneda.map (hτ.snd (V.obj.hom ≫ φ.hom)))
-      (pullback.fst φ.hom τ.hom) V.obj.hom := by
+    IsPullback (chartToFibre φ τ hτ V) (yoneda.map (hτ.snd (V.1.hom ≫ φ.hom)))
+      (pullback.fst φ.hom τ.hom) V.1.hom := by
   refine IsPullback.of_right (h₁₂ := pullback.snd φ.hom τ.hom) (v₁₃ := τ.hom)
     (h₂₂ := φ.hom) ?_ (chartToFibre_fst φ τ hτ V) (IsPullback.of_hasPullback φ.hom τ.hom).flip
   rw [chartToFibre_snd]
-  exact hτ.isPullback (V.obj.hom ≫ φ.hom)
+  exact hτ.isPullback (V.1.hom ≫ φ.hom)
 
 variable (T : Set (points B S hS (pullback φ.hom τ.hom))) (hT : IsOpen T)
   (hk : yoneda.relativelyRepresentable (fibrePieceHom φ τ T hT).hom)
@@ -211,41 +200,41 @@ variable (T : Set (points B S hS (pullback φ.hom τ.hom))) (hT : IsOpen T)
 /-- Over an étale chart `V` of `W`, the morphism from the chart `V ×_W P_T` of the piece `P_T` of
 `W ×_X Z` cut out by `T` to the chart `V ×_X Z` of `Z`. -/
 noncomputable def pieceToChart :
-    hk.pullback V.obj.hom ⟶ hτ.pullback (V.obj.hom ≫ φ.hom) :=
-  hτ.lift (hk.fst V.obj.hom ≫ (openSubspaceOfPoints B S hS _ T).ι ≫ pullback.snd φ.hom τ.hom)
-    (hk.snd V.obj.hom) (by
+    hk.pullback V.1.hom ⟶ hτ.pullback (V.1.hom ≫ φ.hom) :=
+  hτ.lift (hk.fst V.1.hom ≫ (openSubspaceOfPoints B S hS _ T).ι ≫ pullback.snd φ.hom τ.hom)
+    (hk.snd V.1.hom) (by
       rw [Category.assoc, Category.assoc, ← pullback.condition, ← Category.assoc,
         ← Category.assoc, ← Category.assoc]
-      change (hk.fst V.obj.hom ≫ (fibrePieceHom φ τ T hT).hom) ≫ φ.hom = _
+      change (hk.fst V.1.hom ≫ (fibrePieceHom φ τ T hT).hom) ≫ φ.hom = _
       rw [hk.w, Category.assoc])
 
 /-- The composite of `pieceToChart` with the projection `V ×_X Z ⟶ V` is the projection
 `V ×_W P_T ⟶ V`. -/
 @[reassoc (attr := simp)]
 theorem pieceToChart_snd :
-    pieceToChart φ τ hτ V T hT hk ≫ hτ.snd (V.obj.hom ≫ φ.hom) = hk.snd V.obj.hom :=
+    pieceToChart φ τ hτ V T hT hk ≫ hτ.snd (V.1.hom ≫ φ.hom) = hk.snd V.1.hom :=
   hτ.lift_snd _ _ _
 
 /-- The composite of `pieceToChart` with `chartToFibre` is the composite of the projection
 `V ×_W P_T ⟶ P_T` with the inclusion of `P_T` into `W ×_X Z`. -/
 theorem yoneda_map_pieceToChart_chartToFibre :
     yoneda.map (pieceToChart φ τ hτ V T hT hk) ≫ chartToFibre φ τ hτ V =
-      hk.fst V.obj.hom ≫ (openSubspaceOfPoints B S hS _ T).ι := by
+      hk.fst V.1.hom ≫ (openSubspaceOfPoints B S hS _ T).ι := by
   refine pullback.hom_ext ?_ ?_
   · rw [Category.assoc, chartToFibre_fst, ← Category.assoc, ← Functor.map_comp,
       pieceToChart_snd, Category.assoc]
-    exact (hk.w V.obj.hom).symm
+    exact (hk.w V.1.hom).symm
   · rw [Category.assoc, chartToFibre_snd, pieceToChart, hτ.lift_fst, Category.assoc]
 
 /-- The chart `V ×_W P_T` is the base change of the open subspace `P_T ⊆ W ×_X Z` along the
 chart `V ×_X Z ⟶ W ×_X Z`. -/
 theorem isPullback_pieceToChart :
-    IsPullback (hk.fst V.obj.hom) (yoneda.map (pieceToChart φ τ hτ V T hT hk))
+    IsPullback (hk.fst V.1.hom) (yoneda.map (pieceToChart φ τ hτ V T hT hk))
       (openSubspaceOfPoints B S hS _ T).ι (chartToFibre φ τ hτ V) := by
   refine IsPullback.of_bot ?_ (yoneda_map_pieceToChart_chartToFibre φ τ hτ V T hT hk).symm
     (isPullback_chartToFibre φ τ hτ V)
   rw [← Functor.map_comp, pieceToChart_snd]
-  exact hk.isPullback V.obj.hom
+  exact hk.isPullback V.1.hom
 
 /-- The morphism `V ×_W P_T ⟶ V ×_X Z` is an open immersion of schemes. -/
 theorem isOpenImmersion_pieceToChart :
@@ -263,7 +252,7 @@ theorem isOpenImmersion_pieceToChart :
 /-- A point of the scheme `V ×_X Z` lies in the image of `V ×_W P_T` exactly when its image in
 `W ×_X Z` lies in `T`. -/
 theorem mem_range_pieceToChart_iff
-    (w : points B S hS (yoneda.obj (hτ.pullback (V.obj.hom ≫ φ.hom)))) :
+    (w : points B S hS (yoneda.obj (hτ.pullback (V.1.hom ≫ φ.hom)))) :
     pointsToScheme B S hS _ w ∈
         Set.range ((BigFppfOver.toScheme B S hS).map (pieceToChart φ τ hτ V T hT hk)) ↔
       pointsMap B S hS _ (chartToFibre φ τ hτ V) w ∈ T := by
@@ -283,7 +272,7 @@ section Split
 
 variable {X W Z : AlgebraicSpaces B S hS} (φ : W ⟶ X)
   (τ : Z ⟶ X) (hτ : yoneda.relativelyRepresentable τ.hom)
-  (V : SmallEtale B S hS W.obj)
+  (V : SmallEtale B S hS W.1)
   (T : Set (points B S hS (pullback φ.hom τ.hom))) (hT : IsClopen T)
   (hk₁ : yoneda.relativelyRepresentable (fibrePieceHom φ τ T hT.isOpen).hom)
   (hk₂ : yoneda.relativelyRepresentable (fibrePieceHom φ τ Tᶜ hT.isClosed.isOpen_compl).hom)
@@ -325,18 +314,17 @@ variable {X W Z : AlgebraicSpaces B S hS}
 /-- The direct image `f_* 𝒪_Z` of the structure sheaf along a finite morphism `f : Z ⟶ X`, as an
 `𝒪_X`-module, taken along base change of étale charts. -/
 noncomputable abbrev finiteDirectImageUnit (f : Z ⟶ X) (hf : IsFinite B S hS f.hom) :
-    Modules.{u, u} B S hS X.obj X.property :=
+    Modules.{u, u} B S hS X.1 X.2 :=
   (smallBaseChangeModulePushforward B S hS f
     (relativelyRepresentable_hom_of_isFinite B S hS f hf)).obj
-      (SheafOfModules.unit (smallEtaleRingSheaf B S hS Z.obj Z.property))
+      (SheafOfModules.unit (smallEtaleRingSheaf B S hS Z.1 Z.2))
 
 /-- The sections of the direct image of the structure sheaf along a finite morphism over an
 affine étale chart of the target form a finite module. -/
 theorem moduleFinite_sections_finiteDirectImageUnit (f : Z ⟶ X)
-    (hf : IsFinite B S hS f.hom) (A : SmallEtale B S hS X.obj)
-    (hA : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj A)) :
-    Module.Finite (chartRing B S hS X.obj X.property A) ((finiteDirectImageUnit f hf).val.obj
-        (op A)) :=
+    (hf : IsFinite B S hS f.hom) (A : SmallEtale B S hS X.1)
+    (hA : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj A)) :
+    Module.Finite (chartRing B S hS X.1 X.2 A) ((finiteDirectImageUnit f hf).val.obj (op A)) :=
   moduleFinite_sections_smallBaseChangeModulePushforward B S hS f
     (relativelyRepresentable_hom_of_isFinite B S hS f hf) _ hf A hA (Module.Finite.self _)
 
@@ -346,37 +334,37 @@ the regular functions on the base-changed chart, a finite algebra of finite pres
 regular functions on the chart (Stacks 0564). -/
 theorem moduleFinitePresentation_sections_finiteDirectImageUnit (f : Z ⟶ X)
     (hf : IsFinite B S hS f.hom) (hfp : IsFinitePresentation B S hS f.hom)
-    (A : SmallEtale B S hS X.obj)
-    (hA : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj A)) :
-    Module.FinitePresentation (chartRing B S hS X.obj X.property A)
+    (A : SmallEtale B S hS X.1)
+    (hA : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj A)) :
+    Module.FinitePresentation (chartRing B S hS X.1 X.2 A)
       ((finiteDirectImageUnit f hf).val.obj (op A)) := by
   set hr := relativelyRepresentable_hom_of_isFinite B S hS f hf
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj A.obj.left) := hA
-  have : _root_.AlgebraicGeometry.IsFinite ((BigFppfOver.toScheme B S hS).map (hr.snd A.obj.hom)) :=
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj A.1.left) := hA
+  have : _root_.AlgebraicGeometry.IsFinite ((BigFppfOver.toScheme B S hS).map (hr.snd A.1.hom)) :=
     isFinite_toScheme_smallBaseChange_snd B S hS f hr hf A
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj (hr.pullback A.obj.hom)) :=
-    isAffine_of_isAffineHom ((BigFppfOver.toScheme B S hS).map (hr.snd A.obj.hom))
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj (hr.pullback A.1.hom)) :=
+    isAffine_of_isAffineHom ((BigFppfOver.toScheme B S hS).map (hr.snd A.1.hom))
   have : _root_.AlgebraicGeometry.LocallyOfFinitePresentation
-      ((BigFppfOver.toScheme B S hS).map (hr.snd A.obj.hom)) :=
-    hfp.1 _ _ (hr.fst A.obj.hom) A.obj.hom (hr.snd A.obj.hom)
-      ((smallBaseChange B S hS f hr).obj A).property A.property (hr.w A.obj.hom).symm
-  let := ((BigFppfOver.toScheme B S hS).map (hr.snd A.obj.hom)).appTop.hom.toAlgebra
-  have : Module.Finite Γ((BigFppfOver.toScheme B S hS).obj A.obj.left, ⊤)
-      Γ((BigFppfOver.toScheme B S hS).obj (hr.pullback A.obj.hom), ⊤) :=
+      ((BigFppfOver.toScheme B S hS).map (hr.snd A.1.hom)) :=
+    hfp.1 _ _ (hr.fst A.1.hom) A.1.hom (hr.snd A.1.hom)
+      ((smallBaseChange B S hS f hr).obj A).2 A.2 (hr.w A.1.hom).symm
+  let := ((BigFppfOver.toScheme B S hS).map (hr.snd A.1.hom)).appTop.hom.toAlgebra
+  have : Module.Finite Γ((BigFppfOver.toScheme B S hS).obj A.1.left, ⊤)
+      Γ((BigFppfOver.toScheme B S hS).obj (hr.pullback A.1.hom), ⊤) :=
     Scheme.Hom.finite_appTop _
-  have : Algebra.FinitePresentation Γ((BigFppfOver.toScheme B S hS).obj A.obj.left, ⊤)
-      Γ((BigFppfOver.toScheme B S hS).obj (hr.pullback A.obj.hom), ⊤) :=
+  have : Algebra.FinitePresentation Γ((BigFppfOver.toScheme B S hS).obj A.1.left, ⊤)
+      Γ((BigFppfOver.toScheme B S hS).obj (hr.pullback A.1.hom), ⊤) :=
     Scheme.Hom.finitePresentation_appTop _
   exact Module.FinitePresentation.of_finite_of_finitePresentation
-    Γ((BigFppfOver.toScheme B S hS).obj A.obj.left, ⊤)
-    Γ((BigFppfOver.toScheme B S hS).obj (hr.pullback A.obj.hom), ⊤)
+    Γ((BigFppfOver.toScheme B S hS).obj A.1.left, ⊤)
+    Γ((BigFppfOver.toScheme B S hS).obj (hr.pullback A.1.hom), ⊤)
 
 /-- The direct image of the structure sheaf along a finite morphism is cartesian on the affine
 étale charts of the target. -/
 theorem isCartesianOnAffineCharts_finiteDirectImageUnit (f : Z ⟶ X)
     (hf : IsFinite B S hS f.hom) :
     IsCartesianOnAffineCharts (finiteDirectImageUnit f hf) :=
-  isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property _
+  isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 _
     (isQuasicoherentOnSite_smallBaseChangeModulePushforward B S hS f hf _
       (SheafOfModules.isQuasicoherentOnSite_unit _))
 
@@ -392,18 +380,18 @@ splitting, on an affine chart.**  In the situation of
 `AlgebraicGeometry.Space.pullbackIdealSubsheaf_fittingIdeal_eq_idealSmul`, over every affine étale
 chart `V` of `W` the sections of `Fit_0(τ_* 𝒪_Z)` over `V ⟶ W ⟶ X` are the product of the
 sections of `𝓘` and of `Fit_0((P_{T^c} ⟶ W)_* 𝒪)` over `V`. -/
-theorem chartSectionsIdeal_etaleIdealRestrict_fittingIdeal_eq_mul (V : SmallEtale B S hS W.obj)
-    (hV : IsAffine ((SmallEtale.toOver B S hS W.obj ⋙ BigFppfOver.toScheme B S hS).obj V)) :
+theorem chartSectionsIdeal_etaleIdealRestrict_fittingIdeal_eq_mul (V : SmallEtale B S hS W.1)
+    (hV : IsAffine ((SmallEtale.toOver B S hS W.1 ⋙ BigFppfOver.toScheme B S hS).obj V)) :
     chartSectionsIdeal B S hS W
         (etaleIdealRestrict B S hS φ hφ
-          (fittingIdeal B S hS X.obj X.property (finiteDirectImageUnit τ hτ) 0)) V =
+          (fittingIdeal B S hS X.1 X.2 (finiteDirectImageUnit τ hτ) 0)) V =
       chartSectionsIdeal B S hS W (kernelIdealSheaf B S hS (fibrePieceHom φ τ T hT.isOpen)) V *
-        chartSectionsIdeal B S hS W (fittingIdeal B S hS W.obj W.property
+        chartSectionsIdeal B S hS W (fittingIdeal B S hS W.1 W.2
           (finiteDirectImageUnit (fibrePieceHom φ τ Tᶜ hT.isClosed.isOpen_compl) he₂) 0) V := by
   set hτr := relativelyRepresentable_hom_of_isFinite B S hS τ hτ
   set hk₂ := relativelyRepresentable_hom_of_isFinite B S hS _ he₂
   set VX := (smallEtalePostcomp B S hS φ hφ).obj V
-  have hVX : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj VX) := hV
+  have hVX : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj VX) := hV
   have hJ := fittingIdeal_obj_eq_fittingIdealOnChart (finiteDirectImageUnit τ hτ)
     (isCartesianOnAffineCharts_finiteDirectImageUnit τ hτ)
     (fun A hA => moduleFinite_sections_finiteDirectImageUnit τ hτ A hA) 0 hVX
@@ -411,23 +399,23 @@ theorem chartSectionsIdeal_etaleIdealRestrict_fittingIdeal_eq_mul (V : SmallEtal
     (isCartesianOnAffineCharts_finiteDirectImageUnit _ he₂)
     (fun A hA => moduleFinite_sections_finiteDirectImageUnit _ he₂ A hA) 0 hV
   have hK := ker_structureSharp_app_eq_ker_appTop B S hS _ he₁.rep V
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left) := hV
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left) := hV
   have := isOpenImmersion_pieceToChart φ τ hτr V T hT.isOpen he₁.rep
   have := isOpenImmersion_pieceToChart φ τ hτr V Tᶜ hT.isClosed.isOpen_compl hk₂
   have : _root_.AlgebraicGeometry.IsClosedImmersion
-      ((BigFppfOver.toScheme B S hS).map (he₁.rep.snd V.obj.hom)) := he₁.property_snd V.obj.hom
-  let := ((BigFppfOver.toScheme B S hS).map (hτr.snd (V.obj.hom ≫ φ.hom))).appTop.hom.toModule
-  let := ((BigFppfOver.toScheme B S hS).map (hk₂.snd V.obj.hom)).appTop.hom.toModule
-  have hfA : Module.Finite Γ((BigFppfOver.toScheme B S hS).obj V.obj.left, ⊤)
-      Γ((BigFppfOver.toScheme B S hS).obj (hτr.pullback (V.obj.hom ≫ φ.hom)), ⊤) :=
+      ((BigFppfOver.toScheme B S hS).map (he₁.rep.snd V.1.hom)) := he₁.property_snd V.1.hom
+  let := ((BigFppfOver.toScheme B S hS).map (hτr.snd (V.1.hom ≫ φ.hom))).appTop.hom.toModule
+  let := ((BigFppfOver.toScheme B S hS).map (hk₂.snd V.1.hom)).appTop.hom.toModule
+  have hfA : Module.Finite Γ((BigFppfOver.toScheme B S hS).obj V.1.left, ⊤)
+      Γ((BigFppfOver.toScheme B S hS).obj (hτr.pullback (V.1.hom ≫ φ.hom)), ⊤) :=
     moduleFinite_sections_finiteDirectImageUnit τ hτ VX hVX
-  have hfA₂ : Module.Finite Γ((BigFppfOver.toScheme B S hS).obj V.obj.left, ⊤)
-      Γ((BigFppfOver.toScheme B S hS).obj (hk₂.pullback V.obj.hom), ⊤) :=
+  have hfA₂ : Module.Finite Γ((BigFppfOver.toScheme B S hS).obj V.1.left, ⊤)
+      Γ((BigFppfOver.toScheme B S hS).obj (hk₂.pullback V.1.hom), ⊤) :=
     moduleFinite_sections_finiteDirectImageUnit _ he₂ V hV
   have key := AlgebraicGeometry.fittingIdeal_zero_appTop_eq_ker_mul
-    ((BigFppfOver.toScheme B S hS).map (hτr.snd (V.obj.hom ≫ φ.hom)))
-    ((BigFppfOver.toScheme B S hS).map (he₁.rep.snd V.obj.hom))
-    ((BigFppfOver.toScheme B S hS).map (hk₂.snd V.obj.hom))
+    ((BigFppfOver.toScheme B S hS).map (hτr.snd (V.1.hom ≫ φ.hom)))
+    ((BigFppfOver.toScheme B S hS).map (he₁.rep.snd V.1.hom))
+    ((BigFppfOver.toScheme B S hS).map (hk₂.snd V.1.hom))
     ((BigFppfOver.toScheme B S hS).map (pieceToChart φ τ hτr V T hT.isOpen he₁.rep))
     ((BigFppfOver.toScheme B S hS).map (pieceToChart φ τ hτr V Tᶜ hT.isClosed.isOpen_compl hk₂))
     (isCompl_opensRange_pieceToChart φ τ hτr V T hT he₁.rep hk₂)
@@ -448,13 +436,13 @@ closed immersion and `P_{T^c} ⟶ W` finite.  Then
 with `𝓘` the ideal of `P_T ⟶ W`. -/
 theorem pullbackIdealSubsheaf_fittingIdeal_eq_idealSmul :
     pullbackIdealSubsheaf B S hS φ hrep
-        (fittingIdeal B S hS X.obj X.property (finiteDirectImageUnit τ hτ) 0) =
-      Stacks.Sites.idealSmul (O := structureSheaf B S hS W.obj W.property)
+        (fittingIdeal B S hS X.1 X.2 (finiteDirectImageUnit τ hτ) 0) =
+      Stacks.Sites.idealSmul (O := structureSheaf B S hS W.1 W.2)
         (kernelIdealSheaf B S hS (fibrePieceHom φ τ T hT.isOpen))
-        (fittingIdeal B S hS W.obj W.property
+        (fittingIdeal B S hS W.1 W.2
           (finiteDirectImageUnit (fibrePieceHom φ τ Tᶜ hT.isClosed.isOpen_compl) he₂) 0) :=
   (pullbackIdealSubsheaf_eq_etaleIdealRestrict B S hS φ hφ hrep
-    (fittingIdeal B S hS X.obj X.property (finiteDirectImageUnit τ hτ) 0)).trans
+    (fittingIdeal B S hS X.1 X.2 (finiteDirectImageUnit τ hτ) 0)).trans
     (eq_idealSmul_of_forall_isAffine _ _ _ fun V hV =>
       chartSectionsIdeal_etaleIdealRestrict_fittingIdeal_eq_mul φ hφ τ hτ T hT he₁ he₂ V hV)
 

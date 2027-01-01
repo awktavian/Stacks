@@ -69,14 +69,6 @@ locally the constant complex attached to one bounded complex of finite projectiv
 * [Stacks Project, Tag 099M](https://stacks.math.columbia.edu/tag/099M)
 -/
 
-attribute [local instance high]
-  AlgebraicGeometry.RingedSite.moduleHasSheafify
-  AlgebraicGeometry.RingedSite.moduleWEqualsLocallyBijective
-
-attribute [local instance] AlgebraicGeometry.ProEtale.adicQuotientConstantTower_obj_additive
-attribute [local instance]
-  AlgebraicGeometry.ProEtale.completedConstantCoefficientSheafCone_pt_additive
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits NoetherianAdicCompletion
@@ -90,12 +82,14 @@ attribute [local instance] HasDerivedCategory.standard
 variable (X : Scheme.{u}) (Λ : Type (max (u + 1) w)) [CommRing Λ] (I : Ideal Λ)
 
 /-- The functor of the equivalence `constantCoefficientModuleEquiv X Λ` is additive. -/
-theorem constantCoefficientModuleEquiv_functor_additive :
+instance constantCoefficientModuleEquiv_functor_additive :
     (constantCoefficientModuleEquiv.{u, max (u + 1) w, w} X Λ).functor.Additive :=
   Functor.additive_of_preserves_binary_products _
 
-attribute [local instance]
-  AlgebraicGeometry.ProEtale.constantCoefficientModuleEquiv_functor_additive
+/-- The inverse of the equivalence `constantCoefficientModuleEquiv X Λ` is additive. -/
+instance constantCoefficientModuleEquiv_inverse_additive :
+    (constantCoefficientModuleEquiv.{u, max (u + 1) w, w} X Λ).inverse.Additive :=
+  Functor.additive_of_preserves_binary_products _
 
 /-- The functor of the equivalence `derivedModuleEquiv X Λ` is the derived functor of the functor
 of the exact equivalence `constantCoefficientModuleEquiv X Λ`. -/
@@ -106,18 +100,30 @@ theorem derivedModuleEquiv_functor :
 
 /-- The derived functor of the functor of `constantCoefficientModuleEquiv X Λ` preserves limits
 indexed by `Discrete ℕ`, that is, countable products. -/
-theorem preservesLimitsOfShape_constantCoefficientModuleEquiv_functor_mapDerivedCategory :
+instance preservesLimitsOfShape_constantCoefficientModuleEquiv_functor_mapDerivedCategory :
     PreservesLimitsOfShape (Discrete ℕ)
       (constantCoefficientModuleEquiv.{u, max (u + 1) w, w} X Λ).functor.mapDerivedCategory :=
   inferInstanceAs (PreservesLimitsOfShape (Discrete ℕ)
     (derivedModuleEquiv.{u, max (u + 1) w, w} X Λ).functor)
 
-attribute [local instance]
-  preservesLimitsOfShape_constantCoefficientModuleEquiv_functor_mapDerivedCategory
+/-- Derived restriction to an object `V` of `X_proét` is an additive functor. -/
+instance overRestrictionDerived_additive (V : X.ProEt) :
+    (overRestrictionDerived.{u, max (u + 1) w, w} X Λ V).Additive :=
+  letI : PreservesFiniteLimits (SheafOfModules.overFunctor.{max (u + 1) w}
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+        (constantCoefficientRingedSite.{u, max (u + 1) w, w} X Λ).O)) V) :=
+    SheafOfModules.preservesFiniteLimits_pushforward _
+  letI : PreservesFiniteColimits (SheafOfModules.overFunctor.{max (u + 1) w}
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+        (constantCoefficientRingedSite.{u, max (u + 1) w, w} X Λ).O)) V) :=
+    Stacks.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits.{u + 1, u,
+      max (u + 1) w} V
+  inferInstanceAs ((SheafOfModules.overFunctor.{max (u + 1) w}
+    ((Stacks.SheafOfModules.Tensor.ringSheaf
+      (constantCoefficientRingedSite.{u, max (u + 1) w, w} X Λ).O)) V).mapDerivedCategory.Additive)
 
 /-- Derived restriction to an object `V` of `X_proét` commutes with the shift by `ℤ`. -/
-@[instance_reducible]
-def overRestrictionDerived_commShift (V : X.ProEt) :
+instance overRestrictionDerived_commShift (V : X.ProEt) :
     (overRestrictionDerived.{u, max (u + 1) w, w} X Λ V).CommShift ℤ :=
   letI : PreservesFiniteLimits (SheafOfModules.overFunctor.{max (u + 1) w}
       ((Stacks.SheafOfModules.Tensor.ringSheaf
@@ -133,10 +139,8 @@ def overRestrictionDerived_commShift (V : X.ProEt) :
       (constantCoefficientRingedSite.{u, max (u + 1) w, w} X Λ).O))
         V).mapDerivedCategory.CommShift ℤ)
 
-attribute [local instance] AlgebraicGeometry.ProEtale.overRestrictionDerived_commShift
-
 /-- Derived restriction to an object `V` of `X_proét` is a triangulated functor. -/
-theorem overRestrictionDerived_isTriangulated (V : X.ProEt) :
+instance overRestrictionDerived_isTriangulated (V : X.ProEt) :
     (overRestrictionDerived.{u, max (u + 1) w, w} X Λ V).IsTriangulated :=
   letI : PreservesFiniteLimits (SheafOfModules.overFunctor.{max (u + 1) w}
       ((Stacks.SheafOfModules.Tensor.ringSheaf
@@ -151,8 +155,6 @@ theorem overRestrictionDerived_isTriangulated (V : X.ProEt) :
     ((Stacks.SheafOfModules.Tensor.ringSheaf
       (constantCoefficientRingedSite.{u, max (u + 1) w, w} X Λ).O))
         V).mapDerivedCategory.IsTriangulated)
-
-attribute [local instance] AlgebraicGeometry.ProEtale.overRestrictionDerived_isTriangulated
 
 /-- **A compatible family of local models of the reductions gives a local model.** Let `K` be an
 object of `D(X_proét, Λ)` that is derived complete with respect to the ideal sheaf
@@ -198,11 +200,11 @@ open MonoidalCategory
 attribute [local instance] Sheaf.monoidalCategory Sheaf.symmetricCategory
   Stacks.ModuleSheaf.derivedMonoidal Stacks.ModuleSheaf.derivedSymmetric
 
-/-- The quotient `R/𝔞`, as a module over itself read over `R` by restriction of scalars, is the
-quotient module `R/𝔞` of `R`. -/
-def restrictScalarsQuotientSelfIso (R : Type*) [CommRing R] (𝔞 : Ideal R) :
-    (ModuleCat.restrictScalars (Ideal.Quotient.mk 𝔞)).obj
-        (ModuleCat.of (R ⧸ 𝔞) (R ⧸ 𝔞)) ≅ ModuleCat.of R (R ⧸ 𝔞) :=
+/-- The quotient `Λ/𝔞`, as a module over itself read over `Λ` by restriction of scalars, is the
+quotient module `Λ/𝔞` of `Λ`. -/
+def restrictScalarsQuotientSelfIso (𝔞 : Ideal Λ) :
+    (ModuleCat.restrictScalars.{max (u + 1) w} (Ideal.Quotient.mk 𝔞)).obj
+        (ModuleCat.of (Λ ⧸ 𝔞) (Λ ⧸ 𝔞)) ≅ ModuleCat.of Λ (Λ ⧸ 𝔞) :=
   LinearEquiv.toModuleIso
     { toFun := fun x => x
       invFun := fun x => x
@@ -244,7 +246,7 @@ theorem isFiniteTypeLocallyConstantModuleSheaf_homology_derivedExtendScalars_iff
       (DerivedCategory.homologyFunctor _ i).mapIso (e ≪≫
         ((DerivedCategory.singleFunctor _ 0).mapIso
           ((constantSheaf J (ModuleCat.{max (u + 1) w} Λ)).mapIso
-            (restrictScalarsQuotientSelfIso Λ 𝔞)) ⊗ᵢ Iso.refl K) ≪≫ β_ _ _)
+            (restrictScalarsQuotientSelfIso.{u, w} Λ 𝔞)) ⊗ᵢ Iso.refl K) ≪≫ β_ _ _)
   exact ⟨ObjectProperty.prop_of_iso _ e', ObjectProperty.prop_of_iso _ e'.symm⟩
 
 /-- Let `Λ` be Noetherian, `I ⊆ Λ` an ideal and `K` a bounded above object of `D(X_proét, Λ)`.

@@ -32,9 +32,6 @@ hypothesis on `F`.
 * [Stacks Project, Tag 07UA](https://stacks.math.columbia.edu/tag/07UA)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -69,11 +66,9 @@ theorem isCoherentOnSite_tensorModule (M N : Modules.{u, u} B S hS F hF)
   have := SheafOfModules.isLocallySurjective_id_structure
     (R := Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O)
   exact Stacks.SheafOfModules.isCoherentOnSite_of_iso
-    (Stacks.SheafOfModules.Tensor.sheafTensorObjIso _ M N ≪≫
-      ((PresheafOfModules.sheafification
-        (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS F hF).O).obj)).mapIso
-          (PresheafOfModules.uliftSectionsSelfIso _)).symm)
+    (((PresheafOfModules.sheafification
+      (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O).obj)).mapIso
+        (PresheafOfModules.uliftSectionsSelfIso _)).symm)
     (Stacks.SheafOfModules.TensorLocalProperties.tensorSheaf_isCoherentOnSite
       (smallEtaleRingedSite B S hS F hF) M N)
 

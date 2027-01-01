@@ -176,15 +176,15 @@ theorem isRationallyEquivalentToZeroCanonical_add (sX : X ⟶ D.space) (hX : D.I
     (fun s => match s with | .inl j => hWprin j | .inr l => hVprin l), ?_⟩
   refine Subtype.ext (funext fun Z => ?_)
   have hsplit : (fun s : J ⊕ K => (integralClosedSubspacePushforward D sX hX
-        (Sum.elim W V s) k (match s with | .inl j => c j | .inr l => e l)).val Z) =
-      Sum.elim (fun j => (integralClosedSubspacePushforward D sX hX (W j) k (c j)).val Z)
-        (fun l => (integralClosedSubspacePushforward D sX hX (V l) k (e l)).val Z) :=
+        (Sum.elim W V s) k (match s with | .inl j => c j | .inr l => e l)).1 Z) =
+      Sum.elim (fun j => (integralClosedSubspacePushforward D sX hX (W j) k (c j)).1 Z)
+        (fun l => (integralClosedSubspacePushforward D sX hX (V l) k (e l)).1 Z) :=
     funext fun s => by cases s <;> rfl
-  change (α + β).val Z = _
+  show (α + β).1 Z = _
   rw [cycleFamilySum_apply, hsplit, Stacks.Chow.finsum_sum_elim _ _
       (finite_support_cycleFamilyCoeff D sX hX W hWfin k c Z)
       (finite_support_cycleFamilyCoeff D sX hX V hVfin k e Z), hWsum, hVsum]
-  change (cycleFamilySum D sX hX W hWfin k c).val Z + (cycleFamilySum D sX hX V hVfin k e).val Z = _
+  show (cycleFamilySum D sX hX W hWfin k c).1 Z + (cycleFamilySum D sX hX V hVfin k e).1 Z = _
   rw [cycleFamilySum_apply, cycleFamilySum_apply]
 
 /-- The negative of a cycle rationally equivalent to zero is rationally equivalent to zero, via
@@ -197,7 +197,7 @@ theorem isRationallyEquivalentToZeroCanonical_neg (sX : X ⟶ D.space) (hX : D.I
     (fun j => isPrincipalDivisorCycleOfGood_neg D _
       (isGood_integralClosedSubspace D sX hX (W j)) (W j).isIntegralSpace k (hWprin j)), ?_⟩
   refine Subtype.ext (funext fun Z => ?_)
-  change -α.val Z = _
+  show -α.1 Z = _
   rw [hWsum, cycleFamilySum_apply, cycleFamilySum_apply, ← finsum_neg_distrib]
   refine finsum_congr fun j => ?_
   rw [map_neg]

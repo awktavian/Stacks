@@ -235,7 +235,12 @@ private noncomputable def polynomialExtensionModuleEquiv
           fun h => congrArg (fun w : (ModuleCat.extendScalars f).obj M => e' w) h
         have hpost : ∀ {x y : TensorProduct R (Polynomial R) M}, x = y → s • x = s • y :=
           fun h => congrArg (fun w : TensorProduct R (Polynomial R) M => s • w) h
-        induction z using TensorProduct.inductionOn with
+        induction z using TensorProduct.induction_on with
+        | zero =>
+            calc
+              e' (s • 0) = e' 0 := hmap (smul_zero s)
+              _ = 0 := e'.map_zero
+              _ = s • e' 0 := by rw [e'.map_zero, smul_zero]
         | tmul t m =>
             have he : e (s • t) = s • e t := rfl
             calc
@@ -270,13 +275,13 @@ private theorem finiteInjectiveDimension_polynomialExtension
       rw [show f = algebraMap R (Polynomial R) from rfl, RingHom.flat_algebraMap_iff]
       infer_instance
     letI : PreservesFiniteLimits F :=
-      ModuleCat.preservesFiniteLimits_extendScalars_of_flat hf
+      StacksDraft.TorAmplitude.preservesFiniteLimits_extendScalars hf
     letI : PreservesFiniteColimits F := inferInstance
     letI : F.Additive := StacksDraft.TorAmplitude.additive_extendScalars hf
     StacksDraft.InjectiveDimension.HasFiniteInjectiveDimension
       (F.mapDerivedCategory.obj K) := by
   intro f F hf
-  let : PreservesFiniteLimits F := ModuleCat.preservesFiniteLimits_extendScalars_of_flat hf
+  let : PreservesFiniteLimits F := StacksDraft.TorAmplitude.preservesFiniteLimits_extendScalars hf
   let : PreservesFiniteColimits F := inferInstance
   let : F.Additive := StacksDraft.TorAmplitude.additive_extendScalars hf
   have hF : ∀ (M : ModuleCat.{w} R), Injective M →

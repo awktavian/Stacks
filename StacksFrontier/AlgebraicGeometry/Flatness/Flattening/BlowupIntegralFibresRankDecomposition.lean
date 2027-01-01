@@ -70,7 +70,7 @@ theorem freeAtPointOfRank_of_fibre {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modul
     (a : ℕ) (h : FreeAtPointOfRank F x' a) : FreeAtPointOfRank F x a := by
   obtain ⟨W, hx'W, hdata⟩ := h
   refine ⟨W, ?_, hdata⟩
-  obtain ⟨y, hyW, hy⟩ := mem_closure_iff.mp (hgen hx') (W : Set X) W.is_open' hx'W
+  obtain ⟨y, hyW, hy⟩ := mem_closure_iff.mp (hgen hx') (W : Set X) W.2 hx'W
   rw [Set.mem_singleton_iff] at hy
   exact hy ▸ hyW
 
@@ -89,7 +89,7 @@ flat and locally of finite presentation, is universally open. -/
 def rankBase (a : ℕ) : D.S.Opens :=
   have := D.finitePresentation.locallyOfFinitePresentation
   have : UniversallyOpen D.f := UniversallyOpen.of_flat D.f
-  ⟨D.f.base '' (D.rankLocus a : Set D.X), D.f.isOpenMap _ (D.rankLocus a).is_open'⟩
+  ⟨D.f.base '' (D.rankLocus a : Set D.X), D.f.isOpenMap _ (D.rankLocus a).2⟩
 
 /-- **A point of the base lies in the rank-`a` image exactly when the module is finite locally
 free of rank `a` near the generic point of its fibre.** -/
@@ -147,7 +147,7 @@ theorem exists_point_of_restrict_transform (K : D.S.IdealSheafData)
   obtain ⟨x, k1, k2, keq, k3⟩ := D.exists_point_of_strictTransform K
     ((pullback.fst D₂.f Z.ι).base z) h1 h2
   refine ⟨x, Z.ι.base ((pullback.snd D₂.f Z.ι).base z), k1,
-    ((pullback.snd D₂.f Z.ι).base z).property, ?_, k2, fun r hr ↦ ?_⟩
+    ((pullback.snd D₂.f Z.ι).base z).2, ?_, k2, fun r hr ↦ ?_⟩
   · rw [keq]
     exact congrArg (fun t ↦ (blowUpToBase K).base t) heq
   · exact freeAtPointOfRank_pullback (pullback.fst D₂.f Z.ι) D₂.F z r (k3 r hr)
@@ -196,14 +196,14 @@ theorem isSolvable_of_hasRankIn : ∀ (n : ℕ) (E : FlatteningSituation.{u}) (A
         (E.mem_rankBase_iff a x hxgen).mp (by rw [hxu]; exact hua)
       have h2 : FreeAtPointOfRank E.F x (b : ℕ) :=
         (E.mem_rankBase_iff (b : ℕ) x hxgen).mp (by rw [hxu]; exact hub)
-      exact (Finset.mem_erase.mp b.property).1 (freeAtPointOfRank_unique E.F h2 h1)
+      exact (Finset.mem_erase.mp b.2).1 (freeAtPointOfRank_unique E.F h2 h1)
     have hcompact : ∀ P Q : E.S.Opens, Disjoint (P : Set E.S) (Q : Set E.S) →
         (E.U : Set E.S) = (P : Set E.S) ∪ (Q : Set E.S) → IsCompact (P : Set E.S) := by
       intro P Q hPQ hU
       have hd : (P : Set E.S) = (E.U : Set E.S) \ (Q : Set E.S) := by
         rw [hU, Set.union_sdiff_cancel_right (Set.disjoint_iff.mp hPQ)]
       rw [hd]
-      exact E.compact_U.diff Q.is_open'
+      exact E.compact_U.diff Q.2
     have hUac := hcompact Ua Ur hdisj hcover
     have hUrc := hcompact Ur Ua hdisj.symm (by rw [hcover, Set.union_comm])
     have hsup : Ua ⊔ Ur = E.U := by
@@ -228,13 +228,13 @@ theorem isSolvable_of_hasRankIn : ∀ (n : ℕ) (E : FlatteningSituation.{u}) (A
       have hm : e.inv.base w ∈ (Z₁ ⊔ Z₂ : S'.Opens) := by rw [hZtop]; trivial
       exact (TopologicalSpace.Opens.mem_sup).mp hm
     have hinv : ∀ w : blowUp K, bl.base (e.inv.base w) = (blowUpToBase K).base w := fun w ↦ by
-      change (e.inv ≫ bl).base w = (blowUpToBase K).base w
+      show (e.inv ≫ bl).base w = (blowUpToBase K).base w
       rw [← he, ← Category.assoc, e.inv_hom_id, Category.id_comp]
     have hpre : ∀ (V : E.S.Opens) (ZZ : S'.Opens), bl ⁻¹ᵁ V ≤ ZZ →
         blowUpToBase K ⁻¹ᵁ V ≤ e.inv ⁻¹ᵁ ZZ := by
       intro V ZZ hle w hw
       refine hle ?_
-      change bl.base (e.inv.base w) ∈ V
+      show bl.base (e.inv.base w) ∈ V
       rw [hinv]
       exact hw
     have hZ₁p := hpre Ua Z₁ hZ₁
@@ -250,7 +250,7 @@ theorem isSolvable_of_hasRankIn : ∀ (n : ℕ) (E : FlatteningSituation.{u}) (A
         refine Set.Subset.antisymm (fun w hw hwq ↦ (Set.disjoint_left.mp hpq) hw hwq) fun w hw ↦ ?_
         exact (hpqtop w).resolve_right hw
       rw [hP]
-      exact (Q.is_open'.isClosed_compl).isCompact
+      exact (Q.2.isClosed_compl).isCompact
     have hZ₁c := hclosed Z₁' Z₂' hZ'disj hZ'top
     have hZ₂c := hclosed Z₂' Z₁' hZ'disj.symm fun w ↦ (hZ'top w).symm
     refine StrictTransformProblem.isSolvable_of_local E₂.problem
@@ -266,7 +266,7 @@ theorem isSolvable_of_hasRankIn : ∀ (n : ℕ) (E : FlatteningSituation.{u}) (A
         refine ((hcover ▸ hxU : E.f.base x ∈ (Ua : Set E.S) ∪ (Ur : Set E.S))).resolve_right
           fun hc ↦ ?_
         refine (Set.disjoint_left.mp hZ'disj) hwZ (hZ₂p ?_)
-        change (blowUpToBase K).base w ∈ Ur
+        show (blowUpToBase K).base w ∈ Ur
         rw [← hxw]
         exact hc
       exact hUaU.2
@@ -281,14 +281,14 @@ theorem isSolvable_of_hasRankIn : ∀ (n : ℕ) (E : FlatteningSituation.{u}) (A
         refine ((hcover ▸ hxU : E.f.base x ∈ (Ua : Set E.S) ∪ (Ur : Set E.S))).resolve_left
           fun hc ↦ ?_
         refine (Set.disjoint_left.mp hZ'disj) (hZ₁p ?_) hwZ
-        change (blowUpToBase K).base w ∈ Ua
+        show (blowUpToBase K).base w ∈ Ua
         rw [← hxw]
         exact hc
       obtain ⟨b, hub⟩ := TopologicalSpace.Opens.mem_iSup.mp hUrU.2
       have hb : FreeAtPointOfRank E.F x (b : ℕ) :=
         (E.mem_rankBase_iff (b : ℕ) x hxgen).mp hub
       have : r = (b : ℕ) := freeAtPointOfRank_unique _ hr (htr (b : ℕ) hb)
-      exact this ▸ b.property
+      exact this ▸ b.2
     rcases hZ'top y with hy | hy
     · exact ⟨Z₁', hZ₁c, hy, E₂.isSolvable_restrict Z₁' hZ₁c hcase₁⟩
     · exact ⟨Z₂', hZ₂c, hy, E₂.isSolvable_restrict Z₂' hZ₂c hcase₂⟩

@@ -253,16 +253,16 @@ lemma isBounded_cohomologySpectralObjectFunctor_obj
     ((cohomologySpectralObjectFunctor Φ).obj K).IsBounded where
   exists_isZero_of_le n := by
     obtain ⟨m, hm⟩ : ∃ m : ℤ, DerivedCategory.Plus.IsGE K m :=
-      ⟨K.property.choose, (DerivedCategory.Plus.isGE_ι_obj_iff _ _).1 K.property.choose_spec⟩
+      ⟨K.2.choose, (DerivedCategory.Plus.isGE_ι_obj_iff _ _).1 K.2.choose_spec⟩
     refine ⟨m, fun i j hij hj ↦ ?_⟩
-    change IsZero ((DerivedCategory.Plus.homologyFunctor C n).obj
+    show IsZero ((DerivedCategory.Plus.homologyFunctor C n).obj
       (Φ.obj ((DerivedCategory.Plus.TStructure.t.eTruncGE.obj i).obj
         ((DerivedCategory.Plus.TStructure.t.eTruncLT.obj j).obj K))))
     exact Functor.map_isZero _ (Functor.map_isZero _ (Functor.map_isZero _
       (DerivedCategory.Plus.TStructure.t.isZero_eTruncLT_obj_obj K m j hj)))
   exists_isZero_of_ge n := by
     refine ⟨n + 1, fun i j hij hi ↦ ?_⟩
-    change IsZero ((DerivedCategory.Plus.homologyFunctor C n).obj
+    show IsZero ((DerivedCategory.Plus.homologyFunctor C n).obj
       (Φ.obj ((DerivedCategory.Plus.TStructure.t.eTruncGE.obj i).obj
         ((DerivedCategory.Plus.TStructure.t.eTruncLT.obj j).obj K))))
     have h₁ : DerivedCategory.Plus.IsGE

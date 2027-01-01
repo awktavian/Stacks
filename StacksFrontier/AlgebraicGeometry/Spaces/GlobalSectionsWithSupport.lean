@@ -168,7 +168,7 @@ def sectionsWithSupportSheafUnivIso
       AddCommGrpCat.{v}).preimageIso
     (NatIso.ofComponents
       (fun U ↦ AddEquiv.toAddCommGrpIso
-        { toFun := fun σ ↦ σ.val
+        { toFun := fun σ ↦ σ.1
           invFun := fun σ ↦ ⟨σ, sectionSupportedOn_univ B S hS X F U.unop σ⟩
           left_inv := fun _ ↦ Subtype.ext rfl
           right_inv := fun _ ↦ rfl
@@ -282,7 +282,7 @@ theorem sectionSupportedOn_ΓRes_globalSectionsWithSupportι (T : Set (points B 
     SectionSupportedOn B S hS X T F U
       ((globalSectionsWithSupportι B S hS X T F ≫ F.ΓRes (op U)) s) := by
   rw [globalSectionsWithSupportι_comp_ΓRes]
-  exact (((sectionsWithSupport B S hS X T).obj F).ΓRes (op U) s).property
+  exact (((sectionsWithSupport B S hS X T).obj F).ΓRes (op U) s).2
 
 /-- **A global section whose restriction to every étale chart is supported on `T` is a global
 section with support in `T`.**
@@ -318,7 +318,7 @@ theorem exists_globalSectionsWithSupport (T : Set (points B S hS X))
             ((Types.isLimitEquivSections hl).symm σ)) :=
         ConcreteCategory.congr_hom
           (globalSectionsWithSupportι_comp_ΓRes B S hS X T F U.unop) _
-    _ = ((sectionsWithSupportInclusion B S hS X T).app F).hom.app U (σ.val U) :=
+    _ = ((sectionsWithSupportInclusion B S hS X T).app F).hom.app U (σ.1 U) :=
         congrArg _ (Types.isLimitEquivSections_symm_apply hl σ U)
     _ = F.coneΓ.π.app U t := rfl
 
@@ -366,9 +366,9 @@ theorem isZero_sectionsWithSupportSheaf_empty
   rw [IsZero.iff_id_eq_zero]
   refine Sheaf.hom_ext ?_
   ext U σ
-  refine Subtype.ext (eq_zero_of_supportOfSection_eq_empty U.unop σ.val ?_)
-  have hσ : supportOfSection B S hS X F U.unop σ.val ⊆
-      pointsMap B S hS _ U.unop.obj.hom ⁻¹' (∅ : Set (points B S hS X)) := σ.property
+  refine Subtype.ext (eq_zero_of_supportOfSection_eq_empty U.unop σ.1 ?_)
+  have hσ : supportOfSection B S hS X F U.unop σ.1 ⊆
+      pointsMap B S hS _ U.unop.obj.hom ⁻¹' (∅ : Set (points B S hS X)) := σ.2
   rw [Set.preimage_empty] at hσ
   exact Set.subset_empty_iff.1 hσ
 
@@ -394,8 +394,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 étale site of `X` whose support maps into the point set of `i`. -/
 @[sga "2 XIV 1.0" "more general"]
 abbrev closedGlobalSectionsWithSupport (i : Z ⟶ X) :
-    Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u + 1} ⥤ AddCommGrpCat.{u + 1} :=
-  globalSectionsWithSupport B S hS X.obj (Set.range (pointsMap B S hS Z.obj i.hom))
+    Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1} ⥤ AddCommGrpCat.{u + 1} :=
+  globalSectionsWithSupport B S hS X.1 (Set.range (pointsMap B S hS Z.1 i.hom))
 
 /-- **The cohomology with support `H^q_Z(X, -)` of Stacks 0A4L**, for a closed immersion
 `i : Z ⟶ X` of algebraic spaces over `S`: the `q`-th right derived functor of
@@ -404,8 +404,8 @@ abbrev closedGlobalSectionsWithSupport (i : Z ⟶ X) :
 Its vanishing in degrees `> d` is clause (3) of Stacks 0A4R, for `X` of dimension at most `d`
 and `Z` with quasi-compact complement. -/
 abbrev closedCohomologyWithSupport (i : Z ⟶ X) (q : ℕ) :
-    Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u + 1} ⥤ AddCommGrpCat.{u + 1} :=
-  cohomologyWithSupport B S hS X.obj (Set.range (pointsMap B S hS Z.obj i.hom)) q
+    Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1} ⥤ AddCommGrpCat.{u + 1} :=
+  cohomologyWithSupport B S hS X.1 (Set.range (pointsMap B S hS Z.1 i.hom)) q
 
 end ClosedImmersion
 
@@ -420,8 +420,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 abelian sheaves on the small étale site of `X` to that of `Z`. -/
 def derivedSectionsWithSupportInClosedSubspace (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) :
-    DerivedCategory.Plus (Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u + 1}) ⥤
-      DerivedCategory.Plus (Sheaf (SmallEtale.topology B S hS Z.obj) AddCommGrpCat.{u + 1}) :=
+    DerivedCategory.Plus (Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1}) ⥤
+      DerivedCategory.Plus (Sheaf (SmallEtale.topology B S hS Z.1) AddCommGrpCat.{u + 1}) :=
   (sectionsWithSupportInClosedSubspace B S hS i hi).rightDerivedFunctorPlus
 
 /-- **The higher sections with support `H^q_Z` of Stacks 0A4L**: the `q`-th right derived
@@ -432,8 +432,8 @@ This is the functor whose vanishing on a direct image of an injective sheaf is S
 whose values are the `E_2`-terms of the spectral sequence of Stacks 0A4L. -/
 def higherSectionsWithSupportInClosedSubspace (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) (q : ℤ) :
-    Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u + 1} ⥤
-      Sheaf (SmallEtale.topology B S hS Z.obj) AddCommGrpCat.{u + 1} :=
+    Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1} ⥤
+      Sheaf (SmallEtale.topology B S hS Z.1) AddCommGrpCat.{u + 1} :=
   (sectionsWithSupportInClosedSubspace B S hS i hi).rightDerivedPlus q
 
 end DerivedSheaves
@@ -446,7 +446,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 -- `S`, `i : Z ⟶ X` a closed immersion and `F` an abelian sheaf on the small étale site of `X`.
 example (T : BigFppfOver B S hS) {Z : AlgebraicSpaces B S hS}
     (i : Z ⟶ yonedaSpace B S hS T)
-    (F : Sheaf (SmallEtale.topology B S hS (yonedaSpace B S hS T).obj)
+    (F : Sheaf (SmallEtale.topology B S hS (yonedaSpace B S hS T).1)
       AddCommGrpCat.{u + 1}) (q : ℕ) :
     AddCommGrpCat.{u + 1} :=
   (closedCohomologyWithSupport B S hS i q).obj F
@@ -456,20 +456,20 @@ example (T : BigFppfOver B S hS) {Z : AlgebraicSpaces B S hS}
 -- This records only that the assertion is expressible; nothing here proves it.
 example (T : BigFppfOver B S hS) {Z : AlgebraicSpaces B S hS}
     (i : Z ⟶ yonedaSpace B S hS T) (d : ℕ) : Prop :=
-  ∀ (F : Sheaf (SmallEtale.topology B S hS (yonedaSpace B S hS T).obj)
+  ∀ (F : Sheaf (SmallEtale.topology B S hS (yonedaSpace B S hS T).1)
       AddCommGrpCat.{u + 1}) (q : ℕ), d < q →
     IsZero ((closedCohomologyWithSupport B S hS i q).obj F)
 
 -- The same vanishing with `Z = X` is the conclusion of clause (1), through
 -- `AlgebraicGeometry.Space.cohomologyWithSupportUnivIso`.
 example (T : BigFppfOver B S hS)
-    (F : Sheaf (SmallEtale.topology B S hS (yonedaSpace B S hS T).obj)
+    (F : Sheaf (SmallEtale.topology B S hS (yonedaSpace B S hS T).1)
       AddCommGrpCat.{u + 1}) (q : ℕ)
-    (h : IsZero ((cohomologyWithSupport B S hS (yonedaSpace B S hS T).obj
+    (h : IsZero ((cohomologyWithSupport B S hS (yonedaSpace B S hS T).1
       Set.univ q).obj F)) :
-    IsZero ((smallEtaleCohomology B S hS (yonedaSpace B S hS T).obj q).obj F) :=
+    IsZero ((smallEtaleCohomology B S hS (yonedaSpace B S hS T).1 q).obj F) :=
   h.of_iso ((cohomologyWithSupportUnivIso B S hS
-    (yonedaSpace B S hS T).obj q).symm.app F)
+    (yonedaSpace B S hS T).1 q).symm.app F)
 
 end Usability
 

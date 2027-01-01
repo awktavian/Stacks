@@ -62,13 +62,13 @@ closed immersion `j` and an affine open `U` of its target, a family of sections 
 `definingIdealOfHom j` over `U` exactly when it spans the ideal that `Scheme.Hom.ker j` assigns
 to `U`. -/
 theorem isGeneratedByOn_definingIdealOfHom_iff (j : Z ⟶ X) [IsClosedImmersion j]
-    (U : X.affineOpens) {r : ℕ} (f : Fin r → Γ(X, U.val)) :
-    IsGeneratedByOn X.toRingedSpace (definingIdealOfHom j) U.val f ↔
+    (U : X.affineOpens) {r : ℕ} (f : Fin r → Γ(X, U.1)) :
+    IsGeneratedByOn X.toRingedSpace (definingIdealOfHom j) U.1 f ↔
       j.ker.ideal U = Ideal.span (Set.range f) := by
   refine ⟨fun h => ?_, fun h => ?_⟩
   · rw [← definingIdealOfHom_obj_eq_ker j U]
-    exact obj_self_eq_span_of_isGeneratedByOn U.property f h
-  · exact isGeneratedByOn_definingIdealOfHom_of_ker_app_eq_span j U.property f
+    exact obj_self_eq_span_of_isGeneratedByOn U.2 f h
+  · exact isGeneratedByOn_definingIdealOfHom_of_ker_app_eq_span j U.2 f
       ((j.ker_apply U).symm.trans h)
 
 /-- A quasi-regular immersion into a locally Noetherian scheme is regular. -/

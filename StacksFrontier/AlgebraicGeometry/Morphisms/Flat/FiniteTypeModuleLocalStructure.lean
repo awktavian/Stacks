@@ -2,7 +2,6 @@ module
 
 public import Mathlib.AlgebraicGeometry.Fiber
 public import Mathlib.RingTheory.LocalRing.ResidueField.Fiber
-public import Mathlib.Order.CompactlyGenerated.Basic
 public import StacksFrontier.AlgebraicGeometry.ClosedPushforward.Basic
 public import StacksFrontier.AlgebraicGeometry.CoherentFinite.Basic
 public import StacksFrontier.AlgebraicGeometry.Modules.QuasicoherentPullbackScheme
@@ -70,25 +69,25 @@ private theorem exists_span_le_map_eq {R S : Type*} [CommRing R] [CommRing S]
   classical
   have hc : IsCompactElement (Ideal.map φ I) :=
     (Submodule.fg_iff_compact _).mp (Ideal.fg_of_isNoetherianRing _)
-  have hle : Ideal.map φ I ≤ ⨆ x : I, Ideal.span ({φ x.val} : Set S) := by
+  have hle : Ideal.map φ I ≤ ⨆ x : I, Ideal.span ({φ x.1} : Set S) := by
     rw [show Ideal.map φ I = Ideal.span (φ '' (I : Set R)) by
       rw [← Ideal.map_span φ (I : Set R)]; simp, Ideal.span_le]
     rintro y ⟨x, hx, rfl⟩
     exact Submodule.mem_iSup_of_mem (⟨x, hx⟩ : I) (Ideal.mem_span_singleton_self _)
   obtain ⟨s, hs⟩ :=
-    hc.exists_finset_of_le_iSup _ hle
+    CompleteLattice.IsCompactElement.exists_finset_of_le_iSup (Ideal S) hc _ hle
   have hsub : Ideal.span ((s.image Subtype.val : Finset R) : Set R) ≤ I :=
     Ideal.span_le.mpr fun x hx => by
       obtain ⟨y, _, rfl⟩ := Finset.mem_image.mp hx
-      exact y.property
+      exact y.2
   refine ⟨s.image Subtype.val, hsub, le_antisymm (Ideal.map_mono hsub) ?_⟩
   rw [Ideal.map_span]
   calc
-    Ideal.map φ I ≤ ⨆ x : I, ⨆ (_ : x ∈ s), Ideal.span ({φ x.val} : Set S) := hs
+    Ideal.map φ I ≤ ⨆ x : I, ⨆ (_ : x ∈ s), Ideal.span ({φ x.1} : Set S) := hs
     _ ≤ Ideal.span (φ '' ((s.image Subtype.val : Finset R) : Set R)) := by
       refine iSup_le fun x => iSup_le fun hx => Ideal.span_le.mpr ?_
       rintro _ rfl
-      exact Ideal.subset_span ⟨x.val, Finset.mem_image.mpr ⟨x, hx, rfl⟩, rfl⟩
+      exact Ideal.subset_span ⟨x.1, Finset.mem_image.mpr ⟨x, hx, rfl⟩, rfl⟩
 
 /-- Two ideals of `B` with the same image in the fibre `κ(p) ⊗_A B` are contained in exactly the
 same primes of `B` lying over `p`: such a prime is the contraction of a prime of the fibre, and
@@ -104,7 +103,7 @@ private theorem le_iff_of_map_includeRight_eq {A B : Type*} [CommRing A] [CommRi
   have hQ : ((PrimeSpectrum.preimageEquivFiber A B p ⟨q, hq⟩).asIdeal).comap
       (Algebra.TensorProduct.includeRight
         (R := A) (A := p.asIdeal.ResidueField) (B := B)).toRingHom = q.asIdeal :=
-    congrArg (fun r : (PrimeSpectrum.comap (algebraMap A B) ⁻¹' {p}) => r.val.asIdeal)
+    congrArg (fun r : (PrimeSpectrum.comap (algebraMap A B) ⁻¹' {p}) => r.1.asIdeal)
       ((PrimeSpectrum.preimageEquivFiber A B p).left_inv ⟨q, hq⟩)
   rw [← hQ, ← Ideal.map_le_iff_le_comap, ← Ideal.map_le_iff_le_comap, h]
 
@@ -186,7 +185,7 @@ private theorem smul_eq_zero_of_mem_map_basicOpen [IsAffine X] (F : X.Modules)
   have hjz : j • z = (0 : Γ(F, X.basicOpen g)) :=
     (IsUnit.smul_eq_zero (IsLocalization.map_units Γ(X, X.basicOpen g) u)).mp
       (by rwa [IsScalarTower.algebraMap_smul])
-  change (algebraMap Γ(X, ⊤) Γ(X, X.basicOpen g)) j • z = 0
+  show (algebraMap Γ(X, ⊤) Γ(X, X.basicOpen g)) j • z = 0
   rwa [IsScalarTower.algebraMap_smul]
 
 /-- The kernel of the comorphism of the closed immersion cut out by `J` annihilates a
@@ -220,7 +219,7 @@ private theorem smul_eq_zero_of_app_eq_zero [IsAffine X] (F : X.Modules) [F.IsQu
     rw [F.map_smul (homOfLE hgU)]
     exact smul_eq_zero_of_mem_map_basicOpen F J hJ g _ hmem _
   rw [map_zero]
-  change (TopCat.Presheaf.germ F.presheaf U x hx).hom (a • m) = 0
+  show (TopCat.Presheaf.germ F.presheaf U x hx).hom (a • m) = 0
   rw [← TopCat.Presheaf.germ_res_apply F.presheaf (homOfLE hgU) x hxg (a • m), hres, map_zero]
 
 /-- The image in `X` of the fibre over `s` of a composite `Z ⟶ X ⟶ S` is the part of the fibre

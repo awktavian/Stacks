@@ -100,7 +100,7 @@ private theorem determinantAnnihilatorEquiv_val
     (x : ProjectiveDeterminant.module (R := R) (M := M)) :
     ((TwoTermComplex.determinantAnnihilatorEquiv x :
       ↥(⨅ m : M, LinearMap.ker (LinearMap.mulLeft R (ExteriorAlgebra.ι R m)))) :
-      ExteriorAlgebra R M) = x.val := by
+      ExteriorAlgebra R M) = x.1 := by
   simp [TwoTermComplex.determinantAnnihilatorEquiv]
 
 private theorem determinantMap_val
@@ -110,7 +110,7 @@ private theorem determinantMap_val
     (x : ProjectiveDeterminant.module (R := R) (M := M)) :
     ((ProjectiveDeterminant.map (fun _ => rfl) k x :
       ProjectiveDeterminant.module (R := R) (M := M)) : ExteriorAlgebra R M) =
-      ExteriorAlgebra.map k x.val := by
+      ExteriorAlgebra.map k x.1 := by
   rfl
 
 private theorem determinantMapEquiv_annihilator_val
@@ -190,7 +190,7 @@ private theorem kernelDeterminantEquiv_naturality_of_equiv
         ProjectiveDeterminant.module (R := R) (M := M)) : ExteriorAlgebra R M) := by
     rw [determinantMap_val, kernelDeterminantEquiv_val,
       kernelDeterminantEquiv_val]
-    change ExteriorAlgebra.map k
+    show ExteriorAlgebra.map k
         (γg (eg x ⊗ₜ[R] en y) : ExteriorAlgebra R M) =
       (γf (ef (ProjectiveDeterminant.mapEquiv e x) ⊗ₜ[R] en y) :
         ExteriorAlgebra R M)
@@ -205,10 +205,10 @@ private theorem kernelDeterminantEquiv_naturality_of_equiv
         rw [← AlgHom.comp_apply, ExteriorAlgebra.map_comp_map, hfg, hz])
     rw [hγg, hγf, map_mul]
     congr 1
-    change ExteriorAlgebra.map k
-      (ExteriorAlgebra.map (LinearMap.ker g).subtype x.val) =
+    show ExteriorAlgebra.map k
+      (ExteriorAlgebra.map (LinearMap.ker g).subtype x.1) =
       ExteriorAlgebra.map (LinearMap.ker f).subtype
-        (ExteriorAlgebra.map e x.val)
+        (ExteriorAlgebra.map e x.1)
     have hlin : k.comp (LinearMap.ker g).subtype =
         (LinearMap.ker f).subtype.comp e.toLinearMap := by
       ext t
@@ -230,20 +230,20 @@ private theorem kernel_equiv_of_source_bijective
     ((k.domRestrict (LinearMap.ker g)).codRestrict (LinearMap.ker f))
       (fun x => by
         rw [LinearMap.mem_ker]
-        change f (k x.val) = 0
+        show f (k x.1) = 0
         rw [← LinearMap.comp_apply, hfg]
-        exact x.property)
+        exact x.2)
   have he : Function.Bijective eMap := by
     constructor
     · intro x y hxy
       exact Subtype.ext (hk.1 (congrArg Subtype.val hxy))
     · intro x
-      obtain ⟨y, hy⟩ := hk.2 x.val
+      obtain ⟨y, hy⟩ := hk.2 x.1
       have hyg : y ∈ LinearMap.ker g := by
         rw [LinearMap.mem_ker, ← hfg]
-        change f (k y) = 0
+        show f (k y) = 0
         rw [hy]
-        exact x.property
+        exact x.2
       exact ⟨⟨y, hyg⟩, Subtype.ext hy⟩
   exact ⟨LinearEquiv.ofBijective eMap he, fun _ => rfl⟩
 
@@ -261,8 +261,8 @@ private theorem delta_naturality
     ProjectiveDeterminant.mapEquiv eN (TwoTermComplex.delta g hg x) =
       TwoTermComplex.delta f hf (ProjectiveDeterminant.mapEquiv eM x) := by
   apply Subtype.ext
-  change ExteriorAlgebra.map eN.toLinearMap (ExteriorAlgebra.map g x.val) =
-    ExteriorAlgebra.map f (ExteriorAlgebra.map eM.toLinearMap x.val)
+  show ExteriorAlgebra.map eN.toLinearMap (ExteriorAlgebra.map g x.1) =
+    ExteriorAlgebra.map f (ExteriorAlgebra.map eM.toLinearMap x.1)
   rw [← AlgHom.comp_apply, ExteriorAlgebra.map_comp_map,
     ← AlgHom.comp_apply, ExteriorAlgebra.map_comp_map, hcomm]
 
@@ -332,10 +332,10 @@ private theorem homotopic_isQuasiIso
     simp [b, addHomotopy, TwoTermComplex.Hom.hMinus]
   have hzero : b.hZero = a.hZero := by
     ext x
-    change Submodule.Quotient.mk (b.zero x) = Submodule.Quotient.mk (a.zero x)
+    show Submodule.Quotient.mk (b.zero x) = Submodule.Quotient.mk (a.zero x)
     rw [Submodule.Quotient.eq]
     refine ⟨h x, by simp [b, addHomotopy]⟩
-  change b.IsQuasiIso
+  show b.IsQuasiIso
   rw [TwoTermComplex.Hom.IsQuasiIso, hminus, hzero]
   exact hqa
 
@@ -396,10 +396,10 @@ private theorem determinantEquiv_eq_of_source_bijective
   have hcomm : a.kernelDifferential.comp en.toLinearMap =
       ez.toLinearMap.comp b.kernelDifferential := by
     ext x
-    change K (en x).val = (ez (b.kernelDifferential x)).val
+    show K (en x).1 = (ez (b.kernelDifferential x)).1
     rw [hen x, hez (b.kernelDifferential x)]
-    change K (kn x.val) = kz (K x.val)
-    exact (LinearMap.congr_fun hK x.val).symm
+    show K (kn x.1) = kz (K x.1)
+    exact (LinearMap.congr_fun hK x.1).symm
   have hscalar (φ : TwoTermComplex.determinantLine K)
       (x : ProjectiveDeterminant.module (R := R) (M := K₁)) :
       φ (ProjectiveDeterminant.map (fun _ => rfl) kn x) =
@@ -464,7 +464,7 @@ private theorem homotopy_lift_surjective_of_common_section
       rw [show a.neg (s y) = y from
         congrArg (fun f : L₁ →ₗ[R] L₁ => f y) hs]
     simp only [map_add, hsy]
-    change z + s (h (K z)) + s (((a.neg + h.comp K).comp s) y) = x
+    show z + s (h (K z)) + s (((a.neg + h.comp K).comp s) y) = x
     rw [hy, add_assoc, ← map_add]
     dsimp [z]
     abel_nf
@@ -621,7 +621,7 @@ private theorem isQuasiIso_fst_prod_id
     { neg := LinearMap.fst R K₁ T
       zero := LinearMap.fst R K₀ T
       comm := by ext x <;> rfl }
-  change p.IsQuasiIso
+  show p.IsQuasiIso
   constructor
   · constructor
     · intro x y hxy
@@ -629,7 +629,7 @@ private theorem isQuasiIso_fst_prod_id
         ((congrArg Prod.snd x.property).trans (congrArg Prod.snd y.property).symm))
     · intro x
       refine ⟨⟨(x.val, 0), ?_⟩, ?_⟩
-      · change (K x.val, (0 : T)) = 0
+      · show (K x.val, (0 : T)) = 0
         simp
       · rfl
   · constructor
@@ -818,11 +818,10 @@ public theorem determinantEquiv_eq_of_homotopic_surjections
       _ = _ := by
         rw [hDq sb]
         exact hcB.symm
-  -- Cancel `Dp.equiv` on the left: comparing the two composites pointwise makes the unifier
-  -- unfold the determinant equivalences themselves.
-  have key := congrArg (Dp.equiv.symm.trans ·) hcomp
-  simp only [LinearEquiv.symm_trans_cancel_left] at key
-  exact key
+  apply LinearEquiv.ext
+  intro x
+  obtain ⟨y, rfl⟩ := Dp.equiv.surjective x
+  exact congrArg (fun e => e y) hcomp
 
 end
 

@@ -71,12 +71,12 @@ variable {B : BigEtaleSite.{u}} {ℓ : ℕ} [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 
 /-- **The Gysin input of `R² g_!` from its Gysin morphism** (Weil II 1.5 and 3.3, for the
@@ -97,37 +97,37 @@ theorem LAdicSheaf.higherDirectImageTopGysinInput_of_gysinMorphismInput
   classical
   intro k _ _ p n _ _ hcard hℓ U W _ _ _ g _ _ _ _ _ fW _ _ _ hW hU
   have : IrreducibleSpace (B.inclusion.obj W) := hW
-  have : IsReduced (B.inclusion.obj W) := ‹IsReduced W.obj›
+  have : IsReduced (B.inclusion.obj W) := ‹IsReduced W.1›
   have : AlgebraicGeometry.IsIntegral (B.inclusion.obj W) :=
     isIntegral_of_irreducibleSpace_of_isReduced _
-  have : AlgebraicGeometry.IsIntegral W.obj := ‹AlgebraicGeometry.IsIntegral (B.inclusion.obj W)›
-  have hNW : IsNoetherian (B.inclusion.obj W) := ‹IsNoetherian W.obj›
+  have : AlgebraicGeometry.IsIntegral W.1 := ‹AlgebraicGeometry.IsIntegral (B.inclusion.obj W)›
+  have hNW : IsNoetherian (B.inclusion.obj W) := ‹IsNoetherian W.1›
   have : IsLocallyNoetherian (B.inclusion.obj W) := hNW.toIsLocallyNoetherian
   obtain ⟨Wa, S, hWa, hSfin, hdiv⟩ := exists_etale_divisor_pullback_of_smoothOfRelativeDimension_one
-    (B.inclusion.map g) k p fW (Classical.arbitrary U.obj)
+    (B.inclusion.map g) k p fW (Classical.arbitrary U.1)
   -- the divisor over each point, and the residue degrees
-  let Zs : W.obj → Set (closedPoints U.obj) := fun w =>
-    {z | z.val ∈ S ∧ (B.inclusion.map g).base z.val = w}
+  let Zs : W.1 → Set (closedPoints U.1) := fun w =>
+    {z | z.1 ∈ S ∧ (B.inclusion.map g).base z.1 = w}
   have hZs : ∀ w, (Zs w).Finite := fun w =>
     Set.Finite.preimage Subtype.val_injective.injOn (hSfin w)
-  refine ⟨fun w => (hZs w).toFinset, fun z => liftResidueDegree (B.inclusion.map g) z.val,
+  refine ⟨fun w => (hZs w).toFinset, fun z => liftResidueDegree (B.inclusion.map g) z.1,
     fun w z hz => ((hZs w).mem_toFinset.mp hz).2, fun G hG => ?_⟩
   -- the open `V`: the divisor's open, the smooth locus of `W` over `k`, and the lisse locus
   obtain ⟨V₃, j₃, ho₃, hn₃, h₃⟩ :=
-    hL U W g G hG ⟨(B.inclusion.map g).base (Classical.arbitrary U.obj)⟩
+    hL U W g G hG ⟨(B.inclusion.map g).base (Classical.arbitrary U.1)⟩
   let O : (B.inclusion.obj W).Opens :=
     Wa ⊓ fW.smoothLocus ⊓ (B.inclusion.map j₃).opensRange
-  have hOB : B.Contains O.toScheme := (Scheme.size_le_of_isOpenImmersion O.ι).trans_lt W.property
+  have hOB : B.Contains O.toScheme := (Scheme.size_le_of_isOpenImmersion O.ι).trans_lt W.2
   let V : B.Scheme := B.obj O.toScheme hOB
   let jV : V ⟶ W := ObjectProperty.homMk O.ι
   have hjV : B.inclusion.map jV = O.ι := rfl
-  have hVne : Nonempty V.obj := by
-    have hsm : (fW.smoothLocus : Set W.obj).Nonempty :=
+  have hVne : Nonempty V.1 := by
+    have hsm : (fW.smoothLocus : Set W.1).Nonempty :=
       ⟨_, fW.genericPoint_mem_smoothLocus_of_perfectField⟩
     obtain ⟨w, hw⟩ := nonempty_preirreducible_inter
       ((Wa ⊓ fW.smoothLocus).isOpen) ((B.inclusion.map j₃).opensRange.isOpen)
       (nonempty_preirreducible_inter Wa.isOpen fW.smoothLocus.isOpen hWa hsm)
-      ⟨_, (Classical.arbitrary V₃.obj), rfl⟩
+      ⟨_, (Classical.arbitrary V₃.1), rfl⟩
     exact ⟨⟨w, hw⟩⟩
   refine ⟨V, jV, inferInstanceAs (IsOpenImmersion O.ι), hVne, ?_⟩
   intro V' U' _ _ jV' jU g' _ _ _ jg' hjV' hpb fV' _
@@ -158,14 +158,14 @@ theorem LAdicSheaf.higherDirectImageTopGysinInput_of_gysinMorphismInput
     (B.inclusion.map jU) (B.inclusion.map g') (fun _ hx => (hrangeO hx).1.1) hpb
   have := hcl
   have hZB : B.Contains Z' :=
-    (Scheme.size_le_of_locallyOfFiniteType_of_quasiCompact i').trans_lt U'.property
+    (Scheme.size_le_of_locallyOfFiniteType_of_quasiCompact i').trans_lt U'.2
   let ZB : B.Scheme := B.obj Z' hZB
   let iB : ZB ⟶ U' := ObjectProperty.homMk i'
   have : IsClosedImmersion (B.inclusion.map iB) := hcl
   have : IsFinite (B.inclusion.map (iB ≫ g')) := hfin
   have : AlgebraicGeometry.Etale (B.inclusion.map (iB ≫ g')) := het
-  have : IsNoetherian ZB.obj := by
-    have hNU' : IsNoetherian (B.inclusion.obj U') := ‹IsNoetherian U'.obj›
+  have : IsNoetherian ZB.1 := by
+    have hNU' : IsNoetherian (B.inclusion.obj U') := ‹IsNoetherian U'.1›
     have : IsLocallyNoetherian (B.inclusion.obj U') := hNU'.toIsLocallyNoetherian
     have : CompactSpace (B.inclusion.obj U') := hNU'.toCompactSpace
     have : IsLocallyNoetherian Z' := LocallyOfFiniteType.isLocallyNoetherian i'
@@ -178,7 +178,7 @@ theorem LAdicSheaf.higherDirectImageTopGysinInput_of_gysinMorphismInput
   have : IsAffineHom (B.inclusion.map g') :=
     MorphismProperty.of_isPullback (P := @IsAffineHom) hpb inferInstance
   -- `V'` is smooth over `k`
-  let fVs : V'.obj ⟶ Spec (.of k) := B.inclusion.map (jV' ≫ jV) ≫ fW
+  let fVs : V'.1 ⟶ Spec (.of k) := B.inclusion.map (jV' ≫ jV) ≫ fW
   have : Smooth fVs := by
     rw [← Scheme.Hom.smoothLocus_eq_top_iff, ← Scheme.Hom.preimage_smoothLocus_eq]
     refine top_le_iff.mp fun x _ => ?_
@@ -190,27 +190,27 @@ theorem LAdicSheaf.higherDirectImageTopGysinInput_of_gysinMorphismInput
   obtain ⟨A, φ, hA, hsurj, htr⟩ := hM k p n hcard hℓ U' V' ZB g' jg' iB (iB ≫ g') rfl f hZf
     (fun Ω _ _ w C hC hxy => hfib Ω w C hC hxy) fVs (LAdicSheaf.inverseImage jU G) hGl hR2
   -- the kernel
-  by_cases hV' : Nonempty V'.obj
+  by_cases hV' : Nonempty V'.1
   swap
-  · exact ⟨_, hR2, fun w => (hV' ⟨w.val⟩).elim⟩
+  · exact ⟨_, hR2, fun w => (hV' ⟨w.1⟩).elim⟩
   have : Nonempty (B.inclusion.obj V') := hV'
-  have : IrreducibleSpace V'.obj :=
+  have : IrreducibleSpace V'.1 :=
     (B.inclusion.map (jV' ≫ jV)).isOpenEmbedding.irreducibleSpace
   obtain ⟨K, hK, hKtr⟩ := LAdicSheaf.exists_isLisse_trace_rationalStalkFrobenius_pow_eq_add
     B V' ℓ fVs hA hR2 φ hsurj
   refine ⟨K, hK, fun w m hm => ?_⟩
   obtain ⟨e, rfl⟩ : ∃ e, m = e + 1 := ⟨m - 1, by omega⟩
-  have hwfin : Finite (V'.obj.residueField w.val) := finite_residueField fVs w.val w.property
-  have : Finite ((B.inclusion.obj V').residueField w.val) := hwfin
+  have hwfin : Finite (V'.1.residueField w.1) := finite_residueField fVs w.1 w.2
+  have : Finite ((B.inclusion.obj V').residueField w.1) := hwfin
   -- the points of `Z'` over `w` are those of the divisor over the image of `w`
   have : JacobsonSpace (B.inclusion.obj U) :=
     LocallyOfFiniteType.jacobsonSpace (B.inclusion.map g ≫ fW)
-  have hclosed : ∀ x : ZB.obj, (B.inclusion.map (iB ≫ g')).base x = w.val →
-      (B.inclusion.map jU).base (i'.base x) ∈ closedPoints U.obj := by
+  have hclosed : ∀ x : ZB.1, (B.inclusion.map (iB ≫ g')).base x = w.1 →
+      (B.inclusion.map jU).base (i'.base x) ∈ closedPoints U.1 := by
     intro x hx
-    have h1 : IsClosed ({x} : Set ZB.obj) :=
+    have h1 : IsClosed ({x} : Set ZB.1) :=
       Stacks.Curves.isClosed_singleton_of_quasiFinite_preimage (B.inclusion.map (iB ≫ g')) x
-        (by rw [hx]; exact w.property)
+        (by rw [hx]; exact w.2)
     have h2 : IsClosed ({i'.base x} : Set (B.inclusion.obj U')) := by
       have := i'.isClosedEmbedding.isClosedMap _ h1
       rwa [Set.image_singleton] at this
@@ -218,29 +218,28 @@ theorem LAdicSheaf.higherDirectImageTopGysinInput_of_gysinMorphismInput
     have h4 : i'.base x ∈ closedPoints (B.inclusion.obj U') := h2
     rw [← h3] at h4
     exact h4
-  have hcardw : Nat.card ((B.inclusion.obj V').residueField w.val) =
-      Nat.card ((B.inclusion.obj W).residueField ((B.inclusion.map (jV' ≫ jV)).base w.val)) :=
+  have hcardw : Nat.card ((B.inclusion.obj V').residueField w.1) =
+      Nat.card ((B.inclusion.obj W).residueField ((B.inclusion.map (jV' ≫ jV)).base w.1)) :=
     (Nat.card_eq_of_bijective _
-      (ConcreteCategory.bijective_of_isIso
-          ((B.inclusion.map (jV' ≫ jV)).residueFieldMap w.val))).symm
-  have hone : 1 < Nat.card ((B.inclusion.obj V').residueField w.val) := Finite.one_lt_card
+      (ConcreteCategory.bijective_of_isIso ((B.inclusion.map (jV' ≫ jV)).residueFieldMap w.1))).symm
+  have hone : 1 < Nat.card ((B.inclusion.obj V').residueField w.1) := Finite.one_lt_card
   have hKw := hKtr w (e + 1)
   have hAw := htr hF w (e + 1) (by omega)
-  rw [LAdicSheaf.trace_rationalStalkFrobenius_directImage_pow_eq_sum (iB ≫ g') w.val _ hF e]
+  rw [LAdicSheaf.trace_rationalStalkFrobenius_directImage_pow_eq_sum (iB ≫ g') w.1 _ hF e]
     at hAw
   refine hKw.symm.trans (hAw.trans ?_)
   congr 1
   refine Finset.sum_bij (fun x hx => ⟨(B.inclusion.map jU).base (i'.base x),
-      hclosed x ((mem_geometricLiftPoints_iff (iB ≫ g') w.val x).1 hx)⟩) ?_ ?_ ?_ ?_
+      hclosed x ((mem_geometricLiftPoints_iff (iB ≫ g') w.1 x).1 hx)⟩) ?_ ?_ ?_ ?_
   · -- the image lies in the divisor over the image of `w`
     intro x hx
-    have hxw := (mem_geometricLiftPoints_iff (iB ≫ g') w.val x).1 hx
+    have hxw := (mem_geometricLiftPoints_iff (iB ≫ g') w.1 x).1 hx
     refine (hZs _).mem_toFinset.mpr ⟨?_, ?_⟩
-    · change (B.inclusion.map jU).base (i'.base x) ∈ S
+    · show (B.inclusion.map jU).base (i'.base x) ∈ S
       have : i'.base x ∈ Set.range i'.base := ⟨x, rfl⟩
       rw [hZS] at this
       exact this
-    · change (B.inclusion.map g).base ((B.inclusion.map jU).base (i'.base x)) = _
+    · show (B.inclusion.map g).base ((B.inclusion.map jU).base (i'.base x)) = _
       rw [← Scheme.Hom.comp_apply, hpb.w, Scheme.Hom.comp_apply]
       congr 1
   · -- injectivity
@@ -252,26 +251,26 @@ theorem LAdicSheaf.higherDirectImageTopGysinInput_of_gysinMorphismInput
     obtain ⟨hzS, hzw⟩ := (hZs _).mem_toFinset.mp hz
     have : HasPullback (B.inclusion.map g) (B.inclusion.map (jV' ≫ jV)) := inferInstance
     obtain ⟨y₀, hy₀1, hy₀2⟩ := Scheme.Pullback.exists_preimage_pullback (f := B.inclusion.map g)
-      (g := B.inclusion.map (jV' ≫ jV)) z.val w.val hzw
+      (g := B.inclusion.map (jV' ≫ jV)) z.1 w.1 hzw
     let y : B.inclusion.obj U' := hpb.isoPullback.inv.base y₀
-    have hy1 : (B.inclusion.map jU).base y = z.val := by
+    have hy1 : (B.inclusion.map jU).base y = z.1 := by
       rw [← hy₀1, ← hpb.isoPullback_inv_fst]
       rfl
-    have hy2 : (B.inclusion.map g').base y = w.val := by
+    have hy2 : (B.inclusion.map g').base y = w.1 := by
       rw [← hy₀2, ← hpb.isoPullback_inv_snd]
       rfl
     have hyS : y ∈ (B.inclusion.map jU).base ⁻¹' S := by
       rw [Set.mem_preimage, hy1]; exact hzS
     rw [← hZS] at hyS
     obtain ⟨x, hxy⟩ := hyS
-    refine ⟨x, (mem_geometricLiftPoints_iff (iB ≫ g') w.val x).2 ?_, Subtype.ext ?_⟩
-    · change (B.inclusion.map g').base (i'.base x) = w.val
+    refine ⟨x, (mem_geometricLiftPoints_iff (iB ≫ g') w.1 x).2 ?_, Subtype.ext ?_⟩
+    · show (B.inclusion.map g').base (i'.base x) = w.1
       rw [hxy]; exact hy2
-    · change (B.inclusion.map jU).base (i'.base x) = z.val
+    · show (B.inclusion.map jU).base (i'.base x) = z.1
       rw [hxy]; exact hy1
   · -- the summands agree
     intro x hx
-    have hxw := (mem_geometricLiftPoints_iff (iB ≫ g') w.val x).1 hx
+    have hxw := (mem_geometricLiftPoints_iff (iB ≫ g') w.1 x).1 hx
     rw [dite_eq_left hxw]
     have hxfin : Finite ((B.inclusion.obj ZB).residueField x) :=
       finite_residueField_of_base_eq (iB ≫ g') x hxw
@@ -297,14 +296,14 @@ theorem LAdicSheaf.higherDirectImageTopGysinInput_of_gysinMorphismInput
       have e2 := natCard_residueField_eq_pow_liftResidueDegree (B.inclusion.map g)
         ((B.inclusion.map jU).base (i'.base x)) hzfin
       have hgz : (B.inclusion.map g).base ((B.inclusion.map jU).base (i'.base x)) =
-          (B.inclusion.map (jV' ≫ jV)).base w.val := by
+          (B.inclusion.map (jV' ≫ jV)).base w.1 := by
         rw [← Scheme.Hom.comp_apply, hpb.w, Scheme.Hom.comp_apply, ← hxw]
         rfl
       rw [hxw] at e1
       rw [hgz] at e2
-      have key : Nat.card ((B.inclusion.obj V').residueField w.val) ^
+      have key : Nat.card ((B.inclusion.obj V').residueField w.1) ^
             liftResidueDegree (B.inclusion.map (iB ≫ g')) x =
-          Nat.card ((B.inclusion.obj V').residueField w.val) ^
+          Nat.card ((B.inclusion.obj V').residueField w.1) ^
             liftResidueDegree (B.inclusion.map g) ((B.inclusion.map jU).base (i'.base x)) := by
         refine e1.symm.trans (hc1.trans (hc2.trans (e2.trans ?_)))
         rw [hcardw]
@@ -325,7 +324,7 @@ theorem LAdicSheaf.higherDirectImageTopGysinInput_of_gysinMorphismInput
         zero_add, one_mul]
       exact LAdicSheaf.trace_rationalStalkFrobenius_inverseImage_pow U ℓ jU G (i'.base x) hyfin
         hzfin 0 (by rw [zero_add, pow_one]; exact hc2) hN |>.trans (by rw [zero_add, one_mul])
-    change (if liftResidueDegree (B.inclusion.map (iB ≫ g')) x ∣ e + 1 then _ else _) =
+    show (if liftResidueDegree (B.inclusion.map (iB ≫ g')) x ∣ e + 1 then _ else _) =
       if liftResidueDegree (B.inclusion.map g) ((B.inclusion.map jU).base (i'.base x)) ∣ e + 1
       then _ else _
     rw [hd]
@@ -334,7 +333,7 @@ theorem LAdicSheaf.higherDirectImageTopGysinInput_of_gysinMorphismInput
       have hpos : 0 < liftResidueDegree (B.inclusion.map g)
           ((B.inclusion.map jU).base (i'.base x)) := by
         rw [← hd]
-        have : Finite (V'.obj.residueField ((B.inclusion.map (iB ≫ g')).base x)) := by
+        have : Finite (V'.1.residueField ((B.inclusion.map (iB ≫ g')).base x)) := by
           rw [hxw]; exact hwfin
         exact liftResidueDegree_pos (iB ≫ g') x
       exact htrx _ (Nat.div_pos (Nat.le_of_dvd (by omega) hdvd) hpos)

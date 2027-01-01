@@ -85,7 +85,7 @@ def overEtaleEquivalence : Over W ≌ W.left.Etale where
   unitIso := NatIso.ofComponents (fun V ↦ Over.isoMk
     (MorphismProperty.Over.isoMk (Iso.refl _) (by
       change 𝟙 _ ≫ (V.hom.left ≫ W.hom) = V.left.hom
-      simp)) (by
+      simpa using V.hom.w)) (by
         apply MorphismProperty.Comma.Hom.ext
         · change 𝟙 _ ≫ V.hom.left = V.hom.left
           simp
@@ -317,7 +317,7 @@ lemma bijective_homOpComplexStageπ (m : ℤ) :
       homOpComplexStageπ W L K x s) := by
   let E := (sheafSections X.smallEtaleTopology (ModuleCat.{max (u + 1) u} Λᵐᵒᵖ)).obj (op W)
   let f := fun x : HomOpIndex m =>
-    homOpSheaf X.smallEtaleTopology (L.X x.val.1) ((zmodForgetComplex K).X x.val.2)
+    homOpSheaf X.smallEtaleTopology (L.X x.1.1) ((zmodForgetComplex K).X x.1.2)
   have : PreservesLimit (Discrete.functor f) E :=
     preservesLimit_of_natIso _
       (sheafSectionsNatIsoEvaluation X.smallEtaleTopology (ModuleCat.{max (u + 1) u} Λᵐᵒᵖ)
@@ -331,7 +331,7 @@ lemma bijective_homOpComplexStageπ (m : ℤ) :
     have h1 := ModuleCat.piIsoPi_hom_ker_subtype_apply.{0, 0, max (u + 1) u}
       (fun x => E.obj (f x)) x ((piComparison E f) s)
     simp only at h1
-    change ((ModuleCat.piIsoPi.{0, 0, max (u + 1) u} (fun x => E.obj (f x))).hom
+    show ((ModuleCat.piIsoPi.{0, 0, max (u + 1) u} (fun x => E.obj (f x))).hom
       ((piComparison E f) s)) x = _
     rw [h1, ← ConcreteCategory.comp_apply, piComparison_comp_π]
   refine ⟨fun s t h => hb.1 (funext fun x => (key s x).trans ((congrFun h x).trans
@@ -345,8 +345,8 @@ def stageCochain (m : ℤ) :
     (homOpComplexX X.smallEtaleTopology L (zmodForgetComplex K) m).obj.obj (op W) →+
       Cochain (stageComplex W ψ L) (stageZModComplex W K) m where
   toFun s := Cochain.mk fun p q hpq =>
-    stageSectionHomPQ W ψ L K (⟨(p, q), hpq⟩ : HomOpIndex m).val.1
-      (⟨(p, q), hpq⟩ : HomOpIndex m).val.2 (homOpComplexStageπ W L K ⟨(p, q), hpq⟩ s)
+    stageSectionHomPQ W ψ L K (⟨(p, q), hpq⟩ : HomOpIndex m).1.1
+      (⟨(p, q), hpq⟩ : HomOpIndex m).1.2 (homOpComplexStageπ W L K ⟨(p, q), hpq⟩ s)
   map_zero' := Cochain.ext _ _ fun p q hpq => by
     have h0 : homOpComplexStageπ W L K ⟨(p, q), hpq⟩ 0 = 0 := map_zero _
     rw [Cochain.mk_v, Cochain.zero_v, h0, map_zero]
@@ -362,8 +362,8 @@ lemma stageCochain_v (m : ℤ)
     (s : (homOpComplexX X.smallEtaleTopology L (zmodForgetComplex K) m).obj.obj (op W))
     (p q : ℤ) (hpq : p + m = q) :
     (stageCochain W ψ L K m s).v p q hpq =
-      stageSectionHomPQ W ψ L K (⟨(p, q), hpq⟩ : HomOpIndex m).val.1
-        (⟨(p, q), hpq⟩ : HomOpIndex m).val.2 (homOpComplexStageπ W L K ⟨(p, q), hpq⟩ s) :=
+      stageSectionHomPQ W ψ L K (⟨(p, q), hpq⟩ : HomOpIndex m).1.1
+        (⟨(p, q), hpq⟩ : HomOpIndex m).1.2 (homOpComplexStageπ W L K ⟨(p, q), hpq⟩ s) :=
   rfl
 
 /-- **Sections over `W` of `ℋom^m_ℤ(L, M)` are the degree-`m` cochains `L|_W ⟶ K|_W`**:
@@ -375,7 +375,7 @@ lemma bijective_stageCochain (m : ℤ) : Function.Bijective (stageCochain W ψ L
     refine (bijective_stageSectionHomPQ W ψ L K _ _).1 ?_
     exact congrArg (fun c : Cochain _ _ m => c.v p q hpq) h
   · choose t ht using fun x : HomOpIndex m =>
-      (bijective_stageSectionHomPQ W ψ L K x.val.1 x.val.2).2 (z.v x.val.1 x.val.2 x.property)
+      (bijective_stageSectionHomPQ W ψ L K x.1.1 x.1.2).2 (z.v x.1.1 x.1.2 x.2)
     obtain ⟨s, hs⟩ := (bijective_homOpComplexStageπ W L K m).2 t
     refine ⟨s, Cochain.ext _ _ fun p q hpq => ?_⟩
     rw [stageCochain_v]

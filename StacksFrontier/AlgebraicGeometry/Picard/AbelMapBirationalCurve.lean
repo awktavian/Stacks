@@ -52,9 +52,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {Pd W : BigFppfOver B S hS} (RQ : Q.toFunctor.RepresentableBy Pd)
   (RF : F.toFunctor.RepresentableBy W) (U : Pd.left.obj.Opens)
   (hU : ∀ {T : BigFppfOver B S hS} (m : T ⟶ Pd),
-    (RQ.homEquiv m).val ∈ F.obj (op T) ↔
+    (RQ.homEquiv m).1 ∈ F.obj (op T) ↔
       ∀ t, (BigFppfOver.toScheme B S hS).map m t ∈ U)
-  (j : W ⟶ Pd) (hj : (RQ.homEquiv j).val = (RF.homEquiv (𝟙 W)).val)
+  (j : W ⟶ Pd) (hj : (RQ.homEquiv j).1 = (RF.homEquiv (𝟙 W)).1)
 
 include hU hj in
 /-- **Two representing objects of one subfunctor are identified.** If `Q` is represented by `Pd`,
@@ -66,16 +66,16 @@ theorem exists_isIso_comp_openSubHom :
       IsIso a ∧ a ≫ BigFppfOver.openSubHom B S hS Pd U = j := by
   have hjU : Set.range ⇑((BigFppfOver.toScheme B S hS).map j) ⊆ (U : Set Pd.left.obj) := by
     rintro _ ⟨t, rfl⟩
-    exact (hU j).1 (hj ▸ (RF.homEquiv (𝟙 W)).property) t
+    exact (hU j).1 (hj ▸ (RF.homEquiv (𝟙 W)).2) t
   let ιU := BigFppfOver.openSubHom B S hS Pd U
   let a := AlgebraicGeometry.Space.openSubObjLift B S hS Pd U j hjU
   have ha : a ≫ ιU = j := AlgebraicGeometry.Space.openSubObjLift_comp_openSubHom B S hS Pd U j hjU
-  have hιU : (RQ.homEquiv ιU).val ∈ F.obj (op (BigFppfOver.openSubObj B S hS Pd U)) := by
+  have hιU : (RQ.homEquiv ιU).1 ∈ F.obj (op (BigFppfOver.openSubObj B S hS Pd U)) := by
     refine (hU ιU).2 fun t => ?_
     rw [AlgebraicGeometry.Space.openSubHom_toScheme]
     exact opens_ι_apply_mem U t
   let b : BigFppfOver.openSubObj B S hS Pd U ⟶ W := RF.homEquiv.symm ⟨_, hιU⟩
-  have hb : (RF.homEquiv b).val = (RQ.homEquiv ιU).val :=
+  have hb : (RF.homEquiv b).1 = (RQ.homEquiv ιU).1 :=
     congrArg Subtype.val (RF.homEquiv.apply_symm_apply ⟨_, hιU⟩)
   have hmono : Mono ιU := AlgebraicGeometry.Space.mono_openSubHom B S hS Pd U
   have h1 : b ≫ a = 𝟙 _ := by
@@ -83,14 +83,14 @@ theorem exists_isIso_comp_openSubHom :
     apply RQ.homEquiv.injective
     apply Subtype.ext
     rw [RQ.homEquiv_comp, ← hb]
-    change G.map b.op (RQ.homEquiv j).val = _
+    show G.map b.op (RQ.homEquiv j).1 = _
     rw [hj, ← Category.comp_id b, RF.homEquiv_comp]
     rfl
   have h2 : a ≫ b = 𝟙 _ := by
     apply RF.homEquiv.injective
     apply Subtype.ext
     rw [RF.homEquiv_comp]
-    change G.map a.op (RF.homEquiv b).val = _
+    show G.map a.op (RF.homEquiv b).1 = _
     rw [hb, ← hj, ← ha]
     rw [RQ.homEquiv_comp]
     rfl
@@ -106,12 +106,12 @@ theorem exists_isIso_comp_openSubHom' {B : BigFppfSite.{u}} {S : Scheme.{u}}
     (RF : F.toFunctor.RepresentableBy W) (U : P.left.obj.Opens)
     (hU : ∀ {T : BigFppfOver B S hS} (m : T ⟶ P),
       RG.homEquiv m ∈ F.obj (op T) ↔ ∀ t, (BigFppfOver.toScheme B S hS).map m t ∈ U)
-    (j : W ⟶ P) (hj : RG.homEquiv j = (RF.homEquiv (𝟙 W)).val) :
+    (j : W ⟶ P) (hj : RG.homEquiv j = (RF.homEquiv (𝟙 W)).1) :
     ∃ a : W ⟶ BigFppfOver.openSubObj B S hS P U,
       IsIso a ∧ a ≫ BigFppfOver.openSubHom B S hS P U = j := by
   let RQ : (⊤ : Subfunctor G).toFunctor.RepresentableBy P :=
     { homEquiv := RG.homEquiv.trans
-        { toFun := fun z => ⟨z, trivial⟩, invFun := fun z => z.val,
+        { toFun := fun z => ⟨z, trivial⟩, invFun := fun z => z.1,
           left_inv := fun _ => rfl, right_inv := fun _ => rfl }
       homEquiv_comp := fun g a => Subtype.ext (RG.homEquiv_comp g a) }
   exact exists_isIso_comp_openSubHom ⊤ F RQ RF U hU j hj
@@ -142,27 +142,27 @@ theorem isOpenImmersion_normalizedOpen_ι_comp_curveAbelMap :
   let F := curveNormalized B hX hk f σ hσ
   let RF := normalizedRepresentableBy B hX hk f σ hσ H hH
   let Pd := picardSchemeDegreeComponent B hX hk f σ hσ d
-  let ξ := (RQ.homEquiv (𝟙 Pd)).val
+  let ξ := (RQ.homEquiv (𝟙 Pd)).1
   let U := normalizedLocus B hX hk f σ hσ (isIso_c_of_isCurve B hX hk f σ hσ)
     (topologicalKrullDim_le_one_of_isCurve B hX hk f) Pd ξ
   let j := BigFppfOver.openSubHom B _ hk H (normalizedOpen B hX hk f σ hσ H hH) ≫
     curveAbelMap B hX hk f σ hσ H hH
   have hU : ∀ {T : BigFppfOver B (Spec (.of k)) hk} (m : T ⟶ Pd),
-      (RQ.homEquiv m).val ∈ F.obj (op T) ↔
+      (RQ.homEquiv m).1 ∈ F.obj (op T) ↔
         ∀ t, (BigFppfOver.toScheme B (Spec (.of k)) hk).map m t ∈ U := by
     intro T m
-    have e : (RQ.homEquiv m).val = (picardFunctor B hX hk f).map m.op ξ := by
+    have e : (RQ.homEquiv m).1 = (picardFunctor B hX hk f).map m.op ξ := by
       rw [← Category.comp_id m, RQ.homEquiv_comp]
       rfl
     rw [e]
     exact map_mem_normalizedSubfunctor_iff B hX hk f σ hσ (isIso_c_of_isCurve B hX hk f σ hσ)
       (topologicalKrullDim_le_one_of_isCurve B hX hk f) m ξ
-  have hj : (RQ.homEquiv j).val = (RF.homEquiv (𝟙 _)).val := by
+  have hj : (RQ.homEquiv j).1 = (RF.homEquiv (𝟙 _)).1 := by
     have h := homEquiv_comp_abelMap B hX hk f
       (isDegreeComponent_degreeSubfunctor B hX hk f σ hσ d) H hH RQ
       (BigFppfOver.openSubHom B _ hk H (normalizedOpen B hX hk f σ hσ H hH))
     refine (congrArg Subtype.val h).trans ?_
-    change familyClass B hX hk f _ _ = (picardFunctor B hX hk f).map
+    show familyClass B hX hk f _ _ = (picardFunctor B hX hk f).map
       (𝟙 _ ≫ BigFppfOver.openSubHom B _ hk H _).op (universalClass B hX hk f H hH)
     rw [Category.id_comp]
     exact familyClass_family B hX hk f H hH _
@@ -274,7 +274,7 @@ theorem exists_cover_iso_normalizedOpen (htw : TwistToNormalized B hX hk f)
       picardHomEquiv_eq_map B hX hk f m]
     exact map_mem_translateSubfunctor_iff B hX hk f σ hσ hOiso hdim g m ξ
   obtain ⟨a, ha, -⟩ := exists_isIso_comp_openSubHom' _ RG RF (Ug g) hU
-    (RG.homEquiv.symm (RF.homEquiv (𝟙 _)).val) (RG.homEquiv.apply_symm_apply _)
+    (RG.homEquiv.symm (RF.homEquiv (𝟙 _)).1) (RG.homEquiv.apply_symm_apply _)
   exact ⟨asIso ((BigFppfOver.toScheme B _ hk).map a),
     congrArg (fun z => B.inclusion.map z) (Over.w a)⟩
 
@@ -324,7 +324,7 @@ include σ hσ in
 theorem locallyOfFiniteType_picardDegreeComponent (htw : TwistToNormalized B hX hk f) (d : ℤ) :
     LocallyOfFiniteType (B.inclusion.map (picardSchemeDegreeComponent B hX hk f σ hσ d).hom) := by
   have := locallyOfFiniteType_picardScheme B hX hk f σ hσ htw
-  change LocallyOfFiniteType (B.inclusion.map
+  show LocallyOfFiniteType (B.inclusion.map
     (degreeLocusHom B hX hk f σ hσ d ≫ (picardSchemeOver B hX hk f).hom))
   rw [Functor.map_comp, inclusion_map_degreeLocusHom]
   infer_instance

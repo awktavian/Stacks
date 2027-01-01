@@ -317,24 +317,24 @@ theorem hasPropertyOnSomeSmoothDiagram_flatBaseChange_of_representable
         (StacksRepresentableCFG.EquivalenceOver.refl _) E.snd) :=
     isFlat_representingMap_snd_of_isTwoFibreProduct B S hS c hV b E hE V₁ hV₁ eE
       (StacksRepresentableCFG.EquivalenceOver.refl _) hcflat
-  have hMorRep : IsRepresentableByAlgebraicSpaces B S hS (associatedMap B S hS h).val.hom :=
+  have hMorRep : IsRepresentableByAlgebraicSpaces B S hS (associatedMap B S hS h).1.hom :=
     isRepresentableByAlgebraicSpaces_of_isRepresentableByAlgebraicSpace B S hS
-      (associatedMap B S hS h).val
+      (associatedMap B S hS h).1
       (isRepresentableByAlgebraicSpace_fibredCategory B S hS U hU)
       (isRepresentableByAlgebraicSpace_fibredCategory B S hS V hV)
-  set F' := twoFibreProductSquare.{u, u, u + 1, u + 1} E.snd (associatedMap B S hS h).val
+  set F' := twoFibreProductSquare.{u, u, u + 1, u + 1} E.snd (associatedMap B S hS h).1
     with hF'def
   obtain ⟨A, hA, ⟨eA⟩⟩ := isRepresentableByAlgebraicSpace_twoFibreProduct B S hS
     (fibredCategory B S hS V) E.pt (fibredCategory B S hS U) E.snd.hom
-    (associatedMap B S hS h).val.hom hMorRep ⟨V₁, hV₁, ⟨eE⟩⟩
+    (associatedMap B S hS h).1.hom hMorRep ⟨V₁, hV₁, ⟨eE⟩⟩
   have hFib : (twoFibreProductStructureFunctor B S hS E.pt (fibredCategory B S hS U)
-      (fibredCategory B S hS V) E.snd (associatedMap B S hS h).val).IsFibered :=
+      (fibredCategory B S hS V) E.snd (associatedMap B S hS h).1).IsFibered :=
     F'.pt.isFiberedInGroupoids.isFibered
   have hPTop : P (representingMap B S hS F'.pt E.pt A V₁ eA eE F'.fst) :=
     prop_representingMap_fst_of_isFlat B S hS P hiso hbc E.pt (fibredCategory B S hS U)
       (fibredCategory B S hS V) V₁ U V A hV₁ hU hV hA eE
       (StacksRepresentableCFG.EquivalenceOver.refl _)
-      (StacksRepresentableCFG.EquivalenceOver.refl _) E.snd (associatedMap B S hS h).val eA
+      (StacksRepresentableCFG.EquivalenceOver.refl _) E.snd (associatedMap B S hS h).1 eA
       hEsndFlat
       (by rw [representingMap_associatedMap B S hS U V h]; exact hPh)
   set D := twoFibreProductSquare.{u, u, u + 1, u + 1} K.snd a with hDdef
@@ -354,14 +354,14 @@ theorem hasPropertyOnSomeSmoothDiagram_flatBaseChange_of_representable
       (cancelSndSquare.{u, u, u + 1, u + 1} c f a (a ≫ f) (Iso.refl _)) :=
     isTwoFibreProduct_cancelSndSquare.{u, u, u + 1, u + 1} c f a (a ≫ f) (Iso.refl _)
   have hLF : Bicategory.IsTwoFibreProduct
-      (cancelSndSquare.{u, u, u + 1, u + 1} c b (associatedMap B S hS h).val (a ≫ f) η) :=
-    isTwoFibreProduct_cancelSndSquare.{u, u, u + 1, u + 1} c b (associatedMap B S hS h).val
+      (cancelSndSquare.{u, u, u + 1, u + 1} c b (associatedMap B S hS h).1 (a ≫ f) η) :=
+    isTwoFibreProduct_cancelSndSquare.{u, u, u + 1, u + 1} c b (associatedMap B S hS h).1
       (a ≫ f) η
   have cPre : Bicategory.TwoCommSq.PreHom
-      (cancelSndSquare.{u, u, u + 1, u + 1} c b (associatedMap B S hS h).val (a ≫ f) η)
+      (cancelSndSquare.{u, u, u + 1, u + 1} c b (associatedMap B S hS h).1 (a ≫ f) η)
       (cancelSndSquare.{u, u, u + 1, u + 1} c f a (a ≫ f) (Iso.refl _)) :=
     Quotient.out
-      (hLD.from (cancelSndSquare.{u, u, u + 1, u + 1} c b (associatedMap B S hS h).val (a ≫ f) η))
+      (hLD.from (cancelSndSquare.{u, u, u + 1, u + 1} c b (associatedMap B S hS h).1 (a ≫ f) η))
   have hcEq : Functor.IsEquivalence cPre.hom.hom.toFunctor :=
     Bicategory.isEquivalence_of_isTwoFibreProduct hLF hLD cPre
   have hcomp : IsRelativelySmooth.{u, u, u + 1} B S hS (cPre.hom ≫ D.fst) :=
@@ -386,7 +386,7 @@ theorem hasPropertyOnSomeSmoothDiagram_flatBaseChange_of_representable
       (ℬ := fibredCategory B S hS V₁) (𝒞 := 𝒯) B S hS A V₁ T₀
       (StacksRepresentableCFG.EquivalenceOver.refl _)
       (StacksRepresentableCFG.EquivalenceOver.refl _) e𝒯
-      (associatedMap B S hS (representingMap B S hS F'.pt E.pt A V₁ eA eE F'.fst)).val
+      (associatedMap B S hS (representingMap B S hS F'.pt E.pt A V₁ eA eE F'.fst)).1
       (equivalenceOverInvMap B S hS (𝒳 := E.pt) V₁ eE ≫ E.fst)
     erw [representingMap_associatedMap, key V₁ eE E.fst] at hleft
     have hright := (key (𝒳' := F'.pt) A eA

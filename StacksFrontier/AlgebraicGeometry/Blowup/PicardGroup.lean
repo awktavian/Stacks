@@ -113,8 +113,7 @@ private theorem schemePullbackClass_picardClass (hE : D.IsExceptionalCurveOfFirs
         (structureIsSheaf (projectiveLineProj k).toRingedSpace)
         (ProjectiveSpectrum.Proj.twistingSheaf
           (MvPolynomial.homogeneousSubmodule (Fin 2) k) (-1))
-        (AlgebraicGeometry.Scheme.IdealSheafData.isInvertible_twistingSheaf_projectiveLine
-          k (-1)) :=
+        (AlgebraicGeometry.Scheme.IdealSheafData.isInvertible_twistingSheaf_projectiveLine k (-1)) :=
   (congrArg (Stacks.Picard.schemePullbackClass e.hom)
       (Stacks.Picard.pullbackClass_classOf D.subschemeι.toLRSHom.toShHom _
         (Stacks.Divisors.isInvertible_invertibleSheaf_picard D))).trans
@@ -123,9 +122,8 @@ private theorem schemePullbackClass_picardClass (hE : D.IsExceptionalCurveOfFirs
       ((Stacks.SheafOfModules.picardClass_eq_iff _ _ _ _ _ _).2
         ⟨AlgebraicGeometry.Scheme.IdealSheafData.pullbackInvertibleSheafIsoTwist D k e hE⟩))
 
-/-- **The class of an exceptional curve of the first kind has infinite order.** Let `D` be an
-exceptional curve of the first kind on a scheme `X` over a field `k`. Then the class of `𝒪_X(D)` has
-infinite order
+/-- **Stacks Project, Tag 0C5G, the infinite-order half.** Let `D` be an exceptional curve of
+the first kind on a scheme `X` over a field `k`. Then the class of `𝒪_X(D)` has infinite order
 in `Pic(X)`: no nonzero multiple of it vanishes.
 
 Pulling the class back along the closed immersion `D ⟶ X` gives the class of the normal sheaf of
@@ -208,7 +206,7 @@ theorem support_ofIdealTop_map_maximalIdeal (A : Type u) [CommRing A] [IsLocalRi
   · intro hx
     apply PrimeSpectrum.ext_iff.mpr
     simpa [IsLocalRing.closedPoint] using
-      ((IsLocalRing.maximalIdeal.isMaximal A).eq_of_le x.isPrime.ne_top hx).symm
+      ((IsLocalRing.maximalIdeal.isMaximal A).eq_of_le x.2.ne_top hx).symm
   · rintro rfl
     exact le_rfl
 

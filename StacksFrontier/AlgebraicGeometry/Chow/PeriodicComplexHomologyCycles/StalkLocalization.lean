@@ -1,7 +1,6 @@
 module
 
 public import Mathlib.Algebra.Category.Grp.Zero
-public import Mathlib.Algebra.Module.LocalizedModule.Away
 public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.FlatShortExactSequence
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.StalkLinearEquiv
@@ -388,7 +387,7 @@ private theorem isLocalization_stalkSpecializes {X : Scheme.{u}} (x : X)
     obtain ⟨c, hc⟩ := IsLocalization.exists_of_eq
       (M := (hU.primeIdealOf ⟨η, hηU⟩).asIdeal.primeCompl) hs
     have hηc : η ∈ X.basicOpen (c : Γ(X, U)) :=
-      (primeIdealOf_not_mem_iff hU η hηU c).mp c.property
+      (primeIdealOf_not_mem_iff hU η hηU c).mp c.2
     refine ⟨⟨X.presheaf.germ U x hxU c,
       (germ_not_mem_prime_iff x p hU hxU c).mpr hηc⟩, ?_⟩
     change X.presheaf.germ U x hxU c * X.presheaf.germ U x hxU s = 0
@@ -396,7 +395,7 @@ private theorem isLocalization_stalkSpecializes {X : Scheme.{u}} (x : X)
       congrArg (fun a : Γ(X, U) => X.presheaf.germ U x hxU a) hc
   refine { map_units := ?_, surj := ?_, exists_of_eq := ?_ }
   · intro r
-    exact (isUnit_stalkSpecializes_iff x p r).mpr r.property
+    exact (isUnit_stalkSpecializes_iff x p r).mpr r.2
   · intro a
     obtain ⟨_, ⟨U, hU, rfl⟩, hxU, _⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
@@ -406,7 +405,7 @@ private theorem isLocalization_stalkSpecializes {X : Scheme.{u}} (x : X)
     obtain ⟨⟨s, r⟩, hr⟩ := IsLocalization.surj
       (hU.primeIdealOf ⟨η, hηU⟩).asIdeal.primeCompl a
     have hηr : η ∈ X.basicOpen (r : Γ(X, U)) :=
-      (primeIdealOf_not_mem_iff hU η hηU r).mp r.property
+      (primeIdealOf_not_mem_iff hU η hηU r).mp r.2
     refine ⟨⟨X.presheaf.germ U x hxU s,
       ⟨X.presheaf.germ U x hxU r, (germ_not_mem_prime_iff x p hU hxU r).mpr hηr⟩⟩, ?_⟩
     change a * X.presheaf.stalkSpecializes h (X.presheaf.germ U x hxU r) =
@@ -465,7 +464,7 @@ private theorem isLocalizedModule_stalkSpecializes {X : Scheme.{u}}
     rw [Module.End.isUnit_iff]
     change Function.Bijective (fun m : F.presheaf.stalk η =>
       X.presheaf.stalkSpecializes h r • m)
-    exact ((isUnit_stalkSpecializes_iff x p r).mpr r.property).smul_bijective
+    exact ((isUnit_stalkSpecializes_iff x p r).mpr r.2).smul_bijective
   · intro m
     obtain ⟨_, ⟨U, hU, rfl⟩, hxU, _⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
@@ -546,8 +545,8 @@ private theorem ordFrac_periodicDeterminant_stalk
         (LocalizedModule.map p.asIdeal.primeCompl (stalkLinearMap b x))
         hex hex' hfin : p.asIdeal.ResidueField) =
       Ring.ordFrac (Y.presheaf.stalk y)
-        ((rationalFunctionsEquivFunctionField Y).val
-          ((rationalFunctionsEquivResidueField Y).val.symm
+        ((rationalFunctionsEquivFunctionField Y).1
+          ((rationalFunctionsEquivResidueField Y).1.symm
             (i.residueFieldMap (genericPoint Y)
               ((AlgebraicGeometry.periodicDeterminant
                 (stalkLinearMap a (i (genericPoint Y)))
@@ -584,8 +583,8 @@ private theorem ordFrac_periodicDeterminant_stalk
   have hd := congrArg Units.val hdet
   exact congrArg (fun z : X.residueField η =>
     Ring.ordFrac (Y.presheaf.stalk y)
-      ((rationalFunctionsEquivFunctionField Y).val
-        ((rationalFunctionsEquivResidueField Y).val.symm
+      ((rationalFunctionsEquivFunctionField Y).1
+        ((rationalFunctionsEquivResidueField Y).1.symm
           (i.residueFieldMap (genericPoint Y) z)))) hd
 
 /-- A prime of the local ring at `x` lies in the support of the stalk of a quasi-coherent module
@@ -644,30 +643,30 @@ theorem supportDim_stalk_le_one_of_relativeDimension_support_le
   obtain ⟨r, hpr⟩ := not_isMax_iff.mp hnotmax
   let v : PrimeSpectrum (X.presheaf.stalk x) → X := X.fromSpecStalk x
   have hinj : Function.Injective v := (X.fromSpecStalk x).isEmbedding.injective
-  have hqp' : v q.val ⤳ v p.val :=
+  have hqp' : v q.1 ⤳ v p.1 :=
     (X.fromSpecStalk x).base.hom.map_specializes
       ((PrimeSpectrum.le_iff_specializes _ _).mp hqp.le)
-  have hpr' : v p.val ⤳ v r.val :=
+  have hpr' : v p.1 ⤳ v r.1 :=
     (X.fromSpecStalk x).base.hom.map_specializes
       ((PrimeSpectrum.le_iff_specializes _ _).mp hpr.le)
-  have hqr : d (v q.val) > d (v r.val) + 1 := by
+  have hqr : d (v q.1) > d (v r.1) + 1 := by
     have h₁ := d.strictAnti_specializes hqp'
       (hinj.ne (fun h => hqp.ne (Subtype.ext h)))
     have h₂ := d.strictAnti_specializes hpr'
       (hinj.ne (fun h => hpr.ne (Subtype.ext h)))
     omega
-  have hrx : v r.val ⤳ x := by
-    have h : v r.val ∈ Set.range (X.fromSpecStalk x) := ⟨r.val, rfl⟩
+  have hrx : v r.1 ⤳ x := by
+    have h : v r.1 ∈ Set.range (X.fromSpecStalk x) := ⟨r.1, rfl⟩
     rwa [Scheme.range_fromSpecStalk] at h
-  have hlow : k ≤ d (v r.val) := by
-    by_cases heq : v r.val = x
+  have hlow : k ≤ d (v r.1) := by
+    by_cases heq : v r.1 = x
     · simpa only [heq, hd, hx] using (le_refl (d x))
     · have h := d.strictAnti_specializes hrx heq
       rw [hd x, hx] at h
       omega
-  have hqF : v q.val ∈ SheafOfModules.supp F :=
-    mem_supp_fromSpecStalk_of_mem_support F x q.val q.property
-  have hupp : d (v q.val) ≤ k + 1 := by
+  have hqF : v q.1 ∈ SheafOfModules.supp F :=
+    mem_supp_fromSpecStalk_of_mem_support F x q.1 q.2
+  have hupp : d (v q.1) ≤ k + 1 := by
     rw [hd]
     exact hsupport _ hqF
   omega
@@ -697,14 +696,14 @@ private theorem supportComponent_isGenericPoint {X : Scheme.{u}}
     (F : X.Modules) [F.IsCoherent]
     [QuasiSober (SheafOfModules.supp F)]
     (Z : irreducibleComponents (SheafOfModules.supp F : Set X)) :
-    IsGenericPoint (Z.property.1.genericPoint).val
+    IsGenericPoint (Z.2.1.genericPoint).1
       (Subtype.val '' (Z : Set (SheafOfModules.supp F)) : Set X) := by
   let : F.IsFiniteType := isFiniteType_of_isCoherent F
-  change closure ({(Z.property.1.genericPoint).val} : Set X) = _
+  change closure ({(Z.2.1.genericPoint).1} : Set X) = _
   rw [← Set.image_singleton,
     (SheafOfModules.isClosed_supp F).isClosedEmbedding_subtypeVal.closure_image_eq,
-    (Z.property.1.isGenericPoint_genericPoint
-      (isClosed_of_mem_irreducibleComponents _ Z.property)).def]
+    (Z.2.1.isGenericPoint_genericPoint
+      (isClosed_of_mem_irreducibleComponents _ Z.2)).def]
 
 /-- A component of the support passing through `x` is cut out by a minimal prime of the support of
 the stalk at `x`. -/
@@ -716,32 +715,32 @@ private theorem exists_minimalSupportPrime_over_component {X : Scheme.{u}}
     letI := stalkModule (X := X.toRingedSpace) F x
     ∃ p : PrimeSpectrum (X.presheaf.stalk x),
       Minimal (· ∈ Module.support (X.presheaf.stalk x) (abStalk F x)) p ∧
-        X.fromSpecStalk x p = (Z.property.1.genericPoint).val := by
+        X.fromSpecStalk x p = (Z.2.1.genericPoint).1 := by
   let : F.IsQuasicoherent := isQuasicoherent_of_isCoherent F
   let := stalkModule (X := X.toRingedSpace) F x
   have hη := supportComponent_isGenericPoint F Z
-  obtain ⟨p, hp⟩ : (Z.property.1.genericPoint).val ∈ Set.range (X.fromSpecStalk x) := by
+  obtain ⟨p, hp⟩ : (Z.2.1.genericPoint).1 ∈ Set.range (X.fromSpecStalk x) := by
     rw [Scheme.range_fromSpecStalk]
     exact hη.specializes hxZ
   refine ⟨p, ⟨?_, ?_⟩, hp⟩
-  · exact (mem_support_stalk_iff F x p).mpr (hp ▸ Z.property.1.genericPoint.property)
+  · exact (mem_support_stalk_iff F x p).mpr (hp ▸ Z.2.1.genericPoint.property)
   · intro q hq hqp
     let ηq : SheafOfModules.supp F := ⟨X.fromSpecStalk x q,
       (mem_support_stalk_iff F x q).mp hq⟩
-    have hspec : ηq ⤳ Z.property.1.genericPoint := by
+    have hspec : ηq ⤳ Z.2.1.genericPoint := by
       apply Topology.IsEmbedding.subtypeVal.isInducing.specializes_iff.mp
-      change X.fromSpecStalk x q ⤳ (Z.property.1.genericPoint).val
+      change X.fromSpecStalk x q ⤳ (Z.2.1.genericPoint).1
       rw [← hp]
       exact ((PrimeSpectrum.le_iff_specializes q p).mp hqp).map
         (X.fromSpecStalk x).continuous
-    have hZ := Z.property.1.isGenericPoint_genericPoint
-      (isClosed_of_mem_irreducibleComponents _ Z.property)
+    have hZ := Z.2.1.isGenericPoint_genericPoint
+      (isClosed_of_mem_irreducibleComponents _ Z.2)
     have hsub : (Z : Set (SheafOfModules.supp F)) ⊆ closure ({ηq} : Set _) := by
       rw [← hZ.def]
       exact hspec.closure_subset
-    have heq : ηq = Z.property.1.genericPoint :=
+    have heq : ηq = Z.2.1.genericPoint :=
       (show IsGenericPoint ηq (Z : Set (SheafOfModules.supp F)) from
-        subset_antisymm (Z.property.2 isIrreducible_singleton.closure hsub) hsub).eq hZ
+        subset_antisymm (Z.2.2 isIrreducible_singleton.closure hsub) hsub).eq hZ
     exact le_of_eq ((X.fromSpecStalk x).isEmbedding.injective
       (hp.trans (congrArg Subtype.val heq).symm))
 
@@ -755,7 +754,7 @@ private theorem exists_component_over_minimalSupportPrime {X : Scheme.{u}}
       Minimal (· ∈ Module.support (X.presheaf.stalk x) (abStalk F x)) p) :
     ∃ Z : irreducibleComponents (SheafOfModules.supp F : Set X),
       x ∈ Subtype.val '' (Z : Set (SheafOfModules.supp F)) ∧
-        X.fromSpecStalk x p = (Z.property.1.genericPoint).val := by
+        X.fromSpecStalk x p = (Z.2.1.genericPoint).1 := by
   let : F.IsFiniteType := isFiniteType_of_isCoherent F
   let : F.IsQuasicoherent := isQuasicoherent_of_isCoherent F
   let := stalkModule (X := X.toRingedSpace) F x

@@ -47,7 +47,7 @@ private abbrev plusSectionsToUnbounded :
 category. -/
 private def plusUnit : plusSectionsToUnbounded.{u, v} A T ⟶ DerivedCategory.Plus.Qh ⋙
     (derivedSectionsWithSupportInPlus.{u, v} A T ⋙ DerivedCategory.Plus.ι) :=
-  whiskerRight (sectionsWithSupportInFunctor.{u, v} A T).rightDerivedFunctorPlusUnith
+  whiskerRight (sectionsWithSupportInFunctor.{u, v} A T).rightDerivedFunctorPlusUnit
     DerivedCategory.Plus.ι
 
 /-- The canonical unit of the unbounded derived functor, restricted to bounded-below objects. -/

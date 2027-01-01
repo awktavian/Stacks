@@ -91,7 +91,7 @@ theorem strictHenselizationCone_π_appTop_affine (a : etaleNeighborhoodAffineInd
     (Scheme.ΓSpecIso (CommRingCat.of ↥(etaleLocalRing B S hS s))).hom.hom
         (((strictHenselizationCone B S hS s).π.app
           ((etaleNeighborhoodAffineInclusion B S hS s).obj a)).appTop.hom b) =
-      (colimit.ι ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙
+      (colimit.ι ((CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙
         (SmallEtale.structureSheaf B S hS).obj)
           (op ((etaleNeighborhoodAffineInclusion B S hS s).obj a))).hom b := by
   have h1 : (strictHenselizationCone B S hS s).π.app
@@ -114,10 +114,10 @@ theorem strictHenselizationCone_π_appTop (V : (geometricPointFiber B S hS s).El
     (b : Γ((etaleNeighborhoodDiagram B S hS s).obj V, ⊤)) :
     (Scheme.ΓSpecIso (CommRingCat.of ↥(etaleLocalRing B S hS s))).hom.hom
         (((strictHenselizationCone B S hS s).π.app V).appTop.hom b) =
-      (colimit.ι ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙
+      (colimit.ι ((CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙
         (SmallEtale.structureSheaf B S hS).obj) (op V)).hom b := by
   obtain ⟨a, ⟨h⟩⟩ := etaleNeighborhoodAffineIndex_weaklyInitial B S hS s V
-  set F := (Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙
+  set F := (CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙
     (SmallEtale.structureSheaf B S hS).obj with hF
   have hcone : (strictHenselizationCone B S hS s).π.app
         ((etaleNeighborhoodAffineInclusion B S hS s).obj a) ≫
@@ -195,7 +195,7 @@ theorem strictHenselizationConeToBase_eq :
 /-- Every leg of the strict henselization cone, followed by the structure morphism of its étale
 neighborhood, is the canonical structure morphism of the strict henselization. -/
 theorem strictHenselizationCone_π_comp_hom_eq (V : (geometricPointFiber B S hS s).Elements) :
-    (strictHenselizationCone B S hS s).π.app V ≫ B.inclusion.map V.obj.obj.hom =
+    (strictHenselizationCone B S hS s).π.app V ≫ B.inclusion.map V.1.obj.hom =
       strictHenselizationToBase B S hS s :=
   (strictHenselizationCone_π_comp_hom B S hS s V).trans
     (strictHenselizationConeToBase_eq B S hS s)
@@ -207,7 +207,7 @@ affine family. -/
 theorem strictHenselizationAffineCone_π_comp_hom_eq
     (a : etaleNeighborhoodAffineIndex B S hS s) :
     (strictHenselizationAffineCone B S hS s).π.app a ≫
-        B.inclusion.map ((etaleNeighborhoodAffineInclusion B S hS s).obj a).obj.obj.hom =
+        B.inclusion.map ((etaleNeighborhoodAffineInclusion B S hS s).obj a).1.obj.hom =
       strictHenselizationToBase B S hS s :=
   strictHenselizationCone_π_comp_hom_eq B S hS s
     ((etaleNeighborhoodAffineInclusion B S hS s).obj a)

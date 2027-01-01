@@ -18,36 +18,6 @@ object, compatibly with the transitions.
   datum.
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance]
-  AlgebraicGeometry.RingedSite.CoveringGlueing.cechTotalRestriction_additive
-attribute [local instance]
-  AlgebraicGeometry.RingedSite.CoveringGlueing.cechTotalRestriction_preservesFiniteColimits
-attribute [local instance]
-  AlgebraicGeometry.RingedSite.CoveringGlueing.cechTotalRestriction_preservesFiniteLimits
-attribute [local instance] AlgebraicGeometry.RingedSite.CoveringGlueing.overRingedSite_hasPullbacks
-attribute [local instance] AlgebraicGeometry.RingedSite.LocallyGiven.summandRestrictionB_additive
-attribute [local instance]
-  AlgebraicGeometry.RingedSite.LocallyGiven.summandRestrictionB_preservesFiniteColimits
-attribute [local instance]
-  AlgebraicGeometry.RingedSite.LocallyGiven.summandRestrictionB_preservesFiniteLimits
-attribute [local instance]
-  CategoryTheory.SimplicialSemiRepresentable.hasLeftDerivedFunctor_transition
-attribute [local instance] CategoryTheory.SimplicialSemiRepresentable.summandRestriction_additive
-attribute [local instance]
-  CategoryTheory.SimplicialSemiRepresentable.summandRestriction_preservesFiniteColimits
-attribute [local instance]
-  CategoryTheory.SimplicialSemiRepresentable.summandRestriction_preservesFiniteLimits
-attribute [local instance]
-  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_additive
-attribute [local instance]
-  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_preservesFiniteColimits
-attribute [local instance]
-  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_preservesFiniteLimits
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
@@ -98,9 +68,10 @@ theorem cechPullbackNat_app (N₀ : LocalDerivedCategory.{0} (pretopologyRingedS
               (((cechLift (X := pretopologyRingedSite P OC) f).map φ.op).f t)).hom.app N) ≫
         (globalRhoNat P OC f
           (((cechLift (X := pretopologyRingedSite P OC) f).map φ.op).φ t)).app N := by
-  change 𝟙 _ ≫ 𝟙 _ ≫ _ ≫ 𝟙 _ ≫ ((globalLocallyGiven P OC f N₀).restriction
+  show 𝟙 _ ≫ 𝟙 _ ≫ _ ≫ 𝟙 _ ≫ ((globalLocallyGiven P OC f N₀).restriction
           (((cechLift (X := pretopologyRingedSite P OC) f).map φ.op).φ t)).map (𝟙 _) ≫ _ ≫ _ = _
-  simp only [CategoryTheory.Functor.map_id, Category.id_comp]
+  rw [CategoryTheory.Functor.map_id]
+  simp only [Category.id_comp]
   rfl
 
 /-- **The canonical summandwise identification of the restriction of a global object to the

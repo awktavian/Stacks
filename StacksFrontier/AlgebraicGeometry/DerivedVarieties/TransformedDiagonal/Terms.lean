@@ -122,7 +122,8 @@ degree zero is perfect. This is the argument `hG` of
 theorem isPerfect_singleFunctor_right (i : ℕ) :
     IsPerfect (X := X.toRingedSpace)
       ((DerivedCategory.singleFunctor X.Modules 0).obj (R.right i)) :=
-  isPerfect_singleFunctor_of_isFiniteLocallyFree X _ (R.right_finiteLocallyFree i)
+  isPerfect_singleFunctor_of_isFiniteLocallyFree X _
+    ⟨(R.right_finiteLocallyFree i).exists_isFiniteLocallyFreeData⟩
 
 /-! ### The terms and the transport, read at that proof -/
 

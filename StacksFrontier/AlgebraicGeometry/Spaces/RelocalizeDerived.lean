@@ -25,9 +25,6 @@ complexes concentrated in one degree.
   `single n`.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -36,16 +33,22 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [local instance 10000] HasDerivedCategory.standard
+
 variable (B : BigFppfSite.{u}) {T S : Scheme.{u}} (hT : B.Contains T) (hS : B.Contains S)
   (g : B.obj hT ⟶ B.obj hS) (X : (BigFppfOver B T hT)ᵒᵖ ⥤ Type u)
   (hX : IsAlgebraicSpace B T hT X)
 
 /-- The functor `Mod(𝒪_X) ⥤ Mod(𝒪_{Λ X})` of the relocalization equivalence is additive. -/
-theorem relocalizeModulesEquivalence_functor_additive :
+instance relocalizeModulesEquivalence_functor_additive :
     (relocalizeModulesEquivalence B hT hS g X hX).functor.Additive :=
   Functor.additive_of_preserves_binary_products _
 
-attribute [local instance] AlgebraicGeometry.Space.relocalizeModulesEquivalence_functor_additive
+/-- The functor `Mod(𝒪_{Λ X}) ⥤ Mod(𝒪_X)` inverse to the relocalization equivalence is additive. -/
+instance relocalizeModulesEquivalence_inverse_additive :
+    (relocalizeModulesEquivalence B hT hS g X hX).inverse.Additive :=
+  Functor.additive_of_preserves_binary_products _
 
 /-- **The derived functor of the relocalization of modules**, `D(𝒪_X) ⥤ D(𝒪_{Λ X})`. -/
 abbrev relocalizeDerivedFunctor :
@@ -55,12 +58,10 @@ abbrev relocalizeDerivedFunctor :
   (relocalizeModulesEquivalence B hT hS g X hX).functor.mapDerivedCategory
 
 /-- **The relocalization of derived categories is an equivalence.** -/
-theorem isEquivalence_relocalizeDerivedFunctor :
+instance isEquivalence_relocalizeDerivedFunctor :
     (relocalizeDerivedFunctor B hT hS g X hX).IsEquivalence :=
   Stacks.SheafOfModules.mapDerivedCategory_isEquivalence_general
     (relocalizeModulesEquivalence B hT hS g X hX)
-
-attribute [local instance] AlgebraicGeometry.Space.isEquivalence_relocalizeDerivedFunctor
 
 /-- The relocalization of derived categories, as an equivalence. -/
 abbrev relocalizeDerivedEquivalence :

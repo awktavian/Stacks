@@ -222,11 +222,11 @@ lemma preimage_opensRange_gluePairFunctorCone_left
       rw [gluePairOpensDescApp_inr_apply] at h3
       have h4 : pY.app j q ∈ Scheme.gluePairInr (α.app j) (β.app j) ⁻¹ᵁ
         (Scheme.gluePairInl (α.app j) (β.app j)).opensRange := h3
-      have hq : q.val ∈ U₁ :=
+      have hq : q.1 ∈ U₁ :=
         (hYr j).le ((Scheme.preimage_opensRange_gluePairInl (α.app j) (β.app j)).le h4)
-      exact ⟨⟨q.val, hq⟩, Scheme.gluePairInl_eq_gluePairInr_of_val_eq S U₁ U₂ ⟨q.val, hq⟩ q rfl⟩
+      exact ⟨⟨q.1, hq⟩, Scheme.gluePairInl_eq_gluePairInr_of_val_eq S U₁ U₂ ⟨q.1, hq⟩ q rfl⟩
   · obtain ⟨p, rfl⟩ := ht
-    change gluePairOpensDescApp α β U₁ U₂ pX pY pW hXW hYW j (Scheme.gluePairInl _ _ p) ∈
+    show gluePairOpensDescApp α β U₁ U₂ pX pY pW hXW hYW j (Scheme.gluePairInl _ _ p) ∈
       (Scheme.gluePairInl (α.app j) (β.app j)).opensRange
     rw [gluePairOpensDescApp_inl_apply]
     exact ⟨pX.app j p, rfl⟩
@@ -248,13 +248,13 @@ lemma preimage_opensRange_gluePairFunctorCone_right
       rw [gluePairOpensDescApp_inl_apply] at h3
       have h4 : pX.app j p ∈ Scheme.gluePairInl (α.app j) (β.app j) ⁻¹ᵁ
         (Scheme.gluePairInr (α.app j) (β.app j)).opensRange := h3
-      have hp : p.val ∈ U₂ :=
+      have hp : p.1 ∈ U₂ :=
         (hXr j).le ((Scheme.preimage_opensRange_gluePairInr (α.app j) (β.app j)).le h4)
-      exact ⟨⟨p.val, hp⟩,
-        (Scheme.gluePairInl_eq_gluePairInr_of_val_eq S U₁ U₂ p ⟨p.val, hp⟩ rfl).symm⟩
+      exact ⟨⟨p.1, hp⟩,
+        (Scheme.gluePairInl_eq_gluePairInr_of_val_eq S U₁ U₂ p ⟨p.1, hp⟩ rfl).symm⟩
     · exact ⟨q, rfl⟩
   · obtain ⟨q, rfl⟩ := ht
-    change gluePairOpensDescApp α β U₁ U₂ pX pY pW hXW hYW j (Scheme.gluePairInr _ _ q) ∈
+    show gluePairOpensDescApp α β U₁ U₂ pX pY pW hXW hYW j (Scheme.gluePairInr _ _ q) ∈
       (Scheme.gluePairInr (α.app j) (β.app j)).opensRange
     rw [gluePairOpensDescApp_inr_apply]
     exact ⟨pY.app j q, rfl⟩

@@ -116,20 +116,10 @@ section
 
 variable {B S hS}
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance hasPullbacks_presheaf_AffineOfLiftedEtalePresentation :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_AffineOfLiftedEtalePresentation
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- The base change to an affine chart `V` of the inclusion of a thickening is affine. -/
-theorem isAffine_of_isPullback_isThickening {X : AlgebraicSpaces B S hS} {G : Subfunctor X.obj}
+theorem isAffine_of_isPullback_isThickening {X : AlgebraicSpaces B S hS} {G : Subfunctor X.1}
     (hG : IsThickening B S hS X G) {V U : BigFppfOver B S hS}
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj V)] {φ : yoneda.obj V ⟶ X.obj} (ιU : U ⟶ V)
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj V)] {φ : yoneda.obj V ⟶ X.1} (ιU : U ⟶ V)
     (q : yoneda.obj U ⟶ G.toFunctor) (sqU : IsPullback (yoneda.map ιU) q φ G.ι) :
     IsAffine ((BigFppfOver.toScheme B S hS).obj U) :=
   have : AlgebraicGeometry.IsClosedImmersion ((BigFppfOver.toScheme B S hS).map ιU) :=
@@ -138,8 +128,8 @@ theorem isAffine_of_isPullback_isThickening {X : AlgebraicSpaces B S hS} {G : Su
 
 /-- The base change `U ⟶ T_G` of a surjective étale chart `φ` along `G ≅ h_{T_G} ⊂ X` is a
 surjective étale morphism of schemes. -/
-theorem etale_and_surjective_of_isPullback {X : AlgebraicSpaces B S hS} {G : Subfunctor X.obj}
-    {TG V U : BigFppfOver B S hS} (eG : G.toFunctor ≅ yoneda.obj TG) {φ : yoneda.obj V ⟶ X.obj}
+theorem etale_and_surjective_of_isPullback {X : AlgebraicSpaces B S hS} {G : Subfunctor X.1}
+    {TG V U : BigFppfOver B S hS} (eG : G.toFunctor ≅ yoneda.obj TG) {φ : yoneda.obj V ⟶ X.1}
     (hφs : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Surjective.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) φ)
     (hφe : (MorphismProperty.presheaf (MorphismProperty.inverseImage
@@ -155,7 +145,7 @@ theorem etale_and_surjective_of_isPullback {X : AlgebraicSpaces B S hS} {G : Sub
 morphism of schemes `v : V ⟶ Y` invariant under every pair of morphisms into `V` agreeing over
 `X` descends to a morphism from `X` to the restriction of `h_Y`. -/
 theorem exists_comp_eq_eltInt (X : AlgebraicSpaces B S hS) {V : BigFppfOver B S hS}
-    (φ : yoneda.obj V ⟶ X.obj)
+    (φ : yoneda.obj V ⟶ X.1)
     (hφs : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Surjective.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) φ)
     (hφe : (MorphismProperty.presheaf (MorphismProperty.inverseImage
@@ -163,11 +153,11 @@ theorem exists_comp_eq_eltInt (X : AlgebraicSpaces B S hS) {V : BigFppfOver B S 
     {Y : IntOver B} (v : (BigFppfOver.toScheme B S hS).obj V ⟶ (BigFppfOver.toScheme B _ _).obj Y)
     (hv : ∀ ⦃W : BigFppfOver B S hS⦄ (r₁ r₂ : W ⟶ V), yoneda.map r₁ ≫ φ = yoneda.map r₂ ≫ φ →
       (BigFppfOver.toScheme B S hS).map r₁ ≫ v = (BigFppfOver.toScheme B S hS).map r₂ ≫ v) :
-    ∃ ψ : X.obj ⟶ (relocalizeRestrict (toInt B S hS)).obj (yoneda.obj Y), φ ≫ ψ = eltInt v := by
+    ∃ ψ : X.1 ⟶ (relocalizeRestrict (toInt B S hS)).obj (yoneda.obj Y), φ ≫ ψ = eltInt v := by
   let s₁ := hφe.rep.fst' φ
   let s₂ := hφe.rep.snd φ
   have hR : IsPullback (yoneda.map s₁) (yoneda.map s₂) φ φ := hφe.rep.isPullback' φ
-  obtain ⟨hRsh, hUsh, ⟨hc⟩⟩ := isCoequalizer_of_surjectiveEtale B S hS φ s₁ s₂ hR X.property hφs hφe
+  obtain ⟨hRsh, hUsh, ⟨hc⟩⟩ := isCoequalizer_of_surjectiveEtale B S hS φ s₁ s₂ hR X.2 hφs hφe
   let FY : Sheaf (BigFppfOver.topology B S hS) (Type u) :=
     ⟨(relocalizeRestrict (toInt B S hS)).obj (yoneda.obj Y),
       isSheaf_relocalizeRestrict B S _ hS _ (toInt B S hS) _
@@ -175,7 +165,7 @@ theorem exists_comp_eq_eltInt (X : AlgebraicSpaces B S hS) {V : BigFppfOver B S 
   obtain ⟨ψS, hψS⟩ := Cofork.IsColimit.desc' hc (⟨eltInt v⟩ : (⟨yoneda.obj V, hUsh⟩ :
       Sheaf (BigFppfOver.topology B S hS) (Type u)) ⟶ FY) (by
         apply Sheaf.hom_ext
-        change yoneda.map s₁ ≫ eltInt v = yoneda.map s₂ ≫ eltInt v
+        show yoneda.map s₁ ≫ eltInt v = yoneda.map s₂ ≫ eltInt v
         rw [yoneda_map_comp_eltInt, yoneda_map_comp_eltInt, hv s₁ s₂ hR.w])
   exact ⟨ψS.hom, congrArg (·.hom) hψS⟩
 
@@ -205,9 +195,9 @@ theorem comp_eq_eltInt_of_comp_eq {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 étale morphism `e : E ⟶ Y` of affine objects along `ψ` restricts to `U` over `G`. Then `X` is an
 affine algebraic space. -/
 theorem isAffineSpace_of_isPullback_relocalizeRestrict (X : AlgebraicSpaces B S hS)
-    {G : Subfunctor X.obj} (hG : IsThickening B S hS X G) {TG V U : BigFppfOver B S hS}
+    {G : Subfunctor X.1} (hG : IsThickening B S hS X G) {TG V U : BigFppfOver B S hS}
     (eG : G.toFunctor ≅ yoneda.obj TG) (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V))
-    {φ : yoneda.obj V ⟶ X.obj}
+    {φ : yoneda.obj V ⟶ X.1}
     (hφe : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) φ)
     (ιU : U ⟶ V) (πU : U ⟶ TG) (sqU : IsPullback (yoneda.map ιU) (yoneda.map πU ≫ eG.inv) φ G.ι)
@@ -215,11 +205,11 @@ theorem isAffineSpace_of_isPullback_relocalizeRestrict (X : AlgebraicSpaces B S 
     [IsAffine ((BigFppfOver.toScheme B _ _).obj TZ)] (eZ : EZ ⟶ TZ)
     (hEt : Etale ((BigFppfOver.toScheme B _ _).map eZ))
     (hSurj : Surjective ((BigFppfOver.toScheme B _ _).map eZ))
-    (ψ : X.obj ⟶ (relocalizeRestrict (toInt B S hS)).obj (yoneda.obj TZ))
+    (ψ : X.1 ⟶ (relocalizeRestrict (toInt B S hS)).obj (yoneda.obj TZ))
     (a : yoneda.obj U ⟶ (relocalizeRestrict (toInt B S hS)).obj (yoneda.obj EZ))
     (hbig : IsPullback a (yoneda.map πU ≫ eG.inv)
       ((relocalizeRestrict (toInt B S hS)).map (yoneda.map eZ)) (G.ι ≫ ψ)) :
-    IsAffineSpace B S hS X.obj := by
+    IsAffineSpace B S hS X.1 := by
   let g := toInt B S hS
   let jE := (relocalizeRestrict g).map (yoneda.map eZ)
   have hjE := presheaf_etale_relocalizeRestrict_map (S := S) (hS := hS) eZ hEt
@@ -234,7 +224,7 @@ theorem isAffineSpace_of_isPullback_relocalizeRestrict (X : AlgebraicSpaces B S 
   have hY : ∀ Y : IntOver B, IsAlgebraicSpace B S hS ((relocalizeRestrict g).obj (yoneda.obj Y)) :=
     fun Y => isAlgebraicSpace_relocalizeRestrict B S _ hS _ g _ (isAlgebraicSpace_yoneda B _ _ Y)
   have hE' : IsAlgebraicSpace B S hS (pullback jE ψ) :=
-    isAlgebraicSpace_pullback B S hS jE ψ (hY EZ) X.property (hY TZ)
+    isAlgebraicSpace_pullback B S hS jE ψ (hY EZ) X.2 (hY TZ)
   have hcomm : a ≫ jE = (yoneda.map ιU ≫ φ) ≫ ψ := by
     rw [hbig.w, sqU.w]
     simp only [Category.assoc]
@@ -257,7 +247,7 @@ theorem isAffineSpace_of_isPullback_relocalizeRestrict (X : AlgebraicSpaces B S 
       (relocalizeOfRestricted g ψ) (yoneda.map eZ) :=
     sqZ.of_iso ι (Iso.refl _) (Iso.refl _) (Iso.refl _) (by simp) (by simp [r]) (by simp)
       (by simp)
-  exact isAffineSpace_of_isPullback_relocalize B g X.property.isSheaf (a := TZ) (c := EZ)
+  exact isAffineSpace_of_isPullback_relocalize B g X.2.isSheaf (a := TZ) (c := EZ)
     (v := (Over.map g).obj V) inferInstance inferInstance hV eZ hSurj hEt
     (relocalizeOfRestricted g ψ) _ r sqZ'
 
@@ -271,11 +261,11 @@ faithfully flat algebra `E` over a countable ring `P` (the pushout `hpush`), and
 (`hβU`) and is invariant under every pair of morphisms into `V` agreeing over `X` (`hβ`), then
 `X` is an affine algebraic space. -/
 theorem isAffineSpace_of_liftedEtalePresentation
-    (X : AlgebraicSpaces B S hS) (G : Subfunctor X.obj) (hG : IsThickening B S hS X G)
+    (X : AlgebraicSpaces B S hS) (G : Subfunctor X.1) (hG : IsThickening B S hS X G)
     {TG : BigFppfOver B S hS} (hTG : IsAffine ((BigFppfOver.toScheme B S hS).obj TG))
     (eG : G.toFunctor ≅ yoneda.obj TG)
     {V : BigFppfOver B S hS} (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V))
-    (φ : yoneda.obj V ⟶ X.obj)
+    (φ : yoneda.obj V ⟶ X.1)
     (hφs : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Surjective.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) φ)
     (hφe : (MorphismProperty.presheaf (MorphismProperty.inverseImage
@@ -294,7 +284,7 @@ theorem isAffineSpace_of_liftedEtalePresentation
     (hβ : ∀ ⦃W : BigFppfOver B S hS⦄ (r₁ r₂ : W ⟶ V), yoneda.map r₁ ≫ φ = yoneda.map r₂ ≫ φ →
       ((BigFppfOver.toScheme B S hS).map r₁).appTop.hom.comp β =
         ((BigFppfOver.toScheme B S hS).map r₂).appTop.hom.comp β) :
-    IsAffineSpace B S hS X.obj := by
+    IsAffineSpace B S hS X.1 := by
   have _ := isAffine_of_isPullback_isThickening hG ιU _ sqU
   have _ : Countable E := Algebra.FiniteType.countable P E
   let TZ := specInt B P
@@ -308,12 +298,12 @@ theorem isAffineSpace_of_liftedEtalePresentation
     toScheme_map_intHom B _
   have hEt : Etale ((BigFppfOver.toScheme B _ _).map eZ) := by
     rw [heZ]
-    change Etale (Spec.map (CommRingCat.ofHom (algebraMap P E)))
+    show Etale (Spec.map (CommRingCat.ofHom (algebraMap P E)))
     rw [HasRingHomProperty.Spec_iff (P := @Etale)]
     exact RingHom.etale_algebraMap.mpr inferInstance
   have hSurj : Surjective ((BigFppfOver.toScheme B _ _).map eZ) := by
     rw [heZ]
-    change Surjective (Spec.map (CommRingCat.ofHom (algebraMap P E)))
+    show Surjective (Spec.map (CommRingCat.ofHom (algebraMap P E)))
     rw [surjective_iff]
     exact PrimeSpectrum.comap_surjective_of_faithfullyFlat
   let τ : (BigFppfOver.toScheme B S hS).obj TG ⟶ (BigFppfOver.toScheme B _ _).obj TZ :=
@@ -328,12 +318,12 @@ theorem isAffineSpace_of_liftedEtalePresentation
     exact isPullback_toSpecOfRingHom_of_isPushout _ α ε hpush
   obtain ⟨_, _⟩ := etale_and_surjective_of_isPullback eG hφs hφe ιU πU sqU
   obtain ⟨ψ, hφψ⟩ := exists_comp_eq_eltInt X φ hφs hφe vT fun _ r₁ r₂ h => by
-    change _ ≫ toSpecOfRingHom β = _ ≫ toSpecOfRingHom β
+    show _ ≫ toSpecOfRingHom β = _ ≫ toSpecOfRingHom β
     rw [comp_toSpecOfRingHom, comp_toSpecOfRingHom, hβ r₁ r₂ h]
   have hGψ : eG.inv ≫ G.ι ≫ ψ = eltInt τ :=
     (Category.assoc _ _ _).symm.trans <| comp_eq_eltInt_of_comp_eq ιU πU
       (sqU.w.trans (Category.assoc _ _ _)) hφψ (by
-        change _ ≫ toSpecOfRingHom β = _ ≫ toSpecOfRingHom α
+        show _ ≫ toSpecOfRingHom β = _ ≫ toSpecOfRingHom α
         rw [comp_toSpecOfRingHom, comp_toSpecOfRingHom, hβU])
   exact isAffineSpace_of_isPullback_relocalizeRestrict X hG eG hV hφe ιU πU sqU eZ hEt hSurj ψ
     (eltInt aE)
@@ -353,11 +343,11 @@ has a countable étale, faithfully flat model over a finitely generated subring 
 (`Algebra.exists_countable_etale_faithfullyFlat_model`), and
 `AlgebraicGeometry.Space.isAffineSpace_of_liftedEtalePresentation` applies to it. -/
 theorem isAffineSpace_of_forall_exists_lift
-    (X : AlgebraicSpaces B S hS) (G : Subfunctor X.obj) (hG : IsThickening B S hS X G)
+    (X : AlgebraicSpaces B S hS) (G : Subfunctor X.1) (hG : IsThickening B S hS X G)
     {TG : BigFppfOver B S hS} (hTG : IsAffine ((BigFppfOver.toScheme B S hS).obj TG))
     (eG : G.toFunctor ≅ yoneda.obj TG)
     {V : BigFppfOver B S hS} (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V))
-    (φ : yoneda.obj V ⟶ X.obj)
+    (φ : yoneda.obj V ⟶ X.1)
     (hφs : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Surjective.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) φ)
     (hφe : (MorphismProperty.presheaf (MorphismProperty.inverseImage
@@ -371,7 +361,7 @@ theorem isAffineSpace_of_forall_exists_lift
         ∀ ⦃W : BigFppfOver B S hS⦄ (r₁ r₂ : W ⟶ V), yoneda.map r₁ ≫ φ = yoneda.map r₂ ≫ φ →
           ((BigFppfOver.toScheme B S hS).map r₁).appTop b =
             ((BigFppfOver.toScheme B S hS).map r₂).appTop b) :
-    IsAffineSpace B S hS X.obj := by
+    IsAffineSpace B S hS X.1 := by
   have _ := isAffine_of_isPullback_isThickening hG ιU _ sqU
   obtain ⟨_, _⟩ := etale_and_surjective_of_isPullback eG hφs hφe ιU πU sqU
   have _ := surjective_of_isPullback_of_isThickening hG ιU _ sqU
@@ -394,7 +384,7 @@ theorem isAffineSpace_of_forall_exists_lift
     RingEquiv.ofBijective pU.rangeRestrict
       ⟨fun a b h => hpU (congrArg Subtype.val h), pU.rangeRestrict_surjective⟩
   let c : C →+* pU.range :=
-    (rU.comp C.subtype).codRestrict pU.range (fun b => ((hmemC b.val).1 b.property).2)
+    (rU.comp C.subtype).codRestrict pU.range (fun b => ((hmemC b.1).1 b.2).2)
   let α : C →+* Γ((BigFppfOver.toScheme B S hS).obj TG, ⊤) := e.symm.toRingHom.comp c
   have hα : ∀ b : C, pU (α b) = rU b := fun b => congrArg Subtype.val (e.apply_symm_apply (c b))
   let : Algebra C Γ((BigFppfOver.toScheme B S hS).obj TG, ⊤) := α.toAlgebra
@@ -418,7 +408,7 @@ theorem isAffineSpace_of_forall_exists_lift
   exact isAffineSpace_of_liftedEtalePresentation B S hS X G hG hTG eG hV φ hφs hφe ιU πU sqU
     P E (α.comp P.val.toRingHom) ε hpush (C.subtype.comp P.val.toRingHom)
     (RingHom.ext fun _ => (hα _).symm)
-    (fun W r₁ r₂ h => RingHom.ext fun x => ((hmemC _).1 (P.val x).property).1 r₁ r₂ h)
+    (fun W r₁ r₂ h => RingHom.ext fun x => ((hmemC _).1 (P.val x).2).1 r₁ r₂ h)
 
 end AlgebraicGeometry.Space
 

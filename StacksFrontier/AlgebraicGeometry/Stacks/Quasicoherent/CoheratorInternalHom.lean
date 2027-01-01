@@ -113,7 +113,7 @@ theorem hgen_over_of_isCartesianBetweenAffines
   obtain ⟨c, hc⟩ := Module.BaseChange.exists_finsupp_of_surjective_liftBaseChange
     (fibredSectionsRestrict hp M (φ ≫ V.hom)) (hM _ hz hyaff).2 (M.val.map φ.op x)
   let := fibredSectionsModule hp M W.left
-  change ∃ c' : M.val.obj (op z) →₀ fibredSectionRing B S hS p W.left,
+  show ∃ c' : M.val.obj (op z) →₀ fibredSectionRing B S hS p W.left,
     (c'.sum fun i r ↦ r • (show M.val.obj (op W.left) from M.val.map W.hom.op i)) =
       M.val.map g.left.op x
   have hx : M.val.map g.left.op x = M.val.map e.op (M.val.map φ.op x) :=
@@ -142,7 +142,7 @@ theorem hrel_over_of_isCartesianBetweenAffines
             (((ringStructureSheafCore B S hS p hp B.topology le_rfl).over z).obj.obj (op W)),
           c.mapRange (((ringStructureSheafCore B S hS p hp B.topology le_rfl).over z).obj.map
             g.op).hom (map_zero _) =
-          d.sum fun k r ↦ r • k.val.mapRange
+          d.sum fun k r ↦ r • k.1.mapRange
             (((ringStructureSheafCore B S hS p hp B.topology le_rfl).over z).obj.map
               ((Over.isTerminalMkId z).from W).op).hom (map_zero _) := by
   classical
@@ -165,10 +165,10 @@ theorem hrel_over_of_isCartesianBetweenAffines
       ((congrArg (fun m ↦ M.val.map φ.op m) hc0).trans (map_zero _))
   obtain ⟨d, hd⟩ := Module.BaseChange.exists_finsupp_relations_of_bijective_liftBaseChange
     (fibredSectionsRestrict hp M (φ ≫ V.hom)) (hM _ hz hyaff) cj hcj
-  change ∃ d' : Module.BaseChange.Relations (fibredSectionRing B S hS p z) (M.val.obj (op z)) →₀
+  show ∃ d' : Module.BaseChange.Relations (fibredSectionRing B S hS p z) (M.val.obj (op z)) →₀
       fibredSectionRing B S hS p W.left,
     c.mapRange (fibredSectionRestrict g.left) (map_zero _) =
-      d'.sum fun k r ↦ r • k.val.mapRange (fibredSectionRestrict W.hom) (map_zero _)
+      d'.sum fun k r ↦ r • k.1.mapRange (fibredSectionRestrict W.hom) (map_zero _)
   refine ⟨d.mapRange (fibredSectionRestrict e) (map_zero _), ?_⟩
   have hcomp : c.mapRange (fibredSectionRestrict g.left) (map_zero _) =
       cj.mapRange (fibredSectionRestrict e) (map_zero _) := by
@@ -179,8 +179,8 @@ theorem hrel_over_of_isCartesianBetweenAffines
   refine Finset.sum_congr rfl fun k _ ↦ congrArg (_ • ·) ?_
   ext i
   simp only [Finsupp.mapRange_apply]
-  change fibredSectionRestrict e (fibredSectionRestrict (φ ≫ V.hom) (k.val i)) =
-    fibredSectionRestrict W.hom (k.val i)
+  show fibredSectionRestrict e (fibredSectionRestrict (φ ≫ V.hom) (k.1 i)) =
+    fibredSectionRestrict W.hom (k.1 i)
   rw [← fibredSectionRestrict_comp, ← Category.assoc, ← he, Over.w g]
 
 end CartesianHom
@@ -190,6 +190,8 @@ end AlgebraicGeometry.Stack
 namespace AlgebraicGeometry.Stack.FlatFppf
 
 universe u w v₀ w₀
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (𝒳 : Stack.AlgebraicStacks.{u, w} B S hS)
@@ -228,9 +230,9 @@ theorem representingMap_objectMorphism_chartObject (V : Space.SmallEtale B S hS 
         (Functor.Fiber.mk (a := chartObject.{u, w} B S hS U hU V) rfl)) = V.obj.hom := by
   apply yonedaEquiv.injective
   have : (schemeFibredCategory B S hS V.obj.left).val.p.IsFibered :=
-    (schemeFibredCategory B S hS V.obj.left).property.isFibered
+    (schemeFibredCategory B S hS V.obj.left).2.isFibered
   have : (algebraicSpaceStack.{u, w} B S hS U hU).val.val.p.IsFibered :=
-    (algebraicSpaceStack.{u, w} B S hS U hU).val.property.isFibered
+    (algebraicSpaceStack.{u, w} B S hS U hU).val.2.isFibered
   exact (congrArg (PresheafOfCategories.discreteFiberEquiv U V.obj.left)
     ((PresheafOfCategories.isDiscrete_fiber_discreteProjection U V.obj.left).eq_of_hom
       ((Functor.TwoYoneda.liftBasedEvaluationIso

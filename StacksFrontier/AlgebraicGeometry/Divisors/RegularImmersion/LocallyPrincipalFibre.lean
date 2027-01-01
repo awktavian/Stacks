@@ -64,7 +64,7 @@ private theorem ringHom_flat_comp_of_ker_eq {A B T : Type*} [CommRing A] [CommRi
     (Ideal.quotEquivOfEq hker.symm).trans (RingHom.quotientKerEquivOfSurjective hψ) with he
   have hemk : ∀ z : B, e (Ideal.Quotient.mk I z) = ψ z := by
     intro z
-    change (RingHom.quotientKerEquivOfSurjective hψ)
+    show (RingHom.quotientKerEquivOfSurjective hψ)
       (Ideal.quotEquivOfEq hker.symm (Ideal.Quotient.mk I z)) = ψ z
     rw [Ideal.quotEquivOfEq_mk]
     exact RingHom.kerLift_mk ψ z
@@ -373,9 +373,9 @@ theorem exists_affineOpen_isRegular_ideal_eq_span_of_fibre (f : X ⟶ S) [Flat f
     exact Ideal.mem_span_singleton_self h₀
   have hstalk : stalkIdeal Z x hx
       = Ideal.span {(X.presheaf.germ (U₀ : X.Opens) x hxU₀).hom h₀} := by
-    rw [stalkIdeal_eq_map_germ Z x hx U₀.property hxU₀, hh₀, Ideal.map_span, Set.image_singleton]
+    rw [stalkIdeal_eq_map_germ Z x hx U₀.2 hxU₀, hh₀, Ideal.map_span, Set.image_singleton]
   obtain ⟨W, hW, V, hV, hVW, hVU₀, hxV, a, hadef, hareg, hflat⟩ :=
-    exists_affineOpen_isRegular_flat_quotient_of_mem_ideal f Z x hx U₀.property hxU₀ h₀ hc
+    exists_affineOpen_isRegular_flat_quotient_of_mem_ideal f Z x hx U₀.2 hxU₀ h₀ hc
       (isSMulRegular_quotient_of_isEffectiveCartierDivisor_fibre f Z x hx hfib _ hstalk)
   refine ⟨W, hW, V, hV, hVW, hxV, a, hareg, ?_, hflat⟩
   rw [hadef, ← Z.map_ideal (U := ⟨V, hV⟩) (V := U₀) hVU₀, hh₀, Ideal.map_span,
@@ -426,7 +426,7 @@ theorem isRelativeEffectiveCartierDivisor_of_isLocallyPrincipal_of_fibres (f : X
   · let _ : IsZariskiLocalAtSource (@Flat) :=
       HasRingHomProperty.instIsZariskiLocalAtSource (P := @Flat) (Q := RingHom.Flat)
     choose W hW V hV hVW hxV a hareg hideal hflat using
-      fun z : Z.subscheme => hchart (Z.subschemeι z) z.property
+      fun z : Z.subscheme => hchart (Z.subschemeι z) z.2
     refine IsZariskiLocalAtSource.of_iSup_eq_top (P := @Flat)
       (fun z : Z.subscheme => Z.subschemeι ⁻¹ᵁ V z) ?_ fun z => ?_
     · refine eq_top_iff.2 fun w _ => TopologicalSpace.Opens.mem_iSup.2 ⟨w, hxV w⟩

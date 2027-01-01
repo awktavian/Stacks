@@ -21,10 +21,6 @@ functor commutes with the identifications of shifted single complexes.
 * `Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforwardSingleIso_hom_app_eq`
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -43,7 +39,7 @@ theorem singleFunctorIsoCompQh_hom_app (n : ℤ) (M : C) :
     (singleFunctorIsoCompQh C n).hom.app M =
       (quotientCompQhIso C).inv.app
         ((HomologicalComplex.single C (ComplexShape.up ℤ) n).obj M) := by
-  change (((CochainComplex.singleFunctors C).postcompIsoOfIso (quotientCompQhIso C).symm).hom.hom
+  show (((CochainComplex.singleFunctors C).postcompIsoOfIso (quotientCompQhIso C).symm).hom.hom
       n).app M ≫ (((CochainComplex.singleFunctors C).postcompPostcompIso _ _).inv.hom n).app M = _
   rw [SingleFunctors.postcompIsoOfIso_hom_hom_app, SingleFunctors.postcompPostcompIso_inv_hom_app]
   exact Category.comp_id _
@@ -53,7 +49,7 @@ theorem singleFunctorIsoCompQh_inv_app (n : ℤ) (M : C) :
     (singleFunctorIsoCompQh C n).inv.app M =
       (quotientCompQhIso C).hom.app
         ((HomologicalComplex.single C (ComplexShape.up ℤ) n).obj M) := by
-  change (((CochainComplex.singleFunctors C).postcompPostcompIso _ _).hom.hom n).app M ≫
+  show (((CochainComplex.singleFunctors C).postcompPostcompIso _ _).hom.hom n).app M ≫
     (((CochainComplex.singleFunctors C).postcompIsoOfIso (quotientCompQhIso C).symm).inv.hom
       n).app M = _
   rw [SingleFunctors.postcompIsoOfIso_inv_hom_app, SingleFunctors.postcompPostcompIso_hom_hom_app]
@@ -75,7 +71,7 @@ theorem singleFunctors_shiftIso_hom_app_f (C : Type*) [Category* C] [Preadditive
   simp only [NatIso.ofComponents_hom_app, HomologicalComplex.Hom.isoOfComponents_hom_f,
     eqToIso.hom]
   refine ⟨?_, trivial⟩
-  change (if i + n = a' then X else 0) = (if i = a then X else 0)
+  show (if i + n = a' then X else 0) = (if i = a then X else 0)
   exact if_congr (show i + n = a' ↔ i = a by omega) rfl rfl
 
 /-- The components of the inverse commutation of single complexes with the shift are identities
@@ -99,7 +95,7 @@ theorem singleMapHomologicalComplex_hom_app_f_eq {C D : Type*} [Category* C] [Ca
   subst h
   rw [HomologicalComplex.singleMapHomologicalComplex_hom_app_self]
   refine ⟨by
-    change G.obj (if i = i then X else 0) = (if i = i then G.obj X else 0)
+    show G.obj (if i = i then X else 0) = (if i = i then G.obj X else 0)
     simp, ?_⟩
   simp [HomologicalComplex.singleObjXSelf, HomologicalComplex.singleObjXIsoOfEq, eqToHom_map]
 
@@ -129,9 +125,8 @@ theorem mapHomologicalComplex_singleShift (M : A) (n : ℤ) :
     obtain ⟨p₅, h₅⟩ := singleMapHomologicalComplex_hom_app_f_eq F 0 (-n + n) (by omega) M
     obtain ⟨p₆, h₆⟩ := singleMapHomologicalComplex_hom_app_f_eq F n (-n + 2 * n) (by omega) M
     simp only [HomologicalComplex.comp_f, Functor.mapHomologicalComplex_map_f,
-      Functor.mapHomologicalComplex_commShiftIso_hom_app_f, shiftFunctor_map_f']
-    rw [h₁, h₂, h₃, h₄, h₅, h₆]
-    simp only [eqToHom_map, eqToHom_trans]
+      Functor.mapHomologicalComplex_commShiftIso_hom_app_f, shiftFunctor_map_f', h₁, h₂, h₃, h₄,
+      h₅, h₆, Functor.map_comp, eqToHom_map, eqToHom_trans]
     refine (congrArg (_ ≫ ·) (Category.id_comp _)).trans
       (Eq.trans ?_ (Category.id_comp _).symm)
     rw [eqToHom_trans]
@@ -148,8 +143,9 @@ open RingedSpaceModuleAdjunction
 
 variable {X Y : AlgebraicGeometry.RingedSpace.{u, u}} (f : X ⟶ Y)
 
-attribute [local implicit_reducible] StacksDraft.KFlat.modulePullback
-  StacksDraft.KFlat.modulePushforward Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] TopCat.Sheaf StacksDraft.KFlat.modulePullback
+  StacksDraft.KFlat.modulePushforward CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.Tensor.ringSheaf
 
 /-- `(f_*F)[0] ≅ Rf_*(F[0])` is the comparison of the degreewise direct image with the derived
 one at `F[0]`, preceded by the commutation of `f_*` with `(-)[0]`. -/

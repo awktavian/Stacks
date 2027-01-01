@@ -157,8 +157,8 @@ private theorem ringKrullDim_pointClosureStalk_eq_one {ζ w : Spec (CommRingCat.
 /-- A chain fixed by restriction to the fibre over `y` is supported on that fibre. -/
 theorem base_eq_of_fibreRestrict_eq_self {X Y : Scheme.{u}} {sX : X ⟶ C.S} [LocallyOfFiniteType sX]
     {f : X ⟶ Y} {y : Y} {m : ℤ} {n : ℕ} {a : MilnorChainGroup C sX m n}
-    (ha : fibreRestrict C sX f y m n a = a) {x : pointsOfDimension C sX m} (hx : a.val x ≠ 0) :
-    f.base x.val = y := by
+    (ha : fibreRestrict C sX f y m n a = a) {x : pointsOfDimension C sX m} (hx : a.1 x ≠ 0) :
+    f.base x.1 = y := by
   by_contra hxy
   exact hx (by rw [← ha]; exact milnorChainRestrict_apply_of_notMem a hxy)
 
@@ -174,42 +174,42 @@ theorem ordFrac_eq_one_of_fibreRestrict_divisor_eq_zero {k : ℤ} {y : Spec A}
           (Spec.map (CommRingCat.ofHom (Polynomial.C : A →+* Polynomial A)) ≫ sV) k a) = 0)
     {ξ : pointsOfDimension C
       (Spec.map (CommRingCat.ofHom (Polynomial.C : A →+* Polynomial A)) ≫ sV) (k + 1)}
-    (hξ : (Spec.map (CommRingCat.ofHom (Polynomial.C : A →+* Polynomial A))).base ξ.val = y)
-    (hξgen : ξ.val = fibreGenericPoint y) (hζ : IsGenericFibrePoint ξ.val)
-    (hsupp : ∀ x, a.val x ≠ 0 → x = ξ)
-    (u0 : ((Spec (CommRingCat.of (Polynomial A))).residueField ξ.val)ˣ)
-    (hu0 : u0 = Additive.toMul (milnorKTheoryOneAddEquiv _ (a.val ξ)))
-    (P : Ideal (Polynomial ((Spec A).residueField (specPolynomialBase ξ.val)))) [P.IsMaximal] :
+    (hξ : (Spec.map (CommRingCat.ofHom (Polynomial.C : A →+* Polynomial A))).base ξ.1 = y)
+    (hξgen : ξ.1 = fibreGenericPoint y) (hζ : IsGenericFibrePoint ξ.1)
+    (hsupp : ∀ x, a.1 x ≠ 0 → x = ξ)
+    (u0 : ((Spec (CommRingCat.of (Polynomial A))).residueField ξ.1)ˣ)
+    (hu0 : u0 = Additive.toMul (milnorKTheoryOneAddEquiv _ (a.1 ξ)))
+    (P : Ideal (Polynomial ((Spec A).residueField (specPolynomialBase ξ.1)))) [P.IsMaximal] :
     Ring.ordFrac (Localization.AtPrime P) (fibreGenericResidueFieldEquiv hζ u0) = 1 := by
   subst hu0
   obtain ⟨w, hw, rfl⟩ := exists_fibrePrime_eq P
-  have hne : w ≠ ξ.val := by
+  have hne : w ≠ ξ.1 := by
     rintro rfl
     exact ne_bot_of_isMaximal_polynomial _ (fibrePrime_self hζ)
   have hwy : (Spec.map (CommRingCat.ofHom (Polynomial.C : A →+* Polynomial A))).base w = y :=
     hw.trans hξ
-  have hmem : w ∈ closure ({ξ.val} : Set _) :=
+  have hmem : w ∈ closure ({ξ.1} : Set _) :=
     specializes_iff_mem_closure.mp (hζ.specializes hw)
   have hwdim : w ∈ pointsOfDimension C
       (Spec.map (CommRingCat.ofHom (Polynomial.C : A →+* Polynomial A)) ≫ sV) k := by
     rw [mem_pointsOfDimension, relativeDimension_of_ne_fibreGenericPoint C A sV hwy
       (by rwa [← hξgen]), hδ']
-  let _ : IsLocallyNoetherian (integralComponentAt ξ.val).subscheme :=
-    LocallyOfFiniteType.isLocallyNoetherian ((integralComponentAt ξ.val).subschemeι ≫
+  let _ : IsLocallyNoetherian (integralComponentAt ξ.1).subscheme :=
+    LocallyOfFiniteType.isLocallyNoetherian ((integralComponentAt ξ.1).subschemeι ≫
       (Spec.map (CommRingCat.ofHom (Polynomial.C : A →+* Polynomial A)) ≫ sV))
   have hzero : (pointwiseDivisorDifferential C
-      (Spec.map (CommRingCat.ofHom (Polynomial.C : A →+* Polynomial A)) ≫ sV) k a).val
+      (Spec.map (CommRingCat.ofHom (Polynomial.C : A →+* Polynomial A)) ≫ sV) k a).1
         ⟨w, hwdim⟩ = 0 := by
-    have := congrArg (fun c ↦ c.val ⟨w, hwdim⟩) hdiv
+    have := congrArg (fun c ↦ c.1 ⟨w, hwdim⟩) hdiv
     simp only at this
     rwa [milnorChainRestrict_apply_of_mem _ hwy] at this
   have hsum := pointwiseDivisorDifferential_apply_eq_finsum C
     (Spec.map (CommRingCat.ofHom (Polynomial.C : A →+* Polynomial A)) ≫ sV) k a ⟨w, hwdim⟩
   rw [hzero, map_zero, finsum_eq_single _ ξ (fun x hx ↦ by
-      by_cases h0 : a.val x = 0
+      by_cases h0 : a.1 x = 0
       · rw [h0, map_zero]
       · exact absurd (hsupp x h0) hx), pointClosureOrdHom_apply,
-    pointClosureOrd_eq_ord C _ ξ.val _ hmem] at hsum
+    pointClosureOrd_eq_ord C _ ξ.1 _ hmem] at hsum
   exact ordFrac_fibreGenericResidueFieldEquiv_eq_one hmem hζ hw hne _ hsum.symm
 
 /-- **Unit descent for `Spec A[T] ⟶ Spec A`**, Stacks 0GUA for the affine line in the top
@@ -223,24 +223,24 @@ theorem fibreUnitDescent_specPolynomial (k : ℤ) (y : Spec A) :
     rw [hδ]
     push_cast
     ring
-  have hξgen : ξ.val = fibreGenericPoint y := eq_fibreGenericPoint_of_relativeDimension C A sV hξ
-    (by rw [(mem_pointsOfDimension C _).mp ξ.property, hδ'])
-  have hζ : IsGenericFibrePoint ξ.val := hξgen ▸ isGenericFibrePoint_fibreGenericPoint y
+  have hξgen : ξ.1 = fibreGenericPoint y := eq_fibreGenericPoint_of_relativeDimension C A sV hξ
+    (by rw [(mem_pointsOfDimension C _).mp ξ.2, hδ'])
+  have hζ : IsGenericFibrePoint ξ.1 := hξgen ▸ isGenericFibrePoint_fibreGenericPoint y
   have hsupp : ∀ x : pointsOfDimension C
       (Spec.map (CommRingCat.ofHom (Polynomial.C : A →+* Polynomial A)) ≫ sV) (k + 1),
-      a.val x ≠ 0 → x = ξ := by
+      a.1 x ≠ 0 → x = ξ := by
     intro x hx
     have hxy := base_eq_of_fibreRestrict_eq_self C ha hx
     exact Subtype.ext ((eq_fibreGenericPoint_of_relativeDimension C A sV hxy
-      (by rw [(mem_pointsOfDimension C _).mp x.property, hδ'])).trans hξgen.symm)
-  set u0 : ((Spec (CommRingCat.of (Polynomial A))).residueField ξ.val)ˣ :=
-    Additive.toMul (milnorKTheoryOneAddEquiv _ (a.val ξ)) with hu0
+      (by rw [(mem_pointsOfDimension C _).mp x.2, hδ'])).trans hξgen.symm)
+  set u0 : ((Spec (CommRingCat.of (Polynomial A))).residueField ξ.1)ˣ :=
+    Additive.toMul (milnorKTheoryOneAddEquiv _ (a.1 ξ)) with hu0
   have hP := ordFrac_eq_one_of_fibreRestrict_divisor_eq_zero C A sV hδ' hdiv hξ hξgen hζ hsupp
     u0 hu0
   obtain ⟨c, hc⟩ := exists_eq_C_of_ordFrac_eq_one
     ((fibreGenericResidueFieldEquiv hζ).map_ne_zero_iff.mpr u0.ne_zero) hP
-  have hu0c : (u0 : (Spec (CommRingCat.of (Polynomial A))).residueField ξ.val) =
-      (Spec.map (CommRingCat.ofHom (Polynomial.C : A →+* Polynomial A))).residueFieldMap ξ.val c :=
+  have hu0c : (u0 : (Spec (CommRingCat.of (Polynomial A))).residueField ξ.1) =
+      (Spec.map (CommRingCat.ofHom (Polynomial.C : A →+* Polynomial A))).residueFieldMap ξ.1 c :=
     (fibreGenericResidueFieldEquiv hζ).injective (by
       rw [fibreGenericResidueFieldEquiv_residueFieldMap, ← hc])
   have hc0 : c ≠ 0 := by
@@ -250,7 +250,7 @@ theorem fibreUnitDescent_specPolynomial (k : ℤ) (y : Spec A) :
   refine ⟨(milnorKTheoryOneAddEquiv _).symm (Additive.ofMul (Units.mk0 c hc0)), ?_⟩
   apply (milnorKTheoryOneAddEquiv _).injective
   rw [milnorKTheoryOneAddEquiv_milnorKTransport, AddEquiv.apply_symm_apply, milnorKUnitsMap_ofMul,
-    ← ofMul_toMul (milnorKTheoryOneAddEquiv _ (a.val ξ)), ← hu0]
+    ← ofMul_toMul (milnorKTheoryOneAddEquiv _ (a.1 ξ)), ← hu0]
   congr 1
   ext
   rw [hu0c]
@@ -301,7 +301,7 @@ theorem exists_milnorKTwoTameSymbol_eq {k : Type u} [Field k] {ι : Type*}
   refine ⟨θ, fun i ↦ ?_⟩
   have h1 := congrArg (fun x ↦ x (ψ i)) hθ
   simp only at h1
-  rw [milnorKTotalResidue_one_apply, DFinsupp.finsetSum_apply] at h1
+  rw [milnorKTotalResidue_one_apply, DFinsupp.finset_sum_apply] at h1
   have h2 : ∑ j ∈ s, (DirectSum.of (fun χ : MonicIrreduciblePoint k ↦
       MilnorKTheory (Polynomial k ⧸ Ideal.span {MonicIrreducibleOfDegree.poly χ.2}) 1)
       (ψ j) (γ j)) (ψ i) = γ i := by
@@ -310,7 +310,7 @@ theorem exists_milnorKTwoTameSymbol_eq {k : Type u} [Field k] {ι : Type*}
         (fun h ↦ absurd hi h), DirectSum.of_eq_same]
     · rw [Finset.sum_eq_zero (fun j hj ↦ DirectSum.of_eq_of_ne _ _ _
         (hψ.ne fun h : j = i ↦ hi (h ▸ hj)).symm)]
-      change 0 = milnorKTransport _ 1 (β i)
+      show 0 = milnorKTransport _ 1 (β i)
       rw [hβ i hi, map_zero]
   rw [h2] at h1
   exact (milnorKTransport_bijective _ 1).injective h1
@@ -351,7 +351,7 @@ theorem exists_addEquiv_pointClosureMilnorBoundary
   rw [AddEquiv.apply_symm_apply] at key
   rw [AddEquiv.trans_apply, ← key]
   congr 1
-  change (milnorKTransportEquiv (pointClosureResidueFieldEquiv ζ h) 1).symm
+  show (milnorKTransportEquiv (pointClosureResidueFieldEquiv ζ h) 1).symm
       (milnorKOneTransport (pointClosureResidueFieldEquiv ζ h)
         (stalkMilnorBoundary (pointClosureFunctionFieldEquiv ζ) (pointClosurePoint ζ h) hdim
           ((milnorKTwoRingEquiv (fibreGenericResidueFieldEquiv hζ)).symm θ))) = _
@@ -371,10 +371,10 @@ theorem exists_monicIrreduciblePoint_fibre
       Function.Injective ψ ∧
         ∀ (x : {x : Spec (CommRingCat.of (Polynomial A)) //
           specPolynomialBase x = specPolynomialBase ζ ∧ x ≠ ζ})
-        (h : x.val ∈ closure ({ζ} : Set (Spec (CommRingCat.of (Polynomial A)))))
+        (h : x.1 ∈ closure ({ζ} : Set (Spec (CommRingCat.of (Polynomial A)))))
         (hdim : ringKrullDim ((integralComponentAt ζ).subscheme.presheaf.stalk
           (pointClosurePoint ζ h)) = 1),
-        ∃ e : MilnorKTheory ((Spec (CommRingCat.of (Polynomial A))).residueField x.val) 1 ≃+
+        ∃ e : MilnorKTheory ((Spec (CommRingCat.of (Polynomial A))).residueField x.1) 1 ≃+
             MilnorKTheory (IsLocalRing.ResidueField (Localization.AtPrime
               (Ideal.span {MonicIrreducibleOfDegree.poly (ψ x).2}))) 1,
           ∀ θ, e (pointClosureMilnorBoundary C p ζ h hdim
@@ -386,20 +386,19 @@ theorem exists_monicIrreduciblePoint_fibre
   have hdata : ∀ x : {x : Spec (CommRingCat.of (Polynomial A)) //
       specPolynomialBase x = specPolynomialBase ζ ∧ x ≠ ζ},
       ∃ q : Polynomial ((Spec A).residueField (specPolynomialBase ζ)),
-        q.Monic ∧ Irreducible q ∧ fibrePrime ζ x.val = Ideal.span {q} := fun x ↦ by
-    have := isPrime_fibrePrime x.property.1
-    exact exists_monic_irreducible_span_eq inferInstance (fibrePrime_ne_bot hζ x.property.1
-        x.property.2)
+        q.Monic ∧ Irreducible q ∧ fibrePrime ζ x.1 = Ideal.span {q} := fun x ↦ by
+    have := isPrime_fibrePrime x.2.1
+    exact exists_monic_irreducible_span_eq inferInstance (fibrePrime_ne_bot hζ x.2.1 x.2.2)
   choose q hqm hqi hqspan using hdata
   refine ⟨fun x ↦ ⟨(q x).natDegree, ⟨q x, hqm x, hqi x, rfl⟩⟩, fun x x' hxx ↦ ?_,
     fun x h hdim ↦ ?_⟩
   · have hq : q x = q x' :=
       congrArg (fun χ : MonicIrreduciblePoint _ ↦ MonicIrreducibleOfDegree.poly χ.2) hxx
-    exact Subtype.ext (eq_of_fibrePrime_eq x.property.1 x'.property.1 (by rw [hqspan, hqspan, hq]))
+    exact Subtype.ext (eq_of_fibrePrime_eq x.2.1 x'.2.1 (by rw [hqspan, hqspan, hq]))
   · refine exists_addEquiv_pointClosureMilnorBoundary C A p hζ h _ ?_ hdim
-    change (Ideal.span {q x}).comap _ = _
+    show (Ideal.span {q x}).comap _ = _
     rw [← hqspan x]
-    exact comap_fibrePrime x.property.1
+    exact comap_fibrePrime x.2.1
 
 /-- Unless `δ(y)` is `k` or `k + 1`, a K₁-chain of relative dimension `k + 1` supported on the
 fibre over `y` is zero: the fibre has no points of that dimension. -/
@@ -414,8 +413,8 @@ theorem eq_zero_of_fibreRestrict_eq_self_specPolynomial {k : ℤ} {y : Spec A}
   refine Subtype.ext (funext fun x ↦ ?_)
   by_contra hx
   have hxy := base_eq_of_fibreRestrict_eq_self C ha hx
-  have hxdim := (mem_pointsOfDimension C _).mp x.property
-  by_cases hg : x.val = fibreGenericPoint y
+  have hxdim := (mem_pointsOfDimension C _).mp x.2
+  by_cases hg : x.1 = fibreGenericPoint y
   · rw [hg, relativeDimension_fibreGenericPoint] at hxdim
     exact hδ (by omega)
   · rw [relativeDimension_of_ne_fibreGenericPoint C A sV hxy hg] at hxdim
@@ -429,15 +428,15 @@ theorem exists_pointClosureMilnorBoundary_eq_specPolynomial {k : ℤ} (y : Spec 
       (Spec.map (CommRingCat.ofHom (Polynomial.C : A →+* Polynomial A)) ≫ sV) k) :
     ∃ θ, ∀ (x : pointsOfDimension C
         (Spec.map (CommRingCat.ofHom (Polynomial.C : A →+* Polynomial A)) ≫ sV) (k + 1)),
-      (Spec.map (CommRingCat.ofHom (Polynomial.C : A →+* Polynomial A))).base x.val = y →
-      x.val ≠ fibreGenericPoint y →
-      ∀ (h : x.val ∈ closure ({fibreGenericPoint y} : Set (Spec (CommRingCat.of (Polynomial A)))))
+      (Spec.map (CommRingCat.ofHom (Polynomial.C : A →+* Polynomial A))).base x.1 = y →
+      x.1 ≠ fibreGenericPoint y →
+      ∀ (h : x.1 ∈ closure ({fibreGenericPoint y} : Set (Spec (CommRingCat.of (Polynomial A)))))
         (hdim : ringKrullDim ((integralComponentAt (fibreGenericPoint y)).subscheme.presheaf.stalk
           (pointClosurePoint (fibreGenericPoint y) h)) = 1),
         pointClosureMilnorBoundary C
           (Spec.map (CommRingCat.ofHom (Polynomial.C : A →+* Polynomial A)) ≫ sV)
           (fibreGenericPoint y) h hdim ((milnorKTwoRingEquiv (fibreGenericResidueFieldEquiv
-            (isGenericFibrePoint_fibreGenericPoint y))).symm θ) = a.val x := by
+            (isGenericFibrePoint_fibreGenericPoint y))).symm θ) = a.1 x := by
   classical
   have hζ : IsGenericFibrePoint (fibreGenericPoint y) := isGenericFibrePoint_fibreGenericPoint y
   have hζy : specPolynomialBase (fibreGenericPoint y) = y := specMap_C_base_fibreGenericPoint y
@@ -446,50 +445,49 @@ theorem exists_pointClosureMilnorBoundary_eq_specPolynomial {k : ℤ} (y : Spec 
   choose e he using hbd
   have hcl : ∀ x : {x : Spec (CommRingCat.of (Polynomial A)) //
       specPolynomialBase x = specPolynomialBase (fibreGenericPoint y) ∧ x ≠ fibreGenericPoint y},
-      x.val ∈ closure ({fibreGenericPoint y} : Set (Spec (CommRingCat.of (Polynomial A)))) :=
-    fun x ↦ specializes_iff_mem_closure.mp (hζ.specializes x.property.1)
+      x.1 ∈ closure ({fibreGenericPoint y} : Set (Spec (CommRingCat.of (Polynomial A)))) :=
+    fun x ↦ specializes_iff_mem_closure.mp (hζ.specializes x.2.1)
   have hdimS : ∀ x : {x : Spec (CommRingCat.of (Polynomial A)) //
       specPolynomialBase x = specPolynomialBase (fibreGenericPoint y) ∧ x ≠ fibreGenericPoint y},
       ringKrullDim ((integralComponentAt (fibreGenericPoint y)).subscheme.presheaf.stalk
         (pointClosurePoint (fibreGenericPoint y) (hcl x))) = 1 := fun x ↦
-    ringKrullDim_pointClosureStalk_eq_one A hζ (hcl x) x.property.1 x.property.2
+    ringKrullDim_pointClosureStalk_eq_one A hζ (hcl x) x.2.1 x.2.2
   let aF : ∀ x : {x : Spec (CommRingCat.of (Polynomial A)) //
       specPolynomialBase x = specPolynomialBase (fibreGenericPoint y) ∧ x ≠ fibreGenericPoint y},
-      MilnorKTheory ((Spec (CommRingCat.of (Polynomial A))).residueField x.val) 1 := fun x ↦
-    if hx : x.val ∈ pointsOfDimension C
+      MilnorKTheory ((Spec (CommRingCat.of (Polynomial A))).residueField x.1) 1 := fun x ↦
+    if hx : x.1 ∈ pointsOfDimension C
       (Spec.map (CommRingCat.ofHom (Polynomial.C : A →+* Polynomial A)) ≫ sV) (k + 1)
-    then a.val ⟨x.val, hx⟩ else 0
+    then a.1 ⟨x.1, hx⟩ else 0
   have hfin : {x : {x : Spec (CommRingCat.of (Polynomial A)) //
       specPolynomialBase x = specPolynomialBase (fibreGenericPoint y) ∧ x ≠ fibreGenericPoint y} |
         aF x ≠ 0}.Finite := by
-    have hA := a.property ⊤ (by simpa using isCompact_univ)
+    have hA := a.2 ⊤ (by simpa using isCompact_univ)
     refine Set.Finite.of_finite_image (f := fun x : {x : Spec (CommRingCat.of (Polynomial A)) //
       specPolynomialBase x = specPolynomialBase (fibreGenericPoint y) ∧
-        x ≠ fibreGenericPoint y} ↦ x.val)
-      ((hA.image fun z ↦ z.val).subset ?_) (Set.injOn_of_injective Subtype.val_injective)
+        x ≠ fibreGenericPoint y} ↦ x.1)
+      ((hA.image fun z ↦ z.1).subset ?_) (Set.injOn_of_injective Subtype.val_injective)
     rintro _ ⟨x, hx, rfl⟩
-    by_cases hxd : x.val ∈ pointsOfDimension C
+    by_cases hxd : x.1 ∈ pointsOfDimension C
       (Spec.map (CommRingCat.ofHom (Polynomial.C : A →+* Polynomial A)) ≫ sV) (k + 1)
-    · refine ⟨⟨x.val, hxd⟩, ⟨trivial, ?_⟩, rfl⟩
-      rwa [← (dite_eq_left hxd : aF x = a.val ⟨x.val, hxd⟩)]
-    · exact absurd (dite_eq_right hxd) hx
+    · refine ⟨⟨x.1, hxd⟩, ⟨trivial, ?_⟩, rfl⟩
+      rwa [← (dif_pos hxd : aF x = a.1 ⟨x.1, hxd⟩)]
+    · exact absurd (dif_neg hxd) hx
   obtain ⟨θ, hθ⟩ := exists_milnorKTwoTameSymbol_eq ψ hψ hfin.toFinset
     (fun x ↦ e x (hcl x) (hdimS x) (aF x)) (fun x hx ↦ by
-      rw [Set.Finite.mem_toFinset, Set.mem_ofPred_eq, not_not] at hx
+      rw [Set.Finite.mem_toFinset, Set.mem_setOf_eq, not_not] at hx
       rw [hx]
       exact (e x (hcl x) (hdimS x)).map_zero)
   refine ⟨θ, fun x hxy hne h hdim ↦ ?_⟩
-  have hxF : specPolynomialBase x.val = specPolynomialBase (fibreGenericPoint y) :=
+  have hxF : specPolynomialBase x.1 = specPolynomialBase (fibreGenericPoint y) :=
     hxy.trans hζy.symm
-  apply (e ⟨x.val, hxF, hne⟩ h hdim).injective
-  rw [he ⟨x.val, hxF, hne⟩ h hdim θ]
-  exact (hθ ⟨x.val, hxF, hne⟩).trans (congrArg (e ⟨x.val, hxF, hne⟩ h hdim)
-      (dite_eq_left x.property))
+  apply (e ⟨x.1, hxF, hne⟩ h hdim).injective
+  rw [he ⟨x.1, hxF, hne⟩ h hdim θ]
+  exact (hθ ⟨x.1, hxF, hne⟩).trans (congrArg (e ⟨x.1, hxF, hne⟩ h hdim) (dif_pos x.2))
 
 /-- A single class at one point is a locally finite Milnor K-chain. -/
 theorem exists_milnorChainGroup_single {X : Scheme.{u}} {p : X ⟶ C.S} {m : ℤ} {n : ℕ}
-    (z : pointsOfDimension C p m) (c : MilnorKTheory (X.residueField z.val) n) :
-    ∃ η : MilnorChainGroup C p m n, η.val z = c ∧ ∀ x, x ≠ z → η.val x = 0 := by
+    (z : pointsOfDimension C p m) (c : MilnorKTheory (X.residueField z.1) n) :
+    ∃ η : MilnorChainGroup C p m n, η.1 z = c ∧ ∀ x, x ≠ z → η.1 x = 0 := by
   classical
   exact ⟨⟨Pi.single z c, fun U _ ↦ (Set.finite_singleton _).subset fun x hx ↦ by
       by_contra hne
@@ -529,13 +527,12 @@ theorem fibreBoundaryLift_specPolynomial (k : ℤ) (y : Spec A) :
     by_contra hxy
     exact hx (hηne x fun h ↦ hxy (by rw [h]; exact hζy))
   · refine Subtype.ext (funext fun x' ↦ ?_)
-    by_cases hx' : (Spec.map
-        (CommRingCat.ofHom (Polynomial.C : A →+* Polynomial A))).base x'.val = y
-    · have hne' : x'.val ≠ fibreGenericPoint y := fun h ↦ by
-        have := (mem_pointsOfDimension C _).mp x'.property
+    by_cases hx' : (Spec.map (CommRingCat.ofHom (Polynomial.C : A →+* Polynomial A))).base x'.1 = y
+    · have hne' : x'.1 ≠ fibreGenericPoint y := fun h ↦ by
+        have := (mem_pointsOfDimension C _).mp x'.2
         rw [h, relativeDimension_fibreGenericPoint, hk] at this
         omega
-      have hxF : specPolynomialBase x'.val = specPolynomialBase (fibreGenericPoint y) :=
+      have hxF : specPolynomialBase x'.1 = specPolynomialBase (fibreGenericPoint y) :=
         hx'.trans hζy.symm
       rw [milnorChainRestrict_apply_of_mem _ hx',
         pointwiseMilnorBoundary_apply, pointwiseMilnorBoundaryCoeff,

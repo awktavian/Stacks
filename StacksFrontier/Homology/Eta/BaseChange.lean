@@ -208,7 +208,7 @@ theorem etaBCPsi_fLoc (f : A) {M N : Type*} [AddCommGroup M] [Module A M]
       = fLoc (algebraMap A B f) (LinearMap.baseChange B d) (etaBCPsi f M x) := by
   induction x using LocalizedModule.induction_on with
   | h m s =>
-    change etaBCPsi f N ((LocalizedModule.map (Submonoid.powers f) d) (LocalizedModule.mk m s)) = _
+    show etaBCPsi f N ((LocalizedModule.map (Submonoid.powers f) d) (LocalizedModule.mk m s)) = _
     rw [LocalizedModule.map_mk, etaBCPsi, etaBCPsi,
       LocalizedModule.lift_mk, LocalizedModule.lift_mk]
     -- the localized base-changed differential sends `mk_g (1 ⊗ m)` to `mk_g (1 ⊗ d m)`
@@ -230,13 +230,13 @@ theorem etaBCPsi_fLoc (f : A) {M N : Type*} [AddCommGroup M] [Module A M]
       rw [IsUnit.unit_spec, Module.algebraMap_end_apply]
     -- `↑s • (↑hM.unit⁻¹ z) = z` and `↑hN.unit (↑hN.unit⁻¹ z) = z`
     have hMcancel : ∀ z : PM, (↑s : A) • ((↑hM.unit⁻¹ : Module.End A PM) z) = z := fun z => by
-      rw [← hsmulM, ← mul_apply_eq_comp, hM.unit.mul_inv, one_apply_eq_self]
+      rw [← hsmulM, ← Module.End.mul_apply, hM.unit.mul_inv, Module.End.one_apply]
     have hNcancel : ∀ z : PN, (hN.unit : Module.End A PN) ((↑hN.unit⁻¹ : Module.End A PN) z) = z :=
-      fun z => by rw [← mul_apply_eq_comp, hN.unit.mul_inv, one_apply_eq_self]
+      fun z => by rw [← Module.End.mul_apply, hN.unit.mul_inv, Module.End.one_apply]
     -- injectivity of `↑hN.unit`
     have hNinj : Function.Injective (⇑(hN.unit : Module.End A PN)) := fun u v huv => by
       have h2 := congrArg (fun w => (↑hN.unit⁻¹ : Module.End A PN) w) huv
-      simpa only [← mul_apply_eq_comp, hN.unit.inv_mul, one_apply_eq_self] using h2
+      simpa only [← Module.End.mul_apply, hN.unit.inv_mul, Module.End.one_apply] using h2
     -- conclude by applying the injective `↑hN.unit`
     apply hNinj
     rw [hNcancel, hsmulN, ← LinearMap.map_smul_of_tower, hMcancel, core]
@@ -384,7 +384,8 @@ theorem fpowSub_baseChange_eq (f : A) (P : Type*) [AddCommGroup P] [Module A P] 
   apply le_antisymm
   · rw [fpowSub_eq_range]
     rintro y ⟨ξ, rfl⟩
-    induction ξ using TensorProduct.inductionOn with
+    induction ξ using TensorProduct.induction_on with
+    | zero => simp
     | tmul b p =>
         rw [tmul_eq_smul_one_tmul, map_smul, ← etaBCPsi_fpowMap]
         exact Submodule.smul_mem _ _
@@ -582,7 +583,8 @@ theorem span_image_etaBCPsi (f : A) (M : Type*) [AddCommGroup M] [Module A M]
   rw [Submodule.baseChange_eq_span, Submodule.map_span, Submodule.map_coe,
     ← Set.image_comp]
   congr 1
-  refine Set.image_congr' rfl fun z => ?_
+  apply Set.image_congr'
+  intro z
   simp only [Function.comp_apply, TensorProduct.mk_apply]
   rw [etaBCPsi_eq_psiEquiv]
   rfl

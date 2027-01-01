@@ -56,7 +56,7 @@ variable {J : Type u} (F : J → X.Modules) (p : J → Prop) [DecidablePred p]
 
 /-- The inclusion of the summands indexed by `{j // p j}` into `⨁_j F_j`. -/
 def sigmaSubtypeIncl : (∐ fun j : {j // p j} ↦ F j) ⟶ ∐ F :=
-  Sigma.desc fun j ↦ Sigma.ι F j.val
+  Sigma.desc fun j ↦ Sigma.ι F j.1
 
 /-- The projection of `⨁_j F_j` onto the summands indexed by `{j // ¬ p j}`. -/
 def sigmaSubtypeProj : (∐ F) ⟶ ∐ fun j : {j // ¬ p j} ↦ F j :=
@@ -68,50 +68,50 @@ def sigmaSubtypeRetr : (∐ F) ⟶ ∐ fun j : {j // p j} ↦ F j :=
 
 /-- The inclusion of the summands indexed by `{j // ¬ p j}` into `⨁_j F_j`. -/
 def sigmaSubtypeSect : (∐ fun j : {j // ¬ p j} ↦ F j) ⟶ ∐ F :=
-  Sigma.desc fun j ↦ Sigma.ι F j.val
+  Sigma.desc fun j ↦ Sigma.ι F j.1
 
 omit [DecidablePred p] in
 /-- The inclusion `Stacks.Chow.sigmaSubtypeIncl` restricts to the coprojection on each summand. -/
 @[reassoc (attr := simp)]
 theorem ι_sigmaSubtypeIncl (j : {j // p j}) :
-    Sigma.ι (fun j : {j // p j} ↦ F j) j ≫ sigmaSubtypeIncl F p = Sigma.ι F j.val :=
-  Sigma.ι_comp_desc _ _
+    Sigma.ι (fun j : {j // p j} ↦ F j) j ≫ sigmaSubtypeIncl F p = Sigma.ι F j.1 :=
+  Sigma.ι_desc _ _
 
 omit [DecidablePred p] in
 /-- The inclusion `Stacks.Chow.sigmaSubtypeSect` restricts to the coprojection on each summand. -/
 @[reassoc (attr := simp)]
 theorem ι_sigmaSubtypeSect (j : {j // ¬ p j}) :
-    Sigma.ι (fun j : {j // ¬ p j} ↦ F j) j ≫ sigmaSubtypeSect F p = Sigma.ι F j.val :=
-  Sigma.ι_comp_desc _ _
+    Sigma.ι (fun j : {j // ¬ p j} ↦ F j) j ≫ sigmaSubtypeSect F p = Sigma.ι F j.1 :=
+  Sigma.ι_desc _ _
 
 /-- The projection `Stacks.Chow.sigmaSubtypeProj` vanishes on a summand `F_j` with `p j`. -/
 @[reassoc]
 theorem ι_sigmaSubtypeProj_of_pos (j : J) (h : p j) : Sigma.ι F j ≫ sigmaSubtypeProj F p = 0 := by
-  rw [sigmaSubtypeProj, Sigma.ι_comp_desc, dite_eq_left h]
+  rw [sigmaSubtypeProj, Sigma.ι_desc, dif_pos h]
 
 /-- The projection `Stacks.Chow.sigmaSubtypeProj` is the coprojection on a summand `F_j` with
 `¬ p j`. -/
 @[reassoc]
 theorem ι_sigmaSubtypeProj_of_neg (j : J) (h : ¬ p j) :
     Sigma.ι F j ≫ sigmaSubtypeProj F p = Sigma.ι (fun j : {j // ¬ p j} ↦ F j) ⟨j, h⟩ := by
-  rw [sigmaSubtypeProj, Sigma.ι_comp_desc, dite_eq_right h]
+  rw [sigmaSubtypeProj, Sigma.ι_desc, dif_neg h]
 
 /-- The retraction `Stacks.Chow.sigmaSubtypeRetr` is the coprojection on a summand `F_j` with
 `p j`. -/
 @[reassoc]
 theorem ι_sigmaSubtypeRetr_of_pos (j : J) (h : p j) :
     Sigma.ι F j ≫ sigmaSubtypeRetr F p = Sigma.ι (fun j : {j // p j} ↦ F j) ⟨j, h⟩ := by
-  rw [sigmaSubtypeRetr, Sigma.ι_comp_desc, dite_eq_left h]
+  rw [sigmaSubtypeRetr, Sigma.ι_desc, dif_pos h]
 
 /-- The retraction `Stacks.Chow.sigmaSubtypeRetr` vanishes on a summand `F_j` with `¬ p j`. -/
 @[reassoc]
 theorem ι_sigmaSubtypeRetr_of_neg (j : J) (h : ¬ p j) : Sigma.ι F j ≫ sigmaSubtypeRetr F p = 0 := by
-  rw [sigmaSubtypeRetr, Sigma.ι_comp_desc, dite_eq_right h]
+  rw [sigmaSubtypeRetr, Sigma.ι_desc, dif_neg h]
 
 /-- The composite `⨁_{p j} F_j ⟶ ⨁_j F_j ⟶ ⨁_{¬ p j} F_j` is zero. -/
 theorem sigmaSubtypeIncl_comp_proj : sigmaSubtypeIncl F p ≫ sigmaSubtypeProj F p = 0 :=
   Sigma.hom_ext _ _ fun j ↦ by
-    rw [ι_sigmaSubtypeIncl_assoc, ι_sigmaSubtypeProj_of_pos F p j.val j.property, comp_zero]
+    rw [ι_sigmaSubtypeIncl_assoc, ι_sigmaSubtypeProj_of_pos F p j.1 j.2, comp_zero]
 
 /-- The sequence `0 ⟶ ⨁_{p j} F_j ⟶ ⨁_j F_j ⟶ ⨁_{¬ p j} F_j ⟶ 0`. -/
 def sigmaSubtypeShortComplex : ShortComplex X.Modules :=
@@ -125,11 +125,11 @@ def sigmaSubtypeSplitting : (sigmaSubtypeShortComplex F p).Splitting where
   f_r := Sigma.hom_ext _ _ fun j ↦ by
     change Sigma.ι (fun j : {j // p j} ↦ F j) j ≫ sigmaSubtypeIncl F p ≫ sigmaSubtypeRetr F p =
       Sigma.ι (fun j : {j // p j} ↦ F j) j ≫ 𝟙 _
-    rw [ι_sigmaSubtypeIncl_assoc, ι_sigmaSubtypeRetr_of_pos F p j.val j.property, Category.comp_id]
+    rw [ι_sigmaSubtypeIncl_assoc, ι_sigmaSubtypeRetr_of_pos F p j.1 j.2, Category.comp_id]
   s_g := Sigma.hom_ext _ _ fun j ↦ by
     change Sigma.ι (fun j : {j // ¬ p j} ↦ F j) j ≫ sigmaSubtypeSect F p ≫ sigmaSubtypeProj F p =
       Sigma.ι (fun j : {j // ¬ p j} ↦ F j) j ≫ 𝟙 _
-    rw [ι_sigmaSubtypeSect_assoc, ι_sigmaSubtypeProj_of_neg F p j.val j.property, Category.comp_id]
+    rw [ι_sigmaSubtypeSect_assoc, ι_sigmaSubtypeProj_of_neg F p j.1 j.2, Category.comp_id]
   id := Sigma.hom_ext _ _ fun j ↦ by
     change Sigma.ι F j ≫ (sigmaSubtypeRetr F p ≫ sigmaSubtypeIncl F p +
       sigmaSubtypeProj F p ≫ sigmaSubtypeSect F p) = Sigma.ι F j ≫ 𝟙 _
@@ -187,9 +187,9 @@ theorem shortExact_sigmaShortComplex (hE : ∀ j, (E j).ShortExact) :
     (fun {W} g' hg' ↦ Sigma.desc fun j ↦
       (hE j).exact.desc (Sigma.ι (fun j ↦ (E j).X₂) j ≫ g') (hk g' hg' j))
     (fun {W} g' hg' ↦ Sigma.hom_ext _ _ fun j ↦ by
-      rw [Limits.Sigma.ι_map_assoc, Sigma.ι_comp_desc, (hE j).exact.g_desc])
+      rw [Limits.Sigma.ι_map_assoc, Sigma.ι_desc, (hE j).exact.g_desc])
     (fun {W} g' hg' m hm' ↦ Sigma.hom_ext _ _ fun j ↦ by
-      rw [Sigma.ι_comp_desc]
+      rw [Sigma.ι_desc]
       refine (cancel_epi (E j).g).1 ?_
       rw [(hE j).exact.g_desc, ← hm', Limits.Sigma.ι_map_assoc])
 
@@ -210,7 +210,7 @@ theorem dimensionLayerCycle_eq_of_moduleIso (M N : CoherentModulesDimLE C f k)
 /-- The cycle of an object of `Coh_{≤k}(X)` vanishes at every point outside the support of the
 underlying module. -/
 theorem dimensionLayerCycle_apply_of_notMem_supp (M : CoherentModulesDimLE C f k) {y : X}
-    (hy : y ∉ SheafOfModules.supp M.obj.obj) : (dimensionLayerCycle C f k M).val y = 0 := by
+    (hy : y ∉ SheafOfModules.supp M.obj.obj) : (dimensionLayerCycle C f k M).1 y = 0 := by
   by_cases hd : relativeDimension C.dimensionFunction f y = k
   · rw [dimensionLayerCycle_apply_of_relativeDimension_eq C f k M hd]
     exact sheafMultiplicity_eq_zero_of_notMem_supp _ hy
@@ -245,7 +245,7 @@ theorem dimensionLayerCycle_sigmaDimLE_apply_of_forall_notMem {J : Type u}
     (F : J → CoherentModulesDimLE C f k)
     (hLF : LocallyFinite fun j ↦ SheafOfModules.supp (F j).obj.obj) {y : X}
     (hy : ∀ j, y ∉ SheafOfModules.supp (F j).obj.obj) :
-    (dimensionLayerCycle C f k (sigmaDimLE C f k F hLF)).val y = 0 :=
+    (dimensionLayerCycle C f k (sigmaDimLE C f k F hLF)).1 y = 0 :=
   dimensionLayerCycle_apply_of_notMem_supp C f k _ fun hmem ↦ by
     obtain ⟨j, hj⟩ := Set.mem_iUnion.mp (supp_sigma_subset_iUnion_supp _ hmem)
     exact hy j hj
@@ -267,43 +267,41 @@ theorem dimensionLayerCycle_sigmaDimLE_eq_add {J : Type u} (F : J → CoherentMo
 theorem dimensionLayerCycle_sigmaDimLE_finset {J : Type u} (F : J → CoherentModulesDimLE C f k)
     (hLF : LocallyFinite fun j ↦ SheafOfModules.supp (F j).obj.obj) (T : Finset J) (y : X) :
     (dimensionLayerCycle C f k (sigmaDimLE C f k (fun j : {j // j ∈ T} ↦ F j)
-      (hLF.comp_injective Subtype.val_injective))).val y =
-      ∑ j ∈ T, (dimensionLayerCycle C f k (F j)).val y := by
+      (hLF.comp_injective Subtype.val_injective))).1 y =
+      ∑ j ∈ T, (dimensionLayerCycle C f k (F j)).1 y := by
   classical
   induction T using Finset.induction_on with
   | empty =>
     rw [Finset.sum_empty]
     exact dimensionLayerCycle_sigmaDimLE_apply_of_forall_notMem C f k _ _ fun j ↦
-      absurd j.property (Finset.notMem_empty _)
+      absurd j.2 (Finset.notMem_empty _)
   | @insert a T ha ih =>
     rw [Finset.sum_insert ha, dimensionLayerCycle_sigmaDimLE_eq_add C f k _ _
-      (fun j : {j // j ∈ insert a T} ↦ j.val = a), cycleGroup_add_apply]
+      (fun j : {j // j ∈ insert a T} ↦ j.1 = a), cycleGroup_add_apply]
     have h₁ : (dimensionLayerCycle C f k (sigmaDimLE C f k
-        (fun j : {j : {j // j ∈ insert a T} // j.val = a} ↦ F j.val.val)
-        ((hLF.comp_injective Subtype.val_injective).comp_injective Subtype.val_injective))).val y =
-          (dimensionLayerCycle C f k (F a)).val y := by
-      let : Unique {j : {j // j ∈ insert a T} // j.val = a} :=
+        (fun j : {j : {j // j ∈ insert a T} // j.1 = a} ↦ F j.1.1)
+        ((hLF.comp_injective Subtype.val_injective).comp_injective Subtype.val_injective))).1 y =
+          (dimensionLayerCycle C f k (F a)).1 y := by
+      let : Unique {j : {j // j ∈ insert a T} // j.1 = a} :=
         ⟨⟨⟨⟨a, Finset.mem_insert_self a T⟩, rfl⟩⟩,
           fun ⟨⟨_, _⟩, hba⟩ ↦ Subtype.ext (Subtype.ext hba)⟩
-      let M₁ := sigmaDimLE C f k (fun j : {j : {j // j ∈ insert a T} // j.val = a} ↦ F j.val.val)
+      let M₁ := sigmaDimLE C f k (fun j : {j : {j // j ∈ insert a T} // j.1 = a} ↦ F j.1.1)
         ((hLF.comp_injective Subtype.val_injective).comp_injective Subtype.val_injective)
-      have hiso : (∐ fun j : {j : {j // j ∈ insert a T} // j.val = a} ↦ (F j.val.val).obj.obj) ≅
+      have hiso : (∐ fun j : {j : {j // j ∈ insert a T} // j.1 = a} ↦ (F j.1.1).obj.obj) ≅
           (F a).obj.obj :=
-        coproductUniqueIso fun j : {j : {j // j ∈ insert a T} // j.val = a} ↦ (F j.val.val).obj.obj
+        coproductUniqueIso fun j : {j : {j // j ∈ insert a T} // j.1 = a} ↦ (F j.1.1).obj.obj
       rw [dimensionLayerCycle_eq_of_moduleIso C f k M₁ (F a) hiso]
-    let e : {j : {j // j ∈ insert a T} // ¬ j.val = a} ≃ {j // j ∈ T} :=
-      { toFun := fun j ↦ ⟨j.val.val, (Finset.mem_insert.1 j.val.property).resolve_left j.property⟩
-        invFun := fun j ↦
-            ⟨⟨j.val, Finset.mem_insert_of_mem j.property⟩, fun h ↦ ha (h ▸ j.property)⟩
+    let e : {j : {j // j ∈ insert a T} // ¬ j.1 = a} ≃ {j // j ∈ T} :=
+      { toFun := fun j ↦ ⟨j.1.1, (Finset.mem_insert.1 j.1.2).resolve_left j.2⟩
+        invFun := fun j ↦ ⟨⟨j.1, Finset.mem_insert_of_mem j.2⟩, fun h ↦ ha (h ▸ j.2)⟩
         left_inv := fun _ ↦ rfl
         right_inv := fun _ ↦ rfl }
-    have hiso : (∐ fun j : {j : {j // j ∈ insert a T} // ¬ j.val = a} ↦ (F j.val.val).obj.obj) ≅
+    have hiso : (∐ fun j : {j : {j // j ∈ insert a T} // ¬ j.1 = a} ↦ (F j.1.1).obj.obj) ≅
         ∐ fun j : {j // j ∈ T} ↦ (F j).obj.obj :=
-      Sigma.whiskerEquiv
-          (f := fun j : {j : {j // j ∈ insert a T} // ¬ j.val = a} ↦ (F j.val.val).obj.obj)
+      Sigma.whiskerEquiv (f := fun j : {j : {j // j ∈ insert a T} // ¬ j.1 = a} ↦ (F j.1.1).obj.obj)
         (g := fun j : {j // j ∈ T} ↦ (F j).obj.obj) e fun _ ↦ Iso.refl _
     have h₂ := dimensionLayerCycle_eq_of_moduleIso C f k
-      (sigmaDimLE C f k (fun j : {j : {j // j ∈ insert a T} // ¬ j.val = a} ↦ F j.val.val)
+      (sigmaDimLE C f k (fun j : {j : {j // j ∈ insert a T} // ¬ j.1 = a} ↦ F j.1.1)
         ((hLF.comp_injective Subtype.val_injective).comp_injective Subtype.val_injective))
       (sigmaDimLE C f k (fun j : {j // j ∈ T} ↦ F j) (hLF.comp_injective Subtype.val_injective))
       hiso
@@ -318,15 +316,15 @@ Only the finitely many summands with `y` in their support contribute: the direct
 direct sum of those and of the others, the second piece having `y` outside its support. -/
 theorem dimensionLayerCycle_sigmaDimLE_apply {J : Type u} (F : J → CoherentModulesDimLE C f k)
     (hLF : LocallyFinite fun j ↦ SheafOfModules.supp (F j).obj.obj) (y : X) :
-    (dimensionLayerCycle C f k (sigmaDimLE C f k F hLF)).val y =
-      ∑ᶠ j, (dimensionLayerCycle C f k (F j)).val y := by
+    (dimensionLayerCycle C f k (sigmaDimLE C f k F hLF)).1 y =
+      ∑ᶠ j, (dimensionLayerCycle C f k (F j)).1 y := by
   classical
   set T : Finset J := (hLF.point_finite y).toFinset with hT
   have hmem : ∀ j, j ∈ T ↔ y ∈ SheafOfModules.supp (F j).obj.obj := fun j ↦
     (hLF.point_finite y).mem_toFinset
   have h₀ := dimensionLayerCycle_sigmaDimLE_apply_of_forall_notMem C f k
     (fun j : {j // ¬ j ∈ T} ↦ F j) (hLF.comp_injective Subtype.val_injective) (y := y)
-    fun j h ↦ j.property ((hmem j.val).2 h)
+    fun j h ↦ j.2 ((hmem j.1).2 h)
   rw [dimensionLayerCycle_sigmaDimLE_eq_add C f k F hLF (fun j ↦ j ∈ T), cycleGroup_add_apply,
     h₀, add_zero, dimensionLayerCycle_sigmaDimLE_finset C f k F hLF T]
   refine (finsum_eq_sum_of_support_subset _ fun j hj ↦ ?_).symm

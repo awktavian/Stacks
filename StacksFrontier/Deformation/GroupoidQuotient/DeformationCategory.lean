@@ -65,16 +65,16 @@ private theorem quotientFiber_hom_subsingleton
   refine quotientFiber_induction G fun x => quotientFiber_induction G fun y => ?_
   intro f g
   apply Functor.Fiber.hom_ext
-  change f.val = g.val
-  let _ : (Grothendieck.forget (evaluationFunctor G)).IsHomLift (𝟙 A) f.val := f.property
-  let _ : (Grothendieck.forget (evaluationFunctor G)).IsHomLift (𝟙 A) g.val := g.property
-  have hfbase := IsHomLift.fac' (Grothendieck.forget (evaluationFunctor G)) (𝟙 A) f.val
-  have hgbase := IsHomLift.fac' (Grothendieck.forget (evaluationFunctor G)) (𝟙 A) g.val
-  have hbase : f.val.base = g.val.base := hfbase.trans hgbase.symm
-  refine Grothendieck.ext f.val g.val hbase ?_
+  show f.1 = g.1
+  let _ : (Grothendieck.forget (evaluationFunctor G)).IsHomLift (𝟙 A) f.1 := f.2
+  let _ : (Grothendieck.forget (evaluationFunctor G)).IsHomLift (𝟙 A) g.1 := g.2
+  have hfbase := IsHomLift.fac' (Grothendieck.forget (evaluationFunctor G)) (𝟙 A) f.1
+  have hgbase := IsHomLift.fac' (Grothendieck.forget (evaluationFunctor G)) (𝟙 A) g.1
+  have hbase : f.1.base = g.1.base := hfbase.trans hgbase.symm
+  refine Grothendieck.ext f.1 g.1 hbase ?_
   let _ : Unique (G.arrows.obj A) := hR.some
   let _ : Subsingleton
-      (((evaluationFunctor G).map g.val.base).toFunctor.obj x ⟶ y) :=
+      (((evaluationFunctor G).map g.1.base).toFunctor.obj x ⟶ y) :=
     ⟨fun a b => (G.evaluationArrowEquiv A _ _).injective
       (Subtype.ext (Subsingleton.elim _ _))⟩
   exact Subsingleton.elim _ _

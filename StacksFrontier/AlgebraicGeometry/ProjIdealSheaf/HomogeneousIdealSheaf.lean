@@ -78,7 +78,7 @@ theorem isFiniteType_of_iSup_eq_top {X : Scheme.{u}} (I : X.IdealSheafData) {ι 
   refine isFiniteType_of_forall_exists_basicOpen _ fun W x hx ↦ ?_
   have hx' : x ∈ ⨆ i, (U i : X.Opens) := hU ▸ trivial
   obtain ⟨i, hxi⟩ := TopologicalSpace.Opens.mem_iSup.mp hx'
-  obtain ⟨f, g, e, hxf⟩ := exists_basicOpen_le_affine_inter W.property (U i).property x ⟨hx, hxi⟩
+  obtain ⟨f, g, e, hxf⟩ := exists_basicOpen_le_affine_inter W.2 (U i).2 x ⟨hx, hxi⟩
   have he : X.affineBasicOpen f = X.affineBasicOpen g := Subtype.ext e
   refine ⟨f, hxf, ?_⟩
   rw [he, ← I.map_ideal_basicOpen (U i) g]
@@ -88,6 +88,8 @@ end AlgebraicGeometry.Scheme.IdealSheafData
 
 namespace AlgebraicGeometry.ProjectiveSpectrum.Proj
 
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 -- `V₊(I) ⟶ Proj 𝒮` is a closed immersion, hence quasi-compact; made an instance here so that
 -- `Scheme.Hom.ker_apply` applies to it.
@@ -149,7 +151,7 @@ theorem homogeneousIdealSheaf_ideal_basicOpen (hf : f ∈ 𝒮 d) (hd : 0 < d) :
     obtain ⟨k, hk⟩ := (chartFraction_mem_homogeneousIdealSheaf_iff 𝒮 I hf hd n b).mp hx
     have hmem : f ^ k * (b : S) ∈ 𝒮 ((k + n) • d) := by
       rw [add_smul]
-      exact SetLike.mul_mem_graded (SetLike.pow_mem_graded k hf) b.property
+      exact SetLike.mul_mem_graded (SetLike.pow_mem_graded k hf) b.2
     exact Ideal.subset_span
       ⟨k + n, ⟨_, hmem⟩, hk, (chartFraction_pow_mul_left 𝒮 hf k n b ⟨_, hmem⟩ rfl).symm⟩
   · rw [Ideal.span_le]
@@ -204,9 +206,8 @@ theorem homogeneousIdealSheaf_ideal_basicOpen_eq_span_range (hf : f ∈ 𝒮 d) 
     let t : ι → 𝒮 (n • d) := fun j => DirectSum.decompose 𝒮 (c j * v j) (n • d)
     have hbt : b = ∑ j, t j := by
       apply Subtype.ext
-      rw [AddSubmonoidClass.coe_finsetSum,
-          (DirectSum.decompose_of_mem_same 𝒮 b.property).symm, ← hc,
-        DirectSum.decompose_sum, DFinsupp.finsetSum_apply, AddSubmonoidClass.coe_finsetSum]
+      rw [AddSubmonoidClass.coe_finset_sum, (DirectSum.decompose_of_mem_same 𝒮 b.2).symm, ← hc,
+        DirectSum.decompose_sum, DFinsupp.finset_sum_apply, AddSubmonoidClass.coe_finset_sum]
     rw [hbt, chartFraction_sum]
     refine Ideal.sum_mem _ fun j _ => ?_
     by_cases hle : m j ≤ n

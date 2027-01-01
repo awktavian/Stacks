@@ -57,14 +57,14 @@ shape is how two spellings of one debt get created.
 `hvan` is an implication out of `0 < deg 𝓛` on purpose, and both halves keep that shape.
 Assumed unconditionally, the vanishing hypothesis of [Stacks, Tag 0B5P] makes `𝓛` ample
 outright: the left side of the biconditional becomes constantly true and what remains to prove
-is `0 < deg 𝓛`, which the hypothesis set would then have to force. As implications, nothing is
-forced — `hasAffinePowerOfDegreePos_of_not_pos` and
+is `0 < deg 𝓛`, which the hypothesis set would then have to force. As implications, nothing is forced —
+`hasAffinePowerOfDegreePos_of_not_pos` and
 `hasIdealSheafH1VanishingOfAffinePower_of_not_pos` inhabit both halves at every invertible
 module of non-positive degree, by `fun h => absurd h hneg`, so the pair is consistent with both
 sides of the biconditional being false.
 
-The second half does not mathematically need the positivity premise — its content is an implication
-out of the existence of an affine `X_s` — and it carries it anyway, so that the pair can be shown
+The second half does not mathematically need the positivity premise — its content is an implication out of
+the existence of an affine `X_s` — and it carries it anyway, so that the pair can be shown
 non-forcing without first having to decide whether a non-positive-degree module can have an
 affine nonvanishing locus on some power.
 
@@ -121,7 +121,7 @@ The nonemptiness of the nonvanishing locus is the formal reading of "nonzero sec
 proved forward direction already uses, in the `hpos` hypothesis of
 `invertibleCurveDegree_pos_of_isAmple_of_devissage`. -/
 public def HasAffinePowerOfDegreePos [IsProper f] (hdim : topologicalKrullDim X ≤ 1)
-    (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] : Prop :=
+    (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] : Prop :=
   0 < invertibleCurveDegree k f hdim L →
     ∃ n : ℕ, 1 ≤ n ∧ ∃ s : (tensorPower X.toRingedSpace.presheaf
         (structureSheafRing X.toRingedSpace).property L (n : ℤ)).sections,
@@ -149,7 +149,7 @@ character for character, so that it feeds the criterion of [Stacks, Tag 0B5P] wi
 intervening step. -/
 public def HasIdealSheafH1VanishingOfAffinePower [IsProper f]
     (hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] : Prop :=
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] : Prop :=
   0 < invertibleCurveDegree k f hdim L →
     (∃ n : ℕ, 1 ≤ n ∧ ∃ s : (tensorPower X.toRingedSpace.presheaf
         (structureSheafRing X.toRingedSpace).property L (n : ℤ)).sections,
@@ -172,7 +172,7 @@ public def HasIdealSheafH1VanishingOfAffinePower [IsProper f]
 half, and its output to the second. -/
 public theorem forall_exists_isZero_h1_idealSheaf_of_degree_pos [IsProper f]
     {hdim : topologicalKrullDim X ≤ 1} {L : X.Modules}
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
     (h₁ : HasAffinePowerOfDegreePos k f hdim L)
     (h₂ : HasIdealSheafH1VanishingOfAffinePower k f hdim L) :
     0 < invertibleCurveDegree k f hdim L →
@@ -190,14 +190,14 @@ is an implication out of positivity, so where positivity fails it is inhabited a
 nothing. -/
 public theorem hasAffinePowerOfDegreePos_of_not_pos [IsProper f]
     {hdim : topologicalKrullDim X ≤ 1} {L : X.Modules}
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
     (hneg : ¬ 0 < invertibleCurveDegree k f hdim L) : HasAffinePowerOfDegreePos k f hdim L :=
   fun h => absurd h hneg
 
 /-- **The second half holds at non-positive degree.** The other half of the gated control. -/
 public theorem hasIdealSheafH1VanishingOfAffinePower_of_not_pos [IsProper f]
     {hdim : topologicalKrullDim X ≤ 1} {L : X.Modules}
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
     (hneg : ¬ 0 < invertibleCurveDegree k f hdim L) :
     HasIdealSheafH1VanishingOfAffinePower k f hdim L :=
   fun h => absurd h hneg
@@ -211,7 +211,7 @@ needs. It does not exhibit a module at which the halves hold *and* the degree is
 is precisely the content the two halves defer. -/
 public theorem hasAffinePowerOfDegreePos_and_hasIdealSheafH1VanishingOfAffinePower_of_not_pos
     [IsProper f] {hdim : topologicalKrullDim X ≤ 1} {L : X.Modules}
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
     (hneg : ¬ 0 < invertibleCurveDegree k f hdim L) :
     HasAffinePowerOfDegreePos k f hdim L ∧
       HasIdealSheafH1VanishingOfAffinePower k f hdim L ∧
@@ -242,7 +242,7 @@ public theorem isAmple_iff_degree_pos_of_split [IsCurve k f] [IsProper f]
     (hunit : ∀ m,
       FiniteDimensional k (cohomologyOverField k f (SheafOfModules.unit X.ringCatSheaf) m))
     (hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
     (hpos : ∀ n : ℕ, 1 ≤ n → ∀ s : (tensorPower X.toRingedSpace.presheaf
           (structureSheafRing X.toRingedSpace).property L (n : ℤ)).sections,
         (∃ x : X, x ∈ nonvanishingLocus (X := X.toLocallyRingedSpace.toRingedSpace)

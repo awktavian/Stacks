@@ -84,15 +84,15 @@ types: `PresheafOfModules.free` is a left adjoint, so it preserves direct sums. 
 def freeYonedaCoproductIso :
     M.freeYonedaCoproduct ≅
       _root_.PresheafOfModules.freeObj (R := ringPresheaf O)
-        (∐ fun m : M.Elements ↦ yoneda.obj m.obj.unop) :=
+        (∐ fun m : M.Elements ↦ yoneda.obj m.1.unop) :=
   (HasColimit.isoOfNatIso
       (NatIso.ofComponents (fun _ ↦ Iso.refl _)
-        (by rintro ⟨i⟩ ⟨j⟩ f; obtain rfl : i = j := f.eq; simp) :
+        (by rintro ⟨i⟩ ⟨j⟩ f; obtain rfl : i = j := f.1; simp) :
       Discrete.functor (_root_.PresheafOfModules.Elements.freeYoneda (M := M)) ≅
-        Discrete.functor (fun m : M.Elements ↦ yoneda.obj m.obj.unop) ⋙
+        Discrete.functor (fun m : M.Elements ↦ yoneda.obj m.1.unop) ⋙
           _root_.PresheafOfModules.free (ringPresheaf O))) ≪≫
     (preservesColimitIso (_root_.PresheafOfModules.free (ringPresheaf O))
-      (Discrete.functor fun m : M.Elements ↦ yoneda.obj m.obj.unop)).symm
+      (Discrete.functor fun m : M.Elements ↦ yoneda.obj m.1.unop)).symm
 
 /-- **The direct sum of the generators `j_{U!}O_U` is a flat presheaf of `O`-modules.** It
 is itself free, by `freeYonedaCoproductIso`. -/
@@ -109,7 +109,7 @@ theorem exists_epi_from_coproduct_freeYoneda :
     ∃ (ι : Type u) (U : ι → C)
       (π : (∐ fun i ↦ _root_.PresheafOfModules.freeObj (R := ringPresheaf O)
         (yoneda.obj (U i))) ⟶ M), Epi π :=
-  ⟨M.Elements, fun m ↦ m.obj.unop, M.fromFreeYonedaCoproduct,
+  ⟨M.Elements, fun m ↦ m.1.unop, M.fromFreeYonedaCoproduct,
     epi_fromFreeYonedaCoproduct O M⟩
 
 /-- **Every presheaf of `O`-modules is a quotient of a flat presheaf of `O`-modules.** -/

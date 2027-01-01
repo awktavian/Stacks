@@ -91,14 +91,14 @@ private theorem isRelativelySmooth_associatedMap_of_isSmooth
     {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hF : IsAlgebraicSpace B S hS F) (hG : IsAlgebraicSpace B S hS G)
     (a : F ⟶ G) (ha : Space.IsSmooth B S hS a) :
-    IsRelativelySmooth B S hS (associatedMap B S hS a).val := by
-  have hrep : IsRepresentableByAlgebraicSpaces B S hS (associatedMap B S hS a).val.hom :=
+    IsRelativelySmooth B S hS (associatedMap B S hS a).1 := by
+  have hrep : IsRepresentableByAlgebraicSpaces B S hS (associatedMap B S hS a).1.hom :=
     isRepresentableByAlgebraicSpaces_of_isRepresentableByAlgebraicSpace B S hS
-      (associatedMap B S hS a).val
+      (associatedMap B S hS a).1
       (isRepresentableByAlgebraicSpace_fibredCategory B S hS F hF)
       (isRepresentableByAlgebraicSpace_fibredCategory B S hS G hG)
   refine ⟨hrep, (hasRelativeProperty_iff_prop_representingMap.{u, u} B S hS
-    (Space.smoothMorphismProperty B S hS) (associatedMap B S hS a).val hrep F G hF hG
+    (Space.smoothMorphismProperty B S hS) (associatedMap B S hS a).1 hrep F G hF hG
     (StacksRepresentableCFG.EquivalenceOver.refl _)
     (StacksRepresentableCFG.EquivalenceOver.refl _)).2 ?_⟩
   rwa [representingMap_associatedMap]
@@ -123,7 +123,7 @@ private theorem spacePointMap_associatedMap_comp
     {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (h : F ⟶ G)
     (𝒳 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS))
     (b : (fibredCategory B S hS G).val ⥤ᵇ 𝒳.val) :
-    spacePointMap B S hS F 𝒳 (((associatedMap B S hS h).val.hom).comp b) =
+    spacePointMap B S hS F 𝒳 (((associatedMap B S hS h).1.hom).comp b) =
       spacePointMap B S hS G 𝒳 b ∘ Space.pointsMap B S hS F h := by
   funext x
   induction x using Quot.inductionOn with
@@ -131,25 +131,25 @@ private theorem spacePointMap_associatedMap_comp
     let assoc := associatedMap B S hS h
     let src := spaceFieldValuedPoint B S hS F p
     let mid := spaceFieldValuedPoint B S hS G (Space.FieldValuedPoint.map B S hS F h p)
-    have hbase : ((CatFiberedInGroupoids.homFunctor assoc.val).obj src.obj).base = mid.obj.base :=
-      BasedFunctor.w_obj assoc.val.hom src.obj
-    have hobj : (CatFiberedInGroupoids.homFunctor assoc.val).obj src.obj = mid.obj :=
-      Pseudofunctor.CoGrothendieck.ext hbase (assoc.property src.obj)
+    have hbase : ((CatFiberedInGroupoids.homFunctor assoc.1).obj src.obj).base = mid.obj.base :=
+      BasedFunctor.w_obj assoc.1.hom src.obj
+    have hobj : (CatFiberedInGroupoids.homFunctor assoc.1).obj src.obj = mid.obj :=
+      Pseudofunctor.CoGrothendieck.ext hbase (assoc.2 src.obj)
     have hobj' : (fieldValuedPointMap B S hS (fibredCategory B S hS F).val
-          ((assoc.val.hom).comp b) src).obj =
+          ((assoc.1.hom).comp b) src).obj =
         (fieldValuedPointMap B S hS (fibredCategory B S hS G).val b mid).obj :=
       congrArg b.toFunctor.obj hobj
     calc
-      spacePointMap B S hS F 𝒳 ((assoc.val.hom).comp b) (p.class B S hS F) =
+      spacePointMap B S hS F 𝒳 ((assoc.1.hom).comp b) (p.class B S hS F) =
           pointClass B S hS 𝒳.val 𝒳.property
             (fieldValuedPointMap B S hS (fibredCategory B S hS F).val
-              ((assoc.val.hom).comp b) src) :=
-        spacePointMap_class B S hS F 𝒳 ((assoc.val.hom).comp b) p
+              ((assoc.1.hom).comp b) src) :=
+        spacePointMap_class B S hS F 𝒳 ((assoc.1.hom).comp b) p
       _ = pointClass B S hS 𝒳.val 𝒳.property
             (fieldValuedPointMap B S hS (fibredCategory B S hS G).val b mid) :=
         (class_eq_class_iff_hasCommonExtension B S hS 𝒳.val 𝒳.property _ _).2
           ⟨fieldValuedPointMap B S hS (fibredCategory B S hS F).val
-            ((assoc.val.hom).comp b) src, ⟨𝟙 _⟩, ⟨eqToHom hobj'⟩⟩
+            ((assoc.1.hom).comp b) src, ⟨𝟙 _⟩, ⟨eqToHom hobj'⟩⟩
       _ = spacePointMap B S hS G 𝒳 b
             ((Space.FieldValuedPoint.map B S hS F h p).class B S hS G) :=
         (spacePointMap_class B S hS G 𝒳 b (Space.FieldValuedPoint.map B S hS F h p)).symm
@@ -175,12 +175,12 @@ private theorem exists_affine_refinement_of_open_surjective
   let X := T.obj U
   let _ : TopologicalSpace (Space.points B S hS (yoneda.obj U)) :=
     Space.pointTopology B S hS (yoneda.obj U)
-  have hv (i : X.affineOpens) : B.Contains i.val.toScheme :=
-    Scheme.size_lt_of_isOpenImmersion i.val.ι U.left.property
+  have hv (i : X.affineOpens) : B.Contains i.1.toScheme :=
+    Scheme.size_lt_of_isOpenImmersion i.1.ι U.left.property
   let V (i : X.affineOpens) : BigFppfOver B S hS :=
-    Over.mk (⟨i.val.ι ≫ B.inclusion.map U.hom⟩ : B.obj (hv i) ⟶ B.obj hS)
-  let j (i : X.affineOpens) : V i ⟶ U := Over.homMk ⟨i.val.ι⟩ (by rfl)
-  have hj (i : X.affineOpens) : T.map (j i) = i.val.ι := rfl
+    Over.mk (⟨i.1.ι ≫ B.inclusion.map U.hom⟩ : B.obj (hv i) ⟶ B.obj hS)
+  let j (i : X.affineOpens) : V i ⟶ U := Over.homMk ⟨i.1.ι⟩ (by rfl)
+  have hj (i : X.affineOpens) : T.map (j i) = i.1.ι := rfl
   let W (i : X.affineOpens) :=
     Set.range (Space.pointsMap B S hS (yoneda.obj (V i)) (yoneda.map (j i)))
   have hW (i : X.affineOpens) : IsOpen (W i) := by
@@ -211,12 +211,12 @@ private theorem exists_affine_refinement_of_open_surjective
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover (fun i => m '' W i)
     (fun i => hmOpen _ (hW i)) hcover
   let _ : Finite { i : X.affineOpens // i ∈ s } := s.finite_toSet
-  let Y (i : s) : Scheme.{u} := i.val.val.toScheme
-  let d : (∐ Y) ⟶ X := Limits.Sigma.desc (fun i : s => i.val.val.ι)
+  let Y (i : s) : Scheme.{u} := i.val.1.toScheme
+  let d : (∐ Y) ⟶ X := Limits.Sigma.desc (fun i : s => i.val.1.ι)
   let _ : IsZariskiLocalAtSource (@Smooth.{u}) :=
     HasRingHomProperty.instIsZariskiLocalAtSource (Q := RingHom.Smooth)
   have hd : Smooth d := IsZariskiLocalAtSource.sigmaDesc (fun i : s => by
-    change Smooth i.val.val.ι; infer_instance)
+    show Smooth i.val.1.ι; infer_instance)
   have hY : B.Contains (∐ Y) := Scheme.size_sigmaObj_lt B.aleph0_lt_cutoff
     B.aleph0_lt_cutoff_cof Cardinal.mk_le_aleph0 Y (fun i => hv i.val)
   let A : BigFppfOver B S hS :=
@@ -224,14 +224,14 @@ private theorem exists_affine_refinement_of_open_surjective
   let k : A ⟶ U := Over.homMk ⟨d⟩ (by rfl)
   let l (i : s) : V i.val ⟶ A := Over.homMk ⟨Limits.Sigma.ι Y i⟩ (by
     apply ObjectProperty.hom_ext
-    change Limits.Sigma.ι Y i ≫ (d ≫ B.inclusion.map U.hom) = _
-    rw [← Category.assoc, Limits.Sigma.ι_comp_desc]
+    show Limits.Sigma.ι Y i ≫ (d ≫ B.inclusion.map U.hom) = _
+    rw [← Category.assoc, Limits.Sigma.ι_desc]
     rfl)
   have hl (i : s) : l i ≫ k = j i.val :=
-    Over.OverMorphism.ext (ObjectProperty.hom_ext _ (Limits.Sigma.ι_comp_desc _ i))
+    Over.OverMorphism.ext (ObjectProperty.hom_ext _ (Limits.Sigma.ι_desc _ i))
   refine ⟨A, k, ?_, (show T.map k = d from rfl) ▸ hd, ?_⟩
-  · change IsAffine (∐ Y)
-    let instAff (i : s) : IsAffine (Y i) := i.val.property
+  · show IsAffine (∐ Y)
+    let instAff (i : s) : IsAffine (Y i) := i.val.2
     infer_instance
   · intro x
     obtain ⟨i, hi, q, hq, hx⟩ := Set.mem_iUnion₂.mp (hs (Set.mem_univ x))
@@ -243,7 +243,7 @@ private theorem exists_affine_refinement_of_open_surjective
       have h := congrFun (Space.pointsMap_comp B S hS (yoneda.obj (V i))
         (yoneda.map (l ⟨i, hi⟩)) (yoneda.map k)).symm p
       rwa [← Functor.map_comp, hl ⟨i, hi⟩] at h
-    change m (Space.pointsMap B S hS (yoneda.obj A) (yoneda.map k) _) = x
+    show m (Space.pointsMap B S hS (yoneda.obj A) (yoneda.map k) _) = x
     rwa [hcomp, hp]
 
 /-! ### The five conditions -/
@@ -314,7 +314,7 @@ private theorem hasQuasiCompactSpaceSmoothPresentation_of_scheme
     obtain ⟨z, hz⟩ := pointsMap_surjective_of_basedEquivalence B S hS
       (𝒜 := fibredCategory B S hS F) (𝒞 := schemeFibredCategory B S hS U) e.symm y
     refine ⟨z, ?_⟩
-    change pointsMap B S hS 𝒰space.val.val 𝒰space.val.property 𝒳.val.property
+    show pointsMap B S hS 𝒰space.val.val 𝒰space.val.property 𝒳.val.property
       (BasedFunctor.comp e.inverse f.hom) z = x
     rwa [← pointsMap_comp B S hS 𝒰space.val.val 𝒰space.val.property
       (schemeFibredCategory B S hS U).property 𝒳.val.property e.inverse f.hom z,
@@ -382,11 +382,11 @@ private theorem hasAffineSmoothPresentation_of_isQuasiCompactStack
       Space.isLocallyOfFinitePresentation_of_isSmooth B S hS hsm⟩
   obtain ⟨A, k, hA, hk, hkSurj⟩ :=
     exists_affine_refinement_of_open_surjective B S hS U _ hbOpen hbSurj
-  let c := BasedFunctor.comp (associatedMap B S hS (yoneda.map k)).val.hom b
+  let c := BasedFunctor.comp (associatedMap B S hS (yoneda.map k)).1.hom b
   have hcSmooth : IsRelativelySmooth B S hS
       (Bicategory.InducedBicategory.mkHom c :
         fibredCategory B S hS (yoneda.obj A) ⟶ 𝒳.val) := by
-    exact isRelativelySmooth_comp B S hS (associatedMap B S hS (yoneda.map k)).val
+    exact isRelativelySmooth_comp B S hS (associatedMap B S hS (yoneda.map k)).1
       (Bicategory.InducedBicategory.mkHom b)
       (isRelativelySmooth_associatedMap_of_isSmooth B S hS
         (isAlgebraicSpace_yoneda B S hS A) hU (yoneda.map k)
@@ -405,7 +405,7 @@ private theorem hasAffineSmoothPresentation_of_isQuasiCompactStack
       (𝒜 := schemeFibredCategory B S hS A)
       (𝒞 := fibredCategory B S hS (yoneda.obj A)) eA y
     refine ⟨z, ?_⟩
-    change pointsMap B S hS (schemeFibredCategory B S hS A).val
+    show pointsMap B S hS (schemeFibredCategory B S hS A).val
       (schemeFibredCategory B S hS A).property 𝒳.val.property
       (BasedFunctor.comp eA.functor c) z = x
     rw [← pointsMap_comp B S hS (schemeFibredCategory B S hS A).val

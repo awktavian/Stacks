@@ -45,10 +45,10 @@ theorem finiteDimensional_tangentModuleAt_of_changeOfFields
   have hG := (finiteDimensional_artinianTangentSpace_iff_tangentModuleAt (𝓕 := 𝓖) h𝓖).mpr hfin
   refine (finiteDimensional_artinianTangentSpace_iff_tangentModuleAt h𝓕).mp ?_
   let : Fact (IsPredeformationCategory 𝓕.p) := ⟨h𝓕.predeformation⟩
-  let : Fact (SchlessingerConditionS2 (Elements.π
+  let : Fact (SchlessingerConditionS2 (CategoryOfElements.π
       (isomorphismClasses 𝓕 h𝓕.predeformation.cofibered))) := ⟨tangentConditionS2.{u, v, v} h𝓕⟩
   let : Fact (IsPredeformationCategory 𝓖.p) := ⟨h𝓖.predeformation⟩
-  let : Fact (SchlessingerConditionS2 (Elements.π
+  let : Fact (SchlessingerConditionS2 (CategoryOfElements.π
       (isomorphismClasses 𝓖 h𝓖.predeformation.cofibered))) := ⟨tangentConditionS2.{u, v, v} h𝓖⟩
   let : AddCommGroup (artinianTangentSpace S.Λ S.l
       (isomorphismClasses 𝓖 h𝓖.predeformation.cofibered)) :=
@@ -76,9 +76,9 @@ theorem finiteDimensional_localizedAutomorphismFunctorTangent_of_changeOfFields
     {F : Type y} [Category.{z} F]
     (p : F ⥤ ArtinianLocalAlgCat.{u, v, v} S.Λ S.k) (hp : IsDeformationCategory p)
     (x₀ : p.Fiber (residueFieldObject.{u, v, v} S.Λ S.k))
-    (P : ChosenPushforwardsAt p x₀.val)
+    (P : ChosenPushforwardsAt p x₀.1)
     (xₗ : (changeOfFieldsProjection S p).Fiber (residueFieldObject.{u, v, v} S.Λ S.l))
-    (Q : ChosenPushforwardsAt (changeOfFieldsProjection S p) xₗ.val)
+    (Q : ChosenPushforwardsAt (changeOfFieldsProjection S p) xₗ.1)
     (hfin :
       letI := naturalLocalizedTangentAddCommGroup Q
         (changeOfFieldsProjection_satisfiesRS S p hp.satisfiesRS)
@@ -130,7 +130,6 @@ theorem finiteDimensional_localizedAutomorphismFunctorTangent_of_faithful
     intro a b hab
     apply (localizedTangentEquivKernel P).injective
     apply Subtype.ext
-    apply Aut.ext
     apply Iso.ext
     apply Functor.Fiber.hom_ext
     apply Φ.map_injective

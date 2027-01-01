@@ -139,7 +139,7 @@ theorem faceBaseChange_d (p : ℕ)
     refine Eq.trans ?_ (congrArg _ (faceBaseChange_one_tmul φ fZ fZ' gZ hsqZ h F U p m)).symm
     rw [alternatingCechModuleComplex_d]
     exact Subtype.ext
-      (cochainBaseChange_cechD gZ _ _ (Equiv.refl _) _ (fun _ => rfl) p m.val).symm
+      (cochainBaseChange_cechD gZ _ _ (Equiv.refl _) _ (fun _ => rfl) p m.1).symm
   exact congrArg (fun k => k.hom w) key
 
 include hcomm in
@@ -183,7 +183,7 @@ theorem extendScalars_face_square [IsSeparated f] [F.IsQuasicoherent] [Finite I]
   refine Eq.trans (faceBaseChange_one_tmul φ fZ fZ' gZ hsqZ h F U p _) ?_
   exact Subtype.ext (cochainBaseChange_square g h gZ h' hcomm F U (fun s => g ⁻¹ᵁ U s)
     (fun _ => rfl) (fun s => h ⁻¹ᵁ U s) (fun _ => rfl) (fun s => gZ ⁻¹ᵁ (h ⁻¹ᵁ U s))
-    (fun _ => rfl) (preimage_face_eq g gZ h h' hcomm U) p m.val).symm
+    (fun _ => rfl) (preimage_face_eq g gZ h h' hcomm U) p m.1).symm
 
 include hsqZ in
 /-- **A face coboundary after base change is a face coboundary on the base-changed face.** -/
@@ -598,12 +598,12 @@ theorem jYκ_gQ : jYκ f g x hx R 𝔮 ≫ gQ f g R 𝔮 = gY g R 𝔮 ≫ jY f 
 /-- The projection `Q_κ ⟶ X_{R,κ}`. -/
 noncomputable abbrev pXκ : Qκ f g R 𝔮 ⟶ XRκ f R 𝔮 :=
   pullback.map (qR f g R) (σR R 𝔮) (qX f R) (σR R 𝔮) (prX f g R) (𝟙 _) (𝟙 _)
-    (by simp) (by simp)
+    (by simp [prX_qX]) (by simp)
 
 /-- The projection `Q_κ ⟶ Y_{R,κ}`. -/
 noncomputable abbrev pYκ : Qκ f g R 𝔮 ⟶ YRκ g R 𝔮 :=
   pullback.map (qR f g R) (σR R 𝔮) (qY g R) (σR R 𝔮) (prY f g R) (𝟙 _) (𝟙 _)
-    (by simp) (by simp)
+    (by simp [prY_qY]) (by simp)
 
 /-- **`Q_κ = X_{R,κ} ×_κ Y_{R,κ}`.** -/
 theorem isPullback_Qκ : IsPullback (pXκ f g R 𝔮) (pYκ f g R 𝔮) (qXκ f R 𝔮) (qYκ g R 𝔮) :=

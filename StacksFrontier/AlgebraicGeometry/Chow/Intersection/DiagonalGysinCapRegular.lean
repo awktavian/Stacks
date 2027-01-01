@@ -79,8 +79,7 @@ namespace Stacks.Chow
 private theorem schemeDeltaDimension_le_of_forall_deltaDimension_eq (C : ChowSituation.{u})
     {V : Scheme.{u}} (f : V ⟶ C.S) [LocallyOfFiniteType f] {n : ℤ}
     (hV : ∀ T : irreducibleComponents V,
-      deltaDimension C f
-          ⟨T, T.property.1, isClosed_of_mem_irreducibleComponents (T : Set V) T.property⟩ = n) :
+      deltaDimension C f ⟨T, T.2.1, isClosed_of_mem_irreducibleComponents (T : Set V) T.2⟩ = n) :
     schemeDeltaDimension C f ≤ (n : EInt) := by
   have hle := relativeDimension_le_of_forall_genericPoint C f fun W => hV W
   simpa using schemeDeltaDimension_le_of_forall_relativeDimension_le C f (𝟙 V)
@@ -193,13 +192,13 @@ variable (C : ChowSituation.{u}) {Y Z : Scheme.{u}} (sY : Y ⟶ C.S) [LocallyOfF
 private theorem forall_deltaDimension_pullback_coborder_eq {V : Scheme.{u}}
     (gV : V ⟶ pullback g g) [LocallyOfFiniteType gV] {n : ℤ}
     (hV : ∀ T : irreducibleComponents V, deltaDimension C (gV ≫ (pullback.fst g g ≫ sY))
-      ⟨T, T.property.1, isClosed_of_mem_irreducibleComponents (T : Set V) T.property⟩ = n) :
+      ⟨T, T.2.1, isClosed_of_mem_irreducibleComponents (T : Set V) T.2⟩ = n) :
     ∀ T : irreducibleComponents
         (pullback (pullback.diagonal g).coborderRange.ι gV : Scheme.{u}),
       deltaDimension C (pullback.fst (pullback.diagonal g).coborderRange.ι gV ≫
           ((pullback.diagonal g).coborderRange.ι ≫ (pullback.fst g g ≫ sY)))
-        ⟨T, T.property.1, isClosed_of_mem_irreducibleComponents
-          (T : Set (pullback (pullback.diagonal g).coborderRange.ι gV : Scheme.{u})) T.property⟩ =
+        ⟨T, T.2.1, isClosed_of_mem_irreducibleComponents
+          (T : Set (pullback (pullback.diagonal g).coborderRange.ι gV : Scheme.{u})) T.2⟩ =
         n := fun T => by
   have h := deltaDimension_irreducibleComponents_of_isOpenImmersion C
     (gV ≫ (pullback.fst g g ≫ sY)) hV (pullback.snd (pullback.diagonal g).coborderRange.ι gV) T

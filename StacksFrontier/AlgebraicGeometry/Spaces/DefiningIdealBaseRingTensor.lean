@@ -63,14 +63,16 @@ charts cover.
 * [Stacks Project, Tag 04CN](https://stacks.math.columbia.edu/tag/04CN)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Stacks.Cohomology.SiteModules
 
 universe u
+
+/- The global instance `Abelian (SheafOfModules.{max u v r w} O)` leaves a stuck universe
+constraint against the `𝒪_X`-modules at the universe of the schemes. -/
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -82,41 +84,39 @@ variable (X : AlgebraicSpaces B S hS) {R : Type u} [CommRing R]
   (φ : R →+* modelGlobalFunctions B S hS X)
 
 /-- The global function `1` of `X`, as a global section of `𝒪_X` read on the model. -/
-def unitGlobalSection : (baseRingGlobalSectionsModule B S hS X φ).obj (unitModule B S hS
-    X.property) :=
-  (modelSectionsHomEquiv B S hS X φ (unitModule B S hS X.property)).symm (𝟙 _)
+def unitGlobalSection : (baseRingGlobalSectionsModule B S hS X φ).obj (unitModule B S hS X.2) :=
+  (modelSectionsHomEquiv B S hS X φ (unitModule B S hS X.2)).symm (𝟙 _)
 
 /-- **The morphism `𝒪_X ⊗_R R ⟶ 𝒪_X`** corresponding, by the mapping property of `𝒪_X ⊗_R -`,
 to the `R`-linear map `r ↦ r · 1`. It is an isomorphism,
 `AlgebraicGeometry.Space.isIso_baseRingTensorModuleSelfHom`. -/
 def baseRingTensorModuleSelfHom :
-    (baseRingTensorModule B S hS X φ).obj (ModuleCat.of R R) ⟶ unitModule B S hS X.property :=
+    (baseRingTensorModule B S hS X φ).obj (ModuleCat.of R R) ⟶ unitModule B S hS X.2 :=
   ((baseRingTensorModuleAdjunction B S hS X φ).homEquiv _ _).symm
     ((ModuleCat.selfHomEquiv R _).symm (unitGlobalSection B S hS X φ))
 
 /-- Precomposition with `AlgebraicGeometry.Space.baseRingTensorModuleSelfHom` carries a morphism
 `v : 𝒪_X ⟶ F` to the morphism out of `𝒪_X ⊗_R R` attached to the global section `v(1)`. -/
 theorem selfHomEquiv_homEquiv_baseRingTensorModuleSelfHom_comp
-    (F : Modules.{u, u} B S hS X.obj X.property) (v : unitModule B S hS X.property ⟶ F) :
+    (F : Modules.{u, u} B S hS X.1 X.2) (v : unitModule B S hS X.2 ⟶ F) :
     ModuleCat.selfHomEquiv R _ ((baseRingTensorModuleAdjunction B S hS X φ).homEquiv _ _
         (baseRingTensorModuleSelfHom B S hS X φ ≫ v)) =
       (modelSectionsHomEquiv B S hS X φ F).symm v := by
   rw [Adjunction.homEquiv_naturality_right, baseRingTensorModuleSelfHom, Equiv.apply_symm_apply]
-  change ((baseRingGlobalSectionsModule B S hS X φ).map v).hom
+  show ((baseRingGlobalSectionsModule B S hS X φ).map v).hom
       (((ModuleCat.selfHomEquiv R _).symm (unitGlobalSection B S hS X φ)).hom 1) = _
   rw [show ((ModuleCat.selfHomEquiv R ((baseRingGlobalSectionsModule B S hS X φ).obj
-      (unitModule B S hS X.property))).symm (unitGlobalSection B S hS X φ)).hom 1 =
+      (unitModule B S hS X.2))).symm (unitGlobalSection B S hS X φ)).hom 1 =
       unitGlobalSection B S hS X φ from
       (ModuleCat.selfHomEquiv R ((baseRingGlobalSectionsModule B S hS X φ).obj
-        (unitModule B S hS X.property))).apply_symm_apply (unitGlobalSection B S hS X φ),
+        (unitModule B S hS X.2))).apply_symm_apply (unitGlobalSection B S hS X φ),
     unitGlobalSection, ← modelSectionsHomEquiv_symm_naturality, Category.id_comp]
 
 /-- **`𝒪_X ⊗_R R ≅ 𝒪_X`**: `AlgebraicGeometry.Space.baseRingTensorModuleSelfHom` is an
 isomorphism, both objects corepresenting global sections. -/
 instance isIso_baseRingTensorModuleSelfHom : IsIso (baseRingTensorModuleSelfHom B S hS X φ) := by
   refine isIso_of_coyoneda_map_bijective _ fun F => ?_
-  have key : (fun v : unitModule B S hS X.property ⟶ F =>
-      baseRingTensorModuleSelfHom B S hS X φ ≫ v) =
+  have key : (fun v : unitModule B S hS X.2 ⟶ F => baseRingTensorModuleSelfHom B S hS X φ ≫ v) =
       (((baseRingTensorModuleAdjunction B S hS X φ).homEquiv _ _).trans
         (ModuleCat.selfHomEquiv R _)).symm ∘ (modelSectionsHomEquiv B S hS X φ F).symm := by
     funext v
@@ -134,33 +134,32 @@ section UnitModuleMul
 variable (X : AlgebraicSpaces B S hS)
 
 /-- Two endomorphisms of `𝒪_X` agreeing on every chart ring are equal. -/
-private theorem unitModule_hom_ext
-    {f g : unitModule B S hS X.property ⟶ unitModule B S hS X.property}
-    (h : ∀ (V : SmallEtale B S hS X.obj) (x : chartRing B S hS X.obj X.property V),
+private theorem unitModule_hom_ext {f g : unitModule B S hS X.2 ⟶ unitModule B S hS X.2}
+    (h : ∀ (V : SmallEtale B S hS X.1) (x : chartRing B S hS X.1 X.2 V),
       f.val.app (op V) x = g.val.app (op V) x) : f = g :=
   SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun U =>
     ModuleCat.hom_ext (LinearMap.ext fun x => h U.unop x))
 
 /-- Multiplication by a global function `e` acts on a chart ring as multiplication by `e`. -/
 private theorem unitModuleMul_val_app_eq_mul
-    (e : GlobalFunctionRing (structureSheaf B S hS X.obj X.property)) (V : SmallEtale B S hS X.obj)
-    (y : chartRing B S hS X.obj X.property V) :
+    (e : GlobalFunctionRing (structureSheaf B S hS X.1 X.2)) (V : SmallEtale B S hS X.1)
+    (y : chartRing B S hS X.1 X.2 V) :
     (unitModuleMul B S hS X e).val.app (op V) y =
-      y * (show chartRing B S hS X.obj X.property V from e.val (op V)) := by
+      y * (show chartRing B S hS X.1 X.2 V from e.1 (op V)) := by
   rw [unitModule_hom_val_app B S hS X (unitModuleMul B S hS X e) V y, unitModuleMul_val_app_one]
   rfl
 
 /-- Multiplication by a sum of global functions is the sum of the multiplications. -/
-theorem unitModuleMul_add (c d : GlobalFunctionRing (structureSheaf B S hS X.obj X.property)) :
+theorem unitModuleMul_add (c d : GlobalFunctionRing (structureSheaf B S hS X.1 X.2)) :
     unitModuleMul B S hS X (c + d) = unitModuleMul B S hS X c + unitModuleMul B S hS X d := by
   refine unitModule_hom_ext B S hS X fun V x => ?_
   change _ = (unitModuleMul B S hS X c).val.app (op V) x +
     (unitModuleMul B S hS X d).val.app (op V) x
   rw [unitModuleMul_val_app_eq_mul, unitModuleMul_val_app_eq_mul, unitModuleMul_val_app_eq_mul]
-  exact mul_add (R := chartRing B S hS X.obj X.property V) _ _ _
+  exact mul_add (R := chartRing B S hS X.1 X.2 V) _ _ _
 
 /-- Multiplication by a product of global functions is the composite of the multiplications. -/
-theorem unitModuleMul_mul (c d : GlobalFunctionRing (structureSheaf B S hS X.obj X.property)) :
+theorem unitModuleMul_mul (c d : GlobalFunctionRing (structureSheaf B S hS X.1 X.2)) :
     unitModuleMul B S hS X (c * d) = unitModuleMul B S hS X c ≫ unitModuleMul B S hS X d := by
   refine unitModule_hom_ext B S hS X fun V x => ?_
   change _ = (unitModuleMul B S hS X d).val.app (op V) ((unitModuleMul B S hS X c).val.app (op V) x)
@@ -173,7 +172,7 @@ end UnitModuleMul
 section Ideal
 
 variable {W : AlgebraicSpaces B S hS} {T : BigFppfOver B S hS} (g : W ⟶ schemeSpace T)
-  (Z : ClosedSubspaces B S hS (schemeSpace T).obj)
+  (Z : ClosedSubspaces B S hS (schemeSpace T).1)
 
 /-- The ideal of `Γ(T, 𝒪_T)` of the closed subspace `Z` of `T`: its defining ideal at the
 identity chart of `T`. -/
@@ -184,7 +183,7 @@ def closedSubspaceBaseIdeal : Ideal (baseRing B S hS T) :=
 `Z` along the identity chart of `T`. -/
 theorem closedSubspaceBaseIdeal_eq_ker :
     closedSubspaceBaseIdeal B S hS Z = RingHom.ker (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-      (Z.property.2.rep.snd (selfChart B S hS T).obj.hom)).op).hom :=
+      (Z.2.2.rep.snd (selfChart B S hS T).1.hom)).op).hom :=
   definingIdealAt_eq_ker B S hS (schemeSpace T) Z (selfChart B S hS T)
 
 /-- A morphism of the site whose range is contained in that of `n` kills every function `n`
@@ -202,7 +201,7 @@ theorem ker_Γ_map_le_of_range_le {a b c : BigFppfOver B S hS} (m : a ⟶ c) (n 
 space `T`: `AlgebraicGeometry.Space.closedSubspaceRange`, spelled over `schemeSpace T`. -/
 abbrev rangeSubspace {T' : BigFppfOver B S hS} (i : T' ⟶ T)
     (hi : AlgebraicGeometry.IsClosedImmersion ((BigFppfOver.toScheme B S hS).map i)) :
-    ClosedSubspaces B S hS (schemeSpace T).obj :=
+    ClosedSubspaces B S hS (schemeSpace T).1 :=
   closedSubspaceRange B S hS i hi
 
 /-- **The ideal of a closed subscheme of `T`, read as a closed subspace, is the kernel of
@@ -212,51 +211,50 @@ theorem closedSubspaceBaseIdeal_rangeSubspace {T' : BigFppfOver B S hS} (i : T' 
     closedSubspaceBaseIdeal B S hS (rangeSubspace B S hS i hi) =
       RingHom.ker (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map i).op).hom := by
   rw [closedSubspaceBaseIdeal_eq_ker]
-  have h : Subfunctor.range (yoneda.map ((rangeSubspace B S hS i hi).property.2.rep.snd
-      (selfChart B S hS T).obj.hom)) = Subfunctor.range (yoneda.map i) :=
+  have h : Subfunctor.range (yoneda.map ((rangeSubspace B S hS i hi).2.2.rep.snd
+      (selfChart B S hS T).1.hom)) = Subfunctor.range (yoneda.map i) :=
     (range_yoneda_snd_eq_preimage B S hS _ _).trans (Subfunctor.preimage_id _)
   exact le_antisymm (ker_Γ_map_le_of_range_le B S hS _ _ h.ge)
     (ker_Γ_map_le_of_range_le B S hS _ _ h.le)
 
 /-- **The pullback of a function vanishing on `Z` vanishes on `g⁻¹(Z)`.** -/
 theorem globalFunctionsOfMap_mem_definingIdealAt (a : baseRing B S hS T)
-    (ha : a ∈ closedSubspaceBaseIdeal B S hS Z) (U : SmallEtale B S hS W.obj) :
-    (globalFunctionsOfMap g a).val (op U) ∈
+    (ha : a ∈ closedSubspaceBaseIdeal B S hS Z) (U : SmallEtale B S hS W.1) :
+    (globalFunctionsOfMap g a).1 (op U) ∈
       definingIdealAt B S hS W (preimageSubspace B S hS g Z) (op U) :=
   mem_definingIdealAt_chartDiagramPullback B S hS (preimageSubspace B S hS g Z) Z g
     (preimageProjection B S hS g Z) (conormalEtaleRestrictionSquare B S hS g Z)
     (chartDiagramToBase B S hS g U) a ha
 
 /-- The defining ideal sheaf of `g⁻¹(Z)`. -/
-abbrev preimageIdeal : Modules.{u, u} B S hS W.obj W.property :=
+abbrev preimageIdeal : Modules.{u, u} B S hS W.1 W.2 :=
   (definingIdealSheaf B S hS W (preimageSubspace B S hS g Z)).toSheafOfModules
 
 /-- The inclusion of the defining ideal of `g⁻¹(Z)` into `𝒪_W`. -/
-abbrev preimageIdealι : preimageIdeal B S hS g Z ⟶ unitModule B S hS W.property :=
+abbrev preimageIdealι : preimageIdeal B S hS g Z ⟶ unitModule B S hS W.2 :=
   (definingIdealSheaf B S hS W (preimageSubspace B S hS g Z)).ι
 
 /-- The inclusion of the defining ideal of `g⁻¹(Z)` into `𝒪_W` is a monomorphism. -/
 instance : Mono (preimageIdealι B S hS g Z) :=
-  ⟨fun _ _ h => SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun U =>
+  ⟨fun a b h => SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun U =>
     ModuleCat.hom_ext (LinearMap.ext fun x => Subtype.ext
       (congrArg (fun k => (k.val.app U).hom x) h)))⟩
 
 /-- Multiplication by the pullback of a function vanishing on `Z` takes values in the defining
 ideal of `g⁻¹(Z)`. -/
 theorem unitModuleMul_val_app_mem (a : closedSubspaceBaseIdeal B S hS Z)
-    (V : SmallEtale B S hS W.obj) (x : chartRing B S hS W.obj W.property V) :
-    (unitModuleMul B S hS W (globalFunctionsOfMap g a.val)).val.app (op V) x ∈
+    (V : SmallEtale B S hS W.1) (x : chartRing B S hS W.1 W.2 V) :
+    (unitModuleMul B S hS W (globalFunctionsOfMap g a.1)).val.app (op V) x ∈
       definingIdealAt B S hS W (preimageSubspace B S hS g Z) (op V) := by
   rw [unitModule_hom_val_app B S hS W _ V x, unitModuleMul_val_app_one]
-  exact Ideal.mul_mem_left _ x (globalFunctionsOfMap_mem_definingIdealAt B S hS g Z a.val
-      a.property V)
+  exact Ideal.mul_mem_left _ x (globalFunctionsOfMap_mem_definingIdealAt B S hS g Z a.1 a.2 V)
 
 /-- Multiplication by the pullback of a function `a` vanishing on `Z`, as a morphism from `𝒪_W`
 to the defining ideal of `g⁻¹(Z)`. -/
 def preimageIdealSection (a : closedSubspaceBaseIdeal B S hS Z) :
-    unitModule B S hS W.property ⟶ preimageIdeal B S hS g Z :=
+    unitModule B S hS W.2 ⟶ preimageIdeal B S hS g Z :=
   (definingIdealSheaf B S hS W (preimageSubspace B S hS g Z)).factorThru
-    (unitModuleMul B S hS W (globalFunctionsOfMap g a.val))
+    (unitModuleMul B S hS W (globalFunctionsOfMap g a.1))
     (fun U x => unitModuleMul_val_app_mem B S hS g Z a U.unop x)
 
 /-- Composed with the inclusion of the ideal, `preimageIdealSection` is multiplication by the
@@ -264,7 +262,7 @@ pullback of `a`. -/
 @[reassoc (attr := simp)]
 theorem preimageIdealSection_ι (a : closedSubspaceBaseIdeal B S hS Z) :
     preimageIdealSection B S hS g Z a ≫ preimageIdealι B S hS g Z =
-      unitModuleMul B S hS W (globalFunctionsOfMap g a.val) :=
+      unitModuleMul B S hS W (globalFunctionsOfMap g a.1) :=
   SheafOfModules.Submodule.factorThru_ι _ _ _
 
 /-- `preimageIdealSection` is additive in `a`. -/
@@ -277,7 +275,7 @@ theorem preimageIdealSection_add (a b : closedSubspaceBaseIdeal B S hS Z) :
       (preimageIdealSection_ι B S hS g Z a) (preimageIdealSection_ι B S hS g Z b))).symm)
   exact (congrArg (fun x => unitModuleMul B S hS W (globalFunctionsOfMap g x))
     (Submodule.coe_add a b)).trans ((congrArg (unitModuleMul B S hS W)
-      (map_add (globalFunctionsOfMap g) a.val b.val)).trans (unitModuleMul_add B S hS W _ _))
+      (map_add (globalFunctionsOfMap g) a.1 b.1)).trans (unitModuleMul_add B S hS W _ _))
 
 /-- `preimageIdealSection` of `r • a` is `preimageIdealSection` of `a` precomposed with
 multiplication by the pullback of `r`. -/
@@ -290,7 +288,7 @@ theorem preimageIdealSection_smul (r : baseRing B S hS T) (a : closedSubspaceBas
       (preimageIdealSection_ι B S hS g Z a))).symm)
   exact (congrArg (fun x => unitModuleMul B S hS W (globalFunctionsOfMap g x))
     (Submodule.coe_smul r a)).trans ((congrArg (unitModuleMul B S hS W)
-      (map_mul (globalFunctionsOfMap g) r a.val)).trans (unitModuleMul_mul B S hS W _ _))
+      (map_mul (globalFunctionsOfMap g) r a.1)).trans (unitModuleMul_mul B S hS W _ _))
 
 /-- The functions of `I` pulled back to `W`, as global sections of the defining ideal of
 `g⁻¹(Z)`. -/
@@ -340,22 +338,20 @@ theorem preimageIdealGlobalSections_comp_map_ι :
       ModuleCat.ofHom (closedSubspaceBaseIdeal B S hS Z).subtype ≫
         (ModuleCat.selfHomEquiv (baseRing B S hS T)
           ((baseRingGlobalSectionsModule B S hS W (baseRingHomOfMap g)).obj
-            (unitModule B S hS W.property))).symm (unitGlobalSection B S hS W
-                (baseRingHomOfMap g)) := by
+            (unitModule B S hS W.2))).symm (unitGlobalSection B S hS W (baseRingHomOfMap g)) := by
   refine ModuleCat.hom_ext (LinearMap.ext fun a => ?_)
-  change ((baseRingGlobalSectionsModule B S hS W (baseRingHomOfMap g)).map
+  show ((baseRingGlobalSectionsModule B S hS W (baseRingHomOfMap g)).map
       (preimageIdealι B S hS g Z)).hom ((preimageIdealGlobalSections B S hS g Z).hom a) =
     ((ModuleCat.selfHomEquiv (baseRing B S hS T)
       ((baseRingGlobalSectionsModule B S hS W (baseRingHomOfMap g)).obj
-        (unitModule B S hS W.property))).symm
-            (unitGlobalSection B S hS W (baseRingHomOfMap g))).hom a.val
+        (unitModule B S hS W.2))).symm (unitGlobalSection B S hS W (baseRingHomOfMap g))).hom a.1
   refine (congrArg ((baseRingGlobalSectionsModule B S hS W (baseRingHomOfMap g)).map
     (preimageIdealι B S hS g Z)).hom (preimageIdealGlobalSections_apply B S hS g Z a)).trans ?_
   refine (modelSectionsHomEquiv_symm_naturality B S hS W _ (preimageIdealι B S hS g Z)
     _).symm.trans ?_
   refine (congrArg (modelSectionsHomEquiv B S hS W (baseRingHomOfMap g) _).symm
     ((preimageIdealSection_ι B S hS g Z a).trans (Category.comp_id _).symm)).trans ?_
-  exact modelSectionsHomEquiv_symm_comp B S hS W g (unitModule B S hS W.property) a.val (𝟙 _)
+  exact modelSectionsHomEquiv_symm_comp B S hS W g (unitModule B S hS W.2) a.1 (𝟙 _)
 
 /-- Composed with the inclusion of the ideal, the morphism `𝒪_W ⊗_R I ⟶ 𝓘` is the morphism
 `𝒪_W ⊗_R I ⟶ 𝒪_W ⊗_R R ≅ 𝒪_W` induced by the inclusion `I ⊆ R`. -/
@@ -375,13 +371,12 @@ theorem baseRingTensorPreimageIdealHom_ι :
 theorem mono_baseRingTensorPreimageIdealHom (hg : IsFlat B S hS g.hom)
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T)) :
     Mono (baseRingTensorPreimageIdealHom B S hS g Z) := by
-  have hm : Mono ((baseRingTensorModule B S hS W (baseRingHomOfMap g)).map
+  have : Mono ((baseRingTensorModule B S hS W (baseRingHomOfMap g)).map
       (ModuleCat.ofHom (closedSubspaceBaseIdeal B S hS Z).subtype)) :=
     mono_baseRingTensorModule_map g hg hT _ Subtype.val_injective
   have : Mono (baseRingTensorPreimageIdealHom B S hS g Z ≫ preimageIdealι B S hS g Z) := by
     rw [baseRingTensorPreimageIdealHom_ι]
-    have hi := isIso_baseRingTensorModuleSelfHom B S hS W (baseRingHomOfMap g)
-    exact mono_comp' hm (IsIso.mono_of_iso _)
+    infer_instance
   exact mono_of_mono _ (preimageIdealι B S hS g Z)
 
 /-- The global section `a ∈ I` of `𝒪_W ⊗_R I`, read as a morphism out of `𝒪_W`, is carried by
@@ -392,7 +387,7 @@ theorem modelSectionsHomEquiv_unit_comp_baseRingTensorPreimageIdealHom_ι
         (((baseRingTensorModuleAdjunction B S hS W (baseRingHomOfMap g)).unit.app
           (ModuleCat.of _ (closedSubspaceBaseIdeal B S hS Z))).hom a) ≫
       (baseRingTensorPreimageIdealHom B S hS g Z ≫ preimageIdealι B S hS g Z) =
-      unitModuleMul B S hS W (globalFunctionsOfMap g a.val) := by
+      unitModuleMul B S hS W (globalFunctionsOfMap g a.1) := by
   have key : (baseRingTensorModuleAdjunction B S hS W (baseRingHomOfMap g)).unit.app
         (ModuleCat.of _ (closedSubspaceBaseIdeal B S hS Z)) ≫
       (baseRingGlobalSectionsModule B S hS W (baseRingHomOfMap g)).map
@@ -400,8 +395,7 @@ theorem modelSectionsHomEquiv_unit_comp_baseRingTensorPreimageIdealHom_ι
       ModuleCat.ofHom (closedSubspaceBaseIdeal B S hS Z).subtype ≫
         (ModuleCat.selfHomEquiv (baseRing B S hS T)
           ((baseRingGlobalSectionsModule B S hS W (baseRingHomOfMap g)).obj
-            (unitModule B S hS W.property))).symm (unitGlobalSection B S hS W
-                (baseRingHomOfMap g)) := by
+            (unitModule B S hS W.2))).symm (unitGlobalSection B S hS W (baseRingHomOfMap g)) := by
     refine ((baseRingTensorModuleAdjunction B S hS W _).homEquiv_unit _ _ _).symm.trans ?_
     rw [Adjunction.homEquiv_naturality_right, baseRingTensorPreimageIdealHom]
     exact (congrArg (· ≫ (baseRingGlobalSectionsModule B S hS W (baseRingHomOfMap g)).map
@@ -411,12 +405,12 @@ theorem modelSectionsHomEquiv_unit_comp_baseRingTensorPreimageIdealHom_ι
         (baseRingTensorPreimageIdealHom B S hS g Z ≫ preimageIdealι B S hS g Z)).hom
         (((baseRingTensorModuleAdjunction B S hS W (baseRingHomOfMap g)).unit.app
           (ModuleCat.of _ (closedSubspaceBaseIdeal B S hS Z))).hom a) =
-      a.val • unitGlobalSection B S hS W (baseRingHomOfMap g) :=
+      a.1 • unitGlobalSection B S hS W (baseRingHomOfMap g) :=
     congrArg (fun k => k.hom a) key
   refine (modelSectionsHomEquiv_naturality B S hS W _ _ _).symm.trans ?_
   refine (congrArg (modelSectionsHomEquiv B S hS W (baseRingHomOfMap g) _) hk).trans ?_
-  refine (modelSectionsHomEquiv_smul B S hS W g _ a.val _).trans ?_
-  refine (congrArg (unitModuleMul B S hS W (globalFunctionsOfMap g a.val) ≫ ·)
+  refine (modelSectionsHomEquiv_smul B S hS W g _ a.1 _).trans ?_
+  refine (congrArg (unitModuleMul B S hS W (globalFunctionsOfMap g a.1) ≫ ·)
     (Equiv.apply_symm_apply _ _)).trans ?_
   exact Category.comp_id _
 
@@ -429,20 +423,20 @@ theorem epi_baseRingTensorPreimageIdealHom
     Epi (baseRingTensorPreimageIdealHom B S hS g Z) := by
   refine Stacks.SheafOfModules.EpiMono.epi_of_isLocallySurjective _ ⟨fun {U} s => ?_⟩
   refine GrothendieckTopology.superset_covering _ ?_
-    (SmallEtale.ofArrows_openChart_affineOpens_mem B S hS W.obj U)
+    (SmallEtale.ofArrows_openChart_affineOpens_mem B S hS W.1 U)
   refine (Sieve.generate_le_iff _ _).2 ?_
   rintro _ _ ⟨O⟩
-  set V := openChart B S hS W.obj U O.down.val
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left) := O.down.property
+  set V := openChart B S hS W.1 U O.down.1
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left) := O.down.2
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj
-    (chartDiagramToBase B S hS g V).U.obj.left) := O.down.property
+    (chartDiagramToBase B S hS g V).U.obj.left) := O.down.2
   set d := chartDiagramToBase B S hS g V
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj d.V.obj.left) := hT
-  set s' := (preimageIdeal B S hS g Z).val.map (openChartInclusion B S hS W.obj U O.down.val).op s
+  set s' := (preimageIdeal B S hS g Z).val.map (openChartInclusion B S hS W.1 U O.down.1).op s
   have hx : (preimageIdealι B S hS g Z).val.app (op V) s' ∈
       Ideal.map (chartDiagramPullback B S hS g d).hom (closedSubspaceBaseIdeal B S hS Z) := by
     have hs : (preimageIdealι B S hS g Z).val.app (op V) s' ∈
-        definingIdealAt B S hS W (preimageSubspace B S hS g Z) (op d.U) := s'.property
+        definingIdealAt B S hS W (preimageSubspace B S hS g Z) (op d.U) := s'.2
     rwa [definingIdealAt_preimage_eq_map_chartDiagram B S hS g Z d] at hs
   have hle : Ideal.map (chartDiagramPullback B S hS g d).hom (closedSubspaceBaseIdeal B S hS Z) ≤
       LinearMap.range ((baseRingTensorPreimageIdealHom B S hS g Z ≫
@@ -451,9 +445,9 @@ theorem epi_baseRingTensorPreimageIdealHom
     refine ⟨(modelSectionsHomEquiv B S hS W (baseRingHomOfMap g) _
         (((baseRingTensorModuleAdjunction B S hS W (baseRingHomOfMap g)).unit.app
           (ModuleCat.of _ (closedSubspaceBaseIdeal B S hS Z))).hom ⟨a, ha⟩)).val.app (op V)
-          (1 : chartRing B S hS W.obj W.property V), ?_⟩
-    have h := congrArg (fun k : unitModule B S hS W.property ⟶ unitModule B S hS W.property =>
-      k.val.app (op V) (1 : chartRing B S hS W.obj W.property V))
+          (1 : chartRing B S hS W.1 W.2 V), ?_⟩
+    have h := congrArg (fun k : unitModule B S hS W.2 ⟶ unitModule B S hS W.2 =>
+      k.val.app (op V) (1 : chartRing B S hS W.1 W.2 V))
       (modelSectionsHomEquiv_unit_comp_baseRingTensorPreimageIdealHom_ι B S hS g Z ⟨a, ha⟩)
     exact h.trans (unitModuleMul_val_app_one B S hS W _ V)
   obtain ⟨t, ht⟩ := hle hx
@@ -486,7 +480,7 @@ variable {T T' : BigFppfOver B S hS} (j : T ⟶ T')
   (hj : AlgebraicGeometry.IsClosedImmersion ((BigFppfOver.toScheme B S hS).map j))
 
 /-- The inverse image of `Z` along the identity is `Z`. -/
-theorem preimageSubspace_id (Z : ClosedSubspaces B S hS (schemeSpace T').obj) :
+theorem preimageSubspace_id (Z : ClosedSubspaces B S hS (schemeSpace T').1) :
     preimageSubspace B S hS (𝟙 (schemeSpace T')) Z = Z :=
   Subtype.ext (Subfunctor.preimage_id _)
 
@@ -498,7 +492,7 @@ def definingIdealSheafRangeIso (hT' : IsAffine ((BigFppfOver.toScheme B S hS).ob
           (closedSubspaceBaseIdeal B S hS (rangeSubspace B S hS j hj))) ≅
       (definingIdealSheaf B S hS (schemeSpace T') (rangeSubspace B S hS j hj)).toSheafOfModules :=
   definingIdealSheafPreimageIso B S hS (𝟙 (schemeSpace T')) (rangeSubspace B S hS j hj)
-      (isFlat_id B S hS (schemeSpace T').property) hT' ≪≫
+      (isFlat_id B S hS (schemeSpace T').2) hT' ≪≫
     eqToIso (congrArg (fun Z => (definingIdealSheaf B S hS (schemeSpace T') Z).toSheafOfModules)
       (preimageSubspace_id B S hS (rangeSubspace B S hS j hj)))
 

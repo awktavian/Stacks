@@ -49,11 +49,10 @@ variable {X' Y' : Scheme.{u}} {f' : Y' ⟶ X'} {a : X' ⟶ X} {b : Y' ⟶ Y} (w 
 `f'` lying over a chart `(U, V)` of `f`, the pullback of a section of `det(NL_{Y/X})` over `V`,
 carried by `detNLPullbackIso`, is the base change map of determinants. -/
 theorem detNLSectionsEquiv_detNLPullbackIso_hom_pullbackSection (c : f.chartIndex.ι)
-    (c' : f'.chartIndex.ι) (hU : c'.val.1.val ≤ a ⁻¹ᵁ c.val.1.val) (hV : c'.val.2.val ≤
-        b ⁻¹ᵁ c.val.2.val)
-    (hsq : f.IsGoodChartSquare w c.property c'.property hU hV) (l : Γ(f.detNL hf, c.val.2.val)) :
-    f'.detNLSectionsEquiv hf' c' ((detNLPullbackIso w hf hf').hom.val.app (op c'.val.2.val)
-        (Scheme.Modules.pullbackSection b (f.detNL hf) c.val.2.val c'.val.2.val hV l)) =
+    (c' : f'.chartIndex.ι) (hU : c'.1.1.1 ≤ a ⁻¹ᵁ c.1.1.1) (hV : c'.1.2.1 ≤ b ⁻¹ᵁ c.1.2.1)
+    (hsq : f.IsGoodChartSquare w c.2 c'.2 hU hV) (l : Γ(f.detNL hf, c.1.2.1)) :
+    f'.detNLSectionsEquiv hf' c' ((detNLPullbackIso w hf hf').hom.val.app (op c'.1.2.1)
+        (Scheme.Modules.pullbackSection b (f.detNL hf) c.1.2.1 c'.1.2.1 hV l)) =
       detNLSquareMap w hf hf' c c' hU hV hsq (f.detNLSectionsEquiv hf c l) := by
   refine Eq.trans ?_ (detNLSectionsEquiv_homEquiv_detNLPullbackIso_hom w hf hf'
     (c' := c') (c := c) ⟨hU, hV, hsq⟩ l)
@@ -68,141 +67,129 @@ open Stacks.PullbackTensorCoherence in
 local pure tensor. -/
 theorem chartTwistedEquiv_twistedPullbackFormsBaseChange_tmul
     (c : {c : f.chartIndex.ι // f.ChartPresented c})
-    (c' : {c' : f'.chartIndex.ι // f'.ChartPresented c'}) (hU : c'.val.val.1.val ≤
-        a ⁻¹ᵁ c.val.val.1.val)
-    (hV : c'.val.val.2.val ≤
-        b ⁻¹ᵁ c.val.val.2.val) (hsq : f.IsGoodChartSquare w c.val.property c'.val.property hU
-        hV) (p : ℕ)
-    (s : Γ(f.pullbackForms p, c.val.val.2.val)) (l : Γ(f.detNL hf, c.val.val.2.val)) :
-    letI := f.chartAlgebra c.val.property
-    letI := f'.chartAlgebra c'.val.property
+    (c' : {c' : f'.chartIndex.ι // f'.ChartPresented c'}) (hU : c'.1.1.1.1 ≤ a ⁻¹ᵁ c.1.1.1.1)
+    (hV : c'.1.1.2.1 ≤ b ⁻¹ᵁ c.1.1.2.1) (hsq : f.IsGoodChartSquare w c.1.2 c'.1.2 hU hV) (p : ℕ)
+    (s : Γ(f.pullbackForms p, c.1.1.2.1)) (l : Γ(f.detNL hf, c.1.1.2.1)) :
+    letI := f.chartAlgebra c.1.2
+    letI := f'.chartAlgebra c'.1.2
     letI := a.chartAlgebra hU
     letI := b.chartAlgebra hV
-    letI := squareAlgebra f' a hU c'.val.property
-    haveI := isScalarTower_squareAlgebra_left hU c'.val.property
-    haveI := f.isScalarTower_squareAlgebra_right w c.val.property hU hV c'.val.property
+    letI := squareAlgebra f' a hU c'.1.2
+    haveI := isScalarTower_squareAlgebra_left hU c'.1.2
+    haveI := f.isScalarTower_squareAlgebra_right w c.1.2 hU hV c'.1.2
     f'.chartTwistedEquiv hf' c' p
         ((twistedPullbackFormsBaseChange (f.detNL hf) w (detNLPullbackIso w hf hf').hom p).val.app
-          (op c'.val.val.2.val)
-              (Scheme.Modules.pullbackSection b (f.twistedPullbackForms (f.detNL hf) p)
-            c.val.val.2.val c'.val.val.2.val hV
-                (f.twistedPullbackFormsTmul (f.detNL hf) p c.val.val.2.val s l))) =
+          (op c'.1.1.2.1) (Scheme.Modules.pullbackSection b (f.twistedPullbackForms (f.detNL hf) p)
+            c.1.1.2.1 c'.1.1.2.1 hV (f.twistedPullbackFormsTmul (f.detNL hf) p c.1.1.2.1 s l))) =
       TensorProduct.map (ExteriorAlgebra.powMapₛₗ p
-          (algebraMap Γ(Y, c.val.val.2.val) Γ(Y', c'.val.val.2.val))
-          (Stacks.DeRham.formsBaseChangeMapₛₗ Γ(X, c.val.val.1.val) Γ(Y, c.val.val.2.val)
-              Γ(X', c'.val.val.1.val)
-            Γ(Y', c'.val.val.2.val)))
-        (detNLSquareMap w hf hf' c.val c'.val hU hV hsq)
-        (f.chartTwistedEquiv hf c p
-            (f.twistedPullbackFormsTmul (f.detNL hf) p c.val.val.2.val s l)) := by
-  let := f.chartAlgebra c.val.property
-  let := f'.chartAlgebra c'.val.property
+          (algebraMap Γ(Y, c.1.1.2.1) Γ(Y', c'.1.1.2.1))
+          (Stacks.DeRham.formsBaseChangeMapₛₗ Γ(X, c.1.1.1.1) Γ(Y, c.1.1.2.1) Γ(X', c'.1.1.1.1)
+            Γ(Y', c'.1.1.2.1)))
+        (detNLSquareMap w hf hf' c.1 c'.1 hU hV hsq)
+        (f.chartTwistedEquiv hf c p (f.twistedPullbackFormsTmul (f.detNL hf) p c.1.1.2.1 s l)) := by
+  let := f.chartAlgebra c.1.2
+  let := f'.chartAlgebra c'.1.2
   let := a.chartAlgebra hU
   let := b.chartAlgebra hV
-  let := squareAlgebra f' a hU c'.val.property
-  have := isScalarTower_squareAlgebra_left hU c'.val.property
-  have := f.isScalarTower_squareAlgebra_right w c.val.property hU hV c'.val.property
+  let := squareAlgebra f' a hU c'.1.2
+  have := isScalarTower_squareAlgebra_left hU c'.1.2
+  have := f.isScalarTower_squareAlgebra_right w c.1.2 hU hV c'.1.2
   refine (congrArg (f'.chartTwistedEquiv hf' c' p) (PresheafOfModules.naturality_apply
     (twistedPullbackFormsBaseChange (f.detNL hf) w (detNLPullbackIso w hf hf').hom p).val
     (homOfLE hV).op _)).trans ?_
   refine (congrArg (fun z => f'.chartTwistedEquiv hf' c' p
     ((f'.twistedPullbackForms (f'.detNL hf') p).val.map (homOfLE hV).op z))
     (twistedPullbackFormsBaseChange_pullbackUnit_tmul (f.detNL hf) w
-      (detNLPullbackIso w hf hf').hom p c.val.val.2.val s l)).trans ?_
+      (detNLPullbackIso w hf hf').hom p c.1.1.2.1 s l)).trans ?_
   refine (congrArg (f'.chartTwistedEquiv hf' c' p) (tmul_restrict (homOfLE hV).op _ _)).trans ?_
   refine (congrArg (fun z => f'.chartTwistedEquiv hf' c' p
-    (f'.twistedPullbackFormsTmul (f'.detNL hf') p c'.val.val.2.val z
+    (f'.twistedPullbackFormsTmul (f'.detNL hf') p c'.1.1.2.1 z
       ((f'.detNL hf').val.map (homOfLE hV).op ((detNLPullbackIso w hf hf').hom.val.app
-        (op (b ⁻¹ᵁ c.val.val.2.val))
-            (Stacks.RingedSpace.pullbackUnit b.toLRSHom.toShHom (f.detNL hf)
-          (op c.val.val.2.val) l)))))
+        (op (b ⁻¹ᵁ c.1.1.2.1)) (Stacks.RingedSpace.pullbackUnit b.toLRSHom.toShHom (f.detNL hf)
+          (op c.1.1.2.1) l)))))
     (PresheafOfModules.naturality_apply (pullbackFormsBaseChange w p).val
       (homOfLE hV).op _).symm).trans ?_
   refine (congrArg (fun z => f'.chartTwistedEquiv hf' c' p
-    (f'.twistedPullbackFormsTmul (f'.detNL hf') p c'.val.val.2.val
-      ((pullbackFormsBaseChange w p).val.app (op c'.val.val.2.val)
-        (Scheme.Modules.pullbackSection b (f.pullbackForms p) c.val.val.2.val c'.val.val.2.val
-            hV s)) z))
+    (f'.twistedPullbackFormsTmul (f'.detNL hf') p c'.1.1.2.1
+      ((pullbackFormsBaseChange w p).val.app (op c'.1.1.2.1)
+        (Scheme.Modules.pullbackSection b (f.pullbackForms p) c.1.1.2.1 c'.1.1.2.1 hV s)) z))
     (PresheafOfModules.naturality_apply (detNLPullbackIso w hf hf').hom.val
       (homOfLE hV).op _).symm).trans ?_
   refine (f'.chartTwistedEquiv_tmul hf' c' p _ _).trans ?_
   refine Eq.trans ?_ (congrArg _ (f.chartTwistedEquiv_tmul hf c p s l)).symm
   refine Eq.trans ?_ (TensorProduct.map_tmul _ _ _ _).symm
   refine congrArg₂ (· ⊗ₜ ·) ?_ ?_
-  · refine (congrArg
-      (Scheme.pullbackFormsSectionsEquiv c'.val.val.2.property f' c'.val.val.1.property
-      c'.val.property p)
-      (Scheme.Modules.Hom.app_eq_val_app (pullbackFormsBaseChange w p) c'.val.val.2.val
-          _).symm).trans ?_
+  · refine (congrArg (Scheme.pullbackFormsSectionsEquiv c'.1.1.2.2 f' c'.1.1.1.2 c'.1.2 p)
+      (Scheme.Modules.Hom.app_eq_val_app (pullbackFormsBaseChange w p) c'.1.1.2.1 _).symm).trans ?_
     exact Scheme.pullbackFormsSectionsEquiv_pullbackFormsBaseChange_formsBaseChangeMapₛₗ
-      c.val.val.2.property f c.val.val.1.property c.val.property b c'.val.val.2.property w
-      c'.val.val.1.property c'.val.property hU hV p s
-  · exact detNLSectionsEquiv_detNLPullbackIso_hom_pullbackSection f hf w hf' c.val c'.val hU hV
-      hsq l
+      c.1.1.2.2 f c.1.1.1.2 c.1.2 b c'.1.1.2.2 w c'.1.1.1.2 c'.1.2 hU hV p s
+  · exact detNLSectionsEquiv_detNLPullbackIso_hom_pullbackSection f hf w hf' c.1 c'.1 hU hV hsq l
 
 /-- **The base change arrow of Lemma 0H9G on a square of presented charts** is the base change
 map of pulled back forms tensored with the base change map of determinants. -/
 theorem chartTwistedEquiv_twistedPullbackFormsBaseChange
     (c : {c : f.chartIndex.ι // f.ChartPresented c})
-    (c' : {c' : f'.chartIndex.ι // f'.ChartPresented c'}) (hU : c'.val.val.1.val ≤
-        a ⁻¹ᵁ c.val.val.1.val)
-    (hV : c'.val.val.2.val ≤
-        b ⁻¹ᵁ c.val.val.2.val) (hsq : f.IsGoodChartSquare w c.val.property c'.val.property hU
-        hV) (p : ℕ)
-    (x : Γ(f.twistedPullbackForms (f.detNL hf) p, c.val.val.2.val)) :
-    letI := f.chartAlgebra c.val.property
-    letI := f'.chartAlgebra c'.val.property
+    (c' : {c' : f'.chartIndex.ι // f'.ChartPresented c'}) (hU : c'.1.1.1.1 ≤ a ⁻¹ᵁ c.1.1.1.1)
+    (hV : c'.1.1.2.1 ≤ b ⁻¹ᵁ c.1.1.2.1) (hsq : f.IsGoodChartSquare w c.1.2 c'.1.2 hU hV) (p : ℕ)
+    (x : Γ(f.twistedPullbackForms (f.detNL hf) p, c.1.1.2.1)) :
+    letI := f.chartAlgebra c.1.2
+    letI := f'.chartAlgebra c'.1.2
     letI := a.chartAlgebra hU
     letI := b.chartAlgebra hV
-    letI := squareAlgebra f' a hU c'.val.property
-    haveI := isScalarTower_squareAlgebra_left hU c'.val.property
-    haveI := f.isScalarTower_squareAlgebra_right w c.val.property hU hV c'.val.property
+    letI := squareAlgebra f' a hU c'.1.2
+    haveI := isScalarTower_squareAlgebra_left hU c'.1.2
+    haveI := f.isScalarTower_squareAlgebra_right w c.1.2 hU hV c'.1.2
     f'.chartTwistedEquiv hf' c' p
         ((twistedPullbackFormsBaseChange (f.detNL hf) w (detNLPullbackIso w hf hf').hom p).val.app
-          (op c'.val.val.2.val)
-              (Scheme.Modules.pullbackSection b (f.twistedPullbackForms (f.detNL hf) p)
-            c.val.val.2.val c'.val.val.2.val hV x)) =
+          (op c'.1.1.2.1) (Scheme.Modules.pullbackSection b (f.twistedPullbackForms (f.detNL hf) p)
+            c.1.1.2.1 c'.1.1.2.1 hV x)) =
       TensorProduct.map (ExteriorAlgebra.powMapₛₗ p
-          (algebraMap Γ(Y, c.val.val.2.val) Γ(Y', c'.val.val.2.val))
-          (Stacks.DeRham.formsBaseChangeMapₛₗ Γ(X, c.val.val.1.val) Γ(Y, c.val.val.2.val)
-              Γ(X', c'.val.val.1.val)
-            Γ(Y', c'.val.val.2.val)))
-        (detNLSquareMap w hf hf' c.val c'.val hU hV hsq)
+          (algebraMap Γ(Y, c.1.1.2.1) Γ(Y', c'.1.1.2.1))
+          (Stacks.DeRham.formsBaseChangeMapₛₗ Γ(X, c.1.1.1.1) Γ(Y, c.1.1.2.1) Γ(X', c'.1.1.1.1)
+            Γ(Y', c'.1.1.2.1)))
+        (detNLSquareMap w hf hf' c.1 c'.1 hU hV hsq)
         (f.chartTwistedEquiv hf c p x) := by
-  let := f.chartAlgebra c.val.property
-  let := f'.chartAlgebra c'.val.property
+  let := f.chartAlgebra c.1.2
+  let := f'.chartAlgebra c'.1.2
   let := a.chartAlgebra hU
   let := b.chartAlgebra hV
-  let := squareAlgebra f' a hU c'.val.property
-  have := isScalarTower_squareAlgebra_left hU c'.val.property
-  have := f.isScalarTower_squareAlgebra_right w c.val.property hU hV c'.val.property
+  let := squareAlgebra f' a hU c'.1.2
+  have := isScalarTower_squareAlgebra_left hU c'.1.2
+  have := f.isScalarTower_squareAlgebra_right w c.1.2 hU hV c'.1.2
   suffices H : ∀ z, f'.chartTwistedEquiv hf' c' p
         ((twistedPullbackFormsBaseChange (f.detNL hf) w (detNLPullbackIso w hf hf').hom p).val.app
-          (op c'.val.val.2.val)
-              (Scheme.Modules.pullbackSection b (f.twistedPullbackForms (f.detNL hf) p)
-            c.val.val.2.val c'.val.val.2.val hV
-                ((f.twistedSectionsEquiv c.val.val.2.property (f.detNL hf) p).symm z))) =
+          (op c'.1.1.2.1) (Scheme.Modules.pullbackSection b (f.twistedPullbackForms (f.detNL hf) p)
+            c.1.1.2.1 c'.1.1.2.1 hV ((f.twistedSectionsEquiv c.1.1.2.2 (f.detNL hf) p).symm z))) =
       TensorProduct.map (ExteriorAlgebra.powMapₛₗ p
-          (algebraMap Γ(Y, c.val.val.2.val) Γ(Y', c'.val.val.2.val))
-          (Stacks.DeRham.formsBaseChangeMapₛₗ Γ(X, c.val.val.1.val) Γ(Y, c.val.val.2.val)
-              Γ(X', c'.val.val.1.val)
-            Γ(Y', c'.val.val.2.val)))
-        (detNLSquareMap w hf hf' c.val c'.val hU hV hsq)
-        (f.chartTwistedEquiv hf c p
-            ((f.twistedSectionsEquiv c.val.val.2.property (f.detNL hf) p).symm z)) by
-    have hx := H (f.twistedSectionsEquiv c.val.val.2.property (f.detNL hf) p x)
+          (algebraMap Γ(Y, c.1.1.2.1) Γ(Y', c'.1.1.2.1))
+          (Stacks.DeRham.formsBaseChangeMapₛₗ Γ(X, c.1.1.1.1) Γ(Y, c.1.1.2.1) Γ(X', c'.1.1.1.1)
+            Γ(Y', c'.1.1.2.1)))
+        (detNLSquareMap w hf hf' c.1 c'.1 hU hV hsq)
+        (f.chartTwistedEquiv hf c p ((f.twistedSectionsEquiv c.1.1.2.2 (f.detNL hf) p).symm z)) by
+    have hx := H (f.twistedSectionsEquiv c.1.1.2.2 (f.detNL hf) p x)
     simpa only [LinearEquiv.symm_apply_apply] using hx
   intro z
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero =>
+    refine (congrArg (fun y => f'.chartTwistedEquiv hf' c' p
+        ((twistedPullbackFormsBaseChange (f.detNL hf) w (detNLPullbackIso w hf hf').hom p).val.app
+          (op c'.1.1.2.1) (Scheme.Modules.pullbackSection b (f.twistedPullbackForms (f.detNL hf) p)
+            c.1.1.2.1 c'.1.1.2.1 hV y))) (map_zero _)).trans ?_
+    refine (congrArg (fun y => f'.chartTwistedEquiv hf' c' p
+        ((twistedPullbackFormsBaseChange (f.detNL hf) w (detNLPullbackIso w hf hf').hom p).val.app
+          (op c'.1.1.2.1) y))
+      (Stacks.Conormal.pullbackSection_zero b _ _ _ hV)).trans ?_
+    refine (congrArg (f'.chartTwistedEquiv hf' c' p) (map_zero _)).trans ?_
+    refine (map_zero _).trans ?_
+    simp only [map_zero]
   | add z z' hz hz' =>
     refine (congrArg (fun y => f'.chartTwistedEquiv hf' c' p
         ((twistedPullbackFormsBaseChange (f.detNL hf) w (detNLPullbackIso w hf hf').hom p).val.app
-          (op c'.val.val.2.val)
-              (Scheme.Modules.pullbackSection b (f.twistedPullbackForms (f.detNL hf) p)
-            c.val.val.2.val c'.val.val.2.val hV y))) (map_add _ _ _)).trans ?_
+          (op c'.1.1.2.1) (Scheme.Modules.pullbackSection b (f.twistedPullbackForms (f.detNL hf) p)
+            c.1.1.2.1 c'.1.1.2.1 hV y))) (map_add _ _ _)).trans ?_
     refine (congrArg (fun y => f'.chartTwistedEquiv hf' c' p
         ((twistedPullbackFormsBaseChange (f.detNL hf) w (detNLPullbackIso w hf hf').hom p).val.app
-          (op c'.val.val.2.val) y))
+          (op c'.1.1.2.1) y))
       (Stacks.Conormal.pullbackSection_add b _ _ _ hV _ _)).trans ?_
     refine (congrArg (f'.chartTwistedEquiv hf' c' p) (map_add _ _ _)).trans ?_
     refine (map_add _ _ _).trans ?_
@@ -211,20 +198,18 @@ theorem chartTwistedEquiv_twistedPullbackFormsBaseChange
   | tmul s l =>
     refine (congrArg (fun y => f'.chartTwistedEquiv hf' c' p
         ((twistedPullbackFormsBaseChange (f.detNL hf) w (detNLPullbackIso w hf hf').hom p).val.app
-          (op c'.val.val.2.val)
-              (Scheme.Modules.pullbackSection b (f.twistedPullbackForms (f.detNL hf) p)
-            c.val.val.2.val c'.val.val.2.val hV y)))
-      (f.twistedSectionsEquiv_symm_tmul c.val.val.2.property (f.detNL hf) p s l)).trans ?_
+          (op c'.1.1.2.1) (Scheme.Modules.pullbackSection b (f.twistedPullbackForms (f.detNL hf) p)
+            c.1.1.2.1 c'.1.1.2.1 hV y)))
+      (f.twistedSectionsEquiv_symm_tmul c.1.1.2.2 (f.detNL hf) p s l)).trans ?_
     refine (chartTwistedEquiv_twistedPullbackFormsBaseChange_tmul f hf w hf' c c' hU hV hsq p s
       l).trans ?_
     exact congrArg (fun y => TensorProduct.map (ExteriorAlgebra.powMapₛₗ p
-          (algebraMap Γ(Y, c.val.val.2.val) Γ(Y', c'.val.val.2.val))
-          (Stacks.DeRham.formsBaseChangeMapₛₗ Γ(X, c.val.val.1.val) Γ(Y, c.val.val.2.val)
-              Γ(X', c'.val.val.1.val)
-            Γ(Y', c'.val.val.2.val)))
-        (detNLSquareMap w hf hf' c.val c'.val hU hV hsq)
+          (algebraMap Γ(Y, c.1.1.2.1) Γ(Y', c'.1.1.2.1))
+          (Stacks.DeRham.formsBaseChangeMapₛₗ Γ(X, c.1.1.1.1) Γ(Y, c.1.1.2.1) Γ(X', c'.1.1.1.1)
+            Γ(Y', c'.1.1.2.1)))
+        (detNLSquareMap w hf hf' c.1 c'.1 hU hV hsq)
         (f.chartTwistedEquiv hf c p y))
-      (f.twistedSectionsEquiv_symm_tmul c.val.val.2.property (f.detNL hf) p s l).symm
+      (f.twistedSectionsEquiv_symm_tmul c.1.1.2.2 (f.detNL hf) p s l).symm
 
 /-- A restriction map of a sheaf of modules on sections, in the two spellings. -/
 theorem _root_.AlgebraicGeometry.Scheme.Modules.presheaf_map_eq_val_map {Z : Scheme.{u}}
@@ -238,29 +223,28 @@ omit [LocallyQuasiFinite f] in
 /-- **Presented charts of `f'` over a presented chart of `f`, near each point**: on them the maps
 of Remark 0FL9 are compatible with the base change maps of forms and of determinants. -/
 theorem exists_chartOver_chartGarelMap (c : {c : f.chartIndex.ι // f.ChartPresented c}) (p : ℕ)
-    (z : {z : Y' // z ∈ b ⁻¹ᵁ c.val.val.2.val}) :
+    (z : {z : Y' // z ∈ b ⁻¹ᵁ c.1.1.2.1}) :
     ∃ (c' : {c' : f'.chartIndex.ι // f'.ChartPresented c'})
-      (hU : c'.val.val.1.val ≤ a ⁻¹ᵁ c.val.val.1.val) (hV : c'.val.val.2.val ≤
-          b ⁻¹ᵁ c.val.val.2.val)
-      (hsq : f.IsGoodChartSquare w c.val.property c'.val.property hU hV),
-      z.val ∈ c'.val.val.2.val ∧ c'.val.val.2.val ≤ b ⁻¹ᵁ c.val.val.2.val ∧
-      letI := f.chartAlgebra c.val.property
-      letI := f'.chartAlgebra c'.val.property
+      (hU : c'.1.1.1.1 ≤ a ⁻¹ᵁ c.1.1.1.1) (hV : c'.1.1.2.1 ≤ b ⁻¹ᵁ c.1.1.2.1)
+      (hsq : f.IsGoodChartSquare w c.1.2 c'.1.2 hU hV),
+      z.1 ∈ c'.1.1.2.1 ∧ c'.1.1.2.1 ≤ b ⁻¹ᵁ c.1.1.2.1 ∧
+      letI := f.chartAlgebra c.1.2
+      letI := f'.chartAlgebra c'.1.2
       letI := a.chartAlgebra hU
       letI := b.chartAlgebra hV
-      letI := squareAlgebra f' a hU c'.val.property
-      haveI := isScalarTower_squareAlgebra_left hU c'.val.property
-      haveI := f.isScalarTower_squareAlgebra_right w c.val.property hU hV c'.val.property
-      ∀ ω : ⋀[Γ(Y, c.val.val.2.val)]^p Ω[Γ(Y, c.val.val.2.val)⁄ℤ],
+      letI := squareAlgebra f' a hU c'.1.2
+      haveI := isScalarTower_squareAlgebra_left hU c'.1.2
+      haveI := f.isScalarTower_squareAlgebra_right w c.1.2 hU hV c'.1.2
+      ∀ ω : ⋀[Γ(Y, c.1.1.2.1)]^p Ω[Γ(Y, c.1.1.2.1)⁄ℤ],
         f'.chartGarelMap hf' c' p (ExteriorAlgebra.powMapₛₗ p
-            (algebraMap Γ(Y, c.val.val.2.val) Γ(Y', c'.val.val.2.val))
+            (algebraMap Γ(Y, c.1.1.2.1) Γ(Y', c'.1.1.2.1))
             (Stacks.DeRham.kaehlerMapₛₗ _ _) ω) =
           TensorProduct.map (ExteriorAlgebra.powMapₛₗ p
-              (algebraMap Γ(Y, c.val.val.2.val) Γ(Y', c'.val.val.2.val))
-              (Stacks.DeRham.formsBaseChangeMapₛₗ Γ(X, c.val.val.1.val) Γ(Y, c.val.val.2.val)
-                Γ(X', c'.val.val.1.val) Γ(Y', c'.val.val.2.val)))
-            (detNLSquareMap w hf hf' c.val c'.val hU hV hsq) (f.chartGarelMap hf c p ω) := by
-  have h := exists_chartOver_presentationDetNLMap w hf hf' c.val c.property z.property z.property
+              (algebraMap Γ(Y, c.1.1.2.1) Γ(Y', c'.1.1.2.1))
+              (Stacks.DeRham.formsBaseChangeMapₛₗ Γ(X, c.1.1.1.1) Γ(Y, c.1.1.2.1)
+                Γ(X', c'.1.1.1.1) Γ(Y', c'.1.1.2.1)))
+            (detNLSquareMap w hf hf' c.1 c'.1 hU hV hsq) (f.chartGarelMap hf c p ω) := by
+  have h := exists_chartOver_presentationDetNLMap w hf hf' c.1 c.2 z.2 z.2
   obtain ⟨c', hU, hV, hsq, hm, hl, hP, hid⟩ := h
   have := f'.isRelativeGlobalCompleteIntersection_chartPresentation ⟨c', hP⟩
   exact ⟨⟨c', hP⟩, hU, hV, hsq, hm, hl,
@@ -275,15 +259,13 @@ theorem chartGarelMaps_isCompatible :
       (f'.chartGarelMaps hf') := by
   refine GarelMaps.isCompatible_of_isBasis w _ _ _
     (f.chartIndex.isBasis_of_refines f.ChartPresented
-      (fun c _ hy => f.exists_refines_chartPresented hf c hy) (fun c => c.val.val.2.val)
-          (fun _ => rfl))
+      (fun c _ hy => f.exists_refines_chartPresented hf c hy) (fun c => c.1.1.2.1) (fun _ => rfl))
     (fun _ _ => Set.univ) (fun _ _ _ => Submodule.span_univ) ?_
   rintro p _ ⟨c, rfl⟩ η -
   beta_reduce
   have hex := f.exists_chartOver_chartGarelMap hf w hf' c p
   choose κ hU hV hsq hmem hle hid using hex
-  refine Stacks.BasisRestriction.moduleSheafSection_ext_of_cover _ (fun z =>
-      (κ z).val.val.2.val) hle
+  refine Stacks.BasisRestriction.moduleSheafSection_ext_of_cover _ (fun z => (κ z).1.1.2.1) hle
     (fun y hy => ⟨⟨y, hy⟩, hmem ⟨y, hy⟩⟩) _ _ fun z => ?_
   refine (f'.chartTwistedEquiv hf' (κ z) p).injective ?_
   refine (congrArg (f'.chartTwistedEquiv hf' (κ z) p) (PresheafOfModules.naturality_apply
@@ -295,18 +277,18 @@ theorem chartGarelMaps_isCompatible :
   refine Eq.trans ?_ (congrArg (f'.chartTwistedEquiv hf' (κ z) p)
     (PresheafOfModules.naturality_apply (f'.chartGarelMaps hf' p).val (homOfLE (hle z)).op _))
   refine Eq.trans ?_ (congrArg (fun y => f'.chartTwistedEquiv hf' (κ z) p
-    ((f'.chartGarelMaps hf' p).val.app (op (κ z).val.val.2.val) y))
+    ((f'.chartGarelMaps hf' p).val.app (op (κ z).1.1.2.1) y))
     ((Scheme.absoluteFormsMap_app_pullbackSection (b := b) (hb := hV z) p η).trans
       (Scheme.Modules.presheaf_map_eq_val_map _ (homOfLE (hle z)) _)))
   refine Eq.trans ?_ (f'.chartTwistedEquiv_chartGarelMaps_app hf' p (κ z) _).symm
   refine Eq.trans ?_ (congrArg (f'.chartGarelMap hf' (κ z) p)
     (?e : _ = (let := b.chartAlgebra (hV z)
-      ExteriorAlgebra.powMapₛₗ p (algebraMap Γ(Y, c.val.val.2.val) Γ(Y', (κ z).val.val.2.val))
-        (Stacks.DeRham.kaehlerMapₛₗ Γ(Y, c.val.val.2.val) Γ(Y', (κ z).val.val.2.val))
-        (Scheme.absoluteFormsSectionsEquiv Y c.val.val.2.property p η)))).symm
+      ExteriorAlgebra.powMapₛₗ p (algebraMap Γ(Y, c.1.1.2.1) Γ(Y', (κ z).1.1.2.1))
+        (Stacks.DeRham.kaehlerMapₛₗ Γ(Y, c.1.1.2.1) Γ(Y', (κ z).1.1.2.1))
+        (Scheme.absoluteFormsSectionsEquiv Y c.1.1.2.2 p η)))).symm
   case e =>
     exact Scheme.absoluteFormsSectionsEquiv_absoluteFormsMap_pullbackSection_kaehlerMapₛₗ
-      c.val.val.2.property b (κ z).val.val.2.property (hV z) p η
+      c.1.1.2.2 b (κ z).1.1.2.2 (hV z) p η
   exact (hid z _).symm
 
 end BaseChange

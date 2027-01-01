@@ -70,7 +70,7 @@ end Transport
 theorem comp_map_map_hom_eq {X Y Z : Scheme.{u}} (φ : Y ⟶ Z) (h : X ⟶ Y) (sbar : GeometricPoint X)
     {α : sbar.source ≅ sbar.source} (hαt : α.hom ≫ sbar.hom = sbar.hom) :
     α.hom ≫ ((sbar.map h).map φ).hom = ((sbar.map h).map φ).hom := by
-  change α.hom ≫ (sbar.hom ≫ h) ≫ φ = (sbar.hom ≫ h) ≫ φ
+  show α.hom ≫ (sbar.hom ≫ h) ≫ φ = (sbar.hom ≫ h) ≫ φ
   rw [← Category.assoc, ← Category.assoc, hαt]
 
 /-- The Galois module in the coefficient category of continuous group cohomology and the module
@@ -90,28 +90,28 @@ theorem etaleContinuousGModuleAddEquiv_rho (B : BigEtaleSite.{u}) (K : Type u) [
     (v : ((etaleContinuousGModuleEquivalence.{u, u + 1} B K hK sbar).functor.obj F).obj.obj.V) :
     etaleContinuousGModuleAddEquiv B K hK sbar F
         ((((etaleContinuousGModuleEquivalence.{u, u + 1} B K hK sbar).functor.obj F).obj.obj.ρ
-          σ).asHom.hom v) =
-      ConcreteCategory.hom ((etaleGaloisModule.{u, u + 1} B K hK sbar F).obj.obj.ρ σ).asHom
+          σ).hom v) =
+      ConcreteCategory.hom ((etaleGaloisModule.{u, u + 1} B K hK sbar F).obj.obj.ρ σ)
         (etaleContinuousGModuleAddEquiv B K hK sbar F v) :=
   continuousGModuleCounitAddEquiv_rho _ σ v
 
 section Level
 
-variable (B : BigEtaleSite.{u}) (V : B.Scheme) [ConnectedSpace V.obj] (x : GeometricPoint V.obj)
+variable (B : BigEtaleSite.{u}) (V : B.Scheme) [ConnectedSpace V.1] (x : GeometricPoint V.1)
   {ℓ : ℕ} [Fact ℓ.Prime] {r : ℕ}
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B V.obj V.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B V.1 V.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [IsNoetherian V.obj]
-  (ρ : EtaleFundamentalGroup V.obj x →* GL (Fin r) ℤ_[ℓ]) (hρ : Continuous ρ)
-  {Y : Scheme.{u}} (φ : Y ⟶ V.obj) {K : Type u} [Field K] (h : Spec (.of K) ⟶ Y)
+  [IsNoetherian V.1]
+  (ρ : EtaleFundamentalGroup V.1 x →* GL (Fin r) ℤ_[ℓ]) (hρ : Continuous ρ)
+  {Y : Scheme.{u}} (φ : Y ⟶ V.1) {K : Type u} [Field K] (h : Spec (.of K) ⟶ Y)
   (B'' : BigEtaleSite.{u}) (hK : B''.Contains (Spec (.of K)))
   (sbar : GeometricPoint (Spec (.of K))) (n : ℕ)
 
@@ -125,10 +125,10 @@ abbrev levelPullbackGaloisModule :=
             (LAdicSheaf.etaleLevel B V ℓ (representationLAdicSheaf B V x
               (canonicalFiniteLocallyConstantAbelianSheafEquivalence B V x) ρ hρ) n)))))
 
-omit [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+omit [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B V.obj V.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B V.1 V.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))] in
 /-- **The Galois module of `h⁻¹ φ⁻¹ ℱₙ` is `(ℤ/ℓⁿ⁺¹)^r`, with the Galois action through `ρ`.** For
 a path `p` from `φ(h(t̄))` to `x̄`, a Galois automorphism `σ` at `t̄` with an extension `τ` to the
@@ -145,14 +145,14 @@ theorem exists_levelPullbackGaloisModule_addEquiv
         (α : sbar.source ≅ sbar.source) (_ : α.hom = Spec.map (CommRingCat.ofHom τ.toRingHom))
         (hαt : α.hom ≫ sbar.hom = sbar.hom)
         (v : (levelPullbackGaloisModule B V x ρ hρ φ h B'' hK sbar n).obj.obj.V),
-        Θ (((levelPullbackGaloisModule B V x ρ hρ φ h B'' hK sbar n).obj.obj.ρ σ).asHom.hom v) =
+        Θ (((levelPullbackGaloisModule B V x ρ hρ φ h B'' hK sbar n).obj.obj.ρ σ).hom v) =
           levelRepresentation ρ (n + 1) (etaleFundamentalGroupMulEquiv p
-            (GeometricPoint.sourceAutElement (S := V.obj) ((sbar.map h).map φ) α
+            (GeometricPoint.sourceAutElement (S := V.1) ((sbar.map h).map φ) α
               (comp_map_map_hom_eq φ h sbar hαt))) (Θ v) := by
   let Λ := ZMod (ℓ ^ (n + 1))
   let Fρ := representationLAdicSheaf B V x
     (canonicalFiniteLocallyConstantAbelianSheafEquivalence B V x) ρ hρ
-  let L0 : Sheaf (SmallEtale.topology B V.obj V.property) (ModuleCat.{u + 1} Λ) := Fρ.level n
+  let L0 : Sheaf (SmallEtale.topology B V.1 V.2) (ModuleCat.{u + 1} Λ) := Fρ.level n
   let N0 := LAdicSheaf.etaleLevel B V ℓ Fρ n
   let G := (etaleModuleInverseImage.{u, 0} Λ φ).obj N0
   let NA := (etaleModuleForgetAb.{u, 0} Λ Y).obj G
@@ -182,13 +182,11 @@ theorem exists_levelPullbackGaloisModule_addEquiv
   intro σ τ hτ α hα hαt v
   let a : GeometricPoint.Hom sbar sbar := ⟨α.hom, hαt⟩
   let b : GeometricPoint.Hom w w := (a.map h).map φ
-  have c0 : ∀ y, Θ₀ (((levelPullbackGaloisModule B V x ρ hρ φ h B'' hK sbar n).obj.obj.ρ
-      σ).asHom.hom y) =
-      ConcreteCategory.hom ((etaleGaloisModule.{u, u + 1} B'' K hK sbar FB).obj.obj.ρ σ).asHom
-        (Θ₀ y) :=
+  have c0 : ∀ y, Θ₀ (((levelPullbackGaloisModule B V x ρ hρ φ h B'' hK sbar n).obj.obj.ρ σ).hom y) =
+      ConcreteCategory.hom ((etaleGaloisModule.{u, u + 1} B'' K hK sbar FB).obj.obj.ρ σ) (Θ₀ y) :=
     etaleContinuousGModuleAddEquiv_rho B'' K hK sbar FB σ
   have c1 : ∀ y, Θ₁ (ConcreteCategory.hom ((etaleGaloisModule.{u, u + 1} B'' K hK sbar FB).obj.obj.ρ
-      σ).asHom y) = ConcreteCategory.hom ((geometricPointStalkMap B'' (Spec (.of K)) hK a
+      σ) y) = ConcreteCategory.hom ((geometricPointStalkMap B'' (Spec (.of K)) hK a
         AddCommGrpCat.{u + 1}).app FB.obj) (Θ₁ y) :=
     etaleGaloisModuleAddEquivStalk_rho B'' K hK sbar FB σ τ hτ a hα
   have c2 : ∀ z, I2.symm.addCommGroupIsoToAddEquiv (ConcreteCategory.hom ((geometricPointStalkMap
@@ -214,24 +212,24 @@ theorem exists_levelPullbackGaloisModule_addEquiv
       ((forget₂ (ModuleCat.{u + 1} Λ) AddCommGrpCat.{u + 1}).map
         ((smallEtalePointHom Y (a.map h)).sheafFiber.app G)) z) =
       ConcreteCategory.hom ((forget₂ (ModuleCat.{u + 1} Λ) AddCommGrpCat.{u + 1}).map
-        ((smallEtalePointHom V.obj b).sheafFiber.app N0)) (I5.addCommGroupIsoToAddEquiv z) :=
+        ((smallEtalePointHom V.1 b).sheafFiber.app N0)) (I5.addCommGroupIsoToAddEquiv z) :=
     iso_hom_apply_of_comp_inv I5 h5
   have h6₀ := congrArg (fun η => η.app L0)
     (sheafEquivCompSheafFiberIso_inv_naturality.{u, u + 1, 0} B V Λ b)
   simp only [NatTrans.comp_app, Functor.whiskerLeft_app] at h6₀
   have c6 : ∀ z, I6.addCommGroupIsoToAddEquiv (ConcreteCategory.hom
       ((forget₂ (ModuleCat.{u + 1} Λ) AddCommGrpCat.{u + 1}).map
-        ((smallEtalePointHom V.obj b).sheafFiber.app N0)) z) =
+        ((smallEtalePointHom V.1 b).sheafFiber.app N0)) z) =
       ConcreteCategory.hom ((forget₂ (ModuleCat.{u + 1} Λ) AddCommGrpCat.{u + 1}).map
-        ((geometricPointStalkMap B V.obj V.property b (ModuleCat.{u + 1} Λ)).app L0.obj))
+        ((geometricPointStalkMap B V.1 V.2 b (ModuleCat.{u + 1} Λ)).app L0.obj))
         (I6.addCommGroupIsoToAddEquiv z) := iso_hom_apply_of_comp_inv I6
     (g := (forget₂ (ModuleCat.{u + 1} Λ) AddCommGrpCat.{u + 1}).map
-      ((geometricPointStalkMap B V.obj V.property b (ModuleCat.{u + 1} Λ)).app L0.obj))
+      ((geometricPointStalkMap B V.1 V.2 b (ModuleCat.{u + 1} Λ)).app L0.obj))
     (f := (forget₂ (ModuleCat.{u + 1} Λ) AddCommGrpCat.{u + 1}).map
-      ((smallEtalePointHom V.obj b).sheafFiber.app
-        ((SmallEtale.sheafEquiv B V.obj V.property (ModuleCat.{u + 1} Λ)).functor.obj L0)))
+      ((smallEtalePointHom V.1 b).sheafFiber.app
+        ((SmallEtale.sheafEquiv B V.1 V.2 (ModuleCat.{u + 1} Λ)).functor.obj L0)))
     (by
-      change _ ≫ (forget₂ (ModuleCat.{u + 1} Λ) AddCommGrpCat.{u + 1}).map
+      show _ ≫ (forget₂ (ModuleCat.{u + 1} Λ) AddCommGrpCat.{u + 1}).map
           ((sheafEquivCompSheafFiberIso.{u, u + 1, 0} B V Λ w).inv.app L0) =
         (forget₂ (ModuleCat.{u + 1} Λ) AddCommGrpCat.{u + 1}).map
           ((sheafEquivCompSheafFiberIso.{u, u + 1, 0} B V Λ w).inv.app L0) ≫ _
@@ -239,13 +237,13 @@ theorem exists_levelPullbackGaloisModule_addEquiv
       exact congrArg _ h6₀.symm)
   have c7 : ∀ z, R7 (ConcreteCategory.hom
       ((forget₂ (ModuleCat.{u + 1} Λ) AddCommGrpCat.{u + 1}).map
-        ((geometricPointStalkMap B V.obj V.property b (ModuleCat.{u + 1} Λ)).app L0.obj)) z) =
+        ((geometricPointStalkMap B V.1 V.2 b (ModuleCat.{u + 1} Λ)).app L0.obj)) z) =
       levelRepresentation ρ (n + 1) (etaleFundamentalGroupMulEquiv p
-        (GeometricPoint.sourceAutElement (S := V.obj) ((sbar.map h).map φ) α
+        (GeometricPoint.sourceAutElement (S := V.1) ((sbar.map h).map φ) α
           (comp_map_map_hom_eq φ h sbar hαt)))
         (R7 z) :=
     representationLevelStalkIso_geometricPointStalkMap B V x ρ hρ p b
-      (GeometricPoint.sourceAutElement (S := V.obj) w α (comp_map_map_hom_eq φ h sbar hαt))
+      (GeometricPoint.sourceAutElement (S := V.1) w α (comp_map_map_hom_eq φ h sbar hαt))
       (GeometricPoint.sourceAutElement_hom_eq_finiteEtaleFiberMap w α _ b rfl) (n + 1)
   have d6 := addEquiv_trans_apply_intertwine I6.addCommGroupIsoToAddEquiv R7 c6 c7
   have d5 := addEquiv_trans_apply_intertwine I5.addCommGroupIsoToAddEquiv R6 c5 d6

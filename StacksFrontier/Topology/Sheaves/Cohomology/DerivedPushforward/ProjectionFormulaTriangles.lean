@@ -101,8 +101,9 @@ noncomputable section
 namespace Stacks.Cohomology.ProjectionFormulaTriangles
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local implicit_reducible] structureSheafRing
+attribute [local implicit_reducible] structureSheafRing CategoryTheory.sheafCompose
   Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local instance_reducible] AlgebraicGeometry.SheafedSpace.sheaf
 
 /-! ### The generic triangulated statement -/
 
@@ -147,10 +148,10 @@ theorem isIso_app_shifts_triangle {C D : Type*} [Category* C] [Category* D]
         ∀ n : ℤ, IsIso (α.app (T.obj₂⟦n⟧))) ∧
       ((∀ n : ℤ, IsIso (α.app (T.obj₂⟦n⟧))) → (∀ n : ℤ, IsIso (α.app (T.obj₃⟦n⟧))) →
         ∀ n : ℤ, IsIso (α.app (T.obj₁⟦n⟧))) := by
-  let := hFs
-  let := hGs
-  let := hFt
-  let := hGt
+  letI := hFs
+  letI := hGs
+  letI := hFt
+  letI := hGt
   have third (S : Triangle C) (hS : S ∈ distinguishedTriangles)
       (h₁ : ∀ n : ℤ, IsIso (α.app (S.obj₁⟦n⟧)))
       (h₂ : ∀ n : ℤ, IsIso (α.app (S.obj₂⟦n⟧))) (n : ℤ) :

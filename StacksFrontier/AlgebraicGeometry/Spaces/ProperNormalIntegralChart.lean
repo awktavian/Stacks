@@ -56,29 +56,29 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 pulled back along the projection `X ×_Y V ⟶ V`, is the structure-algebra image of that regular
 function under the bridge of `AlgebraicGeometry.Space.directImageSectionsToGlobalFunctions`. -/
 theorem directImageSectionsToGlobalFunctions_algebraMap_eq_globalFunctionsMap
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
-    (r : Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V), ⊤)) :
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
+    (r : Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V), ⊤)) :
     directImageSectionsToGlobalFunctions B S hS f V
         ((pushforwardAlgebra B S hS (Over.mk f)).algebraMap (op V) r) =
       globalFunctionsMap B S hS (chartBaseChangeProjection B S hS f V)
         ((globalFunctionsYonedaRingEquiv B S hS
-          ((SmallEtale.toOver B S hS Y.obj).obj V)).symm r) := by
+          ((SmallEtale.toOver B S hS Y.1).obj V)).symm r) := by
   apply Subtype.ext
   funext c
   induction c using Opposite.rec with | op c => ?_
   refine (directImageSectionsToGlobalFunctions_algebraMap B S hS f V c r).trans ?_
   have ht : yoneda.map
       (smallEtaleChartMapToBase B S hS (chartBaseChangeProjection B S hS f V).hom c) ≫
-        (idEtaleChart B S hS ((SmallEtale.toOver B S hS Y.obj).obj V)).obj.hom =
+        (idEtaleChart B S hS ((SmallEtale.toOver B S hS Y.1).obj V)).obj.hom =
       c.obj.hom ≫ (chartBaseChangeProjection B S hS f V).hom :=
     (Category.comp_id _).trans (yoneda_map_smallEtaleChartMapToBase B S hS _ c)
   refine Eq.trans ?_ (globalFunctionsMap_val_of_chartHom B S hS
     (chartBaseChangeProjection B S hS f V)
-    ((globalFunctionsYonedaRingEquiv B S hS ((SmallEtale.toOver B S hS Y.obj).obj V)).symm r) c
-    (idEtaleChart B S hS ((SmallEtale.toOver B S hS Y.obj).obj V))
+    ((globalFunctionsYonedaRingEquiv B S hS ((SmallEtale.toOver B S hS Y.1).obj V)).symm r) c
+    (idEtaleChart B S hS ((SmallEtale.toOver B S hS Y.1).obj V))
     (CostructuredArrow.homMk _ ht)).symm
   have hr := (globalFunctionsYonedaRingEquiv B S hS
-    ((SmallEtale.toOver B S hS Y.obj).obj V)).apply_symm_apply r
+    ((SmallEtale.toOver B S hS Y.1).obj V)).apply_symm_apply r
   rw [globalFunctionsYonedaRingEquiv_apply] at hr
   exact (congrArg (fun z => ((BigFppfOver.toScheme B S hS).map
     (smallEtaleChartMapToBase B S hS (chartBaseChangeProjection B S hS f V).hom c)).appTop.hom z)
@@ -93,7 +93,7 @@ theorem globalFunctionsYonedaRingEquiv_globalFunctionsMap_schemeSpaceMap
         (globalFunctionsYonedaRingEquiv B S hS V s) := by
   have ht : yoneda.map g ≫ (idEtaleChart B S hS V).obj.hom =
       (idEtaleChart B S hS U).obj.hom ≫ (schemeSpaceMap g).hom := by
-    change yoneda.map g ≫ 𝟙 _ = 𝟙 _ ≫ yoneda.map g
+    show yoneda.map g ≫ 𝟙 _ = 𝟙 _ ≫ yoneda.map g
     rw [Category.comp_id, Category.id_comp]
   exact globalFunctionsMap_val_of_chartHom B S hS (schemeSpaceMap g) s (idEtaleChart B S hS U)
     (idEtaleChart B S hS V) (CostructuredArrow.homMk g ht)
@@ -101,15 +101,15 @@ theorem globalFunctionsYonedaRingEquiv_globalFunctionsMap_schemeSpaceMap
 /-- **The structure map of a universally closed morphism is bijective on a normal chart carrying
 a generic fibre with only constant global functions.**  See the module documentation. -/
 theorem bijective_algebraMap_pushforwardAlgebra_of_genericChart {X Y : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (huc : UniversallyClosed B S hS f.hom) (W : SmallEtale B S hS Y.obj)
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj W))]
-    [IsDomain Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj W), ⊤)]
+    (f : X ⟶ Y) (huc : UniversallyClosed B S hS f.hom) (W : SmallEtale B S hS Y.1)
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj W))]
+    [IsDomain Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj W), ⊤)]
     [IsIntegrallyClosed
-      Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj W), ⊤)]
-    {K : BigFppfOver B S hS} (ι : K ⟶ (SmallEtale.toOver B S hS Y.obj).obj W)
+      Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj W), ⊤)]
+    {K : BigFppfOver B S hS} (ι : K ⟶ (SmallEtale.toOver B S hS Y.1).obj W)
     (hfrac : letI := ((BigFppfOver.toScheme B S hS).map ι).appTop.hom.toAlgebra
       IsFractionRing
-        Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj W), ⊤)
+        Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj W), ⊤)
         Γ((BigFppfOver.toScheme B S hS).obj K, ⊤))
     {XK : AlgebraicSpaces B S hS} (τ : XK ⟶ chartBaseChangeSpace B S hS f W)
     (hK : XK ⟶ schemeSpace K)
@@ -119,7 +119,7 @@ theorem bijective_algebraMap_pushforwardAlgebra_of_genericChart {X Y : Algebraic
     Function.Bijective ((pushforwardAlgebra B S hS (Over.mk f)).algebraMap (op W)) := by
   let := ((BigFppfOver.toScheme B S hS).map ι).appTop.hom.toAlgebra
   have := hfrac
-  let eW := globalFunctionsYonedaRingEquiv B S hS ((SmallEtale.toOver B S hS Y.obj).obj W)
+  let eW := globalFunctionsYonedaRingEquiv B S hS ((SmallEtale.toOver B S hS Y.1).obj W)
   let eK := globalFunctionsYonedaRingEquiv B S hS K
   let gK := RingEquiv.ofBijective (globalFunctionsMap B S hS hK) hbij
   let φ := eK.toRingHom.comp (gK.symm.toRingHom.comp ((globalFunctionsMap B S hS τ).comp
@@ -130,12 +130,12 @@ theorem bijective_algebraMap_pushforwardAlgebra_of_genericChart {X Y : Algebraic
   have hint : ((pushforwardAlgebra B S hS (Over.mk f)).algebraMap (op W)).IsIntegral :=
     isIntegral_pushforwardAlgebra_of_universallyClosed B S hS f huc W
       (inferInstanceAs (IsAffine
-        ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj W))))
+        ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj W))))
   refine Stacks.bijective_of_isIntegral_of_injective_comp_eq_algebraMap
-    (A := Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj W), ⊤))
+    (A := Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj W), ⊤))
     (L := Γ((BigFppfOver.toScheme B S hS).obj K, ⊤)) _ hint φ hφ ?_
   ext r
-  change eK (gK.symm (globalFunctionsMap B S hS τ (directImageSectionsToGlobalFunctions B S hS f W
+  show eK (gK.symm (globalFunctionsMap B S hS τ (directImageSectionsToGlobalFunctions B S hS f W
     ((pushforwardAlgebra B S hS (Over.mk f)).algebraMap (op W) r)))) =
       ((BigFppfOver.toScheme B S hS).map ι).appTop.hom r
   rw [directImageSectionsToGlobalFunctions_algebraMap_eq_globalFunctionsMap]

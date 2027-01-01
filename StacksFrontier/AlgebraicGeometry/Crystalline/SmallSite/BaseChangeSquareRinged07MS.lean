@@ -43,16 +43,6 @@ is a morphism over `S'` (`square_pullback_eq`).
 * [Stacks Project, Tag 07Q9](https://stacks.math.columbia.edu/tag/07Q9)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Opposite
@@ -110,7 +100,7 @@ theorem dominationPairs_le_base_preimage (V' : S'.S.scheme.Opens)
     (forgetToOpens S).obj e.right.right.unop ≤
       (Opens.map (sourceToBase S).base).obj (f.hom ⁻¹ᵁ V') := by
   refine (dominationPairs_le_preimage S S' f g h _ e).trans (le_of_eq ?_)
-  change (Opens.map g.base).obj ((Opens.map (sourceToBase S').base).obj V') =
+  show (Opens.map g.base).obj ((Opens.map (sourceToBase S').base).obj V') =
     (Opens.map (sourceToBase S).base).obj ((Opens.map f.hom.base).obj V')
   rw [← Opens.map_comp_obj, ← Opens.map_comp_obj]
   congr 2

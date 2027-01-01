@@ -145,7 +145,7 @@ theorem exists_isHomLift_map_eq_of_fiberMap_full (f : 𝒳 ⟶ 𝒴)
   obtain ⟨α, hα⟩ := Functor.map_surjective (geometricFibreFunctor B S hS f V)
     (show (geometricFibreFunctor B S hS f V).obj a₁ ⟶ (geometricFibreFunctor B S hS f V).obj a₂
       from ⟨β, hβ⟩)
-  exact ⟨α.val, α.property, congrArg Subtype.val hα⟩
+  exact ⟨α.1, α.2, congrArg Subtype.val hα⟩
 
 /-- **The last sentence of the proof of Stacks 0DUD.** Let `f : 𝒳 ⟶ 𝒴` be a 1-morphism of
 algebraic stacks over `S` whose functor on the groupoid of objects over the spectrum of an
@@ -177,11 +177,11 @@ theorem isSurjective_of_fiberMap_essSurj (f : 𝒳 ⟶ 𝒴)
       field := p.field
       base := p.base
       isSpec := p.isSpec
-      obj := a.val
-      «over» := a.property }, ?_⟩
+      obj := a.1
+      «over» := a.2 }, ?_⟩
   refine Eq.trans ?_ hpy
   exact (class_eq_class_iff_hasCommonExtension B S hS 𝒴.val.val
-    𝒴.val.isFiberedInGroupoids _ _).2 ⟨_, ⟨𝟙 _⟩, ⟨e.hom.val⟩⟩
+    𝒴.val.isFiberedInGroupoids _ _).2 ⟨_, ⟨𝟙 _⟩, ⟨e.hom.1⟩⟩
 
 end GeometricFibres
 
@@ -233,31 +233,30 @@ theorem isEquivalence_of_isEtale_of_universallyInjective_of_isSurjective (f : �
       f.hom hrep :=
     (pointsMap_surjective_iff_isRelativelySurjective.{u, w, u} B S hS f hrep).1 hsurj
   have hiso : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.val.obj)
+      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.val.obj)
       (hy : y ⋙ 𝒴.val.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
+      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.val.p 𝒴.val.val.p y
           (CatFiberedInGroupoids.homFunctor f.hom))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       IsIso (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)).hom :=
+        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom :=
     fun U y hy F hF hrepr =>
       Space.isIso_of_isEtale_of_universallyInjective_of_isSurjective B S hS
-        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
-            ⟨F, hF⟩).property
+        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩).property
         (isAlgebraicSpace_yoneda B S hS (Over.mk U.hom)) _
         (het U y hy F hF hrepr) (hui' U y hy F hF hrepr) (hsu' U y hy F hF hrepr)
   obtain ⟨hfull, hfaith⟩ := full_and_faithful_homFunctor_of_mono_representingMaps B S hS f.hom
-    hrep fun U y hy F hF hrepr => have := hiso U y hy F hF hrepr; IsIso.mono_of_iso _
+    hrep fun U y hy F hF hrepr => have := hiso U y hy F hF hrepr; inferInstance
   have hess : (CatFiberedInGroupoids.homFunctor f.hom).EssSurj := by
     refine ⟨fun y₀ => ?_⟩
     let U : BigFppfOver B S hS := 𝒴.val.val.p.obj y₀
     let yf : 𝒴.val.val.p.Fiber U := ⟨y₀, rfl⟩
     have hyv := fibrePoint_comp B S hS 𝒴.val U yf
     obtain ⟨G, hG, ⟨e⟩⟩ := hrep U (fibrePoint B S hS 𝒴.val U yf) hyv
-    let a : BigFppfOver B U.left.obj U.left.property := Over.mk (𝟙 U.left)
+    let a : BigFppfOver B U.left.1 U.left.2 := Over.mk (𝟙 U.left)
     obtain ⟨s⟩ := nonempty_section_of_isIso_algebraicSpaceMap B S hS U G hG
       (hiso U _ hyv G hG ⟨e⟩) a
     obtain ⟨x, i, -⟩ := exists_vertical_iso_of_section_baseChange B S hS f U _ G e a s

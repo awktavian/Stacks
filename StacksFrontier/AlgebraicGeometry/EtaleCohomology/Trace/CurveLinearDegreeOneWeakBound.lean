@@ -103,7 +103,7 @@ public theorem norm_le_of_isRoot_coinvariantsFrobenius_of_mixed (p n : ℕ) [Fac
     (σ : EtaleFundamentalGroup X x →* GL (Fin m) E) (ι' : E →+* ℂ) {w' : ℝ}
     (hmix : ∀ (y : closedPoints X) (z : ℂ),
       ((σ (geometricFrobeniusFamily f x y)).val.charpoly.map ι').IsRoot z →
-        ‖z‖ ≤ ((p ^ n : ℕ) : ℝ) ^ ((residueDegree f y.val : ℝ) * w' / 2))
+        ‖z‖ ≤ ((p ^ n : ℕ) : ℝ) ^ ((residueDegree f y.1 : ℝ) * w' / 2))
     (φ : EtaleFundamentalGroup X x)
     (hφ : etaleFundamentalGroupMap f x φ = (finiteFieldFrobenius p n hcard (x.map f))⁻¹)
     {z : ℂ} (hz : ((LinearMap.charpoly (coinvariantsFrobenius
@@ -112,14 +112,14 @@ public theorem norm_le_of_isRoot_coinvariantsFrobenius_of_mixed (p n : ℕ) [Fac
   classical
   obtain ⟨y0, -, hy0⟩ := (isClosed_univ (X := X)).exists_closed_singleton Set.univ_nonempty
   set y : closedPoints X := ⟨y0, hy0⟩
-  have := finite_residueField f y.val y.property
+  have := finite_residueField f y.1 y.2
   have hmem := AlgebraicGeometry.inv_pow_mul_geometricFrobeniusFamily_mem_ker p n hcard f x y φ hφ
   have hroot := isRoot_charpoly_pow_of_isRoot_coinvariantsFrobenius _ ι' σ φ hmem hz
   have hn := hmix y _ hroot
   have hq : (0 : ℝ) ≤ ((p ^ n : ℕ) : ℝ) := Nat.cast_nonneg _
   rw [norm_pow] at hn
   refine (pow_le_pow_iff_left₀ (norm_nonneg z) (Real.rpow_nonneg hq _)
-    (residueDegree_pos f y.val y.property).ne').mp ?_
+    (residueDegree_pos f y.1 y.2).ne').mp ?_
   exact hn.trans_eq (rpow_pow_eq_rpow hq _ (by ring)).symm
 
 end Coinvariants
@@ -130,23 +130,23 @@ variable (B : BigEtaleSite.{u}) (U : B.Scheme) (ℓ : ℕ)
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B U.obj U.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B U.1 U.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [IsNoetherian U.obj] [Fact ℓ.Prime] [ConnectedSpace U.obj]
-  (k : Type u) [Field k] [Fintype k] (f : U.obj ⟶ Spec (.of k))
+  [IsNoetherian U.1] [Fact ℓ.Prime] [ConnectedSpace U.1]
+  (k : Type u) [Field k] [Fintype k] (f : U.1 ⟶ Spec (.of k))
   [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] [SmoothOfRelativeDimension 1 f]
   (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [Algebra k kbar]
   [IsAlgClosure k kbar]
   [ConnectedSpace ↥(Limits.pullback f (Spec.map (CommRingCat.ofHom (algebraMap k kbar))))]
   (p n : ℕ) [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ n)
-  (x : GeometricPoint U.obj)
+  (x : GeometricPoint U.1)
   (E : Type) [Field E] [Algebra ℚ_[ℓ] E] [FiniteDimensional ℚ_[ℓ] E] {d : ℕ}
-  (b : Module.Basis (Fin d) ℚ_[ℓ] E) {m : ℕ} (σ : EtaleFundamentalGroup U.obj x →* GL (Fin m) E)
+  (b : Module.Basis (Fin d) ℚ_[ℓ] E) {m : ℕ} (σ : EtaleFundamentalGroup U.1 x →* GL (Fin m) E)
   (hσ : Continuous (restrictScalarsRep b σ))
 
 /-- **The weak bound on `H¹_c` of a curve, `E`-linearly.**  Let `σ` be mixed of real weights
@@ -156,9 +156,9 @@ variable (B : BigEtaleSite.{u}) (U : B.Scheme) (ℓ : ℕ)
 trace formula, the roots of `π^*` on `H¹_c` along `ι'` are at most `q ^ ((w' + 2) / 2)`. -/
 public theorem norm_le_of_isRoot_rationalGeometricCompactlySupportedFrobenius_one_linear
     (htf : CurveLinearTraceFormulaInput.{u}) (hℓp : ℓ ≠ p) (ι' : E →+* ℂ) (w' : ℝ)
-    (hmix : ∀ (y : closedPoints U.obj) (z : ℂ),
+    (hmix : ∀ (y : closedPoints U.1) (z : ℂ),
       ((σ (geometricFrobeniusFamily f x y)).val.charpoly.map ι').IsRoot z →
-        ‖z‖ ≤ ((p ^ n : ℕ) : ℝ) ^ ((residueDegree f y.val : ℝ) * w' / 2))
+        ‖z‖ ≤ ((p ^ n : ℕ) : ℝ) ^ ((residueDegree f y.1 : ℝ) * w' / 2))
     (h0 : Subsingleton (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B U ℓ f j kbar
       (restrictScalarsRepCoefficientSheaf B U x b σ hσ).toLAdicSheaf 0))
     [FiniteDimensional ℚ_[ℓ] (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B U ℓ f j
@@ -179,7 +179,7 @@ public theorem norm_le_of_isRoot_rationalGeometricCompactlySupportedFrobenius_on
         f j kbar 2 E p n hcard).charpoly.map ι').IsRoot z →
         ‖z‖ ≤ ((p ^ n : ℕ) : ℝ) ^ ((w' + 2) / 2))
     {C : ℝ} (hpt : ∀ N : ℕ, 0 < N →
-      (∑ᶠ (y : closedPoints U.obj) (_ : residueDegree f y.val ∣ N), (residueDegree f y.val : ℝ)) ≤
+      (∑ᶠ (y : closedPoints U.1) (_ : residueDegree f y.1 ∣ N), (residueDegree f y.1 : ℝ)) ≤
         C * ((p ^ n : ℕ) : ℝ) ^ N) :
     letI := (restrictScalarsRepCoefficientSheaf B U x b σ hσ).rationalCohomologyModule f j kbar 1 E
     haveI := (restrictScalarsRepCoefficientSheaf
@@ -220,13 +220,12 @@ public theorem norm_le_of_isRoot_rationalGeometricCompactlySupportedFrobenius_on
     rw [this, map_zero]
   have key : ∀ N : ℕ, 0 < N →
       ι' (LinearMap.trace E _ (F1 ^ N)) - ι' (LinearMap.trace E _ (F2 ^ N)) =
-      -ι' (∑ᶠ (y : closedPoints U.obj) (_ : residueDegree f y.val ∣ N),
-          (residueDegree f y.val : E) *
-        (((σ (geometricFrobeniusFamily f x y)).val) ^ (N / residueDegree f y.val)).trace) := by
+      -ι' (∑ᶠ (y : closedPoints U.1) (_ : residueDegree f y.1 ∣ N), (residueDegree f y.1 : E) *
+        (((σ (geometricFrobeniusFamily f x y)).val) ^ (N / residueDegree f y.1)).trace) := by
     intro N hN
     have htfN :
-        (∑ᶠ (y : closedPoints U.obj) (_ : residueDegree f y.val ∣ N), (residueDegree f y.val : E) *
-        (((σ (geometricFrobeniusFamily f x y)).val) ^ (N / residueDegree f y.val)).trace) =
+        (∑ᶠ (y : closedPoints U.1) (_ : residueDegree f y.1 ∣ N), (residueDegree f y.1 : E) *
+        (((σ (geometricFrobeniusFamily f x y)).val) ^ (N / residueDegree f y.1)).trace) =
         (-1 : E) ^ 0 * LinearMap.trace E _
           ((F.rationalGeometricCompactlySupportedFrobenius f j kbar 0 E p n hcard) ^ N) +
         (-1 : E) ^ 1 * LinearMap.trace E _ (F1 ^ N) +
@@ -242,26 +241,23 @@ public theorem norm_le_of_isRoot_rationalGeometricCompactlySupportedFrobenius_on
       =O[atTop] fun N => R ^ N := by
     refine IsBigO.of_bound (m * C) ((eventually_gt_atTop 0).mono fun N hN => ?_)
     rw [key N hN, norm_neg, Real.norm_eq_abs, abs_of_nonneg (pow_nonneg hRpos N)]
-    exact norm_map_finsum_trace_pow_le_mul_pow ι' (fun y : closedPoints U.obj =>
+    exact norm_map_finsum_trace_pow_le_mul_pow ι' (fun y : closedPoints U.1 =>
       ((σ (geometricFrobeniusFamily f x y) : GL (Fin m) E) : Matrix (Fin m) (Fin m) E))
-      (fun y => residueDegree f y.val) hq₀pos hmix (fun y => residueDegree_pos f y.val y.property)
+      (fun y => residueDegree f y.1) hq₀pos hmix (fun y => residueDegree_pos f y.1 y.2)
       ((finite_setOf_closedPoints_residueDegree_le f N).subset fun y hy => Nat.le_of_dvd hN hy)
       (hpt N hN)
   intro z hz
   exact norm_le_of_isBigO_trace_pow_sub_trace_pow ι' hRpos hg hbig z
     ((Polynomial.mem_roots ((LinearMap.charpoly_monic F1).map ι').ne_zero).2 hz)
 
-omit [QuasiCompact f] [IsSeparated f] [SmoothOfRelativeDimension 1 f] [IsAlgClosure k kbar]
-  [ConnectedSpace ↥(Limits.pullback f (Spec.map (CommRingCat.ofHom (algebraMap k kbar))))]
-  [FiniteDimensional ℚ_[ℓ] E] in
 /-- **The weights of `H²_c` are `≤ w' + 2`, `E`-linearly, for real weights**, given an
 `E`-linear identification of `H²_c` with the geometric coinvariants carrying `π^*` to `q · φ`. -/
 public theorem norm_le_of_isRoot_rationalGeometricCompactlySupportedFrobenius_two_linear
-    [CompactSpace U.obj] [Nonempty U.obj] (ι' : E →+* ℂ) {w' : ℝ}
-    (hmix : ∀ (y : closedPoints U.obj) (z : ℂ),
+    [CompactSpace U.1] [Nonempty U.1] (ι' : E →+* ℂ) {w' : ℝ}
+    (hmix : ∀ (y : closedPoints U.1) (z : ℂ),
       ((σ (geometricFrobeniusFamily f x y)).val.charpoly.map ι').IsRoot z →
-        ‖z‖ ≤ ((p ^ n : ℕ) : ℝ) ^ ((residueDegree f y.val : ℝ) * w' / 2))
-    (φ : EtaleFundamentalGroup U.obj x)
+        ‖z‖ ≤ ((p ^ n : ℕ) : ℝ) ^ ((residueDegree f y.1 : ℝ) * w' / 2))
+    (φ : EtaleFundamentalGroup U.1 x)
     (hφ : etaleFundamentalGroupMap f x φ = (finiteFieldFrobenius p n hcard (x.map f))⁻¹)
     [FiniteDimensional ℚ_[ℓ] (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B U ℓ f j
       kbar (restrictScalarsRepCoefficientSheaf B U x b σ hσ).toLAdicSheaf 2)] :

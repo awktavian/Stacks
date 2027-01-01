@@ -96,13 +96,13 @@ theorem σe_face₁ : σe (A := A) ≫ face₁ A = σe ≫ face₂ A := by
     rw [σe_bx_assoc, ← Category.assoc eA, eA_hom (A := A), Category.id_comp]
   refine pullback.hom_ext (pullback.hom_ext ?_ ?_) ?_
   · simp only [Category.assoc]
-    change σe ≫ face₁ A ≫ q A ≫ bx A = σe ≫ face₂ A ≫ q A ≫ bx A
+    show σe ≫ face₁ A ≫ q A ≫ bx A = σe ≫ face₂ A ≫ q A ≫ bx A
     rw [face₁_q_bx, face₂_q_bx, he, σe_bx]
   · simp only [Category.assoc]
-    change σe ≫ face₁ A ≫ q A ≫ bz A = σe ≫ face₂ A ≫ q A ≫ bz A
+    show σe ≫ face₁ A ≫ q A ≫ bz A = σe ≫ face₂ A ≫ q A ≫ bz A
     rw [face₁_q_bz, face₂_q_bz, he, σe_bx]
   · simp only [Category.assoc]
-    change σe ≫ face₁ A ≫ r A = σe ≫ face₂ A ≫ r A
+    show σe ≫ face₁ A ≫ r A = σe ≫ face₂ A ≫ r A
     rw [face₁_r, face₂_r]
 
 /-! ### The faces map the face opens into the chart cover -/
@@ -189,16 +189,16 @@ noncomputable abbrev CX (p : ℕ) := (chartComplex hV U N).X p
 /-- The restriction to the first face. -/
 noncomputable def phiY (p : ℕ) : CX hV U N p →ₗ[chartRing V] FaceCochain V U p :=
   letI := Stacks.Cech.cochainModule (chartMap hV) (chartCover U V) (chartModule N V) p
-  { toFun := fun x => faceMap N (face₁ A) hg₁ U (fun b => (a₀, b)) (le_face₁ U V ha₀) p x.val
-    map_add' := fun x y => map_add _ x.val y.val
-    map_smul' := fun a x => faceMap_smul N (face₁ A) hg₁ hV U _ _ face₁_r p a x.val }
+  { toFun := fun x => faceMap N (face₁ A) hg₁ U (fun b => (a₀, b)) (le_face₁ U V ha₀) p x.1
+    map_add' := fun x y => map_add _ x.1 y.1
+    map_smul' := fun a x => faceMap_smul N (face₁ A) hg₁ hV U _ _ face₁_r p a x.1 }
 
 /-- The restriction to the second face. -/
 noncomputable def phiX (p : ℕ) : CX hV U N p →ₗ[chartRing V] FaceCochain V U p :=
   letI := Stacks.Cech.cochainModule (chartMap hV) (chartCover U V) (chartModule N V) p
-  { toFun := fun x => faceMap N (face₂ A) hg₂ U (fun a => (a, a₀)) (le_face₂ U V ha₀) p x.val
-    map_add' := fun x y => map_add _ x.val y.val
-    map_smul' := fun a x => faceMap_smul N (face₂ A) hg₂ hV U _ _ face₂_r p a x.val }
+  { toFun := fun x => faceMap N (face₂ A) hg₂ U (fun a => (a, a₀)) (le_face₂ U V ha₀) p x.1
+    map_add' := fun x y => map_add _ x.1 y.1
+    map_smul' := fun a x => faceMap_smul N (face₂ A) hg₂ hV U _ _ face₂_r p a x.1 }
 
 /-- The map in degree zero. -/
 noncomputable def phi₀ : CX hV U N 0 →ₗ[chartRing V] FaceCochain V U 0 × FaceCochain V U 0 :=
@@ -218,7 +218,7 @@ noncomputable abbrev d₁ := ((chartComplex hV U N).d 1 2).hom
 omit [GrpObj A] in
 /-- On underlying cochains, the differential of the chart complex is the Čech differential. -/
 theorem d_apply_val (p : ℕ) (x : CX hV U N p) :
-    (((chartComplex hV U N).d p (p + 1)).hom x).val = CechCochains.cechD _ _ p x.val := by
+    (((chartComplex hV U N).d p (p + 1)).hom x).1 = CechCochains.cechD _ _ p x.1 := by
   rw [Stacks.CechBaseChange.d_eq]
   rfl
 
@@ -232,15 +232,15 @@ theorem phi₁_comp_d₀ (hnorm : Normalized N (g₁ := g₁) (g₂ := g₂)) :
     phi₁ hV U ha₀ N hg₁ hg₂ ∘ₗ d₀ hV U N = targetD V U ha₀ ∘ₗ phi₀ hV U ha₀ N hg₁ hg₂ := by
   have key : ∀ {j : B A ⟶ P A} {g} (hg : IsGen _ g) {sel} (hsel : ∀ {n : ℕ} (i : Fin n → ι),
       faceOpen V U i ≤ j ⁻¹ᵁ ((PV V).ι ''ᵁ CechCochains.inter (chartCover U V) (sel ∘ i)))
-      (x : CX hV U N 0), faceMap N j hg U sel hsel 1 (((chartComplex hV U N).d 0 1).hom x).val =
-      faceD V U 0 (faceMap N j hg U sel hsel 0 x.val) := by
+      (x : CX hV U N 0), faceMap N j hg U sel hsel 1 (((chartComplex hV U N).d 0 1).hom x).1 =
+      faceD V U 0 (faceMap N j hg U sel hsel 0 x.1) := by
     intros
     rw [d_apply_val, faceD_faceMap]
   refine LinearMap.ext fun x => Prod.ext (key hg₁ (le_face₁ U V ha₀) x)
     (Prod.ext (key hg₂ (le_face₂ U V ha₀) x) ?_)
-  · change (0 : chartRing V) =
-      evalE V U ha₀ (faceMap N (face₁ A) hg₁ U _ (le_face₁ U V ha₀) 0 x.val) -
-        evalE V U ha₀ (faceMap N (face₂ A) hg₂ U _ (le_face₂ U V ha₀) 0 x.val)
+  · show (0 : chartRing V) =
+      evalE V U ha₀ (faceMap N (face₁ A) hg₁ U _ (le_face₁ U V ha₀) 0 x.1) -
+        evalE V U ha₀ (faceMap N (face₂ A) hg₂ U _ (le_face₂ U V ha₀) 0 x.1)
     rw [eq_comm, sub_eq_zero]
     exact appLE_divGen_eq N σe (face₁ A) σe (face₂ A) σe_face₁ hg₁ hg₂ hnorm _ _ _ V _ _ _ _ _
 

@@ -377,19 +377,17 @@ lemma adicComparison_of_complex
   let (n : ℕ) : Module A (Hn n) := Module.compHom (Hn n) (algebraMap A B)
   let (n : ℕ) : IsScalarTower A B (Hn n) :=
     IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
-  have hqs : ∀ n, tr F (Nat.le_succ n) ≫ (q n).toModuleIso.hom =
-      (q (n + 1)).toModuleIso.hom ≫ ModuleCat.ofHom (Submodule.factorPowSucc I E n) := by
-    intro n
-    change R.map (Fs.map _) ≫ _ = _
-    simp only [Fs, Functor.ofOpSequence_map_homOfLE_succ]
-    apply ModuleCat.hom_ext
-    ext ⟨x⟩
-    change q n (qt n (Submodule.Quotient.mk x)) =
-      Submodule.factorPowSucc I E n (q (n + 1) (Submodule.Quotient.mk x))
-    rw [hqt]
-    have hq (k : ℕ) : q k (Submodule.Quotient.mk x) = Submodule.Quotient.mk (e x) := by
-      rfl
-    rw [hq, hq]
+  apply adicComparison_of_systems I E En F G φ
+    (fun n => (q n).toModuleIso) _ (fun n => ((en n).restrictScalars A).toModuleIso)
+  intro n
+  change R.map (Fs.map _) ≫ _ = _
+  simp only [Fs, Functor.ofOpSequence_map_homOfLE_succ]
+  apply ModuleCat.hom_ext
+  ext ⟨x⟩
+  change q n (qt n (Submodule.Quotient.mk x)) =
+    Submodule.factorPowSucc I E n (q (n + 1) (Submodule.Quotient.mk x))
+  rw [hqt]
+  have hq (k : ℕ) : q k (Submodule.Quotient.mk x) = Submodule.Quotient.mk (e x) := by
     rfl
   rw [hq, hq]
   rfl

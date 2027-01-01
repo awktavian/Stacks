@@ -207,14 +207,14 @@ private theorem hasResidueFieldTranscendenceDegree_comp_ofSchemeHom {X Y Z : Sch
     ((f ≫ g).residueFieldMap x).hom.toAlgebra
   have _ : IsScalarTower (Z.residueField (g (f x))) (Y.residueField (f x))
       (X.residueField x) := IsScalarTower.of_algebraMap_eq fun z => by
-    change ((f ≫ g).residueFieldMap x).hom z =
+    show ((f ≫ g).residueFieldMap x).hom z =
       (f.residueFieldMap x).hom ((g.residueFieldMap (f x)).hom z)
     rw [Scheme.residueFieldMap_comp]
     rfl
   have hadd := trdeg_add_eq (Z.residueField (g (f x))) (Y.residueField (f x))
     (A := X.residueField x)
   refine (hasResidueFieldTranscendenceDegree_ofSchemeHom_iff (f ≫ g) x (r + s)).mpr ?_
-  change Cardinal.toENat (Algebra.trdeg (Z.residueField (g (f x))) (X.residueField x)) = r + s
+  show Cardinal.toENat (Algebra.trdeg (Z.residueField (g (f x))) (X.residueField x)) = r + s
   rw [← hadd, map_add,
     (hasResidueFieldTranscendenceDegree_ofSchemeHom_iff g (f x) s).mp hs,
     (hasResidueFieldTranscendenceDegree_ofSchemeHom_iff f x r).mp hr, add_comm]
@@ -252,7 +252,7 @@ private theorem topologicalKrullDimAt_fiber_eq_of_subsingleton {U V : Scheme.{u}
   have hp : e (q.asFiber x) = x := by
     dsimp only [e, e₂, Homeomorph.trans_apply]
     rw [hfi]
-    change ((Homeomorph.setCongr hs) (⟨x, hxs⟩ : s) : Set.univ) = x
+    show ((Homeomorph.setCongr hs) (⟨x, hxs⟩ : s) : Set.univ) = x
     rfl
   rw [topologicalKrullDimAt_eq_of_homeomorph e (q.asFiber x), hp]
 
@@ -269,18 +269,6 @@ namespace Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
-without this shortcut). -/
-private instance hasPullbacks_presheaf_fibreDimension :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
-this shortcut). -/
-private instance (priority := high) hasPullback_presheaf_fibreDimension
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
 
 /-- Every point of the source of a morphism of algebraic spaces over `S` has a relative
 dimension. On a pointed étale chart at the point (Stacks 04NC) the relative dimension is the
@@ -388,7 +376,7 @@ theorem hasTranscendenceDegreeAt_comp {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Ty
     (@MorphismOfGerms.HasResidueFieldTranscendenceDegree.{u} (r + s))
     (MorphismOfGerms.residueFieldTranscendenceDegree_isEtaleLocalOnSourceAndTarget (r + s))
     (yoneda.map (α ≫ β)) (p.class B S hS (yoneda.obj U)) cαβ).mpr ?_)
-  change MorphismOfGerms.HasResidueFieldTranscendenceDegree (r + s)
+  show MorphismOfGerms.HasResidueFieldTranscendenceDegree (r + s)
     (MorphismOfGerms.ofSchemeHom (T.map (α ≫ β)) u₀)
   rw [T.map_comp]
   exact MorphismOfGerms.hasResidueFieldTranscendenceDegree_comp_ofSchemeHom
@@ -460,7 +448,7 @@ private theorem exists_chartMorphisms_reading_comp {X Y Z : (BigFppfOver B S hS)
   · refine (hdimComp d).trans ((holdsOnEveryEtaleChartAtPoint_iff_of_chart B S hS
       (@HasFiberDimensionAt.{u} d) (fiberDimensionAt_isEtaleLocalOnSourceAndTarget d)
       (yoneda.map (α ≫ β)) (p.class B S hS (yoneda.obj U)) cαβ).trans ?_)
-    change HasFiberDimensionAt d (MorphismOfGerms.ofSchemeHom (T.map (α ≫ β)) u₀) ↔ _
+    show HasFiberDimensionAt d (MorphismOfGerms.ofSchemeHom (T.map (α ≫ β)) u₀) ↔ _
     rw [T.map_comp]
   · exact hflat chartF
 
@@ -626,7 +614,7 @@ theorem exists_etaleChartAtPoint_pair_of_isPullback
       representative := FieldValuedPoint.map B S hS (yoneda.obj U') (yoneda.map pU) r
       point := IsLocalRing.closedPoint r.carrier
       maps_to := by
-        change pointsMap B S hS (yoneda.obj U) (a ≫ pullback.snd v f)
+        show pointsMap B S hS (yoneda.obj U) (a ≫ pullback.snd v f)
           (pointsMap B S hS (yoneda.obj U') (yoneda.map pU)
             (r.class B S hS (yoneda.obj U'))) = pointsMap B S hS X' g' x'
         calc
@@ -663,7 +651,7 @@ theorem exists_etaleChartAtPoint_pair_of_isPullback
   refine ⟨chartF, chartF', pU, q, hcharts,
     hf U V (a ≫ pullback.snd v f) v p hAEtale hvEtale hcommF,
     schemePoint_map_yoneda B S hS pU r, ?_⟩
-  change (c ≫ e.inv) ≫ g' = yoneda.map pU ≫ a ≫ pullback.snd v f
+  show (c ≫ e.inv) ≫ g' = yoneda.map pU ≫ a ≫ pullback.snd v f
   rw [Category.assoc, show e.inv ≫ g' = pullback.fst f g from
     IsPullback.isoPullback_inv_fst sq]
   exact hcX
@@ -693,7 +681,7 @@ theorem hasRelativeDimensionAt_iff_of_isPullback {X' X Y' Y : (BigFppfOver B S h
     exists_etaleChartAtPoint_pair_of_isPullback B S hS sq hX hY' hY hf x'
   have _ : LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map c.h) := hft
   have hfiber := topologicalKrullDimAt_fiber_eq_of_isPullback hsq (c'.sourcePoint B S hS)
-  change HoldsOnEveryEtaleChartAtPoint B S hS (@HasFiberDimensionAt.{u} d) f
+  show HoldsOnEveryEtaleChartAtPoint B S hS (@HasFiberDimensionAt.{u} d) f
       (pointsMap B S hS X' g' x') ↔
     HoldsOnEveryEtaleChartAtPoint B S hS (@HasFiberDimensionAt.{u} d) f' x'
   rw [holdsOnEveryEtaleChartAtPoint_iff_of_chart B S hS (@HasFiberDimensionAt.{u} d)
@@ -992,7 +980,7 @@ theorem exists_point_preserving_fiberLocalRingDimension_and_trdeg
           (T.map q (T.map c'.h u')) hw,
         ← ringKrullDim_stalk_fiberHomeo_symm (T.map c'.h) w (T.map c'.h u') hwV]
       exact hwdim.symm
-    change HoldsOnEveryEtaleChartAtPoint B S hS
+    show HoldsOnEveryEtaleChartAtPoint B S hS
         (@_root_.AlgebraicGeometry.HasFiberLocalRingDimension.{u} d) f
         (pointsMap B S hS X' g' x₀) ↔
       HoldsOnEveryEtaleChartAtPoint B S hS
@@ -1018,7 +1006,7 @@ theorem exists_point_preserving_fiberLocalRingDimension_and_trdeg
         (T.map q (T.map c'.h u')) hw).symm.trans (hwtr.trans
           (trdeg_residueFieldMap_congr (T.map c'.h) w (T.map c'.h u') hwV))).trans ?_
       exact trdeg_residueField_congr_point (T.map c'.h) hc''.symm
-    change HoldsOnEveryEtaleChartAtPoint B S hS
+    show HoldsOnEveryEtaleChartAtPoint B S hS
         (@MorphismOfGerms.HasResidueFieldTranscendenceDegree.{u} r) f
         (pointsMap B S hS X' g' x₀) ↔
       HoldsOnEveryEtaleChartAtPoint B S hS
@@ -1200,13 +1188,13 @@ theorem isRetrocompact_setOf_exists_hasRelativeDimensionAt_le (hF : IsAlgebraicS
   have hKpre : IsOpen (φ ⁻¹' K) := hKopen.preimage hφcont
   have hDopen : IsOpen (h.symm ⁻¹' (φ ⁻¹' K)) := hKpre.preimage h.symm.continuous
   have hchoose (y : {y : points B S hS (yoneda.obj U) // φ y ∈ K}) :
-      ∃ C : Set (T.obj U), IsOpen C ∧ IsCompact C ∧ h y.val ∈ C ∧
+      ∃ C : Set (T.obj U), IsOpen C ∧ IsCompact C ∧ h y.1 ∈ C ∧
         C ⊆ h.symm ⁻¹' (φ ⁻¹' K) := by
     obtain ⟨_, ⟨A, hA, rfl⟩, hyA, hAsub⟩ :=
       (T.obj U).isBasis_affineOpens.exists_subset_of_mem_open
-        (show h y.val ∈ h.symm ⁻¹' (φ ⁻¹' K) by
-          simpa only [Set.mem_preimage, Homeomorph.symm_apply_apply] using y.property) hDopen
-    exact ⟨A, A.is_open', hA.isCompact, hyA, hAsub⟩
+        (show h y.1 ∈ h.symm ⁻¹' (φ ⁻¹' K) by
+          simpa only [Set.mem_preimage, Homeomorph.symm_apply_apply] using y.2) hDopen
+    exact ⟨A, A.2, hA.isCompact, hyA, hAsub⟩
   choose C hCopen hCcompact hmemC hCsub using hchoose
   have hsubK (y : {y : points B S hS (yoneda.obj U) // φ y ∈ K}) :
       h ⁻¹' C y ⊆ φ ⁻¹' K := fun z hz => by
@@ -1264,7 +1252,7 @@ private theorem coe_openSubspacesOrderIso (hF : IsAlgebraicSpace B S hS F)
     (U : {U : Subfunctor F // IsOpenSubspace B S hS U}) :
     ((openSubspacesOrderIso B S hS F hF U : TopologicalSpace.Opens (points B S hS F)) :
         Set (points B S hS F)) =
-      Set.range (pointsMap B S hS U.val.toFunctor U.val.ι) :=
+      Set.range (pointsMap B S hS U.1.toFunctor U.1.ι) :=
   openSubspacesOrderIso_apply B S hS F hF U
 
 /-- **Stacks 04NW, the canonical open subspace.** The open subspace of the source of a morphism
@@ -1285,12 +1273,12 @@ dimension there is `0`. -/
 theorem mem_range_pointsMap_locallyQuasiFinitePart_iff (hF : IsAlgebraicSpace B S hS F)
     (hG : IsAlgebraicSpace B S hS G) (f : F ⟶ G) (hf : IsLocallyOfFiniteType B S hS f)
     (x : points B S hS F) :
-    x ∈ Set.range (pointsMap B S hS (locallyQuasiFinitePart B S hS hF hG f hf).val.toFunctor
-        (locallyQuasiFinitePart B S hS hF hG f hf).val.ι) ↔
+    x ∈ Set.range (pointsMap B S hS (locallyQuasiFinitePart B S hS hF hG f hf).1.toFunctor
+        (locallyQuasiFinitePart B S hS hF hG f hf).1.ι) ↔
       HasRelativeDimensionAt 0 B S hS f x := by
   have hrange : Set.range (pointsMap B S hS
-      (locallyQuasiFinitePart B S hS hF hG f hf).val.toFunctor
-      (locallyQuasiFinitePart B S hS hF hG f hf).val.ι) =
+      (locallyQuasiFinitePart B S hS hF hG f hf).1.toFunctor
+      (locallyQuasiFinitePart B S hS hF hG f hf).1.ι) =
       {x | ∃ d : ℕ∞, d ≤ (0 : ℕ∞) ∧ HasRelativeDimensionAt d B S hS f x} := by
     simpa only [locallyQuasiFinitePart, OrderIso.apply_symm_apply] using
       (openSubspacesOrderIso_apply B S hS F hF
@@ -1308,14 +1296,14 @@ is Stacks 04NV for the restriction. -/
 @[stacks 04NW "local quasi-finiteness of the restriction"]
 theorem isLocallyQuasiFinite_locallyQuasiFinitePart (hF : IsAlgebraicSpace B S hS F)
     (hG : IsAlgebraicSpace B S hS G) (f : F ⟶ G) (hf : IsLocallyOfFiniteType B S hS f) :
-    IsLocallyQuasiFinite B S hS ((locallyQuasiFinitePart B S hS hF hG f hf).val.ι ≫ f) := by
+    IsLocallyQuasiFinite B S hS ((locallyQuasiFinitePart B S hS hF hG f hf).1.ι ≫ f) := by
   set U := locallyQuasiFinitePart B S hS hF hG f hf with hU
-  have hft : IsLocallyOfFiniteType B S hS (U.val.ι ≫ f) :=
-    isLocallyOfFiniteType_comp B S hS U.property.1 hF hG U.val.ι f
-      (isLocallyOfFiniteType_of_isEtale B S hS hF (isEtale_ι_of_isOpenSubspace U.property)) hf
+  have hft : IsLocallyOfFiniteType B S hS (U.1.ι ≫ f) :=
+    isLocallyOfFiniteType_comp B S hS U.2.1 hF hG U.1.ι f
+      (isLocallyOfFiniteType_of_isEtale B S hS hF (isEtale_ι_of_isOpenSubspace U.2)) hf
   refine (isLocallyQuasiFinite_iff_forall_hasRelativeDimensionAt_zero B S hS
-    (U.val.ι ≫ f) hft).2 fun x' => ?_
-  exact (hasRelativeDimensionAt_iff_of_isOpenSubspace B S hS hF hG U.val U.property f x' 0).1
+    (U.1.ι ≫ f) hft).2 fun x' => ?_
+  exact (hasRelativeDimensionAt_iff_of_isOpenSubspace B S hS hF hG U.1 U.2 f x' 0).1
     ((mem_range_pointsMap_locallyQuasiFinitePart_iff B S hS hF hG f hf _).1 ⟨x', rfl⟩)
 
 /-- **Stacks 04NW, positive relative dimension outside the canonical open subspace.** At a point
@@ -1327,8 +1315,8 @@ theorem exists_one_le_hasRelativeDimensionAt_of_not_mem_locallyQuasiFinitePart
     (hF : IsAlgebraicSpace B S hS F) (hG : IsAlgebraicSpace B S hS G) (f : F ⟶ G)
     (hf : IsLocallyOfFiniteType B S hS f) (x : points B S hS F)
     (hx : x ∉ Set.range (pointsMap B S hS
-      (locallyQuasiFinitePart B S hS hF hG f hf).val.toFunctor
-      (locallyQuasiFinitePart B S hS hF hG f hf).val.ι)) :
+      (locallyQuasiFinitePart B S hS hF hG f hf).1.toFunctor
+      (locallyQuasiFinitePart B S hS hF hG f hf).1.ι)) :
     ∃ d : ℕ∞, 1 ≤ d ∧ HasRelativeDimensionAt d B S hS f x := by
   obtain ⟨d, hd⟩ := exists_hasRelativeDimensionAt B S hS hF hG f x
   refine ⟨d, Order.one_le_iff_ne_zero.mpr fun hzero => hx ?_, hd⟩
@@ -1343,21 +1331,20 @@ canonical. -/
 theorem le_locallyQuasiFinitePart (hF : IsAlgebraicSpace B S hS F)
     (hG : IsAlgebraicSpace B S hS G) (f : F ⟶ G) (hf : IsLocallyOfFiniteType B S hS f)
     (U : {U : Subfunctor F // IsOpenSubspace B S hS U})
-    (hU : IsLocallyQuasiFinite B S hS (U.val.ι ≫ f)) :
+    (hU : IsLocallyQuasiFinite B S hS (U.1.ι ≫ f)) :
     U ≤ locallyQuasiFinitePart B S hS hF hG f hf := by
-  have hft : IsLocallyOfFiniteType B S hS (U.val.ι ≫ f) :=
-    isLocallyOfFiniteType_comp B S hS U.property.1 hF hG U.val.ι f
-      (isLocallyOfFiniteType_of_isEtale B S hS hF (isEtale_ι_of_isOpenSubspace U.property)) hf
+  have hft : IsLocallyOfFiniteType B S hS (U.1.ι ≫ f) :=
+    isLocallyOfFiniteType_comp B S hS U.2.1 hF hG U.1.ι f
+      (isLocallyOfFiniteType_of_isEtale B S hS hF (isEtale_ι_of_isOpenSubspace U.2)) hf
   have hdim := (isLocallyQuasiFinite_iff_forall_hasRelativeDimensionAt_zero B S hS
-    (U.val.ι ≫ f) hft).1 hU
+    (U.1.ι ≫ f) hft).1 hU
   have hle : ((openSubspacesOrderIso B S hS F hF) U : Set (points B S hS F)) ⊆
       ((openSubspacesOrderIso B S hS F hF)
         (locallyQuasiFinitePart B S hS hF hG f hf) : Set (points B S hS F)) := by
     rw [coe_openSubspacesOrderIso, coe_openSubspacesOrderIso]
     rintro x ⟨x', rfl⟩
     exact (mem_range_pointsMap_locallyQuasiFinitePart_iff B S hS hF hG f hf _).2
-      ((hasRelativeDimensionAt_iff_of_isOpenSubspace B S hS hF hG U.val U.property f x' 0).2
-          (hdim x'))
+      ((hasRelativeDimensionAt_iff_of_isOpenSubspace B S hS hF hG U.1 U.2 f x' 0).2 (hdim x'))
   exact (openSubspacesOrderIso B S hS F hF).le_iff_le.mp hle
 
 /-- **Stacks 04NW, compatibility with arbitrary base change.** In a cartesian square of
@@ -1375,14 +1362,14 @@ theorem locallyQuasiFinitePart_preimage_of_isPullback
     (hY' : IsAlgebraicSpace B S hS Y') (hY : IsAlgebraicSpace B S hS Y)
     (hf : IsLocallyOfFiniteType B S hS f) :
     ∃ hf' : IsLocallyOfFiniteType B S hS f',
-      (locallyQuasiFinitePart B S hS hX' hY' f' hf').val =
-        (locallyQuasiFinitePart B S hS hX hY f hf).val.preimage g' := by
+      (locallyQuasiFinitePart B S hS hX' hY' f' hf').1 =
+        (locallyQuasiFinitePart B S hS hX hY f hf).1.preimage g' := by
   have hf' : IsLocallyOfFiniteType B S hS f' :=
     isLocallyOfFiniteType_of_isPullback' B S hS sq hX' hX hY' hY hf
   have hiso : locallyQuasiFinitePart B S hS hX' hY' f' hf' =
-      ⟨(locallyQuasiFinitePart B S hS hX hY f hf).val.preimage g',
-        isOpenSubspace_preimage B S hS g' (locallyQuasiFinitePart B S hS hX hY f hf).val hX hX'
-          (locallyQuasiFinitePart B S hS hX hY f hf).property⟩ := by
+      ⟨(locallyQuasiFinitePart B S hS hX hY f hf).1.preimage g',
+        isOpenSubspace_preimage B S hS g' (locallyQuasiFinitePart B S hS hX hY f hf).1 hX hX'
+          (locallyQuasiFinitePart B S hS hX hY f hf).2⟩ := by
     refine (openSubspacesOrderIso B S hS X' hX').injective (TopologicalSpace.Opens.ext ?_)
     rw [coe_openSubspacesOrderIso, coe_openSubspacesOrderIso]
     ext x'
@@ -1448,14 +1435,14 @@ theorem isQuasiFiniteAt_of_dimensionAtPoint_eq_zero_of_subsingleton
   obtain ⟨hf', hUeq⟩ := locallyQuasiFinitePart_preimage_of_isPullback B S hS
     (IsPullback.of_hasPullback f g) hFib hX hTalg hY hf
   have hpart : z ∈ Set.range (pointsMap B S hS
-      (locallyQuasiFinitePart B S hS hFib hTalg (pullback.snd f g) hf').val.toFunctor
-      (locallyQuasiFinitePart B S hS hFib hTalg (pullback.snd f g) hf').val.ι) :=
+      (locallyQuasiFinitePart B S hS hFib hTalg (pullback.snd f g) hf').1.toFunctor
+      (locallyQuasiFinitePart B S hS hFib hTalg (pullback.snd f g) hf').1.ι) :=
     (mem_range_pointsMap_locallyQuasiFinitePart_iff B S hS hFib hTalg
       (pullback.snd f g) hf' z).2 hrel
   rw [hUeq, mem_range_pointsMap_preimage_iff] at hpart
   obtain ⟨w, hw⟩ := hpart
-  exact ⟨(locallyQuasiFinitePart B S hS hX hY f hf).val,
-    (locallyQuasiFinitePart B S hS hX hY f hf).property, w, hw,
+  exact ⟨(locallyQuasiFinitePart B S hS hX hY f hf).1,
+    (locallyQuasiFinitePart B S hS hX hY f hf).2, w, hw,
     isLocallyQuasiFinite_locallyQuasiFinitePart B S hS hX hY f hf⟩
 
 /-- **Stacks 06LS.** Let `f : X ⟶ Y` be a morphism of algebraic spaces over `S` which is

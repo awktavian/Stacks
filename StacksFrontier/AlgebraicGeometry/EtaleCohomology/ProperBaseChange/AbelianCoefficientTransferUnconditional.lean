@@ -117,7 +117,6 @@ underlying category of a big étale site. -/
 private abbrev bigSiteAbelianPullbackGeneral {S T : B.Scheme} (k : T ⟶ S) :
     Sheaf (Scheme.smallEtaleTopology S.obj) AddCommGrpCat.{max (u + 1) v} ⥤
       Sheaf (Scheme.smallEtaleTopology T.obj) AddCommGrpCat.{max (u + 1) v} :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} T.obj
   Functor.sheafPullbackConstruction.sheafPullback
     (smallEtaleBaseChange (B.inclusion.map k)) AddCommGrpCat.{max (u + 1) v}
     (Scheme.smallEtaleTopology S.obj) (Scheme.smallEtaleTopology T.obj)
@@ -127,7 +126,6 @@ site. -/
 private abbrev abelianAdjGeneral {S T : B.Scheme} (k : T ⟶ S) :
     bigSiteAbelianPullbackGeneral.{u, v} B k ⊣
       AlgebraicGeometry.SmallEtale.unboundedPushforward B AddCommGrpCat.{max (u + 1) v} k :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} T.obj
   Functor.sheafPullbackConstruction.sheafAdjunctionContinuous _ _ _ _
 
 /-- Inverse image of sheaves of sets on Mathlib's small étale site, along a morphism of the
@@ -152,7 +150,6 @@ private abbrev bigSitePullbackForgetGeneral {S T : B.Scheme} (k : T ⟶ S) :
     TwoSquare (coefficientForgetSheafGeneral.{u, v} B S) (bigSiteAbelianPullbackGeneral.{u, v} B
       k) (unboundedPullbackGeneral.{u, v} B k)
       (coefficientForgetSheafGeneral.{u, v} B T) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} T.obj
   coefficientPullbackTwoSquare (smallEtaleBaseChange (B.inclusion.map k))
     (Scheme.smallEtaleTopology S.obj) (Scheme.smallEtaleTopology T.obj)
     (forget AddCommGrpCat.{max (u + 1) v})
@@ -191,10 +188,10 @@ functor. -/
 private lemma unboundedBaseChangeMate_forget_general
     (F : Sheaf (Scheme.smallEtaleTopology X'.obj) AddCommGrpCat.{max (u + 1) v}) :
     (AlgebraicGeometry.SmallEtale.unboundedBaseChangeMate B (Type (max (u + 1) v)) f g g' f'
-          P hP₁ hP₂).app ((coefficientForgetSheafGeneral.{u, v} B X').obj F) =
+          P hP₁ hP₂).natTrans.app ((coefficientForgetSheafGeneral.{u, v} B X').obj F) =
       (coefficientForgetSheafGeneral.{u, v} B Y).map
         ((AlgebraicGeometry.SmallEtale.unboundedBaseChangeMate B AddCommGrpCat.{max (u + 1) v} f g
-          g' f' P hP₁ hP₂).app F) := by
+          g' f' P hP₁ hP₂).natTrans.app F) := by
   refine Sheaf.hom_ext (NatTrans.ext (funext fun UU => ?_))
   obtain ⟨U⟩ := UU
   rw [AlgebraicGeometry.SmallEtale.unboundedBaseChangeMate_app_hom_app, sheafCompose_map_hom,
@@ -215,14 +212,9 @@ private lemma coefficient_cube_eq_general :
       AlgebraicGeometry.SmallEtale.unboundedBaseChangeMate B AddCommGrpCat.{max (u + 1) v} f g g' f'
           P hP₁ hP₂ ≫ᵥ
         mateEquiv (abelianAdjGeneral.{u, v} B g) (unboundedAdjGeneral.{u, v} B g)
-          (bigSitePullbackForgetGeneral.{u, v} B g) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X.obj
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'.obj
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y.obj
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'.obj
-  by
+          (bigSitePullbackForgetGeneral.{u, v} B g) := by
   rw [mateEquiv_coefficientPullbackTwoSquare, mateEquiv_coefficientPullbackTwoSquare]
-  refine NatTrans.ext (funext fun F => ?_)
+  refine TwoSquare.ext _ _ fun F => ?_
   rw [AlgebraicGeometry.SmallEtale.ts_whiskerLeft_app,
     AlgebraicGeometry.SmallEtale.ts_whiskerRight_app, AlgebraicGeometry.SmallEtale.ts_vComp_app,
     AlgebraicGeometry.SmallEtale.ts_vComp_app]
@@ -241,12 +233,7 @@ private lemma isIso_mateEquiv_symm_abelianBaseChangeMate_general
     [IsFinite (B.inclusion.map f)] (hcomm : g' ≫ f = f' ≫ g) :
     IsIso ((mateEquiv (abelianAdjGeneral.{u, v} B g') (abelianAdjGeneral.{u, v} B g)).symm
       (AlgebraicGeometry.SmallEtale.unboundedBaseChangeMate B AddCommGrpCat.{max (u + 1) v} f g g'
-        f' P hP₁ hP₂)) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X.obj
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'.obj
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y.obj
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'.obj
-  by
+        f' P hP₁ hP₂)).natTrans := by
   have := preservesLeftKanExtensions_forget_smallEtaleBaseChange_univ.{u, v} (B.inclusion.map g')
   have := preservesLeftKanExtensions_forget_smallEtaleBaseChange_univ.{u, v} (B.inclusion.map g)
   have hback :=

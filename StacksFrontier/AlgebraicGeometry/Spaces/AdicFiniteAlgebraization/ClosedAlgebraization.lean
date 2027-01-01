@@ -41,6 +41,11 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance] pointTopology
 
+/- The global instance `Abelian (SheafOfModules.{max u v r w} O)` leaves a stuck universe
+constraint against the modules of the pinned universe used here. -/
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 /-- The component at level `n` of an isomorphism of systems along a tower. -/
 private def towerSystemAppIso {C : ℕ → Type*} [∀ n, Category (C n)]
     {P : ∀ n, ObjectProperty (C n)} {T : ∀ n, C (n + 1) ⥤ C n} {G G' : TowerSystem P T}
@@ -55,10 +60,10 @@ variable (A : Type u) [CommRing A] (I : Ideal A) (B : BigFppfSite.{u})
 
 /-- **The adic fibres of an algebraic space over `P` are its base changes along `P_n ⟶ P`.** -/
 theorem isPullback_adicFibreMap_adicFibreFst {P Q : AlgebraicSpaces B (Spec (.of A)) hA}
-    (g : P.obj ⟶ yoneda.obj (baseObject A B hA)) (j : Q ⟶ P) (n : ℕ) :
-    IsPullback (adicFibreFst A I B hA Q.property (j.hom ≫ g) n).hom
+    (g : P.1 ⟶ yoneda.obj (baseObject A B hA)) (j : Q ⟶ P) (n : ℕ) :
+    IsPullback (adicFibreFst A I B hA Q.2 (j.hom ≫ g) n).hom
       (adicFibreMap A I B hA (contains_adicThickening A I B hA) j.hom rfl n)
-      j.hom (adicFibreFst A I B hA P.property g n).hom := by
+      j.hom (adicFibreFst A I B hA P.2 g n).hom := by
   refine IsPullback.of_bot ?_ (adicFibreMap_fst A I B hA _ j.hom rfl n).symm
     (IsPullback.of_hasPullback g _)
   rw [adicFibreMap_snd]
@@ -92,7 +97,7 @@ theorem exists_closedSubspace_algebraization_of_existence [IsNoetherianRing A]
     (hproper : IsProper B (Spec (.of A)) hA ((z 0).hom ≫ adicFibreSnd A I B hA g 0)) :
     ∃ (Z : AlgebraicSpaces B (Spec (.of A)) hA) (j : Z ⟶ ⟨P, hP⟩),
       IsClosedImmersion B (Spec (.of A)) hA j.hom ∧ IsProper B (Spec (.of A)) hA (j.hom ≫ g) ∧
-      ∃ e : ∀ n, Zn n ≅ adicFibreSpace A I B hA Z.property (j.hom ≫ g) n,
+      ∃ e : ∀ n, Zn n ≅ adicFibreSpace A I B hA Z.2 (j.hom ≫ g) n,
         ∀ n, (e n).hom.hom ≫ adicFibreMap A I B hA (contains_adicThickening A I B hA) j.hom rfl n =
           (z n).hom := by
   let := fact_hasEtaleLocalProperty_isLocallyNoetherian_of_baseObject A B hA hP g hft.1
@@ -114,7 +119,7 @@ theorem exists_closedSubspace_algebraization_of_existence [IsNoetherianRing A]
         ((modulePullbackUnitIso B (Spec (.of A)) hA (adicFibreFstHom A I B hA hP g n)).hom ≫
           AlgebraSheaf.unitToUnderlyingModule
             (pushforwardAlgebra B (Spec (.of A)) hA (Over.mk (z n)))) :=
-      @epi_comp _ _ _ _ _ _ (IsIso.epi_of_iso _) _
+      @epi_comp _ _ _ _ _ _ inferInstance _
         (epi_unitToUnderlyingModule_pushforwardAlgebra B (Spec (.of A)) hA (z n) (hci n))
     exact hσapp n ▸ h
   obtain ⟨M, s, eM, hM, hs, hsσ⟩ := exists_epi_of_epi_adicFibreRestriction A I B hA hP g hft.1
@@ -124,10 +129,10 @@ theorem exists_closedSubspace_algebraization_of_existence [IsNoetherianRing A]
   obtain ⟨Zc, eZ, heZ⟩ := exists_closedSubspace_of_epi B (Spec (.of A)) hA Pa
     M.property.toIsQuasicoherentOnSite s.hom hs
   let j := closedSubspaceInclusion B (Spec (.of A)) hA Pa Zc
-  refine ⟨closedSubspaceToSpace B (Spec (.of A)) hA Pa Zc, j, Zc.property.2,
+  refine ⟨closedSubspaceToSpace B (Spec (.of A)) hA Pa Zc, j, Zc.2.2,
     isProper_ι_comp_of_hasProperSupport B (Spec (.of A)) hA Pa _ g hft.1 Zc eZ hM, ?_⟩
   have hn : ∀ n, ∃ e : Zn n ≅ adicFibreSpace A I B hA
-      (closedSubspaceToSpace B (Spec (.of A)) hA Pa Zc).property (j.hom ≫ g) n,
+      (closedSubspaceToSpace B (Spec (.of A)) hA Pa Zc).2 (j.hom ≫ g) n,
       e.hom.hom ≫ adicFibreMap A I B hA (contains_adicThickening A I B hA) j.hom rfl n =
         (z n).hom := by
     intro n
@@ -164,18 +169,18 @@ theorem exists_closedSubspace_algebraization_of_existence [IsNoetherianRing A]
         (hci n)).hom) (congrArg (· ≫ eM.hom.app n) h4))
       simp only [eN, Iso.trans_hom, Functor.mapIso_hom]
       rfl
-    obtain ⟨e', he'⟩ := exists_iso_fiberProduct_of_modulePullback_iso j Zc.property.2
+    obtain ⟨e', he'⟩ := exists_iso_fiberProduct_of_modulePullback_iso j Zc.2.2
       ιn (z n) (hci n) eN heN
     have hsq := isPullback_adicFibreMap_adicFibreFst A I B hA g j n
     let h := (IsPullback.of_hasPullback j.hom ιn.hom).isoIsPullback _ _ hsq
     let h' : AlgebraicSpaces.fiberProduct B (Spec (.of A)) hA j ιn ≅ adicFibreSpace A I B hA
-        (closedSubspaceToSpace B (Spec (.of A)) hA Pa Zc).property (j.hom ≫ g) n :=
+        (closedSubspaceToSpace B (Spec (.of A)) hA Pa Zc).2 (j.hom ≫ g) n :=
       (ObjectProperty.fullyFaithfulι _).preimageIso h
     refine ⟨e' ≪≫ h', ?_⟩
     have hh : h.hom ≫ adicFibreMap A I B hA (contains_adicThickening A I B hA) j.hom rfl n =
         pullback.snd j.hom ιn.hom :=
       (IsPullback.of_hasPullback j.hom ιn.hom).isoIsPullback_hom_snd _ _ hsq
-    change e'.hom.hom ≫ h.hom ≫
+    show e'.hom.hom ≫ h.hom ≫
         adicFibreMap A I B hA (contains_adicThickening A I B hA) j.hom rfl n = (z n).hom
     exact (congrArg (e'.hom.hom ≫ ·) hh).trans (congrArg (·.hom) he')
   choose e he using hn

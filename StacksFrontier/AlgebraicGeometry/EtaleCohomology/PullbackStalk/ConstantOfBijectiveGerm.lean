@@ -126,10 +126,10 @@ public theorem isLocallySurjective_constantPresheafHomOfSections
   refine ⟨W, g, ?_, ?_⟩
   · rw [Sieve.overEquiv_iff]
     refine ⟨e, ?_⟩
-    change F.obj.map (g ≫ V.hom).op (z e) = F.obj.map g.op c
+    show F.obj.map (g ≫ V.hom).op (z e) = F.obj.map g.op c
     rwa [op_comp, Functor.map_comp_apply]
-  · refine ⟨y.val default, ?_⟩
-    have h1 : y.val ≫ (SmallEtale.toScheme B S hS).map g = p.val := congrArg Subtype.val hy
+  · refine ⟨y.1 default, ?_⟩
+    have h1 : y.1 ≫ (SmallEtale.toScheme B S hS).map g = p.1 := congrArg Subtype.val hy
     rw [← geometricPointOfEtalePointLift_base B S hS V.left x, ← h1]
     rfl
 

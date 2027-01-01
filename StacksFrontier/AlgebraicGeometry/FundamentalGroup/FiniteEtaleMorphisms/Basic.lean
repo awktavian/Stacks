@@ -15,13 +15,11 @@ Over a separably closed field, finite étale covers of its spectrum are equivale
 
 ## Implementation notes
 
-This is the algebra-level statement. The scheme-level statement of Stacks Tag 0BN8, that
-`FÉt_{Spec k}` is equivalent to finite sets, is
-`AlgebraicGeometry.finiteEtaleOverSpecEquivOfIsSepClosed` in
-`StacksFrontier/AlgebraicGeometry/FundamentalGroup/EtaleFundamental/GaloisCategoryAxioms.lean`,
-which
-composes the equivalence `FÉt_{Spec k} ≌ (CommAlgCat.FiniteEtale k)ᵒᵖ` given by the relative
-spectrum with Mathlib's equivalence; the tag is registered there.
+Finite étale schemes over an affine scheme are affine. Consequently, passing from a finite étale
+scheme over `Spec(k)` to its finite étale `k`-algebra of global functions reverses arrows. Thus
+the source category is represented by `(CommAlgCat.FiniteEtale k)ᵒᵖ`, while the category of
+finite sets is `FintypeCat`. Mathlib's equivalence is stated under the more general hypothesis
+that `k` is separably closed, which includes the algebraically closed case in the source.
 
 ## References
 

@@ -142,7 +142,7 @@ public theorem exists_sub_mem_pAdicIdeal_pow_of {B : Type v} [CommRing B] (p k :
   refine Exists.elim (Ideal.Quotient.mk_surjective
     (AdicCompletion.evalₐ (DividedPowers.pAdicIdeal (A := B) p) k x)) fun b hb ↦ ⟨b, ?_⟩
   rw [pAdicIdeal_eq_ker_eval (B := B) p k, RingHom.mem_ker]
-  change (AdicCompletion.evalₐ (DividedPowers.pAdicIdeal (A := B) p) k) _ = 0
+  show (AdicCompletion.evalₐ (DividedPowers.pAdicIdeal (A := B) p) k) _ = 0
   rw [map_sub, AdicCompletion.evalₐ_of, ← hb, sub_self]
 
 variable {A : Type u} {B : Type v} [CommRing A] [CommRing B] [Algebra A B]
@@ -156,14 +156,14 @@ public theorem exists_mk_dividedPowerDifferential_eq_of (k : ℕ)
     (x : AdicCompletion (DividedPowers.pAdicIdeal (A := B) p) B) :
     ∃ b : B,
       (Submodule.Quotient.mk (dividedPowerDifferential (A := A)
-          (DividedPowers.completedDividedPowers J delta p hp).val x) :
+          (DividedPowers.completedDividedPowers J delta p hp).1 x) :
         completedDifferentialsModPow (A := A) J delta p hp k) =
       Submodule.Quotient.mk (dividedPowerDifferential (A := A)
-        (DividedPowers.completedDividedPowers J delta p hp).val
+        (DividedPowers.completedDividedPowers J delta p hp).1
         (AdicCompletion.of (DividedPowers.pAdicIdeal (A := B) p) B b)) :=
   Exists.elim (exists_sub_mem_pAdicIdeal_pow_of (B := B) p k x) fun b hb ↦
     ⟨b, mk_dividedPowerDifferential_eq_of_sub_mem (A := A)
-      (DividedPowers.completedDividedPowers J delta p hp).val p k hb⟩
+      (DividedPowers.completedDividedPowers J delta p hp).1 p k hb⟩
 
 /-- **The classes of the differentials of elements of the uncompleted `B` span
 `Ω_{B̂/A,γ̂} / pᵏ` over `B̂`.**
@@ -176,21 +176,21 @@ public theorem span_completedDifferentialsModPow_mk_d_of (k : ℕ) :
     Submodule.span (AdicCompletion (DividedPowers.pAdicIdeal (A := B) p) B)
         (Set.range fun b : B ↦
           (Submodule.Quotient.mk (dividedPowerDifferential (A := A)
-              (DividedPowers.completedDividedPowers J delta p hp).val
+              (DividedPowers.completedDividedPowers J delta p hp).1
               (AdicCompletion.of (DividedPowers.pAdicIdeal (A := B) p) B b)) :
             completedDifferentialsModPow (A := A) J delta p hp k)) = ⊤ := by
   have htop : Submodule.span (AdicCompletion (DividedPowers.pAdicIdeal (A := B) p) B)
       (Set.range fun x : AdicCompletion (DividedPowers.pAdicIdeal (A := B) p) B ↦
         (Submodule.Quotient.mk (dividedPowerDifferential (A := A)
-            (DividedPowers.completedDividedPowers J delta p hp).val x) :
+            (DividedPowers.completedDividedPowers J delta p hp).1 x) :
           completedDifferentialsModPow (A := A) J delta p hp k)) = ⊤ := by
     have h := congrArg (Submodule.map (DividedPowers.pAdicIdeal
           (A := AdicCompletion (DividedPowers.pAdicIdeal (A := B) p) B) p ^ k •
         (⊤ : Submodule (AdicCompletion (DividedPowers.pAdicIdeal (A := B) p) B)
           (dividedPowerDifferentials (A := A)
-            (DividedPowers.completedDividedPowers J delta p hp).val))).mkQ)
+            (DividedPowers.completedDividedPowers J delta p hp).1))).mkQ)
       (dividedPowerDifferentials_span (A := A)
-        (DividedPowers.completedDividedPowers J delta p hp).val)
+        (DividedPowers.completedDividedPowers J delta p hp).1)
     simpa only [Submodule.map_span, ← Set.range_comp, Function.comp_def, Submodule.map_top,
       Submodule.range_mkQ, Submodule.mkQ_apply] using h
   refine eq_top_iff.mpr (Eq.subst (motive := fun S ↦ S ≤ _) htop ?_)
@@ -208,10 +208,10 @@ public theorem completedDifferentialsModPow_ext (k : ℕ) {N : Type*} [AddCommGr
     {f g : completedDifferentialsModPow (A := A) J delta p hp k →ₗ[AdicCompletion
         (DividedPowers.pAdicIdeal (A := B) p) B] N}
     (h : ∀ b : B, f (Submodule.Quotient.mk (dividedPowerDifferential (A := A)
-        (DividedPowers.completedDividedPowers J delta p hp).val
+        (DividedPowers.completedDividedPowers J delta p hp).1
         (AdicCompletion.of (DividedPowers.pAdicIdeal (A := B) p) B b))) =
       g (Submodule.Quotient.mk (dividedPowerDifferential (A := A)
-        (DividedPowers.completedDividedPowers J delta p hp).val
+        (DividedPowers.completedDividedPowers J delta p hp).1
         (AdicCompletion.of (DividedPowers.pAdicIdeal (A := B) p) B b)))) :
     f = g :=
   LinearMap.ext_on_range (span_completedDifferentialsModPow_mk_d_of J delta p hp k) h
@@ -231,10 +231,10 @@ public theorem completedDifferentialsModPow_ext_addMonoidHom (k : ℕ) {C : Type
       (w : completedDifferentialsModPow (A := A) J delta p hp k),
       g (r • w) = sigma r • g w)
     (h : ∀ b : B, f (Submodule.Quotient.mk (dividedPowerDifferential (A := A)
-        (DividedPowers.completedDividedPowers J delta p hp).val
+        (DividedPowers.completedDividedPowers J delta p hp).1
         (AdicCompletion.of (DividedPowers.pAdicIdeal (A := B) p) B b))) =
       g (Submodule.Quotient.mk (dividedPowerDifferential (A := A)
-        (DividedPowers.completedDividedPowers J delta p hp).val
+        (DividedPowers.completedDividedPowers J delta p hp).1
         (AdicCompletion.of (DividedPowers.pAdicIdeal (A := B) p) B b)))) :
     f = g := by
   let : Module (AdicCompletion (DividedPowers.pAdicIdeal (A := B) p) B) N :=

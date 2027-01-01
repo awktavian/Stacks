@@ -131,7 +131,7 @@ private theorem componentClosure_denseFlat {X Y : Scheme.{u}} (f : X ⟶ Y)
 theorem fiber_isNoetherian {X Y : Scheme.{u}} (f : X ⟶ Y) [LocallyOfFiniteType f]
     [QuasiCompact f] (y : Y) : IsNoetherian (f.fiber y) := by
   have : LocallyOfFiniteType (f.fiberToSpecResidueField y) := by
-    change LocallyOfFiniteType (pullback.snd f (Y.fromSpecResidueField y))
+    show LocallyOfFiniteType (pullback.snd f (Y.fromSpecResidueField y))
     infer_instance
   have : IsLocallyNoetherian (f.fiber y) :=
     LocallyOfFiniteType.isLocallyNoetherian (f.fiberToSpecResidueField y)
@@ -161,33 +161,33 @@ theorem componentClosure_exists_open_image {X Y : Scheme.{u}} (f : X ⟶ Y)
   have hη' : IsGenericPoint η' (Set.univ : Set Y.nilradical.subscheme) := by
     simpa [η'] using hη.image eRed.symm.continuous
   have hη'U : η' ∈ U := by
-    refine (hη'.mem_open_set_iff U.is_open').2 ?_
+    refine (hη'.mem_open_set_iff U.2).2 ?_
     obtain ⟨z, hz⟩ := hU.nonempty
     exact ⟨z, trivial, hz⟩
   have hηI' : ∃ x : I.subscheme, g x = η' := by
     obtain ⟨x, hx⟩ := hηI
     have hred : eRed (g x) = η := by
-      change r (g x) = η
+      show r (g x) = η
       rw [← Scheme.Hom.comp_apply, componentClosureMap_fac]
       exact hx
     exact ⟨x, eRed.injective (by simpa [η'] using hred)⟩
   let q := g.resLE U (g ⁻¹ᵁ U) le_rfl ≫ U.ι
   have hqOpen : IsOpenMap q :=
     (U.ι).isOpenMap.comp (g.resLE U (g ⁻¹ᵁ U) le_rfl).isOpenMap
-  have q_apply (x : g ⁻¹ᵁ U) : q x = g x.val := Scheme.Hom.coe_resLE_apply g le_rfl x
+  have q_apply (x : g ⁻¹ᵁ U) : q x = g x.1 := Scheme.Hom.coe_resLE_apply g le_rfl x
   have hqRange : IsOpen (Set.range q) := by
     simpa [Set.image_univ] using hqOpen Set.univ isOpen_univ
   have hη'q : η' ∈ Set.range q := by
     obtain ⟨x, hx⟩ := hηI'
     have hxU : x ∈ g ⁻¹ᵁ U := by
-      change g x ∈ U
+      show g x ∈ U
       rw [hx]
       exact hη'U
     exact ⟨⟨x, hxU⟩, (q_apply ⟨x, hxU⟩).trans hx⟩
   refine ⟨eRed '' Set.range q, eRed.isOpenMap _ hqRange, ⟨η', hη'q, by simp [η']⟩, ?_⟩
   rintro y ⟨z, ⟨x, hx⟩, hzy⟩
-  refine ⟨x.val, ?_⟩
-  have hcomp : (componentClosureMap f I ≫ r) x.val = y := by
+  refine ⟨x.1, ?_⟩
+  have hcomp : (componentClosureMap f I ≫ r) x.1 = y := by
     have hzy' : eRed (q x) = y := by rwa [hx]
     rw [q_apply x] at hzy'
     rw [Scheme.Hom.comp_apply]
@@ -231,7 +231,7 @@ private theorem range_fiberMapComp_componentClosureSubscheme {X Y : Scheme.{u}} 
       exact ⟨(I.subschemeι ≫ f).fiberι η z, rfl⟩
     have hpre : Scheme.Hom.fiberMapComp I.subschemeι f η z ∈
         (f.fiberι η) ⁻¹' (I.support : Set X) := by
-      change f.fiberι η _ ∈ (I.support : Set X)
+      show f.fiberι η _ ∈ (I.support : Set X)
       rw [fiberι_fiberMapComp_apply]
       exact hz
     rwa [hsupport] at hpre
@@ -308,7 +308,7 @@ theorem exists_open_ncard_irreducibleComponents_fiber_ge {X Y : Scheme.{u}} (f :
     let Z : Set (I i).subscheme := (I i).subschemeι ⁻¹' D
     have hZclosed : IsClosed Z :=
       ((Finset.univ.erase i).finite_toSet.isClosed_biUnion
-        (fun j _ => (I j).support.isClosed')).preimage (I i).subschemeι.continuous
+        (fun j _ => (I j).support.2)).preimage (I i).subschemeι.continuous
     have hrange : Set.range (Scheme.Hom.fiberMapComp (I i).subschemeι f η) = C i :=
       range_fiberMapComp_componentClosureSubscheme f η (C i) (hCclosed i)
     let eI : g.fiber η ≃ₜ ↥(C i) :=
@@ -341,7 +341,7 @@ theorem exists_open_ncard_irreducibleComponents_fiber_ge {X Y : Scheme.{u}} (f :
             fun j _ => hCclosed j).preimage continuous_subtype_val) hBηproper)
     have hgeneric : (g.fiberι η) ⁻¹' Z = eI ⁻¹' Bη := by
       ext z
-      change ((I i).subschemeι (g.fiberι η z) ∈ D) ↔ ((eI z : f.fiber η) ∈ Dη)
+      show ((I i).subschemeι (g.fiberι η z) ∈ D) ↔ ((eI z : f.fiber η) ∈ Dη)
       have heval : (eI z : f.fiber η) = Scheme.Hom.fiberMapComp (I i).subschemeι f η z := rfl
       refine ⟨fun hz => ?_, fun hz => ?_⟩
       · obtain ⟨j, hj, hzj⟩ := Set.mem_iUnion₂.mp hz
@@ -370,7 +370,7 @@ theorem exists_open_ncard_irreducibleComponents_fiber_ge {X Y : Scheme.{u}} (f :
   intro y hy
   let S : Fin n → Set (f.fiber y) := fun i => (f.fiberι y) ⁻¹' ((I i).support : Set X)
   have hSclosed (i : Fin n) : IsClosed (S i) :=
-    ((I i).support.isClosed').preimage (f.fiberι y).continuous
+    ((I i).support.2).preimage (f.fiberι y).continuous
   have hScover : ∀ x : f.fiber y, ∃ i, x ∈ S i := by
     intro x
     obtain ⟨i, hi⟩ := hVcover y hy.1 x
@@ -391,10 +391,10 @@ theorem exists_open_ncard_irreducibleComponents_fiber_ge {X Y : Scheme.{u}} (f :
     obtain ⟨z', hz'⟩ := Set.nonempty_compl.mpr hbadproper
     have hfac := fiberι_fiberMapComp_apply (I i).subschemeι f y z'
     refine ⟨Scheme.Hom.fiberMapComp (I i).subschemeι f y z', ?_, fun j hji hxj => hz' ?_⟩
-    · change f.fiberι y _ ∈ ((I i).support : Set X)
+    · show f.fiberι y _ ∈ ((I i).support : Set X)
       rw [hfac, ← (I i).range_subschemeι]
       exact ⟨g.fiberι y z', rfl⟩
-    · change (I i).subschemeι (g.fiberι y z') ∈ ⋃ j ∈ Finset.univ.erase i, (I j).support
+    · show (I i).subschemeι (g.fiberι y z') ∈ ⋃ j ∈ Finset.univ.erase i, (I j).support
       rw [← hfac]
       exact Set.mem_iUnion₂.mpr ⟨j, Finset.mem_erase.mpr ⟨hji, Finset.mem_univ _⟩, hxj⟩
   have : IsNoetherian (f.fiber y) := fiber_isNoetherian f y

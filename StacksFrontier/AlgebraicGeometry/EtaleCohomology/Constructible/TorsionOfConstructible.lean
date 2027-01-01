@@ -82,7 +82,7 @@ public theorem torsionSieve_map (P : Cᵒᵖ ⥤ AddCommGrpCat.{w}) {U V : C} (g
     intro W h
     rw [op_comp, P.map_comp, CategoryTheory.comp_apply]
   ext W h
-  change (∃ n : ℕ, 0 < n ∧ n • P.map h.op (P.map g.op y) = 0) ↔
+  show (∃ n : ℕ, 0 < n ∧ n • P.map h.op (P.map g.op y) = 0) ↔
     ∃ n : ℕ, 0 < n ∧ n • P.map (h ≫ g).op y = 0
   rw [hres h]
 
@@ -111,7 +111,7 @@ public theorem torsionSheafProperty_constantSheaf [HasWeakSheafify J AddCommGrpC
     torsionSheafProperty J ((constantSheaf J AddCommGrpCat.{w}).obj E) := by
   refine torsionSheafProperty_sheafify J ((Functor.const Cᵒᵖ).obj E) fun U y => ?_
   refine ⟨⊤, J.top_mem U, fun V g _ => ⟨Nat.card E, Nat.card_pos, ?_⟩⟩
-  change Nat.card E • y = 0
+  show Nat.card E • y = 0
   exact card_nsmul_eq_zero'
 
 /-- **A finite locally constant abelian sheaf is torsion.** -/
@@ -137,13 +137,8 @@ open Stacks.Torsion
 variable (B : BigEtaleSite.{u})
 
 /-- Sheafification equivalences are the local bijections on a localized small étale site, at the
-coefficient universe of the site.
-
-Not an instance: instance search finds this through Mathlib's plus construction
-(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
-the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
-elaborated form; use it by name only where a term is wanted. -/
-private theorem wEqualsLocallyBijective_smallEtale_over (T : B.Scheme)
+coefficient universe of the site. -/
+private instance wEqualsLocallyBijective_smallEtale_over (T : B.Scheme)
     (V : SmallEtale B T.obj T.property) :
     ((SmallEtale.topology B T.obj T.property).over V).WEqualsLocallyBijective
       AddCommGrpCat.{u + 1} :=
@@ -194,7 +189,7 @@ public theorem exists_nsmul_eq_zero_etaleStalk_of_isConstructibleAbelianSheaf (X
     (hF : IsConstructibleAbelianSheaf B X F) (t : GeometricPoint X.obj)
     (g : ↑(etaleStalk B X.obj X.property t F.obj)) :
     ∃ n : ℕ, 0 < n ∧ n • g = 0 := by
-  obtain ⟨U, hU⟩ : ∃ U : X.obj.affineOpens, t.hom default ∈ (U.val : Set X.obj) := by
+  obtain ⟨U, hU⟩ : ∃ U : X.obj.affineOpens, t.hom default ∈ (U.1 : Set X.obj) := by
     have h : t.hom default ∈ (⊤ : X.obj.Opens) := trivial
     rw [← iSup_affineOpens_eq_top X.obj] at h
     exact TopologicalSpace.Opens.mem_iSup.mp h
@@ -206,7 +201,7 @@ public theorem exists_nsmul_eq_zero_etaleStalk_of_isConstructibleAbelianSheaf (X
     exact Set.mem_iUnion.mp hx
   set t' := GeometricPoint.ofPoint (s.piece i).obj z with ht'
   have hbase : (t'.map (B.inclusion.map (s.inclusion i))).hom default = t.hom default := by
-    change (B.inclusion.map (s.inclusion i)).base (t'.hom default) = t.hom default
+    show (B.inclusion.map (s.inclusion i)).base (t'.hom default) = t.hom default
     rwa [show t'.hom default = z from GeometricPoint.ofPoint_liesOver (s.piece i).obj z]
   have hG : torsionSheafProperty
       (SmallEtale.topology B (s.piece i).obj (s.piece i).property)

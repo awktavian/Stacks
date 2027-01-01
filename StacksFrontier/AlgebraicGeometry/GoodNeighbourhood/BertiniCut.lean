@@ -175,7 +175,7 @@ theorem exists_cutGood [IsAlgClosed k] [IsProper p] (I : X.IdealSheafData) (c : 
   have hrng : Set.range (Wo.ι ≫ ιG).base ⊆ Set.range O.ι.base := by
     rintro _ ⟨y, rfl⟩
     rw [Scheme.Opens.range_ι]
-    exact y.property
+    exact y.2
   set g₁ : Wo.toScheme ⟶ O.toScheme := IsOpenImmersion.lift O.ι (Wo.ι ≫ ιG) hrng
   have hg₁ : g₁ ≫ O.ι = Wo.ι ≫ ιG := IsOpenImmersion.lift_fac _ _ _
   have : IsImmersion g₁ := by
@@ -184,7 +184,7 @@ theorem exists_cutGood [IsAlgClosed k] [IsProper p] (I : X.IdealSheafData) (c : 
     exact (AlgebraicGeometry.IsImmersion.comp_iff g₁ O.ι).mp this
   set D₁ := cutFamily k p I L n g₁
   have hD₁base : D₁.toBase = Wo.ι ≫ fG := by
-    change g₁ ≫ O.ι ≫ p = Wo.ι ≫ ιG ≫ p
+    show g₁ ≫ O.ι ≫ p = Wo.ι ≫ ιG ≫ p
     rw [← Category.assoc, hg₁, Category.assoc]
   have : Smooth D₁.toBase := by
     rw [hD₁base]
@@ -194,9 +194,9 @@ theorem exists_cutGood [IsAlgClosed k] [IsProper p] (I : X.IdealSheafData) (c : 
   let E : Set G.toScheme := {η | η ∈ genericPoints G.toScheme ∧ ιG η ∉ I.support}
   have : Finite E := ((genericPoints.finite
     TopologicalSpace.NoetherianSpace.finite_irreducibleComponents).subset
-      fun η (hη : η ∈ E) => hη.1).to_subtype
+      fun η hη => hη.1).to_subtype
   let C : Type u := {y : G.toScheme // ιG y = c ∧ c ∈ I.support}
-  have : Subsingleton C := ⟨fun a b => Subtype.ext (hιGinj (a.property.1.trans b.property.1.symm))⟩
+  have : Subsingleton C := ⟨fun a b => Subtype.ext (hιGinj (a.2.1.trans b.2.1.symm))⟩
   have : Finite C := Finite.of_subsingleton
   have hclosed : ∀ w : G.toScheme, ιG w = c → IsClosed ({w} : Set G.toScheme) := by
     intro w hw
@@ -207,23 +207,23 @@ theorem exists_cutGood [IsAlgClosed k] [IsProper p] (I : X.IdealSheafData) (c : 
     rw [this]; exact hc.preimage ιG.continuous
   have hD₂ : ∀ y : C, ∃ P : Submodule k (vanishingSections k p I L n), P ≠ ⊤ ∧
       ∀ v ∉ P, ((((Scheme.Modules.pullback ιG).obj (tensorPowModule X L n))).presheaf.Γgerm
-        y.val).hom (pullbackGlobalSections ιG (tensorPowModule X L n) (vsec p n v)) ∉
+        y.1).hom (pullbackGlobalSections ιG (tensorPowModule X L n) (vsec p n v)) ∉
           Stacks.ImmersionEvaluationSurjective.maximalSqSmul
-            ((Scheme.Modules.pullback ιG).obj (tensorPowModule X L n)) y.val := by
+            ((Scheme.Modules.pullback ιG).obj (tensorPowModule X L n)) y.1 := by
     intro y
-    have hcl := hclosed y.val y.property.1
+    have hcl := hclosed y.1 y.2.1
     have : Smooth (ιG ≫ (ambientFamilyDivisors k p (L := L) n).toBase) := ‹Smooth fG›
     obtain ⟨P, hP, hPg⟩ := exists_ne_top_germ_notMem_maximalSqSmul_pullbackAlong
       (ambientFamilyDivisors k p (L := L) n) ιG himm' hcl
       (topologicalKrullDimAt_eq_of_smoothOfRelativeDimension_over_field (r + 1) fG _)
-      (restrictionMap k p I (tensorPowModule X L n)) (hfin y.property.2)
+      (restrictionMap k p I (tensorPowModule X L n)) (hfin y.2.2)
     exact ⟨P, hP, hPg⟩
   choose Pc hPc hPcgerm using hD₂
   let Q : E ⊕ C → Submodule k (vanishingSections k p I L n) :=
-    Sum.elim (fun η => Stacks.Chow.BertiniChain.vanishingAtSubmodule k p I L n (ιG η.val)) Pc
+    Sum.elim (fun η => Stacks.Chow.BertiniChain.vanishingAtSubmodule k p I L n (ιG η.1)) Pc
   have hQ : ∀ i, Q i ≠ ⊤ := by
     rintro (η | y)
-    · exact Stacks.Chow.BertiniChain.vanishingAtSubmodule_ne_top k p I L n hgen η.property.2
+    · exact Stacks.Chow.BertiniChain.vanishingAtSubmodule_ne_top k p I L n hgen η.2.2
     · exact hPc y
   choose ℓ hℓ hQℓ using fun i => (Q i).exists_le_ker_of_lt_top (hQ i).lt_top
   refine ⟨U, hUne, _, inferInstance, ℓ, hℓ, fun a ha hℓa => ?_⟩
@@ -239,7 +239,7 @@ theorem exists_cutGood [IsAlgClosed k] [IsProper p] (I : X.IdealSheafData) (c : 
   set ZG := zeroScheme G.toScheme M' t
   have hZG : ZG = (zeroScheme X M s).comap ιG := zeroScheme_pullback_eq_comap ιG M s
   have hZ1 : zeroScheme D₁.X D₁.L (D₁.sectionOf v) = ZG.comap Wo.ι := by
-    change zeroScheme _ _ (pullbackGlobalSections g₁ _ (pullbackGlobalSections O.ι M s)) = _
+    show zeroScheme _ _ (pullbackGlobalSections g₁ _ (pullbackGlobalSections O.ι M s)) = _
     rw [zeroScheme_pullback_eq_comap, zeroScheme_pullback_eq_comap,
       ← Scheme.IdealSheafData.comap_comp, hg₁, Scheme.IdealSheafData.comap_comp, hZG]
   have hsmW : Smooth ((ZG.comap Wo.ι).subschemeι ≫ Wo.ι ≫ fG) := by

@@ -67,15 +67,15 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [IsNoetherian X.obj] [Fact ℓ.Prime]
-  {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶ Spec (.of k))
+  [IsNoetherian X.1] [Fact ℓ.Prime]
+  {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k))
   [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] [IsProper f]
   (kbar : Type u) [Field kbar] [Algebra k kbar] (p q : ℕ) [Fact p.Prime] [CharP k p]
   (hcard : Fintype.card k = p ^ q)
@@ -90,14 +90,14 @@ private theorem isProper_pullback_snd_specAlgebraMap {k : Type u} [Field k]
 omit [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [AlgebraicGeometry.IsNoetherian X.obj] [LocallyOfFiniteType f] [IsSeparated f] in
+  [AlgebraicGeometry.IsNoetherian X.1] [LocallyOfFiniteType f] [IsSeparated f] in
 /-- **The Frobenius on the top cohomology of `X_k̄` is multiplication by `q^d`, at a rational
 point, given the class of a point**: for `X` proper over `k` with a `k`-rational point and
 `Y = X_k̄` connected and smooth of relative dimension `d` over `k̄`, restriction along `π̄` is
@@ -107,7 +107,7 @@ theorem constantExtRestriction_geometricFrobeniusBaseChange_top_of_topCohomology
     [IsAlgClosed kbar] (d : ℕ)
     [SmoothOfRelativeDimension d (pullback.snd (Over.mk f).hom (specAlgebraMap k kbar))]
     [ConnectedSpace (fieldBaseChange (Over.mk f) kbar)] (hℓ : IsUnit (ℓ : kbar))
-    (hpt : ∃ s : Spec (.of k) ⟶ X.obj, s ≫ f = 𝟙 _) (hTop : TopCohomologyPointClass ℓ kbar) :
+    (hpt : ∃ s : Spec (.of k) ⟶ X.1, s ≫ f = 𝟙 _) (hTop : TopCohomologyPointClass ℓ kbar) :
     ∀ (n : ℕ) (z : Ext (Stacks.Cohomology.GlobalSections.constantModuleSheaf
         (ZMod (ℓ ^ (n + 1))) (fieldBaseChange (Over.mk f) kbar).smallEtaleTopology)
         (Stacks.Cohomology.GlobalSections.constantModuleSheaf (ZMod (ℓ ^ (n + 1)))
@@ -124,7 +124,6 @@ theorem constantExtRestriction_geometricFrobeniusBaseChange_top_of_topCohomology
       (KummerFlag.kummerPointClassLevelReduction_of_reductionSquare _ _
         (KummerFlag.kummerPointClassReductionSquare _ _)))
 
-omit [LocallyOfFiniteType f] [IsSeparated f] in
 /-- **Purity of weight `i` on `Hⁱ(X_k̄, F ⊗ ℚ_ℓ)` for `X` smooth and proper with a rational
 point**, given Poincaré duality on `X_k̄`. Let `X` be proper over the finite field `k` with
 `p ^ q` elements and a `k`-rational point, `k̄` algebraically closed, `Y = X_k̄` connected and
@@ -138,7 +137,7 @@ class of a point (`Stacks.EtaleCohomology.TopCohomologyPointClass`) over `k̄`. 
 theorem LAdicSheaf.isCharpolyPureOfWeight_of_rationalPoint [IsAlgClosed kbar] (d : ℕ)
     [SmoothOfRelativeDimension d (pullback.snd (Over.mk f).hom (specAlgebraMap k kbar))]
     [ConnectedSpace (fieldBaseChange (Over.mk f) kbar)] (hℓ : IsUnit (ℓ : kbar))
-    (hpt : ∃ s : Spec (.of k) ⟶ X.obj, s ≫ f = 𝟙 _) (hPD : PoincareDualityCore ℓ kbar)
+    (hpt : ∃ s : Spec (.of k) ⟶ X.1, s ≫ f = 𝟙 _) (hPD : PoincareDualityCore ℓ kbar)
     (hTop : TopCohomologyPointClass ℓ kbar) (F F' : LAdicSheaf B X ℓ)
     (hF : ∀ n, PowExact ℓ (n + 1) (LAdicSheaf.etaleLevel B X ℓ F n))
     (hP : ∀ n, StacksDraft.Perfect.IsPerfect (DerivedCategory.Plus.ι.obj
@@ -153,7 +152,7 @@ theorem LAdicSheaf.isCharpolyPureOfWeight_of_rationalPoint [IsAlgClosed kbar] (d
       (etaleModuleExtensionByZero.{u, 0} (ZMod (ℓ ^ (n + 1)))
         (CompactificationOf.ofProper f).immersion).obj (LAdicSheaf.etaleLevel B X ℓ F' n) ⟶
       Stacks.Cohomology.GlobalSections.constantModuleSheaf (ZMod (ℓ ^ (n + 1)))
-        X.obj.smallEtaleTopology)
+        X.1.smallEtaleTopology)
     (hlisse : ∀ n, Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant (ZMod (ℓ ^ (n + 1)))
       (fieldBaseChange (Over.mk f) kbar).smallEtaleTopology
       ((etaleModuleInverseImage.{u, 0} (ZMod (ℓ ^ (n + 1)))

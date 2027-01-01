@@ -57,7 +57,7 @@ private theorem exists_eq_sigmaMk_genericPoint {ι : Type*} (Y : ι → Type*)
     ∃ i ∈ I, (ξ : Σ i, Y i) = ⟨i, genericPoint (Y i)⟩ := by
   classical
   let i := (ξ : Σ i, Y i).1
-  have hi : i ∈ I := ξ.property
+  have hi : i ∈ I := ξ.2
   let F : Set {p : Σ i, Y i // p.1 ∈ I} := {p | (p : Σ i, Y i).1 = i}
   have hFopen : IsOpen F :=
     (isOpen_sigma_fst_preimage ({i} : Set ι)).preimage continuous_subtype_val

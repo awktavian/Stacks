@@ -130,7 +130,7 @@ theorem isZero_homology_of_isZero_homology_totalDerivedExtensionScalars_of_field
     IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} k) n).obj M) := by
   have hflat : ψ.Flat := by
     let := ψ.toAlgebra
-    change Module.Flat k L
+    show Module.Flat k L
     infer_instance
   obtain ⟨e⟩ :=
     nonempty_homology_totalDerivedExtensionScalars_iso_of_flat_of_kFlatRepresentative ψ hflat M n
@@ -239,7 +239,7 @@ ranks are locally constant, and near every point only finitely many of them are 
 locus of `W` where `H^n(E)` has rank `0` for `n ≠ 0` and `H^0(E)` has rank `< p` is therefore
 open, and on it `E` is `H^0(E)` placed in degree `0`. -/
 theorem exists_opens_iso_singleFunctor_isFiniteLocallyFreeOfRankLT (p : ℕ) :
-    ∃ U : X.Opens, (∀ x ∈ RingedSpace.cohomologyFiniteFreeLocus.{u} E,
+    ∃ U : X.Opens, (∀ x ∈ RingedSpace.cohomologyFiniteFreeLocus E,
         (∀ n : ℤ, n ≠ 0 → Scheme.Modules.fiberRank
           ((DerivedCategory.homologyFunctor X.Modules n).obj E) x = 0) →
         Scheme.Modules.fiberRank ((DerivedCategory.homologyFunctor X.Modules 0).obj E) x < p →
@@ -288,7 +288,7 @@ theorem exists_opens_iso_singleFunctor_isFiniteLocallyFreeOfRankLT (p : ℕ) :
       ((@Scheme.Modules.finiteLocallyFreeRank _ _ (hH 0)).isLocallyConstant (Set.Iio p))
   let U' : W.toScheme.Opens := ⟨_, hopen⟩
   obtain ⟨M, hM, ⟨e⟩⟩ := exists_isFiniteLocallyFreeOfRankLT_derivedPullback U'.ι K hH
-    (fun n y hn => y.property.1 n hn) (fun y => y.property.2)
+    (fun n y hn => y.2.1 n hn) (fun y => y.2.2)
   refine ⟨W.ι ''ᵁ U', fun x hx h0 hp => ⟨⟨x, hx⟩, ⟨fun n hn => ?_, ?_⟩, rfl⟩, ?_⟩
   · exact (hrk n ⟨x, hx⟩).trans (h0 n hn)
   · exact (hrk 0 ⟨x, hx⟩).trans_lt hp
@@ -302,7 +302,7 @@ there: the cohomology stalks of `E` at `x` are the cohomology of its derived sta
 functor being exact. -/
 theorem mem_cohomologyFiniteFreeLocus_of_isZero_derivedStalkFunctor (x : X)
     (h : IsZero ((derivedStalkFunctor x).obj E)) :
-    x ∈ RingedSpace.cohomologyFiniteFreeLocus.{u} E ∧ ∀ n : ℤ,
+    x ∈ RingedSpace.cohomologyFiniteFreeLocus E ∧ ∀ n : ℤ,
       Scheme.Modules.fiberRank ((DerivedCategory.homologyFunctor X.Modules n).obj E) x = 0 := by
   have hs : ∀ n : ℤ, Subsingleton
       (ToType (((DerivedCategory.homologyFunctor X.Modules n).obj E).presheaf.stalk x)) := by
@@ -333,7 +333,7 @@ theorem mem_cohomologyFiniteFreeLocus_of_derivedStalkFunctor (x : X)
     (h₃ : Module.Finite (X.presheaf.stalk x)
       ((DerivedCategory.homologyFunctor (ModuleCat.{u} (X.presheaf.stalk x)) 0).obj
         ((derivedStalkFunctor x).obj E))) :
-    x ∈ RingedSpace.cohomologyFiniteFreeLocus.{u} E ∧ ∀ n : ℤ, n ≠ 0 →
+    x ∈ RingedSpace.cohomologyFiniteFreeLocus E ∧ ∀ n : ℤ, n ≠ 0 →
       Scheme.Modules.fiberRank ((DerivedCategory.homologyFunctor X.Modules n).obj E) x = 0 := by
   let eH : ∀ n : ℤ, (Stacks.ModuleSkyscraper.modulesStalkFunctor X x).obj
       ((DerivedCategory.homologyFunctor X.Modules n).obj E) ≅
@@ -400,7 +400,7 @@ theorem mem_cohomologyFiniteFreeLocus_of_iso_singleFunctor {X₁ : Scheme.{u}} (
     (M : X₁.Modules) [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} M]
     (e : (Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback i₁.toLRSHom.toShHom).obj E ≅
       (DerivedCategory.singleFunctor _ 0).obj M) (y : X₁) :
-    i₁ y ∈ RingedSpace.cohomologyFiniteFreeLocus.{u} E ∧ ∀ n : ℤ, n ≠ 0 →
+    i₁ y ∈ RingedSpace.cohomologyFiniteFreeLocus E ∧ ∀ n : ℤ, n ≠ 0 →
       Scheme.Modules.fiberRank ((DerivedCategory.homologyFunctor X.Modules n).obj E) (i₁ y) =
         0 := by
   have hpt : (X₁.fromSpecResidueField y ≫ i₁) (IsLocalRing.closedPoint (X₁.residueField y)) =
@@ -475,7 +475,7 @@ have fibre rank `0`, the derived-fibre Euler characteristic of `E` is the fibre 
 `H^0(E)`**: near such a point `E` is `H^0(E)` placed in degree `0`
 (`Stacks.Chow.exists_opens_iso_singleFunctor_isFiniteLocallyFreeOfRankLT`), and the Euler
 characteristic of a finite locally free module in degree `0` is its rank. -/
-theorem chiDerivedFibre_eq_fiberRank (x : X) (hx : x ∈ RingedSpace.cohomologyFiniteFreeLocus.{u} E)
+theorem chiDerivedFibre_eq_fiberRank (x : X) (hx : x ∈ RingedSpace.cohomologyFiniteFreeLocus E)
     (h0 : ∀ n : ℤ, n ≠ 0 → Scheme.Modules.fiberRank
       ((DerivedCategory.homologyFunctor X.Modules n).obj E) x = 0) :
     DerivedFibreBetti.chiDerivedFibre X E (DerivedFibreBetti.isPseudoCoherent_of_isPerfect E hE)
@@ -658,7 +658,7 @@ theorem compl_range_reducedComplementIdeal_subschemeι :
       (S.reducedComplementIdeal U).subschemeι.isClosedEmbedding.isClosed_range.isOpen_compl⟩ :
         S.X.Opens) = U := by
   ext x
-  change x ∈ (Set.range (S.reducedComplementIdeal U).subschemeι)ᶜ ↔ _
+  show x ∈ (Set.range (S.reducedComplementIdeal U).subschemeι)ᶜ ↔ _
   rw [range_reducedComplementIdeal_subschemeι, compl_compl]
 
 /-- **The situation of Stacks 0GUJ for the reduced complement of an open.** For an open `U ⊆ X`

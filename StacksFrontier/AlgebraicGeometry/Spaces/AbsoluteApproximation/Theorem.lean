@@ -132,23 +132,23 @@ theorem nonempty_sheafify_bot {X : (BigFppfOver B (⊤_ Scheme.{u}) hZ)ᵒᵖ �
   have hIunique (a b : I.toFunctor ⟶ I.toFunctor) : a = b := by
     apply bot.to_sheafify_lift_unique hI
     ext T x
-    exact (Set.notMem_empty _ x.property).elim
-  have hEterm : IsTerminal (eE.obj.obj (op E0)) := Sheaf.isTerminalOfBotCover eE _ hbot
-  have hEunique (a b : eE.obj ⟶ eE.obj) : a = b := by
-    let : Unique (eE.obj.obj (op E0)) := Types.isTerminalEquivUnique _ hEterm
+    simpa [bot] using x.property
+  have hEterm : IsTerminal (eE.1.obj (op E0)) := Sheaf.isTerminalOfBotCover eE _ hbot
+  have hEunique (a b : eE.1 ⟶ eE.1) : a = b := by
+    let : Unique (eE.1.obj (op E0)) := Types.isTerminalEquivUnique _ hEterm
     exact yonedaEquiv.injective (Subsingleton.elim _ _)
-  let f0 : bot.toFunctor ⟶ eE.obj :=
-    { app T := ↾fun x => (Set.notMem_empty _ x.property).elim
+  let f0 : bot.toFunctor ⟶ eE.1 :=
+    { app T := ↾fun x => False.elim (by simpa [bot] using x.property)
       naturality := by
         intro T T' f
         ext x
-        exact (Set.notMem_empty _ x.property).elim }
-  let f : eI.obj ⟶ eE.obj := bot.sheafifyLift f0 hE'
-  let x : eI.obj.obj (op E0) := by
-    let : Unique (eI.obj.obj (op E0)) :=
+        simpa [bot] using x.property }
+  let f : eI.1 ⟶ eE.1 := bot.sheafifyLift f0 hE'
+  let x : eI.1.obj (op E0) := by
+    let : Unique (eI.1.obj (op E0)) :=
       Types.isTerminalEquivUnique _ (Sheaf.isTerminalOfBotCover eI _ hbot)
     exact default
-  let g : eE.obj ⟶ eI.obj := yonedaEquiv.symm x
+  let g : eE.1 ⟶ eI.1 := yonedaEquiv.symm x
   have : CompactSpace ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).obj E0) :=
     inferInstanceAs (CompactSpace (∅ : Scheme.{u}))
   have : LocallyOfFiniteType
@@ -163,8 +163,8 @@ is `H`. -/
 noncomputable def subfunctorPreimageIsoOfLE {C : Type*} [Category C] {F : C ⥤ Type u}
     {G H : Subfunctor F} (h : H ≤ G) : (H.preimage G.ι).toFunctor ≅ H.toFunctor :=
   NatIso.ofComponents (fun T => Equiv.toIso
-    { toFun := fun x => ⟨x.val.val, x.property⟩
-      invFun := fun x => ⟨⟨x.val, h _ x.property⟩, x.property⟩
+    { toFun := fun x => ⟨x.1.1, x.2⟩
+      invFun := fun x => ⟨⟨x.1, h _ x.2⟩, x.2⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }) (by intros; rfl)
 

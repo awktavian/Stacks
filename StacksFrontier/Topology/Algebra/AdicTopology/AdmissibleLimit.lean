@@ -225,8 +225,8 @@ public abbrev IdealOfDefinition (A : Type u) [CommRing A] [TopologicalSpace A] :
 /-- The inverse limit of the quotients of `A` by the members of a family `P` of ideals, realized
 as the subring of compatible families of residues inside their product. -/
 public def idealLimit (A : Type u) [CommRing A] [TopologicalSpace A] (P : Ideal A → Prop) :
-    Subring (∀ I : {I : Ideal A // P I}, A ⧸ I.val) where
-  carrier := {x | ∀ I J : {I : Ideal A // P I}, ∀ h : I.val ≤ J.val,
+    Subring (∀ I : {I : Ideal A // P I}, A ⧸ I.1) where
+  carrier := {x | ∀ I J : {I : Ideal A // P I}, ∀ h : I.1 ≤ J.1,
     Ideal.Quotient.factor h (x I) = x J}
   one_mem' := fun _ _ _ ↦ by simp only [Pi.one_apply, map_one]
   mul_mem' hx hy := fun I J h ↦ by simp only [Pi.mul_apply, map_mul, hx I J h, hy I J h]
@@ -237,13 +237,13 @@ public def idealLimit (A : Type u) [CommRing A] [TopologicalSpace A] (P : Ideal 
 /-- The comparison ring homomorphism sending an element to its family of residues. -/
 public def toIdealLimit (A : Type u) [CommRing A] [TopologicalSpace A] (P : Ideal A → Prop) :
     A →+* idealLimit A P :=
-  RingHom.codRestrict (RingHom.pi fun I : {I : Ideal A // P I} ↦ Ideal.Quotient.mk I.val)
+  RingHom.codRestrict (RingHom.pi fun I : {I : Ideal A // P I} ↦ Ideal.Quotient.mk I.1)
     (idealLimit A P) fun a _ _ h ↦ Ideal.Quotient.factor_mk h a
 
 /-- The component of `toIdealLimit A P a` at `I` is the residue of `a` modulo `I`. -/
 @[simp]
 public theorem toIdealLimit_apply_coe (a : A) (I : {I : Ideal A // P I}) :
-    (toIdealLimit A P a).val I = Ideal.Quotient.mk I.val a :=
+    (toIdealLimit A P a).1 I = Ideal.Quotient.mk I.1 a :=
   rfl
 
 /-- The comparison map is continuous: each residue map is continuous for the quotient
@@ -269,7 +269,7 @@ public theorem toIdealLimit_injective [T2Space A] (h : IsFundamentalIdealSystem 
   intro a b hab
   refine sub_eq_zero.mp (h.eq_zero_of_forall_mem fun I hI ↦ ?_)
   refine (Ideal.Quotient.mk_eq_mk_iff_sub_mem a b).mp ?_
-  exact congrArg (fun x : idealLimit A P ↦ x.val ⟨I, hI⟩) hab
+  exact congrArg (fun x : idealLimit A P ↦ x.1 ⟨I, hI⟩) hab
 
 /-- **Completeness makes the comparison map surjective.** A compatible family of residues along
 a fundamental system of ideals generates a Cauchy filter of cosets, and any limit of that filter
@@ -282,22 +282,22 @@ public theorem toIdealLimit_surjective [IsTopologicalRing A] (h : IsFundamentalI
     Function.Surjective (toIdealLimit A P) := by
   intro x
   have : Nonempty {I : Ideal A // P I} := h.exists_mem.elim fun I₀ hI₀ ↦ ⟨⟨I₀, hI₀⟩⟩
-  choose a ha using fun I : {I : Ideal A // P I} ↦ Ideal.Quotient.mk_surjective (x.val I)
-  have hlift : ∀ I J : {I : Ideal A // P I}, I.val ≤ J.val → a I - a J ∈ J.val := by
+  choose a ha using fun I : {I : Ideal A // P I} ↦ Ideal.Quotient.mk_surjective (x.1 I)
+  have hlift : ∀ I J : {I : Ideal A // P I}, I.1 ≤ J.1 → a I - a J ∈ J.1 := by
     intro I J hle
     refine (Ideal.Quotient.mk_eq_mk_iff_sub_mem (a I) (a J)).mp ?_
-    have hx := x.property I J hle
+    have hx := x.2 I J hle
     rwa [← ha I, ← ha J, Ideal.Quotient.factor_mk] at hx
-  let c : {I : Ideal A // P I} → Set A := fun I ↦ {y | y - a I ∈ I.val}
-  have hmemc : ∀ (I : {I : Ideal A // P I}) (y : A), y ∈ c I ↔ y - a I ∈ I.val :=
+  let c : {I : Ideal A // P I} → Set A := fun I ↦ {y | y - a I ∈ I.1}
+  have hmemc : ∀ (I : {I : Ideal A // P I}) (y : A), y ∈ c I ↔ y - a I ∈ I.1 :=
     fun _ _ ↦ Iff.rfl
-  have hsub : ∀ I J : {I : Ideal A // P I}, I.val ≤ J.val → c I ⊆ c J := by
+  have hsub : ∀ I J : {I : Ideal A // P I}, I.1 ≤ J.1 → c I ⊆ c J := by
     intro I J hle y hy
-    have hy' : y - a I ∈ J.val := hle ((hmemc I y).mp hy)
+    have hy' : y - a I ∈ J.1 := hle ((hmemc I y).mp hy)
     have hrw : y - a J = (y - a I) + (a I - a J) := by ring
-    exact (hmemc J y).mpr (hrw ▸ J.val.add_mem hy' (hlift I J hle))
+    exact (hmemc J y).mpr (hrw ▸ J.1.add_mem hy' (hlift I J hle))
   have hdir : Directed (· ≥ ·) c := fun I J ↦
-    ⟨⟨I.val ⊓ J.val, h.inf_mem I.property J.property⟩, hsub _ _ inf_le_left, hsub _ _ inf_le_right⟩
+    ⟨⟨I.1 ⊓ J.1, h.inf_mem I.2 J.2⟩, hsub _ _ inf_le_left, hsub _ _ inf_le_right⟩
   have hbasisF : (⨅ I, 𝓟 (c I)).HasBasis (fun _ : {I : Ideal A // P I} ↦ True) c :=
     hasBasis_iInf_principal hdir
   let _ : UniformSpace A := IsTopologicalAddGroup.rightUniformSpace A
@@ -313,18 +313,18 @@ public theorem toIdealLimit_surjective [IsTopologicalRing A] (h : IsFundamentalI
       Filter.prod_mem_prod (hbasisF.mem_of_mem trivial) (hbasisF.mem_of_mem trivial)
     refine Filter.mem_of_superset hmem ?_
     rintro ⟨y, z⟩ ⟨hy, hz⟩
-    change y - z ∈ I
+    show y - z ∈ I
     rw [show y - z = (y - a ⟨I, hI⟩) - (z - a ⟨I, hI⟩) by ring]
     exact I.sub_mem ((hmemc _ y).mp hy) ((hmemc _ z).mp hz)
   obtain ⟨b, hb⟩ := CompleteSpace.complete hCauchy
   refine ⟨b, Subtype.ext (funext fun I ↦ ?_)⟩
-  have hnbhd : {y : A | y - b ∈ I.val} ∈ 𝓝 b :=
-    ((h.isOpen I.val I.property).preimage (continuous_id.sub continuous_const)).mem_nhds (by simp)
+  have hnbhd : {y : A | y - b ∈ I.1} ∈ 𝓝 b :=
+    ((h.isOpen I.1 I.2).preimage (continuous_id.sub continuous_const)).mem_nhds (by simp)
   obtain ⟨y, hy₁, hy₂⟩ :=
     Filter.nonempty_of_mem (Filter.inter_mem (hb hnbhd) (hbasisF.mem_of_mem (i := I) trivial))
-  have hbI : b - a I ∈ I.val := by
+  have hbI : b - a I ∈ I.1 := by
     have hrw : b - a I = (y - a I) - (y - b) := by ring
-    exact hrw ▸ I.val.sub_mem hy₂ hy₁
+    exact hrw ▸ I.1.sub_mem hy₂ hy₁
   rw [toIdealLimit_apply_coe, ← ha I]
   exact (Ideal.Quotient.mk_eq_mk_iff_sub_mem b (a I)).mpr hbI
 
@@ -350,7 +350,7 @@ public theorem ringEquivIdealLimit_apply_coe [IsTopologicalRing A] [T2Space A]
     (h : IsFundamentalIdealSystem A P)
     (hc : @CompleteSpace A (IsTopologicalAddGroup.rightUniformSpace A)) (a : A)
     (I : {I : Ideal A // P I}) :
-    (ringEquivIdealLimit h hc a).val I = Ideal.Quotient.mk I.val a :=
+    (ringEquivIdealLimit h hc a).1 I = Ideal.Quotient.mk I.1 a :=
   rfl
 
 /-- The inverse of the comparison isomorphism is continuous: the kernel of each projection of
@@ -363,11 +363,11 @@ public theorem continuous_ringEquivIdealLimit_symm [IsTopologicalRing A] [T2Spac
   apply continuous_of_tendsto_nhds_zero e.symm.toAddMonoidHom
   refine h.hasBasis.tendsto_right_iff.mpr fun I hI ↦ ?_
   have : DiscreteTopology (A ⧸ I) := discreteTopology_quotient_of_isOpen (h.isOpen I hI)
-  have hnbhd : {y : idealLimit A P | y.val ⟨I, hI⟩ = 0} ∈ 𝓝 (0 : idealLimit A P) :=
+  have hnbhd : {y : idealLimit A P | y.1 ⟨I, hI⟩ = 0} ∈ 𝓝 (0 : idealLimit A P) :=
     ((isOpen_discrete {0}).preimage
       ((continuous_apply _).comp continuous_subtype_val)).mem_nhds rfl
   refine Filter.mem_of_superset hnbhd fun y hy ↦ Ideal.Quotient.eq_zero_iff_mem.mp ?_
-  exact (congrArg (fun z : idealLimit A P ↦ z.val ⟨I, hI⟩) (e.apply_symm_apply y)).trans hy
+  exact (congrArg (fun z : idealLimit A P ↦ z.1 ⟨I, hI⟩) (e.apply_symm_apply y)).trans hy
 
 /-- The homeomorphism of a complete separated ring with the limit of its quotients along a
 fundamental system of ideals; together with `TopologicalRing.ringEquivIdealLimit` this is an
@@ -386,7 +386,7 @@ public theorem homeomorphIdealLimit_apply_coe [IsTopologicalRing A] [T2Space A]
     (h : IsFundamentalIdealSystem A P)
     (hc : @CompleteSpace A (IsTopologicalAddGroup.rightUniformSpace A)) (a : A)
     (I : {I : Ideal A // P I}) :
-    (homeomorphIdealLimit h hc a).val I = Ideal.Quotient.mk I.val a :=
+    (homeomorphIdealLimit h hc a).1 I = Ideal.Quotient.mk I.1 a :=
   rfl
 
 /-- A complete separated topological ring is the limit of its quotients along any fundamental
@@ -396,7 +396,7 @@ public theorem exists_ringEquiv_idealLimit [IsTopologicalRing A] [T2Space A]
     (h : IsFundamentalIdealSystem A P)
     (hc : @CompleteSpace A (IsTopologicalAddGroup.rightUniformSpace A)) :
     ∃ e : A ≃+* idealLimit A P, Continuous e ∧ Continuous e.symm ∧
-      ∀ (a : A) (I : {I : Ideal A // P I}), (e a).val I = Ideal.Quotient.mk I.val a :=
+      ∀ (a : A) (I : {I : Ideal A // P I}), (e a).1 I = Ideal.Quotient.mk I.1 a :=
   ⟨ringEquivIdealLimit h hc, continuous_toIdealLimit,
     continuous_ringEquivIdealLimit_symm h hc, fun _ _ ↦ rfl⟩
 
@@ -411,7 +411,7 @@ form a fundamental system of ideals, by
 subring of compatible families of residues inside their product: the case
 `P = IsIdealOfDefinition` of `TopologicalRing.idealLimit`. -/
 @[reducible] public def idealOfDefinitionLimit (A : Type u) [CommRing A] [TopologicalSpace A] :
-    Subring (∀ I : IdealOfDefinition A, A ⧸ I.val) :=
+    Subring (∀ I : IdealOfDefinition A, A ⧸ I.1) :=
   idealLimit A IsIdealOfDefinition
 
 /-- The comparison ring homomorphism sending an element to its family of residues. -/
@@ -422,7 +422,7 @@ subring of compatible families of residues inside their product: the case
 /-- The component of `toIdealOfDefinitionLimit A a` at `I` is the residue of `a` modulo `I`. -/
 @[simp]
 public theorem toIdealOfDefinitionLimit_apply_coe (a : A) (I : IdealOfDefinition A) :
-    (toIdealOfDefinitionLimit A a).val I = Ideal.Quotient.mk I.val a :=
+    (toIdealOfDefinitionLimit A a).1 I = Ideal.Quotient.mk I.1 a :=
   rfl
 
 /-- The comparison map is continuous: each residue map is continuous for the quotient
@@ -469,7 +469,7 @@ modulo `I`. -/
 @[simp]
 public theorem ringEquivIdealOfDefinitionLimit_apply_coe [IsTopologicalRing A]
     [IsLinearTopology A A] (hA : IsAdmissible A) (a : A) (I : IdealOfDefinition A) :
-    (ringEquivIdealOfDefinitionLimit hA a).val I = Ideal.Quotient.mk I.val a :=
+    (ringEquivIdealOfDefinitionLimit hA a).1 I = Ideal.Quotient.mk I.1 a :=
   rfl
 
 /-- The inverse of the comparison isomorphism is continuous: the kernel of each projection of
@@ -494,7 +494,7 @@ modulo `I`. -/
 @[simp]
 public theorem homeomorphIdealOfDefinitionLimit_apply_coe [IsTopologicalRing A]
     [IsLinearTopology A A] (hA : IsAdmissible A) (a : A) (I : IdealOfDefinition A) :
-    (homeomorphIdealOfDefinitionLimit hA a).val I = Ideal.Quotient.mk I.val a :=
+    (homeomorphIdealOfDefinitionLimit hA a).1 I = Ideal.Quotient.mk I.1 a :=
   rfl
 
 /-- An admissible topological ring is the limit of its quotients by its ideals of definition:
@@ -503,7 +503,7 @@ limit topology. -/
 public theorem exists_ringEquiv_idealOfDefinitionLimit [IsTopologicalRing A]
     [IsLinearTopology A A] (hA : IsAdmissible A) :
     ∃ e : A ≃+* idealOfDefinitionLimit A, Continuous e ∧ Continuous e.symm ∧
-      ∀ (a : A) (I : IdealOfDefinition A), (e a).val I = Ideal.Quotient.mk I.val a :=
+      ∀ (a : A) (I : IdealOfDefinition A), (e a).1 I = Ideal.Quotient.mk I.1 a :=
   ⟨ringEquivIdealOfDefinitionLimit hA, continuous_toIdealOfDefinitionLimit,
     continuous_ringEquivIdealOfDefinitionLimit_symm hA, fun _ _ ↦ rfl⟩
 
@@ -515,7 +515,7 @@ public theorem exists_ringEquiv_weakIdealOfDefinitionLimit [IsTopologicalRing A]
     [IsLinearTopology A A] (hA : IsWeaklyAdmissible A) :
     ∃ e : A ≃+* idealLimit A IsWeakIdealOfDefinition, Continuous e ∧ Continuous e.symm ∧
       ∀ (a : A) (I : {I : Ideal A // IsWeakIdealOfDefinition I}),
-        (e a).val I = Ideal.Quotient.mk I.val a :=
+        (e a).1 I = Ideal.Quotient.mk I.1 a :=
   have := hA.2.2
   exists_ringEquiv_idealLimit (isFundamentalIdealSystem_isWeakIdealOfDefinition hA) hA.2.1
 
@@ -664,7 +664,7 @@ public theorem IsFundamentalIdealSystem.exists_proj_apply_eq_zero {S : Type*} [C
     (h : IsFundamentalIdealSystem A P)
     (hc : @CompleteSpace A (IsTopologicalAddGroup.rightUniformSpace A))
     (ψ : idealLimit A P →+* S) (hψ : Continuous ψ) :
-    ∃ I : {I : Ideal A // P I}, ∀ x : idealLimit A P, x.val I = 0 → ψ x = 0 := by
+    ∃ I : {I : Ideal A // P I}, ∀ x : idealLimit A P, x.1 I = 0 → ψ x = 0 := by
   obtain ⟨I, hI, hker⟩ := h.exists_apply_eq_zero (ψ.comp (toIdealLimit A P))
     (hψ.comp continuous_toIdealLimit)
   refine ⟨⟨I, hI⟩, fun x hx ↦ ?_⟩
@@ -679,7 +679,7 @@ the kernel of one of the projections of that limit: the case `P = IsIdealOfDefin
 public theorem exists_idealOfDefinition_apply_eq_zero {S : Type*} [CommRing S]
     [TopologicalSpace S] [DiscreteTopology S] [IsTopologicalRing A] [IsLinearTopology A A]
     (hA : IsAdmissible A) (ψ : idealOfDefinitionLimit A →+* S) (hψ : Continuous ψ) :
-    ∃ I : IdealOfDefinition A, ∀ x : idealOfDefinitionLimit A, x.val I = 0 → ψ x = 0 :=
+    ∃ I : IdealOfDefinition A, ∀ x : idealOfDefinitionLimit A, x.1 I = 0 → ψ x = 0 :=
   have := hA.2.1
   (isFundamentalIdealSystem_isIdealOfDefinition hA.1).exists_proj_apply_eq_zero hA.2.2 ψ hψ
 

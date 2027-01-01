@@ -192,6 +192,8 @@ namespace Stacks.AlgebraicGeometry.ProjTwistSectionModule
 universe u w
 
 attribute [local instance] ProjectiveSpectrum.isPrime
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
@@ -309,9 +311,9 @@ theorem homogeneousMul_add_app {e : ℕ} {a b : S} (ha : a ∈ 𝒮 e) (hb : b �
         ((homogeneousMul 𝒮 hb d k hk).val.app (op U)).hom s := by
   apply Subtype.ext
   funext x
-  change (LocalizedModule.map _ (mulLinearMap (a + b))) (s.val x) =
-    (LocalizedModule.map _ (mulLinearMap a)) (s.val x) +
-      (LocalizedModule.map _ (mulLinearMap b)) (s.val x)
+  show (LocalizedModule.map _ (mulLinearMap (a + b))) (s.1 x) =
+    (LocalizedModule.map _ (mulLinearMap a)) (s.1 x) +
+      (LocalizedModule.map _ (mulLinearMap b)) (s.1 x)
   rw [mulLinearMap_add, map_add, LinearMap.add_apply]
 
 /-- Multiplication by `0` is, on sections, the zero map. -/
@@ -320,7 +322,7 @@ theorem homogeneousMul_zero_app {e : ℕ} (h0 : (0 : S) ∈ 𝒮 e) (d k : ℤ) 
     ((homogeneousMul 𝒮 h0 d k hk).val.app (op U)).hom s = 0 := by
   apply Subtype.ext
   funext x
-  change (LocalizedModule.map _ (mulLinearMap (0 : S))) (s.val x) = 0
+  show (LocalizedModule.map _ (mulLinearMap (0 : S))) (s.1 x) = 0
   rw [mulLinearMap_zero, map_zero, LinearMap.zero_apply]
 
 /-! ### Multiplication on the twists of a sheaf of modules -/
@@ -502,13 +504,13 @@ abbrev gradedPieces : ℕ → Type u := fun e => 𝒮 e
 
 /-- The homogeneous action, in the form that `DirectSum.Gmodule` asks for. -/
 instance instGSMul : GradedMonoid.GSMul (gradedPieces 𝒮) (twistSections 𝒮 F) where
-  smul {e d} a s := gsmul 𝒮 F a.property d (e + d) rfl s
+  smul {e d} a s := gsmul 𝒮 F a.2 d (e + d) rfl s
 
 /-- The graded scalar multiplication of `a` of degree `e` on `s ∈ Γ(X, ℱ(d))` is `gsmul`, landing
 in `Γ(X, ℱ(e + d))`. -/
 theorem gSMul_def {e d : ℕ} (a : gradedPieces 𝒮 e) (s : twistSections 𝒮 F d) :
     GradedMonoid.GSMul.smul (A := gradedPieces 𝒮) (M := twistSections 𝒮 F) a s =
-      gsmul 𝒮 F a.property d (e + d) rfl s := rfl
+      gsmul 𝒮 F a.2 d (e + d) rfl s := rfl
 
 /-- **The twisted global sections form a graded module over `S`**: the family
 `d ↦ Γ(X, ℱ(d))` is a graded module over the family of homogeneous pieces of `S`, acted on by
@@ -530,17 +532,16 @@ instance instGmodule :
     obtain ⟨e, x⟩ := a
     obtain ⟨f, y⟩ := a'
     obtain ⟨d, s⟩ := b
-    have hab : (x : S) * (y : S) ∈ 𝒮 (e + f) := SetLike.mul_mem_graded x.property y.property
+    have hab : (x : S) * (y : S) ∈ 𝒮 (e + f) := SetLike.mul_mem_graded x.2 y.2
     have h : e + f + d = e + (f + d) := Nat.add_assoc e f d
     have hl' : e + (f + d) = e + f + d := h.symm
     refine Eq.trans (mk_eq 𝒮 F h (gsmul 𝒮 F hab d (e + f + d) rfl s)) ?_
     refine congrArg (fun t => (⟨e + (f + d), t⟩ : GradedMonoid (twistSections 𝒮 F))) ?_
     refine Eq.trans (sectionCongr_gsmul 𝒮 F hab d (e + f + d) (e + (f + d)) rfl hl' h s) ?_
-    exact gsmul_mul 𝒮 F x.property y.property hab d (f + d) (e + (f + d)) rfl rfl hl' s
-  smul_add a s t := gsmul_add_right 𝒮 F a.property _ _ rfl s t
-  smul_zero a := gsmul_zero_right 𝒮 F a.property _ _ rfl
-  add_smul a a' s :=
-      gsmul_add_left 𝒮 F a.property a'.property (add_mem a.property a'.property) _ _ rfl s
+    exact gsmul_mul 𝒮 F x.2 y.2 hab d (f + d) (e + (f + d)) rfl rfl hl' s
+  smul_add a s t := gsmul_add_right 𝒮 F a.2 _ _ rfl s t
+  smul_zero a := gsmul_zero_right 𝒮 F a.2 _ _ rfl
+  add_smul a a' s := gsmul_add_left 𝒮 F a.2 a'.2 (add_mem a.2 a'.2) _ _ rfl s
   zero_smul s := gsmul_zero_left 𝒮 F (zero_mem _) _ _ rfl s
 
 /-- **The graded module of twisted global sections** `⨁_{d ≥ 0} Γ(X, ℱ(d))`. -/
@@ -559,13 +560,13 @@ instance instModule : Module S (twistSectionModule 𝒮 F) :=
 in the summand of degree `e + d`. -/
 theorem of_smul_of {e d : ℕ} (a : gradedPieces 𝒮 e) (s : twistSections 𝒮 F d) :
     DirectSum.of (gradedPieces 𝒮) e a • DirectSum.of (twistSections 𝒮 F) d s =
-      DirectSum.of (twistSections 𝒮 F) (e + d) (gsmul 𝒮 F a.property d (e + d) rfl s) :=
+      DirectSum.of (twistSections 𝒮 F) (e + d) (gsmul 𝒮 F a.2 d (e + d) rfl s) :=
   DirectSum.Gmodule.of_smul_of (gradedPieces 𝒮) (twistSections 𝒮 F) a s
 
 /-- **The action of a homogeneous element of `S` on a homogeneous element of `M`.** -/
 theorem smul_of {e d : ℕ} (a : gradedPieces 𝒮 e) (s : twistSections 𝒮 F d) :
     (a : S) • DirectSum.of (twistSections 𝒮 F) d s =
-      DirectSum.of (twistSections 𝒮 F) (e + d) (gsmul 𝒮 F a.property d (e + d) rfl s) := by
+      DirectSum.of (twistSections 𝒮 F) (e + d) (gsmul 𝒮 F a.2 d (e + d) rfl s) := by
   refine Eq.trans ?_ (of_smul_of 𝒮 F a s)
   exact congrArg (fun r : ⨁ e : ℕ, gradedPieces 𝒮 e =>
     r • DirectSum.of (twistSections 𝒮 F) d s) (DirectSum.decompose_coe 𝒮 a)
@@ -631,12 +632,12 @@ instance instDecomposition : DirectSum.Decomposition (moduleGrading 𝒮 F) wher
         refine Eq.trans (congrArg (decomposeZ 𝒮 F)
           (DirectSum.coeAddMonoidHom_of (moduleGrading 𝒮 F) z w)) ?_
         obtain ⟨d⟩ | ⟨k⟩ := z
-        · obtain ⟨s, hs⟩ := w.property
+        · obtain ⟨s, hs⟩ := w.2
           refine Eq.trans (congrArg (decomposeZ 𝒮 F) hs.symm) ?_
           refine Eq.trans (decomposeZ_of 𝒮 F d s) ?_
           exact congrArg (DirectSum.of (fun z : ℤ => (moduleGrading 𝒮 F z : Type u)) (d : ℤ))
             (Subtype.ext hs)
-        · have hw : (w : twistSectionModule 𝒮 F) = 0 := AddSubgroup.mem_bot.mp w.property
+        · have hw : (w : twistSectionModule 𝒮 F) = 0 := AddSubgroup.mem_bot.mp w.2
           refine Eq.trans (congrArg (decomposeZ 𝒮 F) hw) ?_
           refine Eq.trans (map_zero (decomposeZ 𝒮 F)) ?_
           exact (map_zero (DirectSum.of (fun z : ℤ => (moduleGrading 𝒮 F z : Type u))

@@ -74,7 +74,7 @@ homomorphism group out of `Ω` is taken) and as a presheaf of modules over
 `O₁ ⋙ forget₂ CommRingCat RingCat` (`pushedPresheaf`, the form in which relative derivations
 are taken). The two are the same object; the second ascription exists because the ring
 presheaf of the first is spelled `(Stacks.commRingSheafToRingSheaf O₁).obj`, which unification
-does not put into the shape `PresheafOfModulesOfCommRing.Derivation'` matches.
+does not put into the shape `PresheafOfModules.Derivation'` matches.
 
 Universes. The descent and the identification `relativeEquivDerivation` are stated in the
 file's general universes. The passage to `Ω_{O₁/O_{B₁}}` is not: `moduleOfDifferentialsOfSite`
@@ -185,7 +185,7 @@ public theorem existsUnique_descendSection (U : Cᵒᵖ) (s : O.obj U) :
   set S := Presheaf.imageSieve red s with hSdef
   have hSmem : S ∈ J U.unop := hsurj.imageSieve_mem s
   have hPtype : Presheaf.IsSheaf J (P.presheaf ⋙ forget AddCommGrpCat.{w}) :=
-    ((sheafCompose J (forget AddCommGrpCat.{w})).obj ⟨P.presheaf, hP⟩).property
+    ((sheafCompose J (forget AddCommGrpCat.{w})).obj ⟨P.presheaf, hP⟩).2
   have hsf := hPtype.isSheafFor S hSmem
   have hlift : ∀ (V : C) (f : V ⟶ U.unop), S f →
       ∃ x : O'.obj (op V), red.app (op V) x = O.map f.op s := fun _ _ hf => hf
@@ -194,7 +194,7 @@ public theorem existsUnique_descendSection (U : Cᵒᵖ) (s : O.obj U) :
       (P := P.presheaf ⋙ forget AddCommGrpCat.{w}) (R := S.arrows)
       (fun V f hf => δ (op V) (x V f hf)) := by
     intro V₁ V₂ Z g₁ g₂ f₁ f₂ h₁ h₂ fac
-    change P.map g₁.op (δ (op V₁) (x V₁ f₁ h₁)) = P.map g₂.op (δ (op V₂) (x V₂ f₂ h₂))
+    show P.map g₁.op (δ (op V₁) (x V₁ f₁ h₁)) = P.map g₂.op (δ (op V₂) (x V₂ f₂ h₂))
     rw [← hnat g₁.op, ← hnat g₂.op]
     refine hwd _ _ _ ?_
     rw [NatTrans.naturality_apply red g₁.op, NatTrans.naturality_apply red g₂.op, hx, hx,
@@ -232,8 +232,7 @@ derivation identifies the homomorphisms `Ω_{𝒪₂/𝒪₁} ⟶ ℱ` of sheave
 relative derivations of `𝒪₂` over `𝒪₁` with values in `ℱ`. -/
 public noncomputable def differentialsHomAddEquiv
     (F : _root_.SheafOfModules.{max u v w m} (Stacks.SheafOfModules.Tensor.ringSheaf O₂)) :
-    (moduleOfDifferentialsOfSite.{v, u, w, m} O₁ O₂ φ ⟶ F) ≃+
-      PresheafOfModulesOfCommRing.Derivation' F.val φ.hom where
+    (moduleOfDifferentialsOfSite.{v, u, w, m} O₁ O₂ φ ⟶ F) ≃+ F.val.Derivation' φ.hom where
   toFun f := (universalDerivationOfSite.{v, u, w, m} O₁ O₂ φ).postcomp f.val
   invFun d := (existsUnique_descDerivation.{v, u, w, m} O₁ O₂ φ F d).choose
   left_inv f :=
@@ -242,7 +241,7 @@ public noncomputable def differentialsHomAddEquiv
         f rfl).symm
   right_inv d := (existsUnique_descDerivation.{v, u, w, m} O₁ O₂ φ F d).choose_spec.1
   map_add' f g := by
-    refine PresheafOfModulesOfCommRing.Derivation.ext ?_
+    refine PresheafOfModules.Derivation.ext ?_
     exact funext fun U => AddMonoidHom.ext fun x => rfl
 
 end Differentials
@@ -418,7 +417,7 @@ kills the ideal and the reduction `𝒪'₁ ⟶ 𝒪₁` is locally surjective w
 that ideal, it descends to a relative derivation of `𝒪₁` over `𝒪_{ℬ₁}` with values in
 `g_*𝒢₂`. -/
 public noncomputable def descDerivation :
-    PresheafOfModulesOfCommRing.Derivation' (pushedPresheaf D) D.front.f.hom where
+    (pushedPresheaf D).Derivation' D.front.f.hom where
   d {U} := AddMonoidHom.mk' (descDerivationFun δ U) (descDerivationFun_add δ U)
   d_mul {U} a b := descDerivationFun_mul δ U a b
   d_map {_U _V} h s := descDerivationFun_map δ h s
@@ -434,8 +433,7 @@ derivation of `𝒪₁` over `𝒪_{ℬ₁}` with values in `g_*𝒢₂` with th
 derivation of the diagram: the Leibniz rule and the vanishing on the ideal and on the image of
 the thickened base all come from the relative derivation. -/
 public noncomputable def derivationOfRelative
-    (d : PresheafOfModulesOfCommRing.Derivation' (pushedPresheaf D) D.front.f.hom) :
-    Derivation D.toSituation where
+    (d : (pushedPresheaf D).Derivation' D.front.f.hom) : Derivation D.toSituation where
   toFun U x := d.d (D.front.reduction.hom.app U x)
   map_add' U x y := by rw [map_add, map_add]; rfl
   naturality h x := by rw [sheafHom_naturality_apply, d.d_map]; rfl
@@ -453,8 +451,7 @@ public noncomputable def derivationOfRelative
 
 /-- The value of the derivation attached to a relative derivation. -/
 @[simp]
-public theorem derivationOfRelative_toFun
-    (d : PresheafOfModulesOfCommRing.Derivation' (pushedPresheaf D) D.front.f.hom)
+public theorem derivationOfRelative_toFun (d : (pushedPresheaf D).Derivation' D.front.f.hom)
     (U : Cᵒᵖ) (x : D.front.O'.obj.obj U) :
     (derivationOfRelative d).toFun U x = d.d (D.front.reduction.hom.app U x) := rfl
 
@@ -463,12 +460,11 @@ public theorem derivationOfRelative_toFun
 derivations of `𝒪₁` over `𝒪_{ℬ₁}` with values in `g_*𝒢₂`: composition with the reduction is a
 bijection, with inverse the descent along it. -/
 public noncomputable def relativeEquivDerivation :
-    (PresheafOfModulesOfCommRing.Derivation' (pushedPresheaf D) D.front.f.hom) ≃+
-      Derivation D.toSituation where
+    ((pushedPresheaf D).Derivation' D.front.f.hom) ≃+ Derivation D.toSituation where
   toFun := derivationOfRelative
   invFun := descDerivation
   left_inv d := by
-    refine PresheafOfModulesOfCommRing.Derivation.ext ?_
+    refine PresheafOfModules.Derivation.ext ?_
     refine funext fun U => AddMonoidHom.ext fun s => ?_
     refine (descDerivationFun_eq (derivationOfRelative d) s (d.d s) ?_).symm
     intro V h x hx
@@ -577,7 +573,7 @@ public theorem existsUnique_translateHom (p q : D.Lift) :
         rw [hdiff, q.base_app, p.base_app, sub_self, D.back.incl_zero] }
   have hδ : translate p δ = q := by
     refine Lift.ext (sheafHom_ext J fun U x => ?_)
-    change p.hom.hom.app U x + D.back.incl (diff U x) = q.hom.hom.app U x
+    show p.hom.hom.app U x + D.back.incl (diff U x) = q.hom.hom.app U x
     rw [hdiff]
     abel
   have huniq : ∀ ε : Derivation D.toSituation, translate p ε = q → ε = δ := fun ε hε => by
@@ -585,11 +581,11 @@ public theorem existsUnique_translateHom (p q : D.Lift) :
     refine D.back.incl_injective ?_
     have h : p.hom.hom.app U x + D.back.incl (ε.toFun U x) = q.hom.hom.app U x :=
       congrArg (fun r : Lift D => r.hom.hom.app U x) hε
-    change D.back.incl (ε.toFun U x) = D.back.incl (diff U x)
+    show D.back.incl (ε.toFun U x) = D.back.incl (diff U x)
     rw [hdiff, ← h]
     abel
   refine ⟨derivationEquivDifferentialsHom D δ, ?_, ?_⟩
-  · change translateHom D p (derivationEquivDifferentialsHom D δ) = q
+  · show translateHom D p (derivationEquivDifferentialsHom D δ) = q
     rw [translateHom_eq, AddEquiv.symm_apply_apply, hδ]
   · intro a ha
     rw [← huniq _ ha, AddEquiv.apply_symm_apply]

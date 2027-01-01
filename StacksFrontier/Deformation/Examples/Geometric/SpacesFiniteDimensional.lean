@@ -47,6 +47,8 @@ open AlgebraicGeometry CategoryTheory
 
 universe u
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+
 namespace Deformation.Examples
 
 variable {Λ : Type u} {k : Type u} [CommRing Λ] [Field k] [Algebra Λ k]
@@ -101,7 +103,7 @@ theorem spaceInfinitesimalAutomorphisms_finiteDimensional
       (residueFieldObject.{u, u, u} Λ k)}
     {xε : (spaceDeformationProjection B hΛ hSpec X hX toK).Fiber Aε}
     (g : residueFieldObject.{u, u, u} Λ k ⟶ Aε) (e : Aε ⟶ residueFieldObject.{u, u, u} Λ k)
-    (hpair : IsCanonicalDualNumberPair g e) (i : x₀.val ⟶ xε.val)
+    (hpair : IsCanonicalDualNumberPair g e) (i : x₀.1 ⟶ xε.1)
     (hi : (spaceDeformationProjection B hΛ hSpec X hX toK).IsHomLift g i) :
     ∃ hA : AddCommGroup (infinitesimalAutomorphismGroup
         (isDeformationCategory_spaceDeformationProjection B hΛ hSpec X hX toK).predeformation g e
@@ -117,7 +119,7 @@ theorem spaceInfinitesimalAutomorphisms_finiteDimensional
         (∀ (c : k) (s : Aε ⟶ Aε),
             IsDualNumberScaling c s →
             s ≫ e = e →
-            ∀ (j : xε.val ⟶ xε.val)
+            ∀ (j : xε.1 ⟶ xε.1)
                 (hj : (spaceDeformationProjection B hΛ hSpec X hX toK).IsHomLift s j),
               i ≫ j = i → ∀ a : (infinitesimalAutomorphismGroup
         (isDeformationCategory_spaceDeformationProjection B hΛ hSpec X hX toK).predeformation g e

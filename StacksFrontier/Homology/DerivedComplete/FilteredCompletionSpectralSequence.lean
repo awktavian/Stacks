@@ -40,6 +40,8 @@ associated graded of the induced filtration on cohomology.
 
 @[expose] public noncomputable section
 
+set_option maxRecDepth 4096
+
 open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u v

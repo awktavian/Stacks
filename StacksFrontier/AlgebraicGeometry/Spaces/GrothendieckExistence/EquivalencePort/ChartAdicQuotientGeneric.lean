@@ -2,10 +2,6 @@ module
 
 public import StacksFrontier.AlgebraicGeometry.Spaces.GrothendieckExistence.EquivalencePort.ChartFormalFunctionsTransport
 
-attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 namespace AlgebraicGeometry.Space.C1573
 end AlgebraicGeometry.Space.C1573
 
@@ -28,21 +24,23 @@ universe u
 
 open _root_.CategoryTheory.C1573
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.submoduleCompleteLattice
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
 open _root_.AlgebraicGeometry.C1573 _root_.AlgebraicGeometry.Space.C1573
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X : AlgebraicSpaces B S hS} (A : SmallEtale B S hS X.obj)
+  {X : AlgebraicSpaces B S hS} (A : SmallEtale B S hS X.1)
   (𝓘 : (SheafOfModules.unit
-    ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.obj X.property).O))).Submodule)
+    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))).Submodule)
   (K : (chartScheme A).IdealSheafData)
   (hK : ∀ (W : (chartScheme A).Opens) (hW : IsAffineOpen W),
     Ideal.map (chartSectionsRingHom B S hS X A W) (K.ideal ⟨W, hW⟩) =
-      chartSectionIdeal B S hS X.obj X.property 𝓘 (openChartOfComparison B S hS X A W))
+      chartSectionIdeal B S hS X.1 X.2 𝓘 (openChartOfComparison B S hS X A W))
   [IsLocallyNoetherian (chartScheme A)]
-  (F : Modules.{u, u} B S hS X.obj X.property) (hF : IsCoherent B S hS X.obj X.property F)
+  (F : Modules.{u, u} B S hS X.1 X.2) (hF : IsCoherent B S hS X.1 X.2 F)
   (hIcart : IsCartesianOnAffineCharts 𝓘.toSheafOfModules)
 
 /-- The chart restriction of a coherent module, as a coherent module on the chart scheme. -/
@@ -53,20 +51,18 @@ abbrev C1573.chartCoherentModuleOf :
 
 /-- The chart restriction of a module annihilated by `𝓘ᵐ` is annihilated by `Kᵐ`. The chart `A`
 is rebound so that the unused `IsLocallyNoetherian` variable is not pulled in. -/
-private theorem chartZariskiModule_affine_annihilated_aux {A : SmallEtale B S hS X.obj}
+private theorem chartZariskiModule_affine_annihilated_aux {A : SmallEtale B S hS X.1}
     {K : (chartScheme A).IdealSheafData}
     (hK : ∀ (W : (chartScheme A).Opens) (hW : IsAffineOpen W),
       Ideal.map (chartSectionsRingHom B S hS X A W) (K.ideal ⟨W, hW⟩) =
-        chartSectionIdeal B S hS X.obj X.property 𝓘 (openChartOfComparison B S hS X A W))
-    (m : ℕ) (N : Modules.{u, u} B S hS X.obj X.property) (hN : IsPowAnnihilated B S hS X.obj
-        X.property 𝓘 m N)
+        chartSectionIdeal B S hS X.1 X.2 𝓘 (openChartOfComparison B S hS X A W))
+    (m : ℕ) (N : Modules.{u, u} B S hS X.1 X.2) (hN : IsPowAnnihilated B S hS X.1 X.2 𝓘 m N)
     (W : (chartScheme A).affineOpens) :
-    K.ideal W ^ m • (⊤ : Submodule Γ(chartScheme A, W.val)
-      Γ((chartZariskiModule B S hS X A).obj N, W.val)) = ⊥ := by
+    K.ideal W ^ m • (⊤ : Submodule Γ(chartScheme A, W.1)
+      Γ((chartZariskiModule B S hS X A).obj N, W.1)) = ⊥ := by
   obtain ⟨W, hW⟩ := W
   refine le_antisymm (Submodule.smul_le.2 fun r hr x _ => ?_) bot_le
-  let g : Γ(chartScheme A, W) →+*
-      chartRing B S hS X.obj X.property (openChartOfComparison B S hS X A W) :=
+  let g : Γ(chartScheme A, W) →+* chartRing B S hS X.1 X.2 (openChartOfComparison B S hS X A W) :=
     chartSectionsRingHom B S hS X _ W
   have hmem := (Ideal.map_pow g _ m).le (Ideal.mem_map_of_mem g hr)
   rw [show Ideal.map g (K.ideal ⟨W, hW⟩) =
@@ -79,12 +75,12 @@ include hK in
 theorem C1573.chartAdicQuotientGen_annihilated (n : ℕ)
     (W : (chartScheme (A)).affineOpens) :
     (K).ideal W ^ (n + 1) •
-      (⊤ : Submodule Γ(chartScheme (A), W.val)
+      (⊤ : Submodule Γ(chartScheme (A), W.1)
         Γ((chartZariskiModule B S hS X (A)).obj
-          (smallEtaleAdicQuotient B S hS X.obj X.property (𝓘) (n + 1) F),
-          W.val)) = ⊥ :=
+          (smallEtaleAdicQuotient B S hS X.1 X.2 (𝓘) (n + 1) F),
+          W.1)) = ⊥ :=
   chartZariskiModule_affine_annihilated_aux B S hS 𝓘 hK (n + 1) _
-    (isPowAnnihilated_smallEtaleAdicQuotient B S hS X.obj X.property 𝓘 (n + 1) F) W
+    (isPowAnnihilated_smallEtaleAdicQuotient B S hS X.1 X.2 𝓘 (n + 1) F) W
 
 /-- **The comparison `𝓕|_U / ℐⁿ⁺¹ 𝓕|_U ⟶ (𝓕 / 𝓘ⁿ⁺¹𝓕)|_U`**, induced by the chart restriction of
 the projection `𝓕 ⟶ 𝓕 / 𝓘ⁿ⁺¹𝓕`. -/
@@ -92,11 +88,11 @@ def C1573.chartAdicQuotientGenHom (n : ℕ) :
     ((Stacks.Algebraization.completionFunctor _ (K)).obj
         ((chartCoherentModuleOf B S hS A F hF))).obj.obj (op n) ⟶
       (chartZariskiModule B S hS X (A)).obj
-        (smallEtaleAdicQuotient B S hS X.obj X.property (𝓘) (n + 1) F) :=
+        (smallEtaleAdicQuotient B S hS X.1 X.2 (𝓘) (n + 1) F) :=
   eqToHom (Stacks.Algebraization.completionFunctor_obj _ _ _ n) ≫
     cokernel.desc (C := (chartScheme (A)).Modules) _
       ((chartZariskiModule B S hS X (A)).map
-        (smallEtaleAdicQuotientProjection B S hS X.obj X.property (𝓘)
+        (smallEtaleAdicQuotientProjection B S hS X.1 X.2 (𝓘)
           (n + 1) F))
       (Stacks.Algebraization.C1573.ι_comp_eq_zero_of_le_kernelSubmodule _ _
         (Stacks.Coherent.idealPowerMultiple_le_kernelSubmodule _ (n + 1) _
@@ -109,7 +105,7 @@ theorem C1573.completionProjection_comp_chartAdicQuotientGenHom (n : ℕ) :
         ((chartCoherentModuleOf B S hS A F hF)) n ≫
         chartAdicQuotientGenHom B S hS A 𝓘 K hK F hF n =
       (chartZariskiModule B S hS X (A)).map
-        (smallEtaleAdicQuotientProjection B S hS X.obj X.property (𝓘)
+        (smallEtaleAdicQuotientProjection B S hS X.1 X.2 (𝓘)
           (n + 1) F) := by
   rw [Stacks.Algebraization.completionProjection, chartAdicQuotientGenHom]
   refine (Category.assoc (obj := (chartScheme (A)).Modules)
@@ -127,7 +123,7 @@ affine open `W` both sides are the quotient of the sections of `𝓕` over the c
 the `(n+1)`-st power of one ideal. -/
 theorem C1573.isIso_chartAdicQuotientGenHom (n : ℕ) :
     IsIso (chartAdicQuotientGenHom B S hS A 𝓘 K hK F hF n) := by
-  have hFcart := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property F
+  have hFcart := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 F
     hF.toIsQuasicoherentOnSite
   refine Scheme.Modules.C1573.isIso_of_bijective_app_affineOpens _ fun ⟨W, hW⟩ => ?_
   have hWc : IsAffine (chartScheme (openChartOfComparison B S hS X A W)) := hW
@@ -143,28 +139,26 @@ theorem C1573.isIso_chartAdicQuotientGenHom (n : ℕ) :
         Γ((chartCoherentModuleOf B S hS A F hF).obj, W)) :=
     Stacks.Algebraization.completionProjection_app_ker _ K
       (chartCoherentModuleOf B S hS A F hF) n ⟨W, hW⟩
-  have hπ := surjective_val_app_idealPowerQuotient_π B S hS X.obj X.property 𝓘 hIcart F hFcart
-    (n + 1) hWc
-  have hπk := ker_val_app_idealPowerQuotient_π B S hS X.obj X.property 𝓘 hIcart F hFcart (n + 1) hWc
+  have hπ := surjective_val_app_idealPowerQuotient_π B S hS X.1 X.2 𝓘 hIcart F hFcart (n + 1) hWc
+  have hπk := ker_val_app_idealPowerQuotient_π B S hS X.1 X.2 𝓘 hIcart F hFcart (n + 1) hWc
   have hx : ∀ x : Γ((chartZariskiModule B S hS X A).obj F, W),
       (chartAdicQuotientGenHom B S hS A 𝓘 K hK F hF n).app W
         ((Stacks.Algebraization.completionProjection _ K
           (chartCoherentModuleOf B S hS A F hF) n).val.app (op W) x) =
-      (cokernel.π (idealPowerMultiple B S hS X.obj X.property 𝓘 (n + 1) F).ι).val.app
+      (cokernel.π (idealPowerMultiple B S hS X.1 X.2 𝓘 (n + 1) F).ι).val.app
         (op (openChartOfComparison B S hS X A W)) x :=
     fun x => ConcreteCategory.congr_hom hcomp x
-  change Function.Bijective ((chartAdicQuotientGenHom B S hS A 𝓘 K hK F hF n).app W)
+  show Function.Bijective ((chartAdicQuotientGenHom B S hS A 𝓘 K hK F hF n).app W)
   refine ⟨(injective_iff_map_eq_zero _).2 fun y hy => ?_, fun z => ?_⟩
   · obtain ⟨x, rfl⟩ := hp y
     replace hy := (hx x).symm.trans hy
-    let g : Γ(chartScheme A, W) →+*
-        chartRing B S hS X.obj X.property (openChartOfComparison B S hS X A W) :=
+    let g : Γ(chartScheme A, W) →+* chartRing B S hS X.1 X.2 (openChartOfComparison B S hS X A W) :=
       chartSectionsRingHom B S hS X _ W
     have hg : Ideal.map g (K.ideal ⟨W, hW⟩) =
-        chartSectionIdeal B S hS X.obj X.property 𝓘 (openChartOfComparison B S hS X A W) :=
+        chartSectionIdeal B S hS X.1 X.2 𝓘 (openChartOfComparison B S hS X A W) :=
       hK W hW
     have hmem : x ∈ Ideal.map g (K.ideal ⟨W, hW⟩) ^ (n + 1) •
-        (⊤ : Submodule (chartRing B S hS X.obj X.property (openChartOfComparison B S hS X A W))
+        (⊤ : Submodule (chartRing B S hS X.1 X.2 (openChartOfComparison B S hS X A W))
           (F.val.obj (op (openChartOfComparison B S hS X A W)))) := by
       rwa [hg, ← hπk]
     have hmem' := Stacks.Submodule.mem_pow_smul_top_of_mem_map_pow_smul_top g
@@ -181,7 +175,7 @@ def C1573.chartAdicQuotientGenIso (n : ℕ) :
     ((Stacks.Algebraization.completionFunctor _ (K)).obj
         ((chartCoherentModuleOf B S hS A F hF))).obj.obj (op n) ≅
       (chartZariskiModule B S hS X (A)).obj
-        (smallEtaleAdicQuotient B S hS X.obj X.property (𝓘) (n + 1) F) :=
+        (smallEtaleAdicQuotient B S hS X.1 X.2 (𝓘) (n + 1) F) :=
   haveI := isIso_chartAdicQuotientGenHom B S hS A 𝓘 K hK F hF hIcart n
   asIso (chartAdicQuotientGenHom B S hS A 𝓘 K hK F hF n)
 
@@ -189,7 +183,7 @@ def C1573.chartAdicQuotientGenIso (n : ℕ) :
 theorem C1573.chartAdicQuotientGenHom_transition (n : ℕ) :
     chartAdicQuotientGenHom B S hS A 𝓘 K hK F hF (n + 1) ≫
         (chartZariskiModule B S hS X (A)).map
-          (smallEtaleAdicQuotientTransition B S hS X.obj X.property (𝓘)
+          (smallEtaleAdicQuotientTransition B S hS X.1 X.2 (𝓘)
             (n + 1) F) =
       ((Stacks.Algebraization.completionFunctor _ (K)).obj
           ((chartCoherentModuleOf B S hS A F hF))).obj.map (homOfLE (Nat.le_succ n)).op ≫
@@ -204,34 +198,33 @@ theorem C1573.chartAdicQuotientGenHom_transition (n : ℕ) :
     (Stacks.Algebraization.completionProjection_transition _ _ _ n) ?_
   refine (Functor.map_comp _ _ _).symm.trans ?_
   exact (congrArg (chartZariskiModule B S hS X (A)).map
-    (smallEtaleAdicQuotientProjection_comp_transition B S hS X.obj X.property
+    (smallEtaleAdicQuotientProjection_comp_transition B S hS X.1 X.2
       (𝓘) (n + 1) F)).trans
     (completionProjection_comp_chartAdicQuotientGenHom B S hS A 𝓘 K hK F hF n).symm
 
 omit [IsLocallyNoetherian (chartScheme A)] in
 include hK in
 /-- **The chart restriction of a module annihilated by `𝓘ᵐ` is annihilated by `Kᵐ`.** -/
-theorem C1573.chartZariskiModule_affine_annihilated (m : ℕ) (N : Modules.{u, u} B S hS X.obj
-    X.property)
-    (hN : IsPowAnnihilated B S hS X.obj X.property 𝓘 m N) (W : (chartScheme A).affineOpens) :
-    K.ideal W ^ m • (⊤ : Submodule Γ(chartScheme A, W.val)
-      Γ((chartZariskiModule B S hS X A).obj N, W.val)) = ⊥ :=
+theorem C1573.chartZariskiModule_affine_annihilated (m : ℕ) (N : Modules.{u, u} B S hS X.1 X.2)
+    (hN : IsPowAnnihilated B S hS X.1 X.2 𝓘 m N) (W : (chartScheme A).affineOpens) :
+    K.ideal W ^ m • (⊤ : Submodule Γ(chartScheme A, W.1)
+      Γ((chartZariskiModule B S hS X A).obj N, W.1)) = ⊥ :=
   chartZariskiModule_affine_annihilated_aux B S hS 𝓘 hK m N hN W
 
 include hK hIcart in
 /-- **The chart restriction of a coherent adic system along `𝓘` is a coherent adic system along
 `K`.** -/
 theorem C1573.isCoherentAdicSystem_chartZariskiModule
-    (G : CoherentAdicSystems B S hS X.obj X.property 𝓘) :
+    (G : CoherentAdicSystems B S hS X.1 X.2 𝓘) :
     Stacks.Coherent.IsCoherentAdicSystem K (G.obj ⋙ chartZariskiModule B S hS X A) := by
   refine ⟨fun n => isCoherent_chartZariskiModule B S hS X _ (G.property.1 n) A inferInstance,
     fun n => ?_, fun n => ?_⟩
   · exact (Stacks.Algebraization.idealPowerMultiple_eq_bot_iff_affine_smul_top K (n + 1) _).2
       (chartZariskiModule_affine_annihilated B S hS A 𝓘 K hK (n + 1) _
-        ((idealPowerMultiple_eq_bot_iff B S hS X.obj X.property 𝓘 (n + 1) _).1 (G.property.2.1 n)))
+        ((idealPowerMultiple_eq_bot_iff B S hS X.1 X.2 𝓘 (n + 1) _).1 (G.property.2.1 n)))
   · obtain ⟨e, he⟩ := G.property.2.2 n
     let M := G.obj.obj (op (n + 1))
-    have hM : IsCoherent B S hS X.obj X.property M := G.property.1 (n + 1)
+    have hM : IsCoherent B S hS X.1 X.2 M := G.property.1 (n + 1)
     refine ⟨eqToIso (Stacks.Algebraization.completionFunctor_obj _ K
         (chartCoherentModuleOf B S hS A M hM) n).symm ≪≫
       chartAdicQuotientGenIso B S hS A 𝓘 K hK M hM hIcart n ≪≫
@@ -252,11 +245,11 @@ theorem C1573.isCoherentAdicSystem_chartZariskiModule
 completion, as a morphism of inverse systems. -/
 def C1573.chartCompletionHom :
     ((Stacks.Algebraization.completionFunctor _ K).obj (chartCoherentModuleOf B S hS A F hF)).obj ⟶
-      adicQuotientSystem B S hS X.obj X.property 𝓘 F ⋙ chartZariskiModule B S hS X A :=
+      adicQuotientSystem B S hS X.1 X.2 𝓘 F ⋙ chartZariskiModule B S hS X A :=
   NatTrans.ofOpSequence (fun n => chartAdicQuotientGenHom B S hS A 𝓘 K hK F hF n) (fun n => by
     change _ = chartAdicQuotientGenHom B S hS A 𝓘 K hK F hF (n + 1) ≫
       (chartZariskiModule B S hS X A).map
-        ((adicQuotientSystem B S hS X.obj X.property 𝓘 F).map (homOfLE (Nat.le_add_right n 1)).op)
+        ((adicQuotientSystem B S hS X.1 X.2 𝓘 F).map (homOfLE (Nat.le_add_right n 1)).op)
     rw [adicQuotientSystem_map_succ]
     exact (chartAdicQuotientGenHom_transition B S hS A 𝓘 K hK F hF n).symm)
 

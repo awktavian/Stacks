@@ -99,10 +99,10 @@ private theorem existsUnique_aeval_eq_zero_of_isTerminal (A : Type u) [CommRing 
   let h : T ⟶ R := hR.from T
   have hhi : i ≫ h = 𝟙 R := hR.hom_ext _ _
   have hrestrict (r : (R.obj : Type u)) :
-      h.hom.hom (algebraMap (R.obj : Type u) S r) = r := by
-    simpa [i, iAlg] using show h.hom.hom (i.hom.hom r) = r from congrArg (fun f : R ⟶ R => f r) hhi
+      h.1.hom (algebraMap (R.obj : Type u) S r) = r := by
+    simpa [i, iAlg] using show h.1.hom (i.1.hom r) = r from congrArg (fun f : R ⟶ R => f r) hhi
   let gR : S →ₐ[(R.obj : Type u)] (R.obj : Type u) :=
-    { h.hom.hom.toRingHom with commutes' := hrestrict }
+    { h.1.hom.toRingHom with commutes' := hrestrict }
   let a : (R.obj : Type u) := gR q
   have hroot : ∀ z ∈ I, Polynomial.aeval a z = 0 := fun z hz => by
     have hq : Polynomial.aeval q = Ideal.Quotient.mkₐ (R.obj : Type u) I :=
@@ -125,7 +125,7 @@ private theorem existsUnique_aeval_eq_zero_of_isTerminal (A : Type u) [CommRing 
     exact h.trans (Polynomial.aeval_X b)
   have hea : e q = a := by
     simpa [eSub, a, gR] using
-      show eSub.hom.hom q = h.hom.hom q from congrArg (fun k : T ⟶ R => k q) heh
+      show eSub.1.hom q = h.1.hom q from congrArg (fun k : T ⟶ R => k q) heh
   exact heval.symm.trans hea
 
 /-- In a terminal object of a full subcategory of `CommAlgCat A` which contains the square-cube
@@ -191,13 +191,13 @@ theorem isIso_toAbsoluteWeakNormalization_iff_isAbsolutelyWeaklyNormalRing
   let T := absoluteWeakNormalizationCandidate_isTerminal A
   let X : AbsoluteWeakNormalizationCategory A := ⟨CommAlgCat.of A B, huniv⟩
   let f := T.from X
-  change IsIso f ↔ IsAbsolutelyWeaklyNormalRing B
+  show IsIso f ↔ IsAbsolutelyWeaklyNormalRing B
   refine ⟨fun _ => isAbsolutelyWeaklyNormalRing_of_isTerminal A X
     (IsTerminal.ofIso T (asIso f).symm), fun hB => ?_⟩
   · let R := absoluteWeakNormalizationCandidate A
     have hR : IsAbsolutelyWeaklyNormalRing (R.obj : Type u) :=
       isAbsolutelyWeaklyNormalRing_of_isTerminal A R T
-    let fRing : B →+* (R.obj : Type u) := f.hom.hom.toRingHom
+    let fRing : B →+* (R.obj : Type u) := f.1.hom.toRingHom
     have hcomp : Spec.map (CommRingCat.ofHom fRing) ≫
         Spec.map (CommRingCat.ofHom (algebraMap A B)) =
         Spec.map (CommRingCat.ofHom (algebraMap A (R.obj : Type u))) := by
@@ -281,7 +281,7 @@ theorem isIso_toAbsoluteWeakNormalization_iff_isAbsolutelyWeaklyNormalRing
             (huniqR (fRing a) ⟨hfa_pow.symm, hfa_mul.symm⟩).symm
         exact hb (hb_eq ▸ RingHom.mem_range_self fRing a)
     let eFull : X ≅ R := (IsAbsoluteWeakNormalizationCandidate A).isoMk
-      (CommAlgCat.isoMk (AlgEquiv.ofBijective f.hom.hom ⟨hinj, hsurj⟩))
+      (CommAlgCat.isoMk (AlgEquiv.ofBijective f.1.hom ⟨hinj, hsurj⟩))
     have hfEq : f = eFull.hom := T.hom_ext _ _
     rw [hfEq]
     infer_instance

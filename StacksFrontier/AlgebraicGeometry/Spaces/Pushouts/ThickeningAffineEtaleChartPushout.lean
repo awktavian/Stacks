@@ -67,7 +67,7 @@ theorem isPushout_toScheme_of_isFlat (hatlas : HasThickeningAffineAtlases B S hS
   obtain ⟨Epo, aY, bY, qm, hpush, hqm, hqmS, hqmE, haX', hbYc⟩ :=
     exists_pushout_chart_of_thickeningAffineAtlas B S hS A hi
   let eE := hpush.isoIsPushout _ _ hE
-  let eP : Epo.obj ≅ E.obj :=
+  let eP : Epo.1 ≅ E.1 :=
     { hom := eE.hom.hom
       inv := eE.inv.hom
       hom_inv_id := congrArg (fun φ => φ.hom) eE.hom_inv_id
@@ -81,15 +81,15 @@ theorem isPushout_toScheme_of_isFlat (hatlas : HasThickeningAffineAtlases B S hS
       (by simp)
   have haX'' : IsPullback (yoneda.map A.a) A.p' (qm ≫ eP.hom) a.hom :=
     haX'.of_iso (Iso.refl _) (Iso.refl _) (Iso.refl _) eP (by simp) (by simp) (by simp)
-      (hinl.trans (Category.id_comp _).symm)
+      (by simpa using hinl)
   have hbY'' : IsPullback (yoneda.map A.b) A.q (qm ≫ eP.hom) b.hom :=
     hbYc.of_iso (Iso.refl _) (Iso.refl _) (Iso.refl _) eP (by simp) (by simp) (by simp)
-      (hinr.trans (Category.id_comp _).symm)
+      (by simpa using hinr)
   have hback : i.hom ≫ a.hom = f.hom ≫ b.hom := by
     simpa only [ObjectProperty.FullSubcategory.comp_hom] using congrArg (fun φ => φ.hom) hE.w
   have hsides' : (schemeSpaceMap jY).hom ≫ (schemeSpaceMap cY).hom =
       (schemeSpaceMap jX').hom ≫ (schemeSpaceMap cX').hom := by
-    change yoneda.map jY ≫ yoneda.map cY = yoneda.map jX' ≫ yoneda.map cX'
+    show yoneda.map jY ≫ yoneda.map cY = yoneda.map jX' ≫ yoneda.map cX'
     rw [← Functor.map_comp, ← Functor.map_comp, hsides]
   have hWpush : IsPushout (schemeSpaceMap jX') (schemeSpaceMap jY) (schemeSpaceMap cX')
       (schemeSpaceMap cY) :=

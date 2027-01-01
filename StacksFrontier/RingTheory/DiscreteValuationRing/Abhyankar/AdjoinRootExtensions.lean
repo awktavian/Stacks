@@ -42,7 +42,7 @@ private theorem etale_adjoinRoot_of_monic_of_separable
       g := 1
       cond := ⟨b, a, 0, by simpa [mul_comm, add_comm] using hab⟩ }
   have hunit : IsUnit (AdjoinRoot.mk f P.g) := by
-    change IsUnit (AdjoinRoot.mk f 1)
+    show IsUnit (AdjoinRoot.mk f 1)
     simp
   let : IsLocalization.Away (AdjoinRoot.mk f P.g) (AdjoinRoot f) :=
     IsLocalization.away_of_isUnit_of_bijective _ hunit Function.bijective_id
@@ -89,13 +89,14 @@ private theorem isIntegrallyClosedIn_tensorProduct_of_smooth
     have hmem : (TensorProduct.toIntegralClosure R S B z : S ⊗[R] B) ∈
         (⊥ : Subalgebra S (S ⊗[R] B)) := by
       clear hz
-      induction z using TensorProduct.inductionOn with
+      induction z using TensorProduct.induction_on with
+      | zero => simp
       | tmul s b =>
-        obtain ⟨r, hr⟩ := IsIntegrallyClosedIn.algebraMap_eq_of_integral b.property
-        change s ⊗ₜ[R] (b : B) ∈ (⊥ : Subalgebra S (S ⊗[R] B))
+        obtain ⟨r, hr⟩ := IsIntegrallyClosedIn.algebraMap_eq_of_integral b.2
+        show s ⊗ₜ[R] (b : B) ∈ (⊥ : Subalgebra S (S ⊗[R] B))
         rw [← hr]
         refine ⟨s * algebraMap R S r, ?_⟩
-        change (s * algebraMap R S r) ⊗ₜ[R] 1 = s ⊗ₜ[R] algebraMap R B r
+        show (s * algebraMap R S r) ⊗ₜ[R] 1 = s ⊗ₜ[R] algebraMap R B r
         simpa [Algebra.smul_def, mul_comm] using
           (TensorProduct.smul_tmul r s (1 : B))
       | add z w hz hw => simpa only [map_add, AddMemClass.coe_add] using
@@ -164,24 +165,24 @@ private theorem exists_adjoinRoot_X_pow_sub_C_mul_pow_equiv
       (algebraMap R _ (↑c⁻¹ : R) * AdjoinRoot.root f) (by
         simp only [g, eval₂_sub, eval₂_pow, eval₂_X, eval₂_C, mul_pow]
         rw [adjoinRoot_root_X_pow_sub_C_pow]
-        change (algebraMap R (AdjoinRoot f) (↑c⁻¹ : R)) ^ n *
+        show (algebraMap R (AdjoinRoot f) (↑c⁻¹ : R)) ^ n *
           algebraMap R (AdjoinRoot f) ((c : R) ^ n * a) - algebraMap R _ a = 0
         rw [← map_pow, ← map_mul]
         simp [← mul_assoc, ← mul_pow])
   have hφψ : φ.comp ψ = AlgHom.id R _ := by
     apply AdjoinRoot.algHom_ext
-    change φ (ψ (AdjoinRoot.root g)) = AdjoinRoot.root g
+    show φ (ψ (AdjoinRoot.root g)) = AdjoinRoot.root g
     simp only [φ, ψ, AdjoinRoot.liftAlgHom_root, map_mul, AlgHom.commutes]
     rw [← mul_assoc, ← map_mul]
     simp
   have hψφ : ψ.comp φ = AlgHom.id R _ := by
     apply AdjoinRoot.algHom_ext
-    change ψ (φ (AdjoinRoot.root f)) = AdjoinRoot.root f
+    show ψ (φ (AdjoinRoot.root f)) = AdjoinRoot.root f
     simp only [φ, ψ, AdjoinRoot.liftAlgHom_root, map_mul, AlgHom.commutes]
     rw [← mul_assoc, ← map_mul]
     simp
   refine ⟨AlgEquiv.ofAlgHom φ ψ hφψ hψφ, ?_⟩
-  change φ (AdjoinRoot.root f) = _
+  show φ (AdjoinRoot.root f) = _
   exact AdjoinRoot.liftAlgHom_root _ _ _ _
 
 private theorem exists_quotNilradical_algEquiv_pi_fields
@@ -279,7 +280,7 @@ private theorem exists_integralClosure_pi_equiv
     ∃ e : integralClosure R (∀ i, S i) ≃ₐ[R] ∀ i, integralClosure R (S i),
       ∀ x i, (e x i : S i) = (x : ∀ i, S i) i := by
   let φ : integralClosure R (∀ i, S i) →ₐ[R] ∀ i, integralClosure R (S i) :=
-    { toFun := fun x i ↦ ⟨x.val i, (isIntegral_pi_iff_of_finite R x.val).mp x.property i⟩
+    { toFun := fun x i ↦ ⟨x.1 i, (isIntegral_pi_iff_of_finite R x.1).mp x.2 i⟩
       map_one' := rfl
       map_mul' := fun _ _ ↦ rfl
       map_zero' := rfl
@@ -291,7 +292,7 @@ private theorem exists_integralClosure_pi_equiv
     funext i
     exact congrArg Subtype.val (congrFun h i)
   · intro x
-    exact ⟨⟨fun i ↦ (x i).val, (isIntegral_pi_iff_of_finite R _).mpr fun i ↦ (x i).property⟩, rfl⟩
+    exact ⟨⟨fun i ↦ (x i).1, (isIntegral_pi_iff_of_finite R _).mpr fun i ↦ (x i).2⟩, rfl⟩
 
 theorem exists_integralClosure_hom
     (A B K L : Type*) [CommRing A] [CommRing B] [CommRing K] [CommRing L]
@@ -304,11 +305,11 @@ theorem exists_integralClosure_hom
         algebraMap B (integralClosure B L) (algebraMap A B z)) := by
   let g := (IsScalarTower.toAlgHom A K L).comp (integralClosure A K).val
   let f : integralClosure A K →ₐ[A] (integralClosure B L).restrictScalars A :=
-    g.codRestrict _ fun x ↦ (x.property.map (IsScalarTower.toAlgHom A K L)).tower_top
+    g.codRestrict _ fun x ↦ (x.2.map (IsScalarTower.toAlgHom A K L)).tower_top
   refine ⟨f.toRingHom, fun _ ↦ rfl, ?_⟩
   intro z
   apply Subtype.ext
-  change algebraMap K L (algebraMap A K z) = algebraMap B L (algebraMap A B z)
+  show algebraMap K L (algebraMap A K z) = algebraMap B L (algebraMap A B z)
   rw [← IsScalarTower.algebraMap_apply A K L, ← IsScalarTower.algebraMap_apply A B L]
 
 theorem exists_injective_localRingHom
@@ -393,7 +394,7 @@ theorem exists_tensorProduct_quotNilradical_equiv_pi_fields
   let (i : Fin n) : Algebra K₁ (E i) :=
     ((algebraMap T (E i)).comp Algebra.TensorProduct.includeRight.toRingHom).toAlgebra
   let (i : Fin n) : IsScalarTower K K₁ (E i) := .of_algebraMap_eq fun k ↦ by
-    change algebraMap K (E i) k = algebraMap T (E i)
+    show algebraMap K (E i) k = algebraMap T (E i)
       (Algebra.TensorProduct.includeRight (algebraMap K K₁ k))
     rw [AlgHom.commutes, ← IsScalarTower.algebraMap_apply K T (E i)]
   refine ⟨n, E, hE, inferInstance, hLE, inferInstance, inferInstance, inferInstance,
@@ -439,17 +440,17 @@ private theorem formallySmooth_integralClosure_of_surjective
   exact Algebra.FormallySmooth.of_equiv
     (Ideal.quotientKerAlgEquivOfSurjective hf).mapIntegralClosure
 
-private theorem isTranscendentalSeparable_of_surjective_base
+private theorem isSeparableExtension_of_surjective_base
     (k K L : Type*) [Field k] [Field K] [Field L]
     [Algebra k K] [Algebra k L] [Algebra K L] [IsScalarTower k K L]
-    [Algebra.IsTranscendentalSeparable k L]
+    [Algebra.IsSeparableExtension k L]
     (h : Function.Surjective (algebraMap k K)) :
-    Algebra.IsTranscendentalSeparable K L := by
+    Algebra.IsSeparableExtension K L := by
   let : Algebra.FormallySmooth k L :=
-    (Algebra.FormallySmooth.iff_isTranscendentalSeparable k L).mpr inferInstance
+    (Algebra.FormallySmooth.iff_isSeparableExtension k L).mpr inferInstance
   let : Algebra.FormallyUnramified k K :=
     Algebra.FormallyUnramified.of_surjective (Algebra.ofId k K) h
-  exact (Algebra.FormallySmooth.iff_isTranscendentalSeparable K L).mp
+  exact (Algebra.FormallySmooth.iff_isSeparableExtension K L).mp
     (Algebra.FormallySmooth.of_restrictScalars k K L)
 
 theorem formallySmoothNAdic_of_ramificationIndex_eq
@@ -464,7 +465,7 @@ theorem formallySmoothNAdic_of_ramificationIndex_eq
     [IsExtension B D] [IsExtension C D]
     [IsExtension A D]
     (he : ramificationIndex A B = ramificationIndex A C)
-    [Algebra.IsTranscendentalSeparable (IsLocalRing.ResidueField A) (IsLocalRing.ResidueField B)]
+    [Algebra.IsSeparableExtension (IsLocalRing.ResidueField A) (IsLocalRing.ResidueField B)]
     (hres : Function.Surjective
       (algebraMap (IsLocalRing.ResidueField A) (IsLocalRing.ResidueField C)))
     (hBD : RingHom.FormallySmoothNAdic.{max v z} (algebraMap B D)
@@ -472,8 +473,8 @@ theorem formallySmoothNAdic_of_ramificationIndex_eq
     RingHom.FormallySmoothNAdic.{max w z} (algebraMap C D)
       (IsLocalRing.maximalIdeal D) := by
   obtain ⟨heBD, hsBD⟩ :=
-    (formallySmooth_iff_weaklyUnramified_and_isTranscendentalSeparable B D).mp hBD
-  apply (formallySmooth_iff_weaklyUnramified_and_isTranscendentalSeparable C D).mpr
+    (formallySmooth_iff_weaklyUnramified_and_isSeparableExtension B D).mp hBD
+  apply (formallySmooth_iff_weaklyUnramified_and_isSeparableExtension C D).mpr
   constructor
   · have h₁ := (ramificationIdx_and_inertiaDeg_tower A B D).1
     have h₂ := (ramificationIdx_and_inertiaDeg_tower A C D).1
@@ -481,16 +482,16 @@ theorem formallySmoothNAdic_of_ramificationIndex_eq
     rw [ramificationIndex_eq_ramificationIdx] at heBD
     rw [ramificationIndex_eq_ramificationIdx A B,
       ramificationIndex_eq_ramificationIdx A C] at he
-    change ramificationIndex C D = 1
+    show ramificationIndex C D = 1
     rw [ramificationIndex_eq_ramificationIdx]
     have hpos := (ramificationIndex_characterization A C).1
     rw [ramificationIndex_eq_ramificationIdx] at hpos
     rw [heBD, mul_one, he] at h₁
     nlinarith
   · let := hsBD
-    let := isTranscendentalSeparable_trans (IsLocalRing.ResidueField A)
+    let := isSeparableExtension_trans (IsLocalRing.ResidueField A)
       (IsLocalRing.ResidueField B) (IsLocalRing.ResidueField D)
-    exact isTranscendentalSeparable_of_surjective_base (IsLocalRing.ResidueField A)
+    exact isSeparableExtension_of_surjective_base (IsLocalRing.ResidueField A)
       (IsLocalRing.ResidueField C) (IsLocalRing.ResidueField D) hres
 
 private theorem formallyEtale_integralClosure_of_surjective
@@ -542,9 +543,9 @@ private theorem formallyEtale_integralClosure_adjoinRoot_factor
   obtain ⟨_, _, _⟩ := isArtinianRing_isReduced_etale_integralClosure_adjoinRoot b c hn hunit
   exact formallyEtale_integralClosure_of_surjective (f.restrictScalars R) hf
 
-theorem isTranscendentalSeparable_of_ringChar_eq_zero
+theorem isSeparableExtension_of_ringChar_eq_zero
     (k K : Type*) [Field k] [Field K] [Algebra k K]
-    (h : ringChar k = 0) : Algebra.IsTranscendentalSeparable k K := by
+    (h : ringChar k = 0) : Algebra.IsSeparableExtension k K := by
   let : CharP k 0 := h ▸ inferInstanceAs (CharP k (ringChar k))
   let : CharZero k := CharP.charP_to_charZero k
   refine ⟨fun F _ ↦ ⟨?_⟩⟩
@@ -574,7 +575,7 @@ theorem exists_surjective_tensorProduct_projection
   intro x
   obtain ⟨t, ht⟩ := Ideal.Quotient.mk_surjective (e.symm (Pi.single i x))
   refine ⟨t, ?_⟩
-  change e (Ideal.Quotient.mk _ t) i = x
+  show e (Ideal.Quotient.mk _ t) i = x
   rw [ht, e.apply_symm_apply]
   exact Pi.single_eq_same i x
 

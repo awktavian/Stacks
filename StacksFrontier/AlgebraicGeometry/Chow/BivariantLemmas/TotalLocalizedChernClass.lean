@@ -86,9 +86,9 @@ def LocalizedChernSituation.ofLe (T : LocalizedChernSituation.{u}) {q : ℕ} (hq
 
 variable (T : LocalizedChernSituation.{u}) (G : GysinSystem T.base)
   (c : (i : {i : ℤ // 0 ≤ i}) →
-    BivariantClass T.base G T.a T.a (𝟙 T.X) (Category.id_comp T.a) i.val)
+    BivariantClass T.base G T.a T.a (𝟙 T.X) (Category.id_comp T.a) i.1)
   (cloc : (i : {i : ℤ // (T.p : ℤ) ≤ i}) →
-    BivariantClass T.base G (T.i ≫ T.a) T.a T.i rfl i.val)
+    BivariantClass T.base G (T.i ≫ T.a) T.a T.i rfl i.1)
 
 /-- **Stacks 0FBC.** The total localized Chern class
 
@@ -100,7 +100,7 @@ is the localized Chern class `cloc i`, and whose components in the negative degr
 @[stacks 0FBC]
 def totalLocalizedChernClass :
     localizedBivariantGrading T.base G (T.i ≫ T.a) T.a T.i rfl T.p :=
-  ⟨fun i => if h : 0 ≤ i.val then c ⟨i.val, h⟩ else 0, cloc⟩
+  ⟨fun i => if h : 0 ≤ i.1 then c ⟨i.1, h⟩ else 0, cloc⟩
 
 /-- In a degree `0 ≤ i < p` the component of `c⁽ᵖ⁾(Z ⟶ X, E)` is the ordinary Chern class
 `c_i(E)` of `E`; in degree `0` that is `c₀(E) = 1`. -/

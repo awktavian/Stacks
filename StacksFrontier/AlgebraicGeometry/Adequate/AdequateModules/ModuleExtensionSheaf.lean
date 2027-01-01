@@ -155,30 +155,30 @@ public theorem exists_refinement_isSheafFor
   classical
   have hpush := Functor.mem_restrictedTopology_iff.mp hSv
   have haff : (affineSpecOver B A (𝟙 (Spec A))).obj X ∈ B.affineObjects := by
-    change IsAffine (Spec (CommRingCat.of (X.unop.obj : Type u)))
+    show IsAffine (Spec (CommRingCat.of (X.unop.obj : Type u)))
     infer_instance
   obtain ⟨E, hE, hle⟩ := B.affineCovCofinal _ haff _ hpush
   obtain ⟨-, hfin, hXaff, hprop, hsurjE⟩ := hE
   choose Yalg hYalg using fun i => exists_siteAlgebra_iso_of_isAffine B (hXaff i)
   choose q hq using fun i =>
-    (affineSpecOver B A (𝟙 (Spec A))).map_surjective ((hYalg i).some.hom ≫ E.val.f i)
-  have hfac : ∀ i, E.val.f i =
+    (affineSpecOver B A (𝟙 (Spec A))).map_surjective ((hYalg i).some.hom ≫ E.1.f i)
+  have hfac : ∀ i, E.1.f i =
       (hYalg i).some.inv ≫ (affineSpecOver B A (𝟙 (Spec A))).map (q i) := fun i => by
     rw [hq i, Iso.inv_hom_id_assoc]
   refine ⟨Presieve.ofArrows (fun i => op (Yalg i)) q, ?_, ?_, ?_⟩
   · rintro Z f ⟨i⟩
     refine arrows_of_functorPushforward (affineSpecOver B A (𝟙 (Spec A))) Sv (q i) ?_
     rw [hq i]
-    exact (Sv.functorPushforward _).downward_closed (hle _ (E.val.sieve₀_f i)) (hYalg i).some.hom
+    exact (Sv.functorPushforward _).downward_closed (hle _ (E.1.sieve₀_f i)) (hYalg i).some.hom
   · refine Functor.mem_restrictedTopology_iff.mpr ?_
-    refine B.topology.superset_covering ?_ E.property
+    refine B.topology.superset_covering ?_ E.2
     rintro Z f ⟨W, g, h, ⟨i⟩, rfl⟩
     have h1 : (Sieve.functorPushforward (affineSpecOver B A (𝟙 (Spec A)))
         (Sieve.generate (Presieve.ofArrows (fun i => op (Yalg i)) q))).arrows
           ((affineSpecOver B A (𝟙 (Spec A))).map (q i)) :=
       Presieve.image_mem_functorPushforward _ _
         ⟨_, 𝟙 _, q i, Presieve.ofArrows.mk i, (Category.id_comp _).symm⟩
-    have h2 : g ≫ E.val.f i =
+    have h2 : g ≫ E.1.f i =
         (g ≫ (hYalg i).some.inv) ≫ (affineSpecOver B A (𝟙 (Spec A))).map (q i) := by
       rw [Category.assoc, ← hfac i]
     rw [h2]
@@ -190,7 +190,7 @@ public theorem exists_refinement_isSheafFor
     have hschemeflat : ∀ i,
         Flat (B.toOver.map ((affineSpecOver B A (𝟙 (Spec A))).map (q i))).left := by
       intro i
-      have hEi : Flat (B.toOver.map (E.val.f i)).left := by
+      have hEi : Flat (B.toOver.map (E.1.f i)).left := by
         have h := hprop i
         cases τ with
         | syntomic => exact AlgebraicGeometry.flat h
@@ -263,9 +263,9 @@ public theorem isSheaf_siteModuleExtension (M : ModuleCat.{max u m} (A : Type u)
       ((siteModuleExtension (P := schemeSizeBelow B.cutoff) M).presheaf ⋙
         forget AddCommGrpCat.{max u m}).map (c ≫ r).op a := fun a => by
     rw [hgf]
-    exact (Functor.map_comp_apply _ _ _ _).symm
+    exact (FunctorToTypes.map_comp_apply _ _ _ _).symm
   rw [h1 t, show ((c ≫ r).op : op X ⟶ op W) = r.op ≫ c.op from rfl,
-    Functor.map_comp_apply, ht r hr]
+    FunctorToTypes.map_comp_apply, ht r hr]
   exact (hx g c hf (hR₁le hr) hgf.symm).symm
 
 end Refinement

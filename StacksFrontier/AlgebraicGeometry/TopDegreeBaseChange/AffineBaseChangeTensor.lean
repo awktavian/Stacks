@@ -212,10 +212,7 @@ theorem sheafTensor_uncurry_map_id_left (F : X₁.Modules) {G G' : X₁.Modules}
 
 /-- The two spellings of the inverse right unitor `F ⟶ F ⊗ 𝒪` agree. -/
 theorem tensorUnitInv_eq_tensorSheafUnitRightIso_inv (F : X₁.Modules) :
-    tensorUnitInv F = (Stacks.RingedSpace.tensorSheafUnitRightIso X₁.toRingedSpace F).inv := by
-  ext W a
-  exact (tensorUnitInv_app_apply F (op W) a).trans
-    (Stacks.RingedSpace.tensorSheafUnitRightIso_inv_app_tensorSheafUnit _ F (op W) a).symm
+    tensorUnitInv F = (Stacks.RingedSpace.tensorSheafUnitRightIso X₁.toRingedSpace F).inv := rfl
 
 /-- `unitGlobalSection` is natural in the module. -/
 theorem unitGlobalSection_naturality {G G' : Y₁.Modules} (φ : G ⟶ G') (s : Γ(G, ⊤)) :
@@ -231,7 +228,7 @@ theorem unitToPushforwardUnit_sectionScalar_one (r : Γ(Y₂, ⊤)) :
           (1 : ↑(Y₁.presheaf.obj (op ⊤)))) =
       (show Γ((Scheme.Modules.pushforward a).obj (Scheme.unitModule Y₂), ⊤) from
           (Y₂.presheaf.map (a ⁻¹ᵁ ⊤).leTop.op).hom r) := by
-  change (Y₂.presheaf.map (a ⁻¹ᵁ ⊤).leTop.op).hom r * (a.app ⊤).hom 1 = _
+  show (Y₂.presheaf.map (a ⁻¹ᵁ ⊤).leTop.op).hom r * (a.app ⊤).hom 1 = _
   rw [map_one, mul_one]
 
 /-- **Tensoring with the pullback of a global function, followed by the projection formula, is
@@ -293,7 +290,6 @@ theorem tensorGlobalSection_comp_pushforwardPullbackTensorIsoRight (hsq : IsPull
     ((sheafTensor_uncurry_map_id_left F ((Scheme.Modules.pullbackUnitIso f₁).inv ≫
       (Scheme.Modules.pullback f₁).map (Scheme.Modules.unitToPushforwardUnit a))).trans
       (Functor.map_comp _ _ _))).symm.trans hunit
-  rw [← tensorUnitInv_eq_tensorSheafUnitRightIso_inv] at hunit'
   refine (congrArg (· ≫ (pushforwardPullbackTensorIsoRight f₁ a' b a hsq F hF).hom) e2).trans ?_
   refine (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) hnat').trans
     ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ _) ?_)))
@@ -317,14 +313,14 @@ theorem rightDerivedPlus_pushforward_map_sectionScalar_appTop {X Y : Scheme.{u}}
 /-- Multiplication by a global function, on global sections. -/
 theorem sectionScalar_app_top {X : Scheme.{u}} (r : Γ(X, ⊤)) (M : X.Modules) (x : Γ(M, ⊤)) :
     Scheme.Modules.Hom.app (sectionScalar X r M) ⊤ x = r • x := by
-  change (X.presheaf.map (⊤ : X.Opens).leTop.op).hom r • x = r • x
+  show (X.presheaf.map (⊤ : X.Opens).leTop.op).hom r • x = r • x
   rw [show (⊤ : X.Opens).leTop = 𝟙 _ from rfl, op_id, CategoryTheory.Functor.map_id]
   rfl
 
 /-- Restricting a global section to the top open does nothing. -/
 theorem globalRestrict_top {X : Scheme.{u}} (G : X.Modules) (s : Γ(G, ⊤)) :
     globalRestrict G s ⊤ = s := by
-  change G.presheaf.map (homOfLE le_top).op s = s
+  show G.presheaf.map (homOfLE le_top).op s = s
   rw [show (homOfLE le_top : (⊤ : X.Opens) ⟶ ⊤) = 𝟙 _ from rfl, op_id,
     CategoryTheory.Functor.map_id]
   rfl

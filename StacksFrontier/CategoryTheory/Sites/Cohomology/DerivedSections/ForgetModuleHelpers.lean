@@ -8,7 +8,6 @@ public import StacksFrontier.Algebra.Homology.DerivedCategory.RightDerivedFuncto
 public import StacksFrontier.Algebra.Homology.DerivedCategory.DerivedFunctorsOnDerivedCategories
 public import StacksFrontier.CategoryTheory.Sites.GlobalSections.ModuleCohomologyComparison
 public import StacksFrontier.CategoryTheory.Localization.HomBijective
-public import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 
 /-!
 # Extension of scalars and torsion-free resolutions, for forgetting the module structure

@@ -71,6 +71,8 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+
 /-- A zero module is finite locally free only of rank `0` over a nontrivial ring. -/
 theorem Module.IsFiniteLocallyFreeOfRank.eq_zero_of_subsingleton {R : Type*} [CommRing R]
     [Nontrivial R] {M : Type*} [AddCommGroup M] [Module R M] [Subsingleton M] {r : ℕ}
@@ -80,7 +82,7 @@ theorem Module.IsFiniteLocallyFreeOfRank.eq_zero_of_subsingleton {R : Type*} [Co
   by_contra hr
   have e : M ≃ₗ[R] (Fin 0 → R) := LinearEquiv.ofSubsingleton _ _
   have hfit := fittingIdeal_eq_of_linearEquiv e (r - 1)
-  rw [fittingIdeal_fin_eq_bot_or_top, ite_eq_right (by omega),
+  rw [fittingIdeal_fin_eq_bot_or_top, if_neg (by omega),
     show ((r - 1 : ℕ) : ℤ) = (r : ℤ) - 1 by omega, hbot] at hfit
   exact bot_ne_top hfit
 
@@ -120,7 +122,7 @@ theorem AffineChart.isFiniteLocallyFreeOfRank_homology (C : AffineChart (ofPerfe
         ((HomologicalComplex.homologyFunctor (ModuleCat Γ(X, C.U)) (ComplexShape.up ℤ) j).obj
           C.complex.toCochainComplex)) (r j) :=
     Scheme.Modules.isFiniteLocallyFreeOfRankSheaf_of_iso (AffineChart.chartHomologyIso C j) h₂
-  have h₄ := Scheme.Modules.isFiniteLocallyFreeOfRank_of_restrict_isIso C.U.property.isoSpec.hom
+  have h₄ := Scheme.Modules.isFiniteLocallyFreeOfRank_of_restrict_isIso C.U.2.isoSpec.hom
     ((Scheme.Modules.isFiniteLocallyFreeOfRank_iff _ (r j)).2 h₃)
   exact (Stacks.Modules.tilde_isFiniteLocallyFreeOfRank_iff_module (R := Γ(X, C.U))
     (M := C.complex.toCochainComplex.homology j) (r j)).1
@@ -175,15 +177,14 @@ theorem chartFittingIdeal_alternatingRankSum_sub_one_eq_bot
   refine Stacks.StrictTransformFittingRank.ideal_eq_bot_of_comap_eq_bot U.ι _ ?_
   let ι := {C : AffineChart (ofPerfect X E hE) // (C.U : X.Opens) ≤ U}
   let W : ι → U.toScheme.affineOpens := fun C =>
-    ⟨U.ι ⁻¹ᵁ (C.val.U : X.Opens), C.val.U.property.preimage_of_isOpenImmersion U.ι
-      (by rw [Scheme.Opens.opensRange_ι]; exact C.property)⟩
+    ⟨U.ι ⁻¹ᵁ (C.1.U : X.Opens), C.1.U.2.preimage_of_isOpenImmersion U.ι
+      (by rw [Scheme.Opens.opensRange_ι]; exact C.2)⟩
   refine le_bot_iff.mp (Scheme.IdealSheafData.le_of_iSup_eq_top W ?_ fun C => ?_)
   · refine top_le_iff.mp fun y _ => ?_
-    obtain ⟨C, hy, hCU⟩ := exists_affineChart_ofPerfect hE (U.ι y) U y.property
+    obtain ⟨C, hy, hCU⟩ := exists_affineChart_ofPerfect hE (U.ι y) U y.2
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨C, hCU⟩, hy⟩
-  · rw [Stacks.IdealSheaf.ideal_comap_appLE _ U.ι C.val.U (W C) le_rfl,
-      ideal_chartFittingIdeal_self,
-          (C.val.fittingMinorIdeal_eq_top_and_eq_bot hE hrank C.property hm i).2,
+  · rw [Stacks.IdealSheaf.ideal_comap_appLE _ U.ι C.1.U (W C) le_rfl,
+      ideal_chartFittingIdeal_self, (C.1.fittingMinorIdeal_eq_top_and_eq_bot hE hrank C.2 hm i).2,
       Ideal.map_bot]
     exact bot_le
 
@@ -240,13 +241,13 @@ theorem AffineChart.exists_finset_fittingMinorIdeal_eq_top
   rw [Finset.mem_Icc, not_and_or, not_le, not_le] at hi
   rcases hi with hi | hi
   · obtain ⟨p⟩ : Nonempty (PrimeSpectrum Γ(X, C.U)) := inferInstance
-    have hxC : C.U.property.fromSpec p ∈ (C.U : X.Opens) := by
-      rw [← SetLike.mem_coe, ← C.U.property.range_fromSpec]
+    have hxC : C.U.2.fromSpec p ∈ (C.U : X.Opens) := by
+      rw [← SetLike.mem_coe, ← C.U.2.range_fromSpec]
       exact ⟨p, rfl⟩
     obtain ⟨y, hyC, hyU⟩ := (dense_of_isSchemeTheoreticallyDense U hU).inter_open_nonempty
       (C.U : Set X) (C.U : X.Opens).isOpen ⟨_, hxC⟩
     obtain ⟨D, hyD, hDle⟩ := exists_affineChart_ofPerfect hE y (C.U ⊓ U) ⟨hyC, hyU⟩
-    have hntD := nontrivial_sections_of_mem D.U.property hyD
+    have hntD := nontrivial_sections_of_mem D.U.2 hyD
     have hmap := AffineChart.map_fittingMinorIdeal_eq C D (hDle.trans inf_le_left) i
       (alternatingRankSum r m i)
     rw [(D.fittingMinorIdeal_eq_top_and_eq_bot hE hrank (hDle.trans inf_le_right) hm i).1] at hmap
@@ -347,7 +348,7 @@ theorem isEffectiveCartierDivisor_comap_fittingIdealOfRanks {m : ℤ}
 /-- The empty divisor pulls back along any morphism. -/
 theorem isPullbackDefined_ofPerfect {Y : Scheme.{u}} (f : Y ⟶ X) :
     Stacks.Divisors.IsPullbackDefined f (ofPerfect X E hE).D := by
-  change Stacks.Divisors.IsEffectiveCartierDivisor ((⊤ : X.IdealSheafData).comap f)
+  show Stacks.Divisors.IsEffectiveCartierDivisor ((⊤ : X.IdealSheafData).comap f)
   rw [Scheme.IdealSheafData.comap_top]
   exact Stacks.Divisors.isEffectiveCartierDivisor_top
 
@@ -361,7 +362,7 @@ theorem exists_affineChart_pullback_fittingMinorIdeal
     (y : blowUp (fittingIdealProdOfRanks hE r m hlf)) :
     ∃ C : AffineChart ((ofPerfect X E hE).pullback
         (blowUpToBase (fittingIdealProdOfRanks hE r m hlf)) (isPullbackDefined_ofPerfect hE _)),
-      y ∈ C.U.val ∧
+      y ∈ C.U.1 ∧
       (∀ i, ∃ g, IsRegular g ∧
         C.complex.fittingMinorIdeal i (alternatingRankSum r m i) = Ideal.span {g}) ∧
       (∀ i, C.complex.fittingMinorIdeal i (alternatingRankSum r m i - 1) = ⊥) ∧
@@ -384,7 +385,7 @@ theorem exists_affineChart_pullback_fittingMinorIdeal
   have hVW : ∀ i ∈ T, V ≤ W i := fun i hi =>
     hVN.trans (inf_le_right.trans (iInf_le (fun i : T => W i) ⟨i, hi⟩))
   let C'' := C.pullback b (isPullbackDefined_ofPerfect hE b) ⟨V, hV⟩ hVC
-  have hnt := nontrivial_sections_of_mem C.U.property hx
+  have hnt := nontrivial_sections_of_mem C.U.2 hx
   have hfit : ∀ i k : ℤ, C''.complex.fittingMinorIdeal i k =
       Ideal.map (b.appLE (C.U : X.Opens) V hVC).hom (C.complex.fittingMinorIdeal i k) :=
     fun i k => (BoundedComplex.map_fittingMinorIdeal _ C.complex i k).symm
@@ -439,7 +440,7 @@ theorem isPerfect_and_hasTorAmplitude_homology_pullback
         ρ j + 1 by simp only [ρ]; omega] at h
   obtain ⟨T, hT, h₁, h₂, h₃, h₄, ⟨e⟩⟩ :=
     C.complex.exists_shortExact_homology_of_minorIdeal ρ g hg hρ hρ' i
-  exact ⟨C.U.val, hyC, AffineChart.isPerfect_and_hasTorAmplitude_restrict_homology C i T hT e⟩
+  exact ⟨C.U.1, hyC, AffineChart.isPerfect_and_hasTorAmplitude_restrict_homology C i T hT e⟩
 
 /-- The derived pullback of the perfect object of the situation `(X, ∅, E)` is the derived
 pullback of `E`. -/
@@ -462,7 +463,7 @@ theorem AffineChart.rank_eq_zero_of_lt (C : AffineChart (ofPerfect X E hE))
     (hCU : (C.U : X.Opens) ≤ U) [Nontrivial Γ(X, C.U)] {b : ℤ}
     (hb : ∀ j, b < j → C.complex.rank j = 0) (j : ℤ) (hj : b < j) : r j = 0 := by
   have hX : IsZero (C.complex.toCochainComplex.X j) := by
-    change IsZero (ModuleCat.of Γ(X, C.U) (Fin (C.complex.rank j) → Γ(X, C.U)))
+    show IsZero (ModuleCat.of Γ(X, C.U) (Fin (C.complex.rank j) → Γ(X, C.U)))
     rw [hb j hj]
     exact ModuleCat.isZero_of_subsingleton _
   have : Subsingleton (C.complex.toCochainComplex.homology j) :=
@@ -513,7 +514,7 @@ theorem exists_admissibleBlowup_forall_isHomologyPerfectTorLEOne {X : Scheme.{u}
   by_cases hUne : (U : Set X).Nonempty
   · obtain ⟨x, hx⟩ := hUne
     obtain ⟨C₀, hxC, hCU⟩ := exists_affineChart_ofPerfect perfect x U hx
-    have := C₀.U.property.nontrivial_of_mem hxC
+    have := C₀.U.2.nontrivial_of_mem hxC
     obtain ⟨m, hmC⟩ := C₀.complex.exists_rank_eq_zero_of_lt
     have hm : ∀ j, m < j → r j = 0 := C₀.rank_eq_zero_of_lt perfect homology_rank hCU hmC
     have hlf := locallyFinite_support_fittingIdealOfRanks perfect homology_rank dense hm

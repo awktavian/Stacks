@@ -1,6 +1,5 @@
 module
 
-public import Mathlib.Algebra.Module.LocalizedModule.Away
 public import StacksFrontier.AlgebraicGeometry.Divisors.AssociatedPoints.Finiteness
 public import StacksFrontier.AlgebraicGeometry.Morphisms.QuasiSeparated.LocalizedRestriction
 public import StacksFrontier.AlgebraicGeometry.QcohLimits.Sections
@@ -88,12 +87,12 @@ private theorem exists_pow_smul_app_eq_zero_of_isAffineOpen (F G : X.Modules)
   have hcomp : (restrictₗ G hle).comp (appₗ α U)
       = (restrictₗ G hle).comp (0 : Γ(F, U) →ₗ[Γ(X, U)] Γ(G, U)) := by
     ext x
-    change G.presheaf.map (homOfLE hle).op (α.app U x) = _
+    show G.presheaf.map (homOfLE hle).op (α.app U x) = _
     rw [← app_naturality α hle x, hα (X.basicOpen gU) hbo _]
     simp
   obtain ⟨s, hs⟩ := Module.Finite.exists_smul_of_comp_eq_of_isLocalizedModule
     (Submonoid.powers gU) (restrictₗ G hle) (appₗ α U) 0 hcomp
-  obtain ⟨n, hn⟩ := s.property
+  obtain ⟨n, hn⟩ := s.2
   refine ⟨n, fun x => ?_⟩
   rw [show gU ^ n = (s : Γ(X, U)) from hn]
   simpa [LinearMap.smul_apply, Submonoid.smul_def, appₗ] using LinearMap.congr_fun hs x
@@ -128,36 +127,36 @@ theorem exists_pow_smul_app_eq_zero_of_isCompact (F G : X.Modules) [F.IsQuasicoh
     ∃ e : ℕ, ∀ (V : X.Opens) (hV : V ≤ W) (x : Γ(F, V)),
       X.presheaf.map (homOfLE hV).op g ^ e • α.app V x = 0 := by
   classical
-  choose ee hee using fun U : {U : X.affineOpens // U.val ≤ W} =>
-    exists_pow_smul_app_eq_zero_of_isAffineOpen F G α g hα U.val.property U.property
+  choose ee hee using fun U : {U : X.affineOpens // U.1 ≤ W} =>
+    exists_pow_smul_app_eq_zero_of_isAffineOpen F G α g hα U.1.2 U.2
   obtain ⟨t, ht⟩ := hW.elim_finite_subcover
-    (fun U : {U : X.affineOpens // U.val ≤ W} => (U.val.val : Set X))
-    (fun U => U.val.val.isOpen) (fun x hx => by
+    (fun U : {U : X.affineOpens // U.1 ≤ W} => (U.1.1 : Set X))
+    (fun U => U.1.1.isOpen) (fun x hx => by
       obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVW⟩ :=
-        X.isBasis_affineOpens.exists_subset_of_mem_open hx W.is_open'
+        X.isBasis_affineOpens.exists_subset_of_mem_open hx W.2
       exact Set.mem_iUnion.2 ⟨⟨⟨V, hV⟩, hVW⟩, hxV⟩)
   refine ⟨t.sup ee, fun V hV x => ?_⟩
-  have hbump : ∀ U ∈ t, ∀ y : Γ(F, (U : {U : X.affineOpens // U.val ≤ W}).val.val),
-      X.presheaf.map (homOfLE U.property).op g ^ t.sup ee • α.app U.val.val y = 0 := by
+  have hbump : ∀ U ∈ t, ∀ y : Γ(F, (U : {U : X.affineOpens // U.1 ≤ W}).1.1),
+      X.presheaf.map (homOfLE U.2).op g ^ t.sup ee • α.app U.1.1 y = 0 := by
     intro U hU y
     rw [← Nat.sub_add_cancel (Finset.le_sup (f := ee) hU), pow_add, mul_smul, hee U y, smul_zero]
   refine TopCat.Sheaf.eq_of_locally_eq' (⟨G.presheaf, G.isSheaf⟩ : TopCat.Sheaf Ab X)
-    (fun p : {p : (Σ U : {U : X.affineOpens // U.val ≤ W}, Γ(X, U.val.val)) //
-        p.1 ∈ t ∧ X.basicOpen p.2 ≤ V} => X.basicOpen p.val.2)
-    V (fun p => homOfLE p.property.2) ?_ _ 0 ?_
+    (fun p : {p : (Σ U : {U : X.affineOpens // U.1 ≤ W}, Γ(X, U.1.1)) //
+        p.1 ∈ t ∧ X.basicOpen p.2 ≤ V} => X.basicOpen p.1.2)
+    V (fun p => homOfLE p.2.2) ?_ _ 0 ?_
   · intro z hzV
     obtain ⟨U, hUt, hzU⟩ := Set.mem_iUnion₂.1 (ht (hV hzV))
-    obtain ⟨a, haV, hza⟩ := U.val.property.exists_basicOpen_le (⟨z, hzV⟩ : V) hzU
+    obtain ⟨a, haV, hza⟩ := U.1.2.exists_basicOpen_le (⟨z, hzV⟩ : V) hzU
     exact Opens.mem_iSup.2 ⟨⟨⟨U, a⟩, hUt, haV⟩, hza⟩
   · intro p
     obtain ⟨⟨U, a⟩, hUt, haV⟩ := p
-    have hbU : X.basicOpen a ≤ U.val.val := X.basicOpen_le a
+    have hbU : X.basicOpen a ≤ U.1.1 := X.basicOpen_le a
     have hg2 : X.presheaf.map (homOfLE haV).op (X.presheaf.map (homOfLE hV).op g)
-        = X.presheaf.map (homOfLE (hbU.trans U.property)).op g := resRing_res hV haV _ g
+        = X.presheaf.map (homOfLE (hbU.trans U.2)).op g := resRing_res hV haV _ g
     rw [map_zero, G.map_smul, map_pow, hg2, ← app_naturality α haV x,
-      ← resRing_res U.property hbU (hbU.trans U.property) g]
-    exact pow_smul_app_basicOpen_eq_zero F G α U.val.property
-      (X.presheaf.map (homOfLE U.property).op g) a (t.sup ee) (hbump U hUt) _
+      ← resRing_res U.2 hbU (hbU.trans U.2) g]
+    exact pow_smul_app_basicOpen_eq_zero F G α U.1.2
+      (X.presheaf.map (homOfLE U.2).op g) a (t.sup ee) (hbump U hUt) _
 
 /-- **The trivially twisted case of [Stacks, Tag 01XQ] part (1) on a quasi-compact scheme.** A
 morphism of quasi-coherent modules with source of finite type which vanishes on the principal

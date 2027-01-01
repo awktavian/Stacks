@@ -53,14 +53,14 @@ The objects in the statement, with the files that define them:
 * `AlgebraicGeometry.Space.IsProper`
   (`StacksFrontier/AlgebraicGeometry/Spaces/UniversallyClosed.lean`, Stacks 03ZM) is properness of a
   morphism of algebraic spaces: separated, of finite type and universally closed.
-* `AlgebraicGeometry.Space.Modules` (`StacksFrontier/AlgebraicGeometry/Spaces/RingedSite.lean`) is
-  the category of `𝒪_X`-modules on the small étale site of `X`, and
+* `AlgebraicGeometry.Space.Modules` (`StacksFrontier/AlgebraicGeometry/Spaces/RingedSite.lean`) is the
+  category of `𝒪_X`-modules on the small étale site of `X`, and
   `AlgebraicGeometry.Space.IsCoherent`
   (`StacksFrontier/AlgebraicGeometry/Spaces/CoherentModules.lean`, Stacks 07UA) says that such a
   module is coherent.
 * `AlgebraicGeometry.Space.baseRingHom A B hA X.1 X.2`
-  (`StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleCohomology.lean`) is the canonical ring map
-  from `A` to the global functions of `X`, through which `A` acts on cohomology.
+  (`StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleCohomology.lean`) is the canonical ring map from
+  `A` to the global functions of `X`, through which `A` acts on cohomology.
 * `AlgebraicGeometry.Space.C1573.cohomologyToIdealQuotientLimit φ F I p` (the imported module)
   is the `A`-linear map `Hᵖ(X, F) ⟶ lim_n Hᵖ(X, F / Iⁿ F)` whose `n`-th component is the map on
   `Hᵖ` induced by the projection `F ⟶ F / Iⁿ F`.  Here `Hᵖ(X, -)` is the `p`-th right derived
@@ -82,11 +82,10 @@ functions (Stacks 08AZ) identifies its completion with the limit. -/
 theorem cohomologyToIdealQuotientLimit_bijective_of_isAdicComplete {B : BigFppfSite.{u}}
     {A : Type u} [CommRing A] [IsNoetherianRing A] {hA : B.Contains (Spec (.of A))}
     {X : AlgebraicSpaces B (Spec (.of A)) hA} (f : X ⟶ schemeSpace (baseObject A B hA))
-    (hf : IsProper B (Spec (.of A)) hA f.hom) (F : Modules.{u, u} B (Spec (.of A)) hA X.obj
-        X.property)
-    [IsCoherent B (Spec (.of A)) hA X.obj X.property F] (I : Ideal A) [IsAdicComplete I A] (p : ℕ) :
+    (hf : IsProper B (Spec (.of A)) hA f.hom) (F : Modules.{u, u} B (Spec (.of A)) hA X.1 X.2)
+    [IsCoherent B (Spec (.of A)) hA X.1 X.2 F] (I : Ideal A) [IsAdicComplete I A] (p : ℕ) :
     Function.Bijective
-      (C1573.cohomologyToIdealQuotientLimit (baseRingHom A B hA X.obj X.property) F I p) :=
+      (C1573.cohomologyToIdealQuotientLimit (baseRingHom A B hA X.1 X.2) F I p) :=
   C1573.bijective_cohomologyToIdealQuotientLimit f hf F I p
 
 end AlgebraicGeometry.Space

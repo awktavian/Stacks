@@ -69,7 +69,7 @@ theorem mem_selfKer_iff (U : Cᵒᵖ)
     p ∈ (Generators.self (ToType (A.obj.obj U)) (ToType (B.obj.obj U))).toExtension.ker ↔
       p ∈ kernelIdeal (polynomialEvaluation J A B (underlyingPresheaf J B) a (𝟙 _)) U := by
   let := algebraSections J A B a U
-  change MvPolynomial.aeval _root_.id p = 0 ↔
+  show MvPolynomial.aeval _root_.id p = 0 ↔
     (MvPolynomial.eval₂Hom (a.hom.app U).hom _root_.id) p = 0
   rw [MvPolynomial.aeval_def]
   rfl
@@ -82,13 +82,13 @@ of its partial derivatives lie in the kernel. -/
 theorem cotangentComplex_mk_eq_zero_iff {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
     (q : (Generators.self R S).toExtension.ker) :
     (Generators.self R S).toExtension.cotangentComplex (Extension.Cotangent.mk q) = 0 ↔
-      ∀ i : S, MvPolynomial.aeval (R := R) _root_.id (MvPolynomial.pderiv i q.val) = 0 := by
+      ∀ i : S, MvPolynomial.aeval (R := R) _root_.id (MvPolynomial.pderiv i q.1) = 0 := by
   have key : ∀ i : S, (Generators.self R S).cotangentSpaceBasis.repr
       ((Generators.self R S).toExtension.cotangentComplex (Extension.Cotangent.mk q)) i =
-        MvPolynomial.aeval (R := R) _root_.id (MvPolynomial.pderiv i q.val) := fun i =>
+        MvPolynomial.aeval (R := R) _root_.id (MvPolynomial.pderiv i q.1) := fun i =>
     (congrArg (fun t => (Generators.self R S).cotangentSpaceBasis.repr t i)
       (Extension.cotangentComplex_mk (P := (Generators.self R S).toExtension) q)).trans
-      ((Generators.self R S).cotangentSpaceBasis_repr_one_tmul q.val i)
+      ((Generators.self R S).cotangentSpaceBasis_repr_one_tmul q.1 i)
   refine ⟨fun h i ↦ ?_, fun h ↦ ?_⟩
   · rw [← key, h, map_zero, Finsupp.zero_apply]
   · apply (Generators.self R S).cotangentSpaceBasis.repr.injective
@@ -125,15 +125,15 @@ theorem sectionsH1Restrict_val {U V : Cᵒᵖ} (f : U ⟶ V)
     (g : letI := algebraSections J A B a U
       (Generators.self (ToType (A.obj.obj U)) (ToType (B.obj.obj U))).toExtension.ker)
     (hg : letI := algebraSections J A B a U
-      z.val = Extension.Cotangent.mk g) :
+      z.1 = Extension.Cotangent.mk g) :
     letI := algebraSections J A B a U
     letI := algebraSections J A B a V
-    (sectionsH1Restrict J A B a f z).val = Extension.Cotangent.mk
-      ⟨(polynomialPresheaf J A (underlyingPresheaf J B)).map f g.val,
+    (sectionsH1Restrict J A B a f z).1 = Extension.Cotangent.mk
+      ⟨(polynomialPresheaf J A (underlyingPresheaf J B)).map f g.1,
         NaiveCotangent.selfRingHomOfSquare_mem_ker _ _ (sectionsSquare_comm J A B a f) g⟩ := by
   let := algebraSections J A B a U
   let := algebraSections J A B a V
-  change NaiveCotangent.cotangentMapOfSquare _ _ (sectionsSquare_comm J A B a f) z.val = _
+  show NaiveCotangent.cotangentMapOfSquare _ _ (sectionsSquare_comm J A B a f) z.1 = _
   rw [hg]
   exact NaiveCotangent.cotangentMapOfSquare_mk _ _ _ g
 
@@ -148,13 +148,13 @@ theorem sectionsH1Restrict_comp {U V W : Cᵒᵖ} (f : U ⟶ V) (f' : V ⟶ W)
   let := algebraSections J A B a U
   let := algebraSections J A B a V
   let := algebraSections J A B a W
-  obtain ⟨g, hg⟩ := Extension.Cotangent.mk_surjective z.val
+  obtain ⟨g, hg⟩ := Extension.Cotangent.mk_surjective z.1
   apply Subtype.ext
   have e1 := sectionsH1Restrict_val J A B a (f ≫ f') z g hg.symm
   have e2 := sectionsH1Restrict_val J A B a f' _ _ (sectionsH1Restrict_val J A B a f z g hg.symm)
   refine e1.trans (Eq.trans ?_ e2.symm)
   congr 2
-  exact ((polynomialPresheaf J A (underlyingPresheaf J B)).map_comp_apply f f' g.val)
+  exact ((polynomialPresheaf J A (underlyingPresheaf J B)).map_comp_apply f f' g.1)
 
 omit [HasWeakSheafify J CommRingCat.{w}] [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   in
@@ -164,11 +164,11 @@ theorem sectionsH1Restrict_id (U : Cᵒᵖ)
       (algebraSections J A B a U)) :
     sectionsH1Restrict J A B a (𝟙 U) z = z := by
   let := algebraSections J A B a U
-  obtain ⟨g, hg⟩ := Extension.Cotangent.mk_surjective z.val
+  obtain ⟨g, hg⟩ := Extension.Cotangent.mk_surjective z.1
   apply Subtype.ext
   refine (sectionsH1Restrict_val J A B a (𝟙 U) z g hg.symm).trans (Eq.trans ?_ hg)
   congr 2
-  exact (polynomialPresheaf J A (underlyingPresheaf J B)).map_id_apply U g.val
+  exact (polynomialPresheaf J A (underlyingPresheaf J B)).map_id_apply U g.1
 
 /-! ### The comparison map on `H₁` -/
 
@@ -191,15 +191,15 @@ theorem sectionsH1Comparison_apply (U : Cᵒᵖ)
     (g : letI := algebraSections J A B a U
       (Generators.self (ToType (A.obj.obj U)) (ToType (B.obj.obj U))).toExtension.ker)
     (hg : letI := algebraSections J A B a U
-      z.val = Extension.Cotangent.mk g) :
+      z.1 = Extension.Cotangent.mk g) :
     sectionsH1Comparison.{v, u, w, z} J A B a U z =
       conormalClass.{v, u, w, z} J A (freeAlgebraSheaf J A (underlyingPresheaf J B)) B
         (freeAlgebraSheafCoefficientMap J A (underlyingPresheaf J B))
         (presentation J A B a (underlyingPresheaf J B) (𝟙 _)) U
-        ⟨freeAlgebraSectionsMap J A B U g.val,
-          ker_le_comap_freeAlgebraSectionsMap J A B a U g.property⟩ := by
+        ⟨freeAlgebraSectionsMap J A B U g.1,
+          ker_le_comap_freeAlgebraSectionsMap J A B a U g.2⟩ := by
   let := algebraSections J A B a U
-  change sectionsConormalComparison.{v, u, w, z} J A B a U z.val = _
+  show sectionsConormalComparison.{v, u, w, z} J A B a U z.1 = _
   rw [hg]
   exact sectionsConormalComparison_mk.{v, u, w, z} J A B a U g
 
@@ -211,7 +211,7 @@ theorem sectionsH1Comparison_smul (U : Cᵒᵖ) (b : ToType (B.obj.obj U))
     sectionsH1Comparison.{v, u, w, z} J A B a U (b • z) =
       b • sectionsH1Comparison.{v, u, w, z} J A B a U z := by
   let := algebraSections J A B a U
-  exact map_smul (sectionsConormalComparison.{v, u, w, z} J A B a U) b z.val
+  exact map_smul (sectionsConormalComparison.{v, u, w, z} J A B a U) b z.1
 
 /-- **The image of a cycle is killed by the differential of `NL_{B/A}`.** -/
 theorem sectionsH1Comparison_d (U : Cᵒᵖ)
@@ -220,15 +220,15 @@ theorem sectionsH1Comparison_d (U : Cᵒᵖ)
     (presentationConormalSequence.{v, u, w, z} J A B a (underlyingPresheaf J B) (𝟙 _)).f.val.app U
         (sectionsH1Comparison.{v, u, w, z} J A B a U z) = 0 := by
   let := algebraSections J A B a U
-  have h := LinearMap.congr_fun (sectionsComparison_comm.{v, u, w, z} J A B a U) z.val
-  change sectionsDifferential.{v, u, w, z} J A B a U
-    (sectionsConormalComparison.{v, u, w, z} J A B a U z.val) = 0
+  have h := LinearMap.congr_fun (sectionsComparison_comm.{v, u, w, z} J A B a U) z.1
+  show sectionsDifferential.{v, u, w, z} J A B a U
+    (sectionsConormalComparison.{v, u, w, z} J A B a U z.1) = 0
   refine h.trans ?_
-  change sectionsTensorComparison.{v, u, w, z} J A B a U
+  show sectionsTensorComparison.{v, u, w, z} J A B a U
     ((Generators.self (ToType (A.obj.obj U)) (ToType (B.obj.obj U))).toExtension.cotangentComplex
-      z.val) = 0
+      z.1) = 0
   rw [show (Generators.self (ToType (A.obj.obj U))
-      (ToType (B.obj.obj U))).toExtension.cotangentComplex z.val = 0 from z.property, map_zero]
+      (ToType (B.obj.obj U))).toExtension.cotangentComplex z.1 = 0 from z.2, map_zero]
 
 /-- **The comparison commutes with restriction.** -/
 theorem sectionsH1Comparison_restrict {U V : Cᵒᵖ} (f : U ⟶ V)
@@ -240,7 +240,7 @@ theorem sectionsH1Comparison_restrict {U V : Cᵒᵖ} (f : U ⟶ V)
         (sectionsH1Comparison.{v, u, w, z} J A B a U z) := by
   let := algebraSections J A B a U
   let := algebraSections J A B a V
-  obtain ⟨g, hg⟩ := Extension.Cotangent.mk_surjective z.val
+  obtain ⟨g, hg⟩ := Extension.Cotangent.mk_surjective z.1
   refine (sectionsH1Comparison_apply.{v, u, w, z} J A B a V _ _
     (sectionsH1Restrict_val J A B a f z g hg.symm)).trans (Eq.trans ?_ (congrArg
       ((conormalSheaf.{v, u, w, z} J (freeAlgebraSheaf J A (underlyingPresheaf J B)) B
@@ -249,7 +249,7 @@ theorem sectionsH1Comparison_restrict {U V : Cᵒᵖ} (f : U ⟶ V)
   refine conormalClass_map.{u, v, w, z} J A (freeAlgebraSheaf J A (underlyingPresheaf J B)) B
     (freeAlgebraSheafCoefficientMap J A (underlyingPresheaf J B))
     (presentation J A B a (underlyingPresheaf J B) (𝟙 _)) f _ _ ?_
-  exact (NatTrans.naturality_apply (polynomialUnit J A (underlyingPresheaf J B)) f g.val)
+  exact (NatTrans.naturality_apply (polynomialUnit J A (underlyingPresheaf J B)) f g.1)
 
 /-! ### Local surjectivity and local injectivity -/
 
@@ -299,7 +299,7 @@ theorem sectionsH1LiftSieve_mem {X : C}
   obtain ⟨x, hxc, hxd⟩ := h₁ Y g hg
   obtain ⟨S₂, hS₂, h₂⟩ := exists_covering_polynomial_kernelIdeal_lift J A B
     (underlyingPresheaf J B) a (𝟙 _) (x : (freeAlgebraSheaf J A (underlyingPresheaf J B)).obj.obj
-      (op Y)) x.property
+      (op Y)) x.2
   refine J.transitive hS₂ _ (fun Z k hk ↦ ?_)
   obtain ⟨q, hq, hqu⟩ := h₂ Z k hk
   have hqd := tensorDifferential_eq_zero_of_map.{v, u, w, z} J A B a (underlyingPresheaf J B) (𝟙 _)
@@ -337,7 +337,7 @@ theorem sectionsH1VanishingSieve_mem {X : C}
     (hz : sectionsH1Comparison.{v, u, w, z} J A B a (op X) z = 0) :
     sectionsH1VanishingSieve J A B a z ∈ J X := by
   let := algebraSections J A B a (op X)
-  obtain ⟨g₀, hg₀⟩ := Extension.Cotangent.mk_surjective z.val
+  obtain ⟨g₀, hg₀⟩ := Extension.Cotangent.mk_surjective z.1
   have h0 := (sectionsH1Comparison_apply.{v, u, w, z} J A B a (op X) z g₀ hg₀.symm).symm.trans hz
   obtain ⟨S₁, hS₁, h₁⟩ := exists_covering_mem_ker_sq_of_conormalClass_eq_zero.{v, u, w, z}
     J A (freeAlgebraSheaf J A (underlyingPresheaf J B)) B
@@ -346,16 +346,16 @@ theorem sectionsH1VanishingSieve_mem {X : C}
   refine J.transitive hS₁ _ (fun Y g hg ↦ ?_)
   have hY := h₁ Y g hg
   have hnat : (freeAlgebraSheaf J A (underlyingPresheaf J B)).obj.map g.op
-      (freeAlgebraSectionsMap J A B (op X) g₀.val) =
+      (freeAlgebraSectionsMap J A B (op X) g₀.1) =
       (polynomialUnit J A (underlyingPresheaf J B)).app (op Y)
-        ((polynomialPresheaf J A (underlyingPresheaf J B)).map g.op g₀.val) :=
-    (NatTrans.naturality_apply (polynomialUnit J A (underlyingPresheaf J B)) g.op g₀.val).symm
+        ((polynomialPresheaf J A (underlyingPresheaf J B)).map g.op g₀.1) :=
+    (NatTrans.naturality_apply (polynomialUnit J A (underlyingPresheaf J B)) g.op g₀.1).symm
   rw [hnat] at hY
   obtain ⟨S₂, hS₂, h₂⟩ := exists_covering_mem_ker_sq_polynomialUnit J A B
     (underlyingPresheaf J B) a (𝟙 _) _ hY
   refine J.superset_covering (fun Z k hk ↦ ?_) hS₂
   let := algebraSections J A B a (op Z)
-  change sectionsH1Restrict J A B a (k ≫ g).op z = 0
+  show sectionsH1Restrict J A B a (k ≫ g).op z = 0
   apply Subtype.ext
   rw [sectionsH1Restrict_val J A B a (k ≫ g).op z g₀ hg₀.symm]
   refine (Extension.Cotangent.mk_eq_zero_iff _).mpr ?_
@@ -363,11 +363,11 @@ theorem sectionsH1VanishingSieve_mem {X : C}
       (ToType (B.obj.obj (op Z)))).toExtension.ker =
       kernelIdeal (polynomialEvaluation J A B (underlyingPresheaf J B) a (𝟙 _)) (op Z) :=
     Ideal.ext fun p ↦ mem_selfKer_iff J A B a (op Z) p
-  change (polynomialPresheaf J A (underlyingPresheaf J B)).map (k ≫ g).op g₀.val ∈
+  show (polynomialPresheaf J A (underlyingPresheaf J B)).map (k ≫ g).op g₀.1 ∈
     (Generators.self (ToType (A.obj.obj (op Z))) (ToType (B.obj.obj (op Z)))).toExtension.ker ^ 2
   rw [hideal]
   rw [op_comp]
-  exact (polynomialPresheaf J A (underlyingPresheaf J B)).map_comp_apply g.op k.op g₀.val ▸
+  exact (polynomialPresheaf J A (underlyingPresheaf J B)).map_comp_apply g.op k.op g₀.1 ▸
     h₂ Z k hk
 
 end Stacks.SheafOfModules

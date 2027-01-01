@@ -102,14 +102,6 @@ universe u v
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/- Lean v4.35.0: instance search for these limits on presheaves of the big fppf site times out;
-supply them directly. -/
-local instance : HasLimitsOfSize.{u, u} ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-local instance : HasLimitsOfSize.{0, 0} ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-local instance (J : Type) : HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  HasLimitsOfSize.has_limits_of_shape _
-local instance : HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
 /-! ### The topology-free core of Stacks 06ER -/
 
 section CoveringTransfer
@@ -123,18 +115,18 @@ variable (τ : Topology) (K : Precoverage Scheme.{u})
       K ((BigFppfOver.toScheme B S hS).obj V))
   (hbaseChange : ∀ {J : Type v} {X : AlgebraicSpaces B S hS}
     (Zi : J → AlgebraicSpaces B S hS) (gi : ∀ j, Zi j ⟶ X),
-    Topology.IsCovering τ B S hS (fun j => (Zi j).obj) (fun j => (gi j).hom) →
-    ∀ (U : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.obj),
+    Topology.IsCovering τ B S hS (fun j => (Zi j).1) (fun j => (gi j).hom) →
+    ∀ (U : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.1),
       ∃ (Ai : J → AlgebraicSpaces B S hS)
         (qi : ∀ j, Ai j ⟶ representedAlgebraicSpace B S hS U)
         (projZ : ∀ j, Ai j ⟶ Zi j),
-          Topology.IsCovering τ B S hS (fun j => (Ai j).obj) (fun j => (qi j).hom) ∧
+          Topology.IsCovering τ B S hS (fun j => (Ai j).1) (fun j => (qi j).hom) ∧
           (∀ j, IsPullback (qi j) (projZ j)
             (ObjectProperty.homMk a : representedAlgebraicSpace B S hS U ⟶ X) (gi j)))
   (hatlasComp : ∀ {J : Type v} (Z : J → AlgebraicSpaces B S hS)
     (V : AlgebraicSpaces B S hS) (g : ∀ j, Z j ⟶ V),
-    Topology.IsCovering τ B S hS (fun j => (Z j).obj) (fun j => (g j).hom) →
-    ∀ (U : J → BigFppfOver B S hS) (a : ∀ j, yoneda.obj (U j) ⟶ (Z j).obj),
+    Topology.IsCovering τ B S hS (fun j => (Z j).1) (fun j => (g j).hom) →
+    ∀ (U : J → BigFppfOver B S hS) (a : ∀ j, yoneda.obj (U j) ⟶ (Z j).1),
       (∀ j, (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS)).presheaf (a j)) →
       (∀ j, (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
@@ -150,11 +142,11 @@ chart `U ⟶ X` and refined by surjective étale scheme atlases of its members g
 of the scheme `U`. -/
 theorem exists_atlas_cover_of_coveringTransfer {I : Type v} {X : AlgebraicSpaces B S hS}
     (Zi : I → AlgebraicSpaces B S hS) (gi : ∀ i, Zi i ⟶ X)
-    (hcover : Topology.IsCovering τ B S hS (fun i => (Zi i).obj) (fun i => (gi i).hom))
-    (U : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.obj) :
+    (hcover : Topology.IsCovering τ B S hS (fun i => (Zi i).1) (fun i => (gi i).hom))
+    (U : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.1) :
     ∃ (Ai : I → AlgebraicSpaces B S hS) (qi : ∀ i, Ai i ⟶ representedAlgebraicSpace B S hS U)
       (projZ : ∀ i, Ai i ⟶ Zi i) (Wi : I → BigFppfOver B S hS)
-      (wi : ∀ i, yoneda.obj (Wi i) ⟶ (Ai i).obj),
+      (wi : ∀ i, yoneda.obj (Wi i) ⟶ (Ai i).1),
       (∀ i, IsPullback (qi i) (projZ i)
         (ObjectProperty.homMk a : representedAlgebraicSpace B S hS U ⟶ X) (gi i)) ∧
       (∀ i, (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
@@ -182,7 +174,7 @@ theorem holdsOnEveryEtaleChart_comp_of_coveringTransfer (P : MorphismProperty Sc
     (hP : IsEtaleLocalOnSourceAndTarget P) (hlocal : P.IsLocalAtSource K) {I : Type v}
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : HoldsOnEveryEtaleChart B S hS P f.hom)
     (Zi : I → AlgebraicSpaces B S hS) (gi : ∀ i, Zi i ⟶ X)
-    (hcover : Topology.IsCovering τ B S hS (fun i => (Zi i).obj) (fun i => (gi i).hom)) (j : I) :
+    (hcover : Topology.IsCovering τ B S hS (fun i => (Zi i).1) (fun i => (gi i).hom)) (j : I) :
     HoldsOnEveryEtaleChart B S hS P (gi j ≫ f).hom := by
   let T := BigFppfOver.toScheme B S hS
   obtain ⟨V, b, hbSurj, hbEtale⟩ := Y.property.exists_atlas
@@ -199,17 +191,17 @@ theorem holdsOnEveryEtaleChart_comp_of_coveringTransfer (P : MorphismProperty Sc
     fun p => yoneda.preimage (wi p.1 ≫ (qi p.1).hom)
   have hd (p : Σ _ : I, PUnit.{v + 1}) : yoneda.map (d p) = wi p.1 ≫ (qi p.1).hom := by
     simp [d]
-  let c : yoneda.obj (Wi j) ⟶ (Zi j).obj := wi j ≫ (projZ j).hom
+  let c : yoneda.obj (Wi j) ⟶ (Zi j).1 := wi j ≫ (projZ j).hom
   have hcEtale := (isEtale_iff_presheaf_of_yoneda B S hS c).1 <| isEtale_comp B S hS
     (chart_map_isEtale B S hS (Wi j) (wi j) (hetaleWi j))
     (isEtale_of_isPullback B S hS (qi j) (projZ j) tX (gi j) (hpb j)
       (chart_map_isEtale B S hS T0 t htEtale))
   have hcSurj := (surjective_iff_surjective_pointsMap B S hS
-    (Zi j).obj (Zi j).property (Wi j) c).mpr <| isSurjective_comp B S hS
-      ((surjective_iff_surjective_pointsMap B S hS (Ai j).obj (Ai j).property
+    (Zi j).1 (Zi j).property (Wi j) c).mpr <| isSurjective_comp B S hS
+      ((surjective_iff_surjective_pointsMap B S hS (Ai j).1 (Ai j).property
         (Wi j) (wi j)).mp (hsurjWi j))
       (isSurjective_of_isPullback B S hS (hpb j)
-        ((surjective_iff_surjective_pointsMap B S hS X.obj X.property T0 t).mp htSurj))
+        ((surjective_iff_surjective_pointsMap B S hS X.1 X.property T0 t).mp htSurj))
   let p : Σ _ : I, PUnit.{v + 1} := ⟨j, PUnit.unit⟩
   let h : Wi j ⟶ V := yoneda.preimage (wi j ≫ (qi j).hom ≫ yoneda.map alpha)
   have hh : yoneda.map h = wi j ≫ (qi j).hom ≫ yoneda.map alpha := by simp [h]
@@ -232,7 +224,7 @@ a `τ`-covering of its source. -/
 theorem holdsOnEveryEtaleChart_of_comp_of_coveringTransfer (P : MorphismProperty Scheme.{u})
     (hlocal : P.IsLocalAtSource K) {I : Type v} {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (Zi : I → AlgebraicSpaces B S hS) (gi : ∀ i, Zi i ⟶ X)
-    (hcover : Topology.IsCovering τ B S hS (fun i => (Zi i).obj) (fun i => (gi i).hom))
+    (hcover : Topology.IsCovering τ B S hS (fun i => (Zi i).1) (fun i => (gi i).hom))
     (hall : ∀ i, HoldsOnEveryEtaleChart B S hS P (gi i ≫ f).hom) :
     HoldsOnEveryEtaleChart B S hS P f.hom := by
   intro U V a b h ha hb hcomm
@@ -251,7 +243,7 @@ theorem holdsOnEveryEtaleChart_of_comp_of_coveringTransfer (P : MorphismProperty
       K ((BigFppfOver.toScheme B S hS).obj U) := hK
   apply hlocal.of_forall_comp hK'
   rintro W' k ⟨⟨i, ji⟩⟩
-  let wz : yoneda.obj (Wi i) ⟶ (Zi i).obj := wi i ≫ (projZ i).hom
+  let wz : yoneda.obj (Wi i) ⟶ (Zi i).1 := wi i ≫ (projZ i).hom
   have hwzEtale := (isEtale_iff_presheaf_of_yoneda B S hS wz).1 <| isEtale_comp B S hS
     (chart_map_isEtale B S hS (Wi i) (wi i) (hetaleWi i))
     (isEtale_of_isPullback B S hS (qi i) (projZ i) au (gi i) (hpb i)
@@ -296,18 +288,18 @@ theorem isLocalAtSource_of_schemes_of_coveringTransfer
         K ((BigFppfOver.toScheme B S hS).obj V))
     (hbaseChange : ∀ {J : Type v} {X : AlgebraicSpaces B S hS}
       (Zi : J → AlgebraicSpaces B S hS) (gi : ∀ j, Zi j ⟶ X),
-      Topology.IsCovering τ B S hS (fun j => (Zi j).obj) (fun j => (gi j).hom) →
-      ∀ (U : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.obj),
+      Topology.IsCovering τ B S hS (fun j => (Zi j).1) (fun j => (gi j).hom) →
+      ∀ (U : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.1),
         ∃ (Ai : J → AlgebraicSpaces B S hS)
           (qi : ∀ j, Ai j ⟶ representedAlgebraicSpace B S hS U)
           (projZ : ∀ j, Ai j ⟶ Zi j),
-            Topology.IsCovering τ B S hS (fun j => (Ai j).obj) (fun j => (qi j).hom) ∧
+            Topology.IsCovering τ B S hS (fun j => (Ai j).1) (fun j => (qi j).hom) ∧
             (∀ j, IsPullback (qi j) (projZ j)
               (ObjectProperty.homMk a : representedAlgebraicSpace B S hS U ⟶ X) (gi j)))
     (hatlasComp : ∀ {J : Type v} (Z : J → AlgebraicSpaces B S hS)
       (V : AlgebraicSpaces B S hS) (g : ∀ j, Z j ⟶ V),
-      Topology.IsCovering τ B S hS (fun j => (Z j).obj) (fun j => (g j).hom) →
-      ∀ (U : J → BigFppfOver B S hS) (a : ∀ j, yoneda.obj (U j) ⟶ (Z j).obj),
+      Topology.IsCovering τ B S hS (fun j => (Z j).1) (fun j => (g j).hom) →
+      ∀ (U : J → BigFppfOver B S hS) (a : ∀ j, yoneda.obj (U j) ⟶ (Z j).1),
         (∀ j, (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
           (BigFppfOver.toScheme B S hS)).presheaf (a j)) →
         (∀ j, (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
@@ -328,7 +320,7 @@ theorem isLocalAtSource_of_schemes_of_coveringTransfer
   · have hmem : E.presieve₀ (E.f i) := ⟨i⟩
     obtain ⟨j, hobj, hindex⟩ := Presieve.ofArrows_surj gi (E.f i) (by
       simpa only [hpres] using hmem)
-    change Q (E.f i ≫ f)
+    show Q (E.f i ≫ f)
     rw [hindex]
     exact MorphismProperty.RespectsIso.precomp Q (eqToHom hobj.symm) (gi j ≫ f)
       (holdsOnEveryEtaleChart_comp_of_coveringTransfer B S hS τ K hyoneda hbaseChange
@@ -340,7 +332,7 @@ theorem isLocalAtSource_of_schemes_of_coveringTransfer
       exact ⟨i⟩
     obtain ⟨j, hobj, hgi⟩ := Presieve.ofArrows_surj E.f (gi i) (by
       simpa only [hpres] using hmem)
-    change Q (gi i ≫ f)
+    show Q (gi i ≫ f)
     rw [hgi]
     exact MorphismProperty.RespectsIso.precomp Q (eqToHom hobj.symm) (E.f j ≫ f) (hall j)
 
@@ -352,14 +344,14 @@ square. -/
 private theorem exists_fiberProduct_jointly_surjective
     {I : Type v} {X : AlgebraicSpaces B S hS}
     (Zi : I → AlgebraicSpaces B S hS) (gi : ∀ i, Zi i ⟶ X)
-    (hsurj : (⋃ i, Set.range (pointsMap B S hS (Zi i).obj (gi i).hom)) = Set.univ)
-    (U : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.obj) :
+    (hsurj : (⋃ i, Set.range (pointsMap B S hS (Zi i).1 (gi i).hom)) = Set.univ)
+    (U : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.1) :
     ∃ (Ai : I → AlgebraicSpaces B S hS)
       (qi : ∀ i, Ai i ⟶ representedAlgebraicSpace B S hS U)
       (projZ : ∀ i, Ai i ⟶ Zi i),
         (∀ i, IsPullback (qi i) (projZ i)
           (ObjectProperty.homMk a : representedAlgebraicSpace B S hS U ⟶ X) (gi i)) ∧
-        (⋃ i, Set.range (pointsMap B S hS (Ai i).obj (qi i).hom)) = Set.univ := by
+        (⋃ i, Set.range (pointsMap B S hS (Ai i).1 (qi i).hom)) = Set.univ := by
   let Uobj := representedAlgebraicSpace B S hS U
   let au : Uobj ⟶ X := ObjectProperty.homMk a
   have hpb : ∀ i, IsPullback (ObjectProperty.homMk (pullback.snd (gi i).hom au.hom) : _ ⟶ Uobj)
@@ -368,7 +360,7 @@ private theorem exists_fiberProduct_jointly_surjective
     fun i => (AlgebraicSpaces.isPullback_fiberProduct B S hS (gi i) au).flip
   refine ⟨_, _, _, hpb, Set.eq_univ_of_forall fun u => ?_⟩
   obtain ⟨i, z, hz⟩ := Set.mem_iUnion.mp <|
-    Set.eq_univ_iff_forall.mp hsurj (pointsMap B S hS Uobj.obj au.hom u)
+    Set.eq_univ_iff_forall.mp hsurj (pointsMap B S hS Uobj.1 au.hom u)
   obtain ⟨w, hw, -⟩ := exists_point_of_isPullback B S hS (hpb i) u z hz.symm
   exact Set.mem_iUnion.mpr ⟨i, w, hw⟩
 
@@ -377,20 +369,20 @@ surjective family, indexed by the members paired with a one-element type. -/
 private theorem jointly_surjective_atlases_comp
     {I : Type v} (Z : I → AlgebraicSpaces B S hS) (V : AlgebraicSpaces B S hS)
     (g : ∀ i, Z i ⟶ V)
-    (hbase : (⋃ i, Set.range (pointsMap B S hS (Z i).obj (g i).hom)) = Set.univ)
-    (hspace : ∀ i, IsAlgebraicSpace B S hS (Z i).obj)
-    (U : I → BigFppfOver B S hS) (a : ∀ i, yoneda.obj (U i) ⟶ (Z i).obj)
+    (hbase : (⋃ i, Set.range (pointsMap B S hS (Z i).1 (g i).hom)) = Set.univ)
+    (hspace : ∀ i, IsAlgebraicSpace B S hS (Z i).1)
+    (U : I → BigFppfOver B S hS) (a : ∀ i, yoneda.obj (U i) ⟶ (Z i).1)
     (hsurj : ∀ i, (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf (a i)) :
     (⋃ p : Σ _ : I, PUnit.{v + 1},
       Set.range (pointsMap B S hS (yoneda.obj (U p.1)) (a p.1 ≫ (g p.1).hom))) = Set.univ := by
   refine Set.eq_univ_of_forall fun v => ?_
   obtain ⟨i, z, hz⟩ := Set.mem_iUnion.mp <| Set.eq_univ_iff_forall.mp hbase v
-  obtain ⟨w, hw⟩ := (surjective_iff_surjective_pointsMap B S hS (Z i).obj (hspace i)
+  obtain ⟨w, hw⟩ := (surjective_iff_surjective_pointsMap B S hS (Z i).1 (hspace i)
     (U i) (a i)).mp (hsurj i) z
   refine Set.mem_iUnion.mpr ⟨⟨i, PUnit.unit⟩, w, ?_⟩
   rw [pointsMap_comp]
-  change pointsMap B S hS (Z i).obj (g i).hom (pointsMap B S hS _ (a i) w) = v
+  change pointsMap B S hS (Z i).1 (g i).hom (pointsMap B S hS _ (a i) w) = v
   rw [hw, hz]
 
 /-- An étale covering family of algebraic spaces over `S` all of whose members and whose target
@@ -423,12 +415,12 @@ pair of points. -/
 theorem isEtaleCovering_baseChange_of_chart
     {I : Type v} {X : AlgebraicSpaces B S hS}
     (Zi : I → AlgebraicSpaces B S hS) (gi : ∀ i, Zi i ⟶ X)
-    (hcover : Topology.IsCovering .etale B S hS (fun i => (Zi i).obj) (fun i => (gi i).hom))
-    (U : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.obj) :
+    (hcover : Topology.IsCovering .etale B S hS (fun i => (Zi i).1) (fun i => (gi i).hom))
+    (U : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.1) :
     ∃ (Ai : I → AlgebraicSpaces B S hS)
       (qi : ∀ i, Ai i ⟶ representedAlgebraicSpace B S hS U)
       (projZ : ∀ i, Ai i ⟶ Zi i),
-        Topology.IsCovering .etale B S hS (fun i => (Ai i).obj) (fun i => (qi i).hom) ∧
+        Topology.IsCovering .etale B S hS (fun i => (Ai i).1) (fun i => (qi i).hom) ∧
         (∀ i, IsPullback (qi i) (projZ i)
           (ObjectProperty.homMk a : representedAlgebraicSpace B S hS U ⟶ X) (gi i)) := by
   obtain ⟨Ai, qi, projZ, hpb, hsurj⟩ := exists_fiberProduct_jointly_surjective B S hS Zi gi
@@ -447,8 +439,8 @@ An étale chart is an étale morphism of algebraic spaces and étale morphisms c
 theorem etale_atlases_comp_isEtaleCovering
     {I : Type v} (Z : I → AlgebraicSpaces B S hS) (V : AlgebraicSpaces B S hS)
     (g : ∀ i, Z i ⟶ V)
-    (hbase : Topology.IsCovering .etale B S hS (fun i => (Z i).obj) (fun i => (g i).hom))
-    (U : I → BigFppfOver B S hS) (a : ∀ i, yoneda.obj (U i) ⟶ (Z i).obj)
+    (hbase : Topology.IsCovering .etale B S hS (fun i => (Z i).1) (fun i => (g i).hom))
+    (U : I → BigFppfOver B S hS) (a : ∀ i, yoneda.obj (U i) ⟶ (Z i).1)
     (hsurj : ∀ i, (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf (a i))
     (hetale : ∀ i, (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
@@ -520,12 +512,12 @@ cartesian square from a compatible pair of points. -/
 theorem isFppfCovering_baseChange_of_chart
     {I : Type v} {X : AlgebraicSpaces B S hS}
     (Zi : I → AlgebraicSpaces B S hS) (gi : ∀ i, Zi i ⟶ X)
-    (hcover : Topology.IsCovering .fppf B S hS (fun i => (Zi i).obj) (fun i => (gi i).hom))
-    (U : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.obj) :
+    (hcover : Topology.IsCovering .fppf B S hS (fun i => (Zi i).1) (fun i => (gi i).hom))
+    (U : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.1) :
     ∃ (Ai : I → AlgebraicSpaces B S hS)
       (qi : ∀ i, Ai i ⟶ representedAlgebraicSpace B S hS U)
       (projZ : ∀ i, Ai i ⟶ Zi i),
-        Topology.IsCovering .fppf B S hS (fun i => (Ai i).obj) (fun i => (qi i).hom) ∧
+        Topology.IsCovering .fppf B S hS (fun i => (Ai i).1) (fun i => (qi i).hom) ∧
         (∀ i, IsPullback (qi i) (projZ i)
           (ObjectProperty.homMk a : representedAlgebraicSpace B S hS U ⟶ X) (gi i)) := by
   obtain ⟨Ai, qi, projZ, hpb, hsurj⟩ := exists_fiberProduct_jointly_surjective B S hS Zi gi
@@ -547,8 +539,8 @@ and joint surjectivity is transitive. -/
 theorem etale_atlases_comp_isFppfCovering
     {I : Type v} (Z : I → AlgebraicSpaces B S hS) (V : AlgebraicSpaces B S hS)
     (g : ∀ i, Z i ⟶ V)
-    (hbase : Topology.IsCovering .fppf B S hS (fun i => (Z i).obj) (fun i => (g i).hom))
-    (U : I → BigFppfOver B S hS) (a : ∀ i, yoneda.obj (U i) ⟶ (Z i).obj)
+    (hbase : Topology.IsCovering .fppf B S hS (fun i => (Z i).1) (fun i => (g i).hom))
+    (U : I → BigFppfOver B S hS) (a : ∀ i, yoneda.obj (U i) ⟶ (Z i).1)
     (hsurj : ∀ i, (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf (a i))
     (hetale : ∀ i, (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})

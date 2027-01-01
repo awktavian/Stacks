@@ -130,9 +130,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- The cartesian arrow exhibiting the trivial lift of a charted object over `Spec A[M]` as
 the pullback of `x` along the retraction `Spec A[M] ⟶ Spec A`. -/
 public abbrev trivialRetract (P : ChartedObject B S hS p c) (hp : p.IsFiberedInGroupoids)
-    (M : SiteModule P.ring B) : (P.trivialLift hp M).val.right ⟶ P.point :=
+    (M : SiteModule P.ring B) : (P.trivialLift hp M).1.right ⟶ P.point :=
   Deformation.Artin.trivialRetract P.ring B S hS P.obj.alg.toScheme P.obj.alg.mem p P.point
-    P.obj.obj.property hp M
+    P.obj.obj.2 hp M
 
 /-- The retraction `Spec A[M] ⟶ Spec A` of a charted object. -/
 public abbrev squareZeroRetract (P : ChartedObject B S hS p c) (M : SiteModule P.ring B) :
@@ -143,36 +143,36 @@ public abbrev squareZeroRetract (P : ChartedObject B S hS p c) (M : SiteModule P
 coefficients. -/
 public abbrev trivialTransition (P : ChartedObject B S hS p c) (hp : p.IsFiberedInGroupoids)
     {M N : SiteModule P.ring B} (s : M ⟶ N) :
-    (P.trivialLift hp N).val.right ⟶ (P.trivialLift hp M).val.right :=
+    (P.trivialLift hp N).1.right ⟶ (P.trivialLift hp M).1.right :=
   Deformation.Artin.trivialTransition P.ring B S hS P.obj.alg.toScheme P.obj.alg.mem p
-    P.point P.obj.obj.property hp s
+    P.point P.obj.obj.2 hp s
 
 /-- The transition arrow of the trivial lifts of a charted object, as a morphism of lifts. -/
 public abbrev trivialTransitionHom (P : ChartedObject B S hS p c)
     (hp : p.IsFiberedInGroupoids) {M N : SiteModule P.ring B} (s : M ⟶ N) :
-    (P.trivialLift hp N).val ⟶ (P.trivialLift hp M).val :=
+    (P.trivialLift hp N).1 ⟶ (P.trivialLift hp M).1 :=
   trivialTransitionUnder P.ring B S hS P.obj.alg.toScheme P.obj.alg.mem p P.point
-    P.obj.obj.property hp s
+    P.obj.obj.2 hp s
 
 /-- The functor `Inf_x` of a charted object, with values in sets. -/
 public abbrev infAutSet (P : ChartedObject B S hS p c) (hp : p.IsFiberedInGroupoids) :
     SiteModule P.ring B ⥤ Type w :=
   infinitesimalAutomorphismSetFunctor P.ring B S hS P.obj.alg.toScheme P.obj.alg.mem p
-    P.point P.obj.obj.property hp
+    P.point P.obj.obj.2 hp
 
 /-- The transition of `Inf_x` along a map of coefficients is conjugation by the transition
 arrow of the trivial lifts. -/
 public theorem infAutSet_map_conj (P : ChartedObject B S hS p c)
     (hp : p.IsFiberedInGroupoids) {M N : SiteModule P.ring B} (s : M ⟶ N)
     (θ : P.trivialLift hp M ⟶ P.trivialLift hp M) :
-    ((P.infAutSet hp).map s θ).val.right ≫ P.trivialTransition hp s =
-      P.trivialTransition hp s ≫ θ.val.right := by
+    ((P.infAutSet hp).map s θ).1.right ≫ P.trivialTransition hp s =
+      P.trivialTransition hp s ≫ θ.1.right := by
   rw [infAutSetFunctor_map_eq P.ring B S hS P.obj.alg.toScheme P.obj.alg.mem p P.point
-    P.obj.obj.property hp s θ]
+    P.obj.obj.2 hp s θ]
   exact congrArg Under.Hom.right (fiberEndRestrict_fac (Under.post p)
     (underPost_isFiberedInGroupoids p hp P.point) (P.trivialTransitionHom hp s)
     (trivialTransitionUnder_isHomLift P.ring B S hS P.obj.alg.toScheme P.obj.alg.mem p
-      P.point P.obj.obj.property hp s) θ)
+      P.point P.obj.obj.2 hp s) θ)
 
 end ChartedObject
 
@@ -214,16 +214,16 @@ category fibred in groupoids is strongly cartesian: so the universal property of
 retraction of the trivial lift of `x` applies to the composite `y[N] ⟶ y ⟶ x`. -/
 public def trivialLiftComparison {M : SiteModule P.ring B} {N : SiteModule Q.ring B}
     (ψ : M.obj ⟶ (ModuleCat.restrictScalars f).obj N.obj) :
-    { ρ : (Q.trivialLift hp N).val.right ⟶ (P.trivialLift hp M).val.right //
+    { ρ : (Q.trivialLift hp N).1.right ⟶ (P.trivialLift hp M).1.right //
       p.IsStronglyCartesian (chartedSquareZeroBaseMap h f halg ψ) ρ ∧
         ρ ≫ P.trivialRetract hp M = Q.trivialRetract hp N ≫ h.objMap ∧
-          (Q.trivialLift hp N).val.hom ≫ ρ = h.objMap ≫ (P.trivialLift hp M).val.hom } := by
+          (Q.trivialLift hp N).1.hom ≫ ρ = h.objMap ≫ (P.trivialLift hp M).1.hom } := by
   have hrP : p.IsHomLift (P.squareZeroRetract M) (P.trivialRetract hp M) :=
     trivialRetract_isHomLift P.ring B S hS P.obj.alg.toScheme P.obj.alg.mem p P.point
-      P.obj.obj.property hp M
+      P.obj.obj.2 hp M
   have hrQ : p.IsHomLift (Q.squareZeroRetract N) (Q.trivialRetract hp N) :=
     trivialRetract_isHomLift Q.ring B S hS Q.obj.alg.toScheme Q.obj.alg.mem p Q.point
-      Q.obj.obj.property hp N
+      Q.obj.obj.2 hp N
   have hcartP : p.IsStronglyCartesian (P.squareZeroRetract M) (P.trivialRetract hp M) :=
     have := hrP
     hp.isStronglyCartesian_homLift _ _
@@ -249,22 +249,22 @@ public def trivialLiftComparison {M : SiteModule P.ring B} {N : SiteModule Q.rin
       IsStronglyCartesian.map_isHomLift p (P.squareZeroRetract M) (P.trivialRetract hp M) hg _
     have hsqQ : p.IsHomLift
         (squareZeroArrow Q.ring B S hS Q.obj.alg.toScheme Q.obj.alg.mem N)
-        (Q.trivialLift hp N).val.hom :=
+        (Q.trivialLift hp N).1.hom :=
       isHomLift_fiberUnder_hom p _ Q.obj.obj (Q.trivialLift hp N)
     have hsqP : p.IsHomLift
         (squareZeroArrow P.ring B S hS P.obj.alg.toScheme P.obj.alg.mem M)
-        (P.trivialLift hp M).val.hom :=
+        (P.trivialLift hp M).1.hom :=
       isHomLift_fiberUnder_hom p _ P.obj.obj (P.trivialLift hp M)
     have hleft : p.IsHomLift
         (squareZeroArrow Q.ring B S hS Q.obj.alg.toScheme Q.obj.alg.mem N ≫
           chartedSquareZeroBaseMap h f halg ψ)
-        ((Q.trivialLift hp N).val.hom ≫
+        ((Q.trivialLift hp N).1.hom ≫
           IsStronglyCartesian.map p (P.squareZeroRetract M) (P.trivialRetract hp M) hg
             (Q.trivialRetract hp N ≫ h.objMap)) := isHomLift_comp p hsqQ hρ
     have hright : p.IsHomLift
         (squareZeroArrow Q.ring B S hS Q.obj.alg.toScheme Q.obj.alg.mem N ≫
           chartedSquareZeroBaseMap h f halg ψ)
-        (h.objMap ≫ (P.trivialLift hp M).val.hom) := by
+        (h.objMap ≫ (P.trivialLift hp M).1.hom) := by
       rw [← specMap_comp_squareZeroArrow_chartedSquareZeroBaseMap h f halg ψ]
       exact isHomLift_comp p h.objMap_isHomLift hsqP
     have := hleft
@@ -275,9 +275,9 @@ public def trivialLiftComparison {M : SiteModule P.ring B} {N : SiteModule Q.rin
     rw [Category.assoc, IsStronglyCartesian.fac p (P.squareZeroRetract M)
       (P.trivialRetract hp M) hg, ← Category.assoc,
       trivialRetract_fac Q.ring B S hS Q.obj.alg.toScheme Q.obj.alg.mem p Q.point
-        Q.obj.obj.property hp N, Category.id_comp, Category.assoc,
+        Q.obj.obj.2 hp N, Category.id_comp, Category.assoc,
       trivialRetract_fac P.ring B S hS P.obj.alg.toScheme P.obj.alg.mem p P.point
-        P.obj.obj.property hp M, Category.comp_id]
+        P.obj.obj.2 hp M, Category.comp_id]
 
 /-- The composite of the comparison with a transition arrow lies over the composite of the
 corresponding arrows of bases. -/
@@ -286,10 +286,10 @@ private theorem trivialLiftComparison_comp_trivialTransition_isHomLift
     (ψ : M₂.obj ⟶ (ModuleCat.restrictScalars f).obj N.obj) :
     p.IsHomLift (chartedSquareZeroBaseMap h f halg ψ ≫
       squareZeroOverMap P.ring B S hS P.obj.alg.toScheme s)
-      ((trivialLiftComparison hp h f halg ψ).val ≫ P.trivialTransition hp s) :=
-  isHomLift_comp p (trivialLiftComparison hp h f halg ψ).property.1.toIsHomLift
+      ((trivialLiftComparison hp h f halg ψ).1 ≫ P.trivialTransition hp s) :=
+  isHomLift_comp p (trivialLiftComparison hp h f halg ψ).2.1.toIsHomLift
     (trivialTransition_isHomLift P.ring B S hS P.obj.alg.toScheme P.obj.alg.mem p P.point
-      P.obj.obj.property hp s)
+      P.obj.obj.2 hp s)
 
 include hp halg in
 /-- **The comparison of the trivial lifts is natural in the two coefficient modules.** The
@@ -306,21 +306,21 @@ public theorem trivialLiftComparison_natural {M₁ M₂ : SiteModule P.ring B}
     (ψ₁ : M₁.obj ⟶ (ModuleCat.restrictScalars f).obj N₁.obj)
     (ψ₂ : M₂.obj ⟶ (ModuleCat.restrictScalars f).obj N₂.obj)
     (hcompat : s.hom ≫ ψ₂ = ψ₁ ≫ (ModuleCat.restrictScalars f).map t.hom) :
-    (trivialLiftComparison hp h f halg ψ₂).val ≫ P.trivialTransition hp s =
-      Q.trivialTransition hp t ≫ (trivialLiftComparison hp h f halg ψ₁).val := by
+    (trivialLiftComparison hp h f halg ψ₂).1 ≫ P.trivialTransition hp s =
+      Q.trivialTransition hp t ≫ (trivialLiftComparison hp h f halg ψ₁).1 := by
   have hsQ : p.IsHomLift (squareZeroOverMap Q.ring B S hS Q.obj.alg.toScheme t)
       (Q.trivialTransition hp t) :=
     trivialTransition_isHomLift Q.ring B S hS Q.obj.alg.toScheme Q.obj.alg.mem p Q.point
-      Q.obj.obj.property hp t
+      Q.obj.obj.2 hp t
   have hleft := trivialLiftComparison_comp_trivialTransition_isHomLift hp h f halg s ψ₂
   have hright : p.IsHomLift (chartedSquareZeroBaseMap h f halg ψ₂ ≫
       squareZeroOverMap P.ring B S hS P.obj.alg.toScheme s)
-      (Q.trivialTransition hp t ≫ (trivialLiftComparison hp h f halg ψ₁).val) := by
+      (Q.trivialTransition hp t ≫ (trivialLiftComparison hp h f halg ψ₁).1) := by
     rw [chartedSquareZeroBaseMap_naturality h f halg s t ψ₁ ψ₂ hcompat]
-    exact isHomLift_comp p hsQ (trivialLiftComparison hp h f halg ψ₁).property.1.toIsHomLift
+    exact isHomLift_comp p hsQ (trivialLiftComparison hp h f halg ψ₁).2.1.toIsHomLift
   have hrP : p.IsHomLift (P.squareZeroRetract M₁) (P.trivialRetract hp M₁) :=
     trivialRetract_isHomLift P.ring B S hS P.obj.alg.toScheme P.obj.alg.mem p P.point
-      P.obj.obj.property hp M₁
+      P.obj.obj.2 hp M₁
   have hcartP : p.IsStronglyCartesian (P.squareZeroRetract M₁) (P.trivialRetract hp M₁) :=
     have := hrP
     hp.isStronglyCartesian_homLift _ _
@@ -331,11 +331,11 @@ public theorem trivialLiftComparison_natural {M₁ M₂ : SiteModule P.ring B}
     (chartedSquareZeroBaseMap h f halg ψ₂ ≫
       squareZeroOverMap P.ring B S hS P.obj.alg.toScheme s) ?_
   rw [Category.assoc, trivialTransition_comp_retract P.ring B S hS P.obj.alg.toScheme
-      P.obj.alg.mem p P.point P.obj.obj.property hp s,
-    (trivialLiftComparison hp h f halg ψ₂).property.2.1, Category.assoc,
-    (trivialLiftComparison hp h f halg ψ₁).property.2.1, ← Category.assoc,
+      P.obj.alg.mem p P.point P.obj.obj.2 hp s,
+    (trivialLiftComparison hp h f halg ψ₂).2.2.1, Category.assoc,
+    (trivialLiftComparison hp h f halg ψ₁).2.2.1, ← Category.assoc,
     trivialTransition_comp_retract Q.ring B S hS Q.obj.alg.toScheme Q.obj.alg.mem p Q.point
-      Q.obj.obj.property hp t]
+      Q.obj.obj.2 hp t]
 
 end TrivialComparison
 
@@ -362,19 +362,19 @@ public def infAutBaseChange {M : SiteModule P.ring B} {N : SiteModule Q.ring B}
     (θ : P.trivialLift hp M ⟶ P.trivialLift hp M) :
     Q.trivialLift hp N ⟶ Q.trivialLift hp N :=
   (underFiberConjugate p (chartedSquareZeroBaseMap h f halg ψ) h.objMap
-    (trivialLiftComparison hp h f halg ψ).val (trivialLiftComparison hp h f halg ψ).property.1
-    (trivialLiftComparison hp h f halg ψ).property.2.2 θ).val
+    (trivialLiftComparison hp h f halg ψ).1 (trivialLiftComparison hp h f halg ψ).2.1
+    (trivialLiftComparison hp h f halg ψ).2.2.2 θ).1
 
 include hp halg in
 /-- The defining conjugation identity of `Deformation.Artin.infAutBaseChange`. -/
 public theorem infAutBaseChange_conj {M : SiteModule P.ring B} {N : SiteModule Q.ring B}
     (ψ : M.obj ⟶ (ModuleCat.restrictScalars f).obj N.obj)
     (θ : P.trivialLift hp M ⟶ P.trivialLift hp M) :
-    (infAutBaseChange hp h f halg ψ θ).val.right ≫ (trivialLiftComparison hp h f halg ψ).val =
-      (trivialLiftComparison hp h f halg ψ).val ≫ θ.val.right :=
+    (infAutBaseChange hp h f halg ψ θ).1.right ≫ (trivialLiftComparison hp h f halg ψ).1 =
+      (trivialLiftComparison hp h f halg ψ).1 ≫ θ.1.right :=
   (underFiberConjugate p (chartedSquareZeroBaseMap h f halg ψ) h.objMap
-    (trivialLiftComparison hp h f halg ψ).val (trivialLiftComparison hp h f halg ψ).property.1
-    (trivialLiftComparison hp h f halg ψ).property.2.2 θ).property
+    (trivialLiftComparison hp h f halg ψ).1 (trivialLiftComparison hp h f halg ψ).2.1
+    (trivialLiftComparison hp h f halg ψ).2.2.2 θ).2
 
 include hp halg in
 /-- **The transition of Stacks 07YA on infinitesimal automorphisms is natural in the two
@@ -393,15 +393,15 @@ public theorem infAutBaseChange_natural {M₁ M₂ : SiteModule P.ring B}
     (hcompat : s.hom ≫ ψ₂ = ψ₁ ≫ (ModuleCat.restrictScalars f).map t.hom)
     (θ : P.trivialLift hp M₁ ⟶ P.trivialLift hp M₁)
     (θ' : P.trivialLift hp M₂ ⟶ P.trivialLift hp M₂)
-    (hθ : θ'.val.right ≫ P.trivialTransition hp s = P.trivialTransition hp s ≫ θ.val.right)
+    (hθ : θ'.1.right ≫ P.trivialTransition hp s = P.trivialTransition hp s ≫ θ.1.right)
     (χ : Q.trivialLift hp N₂ ⟶ Q.trivialLift hp N₂)
-    (hχ : χ.val.right ≫ Q.trivialTransition hp t =
-      Q.trivialTransition hp t ≫ (infAutBaseChange hp h f halg ψ₁ θ).val.right) :
+    (hχ : χ.1.right ≫ Q.trivialTransition hp t =
+      Q.trivialTransition hp t ≫ (infAutBaseChange hp h f halg ψ₁ θ).1.right) :
     infAutBaseChange hp h f halg ψ₂ θ' = χ := by
   have hσlift := trivialLiftComparison_comp_trivialTransition_isHomLift hp h f halg s ψ₂
   have hσ : p.IsStronglyCartesian (chartedSquareZeroBaseMap h f halg ψ₂ ≫
       squareZeroOverMap P.ring B S hS P.obj.alg.toScheme s)
-      ((trivialLiftComparison hp h f halg ψ₂).val ≫ P.trivialTransition hp s) :=
+      ((trivialLiftComparison hp h f halg ψ₂).1 ≫ P.trivialTransition hp s) :=
     have := hσlift
     hp.isStronglyCartesian_homLift _ _
   have hnat := trivialLiftComparison_natural hp h f halg s t ψ₁ ψ₂ hcompat
@@ -423,14 +423,14 @@ public theorem isInfinitesimalAutomorphismBaseChange_infAutBaseChange
     (θ : P.trivialLift hp M ⟶ P.trivialLift hp M) :
     IsInfinitesimalAutomorphismBaseChange hp h f ψ θ (infAutBaseChange hp h f halg ψ θ) :=
   ⟨chartedSquareZeroBaseMap h f halg ψ, isSquareZeroBaseMap_squareZeroOverBaseMap h f halg ψ,
-    (trivialLiftComparison hp h f halg ψ).val, (trivialLiftComparison hp h f halg ψ).property.1,
-    (trivialLiftComparison hp h f halg ψ).property.2.2, infAutBaseChange_conj hp h f halg ψ θ⟩
+    (trivialLiftComparison hp h f halg ψ).1, (trivialLiftComparison hp h f halg ψ).2.1,
+    (trivialLiftComparison hp h f halg ψ).2.2.2, infAutBaseChange_conj hp h f halg ψ θ⟩
 
 variable
   (F : InfinitesimalAutomorphismFunctorData P.ring B S hS P.obj.alg.toScheme P.obj.alg.mem p
-    P.point P.obj.obj.property hp)
+    P.point P.obj.obj.2 hp)
   (G : InfinitesimalAutomorphismFunctorData Q.ring B S hS Q.obj.alg.toScheme Q.obj.alg.mem p
-    Q.point Q.obj.obj.property hp)
+    Q.point Q.obj.obj.2 hp)
 
 include hp halg in
 /-- **The companion map of Stacks 07YA on infinitesimal automorphisms**, as a bare function:

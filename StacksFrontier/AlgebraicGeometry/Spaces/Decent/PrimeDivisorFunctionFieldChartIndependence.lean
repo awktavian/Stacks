@@ -58,7 +58,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The pullback of rational functions to an affine chart depends on the chart morphism only
 through the morphism itself. -/
 theorem rationalFunctionsToTotalFractionRing_congr (W : BigFppfOver B S hS)
-    [IsAffine W.left.obj] [IsReduced W.left.obj] [IsLocallyNoetherian W.left.obj]
+    [IsAffine W.left.1] [IsReduced W.left.1] [IsLocallyNoetherian W.left.1]
     {c c' : yoneda.obj W ⟶ X} (h : c = c') (hc : IsEtale B S hS c) (hc' : IsEtale B S hS c')
     (f : rationalFunctions B S hS hX) :
     rationalFunctionsToTotalFractionRing B S hS hX W c hc f =
@@ -71,25 +71,25 @@ variable (x : points B S hS X)
 along a morphism of neighbourhoods by restriction of global sections. -/
 theorem neighborhoodStalkMap_germ_top
     {V U : ElementaryEtaleNeighborhood B S hS X hX x} (f : V ⟶ U)
-    (s : Γ(U.scheme.left.obj, ⊤)) :
+    (s : Γ(U.scheme.left.1, ⊤)) :
     neighborhoodStalkMap B S hS X hX x f
-        (U.scheme.left.obj.presheaf.germ ⊤ U.point trivial s) =
-      V.scheme.left.obj.presheaf.germ ⊤ V.point trivial (f.hom.left.hom.appTop s) := by
-  have hpoint : f.hom.left.hom V.point ⤳ U.point := by
+        (U.scheme.left.1.presheaf.germ ⊤ U.point trivial s) =
+      V.scheme.left.1.presheaf.germ ⊤ V.point trivial (f.hom.left.1.appTop s) := by
+  have hpoint : f.hom.left.1 V.point ⤳ U.point := by
     simpa only [f.map_point] using specializes_refl U.point
   calc neighborhoodStalkMap B S hS X hX x f
-        (U.scheme.left.obj.presheaf.germ ⊤ U.point trivial s)
-      = f.hom.left.hom.stalkMap V.point
-          (U.scheme.left.obj.presheaf.germ ⊤ (f.hom.left.hom V.point) trivial s) := by
+        (U.scheme.left.1.presheaf.germ ⊤ U.point trivial s)
+      = f.hom.left.1.stalkMap V.point
+          (U.scheme.left.1.presheaf.germ ⊤ (f.hom.left.1 V.point) trivial s) := by
         dsimp [neighborhoodStalkMap]
         rw [TopCat.Presheaf.stalkCongr_hom]
         congr 1
         simpa only [ConcreteCategory.comp_apply] using
           ConcreteCategory.congr_hom
-            (U.scheme.left.obj.presheaf.germ_stalkSpecializes
-              (U := (⊤ : U.scheme.left.obj.Opens)) trivial hpoint) s
-    _ = V.scheme.left.obj.presheaf.germ ⊤ V.point trivial (f.hom.left.hom.appTop s) :=
-        Scheme.Hom.germ_stalkMap_apply (f := f.hom.left.hom) ⊤ V.point trivial s
+            (U.scheme.left.1.presheaf.germ_stalkSpecializes
+              (U := (⊤ : U.scheme.left.1.Opens)) trivial hpoint) s
+    _ = V.scheme.left.1.presheaf.germ ⊤ V.point trivial (f.hom.left.1.appTop s) :=
+        Scheme.Hom.germ_stalkMap_apply (f := f.hom.left.1) ⊤ V.point trivial s
 
 variable (hdec : IsDecentSpace B S hS X) (Z : PrimeDivisor B S hS X)
 
@@ -100,12 +100,12 @@ every morphism of neighbourhoods. -/
   henselian local ring"]
 theorem PrimeDivisor.neighborhoodSectionsToGenericHenselianLocalRing_naturality
     {V U : ElementaryEtaleNeighborhood B S hS X hX (Z.genericPoint B S hS X)} (f : V ⟶ U)
-    (a : Γ(U.scheme.left.obj, ⊤)) :
-    Z.neighborhoodSectionsToGenericHenselianLocalRing B S hS hX hdec V (f.hom.left.hom.appTop a) =
+    (a : Γ(U.scheme.left.1, ⊤)) :
+    Z.neighborhoodSectionsToGenericHenselianLocalRing B S hS hX hdec V (f.hom.left.1.appTop a) =
       Z.neighborhoodSectionsToGenericHenselianLocalRing B S hS hX hdec U a := by
   have hnat := RingHom.congr_fun
     (stalkToHenselianLocalRing_naturality B S hS X hX (Z.genericPoint B S hS X) hdec f)
-    (U.scheme.left.obj.presheaf.germ ⊤ U.point trivial a)
+    (U.scheme.left.1.presheaf.germ ⊤ U.point trivial a)
   rw [PrimeDivisor.neighborhoodSectionsToGenericHenselianLocalRing,
     PrimeDivisor.neighborhoodSectionsToGenericHenselianLocalRing, RingHom.comp_apply,
     RingHom.comp_apply, ← neighborhoodStalkMap_germ_top B S hS hX (Z.genericPoint B S hS X) f a]
@@ -117,13 +117,15 @@ ring, is unchanged by refining the neighbourhood. -/
 theorem PrimeDivisor.neighborhoodTotalFractionRingToGeneric_comp_eq
     [IsLocalRing ↥(Z.genericHenselianLocalRing B S hS hX hdec)]
     {V U : ElementaryEtaleNeighborhood B S hS X hX (Z.genericPoint B S hS X)} (f : V ⟶ U)
-    [IsAffine U.scheme.left.obj] [IsReduced U.scheme.left.obj]
-    [IsLocallyNoetherian U.scheme.left.obj] [IsAffine V.scheme.left.obj]
-    [IsReduced V.scheme.left.obj] [IsLocallyNoetherian V.scheme.left.obj]
+    [IsAffine U.scheme.left.1] [IsReduced U.scheme.left.1]
+    [IsLocallyNoetherian U.scheme.left.1] [IsAffine V.scheme.left.1]
+    [IsReduced V.scheme.left.1] [IsLocallyNoetherian V.scheme.left.1]
+    (hCofiltered :
+      IsCofiltered (ElementaryEtaleNeighborhood B S hS X hX (Z.genericPoint B S hS X)))
     (r : rationalFunctions B S hS hX) :
-    Z.neighborhoodTotalFractionRingToGeneric B S hS hX hdec V
+    Z.neighborhoodTotalFractionRingToGeneric B S hS hX hdec V hCofiltered
         (rationalFunctionsToTotalFractionRing B S hS hX V.scheme V.toSpace V.etale_toSpace r) =
-      Z.neighborhoodTotalFractionRingToGeneric B S hS hX hdec U
+      Z.neighborhoodTotalFractionRingToGeneric B S hS hX hdec U hCofiltered
         (rationalFunctionsToTotalFractionRing B S hS hX U.scheme U.toSpace
           U.etale_toSpace r) := by
   have hetale : IsEtale B S hS (yoneda.map f.hom ≫ U.toSpace) := by
@@ -131,8 +133,8 @@ theorem PrimeDivisor.neighborhoodTotalFractionRingToGeneric_comp_eq
   rw [← rationalFunctionsToTotalFractionRing_congr B S hS hX V.scheme f.over hetale
     V.etale_toSpace r]
   refine rationalFunctionsToTotalFractionRing_comp_eq B S hS hX f.hom U.etale_toSpace hetale
-    (Z.neighborhoodTotalFractionRingToGeneric B S hS hX hdec U)
-    (Z.neighborhoodTotalFractionRingToGeneric B S hS hX hdec V) (fun a => ?_) r
+    (Z.neighborhoodTotalFractionRingToGeneric B S hS hX hdec U hCofiltered)
+    (Z.neighborhoodTotalFractionRingToGeneric B S hS hX hdec V hCofiltered) (fun a => ?_) r
   rw [PrimeDivisor.neighborhoodTotalFractionRingToGeneric,
     PrimeDivisor.neighborhoodTotalFractionRingToGeneric,
     IsLocalization.map_eq, IsLocalization.map_eq]
@@ -151,10 +153,12 @@ theorem PrimeDivisor.neighborhoodTotalFractionRingToGeneric_pullback_eq
     (hInt : IsIntegralSpace B S hS X)
     (hN : HasEtaleLocalProperty B S hS X (fun Y : Scheme.{u} => IsLocallyNoetherian Y))
     (U : ElementaryEtaleNeighborhood B S hS X hX (Z.genericPoint B S hS X))
-    [IsAffine U.scheme.left.obj] [IsReduced U.scheme.left.obj]
-    [IsLocallyNoetherian U.scheme.left.obj]
+    [IsAffine U.scheme.left.1] [IsReduced U.scheme.left.1]
+    [IsLocallyNoetherian U.scheme.left.1]
+    (hCofiltered :
+      IsCofiltered (ElementaryEtaleNeighborhood B S hS X hX (Z.genericPoint B S hS X)))
     (r : rationalFunctions B S hS hX) :
-    Z.neighborhoodTotalFractionRingToGeneric B S hS hX hdec U
+    Z.neighborhoodTotalFractionRingToGeneric B S hS hX hdec U hCofiltered
         (rationalFunctionsToTotalFractionRing B S hS hX U.scheme U.toSpace U.etale_toSpace r) =
       Z.rationalFunctionsToGenericTotalFractionRing B S hS hX hdec hInt hN r := by
   have := Z.isLocallyNoetherian_chart B S hS hX hN (Z.genericChart B S hS hX hdec)
@@ -164,13 +168,13 @@ theorem PrimeDivisor.neighborhoodTotalFractionRingToGeneric_pullback_eq
   have := Z.isLocallyNoetherian_chart B S hS hX hN T
   have := Z.isReduced_chart B S hS hX hInt T
   have hgen : Z.neighborhoodTotalFractionRingToGeneric B S hS hX hdec
-      (Z.genericChart B S hS hX hdec)
+      (Z.genericChart B S hS hX hdec) hCofiltered
       (rationalFunctionsToTotalFractionRing B S hS hX (Z.genericChart B S hS hX hdec).scheme
         (Z.genericChart B S hS hX hdec).toSpace
         (Z.genericChart B S hS hX hdec).etale_toSpace r) =
       Z.rationalFunctionsToGenericTotalFractionRing B S hS hX hdec hInt hN r := rfl
-  rw [← hgen, ← Z.neighborhoodTotalFractionRingToGeneric_comp_eq B S hS hX hdec a r,
-    ← Z.neighborhoodTotalFractionRingToGeneric_comp_eq B S hS hX hdec b r]
+  rw [← hgen, ← Z.neighborhoodTotalFractionRingToGeneric_comp_eq B S hS hX hdec a hCofiltered r,
+    ← Z.neighborhoodTotalFractionRingToGeneric_comp_eq B S hS hX hdec b hCofiltered r]
 
 end AlgebraicGeometry.Space
 

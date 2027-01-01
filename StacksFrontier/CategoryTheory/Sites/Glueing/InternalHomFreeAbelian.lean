@@ -5,7 +5,6 @@ public import StacksFrontier.CategoryTheory.Sites.CechNerveHomology
 public import StacksFrontier.CategoryTheory.Sites.Glueing.SheafHomContravariant
 public import StacksFrontier.CategoryTheory.Sites.SemiRepresentable.AbelianPushPull
 public import StacksFrontier.Homology.Injectives.Sheaf.InternalHomExact
-public import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-!
 # The abelian internal hom out of a free abelian sheaf is the primed internal hom
@@ -482,7 +481,7 @@ theorem prodSheafHomAdjunction_homEquiv (G X F : Sheaf J (Type u))
     (ψ : (prod.functor.obj G).obj X ⟶ F) :
     (SheafHomAdj.prodSheafHomAdjunction G).homEquiv X F ψ =
       SheafHomAdj.prodSheafHomEquiv' G F X ψ := by
-  change (Adjunction.mkOfHomEquiv _).homEquiv X F ψ = _
+  show (Adjunction.mkOfHomEquiv _).homEquiv X F ψ = _
   rw [Adjunction.mkOfHomEquiv_homEquiv]
 
 /-- **The contravariant action of the internal hom on sections**: `SheafHom(g, F)` precomposes a

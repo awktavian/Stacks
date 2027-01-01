@@ -107,7 +107,7 @@ theorem productPointLink_map (q : ValuativeSquare B S hS f)
   dsimp only [productPointLink]
   rw [← Category.assoc A.iso.hom, ← m.w]
   simp only [Category.assoc, Iso.hom_inv_id_assoc]
-  change q.y.hom.map _ ≫ q.y.hom.map _ = q.y.hom.map _
+  show q.y.hom.map _ ≫ q.y.hom.map _ = q.y.hom.map _
   rw [← q.y.hom.toFunctor.map_comp]
   exact map_comp_mkIdTerminal_from _ _
 
@@ -136,7 +136,7 @@ noncomputable def genericProductPoint (q : ValuativeSquare B S hS f) :
     valuativeBaseChange B q := by
   let U : BigFppfOver B S hS := siteObject B S hS q.ring_mem q.base
   let y : siteOver B U ⥤ 𝒴.val.val.obj := sitePointOfSchemePoint B U q.y
-  let V₀ : siteOver B U := siteObject B U.left.obj U.left.property q.field_mem
+  let V₀ : siteOver B U := siteObject B U.left.1 U.left.2 q.field_mem
     (Spec.map (CommRingCat.ofHom (algebraMap q.R q.K)))
   let V := (Over.map U.hom).obj V₀
   let zK : Over V := Over.mk (𝟙 V)

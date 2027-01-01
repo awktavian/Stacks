@@ -85,9 +85,9 @@ public noncomputable def bigZariskiSheafRestriction :
       let V := htop.functor.obj U
       let X := smallOpenObject B S hS T' U
       let Y := smallOpenObject B S hS T V
-      have hXY : (smallZariskiToOpens B T'.left.obj T'.left.property).obj X ≤
+      have hXY : (smallZariskiToOpens B T'.left.1 T'.left.2).obj X ≤
           (Opens.map ftop).obj
-            ((smallZariskiToOpens B T.left.obj T.left.property).obj Y) := by
+            ((smallZariskiToOpens B T.left.1 T.left.2).obj Y) := by
         rw [smallOpenObject_toOpens, smallOpenObject_toOpens]
         exact (htop.isOpenMap.adjunction.unit.app U).le
       have : IsIso (smallSiteArrow B S hS f X Y hXY) :=
@@ -133,19 +133,19 @@ public noncomputable def bigZariskiSheafRestriction :
       let U := (Opens.map ftop).obj V.unop
       let X := smallOpenObject B S hS T' U
       let Y := smallOpenObject B S hS T V.unop
-      have hX : (smallZariskiToOpens B T'.left.obj T'.left.property).obj X = U :=
+      have hX : (smallZariskiToOpens B T'.left.1 T'.left.2).obj X = U :=
         smallOpenObject_toOpens B S hS T' U
-      have hY : (smallZariskiToOpens B T.left.obj T.left.property).obj Y = V.unop :=
+      have hY : (smallZariskiToOpens B T.left.1 T.left.2).obj Y = V.unop :=
         smallOpenObject_toOpens B S hS T V.unop
-      have hXY : (smallZariskiToOpens B T'.left.obj T'.left.property).obj X ≤
+      have hXY : (smallZariskiToOpens B T'.left.1 T'.left.2).obj X ≤
           (Opens.map ((BigZariskiOver.toScheme B S hS).map f).base).obj
-            ((smallZariskiToOpens B T.left.obj T.left.property).obj Y) := by
+            ((smallZariskiToOpens B T.left.1 T.left.2).obj Y) := by
         rw [hX, hY]
         exact le_rfl
-      change (((canonicalSmallSheafFunctor B S hS T).map α).hom.app V ≫
+      change (((canonicalSmallSheafFunctor B S hS T).map α).1.app V ≫
           canonicalSmallPairMap B S hS G f U V.unop X Y hX hY hXY) s =
         (canonicalSmallPairMap B S hS F f U V.unop X Y hX hY hXY ≫
-          ((canonicalSmallSheafFunctor B S hS T').map α).hom.app (op U)) s
+          ((canonicalSmallSheafFunctor B S hS T').map α).1.app (op U)) s
       exact congrArg (fun k => k s)
         (canonicalSmallPairMap_naturality_in_F B S hS α f U V.unop X Y hX hY hXY)
   }
@@ -160,8 +160,8 @@ of the original big-site sheaf at that scheme. -/
 public noncomputable def bigZariskiSheafRestriction_sectionEquiv
     (F : Sheaf (BigZariskiOver.topology B S hS) (Type (max u v)))
     (T : BigZariskiOver B S hS) :
-    (((bigZariskiSheafRestriction.{u, v} B S hS).obj F).sheaf T).obj.obj (op ⊤) ≃
-      F.obj.obj (op T) :=
+    (((bigZariskiSheafRestriction.{u, v} B S hS).obj F).sheaf T).1.obj (op ⊤) ≃
+      F.1.obj (op T) :=
   CategoryTheory.Iso.toEquiv (canonicalSmallTopSectionsIso B S hS F T)
 
 /-- The identification of global sections is natural in the big-site sheaf. -/
@@ -169,14 +169,14 @@ public noncomputable def bigZariskiSheafRestriction_sectionEquiv
 public theorem bigZariskiSheafRestriction_sectionEquiv_naturality
     {F G : Sheaf (BigZariskiOver.topology B S hS) (Type (max u v))}
     (α : F ⟶ G) (T : BigZariskiOver B S hS)
-    (s : (((bigZariskiSheafRestriction.{u, v} B S hS).obj F).sheaf T).obj.obj (op ⊤)) :
+    (s : (((bigZariskiSheafRestriction.{u, v} B S hS).obj F).sheaf T).1.obj (op ⊤)) :
   bigZariskiSheafRestriction_sectionEquiv B S hS G T
-      (((((bigZariskiSheafRestriction.{u, v} B S hS).map α).app T).hom.app (op ⊤)) s) =
-    α.hom.app (op T)
+      (((((bigZariskiSheafRestriction.{u, v} B S hS).map α).app T).1.app (op ⊤)) s) =
+    α.1.app (op T)
       (bigZariskiSheafRestriction_sectionEquiv B S hS F T s) := by
-  change (canonicalSmallTopSectionsIso B S hS G T).hom
-      (((canonicalSmallSheafFunctor B S hS T).map α).hom.app (op ⊤) s) =
-    α.hom.app (op T) ((canonicalSmallTopSectionsIso B S hS F T).hom s)
+  show (canonicalSmallTopSectionsIso B S hS G T).hom
+      (((canonicalSmallSheafFunctor B S hS T).map α).1.app (op ⊤) s) =
+    α.1.app (op T) ((canonicalSmallTopSectionsIso B S hS F T).hom s)
   exact (congrArg (fun k => k s) (canonicalSmallTopSectionsIso_naturality B S hS α T)).symm
 
 /-- The top representative isomorphism lies over the structure morphism of the top open. -/
@@ -184,7 +184,7 @@ private theorem canonicalSmallTopRepresentativeIso_hom_left (T : BigZariskiOver 
     (canonicalSmallTopRepresentativeIso B S hS T).hom.left =
       (smallOpenObject B S hS T ⊤).obj.hom :=
   B.inclusion.map_injective (by
-    change B.inclusion.map (B.inclusion.preimage
+    show B.inclusion.map (B.inclusion.preimage
       (B.inclusion.map (smallOpenObject B S hS T ⊤).obj.hom)) = _
     rw [B.inclusion.map_preimage])
 
@@ -192,9 +192,9 @@ private theorem canonicalSmallTopRepresentativeIso_hom_left (T : BigZariskiOver 
 to the original morphism. -/
 private theorem canonicalSmallTopRepresentativeIso_inv_comp_smallSiteArrow_comp_hom
     {T T' : BigZariskiOver B S hS} (f : T' ⟶ T)
-    (hXY : (smallZariskiToOpens B T'.left.obj T'.left.property).obj (smallOpenObject B S hS T' ⊤) ≤
+    (hXY : (smallZariskiToOpens B T'.left.1 T'.left.2).obj (smallOpenObject B S hS T' ⊤) ≤
       (Opens.map ((BigZariskiOver.toScheme B S hS).map f).base).obj
-        ((smallZariskiToOpens B T.left.obj T.left.property).obj (smallOpenObject B S hS T ⊤))) :
+        ((smallZariskiToOpens B T.left.1 T.left.2).obj (smallOpenObject B S hS T ⊤))) :
     (canonicalSmallTopRepresentativeIso B S hS T').inv ≫
         smallSiteArrow B S hS f (smallOpenObject B S hS T' ⊤) (smallOpenObject B S hS T ⊤) hXY ≫
           (canonicalSmallTopRepresentativeIso B S hS T).hom = f := by
@@ -211,7 +211,7 @@ private theorem canonicalSmallTopRepresentativeIso_inv_comp_smallSiteArrow_comp_
   have hfac : a.left ≫ Y.obj.hom = X.obj.hom ≫ f.left :=
     B.inclusion.map_injective (smallSiteArrow_fac B S hS f X Y hXY)
   apply Over.OverMorphism.ext
-  change eX.inv.left ≫ a.left ≫ eY.hom.left = f.left
+  show eX.inv.left ≫ a.left ≫ eY.hom.left = f.left
   rw [hy, hfac, ← Category.assoc, hxinv]
   simp
 
@@ -222,24 +222,24 @@ to every object, including open subschemes, controls the comparison on opens. -/
 public theorem bigZariskiSheafRestriction_pullback_sections
     (F : Sheaf (BigZariskiOver.topology B S hS) (Type (max u v)))
     {T T' : BigZariskiOver B S hS} (f : T' ⟶ T)
-    (s : F.obj.obj (op T)) :
+    (s : F.1.obj (op T)) :
     let D := (bigZariskiSheafRestriction.{u, v} B S hS).obj F
     let ftop := (B.inclusion.map f.left).base
     let η := (TopCat.Sheaf.inverseImagePushforwardAdjunction.{u, v} ftop).unit.app
       (D.sheaf T)
     bigZariskiSheafRestriction_sectionEquiv B S hS F T'
-      ((D.pullback f).hom.app (op ⊤)
-        (η.hom.app (op ⊤)
+      ((D.pullback f).1.app (op ⊤)
+        (η.1.app (op ⊤)
           ((bigZariskiSheafRestriction_sectionEquiv B S hS F T).symm s))) =
-      F.obj.map f.op s  := by
+      F.1.map f.op s  := by
   let ftop := (B.inclusion.map f.left).base
   let η := (TopCat.Sheaf.inverseImagePushforwardAdjunction.{u, v} ftop).unit.app
     (canonicalSmallSheaf B S hS F T)
-  change CategoryTheory.Iso.toEquiv (canonicalSmallTopSectionsIso B S hS F T')
+  show CategoryTheory.Iso.toEquiv (canonicalSmallTopSectionsIso B S hS F T')
       ((TopCat.Sheaf.inverseImageSectionFamilyHom ftop (canonicalSmallSheaf B S hS F T)
         (canonicalSmallSheaf B S hS F T')
-        (canonicalSmallPullbackFamily B S hS F f)).hom.app (op ⊤)
-        (η.hom.app (op ⊤)
+        (canonicalSmallPullbackFamily B S hS F f)).1.app (op ⊤)
+        (η.1.app (op ⊤)
           ((CategoryTheory.Iso.toEquiv (canonicalSmallTopSectionsIso B S hS F T)).symm s))) = _
   have htop := TopCat.Sheaf.inverseImageSectionFamilyHom_unit_app ftop
     (canonicalSmallSheaf B S hS F T) (canonicalSmallSheaf B S hS F T')
@@ -249,9 +249,9 @@ public theorem bigZariskiSheafRestriction_pullback_sections
   dsimp [η]
   let X := smallOpenObject B S hS T' ⊤
   let Y := smallOpenObject B S hS T ⊤
-  have hXY : (smallZariskiToOpens B T'.left.obj T'.left.property).obj X ≤
+  have hXY : (smallZariskiToOpens B T'.left.1 T'.left.2).obj X ≤
       (Opens.map ((BigZariskiOver.toScheme B S hS).map f).base).obj
-        ((smallZariskiToOpens B T.left.obj T.left.property).obj Y) := by
+        ((smallZariskiToOpens B T.left.1 T.left.2).obj Y) := by
     rw [smallOpenObject_toOpens, smallOpenObject_toOpens]
     simp
   have harrowOp : (canonicalSmallTopRepresentativeIso B S hS T).hom.op ≫
@@ -263,18 +263,18 @@ public theorem bigZariskiSheafRestriction_pullback_sections
       canonicalSmallPairMap B S hS F f ⊤ ⊤ X Y
         (smallOpenObject_toOpens B S hS T' ⊤)
         (smallOpenObject_toOpens B S hS T ⊤) hXY ≫
-        (canonicalSmallTopSectionsIso B S hS F T').hom = F.obj.map f.op := by
+        (canonicalSmallTopSectionsIso B S hS F T').hom = F.1.map f.op := by
     simp only [canonicalSmallTopSectionsIso, Functor.comp_obj, ObjectProperty.ι_obj,
       Iso.op_symm, Functor.mapIso_symm, Iso.trans_inv, Iso.symm_inv, Functor.mapIso_hom,
       Iso.op_hom, canonicalSmallPairMap, Iso.trans_hom, Iso.symm_hom, Functor.mapIso_inv,
       Iso.op_inv, Category.assoc, cancelIso]
-    rw [← F.obj.map_comp, ← F.obj.map_comp, harrowOp]
+    rw [← F.1.map_comp, ← F.1.map_comp, harrowOp]
   calc
     _ = (canonicalSmallTopSectionsIso B S hS F T').hom
         ((canonicalSmallPullbackFamily B S hS F f).app ⊤ ⊤ le_rfl
           ((canonicalSmallTopSectionsIso B S hS F T).inv s)) :=
       congrArg (fun z => (canonicalSmallTopSectionsIso B S hS F T').hom z) htop'
-    _ = F.obj.map f.op s := by
+    _ = F.1.map f.op s := by
       simpa [canonicalSmallPullbackFamily, X, Y] using congrArg (fun m => m s) hcat
 
 /-- At each scheme over `S` the sheaf produced by canonical restriction is the inverse image

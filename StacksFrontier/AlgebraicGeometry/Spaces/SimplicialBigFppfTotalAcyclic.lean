@@ -1,6 +1,5 @@
 module
 
-public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ToSheafPushforward
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.FppfEtaleComparison.ModuleHigherVanishing
 public import StacksFrontier.AlgebraicGeometry.Spaces.SimplicialSmallEtaleBigFppfUnit
 public import StacksFrontier.AlgebraicGeometry.Spaces.Topologies.BigFppfAffinePresentedModules
@@ -27,11 +26,6 @@ over `W` (Stacks 0DGP).
 
 ## Main results
 
-In the namespace `AlgebraicGeometry.RingedSite`:
-
-* `toSheafRestrictModulesAlongIso`: the underlying abelian sheaf of the restriction of a sheaf
-  of modules along a continuous functor is the restriction of its underlying abelian sheaf.
-
 In the namespace `AlgebraicGeometry.RingedToposSiteHom`:
 
 * `nonempty_toSheaf_pullbackTopos_ofStructureMap_iso_simplicialBigFppfTotalAcyclic`: changing
@@ -54,14 +48,14 @@ In the namespace `AlgebraicGeometry.Space.SimplicialSpacesEtaleSite`:
 * [Stacks Project, Tag 072W](https://stacks.math.columbia.edu/tag/072W)
 -/
 
-attribute [local instance]
-  AlgebraicGeometry.Space.SimplicialSpacesEtaleSite.degreeHomSquare_guitartExact
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
 universe w u
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.RingedToposSiteHom
 
@@ -69,7 +63,7 @@ section RingIso
 
 variable {C : Type u} [Category.{u} C] {J : GrothendieckTopology C}
   [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
-  {O₁ O₂ : Sheaf J CommRingCat.{u}} (e : O₁ ≅ O₂) {Y : RingedSite.{u, u, u}}
+  {O₁ O₂ : Sheaf J CommRingCat.{u}} (e : O₁ ≅ O₂) {Y : RingedTopos.{u, u, u}}
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   (v : Y.C ⥤ C) [v.IsContinuous Y.J J]
   (φ₁ : Y.O ⟶ (v.sheafPushforwardContinuous CommRingCat.{u} Y.J J).obj O₁)
@@ -103,32 +97,6 @@ theorem nonempty_toSheaf_pullbackTopos_ofStructureMap_iso_simplicialBigFppfTotal
 end RingIso
 
 end AlgebraicGeometry.RingedToposSiteHom
-
-namespace AlgebraicGeometry.RingedSite
-
-variable (Z : RingedSite.{u, u, u}) {C' : Type u} [Category.{u} C'] (J' : GrothendieckTopology C')
-  (j : C' ⥤ Z.C) [j.IsContinuous J' Z.J]
-
-/-- **The underlying abelian sheaf of the restriction of a sheaf of modules along `j` is the
-restriction of its underlying abelian sheaf.**
-
-This is `Stacks.SheafOfModules.toSheafPushforwardIso` at the identity structure map.  It is
-stated with the restricted structure sheaf spelled as in the type of
-`AlgebraicGeometry.RingedSite.restrictModulesAlongRestrictRestrictionSquarePullbackMate`: the
-restriction along `j` of the sheaf of commutative rings, with commutativity forgotten
-afterwards.  The body of that abbreviation spells it as the restriction of the underlying sheaf
-of rings instead.  The two spellings agree by definition, and are compared once, here, rather
-than at every use. -/
-def toSheafRestrictModulesAlongIso
-    (M : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf (J := Z.J) Z.O)) :
-    (SheafOfModules.toSheaf (Stacks.SheafOfModules.Tensor.ringSheaf (J := J')
-        (Z.restrictRestrictionSquarePullbackMate J' j).O)).obj
-        ((Z.restrictModulesAlongRestrictRestrictionSquarePullbackMate J' j).obj M) ≅
-      (j.sheafPushforwardContinuous AddCommGrpCat.{u} J' Z.J).obj
-        ((SheafOfModules.toSheaf (Stacks.SheafOfModules.Tensor.ringSheaf (J := Z.J) Z.O)).obj M) :=
-  Stacks.SheafOfModules.toSheafPushforwardIso (𝟙 _) M
-
-end AlgebraicGeometry.RingedSite
 
 namespace AlgebraicGeometry.Space.SimplicialSpacesEtaleSite
 
@@ -253,10 +221,8 @@ theorem isZero_sheafCohomology_bigFppfTotal_pullbackModules
           ((Stacks.Sheaves.RingedToposModules.RingedToposHom.pullbackModules.{u + 1, u + 1, u + 1,
             u + 1, u + 1, u + 1} f.ringedToposHom.toModulesHom).obj G))) p
       ((SpacesEtale.inclusion T.schemeSite S T.scheme_mem (U.obj (op n))).obj W)) :=
-    isZero_H'_of_iso
-      ((RingedSite.toSheafRestrictModulesAlongIso (bigFppfTotalRingedSite a)
-          (BigFppfSpaceOver.topology T (U.obj (op n))) (slicesι U n) _).symm ≪≫
-        (SheafOfModules.toSheaf _).mapIso ((asIso (NatTrans.app α G)).symm ≪≫ β.app _)) h₁
+    isZero_H'_of_iso ((SheafOfModules.toSheaf _).mapIso
+      ((asIso (α.natTrans.app G)).symm ≪≫ β.app _)) h₁
   have : ((SimplicialOver.situation T.topology U).componentFunctor n).IsContinuous
       (BigFppfSpaceOver.topology T (U.obj (op n)))
       (SimplicialOver.situation T.topology U).totalTopology := slicesι_isContinuous U n
@@ -350,17 +316,9 @@ theorem isZero_rightDerived_bigFppfTotal_pushforward_pullbackModules
     rcases hg with ⟨hY⟩
     have := Stacks.Cohomology.ModuleDirectImageOnACover.hasExt_morphismUniverse
       (Sheaf (BigFppfSpaceOver.topology T (U.obj (op m))) AddCommGrpCat.{u + 1})
-    -- The total ringed site is at its diagonal universe, where Mathlib's plus construction
-    -- applies: its two hypotheses are named here, so that the `HasExt` argument below is found
-    -- in one step.
-    have := GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal (bigFppfTotalRingedSite a).J
-    have := GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-      (bigFppfTotalRingedSite a).J
     open Stacks.Cohomology.ModuleDirectImageOnACover in
-    exact isZero_rightDerived_evaluation_of_isZero_H'_chgUniv _
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-        (RingedSite.ringedTopos.{u + 1, u + 1, u + 1} (bigFppfTotalRingedSite a)).O) _ q _
-      (isZero_sheafCohomology_bigFppfTotal_pullbackModules.{u + 1} a m G _ hY.1 hY.2
+    exact isZero_rightDerived_evaluation_of_isZero_H'_chgUniv
+      _ _ _ q _ (isZero_sheafCohomology_bigFppfTotal_pullbackModules.{u + 1} a m G _ hY.1 hY.2
         (q + 1) (Nat.succ_pos q))
 
 end Degree

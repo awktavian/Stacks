@@ -119,7 +119,7 @@ public def kerEquiv : Multiplicative (RestrictedProfiniteIntegers q) ≃ₜ* (de
   toFun x := ⟨incl χ x, by rw [← range_incl_eq_ker_degree]; exact ⟨x, rfl⟩⟩
   invFun g := (g : Gamma χ).left
   left_inv x := rfl
-  right_inv g := Subtype.ext (SemidirectProduct.ext rfl (MonoidHom.mem_ker.1 g.property).symm)
+  right_inv g := Subtype.ext (SemidirectProduct.ext rfl (MonoidHom.mem_ker.1 g.2).symm)
   map_mul' x y := Subtype.ext (map_mul (incl χ) x y)
   continuous_toFun := by
     refine Continuous.subtype_mk ?_ _

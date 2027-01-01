@@ -59,7 +59,7 @@ site.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedSite RingedToposHom)
+open AlgebraicGeometry (RingedTopos RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor pushforwardModuleFunctor)
 open Stacks.Sheaves.RingedToposModules.RingedToposHom (pullbackModules)
 
@@ -67,8 +67,8 @@ universe v u v₂ u₂ w vB uB wB vB' uB' wB'
 
 namespace Deformation.ToposThickening
 
-variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u₂, v₂, w}}
-  {B : RingedSite.{uB, vB, wB}} {B' : RingedSite.{uB', vB', wB'}}
+variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v₂, u₂, w}}
+  {B : RingedTopos.{vB, uB, wB}} {B' : RingedTopos.{vB', uB', wB'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w})]
   [B.J.HasSheafCompose (forget RingCat.{wB})] [B'.J.HasSheafCompose (forget RingCat.{wB'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -157,8 +157,8 @@ converse of `Deformation.ToposThickening.isFlat_reducedBaseModule_of_isFlatOverB
 structure maps into `i_*O` differ by the isomorphism
 `Deformation.ToposThickening.reducedBaseRingIso` of their sources, and restriction of scalars
 along an isomorphism preserves flatness. -/
-theorem isFlatOverBase_of_isFlat_reducedBaseModule {X' : RingedSite.{u₂, v₂, w}}
-    {S : RingedSite.{uB, vB, wB}} {S' : RingedSite.{uB', vB', wB'}}
+theorem isFlatOverBase_of_isFlat_reducedBaseModule {X' : RingedTopos.{v₂, u₂, w}}
+    {S : RingedTopos.{vB, uB, wB}} {S' : RingedTopos.{vB', uB', wB'}}
     [X'.J.HasSheafCompose (forget RingCat.{w})] [S.J.HasSheafCompose (forget RingCat.{wB})]
     [S'.J.HasSheafCompose (forget RingCat.{wB'})]
     [X'.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

@@ -5,7 +5,6 @@ import Mathlib.Algebra.Category.ModuleCat.Algebra
 import Mathlib.Algebra.Category.ModuleCat.Localization
 import Mathlib.Algebra.Colimit.Ring
 import Mathlib.Algebra.Group.Submonoid.Saturation
-import Mathlib.Algebra.Module.LocalizedModule.Exact
 import Mathlib.Algebra.Module.Presentation.Finite
 import Mathlib.AlgebraicGeometry.FunctionField
 import Mathlib.AlgebraicGeometry.IdealSheaf.IrreducibleComponent
@@ -142,7 +141,7 @@ add_to_ega "0 1.0.7" "partial" IsLocalRing.instUniqueMaximalSpectrum
 add_to_ega "0 1.0.7" "partial" IsLocalRing.isMaximal_iff
 add_to_ega "0 1.0.7" "partial" IsLocalRing.le_maximalIdeal
 add_to_ega "0 1.0.7" "special case" IsLocalRing.le_maximalIdeal_of_isPrime
-add_to_ega "0 1.0.7" "more general" IsLocalRing.local_hom_tfae
+add_to_ega "0 1.0.7" "more general" IsLocalRing.local_hom_TFAE
 add_to_ega "0 1.0.7" "local implies φ(m)⊆n" IsLocalRing.map_maximalIdeal_le
 add_to_ega "0 1.0.7" IsLocalRing.maximalIdeal
 add_to_ega "0 1.0.7" "partial" IsLocalRing.maximalIdeal.isMaximal
@@ -170,6 +169,7 @@ add_to_ega "0 1.1.1" "more general" Ideal.radical_mono
 add_to_ega "0 1.1.1" "more general" Ideal.sInf_minimalPrimes
 add_to_ega "0 1.1.1" IsReduced
 add_to_ega "0 1.1.1" "the ideal a = (0)" PrimeSpectrum.finite_setOfPred_isMin
+add_to_ega "0 1.1.1" "the ideal a = (0)" PrimeSpectrum.finite_setOf_isMin
 add_to_ega "0 1.1.1" "zero ideal, special case" PrimeSpectrum.nilradical_eq_iInf
 add_to_ega "0 1.1.1" "more general" mem_nilradical
 add_to_ega "0 1.1.1" "special case" nilpotent_iff_mem_prime
@@ -237,8 +237,8 @@ add_to_ega "0 1.2.3" AlgebraicGeometry.StructureSheaf.Localizations
 add_to_ega "0 1.2.3" "monomorphism A/p → A_p/q" Ideal.injective_algebraMap_quotient_residueField
 add_to_ega "0 1.2.3" Ideal.primeCompl
 add_to_ega "0 1.2.3" IsLocalization.AtPrime
-add_to_ega "0 1.2.3" "contraction of q is p" IsLocalization.AtPrime.under_maximalIdeal
-add_to_ega "0 1.2.3" "special case" IsLocalization.AtPrime.under_maximalIdeal_pow
+add_to_ega "0 1.2.3" "contraction of q is p" IsLocalization.AtPrime.comap_maximalIdeal
+add_to_ega "0 1.2.3" "special case" IsLocalization.AtPrime.comap_maximalIdeal_pow
 add_to_ega "0 1.2.3" "special case" IsLocalization.AtPrime.equivQuotMaximalIdeal
 add_to_ega "0 1.2.3" "special case" IsLocalization.AtPrime.equivQuotMaximalIdeal_apply_mk
 add_to_ega "0 1.2.3" "special case" IsLocalization.AtPrime.equivQuotMaximalIdeal_symm_apply_mk
@@ -254,8 +254,8 @@ add_to_ega "0 1.2.3" "ring clause: A_1 ≅ A" IsLocalization.atOne
 add_to_ega "0 1.2.3" "ring clause: A_1 ≅ A" IsLocalization.atUnit
 add_to_ega "0 1.2.3" IsLocalizedModule.AtPrime
 add_to_ega "0 1.2.3" Localization.AtPrime
-add_to_ega "0 1.2.3" "contraction of q is p" Localization.AtPrime.under_maximalIdeal
-add_to_ega "0 1.2.3" "contraction of q is p" Localization.AtPrime.eq_maximalIdeal_iff_under_eq
+add_to_ega "0 1.2.3" "contraction of q is p" Localization.AtPrime.comap_maximalIdeal
+add_to_ega "0 1.2.3" "contraction of q is p" Localization.AtPrime.eq_maximalIdeal_iff_comap_eq
 add_to_ega "0 1.2.3" "contraction of q is p" Localization.AtPrime.eq_maximalIdeal_iff_under_eq
 add_to_ega "0 1.2.3" "A_p is a local ring" Localization.AtPrime.isLocalRing
 add_to_ega "0 1.2.3" "partial" Localization.AtPrime.map_eq_maximalIdeal
@@ -296,15 +296,15 @@ add_to_ega "0 1.2.6" Ideal.map
 add_to_ega "0 1.2.6" "partial" Ideal.under_map_of_isLocalizationAtPrime
 add_to_ega "0 1.2.6" "S = A \\ I for a prime I" IsLocalization.AtPrime.orderIsoOfPrime
 add_to_ega "0 1.2.6" "S = A \\ I for a prime I" IsLocalization.AtPrime.primeSpectrumOrderIso
-add_to_ega "0 1.2.6" "partial" IsLocalization.under_map_of_isPrimary_disjoint
-add_to_ega "0 1.2.6" "partial" IsLocalization.under_map_of_isPrime_disjoint
-add_to_ega "0 1.2.6" "partial" IsLocalization.disjoint_under_iff
+add_to_ega "0 1.2.6" "partial" IsLocalization.comap_map_of_isPrimary_disjoint
+add_to_ega "0 1.2.6" "partial" IsLocalization.comap_map_of_isPrime_disjoint
+add_to_ega "0 1.2.6" "partial" IsLocalization.disjoint_comap_iff
 add_to_ega "0 1.2.6" IsLocalization.isLocalization_atPrime_localization_atPrime
 add_to_ega "0 1.2.6" "more general"
   IsLocalization.isLocalization_isLocalization_atPrime_isLocalization
 add_to_ega "0 1.2.6" "partial" IsLocalization.isPrime_iff_isPrime_disjoint
 add_to_ega "0 1.2.6" IsLocalization.localizationLocalizationAtPrimeIsoLocalization
-add_to_ega "0 1.2.6" "partial" IsLocalization.map_under
+add_to_ega "0 1.2.6" "partial" IsLocalization.map_comap
 add_to_ega "0 1.2.6" "partial" IsLocalization.map_under
 add_to_ega "0 1.2.6" "partial" IsLocalization.orderEmbedding
 add_to_ega "0 1.2.6" IsLocalization.orderIsoOfPrime
@@ -329,8 +329,8 @@ add_to_ega "0 1.2.7" "A_p contains A" LocalSubring.le_ofPrime
 add_to_ega "0 1.2.7" "A_p is local, S = A∖P" LocalSubring.ofPrime
 add_to_ega "0 1.2.7" "A_p is local, S = A∖P" LocalSubring.ofPrimeEquiv
 add_to_ega "0 1.2.7" Localization.AtPrime
-add_to_ega "0 1.2.7" "pA_p ∩ A = p" Localization.AtPrime.under_maximalIdeal
-add_to_ega "0 1.2.7" "pA_p ∩ A = p" Localization.AtPrime.eq_maximalIdeal_iff_under_eq
+add_to_ega "0 1.2.7" "pA_p ∩ A = p" Localization.AtPrime.comap_maximalIdeal
+add_to_ega "0 1.2.7" "pA_p ∩ A = p" Localization.AtPrime.eq_maximalIdeal_iff_comap_eq
 add_to_ega "0 1.2.7" "A_p is local" Localization.AtPrime.isLocalRing
 add_to_ega "0 1.2.7" "more general" Localization.isLocalization_range_mapToFractionRing
 add_to_ega "0 1.2.7" Localization.subalgebra
@@ -466,7 +466,7 @@ add_to_ega "0 1.5.5" "special case"
   instIsLocalizedModuleLinearMapIdLocalizationLocalizedModuleMapOfFinitePresentation
 add_to_ega "0 1.5.7" "more general" IsLocalization.map_comp_map
 add_to_ega "0 1.5.7" "more general" IsLocalization.map_map
-add_to_ega "0 1.5.7" "special case" Localization.AtPrime.instIsScalarTowerOfLiesOver
+add_to_ega "0 1.5.7" "special case" Localization.AtPrime.instIsScalarTowerOfIsLiesOverAlgebra_1
 add_to_ega "0 1.5.7" "special case" Localization.localRingHom_comp
 add_to_ega "0 1.5.7" ModuleCat.restrictScalarsComp
 add_to_ega "0 1.5.7" ModuleCat.restrictScalarsComp'
@@ -541,7 +541,7 @@ add_to_ega "0 2.1.3" T0Space
 add_to_ega "0 2.1.3" "partial" TopologicalSpace.Closeds.coe_eq_singleton_of_isAtom
 add_to_ega "0 2.1.3" "partial" TopologicalSpace.IsOpenCover.exists_finite_of_compactSpace
 add_to_ega "0 2.1.3" closedPoints
-add_to_ega "0 2.1.3" "partial" exists_isOpen_xor_mem
+add_to_ega "0 2.1.3" "partial" exists_isOpen_xor'_mem
 add_to_ega "0 2.1.3" "partial" exists_isOpen_xor_mem
 add_to_ega "0 2.1.3" "more general" genericPoints.component_injective
 add_to_ega "0 2.1.3" "special case" genericPoints_eq_singleton
@@ -550,7 +550,7 @@ add_to_ega "0 2.1.3" "partial" isCompact_iff_finite_subfamily_closed
 add_to_ega "0 2.1.3" mem_closedPoints_iff
 add_to_ega "0 2.1.3" "partial" minimal_nonempty_closed_eq_singleton
 add_to_ega "0 2.1.3" "partial" minimal_nonempty_closed_subsingleton
-add_to_ega "0 2.1.3" t0Space_iff_exists_isOpen_xor_mem
+add_to_ega "0 2.1.3" t0Space_iff_exists_isOpen_xor'_mem
 add_to_ega "0 2.1.3" t0Space_iff_exists_isOpen_xor_mem
 add_to_ega "0 2.1.3" t0Space_iff_inseparable
 add_to_ega "0 2.1.3" t0Space_iff_not_inseparable
@@ -588,7 +588,7 @@ add_to_ega "0 2.1.6" "density" subset_closure_inter_of_isPreirreducible_of_isOpe
 add_to_ega "0 2.1.7" "more general" isIrreducible_iff_sUnion_isClosed
 add_to_ega "0 2.1.8" "more general" IsGenericPoint.image
 add_to_ega "0 2.2.1" "partial" TopologicalSpace.instWellFoundedLTClosedsOfNoetherianSpace
-add_to_ega "0 2.2.1" "more general" TopologicalSpace.noetherianSpace_tfae
+add_to_ega "0 2.2.1" "more general" TopologicalSpace.noetherianSpace_TFAE
 add_to_ega "0 2.2.2" "special case" IsNoetherian.induction
 add_to_ega "0 2.2.2" "more general" WellFounded.induction
 add_to_ega "0 2.2.2" "more general" WellFoundedLT.induction
@@ -598,7 +598,7 @@ add_to_ega "0 2.2.3" TopologicalSpace.NoetherianSpace.of_subset
 add_to_ega "0 2.2.3" TopologicalSpace.NoetherianSpace.set
 add_to_ega "0 2.2.4" "special case" AlgebraicGeometry.quasiCompact_of_noetherianSpace_source
 add_to_ega "0 2.2.4" "more general" TopologicalSpace.NoetherianSpace.isCompact
-add_to_ega "0 2.2.4" "more general" TopologicalSpace.noetherianSpace_tfae
+add_to_ega "0 2.2.4" "more general" TopologicalSpace.noetherianSpace_TFAE
 add_to_ega "0 2.2.4" "more general" TopologicalSpace.noetherianSpace_iff_isCompact
 add_to_ega "0 2.2.4" TopologicalSpace.noetherianSpace_iff_opens
 add_to_ega "0 2.2.4" "more general" TopologicalSpace.noetherianSpace_set_iff

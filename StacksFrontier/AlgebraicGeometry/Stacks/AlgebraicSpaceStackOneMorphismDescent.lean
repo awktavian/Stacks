@@ -41,10 +41,10 @@ instance fibredCategory_fiber_hom_subsingleton (F : (BigFppfOver B S hS)ᵒᵖ �
     Subsingleton (a ⟶ b) where
   allEq m₁ m₂ := by
     apply Functor.Fiber.hom_ext
-    have := m₁.property
-    have := m₂.property
-    have h₁ := IsHomLift.fac' (fibredCategory B S hS F).val.p (𝟙 V) m₁.val
-    have h₂ := IsHomLift.fac' (fibredCategory B S hS F).val.p (𝟙 V) m₂.val
+    have := m₁.2
+    have := m₂.2
+    have h₁ := IsHomLift.fac' (fibredCategory B S hS F).val.p (𝟙 V) m₁.1
+    have h₂ := IsHomLift.fac' (fibredCategory B S hS F).val.p (𝟙 V) m₂.1
     exact Pseudofunctor.CoGrothendieck.Hom.ext _ _ (h₁.trans h₂.symm) Discrete.hom_eq
 
 section ImageSubfunctor
@@ -63,13 +63,13 @@ def imageSubfunctor : Subfunctor T.obj where
 abbrev imageInclusion :
     (fibredCategory B S hS (imageSubfunctor e).toFunctor).val.obj ⥤
       (fibredCategory B S hS T.obj).val.obj :=
-  (associatedMap B S hS (imageSubfunctor e).ι).val.hom.toFunctor
+  (associatedMap B S hS (imageSubfunctor e).ι).1.hom.toFunctor
 
 /-- The inclusion of the image commutes with the projections to the base. -/
 theorem imageInclusion_comp_eq :
     imageInclusion e ⋙ (fibredCategory B S hS T.obj).val.p =
       (fibredCategory B S hS (imageSubfunctor e).toFunctor).val.p :=
-  (associatedMap B S hS (imageSubfunctor e).ι).val.hom.w
+  (associatedMap B S hS (imageSubfunctor e).ι).1.hom.w
 
 /-- A morphism of the category of elements of the image is determined by its base. -/
 theorem image_hom_ext {o₁ o₂ : (fibredCategory B S hS (imageSubfunctor e).toFunctor).val.obj}
@@ -91,19 +91,19 @@ clause (1) of Stacks 02ZN for it: the fibres of both categories of elements are 
 the inclusion is full. -/
 theorem imageInclusion_hmor :
     haveI : (fibredCategory B S hS (imageSubfunctor e).toFunctor).val.p.IsFibered :=
-      (fibredCategory B S hS (imageSubfunctor e).toFunctor).property.isFibered
+      (fibredCategory B S hS (imageSubfunctor e).toFunctor).2.isFibered
     haveI : (fibredCategory B S hS T.obj).val.p.IsFibered :=
       (isStack_fibredCategory B S hS T.obj T.property).isFibered
     ∀ (U : BigFppfOver B S hS)
       (x y : (fibredCategory B S hS (imageSubfunctor e).toFunctor).val.p.Fiber U),
       Presheaf.IsLocallyInjective ((BigFppfOver.topology B S hS).over U)
-          (((fibredCategory B S hS T.obj).property.isFibredOneMorphism
+          (((fibredCategory B S hS T.obj).2.isFibredOneMorphism
             (imageInclusion_comp_eq e)).morPresheafMap x y) ∧
         Presheaf.IsLocallySurjective ((BigFppfOver.topology B S hS).over U)
-          (((fibredCategory B S hS T.obj).property.isFibredOneMorphism
+          (((fibredCategory B S hS T.obj).2.isFibredOneMorphism
             (imageInclusion_comp_eq e)).morPresheafMap x y) := by
   have : (fibredCategory B S hS (imageSubfunctor e).toFunctor).val.p.IsFibered :=
-    (fibredCategory B S hS (imageSubfunctor e).toFunctor).property.isFibered
+    (fibredCategory B S hS (imageSubfunctor e).toFunctor).2.isFibered
   have : (fibredCategory B S hS T.obj).val.p.IsFibered :=
     (isStack_fibredCategory B S hS T.obj T.property).isFibered
   intro U x y
@@ -111,13 +111,13 @@ theorem imageInclusion_hmor :
       (fibredCategory_fiber_hom_subsingleton _ (Functor.pullbackFiber _ x g.unop.hom)
         (Functor.pullbackFiber _ y g.unop.hom)).elim m₁ m₂,
     Presheaf.isLocallySurjective_of_surjective _ _ fun g n => ?_⟩
-  let hF := (fibredCategory B S hS T.obj).property.isFibredOneMorphism (imageInclusion_comp_eq e)
+  let hF := (fibredCategory B S hS T.obj).2.isFibredOneMorphism (imageInclusion_comp_eq e)
   let n' := (hF.mapPullbackFiberIso x g.unop.hom).inv ≫ n ≫
     (hF.mapPullbackFiberIso y g.unop.hom).hom
-  obtain ⟨m₀, hm₀⟩ := (imageInclusion e).map_surjective n'.val
+  obtain ⟨m₀, hm₀⟩ := (imageInclusion e).map_surjective n'.1
   have hl : (fibredCategory B S hS T.obj).val.p.IsHomLift (𝟙 g.unop.left)
-      ((imageInclusion e).map m₀) := hm₀ ▸ n'.property
-  have hl' := BasedFunctor.isHomLift_map (associatedMap B S hS (imageSubfunctor e).ι).val.hom
+      ((imageInclusion e).map m₀) := hm₀ ▸ n'.2
+  have hl' := BasedFunctor.isHomLift_map (associatedMap B S hS (imageSubfunctor e).ι).1.hom
     (𝟙 g.unop.left) m₀
   exact ⟨⟨m₀, hl'⟩, (fibredCategory_fiber_hom_subsingleton _ _ _).elim _ _⟩
 
@@ -154,15 +154,14 @@ theorem imageInclusion_hobj
   have hπc : (fibredCategory B S hS T.obj).val.p.IsCartesian (h ≫ hV k) π :=
     Functor.IsPreFibered.pullbackMap.IsCartesian _ _
   have hπl : (fibredCategory B S hS T.obj).val.p.IsHomLift (h ≫ hV k) π := hπc.toIsHomLift
-  have hπ : π.base = eqToHom c.property ≫ (h ≫ hV k) :=
+  have hπ : π.base = eqToHom c.2 ≫ (h ≫ hV k) :=
     (IsHomLift.fac' (fibredCategory B S hS T.obj).val.p (h ≫ hV k) π).trans (by simp; rfl)
-  have hs : c.val.fiber.as = T.obj.map (eqToHom c.property).op (T.obj.map (h ≫ hV k).op t) := by
+  have hs : c.1.fiber.as = T.obj.map (eqToHom c.2).op (T.obj.map (h ≫ hV k).op t) := by
     rw [← Functor.map_comp_apply, ← op_comp, ← hπ]
     exact point_eq_of_hom.{u, 0} (T := T) π
   let ψ : c ⟶ (Functor.fiberFunctorOfCompEq (imageInclusion_comp_eq e) W).obj a :=
-    ⟨⟨eqToHom c.property, Discrete.eqToHom hs⟩,
-        IsHomLift.of_fac' _ _ _ c.property rfl (by simp; rfl)⟩
-  have hg := (fibredCategory B S hS T.obj).property.fiber_isGroupoid W
+    ⟨⟨eqToHom c.2, Discrete.eqToHom hs⟩, IsHomLift.of_fac' _ _ _ c.2 rfl (by simp; rfl)⟩
+  have hg := (fibredCategory B S hS T.obj).2.fiber_isGroupoid W
   exact ⟨a, ⟨(asIso ψ).symm⟩⟩
 
 end ImageSubfunctor
@@ -218,23 +217,23 @@ theorem φ_self (k : K) (V : BigFppfOver B S hS) (a : (T' k).obj.obj (Opposite.o
 /-- The member of the family through which a point of the image sub-presheaf is chosen to
 lift. -/
 def liftIdx (o : (fibredCategory B S hS (imageSubfunctor e).toFunctor).val.obj) : K :=
-  o.fiber.as.property.choose
+  o.fiber.as.2.choose
 
 /-- The chosen lift of a point of the image sub-presheaf. -/
 def liftPt (o : (fibredCategory B S hS (imageSubfunctor e).toFunctor).val.obj) :
     (T' (liftIdx o)).obj.obj (Opposite.op o.base) :=
-  o.fiber.as.property.choose_spec.choose
+  o.fiber.as.2.choose_spec.choose
 
 /-- The chosen lift of a point of the image sub-presheaf maps to that point. -/
 theorem liftPt_spec (o : (fibredCategory B S hS (imageSubfunctor e).toFunctor).val.obj) :
-    (e (liftIdx o)).hom.app _ (liftPt o) = o.fiber.as.val :=
-  o.fiber.as.property.choose_spec.choose_spec
+    (e (liftIdx o)).hom.app _ (liftPt o) = o.fiber.as.1 :=
+  o.fiber.as.2.choose_spec.choose_spec
 
 /-- The point of the source of a morphism of the category of elements of the image is the
 restriction of the point of its target. -/
 theorem imagePoint_eq_of_hom
     {o₁ o₂ : (fibredCategory B S hS (imageSubfunctor e).toFunctor).val.obj} (g : o₁ ⟶ o₂) :
-    o₁.fiber.as.val = T.obj.map g.base.op o₂.fiber.as.val :=
+    o₁.fiber.as.1 = T.obj.map g.base.op o₂.fiber.as.1 :=
   congrArg Subtype.val (Discrete.eq_of_hom g.fiber)
 
 /-- For a morphism `g : o₁ ⟶ o₂` of the category of elements of the image, the chosen lift of
@@ -382,16 +381,14 @@ theorem exists_hom_of_isEtaleCovering
           G.hom.hom.map (eltHom.{u, w} (T := T) (𝟙 V) (eq_map_id h)) ≫
             (ψ l).hom.hom.app (elt.{u, w} (T' l) V b) := by
   obtain ⟨h𝒴, ⟨hst, -⟩, -⟩ := 𝒴.property
-  let H := Functor.Stackification.extendGroupoid (fibredCategory B S hS _).property
-    (fibredCategory B S hS T.obj).property (isStack_fibredCategory B S hS T.obj
-        T.property) 𝒴.val.property hst
+  let H := Functor.Stackification.extendGroupoid (fibredCategory B S hS _).2
+    (fibredCategory B S hS T.obj).2 (isStack_fibredCategory B S hS T.obj T.property) 𝒴.val.2 hst
     (imageInclusion_comp_eq e) D.gluedFunctor_comp_eq (imageInclusion_hmor e)
     (imageInclusion_hobj e he)
   have hH : H ⋙ 𝒴.val.val.p = (fibredCategory B S hS T.obj).val.p :=
     Functor.Stackification.extendGroupoid_comp_eq _ _ _ _ _ _ _ _ _
-  let un := Functor.Stackification.unitGroupoid (fibredCategory B S hS _).property
-    (fibredCategory B S hS T.obj).property (isStack_fibredCategory B S hS T.obj
-        T.property) 𝒴.val.property hst
+  let un := Functor.Stackification.unitGroupoid (fibredCategory B S hS _).2
+    (fibredCategory B S hS T.obj).2 (isStack_fibredCategory B S hS T.obj T.property) 𝒴.val.2 hst
     (imageInclusion_comp_eq e) D.gluedFunctor_comp_eq (imageInclusion_hmor e)
     (imageInclusion_hobj e he)
   let G : (algebraicSpaceStackFunctor.{u, w} B S hS).obj T ⟶ 𝒴 :=
@@ -414,7 +411,7 @@ theorem exists_hom_of_isEtaleCovering
         (imageSubfunctor e).toFunctor.map κ.base.op
           (imageObj e k o₂.base o₂.fiber.as).fiber.as := by
       apply Subtype.ext
-      change (e k).hom.app _ o₁.fiber.as = T.obj.map κ.base.op ((e k).hom.app _ o₂.fiber.as)
+      show (e k).hom.app _ o₁.fiber.as = T.obj.map κ.base.op ((e k).hom.app _ o₂.fiber.as)
       rw [point_eq_of_hom.{u, w} (T := T' k) κ, NatTrans.naturality_apply]
     let κP : imageObj e k o₁.base o₁.fiber.as ⟶ imageObj e k o₂.base o₂.fiber.as :=
       ⟨κ.base, Discrete.eqToHom hpe⟩
@@ -436,8 +433,8 @@ theorem exists_hom_of_isEtaleCovering
         naturality := fun _ _ κ => hψnat k κ
         isHomLift' := fun o => by
           have h₁ := Functor.Stackification.isHomLift_unitGroupoid_app
-            (fibredCategory B S hS _).property (fibredCategory B S hS T.obj).property
-            (isStack_fibredCategory B S hS T.obj T.property) 𝒴.val.property hst
+            (fibredCategory B S hS _).2 (fibredCategory B S hS T.obj).2
+            (isStack_fibredCategory B S hS T.obj T.property) 𝒴.val.2 hst
             (imageInclusion_comp_eq e) D.gluedFunctor_comp_eq (imageInclusion_hmor e)
             (imageInclusion_hobj e he) (imageObj e k o.base o.fiber.as)
           have h₂ := D.isHomLift _ k o.base _ o.fiber.as (hpk k o.base o.fiber.as)

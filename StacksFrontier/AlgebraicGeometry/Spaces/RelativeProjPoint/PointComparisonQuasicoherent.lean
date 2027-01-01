@@ -58,7 +58,7 @@ restriction map** (which is the composition comparison of Stacks 03LU, by
 `AlgebraicGeometry.Space.homEquiv_symm_gradedPullRestrictionApp`). -/
 theorem pointComparison_app_eq {X : AlgebraicSpaces B S hS}
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X))
-    (f : yoneda.obj T ⟶ X.obj) (f' : yoneda.obj T' ⟶ X.obj) (hf : yoneda.map τ ≫ f = f') (n : ℤ) :
+    (f : yoneda.obj T ⟶ X.1) (f' : yoneda.obj T' ⟶ X.1) (hf : yoneda.map τ ≫ f = f') (n : ℤ) :
     (pointComparison A τ f f' hf).app n =
       ((Stacks.RingedSpace.pullbackAdjunction
           (ringedSpaceHom ((BigFppfOver.toScheme B S hS).map τ))).homEquiv _ _).symm
@@ -253,11 +253,11 @@ For `τ : T' ⟶ T` of the site and scheme points `f`, `f' = f ∘ τ` of `X`, t
 carried to the attached modules of Stacks 03DX (2) and read through `N ≅ (N_Zar)^a` at both ends
 and through `φ^*(M^a) ≅ (τ^*M)^a`, is the composition comparison `φ^*(f^*𝒜_n) ≅ (φ ≫ f)^*𝒜_n` of
 Stacks 03LU followed by the transport along `φ ≫ f = f'`. -/
-theorem modulePullback_map_zariskiReadingIso_hom_comp_pointComparison_eq_homEquiv_symm_of_compat
+theorem modulePullback_map_zariskiReadingQuasicoherentIso_hom_comp_pointComparison_eq_homEquiv_symm_of_compat
     (hH : ZariskiReadingDirectImageCompat τ) {X : AlgebraicSpaces B S hS}
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X))
     (hA : ∀ n, (A.piece n).IsQuasicoherentOnSite)
-    (f : yoneda.obj T ⟶ X.obj) (f' : yoneda.obj T' ⟶ X.obj) (hf : yoneda.map τ ≫ f = f') (n : ℤ) :
+    (f : yoneda.obj T ⟶ X.1) (f' : yoneda.obj T' ⟶ X.1) (hf : yoneda.map τ ≫ f = f') (n : ℤ) :
     (modulePullback B S hS (representedSpaceMap B S hS τ)).map
         (zariskiReadingQuasicoherentIso T ((etalePointAlgebra A T f).piece n)
           (isQuasicoherentOnSite_etalePointAlgebra_piece A hA f n)).hom ≫
@@ -296,7 +296,7 @@ theorem modulePullback_map_zariskiReadingQuasicoherentIso_hom_comp_pointComparis
     (hH : ZariskiReadingDirectImageCompat τ) {X : AlgebraicSpaces B S hS}
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X))
     (hA : ∀ n, (A.piece n).IsQuasicoherentOnSite)
-    (f : yoneda.obj T ⟶ X.obj) (f' : yoneda.obj T' ⟶ X.obj) (hf : yoneda.map τ ≫ f = f') (n : ℤ) :
+    (f : yoneda.obj T ⟶ X.1) (f' : yoneda.obj T' ⟶ X.1) (hf : yoneda.map τ ≫ f = f') (n : ℤ) :
     (modulePullback B S hS (representedSpaceMap B S hS τ)).map
         (zariskiReadingQuasicoherentIso T ((etalePointAlgebra A T f).piece n)
           (isQuasicoherentOnSite_etalePointAlgebra_piece A hA f n)).hom ≫
@@ -315,7 +315,7 @@ theorem modulePullback_map_zariskiReadingQuasicoherentIso_hom_comp_pointComparis
         (zariskiReadingQuasicoherentIso T' ((etalePointAlgebra A T' f').piece n)
           (isQuasicoherentOnSite_etalePointAlgebra_piece A hA f' n)).hom := by
   have ka :=
-    modulePullback_map_zariskiReadingIso_hom_comp_pointComparison_eq_homEquiv_symm_of_compat
+    modulePullback_map_zariskiReadingQuasicoherentIso_hom_comp_pointComparison_eq_homEquiv_symm_of_compat
     τ hH A hA f f' hf n
   have k1 := homEquiv_symm_gradedPullRestrictionApp (representedSpaceMap B S hS τ) (pointHom f)
     (pointHom f') (pointHom_comp τ hf) A n

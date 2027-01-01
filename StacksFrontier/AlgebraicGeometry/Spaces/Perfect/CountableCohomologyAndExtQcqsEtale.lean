@@ -40,13 +40,6 @@ than as a file-wide instance.
 * [Stacks Project, Tag 0CRU](https://stacks.math.columbia.edu/tag/0CRU)
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -54,6 +47,8 @@ open CategoryTheory CategoryTheory.Limits Opposite
 universe u
 
 namespace AlgebraicGeometry.Space
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance] etaleModulePullback_additive
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
@@ -79,31 +74,31 @@ canonical derived tensor product of the small étale site, and the `Ext` clause 
 `AlgebraicGeometry.Space.countable_ext_of_qcqs_etale_of_countable_sections`. -/
 @[stacks 0CRU]
 theorem countable_cohomology_derivedTensor_and_ext_of_qcqs_etale
-    (X : AlgebraicSpaces B S hS)
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property) :
-    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X.obj X.property)
-    (∀ v : SmallEtale B S hS X.obj, IsAffineChart B S hS X.obj v → ∀ q : ℤ,
+    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.1)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1)
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :
+    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X.1 X.2)
+    (∀ v : SmallEtale B S hS X.1, IsAffineChart B S hS X.1 v → ∀ q : ℤ,
       Countable (((DerivedCategory.homologyFunctor
-        (Modules.{u, u} B S hS X.obj X.property) q).obj K.obj).val.obj (op v))) →
-    ∀ E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property),
-      RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E →
-    ∀ U : SpacesEtale B S hS X, IsQuasiCompactSpace B S hS U.obj.left.obj →
-      IsAbsolutelyQuasiSeparated B S hS B.contains_terminal U.obj.left.obj → ∀ i : ℤ,
-      letI := HasDerivedCategory.standard (Modules.{u, u} B S hS U.obj.left.obj U.obj.left.property)
+        (Modules.{u, u} B S hS X.1 X.2) q).obj K.obj).val.obj (op v))) →
+    ∀ E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2),
+      RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E →
+    ∀ U : SpacesEtale B S hS X, IsQuasiCompactSpace B S hS U.1.left.1 →
+      IsAbsolutelyQuasiSeparated B S hS B.contains_terminal U.1.left.1 → ∀ i : ℤ,
+      letI := HasDerivedCategory.standard (Modules.{u, u} B S hS U.1.left.1 U.1.left.2)
       letI := HasDerivedCategory.standard AddCommGrpCat.{u + 1}
       Countable ((DerivedCategory.homologyFunctor AddCommGrpCat.{u + 1} i).obj
-          ((derivedGlobalSectionsAb B S hS U.obj.left).obj
-            ((etaleModulePullback.{u, u} B S hS U.obj.hom U.property).mapDerivedCategory.obj
+          ((derivedGlobalSectionsAb B S hS U.1.left).obj
+            ((etaleModulePullback.{u, u} B S hS U.1.hom U.2).mapDerivedCategory.obj
               (((smallEtaleDerivedTensor B S hS X).obj K.obj).obj E)))) ∧
         Countable (DerivedCategory.Ext
-          ((etaleModulePullback.{u, u} B S hS U.obj.hom U.property).mapDerivedCategory.obj E)
-          ((etaleModulePullback.{u, u} B S hS U.obj.hom U.property).mapDerivedCategory.obj
-              K.obj) i) := by
+          ((etaleModulePullback.{u, u} B S hS U.1.hom U.2).mapDerivedCategory.obj E)
+          ((etaleModulePullback.{u, u} B S hS U.1.hom U.2).mapDerivedCategory.obj K.obj) i) := by
   intro hK E hE U hUqc hUqs i
   exact ⟨hasCountableCohomology_derivedTensor_restrict_of_isPerfect B S hS (X := X)
-      B.contains_terminal (smallEtaleDerivedTensorProduct B S hS X) K.obj K.property
+      B.contains_terminal hXqc hXqs (smallEtaleDerivedTensorProduct B S hS X) K.obj K.property
       hK E hE U hUqc hUqs i,
-    countable_ext_of_qcqs_etale_of_countable_sections X K hK E hE U hUqc hUqs i⟩
+    countable_ext_of_qcqs_etale_of_countable_sections X hXqc hXqs K hK E hE U hUqc hUqs i⟩
 
 end AlgebraicGeometry.Space
 

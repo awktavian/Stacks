@@ -52,8 +52,8 @@ of `StacksFrontier/AlgebraicGeometry/Spaces/WeaklyAssociatedPushforward.lean`. -
 @[stacks 0CUQ]
 theorem not_isWeaklyAssociatedPoint_modulePushforward
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hfqc : IsQuasiCompact B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite)
-    (y : points B S hS Y.obj) (hy : y ∉ Set.range (pointsMap B S hS X.obj f.hom)) :
+    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite)
+    (y : points B S hS Y.1) (hy : y ∉ Set.range (pointsMap B S hS X.1 f.hom)) :
     ¬ IsWeaklyAssociatedPoint B S hS Y ((modulePushforward B S hS f).obj F) y :=
   not_isWeaklyAssociatedPoint_modulePushforward_of_notMem_range B S hS
     (fun g hg H hH ↦
@@ -69,9 +69,9 @@ This is the pointwise statement
 @[stacks 0CUQ "as an inclusion of sets of points"]
 theorem weaklyAssociatedPoints_modulePushforward_subset_range
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hfqc : IsQuasiCompact B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite) :
+    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite) :
     weaklyAssociatedPoints B S hS Y ((modulePushforward B S hS f).obj F) ⊆
-      Set.range (pointsMap B S hS X.obj f.hom) := fun y hy =>
+      Set.range (pointsMap B S hS X.1 f.hom) := fun y hy =>
   not_not.1 fun hny =>
     not_isWeaklyAssociatedPoint_modulePushforward B S hS f hfqc F hF y hny hy
 

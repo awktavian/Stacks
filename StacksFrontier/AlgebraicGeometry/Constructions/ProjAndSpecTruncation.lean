@@ -102,7 +102,7 @@ omit [AddSubgroupClass σ A] in
 /-- `a⁽ᵈ⁾` lies in the degree-`d` part of `B`. -/
 theorem degElt_mem_grading (d : ℕ) (a : A) (ha : a ∈ truncation 𝒜 d) :
     degElt 𝒜 d a ha ∈ grading 𝒜 d :=
-  (degreeEquiv 𝒜 d ⟨a, ha⟩).property
+  (degreeEquiv 𝒜 d ⟨a, ha⟩).2
 
 omit [AddSubgroupClass σ A] in
 /-- Equal degrees and equal elements give the same element `a⁽ᵈ⁾` of `B`. -/
@@ -513,7 +513,7 @@ theorem isAffineOpen_toSpecA_preimage_specBasicOpen (f : A) (d : ℕ) (hf : f �
     (hd : 0 < d) : IsAffineOpen (toSpecA 𝒜 ⁻¹ᵁ ProjAndSpec.specBasicOpen f) := by
   rw [toSpecA_preimage_specBasicOpen 𝒜 f d hf]
   exact Proj.isAffineOpen_basicOpen (grading 𝒜) _
-    (by simpa using SetLike.mul_mem_graded (sigma 𝒜 f).property ((psi 𝒜).map_mem hf)) hd
+    (by simpa using SetLike.mul_mem_graded (sigma 𝒜 f).2 ((psi 𝒜).map_mem hf)) hd
 
 end GradedRing
 

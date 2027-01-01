@@ -63,9 +63,9 @@ theorem inverseImageSquare_of_heq
     {σP : P.fiber ⟶
       ((Space.modulesPseudofunctor B integerBase (hZ B)).map sP.op.toLoc).toFunctor.obj Y.fiber}
     {X' Y' Z' : AlgebraicSpaces B integerBase (hZ B)} {q' : Z' ⟶ Y'} {f' : Y' ⟶ X'} {k' : Z' ⟶ X'}
-    {hk' : q' ≫ f' = k'} {L' : Space.Modules.{u, u} B integerBase (hZ B) X'.obj X'.property}
-    {MY' : Space.Modules.{u, u} B integerBase (hZ B) Y'.obj Y'.property}
-    {MZ' : Space.Modules.{u, u} B integerBase (hZ B) Z'.obj Z'.property}
+    {hk' : q' ≫ f' = k'} {L' : Space.Modules.{u, u} B integerBase (hZ B) X'.1 X'.2}
+    {MY' : Space.Modules.{u, u} B integerBase (hZ B) Y'.1 Y'.2}
+    {MZ' : Space.Modules.{u, u} B integerBase (hZ B) Z'.1 Z'.2}
     {σY' : MY' ⟶ (Space.modulePullback B integerBase (hZ B) f').obj L'}
     {σZ' : MZ' ⟶ (Space.modulePullback B integerBase (hZ B) k').obj L'}
     {κ' : MZ' ⟶ (Space.modulePullback B integerBase (hZ B) q').obj MY'}
@@ -142,7 +142,7 @@ abbrev glueCommaHom : glueComma G ⟶ fibreComma (gluePolarized G) :=
 isomorphism of the family of `G` with the base change, its fibre an identity. -/
 instance isIso_inverseImage_glueCommaHom_app (a : (Points T).obj) :
     IsIso (fibreInverseImage.map ((glueCommaHom G).app a)) := by
-  have hl : IsIso ((glueCommaHom G).app a).left :=
+  haveI hl : IsIso ((glueCommaHom G).app a).left :=
     @Arrow.isIso_of_isIso_left_of_isIso_right _ _ _ _ (glueArrowHom G a) (isIso_glueFibreLift G a)
       (inferInstance : IsIso (eqToHom (SpacesOverSpace.fam_right (glueFamilies G) a)))
   exact isIso_of_isIso_base_of_isIso_fiber _ hl
@@ -156,10 +156,10 @@ def glueComparison : glueInclusion G ⟶ fibreComma (gluePolarized G) ⋙ fibreI
 
 /-- The comparison of `G` with `F^R(ξ)` in the Grothendieck construction is an isomorphism. -/
 instance isIso_glueComparison : IsIso (glueComparison G) := by
-  have : ∀ a, IsIso ((Functor.whiskerRight (glueCommaHom G) fibreInverseImage).app a) :=
+  haveI : ∀ a, IsIso ((Functor.whiskerRight (glueCommaHom G) fibreInverseImage).app a) :=
     fun a => isIso_inverseImage_glueCommaHom_app G a
-  have : IsIso (glueSigmaNatTrans G) := NatIso.isIso_of_isIso_app _
-  have : IsIso (Functor.whiskerRight (glueCommaHom G) fibreInverseImage) :=
+  haveI : IsIso (glueSigmaNatTrans G) := NatIso.isIso_of_isIso_app _
+  haveI : IsIso (Functor.whiskerRight (glueCommaHom G) fibreInverseImage) :=
     NatIso.isIso_of_isIso_app _
   exact IsIso.comp_isIso
 

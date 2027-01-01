@@ -2,7 +2,7 @@ module
 
 public import StacksFrontier.Homology.TorAmplitude.Comparison
 public import StacksFrontier.Homology.HomComplex.Currying
-public import StacksFrontier.Algebra.Homology.Embedding.StupidTrunc
+public import Mathlib.Algebra.Homology.Embedding.StupidTrunc
 
 /-!
 # Tensoring with a bounded-below complex of flat modules
@@ -37,23 +37,94 @@ namespace Dualizing.FlatTensor
 
 variable {R : Type u} [CommRing R]
 
+/-- The termwise map from a complex to its stupid truncation `σ^{≤ m}`: the identity in degrees
+`≤ m` and zero above. -/
+noncomputable def truncProjf (X : CochainComplex (ModuleCat.{u} R) ℤ) (m j : ℤ) :
+    X.X j ⟶ (X.stupidTrunc (ComplexShape.embeddingUpIntLE m)).X j :=
+  if h : j ≤ m then
+    (X.stupidTruncXIso (ComplexShape.embeddingUpIntLE m) (i := (m - j).toNat)
+      (by simp only [ComplexShape.embeddingUpIntLE_f]; omega)).inv
+  else 0
+
+/-- In degrees `j ≤ m`, `truncProjf X m j` is the inverse of the identification of the degree-`j`
+term of `σ^{≤ m} X` with `X^j`. -/
+lemma truncProjf_of_le (X : CochainComplex (ModuleCat.{u} R) ℤ) (m j : ℤ) (h : j ≤ m) :
+    truncProjf X m j = (X.stupidTruncXIso (ComplexShape.embeddingUpIntLE m)
+      (i := (m - j).toNat) (by simp only [ComplexShape.embeddingUpIntLE_f]; omega)).inv := by
+  simp [truncProjf, h]
+
+/-- The stupid truncation `σ^{≤ m} X` is zero in every degree `j > m`. -/
+lemma isZero_stupidTrunc_X_of_lt (X : CochainComplex (ModuleCat.{u} R) ℤ) (m j : ℤ)
+    (h : m < j) : IsZero ((X.stupidTrunc (ComplexShape.embeddingUpIntLE m)).X j) :=
+  X.isZero_stupidTrunc_X _ j (by
+    intro i
+    simp only [ComplexShape.embeddingUpIntLE_f]
+    omega)
+
+/-- In degrees within range, the differential of the stupid truncation `σ^{≤ m} X` is the
+differential of `X`, conjugated by the identifications of the terms of `σ^{≤ m} X` with those of
+`X`. -/
+lemma stupidTrunc_d_eq' (X : CochainComplex (ModuleCat.{u} R) ℤ) (m : ℤ)
+    {i j : ℕ} {i' j' : ℤ} (hi : (ComplexShape.embeddingUpIntLE m).f i = i')
+    (hj : (ComplexShape.embeddingUpIntLE m).f j = j') :
+    (X.stupidTrunc (ComplexShape.embeddingUpIntLE m)).d i' j' =
+      (X.stupidTruncXIso _ hi).hom ≫ X.d i' j' ≫ (X.stupidTruncXIso _ hj).inv := by
+  subst hi hj
+  have h₁ : ∀ {Z : ModuleCat.{u} R}
+      (h : (X.restriction (ComplexShape.embeddingUpIntLE m)).X i =
+        X.X ((ComplexShape.embeddingUpIntLE m).f i))
+      (g : X.X ((ComplexShape.embeddingUpIntLE m).f i) ⟶ Z),
+      eqToHom h ≫ g = g := fun _ g => Category.id_comp g
+  have h₂ : ∀ {Z : ModuleCat.{u} R}
+      (h : X.X ((ComplexShape.embeddingUpIntLE m).f j) =
+        (X.restriction (ComplexShape.embeddingUpIntLE m)).X j)
+      (g : (X.restriction (ComplexShape.embeddingUpIntLE m)).X j ⟶ Z), eqToHom h ≫ g = g :=
+    fun _ g => Category.id_comp g
+  simp [HomologicalComplex.stupidTrunc, HomologicalComplex.stupidTruncXIso,
+    (X.restriction _).extend_d_eq _ rfl rfl, h₁, h₂]
+  rfl
+
+/-- The projection of a complex onto its stupid truncation `σ^{≤ m}`. -/
+noncomputable def truncProj (X : CochainComplex (ModuleCat.{u} R) ℤ) (m : ℤ) :
+    X ⟶ X.stupidTrunc (ComplexShape.embeddingUpIntLE m) where
+  f j := truncProjf X m j
+  comm' i j hij := by
+    change i + 1 = j at hij
+    subst hij
+    by_cases hi : i + 1 ≤ m
+    · have hi' : i ≤ m := by omega
+      rw [truncProjf_of_le X m i hi', truncProjf_of_le X m (i + 1) hi,
+        stupidTrunc_d_eq' X m (i := (m - i).toNat) (j := (m - (i + 1)).toNat)
+          (by simp only [ComplexShape.embeddingUpIntLE_f]; omega)
+          (by simp only [ComplexShape.embeddingUpIntLE_f]; omega)]
+      simp
+    · exact (isZero_stupidTrunc_X_of_lt X m (i + 1) (by omega)).eq_of_tgt _ _
+
+/-- The projection onto the stupid truncation `σ^{≤ m}` is an isomorphism in every degree
+`j ≤ m`. -/
+lemma isIso_truncProj_f (X : CochainComplex (ModuleCat.{u} R) ℤ) (m j : ℤ) (h : j ≤ m) :
+    IsIso ((truncProj X m).f j) := by
+  show IsIso (truncProjf X m j)
+  rw [truncProjf_of_le X m j h]
+  infer_instance
+
 /-- The degree-`k` component of `π ▷ Y`, for `π` the projection onto `σ^{≤ m}` and `Y`
 concentrated in degrees `≥ b`, is an isomorphism as soon as `k ≤ m + b`. -/
-lemma isIso_πStupidTrunc_whiskerRight_f (X Y : CochainComplex (ModuleCat.{u} R) ℤ) (m b k : ℤ)
+lemma isIso_truncProj_whiskerRight_f (X Y : CochainComplex (ModuleCat.{u} R) ℤ) (m b k : ℤ)
     [Y.IsStrictlyGE b] (hk : k ≤ m + b) :
-    IsIso ((HomologicalComplex.πStupidTrunc X (ComplexShape.embeddingUpIntLE m) ▷ Y).f k) := by
+    IsIso ((truncProj X m ▷ Y).f k) := by
   let Q := X.stupidTrunc (ComplexShape.embeddingUpIntLE m)
   let s : ∀ i : ℤ, Q.X i ⟶ X.X i := fun i =>
     if h : i ≤ m then (X.stupidTruncXIso (ComplexShape.embeddingUpIntLE m) (i := (m - i).toNat)
       (by simp only [ComplexShape.embeddingUpIntLE_f]; omega)).hom else 0
-  have hπ (i : ℤ) (hi : i ≤ m) := X.πStupidTrunc_f_eq (ComplexShape.embeddingUpIntLE m)
-    (i := (m - i).toNat) (i' := i) (by simp only [ComplexShape.embeddingUpIntLE_f]; omega)
-  have hs : ∀ i, i ≤ m → (X.πStupidTrunc (ComplexShape.embeddingUpIntLE m)).f i ≫ s i = 𝟙 _ := by
+  have hs : ∀ i, i ≤ m → (truncProj X m).f i ≫ s i = 𝟙 _ := by
     intro i hi
-    simp [s, hπ i hi, hi]
-  have hs' : ∀ i, i ≤ m → s i ≫ (X.πStupidTrunc (ComplexShape.embeddingUpIntLE m)).f i = 𝟙 _ := by
+    show truncProjf X m i ≫ s i = _
+    simp [s, truncProjf_of_le X m i hi, hi]
+  have hs' : ∀ i, i ≤ m → s i ≫ (truncProj X m).f i = 𝟙 _ := by
     intro i hi
-    simp [s, hπ i hi, hi]
+    show s i ≫ truncProjf X m i = _
+    simp [s, truncProjf_of_le X m i hi, hi]
   let g : (Q ⊗ Y).X k ⟶ (X ⊗ Y).X k :=
     HomologicalComplex.mapBifunctorDesc (fun i j (h : i + j = k) =>
       (s i ▷ Y.X j) ≫ HomologicalComplex.ιTensorObj X Y i j k h)
@@ -65,10 +136,10 @@ lemma isIso_πStupidTrunc_whiskerRight_f (X Y : CochainComplex (ModuleCat.{u} R)
   · apply HomologicalComplex.mapBifunctor.hom_ext
     intro i j h
     change i + j = k at h
-    change HomologicalComplex.ιTensorObj X Y i j k h ≫ _ ≫ g =
+    show HomologicalComplex.ιTensorObj X Y i j k h ≫ _ ≫ g =
       HomologicalComplex.ιTensorObj X Y i j k h ≫ 𝟙 _
     rw [reassoc_of% (Stacks.HomComplex.Currying.ιTensorObj_comp_whiskerRight
-      (X.πStupidTrunc (ComplexShape.embeddingUpIntLE m)) i j k h), hg, Category.comp_id]
+      (truncProj X m) i j k h), hg, Category.comp_id]
     by_cases hi : i ≤ m
     · rw [← comp_whiskerRight_assoc, hs i hi, id_whiskerRight, Category.id_comp]
     · have hY : IsZero (Y.X j) := Y.isZero_of_isStrictlyGE b j (by omega)
@@ -76,13 +147,13 @@ lemma isIso_πStupidTrunc_whiskerRight_f (X Y : CochainComplex (ModuleCat.{u} R)
   · apply HomologicalComplex.mapBifunctor.hom_ext
     intro i j h
     change i + j = k at h
-    change HomologicalComplex.ιTensorObj Q Y i j k h ≫ g ≫ _ =
+    show HomologicalComplex.ιTensorObj Q Y i j k h ≫ g ≫ _ =
       HomologicalComplex.ιTensorObj Q Y i j k h ≫ 𝟙 _
     rw [reassoc_of% hg, Stacks.HomComplex.Currying.ιTensorObj_comp_whiskerRight
-      (X.πStupidTrunc (ComplexShape.embeddingUpIntLE m)) i j k h, Category.comp_id]
+      (truncProj X m) i j k h, Category.comp_id]
     by_cases hi : i ≤ m
     · rw [← comp_whiskerRight_assoc, hs' i hi, id_whiskerRight, Category.id_comp]
-    · have hQ : IsZero (Q.X i) := CochainComplex.isZero_of_isStrictlyLE Q m i (by omega)
+    · have hQ : IsZero (Q.X i) := isZero_stupidTrunc_X_of_lt X m i (by omega)
       exact ((tensorRight (Y.X j)).map_isZero hQ).eq_of_src _ _
 
 /-- A morphism of complexes whose components in degrees `n - 1`, `n`, `n + 1` are isomorphisms
@@ -103,7 +174,7 @@ lemma isIso_homologyMap_of_isIso_f {X Y : CochainComplex (ModuleCat.{u} R) ℤ} 
     have : IsIso ((HomologicalComplex.shortComplexFunctor (ModuleCat.{u} R)
       (ComplexShape.up ℤ) n).map φ).τ₃ := h₃'
     exact ShortComplex.isIso_of_isIso _
-  change IsIso (ShortComplex.homologyMap _)
+  show IsIso (ShortComplex.homologyMap _)
   infer_instance
 
 /-- Every term of the stupid truncation `σ^{≤ m} X` of a complex `X` of flat modules is flat. -/
@@ -114,8 +185,7 @@ lemma flat_stupidTrunc_X (X : CochainComplex (ModuleCat.{u} R) ℤ) (m : ℤ)
   · exact Module.Flat.of_linearEquiv (X.stupidTruncXIso (ComplexShape.embeddingUpIntLE m)
       (i := (m - j).toNat) (by simp only [ComplexShape.embeddingUpIntLE_f]; omega)).toLinearEquiv
   · have : Subsingleton ((X.stupidTrunc (ComplexShape.embeddingUpIntLE m)).X j) :=
-      ModuleCat.subsingleton_of_isZero (CochainComplex.isZero_of_isStrictlyLE
-        (X.stupidTrunc (ComplexShape.embeddingUpIntLE m)) m j (by omega))
+      ModuleCat.subsingleton_of_isZero (isZero_stupidTrunc_X_of_lt X m j (by omega))
     infer_instance
 
 /-- **Tensoring with a bounded-below complex of flat modules preserves quasi-isomorphisms
@@ -133,15 +203,14 @@ theorem quasiIso_whiskerLeft_of_flat (X : CochainComplex (ModuleCat.{u} R) ℤ)
   have hQ : CochainComplex.KFlat Q := CochainComplex.KFlat.kFlat_of_flat.{u, u} Q m
   have hQf : QuasiIso (Q ◁ f) :=
     StacksDraft.TorAmplitude.quasiIso_tensorLeft_map Q hQ f
-  let π := X.πStupidTrunc (ComplexShape.embeddingUpIntLE m)
-  have hsq : π ▷ Y₁ ≫ Q ◁ f = X ◁ f ≫ π ▷ Y₂ :=
+  have hsq : truncProj X m ▷ Y₁ ≫ Q ◁ f = X ◁ f ≫ truncProj X m ▷ Y₂ :=
     (whisker_exchange _ _).symm
   have key : ∀ (Y : CochainComplex (ModuleCat.{u} R) ℤ) [Y.IsStrictlyGE b],
-      IsIso (HomologicalComplex.homologyMap (π ▷ Y) n) := fun Y _ =>
+      IsIso (HomologicalComplex.homologyMap (truncProj X m ▷ Y) n) := fun Y _ =>
     isIso_homologyMap_of_isIso_f _ n
-      (isIso_πStupidTrunc_whiskerRight_f X Y m b _ (by omega))
-      (isIso_πStupidTrunc_whiskerRight_f X Y m b _ (by omega))
-      (isIso_πStupidTrunc_whiskerRight_f X Y m b _ (by omega))
+      (isIso_truncProj_whiskerRight_f X Y m b _ (by omega))
+      (isIso_truncProj_whiskerRight_f X Y m b _ (by omega))
+      (isIso_truncProj_whiskerRight_f X Y m b _ (by omega))
   have h₁ := key Y₁
   have h₂ := key Y₂
   have h₃ : IsIso (HomologicalComplex.homologyMap (Q ◁ f) n) :=
@@ -149,16 +218,16 @@ theorem quasiIso_whiskerLeft_of_flat (X : CochainComplex (ModuleCat.{u} R) ℤ)
   have hc := congrArg (fun φ => HomologicalComplex.homologyMap φ n) hsq
   simp only [HomologicalComplex.homologyMap_comp] at hc
   have : IsIso (HomologicalComplex.homologyMap (X ◁ f) n ≫
-      HomologicalComplex.homologyMap (π ▷ Y₂) n) := by
+      HomologicalComplex.homologyMap (truncProj X m ▷ Y₂) n) := by
     rw [← hc]; infer_instance
-  exact IsIso.of_isIso_comp_right _ (HomologicalComplex.homologyMap (π ▷ Y₂) n)
+  exact IsIso.of_isIso_comp_right _ (HomologicalComplex.homologyMap (truncProj X m ▷ Y₂) n)
 
 /-- The monoidal unit of complexes, `R` placed in degree zero, is concentrated in degrees `≥ b`
 for every `b ≤ 0`. -/
 lemma tensorUnit_isStrictlyGE (b : ℤ) (hb : b ≤ 0) :
     (𝟙_ (CochainComplex (ModuleCat.{u} R) ℤ)).IsStrictlyGE b := by
   have : (𝟙_ (CochainComplex (ModuleCat.{u} R) ℤ)).IsStrictlyGE 0 := by
-    change CochainComplex.IsStrictlyGE ((HomologicalComplex.single (ModuleCat.{u} R)
+    show CochainComplex.IsStrictlyGE ((HomologicalComplex.single (ModuleCat.{u} R)
       (ComplexShape.up ℤ) 0).obj (𝟙_ (ModuleCat.{u} R))) 0
     infer_instance
   exact CochainComplex.isStrictlyGE_of_ge _ b 0 hb

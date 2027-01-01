@@ -69,7 +69,7 @@ variable {K : Type u} [Preorder K] {F : K ⥤ CommRingCat.{u}}
 def stage (j : StageSubalgebra F P) : K := j.1
 
 /-- The distinguished subalgebra of a pair of the index. -/
-def sub (j : StageSubalgebra F P) : Subalgebra ℤ (F.obj (stage j)) := j.2.val
+def sub (j : StageSubalgebra F P) : Subalgebra ℤ (F.obj (stage j)) := j.2.1
 
 /-- The stage inequality underlying an inequality of pairs. -/
 lemma le_stage {j k : StageSubalgebra F P} (h : j ≤ k) : stage j ≤ stage k :=
@@ -86,7 +86,7 @@ is the transition of the diagram of rings, restricted to the subalgebra at the s
 corestricted to the subalgebra at the target. -/
 def inclusionAlgHom {j k : StageSubalgebra F P} (h : j ≤ k) : sub j →ₐ[ℤ] sub k :=
   ((F.map (homOfLE (le_stage h))).hom.toIntAlgHom.comp (sub j).val).codRestrict (sub k)
-    fun a ↦ transport_le h (Subalgebra.mem_map.mpr ⟨a.val, a.property, rfl⟩)
+    fun a ↦ transport_le h (Subalgebra.mem_map.mpr ⟨a.1, a.2, rfl⟩)
 
 /-- On underlying elements, `inclusionAlgHom h` is the transition map of `F`. -/
 @[simp]
@@ -115,7 +115,7 @@ lemma inclusionHom_rfl (j : StageSubalgebra F P) : inclusionHom (le_refl j) = �
 lemma inclusionHom_trans {j k l : StageSubalgebra F P} (h : j ≤ k) (h' : k ≤ l) :
     inclusionHom (h.trans h') = inclusionHom h ≫ inclusionHom h' := by
   refine hom_ext_of_coe_eq fun a ↦ ?_
-  change (inclusionAlgHom (h.trans h') a : F.obj (stage l)) =
+  show (inclusionAlgHom (h.trans h') a : F.obj (stage l)) =
     (inclusionAlgHom h' (inclusionAlgHom h a) : F.obj (stage l))
   rw [inclusionAlgHom_coe, inclusionAlgHom_coe, inclusionAlgHom_coe,
     Subsingleton.elim (homOfLE (le_stage (h.trans h')))

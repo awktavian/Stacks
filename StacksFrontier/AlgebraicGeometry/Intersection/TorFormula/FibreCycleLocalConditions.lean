@@ -104,10 +104,10 @@ theorem ringKrullDim_quotient_idealStalk_eq_zero_of_relativeDimension_eq (J : Y.
   obtain ⟨V, hV⟩ := isGenericPoint_component_of_relativeDimension_eq C f J.subschemeι hJ
     (IdealSheafData.subschemePoint J z hz) hzk
   have hwgen : IdealSheafData.subschemePoint J z hz ∈ genericPoints J.subscheme := by
-    change closure ({IdealSheafData.subschemePoint J z hz} : Set J.subscheme) ∈
+    show closure ({IdealSheafData.subschemePoint J z hz} : Set J.subscheme) ∈
       irreducibleComponents J.subscheme
     rw [hV]
-    exact V.property
+    exact V.2
   have h := ringKrullDim_quotient_idealStalk_eq J (IdealSheafData.subschemePoint J z hz)
   simp only [IdealSheafData.subschemeι_subschemePoint] at h
   exact h.trans (ringKrullDim_stalk_eq_zero_of_mem_genericPoints ⟨_, hwgen⟩)
@@ -182,7 +182,7 @@ An integral closed subscheme is the closure of its generic point
 theorem localConditions_of_isEffectiveCartierDivisor (W D : Y.IdealSheafData)
     (hW : IsIntegral W.subscheme) (hD : Stacks.Divisors.IsEffectiveCartierDivisor D) {k : ℤ}
     (hDim : ∀ ξ : genericPoints W.subscheme,
-      relativeDimension C.dimensionFunction (W.subschemeι ≫ f) ξ.val = k + 1)
+      relativeDimension C.dimensionFunction (W.subschemeι ≫ f) ξ.1 = k + 1)
     (hWD : schemeDeltaDimension C ((W ⊔ D).subschemeι ≫ f) ≤ (k : EInt)) :
     ∀ z : Y, relativeDimension C.dimensionFunction f z = k →
       z ∈ (W ⊔ D).support →
@@ -216,7 +216,7 @@ delta-dimension `k + 1` meeting it properly the local conditions of part (1)(a) 
 intersection. -/
 theorem localConditions_ker_zeroSection [IsIntegral W.subscheme] {k : ℤ}
     (hDim : ∀ ξ : genericPoints W.subscheme,
-      relativeDimension C.dimensionFunction (familyBase p W) ξ.val = k + 1)
+      relativeDimension C.dimensionFunction (familyBase p W) ξ.1 = k + 1)
     (hWD : schemeDeltaDimension C ((W ⊔ (zeroSection p).ker).subschemeι ≫
       (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p)) ≤ (k : EInt)) :
     ∀ z : projectiveLineProduct p,
@@ -240,7 +240,7 @@ theorem localConditions_ker_zeroSection [IsIntegral W.subscheme] {k : ℤ}
 infinity-section twin of `Stacks.Chow.localConditions_ker_zeroSection`. -/
 theorem localConditions_ker_infinitySection [IsIntegral W.subscheme] {k : ℤ}
     (hDim : ∀ ξ : genericPoints W.subscheme,
-      relativeDimension C.dimensionFunction (familyBase p W) ξ.val = k + 1)
+      relativeDimension C.dimensionFunction (familyBase p W) ξ.1 = k + 1)
     (hWD : schemeDeltaDimension C ((W ⊔ (infinitySection p).ker).subschemeι ≫
       (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p)) ≤ (k : EInt)) :
     ∀ z : projectiveLineProduct p,

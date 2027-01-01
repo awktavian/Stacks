@@ -126,20 +126,20 @@ theorem cycleGroup_addMonoidHom_ext {C : ChowSituation.{u}} {X : Scheme.{u}} {p 
     φ = ψ := by
   classical
   ext α
-  have hfin : (Function.support α.val).Finite := by
+  have hfin : (Function.support α.1).Finite := by
     simpa using LocallyFiniteSupport.finite_inter_support_of_isCompact
-      α.val.locallyFiniteSupport isCompact_univ
+      α.1.locallyFiniteSupport isCompact_univ
   have hdim : ∀ x ∈ hfin.toFinset, relativeDimension C.dimensionFunction p x = k := fun x hx ↦
-    (mem_cyclesOfDimension_iff_forall_point C p k α.val).1 α.property x (hfin.mem_toFinset.1 hx)
-  have hα : α = ∑ x ∈ hfin.toFinset, α.val x •
+    (mem_cyclesOfDimension_iff_forall_point C p k α.1).1 α.2 x (hfin.mem_toFinset.1 hx)
+  have hα : α = ∑ x ∈ hfin.toFinset, α.1 x •
       cycleAssociatedToClosedSubscheme C p (integralComponentAt x).subschemeι k := by
     apply Subtype.ext
     apply Function.locallyFinsuppWithin.ext
     intro y
-    simp only [AddSubgroup.val_finsetSum, AddSubgroup.coe_zsmul,
+    simp only [AddSubgroup.val_finset_sum, AddSubgroup.coe_zsmul,
       Function.locallyFinsuppWithin.coe_sum, Finset.sum_apply,
       Function.locallyFinsuppWithin.coe_zsmul, Pi.smul_apply, smul_eq_mul]
-    by_cases hy : α.val y = 0
+    by_cases hy : α.1 y = 0
     · rw [hy, eq_comm]
       refine Finset.sum_eq_zero fun x hx ↦ ?_
       have hne : y ≠ x := fun h ↦ hfin.mem_toFinset.1 hx (h ▸ hy)
@@ -186,9 +186,9 @@ def DiagonalClassFamily.ProperIntersectionFormula {k : Type u} [Field k]
     [IsClosedImmersion i₁] (i₂ : V₂ ⟶ W) [IsClosedImmersion i₂] (n₁ n₂ d : ℤ)
     (hd : n₁ + n₂ - N = d),
     (∀ T : irreducibleComponents V₁, deltaDimension (fieldChowSituation k) (i₁ ≫ sW)
-        ⟨T, T.property.1, isClosed_of_mem_irreducibleComponents _ T.property⟩ = n₁) →
+        ⟨T, T.2.1, isClosed_of_mem_irreducibleComponents _ T.2⟩ = n₁) →
     (∀ T : irreducibleComponents V₂, deltaDimension (fieldChowSituation k) (i₂ ≫ sW)
-        ⟨T, T.property.1, isClosed_of_mem_irreducibleComponents _ T.property⟩ = n₂) →
+        ⟨T, T.2.1, isClosed_of_mem_irreducibleComponents _ T.2⟩ = n₂) →
     schemeDeltaDimension (fieldChowSituation k) (Limits.pullback.fst i₁ i₂ ≫ i₁ ≫ sW) ≤ (d : EInt) →
     Intersection.CohenMacaulayAtIntersection k sW i₁ i₂ d →
     chowGroupDegreeEquiv (fieldChowSituation k) sW hd
@@ -364,9 +364,9 @@ theorem deltaDimension_irreducibleComponent_of_flat {C : ChowSituation.{u}} {P T
     (g : P ⟶ T) [LocallyOfFiniteType g] [Flat g] (q : T ⟶ C.S) [LocallyOfFiniteType q] (r : ℕ)
     (hg : RelativeDimension g r) {m : ℤ}
     (hT : ∀ V : irreducibleComponents T,
-      deltaDimension C q ⟨V, V.property.1, isClosed_of_mem_irreducibleComponents _ V.property⟩ = m)
+      deltaDimension C q ⟨V, V.2.1, isClosed_of_mem_irreducibleComponents _ V.2⟩ = m)
     (W : irreducibleComponents P) :
-    deltaDimension C (g ≫ q) ⟨W, W.property.1, isClosed_of_mem_irreducibleComponents _ W.property⟩ =
+    deltaDimension C (g ≫ q) ⟨W, W.2.1, isClosed_of_mem_irreducibleComponents _ W.2⟩ =
       m + r := by
   obtain ⟨V, hV⟩ := exists_irreducibleComponent_map_genericPoint g W
   rw [deltaDimension_irreducibleComponent_eq_add C g q r hg W V hV, hT V]
@@ -376,8 +376,7 @@ most `m`. -/
 theorem schemeDeltaDimension_le_of_forall_irreducibleComponent {C : ChowSituation.{u}}
     {T : Scheme.{u}} (q : T ⟶ C.S) [LocallyOfFiniteType q] {m : ℤ}
     (hT : ∀ V : irreducibleComponents T,
-      deltaDimension C q
-          ⟨V, V.property.1, isClosed_of_mem_irreducibleComponents _ V.property⟩ = m) :
+      deltaDimension C q ⟨V, V.2.1, isClosed_of_mem_irreducibleComponents _ V.2⟩ = m) :
     schemeDeltaDimension C q ≤ (m : EInt) :=
   iSup_le fun V ↦ (congrArg (fun z : ℤ ↦ (z : EInt)) (hT V)).le
 
@@ -387,11 +386,10 @@ theorem deltaDimension_irreducibleComponent_of_relativeDimension (k : Type u) [F
     {T : Scheme.{u}} (q : T ⟶ Spec (.of k)) [LocallyOfFiniteType q] (e : ℕ)
     (hq : RelativeDimension q e) (V : irreducibleComponents T) :
     deltaDimension (fieldChowSituation k) q
-      ⟨V, V.property.1, isClosed_of_mem_irreducibleComponents _ V.property⟩ = e := by
+      ⟨V, V.2.1, isClosed_of_mem_irreducibleComponents _ V.2⟩ = e := by
   refine relativeDimension_of_mem_irreducibleComponents_of_relativeDimension k q e hq _ ?_
-  rw [(V.property.1.isGenericPoint_genericPoint
-      (isClosed_of_mem_irreducibleComponents _ V.property)).def]
-  exact V.property
+  rw [(V.2.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents _ V.2)).def]
+  exact V.2
 
 /-- The local rings of a scheme smooth over a field are Cohen–Macaulay. -/
 theorem isCohenMacaulayLocalRing_stalk_of_smooth (k : Type u) [Field k] {T : Scheme.{u}}
@@ -460,10 +458,10 @@ theorem compositionCycle_closedSubscheme
       (((f : ℤ) - s : ℤ) : EInt))
     (h₁ : ∀ T : irreducibleComponents (Limits.pullback (pr₁₂ sX sY sZ) a : Scheme.{u}),
       deltaDimension (fieldChowSituation k) (pullback.fst (pr₁₂ sX sY sZ) a ≫ tripleBase sX sY sZ)
-        ⟨T, T.property.1, isClosed_of_mem_irreducibleComponents _ T.property⟩ = (e : ℤ) - r + f)
+        ⟨T, T.2.1, isClosed_of_mem_irreducibleComponents _ T.2⟩ = (e : ℤ) - r + f)
     (h₂ : ∀ T : irreducibleComponents (Limits.pullback (pr₂₃ sX sY sZ) b : Scheme.{u}),
       deltaDimension (fieldChowSituation k) (pullback.fst (pr₂₃ sX sY sZ) b ≫ tripleBase sX sY sZ)
-        ⟨T, T.property.1, isClosed_of_mem_irreducibleComponents _ T.property⟩ = (f : ℤ) - s + d)
+        ⟨T, T.2.1, isClosed_of_mem_irreducibleComponents _ T.2⟩ = (f : ℤ) - s + d)
     (h₃ : schemeDeltaDimension (fieldChowSituation k)
       (pullback.fst (pullback.fst (pr₁₂ sX sY sZ) a) (pullback.fst (pr₂₃ sX sY sZ) b) ≫
         pullback.fst (pr₁₂ sX sY sZ) a ≫ tripleBase sX sY sZ) ≤ (((f : ℤ) - (r + s) : ℤ) : EInt))
@@ -505,10 +503,10 @@ theorem DiagonalClassFamily.ProperIntersectionFormula.compositionInt_closedSubsc
     (b : B ⟶ Limits.pullback sY sZ) [IsClosedImmersion b]
     [IsClosedImmersion (compositionFibre.toProduct a b)]
     (hA : ∀ T : irreducibleComponents A, deltaDimension (fieldChowSituation k)
-      (a ≫ prodBase sX sY) ⟨T, T.property.1, isClosed_of_mem_irreducibleComponents _ T.property⟩ =
+      (a ≫ prodBase sX sY) ⟨T, T.2.1, isClosed_of_mem_irreducibleComponents _ T.2⟩ =
         (e : ℤ) - r)
     (hB : ∀ T : irreducibleComponents B, deltaDimension (fieldChowSituation k)
-      (b ≫ prodBase sY sZ) ⟨T, T.property.1, isClosed_of_mem_irreducibleComponents _ T.property⟩ =
+      (b ≫ prodBase sY sZ) ⟨T, T.2.1, isClosed_of_mem_irreducibleComponents _ T.2⟩ =
         (f : ℤ) - s)
     (hdim : schemeDeltaDimension (fieldChowSituation k)
       (compositionFibre.toProduct a b ≫ prodBase sX sZ) ≤ (((f : ℤ) - (r + s) : ℤ) : EInt))
@@ -551,8 +549,7 @@ theorem DiagonalClassFamily.ProperIntersectionFormula.compositionInt_closedSubsc
   have h₁ : ∀ T : irreducibleComponents (Limits.pullback (pr₁₂ sX sY sZ) a : Scheme.{u}),
       deltaDimension (fieldChowSituation k)
           (pullback.fst (pr₁₂ sX sY sZ) a ≫ tripleBase sX sY sZ)
-          ⟨T, T.property.1,
-              isClosed_of_mem_irreducibleComponents _ T.property⟩ = (e : ℤ) - r + f := by
+          ⟨T, T.2.1, isClosed_of_mem_irreducibleComponents _ T.2⟩ = (e : ℤ) - r + f := by
     intro T
     rw [deltaDimension_congr (g := pullback.snd (pr₁₂ sX sY sZ) a ≫ a ≫ prodBase sX sY)
       (by rw [← pullback.condition_assoc])]
@@ -561,8 +558,7 @@ theorem DiagonalClassFamily.ProperIntersectionFormula.compositionInt_closedSubsc
   have h₂ : ∀ T : irreducibleComponents (Limits.pullback (pr₂₃ sX sY sZ) b : Scheme.{u}),
       deltaDimension (fieldChowSituation k)
           (pullback.fst (pr₂₃ sX sY sZ) b ≫ tripleBase sX sY sZ)
-          ⟨T, T.property.1,
-              isClosed_of_mem_irreducibleComponents _ T.property⟩ = (f : ℤ) - s + d := by
+          ⟨T, T.2.1, isClosed_of_mem_irreducibleComponents _ T.2⟩ = (f : ℤ) - s + d := by
     intro T
     rw [deltaDimension_congr (g := pullback.snd (pr₂₃ sX sY sZ) b ≫ b ≫ prodBase sY sZ)
       (by rw [← pullback.condition_assoc, pr₂₃_comp_prodBase])]
@@ -630,11 +626,9 @@ delta-dimension `m`. -/
 theorem deltaDimension_irreducibleComponent_of_irreducibleSpace {C : ChowSituation.{u}}
     {T : Scheme.{u}} [IrreducibleSpace T] (q : T ⟶ C.S) [LocallyOfFiniteType q] {m : ℤ}
     (hT : schemeDeltaDimension C q = (m : EInt)) (V : irreducibleComponents T) :
-    deltaDimension C q ⟨V, V.property.1,
-        isClosed_of_mem_irreducibleComponents _ V.property⟩ = m := by
+    deltaDimension C q ⟨V, V.2.1, isClosed_of_mem_irreducibleComponents _ V.2⟩ = m := by
   have hV : (V : Set T) = Set.univ :=
-    Set.eq_univ_of_univ_subset (V.property.2 (IrreducibleSpace.isIrreducible_univ T)
-        (Set.subset_univ _))
+    Set.eq_univ_of_univ_subset (V.2.2 (IrreducibleSpace.isIrreducible_univ T) (Set.subset_univ _))
   rw [schemeDeltaDimension_eq_genericPoint] at hT
   rw [deltaDimension_eq_of_isGenericPoint C q _ (genericPoint T)
     (by change IsGenericPoint _ (V : Set T); rw [hV]; exact genericPoint_spec T)]
@@ -923,7 +917,8 @@ theorem DiagonalClassFamily.ProperIntersectionFormula.composition_graph_id
     composition k sX sX sY Δ hX hX hY 0 s
         (graphCorrespondence sX sX (𝟙 X) (Category.id_comp sX) d) c =
       correspondenceCongr k sX sY (zero_add s).symm c := by
-  induction c using TensorProduct.inductionOn with
+  induction c using TensorProduct.induction_on with
+  | zero => simp
   | tmul q c =>
     rw [graphCorrespondence, composition_tmul, correspondenceCongr_tmul, one_mul,
       hΔ.compositionInt_graph_id k sX sY hX hY s c]
@@ -945,7 +940,8 @@ theorem DiagonalClassFamily.ProperIntersectionFormula.composition_id_graph
     composition k sX sY sY Δ hX hY hY r 0 c
         (graphCorrespondence sY sY (𝟙 Y) (Category.id_comp sY) e) =
       correspondenceCongr k sX sY (add_zero r).symm c := by
-  induction c using TensorProduct.inductionOn with
+  induction c using TensorProduct.induction_on with
+  | zero => simp
   | tmul q c =>
     rw [graphCorrespondence, composition_tmul, correspondenceCongr_tmul, mul_one,
       hΔ.compositionInt_id_graph k sX sY hX hY r c]
@@ -1041,7 +1037,7 @@ theorem DiagonalClassFamily.ProperIntersectionFormula.comp_diagonalCorr_lof_lof
       exact comp_lof_lof_lof_of_ne k sX sX sY Δ 0 s d' d' d hd' _ _
     · intro h
       exact (h ((finite_setOf_nonempty_dimPart sX).mem_toFinset.2 hd)).elim
-  · have : IsEmpty (dimPart sX d).toScheme := ⟨fun x ↦ hd ⟨x.val, x.property⟩⟩
+  · have : IsEmpty (dimPart sX d).toScheme := ⟨fun x ↦ hd ⟨x.1, x.2⟩⟩
     have := subsingleton_correspondence_of_isEmpty_left (fieldChowSituation k)
       (partBase sX d) (partBase sY e) e s
     rw [Subsingleton.elim x 0]
@@ -1064,7 +1060,7 @@ theorem DiagonalClassFamily.ProperIntersectionFormula.comp_lof_lof_diagonalCorr
       exact comp_lof_lof_lof_of_ne k sX sY sY Δ r 0 d e e' (Ne.symm he') _ _
     · intro h
       exact (h ((finite_setOf_nonempty_dimPart sY).mem_toFinset.2 he)).elim
-  · have : IsEmpty (dimPart sY e).toScheme := ⟨fun x ↦ he ⟨x.val, x.property⟩⟩
+  · have : IsEmpty (dimPart sY e).toScheme := ⟨fun x ↦ he ⟨x.1, x.2⟩⟩
     have := subsingleton_correspondence_of_isEmpty_right (fieldChowSituation k)
       (partBase sX d) (partBase sY e) e r
     rw [Subsingleton.elim x 0]
@@ -1081,7 +1077,7 @@ theorem DiagonalClassFamily.ProperIntersectionFormula.comp_diagonalCorr
     (c : Corr k sX sY s) :
     comp k sX sX sY Δ 0 s (diagonalCorr k sX) c = corrCongr k sX sY (zero_add s).symm c := by
   induction c using Corr.induction_on with
-  | zero => simp [LinearEquiv.map_zero]
+  | zero => simp
   | add a b ha hb => rw [map_add, map_add, ha, hb]
   | lof d e x => rw [corrCongr_lof_lof, hΔ.comp_diagonalCorr_lof_lof k sX sY s d e x]
 
@@ -1096,7 +1092,7 @@ theorem DiagonalClassFamily.ProperIntersectionFormula.diagonalCorr_comp
     (c : Corr k sX sY r) :
     comp k sX sY sY Δ r 0 c (diagonalCorr k sY) = corrCongr k sX sY (add_zero r).symm c := by
   induction c using Corr.induction_on with
-  | zero => simp [LinearEquiv.map_zero]
+  | zero => simp
   | add a b ha hb => rw [map_add, LinearMap.add_apply, map_add, ha, hb]
   | lof d e x => rw [corrCongr_lof_lof, hΔ.comp_lof_lof_diagonalCorr k sX sY r d e x]
 

@@ -117,11 +117,11 @@ theorem parameterBaseReindexInv_comp_parameterBaseReindex :
 /-- The preimage of a nonempty open of the parameter space of the base-changed situation under
 the reindexing is nonempty. -/
 theorem nonempty_preimage_parameterBaseReindex
-    {U : ((D.baseChangeFamily K).parameterBase).Opens} (hU : U.carrier.Nonempty) :
-    (D.parameterBaseReindex K ⁻¹ᵁ U).carrier.Nonempty := by
+    {U : ((D.baseChangeFamily K).parameterBase).Opens} (hU : U.1.Nonempty) :
+    (D.parameterBaseReindex K ⁻¹ᵁ U).1.Nonempty := by
   obtain ⟨x, hx⟩ := hU
   refine ⟨(D.parameterBaseReindexInv K).base x, ?_⟩
-  change (D.parameterBaseReindex K).base ((D.parameterBaseReindexInv K).base x) ∈ U
+  show (D.parameterBaseReindex K).base ((D.parameterBaseReindexInv K).base x) ∈ U
   rw [← Scheme.Hom.comp_apply, D.parameterBaseReindexInv_comp_parameterBaseReindex K]
   exact hx
 

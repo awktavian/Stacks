@@ -359,11 +359,11 @@ theorem setOf_koszulAt_pullbackMap
           ← Function.comp_apply (f := pointsMap B S hS (yoneda.obj U) (u ≫ pX)),
           ← pointsMap_comp, ← hu'pr, pointsMap_comp, Function.comp_apply, hx0] } with hc
   have hsrcpt : c.sourcePoint B S hS = (T.map uU).base (c'.sourcePoint B S hS) := by
-    change (T.map (pt.value ≫ uU)).base (IsLocalRing.closedPoint pt.carrier) =
+    show (T.map (pt.value ≫ uU)).base (IsLocalRing.closedPoint pt.carrier) =
       (T.map uU).base ((T.map pt.value).base (IsLocalRing.closedPoint pt.carrier))
     rw [T.map_comp]
     rfl
-  change KoszulAt B S hS f' x' ↔ KoszulAt B S hS f (pointsMap B S hS X' pr x')
+  show KoszulAt B S hS f' x' ↔ KoszulAt B S hS f (pointsMap B S hS X' pr x')
   rw [koszulAt_iff_koszulAt_chart B S hS hsrc hX'alg hY'alg f' x' c' hlftα',
     koszulAt_iff_koszulAt_chart B S hS hsrc hX hY f _ c hlftα,
     show c'.h = α' from rfl, show c.h = α from rfl, hsrcpt]

@@ -121,7 +121,7 @@ is the outer one and the two pushforwards collapse by
 objectwise, so it commutes with a pushforward.  Both steps are definitional, and stating them
 for bare data is what keeps the check they perform small enough to instantiate. -/
 theorem pushforward_ulift_pushforward_id
-    (ρ : RC ⟶ (F ⋙ G).op ⋙ R.obj) (N : _root_.SheafOfModules.{m} R) :
+    (ρ : RC ⟶ (F ⋙ G).op ⋙ R.val) (N : _root_.SheafOfModules.{m} R) :
     (PresheafOfModules.pushforward (F := F) ρ).obj
         (_root_.SheafOfModules.uliftForPresentation.{u₂, v₂, w, m, t}
           ((_root_.SheafOfModules.pushforward.{m}
@@ -164,35 +164,34 @@ index functor of the identity chart of the chart space, composed with postcompos
 structure morphism of `V`, is the index functor of `V`, and the two changes of scalars are the
 same term, so the statement is the collapse of two pushforwards of presheaves of modules. -/
 theorem restrictToChartScheme_etaleModulePullback_idEtaleChart
-    (X : AlgebraicSpaces B S hS) (M : Modules.{u, m} B S hS X.obj X.property)
-    (V : SmallEtale B S hS X.obj) :
-    restrictToChartScheme B S hS (chartSpace B S hS X V).obj (chartSpace B S hS X V).property
+    (X : AlgebraicSpaces B S hS) (M : Modules.{u, m} B S hS X.1 X.2)
+    (V : SmallEtale B S hS X.1) :
+    restrictToChartScheme B S hS (chartSpace B S hS X V).1 (chartSpace B S hS X V).2
         ((etaleModulePullback B S hS (chartToSpace B S hS X V)
           (isEtale_chartToSpace B S hS X V)).obj M)
         (idEtaleChart B S hS (chartFppfObject B S hS X V))
-      = restrictToChartScheme B S hS X.obj X.property M V := by
+      = restrictToChartScheme B S hS X.1 X.2 M V := by
   have key :
       (PresheafOfModules.pushforward (chartSchemeRestrictionRingHom B S hS
-            (chartSpace B S hS X V).obj
+            (chartSpace B S hS X V).1
             (idEtaleChart B S hS (chartFppfObject B S hS X V)))).obj
           (_root_.SheafOfModules.uliftForPresentation
             ((etaleModulePullback B S hS (chartToSpace B S hS X V)
               (isEtale_chartToSpace B S hS X V)).obj M)).val
-        = (PresheafOfModules.pushforward (chartSchemeRestrictionRingHom B S hS X.obj V)).obj
+        = (PresheafOfModules.pushforward (chartSchemeRestrictionRingHom B S hS X.1 V)).obj
             (_root_.SheafOfModules.uliftForPresentation M).val :=
     Stacks.SheafOfModules.pushforward_ulift_pushforward_id
-      (F := openChartFunctor B S hS (chartSpace B S hS X V).obj
+      (F := openChartFunctor B S hS (chartSpace B S hS X V).1
         (idEtaleChart B S hS (chartFppfObject B S hS X V)))
       (G := smallEtalePostcomp B S hS (chartToSpace B S hS X V)
         (isEtale_chartToSpace B S hS X V))
-      (K := (smallEtaleRingedSite B S hS (chartSpace B S hS X V).obj
-        (chartSpace B S hS X V).property).J)
-      (L := (smallEtaleRingedSite B S hS X.obj X.property).J)
-      (R := (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.obj X.property).O))
+      (K := (smallEtaleRingedSite B S hS (chartSpace B S hS X V).1
+        (chartSpace B S hS X V).2).J)
+      (L := (smallEtaleRingedSite B S hS X.1 X.2).J)
+      (R := (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
       (hcont := smallEtaleRingedSite_isContinuous_smallEtalePostcomp B S hS
         (chartToSpace B S hS X V) (isEtale_chartToSpace B S hS X V))
-      (chartSchemeRestrictionRingHom B S hS X.obj V) M
+      (chartSchemeRestrictionRingHom B S hS X.1 V) M
   let : HasSheafify (Opens.grothendieckTopology (chartScheme V)) AddCommGrpCat.{max u m} :=
     hasSheafifyEssentiallySmallSite _ _
   let : (Opens.grothendieckTopology (chartScheme V)).WEqualsLocallyBijective
@@ -205,8 +204,8 @@ theorem restrictToChartScheme_etaleModulePullback_idEtaleChart
 is the inverse image of Stacks 03LU along the structure morphism of the chart, by Stacks 03LW,
 and the inverse image preserves quasi-coherence by Stacks 03GA. -/
 theorem isQuasicoherentOnSite_etaleModulePullback_chartToSpace
-    (X : AlgebraicSpaces B S hS) (M : Modules.{u, u} B S hS X.obj X.property)
-    (hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.obj) :
+    (X : AlgebraicSpaces B S hS) (M : Modules.{u, u} B S hS X.1 X.2)
+    (hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.1) :
     ((etaleModulePullback B S hS (chartToSpace B S hS X V)
       (isEtale_chartToSpace B S hS X V)).obj M).IsQuasicoherentOnSite :=
   SheafOfModules.IsQuasicoherentOnSite.of_iso
@@ -222,8 +221,8 @@ Both are inverse images of Stacks 03LU — by Stacks 03LW — along the two side
 `AlgebraicGeometry.Space.chartMap_comp_chartToSpace`, so the comparison is the composition
 comparison of Stacks 03LU. -/
 noncomputable def modulePullbackChartMapEtaleModulePullbackIso
-    (X : AlgebraicSpaces B S hS) (M : Modules.{u, u} B S hS X.obj X.property)
-    {V' V : SmallEtale B S hS X.obj} (g : V' ⟶ V) :
+    (X : AlgebraicSpaces B S hS) (M : Modules.{u, u} B S hS X.1 X.2)
+    {V' V : SmallEtale B S hS X.1} (g : V' ⟶ V) :
     (modulePullback B S hS (chartMap B S hS X g)).obj
         ((etaleModulePullback B S hS (chartToSpace B S hS X V)
           (isEtale_chartToSpace B S hS X V)).obj M) ≅
@@ -242,26 +241,26 @@ noncomputable def modulePullbackChartMapEtaleModulePullbackIso
 /-- A comparison of the étale pullbacks to the chart spaces over a morphism `ψ` of charts gives the
 Zariski base change of chart restrictions, by the equality of the identity-chart restrictions. -/
 private theorem nonempty_restrictToChartScheme_of_iso_etaleModulePullback
-    {X Y : AlgebraicSpaces B S hS} (G : Modules.{u, u} B S hS Y.obj Y.property)
-    (hG : G.IsQuasicoherentOnSite) (U : SmallEtale B S hS X.obj) (V : SmallEtale B S hS Y.obj)
+    {X Y : AlgebraicSpaces B S hS} (G : Modules.{u, u} B S hS Y.1 Y.2)
+    (hG : G.IsQuasicoherentOnSite) (U : SmallEtale B S hS X.1) (V : SmallEtale B S hS Y.1)
     (ψ : (chartFppfObject B S hS X U) ⟶ (chartFppfObject B S hS Y V))
-    (N : Modules.{u, u} B S hS X.obj X.property)
+    (N : Modules.{u, u} B S hS X.1 X.2)
     (e : (modulePullback B S hS (representedSpaceMap B S hS ψ)).obj
         ((etaleModulePullback B S hS (chartToSpace B S hS Y V)
           (isEtale_chartToSpace B S hS Y V)).obj G) ≅
       (etaleModulePullback B S hS (chartToSpace B S hS X U)
         (isEtale_chartToSpace B S hS X U)).obj N) :
-    Nonempty (restrictToChartScheme B S hS X.obj X.property N U ≅
+    Nonempty (restrictToChartScheme B S hS X.1 X.2 N U ≅
       (Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map ψ)).obj
-        (restrictToChartScheme B S hS Y.obj Y.property G V)) := by
+        (restrictToChartScheme B S hS Y.1 Y.2 G V)) := by
   obtain ⟨e'⟩ := nonempty_restrictToChartScheme_baseChange_of_isQuasicoherent ψ
     ((etaleModulePullback B S hS (chartToSpace B S hS Y V)
       (isEtale_chartToSpace B S hS Y V)).obj G)
     (isQuasicoherentOnSite_etaleModulePullback_chartToSpace B S hS Y G hG V)
   rw [← restrictToChartScheme_etaleModulePullback_idEtaleChart B S hS Y G V,
     ← restrictToChartScheme_etaleModulePullback_idEtaleChart B S hS X N U]
-  exact ⟨((restrictToChartSchemeFunctor B S hS (chartSpace B S hS X U).obj
-      (chartSpace B S hS X U).property
+  exact ⟨((restrictToChartSchemeFunctor B S hS (chartSpace B S hS X U).1
+      (chartSpace B S hS X U).2
       (idEtaleChart B S hS (chartFppfObject B S hS X U))).mapIso e).symm ≪≫ e'⟩
 
 /-- **Base change of the chart restriction along a morphism of étale charts.**  For a
@@ -274,13 +273,13 @@ spaces, so this is
 morphism of the underlying objects of the big fppf site, transported along the comparison of the
 two étale pullbacks. -/
 theorem nonempty_restrictToChartScheme_chartBaseChange
-    (X : AlgebraicSpaces B S hS) (M : Modules.{u, u} B S hS X.obj X.property)
-    (hM : M.IsQuasicoherentOnSite) {V' V : SmallEtale B S hS X.obj} (g : V' ⟶ V) :
+    (X : AlgebraicSpaces B S hS) (M : Modules.{u, u} B S hS X.1 X.2)
+    (hM : M.IsQuasicoherentOnSite) {V' V : SmallEtale B S hS X.1} (g : V' ⟶ V) :
     Nonempty ((Scheme.Modules.pullback (chartSchemeMap g)).obj
-        (restrictToChartScheme B S hS X.obj X.property M V) ≅
-      restrictToChartScheme B S hS X.obj X.property M V') := by
+        (restrictToChartScheme B S hS X.1 X.2 M V) ≅
+      restrictToChartScheme B S hS X.1 X.2 M V') := by
   obtain ⟨e⟩ := nonempty_restrictToChartScheme_of_iso_etaleModulePullback B S hS M hM V' V
-    ((SmallEtale.toOver B S hS X.obj).map g) M
+    ((SmallEtale.toOver B S hS X.1).map g) M
     (modulePullbackChartMapEtaleModulePullbackIso B S hS X M g)
   exact ⟨e.symm⟩
 
@@ -289,9 +288,9 @@ variable {B S hS} in
 chart of `X` and an étale chart of `Y` through `f` represents a morphism of the chart spaces over
 `f`: a morphism of algebraic spaces is determined by its underlying morphism of presheaves. -/
 theorem representedSpaceMap_comp_chartToSpace {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (U : SmallEtale B S hS X.obj) (V : SmallEtale B S hS Y.obj)
+    (U : SmallEtale B S hS X.1) (V : SmallEtale B S hS Y.1)
     (ψ : (chartFppfObject B S hS X U) ⟶ (chartFppfObject B S hS Y V))
-    (hsq : U.obj.hom ≫ f.hom = yoneda.map ψ ≫ V.obj.hom) :
+    (hsq : U.1.hom ≫ f.hom = yoneda.map ψ ≫ V.1.hom) :
     representedSpaceMap B S hS ψ ≫ chartToSpace B S hS Y V =
       chartToSpace B S hS X U ≫ f :=
   ObjectProperty.hom_ext _ hsq.symm
@@ -304,10 +303,10 @@ Both are inverse images of Stacks 03LU of `G` along the two sides of
 two étale structure morphisms, so the comparison is the composition comparison of Stacks 03LU
 used once on each side. -/
 noncomputable def modulePullbackSquareEtaleModulePullbackIso
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (G : Modules.{u, u} B S hS Y.obj Y.property)
-    (U : SmallEtale B S hS X.obj) (V : SmallEtale B S hS Y.obj)
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (G : Modules.{u, u} B S hS Y.1 Y.2)
+    (U : SmallEtale B S hS X.1) (V : SmallEtale B S hS Y.1)
     (ψ : (chartFppfObject B S hS X U) ⟶ (chartFppfObject B S hS Y V))
-    (hsq : U.obj.hom ≫ f.hom = yoneda.map ψ ≫ V.obj.hom) :
+    (hsq : U.1.hom ≫ f.hom = yoneda.map ψ ≫ V.1.hom) :
     (modulePullback B S hS (representedSpaceMap B S hS ψ)).obj
         ((etaleModulePullback B S hS (chartToSpace B S hS Y V)
           (isEtale_chartToSpace B S hS Y V)).obj G) ≅
@@ -335,13 +334,13 @@ at `ψ`, both chart restrictions being identity-chart restrictions of étale pul
 two inverse images of `G` over the square compared by
 `AlgebraicGeometry.Space.modulePullbackSquareEtaleModulePullbackIso`. -/
 theorem nonempty_restrictToChartScheme_modulePullback_square
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (G : Modules.{u, u} B S hS Y.obj Y.property)
-    (hG : G.IsQuasicoherentOnSite) (U : SmallEtale B S hS X.obj) (V : SmallEtale B S hS Y.obj)
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (G : Modules.{u, u} B S hS Y.1 Y.2)
+    (hG : G.IsQuasicoherentOnSite) (U : SmallEtale B S hS X.1) (V : SmallEtale B S hS Y.1)
     (ψ : (chartFppfObject B S hS X U) ⟶ (chartFppfObject B S hS Y V))
-    (hsq : U.obj.hom ≫ f.hom = yoneda.map ψ ≫ V.obj.hom) :
-    Nonempty (restrictToChartScheme B S hS X.obj X.property ((modulePullback B S hS f).obj G) U ≅
+    (hsq : U.1.hom ≫ f.hom = yoneda.map ψ ≫ V.1.hom) :
+    Nonempty (restrictToChartScheme B S hS X.1 X.2 ((modulePullback B S hS f).obj G) U ≅
       (Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map ψ)).obj
-        (restrictToChartScheme B S hS Y.obj Y.property G V)) := by
+        (restrictToChartScheme B S hS Y.1 Y.2 G V)) := by
   exact nonempty_restrictToChartScheme_of_iso_etaleModulePullback B S hS G hG U V ψ _
     (modulePullbackSquareEtaleModulePullbackIso B S hS f G U V ψ hsq)
 

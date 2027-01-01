@@ -50,7 +50,10 @@ theorem span_range_symm_one_tmul {A C M N ι : Type*} [CommRing A] [CommRing C] 
   refine eq_top_iff.2 fun t _ => ?_
   rw [← e.symm_apply_apply t]
   generalize e t = s
-  induction s using TensorProduct.inductionOn with
+  induction s using TensorProduct.induction_on with
+  | zero =>
+    rw [map_zero]
+    exact Submodule.zero_mem _
   | tmul c n =>
     obtain ⟨r, rfl⟩ := hj n
     rw [show c ⊗ₜ[A] j r = c • ((1 : C) ⊗ₜ[A] j r) by
@@ -69,7 +72,7 @@ theorem contains_spec_fppfStructurePresheaf_obj {𝒴 : AlgebraicStacks.{u, w} B
   let e := pointRingIso B S hS 𝒴 z X.isoSpec
   calc (Spec (CommRingCat.of ((fppfStructurePresheaf B S hS 𝒴).obj (op z)))).size = X.size :=
         (Scheme.size_congr (Scheme.Spec.mapIso e.op)).trans (Scheme.size_congr X.isoSpec).symm
-    _ < B.cutoff := (𝒴.val.val.p.obj z).left.property
+    _ < B.cutoff := (𝒴.val.val.p.obj z).left.2
 
 section Theta
 
@@ -133,13 +136,12 @@ theorem exists_point_over_affineTensorAlgebra
   let k : Over.mk (f ≫ X.hom) ⟶ X := Over.homMk f rfl
   let x₀ : 𝒳.val.val.p.Fiber X := ⟨g.hom.hom.toFunctor.obj (siteTop.{u, w} U), rfl⟩
   let y := Functor.pullbackFiber 𝒳.val.val.p x₀ k
-  let ψ : y.val ⟶ x₀.val := Functor.IsPreFibered.pullbackMap x₀.property k
+  let ψ : y.1 ⟶ x₀.1 := Functor.IsPreFibered.pullbackMap x₀.2 k
   have : 𝒳.val.val.p.IsHomLift k ψ :=
-    (Functor.IsPreFibered.pullbackMap.IsCartesian x₀.property k).toIsHomLift
-  refine ⟨f ≫ X.hom, y.val, y.property, ψ, ?_⟩
+    (Functor.IsPreFibered.pullbackMap.IsCartesian x₀.2 k).toIsHomLift
+  refine ⟨f ≫ X.hom, y.1, y.2, ψ, ?_⟩
   have h :=
-    map_map_comp_eqToHom_of_isHomLift 𝒳.val.val.p (BigFppfOver.toScheme B S
-        hS) k ψ y.property x₀.property
+    map_map_comp_eqToHom_of_isHomLift 𝒳.val.val.p (BigFppfOver.toScheme B S hS) k ψ y.2 x₀.2
   have hk : (BigFppfOver.toScheme B S hS).map k =
       Spec.map (CommRingCat.ofHom (affineTensorRingHom g hg F)) ≫ (chartPointIso g hU).inv :=
     B.inclusion.map_preimage _

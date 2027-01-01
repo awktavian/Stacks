@@ -165,8 +165,8 @@ the zero morphism acts as zero.
 
 This is what turns the `negative_isZero` field of `AlgebraicGeometry.Space.RelativeProjSituation`
 into the sectionwise form that the chart restriction consumes. -/
-theorem section_eq_zero_of_isZero (M : Modules.{u, u} B S hS X.obj X.property) (h : IsZero M)
-    (W : (SmallEtale B S hS X.obj)ᵒᵖ) (y : M.val.obj W) : y = 0 := by
+theorem section_eq_zero_of_isZero (M : Modules.{u, u} B S hS X.1 X.2) (h : IsZero M)
+    (W : (SmallEtale B S hS X.1)ᵒᵖ) (y : M.val.obj W) : y = 0 := by
   have h1 : (𝟙 M : M ⟶ M) = 0 := (IsZero.iff_id_eq_zero M).1 h
   have h2 := congrArg (fun φ : M ⟶ M => φ.val.app W y) h1
   have e1 : ((𝟙 M : M ⟶ M)).val.app W y = y := rfl
@@ -183,11 +183,11 @@ variable (s : RelativeProjSituation.{u, u})
 /-- The homogeneous pieces of negative degree of a relative Proj situation have no nonzero local
 sections: the `negative_isZero` field of Stacks 0849, read on sections. -/
 theorem relativeProjSituation_section_eq_zero (n : ℤ) (hn : n < 0)
-    (W : (SmallEtale s.site s.base s.containsBase s.space.obj)ᵒᵖ)
+    (W : (SmallEtale s.site s.base s.containsBase s.space.1)ᵒᵖ)
     (y : (s.algebra.piece n).val.obj W) : y = 0 :=
   section_eq_zero_of_isZero (s.algebra.piece n) (s.negative_isZero n hn) W y
 
-variable (V : SmallEtale s.site s.base s.containsBase s.space.obj)
+variable (V : SmallEtale s.site s.base s.containsBase s.space.1)
 
 /-- **The tie: the relative Proj situation of Stacks 01NN carried by the restriction of `𝒜` to an
 étale scheme chart.**
@@ -272,7 +272,7 @@ but is `AlgebraicGeometry.Space.relativeProjChartSituation`, the restriction `�
 cartesian square of Stacks 084B is carried, as it must be: the construction of the relative Proj
 of an algebraic space is not in this library. -/
 structure RelativeProjSituationChart {P : (BigFppfOver s.site s.base s.containsBase)ᵒᵖ ⥤ Type u}
-    (π : P ⟶ s.space.obj) where
+    (π : P ⟶ s.space.1) where
   /-- The étale chart of `X`, as an object of its small étale site. -/
   chart : SmallEtale s.site s.base s.containsBase s.space.1
   /-- The module restrictions of the homogeneous pieces of `𝒜` to the chart are quasi-coherent. -/
@@ -286,7 +286,7 @@ structure RelativeProjSituationChart {P : (BigFppfOver s.site s.base s.containsB
 
 namespace RelativeProjSituationChart
 
-variable {s} {P : (BigFppfOver s.site s.base s.containsBase)ᵒᵖ ⥤ Type u} {π : P ⟶ s.space.obj}
+variable {s} {P : (BigFppfOver s.site s.base s.containsBase)ᵒᵖ ⥤ Type u} {π : P ⟶ s.space.1}
     (c : RelativeProjSituationChart s π)
 
 /-- The chart situation of the presentation, abbreviated. -/
@@ -297,7 +297,7 @@ def situation : Stacks.RelativeProj.Situation.{u} :=
 `𝒜`. -/
 theorem situation_algebra_piece (n : ℤ) :
     c.situation.algebra.piece n =
-      restrictToChartScheme s.site s.base s.containsBase s.space.obj s.space.property
+      restrictToChartScheme s.site s.base s.containsBase s.space.1 s.space.2
         (s.algebra.piece n) c.chart :=
   rfl
 
@@ -313,7 +313,7 @@ algebra of the space, rather than an unrelated situation on the chart",
   ega "II 8.14.1" "more general"]
 theorem isSeparated_relativeProj_of_chart
     {P : (BigFppfOver s.site s.base s.containsBase)ᵒᵖ ⥤ Type u}
-    (hP : IsAlgebraicSpace s.site s.base s.containsBase P) (π : P ⟶ s.space.obj)
+    (hP : IsAlgebraicSpace s.site s.base s.containsBase P) (π : P ⟶ s.space.1)
     (c : RelativeProjSituationChart s π) :
     IsSeparated s.site s.base s.containsBase π :=
   isSeparated_relativeProj s.site s.base s.containsBase hP π c.toChart
@@ -330,12 +330,12 @@ situation unrelated to `𝒜`. -/
 space to the chart, rather than on an unrelated situation on the chart"]
 theorem isQuasiCompact_relativeProj_of_chart
     {P : (BigFppfOver s.site s.base s.containsBase)ᵒᵖ ⥤ Type u}
-    (hP : IsAlgebraicSpace s.site s.base s.containsBase P) (π : P ⟶ s.space.obj)
+    (hP : IsAlgebraicSpace s.site s.base s.containsBase P) (π : P ⟶ s.space.1)
     (c : RelativeProjSituationChart s π)
     (h : c.situation.IsFiniteTypeOverDegreeZero ∨
       c.situation.IsFinitelyGeneratedInDegreeOne ∨ c.situation.HasNilpotentPositiveQuotient) :
     IsQuasiCompact s.site s.base s.containsBase π :=
-  isQuasiCompact_relativeProj s.site s.base s.containsBase hP s.space.property π c.toChart h
+  isQuasiCompact_relativeProj s.site s.base s.containsBase hP s.space.2 π c.toChart h
 
 /-- **Stacks 084G, with the chart situation pinned to `𝒜`.** The structure morphism of the
 relative Proj is of finite type as soon as the restriction `𝒜|_V` is of finite type as a sheaf of
@@ -344,10 +344,10 @@ algebras. -/
 the space to the chart, rather than on an unrelated situation on the chart"]
 theorem isFiniteType_relativeProj_of_chart
     {P : (BigFppfOver s.site s.base s.containsBase)ᵒᵖ ⥤ Type u}
-    (hP : IsAlgebraicSpace s.site s.base s.containsBase P) (π : P ⟶ s.space.obj)
+    (hP : IsAlgebraicSpace s.site s.base s.containsBase P) (π : P ⟶ s.space.1)
     (c : RelativeProjSituationChart s π) (h : c.situation.IsFiniteType) :
     IsFiniteType s.site s.base s.containsBase π :=
-  isFiniteType_relativeProj s.site s.base s.containsBase hP s.space.property π c.toChart h
+  isFiniteType_relativeProj s.site s.base s.containsBase hP s.space.2 π c.toChart h
 
 end Chart
 
@@ -366,13 +366,13 @@ This is Stacks 03H6 in the form
 `AlgebraicGeometry.Space.SmallEtale.exists_affineObject_coversTop`, read for the algebraic
 space of the relative Proj situation. -/
 theorem exists_affine_relativeProjChartSituation
-    (hqcs : IsQuasiCompactSpace s.site s.base s.containsBase s.space.obj) :
-    ∃ V : SmallEtale s.site s.base s.containsBase s.space.obj,
+    (hqcs : IsQuasiCompactSpace s.site s.base s.containsBase s.space.1) :
+    ∃ V : SmallEtale s.site s.base s.containsBase s.space.1,
       IsAffine (chartScheme V) ∧
-        (SmallEtale.topology s.site s.base s.containsBase s.space.obj).CoversTop
+        (SmallEtale.topology s.site s.base s.containsBase s.space.1).CoversTop
           (fun _ : PUnit.{u + 2} => V) := by
   obtain ⟨V, hVaff, hcov⟩ := SmallEtale.exists_affineObject_coversTop s.site s.base
-    s.containsBase s.space.obj s.space.property hqcs
+    s.containsBase s.space.1 s.space.2 hqcs
   exact ⟨V, hVaff, hcov⟩
 
 end AffineChart
@@ -421,7 +421,7 @@ theorem exists_finiteType_chartDegreeSubmodule
       (relativeProj (relativeProjChartSheafAlgebra s V hqc)).toBase]
     (hi : _root_.AlgebraicGeometry.FinitePresentation i) :
     ∃ d : ℕ, 0 < d ∧
-      ∃ ℱ : (restrictToChartScheme s.site s.base s.containsBase s.space.obj s.space.property
+      ∃ ℱ : (restrictToChartScheme s.site s.base s.containsBase s.space.1 s.space.2
           (s.algebra.piece (d : ℤ)) V).Submodule,
         ℱ.toSheafOfModules.IsQuasicoherent ∧
           SheafOfModules.IsFiniteType.{u, u, u} ℱ.toSheafOfModules ∧

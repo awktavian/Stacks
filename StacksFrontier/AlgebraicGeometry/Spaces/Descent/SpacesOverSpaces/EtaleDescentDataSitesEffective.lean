@@ -45,21 +45,6 @@ namespace AlgebraicGeometry.Space.Descent
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
-this shortcut). -/
-local instance hasPullbacks_presheaf_EtaleDescentDataSitesEffective :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_EtaleDescentDataSitesEffective
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
-/-- Discrete limits of presheaves on the big fppf site over `S` (instance search times out
-without this shortcut). -/
-local instance hasLimitsOfShape_discrete_presheaf_EtaleDescentDataSitesEffective (J : Type) :
-    HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
 namespace HomDescentData
 
 section Canonical
@@ -515,8 +500,8 @@ theorem nonempty_iso_canonicalDescentFunctor_obj
     rw [hm₀e, ← Category.assoc]
     congr 1
     apply sqP.hom_ext
-    · simp
-    · simp
+    · simpa using pullback.lift_fst _ _ _
+    · simpa using pullback.lift_snd _ _ _
   let m := α ≪≫ Over.isoMk m₀ hm₀
   let ψ := DescentData.homOfMove (fun _ ↦ m.hom) (fun {i j Z} v y ↦ by
     cases i
@@ -546,7 +531,7 @@ theorem exists_isEtale_nonempty_iso_of_toDescentData_iso (W : SpacesEtale B S hS
         ((SpacesEtale.topology B S hS Y).yoneda.obj W) ≅
       ((spacesEtaleYonedaStrongTrans B S hS).descentDataFunctor (fun _ : Unit ↦ f)).obj
         (D.toSpacesEtaleDescentData hD).uliftObj.{u + 2}) :
-    ∃ V : AlgebraicSpacesOver (B := B) (S := S) (hS := hS) Y.obj,
+    ∃ V : AlgebraicSpacesOver (B := B) (S := S) (hS := hS) Y.1,
       IsEtale B S hS V.obj.hom ∧
         Nonempty ((canonicalDescentFunctor.{u, 0} f.hom Y.property X.property).obj V ≅ D) := by
   let τ := spacesEtaleYonedaStrongTrans B S hS

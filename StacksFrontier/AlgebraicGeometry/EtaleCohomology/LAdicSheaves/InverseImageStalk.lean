@@ -51,18 +51,18 @@ the germ. -/
 public theorem germ_finiteLevelStalkTransition {Z : B.Scheme} [IsNoetherian Z.obj]
     (F : LAdicSheaf B Z ℓ) (s : GeometricPoint Z.obj) (n : ℕ)
     (V : (geometricPointFiber B Z.obj Z.property s).Elements) :
-    colimit.ι ((Functor.Elements.π (geometricPointFiber B Z.obj Z.property s)).op ⋙
+    colimit.ι ((CategoryOfElements.π (geometricPointFiber B Z.obj Z.property s)).op ⋙
         (F.level (n + 1)).obj) (op V) ≫ finiteLevelStalkTransition B Z ℓ F s n =
-      (F.transition n).hom.app (op V.obj) ≫ (ModuleCat.restrictScalars (finiteLevelRingHom ℓ n)).map
-        (colimit.ι ((Functor.Elements.π (geometricPointFiber B Z.obj Z.property s)).op ⋙
+      (F.transition n).hom.app (op V.1) ≫ (ModuleCat.restrictScalars (finiteLevelRingHom ℓ n)).map
+        (colimit.ι ((CategoryOfElements.π (geometricPointFiber B Z.obj Z.property s)).op ⋙
           (F.level n).obj) (op V)) := by
-  have h1 := ι_colimMap_assoc ((Functor.Elements.π (geometricPointFiber B Z.obj Z.property
+  have h1 := ι_colimMap_assoc ((CategoryOfElements.π (geometricPointFiber B Z.obj Z.property
     s)).op.whiskerLeft (F.transition n).hom) (op V)
     (preservesColimitIso (ModuleCat.restrictScalars (finiteLevelRingHom ℓ n))
-      ((Functor.Elements.π (geometricPointFiber B Z.obj Z.property s)).op ⋙ (F.level n).obj)).inv
+      ((CategoryOfElements.π (geometricPointFiber B Z.obj Z.property s)).op ⋙ (F.level n).obj)).inv
   have h2 := ι_preservesColimitIso_inv (ModuleCat.restrictScalars (finiteLevelRingHom ℓ n))
-    ((Functor.Elements.π (geometricPointFiber B Z.obj Z.property s)).op ⋙ (F.level n).obj) (op V)
-  exact h1.trans (congrArg (fun g => (F.transition n).hom.app (op V.obj) ≫ g) h2)
+    ((CategoryOfElements.π (geometricPointFiber B Z.obj Z.property s)).op ⋙ (F.level n).obj) (op V)
+  exact h1.trans (congrArg (fun g => (F.transition n).hom.app (op V.1) ≫ g) h2)
 
 /-- **The finite-level stalks of `f⁻¹F` at `x̄` are those of `F` at `f(x̄)`** (Tag 03Q1). -/
 public def inverseImageFiniteLevelStalkIso (F : LAdicSheaf B Y ℓ) (x : GeometricPoint X.obj)
@@ -70,7 +70,7 @@ public def inverseImageFiniteLevelStalkIso (F : LAdicSheaf B Y ℓ) (x : Geometr
     finiteLevelStalk B X ℓ (LAdicSheaf.inverseImage f F) x n ≅
       finiteLevelStalk B Y ℓ F (x.map (B.inclusion.map f)) n :=
   let : HasProducts.{u} (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1)))) :=
-    ⟨fun _ => ModuleCat.hasLimitsOfShape⟩
+    fun _ => ModuleCat.hasLimitsOfShape
   etaleStalkSmallEtalePullObjIso B f x _ (F.level n)
 
 /-- On germs, the inverse of the stalk comparison is the unit of `f⁻¹ ⊣ f_*`. -/
@@ -78,21 +78,20 @@ public def inverseImageFiniteLevelStalkIso (F : LAdicSheaf B Y ℓ) (x : Geometr
 public theorem germ_inverseImageFiniteLevelStalkIso_inv (F : LAdicSheaf B Y ℓ)
     (x : GeometricPoint X.obj) (n : ℕ)
     (V : (geometricPointFiber B Y.obj Y.property (x.map (B.inclusion.map f))).Elements) :
-    colimit.ι ((Functor.Elements.π (geometricPointFiber B Y.obj Y.property
+    colimit.ι ((CategoryOfElements.π (geometricPointFiber B Y.obj Y.property
         (x.map (B.inclusion.map f)))).op ⋙ (F.level n).obj) (op V) ≫
         (inverseImageFiniteLevelStalkIso B f F x n).inv =
-      ((LAdicSheaf.levelAdjunction f n).unit.app (F.level n)).hom.app (op V.obj) ≫
-        colimit.ι ((Functor.Elements.π (geometricPointFiber B X.obj X.property x)).op ⋙
+      ((LAdicSheaf.levelAdjunction f n).unit.app (F.level n)).hom.app (op V.1) ≫
+        colimit.ι ((CategoryOfElements.π (geometricPointFiber B X.obj X.property x)).op ⋙
           ((LAdicSheaf.levelPullback f n).obj (F.level n)).obj)
-          (op (Functor.elementsMk _ ((smallEtaleBaseChange B f).obj V.obj)
-            (geometricPointFiberBaseChangeEquiv B f x V.obj V.val))) := by
+          (op ⟨(smallEtaleBaseChange B f).obj V.1,
+            geometricPointFiberBaseChangeEquiv B f x V.1 V.2⟩) := by
   let : HasProducts.{u} (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1)))) :=
-    ⟨fun _ => ModuleCat.hasLimitsOfShape⟩
+    fun _ => ModuleCat.hasLimitsOfShape
   refine (Iso.comp_inv_eq _).2 ?_
   have h := etaleStalkSmallEtalePullObjIso_germ B f x _ (F.level n)
-    (Functor.elementsMk _ ((smallEtaleBaseChange B f).obj V.obj)
-      (geometricPointFiberBaseChangeEquiv B f x V.obj V.val)) V
-    (𝟙 _) (geometricPointFiberBaseChangeEquiv_ha B f x V.obj V.val)
+    ⟨(smallEtaleBaseChange B f).obj V.1, geometricPointFiberBaseChangeEquiv B f x V.1 V.2⟩ V
+    (𝟙 _) (geometricPointFiberBaseChangeEquiv_ha B f x V.1 V.2)
   rw [AlgebraicGeometry.pullbackSectionAlongHom_id] at h
   exact h.symm.trans (Category.assoc _ _ _).symm
 
@@ -119,18 +118,18 @@ public theorem inverseImageFiniteLevelStalkIso_inv_transition (F : LAdicSheaf B 
           (inverseImageFiniteLevelStalkIso B f F x n).inv := by
   refine colimit.hom_ext fun V => ?_
   set U : (geometricPointFiber B X.obj X.property x).Elements :=
-    Functor.elementsMk _ ((smallEtaleBaseChange B f).obj V.unop.obj)
-      (geometricPointFiberBaseChangeEquiv B f x V.unop.obj V.unop.val)
+    ⟨(smallEtaleBaseChange B f).obj V.unop.1,
+      geometricPointFiberBaseChangeEquiv B f x V.unop.1 V.unop.2⟩
   have e1 := germ_inverseImageFiniteLevelStalkIso_inv B f F x (n + 1) V.unop
   have e2 := germ_finiteLevelStalkTransition B (LAdicSheaf.inverseImage f F) x n U
   have e3 := germ_finiteLevelStalkTransition B F (x.map (B.inclusion.map f)) n V.unop
   have e4 := germ_inverseImageFiniteLevelStalkIso_inv B f F x n V.unop
   have key : ((LAdicSheaf.levelAdjunction f (n + 1)).unit.app (F.level (n + 1))).hom.app
-        (op V.unop.obj) ≫ (LAdicSheaf.inverseImageTransition f F n).hom.app (op U.obj) =
-      (F.transition n).hom.app (op V.unop.obj) ≫
+        (op V.unop.1) ≫ (LAdicSheaf.inverseImageTransition f F n).hom.app (op U.1) =
+      (F.transition n).hom.app (op V.unop.1) ≫
         (ModuleCat.restrictScalars (finiteLevelRingHom ℓ n)).map
-          (((LAdicSheaf.levelAdjunction f n).unit.app (F.level n)).hom.app (op V.unop.obj)) :=
-    (congrArg (fun φ => φ.hom.app (op V.unop.obj)) (unit_comp_inverseImageTransition B f F n) :)
+          (((LAdicSheaf.levelAdjunction f n).unit.app (F.level n)).hom.app (op V.unop.1)) :=
+    (congrArg (fun φ => φ.hom.app (op V.unop.1)) (unit_comp_inverseImageTransition B f F n) :)
   erw [← Category.assoc, e1, Category.assoc, e2, ← Category.assoc, key, Category.assoc,
     ← Category.assoc (colimit.ι _ _), e3, Category.assoc,
     ← Functor.map_comp, ← Functor.map_comp, e4]
@@ -154,26 +153,26 @@ public def inverseImageStalkEquiv (F : LAdicSheaf B Y ℓ) (x : GeometricPoint X
     LAdicSheaf.stalk B X ℓ (LAdicSheaf.inverseImage f F) x ≃ₗ[ℤ_[ℓ]]
       LAdicSheaf.stalk B Y ℓ F (x.map (B.inclusion.map f)) := by
   refine
-    { toFun := fun a => ⟨fun n => (inverseImageFiniteLevelStalkIso B f F x n).hom (a.val n),
+    { toFun := fun a => ⟨fun n => (inverseImageFiniteLevelStalkIso B f F x n).hom (a.1 n),
         fun n => ?_⟩
-      invFun := fun a => ⟨fun n => (inverseImageFiniteLevelStalkIso B f F x n).inv (a.val n),
+      invFun := fun a => ⟨fun n => (inverseImageFiniteLevelStalkIso B f F x n).inv (a.1 n),
         fun n => ?_⟩
       left_inv := fun a => Subtype.ext (funext fun n => Iso.hom_inv_id_apply _ _)
       right_inv := fun a => Subtype.ext (funext fun n => Iso.inv_hom_id_apply _ _)
       map_add' := fun a b => Subtype.ext (funext fun n => map_add _ _ _)
       map_smul' := fun c a => Subtype.ext (funext fun n =>
-        (inverseImageFiniteLevelStalkLinearEquiv B f F x n).map_smul c (a.val n)) }
+        (inverseImageFiniteLevelStalkLinearEquiv B f F x n).map_smul c (a.1 n)) }
   · have h := ConcreteCategory.congr_hom
       (inverseImageFiniteLevelStalkIso_inv_transition B f F x n)
-      ((inverseImageFiniteLevelStalkIso B f F x (n + 1)).hom (a.val (n + 1)))
+      ((inverseImageFiniteLevelStalkIso B f F x (n + 1)).hom (a.1 (n + 1)))
     simp only [ConcreteCategory.comp_apply, Iso.hom_inv_id_apply] at h
     exact (Iso.inv_hom_id_apply (inverseImageFiniteLevelStalkIso B f F x n) _).symm.trans
-      (congrArg (inverseImageFiniteLevelStalkIso B f F x n).hom (h.symm.trans (a.property n)))
+      (congrArg (inverseImageFiniteLevelStalkIso B f F x n).hom (h.symm.trans (a.2 n)))
   · have h := ConcreteCategory.congr_hom
-      (inverseImageFiniteLevelStalkIso_inv_transition B f F x n) (a.val (n + 1))
+      (inverseImageFiniteLevelStalkIso_inv_transition B f F x n) (a.1 (n + 1))
     simp only [ConcreteCategory.comp_apply] at h
     change (finiteLevelStalkTransition B X ℓ _ x n).hom _ = _
     rw [h]
-    exact congrArg _ (a.property n)
+    exact congrArg _ (a.2 n)
 
 end Stacks.EtaleCohomology

@@ -129,8 +129,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The diagram of étale charts over `f : X ⟶ Y` formed by a chart `U` of `X`, a chart `V₀` of
 `Y` presenting `Y` as a scheme, and `AlgebraicGeometry.Space.baseChartHom`. -/
-def baseChartHomDiagram (f : X ⟶ Y) (V₀ : SmallEtale B S hS Y.obj) [IsIso V₀.obj.hom]
-    (U : SmallEtale B S hS X.obj) : ChartDiagram B S hS X.obj Y.obj f.hom where
+def baseChartHomDiagram (f : X ⟶ Y) (V₀ : SmallEtale B S hS Y.1) [IsIso V₀.obj.hom]
+    (U : SmallEtale B S hS X.1) : ChartDiagram B S hS X.1 Y.1 f.hom where
   U := U
   V := V₀
   g := baseChartHom B S hS f V₀ U
@@ -144,29 +144,29 @@ def baseChartHomDiagram (f : X ⟶ Y) (V₀ : SmallEtale B S hS Y.obj) [IsIso V�
 `AlgebraicGeometry.Space.globalSectionsRingHomSite_val_chartDiagram` for the comparison of
 Stacks 0732 evaluates that composite on the chart diagram
 `AlgebraicGeometry.Space.baseChartHomDiagram` as `Γ` of its vertical morphism of schemes. -/
-theorem baseChartRingHom_apply (f : X ⟶ Y) {V₀ : SmallEtale B S hS Y.obj}
-    (hV₀ : IsTerminal V₀) [IsIso V₀.obj.hom] (U : SmallEtale B S hS X.obj)
+theorem baseChartRingHom_apply (f : X ⟶ Y) {V₀ : SmallEtale B S hS Y.1}
+    (hV₀ : IsTerminal V₀) [IsIso V₀.obj.hom] (U : SmallEtale B S hS X.1)
     (a : baseChartRing B S hS Y V₀) :
     baseChartRingHom B S hS f hV₀ (op U) a =
       ((BigFppfOver.toScheme B S hS).map (baseChartHom B S hS f V₀ U)).appTop.hom a := by
-  have hs : ((globalSectionsChartRingEquiv B S hS Y hV₀).symm a).val (op V₀) = a :=
+  have hs : ((globalSectionsChartRingEquiv B S hS Y hV₀).symm a).1 (op V₀) = a :=
     (globalSectionsChartRingEquiv B S hS Y hV₀).apply_symm_apply a
   have key : ((globalSectionsRingHomSite B S hS f)
-        ((globalSectionsChartRingEquiv B S hS Y hV₀).symm a)).val (op U) =
+        ((globalSectionsChartRingEquiv B S hS Y hV₀).symm a)).1 (op U) =
       chartDiagramPullback B S hS f (baseChartHomDiagram B S hS f V₀ U)
-        (((globalSectionsChartRingEquiv B S hS Y hV₀).symm a).val (op V₀)) :=
+        (((globalSectionsChartRingEquiv B S hS Y hV₀).symm a).1 (op V₀)) :=
     globalSectionsRingHomSite_val_chartDiagram B S hS f _ (baseChartHomDiagram B S hS f V₀ U)
   rw [hs] at key
   exact key
 
 /-- `AlgebraicGeometry.Space.baseChartHom` is natural in the chart: the structure morphism of a
 chart `U'` over `V₀` is the one of `U` precomposed with any morphism `U' ⟶ U` of charts. -/
-theorem toOver_map_comp_baseChartHom (f : X ⟶ Y) (V₀ : SmallEtale B S hS Y.obj)
-    [IsIso V₀.obj.hom] {U U' : SmallEtale B S hS X.obj} (h : U' ⟶ U) :
-    (SmallEtale.toOver B S hS X.obj).map h ≫ baseChartHom B S hS f V₀ U =
+theorem toOver_map_comp_baseChartHom (f : X ⟶ Y) (V₀ : SmallEtale B S hS Y.1)
+    [IsIso V₀.obj.hom] {U U' : SmallEtale B S hS X.1} (h : U' ⟶ U) :
+    (SmallEtale.toOver B S hS X.1).map h ≫ baseChartHom B S hS f V₀ U =
       baseChartHom B S hS f V₀ U' := by
   apply yoneda.map_injective
-  have hw : yoneda.map ((SmallEtale.toOver B S hS X.obj).map h) ≫ U.obj.hom = U'.obj.hom :=
+  have hw : yoneda.map ((SmallEtale.toOver B S hS X.1).map h) ≫ U.obj.hom = U'.obj.hom :=
     CostructuredArrow.w h.hom
   rw [Functor.map_comp, yoneda_map_baseChartHom, yoneda_map_baseChartHom, ← Category.assoc, hw]
 
@@ -178,9 +178,9 @@ It is `AlgebraicGeometry.Space.baseChartCoefficientMap`
 (`AlgebraicGeometry.Space.baseChartCoefficientMap_eq`), but its values are *definitionally* the
 algebra structures `AlgebraicGeometry.Space.baseChartAlgebra` over which the ring identification
 at a base-changed chart is stated, which the other spelling is not. -/
-def geometricCoefficientMap (f : X ⟶ Y) (V₀ : SmallEtale B S hS Y.obj) [IsIso V₀.obj.hom] :
-    Stacks.TensorByBaseModule.constantRingPresheaf (C := SmallEtale B S hS X.obj)
-        (baseChartRing B S hS Y V₀) ⟶ (structureSheaf B S hS X.obj X.property).obj where
+def geometricCoefficientMap (f : X ⟶ Y) (V₀ : SmallEtale B S hS Y.1) [IsIso V₀.obj.hom] :
+    Stacks.TensorByBaseModule.constantRingPresheaf (C := SmallEtale B S hS X.1)
+        (baseChartRing B S hS Y V₀) ⟶ (structureSheaf B S hS X.1 X.2).val where
   app U := CommRingCat.ofHom
     (((BigFppfOver.toScheme B S hS).map (baseChartHom B S hS f V₀ U.unop)).appTop.hom)
   naturality {U W} g := by
@@ -190,7 +190,7 @@ def geometricCoefficientMap (f : X ⟶ Y) (V₀ : SmallEtale B S hS Y.obj) [IsIs
     rfl
 
 /-- The two spellings of the coefficient map of an affine base agree. -/
-theorem baseChartCoefficientMap_eq (f : X ⟶ Y) {V₀ : SmallEtale B S hS Y.obj}
+theorem baseChartCoefficientMap_eq (f : X ⟶ Y) {V₀ : SmallEtale B S hS Y.1}
     (hV₀ : IsTerminal V₀) [IsIso V₀.obj.hom] :
     baseChartCoefficientMap B S hS f hV₀ = geometricCoefficientMap B S hS f V₀ :=
   NatTrans.ext (funext fun U =>
@@ -200,9 +200,9 @@ namespace BaseChangeDiagram
 
 variable {B S hS} (D : BaseChangeDiagram B S hS)
   (hg' : yoneda.relativelyRepresentable D.g'.hom)
-  (V₀ : SmallEtale B S hS D.Y.obj) [IsIso V₀.obj.hom]
-  (V₀' : SmallEtale B S hS D.Y'.obj) [IsIso V₀'.obj.hom]
-  (U : SmallEtale B S hS D.X.obj)
+  (V₀ : SmallEtale B S hS D.Y.1) [IsIso V₀.obj.hom]
+  (V₀' : SmallEtale B S hS D.Y'.1) [IsIso V₀'.obj.hom]
+  (U : SmallEtale B S hS D.X.1)
 
 /-- The `A`-algebra structure on the functions of a chart `U` of `X`, in the spelling
 `AlgebraicGeometry.Space.chartRing` over which the sections of an `𝒪_X`-module are a module.
@@ -210,28 +210,28 @@ This is `AlgebraicGeometry.Space.baseChartAlgebra`; only the spelling of the tar
 instance search does not cross between the two. -/
 @[instance_reducible]
 def chartBaseAlgebra : Algebra (baseChartRing B S hS D.Y V₀)
-    (chartRing B S hS D.X.obj D.X.property U) :=
+    (chartRing B S hS D.X.1 D.X.2 U) :=
   baseChartAlgebra B S hS D.f V₀ U
 
 /-- The `A`-algebra structure on the functions of the base-changed chart, in the `chartRing`
 spelling. -/
 @[instance_reducible]
 def chartBaseChangeAlgebra : Algebra (baseChartRing B S hS D.Y V₀)
-    (chartRing B S hS D.X'.obj D.X'.property (D.baseChangeChart hg' U)) :=
+    (chartRing B S hS D.X'.1 D.X'.2 (D.baseChangeChart hg' U)) :=
   D.baseChangeChartAlgebra hg' V₀ U
 
 /-- The `𝒪_X(U)`-algebra structure on the functions of the base-changed chart, in the
 `chartRing` spelling.  It is the one the chart diagram
 `AlgebraicGeometry.Space.BaseChangeDiagram.baseChangeChartDiagram` carries. -/
 @[instance_reducible]
-def chartBaseChangeChartAlgebra : Algebra (chartRing B S hS D.X.obj D.X.property U)
-    (chartRing B S hS D.X'.obj D.X'.property (D.baseChangeChart hg' U)) :=
+def chartBaseChangeChartAlgebra : Algebra (chartRing B S hS D.X.1 D.X.2 U)
+    (chartRing B S hS D.X'.1 D.X'.2 (D.baseChangeChart hg' U)) :=
   D.baseChangeChartChartAlgebra hg' U
 
 /-- Pullback of regular functions from the chart `V₀'` of `Y'` to the chart of `X'` lying over
 `U`, along the structure morphism of that chart over `V₀'`. -/
 def baseChangeChartBaseHom : baseChartRing B S hS D.Y' V₀' →+*
-    chartRing B S hS D.X'.obj D.X'.property (D.baseChangeChart hg' U) :=
+    chartRing B S hS D.X'.1 D.X'.2 (D.baseChangeChart hg' U) :=
   ((BigFppfOver.toScheme B S hS).map
     (baseChartHom B S hS D.f' V₀' (D.baseChangeChart hg' U))).appTop.hom
 
@@ -242,8 +242,8 @@ theorem isScalarTower_baseChangeChart :
     letI := D.chartBaseAlgebra V₀ U
     letI := D.chartBaseChangeAlgebra hg' V₀ U
     letI := D.chartBaseChangeChartAlgebra hg' U
-    IsScalarTower (baseChartRing B S hS D.Y V₀) (chartRing B S hS D.X.obj D.X.property U)
-      (chartRing B S hS D.X'.obj D.X'.property (D.baseChangeChart hg' U)) :=
+    IsScalarTower (baseChartRing B S hS D.Y V₀) (chartRing B S hS D.X.1 D.X.2 U)
+      (chartRing B S hS D.X'.1 D.X'.2 (D.baseChangeChart hg' U)) :=
   let := D.chartBaseAlgebra V₀ U
   let := D.chartBaseChangeAlgebra hg' V₀ U
   let := D.chartBaseChangeChartAlgebra hg' U
@@ -256,7 +256,7 @@ def baseChangeChartBaseLinear :
     letI := baseChartAlgebra B S hS D.g V₀ V₀'
     letI := D.chartBaseChangeAlgebra hg' V₀ U
     (baseChartRing B S hS D.Y' V₀') →ₗ[baseChartRing B S hS D.Y V₀]
-      chartRing B S hS D.X'.obj D.X'.property (D.baseChangeChart hg' U) :=
+      chartRing B S hS D.X'.1 D.X'.2 (D.baseChangeChart hg' U) :=
   letI := baseChartAlgebra B S hS D.g V₀ V₀'
   letI := D.chartBaseChangeAlgebra hg' V₀ U
   { toFun := D.baseChangeChartBaseHom hg' V₀' U
@@ -278,20 +278,20 @@ def chartRingTensorHom :
     letI := D.chartBaseAlgebra V₀ U
     letI := baseChartAlgebra B S hS D.g V₀ V₀'
     letI := D.chartBaseChangeChartAlgebra hg' U
-    chartRing B S hS D.X.obj D.X.property U ⊗[baseChartRing B S hS D.Y V₀]
-        (baseChartRing B S hS D.Y' V₀') →ₗ[chartRing B S hS D.X.obj D.X.property U]
-      chartRing B S hS D.X'.obj D.X'.property (D.baseChangeChart hg' U) :=
+    chartRing B S hS D.X.1 D.X.2 U ⊗[baseChartRing B S hS D.Y V₀]
+        (baseChartRing B S hS D.Y' V₀') →ₗ[chartRing B S hS D.X.1 D.X.2 U]
+      chartRing B S hS D.X'.1 D.X'.2 (D.baseChangeChart hg' U) :=
   letI := D.chartBaseAlgebra V₀ U
   letI := baseChartAlgebra B S hS D.g V₀ V₀'
   letI := D.chartBaseChangeAlgebra hg' V₀ U
   letI := D.chartBaseChangeChartAlgebra hg' U
   haveI := D.isScalarTower_baseChangeChart hg' V₀ U
   (D.baseChangeChartBaseLinear hg' V₀ V₀' U).liftBaseChange
-    (chartRing B S hS D.X.obj D.X.property U)
+    (chartRing B S hS D.X.1 D.X.2 U)
 
 /-- The comparison carries `c ⊗ b` to `c` acting on the pullback of `b`, that is, to the product
 of the pullback of `c` along the cartesian projection with the pullback of `b`. -/
-theorem chartRingTensorHom_tmul (c : chartRing B S hS D.X.obj D.X.property U)
+theorem chartRingTensorHom_tmul (c : chartRing B S hS D.X.1 D.X.2 U)
     (b : baseChartRing B S hS D.Y' V₀') :
     letI := D.chartBaseAlgebra V₀ U
     letI := baseChartAlgebra B S hS D.g V₀ V₀'
@@ -316,9 +316,9 @@ theorem bijective_chartRingTensorHom [IsAffine (chartScheme V₀)] [IsAffine (ch
   let := D.chartBaseChangeAlgebra hg' V₀ U
   let := D.chartBaseChangeChartAlgebra hg' U
   have := D.isScalarTower_baseChangeChart hg' V₀ U
-  let e : chartRing B S hS D.X.obj D.X.property U ⊗[baseChartRing B S hS D.Y V₀]
-        (baseChartRing B S hS D.Y' V₀') ≃ₐ[chartRing B S hS D.X.obj D.X.property U]
-      chartRing B S hS D.X'.obj D.X'.property (D.baseChangeChart hg' U) :=
+  let e : chartRing B S hS D.X.1 D.X.2 U ⊗[baseChartRing B S hS D.Y V₀]
+        (baseChartRing B S hS D.Y' V₀') ≃ₐ[chartRing B S hS D.X.1 D.X.2 U]
+      chartRing B S hS D.X'.1 D.X'.2 (D.baseChangeChart hg' U) :=
     D.chartRingTensorAlgEquivChart hg' V₀ V₀' U
   have h : D.chartRingTensorHom hg' V₀ V₀' U = e.toLinearMap :=
     TensorProduct.AlgebraTensorModule.ext fun c b => by
@@ -331,7 +331,7 @@ theorem bijective_chartRingTensorHom [IsAffine (chartScheme V₀)] [IsAffine (ch
 restriction of scalars along the cartesian projection.  This is the module structure the
 sections of the direct image `g'_*(g')^*𝓕` over `U` carry. -/
 @[instance_reducible]
-def pushforwardSectionsModule : Module (chartRing B S hS D.X.obj D.X.property U)
+def pushforwardSectionsModule : Module (chartRing B S hS D.X.1 D.X.2 U)
     (((modulePullback B S hS D.g').obj D.F).val.obj (op (D.baseChangeChart hg' U))) :=
   modulePullbackChartSectionModule B S hS D.g' D.F (D.baseChangeChartDiagram hg' U)
 
@@ -340,8 +340,8 @@ tower. -/
 theorem isScalarTower_pushforwardSections :
     letI := D.chartBaseChangeChartAlgebra hg' U
     letI := D.pushforwardSectionsModule hg' U
-    IsScalarTower (chartRing B S hS D.X.obj D.X.property U)
-      (chartRing B S hS D.X'.obj D.X'.property (D.baseChangeChart hg' U))
+    IsScalarTower (chartRing B S hS D.X.1 D.X.2 U)
+      (chartRing B S hS D.X'.1 D.X'.2 (D.baseChangeChart hg' U))
       (((modulePullback B S hS D.g').obj D.F).val.obj (op (D.baseChangeChart hg' U))) :=
   modulePullbackChart_isScalarTower B S hS D.g' D.F (D.baseChangeChartDiagram hg' U)
 
@@ -355,37 +355,37 @@ def pushforwardTensorAppLinear :
     letI := D.chartBaseAlgebra V₀ U
     letI := baseChartAlgebra B S hS D.g V₀ V₀'
     letI := D.pushforwardSectionsModule hg' U
-    (D.F.val.obj (op U) ⊗[chartRing B S hS D.X.obj D.X.property U]
-        (chartRing B S hS D.X.obj D.X.property U ⊗[baseChartRing B S hS D.Y V₀]
-          (baseChartRing B S hS D.Y' V₀'))) →ₗ[chartRing B S hS D.X.obj D.X.property U]
+    (D.F.val.obj (op U) ⊗[chartRing B S hS D.X.1 D.X.2 U]
+        (chartRing B S hS D.X.1 D.X.2 U ⊗[baseChartRing B S hS D.Y V₀]
+          (baseChartRing B S hS D.Y' V₀'))) →ₗ[chartRing B S hS D.X.1 D.X.2 U]
       (((modulePullback B S hS D.g').obj D.F).val.obj (op (D.baseChangeChart hg' U))) := by
   letI := D.chartBaseAlgebra V₀ U
   letI := baseChartAlgebra B S hS D.g V₀ V₀'
   letI := D.chartBaseChangeChartAlgebra hg' U
   letI := D.pushforwardSectionsModule hg' U
   haveI := D.isScalarTower_pushforwardSections hg' U
-  let base : chartRing B S hS D.X'.obj D.X'.property (D.baseChangeChart hg' U)
-        ⊗[chartRing B S hS D.X.obj D.X.property U] (D.F.val.obj (op U)) →ₗ[
-          chartRing B S hS D.X'.obj D.X'.property (D.baseChangeChart hg' U)]
+  let base : chartRing B S hS D.X'.1 D.X'.2 (D.baseChangeChart hg' U)
+        ⊗[chartRing B S hS D.X.1 D.X.2 U] (D.F.val.obj (op U)) →ₗ[
+          chartRing B S hS D.X'.1 D.X'.2 (D.baseChangeChart hg' U)]
       (((modulePullback B S hS D.g').obj D.F).val.obj (op (D.baseChangeChart hg' U))) :=
     modulePullbackChartBaseChange B S hS D.g' D.F (D.baseChangeChartDiagram hg' U)
-  exact LinearMap.restrictScalars (chartRing B S hS D.X.obj D.X.property U) base ∘ₗ
+  exact LinearMap.restrictScalars (chartRing B S hS D.X.1 D.X.2 U) base ∘ₗ
     LinearMap.rTensor (D.F.val.obj (op U)) (D.chartRingTensorHom hg' V₀ V₀' U) ∘ₗ
-    (TensorProduct.comm (chartRing B S hS D.X.obj D.X.property U) (D.F.val.obj (op U))
-      (chartRing B S hS D.X.obj D.X.property U ⊗[baseChartRing B S hS D.Y V₀]
+    (TensorProduct.comm (chartRing B S hS D.X.1 D.X.2 U) (D.F.val.obj (op U))
+      (chartRing B S hS D.X.1 D.X.2 U ⊗[baseChartRing B S hS D.Y V₀]
         (baseChartRing B S hS D.Y' V₀'))).toLinearMap
 
 /-- The comparison of sections carries `s ⊗ (c ⊗ b)` to the product of the two pullbacks acting
 on the chart component of the unit at `s`. -/
 theorem pushforwardTensorAppLinear_tmul (s : D.F.val.obj (op U))
-    (c : chartRing B S hS D.X.obj D.X.property U) (b : baseChartRing B S hS D.Y' V₀') :
+    (c : chartRing B S hS D.X.1 D.X.2 U) (b : baseChartRing B S hS D.Y' V₀') :
     letI := D.chartBaseAlgebra V₀ U
     letI := baseChartAlgebra B S hS D.g V₀ V₀'
     letI := D.chartBaseChangeChartAlgebra hg' U
     letI := D.pushforwardSectionsModule hg' U
     letI := chartDiagramAlgebra B S hS D.g' (D.baseChangeChartDiagram hg' U)
     D.pushforwardTensorAppLinear hg' V₀ V₀' U
-        (s ⊗ₜ[chartRing B S hS D.X.obj D.X.property U] (c ⊗ₜ[baseChartRing B S hS D.Y V₀] b)) =
+        (s ⊗ₜ[chartRing B S hS D.X.1 D.X.2 U] (c ⊗ₜ[baseChartRing B S hS D.Y V₀] b)) =
       modulePullbackChartBaseChange B S hS D.g' D.F (D.baseChangeChartDiagram hg' U)
         (D.chartRingTensorHom hg' V₀ V₀' U (c ⊗ₜ[baseChartRing B S hS D.Y V₀] b) ⊗ₜ s) := rfl
 
@@ -421,61 +421,61 @@ theorem bijective_pushforwardTensorAppLinear [IsAffine (chartScheme V₀)]
       (LinearMap.rTensor (D.F.val.obj (op U)) (D.chartRingTensorHom hg' V₀ V₀' U)) :=
     (LinearEquiv.rTensor (D.F.val.obj (op U)) eγ).bijective
   exact hbase.comp (hrt.comp
-    (TensorProduct.comm (chartRing B S hS D.X.obj D.X.property U) (D.F.val.obj (op U))
-      (chartRing B S hS D.X.obj D.X.property U ⊗[baseChartRing B S hS D.Y V₀]
+    (TensorProduct.comm (chartRing B S hS D.X.1 D.X.2 U) (D.F.val.obj (op U))
+      (chartRing B S hS D.X.1 D.X.2 U ⊗[baseChartRing B S hS D.Y V₀]
         (baseChartRing B S hS D.Y' V₀'))).bijective)
 
 /-- The morphism of base-changed charts induced by a morphism `k : U' ⟶ U` of charts of `X`. -/
-def baseChangeChartMap {U U' : SmallEtale B S hS D.X.obj} (k : U' ⟶ U) :
+def baseChangeChartMap {U U' : SmallEtale B S hS D.X.1} (k : U' ⟶ U) :
     D.baseChangeChart hg' U' ⟶ D.baseChangeChart hg' U :=
   (smallBaseChange B S hS D.g' hg').map k
 
 /-- The square of charts over `g'` attached to a morphism `k : U' ⟶ U` of charts of `X`: the
 cartesian projections commute with base change of the chart. -/
-theorem toOver_map_baseChange_comp_projection {U U' : SmallEtale B S hS D.X.obj} (k : U' ⟶ U) :
-    (SmallEtale.toOver B S hS D.X'.obj).map (D.baseChangeChartMap hg' k) ≫
+theorem toOver_map_baseChange_comp_projection {U U' : SmallEtale B S hS D.X.1} (k : U' ⟶ U) :
+    (SmallEtale.toOver B S hS D.X'.1).map (D.baseChangeChartMap hg' k) ≫
         D.baseChangeChartProjection hg' U =
-      D.baseChangeChartProjection hg' U' ≫ (SmallEtale.toOver B S hS D.X.obj).map k :=
+      D.baseChangeChartProjection hg' U' ≫ (SmallEtale.toOver B S hS D.X.1).map k :=
   (smallBaseChangeProjection B S hS D.g' hg').naturality k
 
 /-- Restriction of regular functions along the morphism of base-changed charts induced by a
 morphism `k : U' ⟶ U` of charts of `X`. -/
-def baseChangeChartRestrict {U U' : SmallEtale B S hS D.X.obj} (k : U' ⟶ U) :
-    chartRing B S hS D.X'.obj D.X'.property (D.baseChangeChart hg' U) →+*
-      chartRing B S hS D.X'.obj D.X'.property (D.baseChangeChart hg' U') :=
-  chartRestrict (hF := D.X'.property) (D.baseChangeChartMap hg' k)
+def baseChangeChartRestrict {U U' : SmallEtale B S hS D.X.1} (k : U' ⟶ U) :
+    chartRing B S hS D.X'.1 D.X'.2 (D.baseChangeChart hg' U) →+*
+      chartRing B S hS D.X'.1 D.X'.2 (D.baseChangeChart hg' U') :=
+  chartRestrict (hF := D.X'.2) (D.baseChangeChartMap hg' k)
 
 /-- Restricting along the cartesian projection and then to the base-changed chart over `U'` is
 restricting to `U'` and then along its cartesian projection: the cartesian square, read on
 regular functions. -/
-theorem baseChangeChartRestrict_algebraMap {U U' : SmallEtale B S hS D.X.obj} (k : U' ⟶ U)
-    (x : chartRing B S hS D.X.obj D.X.property U) :
+theorem baseChangeChartRestrict_algebraMap {U U' : SmallEtale B S hS D.X.1} (k : U' ⟶ U)
+    (x : chartRing B S hS D.X.1 D.X.2 U) :
     letI := D.chartBaseChangeChartAlgebra hg' U
     letI := D.chartBaseChangeChartAlgebra hg' U'
     D.baseChangeChartRestrict hg' k
-        (algebraMap (chartRing B S hS D.X.obj D.X.property U)
-          (chartRing B S hS D.X'.obj D.X'.property (D.baseChangeChart hg' U)) x) =
-      algebraMap (chartRing B S hS D.X.obj D.X.property U')
-        (chartRing B S hS D.X'.obj D.X'.property (D.baseChangeChart hg' U'))
-        (chartRestrict (hF := D.X.property) k x) := by
+        (algebraMap (chartRing B S hS D.X.1 D.X.2 U)
+          (chartRing B S hS D.X'.1 D.X'.2 (D.baseChangeChart hg' U)) x) =
+      algebraMap (chartRing B S hS D.X.1 D.X.2 U')
+        (chartRing B S hS D.X'.1 D.X'.2 (D.baseChangeChart hg' U'))
+        (chartRestrict (hF := D.X.2) k x) := by
   have h2 : ((BigFppfOver.toScheme B S hS).map (D.baseChangeChartProjection hg' U)).appTop ≫
         ((BigFppfOver.toScheme B S hS).map
-          ((SmallEtale.toOver B S hS D.X'.obj).map (D.baseChangeChartMap hg' k))).appTop =
-      ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS D.X.obj).map k)).appTop ≫
+          ((SmallEtale.toOver B S hS D.X'.1).map (D.baseChangeChartMap hg' k))).appTop =
+      ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS D.X.1).map k)).appTop ≫
         ((BigFppfOver.toScheme B S hS).map (D.baseChangeChartProjection hg' U')).appTop := by
     rw [← Scheme.Hom.comp_appTop, ← Scheme.Hom.comp_appTop, ← Functor.map_comp,
       ← Functor.map_comp, D.toOver_map_baseChange_comp_projection hg' k]
   exact congrArg (fun m => (CommRingCat.Hom.hom m) x) h2
 
 /-- Pullback of a regular function from `V₀'` is compatible with restriction of the chart. -/
-theorem baseChangeChartRestrict_baseHom {U U' : SmallEtale B S hS D.X.obj} (k : U' ⟶ U)
+theorem baseChangeChartRestrict_baseHom {U U' : SmallEtale B S hS D.X.1} (k : U' ⟶ U)
     (b : baseChartRing B S hS D.Y' V₀') :
     D.baseChangeChartRestrict hg' k (D.baseChangeChartBaseHom hg' V₀' U b) =
       D.baseChangeChartBaseHom hg' V₀' U' b := by
   have h2 : ((BigFppfOver.toScheme B S hS).map
           (baseChartHom B S hS D.f' V₀' (D.baseChangeChart hg' U))).appTop ≫
         ((BigFppfOver.toScheme B S hS).map
-          ((SmallEtale.toOver B S hS D.X'.obj).map (D.baseChangeChartMap hg' k))).appTop =
+          ((SmallEtale.toOver B S hS D.X'.1).map (D.baseChangeChartMap hg' k))).appTop =
       ((BigFppfOver.toScheme B S hS).map
         (baseChartHom B S hS D.f' V₀' (D.baseChangeChart hg' U'))).appTop := by
     rw [← Scheme.Hom.comp_appTop, ← Functor.map_comp,
@@ -487,22 +487,22 @@ cartesian one,
 `AlgebraicGeometry.Space.BaseChangeDiagram.baseChangeChartRestrict_algebraMap`, and the
 compatibility of the structure morphisms over `V₀'`,
 `AlgebraicGeometry.Space.BaseChangeDiagram.baseChangeChartRestrict_baseHom`. -/
-theorem baseChangeChartRestrict_chartRingTensorHom {U U' : SmallEtale B S hS D.X.obj} (k : U' ⟶ U)
-    (c : chartRing B S hS D.X.obj D.X.property U) (b : baseChartRing B S hS D.Y' V₀') :
+theorem baseChangeChartRestrict_chartRingTensorHom {U U' : SmallEtale B S hS D.X.1} (k : U' ⟶ U)
+    (c : chartRing B S hS D.X.1 D.X.2 U) (b : baseChartRing B S hS D.Y' V₀') :
     letI := D.chartBaseAlgebra V₀ U
     letI := D.chartBaseAlgebra V₀ U'
     letI := baseChartAlgebra B S hS D.g V₀ V₀'
     D.baseChangeChartRestrict hg' k
         (D.chartRingTensorHom hg' V₀ V₀' U (c ⊗ₜ[baseChartRing B S hS D.Y V₀] b)) =
       D.chartRingTensorHom hg' V₀ V₀' U'
-        (chartRestrict (hF := D.X.property) k c ⊗ₜ[baseChartRing B S hS D.Y V₀] b) := by
+        (chartRestrict (hF := D.X.2) k c ⊗ₜ[baseChartRing B S hS D.Y V₀] b) := by
   let := D.chartBaseAlgebra V₀ U
   let := D.chartBaseAlgebra V₀ U'
   let := baseChartAlgebra B S hS D.g V₀ V₀'
   let := D.chartBaseChangeChartAlgebra hg' U
   let := D.chartBaseChangeChartAlgebra hg' U'
-  change D.baseChangeChartRestrict hg' k (c • D.baseChangeChartBaseHom hg' V₀' U b) =
-    chartRestrict (hF := D.X.property) k c • D.baseChangeChartBaseHom hg' V₀' U' b
+  show D.baseChangeChartRestrict hg' k (c • D.baseChangeChartBaseHom hg' V₀' U b) =
+    chartRestrict (hF := D.X.2) k c • D.baseChangeChartBaseHom hg' V₀' U' b
   rw [Algebra.smul_def, Algebra.smul_def, map_mul, D.baseChangeChartRestrict_baseHom hg' V₀' k b,
     D.baseChangeChartRestrict_algebraMap hg' k c]
 
@@ -514,7 +514,7 @@ def unitSection (s : D.F.val.obj (op U)) :
   modulePullbackChartSection B S hS D.g' D.F (D.baseChangeChartDiagram hg' U) s
 
 /-- The unit section is natural under restriction of the chart. -/
-theorem map_unitSection {U U' : SmallEtale B S hS D.X.obj} (k : U' ⟶ U)
+theorem map_unitSection {U U' : SmallEtale B S hS D.X.1} (k : U' ⟶ U)
     (s : D.F.val.obj (op U)) :
     ((modulePullback B S hS D.g').obj D.F).val.map (D.baseChangeChartMap hg' k).op
         (D.unitSection hg' U s) =
@@ -543,18 +543,18 @@ restrict separately (`PresheafOfModules.map_smul`); the scalar part is
 `AlgebraicGeometry.Space.BaseChangeDiagram.baseChangeChartRestrict_chartRingTensorHom`; and the
 section part is the naturality of the chart component of the unit,
 `AlgebraicGeometry.Space.modulePullbackChartFMap`, over the cartesian square of charts. -/
-theorem pushforwardTensorAppLinear_naturality_tmul {U U' : SmallEtale B S hS D.X.obj} (k : U' ⟶ U)
-    (s : D.F.val.obj (op U)) (c : chartRing B S hS D.X.obj D.X.property U)
+theorem pushforwardTensorAppLinear_naturality_tmul {U U' : SmallEtale B S hS D.X.1} (k : U' ⟶ U)
+    (s : D.F.val.obj (op U)) (c : chartRing B S hS D.X.1 D.X.2 U)
     (b : baseChartRing B S hS D.Y' V₀') :
     letI := D.chartBaseAlgebra V₀ U
     letI := D.chartBaseAlgebra V₀ U'
     letI := baseChartAlgebra B S hS D.g V₀ V₀'
     ((modulePullback B S hS D.g').obj D.F).val.map (D.baseChangeChartMap hg' k).op
         (D.pushforwardTensorAppLinear hg' V₀ V₀' U
-          (s ⊗ₜ[chartRing B S hS D.X.obj D.X.property U] (c ⊗ₜ[baseChartRing B S hS D.Y V₀] b))) =
+          (s ⊗ₜ[chartRing B S hS D.X.1 D.X.2 U] (c ⊗ₜ[baseChartRing B S hS D.Y V₀] b))) =
       D.pushforwardTensorAppLinear hg' V₀ V₀' U'
-        (D.F.val.map k.op s ⊗ₜ[chartRing B S hS D.X.obj D.X.property U']
-          (chartRestrict (hF := D.X.property) k c ⊗ₜ[baseChartRing B S hS D.Y V₀] b)) := by
+        (D.F.val.map k.op s ⊗ₜ[chartRing B S hS D.X.1 D.X.2 U']
+          (chartRestrict (hF := D.X.2) k c ⊗ₜ[baseChartRing B S hS D.Y V₀] b)) := by
   let := D.chartBaseAlgebra V₀ U
   let := D.chartBaseAlgebra V₀ U'
   let := baseChartAlgebra B S hS D.g V₀ V₀'
@@ -562,11 +562,11 @@ theorem pushforwardTensorAppLinear_naturality_tmul {U U' : SmallEtale B S hS D.X
   let := D.chartBaseChangeChartAlgebra hg' U'
   let := D.pushforwardSectionsModule hg' U
   let := D.pushforwardSectionsModule hg' U'
-  change ((modulePullback B S hS D.g').obj D.F).val.map (D.baseChangeChartMap hg' k).op
+  show ((modulePullback B S hS D.g').obj D.F).val.map (D.baseChangeChartMap hg' k).op
       (D.chartRingTensorHom hg' V₀ V₀' U (c ⊗ₜ[baseChartRing B S hS D.Y V₀] b) •
         D.unitSection hg' U s) =
     D.chartRingTensorHom hg' V₀ V₀' U'
-        (chartRestrict (hF := D.X.property) k c ⊗ₜ[baseChartRing B S hS D.Y V₀] b) •
+        (chartRestrict (hF := D.X.2) k c ⊗ₜ[baseChartRing B S hS D.Y V₀] b) •
       D.unitSection hg' U' (D.F.val.map k.op s)
   refine Eq.trans (PresheafOfModules.map_smul
     (M := ((modulePullback B S hS D.g').obj D.F).val) (D.baseChangeChartMap hg' k).op
@@ -579,50 +579,50 @@ theorem pushforwardTensorAppLinear_naturality_tmul {U U' : SmallEtale B S hS D.X
 section Comparison
 
 /-- The direct image `g'_*𝓕'` of the pulled-back coefficient along the projection `g'`. -/
-abbrev pushforwardPulledBack : Modules.{u, u} B S hS D.X.obj D.X.property :=
+abbrev pushforwardPulledBack : Modules.{u, u} B S hS D.X.1 D.X.2 :=
   (smallBaseChangeModulePushforward B S hS D.g' hg').obj D.pulledBack
 
 /-- The presheaf `U ↦ 𝓕(U) ⊗_{𝒪_X(U)} (𝒪_X(U) ⊗_A B)` whose sheafification is
 `𝓕 ⊗_{\underline{A}} \underline{B}`. -/
 abbrev tensorPresheaf : PresheafOfModules
     (Stacks.PresheafOfModules.ChangeOfRings.ringPresheaf
-      (structureSheaf B S hS D.X.obj D.X.property).obj) :=
+      (structureSheaf B S hS D.X.1 D.X.2).val) :=
   (Stacks.TensorByBaseModule.tensorByBaseModulePresheafOfHom
-    (baseChartRing B S hS D.Y V₀) (SmallEtale.topology B S hS D.X.obj)
-    (structureSheaf B S hS D.X.obj D.X.property) D.F
+    (baseChartRing B S hS D.Y V₀) (SmallEtale.topology B S hS D.X.1)
+    (structureSheaf B S hS D.X.1 D.X.2) D.F
     (geometricCoefficientMap B S hS D.f V₀)).obj (D.baseModule V₀ V₀')
 
 /-- The direct image `g'_*𝓕'` read as a presheaf of `𝒪_X`-modules, in the shape the gluing step
 consumes. -/
 abbrev pushforwardPresheaf : PresheafOfModules
     (Stacks.PresheafOfModules.ChangeOfRings.ringPresheaf
-      (structureSheaf B S hS D.X.obj D.X.property).obj) :=
+      (structureSheaf B S hS D.X.1 D.X.2).val) :=
   (PresheafOfModules.restrictScalars
-      (𝟙 (Stacks.TensorByBaseModule.ringSheaf (SmallEtale.topology B S hS D.X.obj)
-        (structureSheaf B S hS D.X.obj D.X.property)).obj)).obj
+      (𝟙 (Stacks.TensorByBaseModule.ringSheaf (SmallEtale.topology B S hS D.X.1)
+        (structureSheaf B S hS D.X.1 D.X.2)).obj)).obj
     ((SheafOfModules.forget _).obj (D.pushforwardPulledBack hg'))
 
 /-- The comparison of sections over a chart, as a morphism of the modules of sections. -/
-def pushforwardTensorApp (W : (SmallEtale B S hS D.X.obj)ᵒᵖ) :
+def pushforwardTensorApp (W : (SmallEtale B S hS D.X.1)ᵒᵖ) :
     (D.tensorPresheaf V₀ V₀').obj W ⟶ (D.pushforwardPresheaf hg').obj W :=
   ModuleCat.ofHom (D.pushforwardTensorAppLinear hg' V₀ V₀' W.unop)
 
 /-- The naturality square of the comparison, on a pure tensor `s ⊗ (c ⊗ b)`. -/
-theorem pushforwardTensorApp_naturality_tmul_tmul {W W' : (SmallEtale B S hS D.X.obj)ᵒᵖ}
+theorem pushforwardTensorApp_naturality_tmul_tmul {W W' : (SmallEtale B S hS D.X.1)ᵒᵖ}
     (h : W ⟶ W') (s : D.F.val.obj W)
-    (c : (structureSheaf B S hS D.X.obj D.X.property).obj.obj W) (b : D.baseModule V₀ V₀') :
+    (c : (structureSheaf B S hS D.X.1 D.X.2).val.obj W) (b : D.baseModule V₀ V₀') :
     letI := ((geometricCoefficientMap B S hS D.f V₀).app W).hom.toAlgebra
     ((D.tensorPresheaf V₀ V₀').map h ≫
           (ModuleCat.restrictScalars
               ((Stacks.PresheafOfModules.ChangeOfRings.ringPresheaf
-                (structureSheaf B S hS D.X.obj D.X.property).obj).map h).hom).map
+                (structureSheaf B S hS D.X.1 D.X.2).val).map h).hom).map
             (D.pushforwardTensorApp hg' V₀ V₀' W')).hom (s ⊗ₜ (c ⊗ₜ b)) =
       (D.pushforwardTensorApp hg' V₀ V₀' W ≫ (D.pushforwardPresheaf hg').map h).hom
         (s ⊗ₜ (c ⊗ₜ b)) :=
   (D.pushforwardTensorAppLinear_naturality_tmul hg' V₀ V₀' h.unop s c b).symm
 
 /-- The naturality square of the comparison, on a tensor `s ⊗ n`. -/
-theorem pushforwardTensorApp_naturality_tmul {W W' : (SmallEtale B S hS D.X.obj)ᵒᵖ} (h : W ⟶ W')
+theorem pushforwardTensorApp_naturality_tmul {W W' : (SmallEtale B S hS D.X.1)ᵒᵖ} (h : W ⟶ W')
     (s : D.F.val.obj W)
     (n : ((Stacks.PresheafOfModules.ChangeOfRings.changeOfRings
         (geometricCoefficientMap B S hS D.f V₀)).obj
@@ -631,48 +631,47 @@ theorem pushforwardTensorApp_naturality_tmul {W W' : (SmallEtale B S hS D.X.obj)
     ((D.tensorPresheaf V₀ V₀').map h ≫
           (ModuleCat.restrictScalars
               ((Stacks.PresheafOfModules.ChangeOfRings.ringPresheaf
-                (structureSheaf B S hS D.X.obj D.X.property).obj).map h).hom).map
+                (structureSheaf B S hS D.X.1 D.X.2).val).map h).hom).map
             (D.pushforwardTensorApp hg' V₀ V₀' W')).hom (s ⊗ₜ n) =
       (D.pushforwardTensorApp hg' V₀ V₀' W ≫ (D.pushforwardPresheaf hg').map h).hom
         (s ⊗ₜ n) := by
   let := ((geometricCoefficientMap B S hS D.f V₀).app W).hom.toAlgebra
-  let : Module (((structureSheaf B S hS D.X.obj D.X.property).obj ⋙
+  let : Module (((structureSheaf B S hS D.X.1 D.X.2).val ⋙
         forget₂ CommRingCat.{u} RingCat.{u}).obj W) (D.F.val.obj W) :=
     (D.F.val.obj W).isModule
   let : Module ((Stacks.TensorByBaseModule.constantRingPresheaf
-        (C := SmallEtale B S hS D.X.obj) (baseChartRing B S hS D.Y V₀)).obj W)
+        (C := SmallEtale B S hS D.X.1) (baseChartRing B S hS D.Y V₀)).obj W)
       (((Stacks.TensorByBaseModule.constantModulePresheaf
         (baseChartRing B S hS D.Y V₀)).obj (D.baseModule V₀ V₀')).obj W) :=
     (((Stacks.TensorByBaseModule.constantModulePresheaf
       (baseChartRing B S hS D.Y V₀)).obj (D.baseModule V₀ V₀')).obj W).isModule
-  let : Module (((structureSheaf B S hS D.X.obj D.X.property).obj ⋙
+  let : Module (((structureSheaf B S hS D.X.1 D.X.2).val ⋙
         forget₂ CommRingCat.{u} RingCat.{u}).obj W)
-      ((structureSheaf B S hS D.X.obj D.X.property).obj.obj W ⊗[
+      ((structureSheaf B S hS D.X.1 D.X.2).val.obj W ⊗[
           (Stacks.TensorByBaseModule.constantRingPresheaf
-            (C := SmallEtale B S hS D.X.obj) (baseChartRing B S hS D.Y V₀)).obj W]
+            (C := SmallEtale B S hS D.X.1) (baseChartRing B S hS D.Y V₀)).obj W]
         (((Stacks.TensorByBaseModule.constantModulePresheaf
           (baseChartRing B S hS D.Y V₀)).obj (D.baseModule V₀ V₀')).obj W)) :=
     (((Stacks.PresheafOfModules.ChangeOfRings.changeOfRings
         (geometricCoefficientMap B S hS D.f V₀)).obj
       ((Stacks.TensorByBaseModule.constantModulePresheaf
         (baseChartRing B S hS D.Y V₀)).obj (D.baseModule V₀ V₀'))).obj W).isModule
-  induction n using TensorProduct.inductionOn with
+  induction n using TensorProduct.induction_on with
+  | zero =>
+    exact ((congrArg _ (TensorProduct.tmul_zero _ s)).trans (map_zero _)).trans
+      (((congrArg _ (TensorProduct.tmul_zero _ s)).trans (map_zero _)).symm)
   | add x y hx hy =>
-    exact ((congrArg _
-        (TensorProduct.tmul_add (R := ((structureSheaf B S hS D.X.obj D.X.property).obj ⋙
-        forget₂ CommRingCat.{u} RingCat.{u}).obj W) s x y)).trans (map_add _ _ _)).trans
+    exact ((congrArg _ (TensorProduct.tmul_add s x y)).trans (map_add _ _ _)).trans
       ((congrArg₂ (· + ·) hx hy).trans
-        (((congrArg _
-            (TensorProduct.tmul_add (R := ((structureSheaf B S hS D.X.obj D.X.property).obj ⋙
-          forget₂ CommRingCat.{u} RingCat.{u}).obj W) s x y)).trans (map_add _ _ _)).symm))
+        (((congrArg _ (TensorProduct.tmul_add s x y)).trans (map_add _ _ _)).symm))
   | tmul c b => exact D.pushforwardTensorApp_naturality_tmul_tmul hg' V₀ V₀' h s c b
 
 /-- **The naturality square of the comparison.** -/
-theorem pushforwardTensorApp_naturality {W W' : (SmallEtale B S hS D.X.obj)ᵒᵖ} (h : W ⟶ W') :
+theorem pushforwardTensorApp_naturality {W W' : (SmallEtale B S hS D.X.1)ᵒᵖ} (h : W ⟶ W') :
     (D.tensorPresheaf V₀ V₀').map h ≫
         (ModuleCat.restrictScalars
             ((Stacks.PresheafOfModules.ChangeOfRings.ringPresheaf
-              (structureSheaf B S hS D.X.obj D.X.property).obj).map h).hom).map
+              (structureSheaf B S hS D.X.1 D.X.2).val).map h).hom).map
           (D.pushforwardTensorApp hg' V₀ V₀' W') =
       D.pushforwardTensorApp hg' V₀ V₀' W ≫ (D.pushforwardPresheaf hg').map h := by
   exact ModuleCat.hom_ext (TensorProduct.ext' fun s n =>
@@ -698,17 +697,17 @@ computed by Descent, Proposition 03DX(2), and glued by
 étale chart generate a covering sieve.  Nothing is assumed of `X`. -/
 def pushforwardTensorIso [IsAffine (chartScheme V₀)] [IsAffine (chartScheme V₀')] :
     (Stacks.TensorByBaseModule.tensorByBaseModuleOfHom
-        (baseChartRing B S hS D.Y V₀) (SmallEtale.topology B S hS D.X.obj)
-        (structureSheaf B S hS D.X.obj D.X.property) D.F
+        (baseChartRing B S hS D.Y V₀) (SmallEtale.topology B S hS D.X.1)
+        (structureSheaf B S hS D.X.1 D.X.2) D.F
         (geometricCoefficientMap B S hS D.f V₀)).obj (D.baseModule V₀ V₀') ≅
       D.pushforwardPulledBack hg' :=
   Stacks.TensorByBaseModule.tensorByBaseModuleIsoOfBijectiveAppOfHom
-    (baseChartRing B S hS D.Y V₀) (SmallEtale.topology B S hS D.X.obj)
-    (structureSheaf B S hS D.X.obj D.X.property) D.F (geometricCoefficientMap B S hS D.f V₀)
+    (baseChartRing B S hS D.Y V₀) (SmallEtale.topology B S hS D.X.1)
+    (structureSheaf B S hS D.X.1 D.X.2) D.F (geometricCoefficientMap B S hS D.f V₀)
     (D.baseModule V₀ V₀') (D.pushforwardPulledBack hg')
     (D.pushforwardTensorComparison hg' V₀ V₀')
-    (fun W => IsAffine ((SmallEtale.toOver B S hS D.X.obj ⋙ BigFppfOver.toScheme B S hS).obj W))
-    (fun V => SmallEtale.generate_affineChartPresieve_mem B S hS D.X.obj V)
+    (fun W => IsAffine ((SmallEtale.toOver B S hS D.X.1 ⋙ BigFppfOver.toScheme B S hS).obj W))
+    (fun V => SmallEtale.generate_affineChartPresieve_mem B S hS D.X.1 V)
     (fun W hW => by
       have : IsAffine (chartScheme W) := hW
       exact D.bijective_pushforwardTensorAppLinear hg' V₀ V₀' W)
@@ -725,8 +724,8 @@ def pushforwardTensorChartIso (hV₀ : IsTerminal V₀) [IsAffine (chartScheme V
     (tensorByBaseChartModule B S hS D.f hV₀ D.F).obj (D.baseModule V₀ V₀') ≅
       D.pushforwardPulledBack hg' :=
   eqToIso (congrArg (fun θ => (Stacks.TensorByBaseModule.tensorByBaseModuleOfHom
-      (baseChartRing B S hS D.Y V₀) (SmallEtale.topology B S hS D.X.obj)
-      (structureSheaf B S hS D.X.obj D.X.property) D.F θ).obj (D.baseModule V₀ V₀'))
+      (baseChartRing B S hS D.Y V₀) (SmallEtale.topology B S hS D.X.1)
+      (structureSheaf B S hS D.X.1 D.X.2) D.F θ).obj (D.baseModule V₀ V₀'))
     (baseChartCoefficientMap_eq B S hS D.f hV₀)) ≪≫ D.pushforwardTensorIso hg' V₀ V₀'
 
 end Comparison

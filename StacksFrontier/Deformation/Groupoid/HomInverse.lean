@@ -52,7 +52,7 @@ theorem inverseArrow_eq_of_endpoints {C : Type u} [Category.{v} C]
     {x y : G.Evaluation T} (hs : G.source.app T a = x) (ht : G.target.app T a = y) :
     inverseArrow G T a =
       (G.evaluationArrowEquiv T y x
-        (Groupoid.inv ((G.evaluationArrowEquiv T x y).symm ⟨a, hs, ht⟩))).val := by
+        (Groupoid.inv ((G.evaluationArrowEquiv T x y).symm ⟨a, hs, ht⟩))).1 := by
   subst x
   subst y
   rfl
@@ -75,7 +75,7 @@ theorem Hom.mapArrows_inverseArrow {C : Type u} [Category.{v} C]
     simpa only [F.evaluation_obj, b, Equiv.apply_symm_apply] using
       (F.evaluation_map_arrow T b).symm
   rw [hb]
-  change F.mapArrows.app T (G.evaluationArrowEquiv T _ _ (Groupoid.inv b)).val = _
+  show F.mapArrows.app T (G.evaluationArrowEquiv T _ _ (Groupoid.inv b)).val = _
   rw [← F.evaluation_map_arrow]
   simp only [Groupoid.inv_eq_inv, Functor.map_inv, F.evaluation_obj]
 

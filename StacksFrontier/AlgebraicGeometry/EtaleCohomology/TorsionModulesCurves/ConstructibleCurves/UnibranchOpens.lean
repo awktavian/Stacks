@@ -50,20 +50,19 @@ theorem exists_unibranch_opens_isFiniteTypeLocallyConstant {k : Type u} [Field k
   let ι := irreducibleComponents X
   have hfin : Finite ι := NoetherianSpace.finite_irreducibleComponents.to_subtype
   have hgen : ∀ a : ι, ∃ η : X, closure {η} = (a : Set X) := fun a =>
-    (QuasiSober.sober a.property.1 (isClosed_of_mem_irreducibleComponents _ a.property)).imp
+    (QuasiSober.sober a.2.1 (isClosed_of_mem_irreducibleComponents _ a.2)).imp
       fun _ h => isGenericPoint_def.mp h
   choose η hη using hgen
-  have hηgen : ∀ a, closure {η a} ∈ irreducibleComponents X := fun a => (hη a).symm ▸ a.property
+  have hηgen : ∀ a, closure {η a} ∈ irreducibleComponents X := fun a => (hη a).symm ▸ a.2
   choose O hηO hO using fun a =>
     exists_isOpen_isFiniteTypeLocallyConstantModuleSheaf_etaleModuleRestriction Λ F hF (η a)
   choose N hηN hN using fun a => exists_mem_forall_isGeometricallyUnibranchAt hNag (η a) (hηgen a)
   let R : ι → X.Opens := fun a => ⟨(⋃ b ∈ {b : ι | b ≠ a}, (b : Set X))ᶜ,
-    (Set.toFinite _).isClosed_biUnion
-        (fun b _ => isClosed_of_mem_irreducibleComponents _ b.property)
+    (Set.toFinite _).isClosed_biUnion (fun b _ => isClosed_of_mem_irreducibleComponents _ b.2)
       |>.isOpen_compl⟩
   let W : ι → X.Opens := fun a => O a ⊓ N a ⊓ R a
   have hsub : ∀ a b : ι, (a : Set X) ⊆ b → a = b := fun a b h =>
-    Subtype.ext (le_antisymm h (a.property.2 b.property.1 h))
+    Subtype.ext (le_antisymm h (a.2.2 b.2.1 h))
   have hηW : ∀ a, η a ∈ W a := by
     intro a
     refine ⟨⟨hηO a, hηN a⟩, fun hb => ?_⟩
@@ -71,7 +70,7 @@ theorem exists_unibranch_opens_isFiniteTypeLocallyConstant {k : Type u} [Field k
     refine hba (hsub a b ?_).symm
     rw [← hη a]
     exact closure_minimal (Set.singleton_subset_iff.2 hb)
-      (isClosed_of_mem_irreducibleComponents _ b.property)
+      (isClosed_of_mem_irreducibleComponents _ b.2)
   have hWsub : ∀ a, (W a : Set X) ⊆ a := by
     intro a y hy
     obtain ⟨-, hyR⟩ := hy
@@ -81,7 +80,7 @@ theorem exists_unibranch_opens_isFiniteTypeLocallyConstant {k : Type u} [Field k
     rw [← h]
     exact mem_irreducibleComponent
   refine ⟨ι, hfin, W, fun a b hab => ?_, ?_, fun a => ⟨?_, ?_, ?_⟩⟩
-  · change Disjoint (W a) (W b)
+  · show Disjoint (W a) (W b)
     rw [disjoint_iff, eq_bot_iff]
     intro y hy
     exact hy.2.2 (Set.mem_iUnion₂.2 ⟨a, hab, hWsub a hy.1⟩)
@@ -94,9 +93,9 @@ theorem exists_unibranch_opens_isFiniteTypeLocallyConstant {k : Type u} [Field k
     exact closure_mono (Set.singleton_subset_iff.2
       (Set.mem_iUnion.2 ⟨⟨c, hc⟩, hηW ⟨c, hc⟩⟩)) hyc
   · exact Subtype.irreducibleSpace
-      ⟨⟨η a, hηW a⟩, a.property.1.2.open_subset (W a).isOpen (hWsub a)⟩
+      ⟨⟨η a, hηW a⟩, a.2.1.2.open_subset (W a).isOpen (hWsub a)⟩
   · exact fun y => isGeometricallyUnibranchRing_of_ringEquiv
-      ((W a).stalkIso y).symm.commRingCatIsoToRingEquiv (hN a y.val y.property.1.2)
+      ((W a).stalkIso y).symm.commRingCatIsoToRingEquiv (hN a y.1 y.2.1.2)
   · exact hO a (W a) (fun y hy => hy.1.1) ((hη a).symm ▸ hWsub a)
 
 end Stacks.EtaleCohomology

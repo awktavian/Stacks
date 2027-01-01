@@ -151,7 +151,7 @@ end AlgebraicGeometry.RingedSite
 
 namespace Stacks.SheafOfModules
 
-open TopologicalSpace _root_.Stacks.AlgebraicGeometry
+open TopologicalSpace AlgebraicGeometry
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -165,6 +165,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 -- never retrieved at the second.  Both names are made `implicit_reducible` for this section
 -- only, as in `StacksFrontier.Topology.Sheaves.Cohomology.InternalHom.DerivedExtOnAnOpen`.
 attribute [local implicit_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
+  CategoryTheory.sheafCompose
 
 variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X)
 
@@ -178,10 +179,10 @@ theorem sheafHomComplexSectionHomologyEquivShiftedHom_zero
         (sheafHomComplexSectionHomologyEquivShiftedHom Rc L I U 0 η) =
       @AlgebraicGeometry.RingedSite.sheafHomSectionHomologyEquivDerivedCategoryHom
         (ringedSite Rc) L I ‹I.IsKInjective› U η := by
-  let : (restrictComplex Rc I U).IsKInjective :=
+  letI : (restrictComplex Rc I U).IsKInjective :=
     Stacks.Cohomology.Localization.isKInjective_over (Opens.grothendieckTopology X)
       (structureSheaf Rc) U I
-  let : ((restrictComplex Rc I U)⟦(0 : ℤ)⟧).IsKInjective :=
+  letI : ((restrictComplex Rc I U)⟦(0 : ℤ)⟧).IsKInjective :=
     (CochainComplex.isKInjective_shift_iff _ _).2 inferInstance
   exact (AlgebraicGeometry.RingedSite.homotopyHomDerivedCategoryEquiv_shiftFunctorZero
     (restrictComplex Rc L U) (restrictComplex Rc I U)
@@ -213,11 +214,6 @@ theorem homSheafComplexSectionHomologyEquiv_apply
         (sheafHomComplexSectionHomologyEquivShiftedHom Rc (kFlatRepresentative Rc K)
           (kInjectiveRepresentative Rc L) U n η) := rfl
 
-omit [(Tensor.sheafTensor.{u, u, u, u, u} Rc).Additive]
-  [∀ A, ((Tensor.sheafTensor.{u, u, u, u, u} Rc).obj A).Additive]
-  [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{u} (Tensor.ringSheaf.{u, u, u} Rc))
-      (ComplexShape.up ℤ)),
-    HomologicalComplex.HasMapBifunctor K₁ K₂ (Tensor.sheafTensor Rc) (ComplexShape.up ℤ)] in
 /-- **The chain-level restriction square at degree zero**: the restriction square for the
 degree-`0` identification of Stacks 08DK at a K-injective target, with the shift normalised. -/
 theorem sheafHomComplexSectionHomologyEquivShiftedHom_zero_restrict

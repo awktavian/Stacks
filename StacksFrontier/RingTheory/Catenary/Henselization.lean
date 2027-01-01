@@ -73,6 +73,7 @@ private def restrictScalars {R S : Type*} [CommRing R] [CommRing S] (f : R →+*
     let : Algebra R B := Algebra.compHom _ f
     CommAlgCat.ofHom { g.hom with commutes' := fun r => g.hom.commutes (f r) }
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Restriction of scalars along the identity is the identity functor. -/
 private def restrictScalarsId {R : Type*} [CommRing R] (f : R →+* R) (hf : f = .id R) :
     restrictScalars.{v} f ≅ 𝟭 _ :=
@@ -81,6 +82,7 @@ private def restrictScalarsId {R : Type*} [CommRing R] (f : R →+* R) (hf : f =
       @AlgEquiv.ofRingEquiv (f := RingEquiv.refl _) _ _ _ _ _ _
         ((restrictScalars f).obj A).algebra _ fun _ ↦ by subst hf; rfl) (by intros; ext; rfl)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Restriction of scalars along a composite is the composite of the restrictions. -/
 private def restrictScalarsComp {R S T : Type*} [CommRing R] [CommRing S] [CommRing T]
     (f : R →+* S) (g : S →+* T) (gf : R →+* T) (hfg : gf = g.comp f) :
@@ -136,7 +138,7 @@ private theorem residueFieldMap_surjective_of_equiv
   let : IsLocalHom eS.toRingHom := isLocalHom_of_leftInverse eS.symm eS.left_inv
   apply (ResidueField.map eS.toRingHom).injective
   simp only [ResidueField.map_residue]
-  change residue S (eS (algebraMap R' S' (eR.symm a))) = residue S (eS s)
+  show residue S (eS (algebraMap R' S' (eR.symm a))) = residue S (eS s)
   rw [he, eR.apply_symm_apply]
   simpa only [ResidueField.map_residue] using hr
 
@@ -373,9 +375,9 @@ private theorem isUniversallyCatenary_henselization_and_of_isUnibranch_sameUnive
   obtain ⟨Q, hQ⟩ := Set.encard_eq_one.mp hBcard
   have hnilBp : (nilradical B).IsPrime := by
     have hnilB : nilradical B = Q := by
-      change (⊥ : Ideal B).radical = Q
+      show (⊥ : Ideal B).radical = Q
       rw [← Ideal.sInf_minimalPrimes]
-      change sInf (minimalPrimes B) = Q
+      show sInf (minimalPrimes B) = Q
       rw [hQ, sInf_singleton]
     rw [hnilB]
     exact (show Q ∈ minimalPrimes B by rw [hQ]; exact Set.mem_singleton Q).isPrime

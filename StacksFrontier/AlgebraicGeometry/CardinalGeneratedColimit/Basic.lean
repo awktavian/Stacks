@@ -1,6 +1,5 @@
 module
 
-public import Mathlib.Algebra.Module.LocalizedModule.Away
 public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.Subobject
 public import StacksFrontier.AlgebraicGeometry.CoherentFinite.Basic
 public import StacksFrontier.AlgebraicGeometry.GabberColimit.Basic
@@ -190,7 +189,7 @@ private theorem isUnit_algebraMap_end_of_smul_eq {R S M : Type*} [CommRing R] [C
   · rw [Module.algebraMap_end_apply, hsmul, smul_smul, u.mul_inv, one_smul]
 
 variable {X : Scheme.{u}} (F : X.Modules) [F.IsQuasicoherent]
-  (N : ∀ U : X.affineOpens, Submodule Γ(X, U.val) Γ(F, U.val)) (hN : IsCompatible F N)
+  (N : ∀ U : X.affineOpens, Submodule Γ(X, U.1) Γ(F, U.1)) (hN : IsCompatible F N)
 
 /-- The subsheaf of `F` cut out by a compatible family, bundled as an `𝒪_X`-module. -/
 def compatibleModule : X.Modules :=
@@ -203,12 +202,12 @@ def mkSection {W : X.Opens} (s : Γ(F, W)) (hs : IsLocallyIn F N s) :
 
 /-- The underlying section of `F` of a section of the subsheaf cut out by `N`. -/
 def valSection {W : X.Opens} (z : Γ(compatibleModule F N hN, W)) : Γ(F, W) :=
-  z.val
+  z.1
 
 /-- A section of the subsheaf cut out by `N` lies locally in `N`. -/
 theorem isLocallyIn_valSection {W : X.Opens} (z : Γ(compatibleModule F N hN, W)) :
     IsLocallyIn F N (valSection F N hN z) :=
-  z.property
+  z.2
 
 /-- Sections of the subsheaf cut out by `N` are determined by the underlying sections of `F`. -/
 theorem valSection_inj {W : X.Opens} {z₁ z₂ : Γ(compatibleModule F N hN, W)}
@@ -235,7 +234,7 @@ theorem valSection_zero {W : X.Opens} :
 include hN in
 /-- Over an affine open, lying locally in `N` is membership in `N`. This is
 `obj_sheafSubmodule` read on elements. -/
-theorem isLocallyIn_iff_mem (W : X.affineOpens) (s : Γ(F, W.val)) :
+theorem isLocallyIn_iff_mem (W : X.affineOpens) (s : Γ(F, W.1)) :
     IsLocallyIn F N s ↔ s ∈ N W :=
   SetLike.ext_iff.mp (obj_sheafSubmodule F N hN W) s
 
@@ -274,7 +273,7 @@ theorem isLocalizedModule_compatibleModule {U : X.Opens} (hU : IsAffineOpen U) (
         (isLocallyIn_valSection F N hN y)
     rw [Submodule.mem_localized₀] at hy
     obtain ⟨m, hm, s, hmk⟩ := hy
-    obtain ⟨n, hn⟩ : ∃ n : ℕ, a ^ n = (s : Γ(X, U)) := s.property
+    obtain ⟨n, hn⟩ : ∃ n : ℕ, a ^ n = (s : Γ(X, U)) := s.2
     rw [IsLocalizedModule.mk'_eq_iff, Submonoid.smul_def, ← hn] at hmk
     exact ⟨n, mkSection F N hN m ((isLocallyIn_iff_mem F N hN ⟨U, hU⟩ m).mpr hm),
       valSection_inj F N hN hmk.symm⟩
@@ -393,7 +392,7 @@ public theorem isCardinalGenerated_of_iso {M M' : X.Modules} (e : M ≅ M') :
 /-- A compatible family in which a given section lies locally produces an object of the
 category of `κ`-generated quasi-coherent subobjects whose sections hit that section. -/
 public theorem exists_subobject_of_isLocallyIn [F.IsQuasicoherent]
-    (N : ∀ U : X.affineOpens, Submodule Γ(X, U.val) Γ(F, U.val))
+    (N : ∀ U : X.affineOpens, Submodule Γ(X, U.1) Γ(F, U.1))
     (hN : GabberColimit.IsCompatible F N)
     (hq : (GabberColimit.sheafSubmodule F N hN).toSheafOfModules.IsQuasicoherent)
     (hg : IsCardinalGenerated (R := X.ringCatSheaf)
@@ -427,13 +426,13 @@ locally in a compatible family of `κ`-bounded spans. -/
 public theorem exists_isCompatible_isLocallyIn [F.IsQuasicoherent]
     (hκ : Cardinal.aleph0 ≤ κ) (hX : Cardinal.mk X.affineOpens ≤ κ)
     (U : X.Opens) (s : Γ(F, U)) :
-    ∃ T : ∀ W : X.affineOpens, Set Γ(F, W.val),
+    ∃ T : ∀ W : X.affineOpens, Set Γ(F, W.1),
       (∀ W, Cardinal.mk (T W) ≤ κ) ∧
-      GabberColimit.IsCompatible F (fun W => Submodule.span Γ(X, W.val) (T W)) ∧
-      GabberColimit.IsLocallyIn F (fun W => Submodule.span Γ(X, W.val) (T W)) s := by
+      GabberColimit.IsCompatible F (fun W => Submodule.span Γ(X, W.1) (T W)) ∧
+      GabberColimit.IsLocallyIn F (fun W => Submodule.span Γ(X, W.1) (T W)) s := by
   classical
-  set S : ∀ W : X.affineOpens, Set Γ(F, W.val) :=
-    fun W => {t | ∃ h : W.val ≤ U, t = F.presheaf.map (homOfLE h).op s} with hS
+  set S : ∀ W : X.affineOpens, Set Γ(F, W.1) :=
+    fun W => {t | ∃ h : W.1 ≤ U, t = F.presheaf.map (homOfLE h).op s} with hS
   have hSb : ∀ W, Cardinal.mk (S W) ≤ κ := by
     intro W
     refine le_trans (Cardinal.mk_le_one_iff_set_subsingleton.mpr ?_)
@@ -450,19 +449,19 @@ public theorem exists_isCompatible_isLocallyIn [F.IsQuasicoherent]
 /-- Sections of the subsheaf cut out by a compatible family, over an affine open, are spanned
 by the chosen generators of the family read as sections of the subsheaf. -/
 public theorem span_mkSection_eq_top [F.IsQuasicoherent]
-    (N : ∀ W : X.affineOpens, Submodule Γ(X, W.val) Γ(F, W.val))
+    (N : ∀ W : X.affineOpens, Submodule Γ(X, W.1) Γ(F, W.1))
     (hN : GabberColimit.IsCompatible F N) (W : X.affineOpens) {ι : Type u}
-    (t : ι → Γ(F, W.val)) (hspan : Submodule.span Γ(X, W.val) (Set.range t) = N W)
+    (t : ι → Γ(F, W.1)) (hspan : Submodule.span Γ(X, W.1) (Set.range t) = N W)
     (hmem : ∀ i, GabberColimit.IsLocallyIn F N (t i)) :
-    Submodule.span Γ(X, W.val)
+    Submodule.span Γ(X, W.1)
       (Set.range fun i => GabberColimit.mkSection F N hN (t i) (hmem i)) = ⊤ := by
-  let L : Γ(GabberColimit.compatibleModule F N hN, W.val) →ₗ[Γ(X, W.val)] Γ(F, W.val) :=
+  let L : Γ(GabberColimit.compatibleModule F N hN, W.1) →ₗ[Γ(X, W.1)] Γ(F, W.1) :=
     { toFun := fun y => GabberColimit.valSection F N hN y
       map_add' := fun _ _ => rfl
       map_smul' := fun _ _ => rfl }
   have hLinj : Function.Injective L := fun _ _ hab => GabberColimit.valSection_inj F N hN hab
   refine Submodule.eq_top_iff'.mpr fun z => ?_
-  have hsub : N W ≤ Submodule.map L (Submodule.span Γ(X, W.val)
+  have hsub : N W ≤ Submodule.map L (Submodule.span Γ(X, W.1)
       (Set.range fun i => GabberColimit.mkSection F N hN (t i) (hmem i))) := by
     rw [← hspan]
     refine Submodule.span_le.mpr ?_
@@ -478,21 +477,21 @@ public theorem span_mkSection_eq_top [F.IsQuasicoherent]
 open the sections of the subsheaf are the span of the given generators, and a spanning family
 of the sections of a quasi-coherent module over an affine open generates its restriction. -/
 public theorem isCardinalGenerated_sheafSubmodule [F.IsQuasicoherent]
-    (T : ∀ W : X.affineOpens, Set Γ(F, W.val)) (hTb : ∀ W, Cardinal.mk (T W) ≤ κ)
-    (hN : GabberColimit.IsCompatible F (fun W => Submodule.span Γ(X, W.val) (T W))) :
+    (T : ∀ W : X.affineOpens, Set Γ(F, W.1)) (hTb : ∀ W, Cardinal.mk (T W) ≤ κ)
+    (hN : GabberColimit.IsCompatible F (fun W => Submodule.span Γ(X, W.1) (T W))) :
     IsCardinalGenerated (R := X.ringCatSheaf)
-      (GabberColimit.compatibleModule F (fun W => Submodule.span Γ(X, W.val) (T W)) hN) κ := by
+      (GabberColimit.compatibleModule F (fun W => Submodule.span Γ(X, W.1) (T W)) hN) κ := by
   have hMq : (GabberColimit.compatibleModule F
-      (fun W => Submodule.span Γ(X, W.val) (T W)) hN).IsQuasicoherent :=
+      (fun W => Submodule.span Γ(X, W.1) (T W)) hN).IsQuasicoherent :=
     GabberColimit.isQuasicoherent_sheafSubmodule F _ hN
   have hmemT : ∀ (W : X.affineOpens) (x : T W), GabberColimit.IsLocallyIn F
-      (fun W => Submodule.span Γ(X, W.val) (T W)) (x : Γ(F, W.val)) := fun W x =>
-    (GabberColimit.isLocallyIn_iff_mem F _ hN W _).mpr (Submodule.subset_span x.property)
-  refine isCardinalGenerated_of_restrict _ (fun W : X.affineOpens => W.val)
+      (fun W => Submodule.span Γ(X, W.1) (T W)) (x : Γ(F, W.1)) := fun W x =>
+    (GabberColimit.isLocallyIn_iff_mem F _ hN W _).mpr (Submodule.subset_span x.2)
+  refine isCardinalGenerated_of_restrict _ (fun W : X.affineOpens => W.1)
     (TopologicalSpace.IsOpenCover.mk (iSup_affineOpens_eq_top X)) (fun W => ?_) (fun W => ?_)
-  · exact @gsOfSpanningFamily X _ hMq W.val W.property ↥(T W)
-      (fun x => GabberColimit.mkSection F _ hN (x : Γ(F, W.val)) (hmemT W x))
-      (span_mkSection_eq_top F _ hN W (fun x : T W => (x : Γ(F, W.val)))
+  · exact @gsOfSpanningFamily X _ hMq W.1 W.2 ↥(T W)
+      (fun x => GabberColimit.mkSection F _ hN (x : Γ(F, W.1)) (hmemT W x))
+      (span_mkSection_eq_top F _ hN W (fun x : T W => (x : Γ(F, W.1)))
         (by rw [Subtype.range_coe]) (hmemT W))
   · exact hTb W
 

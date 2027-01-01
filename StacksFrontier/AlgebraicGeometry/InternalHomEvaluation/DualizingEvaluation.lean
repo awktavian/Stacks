@@ -51,10 +51,6 @@ the canonical biduality morphism of [Stacks, Tag 0A89].
 * [Stacks Project, Tag 0A8U](https://stacks.math.columbia.edu/tag/0A8U)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
@@ -120,8 +116,8 @@ invertibly on cohomology above `m` and epimorphically in degree `m`. -/
 theorem exists_basicOpen_hasSiteApproximation [IsLocallyNoetherian X]
     (E : DerivedCategory X.Modules) (b : ℤ) (hE : E.IsLE b)
     (hEcoh : ∀ i : ℤ, ((DerivedCategory.homologyFunctor X.Modules i).obj E).IsCoherent)
-    (m : ℤ) (V : X.affineOpens) (x : X) (hxV : x ∈ V.val) :
-    ∃ (NN : CochainComplex (StrictlyPerfect.OXMod.{u, u} X.toRingedSpace) ℤ) (g : Γ(X, V.val)),
+    (m : ℤ) (V : X.affineOpens) (x : X) (hxV : x ∈ V.1) :
+    ∃ (NN : CochainComplex (StrictlyPerfect.OXMod.{u, u} X.toRingedSpace) ℤ) (g : Γ(X, V.1)),
       x ∈ X.basicOpen g ∧ Nonempty (DerivedCategory.Q.obj NN ≅ E) ∧
       AlgebraicGeometry.RingedSpace.PseudoCoherence.HasSiteApproximation X.toRingedSpace NN m
         (X.basicOpen g) := by
@@ -131,7 +127,7 @@ theorem exists_basicOpen_hasSiteApproximation [IsLocallyNoetherian X]
         (hEcoh i).stacksIsCoherent (m - i))
   obtain ⟨NN, hNN, eNN⟩ := hpc
   obtain ⟨Ux, hxUx, P, hP, α, hiso, hepi⟩ := hNN x
-  obtain ⟨g, hgle, hxg⟩ := V.property.exists_basicOpen_le (V := V.val ⊓ Ux) ⟨x, ⟨hxV, hxUx⟩⟩ hxV
+  obtain ⟨g, hgle, hxg⟩ := V.2.exists_basicOpen_le (V := V.1 ⊓ Ux) ⟨x, ⟨hxV, hxUx⟩⟩ hxV
   exact ⟨NN, g, hxg, eNN,
     AlgebraicGeometry.RingedSpace.PseudoCoherence.hasSiteApproximation_mono X.toRingedSpace NN m
       (le_trans hgle inf_le_right)
@@ -186,8 +182,7 @@ theorem exists_isIso_homologyMap_derivedSheafHomEvaluation_restrict [IsLocallyNo
           (n + max 0 (b' - a') + 1)).obj L)).IsGE (n + max 0 (b' - a') + 1) :=
     CategoryTheory.Functor.isGE_obj_mapDerivedCategory _ _ _
       (DerivedCategory.TStructure.t.isGE_truncGE_obj L _ _ le_rfl)
-  have hZcoh := isCoherent_homology_sliceSpecFunctor_restrict (X.basicOpen
-      g) (V.property.basicOpen g)
+  have hZcoh := isCoherent_homology_sliceSpecFunctor_restrict (X.basicOpen g) (V.2.basicOpen g)
     ((DerivedCategory.TStructure.t.truncGE (n + max 0 (b' - a') + 1)).obj L)
     (fun i => AlgebraicGeometry.isCoherent_homology_obj_truncGE L hLcoh _ i)
   refine RingedSite.isIso_homologyMap_derivedSheafHomEvaluation_of_triangle
@@ -195,14 +190,16 @@ theorem exists_isIso_homologyMap_derivedSheafHomEvaluation_restrict [IsLocallyNo
     ?hK' ?h1 ?h2
   case h1 =>
     exact Or.inr ⟨n + max 0 (b' - a') + 1,
-      isGE_derivedTensor_derivedSheafHomSelf_restrict (X.basicOpen g) (V.property.basicOpen g) hK
+      isGE_derivedTensor_derivedSheafHomSelf_restrict (X.basicOpen g) (V.2.basicOpen g) hK
         _ _ hZGE, by omega⟩
   case h2 =>
     exact Or.inr ⟨a' - (b' - (n + max 0 (b' - a') + 1)), ha' g _ _
-      (isCoherent_homology_sliceSpecFunctor_derivedSheafHom (X.basicOpen g) (V.property.basicOpen g)
+      (isCoherent_homology_sliceSpecFunctor_derivedSheafHom (X.basicOpen g) (V.2.basicOpen g)
         hK _ hZcoh)
       (hb' g _ _ hZcoh hZGE), by omega⟩
   case hK' =>
+    obtain ⟨bK, hbK⟩ :=
+      exists_isGE_overFunctor_of_isDualizingComplex (X.basicOpen g) (V.2.basicOpen g) hK
     have hepi : Epi ((DerivedCategory.homologyFunctor _
         (n - max 0 (b' - a') - 1)).map (DerivedCategory.Q.map α₀)) :=
       (DerivedCategory.epi_homologyFunctor_map_Q_map_iff α₀ _).2 hαepi
@@ -210,26 +207,26 @@ theorem exists_isIso_homologyMap_derivedSheafHomEvaluation_restrict [IsLocallyNo
         IsIso ((DerivedCategory.homologyFunctor _ j).map (DerivedCategory.Q.map α₀)) :=
       fun j hj => (DerivedCategory.isIso_homologyFunctor_map_Q_map_iff α₀ j).2 (hαiso j hj)
     have hcohP := isCoherent_homology_sliceSpecFunctor_Q_of_isStrictlyPerfect
-      (X.basicOpen g) (V.property.basicOpen g) hP
+      (X.basicOpen g) (V.2.basicOpen g) hP
     have hcohN : ∀ i : ℤ, ((DerivedCategory.homologyFunctor
         (Spec Γ(X, X.basicOpen g)).Modules i).obj
-          ((sliceSpecFunctor (X.basicOpen g) (V.property.basicOpen g)).obj
+          ((sliceSpecFunctor (X.basicOpen g) (V.2.basicOpen g)).obj
             (DerivedCategory.Q.obj
               ((Stacks.SheafOfModules.ringedSite X.sheaf).restrictComplex NN
                 (X.basicOpen g))))).IsCoherent := fun i =>
       AlgebraicGeometry.isCoherent_of_modulesIso
         ((DerivedCategory.homologyFunctor (Spec Γ(X, X.basicOpen g)).Modules i).mapIso
-          ((sliceSpecFunctor (X.basicOpen g) (V.property.basicOpen g)).mapIso
+          ((sliceSpecFunctor (X.basicOpen g) (V.2.basicOpen g)).mapIso
             (RingedSite.restrictModelIso (Stacks.SheafOfModules.ringedSite X.sheaf)
               (X.basicOpen g) eNN))).symm
-        (isCoherent_homology_sliceSpecFunctor_restrict (X.basicOpen g) (V.property.basicOpen g)
+        (isCoherent_homology_sliceSpecFunctor_restrict (X.basicOpen g) (V.2.basicOpen g)
           ((DerivedCategory.TStructure.t.truncLE (n + max 0 (b' - a'))).obj L)
           (fun j => AlgebraicGeometry.isCoherent_homology_obj_truncLE L hLcoh _ j) i)
     have h₀ := RingedSite.isIso_homologyMap_derivedSheafHomEvaluation_of_approximation_of_isLE
       ((Stacks.SheafOfModules.ringedSite X.sheaf).over (X.basicOpen g)) _ _ _ hP
       (DerivedCategory.Q.map α₀) (n - max 0 (b' - a') - 1) hαiso' hepi
-      0 (max 0 (b' - a'))
-      (isLE_derivedSheafHomSelf_restrict (X.basicOpen g) (V.property.basicOpen g) hK _ (by omega))
+      bK (bK + max 0 (b' - a')) hbK
+      (isLE_derivedSheafHomSelf_restrict (X.basicOpen g) (V.2.basicOpen g) hK _ (by omega))
       (fun Z gz hz hTz => ?_) n (by omega)
     · exact (RingedSite.isIso_homologyMap_derivedSheafHomEvaluation_iff_of_iso
         ((Stacks.SheafOfModules.ringedSite X.sheaf).over (X.basicOpen g)) _ _
@@ -238,12 +235,12 @@ theorem exists_isIso_homologyMap_derivedSheafHomEvaluation_restrict [IsLocallyNo
     · have hZLE : Z.IsLE (n - max 0 (b' - a') - 1 - 1) :=
         DerivedCategory.triangle_obj₃_isLE_of_approximation _ hTz _ hαiso' hepi
       have hcohZ := isCoherent_homology_sliceSpecFunctor_obj₃_of_distinguished
-        (X.basicOpen g) (V.property.basicOpen g)
+        (X.basicOpen g) (V.2.basicOpen g)
         (Triangle.mk (DerivedCategory.Q.map α₀) gz hz) hTz hcohP hcohN
       have hGE := ha' g Z (n - max 0 (b' - a') - 1 - 1) hcohZ hZLE
       have hLE := hb' g _ (a' - (n - max 0 (b' - a') - 1 - 1))
         (isCoherent_homology_sliceSpecFunctor_derivedSheafHom (X.basicOpen g)
-          (V.property.basicOpen g) hK Z hcohZ) hGE
+          (V.2.basicOpen g) hK Z hcohZ) hGE
       rw [DerivedCategory.isLE_iff]
       intro i hi
       exact DerivedCategory.isZero_of_isLE _
@@ -278,8 +275,7 @@ theorem isIso_derivedSheafHomEvaluation_of_isDualizingComplex [IsLocallyNoetheri
   refine RingedSite.isIso_derivedSheafHomEvaluation_of_coversTop_isIsoHomologyMapEvaluationOver
     (Stacks.SheafOfModules.ringedSite X.sheaf) _ _ L K K fun n => ?_
   refine ⟨{ W : X.Opens // RingedSite.IsIsoHomologyMapEvaluationOver
-      (Stacks.SheafOfModules.ringedSite X.sheaf) L K K n W }, fun p => p.val, ?_,
-          fun p => p.property⟩
+      (Stacks.SheafOfModules.ringedSite X.sheaf) L K K n W }, fun p => p.1, ?_, fun p => p.2⟩
   rw [Opens.coversTop_iff]
   refine TopologicalSpace.IsOpenCover.mk (le_antisymm le_top fun x _ => ?_)
   obtain ⟨W, hxW, hW⟩ := exists_isIsoHomologyMapEvaluationOver_of_isDualizingComplex hK hLcoh n x

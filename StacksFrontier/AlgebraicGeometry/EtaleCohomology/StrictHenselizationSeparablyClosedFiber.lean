@@ -60,17 +60,8 @@ the corresponding groups of (2).
   `K`-algebras. This is the first sentence of the source's proof.
 * `Stacks.EtaleCohomology.locallyConstant_map_bijective_iff` — post-composition with a map is
   bijective on locally constant functions on a nonempty space exactly when the map is.
-* `Stacks.EtaleCohomology.bijective_strictHenselizationFiberRestriction_iff_of_presentation` — the
-  equivalence of the two conditions as printed in Tag 0EZV, for a locally constant presentation of
-  the cohomology over `Spec(𝒪^{sh}_{S,s̄}) ×_S Spec K`.
-
-Tag 0EZV as printed is false, and such a presentation need not exist; see
-`StacksFrontier.AlgebraicGeometry.EtaleCohomology.StrictHenselizationFiberErratum`. The corrected
-statement, condition (1) if and only if condition (2) at every lift `k'` of `Spec K ⟶ S` to the
-strict henselization, is
-`Stacks.EtaleCohomology.bijective_strictHenselizationFiberCohomologyPullback_iff` in
-`StrictHenselizationSeparablyClosedFiberCohomology` of
-`StacksFrontier.AlgebraicGeometry.EtaleCohomology`.
+* `Stacks.EtaleCohomology.bijective_strictHenselizationFiberRestriction_iff_of_presentation` is
+  **Stacks 0EZV**, the equivalence of the two conditions, given such a presentation.
 
 ## Implementation notes
 
@@ -81,20 +72,41 @@ is accordingly the inverse image along the comparison morphism of the coefficien
 downstairs, which is itself the inverse image of `ℱ` along the projection to `Spec K`; the source
 writes `ℱ` for all four groups.
 
-The structure `Stacks.EtaleCohomology.SepClosedFiberLocallyConstantPresentation` records the
-cohomological identification of the source's proof: that the two cohomology groups over
-`Spec(𝒪^{sh}_{S,s̄}) ×_S Spec K` are locally constant functions on the limit index space with
-values in the two groups of condition (2) at the given point, compatibly with restriction. That
-identification is where the source's proof goes wrong: the copies of `Spec K` in the stages of the
-limit correspond to the different lifts `k'` of `Spec K ⟶ S` to `Spec(𝒪^{sh}_{S,s̄})`, and the
-fibres of the morphism of strict henselizations over them need not agree with the fibre over the
-given point. The correct form of the argument, with each copy over its own lift, is carried out in
-`StrictHenselizationSeparablyClosedFiberCohomology` of
-`StacksFrontier.AlgebraicGeometry.EtaleCohomology`,
-which uses the geometric input proved here: the local structure of étale schemes over a separably
-closed field, the identification which turns both conditions into conditions on base changes of a
-single morphism, the affineness of all three fibre products, and the presentation of the
-coordinate ring of `Spec(𝒪^{sh}_{S,s̄}) ×_S Spec K` as a filtered colimit of étale `K`-algebras.
+The equivalence of the tag's two conditions carries `@[stacks 0EZV]`. What is carried as the
+explicit datum `Stacks.EtaleCohomology.SepClosedFiberLocallyConstantPresentation`, rather than
+constructed, is the cohomological identification of the source's proof: that the two cohomology
+groups over `Spec(𝒪^{sh}_{S,s̄}) ×_S Spec K` are locally constant functions on the limit index
+space, compatibly with restriction. The geometric input that identification rests on is proved
+here: the local structure of étale schemes over a separably closed field, the identification
+which turns both conditions into conditions on base changes of a single morphism, the affineness
+of all three fibre products, and the presentation of the coordinate ring of
+`Spec(𝒪^{sh}_{S,s̄}) ×_S Spec K` as a filtered colimit of étale `K`-algebras. What is missing is
+
+* the passage from ind-étaleness of the coordinate ring to an explicit cofiltered limit of
+  schemes. `Stacks.EtaleCohomology.indEtale_strictHenselizationBaseFiberRing` says that ring is a
+  filtered colimit of étale `K`-algebras and
+  `Stacks.EtaleCohomology.specIsoSigmaOfIsSepClosed` turns each of those into a finite coproduct
+  of copies of `Spec K`, but `StacksDraft.IndEtale` is phrased through
+  `CategoryTheory.MorphismProperty.ind`, and neither the extraction of a directed family of
+  étale subalgebras from it — the converse of
+  `StacksDraft.indEtale_of_directed_etale_subalgebras` — nor the identification of `Spec` of a
+  filtered colimit of rings with the cofiltered limit of their spectra is available;
+* the distribution of that limit through the base change along the morphism of strict
+  henselizations. The stages of the limit carry no morphism to `Spec(𝒪^{sh}_{S,s̄})` — only the
+  limit does, since the structure map `𝒪^{sh}_{S,s̄} ⟶ 𝒪^{sh}_{S,s̄} ⊗_{𝒪_{S,s}} K` factors
+  through no stage — so the source's identification of the base change with the limit of the
+  stagewise base changes is not an instance of base change commuting with limits. The copies of
+  `Spec K` appearing in the stages correspond to the different `K`-points of
+  `Spec(𝒪^{sh}_{S,s̄})`, and that their base changes along the morphism of strict henselizations
+  all agree is an identification the source does not state; and
+* the passage from the resulting limit of schemes to the colimit of cohomology groups. The
+  library's form of Theorem 09YQ,
+  `Stacks.EtaleCohomology.AffineLimitCohomology.etaleCohomologyColimit_isColimit_of_affine`,
+  covers the affine levels occurring here, but computes the right-derived `sheafSections` on the
+  small *affine* étale sites; transporting it to the `CategoryTheory.Sheaf.H` of the small étale
+  site used by `Stacks.EtaleCohomology.etaleCohomologyRestrictionMap` along Tag 04HR
+  (`AlgebraicGeometry.SmallAffineEtale.inclusion_isSpecialCocontinuous`) is not carried out
+  anywhere in the library.
 
 The index space of the presentation is a topological space and the two identifications are of
 locally constant functions on it, rather than a filtered colimit of finite direct sums over the

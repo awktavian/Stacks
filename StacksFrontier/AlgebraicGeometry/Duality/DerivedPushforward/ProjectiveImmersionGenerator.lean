@@ -82,6 +82,7 @@ open Stacks.AlgebraicGeometry.ExampleGenerator
 universe u
 
 attribute [local instance] MvPolynomial.gradedAlgebra
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 namespace Stacks.Duality.DerivedPushforward
 

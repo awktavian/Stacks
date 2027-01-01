@@ -22,14 +22,14 @@ namespace Stacks.Chow
 /-- The spectrum of a separable field extension is geometrically reduced over the base field:
 after any further extension `L/k` the ring of the base change is `K ⊗_k L`, which is reduced by
 Stacks 030U, `L` being a reduced `k`-algebra. -/
-theorem geometricallyReduced_specMap_algebraMap_of_isTranscendentalSeparable (k K : Type u)
-    [Field k] [Field K] [Algebra k K] [Algebra.IsTranscendentalSeparable k K] :
+theorem geometricallyReduced_specMap_algebraMap_of_isSeparableExtension (k K : Type u) [Field k]
+    [Field K] [Algebra k K] [Algebra.IsSeparableExtension k K] :
     GeometricallyReduced (Spec.map (CommRingCat.ofHom (algebraMap k K))) := by
   rw [geometricallyReduced_iff, geometrically_iff_of_commRing_of_isClosedUnderIsomorphisms]
   intro L _ _
   have hred : _root_.IsReduced (K ⊗[k] L) :=
-    Algebra.isReduced_tensorProduct_of_isTranscendentalSeparable_or_isSeparablyGenerated
-      (Or.inl ‹Algebra.IsTranscendentalSeparable k K›)
+    Algebra.isReduced_tensorProduct_of_isSeparableExtension_or_isSeparablyGenerated
+      (Or.inl ‹Algebra.IsSeparableExtension k K›)
   exact ObjectProperty.prop_of_iso IsReduced (pullbackSpecIso k K L).symm
     ((affine_isReduced_iff _).2 hred)
 
@@ -40,21 +40,20 @@ theorem componentMultiplicity_eq_one_of_isReduced {Y Z : Scheme.{u}} (i : Z ⟶ 
     [IsClosedImmersion i] [IsReduced Z] (ξ : genericPoints Z) :
     componentMultiplicity i ξ = 1 := by
   classical
-  let A : Type u := Y.presheaf.stalk (i ξ.val)
-  let B : Type u := Z.presheaf.stalk ξ.val
-  let _ : Module A B := Module.compHom B (i.stalkMap ξ.val).hom
-  have hfield : IsField B :=
-      isField_stalk_of_closure_mem_irreducibleComponents (X := Z) ξ.val ξ.property
+  let A : Type u := Y.presheaf.stalk (i ξ.1)
+  let B : Type u := Z.presheaf.stalk ξ.1
+  let _ : Module A B := Module.compHom B (i.stalkMap ξ.1).hom
+  have hfield : IsField B := isField_stalk_of_closure_mem_irreducibleComponents (X := Z) ξ.1 ξ.2
   let _ : Field B := hfield.toField
   have hsimple : IsSimpleModule A B := by
     rw [isSimpleModule_iff_toSpanSingleton_surjective]
     refine ⟨inferInstance, ?_⟩
     intro b hb c
-    obtain ⟨a, ha⟩ := i.stalkMap_surjective ξ.val (c / b)
+    obtain ⟨a, ha⟩ := i.stalkMap_surjective ξ.1 (c / b)
     refine ⟨a, ?_⟩
-    change (i.stalkMap ξ.val).hom a * b = c
+    show (i.stalkMap ξ.1).hom a * b = c
     calc
-      (i.stalkMap ξ.val).hom a * b = (c / b) * b := by rw [ha]
+      (i.stalkMap ξ.1).hom a * b = (c / b) * b := by rw [ha]
       _ = c := div_mul_cancel₀ c hb
   simp [componentMultiplicity, A, B]
 
@@ -94,11 +93,11 @@ variable {X S S' : Scheme.{u}}
 separable then every nonzero base-change multiplicity on the fibre of `X ×_S S'` over `t` is
 one: the reduced closure of the image point stays reduced after the base change, and a reduced
 closed subscheme occurs with multiplicity one. -/
-theorem flatPullbackWeight_eq_one_of_isTranscendentalSeparable (f : X ⟶ S) [LocallyOfFiniteType f]
+theorem flatPullbackWeight_eq_one_of_isSeparableExtension (f : X ⟶ S) [LocallyOfFiniteType f]
     (g : S' ⟶ S) (t : S')
     (hsep : letI : Algebra ↥(S.residueField (g t)) ↥(S'.residueField t) :=
         (g.residueFieldMap t).hom.toAlgebra
-      Algebra.IsTranscendentalSeparable ↥(S.residueField (g t)) ↥(S'.residueField t))
+      Algebra.IsSeparableExtension ↥(S.residueField (g t)) ↥(S'.residueField t))
     (j : ℤ) (y : (pullback.snd f g).fiber t)
     (hne : flatPullbackWeight (fieldChowSituation ↥(S'.residueField t))
         ((pullback.snd f g).fiberToSpecResidueField t)
@@ -109,7 +108,7 @@ theorem flatPullbackWeight_eq_one_of_isTranscendentalSeparable (f : X ⟶ S) [Lo
         (restrictedFiberMap f (pullback.snd f g) (pullback.fst f g) g pullback.condition t)
         j y = 1 := by
   have hgr : GeometricallyReduced (residueFieldBaseChangeSituation g t).g :=
-    @geometricallyReduced_specMap_algebraMap_of_isTranscendentalSeparable
+    @geometricallyReduced_specMap_algebraMap_of_isSeparableExtension
       ↥(S.residueField (g t)) ↥(S'.residueField t) _ _ (g.residueFieldMap t).hom.toAlgebra hsep
   have := isReduced_comap_of_isPullback_of_geometricallyReduced
     (isPullback_restrictedFiberMap_baseChange f g t) hgr

@@ -64,7 +64,7 @@ public theorem properSupportSections_of_isProper [IsProper (B.inclusion.map f)]
     properSupportSections B f F V s := by
   have := hasPullbacks_bigEtaleSite B
   have := preservesPullbacks_bigEtaleSiteInclusion B
-  change IsProper ((Scheme.IdealSheafData.vanishingIdeal _).subschemeι ≫
+  show IsProper ((Scheme.IdealSheafData.vanishingIdeal _).subschemeι ≫
     B.inclusion.map (pullback.fst V.obj.hom f))
   exact MorphismProperty.comp_mem (W := @IsProper) _ _ inferInstance
     (MorphismProperty.of_isPullback
@@ -79,8 +79,7 @@ public theorem fShriekSubsheaf_arrow_isIso [IsProper (B.inclusion.map f)] :
   have hlocsurj : Sheaf.IsLocallySurjective g := by
     rw [← Sheaf.isLocallySurjective_sheafToPresheaf_map_iff]
     exact Presheaf.isLocallySurjective_of_surjective _ _ fun U s =>
-      ((fShriekSubsheaf B f F).property U.unop s).mpr (properSupportSections_of_isProper B f F
-          U.unop s)
+      ((fShriekSubsheaf B f F).2 U.unop s).mpr (properSupportSections_of_isProper B f F U.unop s)
   have hlocinj : Sheaf.IsLocallyInjective g :=
     (Sheaf.isLocallyInjective_iff_injective g).2 fun U =>
       (AddCommGrpCat.mono_iff_injective _).mp
@@ -103,7 +102,7 @@ public theorem compactlySupportedSections_eq_top_of_isProper :
     compactlySupportedSections k X f B hX F = ⊤ := by
   ext s
   simp only [AddSubgroup.mem_top, mem_compactlySupportedSections, iff_true]
-  change IsProper ((Scheme.IdealSheafData.vanishingIdeal _).subschemeι ≫ f)
+  show IsProper ((Scheme.IdealSheafData.vanishingIdeal _).subschemeι ≫ f)
   infer_instance
 
 end CompactSupport

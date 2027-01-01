@@ -123,15 +123,6 @@ preservation of injectives proved there.
 * [Stacks Project, Tag 015M](https://stacks.math.columbia.edu/tag/015M)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
@@ -215,7 +206,7 @@ theorem restrictionFamily_isCompatible (G : Sheaf (topology S) AddCommGrpCat.{u 
         G.obj.map ((CrystallineThickening.ι S).map c).op =
       limit.π ((CrystallineThickening.ι S).op ⋙ G.obj) (op W.right) := fun c ↦
     limit.w ((CrystallineThickening.ι S).op ⋙ G.obj) c.op
-  change limit.π ((CrystallineThickening.ι S).op ⋙ G.obj) (op i) ≫ G.obj.map f.op =
+  show limit.π ((CrystallineThickening.ι S).op ⋙ G.obj) (op i) ≫ G.obj.map f.op =
     limit.π ((CrystallineThickening.ι S).op ⋙ G.obj) (op j) ≫ G.obj.map g.op
   rw [← hf', ← hg', op_comp, op_comp, G.obj.map_comp, G.obj.map_comp,
     ← Category.assoc, ← Category.assoc, key (k := i) a.right, key (k := j) b.right]
@@ -234,14 +225,14 @@ limit over `Cris(X/S)` to the sections of the sheaf over `B`. -/
 def restrictionConeπ (G : Sheaf (topology S) AddCommGrpCat.{u + 1})
     (B : (Thickening S)ᵒᵖ) :
     limit ((CrystallineThickening.ι S).op ⋙ G.obj) ⟶ G.obj.obj B :=
-  (restrictionSection G).val B
+  (restrictionSection G).1 B
 
 /-- The values of `restrictionSection` are compatible with restriction in `CRIS(X/S)`, being the
 components of a section of a presheaf. -/
 theorem restrictionConeπ_naturality (G : Sheaf (topology S) AddCommGrpCat.{u + 1})
     {B B' : (Thickening S)ᵒᵖ} (h : B ⟶ B') :
     restrictionConeπ G B ≫ G.obj.map h = restrictionConeπ G B' :=
-  (restrictionSection G).property h
+  (restrictionSection G).2 h
 
 /-- At an object of `Cris(X/S)` the glued section is the projection it was glued from. -/
 theorem restrictionConeπ_ι (G : Sheaf (topology S) AddCommGrpCat.{u + 1})
@@ -289,7 +280,7 @@ instance isIso_limitPre_ι (G : Sheaf (topology S) AddCommGrpCat.{u + 1}) :
     IsIso (limit.pre G.obj (CrystallineThickening.ι S).op) := by
   refine ⟨restrictionInv G, ?_, ?_⟩
   · refine (CrystallineThickening.coversTop_ι S).ext G (limit.isLimit G.obj) fun A ↦ ?_
-    change (limit.pre G.obj (CrystallineThickening.ι S).op ≫ restrictionInv G) ≫
+    show (limit.pre G.obj (CrystallineThickening.ι S).op ≫ restrictionInv G) ≫
       limit.π G.obj (op ((CrystallineThickening.ι S).obj A)) = _
     rw [Category.assoc, restrictionInv_π, limit.pre_π, Category.id_comp]
     rfl
@@ -305,7 +296,7 @@ def restrictionLimIso :
   NatIso.ofComponents (fun G ↦ @asIso _ _ _ _ _ (isIso_limitPre_ι G)) (by
     intro G H φ
     refine limit.hom_ext fun A ↦ ?_
-    change (limMap φ.hom ≫ limit.pre H.obj (CrystallineThickening.ι S).op) ≫
+    show (limMap φ.hom ≫ limit.pre H.obj (CrystallineThickening.ι S).op) ≫
         limit.π ((CrystallineThickening.ι S).op ⋙ H.obj) A =
       (limit.pre G.obj (CrystallineThickening.ι S).op ≫
         limMap (Functor.whiskerLeft (CrystallineThickening.ι S).op φ.hom)) ≫

@@ -115,21 +115,21 @@ private theorem annihilator_map_of_isLocalizedModule (R A M N : Type*) [CommRing
 basic open: this is the `map_ideal_basicOpen` field of an ideal sheaf for the annihilator
 family. -/
 theorem annihilator_map_basicOpen [IsLocallyNoetherian X]
-    (F : X.Modules) [F.IsCoherent] (U : X.affineOpens) (f : Γ(X, U.val)) :
+    (F : X.Modules) [F.IsCoherent] (U : X.affineOpens) (f : Γ(X, U.1)) :
     Ideal.map (X.presheaf.map (homOfLE (X.basicOpen_le f)).op).hom
-        (Module.annihilator Γ(X, U.val) Γ(F, U.val)) =
+        (Module.annihilator Γ(X, U.1) Γ(F, U.1)) =
       Module.annihilator Γ(X, X.basicOpen f) Γ(F, X.basicOpen f) := by
-  have hle : X.basicOpen f ≤ U.val := X.basicOpen_le f
-  have _ : Module.Finite Γ(X, U.val) Γ(F, U.val) := moduleFinite_sections F U
+  have hle : X.basicOpen f ≤ U.1 := X.basicOpen_le f
+  have _ : Module.Finite Γ(X, U.1) Γ(F, U.1) := moduleFinite_sections F U
   let _ := algebraOfLE X hle
   let _ := moduleOfLE F hle
   let _ := isScalarTowerOfLE F hle
-  have _ : IsLocalization.Away f Γ(X, X.basicOpen f) := U.property.isLocalization_basicOpen f
+  have _ : IsLocalization.Away f Γ(X, X.basicOpen f) := U.2.isLocalization_basicOpen f
   have _ : F.IsQuasicoherent := (isQuasicoherent_isFiniteType_of_isCoherent F).1
   have _ : IsLocalizedModule (Submonoid.powers f) (restrictₗ F hle) :=
-    isLocalizedModule_restrictₗ F U.property f rfl hle
+    isLocalizedModule_restrictₗ F U.2 f rfl hle
   exact annihilator_map_of_isLocalizedModule (S := Submonoid.powers f)
-    Γ(X, U.val) Γ(X, X.basicOpen f) Γ(F, U.val) Γ(F, X.basicOpen f)
+    Γ(X, U.1) Γ(X, X.basicOpen f) Γ(F, U.1) Γ(F, X.basicOpen f)
     (f := restrictₗ F hle)
 
 /-- **[Stacks, Tag 02OM] the ideal sheaf cutting out the scheme-theoretic support.** The
@@ -141,7 +141,7 @@ sheaf; the closed subscheme it cuts out is the scheme-theoretic support of the m
   sga "4 XVII 6.3.4" "special case"]
 noncomputable def annihilatorIdeal [IsLocallyNoetherian X] (F : X.Modules) [F.IsCoherent] :
     X.IdealSheafData where
-  ideal U := Module.annihilator Γ(X, U.val) Γ(F, U.val)
+  ideal U := Module.annihilator Γ(X, U.1) Γ(F, U.1)
   map_ideal_basicOpen U f := annihilator_map_basicOpen F U f
 
 /-- The ideal of `annihilatorIdeal F` on an affine open is the annihilator of the sections
@@ -149,7 +149,7 @@ there. -/
 @[simp]
 theorem ideal_annihilatorIdeal [IsLocallyNoetherian X] (F : X.Modules) [F.IsCoherent]
     (U : X.affineOpens) :
-    (annihilatorIdeal F).ideal U = Module.annihilator Γ(X, U.val) Γ(F, U.val) :=
+    (annihilatorIdeal F).ideal U = Module.annihilator Γ(X, U.1) Γ(F, U.1) :=
   rfl
 
 /-- The kernel of the comorphism of the scheme-theoretic support annihilates the module, section
@@ -164,7 +164,7 @@ theorem annihilatorIdeal_smul_eq_zero [IsLocallyNoetherian X] (F : X.Modules) [F
   apply F.isSheaf.section_ext (U := op U)
   intro x hx
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hx U.is_open'
+    X.isBasis_affineOpens.exists_subset_of_mem_open hx U.2
   refine ⟨V, hVU, hxV, ?_⟩
   set i := (annihilatorIdeal F).subschemeι
   have hpre : i ⁻¹ᵁ V ≤ i ⁻¹ᵁ U := fun z hz => hVU hz
@@ -208,14 +208,14 @@ This is Tag 00L2 (`Module.support_eq_zeroLocus`) transported from `PrimeSpectrum
 affine open along `IsAffineOpen.fromSpec`, which matches basic opens on the two sides. -/
 @[sga "2 III 1.2" "special case"]
 private theorem mem_zeroLocus_annihilator_iff [IsLocallyNoetherian X]
-    (F : X.Modules) [F.IsCoherent] (U : X.affineOpens) {x : X} (hxU : x ∈ U.val) :
-    x ∈ X.zeroLocus (U := U.val) (Module.annihilator Γ(X, U.val) Γ(F, U.val)) ↔
-      U.property.primeIdealOf ⟨x, hxU⟩ ∈ Module.support Γ(X, U.val) Γ(F, U.val) := by
-  have _ : Module.Finite Γ(X, U.val) Γ(F, U.val) := moduleFinite_sections F U
-  set p := U.property.primeIdealOf ⟨x, hxU⟩
-  have hpoint : U.property.fromSpec p = x := U.property.fromSpec_primeIdealOf ⟨x, hxU⟩
-  have hbasic (s : Γ(X, U.val)) : x ∈ X.basicOpen s ↔ p ∈ PrimeSpectrum.basicOpen s := by
-    rw [← hpoint, ← U.property.fromSpec_preimage_basicOpen s]
+    (F : X.Modules) [F.IsCoherent] (U : X.affineOpens) {x : X} (hxU : x ∈ U.1) :
+    x ∈ X.zeroLocus (U := U.1) (Module.annihilator Γ(X, U.1) Γ(F, U.1)) ↔
+      U.2.primeIdealOf ⟨x, hxU⟩ ∈ Module.support Γ(X, U.1) Γ(F, U.1) := by
+  have _ : Module.Finite Γ(X, U.1) Γ(F, U.1) := moduleFinite_sections F U
+  set p := U.2.primeIdealOf ⟨x, hxU⟩
+  have hpoint : U.2.fromSpec p = x := U.2.fromSpec_primeIdealOf ⟨x, hxU⟩
+  have hbasic (s : Γ(X, U.1)) : x ∈ X.basicOpen s ↔ p ∈ PrimeSpectrum.basicOpen s := by
+    rw [← hpoint, ← U.2.fromSpec_preimage_basicOpen s]
     rfl
   rw [Scheme.mem_zeroLocus_iff, Module.support_eq_zeroLocus, PrimeSpectrum.mem_zeroLocus]
   simp only [SetLike.mem_coe, Set.subset_def]
@@ -277,7 +277,7 @@ theorem supp_eq_univ_of_pushforward_iso_annihilatorIdeal [IsLocallyNoetherian X]
   have _ : IsIso ψ := inferInstance
   have hpush :
       Nontrivial ((i.base _* (Scheme.Modules.toPresheaf _).obj G).stalk (i.base z)) := by
-    change Nontrivial (T.obj ((Scheme.Modules.pushforward i).obj G))
+    show Nontrivial (T.obj ((Scheme.Modules.pushforward i).obj G))
     obtain ⟨a, b, hab⟩ := exists_pair_ne (T.obj F)
     exact ⟨ConcreteCategory.hom ψ a, ConcreteCategory.hom ψ b,
       fun heq => hab ((ConcreteCategory.bijective_of_isIso ψ).1 heq)⟩
@@ -356,7 +356,7 @@ theorem hasNoEmbeddedPoints_subscheme_annihilatorIdeal [IsLocallyNoetherian X] (
     X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (ι z)) isOpen_univ
   have hVaff : IsAffineOpen (ι ⁻¹ᵁ U) := hU.preimage ι
   have hzV : z ∈ ι ⁻¹ᵁ U := hxU
-  have hyV : y ∈ ι ⁻¹ᵁ U := (hspec.map ι.continuous).mem_open U.is_open' hxU
+  have hyV : y ∈ ι ⁻¹ᵁ U := (hspec.map ι.continuous).mem_open U.2 hxU
   have _ : IsNoetherianRing Γ(X, U) := IsLocallyNoetherian.component_noetherian ⟨U, hU⟩
   have hNoQuot : HasNoEmbeddedAssociatedPrimes
       (Γ(X, U) ⧸ Module.annihilator Γ(X, U) Γ(F, U))

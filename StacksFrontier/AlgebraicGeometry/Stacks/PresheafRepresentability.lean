@@ -35,8 +35,8 @@ direction and a fibre product of algebraic spaces over `U` in the other.
   change of the map along that point is an algebraic space over `S`.
 * `AlgebraicGeometry.Stack.isRepresentableByAlgebraicSpaces_iff_associatedMap`: **Stacks 0458**,
   representability equivalence.
-* `AlgebraicGeometry.Stack.isRepresentableByAlgebraicSpaces_iff_associatedMap`: the same equivalence
-  under the shorter name used by the consumers that quantify only over maps of presheaves.
+* `AlgebraicGeometry.Stack.isRepresentableByAlgebraicSpaces_iff_associatedMap`: the same equivalence under the
+  shorter name used by the consumers that quantify only over maps of presheaves.
 * `AlgebraicGeometry.Stack.holdsOnEverySchemePoint_iff_hasRelativeProperty`: **Stacks 045A**.
 
 ## Implementation notes
@@ -115,18 +115,18 @@ theorem isAlgebraicSpace_fibreOfSection (U : BigFppfOver B S hS)
     {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (a : F ⟶ G)
     (β : yoneda.obj (Over.mk U.hom) ⟶ G)
     (hβ : IsAlgebraicSpace B S hS (pullback β a)) :
-    IsAlgebraicSpace B U.left.obj U.left.property (fibreOfSection U.hom a β) := by
+    IsAlgebraicSpace B U.left.1 U.left.2 (fibreOfSection U.hom a β) := by
   have hrestrict := (IsPullback.of_hasPullback β a).map (relocalizeRestrict U.hom)
   have hpaste := (IsPullback.of_hasPullback
     ((relocalizeRestrict U.hom).map (pullback.fst β a))
     (pointOfSection U.hom (𝟙 (yoneda.obj (Over.mk U.hom))))).paste_horiz hrestrict.flip
   rw [← pointOfSection_eq U.hom β] at hpaste
-  refine isAlgebraicSpace_of_iso B U.left.obj U.left.property
+  refine isAlgebraicSpace_of_iso B U.left.1 U.left.2
     (hpaste.isoIsPullback _ _ (isPullback_fibreOfSectionι U.hom a β)) ?_
-  exact isAlgebraicSpace_pullback B U.left.obj U.left.property _ _
-    (isAlgebraicSpace_relocalizeRestrict B U.left.obj S U.left.property hS U.hom _ hβ)
-    (isAlgebraicSpace_yoneda B U.left.obj U.left.property (Over.mk (𝟙 U.left)))
-    (isAlgebraicSpace_relocalizeRestrict B U.left.obj S U.left.property hS U.hom _
+  exact isAlgebraicSpace_pullback B U.left.1 U.left.2 _ _
+    (isAlgebraicSpace_relocalizeRestrict B U.left.1 S U.left.2 hS U.hom _ hβ)
+    (isAlgebraicSpace_yoneda B U.left.1 U.left.2 (Over.mk (𝟙 U.left)))
+    (isAlgebraicSpace_relocalizeRestrict B U.left.1 S U.left.2 hS U.hom _
       (isAlgebraicSpace_yoneda B S hS (Over.mk U.hom)))
 
 end Space
@@ -146,7 +146,7 @@ change of `a` along the section. -/
 theorem isRepresentableByAlgebraicSpaces_iff_associatedMap
     {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (a : F ⟶ G) :
     Space.IsRepresentableByAlgebraicSpaces B S hS a ↔
-      IsRepresentableByAlgebraicSpaces B S hS (associatedMap B S hS a).val.hom := by
+      IsRepresentableByAlgebraicSpaces B S hS (associatedMap B S hS a).1.hom := by
   constructor
   · intro ha U _ _ y hy
     refine ⟨twoFibreProductPresheaf y hy (elementsMap a) (elementsMap_comp_eq a), ?_,
@@ -165,8 +165,7 @@ theorem isRepresentableByAlgebraicSpaces_iff_associatedMap
     have eH' : StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) (discreteProjection F) (discreteProjection G)
           (pointOfSchemePoint B S hS U ξ) (elementsMap a)) (discreteProjection H) := eH
-    have hW :=
-      Space.isAlgebraicSpace_of_iso B U.left.obj U.left.property (isoOfEquivalenceOver eH' eW) hH
+    have hW := Space.isAlgebraicSpace_of_iso B U.left.1 U.left.2 (isoOfEquivalenceOver eH' eW) hH
     obtain ⟨c, hc⟩ := exists_isPullback_relocalize_twoFibreProductPresheaf U.hom (elementsMap a)
       (elementsMap_comp_eq a) (pointOfSchemePoint B S hS U ξ)
       (pointOfSchemePoint_comp_eq B S hS U ξ) ξ
@@ -188,7 +187,7 @@ theorem holdsOnEverySchemePoint_iff_hasRelativeProperty
     {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (a : F ⟶ G)
     (ha : Space.IsRepresentableByAlgebraicSpaces B S hS a) :
     Space.HasProperty B S hS P a ha ↔
-      HasRelativeProperty B S hS P (associatedMap B S hS a).val
+      HasRelativeProperty B S hS P (associatedMap B S hS a).1
         ((isRepresentableByAlgebraicSpaces_iff_associatedMap B S hS a).1 ha) := by
   have hf := (isRepresentableByAlgebraicSpaces_iff_associatedMap B S hS a).1 ha
   constructor

@@ -171,13 +171,11 @@ It is recorded as a declaration of its own, rather than left to instance search 
 use, because the kernel's budget is per declaration and the term search synthesizes is where a
 lifted auxiliary proof of a consumer comes from.  That does not in fact remove the kernel
 timeout of the transport; see this file's "What is not done". -/
-theorem preservesLimit_parallelPair_modulePushforward (f : X ⟶ Y)
-    {M N : Modules.{u, u} B S hS X.obj X.property} (t s : M ⟶ N) :
+instance preservesLimit_parallelPair_modulePushforward (f : X ⟶ Y)
+    {M N : Modules.{u, u} B S hS X.1 X.2} (t s : M ⟶ N) :
     PreservesLimit (parallelPair t s) (modulePushforward B S hS f) :=
   ((modulePullbackAdjunction B S hS f).rightAdjoint_preservesLimits.preservesLimitsOfShape
     (J := WalkingParallelPair)).preservesLimit
-
-attribute [local instance] AlgebraicGeometry.Space.preservesLimit_parallelPair_modulePushforward
 
 /-! ### The fork condition for the identity of `X` -/
 
@@ -197,7 +195,7 @@ Stacks 03M8 — that this fork is a *limit* — is stated at.  It is the case `f
 `AlgebraicGeometry.Space.modulePushforwardPresentationFork`, with the composites `τ ≫ 𝟙` and
 `ρ ≫ 𝟙` not written. -/
 theorem modulePullbackUnitApp_fork (τ : U ⟶ X) (t s : R ⟶ U) {ρ : R ⟶ X}
-    (hρt : t ≫ τ = ρ) (hρs : s ≫ τ = ρ) (F : Modules.{u, u} B S hS X.obj X.property) :
+    (hρt : t ≫ τ = ρ) (hρs : s ≫ τ = ρ) (F : Modules.{u, u} B S hS X.1 X.2) :
     modulePullbackUnitApp B S hS τ F ≫
         ((modulePushforward B S hS τ).map
               (modulePullbackUnitApp B S hS t ((modulePullback B S hS τ).obj F)) ≫
@@ -226,7 +224,7 @@ The two spellings of each comparison are definitionally equal; this reconciles t
 declaration of its own, which is what makes the reconciliation affordable at all. -/
 theorem modulePushforwardPresentationTailApp (f : X ⟶ Y) (τ : U ⟶ X) (h : R ⟶ U) {ρ : R ⟶ X}
     (hρ : h ≫ τ = ρ) {a : U ⟶ Y} (ha : τ ≫ f = a) {b : R ⟶ Y} (hb : h ≫ a = b)
-    (hb' : ρ ≫ f = b) (F : Modules.{u, u} B S hS X.obj X.property) :
+    (hb' : ρ ≫ f = b) (F : Modules.{u, u} B S hS X.1 X.2) :
     (modulePushforwardTriangleApp B S hS ha ((modulePullback B S hS τ).obj F)).hom ≫
         ((modulePushforward B S hS a).map
               (modulePullbackUnitApp B S hS h ((modulePullback B S hS τ).obj F)) ≫
@@ -250,7 +248,7 @@ spelling the first arrow of a transported fork carries. -/
 theorem modulePushforwardPresentationForkApp (f : X ⟶ Y) (τ : U ⟶ X) (t s : R ⟶ U) {ρ : R ⟶ X}
     (hρt : t ≫ τ = ρ) (hρs : s ≫ τ = ρ) {a : U ⟶ Y} (ha : τ ≫ f = a) {b : R ⟶ Y}
     (hbt : t ≫ a = b) (hbs : s ≫ a = b) (hb' : ρ ≫ f = b)
-    (F : Modules.{u, u} B S hS X.obj X.property) :
+    (F : Modules.{u, u} B S hS X.1 X.2) :
     ((modulePushforward B S hS f).map (modulePullbackUnitApp B S hS τ F) ≫
           (modulePushforwardTriangleApp B S hS ha
             ((modulePullback B S hS τ).obj F)).hom) ≫

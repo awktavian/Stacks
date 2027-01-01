@@ -77,7 +77,7 @@ variable {C : Type*} [Category C] {X : Type*} [Category X] {Y : Type*} [Category
 
 /-- An object of the fibre of `F ⋙ q`, read in the fibre of `q`. -/
 abbrev fiberImage {V : C} (x : (F ⋙ q).Fiber V) : q.Fiber V :=
-  ⟨F.obj x.val, x.property⟩
+  ⟨F.obj x.1, x.2⟩
 
 variable {I : Type*} [Category I] (D : I ⥤ C) (c : Cone D) [F.Full] [F.Faithful]
   [(F ⋙ q).IsFibered]
@@ -95,11 +95,11 @@ theorem descentEq_of_comp (hq : q.IsFiberedInGroupoids) (h : DescentEq q D c) :
   obtain ⟨k, s, xk, dx, hdx, heq⟩ := h i (fiberImage F q xi) (fiberImage F q yi)
     (fiberImage F q x) (F.map δ) hδ' (F.map ψ) (F.map ψ') hψF hψ'F
     (by rw [← F.map_comp, ← F.map_comp, hδψ])
-  let a := IsPreFibered.pullbackObj (p := F ⋙ q) xi.property (D.map s)
-  let da : a ⟶ xi.val := IsPreFibered.pullbackMap (p := F ⋙ q) xi.property (D.map s)
+  let a := IsPreFibered.pullbackObj (p := F ⋙ q) xi.2 (D.map s)
+  let da : a ⟶ xi.1 := IsPreFibered.pullbackMap (p := F ⋙ q) xi.2 (D.map s)
   have hda : q.IsHomLift (D.map s) (F.map da) := (isHomLift_comp_iff F q _ da).1 inferInstance
   have := hq.isStronglyCartesian_homLift (D.map s) dx
-  refine ⟨k, s, ⟨a, IsPreFibered.pullbackObj_proj xi.property (D.map s)⟩, da,
+  refine ⟨k, s, ⟨a, IsPreFibered.pullbackObj_proj xi.2 (D.map s)⟩, da,
     inferInstance, F.map_injective ?_⟩
   rw [F.map_comp, F.map_comp, ← IsCartesian.fac q (D.map s) dx (F.map da), Category.assoc,
     Category.assoc, heq]
@@ -116,26 +116,26 @@ theorem descentHom_of_comp (hq : q.IsFiberedInGroupoids) (h : DescentHom q D c) 
   obtain ⟨k, s, xk, yk, dx, dy, δk, ψ, hdx, hdy, hδk, hψ, h₁, h₂⟩ :=
     h i (fiberImage F q xi) (fiberImage F q yi) (fiberImage F q x) (fiberImage F q y)
       (F.map δ) (F.map ε) hδ' hε' (F.map φ) hφ'
-  let ax := IsPreFibered.pullbackObj (p := F ⋙ q) xi.property (D.map s)
-  let dax : ax ⟶ xi.val := IsPreFibered.pullbackMap (p := F ⋙ q) xi.property (D.map s)
-  let ay := IsPreFibered.pullbackObj (p := F ⋙ q) yi.property (D.map s)
-  let day : ay ⟶ yi.val := IsPreFibered.pullbackMap (p := F ⋙ q) yi.property (D.map s)
+  let ax := IsPreFibered.pullbackObj (p := F ⋙ q) xi.2 (D.map s)
+  let dax : ax ⟶ xi.1 := IsPreFibered.pullbackMap (p := F ⋙ q) xi.2 (D.map s)
+  let ay := IsPreFibered.pullbackObj (p := F ⋙ q) yi.2 (D.map s)
+  let day : ay ⟶ yi.1 := IsPreFibered.pullbackMap (p := F ⋙ q) yi.2 (D.map s)
   have : q.IsHomLift (D.map s) (F.map dax) := (isHomLift_comp_iff F q _ dax).1 inferInstance
   have : q.IsHomLift (D.map s) (F.map day) := (isHomLift_comp_iff F q _ day).1 inferInstance
   have := hq.isStronglyCartesian_homLift (D.map s) dx
   have := hq.isStronglyCartesian_homLift (D.map s) (F.map dax)
   have := hq.isStronglyCartesian_homLift (D.map s) (F.map day)
-  let mx : F.obj ax ⟶ xk.val := IsCartesian.map q (D.map s) dx (F.map dax)
-  let nx : xk.val ⟶ F.obj ax := IsCartesian.map q (D.map s) (F.map dax) dx
-  let ny : yk.val ⟶ F.obj ay := IsCartesian.map q (D.map s) (F.map day) dy
-  have hnm : nx ≫ mx = 𝟙 xk.val := by
-    have : q.IsHomLift (𝟙 (D.obj k)) (𝟙 xk.val) := IsHomLift.id xk.property
+  let mx : F.obj ax ⟶ xk.1 := IsCartesian.map q (D.map s) dx (F.map dax)
+  let nx : xk.1 ⟶ F.obj ax := IsCartesian.map q (D.map s) (F.map dax) dx
+  let ny : yk.1 ⟶ F.obj ay := IsCartesian.map q (D.map s) (F.map day) dy
+  have hnm : nx ≫ mx = 𝟙 xk.1 := by
+    have : q.IsHomLift (𝟙 (D.obj k)) (𝟙 xk.1) := IsHomLift.id xk.2
     apply IsCartesian.ext q (D.map s) dx
     simp only [Category.assoc, mx, nx, IsCartesian.fac, Category.id_comp]
   have hnx : nx ≫ F.map dax = dx := IsCartesian.fac q (D.map s) (F.map dax) dx
   have hny : ny ≫ F.map day = dy := IsCartesian.fac q (D.map s) (F.map day) dy
-  refine ⟨k, s, ⟨ax, IsPreFibered.pullbackObj_proj xi.property (D.map s)⟩,
-    ⟨ay, IsPreFibered.pullbackObj_proj yi.property (D.map s)⟩, dax, day,
+  refine ⟨k, s, ⟨ax, IsPreFibered.pullbackObj_proj xi.2 (D.map s)⟩,
+    ⟨ay, IsPreFibered.pullbackObj_proj yi.2 (D.map s)⟩, dax, day,
     F.preimage (δk ≫ nx), F.preimage (mx ≫ ψ ≫ ny), inferInstance, inferInstance,
     (isHomLift_comp_iff F q _ _).2 (by rw [F.map_preimage]; infer_instance),
     (isHomLift_comp_iff F q _ _).2 (by rw [F.map_preimage]; infer_instance),
@@ -220,7 +220,7 @@ private instance {B : BigFppfSite.{u}} {hZ : B.Contains integerBase} :
 /-- The inclusion of families of curves, composed with the projection, is fibred. -/
 private instance {B : BigFppfSite.{u}} {hZ : B.Contains integerBase} :
     (curvesToCartesianProperFlat B hZ ⋙ cartesianProperFlatProjection B integerBase hZ).IsFibered :=
-  (curvesFiberedCategory B hZ).property.isFibered
+  (curvesFiberedCategory B hZ).2.isFibered
 
 variable {B hZ} {J : Type u} [Category.{u} J] [IsCofiltered J]
   (D : J ⥤ BigAffineFppf B integerBase hZ) {c : Cone D}
@@ -317,7 +317,7 @@ theorem descentObj_curvesProjectionOver :
     IsStronglyCartesian.map_isHomLift (cartesianProperFlatProjection B integerBase hZ)
       (ι.map (D.map e)) (CartesianProperFlatSpaces.baseChangeHom xi₀ (ι.map (D.map e))) hw δ
   refine ⟨j, ⟨Cj, rfl⟩, F.preimage δj, ?_⟩
-  change (F ⋙ cartesianProperFlatProjection B integerBase hZ).IsHomLift (ι.map (c.π.app j))
+  show (F ⋙ cartesianProperFlatProjection B integerBase hZ).IsHomLift (ι.map (c.π.app j))
     (F.preimage δj)
   exact (isHomLift_comp_iff F (cartesianProperFlatProjection B integerBase hZ) _ _).2
     (by rwa [F.map_preimage])
@@ -365,7 +365,7 @@ theorem isLimitPreserving_curvesFiberedCategory :
     Deformation.Artin.IsLimitPreserving.{u, u, u, u + 1, u + 1} B integerBase hZ
       (curvesFiberedCategory B hZ) := by
   intro I _ _ D c hc
-  have hp := (curvesFiberedCategory B hZ).property
+  have hp := (curvesFiberedCategory B hZ).2
   have : (curvesFiberedCategory B hZ).val.p.IsFibered := hp.isFibered
   exact
     { faithful := Deformation.Artin.faithful_of_descentEq _ hp _ _

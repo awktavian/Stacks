@@ -90,7 +90,7 @@ theorem exists_integral_surjective_extension
   let q : V ⟶ S := f ≫ U.ι
   have hqCompact : QuasiCompact q := by infer_instance
   have hqSeparated : QuasiSeparated q := by infer_instance
-  let T : Closeds S := ⟨(U : Set S)ᶜ, U.is_open'.isClosed_compl⟩
+  let T : Closeds S := ⟨(U : Set S)ᶜ, U.2.isClosed_compl⟩
   let I := Scheme.IdealSheafData.vanishingIdeal T
   let zι : I.subscheme ⟶ S := I.subschemeι
   have hzRange : Set.range zι = (U : Set S)ᶜ := by

@@ -105,15 +105,12 @@ instance preservesFiniteProducts_totalForget_sheafPushforwardContinuous' :
 
 /-- `CategoryTheory.SimplicialSemiRepresentable.totalForget_isContinuous`, stated with the topology
 of a ringed topos of the total site. -/
-theorem totalForget_isContinuous_totalRingedTopos (O : Sheaf (situation J K).totalTopology
+instance totalForget_isContinuous_totalRingedTopos (O : Sheaf (situation J K).totalTopology
     CommRingCat.{u}) :
     (totalForget K).IsContinuous ((situation J K).totalRingedTopos O).J J :=
   totalForget_isContinuous J K
 
 end TotalTopology
-
-attribute [local instance]
-  CategoryTheory.SimplicialSemiRepresentable.totalForget_isContinuous_totalRingedTopos
 
 variable {C : Type u} [SmallCategory C] [HasPullbacks C] (P : Pretopology C) {X : C}
   (K : SimplicialObject (FormalCoproduct.{u} (Over X)))
@@ -269,12 +266,11 @@ theorem pullbackComputesDerivedPushforward_structureSheaf (hK : IsHypercovering 
     RingedToposHom.PullbackComputesDerivedPushforward.{u}
       (structureSheafAugmentation P K OC).totalRingedHom := by
   intro I hI
-  open Stacks.Cohomology.CocontinuousForgetModule in
   have hU := fun (I' : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
       ((situation (P.toGrothendieck.over X) K).totalRingedTopos
         (structureSheafAugmentation P K OC).O).O)) ℤ)
       (hI' : I'.IsKInjective) =>
-    @abelianPushforwardUnit_isIso_at_underlying_kInjective
+    @Stacks.Cohomology.CocontinuousForgetModule.abelianPushforwardUnit_isIso_at_underlying_kInjective
       _ _ _ _ (situation (P.toGrothendieck.over X) K).totalTopology (P.toGrothendieck.over X)
       (totalForget K) (totalForget_isCocontinuous (P.toGrothendieck.over X) K) _ _ _
       (Stacks.SheafOfModules.Tensor.ringSheaf

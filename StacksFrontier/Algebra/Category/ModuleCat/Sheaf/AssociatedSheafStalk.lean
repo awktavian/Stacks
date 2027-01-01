@@ -273,11 +273,11 @@ def presheafStalkCocone :
   letI := stalkAlgebra X α x
   { pt := AddCommGrpCat.of (X.presheaf.stalk x ⊗[A] M)
     ι :=
-      { app := fun j => AddCommGrpCat.ofHom (presheafStalkLeg X α M x j.unop.val j.unop.property)
+      { app := fun j => AddCommGrpCat.ofHom (presheafStalkLeg X α M x j.unop.1 j.unop.2)
         naturality := fun j k f =>
           AddCommGrpCat.hom_ext (AddMonoidHom.ext fun t =>
             presheafStalkLeg_restrict X α M x ((OpenNhds.inclusion x).map f.unop)
-              k.unop.property j.unop.property t) } }
+              k.unop.2 j.unop.2 t) } }
 
 /-- **The forward comparison `(U ↦ 𝒪_X(U) ⊗_A M)_x → 𝒪_{X,x} ⊗_A M`**, the descent of
 `Stacks.AssociatedSheaf.presheafStalkCocone`. -/

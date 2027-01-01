@@ -271,7 +271,7 @@ theorem restrictedDegreeSection_add (k : ℕ) (a b : 𝒮 k) :
     restrictedDegreeSection 𝒮 (AlgebraicGeometry.Proj.degreeOpen 𝒮 d) k (a + b) =
       restrictedDegreeSection 𝒮 (AlgebraicGeometry.Proj.degreeOpen 𝒮 d) k a +
         restrictedDegreeSection 𝒮 (AlgebraicGeometry.Proj.degreeOpen 𝒮 d) k b := by
-  change pullbackUnit (degreeOpenHom 𝒮 d)
+  show pullbackUnit (degreeOpenHom 𝒮 d)
       (Stacks.AlgebraicGeometry.TwistTensor.twist 𝒮 (k : ℤ)) (op ⊤)
       (degreeSection 𝒮 k (a + b)) = _
   rw [show degreeSection 𝒮 k (a + b) = degreeSection 𝒮 k a + degreeSection 𝒮 k b from
@@ -318,7 +318,7 @@ theorem nonvanishingLocus_restrictedDegreeSection (n : ℕ) (f : 𝒮 (n * d)) :
     (degreeSection 𝒮 (n * d) f)).symm ?_
   exact Set.ext fun z =>
     Stacks.AlgebraicGeometry.CommonDegreeTwist.mem_nonvanishingLocus_degreeSection_iff'
-      𝒮 d n f (degreeOpen_le_whereInvertible 𝒮 d z.property)
+      𝒮 d n f (degreeOpen_le_whereInvertible 𝒮 d z.2)
 
 /-- The nonvanishing open of the degree-one value `ψ^d(f)` of the universal family's graded map is
 the preimage of `D₊(f)`. -/
@@ -327,7 +327,7 @@ theorem nonvanishingOpen_psiSection_universalVeroneseSections (f : 𝒮 d) :
         (psiSection 𝒮 (universalVeroneseSections 𝒮 d) f) =
       (degreeOpen 𝒮 d).ι ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒮 (f : S) := by
   have hf1 : ((f : S) ^ 1) ∈ 𝒮 (1 * d) :=
-    Stacks.MorphismToProj.HomogeneousRatios.pow_mem f.property 1
+    Stacks.MorphismToProj.HomogeneousRatios.pow_mem f.2 1
   refine Opens.ext ?_
   rw [nonvanishingOpen_psiSection, coe_nonvanishingOpen]
   refine Eq.trans (Stacks.Ample.nonvanishingLocus_congr (thetaNat 𝒮 d 1).symm

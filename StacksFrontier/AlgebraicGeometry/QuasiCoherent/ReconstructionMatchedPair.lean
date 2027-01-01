@@ -80,8 +80,7 @@ theorem exists_schemeIso_invertibleSheaf_of_supportedCorrespondence (U : X.Opens
           (SheafOfModules.isQuasicoherent V.toScheme.ringCatSheaf).FullSubcategory)
         (f : V.toScheme ≅ U.toScheme) (L : SheafOfModules.{u} V.toScheme.ringCatSheaf),
         F.IsEquivalence ∧
-          Stacks.SheafOfModules.IsInvertible V.toScheme.presheaf
-            V.toScheme.ringCatSheaf.property L ∧
+          Stacks.SheafOfModules.IsInvertible V.toScheme.presheaf V.toScheme.ringCatSheaf.2 L ∧
           Nonempty (e.functor ⋙ quasicoherentRestriction V.ι ≅
             quasicoherentRestriction U.ι ⋙ F) ∧
           Nonempty (F ⋙ ObjectProperty.ι

@@ -199,7 +199,7 @@ public noncomputable def envelopeQuotientEquiv
       idealPairHom_ofDPMorphism_toRingHom]
     rfl
   let gData := (env.homEquiv Q a).symm ⟨pair, hOver⟩
-  let g := gData.val
+  let g := gData.1
   have hgAlg : g.toRingHom.comp env.algebraMap.toRingHom = qB := by
     have hpair : pair =
         IdealPair.Hom.comp (IdealPair.Hom.ofDPMorphism g) env.algebraMap :=
@@ -256,7 +256,7 @@ public noncomputable def envelopeQuotientEquiv
     apply DividedPowers.DPMorphism.ext
     funext x
     have hg := (RingHom.ext_iff.mp
-      (congrArg DividedPowers.DPMorphism.toRingHom gData.property)) x
+      (congrArg DividedPowers.DPMorphism.toRingHom gData.2)) x
     change ψ (g.toRingHom (env.structureMap.toRingHom x)) =
       qE (env.structureMap.toRingHom x)
     change g.toRingHom (env.structureMap.toRingHom x) = a.toRingHom x at hg
@@ -356,10 +356,10 @@ public theorem presentationEnvelope_prime_nilpotent
   let D := (presentationEnvelope s f).object
   obtain ⟨n, hn⟩ := s.prime_nilpotent
   refine ⟨n, ?_⟩
-  change Ideal.Quotient.mk D.ideal ((s.p : D) ^ n) = 0
+  show Ideal.Quotient.mk D.ideal ((s.p : D) ^ n) = 0
   rw [Ideal.Quotient.eq_zero_iff_mem]
   have hkernel : ((s.p : P) ^ n) ∈ presentationKernel s f := by
-    change f ((s.p : P) ^ n) = 0
+    show f ((s.p : P) ^ n) = 0
     rw [map_pow, map_natCast, hn]
   have hmap : (presentationEnvelope s f).algebraMap.toRingHom
       ((s.p : P) ^ n) ∈ D.ideal :=
@@ -376,10 +376,10 @@ public theorem completionIdeal_prime_nilpotent
   obtain ⟨n, hn⟩ := hp
   let hp' : IsNilpotent (Ideal.Quotient.mk I (p : A)) := ⟨n, hn⟩
   refine ⟨n, ?_⟩
-  change Ideal.Quotient.mk (DividedPowers.completionIdeal I p hp')
+  show Ideal.Quotient.mk (DividedPowers.completionIdeal I p hp')
     ((p : AdicCompletion (DividedPowers.pAdicIdeal (A := A) p) A) ^ n) = 0
   rw [Ideal.Quotient.eq_zero_iff_mem]
-  change _ ∈ RingHom.ker (DividedPowers.completionToQuotient I p hp')
+  show _ ∈ RingHom.ker (DividedPowers.completionToQuotient I p hp')
   have hmap : DividedPowers.completionToQuotient I p hp'
       (p : AdicCompletion (DividedPowers.pAdicIdeal (A := A) p) A) =
       Ideal.Quotient.mk I (p : A) := by
@@ -413,7 +413,7 @@ public theorem eventually_completed_pAdicIdeal_isSubDPIdeal
     ∃ hp : IsNilpotent (Ideal.Quotient.mk D.ideal (s.p : D)),
       ∃ N : ℕ, ∀ e, N ≤ e →
         let I := DividedPowers.completionIdeal D.ideal s.p hp
-        let γ := (DividedPowers.completedDividedPowers D.ideal D.dividedPowers s.p hp).val
+        let γ := (DividedPowers.completedDividedPowers D.ideal D.dividedPowers s.p hp).1
         (DividedPowers.pAdicIdeal
             (A := AdicCompletion (DividedPowers.pAdicIdeal (A := D) s.p) D)
           s.p ^ e ≤ I) ∧
@@ -429,7 +429,7 @@ public theorem eventually_completed_pAdicIdeal_isSubDPIdeal
   have hnil := presentationEnvelope_prime_nilpotent s f hf
   let Dhat := AdicCompletion (DividedPowers.pAdicIdeal (A := D) s.p) D
   let Ihat := DividedPowers.completionIdeal D.ideal s.p hnil
-  let γhat := (DividedPowers.completedDividedPowers D.ideal D.dividedPowers s.p hnil).val
+  let γhat := (DividedPowers.completedDividedPowers D.ideal D.dividedPowers s.p hnil).1
   have hpHat := completionIdeal_prime_nilpotent D.ideal s.p hnil
   let _ : Algebra (DividedPowers.IntegersAtPrime s.p) Dhat :=
     (((algebraMap D Dhat).comp
@@ -512,8 +512,8 @@ public noncomputable def quotientEnvelopeEquiv (e : ℕ)
     rw [hpair, RingHom.comp_assoc, lvl.algebraMap_comp]
   let gData := (env.homEquiv E lvl.structureMap).symm
     ⟨hEnvPair, hEnvOver⟩
-  let g := gData.val
-  have hgBase : g.comp env.structureMap = lvl.structureMap := gData.property
+  let g := gData.1
+  have hgBase : g.comp env.structureMap = lvl.structureMap := gData.2
   have hgAlg : g.toRingHom.comp env.algebraMap.toRingHom = envToE := by
     have hpair : hEnvPair =
         IdealPair.Hom.comp (IdealPair.Hom.ofDPMorphism g) env.algebraMap :=
@@ -600,8 +600,8 @@ public noncomputable def quotientEnvelopeEquiv (e : ℕ)
       _ = qD (env.structureMap.toRingHom a) :=
         congrArg qD ((RingHom.ext_iff.mp env.algebraMap_comp) a)
   let ψData := (lvl.homEquiv Q aQ).symm ⟨hLevelPair, hLevelOver⟩
-  let ψ := ψData.val
-  have hψBase : ψ.comp lvl.structureMap = aQ := ψData.property
+  let ψ := ψData.1
+  have hψBase : ψ.comp lvl.structureMap = aQ := ψData.2
   have hψAlg : ψ.toRingHom.comp lvl.algebraMap.toRingHom = envToQbar := by
     have hpair : hLevelPair =
         IdealPair.Hom.comp (IdealPair.Hom.ofDPMorphism ψ) lvl.algebraMap :=

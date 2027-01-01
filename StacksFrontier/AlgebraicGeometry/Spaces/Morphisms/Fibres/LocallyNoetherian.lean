@@ -253,7 +253,7 @@ private theorem locallyOfFiniteType_toScheme_map_siteHom_comp
   rw [htMap]
   have hfirst : LocallyOfFiniteType
       (Spec.map (((BigFppfOver.toScheme B S hS).map j).residueFieldMap x)) := by
-    change LocallyOfFiniteType
+    show LocallyOfFiniteType
       (Spec (CommRingCat.of (((BigFppfOver.toScheme B S hS).obj A).residueField x)) ↘
         Spec (CommRingCat.of
           (((BigFppfOver.toScheme B S hS).obj p.siteObject).residueField
@@ -314,7 +314,7 @@ private theorem isLocallyNoetherianFiberAt_map_of_locallyOfFiniteType
       LocallyOfFiniteType.isEtaleLocalOnSourceAndTarget t hq
   have hπZLFT : IsLocallyOfFiniteType B S hS πZ.hom :=
     isLocallyOfFiniteType_pullback_snd B S hS QP.property Z₀S.property PP.property _ _ htLFT
-  have hZ₁ : HasEtaleLocalProperty B S hS Z₁S.obj
+  have hZ₁ : HasEtaleLocalProperty B S hS Z₁S.1
       (fun T : Scheme.{u} => IsLocallyNoetherian T) :=
     isLocallyNoetherian_of_isLocallyOfFiniteType B S hS Z₁S.property Z₀S.property πZ.hom
       hπZLFT hZ₀
@@ -323,7 +323,7 @@ private theorem isLocallyNoetherianFiberAt_map_of_locallyOfFiniteType
     apply yonedaEquiv.injective
     simp only [Equiv.apply_symm_apply]
     rfl
-  change HasEtaleLocalProperty B S hS (pullback f (fieldMorphism B S hS Y
+  show HasEtaleLocalProperty B S hS (pullback f (fieldMorphism B S hS Y
     (FieldValuedPoint.map B S hS (yoneda.obj p.siteObject) pY q))) _
   refine hasEtaleLocalProperty_of_iso B S hS _ ?_ hZ₁
   refine Iso.symm ?_
@@ -368,7 +368,7 @@ private theorem exists_etale_chart_point_of_class_eq {Y : (BigFppfOver B S hS)�
     ((p.tautologicalPoint B S hS Y).class B S hS (yoneda.obj p.siteObject)) hmatch
   obtain ⟨A, a, haSurjective, haEtale⟩ := W.property.exists_atlas
   obtain ⟨zA, hzA⟩ :=
-    (surjective_iff_surjective_pointsMap B S hS W.obj W.property A a).mp haSurjective w
+    (surjective_iff_surjective_pointsMap B S hS W.1 W.property A a).mp haSurjective w
   obtain ⟨r, rfl⟩ := Quot.exists_rep zA
   let rA := schemePointRepresentative B S hS A (schemePoint B S hS A r)
   have hAclass : pointsMap B S hS (yoneda.obj A) a (rA.class B S hS (yoneda.obj A)) = w :=
@@ -385,7 +385,7 @@ private theorem exists_etale_chart_point_of_class_eq {Y : (BigFppfOver B S hS)�
     exact congrArg (a ≫ ·) (by simpa [g', p'] using congrArg (fun k ↦ k.hom) hsq.w)
   · calc _ = pointsMap B S hS (yoneda.obj A) (yoneda.map l) (rA.class B S hS (yoneda.obj A)) :=
           (pointsMap_class B S hS (yoneda.obj A) (yoneda.map l) rA).symm
-      _ = pointsMap B S hS W.obj πV.hom
+      _ = pointsMap B S hS W.1 πV.hom
             (pointsMap B S hS (yoneda.obj A) a (rA.class B S hS (yoneda.obj A))) := by
           rw [hl]
           exact congrFun (pointsMap_comp B S hS (yoneda.obj A) a πV.hom) _
@@ -462,12 +462,12 @@ theorem isLocallyNoetherianFiber_tfae
           qP).value :=
       congrArg (fun k : yoneda.obj A ⟶ Y ↦ k.app (Opposite.op rA.siteObject) rA.value) hlj
     have hqVYFibre : IsLocallyNoetherianFiberAt B S hS f qVY := by
-      change HasEtaleLocalProperty B S hS (pullback f (yonedaEquiv.symm qVY.value)) _
+      show HasEtaleLocalProperty B S hS (pullback f (yonedaEquiv.symm qVY.value)) _
       rw [hqVYvalue]
       exact hqLFibre
     have hβ : fieldMorphism B S hS Y qVY = yoneda.map φ ≫ fieldMorphism B S hS Y q₀ := by
       rw [fieldMorphism_map_yoneda, fieldMorphism_map_yoneda]
-      change yoneda.map qV.value ≫ g = yoneda.map φ ≫ yoneda.map pV.value ≫ g
+      show yoneda.map qV.value ≫ g = yoneda.map φ ≫ yoneda.map pV.value ≫ g
       rw [← hφ', Functor.map_comp, Category.assoc]
     exact isLocallyNoetherianFiberAt_of_factor B S hS hX hY f (p := qVY) φ hβ hqVYFibre
   tfae_finish
@@ -489,7 +489,7 @@ theorem isLocallyNoetherianFiberAt_iff_exists
   obtain ⟨α, hα, -⟩ := FieldValuedPoint.existsUnique_factor_of_class_eq_of_mono B S hS Y hY
     p₀ p (hp₀.trans hp.symm)
   refine isLocallyNoetherianFiberAt_of_factor B S hS hX hY f α ?_ hN
-  change yonedaEquiv.symm p.value = yoneda.map α ≫ yonedaEquiv.symm p₀.value
+  show yonedaEquiv.symm p.value = yoneda.map α ≫ yonedaEquiv.symm p₀.value
   rw [← hα]
   exact (yonedaEquiv_symm_naturality_left α Y p₀.value).symm
 
@@ -534,7 +534,7 @@ theorem isLocallyNoetherianFiberAt_of_isLocallyOfFiniteType
     isAlgebraicSpace_pullback B S hS f (fieldMorphism B S hS Y p) hX hP hY
   have hPNoetherian :
       IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj p.siteObject) := by
-    change IsLocallyNoetherian (Spec (CommRingCat.of p.carrier))
+    show IsLocallyNoetherian (Spec (CommRingCat.of p.carrier))
     exact isLocallyNoetherian_Spec.mpr inferInstance
   have hPAtlas : HasEtaleLocalProperty B S hS (yoneda.obj p.siteObject)
       (fun T : Scheme.{u} => IsLocallyNoetherian T) :=

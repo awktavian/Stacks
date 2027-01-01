@@ -120,7 +120,7 @@ theorem aeval_mem_of_mem_homogeneousSubmodule {d : ℕ} {p : MvPolynomial (Fin (
     have h := SetLike.prod_pow_mem_graded 𝒮 (fun _ : Fin (n + 1) => (1 : ℕ)) x
       (F := e.support) e fun k _ => hx k
     rwa [hdeg] at h
-  have h := SetLike.mul_mem_graded (halg (p.coeff e)) hprod
+  have h := SetLike.mul_mem_graded (halg (MvPolynomial.coeff e p)) hprod
   simpa using h
 
 /-- **The graded ring homomorphism `R[T_0, …, T_n] → S` sending `T_i` to `x_i`.** It is the
@@ -167,7 +167,7 @@ theorem surjective_gradedAddHom_polyGradedHom (hgen : Algebra.adjoin R (Set.rang
       simp [he]
   refine ⟨⟨MvPolynomial.homogeneousComponent d p, MvPolynomial.homogeneousComponent_mem d p⟩,
     Subtype.ext ?_⟩
-  change MvPolynomial.aeval x (MvPolynomial.homogeneousComponent d p) = s
+  show MvPolynomial.aeval x (MvPolynomial.homogeneousComponent d p) = s
   rw [← hproj, hsum, map_sum]
   simp only [hprojy]
   rw [Finset.sum_ite_eq' (Finset.range M) d y]
@@ -233,7 +233,7 @@ inclusion of the degree-zero part as the structure map. -/
 theorem isClosedImmersion_projToProjectiveSpaceGradeZero (x : Fin (n + 1) → S)
     (hx : ∀ i, x i ∈ 𝒮 1) (hgen : Algebra.adjoin (𝒮 0) (Set.range x) = ⊤) :
     IsClosedImmersion
-      (projToProjectiveSpace 𝒮 (R := (𝒮 0)) (fun r => r.property) x hx hgen) :=
+      (projToProjectiveSpace 𝒮 (R := (𝒮 0)) (fun r => r.2) x hx hgen) :=
   isClosedImmersion_projToProjectiveSpace 𝒮 _ x hx hgen
 
 end GradeZero

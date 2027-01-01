@@ -292,8 +292,7 @@ public theorem reflectsIsomorphisms_derivedQuasicoherentPushforward [IsAffineHom
       inferInstanceAs (IsIso ((DerivedCategoryB.derivedCategoryB
         (SheafOfModules.isQuasicoherent Y.ringCatSheaf)).ι.map
         ((derivedQuasicoherentPushforward f).map α)))
-    have := AnyModel.isIso_of_isIso_derivedPushforward_map_of_isAffineHom.{u} f E.property
-      F'.property
+    have := AnyModel.isIso_of_isIso_derivedPushforward_map_of_isAffineHom.{u} f E.2 F'.2
       ((DerivedCategoryB.derivedCategoryB
         (SheafOfModules.isQuasicoherent X.ringCatSheaf)).ι.map α) hι
     exact isIso_of_reflects_iso α (DerivedCategoryB.derivedCategoryB

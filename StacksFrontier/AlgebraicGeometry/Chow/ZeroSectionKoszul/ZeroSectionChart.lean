@@ -82,8 +82,8 @@ theorem exists_sum_mul_eq_of_mem_span_range_degreeOne {ι : Type*} [Fintype ι] 
     ∃ c : ι → S, (∀ j, c j ∈ 𝒮 D) ∧ x = ∑ j, l j * c j := by
   classical
   obtain ⟨a, ha⟩ := (Ideal.mem_span_range_iff_exists_fun).1 hmem
-  refine ⟨fun j => (DirectSum.decompose 𝒮 (a j) D : S),
-    fun j => (DirectSum.decompose 𝒮 (a j) D).property, ?_⟩
+  refine ⟨fun j => (DirectSum.decompose 𝒮 (a j) D : S), fun j => (DirectSum.decompose 𝒮 (a j) D).2,
+    ?_⟩
   calc x = (DirectSum.decompose 𝒮 x (D + 1) : S) :=
         (DirectSum.decompose_of_mem_same 𝒮 hx).symm
     _ = ∑ j, (DirectSum.decompose 𝒮 (l j * a j) (D + 1) : S) := by
@@ -177,24 +177,25 @@ theorem degreeOneChartFraction_self {f : S} (hf : f ∈ 𝒮 1) :
     exact Localization.r_of_eq (by simp)
   exact (congrArg (Proj.awayToSection 𝒮 f).hom h).trans (map_one _)
 
-attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf in
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+  Stacks.SheafOfModules.TensorSheafification.structureSheaf in
 /-- **On `D₊(f)` the canonical section of `𝒪(1)` attached to `b` is `b / f` times the one attached
 to `f`**, for degree-one elements `b` and `f`. -/
 theorem restrict_degreeSection_eq_smul {f : S} (hf : f ∈ 𝒮 1) (b : 𝒮 1) :
     ((twistingSheafModule 𝒮 ((1 : ℕ) : ℤ)).presheaf.map
         (homOfLE (le_top : Proj.basicOpen 𝒮 f ≤ ⊤)).op (degreeSection 𝒮 1 b) :
         Γ(twistingSheafModule 𝒮 ((1 : ℕ) : ℤ), Proj.basicOpen 𝒮 f)) =
-      degreeOneChartFraction 𝒮 hf b.property •
+      degreeOneChartFraction 𝒮 hf b.2 •
         ((twistingSheafModule 𝒮 ((1 : ℕ) : ℤ)).presheaf.map
           (homOfLE (le_top : Proj.basicOpen 𝒮 f ≤ ⊤)).op (degreeSection 𝒮 1 ⟨f, hf⟩) :
           Γ(twistingSheafModule 𝒮 ((1 : ℕ) : ℤ), Proj.basicOpen 𝒮 f)) := by
   have key := fun b' : 𝒮 (1 • 1) => twistTrivialization_restrict_degreeSection 𝒮 hf 1 b'
   refine (twistTrivialization 𝒮 hf 1).injective ?_
   refine (key b).trans ?_
-  refine Eq.trans ?_ (map_smul (twistTrivialization 𝒮 hf 1) (degreeOneChartFraction 𝒮 hf b.property)
+  refine Eq.trans ?_ (map_smul (twistTrivialization 𝒮 hf 1) (degreeOneChartFraction 𝒮 hf b.2)
     _).symm
-  refine Eq.trans ?_ (congrArg (degreeOneChartFraction 𝒮 hf b.property • ·) (key ⟨f, hf⟩)).symm
-  change degreeOneChartFraction 𝒮 hf b.property = degreeOneChartFraction 𝒮 hf b.property *
+  refine Eq.trans ?_ (congrArg (degreeOneChartFraction 𝒮 hf b.2 • ·) (key ⟨f, hf⟩)).symm
+  change degreeOneChartFraction 𝒮 hf b.2 = degreeOneChartFraction 𝒮 hf b.2 *
     degreeOneChartFraction 𝒮 hf hf
   rw [degreeOneChartFraction_self, mul_one]
 
@@ -222,31 +223,16 @@ theorem completionDegreeOne_mem (U : X.Opens) (n : Γ(completionModule E, U)) :
     completionDegreeOne E U n ∈ (completionAlgebra E).grading U 1 :=
   (completionAlgebra E).of_mem_grading U _
 
-/-- The section `τ(π^*n)` of `𝒪(1)` over `π⁻¹U` on the projective bundle of a finite locally free
-module `G`, attached to a section `n` of `G` over `U`: its pullback mapped by the tautological
-map. -/
-abbrev bundleTautologicalSection (G : X.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} G] (U : X.Opens)
-    (n : Γ(G, U)) :
-    Γ(Stacks.ProjectiveBundleSplitting.tautologicalTwist G (Stacks.Chow.bundlePieces G),
-      (relativeProj (schemeSheafGradedAlgebra G (Stacks.Chow.bundlePieces G))).toBase ⁻¹ᵁ U) :=
-  (Stacks.ProjectiveBundleSplitting.tautologicalMap G (Stacks.Chow.bundlePieces G)).val.app
-    (op ((relativeProj (schemeSheafGradedAlgebra G (Stacks.Chow.bundlePieces G))).toBase ⁻¹ᵁ U))
-    (unitSection (relativeProj (schemeSheafGradedAlgebra G (Stacks.Chow.bundlePieces G))).toBase
-      G U n)
-
 /-- The section `τ(π^*n)` of `𝒪_P(1)` over `π⁻¹U` attached to a section `n` of `ℰ ⊕ 𝒪_X` over
-`U`: its pullback mapped by the tautological map `π^*(ℰ ⊕ 𝒪_X) ⟶ 𝒪_P(1)`.
-
-It is stated through `bundleTautologicalSection`, so that its value carries no proof: written
-with `Stacks.Chow.bundlePieces (completionModule E)`, the proof would be abstracted into an
-auxiliary theorem and the value would spell the twist differently from the declared type, which
-the kernel reconciles by evaluating the glued twist. -/
+`U`: its pullback mapped by the tautological map `π^*(ℰ ⊕ 𝒪_X) ⟶ 𝒪_P(1)`. -/
 def tautologicalSection (U : X.Opens) (n : Γ(completionModule E, U)) :
     Γ(Stacks.ProjectiveBundleSplitting.tautologicalTwist (completionModule E)
       (Stacks.Chow.bundlePieces (completionModule E)),
       (relativeProj (completionAlgebra E)).toBase ⁻¹ᵁ U) :=
-  bundleTautologicalSection (completionModule E) U n
+  (Stacks.ProjectiveBundleSplitting.tautologicalMap (completionModule E)
+    (Stacks.Chow.bundlePieces (completionModule E))).val.app
+      (op ((relativeProj (completionAlgebra E)).toBase ⁻¹ᵁ U))
+      (unitSection (relativeProj (completionAlgebra E)).toBase (completionModule E) U n)
 
 /-- `τ(π^*n)` is the value of the degree-one homogeneous-section map at the degree-one element
 attached to `n`. -/
@@ -255,7 +241,8 @@ theorem tautologicalSection_eq (U : X.Opens) (n : Γ(completionModule E, U)) :
       (Stacks.Chow.bundlePieces (completionModule E))).ψ 1).val.app (op U)
         ((Scheme.Modules.symmetricAlgebraGen X (completionModule E)).val.app (op U) n) :=
   -- The quasi-coherence proof is left to unification, which reads it off the definiens of
-  -- `tautologicalSection`.
+  -- `tautologicalSection`; spelled out, it differs from the one stored there, and the kernel
+  -- then compares the two sides by evaluating them.
   Stacks.Chow.GenuineChern.tautologicalMap_unitSection (completionModule E) _ U n
 
 /-- The tautological map of the projective completion on a pulled-back section is the section
@@ -433,11 +420,6 @@ instance isFiniteLocallyFree_unitModule (X : Scheme.{u}) :
   Stacks.RelativeSpec.AlgebraSheaf.isFiniteLocallyFree_unitModule X
 
 variable (E) in
-/-- The projection `ℰ ⊕ 𝒪_X ⟶ 𝒪_X` is split by the inclusion of `𝒪_X`, hence an epimorphism. -/
-instance epi_completionSnd : Epi (completionSnd E) :=
-  epi_of_epi_fac (Limits.biprod.inr_snd (X := E) (Y := Stacks.Ample.unitModule X))
-
-variable (E) in
 /-- **The zero section `i : X = 𝐏(𝒪_X) ⟶ P = 𝐏(ℰ ⊕ 𝒪_X)` of the projective completion**: the
 closed immersion of projective bundles `Proj_X(𝒪_X[T]) ⟶ Proj_X(Sym(ℰ)[T])` induced by the
 projection `ℰ ⊕ 𝒪_X ⟶ 𝒪_X`. -/
@@ -603,7 +585,7 @@ theorem mem_chartBasicOpen_or {U : X.Opens} (hU : IsAffineOpen U) {r : ℕ}
   obtain ⟨z, -, rfl⟩ := hx
   have hcov := Proj.iSup_basicOpen_eq_top' ((completionAlgebra E).grading U)
     (fun b : (completionAlgebra E).grading U 1 => (b : (completionAlgebra E).sectionRing U))
-    (fun b => ⟨1, b.property⟩) (by
+    (fun b => ⟨1, b.2⟩) (by
       have hr : Set.range (fun b : (completionAlgebra E).grading U 1 =>
           (b : (completionAlgebra E).sectionRing U)) =
           ((completionAlgebra E).grading U 1 : Set ((completionAlgebra E).sectionRing U)) := by

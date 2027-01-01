@@ -175,7 +175,7 @@ public theorem smulHom_mul (r s : Γ(X, ⊤)) (M : X.Modules) :
     smulHom (r * s) M = smulHom r M ≫ smulHom s M := by
   refine hom_ext_apply fun V x => ?_
   rw [Scheme.Modules.Hom.comp_app]
-  change (smulHom (r * s) M).app V x = (smulHom s M).app V ((smulHom r M).app V x)
+  show (smulHom (r * s) M).app V x = (smulHom s M).app V ((smulHom r M).app V x)
   rw [smulHom_app_apply, smulHom_app_apply, smulHom_app_apply, map_mul, smul_smul, mul_comm]
 
 /-- Multiplication by the unit global function is the identity. -/
@@ -231,7 +231,7 @@ variable {c : ℕ} (f : Fin c → Γ(X, ⊤)) (F : X.Modules)
 /-- The principal intersection of an increasing tuple is contained in each of the principal
 opens it is made of. -/
 private theorem equationsOpen_le_basicOpen {p : ℕ} (s : CechCochains.OrdIndex (I := Fin c) p)
-    (k : Fin (p + 1)) : equationsOpen f p s ≤ X.basicOpen (f (s.val k)) := iInf_le _ k
+    (k : Fin (p + 1)) : equationsOpen f p s ≤ X.basicOpen (f (s.1 k)) := iInf_le _ k
 
 /-- Multiplication by a global function which is invertible on the principal intersection of an
 increasing tuple is invertible on the corresponding direct image. -/
@@ -264,11 +264,11 @@ private def topIndex (n : ℕ) : CechCochains.OrdIndex (I := Fin (n + 1)) n := �
 private theorem topIndex_unique {n : ℕ} (t : CechCochains.OrdIndex (I := Fin (n + 1)) n) :
     t = topIndex n := by
   apply Subtype.ext
-  apply t.property.eq_of_range_eq (strictMono_id : StrictMono (id : Fin (n + 1) → Fin (n + 1)))
-  have hcard : (Set.range t.val).ncard = n + 1 := by
+  apply t.2.eq_of_range_eq (strictMono_id : StrictMono (id : Fin (n + 1) → Fin (n + 1)))
+  have hcard : (Set.range t.1).ncard = n + 1 := by
     rw [Set.ncard_eq_toFinset_card]
-    simp [Finset.card_image_of_injective, t.property.injective]
-  have heq : Set.range t.val = Set.univ := by
+    simp [Finset.card_image_of_injective, t.2.injective]
+  have heq : Set.range t.1 = Set.univ := by
     apply Set.eq_of_subset_of_ncard_le (Set.subset_univ _)
     rw [hcard, Set.ncard_univ]
     simp
@@ -279,7 +279,7 @@ private theorem topIndex_le_basicOpen {n : ℕ} (g : Fin (n + 1) → Γ(X, ⊤))
     (t : CechCochains.OrdIndex (I := Fin (n + 1)) n) (j : Fin (n + 1)) :
     equationsOpen g n t ≤ X.basicOpen (g j) := by
   rw [topIndex_unique t]
-  exact iInf_le (fun k => X.basicOpen (g ((topIndex n).val k))) j
+  exact iInf_le (fun k => X.basicOpen (g ((topIndex n).1 k))) j
 
 /-! ### Restriction of the augmentation -/
 
@@ -296,22 +296,22 @@ private theorem augR_comp_canR {p q : ℕ} (s : CechCochains.OrdIndex (I := Fin 
 /-- Multiplication by the product of the equations of an increasing tuple is invertible on the
 corresponding direct image. -/
 private theorem isIso_smulHom_prodAt {p : ℕ} (s : CechCochains.OrdIndex (I := Fin c) p) :
-    IsIso (smulHom (∏ k, f (s.val k)) (restrictedModule f F p s)) :=
-  isIso_smulHom_prodComp f F s s.val (equationsOpen_le_basicOpen f s)
+    IsIso (smulHom (∏ k, f (s.1 k)) (restrictedModule f F p s)) :=
+  isIso_smulHom_prodComp f F s s.1 (equationsOpen_le_basicOpen f s)
 
 /-- Division of a section by the product of the equations of an increasing tuple, with values in
 the corresponding direct image, where that product is invertible. -/
 private def divFactor {p : ℕ} (s : CechCochains.OrdIndex (I := Fin c) p) :
     F ⟶ restrictedModule f F p s :=
   haveI := isIso_smulHom_prodAt f F s
-  augR f F p s ≫ inv (smulHom (∏ k, f (s.val k)) (restrictedModule f F p s))
+  augR f F p s ≫ inv (smulHom (∏ k, f (s.1 k)) (restrictedModule f F p s))
 
 /-- Multiplying the fraction with the equations of a tuple as denominator by that product gives
 back the restriction of the numerator. -/
 private theorem divFactor_comp_smulHom {p : ℕ} (s : CechCochains.OrdIndex (I := Fin c) p) :
-    divFactor f F s ≫ smulHom (∏ k, f (s.val k)) (restrictedModule f F p s) = augR f F p s := by
+    divFactor f F s ≫ smulHom (∏ k, f (s.1 k)) (restrictedModule f F p s) = augR f F p s := by
   have := isIso_smulHom_prodAt f F s
-  change (augR f F p s ≫ inv (smulHom (∏ k, f (s.val k)) (restrictedModule f F p s))) ≫ _ = _
+  show (augR f F p s ≫ inv (smulHom (∏ k, f (s.1 k)) (restrictedModule f F p s))) ≫ _ = _
   rw [Category.assoc, IsIso.inv_hom_id, Category.comp_id]
 
 /-- **Enlarging the denominator.** Multiplying the fraction with the equations of a tuple `t` as
@@ -319,22 +319,22 @@ denominator by an equation `r` whose product with the equations of a smaller tup
 product for `t` gives the restriction of the fraction belonging to `s`. -/
 private theorem smulHom_comp_divFactor {p q : ℕ} (s : CechCochains.OrdIndex (I := Fin c) p)
     (t : CechCochains.OrdIndex (I := Fin c) q) (h : equationsOpen f q t ≤ equationsOpen f p s)
-    (r : Γ(X, ⊤)) (hiso : IsIso (smulHom (∏ k, f (s.val k)) (restrictedModule f F q t)))
-    (hmul : r * (∏ k, f (s.val k)) = ∏ k, f (t.val k)) :
+    (r : Γ(X, ⊤)) (hiso : IsIso (smulHom (∏ k, f (s.1 k)) (restrictedModule f F q t)))
+    (hmul : r * (∏ k, f (s.1 k)) = ∏ k, f (t.1 k)) :
     smulHom r F ≫ divFactor f F t = divFactor f F s ≫ canR f F s t h := by
   have := hiso
-  rw [← cancel_mono (smulHom (∏ k, f (s.val k)) (restrictedModule f F q t))]
-  calc (smulHom r F ≫ divFactor f F t) ≫ smulHom (∏ k, f (s.val k)) (restrictedModule f F q t)
-      = smulHom r F ≫ (smulHom (∏ k, f (s.val k)) F ≫ divFactor f F t) := by
-        rw [Category.assoc, ← smulHom_naturality (∏ k, f (s.val k)) (divFactor f F t)]
-    _ = smulHom (∏ k, f (t.val k)) F ≫ divFactor f F t := by
+  rw [← cancel_mono (smulHom (∏ k, f (s.1 k)) (restrictedModule f F q t))]
+  calc (smulHom r F ≫ divFactor f F t) ≫ smulHom (∏ k, f (s.1 k)) (restrictedModule f F q t)
+      = smulHom r F ≫ (smulHom (∏ k, f (s.1 k)) F ≫ divFactor f F t) := by
+        rw [Category.assoc, ← smulHom_naturality (∏ k, f (s.1 k)) (divFactor f F t)]
+    _ = smulHom (∏ k, f (t.1 k)) F ≫ divFactor f F t := by
         rw [← Category.assoc, ← smulHom_mul, hmul]
     _ = augR f F q t := by
-        rw [smulHom_naturality (∏ k, f (t.val k)) (divFactor f F t), divFactor_comp_smulHom]
+        rw [smulHom_naturality (∏ k, f (t.1 k)) (divFactor f F t), divFactor_comp_smulHom]
     _ = augR f F p s ≫ canR f F s t h := (augR_comp_canR f F s t h).symm
     _ = (divFactor f F s ≫ canR f F s t h) ≫
-          smulHom (∏ k, f (s.val k)) (restrictedModule f F q t) := by
-        rw [Category.assoc, ← smulHom_naturality (∏ k, f (s.val k)) (canR f F s t h),
+          smulHom (∏ k, f (s.1 k)) (restrictedModule f F q t) := by
+        rw [Category.assoc, ← smulHom_naturality (∏ k, f (s.1 k)) (canR f F s t h),
           ← Category.assoc, divFactor_comp_smulHom]
 
 /-! ### The fraction with the equations as denominator -/
@@ -363,7 +363,7 @@ restriction of `s`. -/
 public theorem fracFactor_comp_smulHom (t : CechCochains.OrdIndex (I := Fin (n + 1)) n) :
     fracFactor f F t ≫ smulHom (∏ i, f i) (restrictedModule f F n t) = augR f F n t := by
   have := isIso_smulHom_equationsProd f F t
-  change (augR f F n t ≫ inv (smulHom (∏ i, f i) (restrictedModule f F n t))) ≫ _ = _
+  show (augR f F n t ≫ inv (smulHom (∏ i, f i) (restrictedModule f F n t))) ≫ _ = _
   rw [Category.assoc, IsIso.inv_hom_id, Category.comp_id]
 
 /-- **The fraction map.** The section `s / (f₁ ⋯ f_c)` of the top term of the extended
@@ -375,7 +375,7 @@ public theorem fracTerm_comp_π (t : CechCochains.OrdIndex (I := Fin (n + 1)) n)
     fracTerm f F ≫
         Pi.π (fun u : CechCochains.OrdIndex (I := Fin (n + 1)) n => restrictedModule f F n u) t =
       fracFactor f F t :=
-  Pi.lift_comp_π _ t
+  Pi.lift_π _ t
 
 /-! ### The fraction class in degree-`c` cohomology -/
 
@@ -386,7 +386,7 @@ private theorem fracFactor_topIndex :
 
 /-- The increasing tuple of all the indices but one. -/
 private def faceIndex {m : ℕ} (j : Fin (m + 2)) : CechCochains.OrdIndex (I := Fin (m + 2)) m :=
-  ⟨(topIndex (m + 1)).val ∘ j.succAbove, CechCochains.strictMono_omit (topIndex (m + 1)).property j⟩
+  ⟨(topIndex (m + 1)).1 ∘ j.succAbove, CechCochains.strictMono_omit (topIndex (m + 1)).2 j⟩
 
 private theorem faceIndex_injective {m : ℕ} {j k : Fin (m + 2)}
     (h : faceIndex j = faceIndex k) : j = k :=
@@ -414,7 +414,7 @@ private theorem exists_descent_succ {m : ℕ} (g : Fin (m + 2) → Γ(X, ⊤)) (
         (Pi.π (fun u : CechCochains.OrdIndex (I := Fin (m + 2)) m => restrictedModule g G m u)
             (faceIndex j) ≫
           canR g G (faceIndex j) (topIndex (m + 1)) (omitLe g (topIndex (m + 1)) j)) :=
-    Pi.lift_comp_π _ _
+    Pi.lift_π _ _
   have hterm : ∀ j : Fin (m + 2),
       (Pi.lift fun s => (if faceIndex i = s then ((-1 : ℤ) ^ (i : ℕ)) else 0) •
           divFactor g G s) ≫ (((-1 : ℤ) ^ (j : ℕ)) •
@@ -425,14 +425,14 @@ private theorem exists_descent_succ {m : ℕ} (g : Fin (m + 2) → Γ(X, ⊤)) (
         (divFactor g G (faceIndex j) ≫
           canR g G (faceIndex j) (topIndex (m + 1)) (omitLe g (topIndex (m + 1)) j))) := by
     intro j
-    rw [Preadditive.comp_zsmul, ← Category.assoc, Pi.lift_comp_π, Preadditive.zsmul_comp]
+    rw [Preadditive.comp_zsmul, ← Category.assoc, Pi.lift_π, Preadditive.zsmul_comp]
   rw [Category.assoc, fracTerm_comp_π, Category.assoc, hsum, Preadditive.comp_sum]
   simp only [hterm]
   rw [Finset.sum_eq_single_of_mem i (Finset.mem_univ i) ?_, ite_eq_left rfl, sign_smul_sign,
     fracFactor_topIndex]
   · refine smulHom_comp_divFactor g G (faceIndex i) (topIndex (m + 1))
       (omitLe g (topIndex (m + 1)) i) (g i) ?_ ?_
-    · exact isIso_smulHom_prodComp g G (topIndex (m + 1)) (faceIndex i).val
+    · exact isIso_smulHom_prodComp g G (topIndex (m + 1)) (faceIndex i).1
         (fun k => topIndex_le_basicOpen g (topIndex (m + 1)) _)
     · exact (Fin.prod_univ_succAbove g i).symm
   · intro j _ hj
@@ -450,7 +450,7 @@ private theorem exists_descent (i : Fin (n + 1)) :
       have key : smulHom (f i) F ≫ fracTerm f F = difZero f F := by
         refine Limits.Pi.hom_ext _ _ fun t => ?_
         rw [Category.assoc, fracTerm_comp_π,
-          show difZero f F ≫ Pi.π _ t = augR f F 0 t from Pi.lift_comp_π _ t,
+          show difZero f F ≫ Pi.π _ t = augR f F 0 t from Pi.lift_π _ t,
           ← fracFactor_comp_smulHom f F t, hi]
         exact smulHom_naturality _ _
       exact ⟨𝟙 F, key.trans (((Category.id_comp (difZero f F)).symm).trans
@@ -489,7 +489,7 @@ differential out of it is the empty product of restrictions. -/
 public theorem d_top_eq_zero : (cplx f F).d c (c + 1) = 0 := by
   have hcontra : ∀ _t : CechCochains.OrdIndex (I := Fin c) c, False := by
     intro t
-    have h := Fintype.card_le_of_injective t.val t.property.injective
+    have h := Fintype.card_le_of_injective t.1 t.2.injective
     simp only [Fintype.card_fin] at h
     omega
   cases c with
@@ -533,7 +533,7 @@ public theorem smulHom_comp_classMap (j : Fin c) :
     rw [← cancel_mono ((cplx f F).iCycles (n + 1)), Category.assoc, fracCycle_comp_iCycles,
       HomologicalComplex.liftCycles_i, fracTermTop_succ]
     exact hW
-  change smulHom (f j) F ≫ (fracCycle f F ≫ (cplx f F).homologyπ (n + 1)) = 0
+  show smulHom (f j) F ≫ (fracCycle f F ≫ (cplx f F).homologyπ (n + 1)) = 0
   rw [← Category.assoc, key]
   exact (cplx f F).liftCycles_homologyπ_eq_zero_of_boundary _ (n + 2)
     ((ComplexShape.up ℕ).next_eq' rfl) W rfl
@@ -550,7 +550,7 @@ public def equationsQuotient : X.Modules := cokernel (equationsMap f F)
 /-- The fraction class kills the image of `(f₁, …, f_c) : ℱ^{⊕c} ⟶ ℱ`. -/
 public theorem equationsMap_comp_classMap : equationsMap f F ≫ classMap f F = 0 := by
   refine Limits.Sigma.hom_ext _ _ fun i => ?_
-  rw [comp_zero, ← Category.assoc, equationsMap, Limits.Sigma.ι_comp_desc]
+  rw [comp_zero, ← Category.assoc, equationsMap, Limits.Sigma.ι_desc]
   exact smulHom_comp_classMap f F i
 
 /-- **The fraction class of a residue class.** The map `ℱ/(f₁, …, f_c)ℱ ⟶ Hᶜ(ℱ^•)` sending the

@@ -134,9 +134,9 @@ theorem properChowPushforward_chowGroupRestrict_add (C : ChowSituation.{u})
   have h₂₁ := chowGroupRestrict_properChowPushforward_of_disjoint C sZ s₂ s₁ m₂ hm₂ m₁ hm₁
     hdisj.symm
   rintro ⟨_ | _⟩
-  · change chowGroupRestrict C sZ s₂ m₂ hm₂ k _ = 0
+  · show chowGroupRestrict C sZ s₂ m₂ hm₂ k _ = 0
     simp [chowGroupRestrict_properChowPushforward_self, h₁₂]
-  · change chowGroupRestrict C sZ s₁ m₁ hm₁ k _ = 0
+  · show chowGroupRestrict C sZ s₁ m₁ hm₁ k _ = 0
     simp [chowGroupRestrict_properChowPushforward_self, h₂₁]
 
 end Stacks.Chow
@@ -201,7 +201,7 @@ theorem codimensionToRationalChow_eq_rationalIncludePart
   · rw [codimensionChowGroup_apply_eq_zero_of_ne hX p α hd', TensorProduct.tmul_zero, map_zero,
       map_zero]
   · have : IsEmpty (dimPart X.obj.hom d).toScheme :=
-      ⟨fun y => hd ((mem_nonemptyDimParts k X.obj.hom).2 ⟨y.val, y.property⟩)⟩
+      ⟨fun y => hd ((mem_nonemptyDimParts k X.obj.hom).2 ⟨y.1, y.2⟩)⟩
     have := subsingleton_chowGroup_of_isEmpty (fieldChowSituation k) (partBase X.obj.hom d)
       ((d : ℤ) - p)
     rw [Subsingleton.elim (α d) 0, TensorProduct.tmul_zero, map_zero, map_zero]
@@ -321,11 +321,11 @@ theorem exists_clopen_split {X : (SmoothProjectiveScheme k).FullSubcategory} [No
   have : IsOpenImmersion ι₂.hom.left := inferInstanceAs (IsOpenImmersion U₂.ι)
   have hcover : ∀ x, x ∈ Set.range ι₁.hom.left ∨ x ∈ Set.range ι₂.hom.left := by
     intro x
-    change x ∈ Set.range U₁.ι ∨ x ∈ Set.range U₂.ι
+    show x ∈ Set.range U₁.ι ∨ x ∈ Set.range U₂.ι
     rw [Scheme.Opens.range_ι, Scheme.Opens.range_ι]
     exact em (x ∈ s)
   have hdisj : Disjoint (Set.range ι₁.hom.left) (Set.range ι₂.hom.left) := by
-    change Disjoint (Set.range U₁.ι) (Set.range U₂.ι)
+    show Disjoint (Set.range U₁.ι) (Set.range U₂.ι)
     rw [Scheme.Opens.range_ι, Scheme.Opens.range_ι]
     exact disjoint_compl_right
   refine ⟨_, _, ι₁, ι₂, SmoothProjectiveScheme.isClosedImmersion_ι hU₁,

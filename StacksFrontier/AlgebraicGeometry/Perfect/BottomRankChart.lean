@@ -49,9 +49,9 @@ theorem isGE_derivedPullback_of_hasTorAmplitude (E : DerivedCategory X.Modules) 
     ((derivedPullback f.toLRSHom.toShHom).obj E).IsGE a := by
   have hE' : Stacks.Cohomology.TorAmplitude.HasTorAmplitude X.toRingedSpace E a (max a b) :=
     fun F i hi => hE F i fun h => hi ⟨h.1, h.2.trans (le_max_right _ _)⟩
-  open Stacks.Cohomology.TorAmplitude.BoundedFlatRepresentative in
   obtain ⟨K, hflat, hzero, ⟨e⟩⟩ :=
-    exists_flat_representative_of_hasTorAmplitude E a (max a b) (le_max_left _ _) hE'
+    Stacks.Cohomology.TorAmplitude.BoundedFlatRepresentative.exists_flat_representative_of_hasTorAmplitude
+      E a (max a b) (le_max_left _ _) hE'
   have hK : RingedSpace.KFlatDerivedPullback.KFlat X.toRingedSpace K :=
     RingedSpace.KFlatDerivedPullback.kFlat_of_boundedAbove_of_flat _ K
       ⟨max a b, (CochainComplex.isStrictlyLE_iff K _).2 fun i hi =>
@@ -163,7 +163,7 @@ def derivedPullbackCompObjIso {R R' : CommRingCat.{u}} (φ : R ⟶ R') (j : Spec
     (derivedPullback (Spec.map φ ≫ j).toLRSHom.toShHom).obj E ≅
       (derivedPullback (Spec.map φ).toLRSHom.toShHom).obj
         ((derivedPullback j.toLRSHom.toShHom).obj E) :=
-  eqToIso (congrArg (fun k : (Spec R').toRingedSpace ⟶ X.toRingedSpace => (derivedPullback k).obj E)
+  eqToIso (congrArg (fun k => (derivedPullback k).obj E)
       (comp_toLRSHom_toShHom (Spec.map φ) j)) ≪≫
     ((Stacks.DerivedPullback.Composition.derivedPullbackCompIsoCanonical
       (Spec.map φ).toLRSHom.toShHom j.toLRSHom.toShHom).app E).symm
@@ -209,20 +209,20 @@ theorem Chart.exists_mem (E : DerivedCategory X.Modules)
   set hPC := Scheme.Modules.isPseudoCoherent_of_isPerfect E hE
   obtain ⟨V, hxV⟩ := TopologicalSpace.Opens.mem_iSup.mp
     ((iSup_affineOpens_eq_top X).ge (Set.mem_univ x))
-  obtain ⟨y, hy⟩ : x ∈ Set.range (V.property.fromSpec).base := by
-    rwa [V.property.range_fromSpec]
-  have : IsOpenImmersion (V.property.fromSpec) := V.property.isOpenImmersion_fromSpec
+  obtain ⟨y, hy⟩ : x ∈ Set.range (V.2.fromSpec).base := by
+    rwa [V.2.range_fromSpec]
+  have : IsOpenImmersion (V.2.fromSpec) := V.2.isOpenImmersion_fromSpec
   have hchartPerf := AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.isPerfect_derivedPullback
-    (V.property.fromSpec).toLRSHom.toShHom E hE
-  have hchartPC := DerivedFibreBetti.isPseudoCoherent_derivedPullback V.property.fromSpec E hPC
+    (V.2.fromSpec).toLRSHom.toShHom E hE
+  have hchartPC := DerivedFibreBetti.isPseudoCoherent_derivedPullback V.2.fromSpec E hPC
   obtain ⟨g, hg, P, b₀, hle, hrank, ⟨eP⟩⟩ :=
-    exists_away_iso_mapDerivedCategory_tilde Γ(X, V.val) _ hchartPerf hchartPC y
-  have hbc (i : ℤ) : DerivedFibreBetti.derivedFiberBetti (Spec Γ(X, V.val))
-      ((derivedPullback (V.property.fromSpec).toLRSHom.toShHom).obj E) hchartPC i y =
+    exists_away_iso_mapDerivedCategory_tilde Γ(X, V.1) _ hchartPerf hchartPC y
+  have hbc (i : ℤ) : DerivedFibreBetti.derivedFiberBetti (Spec Γ(X, V.1))
+      ((derivedPullback (V.2.fromSpec).toLRSHom.toShHom).obj E) hchartPC i y =
       DerivedFibreBetti.derivedFiberBetti X E hPC i x := by
     rw [derivedFiberBetti_derivedPullback_apply, hy]
-  let φ : Γ(X, V.val) ⟶ CommRingCat.of (Localization.Away g) :=
-    CommRingCat.ofHom (algebraMap (Γ(X, V.val) : Type u) (Localization.Away g))
+  let φ : Γ(X, V.1) ⟶ CommRingCat.of (Localization.Away g) :=
+    CommRingCat.ofHom (algebraMap (Γ(X, V.1) : Type u) (Localization.Away g))
   have : IsOpenImmersion (Spec.map φ) := Scheme.isOpenImmersion_SpecMap_localizationAway g
   have hrank' (i : ℤ) : Nonempty (P.X i ≃ₗ[Localization.Away g]
       (Fin (DerivedFibreBetti.derivedFiberBetti X E hPC i x) → Localization.Away g)) := by
@@ -230,7 +230,7 @@ theorem Chart.exists_mem (E : DerivedCategory X.Modules)
     exact ⟨e.trans (LinearEquiv.funCongrLeft _ _ (finCongr (hbc i)).symm)⟩
   let c : Chart E a :=
     { R := CommRingCat.of (Localization.Away g)
-      ι := Spec.map φ ≫ V.property.fromSpec
+      ι := Spec.map φ ≫ V.2.fromSpec
       isOpenImmersion := IsOpenImmersion.comp _ _
       P := P
       b := b₀
@@ -239,13 +239,13 @@ theorem Chart.exists_mem (E : DerivedCategory X.Modules)
       isStrictlyLE := hle
       free := fun i => Module.Free.of_equiv (hrank' i).some.symm
       finite := fun i => Module.Finite.equiv (hrank' i).some.symm
-      iso := derivedPullbackCompObjIso φ V.property.fromSpec E ≪≫ eP }
+      iso := derivedPullbackCompObjIso φ V.2.fromSpec E ≪≫ eP }
   obtain ⟨z, hz⟩ : y ∈ Set.range (Spec.map φ).base := by
     have hb : y ∈ PrimeSpectrum.basicOpen g := hg
-    rwa [← Scheme.Hom.opensRange_localizationAway (R := Γ(X, V.val)) g] at hb
+    rwa [← Scheme.Hom.opensRange_localizationAway (R := Γ(X, V.1)) g] at hb
   refine ⟨c, z, ?_, hrank'⟩
   have hz' : (Spec.map φ) z = y := hz
-  change (Spec.map φ ≫ V.property.fromSpec) z = x
+  change (Spec.map φ ≫ V.2.fromSpec) z = x
   simpa only [Scheme.Hom.comp_apply, hz'] using hy
 
 /-! ### The bottom cohomology on a chart -/
@@ -368,14 +368,13 @@ theorem isFiniteLocallyFreeOfRank_of_forall_exists_openImmersion {Y : Scheme.{u}
 
 /-- Finite local freeness of rank `r` can be checked on the affine opens. -/
 private theorem isFiniteLocallyFreeOfRank_of_forall_affineOpens {Y : Scheme.{u}} (G : Y.Modules)
-    (r : ℕ) (h : ∀ V : Y.affineOpens, haveI := V.property.isOpenImmersion_fromSpec
-      Scheme.Modules.IsFiniteLocallyFreeOfRank (G.restrict V.property.fromSpec) r) :
+    (r : ℕ) (h : ∀ V : Y.affineOpens, haveI := V.2.isOpenImmersion_fromSpec
+      Scheme.Modules.IsFiniteLocallyFreeOfRank (G.restrict V.2.fromSpec) r) :
     Scheme.Modules.IsFiniteLocallyFreeOfRank G r := by
   refine isFiniteLocallyFreeOfRank_of_forall_exists_openImmersion G r fun y => ?_
   obtain ⟨V, hyV⟩ := TopologicalSpace.Opens.mem_iSup.mp
     ((iSup_affineOpens_eq_top Y).ge (Set.mem_univ y))
-  exact ⟨_, V.property.fromSpec, V.property.isOpenImmersion_fromSpec,
-      by rwa [V.property.range_fromSpec], h V⟩
+  exact ⟨_, V.2.fromSpec, V.2.isOpenImmersion_fromSpec, by rwa [V.2.range_fromSpec], h V⟩
 
 /-! ### The dual cokernel sheaf of a chart -/
 
@@ -430,31 +429,30 @@ the affine opens `Spec S` of `T`: the bottom cohomology there must be locally fr
 the kernels of the base changes to the residue fields must have dimension at most `r`. -/
 private theorem isFiniteLocallyFreeOfRank_pullback_dualCoker_of_forall_affineOpens {T : Scheme.{u}}
     (t : T ⟶ Spec c.R) (r : ℕ)
-    (hker : ∀ (V : T.affineOpens) [IsOpenImmersion V.property.fromSpec],
-      Scheme.Modules.IsFiniteLocallyFreeOfRank
-          (pullbackHomology E a (V.property.fromSpec ≫ t ≫ c.ι)) r)
-    (hfib : ∀ (V : T.affineOpens) (p : Ideal Γ(T, V.val)) [p.IsMaximal],
-      letI := (Spec.preimage (V.property.fromSpec ≫ t) ≫
-        CommRingCat.ofHom (algebraMap Γ(T, V.val) p.ResidueField)).hom.toAlgebra
+    (hker : ∀ (V : T.affineOpens) [IsOpenImmersion V.2.fromSpec],
+      Scheme.Modules.IsFiniteLocallyFreeOfRank (pullbackHomology E a (V.2.fromSpec ≫ t ≫ c.ι)) r)
+    (hfib : ∀ (V : T.affineOpens) (p : Ideal Γ(T, V.1)) [p.IsMaximal],
+      letI := (Spec.preimage (V.2.fromSpec ≫ t) ≫
+        CommRingCat.ofHom (algebraMap Γ(T, V.1) p.ResidueField)).hom.toAlgebra
       Module.finrank p.ResidueField (LinearMap.ker (c.d.hom.baseChange p.ResidueField)) ≤ r) :
     SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
       ((Scheme.Modules.pullback t).obj c.dualCoker) r := by
   rw [← Scheme.Modules.isFiniteLocallyFreeOfRank_iff]
   refine isFiniteLocallyFreeOfRank_of_forall_affineOpens _ r fun V => ?_
-  have : IsOpenImmersion V.property.fromSpec := V.property.isOpenImmersion_fromSpec
-  set φ := Spec.preimage (V.property.fromSpec ≫ t)
+  have : IsOpenImmersion V.2.fromSpec := V.2.isOpenImmersion_fromSpec
+  set φ := Spec.preimage (V.2.fromSpec ≫ t)
   refine Scheme.Modules.IsFiniteLocallyFreeOfRank.of_iso
-    (((Scheme.Modules.restrictFunctorIsoPullback V.property.fromSpec).app _) ≪≫
-      c.pullbackDualCokerIso V.property.fromSpec t).symm ?_
+    (((Scheme.Modules.restrictFunctorIsoPullback V.2.fromSpec).app _) ≪≫
+      c.pullbackDualCokerIso V.2.fromSpec t).symm ?_
   rw [c.isFiniteLocallyFreeOfRank_pullback_dualCoker_iff φ r]
   let := φ.hom.toAlgebra
   refine LinearMap.isFiniteLocallyFreeOfRank_baseChange_dualCoker _ c.d.hom ?_ fun p _ => ?_
-  · have hmor : Spec.map φ ≫ c.ι = V.property.fromSpec ≫ t ≫ c.ι := by
+  · have hmor : Spec.map φ ≫ c.ι = V.2.fromSpec ≫ t ≫ c.ι := by
       rw [Spec.map_preimage, Category.assoc]
     have := hker V
     rw [← hmor] at this
     exact (c.isFiniteLocallyFreeOfRank_pullbackHomology_iff φ r).1 this
-  · have hinst : (φ ≫ CommRingCat.ofHom (algebraMap Γ(T, V.val) p.ResidueField)).hom.toAlgebra =
+  · have hinst : (φ ≫ CommRingCat.ofHom (algebraMap Γ(T, V.1) p.ResidueField)).hom.toAlgebra =
         (inferInstance : Algebra c.R p.ResidueField) :=
       Algebra.algebra_ext _ _ fun _ => rfl
     have := hfib V p
@@ -469,15 +467,15 @@ private theorem isFiniteLocallyFreeOfRank_pullback_dualCoker_of_isUniversallyFre
     SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
       ((Scheme.Modules.pullback t).obj c.dualCoker) r := by
   refine c.isFiniteLocallyFreeOfRank_pullback_dualCoker_of_forall_affineOpens t r
-    (fun V _ => (Scheme.Modules.isFiniteLocallyFreeOfRank_iff _ r).2 (hF _ V.property.fromSpec))
+    (fun V _ => (Scheme.Modules.isFiniteLocallyFreeOfRank_iff _ r).2 (hF _ V.2.fromSpec))
     fun V p _ => ?_
-  set φ := Spec.preimage (V.property.fromSpec ≫ t)
-  let ψ : Γ(T, V.val) ⟶ CommRingCat.of p.ResidueField :=
-    CommRingCat.ofHom (algebraMap Γ(T, V.val) p.ResidueField)
-  have hmor : Spec.map (φ ≫ ψ) ≫ c.ι = (Spec.map ψ ≫ V.property.fromSpec) ≫ t ≫ c.ι := by
+  set φ := Spec.preimage (V.2.fromSpec ≫ t)
+  let ψ : Γ(T, V.1) ⟶ CommRingCat.of p.ResidueField :=
+    CommRingCat.ofHom (algebraMap Γ(T, V.1) p.ResidueField)
+  have hmor : Spec.map (φ ≫ ψ) ≫ c.ι = (Spec.map ψ ≫ V.2.fromSpec) ≫ t ≫ c.ι := by
     rw [Spec.map_comp, Spec.map_preimage]
     simp only [Category.assoc]
-  have := hF _ (Spec.map ψ ≫ V.property.fromSpec)
+  have := hF _ (Spec.map ψ ≫ V.2.fromSpec)
   rw [← hmor, ← Scheme.Modules.isFiniteLocallyFreeOfRank_iff] at this
   exact (Module.IsFiniteLocallyFreeOfRank.finite_and_finrank_eq
     ((c.isFiniteLocallyFreeOfRank_pullbackHomology_iff (φ ≫ ψ) r).1 this)).2.le
@@ -492,11 +490,11 @@ private theorem isUniversallyFreeBottom_comp_of_isFiniteLocallyFreeOfRank {T : S
   intro Y' g
   rw [← Scheme.Modules.isFiniteLocallyFreeOfRank_iff]
   refine isFiniteLocallyFreeOfRank_of_forall_affineOpens _ r fun V => ?_
-  have : IsOpenImmersion V.property.fromSpec := V.property.isOpenImmersion_fromSpec
+  have : IsOpenImmersion V.2.fromSpec := V.2.isOpenImmersion_fromSpec
   refine Scheme.Modules.IsFiniteLocallyFreeOfRank.of_iso
-    (pullbackHomologyRestrictIso E a V.property.fromSpec (g ≫ t ≫ c.ι)) ?_
-  set φ := Spec.preimage ((V.property.fromSpec ≫ g) ≫ t)
-  have hmor : V.property.fromSpec ≫ g ≫ t ≫ c.ι = Spec.map φ ≫ c.ι := by
+    (pullbackHomologyRestrictIso E a V.2.fromSpec (g ≫ t ≫ c.ι)) ?_
+  set φ := Spec.preimage ((V.2.fromSpec ≫ g) ≫ t)
+  have hmor : V.2.fromSpec ≫ g ≫ t ≫ c.ι = Spec.map φ ≫ c.ι := by
     rw [Spec.map_preimage]
     simp only [Category.assoc]
   rw [hmor, c.isFiniteLocallyFreeOfRank_pullbackHomology_iff φ r]
@@ -504,12 +502,12 @@ private theorem isUniversallyFreeBottom_comp_of_isFiniteLocallyFreeOfRank {T : S
   refine LinearMap.isFiniteLocallyFreeOfRank_ker_baseChange _ c.d.hom ?_
   rw [← c.isFiniteLocallyFreeOfRank_pullback_dualCoker_iff φ r]
   have hpb : SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
-      ((Scheme.Modules.pullback (V.property.fromSpec ≫ g)).obj
+      ((Scheme.Modules.pullback (V.2.fromSpec ≫ g)).obj
         ((Scheme.Modules.pullback t).obj c.dualCoker)) r :=
-    Grassmannian.isFiniteLocallyFreeOfRank_pullback (V.property.fromSpec ≫ g).base
-      (V.property.fromSpec ≫ g).toRingCatSheafHom _ r h
+    Grassmannian.isFiniteLocallyFreeOfRank_pullback (V.2.fromSpec ≫ g).base
+      (V.2.fromSpec ≫ g).toRingCatSheafHom _ r h
   rw [← Scheme.Modules.isFiniteLocallyFreeOfRank_iff] at hpb
-  exact hpb.of_iso (c.pullbackDualCokerIso (V.property.fromSpec ≫ g) t)
+  exact hpb.of_iso (c.pullbackDualCokerIso (V.2.fromSpec ≫ g) t)
 
 /-- **The universal bottom rank condition on a chart is local freeness of the pulled back dual
 cokernel.** A morphism `t : T ⟶ Spec R` into a chart is universally of bottom rank `r` after
@@ -618,11 +616,11 @@ theorem isFiniteLocallyFreeOfRank_pullback_dualCoker_of_isGeneratedByNear {T : S
       ((Scheme.Modules.pullback t).obj c.dualCoker) r := by
   rw [← Scheme.Modules.isFiniteLocallyFreeOfRank_iff] at h
   refine c.isFiniteLocallyFreeOfRank_pullback_dualCoker_of_forall_affineOpens t r
-    (fun V _ => (h.restrict V.property.fromSpec).of_iso
-      (pullbackHomologyRestrictIso E a V.property.fromSpec _).symm) fun V p _ => ?_
-  set φ := Spec.preimage (V.property.fromSpec ≫ t)
-  let ψ : Γ(T, V.val) ⟶ CommRingCat.of p.ResidueField :=
-    CommRingCat.ofHom (algebraMap Γ(T, V.val) p.ResidueField)
+    (fun V _ => (h.restrict V.2.fromSpec).of_iso
+      (pullbackHomologyRestrictIso E a V.2.fromSpec _).symm) fun V p _ => ?_
+  set φ := Spec.preimage (V.2.fromSpec ≫ t)
+  let ψ : Γ(T, V.1) ⟶ CommRingCat.of p.ResidueField :=
+    CommRingCat.ofHom (algebraMap Γ(T, V.1) p.ResidueField)
   let pt : Spec (CommRingCat.of p.ResidueField) := IsLocalRing.closedPoint p.ResidueField
   have hf' : Module.finrank p.ResidueField
       ((moduleSpecΓFunctor (R := CommRingCat.of p.ResidueField)).obj

@@ -37,15 +37,6 @@ an isomorphism.
 * [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasBinaryProducts
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -71,7 +62,7 @@ theorem isEtaleChart_mk_inv : IsEtaleChart B S hS V (CostructuredArrow.mk e.inv)
     rwa [h.isoIsPullback_hom_snd _ _ h'] at h2
   have _ : IsIso snd := isIso_of_reflects_iso snd yoneda
   have _ : IsIso ((BigFppfOver.toScheme B S hS).map snd) := inferInstance
-  change Etale ((BigFppfOver.toScheme B S hS).map snd)
+  show Etale ((BigFppfOver.toScheme B S hS).map snd)
   infer_instance
 
 /-- The chart of an algebraic space `V` given by an isomorphism `e : V ≅ yoneda.obj T₀`, with
@@ -173,7 +164,7 @@ theorem nonempty_isColimit_finiteTypeQuasicoherentSubobjectCocone_of_isAffineSpa
     Nonempty (IsColimit (finiteTypeQuasicoherentSubobjectCocone B S hS V hV H)) := by
   classical
   have hes : EssentiallySmall.{u} (smallEtaleRingedSite B S hS V hV).C := by
-    change EssentiallySmall.{u} (SmallEtale B S hS V)
+    show EssentiallySmall.{u} (SmallEtale B S hS V)
     infer_instance
   have hgr : IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS V hV) :=
     SheafOfModules.isGrothendieckAbelian_of_essentiallySmall _
@@ -196,7 +187,7 @@ theorem nonempty_isColimit_finiteTypeQuasicoherentSubobjectCocone_of_isAffineSpa
       (1 : (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS V hV).O).obj.obj
         (op W)), ?_⟩
     rw [← isoChartSectionHom_app_one B S hS hV e H n W]
-    change (((factorThruImageSubobject u ≫ Subobject.ofLE _ _ hle) ≫ T.arrow).val.app (op W)) _ = _
+    show (((factorThruImageSubobject u ≫ Subobject.ofLE _ _ hle) ≫ T.arrow).val.app (op W)) _ = _
     rw [← hfac]
   have hepi : Epi T.arrow := by
     refine Stacks.SheafOfModules.EpiMono.epi_of_isLocallySurjective T.arrow ⟨fun {W} s => ?_⟩
@@ -206,13 +197,14 @@ theorem nonempty_isColimit_finiteTypeQuasicoherentSubobjectCocone_of_isAffineSpa
     obtain ⟨O, a, rfl⟩ := (Sieve.mem_ofArrows_iff _ _ _).1 hg
     refine (Presheaf.imageSieve _ s).downward_closed ?_ a
     have hW'aff := isAffine_chartScheme_openChart B S hS V W O.down
-    let f := toIsoChart B S hS e (openChart B S hS V W O.down.val)
+    let f := toIsoChart B S hS e (openChart B S hS V W O.down.1)
     have hsurj := (hcart _ _ (isAffine_isoChart B S hS e hT₀) hW'aff f).2
-    obtain ⟨x, hx⟩ := hsurj (H.val.map (openChartInclusion B S hS V W O.down.val).op s)
+    obtain ⟨x, hx⟩ := hsurj (H.val.map (openChartInclusion B S hS V W O.down.1).op s)
     have key : ∀ y, sectionsBaseChange H f y ∈
-        LinearMap.range (T.arrow.val.app (op (openChart B S hS V W O.down.val))).hom := by
+        LinearMap.range (T.arrow.val.app (op (openChart B S hS V W O.down.1))).hom := by
       intro y
-      induction y using TensorProduct.inductionOn with
+      induction y using TensorProduct.induction_on with
+      | zero => rw [map_zero]; exact Submodule.zero_mem _
       | tmul b n =>
         rw [chartBaseChange_tmul]
         exact Submodule.smul_mem _ b (hgen _ n)

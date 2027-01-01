@@ -548,7 +548,6 @@ def transitionLegIso {β α : E} (hβα : W β ≤ W α) (h : β ≤ α) :
       DerivedCategory.Q.obj (I β) :=
   glueingComplexTransitionIso W F I hsupp hqi hβα h
 
-omit [Nonempty E] in
 /-- The inverse of `transitionLegIso` is the class of the transpose, along extension by zero,
 of the transition map `F.map h.hom` of the system. -/
 theorem transitionLegIso_inv {β α : E} (hβα : W β ≤ W α) (h : β ≤ α) :
@@ -693,9 +692,9 @@ def belowSystem (α : E)
     (r : ∀ γ : E, γ < α → ∀ β : E, β ≤ γ → (stageComplex W I β ⟶ stageComplex W I γ))
     (hr : Transfinite.IsGoodBelow (IsStageTransition S W hmono K rho I hK) r) :
     Set.Iio α ⥤ CochainComplex (SheafOfModules.{u} (underlyingRingSheaf X)) ℤ :=
-  Transfinite.ofSystem (fun b : Set.Iio α => stageComplex W I b.val)
-    (fun b c h => r c.val c.property b.val h) (fun b => hr.2.1 b.val b.property)
-    (fun b c d h₁ h₂ => hr.2.2 b.val c.val d.val h₁ h₂ d.property)
+  Transfinite.ofSystem (fun b : Set.Iio α => stageComplex W I b.1)
+    (fun b c h => r c.1 c.2 b.1 h) (fun b => hr.2.1 b.1 b.2)
+    (fun b c d h₁ h₂ => hr.2.2 b.1 c.1 d.1 h₁ h₂ d.2)
 
 omit [WellFoundedLT E] in
 /-- Each transition map of `belowSystem` restricts to a quasi-isomorphism on the smaller stage. -/
@@ -703,9 +702,9 @@ theorem belowSystem_quasiIso (α : E)
     (r : ∀ γ : E, γ < α → ∀ β : E, β ≤ γ → (stageComplex W I β ⟶ stageComplex W I γ))
     (hr : Transfinite.IsGoodBelow (IsStageTransition S W hmono K rho I hK) r)
     (b c : Set.Iio α) (h : b ≤ c) :
-    QuasiIso (((jStar (W b.val) (underlyingRingSheaf X)).mapHomologicalComplex
+    QuasiIso (((jStar (W b.1) (underlyingRingSheaf X)).mapHomologicalComplex
       (ComplexShape.up ℤ)).map ((belowSystem S W hmono K rho I hK α r hr).map h.hom)) :=
-  (hr.1 b.val c.val h c.property).1
+  (hr.1 b.1 c.1 h c.2).1
 
 /-- The prescribed object at `α`, restricted to the union of the stages below `α`, with its
 identifications with the earlier prescribed objects. -/
@@ -760,9 +759,9 @@ def belowSupportIso (α : E) [Nonempty (Set.Iio α)]
     ((jShriek (stageSup W α) (underlyingRingSheaf X)).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj (belowComplex S W hmono K rho I hK α r hr) ≅
       colimit (belowSystem S W hmono K rho I hK α r hr) :=
-  glueingComplexSupportIso (stageSup W α) (fun b : Set.Iio α => W b.val)
-    (belowSystem S W hmono K rho I hK α r hr) (fun b => I b.val) (fun _ => Iso.refl _)
-    (fun b => le_stageSup W b.property)
+  glueingComplexSupportIso (stageSup W α) (fun b : Set.Iio α => W b.1)
+    (belowSystem S W hmono K rho I hK α r hr) (fun b => I b.1) (fun _ => Iso.refl _)
+    (fun b => le_stageSup W b.2)
 
 /-- The identifications of the restrictions of the glued complex of the stages below `α` with
 the prescribed objects. -/
@@ -774,10 +773,10 @@ def belowLegIso (α : E) [Nonempty (Set.Iio α)]
         (DerivedCategory.Q.obj (belowComplex S W hmono K rho I hK α r hr)) ≅ K b :=
   (restrictionFactorsIso S (W b) (stageSup W α) (le_stageSup W hb)
       (belowComplex S W hmono K rho I hK α r hr) ≪≫
-    glueingLegIso (stageSup W α) (fun b : Set.Iio α => W b.val)
-      (belowSystem S W hmono K rho I hK α r hr) (fun b => I b.val) (fun _ => Iso.refl _)
+    glueingLegIso (stageSup W α) (fun b : Set.Iio α => W b.1)
+      (belowSystem S W hmono K rho I hK α r hr) (fun b => I b.1) (fun _ => Iso.refl _)
       (belowSupportIso S W hmono K rho I hK α r hr)
-      (belowSystem_quasiIso S W hmono K rho I hK α r hr) (fun b => le_stageSup W b.property)
+      (belowSystem_quasiIso S W hmono K rho I hK α r hr) (fun b => le_stageSup W b.2)
         ⟨b, Set.mem_Iio.mpr hb⟩) ≪≫
     hK b
 
@@ -791,15 +790,15 @@ theorem isCompatibleBelow_belowLegIso (α : E) [Nonempty (Set.Iio α)]
       (DerivedCategory.Q.obj (belowComplex S W hmono K rho I hK α r hr))
       (belowLegIso S W hmono K rho I hK α r hr) := by
   intro γ β hγβ hβ
-  have hc := glueing_compatibility_of_iso_over (stageSup W α) (fun b : Set.Iio α => W b.val)
-    (belowSystem S W hmono K rho I hK α r hr) (fun b => I b.val) (fun b => Iso.refl _)
+  have hc := glueing_compatibility_of_iso_over (stageSup W α) (fun b : Set.Iio α => W b.1)
+    (belowSystem S W hmono K rho I hK α r hr) (fun b => I b.1) (fun b => Iso.refl _)
     (belowSupportIso S W hmono K rho I hK α r hr)
-    (belowSystem_quasiIso S W hmono K rho I hK α r hr) (fun b => le_stageSup W b.property) S
-    (fun b => K b.val) (fun b => hK b.val) (hmono γ β hγβ.le)
+    (belowSystem_quasiIso S W hmono K rho I hK α r hr) (fun b => le_stageSup W b.2) S
+    (fun b => K b.1) (fun b => hK b.1) (hmono γ β hγβ.le)
     (show (⟨γ, Set.mem_Iio.mpr (hγβ.trans hβ)⟩ : Set.Iio α) ≤ ⟨β, Set.mem_Iio.mpr hβ⟩ from hγβ.le)
-  have hrho := glueingTransitionIso_eq_rho S (fun b : Set.Iio α => W b.val)
-    (fun b c h => hmono b.val c.val h) (fun b => K b.val) (fun b c h => rho b.val c.val h)
-    (fun b => I b.val) (fun b => hK b.val) (belowSystem S W hmono K rho I hK α r hr)
+  have hrho := glueingTransitionIso_eq_rho S (fun b : Set.Iio α => W b.1)
+    (fun b c h => hmono b.1 c.1 h) (fun b => K b.1) (fun b c h => rho b.1 c.1 h)
+    (fun b => I b.1) (fun b => hK b.1) (belowSystem S W hmono K rho I hK α r hr)
     (fun b => Iso.refl _) (belowSystem_quasiIso S W hmono K rho I hK α r hr)
     (show (⟨γ, Set.mem_Iio.mpr (hγβ.trans hβ)⟩ : Set.Iio α) < ⟨β, Set.mem_Iio.mpr hβ⟩ from hγβ) (by
       simp only [Iso.refl_inv, Iso.refl_hom]
@@ -852,10 +851,10 @@ theorem stageTranspose_below_eq (α : E) [Nonempty (Set.Iio α)]
         (belowSupportIso S W hmono K rho I hK α r hr).inv ≫ s)) =
       stageTarget S W hmono K rho I hK hb := by
   have hOα : stageSup W α ≤ W α := iSup₂_le fun β hβ => hmono β α hβ.le
-  have h1 := Q_map_homEquiv_colimit_ι_comp (stageSup W α) (W α) hOα (fun b : Set.Iio α => W b.val)
-    (belowSystem S W hmono K rho I hK α r hr) (fun b => I b.val) (fun b => Iso.refl _)
+  have h1 := Q_map_homEquiv_colimit_ι_comp (stageSup W α) (W α) hOα (fun b : Set.Iio α => W b.1)
+    (belowSystem S W hmono K rho I hK α r hr) (fun b => I b.1) (fun b => Iso.refl _)
     (belowSupportIso S W hmono K rho I hK α r hr)
-    (belowSystem_quasiIso S W hmono K rho I hK α r hr) (fun b => le_stageSup W b.property) (I α) S s
+    (belowSystem_quasiIso S W hmono K rho I hK α r hr) (fun b => le_stageSup W b.2) (I α) S s
     ⟨b, Set.mem_Iio.mpr hb⟩
   simp only [Iso.refl_inv] at h1
   rw [hs] at h1
@@ -1039,7 +1038,7 @@ theorem isCompatiblePair_extendIso {a α : E} (ha : a ≤ α) (h₂ : W α ≤ W
     (σa : (S.restriction (W a) ⊤ le_top).obj G ≅ K a) (hlt : a < α) :
     IsCompatiblePair S W hmono K rho G hlt σa (extendIso S W hmono K rho G ha h₂ σa) := by
   unfold IsCompatiblePair
-  rw [extendIso, dite_eq_right hlt.ne, restriction_map_isoOfRestrictionObjIso_hom]
+  rw [extendIso, dif_neg hlt.ne, restriction_map_isoOfRestrictionObjIso_hom]
   simp
 
 omit [WellFoundedLT E] in
@@ -1051,7 +1050,7 @@ theorem isCompatiblePair_extendIso_right_iff {x a α : E} (ha : a ≤ α) (h₂ 
     IsCompatiblePair S W hmono K rho G (heq ▸ hx) sx (extendIso S W hmono K rho G ha h₂ σa) ↔
       IsCompatiblePair S W hmono K rho G hx sx σa := by
   subst heq
-  rw [extendIso, dite_eq_left rfl]
+  rw [extendIso, dif_pos rfl]
 
 omit [WellFoundedLT E] in
 /-- When `a = β`, `extendIso` of `σa` is compatible with an identification at `z` if and only if
@@ -1062,7 +1061,7 @@ theorem isCompatiblePair_extendIso_left_iff {a β z : E} (ha : a ≤ β) (h₂ :
     IsCompatiblePair S W hmono K rho G (heq ▸ hz) (extendIso S W hmono K rho G ha h₂ σa) sz ↔
       IsCompatiblePair S W hmono K rho G hz σa sz := by
   subst heq
-  rw [extendIso, dite_eq_left rfl]
+  rw [extendIso, dif_pos rfl]
 
 end IndexUniverse
 
@@ -1093,9 +1092,9 @@ include hcocycle in
 identification at the least stage attaining an open `V ≤ W α` is compatible with
 `rangeExtendIso` at `α`. -/
 theorem isCompatiblePair_range_rangeExtendIso
-    (h0 : ∀ (V' V : ↥(Set.range W)) (h : V'.val < V.val),
+    (h0 : ∀ (V' V : ↥(Set.range W)) (h : V'.1 < V.1),
       IsCompatiblePair S W hmono K rho G (leastIndex_strictMono hmono h) (σ₀ V') (σ₀ V))
-    (α : E) (V : ↥(Set.range W)) (hV : V.val ≤ W α) (hl : leastIndex W V < α) :
+    (α : E) (V : ↥(Set.range W)) (hV : V.1 ≤ W α) (hl : leastIndex W V < α) :
     IsCompatiblePair S W hmono K rho G hl (σ₀ V) (rangeExtendIso S W hmono K rho G σ₀ α) := by
   have hle : leastIndex W V ≤ leastIndex W ⟨W α, α, rfl⟩ :=
     leastIndex_monotone hmono (V := V) (U := ⟨W α, α, rfl⟩) hV
@@ -1104,7 +1103,7 @@ theorem isCompatiblePair_range_rangeExtendIso
       rw [← apply_leastIndex W V, heq, apply_leastIndex W ⟨W α, α, rfl⟩])
     subst hV'
     exact isCompatiblePair_extendIso S W hmono K rho G _ _ _ hl
-  · have hVlt : V.val < (⟨W α, α, rfl⟩ : ↥(Set.range W)).val := by
+  · have hVlt : V.1 < (⟨W α, α, rfl⟩ : ↥(Set.range W)).1 := by
       have := apply_lt_of_lt_leastIndex hmono ⟨W α, α, rfl⟩ hlt
       rwa [apply_leastIndex W V] at this
     have h01 := h0 V ⟨W α, α, rfl⟩ hVlt
@@ -1118,7 +1117,7 @@ include hcocycle in
 /-- If the identifications `σ₀` at the least stages are pairwise compatible, then the
 identifications `rangeExtendIso` at any two stages `β < α` are compatible. -/
 theorem isCompatiblePair_rangeExtendIso
-    (h0 : ∀ (V' V : ↥(Set.range W)) (h : V'.val < V.val),
+    (h0 : ∀ (V' V : ↥(Set.range W)) (h : V'.1 < V.1),
       IsCompatiblePair S W hmono K rho G (leastIndex_strictMono hmono h) (σ₀ V') (σ₀ V))
     {β α : E} (h : β < α) :
     IsCompatiblePair S W hmono K rho G h (rangeExtendIso S W hmono K rho G σ₀ β)
@@ -1141,7 +1140,7 @@ sets in an arbitrary universe. -/
 theorem gluesAlongWellOrderedCover (S : LocallyGiven X) : GluesAlongWellOrderedCover.{v} S := by
   intro E _ _ W hmono hlimit hcover K hExt rho hcocycle
   let : LinearOrder ↥(Set.range W) := rangeLinearOrder hmono
-  have : WellFoundedLT ↥(Set.range W) := wellFounded_lt_range hmono
+  have : WellFoundedLT ↥(Set.range W) := ⟨wellFounded_lt_range hmono⟩
   obtain ⟨G, σ₀, hσ₀⟩ := exists_glueing_of_wellOrderedCover_of_gluesAlong S
     (gluesAlongWellOrderedCover_sameUniverse S) ↥(Set.range W) (fun V => W (leastIndex W V))
     (fun V V' h _ => hmono _ _ (leastIndex_strictMono hmono h))

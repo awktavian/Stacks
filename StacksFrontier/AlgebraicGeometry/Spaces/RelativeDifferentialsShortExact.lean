@@ -62,7 +62,7 @@ theorem formallySmooth_stalkMap_of_formallySmoothAffineLocally {k : X' ⟶ Y'}
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, -⟩ :=
     Y'.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (k.base x)) isOpen_univ
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
-    X'.isBasis_affineOpens.exists_subset_of_mem_open hxU (U.is_open'.preimage k.base.hom.continuous)
+    X'.isBasis_affineOpens.exists_subset_of_mem_open hxU (U.2.preimage k.base.hom.continuous)
   have hVU' : V ≤ k ⁻¹ᵁ U := hVU
   have happ : (k.appLE U V hVU').hom.FormallySmooth :=
     (Stacks.Smooth.formallySmoothAffineLocally_iff_appLE k).mp hk ⟨U, hU⟩ ⟨V, hV⟩ hVU'
@@ -116,7 +116,7 @@ theorem relativeDifferentialsMap_mono_of_formallySmoothAffineLocally (k : X' ⟶
     formallySmooth_stalkMap_of_formallySmoothAffineLocally hk x
   obtain ⟨e, -, hbridge⟩ := exists_relativeDifferentialsPullbackStalkEquiv k l x
   rw [AddCommGrpCat.mono_iff_injective]
-  change Function.Injective (Stacks.Sheafify.ModuleStalkTensor.stalkLinearMapOfHom
+  show Function.Injective (Stacks.Sheafify.ModuleStalkTensor.stalkLinearMapOfHom
     X'.sheaf.presheaf x
     (relativeDifferentialsMap k l (k ≫ l) (𝟙 Z') (Category.comp_id (k ≫ l)).symm).val)
   intro z₁ z₂ hz
@@ -148,8 +148,8 @@ It is a statement about a *map* and not about objects, so it is not a restatemen
 `AlgebraicGeometry.Space.SchemeDifferentialsComparison`, the canonical form of Stacks 04CS in
 this tree, and does not follow from it; the module docstring says why. -/
 abbrev PullbackDifferentialsMapChartComparison (f : X ⟶ Y) (g : Y ⟶ Z) : Prop :=
-  ∀ (U V W : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.obj) (b : yoneda.obj V ⟶ Y.obj)
-      (c : yoneda.obj W ⟶ Z.obj) (ψ : U ⟶ V) (χ : V ⟶ W),
+  ∀ (U V W : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.1) (b : yoneda.obj V ⟶ Y.1)
+      (c : yoneda.obj W ⟶ Z.1) (ψ : U ⟶ V) (χ : V ⟶ W),
     (MorphismProperty.inverseImage (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf a →
     (MorphismProperty.inverseImage (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
@@ -171,8 +171,8 @@ abbrev PullbackDifferentialsMapChartComparison (f : X ⟶ Y) (g : Y ⟶ Z) : Pro
 scheme charts whose chart of the first source is surjective.**  An atlas of `B` is lifted along
 `g` and the resulting chart of `Y` is lifted along `f`, both by Stacks 02X1. -/
 theorem exists_etale_chart_diagram (f : X ⟶ Y) (g : Y ⟶ Z) :
-    ∃ (U V W : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.obj) (b : yoneda.obj V ⟶ Y.obj)
-      (c : yoneda.obj W ⟶ Z.obj) (ψ : U ⟶ V) (χ : V ⟶ W),
+    ∃ (U V W : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.1) (b : yoneda.obj V ⟶ Y.1)
+      (c : yoneda.obj W ⟶ Z.1) (ψ : U ⟶ V) (χ : V ⟶ W),
       (MorphismProperty.inverseImage (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
           (BigFppfOver.toScheme B S hS)).presheaf a ∧
         (MorphismProperty.inverseImage
@@ -185,11 +185,11 @@ theorem exists_etale_chart_diagram (f : X ⟶ Y) (g : Y ⟶ Z) :
             (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
             (BigFppfOver.toScheme B S hS)).presheaf a ∧
         yoneda.map ψ ≫ b = a ≫ f.hom ∧ yoneda.map χ ≫ c = b ≫ g.hom := by
-  obtain ⟨W, c, hcSurj, hcEtale⟩ := Z.property.exists_atlas
+  obtain ⟨W, c, hcSurj, hcEtale⟩ := Z.2.exists_atlas
   obtain ⟨V, b, χ, hsqχ, hbSurj, hbEtale⟩ :=
-    exists_surjective_etale_presentation_lift B S hS Y.property Z.property g.hom W c hcSurj hcEtale
+    exists_surjective_etale_presentation_lift B S hS Y.2 Z.2 g.hom W c hcSurj hcEtale
   obtain ⟨U, a, ψ, hsqψ, haSurj, haEtale⟩ :=
-    exists_surjective_etale_presentation_lift B S hS X.property Y.property f.hom V b hbSurj hbEtale
+    exists_surjective_etale_presentation_lift B S hS X.2 Y.2 f.hom V b hbSurj hbEtale
   exact ⟨U, V, W, a, b, c, ψ, χ, haEtale, hbEtale, hcEtale, haSurj, hsqψ.symm, hsqχ.symm⟩
 
 /-- **Monomorphy of the first map of the transitivity sequence is étale local on `X`.**  The
@@ -197,7 +197,7 @@ pullback of sheaves of modules along a surjective étale scheme chart is faithfu
 `AlgebraicGeometry.Space.faithful_modulePullback`, and a faithful functor reflects
 monomorphisms. -/
 theorem mono_of_mono_modulePullback_chart (f : X ⟶ Y) (g : Y ⟶ Z)
-    (U : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.obj)
+    (U : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.1)
     (haEtale : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf a)

@@ -3,9 +3,11 @@ module
 import StacksCore.Tactic.StacksAttribute
 public import
   StacksFrontier.CategoryTheory.Sites.Cohomology.CohomologicalDescent.AdjunctionUnboundedEquivalence
-public import StacksFrontier.CategoryTheory.Sites.Cohomology.CohomologicalDescent.BoundedBelowEquivalenceOfToposHom
+public import
+  StacksFrontier.CategoryTheory.Sites.Cohomology.CohomologicalDescent.BoundedBelowEquivalenceOfToposHom
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.CohomologicalDescent.UnboundedEquivalence
-public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedPushforward.PullbackInvertsQuasiIsoOfToposHom
+public import
+  StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedPushforward.PullbackInvertsQuasiIsoOfToposHom
 
 /-!
 # Derived pullback along a morphism of ringed topoi as an equivalence of unbounded derived
@@ -47,7 +49,7 @@ universe w
 
 attribute [local instance] HasDerivedCategory.standard
 
-variable {X Y : RingedSite.{w, w, w}}
+variable {X Y : RingedTopos.{w, w, w}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -91,21 +93,21 @@ variable
       (SheafOfModules.{w} ((Stacks.SheafOfModules.Tensor.ringSheaf (J := Y.J) Y.O))) 0).obj M)))
   (B : Set X.C)
   (basisCover : ∀ U : X.C, ∃ 𝒰 : PreZeroHypercover.{w} U,
-    𝒰.sieve₀ ∈ X.J U ∧ ∀ i, 𝒰.X i ∈ B)
-  (degreeBound : ∀ V : X.C, V ∈ B → ℤ)
-  (coverings : ∀ V : X.C, V ∈ B → Stacks.Cohomology.CofinalCoveringSystem X.J V)
-  (vanishing : ∀ (V : X.C) (hV : V ∈ B) (𝒰 : PreZeroHypercover.{w} V),
-    𝒰 ∈ (coverings V hV).cov → ∀ (i : 𝒰.I₀) (p : ℕ), degreeBound V hV < (p : ℤ) →
+    𝒰.sieve₀ ∈ X.J U ∧ ∀ i, B (𝒰.X i))
+  (degreeBound : ∀ V : X.C, B V → ℤ)
+  (coverings : ∀ V : X.C, B V → Stacks.Cohomology.CofinalCoveringSystem X.J V)
+  (vanishing : ∀ (V : X.C) (hV : B V) (𝒰 : PreZeroHypercover.{w} V),
+    (coverings V hV).cov 𝒰 → ∀ (i : 𝒰.I₀) (p : ℕ), degreeBound V hV < (p : ℤ) →
       ∀ F : SheafOfModules.{w} ((Stacks.SheafOfModules.Tensor.ringSheaf (J := X.J) X.O)), A F →
         IsZero (Stacks.Cohomology.moduleCohomology
           ((Stacks.SheafOfModules.Tensor.ringSheaf (J := X.J) X.O)) (𝒰.X i) p F))
   (B' : Set Y.C)
   (basisCover' : ∀ U : Y.C, ∃ 𝒰 : PreZeroHypercover.{w} U,
-    𝒰.sieve₀ ∈ Y.J U ∧ ∀ i, 𝒰.X i ∈ B')
-  (degreeBound' : ∀ V : Y.C, V ∈ B' → ℤ)
-  (coverings' : ∀ V : Y.C, V ∈ B' → Stacks.Cohomology.CofinalCoveringSystem Y.J V)
-  (vanishing' : ∀ (V : Y.C) (hV : V ∈ B') (𝒰 : PreZeroHypercover.{w} V),
-    𝒰 ∈ (coverings' V hV).cov → ∀ (i : 𝒰.I₀) (p : ℕ), degreeBound' V hV < (p : ℤ) →
+    𝒰.sieve₀ ∈ Y.J U ∧ ∀ i, B' (𝒰.X i))
+  (degreeBound' : ∀ V : Y.C, B' V → ℤ)
+  (coverings' : ∀ V : Y.C, B' V → Stacks.Cohomology.CofinalCoveringSystem Y.J V)
+  (vanishing' : ∀ (V : Y.C) (hV : B' V) (𝒰 : PreZeroHypercover.{w} V),
+    (coverings' V hV).cov 𝒰 → ∀ (i : 𝒰.I₀) (p : ℕ), degreeBound' V hV < (p : ℤ) →
       ∀ F : SheafOfModules.{w} ((Stacks.SheafOfModules.Tensor.ringSheaf (J := Y.J) Y.O)), A' F →
         IsZero (Stacks.Cohomology.moduleCohomology
           ((Stacks.SheafOfModules.Tensor.ringSheaf (J := Y.J) Y.O)) (𝒰.X i) p F))

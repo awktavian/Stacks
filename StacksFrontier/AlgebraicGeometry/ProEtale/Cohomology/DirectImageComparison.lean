@@ -246,29 +246,22 @@ local instance (Z : Scheme.{u}) :
 /-- The pro-étale direct image functor on abelian sheaves along `f` is additive. -/
 instance : ((Scheme.proetaleBaseChange f).sheafPushforwardContinuous AddCommGrpCat.{max (u + 1) v}
     (Scheme.ProEt.topology Y) (Scheme.ProEt.topology X)).Additive :=
-  haveI := hasSheafify_proetale.{u, v} X
-  haveI := hasSheafify_proetale.{u, v} Y
   ((Scheme.proetaleBaseChange f).sheafAdjunctionContinuous AddCommGrpCat.{max (u + 1) v}
     (Scheme.ProEt.topology Y) (Scheme.ProEt.topology X)).right_adjoint_additive
 
 /-- The pro-étale direct image of abelian sheaves along `f` has a right derived functor on
-bounded below complexes, with unit `Functor.rightDerivedFunctorPlusUnith`. -/
-local instance :
-    haveI := hasSheafify_proetale.{u, v} X
-    haveI := hasSheafify_proetale.{u, v} Y
-    (((Scheme.proetaleBaseChange f).sheafPushforwardContinuous
+bounded below complexes, with unit `Functor.rightDerivedFunctorPlusUnit`. -/
+local instance : (((Scheme.proetaleBaseChange f).sheafPushforwardContinuous
     AddCommGrpCat.{max (u + 1) v} (Scheme.ProEt.topology Y)
       (Scheme.ProEt.topology X)).mapHomotopyCategoryPlus ⋙
     DerivedCategory.Plus.Qh).HasRightDerivedFunctor
       (HomotopyCategory.Plus.quasiIso (Sheaf (Scheme.ProEt.topology X)
         AddCommGrpCat.{max (u + 1) v})) :=
-  haveI := hasSheafify_proetale.{u, v} X
-  haveI := hasSheafify_proetale.{u, v} Y
   Functor.HasRightDerivedFunctor.mk'
     (RF := ((Scheme.proetaleBaseChange f).sheafPushforwardContinuous AddCommGrpCat.{max (u + 1) v}
       (Scheme.ProEt.topology Y) (Scheme.ProEt.topology X)).rightDerivedFunctorPlus)
     (α := ((Scheme.proetaleBaseChange f).sheafPushforwardContinuous AddCommGrpCat.{max (u + 1) v}
-      (Scheme.ProEt.topology Y) (Scheme.ProEt.topology X)).rightDerivedFunctorPlusUnith)
+      (Scheme.ProEt.topology Y) (Scheme.ProEt.topology X)).rightDerivedFunctorPlusUnit)
 
 /-- **The derived comparison from acyclicity.** If `ε⁻¹ℐ` is acyclic for the pro-étale direct
 image along `f` for every injective abelian sheaf `ℐ` on `X_étale`, then
@@ -278,14 +271,10 @@ composite of `R(f_{proétale,*} ∘ ε⁻¹) ≅ R f_{proétale,*} ∘ ε⁻¹` 
 isomorphism `f_{proétale,*} ε⁻¹ ≅ ε⁻¹ f_{étale,*}` of Stacks 09A6 (1) for abelian sheaves, and of
 `R(ε⁻¹ ∘ f_{étale,*}) ≅ ε⁻¹ ∘ R f_{étale,*}`, `ε⁻¹` being exact. -/
 def proetaleDirectImageRightDerivedIsoOfRightAcyclic
-    (h : haveI := hasSheafify_proetale.{u, v} X
-      haveI := hasSheafify_proetale.{u, v} Y
-      ∀ I : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}, Injective I →
+    (h : ∀ I : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}, Injective I →
       ((Scheme.proetaleBaseChange f).sheafPushforwardContinuous AddCommGrpCat.{max (u + 1) v}
         (Scheme.ProEt.topology Y) (Scheme.ProEt.topology X)).rightAcyclic
           ((epsilonInverseImage.{u, v} X).obj I)) :
-    haveI := hasSheafify_proetale.{u, v} X
-    haveI := hasSheafify_proetale.{u, v} Y
     (epsilonInverseImage.{u, v} X).rightDerivedFunctorPlus ⋙
         ((Scheme.proetaleBaseChange f).sheafPushforwardContinuous AddCommGrpCat.{max (u + 1) v}
           (Scheme.ProEt.topology Y) (Scheme.ProEt.topology X)).rightDerivedFunctorPlus ≅
@@ -293,8 +282,6 @@ def proetaleDirectImageRightDerivedIsoOfRightAcyclic
           AddCommGrpCat.{max (u + 1) v} Y.smallEtaleTopology
             X.smallEtaleTopology).rightDerivedFunctorPlus ⋙
         (epsilonInverseImage.{u, v} Y).rightDerivedFunctorPlus :=
-  haveI := hasSheafify_proetale.{u, v} X
-  haveI := hasSheafify_proetale.{u, v} Y
   (Functor.rightDerivedFunctorPlusCompIsoOfRightAcyclic _ _ h).symm ≪≫
     Functor.rightDerivedFunctorPlusNatIso (proetaleDirectImageEpsilonInverseImageIso f).symm ≪≫
     (Functor.rightDerivedFunctorPlusCompIsoOfExact _ _ _ (Iso.refl _)).symm
@@ -308,19 +295,13 @@ images are the sheafifications of `V ↦ H^q(X ×_Y V, ε⁻¹ℐ)`, and those o
 `Y_proétale`. -/
 theorem rightAcyclic_epsilonInverseImage_of_isZero
     (I : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})
-    (h : haveI := hasSheafify_proetale.{u, v} X
-      ∀ (V : Y.ProEt), IsAffineIndEtaleOverEtale Y V → ∀ q : ℕ, 0 < q →
+    (h : ∀ (V : Y.ProEt), IsAffineIndEtaleOverEtale Y V → ∀ q : ℕ, 0 < q →
       IsZero ((((sheafSections (Scheme.ProEt.topology X) AddCommGrpCat.{max (u + 1) v}).obj
         (op ((Scheme.proetaleBaseChange f).obj V))).rightDerived q).obj
           ((epsilonInverseImage.{u, v} X).obj I))) :
-    haveI := hasSheafify_proetale.{u, v} X
-    haveI := hasSheafify_proetale.{u, v} Y
     ((Scheme.proetaleBaseChange f).sheafPushforwardContinuous AddCommGrpCat.{max (u + 1) v}
       (Scheme.ProEt.topology Y) (Scheme.ProEt.topology X)).rightAcyclic
-        ((epsilonInverseImage.{u, v} X).obj I) :=
-  haveI := hasSheafify_proetale.{u, v} X
-  haveI := hasSheafify_proetale.{u, v} Y
-  by
+        ((epsilonInverseImage.{u, v} X).obj I) := by
   have := ((Scheme.proetaleBaseChange f).sheafAdjunctionContinuous AddCommGrpCat.{max (u + 1) v}
     (Scheme.ProEt.topology Y) (Scheme.ProEt.topology X)).isRightAdjoint
   rw [(((Scheme.proetaleBaseChange f).sheafPushforwardContinuous AddCommGrpCat.{max (u + 1) v}
@@ -344,12 +325,9 @@ quasi-separated, let `ℐ` be an injective abelian sheaf on `X_étale` and let `
 theorem isZero_rightDerived_sheafSections_proetaleBaseChange_epsilonInverseImage
     (I : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) [Injective I] (V : Y.ProEt)
     (hV : IsAffineIndEtaleOverEtale Y V) (q : ℕ) (hq : 0 < q) :
-    haveI := hasSheafify_proetale.{u, v} X
     IsZero ((((sheafSections (Scheme.ProEt.topology X) AddCommGrpCat.{max (u + 1) v}).obj
       (op ((Scheme.proetaleBaseChange f).obj V))).rightDerived q).obj
-        ((epsilonInverseImage.{u, v} X).obj I)) :=
-  haveI := hasSheafify_proetale.{u, v} X
-  by
+        ((epsilonInverseImage.{u, v} X).obj I)) := by
   let : Category.{u} (MorphismProperty.Over (@Etale : MorphismProperty Scheme.{u}) ⊤ X) :=
     inferInstanceAs (Category X.Etale)
   obtain ⟨A, _, _, Vb, πV, hVa, ⟨hVlim⟩⟩ := hV.exists_isLimit
@@ -395,8 +373,6 @@ affine object of `Y_étale`
 (`ProEtale.isZero_rightDerived_sheafSections_proetaleBaseChange_epsilonInverseImage`),
 and those objects cover `Y_proétale`. -/
 def proetaleDirectImageRightDerivedEpsilonInverseImageIso :
-    haveI := hasSheafify_proetale.{u, v} X
-    haveI := hasSheafify_proetale.{u, v} Y
     (epsilonInverseImage.{u, v} X).rightDerivedFunctorPlus ⋙
         ((Scheme.proetaleBaseChange f).sheafPushforwardContinuous AddCommGrpCat.{max (u + 1) v}
           (Scheme.ProEt.topology Y) (Scheme.ProEt.topology X)).rightDerivedFunctorPlus ≅
@@ -404,8 +380,6 @@ def proetaleDirectImageRightDerivedEpsilonInverseImageIso :
           AddCommGrpCat.{max (u + 1) v} Y.smallEtaleTopology
             X.smallEtaleTopology).rightDerivedFunctorPlus ⋙
         (epsilonInverseImage.{u, v} Y).rightDerivedFunctorPlus :=
-  haveI := hasSheafify_proetale.{u, v} X
-  haveI := hasSheafify_proetale.{u, v} Y
   proetaleDirectImageRightDerivedIsoOfRightAcyclic f fun I _ ↦
     rightAcyclic_epsilonInverseImage_of_isZero f I fun V hV q hq ↦
       isZero_rightDerived_sheafSections_proetaleBaseChange_epsilonInverseImage f I V hV q hq

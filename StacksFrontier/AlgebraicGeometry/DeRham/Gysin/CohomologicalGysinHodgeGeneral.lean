@@ -66,9 +66,8 @@ universe u
 open DerivedCategory
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+attribute [local instance] Stacks.Topology.RingedSpaceSheafifyOpens.opensHasSheafifyAddCommGrpCat
+  Stacks.Topology.RingedSpaceSheafifyOpens.opensWEqualsLocallyBijectiveAddCommGrpCat
 
 /-- Sheaves of modules on a ringed space have a derived category. -/
 local instance moduleSheavesHasDerivedCategory' (X : RingedSpace.{u, u}) :

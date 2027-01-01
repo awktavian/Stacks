@@ -154,12 +154,12 @@ theorem kFlat_toCochainComplex {A : Type u} [CommRing A] (M : BoundedComplex A) 
     have hr : M.rank i = 0 := by
       by_contra hcon
       exact (not_le_of_gt hi) (hb hcon)
-    change IsZero (ModuleCat.of A (Fin (M.rank i) → A))
+    show IsZero (ModuleCat.of A (Fin (M.rank i) → A))
     rw [hr]
     exact ModuleCat.isZero_iff_subsingleton.mpr inferInstance
   have hflat : ∀ i : ℤ, Module.Flat A (M.toCochainComplex.X i) := by
     intro i
-    change Module.Flat A (Fin (M.rank i) → A)
+    show Module.Flat A (Fin (M.rank i) → A)
     infer_instance
   exact CochainComplex.KFlat.kFlat_of_flat _ b
 
@@ -208,7 +208,7 @@ def pullbackRepresentsIso (C : AffineChart S) {Y : Scheme.{u}} (h : Y ⟶ S.X)
           (ComplexShape.up ℤ)).obj E₀) ≅
       DerivedCategory.Q.obj
         (((tilde.functor Γ(S.X, C.U) ⋙
-          Scheme.Modules.restrictFunctor C.U.property.isoSpec.hom).mapHomologicalComplex
+          Scheme.Modules.restrictFunctor C.U.2.isoSpec.hom).mapHomologicalComplex
             (ComplexShape.up ℤ)).obj C.complex.toCochainComplex))
     (E : CochainComplex (OXMod.{u, u} Y.toRingedSpace) ℤ)
     (α : DerivedCategory.Q.obj E ≅ S.derivedPullbackObject h) :
@@ -217,7 +217,7 @@ def pullbackRepresentsIso (C : AffineChart S) {Y : Scheme.{u}} (h : Y ⟶ S.X)
           (ComplexShape.up ℤ)).obj E) ≅
       DerivedCategory.Q.obj
         (((tilde.functor Γ(Y, V) ⋙
-          Scheme.Modules.restrictFunctor V.property.isoSpec.hom).mapHomologicalComplex
+          Scheme.Modules.restrictFunctor V.2.isoSpec.hom).mapHomologicalComplex
             (ComplexShape.up ℤ)).obj
           (C.complex.baseChange (C.pullbackRingHom h V hV).hom).toCochainComplex) := by
   -- the morphisms of the two squares
@@ -237,10 +237,10 @@ def pullbackRepresentsIso (C : AffineChart S) {Y : Scheme.{u}} (h : Y ⟶ S.X)
   -- the two squares
   have hsq : (V : Y.Opens).ι ≫ h = v ≫ (C.U : S.X.Opens).ι :=
     (Scheme.Hom.resLE_comp_ι h hV).symm
-  have hvm : v ≫ C.U.property.isoSpec.hom = V.property.isoSpec.hom ≫ p :=
+  have hvm : v ≫ C.U.2.isoSpec.hom = V.2.isoSpec.hom ≫ p :=
     (Scheme.Opens.toSpecΓ_SpecMap_appLE h (C.U : S.X.Opens) (V : Y.Opens) hV).symm
-  have hvm' : v.toLRSHom.toShHom ≫ C.U.property.isoSpec.hom.toLRSHom.toShHom =
-      V.property.isoSpec.hom.toLRSHom.toShHom ≫ p.toLRSHom.toShHom := by
+  have hvm' : v.toLRSHom.toShHom ≫ C.U.2.isoSpec.hom.toLRSHom.toShHom =
+      V.2.isoSpec.hom.toLRSHom.toShHom ≫ p.toLRSHom.toShHom := by
     simpa only [Scheme.Hom.comp_toLRSHom, LocallyRingedSpace.comp_toShHom] using
       congrArg (fun k : (V : Y.Opens).toScheme ⟶ Spec Γ(S.X, C.U) => k.toLRSHom.toShHom) hvm
   -- `M` carried from the situation's model of the derived category to the standard one
@@ -264,26 +264,26 @@ def pullbackRepresentsIso (C : AffineChart S) {Y : Scheme.{u}} (h : Y ⟶ S.X)
       (kFlat_toCochainComplex C.complex)
   -- regrouping the two composites of functors on complexes
   have a₂ : (((tilde.functor Γ(S.X, C.U) ⋙
-          Scheme.Modules.restrictFunctor C.U.property.isoSpec.hom).mapHomologicalComplex
+          Scheme.Modules.restrictFunctor C.U.2.isoSpec.hom).mapHomologicalComplex
             (ComplexShape.up ℤ)).obj C.complex.toCochainComplex) ≅
-      ((Scheme.Modules.restrictFunctor C.U.property.isoSpec.hom).mapHomologicalComplex
+      ((Scheme.Modules.restrictFunctor C.U.2.isoSpec.hom).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj K :=
     ((Functor.mapHomologicalComplexCompIso
       (Iso.refl (tilde.functor Γ(S.X, C.U) ⋙
-        Scheme.Modules.restrictFunctor C.U.property.isoSpec.hom))
+        Scheme.Modules.restrictFunctor C.U.2.isoSpec.hom))
       (ComplexShape.up ℤ)).app C.complex.toCochainComplex).symm
-  have a₃ : ((Scheme.Modules.restrictFunctor V.property.isoSpec.hom).mapHomologicalComplex
+  have a₃ : ((Scheme.Modules.restrictFunctor V.2.isoSpec.hom).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj
         (((tilde.functor Γ(Y, V)).mapHomologicalComplex (ComplexShape.up ℤ)).obj
           (((ModuleCat.extendScalars (C.pullbackRingHom h V hV).hom).mapHomologicalComplex
             (ComplexShape.up ℤ)).obj C.complex.toCochainComplex)) ≅
       (((tilde.functor Γ(Y, V) ⋙
-          Scheme.Modules.restrictFunctor V.property.isoSpec.hom).mapHomologicalComplex
+          Scheme.Modules.restrictFunctor V.2.isoSpec.hom).mapHomologicalComplex
             (ComplexShape.up ℤ)).obj
         (((ModuleCat.extendScalars (C.pullbackRingHom h V hV).hom).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj C.complex.toCochainComplex)) :=
     (Functor.mapHomologicalComplexCompIso
-      (Iso.refl (tilde.functor Γ(Y, V) ⋙ Scheme.Modules.restrictFunctor V.property.isoSpec.hom))
+      (Iso.refl (tilde.functor Γ(Y, V) ⋙ Scheme.Modules.restrictFunctor V.2.isoSpec.hom))
       (ComplexShape.up ℤ)).app _
   exact
     ((Scheme.Modules.restrictFunctor (V : Y.Opens).ι).mapDerivedCategoryFactors.app E).symm ≪≫
@@ -297,28 +297,27 @@ def pullbackRepresentsIso (C : AffineChart S) {Y : Scheme.{u}} (h : Y ⟶ S.X)
             (C.U : S.X.Opens).ι).mapDerivedCategoryFactors.app E₀ ≪≫
           e ≪≫ DerivedCategory.Q.mapIso a₂ ≪≫
           ((Scheme.Modules.restrictFunctor
-            C.U.property.isoSpec.hom).mapDerivedCategoryFactors.app K).symm ≪≫
-          (Scheme.Modules.derivedRestrictIsoDerivedPullback C.U.property.isoSpec.hom).app
+            C.U.2.isoSpec.hom).mapDerivedCategoryFactors.app K).symm ≪≫
+          (Scheme.Modules.derivedRestrictIsoDerivedPullback C.U.2.isoSpec.hom).app
             (DerivedCategory.Q.obj K)) ≪≫
       (Stacks.DerivedPullback.Composition.derivedPullbackCompIsoCanonical
-        v.toLRSHom.toShHom
-            C.U.property.isoSpec.hom.toLRSHom.toShHom).app (DerivedCategory.Q.obj K) ≪≫
+        v.toLRSHom.toShHom C.U.2.isoSpec.hom.toLRSHom.toShHom).app (DerivedCategory.Q.obj K) ≪≫
       eqToIso (congrArg
         (fun k : (V : Y.Opens).toScheme.toRingedSpace ⟶ (Spec Γ(S.X, C.U)).toRingedSpace =>
           (derivedPullback k).obj (DerivedCategory.Q.obj K)) hvm') ≪≫
       ((Stacks.DerivedPullback.Composition.derivedPullbackCompIsoCanonical
-        V.property.isoSpec.hom.toLRSHom.toShHom p.toLRSHom.toShHom).app
+        V.2.isoSpec.hom.toLRSHom.toShHom p.toLRSHom.toShHom).app
           (DerivedCategory.Q.obj K)).symm ≪≫
-      (derivedPullback V.property.isoSpec.hom.toLRSHom.toShHom).mapIso
+      (derivedPullback V.2.isoSpec.hom.toLRSHom.toShHom).mapIso
         (Stacks.Cohomology.derivedPullbackIsoPullbackOfKFlat p.toLRSHom.toShHom K hK ≪≫
           DerivedCategory.Q.mapIso
             ((tildePullbackComplexIso Γ(S.X, C.U) Γ(Y, V)
               (C.pullbackRingHom h V hV)).app C.complex.toCochainComplex)) ≪≫
-      ((Scheme.Modules.derivedRestrictIsoDerivedPullback V.property.isoSpec.hom).app _).symm ≪≫
-      (Scheme.Modules.restrictFunctor V.property.isoSpec.hom).mapDerivedCategoryFactors.app _ ≪≫
+      ((Scheme.Modules.derivedRestrictIsoDerivedPullback V.2.isoSpec.hom).app _).symm ≪≫
+      (Scheme.Modules.restrictFunctor V.2.isoSpec.hom).mapDerivedCategoryFactors.app _ ≪≫
       DerivedCategory.Q.mapIso (a₃ ≪≫
         ((tilde.functor Γ(Y, V) ⋙
-          Scheme.Modules.restrictFunctor V.property.isoSpec.hom).mapHomologicalComplex
+          Scheme.Modules.restrictFunctor V.2.isoSpec.hom).mapHomologicalComplex
             (ComplexShape.up ℤ)).mapIso
           (Stacks.Eta.DeterminantalIdeal.baseChangeCochainIso
             (C.pullbackRingHom h V hV).hom C.complex))

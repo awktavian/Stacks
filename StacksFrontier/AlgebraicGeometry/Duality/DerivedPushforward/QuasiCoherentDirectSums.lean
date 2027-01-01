@@ -69,7 +69,7 @@ instead. That gap *is* closed, but elsewhere: part (2) is transported off `stand
 `StacksFrontier/AlgebraicGeometry/Duality/DerivedPushforward/UniformBoundAnyModel.lean` and its
 restricted form in
 `StacksFrontier/AlgebraicGeometry/Duality/DerivedPushforward/UniformBoundRestrict.lean`, and
-`StacksFrontier.AlgebraicGeometry.Duality.DerivedPushforward.QuasiCoherentDirectSumsLocallySmall`
+`StacksFrontier/AlgebraicGeometry/Duality/DerivedPushforward/QuasiCoherentDirectSumsLocallySmall.lean`
 then re-runs the argument of this file at the locally small model. Only the three declarations of
 the `Pullback` section and the `Local`, `Open` and `Qcoh` sections are restated there; the
 triangle-cutting lemmas of this file are stated for an arbitrary `[HasDerivedCategory]` and are
@@ -452,7 +452,7 @@ theorem isIso_sigmaComparison_of_isQuasicoherent {α : Type u}
   refine Stacks.AlgebraicGeometry.AffineBaseChange.isIso_of_isIso_restrict _
     (fun U : S.affineOpens ↦ (U : S.Opens)) (IsOpenCover.mk (iSup_affineOpens_eq_top S))
     fun U ↦ ?_
-  have hA : IsAffine (U : S.Opens).toScheme := U.property
+  have hA : IsAffine (U : S.Opens).toScheme := U.2
   have hC : CompactSpace (U : S.Opens).toScheme :=
     Scheme.compactSpace_of_isAffine (U : S.Opens).toScheme
   have hloc := isIso_homologyMap_sigmaComparison_pullback f (U : S.Opens).ι E hqc q
@@ -522,7 +522,7 @@ theorem preservesColimitsOfShape_discrete_quasiCoherentDerivedPushforward
   have hRf : IsIso (sigmaComparison (Stacks.Duality.derivedPushforward f)
       (fun k ↦ (ObjectProperty.ι (DerivedCategoryB.derivedCategoryB (A := X.Modules)
         (SheafOfModules.isQuasicoherent X.ringCatSheaf))).obj (Ê k))) :=
-    isIso_sigmaComparison_of_isQuasicoherent f _ fun k i ↦ (Ê k).property i
+    isIso_sigmaComparison_of_isQuasicoherent f _ fun k i ↦ (Ê k).2 i
   have hiXc : IsIso (sigmaComparison (ObjectProperty.ι
       (DerivedCategoryB.derivedCategoryB (A := X.Modules)
         (SheafOfModules.isQuasicoherent X.ringCatSheaf))) Ê) :=

@@ -110,13 +110,14 @@ theorem freeTensorToCotangent_one_tmul (u : T →₀ P.Ring) :
     refine (P.algebraMap_smul_cotangent_mk c _ (P.relation_mem_ker t)).trans ?_
     congr 1
     apply Subtype.ext
-    change c * P.relation t = relationMap P (Finsupp.single t c)
+    show c * P.relation t = relationMap P (Finsupp.single t c)
     rw [relationMap_single]
 
 /-- Since `P → B` is surjective, every element of `B ⊗_P M` is of the form `1 ⊗ m`. -/
 theorem tensor_eq_one_tmul {M : Type*} [AddCommGroup M] [Module P.Ring M]
     (c : B ⊗[P.Ring] M) : ∃ m : M, c = (1 : B) ⊗ₜ m := by
-  induction c using TensorProduct.inductionOn with
+  induction c using TensorProduct.induction_on with
+  | zero => exact ⟨0, by simp⟩
   | tmul b m =>
     obtain ⟨p, rfl⟩ := P.algebraMap_surjective b
     exact ⟨p • m, by rw [tmul_smul, smul_tmul', Algebra.smul_def, mul_one]⟩
@@ -180,11 +181,11 @@ theorem exists_relationBoundary_eq (c : B ⊗[P.Ring] (T →₀ P.Ring))
     exact hc
   obtain ⟨w, hw, hwu⟩ := hsq
   have hr : u - w ∈ relations P := by
-    change relationMap P (u - w) = 0
+    show relationMap P (u - w) = 0
     rw [map_sub, hwu, sub_self]
   refine ⟨(1 : B) ⊗ₜ Submodule.mkQ (trivialRelations P) ⟨u - w, hr⟩,
     (relationBoundary_tmul P ⟨u - w, hr⟩).trans ?_⟩
-  change (1 : B) ⊗ₜ[P.Ring] (u - w) = _
+  show (1 : B) ⊗ₜ[P.Ring] (u - w) = _
   rw [tmul_sub, P.one_tmul_eq_zero_of_mem_smul hw, sub_zero]
 
 /-- `F ⊗ B → I/I²` kills the image of `Rel/TrivRel ⊗ B`. -/
@@ -192,7 +193,8 @@ theorem freeTensorToCotangent_relationBoundary (s : B ⊗[P.Ring] relationQuotie
     letI := relationModule P
     P.freeTensorToCotangent (relationBoundary P s) = 0 := by
   let _ := relationModule P
-  induction s using TensorProduct.inductionOn with
+  induction s using TensorProduct.induction_on with
+  | zero => rw [map_zero, map_zero]
   | add x y hx hy => rw [map_add, map_add, hx, hy, add_zero]
   | tmul b q =>
     rw [show b ⊗ₜ[P.Ring] q = b • ((1 : B) ⊗ₜ[P.Ring] q) by rw [smul_tmul', smul_eq_mul, mul_one],
@@ -291,7 +293,7 @@ omit P in
 /-- The differential of the lifted cotangent complex out of degree `0` vanishes. -/
 theorem cotangentComplexULift_d_zero_one (x : (cotangentComplexULift.{u, v, w} A B).X 0) :
     (cotangentComplexULift.{u, v, w} A B).d 0 1 x = 0 :=
-  ULift.ext (((ModuleCat.isZero_iff_subsingleton).1
+  ULift.ext _ _ (((ModuleCat.isZero_iff_subsingleton).1
     (CommAlgCat.cotangentComplex_isZero_pos A (CommAlgCat.of A B) 1 (by decide))).elim _ _)
 
 /-! ### The isomorphisms on `H^{-1}` and `H⁰` -/
@@ -311,17 +313,17 @@ theorem isIso_homologyMap_lsChainMap_negOne :
       rw [LinearMap.mem_ker, cotangentComplex_freeTensorToCotangent, hdt]
       rfl
     obtain ⟨h, hh⟩ := P.bijective_h1Cotangent_map_lsSectionHom.2 ⟨_, hker⟩
-    have hy0 : (ℕ𝕃).d (-1) 0 ((Algebra.Extension.naiveComplexXNegOneIso (𝓔 0)).inv h.val) = 0 := by
+    have hy0 : (ℕ𝕃).d (-1) 0 ((Algebra.Extension.naiveComplexXNegOneIso (𝓔 0)).inv h.1) = 0 := by
       apply ConcreteCategory.injective_of_mono_of_preservesPullback
         (Algebra.Extension.naiveComplexXZeroIso (𝓔 0)).hom
       rw [naiveComplex_d_negOne_zero_apply, Iso.inv_hom_id_apply, map_zero]
-      exact h.property
+      exact h.2
     obtain ⟨x, hx, y', hy'⟩ := HomologicalComplex.exists_of_epi_homologyMap (𝔼) (-2) (-1) 0
       (by simp) (by simp) _ hy0
     have hy'0 : y' = 0 := ((ModuleCat.isZero_iff_subsingleton).1
       (Algebra.Extension.isZero_naiveComplex_X (𝓔 0) (-2) (by decide) (by decide))).elim _ _
     have hcomp : CommAlgCat.naiveCotangentComparison A (CommAlgCat.of A B)
-        ((cotangentDegreeIsoOne (A := A) (B := B)).hom x) = h.val := by
+        ((cotangentDegreeIsoOne (A := A) (B := B)).hom x) = h.1 := by
       have e := congrArg (Algebra.Extension.naiveComplexXNegOneIso (𝓔 0)).hom hy'
       rw [hy'0, map_zero, add_zero, explicitNaiveComparison_f_negOne_apply,
         Iso.inv_hom_id_apply] at e
@@ -331,7 +333,7 @@ theorem isIso_homologyMap_lsChainMap_negOne :
       rw [map_sub, freeTensorToCotangent_lsComponentOne, hcomp, sub_eq_zero]
       exact (congrArg Subtype.val hh).symm
     obtain ⟨s, hs⟩ := P.exists_relationBoundary_eq _ hν
-    refine ⟨uliftUp.{u, v, w} (A := A) (B := B) (-1) x, ULift.ext hx,
+    refine ⟨uliftUp.{u, v, w} (A := A) (B := B) (-1) x, ULift.ext _ _ hx,
       (lichtenbaumSchlessingerComplex P).relationIso.inv s, ?_⟩
     apply ConcreteCategory.injective_of_mono_of_preservesPullback
       (lichtenbaumSchlessingerComplex P).freeIso.hom
@@ -362,7 +364,7 @@ theorem isIso_homologyMap_lsChainMap_negOne :
       exact hh
     obtain ⟨z, hz⟩ := HomologicalComplex.exists_of_mono_homologyMap (𝔼) (-2) (-1) 0
       (by simp) (by simp) x.down hm 0 hE
-    exact ⟨uliftUp.{u, v, w} (A := A) (B := B) (-2) z, ULift.ext hz⟩
+    exact ⟨uliftUp.{u, v, w} (A := A) (B := B) (-2) z, ULift.ext _ _ hz⟩
 
 /-- **The comparison map is an isomorphism on `H⁰`.** -/
 theorem isIso_homologyMap_lsChainMap_zero :
@@ -406,7 +408,7 @@ theorem isIso_homologyMap_lsChainMap_zero :
         Iso.inv_hom_id_apply, hk]
     obtain ⟨z, hz⟩ := HomologicalComplex.exists_of_mono_homologyMap (𝔼) (-1) 0 1
       (by simp) (by simp) x.down hm _ hE
-    exact ⟨uliftUp.{u, v, w} (A := A) (B := B) (-1) z, ULift.ext hz⟩
+    exact ⟨uliftUp.{u, v, w} (A := A) (B := B) (-1) z, ULift.ext _ _ hz⟩
 
 end Algebra.Presentation
 

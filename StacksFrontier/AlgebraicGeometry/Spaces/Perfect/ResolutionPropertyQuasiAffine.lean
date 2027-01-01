@@ -105,13 +105,6 @@ namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-private instance (priority := high) hasPullback_presheaf_resolutionPropertyQuasiAffine
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-! ### Affine morphisms are quasi-affine -/
 
 /-- **The reduction of the affine case of Stacks 0GUU to its quasi-affine case.**  An affine
@@ -140,8 +133,7 @@ theorem isRelativelyAmple_unit_of_isQuasiAffineHom {X Y : AlgebraicSpaces B S hS
     (hf : IsQuasiAffineHom B S hS f.hom) :
     IsRelativelyAmple B S hS f
       (SheafOfModules.unit
-        ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS X.obj X.property).O))) :=
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))) :=
   (isQuasiAffineHom_iff_isRelativelyAmple_unit f).mp hf
 
 /-- **Stacks 0GUQ for an affine morphism.** The structure sheaf of the source of an affine
@@ -150,8 +142,7 @@ theorem isRelativelyAmple_unit_of_isAffineHom {X Y : AlgebraicSpaces B S hS} (f 
     (hf : IsAffineHom B S hS f.hom) :
     IsRelativelyAmple B S hS f
       (SheafOfModules.unit
-        ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS X.obj X.property).O))) :=
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))) :=
   isRelativelyAmple_unit_of_isQuasiAffineHom f (isQuasiAffineHom_of_isAffineHom hf)
 
 /-! ### The chart step of Stacks 0GUU -/
@@ -169,14 +160,14 @@ Stacks 01VK), so `U` has the resolution property by Stacks 0F87. -/
 which the scheme fibre product has the resolution property"]
 theorem exists_affine_etale_cover_hasResolutionProperty_of_isQuasiAffineHom
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsQuasiAffineHom B S hS f.hom)
-    (hY : IsQuasiCompactSpace B S hS Y.obj) :
-    ∃ (V : BigFppfOver B S hS) (g : yoneda.obj V ⟶ Y.obj),
+    (hY : IsQuasiCompactSpace B S hS Y.1) :
+    ∃ (V : BigFppfOver B S hS) (g : yoneda.obj V ⟶ Y.1),
       IsAffine ((BigFppfOver.toScheme B S hS).obj V) ∧
         (MorphismProperty.inverseImage
           (@Surjective.{u} : MorphismProperty Scheme.{u})
           (BigFppfOver.toScheme B S hS)).presheaf g ∧
         IsEtale B S hS g ∧
-        ∃ (U : BigFppfOver B S hS) (q : U ⟶ V) (p : yoneda.obj U ⟶ X.obj),
+        ∃ (U : BigFppfOver B S hS) (q : U ⟶ V) (p : yoneda.obj U ⟶ X.1),
           IsPullback p (yoneda.map q) f.hom g ∧
             _root_.AlgebraicGeometry.HasResolutionProperty
               ((BigFppfOver.toScheme B S hS).obj U) := by
@@ -192,11 +183,11 @@ algebraic spaces carrying a relatively ample module whose target is quasi-compac
 quasi-separated and has the resolution property has a source with the resolution property. -/
 def HasResolutionPropertyOfRelativelyAmple.{v, w} (B : BigFppfSite.{v}) (S : Scheme.{v})
     (hS : B.Contains S) (hZ : B.Contains (⊤_ Scheme.{v})) : Prop :=
-  ∀ (X Y : AlgebraicSpaces B S hS) (f : X ⟶ Y) (L : Modules.{v, v} B S hS X.obj X.property),
-    IsRelativelyAmple B S hS f L → IsQuasiCompactSpace B S hS Y.obj →
-      IsAbsolutelyQuasiSeparated B S hS hZ Y.obj →
-        HasResolutionProperty.{v, w} B S hS Y.obj Y.property →
-          HasResolutionProperty.{v, w} B S hS X.obj X.property
+  ∀ (X Y : AlgebraicSpaces B S hS) (f : X ⟶ Y) (L : Modules.{v, v} B S hS X.1 X.2),
+    IsRelativelyAmple B S hS f L → IsQuasiCompactSpace B S hS Y.1 →
+      IsAbsolutelyQuasiSeparated B S hS hZ Y.1 →
+        HasResolutionProperty.{v, w} B S hS Y.1 Y.2 →
+          HasResolutionProperty.{v, w} B S hS X.1 X.2
 
 /-- **The reduction of the quasi-affine case of Stacks 0GUU to Stacks 0GUT.** For `f : X ⟶ Y` a
 quasi-affine morphism of algebraic spaces over `S` with `Y` quasi-compact, quasi-separated and
@@ -209,9 +200,9 @@ which this tree does not prove, so only the reduction is content here. -/
 theorem hasResolutionProperty_of_isQuasiAffineHom (hZ : B.Contains (⊤_ Scheme.{u}))
     (hGUT : HasResolutionPropertyOfRelativelyAmple.{u, m} B S hS hZ)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsQuasiAffineHom B S hS f.hom)
-    (hYqc : IsQuasiCompactSpace B S hS Y.obj) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj)
-    (hYres : HasResolutionProperty.{u, m} B S hS Y.obj Y.property) :
-    HasResolutionProperty.{u, m} B S hS X.obj X.property :=
+    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
+    (hYres : HasResolutionProperty.{u, m} B S hS Y.1 Y.2) :
+    HasResolutionProperty.{u, m} B S hS X.1 X.2 :=
   hGUT X Y f _ (isRelativelyAmple_unit_of_isQuasiAffineHom f hf) hYqc hYqs hYres
 
 /-- **The reduction of the affine case of Stacks 0GUU to Stacks 0GUT.** For `f : X ⟶ Y` an
@@ -224,9 +215,9 @@ carried**, for the same reason as there. -/
 theorem hasResolutionProperty_of_isAffineHom (hZ : B.Contains (⊤_ Scheme.{u}))
     (hGUT : HasResolutionPropertyOfRelativelyAmple.{u, m} B S hS hZ)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsAffineHom B S hS f.hom)
-    (hYqc : IsQuasiCompactSpace B S hS Y.obj) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj)
-    (hYres : HasResolutionProperty.{u, m} B S hS Y.obj Y.property) :
-    HasResolutionProperty.{u, m} B S hS X.obj X.property :=
+    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
+    (hYres : HasResolutionProperty.{u, m} B S hS Y.1 Y.2) :
+    HasResolutionProperty.{u, m} B S hS X.1 X.2 :=
   hasResolutionProperty_of_isQuasiAffineHom hZ hGUT f (isQuasiAffineHom_of_isAffineHom hf)
     hYqc hYqs hYres
 

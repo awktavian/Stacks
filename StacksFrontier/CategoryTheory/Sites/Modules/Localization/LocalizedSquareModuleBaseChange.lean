@@ -1,6 +1,7 @@
 module
 
-public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedPushforward.BaseChangeOfToposHomExactPullback
+public import
+  StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedPushforward.BaseChangeOfToposHomExactPullback
 public import StacksFrontier.CategoryTheory.Sites.Modules.Localization.ElementRestrictionAdjunction
 public import StacksFrontier.CategoryTheory.Sites.Modules.Localization.LocalizationSquareMate
 public import StacksFrontier.CategoryTheory.Sites.Modules.Localization.RelocalizedMorphismComparison
@@ -42,7 +43,7 @@ All names below are in the namespace `AlgebraicGeometry`.
 * `RingedToposHom.TwoIso.moduleSheafFunctor_map_conjugateEquiv_squarePullbackIso_hom_app`: the
   identification of pullbacks around a 2-commutative square is conjugate to the inverse of the
   2-isomorphism, on underlying sheaves of sets.
-* `RingedSite.exists_pullbackModules_iso_unit_localization`: the adjunction `j^* ⊣ j_*` of a
+* `RingedTopos.exists_pullbackModules_iso_unit_localization`: the adjunction `j^* ⊣ j_*` of a
   localization morphism lies over `j⁻¹ ⊣ j_*`.
 * `RingedToposHom.mateEquiv_localizationCompPushforwardIso_inv`: on sheaves of sets, the inverse
   of Stacks 04IF's comparison of direct images is the mate of the inverse of the 2-isomorphism of
@@ -65,8 +66,8 @@ universe w w' w'' v u v' u' v'' u''
 
 section Conjugate
 
-variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
-    {Z : RingedSite.{u'', v'', w''}}
+variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+    {Z : RingedTopos.{v'', u'', w''}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [Z.J.HasSheafCompose (forget₂ CommRingCat.{w''} RingCat.{w''})]
@@ -126,7 +127,7 @@ end Conjugate
 
 section Underlying
 
-variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
+variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
@@ -151,7 +152,7 @@ namespace AlgebraicGeometry.RingedToposHom.TwoIso
 
 universe u
 
-variable {X' X Y' Y : RingedSite.{u, u, u}}
+variable {X' X Y' Y : RingedTopos.{u, u, u}}
   [X'.J.HasSheafCompose (forget RingCat.{u})] [X.J.HasSheafCompose (forget RingCat.{u})]
   [Y'.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X'.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -239,7 +240,7 @@ theorem moduleBaseChange_app_eq
       g.toModulesHom.pullbackModules.map (f.toModulesPushforwardIso.inv.app M) ≫
         (mateEquiv (Stacks.Sheaves.RingedToposModules.pullbackAdjPushforwardModules f.toModulesHom)
           (Stacks.Sheaves.RingedToposModules.pullbackAdjPushforwardModules f'.toModulesHom)
-          (squarePullbackIso s).hom).app M ≫
+          (squarePullbackIso s).hom).natTrans.app M ≫
         f'.toModulesPushforwardIso.hom.app (g'.toModulesHom.pullbackModules.obj M) := by
   have h := mateEquiv_ofNatIsoRight
     (Stacks.Sheaves.RingedToposModules.pullbackAdjPushforwardModules f.toModulesHom)
@@ -249,11 +250,11 @@ theorem moduleBaseChange_app_eq
         g.toModulesHom.pullbackModules ≫
       (mateEquiv (Stacks.Sheaves.RingedToposModules.pullbackAdjPushforwardModules f.toModulesHom)
           (Stacks.Sheaves.RingedToposModules.pullbackAdjPushforwardModules f'.toModulesHom)
-          (squarePullbackIso s).hom) ≫
+          (squarePullbackIso s).hom).natTrans ≫
       Functor.whiskerLeft g'.toModulesHom.pullbackModules f'.toModulesPushforwardIso.hom))
     (fun _ ↦ rfl)
   unfold moduleBaseChange
-  exact NatTrans.congr_app h.symm M
+  exact congrArg (fun t ↦ t.natTrans.app M) h.symm
 
 /-- The base change map of sheaves of modules of a 2-commutative square is invertible at `M` as
 soon as the base change map computed with the adjunctions of the four-field readings is. -/
@@ -262,7 +263,7 @@ theorem isIso_moduleBaseChange_app_of_isIso
     (h : IsIso ((mateEquiv
       (Stacks.Sheaves.RingedToposModules.pullbackAdjPushforwardModules f.toModulesHom)
       (Stacks.Sheaves.RingedToposModules.pullbackAdjPushforwardModules f'.toModulesHom)
-      (squarePullbackIso s).hom).app M)) :
+      (squarePullbackIso s).hom).natTrans.app M)) :
     IsIso ((moduleBaseChange s).app M) := by
   rw [moduleBaseChange_app_eq]
   infer_instance
@@ -279,7 +280,7 @@ theorem moduleSheafFunctor_map_mateEquiv_mateEquiv_squarePullbackIso_hom_app
           (mateEquiv
             (Stacks.Sheaves.RingedToposModules.pullbackAdjPushforwardModules f.toModulesHom)
             (Stacks.Sheaves.RingedToposModules.pullbackAdjPushforwardModules f'.toModulesHom)
-            (squarePullbackIso s).hom)).app N) =
+            (squarePullbackIso s).hom)).natTrans.app N) =
       s.e.inv.app
         ((Sheaf.moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf X'.O)).obj N) :=
   (congrArg (fun t ↦ (Sheaf.moduleSheafFunctor
@@ -298,7 +299,7 @@ theorem moduleSheafFunctor_map_mateEquiv_mateEquiv_squarePullbackIso_hom_app'
           (mateEquiv
             (Stacks.Sheaves.RingedToposModules.pullbackAdjPushforwardModules f.toModulesHom)
             (Stacks.Sheaves.RingedToposModules.pullbackAdjPushforwardModules f'.toModulesHom)
-            (squarePullbackIso s).hom)).app N) ≫
+            (squarePullbackIso s).hom)).natTrans.app N) ≫
       (Stacks.Sheaves.RingedToposModules.pushforwardModulesUnderlyingIso g.toModulesHom).hom.app
           ((Stacks.Sheaves.RingedToposModules.pushforwardModules f'.toModulesHom).obj N) ≫
         g.toModulesHom.toToposHom.pushforward.map
@@ -311,7 +312,7 @@ theorem moduleSheafFunctor_map_mateEquiv_mateEquiv_squarePullbackIso_hom_app'
             g'.toModulesHom).hom.app N) ≫
         (TwoSquare.mk g'.toModulesHom.toToposHom.pushforward f'.toModulesHom.toToposHom.pushforward
           f.toModulesHom.toToposHom.pushforward g.toModulesHom.toToposHom.pushforward
-          s.e.inv).app
+          s.e.inv).natTrans.app
           ((Sheaf.moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf X'.O)).obj N) := by
   have hE := moduleSheafFunctor_map_mateEquiv_mateEquiv_squarePullbackIso_hom_app s N
   have hL :
@@ -359,7 +360,7 @@ theorem isIso_moduleBaseChange_app_of_unit
           ((Sheaf.moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf X.O)).obj N))
     (hset : ∀ S, IsIso (((mateEquiv g'.toToposHom.adj g.toToposHom.adj).symm
       (TwoSquare.mk g'.toToposHom.pushforward f'.toToposHom.pushforward f.toToposHom.pushforward
-        g.toToposHom.pushforward s.e.inv)).app S))
+        g.toToposHom.pushforward s.e.inv)).natTrans.app S))
     (M : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) :
     IsIso ((moduleBaseChange s).app M) := by
   obtain ⟨ρ, hρ⟩ := hg
@@ -387,12 +388,12 @@ theorem isIso_moduleBaseChange_app_of_unit
   have hiso : IsIso ((Sheaf.moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf Y'.O)).map
       ((mateEquiv (Stacks.Sheaves.RingedToposModules.pullbackAdjPushforwardModules f.toModulesHom)
         (Stacks.Sheaves.RingedToposModules.pullbackAdjPushforwardModules f'.toModulesHom)
-        (squarePullbackIso s).hom).app M)) := by
+        (squarePullbackIso s).hom).natTrans.app M)) := by
     rw [key]
     have : IsIso (((mateEquiv g'.toModulesHom.toToposHom.adj g.toModulesHom.toToposHom.adj).symm
         (TwoSquare.mk g'.toModulesHom.toToposHom.pushforward f'.toModulesHom.toToposHom.pushforward
           f.toModulesHom.toToposHom.pushforward g.toModulesHom.toToposHom.pushforward
-          s.e.inv)).app
+          s.e.inv)).natTrans.app
         ((Sheaf.moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf X.O)).obj M)) :=
       hset ((Sheaf.moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf X.O)).obj M)
     infer_instance
@@ -405,40 +406,39 @@ namespace AlgebraicGeometry.RingedToposHom
 
 universe u
 
-variable {X Y : RingedSite.{u, u, u}} (f : RingedToposHom X Y) (G : Y.Topos)
+variable {X Y : RingedTopos.{u, u, u}} (f : RingedToposHom X Y) (G : Y.Topos)
 
 /-- **Stacks 04IF on sheaves of sets, as a mate.** The inverse of the comparison
 `j_F⁻¹ ⋙ f'_* ≅ f_* ⋙ j_G⁻¹` of direct images of sheaves of sets has, for the adjunctions of the
 two localization morphisms, the inverse of the 2-isomorphism of the localization square as its
 mate. -/
 theorem mateEquiv_localizationCompPushforwardIso_inv :
-    mateEquiv (X.sheafLocalizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.adj
-        (Y.sheafLocalizationMorphism G).toToposHom.adj
+    mateEquiv (X.localizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.adj
+        (Y.localizationMorphism G).toToposHom.adj
         (TwoSquare.mk f.toToposHom.pushforward
-          (X.sheafLocalizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage
-          (Y.sheafLocalizationMorphism G).toToposHom.inverseImage
+          (X.localizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage
+          (Y.localizationMorphism G).toToposHom.inverseImage
           (f.localized G).toToposHom.pushforward (f.localizationCompPushforwardIso G).inv) =
-      TwoSquare.mk
-        (X.sheafLocalizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.pushforward
+      TwoSquare.mk (X.localizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.pushforward
         (f.localized G).toToposHom.pushforward f.toToposHom.pushforward
-        (Y.sheafLocalizationMorphism G).toToposHom.pushforward
+        (Y.localizationMorphism G).toToposHom.pushforward
         (f.localizedRingedToposSquare G).e.inv := by
   have h := iterated_mateEquiv_conjugateEquiv f.toToposHom.adj (localizedToposMorphism f G).adj
-    (Y.sheafLocalizationMorphism G).toToposHom.adj
-    (X.sheafLocalizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.adj
-    (TwoSquare.mk (Y.sheafLocalizationMorphism G).toToposHom.inverseImage f.toToposHom.inverseImage
+    (Y.localizationMorphism G).toToposHom.adj
+    (X.localizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.adj
+    (TwoSquare.mk (Y.localizationMorphism G).toToposHom.inverseImage f.toToposHom.inverseImage
           (localizedToposMorphism f G).inverseImage
-          (X.sheafLocalizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage
+          (X.localizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage
           (f.inverseImageCompLocalizationIso G).inv)
   rwa [f.mateEquiv_inverseImageCompLocalizationIso_inv G] at h
 
 end AlgebraicGeometry.RingedToposHom
 
-namespace AlgebraicGeometry.RingedSite
+namespace AlgebraicGeometry.RingedTopos
 
 universe u
 
-variable (Z : RingedSite.{u, u, u}) (H : Z.Topos)
+variable (Z : RingedTopos.{u, u, u}) (H : Z.Topos)
 
 open Stacks.Sheaves.ToposPullback Stacks.Sheaves.ToposPushforward
   Stacks.Sheaves.RingedToposModules
@@ -447,11 +447,11 @@ open Stacks.Sheaves.ToposPullback Stacks.Sheaves.ToposPushforward
 identity on underlying sheaves of sets. -/
 theorem moduleSheafFunctor_map_eqToIso_restrictScalars_fSharp_localization_eq_inv_app
     (M : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf (Z.localizedRingedTopos H).O)) :
-    (Sheaf.moduleSheafFunctor (inverseImageRingSheaf (Z.sheafLocalizationMorphism H).toToposHom
+    (Sheaf.moduleSheafFunctor (inverseImageRingSheaf (Z.localizationMorphism H).toToposHom
         (Stacks.SheafOfModules.Tensor.ringSheaf Z.O))).map
       ((eqToIso (restrictScalars_fSharp_localization_eq Z H)).inv.app M) = 𝟙 _ := by
   have h1 := congrArg (Sheaf.moduleSheafFunctor (inverseImageRingSheaf
-      (Z.sheafLocalizationMorphism H).toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Z.O))).map
+      (Z.localizationMorphism H).toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Z.O))).map
     (eqToHom_app (restrictScalars_fSharp_localization_eq Z H).symm M)
   exact (h1.trans (eqToHom_map _ _)).trans (eqToHom_refl _ _)
 
@@ -459,7 +459,7 @@ theorem moduleSheafFunctor_map_eqToIso_restrictScalars_fSharp_localization_eq_in
 retyping of restriction of scalars, is the identity on underlying sheaves of sets. -/
 theorem moduleSheafFunctor_map_restrictionModuleIso_hom_app_comp_eqToIso_inv_app
     (N : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Z.O)) :
-    (Sheaf.moduleSheafFunctor (inverseImageRingSheaf (Z.sheafLocalizationMorphism H).toToposHom
+    (Sheaf.moduleSheafFunctor (inverseImageRingSheaf (Z.localizationMorphism H).toToposHom
         (Stacks.SheafOfModules.Tensor.ringSheaf Z.O))).map
       ((restrictionModuleIso (elementTopology Z H) Z.J (elementProjection Z H)
           (Stacks.SheafOfModules.Tensor.ringSheaf Z.O)).hom.app N ≫
@@ -478,23 +478,23 @@ of the inverse image with restriction is the unit of `j⁻¹ ⊣ j_*` on underly
 theorem moduleSheafFunctor_map_inverseImageAdjDirectImageModules_unit_app_comp_restriction
     (N : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Z.O)) :
     (Sheaf.moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf Z.O)).map
-      ((inverseImageAdjDirectImageModules (sheafLocalizationMorphism Z H).toToposHom
+      ((inverseImageAdjDirectImageModules (localizationMorphism Z H).toToposHom
           (Stacks.SheafOfModules.Tensor.ringSheaf Z.O)).unit.app N ≫
-        (directImageModules (sheafLocalizationMorphism Z H).toToposHom
+        (directImageModules (localizationMorphism Z H).toToposHom
           (Stacks.SheafOfModules.Tensor.ringSheaf Z.O)).map
           ((restrictionModuleIso (elementTopology Z H) Z.J (elementProjection Z H)
             (Stacks.SheafOfModules.Tensor.ringSheaf Z.O)).hom.app N ≫
             (eqToIso (restrictScalars_fSharp_localization_eq Z H)).inv.app _)) =
-      (Z.sheafLocalizationMorphism H).toToposHom.adj.unit.app
+      (Z.localizationMorphism H).toToposHom.adj.unit.app
         ((Sheaf.moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf Z.O)).obj N) :=
   (moduleSheafFunctor_map_unit_app_comp_directImageModules_map
-      (sheafLocalizationMorphism Z H).toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Z.O) N
+      (localizationMorphism Z H).toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Z.O) N
       ((restrictionModuleIso (elementTopology Z H) Z.J (elementProjection Z H)
           (Stacks.SheafOfModules.Tensor.ringSheaf Z.O)).hom.app N ≫
         (eqToIso (restrictScalars_fSharp_localization_eq Z H)).inv.app _)).trans
-    ((congrArg (fun x ↦ (Z.sheafLocalizationMorphism H).toToposHom.adj.unit.app
+    ((congrArg (fun x ↦ (Z.localizationMorphism H).toToposHom.adj.unit.app
         ((Sheaf.moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf Z.O)).obj N) ≫
-          (Z.sheafLocalizationMorphism H).toToposHom.pushforward.map x)
+          (Z.localizationMorphism H).toToposHom.pushforward.map x)
         (moduleSheafFunctor_map_restrictionModuleIso_hom_app_comp_eqToIso_inv_app Z H N)).trans
       ((congrArg (_ ≫ ·) (CategoryTheory.Functor.map_id _ _)).trans (Category.comp_id _)))
 
@@ -505,11 +505,11 @@ theorem moduleSheafFunctor_map_unit_app_localizationModulePullbackIso
     (N : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Z.O)) :
     (Sheaf.moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf Z.O)).map
       ((Stacks.Sheaves.RingedToposModules.pullbackAdjPushforwardModules
-          (sheafLocalizationMorphism Z H).toRingedToposModulesHom).unit.app N ≫
+          (localizationMorphism Z H).toRingedToposModulesHom).unit.app N ≫
         (Stacks.Sheaves.RingedToposModules.pushforwardModules
-          (sheafLocalizationMorphism Z H).toRingedToposModulesHom).map
+          (localizationMorphism Z H).toRingedToposModulesHom).map
           ((localizationModulePullbackIso Z H).hom.app N)) =
-      (Z.sheafLocalizationMorphism H).toToposHom.adj.unit.app
+      (Z.localizationMorphism H).toToposHom.adj.unit.app
         ((Sheaf.moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf Z.O)).obj N) :=
   (congrArg (Sheaf.moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf Z.O)).map
       (pullbackAdjPushforwardModules_unit_app_localizationModulePullbackIso Z H N)).trans
@@ -523,7 +523,7 @@ noncomputable def elementRestrictionModuleSheafIso :
       Sheaf.moduleSheafFunctor
         (Stacks.SheafOfModules.Tensor.ringSheaf (Z.localizedRingedTopos H).O) ≅
       Sheaf.moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf Z.O) ⋙
-        (Z.sheafLocalizationMorphism H).toToposHom.inverseImage :=
+        (Z.localizationMorphism H).toToposHom.inverseImage :=
   NatIso.ofComponents (fun _ ↦ Iso.refl _) (fun φ ↦
     (Category.comp_id _).trans ((moduleSheafFunctor_map_elementRestriction_map Z H _ φ).trans
       (Category.id_comp _).symm))
@@ -535,7 +535,7 @@ with `φ⁻¹` of the underlying sheaf of sets of `N` under which the unit of `�
 unit of `φ⁻¹ ⊣ φ_*`. -/
 theorem exists_pullbackModules_iso_unit_localization
     (φ : Stacks.Sheaves.RingedToposModules.RingedToposHom (Z.localizedRingedTopos H) Z)
-    (hφ : φ = (sheafLocalizationMorphism Z H).toRingedToposModulesHom) :
+    (hφ : φ = (localizationMorphism Z H).toRingedToposModulesHom) :
     ∃ ρ : φ.pullbackModules ⋙
         Sheaf.moduleSheafFunctor
           (Stacks.SheafOfModules.Tensor.ringSheaf (Z.localizedRingedTopos H).O) ≅
@@ -553,27 +553,26 @@ theorem exists_pullbackModules_iso_unit_localization
   rw [CategoryTheory.Functor.map_comp]
   congr 1
 
-end AlgebraicGeometry.RingedSite
+end AlgebraicGeometry.RingedTopos
 
 namespace AlgebraicGeometry.RingedToposHom
 
 universe u
 
-variable {X Y : RingedSite.{u, u, u}} (f : RingedToposHom X Y) (G : Y.Topos)
+variable {X Y : RingedTopos.{u, u, u}} (f : RingedToposHom X Y) (G : Y.Topos)
 
 /-- The base change map of sheaves of sets of the localization square of Stacks 04IF, the mate
 of the inverse of its 2-isomorphism, is the inverse of Stacks 04IF's comparison of direct images,
 hence invertible. -/
 theorem isIso_mateEquiv_symm_localizedRingedToposSquare_app
     (S : X.Topos) :
-    IsIso (((mateEquiv
-        (X.sheafLocalizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.adj
-        (Y.sheafLocalizationMorphism G).toToposHom.adj).symm
+    IsIso (((mateEquiv (X.localizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.adj
+        (Y.localizationMorphism G).toToposHom.adj).symm
       (TwoSquare.mk
-        (X.sheafLocalizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.pushforward
+        (X.localizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.pushforward
         (f.localized G).toToposHom.pushforward f.toToposHom.pushforward
-        (Y.sheafLocalizationMorphism G).toToposHom.pushforward
-        (f.localizedRingedToposSquare G).e.inv)).app S) := by
+        (Y.localizationMorphism G).toToposHom.pushforward
+        (f.localizedRingedToposSquare G).e.inv)).natTrans.app S) := by
   rw [← mateEquiv_localizationCompPushforwardIso_inv, Equiv.symm_apply_apply]
   exact inferInstanceAs (IsIso ((f.localizationCompPushforwardIso G).inv.app S))
 
@@ -586,12 +585,12 @@ theorem isIso_moduleBaseChange_localizedRingedToposSquare
     (M : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) :
     IsIso ((TwoIso.moduleBaseChange (f.localizedRingedToposSquare G)).app M) :=
   TwoIso.isIso_moduleBaseChange_app_of_unit (f.localizedRingedToposSquare G)
-    (RingedSite.exists_pullbackModules_iso_unit_localization Y G _
-      (toModulesHom_eq_toRingedToposModulesHom (Y.sheafLocalizationMorphism G)))
-    (RingedSite.exists_pullbackModules_iso_unit_localization X
+    (RingedTopos.exists_pullbackModules_iso_unit_localization Y G _
+      (toModulesHom_eq_toRingedToposModulesHom (Y.localizationMorphism G)))
+    (RingedTopos.exists_pullbackModules_iso_unit_localization X
       (f.toToposHom.inverseImage.obj G) _
       (toModulesHom_eq_toRingedToposModulesHom
-        (X.sheafLocalizationMorphism (f.toToposHom.inverseImage.obj G))))
+        (X.localizationMorphism (f.toToposHom.inverseImage.obj G))))
     (isIso_mateEquiv_symm_localizedRingedToposSquare_app f G) M
 
 end AlgebraicGeometry.RingedToposHom

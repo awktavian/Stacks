@@ -105,7 +105,7 @@ private theorem le_of_forall_le_sup_maximalIdeal_pow {R : Type u} [CommRing R] [
     rw [Ideal.mem_iInf]
     intro n
     obtain ⟨y, hy, z, hz, hsum⟩ := Submodule.mem_sup.mp (h n hx)
-    change Ideal.Quotient.mk I x ∈
+    show Ideal.Quotient.mk I x ∈
       ((IsLocalRing.maximalIdeal R).map (Ideal.Quotient.mk I)) ^ n
     rw [← Ideal.map_pow, ← hsum, map_add, Ideal.Quotient.eq_zero_iff_mem.mpr hy, zero_add]
     exact Ideal.mem_map_of_mem _ hz
@@ -133,14 +133,14 @@ private theorem ideal_le_of_quotientSpec_factorization {R : Type u} [CommRing R]
         CommRingCat.ofHom (Ideal.Quotient.mk I) := by
       apply Spec.map_injective
       rw [CommRingCat.ofHom_comp, Spec.map_comp]
-      change Spec.map (Spec.preimage f) ≫ _ = _
+      show Spec.map (Spec.preimage f) ≫ _ = _
       rw [Spec.map_preimage]
       exact hf
     exact congrArg (fun k => k.hom) he
   intro x hx
   apply Ideal.Quotient.eq_zero_iff_mem.mp
   rw [← hφ]
-  change φ (Ideal.Quotient.mk J x) = 0
+  show φ (Ideal.Quotient.mk J x) = 0
   rw [Ideal.Quotient.eq_zero_iff_mem.mpr hx, map_zero]
 
 /-- If every `Spec (R / (I + K i))` of a family cofinal among the powers of the maximal ideal
@@ -188,8 +188,8 @@ inclusion. -/
 theorem weakIdeals_isDirected {R : Type u} [CommRing R] [TopologicalSpace R] :
     IsDirected (OrderDual { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I })
       (· ≤ ·) :=
-  ⟨fun I K => ⟨⟨I.val ⊓ K.val, I.property.1.inter K.property.1, fun x hx => I.property.2 x hx.1⟩,
-    (show I.val ⊓ K.val ≤ I.val from inf_le_left), (show I.val ⊓ K.val ≤ K.val from inf_le_right)⟩⟩
+  ⟨fun I K => ⟨⟨I.1 ⊓ K.1, I.2.1.inter K.2.1, fun x hx => I.2.2 x hx.1⟩,
+    (show I.1 ⊓ K.1 ≤ I.1 from inf_le_left), (show I.1 ⊓ K.1 ≤ K.1 from inf_le_right)⟩⟩
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -197,7 +197,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 ideal of definition is topologically nilpotent, hence nilpotent modulo the smaller one. -/
 theorem quotientSystem_transition_isThickening {R : Type u} [CommRing R]
     [TopologicalSpace R] (D : QuotientSystem B S hS R)
-    {J L : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I }} (h : J.val ≤ L.val) :
+    {J L : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I }} (h : J.1 ≤ L.1) :
     Stacks.Thickenings.IsThickening
       ((BigAffineFppf.toScheme B S hS).map (D.transition h)) :=
   quotientSystem_transition_isThickening' D h
@@ -250,17 +250,17 @@ private theorem exists_isPullback_upliftedSheaf
   let j' : Z' ⟶ X' := ObjectProperty.homMk (L.map j)
   let g₀ : yoneda.obj U ⟶ X := yonedaEquiv.symm (Sheaf.sectionEquiv 𝒥 g).down
   have hcanon : A.map (L.map g₀) ≫ adj.counit.app X' = g := by
-    change (adj.homEquiv _ X').symm (L.map g₀) = g
+    show (adj.homEquiv _ X').symm (L.map g₀) = g
     apply (adj.homEquiv _ X').symm_apply_eq.mpr
     apply uliftYonedaEquiv.injective
-    change ULift.up (yonedaEquiv g₀) = Sheaf.sectionEquiv 𝒥 g
-    exact ULift.ext (yonedaEquiv.apply_symm_apply _)
+    show ULift.up (yonedaEquiv g₀) = Sheaf.sectionEquiv 𝒥 g
+    exact ULift.ext _ _ (yonedaEquiv.apply_symm_apply _)
   refine ⟨H.map z ≫ eZ.hom, ?_⟩
   apply (hz.map H).of_iso (Iso.refl _) eZ (Iso.refl _) eX
   · exact (Category.id_comp (H.map z ≫ eZ.hom)).symm
   · simp only [Iso.refl_hom, Category.comp_id]
     rfl
-  · change (((sheafToPresheaf 𝒥 (Type (u + 1))) ⋙ A).map j') ≫ adj.counit.app X' =
+  · show (((sheafToPresheaf 𝒥 (Type (u + 1))) ⋙ A).map j') ≫ adj.counit.app X' =
       adj.counit.app Z' ≫ j'
     exact adj.counit.naturality j'
   · exact hcanon
@@ -299,12 +299,12 @@ Krull's intersection theorem. -/
 public theorem pointsToScheme_eq_closedPoint_of_pointsMap_mem {R : Type u} [CommRing R]
     [TopologicalSpace R] (hR : IsNoetherianCompleteLocalRing R) (D : QuotientSystem B S hS R)
     (hD₁ : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.val)
+      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.1)
     (hD : ∀ n : ℕ, ∃ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.val ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
+      J.1 ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
     (hRS : B.Contains (Spec (.of R))) (q : Spec (.of R) ⟶ S)
     (hq : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ q = D.overS J)
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ q = D.overS J)
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
     (T : Set (Space.points B S hS X)) (hT : IsClosed T)
     {P : formalSpectrum D ⟶ Space.completionSheaf B S hS X T}
@@ -356,10 +356,10 @@ public theorem pointsToScheme_eq_closedPoint_of_pointsMap_mem {R : Type u} [Comm
       have heIx := congrArg (fun k : G.obj W ⟶ Spec (.of R) =>
         k (Space.pointsToScheme B S hS W v)) heI
       apply (congrArg (fun y : PrimeSpectrum R => Ii ≤ y.asIdeal) heIx).mpr
-      change Ii ≤ Ideal.comap (Ideal.Quotient.mk Ii)
+      show Ii ≤ Ideal.comap (Ideal.Quotient.mk Ii)
         (eI.hom (Space.pointsToScheme B S hS W v)).asIdeal
       intro y hy
-      change Ideal.Quotient.mk Ii y ∈ (eI.hom (Space.pointsToScheme B S hS W v)).asIdeal
+      show Ideal.Quotient.mk Ii y ∈ (eI.hom (Space.pointsToScheme B S hS W v)).asIdeal
       rw [Ideal.Quotient.eq_zero_iff_mem.mpr hy]
       exact (eI.hom (Space.pointsToScheme B S hS W v)).asIdeal.zero_mem
     exact hrange ▸ hx
@@ -485,10 +485,10 @@ public theorem pointsToScheme_eq_closedPoint_of_pointsMap_mem {R : Type u} [Comm
   have _ : 𝒴.Faithful :=
     (Sheaf.fullyFaithfulSheafifiedYoneda (BigFppfOver.topology B S hS)).faithful
   have key : ∀ L : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      ∃ f : Spec (.of (R ⧸ (Ii ⊔ L.val))) ⟶ Spec (.of (R ⧸ (OrderDual.ofDual M).val)),
+      ∃ f : Spec (.of (R ⧸ (Ii ⊔ L.1))) ⟶ Spec (.of (R ⧸ (OrderDual.ofDual M).1)),
         f ≫ Spec.map (CommRingCat.ofHom
-            (Ideal.Quotient.mk (OrderDual.ofDual M).val)) =
-          Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (Ii ⊔ L.val))) := by
+            (Ideal.Quotient.mk (OrderDual.ofDual M).1)) =
+          Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (Ii ⊔ L.1))) := by
     intro L
     obtain ⟨dL, hdL, -⟩ := hdex L
     let vL : pullback i (kk L) ⟶
@@ -509,23 +509,23 @@ public theorem pointsToScheme_eq_closedPoint_of_pointsMap_mem {R : Type u} [Comm
               (Category.assoc _ _ _).symm
         _ = 𝒴.map (pullback.snd i (kk L)) ≫ formalSpectrumInclusion D (OrderDual.toDual L) ≫ r :=
             (congrArg (fun t => t ≫ r) hdL).trans (Category.assoc _ _ _)
-    let qI : Spec (.of (R ⧸ (Ii ⊔ L.val))) ⟶ Spec (.of (R ⧸ Ii)) :=
+    let qI : Spec (.of (R ⧸ (Ii ⊔ L.1))) ⟶ Spec (.of (R ⧸ Ii)) :=
       Spec.map (CommRingCat.ofHom
-        (Ideal.Quotient.factor (show Ii ≤ Ii ⊔ L.val from le_sup_left)))
-    let qL : Spec (.of (R ⧸ (Ii ⊔ L.val))) ⟶ Spec (.of (R ⧸ L.val)) :=
+        (Ideal.Quotient.factor (show Ii ≤ Ii ⊔ L.1 from le_sup_left)))
+    let qL : Spec (.of (R ⧸ (Ii ⊔ L.1))) ⟶ Spec (.of (R ⧸ L.1)) :=
       Spec.map (CommRingCat.ofHom
-        (Ideal.Quotient.factor (show L.val ≤ Ii ⊔ L.val from le_sup_right)))
+        (Ideal.Quotient.factor (show L.1 ≤ Ii ⊔ L.1 from le_sup_right)))
     have hqI : qI ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk Ii)) =
-        Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (Ii ⊔ L.val))) := by
+        Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (Ii ⊔ L.1))) := by
       rw [← Spec.map_comp, ← CommRingCat.ofHom_comp]
       congr 2
     have hqL : qL ≫ G.map (kk L) =
-        Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (Ii ⊔ L.val))) := by
-      change qL ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk L.val)) = _
+        Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (Ii ⊔ L.1))) := by
+      show qL ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk L.1)) = _
       rw [← Spec.map_comp, ← CommRingCat.ofHom_comp]
       congr 2
     have hsL := (IsPullback.of_hasPullback i (kk L)).map G
-    let jL : Spec (.of (R ⧸ (Ii ⊔ L.val))) ⟶ G.obj (pullback i (kk L)) :=
+    let jL : Spec (.of (R ⧸ (Ii ⊔ L.1))) ⟶ G.obj (pullback i (kk L)) :=
       hsL.lift (qI ≫ eI.inv) qL (by
         have h₁ : (qI ≫ eI.inv) ≫ G.map i =
             qI ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk Ii)) :=
@@ -536,13 +536,13 @@ public theorem pointsToScheme_eq_closedPoint_of_pointsMap_mem {R : Type u} [Comm
                   (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk Ii))))))
         exact h₁.trans (hqI.trans hqL.symm))
     refine ⟨jL ≫ G.map vL, ?_⟩
-    change (jL ≫ G.map vL) ≫ G.map kM = _
+    show (jL ≫ G.map vL) ≫ G.map kM = _
     rw [Category.assoc, ← G.map_comp, hvLM, G.map_comp, ← Category.assoc]
     exact (congrArg (fun t => t ≫ G.map (kk L)) (hsL.lift_snd _ _ _)).trans hqL
   -- Krull's intersection theorem.
-  have hMI : (OrderDual.ofDual M).val ≤ Ii :=
+  have hMI : (OrderDual.ofDual M).1 ≤ Ii :=
     ideal_le_of_quotientSpec_cofinal_factorizations
-      (fun L : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I } => L.val) hD Ii _ key
+      (fun L : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I } => L.1) hD Ii _ key
   obtain ⟨n, hn⟩ := hD₁ (OrderDual.ofDual M)
   refine PrimeSpectrum.ext ?_
   exact @eq_maximalIdeal_of_pow_le_prime R _ hR.isLocal

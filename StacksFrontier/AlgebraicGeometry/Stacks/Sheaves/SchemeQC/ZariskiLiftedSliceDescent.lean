@@ -42,10 +42,6 @@ argument it follows; only the cofinality statement depends on the topology.
 * [Stacks Project, Tag 00X6](https://stacks.math.columbia.edu/tag/00X6)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(R)` for sheaves of modules on a small site.
@@ -123,11 +119,11 @@ theorem exists_finite_zariski_covering (hp : p.IsFiberedInGroupoids)
       let c := L.map (eqToHom (IsHomLift.domain_eq q (h k) (φ k)))
       obtain ⟨d, rfl⟩ := (inferInstance : Surjective c).surj b
       refine ⟨k, d, ?_⟩
-      change (L.map (q.map (φ k ≫ g k))) d = _
+      show (L.map (q.map (φ k ≫ g k))) d = _
       rw [hmap k, L.map_comp, Scheme.Hom.comp_apply]
       rfl
     · intro k
-      change IsOpenImmersion (L.map (q.map (φ k ≫ g k)))
+      show IsOpenImmersion (L.map (q.map (φ k ≫ g k)))
       rw [hmap k, L.map_comp]
       have := hopen k
       change IsOpenImmersion (L.map (D.f k)) at this
@@ -154,12 +150,10 @@ abbrev zariskiAffineLiftedToScheme :
   AsSmall.down ⋙ AffineCategory.toScheme B S hS p
 
 /-- The underlying schemes of the objects of the lifted Zariski affine site are affine. -/
-theorem isAffine_zariskiAffineLiftedToScheme_obj
+instance isAffine_zariskiAffineLiftedToScheme_obj
     (x : (zariskiAffineLiftedSite.{u, v, w, t} B S hS p hp).C) :
     IsAffine ((zariskiAffineLiftedToScheme.{u, v, w, t} B S hS p hp).obj x) :=
   AffineCategory.isAffine_toScheme_obj B S hS p _
-
-attribute [local instance] AlgebraicGeometry.Stack.isAffine_zariskiAffineLiftedToScheme_obj
 
 /-- The lifted Zariski affine site has fibre products. -/
 theorem hasPullbacks_zariskiAffineLiftedSite :
@@ -215,7 +209,7 @@ section EtaleSlice
 variable (x : (zariskiAffineLiftedSite.{u, v, w, t} B S hS p hp).C)
 
 /-- The inclusion of the small étale site into the slice is continuous. -/
-theorem zariskiAffineLiftedEtaleSlice_isContinuous :
+instance zariskiAffineLiftedEtaleSlice_isContinuous :
     (etaleOver (zariskiAffineLiftedToScheme.{u, v, w, t} B S hS p hp) x).ι.IsContinuous
       (topology (zariskiAffineLiftedToScheme.{u, v, w, t} B S hS p hp)
         (zariskiAffineLiftedSite.{u, v, w, t} B S hS p hp).J x)
@@ -224,14 +218,12 @@ theorem zariskiAffineLiftedEtaleSlice_isContinuous :
   haveI := preservesPullbacks_zariskiAffineLiftedToScheme.{u, v, w, t} B S hS p hp
   isContinuous_ι x (isEtaleCofinal_zariskiAffineLiftedSite.{u, v, w, t} B S hS p hp)
 
-attribute [local instance] AlgebraicGeometry.Stack.zariskiAffineLiftedEtaleSlice_isContinuous
-
 /-- **The small étale site of an object `x` of the lifted Zariski affine site, as a ringed
 site**: the full subcategory of the slice `X↑/x` on the objects lying over an étale morphism of
 affine schemes, with the topology inherited from the slice and the restriction of the structure
 sheaf of the slice. -/
 abbrev zariskiAffineLiftedEtaleSlice : RingedSite.{max v w u t, max v w u t, max v w u t} where
-  C := Stacks.EtaleSlice (zariskiAffineLiftedToScheme.{u, v, w, t} B S hS p hp) x
+  C := EtaleSlice (zariskiAffineLiftedToScheme.{u, v, w, t} B S hS p hp) x
   J := topology (zariskiAffineLiftedToScheme.{u, v, w, t} B S hS p hp)
     (zariskiAffineLiftedSite.{u, v, w, t} B S hS p hp).J x
   O := ⟨(etaleOver (zariskiAffineLiftedToScheme.{u, v, w, t} B S hS p hp) x).ι.op ⋙
@@ -245,22 +237,18 @@ abbrev zariskiAffineLiftedEtaleSlice : RingedSite.{max v w u t, max v w u t, max
         ((zariskiAffineLiftedSite.{u, v, w, t} B S hS p hp).over x).O⟩
 
 /-- The inclusion of the small étale site into the slice is cocontinuous. -/
-theorem zariskiAffineLiftedEtaleSlice_isCocontinuous :
+instance zariskiAffineLiftedEtaleSlice_isCocontinuous :
     (etaleOver (zariskiAffineLiftedToScheme.{u, v, w, t} B S hS p hp) x).ι.IsCocontinuous
       (zariskiAffineLiftedEtaleSlice.{u, v, w, t} B S hS p hp x).J
       ((zariskiAffineLiftedSite.{u, v, w, t} B S hS p hp).over x).J :=
   isCocontinuous_ι x (isEtaleCofinal_zariskiAffineLiftedSite.{u, v, w, t} B S hS p hp)
 
-attribute [local instance] AlgebraicGeometry.Stack.zariskiAffineLiftedEtaleSlice_isCocontinuous
-
 /-- The small étale site of an object of the lifted Zariski affine site has fibre products. -/
-theorem zariskiAffineLiftedEtaleSlice_hasPullbacks :
+instance zariskiAffineLiftedEtaleSlice_hasPullbacks :
     HasPullbacks (zariskiAffineLiftedEtaleSlice.{u, v, w, t} B S hS p hp x).C :=
   haveI := hasPullbacks_zariskiAffineLiftedSite.{u, v, w, t} B S hS p hp
   haveI := preservesPullbacks_zariskiAffineLiftedToScheme.{u, v, w, t} B S hS p hp
   Stacks.EtaleSlice.hasPullbacks _ x
-
-attribute [local instance] AlgebraicGeometry.Stack.zariskiAffineLiftedEtaleSlice_hasPullbacks
 
 /-- **The inclusion of the small étale site into the slice, as a morphism of ringed sites**
 `X↑/x ⟶ X↑_{x, ét}`, with identity structure map. -/
@@ -277,11 +265,9 @@ def zariskiAffineLiftedEtaleSliceHom :
   fsharp := 𝟙 _
 
 /-- The structure map of the morphism of ringed sites `X↑/x ⟶ X↑_{x, ét}` is an isomorphism. -/
-theorem zariskiAffineLiftedEtaleSliceHom_fsharp_isIso :
+instance zariskiAffineLiftedEtaleSliceHom_fsharp_isIso :
     IsIso (zariskiAffineLiftedEtaleSliceHom.{u, v, w, t} B S hS p hp x).fsharp :=
   inferInstanceAs (IsIso (𝟙 _))
-
-attribute [local instance] AlgebraicGeometry.Stack.zariskiAffineLiftedEtaleSliceHom_fsharp_isIso
 
 /-- The underlying scheme functor of the small étale site of an object of the lifted Zariski
 affine site. -/
@@ -302,26 +288,16 @@ abbrev zariskiAffineLiftedEtaleSliceRingTransport :
   Stacks.UniverseLift.uliftRingTransport.{max v w t}
     (rings (zariskiAffineLiftedEtaleSliceToScheme.{u, v, w, t} B S hS p hp x))
 
-private theorem hasPullbacks_zariskiAffineLiftedSite_hp :
-    HasPullbacks (zariskiAffineLiftedSite.{u, v, w, t} B S hS p hp).C :=
+private instance : HasPullbacks (zariskiAffineLiftedSite.{u, v, w, t} B S hS p hp).C :=
   hasPullbacks_zariskiAffineLiftedSite.{u, v, w, t} B S hS p hp
 
-attribute [local instance] AlgebraicGeometry.Stack.hasPullbacks_zariskiAffineLiftedSite_hp
-
-private theorem preservesLimitsOfShape_walkingCospan_zariskiAffineLiftedToScheme :
-    PreservesLimitsOfShape WalkingCospan
+private instance : PreservesLimitsOfShape WalkingCospan
     (zariskiAffineLiftedToScheme.{u, v, w, t} B S hS p hp) :=
   preservesPullbacks_zariskiAffineLiftedToScheme.{u, v, w, t} B S hS p hp
 
-attribute [local instance]
-  AlgebraicGeometry.Stack.preservesLimitsOfShape_walkingCospan_zariskiAffineLiftedToScheme
-
-private theorem isAffine_zariskiAffineLiftedEtaleSliceToScheme_hp
-    (Y : (zariskiAffineLiftedEtaleSlice.{u, v, w, t} B S hS p hp x).C) :
+private instance (Y : (zariskiAffineLiftedEtaleSlice.{u, v, w, t} B S hS p hp x).C) :
     IsAffine ((zariskiAffineLiftedEtaleSliceToScheme.{u, v, w, t} B S hS p hp x).obj Y) :=
   isAffine_zariskiAffineLiftedToScheme_obj.{u, v, w, t} B S hS p hp _
-
-attribute [local instance] AlgebraicGeometry.Stack.isAffine_zariskiAffineLiftedEtaleSliceToScheme_hp
 
 /-- The topology of the small étale site is flatly cofinal for its underlying scheme
 functor. -/
@@ -358,21 +334,6 @@ theorem isPushout_zariskiAffineLiftedEtaleSlice_map
   exact CommRingCat.isPushout_ulift.{u, max v w t} h₂
 
 end EtaleSlice
-
-attribute [local instance] AlgebraicGeometry.Stack.zariskiAffineLiftedEtaleSliceHom_fsharp_isIso
-
-attribute [local instance] AlgebraicGeometry.Stack.zariskiAffineLiftedEtaleSlice_hasPullbacks
-
-attribute [local instance] AlgebraicGeometry.Stack.zariskiAffineLiftedEtaleSlice_isCocontinuous
-
-attribute [local instance] AlgebraicGeometry.Stack.zariskiAffineLiftedEtaleSlice_isContinuous
-
-attribute [local instance] AlgebraicGeometry.Stack.hasPullbacks_zariskiAffineLiftedSite_hp
-
-attribute [local instance] AlgebraicGeometry.Stack.isAffine_zariskiAffineLiftedEtaleSliceToScheme_hp
-
-attribute [local instance]
-  AlgebraicGeometry.Stack.preservesLimitsOfShape_walkingCospan_zariskiAffineLiftedToScheme
 
 /-! ### Descent of the cartesian condition along a finite étale covering -/
 
@@ -470,7 +431,7 @@ theorem isIso_comparison_of_zariskiEtaleCover
   have : g.u.IsCocontinuous Sm.J (X.over x).J :=
     zariskiAffineLiftedEtaleSlice_isCocontinuous.{u, v, w, t} B S hS p hp x
   let ts : I → Sm.C := fun i => ⟨Over.mk (π i ≫ (Over.mk (𝟙 x)).hom), by
-    change Etale (Lx.map (π i ≫ 𝟙 x))
+    show Etale (Lx.map (π i ≫ 𝟙 x))
     rw [Category.comp_id]
     exact het i⟩
   let q : ∀ i, ts i ⟶ terminal Lx x := fun i => ObjectProperty.homMk (Over.homMk (π i))

@@ -146,9 +146,9 @@ Kan-extension form, taken after the comparison of the two forms.  This is the de
 `AlgebraicGeometry.Space.moduleChartProjection`, stated on a section so that it can be used
 without unfolding. -/
 theorem moduleChartProjection_app_eq_chartProjection {X Y : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
+    (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
-    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
     (x : ((smallEtaleDirectImage B S hS f).obj F).obj.obj (op V)) :
     (moduleChartProjection B S hS f V j).app F x =
       (chartProjection B S hS f V j).app F
@@ -164,7 +164,7 @@ variable (X : AlgebraicSpaces B S hS)
 /-- The index at which the chart projections of the direct image along an identity compute the
 identification with the identity functor: the inverse of the identity base-change comparison of
 `AlgebraicGeometry.Space.spacesBaseChange_id`. -/
-def idIndex (V : SmallEtale B S hS X.obj) :
+def idIndex (V : SmallEtale B S hS X.1) :
     StructuredArrow (op (chartBaseChange B S hS (𝟙 X) V))
       (comparisonFunctor B S hS X).op :=
   StructuredArrow.mk ((spacesBaseChange_id B S hS X).inv.app
@@ -173,29 +173,29 @@ def idIndex (V : SmallEtale B S hS X.obj) :
 /-- The chart diagram over `𝟙 X` named by `AlgebraicGeometry.Space.idIndex`: by
 `AlgebraicGeometry.Space.chartBaseChangeMap_id` its vertical morphism is the identity, so it is
 the chart diagram at a single chart. -/
-def idDiagram (V : SmallEtale B S hS X.obj) : ChartDiagram B S hS X.obj X.obj (𝟙 X.obj) :=
+def idDiagram (V : SmallEtale B S hS X.1) : ChartDiagram B S hS X.1 X.1 (𝟙 X.1) :=
   chartDiagramOfIndex B S hS (𝟙 X) V (idIndex B S hS X V)
 
 /-- The source chart of `AlgebraicGeometry.Space.idDiagram` is the chart it is built at. -/
-theorem idDiagram_U (V : SmallEtale B S hS X.obj) : (idDiagram B S hS X V).U = V := rfl
+theorem idDiagram_U (V : SmallEtale B S hS X.1) : (idDiagram B S hS X V).U = V := rfl
 
 /-- The target chart of `AlgebraicGeometry.Space.idDiagram` is the chart it is built at. -/
-theorem idDiagram_V (V : SmallEtale B S hS X.obj) : (idDiagram B S hS X V).V = V := rfl
+theorem idDiagram_V (V : SmallEtale B S hS X.1) : (idDiagram B S hS X V).V = V := rfl
 
 /-- **The vertical morphism of `AlgebraicGeometry.Space.idDiagram` is the identity.**  This is
 `AlgebraicGeometry.Space.chartBaseChangeMap_id`, the chart morphism of an identity. -/
-theorem idDiagram_g (V : SmallEtale B S hS X.obj) :
-    (idDiagram B S hS X V).g = 𝟙 ((SmallEtale.toOver B S hS X.obj).obj V) :=
+theorem idDiagram_g (V : SmallEtale B S hS X.1) :
+    (idDiagram B S hS X V).g = 𝟙 ((SmallEtale.toOver B S hS X.1).obj V) :=
   chartBaseChangeMap_id B S hS X V
 
 /-- `AlgebraicGeometry.Space.idDiagram` is the chart diagram at a single chart. -/
-theorem idDiagram_eq_idChartDiagram (V : SmallEtale B S hS X.obj) :
+theorem idDiagram_eq_idChartDiagram (V : SmallEtale B S hS X.1) :
     idDiagram B S hS X V = idChartDiagram B S hS X V :=
   ChartDiagram.ext B S hS _ _ rfl rfl (heq_of_eq (idDiagram_g B S hS X V))
 
 /-- The index of `AlgebraicGeometry.Space.idDiagram` is the index it was built from: chart
 diagrams over a morphism and étale charts above the base change are mutually inverse. -/
-theorem indexOfChartDiagram_idDiagram (V : SmallEtale B S hS X.obj) :
+theorem indexOfChartDiagram_idDiagram (V : SmallEtale B S hS X.1) :
     indexOfChartDiagram B S hS (𝟙 X) (idDiagram B S hS X V) = idIndex B S hS X V :=
   indexOfChartDiagram_chartDiagramOfIndex B S hS (𝟙 X) V (idIndex B S hS X V)
 
@@ -203,8 +203,8 @@ theorem indexOfChartDiagram_idDiagram (V : SmallEtale B S hS X.obj) :
 diagram as its morphism of schemes.  This is the definition of
 `AlgebraicGeometry.Space.chartMapOfIdChartDiagram`. -/
 theorem toOver_map_chartMapOfIdChartDiagram
-    (d : ChartDiagram B S hS X.obj X.obj (𝟙 X.obj)) :
-    (SmallEtale.toOver B S hS X.obj).map (chartMapOfIdChartDiagram B S hS X d) = d.g :=
+    (d : ChartDiagram B S hS X.1 X.1 (𝟙 X.1)) :
+    (SmallEtale.toOver B S hS X.1).map (chartMapOfIdChartDiagram B S hS X d) = d.g :=
   rfl
 
 /-- **The chart projection of the identification `(𝟙 X)_* ≅ 𝟭` of sheaves of sets, at the index
@@ -212,7 +212,7 @@ of `AlgebraicGeometry.Space.chartBaseChangeMap_id`, undoes it.**  By
 `AlgebraicGeometry.Space.smallEtaleDirectImageRanIdIso_hom_app_apply` that chart projection
 *is* the identification in its Kan-extension form, so this is one half of an isomorphism. -/
 theorem chartProjection_idIndex_smallEtaleDirectImageRanIdIso_inv
-    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) (V : SmallEtale B S hS X.obj)
+    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) (V : SmallEtale B S hS X.1)
     (s : F.obj.obj (op V)) :
     (chartProjection B S hS (𝟙 X) V (idIndex B S hS X V)).app F
         (((smallEtaleDirectImageRanIdIso B S hS X).inv.app F).hom.app (op V) s) = s :=
@@ -225,7 +225,7 @@ theorem chartProjection_idIndex_smallEtaleDirectImageRanIdIso_inv
 Kan-extension form followed by the identification of that form with the identity functor, read
 on a section.  This is its definition. -/
 theorem smallEtaleDirectImageIdIso_inv_app_apply
-    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) (V : SmallEtale B S hS X.obj)
+    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) (V : SmallEtale B S hS X.1)
     (s : F.obj.obj (op V)) :
     ((smallEtaleDirectImageIdIso B S hS X).inv.app F).hom.app (op V) s =
       ((smallEtaleDirectImageRanIso B S hS (𝟙 X)).inv.app F).hom.app (op V)
@@ -239,7 +239,7 @@ the identification of sheaves of sets on sections
 of the direct image is the set-level one after the comparison with the Kan-extension form, and
 that comparison cancels against the one inside the identification. -/
 theorem moduleChartProjection_idIndex_modulePushforwardIdIso_inv_app
-    (M : Modules.{u, u} B S hS X.obj X.property) (V : SmallEtale B S hS X.obj)
+    (M : Modules.{u, u} B S hS X.1 X.2) (V : SmallEtale B S hS X.1)
     (s : M.val.obj (op V)) :
     (moduleChartProjection B S hS (𝟙 X) V (idIndex B S hS X V)).app
         (moduleSetSheaf B S hS X M)
@@ -266,7 +266,7 @@ the chart diagram with identity vertical morphism, undoes it.**  The chart compo
 definition the chart projection at the index of the diagram, which is the index of
 `AlgebraicGeometry.Space.chartBaseChangeMap_id`. -/
 theorem modulePushforwardCounitApp_idDiagram_modulePushforwardIdIso_inv_app
-    (M : Modules.{u, u} B S hS X.obj X.property) (V : SmallEtale B S hS X.obj)
+    (M : Modules.{u, u} B S hS X.1 X.2) (V : SmallEtale B S hS X.1)
     (s : M.val.obj (op V)) :
     modulePushforwardCounitApp B S hS (𝟙 X) M (idDiagram B S hS X V)
         (((modulePushforwardIdIso B S hS X).inv.app M).val.app (op V) s) = s := by
@@ -286,21 +286,21 @@ restriction along the diagram.**  A chart diagram over `𝟙 X` is a morphism of
 the chart component with restriction of both charts — carries the diagram at a single chart to
 an arbitrary one along exactly that morphism. -/
 theorem modulePushforwardCounitApp_modulePushforwardIdIso_inv_app
-    (M : Modules.{u, u} B S hS X.obj X.property) (e : ChartDiagram B S hS X.obj X.obj (𝟙 X.obj))
+    (M : Modules.{u, u} B S hS X.1 X.2) (e : ChartDiagram B S hS X.1 X.1 (𝟙 X.1))
     (s : M.val.obj (op e.V)) :
     modulePushforwardCounitApp B S hS (𝟙 X) M e
         (((modulePushforwardIdIso B S hS X).inv.app M).val.app (op e.V) s)
       = M.val.map (chartMapOfIdChartDiagram B S hS X e).op s := by
-  have h1 : (SmallEtale.toOver B S hS X.obj).map (chartMapOfIdChartDiagram B S hS X e) ≫
+  have h1 : (SmallEtale.toOver B S hS X.1).map (chartMapOfIdChartDiagram B S hS X e) ≫
         (idDiagram B S hS X e.V).g =
-      (SmallEtale.toOver B S hS X.obj).map (chartMapOfIdChartDiagram B S hS X e) :=
-    (congrArg (fun m : (SmallEtale.toOver B S hS X.obj).obj e.V ⟶
-          (SmallEtale.toOver B S hS X.obj).obj e.V ↦
-        (SmallEtale.toOver B S hS X.obj).map (chartMapOfIdChartDiagram B S hS X e) ≫ m)
+      (SmallEtale.toOver B S hS X.1).map (chartMapOfIdChartDiagram B S hS X e) :=
+    (congrArg (fun m : (SmallEtale.toOver B S hS X.1).obj e.V ⟶
+          (SmallEtale.toOver B S hS X.1).obj e.V ↦
+        (SmallEtale.toOver B S hS X.1).map (chartMapOfIdChartDiagram B S hS X e) ≫ m)
       (idDiagram_g B S hS X e.V)).trans (Category.comp_id _)
-  have h2 : e.g ≫ (SmallEtale.toOver B S hS X.obj).map (𝟙 e.V) = e.g :=
+  have h2 : e.g ≫ (SmallEtale.toOver B S hS X.1).map (𝟙 e.V) = e.g :=
     (congrArg (fun m ↦ e.g ≫ m)
-        (CategoryTheory.Functor.map_id (SmallEtale.toOver B S hS X.obj) e.V)).trans
+        (CategoryTheory.Functor.map_id (SmallEtale.toOver B S hS X.1) e.V)).trans
       (Category.comp_id e.g)
   have hcond := h1.trans ((toOver_map_chartMapOfIdChartDiagram B S hS X e).trans h2.symm)
   have hnat := modulePushforwardCounitApp_naturality B S hS (𝟙 X) M
@@ -327,7 +327,7 @@ transpose; that transpose is the inverse of the comparison of direct images by
 restriction along the diagram by
 `AlgebraicGeometry.Space.modulePushforwardCounitApp_modulePushforwardIdIso_inv_app`. -/
 theorem modulePullbackIdIso_hom_app_val_app_modulePullbackChartSection
-    (M : Modules.{u, u} B S hS X.obj X.property) (e : ChartDiagram B S hS X.obj X.obj (𝟙 X.obj))
+    (M : Modules.{u, u} B S hS X.1 X.2) (e : ChartDiagram B S hS X.1 X.1 (𝟙 X.1))
     (s : M.val.obj (op e.V)) :
     ((modulePullbackIdIso B S hS X).hom.app M).val.app (op e.U)
         (modulePullbackChartSection B S hS (𝟙 X) M e s)
@@ -466,17 +466,16 @@ sheaf, so the two spellings of the category are already interchangeable by unfol
 What would remove this obstruction is therefore not that refactor but one of: a shape in which
 the chart component of the direct image is declared at a single spelling of its argument, so
 that no consumer ever crosses (this moves the cost to every consumer of
-`AlgebraicGeometry.Space.modulePushforwardCounitApp`, of which there are many); or a statement of
-the composite coherence quantified over the chart in opposite
+`AlgebraicGeometry.Space.modulePushforwardCounitApp`, of which there are many); or a statement of the composite coherence quantified over the chart in opposite
 form, so that the crossing is never instantiated at a constructor application. -/
 def ModulePushforwardChartComponentCompResidue : Prop :=
   ∀ {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z)
-    {U : SmallEtale B S hS X.obj} {V : SmallEtale B S hS Y.obj} {W : SmallEtale B S hS Z.obj}
-    (a : (SmallEtale.toOver B S hS X.obj).obj U ⟶ (SmallEtale.toOver B S hS Y.obj).obj V)
-    (b : (SmallEtale.toOver B S hS Y.obj).obj V ⟶ (SmallEtale.toOver B S hS Z.obj).obj W)
-    (ha : U.obj.hom ≫ f.hom = yoneda.map a ≫ V.obj.hom)
-    (hb : V.obj.hom ≫ g.hom = yoneda.map b ≫ W.obj.hom)
-    (M : Modules.{u, u} B S hS Z.obj Z.property) (s : M.val.obj (op W)),
+    {U : SmallEtale B S hS X.1} {V : SmallEtale B S hS Y.1} {W : SmallEtale B S hS Z.1}
+    (a : (SmallEtale.toOver B S hS X.1).obj U ⟶ (SmallEtale.toOver B S hS Y.1).obj V)
+    (b : (SmallEtale.toOver B S hS Y.1).obj V ⟶ (SmallEtale.toOver B S hS Z.1).obj W)
+    (ha : U.1.hom ≫ f.hom = yoneda.map a ≫ V.1.hom)
+    (hb : V.1.hom ≫ g.hom = yoneda.map b ≫ W.1.hom)
+    (M : Modules.{u, u} B S hS Z.1 Z.2) (s : M.val.obj (op W)),
     modulePushforwardCounitApp B S hS f ((modulePullback B S hS (f ≫ g)).obj M)
         ⟨U, V, a, ha⟩
         (modulePushforwardCounitApp B S hS g
@@ -496,15 +495,15 @@ variable {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z)
 /-- The `f`-map of sheaves of sets whose components are the chart components of the direct
 image: the one the chart correspondence of Stacks 03G4 attaches to the identity of the direct
 image. -/
-private def counitSetFMap (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) :
-    FMap B S hS X.obj Y.obj f.hom P.obj ((smallEtaleDirectImage B S hS f).obj P).obj :=
+private def counitSetFMap (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) :
+    FMap B S hS X.1 Y.1 f.hom P.obj ((smallEtaleDirectImage B S hS f).obj P).obj :=
   ranFmap B S hS f P ((smallEtaleDirectImage B S hS f).obj P)
     ((smallEtaleDirectImageRanIso B S hS f).hom.app P)
 
 /-- The chart correspondence of Stacks 03G4 carries the chart components of the direct image to
 the identity of the direct image: they are its value there. -/
 private theorem fmapDirectImageEquiv_counitSetFMap
-    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) :
+    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) :
     fmapDirectImageEquiv B S hS f P ((smallEtaleDirectImage B S hS f).obj P)
         (counitSetFMap B S hS f P) =
       𝟙 ((smallEtaleDirectImage B S hS f).obj P) :=
@@ -518,8 +517,8 @@ private theorem fmapDirectImageEquiv_counitSetFMap
 `AlgebraicGeometry.Space.counitSetFMap`.  This is
 `AlgebraicGeometry.Space.modulePushforwardCounitApp_eq`, the identification of the chart
 component with the chart projection of the Kan-extension comparison. -/
-private theorem counitSetFMap_app_eq (F : Modules.{u, u} B S hS X.obj X.property)
-    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+private theorem counitSetFMap_app_eq (F : Modules.{u, u} B S hS X.1 X.2)
+    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
     (x : ((modulePushforward B S hS f).obj F).val.obj (op d.V)) :
     (counitSetFMap B S hS f (moduleSetSheaf B S hS X F)).app d x =
       modulePushforwardCounitApp B S hS f F d x :=
@@ -527,8 +526,8 @@ private theorem counitSetFMap_app_eq (F : Modules.{u, u} B S hS X.obj X.property
 
 /-- The `f ≫ g`-map of sheaves of sets which the chart correspondence of Stacks 03G4 attaches
 to the geometric comparison of Stacks 03G2, part (3). -/
-private def compSetFMap (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) :
-    FMap B S hS X.obj Z.obj (f ≫ g).hom P.obj
+private def compSetFMap (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) :
+    FMap B S hS X.1 Z.1 (f ≫ g).hom P.obj
       ((smallEtaleDirectImage B S hS g).obj
         ((smallEtaleDirectImage B S hS f).obj P)).obj :=
   (fmapDirectImageEquiv B S hS (f ≫ g) P
@@ -540,7 +539,7 @@ private def compSetFMap (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) 
 `AlgebraicGeometry.Space.FMap.comp_unique` a composite of `f`-maps is the only one whose
 homomorphism into the direct image is the composite of the two homomorphisms with the geometric
 comparison, and here each of the two factors contributes an identity. -/
-private theorem compSetFMap_eq_comp (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) :
+private theorem compSetFMap_eq_comp (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) :
     compSetFMap B S hS f g P =
       FMap.comp B S hS f g P ((smallEtaleDirectImage B S hS f).obj P)
         ((smallEtaleDirectImage B S hS g).obj
@@ -559,8 +558,8 @@ direct image along the composite, is a component of `AlgebraicGeometry.Space.com
 This is the definition of that `f ≫ g`-map: the chart correspondence is composition with the
 chart projection. -/
 private theorem counitSetFMap_comp_apply
-    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
-    (d : ChartDiagram B S hS X.obj Z.obj (f ≫ g).hom)
+    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
+    (d : ChartDiagram B S hS X.1 Z.1 (f ≫ g).hom)
     (y : ((smallEtaleDirectImage B S hS g).obj
       ((smallEtaleDirectImage B S hS f).obj P)).obj.obj (op d.V)) :
     (counitSetFMap B S hS (f ≫ g) P).app d
@@ -573,7 +572,7 @@ adjunction for the composite**, up to the comparison of direct images.  This is
 `AlgebraicGeometry.Space.homEquiv_modulePullbackCompIso_inv_app_comp` at the comparison itself,
 where the two halves of the isomorphism cancel and the transpose of an identity is the unit. -/
 theorem homEquiv_comp_modulePushforwardCompIso_hom_app
-    (M : Modules.{u, u} B S hS Z.obj Z.property) :
+    (M : Modules.{u, u} B S hS Z.1 Z.2) :
     (modulePullbackAdjunction B S hS g).homEquiv M
           ((modulePushforward B S hS f).obj ((modulePullback B S hS (f ≫ g)).obj M))
           ((modulePullbackAdjunction B S hS f).homEquiv
@@ -594,7 +593,7 @@ comparison of direct images, is the unit of the adjunction for `f ≫ g` — on 
 `AlgebraicGeometry.Space.comp_val_app_apply`, in its own declaration so that the composite is
 split once. -/
 private theorem modulePushforwardCompIso_hom_app_val_app_homEquiv
-    (M : Modules.{u, u} B S hS Z.obj Z.property) (Wop : (SmallEtale B S hS Z.obj)ᵒᵖ)
+    (M : Modules.{u, u} B S hS Z.1 Z.2) (Wop : (SmallEtale B S hS Z.1)ᵒᵖ)
     (s : M.val.obj Wop) :
     ((modulePushforwardCompIso B S hS f g).hom.app
           ((modulePullback B S hS (f ≫ g)).obj M)).val.app Wop
@@ -631,7 +630,7 @@ the `whnf` budget, which is the divergence the implementation notes of
 `eqToIso` factors of that comparison.  Here the comparison of modules occurs only inside the
 two lemmas above, each of which elaborates on its own. -/
 theorem smallToposMorphismTypeU_comp_hom_app_homEquiv
-    (M : Modules.{u, u} B S hS Z.obj Z.property) (Wop : (SmallEtale B S hS Z.obj)ᵒᵖ)
+    (M : Modules.{u, u} B S hS Z.1 Z.2) (Wop : (SmallEtale B S hS Z.1)ᵒᵖ)
     (s : M.val.obj Wop) :
     ((smallToposMorphismTypeU_comp B S hS f g).hom.app
           (moduleSetSheaf B S hS X ((modulePullback B S hS (f ≫ g)).obj M))).hom.app Wop
@@ -652,16 +651,16 @@ theorem smallToposMorphismTypeU_comp_hom_app_homEquiv
 
 section Factor
 
-variable {U : SmallEtale B S hS X.obj} {V : SmallEtale B S hS Y.obj} {W : SmallEtale B S hS Z.obj}
-    (a : (SmallEtale.toOver B S hS X.obj).obj U ⟶ (SmallEtale.toOver B S hS Y.obj).obj V)
-    (b : (SmallEtale.toOver B S hS Y.obj).obj V ⟶ (SmallEtale.toOver B S hS Z.obj).obj W)
-    (ha : U.obj.hom ≫ f.hom = yoneda.map a ≫ V.obj.hom)
-    (hb : V.obj.hom ≫ g.hom = yoneda.map b ≫ W.obj.hom)
+variable {U : SmallEtale B S hS X.1} {V : SmallEtale B S hS Y.1} {W : SmallEtale B S hS Z.1}
+    (a : (SmallEtale.toOver B S hS X.1).obj U ⟶ (SmallEtale.toOver B S hS Y.1).obj V)
+    (b : (SmallEtale.toOver B S hS Y.1).obj V ⟶ (SmallEtale.toOver B S hS Z.1).obj W)
+    (ha : U.1.hom ≫ f.hom = yoneda.map a ≫ V.1.hom)
+    (hb : V.1.hom ≫ g.hom = yoneda.map b ≫ W.1.hom)
 
 /-- **The chart formula for `AlgebraicGeometry.Space.compSetFMap`.**  On a chart diagram over
 `f ≫ g` which factors through an étale scheme chart of `Y`, it is the composite of the two
 chart components.  This is `AlgebraicGeometry.Space.FMap.comp_app`. -/
-private theorem compSetFMap_app (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+private theorem compSetFMap_app (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
     (s : ((smallEtaleDirectImage B S hS g).obj
       ((smallEtaleDirectImage B S hS f).obj P)).obj.obj (op W)) :
     (compSetFMap B S hS f g P).app (ChartDiagram.comp B S hS f g a b ha hb) s =
@@ -669,7 +668,7 @@ private theorem compSetFMap_app (P : Sheaf (SmallEtale.topology B S hS X.obj) (T
         ((counitSetFMap B S hS g ((smallEtaleDirectImage B S hS f).obj P)).app
           ⟨V, W, b, hb⟩ s) :=
   (congrArg
-      (fun θ : FMap B S hS X.obj Z.obj (f ≫ g).hom P.obj
+      (fun θ : FMap B S hS X.1 Z.1 (f ≫ g).hom P.obj
           ((smallEtaleDirectImage B S hS g).obj
             ((smallEtaleDirectImage B S hS f).obj P)).obj ↦
         θ.app (ChartDiagram.comp B S hS f g a b ha hb) s)
@@ -681,7 +680,7 @@ diagram over `f ≫ g` which factors through an étale scheme chart of `Y`, the 
 comparison of Stacks 03G2, part (3), followed by the chart component along `f ≫ g`, is the
 composite of the two chart components. -/
 private theorem counitSetFMap_smallToposMorphismTypeU_comp
-    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
     (s : ((smallEtaleDirectImage B S hS g).obj
       ((smallEtaleDirectImage B S hS f).obj P)).obj.obj (op W)) :
     (counitSetFMap B S hS (f ≫ g) P).app (ChartDiagram.comp B S hS f g a b ha hb)
@@ -695,7 +694,7 @@ private theorem counitSetFMap_smallToposMorphismTypeU_comp
 /-- **The chart component of the geometric comparison of Stacks 03G2, part (3), is the composite
 of the two chart components of the direct images of modules.** -/
 theorem modulePushforwardCounitApp_smallToposMorphismTypeU_comp
-    (F : Modules.{u, u} B S hS X.obj X.property)
+    (F : Modules.{u, u} B S hS X.1 X.2)
     (y : ((modulePushforward B S hS g).obj
       ((modulePushforward B S hS f).obj F)).val.obj (op W)) :
     modulePushforwardCounitApp B S hS (f ≫ g) F (ChartDiagram.comp B S hS f g a b ha hb)
@@ -719,7 +718,7 @@ two applications of
 `AlgebraicGeometry.Space.modulePullbackUnitSection_eq_modulePullbackChartSection` are paid in
 their own declaration. -/
 theorem modulePullbackChartSection_comp_eq_unitSection
-    (M : Modules.{u, u} B S hS Z.obj Z.property) (s : M.val.obj (op W)) :
+    (M : Modules.{u, u} B S hS Z.1 Z.2) (s : M.val.obj (op W)) :
     modulePullbackChartSection B S hS f ((modulePullback B S hS g).obj M) ⟨U, V, a, ha⟩
         (modulePullbackChartSection B S hS g M ⟨V, W, b, hb⟩ s) =
       modulePullbackUnitSection B S hS f ((modulePullback B S hS g).obj M) ⟨U, V, a, ha⟩

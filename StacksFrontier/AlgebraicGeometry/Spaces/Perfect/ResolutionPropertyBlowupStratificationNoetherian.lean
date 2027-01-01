@@ -140,8 +140,8 @@ open of the chart; local Noetherianity of the chart furnished by Stacks 03E6 mak
 ideal finitely generated. -/
 theorem isFinitePresentation_ι_of_isClosedSubspace_of_isLocallyNoetherian
     (X : AlgebraicSpaces B S hS)
-    (hN : HasEtaleLocalProperty B S hS X.obj (fun Y : Scheme.{u} => IsLocallyNoetherian Y))
-    (G : Subfunctor X.obj) (hG : IsClosedSubspace B S hS G) :
+    (hN : HasEtaleLocalProperty B S hS X.1 (fun Y : Scheme.{u} => IsLocallyNoetherian Y))
+    (G : Subfunctor X.1) (hG : IsClosedSubspace B S hS G) :
     IsFinitePresentation B S hS G.ι := by
   obtain ⟨V, a, hasurj, haetale, hVN⟩ := hN
   refine (isFinitePresentation_iff_fg_ker_of_surjectiveEtaleChart B S hS
@@ -172,29 +172,29 @@ than `|W|` because `U` is dense and `W` has a point, so the induction hypothesis
 closed subspace with no points is stratified by the chain of length `0` constant at the reduced
 closed subspace of `X` on the empty set. -/
 theorem isResolutionBlowupStratified_top_of_isNoetherian
-    (h0GV5 : ∀ X : AlgebraicSpaces B S hS, IsQuasiCompactSpace B S hS X.obj →
-      IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj →
-      (irreducibleComponents (points B S hS X.obj)).Finite →
-      ∃ U : OpenSubspaces B S hS X.obj, IsQuasiCompactSpace B S hS U.val.toFunctor ∧
-        Dense (subspacePointSet B S hS X.obj U.val) ∧
+    (h0GV5 : ∀ X : AlgebraicSpaces B S hS, IsQuasiCompactSpace B S hS X.1 →
+      IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1 →
+      (irreducibleComponents (points B S hS X.1)).Finite →
+      ∃ U : OpenSubspaces B S hS X.1, IsQuasiCompactSpace B S hS U.1.toFunctor ∧
+        Dense (subspacePointSet B S hS X.1 U.1) ∧
           ∃ (X' : AlgebraicSpaces B S hS) (b : X' ⟶ X), IsAdmissibleBlowup B S hS U b ∧
-            HasResolutionProperty.{u, u} B S hS X'.obj X'.property)
-    (X : AlgebraicSpaces B S hS) (hX : IsNoetherian B S hS B.contains_terminal X.obj) :
+            HasResolutionProperty.{u, u} B S hS X'.1 X'.2)
+    (X : AlgebraicSpaces B S hS) (hX : IsNoetherian B S hS B.contains_terminal X.1) :
     IsResolutionBlowupStratified B S hS X ⊤ := by
-  have hNpts : TopologicalSpace.NoetherianSpace (points B S hS X.obj) :=
-    noetherianSpace_of_isQuasiCompact_of_isLocallyNoetherian B S hS X.obj X.property hX.1 hX.2.2
+  have hNpts : TopologicalSpace.NoetherianSpace (points B S hS X.1) :=
+    noetherianSpace_of_isQuasiCompact_of_isLocallyNoetherian B S hS X.1 X.2 hX.1 hX.2.2
   -- every closed subspace of `X` is of finite presentation over `X`
-  have hfp : ∀ G : Subfunctor X.obj, IsClosedSubspace B S hS G →
+  have hfp : ∀ G : Subfunctor X.1, IsClosedSubspace B S hS G →
       IsFinitePresentation B S hS G.ι := fun G hG =>
     isFinitePresentation_ι_of_isClosedSubspace_of_isLocallyNoetherian B S hS X hX.2.2 G hG
   -- the point set of a closed subspace is a closed subset of `|X|`, homeomorphically
-  have hemb : ∀ G : Subfunctor X.obj, IsClosedSubspace B S hS G →
+  have hemb : ∀ G : Subfunctor X.1, IsClosedSubspace B S hS G →
       Topology.IsClosedEmbedding (pointsMap B S hS G.toFunctor G.ι) := fun G hG =>
-    ⟨isEmbedding_pointsMap_of_isImmersion B S hS X.property G.ι
+    ⟨isEmbedding_pointsMap_of_isImmersion B S hS X.2 G.ι
         (isImmersion_of_isClosedImmersion B S hS hG.2),
-      isClosed_range_pointsMap_of_isClosedImmersion B S hS X.property G.ι hG.2⟩
-  suffices H : ∀ C : TopologicalSpace.Closeds (points B S hS X.obj), ∀ W : Subfunctor X.obj,
-      IsClosedSubspace B S hS W → subspacePointSet B S hS X.obj W = (C : Set _) →
+      isClosed_range_pointsMap_of_isClosedImmersion B S hS X.2 G.ι hG.2⟩
+  suffices H : ∀ C : TopologicalSpace.Closeds (points B S hS X.1), ∀ W : Subfunctor X.1,
+      IsClosedSubspace B S hS W → subspacePointSet B S hS X.1 W = (C : Set _) →
       IsResolutionBlowupStratified B S hS X W by
     exact H ⟨_, (hemb ⊤ (isClosedSubspace_top B S hS X)).isClosed_range⟩ ⊤
       (isClosedSubspace_top B S hS X) rfl
@@ -202,27 +202,25 @@ theorem isResolutionBlowupStratified_top_of_isNoetherian
   induction C using WellFoundedLT.induction with
   | _ C IH =>
   intro W hW hWC
-  by_cases hne : (subspacePointSet B S hS X.obj W).Nonempty
+  by_cases hne : (subspacePointSet B S hS X.1 W).Nonempty
   case neg =>
     -- the base case: a stratum with no points, stratified by the chain of length `0` constant
     -- at the reduced closed subspace of `X` on the empty set
-    have hemp : subspacePointSet B S hS X.obj W = ∅ := Set.not_nonempty_iff_eq_empty.mp hne
+    have hemp : subspacePointSet B S hS X.1 W = ∅ := Set.not_nonempty_iff_eq_empty.mp hne
     have hZcl : IsClosedSubspace B S hS
-        (reducedClosedSubspace B S hS X.obj X.property (∅ : Set (points B S hS X.obj))
-            isClosed_empty) :=
-      isClosedSubspace_reducedClosedSubspace B S hS X.obj X.property _ _
-    have hZpts : subspacePointSet B S hS X.obj
-        (reducedClosedSubspace B S hS X.obj X.property (∅ : Set (points B S hS X.obj))
-            isClosed_empty) =
+        (reducedClosedSubspace B S hS X.1 X.2 (∅ : Set (points B S hS X.1)) isClosed_empty) :=
+      isClosedSubspace_reducedClosedSubspace B S hS X.1 X.2 _ _
+    have hZpts : subspacePointSet B S hS X.1
+        (reducedClosedSubspace B S hS X.1 X.2 (∅ : Set (points B S hS X.1)) isClosed_empty) =
           ∅ :=
-      range_pointsMap_ι_reducedClosedSubspace B S hS X.obj X.property _ _
+      range_pointsMap_ι_reducedClosedSubspace B S hS X.1 X.2 _ _
     refine ⟨0, fun _ =>
-      reducedClosedSubspace B S hS X.obj X.property (∅ : Set (points B S hS X.obj)) isClosed_empty,
+      reducedClosedSubspace B S hS X.1 X.2 (∅ : Set (points B S hS X.1)) isClosed_empty,
       fun _ => hZcl, fun _ => hfp _ hZcl, fun _ => le_rfl, ?_, by rw [hZpts, hemp], hZpts,
       fun i hi => absurd hi (Nat.not_lt_zero i)⟩
-    exact (reducedClosedSubspace_mono B S hS X.property _ _ isClosed_empty _
+    exact (reducedClosedSubspace_mono B S hS X.2 _ _ isClosed_empty _
       (Set.empty_subset _)).trans
-      (reducedClosedSubspace_le_of_isClosedSubspace B S hS X.property W hW)
+      (reducedClosedSubspace_le_of_isClosedSubspace B S hS X.2 W hW)
   -- the stratum has a point: the datum of Stacks 0GV5 on its algebraic space
   have hWne : Nonempty (points B S hS W.toFunctor) := Set.range_nonempty_iff_nonempty.mp hne
   have hWN : TopologicalSpace.NoetherianSpace (points B S hS W.toFunctor) :=
@@ -235,49 +233,49 @@ theorem isResolutionBlowupStratified_top_of_isNoetherian
       (TopologicalSpace.NoetherianSpace.finite_irreducibleComponents
         (α := points B S hS W.toFunctor))
   -- the point set of `U`, measured in `X`
-  have hVeq : Set.range (pointsMap B S hS U.val.toFunctor (U.val.ι ≫ W.ι)) =
-      pointsMap B S hS W.toFunctor W.ι '' subspacePointSet B S hS W.toFunctor U.val := by
+  have hVeq : Set.range (pointsMap B S hS U.1.toFunctor (U.1.ι ≫ W.ι)) =
+      pointsMap B S hS W.toFunctor W.ι '' subspacePointSet B S hS W.toFunctor U.1 := by
     rw [pointsMap_comp, Set.range_comp]
-  have hVsub : Set.range (pointsMap B S hS U.val.toFunctor (U.val.ι ≫ W.ι)) ⊆
-      subspacePointSet B S hS X.obj W := by
+  have hVsub : Set.range (pointsMap B S hS U.1.toFunctor (U.1.ι ≫ W.ι)) ⊆
+      subspacePointSet B S hS X.1 W := by
     rw [hVeq]
     exact Set.image_subset_range _ _
-  have hUopen : IsOpen (subspacePointSet B S hS W.toFunctor U.val) :=
-    isOpen_range_pointsMap_of_isOpenImmersion B S hS U.val.ι U.property.2
+  have hUopen : IsOpen (subspacePointSet B S hS W.toFunctor U.1) :=
+    isOpen_range_pointsMap_of_isOpenImmersion B S hS U.1.ι U.2.2
   -- `|W| ∖ |U|` is a closed subset of `|X|`
-  have hTclosed : IsClosed (subspacePointSet B S hS X.obj W \
-      Set.range (pointsMap B S hS U.val.toFunctor (U.val.ι ≫ W.ι))) := by
-    have hTeq : subspacePointSet B S hS X.obj W \
-        Set.range (pointsMap B S hS U.val.toFunctor (U.val.ι ≫ W.ι)) =
+  have hTclosed : IsClosed (subspacePointSet B S hS X.1 W \
+      Set.range (pointsMap B S hS U.1.toFunctor (U.1.ι ≫ W.ι))) := by
+    have hTeq : subspacePointSet B S hS X.1 W \
+        Set.range (pointsMap B S hS U.1.toFunctor (U.1.ι ≫ W.ι)) =
           pointsMap B S hS W.toFunctor W.ι ''
-            (subspacePointSet B S hS W.toFunctor U.val)ᶜ := by
-      rw [hVeq, Set.compl_eq_univ_sdiff, Set.image_sdiff (hemb W hW).injective, Set.image_univ]
+            (subspacePointSet B S hS W.toFunctor U.1)ᶜ := by
+      rw [hVeq, Set.compl_eq_univ_diff, Set.image_diff (hemb W hW).injective, Set.image_univ]
     rw [hTeq]
     exact (hemb W hW).isClosedMap _ hUopen.isClosed_compl
   -- `W₁`, the reduced closed subspace of `X` on `|W| ∖ |U|`
   have hW₁cl : IsClosedSubspace B S hS
-      (reducedClosedSubspace B S hS X.obj X.property _ hTclosed) :=
-    isClosedSubspace_reducedClosedSubspace B S hS X.obj X.property _ _
-  have hW₁pts : subspacePointSet B S hS X.obj
-      (reducedClosedSubspace B S hS X.obj X.property _ hTclosed) =
-        subspacePointSet B S hS X.obj W \
-          Set.range (pointsMap B S hS U.val.toFunctor (U.val.ι ≫ W.ι)) :=
-    range_pointsMap_ι_reducedClosedSubspace B S hS X.obj X.property _ _
-  have hW₁W : reducedClosedSubspace B S hS X.obj X.property _ hTclosed ≤ W :=
-    (reducedClosedSubspace_mono B S hS X.property _ _ hTclosed _ Set.sdiff_subset).trans
-      (reducedClosedSubspace_le_of_isClosedSubspace B S hS X.property W hW)
+      (reducedClosedSubspace B S hS X.1 X.2 _ hTclosed) :=
+    isClosedSubspace_reducedClosedSubspace B S hS X.1 X.2 _ _
+  have hW₁pts : subspacePointSet B S hS X.1
+      (reducedClosedSubspace B S hS X.1 X.2 _ hTclosed) =
+        subspacePointSet B S hS X.1 W \
+          Set.range (pointsMap B S hS U.1.toFunctor (U.1.ι ≫ W.ι)) :=
+    range_pointsMap_ι_reducedClosedSubspace B S hS X.1 X.2 _ _
+  have hW₁W : reducedClosedSubspace B S hS X.1 X.2 _ hTclosed ≤ W :=
+    (reducedClosedSubspace_mono B S hS X.2 _ _ hTclosed _ Set.diff_subset).trans
+      (reducedClosedSubspace_le_of_isClosedSubspace B S hS X.2 W hW)
   -- the point set of `W₁` is strictly smaller than that of `W`, because `U` is dense and
   -- nonempty
   obtain ⟨x, hx⟩ := hUdense.nonempty
-  have hlt : (⟨_, hTclosed⟩ : TopologicalSpace.Closeds (points B S hS X.obj)) < C := by
-    refine lt_of_le_of_ne (SetLike.coe_subset_coe.mp (hWC ▸ Set.sdiff_subset)) fun h => ?_
+  have hlt : (⟨_, hTclosed⟩ : TopologicalSpace.Closeds (points B S hS X.1)) < C := by
+    refine lt_of_le_of_ne (SetLike.coe_subset_coe.mp (hWC ▸ Set.diff_subset)) fun h => ?_
     have hmem : pointsMap B S hS W.toFunctor W.ι x ∈ (C : Set _) :=
       hWC ▸ hVsub (hVeq ▸ Set.mem_image_of_mem _ hx)
     rw [← h] at hmem
     exact hmem.2 (hVeq ▸ Set.mem_image_of_mem _ hx)
   refine IsResolutionBlowupStratified.prepend hW (hfp W hW) le_rfl rfl hW₁W U ?_ f hf hres
     (IH _ hlt _ hW₁cl hW₁pts)
-  rw [hW₁pts, Set.sdiff_sdiff_right_self, Set.inter_eq_self_of_subset_right hVsub]
+  rw [hW₁pts, Set.diff_diff_right_self, Set.inter_eq_self_of_subset_right hVsub]
 
 /-- **The chain of Step 2 of Stacks 0GV6, in the words of the source.**  For a Noetherian
 algebraic space `X` over `S` — Stacks 03EA — and given the conclusion of Stacks 0GV5, there are
@@ -292,25 +290,25 @@ shape, and `hX` is Step 2's Noetherian hypothesis, which the unassembled Step 1 
 proof supplies for a general quasi-compact quasi-separated space.  See the module
 documentation. -/
 theorem exists_closedFiltration_admissibleBlowups_resolutionProperty_of_isNoetherian
-    (h0GV5 : ∀ X : AlgebraicSpaces B S hS, IsQuasiCompactSpace B S hS X.obj →
-      IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj →
-      (irreducibleComponents (points B S hS X.obj)).Finite →
-      ∃ U : OpenSubspaces B S hS X.obj, IsQuasiCompactSpace B S hS U.val.toFunctor ∧
-        Dense (subspacePointSet B S hS X.obj U.val) ∧
+    (h0GV5 : ∀ X : AlgebraicSpaces B S hS, IsQuasiCompactSpace B S hS X.1 →
+      IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1 →
+      (irreducibleComponents (points B S hS X.1)).Finite →
+      ∃ U : OpenSubspaces B S hS X.1, IsQuasiCompactSpace B S hS U.1.toFunctor ∧
+        Dense (subspacePointSet B S hS X.1 U.1) ∧
           ∃ (X' : AlgebraicSpaces B S hS) (b : X' ⟶ X), IsAdmissibleBlowup B S hS U b ∧
-            HasResolutionProperty.{u, u} B S hS X'.obj X'.property)
-    (X : AlgebraicSpaces B S hS) (hX : IsNoetherian B S hS B.contains_terminal X.obj) :
-    ∃ (t : ℕ) (Z : ℕ → Subfunctor X.obj) (hZ : ∀ i, IsClosedSubspace B S hS (Z i)),
+            HasResolutionProperty.{u, u} B S hS X'.1 X'.2)
+    (X : AlgebraicSpaces B S hS) (hX : IsNoetherian B S hS B.contains_terminal X.1) :
+    ∃ (t : ℕ) (Z : ℕ → Subfunctor X.1) (hZ : ∀ i, IsClosedSubspace B S hS (Z i)),
       (∀ i, IsFinitePresentation B S hS (Z i).ι) ∧
       (∀ i, Z (i + 1) ≤ Z i) ∧
       IsThickening B S hS X (Z 0) ∧
       IsEmpty (points B S hS (Z t).toFunctor) ∧
       ∀ i < t, ∃ (U : OpenSubspaces B S hS (Z i).toFunctor) (Y : AlgebraicSpaces B S hS)
           (f : Y ⟶ (⟨(Z i).toFunctor, (hZ i).1⟩ : AlgebraicSpaces B S hS)),
-        Set.range (pointsMap B S hS U.val.toFunctor (U.val.ι ≫ (Z i).ι)) =
-            subspacePointSet B S hS X.obj (Z i) \ subspacePointSet B S hS X.obj (Z (i + 1)) ∧
+        Set.range (pointsMap B S hS U.1.toFunctor (U.1.ι ≫ (Z i).ι)) =
+            subspacePointSet B S hS X.1 (Z i) \ subspacePointSet B S hS X.1 (Z (i + 1)) ∧
           IsAdmissibleBlowup B S hS U f ∧
-          HasResolutionProperty.{u, u} B S hS Y.obj Y.property :=
+          HasResolutionProperty.{u, u} B S hS Y.1 Y.2 :=
   exists_thickening_filtration_of_isResolutionBlowupStratified_top
     (isResolutionBlowupStratified_top_of_isNoetherian B S hS h0GV5 X hX)
 

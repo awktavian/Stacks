@@ -10,7 +10,6 @@ public import StacksFrontier.Algebra.Homology.DerivedFunctorLongExact
 public import StacksFrontier.Topology.Sheaves.Cohomology.CechAcyclicity.InjectiveSheavesRestrictOnto
 public import StacksFrontier.Topology.Sheaves.Functors.Module.RingedSpace
 import StacksCore.Tactic.EgaSgaAttribute
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Sections with support in a closed subset

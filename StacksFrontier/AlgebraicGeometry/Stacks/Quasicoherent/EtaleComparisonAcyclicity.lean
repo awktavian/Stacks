@@ -27,29 +27,26 @@ says: to prove (1) it suffices to show `H^i_{fppf}(x, ℱ) = 0` for `i > 0` when
 an affine scheme, and obtains that vanishing by combining **Stacks 075F** with Descent
 **Stacks 0756** and Cohomology of Schemes **Stacks 01XB**.
 
-This file proves the *suffices* step, at any hom universe of `𝒳`: the reduction of 075R (1) to
-the affine vanishing, stated with the affine vanishing as the hypothesis `hvan` — exactly the
-predicate `AlgebraicGeometry.Stack.HasAffineAcyclicLqcFbcModules` that
-`AlgebraicGeometry.Stack.exists_isDerivedLimit_truncGETower_of_lqcFbc'` and
-`AlgebraicGeometry.Stack.isIso_coproductToProduct_shiftedLqcFbc` use — and with the étale
-covering class of the objects over affine schemes as the hypothesis `hB`.
+The *suffices* is the content of this file: the reduction of 075R (1) to the affine vanishing.
+The affine vanishing itself is carried, as the hypothesis `hvan`, and it is carried as *exactly*
+the predicate `AlgebraicGeometry.Stack.HasAffineAcyclicLqcFbcModules` that
+**Stacks 08IY** (`AlgebraicGeometry.Stack.exists_isDerivedLimit_truncGETower_of_lqcFbc'`) and
+**Stacks 08IZ** (`AlgebraicGeometry.Stack.isIso_coproductToProduct_shiftedLqcFbc`) already carry,
+for the same reason they carry it: none of 075F for *modules over the structure sheaf*, of 0756
+beyond its step from 0755, or of 01XB on a big site in this spelling is available here.  Whoever
+discharges that predicate discharges it for 08IY, for 08IZ and for this statement at once.
 
-The full statement of **Stacks 075R** is proved, with neither hypothesis, for an essentially small
-category fibred in groupoids whose morphisms lie in the universe of the schemes:
+The covering class is carried too, as `hB`: the source's "`x` lies over an affine scheme" is a
+covering condition for the *étale* topology, since it is an affine open cover of the scheme below
+`x` that is used, and `AlgebraicGeometry.Stack.hasEnoughObjects_isAffineOver` records that class
+only for the fppf topology.  This is the same division of labour as in
+`AlgebraicGeometry.Stack.exists_isDerivedLimit_truncGETower_of_lqcFbc`, which carries its covering
+class as `hB` as well.
 
-* the first assertion and clause (1) in
-  `StacksFrontier/AlgebraicGeometry/Stacks/Quasicoherent/FppfEtaleComparisonLqcFbc.lean`
-  (`AlgebraicGeometry.Stack.isSheaf_fppf_of_lqc_flatLfp`,
-  `AlgebraicGeometry.Stack.isZero_rightDerived_etaleComparisonPushforward_lqcFbcModule`), where
-  the affine vanishing is `AlgebraicGeometry.Stack.hasAffineAcyclicLqcFbcModules` and the étale
-  covering is `AlgebraicGeometry.Stack.exists_affine_ofArrows_etale`;
-* clause (2) in
-  `StacksFrontier/AlgebraicGeometry/Stacks/Quasicoherent/LqcFbcModuleFppfEtaleCohomology.lean`
-  (`AlgebraicGeometry.Stack.nonempty_fppfCohomologyIso_etaleCohomology_lqcFbcModule`);
-* clause (3) in
-  `LqcFbcModuleFppfEtaleHigherDirectImage.lean` of
-  `StacksFrontier/AlgebraicGeometry/Stacks/Quasicoherent/`
-  (`AlgebraicGeometry.Stack.nonempty_higherDirectImageIso_sheafify_etale_lqcFbcModule`).
+Clauses (2) and (3) of 075R — the agreement of the fppf and étale cohomology groups, and the
+description of `R^if_*ℱ` as an fppf sheafification — are *not* proved here; they are deduced in
+the source from clause (1) by the Leray spectral sequence (**Stacks 0733**) and by
+**Stacks 075G**.  The attribute below says so.
 
 ## Main definitions
 
@@ -227,7 +224,7 @@ theorem isZero_rightDerived_etaleComparisonPushforward_of_lqcFbc
   obtain ⟨j, b, rfl⟩ := hg
   have hsub : Subsingleton (ToType (P.obj (op (y j)))) :=
     ModuleCat.isZero_iff_subsingleton.1 (hPzero (y j) (hyaff j))
-  change P.presheaf.map (b ≫ ψ j).op x = P.presheaf.map (b ≫ ψ j).op 0
+  show P.presheaf.map (b ≫ ψ j).op x = P.presheaf.map (b ≫ ψ j).op 0
   rw [op_comp, P.presheaf.map_comp]
   simp only [ConcreteCategory.comp_apply,
     hsub.elim (P.presheaf.map (ψ j).op x) (P.presheaf.map (ψ j).op 0)]

@@ -109,7 +109,7 @@ private theorem derivedCategoryPlus_Qh_linear
   apply (Functor.linear_iff (R := R) _).2
   intro Z a
   apply DerivedCategory.Plus.ι.map_injective
-  change DerivedCategory.Qh.map (a • 𝟙 ((HomotopyCategory.Plus.ι C).obj Z)) =
+  show DerivedCategory.Qh.map (a • 𝟙 ((HomotopyCategory.Plus.ι C).obj Z)) =
     a • 𝟙 (DerivedCategory.Qh.obj ((HomotopyCategory.Plus.ι C).obj Z))
   exact (Functor.linear_iff (R := R) DerivedCategory.Qh).mp inferInstance _ a
 
@@ -124,13 +124,13 @@ private theorem rightDerivedFunctorPlus_linear_of_linear
   let : Functor.Linear R F := hF
   let W : MorphismProperty (HomotopyCategory.Plus C) := HomotopyCategory.Plus.quasiIso C
   let α : F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh ⟶
-      DerivedCategory.Plus.Qh ⋙ F.rightDerivedFunctorPlus := F.rightDerivedFunctorPlusUnith
+      DerivedCategory.Plus.Qh ⋙ F.rightDerivedFunctorPlus := F.rightDerivedFunctorPlusUnit
   let F₀ := F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh
   have hFm : Functor.Linear R F.mapHomotopyCategoryPlus := by
     apply (Functor.linear_iff (R := R) F.mapHomotopyCategoryPlus).2
     intro Z a
     apply (HomotopyCategory.Plus.ι D).map_injective
-    change (F.mapHomotopyCategory (ComplexShape.up ℤ)).map
+    show (F.mapHomotopyCategory (ComplexShape.up ℤ)).map
         (a • 𝟙 ((HomotopyCategory.Plus.ι C).obj Z)) =
       a • 𝟙 ((F.mapHomotopyCategory (.up ℤ)).obj ((HomotopyCategory.Plus.ι C).obj Z))
     exact (Functor.linear_iff (R := R) (F.mapHomotopyCategory (.up ℤ))).mp inferInstance _ a
@@ -186,7 +186,7 @@ private theorem rightDerivedPlus_linear_of_linear
     intro Z Y φ a
     apply DerivedCategory.Plus.ι.map_injective
     exact (DerivedCategory.Plus.singleFunctor C 0 ⋙ DerivedCategory.Plus.ι).map_smul a φ
-  change Functor.Linear R
+  show Functor.Linear R
     (DerivedCategory.Plus.singleFunctor C 0 ⋙ F.rightDerivedFunctorPlus ⋙
       DerivedCategory.Plus.homologyFunctor D i)
   infer_instance
@@ -197,15 +197,15 @@ private theorem rightDerivedPlus_additive
     [HasDerivedCategory C] [HasDerivedCategory D] [EnoughInjectives C]
     (F : C ⥤ D) [F.Additive] (p : ℤ) : (F.rightDerivedPlus p).Additive := by
   let : F.rightDerivedFunctorPlus.CommShift ℤ :=
-    Functor.IsRightDerivedFunctor.commShift _ F.rightDerivedFunctorPlusUnith
+    Functor.IsRightDerivedFunctor.commShift _ F.rightDerivedFunctorPlusUnit
       (HomotopyCategory.Plus.quasiIso C) ℤ
-  let : NatTrans.CommShift F.rightDerivedFunctorPlusUnith ℤ :=
+  let : NatTrans.CommShift F.rightDerivedFunctorPlusUnit ℤ :=
     Functor.IsRightDerivedFunctor.natTrans_commShift F.rightDerivedFunctorPlus
-      F.rightDerivedFunctorPlusUnith (HomotopyCategory.Plus.quasiIso C) ℤ
+      F.rightDerivedFunctorPlusUnit (HomotopyCategory.Plus.quasiIso C) ℤ
   let : F.rightDerivedFunctorPlus.IsTriangulated :=
     Functor.isTriangulated_of_isRightDerivedFunctor_mapHomotopyCategoryPlus F _
-      F.rightDerivedFunctorPlusUnith
-  change (DerivedCategory.Plus.singleFunctor C 0 ⋙ F.rightDerivedFunctorPlus ⋙
+      F.rightDerivedFunctorPlusUnit
+  show (DerivedCategory.Plus.singleFunctor C 0 ⋙ F.rightDerivedFunctorPlus ⋙
     DerivedCategory.Plus.homologyFunctor D p).Additive
   infer_instance
 
@@ -265,7 +265,7 @@ private theorem smul_moduleCat_hom (a : A) {M N : ModuleCat.{u} Γ(X, ⊤)} (g :
     letI := baseModuleCatLinear A f
     (a • g).hom z = baseRingHom A f a • g.hom z := by
   let := baseModuleCatLinear A f
-  change g.hom (baseRingHom A f a • z) = _
+  show g.hom (baseRingHom A f a • z) = _
   exact g.hom.map_smul _ z
 
 /-- **`H^p(X, -)` carries the base scalar endomorphism to multiplication by its image.** For
@@ -291,23 +291,23 @@ private theorem smul_id_system_eq_zero (I : Ideal A)
     (a • 𝟙 (S.system.obj (op n)) : S.system.obj (op n) ⟶ S.system.obj (op n)) = 0 := by
   let := baseLinear A fX
   ext U x
-  have key : ∀ (V : S.X.affineOpens) (i : V.val ⟶ U),
+  have key : ∀ (V : S.X.affineOpens) (i : V.1 ⟶ U),
       (S.system.obj (op n)).val.map i.op
           (Scheme.Modules.Hom.app (a • 𝟙 (S.system.obj (op n))) U x) ∈
-        (⊥ : (S.system.obj (op n)).Submodule).toSubmodule.obj (op V.val) := by
+        (⊥ : (S.system.obj (op n)).Submodule).toSubmodule.obj (op V.1) := by
     intro V i
-    have hmem : baseSectionHom A fX V.val a ∈ (S.I.ideal V) ^ (n + 1) := by
+    have hmem : baseSectionHom A fX V.1 a ∈ (S.I.ideal V) ^ (n + 1) := by
       rw [hSI, baseIdealSheaf_ideal_pow_eq_map]
       exact Ideal.mem_map_of_mem _ ha
     have hres := Stacks.Coherent.app_presheaf_map (a • 𝟙 (S.system.obj (op n)))
       (leOfHom i) x
-    rw [smul_id_app A fX a _ V.val _] at hres
+    rw [smul_id_app A fX a _ V.1 _] at hres
     have hzero : (S.system.obj (op n)).val.map i.op
         (Scheme.Modules.Hom.app (a • 𝟙 (S.system.obj (op n))) U x) = 0 :=
       hres.symm.trans ((Submodule.mem_bot _).1
         ((S.pow_smul_sections_eq_bot V n) ▸
           Submodule.smul_mem_smul hmem (Submodule.mem_top)))
-    exact (SheafOfModules.Submodule.bot_obj _ (op V.val)).ge
+    exact (SheafOfModules.Submodule.bot_obj _ (op V.1)).ge
       ((Submodule.mem_bot _).2 hzero)
   have hx := mem_submodule_of_affine (⊥ : (S.system.obj (op n)).Submodule) U _ key
   have hx' : Scheme.Modules.Hom.app (a • 𝟙 (S.system.obj (op n))) U x ∈
@@ -340,7 +340,7 @@ private theorem isZero_rightDerivedPlus_obj_of_neg
     (F : C ⥤ D) [F.Additive] {p : ℤ} (hp : p < 0) (Y : C) :
     IsZero ((F.rightDerivedPlus p).obj Y) :=
   ((Functor.isZero_and_preservesFiniteLimits_and_isIso_iff_preservesFiniteLimits
-    F F.rightDerivedFunctorPlus F.rightDerivedFunctorPlusUnith).1 p hp).obj Y
+    F F.rightDerivedFunctorPlus F.rightDerivedFunctorPlusUnit).1 p hp).obj Y
 
 /-- **The higher right derived functors are exact in the middle.** For a short exact sequence
 `0 ⟶ X₁ ⟶ X₂ ⟶ X₃ ⟶ 0` the sequence `R ᵖ F(X₁) ⟶ R ᵖ F(X₂) ⟶ R ᵖ F(X₃)` is exact, for every
@@ -489,7 +489,7 @@ private theorem ker_map_limitProjection_le (I : Ideal A)
   obtain ⟨_hz, hex⟩ := rightDerivedPlus_exact_middle (moduleGlobalSections S.X) hse p
   intro x hx
   rw [hex.moduleCat_range_eq_ker]
-  change x ∈ LinearMap.ker (((moduleGlobalSections S.X).rightDerivedPlus p).map
+  show x ∈ LinearMap.ker (((moduleGlobalSections S.X).rightDerivedPlus p).map
     (cokernel.π _ ≫ e.hom)).hom
   rw [he]
   exact hx
@@ -505,8 +505,8 @@ private theorem sum_smul_gradedSplittingComponentAt (I : Ideal A) {r : ℕ} (gen
     (hΨ : IsGradedSplitting A I f F d ψ Ψ) (k : ℕ) :
     letI := baseLinear A f
     (∑ σ ∈ (degreeMonomials r k).attach,
-        (∏ j, gen j ^ (σ.val : Fin r →₀ ℕ) j) •
-          gradedSplittingComponentAt Ψ (mem_degreeMonomials.1 σ.property)) =
+        (∏ j, gen j ^ (σ.1 : Fin r →₀ ℕ) j) •
+          gradedSplittingComponentAt Ψ (mem_degreeMonomials.1 σ.2)) =
       ιModules (idealPowerMultiple (baseIdealSheaf A I f) (k * d) F) := by
   let := baseLinear A f
   let : Preadditive X.Modules := inferInstance
@@ -529,9 +529,9 @@ private theorem map_ι_eq_sum_smul (I : Ideal A) {r : ℕ} (gen : Fin r → A)
     (((moduleGlobalSections X).rightDerivedPlus p).map
         (ιModules (idealPowerMultiple (baseIdealSheaf A I f) (k * d) F))).hom z =
       ∑ σ ∈ (degreeMonomials r k).attach,
-        baseRingHom A f (∏ j, gen j ^ (σ.val : Fin r →₀ ℕ) j) •
+        baseRingHom A f (∏ j, gen j ^ (σ.1 : Fin r →₀ ℕ) j) •
           (((moduleGlobalSections X).rightDerivedPlus p).map
-            (gradedSplittingComponentAt Ψ (mem_degreeMonomials.1 σ.property))).hom z := by
+            (gradedSplittingComponentAt Ψ (mem_degreeMonomials.1 σ.2))).hom z := by
   let := baseLinear A f
   let := baseModuleCatLinear A f
   let : Preadditive X.Modules := inferInstance
@@ -549,14 +549,14 @@ private theorem map_ι_eq_sum_smul (I : Ideal A) {r : ℕ} (gen : Fin r → A)
 ideal of `Γ(X, 𝒪_X)` generated by the image of `I`. -/
 private theorem baseRingHom_monomial_mem (I : Ideal A) {r : ℕ} (gen : Fin r → A)
     (hgenmem : ∀ j, gen j ∈ I) (n : ℕ) (σ : {x // x ∈ degreeMonomials r n}) :
-    baseRingHom A f (∏ j, gen j ^ (σ.val : Fin r →₀ ℕ) j) ∈ (I.map (baseRingHom A f)) ^ n := by
+    baseRingHom A f (∏ j, gen j ^ (σ.1 : Fin r →₀ ℕ) j) ∈ (I.map (baseRingHom A f)) ^ n := by
   rw [show (I.map (baseRingHom A f)) ^ n = (I ^ n).map (baseRingHom A f) from
     (Ideal.map_pow (baseRingHom A f) I n).symm]
   refine Ideal.mem_map_of_mem _ ?_
-  have hprod : (∏ j, gen j ^ (σ.val : Fin r →₀ ℕ) j) ∈ ∏ j, I ^ (σ.val : Fin r →₀ ℕ) j :=
+  have hprod : (∏ j, gen j ^ (σ.1 : Fin r →₀ ℕ) j) ∈ ∏ j, I ^ (σ.1 : Fin r →₀ ℕ) j :=
     Ideal.prod_mem_prod fun j _ => Ideal.pow_mem_pow (hgenmem j) _
   simpa only [Finset.prod_pow_eq_pow_sum, ← Finsupp.degree_eq_sum,
-    mem_degreeMonomials.1 σ.property] using hprod
+    mem_degreeMonomials.1 σ.2] using hprod
 
 /-- **The easy half of the comparison of the two topologies**: `J ^ (n+1)` kills
 `lim_m H^p(X, F_m)` modulo the kernel of the `n`-th projection, where `J` is the ideal of

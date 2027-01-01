@@ -77,14 +77,14 @@ public theorem setOf_isFlatOverBaseAndFiberAt_and_isFlatOverIntermediateAt {X Y 
     (F : SheafOfModules.{u} (structureSheafRing X.toRingedSpace))
     [LocallyOfFinitePresentation (f ≫ g)] [F.IsFinitePresentation] [LocallyOfFiniteType g] :
     {x : SheafOfModules.supp F |
-        IsFlatOverBaseAndFiberAt f g F x.val ∧ IsFlatOverIntermediateAt f g F x.val} =
+        IsFlatOverBaseAndFiberAt f g F x.1 ∧ IsFlatOverIntermediateAt f g F x.1} =
       Subtype.val ⁻¹' ({x : X | IsFlatOverAt (f ≫ g).toLRSHom.toShHom F x} ∩
         {x : X | IsFlatOverAt f.toLRSHom.toShHom F x}) := by
   ext x
   refine ⟨fun h => ⟨h.1.1, h.2.2⟩, fun h => ?_⟩
-  have h₁ : IsFlatOverBaseAndFiberAt f g F x.val :=
-    ⟨h.1, isFlatOverAt_fiber_of_isFlatOverAt f g F x.val h.2⟩
-  exact ⟨h₁, (isFlatOverBaseAndFiberAt_iff f g F x.val x.property).mp h₁⟩
+  have h₁ : IsFlatOverBaseAndFiberAt f g F x.1 :=
+    ⟨h.1, isFlatOverAt_fiber_of_isFlatOverAt f g F x.1 h.2⟩
+  exact ⟨h₁, (isFlatOverBaseAndFiberAt_iff f g F x.1 x.2).mp h₁⟩
 
 /-- **Stacks Project, Tag 039C.** The set of points of the support of a quasi-coherent module of
 finite presentation at which the two equivalent conditions of the fibrewise criterion for
@@ -95,7 +95,7 @@ public theorem isOpen_isFlatOverBaseAndFiberAt {X Y S : Scheme.{u}}
     (F : SheafOfModules.{u} (structureSheafRing X.toRingedSpace))
     [LocallyOfFinitePresentation (f ≫ g)] [F.IsFinitePresentation] [LocallyOfFiniteType g] :
     IsOpen {x : SheafOfModules.supp F |
-      IsFlatOverBaseAndFiberAt f g F x.val ∧ IsFlatOverIntermediateAt f g F x.val} := by
+      IsFlatOverBaseAndFiberAt f g F x.1 ∧ IsFlatOverIntermediateAt f g F x.1} := by
   have hqc : F.IsQuasicoherent := inferInstance
   have hbase : IsOpen {x : X | IsFlatOverAt (f ≫ g).toLRSHom.toShHom F x} := by
     let F₀ : X.Modules := F

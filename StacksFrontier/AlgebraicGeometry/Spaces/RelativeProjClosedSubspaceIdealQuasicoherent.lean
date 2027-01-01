@@ -93,8 +93,8 @@ theorem isQuasicoherentOnSite_twistedStructureDirectImage
     isQuasicoherentOnSite_structureSheafPushforward s.site s.base s.containsBase i hi
   exact isQuasicoherentOnSite_modulePushforward_of_qcqs s.site s.base s.containsBase π hπ
     (isQuasiSeparated_of_isSeparated s.site s.base s.containsBase
-      (isSeparated_relativeProj_of_chart s P.property π.hom c))
-    _ (isQuasicoherentOnSite_tensorObj s.site s.base s.containsBase P.obj P.property _ _)
+      (isSeparated_relativeProj_of_chart s P.2 π.hom c))
+    _ (isQuasicoherentOnSite_tensorObj s.site s.base s.containsBase P.1 P.2 _ _)
 
 /-- **Stacks 085L, the quasi-coherence of `ℐ`, on the source's hypotheses.**  For `π : P ⟶ X`
 quasi-compact, presented on an étale chart by the restriction of `𝒜`, and `i : Z ⟶ P` a closed
@@ -110,13 +110,8 @@ theorem isQuasicoherentOnSite_closedSubspaceGradedIdealObj_of_isQuasiCompact
     (T : ClosedSubspaceTwistSections s P π) (i : Z ⟶ P)
     (hi : IsClosedImmersion s.site s.base s.containsBase i.hom) (d : ℕ) :
     (closedSubspaceGradedIdealObj T i d).IsQuasicoherentOnSite :=
-  let : CategoryTheory.ObjectProperty.IsClosedUnderKernels
-      (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        (structureRingSheaf s.site s.base s.containsBase s.space)) :=
-    AlgebraicGeometry.Space.isClosedUnderKernels_quasicoherentSheaves_smallEtale
-      s.site s.base s.containsBase s.space.obj s.space.property
-  CategoryTheory.ObjectProperty.prop_kernel _ (closedSubspaceSectionMap T i d)
-    (s.isQuasicoherent (d : ℤ)) (isQuasicoherentOnSite_twistedStructureDirectImage c hπ T i hi d)
+  isQuasicoherentOnSite_closedSubspaceGradedIdealObj T i
+    (isQuasicoherentOnSite_twistedStructureDirectImage c hπ T i hi) d
 
 /-- **The submodule `ℐ_d ⊆ 𝒜_d` is quasi-coherent**, on the same hypotheses: the sectionwise
 kernel of the canonical map is a kernel (`Stacks.SheafOfModules.isLimitKernelForkKerSubmodule`),
@@ -143,8 +138,8 @@ theorem isQuasicoherent_restrictToChartScheme_closedSubspaceGradedIdeal
     (hπ : IsQuasiCompact s.site s.base s.containsBase π.hom)
     (T : ClosedSubspaceTwistSections s P π) (i : Z ⟶ P)
     (hi : IsClosedImmersion s.site s.base s.containsBase i.hom) (d : ℕ)
-    (V : SmallEtale s.site s.base s.containsBase s.space.obj) :
-    (restrictToChartScheme s.site s.base s.containsBase s.space.obj s.space.property
+    (V : SmallEtale s.site s.base s.containsBase s.space.1) :
+    (restrictToChartScheme s.site s.base s.containsBase s.space.1 s.space.2
       (closedSubspaceGradedIdeal T i d).toSheafOfModules V).IsQuasicoherent :=
   isQuasicoherent_restrictToChartScheme s.site s.base s.containsBase s.space _
     (isQuasicoherentOnSite_closedSubspaceGradedIdeal c hπ T i hi d) V

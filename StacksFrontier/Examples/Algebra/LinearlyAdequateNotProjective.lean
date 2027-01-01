@@ -11,8 +11,8 @@ public import StacksFrontier.AlgebraicGeometry.Adequate.HigherExtsAdequate.Modul
 Let `d : ℤ ⟶ ℤ` be multiplication by two on the rank-one finite free `ℤ`-module, a finite free
 presentation of `ℤ/2`, and let `L = ker(d̲)` be the kernel of the induced morphism of
 module-valued functors, so that `L(C) = {c ∈ C | 2c = 0}`.  **This file proves that `L` is not
-a projective object** of `PresheafOfModules (AdequateFunctor.algebraRingDiagram ℤ)`, the
-module-valued functors on *all* commutative `ℤ`-algebras.
+a projective object** of `AdequateFunctor.ModuleValuedFunctor ℤ`, the module-valued functors
+on *all* commutative `ℤ`-algebras.
 
 ## The counterexample
 
@@ -38,7 +38,7 @@ element is not zero, so no section exists.
 
 ## Implementation notes
 
-Everything is stated at `PresheafOfModules.{0} (AdequateFunctor.algebraRingDiagram.{0} ℤ)`, i.e.
+Everything is stated at `AdequateFunctor.ModuleValuedFunctor.{0, 0} ℤ`, i.e.
 `PresheafOfModules (AdequateFunctor.algebraRingDiagram.{0} ℤ)` over all of `CommAlgCat.{0} ℤ`,
 the domain of `AdequateFunctor.adequate`, rather than over `AdequateFunctor.AlgebrasInSite`.
 
@@ -319,7 +319,7 @@ lemma twoTorsionFreeMap_apply {B D : CommAlgCat.{0} ℤ} (f : B ⟶ D)
 
 /-- **The free module-valued functor on the two-torsion set**: `C ↦ C^{(C[2])}`. It does not
 commute with finite products of algebras, so it is not adequate. -/
-noncomputable def twoTorsionFree : PresheafOfModules.{0} (algebraRingDiagram.{0} ℤ) where
+noncomputable def twoTorsionFree : ModuleValuedFunctor.{0, 0} ℤ where
   obj X := ModuleCat.of X.unop.unop
     (twoTorsionIndex X.unop.unop →₀ (X.unop.unop : Type))
   map {X Y} f := twoTorsionFreeMap f.unop.unop
@@ -467,7 +467,8 @@ lemma map_unitAt {X Y : ((CommAlgCat.{0} ℤ)ᵒᵖ)ᵒᵖ} (f : X ⟶ Y) :
 /-- Doubling acts on sections by adding them to themselves. -/
 lemma doublingExt_app (X : ((CommAlgCat.{0} ℤ)ᵒᵖ)ᵒᵖ)
     (z : (moduleExtension.{0, 0} ℤ rankOne).obj X) : doublingExt.app X z = z + z := by
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => rw [map_zero, add_zero]
   | tmul b m =>
     have h : doublingExt.app X (b ⊗ₜ[ℤ] m) = b ⊗ₜ[ℤ] (m + m) :=
       (moduleExtensionFunctor_map_app_tmul ℤ doubling X b m).trans
@@ -483,8 +484,7 @@ end RankOne
 /-! ### The epimorphism onto the kernel, and its non-splitting -/
 
 /-- `L = ker(d̲)`: the linearly adequate functor `C ↦ C[2]`. -/
-noncomputable abbrev twoTorsionKernel : PresheafOfModules.{0} (algebraRingDiagram.{0}
-    ℤ) := kernel doublingExt
+noncomputable abbrev twoTorsionKernel : ModuleValuedFunctor.{0, 0} ℤ := kernel doublingExt
 
 /-- The morphism out of the free module on the two-torsion set given by evaluation. -/
 noncomputable def twoTorsionFreeToExtension :
@@ -718,7 +718,7 @@ lemma isLinearlyAdequate_twoTorsionKernel :
 
 /-- **Linear adequacy does not imply projectivity in the ambient category.** -/
 theorem not_forall_projective_of_isLinearlyAdequate :
-    ¬ ∀ F : PresheafOfModules.{0} (algebraRingDiagram.{0} ℤ),
+    ¬ ∀ F : ModuleValuedFunctor.{0, 0} ℤ,
       IsLinearlyAdequate (𝟭 (CommAlgCat.{0} ℤ)) F → Projective F :=
   fun h => not_projective_twoTorsionKernel (h _ isLinearlyAdequate_twoTorsionKernel)
 

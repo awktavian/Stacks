@@ -14,8 +14,8 @@ public import StacksFrontier.AlgebraicGeometry.Topologies.HTopology.EqualizerTra
 # Thickenings and the almost blowup conditions
 
 The conditions of Stacks 0EVF on a presheaf `F` on the big h site over a scheme `S`, stated in
-`StacksFrontier.AlgebraicGeometry.Topologies.HTopology.AlmostBlowUpSheafCriterion`, are that `F` be
-a sheaf for the Zariski topology (1), that it satisfy the equalizer condition for a flat proper
+`StacksFrontier.AlgebraicGeometry.Topologies.HTopology.AlmostBlowUpSheafCriterion`, are that `F` be a
+sheaf for the Zariski topology (1), that it satisfy the equalizer condition for a flat proper
 surjective morphism of finite presentation onto an affine base (2), and that it send an almost
 blowup square with affine base to a cartesian square of sets (3).
 
@@ -62,7 +62,7 @@ private theorem supportedSectionsIdeal_univ (Y : Scheme.{u}) :
     supportedSectionsIdeal (Set.univ : Set Y) = ⊤ := by
   rw [supportedSectionsIdeal_eq_complementKernel (Set.univ : Set Y) isClosed_univ]
   have : IsEmpty (⟨(Set.univ : Set Y)ᶜ, isClosed_univ.isOpen_compl⟩ : Y.Opens) :=
-    ⟨fun x => x.property (Set.mem_univ _)⟩
+    ⟨fun x => x.2 (Set.mem_univ _)⟩
   exact Scheme.ker_eq_top_of_isEmpty _
 
 /-- A commuting square of schemes one of whose two outer corners is empty is cartesian. -/
@@ -221,13 +221,13 @@ public theorem bijective_map_of_isThickening_of_isAffine
     exact ⟨inferInstance, inferInstance, inferInstance⟩
   have hIthick : Stacks.Thickenings.IsThickening I.subschemeι := by
     rw [heq]
-    exact ⟨inferInstance, (inferInstance : Surjective _).surj⟩
+    exact ⟨inferInstance, (inferInstance : Surjective _).1⟩
   have hIsupp : (I.support : Set ((BigHOver.toScheme B S hS).obj T')) = Set.univ := by
     rw [(Scheme.IdealSheafData.isThickening_subschemeι_iff I).mp hIthick]
     simp
   have hE : B.Contains (∅ : Scheme.{u}) :=
     Scheme.size_lt_of_isOpenImmersion
-      (Scheme.emptyTo ((BigHOver.toScheme B S hS).obj T)) T.left.property
+      (Scheme.emptyTo ((BigHOver.toScheme B S hS).obj T)) T.left.2
   let O : B.Schemes := B.obj (∅ : Scheme.{u}) hE
   let a₀ : O ⟶ T.left := ObjectProperty.homMk (Scheme.emptyTo _)
   let N : BigHOver B S hS := Over.mk (a₀ ≫ T.hom)

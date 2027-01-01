@@ -135,16 +135,6 @@ theorem universallyClosed_surjective_specMap_algebraMap [FiniteDimensional k K] 
 
 variable (B : BigFppfSite.{u}) (hS : B.Contains (base k))
 
-/-- Pullbacks of presheaves on the big fppf site over the base (instance search times out
-without this shortcut). -/
-local instance hasPullbacks_presheaf_TwistedDoubledOriginUniversallyClosed :
-    HasPullbacks ((BigFppfOver B (base k) hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_TwistedDoubledOriginUniversallyClosed
-    {X Y Z : (BigFppfOver B (base k) hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 include hS in
 /-- The formal disc over `k` belongs to every big fppf site containing the affine line: the ring
 `k⟦x⟧` has cardinality `#k ^ ℵ₀`, which is at most `size(𝔸¹_k) ^ ℵ₀`, so Stacks 000R (9)
@@ -313,7 +303,7 @@ applies. -/
 theorem universallyClosed_doubledProjOver : UniversallyClosed (doubledProjOver k K).left := by
   have : Surjective (doubledChartsToGlued k K) := (doubledChartsToGlued_fppf k K).2.2
   have : UniversallyClosed (doubledChartsToGlued k K ≫ (doubledProjOver k K).left) := by
-    change UniversallyClosed (doubledChartsToGlued k K ≫
+    show UniversallyClosed (doubledChartsToGlued k K ≫
       (Stacks.Examples.doubleSectionCover (cover K) (puncturedCover K)).proj)
     rw [doubledChartsToGlued_comp_proj]
     infer_instance
@@ -326,7 +316,7 @@ theorem doubledSelfProductToGlued_comp_doubledProjOver :
       prod.fst (X := coverOverBase k K) (Y := coverOverBase k K) := by
   ext1
   rw [Over.comp_left, doubledSelfProductToGlued_left]
-  change (coverSelfProductIso k K hdegree σ hσ).hom ≫ doubledChartsToGlued k K ≫
+  show (coverSelfProductIso k K hdegree σ hσ).hom ≫ doubledChartsToGlued k K ≫
       (Stacks.Examples.doubleSectionCover (cover K) (puncturedCover K)).proj = _
   rw [doubledChartsToGlued_comp_proj, coverSelfProductIso, Iso.trans_hom, Category.assoc,
     ← coverFiberProductSplitIso_inv_fst k K hdegree σ hσ, Iso.hom_inv_id_assoc]
@@ -407,7 +397,7 @@ theorem exists_isIso_baseChangePresheaf_comp_doubledProjOver :
   rw [← Category.assoc, ← Category.assoc,
     Stacks.Groupoids.toQuotientPresheaf_comp_quotientPresheafToPoints,
     toQuotientPresheaf_comp_quotientToBaseChange, coverSelfProductToBaseChange_comp_fst]
-  change (pointsFunctor k B hS).map _ ≫ (pointsFunctor k B hS).map _ = _
+  show (pointsFunctor k B hS).map _ ≫ (pointsFunctor k B hS).map _ = _
   rw [← Functor.map_comp, doubledSelfProductToGlued_comp_doubledProjOver]
 
 /-! ### The fibre over the origin -/

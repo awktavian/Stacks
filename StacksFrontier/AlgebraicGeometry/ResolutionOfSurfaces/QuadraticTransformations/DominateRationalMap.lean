@@ -138,7 +138,7 @@ public theorem exists_pointBlowupChain_resolving_partialMap
           ∃ s : Z ⟶ B, s ≫ q = r)
     {S X Y : Scheme.{u}} [X.Over S] [Y.Over S] [AlgebraicGeometry.IsNoetherian X]
     [IsProper (Y ↘ S)] (hreg : ∀ x : X, IsRegularLocalRing (X.presheaf.stalk x))
-    (f : X.PartialMap Y) [f.IsOver (X ↘ S) (Y ↘ S)]
+    (f : X.PartialMap Y) [f.IsOver S]
     (reduction : ∃ (T : Finset X) (V : X.Opens) (hle : f.domain ≤ V)
       (g : (V : Scheme.{u}) ⟶ Y),
       (V : Set X) = (T : Set X)ᶜ ∧
@@ -157,9 +157,9 @@ public theorem exists_pointBlowupChain_resolving_partialMap
   have hVdense : Dense (V : Set X) := Dense.mono hle f.dense_domain
   -- The rational map displayed on the enlarged domain `V`.
   let f' : X.PartialMap Y := ⟨V, hVdense, g⟩
-  have hf'over : f'.IsOver (X ↘ S) (Y ↘ S) := ⟨hgS⟩
+  have hf'over : f'.hom.IsOver S := ⟨hgS⟩
   obtain ⟨X', p, f₁, hpproper, hf₁S, hpiso, hpagree⟩ :=
-    Stacks.Divisors.exists_proper_modification_resolving_partialMap (X ↘ S) (Y ↘ S) f'
+    Stacks.Divisors.exists_proper_modification_resolving_partialMap (S := S) f'
   have hpiso' : IsIso (pullback.snd p V.ι) := hpiso
   have hpagree' : pullback.fst p V.ι ≫ f₁ = pullback.snd p V.ι ≫ g := hpagree
   have hpprop : IsProper p := hpproper

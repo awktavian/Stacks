@@ -158,8 +158,8 @@ theorem isZero_of_subsingleton_sections_of_cover (G : Y.Modules) [G.IsQuasicoher
     (Set.eq_empty_of_forall_notMem fun y hy => ?_)
   obtain ⟨i, hi⟩ := hU y
   have := h i
-  have hl := ModuleStalkSpecialization.length_stalk_eq_length_localizedModule G (U i).property hi
-  have : Subsingleton (LocalizedModule ((U i).property.primeIdealOf ⟨y, hi⟩).asIdeal.primeCompl
+  have hl := ModuleStalkSpecialization.length_stalk_eq_length_localizedModule G (U i).2 hi
+  have : Subsingleton (LocalizedModule ((U i).2.primeIdealOf ⟨y, hi⟩).asIdeal.primeCompl
       Γ(G, U i)) := inferInstance
   rw [(Module.length_eq_zero_iff).2 this] at hl
   exact (not_nontrivial_iff_subsingleton.2 (Module.length_eq_zero_iff.1 hl))
@@ -215,10 +215,10 @@ theorem isIso_cokernelFunctor_map_arrowSectionsMap [F'.IsQuasicoherent] [F.IsQua
   have := hS.epi_g
   refine ComposableArrows.isIso_cokernelFunctor_map_of_exact _
     (isZero_arrowSections_left g₀ hG₀ U) (fun y => ⟨fun hy => ?_, ?_⟩)
-    (Stacks.SectionEpiAffine.surjective_app_of_isAffineOpen Y v U U.property)
+    (Stacks.SectionEpiAffine.surjective_app_of_isAffineOpen Y v U U.2)
   · exact Stacks.CechElementChase.exists_app_map_f_eq _ _ hS U y hy
   · rintro ⟨x, rfl⟩
-    change ((u ≫ v).app (U : Y.Opens)).hom x = 0
+    show ((u ≫ v).app (U : Y.Opens)).hom x = 0
     rw [huv]
     rfl
 
@@ -550,11 +550,11 @@ theorem exists_isZero_derivedTensorSquareSheaf (hY : IsRegular Y) [CompactSpace 
       IsZero (derivedExteriorSquareSheaf F j) := by
   choose U hyU hreg using hY
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun y => ((U y : Y.Opens) : Set Y))
-    (fun y => (U y).val.is_open') (fun y _ => Set.mem_iUnion.2 ⟨y, hyU y⟩)
+    (fun y => (U y).1.2) (fun y _ => Set.mem_iUnion.2 ⟨y, hyU y⟩)
   have hd : ∀ y, ∃ d : ℕ, HasProjectiveDimensionLE (ModuleCat.of Γ(Y, U y) Γ(F, U y)) d := by
     intro y
     have := hreg y
-    have := AlgebraicGeometry.CoherentFinite.finite_sections F (U y).property
+    have := AlgebraicGeometry.CoherentFinite.finite_sections F (U y).2
     exact StacksDraft.Perfect.exists_hasProjectiveDimensionLE _
   choose d hd using hd
   refine ⟨2 * t.sup d, fun j hj => ?_⟩
@@ -562,7 +562,7 @@ theorem exists_isZero_derivedTensorSquareSheaf (hY : IsRegular Y) [CompactSpace 
     obtain ⟨i, hi, hyi⟩ := Set.mem_iUnion₂.1 (ht (Set.mem_univ y))
     exact ⟨⟨i, hi⟩, hyi⟩
   have hle : ∀ i : t, 2 * d i < j := fun i =>
-    lt_of_le_of_lt (Nat.mul_le_mul_left 2 (Finset.le_sup (f := d) i.property)) hj
+    lt_of_le_of_lt (Nat.mul_le_mul_left 2 (Finset.le_sup (f := d) i.2)) hj
   exact ⟨isZero_derivedSheaf_of_cover _ _ j (fun i : t => U i) hcov fun i =>
       isZero_derivedHomology_tensor_right (hd i) _ (by have := hle i; omega),
     isZero_derivedSheaf_of_cover _ _ j (fun i : t => U i) hcov fun i =>
@@ -578,8 +578,7 @@ def secondAdamsBound : ℕ :=
 theorem isZero_of_secondAdamsBound_lt (hY : IsRegular Y) [CompactSpace Y] [F.IsFiniteType]
     {j : ℕ} (hj : secondAdamsBound F < j) :
     IsZero (derivedTensorSquareSheaf F j) ∧ IsZero (derivedExteriorSquareSheaf F j) :=
-  Nat.sInf_mem (s := {N | ∀ j, N < j → IsZero (derivedTensorSquareSheaf F j) ∧
-    IsZero (derivedExteriorSquareSheaf F j)}) (exists_isZero_derivedTensorSquareSheaf F hY) j hj
+  Nat.sInf_mem (exists_isZero_derivedTensorSquareSheaf F hY) j hj
 
 end DerivedSquares
 
@@ -914,7 +913,7 @@ theorem cycleCoeffHom_supportedCoherentKZeroCycle_secondAdamsSum (C : ChowSituat
   obtain ⟨V, hV, hyV, -⟩ := TopologicalSpace.Opens.isBasis_iff_nbhd.mp Y.isBasis_affineOpens
     (show y ∈ (⊤ : Y.Opens) from trivial)
   let U : Y.affineOpens := ⟨V, hV⟩
-  set 𝔭 := (U.property.primeIdealOf ⟨y, hyV⟩).asIdeal
+  set 𝔭 := (U.2.primeIdealOf ⟨y, hyV⟩).asIdeal
   let R := CommRingCat.of (Localization.AtPrime 𝔭)
   -- the localized arrow `0 → Γ(F, U)_𝔭` and a resolution of it
   let X := (extendScalarsArrow (algebraMap Γ(Y, U) (Localization.AtPrime 𝔭))).obj
@@ -932,7 +931,7 @@ theorem cycleCoeffHom_supportedCoherentKZeroCycle_secondAdamsSum (C : ChowSituat
   -- `Γ(Y, U)_𝔭` is the local ring at `y`: regular, of dimension `n`
   obtain ⟨_, hR⟩ : IsRegularLocalRing R ∧ ringKrullDim R = n := by
     let := Y.presheaf.algebra_section_stalk ⟨y, hyV⟩
-    have : IsLocalization.AtPrime (Y.presheaf.stalk y) 𝔭 := U.property.isLocalization_stalk ⟨y, hyV⟩
+    have : IsLocalization.AtPrime (Y.presheaf.stalk y) 𝔭 := U.2.isLocalization_stalk ⟨y, hyV⟩
     let e : Localization.AtPrime 𝔭 ≃+* Y.presheaf.stalk y :=
       (IsLocalization.algEquiv 𝔭.primeCompl (Localization.AtPrime 𝔭)
         (Y.presheaf.stalk y)).toRingEquiv
@@ -951,7 +950,7 @@ theorem cycleCoeffHom_supportedCoherentKZeroCycle_secondAdamsSum (C : ChowSituat
     exact (Stacks.Modules.length_localizedModule_eq_of_isBaseChangeAlong 𝔭.primeCompl
       (T := Localization.AtPrime 𝔭) _ (@Stacks.Modules.isBaseChangeAlong_of_isIso _ _ _ _ φ _ _
         ((ModuleCat.extendRestrictScalarsAdj φ).unit.app M) hu)).symm.trans
-      (ModuleStalkSpecialization.length_stalk_eq_length_localizedModule F U.property hyV).symm
+      (ModuleStalkSpecialization.length_stalk_eq_length_localizedModule F U.2 hyV).symm
   have hfl : IsFiniteLength R X.right := by
     rw [← Module.length_ne_top_iff, hlen, Module.length_ne_top_iff]
     exact isFiniteLength_stalk_of_forall_relativeDimension_le C a k F
@@ -967,7 +966,7 @@ theorem cycleCoeffHom_supportedCoherentKZeroCycle_secondAdamsSum (C : ChowSituat
     fun _ _ _ _ => supportedCoherentKZeroCycle_mk_apply_of_eq C a W k hW _ hy
   rw [secondAdamsSum, map_sum, map_sum]
   simp only [map_zsmul, map_sub, map_nsmul, hcyc]
-  change ∑ j ∈ Finset.range (N + 1), (-1 : ℤ) ^ j •
+  show ∑ j ∈ Finset.range (N + 1), (-1 : ℤ) ^ j •
     ((sheafMultiplicity (derivedTensorSquareSheaf F j) y : ℤ) -
       2 • (sheafMultiplicity (derivedExteriorSquareSheaf F j) y : ℤ)) = _
   simp only [hT, hΛ]
@@ -1059,7 +1058,8 @@ def supportedSecondAdamsRat (hY : IsRegular Y) :
   app W := ModuleCat.ofHom ((supportedSecondAdams hY W).toIntLinearMap.baseChange ℚ)
   naturality {W' W} f := by
     refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
-    induction x using TensorProduct.inductionOn with
+    induction x using TensorProduct.induction_on with
+    | zero => exact (map_zero _).trans (map_zero _).symm
     | tmul q a =>
       change q ⊗ₜ[ℤ] supportedSecondAdams hY W (supportedCoherentKZeroMap (leOfHom f) a) =
         q ⊗ₜ[ℤ] supportedCoherentKZeroMap (leOfHom f) (supportedSecondAdams hY W' a)
@@ -1118,13 +1118,16 @@ theorem rationalCycleCoeff_supportedCoherentKZeroRatCycle_supportedSecondAdamsRa
         (supportedCoherentKZeroRatCycle C a W k hW (((supportedSecondAdamsRat Y hY).app W).hom x)) =
       2 ^ n * rationalCycleCoeff C a k y (supportedCoherentKZeroRatCycle C a W k hW x) := by
   let G := (rationalCycleCoeff C a k y).comp (supportedCoherentKZeroRatCycle C a W k hW)
-  change G (((supportedSecondAdamsRat Y hY).app W).hom x) = 2 ^ n * G x
-  induction x using TensorProduct.inductionOn with
+  show G (((supportedSecondAdamsRat Y hY).app W).hom x) = 2 ^ n * G x
+  induction x using TensorProduct.induction_on with
+  | zero =>
+    exact (congrArg G (map_zero ((supportedSecondAdamsRat Y hY).app W).hom)).trans
+      ((map_zero G).trans ((mul_zero _).symm.trans (congrArg _ (map_zero G).symm)))
   | tmul q b =>
     have h := cycleCoeffHom_supportedCoherentKZeroCycle_supportedSecondAdams C a hY W k hW b hy
       hn
     rw [cycleCoeffHom_apply, cycleCoeffHom_apply] at h
-    change rationalCycleCoeff C a k y (q ⊗ₜ[ℤ] supportedCoherentKZeroCycle C a W k hW
+    show rationalCycleCoeff C a k y (q ⊗ₜ[ℤ] supportedCoherentKZeroCycle C a W k hW
         (supportedSecondAdams hY W b)) =
       2 ^ n * rationalCycleCoeff C a k y (q ⊗ₜ[ℤ] supportedCoherentKZeroCycle C a W k hW b)
     rw [rationalCycleCoeff_tmul, rationalCycleCoeff_tmul, h]

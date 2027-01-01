@@ -46,6 +46,9 @@ open CategoryTheory CategoryTheory.Limits
 
 universe e u
 
+-- At default priority, `HasExt (SheafOfModules _)` gets stuck on a universe constraint
+attribute [local instance 5000] SheafOfModules.instAbelian
+
 namespace AlgebraicGeometry.Space.CoherentSituation
 
 attribute [local instance] pointTopology

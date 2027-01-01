@@ -145,9 +145,8 @@ attribute [local instance] isOpenImmersion_inverseImageBaseMap
 /-- The transport between the derived direct images along two equal morphisms is natural. -/
 theorem derivedPushforward_map_comp_eqToHom {A B : RingedSpace.{u, u}} {k k' : A ⟶ B} (e : k = k')
     {K L : DerivedCategory (SheafOfModules.{u} (structureSheafRing A))} (θ : K ⟶ L) :
-    (derivedPushforward k).map θ ≫
-        eqToHom (congrArg (fun k : A ⟶ B => (derivedPushforward k).obj L) e) =
-      eqToHom (congrArg (fun k : A ⟶ B => (derivedPushforward k).obj K) e) ≫
+    (derivedPushforward k).map θ ≫ eqToHom (congrArg (fun k => (derivedPushforward k).obj L) e) =
+      eqToHom (congrArg (fun k => (derivedPushforward k).obj K) e) ≫
         (derivedPushforward k').map θ := by
   subst e
   simp
@@ -267,8 +266,7 @@ abbrev compDirectImage {Y' : Scheme.{u}} (a : X' ⟶ Y') (q : Y' ⟶ Y) (c : X' 
       (derivedPushforward (inverseImageBaseMap c s g (𝟙 S) wc)).obj K :=
   (derivedPushforwardCompIso (inverseImageBaseMap a s (q ≫ g) (𝟙 S) wa)
       (inverseImageBaseMap q (q ≫ g) g (𝟙 S) wq)).hom.app K ≫
-    eqToHom (congrArg (fun k : inverseImageBase s ⟶ inverseImageBase g =>
-        (derivedPushforward k).obj K)
+    eqToHom (congrArg (fun k => (derivedPushforward k).obj K)
       (inverseImageBaseMap_comp q g (q ≫ g) (𝟙 S) wq a s (𝟙 S) wa c (𝟙 S) wc hc
         (Category.id_comp _)))
 
@@ -373,7 +371,6 @@ theorem isIso_mapDerivedCategory_map_deRhamComparisonQ :
 
 variable (hrange : ∀ x : X, p.base x ∈ Set.range j.base → x ∈ Set.range ι.base)
 
-omit [IsOpenImmersion j] in
 include hrange in
 /-- The preimage under `p` of an open inside the image of `j` lies inside the image of `ι`. -/
 theorem opensMap_obj_le_opensRange (W : Opens Y) (hW : (W : Set Y) ⊆ Set.range j.base) :
@@ -514,15 +511,10 @@ theorem exists_section_mapDerivedCategory_of_restrict (hw : ι ≫ p = p' ≫ j)
         ((derivedPushforward (inverseImageBaseMap j (j ≫ g) g (𝟙 S) wj)).map ν), ?_, ?_⟩
   · refine Eq.trans ?_ (key _ h₁)
     simp only [Functor.map_comp]
-    rfl
+    all_goals rfl
   · refine Eq.trans ?_ (key _ h₃)
-    -- `Functor.map_add` is named at the pullback: the goal mixes the `KFlatDerivedPullback.Modules`
-    -- and `SheafOfModules (structureSheafRing _)` spellings, and `simp` does not instantiate the
-    -- generic lemma there
-    simp only [Functor.map_comp, Functor.map_add, Functor.map_add
-      (RingedSpaceModuleAdjunction.modulePullback
-        (inverseImageBaseMap j (j ≫ g) g (𝟙 S) wj)).mapDerivedCategory]
-    rfl
+    simp only [Functor.map_comp, Functor.map_add]
+    all_goals rfl
 
 end Restrict
 

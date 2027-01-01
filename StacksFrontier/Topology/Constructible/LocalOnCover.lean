@@ -129,7 +129,7 @@ private lemma prespectralSpace_subtype_of_isConstructible [PrespectralSpace X]
   refine PrespectralSpace.mk ?_
   have hB_base : IsTopologicalBasis
       ((preimage (Subtype.val : ↥E → X)) '' {U : Set X | IsOpen U ∧ IsCompact U}) :=
-    isTopologicalBasis_subtype PrespectralSpace.isTopologicalBasis (· ∈ E)
+    isTopologicalBasis_subtype PrespectralSpace.isTopologicalBasis E
   have hE_retro : IsRetrocompact E := IsRetrocompact_of_IsConstructible hE
   refine IsTopologicalBasis.of_isOpen_of_subset
     (s' := {V : Set ↥E | IsOpen V ∧ IsCompact V}) (fun _ ⟨h, _⟩ => h) hB_base ?_
@@ -150,7 +150,7 @@ lemma inclusion_preimage_isConstructible [PrespectralSpace X]
   have : PrespectralSpace ↥E := prespectralSpace_subtype_of_isConstructible hE
   -- Identify `E'` inside `E` with the subspace `Subtype.val ⁻¹' E'` via a homeomorphism.
   let φ : ↥E' ≃ₜ ↥((Subtype.val : ↥E → X) ⁻¹' E') :=
-    { toFun := fun y => ⟨⟨y.val, h_sub y.property⟩, y.property⟩
+    { toFun := fun y => ⟨⟨y.1, h_sub y.2⟩, y.2⟩
       invFun := fun y => ⟨y.val.val, y.property⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl

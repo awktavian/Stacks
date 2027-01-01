@@ -149,7 +149,7 @@ noncomputable def symmetricAlgebraPieceMap (n : ℤ) (φ : F ⟶ G) :
   app X := ModuleCat.ofHom
     (SymPow.symMapIntₛₗ n (RingHom.id ((O ⋙ forget₂ _ RingCat).obj X))
       (Hom.app φ X).hom)
-  naturality f := ModuleCat.hom_ext (LinearMap.ext fun x =>
+  naturality {X _Y} f := ModuleCat.hom_ext (LinearMap.ext fun x =>
     Subtype.ext (mapₛₗ_restrictₛₗ_comm φ f (symPowIntVal x)))
 
 /-- On sections over `X`, the degree-`n` symmetric power of `φ` is the restriction of the map of
@@ -299,10 +299,9 @@ theorem isLocallySurjective_symmetricAlgebraPieceMap
         exact (symPowInt_eq_zero_of_neg (Int.negSucc k) G (Int.negSucc_lt_zero k) (op V) _).trans
           (symPowInt_eq_zero_of_neg (Int.negSucc k) G (Int.negSucc_lt_zero k) (op V) _).symm
     | ofNat k =>
-        have hy2 : (y.val : SymmetricAlgebra ((O ⋙ forget₂ _ RingCat).obj (op U))
+        have hy2 : (y.1 : SymmetricAlgebra ((O ⋙ forget₂ _ RingCat).obj (op U))
             (G.obj (op U))) ∈
-            SymPow.symmetricPower k ((O ⋙ forget₂ _ RingCat).obj (op U)) (G.obj
-                (op U)) := y.property
+            SymPow.symmetricPower k ((O ⋙ forget₂ _ RingCat).obj (op U)) (G.obj (op U)) := y.2
         obtain ⟨S, hS, hz⟩ := locLift_of_mem J φ hφ k hy2
         refine J.superset_covering (fun V g hg => ?_) hS
         obtain ⟨z, hzmem, hzeq⟩ := hz g hg
@@ -395,7 +394,7 @@ theorem epi_symmetricDescHom_app [Epi p] (n : ℤ) : Epi ((symmetricDescHom J p)
   have hpm := PresheafOfModules.isLocallySurjective_symmetricAlgebraPieceMap J p.val hp n
   have hls : Presheaf.IsLocallySurjective J
       ((toPresheaf (toRingCat J Osharp).obj).map (symmetricDescFamily J p n)) := by
-    change Presheaf.IsLocallySurjective J ((toPresheaf (toRingCat J Osharp).obj).map
+    show Presheaf.IsLocallySurjective J ((toPresheaf (toRingCat J Osharp).obj).map
       (symmetricAlgebraPieceMap n p.val ≫
         sheafifyUnit (𝟙 (toRingCat J Osharp).obj) (symPowInt n M.val)))
     rw [Functor.map_comp]
@@ -430,7 +429,7 @@ theorem symmetricDescHom_gen :
       p ≫ sheafifiedSymmetricGenerator J M := by
   refine SheafOfModules.Hom.ext (PresheafOfModules.hom_ext fun U =>
     ModuleCat.hom_ext (LinearMap.ext fun s => ?_))
-  change ((symmetricDescHom J p).app 1).val.app U
+  show ((symmetricDescHom J p).app 1).val.app U
       ((sheafifiedSymmetricGenerator J M₁).val.app U s) =
     (sheafifiedSymmetricGenerator J M).val.app U (p.val.app U s)
   rw [sheafifiedSymmetricGenerator_apply, symmetricDescHom_unit,

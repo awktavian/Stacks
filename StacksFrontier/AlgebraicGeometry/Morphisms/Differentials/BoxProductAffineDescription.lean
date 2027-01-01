@@ -146,7 +146,7 @@ noncomputable def rightDiffOpEquiv :
     ((Equiv.subtypeEquivRight (c.rightOrder_iff hr G G' k)).trans
       (AffineDiffOp.globalDiffOpEquiv (R := Γ(S, c.base))
         ((Scheme.Modules.pullback c.fromSpecRight).obj G)
-        ((Scheme.Modules.pullback c.fromSpecRight).obj G') k).val)
+        ((Scheme.Modules.pullback c.fromSpecRight).obj G') k).1)
 
 include hr in
 /-- The operator on the sections over the second factor of a chart attached to a differential
@@ -156,15 +156,15 @@ theorem rightDiffOpEquiv_apply
     (E : {E : DiffOp.RawOp G G' c.fromSpecRight.opensRange //
         DiffOp.IsDiffOpOfOrder b.relativeStructureSheafMap k E})
     (x : Γ((Scheme.Modules.pullback c.fromSpecRight).obj G, ⊤)) :
-    (rightDiffOpEquiv c hr G G' k E).val x =
+    (rightDiffOpEquiv c hr G G' k E).1 x =
       Scheme.Modules.Hom.app
         ((Scheme.Modules.restrictFunctorIsoPullback c.fromSpecRight).app G').hom ⊤
-        (E.val (AlgebraicGeometry.imageOver c.fromSpecRight ⊤)
+        (E.1 (AlgebraicGeometry.imageOver c.fromSpecRight ⊤)
           (Scheme.Modules.Hom.app
             ((Scheme.Modules.restrictFunctorIsoPullback c.fromSpecRight).app G).inv ⊤ x)) :=
   ((AffineDiffOp.globalDiffOpEquiv (R := Γ(S, c.base))
       ((Scheme.Modules.pullback c.fromSpecRight).obj G)
-      ((Scheme.Modules.pullback c.fromSpecRight).obj G') k).property
+      ((Scheme.Modules.pullback c.fromSpecRight).obj G') k).2
     (Equiv.subtypeEquivRight (c.rightOrder_iff hr G G' k)
       (diffOpEquivGlobalDiffOpPullback c.fromSpecRight b G G' k E)) x).trans
     (diffOpEquivGlobalDiffOpPullback_coe_apply c.fromSpecRight b G G' k E ⊤ x)
@@ -179,7 +179,7 @@ theorem rightDiffOpEquiv_apply_modulesPullbackUnitTop (E : DiffOp.GlobalOp G G')
     (hE : DiffOp.IsGlobalDiffOpOfOrder b.relativeStructureSheafMap k E)
     (V' : Y.Opens) (hV : c.fromSpecRight ⁻¹ᵁ V' = ⊤) (t : Γ(G, V')) :
     (c.rightDiffOpEquiv hr G G' k
-          ⟨E.restrict c.fromSpecRight.opensRange, hE c.fromSpecRight.opensRange⟩).val
+          ⟨E.restrict c.fromSpecRight.opensRange, hE c.fromSpecRight.opensRange⟩).1
         (modulesPullbackUnitTop c.fromSpecRight G V' hV t)
       = modulesPullbackUnitTop c.fromSpecRight G' V' hV (E (op V') t) := by
   have hle : c.fromSpecRight ''ᵁ (⊤ : (Spec Γ(Y, c.right)).Opens) ≤ V' := by
@@ -227,8 +227,8 @@ variable [Algebra Γ(S, c.base) Γ(X, c.left)] [Algebra Γ(S, c.base) Γ(Y, c.ri
   {F F' : AlgebraicGeometry.FiniteOrderDifferentialOperatorCategory a}
   {G G' : AlgebraicGeometry.FiniteOrderDifferentialOperatorCategory b}
   (D : F ⟶ F') (E : G ⟶ G') (k l : ℕ)
-  (hD : DiffOp.IsGlobalDiffOpOfOrder a.relativeStructureSheafMap k D.val)
-  (hE : DiffOp.IsGlobalDiffOpOfOrder b.relativeStructureSheafMap l E.val)
+  (hD : DiffOp.IsGlobalDiffOpOfOrder a.relativeStructureSheafMap k D.1)
+  (hE : DiffOp.IsGlobalDiffOpOfOrder b.relativeStructureSheafMap l E.1)
 
 /-- The chart lies inside the preimage of its first factor under the first projection. -/
 theorem image_specIso_inv_ι_le_preimage_fst :
@@ -252,43 +252,43 @@ theorem boxSectionOfTensor_tmul_diffOp (s : Γ(F.module, c.left))
     (t : Γ(G.module, c.right)) :
     c.boxSectionOfTensor hl hr F'.module G'.module
         ((c.leftDiffOpEquiv hl F.module F'.module k
-              ⟨D.val.restrict c.fromSpecLeft.opensRange, hD c.fromSpecLeft.opensRange⟩).val
+              ⟨D.1.restrict c.fromSpecLeft.opensRange, hD c.fromSpecLeft.opensRange⟩).1
             (modulesPullbackUnitTop c.fromSpecLeft F.module c.left
               c.preimage_fromSpecLeft_left s)
           ⊗ₜ[Γ(S, c.base)]
           (c.rightDiffOpEquiv hr G.module G'.module l
-              ⟨E.val.restrict c.fromSpecRight.opensRange, hE c.fromSpecRight.opensRange⟩).val
+              ⟨E.1.restrict c.fromSpecRight.opensRange, hE c.fromSpecRight.opensRange⟩).1
             (modulesPullbackUnitTop c.fromSpecRight G.module c.right
               c.preimage_fromSpecRight_right t)) =
-      externalTensorSection a b F'.module G'.module (D.val (op c.left) s) (E.val (op c.right) t)
+      externalTensorSection a b F'.module G'.module (D.1 (op c.left) s) (E.1 (op c.right) t)
         (((c.specIso hl hr).inv ≫ c.ι) ''ᵁ ⊤) (c.image_specIso_inv_ι_le_preimage_fst hl hr)
         (c.image_specIso_inv_ι_le_preimage_snd hl hr) :=
   (congrArg (c.boxSectionOfTensor hl hr F'.module G'.module)
     (congrArg₂ (fun u v ↦ u ⊗ₜ[Γ(S, c.base)] v)
-      (c.leftDiffOpEquiv_apply_modulesPullbackUnitTop hl F.module F'.module k D.val hD
+      (c.leftDiffOpEquiv_apply_modulesPullbackUnitTop hl F.module F'.module k D.1 hD
         c.left c.preimage_fromSpecLeft_left s)
-      (c.rightDiffOpEquiv_apply_modulesPullbackUnitTop hr G.module G'.module l E.val hE
+      (c.rightDiffOpEquiv_apply_modulesPullbackUnitTop hr G.module G'.module l E.1 hE
         c.right c.preimage_fromSpecRight_right t))).trans
     (c.boxSectionOfTensor_tmul hl hr F'.module G'.module
       (c.image_specIso_inv_ι_le_preimage_fst hl hr)
-      (c.image_specIso_inv_ι_le_preimage_snd hl hr) (D.val (op c.left) s) (E.val (op c.right) t))
+      (c.image_specIso_inv_ι_le_preimage_snd hl hr) (D.1 (op c.left) s) (E.1 (op c.right) t))
 
 /-- The source side of the affine description on a pure tensor: `D ⊠ E` carries the section of
 `F ⊠ G` attached to the pure tensor of the sections coming from `s` and `t` to the section of
 `F' ⊠ G'` attached to `D s` and `E t`. -/
 theorem boxHom_boxSectionOfTensor_unit (s : Γ(F.module, c.left)) (t : Γ(G.module, c.right)) :
-    (AlgebraicGeometry.FiniteOrderDifferentialOperatorCategory.boxHom D E).val
+    (AlgebraicGeometry.FiniteOrderDifferentialOperatorCategory.boxHom D E).1
         (op (((c.specIso hl hr).inv ≫ c.ι) ''ᵁ ⊤))
         (c.boxSectionOfTensor hl hr F.module G.module
           (modulesPullbackUnitTop c.fromSpecLeft F.module c.left c.preimage_fromSpecLeft_left s
             ⊗ₜ[Γ(S, c.base)]
             modulesPullbackUnitTop c.fromSpecRight G.module c.right
               c.preimage_fromSpecRight_right t)) =
-      externalTensorSection a b F'.module G'.module (D.val (op c.left) s) (E.val (op c.right) t)
+      externalTensorSection a b F'.module G'.module (D.1 (op c.left) s) (E.1 (op c.right) t)
         (((c.specIso hl hr).inv ≫ c.ι) ''ᵁ ⊤) (c.image_specIso_inv_ι_le_preimage_fst hl hr)
         (c.image_specIso_inv_ι_le_preimage_snd hl hr) :=
   (congrArg
-    ((AlgebraicGeometry.FiniteOrderDifferentialOperatorCategory.boxHom D E).val
+    ((AlgebraicGeometry.FiniteOrderDifferentialOperatorCategory.boxHom D E).1
       (op (((c.specIso hl hr).inv ≫ c.ι) ''ᵁ ⊤)))
     (c.boxSectionOfTensor_tmul hl hr F.module G.module
       (c.image_specIso_inv_ι_le_preimage_fst hl hr)
@@ -306,7 +306,7 @@ and from `t` to the section attached to the pure tensor of the values of the two
 operators on them. -/
 theorem boxHom_boxSectionOfTensor_unit_tmul (s : Γ(F.module, c.left))
     (t : Γ(G.module, c.right)) :
-    (AlgebraicGeometry.FiniteOrderDifferentialOperatorCategory.boxHom D E).val
+    (AlgebraicGeometry.FiniteOrderDifferentialOperatorCategory.boxHom D E).1
         (op (((c.specIso hl hr).inv ≫ c.ι) ''ᵁ ⊤))
         (c.boxSectionOfTensor hl hr F.module G.module
           (modulesPullbackUnitTop c.fromSpecLeft F.module c.left c.preimage_fromSpecLeft_left s
@@ -315,12 +315,12 @@ theorem boxHom_boxSectionOfTensor_unit_tmul (s : Γ(F.module, c.left))
               c.preimage_fromSpecRight_right t)) =
       c.boxSectionOfTensor hl hr F'.module G'.module
         ((c.leftDiffOpEquiv hl F.module F'.module k
-              ⟨D.val.restrict c.fromSpecLeft.opensRange, hD c.fromSpecLeft.opensRange⟩).val
+              ⟨D.1.restrict c.fromSpecLeft.opensRange, hD c.fromSpecLeft.opensRange⟩).1
             (modulesPullbackUnitTop c.fromSpecLeft F.module c.left
               c.preimage_fromSpecLeft_left s)
           ⊗ₜ[Γ(S, c.base)]
           (c.rightDiffOpEquiv hr G.module G'.module l
-              ⟨E.val.restrict c.fromSpecRight.opensRange, hE c.fromSpecRight.opensRange⟩).val
+              ⟨E.1.restrict c.fromSpecRight.opensRange, hE c.fromSpecRight.opensRange⟩).1
             (modulesPullbackUnitTop c.fromSpecRight G.module c.right
               c.preimage_fromSpecRight_right t)) :=
   (c.boxHom_boxSectionOfTensor_unit hl hr D E s t).trans
@@ -337,17 +337,17 @@ theorem boxHom_boxSectionOfTensor_tmul_of_eq
       = ms)
     (ht : modulesPullbackUnitTop c.fromSpecRight G.module c.right
       c.preimage_fromSpecRight_right t = mt) :
-    (AlgebraicGeometry.FiniteOrderDifferentialOperatorCategory.boxHom D E).val
+    (AlgebraicGeometry.FiniteOrderDifferentialOperatorCategory.boxHom D E).1
         (op (((c.specIso hl hr).inv ≫ c.ι) ''ᵁ ⊤))
         (c.boxSectionOfTensor hl hr F.module G.module (ms ⊗ₜ[Γ(S, c.base)] mt)) =
       c.boxSectionOfTensor hl hr F'.module G'.module
         ((c.leftDiffOpEquiv hl F.module F'.module k
-              ⟨D.val.restrict c.fromSpecLeft.opensRange, hD c.fromSpecLeft.opensRange⟩).val ms
+              ⟨D.1.restrict c.fromSpecLeft.opensRange, hD c.fromSpecLeft.opensRange⟩).1 ms
           ⊗ₜ[Γ(S, c.base)]
           (c.rightDiffOpEquiv hr G.module G'.module l
-              ⟨E.val.restrict c.fromSpecRight.opensRange, hE c.fromSpecRight.opensRange⟩).val mt) :=
+              ⟨E.1.restrict c.fromSpecRight.opensRange, hE c.fromSpecRight.opensRange⟩).1 mt) :=
   (congrArg
-    (fun z ↦ (AlgebraicGeometry.FiniteOrderDifferentialOperatorCategory.boxHom D E).val
+    (fun z ↦ (AlgebraicGeometry.FiniteOrderDifferentialOperatorCategory.boxHom D E).1
       (op (((c.specIso hl hr).inv ≫ c.ι) ''ᵁ ⊤))
       (c.boxSectionOfTensor hl hr F.module G.module z))
     (congrArg₂ (fun u v ↦ u ⊗ₜ[Γ(S, c.base)] v) hs.symm ht.symm)).trans
@@ -355,9 +355,9 @@ theorem boxHom_boxSectionOfTensor_tmul_of_eq
       (congrArg (c.boxSectionOfTensor hl hr F'.module G'.module)
         (congrArg₂ (fun u v ↦ u ⊗ₜ[Γ(S, c.base)] v)
           (congrArg (c.leftDiffOpEquiv hl F.module F'.module k
-            ⟨D.val.restrict c.fromSpecLeft.opensRange, hD c.fromSpecLeft.opensRange⟩).val hs)
+            ⟨D.1.restrict c.fromSpecLeft.opensRange, hD c.fromSpecLeft.opensRange⟩).1 hs)
           (congrArg (c.rightDiffOpEquiv hr G.module G'.module l
-            ⟨E.val.restrict c.fromSpecRight.opensRange, hE c.fromSpecRight.opensRange⟩).val ht))))
+            ⟨E.1.restrict c.fromSpecRight.opensRange, hE c.fromSpecRight.opensRange⟩).1 ht))))
 
 include hD hE in
 /-- **The affine description of the box product on a pure tensor.** The operator `D ⊠ E`, read on
@@ -367,15 +367,15 @@ values of the two transported operators on `ms` and on `mt`. -/
 theorem boxHom_boxSectionOfTensor_tmul
     (ms : Γ((Scheme.Modules.pullback c.fromSpecLeft).obj F.module, ⊤))
     (mt : Γ((Scheme.Modules.pullback c.fromSpecRight).obj G.module, ⊤)) :
-    (AlgebraicGeometry.FiniteOrderDifferentialOperatorCategory.boxHom D E).val
+    (AlgebraicGeometry.FiniteOrderDifferentialOperatorCategory.boxHom D E).1
         (op (((c.specIso hl hr).inv ≫ c.ι) ''ᵁ ⊤))
         (c.boxSectionOfTensor hl hr F.module G.module (ms ⊗ₜ[Γ(S, c.base)] mt)) =
       c.boxSectionOfTensor hl hr F'.module G'.module
         ((c.leftDiffOpEquiv hl F.module F'.module k
-              ⟨D.val.restrict c.fromSpecLeft.opensRange, hD c.fromSpecLeft.opensRange⟩).val ms
+              ⟨D.1.restrict c.fromSpecLeft.opensRange, hD c.fromSpecLeft.opensRange⟩).1 ms
           ⊗ₜ[Γ(S, c.base)]
           (c.rightDiffOpEquiv hr G.module G'.module l
-              ⟨E.val.restrict c.fromSpecRight.opensRange, hE c.fromSpecRight.opensRange⟩).val mt) :=
+              ⟨E.1.restrict c.fromSpecRight.opensRange, hE c.fromSpecRight.opensRange⟩).1 mt) :=
   Exists.elim (c.surjective_modulesPullbackUnitTop_left F.module ms) fun s hs ↦
     Exists.elim (c.surjective_modulesPullbackUnitTop_right G.module mt) fun t ht ↦
       c.boxHom_boxSectionOfTensor_tmul_of_eq hl hr D E k l hD hE ms mt s t hs ht
@@ -395,16 +395,19 @@ OBJECT half `(M, N) ↦ M ⊗_R N` is `Chart.boxSectionsEquiv`"]
 theorem boxHom_boxSectionOfTensor
     (z : Γ((Scheme.Modules.pullback c.fromSpecLeft).obj F.module, ⊤) ⊗[Γ(S, c.base)]
       Γ((Scheme.Modules.pullback c.fromSpecRight).obj G.module, ⊤)) :
-    (AlgebraicGeometry.FiniteOrderDifferentialOperatorCategory.boxHom D E).val
+    (AlgebraicGeometry.FiniteOrderDifferentialOperatorCategory.boxHom D E).1
         (op (((c.specIso hl hr).inv ≫ c.ι) ''ᵁ ⊤))
         (c.boxSectionOfTensor hl hr F.module G.module z) =
       c.boxSectionOfTensor hl hr F'.module G'.module
         (TensorProduct.map
           (c.leftDiffOpEquiv hl F.module F'.module k
-            ⟨D.val.restrict c.fromSpecLeft.opensRange, hD c.fromSpecLeft.opensRange⟩).val
+            ⟨D.1.restrict c.fromSpecLeft.opensRange, hD c.fromSpecLeft.opensRange⟩).1
           (c.rightDiffOpEquiv hr G.module G'.module l
-            ⟨E.val.restrict c.fromSpecRight.opensRange, hE c.fromSpecRight.opensRange⟩).val z) := by
-  induction z using TensorProduct.inductionOn with
+            ⟨E.1.restrict c.fromSpecRight.opensRange, hE c.fromSpecRight.opensRange⟩).1 z) := by
+  induction z using TensorProduct.induction_on with
+  | zero =>
+      simp only [map_zero, c.boxSectionOfTensor_zero]
+      exact map_zero _
   | tmul ms mt => exact c.boxHom_boxSectionOfTensor_tmul hl hr D E k l hD hE ms mt
   | add z₁ z₂ ih₁ ih₂ =>
       simp only [map_add, c.boxSectionOfTensor_add]
@@ -417,8 +420,8 @@ section Canonical
 variable {F F' : AlgebraicGeometry.FiniteOrderDifferentialOperatorCategory a}
   {G G' : AlgebraicGeometry.FiniteOrderDifferentialOperatorCategory b}
   (D : F ⟶ F') (E : G ⟶ G') (k l : ℕ)
-  (hD : DiffOp.IsGlobalDiffOpOfOrder a.relativeStructureSheafMap k D.val)
-  (hE : DiffOp.IsGlobalDiffOpOfOrder b.relativeStructureSheafMap l E.val)
+  (hD : DiffOp.IsGlobalDiffOpOfOrder a.relativeStructureSheafMap k D.1)
+  (hE : DiffOp.IsGlobalDiffOpOfOrder b.relativeStructureSheafMap l E.1)
 
 omit [Algebra Γ(S, c.base) Γ(X, c.left)] [Algebra Γ(S, c.base) Γ(Y, c.right)] in
 /-- **The affine description of the box product on morphisms, at the chart's own algebra
@@ -430,7 +433,7 @@ theorem boxHom_boxSectionOfTensor_algebraMap :
     letI := c.algebraRight
     ∀ z : Γ((Scheme.Modules.pullback c.fromSpecLeft).obj F.module, ⊤) ⊗[Γ(S, c.base)]
       Γ((Scheme.Modules.pullback c.fromSpecRight).obj G.module, ⊤),
-      (AlgebraicGeometry.FiniteOrderDifferentialOperatorCategory.boxHom D E).val
+      (AlgebraicGeometry.FiniteOrderDifferentialOperatorCategory.boxHom D E).1
           (op (((c.specIso (ofHom_algebraMap_left c) (ofHom_algebraMap_right c)).inv ≫ c.ι)
             ''ᵁ ⊤))
           (c.boxSectionOfTensor (ofHom_algebraMap_left c) (ofHom_algebraMap_right c)
@@ -439,9 +442,9 @@ theorem boxHom_boxSectionOfTensor_algebraMap :
           F'.module G'.module
           (TensorProduct.map
             (c.leftDiffOpEquiv (ofHom_algebraMap_left c) F.module F'.module k
-              ⟨D.val.restrict c.fromSpecLeft.opensRange, hD c.fromSpecLeft.opensRange⟩).val
+              ⟨D.1.restrict c.fromSpecLeft.opensRange, hD c.fromSpecLeft.opensRange⟩).1
             (c.rightDiffOpEquiv (ofHom_algebraMap_right c) G.module G'.module l
-              ⟨E.val.restrict c.fromSpecRight.opensRange, hE c.fromSpecRight.opensRange⟩).val z) :=
+              ⟨E.1.restrict c.fromSpecRight.opensRange, hE c.fromSpecRight.opensRange⟩).1 z) :=
   let := c.algebraLeft
   let := c.algebraRight
   c.boxHom_boxSectionOfTensor (ofHom_algebraMap_left c) (ofHom_algebraMap_right c) D E k l hD hE

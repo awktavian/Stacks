@@ -65,7 +65,7 @@ private theorem presheaf_etale_of_isIso {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Ty
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).ContainsIdentities :=
     ⟨fun T ↦ by
-      change AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map (𝟙 T))
+      show AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map (𝟙 T))
       rw [CategoryTheory.Functor.map_id]
       infer_instance⟩
   exact MorphismProperty.presheaf_of_isIso _ f
@@ -189,8 +189,8 @@ theorem exists_iso_yoneda_of_isQuasiCompactSpace_etale_over_fieldSpec
   obtain ⟨J, eR, -⟩ := AlgebraicGeometry.exists_iso_coproduct_spec_of_mono K
     ((BigFppfOver.toScheme B S hS).map c ≫ eQ.hom)
   have hRcpt : CompactSpace ((BigFppfOver.toScheme B S hS).obj R) := by
-    have _ : CompactSpace ↥(∐ fun j : J ↦ Spec (CommRingCat.of (K j.val))) :=
-      (AlgebraicGeometry.sigmaMk fun j : J ↦ Spec (CommRingCat.of (K j.val))).compactSpace
+    have _ : CompactSpace ↥(∐ fun j : J ↦ Spec (CommRingCat.of (K j.1))) :=
+      (AlgebraicGeometry.sigmaMk fun j : J ↦ Spec (CommRingCat.of (K j.1))).compactSpace
     exact (Scheme.homeoOfIso eR.symm).compactSpace
   have hsE : AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map s) :=
     haet'.property a (yoneda.map t) s hR
@@ -228,7 +228,7 @@ theorem exists_iso_yoneda_of_isQuasiCompactSpace_etale_over_fieldSpec
   obtain ⟨A₀, _, g, π, hsize, hflfπ, hsurjπ, hpb⟩ :=
     exists_quotient_of_isFiniteLocallyFree_relation S
       ((Over.post B.inclusion).map t) ((Over.post B.inclusion).map s)
-  have hA₀ : B.Contains (Spec (CommRingCat.of A₀)) := lt_of_le_of_lt hsize A.left.property
+  have hA₀ : B.Contains (Spec (CommRingCat.of A₀)) := lt_of_le_of_lt hsize A.left.2
   have _ := hflfπ
   obtain ⟨-, e, -, -⟩ :=
     exists_iso_yoneda_of_isPullback B S hS hZ a t s hR hasurj haet'

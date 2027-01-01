@@ -138,7 +138,7 @@ private theorem restrictedSubstitution_polynomial
     (restrictedPolynomialRingFilterBasis A τ).toAddGroupFilterBasis.isUniformAddGroup
   let : IsUniformAddGroup (RestrictedPowerSeries A τ) :=
     inferInstanceAs (IsUniformAddGroup (UniformSpace.Completion (MvPolynomial τ A)))
-  change UniformSpace.Completion.extension
+  show UniformSpace.Completion.extension
       (MvPolynomial.aeval g : MvPolynomial σ A →ₐ[A] RestrictedPowerSeries A τ)
       (↑p : UniformSpace.Completion (MvPolynomial σ A)) = _
   exact UniformSpace.Completion.extension_coe
@@ -164,7 +164,7 @@ private theorem exists_continuous_presentationMap
   have hpol : Q.toAlgHom.comp (MvPolynomial.aeval g) = P.toAlgHom.comp (polynomialAlgHom P) := by
     ext i
     simp only [AlgHom.comp_apply, MvPolynomial.aeval_X]
-    change Q.toAlgHom (g i) = P.toAlgHom (P.var i)
+    show Q.toAlgHom (g i) = P.toAlgHom (P.var i)
     exact hg i
   have hPc : Continuous P.toAlgHom :=
     P.continuous_quotientEquiv.comp continuous_quotient_mk'
@@ -181,7 +181,7 @@ private theorem exists_continuous_presentationMap
   let : T2Space B := e.t2Space
   apply DFunLike.ext'
   refine eq_of_forall_polynomial (hQc.comp (continuous_restrictedSubstitution g)) hPc fun p => ?_
-  change Q.toAlgHom (restrictedSubstitution g
+  show Q.toAlgHom (restrictedSubstitution g
     (polynomialToRestrictedPowerSeries A (Fin P.variableCount) p)) = _
   rw [restrictedSubstitution_polynomial]
   exact DFunLike.congr_fun hpol p
@@ -280,10 +280,10 @@ private theorem presentationConormalMap_mk
     (F : P.ring →ₐ[A] Q.ring) (hF : Q.toAlgHom.comp F = P.toAlgHom)
     (g : P.extension.ker) :
     presentationConormalMap F hF (Algebra.Extension.Cotangent.mk g) =
-      Algebra.Extension.Cotangent.mk ⟨F g.val, by
-        change Q.toAlgHom (F g.val) = 0
+      Algebra.Extension.Cotangent.mk ⟨F g.1, by
+        change Q.toAlgHom (F g.1) = 0
         rw [← AlgHom.comp_apply, hF]
-        exact g.property⟩ :=
+        exact g.2⟩ :=
   by
     exact Algebra.Extension.Cotangent.map_mk (presentationExtensionHom F hF) g
 
@@ -314,7 +314,7 @@ private theorem presentationConormalMap_differential
   simp only [LinearMap.comp_apply]
   rw [presentationConormalMap_mk, L.differential_mk, K.differential_mk]
   rw [presentationDifferentialsMap_apply]
-  change Q.toAlgHom (L.partialDeriv j (F g.val)) = _
+  show Q.toAlgHom (L.partialDeriv j (F g.1)) = _
   rw [restrictedSubstitution_chainRule K L F hcont]
   simp only [map_sum, map_mul]
   apply Finset.sum_congr rfl
@@ -402,26 +402,26 @@ private theorem presentationHomotopyMap_differential
     K.differential_mk z]
   rw [presentationHomotopyMap_apply]
   have hsm (i : Fin P.variableCount) :
-      P.toAlgHom (K.partialDeriv i z.val) •
+      P.toAlgHom (K.partialDeriv i z.1) •
           Algebra.Extension.Cotangent.mk (presentationDifference F G hF hG i) =
         Algebra.Extension.Cotangent.mk
-          ((show Q.extension.Ring from G (K.partialDeriv i z.val)) •
+          ((show Q.extension.Ring from G (K.partialDeriv i z.1)) •
             presentationDifference F G hF hG i) := by
-    have hc := DFunLike.congr_fun hG (K.partialDeriv i z.val)
-    change Q.toAlgHom (G (K.partialDeriv i z.val)) = _ at hc
+    have hc := DFunLike.congr_fun hG (K.partialDeriv i z.1)
+    change Q.toAlgHom (G (K.partialDeriv i z.1)) = _ at hc
     rw [← hc]
     exact (cotangentMk_smul Q.extension _ _).symm
   simp_rw [hsm]
   rw [← map_sum, ← map_sub]
   apply (Algebra.Extension.Cotangent.mk_eq_mk_iff_sub_mem _ _).mpr
   have ht := presentationMap_sub_sub_mem_sq K F G hFc hGc Q.ker
-    (fun i => (presentationDifference F G hF hG i).property) z.val
+    (fun i => (presentationDifference F G hF hG i).2) z.1
   simp only [Submodule.coe_sum, SetLike.val_smul, smul_eq_mul, presentationDifference] at *
-  change (∑ i, G (K.partialDeriv i z.val) * (F (P.var i) - G (P.var i))) -
-      (F z.val - G z.val) ∈ Q.ker ^ 2
-  rw [show (∑ i, G (K.partialDeriv i z.val) * (F (P.var i) - G (P.var i))) - (F z.val - G z.val) =
-    -(F z.val - G z.val -
-      ∑ i, G (K.partialDeriv i z.val) * (F (P.var i) - G (P.var i))) from by ring]
+  show (∑ i, G (K.partialDeriv i z.1) * (F (P.var i) - G (P.var i))) -
+      (F z.1 - G z.1) ∈ Q.ker ^ 2
+  rw [show (∑ i, G (K.partialDeriv i z.1) * (F (P.var i) - G (P.var i))) - (F z.1 - G z.1) =
+    -(F z.1 - G z.1 -
+      ∑ i, G (K.partialDeriv i z.1) * (F (P.var i) - G (P.var i))) from by ring]
   exact neg_mem ht
 
 private theorem differential_presentationHomotopyMap
@@ -577,21 +577,21 @@ private theorem presentationCochainMap_id
     intro v
     funext j
     rw [presentationDifferentialsMap_apply]
-    change (∑ i, v i * P.toAlgHom (K.partialDeriv j
+    show (∑ i, v i * P.toAlgHom (K.partialDeriv j
       (polynomialToRestrictedPowerSeries A (Fin P.variableCount) (MvPolynomial.X i)))) = v j
     simp [K.partialDeriv_polynomial, MvPolynomial.pderiv_X, Pi.single_apply]
   apply from_double_hom_ext
-  · change (presentationCochainMap K K (AlgHom.id A P.ring) continuous_id_algHom
+  · show (presentationCochainMap K K (AlgHom.id A P.ring) continuous_id_algHom
         (AlgHom.comp_id P.toAlgHom)).f (-1) =
       HomologicalComplex.Hom.f (𝟙 K.cochainComplex) (-1)
     rw [presentationCochainMap_negOne, ha]
-    change K.degreeNegOneIso.hom ≫ 𝟙 _ ≫ K.degreeNegOneIso.inv = 𝟙 _
+    show K.degreeNegOneIso.hom ≫ 𝟙 _ ≫ K.degreeNegOneIso.inv = 𝟙 _
     simp
-  · change (presentationCochainMap K K (AlgHom.id A P.ring) continuous_id_algHom
+  · show (presentationCochainMap K K (AlgHom.id A P.ring) continuous_id_algHom
         (AlgHom.comp_id P.toAlgHom)).f 0 =
       HomologicalComplex.Hom.f (𝟙 K.cochainComplex) 0
     rw [presentationCochainMap_zero, hb]
-    change K.degreeZeroIso.hom ≫ 𝟙 _ ≫ K.degreeZeroIso.inv = 𝟙 _
+    show K.degreeZeroIso.hom ≫ 𝟙 _ ≫ K.degreeZeroIso.inv = 𝟙 _
     simp
 
 private def presentationCochainHomotopy
@@ -712,10 +712,10 @@ public structure RestrictedPresentationComparison
   conormal_mk : ∀ g : P.extension.ker,
     equiv.hom.f (-1)
         (K.degreeNegOneIso.inv (ULift.up (Algebra.Extension.Cotangent.mk g))) =
-      L.degreeNegOneIso.inv (ULift.up (Algebra.Extension.Cotangent.mk ⟨map g.val, by
-        change Q.toAlgHom (map g.val) = 0
+      L.degreeNegOneIso.inv (ULift.up (Algebra.Extension.Cotangent.mk ⟨map g.1, by
+        change Q.toAlgHom (map g.1) = 0
         rw [← AlgHom.comp_apply, commutes]
-        exact g.property⟩))
+        exact g.2⟩))
   /-- In degree `0` it is `dxᵢ ↦ ∑ j, (∂gᵢ/∂y_j) dy_j`. -/
   free_apply : ∀ v : Fin P.variableCount → B,
     equiv.hom.f 0 (K.degreeZeroIso.inv (ULift.up v)) =
@@ -737,10 +737,10 @@ public theorem exists_restrictedPresentationComparison :
             equiv := presentationCochainEquiv K L F G hFc hGc hF hG
             conormal_mk := ?_, free_apply := ?_ }⟩
   · intro g
-    change (presentationCochainMap K L F hFc hF).f (-1) _ = _
+    show (presentationCochainMap K L F hFc hF).f (-1) _ = _
     rw [presentationCochainMap_mk, presentationConormalMap_mk]
   · intro v
-    change (presentationCochainMap K L F hFc hF).f 0 _ = _
+    show (presentationCochainMap K L F hFc hF).f 0 _ = _
     rw [presentationCochainMap_free]
 
 
@@ -753,7 +753,7 @@ private theorem restrictedPresentationComparison_hom_eq
     apply LinearMap.ext
     rintro ⟨x⟩
     obtain ⟨g, rfl⟩ := Algebra.Extension.Cotangent.mk_surjective x
-    change e.equiv.hom.f (-1) (K.degreeNegOneIso.inv (ULift.up _)) =
+    show e.equiv.hom.f (-1) (K.degreeNegOneIso.inv (ULift.up _)) =
       (presentationCochainMap K L e.map e.continuous_map e.commutes).f (-1)
         (K.degreeNegOneIso.inv (ULift.up (Algebra.Extension.Cotangent.mk g)))
     rw [e.conormal_mk, presentationCochainMap_mk, presentationConormalMap_mk]
@@ -761,7 +761,7 @@ private theorem restrictedPresentationComparison_hom_eq
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     rintro ⟨v⟩
-    change e.equiv.hom.f 0 (K.degreeZeroIso.inv (ULift.up v)) =
+    show e.equiv.hom.f 0 (K.degreeZeroIso.inv (ULift.up v)) =
       (presentationCochainMap K L e.map e.continuous_map e.commutes).f 0
         (K.degreeZeroIso.inv (ULift.up v))
     rw [e.free_apply, presentationCochainMap_free]

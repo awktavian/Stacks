@@ -58,18 +58,17 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X Bb : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj) (b : X ⟶ Bb)
-  (M : Modules.{u, u} B S hS Z.val.toFunctor Z.property.1)
-  (D : PresheafOfModulesOfCommRing.Derivation'
-    ((modulePushforward B S hS (subspaceInclusion B S hS X Z)).obj M).val
+  {X Bb : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1) (b : X ⟶ Bb)
+  (M : Modules.{u, u} B S hS Z.1.toFunctor Z.2.1)
+  (D : ((modulePushforward B S hS (subspaceInclusion B S hS X Z)).obj M).val.Derivation'
     (structureSharpInverseImage B S hS b).hom)
-  (hvanish : ∀ (U : (SmallEtale B S hS X.obj)ᵒᵖ)
-    (x : (definingIdealSheaf B S hS X Z).toSheafOfModules.val.obj U), D.d x.val = 0)
+  (hvanish : ∀ (U : (SmallEtale B S hS X.1)ᵒᵖ)
+    (x : (definingIdealSheaf B S hS X Z).toSheafOfModules.val.obj U), D.d x.1 = 0)
 
 /-- The structure map of the inclusion of a closed subspace is locally surjective. -/
 private instance isLocallySurjective_structureSharp_subspaceInclusion :
     Sheaf.IsLocallySurjective (structureSharp B S hS (subspaceInclusion B S hS X Z)) :=
-  isLocallySurjective_structureSharp B S hS _ Z.property.2
+  isLocallySurjective_structureSharp B S hS _ Z.2.2
 
 include hvanish
 
@@ -86,7 +85,7 @@ noncomputable def conormalQuotientDerivation :
 
 section Descend
 
-variable {U : (SmallEtale B S hS X.obj)ᵒᵖ}
+variable {U : (SmallEtale B S hS X.1)ᵒᵖ}
 
 /-- **The descended derivation of `i_*𝒪_Z`, on sections**: the descent of
 `AlgebraicGeometry.Space.conormalQuotientDerivation` along the structure map of a closed
@@ -94,7 +93,7 @@ immersion, which is locally surjective (Stacks 03MB). -/
 noncomputable def conormalDescend :
     (structureRingSheafDirectImage B S hS (subspaceInclusion B S hS X Z)).obj.obj U →+
       ((moduleDirectImage B S hS (subspaceInclusion B S hS X Z)).obj M).val.obj U :=
-  haveI := isLocallySurjective_structureSharp B S hS (subspaceInclusion B S hS X Z) Z.property.2
+  haveI := isLocallySurjective_structureSharp B S hS (subspaceInclusion B S hS X Z) Z.2.2
   (conormalQuotientDerivation B S hS Z b M D hvanish).descend
 
 /-- **The descent computes the given derivation**: `D̄(i♯ a) = D(a)`. -/
@@ -114,7 +113,7 @@ theorem conormalDescend_mul
   (conormalQuotientDerivation B S hS Z b M D hvanish).descend_mul x y
 
 /-- The descended derivation commutes with étale restriction. -/
-theorem conormalDescend_map {V : (SmallEtale B S hS X.obj)ᵒᵖ} (f : U ⟶ V)
+theorem conormalDescend_map {V : (SmallEtale B S hS X.1)ᵒᵖ} (f : U ⟶ V)
     (x : (structureRingSheafDirectImage B S hS (subspaceInclusion B S hS X Z)).obj.obj U) :
     conormalDescend B S hS Z b M D hvanish
         ((structureRingSheafDirectImage B S hS (subspaceInclusion B S hS X Z)).obj.map f x) =

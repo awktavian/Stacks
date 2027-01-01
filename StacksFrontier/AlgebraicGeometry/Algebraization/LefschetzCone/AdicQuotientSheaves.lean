@@ -77,12 +77,10 @@ theorem mem_span_singleton_smul_top_iff {R M : Type*} [CommRing R] [AddCommGroup
 /-- The section `s`, read in degree one of the section ring. -/
 abbrev sectionElt : sectionRing L := DirectSum.of (powSections L) 1 (degreeOneSection L s)
 
-omit [Stacks.Ample.IsInvertibleModule X L] in
 /-- The element `sectionElt L s` is homogeneous of degree one. -/
 theorem sectionElt_mem : sectionElt L s ∈ grading L 1 :=
   Stacks.ExternalGrading.of_mem_summand _ _
 
-omit [Stacks.Ample.IsInvertibleModule X L] in
 /-- The ideal `(f)` of the section ring is homogeneous. -/
 public theorem isHomogeneous_span_sectionElt :
     (Ideal.span {sectionElt L s}).IsHomogeneous (grading L) :=
@@ -136,7 +134,7 @@ public theorem map_powQuotientπ_app_eq_zero_iff (N : GradedModuleCat.{u, u, u} 
     exact (chartSectionsOf L hL (powQuotient L s N k) ch.prod ch.deg_pos).injective
       ((Subtype.ext h).trans (map_zero _).symm)
   refine (hmap.trans (Stacks.DegreeOneUnitAway.map_mkQ_eq_zero_iff ch.cR_mem ch.bR_mem
-    ch.cR_mul_bR (sectionElt_mem L s) k (e x).property)).trans ?_
+    ch.cR_mul_bR (sectionElt_mem L s) k (e x).2)).trans ?_
   constructor
   · rintro ⟨z', hz', hzx⟩
     obtain ⟨y, hy⟩ := e.surjective ⟨z', hz'⟩
@@ -144,7 +142,7 @@ public theorem map_powQuotientπ_app_eq_zero_iff (N : GradedModuleCat.{u, u, u} 
     rw [hchart, hy]
     exact Subtype.ext hzx.symm
   · rintro ⟨y, rfl⟩
-    refine ⟨_, (e y).property, ?_⟩
+    refine ⟨_, (e y).2, ?_⟩
     rw [hchart]
     rfl
 
@@ -157,15 +155,14 @@ public theorem ker_eq_idealPowerMultiple (N : GradedModuleCat.{u, u, u} (grading
   refine submodule_eq_of_isBasis (isBasis_consecutiveChart L hL) fun ch => ?_
   have hR : (Stacks.Algebraization.idealPowerMultiple (zeroScheme X L s) k
       (restrictedTilde L hL N)).obj (op ch.nv) =
-      Ideal.span
-        {Stacks.SectionRingChartMap.chartRingMap L ch.prod le_rfl
-            ((Stacks.DegreeOneUnitAway.chartRatio ch.cR_mem ch.bR_mem ch.cR_mul_bR
-              (sectionElt_mem L s)) ^ k)} •
+      Ideal.span {Stacks.SectionRingChartMap.chartRingMap L ch.prod le_rfl
+        ((Stacks.DegreeOneUnitAway.chartRatio ch.cR_mem ch.bR_mem ch.cR_mul_bR
+          (sectionElt_mem L s)) ^ k)} •
         (⊤ : Submodule Γ(X, ch.nv) Γ(restrictedTilde L hL N, ch.nv)) := by
     rw [show (Stacks.Algebraization.idealPowerMultiple (zeroScheme X L s) k
         (restrictedTilde L hL N)).obj (op ch.nv) =
         (Stacks.Algebraization.idealPowerMultiple (zeroScheme X L s) k
-          (restrictedTilde L hL N)).toSubmodule.obj (op (ch.affineOpen hL).val) from rfl,
+          (restrictedTilde L hL N)).toSubmodule.obj (op (ch.affineOpen hL).1) from rfl,
       Stacks.Algebraization.idealPowerMultiple_toSubmodule_obj_affine,
       zeroScheme_ideal_consecutiveChart L hL s ch, Ideal.span_singleton_pow, map_pow]
   refine SetLike.ext fun (x : Γ(restrictedTilde L hL N, ch.nv)) => ?_
@@ -176,7 +173,7 @@ public theorem ker_eq_idealPowerMultiple (N : GradedModuleCat.{u, u, u} (grading
 /-- The map `Ñ|_X ⟶ (N / fᵏN)~|_X` is an epimorphism. -/
 public instance epi_map_powQuotientπ (N : GradedModuleCat.{u, u, u} (grading L)) (k : ℕ) :
     Epi ((restrictedTildeFunctor L hL).map (powQuotientπ L s N k)) := by
-  have : Epi ((Stacks.SectionRingProjQuasicoherent.associatedSchemeFunctor L).map
+  haveI : Epi ((Stacks.SectionRingProjQuasicoherent.associatedSchemeFunctor L).map
       (powQuotientπ L s N k)) :=
     epi_map_associatedModuleSheafFunctor (grading L) _ (Submodule.mkQ_surjective _)
   exact (inferInstance : (Scheme.Modules.restrictFunctor

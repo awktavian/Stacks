@@ -128,11 +128,11 @@ theorem exists_finiteOpenFactorization_finitePresentation {A : Type u} {B : Type
   choose hTC hCbij using hC
   obtain ⟨P, _, _, _, _, _, π, hπ⟩ := Module.Finite.exists_free_surjective A C
   let ρ : P →ₐ[A] B := C.val.comp π
-  choose x hx using fun t : T ↦ hπ ⟨t.val, hTC t.val t.property⟩
-  have hρx (t : T) : ρ (x t) = t.val := by simp [ρ, hx t]
+  choose x hx using fun t : T ↦ hπ ⟨t.1, hTC t.1 t.2⟩
+  have hρx (t : T) : ρ (x t) = t.1 := by simp [ρ, hx t]
   have hsurj (t : T) : Function.Surjective (Localization.awayMap ρ.toRingHom (x t)) := by
     refine Localization.awayMap_surjective_iff.mpr fun b ↦ ?_
-    obtain ⟨c, m, hc⟩ := Localization.awayMap_surjective_iff.mp (hCbij t.val t.property).2 b
+    obtain ⟨c, m, hc⟩ := Localization.awayMap_surjective_iff.mp (hCbij t.1 t.2).2 b
     obtain ⟨p, rfl⟩ := hπ c
     exact ⟨p, m, by simpa [ρ, hx t] using hc⟩
   obtain ⟨I, hIfg, hIker, hI⟩ := exists_fg_le_ker_forall_exists_pow_mul_mem ρ x hsurj
@@ -147,7 +147,7 @@ theorem exists_finiteOpenFactorization_finitePresentation {A : Type u} {B : Type
     intro q
     obtain ⟨t, htT, htq⟩ := hTcov q
     refine ⟨Ideal.Quotient.mk I (x ⟨t, htT⟩), ?_, ?_⟩
-    · change ρ (x ⟨t, htT⟩) ∉ q.asIdeal
+    · show ρ (x ⟨t, htT⟩) ∉ q.asIdeal
       rw [hρx]
       exact htq
     · exact bijective_awayMap_quotient ρ I _ (x ⟨t, htT⟩) (hsurj _) (hI _)

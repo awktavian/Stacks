@@ -80,7 +80,7 @@ theorem exists_isAffineOpen_range_subset_of_isIntegral {V F : Scheme.{u}} [V.IsQ
     exact IsAffineOpen.Spec_basicOpen f
   · rintro _ ⟨x, rfl⟩
     rw [SetLike.mem_coe, ← Scheme.toSpecΓ_preimage_basicOpen]
-    change V.toSpecΓ (m x) ∈ (PrimeSpectrum.basicOpen f : Set (PrimeSpectrum Γ(V, ⊤)))
+    show V.toSpecΓ (m x) ∈ (PrimeSpectrum.basicOpen f : Set (PrimeSpectrum Γ(V, ⊤)))
     rw [hpt]
     exact hf₁ ⟨F.toSpecΓ x, rfl⟩
 
@@ -154,18 +154,18 @@ theorem primedFiber_preimage_subset_affine
   have hKU : Set.range fiberMap ⊆ (d.f ⁻¹ᵁ U : Set d.X') := by
     rintro x ⟨w, rfl⟩
     have hzj : d.j' (d.j'.fiberι y' w) = y' := by
-      simpa using (d.j'.fiberHomeo y' w).property
+      simpa using (d.j'.fiberHomeo y' w).2
     have hleft : d.f (d.i' (d.j'.fiberι y' w)) = s.i (d.h (d.j'.fiberι y' w)) := by
       simpa only [Scheme.Hom.comp_apply] using
         apply_eq_apply_of_eq d.left_isPullback.w (d.j'.fiberι y' w)
     have hright : s.j (d.h (d.j'.fiberι y' w)) = d.g (d.j' (d.j'.fiberι y' w)) := by
       simpa only [Scheme.Hom.comp_apply] using
         apply_eq_apply_of_eq d.right_isPullback.w.symm (d.j'.fiberι y' w)
-    change d.f (d.i' (d.j'.fiberι y' w)) ∈ U
+    show d.f (d.i' (d.j'.fiberι y' w)) ∈ U
     rw [hleft]
     exact hfiber (d.h (d.j'.fiberι y' w)) (hright.trans (congrArg d.g hzj))
   obtain ⟨W, hWc, hWo, hKW, hWU⟩ :=
-    PrespectralSpace.exists_isCompact_and_isOpen_between hK (d.f ⁻¹ᵁ U).is_open' hKU
+    PrespectralSpace.exists_isCompact_and_isOpen_between hK (d.f ⁻¹ᵁ U).2 hKU
   set U' : d.X'.Opens := ⟨W, hWo⟩ with hU'
   have hU'le : U' ≤ d.f ⁻¹ᵁ U := hWU
   have : CompactSpace U'.toScheme := isCompact_iff_compactSpace.mp hWc
@@ -179,7 +179,7 @@ theorem primedFiber_preimage_subset_affine
   set fiberToU : d.j'.fiber y' ⟶ U'.toScheme := IsOpenImmersion.lift U'.ι fiberMap hRange
     with hfiberToU
   have : IsIntegralHom (d.j'.fiberToSpecResidueField y') := by
-    change IsIntegralHom (Limits.pullback.snd d.j' (d.Y'.fromSpecResidueField y'))
+    show IsIntegralHom (Limits.pullback.snd d.j' (d.Y'.fromSpecResidueField y'))
     infer_instance
   let : Field Γ(Spec (d.Y'.residueField y'), ⊤) :=
     (((Scheme.ΓSpecIso (d.Y'.residueField y')).commRingCatIsoToRingEquiv).toMulEquiv.isField

@@ -41,8 +41,7 @@ hypothesis:
   spelling —
   `AlgebraicGeometry.SmallEtale.existsUnique_postcomp_associatedRelativeDifferentialsDerivation`
   and `AlgebraicGeometry.SmallEtale.isIso_differentialsComparison_of_universal` of
-  `StacksFrontier/AlgebraicGeometry/Descent/AssociatedModule/`
-  `SmallEtaleDifferentialsCorepresentable.lean`
+  `StacksFrontier/AlgebraicGeometry/Descent/AssociatedModule/SmallEtaleDifferentialsCorepresentable.lean`
   — but the transport of that identification onto the spaces-level sheaf of differentials of a
   morphism of represented algebraic spaces is not available: the two statements name different
   relative structures, vanishing on functions pulled back from opens of the target against
@@ -78,13 +77,12 @@ It is carried as an implication rather than as an identification because its two
 different sites — the small Zariski site of the scheme `U` and the small étale site of `U` read
 as an algebraic space — so no isomorphism of the two modules can be written down without the
 associated-module functor of Stacks 03DU.  **It is not a restatement of
-`AlgebraicGeometry.Space.SchemeDifferentialsComparison`**, the canonical form of Stacks 04CS,
-which is exactly that isomorphism: an identification of two modules is not a transport of a
-property of them.  The implication is deduced from that identification in
-`StacksFrontier/AlgebraicGeometry/Spaces/SheafOfDifferentialsSiteTransport.lean`, through Stacks
-05VG
-for finite local freeness at `τ = étale` and Stacks 03DM at the comparison equivalence of
-Stacks 03DX (2).
+`AlgebraicGeometry.Space.SchemeDifferentialsComparison`**, the canonical form of Stacks 04CS
+this tree carries, which is exactly that isomorphism: an identification of two modules is not a
+transport of a property of them, and deducing this hypothesis from that identification needs
+Stacks 03DX (2) for the associated-module functor, of which the tree has the free case alone,
+`AlgebraicGeometry.Space.SmallEtale.exists_sliceAssociatedModule_iso_free'`.  The two statements
+are therefore kept apart.
 
 The chart square is produced the way the second half of the proof of Stacks 04G9 produces one:
 an atlas of the target, lifted along `f` by Stacks 02X1,
@@ -136,7 +134,7 @@ produces; the scheme-level comparison, Stacks 04CS, is a different statement and
 hypothesis that remains. -/
 abbrev SheafOfDifferentialsEtaleChartComparison {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
     Prop :=
-  ∀ (U V : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.obj) (b : yoneda.obj V ⟶ Y.obj) (ψ : U ⟶ V),
+  ∀ (U V : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.1) (b : yoneda.obj V ⟶ Y.1) (ψ : U ⟶ V),
     (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf a →
     (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
@@ -202,13 +200,13 @@ theorem isFiniteLocallyFreeOnSite_sheafOfDifferentials {X Y : AlgebraicSpaces B 
     (f : X ⟶ Y) (hf : IsSmooth B S hS f.hom)
     (hsite : SheafOfDifferentialsSchemeSiteComparison B S hS) :
     SheafOfModules.IsFiniteLocallyFreeOnSite (sheafOfDifferentials B S hS f) := by
-  obtain ⟨V, b, hbSurj, hbEtale⟩ := Y.property.exists_atlas
+  obtain ⟨V, b, hbSurj, hbEtale⟩ := Y.2.exists_atlas
   obtain ⟨U, a, ψ, hdiag, haSurj, haEtale⟩ :=
-    exists_surjective_etale_presentation_lift B S hS X.property Y.property f.hom V b hbSurj hbEtale
+    exists_surjective_etale_presentation_lift B S hS X.2 Y.2 f.hom V b hbSurj hbEtale
   have hcEt : IsEtale B S hS (ObjectProperty.homMk a : schemeSpace U ⟶ X).hom :=
     isEtale_of_presheaf_etale B S hS haEtale
   have hcSurj : IsSurjective B S hS (ObjectProperty.homMk a : schemeSpace U ⟶ X).hom :=
-    (presheafSurjective_iff_isSurjective_yoneda B S hS X.obj X.property U a).1 haSurj
+    (presheafSurjective_iff_isSurjective_yoneda B S hS X.1 X.2 U a).1 haSurj
   have hψ : Smooth ((BigFppfOver.toScheme B S hS).map ψ) :=
     hf U V a b ψ haEtale hbEtale hdiag.symm
   have hscheme : SheafOfModules.IsFiniteLocallyFreeOnSite

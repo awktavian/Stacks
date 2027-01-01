@@ -84,12 +84,12 @@ lemma isHomLift_map_eqToHom {A : BigFppfOver B S hS} {Y : Over A ⥤ 𝒳.val.ob
 lemma chartComparison_restrict_m {Z Z' : BigFppfOver B S hS} (k : Z' ⟶ Z) (ψ : Z ⟶ T)
     (m : VertHom 𝒳.val.p (Over.forget T) (Over.map pr₁ ⋙ X) (Over.map pr₂ ⋙ g) (Over.mk ψ)) :
     (VertHom.restrict 𝒳.isFiberedInGroupoids (overMap_comp_eq_forget 𝒳 hX pr₁)
-        (overMap_comp_eq_forget 𝒳 hg pr₂) (Over.homMk k : Over.mk (k ≫ ψ) ⟶ Over.mk ψ) m).val ≫
+        (overMap_comp_eq_forget 𝒳 hg pr₂) (Over.homMk k : Over.mk (k ≫ ψ) ⟶ Over.mk ψ) m).1 ≫
         g.map (eqToHom (congrArg Over.mk (Category.assoc k ψ pr₂))) =
       X.map (eqToHom (congrArg Over.mk (Category.assoc k ψ pr₁))) ≫
         (SliceSourceFibre.SliceHom.restrict 𝒳.isFiberedInGroupoids hX hg
           (Over.homMk k : Over.mk (k ≫ ψ ≫ pr₁) ⟶ Over.mk (ψ ≫ pr₁))
-          ⟨ψ ≫ pr₂, m.val, m.property⟩).m := by
+          ⟨ψ ≫ pr₂, m.1, m.2⟩).m := by
   have hp := 𝒳.isFiberedInGroupoids
   let u : (Over.mk (k ≫ ψ ≫ pr₂) : Over P) ⟶ Over.mk (ψ ≫ pr₂) := Over.homMk k
   have hu : 𝒳.val.p.IsHomLift k (g.map u) := SliceSourceFibre.SliceHom.isHomLift_g_map hg u
@@ -97,9 +97,8 @@ lemma chartComparison_restrict_m {Z Z' : BigFppfOver B S hS} (k : Z' ⟶ Z) (ψ 
   set l := (VertHom.restrict hp (overMap_comp_eq_forget 𝒳 hX pr₁)
         (overMap_comp_eq_forget 𝒳 hg pr₂) (Over.homMk k : Over.mk (k ≫ ψ) ⟶ Over.mk ψ) m) with hl
   set r := SliceSourceFibre.SliceHom.restrict hp hX hg
-          (Over.homMk k : Over.mk (k ≫ ψ ≫ pr₁) ⟶ Over.mk (ψ ≫ pr₁)) ⟨ψ ≫ pr₂, m.val,
-              m.property⟩ with hr
-  have : 𝒳.val.p.IsHomLift (𝟙 Z') l.val := l.property
+          (Over.homMk k : Over.mk (k ≫ ψ ≫ pr₁) ⟶ Over.mk (ψ ≫ pr₁)) ⟨ψ ≫ pr₂, m.1, m.2⟩ with hr
+  have : 𝒳.val.p.IsHomLift (𝟙 Z') l.1 := l.2
   have : 𝒳.val.p.IsHomLift (𝟙 Z')
       (g.map (eqToHom (congrArg Over.mk (Category.assoc k ψ pr₂)))) :=
     isHomLift_map_eqToHom 𝒳 hg _
@@ -107,12 +106,12 @@ lemma chartComparison_restrict_m {Z Z' : BigFppfOver B S hS} (k : Z' ⟶ Z) (ψ 
       (X.map (eqToHom (congrArg Over.mk (Category.assoc k ψ pr₁)))) :=
     isHomLift_map_eqToHom 𝒳 hX _
   have : 𝒳.val.p.IsHomLift (𝟙 Z') r.m := r.vert
-  change l.val ≫ g.map (eqToHom (congrArg Over.mk (Category.assoc k ψ pr₂))) =
+  show l.1 ≫ g.map (eqToHom (congrArg Over.mk (Category.assoc k ψ pr₂))) =
     (X.map (eqToHom (congrArg Over.mk (Category.assoc k ψ pr₁))) ≫ r.m :
       X.obj (Over.mk ((k ≫ ψ) ≫ pr₁)) ⟶ g.obj (Over.mk (k ≫ ψ ≫ pr₂)))
   have : 𝒳.val.p.IsHomLift (𝟙 Z')
-      (l.val ≫ g.map (eqToHom (congrArg Over.mk (Category.assoc k ψ pr₂)))) :=
-    IsHomLift.comp_lift_id_right 𝒳.val.p (𝟙 Z') l.val _
+      (l.1 ≫ g.map (eqToHom (congrArg Over.mk (Category.assoc k ψ pr₂)))) :=
+    IsHomLift.comp_lift_id_right 𝒳.val.p (𝟙 Z') l.1 _
   have : 𝒳.val.p.IsHomLift (𝟙 Z')
       (X.map (eqToHom (congrArg Over.mk (Category.assoc k ψ pr₁))) ≫ r.m :
         X.obj (Over.mk ((k ≫ ψ) ≫ pr₁)) ⟶ g.obj (Over.mk (k ≫ ψ ≫ pr₂))) :=
@@ -121,7 +120,7 @@ lemma chartComparison_restrict_m {Z Z' : BigFppfOver B S hS} (k : Z' ⟶ Z) (ψ 
   have hL := VertHom.restrict_fac hp (overMap_comp_eq_forget 𝒳 hX pr₁)
     (overMap_comp_eq_forget 𝒳 hg pr₂) (Over.homMk k : Over.mk (k ≫ ψ) ⟶ Over.mk ψ) m
   have hR := SliceSourceFibre.SliceHom.restrict_fac hp hX hg
-    (Over.homMk k : Over.mk (k ≫ ψ ≫ pr₁) ⟶ Over.mk (ψ ≫ pr₁)) ⟨ψ ≫ pr₂, m.val, m.property⟩
+    (Over.homMk k : Over.mk (k ≫ ψ ≫ pr₁) ⟶ Over.mk (ψ ≫ pr₁)) ⟨ψ ≫ pr₂, m.1, m.2⟩
   have key : ∀ {A : BigFppfOver B S hS} (Y : Over A ⥤ 𝒳.val.obj) (q : T ⟶ A),
       Y.map (eqToHom (congrArg Over.mk (Category.assoc k ψ q))) ≫
         Y.map (Over.homMk k : Over.mk (k ≫ ψ ≫ q) ⟶ Over.mk (ψ ≫ q)) =
@@ -130,12 +129,12 @@ lemma chartComparison_restrict_m {Z Z' : BigFppfOver B S hS} (k : Z' ⟶ Z) (ψ 
     rw [← Functor.map_comp]
     congr 1
   refine (Category.assoc _ _ _).trans ?_
-  calc l.val ≫ g.map (eqToHom (congrArg Over.mk (Category.assoc k ψ pr₂))) ≫ g.map u
-      = l.val ≫ (Over.map pr₂ ⋙ g).map (Over.homMk k : Over.mk (k ≫ ψ) ⟶ Over.mk ψ) := by
-        exact congrArg (l.val ≫ ·) (key g pr₂)
-    _ = (Over.map pr₁ ⋙ X).map (Over.homMk k : Over.mk (k ≫ ψ) ⟶ Over.mk ψ) ≫ m.val := hL
+  calc l.1 ≫ g.map (eqToHom (congrArg Over.mk (Category.assoc k ψ pr₂))) ≫ g.map u
+      = l.1 ≫ (Over.map pr₂ ⋙ g).map (Over.homMk k : Over.mk (k ≫ ψ) ⟶ Over.mk ψ) := by
+        exact congrArg (l.1 ≫ ·) (key g pr₂)
+    _ = (Over.map pr₁ ⋙ X).map (Over.homMk k : Over.mk (k ≫ ψ) ⟶ Over.mk ψ) ≫ m.1 := hL
     _ = X.map (eqToHom (congrArg Over.mk (Category.assoc k ψ pr₁))) ≫
-          X.map (Over.homMk k : Over.mk (k ≫ ψ ≫ pr₁) ⟶ Over.mk (ψ ≫ pr₁)) ≫ m.val := by
+          X.map (Over.homMk k : Over.mk (k ≫ ψ ≫ pr₁) ⟶ Over.mk (ψ ≫ pr₁)) ≫ m.1 := by
         rw [← Category.assoc, key X pr₁]
     _ = (X.map (eqToHom (congrArg Over.mk (Category.assoc k ψ pr₁))) ≫ r.m) ≫ g.map u :=
         (congrArg (X.map (eqToHom (congrArg Over.mk (Category.assoc k ψ pr₁))) ≫ ·)
@@ -146,7 +145,7 @@ change presheaf of the presentation along `X`: `(ψ, m) ↦ (ψ ≫ pr₁, ψ �
 noncomputable def chartComparison :
     slicePairIsom 𝒳 T (overMap_comp_eq_forget 𝒳 hX pr₁) (overMap_comp_eq_forget 𝒳 hg pr₂) ⟶
       OverShriek.presheaf (slicePresentationPresheaf 𝒳 hg hX) where
-  app Z := ↾fun z => ⟨z.1 ≫ pr₁, ⟨z.1 ≫ pr₂, z.2.val, z.2.property⟩⟩
+  app Z := ↾fun z => ⟨z.1 ≫ pr₁, ⟨z.1 ≫ pr₂, z.2.1, z.2.2⟩⟩
   naturality {Z Z'} k := by
     ext ⟨ψ, m⟩
     exact presentation_sigma_ext 𝒳 hg hX (Category.assoc _ _ _) (Category.assoc _ _ _)

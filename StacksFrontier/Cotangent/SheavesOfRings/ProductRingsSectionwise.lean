@@ -56,10 +56,6 @@ statements on the sections over every object `U` and on the presheaf models
 * [Stacks Project, Tag 08SY](https://stacks.math.columbia.edu/tag/08SY)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite Simplicial
@@ -148,11 +144,11 @@ theorem bijective_prod_sections (U : Cᵒᵖ) :
       forget CommRingCat.{max u v w}
   let e := PreservesLimitPair.iso G B B' ≪≫ Types.binaryProductIso (G.obj B) (G.obj B')
   have h₁ : ∀ x, (e.hom x).1 = G.map (prod.fst : B ⨯ B' ⟶ B) x := fun x => by
-    change ((Types.binaryProductIso _ _).hom ((PreservesLimitPair.iso G B B').hom x)).1 = _
+    show ((Types.binaryProductIso _ _).hom ((PreservesLimitPair.iso G B B').hom x)).1 = _
     rw [Types.binaryProductIso_hom_comp_fst_apply, PreservesLimitPair.iso_hom]
     exact ConcreteCategory.congr_hom (prodComparison_fst G B B') x
   have h₂ : ∀ x, (e.hom x).2 = G.map (prod.snd : B ⨯ B' ⟶ B') x := fun x => by
-    change ((Types.binaryProductIso _ _).hom ((PreservesLimitPair.iso G B B').hom x)).2 = _
+    show ((Types.binaryProductIso _ _).hom ((PreservesLimitPair.iso G B B').hom x)).2 = _
     rw [Types.binaryProductIso_hom_comp_snd_apply, PreservesLimitPair.iso_hom]
     exact ConcreteCategory.congr_hom (prodComparison_snd G B B') x
   have he : (fun x : (B ⨯ B').obj.obj U =>
@@ -389,19 +385,13 @@ noncomputable abbrev toPresheafComplex :
 noncomputable abbrev sheafifyComplex :
     CochainComplex (Cᵒᵖ ⥤ AddCommGrpCat.{max u v w}) ℤ ⥤
       CochainComplex (Sheaf J AddCommGrpCat.{max u v w}) ℤ :=
-  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   (presheafToSheaf J AddCommGrpCat.{max u v w}).mapHomologicalComplex (ComplexShape.up ℤ)
 
 /-- The comparison map of Tag 08SY on underlying complexes of sheaves of abelian groups, with its
 target written as the direct sum of the two underlying complexes. -/
 noncomputable abbrev prodCotangentComparisonAb :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     cotangentComplexAb J (prodRingHom J f f') ⟶
       cotangentComplexAb J f ⊞ cotangentComplexAb J f' :=
-  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   biprod.lift ((toSheafComplex J (B := B) (B' := B')).map (prodCotangentComponentFst J f f'))
     ((toSheafComplex J (B := B) (B' := B')).map (prodCotangentComponentSnd J f f'))
 
@@ -410,12 +400,8 @@ sum of the two presheaf models to the underlying presheaves of the direct sum of
 cotangent complexes. -/
 noncomputable def sectionwiseProdTargetComparison
     [PreservesBinaryBiproducts (toPresheafComplex.{u, v, w} J)] :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     sectionwiseCotangentPresheafComplex J f ⊞ sectionwiseCotangentPresheafComplex J f' ⟶
       (toPresheafComplex.{u, v, w} J).obj (cotangentComplexAb J f ⊞ cotangentComplexAb J f') :=
-  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   biprod.map (sectionwiseCotangentPresheafComplexComparison J f)
       (sectionwiseCotangentPresheafComplexComparison J f') ≫
     ((toPresheafComplex.{u, v, w} J).mapBiprod (cotangentComplexAb J f)
@@ -425,11 +411,7 @@ noncomputable def sectionwiseProdTargetComparison
 theorem isIso_sheafify_sectionwiseProdTargetComparison
     [PreservesBinaryBiproducts (toPresheafComplex.{u, v, w} J)]
     [PreservesBinaryBiproducts (sheafifyComplex.{u, v, w} J)] :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     IsIso ((sheafifyComplex.{u, v, w} J).map (sectionwiseProdTargetComparison J f f')) := by
-  have := hasSheafifyAddCommGrpCat.{u, v, w} J
-  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   have := isIso_sheafify_sectionwiseCotangentPresheafComplexComparison J f
   have := isIso_sheafify_sectionwiseCotangentPresheafComplexComparison J f'
   have h := (sheafifyComplex.{u, v, w} J).map_biprod_map_comp_mapBiprod_hom
@@ -457,11 +439,7 @@ sheafification. -/
 theorem W_sectionwiseProdTargetComparison_f
     [PreservesBinaryBiproducts (toPresheafComplex.{u, v, w} J)]
     [PreservesBinaryBiproducts (sheafifyComplex.{u, v, w} J)] (n : ℤ) :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     J.W ((sectionwiseProdTargetComparison J f f').f n) := by
-  have := hasSheafifyAddCommGrpCat.{u, v, w} J
-  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   have := isIso_sheafify_sectionwiseProdTargetComparison J f f'
   exact (J.W_iff_isIso_map_of_adjunction (sheafificationAdjunction J _) _).mpr
     (inferInstanceAs (IsIso (((sheafifyComplex.{u, v, w} J).map
@@ -475,8 +453,6 @@ theorem sectionwiseProdComparison_comp_targetComparison
     sectionwiseProdComparison J f f' ≫ sectionwiseProdTargetComparison J f f' =
       sectionwiseCotangentPresheafComplexComparison J (prodRingHom J f f') ≫
         (toPresheafComplex.{u, v, w} J).map (prodCotangentComparisonAb J f f') := by
-  have := hasSheafifyAddCommGrpCat.{u, v, w} J
-  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   have hcomm' : sectionwiseProdComparison J f f' ≫
       biprod.map (sectionwiseCotangentPresheafComplexComparison J f)
         (sectionwiseCotangentPresheafComplexComparison J f') =
@@ -493,12 +469,7 @@ theorem sectionwiseProdComparison_comp_targetComparison
 
 /-- The comparison map of Tag 08SY is a quasi-isomorphism on underlying complexes of sheaves of
 abelian groups. -/
-theorem quasiIso_prodCotangentComparisonAb :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
-    QuasiIso (prodCotangentComparisonAb J f f') := by
-  have := hasSheafifyAddCommGrpCat.{u, v, w} J
-  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
+theorem quasiIso_prodCotangentComparisonAb : QuasiIso (prodCotangentComparisonAb J f f') := by
   have : PreservesBinaryBiproducts (toPresheafComplex.{u, v, w} J) :=
     preservesBinaryBiproducts_of_preservesBiproducts _
   have : PreservesBinaryBiproducts (sheafifyComplex.{u, v, w} J) :=
@@ -515,8 +486,6 @@ image of the comparison map of complexes of sheaves of modules, followed by the 
 the image of a direct sum with the direct sum of the images. -/
 theorem toSheafComplex_map_prodCotangentComparison
     [PreservesBinaryBiproducts (toSheafComplex.{u, v, w} J (B := B) (B' := B'))] :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     (toSheafComplex.{u, v, w} J (B := B) (B' := B')).map (prodCotangentComparison J f f') ≫
       ((toSheafComplex.{u, v, w} J (B := B) (B' := B')).mapBiprod
         (prodCotangentSummandFst J f (B' := B')) (prodCotangentSummandSnd J f' (B := B))).hom =
@@ -527,22 +496,14 @@ theorem toSheafComplex_map_prodCotangentComparison
               (prodCotangentSummandFst J f (B' := B')) ⊞
             (toSheafComplex.{u, v, w} J (B := B) (B' := B')).obj
               (prodCotangentSummandSnd J f' (B := B))) := by
-  have := hasSheafifyAddCommGrpCat.{u, v, w} J
-  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
-  have := hasSheafifyAddCommGrpCat.{u, v, w} J
-  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   rw [prodCotangentComparison, biprod.map_lift_mapBiprod]
   rfl
 
 /-- The comparison map of Tag 08SY is a quasi-isomorphism on underlying complexes of sheaves of
 abelian groups, read on the image of the comparison map of complexes of sheaves of modules. -/
 theorem quasiIso_toSheafComplex_map_prodCotangentComparison :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     QuasiIso ((toSheafComplex.{u, v, w} J (B := B) (B' := B')).map
       (prodCotangentComparison J f f')) := by
-  have := hasSheafifyAddCommGrpCat.{u, v, w} J
-  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   have : (SheafOfModules.toSheaf.{max u v w}
       (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} (B ⨯ B'))).Additive :=
     Functor.additive_of_preserves_binary_products _
@@ -574,12 +535,7 @@ theorem quasiIso_toSheafComplex_map_prodCotangentComparison :
 /-- **The comparison map of Tag 08SY is a quasi-isomorphism**: the canonical map
 `L_{B ⨯ B'/A} ⟶ L_{B/A} ⊕ L_{B'/A}` of complexes of sheaves of `B ⨯ B'`-modules induces an
 isomorphism on every cohomology sheaf. -/
-theorem quasiIso_prodCotangentComparison :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
-    QuasiIso (prodCotangentComparison J f f') := by
-  have := hasSheafifyAddCommGrpCat.{u, v, w} J
-  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
+theorem quasiIso_prodCotangentComparison : QuasiIso (prodCotangentComparison J f f') := by
   have hT := quasiIso_toSheafComplex_map_prodCotangentComparison J f f'
   let := Stacks.SheafOfModules.toSheaf_preservesFiniteColimits.{max u v w}
     (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} (B ⨯ B'))
@@ -597,14 +553,8 @@ complexes induced by the two projections) is an isomorphism in `D(B ⨯ B')`. -/
   maps induced by the two projections, is an isomorphism in D(B×B'), for an arbitrary site and \
   arbitrary homomorphisms A → B, A → B' of sheaves of rings"]
 theorem isIso_prodCotangentComparisonDerived
-    [haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-     haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
-     HasDerivedCategory.{t} (targetModules.{u, v, w} J (B ⨯ B'))] :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
+    [HasDerivedCategory.{t} (targetModules.{u, v, w} J (B ⨯ B'))] :
     IsIso (prodCotangentComparisonDerived.{u, v, w, t} J f f') :=
-  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).2 (quasiIso_prodCotangentComparison J f f')
 
 end CategoryTheory.Sheaf

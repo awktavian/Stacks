@@ -90,11 +90,6 @@ categories when it reaches the biproduct and fails to find `HasBinaryBiproduct`.
 * [Stacks Project, Tag 03LX](https://stacks.math.columbia.edu/tag/03LX)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -102,6 +97,11 @@ open CategoryTheory CategoryTheory.Limits
 namespace AlgebraicGeometry
 
 universe u
+
+attribute [local instance 5000] SheafOfModules.instAbelian
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {hZ : B.Contains integerBase}
 
@@ -116,24 +116,21 @@ This is the conclusion of Stacks 0E6B part (b) for a family of curves, sharpened
 of the cohomology of the fibres in degrees `≥ 2` and by More on Algebra, Lemma 0BCD: the summand
 `P` there, perfect of Tor amplitude in `[1, ∞)`, becomes `M[-1]` for a finite locally free `M`. -/
 def DerivedPushforwardSplitsOffSingle (X : CurveFamily B hZ)
-    (M : Space.Modules.{u, u} B integerBase hZ (schemeSpace X.base).obj
-        (schemeSpace X.base).property) :
+    (M : Space.Modules.{u, u} B integerBase hZ (schemeSpace X.base).1 (schemeSpace X.base).2) :
     Prop :=
   letI := HasDerivedCategory.standard
-    (Space.Modules.{u, u} B integerBase hZ X.total.obj X.total.property)
+    (Space.Modules.{u, u} B integerBase hZ X.total.1 X.total.2)
   letI := HasDerivedCategory.standard
-    (Space.Modules.{u, u} B integerBase hZ (schemeSpace X.base).obj (schemeSpace X.base).property)
+    (Space.Modules.{u, u} B integerBase hZ (schemeSpace X.base).1 (schemeSpace X.base).2)
   Nonempty ((DerivedCategory.singleFunctor
-        (Space.Modules.{u, u} B integerBase hZ (schemeSpace X.base).obj
-            (schemeSpace X.base).property)
+        (Space.Modules.{u, u} B integerBase hZ (schemeSpace X.base).1 (schemeSpace X.base).2)
         0).obj (Space.structureSheafModule B integerBase hZ (schemeSpace X.base)) ⊞
       (DerivedCategory.singleFunctor
-        (Space.Modules.{u, u} B integerBase hZ (schemeSpace X.base).obj
-            (schemeSpace X.base).property)
+        (Space.Modules.{u, u} B integerBase hZ (schemeSpace X.base).1 (schemeSpace X.base).2)
         1).obj M ≅
     (Space.smallEtaleDerivedModulePushforward B integerBase hZ X.toBase).obj
       ((DerivedCategory.singleFunctor
-        (Space.Modules.{u, u} B integerBase hZ X.total.obj X.total.property) 0).obj
+        (Space.Modules.{u, u} B integerBase hZ X.total.1 X.total.2) 0).obj
         (Space.structureSheafModule B integerBase hZ X.total)))
 
 /-- **A splitting `𝒪_S ⊕ M[-1] ≅ Rf_*𝒪_X` identifies `M` with `R¹f_*𝒪_X`.** Take first
@@ -141,14 +138,13 @@ cohomology: that of the biproduct is `M`, because `𝒪_S[0]` has none in degree
 (`DerivedCategory.homologyBiprodSingleIso`), and that of `Rf_*𝒪_X` is the first higher direct
 image (`AlgebraicGeometry.CurveFamily.homologyDerivedPushforwardIsoFirstHigherDirectImage`). -/
 def firstDirectImageIsoOfDerivedPushforwardSplitsOffSingle (X : CurveFamily B hZ)
-    (M : Space.Modules.{u, u} B integerBase hZ (schemeSpace X.base).obj
-        (schemeSpace X.base).property)
+    (M : Space.Modules.{u, u} B integerBase hZ (schemeSpace X.base).1 (schemeSpace X.base).2)
     (h : X.DerivedPushforwardSplitsOffSingle M) :
     M ≅ X.firstDirectImage B hZ :=
   letI := HasDerivedCategory.standard
-    (Space.Modules.{u, u} B integerBase hZ X.total.obj X.total.property)
+    (Space.Modules.{u, u} B integerBase hZ X.total.1 X.total.2)
   letI := HasDerivedCategory.standard
-    (Space.Modules.{u, u} B integerBase hZ (schemeSpace X.base).obj (schemeSpace X.base).property)
+    (Space.Modules.{u, u} B integerBase hZ (schemeSpace X.base).1 (schemeSpace X.base).2)
   (DerivedCategory.homologyBiprodSingleIso
       (Space.structureSheafModule B integerBase hZ (schemeSpace X.base)) M
       (n := 1) (by norm_num)).symm ≪≫
@@ -159,15 +155,14 @@ def firstDirectImageIsoOfDerivedPushforwardSplitsOffSingle (X : CurveFamily B hZ
 sheaf of a family of curves splits as `𝒪_S ⊕ M[-1]` with `M` a finite locally free `𝒪_S`-module,
 then `R¹f_*𝒪_X` is finite locally free: it is isomorphic to `M`. -/
 theorem hasFiniteLocallyFreeFirstHigherDirectImage_of_splitting (X : CurveFamily B hZ)
-    (M : Space.Modules.{u, u} B integerBase hZ (schemeSpace X.base).obj
-        (schemeSpace X.base).property)
+    (M : Space.Modules.{u, u} B integerBase hZ (schemeSpace X.base).1 (schemeSpace X.base).2)
     (hM : SheafOfModules.IsFiniteLocallyFree M)
     (h : X.DerivedPushforwardSplitsOffSingle M) :
     X.HasFiniteLocallyFreeFirstHigherDirectImage :=
   have : Stacks.FiniteLocallyFree.IsFiniteLocallyFree M :=
     ⟨hM.exists_isFiniteLocallyFreeData⟩
   ⟨(Stacks.FiniteLocallyFree.IsFiniteLocallyFree.of_iso
-    (X.firstDirectImageIsoOfDerivedPushforwardSplitsOffSingle M h)).exists_isFiniteLocallyFreeData⟩
+    (X.firstDirectImageIsoOfDerivedPushforwardSplitsOffSingle M h)).1⟩
 
 /-! ### The étale case of part (3) -/
 
@@ -221,7 +216,7 @@ Lemma 0BCD, as the source's proof uses them; see the module documentation. -/
 theorem hasFiniteLocallyFreeFirstHigherDirectImage_of
     (hsplit : ∀ X : CurveFamily B hZ, X.HasResidueFieldGlobalFunctions →
       ∃ M : Space.Modules.{u, u} B integerBase hZ
-          (schemeSpace X.base).obj (schemeSpace X.base).property,
+          (schemeSpace X.base).1 (schemeSpace X.base).2,
         SheafOfModules.IsFiniteLocallyFree M ∧ X.DerivedPushforwardSplitsOffSingle M)
     (X : CurveFamily B hZ) (hX : X.HasResidueFieldGlobalFunctions) :
     X.HasFiniteLocallyFreeFirstHigherDirectImage :=

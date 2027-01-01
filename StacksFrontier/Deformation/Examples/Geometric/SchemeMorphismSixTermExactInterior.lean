@@ -72,12 +72,12 @@ public theorem transportAut_inducedInfinitesimalFun (hq : IsCofiberedInGroupoids
     {V : Under ((Φ ⋙ q).obj x₀)} (ι : dualNumbersUnder (p := Φ ⋙ q) (x := x₀) ⟶ V)
     (a : localizedAutomorphismFunctorTangent P) :
     (Q.transportAut ι (localizedTangentEquivKernel Q (inducedInfinitesimalFun Φ P Q hq
-        a)).val).asIso.hom.val =
+        a)).1).hom.val =
       comparisonPushforward Φ P Q V ≫
-        Φ.map (P.transportAut ι (localizedTangentEquivKernel P a).val).asIso.hom.val ≫
+        Φ.map (P.transportAut ι (localizedTangentEquivKernel P a).1).hom.val ≫
           comparisonPushforwardInv Φ P Q hq V := by
-  have h : (localizedTangentEquivKernel Q (inducedInfinitesimalFun Φ P Q hq a)).val =
-      inducedAutomorphismHom Φ P Q hq _ (localizedTangentEquivKernel P a).val :=
+  have h : (localizedTangentEquivKernel Q (inducedInfinitesimalFun Φ P Q hq a)).1 =
+      inducedAutomorphismHom Φ P Q hq _ (localizedTangentEquivKernel P a).1 :=
     congrArg Subtype.val (localizedTangentEquivKernel_inducedInfinitesimalFun Φ P Q hq a)
   rw [h, ← inducedAutomorphismHom_transportAut, inducedAutomorphismHom_hom_val]
 
@@ -94,8 +94,7 @@ variable {F : Type u₁} [Category.{v₁} F] {G : Type u₂} [Category.{v₂} G]
 @[implicit_reducible]
 public def ChosenPushforwardsAt.ofComp (hq : IsCofiberedInGroupoids q)
     (P : ChosenPushforwardsAt (Φ ⋙ q) x₀) : ChosenPushforwardsAt q (Φ.obj x₀) :=
-  ChosenPushforwardsAt.ofCofiberedInGroupoids hq (fun U =>
-      ⟨Φ.obj (P.obj U).val, (P.obj U).property⟩)
+  ChosenPushforwardsAt.ofCofiberedInGroupoids hq (fun U => ⟨Φ.obj (P.obj U).1, (P.obj U).2⟩)
     (fun U => Φ.map (P.inclusion U)) (fun U => isHomLift_map_inclusion Φ P U)
 
 variable (hq : IsCofiberedInGroupoids q) (P : ChosenPushforwardsAt (Φ ⋙ q) x₀)
@@ -109,7 +108,7 @@ public theorem ChosenPushforwardsAt.ofComp_map {U V : Under ((Φ ⋙ q).obj x₀
     (P.map_isHomLift g)
   refine Functor.IsStronglyCocartesian.ext q U.hom ((P.ofComp Φ hq).inclusion U) g.right ?_
   rw [ChosenPushforwardsAt.inclusion_map]
-  change Φ.map (P.inclusion V) = Φ.map (P.inclusion U) ≫ Φ.map (P.map g)
+  show Φ.map (P.inclusion V) = Φ.map (P.inclusion U) ≫ Φ.map (P.map g)
   rw [← Φ.map_comp, P.inclusion_map]
 
 /-- For the pushforwards obtained by applying `Φ`, the comparison of pushforwards is the
@@ -118,8 +117,8 @@ identity. -/
 public theorem comparisonPushforward_ofComp (U : Under ((Φ ⋙ q).obj x₀)) :
     comparisonPushforward Φ P (P.ofComp Φ hq) U = 𝟙 _ := by
   let := (P.ofComp Φ hq).inclusion_cocartesian U
-  let : q.IsHomLift (𝟙 U.right) (𝟙 ((P.ofComp Φ hq).obj U).val) :=
-    IsHomLift.id ((P.ofComp Φ hq).obj U).property
+  let : q.IsHomLift (𝟙 U.right) (𝟙 ((P.ofComp Φ hq).obj U).1) :=
+    IsHomLift.id ((P.ofComp Φ hq).obj U).2
   refine Functor.IsStronglyCocartesian.ext q U.hom ((P.ofComp Φ hq).inclusion U) (𝟙 U.right) ?_
   rw [inclusion_comp_comparisonPushforward, Category.comp_id]
   rfl
@@ -148,8 +147,8 @@ public theorem transportAut_ofComp_inducedInfinitesimalFun {V : Under ((Φ ⋙ q
     (ι : dualNumbersUnder (p := Φ ⋙ q) (x := x₀) ⟶ V)
     (a : localizedAutomorphismFunctorTangent P) :
     ((P.ofComp Φ hq).transportAut ι (localizedTangentEquivKernel (P.ofComp Φ hq)
-        (inducedInfinitesimalFun Φ P (P.ofComp Φ hq) hq a)).val).asIso.hom.val =
-      Φ.map (P.transportAut ι (localizedTangentEquivKernel P a).val).asIso.hom.val := by
+        (inducedInfinitesimalFun Φ P (P.ofComp Φ hq) hq a)).1).hom.val =
+      Φ.map (P.transportAut ι (localizedTangentEquivKernel P a).1).hom.val := by
   rw [transportAut_inducedInfinitesimalFun, comparisonPushforward_ofComp,
     comparisonPushforwardInv_ofComp, Category.id_comp, Category.comp_id]
 
@@ -172,8 +171,7 @@ public def fiberAutCongr {𝒳 : Type u₁} [Category.{v₁} 𝒳] {𝒮 : Type 
 @[simp]
 public theorem fiberAutCongr_hom_val {𝒳 : Type u₁} [Category.{v₁} 𝒳] {𝒮 : Type u₂}
     [Category.{v₂} 𝒮] {p : 𝒳 ⥤ 𝒮} (a : 𝒳) {S S' : 𝒮} (h : p.obj a = S) (h' : p.obj a = S')
-    (g : @Aut (p.Fiber S) _ ⟨a, h⟩) :
-    (fiberAutCongr a h h' g).asIso.hom.val = g.asIso.hom.val := by
+    (g : @Aut (p.Fiber S) _ ⟨a, h⟩) : (fiberAutCongr a h h' g).hom.val = g.hom.val := by
   subst h h'
   rfl
 
@@ -225,7 +223,7 @@ def schemeMorphismTargetPushforwards :
 abbrev schemeMorphismTrivialFirstOrder : schemeMorphismDeformationCategory f pX pY hf :=
   ((schemeMorphismTrivialPushforwards f pX pY hf).obj (squareZeroCrossUnder.{u, u, u}
     ((schemeMorphismDeformationCategoryProjection f pX pY hf).obj
-      (schemeMorphismTrivialObject f pX pY hf)) (FGModuleCat.of k (ULift.{u} k)))).val
+      (schemeMorphismTrivialObject f pX pY hf)) (FGModuleCat.of k (ULift.{u} k)))).1
 
 /-- The arrow of a deformation of `f` is a lift of `f` to its two endpoint deformations. -/
 def schemeMorphismEndpointsLift (m : schemeMorphismDeformationCategory f pX pY hf)
@@ -247,7 +245,7 @@ def schemeMorphismEndpointsLift (m : schemeMorphismDeformationCategory f pX pY h
 theorem schemeMorphismEndpointsLift_val (m : schemeMorphismDeformationCategory f pX pY hf)
     (h : ((schemeMorphismTargetForgetful f pX pY hf).obj m).base =
       ((schemeMorphismSourceForgetful f pX pY hf).obj m).base) :
-    (schemeMorphismEndpointsLift f pX pY hf m h).val = m.left.morphism := rfl
+    (schemeMorphismEndpointsLift f pX pY hf m h).1 = m.left.morphism := rfl
 
 /-- The trivial lift `f' = f × id : X' → Y'`: the arrow of the trivial first-order deformation of
 `f`, read as a lift of `f` to the trivial first-order deformations of its two endpoints. -/
@@ -280,7 +278,7 @@ private theorem liftClass_schemeMorphismEndpointsLift_trivial
     (m : schemeMorphismDeformationCategory f pX pY hf)
     (hm : m = ((schemeMorphismTrivialPushforwards f pX pY hf).obj (squareZeroCrossUnder.{u, u, u}
       ((schemeMorphismDeformationCategoryProjection f pX pY hf).obj
-        (schemeMorphismTrivialObject f pX pY hf)) N)).val)
+        (schemeMorphismTrivialObject f pX pY hf)) N)).1)
     (h : ((schemeMorphismTargetForgetful f pX pY hf).obj m).base =
       ((schemeMorphismSourceForgetful f pX pY hf).obj m).base)
     (hQ : ((schemeMorphismTargetForgetful f pX pY hf).obj m).base =
@@ -292,7 +290,7 @@ private theorem liftClass_schemeMorphismEndpointsLift_trivial
       (schemeMorphismDeformationCategoryProjection f pX pY hf)) hM
       (schemeMorphismTrivialObject f pX pY hf) (schemeMorphismTrivialPushforwards f pX pY hf) N)
   refine isIsomorphic_liftDeformationFiberObject_of_familyHom f pX pY hf hM _ _ _
-    ((schemeMorphismTrivialPushforwards f pX pY hf).obj _).property (𝟙 _) (𝟙 _) (𝟙 _)
+    ((schemeMorphismTrivialPushforwards f pX pY hf).obj _).2 (𝟙 _) (𝟙 _) (𝟙 _)
     (IsPullback.id_vert _) ?_ (Category.comp_id _) (Category.comp_id _) ?_
   · have key : ∀ {A : ArtinianLocalAlgCat.{u, u, u} Λ k} {S : Scheme.{u}} (t : S ⟶ baseSpec A),
         IsPullback (𝟙 S) t t (baseSpecMap (𝟙 A)) := fun t => by
@@ -326,7 +324,7 @@ abbrev schemeMorphismInfinitesimalAutCross
         (schemeMorphismTrivialObject f pX pY hf)) (FGModuleCat.of k (ULift.{u} k)))) :=
   (schemeMorphismTrivialPushforwards f pX pY hf).transportAut
     (schemeMorphismDualCrossIso f pX pY hf).hom
-    (localizedTangentEquivKernel (schemeMorphismTrivialPushforwards f pX pY hf) x).val
+    (localizedTangentEquivKernel (schemeMorphismTrivialPushforwards f pX pY hf) x).1
 
 /-- The source component of the arrow `a`, as a self-map of the trivial first-order deformation
 of `X`, is the source component of the infinitesimal automorphism of the trivial deformation of
@@ -351,8 +349,8 @@ theorem localizedTangentEquivSelfMapsCross_infinitesimalPair_fst
         (schemeMorphismSourcePushforwards f pX pY hf) (schemeMorphismInfinitesimalPair' f pX pY hf
         (isDeformationCategory_schemeMorphismDeformationCategoryProjection f pX pY hf).satisfiesRS
         (schemeMorphismTrivialPushforwards f pX pY hf) (schemeMorphismSourcePushforwards f pX pY hf)
-        (schemeMorphismTargetPushforwards f pX pY hf) x).1).val =
-      (schemeMorphismInfinitesimalAutCross f pX pY hf x).asIso.hom.val.left.source :=
+        (schemeMorphismTargetPushforwards f pX pY hf) x).1).1 =
+      (schemeMorphismInfinitesimalAutCross f pX pY hf x).hom.val.left.source :=
   congrArg SchemeDeformationCategory.Hom.map
     (transportAut_ofComp_inducedInfinitesimalFun
       (q := schemeDeformationCategoryProjection (Λ := Λ) (k := k) (Over.mk pX))
@@ -382,8 +380,8 @@ theorem localizedTangentEquivSelfMapsCross_infinitesimalPair_snd
         (schemeMorphismTargetPushforwards f pX pY hf) (schemeMorphismInfinitesimalPair' f pX pY hf
         (isDeformationCategory_schemeMorphismDeformationCategoryProjection f pX pY hf).satisfiesRS
         (schemeMorphismTrivialPushforwards f pX pY hf) (schemeMorphismSourcePushforwards f pX pY hf)
-        (schemeMorphismTargetPushforwards f pX pY hf) x).2).val =
-      (schemeMorphismInfinitesimalAutCross f pX pY hf x).asIso.hom.val.left.target :=
+        (schemeMorphismTargetPushforwards f pX pY hf) x).2).1 =
+      (schemeMorphismInfinitesimalAutCross f pX pY hf x).hom.val.left.target :=
   congrArg SchemeDeformationCategory.Hom.map
     (transportAut_ofComp_inducedInfinitesimalFun
       (q := schemeDeformationCategoryProjection (Λ := Λ) (k := k) (Over.mk pY))
@@ -415,13 +413,13 @@ theorem exists_schemeMorphismInfinitesimalPair'_eq_iff
         (isDeformationCategory_schemeMorphismDeformationCategoryProjection f pX pY hf).satisfiesRS
         (schemeMorphismTrivialPushforwards f pX pY hf) (schemeMorphismSourcePushforwards f pX pY hf)
         (schemeMorphismTargetPushforwards f pX pY hf) x = t) ↔
-      (schemeMorphismTrivialLift f pX pY hf).val ≫ (localizedTangentEquivSelfMapsCross
+      (schemeMorphismTrivialLift f pX pY hf).1 ≫ (localizedTangentEquivSelfMapsCross
           (schemeDeformationCategoryProjection_isPredeformationCategory (Λ := Λ) (k := k) (Over.mk
-          pY)) (schemeMorphismTargetPushforwards f pX pY hf) t.2).val =
+          pY)) (schemeMorphismTargetPushforwards f pX pY hf) t.2).1 =
         (localizedTangentEquivSelfMapsCross
             (schemeDeformationCategoryProjection_isPredeformationCategory (Λ := Λ) (k := k) (Over.mk
-            pX)) (schemeMorphismSourcePushforwards f pX pY hf) t.1).val ≫
-                (schemeMorphismTrivialLift f pX pY hf).val := by
+            pX)) (schemeMorphismSourcePushforwards f pX pY hf) t.1).1 ≫
+                (schemeMorphismTrivialLift f pX pY hf).1 := by
   let := naturalLocalizedTangentAddCommGroup (schemeMorphismTrivialPushforwards f pX pY hf)
     (isDeformationCategory_schemeMorphismDeformationCategoryProjection f pX pY hf).satisfiesRS
   let := naturalLocalizedTangentModule (schemeMorphismTrivialPushforwards f pX pY hf)
@@ -438,7 +436,7 @@ theorem exists_schemeMorphismInfinitesimalPair'_eq_iff
   · rintro ⟨x, rfl⟩
     rw [localizedTangentEquivSelfMapsCross_infinitesimalPair_fst,
       localizedTangentEquivSelfMapsCross_infinitesimalPair_snd]
-    exact (schemeMorphismInfinitesimalAutCross f pX pY hf x).asIso.hom.val.left.source_pullback.w
+    exact (schemeMorphismInfinitesimalAutCross f pX pY hf x).hom.val.left.source_pullback.w
   · intro hcomm
     set α := localizedTangentEquivSelfMapsCross
         (schemeDeformationCategoryProjection_isPredeformationCategory (Λ := Λ) (k := k) (Over.mk
@@ -452,17 +450,15 @@ theorem exists_schemeMorphismInfinitesimalPair'_eq_iff
         IsIso p.1 ∧ IsIso p.2 ∧ p.2 ≫ N.left.targetToBase = N.left.targetToBase ∧
           N.hom.source ≫ p.1 = N.hom.source ∧ N.hom.target ≫ p.2 = N.hom.target ∧
           N.left.morphism ≫ p.2 = p.1 ≫ N.left.morphism } :=
-      ⟨(α.val, β.val), α.property.2.2, β.property.2.2, β.property.1, α.property.2.1,
-          β.property.2.1, hcomm⟩
+      ⟨(α.1, β.1), α.2.2.2, β.2.2.2, β.2.1, α.2.2.1, β.2.2.1, hcomm⟩
     let y : Aut ((schemeMorphismTrivialPushforwards f pX pY hf).obj (squareZeroCrossUnder.{u, u, u}
         ((schemeMorphismDeformationCategoryProjection f pX pY hf).obj
           (schemeMorphismTrivialObject f pX pY hf)) (FGModuleCat.of k (ULift.{u} k)))) :=
-      fiberAutCongr N rfl ((schemeMorphismTrivialPushforwards f pX pY hf).obj
-          _).property (E.symm pr)
-    have hy : y.asIso.hom.val.left.source = α.val ∧ y.asIso.hom.val.left.target = β.val := by
+      fiberAutCongr N rfl ((schemeMorphismTrivialPushforwards f pX pY hf).obj _).2 (E.symm pr)
+    have hy : y.hom.val.left.source = α.1 ∧ y.hom.val.left.target = β.1 := by
       have h := congrArg Subtype.val (E.apply_symm_apply pr)
       rw [morphismFiberAutEquivSelfMapPairs_apply] at h
-      have hv : y.asIso.hom.val = (E.symm pr).asIso.hom.val := fiberAutCongr_hom_val _ _ _ _
+      have hv : y.hom.val = (E.symm pr).hom.val := fiberAutCongr_hom_val _ _ _ _
       exact ⟨(congrArg (fun g => g.left.source) hv).trans (congrArg Prod.fst h),
         (congrArg (fun g => g.left.target) hv).trans (congrArg Prod.snd h)⟩
     have hmem : (schemeMorphismTrivialPushforwards f pX pY hf).transportAut
@@ -480,8 +476,8 @@ theorem exists_schemeMorphismInfinitesimalPair'_eq_iff
     let x := (localizedTangentEquivKernel (schemeMorphismTrivialPushforwards f pX pY hf)).symm
       ⟨_, hmem⟩
     have hx : schemeMorphismInfinitesimalAutCross f pX pY hf x = y := by
-      change (schemeMorphismTrivialPushforwards f pX pY hf).transportAut _
-        (localizedTangentEquivKernel _ ((localizedTangentEquivKernel _).symm ⟨_, hmem⟩)).val = y
+      show (schemeMorphismTrivialPushforwards f pX pY hf).transportAut _
+        (localizedTangentEquivKernel _ ((localizedTangentEquivKernel _).symm ⟨_, hmem⟩)).1 = y
       rw [Equiv.apply_symm_apply]
       exact ChosenPushforwardsAt.transportAut_hom_transportAut_inv _ _ y
     refine ⟨x, Prod.ext ?_ ?_⟩
@@ -648,32 +644,32 @@ abbrev schemeMorphismSourceTrivialAt : SchemeDeformationCategory (Λ := Λ) (k :
   ((schemeMorphismSourcePushforwards f pX pY hf).obj (squareZeroCrossUnder.{u, u, u}
     ((schemeDeformationCategoryProjection (Λ := Λ) (k := k) (Over.mk pX)).obj
       ((schemeMorphismSourceForgetful f pX pY hf).obj (schemeMorphismTrivialObject f pX pY hf)))
-    N)).val
+    N)).1
 
 /-- The trivial deformation of `Y` over the re-based square-zero extension `k[N]`. -/
 abbrev schemeMorphismTargetTrivialAt : SchemeDeformationCategory (Λ := Λ) (k := k) (Over.mk pY) :=
   ((schemeMorphismTargetPushforwards f pX pY hf).obj (squareZeroCrossUnder.{u, u, u}
     ((schemeDeformationCategoryProjection (Λ := Λ) (k := k) (Over.mk pY)).obj
       ((schemeMorphismTargetForgetful f pX pY hf).obj (schemeMorphismTrivialObject f pX pY hf)))
-    N)).val
+    N)).1
 
 /-- The trivial deformation of `X` over `k[N]` lies over `k[N]`. -/
 theorem schemeMorphismSourceTrivialAt_base :
     (schemeMorphismSourceTrivialAt f pX pY hf N).base =
       (squareZeroExtensionArtinian.{u, u, u} Λ k).obj N :=
-  ((schemeMorphismSourcePushforwards f pX pY hf).obj _).property
+  ((schemeMorphismSourcePushforwards f pX pY hf).obj _).2
 
 /-- The trivial deformation of `Y` over `k[N]` lies over `k[N]`. -/
 theorem schemeMorphismTargetTrivialAt_base :
     (schemeMorphismTargetTrivialAt f pX pY hf N).base =
       (squareZeroExtensionArtinian.{u, u, u} Λ k).obj N :=
-  ((schemeMorphismTargetPushforwards f pX pY hf).obj _).property
+  ((schemeMorphismTargetPushforwards f pX pY hf).obj _).2
 
 /-- The trivial deformation of `f` over the re-based square-zero extension `k[N]`. -/
 abbrev schemeMorphismTrivialFirstOrderAt : schemeMorphismDeformationCategory f pX pY hf :=
   ((schemeMorphismTrivialPushforwards f pX pY hf).obj (squareZeroCrossUnder.{u, u, u}
     ((schemeMorphismDeformationCategoryProjection f pX pY hf).obj
-      (schemeMorphismTrivialObject f pX pY hf)) N)).val
+      (schemeMorphismTrivialObject f pX pY hf)) N)).1
 
 /-- The trivial lift over `k[N]`: the arrow of the trivial deformation of `f` over `k[N]`, read as
 a lift of `f` to the trivial deformations of its endpoints. -/
@@ -701,12 +697,12 @@ theorem liftClass_schemeMorphismTrivialLiftAt
 chosen arrows of the trivial deformations of `X` and of `Y` over `k[φ]` carry the trivial lift
 over `k[N]` to the trivial lift over `k[M]`. -/
 theorem schemeMorphismTrivialLiftAt_comp_map {M : FGModuleCat.{u} k} (φ : M ⟶ N) :
-    (schemeMorphismTrivialLiftAt f pX pY hf N).val ≫
+    (schemeMorphismTrivialLiftAt f pX pY hf N).1 ≫
         ((schemeMorphismTargetPushforwards f pX pY hf).map
           (squareZeroCrossUnderMap.{u, u, u} _ φ)).map =
       ((schemeMorphismSourcePushforwards f pX pY hf).map
           (squareZeroCrossUnderMap.{u, u, u} _ φ)).map ≫
-        (schemeMorphismTrivialLiftAt f pX pY hf M).val := by
+        (schemeMorphismTrivialLiftAt f pX pY hf M).1 := by
   have hX := ChosenPushforwardsAt.ofComp_map (schemeMorphismSourceForgetful f pX pY hf)
     (schemeDeformationCategoryProjection_cofiberedInGroupoids _)
     (schemeMorphismTrivialPushforwards f pX pY hf) (squareZeroCrossUnderMap.{u, u, u} _ φ)

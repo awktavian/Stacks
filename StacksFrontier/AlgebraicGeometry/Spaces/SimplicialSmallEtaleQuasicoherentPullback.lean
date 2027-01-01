@@ -51,14 +51,11 @@ variable (Z : AlgebraicSpaces B S hS)
 
 /-- The map of structure sheaves `ε^{-1}𝒪_Z → 𝒪_{const(Z)}` underlying `ε : const(Z) → Z` is an
 isomorphism. -/
-theorem isIso_constRingedToposHom_fSharpInverseImage :
+instance isIso_constRingedToposHom_fSharpInverseImage :
     IsIso (constRingedToposHom Z).fSharpInverseImage :=
   RingedToposHom.isIso_fSharpInverseImage_ofInverseImageIso
     (X := ringedTopos ((Functor.const _).obj Z)) (Y := spacesEtaleRingedTopos B S hS Z)
     (constToposHom Z) _
-
-attribute [local instance]
-  AlgebraicGeometry.Space.SimplicialSpacesEtaleSite.isIso_constRingedToposHom_fSharpInverseImage
 
 /-- **Pullback along `ε : const(Z) → Z` preserves quasi-coherence**: it is restriction along the
 functor forgetting the degree, read through restrictions of scalars along isomorphisms. -/
@@ -101,9 +98,6 @@ theorem isQuasicoherentOnSite_constRingedToposHom_pullbackModules_obj
               (SpacesEtale.structureSheaf B S hS Z))).app F).symm
 
 end Const
-
-attribute [local instance]
-  AlgebraicGeometry.Space.SimplicialSpacesEtaleSite.isIso_constRingedToposHom_fSharpInverseImage
 
 section BaseChange
 

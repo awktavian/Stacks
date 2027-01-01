@@ -103,7 +103,7 @@ variable {I : Type v} {X : AlgebraicSpaces B S hS} (Yi : I → AlgebraicSpaces B
 
 section CoverDense
 
-variable [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.obj)]
+variable [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.1)]
 
 /-! ### The Comparison Lemma -/
 
@@ -112,23 +112,23 @@ members.  It is an equivalence by the Comparison Lemma, Mathlib's unnamed instan
 `(G.sheafPushforwardContinuous A J K).IsEquivalence` for a dense subsite `G`: see the module
 docstring. -/
 abbrev memberAbRestriction :
-    Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u} ⥤
+    Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u} ⥤
       Sheaf (memberTopology B S hS Yi f hf) AddCommGrpCat.{u} :=
   (memberFunctor B S hS Yi f hf).sheafPushforwardContinuous AddCommGrpCat.{u}
-    (memberTopology B S hS Yi f hf) (SmallEtale.topology B S hS X.obj)
+    (memberTopology B S hS Yi f hf) (SmallEtale.topology B S hS X.1)
 
 /-- Restriction of a sheaf of abelian groups to the charts of the members is, on underlying
 presheaves, composition with `.memberFunctor`. -/
 theorem memberAbRestriction_obj_val
-    (Q : Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u}) :
-    ((memberAbRestriction B S hS Yi f hf).obj Q).obj =
-      (memberFunctor B S hS Yi f hf).op ⋙ Q.obj :=
+    (Q : Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u}) :
+    ((memberAbRestriction B S hS Yi f hf).obj Q).val =
+      (memberFunctor B S hS Yi f hf).op ⋙ Q.val :=
   rfl
 
 /-- **The sheaves of abelian groups on the small étale site of `X` are the sheaves of abelian
 groups on the charts of the members.** -/
 def memberAbEquivalence :
-    Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u} ≌
+    Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u} ≌
       Sheaf (memberTopology B S hS Yi f hf) AddCommGrpCat.{u} :=
   (memberAbRestriction B S hS Yi f hf).asEquivalence
 
@@ -151,8 +151,8 @@ the charts of the members — is
 theorem exists_isSheaf_memberFunctor_op_comp_iso
     (P : (MemberSite B S hS Yi f hf)ᵒᵖ ⥤ AddCommGrpCat.{u})
     (hP : Presheaf.IsSheaf (memberTopology B S hS Yi f hf) P) :
-    ∃ Q : (SmallEtale B S hS X.obj)ᵒᵖ ⥤ AddCommGrpCat.{u},
-      Presheaf.IsSheaf (SmallEtale.topology B S hS X.obj) Q ∧
+    ∃ Q : (SmallEtale B S hS X.1)ᵒᵖ ⥤ AddCommGrpCat.{u},
+      Presheaf.IsSheaf (SmallEtale.topology B S hS X.1) Q ∧
         Nonempty ((memberFunctor B S hS Yi f hf).op ⋙ Q ≅ P) := by
   refine ⟨((memberAbRestriction B S hS Yi f hf).objPreimage ⟨P, hP⟩).obj,
     ((memberAbRestriction B S hS Yi f hf).objPreimage ⟨P, hP⟩).property, ⟨?_⟩⟩

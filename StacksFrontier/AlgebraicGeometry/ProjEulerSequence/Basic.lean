@@ -104,6 +104,8 @@ open Stacks.AlgebraicGeometry.ProjTrivialization
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 attribute [local instance] ProjectiveSpectrum.isPrime
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable (R : Type u) [CommRing R] (n : ℕ)
 
@@ -219,8 +221,8 @@ private def twistEvalAt (d : ℤ) (U : Opens (ProjectiveSpectrum.top (polyGradin
     (x : U) :
     (twistingSheaf (polyGrading R n) d).val.obj (op U) →+
       ProjectiveSpectrum.Proj.ModuleFiber (M := MvPolynomial (Fin (n + 1)) R)
-        (polyGrading R n) x.val where
-  toFun σ := σ.val x
+        (polyGrading R n) x.1 where
+  toFun σ := σ.1 x
   map_zero' := rfl
   map_add' _ _ := rfl
 
@@ -228,14 +230,14 @@ private def twistEvalAt (d : ℤ) (U : Opens (ProjectiveSpectrum.top (polyGradin
 private theorem twist_sum_apply {ι : Type*} (s : Finset ι) (d : ℤ)
     (U : Opens (ProjectiveSpectrum.top (polyGrading R n))) (x : U)
     (σ : ι → (twistingSheaf (polyGrading R n) d).val.obj (op U)) :
-    (∑ j ∈ s, σ j).val x = ∑ j ∈ s, (σ j).val x :=
+    (∑ j ∈ s, σ j).1 x = ∑ j ∈ s, (σ j).1 x :=
   map_sum (twistEvalAt R n d U x) σ s
 
 /-- Two sections of a twist with the same value at every point are equal. -/
 private theorem twist_sections_ext {d : ℤ}
     {U : Opens (ProjectiveSpectrum.top (polyGrading R n))}
     {a b : (twistingSheaf (polyGrading R n) d).val.obj (op U)}
-    (h : ∀ x : U, a.val x = b.val x) : a = b :=
+    (h : ∀ x : U, a.1 x = b.1 x) : a = b :=
   Subtype.ext (funext h)
 
 /-- **Contracting the derivative of a section with the coordinate row gives zero at every
@@ -247,20 +249,20 @@ private theorem sum_X_mul_pderivApp_apply_eq_zero
     (g : (ProjectiveSpectrum.Proj.structureSheaf (polyGrading R n)).obj.obj (op W)) (x : W) :
     ∑ j : Fin (n + 1),
       Localization.mk (MvPolynomial.X j : MvPolynomial (Fin (n + 1)) R) 1 *
-        (pderivApp R n j W g).val x = 0 := by
-  obtain ⟨V, hxV, iV, k, num, den, hden, hw⟩ := g.property x
+        (pderivApp R n j W g).1 x = 0 := by
+  obtain ⟨V, hxV, iV, k, num, den, hden, hw⟩ := g.2 x
   have hs : (den : MvPolynomial (Fin (n + 1)) R) ∈
-      x.val.asHomogeneousIdeal.toIdeal.primeCompl := hden ⟨x.val, hxV⟩
-  have hval : HomogeneousLocalization.val (g.val x) =
+      x.1.asHomogeneousIdeal.toIdeal.primeCompl := hden ⟨x.1, hxV⟩
+  have hval : HomogeneousLocalization.val (g.1 x) =
       Localization.mk (num : MvPolynomial (Fin (n + 1)) R) ⟨(den : _), hs⟩ :=
-    (congrArg HomogeneousLocalization.val (hw ⟨x.val, hxV⟩)).trans
+    (congrArg HomogeneousLocalization.val (hw ⟨x.1, hxV⟩)).trans
       (HomogeneousLocalization.val_mk _)
   have hss : (den : MvPolynomial (Fin (n + 1)) R) * (den : MvPolynomial (Fin (n + 1)) R) ∈
-      x.val.asHomogeneousIdeal.toIdeal.primeCompl :=
-    x.val.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem hs hs
+      x.1.asHomogeneousIdeal.toIdeal.primeCompl :=
+    x.1.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem hs hs
   have hterm : ∀ j : Fin (n + 1),
       Localization.mk (MvPolynomial.X j : MvPolynomial (Fin (n + 1)) R) 1 *
-          (pderivApp R n j W g).val x =
+          (pderivApp R n j W g).1 x =
         Localization.mk ((MvPolynomial.X j : MvPolynomial (Fin (n + 1)) R) *
           ((den : MvPolynomial (Fin (n + 1)) R) *
               MvPolynomial.pderiv j (num : MvPolynomial (Fin (n + 1)) R) -
@@ -271,7 +273,7 @@ private theorem sum_X_mul_pderivApp_apply_eq_zero
     rw [pderivApp_apply_of_val_eq_mk R n j W g x hs hval, Localization.mk_mul]
     exact congrArg _ (Subtype.ext (one_mul _))
   rw [Finset.sum_congr rfl fun j (_ : j ∈ Finset.univ) => hterm j, ← Localization.mk_sum,
-    sum_X_mul_quotient_num_eq_zero R n num.property den.property, Localization.mk_zero]
+    sum_X_mul_quotient_num_eq_zero R n num.2 den.2, Localization.mk_zero]
 
 /-- **The Euler contraction kills the derivation `g ↦ ∑ⱼ ιⱼ (∂ⱼ g)`.** -/
 private theorem eulerContraction_app_eulerDerivation
@@ -279,7 +281,7 @@ private theorem eulerContraction_app_eulerDerivation
     (g : (ProjectiveSpectrum.Proj.structureSheaf (polyGrading R n)).obj.obj (op W)) :
     (eulerContraction R n).val.app (op W) ((eulerDerivation R n).d g) = 0 := by
   have key : ∀ x : W, ∑ j : Fin (n + 1),
-      ((contraction R n j).val.app (op W) (pderivApp R n j W g)).val x = 0 := fun x =>
+      ((contraction R n j).val.app (op W) (pderivApp R n j W g)).1 x = 0 := fun x =>
     (Finset.sum_congr rfl fun j (_ : j ∈ Finset.univ) =>
         contraction_apply R n j W (pderivApp R n j W g) x).trans
       (sum_X_mul_pderivApp_apply_eq_zero R n W g x)
@@ -302,7 +304,7 @@ theorem eulerFirstArrow_comp_eulerContraction :
     (universalRelativeDerivation_postcomp_eulerFirstArrow R n)
     (eulerContraction R n)).trans ?_
   ext W g
-  simp only [PresheafOfModulesOfCommRing.Derivation.postcomp_d_apply]
+  simp only [PresheafOfModules.Derivation.postcomp_d_apply]
   refine (eulerContraction_app_eulerDerivation R n W.unop g).trans ?_
   rfl
 

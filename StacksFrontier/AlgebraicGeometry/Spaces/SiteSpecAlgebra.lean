@@ -161,7 +161,7 @@ theorem isPushout_away_quotient :
       algebraMap (S₁ ⧸ (RingHom.ker π.hom).map (algebraMap B' S₁)) _
         (Ideal.Quotient.mk ((RingHom.ker π.hom).map (algebraMap B' S₁)) s) :=
     fun s => by
-      change IsLocalization.Away.map _ _ _ h _ = _
+      show IsLocalization.Away.map _ _ _ h _ = _
       exact IsLocalization.map_eq _ _
   have hw : ringHomOf (algebraMap B' (Localization.Away h)) ≫
       CommRingCat.ofHom (awayQuotientAlgHom π S₁ h).toRingHom =
@@ -284,7 +284,7 @@ theorem contains_Spec_of_finiteType (Z : BigFppfOver B S hS)
       rw [ringHomOf_hom]; exact RingHom.finiteType_algebraMap.mpr inferInstance)
   have : LocallyOfFiniteType f := inferInstance
   have hcov : (⨆ _ : ULift.{u} Unit,
-      (⟨⊤, isAffineOpen_top _⟩ : (Spec (CommRingCat.of R)).affineOpens).val) = ⊤ := by
+      (⟨⊤, isAffineOpen_top _⟩ : (Spec (CommRingCat.of R)).affineOpens).1) = ⊤ := by
     ext x; simp
   have hI : Cardinal.mk (ULift.{u} Unit) ≤
       ((toScheme B S hS).obj Z).size ^ Cardinal.aleph0 :=

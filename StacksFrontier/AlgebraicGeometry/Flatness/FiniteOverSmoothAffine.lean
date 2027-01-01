@@ -82,7 +82,7 @@ private lemma resLE_apply_eq {X Y : Scheme.{u}} (f : X ⟶ Y) {U : Y.Opens} {V :
     (e : V ≤ f ⁻¹ᵁ U) {x : V.toScheme} {y : U.toScheme} (h : f (V.ι x) = U.ι y) :
     f.resLE U V e x = y := by
   apply U.ι.isOpenEmbedding.injective
-  change (f.resLE U V e ≫ U.ι) x = U.ι y
+  show (f.resLE U V e ≫ U.ι) x = U.ι y
   rw [Scheme.Hom.resLE_comp_ι]
   exact h
 
@@ -208,64 +208,64 @@ theorem exists_finite_over_smooth_affine {X S : Scheme.{u}} (f : X ⟶ S) [Local
     V₀.scheme.isBasis_affineOpens.exists_subset_of_mem_open
       (Set.mem_univ V₀.point) isOpen_univ
   let A : V₀.scheme.affineOpens := ⟨O, hO⟩
-  let a₀ : A.val.toScheme := ⟨V₀.point, hsO⟩
-  let P : Y₀.Opens := h₀ ⁻¹ᵁ A.val
+  let a₀ : A.1.toScheme := ⟨V₀.point, hsO⟩
+  let P : Y₀.Opens := h₀ ⁻¹ᵁ A.1
   have hyP : y₀ ∈ P := by
-    change h₀ y₀ ∈ A.val
+    show h₀ y₀ ∈ A.1
     simpa [hhy₀, a₀] using hsO
   let p₀ : P.toScheme := ⟨y₀, hyP⟩
-  let hP : P.toScheme ⟶ A.val.toScheme := h₀.resLE A.val P le_rfl
+  let hP : P.toScheme ⟶ A.1.toScheme := h₀.resLE A.1 P le_rfl
   have hPpoint : hP p₀ = a₀ := resLE_apply_eq h₀ le_rfl hhy₀
   obtain ⟨_, ⟨B₀, hB₀, rfl⟩, hpB, _⟩ :=
     P.toScheme.isBasis_affineOpens.exists_subset_of_mem_open
       (Set.mem_univ p₀) isOpen_univ
   let B : P.toScheme.affineOpens := ⟨B₀, hB₀⟩
-  let b₀ : B.val.toScheme := ⟨p₀, hpB⟩
-  let hB : B.val.toScheme ⟶ A.val.toScheme := B.val.ι ≫ hP
+  let b₀ : B.1.toScheme := ⟨p₀, hpB⟩
+  let hB : B.1.toScheme ⟶ A.1.toScheme := B.1.ι ≫ hP
   have hBpoint : hB b₀ = a₀ := hPpoint
   have : MorphismProperty.IsStableUnderBaseChange (@SmoothOfRelativeDimension n) :=
     smoothOfRelativeDimension_isStableUnderBaseChange n
   have hsmP : SmoothOfRelativeDimension n hP :=
-    resLE_of_isStableUnderBaseChange (P := @SmoothOfRelativeDimension n) h₀ A.val hsmooth₀
+    resLE_of_isStableUnderBaseChange (P := @SmoothOfRelativeDimension n) h₀ A.1 hsmooth₀
   have hsmB : SmoothOfRelativeDimension n hB := by
-    have : SmoothOfRelativeDimension 0 B.val.ι := inferInstance
-    simpa [hB] using (inferInstance : SmoothOfRelativeDimension (0 + n) (B.val.ι ≫ hP))
-  have hWopen : IsOpen (hB '' (Set.univ : Set B.val.toScheme)) := by
+    have : SmoothOfRelativeDimension 0 B.1.ι := inferInstance
+    simpa [hB] using (inferInstance : SmoothOfRelativeDimension (0 + n) (B.1.ι ≫ hP))
+  have hWopen : IsOpen (hB '' (Set.univ : Set B.1.toScheme)) := by
     have : Smooth hB := SmoothOfRelativeDimension.smooth n hB
     exact hB.isOpenMap _ isOpen_univ
-  let W : A.val.toScheme.Opens := ⟨hB '' (Set.univ : Set B.val.toScheme), hWopen⟩
+  let W : A.1.toScheme.Opens := ⟨hB '' (Set.univ : Set B.1.toScheme), hWopen⟩
   have haW : a₀ ∈ W := ⟨b₀, Set.mem_univ _, hBpoint⟩
   obtain ⟨_, ⟨C₀, hC₀, rfl⟩, haC, hCW⟩ :=
-    A.val.toScheme.isBasis_affineOpens.exists_subset_of_mem_open haW hWopen
-  let C : A.val.toScheme.affineOpens := ⟨C₀, hC₀⟩
-  let c₀ : C.val.toScheme := ⟨a₀, haC⟩
+    A.1.toScheme.isBasis_affineOpens.exists_subset_of_mem_open haW hWopen
+  let C : A.1.toScheme.affineOpens := ⟨C₀, hC₀⟩
+  let c₀ : C.1.toScheme := ⟨a₀, haC⟩
   let V : EtaleNeighborhood S (f x) :=
-    { scheme := C.val.toScheme
+    { scheme := C.1.toScheme
       point := c₀
-      toBase := C.val.ι ≫ A.val.ι ≫ V₀.toBase
+      toBase := C.1.ι ≫ A.1.ι ≫ V₀.toBase
       map_point := V₀.map_point }
   have hV : V.IsElementary := by
     rw [EtaleNeighborhood.isElementary_iff] at hV₀ ⊢
-    change IsIso ((C.val.ι ≫ A.val.ι ≫ V₀.toBase).residueFieldMap c₀)
+    show IsIso ((C.1.ι ≫ A.1.ι ≫ V₀.toBase).residueFieldMap c₀)
     rw [Scheme.residueFieldMap_comp, Scheme.residueFieldMap_comp]
     exact IsIso.comp_isIso' (IsIso.comp_isIso' hV₀ inferInstance) inferInstance
-  let T : B.val.toScheme.Opens := hB ⁻¹ᵁ C.val
+  let T : B.1.toScheme.Opens := hB ⁻¹ᵁ C.1
   have hTaff : IsAffine T.toScheme := by
-    have : IsAffine B.val.toScheme := B.property
-    have : IsAffine A.val.toScheme := A.property
+    have : IsAffine B.1.toScheme := B.2
+    have : IsAffine A.1.toScheme := A.2
     have : IsAffineHom hB := isAffineHom_of_isAffine hB
-    exact IsAffineHom.isAffine_preimage C.val C.property
-  let q₀ : T.toScheme := ⟨b₀, by change hB b₀ ∈ C.val; simpa [hBpoint] using haC⟩
-  let hT : T.toScheme ⟶ C.val.toScheme := hB.resLE C.val T le_rfl
+    exact IsAffineHom.isAffine_preimage C.1 C.2
+  let q₀ : T.toScheme := ⟨b₀, by change hB b₀ ∈ C.1; simpa [hBpoint] using haC⟩
+  let hT : T.toScheme ⟶ C.1.toScheme := hB.resLE C.1 T le_rfl
   have hTpoint : hT q₀ = c₀ := resLE_apply_eq hB le_rfl hBpoint
-  let jY : T.toScheme ⟶ Y₀ := T.ι ≫ B.val.ι ≫ P.ι
+  let jY : T.toScheme ⟶ Y₀ := T.ι ≫ B.1.ι ≫ P.ι
   let F : Y₀.Opens := jY.opensRange
   let eY : T.toScheme ≅ F.toScheme := IsOpenImmersion.isoOfRangeEq jY F.ι (by simp [F])
   have heYfac : eY.inv ≫ jY = F.ι := IsOpenImmersion.isoOfRangeEq_inv_fac jY F.ι (by simp [F])
   have hYfac : eY.hom ≫ F.ι = jY := IsOpenImmersion.isoOfRangeEq_hom_fac jY F.ι (by simp [F])
   let Y : Scheme.{u} := T.toScheme
   have hYaff : IsAffine Y := hTaff
-  let h : Y ⟶ C.val.toScheme := hT
+  let h : Y ⟶ C.1.toScheme := hT
   let UO : U₀.scheme.Opens := π₀ ⁻¹ᵁ F
   have hyF : y₀ ∈ F := ⟨q₀, rfl⟩
   have huO : U₀.point ∈ UO := hyF
@@ -282,38 +282,38 @@ theorem exists_finite_over_smooth_affine {X S : Scheme.{u}} (f : X ⟶ S) [Local
     have : IsAffineHom π₀ := hfinite₀.toIsAffineHom
     exact IsAffineHom.isAffine_preimage F (isAffineOpen_opensRange jY)
   have hU : U.IsElementary := by
-    change IsIso ((X.residueFieldCongr U.map_point).inv ≫ U.toBase.residueFieldMap U.point)
+    show IsIso ((X.residueFieldCongr U.map_point).inv ≫ U.toBase.residueFieldMap U.point)
     rw [Scheme.residueFieldMap_comp]
-    change IsIso (((X.residueFieldCongr U₀.map_point).inv ≫
+    show IsIso (((X.residueFieldCongr U₀.map_point).inv ≫
       U₀.toBase.residueFieldMap U₀.point) ≫ UO.ι.residueFieldMap u₀)
     exact IsIso.comp_isIso' hU₀ (inferInstance : IsIso (UO.ι.residueFieldMap u₀))
   have hfinite : IsFinite π := by
     have : IsFinite πF := resLE_of_isStableUnderBaseChange (P := @IsFinite) π₀ F hfinite₀
-    change IsFinite (πF ≫ eY.inv)
+    show IsFinite (πF ≫ eY.inv)
     infer_instance
-  have hhfac : hT ≫ C.val.ι ≫ A.val.ι = jY ≫ h₀ := by
-    have ht₁ : hT ≫ C.val.ι = T.ι ≫ hB := Scheme.Hom.resLE_comp_ι hB (by simp [T])
-    have hp₁ : hP ≫ A.val.ι = P.ι ≫ h₀ := Scheme.Hom.resLE_comp_ι h₀ (by simp [P])
+  have hhfac : hT ≫ C.1.ι ≫ A.1.ι = jY ≫ h₀ := by
+    have ht₁ : hT ≫ C.1.ι = T.ι ≫ hB := Scheme.Hom.resLE_comp_ι hB (by simp [T])
+    have hp₁ : hP ≫ A.1.ι = P.ι ≫ h₀ := Scheme.Hom.resLE_comp_ι h₀ (by simp [P])
     rw [← Category.assoc, ht₁]
     simp only [hB, jY, Category.assoc, hp₁]
   have hcomm : U.toBase ≫ f = π ≫ h ≫ V.toBase := by
-    change UO.ι ≫ U₀.toBase ≫ f =
-      πF ≫ eY.inv ≫ hT ≫ C.val.ι ≫ A.val.ι ≫ V₀.toBase
+    show UO.ι ≫ U₀.toBase ≫ f =
+      πF ≫ eY.inv ≫ hT ≫ C.1.ι ≫ A.1.ι ≫ V₀.toBase
     rw [hcomm₀, reassoc_of% hhfac, reassoc_of% heYfac, reassoc_of% hπfac]
   have hdim : SmoothOfRelativeDimension n h :=
-    resLE_of_isStableUnderBaseChange (P := @SmoothOfRelativeDimension n) hB C.val hsmB
+    resLE_of_isStableUnderBaseChange (P := @SmoothOfRelativeDimension n) hB C.1 hsmB
   have hGI₀ : GeometricallyIntegral h₀ :=
     (GeometricallyIntegral.iff_geometricallyIntegral_fiber h₀).2 hfib₀
   have hGIP : GeometricallyIntegral hP :=
-    resLE_of_isStableUnderBaseChange (P := @GeometricallyIntegral) h₀ A.val hGI₀
-  have hsurjT : Surjective hT := surjective_resLE_of_subset_range hB C.val fun c hc ↦ by
+    resLE_of_isStableUnderBaseChange (P := @GeometricallyIntegral) h₀ A.1 hGI₀
+  have hsurjT : Surjective hT := surjective_resLE_of_subset_range hB C.1 fun c hc ↦ by
     obtain ⟨b, _, hb⟩ := hCW hc
     exact ⟨b, hb⟩
-  have hGIh : GeometricallyIntegral hT := geometricallyIntegral_resLE_ι_comp hP B.val C.val hsurjT
+  have hGIh : GeometricallyIntegral hT := geometricallyIntegral_resLE_ι_comp hP B.1 C.1 hsurjT
   have hfib : ∀ s' : V.scheme, GeometricallyIntegral (h.fiberToSpecResidueField s') :=
     (GeometricallyIntegral.iff_geometricallyIntegral_fiber h).1 hGIh
   have huniq : ∀ z : U.scheme, π z = π U.point ↔ z = U.point := by
-    refine fun z ↦ ⟨fun hz ↦ Subtype.ext ((huniq₀ z.val).mp ?_), fun hz ↦ by rw [hz]⟩
+    refine fun z ↦ ⟨fun hz ↦ Subtype.ext ((huniq₀ z.1).mp ?_), fun hz ↦ by rw [hz]⟩
     have hz' : πF z = πF U.point := by
       have hz'' := congrArg eY.hom hz
       dsimp [π] at hz''
@@ -323,10 +323,10 @@ theorem exists_finite_over_smooth_affine {X S : Scheme.{u}} (f : X ⟶ S) [Local
     rwa [hπfac] at hbase
   have hπpoint : π U.point = q₀ := by
     apply eY.hom.injective
-    change (eY.inv ≫ eY.hom) (πF U.point) = eY.hom q₀
+    show (eY.inv ≫ eY.hom) (πF U.point) = eY.hom q₀
     rw [CategoryTheory.Iso.inv_hom_id]
     apply F.ι.isOpenEmbedding.injective
-    change (πF ≫ F.ι) U.point = (eY.hom ≫ F.ι) q₀
+    show (πF ≫ F.ι) U.point = (eY.hom ≫ F.ι) q₀
     rw [hπfac, hYfac]
     rfl
   have heq : h (π U.point) = V.point := by
@@ -342,7 +342,7 @@ theorem exists_finite_over_smooth_affine {X S : Scheme.{u}} (f : X ⟶ S) [Local
     obtain ⟨_, _, _⟩ : FinitePresentation πF := finitePresentation_resLE π₀ F (hfp₀ hf)
     exact ⟨inferInstance, inferInstance, inferInstance⟩
   exact ⟨n, hn, U, V, Y, h, π, hU, hV, hcomm, hdim, hfib, hfinite, huniq,
-    htrans, hfp, C.property, hYaff, hUaff⟩
+    htrans, hfp, C.2, hYaff, hUaff⟩
 
 end AlgebraicGeometry
 

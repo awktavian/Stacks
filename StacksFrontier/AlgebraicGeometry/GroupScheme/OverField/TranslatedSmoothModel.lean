@@ -103,7 +103,7 @@ theorem exists_lift_of_le_nilradical {R : Type u} {A : Type v} {B : Type w} [Com
     rw [AlgEquiv.symm_apply_eq]
     rfl
   have e4 : φ (π x) = Ideal.Quotient.mk J' (h x) := by
-    change φ₀ ((Ideal.quotientKerAlgEquivOfSurjective hπ).symm (π x)) = _
+    show φ₀ ((Ideal.quotientKerAlgEquivOfSurjective hπ).symm (π x)) = _
     rw [e3]
     rfl
   rw [e4, Ideal.Quotient.eq] at e1
@@ -135,7 +135,7 @@ private def appTopAlgHom {S T Z : Scheme.{u}} (fT : T ⟶ S) (fZ : Z ⟶ S) (h :
   letI := fZ.appTop.hom.toAlgebra
   { h.appTop.hom with
     commutes' := fun r => by
-      change h.appTop (fT.appTop r) = fZ.appTop r
+      show h.appTop (fT.appTop r) = fZ.appTop r
       rw [← hh, Scheme.Hom.comp_appTop]
       rfl }
 
@@ -218,13 +218,13 @@ theorem exists_smooth_affine_model {k : Type u} [Field k] [PerfectField k] {Y : 
   have : GeometricallyReduced X.hom := geometricallyReduced_of_isReduced X.hom
   obtain ⟨U, hUd, hUs⟩ := (geometricallyReduced_iff_exists_dense_open_smooth X.hom).mp this
   have hξU : genericPoint X.left ∈ U :=
-    ((genericPoint_spec X.left).mem_open_set_iff U.is_open').mpr (by simpa using hUd.nonempty)
+    ((genericPoint_spec X.left).mem_open_set_iff U.2).mpr (by simpa using hUd.nonempty)
   obtain ⟨X₀, hX₀, hξX₀, hX₀U⟩ := exists_isAffineOpen_mem_and_subset hξU
   obtain ⟨v, hv⟩ := hV'
   obtain ⟨v', hv'v, hv'ξ⟩ := exists_specializes_of_isFlatAt π ⟨v, hV'V hv⟩ (hflat v hv)
     (genericPoint_specializes _)
-  have hv'V' : v'.val ∈ V' := (hv'v.map continuous_subtype_val).mem_open V'.is_open' hv
-  have hv'X₀ : v'.val ∈ V.ι ''ᵁ (π ⁻¹ᵁ X₀) := ⟨v', show π v' ∈ X₀ by rw [hv'ξ]; exact hξX₀, rfl⟩
+  have hv'V' : v'.1 ∈ V' := (hv'v.map continuous_subtype_val).mem_open V'.2 hv
+  have hv'X₀ : v'.1 ∈ V.ι ''ᵁ (π ⁻¹ᵁ X₀) := ⟨v', show π v' ∈ X₀ by rw [hv'ξ]; exact hξX₀, rfl⟩
   obtain ⟨W, hW, hvW, hWsub⟩ := exists_isAffineOpen_mem_and_subset
     (U := V' ⊓ V.ι ''ᵁ (π ⁻¹ᵁ X₀)) ⟨hv'V', hv'X₀⟩
   have hWV' : W ≤ V' := fun w hw => (hWsub hw).1
@@ -232,7 +232,7 @@ theorem exists_smooth_affine_model {k : Type u} [Field k] [PerfectField k] {Y : 
   have hrange : Set.range (Y.homOfLE hWV ≫ π) ⊆ Set.range X₀.ι := by
     rintro _ ⟨w, rfl⟩
     rw [Scheme.Opens.range_ι]
-    obtain ⟨u, hu, huw⟩ := (hWsub w.property).2
+    obtain ⟨u, hu, huw⟩ := (hWsub w.2).2
     have he : u = Y.homOfLE hWV w := Subtype.ext (huw.trans (Scheme.homOfLE_apply hWV w).symm)
     rw [Scheme.Hom.comp_apply, ← he]
     exact hu
@@ -248,17 +248,16 @@ theorem exists_smooth_affine_model {k : Type u} [Field k] [PerfectField k] {Y : 
     refine Flat.of_stalkMap π₀ fun w => ?_
     have hf : FlatAt (Y.homOfLE hWV ≫ π) w := by
       refine flatAt_comp _ _ w (flatAt_of_flat _ w) ?_
-      have he : Y.homOfLE hWV w = ⟨w.val,
-          hWV w.property⟩ := Subtype.ext (Scheme.homOfLE_apply hWV w)
+      have he : Y.homOfLE hWV w = ⟨w.1, hWV w.2⟩ := Subtype.ext (Scheme.homOfLE_apply hWV w)
       rw [he]
-      exact hflat w.val (hWV' w.property)
+      exact hflat w.1 (hWV' w.2)
     rw [← hπ₀, FlatAt, Scheme.Hom.stalkMap_comp] at hf
     change ((π₀.stalkMap w).hom.comp (X₀.ι.stalkMap (π₀ w)).hom).Flat at hf
     exact (RingHom.Flat.comp_iff_of_bijective_right
       (ConcreteCategory.bijective_of_isIso _)).mp hf
   refine ⟨Over.mk (X₀.ι ≫ X.hom), hX₀a, hsm, X₀.ι, inferInstance, rfl, W, hWV', ⟨_, hvW⟩, hW,
     π₀, ?_, hπ₀, hfl, hqc⟩
-  change π₀ ≫ X₀.ι ≫ X.hom = W.ι ≫ y
+  show π₀ ≫ X₀.ι ≫ X.hom = W.ι ≫ y
   rw [reassoc_of% hπ₀, hπ, Scheme.homOfLE_ι_assoc]
 
 end AlgebraicGeometry

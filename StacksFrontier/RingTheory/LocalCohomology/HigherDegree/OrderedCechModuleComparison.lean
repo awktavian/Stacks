@@ -2,7 +2,7 @@ module
 
 public import StacksFrontier.RingTheory.LocalCohomology.HigherDegree.ComplementCechModuleComparison
 public import
-StacksFrontier.Topology.Sheaves.Cohomology.CechOfSheavesOfModules.ModuleValuedAlternatingComparison
+  StacksFrontier.Topology.Sheaves.Cohomology.CechOfSheavesOfModules.ModuleValuedAlternatingComparison
 
 /-!
 # The ordered Čech complex of the standard covering is the algebraic one, `A`-linearly
@@ -93,7 +93,7 @@ theorem complementOpenScalars_smul_moduleSections {W : Opens (PrimeSpectrum.Top 
       sectionsModuleOfLE (complementZeroLocus A I) (associatedSheaf A M) h
     complementOpenScalars I a • t = a • t :=
   Subtype.ext (funext fun x =>
-    IsScalarTower.algebraMap_smul (LocalizedModule x.val.asIdeal.primeCompl A) a (t.val x))
+    IsScalarTower.algebraMap_smul (LocalizedModule x.1.asIdeal.primeCompl A) a (t.1 x))
 
 /-! ### The degreewise comparison is `A`-linear -/
 
@@ -111,17 +111,17 @@ theorem ordCochainToCechTerm_smul (p : ℕ) (a : A)
   obtain ⟨σ, rfl⟩ : ∃ σ, ordIndexEquiv p σ = T :=
     ⟨(ordIndexEquiv p).symm T, (ordIndexEquiv p).apply_symm_apply T⟩
   refine (cechComponent_ordCochainToCechTerm f M p _ σ).trans ?_
-  refine Eq.trans (congrArg (cechStandardTupleSectionsEquiv f M σ.val)
+  refine Eq.trans (congrArg (cechStandardTupleSectionsEquiv f M σ.1)
     (ordCochain_smul_apply (complementZeroLocus A I) (cechStandardOpen f)
       (complementZeroLocus_eq_iSup_cechStandardOpen f I hIf) (associatedSheaf A M) p
       (complementOpenScalars I a) s σ)) ?_
-  refine Eq.trans (congrArg (cechStandardTupleSectionsEquiv f M σ.val)
+  refine Eq.trans (congrArg (cechStandardTupleSectionsEquiv f M σ.1)
     (complementOpenScalars_smul_moduleSections
-      (W := CechCochains.inter (cechStandardOpen f) σ.val) I M
+      (W := CechCochains.inter (cechStandardOpen f) σ.1) I M
       (cechInter_le_covered (complementZeroLocus A I) (cechStandardOpen f)
-        (complementZeroLocus_eq_iSup_cechStandardOpen f I hIf) σ.val) a (s σ))) ?_
-  refine ((cechStandardTupleSectionsEquiv f M σ.val).map_smul a (s σ)).trans ?_
-  refine Eq.trans (congrArg (fun z : Cech.cechMod f (M : Type _) (ordIndexEquiv p σ).val => a • z)
+        (complementZeroLocus_eq_iSup_cechStandardOpen f I hIf) σ.1) a (s σ))) ?_
+  refine ((cechStandardTupleSectionsEquiv f M σ.1).map_smul a (s σ)).trans ?_
+  refine Eq.trans (congrArg (fun z : Cech.cechMod f (M : Type _) (ordIndexEquiv p σ).1 => a • z)
     (cechComponent_ordCochainToCechTerm f M p s σ).symm) ?_
   exact ((cechComponent f M (p + 1) (ordIndexEquiv p σ)).map_smul a
     (ordCochainToCechTerm f M p s)).symm

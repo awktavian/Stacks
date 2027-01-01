@@ -66,10 +66,6 @@ Stacks 07AS and the total right derived direct images.
 * [Stacks Project, Tag 0GR3](https://stacks.math.columbia.edu/tag/0GR3)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

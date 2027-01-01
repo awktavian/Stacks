@@ -108,14 +108,14 @@ def homOf (P : PointwiseGroupoid source target comp) {x y : U} (a : R)
 /-- The arrow represented by `P.homOf a hx hy` is `a`. -/
 theorem arrowEquiv_homOf (P : PointwiseGroupoid source target comp) {x y : U} (a : R)
     (hx : source a = x) (hy : target a = y) :
-    (P.arrowEquiv x y (P.homOf a hx hy)).val = a :=
+    (P.arrowEquiv x y (P.homOf a hx hy)).1 = a :=
   congrArg Subtype.val (Equiv.apply_symm_apply (P.arrowEquiv x y) _)
 
 /-- Two arrows with the same endpoints which represent the same morphism are equal. -/
 theorem eq_of_homOf_eq (P : PointwiseGroupoid source target comp) {x y : U} {a b : R}
     {hax : source a = x} {hay : target a = y} {hbx : source b = x} {hby : target b = y}
     (h : P.homOf a hax hay = P.homOf b hbx hby) : a = b := by
-  simpa only [arrowEquiv_homOf] using congrArg (fun k => (P.arrowEquiv x y k).val) h
+  simpa only [arrowEquiv_homOf] using congrArg (fun k => (P.arrowEquiv x y k).1) h
 
 /-- The morphism represented by an arrow does not depend on the chosen endpoint equations. -/
 theorem homOf_congr (P : PointwiseGroupoid source target comp) {x y : U} {a b : R} (hab : a = b)
@@ -141,17 +141,17 @@ theorem homOf_comp (P : PointwiseGroupoid source target comp) {x y z : U} (a b :
 
 /-- The unit `e(x)`: the arrow representing the identity morphism at `x`. -/
 def identityArrow (P : PointwiseGroupoid source target comp) (x : U) : R :=
-  (P.arrowEquiv x x (@CategoryStruct.id U P.groupoid.toCategory.toCategoryStruct x)).val
+  (P.arrowEquiv x x (@CategoryStruct.id U P.groupoid.toCategory.toCategoryStruct x)).1
 
 /-- The unit at `x` has source `x`. -/
 theorem source_identityArrow (P : PointwiseGroupoid source target comp) (x : U) :
     source (P.identityArrow x) = x :=
-  (P.arrowEquiv x x (@CategoryStruct.id U P.groupoid.toCategory.toCategoryStruct x)).property.1
+  (P.arrowEquiv x x (@CategoryStruct.id U P.groupoid.toCategory.toCategoryStruct x)).2.1
 
 /-- The unit at `x` has target `x`. -/
 theorem target_identityArrow (P : PointwiseGroupoid source target comp) (x : U) :
     target (P.identityArrow x) = x :=
-  (P.arrowEquiv x x (@CategoryStruct.id U P.groupoid.toCategory.toCategoryStruct x)).property.2
+  (P.arrowEquiv x x (@CategoryStruct.id U P.groupoid.toCategory.toCategoryStruct x)).2.2
 
 /-- The unit at `x` represents the identity morphism at `x`. -/
 theorem homOf_identityArrow (P : PointwiseGroupoid source target comp) {x : U}
@@ -165,19 +165,19 @@ theorem homOf_identityArrow (P : PointwiseGroupoid source target comp) {x : U}
 /-- The inverse `i(a)`: the arrow representing the inverse of the morphism represented by `a`. -/
 def inverseArrow (P : PointwiseGroupoid source target comp) (a : R) : R :=
   (P.arrowEquiv (target a) (source a)
-    (@Groupoid.inv U P.groupoid (source a) (target a) (P.homOf a rfl rfl))).val
+    (@Groupoid.inv U P.groupoid (source a) (target a) (P.homOf a rfl rfl))).1
 
 /-- The inverse of `a` has source the target of `a`. -/
 theorem source_inverseArrow (P : PointwiseGroupoid source target comp) (a : R) :
     source (P.inverseArrow a) = target a :=
   (P.arrowEquiv (target a) (source a)
-    (@Groupoid.inv U P.groupoid (source a) (target a) (P.homOf a rfl rfl))).property.1
+    (@Groupoid.inv U P.groupoid (source a) (target a) (P.homOf a rfl rfl))).2.1
 
 /-- The inverse of `a` has target the source of `a`. -/
 theorem target_inverseArrow (P : PointwiseGroupoid source target comp) (a : R) :
     target (P.inverseArrow a) = source a :=
   (P.arrowEquiv (target a) (source a)
-    (@Groupoid.inv U P.groupoid (source a) (target a) (P.homOf a rfl rfl))).property.2
+    (@Groupoid.inv U P.groupoid (source a) (target a) (P.homOf a rfl rfl))).2.2
 
 /-- The inverse of `a` represents the inverse of the morphism represented by `a`. -/
 theorem homOf_inverseArrow (P : PointwiseGroupoid source target comp) {x y : U} (a : R)
@@ -335,49 +335,48 @@ def ofFaithful {O A : Type w} {s' t' : A → O}
     (hfaithful : ∀ a b : A, s' a = s' b → arrowMap a = arrowMap b → a = b)
     (unit : O → A) (unit_source : ∀ x, s' (unit x) = x) (unit_target : ∀ x, t' (unit x) = x)
     (unit_map : ∀ x, arrowMap (unit x) = P.identityArrow (objMap x))
-    (comp_source : ∀ q, s' (c' q) = s' q.val.2) (comp_target : ∀ q, t' (c' q) = t' q.val.1)
+    (comp_source : ∀ q, s' (c' q) = s' q.1.2) (comp_target : ∀ q, t' (c' q) = t' q.1.1)
     (comp_map : ∀ q : { p : A × A // s' p.1 = t' p.2 },
-      arrowMap (c' q) = comp ⟨(arrowMap q.val.1, arrowMap q.val.2),
-        (hs q.val.1).trans ((congrArg objMap q.property).trans (ht q.val.2).symm)⟩)
+      arrowMap (c' q) = comp ⟨(arrowMap q.1.1, arrowMap q.1.2),
+        (hs q.1.1).trans ((congrArg objMap q.2).trans (ht q.1.2).symm)⟩)
     (inv : A → A) (inv_source : ∀ a, s' (inv a) = t' a) (inv_target : ∀ a, t' (inv a) = s' a)
     (inv_map : ∀ a, arrowMap (inv a) = P.inverseArrow (arrowMap a)) :
     PointwiseGroupoid s' t' c' := by
   letI _inst : Groupoid.{w} U := P.groupoid
   let hom (x y : O) := { a : A // s' a = x ∧ t' a = y }
   let map {x y : O} (a : hom x y) : objMap x ⟶ objMap y :=
-    P.homOf (arrowMap a.val) ((hs a.val).trans (congrArg objMap a.property.1))
-      ((ht a.val).trans (congrArg objMap a.property.2))
+    P.homOf (arrowMap a.1) ((hs a.1).trans (congrArg objMap a.2.1))
+      ((ht a.1).trans (congrArg objMap a.2.2))
   have map_inj {x y : O} (a b : hom x y) (h : map a = map b) : a = b :=
-    Subtype.ext (hfaithful a.val b.val (a.property.1.trans b.property.1.symm) (P.eq_of_homOf_eq h))
+    Subtype.ext (hfaithful a.1 b.1 (a.2.1.trans b.2.1.symm) (P.eq_of_homOf_eq h))
   let id' (x : O) : hom x x := ⟨unit x, unit_source x, unit_target x⟩
   let comp'' {x y z : O} (a : hom x y) (b : hom y z) : hom x z :=
-    ⟨c' ⟨(b.val, a.val), b.property.1.trans a.property.2.symm⟩,
-      (comp_source _).trans a.property.1, (comp_target _).trans b.property.2⟩
+    ⟨c' ⟨(b.1, a.1), b.2.1.trans a.2.2.symm⟩,
+      (comp_source _).trans a.2.1, (comp_target _).trans b.2.2⟩
   let inv' {x y : O} (a : hom x y) : hom y x :=
-    ⟨inv a.val, (inv_source a.val).trans a.property.2, (inv_target a.val).trans a.property.1⟩
+    ⟨inv a.1, (inv_source a.1).trans a.2.2, (inv_target a.1).trans a.2.1⟩
   have map_id (x : O) : map (id' x) = 𝟙 (objMap x) :=
     (P.homOf_congr (unit_map x) _ _ (P.source_identityArrow _)
       (P.target_identityArrow _)).trans
       (P.homOf_identityArrow (P.source_identityArrow _) (P.target_identityArrow _))
   have map_comp {x y z : O} (a : hom x y) (b : hom y z) :
       map (comp'' a b) = map a ≫ map b := by
-    have hab : source (arrowMap b.val) = target (arrowMap a.val) :=
-      (hs b.val).trans ((congrArg objMap (b.property.1.trans a.property.2.symm)).trans
-          (ht a.val).symm)
-    have hax : source (arrowMap a.val) = objMap x := (hs a.val).trans (congrArg objMap a.property.1)
-    have hay : target (arrowMap a.val) = objMap y := (ht a.val).trans (congrArg objMap a.property.2)
-    have hbx : source (arrowMap b.val) = objMap y := (hs b.val).trans (congrArg objMap b.property.1)
-    have hby : target (arrowMap b.val) = objMap z := (ht b.val).trans (congrArg objMap b.property.2)
-    exact (P.homOf_congr (comp_map ⟨(b.val, a.val), b.property.1.trans a.property.2.symm⟩) _ _
+    have hab : source (arrowMap b.1) = target (arrowMap a.1) :=
+      (hs b.1).trans ((congrArg objMap (b.2.1.trans a.2.2.symm)).trans (ht a.1).symm)
+    have hax : source (arrowMap a.1) = objMap x := (hs a.1).trans (congrArg objMap a.2.1)
+    have hay : target (arrowMap a.1) = objMap y := (ht a.1).trans (congrArg objMap a.2.2)
+    have hbx : source (arrowMap b.1) = objMap y := (hs b.1).trans (congrArg objMap b.2.1)
+    have hby : target (arrowMap b.1) = objMap z := (ht b.1).trans (congrArg objMap b.2.2)
+    exact (P.homOf_congr (comp_map ⟨(b.1, a.1), b.2.1.trans a.2.2.symm⟩) _ _
         ((P.source_comp _ _ hab).trans hax) ((P.target_comp _ _ hab).trans hby)).trans
-      (P.homOf_comp (arrowMap b.val) (arrowMap a.val) hab hax hay hbx hby
+      (P.homOf_comp (arrowMap b.1) (arrowMap a.1) hab hax hay hbx hby
         ((P.source_comp _ _ hab).trans hax) ((P.target_comp _ _ hab).trans hby)).symm
   have map_inv {x y : O} (a : hom x y) : map (inv' a) = Groupoid.inv (map a) := by
-    have hax : source (arrowMap a.val) = objMap x := (hs a.val).trans (congrArg objMap a.property.1)
-    have hay : target (arrowMap a.val) = objMap y := (ht a.val).trans (congrArg objMap a.property.2)
-    exact (P.homOf_congr (inv_map a.val) _ _
+    have hax : source (arrowMap a.1) = objMap x := (hs a.1).trans (congrArg objMap a.2.1)
+    have hay : target (arrowMap a.1) = objMap y := (ht a.1).trans (congrArg objMap a.2.2)
+    exact (P.homOf_congr (inv_map a.1) _ _
         ((P.source_inverseArrow _).trans hay) ((P.target_inverseArrow _).trans hax)).trans
-      (P.homOf_inverseArrow (arrowMap a.val) hax hay
+      (P.homOf_inverseArrow (arrowMap a.1) hax hay
         ((P.source_inverseArrow _).trans hay) ((P.target_inverseArrow _).trans hax))
   have hid_comp {x y : O} (a : hom x y) : comp'' (id' x) a = a := by
     refine map_inj _ _ ?_
@@ -482,7 +481,7 @@ theorem translate_composable (a : Arr P) {z : R} (hz : z ∈ a.obj.arrows) :
 def tgt (a : Arr P) : Obj P where
   base := target a.arrow
   arrows := Set.range fun z : a.obj.arrows =>
-    comp ⟨(z.val, P.inverseArrow a.arrow), translate_composable P a z.property⟩
+    comp ⟨(z.1, P.inverseArrow a.arrow), translate_composable P a z.2⟩
   finite := by
     have : Finite a.obj.arrows := a.obj.finite.to_subtype
     exact Set.finite_range _
@@ -505,14 +504,14 @@ theorem mem_tgt_iff (a : Arr P) (w : R) (h : source w = target a.arrow) :
   refine ⟨?_, fun hc => ⟨⟨comp ⟨(w, a.arrow), h⟩, hc⟩,
     P.comp_comp_inverseArrow' w a.arrow h (translate_composable P a hc)⟩⟩
   rintro ⟨z, hzz⟩
-  have hsX : source (comp ⟨(z.val, P.inverseArrow a.arrow),
-      translate_composable P a z.property⟩) = target a.arrow := (congrArg source hzz).trans h
-  have heq : comp ⟨(w, a.arrow), h⟩ = z.val :=
-    (P.comp_congr hzz.symm rfl h hsX).trans <| P.comp_comp_inverseArrow z.val a.arrow
-      ((a.obj.source_eq z.val z.property).trans (Arr.source_arrow P a).symm)
-      (translate_composable P a z.property) hsX
+  have hsX : source (comp ⟨(z.1, P.inverseArrow a.arrow),
+      translate_composable P a z.2⟩) = target a.arrow := (congrArg source hzz).trans h
+  have heq : comp ⟨(w, a.arrow), h⟩ = z.1 :=
+    (P.comp_congr hzz.symm rfl h hsX).trans <| P.comp_comp_inverseArrow z.1 a.arrow
+      ((a.obj.source_eq z.1 z.2).trans (Arr.source_arrow P a).symm)
+      (translate_composable P a z.2) hsX
   rw [heq]
-  exact z.property
+  exact z.2
 
 /-- The unit `e'` of `C_fin`: the rule `Z ↦ (Z, e(u))`. -/
 def unit (X : Obj P) : Arr P where
@@ -532,18 +531,18 @@ def inv (a : Arr P) : Arr P where
 
 /-- The composability datum of a composable pair of arrows of `C_fin`. -/
 theorem compose_composable (q : { p : Arr P × Arr P // src P p.1 = tgt P p.2 }) :
-    source q.val.1.arrow = target q.val.2.arrow :=
-  (Arr.source_arrow P q.val.1).trans (congrArg Obj.base q.property)
+    source q.1.1.arrow = target q.1.2.arrow :=
+  (Arr.source_arrow P q.1.1).trans (congrArg Obj.base q.2)
 
 /-- The composition `c'` of `C_fin`: the rule `((Z₁, z₁), (Z₂, z₂)) ↦ (Z₂, z₁ ∘ z₂)`. -/
 def compose (q : { p : Arr P × Arr P // src P p.1 = tgt P p.2 }) : Arr P where
-  obj := q.val.2.obj
-  arrow := comp ⟨(q.val.1.arrow, q.val.2.arrow), compose_composable P q⟩
+  obj := q.1.2.obj
+  arrow := comp ⟨(q.1.1.arrow, q.1.2.arrow), compose_composable P q⟩
   arrow_mem := by
-    have hq : q.val.1.obj = tgt P q.val.2 := q.property
-    refine (mem_tgt_iff P q.val.2 q.val.1.arrow (compose_composable P q)).1 ?_
+    have hq : q.1.1.obj = tgt P q.1.2 := q.2
+    refine (mem_tgt_iff P q.1.2 q.1.1.arrow (compose_composable P q)).1 ?_
     rw [← hq]
-    exact q.val.1.arrow_mem
+    exact q.1.1.arrow_mem
 
 /-- The target of the unit at `Z` is `Z`. -/
 theorem tgt_unit (X : Obj P) : tgt P (unit P X) = X := by
@@ -556,7 +555,7 @@ theorem tgt_unit (X : Obj P) : tgt P (unit P X) = X := by
   · have hsrc : source w = target (P.identityArrow X.base) :=
       (X.source_eq w hw).trans (P.target_identityArrow X.base).symm
     refine (mem_tgt_iff P (unit P X) w hsrc).2 ?_
-    change comp ⟨(w, P.identityArrow X.base), hsrc⟩ ∈ X.arrows
+    show comp ⟨(w, P.identityArrow X.base), hsrc⟩ ∈ X.arrows
     rwa [P.comp_identityArrow_snd w X.base
       (hsrc.trans (P.target_identityArrow X.base)) hsrc]
 
@@ -574,39 +573,39 @@ theorem tgt_inv (a : Arr P) : tgt P (inv P a) = src P a := by
       h₁] at h2
   · have hsrc : source w = target (P.inverseArrow a.arrow) := translate_composable P a hw
     refine (mem_tgt_iff P (inv P a) w hsrc).2 ?_
-    change comp ⟨(w, P.inverseArrow a.arrow), hsrc⟩ ∈ (tgt P a).arrows
+    show comp ⟨(w, P.inverseArrow a.arrow), hsrc⟩ ∈ (tgt P a).arrows
     exact ⟨⟨w, hw⟩, rfl⟩
 
 /-- The target of a composite is the target of its first factor. -/
 theorem tgt_compose (q : { p : Arr P × Arr P // src P p.1 = tgt P p.2 }) :
-    tgt P (compose P q) = tgt P q.val.1 := by
-  have hab : source q.val.1.arrow = target q.val.2.arrow := compose_composable P q
-  have hq : q.val.1.obj = tgt P q.val.2 := q.property
+    tgt P (compose P q) = tgt P q.1.1 := by
+  have hab : source q.1.1.arrow = target q.1.2.arrow := compose_composable P q
+  have hq : q.1.1.obj = tgt P q.1.2 := q.2
   refine Obj.ext' P (P.target_comp _ _ hab)
     (Set.ext fun w => ⟨fun hw => ?_, fun hw => ?_⟩)
-  · have hsrc : source w = target (comp ⟨(q.val.1.arrow, q.val.2.arrow), hab⟩) :=
+  · have hsrc : source w = target (comp ⟨(q.1.1.arrow, q.1.2.arrow), hab⟩) :=
       source_of_mem_tgt P (compose P q) hw
-    have hsrc1 : source w = target q.val.1.arrow := hsrc.trans (P.target_comp _ _ hab)
-    have hc : comp ⟨(w, comp ⟨(q.val.1.arrow, q.val.2.arrow), hab⟩), hsrc⟩ ∈ q.val.2.obj.arrows :=
+    have hsrc1 : source w = target q.1.1.arrow := hsrc.trans (P.target_comp _ _ hab)
+    have hc : comp ⟨(w, comp ⟨(q.1.1.arrow, q.1.2.arrow), hab⟩), hsrc⟩ ∈ q.1.2.obj.arrows :=
       (mem_tgt_iff P (compose P q) w hsrc).1 hw
-    have h₁ : source (comp ⟨(w, q.val.1.arrow), hsrc1⟩) = target q.val.2.arrow :=
-      (P.source_comp w q.val.1.arrow hsrc1).trans hab
-    refine (mem_tgt_iff P q.val.1 w hsrc1).2 ?_
+    have h₁ : source (comp ⟨(w, q.1.1.arrow), hsrc1⟩) = target q.1.2.arrow :=
+      (P.source_comp w q.1.1.arrow hsrc1).trans hab
+    refine (mem_tgt_iff P q.1.1 w hsrc1).2 ?_
     rw [hq]
-    refine (mem_tgt_iff P q.val.2 _ h₁).2 ?_
-    rwa [P.comp_assoc w q.val.1.arrow q.val.2.arrow hsrc1 hab h₁ hsrc]
-  · have hsrc1 : source w = target q.val.1.arrow := source_of_mem_tgt P q.val.1 hw
-    have hsrc : source w = target (comp ⟨(q.val.1.arrow, q.val.2.arrow), hab⟩) :=
+    refine (mem_tgt_iff P q.1.2 _ h₁).2 ?_
+    rwa [P.comp_assoc w q.1.1.arrow q.1.2.arrow hsrc1 hab h₁ hsrc]
+  · have hsrc1 : source w = target q.1.1.arrow := source_of_mem_tgt P q.1.1 hw
+    have hsrc : source w = target (comp ⟨(q.1.1.arrow, q.1.2.arrow), hab⟩) :=
       hsrc1.trans (P.target_comp _ _ hab).symm
-    have h₁ : source (comp ⟨(w, q.val.1.arrow), hsrc1⟩) = target q.val.2.arrow :=
-      (P.source_comp w q.val.1.arrow hsrc1).trans hab
-    have hc : comp ⟨(w, q.val.1.arrow), hsrc1⟩ ∈ q.val.1.obj.arrows :=
-      (mem_tgt_iff P q.val.1 w hsrc1).1 hw
+    have h₁ : source (comp ⟨(w, q.1.1.arrow), hsrc1⟩) = target q.1.2.arrow :=
+      (P.source_comp w q.1.1.arrow hsrc1).trans hab
+    have hc : comp ⟨(w, q.1.1.arrow), hsrc1⟩ ∈ q.1.1.obj.arrows :=
+      (mem_tgt_iff P q.1.1 w hsrc1).1 hw
     rw [hq] at hc
-    have h2 := (mem_tgt_iff P q.val.2 _ h₁).1 hc
+    have h2 := (mem_tgt_iff P q.1.2 _ h₁).1 hc
     refine (mem_tgt_iff P (compose P q) w hsrc).2 ?_
-    change comp ⟨(w, comp ⟨(q.val.1.arrow, q.val.2.arrow), hab⟩), hsrc⟩ ∈ q.val.2.obj.arrows
-    rwa [← P.comp_assoc w q.val.1.arrow q.val.2.arrow hsrc1 hab h₁ hsrc]
+    show comp ⟨(w, comp ⟨(q.1.1.arrow, q.1.2.arrow), hab⟩), hsrc⟩ ∈ q.1.2.obj.arrows
+    rwa [← P.comp_assoc w q.1.1.arrow q.1.2.arrow hsrc1 hab h₁ hsrc]
 
 end FiniteArrows
 

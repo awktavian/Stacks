@@ -92,7 +92,7 @@ private theorem length_lt_of_surjective_of_le {L W : Ideal R} (hLW : L ≤ W) (h
     Module.length R P < Module.length R (R ⧸ L) := by
   set q : ↥W →ₗ[R] ↥(Submodule.map (Submodule.mkQ (L : Submodule R R)) (W : Submodule R R)) :=
     { toFun := fun a => ⟨Submodule.mkQ (L : Submodule R R) (a : R),
-        Submodule.mem_map_of_mem a.property⟩
+        Submodule.mem_map_of_mem a.2⟩
       map_add' := fun a b => Subtype.ext (map_add (Submodule.mkQ (L : Submodule R R)) _ _)
       map_smul' := fun c a =>
         Subtype.ext (map_smul (Submodule.mkQ (L : Submodule R R)) c (a : R)) }
@@ -165,10 +165,10 @@ private theorem length_prod_lt_of_surjective {L W : Ideal R} (hLW : L ≤ W) (hW
   have hfL : ∀ a : ↥W, (a : R) ∈ L → f a = 0 := by
     intro a haL
     refine Prod.ext (funext fun w => ?_) (funext fun v => ?_)
-    · change (LocalizedModule.mkLinearMap (w : PrimeSpectrum Bt).asIdeal.primeCompl (Bt ⧸ Rx))
+    · show (LocalizedModule.mkLinearMap (w : PrimeSpectrum Bt).asIdeal.primeCompl (Bt ⧸ Rx))
         (Submodule.mkQ (Rx : Submodule Bt Bt) (δB a)) = 0
       rw [Submodule.mkQ_apply, (Submodule.Quotient.mk_eq_zero _).2 (hkerB a haL), map_zero]
-    · change (LocalizedModule.mkLinearMap (v : PrimeSpectrum Ct).asIdeal.primeCompl (Ct ⧸ Ry))
+    · show (LocalizedModule.mkLinearMap (v : PrimeSpectrum Ct).asIdeal.primeCompl (Ct ⧸ Ry))
         (Submodule.mkQ (Ry : Submodule Ct Ct) (δC a)) = 0
       rw [Submodule.mkQ_apply, (Submodule.Quotient.mk_eq_zero _).2 (hkerC a haL), map_zero]
   exact length_lt_of_surjective_of_le hLW hW f hfs hfL
@@ -305,7 +305,7 @@ of the ideal `W` of `R` becomes, after division by `w` in `K`, an element of the
 then that division is an `R`-linear map from `W` to `S`. -/
 private def divPow (W : Ideal R) (S : Subalgebra R K) (w : K)
     (h : ∀ a ∈ W, w⁻¹ * algebraMap R K a ∈ S) : ↥W →ₗ[R] ↥S where
-  toFun a := ⟨w⁻¹ * algebraMap R K (a : R), h (a : R) a.property⟩
+  toFun a := ⟨w⁻¹ * algebraMap R K (a : R), h (a : R) a.2⟩
   map_add' a b := Subtype.ext (by simp [mul_add])
   map_smul' c a := Subtype.ext (by simp [Algebra.smul_def, mul_left_comm])
 
@@ -343,7 +343,7 @@ private theorem gluedIdeal_ne_top_of_not_isUnit {x : R} (y : R) {B : Subalgebra 
   rintro ⟨v, hv, hveq⟩
   refine hxnu (IsUnit.of_mul_eq_one (algebraMap R ↥B x ^ (d - 1) * ⟨v, hv⟩) (Subtype.ext ?_))
   have hdd : d - 1 + 1 = d := Nat.succ_pred_eq_of_pos hd
-  change algebraMap R K x * (algebraMap R K x ^ (d - 1) * v) = 1
+  show algebraMap R K x * (algebraMap R K x ^ (d - 1) * v) = 1
   rw [← mul_assoc, ← pow_succ', hdd]
   exact hveq.symm
 

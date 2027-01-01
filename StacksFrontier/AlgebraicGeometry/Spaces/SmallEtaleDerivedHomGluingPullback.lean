@@ -19,12 +19,6 @@ pullbacks `Lφ_A^*` along the charts and the composition isomorphisms of Stacks 
   `chartMap c ≫ chartToSpace A = chartToSpace C`.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.chartRestrictModules_additive
-attribute [local instance] AlgebraicGeometry.Space.chartRestrictModules_preservesFiniteColimits
-attribute [local instance] AlgebraicGeometry.Space.chartRestrictModules_preservesFiniteLimits
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -39,23 +33,23 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) {X : Algebra
 
 /-- The comparison `chartRestrictModulesIso c`, read after the strict composition of étale
 restrictions, is the transport along `chartMap c ≫ chartToSpace A = chartToSpace C`. -/
-theorem etaleModulePullbackComp_inv_comp_chartRestrictModulesIso_hom {C A : SmallEtale B S hS X.obj}
+theorem etaleModulePullbackComp_inv_comp_chartRestrictModulesIso_hom {C A : SmallEtale B S hS X.1}
     (c : C ⟶ A) :
     (etaleModulePullbackComp B S hS (chartMap B S hS X c) (chartToSpace B S hS X A)
           (isEtale_chartMap B S hS X c) (isEtale_chartToSpace B S hS X A)
           (isEtale_chartMap_comp_chartToSpace B S hS X c)).inv ≫
         (chartRestrictModulesIso B S hS c).hom =
       eqToHom (etaleModulePullback_congr B S hS _ _ (chartMap_comp_chartToSpace B S hS X c)) := by
-  have hκ : ∀ W : SmallEtale B S hS (chartSpace B S hS X C).obj,
+  have hκ : ∀ W : SmallEtale B S hS (chartSpace B S hS X C).1,
       (chartPostcompIso B S hS c).inv.app W = eqToHom (Functor.congr_obj
         (smallEtalePostcomp_congr B S hS (isEtale_chartToSpace B S hS X C)
           (isEtale_chartMap_comp_chartToSpace B S hS X c)
           (chartMap_comp_chartToSpace B S hS X c).symm) W) := by
     intro W
     refine ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ ?_)
-    have key : ∀ {P Q : SmallEtale B S hS X.obj} (h : P = Q),
+    have key : ∀ {P Q : SmallEtale B S hS X.1} (h : P = Q),
         (eqToHom h).hom.left =
-          eqToHom (congrArg (fun P : SmallEtale B S hS X.obj => P.obj.left) h) := by
+          eqToHom (congrArg (fun P : SmallEtale B S hS X.1 => P.obj.left) h) := by
       intro P Q h
       subst h
       rfl
@@ -63,13 +57,13 @@ theorem etaleModulePullbackComp_inv_comp_chartRestrictModulesIso_hom {C A : Smal
     exact (eqToHom_refl _ _).symm
   ext M W x
   have h0 := Stacks.SheafOfModules.ChartSliceTransport.restrictIso_hom_app_val_app
-    (JA := SmallEtale.topology B S hS (chartSpace B S hS X A).obj)
-    (JC := SmallEtale.topology B S hS (chartSpace B S hS X C).obj)
-    (KX := SmallEtale.topology B S hS X.obj)
+    (JA := SmallEtale.topology B S hS (chartSpace B S hS X A).1)
+    (JC := SmallEtale.topology B S hS (chartSpace B S hS X C).1)
+    (KX := SmallEtale.topology B S hS X.1)
     (hpA := smallEtalePostcomp_isContinuous B S hS _ _)
     (hpC := smallEtalePostcomp_isContinuous B S hS _ _)
     (hpc := smallEtalePostcomp_isContinuous B S hS _ _)
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
     (smallEtalePostcomp B S hS (chartToSpace B S hS X A) (isEtale_chartToSpace B S hS X A))
     (smallEtalePostcomp B S hS (chartToSpace B S hS X C) (isEtale_chartToSpace B S hS X C))
     (smallEtalePostcomp B S hS (chartMap B S hS X c) (isEtale_chartMap B S hS X c))
@@ -84,7 +78,7 @@ theorem etaleModulePullbackComp_inv_comp_chartRestrictModulesIso_hom {C A : Smal
 /-- **Restriction along a morphism of charts is iterated étale restriction**: the comparison
 `chartRestrictModulesIso c` is the strict composition of étale restrictions followed by the
 transport along `chartMap c ≫ chartToSpace A = chartToSpace C`. -/
-theorem chartRestrictModulesIso_hom_eq {C A : SmallEtale B S hS X.obj} (c : C ⟶ A) :
+theorem chartRestrictModulesIso_hom_eq {C A : SmallEtale B S hS X.1} (c : C ⟶ A) :
     (chartRestrictModulesIso B S hS c).hom =
       (etaleModulePullbackComp B S hS (chartMap B S hS X c) (chartToSpace B S hS X A)
           (isEtale_chartMap B S hS X c) (isEtale_chartToSpace B S hS X A)
@@ -96,6 +90,9 @@ theorem chartRestrictModulesIso_hom_eq {C A : SmallEtale B S hS X.obj} (c : C �
     (etaleModulePullbackComp_inv_comp_chartRestrictModulesIso_hom B S hS c))
 
 section Congr
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
 
@@ -121,7 +118,7 @@ theorem smallEtaleDerivedModulePullbackCongr_hom_app_comp_isoEtale {p q : Y ⟶ 
 
 /-- Derived pullback along a morphism of charts `c : C ⟶ A`, after derived pullback to `A`, is
 derived pullback to `C`: Stacks 0D6D followed by `chartMap c ≫ chartToSpace A = chartToSpace C`. -/
-def chartDerivedPullbackIso {C A : SmallEtale B S hS X.obj} (c : C ⟶ A) :
+def chartDerivedPullbackIso {C A : SmallEtale B S hS X.1} (c : C ⟶ A) :
     smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X A) ⋙
         smallEtaleDerivedModulePullback B S hS (chartMap B S hS X c) ≅
       smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X C) :=
@@ -132,7 +129,7 @@ def chartDerivedPullbackIso {C A : SmallEtale B S hS X.obj} (c : C ⟶ A) :
 `c : C ⟶ A`, the transport along `chartRestrictModulesIso c` of a morphism
 `Lφ_A^*(Q P) ⟶ Lφ_A^*(Q I)`, read through `Lφ_A^* ≅ D(φ_A^*)`, is its derived pullback along
 `chartMap c`, read through `chartDerivedPullbackIso c`. -/
-theorem transportQMap_chartRestrictModulesIso_derivedQIso {C A : SmallEtale B S hS X.obj}
+theorem transportQMap_chartRestrictModulesIso_derivedQIso {C A : SmallEtale B S hS X.1}
     (c : C ⟶ A)
     {P I : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ}
     (β : (smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X A)).obj
@@ -185,7 +182,9 @@ theorem transportQMap_chartRestrictModulesIso_derivedQIso {C A : SmallEtale B S 
       (chartMap_comp_chartToSpace B S hS X c) _ _)
     (smallEtaleDerivedModulePullbackCompIso_hom_comp_isoEtale (chartMap B S hS X c)
       (chartToSpace B S hS X A) (isEtale_chartMap B S hS X c) (isEtale_chartToSpace B S hS X A)
-      (isEtale_chartMap_comp_chartToSpace B S hS X c))
+      (isEtale_chartMap_comp_chartToSpace B S hS X c) (relativelyRepresentable_chartMap B S hS X c)
+      (relativelyRepresentable_chartToSpace B S hS X A)
+      (relativelyRepresentable_chartMap_comp_chartToSpace B S hS X c))
     (chartDerivedPullbackIso B S hS c) rfl β
 
 /-- **Gluing morphisms of `D(𝒪_X)` along étale charts, through derived pullbacks.** Let `K`, `L`
@@ -196,11 +195,10 @@ family of derived pullbacks of a unique morphism `K ⟶ L`. -/
 theorem existsUnique_smallEtaleDerivedModulePullback_map_eq
     {K L : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))}
     (hKL : (((smallEtaleDerivedSheafHom B S hS X).obj (op K)).obj L).IsGE 0)
-    {ι : Type*} {A : ι → SmallEtale B S hS X.obj} (hA : (SmallEtale.topology B S hS
-        X.obj).CoversTop A)
+    {ι : Type*} {A : ι → SmallEtale B S hS X.1} (hA : (SmallEtale.topology B S hS X.1).CoversTop A)
     (β : ∀ i, (smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X (A i))).obj K ⟶
       (smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X (A i))).obj L)
-    (hβ : ∀ (C : SmallEtale B S hS X.obj) (i j : ι) (c : C ⟶ A i) (c' : C ⟶ A j),
+    (hβ : ∀ (C : SmallEtale B S hS X.1) (i j : ι) (c : C ⟶ A i) (c' : C ⟶ A j),
       (chartDerivedPullbackIso B S hS c).inv.app K ≫
           (smallEtaleDerivedModulePullback B S hS (chartMap B S hS X c)).map (β i) ≫
             (chartDerivedPullbackIso B S hS c).hom.app L =

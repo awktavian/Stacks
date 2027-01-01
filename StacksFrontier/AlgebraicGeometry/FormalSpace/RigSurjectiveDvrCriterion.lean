@@ -214,7 +214,7 @@ private theorem faithfullyFlat_quotientMap {R R' : Type u} [CommRing R] [IsDomai
     exact (mul_eq_zero.mp hab).imp_left fun h ↦
       FaithfulSMul.algebraMap_injective R R' (by simpa using h)
   have : Module.FaithfullyFlat R R' := Module.FaithfullyFlat.of_flat_of_isLocalHom
-  change RingHom.FaithfullyFlat (algebraMap (R ⧸ J) (R' ⧸ J.map (algebraMap R R')))
+  show RingHom.FaithfullyFlat (algebraMap (R ⧸ J) (R' ⧸ J.map (algebraMap R R')))
   exact RingHom.faithfullyFlat_algebraMap_iff.mpr <|
     Module.FaithfullyFlat.of_linearEquiv (R ⧸ J) ((R ⧸ J) ⊗[R] R')
       (Algebra.TensorProduct.quotIdealMapEquivQuotTensor R' J).toLinearEquiv
@@ -266,12 +266,12 @@ theorem isRigSurjective_of_factorsAdicCompleteDvrPoints {X Y : FppfSheaf B S hS}
       continuous := continuous_id
       overS := by
         intro J K h
-        have hJK : J.val ≤ K.val := by simpa using h
-        have hq : Ideal.quotientMap K.val (RingHom.id R) h = Ideal.Quotient.factor hJK := by
+        have hJK : J.1 ≤ K.1 := by simpa using h
+        have hq : Ideal.quotientMap K.1 (RingHom.id R) h = Ideal.Quotient.factor hJK := by
           refine RingHom.ext fun z ↦ ?_
           obtain ⟨z, rfl⟩ := Ideal.Quotient.mk_surjective z
           simp [Ideal.quotientMap_mk]
-        change Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.val (RingHom.id R) h)) ≫
+        show Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1 (RingHom.id R) h)) ≫
           D.overS J = D.overS K
         rw [hq]
         exact D.compatible J K hJK }
@@ -301,10 +301,10 @@ theorem factorsAdicCompleteDvrPoints_of_isRigSurjective {X Y : FppfSheaf B S hS}
     hrig R hRadic hRcomplete hRweak D p hp
   let JIndex := { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I }
   let K : JIndex → { I : Ideal R' // TopologicalRing.IsWeakIdealOfDefinition I } := fun J ↦
-    ⟨J.val.map (algebraMap R R'),
+    ⟨J.1.map (algebraMap R R'),
       weakIdealOfDefinition_map hRadic hR'adic (algebraMap R R') rfl
-        (by simpa [← he] using e.continuous) J.val J.property⟩
-  have hIdeal : ∀ J : JIndex, J.val ≤ Ideal.comap e.toRingHom (K J).val := fun J ↦
+        (by simpa [← he] using e.continuous) J.1 J.2⟩
+  have hIdeal : ∀ J : JIndex, J.1 ≤ Ideal.comap e.toRingHom (K J).1 := fun J ↦
     he ▸ Ideal.le_comap_map
   let U : JIndex → BigFppfOver B S hS := fun J ↦
     (BigAffineFppf.inclusion B S hS).obj (D.stage J)
@@ -316,17 +316,17 @@ theorem factorsAdicCompleteDvrPoints_of_isRigSurjective {X Y : FppfSheaf B S hS}
   have hcover : ∀ J : JIndex,
       Presieve.singleton (T.map (g J)) ∈ Scheme.fpqcPrecoverage (T.obj (U J)) := by
     intro J
-    have hqmap : Ideal.quotientMap (K J).val e.toRingHom (hIdeal J) =
-        Ideal.quotientMap (K J).val (algebraMap R R') Ideal.le_comap_map := by
+    have hqmap : Ideal.quotientMap (K J).1 e.toRingHom (hIdeal J) =
+        Ideal.quotientMap (K J).1 (algebraMap R R') Ideal.le_comap_map := by
       refine RingHom.ext fun z ↦ ?_
       obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective z
       simp [Ideal.quotientMap_mk, he]
-    let q := CommRingCat.ofHom (Ideal.quotientMap (K J).val e.toRingHom (hIdeal J))
+    let q := CommRingCat.ofHom (Ideal.quotientMap (K J).1 e.toRingHom (hIdeal J))
     have hff : RingHom.FaithfullyFlat
-        (Ideal.quotientMap (K J).val e.toRingHom (hIdeal J)) := by
-      rw [hqmap]; exact faithfullyFlat_quotientMap J.val
+        (Ideal.quotientMap (K J).1 e.toRingHom (hIdeal J)) := by
+      rw [hqmap]; exact faithfullyFlat_quotientMap J.1
     obtain ⟨_, _⟩ := (flat_and_surjective_SpecMap_iff q).2 hff
-    change Presieve.singleton (Spec.map q) ∈ Scheme.fpqcPrecoverage (Spec (.of (R ⧸ J.val)))
+    show Presieve.singleton (Spec.map q) ∈ Scheme.fpqcPrecoverage (Spec (.of (R ⧸ J.1)))
     exact (Spec.map q).singleton_mem_fpqcPrecoverage
   let Jsite := BigFppfOver.topology B S hS
   let yStage : ∀ J : JIndex, (Sheaf.sheafifiedYoneda Jsite).obj (U J) ⟶ Y := fun J ↦
@@ -362,8 +362,8 @@ theorem factorsAdicCompleteDvrPoints_of_isRigSurjective {X Y : FppfSheaf B S hS}
             intro j k h
             let J : JIndex := OrderDual.ofDual j
             let L : JIndex := OrderDual.ofDual k
-            have hLJ : L.val ≤ J.val := leOfHom h
-            change (BigAffineFppf.inclusion B S hS ⋙ Sheaf.sheafifiedYoneda Jsite).map
+            have hLJ : L.1 ≤ J.1 := leOfHom h
+            show (BigAffineFppf.inclusion B S hS ⋙ Sheaf.sheafifiedYoneda Jsite).map
               (D.transition hLJ) ≫ xMap L = xMap J
             apply (cancel_mono f).1
             rw [Category.assoc, hmapFactor L, hmapFactor J]

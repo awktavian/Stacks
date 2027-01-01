@@ -211,7 +211,7 @@ namespace RelativeProjSituation
 
 variable (s : RelativeProjSituation.{u, m})
   (Px : Presentation s.site s.base s.containsBase s.space.obj s.space.property)
-  (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.obj)
+  (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.1)
 
 /-- **The base change clause of Stacks 084D for `ψ`, at a scheme point**: any isomorphism
 `e : (T ×_X P ⟶ P)^*𝒪_P(n) ≅ 𝒪(n)^a` which on the étale cover `T_U ×_T P' ⟶ T ×_X P` is the
@@ -317,6 +317,7 @@ theorem modulePullback_map_psiTwistHom_comp_eq_fibrePsiHom (n : ℕ)
   -- objects and categories they mention, checked by the kernel
   all_goals first
     | with_reducible rfl
+    | with_reducible exact HEq.rfl
     | (refine eq_of_heq ?_; heq_congr)
     | heq_congr
 

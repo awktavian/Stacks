@@ -73,8 +73,7 @@ theorem relativeDimension_le_of_schemeDeltaDimension_le (C : ChowSituation.{u})
     exact WithBotTop.coe_le_coe.mp
       ((le_iSup (fun V : irreducibleComponents Z =>
         (deltaDimension C (i ≫ f)
-          ⟨(V : Set Z), V.property.1,
-              isClosed_of_mem_irreducibleComponents (V : Set Z) V.property⟩ : EInt))
+          ⟨(V : Set Z), V.2.1, isClosed_of_mem_irreducibleComponents (V : Set Z) V.2⟩ : EInt))
         (⟨W, hW⟩ : irreducibleComponents Z)).trans hZ)
   rw [deltaDimension_eq_of_isGenericPoint C (i ≫ f) _ _ hgen] at hQk
   rw [← relativeDimension_comp_closedImmersion C.dimensionFunction i f z]
@@ -104,7 +103,7 @@ theorem exists_isGenericPoint_of_relativeDimension_eq (C : ChowSituation.{u}) {X
   refine ⟨⟨W, hW⟩, ?_⟩
   have hmemT : hirr.genericPoint ∈ T := by
     obtain ⟨w, -, hw⟩ := hgen.mem
-    exact hw ▸ w.property
+    exact hw ▸ w.2
   rcases eq_or_ne hirr.genericPoint ξ with h | h
   · exact h ▸ hgen
   · refine absurd (hle _ hmemT) ?_

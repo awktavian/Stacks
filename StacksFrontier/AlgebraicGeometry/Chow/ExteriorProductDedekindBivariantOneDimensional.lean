@@ -35,7 +35,7 @@ product into it vanishes.
   `X ×_S T = ∅` when `X` avoids `S₀` and `T` is irreducible over a point of `S₀`.
 * `Stacks.Chow.bivariantCapBaseFundamentalClass_bijective_of_forall_not_isZeroDimensionalBasePoint`
   — **Stacks 0FC5** for `X` over the one-dimensional part.
-* `isExteriorProductOverBase_bivariantCapBaseFundamentalClass_of_forall_not_isZeroDimBasePoint`
+* `Stacks.Chow.isExteriorProductOverBase_bivariantCapBaseFundamentalClass_of_forall_not_isZeroDimensionalBasePoint`
   — the inverse of that map acts by the exterior product of Stacks 0FC4,
   `c ∩ α' = (c ∩ [S]₁) × α'`.
 
@@ -150,7 +150,7 @@ theorem exists_cycle_mem_range_of_mem_genericPoints_of_dimensionFunction_eq_one
     ∃ P : CycleGroup C sX (1 - p),
       QuotientAddGroup.mk' (rationalEquivalences C sX (1 - p)) P ∈
           (bivariantCapBaseFundamentalClass C (gysinSystemOfInvertible C) sX p).range ∧
-        ∀ x, P.val x = ∑ᶠ j ∈ y ⁻¹' {x}, (1 : ℤ) := by
+        ∀ x, P.1 x = ∑ᶠ j ∈ y ⁻¹' {x}, (1 : ℤ) := by
   by_cases hJ : IsEmpty J
   · refine ⟨0, zero_mem _, fun x ↦ ?_⟩
     rw [Set.eq_empty_of_isEmpty (y ⁻¹' {x}), finsum_mem_empty]
@@ -160,7 +160,7 @@ theorem exists_cycle_mem_range_of_mem_genericPoints_of_dimensionFunction_eq_one
     have h1 := hδ j₀
     have h2 : C.dimensionFunction (sX.base (y j₀)) ≤
         relativeDimension C.dimensionFunction sX (y j₀) := by
-      change _ ≤ C.dimensionFunction (sX.base (y j₀)) +
+      show _ ≤ C.dimensionFunction (sX.base (y j₀)) +
         (Cardinal.toNat (residueTrdeg sX (y j₀)) : ℤ)
       omega
     rw [hδ1] at h2
@@ -190,7 +190,7 @@ theorem exists_cycle_mem_range_of_mem_genericPoints_of_dimensionFunction_eq_one
       rw [hδ j, hδ1]
       omega
     rw [e] at h
-    exact AlgebraicGeometry.RelativeDimension.of_eq (Sigma.ι_comp_desc_assoc _ _ _).symm h
+    exact AlgebraicGeometry.RelativeDimension.of_eq (Sigma.ι_desc_assoc _ _ _).symm h
   exact exists_cycle_mem_range_of_sigma C sX (-(r : ℤ)) y hδ
     (flatPullbackBivariantClassOfInvertible C (Sigma.desc v ≫ sX) (𝟙 C.S) (Sigma.desc v ≫ sX)
         (Category.comp_id _) r hr)
@@ -220,15 +220,15 @@ theorem bivariantCapBaseFundamentalClass_surjective_of_forall_not_isZeroDimensio
   have hv := fun M ↦ exists_cycle_mem_range_of_multiplicity C sX p a
     (fun x ↦ sX.base x ∉ genericPoints C.S)
     (fun y hlf hδ hQ ↦ exists_cycle_mem_range_of_notMem_genericPoints C sX p hS y hlf hδ hQ) M
-  obtain ⟨P₁, hP₁, hP₁y⟩ := hh fun i ↦ (a.val i).toNat
-  obtain ⟨P₂, hP₂, hP₂y⟩ := hh fun i ↦ (-a.val i).toNat
-  obtain ⟨P₃, hP₃, hP₃y⟩ := hv fun i ↦ (a.val i).toNat
-  obtain ⟨P₄, hP₄, hP₄y⟩ := hv fun i ↦ (-a.val i).toNat
+  obtain ⟨P₁, hP₁, hP₁y⟩ := hh fun i ↦ (a.1 i).toNat
+  obtain ⟨P₂, hP₂, hP₂y⟩ := hh fun i ↦ (-a.1 i).toNat
+  obtain ⟨P₃, hP₃, hP₃y⟩ := hv fun i ↦ (a.1 i).toNat
+  obtain ⟨P₄, hP₄, hP₄y⟩ := hv fun i ↦ (-a.1 i).toNat
   have hsub : a = P₁ - P₂ + (P₃ - P₄) := by
     refine Subtype.ext (Function.locallyFinsuppWithin.ext fun x ↦ ?_)
-    change a.val x = P₁.val x - P₂.val x + (P₃.val x - P₄.val x)
+    show a.1 x = P₁.1 x - P₂.1 x + (P₃.1 x - P₄.1 x)
     rw [hP₁y, hP₂y, hP₃y, hP₄y]
-    by_cases hx : x ∈ Function.support (a.val : X → ℤ)
+    by_cases hx : x ∈ Function.support (a.1 : X → ℤ)
     · by_cases hg : sX.base x ∈ genericPoints C.S <;> simp [hx, hg]
     · simp at hx
       simp [hx]
@@ -264,7 +264,7 @@ part.** For `X` with no point over the zero-dimensional part of a base as in sec
 `c ∩ α' = (c ∩ [S]₁) × α'`. This is the argument of
 `Stacks.Chow.isExteriorProductOverBase_bivariantCapBaseFundamentalClass`; a test scheme over a
 zero-dimensional point has empty fibre product with `X`, where both sides vanish. -/
-theorem isExteriorProductOverBase_bivariantCapBaseFundamentalClass_of_forall_not_isZeroDimBasePoint
+theorem isExteriorProductOverBase_bivariantCapBaseFundamentalClass_of_forall_not_isZeroDimensionalBasePoint
     (hS : IsDedekindChowBase C) (hX : ∀ x : X, ¬ IsZeroDimensionalBasePoint C (sX.base x))
     (c : BivariantClass C (gysinSystemOfInvertible C) sX (𝟙 C.S) sX (Category.comp_id sX) p) :
     IsExteriorProductOverBase C (gysinSystemOfInvertible C) sX (1 - p) p

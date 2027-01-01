@@ -86,7 +86,7 @@ theorem coversTop_comp_of_isCoverDense {C' C D : Type*} [Category* C'] [Category
     (CoverPreserving.of_isContinuous G J K).cover_preserve (Functor.IsCoverDense.is_cover Y)
   refine K.superset_covering ?_ (K.pullback_stable h ↑h₁)
   rintro W g ⟨V, b, a, ⟨hb⟩, hfac⟩
-  exact ⟨hb.obj, ⟨a ≫ G.map hb.lift⟩⟩
+  exact ⟨hb.1, ⟨a ≫ G.map hb.lift⟩⟩
 
 end CategoryTheory.GrothendieckTopology
 
@@ -175,11 +175,11 @@ theorem exists_finite_etale_covering (hp : p.IsFiberedInGroupoids)
       let c := L.map (eqToHom (IsHomLift.domain_eq q (h k) (φ k)))
       obtain ⟨d, rfl⟩ := (inferInstance : Surjective c).surj b
       refine ⟨k, d, ?_⟩
-      change (L.map (q.map (φ k ≫ g k))) d = _
+      show (L.map (q.map (φ k ≫ g k))) d = _
       rw [hmap k, L.map_comp, Scheme.Hom.comp_apply]
       rfl
     · intro k
-      change Etale (L.map (q.map (φ k ≫ g k)))
+      show Etale (L.map (q.map (φ k ≫ g k)))
       rw [hmap k, L.map_comp]
       have := het k
       change Etale (L.map (D.f k)) at this

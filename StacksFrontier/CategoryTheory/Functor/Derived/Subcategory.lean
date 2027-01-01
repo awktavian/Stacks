@@ -164,6 +164,12 @@ transporting essential constancy along the shift of index categories, which is t
   saturated subcategories are Tag 05RB.
 -/
 
+-- The pretriangulated structure on the categories, the exactness of `F` and the compatibility
+-- of `W` with the triangulation are part of the mathematical setup of Stacks 05S8; several of
+-- the bookkeeping lemmas below do not literally consume all of them, so the
+-- unused-section-variable linter is silenced, as in the other files of this section.
+set_option linter.unusedSectionVars false
+
 @[expose] public section
 
 open CategoryTheory Limits Pretriangulated Localization ZeroObject
@@ -335,10 +341,6 @@ variable {C : Type u₁} [Category.{v₁} C] [HasZeroObject C] [HasShift C ℤ] 
   (W : MorphismProperty C) [W.IsCompatibleWithTriangulation]
   (E : ObjectProperty C)
 
-omit [HasShift C ℤ] [Preadditive C] [HasShift H ℤ] [Preadditive H] [HasZeroObject C]
-  [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C] [HasZeroObject H]
-  [∀ (n : ℤ), (shiftFunctor H n).Additive] [Pretriangulated H] [F.CommShift ℤ] [F.IsTriangulated]
-  [W.IsCompatibleWithTriangulation] in
 /-- **Stacks 05SE(3)**, which is the first half of Stacks 05SB: an element of `W` with either
 source or target in `ℰ` has both in `ℰ`, hence is a morphism of `ℰ`. -/
 private lemma prop_iff_of_mem (hW : W.IsSaturated)
@@ -348,10 +350,6 @@ private lemma prop_iff_of_mem (hW : W.IsSaturated)
   rw [hE X, hE Y]
   exact (F.exists_isRightDerivedValueAt_iff_and_isIso_of_mem W hs).1
 
-omit [HasShift C ℤ] [Preadditive C] [HasShift H ℤ] [Preadditive H] [HasZeroObject C]
-  [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C] [HasZeroObject H]
-  [∀ (n : ℤ), (shiftFunctor H n).Additive] [Pretriangulated H] [F.CommShift ℤ] [F.IsTriangulated]
-  [W.IsCompatibleWithTriangulation] in
 /-- `ℰ` is strictly full: a saturated multiplicative system contains every isomorphism, so this
 is `prop_iff_of_mem`, i.e. Stacks 05SB, applied to an isomorphism. -/
 private lemma isClosedUnderIsomorphisms (hW : W.IsSaturated)
@@ -359,7 +357,6 @@ private lemma isClosedUnderIsomorphisms (hW : W.IsSaturated)
   refine ⟨fun {X Y} e hX => ?_⟩
   exact (prop_iff_of_mem F W E hW hE (mem_of_isIso hW e.hom)).1 hX
 
-omit [W.IsCompatibleWithTriangulation] in
 /-- `RF` is defined at the zero object, with value `F(0)`. -/
 private lemma prop_zero (hW : W.IsSaturated)
     (hE : ∀ X, E X ↔ ∃ c, F.IsRightDerivedValueAt W X c) : E (0 : C) := by
@@ -367,7 +364,6 @@ private lemma prop_zero (hW : W.IsSaturated)
   exact (hE 0).2 (exists_value_of_isZero F W (isZero_zero C)
     (Functor.map_isZero _ (isZero_zero C)))
 
-omit [W.IsCompatibleWithTriangulation] in
 /-- `ℰ` contains the zero objects. -/
 private lemma containsZero (hW : W.IsSaturated)
     (hE : ∀ X, E X ↔ ∃ c, F.IsRightDerivedValueAt W X c) : E.ContainsZero :=
@@ -460,7 +456,6 @@ private noncomputable def valueCocone (X : E.FullSubcategory) :
     Cocone (DerivedFunctorValues.indDiagram F W X.obj) :=
   ((hE X.obj).1 X.property).choose
 
-omit [W.HasLeftCalculusOfFractions] in
 private lemma isRightDerivedValueAt_valueCocone (X : E.FullSubcategory) :
     F.IsRightDerivedValueAt W X.obj (valueCocone F W E hE X) :=
   ((hE X.obj).1 X.property).choose_spec
@@ -526,8 +521,6 @@ variable {C : Type u₁} [Category.{v₁} C] [HasZeroObject C] [HasShift C ℤ] 
   (W : MorphismProperty C) [W.IsCompatibleWithTriangulation]
   (E : ObjectProperty C)
 
-omit [HasShift C ℤ] [Preadditive C] [HasZeroObject C] [∀ (n : ℤ), (shiftFunctor C n).Additive]
-  [Pretriangulated C] [W.IsCompatibleWithTriangulation] in
 /-- `S_ℰ = Arrows(ℰ) ∩ S` is multiplicative, because `W` is. -/
 private lemma inverseImage_isMultiplicative (hW : W.IsSaturated) :
     (W.inverseImage E.ι).IsMultiplicative where
@@ -535,10 +528,6 @@ private lemma inverseImage_isMultiplicative (hW : W.IsSaturated) :
   comp_mem f g hf hg := by
     simpa using hW.isMultiplicative.comp_mem (E.ι.map f) (E.ι.map g) hf hg
 
-omit [HasShift C ℤ] [Preadditive C] [HasShift H ℤ] [Preadditive H] [HasZeroObject C]
-  [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C] [HasZeroObject H]
-  [∀ (n : ℤ), (shiftFunctor H n).Additive] [Pretriangulated H] [F.CommShift ℤ] [F.IsTriangulated]
-  [W.IsCompatibleWithTriangulation] in
 /-- **Stacks 05SE(5)**, first half: `S_ℰ` has a calculus of left fractions. The object produced
 by the Ore condition MS2, resp. by the cancellation MS3, in `𝒟` receives a morphism of `S` from
 an object of `ℰ`, so it lies in `ℰ` by part (3), i.e. by `prop_iff_of_mem`. -/
@@ -563,10 +552,6 @@ private lemma inverseImage_hasLeftCalculusOfFractions (hW : W.IsSaturated)
     apply E.ι.map_injective
     simpa using hft
 
-omit [HasShift C ℤ] [Preadditive C] [HasShift H ℤ] [Preadditive H] [HasZeroObject C]
-  [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C] [HasZeroObject H]
-  [∀ (n : ℤ), (shiftFunctor H n).Additive] [Pretriangulated H] [F.CommShift ℤ] [F.IsTriangulated]
-  [W.IsCompatibleWithTriangulation] in
 /-- **Stacks 05SE(5)**, first half: `S_ℰ` has a calculus of right fractions. Dually to
 `inverseImage_hasLeftCalculusOfFractions`, the object produced maps into an object
 of `ℰ` by a morphism of `S`, so part (3) puts it in `ℰ`. -/
@@ -591,10 +576,6 @@ private lemma inverseImage_hasRightCalculusOfFractions (hW : W.IsSaturated)
     apply E.ι.map_injective
     simpa using hft
 
-omit [HasShift C ℤ] [Preadditive C] [HasShift H ℤ] [Preadditive H] [HasZeroObject C]
-  [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C] [HasZeroObject H]
-  [∀ (n : ℤ), (shiftFunctor H n).Additive] [Pretriangulated H] [F.CommShift ℤ] [F.IsTriangulated]
-  [W.IsCompatibleWithTriangulation] in
 /-- **Stacks 05SE(5)**: `S_ℰ` is a saturated multiplicative system in `ℰ`. Saturation (MS4) is
 `W`'s, the two calculi of fractions are
 `inverseImage_hasLeftCalculusOfFractions` and
@@ -727,22 +708,18 @@ variable {C : Type u₁} [Category.{v₁} C] [HasShift C ℤ] (W : MorphismPrope
   [W.IsMultiplicative] [W.IsCompatibleWithShift ℤ]
 
 
-omit [W.IsMultiplicative] in
 @[local simp]
 private lemma shiftUnder_obj_right (n : ℤ) (X : C) (s : W.Under ⊤ X) :
     ((underShift W X n).obj s).right = s.right⟦n⟧ := rfl
 
-omit [W.IsMultiplicative] in
 @[local simp]
 private lemma shiftUnder_obj_hom (n : ℤ) (X : C) (s : W.Under ⊤ X) :
     ((underShift W X n).obj s).hom = s.hom⟦n⟧' := rfl
 
-omit [W.IsMultiplicative] in
 @[local simp]
 private lemma shiftUnder_map_right (n : ℤ) (X : C) {s t : W.Under ⊤ X} (u : s ⟶ t) :
     ((underShift W X n).map u).right = u.right⟦n⟧' := rfl
 
-omit [W.IsMultiplicative] in
 /-- The shift on index categories is faithful, because the shift of `C` is. -/
 private lemma faithful_shiftUnder (n : ℤ) (X : C) : (underShift W X n).Faithful where
   map_injective {s t} u v h := by
@@ -785,8 +762,6 @@ variable {C : Type u₁} [Category.{v₁} C] [HasShift C ℤ] {H : Type u₂} [C
   [HasShift H ℤ] (F : C ⥤ H) [F.CommShift ℤ] (W : MorphismProperty C) [W.IsMultiplicative]
   [W.IsCompatibleWithShift ℤ]
 
-omit [HasShift C ℤ] [HasShift H ℤ] [F.CommShift ℤ] [W.IsMultiplicative]
-  [W.IsCompatibleWithShift ℤ] in
 /-- A transition morphism of the ind-object is `F` of its component in `C`. -/
 private lemma indDiagram_map {X : C} {s t : W.Under ⊤ X} (u : s ⟶ t) :
     (DerivedFunctorValues.indDiagram F W X).map u = F.map u.right := rfl
@@ -902,14 +877,12 @@ variable {C : Type u₁} [Category.{v₁} C] [HasShift C ℤ] {H : Type u₂} [C
   [HasShift H ℤ] (F : C ⥤ H) [F.CommShift ℤ] (W : MorphismProperty C)
   [W.IsCompatibleWithShift ℤ] [W.HasLeftCalculusOfFractions]
 
-omit [HasShift C ℤ] [HasShift H ℤ] [F.CommShift ℤ] in
 /-- `F` of the inverse and then of the forward component of an isomorphism of endofunctors cancels
 in front of any tail. -/
 private lemma map_inv_app_map_hom_app_comp {G G' : C ⥤ C} (e : G ≅ G') (X : C) {V : H}
     (w : F.obj (G'.obj X) ⟶ V) : F.map (e.inv.app X) ≫ F.map (e.hom.app X) ≫ w = w := by
   rw [← Category.assoc, ← F.map_comp, Iso.inv_hom_id_app, F.map_id, Category.id_comp]
 
-omit [HasShift C ℤ] [HasShift H ℤ] [F.CommShift ℤ] [W.IsCompatibleWithShift ℤ] in
 /-- One square per index suffices in the characterisation of Stacks 05SA: for a fixed index of
 `X/W` the composite `F(X') ⟶ F(Y') ⟶ d.pt` does not depend on the chosen square, by
 `map_comp_ι_app_eq`. -/
@@ -1042,8 +1015,6 @@ private noncomputable def shiftComparison (hW : W.IsSaturated) (n : ℤ) (X : E.
     (isRightDerivedValueAt_valueCocone F W E hE (X⟦n⟧))
     (shiftCocone F W (isomorphisms_le_of_isSaturated hW) n (valueCocone F W E hE X))).choose
 
-omit [Preadditive H] [HasZeroObject H] [∀ (n : ℤ), (shiftFunctor H n).Additive] [Pretriangulated H]
-  [F.IsTriangulated] [E.IsClosedUnderIsomorphisms] in
 private lemma isDerivedMap_shiftComparison (hW : W.IsSaturated) (n : ℤ) (X : E.FullSubcategory) :
     IsDerivedMap (c := valueCocone F W E hE (X⟦n⟧))
       (d := shiftCocone F W (isomorphisms_le_of_isSaturated hW) n (valueCocone F W E hE X))
@@ -1052,8 +1023,6 @@ private lemma isDerivedMap_shiftComparison (hW : W.IsSaturated) (n : ℤ) (X : E
     (isRightDerivedValueAt_valueCocone F W E hE (X⟦n⟧))
     (shiftCocone F W (isomorphisms_le_of_isSaturated hW) n (valueCocone F W E hE X))).choose_spec
 
-omit [Preadditive H] [HasZeroObject H] [∀ (n : ℤ), (shiftFunctor H n).Additive] [Pretriangulated H]
-  [F.IsTriangulated] [E.IsClosedUnderIsomorphisms] in
 /-- The comparison morphism is an isomorphism: it is the map of Stacks 05SA along a morphism of
 `W`, so this is the second half of Stacks 05SB. -/
 private lemma isIso_shiftComparison (hW : W.IsSaturated) (n : ℤ) (X : E.FullSubcategory) :
@@ -1084,8 +1053,6 @@ private noncomputable def shiftIso (hW : W.IsSaturated) (n : ℤ) :
           (isDerivedMap_derivedMap F W E hE f))
         (by simpa using E.ι.commShiftIso_hom_naturality f n))
 
-omit [Preadditive H] [HasZeroObject H] [∀ (n : ℤ), (shiftFunctor H n).Additive] [Pretriangulated H]
-  [F.IsTriangulated] [E.IsClosedUnderIsomorphisms] in
 @[local simp]
 private lemma shiftIso_hom_app (hW : W.IsSaturated) (n : ℤ) (X : E.FullSubcategory) :
     (shiftIso F W E hE hW n).hom.app X = shiftComparison F W E hE hW n X := rfl
@@ -1123,7 +1090,6 @@ private noncomputable def rightDerivedCommShift (hW : W.IsSaturated) :
     rw [E.ι.commShiftIso_add a b, Functor.CommShift.isoAdd_hom_app]
     rfl
 
-omit [E.IsClosedUnderIsomorphisms] in
 /-- **Stacks 05SE(2)**: `RF : ℰ ⥤ 𝒟'` is exact. This is the last conjunct of Stacks 05SC applied
 to the image of a distinguished triangle of `ℰ` in `𝒟`, at the chosen values: the three morphisms
 it produces are the maps of Stacks 05SA along the three morphisms of the triangle, hence, by

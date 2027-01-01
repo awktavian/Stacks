@@ -106,7 +106,7 @@ theorem isIso_map_lift_mapCone {A : Type u₁} [Category.{v₁} A] {D : Type u�
       (IsLimit.conePointUniqueUpToIso h2 h1).hom := by
     refine h1.hom_ext fun j => ?_
     rw [IsLimit.conePointUniqueUpToIso_hom_comp]
-    change G.map ((limit.isLimit (K ⋙ F)).lift (F.mapCone c)) ≫
+    show G.map ((limit.isLimit (K ⋙ F)).lift (F.mapCone c)) ≫
       G.map ((limit.cone (K ⋙ F)).π.app j) = _
     rw [← Functor.map_comp, (limit.isLimit (K ⋙ F)).fac]
     rfl
@@ -217,22 +217,22 @@ theorem smallProetaleMorphism_inverseImage_preservesLimits_of_isClosedImmersion 
       ((smallProetaleMorphism B Z X i).inverseImage.mapCone c)) := by
     refine isIso_of_bijective_of_coversTop hU _ fun Y W q => ?_
     refine bijective_app_of_isIso_smallProetaleRestrict B Z
-      ((smallProetaleBaseChange B Z X i).obj Y.val) _ ?_ q
-    have : IsAffine (Y.val.obj.left).obj := Y.property
-    obtain ⟨_, _⟩ := isClosedImmersion_and_isAffine_pullback B i Y.val.obj.hom
-    have := preservesLimits_smallProetaleRestrict B Y.val.obj.hom Y.val.property
+      ((smallProetaleBaseChange B Z X i).obj Y.1) _ ?_ q
+    have : IsAffine (Y.1.obj.left).obj := Y.2
+    obtain ⟨_, _⟩ := isClosedImmersion_and_isAffine_pullback B i Y.1.obj.hom
+    have := preservesLimits_smallProetaleRestrict B Y.1.obj.hom Y.1.property
     have := preservesLimits_smallProetaleRestrict B
-      ((smallProetaleBaseChange B Z X i).obj Y.val).obj.hom
-      ((smallProetaleBaseChange B Z X i).obj Y.val).property
+      ((smallProetaleBaseChange B Z X i).obj Y.1).obj.hom
+      ((smallProetaleBaseChange B Z X i).obj Y.1).property
     let m := smallProetaleBaseChangeCounitMate B
-      ((smallProetaleBaseChange B Z X i).obj Y.val).obj.hom (pullback.fst Y.val.obj.hom i) i
-      Y.val.obj.hom Y.val.property ((smallProetaleBaseChange B Z X i).obj Y.val).property
-      (isPullback_smallProetaleBaseChange B Z X i Y.val)
+      ((smallProetaleBaseChange B Z X i).obj Y.1).obj.hom (pullback.fst Y.1.obj.hom i) i
+      Y.1.obj.hom Y.1.property ((smallProetaleBaseChange B Z X i).obj Y.1).property
+      (isPullback_smallProetaleBaseChange B Z X i Y.1)
     have : IsIso m := isIso_smallProetaleBaseChangeCounitMate B _ _ _ _ _ _
-      (isPullback_smallProetaleBaseChange B Z X i Y.val)
-    have : (smallProetaleMorphism B ((smallProetaleBaseChange B Z X i).obj Y.val).obj.left
-        Y.val.obj.left (pullback.fst Y.val.obj.hom i)).inverseImage.IsRightAdjoint :=
-      isRightAdjoint_smallProetaleMorphism_inverseImage B (pullback.fst Y.val.obj.hom i)
+      (isPullback_smallProetaleBaseChange B Z X i Y.1)
+    have : (smallProetaleMorphism B ((smallProetaleBaseChange B Z X i).obj Y.1).obj.left
+        Y.1.obj.left (pullback.fst Y.1.obj.hom i)).inverseImage.IsRightAdjoint :=
+      isRightAdjoint_smallProetaleMorphism_inverseImage B (pullback.fst Y.1.obj.hom i)
     have := preservesLimitsOfShape_of_natIso (J := J) (asIso m)
     exact isIso_map_lift_mapCone _ _ hc
   exact ⟨IsLimit.ofPointIso

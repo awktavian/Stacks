@@ -96,10 +96,10 @@ theorem preservesProducts_of_comp_of_essSurj
   have : IsIso (piComparison F (fun j => L.obj (Y j))) :=
     IsIso.of_isIso_comp_left (F.map (piComparison L Y)) _
   have hi : IsIso (Limits.Pi.map (fun j => (e j).hom)) := by
-    change IsIso (Limits.Pi.mapIso e).hom
+    show IsIso (Limits.Pi.mapIso e).hom
     infer_instance
   have hj : IsIso (Limits.Pi.map (fun j => F.map (e j).hom)) := by
-    change IsIso (Limits.Pi.mapIso (fun j => F.mapIso (e j))).hom
+    show IsIso (Limits.Pi.mapIso (fun j => F.mapIso (e j))).hom
     infer_instance
   have hc : IsIso (F.map (Limits.Pi.map (fun j => (e j).hom)) ≫ piComparison F X) := by
     rw [← Stacks.DerivedProducts.piComparison_naturality]
@@ -179,7 +179,7 @@ private theorem jointlyReflectsIsomorphisms_mapDerivedCategory
       intro i
       have hi : IsIso (((F i).mapDerivedCategory ⋙
           DerivedCategory.homologyFunctor (D i) n).map g) := by
-        change IsIso ((DerivedCategory.homologyFunctor (D i) n).map
+        show IsIso ((DerivedCategory.homologyFunctor (D i) n).map
           ((F i).mapDerivedCategory.map g))
         infer_instance
       exact (NatIso.isIso_map_iff (e i) g).mp hi
@@ -276,7 +276,7 @@ private noncomputable def overEvaluationMapDerivedCategoryIsoOfSliceSheafify
   letI : (F ⋙ G).Additive := inferInstance
   let e : F ⋙ G ≅ SheafOfModules.evaluation.{max u v} R (op V.left) :=
     overEvaluationIso R U V
-  exact CategoryTheory.Functor.mapDerivedCategoryCompIso F G ≪≫
+  exact CategoryTheory.Functor.mapDerivedCategoryCompIso (Iso.refl (F ⋙ G)) ≪≫
     @CategoryTheory.Functor.mapDerivedCategoryCongr
       (SheafOfModules.{max u v} R) _ _ _
       (ModuleCat.{max u v} ((R.over U).obj.obj (op V))) _ _ _
@@ -293,7 +293,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 private lemma terminalSectionToEnd_one :
     Stacks.SheafOfModules.terminalSectionToEnd.{v, u, max u v, max u v} R T hT 1 = 1 := by
   ext M V x
-  change (ConcreteCategory.hom (R.obj.map (hT.from (unop V)).op) 1) • x = x
+  show (ConcreteCategory.hom (R.obj.map (hT.from (unop V)).op) 1) • x = x
   rw [map_one, one_smul]
 
 /-- Multiplication by a product of sections over a terminal object composes the two
@@ -303,7 +303,7 @@ private lemma terminalSectionToEnd_mul (f g : R.obj.obj (op T)) :
       Stacks.SheafOfModules.terminalSectionToEnd.{v, u, max u v, max u v} R T hT f *
         Stacks.SheafOfModules.terminalSectionToEnd.{v, u, max u v, max u v} R T hT g := by
   ext M V x
-  change (ConcreteCategory.hom (R.obj.map (hT.from (unop V)).op) (f * g)) • x =
+  show (ConcreteCategory.hom (R.obj.map (hT.from (unop V)).op) (f * g)) • x =
     (ConcreteCategory.hom (R.obj.map (hT.from (unop V)).op) f) •
       (ConcreteCategory.hom (R.obj.map (hT.from (unop V)).op) g) • x
   rw [map_mul, mul_smul]
@@ -312,7 +312,7 @@ private lemma terminalSectionToEnd_mul (f g : R.obj.obj (op T)) :
 private lemma terminalSectionToEnd_zero :
     Stacks.SheafOfModules.terminalSectionToEnd.{v, u, max u v, max u v} R T hT 0 = 0 := by
   ext M V x
-  change (ConcreteCategory.hom (R.obj.map (hT.from (unop V)).op) 0) • x = 0
+  show (ConcreteCategory.hom (R.obj.map (hT.from (unop V)).op) 0) • x = 0
   rw [map_zero, zero_smul]
 
 /-- Multiplication by a sum of sections over a terminal object is the sum of the two
@@ -322,7 +322,7 @@ private lemma terminalSectionToEnd_add (f g : R.obj.obj (op T)) :
       Stacks.SheafOfModules.terminalSectionToEnd.{v, u, max u v, max u v} R T hT f +
         Stacks.SheafOfModules.terminalSectionToEnd.{v, u, max u v, max u v} R T hT g := by
   ext M V x
-  change (ConcreteCategory.hom (R.obj.map (hT.from (unop V)).op) (f + g)) • x =
+  show (ConcreteCategory.hom (R.obj.map (hT.from (unop V)).op) (f + g)) • x =
     (ConcreteCategory.hom (R.obj.map (hT.from (unop V)).op) f) • x +
       (ConcreteCategory.hom (R.obj.map (hT.from (unop V)).op) g) • x
   rw [map_add, add_smul]
@@ -358,9 +358,9 @@ private theorem terminalScalarHom_evaluation
     ((((SheafOfModules.evaluation (R.over U) (op V)).map
       ((terminalScalarHom R U f).app M)).hom) x) =
       ((R.over U).obj.map (Over.mkIdTerminal.from V).op f) • x := by
-  change ((((SheafOfModules.evaluation (R.over U) (op V)).map
+  show ((((SheafOfModules.evaluation (R.over U) (op V)).map
       ((Stacks.SheafOfModules.terminalSectionToEnd (R.over U) (Over.mk (𝟙 U))
-        Over.mkIdTerminal f).asHom.app M)).hom) x) = _
+        Over.mkIdTerminal f).app M)).hom) x) = _
   exact Stacks.SheafOfModules.terminalSectionToEnd_apply (R.over U) (Over.mk (𝟙 U))
     Over.mkIdTerminal f M (op V) x
 
@@ -388,10 +388,10 @@ private theorem overEvaluation_linear
   let B := (R.over U).obj.obj (op V)
   let ρ : A →+* B := ((R.over U).obj.map (Over.mkIdTerminal.from V).op).hom
   let : IsMulCommutative A := by
-    change IsMulCommutative ((R.over U).obj.obj (op (Over.mk (𝟙 U))))
+    show IsMulCommutative ((R.over U).obj.obj (op (Over.mk (𝟙 U))))
     infer_instance
   let : IsMulCommutative B := by
-    change IsMulCommutative ((R.over U).obj.obj (op V))
+    show IsMulCommutative ((R.over U).obj.obj (op V))
     infer_instance
   let : CommSemiring A := inferInstance
   let : CommSemiring B := inferInstance
@@ -400,14 +400,14 @@ private theorem overEvaluation_linear
   let : Linear A (SheafOfModules.{max u v} (R.over U)) :=
     Linear.ofRingMorphism (terminalScalarHom R U)
   let E := SheafOfModules.evaluation (R.over U) (op V)
-  change Functor.Linear A E
+  show Functor.Linear A E
   exact ⟨fun {M N} g a => by
     ext x
-    change ((E.map (((terminalScalarHom R U a).app M) ≫ g)).hom x) = _
+    show ((E.map (((terminalScalarHom R U a).app M) ≫ g)).hom x) = _
     rw [Functor.map_comp]
-    change (E.map g).hom ((E.map ((terminalScalarHom R U a).app M)).hom x) = _
+    show (E.map g).hom ((E.map ((terminalScalarHom R U a).app M)).hom x) = _
     rw [terminalScalarHom_evaluation R U a M V x]
-    change (E.map g).hom (ρ a • x) =
+    show (E.map g).hom (ρ a • x) =
       ρ a • (E.map g).hom x
     exact map_smul _ _ _⟩
 
@@ -420,7 +420,7 @@ private theorem evaluationFamily_jointlyReflectsIsomorphisms_of_weaklyContractib
     (h : Stacks.WeaklyContractible.WeaklyContractibleObjectsSituation.{w, v, u, max u v} C J) :
     JointlyReflectIsomorphisms
       (fun V : {U : C // h.B U} =>
-        SheafOfModules.evaluation.{max u v} R (op V.val)) := by
+        SheafOfModules.evaluation.{max u v} R (op V.1)) := by
   let : Abelian (SheafOfModules.{max u v} R) := SheafOfModules.instAbelian R
   let : HasZeroObject (SheafOfModules.{max u v} R) := by infer_instance
   let : Balanced (SheafOfModules.{max u v} R) := by infer_instance
@@ -437,7 +437,7 @@ private theorem evaluationFamily_jointlyReflectsIsomorphisms_of_weaklyContractib
     let : IsIso (E.map g) := hg ⟨V, hV⟩
     have hinj : Function.Injective (E.map g).hom :=
       (ModuleCat.mono_iff_injective _).1 inferInstance
-    change Function.Exact (E.map (0 : 0 ⟶ M)).hom (E.map g).hom
+    show Function.Exact (E.map (0 : 0 ⟶ M)).hom (E.map g).hom
     intro x
     constructor
     · intro hx
@@ -459,7 +459,7 @@ private theorem evaluationFamily_jointlyReflectsIsomorphisms_of_weaklyContractib
     let : IsIso (E.map g) := hg ⟨V, hV⟩
     have hsurj : Function.Surjective (E.map g).hom :=
       (ModuleCat.epi_iff_surjective _).1 inferInstance
-    change Function.Exact (E.map g).hom (E.map (0 : N ⟶ 0)).hom
+    show Function.Exact (E.map g).hom (E.map (0 : N ⟶ 0)).hom
     intro z
     let z' : E.obj N := z
     constructor
@@ -498,7 +498,7 @@ theorem evaluation_preservesFiniteColimits_of_weaklyContractibleObjectsSituation
       (Stacks.WeaklyContractible.exact_iff_exact_sections_of_weaklyContractibleObjectsSituation
         J (h.withRing R) S).1 hS (U := U) hU
     apply (ShortComplex.ShortExact.moduleCat_exact_iff_function_exact (S.map E)).2
-    change Function.Exact (S.f.val.app (op U)).hom (S.g.val.app (op U)).hom
+    show Function.Exact (S.f.val.app (op U)).hom (S.g.val.app (op U)).hom
     exact hsec
   have hFinite : PreservesFiniteLimits E ∧ PreservesFiniteColimits E :=
     ((Functor.exact_tfae E).out 2 4).mp hExact
@@ -550,16 +550,16 @@ private theorem overFunctor_preservesFiniteColimits_of_slicedObjectsSituation
   let : Abelian (SheafOfModules.{max u v} (R.over U)) := SheafOfModules.instAbelian _
   let hOver := h.over U (R.over U)
   let E := fun V : {V : Over U // hOver.B V} =>
-    SheafOfModules.evaluation (R.over U) (op V.val)
+    SheafOfModules.evaluation (R.over U) (op V.1)
   let : ∀ V, PreservesFiniteColimits (E V) := fun V =>
     evaluation_preservesFiniteColimits_of_weaklyContractibleObjectsSituation (R.over U) hOver
-      V.val V.property
+      V.1 V.2
   let : ∀ V, PreservesFiniteColimits (SheafOfModules.overFunctor.{max u v} R U ⋙ E V) :=
     fun V => by
-      change PreservesFiniteColimits (SheafOfModules.evaluation R (op V.val.left))
+      show PreservesFiniteColimits (SheafOfModules.evaluation R (op V.1.left))
       exact evaluation_preservesFiniteColimits_of_weaklyContractibleObjectsSituation R
         h.toWeaklyContractibleObjectsSituation
-        V.val.left V.property
+        V.1.left V.2
   exact preservesFiniteColimits_of_jointlyReflects (SheafOfModules.overFunctor.{max u v} R U) E
     (evaluationFamily_jointlyReflectsIsomorphisms_of_weaklyContractibleObjectsSituation
       (R.over U) hOver)
@@ -588,7 +588,7 @@ private theorem overFunctor_preservesFiniteLimits_of_slicedObjectsSituation
     apply (Stacks.WeaklyContractible.exact_iff_exact_sections_of_weaklyContractibleObjectsSituation
       (J.over U) hOver S').mpr
     intro V hV
-    change Function.Exact (complex.f.val.app (op V.left))
+    show Function.Exact (complex.f.val.app (op V.left))
       (complex.g.val.app (op V.left))
     exact (Stacks.WeaklyContractible.exact_iff_exact_sections_of_weaklyContractibleObjectsSituation
       J (h.withRing R) complex).mp hExact hV
@@ -626,7 +626,7 @@ private theorem derivedCategory_smul_eq
     apply CatCenter.ext_of_localization DerivedCategory.Q
       (HomologicalComplex.quasiIso C (ComplexShape.up ℤ))
     intro complex
-    change a • 𝟙 (DerivedCategory.Q.obj complex) =
+    show a • 𝟙 (DerivedCategory.Q.obj complex) =
       b • 𝟙 (DerivedCategory.Q.obj complex)
     calc
       a • 𝟙 (DerivedCategory.Q.obj complex) =
@@ -639,9 +639,8 @@ private theorem derivedCategory_smul_eq
         exact hsmul _
       _ = b • 𝟙 (DerivedCategory.Q.obj complex) := by
         rw [Functor.Linear.map_smul, CategoryTheory.Functor.map_id]
-  have h := congrArg (fun s : CatCenter (DerivedCategory C) => s.app Y ≫ g) hcenter
-  change (a • 𝟙 Y) ≫ g = (b • 𝟙 Y) ≫ g at h
-  simpa only [Linear.smul_comp, Category.id_comp] using h
+  simpa only [Linear.toCatCenter_apply_app, Linear.smul_comp, Category.id_comp] using
+    congrArg (fun s : CatCenter (DerivedCategory C) => s.app Y ≫ g) hcenter
 
 /-- Derived completeness of an object of the derived category at two scalars acting by the same
 endomorphisms of the abelian category is equivalent. -/
@@ -707,7 +706,7 @@ public theorem isDerivedComplete_iff_derivedSections_of_slicedObjectsSituation
   · intro hCompleteAll U hU
     let R := (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op U)
     let : IsMulCommutative R := by
-      change IsMulCommutative (X.O.obj.obj (op U))
+      show IsMulCommutative (X.O.obj.obj (op U))
       infer_instance
     let : CommSemiring R := inferInstance
     let E := SheafOfModules.evaluation
@@ -736,12 +735,12 @@ public theorem isDerivedComplete_iff_derivedSections_of_slicedObjectsSituation
       RingedSite.wEqualsLocallyBijectiveAddCommGroup (X.J.over U)
     let hOver := h.over U ROver
     let : ∀ V : (Over U)ᵒᵖ, IsMulCommutative (ROver.obj.obj V) := fun V => by
-      change IsMulCommutative (X.O.obj.obj (op V.unop.left))
+      show IsMulCommutative (X.O.obj.obj (op V.unop.left))
       infer_instance
     let terminal : Over U := Over.mk (𝟙 U)
     let : ∀ W : (Over terminal)ᵒᵖ,
         IsMulCommutative ((ROver.over terminal).obj.obj W) := fun W => by
-      change IsMulCommutative (ROver.obj.obj (op W.unop.left))
+      show IsMulCommutative (ROver.obj.obj (op W.unop.left))
       infer_instance
     let : Linear (CatCenter A) A :=
       Linear.ofRingMorphism (RingHom.id (CatCenter A))
@@ -768,43 +767,42 @@ public theorem isDerivedComplete_iff_derivedSections_of_slicedObjectsSituation
       exactProducts_sheafOfModules_of_weaklyContractibleObjectsSituation ROver hOver
     let hJoint : JointlyReflectIsomorphisms
         (fun V : {V : Over U // hOver.B V} =>
-          SheafOfModules.evaluation.{max u v} ROver (op V.val)) :=
+          SheafOfModules.evaluation.{max u v} ROver (op V.1)) :=
       evaluationFamily_jointlyReflectsIsomorphisms_of_weaklyContractibleObjectsSituation ROver hOver
     let Eval := fun V : {V : Over U // hOver.B V} =>
-      SheafOfModules.evaluation.{max u v} ROver (op V.val)
+      SheafOfModules.evaluation.{max u v} ROver (op V.1)
     let : ∀ V : {V : Over U // hOver.B V},
-        Algebra R (ROver.obj.obj (op V.val)) := fun V => by
-      let ρ : R →+* ROver.obj.obj (op V.val) :=
-        (ROver.obj.map (Over.mkIdTerminal.from V.val).op).hom
+        Algebra R (ROver.obj.obj (op V.1)) := fun V => by
+      let ρ : R →+* ROver.obj.obj (op V.1) :=
+        (ROver.obj.map (Over.mkIdTerminal.from V.1).op).hom
       exact ρ.toAlgebra
     let evaluationLinear : ∀ V : {V : Over U // hOver.B V}, Linear R
-        (ModuleCat.{max u v} (ROver.obj.obj (op V.val))) := fun V => by
-      let B := ROver.obj.obj (op V.val)
+        (ModuleCat.{max u v} (ROver.obj.obj (op V.1))) := fun V => by
+      let B := ROver.obj.obj (op V.1)
       let : CommSemiring B := inferInstance
       let ρ : R →+* B :=
-        (ROver.obj.map (Over.mkIdTerminal.from V.val).op).hom
+        (ROver.obj.map (Over.mkIdTerminal.from V.1).op).hom
       let : Algebra R B := ρ.toAlgebra
       exact @ModuleCat.Algebra.instLinear R (inferInstance : CommSemiring R) B
         (inferInstance : Ring B) (ρ.toAlgebra)
     let : ∀ V : {V : Over U // hOver.B V}, (Eval V).Additive :=
-      fun V => evaluation_additive ROver V.val
+      fun V => evaluation_additive ROver V.1
     let : ∀ V : {V : Over U // hOver.B V}, PreservesFiniteLimits (Eval V) :=
       fun V => inferInstance
     let : ∀ V : {V : Over U // hOver.B V}, PreservesFiniteColimits (Eval V) := fun V =>
-      evaluation_preservesFiniteColimits_of_weaklyContractibleObjectsSituation ROver hOver V.val
-        V.property
+      evaluation_preservesFiniteColimits_of_weaklyContractibleObjectsSituation ROver hOver V.1 V.2
     let : ∀ V : {V : Over U // hOver.B V}, Functor.Linear R (Eval V) := fun V => by
-      change Functor.Linear R
+      show Functor.Linear R
         (SheafOfModules.evaluation
-          ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).over U) (op V.val))
-      exact overEvaluation_linear (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U V.val
+          ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).over U) (op V.1))
+      exact overEvaluation_linear (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U V.1
     let : ∀ V : {V : Over U // hOver.B V},
         PreservesLimitsOfShape (Discrete ℕ) (Eval V) := fun V => inferInstance
     let : ∀ V : {V : Over U // hOver.B V}, HasExactLimitsOfShape (Discrete ℕ)
-        (ModuleCat.{max u v} (ROver.obj.obj (op V.val))) := fun V =>
+        (ModuleCat.{max u v} (ROver.obj.obj (op V.1))) := fun V =>
       moduleCat_hasExactLimitsOfShape_discrete.{max u v} _ ℕ
     let : ∀ V : {V : Over U // hOver.B V}, HasProductsOfShape ℕ
-        (DerivedCategory (ModuleCat.{max u v} (ROver.obj.obj (op V.val)))) := fun V =>
+        (DerivedCategory (ModuleCat.{max u v} (ROver.obj.obj (op V.1)))) := fun V =>
       Stacks.DerivedProducts.hasProductsOfShape_derivedCategory
     let EV := fun V => (Eval V).mapDerivedCategory
     let : ∀ V : {V : Over U // hOver.B V},
@@ -846,7 +844,7 @@ public theorem isDerivedComplete_iff_derivedSections_of_slicedObjectsSituation
           terminalLinear ModuleCat.instLinear _ f f ?_ _).mp hAt
         intro M N map
         ext x
-        change (show R from ROver.obj.map (Over.mkIdTerminal.from terminal).op f) •
+        show (show R from ROver.obj.map (Over.mkIdTerminal.from terminal).op f) •
           map.hom x = f • map.hom x
         have hid : Over.mkIdTerminal.from terminal = 𝟙 terminal :=
           Over.mkIdTerminal.hom_ext _ _
@@ -877,10 +875,10 @@ public theorem isDerivedComplete_iff_derivedSections_of_slicedObjectsSituation
     refine ⟨inferInstance, inferInstance, inferInstance, inferInstance, ?_⟩
     let R := (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op U)
     let : IsMulCommutative R := by
-      change IsMulCommutative (X.O.obj.obj (op U))
+      show IsMulCommutative (X.O.obj.obj (op U))
       infer_instance
     let : ∀ V : (Over U)ᵒᵖ, IsMulCommutative (ROver.obj.obj V) := fun V => by
-      change IsMulCommutative (X.O.obj.obj (op V.unop.left))
+      show IsMulCommutative (X.O.obj.obj (op V.unop.left))
       infer_instance
     let φ := terminalScalarHom (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U
     let : Linear (CatCenter A) A := Linear.ofRingMorphism (RingHom.id (CatCenter A))
@@ -891,27 +889,26 @@ public theorem isDerivedComplete_iff_derivedSections_of_slicedObjectsSituation
     rw [← hφf]
     apply (isDerivedCompleteAt_derivedCategory_iff f (φ f) (fun _ => rfl) K').mp
     let Eval := fun V : {V : Over U // hOver.B V} =>
-      SheafOfModules.evaluation.{max u v} ROver (op V.val)
+      SheafOfModules.evaluation.{max u v} ROver (op V.1)
     let : ∀ V : {V : Over U // hOver.B V},
-        Algebra R (ROver.obj.obj (op V.val)) := fun V =>
-      (ROver.obj.map (Over.mkIdTerminal.from V.val).op).hom.toAlgebra
+        Algebra R (ROver.obj.obj (op V.1)) := fun V =>
+      (ROver.obj.map (Over.mkIdTerminal.from V.1).op).hom.toAlgebra
     let : ∀ V : {V : Over U // hOver.B V}, Linear R
-        (ModuleCat.{max u v} (ROver.obj.obj (op V.val))) := fun V =>
+        (ModuleCat.{max u v} (ROver.obj.obj (op V.1))) := fun V =>
       ModuleCat.Algebra.instLinear
     let : ∀ V : {V : Over U // hOver.B V}, (Eval V).Additive :=
-      fun V => evaluation_additive ROver V.val
+      fun V => evaluation_additive ROver V.1
     let : ∀ V : {V : Over U // hOver.B V}, PreservesFiniteLimits (Eval V) :=
       fun V => inferInstance
     let : ∀ V : {V : Over U // hOver.B V}, PreservesFiniteColimits (Eval V) := fun V =>
-      evaluation_preservesFiniteColimits_of_weaklyContractibleObjectsSituation ROver hOver V.val
-        V.property
+      evaluation_preservesFiniteColimits_of_weaklyContractibleObjectsSituation ROver hOver V.1 V.2
     let : ∀ V : {V : Over U // hOver.B V}, Functor.Linear R (Eval V) := fun V =>
-      overEvaluation_linear (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U V.val
+      overEvaluation_linear (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U V.1
     let : ∀ V : {V : Over U // hOver.B V}, HasExactLimitsOfShape (Discrete ℕ)
-        (ModuleCat.{max u v} (ROver.obj.obj (op V.val))) := fun V =>
+        (ModuleCat.{max u v} (ROver.obj.obj (op V.1))) := fun V =>
       moduleCat_hasExactLimitsOfShape_discrete.{max u v} _ ℕ
     let : ∀ V : {V : Over U // hOver.B V}, HasProductsOfShape ℕ
-        (DerivedCategory (ModuleCat.{max u v} (ROver.obj.obj (op V.val)))) := fun V =>
+        (DerivedCategory (ModuleCat.{max u v} (ROver.obj.obj (op V.1)))) := fun V =>
       Stacks.DerivedProducts.hasProductsOfShape_derivedCategory
     let EV := fun V => (Eval V).mapDerivedCategory
     let : ∀ V : {V : Over U // hOver.B V},
@@ -923,28 +920,28 @@ public theorem isDerivedComplete_iff_derivedSections_of_slicedObjectsSituation
           ROver hOver)
     apply (isDerivedCompleteAt_iff_of_jointlyReflects EV hJointD).mpr
     intro V
-    obtain ⟨hAdd, hLim, hColim, hProd, hComplete⟩ := hSections V.val.left V.property
+    obtain ⟨hAdd, hLim, hColim, hProd, hComplete⟩ := hSections V.1.left V.2
     let E := SheafOfModules.evaluation
-      (Stacks.SheafOfModules.Tensor.ringSheaf X.O) (op V.val.left)
+      (Stacks.SheafOfModules.Tensor.ringSheaf X.O) (op V.1.left)
     let : E.Additive := hAdd
     let : PreservesFiniteLimits E := hLim
     let : PreservesFiniteColimits E := hColim
     let : HasProductsOfShape ℕ
-        (DerivedCategory (ModuleCat.{max u v} (ROver.obj.obj (op V.val)))) := hProd
-    let b := ROver.obj.map (Over.mkIdTerminal.from V.val).op f
-    have hb : b ∈ I.toSubmodule.obj (op V.val.left) := by
-      have hmem := I.toSubmodule.map_mem V.val.hom.op hf
-      change (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.map V.val.hom.op f ∈
-        I.toSubmodule.obj (op V.val.left) at hmem
-      change (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.map
-        ((Over.mkIdTerminal.from V.val).left).op f ∈ I.toSubmodule.obj (op V.val.left)
+        (DerivedCategory (ModuleCat.{max u v} (ROver.obj.obj (op V.1)))) := hProd
+    let b := ROver.obj.map (Over.mkIdTerminal.from V.1).op f
+    have hb : b ∈ I.toSubmodule.obj (op V.1.left) := by
+      have hmem := I.toSubmodule.map_mem V.1.hom.op hf
+      change (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.map V.1.hom.op f ∈
+        I.toSubmodule.obj (op V.1.left) at hmem
+      show (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.map
+        ((Over.mkIdTerminal.from V.1).left).op f ∈ I.toSubmodule.obj (op V.1.left)
       rw [Over.mkIdTerminal_from_left]
       exact hmem
     have hAt := hComplete b hb
-    let : Linear (ROver.obj.obj (op V.val))
-        (ModuleCat.{max u v} (ROver.obj.obj (op V.val))) := ModuleCat.instLinear
+    let : Linear (ROver.obj.obj (op V.1))
+        (ModuleCat.{max u v} (ROver.obj.obj (op V.1))) := ModuleCat.instLinear
     let e := overEvaluationMapDerivedCategoryIsoOfSliceSheafify
-      (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U V.val
+      (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U V.1
     have hAtSlice : IsDerivedCompleteAt ((EV V).obj K') b :=
       (DerivedCompleteRecurrence.isDerivedCompleteAt_iff_of_iso (e.app K) b).mpr hAt
     exact (isDerivedCompleteAt_derivedCategory_iff f b (fun _ => rfl) _).mpr hAtSlice
@@ -986,7 +983,7 @@ private theorem evaluationFamily_jointlyReflectsIsomorphisms
     (h : Stacks.WeaklyContractible.WeaklyContractibleTestingFamily C J) :
     JointlyReflectIsomorphisms
       (fun V : {U : C // h.B U} =>
-        SheafOfModules.evaluation.{max u v} R (op V.val)) :=
+        SheafOfModules.evaluation.{max u v} R (op V.1)) :=
   evaluationFamily_jointlyReflectsIsomorphisms_of_weaklyContractibleObjectsSituation R
     (Stacks.WeaklyContractible.SlicedObjectsSituation.of h R).toWeaklyContractibleObjectsSituation
 

@@ -53,7 +53,7 @@ theorem exists_nonempty_open_surjective_baseChange
   obtain ⟨V₀, hV₀, hηV₀, -⟩ :=
     exists_isAffineOpen_mem_and_subset (X := Y) (x := η) (U := ⊤) (by simp)
   have hxV₀ : x ∈ f ⁻¹ᵁ V₀ := by
-    change f x ∈ (V₀ : Set Y)
+    show f x ∈ (V₀ : Set Y)
     rwa [hxη]
   obtain ⟨U₀, hU₀, hxU₀, hU₀V₀⟩ :=
     exists_isAffineOpen_mem_and_subset (X := X) (x := x) (U := f ⁻¹ᵁ V₀) hxV₀
@@ -100,7 +100,7 @@ theorem exists_nonempty_open_surjective_baseChange
     rwa [hr', eq_comm] at hpt
   refine ⟨V, hV_nonempty, ⟨fun y => Set.mem_range.mp ?_⟩⟩
   rw [Scheme.Pullback.range_snd]
-  exact hV_range y.property
+  exact hV_range y.2
 
 end AlgebraicGeometry
 

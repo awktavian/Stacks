@@ -187,7 +187,7 @@ global sections is then a polynomial ring. -/
 theorem isRegular_coord {n : Type u} (W : Scheme.{u}) [IsAffine W] (i : n) :
     IsRegular (AffineSpace.coord W i) := by
   have : IsIso ((AffineSpace.isoOfIsAffine n W).inv.appTop) := by
-    change IsIso ((AffineSpace.isoOfIsAffine n W).inv.app ⊤)
+    show IsIso ((AffineSpace.isoOfIsAffine n W).inv.app ⊤)
     infer_instance
   refine isRegular_of_isIso_apply ((AffineSpace.isoOfIsAffine n W).inv.appTop) ?_
   rw [AffineSpace.isoOfIsAffine_inv_appTop_coord]
@@ -208,19 +208,19 @@ polynomial ring. -/
 theorem exists_affineOpens_isRegular_coord {n : Type u} (S : Scheme.{u}) (i : n)
     (w : 𝔸(n; S)) :
     ∃ V : (𝔸(n; S)).affineOpens, w ∈ (V : Set 𝔸(n; S)) ∧
-      IsRegular ((𝔸(n; S)).presheaf.map (homOfLE (le_top (a := V.val))).op
+      IsRegular ((𝔸(n; S)).presheaf.map (homOfLE (le_top (a := V.1))).op
         (AffineSpace.coord S i)) := by
   obtain ⟨W, hwW⟩ := Stacks.Divisors.exists_affineOpens_mem ((𝔸(n; S) ↘ S) w)
-  have : IsAffine W.val.toScheme := W.property
-  have : IsOpenImmersion (AffineSpace.map n W.val.ι) :=
+  have : IsAffine W.1.toScheme := W.2
+  have : IsOpenImmersion (AffineSpace.map n W.1.ι) :=
     MorphismProperty.IsStableUnderBaseChange.of_isPullback (P := @IsOpenImmersion)
-      (AffineSpace.isPullback_map W.val.ι).flip inferInstance
-  refine ⟨⟨AffineSpace.map n W.val.ι ''ᵁ ⊤,
+      (AffineSpace.isPullback_map W.1.ι).flip inferInstance
+  refine ⟨⟨AffineSpace.map n W.1.ι ''ᵁ ⊤,
     (isAffineOpen_top _).image_of_isOpenImmersion _⟩, ?_, ?_⟩
-  · change w ∈ (AffineSpace.map n W.val.ι) '' (⊤ : Set _)
+  · show w ∈ (AffineSpace.map n W.1.ι) '' (⊤ : Set _)
     rw [Set.top_eq_univ, Set.image_univ, range_affineSpaceMap, Scheme.Opens.range_ι]
     exact hwW
-  · refine isRegular_of_isIso_apply (((AffineSpace.map n W.val.ι).appIso ⊤).hom) ?_
+  · refine isRegular_of_isIso_apply (((AffineSpace.map n W.1.ι).appIso ⊤).hom) ?_
     rw [appIso_top_hom_map_le_top, AffineSpace.map_appTop_coord]
     exact isRegular_coord _ i
 
@@ -229,19 +229,19 @@ isomorphism of schemes. -/
 private theorem exists_affineOpens_isRegular_of_isIso {X Y : Scheme.{u}} (φ : X ⟶ Y) [IsIso φ]
     (t : Γ(Y, ⊤)) (x : X)
     (h : ∃ V : Y.affineOpens, φ x ∈ (V : Set Y) ∧
-      IsRegular (Y.presheaf.map (homOfLE (le_top (a := V.val))).op t)) :
+      IsRegular (Y.presheaf.map (homOfLE (le_top (a := V.1))).op t)) :
     ∃ V : X.affineOpens, x ∈ (V : Set X) ∧
-      IsRegular (X.presheaf.map (homOfLE (le_top (a := V.val))).op (φ.appTop t)) := by
+      IsRegular (X.presheaf.map (homOfLE (le_top (a := V.1))).op (φ.appTop t)) := by
   obtain ⟨V, hxV, hreg⟩ := h
-  refine ⟨⟨φ ⁻¹ᵁ V.val, V.property.preimage_of_isIso φ⟩, hxV, ?_⟩
+  refine ⟨⟨φ ⁻¹ᵁ V.1, V.2.preimage_of_isIso φ⟩, hxV, ?_⟩
   rw [map_le_top_appTop]
-  exact isRegular_of_iso (asIso (φ.app V.val)) hreg
+  exact isRegular_of_iso (asIso (φ.app V.1)) hreg
 
 /-- **Every point of `𝔸¹_S` has an affine neighbourhood on which `T` is a nonzerodivisor.** -/
 theorem exists_affineOpens_isRegular_affineCoordinate (S : Scheme.{u})
     (v : affineLineOver S) :
     ∃ V : (affineLineOver S).affineOpens, v ∈ (V : Set (affineLineOver S)) ∧
-      IsRegular ((affineLineOver S).presheaf.map (homOfLE (le_top (a := V.val))).op
+      IsRegular ((affineLineOver S).presheaf.map (homOfLE (le_top (a := V.1))).op
         (affineCoordinate S)) := by
   have h := exists_affineOpens_isRegular_of_isIso (affineLineToAffineSpace S)
     (AffineSpace.coord S PUnit.unit) v
@@ -273,16 +273,16 @@ theorem lineZeroDivisor_isEffectiveCartierDivisor (S : Scheme.{u}) :
   by_cases hp : p ∈ Set.range (affineChart S)
   · obtain ⟨v, rfl⟩ := hp
     obtain ⟨V, hvV, hreg⟩ := exists_affineOpens_isRegular_affineCoordinate S v
-    refine ⟨affineChart S ''ᵁ V.val, V.property.image_of_isOpenImmersion _, ⟨v, hvV, rfl⟩,
-      ((affineChart S).appIso V.val).inv
-        ((affineLineOver S).presheaf.map (homOfLE (le_top (a := V.val))).op
-          (affineCoordinate S)), isRegular_of_iso ((affineChart S).appIso V.val).symm hreg, ?_⟩
+    refine ⟨affineChart S ''ᵁ V.1, V.2.image_of_isOpenImmersion _, ⟨v, hvV, rfl⟩,
+      ((affineChart S).appIso V.1).inv
+        ((affineLineOver S).presheaf.map (homOfLE (le_top (a := V.1))).op
+          (affineCoordinate S)), isRegular_of_iso ((affineChart S).appIso V.1).symm hreg, ?_⟩
     have h1 := zeroDivisor_ideal_comap_affineChart S V
     rw [Scheme.IdealSheafData.ideal_comap_of_isOpenImmersion] at h1
-    have hsurj : Function.Surjective ((affineChart S).appIso V.val).inv.hom :=
+    have hsurj : Function.Surjective ((affineChart S).appIso V.1).inv.hom :=
       (ConcreteCategory.bijective_of_isIso _).2
     rw [← Ideal.map_comap_of_surjective _ hsurj
-      ((lineZeroDivisor S).ideal ⟨affineChart S ''ᵁ V.val, V.property.image_of_isOpenImmersion _⟩),
+      ((lineZeroDivisor S).ideal ⟨affineChart S ''ᵁ V.1, V.2.image_of_isOpenImmersion _⟩),
       h1, Ideal.map_span, Set.image_singleton]
   · refine Stacks.Divisors.exists_affineOpen_ideal_eq_span_of_notMem_support _ p
       (fun hps => hp ?_)

@@ -71,7 +71,7 @@ theorem preservesHigherDirectImages_locallyQuasicoherentFlatBaseChangeSheafRule_
 between algebraic stacks representable by affine schemes and `i > 0`, the higher direct image
 `Rⁱf_*ℱ` of a member `ℱ` of `LQCoh^fbc` is zero, hence a member. -/
 theorem preservedBy_locallyQuasicoherentFlatBaseChangeSheafRule_of_affine_of_pos
-    (X Y : BigFppfOver B S hS) (hX : IsAffine X.left.obj) (hY : IsAffine Y.left.obj)
+    (X Y : BigFppfOver B S hS) (hX : IsAffine X.left.1) (hY : IsAffine Y.left.1)
     (f : schemeStack.{u, t} B S hS X ⟶ schemeStack.{u, t} B S hS Y) (i : ℕ) (hi : 0 < i) :
     StackEtaleModuleRule.PreservedBy B S hS
       (locallyQuasicoherentFlatBaseChangeSheafRule B E h S hS) f i := by
@@ -92,7 +92,7 @@ theorem preservedBy_locallyQuasicoherentFlatBaseChangeSheafRule_of_affine_of_pos
 between algebraic stacks representable by affine schemes, `R⁰f_*ℱ = f_*ℱ` of a member `ℱ` of
 `LQCoh^fbc` is a member. -/
 theorem preservedBy_locallyQuasicoherentFlatBaseChangeSheafRule_of_affine_zero
-    (X Y : BigFppfOver B S hS) (hX : IsAffine X.left.obj) (hY : IsAffine Y.left.obj)
+    (X Y : BigFppfOver B S hS) (hX : IsAffine X.left.1) (hY : IsAffine Y.left.1)
     (f : schemeStack.{u, t} B S hS X ⟶ schemeStack.{u, t} B S hS Y) :
     StackEtaleModuleRule.PreservedBy B S hS
       (locallyQuasicoherentFlatBaseChangeSheafRule B E h S hS) f 0 := by

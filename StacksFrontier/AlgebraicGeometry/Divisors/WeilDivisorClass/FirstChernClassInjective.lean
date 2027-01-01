@@ -194,7 +194,7 @@ stalks are free of rank one, by `Stacks.Divisors.isTrivializedNear_of_isInvertib
 reflexive as modules over the local rings; that is condition (2) of Tag 0AY5. -/
 theorem isReflexive_of_isInvertible (L : X.Modules)
     [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] : IsReflexive L := by
-  have hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L := ‹_›
+  have hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L := ‹_›
   have : L.IsCoherent := Stacks.AlgebraicGeometry.CoherentKernel.isCoherent_of_isInvertible X L
   refine (isReflexive_iff_stalk_isReflexive_or_depth_two X L).2 fun x => Or.inl ?_
   obtain ⟨W, hxW, e, hb⟩ := Stacks.Divisors.isTrivializedNear_of_isInvertible L x
@@ -224,24 +224,24 @@ theorem exists_hom_of_mapsTo_stalkSpecializes [IsNormal X] (F G : X.Modules)
           ((genericPoint_spec X).specializes (Set.mem_univ x))))) :
     ∃ f : G ⟶ F, ∀ m, stalkMapOfHom f (genericPoint X) m = T m := by
   obtain ⟨e, he⟩ := (exists_lift_toReflexiveHull_iff_codimension_one X F G T).2 hT
-  have hiso : IsIso (toReflexiveHull F).val := hF
-  refine ⟨e ≫ inv (toReflexiveHull F).val, fun m => ?_⟩
-  have step1 : stalkMapOfHom (e ≫ inv (toReflexiveHull F).val) (genericPoint X) m
-      = stalkMapOfHom (inv (toReflexiveHull F).val) (genericPoint X)
+  have hiso : IsIso (toReflexiveHull F).1 := hF
+  refine ⟨e ≫ inv (toReflexiveHull F).1, fun m => ?_⟩
+  have step1 : stalkMapOfHom (e ≫ inv (toReflexiveHull F).1) (genericPoint X) m
+      = stalkMapOfHom (inv (toReflexiveHull F).1) (genericPoint X)
           (stalkMapOfHom e (genericPoint X) m) :=
-    stalkMapOfHom_comp_apply e (inv (toReflexiveHull F).val) (genericPoint X) m
-  have step2 : stalkMapOfHom (inv (toReflexiveHull F).val) (genericPoint X)
+    stalkMapOfHom_comp_apply e (inv (toReflexiveHull F).1) (genericPoint X) m
+  have step2 : stalkMapOfHom (inv (toReflexiveHull F).1) (genericPoint X)
         (stalkMapOfHom e (genericPoint X) m)
-      = stalkMapOfHom (inv (toReflexiveHull F).val) (genericPoint X)
-          (stalkMapOfHom (toReflexiveHull F).val (genericPoint X) (T m)) :=
+      = stalkMapOfHom (inv (toReflexiveHull F).1) (genericPoint X)
+          (stalkMapOfHom (toReflexiveHull F).1 (genericPoint X) (T m)) :=
     congrArg _ (he m)
-  have step3 : stalkMapOfHom (inv (toReflexiveHull F).val) (genericPoint X)
-        (stalkMapOfHom (toReflexiveHull F).val (genericPoint X) (T m))
-      = stalkMapOfHom ((toReflexiveHull F).val ≫ inv (toReflexiveHull F).val) (genericPoint X)
+  have step3 : stalkMapOfHom (inv (toReflexiveHull F).1) (genericPoint X)
+        (stalkMapOfHom (toReflexiveHull F).1 (genericPoint X) (T m))
+      = stalkMapOfHom ((toReflexiveHull F).1 ≫ inv (toReflexiveHull F).1) (genericPoint X)
           (T m) :=
-    (stalkMapOfHom_comp_apply (toReflexiveHull F).val (inv (toReflexiveHull F).val)
+    (stalkMapOfHom_comp_apply (toReflexiveHull F).1 (inv (toReflexiveHull F).1)
       (genericPoint X) (T m)).symm
-  have step4 : stalkMapOfHom ((toReflexiveHull F).val ≫ inv (toReflexiveHull F).val)
+  have step4 : stalkMapOfHom ((toReflexiveHull F).1 ≫ inv (toReflexiveHull F).1)
       (genericPoint X) (T m) = T m := by
     rw [IsIso.hom_inv_id]
     exact stalkMapOfHom_id_apply F (genericPoint X) (T m)
@@ -318,7 +318,7 @@ theorem exists_isUnit_smul_stalkSpecializes_eq [IsNormal X] (s : MeromorphicSect
             algebraMap (X.presheaf.stalk Z.genericPoint) X.functionField u •
               L.presheaf.stalkSpecializes
                 ((genericPoint_spec X).specializes (Set.mem_univ Z.genericPoint)) m := by
-  obtain ⟨m, hm, a, ha⟩ := (orderOfVanishingMeromorphicData X L s hs Z).property.1
+  obtain ⟨m, hm, a, ha⟩ := (orderOfVanishingMeromorphicData X L s hs Z).2.1
   have hval : meromorphicGenericValue X L s =
       a • L.presheaf.stalkSpecializes
         ((genericPoint_spec X).specializes (Set.mem_univ Z.genericPoint)) m :=
@@ -326,7 +326,7 @@ theorem exists_isUnit_smul_stalkSpecializes_eq [IsNormal X] (s : MeromorphicSect
   have ha0 : a ≠ 0 := fun h0 =>
     meromorphicGenericValue_ne_zero X L s hs (by rw [hval, h0, zero_smul])
   have horda : orderOfVanishingMeromorphic X L s hs Z = X.ord a Z.genericPoint :=
-    (orderOfVanishingMeromorphicData X L s hs Z).property.2 m hm a ha
+    (orderOfVanishingMeromorphicData X L s hs Z).2.2 m hm a ha
   have hinv0 : c⁻¹ * a ≠ 0 := mul_ne_zero (inv_ne_zero hc) ha0
   have hsum : X.ord c Z.genericPoint + X.ord (c⁻¹ * a) Z.genericPoint =
       X.ord a Z.genericPoint := by
@@ -355,7 +355,7 @@ vector `v = f⁻¹ · s_η` is a stalk basis of `L_η`, and
 theorem nonempty_iso_unit_of_weilDivisorClassOfInvertibleSheaf_eq_zero [IsNormal X]
     (h : weilDivisorClassOfInvertibleSheaf X L = 0) :
     Nonempty (L ≅ Stacks.Divisors.structureModule X) := by
-  have hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L := ‹_›
+  have hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L := ‹_›
   have hLcoh : L.IsCoherent :=
     Stacks.AlgebraicGeometry.CoherentKernel.isCoherent_of_isInvertible X L
   have hOcoh : (Stacks.Divisors.structureModule X).IsCoherent :=
@@ -446,10 +446,10 @@ theorem nonempty_iso_unit_of_weilDivisorClassOfInvertibleSheaf_eq_zero [IsNormal
   refine ⟨⟨p, q, hom_ext_of_genericStalk X _ _ fun m => ?_,
     hom_ext_of_genericStalk X _ _ fun m => ?_⟩⟩
   · rw [stalkMapOfHom_comp_apply, hp, hq, stalkMapOfHom_id_apply]
-    change E (genericStructStalkEquiv X ((genericStructStalkEquiv X).symm (E.symm m))) = m
+    show E (genericStructStalkEquiv X ((genericStructStalkEquiv X).symm (E.symm m))) = m
     rw [LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]
   · rw [stalkMapOfHom_comp_apply, hq, hp, stalkMapOfHom_id_apply]
-    change (genericStructStalkEquiv X).symm (E.symm (E (genericStructStalkEquiv X m))) = m
+    show (genericStructStalkEquiv X).symm (E.symm (E (genericStructStalkEquiv X m))) = m
     rw [LinearEquiv.symm_apply_apply, LinearEquiv.symm_apply_apply]
 
 /-! ### Injectivity of the first Chern class -/

@@ -136,7 +136,7 @@ variable (D : CoherentSituation B S hS)
 at most that of the test scheme.** -/
 theorem exists_affine_presentation (hsep : IsSeparated B S hS D.f.hom) (T : SchemesOver D.Y)
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T.left)) :
-    ∃ P : Presentation B S hS (D.space T).obj (D.space T).property,
+    ∃ P : Presentation B S hS (D.space T).1 (D.space T).2,
       IsAffine ((BigFppfOver.toScheme B S hS).obj P.U) ∧
       IsAffine ((BigFppfOver.toScheme B S hS).obj P.R) ∧
       ((BigFppfOver.toScheme B S hS).obj P.U).size ≤
@@ -146,12 +146,11 @@ theorem exists_affine_presentation (hsep : IsSeparated B S hS D.f.hom) (T : Sche
   have sq := AlgebraicSpaces.isPullback_hom B S hS (isPullback_baseChangeSpace D.f T)
   have hqcT : IsQuasiCompactSpace B S hS (yoneda.obj T.left) :=
     isQuasiCompactSpace_yoneda_of_isAffine B S hS T.left hT
-  have hqc : IsQuasiCompactSpace B S hS (D.space T).obj :=
+  have hqc : IsQuasiCompactSpace B S hS (D.space T).1 :=
     isQuasiCompactSpace_of_isQuasiCompact B S hS (isAlgebraicSpace_yoneda B S hS T.left) hqcT
       (D.projection T).hom (IsQuasiCompact.of_isPullback B S hS sq D.finitePresentation.2.1)
   obtain ⟨U, φ, hUa, hsurj, het⟩ :=
-    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS _
-        (D.space T).property).1 hqc
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS _ (D.space T).2).1 hqc
   let P := bundledAtlasPresentation (D.space T) φ hsurj
     ((isEtale_iff_presheaf_of_yoneda B S hS φ).1 het)
   have hsepT : IsSeparated B S hS (D.projection T).hom := isSeparated_of_isPullback B S hS sq hsep
@@ -161,8 +160,7 @@ theorem exists_affine_presentation (hsep : IsSeparated B S hS D.f.hom) (T : Sche
   have hRa : IsAffine ((BigFppfOver.toScheme B S hS).obj P.R) :=
     IsAffine.of_isIso ((BigFppfOver.toScheme B S hS).map eR'.hom)
   have hφl : IsLocallyOfFiniteType B S hS (φ ≫ (D.projection T).hom) :=
-    isLocallyOfFiniteType_comp' B S hS φ _ (D.space T).property (isAlgebraicSpace_yoneda B S
-        hS T.left)
+    isLocallyOfFiniteType_comp' B S hS φ _ (D.space T).2 (isAlgebraicSpace_yoneda B S hS T.left)
       (isLocallyOfFiniteType_of_isEtale' B S hS φ het)
       ((isLocallyOfFiniteType_isStableUnderBaseChange B S hS).of_isPullback
         (isPullback_baseChangeSpace D.f T)
@@ -180,8 +178,8 @@ scheme `T` have at most `size T` isomorphism classes.** -/
 theorem exists_code_baseChange (hsep : IsSeparated B S hS D.f.hom) (T : SchemesOver D.Y)
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T.left)) :
     ∃ (ι : Type u) (_ : #ι ≤ ((BigFppfOver.toScheme B S hS).obj T.left).size)
-      (c : FinitePresentationModules (D.space T).obj (D.space T).property → ι),
-        ∀ M M', c M = c M' → Nonempty (M.val ≅ M'.val) := by
+      (c : FinitePresentationModules (D.space T).1 (D.space T).2 → ι),
+        ∀ M M', c M = c M' → Nonempty (M.1 ≅ M'.1) := by
   obtain ⟨P, hUa, hRa, hUs, hRs⟩ := D.exists_affine_presentation hsep T hT
   obtain ⟨ι, hι, c, hc⟩ := exists_code_of_presentation P hUa hRa
   refine ⟨ι, hι.trans (max_le (Scheme.aleph0_le_size _) (max_le ?_ ?_)), c, hc⟩
@@ -191,7 +189,7 @@ theorem exists_code_baseChange (hsep : IsSeparated B S hS D.f.hom) (T : SchemesO
 /-- Two objects of `Coh_{X/Y}` with the same test scheme and isomorphic modules are isomorphic in
 the fibre over that scheme. -/
 theorem nonempty_iso_fiber_of_iso {U : BigFppfOver B S hS} {T : SchemesOver D.Y}
-    {F F' : Modules.{u, u} B S hS (D.space T).obj (D.space T).property}
+    {F F' : Modules.{u, u} B S hS (D.space T).1 (D.space T).2}
     {q q' fp fp' fl fl' ps ps'} (hU : T.left = U) (hU' : T.left = U) (e : F ≅ F') :
     letI : Category.{u + 1} (CoherentObject D) := D.categoryData.category
     Nonempty ((Functor.Fiber.mk (p := coherentSiteProjection D.categoryData)
@@ -219,9 +217,9 @@ theorem nonempty_iso_fiber_of_iso {U : BigFppfOver B S hS} {T : SchemesOver D.Y}
 
 /-- The objects of `SchemesOver D.Y` with underlying object `U` are at most `#Y(U)`. -/
 private theorem mk_schemesOver_left_eq_le (U : BigFppfOver B S hS) :
-    #{T : SchemesOver D.Y // T.left = U} ≤ lift.{u + 1} #(D.Y.obj.obj (op U)) := by
-  have emb : {T : SchemesOver D.Y // T.left = U} ↪ D.Y.obj.obj (op U) := ⟨fun T => yonedaEquiv
-    (eqToHom (congrArg (fun V => yoneda.obj V) T.property.symm) ≫ T.val.hom.hom), by
+    #{T : SchemesOver D.Y // T.left = U} ≤ lift.{u + 1} #(D.Y.1.obj (op U)) := by
+  have emb : {T : SchemesOver D.Y // T.left = U} ↪ D.Y.1.obj (op U) := ⟨fun T => yonedaEquiv
+    (eqToHom (congrArg (fun V => yoneda.obj V) T.2.symm) ≫ T.1.hom.hom), by
       rintro ⟨T, hT⟩ ⟨T', hT'⟩ h
       obtain ⟨Tl, ⟨⟩, Th⟩ := T
       obtain ⟨Tl', ⟨⟩, Th'⟩ := T'
@@ -242,19 +240,18 @@ theorem mk_quotient_fiber_le (hsep : IsSeparated B S hS D.f.hom) (U : BigFppfOve
     (hU : IsAffine ((BigFppfOver.toScheme B S hS).obj U)) :
     letI : Category.{u + 1} (CoherentObject D) := D.categoryData.category
     #(Quotient (isIsomorphicSetoid ((coherentSiteProjection D.categoryData).Fiber U))) ≤
-      lift.{u + 1} (#(D.Y.obj.obj (op U)) * ((BigFppfOver.toScheme B S hS).obj U).size) := by
+      lift.{u + 1} (#(D.Y.1.obj (op U)) * ((BigFppfOver.toScheme B S hS).obj U).size) := by
   let : Category.{u + 1} (CoherentObject D) := D.categoryData.category
   classical
   let 𝒯 := {T : SchemesOver D.Y // T.left = U}
   have hcode : ∀ T : 𝒯, ∃ (ι : Type u) (_ : #ι ≤ ((BigFppfOver.toScheme B S hS).obj U).size)
-      (c : FinitePresentationModules (D.space T.val).obj (D.space T.val).property → ι),
-        ∀ M M', c M = c M' → Nonempty (M.val ≅ M'.val) := fun T => by
+      (c : FinitePresentationModules (D.space T.1).1 (D.space T.1).2 → ι),
+        ∀ M M', c M = c M' → Nonempty (M.1 ≅ M'.1) := fun T => by
     obtain ⟨T, rfl⟩ := T
     exact D.exists_code_baseChange hsep T hU
   choose ι hι c hc using hcode
   let code : (coherentSiteProjection D.categoryData).Fiber U → Σ T : 𝒯, ULift.{u + 1} (ι T) :=
-    fun a => ⟨⟨a.val.T, a.property⟩,
-        ⟨c ⟨a.val.T, a.property⟩ ⟨a.val.F, a.val.quasicoherent, a.val.finitePresentation⟩⟩⟩
+    fun a => ⟨⟨a.1.T, a.2⟩, ⟨c ⟨a.1.T, a.2⟩ ⟨a.1.F, a.1.quasicoherent, a.1.finitePresentation⟩⟩⟩
   have hinj : ∀ a b, code a = code b → Nonempty (a ≅ b) := by
     rintro ⟨⟨T, F, q, fp, fl, ps⟩, ha⟩ ⟨⟨T', F', q', fp', fl', ps'⟩, hb⟩ h
     obtain ⟨hT, hcd⟩ := Sigma.mk.inj_iff.mp h
@@ -262,7 +259,7 @@ theorem mk_quotient_fiber_le (hsep : IsSeparated B S hS D.f.hom) (U : BigFppfOve
     subst hTT
     obtain ⟨e⟩ := hc ⟨T, ha⟩ ⟨F, q, fp⟩ ⟨F', q', fp'⟩ (congrArg ULift.down (eq_of_heq hcd))
     exact D.nonempty_iso_fiber_of_iso ha hb e
-  have h𝒯 : #𝒯 ≤ lift.{u + 1} #(D.Y.obj.obj (op U)) := mk_schemesOver_left_eq_le D U
+  have h𝒯 : #𝒯 ≤ lift.{u + 1} #(D.Y.1.obj (op U)) := mk_schemesOver_left_eq_le D U
   have hsig : #(Σ T : 𝒯, ULift.{u + 1} (ι T)) ≤
       #𝒯 * lift.{u + 1} ((BigFppfOver.toScheme B S hS).obj U).size := by
     rw [mk_sigma]
@@ -276,9 +273,9 @@ theorem mk_quotient_fiber_le (hsep : IsSeparated B S hS D.f.hom) (U : BigFppfOve
   calc #(Quotient (isIsomorphicSetoid ((coherentSiteProjection D.categoryData).Fiber U)))
       ≤ #(Σ T : 𝒯, ULift.{u + 1} (ι T)) := mk_le_of_injective emb.injective
     _ ≤ #𝒯 * lift.{u + 1} ((BigFppfOver.toScheme B S hS).obj U).size := hsig
-    _ ≤ lift.{u + 1} #(D.Y.obj.obj (op U)) *
+    _ ≤ lift.{u + 1} #(D.Y.1.obj (op U)) *
           lift.{u + 1} ((BigFppfOver.toScheme B S hS).obj U).size := by gcongr
-    _ = lift.{u + 1} (#(D.Y.obj.obj (op U)) * ((BigFppfOver.toScheme B S hS).obj U).size) :=
+    _ = lift.{u + 1} (#(D.Y.1.obj (op U)) * ((BigFppfOver.toScheme B S hS).obj U).size) :=
         (lift_mul _ _).symm
 
 /-- **Axiom [-1] for `Coh_{X/Y}`, with `Y` represented by an object `V₀` of the site**, given an
@@ -290,7 +287,7 @@ theorem isSizeBounded_coherentCFG_of_le (hsep : IsSeparated B S hS D.f.hom)
     (V₀ : BigFppfOver B S hS) (hY : D.Y = (schemeSpaceFunctor B S hS).obj V₀)
     (T₀ : BigFppfOver B S hS)
     (hT₀ : (2 : Cardinal.{u}) ^ max S.size ((BigFppfOver.toScheme B S hS).obj V₀).size ≤
-      T₀.left.obj.size) :
+      T₀.left.1.size) :
     Stack.IsSizeBounded B S hS D.coherentCFG := by
   refine ⟨T₀, fun U k _ hk hft => ?_⟩
   let : Category.{u + 1} (CoherentObject D) := D.categoryData.category
@@ -315,8 +312,8 @@ theorem isSizeBounded_coherentCFG_of_le (hsep : IsSeparated B S hS D.f.hom)
     exact this.trans hUS
   have hmul : ∀ a b : Cardinal.{u}, a ≤ 2 ^ m → b ≤ 2 ^ m → a * b ≤ 2 ^ m := fun a b ha hb =>
     (mul_le_mul' ha hb).trans_eq (mul_eq_self hm2)
-  have hYU : #(D.Y.obj.obj (op U)) ≤ 2 ^ m := by
-    have h₁ : #(D.Y.obj.obj (op U)) ≤ #((BigFppfOver.toScheme B S hS).obj U ⟶
+  have hYU : #(D.Y.1.obj (op U)) ≤ 2 ^ m := by
+    have h₁ : #(D.Y.1.obj (op U)) ≤ #((BigFppfOver.toScheme B S hS).obj U ⟶
         (BigFppfOver.toScheme B S hS).obj V₀) := by
       rw [hY]
       exact mk_le_of_injective (BigFppfOver.toScheme B S hS).map_injective
@@ -332,13 +329,13 @@ theorem isSizeBounded_coherentCFG_of_le (hsep : IsSeparated B S hS D.f.hom)
         _ = 2 ^ (m * m) := power_mul.symm
         _ = 2 ^ m := by rw [mul_eq_self hm0]
     exact hmul _ _ e₁ e₂
-  have hbound : #(D.Y.obj.obj (op U)) * ((BigFppfOver.toScheme B S hS).obj U).size ≤
-      T₀.left.obj.size := hmul _ _ hYU (hUS.trans hSm) |>.trans hT₀
+  have hbound : #(D.Y.1.obj (op U)) * ((BigFppfOver.toScheme B S hS).obj U).size ≤
+      T₀.left.1.size := hmul _ _ hYU (hUS.trans hSm) |>.trans hT₀
   calc lift.{u} #(Quotient (isIsomorphicSetoid (D.coherentCFG.val.p.Fiber U)))
       = #(Quotient (isIsomorphicSetoid ((coherentSiteProjection D.categoryData).Fiber U))) :=
         lift_id'.{u, u + 1} _
-    _ ≤ lift.{u + 1} (#(D.Y.obj.obj (op U)) * ((BigFppfOver.toScheme B S hS).obj U).size) := hfib
-    _ ≤ lift.{u + 1} T₀.left.obj.size := lift_le.2 hbound
+    _ ≤ lift.{u + 1} (#(D.Y.1.obj (op U)) * ((BigFppfOver.toScheme B S hS).obj U).size) := hfib
+    _ ≤ lift.{u + 1} T₀.left.1.size := lift_le.2 hbound
 
 end CoherentSituation
 
@@ -346,16 +343,16 @@ end CoherentSituation
 fppf site containing the final scheme, the spectrum of a polynomial ring in `κ` variables over `ℤ`
 is an object of the site over the final scheme, of size at least `κ`. -/
 theorem exists_size_ge {B : BigFppfSite.{u}} (hZ : B.Contains (⊤_ Scheme.{u})) {κ : Cardinal.{u}}
-    (hκ : κ < B.cutoff) : ∃ T : BigFppfOver B (⊤_ Scheme.{u}) hZ, κ ≤ T.left.obj.size := by
+    (hκ : κ < B.cutoff) : ∃ T : BigFppfOver B (⊤_ Scheme.{u}) hZ, κ ≤ T.left.1.size := by
   have hK : B.Contains (Spec (CommRingCat.of (ULift.{u} ℤ))) := by
     refine lt_of_le_of_lt (le_of_eq (Scheme.size_Spec _)) ?_
     refine lt_of_le_of_lt (max_le le_rfl ?_) B.aleph0_lt_cutoff
-    change #(ULift.{u} ℤ) ≤ ℵ₀
+    show #(ULift.{u} ℤ) ≤ ℵ₀
     simp
   have hI : #κ.out < B.cutoff := by rwa [Cardinal.mk_out]
   have hT := contains_Spec_mvPolynomial B (I := κ.out) hK hI
   refine ⟨Over.mk (ObjectProperty.homMk (terminal.from _) : B.obj hT ⟶ B.obj hZ), ?_⟩
-  change κ ≤ (Spec (CommRingCat.of (MvPolynomial κ.out (ULift.{u} ℤ)))).size
+  show κ ≤ (Spec (CommRingCat.of (MvPolynomial κ.out (ULift.{u} ℤ)))).size
   rw [Scheme.size_Spec]
   refine le_trans ?_ (le_max_right _ _)
   calc κ = #κ.out := (Cardinal.mk_out κ).symm
@@ -372,7 +369,7 @@ theorem isSizeBounded_coherentCFG_overIntegers {B : BigFppfSite.{u}}
     (hY : D.Y = (schemeSpaceFunctor B _ hZ).obj V₀) :
     Stack.IsSizeBounded B _ hZ D.coherentCFG := by
   have hm : max (⊤_ Scheme.{u}).size ((BigFppfOver.toScheme B _ hZ).obj V₀).size < B.cutoff :=
-    max_lt hZ V₀.left.property
+    max_lt hZ V₀.left.2
   obtain ⟨T₀, hT₀⟩ := exists_size_ge hZ (B.cutoff_isStrongPrelimit hm)
   exact D.isSizeBounded_coherentCFG_of_le hsep V₀ hY T₀ hT₀
 

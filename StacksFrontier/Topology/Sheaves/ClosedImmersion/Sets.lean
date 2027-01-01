@@ -99,4 +99,4 @@ theorem pushforward_stalkIsSingleton_of_notMem
   ⟨Types.isTerminalEquivUnique _
     (ClosedImmersionSheaves.isTerminalStalkPushforwardOfNotMemRange (Stacks.subsetInclusion X Z)
       F.property (Stacks.subsetInclusion_isClosedEmbedding X Z hZ) x
-      (by rintro ⟨y, rfl⟩; exact hx y.property))⟩
+      (by rintro ⟨y, rfl⟩; exact hx y.2))⟩

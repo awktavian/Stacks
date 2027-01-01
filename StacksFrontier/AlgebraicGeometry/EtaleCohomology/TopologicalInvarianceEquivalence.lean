@@ -119,7 +119,7 @@ theorem etalePullback_isEquivalence_of_universalHomeomorphism_of_essSurj
     ⟨fun pb hg ↦ MorphismProperty.IsStableUnderBaseChange.of_isPullback pb hg⟩
   let F : Y.Etale ⥤ X.Etale :=
     MorphismProperty.Over.pullback (@Etale : MorphismProperty Scheme.{u}) ⊤ f
-  change F.IsEquivalence
+  show F.IsEquivalence
   let : F.Full := etalePullback_full_of_universalHomeomorphism f
   let : F.Faithful := etalePullback_faithful_of_universalHomeomorphism f
   let : F.EssSurj := hsurj
@@ -150,7 +150,7 @@ theorem essSurj_etalePullback_of_forall_exists_pullback_iso (f : X ⟶ Y)
     ⟨fun pb hg ↦ MorphismProperty.IsStableUnderBaseChange.of_isPullback pb hg⟩
   let F : Y.Etale ⥤ X.Etale :=
     MorphismProperty.Over.pullback (@Etale : MorphismProperty Scheme.{u}) ⊤ f
-  change F.EssSurj
+  show F.EssSurj
   refine ⟨fun A => ?_⟩
   obtain ⟨V, q, hq, e, he⟩ := hex A.left A.hom A.prop
   refine ⟨MorphismProperty.Over.mk ⊤ q hq, ⟨?_⟩⟩
@@ -184,7 +184,7 @@ theorem exists_opens_preimage_eq_of_universalHomeomorphism (f : X ⟶ Y)
     ∃! W : Y.Opens, f ⁻¹ᵁ W = U := by
   have hf : IsHomeomorph f.base :=
     UniversalHomeomorphism.universally_isHomeomorph _ _ _ .of_id_snd
-  refine ⟨⟨f.base '' (U : Set X), hf.isOpenMap _ U.is_open'⟩, ?_, ?_⟩
+  refine ⟨⟨f.base '' (U : Set X), hf.isOpenMap _ U.2⟩, ?_, ?_⟩
   · exact TopologicalSpace.Opens.ext (Set.preimage_image_eq _ hf.injective)
   · rintro W rfl
     exact TopologicalSpace.Opens.ext (Set.image_preimage_eq _ hf.surjective).symm

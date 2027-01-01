@@ -98,12 +98,12 @@ private theorem exteriorProductDedekindTerm_eq_zero_of_coeff_eq_zero (a : CycleG
   unfold exteriorProductDedekindTerm
   dsimp only
   split_ifs
-  · by_cases ha : a.val x = 0
+  · by_cases ha : a.1 x = 0
     · rw [ha, zero_mul, zero_mul]
-    by_cases hb : b.val y = 0
+    by_cases hb : b.1 y = 0
     · rw [hb, mul_zero, zero_mul]
-    rw [h ((mem_cyclesOfDimension_iff_forall_point C f n a.val).1 a.property x ha)
-      ((mem_cyclesOfDimension_iff_forall_point C g m b.val).1 b.property y hb), mul_zero]
+    rw [h ((mem_cyclesOfDimension_iff_forall_point C f n a.1).1 a.2 x ha)
+      ((mem_cyclesOfDimension_iff_forall_point C g m b.1).1 b.2 y hb), mul_zero]
   · rfl
 
 /-- Over a base as in section 42.63, a pair of components whose first entry lies over the
@@ -133,18 +133,18 @@ theorem exteriorProductDedekindTerm_eq_zero_of_mem_zeroDimensionalLocus_right
 does. -/
 private theorem exteriorProductDedekindCycles_eq_zero_of_term_eq_zero (a : CycleGroup C f n)
     (b : CycleGroup C g m)
-    (h : ∀ (z : (pullback f g : Scheme.{u})) (q : X × Y), a.val q.1 ≠ 0 → b.val q.2 ≠ 0 →
+    (h : ∀ (z : (pullback f g : Scheme.{u})) (q : X × Y), a.1 q.1 ≠ 0 → b.1 q.2 ≠ 0 →
       exteriorProductDedekindTerm C f g n m a b z q = 0) :
     exteriorProductDedekindCycles C f g n m a b = 0 := by
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun z ↦ ?_)
   rw [exteriorProductDedekindCycles_apply]
   refine finsum_eq_zero_of_forall_eq_zero fun q ↦ ?_
-  by_cases ha : a.val q.1 = 0
+  by_cases ha : a.1 q.1 = 0
   · unfold exteriorProductDedekindTerm
     split_ifs
     · rw [ha, zero_mul, zero_mul]
     · rfl
-  by_cases hb : b.val q.2 = 0
+  by_cases hb : b.1 q.2 = 0
   · unfold exteriorProductDedekindTerm
     split_ifs
     · rw [hb, mul_zero, zero_mul]
@@ -155,7 +155,7 @@ private theorem exteriorProductDedekindCycles_eq_zero_of_term_eq_zero (a : Cycle
 a base as in section 42.63. -/
 theorem exteriorProductDedekindCycles_eq_zero_of_mem_zeroDimensionalLocus_left
     (hS : IsDedekindChowBase C) (a : CycleGroup C f n)
-    (ha : ∀ x, a.val x ≠ 0 → f.base x ∈ zeroDimensionalLocus C) (b : CycleGroup C g m) :
+    (ha : ∀ x, a.1 x ≠ 0 → f.base x ∈ zeroDimensionalLocus C) (b : CycleGroup C g m) :
     exteriorProductDedekindCycles C f g n m a b = 0 :=
   exteriorProductDedekindCycles_eq_zero_of_term_eq_zero f g a b fun z q hq _ ↦
     exteriorProductDedekindTerm_eq_zero_of_mem_zeroDimensionalLocus_left f g hS a b z
@@ -165,7 +165,7 @@ theorem exteriorProductDedekindCycles_eq_zero_of_mem_zeroDimensionalLocus_left
 the second variable, over a base as in section 42.63. -/
 theorem exteriorProductDedekindCycles_eq_zero_of_mem_zeroDimensionalLocus_right
     (hS : IsDedekindChowBase C) (a : CycleGroup C f n) (b : CycleGroup C g m)
-    (hb : ∀ y, b.val y ≠ 0 → g.base y ∈ zeroDimensionalLocus C) :
+    (hb : ∀ y, b.1 y ≠ 0 → g.base y ∈ zeroDimensionalLocus C) :
     exteriorProductDedekindCycles C f g n m a b = 0 :=
   exteriorProductDedekindCycles_eq_zero_of_term_eq_zero f g a b fun z q _ hq ↦
     exteriorProductDedekindTerm_eq_zero_of_mem_zeroDimensionalLocus_right f g hS a b z q.1
@@ -175,7 +175,7 @@ theorem exteriorProductDedekindCycles_eq_zero_of_mem_zeroDimensionalLocus_right
 zero-dimensional locus vanishes**, over a base as in section 42.63. -/
 theorem exteriorProductDedekindChow_mk_eq_zero_of_mem_zeroDimensionalLocus
     (hS : IsDedekindChowBase C) (hfac : ExteriorProductFactorsThroughRationalEquivalence C f g n m)
-    (a : CycleGroup C f n) (ha : ∀ x, a.val x ≠ 0 → f.base x ∈ zeroDimensionalLocus C) :
+    (a : CycleGroup C f n) (ha : ∀ x, a.1 x ≠ 0 → f.base x ∈ zeroDimensionalLocus C) :
     exteriorProductDedekindChow C f g n m hfac
       (QuotientAddGroup.mk' (rationalEquivalences C f n) a) = 0 := by
   refine AddMonoidHom.ext fun β ↦ ?_
@@ -274,7 +274,7 @@ theorem exists_bivariantCapBaseFundamentalClass_add_mk_eq (hS : IsDedekindChowBa
     ∃ c : BivariantClass C (gysinSystemOfInvertible C) sX (𝟙 C.S) sX (Category.comp_id sX) p,
       bivariantCapZeroDimensionalLocus C (gysinSystemOfInvertible C) sX p c = 0 ∧
         ∃ a₀ : CycleGroup C sX (1 - p),
-          (∀ x, a₀.val x ≠ 0 → sX.base x ∈ zeroDimensionalLocus C) ∧
+          (∀ x, a₀.1 x ≠ 0 → sX.base x ∈ zeroDimensionalLocus C) ∧
             bivariantCapBaseFundamentalClass C (gysinSystemOfInvertible C) sX p c +
               QuotientAddGroup.mk' (rationalEquivalences C sX (1 - p)) a₀ = α := by
   obtain ⟨a, rfl⟩ := QuotientAddGroup.mk'_surjective (rationalEquivalences C sX (1 - p)) α
@@ -286,11 +286,11 @@ theorem exists_bivariantCapBaseFundamentalClass_add_mk_eq (hS : IsDedekindChowBa
   -- the part of `a` over the zero-dimensional locus
   let a₀ : CycleGroup C sX (1 - p) := (cycleGroupClopenEquiv C sX hUX (1 - p)).symm
     fun i ↦ cond i.down 0 (cycleGroupOpensRestrict C sX (UX i) (1 - p) a)
-  have ha₀0 : ∀ x, sX.base x ∈ zeroDimensionalLocus C → a₀.val x = a.val x := fun x hx ↦
+  have ha₀0 : ∀ x, sX.base x ∈ zeroDimensionalLocus C → a₀.1 x = a.1 x := fun x hx ↦
     (cycleGroupClopenEquiv_symm_apply C sX hUX (1 - p) _ (i := ⟨false⟩) hx).trans rfl
-  have ha₀1 : ∀ x, sX.base x ∉ zeroDimensionalLocus C → a₀.val x = 0 := fun x hx ↦
+  have ha₀1 : ∀ x, sX.base x ∉ zeroDimensionalLocus C → a₀.1 x = 0 := fun x hx ↦
     (cycleGroupClopenEquiv_symm_apply C sX hUX (1 - p) _ (i := ⟨true⟩) hx).trans rfl
-  have hres0 : ∀ (V : X.Opens) (b : CycleGroup C sX (1 - p)), (∀ z : V, b.val (V.ι.base z) = 0) →
+  have hres0 : ∀ (V : X.Opens) (b : CycleGroup C sX (1 - p)), (∀ z : V, b.1 (V.ι.base z) = 0) →
       chowGroupRestrict C sX (V.ι ≫ sX) V.ι rfl (1 - p)
         (QuotientAddGroup.mk' (rationalEquivalences C sX (1 - p)) b) = 0 := by
     intro V b hb
@@ -308,10 +308,10 @@ theorem exists_bivariantCapBaseFundamentalClass_add_mk_eq (hS : IsDedekindChowBa
     rcases i with ⟨_ | _⟩
     · refine (chowGroupRestrict_bivariantCapBaseFundamentalClass_eq_zero _ sX p hS d₁).trans
         (hres0 (UX ⟨false⟩) _ fun z ↦ ?_).symm
-      change a.val _ - a₀.val _ = 0
-      rw [ha₀0 ((UX ⟨false⟩).ι.base z) z.property, sub_self]
+      show a.1 _ - a₀.1 _ = 0
+      rw [ha₀0 ((UX ⟨false⟩).ι.base z) z.2, sub_self]
     · refine h₁.trans ?_
-      rw [map_sub, map_sub, hres0 (UX ⟨true⟩) a₀ fun z ↦ ha₀1 _ z.property, sub_zero]
+      rw [map_sub, map_sub, hres0 (UX ⟨true⟩) a₀ fun z ↦ ha₀1 _ z.2, sub_zero]
       rfl
   obtain ⟨d₀, -, hd₀1, hd₀0⟩ :=
     exists_mem_centralOverBaseSubgroup_bivariantCapZeroDimensionalLocus_eq C sX hS p

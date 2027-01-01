@@ -107,20 +107,20 @@ theorem restrictOpensInclusion_obj_le (Xr : RingedSpace.{u, u}) (U : Opens Xr.ca
     (A : Opens (Xr.restrict U.isOpenEmbedding).carrier) :
     (restrictOpensInclusion Xr U).obj A ≤ U := by
   rintro x ⟨z, -, rfl⟩
-  exact z.property
+  exact z.2
 
 /-- **The whole of an open subspace lies in the preimage of that subspace.** -/
 theorem top_le_opens_map_ofRestrict (Xr : RingedSpace.{u, u}) (U : Opens Xr.carrier) :
     (⊤ : Opens (Xr.restrict U.isOpenEmbedding).carrier) ≤
       (Opens.map (Xr.ofRestrict U.isOpenEmbedding).hom.base).obj U :=
-  fun x _ => x.property
+  fun x _ => x.2
 
 /-- **The whole of `Z|_{i⁻¹U}` lies in `(i|_{i⁻¹U})⁻¹(ι_U⁻¹U)`.** -/
 theorem top_le_opens_map_restrictHom (i : Zr ⟶ Xr) (U : Opens Xr.carrier) :
     (⊤ : Opens (Zr.restrict ((Opens.map i.hom.base).obj U).isOpenEmbedding).carrier) ≤
       (Opens.map (restrictHom i U).hom.base).obj
         ((Opens.map (Xr.ofRestrict U.isOpenEmbedding).hom.base).obj U) :=
-  fun x _ => x.property
+  fun x _ => x.2
 
 end AlgebraicGeometry.RingedSpace
 
@@ -580,7 +580,7 @@ theorem structureSheafModuleHom_isoSpec_val_app_top (V : X.Opens) (hV : IsAffine
     (z : (SheafOfModules.unit (structureSheafRing (Spec Γ(X, V)).toSheafedSpace)).val.obj (op ⊤)) :
     (structureSheafModuleHom (ringedSpaceIso hV.isoSpec).hom).val.app (op ⊤) z =
       V.topIso.inv.hom ((Scheme.ΓSpecIso Γ(X, V)).hom.hom z) := by
-  change (hV.isoSpec.hom.appTop).hom z = _
+  show (hV.isoSpec.hom.appTop).hom z = _
   rw [hV.isoSpec_hom, Scheme.Opens.toSpecΓ_appTop, CommRingCat.hom_comp]
   rfl
 
@@ -688,7 +688,7 @@ theorem affineConormalIsoCotangent_inv_toCotangent_canonical (i : Z ⟶ X) [IsIm
   have hker : RingHom.ker (i.app U).hom = K := by
     rw [Scheme.Hom.app_eq_appLE]
     exact ker_appLE_eq_of_affineModel i U hU K e he
-  have ha0 : (i.app U).hom (a : Γ(X, U)) = 0 := RingHom.mem_ker.mp (hker.ge a.property)
+  have ha0 : (i.app U).hom (a : Γ(X, U)) = 0 := RingHom.mem_ker.mp (hker.ge a.2)
   obtain ⟨x, hx⟩ := exists_idealSection_of_ker i U (a : Γ(X, U)) ha0
   have hW : i.coborderRange.ι ⁻¹ᵁ U ≤ i.coborderRange.ι ⁻¹ᵁ U := le_rfl
   have hx' : (i.coborderRange.ι.appLE U (i.coborderRange.ι ⁻¹ᵁ U) hW).hom (a : Γ(X, U)) =

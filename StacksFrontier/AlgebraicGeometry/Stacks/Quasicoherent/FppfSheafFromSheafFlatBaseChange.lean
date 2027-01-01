@@ -19,8 +19,7 @@ invertible; this file proves it under the source's hypothesis,
 local isomorphism, equivalently the comparison map of sheaves is an isomorphism.
 
 The proof is the one of the presheaf-level version, with the identification of sections of
-`StacksFrontier/AlgebraicGeometry/Stacks/Quasicoherent/LiftedSectionsSheafified.lean` and its
-cocycle
+`StacksFrontier/AlgebraicGeometry/Stacks/Quasicoherent/LiftedSectionsSheafified.lean` and its cocycle
 condition of
 `StacksFrontier/AlgebraicGeometry/Stacks/Quasicoherent/LiftedSectionsCocycleSheafified.lean`.
 
@@ -71,12 +70,12 @@ abbrev HasSheafFlatLfpBaseChangeProperty : Prop :=
   ∀ {x y : 𝒳} (φ : x ⟶ y), Flat (B.inclusion.map (p.map φ).left) →
     LocallyOfFinitePresentation (B.inclusion.map (p.map φ).left) →
       Presheaf.IsLocallyInjective
-          (SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x))
+          (SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x))
           ((PresheafOfModules.toPresheaf _).map
             (restrictModulePullbackComparison B E h S hS p hp φ (etaleTopology B)
               (etaleTopology_le_topology B) F)) ∧
         Presheaf.IsLocallySurjective
-          (SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x))
+          (SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x))
           ((PresheafOfModules.toPresheaf _).map
             (restrictModulePullbackComparison B E h S hS p hp φ (etaleTopology B)
               (etaleTopology_le_topology B) F))
@@ -100,35 +99,35 @@ forgetting the module structure reflects isomorphisms), and so is its adjunct un
 sheafification adjunction, the counit being invertible. -/
 theorem isIsoSheafifiedComparison_of_isLocallyBijective {x z : 𝒳} (φ : z ⟶ x)
     (h₁ : Presheaf.IsLocallyInjective
-      (SmallEtale.topology E (p.obj z).left.obj (contains_base B E h S hS p z))
+      (SmallEtale.topology E (p.obj z).left.1 (contains_base B E h S hS p z))
       ((PresheafOfModules.toPresheaf _).map
         (restrictModulePullbackComparison B E h S hS p hp φ (etaleTopology B)
           (etaleTopology_le_topology B) F)))
     (h₂ : Presheaf.IsLocallySurjective
-      (SmallEtale.topology E (p.obj z).left.obj (contains_base B E h S hS p z))
+      (SmallEtale.topology E (p.obj z).left.1 (contains_base B E h S hS p z))
       ((PresheafOfModules.toPresheaf _).map
         (restrictModulePullbackComparison B E h S hS p hp φ (etaleTopology B)
           (etaleTopology_le_topology B) F))) :
     IsIsoSheafifiedComparison B E h S hS p hp F hlqc φ := by
   have hW : IsIso ((presheafToSheaf
-      (SmallEtale.topology E (p.obj z).left.obj (contains_base B E h S hS p z))
+      (SmallEtale.topology E (p.obj z).left.1 (contains_base B E h S hS p z))
       AddCommGrpCat.{u}).map ((PresheafOfModules.toPresheaf _).map
         (restrictModulePullbackComparison B E h S hS p hp φ (etaleTopology B)
           (etaleTopology_le_topology B) F))) := by
     rw [← GrothendieckTopology.W_iff, GrothendieckTopology.W_iff_isLocallyBijective]
     exact ⟨h₁, h₂⟩
   have hsh : IsIso ((PresheafOfModules.sheafification
-      (𝟙 (SmallEtale.structureSheaf E (p.obj z).left.obj (contains_base B E h S hS p z)).obj)).map
+      (𝟙 (SmallEtale.structureSheaf E (p.obj z).left.1 (contains_base B E h S hS p z)).obj)).map
         (restrictModulePullbackComparison B E h S hS p hp φ (etaleTopology B)
           (etaleTopology_le_topology B) F)) := by
     have : IsIso ((SheafOfModules.toSheaf _).map ((PresheafOfModules.sheafification
-        (𝟙 (SmallEtale.structureSheaf E (p.obj z).left.obj
+        (𝟙 (SmallEtale.structureSheaf E (p.obj z).left.1
           (contains_base B E h S hS p z)).obj)).map
         (restrictModulePullbackComparison B E h S hS p hp φ (etaleTopology B)
           (etaleTopology_le_topology B) F))) := hW
     exact isIso_of_reflects_iso _ (SheafOfModules.toSheaf _)
   have e := (PresheafOfModules.sheafificationAdjunction
-    (𝟙 (SmallEtale.structureSheaf E (p.obj z).left.obj
+    (𝟙 (SmallEtale.structureSheaf E (p.obj z).left.1
       (contains_base B E h S hS p z)).obj)).homEquiv_counit
     (Y := restrictModuleToSmallEtaleSheaf B E h S hS p hp (etaleTopology B)
       (etaleTopology_le_topology B) F z (hlqc.2 z).choose)
@@ -247,7 +246,7 @@ theorem isSheafFor_overPostTransportSections_of_isIsoSheafified
     (hisoW : ∀ i j, IsIsoSheafifiedComparison B E h S hS p hp F hlqc
       (overPostLiftHom B S hS p hp x (W i j)))
     (hcov : Sieve.generate (Presieve.ofArrows X π) ∈
-    BigFppfOver.baseOverTopology B (p.obj x).left.obj (p.obj x).left.property .fppf
+    BigFppfOver.baseOverTopology B (p.obj x).left.1 (p.obj x).left.2 .fppf
     (Over.mk (𝟙 ((p ⋙ Over.forget (B.obj hS)).obj x))))
     (M : AddCommGrpCat.{u}) :
     Presieve.IsSheafFor (overPostTransportSections B S hS p hp F x M)
@@ -294,7 +293,7 @@ theorem isSheafFor_overPostTransportSectionsSheafified
     (hflat : ∀ i, Flat (B.inclusion.map (X i).hom))
     (hlfp : ∀ i, LocallyOfFinitePresentation (B.inclusion.map (X i).hom))
     (hcov : Sieve.generate (Presieve.ofArrows X π) ∈
-    BigFppfOver.baseOverTopology B (p.obj x).left.obj (p.obj x).left.property .fppf
+    BigFppfOver.baseOverTopology B (p.obj x).left.1 (p.obj x).left.2 .fppf
     (Over.mk (𝟙 ((p ⋙ Over.forget (B.obj hS)).obj x))))
     (M : AddCommGrpCat.{u}) :
     Presieve.IsSheafFor (overPostTransportSections B S hS p hp F x M)
@@ -345,11 +344,11 @@ theorem isSheafForLiftedFppfFamilySheafified (hcoc : LiftedSectionsCocycleSheafi
   obtain ⟨d⟩ := nonempty_quasicoherentBelow B E h S hS p hp F hlqc x
   obtain ⟨I, z, φ, hRe⟩ :
       ∃ (I : Type (max v w)) (z : I → 𝒳) (φ : ∀ i, z i ⟶ x), Presieve.ofArrows z φ = R := by
-    refine ⟨(y : 𝒳) × {f : y ⟶ x // R f}, fun i ↦ i.1, fun i ↦ i.2.val, ?_⟩
+    refine ⟨(y : 𝒳) × {f : y ⟶ x // R f}, fun i ↦ i.1, fun i ↦ i.2.1, ?_⟩
     funext Z g
     refine propext ⟨?_, fun hg ↦ ?_⟩
     · rintro ⟨i⟩
-      exact i.2.property
+      exact i.2.2
     · exact Presieve.ofArrows.mk (⟨Z, g, hg⟩ : (y : 𝒳) × {f : y ⟶ x // R f})
   have hmem : ∀ i, R (φ i) := fun i ↦ hRe ▸ Presieve.ofArrows.mk i
   have hflat : ∀ i, Flat (B.inclusion.map (p.map (φ i)).left) := fun i ↦ (hfl (φ i) (hmem i)).1

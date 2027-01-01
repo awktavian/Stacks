@@ -24,18 +24,18 @@ namespace Stacks.Intersection.RationalEquivalenceProduct
 point of an irreducible component of its support.** -/
 theorem closure_mem_componentSets_of_cycle_ne_zero (C : ChowSituation.{u}) {X : Scheme.{u}}
     (p : X ⟶ C.S) [LocallyOfFiniteType p] (D : X.IdealSheafData) (m : ℤ) {t : X}
-    (ht : (cycleAssociatedToClosedSubscheme C p D.subschemeι m).val t ≠ 0) :
+    (ht : (cycleAssociatedToClosedSubscheme C p D.subschemeι m).1 t ≠ 0) :
     closure ({t} : Set X) ∈ componentSets (D.support : Set X) := by
   obtain ⟨ξ, hξ, -⟩ : ∃ ξ : genericPoints D.subscheme,
-      D.subschemeι ξ.val = t ∧ relativeDimension C.dimensionFunction p t = m := by
+      D.subschemeι ξ.1 = t ∧ relativeDimension C.dimensionFunction p t = m := by
     by_contra hno
     exact ht (cycleAssociatedToClosedSubscheme_apply_eq_zero C p D.subschemeι m t hno)
   let e : D.subscheme ≃ₜ ↥(D.support : Set X) :=
     D.subschemeι.isClosedEmbedding.isEmbedding.toHomeomorph.trans
       (Homeomorph.setCongr (Scheme.IdealSheafData.range_subschemeι D))
-  refine ⟨e '' closure {ξ.val}, image_mem_irreducibleComponents_of_homeomorph e ξ.property, ?_⟩
+  refine ⟨e '' closure {ξ.1}, image_mem_irreducibleComponents_of_homeomorph e ξ.2, ?_⟩
   rw [Set.image_image]
-  change (D.subschemeι.base) '' closure {ξ.val} = _
+  show (D.subschemeι.base) '' closure {ξ.1} = _
   rw [← D.subschemeι.isClosedEmbedding.closure_image_eq, Set.image_singleton, hξ]
 
 variable (k : Type u) [Field k] {X : Scheme.{u}} (p : X ⟶ Spec (.of k)) [IsVariety k p]
@@ -44,9 +44,9 @@ variable (k : Type u) [Field k] {X : Scheme.{u}} (p : X ⟶ Spec (.of k)) [IsVar
 theorem closure_mem_fibreComponentSets_of_ne_zero [IsAlgClosed k] {ι : Type*} [Fintype ι]
     (W : ι → (projectiveLineProduct p).IdealSheafData) (c : ι → ℤ) (r : ℤ) {t : X}
     (ht : (∑ i, c i • ((cycleAssociatedToClosedSubscheme (fieldChowSituation k) p
-        (zeroFiber p (W i)).subschemeι r).val -
+        (zeroFiber p (W i)).subschemeι r).1 -
       (cycleAssociatedToClosedSubscheme (fieldChowSituation k) p
-        (infinityFiber p (W i)).subschemeι r).val)) t ≠ 0) :
+        (infinityFiber p (W i)).subschemeι r).1)) t ≠ 0) :
     closure ({t} : Set X) ∈ fibreComponentSets k p W := by
   rw [Function.locallyFinsuppWithin.coe_sum, Finset.sum_apply] at ht
   obtain ⟨i, -, hi⟩ := Finset.exists_ne_zero_of_sum_ne_zero ht
@@ -54,7 +54,7 @@ theorem closure_mem_fibreComponentSets_of_ne_zero [IsAlgClosed k] {ι : Type*} [
     Function.locallyFinsuppWithin.coe_sub, Pi.sub_apply] at hi
   refine Set.mem_iUnion.mpr ⟨i, ?_⟩
   by_cases h0 : (cycleAssociatedToClosedSubscheme (fieldChowSituation k) p
-      (zeroFiber p (W i)).subschemeι r).val t = 0
+      (zeroFiber p (W i)).subschemeι r).1 t = 0
   · right
     refine closure_mem_componentSets_of_cycle_ne_zero (fieldChowSituation k) p _ r ?_
     intro hinf
@@ -74,7 +74,7 @@ theorem intersectProperly_closure_iff {x y : X} {n r s : ℕ}
       topologicalKrullDim ↥(closure ({x} : Set X) ∩ closure ({y} : Set X)) +
           (n : WithBot ℕ∞) ≤ ((r + s : ℕ) : WithBot ℕ∞) := by
   rw [AlgebraicGeometry.intersectProperly_iff]
-  change topologicalKrullDim ↥(closure ({x} : Set X) ∩ closure ({y} : Set X)) +
+  show topologicalKrullDim ↥(closure ({x} : Set X) ∩ closure ({y} : Set X)) +
       topologicalKrullDim X ≤ topologicalKrullDim ↥(closure ({x} : Set X)) +
         topologicalKrullDim ↥(closure ({y} : Set X)) ↔ _
   rw [hn, hx, hy, Nat.cast_add]

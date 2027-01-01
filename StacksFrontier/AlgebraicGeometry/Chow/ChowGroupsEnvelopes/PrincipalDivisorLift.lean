@@ -112,9 +112,9 @@ def envelopeRationalFunctionLift (g : (rationalFunctions W.subscheme)ˣ) :
   have := isDominant_envelopeSubschemeLiftMap f hcd W hW
   Units.map
     ((rationalFunctionsEquivFunctionField
-            (envelopeSubschemeLift f hcd W hW).subscheme).val.symm.toRingHom.comp
+            (envelopeSubschemeLift f hcd W hW).subscheme).1.symm.toRingHom.comp
         ((dominantFunctionFieldMap (envelopeSubschemeLiftMap f hcd W hW)).comp
-          (rationalFunctionsEquivFunctionField W.subscheme).val.toRingHom)).toMonoidHom g
+          (rationalFunctionsEquivFunctionField W.subscheme).1.toRingHom)).toMonoidHom g
 
 /-- The lifted rational function is, in the function field of the lift, the image of the
 original one under the induced extension of function fields. -/
@@ -123,15 +123,15 @@ theorem rationalFunctionsEquivFunctionField_envelopeRationalFunctionLift
     have := hW
     have := isIntegral_envelopeSubschemeLift f hcd W hW
     have := isDominant_envelopeSubschemeLiftMap f hcd W hW
-    (rationalFunctionsEquivFunctionField (envelopeSubschemeLift f hcd W hW).subscheme).val
+    (rationalFunctionsEquivFunctionField (envelopeSubschemeLift f hcd W hW).subscheme).1
         (envelopeRationalFunctionLift f hcd W hW g :
           rationalFunctions (envelopeSubschemeLift f hcd W hW).subscheme) =
       dominantFunctionFieldMap (envelopeSubschemeLiftMap f hcd W hW)
-        ((rationalFunctionsEquivFunctionField W.subscheme).val
+        ((rationalFunctionsEquivFunctionField W.subscheme).1
           (g : rationalFunctions W.subscheme)) := by
   intros
   exact (rationalFunctionsEquivFunctionField
-    (envelopeSubschemeLift f hcd W hW).subscheme).val.apply_symm_apply _
+    (envelopeSubschemeLift f hcd W hW).subscheme).1.apply_symm_apply _
 
 /-! ### The pushforward of the lifted principal divisor -/
 
@@ -161,30 +161,30 @@ theorem properPushforward_principalDivisorPushforward_envelopeSubschemeLift
   have hstruct : lift ≫ sW = sV := by
     rw [hsW, hsV, ← Category.assoc, envelopeSubschemeLiftMap_fac, Category.assoc]
   set fW : W.subscheme.functionField :=
-    (rationalFunctionsEquivFunctionField W.subscheme).val (g : rationalFunctions W.subscheme)
+    (rationalFunctionsEquivFunctionField W.subscheme).1 (g : rationalFunctions W.subscheme)
   set fV : V.subscheme.functionField :=
-    (rationalFunctionsEquivFunctionField V.subscheme).val
+    (rationalFunctionsEquivFunctionField V.subscheme).1
       (envelopeRationalFunctionLift f hcd W hW g : rationalFunctions V.subscheme)
   have hfVeq : fV = dominantFunctionFieldMap lift fW :=
     rationalFunctionsEquivFunctionField_envelopeRationalFunctionLift f hcd W hW g
   have hfVne : fV ≠ 0 := fun h ↦ (envelopeRationalFunctionLift f hcd W hW g).ne_zero
-    ((rationalFunctionsEquivFunctionField V.subscheme).val.injective
+    ((rationalFunctionsEquivFunctionField V.subscheme).1.injective
       (h.trans (map_zero _).symm))
   set DV : CycleGroup C sV (n - 1) := principalDivisorCycle C sV hnV fV with hDV
   set DW : CycleGroup C sW (n - 1) := principalDivisorCycle C sW hDim fW with hDW
   have hpushV : AlgebraicCycle.map V.subschemeι
       (relativeDimension C.dimensionFunction sV)
-      (relativeDimension C.dimensionFunction (f ≫ sX)) DV.val =
+      (relativeDimension C.dimensionFunction (f ≫ sX)) DV.1 =
       principalDivisorPushforward C (f ≫ sX) V hV
         (envelopeRationalFunctionLift f hcd W hW g) := rfl
   have hpushW : AlgebraicCycle.map W.subschemeι
       (relativeDimension C.dimensionFunction sW)
-      (relativeDimension C.dimensionFunction sX) DW.val =
+      (relativeDimension C.dimensionFunction sX) DW.1 =
       principalDivisorPushforward C sX W hW g := rfl
   rw [← hpushV, ← hpushW]
-  change (properPushforward C (f ≫ sX) sX f rfl (n - 1)
-      (properPushforward C sV (f ≫ sX) V.subschemeι rfl (n - 1) DV)).val =
-    (properPushforward C sW sX W.subschemeι rfl (n - 1) DW).val
+  show (properPushforward C (f ≫ sX) sX f rfl (n - 1)
+      (properPushforward C sV (f ≫ sX) V.subschemeι rfl (n - 1) DV)).1 =
+    (properPushforward C sW sX W.subschemeι rfl (n - 1) DW).1
   rw [properPushforward_properPushforward C sV (f ≫ sX) sX V.subschemeι f rfl rfl (n - 1) DV]
   have hmor : V.subschemeι ≫ f = lift ≫ W.subschemeι :=
     (envelopeSubschemeLiftMap_fac f hcd W hW).symm
@@ -192,7 +192,7 @@ theorem properPushforward_principalDivisorPushforward_envelopeSubschemeLift
       rw [Category.assoc, ← hsW, hstruct]) (n - 1) DV,
     ← properPushforward_properPushforward C sV sW sX lift W.subschemeι hstruct rfl (n - 1) DV]
   refine congrArg (fun c : CycleGroup C sW (n - 1) ↦
-    (properPushforward C sW sX W.subschemeι rfl (n - 1) c).val) ?_
+    (properPushforward C sW sX W.subschemeι rfl (n - 1) c).1) ?_
   rw [hDV, hDW, properPushforward_principalDivisorCycle C sV sW hnV hDim lift hstruct fV hfVne]
   refine congrArg (principalDivisorCycle C sW hDim) ?_
   rw [hfVeq]

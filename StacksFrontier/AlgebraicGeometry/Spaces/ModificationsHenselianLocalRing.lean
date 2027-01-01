@@ -121,13 +121,6 @@ attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance (priority := high) hasLimit_cospan_presheaf_modificationsHenselian
-    {Z₁ Z₂ Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (g : Z₁ ⟶ Z) (f : Z₂ ⟶ Z) :
-    HasLimit (cospan g f) :=
-  @HasLimitsOfShape.has_limit _ _ _ _ functorCategoryHasLimitsOfShape _
-
 /-! ### Modifications of finite presentation -/
 
 /-- An algebraic space over `W`, of finite presentation over `W` and unchanged over `W₀`. -/
@@ -244,7 +237,7 @@ structure ClosedPointNeighborhood where
   /-- The elementary étale neighborhood chosen at the point. -/
   neighborhood : ElementaryEtaleNeighborhood B S hS space.obj space.property point
   /-- The chosen neighborhood is an affine scheme. -/
-  isAffine_neighborhood : IsAffine neighborhood.scheme.left.obj
+  isAffine_neighborhood : IsAffine neighborhood.scheme.left.1
   /-- The distinguished point is the only point of the neighborhood above the chosen point. -/
   eq_of_map_eq_point : ∀ y : points B S hS (yoneda.obj neighborhood.scheme),
     pointsMap B S hS (yoneda.obj neighborhood.scheme) neighborhood.toSpace y = point →
@@ -273,7 +266,7 @@ theorem isOpenSubspace_openAwayFromPoint :
 
 /-- The local ring of the chosen neighborhood at its distinguished point. -/
 abbrev neighborhoodStalk : CommRingCat.{u} :=
-  D.neighborhood.scheme.left.obj.presheaf.stalk D.neighborhood.point
+  D.neighborhood.scheme.left.1.presheaf.stalk D.neighborhood.point
 
 section Henselian
 
@@ -284,13 +277,13 @@ variable (R : Type u) [CommRing R] [IsLocalRing R] [Algebra (D.neighborhoodStalk
 
 /-- The canonical morphism of schemes `Spec(R) ⟶ W`: the spectrum of the henselization maps to
 the spectrum of the local ring of `W` at `w`, which maps to `W`. -/
-def specToNeighborhoodScheme : Spec (.of R) ⟶ D.neighborhood.scheme.left.obj :=
+def specToNeighborhoodScheme : Spec (.of R) ⟶ D.neighborhood.scheme.left.1 :=
   Spec.map (CommRingCat.ofHom (algebraMap (D.neighborhoodStalk) R)) ≫
-    D.neighborhood.scheme.left.obj.fromSpecStalk D.neighborhood.point
+    D.neighborhood.scheme.left.1.fromSpecStalk D.neighborhood.point
 
 /-- `Spec(R) = Spec(𝒪^h_{X, x})`, as an object of the big fppf site over `S`. -/
 def henselianObj : BigFppfOver B S hS :=
-  Over.mk (⟨D.specToNeighborhoodScheme R ≫ D.neighborhood.scheme.hom.hom⟩ :
+  Over.mk (⟨D.specToNeighborhoodScheme R ≫ D.neighborhood.scheme.hom.1⟩ :
     B.obj hR ⟶ B.obj hS)
 
 /-- The canonical morphism `Spec(R) ⟶ W` of objects of the site. -/
@@ -357,14 +350,14 @@ theorem map_ne_point (y : points B S hS (D.henselianSpace R hR).obj)
     rw [hnbhd]
     exact pointsToScheme_presheafPoint B S hS D.neighborhood.scheme D.neighborhood.point
       D.neighborhood.residueField_contained
-  have hscheme : D.neighborhood.scheme.left.obj.fromSpecStalk D.neighborhood.point
+  have hscheme : D.neighborhood.scheme.left.1.fromSpecStalk D.neighborhood.point
       (Spec.map (CommRingCat.ofHom (algebraMap (D.neighborhoodStalk) R))
         (pointsToScheme B S hS (D.henselianObj R hR) y)) = D.neighborhood.point :=
     (pointsToScheme_pointsMap B S hS (D.toNeighborhoodHom R hR) y).symm.trans hpoint
   have hstalk : Spec.map (CommRingCat.ofHom (algebraMap (D.neighborhoodStalk) R))
       (pointsToScheme B S hS (D.henselianObj R hR) y) =
       IsLocalRing.closedPoint (D.neighborhoodStalk) :=
-    (D.neighborhood.scheme.left.obj.fromSpecStalk D.neighborhood.point).isEmbedding.injective
+    (D.neighborhood.scheme.left.1.fromSpecStalk D.neighborhood.point).isEmbedding.injective
       (hscheme.trans Scheme.fromSpecStalk_closedPoint.symm)
   have hclosed := eq_closedPoint_of_comap_eq_closedPoint (A := D.neighborhoodStalk) R
     (pointsToScheme B S hS (D.henselianObj R hR) y) hstalk

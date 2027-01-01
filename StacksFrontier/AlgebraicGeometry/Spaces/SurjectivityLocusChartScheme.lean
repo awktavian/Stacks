@@ -50,11 +50,6 @@ to the counit of that equivalence.
 * [Stacks Project, Tag 09TP](https://stacks.math.columbia.edu/tag/09TP)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.additive_representedAssociatedModule
-attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
-attribute [local instance]
-  AlgebraicGeometry.Space.preservesFiniteColimits_representedAssociatedModule
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -101,9 +96,9 @@ end Represented
 
 section Chart
 
-variable {X : AlgebraicSpaces B S hS} {𝓖 𝓕 : Modules.{u, u} B S hS X.obj X.property} (u : 𝓖 ⟶ 𝓕)
+variable {X : AlgebraicSpaces B S hS} {𝓖 𝓕 : Modules.{u, u} B S hS X.1 X.2} (u : 𝓖 ⟶ 𝓕)
   [h𝓖 : 𝓖.IsQuasicoherentOnSite] [h𝓕 : 𝓕.IsQuasicoherentOnSite]
-  {U : BigFppfOver B S hS} (w : yoneda.obj U ⟶ X.obj)
+  {U : BigFppfOver B S hS} (w : yoneda.obj U ⟶ X.1)
 
 /-- The scheme point `w`, as a morphism of algebraic spaces. -/
 abbrev chartSpaceMap :
@@ -111,7 +106,7 @@ abbrev chartSpaceMap :
   ObjectProperty.homMk w
 
 /-- The pullback of a quasi-coherent module along `w`, as a quasi-coherent module on `h_U`. -/
-def chartPullbackQcoh (𝓜 : Modules.{u, u} B S hS X.obj X.property) [𝓜.IsQuasicoherentOnSite] :
+def chartPullbackQcoh (𝓜 : Modules.{u, u} B S hS X.1 X.2) [𝓜.IsQuasicoherentOnSite] :
     QuasicoherentSheaves.{u, u} B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U) :=
   ⟨(modulePullback B S hS (chartSpaceMap w)).obj 𝓜,
     isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS _ 𝓜 ‹_›⟩
@@ -201,7 +196,7 @@ theorem exists_factor_surjectivityLocus_iff_range_subset
     ((modulePullback B S hS h).mapIso ((ObjectProperty.ι _).mapIso
       (E.counitIso.app (chartPullbackQcoh w 𝓕))))
     (by
-      change (modulePullback B S hS h).map
+      show (modulePullback B S hS h).map
           ((E.counitIso.app (chartPullbackQcoh w 𝓖)).hom.hom) ≫ _ =
         _ ≫ (modulePullback B S hS h).map ((E.counitIso.app (chartPullbackQcoh w 𝓕)).hom.hom)
       exact ((modulePullback B S hS h).map_comp _ _).symm.trans

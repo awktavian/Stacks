@@ -177,7 +177,7 @@ theorem isNilpotent_of_mem_ker_pullbackFst {A A' B : Type u} [CommRing A] [CommR
     [CommRing B] (q : B →+* A) (p : A' →+* A) (hp : ∀ a ∈ RingHom.ker p, IsNilpotent a)
     {x : q.pullback p} (hx : x ∈ RingHom.ker (q.pullbackFst p)) : IsNilpotent x := by
   have hx1 : (x : B × A').1 = 0 := hx
-  have hmem := x.property
+  have hmem := x.2
   simp only [RingHom.mem_eqLocus, RingHom.coe_comp, Function.comp_apply, RingHom.coe_fst,
     RingHom.coe_snd] at hmem
   have hx2 : (x : B × A').2 ∈ RingHom.ker p := by
@@ -240,7 +240,7 @@ theorem isThickening_pushout_inr_of_isAffine (i : X ⟶ X') (f : X ⟶ Y)
   have : Surjective (Spec.map (affinePushoutRingToTarget i f)) := by
     refine ⟨?_⟩
     rw [← Set.range_eq_univ]
-    change Set.range (PrimeSpectrum.comap (affinePushoutRingToTarget i f).hom) = Set.univ
+    show Set.range (PrimeSpectrum.comap (affinePushoutRingToTarget i f).hom) = Set.univ
     rw [range_comap_of_surjective _ _ hfst, PrimeSpectrum.zeroLocus_eq_univ_iff]
     exact fun a ha ↦ mem_nilradical.mpr (isNilpotent_of_mem_ker_pullbackFst _ _
       (fun _ hb ↦ hi.isNilpotent_of_mem_ker_appTop hb) ha)

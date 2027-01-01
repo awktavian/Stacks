@@ -53,7 +53,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-variable {X : AlgebraicSpaces B S hS} {G : Subfunctor X.obj}
+variable {X : AlgebraicSpaces B S hS} {G : Subfunctor X.1}
 
 /-- **An object of the spaces-étale site of the ambient space of a thickening whose base change
 is affine is itself affine.** For a thickening `G ⊂ X` and an object `U` of the spaces-étale
@@ -115,9 +115,7 @@ essential surjectivity. Affineness of `V` transported across the isomorphism mak
 `AlgebraicGeometry.Space.surjective_globalFunctionsMap_spacesBaseChange_projection_of_isThickening`
 apply at `U`, and pullback along an isomorphism is bijective on global regular functions. -/
 @[stacks 05ZQ "for a thickening of arbitrary order and an arbitrary affine object `V` of the \
-spaces-étale site of the closed subspace, with no hypothesis granted (Stacks 05ZH and the \
-closed-immersion case of Stacks 07VT are proved, not assumed). The source's `Γ(U, 𝒪_{X'})`, the \
-sections of \
+spaces-étale site of the closed subspace. The source's `Γ(U, 𝒪_{X'})`, the sections of \
 `𝒪_{X'}` read on the site of the closed subspace through Stacks 05ZM, is stated as \
 `Γ(U', 𝒪_{U'})` for the object `U'` of the ambient space's site with `V ≅ X ×_{X'} U'` given by \
 essential surjectivity of base change, and the map is pullback along `V ≅ X ×_{X'} U' ⟶ U'`"]

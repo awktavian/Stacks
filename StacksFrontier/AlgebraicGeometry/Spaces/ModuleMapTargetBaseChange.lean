@@ -61,18 +61,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
-without this shortcut). -/
-local instance (priority := high) hasPullbacks_presheaf_moduleMapTargetBaseChange
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_moduleMapTargetBaseChange
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  (hasPullbacks_presheaf_moduleMapTargetBaseChange B S hS).has_limit _
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-! ### Pullback along a composite and along an isomorphism, condition by condition -/
@@ -84,7 +72,7 @@ variable (P : ModulePullbackSystem.{u, u} B S hS)
 section Comp
 
 variable {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z)
-    {M N : Modules.{u, u} B S hS Z.obj Z.property} (a : M ⟶ N)
+    {M N : Modules.{u, u} B S hS Z.1 Z.2} (a : M ⟶ N)
 
 /-- The pullback of a map of modules along a composite vanishes exactly when the iterated
 pullback does. -/
@@ -109,7 +97,7 @@ end Comp
 section Precompose
 
 variable {A A' X : AlgebraicSpaces B S hS} (c : A ⟶ A') (w : A' ⟶ X)
-    {M N : Modules.{u, u} B S hS X.obj X.property} (a : M ⟶ N)
+    {M N : Modules.{u, u} B S hS X.1 X.2} (a : M ⟶ N)
 
 /-- A vanishing pullback stays vanishing after precomposing with a further morphism. -/
 theorem map_comp_eq_zero (h : (P.functor w).map a = 0) : (P.functor (c ≫ w)).map a = 0 := by
@@ -131,21 +119,21 @@ theorem isIso_map_comp (h : IsIso ((P.functor w).map a)) : IsIso ((P.functor (c 
 
 /-- Pullback along equal morphisms gives the same vanishing condition. -/
 theorem map_eq_zero_congr {A X : AlgebraicSpaces B S hS} {w w' : A ⟶ X} (hw : w = w')
-    {M N : Modules.{u, u} B S hS X.obj X.property} (v : M ⟶ N) :
+    {M N : Modules.{u, u} B S hS X.1 X.2} (v : M ⟶ N) :
     (P.functor w).map v = 0 ↔ (P.functor w').map v = 0 := by
   subst hw
   exact Iff.rfl
 
 /-- Pullback along equal morphisms gives the same surjectivity condition. -/
 theorem epi_map_congr {A X : AlgebraicSpaces B S hS} {w w' : A ⟶ X} (hw : w = w')
-    {M N : Modules.{u, u} B S hS X.obj X.property} (v : M ⟶ N) :
+    {M N : Modules.{u, u} B S hS X.1 X.2} (v : M ⟶ N) :
     Epi ((P.functor w).map v) ↔ Epi ((P.functor w').map v) := by
   subst hw
   exact Iff.rfl
 
 /-- Pullback along equal morphisms gives the same isomorphism condition. -/
 theorem isIso_map_congr {A X : AlgebraicSpaces B S hS} {w w' : A ⟶ X} (hw : w = w')
-    {M N : Modules.{u, u} B S hS X.obj X.property} (v : M ⟶ N) :
+    {M N : Modules.{u, u} B S hS X.1 X.2} (v : M ⟶ N) :
     IsIso ((P.functor w).map v) ↔ IsIso ((P.functor w').map v) := by
   subst hw
   exact Iff.rfl
@@ -182,7 +170,7 @@ end Precompose
 
 section Iterated
 
-variable {A A' X Z : AlgebraicSpaces B S hS} {M N : Modules.{u, u} B S hS X.obj X.property}
+variable {A A' X Z : AlgebraicSpaces B S hS} {M N : Modules.{u, u} B S hS X.1 X.2}
 
 /-- If the composite `A ⟶ A' ⟶ X` factors as an isomorphism `e : A ⟶ Z` followed by
 `w : Z ⟶ X`, then pulling `v` back to `A'` and then to `A` gives zero exactly when pulling it
@@ -222,8 +210,7 @@ end ModulePullbackSystem
 
 section ConcreteIterated
 
-variable {A A' X Z : AlgebraicSpaces B S hS} {e : A ⟶ Z}
-  {M N : Modules.{u, u} B S hS X.obj X.property}
+variable {A A' X Z : AlgebraicSpaces B S hS} {e : A ⟶ Z} {M N : Modules.{u, u} B S hS X.1 X.2}
 
 /-- `AlgebraicGeometry.Space.ModulePullbackSystem.map_eq_zero_iterated_iff` for the inverse image
 of Stacks 03LU itself, which is the system
@@ -457,7 +444,7 @@ private lemma isZeroAt_baseChangeTarget_iff_of (P : ModulePullbackSystem.{u, u} 
       P.functor c = modulePullback B S hS c)
     (T : (D.baseChangeTarget b).SchemesOver) :
     (D.baseChangeTarget b).IsZeroAt P T ↔ D.IsZeroAt P ((D.overTarget b).obj T) := by
-  change (P.functor ((D.baseChangeTarget b).baseChangeProjection T)).map
+  show (P.functor ((D.baseChangeTarget b).baseChangeProjection T)).map
         ((modulePullback B S hS (D.baseChangeTargetProjection b)).map D.u) = 0 ↔
       (P.functor (D.baseChangeProjection ((D.overTarget b).obj T))).map D.u = 0
   rw [← hP (D.baseChangeTargetProjection b)]
@@ -474,7 +461,7 @@ private lemma isSurjectiveAt_baseChangeTarget_iff_of (P : ModulePullbackSystem.{
     (T : (D.baseChangeTarget b).SchemesOver) :
     (D.baseChangeTarget b).IsSurjectiveAt P T ↔
       D.IsSurjectiveAt P ((D.overTarget b).obj T) := by
-  change Epi ((P.functor ((D.baseChangeTarget b).baseChangeProjection T)).map
+  show Epi ((P.functor ((D.baseChangeTarget b).baseChangeProjection T)).map
         ((modulePullback B S hS (D.baseChangeTargetProjection b)).map D.u)) ↔
       Epi ((P.functor (D.baseChangeProjection ((D.overTarget b).obj T))).map D.u)
   rw [← hP (D.baseChangeTargetProjection b)]
@@ -490,7 +477,7 @@ private lemma isIsoAt_baseChangeTarget_iff_of (P : ModulePullbackSystem.{u, u} B
       P.functor c = modulePullback B S hS c)
     (T : (D.baseChangeTarget b).SchemesOver) :
     (D.baseChangeTarget b).IsIsoAt P T ↔ D.IsIsoAt P ((D.overTarget b).obj T) := by
-  change IsIso ((P.functor ((D.baseChangeTarget b).baseChangeProjection T)).map
+  show IsIso ((P.functor ((D.baseChangeTarget b).baseChangeProjection T)).map
         ((modulePullback B S hS (D.baseChangeTargetProjection b)).map D.u)) ↔
       IsIso ((P.functor (D.baseChangeProjection ((D.overTarget b).obj T))).map D.u)
   rw [← hP (D.baseChangeTargetProjection b)]

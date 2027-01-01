@@ -54,21 +54,6 @@ attribute [local instance] AlgebraicGeometry.preservesPullbacks_bigFppfOverToSch
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance hasPullbacks_presheaf_ThickeningAffineGluingSchemes :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_ThickeningAffineGluingSchemes
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
-/-- Small products of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance hasLimitsOfShape_discrete_presheaf_ThickeningAffineGluingSchemes (J : Type) :
-    HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
 /-- A morphism isomorphic, via a commutative square, to an affine morphism is affine. -/
 private theorem isAffineHom_of_comm_sq_of_isIso {X Y X' Y' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {f : X ⟶ Y} {f' : X' ⟶ Y'} {k : X' ⟶ X} {g : Y' ⟶ Y} [IsIso k] [IsIso g]
@@ -87,7 +72,7 @@ theorem isAffineHom_inl_of_isPushout (hatlas : HasThickeningAffineAtlases B S hS
   obtain ⟨Epo, aY, bY, qm, hpush, -, hqmS, hqmE, haX', -⟩ :=
     exists_pushout_chart_of_thickeningAffineAtlas B S hS A hi
   let eE := hpush.isoIsPushout _ _ hE
-  let eP : Epo.obj ≅ E.obj :=
+  let eP : Epo.1 ≅ E.1 :=
     { hom := eE.hom.hom
       inv := eE.inv.hom
       hom_inv_id := congrArg (fun φ => φ.hom) eE.hom_inv_id
@@ -124,9 +109,8 @@ variable (hatlas : HasThickeningAffineAtlases B S hS)
 `Z` over `Y' = Y ⨿_X X'` is a scheme: `Y ⟶ Y'` is a thickening, hence a closed immersion. -/
 theorem isRepresentable_pushoutBaseChangeFunctor_obj_left
     (Z : Over (letI := hasPushout_of_isThickening_of_isAffineHom B S hS hatlas i f hi hf
-      pushout i f)) (hZ : Z.left.obj.IsRepresentable) :
-    ((pushoutBaseChangeFunctor B S hS hatlas i f hi hf).obj
-        Z).obj.left.left.obj.IsRepresentable := by
+      pushout i f)) (hZ : Z.left.1.IsRepresentable) :
+    ((pushoutBaseChangeFunctor B S hS hatlas i f hi hf).obj Z).obj.left.left.1.IsRepresentable := by
   let := hasPushout_of_isThickening_of_isAffineHom B S hS hatlas i f hi hf
   exact isRepresentable_of_isClosedImmersion B S hS (pullback.fst Z.hom (pushout.inr i f)).hom
     (isClosedImmersion_of_isPullback B S hS (IsPullback.of_hasPullback Z.hom (pushout.inr i f)).flip
@@ -136,9 +120,9 @@ theorem isRepresentable_pushoutBaseChangeFunctor_obj_left
 scheme `Z` over `Y' = Y ⨿_X X'` is a scheme: `X' ⟶ Y'` is affine, hence representable. -/
 theorem isRepresentable_pushoutBaseChangeFunctor_obj_right
     (Z : Over (letI := hasPushout_of_isThickening_of_isAffineHom B S hS hatlas i f hi hf
-      pushout i f)) (hZ : Z.left.obj.IsRepresentable) :
+      pushout i f)) (hZ : Z.left.1.IsRepresentable) :
     ((pushoutBaseChangeFunctor B S hS hatlas i f hi hf).obj
-      Z).obj.right.left.obj.IsRepresentable := by
+      Z).obj.right.left.1.IsRepresentable := by
   let := hasPushout_of_isThickening_of_isAffineHom B S hS hatlas i f hi hf
   have hfst : IsAffineHom B S hS (pullback.fst Z.hom (pushout.inl i f)).hom :=
     IsAffineHom.of_isPullback (AlgebraicSpaces.isPullback_hom B S hS
@@ -159,15 +143,15 @@ of algebraic spaces by [Stacks Project, Tag 07SY]. -/
 theorem isRepresentable_of_isPushout_of_isThickeningHom
     {U U' V G : AlgebraicSpaces B S hS} {jU : U ⟶ U'} {σ : U ⟶ V} {aG : U' ⟶ G} {bG : V ⟶ G}
     (hG : IsPushout jU σ aG bG) (hjU : IsThickeningHom B S hS jU)
-    (hσ : IsAffineHom B S hS σ.hom) (hU' : U'.obj.IsRepresentable) (hV : V.obj.IsRepresentable) :
-    G.obj.IsRepresentable := by
-  have hU : U.obj.IsRepresentable :=
+    (hσ : IsAffineHom B S hS σ.hom) (hU' : U'.1.IsRepresentable) (hV : V.1.IsRepresentable) :
+    G.1.IsRepresentable := by
+  have hU : U.1.IsRepresentable :=
     isRepresentable_of_isClosedImmersion B S hS jU.hom hjU.isClosedImmersion hU'
-  let eU : schemeSpace U.obj.reprX ≅ U := ObjectProperty.isoMk _ U.obj.reprW
-  let eU' : schemeSpace U'.obj.reprX ≅ U' := ObjectProperty.isoMk _ U'.obj.reprW
-  let eV : schemeSpace V.obj.reprX ≅ V := ObjectProperty.isoMk _ V.obj.reprW
-  let k₀ : U.obj.reprX ⟶ U'.obj.reprX := yoneda.preimage (eU.hom ≫ jU ≫ eU'.inv).hom
-  let g₀ : U.obj.reprX ⟶ V.obj.reprX := yoneda.preimage (eU.hom ≫ σ ≫ eV.inv).hom
+  let eU : schemeSpace U.1.reprX ≅ U := ObjectProperty.isoMk _ U.1.reprW
+  let eU' : schemeSpace U'.1.reprX ≅ U' := ObjectProperty.isoMk _ U'.1.reprW
+  let eV : schemeSpace V.1.reprX ≅ V := ObjectProperty.isoMk _ V.1.reprW
+  let k₀ : U.1.reprX ⟶ U'.1.reprX := yoneda.preimage (eU.hom ≫ jU ≫ eU'.inv).hom
+  let g₀ : U.1.reprX ⟶ V.1.reprX := yoneda.preimage (eU.hom ≫ σ ≫ eV.inv).hom
   have hk₀ : schemeSpaceMap k₀ = eU.hom ≫ jU ≫ eU'.inv :=
     ObjectProperty.hom_ext _ (yoneda.map_preimage _)
   have hg₀ : schemeSpaceMap g₀ = eU.hom ≫ σ ≫ eV.inv :=
@@ -185,14 +169,14 @@ theorem isRepresentable_of_isPushout_of_isThickeningHom
         inferInstance k₀).mp hk₀T.isClosedImmersion,
       surjective_of_isSurjective_yonedaMap B S hS k₀ hk₀T.surjective_pointsMap⟩
   have hg₀A : IsAffineHom B S hS (yoneda.map g₀) := by
-    refine isAffineHom_of_comm_sq_of_isIso (k := U.obj.reprW.hom) (g := V.obj.reprW.hom) ?_ hσ
+    refine isAffineHom_of_comm_sq_of_isIso (k := U.1.reprW.hom) (g := V.1.reprW.hom) ?_ hσ
     have h := congrArg (fun φ => φ.hom) hg₀
     simp only [schemeSpaceMap_hom, ObjectProperty.FullSubcategory.comp_hom] at h
     rw [h]
-    change U.obj.reprW.hom ≫ σ.hom = (U.obj.reprW.hom ≫ σ.hom ≫ V.obj.reprW.inv) ≫ V.obj.reprW.hom
+    show U.1.reprW.hom ≫ σ.hom = (U.1.reprW.hom ≫ σ.hom ≫ V.1.reprW.inv) ≫ V.1.reprW.hom
     simp
   have key := (isAffineHom_tfae_of_isAlgebraicSpace B S hS (yoneda.map g₀)
-    (schemeSpace U.obj.reprX).property (schemeSpace V.obj.reprX).property).out 2 1
+    (schemeSpace U.1.reprX).property (schemeSpace V.1.reprX).property).out 2 1
   have : _root_.AlgebraicGeometry.IsAffineHom ((BigFppfOver.toScheme B S hS).map g₀) :=
     (presheaf_yoneda_map_iff B S hS (P := @_root_.AlgebraicGeometry.IsAffineHom.{u})
       inferInstance g₀).mp (key.mp hg₀A).2
@@ -203,15 +187,15 @@ theorem isRepresentable_of_isPushout_of_isThickeningHom
   have hPG : IsPushout jU σ (eU'.inv ≫ schemeSpaceMap a₀) (eV.inv ≫ schemeSpaceMap b₀) :=
     hPsp.of_iso eU eU' eV (Iso.refl _) (by rw [hk₀]; simp) (by rw [hg₀]; simp) (by simp)
       (by simp)
-  exact isRepresentable_of_iso B S hS (show (schemeSpace P).obj.IsRepresentable from
+  exact isRepresentable_of_iso B S hS (show (schemeSpace P).1.IsRepresentable from
     Functor.IsRepresentable.mk' (Iso.refl _))
     ((ObjectProperty.ι _).mapIso (hPG.isoIsPushout _ _ hG))
 
 /-- **Stacks 07VY, `G` on schemes.**  The algebraic space `V ⨿_U U'` glued from a triple
 `(V, U', φ)` of schemes is a scheme. -/
 theorem isRepresentable_pushoutGluingFunctor_obj (T : pushoutGluingData B S hS i f)
-    (hV : T.obj.left.left.obj.IsRepresentable) (hU' : T.obj.right.left.obj.IsRepresentable) :
-    ((pushoutGluingFunctor B S hS hatlas i f hi hf).obj T).left.obj.IsRepresentable := by
+    (hV : T.obj.left.left.1.IsRepresentable) (hU' : T.obj.right.left.1.IsRepresentable) :
+    ((pushoutGluingFunctor B S hS hatlas i f hi hf).obj T).left.1.IsRepresentable := by
   obtain ⟨v, u', hpo, -, -⟩ := pushoutGluingFunctor_obj_isPushout B S hS hatlas i f hi hf T
   exact isRepresentable_of_isPushout_of_isThickeningHom hpo.flip
     (isThickeningHom_of_isPullback B S hS (IsPullback.of_hasPullback T.obj.right.hom i).flip hi)

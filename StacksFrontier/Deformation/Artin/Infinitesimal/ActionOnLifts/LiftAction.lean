@@ -31,6 +31,7 @@ attribute [local implicit_reducible] Deformation.Artin.squareZeroRing
   CategoryTheory.Functor.Fiber
   CategoryTheory.Functor.Fiber.fiberInclusion
   CategoryTheory.Functor.ChoiceOfPullbacks.pullbackFunctor
+  CategoryTheory.Under.post
 
 universe u v w
 
@@ -107,7 +108,7 @@ private lemma RingMap.toHom_id (R : AffineDeformation A B S hS toS hA)
 private lemma map_id (R : AffineDeformation A B S hS toS hA) (hp : p.IsFiberedInGroupoids)
     (D : BasedRing A B S hS toS hA R) (z : classes p x hx D) :
     map p x hx hp (RingMap.id R D) z = z := by
-  change AffineDeformation.map p x hx hp _ z = z
+  show AffineDeformation.map p x hx hp _ z = z
   rw [RingMap.toHom_id, AffineDeformation.map_id]
 
 private def RingMap.inverse (R : AffineDeformation A B S hS toS hA)
@@ -131,7 +132,7 @@ private lemma RingMap.inverse_comp (R : AffineDeformation A B S hS toS hA)
     (he : f.hom = e.toRingHom) : (f.inverse R e he).comp f = RingMap.id R D := by
   apply RingMap.ext
   ext r
-  change e.symm (f.hom r) = r
+  show e.symm (f.hom r) = r
   rw [he]
   exact e.symm_apply_apply r
 
@@ -140,7 +141,7 @@ private lemma RingMap.comp_inverse (R : AffineDeformation A B S hS toS hA)
     (he : f.hom = e.toRingHom) : f.comp (f.inverse R e he) = RingMap.id R E := by
   apply RingMap.ext
   ext r
-  change f.hom (e.symm r) = r
+  show f.hom (e.symm r) = r
   rw [he]
   exact e.apply_symm_apply r
 
@@ -315,7 +316,7 @@ private def delta (R : AffineDeformation A B S hS toS hA)
 private lemma delta_apply (R : AffineDeformation A B S hS toS hA)
     (hq : Function.Surjective R.aug) (hsq : (RingHom.ker R.aug) ^ 2 = ⊥)
     (y : (prod (original R) (original R)).ring) :
-    (delta R hq hsq).hom y = (R.aug y.val.1, kerDifference R.aug y) :=
+    (delta R hq hsq).hom y = (R.aug y.1.1, kerDifference R.aug y) :=
   ((squareZeroDifferenceEquiv R.aug hq hsq).property y).2
 
 private lemma differenceMap_fst (R : AffineDeformation A B S hS toS hA)
@@ -350,18 +351,18 @@ private lemma delta_triple (R : AffineDeformation A B S hS toS hA)
   apply TrivSqZeroExt.ext
   · refine (TrivSqZeroExt.fst_map _ ((squareZeroPair R ((delta R hq hsq).comp (triple12 R))
       ((delta R hq hsq).comp (triple23 R))).hom y)).trans ?_
-    change ((delta R hq hsq).hom ((triple12 R).hom y)).fst =
+    show ((delta R hq hsq).hom ((triple12 R).hom y)).fst =
       ((delta R hq hsq).hom ((triple13 R).hom y)).fst
     rw [delta_apply, delta_apply]
     rfl
   · refine (TrivSqZeroExt.snd_map _ ((squareZeroPair R ((delta R hq hsq).comp (triple12 R))
       ((delta R hq hsq).comp (triple23 R))).hom y)).trans ?_
-    change ((delta R hq hsq).hom ((triple12 R).hom y)).snd +
+    show ((delta R hq hsq).hom ((triple12 R).hom y)).snd +
       ((delta R hq hsq).hom ((triple23 R).hom y)).snd =
         ((delta R hq hsq).hom ((triple13 R).hom y)).snd
     rw [delta_apply, delta_apply, delta_apply]
     apply Subtype.ext
-    change (y.val.1.val.2 - y.val.1.val.1) + (y.val.2 - y.val.1.val.2) = y.val.2 - y.val.1.val.1
+    show (y.1.1.1.2 - y.1.1.1.1) + (y.1.2 - y.1.1.1.2) = y.1.2 - y.1.1.1.1
     abel
 
 end BasedRing
@@ -423,7 +424,7 @@ private theorem nonempty_actionOnLiftsData
   let f := E.trans (eQ.trans (Equiv.prodCongr (Equiv.refl _) TE.symm))
   have hf : ∀ z, (f z).1 = (eP z).1 := by
     intro z
-    change BasedRing.map p x hx hp (D := Q) (E := O) (BasedRing.fst O W)
+    show BasedRing.map p x hx hp (D := Q) (E := O) (BasedRing.fst O W)
       (BasedRing.map p x hx hp (D := P) (E := Q) (BasedRing.differenceMap R hq hsq) z) =
         BasedRing.map p x hx hp (D := P) (E := O) (BasedRing.fst O O) z
     rw [← BasedRing.map_comp, BasedRing.differenceMap_fst]
@@ -432,9 +433,9 @@ private theorem nonempty_actionOnLiftsData
       d (BasedRing.map p x hx hp (D := P) (E := O) (BasedRing.snd O O) z)
         (BasedRing.map p x hx hp (D := P) (E := O) (BasedRing.fst O O) z) =
       TE.symm (BasedRing.map p x hx hp (D := P) (E := W) (BasedRing.delta R hq hsq) z) := by
-    change (f (eP.symm (eP z))).2 = _
+    show (f (eP.symm (eP z))).2 = _
     rw [eP.symm_apply_apply]
-    change TE.symm (BasedRing.map p x hx hp (D := Q) (E := W) (BasedRing.snd O W)
+    show TE.symm (BasedRing.map p x hx hp (D := Q) (E := W) (BasedRing.snd O W)
       (BasedRing.map p x hx hp (D := P) (E := Q) (BasedRing.differenceMap R hq hsq) z)) = _
     rw [← BasedRing.map_comp]
     rfl
@@ -518,7 +519,7 @@ private theorem nonempty_actionOnLiftsData
     (BasedRing.snd O W).toHom.right, e, BasedRing.differenceEquiv R hq hsq,
     rfl, rfl, rfl, rfl,
     (squareZeroDifferenceEquiv q hq hsq).property,
-    t₁, t₂, t, v.val.right, w.val.right, φ₁, φ₂, ψ, ε, ?_, ?_, ?_,
+    t₁, t₂, t, v.1.right, w.1.right, φ₁, φ₂, ψ, ε, ?_, ?_, ?_,
     hφ₁, hφ₂, hψ, hε, hw₁.trans hw₂.symm, ?_⟩
   · exact ht₁.symm.trans
       ((congrArg (AffineDeformation.map p x hx hp (BasedRing.snd O O).toHom) hv).trans
@@ -526,17 +527,17 @@ private theorem nonempty_actionOnLiftsData
   · exact ht₂.symm.trans
       ((congrArg (AffineDeformation.map p x hx hp (BasedRing.fst O O).toHom) hv).trans
         (congrArg Prod.fst (eP.apply_symm_apply (z₂, z₁))))
-  · change Quotient.mk _ t = TE (d z₁ z₂)
-    change Quotient.mk _ t = TE (TE.symm
+  · show Quotient.mk _ t = TE (d z₁ z₂)
+    show Quotient.mk _ t = TE (TE.symm
       (BasedRing.map p x hx hp (D := Q) (E := W) (BasedRing.snd O W)
         (BasedRing.map p x hx hp (D := P) (E := Q) (BasedRing.differenceMap R hq hsq) zP)))
     rw [TE.apply_symm_apply, ← hv]
     exact ht.symm.trans (congrArg (AffineDeformation.map p x hx hp
       (BasedRing.snd O W).toHom) hw.symm)
   · calc
-      t.val.hom ≫ ψ ≫ ε = w.val.hom ≫ ε := by rw [← Category.assoc, hwψ]
-      _ = v.val.hom := hwε
-      _ = t₁.val.hom ≫ φ₁ := hw₁.symm
+      t.1.hom ≫ ψ ≫ ε = w.1.hom ≫ ε := by rw [← Category.assoc, hwψ]
+      _ = v.1.hom := hwε
+      _ = t₁.1.hom ≫ φ₁ := hw₁.symm
 
 
 /-- **Stacks 07Y9 part (2)(b).** The difference-transport action of the tangent module
@@ -636,7 +637,7 @@ private lemma delta_comp_diag (R : AffineDeformation A B S hS toS hA)
   apply RingMap.ext
   apply RingHom.ext
   intro a
-  change (delta R hq hsq).hom ((diag R).hom a) = _
+  show (delta R hq hsq).hom ((diag R).hom a) = _
   rw [delta_apply]
   exact TrivSqZeroExt.ext rfl (Subtype.ext (sub_self a))
 
@@ -673,30 +674,30 @@ private theorem map_add_of_interchange (G : SiteModule A B ⥤ Type w)
       E (G.map (siteModuleInl A B hA M M) a) = (a, one M) := by
     intro a
     refine Prod.ext ((hEfst _).trans ?_) ((hEsnd _).trans ?_)
-    · rw [← Functor.map_comp_apply, siteModuleInl_comp_fst,
-        Functor.map_id_apply]
-    · rw [← Functor.map_comp_apply, siteModuleInl_comp_snd]
+    · rw [← FunctorToTypes.map_comp_apply, siteModuleInl_comp_fst,
+        FunctorToTypes.map_id_apply]
+    · rw [← FunctorToTypes.map_comp_apply, siteModuleInl_comp_snd]
       exact hmap_zero a
   have hinr : ∀ b : G.obj M,
       E (G.map (siteModuleInr A B hA M M) b) = (one M, b) := by
     intro b
     refine Prod.ext ((hEfst _).trans ?_) ((hEsnd _).trans ?_)
-    · rw [← Functor.map_comp_apply, siteModuleInr_comp_fst]
+    · rw [← FunctorToTypes.map_comp_apply, siteModuleInr_comp_fst]
       exact hmap_zero b
-    · rw [← Functor.map_comp_apply, siteModuleInr_comp_snd,
-        Functor.map_id_apply]
+    · rw [← FunctorToTypes.map_comp_apply, siteModuleInr_comp_snd,
+        FunctorToTypes.map_id_apply]
   have hsum_inl : ∀ a : G.obj M,
       G.map (siteModuleFst A B hA M M + siteModuleSnd A B hA M M)
         (G.map (siteModuleInl A B hA M M) a) = a := by
     intro a
-    rw [← Functor.map_comp_apply, Preadditive.comp_add, siteModuleInl_comp_fst,
-      siteModuleInl_comp_snd, add_zero, Functor.map_id_apply]
+    rw [← FunctorToTypes.map_comp_apply, Preadditive.comp_add, siteModuleInl_comp_fst,
+      siteModuleInl_comp_snd, add_zero, FunctorToTypes.map_id_apply]
   have hsum_inr : ∀ b : G.obj M,
       G.map (siteModuleFst A B hA M M + siteModuleSnd A B hA M M)
         (G.map (siteModuleInr A B hA M M) b) = b := by
     intro b
-    rw [← Functor.map_comp_apply, Preadditive.comp_add, siteModuleInr_comp_fst,
-      siteModuleInr_comp_snd, zero_add, Functor.map_id_apply]
+    rw [← FunctorToTypes.map_comp_apply, Preadditive.comp_add, siteModuleInr_comp_fst,
+      siteModuleInr_comp_snd, zero_add, FunctorToTypes.map_id_apply]
   let ν : G.obj M → G.obj M → G.obj M := fun a b =>
     G.map (siteModuleFst A B hA M M + siteModuleSnd A B hA M M) (E.symm (a, b))
   have hν : ∀ a b : G.obj M, ν a b =

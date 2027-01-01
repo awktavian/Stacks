@@ -74,9 +74,9 @@ property: the uniqueness clause makes the two readings interchangeable, and nami
 construction keeps the statements free of auxiliary realizations.
 
 The abelian structure of the `𝒪_F`-modules on the small étale site of an algebraic space is
-`SheafOfModules.instAbelian`; see the implementation notes of
-`StacksFrontier/AlgebraicGeometry/Spaces/ModulesAbelian.lean` for why its two hypotheses are
-installed locally at the projections of the small étale ringed site.
+`SheafOfModules.instAbelian`, restated locally at a raised priority; see the implementation notes
+of `StacksFrontier/AlgebraicGeometry/Spaces/ModulesAbelian.lean` for why instance search does not
+reach it at the projections of the small étale ringed site.
 
 ## References
 
@@ -90,9 +90,6 @@ installed locally at the projections of the small étale ringed site.
   of a question about `𝒪_X`-modules.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -100,6 +97,8 @@ open CategoryTheory CategoryTheory.Limits
 universe u
 
 namespace AlgebraicGeometry.Space
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
@@ -240,11 +239,11 @@ theorem isIso_of_isIso_modulePullback_chart (W : BigFppfOver B S hS)
     (i : schemeSpace W ⟶ X') (hi : IsEtale B S hS i.hom)
     (hs : (MorphismProperty.inverseImage (@AlgebraicGeometry.Surjective.{u})
       (BigFppfOver.toScheme B S hS)).presheaf i.hom)
-    {M N : Modules.{u, u} B S hS X'.obj X'.property} (c : M ⟶ N)
+    {M N : Modules.{u, u} B S hS X'.1 X'.2} (c : M ⟶ N)
     (h : IsIso ((modulePullback B S hS i).map c)) : IsIso c := by
   have := faithful_modulePullback B S hS W i hi hs
   have : Mono c := (modulePullback B S hS i).mono_of_mono_map (f := c) inferInstance
-  have : Epi c := (modulePullback B S hS i).epi_of_epi_map (f := c) (IsIso.epi_of_iso _)
+  have : Epi c := (modulePullback B S hS i).epi_of_epi_map (f := c) inferInstance
   exact isIso_of_mono_of_epi c
 
 /-- **The comparison map of Stacks 04CX of a commutative square of algebraic spaces is an

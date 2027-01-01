@@ -120,7 +120,7 @@ theorem restrict_le {X : Scheme.{u}} (F : X.Modules) {U V : X.Opens} (hVU : V �
     (F.restrict V.ι).IsFinitePresentation := by
   have hrange : Set.range V.ι ⊆ Set.range U.ι := by
     rintro _ ⟨y, rfl⟩
-    exact ⟨⟨y.val, hVU y.property⟩, rfl⟩
+    exact ⟨⟨y.1, hVU y.2⟩, rfl⟩
   exact (SheafOfModules.isFinitePresentation (V : Scheme).ringCatSheaf).prop_of_iso
     ((Scheme.Modules.restrictFunctorIsoPullback V.ι).app F).symm
     (isFinitePresentation_pullback_of_range_subset F V.ι hrange hU)
@@ -135,7 +135,7 @@ theorem pullback {X Y : Scheme.{u}} (f : X ⟶ Y) (F : Y.Modules) (y : X)
   set V : X.Opens := f ⁻¹ᵁ U
   have hrange : Set.range (V.ι ≫ f) ⊆ Set.range U.ι := by
     rintro _ ⟨y', rfl⟩
-    exact ⟨⟨f y'.val, y'.property⟩, rfl⟩
+    exact ⟨⟨f y'.1, y'.2⟩, rfl⟩
   have hrestr : ((Scheme.Modules.pullback V.ι).obj
       ((Scheme.Modules.pullback f).obj F)).IsFinitePresentation :=
     (SheafOfModules.isFinitePresentation (V : Scheme).ringCatSheaf).prop_of_iso
@@ -155,7 +155,7 @@ theorem of_etale_pullback {X Y : Scheme.{u}} (e : Y ⟶ X) [Etale e] (y : Y) (x 
     IsFinitePresentationNear F x := by
   obtain ⟨A, hyA, hA⟩ := hF
   obtain ⟨_, ⟨B₀, -, rfl⟩, hyB, hBA⟩ :=
-    Y.isBasis_affineOpens.exists_subset_of_mem_open hyA A.is_open'
+    Y.isBasis_affineOpens.exists_subset_of_mem_open hyA A.2
   let B : Y.Opens := B₀
   let eB : B.toScheme ⟶ X := B.ι ≫ e
   let V : X.Opens := ⟨Set.range eB, eB.isOpenMap.isOpen_range⟩
@@ -163,7 +163,7 @@ theorem of_etale_pullback {X Y : Scheme.{u}} (e : Y ⟶ X) [Etale e] (y : Y) (x 
   let g : B.toScheme ⟶ V.toScheme := IsOpenImmersion.lift V.ι eB hrange
   have hgi : g ≫ V.ι = eB := IsOpenImmersion.lift_fac V.ι eB hrange
   have hxV : x ∈ V := ⟨⟨y, hyB⟩, by
-    change e (B.ι ⟨y, hyB⟩) = x
+    show e (B.ι ⟨y, hyB⟩) = x
     rw [Scheme.Opens.ι_apply]
     exact hey⟩
   have : Etale (g ≫ V.ι) := by
@@ -175,16 +175,16 @@ theorem of_etale_pullback {X Y : Scheme.{u}} (e : Y ⟶ X) [Etale e] (y : Y) (x 
   let 𝒰₀ : (V : Scheme).Cover (Scheme.precoverage @Flat) :=
     Scheme.Cover.mkOfCovers (P := @Flat) PUnit (fun _ ↦ B.toScheme) (fun _ ↦ g)
       (fun v ↦ by
-        obtain ⟨b, hb⟩ := v.property
+        obtain ⟨b, hb⟩ := v.2
         refine ⟨(), b, Subtype.ext ?_⟩
-        change (g ≫ V.ι) b = v.val
+        show (g ≫ V.ι) b = v.1
         rw [hgi]
         exact hb)
       (fun _ ↦ inferInstance)
   have : QuasiCompactCover 𝒰₀.toPreZeroHypercover :=
     QuasiCompactCover.of_isOpenMap (𝒰 := 𝒰₀) (fun _ ↦ g.isOpenMap)
   let 𝒰 : (V : Scheme).Cover Scheme.fpqcPrecoverage := by
-    change (V : Scheme).Cover (Scheme.propQCPrecoverage @Flat)
+    show (V : Scheme).Cover (Scheme.propQCPrecoverage @Flat)
     exact 𝒰₀.ofQuasiCompactCover
   have hG : ((Scheme.Modules.pullback g).obj (F.restrict V.ι)).IsFinitePresentation :=
     (SheafOfModules.isFinitePresentation B.toScheme.ringCatSheaf).prop_of_iso

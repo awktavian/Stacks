@@ -56,17 +56,17 @@ public theorem eq_algebraMap_of_isIntegral {z : K} (hz : IsIntegral (ZMod 2) z) 
     have := FiniteField.pow_card (⟨z, mem_adjoin_simple_self (ZMod 2) z⟩ : (ZMod 2)⟮z⟯)
     exact congrArg Subtype.val this
   have hcard : 1 < Fintype.card (ZMod 2)⟮z⟯ := Fintype.one_lt_card
-  have hv : ∀ v : Place K, z ∈ v.val := by
+  have hv : ∀ v : Place K, z ∈ v.1 := by
     intro v
     by_contra hzv
-    have hz0 : z ≠ 0 := fun h0 => hzv (h0 ▸ v.val.zero_mem)
-    have hlt : 1 < v.val.valuation z := by
+    have hz0 : z ≠ 0 := fun h0 => hzv (h0 ▸ v.1.zero_mem)
+    have hlt : 1 < v.1.valuation z := by
       rw [← not_le, ValuationSubring.valuation_le_one_iff]; exact hzv
     have h1 : z ^ (Fintype.card (ZMod 2)⟮z⟯ - 1) = 1 := by
       have : z ^ (Fintype.card (ZMod 2)⟮z⟯ - 1) * z = 1 * z := by
         rw [← pow_succ, Nat.sub_add_cancel hcard.le, hpow, one_mul]
       exact mul_right_cancel₀ hz0 this
-    have h2 := congrArg v.val.valuation h1
+    have h2 := congrArg v.1.valuation h1
     rw [map_pow, map_one] at h2
     exact (one_lt_pow₀ hlt (by omega)).ne' h2
   obtain ⟨c, d, hcd⟩ := eq_add_mul_x_of_mem z (fun v _ => hv v) fun h0 => by
@@ -182,7 +182,7 @@ public theorem isFractionRing_CR : IsFractionRing (CommRingCat.of CR) K := by
     (a2 * b2) • (1 : CR) +
       (0 : (ZMod 2)[X]) • WeierstrassCurve.Affine.CoordinateRing.mk W₀.toAffine X,
     ?_⟩
-  change _ = coordHom _ / coordHom _
+  show _ = coordHom _ / coordHom _
   simp only [coordHom_smul_basis, map_div₀, ofR_algebraMap]
   rw [map_zero, zero_mul, add_zero, map_mul, map_mul, map_mul]
   field_simp

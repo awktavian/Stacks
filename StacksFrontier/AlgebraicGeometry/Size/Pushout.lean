@@ -74,7 +74,7 @@ theorem Scheme.size_le_of_isPushout_of_isThickening (hpo : IsPushout i f A B)
       Y.mk_le_two_pow_size
   · intro U
     refine le_max_of_le_right ((mk_le_of_injective
-      (Scheme.pushout_app_injective i f hi U.val)).trans ?_)
+      (Scheme.pushout_app_injective i f hi U.1)).trans ?_)
     rw [mk_prod, lift_id, lift_id]
     exact mul_le_mul' (Y.mk_sections_le_two_pow_size _) (X'.mk_sections_le_two_pow_size _)
 

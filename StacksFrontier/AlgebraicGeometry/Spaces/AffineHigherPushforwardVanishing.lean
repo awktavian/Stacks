@@ -46,19 +46,32 @@ names its carried input `h03F3` in the same way — there the input has since be
 
 ## Implementation notes
 
-*What `h03DW` is.*  After the reduction the goal is that `R^n f'_*` vanishes for the base
-change `f' : V ×_Y X ⟶ V` of `f` along an étale scheme chart `V` of `Y`.  The source cites
-Cohomology of Schemes, Lemma 30.2.3 (Stacks 01XC) here, which this repository proves on the
-Zariski site as `Stacks.Cohomology.Affine.isZero_rightDerived_pushforward_of_isAffineHom`
-(`StacksFrontier/AlgebraicGeometry/AffineCohomologyVanishing/Basic.lean`); the direct images here
-live on the small étale sites, where the input is the étale-site vanishing of the cohomology of
-a quasi-coherent module over an affine chart,
-`AlgebraicGeometry.Space.isZero_rightDerived_evaluation_of_isAffineChart`.  The unconditional
-route of
-`StacksFrontier/AlgebraicGeometry/Spaces/AffineHigherPushforwardVanishingUnconditional.lean`
-uses that vanishing through Stacks 072W, and
-`AlgebraicGeometry.Space.chartwiseIsZeroHigherDirectImage_of_isAffineHom` reads the result back as
-`h03DW`.
+*What `h03DW` is, and why it is not bounded side-work.*  After the reduction the goal is that
+`R^n f'_*` vanishes for an affine morphism `f' : U ⟶ V` of *affine schemes*.  The source cites
+Cohomology of Schemes, Lemma 30.2.3 (Stacks 01XC) here, and that lemma is proved in this
+repository as `Stacks.Cohomology.Affine.isZero_rightDerived_pushforward_of_isAffineHom`
+(`StacksFrontier/AlgebraicGeometry/AffineCohomologyVanishing/Basic.lean`) — but entirely on
+the **Zariski** site: its modules are `AlgebraicGeometry.Scheme.Modules` and its vanishing input
+is Serre's criterion on an affine open (Stacks 01XB).  The direct images of Stacks 073H live on
+the *small étale* sites, so the citation silently uses the comparison of étale with Zariski
+cohomology for quasi-coherent modules, that is Stacks 03DW, equivalently Descent, Proposition
+03DX(2) and Étale Cohomology, Theorem 03OJ.  None of those three tags is carried anywhere in
+this repository, and two files say so about themselves:
+`StacksFrontier/AlgebraicGeometry/Spaces/ChartSections.lean` (lines 77–95, including a dated
+correction about which of 03DW and 03DX(2) is the input) and
+`StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleAffinePresentationSurjectivity.lean` (line 724,
+"surjectivity half of the vanishing statement which Stacks 03DW rests on").  Discharging
+`h03DW` therefore unlocks much more than this tag: the same keystone blocks Stacks 03M9 and the
+family of statements that reduce quasi-coherence on a small étale site to sections over one
+affine chart.  `StacksFrontier/AlgebraicGeometry/Spaces/ShortExactQuasicoherent.lean` is another
+consumer and is where the name `h03DW` used below comes from; it carries the degree-one case of
+the same input, in the form "the epimorphism of a short exact sequence is surjective on the
+sections over every affine étale chart".  What the repository does hold is the first-cohomology
+half — Čech vanishing on
+cofinal coverings, `@[stacks 03F9]` in
+`StacksFrontier/CategoryTheory/Sites/Cohomology/Cech/VanishingOnCofinalCoverings.lean`, and
+`StacksFrontier/AlgebraicGeometry/Stacks/Quasicoherent/BigSiteColimits/H1Vanishing.lean` — whereas
+03DW's own proof routes through 03F9, 03FJ, 03F7, 01XD and 013P.
 
 *Why Stacks 071Z's caveat does not propagate here.*
 `AlgebraicGeometry.Space.moduleHigherPushforwardChartBaseChangeIso` is an isomorphism with the
@@ -100,13 +113,11 @@ fails on the universe constraint.  Both attributes are `local`.
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 

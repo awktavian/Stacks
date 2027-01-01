@@ -74,7 +74,7 @@ theorem nsmul_id_purityComplex_zmod (N : ℕ) {U U₀ : Scheme.{u}} (j : U₀ �
     N • 𝟙 ((purityComplex (ZMod N) j).obj H) = 0 := by
   have hF : N • 𝟙 ((etaleModuleRestriction.{u, 0} (ZMod N) j).obj H) = 0 := by
     rw [nsmul_id_sheaf_zmod_eq _ (a := N) (b := 0) (by simp), zero_smul]
-  change N • 𝟙 ((etaleModuleDerivedDirectImage.{u, 0} (ZMod N) j).obj
+  show N • 𝟙 ((etaleModuleDerivedDirectImage.{u, 0} (ZMod N) j).obj
     ((DerivedCategory.Plus.singleFunctor _ 0).obj
       ((etaleModuleRestriction.{u, 0} (ZMod N) j).obj H))) = 0
   rw [← CategoryTheory.Functor.map_id (etaleModuleDerivedDirectImage.{u, 0} (ZMod N) j),
@@ -131,7 +131,7 @@ theorem lowerShriekPurityComplexVanishing_of_purity (ℓ : ℕ) [Fact ℓ.Prime]
     rcases isEmpty_or_nonempty U' with h | h
     · have : IsEmpty (TopologicalSpace.IrreducibleCloseds U') :=
         ⟨fun Z => h.elim Z.isIrreducible.nonempty.some⟩
-      change Order.krullDim (TopologicalSpace.IrreducibleCloseds U') ≤ 1
+      show Order.krullDim (TopologicalSpace.IrreducibleCloseds U') ≤ 1
       rw [Order.krullDim_eq_bot]; exact bot_le
     · rw [topologicalKrullDim_eq_of_smoothOfRelativeDimension_over_field 1 g']; rfl
   have hfib' : ∀ C ∈ irreducibleComponents U', (∃ x ∈ C, ∃ y ∈ C, x ≠ y) →
@@ -155,12 +155,12 @@ variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 
 /-- **The Gysin morphism of `R² g_!` along étale divisors, for the family `Rʳ g_! G`, from

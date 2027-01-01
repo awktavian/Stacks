@@ -74,8 +74,7 @@ Write `A = Γ(X, ⊤)`, `B = Γ(Y, ⊤)`.  The source's argument, after the step
    `C = B[x₁, …, xₙ]/(P₁, …, Pₙ)` whose Jacobian determinant is invertible, the representable
    sheaf `h_V` on `Y_étale` is the equalizer of two maps `∏ᵢ 𝒪_Y ⇉ ∏ⱼ 𝒪_Y`.  This is
    `Stacks.EtaleCohomology.homOverEquivSolutions` in
-   `StacksFrontier/AlgebraicGeometry/EtaleCohomology/RecoveringMorphisms/`
-   `RepresentableEqualizer.lean`:
+   `StacksFrontier/AlgebraicGeometry/EtaleCohomology/RecoveringMorphisms/RepresentableEqualizer.lean`:
    the `Y`-morphisms `U ⟶ V` are the tuples `a : Fin n → Γ(U, ⊤)` at which every `Pⱼ` vanishes,
    naturally in `U` (`Stacks.EtaleCohomology.homOverEquivSolutions_naturality`), and the
    vanishing condition is the equation between the two maps
@@ -126,7 +125,7 @@ proved at independent universes, and so applies to the small étale site.  It is
 `AlgebraicGeometry.RingedSite.HomGeneral.reflectsUnitsObj_of_isLocallyRinged`, which is
 Stacks 04H9 in the direction (1) ⇒ (3) in the `ReflectsUnitsObj` formulation
 (`StacksFrontier/CategoryTheory/Sites/Modules/LocallyRingedSites/IsLocallyRingedCriterion.lean`),
-with `AlgebraicGeometry.RingedSite.isLocalHom_sheafFiber_of_reflectsUnitsObj` in
+with `AlgebraicGeometry.RingedTopos.isLocalHom_sheafFiber_of_reflectsUnitsObj` in
 `StacksFrontier/CategoryTheory/Sites/Modules/LocallyRingedSites/StalkReflectsUnits.lean`, which
 turns reflection of units at a point of the site into locality of the fibre ring map there.  The
 self-contained formulation of
@@ -288,7 +287,7 @@ terminal object of the site presenting the target and compose with the compariso
 `MorphismOfTopoi.pushforwardCommRingTerminalSectionsIso`.  Applied to the small étale ringed
 topoi this yields the `φ` the previous section consumes. -/
 
-section RingedSite
+section RingedTopos
 
 variable (B : AlgebraicGeometry.BigEtaleSite.{u})
 
@@ -315,7 +314,7 @@ theorem existsUnique_schemeHom_appTop_eq_globalSectionsMap (X Y : Scheme.{u})
         (SmallEtale.finalIsTerminal B Y hY) :=
   existsUnique_schemeHom_appTop_eq_of_smallEtaleGlobalSections B X Y hX hY _
 
-end RingedSite
+end RingedTopos
 
 end Stacks.EtaleCohomology
 

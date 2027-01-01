@@ -20,9 +20,6 @@ distinguished triangles) apply to it.
 * [Stacks Project, Tag 09RI](https://stacks.math.columbia.edu/tag/09RI)
 -/
 
-attribute [local instance]
-  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleModelHom
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -76,7 +73,7 @@ theorem raiseStageHom_raiseStageHom {i k m n : I} (hik : i ≤ k) (hkm : k ≤ m
     spacesEtaleModelDerivedPullbackCompIsoOfEq_cocycle B S hS _ _ _ _ _ _ _ Z
   have hn := spacesEtaleModelDerivedPullbackCompIsoOfEq_hom_naturality B S hS _ _
     (ObjectProperty.hom_ext _ (by
-      change D.system.map (homOfLE hmn).op ≫ D.system.map (homOfLE hkm).op = _
+      show D.system.map (homOfLE hmn).op ≫ D.system.map (homOfLE hkm).op = _
       rw [← D.system.map_comp]
       rfl) :
       (ObjectProperty.homMk (D.system.map (homOfLE hmn).op) :
@@ -109,8 +106,8 @@ theorem raiseStageHom_add {i k m : I} (hik : i ≤ k) (hkm : k ≤ m)
 /-- Derived pullback `Lf_{ki}^*` from a stage `i` to a later stage `k`. -/
 abbrev stagePullbackFunctor (i : I) (k : {k : I // i ≤ k}) :=
   derivedPullback.{u} (spacesEtaleModelHom B S hS
-    (ObjectProperty.homMk (D.system.map (homOfLE k.property).op) :
-      (⟨D.system.obj (op k.val), D.algebraicSpace k.val⟩ : AlgebraicSpaces B S hS) ⟶
+    (ObjectProperty.homMk (D.system.map (homOfLE k.2).op) :
+      (⟨D.system.obj (op k.1), D.algebraicSpace k.1⟩ : AlgebraicSpaces B S hS) ⟶
         ⟨D.system.obj (op i), D.algebraicSpace i⟩))
 
 /-- Derived pullback `Lfᵢ^*` from a stage `i` to the limit. -/
@@ -129,28 +126,28 @@ abbrev stageHomSystem (i : I) : Stacks.StageHomSystem.{u, u + 1, u + 1} {k : I /
       (spacesEtaleModelRingedTopos B S hS (⟨D.system.obj (op i), D.algebraicSpace i⟩ :
         AlgebraicSpaces B S hS)).O)))
     (fun k => DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
-      (spacesEtaleModelRingedTopos B S hS (⟨D.system.obj (op k.val), D.algebraicSpace k.val⟩ :
+      (spacesEtaleModelRingedTopos B S hS (⟨D.system.obj (op k.1), D.algebraicSpace k.1⟩ :
         AlgebraicSpaces B S hS)).O)))
     (DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
       (spacesEtaleModelRingedTopos B S hS (⟨D.limitCone.pt, D.limitAlgebraicSpace⟩ :
         AlgebraicSpaces B S hS)).O))) where
   F k := D.stagePullbackFunctor i k
   F' := D.limitPullbackFunctor i
-  raise _ _ k _ h x := D.raiseStageHom k.property h x
-  lim _ _ k x := D.limitStageHom k.property x
-  raise_add _ _ k m h a b := D.raiseStageHom_add k.property h a b
+  raise _ _ k _ h x := D.raiseStageHom k.2 h x
+  lim _ _ k x := D.limitStageHom k.2 x
+  raise_add _ _ k m h a b := D.raiseStageHom_add k.2 h a b
   raise_map_comp _ _ _ k m h φ a := by
     rw [raiseStageHom_comp, raiseStageHom_map]
-  raise_raise _ _ k m n hkm hmn a := D.raiseStageHom_raiseStageHom k.property hkm hmn a
+  raise_raise _ _ k m n hkm hmn a := D.raiseStageHom_raiseStageHom k.2 hkm hmn a
   lim_add _ _ k a b := by
     have := additive_derivedPullback_spacesEtaleModelHom B S hS
-      (ObjectProperty.homMk (D.limitCone.π.app (op k.val)) :
+      (ObjectProperty.homMk (D.limitCone.π.app (op k.1)) :
         (⟨D.limitCone.pt, D.limitAlgebraicSpace⟩ : AlgebraicSpaces B S hS) ⟶
-          ⟨D.system.obj (op k.val), D.algebraicSpace k.val⟩)
+          ⟨D.system.obj (op k.1), D.algebraicSpace k.1⟩)
     simp only [limitStageHom, Functor.map_add, Preadditive.add_comp, Preadditive.comp_add]
   lim_map_comp _ _ _ k φ a := by
     rw [limitStageHom_comp, limitStageHom_map]
-  lim_raise _ _ k m h a := D.limitStageHom_raiseStageHom k.property h a
+  lim_raise _ _ k m h a := D.limitStageHom_raiseStageHom k.2 h a
 
 /-- The colimit property of `AlgebraicGeometry.Space.DescentSituation.stageHomSystem` is the
 filtered colimit statement of
@@ -161,8 +158,8 @@ theorem stageHomSystem_isColimitAt_iff {i : I}
         AlgebraicSpaces B S hS)).O))) :
     (D.stageHomSystem i).IsColimitAt E K ↔
       Stacks.IsStagesColimit (I := {k : I // i ≤ k})
-        (fun k m (h : k ≤ m) x => D.raiseStageHom (E := E) (K := K) k.property h x)
-        (fun k x => D.limitStageHom (E := E) (K := K) k.property x) := Iff.rfl
+        (fun k m (h : k ≤ m) x => D.raiseStageHom (E := E) (K := K) k.2 h x)
+        (fun k x => D.limitStageHom (E := E) (K := K) k.2 x) := Iff.rfl
 
 end DescentSituation
 

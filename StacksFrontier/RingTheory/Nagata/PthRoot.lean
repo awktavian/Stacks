@@ -132,7 +132,7 @@ theorem mapAdicCompletion_of {A B : Type*} [CommRing A] [CommRing B] [Algebra A 
       algebraMap B (AdicCompletion J B) (algebraMap A B x) := by
   refine AdicCompletion.ext_evalₐ fun n => ?_
   rw [evalₐ_mapAdicCompletion]
-  change Ideal.quotientMap (J ^ n) (algebraMap A B) _ (evalₐ I n (of I A x)) =
+  show Ideal.quotientMap (J ^ n) (algebraMap A B) _ (evalₐ I n (of I A x)) =
     evalₐ J n (of J B (algebraMap A B x))
   rw [evalₐ_of, evalₐ_of, Ideal.quotientMap_mk]
 
@@ -352,7 +352,7 @@ theorem isDomain_adjoinRoot {A : Type*} [CommRing A] [IsDomain A] {p : ℕ} [Fac
       = X ^ p - C (algebraMap A (FractionRing A) a) := by
     simp
   rw [hmap]
-  exact irreducible_X_pow_sub_C_of_prime hp hK
+  exact X_pow_sub_C_irreducible_of_prime hp hK
 
 /-! ### The fraction field has no `p`-th root either -/
 
@@ -446,7 +446,7 @@ public theorem solution {A : Type*} [CommRing A] [IsLocalRing A] [IsDomain A]
   refine ⟨fun ⟨b, hb⟩ => ⟨algebraMap A (AdicCompletion (maximalIdeal A) A) b, by
     rw [← map_pow, hb]⟩, ?_⟩
   rintro ⟨α, hα⟩
-  have : IsNoetherianRing A := hA.isNoetherianRing
+  have : IsNoetherianRing A := hA.1
   have : Fact p.Prime := ⟨(CharP.char_is_prime_or_zero A p).resolve_right hp⟩
   have hred : IsReduced (AdicCompletion (maximalIdeal A) A) :=
     IsAnalyticallyUnramified.of_isNagataRing hA

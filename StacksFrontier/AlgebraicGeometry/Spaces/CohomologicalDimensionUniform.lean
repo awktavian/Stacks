@@ -44,10 +44,6 @@ source's explicit degree `max (d_p + p)` works.
 * [Stacks Project, Tag 07UA](https://stacks.math.columbia.edu/tag/07UA)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory Limits
@@ -57,6 +53,8 @@ universe u
 namespace AlgebraicGeometry.Space
 
 open Stacks.Cohomology.SiteModules
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance] hasInjectiveResolutions_modules enoughInjectives_modules
   etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
@@ -69,21 +67,21 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 quasi-compact and quasi-separated algebraic space there is a single degree beyond which the
 cohomology of every quasi-coherent module vanishes. -/
 theorem exists_forall_isZero_rightDerived_globalSectionsAb_of_isQuasiCompactSpace
-    (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.obj)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj) :
-    ∃ N : ℕ, ∀ F : Modules.{u, u} B S hS X.obj X.property, F.IsQuasicoherentOnSite → ∀ q, N ≤ q →
+    (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.1)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
+    ∃ N : ℕ, ∀ F : Modules.{u, u} B S hS X.1 X.2, F.IsQuasicoherentOnSite → ∀ q, N ≤ q →
       IsZero (((globalSectionsAb B S hS X).rightDerived q).obj F) := by
-  suffices key : ∃ N : ℕ, ∀ (hY : IsAlgebraicSpace B S hS X.obj)
-      (F : Modules.{u, u} B S hS X.obj hY), F.IsQuasicoherentOnSite → ∀ q : ℕ, N ≤ q →
-        IsZero (((globalSectionsAb B S hS ⟨X.obj, hY⟩).rightDerived q).obj F) from
-    key.imp fun _ hN => hN X.property
+  suffices key : ∃ N : ℕ, ∀ (hY : IsAlgebraicSpace B S hS X.1)
+      (F : Modules.{u, u} B S hS X.1 hY), F.IsQuasicoherentOnSite → ∀ q : ℕ, N ≤ q →
+        IsZero (((globalSectionsAb B S hS ⟨X.1, hY⟩).rightDerived q).obj F) from
+    key.imp fun _ hN => hN X.2
   refine qcqs_induction_on_self B S hS hZ X hqc hqs
     (fun Y _ => ∃ N : ℕ, ∀ (hY : IsAlgebraicSpace B S hS Y)
       (F : Modules.{u, u} B S hS Y hY), F.IsQuasicoherentOnSite → ∀ q : ℕ, N ≤ q →
         IsZero (((globalSectionsAb B S hS ⟨Y, hY⟩).rightDerived q).obj F)) ?_ ?_
   · exact fun V hVaff => ⟨1, fun hY F hF q hq =>
-      (isZero_rightDerived_globalSectionsAb_iff B S hS ⟨V.obj.left.obj, hY⟩ F q).2
-        (isZero_rightDerived_globalSectionsFunctor_of_isAffineSpace B S hS ⟨V.obj.left.obj, hY⟩
+      (isZero_rightDerived_globalSectionsAb_iff B S hS ⟨V.1.left.1, hY⟩ F q).2
+        (isZero_rightDerived_globalSectionsFunctor_of_isAffineSpace B S hS ⟨V.1.left.1, hY⟩
           hVaff F hF q (by omega))⟩
   rintro W V U f _ hsq _ _ _ _ ⟨NU, hNU⟩ ⟨NV, hNV⟩ ⟨NP, hNP⟩
   refine ⟨max (max (max NU NV) (NP + 1)) 1, fun hY F hF q hq => ?_⟩
@@ -108,12 +106,12 @@ space `X` there is a single degree `N` beyond which the cohomology of every quas
 @[stacks 072C "the uniform vanishing degree, for every quasi-coherent module; the value \
 max (d_p + p) of the degree is not part of this statement"]
 theorem exists_forall_isZero_rightDerived_globalSectionsFunctor_of_isQuasiCompactSpace
-    (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.obj)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj) :
-    ∃ N : ℕ, ∀ F : Modules.{u, u} B S hS X.obj X.property, F.IsQuasicoherentOnSite → ∀ q, N ≤ q →
+    (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.1)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
+    ∃ N : ℕ, ∀ F : Modules.{u, u} B S hS X.1 X.2, F.IsQuasicoherentOnSite → ∀ q, N ≤ q →
       IsZero (((globalSectionsFunctor.{u + 1, u, u, u}
         (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.obj X.property).O)).rightDerived q).obj F) := by
+          (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerived q).obj F) := by
   exact (exists_forall_isZero_rightDerived_globalSectionsAb_of_isQuasiCompactSpace B S hS hZ X hqc
     hqs).imp fun _ hN F hF q hq =>
       (isZero_rightDerived_globalSectionsAb_iff B S hS X F q).1 (hN F hF q hq)
@@ -122,13 +120,12 @@ theorem exists_forall_isZero_rightDerived_globalSectionsFunctor_of_isQuasiCompac
 and quasi-separated algebraic space there is a single degree beyond which the cohomology of every
 coherent module vanishes. -/
 theorem exists_forall_isZero_rightDerived_globalSectionsFunctor_of_isCoherent
-    (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.obj)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj) :
-    ∃ N : ℕ, ∀ F : Modules.{u, u} B S hS X.obj X.property,
-      IsCoherent B S hS X.obj X.property F → ∀ q, N ≤ q →
+    (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.1)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
+    ∃ N : ℕ, ∀ F : Modules.{u, u} B S hS X.1 X.2, IsCoherent B S hS X.1 X.2 F → ∀ q, N ≤ q →
       IsZero (((globalSectionsFunctor.{u + 1, u, u, u}
         (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.obj X.property).O)).rightDerived q).obj F) := by
+          (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerived q).obj F) := by
   exact (exists_forall_isZero_rightDerived_globalSectionsFunctor_of_isQuasiCompactSpace B S hS hZ
     X hqc hqs).imp fun _ hN F hF => hN F hF.toIsQuasicoherentOnSite
 

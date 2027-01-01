@@ -88,8 +88,8 @@ private theorem ringKrullDim_quotient_map_le {R A : Type*} [CommRing R] [CommRin
     ringKrullDim (A ⧸ I.map (algebraMap R A)) ≤ ringKrullDim (R ⧸ I) := by
   rw [ringKrullDim_quotient, ringKrullDim_quotient]
   refine Order.krullDim_le_of_strictMono
-    (fun p => ⟨PrimeSpectrum.comap (algebraMap R A) p.val, ?_⟩) (fun {p p'} h => ?_)
-  · exact Ideal.map_le_iff_le_comap.mp p.property
+    (fun p => ⟨PrimeSpectrum.comap (algebraMap R A) p.1, ?_⟩) (fun {p p'} h => ?_)
+  · exact Ideal.map_le_iff_le_comap.mp p.2
   · refine lt_of_le_of_ne (Ideal.comap_mono h.le) fun he => ?_
     exact absurd (Subtype.ext (PrimeSpectrum.localization_comap_injective A T
       (Subtype.ext_iff.mp he))) (ne_of_lt h)
@@ -636,7 +636,7 @@ private lemma topologicalKrullDim_component_fiber {d : WithBot ℕ∞} {T : Set 
   obtain ⟨z, hzZ⟩ : ∃ z : ↥T, Z = closure {z} :=
     ⟨hZ.1.genericPoint,
       (hZ.1.closure_genericPoint (isClosed_of_mem_irreducibleComponents Z hZ)).symm⟩
-  obtain ⟨q, hq, hqz, hqd, hqT⟩ := exists_isMin_of_mem_fiber k hS hTd z.property
+  obtain ⟨q, hq, hqz, hqd, hqT⟩ := exists_isMin_of_mem_fiber k hS hTd z.2
   -- `V(q)` is irreducible in `T` and contains `Z`, so it is `Z`
   have hWirr : IsIrreducible (Subtype.val ⁻¹' Set.Ici q : Set ↥T) := by
     rw [← closure_singleton_subtype (⟨q, hqT (Set.mem_Ici.mpr le_rfl)⟩ : ↥T)]
@@ -661,7 +661,7 @@ private lemma topologicalKrullDim_fiber {d : WithBot ℕ∞} {T : Set (PrimeSpec
   refine le_antisymm ?_ ?_
   · rw [topologicalKrullDim_eq_krullDim, krullDim_eq_iSup_coheight]
     refine iSup_le fun w => ?_
-    obtain ⟨q', -, hq'w, hq'd, -⟩ := exists_isMin_of_mem_fiber k hS hTd w.property
+    obtain ⟨q', -, hq'w, hq'd, -⟩ := exists_isMin_of_mem_fiber k hS hTd w.2
     calc ((coheight w : ℕ∞) : WithBot ℕ∞) ≤ ((coheight q' : ℕ∞) : WithBot ℕ∞) := by
           exact_mod_cast (coheight_le_coheight_apply_of_strictMono Subtype.val
             (fun _ _ h => h) w).trans (coheight_anti hq'w)

@@ -53,8 +53,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- The chart morphism `chartHomOfYoneda c hc` depends only on the morphism `c`: equal morphisms
 give equal chart morphisms, whatever the proofs that they lie over `X`. -/
 theorem chartHomOfYoneda_congr {V₀ T : SmallEtale B S hS X}
-    {c c' : yoneda.obj T.obj.left ⟶ yoneda.obj V₀.obj.left} (h : c = c')
-    (hc : c ≫ V₀.obj.hom = T.obj.hom) (hc' : c' ≫ V₀.obj.hom = T.obj.hom) :
+    {c c' : yoneda.obj T.1.left ⟶ yoneda.obj V₀.1.left} (h : c = c')
+    (hc : c ≫ V₀.1.hom = T.1.hom) (hc' : c' ≫ V₀.1.hom = T.1.hom) :
     chartHomOfYoneda c hc = chartHomOfYoneda c' hc' := by
   subst h
   rfl
@@ -77,39 +77,39 @@ of the sections over `V₀`, containing a given finitely generated `N` whose res
 `Z i` lie in `D`, such that the chart submodule spanned by `M` restricts to exactly `D` on `Q`. -/
 theorem exists_fg_comap_spanOfChart_eq (hF : IsCartesianOnAffineCharts F)
     {V₀ : SmallEtale B S hS X} (hV₀ : IsAffine (chartScheme V₀))
-    {Q : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (q : Q ⟶ yoneda.obj V₀.obj.left) [Mono q] {n : ℕ}
+    {Q : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (q : Q ⟶ yoneda.obj V₀.1.left) [Mono q] {n : ℕ}
     (Z : Fin n → SmallEtale B S hS X) (g : ∀ i, Z i ⟶ V₀)
-    (z : ∀ i, yoneda.obj (Z i).obj.left ⟶ Q) (hZ : ∀ i, IsAffine (chartScheme (Z i)))
+    (z : ∀ i, yoneda.obj (Z i).1.left ⟶ Q) (hZ : ∀ i, IsAffine (chartScheme (Z i)))
     (hz : ∀ i, z i ≫ q = yoneda.map (g i).hom.left)
-    (hcov : ∀ (R : SmallEtale B S hS X) (c : R ⟶ V₀) (yR : yoneda.obj R.obj.left ⟶ Q),
+    (hcov : ∀ (R : SmallEtale B S hS X) (c : R ⟶ V₀) (yR : yoneda.obj R.1.left ⟶ Q),
       yR ≫ q = yoneda.map c.hom.left →
         Sieve.generate (fun R' (d : R' ⟶ R) => ∃ l, ∃ k : R' ⟶ Z l, k ≫ g l = d ≫ c) ∈
           SmallEtale.topology B S hS X R)
-    (D : ChartSubmodule F (q ≫ V₀.obj.hom))
+    (D : ChartSubmodule F (q ≫ V₀.1.hom))
     (N : Submodule (chartRing B S hS X hX V₀) (F.val.obj (op V₀))) (hN : N.FG)
     (hND : ∀ i, chartSpan F (g i) N ≤ D.obj (Z i) (z i)
       (by rw [← Category.assoc, hz i]; exact CostructuredArrow.w (g i).hom)) :
     ∃ (M : Submodule (chartRing B S hS X hX V₀) (F.val.obj (op V₀))) (hM : M.FG), N ≤ M ∧
-      ∀ (T : SmallEtale B S hS X) (a : yoneda.obj T.obj.left ⟶ Q)
-        (ha : a ≫ q ≫ V₀.obj.hom = T.obj.hom),
-        ((ChartSubmodule.spanOfChart hF V₀ M hM).comap q (q ≫ V₀.obj.hom) rfl).obj T a ha =
+      ∀ (T : SmallEtale B S hS X) (a : yoneda.obj T.1.left ⟶ Q)
+        (ha : a ≫ q ≫ V₀.1.hom = T.1.hom),
+        ((ChartSubmodule.spanOfChart hF V₀ M hM).comap q (q ≫ V₀.1.hom) rfl).obj T a ha =
           D.obj T a ha := by
   classical
-  have hzc : ∀ i, z i ≫ q ≫ V₀.obj.hom = (Z i).obj.hom := fun i => by
+  have hzc : ∀ i, z i ≫ q ≫ V₀.1.hom = (Z i).1.hom := fun i => by
     rw [← Category.assoc, hz i]
     exact CostructuredArrow.w (g i).hom
   -- a chart over `Q` is determined by its image in `V₀`
-  have hmono : ∀ {T : SmallEtale B S hS X} {a a' : yoneda.obj T.obj.left ⟶ Q},
+  have hmono : ∀ {T : SmallEtale B S hS X} {a a' : yoneda.obj T.1.left ⟶ Q},
       a ≫ q = a' ≫ q → a = a' := fun h => (cancel_mono q).1 h
   -- the kernel `M'`
   let M' : Submodule (chartRing B S hS X hX V₀) (F.val.obj (op V₀)) :=
     ⨅ i, (D.obj (Z i) (z i) (hzc i)).comap (chartRes F (g i))
-  have hcharts : ∀ (T : SmallEtale B S hS X) (a : yoneda.obj T.obj.left ⟶ Q)
-      (ha : a ≫ q ≫ V₀.obj.hom = T.obj.hom), (a ≫ q) ≫ V₀.obj.hom = T.obj.hom := fun _ _ ha =>
+  have hcharts : ∀ (T : SmallEtale B S hS X) (a : yoneda.obj T.1.left ⟶ Q)
+      (ha : a ≫ q ≫ V₀.1.hom = T.1.hom), (a ≫ q) ≫ V₀.1.hom = T.1.hom := fun _ _ ha =>
     (Category.assoc _ _ _).trans ha
   -- the restrictions of the elements of `M'` lie in `D` over every chart of `Q`
-  have hM'D : ∀ (T : SmallEtale B S hS X) (a : yoneda.obj T.obj.left ⟶ Q)
-      (ha : a ≫ q ≫ V₀.obj.hom = T.obj.hom) {m : F.val.obj (op V₀)}, m ∈ M' →
+  have hM'D : ∀ (T : SmallEtale B S hS X) (a : yoneda.obj T.1.left ⟶ Q)
+      (ha : a ≫ q ≫ V₀.1.hom = T.1.hom) {m : F.val.obj (op V₀)}, m ∈ M' →
         chartRes F (chartHomOfYoneda (a ≫ q) (hcharts T a ha)) m ∈ D.obj T a ha := by
     intro T a ha m hm
     refine D.mem_of_generate a ha
@@ -142,7 +142,7 @@ theorem exists_fg_comap_spanOfChart_eq (hF : IsCartesianOnAffineCharts F)
     intro j y
     have hy : (y : F.val.obj (op (Z j))) ∈ D.obj (Z j) (z j) (hzc j) := by
       rw [← hG j]
-      exact Submodule.subset_span y.property
+      exact Submodule.subset_span y.2
     obtain ⟨t, ht, hyt⟩ := exists_finset_subset_mem_span_image _ (hspan j hy)
     exact ⟨t, ht, by rwa [chartSpan_span]⟩
   choose t ht hyt using hgen
@@ -195,7 +195,7 @@ theorem exists_fg_comap_spanOfChart_eq (hF : IsCartesianOnAffineCharts F)
       exact map_mem_chartSpan F (g l) (m₂ ≫ k) M (chartSpan_mono F (g l) le_sup_left (hDZ l hx))
     have h4 := map_mem_chartSpan F _ m _ h2
     rw [modules_map_map] at h4
-    change chartRes F (m ≫ m₂ ≫ d₂) σ ∈ chartSpan F _ M
+    show chartRes F (m ≫ m₂ ≫ d₂) σ ∈ chartSpan F _ M
     refine (chartSpan_congr F ?_ M).le h4
     apply SmallEtale.hom_ext'
     apply yoneda.map_injective
@@ -209,7 +209,7 @@ variable (F) in
 /-- **The étale extension property of Stacks 0829 over `π : Y ⟶ X`**: every section of `F` over
 an affine chart of `Y` lies in a finite type quasi-coherent submodule of `F|_Y`, read on charts. -/
 def ChartExtensionProperty {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (π : Y ⟶ X) : Prop :=
-  ∀ (T : SmallEtale B S hS X) (a : yoneda.obj T.obj.left ⟶ Y) (ha : a ≫ π = T.obj.hom),
+  ∀ (T : SmallEtale B S hS X) (a : yoneda.obj T.1.left ⟶ Y) (ha : a ≫ π = T.1.hom),
     IsAffine (chartScheme T) → ∀ σ : F.val.obj (op T), ∃ D : ChartSubmodule F π, σ ∈ D.obj T a ha
 
 /-- Finitely many sections over affine charts of `Y` lie in one finite type quasi-coherent
@@ -217,7 +217,7 @@ submodule as soon as each of them lies in one. -/
 theorem ChartExtensionProperty.exists_forall_mem (hF : IsCartesianOnAffineCharts F)
     {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {π : Y ⟶ X} (hP : ChartExtensionProperty F π)
     {α : Type*} (s : Finset α) (T : α → SmallEtale B S hS X)
-    (a : ∀ x, yoneda.obj (T x).obj.left ⟶ Y) (ha : ∀ x, a x ≫ π = (T x).obj.hom)
+    (a : ∀ x, yoneda.obj (T x).1.left ⟶ Y) (ha : ∀ x, a x ≫ π = (T x).1.hom)
     (hT : ∀ x, IsAffine (chartScheme (T x))) (σ : ∀ x, F.val.obj (op (T x))) :
     ∃ D : ChartSubmodule F π, ∀ x ∈ s, σ x ∈ D.obj (T x) (a x) (ha x) := by
   classical
@@ -256,8 +256,8 @@ def affineChartOfIso {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (π : Y ⟶ X) 
 /-- The structure morphism of `affineChartOfIso π hπ e`, precomposed with `e.hom`, is `π`. -/
 theorem affineChartOfIso_hom {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (π : Y ⟶ X)
     (hπ : IsEtale B S hS π) {T₀ : BigFppfOver B S hS} (e : Y ≅ yoneda.obj T₀) :
-    e.hom ≫ (affineChartOfIso π hπ e).obj.hom = π := by
-  change e.hom ≫ e.inv ≫ π = π
+    e.hom ≫ (affineChartOfIso π hπ e).1.hom = π := by
+  show e.hom ≫ e.inv ≫ π = π
   rw [Iso.hom_inv_id_assoc]
 
 /-- **The affine case of the étale extension property.** Over an affine algebraic space `V`
@@ -271,8 +271,8 @@ theorem chartExtensionProperty_of_isAffineSpace (hF : IsCartesianOnAffineCharts 
   let V₀ := affineChartOfIso π hπ e
   have hV₀ : IsAffine (chartScheme V₀) := hT₀
   intro T a ha hT σ
-  have hc : (a ≫ e.hom) ≫ V₀.obj.hom = T.obj.hom := by
-    change (a ≫ e.hom) ≫ e.inv ≫ π = T.obj.hom
+  have hc : (a ≫ e.hom) ≫ V₀.1.hom = T.1.hom := by
+    show (a ≫ e.hom) ≫ e.inv ≫ π = T.1.hom
     rw [Category.assoc, Iso.hom_inv_id_assoc]
     exact ha
   obtain ⟨t, ht⟩ := exists_finset_mem_span_chartRes hF hV₀ hT (chartHomOfYoneda _ hc) σ
@@ -307,8 +307,8 @@ theorem chartExtensionProperty_of_isElementaryDistinguishedSquare
   let QV := affineChartOfIso (f ≫ πW) hπV e
   have hQV : IsAffine (chartScheme QV) := hT₀
   have hQVc : CompactSpace (chartScheme QV) := inferInstance
-  let aV : yoneda.obj QV.obj.left ⟶ W := e.inv ≫ f
-  have haV : aV ≫ πW = QV.obj.hom := Category.assoc _ _ _
+  let aV : yoneda.obj QV.1.left ⟶ W := e.inv ≫ f
+  have haV : aV ≫ πW = QV.1.hom := Category.assoc _ _ _
   have hUa : IsAlgebraicSpace B S hS U.toFunctor := h.isOpenSubspace.1
   have hιe : IsEtale B S hS U.ι := isEtale_of_isOpenImmersion B S hS h.isOpenSubspace.2
   have hVqc : IsQuasiCompactSpace B S hS V :=
@@ -321,8 +321,8 @@ theorem chartExtensionProperty_of_isElementaryDistinguishedSquare
   -- the charts of `T ×_W V`
   obtain ⟨nV, EV, eV, yV, hEV, hyV, hcovV⟩ :=
     exists_finite_affine_pullback_cover hZ hW hWqs h.isAlgebraicSpace hVqc f h.isEtale T hTc a
-  have hcV : ∀ l, (yV l ≫ e.hom) ≫ QV.obj.hom = (EV l).obj.hom := fun l => by
-    change (yV l ≫ e.hom) ≫ e.inv ≫ f ≫ πW = _
+  have hcV : ∀ l, (yV l ≫ e.hom) ≫ QV.1.hom = (EV l).1.hom := fun l => by
+    show (yV l ≫ e.hom) ≫ e.inv ≫ f ≫ πW = _
     rw [Category.assoc, Iso.hom_inv_id_assoc, ← Category.assoc, hyV l, Category.assoc, ha]
     exact CostructuredArrow.w (eV l).hom
   let gV : ∀ l, EV l ⟶ QV := fun l => chartHomOfYoneda _ (hcV l)
@@ -335,16 +335,16 @@ theorem chartExtensionProperty_of_isElementaryDistinguishedSquare
   -- the submodule over `U`
   let α := Fin nU ⊕ (Fin nG × F.val.obj (op QV))
   let Tα : α → SmallEtale B S hS X := Sum.elim EU fun p => G p.1
-  let aα : ∀ x, yoneda.obj (Tα x).obj.left ⟶ U.toFunctor := fun x => match x with
+  let aα : ∀ x, yoneda.obj (Tα x).1.left ⟶ U.toFunctor := fun x => match x with
     | Sum.inl l => yU l
     | Sum.inr p => uG p.1
-  have haα : ∀ x, aα x ≫ U.ι ≫ πW = (Tα x).obj.hom := fun x => match x with
+  have haα : ∀ x, aα x ≫ U.ι ≫ πW = (Tα x).1.hom := fun x => match x with
     | Sum.inl l => by
-      change yU l ≫ U.ι ≫ πW = (EU l).obj.hom
+      show yU l ≫ U.ι ≫ πW = (EU l).1.hom
       rw [← Category.assoc, hyU l, Category.assoc, ha]
       exact CostructuredArrow.w (eU l).hom
     | Sum.inr p => by
-      change uG p.1 ≫ U.ι ≫ πW = (G p.1).obj.hom
+      show uG p.1 ≫ U.ι ≫ πW = (G p.1).1.hom
       rw [← Category.assoc, huG p.1, Category.assoc, haV]
       exact CostructuredArrow.w (gG p.1).hom
   have hTα : ∀ x, IsAffine (chartScheme (Tα x)) := fun x => match x with
@@ -363,10 +363,10 @@ theorem chartExtensionProperty_of_isElementaryDistinguishedSquare
       (Finset.mem_product.2 ⟨Finset.mem_univ _, hx⟩)))
   -- the exact extension to `V`
   let VU := pullback U.ι aV
-  have hVUc : pullback.fst U.ι aV ≫ U.ι ≫ πW = pullback.snd U.ι aV ≫ QV.obj.hom := by
+  have hVUc : pullback.fst U.ι aV ≫ U.ι ≫ πW = pullback.snd U.ι aV ≫ QV.1.hom := by
     rw [← Category.assoc, pullback.condition, Category.assoc, haV]
-  let DVU := DU.comap (pullback.fst U.ι aV) (pullback.snd U.ι aV ≫ QV.obj.hom) hVUc
-  let zG : ∀ m, yoneda.obj (G m).obj.left ⟶ VU := fun m =>
+  let DVU := DU.comap (pullback.fst U.ι aV) (pullback.snd U.ι aV ≫ QV.1.hom) hVUc
+  let zG : ∀ m, yoneda.obj (G m).1.left ⟶ VU := fun m =>
     pullback.lift (uG m) (yoneda.map (gG m).hom.left) (huG m)
   obtain ⟨M, hM, hNM, hMeq⟩ := exists_fg_comap_spanOfChart_eq hF hQV (pullback.snd U.ι aV) G gG
     zG hG (fun m => pullback.lift_snd _ _ _)
@@ -381,33 +381,33 @@ theorem chartExtensionProperty_of_isElementaryDistinguishedSquare
       rw [chartSpan_span, Submodule.span_le]
       rintro _ ⟨x, hx, rfl⟩
       exact DU.obj.mem_congr _ (pullback.lift_fst _ _ _).symm _ _ (hDUr m x hx))
-  have heV : e.hom ≫ QV.obj.hom = f ≫ πW := affineChartOfIso_hom (f ≫ πW) hπV e
+  have heV : e.hom ≫ QV.1.hom = f ≫ πW := affineChartOfIso_hom (f ≫ πW) hπV e
   let DV := (ChartSubmodule.spanOfChart hF QV M hM).comap e.hom (f ≫ πW) heV
-  have H1 : ∀ (R : SmallEtale B S hS X) (u : yoneda.obj R.obj.left ⟶ U.toFunctor)
-      (v : yoneda.obj R.obj.left ⟶ V) (huv : v ≫ f = u ≫ U.ι)
-      (hu : u ≫ U.ι ≫ πW = R.obj.hom) (hv : v ≫ f ≫ πW = R.obj.hom),
+  have H1 : ∀ (R : SmallEtale B S hS X) (u : yoneda.obj R.1.left ⟶ U.toFunctor)
+      (v : yoneda.obj R.1.left ⟶ V) (huv : v ≫ f = u ≫ U.ι)
+      (hu : u ≫ U.ι ≫ πW = R.1.hom) (hv : v ≫ f ≫ πW = R.1.hom),
       DU.obj R u hu = DV.obj R v hv := by
     intro R u v huv hu hv
     have hw : u ≫ U.ι = (v ≫ e.hom) ≫ aV := by
-      change _ = (v ≫ e.hom) ≫ e.inv ≫ f
+      show _ = (v ≫ e.hom) ≫ e.inv ≫ f
       rw [Category.assoc, Iso.hom_inv_id_assoc, huv]
-    let w : yoneda.obj R.obj.left ⟶ VU := pullback.lift u (v ≫ e.hom) hw
-    have hw' : w ≫ pullback.snd U.ι aV ≫ QV.obj.hom = R.obj.hom := by
+    let w : yoneda.obj R.1.left ⟶ VU := pullback.lift u (v ≫ e.hom) hw
+    have hw' : w ≫ pullback.snd U.ι aV ≫ QV.1.hom = R.1.hom := by
       rw [pullback.lift_snd_assoc]
-      change (v ≫ e.hom) ≫ e.inv ≫ f ≫ πW = _
+      show (v ≫ e.hom) ≫ e.inv ≫ f ≫ πW = _
       rw [Category.assoc, Iso.hom_inv_id_assoc]
       exact hv
     have h1 := hMeq R w hw'
     rw [ChartSubmodule.comap_obj] at h1
     refine (DU.obj.congr R (pullback.lift_fst _ _ _).symm hu
       (by rw [pullback.lift_fst]; exact hu)).trans (h1.symm.trans ?_)
-    have hv'' : (v ≫ e.hom) ≫ QV.obj.hom = R.obj.hom := by
-      change (v ≫ e.hom) ≫ e.inv ≫ f ≫ πW = _
+    have hv'' : (v ≫ e.hom) ≫ QV.1.hom = R.1.hom := by
+      show (v ≫ e.hom) ≫ e.inv ≫ f ≫ πW = _
       rw [Category.assoc, Iso.hom_inv_id_assoc]
       exact hv
     exact (ChartSubmodule.spanOfChart hF QV M hM).obj.congr R (pullback.lift_snd _ _ _) _ hv''
-  have H2 : ∀ (R : SmallEtale B S hS X) (v₁ v₂ : yoneda.obj R.obj.left ⟶ V)
-      (_ : v₁ ≫ f = v₂ ≫ f) (hv₁ : v₁ ≫ f ≫ πW = R.obj.hom) (hv₂ : v₂ ≫ f ≫ πW = R.obj.hom),
+  have H2 : ∀ (R : SmallEtale B S hS X) (v₁ v₂ : yoneda.obj R.1.left ⟶ V)
+      (_ : v₁ ≫ f = v₂ ≫ f) (hv₁ : v₁ ≫ f ≫ πW = R.1.hom) (hv₂ : v₂ ≫ f ≫ πW = R.1.hom),
       DV.obj R v₁ hv₁ ≤ DV.obj R v₂ hv₂ := by
     intro R v₁ v₂ hv hv₁ hv₂ σ' hσ'
     refine DV.mem_of_generate v₂ hv₂
@@ -416,7 +416,7 @@ theorem chartExtensionProperty_of_isElementaryDistinguishedSquare
     have hm := DV.map g v₁ hv₁ hσ'
     rcases hg with hg | ⟨u, hu⟩
     · exact DV.obj.mem_congr _ hg.symm _ _ hm
-    · have hu' : u ≫ U.ι ≫ πW = R'.obj.hom := by
+    · have hu' : u ≫ U.ι ≫ πW = R'.1.hom := by
         rw [← Category.assoc, hu]
         simpa only [Category.assoc] using chartOver_comp g hv₂
       rw [← H1 R' u (yoneda.map g.hom.left ≫ v₂) (by rw [Category.assoc, hu]) hu' _]
@@ -460,10 +460,10 @@ theorem chartExtensionProperty_id (hZ : B.Contains (⊤_ Scheme.{u}))
     (hqc : IsQuasiCompactSpace B S hS X) (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X)
     (hF : IsCartesianOnAffineCharts F) : ChartExtensionProperty F (𝟙 X) :=
   qcqs_induction_on_self B S hS hZ ⟨X, hX⟩ hqc hqs (fun _ π => ChartExtensionProperty F π)
-    (fun V hV => chartExtensionProperty_of_isAffineSpace hF V.obj.hom.hom V.property hV)
+    (fun V hV => chartExtensionProperty_of_isAffineSpace hF V.1.hom.hom V.2 hV)
     (fun W V U f hf hsq _ hWqs hUqc hVaff hPU _ _ =>
-      chartExtensionProperty_of_isElementaryDistinguishedSquare hZ hF W.obj.left.property hWqs
-        W.obj.hom.hom U f hsq hUqc (by rw [hf]; exact V.property) hVaff hPU)
+      chartExtensionProperty_of_isElementaryDistinguishedSquare hZ hF W.1.left.property hWqs
+        W.1.hom.hom U f hsq hUqc (by rw [hf]; exact V.2) hVaff hPU)
 
 end AlgebraicGeometry.Space
 

@@ -81,8 +81,8 @@ namespace AlgebraicGeometry.Space
 section Chart
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
-    (hA : A.IsQuasicoherent) (hAint : A.IsIntegral) (V : SmallEtale B S hS X.obj)
+    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
+    (hA : A.IsQuasicoherent) (hAint : A.IsIntegral) (V : SmallEtale B S hS X.1)
 
 include hAint
 
@@ -101,8 +101,8 @@ theorem isIntegralHom_chartRelativeSpecToChart :
     (Stacks.AffineAlgebraEquivalence.situation (chartSchemeAlgebra B S hS X A V))
     fun O hO => ?_
   have hint : RingHom.toMorphismProperty RingHom.IsIntegral
-      (A.hom.hom.app (op (openChart B S hS X.obj V O))) :=
-    hAint (openChart B S hS X.obj V O) hO
+      (A.hom.hom.app (op (openChart B S hS X.1 V O))) :=
+    hAint (openChart B S hS X.1 V O) hO
   exact MorphismProperty.RespectsIso.precomp
     (RingHom.toMorphismProperty RingHom.IsIntegral)
     ((Scheme.restrictFunctorΓ (X := chartScheme V)).inv.app (op O)) _ hint
@@ -123,26 +123,14 @@ theorem isIntegralHom_yoneda_map_chartRelativeSpecSiteToChart
 
 end Chart
 
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
-without this shortcut). -/
-instance hasPullbacks_presheaf_NormalizationInChartRelativeSpecIntegral
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-instance (priority := high) hasPullback_presheaf_NormalizationInChartRelativeSpecIntegral
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 section Quotient
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
     (hA : A.IsQuasicoherent) (hAint : A.IsIntegral)
-    {V' V₂ : SmallEtale B S hS X.obj} (pr₁ pr₂ : V' ⟶ V₂)
-    (hsq : IsPullback (yoneda.map ((SmallEtale.toOver B S hS X.obj).map pr₁))
-      (yoneda.map ((SmallEtale.toOver B S hS X.obj).map pr₂)) V₂.obj.hom V₂.obj.hom)
+    {V' V₂ : SmallEtale B S hS X.1} (pr₁ pr₂ : V' ⟶ V₂)
+    (hsq : IsPullback (yoneda.map ((SmallEtale.toOver B S hS X.1).map pr₁))
+      (yoneda.map ((SmallEtale.toOver B S hS X.1).map pr₂)) V₂.obj.hom V₂.obj.hom)
     (hsurj : MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Surjective.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))
       V₂.obj.hom)
@@ -164,12 +152,12 @@ theorem isIntegralHom_chartRelativeSpecQuotientHom :
     hV' hV₂ hV''
   -- Named so that the two instance arguments of `CategoryTheory.IsPullback.of_horiz_isIso`
   -- are available before its `CommSq` argument is elaborated.
-  have : IsIso (𝟙 (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V₂))) := inferInstance
+  have : IsIso (𝟙 (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V₂))) := inferInstance
   have hiso : IsPullback hsqr.isoPullback.inv
       (pullback.snd (chartRelativeSpecQuotientHom B S hS X A hA pr₁ pr₂ hsq hV' hV₂ hV'').hom
         V₂.obj.hom)
       (yoneda.map (chartRelativeSpecSiteToChart B S hS X A hA V₂ hV₂))
-      (𝟙 (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V₂))) :=
+      (𝟙 (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V₂))) :=
     IsPullback.of_horiz_isIso ⟨hsqr.isoPullback_inv_snd.trans (Category.comp_id _).symm⟩
   exact isIntegralHom_of_surjectiveEtaleChart B S hS
     (chartRelativeSpecQuotient B S hS X A hA pr₁ pr₂ hsq hV' hV₂ hV'').property X.property _
@@ -185,9 +173,9 @@ section Normalization
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    {V' V₂ : SmallEtale B S hS X.obj} (pr₁ pr₂ : V' ⟶ V₂)
-    (hsq : IsPullback (yoneda.map ((SmallEtale.toOver B S hS X.obj).map pr₁))
-      (yoneda.map ((SmallEtale.toOver B S hS X.obj).map pr₂)) V₂.obj.hom V₂.obj.hom)
+    {V' V₂ : SmallEtale B S hS X.1} (pr₁ pr₂ : V' ⟶ V₂)
+    (hsq : IsPullback (yoneda.map ((SmallEtale.toOver B S hS X.1).map pr₁))
+      (yoneda.map ((SmallEtale.toOver B S hS X.1).map pr₂)) V₂.obj.hom V₂.obj.hom)
     (hsurj : MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Surjective.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))
       V₂.obj.hom)

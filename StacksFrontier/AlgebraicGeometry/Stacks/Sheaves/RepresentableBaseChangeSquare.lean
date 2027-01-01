@@ -145,9 +145,9 @@ noncomputable def inducedSquareSpacesHom
     {f : 𝒳 ⟶ 𝒴} {g : 𝒴' ⟶ 𝒴} (P : Bicategory.TwoCommSq g f)
     {F' G' : AlgebraicSpaces B S hS}
     (eF' : StacksRepresentableCFG.EquivalenceOver P.pt.val.p
-      (presheafOfCategories (F'.obj ⋙ typeToCat)).p)
+      (presheafOfCategories (F'.1 ⋙ typeToCat)).p)
     (eG' : StacksRepresentableCFG.EquivalenceOver 𝒴'.val.p
-      (presheafOfCategories (G'.obj ⋙ typeToCat)).p) :
+      (presheafOfCategories (G'.1 ⋙ typeToCat)).p) :
     F' ⟶ G' :=
   Space.inducedSpacesHom B S hS P.pt.val.p 𝒴'.val.p eF' eG' P.fst.hom.toFunctor P.fst.hom.w
 

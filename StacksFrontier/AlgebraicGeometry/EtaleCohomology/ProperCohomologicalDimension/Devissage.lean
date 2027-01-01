@@ -37,10 +37,6 @@ pieces.
 * [Stacks Project, Tag 095U](https://stacks.math.columbia.edu/tag/095U)
 -/
 
-attribute [local instance high]
-  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
-  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -111,7 +107,7 @@ theorem subsingleton_sheafH_of_isPullback_of_cohomologyCommutesWithBaseChange
   let K := (DerivedCategory.singleFunctor (Sheaf X.smallEtaleTopology
     AddCommGrpCat.{max (u + 1) v}) 0).obj F
   have hKge : K.IsGE 0 := by
-    change ((DerivedCategory.singleFunctor _ 0).obj F).IsGE 0
+    show ((DerivedCategory.singleFunctor _ 0).obj F).IsGE 0
     infer_instance
   obtain ⟨δ, hδ⟩ :=
     exists_longExactSequence_of_isPullback_of_cohomologyCommutesWithBaseChange.{u, v}

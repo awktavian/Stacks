@@ -22,9 +22,6 @@ the coefficient `f̃^*t̃^*𝒥̃ ⊗ ℱ` with `ℱ ⊗ p^*Ĩ`, the coefficient
 This module is a helper and carries no `@[stacks]` attribute.
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.modules_enoughInjectives
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -34,6 +31,7 @@ open Deformation.ToposThickening
 
 attribute [local instance 2000] CategoryTheory.instHasWeakSheafifyOfHasSheafify
 attribute [local instance 6000] IsIso.epi_of_iso IsIso.mono_of_iso
+attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] Abelian.has_kernels Abelian.has_cokernels
 
 universe u
@@ -138,18 +136,16 @@ variable (hflat : IsFlat B S hS D.f.hom)
   [HasExt.{u + 1} (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
     (smallEtaleRingedTopos B S hS
       (D.relativeSquareSituation.space (D.thickeningTestScheme hY T))).O))]
-  [HasExt.{u + 1} (Modules.{u, u} B S hS (D.space x.T).obj (D.space x.T).property)]
+  [HasExt.{u + 1} (Modules.{u, u} B S hS (D.space x.T).1 (D.space x.T).2)]
 
 /-- **The obstruction to lifting `x` across `A' → A`, in `Ext²_{X_A}(ℱ, ℱ ⊗ f^*Ĩ)`.** -/
 def chartObstruction : D.extGroup x (D.chartRingEquiv x hx) T.kernel 2 :=
   letI : HasExt.{u + 1} (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
       (smallEtaleRingedTopos B S hS (D.relativeSquareSituation.space x.T)).O)) :=
-    inferInstanceAs (HasExt.{u + 1}
-        (Modules.{u, u} B S hS (D.space x.T).obj (D.space x.T).property))
+    inferInstanceAs (HasExt.{u + 1} (Modules.{u, u} B S hS (D.space x.T).1 (D.space x.T).2))
   letI : EnoughInjectives (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
       (smallEtaleRingedTopos B S hS (D.relativeSquareSituation.space x.T)).O)) :=
-    inferInstanceAs (EnoughInjectives
-        (Modules.{u, u} B S hS (D.space x.T).obj (D.space x.T).property))
+    inferInstanceAs (EnoughInjectives (Modules.{u, u} B S hS (D.space x.T).1 (D.space x.T).2))
   (D.extGroupAbelianExtEquiv x (D.chartRingEquiv x hx) T.kernel 2).symm
     (extCompIsoAddEquiv (chartObstructionCoefficientIso hY hx T) 2
       (thickeningObstructionOnBase (D.thickeningTestMap hY x hx T)
@@ -162,12 +158,10 @@ theorem nonempty_fiber_iff_chartObstruction_eq_zero :
       chartObstruction hY hx T hflat = 0 := by
   let : HasExt.{u + 1} (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
       (smallEtaleRingedTopos B S hS (D.relativeSquareSituation.space x.T)).O)) :=
-    inferInstanceAs (HasExt.{u + 1}
-        (Modules.{u, u} B S hS (D.space x.T).obj (D.space x.T).property))
+    inferInstanceAs (HasExt.{u + 1} (Modules.{u, u} B S hS (D.space x.T).1 (D.space x.T).2))
   let : EnoughInjectives (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
       (smallEtaleRingedTopos B S hS (D.relativeSquareSituation.space x.T)).O)) :=
-    inferInstanceAs (EnoughInjectives
-        (Modules.{u, u} B S hS (D.space x.T).obj (D.space x.T).property))
+    inferInstanceAs (EnoughInjectives (Modules.{u, u} B S hS (D.space x.T).1 (D.space x.T).2))
   refine (nonempty_fiber_iff_nonempty_thickeningLift hY).trans
     ((nonempty_thickeningLift_iff_thickeningObstructionOnBase_eq_zero _
       (D.isFirstOrderThickening_thickeningTestMap hY x hx T)

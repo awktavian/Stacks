@@ -103,7 +103,7 @@ theorem map_span_eq_span_gcd_of_isPrincipal {R S : Type*} [CommRing R] [CommRing
     have hrJ : algebraMap R S r ∈ J := Ideal.mem_map_of_mem _ (Ideal.subset_span hr)
     rw [hJa, ← Set.image_singleton, ← Ideal.map_span] at hrJ
     obtain ⟨m, hm, hmr⟩ :=
-      (IsLocalization.algebraMap_mem_map_algebraMap_iff M S (Ideal.span {a.val}) r).mp hrJ
+      (IsLocalization.algebraMap_mem_map_algebraMap_iff M S (Ideal.span {a.1}) r).mp hrJ
     exact ⟨m, hm, Ideal.mem_span_singleton.mp hmr⟩
   choose m hm hmr using hdvd
   let t' : R := ∏ r ∈ s, if hr : r ∈ s then m r hr else 1
@@ -115,7 +115,7 @@ theorem map_span_eq_span_gcd_of_isPrincipal {R S : Type*} [CommRing R] [CommRing
       simpa only [dite_eq_left hr] using
         Finset.dvd_prod_of_mem (fun r => if hr : r ∈ s then m r hr else 1) hr
     exact (hmr r hr).trans (mul_dvd_mul_right hmdiv r)
-  change Ideal.span {algebraMap R S (s.gcd id)} ≤ J
+  show Ideal.span {algebraMap R S (s.gcd id)} ≤ J
   rw [hJa]
   refine Ideal.span_le.mpr ?_
   rintro z (rfl : z = algebraMap R S (s.gcd id))
@@ -136,13 +136,13 @@ theorem exists_isRegular_eq_span_of_ringEquiv {R S : Type*} [CommRing R] [CommRi
 
 /-- The germ of a nonzerodivisor section on an affine open is a nonzerodivisor in the stalk, the
 stalk being a localization of the sections. -/
-theorem isRegular_germ {X : Scheme.{u}} (U : X.affineOpens) (x : X) (hx : x ∈ U.val)
-    {f : Γ(X, U.val)} (hf : IsRegular f) :
-    IsRegular ((X.presheaf.germ U.val x hx).hom f) := by
-  let _ := X.presheaf.algebra_section_stalk (⟨x, hx⟩ : U.val)
-  have _ := U.property.isLocalization_stalk ⟨x, hx⟩
+theorem isRegular_germ {X : Scheme.{u}} (U : X.affineOpens) (x : X) (hx : x ∈ U.1)
+    {f : Γ(X, U.1)} (hf : IsRegular f) :
+    IsRegular ((X.presheaf.germ U.1 x hx).hom f) := by
+  let _ := X.presheaf.algebra_section_stalk (⟨x, hx⟩ : U.1)
+  have _ := U.2.isLocalization_stalk ⟨x, hx⟩
   exact isRegular_iff_mem_nonZeroDivisors.mpr
-    (IsLocalization.map_nonZeroDivisors_le (U.property.primeIdealOf ⟨x, hx⟩).asIdeal.primeCompl
+    (IsLocalization.map_nonZeroDivisors_le (U.2.primeIdealOf ⟨x, hx⟩).asIdeal.primeCompl
       (X.presheaf.stalk x) ⟨f, hf.mem_nonZeroDivisors, rfl⟩)
 
 /-- **The converse of the stalkwise criterion for an effective Cartier divisor.** The ideal of an
@@ -247,7 +247,7 @@ theorem mem_ker_ideal_of_forall_germ_mem_stalk {X Y : Scheme.{u}} [IsAffine X]
       Ideal.map_le_iff_le_comap]
     intro b hb
     rw [Scheme.Hom.ker_apply, RingHom.mem_ker] at hb
-    change (f.stalkMap y).hom ((X.presheaf.germ W (f y) hyW).hom b) = 0
+    show (f.stalkMap y).hom ((X.presheaf.germ W (f y) hyW).hom b) = 0
     rw [Scheme.Hom.germ_stalkMap_apply, hb, map_zero]
   rw [Scheme.Hom.ker_apply, RingHom.mem_ker]
   refine TopCat.Presheaf.section_ext
@@ -280,7 +280,7 @@ theorem exists_isRegular_ker_ideal_eq_span_of_uniqueFactorization {X : Scheme.{u
   have hfI : f ∈ I := by
     refine mem_ker_ideal_of_forall_germ_mem_stalk g f fun z => ?_
     obtain ⟨b, -, hgen⟩ := exists_isRegular_stalk_ker_eq_span_of_mem U D hD
-      (g z) (D.subschemeι z).property
+      (g z) (D.subschemeι z).2
     rw [AlgebraicGeometry.IdealSheafData.stalk_eq_map_germ g.ker (g z) ⟨⊤, isAffineOpen_top X⟩
       trivial] at hgen ⊢
     let _ := X.presheaf.algebra_section_stalk
@@ -290,7 +290,7 @@ theorem exists_isRegular_ker_ideal_eq_span_of_uniqueFactorization {X : Scheme.{u
       ((isAffineOpen_top X).primeIdealOf ⟨g z, trivial⟩).asIdeal.primeCompl s
       (hs ▸ (⟨b, hgen⟩ : (I.map (algebraMap Γ(X, ⊤) (X.presheaf.stalk (g z)))).IsPrincipal))
     rw [hs] at he
-    change algebraMap Γ(X, ⊤) (X.presheaf.stalk (g z)) f ∈
+    show algebraMap Γ(X, ⊤) (X.presheaf.stalk (g z)) f ∈
       I.map (algebraMap Γ(X, ⊤) (X.presheaf.stalk (g z)))
     rw [he]
     exact Ideal.subset_span (Set.mem_singleton _)
@@ -300,12 +300,12 @@ theorem exists_isRegular_ker_ideal_eq_span_of_uniqueFactorization {X : Scheme.{u
       (Ideal.span_le.mpr (by simpa using hfI))
   refine ⟨f, isRegular_iff_ne_zero.mpr fun hf0 => ?_, hIf⟩
   obtain ⟨y⟩ := hU
-  obtain ⟨b, hb, hgen⟩ := exists_isRegular_stalk_ker_eq_span_of_mem U D hD y.val y.property
-  rw [AlgebraicGeometry.IdealSheafData.stalk_eq_map_germ g.ker y.val ⟨⊤, isAffineOpen_top X⟩
+  obtain ⟨b, hb, hgen⟩ := exists_isRegular_stalk_ker_eq_span_of_mem U D hD y.1 y.2
+  rw [AlgebraicGeometry.IdealSheafData.stalk_eq_map_germ g.ker y.1 ⟨⊤, isAffineOpen_top X⟩
     trivial] at hgen
-  change I.map (X.presheaf.germ ⊤ y.val trivial).hom = _ at hgen
+  change I.map (X.presheaf.germ ⊤ y.1 trivial).hom = _ at hgen
   rw [hIf, hf0, Ideal.span_singleton_zero, Ideal.map_bot] at hgen
-  exact hb.ne_zero (show b ∈ (⊥ : Ideal (X.presheaf.stalk y.val)) from
+  exact hb.ne_zero (show b ∈ (⊥ : Ideal (X.presheaf.stalk y.1)) from
     hgen.symm ▸ Ideal.subset_span (Set.mem_singleton b))
 
 /-- Base change of the scheme-theoretic image along a flat morphism is the scheme-theoretic

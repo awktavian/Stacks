@@ -64,7 +64,7 @@ private lemma tensorMap_eq_of_generators
   obtain ⟨s, rfl⟩ := (Submodule.mem_span_singleton.mp
     (hb ▸ (Submodule.mem_top : y ∈ (⊤ : Submodule K B))))
   simp only [map_smul]
-  change s • (r • f (a ⊗ₜ[K] b)) = s • (r • g (a ⊗ₜ[K] b))
+  show s • (r • f (a ⊗ₜ[K] b)) = s • (r • g (a ⊗ₜ[K] b))
   rw [hfg]
 
 /-- The image of the zero endomorphism is a subsingleton. -/
@@ -118,9 +118,10 @@ private theorem periodicGamma_compare_equiv_zero
   have hE : IsFiniteLength R E := hM.of_injective (Submodule.injective_subtype E)
   have : Subsingleton Z := subsingleton_range_zero
   have hnZ : moduleLength R Z = 0 := moduleLength_range_zero
+
   let zseq : AdmissibleSequence R Z :=
     ⟨fun i => Fin.elim0 (hnZ ▸ i), fun i _ _ ↦ Fin.elim0 (hnZ ▸ i)⟩
-  have hzspan : Submodule.span R (Set.range zseq.val) = ⊤ := by
+  have hzspan : Submodule.span R (Set.range zseq.1) = ⊤ := by
     refine top_unique fun x _ ↦ ?_
     rw [Subsingleton.elim x 0]
     exact Submodule.zero_mem _
@@ -131,7 +132,7 @@ private theorem periodicGamma_compare_equiv_zero
     constructor
     · exact fun x y hxy ↦ e.injective (congrArg Subtype.val hxy)
     · intro y
-      obtain ⟨x, hx⟩ := LinearMap.mem_range.mp y.property
+      obtain ⟨x, hx⟩ := LinearMap.mem_range.mp y.2
       exact ⟨x, Subtype.ext hx⟩
   let er : M ≃ₗ[R] E := LinearEquiv.ofBijective e.rangeRestrict herange
   let mObj : FiniteLengthModuleIso.{u, v} R := ⟨⟨ModuleCat.of R M, hM⟩⟩
@@ -141,11 +142,11 @@ private theorem periodicGamma_compare_equiv_zero
   let DF := determinantFunctor.{u, v} R
   let yseq : AdmissibleSequence R E :=
     ⟨fun i => erMor.iso.hom.hom.hom
-        (xseq.val (Fin.cast (DF.map_length erMor).symm i)),
+        (xseq.1 (Fin.cast (DF.map_length erMor).symm i)),
       DF.map_admissible erMor xseq⟩
   let eseq : AdmissibleSequence R M :=
     ⟨fun i => eMor.iso.hom.hom.hom
-        (xseq.val (Fin.cast (DF.map_length eMor).symm i)),
+        (xseq.1 (Fin.cast (DF.map_length eMor).symm i)),
       DF.map_admissible eMor xseq⟩
   have hmapY := DF.map_symbol erMor xseq
   have hyne : symbol yseq ≠ 0 := by
@@ -161,8 +162,8 @@ private theorem periodicGamma_compare_equiv_zero
   have hmapE := DF.map_symbol eMor xseq
   let F := DF.mapLinearEquiv eMor
   let lift : Fin (moduleLength R E) → M := fun i =>
-    xseq.val (Fin.cast (DF.map_length erMor).symm i)
-  have hlift : ∀ i, e.rangeRestrict (lift i) = yseq.val i := fun _ ↦ rfl
+    xseq.1 (Fin.cast (DF.map_length erMor).symm i)
+  have hlift : ∀ i, e.rangeRestrict (lift i) = yseq.1 i := fun _ ↦ rfl
   let i10 := Z.subtype
   let p10 := e.rangeRestrict
   have hi10 : Function.Injective i10 := Submodule.injective_subtype Z
@@ -183,23 +184,23 @@ private theorem periodicGamma_compare_equiv_zero
   have h01 := determinantExactSequenceMap_spec i01 p01 hi01 hp01 hip01 hE hM hZ
   obtain ⟨hlen10, hadm10, hval10⟩ := h10 zseq yseq hzne hyne lift hlift
   have hseq10 :
-      (⟨fun a ↦ Fin.append (fun b ↦ i10 (zseq.val b)) lift (Fin.cast hlen10 a),
+      (⟨fun a ↦ Fin.append (fun b ↦ i10 (zseq.1 b)) lift (Fin.cast hlen10 a),
         hadm10⟩ : AdmissibleSequence R M) = xseq := by
     apply Subtype.ext
     funext a
-    change Fin.append (fun b ↦ i10 (zseq.val b)) lift (Fin.cast hlen10 a) = xseq.val a
+    show Fin.append (fun b ↦ i10 (zseq.1 b)) lift (Fin.cast hlen10 a) = xseq.1 a
     rw [Fin.append_left_nil _ _ hnZ]
     simp [lift]
   obtain ⟨hlen01, hadm01, hval01⟩ := h01 yseq zseq hyne hzne
     (fun i => Fin.elim0 (hnZ ▸ i)) (by intro i; exact Fin.elim0 (hnZ ▸ i))
   have hseq01 :
-      (⟨fun a ↦ Fin.append (fun b ↦ i01 (yseq.val b))
+      (⟨fun a ↦ Fin.append (fun b ↦ i01 (yseq.1 b))
           (fun i => Fin.elim0 (hnZ ▸ i)) (Fin.cast hlen01 a), hadm01⟩ :
         AdmissibleSequence R M) = eseq := by
     apply Subtype.ext
     funext a
-    change Fin.append (fun b ↦ i01 (yseq.val b))
-        (fun i => Fin.elim0 (hnZ ▸ i)) (Fin.cast hlen01 a) = eseq.val a
+    show Fin.append (fun b ↦ i01 (yseq.1 b))
+        (fun i => Fin.elim0 (hnZ ▸ i)) (Fin.cast hlen01 a) = eseq.1 a
     rw [Fin.append_right_nil _ _ hnZ]
     rfl
   have hgen :
@@ -208,7 +209,7 @@ private theorem periodicGamma_compare_equiv_zero
           (symbol zseq ⊗ₜ[K] symbol yseq) =
         F ((periodicGamma (e : M →ₗ[R] M) 0 h0e hM)
           (symbol zseq ⊗ₜ[K] symbol yseq)) := by
-    change determinantExactSequenceMap i01 p01 hi01 hp01 hip01 hE hM hZ
+    show determinantExactSequenceMap i01 p01 hi01 hp01 hip01 hE hM hZ
           (symbol yseq ⊗ₜ[K] symbol zseq) =
       F (determinantExactSequenceMap i10 p10 hi10 hp10 hip10 hZ hM hE
           (symbol zseq ⊗ₜ[K] symbol yseq))
@@ -266,7 +267,7 @@ theorem periodicDeterminant_equiv_zero
     simp
   have hspec : IsPeriodicDeterminant
       (e : M →ₗ[R] M) 0 he0 h0e hM (determinantAutomorphism e hM) := by
-    change (periodicGamma (0 : M →ₗ[R] M) e he0 hM).comp
+    show (periodicGamma (0 : M →ₗ[R] M) e he0 hM).comp
         (TensorProduct.comm K
           (determinant R (LinearMap.range (0 : M →ₗ[R] M)))
           (determinant R (LinearMap.range (e : M →ₗ[R] M)))).toLinearMap =
@@ -342,7 +343,7 @@ theorem periodicDeterminant_zero_equiv
     simp
   have hspec : IsPeriodicDeterminant
       0 (e : M →ₗ[R] M) h0e he0 hM ((determinantAutomorphism e hM)⁻¹) := by
-    change gamma10.comp commAB =
+    show gamma10.comp commAB =
       (((-1 : K) ^
           (moduleLength R (LinearMap.range (0 : M →ₗ[R] M)) *
             moduleLength R (LinearMap.range (e : M →ₗ[R] M)))) *

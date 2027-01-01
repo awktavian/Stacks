@@ -119,7 +119,7 @@ theorem isAtWorstNodalOfRelativeDimensionOne_of_isSmooth {f : F ⟶ G}
         point := IsLocalRing.closedPoint r.carrier
         maps_to := by rw [hr] }
     have hsrc : c.sourcePoint B S hS = x := by
-      change pointsToScheme B S hS U (r.class B S hS (yoneda.obj U)) = x
+      show pointsToScheme B S hS U (r.class B S hS (yoneda.obj U)) = x
       rw [hr, hp]
       exact pointsToScheme_pointsEquivScheme_symm B S hS U x
     have hc := (hasFiberDimensionAt_ofSchemeHom_iff _ _ _).1 (hd _ c)
@@ -147,7 +147,7 @@ end Space
 /-- The closure of the complement of a closed subscheme supported everywhere is empty. -/
 theorem isEmpty_complementaryCurve_of_support_eq_univ {X : Scheme.{u}} (C : X.IdealSheafData)
     (hC : (C.support : Set X) = Set.univ) : IsEmpty (complementaryCurve C) := by
-  have : IsEmpty C.support.compl := ⟨fun y => y.property (hC ▸ Set.mem_univ y.val)⟩
+  have : IsEmpty C.support.compl := ⟨fun y => y.2 (hC ▸ Set.mem_univ y.1)⟩
   unfold complementaryCurve Scheme.Hom.image
   rw [Scheme.ker_eq_top_of_isEmpty]
   infer_instance
@@ -182,18 +182,6 @@ theorem irreducibleSpace_of_smooth_of_isIso_appTop (k : Type u) [Field k] {X : S
       (isGeometricallyNormal_of_smooth f)).out 1 3).1 hf
   exact GeometricallyIrreducible.irreducibleSpace_of_subsingleton f
 
-/- Instance search for pullbacks of presheaves on `BigFppfOver B S hS` times out under Lean
-v4.35.0; supply the functor-category instance. -/
-local instance (priority := high) hasPullbacks_presheaf_moduliSmoothCurvesStable
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  functorCategoryHasLimitsOfShape
-
-local instance (priority := high) hasPullback_presheaf_moduliSmoothCurvesStable
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-    {Y Z W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : Y ⟶ W) (g : Z ⟶ W) : HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit (cospan f g)
-
 variable (B : BigFppfSite.{u}) (hZ : B.Contains integerBase)
 
 /-! ### The fibres of a family of curves over field-valued points -/
@@ -209,8 +197,8 @@ theorem exists_isPullback_fieldValuedPoint (F : CurveFamily B hZ)
     ∃ (V : BigFppfOver B integerBase hZ) (v : V ⟶ p.siteObject) (q : schemeSpace V ⟶ F.total),
       IsPullback q (schemeSpaceMap v) F.toBase (schemeSpaceMap p.value) := by
   obtain ⟨G, φ, hφ⟩ :=
-    (curvesFiberedCategory B hZ).property.exists_lift p.value F rfl
-  have hdom : (curvesFiberedCategory B hZ).val.p.obj G = p.siteObject :=
+    (curvesFiberedCategory B hZ).2.exists_lift p.value F rfl
+  have hdom : (curvesFiberedCategory B hZ).1.p.obj G = p.siteObject :=
     IsHomLift.domain_eq _ p.value φ
   have hfac := IsHomLift.fac (curvesFiberedCategory B hZ).val.p p.value φ
   obtain ⟨Gbase, Gtotal, GtoBase, Gflat, Gproper, Gfp, Grel⟩ := G
@@ -225,7 +213,7 @@ theorem exists_isPullback_fieldValuedPoint (F : CurveFamily B hZ)
     ⟨p.siteObject, Gtotal, GtoBase, Gflat, Gproper, Gfp, Grel⟩
     (congrArg (BigFppfOver.toScheme B integerBase hZ).obj hspec)
   obtain ⟨T, ⟨e⟩⟩ : ∃ T : BigFppfOver B integerBase hZ, Nonempty (Gtotal ≅ schemeSpace T) :=
-    ⟨Gtotal.obj.reprX, ⟨(ObjectProperty.fullyFaithfulι _).preimageIso Gtotal.obj.reprW.symm⟩⟩
+    ⟨Gtotal.1.reprX, ⟨(ObjectProperty.fullyFaithfulι _).preimageIso Gtotal.1.reprW.symm⟩⟩
   obtain ⟨v, hv⟩ : ∃ v : T ⟶ p.siteObject, schemeSpaceMap v = e.inv ≫ GtoBase :=
     ⟨(schemeSpaceFunctorFullyFaithful _ _).preimage _,
       (schemeSpaceFunctorFullyFaithful _ _).map_preimage _⟩

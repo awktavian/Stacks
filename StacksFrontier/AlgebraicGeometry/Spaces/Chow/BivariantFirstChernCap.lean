@@ -75,14 +75,14 @@ variable {X : D.Ambient} (p : X ⟶ D.space) (hp : D.IsGood p)
     (L : Modules.{u, u} D.site D.base D.base_mem X hp.1)
 
 /-- The vanishing locus of the zero section of a sheaf of modules is the whole space. -/
-theorem vanishingLocus_zero : (vanishingLocus D p hp L 0).val = ⊤ := by
+theorem vanishingLocus_zero : (vanishingLocus D p hp L 0).1 = ⊤ := by
   refine le_antisymm le_top ?_
   refine le_zeroSchemeSubfunctor D.site D.base D.base_mem ⟨X, hp.1⟩ L 0
     ⟨⊤, isClosedSubspace_top D.site D.base D.base_mem _⟩ fun U _ => ?_
   rw [sectionEvaluationIdealAt]
   refine (Ideal.span_le.2 ?_).trans bot_le
   rintro _ ⟨l, rfl⟩
-  change l 0 ∈ (⊥ : Ideal _)
+  show l 0 ∈ (⊥ : Ideal _)
   rw [map_zero]
   exact Submodule.zero_mem _
 
@@ -93,18 +93,18 @@ product `c₁(ℒ) ∩ α` of Stacks 0EQJ in `CH_k(X)`:
 
 `[i_*(i^*α)] = c₁(ℒ) ∩ α`  for every `α ∈ Z_{k+1}(X)`. -/
 theorem chowClassCanonical_properCyclePushforward_gysinCycleMap_of_eq_top (σ : L.sections)
-    (hσ : (vanishingLocus D p hp L σ).val = ⊤) (hL : IsInvertibleSheaf D p hp L)
+    (hσ : (vanishingLocus D p hp L σ).1 = ⊤) (hL : IsInvertibleSheaf D p hp L)
     (hLm : IsInvertibleModule (B := D.site) ⟨X, hp.1⟩ L) (k : ℤ) (α : CycleGroup D p (k + 1)) :
     chowClassCanonical.{u + 1} D p hp k
-        (properCyclePushforward D ((vanishingLocus D p hp L σ).val.ι ≫ p)
+        (properCyclePushforward D ((vanishingLocus D p hp L σ).1.ι ≫ p)
           (isGood_vanishingLocus D p hp L σ) p hp rfl
           (isQuasiCompact_of_isClosedImmersion' D.site D.base D.base_mem
-            (vanishingLocus D p hp L σ).property.2) k
+            (vanishingLocus D p hp L σ).2.2) k
           (gysinCycleMap D p (vanishingLocus D p hp L σ) (isGood_vanishingLocus D p hp L σ) k
             (sectionGysinRule D p hp L σ k hL) α)) =
       canonicalFirstChernCapCanonical.{u + 1} D p hp L hLm k α := by
   rw [properCyclePushforward_ι_eq_cycleGroupClosedPushforward D p hp _
-      (vanishingLocus D p hp L σ).property, sectionGysinRule,
+      (vanishingLocus D p hp L σ).2, sectionGysinRule,
     cycleClosedPushforward_gysinCycleMap_eq_firstChernCapCycleMap D p hp L σ hL k,
     canonicalFirstChernCapCanonical, AddMonoidHom.comp_apply,
     chowClassCanonical_eq_iff_rationallyEquivalentCanonical]
@@ -190,7 +190,7 @@ theorem BivariantClassCanonical.cap_chowGroupCanonicalProperPushforward
   subst hg₂
   obtain ⟨α, rfl⟩ := QuotientAddGroup.mk'_surjective _ x
   obtain ⟨β, h₁, h₂⟩ := c.proper_naturality g hY' hX' h hY'' hX'' hh h' sq hfst hh' k α
-  change c.cap g hY' hX' k (chowGroupCanonicalProperPushforward.{u + 1} D _ hY'' _ hY' _ hh k
+  show c.cap g hY' hX' k (chowGroupCanonicalProperPushforward.{u + 1} D _ hY'' _ hY' _ hh k
       (chowClassCanonical.{u + 1} D _ hY'' k α)) =
     chowGroupCanonicalProperPushforward.{u + 1} D _ hX'' _ hX' _ hh' (k - p)
       (c.cap (h ≫ g) hY'' hX'' k (chowClassCanonical.{u + 1} D _ hY'' k α))
@@ -241,7 +241,7 @@ theorem BivariantClassCanonical.cap_canonicalFirstChernCapCanonicalChowMap
         (chowGroupCanonicalDegreeCongr D (pullback.fst f g ≫ sX) hX' (by omega)
           (c.cap g hY' hX' (k + 1) x)) := by
   obtain ⟨α, rfl⟩ := QuotientAddGroup.mk'_surjective _ x
-  change c.cap g hY' hX' k (canonicalFirstChernCapCanonicalChowMap D (g ≫ sY) hY' k M hM
+  show c.cap g hY' hX' k (canonicalFirstChernCapCanonicalChowMap D (g ≫ sY) hY' k M hM
       (chowClassCanonical.{u + 1} D (g ≫ sY) hY' (k + 1) α)) =
     canonicalFirstChernCapCanonicalChowMap D (pullback.fst f g ≫ sX) hX' (k - p)
       (bivariantPullbackSheaf D sX sY f g hY' hX' M)
@@ -250,15 +250,15 @@ theorem BivariantClassCanonical.cap_canonicalFirstChernCapCanonicalChowMap
         (c.cap g hY' hX' (k + 1) (chowClassCanonical.{u + 1} D (g ≫ sY) hY' (k + 1) α)))
   have hMs : IsInvertibleSheaf D (g ≫ sY) hY' M :=
     Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ _ hM
-  have hE : (vanishingLocus D (g ≫ sY) hY' M 0).val = ⊤ := vanishingLocus_zero D (g ≫ sY) hY' M
-  have : IsIso (vanishingLocus D (g ≫ sY) hY' M 0).val.ι := (Subfunctor.eq_top_iff_isIso _).mp hE
-  have hEg : D.IsGood (((vanishingLocus D (g ≫ sY) hY' M 0).val.ι ≫ g) ≫ sY) :=
+  have hE : (vanishingLocus D (g ≫ sY) hY' M 0).1 = ⊤ := vanishingLocus_zero D (g ≫ sY) hY' M
+  have : IsIso (vanishingLocus D (g ≫ sY) hY' M 0).1.ι := (Subfunctor.eq_top_iff_isIso _).mp hE
+  have hEg : D.IsGood (((vanishingLocus D (g ≫ sY) hY' M 0).1.ι ≫ g) ≫ sY) :=
     isGood_vanishingLocus_comp D sY g hY' M 0
-  have hXd := isGood_pullback_fst D hX hY f ((vanishingLocus D (g ≫ sY) hY' M 0).val.ι ≫ g) hEg
+  have hXd := isGood_pullback_fst D hX hY f ((vanishingLocus D (g ≫ sY) hY' M 0).1.ι ≫ g) hEg
   have hisoX := bivariantPullbackVanishingLocusIso_hom_ι D sX sY f g hY' hX' M 0 hMs
   have hbaseX : (bivariantPullbackVanishingLocusIso D sX sY f g hY' hX' M 0 hMs).hom ≫
-      ((bivariantPullbackVanishingLocus D sX sY f g hY' hX' M 0).val.ι ≫ pullback.fst f g ≫ sX) =
-      pullback.fst f ((vanishingLocus D (g ≫ sY) hY' M 0).val.ι ≫ g) ≫ sX := by
+      ((bivariantPullbackVanishingLocus D sX sY f g hY' hX' M 0).1.ι ≫ pullback.fst f g ≫ sX) =
+      pullback.fst f ((vanishingLocus D (g ≫ sY) hY' M 0).1.ι ≫ g) ≫ sX := by
     rw [reassoc_of% hisoX]
     simp [bivariantBaseChangeMap]
   have hP : ∀ {A B : D.Ambient} (u : A ⟶ B) [IsIso u], IsProper D.site D.base D.base_mem u :=
@@ -266,17 +266,17 @@ theorem BivariantClassCanonical.cap_canonicalFirstChernCapCanonicalChowMap
   obtain ⟨β, γ, e₁, e₂, e₃⟩ := c.gysin_naturality g hY' hX' M 0 hMs hXd
     (bivariantPullbackVanishingLocusIso D sX sY f g hY' hX' M 0 hMs) hisoX hbaseX
     (hP _) k α
-  have hsq := isPullback_bivariantBaseChangeMap D f g (vanishingLocus D (g ≫ sY) hY' M 0).val.ι
-  have : IsIso (bivariantBaseChangeMap D f g (vanishingLocus D (g ≫ sY) hY' M 0).val.ι) :=
+  have hsq := isPullback_bivariantBaseChangeMap D f g (vanishingLocus D (g ≫ sY) hY' M 0).1.ι
+  have : IsIso (bivariantBaseChangeMap D f g (vanishingLocus D (g ≫ sY) hY' M 0).1.ι) :=
     hsq.isIso_snd_of_isIso
-  have hfst : bivariantBaseChangeMap D f g (vanishingLocus D (g ≫ sY) hY' M 0).val.ι ≫
-      pullback.fst f g = pullback.fst f ((vanishingLocus D (g ≫ sY) hY' M 0).val.ι ≫ g) :=
+  have hfst : bivariantBaseChangeMap D f g (vanishingLocus D (g ≫ sY) hY' M 0).1.ι ≫
+      pullback.fst f g = pullback.fst f ((vanishingLocus D (g ≫ sY) hY' M 0).1.ι ≫ g) :=
     (pullback.lift_fst _ _ _).trans (Category.comp_id _)
-  have hfst' : bivariantBaseChangeMap D f g (vanishingLocus D (g ≫ sY) hY' M 0).val.ι ≫
-      pullback.fst f g ≫ sX = pullback.fst f ((vanishingLocus D (g ≫ sY) hY' M 0).val.ι ≫ g) ≫ sX :=
+  have hfst' : bivariantBaseChangeMap D f g (vanishingLocus D (g ≫ sY) hY' M 0).1.ι ≫
+      pullback.fst f g ≫ sX = pullback.fst f ((vanishingLocus D (g ≫ sY) hY' M 0).1.ι ≫ g) ≫ sX :=
     by rw [← Category.assoc, hfst]
   have hprop := BivariantClassCanonical.cap_chowGroupCanonicalProperPushforward D c g hY' hX'
-    (vanishingLocus D (g ≫ sY) hY' M 0).val.ι rfl hEg hXd (hP _) _ hsq hfst (hP _) k
+    (vanishingLocus D (g ≫ sY) hY' M 0).1.ι rfl hEg hXd (hP _) _ hsq hfst (hP _) k
     (chowClassCanonical.{u + 1} D _ hEg k
       (gysinCycleMap D (g ≫ sY) (vanishingLocus D (g ≫ sY) hY' M 0)
         (isGood_vanishingLocus D (g ≫ sY) hY' M 0) k (sectionGysinRule D (g ≫ sY) hY' M 0 k hMs)
@@ -289,14 +289,14 @@ theorem BivariantClassCanonical.cap_canonicalFirstChernCapCanonicalChowMap
     ((congrArg (c.cap g hY' hX' k) hz.symm).trans hprop).trans
       (congrArg (chowGroupCanonicalProperPushforward.{u + 1} D _ hXd _ hX' hfst' (hP _) (k - p))
         e₂)
-  have hE' : (bivariantPullbackVanishingLocus D sX sY f g hY' hX' M 0).val = ⊤ := by
+  have hE' : (bivariantPullbackVanishingLocus D sX sY f g hY' hX' M 0).1 = ⊤ := by
     refine (congrArg Subtype.val (pullbackDivisor_eq_vanishingLocus D (g ≫ sY) hY'
       (pullback.fst f g ≫ sX) hX' (bivariantTestProjection D sX sY f g hY' hX') M 0 hMs)).symm.trans
       ?_
-    change (vanishingLocus D (g ≫ sY) hY' M 0).val.preimage (pullback.snd f g) = ⊤
+    show (vanishingLocus D (g ≫ sY) hY' M 0).1.preimage (pullback.snd f g) = ⊤
     rw [hE]
     rfl
-  have : IsIso (bivariantPullbackVanishingLocus D sX sY f g hY' hX' M 0).val.ι :=
+  have : IsIso (bivariantPullbackVanishingLocus D sX sY f g hY' hX' M 0).1.ι :=
     (Subfunctor.eq_top_iff_isIso _).mp hE'
   have hz' := chowClassCanonical_properCyclePushforward_gysinCycleMap_of_eq_top D _ hX'
     (bivariantPullbackSheaf D sX sY f g hY' hX' M)

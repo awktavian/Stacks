@@ -192,7 +192,7 @@ theorem mem_smoothLocus_of_mem_smoothLocus_residueCoordDivisor [Smooth D.toBase]
   have ha : ∀ p : Spec (.of K), D.parameterPoint a p ∈ W := by
     intro p
     rw [hpt, Scheme.fromSpecResidueField_apply]
-    exact w.property
+    exact w.2
   have hsq := D.isPullback_universalFamilyMap K a
   have hrange : Set.range (D.specializedToUniversal K a).base =
       D.universalFamilyMap.base ⁻¹' Set.range (D.parameterPoint a).base := by
@@ -200,7 +200,7 @@ theorem mem_smoothLocus_of_mem_smoothLocus_residueCoordDivisor [Smooth D.toBase]
   have hmem : (D.universalDivisorSchemeOver W).ι.base w ∈
       Set.range (D.specializedToUniversal K a).base := by
     rw [hrange, hpt]
-    change D.universalFamilyMap.base _ ∈
+    show D.universalFamilyMap.base _ ∈
       Set.range (D.parameterBase.fromSpecResidueField s).base
     rw [show Set.range (D.parameterBase.fromSpecResidueField s).base = {s} from
       Scheme.range_fromSpecResidueField s]

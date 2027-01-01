@@ -81,7 +81,7 @@ theorem sectionOfGlobal_eval {Y : Scheme.{u}} (M : Y.Modules) {V : Y.Opens}
     (hV : ∀ W : Y.Opens, W ≤ V) (m : M.val.obj (op V)) :
     (sectionOfGlobal M hV m).eval (op V) = m := by
   refine (M.val.congr_map_apply (Subsingleton.elim _ (𝟙 (op V))) m).trans ?_
-  change (ConcreteCategory.hom (M.val.presheaf.map (𝟙 (op V)))) m = m
+  show (ConcreteCategory.hom (M.val.presheaf.map (𝟙 (op V)))) m = m
   rw [M.val.presheaf.map_id]
   rfl
 
@@ -296,7 +296,8 @@ theorem equationDifferentialsComplex_exact (i : Z ⟶ X) [SurjectiveOnStalks i] 
       exact ihy (a • b)
   have hBridge : ∀ w : C ⊗[A] M, E (eT w) = eC (stalkC (ePull'.symm w)) := by
     intro w
-    induction w using TensorProduct.inductionOn with
+    induction w using TensorProduct.induction_on with
+    | zero => simp
     | tmul b m =>
       have h := hspan (eA m) b
       rwa [LinearEquiv.symm_apply_apply] at h
@@ -364,7 +365,7 @@ theorem equationDifferentialsComplex_exact (i : Z ⟶ X) [SurjectiveOnStalks i] 
     have h3 : eT (ePull' z) ∈
         Submodule.span C
           (Set.range fun j => (1 : C) ⊗ₜ[A] KaehlerDifferential.D R A (gf j)) :=
-      hξ ▸ hTmem a.val a.property
+      hξ ▸ hTmem a.1 a.2
     let φ : P ≃ₗ[C] C ⊗[A] Ω[A⁄R] := ePull'.trans eT
     have hmapφ : Submodule.map (φ : P →ₗ[C] C ⊗[A] Ω[A⁄R])
         (Submodule.span C (Set.range gen)) =
@@ -379,7 +380,7 @@ theorem equationDifferentialsComplex_exact (i : Z ⟶ X) [SurjectiveOnStalks i] 
     exact (φ.injective hwz) ▸ hw
   have hωP : stalkC (ω : P) = 0 := hω
   obtain ⟨n, cc, gg, hsum⟩ := Submodule.mem_span_set'.1 (hkerspan ω hωP)
-  choose jj hjj using fun k : Fin n => (gg k).property
+  choose jj hjj using fun k : Fin n => (gg k).2
   refine ⟨∑ k : Fin n, cc k • genK (jj k), ?_⟩
   refine Eq.trans (map_sum stalkK _ _) ?_
   refine Eq.trans (Finset.sum_congr rfl fun k _ => ?_) hsum

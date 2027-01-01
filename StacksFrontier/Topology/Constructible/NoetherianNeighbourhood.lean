@@ -93,10 +93,10 @@ lemma exists_minimal_isClosed_mem_closure_inter [NoetherianSpace X] {x : X} {F :
       ∀ Y' : Set X, IsClosed Y' → x ∈ Y' → x ∈ closure (F ∩ Y') → Y' ⊆ Y → Y' = Y := by
   set C : Set (Closeds X) := {c | x ∈ (c : Set X) ∧ x ∈ closure (F ∩ (c : Set X))}
   have hCne : C.Nonempty := ⟨⊤, mem_univ x, by simpa only [Closeds.coe_top, inter_univ] using hxF⟩
-  have wf : WellFounded ((· < ·) : Closeds X → Closeds X → Prop) := wellFounded_lt
+  have wf : WellFounded ((· < ·) : Closeds X → Closeds X → Prop) := IsWellFounded.wf
   set Y := wf.min C hCne
   have hYmem : Y ∈ C := wf.min_mem C hCne
-  refine ⟨Y, Y.isClosed', hYmem.1, hYmem.2, fun Y' hY'c hxY' hxcl hY'sub => ?_⟩
+  refine ⟨Y, Y.2, hYmem.1, hYmem.2, fun Y' hY'c hxY' hxcl hY'sub => ?_⟩
   by_contra hne
   refine wf.not_lt_min C (show (⟨Y', hY'c⟩ : Closeds X) ∈ C from ⟨hxY', hxcl⟩) ?_
   exact lt_of_le_of_ne hY'sub fun heq => hne (congrArg Closeds.carrier heq)

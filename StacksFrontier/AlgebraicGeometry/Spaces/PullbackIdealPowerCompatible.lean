@@ -79,8 +79,6 @@ product in a local span to the generators of both factors.
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite
@@ -130,7 +128,7 @@ theorem smul_mem_localSpan {T T' : ∀ X : Cᵒᵖ, Set (N.val.obj X)} {X : Cᵒ
   refine (mem_localSpan_iff _).2
     (J.superset_covering (fun W a ha => ?_) ((mem_localSpan_iff x).1 hx))
   replace ha : N.val.restrictₛₗ a.op x ∈ (spanSubmodule N T).obj (op W) := ha
-  change N.val.restrictₛₗ a.op (ρ • x) ∈ (spanSubmodule N T').obj (op W)
+  show N.val.restrictₛₗ a.op (ρ • x) ∈ (spanSubmodule N T').obj (op W)
   rw [map_smulₛₗ]
   generalize N.val.restrictₛₗ a.op x = z at ha ⊢
   induction ha using Submodule.span_induction with
@@ -165,7 +163,7 @@ theorem smul_mem_localSpan_of_mem_localImage {K : SheafOfModules.{u} R}
   obtain ⟨w₀, hw₀⟩ := ha
   refine J.superset_covering (fun V' b hb => ?_) ((mem_localSpan_iff w₀).1 (hU _ w₀))
   replace hb : K.val.restrictₛₗ b.op w₀ ∈ (spanSubmodule K U).obj (op V') := hb
-  change N.val.restrictₛₗ (b ≫ a).op (r • y) ∈ (localSpan N T').obj (op V')
+  show N.val.restrictₛₗ (b ≫ a).op (r • y) ∈ (localSpan N T').obj (op V')
   have hy' : N.val.restrictₛₗ (b ≫ a).op y ∈ (localSpan N T).obj (op V') :=
     (localSpan N T).map_mem _ hy
   have hρ : R.obj.map (b ≫ a).op r = ψ.val.app (op V') (K.val.restrictₛₗ b.op w₀) := by
@@ -173,7 +171,7 @@ theorem smul_mem_localSpan_of_mem_localImage {K : SheafOfModules.{u} R}
       Functor.map_comp, ConcreteCategory.comp_apply]
     rfl
   rw [map_smulₛₗ]
-  change R.obj.map (b ≫ a).op r • _ ∈ _
+  show R.obj.map (b ≫ a).op r • _ ∈ _
   generalize R.obj.map (b ≫ a).op r = ρ at hρ ⊢
   generalize N.val.restrictₛₗ (b ≫ a).op y = y' at hy' ⊢
   generalize K.val.restrictₛₗ b.op w₀ = w at hb hρ
@@ -209,8 +207,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **A section of a direct image is determined by its values on the chart diagrams.**  The
 sections of `g_*F` over an étale chart `V` of `X'` are a limit over the étale scheme charts of
 `X` above `X ×_{X'} V`, and those charts are exactly the chart diagrams over `V`. -/
-theorem modulePushforwardCounitApp_ext (F : Modules.{u, u} B S hS X.obj X.property)
-    (V : SmallEtale B S hS X'.obj)
+theorem modulePushforwardCounitApp_ext (F : Modules.{u, u} B S hS X.1 X.2)
+    (V : SmallEtale B S hS X'.1)
     {x y : ((modulePushforward B S hS g).obj F).val.obj (op V)}
     (h : ∀ j : StructuredArrow (op (chartBaseChange B S hS g V))
         (comparisonFunctor B S hS X).op,
@@ -225,8 +223,8 @@ theorem modulePushforwardCounitApp_ext (F : Modules.{u, u} B S hS X.obj X.proper
 
 /-- The unit section of a module pullback is the value at a chart diagram of the chartwise
 transpose of the identity. -/
-theorem modulePullbackHomFMap_id_app (M : Modules.{u, u} B S hS X'.obj X'.property)
-    (d : ChartDiagram B S hS X.obj X'.obj g.hom) (s : M.val.obj (op d.V)) :
+theorem modulePullbackHomFMap_id_app (M : Modules.{u, u} B S hS X'.1 X'.2)
+    (d : ChartDiagram B S hS X.1 X'.1 g.hom) (s : M.val.obj (op d.V)) :
     (modulePullbackHomFMap B S hS g M ((modulePullback B S hS g).obj M) (𝟙 _)).app d s =
       modulePullbackUnitSection B S hS g M d s :=
   modulePullbackHomFMap_app B S hS g M ((modulePullback B S hS g).obj M) (𝟙 _) d s
@@ -235,10 +233,10 @@ theorem modulePullbackHomFMap_id_app (M : Modules.{u, u} B S hS X'.obj X'.proper
 diagram `d` of étale scheme charts, the unit section of `r · s` is the pullback of `r` along the
 vertical morphism of `d`, acting on the unit section of `s`.  This is the semilinearity of the
 chartwise transpose of the identity of `g^*M`. -/
-theorem modulePullbackUnitSection_smul (M : Modules.{u, u} B S hS X'.obj X'.property)
-    (d : ChartDiagram B S hS X.obj X'.obj g.hom)
+theorem modulePullbackUnitSection_smul (M : Modules.{u, u} B S hS X'.1 X'.2)
+    (d : ChartDiagram B S hS X.1 X'.1 g.hom)
     (r : ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X'.obj X'.property).O)).obj.obj (op d.V))
+      (smallEtaleRingedSite B S hS X'.1 X'.2).O)).obj.obj (op d.V))
     (s : M.val.obj (op d.V)) :
     modulePullbackUnitSection B S hS g M d (r • s) =
       chartDiagramPullback B S hS g d r • modulePullbackUnitSection B S hS g M d s :=
@@ -251,8 +249,8 @@ theorem modulePullbackUnitSection_smul (M : Modules.{u, u} B S hS X'.obj X'.prop
 /-! ### Vanishing of a morphism out of an inverse image -/
 
 /-- The adjoint transpose of a zero morphism vanishes. -/
-theorem homEquiv_zero (P : Modules.{u, u} B S hS X'.obj X'.property)
-    (N : Modules.{u, u} B S hS X.obj X.property) :
+theorem homEquiv_zero (P : Modules.{u, u} B S hS X'.1 X'.2)
+    (N : Modules.{u, u} B S hS X.1 X.2) :
     (modulePullbackAdjunction B S hS g).homEquiv P N 0 = 0 := by
   rw [Adjunction.homEquiv_unit, Functor.map_zero, Limits.comp_zero]
 
@@ -260,8 +258,8 @@ theorem homEquiv_zero (P : Modules.{u, u} B S hS X'.obj X'.property)
 a morphism `a : P ⟶ M` of `𝒪_{X'}`-modules and `φ` out of `g^*M`, the composite `g^*a ≫ φ`
 vanishes exactly when the composite of `a` with the adjoint transpose of `φ` does; this is the
 direction that is used. -/
-theorem modulePullback_map_comp_eq_zero {P M : Modules.{u, u} B S hS X'.obj X'.property}
-    {N : Modules.{u, u} B S hS X.obj X.property} (a : P ⟶ M)
+theorem modulePullback_map_comp_eq_zero {P M : Modules.{u, u} B S hS X'.1 X'.2}
+    {N : Modules.{u, u} B S hS X.1 X.2} (a : P ⟶ M)
     (φ : (modulePullback B S hS g).obj M ⟶ N)
     (h : a ≫ (modulePullbackAdjunction B S hS g).homEquiv M N φ = 0) :
     (modulePullback B S hS g).map a ≫ φ = 0 :=
@@ -272,8 +270,7 @@ theorem modulePullback_map_comp_eq_zero {P M : Modules.{u, u} B S hS X'.obj X'.p
 /-! ### The implication -/
 
 variable (𝓘 : (SheafOfModules.unit
-  ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X'.obj X'.property).O))).Submodule)
+  ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O))).Submodule)
 
 /-- The adjoint transpose of a morphism out of `g^*M` kills a product `r · x` with `r` a section
 of `𝓘 ⁿ`, as soon as the morphism kills `𝓘' ⁿ (g^*M)`.
@@ -282,14 +279,14 @@ The value of the transpose on `r · x` is a section of a direct image, so it is 
 values on the chart diagrams; on a chart diagram those values are the values of the morphism on
 the unit sections, the unit section of `r · x` is the pullback of `r` acting on the unit section
 of `x`, and the pullback of `r` is a section of `𝓘' ⁿ`. -/
-theorem homEquiv_app_smul_eq_zero (n : ℕ) (M : Modules.{u, u} B S hS X'.obj X'.property)
-    {N : Modules.{u, u} B S hS X.obj X.property} (φ : (modulePullback B S hS g).obj M ⟶ N)
-    (h : (idealPowerMultiple B S hS X.obj X.property (pullbackIdealImage B S hS g 𝓘) n
+theorem homEquiv_app_smul_eq_zero (n : ℕ) (M : Modules.{u, u} B S hS X'.1 X'.2)
+    {N : Modules.{u, u} B S hS X.1 X.2} (φ : (modulePullback B S hS g).obj M ⟶ N)
+    (h : (idealPowerMultiple B S hS X.1 X.2 (pullbackIdealImage B S hS g 𝓘) n
       ((modulePullback B S hS g).obj M)).ι ≫ φ = 0)
-    (V : SmallEtale B S hS X'.obj) {r : chartRing B S hS X'.obj X'.property V}
+    (V : SmallEtale B S hS X'.1) {r : chartRing B S hS X'.1 X'.2 V}
     (hr : r ∈ chartIdeal B S hS X' 𝓘 V ^ n) (x : M.val.obj (op V)) :
     ((modulePullbackAdjunction B S hS g).homEquiv M N φ).val.app (op V) (r • x) = 0 := by
-  have hφ := (idealPowerMultiple_ι_comp_eq_zero_iff B S hS X.obj X.property
+  have hφ := (idealPowerMultiple_ι_comp_eq_zero_iff B S hS X.1 X.2
     (pullbackIdealImage B S hS g 𝓘) n φ).mp h
   refine modulePushforwardCounitApp_ext B S hS g N V fun j => ?_
   have hzero : modulePushforwardCounitApp B S hS g N (chartDiagramOfIndex B S hS g V j) 0 = 0 := by
@@ -314,13 +311,13 @@ theorem homEquiv_app_smul_eq_zero (n : ℕ) (M : Modules.{u, u} B S hS X'.obj X'
 `AlgebraicGeometry.Space.IdealPowerMultipleCompatible` for the inverse image along an arbitrary
 morphism of algebraic spaces; the converse is not proved here. -/
 theorem modulePullback_map_idealPowerMultiple_ι_comp_eq_zero (n : ℕ)
-    (M : Modules.{u, u} B S hS X'.obj X'.property) {N : Modules.{u, u} B S hS X.obj X.property}
+    (M : Modules.{u, u} B S hS X'.1 X'.2) {N : Modules.{u, u} B S hS X.1 X.2}
     (φ : (modulePullback B S hS g).obj M ⟶ N)
-    (h : (idealPowerMultiple B S hS X.obj X.property (pullbackIdealImage B S hS g 𝓘) n
+    (h : (idealPowerMultiple B S hS X.1 X.2 (pullbackIdealImage B S hS g 𝓘) n
       ((modulePullback B S hS g).obj M)).ι ≫ φ = 0) :
-    (modulePullback B S hS g).map (idealPowerMultiple B S hS X'.obj X'.property 𝓘 n M).ι ≫ φ = 0 :=
-  modulePullback_map_comp_eq_zero B S hS g (idealPowerMultiple B S hS X'.obj X'.property 𝓘 n M).ι φ
-    ((idealPowerMultiple_ι_comp_eq_zero_iff B S hS X'.obj X'.property 𝓘 n
+    (modulePullback B S hS g).map (idealPowerMultiple B S hS X'.1 X'.2 𝓘 n M).ι ≫ φ = 0 :=
+  modulePullback_map_comp_eq_zero B S hS g (idealPowerMultiple B S hS X'.1 X'.2 𝓘 n M).ι φ
+    ((idealPowerMultiple_ι_comp_eq_zero_iff B S hS X'.1 X'.2 𝓘 n
         ((modulePullbackAdjunction B S hS g).homEquiv M N φ)).mpr
       fun V _ hr x => homEquiv_app_smul_eq_zero B S hS g 𝓘 n M φ h V hr x)
 
@@ -328,15 +325,15 @@ theorem modulePullback_map_idealPowerMultiple_ι_comp_eq_zero (n : ℕ)
 
 section Converse
 
-variable (M : Modules.{u, u} B S hS X'.obj X'.property)
+variable (M : Modules.{u, u} B S hS X'.1 X'.2)
 
 /-- The local sections of `g^*M` of product form along `𝓘 ⁿ`: over an étale chart `W` of `X`,
 the restrictions to `W` of the unit sections `η_d(c • t)`, for `d` a chart diagram, `c` a
 section of `𝓘 ⁿ` and `t` a section of `M`, both over the chart of `X'` of `d`. -/
-def idealPowerUnitSections (n : ℕ) (W : (SmallEtale B S hS X.obj)ᵒᵖ) :
+def idealPowerUnitSections (n : ℕ) (W : (SmallEtale B S hS X.1)ᵒᵖ) :
     Set (((modulePullback B S hS g).obj M).val.obj W) :=
-  {y | ∃ (d : ChartDiagram B S hS X.obj X'.obj g.hom) (i : W.unop ⟶ d.U)
-    (c : chartRing B S hS X'.obj X'.property d.V) (t : M.val.obj (op d.V)),
+  {y | ∃ (d : ChartDiagram B S hS X.1 X'.1 g.hom) (i : W.unop ⟶ d.U)
+    (c : chartRing B S hS X'.1 X'.2 d.V) (t : M.val.obj (op d.V)),
     c ∈ chartIdeal B S hS X' 𝓘 d.V ^ n ∧
       ((modulePullback B S hS g).obj M).val.map i.op
         (modulePullbackUnitSection B S hS g M d (c • t)) = y}
@@ -356,19 +353,19 @@ The two chart diagrams `d` and `d'` are dominated, over the chart `Z` of `X`, by
 unit section of `c • t` are restrictions of values at one chart diagram, and there the unit
 section is semilinear (`AlgebraicGeometry.Space.modulePullbackUnitSection_smul`). -/
 theorem smul_map_unitSection_mem_idealPowerUnitSections (n : ℕ)
-    (d d' : ChartDiagram B S hS X.obj X'.obj g.hom) {Z : SmallEtale B S hS X.obj}
+    (d d' : ChartDiagram B S hS X.1 X'.1 g.hom) {Z : SmallEtale B S hS X.1}
     (k : Z ⟶ d.U) (i : Z ⟶ d'.U)
-    {s : chartRing B S hS X'.obj X'.property d.V} (hs : s ∈ chartIdeal B S hS X' 𝓘 d.V)
-    {c : chartRing B S hS X'.obj X'.property d'.V} (hc : c ∈ chartIdeal B S hS X' 𝓘 d'.V ^ n)
+    {s : chartRing B S hS X'.1 X'.2 d.V} (hs : s ∈ chartIdeal B S hS X' 𝓘 d.V)
+    {c : chartRing B S hS X'.1 X'.2 d'.V} (hc : c ∈ chartIdeal B S hS X' 𝓘 d'.V ^ n)
     (t : M.val.obj (op d'.V)) {y : ((modulePullback B S hS g).obj M).val.obj (op Z)}
     (hy : ((modulePullback B S hS g).obj M).val.map i.op
       (modulePullbackUnitSection B S hS g M d' (c • t)) = y) :
-    chartRestrict (hF := X.property) k (chartDiagramPullback B S hS g d s) • y ∈
+    chartRestrict (hF := X.2) k (chartDiagramPullback B S hS g d s) • y ∈
       idealPowerUnitSections B S hS g 𝓘 M (n + 1) (op Z) := by
   subst hy
   obtain ⟨W, g', hc', p, q, hp, hq⟩ := exists_dominating_chart B S hS g d d' k i
-  have h1 : chartDiagramPullback B S hS g ⟨Z, W, g', hc'⟩ (chartRestrict (hF := X'.property) p s) =
-      chartRestrict (hF := X.property) k (chartDiagramPullback B S hS g d s) :=
+  have h1 : chartDiagramPullback B S hS g ⟨Z, W, g', hc'⟩ (chartRestrict (hF := X'.2) p s) =
+      chartRestrict (hF := X.2) k (chartDiagramPullback B S hS g d s) :=
     (structureModuleFMap B S hS g).naturality d ⟨Z, W, g', hc'⟩ k p hp s
   have h2 : modulePullbackUnitSection B S hS g M ⟨Z, W, g', hc'⟩ (M.val.map q.op (c • t)) =
       ((modulePullback B S hS g).obj M).val.map i.op
@@ -379,12 +376,11 @@ theorem smul_map_unitSection_mem_idealPowerUnitSections (n : ℕ)
         (congrArg (fun y => ((modulePullback B S hS g).obj M).val.map i.op y)
           (modulePullbackHomFMap_id_app B S hS g M d' (c • t))))
   refine ⟨⟨Z, W, g', hc'⟩, 𝟙 Z,
-    chartRestrict (hF := X'.property) p s * chartRestrict (hF := X'.property) q c,
-        M.val.map q.op t, ?_, ?_⟩
+    chartRestrict (hF := X'.2) p s * chartRestrict (hF := X'.2) q c, M.val.map q.op t, ?_, ?_⟩
   · rw [pow_succ']
     exact Ideal.mul_mem_mul (𝓘.map_mem p.op hs)
-      (chartRestrict_mem_chartIdeal_pow B S hS X'.obj X'.property 𝓘 q n hc)
-  · refine (restrictₛₗ_id B S hS X.obj X.property ((modulePullback B S hS g).obj M) _).trans ?_
+      (chartRestrict_mem_chartIdeal_pow B S hS X'.1 X'.2 𝓘 q n hc)
+  · refine (restrictₛₗ_id B S hS X.1 X.2 ((modulePullback B S hS g).obj M) _).trans ?_
     rw [← h1, ← h2]
     refine (congrArg (modulePullbackUnitSection B S hS g M ⟨Z, W, g', hc'⟩)
       (mul_smul _ _ _)).trans ((modulePullbackUnitSection_smul B S hS g M _ _ _).trans ?_)
@@ -395,22 +391,22 @@ theorem smul_map_unitSection_mem_idealPowerUnitSections (n : ℕ)
 locally a section of the first is a combination of sections of product form along `𝓘 ⁿ`, each of
 which the pullback carries to one of product form along `𝓘 ⁿ⁺¹` by
 `AlgebraicGeometry.Space.smul_map_unitSection_mem_idealPowerUnitSections`. -/
-theorem smul_mem_idealPowerUnitSpan_succ (n : ℕ) (d : ChartDiagram B S hS X.obj X'.obj g.hom)
-    {V : SmallEtale B S hS X.obj} (k : V ⟶ d.U)
-    {s : chartRing B S hS X'.obj X'.property d.V} (hs : s ∈ chartIdeal B S hS X' 𝓘 d.V)
+theorem smul_mem_idealPowerUnitSpan_succ (n : ℕ) (d : ChartDiagram B S hS X.1 X'.1 g.hom)
+    {V : SmallEtale B S hS X.1} (k : V ⟶ d.U)
+    {s : chartRing B S hS X'.1 X'.2 d.V} (hs : s ∈ chartIdeal B S hS X' 𝓘 d.V)
     {y : ((modulePullback B S hS g).obj M).val.obj (op V)}
     (hy : y ∈ (idealPowerUnitSpan B S hS g 𝓘 M n).obj (op V)) :
-    chartRestrict (hF := X.property) k (chartDiagramPullback B S hS g d s) • y ∈
+    chartRestrict (hF := X.2) k (chartDiagramPullback B S hS g d s) • y ∈
       (idealPowerUnitSpan B S hS g 𝓘 M (n + 1)).obj (op V) := by
   refine Stacks.SheafOfModules.smul_mem_localSpan _ _ (fun a r => mul_comm _ _)
     (fun {W} a {Z} h {z} hz => ?_) hy
   obtain ⟨d₀, i₀, c, t, hc, rfl⟩ := hz
   have hρ : (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X.obj X.property).O).obj.map a.op
-        (chartRestrict (hF := X.property) k (chartDiagramPullback B S hS g d s)) =
-      chartRestrict (hF := X.property) (a ≫ k) (chartDiagramPullback B S hS g d s) := by
+      (smallEtaleRingedSite B S hS X.1 X.2).O).obj.map a.op
+        (chartRestrict (hF := X.2) k (chartDiagramPullback B S hS g d s)) =
+      chartRestrict (hF := X.2) (a ≫ k) (chartDiagramPullback B S hS g d s) := by
     have hc := (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X.obj X.property).O).obj.map_comp k.op a.op
+      (smallEtaleRingedSite B S hS X.1 X.2).O).obj.map_comp k.op a.op
     exact (congrArg (fun φ => RingCat.Hom.hom φ (chartDiagramPullback B S hS g d s)) hc).symm
   rw [hρ]
   exact Stacks.SheafOfModules.mem_spanSubmodule
@@ -424,7 +420,7 @@ a pullback of a section of `𝓘` (`AlgebraicGeometry.Space.pullbackIdealHom_uni
 is `AlgebraicGeometry.Space.smul_mem_idealPowerUnitSpan_succ` assembled by
 `Stacks.SheafOfModules.smul_mem_localSpan_of_mem_localImage`. -/
 theorem smul_mem_idealPowerUnitSpan_succ_of_mem_pullbackIdealImage (n : ℕ)
-    {W : SmallEtale B S hS X.obj} {r : chartRing B S hS X.obj X.property W}
+    {W : SmallEtale B S hS X.1} {r : chartRing B S hS X.1 X.2 W}
     (hr : r ∈ chartIdeal B S hS X (pullbackIdealImage B S hS g 𝓘) W)
     {y : ((modulePullback B S hS g).obj M).val.obj (op W)}
     (hy : y ∈ (idealPowerUnitSpan B S hS g 𝓘 M n).obj (op W)) :
@@ -440,21 +436,17 @@ theorem smul_mem_idealPowerUnitSpan_succ_of_mem_pullbackIdealImage (n : ℕ)
       (modulePullbackUnitSection B S hS g 𝓘.toSheafOfModules d a) =
       chartDiagramPullback B S hS g d (𝓘.ι.val.app (op d.V) a) :=
     pullbackIdealHom_unitSection B S hS g 𝓘 d a
-  have hρ' : ρ = chartRestrict (hF := X.property) (h.unop ≫ i)
+  have hρ' : ρ = chartRestrict (hF := X.2) (h.unop ≫ i)
       (chartDiagramPullback B S hS g d (𝓘.ι.val.app (op d.V) a)) :=
     hρ.trans ((congrArg ((pullbackIdealHom B S hS g 𝓘).val.app (op V))
-      ((PresheafOfModules.restrictₛₗ_apply
-          ((modulePullback B S hS g).obj 𝓘.toSheafOfModules).val h _).trans
-        (PresheafOfModules.map_comp_apply
-          ((modulePullback B S hS g).obj 𝓘.toSheafOfModules).val i.op h _).symm)).trans
-      (h1.trans (congrArg _ h2)))
+      (PresheafOfModules.map_comp_apply _ _ _ _).symm).trans (h1.trans (congrArg _ h2)))
   subst hρ'
-  exact smul_mem_idealPowerUnitSpan_succ B S hS g 𝓘 M n d (h.unop ≫ i) a.property hy'
+  exact smul_mem_idealPowerUnitSpan_succ B S hS g 𝓘 M n d (h.unop ≫ i) a.2 hy'
 
 /-- Every section of `g^*M` lies in the image of `g^*(𝓘 ⁰ M)`: the unit sections generate
 `g^*M` locally (`AlgebraicGeometry.Space.mem_localModulePullbackUnitSpan`), and a unit section
 `η_d(t)` is the one of product form `η_d(1 • t)`. -/
-theorem mem_idealPowerUnitSpan_zero {W : (SmallEtale B S hS X.obj)ᵒᵖ}
+theorem mem_idealPowerUnitSpan_zero {W : (SmallEtale B S hS X.1)ᵒᵖ}
     (y : ((modulePullback B S hS g).obj M).val.obj W) :
     y ∈ (idealPowerUnitSpan B S hS g 𝓘 M 0).obj W := by
   refine Stacks.SheafOfModules.localSpan_mono _ (fun W' z hz => ?_) W
@@ -469,24 +461,23 @@ theorem mem_idealPowerUnitSpan_zero {W : (SmallEtale B S hS X.obj)ᵒᵖ}
 by the sections of product form along `𝓘 ⁿ`.**  Its adjoint transpose kills `𝓘 ⁿ M`, and its
 value on a unit section `η_d(c • t)` is the value of the chartwise transpose at `c • t`, which is
 a section of `𝓘 ⁿ M`. -/
-theorem idealPowerUnitSpan_le_ker (n : ℕ) {N : Modules.{u, u} B S hS X.obj X.property}
+theorem idealPowerUnitSpan_le_ker (n : ℕ) {N : Modules.{u, u} B S hS X.1 X.2}
     (φ : (modulePullback B S hS g).obj M ⟶ N)
-    (h : (modulePullback B S hS g).map (idealPowerMultiple B S hS X'.obj X'.property 𝓘 n M).ι
-        ≫ φ = 0) :
+    (h : (modulePullback B S hS g).map (idealPowerMultiple B S hS X'.1 X'.2 𝓘 n M).ι ≫ φ = 0) :
     idealPowerUnitSpan B S hS g 𝓘 M n ≤ SheafOfModules.Submodule.ker φ := by
-  have hι : (idealPowerMultiple B S hS X'.obj X'.property 𝓘 n M).ι ≫
+  have hι : (idealPowerMultiple B S hS X'.1 X'.2 𝓘 n M).ι ≫
       (modulePullbackAdjunction B S hS g).homEquiv M N φ = 0 :=
     ((modulePullbackAdjunction B S hS g).homEquiv_naturality_left _ φ).symm.trans
       ((congrArg _ h).trans (homEquiv_zero B S hS g _ N))
   refine Stacks.SheafOfModules.localSpan_le _ fun W y hy => ?_
   obtain ⟨d, i, c, t, hc, rfl⟩ := hy
-  have hmem : c • t ∈ (idealPowerMultiple B S hS X'.obj X'.property 𝓘 n M).obj (op d.V) :=
-    le_idealPowerMultiple_obj B S hS X'.obj X'.property 𝓘 n M d.V
+  have hmem : c • t ∈ (idealPowerMultiple B S hS X'.1 X'.2 𝓘 n M).obj (op d.V) :=
+    le_idealPowerMultiple_obj B S hS X'.1 X'.2 𝓘 n M d.V
       (Submodule.smul_mem_smul hc Submodule.mem_top)
   have h0 : φ.val.app (op d.U) (modulePullbackUnitSection B S hS g M d (c • t)) = 0 := by
     refine (modulePullbackHomFMap_app B S hS g M N φ d (c • t)).symm.trans ?_
     refine (modulePushforwardHomEquiv_app_comp_left B S hS g
-      (idealPowerMultiple B S hS X'.obj X'.property 𝓘 n M).ι
+      (idealPowerMultiple B S hS X'.1 X'.2 𝓘 n M).ι
       ((modulePullbackAdjunction B S hS g).homEquiv M N φ) d ⟨c • t, hmem⟩).symm.trans ?_
     rw [hι]
     exact modulePushforwardHomEquiv_zero_app B S hS g N _ d _
@@ -498,7 +489,7 @@ theorem idealPowerUnitSpan_le_ker (n : ℕ) {N : Modules.{u, u} B S hS X.obj X.p
 described through generators.  Induction on `n`, the step being
 `AlgebraicGeometry.Space.smul_mem_idealPowerUnitSpan_succ_of_mem_pullbackIdealImage`. -/
 theorem idealPowerMultiple_pullbackIdealImage_le (n : ℕ) :
-    idealPowerMultiple B S hS X.obj X.property (pullbackIdealImage B S hS g 𝓘) n
+    idealPowerMultiple B S hS X.1 X.2 (pullbackIdealImage B S hS g 𝓘) n
       ((modulePullback B S hS g).obj M) ≤ idealPowerUnitSpan B S hS g 𝓘 M n := by
   rw [idealPowerMultiple_le_iff]
   intro W
@@ -513,12 +504,11 @@ theorem idealPowerMultiple_pullbackIdealImage_le (n : ℕ) :
 `𝓘' ⁿ (g^*M)`**, for `𝓘' = g⁻¹𝓘 · 𝒪_X` the inverse-image ideal.  This is the converse of
 `AlgebraicGeometry.Space.modulePullback_map_idealPowerMultiple_ι_comp_eq_zero`. -/
 theorem idealPowerMultiple_ι_comp_eq_zero_of_modulePullback_map (n : ℕ)
-    {N : Modules.{u, u} B S hS X.obj X.property} (φ : (modulePullback B S hS g).obj M ⟶ N)
-    (h : (modulePullback B S hS g).map (idealPowerMultiple B S hS X'.obj X'.property 𝓘 n M).ι
-        ≫ φ = 0) :
-    (idealPowerMultiple B S hS X.obj X.property (pullbackIdealImage B S hS g 𝓘) n
+    {N : Modules.{u, u} B S hS X.1 X.2} (φ : (modulePullback B S hS g).obj M ⟶ N)
+    (h : (modulePullback B S hS g).map (idealPowerMultiple B S hS X'.1 X'.2 𝓘 n M).ι ≫ φ = 0) :
+    (idealPowerMultiple B S hS X.1 X.2 (pullbackIdealImage B S hS g 𝓘) n
       ((modulePullback B S hS g).obj M)).ι ≫ φ = 0 :=
-  (submodule_ι_comp_eq_zero_iff B S hS X.obj X.property _ φ).2
+  (submodule_ι_comp_eq_zero_iff B S hS X.1 X.2 _ φ).2
     ((idealPowerMultiple_pullbackIdealImage_le B S hS g 𝓘 M n).trans
       (idealPowerUnitSpan_le_ker B S hS g 𝓘 M n φ h))
 

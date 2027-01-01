@@ -140,10 +140,10 @@ private lemma not_smulRegular_of_mem_maximalIdeal_of_finiteLength
     (hfg : Module.Finite R M) (hM : IsFiniteLength R M) [Nontrivial M]
     {a : R} (ha : a ∈ IsLocalRing.maximalIdeal R)
     (hreg : IsSMulRegular M a) : False := by
-  let := hfg
+  letI := hfg
   have hfin := isFiniteLength_iff_isNoetherian_isArtinian.mp hM
-  let : IsNoetherian R M := hfin.1
-  let : IsArtinian R M := hfin.2
+  letI : IsNoetherian R M := hfin.1
+  letI : IsArtinian R M := hfin.2
   let f : M →ₗ[R] M := LinearMap.lsmul R M a
   have hlen : Module.length R f.range = Module.length R M :=
     (LinearEquiv.ofInjective f hreg).length_eq.symm
@@ -158,9 +158,9 @@ private lemma not_smulRegular_of_mem_maximalIdeal_of_finiteLength
     obtain ⟨y, rfl⟩ := hsurj m
     change a • y ∈ IsLocalRing.maximalIdeal R • (⊤ : Submodule R M)
     exact Submodule.smul_mem_smul ha (show y ∈ (⊤ : Submodule R M) from trivial)
-  have hbot := Submodule.eq_bot_of_le_smul_of_le_jacobson
+  have hbot := Submodule.eq_bot_of_le_smul_of_le_jacobson_bot
     (IsLocalRing.maximalIdeal R) (⊤ : Submodule R M) Module.Finite.fg_top hsub
-    (IsLocalRing.ringJacobson_eq_maximalIdeal R).ge
+    (IsLocalRing.maximalIdeal_le_jacobson ⊥)
   obtain ⟨m, hm⟩ := (nontrivial_iff_exists_ne (0 : M)).mp ‹Nontrivial M›
   have hmbot : m ∈ (⊥ : Submodule R M) := by rw [← hbot]; trivial
   exact hm (by simpa using hmbot)
@@ -169,23 +169,17 @@ private lemma stalk_tensorSheafMap_right
     {X : AlgebraicGeometry.RingedSpace.{u, u}}
     {F G G' : SheafOfModules.{u} (structureSheafRing X)}
     (ψ : G ⟶ G') (idF : F ⟶ F) (x : X.carrier)
-    (hid : Stacks.SheafOfModules.TensorStalkRingedSpace.stalkMapL X F.val F.val idF.val x =
-      LinearMap.id)
+    (hid : Stacks.SheafOfModules.TensorStalkRingedSpace.stalkMapL X F.val F.val idF.val x = LinearMap.id)
     (z : Stacks.SheafOfModules.TensorStalkRingedSpace.grpStalk X
-      ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj
-        (F)).obj (G))).val x) :
+      ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj (F)).obj (G))).val x) :
     LinearMap.lTensor (Stacks.SheafOfModules.TensorStalkRingedSpace.grpStalk X F.val x)
         (Stacks.SheafOfModules.TensorStalkRingedSpace.stalkMapL X G.val G'.val ψ.val x)
         ((Stacks.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso X x F G) z) =
       Stacks.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso X x F G'
         (Stacks.SheafOfModules.TensorStalkRingedSpace.stalkMapL X
-          ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj
-            (F)).obj (G))).val
-          ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj
-            (F)).obj (G'))).val
-          (((Functor.uncurry.obj
-              (Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩)).map
-            ((idF, ψ) : (_, _) ⟶ (_, _)))).val x z) := by
+          ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj (F)).obj (G))).val
+          ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj (F)).obj (G'))).val
+          (((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩)).map ((idF, ψ) : (_, _) ⟶ (_, _)))).val x z) := by
   have h := Stacks.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso_natural X x F G F G' idF ψ
   have hz := congrArg (fun morphism => morphism z) h
   rw [LinearMap.comp_apply, LinearMap.comp_apply] at hz
@@ -197,67 +191,41 @@ private lemma lTensor_stalkMap_injective_of_tensorSheafMap_mono
     {X : AlgebraicGeometry.RingedSpace.{u, u}}
     {F G G' : SheafOfModules.{u} (structureSheafRing X)}
     (ψ : G ⟶ G') (x : X.carrier)
-    [hmono : Mono (((Functor.uncurry.obj
-      (Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩)).map
-        (((𝟙 F), ψ) : (_, _) ⟶ (_, _))))] :
+    [hmono : Mono (((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩)).map (((𝟙 F), ψ) : (_, _) ⟶ (_, _))))] :
     Function.Injective
       (LinearMap.lTensor (Stacks.SheafOfModules.TensorStalkRingedSpace.grpStalk X F.val x)
         (Stacks.SheafOfModules.TensorStalkRingedSpace.stalkMapL X G.val G'.val ψ.val x)) := by
-  let f := ((Functor.uncurry.obj
-      (Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩)).map
-      (((𝟙 F), ψ) : (_, _) ⟶ (_, _)))
+  let f := ((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩)).map (((𝟙 F), ψ) : (_, _) ⟶ (_, _)))
   let idF : F ⟶ F := 𝟙 F
   have hf : Function.Injective
-      (Stacks.SheafOfModules.TensorStalkRingedSpace.stalkMapL X
-        ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj
-          (F)).obj (G))).val
-        ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj
-          (F)).obj (G'))).val f.val x) :=
+      (Stacks.SheafOfModules.TensorStalkRingedSpace.stalkMapL X ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj (F)).obj (G))).val
+        ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj (F)).obj (G'))).val f.val x) :=
     @Stacks.IdealTorsion.stalkMapL_injective_of_mono X
-      ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj
-        (F)).obj (G)))
-      ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj
-        (F)).obj (G'))) f hmono x
-  have hid : Stacks.SheafOfModules.TensorStalkRingedSpace.stalkMapL X F.val F.val idF.val x =
-      LinearMap.id := by
+      ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj (F)).obj (G))) ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj (F)).obj (G'))) f hmono x
+  have hid : Stacks.SheafOfModules.TensorStalkRingedSpace.stalkMapL X F.val F.val idF.val x = LinearMap.id := by
     ext z
-    simp [idF, Stacks.SheafOfModules.TensorStalkRingedSpace.stalkMapL,
-      Stacks.SheafOfModules.TensorStalkRingedSpace.stalkMap]
+    simp [idF, Stacks.SheafOfModules.TensorStalkRingedSpace.stalkMapL, Stacks.SheafOfModules.TensorStalkRingedSpace.stalkMap]
     rfl
   let e := Stacks.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso X x F G
   let e' := Stacks.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso X x F G'
   intro z z' hzz
-  have heq : Stacks.SheafOfModules.TensorStalkRingedSpace.stalkMapL X
-      ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj
-        (F)).obj (G))).val
-      ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj
-        (F)).obj (G'))).val f.val x (e.symm z) =
-      Stacks.SheafOfModules.TensorStalkRingedSpace.stalkMapL X
-        ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj
-          (F)).obj (G))).val
-        ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj
-          (F)).obj (G'))).val f.val x (e.symm z') := by
+  have heq : Stacks.SheafOfModules.TensorStalkRingedSpace.stalkMapL X ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj (F)).obj (G))).val
+      ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj (F)).obj (G'))).val f.val x (e.symm z) =
+      Stacks.SheafOfModules.TensorStalkRingedSpace.stalkMapL X ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj (F)).obj (G))).val
+        ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj (F)).obj (G'))).val f.val x (e.symm z') := by
     apply e'.injective
     calc
-      e' (Stacks.SheafOfModules.TensorStalkRingedSpace.stalkMapL X
-          ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj
-            (F)).obj (G))).val
-          ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj
-            (F)).obj (G'))).val f.val x (e.symm z)) =
+      e' (Stacks.SheafOfModules.TensorStalkRingedSpace.stalkMapL X ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj (F)).obj (G))).val
+        ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj (F)).obj (G'))).val f.val x (e.symm z)) =
         LinearMap.lTensor (Stacks.SheafOfModules.TensorStalkRingedSpace.grpStalk X F.val x)
-          (Stacks.SheafOfModules.TensorStalkRingedSpace.stalkMapL X G.val G'.val ψ.val x)
-            (e (e.symm z)) :=
+          (Stacks.SheafOfModules.TensorStalkRingedSpace.stalkMapL X G.val G'.val ψ.val x) (e (e.symm z)) :=
         (stalk_tensorSheafMap_right ψ idF x hid (e.symm z)).symm
       _ = LinearMap.lTensor (Stacks.SheafOfModules.TensorStalkRingedSpace.grpStalk X F.val x)
-          (Stacks.SheafOfModules.TensorStalkRingedSpace.stalkMapL X G.val G'.val ψ.val x)
-            (e (e.symm z')) := by
+          (Stacks.SheafOfModules.TensorStalkRingedSpace.stalkMapL X G.val G'.val ψ.val x) (e (e.symm z')) := by
         rw [LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]
         exact hzz
-      _ = e' (Stacks.SheafOfModules.TensorStalkRingedSpace.stalkMapL X
-          ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj
-            (F)).obj (G))).val
-          ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj
-            (F)).obj (G'))).val f.val x (e.symm z')) :=
+      _ = e' (Stacks.SheafOfModules.TensorStalkRingedSpace.stalkMapL X ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj (F)).obj (G))).val
+        ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj (F)).obj (G'))).val f.val x (e.symm z')) :=
         stalk_tensorSheafMap_right ψ idF x hid (e.symm z')
   have hsEq : e.symm z = e.symm z' := hf heq
   exact e.symm.injective hsEq
@@ -392,34 +360,34 @@ private def overStalkMap (X : AlgebraicGeometry.RingedSpace.{u, u})
     pt := grpStalk X G.val x
     ι := {
       app := fun V =>
-        (abPresheaf F).map (homOfLE (show V.unop.val ⊓ U ≤ V.unop.val from inf_le_left)).op ≫
+        (abPresheaf F).map (homOfLE (show V.unop.1 ⊓ U ≤ V.unop.1 from inf_le_left)).op ≫
         AddCommGrpCat.ofHom (φ.val.app (.op (Over.mk
-          (homOfLE (show V.unop.val ⊓ U ≤ U from inf_le_right))))).hom.toAddMonoidHom ≫
-        (abPresheaf G).germ (V.unop.val ⊓ U) x ⟨V.unop.property, hx⟩
+          (homOfLE (show V.unop.1 ⊓ U ≤ U from inf_le_right))))).hom.toAddMonoidHom ≫
+        (abPresheaf G).germ (V.unop.1 ⊓ U) x ⟨V.unop.2, hx⟩
       naturality := by
         intro V W f
         dsimp
         simp only [Category.comp_id]
         ext m
-        have hj : W.unop.val ⊓ U ≤ V.unop.val ⊓ U := inf_le_inf f.unop.le le_rfl
+        have hj : W.unop.1 ⊓ U ≤ V.unop.1 ⊓ U := inf_le_inf f.unop.le le_rfl
         have hm : (abPresheaf F).map
-              (homOfLE (show W.unop.val ⊓ U ≤ W.unop.val from inf_le_left)).op
+              (homOfLE (show W.unop.1 ⊓ U ≤ W.unop.1 from inf_le_left)).op
               ((abPresheaf F).map
-                (homOfLE (show W.unop.val ≤ V.unop.val from f.unop.le)).op m) =
+                (homOfLE (show W.unop.1 ≤ V.unop.1 from f.unop.le)).op m) =
             (abPresheaf F).map (homOfLE hj).op
               ((abPresheaf F).map
-                (homOfLE (show V.unop.val ⊓ U ≤ V.unop.val from inf_le_left)).op m) :=
-          (abPresheaf_map_map F (show W.unop.val ≤ V.unop.val from f.unop.le) inf_le_left
+                (homOfLE (show V.unop.1 ⊓ U ≤ V.unop.1 from inf_le_left)).op m) :=
+          (abPresheaf_map_map F (show W.unop.1 ≤ V.unop.1 from f.unop.le) inf_le_left
               (inf_le_left.trans f.unop.le) m).trans
-            (abPresheaf_map_map F (show V.unop.val ⊓ U ≤ V.unop.val from inf_le_left) hj
+            (abPresheaf_map_map F (show V.unop.1 ⊓ U ≤ V.unop.1 from inf_le_left) hj
               (hj.trans inf_le_left) m).symm
-        refine Eq.trans (congrArg (fun t => (abPresheaf G).germ (W.unop.val ⊓ U) x
-          ⟨W.unop.property, hx⟩ (overApp φ
-            (hj.trans (show V.unop.val ⊓ U ≤ U from inf_le_right)) t)) hm) ?_
-        refine Eq.trans (congrArg ((abPresheaf G).germ (W.unop.val ⊓ U) x ⟨W.unop.property, hx⟩)
-          (overApp_naturality φ (show V.unop.val ⊓ U ≤ U from inf_le_right) hj
+        refine Eq.trans (congrArg (fun t => (abPresheaf G).germ (W.unop.1 ⊓ U) x
+          ⟨W.unop.2, hx⟩ (overApp φ
+            (hj.trans (show V.unop.1 ⊓ U ≤ U from inf_le_right)) t)) hm) ?_
+        refine Eq.trans (congrArg ((abPresheaf G).germ (W.unop.1 ⊓ U) x ⟨W.unop.2, hx⟩)
+          (overApp_naturality φ (show V.unop.1 ⊓ U ≤ U from inf_le_right) hj
             ((abPresheaf F).map
-              (homOfLE (show V.unop.val ⊓ U ≤ V.unop.val from inf_le_left)).op m))) ?_
+              (homOfLE (show V.unop.1 ⊓ U ≤ V.unop.1 from inf_le_left)).op m))) ?_
         exact (abPresheaf G).germ_res_apply (homOfLE hj) x _ _ } }
 
 private lemma overStalkMap_germ (X : AlgebraicGeometry.RingedSpace.{u, u})
@@ -567,9 +535,7 @@ injective on `F`. -/
 private lemma injective_smul_frameCoordinate_of_mono_section
     (X : AlgebraicGeometry.RingedSpace.{u, u})
     (F L : SheafOfModules.{u} (structureSheafRing X)) (s : L.sections)
-    (hs : Mono (((Functor.uncurry.obj
-      (Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩)).map
-        (((𝟙 F), (L.unitHomEquiv.symm s)) : (_, _) ⟶ (_, _)))))
+    (hs : Mono (((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩)).map (((𝟙 F), (L.unitHomEquiv.symm s)) : (_, _) ⟶ (_, _)))))
     (U : TopologicalSpace.Opens X.carrier)
     (eU : L.over U ≅ SheafOfModules.unit ((structureSheafRing X).over U))
     (x : X.carrier) (hxU : x ∈ U) :
@@ -593,27 +559,24 @@ private lemma smulRegular_frameCoordinate_of_mono_section
     (X : Scheme.{u}) (F L : X.Modules)
     [AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
     (s : L.sections)
-    (hs : Mono (((Functor.uncurry.obj
-      (Stacks.SheafOfModules.Tensor.sheafTensor
-        ⟨((X.toRingedSpace)).presheaf, ((X.toRingedSpace)).IsSheaf⟩)).map
-        (((𝟙 F), (L.unitHomEquiv.symm s)) : (_, _) ⟶ (_, _)))))
+    (hs : Mono (((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf, ((X.toRingedSpace)).IsSheaf⟩)).map (((𝟙 F), (L.unitHomEquiv.symm s)) : (_, _) ⟶ (_, _)))))
     (U : X.affineOpens)
-    (eU : L.over U.val ≅ SheafOfModules.unit (X.ringCatSheaf.over U.val))
-    (x : X) (hxU : x ∈ U.val) :
+    (eU : L.over U.1 ≅ SheafOfModules.unit (X.ringCatSheaf.over U.1))
+    (x : X) (hxU : x ∈ U.1) :
     IsSMulRegular (F.presheaf.stalk x)
-      (X.presheaf.germ U.val x hxU
+      (X.presheaf.germ U.1 x hxU
         (Stacks.Divisors.frameSections X L eU
           (L.presheaf.map (homOfLE le_top).op (s.eval (.op ⊤))))) := by
-  have hcoord : (eU.hom.val.app (.op (Over.mk (𝟙 U.val)))).hom (s.eval (.op U.val)) =
+  have hcoord : (eU.hom.val.app (.op (Over.mk (𝟙 U.1)))).hom (s.eval (.op U.1)) =
       Stacks.Divisors.frameSections X L eU
         (L.presheaf.map (homOfLE le_top).op (s.eval (.op ⊤))) := by
-    change _ = (eU.hom.val.app (.op (Over.mk (𝟙 U.val)))).hom
+    change _ = (eU.hom.val.app (.op (Over.mk (𝟙 U.1)))).hom
       (L.presheaf.map (homOfLE le_top).op (s.eval (.op ⊤)))
     congr 1
     exact (PresheafOfModules.sections_property s (homOfLE le_top).op).symm
   intro m n h
   rw [← hcoord] at h
-  exact injective_smul_frameCoordinate_of_mono_section X.toRingedSpace F L s hs U.val
+  exact injective_smul_frameCoordinate_of_mono_section X.toRingedSpace F L s hs U.1
     eU x hxU h
 
 
@@ -630,7 +593,7 @@ private lemma supportDim_eq_one_of_regular_of_finiteLength_quotient
     [AddCommGroup M] [Module R M] [Module.Finite R M] [Nontrivial M]
     (a : R) (ha : IsSMulRegular M a) (ham : a ∈ IsLocalRing.maximalIdeal R)
     (hQ : IsFiniteLength R (QuotSMulTop a M)) : Module.supportDim R M = 1 := by
-  let : Nontrivial (QuotSMulTop a M) :=
+  letI : Nontrivial (QuotSMulTop a M) :=
     nontrivial_quotSMulTop_of_mem_maximalIdeal M ham
   have h := Module.supportDim_quotSMulTop_succ_eq_supportDim ha ham
   rw [supportDim_eq_zero_of_isFiniteLength hQ, zero_add] at h
@@ -682,7 +645,7 @@ private lemma mem_supp_of_cycleAssociatedToCoherentSheaf_ne_zero
     (hF : schemeDeltaDimension C
       ((reducedSupport F).subschemeι ≫ p) ≤
         ((k + 1 : ℤ) : EInt))
-    {x : X} (hx : (cycleAssociatedToCoherentSheaf C p F (k + 1) hF).val x ≠ 0) :
+    {x : X} (hx : (cycleAssociatedToCoherentSheaf C p F (k + 1) hF).1 x ≠ 0) :
     x ∈ SheafOfModules.supp F := by
   rw [cycleAssociatedToCoherentSheaf_apply] at hx
   split_ifs at hx with h
@@ -706,7 +669,7 @@ private lemma dimension_pullback_support_le_of_avoid
   let Z := reducedSupport G
   rw [schemeDeltaDimension_eq_iSup]
   refine iSup_le fun W => ?_
-  let ξ := W.property.1.genericPoint
+  let ξ := W.2.1.genericPoint
   have hξG : Z.subschemeι ξ ∈ SheafOfModules.supp G := by
     rw [← coe_support_reducedSupport G, ← Scheme.IdealSheafData.range_subschemeι]
     exact ⟨ξ, rfl⟩
@@ -732,26 +695,23 @@ private lemma not_mem_zeroScheme_support_of_top_dimension
     (hF : schemeDeltaDimension C
       ((reducedSupport F).subschemeι ≫ p) ≤
         ((k + 1 : ℤ) : EInt))
-    (hs : Mono (((Functor.uncurry.obj
-      (Stacks.SheafOfModules.Tensor.sheafTensor
-        ⟨((X.toRingedSpace)).presheaf, ((X.toRingedSpace)).IsSheaf⟩)).map
-        (((𝟙 F), (L.unitHomEquiv.symm s)) : (_, _) ⟶ (_, _))))) (x : X)
+    (hs : Mono (((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf, ((X.toRingedSpace)).IsSheaf⟩)).map (((𝟙 F), (L.unitHomEquiv.symm s)) : (_, _) ⟶ (_, _))))) (x : X)
     (hx : x ∈ SheafOfModules.supp F)
     (hδ : relativeDimension C.dimensionFunction p x = k + 1) :
     x ∉ (Stacks.Divisors.zeroScheme X L (s.eval (.op ⊤))).support := by
   classical
-  let : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian p
+  letI : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian p
   intro hxD
   obtain ⟨Z, hZ⟩ := isGenericPoint_component_supp_of_relativeDimension_eq
     C p F (k + 1) x hF hx hδ
-  let : F.IsFiniteType := (inferInstance : F.IsCoherent).isFiniteType
+  letI : F.IsFiniteType := (inferInstance : F.IsCoherent).isFiniteType
   have hfg : Module.Finite (X.presheaf.stalk x) (F.presheaf.stalk x) :=
     _root_.SheafOfModules.finite_stalk X.sheaf F x
-  let := hfg
+  letI := hfg
   have hlength := isFiniteLength_stalk_of_isGenericPoint_component_supp F Z x hZ
-  let : Nontrivial (F.presheaf.stalk x) :=
+  letI : Nontrivial (F.presheaf.stalk x) :=
     (nontrivial_iff_exists_ne (0 : F.presheaf.stalk x)).mpr hx
-  let : IsNoetherian (X.presheaf.stalk x) (F.presheaf.stalk x) :=
+  letI : IsNoetherian (X.presheaf.stalk x) (F.presheaf.stalk x) :=
     (isFiniteLength_iff_isNoetherian_isArtinian.mp hlength).1
   obtain ⟨U, eU, _, hxU, _⟩ := exists_affine_frame_subset X L x ⊤ trivial
   exact not_smulRegular_of_mem_maximalIdeal_of_finiteLength hfg hlength
@@ -766,9 +726,9 @@ private lemma intersection_cycle_nonzero_mem_pullback_support
     (D : X.IdealSheafData) (F : X.Modules) [F.IsCoherent]
     (y : X) (hy : y ∈ SheafOfModules.supp F) (x : D.subscheme)
     (h : (cycleAssociatedToClosedSubscheme C (D.subschemeι ≫ p)
-      (((reducedPointClosure y).comap D.subschemeι).subschemeι) k).val x ≠ 0) :
+      (((reducedPointClosure y).comap D.subschemeι).subschemeι) k).1 x ≠ 0) :
     x ∈ SheafOfModules.supp ((Scheme.Modules.pullback D.subschemeι).obj F) := by
-  let : F.IsFiniteType := (inferInstance : F.IsCoherent).isFiniteType
+  letI : F.IsFiniteType := (inferInstance : F.IsCoherent).isFiniteType
   have hx := closedSubscheme_cycle_nonzero_mem_support C (D.subschemeι ≫ p)
     (((reducedPointClosure y).comap D.subschemeι).subschemeι) k x h
   rw [Scheme.IdealSheafData.range_subschemeι] at hx
@@ -790,17 +750,14 @@ private lemma gysin_coherent_cycle_representative
     (hF : schemeDeltaDimension C
       ((reducedSupport F).subschemeι ≫ p) ≤
         ((k + 1 : ℤ) : EInt))
-    (hs : Mono (((Functor.uncurry.obj
-      (Stacks.SheafOfModules.Tensor.sheafTensor
-        ⟨((X.toRingedSpace)).presheaf, ((X.toRingedSpace)).IsSheaf⟩)).map
-        (((𝟙 F), (L.unitHomEquiv.symm s)) : (_, _) ⟶ (_, _))))) :
+    (hs : Mono (((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf, ((X.toRingedSpace)).IsSheaf⟩)).map (((𝟙 F), (L.unitHomEquiv.symm s)) : (_, _) ⟶ (_, _))))) :
     let α := cycleAssociatedToCoherentSheaf C p F (k + 1) hF
     let D := Stacks.Divisors.zeroScheme X L (s.eval (.op ⊤))
     ∃ β : CycleGroup C (D.subschemeι ≫ p) k,
       gysinHomomorphismOfInvertible C p k L (s.eval (.op ⊤)) α = QuotientAddGroup.mk β ∧
-      ∀ x : D.subscheme, β.val x = ∑ᶠ y : {y : X // α.val y ≠ 0}, α.val y.val *
+      ∀ x : D.subscheme, β.1 x = ∑ᶠ y : {y : X // α.1 y ≠ 0}, α.1 y.1 *
         (cycleAssociatedToClosedSubscheme C (D.subschemeι ≫ p)
-          (((reducedPointClosure y.val).comap D.subschemeι).subschemeι) k).val x := by
+          (((reducedPointClosure y.1).comap D.subschemeι).subschemeι) k).1 x := by
   classical
   dsimp only
   apply gysinHomomorphism_eq_finsum_intersections
@@ -845,26 +802,26 @@ private lemma length_stalk_fromSpecStalk_eq_length_localized
         (LocalizedModule q.asIdeal.primeCompl (F.presheaf.stalk z)) := by
   obtain ⟨_, ⟨U, hU, rfl⟩, hzU, -⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ z) isOpen_univ
-  have hyU : X.fromSpecStalk z q ∈ U := (specializes_fromSpecStalk z q).mem_open U.is_open' hzU
-  let : Algebra Γ(X, U) (X.presheaf.stalk z) := (X.presheaf.germ U z hzU).hom.toAlgebra
-  let : Algebra Γ(X, U) (X.presheaf.stalk (X.fromSpecStalk z q)) :=
+  have hyU : X.fromSpecStalk z q ∈ U := (specializes_fromSpecStalk z q).mem_open U.2 hzU
+  letI : Algebra Γ(X, U) (X.presheaf.stalk z) := (X.presheaf.germ U z hzU).hom.toAlgebra
+  letI : Algebra Γ(X, U) (X.presheaf.stalk (X.fromSpecStalk z q)) :=
     (X.presheaf.germ U (X.fromSpecStalk z q) hyU).hom.toAlgebra
-  have : IsLocalization.AtPrime (X.presheaf.stalk z)
+  haveI : IsLocalization.AtPrime (X.presheaf.stalk z)
       (hU.primeIdealOf ⟨z, hzU⟩).asIdeal := hU.isLocalization_stalk ⟨z, hzU⟩
-  have : IsLocalization.AtPrime (X.presheaf.stalk (X.fromSpecStalk z q))
+  haveI : IsLocalization.AtPrime (X.presheaf.stalk (X.fromSpecStalk z q))
       (hU.primeIdealOf ⟨X.fromSpecStalk z q, hyU⟩).asIdeal :=
     hU.isLocalization_stalk ⟨X.fromSpecStalk z q, hyU⟩
-  let : Module Γ(X, U) (F.presheaf.stalk z) := affineStalkModule F U z hzU
-  let : Module Γ(X, U) (F.presheaf.stalk (X.fromSpecStalk z q)) :=
+  letI : Module Γ(X, U) (F.presheaf.stalk z) := affineStalkModule F U z hzU
+  letI : Module Γ(X, U) (F.presheaf.stalk (X.fromSpecStalk z q)) :=
     affineStalkModule F U (X.fromSpecStalk z q) hyU
-  have : IsScalarTower Γ(X, U) (X.presheaf.stalk z) (F.presheaf.stalk z) :=
+  haveI : IsScalarTower Γ(X, U) (X.presheaf.stalk z) (F.presheaf.stalk z) :=
     IsScalarTower.of_algebraMap_smul fun _ _ => rfl
-  have : IsScalarTower Γ(X, U) (X.presheaf.stalk (X.fromSpecStalk z q))
+  haveI : IsScalarTower Γ(X, U) (X.presheaf.stalk (X.fromSpecStalk z q))
       (F.presheaf.stalk (X.fromSpecStalk z q)) :=
     IsScalarTower.of_algebraMap_smul fun _ _ => rfl
-  have hz' : IsLocalizedModule (hU.primeIdealOf ⟨z, hzU⟩).asIdeal.primeCompl
+  haveI hz' : IsLocalizedModule (hU.primeIdealOf ⟨z, hzU⟩).asIdeal.primeCompl
       (affineGerm F U z hzU) := affineGerm_isLocalized F U hU z hzU
-  have hy' : IsLocalizedModule
+  haveI hy' : IsLocalizedModule
       (hU.primeIdealOf ⟨X.fromSpecStalk z q, hyU⟩).asIdeal.primeCompl
       (affineGerm F U (X.fromSpecStalk z q) hyU) :=
     affineGerm_isLocalized F U hU (X.fromSpecStalk z q) hyU
@@ -938,12 +895,12 @@ private lemma cycleAssociatedToCoherentSheaf_fromSpecStalk
     (hq :
       q ∈ Module.support (X.presheaf.stalk z) (F.presheaf.stalk z))
     (hqne : q ≠ IsLocalRing.closedPoint (X.presheaf.stalk z)) :
-    ((cycleAssociatedToCoherentSheaf C p F (k + 1) hF).val
+    ((cycleAssociatedToCoherentSheaf C p F (k + 1) hF).1
         (X.fromSpecStalk z q) =
       ((Module.length (Localization.AtPrime q.asIdeal)
         (LocalizedModule q.asIdeal.primeCompl (F.presheaf.stalk z))).toNat : ℤ)) := by
   classical
-  let : F.IsQuasicoherent := isQuasicoherent_of_isCoherent F
+  letI : F.IsQuasicoherent := isQuasicoherent_of_isCoherent F
   have hysupp : X.fromSpecStalk z q ∈ SheafOfModules.supp F :=
     (mem_supp_fromSpecStalk_iff F z q).mpr hq
   have hne : X.fromSpecStalk z q ≠ z := by
@@ -958,7 +915,7 @@ private lemma cycleAssociatedToCoherentSheaf_fromSpecStalk
         (X.fromSpecStalk z q)).isIrreducible.genericPoint = X.fromSpecStalk z q :=
       irreducibleSetEquivPoints.apply_symm_apply _
     simpa only [deltaDimension, hg] using hrel
-  rw [cycleAssociatedToCoherentSheaf_apply, ite_eq_left ⟨hysupp, hrel⟩]
+  rw [cycleAssociatedToCoherentSheaf_apply, if_pos ⟨hysupp, hrel⟩]
   change ((Module.length (X.presheaf.stalk (X.fromSpecStalk z q))
     (F.presheaf.stalk (X.fromSpecStalk z q))).toNat : ℤ) = _
   rw [length_stalk_fromSpecStalk_eq_length_localized F z q]
@@ -984,10 +941,10 @@ private lemma gysin_sum_eq_sum_minimalSupport
       relativeDimension C.dimensionFunction p y = k + 1 →
       y ∉ (D.support : Set X)) :
     ((∑ᶠ y : {y : X //
-          (cycleAssociatedToCoherentSheaf C p F (k + 1) hF).val y ≠ 0},
-        (cycleAssociatedToCoherentSheaf C p F (k + 1) hF).val y.val *
+          (cycleAssociatedToCoherentSheaf C p F (k + 1) hF).1 y ≠ 0},
+        (cycleAssociatedToCoherentSheaf C p F (k + 1) hF).1 y.1 *
           (cycleAssociatedToClosedSubscheme C (D.subschemeι ≫ p)
-            (((reducedPointClosure y.val).comap D.subschemeι).subschemeι) k).val x) =
+            (((reducedPointClosure y.1).comap D.subschemeι).subschemeι) k).1 x) =
       ∑ᶠ q ∈ {q : PrimeSpectrum (X.presheaf.stalk (D.subschemeι x)) |
           Minimal (· ∈ Module.support (X.presheaf.stalk (D.subschemeι x))
             (F.presheaf.stalk (D.subschemeι x))) q},
@@ -998,9 +955,9 @@ private lemma gysin_sum_eq_sum_minimalSupport
             (LocalizedModule q.asIdeal.primeCompl
               (F.presheaf.stalk (D.subschemeι x)))).toNat : ℤ)) := by
   classical
-  let : F.IsQuasicoherent := isQuasicoherent_of_isCoherent F
-  let : F.IsFiniteType := (inferInstance : F.IsCoherent).isFiniteType
-  let : Module.Finite (X.presheaf.stalk (D.subschemeι x))
+  letI : F.IsQuasicoherent := isQuasicoherent_of_isCoherent F
+  letI : F.IsFiniteType := (inferInstance : F.IsCoherent).isFiniteType
+  letI : Module.Finite (X.presheaf.stalk (D.subschemeι x))
       (F.presheaf.stalk (D.subschemeι x)) :=
         _root_.SheafOfModules.finite_stalk X.sheaf F (D.subschemeι x)
   have hzrel : relativeDimension C.dimensionFunction p (D.subschemeι x) = k := by
@@ -1034,11 +991,11 @@ private lemma gysin_sum_eq_sum_minimalSupport
   have hterm : ∀ q ∈ {q : PrimeSpectrum (X.presheaf.stalk (D.subschemeι x)) |
         Minimal (· ∈ Module.support (X.presheaf.stalk (D.subschemeι x))
           (F.presheaf.stalk (D.subschemeι x))) q},
-      (cycleAssociatedToCoherentSheaf C p F (k + 1) hF).val
+      (cycleAssociatedToCoherentSheaf C p F (k + 1) hF).1
           (X.fromSpecStalk (D.subschemeι x) q) *
         (cycleAssociatedToClosedSubscheme C (D.subschemeι ≫ p)
           (((reducedPointClosure (X.fromSpecStalk (D.subschemeι x) q)).comap
-            D.subschemeι).subschemeι) k).val x =
+            D.subschemeι).subschemeι) k).1 x =
       ((Module.length (X.presheaf.stalk (D.subschemeι x))
           ((X.presheaf.stalk (D.subschemeι x)) ⧸
             (Ideal.span {a} ⊔ q.asIdeal))).toNat : ℤ) *
@@ -1060,23 +1017,23 @@ private lemma gysin_sum_eq_sum_minimalSupport
           (F.presheaf.stalk (D.subschemeι x))) q} :=
     fun q _ q' _ h => fromSpecStalk_injective _ h
   have hP : ∀ y ∈ Function.support (fun y : X =>
-        (cycleAssociatedToCoherentSheaf C p F (k + 1) hF).val y *
+        (cycleAssociatedToCoherentSheaf C p F (k + 1) hF).1 y *
           (cycleAssociatedToClosedSubscheme C (D.subschemeι ≫ p)
-            (((reducedPointClosure y).comap D.subschemeι).subschemeι) k).val x),
-      ((cycleAssociatedToCoherentSheaf C p F (k + 1) hF).val y ≠ 0 ↔
+            (((reducedPointClosure y).comap D.subschemeι).subschemeι) k).1 x),
+      ((cycleAssociatedToCoherentSheaf C p F (k + 1) hF).1 y ≠ 0 ↔
         y ∈ (fun q : PrimeSpectrum (X.presheaf.stalk (D.subschemeι x)) =>
             X.fromSpecStalk (D.subschemeι x) q) ''
           {q : PrimeSpectrum (X.presheaf.stalk (D.subschemeι x)) |
             Minimal (· ∈ Module.support (X.presheaf.stalk (D.subschemeι x))
               (F.presheaf.stalk (D.subschemeι x))) q}) := by
     intro y hy
-    have hy' : (cycleAssociatedToCoherentSheaf C p F (k + 1) hF).val y *
+    have hy' : (cycleAssociatedToCoherentSheaf C p F (k + 1) hF).1 y *
         (cycleAssociatedToClosedSubscheme C (D.subschemeι ≫ p)
-          (((reducedPointClosure y).comap D.subschemeι).subschemeι) k).val x ≠ 0 := hy
-    have hα : (cycleAssociatedToCoherentSheaf C p F (k + 1) hF).val y ≠ 0 :=
+          (((reducedPointClosure y).comap D.subschemeι).subschemeι) k).1 x ≠ 0 := hy
+    have hα : (cycleAssociatedToCoherentSheaf C p F (k + 1) hF).1 y ≠ 0 :=
       fun h => hy' (by rw [h, zero_mul])
     have hβ : (cycleAssociatedToClosedSubscheme C (D.subschemeι ≫ p)
-        (((reducedPointClosure y).comap D.subschemeι).subschemeι) k).val x ≠ 0 :=
+        (((reducedPointClosure y).comap D.subschemeι).subschemeι) k).1 x ≠ 0 :=
       fun h => hy' (by rw [h, mul_zero])
     refine ⟨fun _ => ?_, fun _ => hα⟩
     have hysupp := mem_supp_of_cycleAssociatedToCoherentSheaf_ne_zero C p k F hF hα
@@ -1130,10 +1087,7 @@ theorem schemeDeltaDimension_pullback_support_le_of_mono_section
     (hF : schemeDeltaDimension C
       ((reducedSupport F).subschemeι ≫ p) ≤
         ((k + 1 : ℤ) : EInt))
-    (hs : Mono (((Functor.uncurry.obj
-      (Stacks.SheafOfModules.Tensor.sheafTensor
-        ⟨((X.toRingedSpace)).presheaf, ((X.toRingedSpace)).IsSheaf⟩)).map
-        (((𝟙 F), (L.unitHomEquiv.symm s)) : (_, _) ⟶ (_, _))))) :
+    (hs : Mono (((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf, ((X.toRingedSpace)).IsSheaf⟩)).map (((𝟙 F), (L.unitHomEquiv.symm s)) : (_, _) ⟶ (_, _))))) :
     schemeDeltaDimension C
       ((@reducedSupport _
           ((Scheme.Modules.pullback
@@ -1146,13 +1100,13 @@ theorem schemeDeltaDimension_pullback_support_le_of_mono_section
             inferInstance)).subschemeι ≫
         (Stacks.Divisors.zeroScheme X L (s.eval (.op ⊤))).subschemeι ≫ p) ≤ (k : EInt) := by
   classical
-  let : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian p
-  let : F.IsFiniteType := (inferInstance : F.IsCoherent).isFiniteType
+  letI : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian p
+  letI : F.IsFiniteType := (inferInstance : F.IsCoherent).isFiniteType
   let D := Stacks.Divisors.zeroScheme X L (s.eval (.op ⊤))
   let G := (Scheme.Modules.pullback D.subschemeι).obj F
-  let : IsLocallyNoetherian D.subscheme :=
+  letI : IsLocallyNoetherian D.subscheme :=
     LocallyOfFiniteType.isLocallyNoetherian (D.subschemeι ≫ p)
-  let : G.IsCoherent := AlgebraicGeometry.isCoherent_pullback D.subschemeι F
+  letI : G.IsCoherent := AlgebraicGeometry.isCoherent_pullback D.subschemeι F
   apply dimension_pullback_support_le_of_avoid C p D.subschemeι F G k
     (le_of_eq (SheafOfModules.supp_pullback D.subschemeι F)) hF
   intro x hx hδ hxD
@@ -1173,10 +1127,7 @@ theorem gysinHomomorphismOfInvertible_cycleAssociatedToCoherentSheaf
     (hF : schemeDeltaDimension C
       ((reducedSupport F).subschemeι ≫ p) ≤
         ((k + 1 : ℤ) : EInt))
-    (hs : Mono (((Functor.uncurry.obj
-      (Stacks.SheafOfModules.Tensor.sheafTensor
-        ⟨((X.toRingedSpace)).presheaf, ((X.toRingedSpace)).IsSheaf⟩)).map
-        (((𝟙 F), (L.unitHomEquiv.symm s)) : (_, _) ⟶ (_, _))))) :
+    (hs : Mono (((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf, ((X.toRingedSpace)).IsSheaf⟩)).map (((𝟙 F), (L.unitHomEquiv.symm s)) : (_, _) ⟶ (_, _))))) :
     gysinHomomorphismOfInvertible C p k L (s.eval (.op ⊤))
         (cycleAssociatedToCoherentSheaf C p F
           (k + 1) hF) =
@@ -1207,10 +1158,10 @@ theorem gysinHomomorphismOfInvertible_cycleAssociatedToCoherentSheaf
   by_cases hd : relativeDimension C.dimensionFunction
       ((Stacks.Divisors.zeroScheme X L (s.eval (.op ⊤))).subschemeι ≫ p) x = k
   · by_cases hxG : x ∈ SheafOfModules.supp G
-    · rw [ite_eq_left ⟨hxG, hd⟩]
-      let : IsLocallyNoetherian D.subscheme :=
+    · rw [if_pos ⟨hxG, hd⟩]
+      letI : IsLocallyNoetherian D.subscheme :=
         LocallyOfFiniteType.isLocallyNoetherian (D.subschemeι ≫ p)
-      let : G.IsCoherent := AlgebraicGeometry.isCoherent_pullback D.subschemeι F
+      letI : G.IsCoherent := AlgebraicGeometry.isCoherent_pullback D.subschemeι F
       have hbound : schemeDeltaDimension C
           ((reducedSupport G).subschemeι ≫
             D.subschemeι ≫ p) ≤ (k : EInt) := by
@@ -1225,17 +1176,17 @@ theorem gysinHomomorphismOfInvertible_cycleAssociatedToCoherentSheaf
           IsFiniteLength (D.subscheme.presheaf.stalk x) (G.presheaf.stalk x) :=
         isFiniteLength_stalk_of_isGenericPoint_component_supp G Z x hZ
       let z := D.subschemeι x
-      let : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian p
-      let : F.IsFiniteType := (inferInstance : F.IsCoherent).isFiniteType
-      let : Module.Finite (X.presheaf.stalk z) (F.presheaf.stalk z) :=
+      letI : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian p
+      letI : F.IsFiniteType := (inferInstance : F.IsCoherent).isFiniteType
+      letI : Module.Finite (X.presheaf.stalk z) (F.presheaf.stalk z) :=
         _root_.SheafOfModules.finite_stalk X.sheaf F z
       obtain ⟨U, eU, _, hzU, _⟩ := exists_affine_frame_subset X L z ⊤ trivial
-      let a : X.presheaf.stalk z := (X.presheaf.germ U.val z hzU).hom
+      let a : X.presheaf.stalk z := (X.presheaf.germ U.1 z hzU).hom
         (Stacks.Divisors.frameSections X L eU
           (L.presheaf.map (homOfLE le_top).op (s.eval (.op ⊤))))
       have hker : RingHom.ker (D.subschemeι.stalkMap x).hom = Ideal.span {a} :=
         ker_zeroScheme_stalkMap_of_frame X L s U eU x hzU
-      let : Algebra (X.presheaf.stalk z) (D.subscheme.presheaf.stalk x) :=
+      letI : Algebra (X.presheaf.stalk z) (D.subscheme.presheaf.stalk x) :=
         (D.subschemeι.stalkMap x).hom.toAlgebra
       let e : G.presheaf.stalk x ≃ₗ[D.subscheme.presheaf.stalk x]
           (D.subscheme.presheaf.stalk x) ⊗[X.presheaf.stalk z]
@@ -1254,7 +1205,7 @@ theorem gysinHomomorphismOfInvertible_cycleAssociatedToCoherentSheaf
       have hxF : z ∈ SheafOfModules.supp F := by
         rw [SheafOfModules.supp_pullback] at hxG
         exact hxG
-      let : Nontrivial (F.presheaf.stalk z) :=
+      letI : Nontrivial (F.presheaf.stalk z) :=
         (nontrivial_iff_exists_ne (0 : F.presheaf.stalk z)).mpr hxF
       have haReg : IsSMulRegular (F.presheaf.stalk z) a :=
         smulRegular_frameCoordinate_of_mono_section X F L s hs U eU z hzU
@@ -1298,17 +1249,17 @@ theorem gysinHomomorphismOfInvertible_cycleAssociatedToCoherentSheaf
       exact gysin_sum_eq_sum_minimalSupport C p k F hF D x hδ a hker haReg haMax
         (fun y hy hr => not_mem_zeroScheme_support_of_top_dimension
           C p k L s F hF hs y hy hr)
-    · rw [ite_eq_right (fun h => hxG h.1)]
+    · rw [if_neg (fun h => hxG h.1)]
       apply finsum_eq_zero_of_forall_eq_zero
       intro y
-      have hyF := mem_supp_of_cycleAssociatedToCoherentSheaf_ne_zero C p k F hF y.property
+      have hyF := mem_supp_of_cycleAssociatedToCoherentSheaf_ne_zero C p k F hF y.2
       by_cases hcy :
           (cycleAssociatedToClosedSubscheme C (D.subschemeι ≫ p)
-            (((reducedPointClosure y.val).comap D.subschemeι).subschemeι) k).val x = 0
+            (((reducedPointClosure y.1).comap D.subschemeι).subschemeι) k).1 x = 0
       · rw [hcy, mul_zero]
       · exact (hxG (intersection_cycle_nonzero_mem_pullback_support
-          C p k D F y.val hyF x hcy)).elim
-  · rw [ite_eq_right (fun h => hd h.2), ← hcoeff x]
+          C p k D F y.1 hyF x hcy)).elim
+  · rw [if_neg (fun h => hd h.2), ← hcoeff x]
     by_contra hne
     have hδ := cycle_dimension_at_support C
       ((Stacks.Divisors.zeroScheme X L (s.eval (.op ⊤))).subschemeι ≫ p) k β x hne

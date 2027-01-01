@@ -43,9 +43,7 @@ the structure sheaf, whereas the first step of `hΦ` needs it with the *complex*
 inner slot, which is what Tag 08J9 supplies.
 
 `AlgebraicGeometry.RingedSite.hasMapBifunctor` is enabled as a local instance, as it is in
-`AwayInternalHomMul.lean` and in
-`StacksFrontier/CategoryTheory/Sites/Cohomology/InternalHom/CurryingForComplexesOfModules.lean`: it
-is not an assumption
+`AwayInternalHomMul.lean` and in `StacksFrontier/CategoryTheory/Sites/Cohomology/InternalHom/CurryingForComplexesOfModules.lean`: it is not an assumption
 but the existing instance of `Stacks.Cohomology.SheafHomComplexCurrying`, named because
 instance search solves its `∀`-quantified form only in applied form.
 
@@ -71,10 +69,6 @@ file.
 * [Stacks Project, Tag 099B](https://stacks.math.columbia.edu/tag/099B)
 * [Stacks Project, Tag 099F](https://stacks.math.columbia.edu/tag/099F)
 -/
-
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
 
 @[expose] public noncomputable section
 

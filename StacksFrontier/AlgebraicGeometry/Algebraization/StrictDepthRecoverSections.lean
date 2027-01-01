@@ -186,7 +186,7 @@ public theorem exists_distanceToZ_eq_one_lt_of_notSubset_closedSubsetZ
     (hzZ : z ∈ (S.closedSubsetZ : Set S.Y))
     (hcomp : ¬ irreducibleComponent
         (⟨z, hzW⟩ : ↥(S.Yι.base ⁻¹' closure ({S.U.ι.base x} : Set S.X))) ⊆
-      {w | w.val ∈ (S.closedSubsetZ : Set S.Y)}) :
+      {w | w.1 ∈ (S.closedSubsetZ : Set S.Y)}) :
     ∃ (y : S.U.toScheme) (r : S.Y), S.U.ι.base y = S.Yι.base r ∧ S.distanceToZ r = 1 ∧
       x ⤳ y ∧ (S.U.ι.base y).asIdeal < (S.Yι.base z).asIdeal := by
   classical
@@ -200,26 +200,26 @@ public theorem exists_distanceToZ_eq_one_lt_of_notSubset_closedSubsetZ
     irreducibleComponent_mem_irreducibleComponents _
   let η := genericPoints.ofComponent (⟨_, hCcomp⟩ :
     irreducibleComponents ↥(S.Yι.base ⁻¹' closure ({S.U.ι.base x} : Set S.X)))
-  have hηgen : IsGenericPoint η.val (irreducibleComponent
+  have hηgen : IsGenericPoint η.1 (irreducibleComponent
       (⟨z, hzW⟩ : ↥(S.Yι.base ⁻¹' closure ({S.U.ι.base x} : Set S.X)))) :=
     genericPoints.isGenericPoint_ofComponent _
-  have hηnotZ : η.val.val ∉ (S.closedSubsetZ : Set S.Y) := by
+  have hηnotZ : η.1.1 ∉ (S.closedSubsetZ : Set S.Y) := by
     intro hmem
     refine hcomp ?_
     rw [← hηgen.def]
     exact closure_minimal (Set.singleton_subset_iff.mpr hmem)
       (S.closedSubsetZ.isClosed.preimage continuous_subtype_val)
-  have hηz : η.val.val ⤳ z :=
+  have hηz : η.1.1 ⤳ z :=
     (hηgen.specializes mem_irreducibleComponent).map continuous_subtype_val
-  have hne : η.val.val ≠ z := fun h => hηnotZ (h ▸ hzZ)
+  have hne : η.1.1 ≠ z := fun h => hηnotZ (h ▸ hzZ)
   have hE : IsLocallyClosed ((S.Yι.base ⁻¹' closure ({S.U.ι.base x} : Set S.X)) \
       (S.closedSubsetZ : Set S.Y)) := by
-    rw [Set.sdiff_eq]
+    rw [Set.diff_eq]
     exact hWclosed.isLocallyClosed.inter
       S.closedSubsetZ.isClosed.isOpen_compl.isLocallyClosed
   obtain ⟨r, hrE, hrimm⟩ :=
     AlgebraicGeometry.exists_isImmediateSpecialization_mem_of_isLocallyClosed S.Y hE
-      ⟨η.val.property, hηnotZ⟩ hηz hne
+      ⟨η.1.2, hηnotZ⟩ hηz hne
   have hrange : Set.range S.Zι.base = PrimeSpectrum.zeroLocus (S.a : Set S.A) := by
     have h := _root_.range_comap_of_surjective (S.A ⧸ S.a) (Ideal.Quotient.mk S.a)
       Ideal.Quotient.mk_surjective
@@ -263,13 +263,13 @@ public theorem notSubset_closedSubsetZ_irreducibleComponent_of_mem_associatedPoi
     (hwZ : w ∉ (S.closedSubsetZ : Set S.Y))
     (C : Set ↥(S.Yι.base ⁻¹' closure ({S.U.ι.base x} : Set S.X)))
     (hC : C ∈ irreducibleComponents ↥(S.Yι.base ⁻¹' closure ({S.U.ι.base x} : Set S.X))) :
-    ¬ C ⊆ {v | v.val ∈ (S.closedSubsetZ : Set S.Y)} := by
+    ¬ C ⊆ {v | v.1 ∈ (S.closedSubsetZ : Set S.Y)} := by
   intro hCZ
   have hZeq : {v : ↥(S.Yι.base ⁻¹' closure ({S.U.ι.base x} : Set S.X)) |
-        S.Yι.base v.val ∈ Set.range S.Zι.base} =
-      {v | v.val ∈ (S.closedSubsetZ : Set S.Y)} := by
+        S.Yι.base v.1 ∈ Set.range S.Zι.base} =
+      {v | v.1 ∈ (S.closedSubsetZ : Set S.Y)} := by
     ext v
-    exact (mem_closedSubsetZ_iff_mem_range_Zι S v.val).symm
+    exact (mem_closedSubsetZ_iff_mem_range_Zι S v.1).symm
   refine not_one_le_depth_stalkModuleFunctor_of_mem_associatedPoints F x hxass
     (one_le_depth_stalk_of_mixed_irreducibleComponents S F d hd K hK hcd hstrict x ?_)
   refine ⟨⟨C, hC, hZeq ▸ hCZ⟩, irreducibleComponent
@@ -387,8 +387,8 @@ public theorem associatedPointsClosureDimensionBound_of_satisfiesStrictDepthIneq
       ≤ ((d.toNat + 1 : ℕ) : ℕ∞) := by
     intro hle
     refine hynot ?_
-    have : z.asIdeal.IsPrime := z.isPrime
-    have : (S.U.ι.base y).asIdeal.IsPrime := (S.U.ι.base y).isPrime
+    have : z.asIdeal.IsPrime := z.2
+    have : (S.U.ι.base y).asIdeal.IsPrime := (S.U.ι.base y).2
     have : (z.asIdeal.map (Ideal.Quotient.mk (S.U.ι.base x).asIdeal)).IsPrime :=
       Ideal.isPrime_map_quotientMk_of_isPrime (hxyle.trans hlt.le)
     have hpy : ((S.U.ι.base y).asIdeal.map

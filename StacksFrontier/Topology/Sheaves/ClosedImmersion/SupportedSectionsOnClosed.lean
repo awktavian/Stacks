@@ -127,15 +127,15 @@ noncomputable def supportedSectionsFunctor {X : TopCat.{u}} (Z : Set X) :
   obj F := supportedSectionsSheaf Z F
   map {F G} f := ⟨{
     app := fun U ↦ AddCommGrpCat.ofHom <| AddMonoidHom.mk'
-      (fun s ↦ ⟨f.hom.app U s.val, by
+      (fun s ↦ ⟨f.hom.app U s.1, by
         intro x hx hxZ
-        rw [← Presheaf.stalkFunctor_map_germ_apply, s.property x hx hxZ]
+        rw [← Presheaf.stalkFunctor_map_germ_apply, s.2 x hx hxZ]
         exact map_zero _⟩)
       (fun _ _ ↦ by ext; simp)
     naturality := fun _ _ i ↦ by
       ext s
       apply Subtype.ext
-      exact ConcreteCategory.congr_hom (f.hom.naturality i) s.val }⟩
+      exact ConcreteCategory.congr_hom (f.hom.naturality i) s.1 }⟩
   map_id F := by
     apply CategoryTheory.Sheaf.hom_ext
     ext U s
@@ -213,8 +213,9 @@ private theorem supportedSectionsSheafι_naturality {X : TopCat.{u}} (Z : Set X)
 
 @[sga "4 V 6.3" "special case"]
 private theorem supportedSectionsFunctor_leftExact {X : TopCat.{u}} (Z : Set X) :
-    ObjectProperty.preservesFiniteLimits (supportedSectionsFunctor Z) := by
-  rw [ObjectProperty.preservesFiniteLimits_iff]
+    leftExactFunctor (X.Sheaf AddCommGrpCat.{u}) (X.Sheaf AddCommGrpCat.{u})
+      (supportedSectionsFunctor Z) := by
+  rw [leftExactFunctor_iff]
   have := supportedSectionsFunctor_additive Z
   apply ((Functor.preservesFiniteLimits_tfae (supportedSectionsFunctor Z)).out 2 4).mp
   intro S hS
@@ -266,17 +267,17 @@ private theorem supportedSectionsFunctor_leftExact {X : TopCat.{u}} (Z : Set X) 
           rw [← Functor.map_comp, S.zero, Functor.map_zero])) := by
     apply KernelFork.IsLimit.ofι
       ((supportedSectionsFunctor Z).map S.f) _
-      (fun {A} k hk ↦ (hliftData k hk).val)
+      (fun {A} k hk ↦ (hliftData k hk).1)
       (fun {A} k hk ↦ by
         beta_reduce
         apply (cancel_mono (supportedSectionsSheafι Z S.X₂)).mp
         rw [Category.assoc, supportedSectionsSheafι_naturality Z S.f, ← Category.assoc,
-          (hliftData k hk).property, hfac k hk])
+          (hliftData k hk).2, hfac k hk])
       (fun {A} k hk m hm ↦ by
         beta_reduce
         apply (cancel_mono (supportedSectionsSheafι Z S.X₁)).mp
         apply (cancel_mono S.f).mp
-        rw [(hliftData k hk).property, hfac k hk, Category.assoc,
+        rw [(hliftData k hk).2, hfac k hk, Category.assoc,
           ← supportedSectionsSheafι_naturality Z S.f, ← Category.assoc, hm])
   exact ⟨ShortComplex.exact_of_f_is_kernel _ hlim, Fork.IsLimit.mono hlim⟩
 
@@ -316,8 +317,10 @@ on that subset, is left exact. -/
 @[stacks 01AY "left exact functor Ab(X) → Ab(Z)", sga "4 V 6.3" "special case"]
 theorem supportedSectionsOnClosedFunctor_leftExact {X : TopCat.{u}}
     (Z : Set X) (hZ : IsClosed Z) :
-    ObjectProperty.preservesFiniteLimits (supportedSectionsOnClosedFunctor Z hZ) := by
-  rw [ObjectProperty.preservesFiniteLimits_iff]
+    leftExactFunctor (X.Sheaf AddCommGrpCat.{u})
+      ((TopCat.of Z).Sheaf AddCommGrpCat.{u})
+      (supportedSectionsOnClosedFunctor Z hZ) := by
+  rw [leftExactFunctor_iff]
   let F := closedInclusionPushforward (TopCat.of Z) X (closedSubsetInclusion Z)
   let G := supportedSectionsOnClosedFunctor Z hZ
   have hF : exactFunctor ((TopCat.of Z).Sheaf AddCommGrpCat.{u})

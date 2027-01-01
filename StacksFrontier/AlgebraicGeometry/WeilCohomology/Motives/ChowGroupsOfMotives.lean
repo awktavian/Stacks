@@ -124,7 +124,7 @@ def dimensionLocus (d : ℕ) : ((toScheme k).obj X).Opens where
 theorem isClopen_dimensionLocus (d : ℕ) :
     IsClopen (dimensionLocus X d : Set ((toScheme k).obj X)) :=
   ⟨(isLocallyConstant_fiberDimensionAt_of_smooth X.obj.hom).isClosed_fiber _,
-    (dimensionLocus X d).is_open'⟩
+    (dimensionLocus X d).2⟩
 
 /-- **The piece `X_d`**: the open and closed subscheme of `X` where `X` has dimension `d`, as a
 smooth projective scheme over `k`. -/
@@ -139,7 +139,7 @@ instance smoothOfRelativeDimension_dimensionPiece (d : ℕ) :
       (dimensionPiece X d).obj.hom (𝟙 _)
       (Category.comp_id ((dimensionLocus X d).ι ≫ X.obj.hom)).symm
       x).trans ?_
-    exact x.property
+    exact x.2
 
 end Pieces
 

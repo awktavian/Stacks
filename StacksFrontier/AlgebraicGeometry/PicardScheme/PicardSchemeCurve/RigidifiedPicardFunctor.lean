@@ -128,10 +128,10 @@ def kernelMap {T T' : Over (Spec (.of k))} (g : T' ⟶ T) :
     ((Stacks.Picard.schemePullbackClassHom (baseChangeMap f g)).comp
       (kernelAt f σ hσ T).subtype) _ fun c => by
     change Stacks.Picard.schemePullbackClass (sectionAt f σ hσ T')
-      (Stacks.Picard.schemePullbackClass (baseChangeMap f g) c.val) = 0
+      (Stacks.Picard.schemePullbackClass (baseChangeMap f g) c.1) = 0
     rw [Stacks.Picard.schemePullbackClass_comp, sectionAt_baseChangeMap,
       ← Stacks.Picard.schemePullbackClass_comp]
-    have hc : Stacks.Picard.schemePullbackClass (sectionAt f σ hσ T) c.val = 0 := c.property
+    have hc : Stacks.Picard.schemePullbackClass (sectionAt f σ hσ T) c.1 = 0 := c.2
     rw [hc]
     exact map_zero (Stacks.Picard.schemePullbackClassHom g.left)
 
@@ -142,13 +142,13 @@ def picardFunctor : (Over (Spec (.of k)))ᵒᵖ ⥤ AddCommGrpCat.{u + 1} where
   map g := AddCommGrpCat.ofHom (kernelMap f σ hσ g.unop)
   map_id T := by
     ext c
-    change Stacks.Picard.schemePullbackClass (baseChangeMap f (𝟙 T.unop)) c.val = c.val
+    change Stacks.Picard.schemePullbackClass (baseChangeMap f (𝟙 T.unop)) c.1 = c.1
     rw [baseChangeMap_id, Stacks.Picard.schemePullbackClass_id]
   map_comp {T T' T''} g g' := by
     ext c
-    change Stacks.Picard.schemePullbackClass (baseChangeMap f (g'.unop ≫ g.unop)) c.val =
+    change Stacks.Picard.schemePullbackClass (baseChangeMap f (g'.unop ≫ g.unop)) c.1 =
       Stacks.Picard.schemePullbackClass (baseChangeMap f g'.unop)
-        (Stacks.Picard.schemePullbackClass (baseChangeMap f g.unop) c.val)
+        (Stacks.Picard.schemePullbackClass (baseChangeMap f g.unop) c.1)
     rw [baseChangeMap_comp, Stacks.Picard.schemePullbackClass_comp]
 
 /-- **The subset `F(T) ⊆ Pic_{X/k, σ}(T)` of [Stacks, Tag 0B9V]**: the classes of invertible
@@ -163,7 +163,7 @@ def rankOneLocus (T : Over (Spec (.of k))) : Set ((picardFunctor f σ hσ).obj (
       Nonempty (ProperFlatFibreEulerCharacteristic.derivedPushforwardModule
           (pullback.snd f T.hom)
           (Stacks.Picard.picardRepresentative (pullback f T.hom).toRingedSpace
-            (c : kernelAt f σ hσ T).val).obj ≅
+            (c : kernelAt f σ hσ T).1).obj ≅
         (DerivedCategory.singleFunctor T.left.Modules 0).obj M)}
 
 open Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces (derivedPullback derivedPushforward) in
@@ -174,7 +174,7 @@ def rankOneOpen (T : Over (Spec (.of k))) (c : (picardFunctor f σ hσ).obj (op 
     T.left.Opens :=
   ProperFlatRankOpen.rankOpen (pullback.snd f T.hom)
     (Stacks.Picard.picardRepresentative (pullback f T.hom).toRingedSpace
-      (c : kernelAt f σ hσ T).val).obj 0 1
+      (c : kernelAt f σ hσ T).1).obj 0 1
 
 open Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces (derivedPullback derivedPushforward) in
 open Stacks.DerivedTensor.RingedSite (derivedTensorProductFunctor) in
@@ -213,7 +213,7 @@ theorem map_mem_rankOneLocus_iff
         h ≫ (rankOneOpen f σ hσ T c).ι = g.left := by
   let fT := pullback.snd f T.hom
   let L := (Stacks.Picard.picardRepresentative (pullback f T.hom).toRingedSpace
-    (c : kernelAt f σ hσ T).val)
+    (c : kernelAt f σ hσ T).1)
   have hL1 : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
       (L.obj : (pullback f T.hom).Modules) 1 :=
     (Stacks.InvertibleRankOneScheme.stacksIsInvertible_iff_isFiniteLocallyFreeOfRank_one _ _).1
@@ -238,23 +238,23 @@ theorem map_mem_rankOneLocus_iff
       rw [h1, Over.w g]
       exact IsPullback.of_hasPullback f T'.hom
     · simp only [baseChangeMap, pullback.map, pullback.lift_snd, fT]
-  change _ ↔ ∃ h : T'.left ⟶ (ProperFlatRankOpen.rankOpen fT L.obj 0 1).toScheme,
+  show _ ↔ ∃ h : T'.left ⟶ (ProperFlatRankOpen.rankOpen fT L.obj 0 1).toScheme,
     h ≫ (ProperFlatRankOpen.rankOpen fT L.obj 0 1).ι = g.left
   rw [ProperFlatRankOpen.factorsThrough_rankOpen_iff_of_isPullback hPerfBC hRankOpen fT hfT
     inferInstance L.obj hLfp hLflat 0 1 g.left (pullback.snd f T'.hom) (baseChangeMap f g) hsq]
   let c' := (picardFunctor f σ hσ).map g.op c
   have hcl : Stacks.SheafOfModules.picardClass _ _
       (Stacks.Picard.picardRepresentative (pullback f T'.hom).toRingedSpace
-        (c' : kernelAt f σ hσ T').val).obj
+        (c' : kernelAt f σ hσ T').1).obj
       (Stacks.Picard.picardRepresentative (pullback f T'.hom).toRingedSpace
-        (c' : kernelAt f σ hσ T').val).property =
+        (c' : kernelAt f σ hσ T').1).property =
       Stacks.SheafOfModules.picardClass _ _
         ((Stacks.RingedSpace.pullbackFunctor (baseChangeMap f g).toLRSHom.toShHom).obj L.obj)
         (Stacks.RingedSpace.modulePullback_isInvertible_of _ _ L.property) :=
     Stacks.Picard.classOf_picardRepresentative _ _
   obtain ⟨e⟩ := (Stacks.SheafOfModules.picardClass_eq_iff _ _ _ _ _ _).1 hcl
   let e' : (Stacks.Picard.picardRepresentative (pullback f T'.hom).toRingedSpace
-        (c' : kernelAt f σ hσ T').val).obj ≅
+        (c' : kernelAt f σ hσ T').1).obj ≅
       (Scheme.Modules.pullback (baseChangeMap f g)).obj L.obj := e
   let Φ := (DerivedCategory.singleFunctor _ 0) ⋙
     derivedPushforward (pullback.snd f T'.hom).toLRSHom.toShHom

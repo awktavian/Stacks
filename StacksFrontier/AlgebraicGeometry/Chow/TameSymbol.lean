@@ -84,7 +84,7 @@ def rationalFunctionsIntegralComponentEquiv {X : Scheme.{u}} (x : X) :
   have hpt : (integralComponentAt x).subschemeι.base
       (genericPoint (integralComponentAt x).subscheme) = x :=
     genericPointOf_integralComponentAt x
-  exact ((rationalFunctionsEquivResidueField (integralComponentAt x).subscheme).val.trans
+  exact ((rationalFunctionsEquivResidueField (integralComponentAt x).subscheme).1.trans
     (residueFieldEquivOfIsClosedImmersion (integralComponentAt x).subschemeι
       (genericPoint (integralComponentAt x).subscheme)).symm).trans
     (X.residueFieldCongr hpt).commRingCatIsoToRingEquiv
@@ -93,7 +93,7 @@ def rationalFunctionsIntegralComponentEquiv {X : Scheme.{u}} (x : X) :
 field of each local ring `𝒪_{X, ξ}`). -/
 def rationalFunctionsUnitsEquivFunctionField (X : Scheme.{u}) [IsIntegral X] :
     (rationalFunctions X)ˣ ≃* X.functionFieldˣ :=
-  Units.mapEquiv (rationalFunctionsEquivFunctionField X).val.toMulEquiv
+  Units.mapEquiv (rationalFunctionsEquivFunctionField X).1.toMulEquiv
 
 section
 
@@ -137,7 +137,7 @@ theorem tameSymbolAt_steinberg (f g : (rationalFunctions X)ˣ)
       X.functionField) +
       ((rationalFunctionsUnitsEquivFunctionField X g : X.functionFieldˣ) :
         X.functionField) = 1 := by
-    have h := congrArg (rationalFunctionsEquivFunctionField X).val hfg
+    have h := congrArg (rationalFunctionsEquivFunctionField X).1 hfg
     rwa [map_add, map_one] at h
   rw [tameSymbolAt, symb.steinberg _ _ hval, map_one]
 

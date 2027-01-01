@@ -162,34 +162,34 @@ end Coefficients
 
 /-! ### The tensor product of `O`-sheaves of representations -/
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (x : GeometricPoint X.1)
   {ℓ : ℕ} [Fact ℓ.Prime] {r s : ℕ}
   [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [IsNoetherian X.obj]
+  [IsNoetherian X.1]
   {O : Type} [CommRing O] [Algebra ℤ_[ℓ] O] {d : ℕ} (b : Module.Basis (Fin d) ℤ_[ℓ] O)
-  (ρ : EtaleFundamentalGroup X.obj x →* GL (Fin r) O)
-  (ρ' : EtaleFundamentalGroup X.obj x →* GL (Fin s) O)
+  (ρ : EtaleFundamentalGroup X.1 x →* GL (Fin r) O)
+  (ρ' : EtaleFundamentalGroup X.1 x →* GL (Fin s) O)
 
 omit [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [AlgebraicGeometry.IsNoetherian X.obj] in
+  [AlgebraicGeometry.IsNoetherian X.1] in
 /-- **The restriction of scalars of `ρ ⊗ ρ'` is continuous** when those of `ρ` and `ρ'` are. -/
 public theorem continuous_restrictScalarsRepresentation_kroneckerRepresentation
     (hρ : Continuous (restrictScalarsRepresentation B X x b ρ))
@@ -207,9 +207,9 @@ variable (hρρ' : Continuous (restrictScalarsRepresentation B X x b (kroneckerR
 
 /-- **The trace on the tensor product `ℱ_ρ ⊗ ℱ_{ρ'}`**: an endomorphism of the geometric point acts
 on the stalk of the sheaf of `ρ ⊗ ρ'` with `O`-trace `tr ρ(g) · tr ρ'(g)`. -/
-public theorem trace_kroneckerRepresentation_stalkEnd {s' : GeometricPoint X.obj}
+public theorem trace_kroneckerRepresentation_stalkEnd {s' : GeometricPoint X.1}
     (t : finiteEtaleFiberFunctor s' ≅ finiteEtaleFiberFunctor x) (a : GeometricPoint.Hom s' s')
-    (σ : EtaleFundamentalGroup X.obj s') (hσ : σ.asIso.hom = finiteEtaleFiberMap a) :
+    (σ : EtaleFundamentalGroup X.1 s') (hσ : σ.hom = finiteEtaleFiberMap a) :
     LinearMap.trace O _
         ((coefficientRepresentationSheaf B X x b (kroneckerRepresentation ρ ρ') hρρ').stalkEnd a) =
       (ρ (etaleFundamentalGroupMulEquiv t σ)).val.trace *

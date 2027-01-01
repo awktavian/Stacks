@@ -117,7 +117,7 @@ private theorem isFinitePresentation_of_isFinite_presentation
     eCat.toAdjunction.isContinuous_of_isCocontinuous (J.over U) J
   let e := SheafOfModules.pushforwardPushforwardEquivalence eCat
     (S := R.over U) (R := R) (𝟙 _) (𝟙 _)
-    (by ext : 2; exact R.obj.map_id _) (by ext : 2; exact R.obj.map_id _)
+    (by ext : 2; exact R.1.map_id _) (by ext : 2; exact R.1.map_id _)
   have : CategoryTheory.Limits.PreservesColimitsOfSize.{w, w} e.functor :=
     CategoryTheory.Adjunction.isEquivalence_preservesColimits e.functor
   let P' : (e.functor.obj N).Presentation := P.map e.functor (.refl _)
@@ -185,7 +185,7 @@ theorem isFinitePresentation_iff_exists_cover_isFinitePresentation
           letI e := SheafOfModules.pushforwardPushforwardEquivalence
             (Over.iteratedSliceEquiv ((D ij.1).X ij.2))
             (S := (R.over _).over _) (R := R.over _) (𝟙 _) (𝟙 _)
-            (by ext : 2; exact R.obj.map_id _) (by ext : 2; exact R.obj.map_id _)
+            (by ext : 2; exact R.1.map_id _) (by ext : 2; exact R.1.map_id _)
           exact (((D ij.1).presentation ij.2).map e.inverse (.refl _)).ofIsIso
             (e.fullyFaithfulFunctor.preimageIso
               (by exact e.counitIso.app ((M.over (U ij.1)).over ((D ij.1).X ij.2)))).hom }
@@ -193,7 +193,7 @@ theorem isFinitePresentation_iff_exists_cover_isFinitePresentation
       refine ⟨fun i => ⟨⟨?_⟩, ⟨?_⟩⟩⟩
       · exact inferInstanceAs (Finite ((D i.1).presentation i.2).generators.I)
       · exact inferInstanceAs (Finite ((D i.1).presentation i.2).relations.I)
-    exact ⟨q.shrink, ⟨fun i => hq.isFinite_presentation i.property.choose⟩⟩
+    exact ⟨q.shrink, ⟨fun i => hq.isFinite_presentation i.2.choose⟩⟩
 
 /-- **Stacks 03DN, finite presentation.** A sheaf of modules is of finite presentation if and
 only if its restrictions to the members of some covering family of the final object have

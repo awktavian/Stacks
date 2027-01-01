@@ -76,13 +76,13 @@ include L in
 /-- On a trivializing affine open of an integral scheme, a section of an invertible module whose
 germ at the generic point vanishes is zero: it is annihilated by a nonzero function, and its
 coordinate under the trivialization lives in a domain. -/
-private theorem eq_zero_of_germ_genericPoint_eq_zero (U : X.affineOpens) [Nonempty U.val]
-    (e : Γ(L, U.val) ≃ₗ[Γ(X, U.val)] Γ(X, U.val)) {s : Γ(L, U.val)}
-    (hs : L.presheaf.germ U.val (genericPoint X) (genericPoint_mem U.val) s = 0) :
+private theorem eq_zero_of_germ_genericPoint_eq_zero (U : X.affineOpens) [Nonempty U.1]
+    (e : Γ(L, U.1) ≃ₗ[Γ(X, U.1)] Γ(X, U.1)) {s : Γ(L, U.1)}
+    (hs : L.presheaf.germ U.1 (genericPoint X) (genericPoint_mem U.1) s = 0) :
     s = 0 := by
   have := isQuasicoherent_of_isInvertible L
-  obtain ⟨b, hb, hbs⟩ := exists_ne_zero_smul_eq_zero L U.property hs
-  have : IsDomain Γ(X, U.val) := IsIntegral.component_integral U.val
+  obtain ⟨b, hb, hbs⟩ := exists_ne_zero_smul_eq_zero L U.2 hs
+  have : IsDomain Γ(X, U.1) := IsIntegral.component_integral U.1
   have hba : b * e s = 0 := by rw [← smul_eq_mul, ← map_smul, hbs, map_zero]
   have hes : e s = 0 := (mul_eq_zero.mp hba).resolve_left hb
   simpa using e.injective (by simpa using hes)
@@ -100,22 +100,22 @@ theorem eq_zero_of_map_le_top_eq_zero_of_isIntegral (s : Γ(L, ⊤)) {U : X.Open
     ⊤ s 0
   intro x hx
   obtain ⟨V, hxV, -, ⟨e⟩⟩ := exists_affineOpens_linearEquiv_le X L x ⊤ hx
-  have hVn : Nonempty (V.val : X.Opens) := ⟨⟨x, hxV⟩⟩
-  have hVne : (V.val : Set X).Nonempty := ⟨x, hxV⟩
-  obtain ⟨y, hy⟩ := nonempty_preirreducible_inter V.val.isOpen U.isOpen hVne hUne
-  have hWn : Nonempty (V.val ⊓ U : X.Opens) := ⟨⟨y, hy⟩⟩
-  have hWV : (V.val ⊓ U : X.Opens) ≤ V.val := inf_le_left
-  have hWU : (V.val ⊓ U : X.Opens) ≤ U := inf_le_right
-  have hW : L.presheaf.map (homOfLE (le_top : (V.val ⊓ U : X.Opens) ≤ ⊤)).op s = 0 := by
+  have hVn : Nonempty (V.1 : X.Opens) := ⟨⟨x, hxV⟩⟩
+  have hVne : (V.1 : Set X).Nonempty := ⟨x, hxV⟩
+  obtain ⟨y, hy⟩ := nonempty_preirreducible_inter V.1.isOpen U.isOpen hVne hUne
+  have hWn : Nonempty (V.1 ⊓ U : X.Opens) := ⟨⟨y, hy⟩⟩
+  have hWV : (V.1 ⊓ U : X.Opens) ≤ V.1 := inf_le_left
+  have hWU : (V.1 ⊓ U : X.Opens) ≤ U := inf_le_right
+  have hW : L.presheaf.map (homOfLE (le_top : (V.1 ⊓ U : X.Opens) ≤ ⊤)).op s = 0 := by
     rw [← Scheme.Modules.map_map_le_top L s hWU, hU, map_zero]
-  have hgerm : L.presheaf.germ V.val (genericPoint X) (genericPoint_mem V.val)
-      (L.presheaf.map (homOfLE (le_top : V.val ≤ ⊤)).op s) = 0 := by
+  have hgerm : L.presheaf.germ V.1 (genericPoint X) (genericPoint_mem V.1)
+      (L.presheaf.map (homOfLE (le_top : V.1 ≤ ⊤)).op s) = 0 := by
     rw [← L.presheaf.germ_res_apply (homOfLE hWV) (genericPoint X)
-      (genericPoint_mem (V.val ⊓ U : X.Opens)), Scheme.Modules.map_map_le_top L s hWV, hW,
+      (genericPoint_mem (V.1 ⊓ U : X.Opens)), Scheme.Modules.map_map_le_top L s hWV, hW,
       map_zero]
   rw [map_zero]
-  change (L.presheaf.germ ⊤ x hx) s = 0
-  rw [← L.presheaf.germ_res_apply (homOfLE (show V.val ≤ ⊤ from le_top)) x hxV,
+  show (L.presheaf.germ ⊤ x hx) s = 0
+  rw [← L.presheaf.germ_res_apply (homOfLE (show V.1 ≤ ⊤ from le_top)) x hxV,
     eq_zero_of_germ_genericPoint_eq_zero L V e hgerm, map_zero]
 
 include L in
@@ -131,24 +131,24 @@ theorem eq_of_smul_map_le_top_eq_of_isIntegral (s : Γ(L, ⊤)) (hs : s ≠ 0)
     (⟨X.presheaf, X.IsSheaf⟩ : TopCat.Sheaf CommRingCat.{u} X.toTopCat) T r t
   intro x hx
   obtain ⟨U, hxU, hUT, ⟨e⟩⟩ := exists_affineOpens_linearEquiv_le X L x T hx
-  have hUn : Nonempty (U.val : X.Opens) := ⟨⟨x, hxU⟩⟩
-  set a : Γ(X, U.val) := e (L.presheaf.map (homOfLE (le_top : U.val ≤ ⊤)).op s) with hadef
+  have hUn : Nonempty (U.1 : X.Opens) := ⟨⟨x, hxU⟩⟩
+  set a : Γ(X, U.1) := e (L.presheaf.map (homOfLE (le_top : U.1 ≤ ⊤)).op s) with hadef
   have ha : a ≠ 0 := by
     intro h0
-    refine hs (eq_zero_of_map_le_top_eq_zero_of_isIntegral L s (U := U.val) (e.injective ?_))
+    refine hs (eq_zero_of_map_le_top_eq_zero_of_isIntegral L s (U := U.1) (e.injective ?_))
     rw [map_zero, ← hadef, h0]
   have hres := congrArg (fun z : Γ(L, T) => L.presheaf.map (homOfLE hUT).op z) hrt
   simp only [Scheme.Modules.map_smul, Scheme.Modules.map_map_le_top L s hUT] at hres
-  have hcoord (q : Γ(X, U.val)) :
-      e (q • L.presheaf.map (homOfLE (le_top : U.val ≤ ⊤)).op s) = q * a := by
+  have hcoord (q : Γ(X, U.1)) :
+      e (q • L.presheaf.map (homOfLE (le_top : U.1 ≤ ⊤)).op s) = q * a := by
     rw [map_smul, hadef, smul_eq_mul]
   have hprod : (X.presheaf.map (homOfLE hUT).op).hom r * a =
       (X.presheaf.map (homOfLE hUT).op).hom t * a := by
     simpa only [hcoord] using congrArg e hres
-  have : IsDomain Γ(X, U.val) := IsIntegral.component_integral U.val
+  have : IsDomain Γ(X, U.1) := IsIntegral.component_integral U.1
   rw [← congrArg (fun φ => φ r) (X.presheaf.germ_res (homOfLE hUT) x hxU),
     ← congrArg (fun φ => φ t) (X.presheaf.germ_res (homOfLE hUT) x hxU)]
-  exact congrArg (X.presheaf.germ U.val x hxU).hom (mul_right_cancel₀ ha hprod)
+  exact congrArg (X.presheaf.germ U.1 x hxU).hom (mul_right_cancel₀ ha hprod)
 
 include L in
 /-- **A nonzero global section of an invertible module on an integral scheme is a
@@ -173,12 +173,12 @@ theorem isEffectiveCartierDivisor_zeroScheme_of_ne_zero (s : Γ(L, ⊤)) (hs : s
   let t : L.sections := L.val.sectionsMk
     (fun U => L.val.map (homOfLE (show U.unop ≤ ⊤ from le_top)).op s) (by
       intro U V f
-      change L.presheaf.map f (L.presheaf.map (homOfLE le_top).op s) =
+      show L.presheaf.map f (L.presheaf.map (homOfLE le_top).op s) =
         L.presheaf.map (homOfLE le_top).op s
       rw [← ConcreteCategory.comp_apply, ← Functor.map_comp]
       rfl)
   have heval : t.eval (op ⊤) = s := by
-    change L.presheaf.map (𝟙 (op ⊤)) s = s
+    show L.presheaf.map (𝟙 (op ⊤)) s = s
     simp
   exact heval ▸ (isEffectiveCartierDivisor_zeroScheme_iff_isRegularSection X L t).mpr
     (isRegularSection_of_eval_top_ne_zero L t (by rwa [heval]))

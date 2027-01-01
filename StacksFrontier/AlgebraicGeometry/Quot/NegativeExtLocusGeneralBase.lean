@@ -58,10 +58,9 @@ Nothing is registered: every statement carries Stacks 0DKY as a hypothesis.
 ## Implementation notes
 
 Only `AlgebraicGeometry.Space.isGE_smallEtaleDerivedDual` pins the standard model of the derived
-category (at the priority of
-`StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleDerivedSheafHom.lean`, in its own section), as it
-works on the equi-universe model; everything else is elaborated at the instances of
-`StacksFrontier/AlgebraicGeometry/Quot/NegativeExtLocus.lean`, the objects of
+category (at the priority of `StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleDerivedSheafHom.lean`,
+in its own section), as it works on the equi-universe model; everything else is elaborated at the
+instances of `StacksFrontier/AlgebraicGeometry/Quot/NegativeExtLocus.lean`, the objects of
 `D(𝒪)` being typed as `AlgebraicGeometry.Space.derivedModules` where an instance is searched.
 
 ## References
@@ -72,18 +71,11 @@ works on the equi-universe model; everything else is elaborated at the instances
 * [Stacks Project, Tag 08JB](https://stacks.math.columbia.edu/tag/08JB)
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleModelModulesEquivalence_functor_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -132,11 +124,9 @@ theorem isGE_smallEtaleDerivedDual (Y : AlgebraicSpaces B S hS)
     (SheafOfModules.unit (ringedToposStructureRingSheaf B S hS Y))
   have : E.inverse.Additive := Functor.additive_of_preserves_binary_products _
   have := hL
-  let H := ((RingedSite.derivedSheafHomBifunctor
-      (smallEtaleModelRingedSite B S hS Y.obj Y.property)).obj
+  let H := ((RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS Y.1 Y.2)).obj
     (Opposite.op (E.functor.mapDerivedCategory.obj L))).obj (E.functor.mapDerivedCategory.obj O)
-  have : H.IsGE 0 := RingedSite.isGE_derivedSheafHom (smallEtaleModelRingedSite B S hS Y.obj
-      Y.property)
+  have : H.IsGE 0 := RingedSite.isGE_derivedSheafHom (smallEtaleModelRingedSite B S hS Y.1 Y.2)
     (E.functor.mapDerivedCategory.obj L) (E.functor.mapDerivedCategory.obj O) 0 0
     (Stacks.Homology.isLE_mapDerivedCategory_obj E.functor L 0)
     (DerivedCategory.isGE_mapDerivedCategory_obj E.functor O 0)
@@ -208,12 +198,12 @@ of `Y`. -/
 theorem isGE_pull_pushforwardSheafHom_of_dualExists (h0DKY : RelativeDerivedHomDualExists B S hS)
     (f : X ⟶ Y) (hp : IsProper B S hS f.hom) (hflat : IsFlat B S hS f.hom)
     (hfp : IsFinitePresentation B S hS f.hom) (K E : derivedModules B S hS X)
-    (hK : (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent K)
+    (hK : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent K)
     (hE : IsPerfectRelativeToCanonical B S hS f hflat hfp.1 E)
     (hfib : ∀ T₀ : SchemesOver Y, Stack.IsFieldObject B S hS T₀.left → HasNoNegativeExtAt f K E T₀)
     (V : Over Y) {T : AlgebraicSpaces B S hS} (c : T ⟶ V.left) (hc : IsEtale B S hS c.hom)
-    (hqc : IsQuasiCompactSpace B S hS T.obj)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal T.obj)
+    (hqc : IsQuasiCompactSpace B S hS T.1)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal T.1)
     (hrep : yoneda.relativelyRepresentable (c ≫ V.hom).hom) :
     (((smallEtaleDerivedPullbackData B S hS).pull c).obj
       ((spaceDerivedPushforward B S hS (overInclusion f V)).obj
@@ -269,7 +259,7 @@ is representable. -/
 theorem isGE_pushforwardSheafHom_of_dualExists (h0DKY : RelativeDerivedHomDualExists B S hS)
     (f : X ⟶ Y) (hp : IsProper B S hS f.hom) (hflat : IsFlat B S hS f.hom)
     (hfp : IsFinitePresentation B S hS f.hom) (K E : derivedModules B S hS X)
-    (hK : (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent K)
+    (hK : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent K)
     (hE : IsPerfectRelativeToCanonical B S hS f hflat hfp.1 E)
     (hfib : ∀ T₀ : SchemesOver Y, Stack.IsFieldObject B S hS T₀.left → HasNoNegativeExtAt f K E T₀)
     (V : Over Y) :
@@ -278,13 +268,13 @@ theorem isGE_pushforwardSheafHom_of_dualExists (h0DKY : RelativeDerivedHomDualEx
         (((smallEtaleDerivedPullbackData B S hS).pull (overProjection f V)).obj K))).obj
         (((smallEtaleDerivedPullbackData B S hS).pull (overProjection f V)).obj E))).IsGE 0 :=
   isGE_of_isGE_smallEtaleDerivedModulePullback_chartToSpace B S hS
-    (SmallEtale.coversTop_affineCharts B S hS V.left.obj) _ 0 fun ⟨U, hU⟩ =>
+    (SmallEtale.coversTop_affineCharts B S hS V.left.1) _ 0 fun ⟨U, hU⟩ =>
       isGE_pull_pushforwardSheafHom_of_dualExists h0DKY f hp hflat hfp K E hK hE hfib V
         (chartToSpace B S hS V.left U) (isEtale_chartToSpace B S hS V.left U)
         (isQuasiCompactSpace_yoneda_of_isAffine B S hS _ hU)
         (isAbsolutelyQuasiSeparated_of_isAffineSpace B S hS B.contains_terminal
           (isAffineSpace_yoneda B S hS _ hU))
-        (relativelyRepresentable_of_isAlgebraicSpace B S hS Y.property _)
+        (relativelyRepresentable_of_isAlgebraicSpace B S hS Y.2 _)
 
 end Local
 

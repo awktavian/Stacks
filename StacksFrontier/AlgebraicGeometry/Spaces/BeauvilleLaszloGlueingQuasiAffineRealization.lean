@@ -83,14 +83,13 @@ theorem exists_affineGlueable_iso_of_affineComponents
       (Spec (.of (Localization.Away f))) (Spec (.of R')) hU' hU hX'
       (canGU g f B hU' hU) (canGX' g f B hU' hX') Wa) :
     ∃ T : AlgebraicSpaces B (Spec (.of R)) hX,
-      AlgebraicGeometry.Space.IsAffineSpace B (Spec (.of R)) hX T.obj ∧
+      AlgebraicGeometry.Space.IsAffineSpace B (Spec (.of R)) hX T.1 ∧
         AlgebraicGeometry.Space.IsGlueableAlgebraicSpace g f B hX T ∧
           Nonempty
             ((canonicalGlueingFunctorSpec g f B hU' hU hX' hX hcomm).functor.obj T ≅ Wa) := by
   have : (canonicalAffineGlueableRestriction g f B hU' hU hX' hX hcomm).EssSurj :=
     canonicalAffineGlueableRestriction_essSurj g f B hU' hU hX' hX hcomm hglue
-  refine ⟨((canonicalAffineGlueableRestriction g f B hU' hU hX' hX hcomm).objPreimage
-      ⟨Wa, hWa⟩).obj,
+  refine ⟨((canonicalAffineGlueableRestriction g f B hU' hU hX' hX hcomm).objPreimage ⟨Wa, hWa⟩).1,
     ((canonicalAffineGlueableRestriction g f B hU' hU hX' hX hcomm).objPreimage
       ⟨Wa, hWa⟩).property.1,
     ((canonicalAffineGlueableRestriction g f B hU' hU hX' hX hcomm).objPreimage
@@ -106,9 +105,9 @@ objects. -/
 theorem exists_hom_of_hom_glueingFunctor
     (hglue : _root_.BeauvilleLaszlo.IsGlueingPair g f)
     (T Z : AlgebraicSpaces B (Spec (.of R)) hX)
-    (hT : AlgebraicGeometry.Space.IsAffineSpace B (Spec (.of R)) hX T.obj)
+    (hT : AlgebraicGeometry.Space.IsAffineSpace B (Spec (.of R)) hX T.1)
     (hTg : AlgebraicGeometry.Space.IsGlueableAlgebraicSpace g f B hX T)
-    (hZ : AlgebraicGeometry.Space.IsAffineSpace B (Spec (.of R)) hX Z.obj)
+    (hZ : AlgebraicGeometry.Space.IsAffineSpace B (Spec (.of R)) hX Z.1)
     (hZg : AlgebraicGeometry.Space.IsGlueableAlgebraicSpace g f B hX Z)
     (φ : (canonicalGlueingFunctorSpec g f B hU' hU hX' hX hcomm).functor.obj T ⟶
       (canonicalGlueingFunctorSpec g f B hU' hU hX' hX hcomm).functor.obj Z) :
@@ -122,7 +121,7 @@ theorem exists_hom_of_hom_glueingFunctor
           ⟨T, hT, hTg⟩)
         (Y := (canonicalAffineGlueableRestriction g f B hU' hU hX' hX hcomm).obj ⟨Z, hZ, hZg⟩) φ)),
         ?_⟩
-  change (ObjectProperty.ι _).map
+  show (ObjectProperty.ι _).map
       ((canonicalAffineGlueableRestriction g f B hU' hU hX' hX hcomm).map
         ((canonicalAffineGlueableRestriction g f B hU' hU hX' hX hcomm).preimage _)) =
     (ObjectProperty.ι _).map (ObjectProperty.homMk
@@ -137,9 +136,9 @@ components of the morphism of triples, and the triple determines the morphism. -
 theorem existsUnique_hom_of_hom_glueingFunctor
     (hglue : _root_.BeauvilleLaszlo.IsGlueingPair g f)
     (T Z : AlgebraicSpaces B (Spec (.of R)) hX)
-    (hT : AlgebraicGeometry.Space.IsAffineSpace B (Spec (.of R)) hX T.obj)
+    (hT : AlgebraicGeometry.Space.IsAffineSpace B (Spec (.of R)) hX T.1)
     (hTg : AlgebraicGeometry.Space.IsGlueableAlgebraicSpace g f B hX T)
-    (hZ : AlgebraicGeometry.Space.IsAffineSpace B (Spec (.of R)) hX Z.obj)
+    (hZ : AlgebraicGeometry.Space.IsAffineSpace B (Spec (.of R)) hX Z.1)
     (hZg : AlgebraicGeometry.Space.IsGlueableAlgebraicSpace g f B hX Z)
     (φ : (canonicalGlueingFunctorSpec g f B hU' hU hX' hX hcomm).functor.obj T ⟶
       (canonicalGlueingFunctorSpec g f B hU' hU hX' hX hcomm).functor.obj Z) :
@@ -157,7 +156,7 @@ theorem existsUnique_hom_of_hom_glueingFunctor
         (ObjectProperty.homMk (X := (⟨T, hT, hTg⟩ :
           (affineGlueableSpaces g f B hX).FullSubcategory)) (Y := ⟨Z, hZ, hZg⟩) p) :=
     ObjectProperty.hom_ext _ (hq.trans hp.symm)
-  change (ObjectProperty.ι _).map (ObjectProperty.homMk
+  show (ObjectProperty.ι _).map (ObjectProperty.homMk
       (X := (⟨T, hT, hTg⟩ : (affineGlueableSpaces g f B hX).FullSubcategory))
       (Y := ⟨Z, hZ, hZg⟩) q) =
     (ObjectProperty.ι _).map (ObjectProperty.homMk

@@ -3,7 +3,6 @@ module
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.More.Diagrams
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.QuasicoherentTransition
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Pairs of arrows with a common target

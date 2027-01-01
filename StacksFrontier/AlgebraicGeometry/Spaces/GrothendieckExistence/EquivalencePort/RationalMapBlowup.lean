@@ -55,7 +55,7 @@ chart `V` is the centre `centreSheaf U₀ I₀ g₀`, and a blowup `π : W ⟶ T
 sheaf `JT` cutting out the inverse image of `Z` under `τ`, such that `π ≫ τ` is the blowup of `X`
 along `Z`. -/
 theorem C1573.exists_isBlowupAlong_comp_of_rationalMap (X : AlgebraicSpaces B S hS)
-    {V T₀ TV : BigFppfOver B S hS} {φ : yoneda.obj V ⟶ X.obj}
+    {V T₀ TV : BigFppfOver B S hS} {φ : yoneda.obj V ⟶ X.1}
     (hs : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Surjective.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) φ)
     (he : (MorphismProperty.presheaf (MorphismProperty.inverseImage
@@ -82,7 +82,7 @@ theorem C1573.exists_isBlowupAlong_comp_of_rationalMap (X : AlgebraicSpaces B S 
         (eqToHom hpq.symm).op
         (((BigFppfOver.toScheme B S hS).map (atlasRelationTarget B S hS hs)).app U₀ (g₀ l)) =
       ((BigFppfOver.toScheme B S hS).map (atlasRelationSource B S hS hs)).app U₀ (g₀ l))
-    (τ : yoneda.obj T₀ ⟶ X.obj) (pT : TV ⟶ T₀) (tV : TV ⟶ V)
+    (τ : yoneda.obj T₀ ⟶ X.1) (pT : TV ⟶ T₀) (tV : TV ⟶ V)
     (hsq : IsPullback (yoneda.map pT) (yoneda.map tV) τ φ)
     (c : (BigFppfOver.toScheme B S hS).obj TV ⟶
       pullback (terminal.from ((BigFppfOver.toScheme B S hS).obj V))
@@ -93,18 +93,17 @@ theorem C1573.exists_isBlowupAlong_comp_of_rationalMap (X : AlgebraicSpaces B S 
     (hcg : ((BigFppfOver.toScheme B S hS).map tV ⁻¹ᵁ U₀).ι ≫ c ≫ pullback.snd _ _ =
       ((BigFppfOver.toScheme B S hS).map tV ∣_ U₀) ≫
         toProjectiveSpaceAtUniverse (fun j => U₀.topIso.inv (g₀ j)) hgU) :
-    ∃ Z : ClosedSubspaces B S hS X.obj,
-      Z.val.preimage φ = subschemePoints B S hS (Subobject.mk (centreSheaf U₀ I₀ g₀).subschemeι) ∧
+    ∃ Z : ClosedSubspaces B S hS X.1,
+      Z.1.preimage φ = subschemePoints B S hS (Subobject.mk (centreSheaf U₀ I₀ g₀).subschemeι) ∧
       ∃ (W : BigFppfOver B S hS) (π : W ⟶ T₀)
         (JT : ((BigFppfOver.toScheme B S hS).obj T₀).IdealSheafData)
         (eW : (BigFppfOver.toScheme B S hS).obj W ≅ AlgebraicGeometry.blowUp JT),
         eW.hom ≫ AlgebraicGeometry.blowUpToBase JT = (BigFppfOver.toScheme B S hS).map π ∧
-        (preimageClosedSubspace (ObjectProperty.homMk τ : schemeSpace T₀ ⟶ X) Z).val =
+        (preimageClosedSubspace (ObjectProperty.homMk τ : schemeSpace T₀ ⟶ X) Z).1 =
           subschemePoints B S hS (Subobject.mk JT.subschemeι) ∧
         IsBlowupAlong B S hS Z
           (schemeSpaceMap π ≫ (ObjectProperty.homMk τ : schemeSpace T₀ ⟶ X)) := by
-  obtain ⟨Z, hZ⟩ := exists_closedSubspace_preimage_eq_centreSheaf hs he U₀ I₀ g₀ X.property hU
-    hU' hpq
+  obtain ⟨Z, hZ⟩ := exists_closedSubspace_preimage_eq_centreSheaf hs he U₀ I₀ g₀ X.2 hU hU' hpq
     hI hgR
   refine ⟨Z, hZ, ?_⟩
   set τ' : schemeSpace T₀ ⟶ X := ObjectProperty.homMk τ with hτ'
@@ -125,7 +124,7 @@ theorem C1573.exists_isBlowupAlong_comp_of_rationalMap (X : AlgebraicSpaces B S 
       hsq
   have hpTet : IsEtale B S hS (yoneda.map pT) :=
     isEtale_of_isPullback_presheaf B S hS (isAlgebraicSpace_yoneda B S hS TV)
-      (isAlgebraicSpace_yoneda B S hS V) X.property (isAlgebraicSpace_yoneda B S hS T₀) hsq.flip het
+      (isAlgebraicSpace_yoneda B S hS V) X.2 (isAlgebraicSpace_yoneda B S hS T₀) hsq.flip het
   have : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj
       (bundledAtlasPresentation X φ hs he).U) :=
     inferInstanceAs (IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj V))
@@ -139,7 +138,7 @@ theorem C1573.exists_isBlowupAlong_comp_of_rationalMap (X : AlgebraicSpaces B S 
       (pullback.snd (schemeSpaceMap π) (schemeSpaceMap pT)) := by
     refine IsBlowupAlong.of_isPullback_of_isFlat hQ.flip (isFlat_of_isEtale B S hS hfstet)
       (preimageClosedSubspace τ' Z) _ ?_ hπ
-    change Z.val.preimage (yoneda.map tV ≫ φ) = Z.val.preimage (yoneda.map pT ≫ τ)
+    show Z.1.preimage (yoneda.map tV ≫ φ) = Z.1.preimage (yoneda.map pT ≫ τ)
     rw [hsq.w]
   have hVV := isBlowupAlong_comp_of_centreSheaf U₀ I₀ g₀ hU hU' hIle hIU hg hgU tV c hct hcg
     (preimageClosedSubspace φ' Z) hZ _ hQV

@@ -33,9 +33,6 @@ Stacks 0DM0 uses.
 * [Stacks Project, Tag 08GP](https://stacks.math.columbia.edu/tag/08GP)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -46,25 +43,14 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
-times out under Lean v4.35.0. -/
-local instance (priority := high) hasPullbacks_presheaf_EtaleSubmoduleContainment :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-local instance (priority := high) hasPullback_presheaf_EtaleSubmoduleContainment
-    {P Q R : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : P ⟶ R) (g : Q ⟶ R) :
-    HasLimit (cospan f g) :=
-  (hasPullbacks_presheaf_EtaleSubmoduleContainment B S hS).has_limit _
-
 /-- **The containment property of an algebraic space `Y`**: for every quasi-coherent
 `𝒪_Y`-module `ℱ` and every étale `g : T ⟶ Y` from a quasi-compact algebraic space, every
 submodule of finite type of `ℱ|_T` is contained in the restriction to `T` of a quasi-coherent
 submodule of `ℱ` of finite type. -/
 def ContainmentProperty (Y : AlgebraicSpaces B S hS) : Prop :=
-  ∀ (F : Modules.{u, u} B S hS Y.obj Y.property), F.IsQuasicoherentOnSite →
+  ∀ (F : Modules.{u, u} B S hS Y.1 Y.2), F.IsQuasicoherentOnSite →
     ∀ (T : AlgebraicSpaces B S hS) (g : T ⟶ Y) (hg : IsEtale B S hS g.hom),
-      IsQuasiCompactSpace B S hS T.obj →
+      IsQuasiCompactSpace B S hS T.1 →
       ∀ G : ((etaleModulePullback.{u, u} B S hS g hg).obj F).Submodule,
         G.toSheafOfModules.IsFiniteType →
           ∃ K : F.Submodule, K.toSheafOfModules.IsQuasicoherentOnSite ∧
@@ -72,7 +58,7 @@ def ContainmentProperty (Y : AlgebraicSpaces B S hS) : Prop :=
 
 /-- **The affine case of the containment property.** -/
 theorem containmentProperty_of_isAffineSpace (W : AlgebraicSpaces B S hS)
-    (hWa : IsAffineSpace B S hS W.obj) : ContainmentProperty B S hS W :=
+    (hWa : IsAffineSpace B S hS W.1) : ContainmentProperty B S hS W :=
   fun F hF _ g hg hTqc G hGf =>
     exists_le_etaleSubmoduleRestrict_of_isAffineSpace B S hS W hWa F hF g hg hTqc G hGf
 
@@ -81,9 +67,9 @@ section FiberProduct
 variable {W T Y : AlgebraicSpaces B S hS} (g : T ⟶ W) (h : Y ⟶ W)
 
 /-- A section of the fibre product over an object of the site, with prescribed projections. -/
-theorem exists_fiberProduct_app_eq {Z : (BigFppfOver B S hS)ᵒᵖ} (a : T.obj.obj Z) (b : Y.obj.obj Z)
+theorem exists_fiberProduct_app_eq {Z : (BigFppfOver B S hS)ᵒᵖ} (a : T.1.obj Z) (b : Y.1.obj Z)
     (hab : g.hom.app Z a = h.hom.app Z b) :
-    ∃ w : (AlgebraicSpaces.fiberProduct B S hS g h).obj.obj Z,
+    ∃ w : (AlgebraicSpaces.fiberProduct B S hS g h).1.obj Z,
       (pullback.fst g.hom h.hom).app Z w = a ∧ (pullback.snd g.hom h.hom).app Z w = b := by
   refine ⟨(pullbackObjIso g.hom h.hom Z).inv
     ((Types.pullbackIsoPullback (g.hom.app Z) (h.hom.app Z)).inv ⟨(a, b), hab⟩), ?_, ?_⟩
@@ -99,12 +85,11 @@ theorem exists_fiberProduct_app_eq {Z : (BigFppfOver B S hS)ᵒᵖ} (a : T.obj.o
 /-- The fibre product of two quasi-compact algebraic spaces over a quasi-separated one is
 quasi-compact. -/
 theorem isQuasiCompactSpace_fiberProduct (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W.obj) (hT : IsQuasiCompactSpace B S hS T.obj)
-    (hY : IsQuasiCompactSpace B S hS Y.obj) :
-    IsQuasiCompactSpace B S hS (AlgebraicSpaces.fiberProduct B S hS g h).obj := by
-  change IsQuasiCompactSpace B S hS (pullback g.hom h.hom)
-  exact isQuasiCompact_of_isQuasiCompactSpace B S hS hZ W.property hWqs hY h.hom T.obj T.property hT
-    g.hom
+    (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W.1) (hT : IsQuasiCompactSpace B S hS T.1)
+    (hY : IsQuasiCompactSpace B S hS Y.1) :
+    IsQuasiCompactSpace B S hS (AlgebraicSpaces.fiberProduct B S hS g h).1 := by
+  show IsQuasiCompactSpace B S hS (pullback g.hom h.hom)
+  exact isQuasiCompact_of_isQuasiCompactSpace B S hS hZ W.2 hWqs hY h.hom T.1 T.2 hT g.hom
 
 end FiberProduct
 
@@ -115,14 +100,14 @@ by a quasi-coherent submodule `𝒜 ⊆ ℱ|_Y` of finite type: at every geometr
 germ set of `𝒢` at any lift to `T` is contained in the germ set of `𝒜` at any lift to `Y`. -/
 theorem exists_etaleGermSet_subset_of_containmentProperty {W T Y : AlgebraicSpaces B S hS}
     (g : T ⟶ W) (hg : IsEtale B S hS g.hom) (h : Y ⟶ W) (hh : IsEtale B S hS h.hom)
-    (hPqc : IsQuasiCompactSpace B S hS (AlgebraicSpaces.fiberProduct B S hS g h).obj)
-    (hY : ContainmentProperty B S hS Y) (F : Modules.{u, u} B S hS W.obj W.property)
+    (hPqc : IsQuasiCompactSpace B S hS (AlgebraicSpaces.fiberProduct B S hS g h).1)
+    (hY : ContainmentProperty B S hS Y) (F : Modules.{u, u} B S hS W.1 W.2)
     (hF : F.IsQuasicoherentOnSite)
     (G : ((etaleModulePullback.{u, u} B S hS g hg).obj F).Submodule)
     (hGf : G.toSheafOfModules.IsFiniteType) :
     ∃ A : ((etaleModulePullback.{u, u} B S hS h hh).obj F).Submodule,
       A.toSheafOfModules.IsQuasicoherentOnSite ∧ A.toSheafOfModules.IsFiniteType ∧
-      ∀ (x : GeometricPoint B S hS W.obj) (t : GeometricPointLift B S hS g.hom x)
+      ∀ (x : GeometricPoint B S hS W.1) (t : GeometricPointLift B S hS g.hom x)
         (y : GeometricPointLift B S hS h.hom x),
         etaleGermSet B S hS g hg G t ⊆ etaleGermSet B S hS h hh A y := by
   let P := AlgebraicSpaces.fiberProduct B S hS g h
@@ -148,8 +133,7 @@ theorem exists_etaleGermSet_subset_of_containmentProperty {W T Y : AlgebraicSpac
     P p₂ hp₂ hPqc G₂ hG₂f
   have hA' : G₁ ≤ etaleSubmoduleAlong B S hS p₂ hp₂ h hh hp₂h A := fun V s hs => hA V hs
   refine ⟨A, hAq, hAf, fun x t y => ?_⟩
-  obtain ⟨w, hw₁, hw₂⟩ := exists_fiberProduct_app_eq B S hS g h t.val y.val (t.property.trans
-      y.property.symm)
+  obtain ⟨w, hw₁, hw₂⟩ := exists_fiberProduct_app_eq B S hS g h t.1 y.1 (t.2.trans y.2.symm)
   let a : GeometricPointLift B S hS p₁.hom (liftGeometricPoint B S hS g t) := ⟨w, hw₁⟩
   let b : GeometricPointLift B S hS p₂.hom (liftGeometricPoint B S hS h y) := ⟨w, hw₂⟩
   have h₁ := etaleGermSet_along B S hS g hg p₁ hp₁ hp₁g G t a
@@ -161,7 +145,7 @@ theorem exists_etaleGermSet_subset_of_containmentProperty {W T Y : AlgebraicSpac
   intro z hz
   rw [← h₂]
   refine h₄ ?_
-  change z ∈ etaleGermSet B S hS (p₂ ≫ h) hp₂h (etaleSubmoduleCongr B S hS e hp₁g hp₂h
+  show z ∈ etaleGermSet B S hS (p₂ ≫ h) hp₂h (etaleSubmoduleCongr B S hS e hp₁g hp₂h
     (etaleSubmoduleAlong B S hS p₁ hp₁ g hg hp₁g G)) (GeometricPointLift.comp B S hS h p₂ y b)
   rwa [h₃, h₁]
 
@@ -170,9 +154,9 @@ elementary distinguished square with `W` quasi-separated, `Uo` quasi-compact and
 `Uo` has the containment property, so does `W`. -/
 theorem containmentProperty_of_isElementaryDistinguishedSquare (hZ : B.Contains (⊤_ Scheme.{u}))
     {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
-    (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
-    (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W.obj)
+    {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
+    (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
+    (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W.1)
     (hUoqc : IsQuasiCompactSpace B S hS Uo.toFunctor) (hVa : IsAffineSpace B S hS V)
     (hPU : ContainmentProperty B S hS (openSubspaceSpace B S hS Uo hsq.isOpenSubspace)) :
     ContainmentProperty B S hS W := by
@@ -203,13 +187,12 @@ theorem containmentProperty_of_isElementaryDistinguishedSquare (hZ : B.Contains 
     isQuasicoherentOnSite_sup B S hS _ _ hjF A₁ A₂ hA₁q hA₂q
   have hAf : A.toSheafOfModules.IsFiniteType := isFiniteType_sup B S hS A₁ A₂ hA₁f hA₂f
   have hfqc : IsQuasiCompact B S hS fV :=
-    isQuasiCompact_of_isQuasiCompactSpace B S hS hZ W.property hWqs hVqc fV
-  let V₀ : Subfunctor Vs.obj := Uo.preimage fV
+    isQuasiCompact_of_isQuasiCompactSpace B S hS hZ W.2 hWqs hVqc fV
+  let V₀ : Subfunctor Vs.1 := Uo.preimage fV
   have hV₀ : IsOpenSubspace B S hS V₀ :=
-    isOpenSubspace_preimage B S hS fV Uo W.property hsq.isAlgebraicSpace hUo
+    isOpenSubspace_preimage B S hS fV Uo W.2 hsq.isAlgebraicSpace hUo
   have hV₀qc : IsQuasiCompactSpace B S hS V₀.toFunctor :=
-    isQuasiCompactSpace_preimage_of_isQuasiCompact B S hS W.property hsq.isAlgebraicSpace fV
-      hfqc hUo
+    isQuasiCompactSpace_preimage_of_isQuasiCompact B S hS W.2 hsq.isAlgebraicSpace fV hfqc hUo
       hUoqc
   let ι₀ := openSubspaceHom B S hS (W := Vs) V₀ hV₀
   have hι₀ : IsEtale B S hS ι₀.hom := isEtale_openSubspaceHom B S hS (W := Vs) V₀ hV₀
@@ -241,12 +224,12 @@ theorem containmentProperty_of_isElementaryDistinguishedSquare (hZ : B.Contains 
   have hBVf : BV.toSheafOfModules.IsFiniteType := isFiniteType_sup B S hS A' B₁ hA'f hB₁f
   have hB₁le : etaleSubmoduleAlong B S hS ι₀ hι₀ f hf hι₀f B₁ ≤ CW := by
     refine le_of_forall_etaleGermSet_subset B S hS (ι₀ ≫ f) hι₀f fun x t' => ?_
-    let v : GeometricPointLift B S hS f.hom x := ⟨ι₀.hom.app _ t'.val, t'.property⟩
-    let p : GeometricPointLift B S hS ι₀.hom (liftGeometricPoint B S hS f v) := ⟨t'.val, rfl⟩
-    have hu : j.hom.app _ (σ₀.hom.app _ t'.val) = x.val.value :=
-      (congrArg (fun φ => φ.hom.app _ t'.val) e₀).trans t'.property
-    let w : GeometricPointLift B S hS j.hom x := ⟨σ₀.hom.app _ t'.val, hu⟩
-    let q : GeometricPointLift B S hS σ₀.hom (liftGeometricPoint B S hS j w) := ⟨t'.val, rfl⟩
+    let v : GeometricPointLift B S hS f.hom x := ⟨ι₀.hom.app _ t'.1, t'.2⟩
+    let p : GeometricPointLift B S hS ι₀.hom (liftGeometricPoint B S hS f v) := ⟨t'.1, rfl⟩
+    have hu : j.hom.app _ (σ₀.hom.app _ t'.1) = x.val.value :=
+      (congrArg (fun φ => φ.hom.app _ t'.1) e₀).trans t'.2
+    let w : GeometricPointLift B S hS j.hom x := ⟨σ₀.hom.app _ t'.1, hu⟩
+    let q : GeometricPointLift B S hS σ₀.hom (liftGeometricPoint B S hS j w) := ⟨t'.1, rfl⟩
     have ht₁ : t' = GeometricPointLift.comp B S hS f ι₀ v p := rfl
     have h₁ := etaleGermSet_along B S hS f hf ι₀ hι₀ hι₀f B₁ v p
     have h₂ := etaleGermSet_etaleSubmoduleCongr B S hS e₀ hσ₀j hι₀f
@@ -258,21 +241,21 @@ theorem containmentProperty_of_isElementaryDistinguishedSquare (hZ : B.Contains 
     rw [ht₁, h₁] at hz
     exact etaleGermSet_mono B S hS j hj (le_sup_right : A₂ ≤ A) w (hA₂ x v w hz)
   have hBVW : etaleSubmoduleAlong B S hS ι₀ hι₀ f hf hι₀f BV = CW := by
-    change etaleSubmoduleAlong B S hS ι₀ hι₀ f hf hι₀f (A' ⊔ B₁) = CW
+    show etaleSubmoduleAlong B S hS ι₀ hι₀ f hf hι₀f (A' ⊔ B₁) = CW
     rw [etaleSubmoduleAlong_sup, hA'W]
     exact sup_eq_left.2 hB₁le
   have hagree : EdsGermAgree B S hS hsq Uo hUo A BV := by
     intro x t u
     have hu := value_mem_of_geometricPointLift B S hS Uo hUo u
-    have hmem : t.val ∈ V₀.obj (op (x.val.siteObject B S hS W.obj)) := by
-      have h := t.property
-      change fV.app _ t.val = x.val.value at h
-      change fV.app _ t.val ∈ Uo.obj _
+    have hmem : t.1 ∈ V₀.obj (op (x.val.siteObject B S hS W.1)) := by
+      have h := t.2
+      change fV.app _ t.1 = x.val.value at h
+      show fV.app _ t.1 ∈ Uo.obj _
       rwa [h]
     let t₁ : GeometricPointLift B S hS ι₀.hom (liftGeometricPoint B S hS f t) :=
-      ⟨⟨t.val, hmem⟩, rfl⟩
+      ⟨⟨t.1, hmem⟩, rfl⟩
     let p : GeometricPointLift B S hS σ₀.hom (liftGeometricPoint B S hS j u) :=
-      ⟨⟨t.val, hmem⟩, Subtype.ext (t.property.trans u.property.symm)⟩
+      ⟨⟨t.1, hmem⟩, Subtype.ext (t.2.trans u.2.symm)⟩
     calc etaleGermSet B S hS f hf BV t
         = etaleGermSet B S hS (ι₀ ≫ f) hι₀f (etaleSubmoduleAlong B S hS ι₀ hι₀ f hf hι₀f BV)
             (GeometricPointLift.comp B S hS f ι₀ t t₁) :=
@@ -299,9 +282,8 @@ theorem containmentProperty_of_isElementaryDistinguishedSquare (hZ : B.Contains 
       _ = etaleGermSet B S hS j hj (etaleSubmoduleRestrict B S hS j hj K) u := by rw [hKj]
       _ = submoduleGermSet B S hS K x := etaleGermSet_etaleSubmoduleRestrict B S hS j hj K u
   · have hx' : x.image ∉ Set.range (pointsMap B S hS Uo.toFunctor Uo.ι) := fun hmem =>
-      hx ((nonempty_geometricPointLift_ι_iff_mem_range_pointsMap B S hS W.property Uo hUo x).2 hmem)
-    obtain ⟨v⟩ :=
-      nonempty_geometricPointLift_of_notMem_range_pointsMap B S hS W.property Uo fV hsq x hx'
+      hx ((nonempty_geometricPointLift_ι_iff_mem_range_pointsMap B S hS W.2 Uo hUo x).2 hmem)
+    obtain ⟨v⟩ := nonempty_geometricPointLift_of_notMem_range_pointsMap B S hS W.2 Uo fV hsq x hx'
     calc etaleGermSet B S hS g hg G t ⊆ etaleGermSet B S hS f hf B₁ v := hB₁ x t v
       _ ⊆ etaleGermSet B S hS f hf BV v :=
           etaleGermSet_mono B S hS f hf (le_sup_right : B₁ ≤ BV) v
@@ -310,15 +292,15 @@ theorem containmentProperty_of_isElementaryDistinguishedSquare (hZ : B.Contains 
 
 /-- **Every quasi-compact and quasi-separated algebraic space has the containment property.** -/
 theorem containmentProperty_of_isQuasiCompactSpace (hZ : B.Contains (⊤_ Scheme.{u}))
-    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.obj)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj) :
+    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.1)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
     ContainmentProperty B S hS X :=
   qcqs_induction_on_self B S hS hZ X hXqc hXqs
     (fun Y _ => ∀ hY : IsAlgebraicSpace B S hS Y, ContainmentProperty B S hS ⟨Y, hY⟩)
-    (fun V hVa hY => containmentProperty_of_isAffineSpace B S hS ⟨V.obj.left.obj, hY⟩ hVa)
+    (fun V hVa hY => containmentProperty_of_isAffineSpace B S hS ⟨V.1.left.1, hY⟩ hVa)
     (fun W _ _ _ _ hsq _ hWqs hUqc hVa hPU _ _ hY =>
-      containmentProperty_of_isElementaryDistinguishedSquare B S hS hZ (W := ⟨W.obj.left.obj, hY⟩)
-        hsq hWqs hUqc hVa (hPU _)) X.property
+      containmentProperty_of_isElementaryDistinguishedSquare B S hS hZ (W := ⟨W.1.left.1, hY⟩)
+        hsq hWqs hUqc hVa (hPU _)) X.2
 
 /-- **A finite type submodule over a quasi-compact étale space lies in one from below.**  Let `X`
 be a quasi-compact and quasi-separated algebraic space, `ℱ` a quasi-coherent `𝒪_X`-module,
@@ -326,10 +308,10 @@ be a quasi-compact and quasi-separated algebraic space, `ℱ` a quasi-coherent `
 finite type.  Then there is a quasi-coherent submodule `𝒦 ⊆ ℱ` of finite type with
 `𝒢 ⊆ 𝒦|_T`. -/
 theorem exists_le_etaleSubmoduleRestrict (hZ : B.Contains (⊤_ Scheme.{u}))
-    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.obj)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj) (F : Modules.{u, u} B S hS X.obj X.property)
+    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.1)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (F : Modules.{u, u} B S hS X.1 X.2)
     (hF : F.IsQuasicoherentOnSite) {T : AlgebraicSpaces B S hS} (g : T ⟶ X)
-    (hg : IsEtale B S hS g.hom) (hTqc : IsQuasiCompactSpace B S hS T.obj)
+    (hg : IsEtale B S hS g.hom) (hTqc : IsQuasiCompactSpace B S hS T.1)
     (G : ((etaleModulePullback.{u, u} B S hS g hg).obj F).Submodule)
     (hGf : G.toSheafOfModules.IsFiniteType) :
     ∃ K : F.Submodule, K.toSheafOfModules.IsQuasicoherentOnSite ∧

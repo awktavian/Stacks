@@ -139,7 +139,7 @@ private lemma tensorProduct_lift_surjective_of_jacobson_inverse
         exact hdiv.symm
       _ = (a : K) * c * (x : K) ^ n := by field_simp [hb0]
   refine ⟨(x ^ n) ⊗ₜ[ℤ] (a * c), ?_⟩
-  change (x : K) ^ n * ((a * c : B) : K) = z
+  show (x : K) ^ n * ((a * c : B) : K) = z
   simpa only [Subring.coe_pow, Subring.coe_mul, mul_comm, mul_left_comm, mul_assoc]
     using hrepr.symm
 
@@ -176,14 +176,14 @@ private lemma isNoetherian_of_openCover
   let U i := AlgebraicGeometry.Scheme.Hom.opensRange (g i)
   let S i : X.affineOpens := ⟨U i,
     AlgebraicGeometry.isAffineOpen_opensRange (g i)⟩
-  have hS : (⨆ i, (S i).val : X.Opens) = ⊤ := by
+  have hS : (⨆ i, (S i).1 : X.Opens) = ⊤ := by
     apply TopologicalSpace.Opens.ext
     rw [TopologicalSpace.Opens.coe_iSup, TopologicalSpace.Opens.coe_top]
-    change (⋃ i, Set.range (PrimeSpectrum.comap (f i))) = Set.univ
+    show (⋃ i, Set.range (PrimeSpectrum.comap (f i))) = Set.univ
     exact h_cover
   have hX : AlgebraicGeometry.IsNoetherian X :=
     (AlgebraicGeometry.isNoetherian_iff_of_finite_iSup_eq_top hS).mpr fun i => by
-      let e : (B i) ≃+* ↑(X.presheaf.obj (Opposite.op (S i).val)) :=
+      let e : (B i) ≃+* ↑(X.presheaf.obj (Opposite.op (S i).1)) :=
         (((AlgebraicGeometry.Scheme.ΓSpecIso (CommRingCat.of (B i))).symm ≪≫
           AlgebraicGeometry.IsOpenImmersion.ΓIsoTop (g i)).commRingCatIsoToRingEquiv)
       exact isNoetherianRing_of_ringEquiv (B i) e
@@ -304,9 +304,7 @@ private lemma localRingHom_bijective_of_openImmersion
     ConcreteCategory.bijective_of_isIso (CommRingCat.ofHom g)
   have hIp : I = p.asIdeal.comap (RingEquiv.refl A).toRingHom := by
     have hIp' : I = p.asIdeal := hIq
-    rw [hIp']
-    ext x
-    simp
+    simpa only [RingEquiv.toRingHom_refl, Ideal.comap_id] using hIp'
   let e : Localization.AtPrime I ≃+* Localization.AtPrime p.asIdeal :=
     Localization.localRingEquiv I p.asIdeal (RingEquiv.refl A) hIp
   have hmap : Localization.localRingHom I q.asIdeal f hIq = g.comp e.toRingHom := by
@@ -314,7 +312,7 @@ private lemma localRingHom_bijective_of_openImmersion
     intro a
     have he : e.toRingHom (algebraMap A (Localization.AtPrime I) a) =
         algebraMap A (Localization.AtPrime p.asIdeal) a := by
-      change e (algebraMap A (Localization.AtPrime I) a) = _
+      show e (algebraMap A (Localization.AtPrime I) a) = _
       simp [e, Localization.localRingEquiv, Localization.localRingHom_to_map]
     rw [RingHom.comp_apply, he]
     exact Localization.localRingHom_to_map p.asIdeal q.asIdeal f rfl a
@@ -344,7 +342,7 @@ private lemma isFractionRing_of_openImmersion_specMap
   let _ : (⊥ : Ideal A).IsPrime := Ideal.isPrime_bot
   let _ : (⊥ : Ideal B).IsPrime := Ideal.isPrime_bot
   have hbotA : pA.asIdeal = ⊥ := by
-    change Ideal.comap fRing (⊥ : Ideal B) = ⊥
+    show Ideal.comap fRing (⊥ : Ideal B) = ⊥
     exact Ideal.comap_bot_of_injective fRing (Subring.inclusion_injective _)
   let g : Localization.AtPrime pA.asIdeal →+*
       Localization.AtPrime (⊥ : Ideal B) :=
@@ -362,7 +360,7 @@ private lemma isFractionRing_of_openImmersion_specMap
     { toRingHom := g
       commutes' := by
         intro a
-        change g (algebraMap A (Localization.AtPrime pA.asIdeal) a) =
+        show g (algebraMap A (Localization.AtPrime pA.asIdeal) a) =
           algebraMap B (Localization.AtPrime (⊥ : Ideal B)) (fRing a)
         simpa [g] using
           (Localization.localRingHom_to_map pA.asIdeal (⊥ : Ideal B) fRing rfl a) }
@@ -374,7 +372,7 @@ private lemma isFractionRing_of_openImmersion_specMap
     { toRingHom := eBK.toRingEquiv.toRingHom
       commutes' := by
         intro a
-        change eBK (algebraMap B (Localization.AtPrime (⊥ : Ideal B)) (fRing a)) =
+        show eBK (algebraMap B (Localization.AtPrime (⊥ : Ideal B)) (fRing a)) =
           algebraMap A K a
         rw [eBK.commutes, IsScalarTower.algebraMap_apply A B K a]
         rfl }
@@ -398,7 +396,7 @@ private lemma finite_maximalSpectrum_of_cover
   let S := {q : Σ i, MaximalSpectrum (B i) |
     (PrimeSpectrum.comap (f q.1) q.2.toPrimeSpectrum).asIdeal.IsMaximal}
   let g : S → MaximalSpectrum R := fun q =>
-    ⟨PrimeSpectrum.comap (f q.val.1) q.val.2.toPrimeSpectrum, q.property⟩
+    ⟨PrimeSpectrum.comap (f q.1.1) q.1.2.toPrimeSpectrum, q.2⟩
   have hg : Function.Surjective g := by
     intro x
     obtain ⟨i, hi⟩ := Set.mem_iUnion.mp (Set.eq_univ_iff_forall.mp h_cover x.toPrimeSpectrum)
@@ -422,8 +420,8 @@ private lemma mem_finiteIntersection {K : Type u} [CommRing K] {ι : Type v}
 
 private def finiteIntersectionInclusion {K : Type u} [CommRing K] {ι : Type v}
     (B : ι → Subring K) (s : Finset ι) (i : {j // j ∈ s}) :
-    finiteIntersection B s →+* B i.val :=
-  Subring.inclusion (fun x hx => (mem_finiteIntersection B s x).mp hx i.val i.property)
+    finiteIntersection B s →+* B i.1 :=
+  Subring.inclusion (fun x hx => (mem_finiteIntersection B s x).mp hx i.1 i.2)
 
 private lemma isOpenImmersion_specMap_of_bijective
     {A B : Type u} [CommRing A] [CommRing B] (f : A →+* B)
@@ -434,7 +432,7 @@ private lemma isOpenImmersion_specMap_of_bijective
   let eCat := RingEquiv.toCommRingCatIso e
   have hcat : CommRingCat.ofHom f = eCat.hom := by
     ext x
-    change f x = e x
+    show f x = e x
     exact (RingEquiv.ofBijective_apply f hf x).symm
   have : CategoryTheory.IsIso (CommRingCat.ofHom f) := by
     rw [hcat]
@@ -635,17 +633,17 @@ private lemma surjective_tensorProduct_lift_finiteIntersection {j : ι} {s : Fin
   let _ : IsFractionRing C K := d.fraction
   obtain ⟨x, hx, hys⟩ :=
     Ring.exists_ne_zero_inverse_mem_jacobson_of_tensorProduct_surjective
-      (B j) (fun i : {i // i ∈ s} => B i.val) (fun i => h_dim i.val)
-      (fun i => h_surj j i.val fun h => hj (h ▸ i.property))
+      (B j) (fun i : {i // i ∈ s} => B i.1) (fun i => h_dim i.1)
+      (fun i => h_surj j i.1 fun h => hj (h ▸ i.2))
   let y : C := ⟨(x : K)⁻¹, (mem_finiteIntersection B s _).2 (by
     intro i hi
     obtain ⟨yi, hyi, _⟩ := hys ⟨i, hi⟩
     rw [← hyi]
-    exact yi.property)⟩
+    exact yi.2)⟩
   have hyjac : y ∈ Ideal.jacobson (⊥ : Ideal C) := by
-    refine mem_jacobson_of_openCover C (fun i : {i // i ∈ s} => B i.val)
+    refine mem_jacobson_of_openCover C (fun i : {i // i ∈ s} => B i.1)
       (finiteIntersectionInclusion B s) (fun _ => Subring.inclusion_injective _)
-      (fun i => h_dim i.val) d.cover d.dimension fun i => ?_
+      (fun i => h_dim i.1) d.cover d.dimension fun i => ?_
     obtain ⟨yi, hyi, hyijac⟩ := hys i
     have hyieq : finiteIntersectionInclusion B s i y = yi := Subtype.ext hyi.symm
     rw [hyieq]
@@ -686,7 +684,7 @@ private lemma finiteIntersectionData_insert [DecidableEq ι] {j : ι} {s : Finse
     · exact Set.mem_iUnion.mpr ⟨⟨j, Finset.mem_insert_self j s⟩, q,
         comap_eq_of_eq_comp _ _ he _ _ (by ext; rfl) hq⟩
     · obtain ⟨i, q, hq⟩ := Set.mem_iUnion.mp (Set.eq_univ_iff_forall.mp d.cover qC)
-      refine Set.mem_iUnion.mpr ⟨⟨i.val, Finset.mem_insert_of_mem i.property⟩, q,
+      refine Set.mem_iUnion.mpr ⟨⟨i.1, Finset.mem_insert_of_mem i.2⟩, q,
         comap_eq_of_eq_comp _ _ he
           ((finiteIntersectionInclusion B s i).comp (Subring.inclusion inf_le_right)) _
           (by ext; rfl) ?_⟩
@@ -790,7 +788,7 @@ lemma iUnion_range_comap_gluedSubringInclusion :
   refine Set.eq_univ_iff_forall.mpr fun p => ?_
   obtain ⟨i, q, hq⟩ := Set.mem_iUnion.mp
     (Set.eq_univ_iff_forall.mp d.cover (PrimeSpectrum.comap (Subring.inclusion hEq.ge) p))
-  exact Set.mem_iUnion.mpr ⟨i.val, q, comap_eq_of_eq_comp _ _ he _ _ (by ext; rfl) hq⟩
+  exact Set.mem_iUnion.mpr ⟨i.1, q, comap_eq_of_eq_comp _ _ he _ _ (by ext; rfl) hq⟩
 
 /-- Every closed point of the spectrum of the intersection is in the image of exactly one
 member of the family. -/

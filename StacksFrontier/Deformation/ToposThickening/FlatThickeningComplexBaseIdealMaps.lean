@@ -21,7 +21,7 @@ reduction `(f')^*𝒥 ⟶ i_*i^*(f')^*𝒥 = i_*f^*𝒥`, is the map of defining
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedSite RingedToposHom)
+open AlgebraicGeometry (RingedTopos RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor pushforwardModuleFunctor)
 open Stacks.Sheaves.RingedToposModules.RingedToposHom (pullbackModules)
 
@@ -29,8 +29,8 @@ universe v u w v' u' vS uS wS vS' uS' wS'
 
 namespace Deformation.ToposThickening
 
-variable {X : RingedSite.{u, v, w}} {X' : RingedSite.{u', v', w}}
-  {S : RingedSite.{uS, vS, wS}} {S' : RingedSite.{uS', vS', wS'}}
+variable {X : RingedTopos.{v, u, w}} {X' : RingedTopos.{v', u', w}}
+  {S : RingedTopos.{vS, uS, wS}} {S' : RingedTopos.{vS', uS', wS'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [X'.J.HasSheafCompose (forget RingCat.{w})]
   [S.J.HasSheafCompose (forget RingCat.{wS})] [S'.J.HasSheafCompose (forget RingCat.{wS'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -63,7 +63,7 @@ theorem conjugateEquiv_leftAdjointCompIso_hom {C₀ C₁ C₂ : Type*} [Category
 
 section Conjugate
 
-variable {A : RingedSite.{u, v, w}} {B : RingedSite.{uS', vS', wS'}}
+variable {A : RingedTopos.{v, u, w}} {B : RingedTopos.{vS', uS', wS'}}
   [A.J.HasSheafCompose (forget RingCat.{w})] [B.J.HasSheafCompose (forget RingCat.{wS'})]
   [A.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [B.J.HasSheafCompose (forget₂ CommRingCat.{wS'} RingCat.{wS'})]
@@ -173,7 +173,7 @@ theorem conjugateEquiv_pullbackComparison_hom (D : MorphismOfThickenings X X' S 
 
 omit [X.J.HasSheafCompose (forget RingCat.{w})] in
 /-- Pullback along equal four-field morphisms, on a morphism. -/
-theorem pullbackModules_map_eq_of_eq {A : RingedSite.{u, v, w}} {B : RingedSite.{u', v', w}}
+theorem pullbackModules_map_eq_of_eq {A : RingedTopos.{v, u, w}} {B : RingedTopos.{v', u', w}}
     [A.J.HasSheafCompose (forget RingCat.{w})] [B.J.HasSheafCompose (forget RingCat.{w})]
     [A.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [B.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

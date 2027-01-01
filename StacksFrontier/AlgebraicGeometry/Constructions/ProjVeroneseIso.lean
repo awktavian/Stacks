@@ -162,7 +162,7 @@ theorem degreeZeroRingMap_eq_awayMap_of_mul (f g x : S) {e k m : ℕ}
       simp
     exact congrArg (fun q => q z) heq
   ext z
-  change HomogeneousLocalization.val
+  show HomogeneousLocalization.val
       (ProjectiveSpectrum.degreeZeroRingMap 𝒮 f x
         ⟨e, he, hf⟩ ⟨m, hm, hxm⟩ hfg z) =
     HomogeneousLocalization.val (HomogeneousLocalization.awayMap 𝒮 hg hx z)
@@ -262,11 +262,11 @@ theorem iSup_basicOpen_veronesePower_eq_top (d : ℕ) [GradedRing (veroneseGradi
     (hd : 0 < d) :
     (⨆ i : (Proj.affineOpenCover 𝒮).I₀,
       Proj.basicOpen (veroneseGrading 𝒮 d)
-        (veronesePower 𝒮 d i.2.val i.2.property)) = ⊤ := by
+        (veronesePower 𝒮 d i.2.1 i.2.2)) = ⊤ := by
   apply le_antisymm le_top
   have hcover :
       (⨆ j : (Proj.affineOpenCover (veroneseGrading 𝒮 d)).I₀,
-        Proj.basicOpen (veroneseGrading 𝒮 d) j.2.val) = ⊤ := by
+        Proj.basicOpen (veroneseGrading 𝒮 d) j.2.1) = ⊤ := by
     classical
     apply Proj.iSup_basicOpen_eq_top
     intro z hz
@@ -279,30 +279,30 @@ theorem iSup_basicOpen_veronesePower_eq_top (d : ℕ) [GradedRing (veroneseGradi
   rw [← hcover]
   apply iSup_le
   intro j
-  let e : ℕ := j.1.val * d
-  have he : 0 < e := Nat.mul_pos j.1.pos hd
-  have hf : (j.2.val : S) ∈ 𝒮 e := by
-    have hj : j.2.val ∈ veroneseGrading 𝒮 d j.1.val := j.2.property
-    change ((j.2.val : veroneseSubring 𝒮 d) : S) ∈
-      𝒮 (j.1.val * d) at hj
+  let e : ℕ := j.1.1 * d
+  have he : 0 < e := Nat.mul_pos j.1.2 hd
+  have hf : (j.2.1 : S) ∈ 𝒮 e := by
+    have hj : j.2.1 ∈ veroneseGrading 𝒮 d j.1.1 := j.2.2
+    change ((j.2.1 : veroneseSubring 𝒮 d) : S) ∈
+      𝒮 (j.1.1 * d) at hj
     simpa [e] using hj
   let i : (Proj.affineOpenCover 𝒮).I₀ :=
-    ⟨⟨e, he⟩, ⟨(j.2.val : S), hf⟩⟩
-  have hi : veronesePower 𝒮 d i.2.val i.2.property = j.2.val ^ d := by
+    ⟨⟨e, he⟩, ⟨(j.2.1 : S), hf⟩⟩
+  have hi : veronesePower 𝒮 d i.2.1 i.2.2 = j.2.1 ^ d := by
     apply Subtype.ext
     rfl
   calc
-    Proj.basicOpen (veroneseGrading 𝒮 d) j.2.val =
-        Proj.basicOpen (veroneseGrading 𝒮 d) (j.2.val ^ d) :=
-      (Proj.basicOpen_pow (veroneseGrading 𝒮 d) j.2.val d hd).symm
+    Proj.basicOpen (veroneseGrading 𝒮 d) j.2.1 =
+        Proj.basicOpen (veroneseGrading 𝒮 d) (j.2.1 ^ d) :=
+      (Proj.basicOpen_pow (veroneseGrading 𝒮 d) j.2.1 d hd).symm
     _ = Proj.basicOpen (veroneseGrading 𝒮 d)
-        (veronesePower 𝒮 d i.2.val i.2.property) := by rw [hi]
+        (veronesePower 𝒮 d i.2.1 i.2.2) := by rw [hi]
     _ ≤ ⨆ i : (Proj.affineOpenCover 𝒮).I₀,
         Proj.basicOpen (veroneseGrading 𝒮 d)
-          (veronesePower 𝒮 d i.2.val i.2.property) :=
+          (veronesePower 𝒮 d i.2.1 i.2.2) :=
       le_iSup (fun i : (Proj.affineOpenCover 𝒮).I₀ ↦
         Proj.basicOpen (veroneseGrading 𝒮 d)
-          (veronesePower 𝒮 d i.2.val i.2.property)) i
+          (veronesePower 𝒮 d i.2.1 i.2.2)) i
 
 /-- The charts of `Proj S ⟶ Proj S⁽ᵈ⁾` agree on overlaps: on `D₊(f) ∩ D₊(g) = D₊(fg)` both
 restrict to the chart of `fg`. -/
@@ -327,15 +327,15 @@ theorem veroneseChart_compatible (d : ℕ) [GradedRing (veroneseGrading 𝒮 d)]
   symm
   convert veroneseChart_comp_awayMap 𝒮 d hd g f (f * g) hk he hg hf
     (mul_comm f g) using 1
-  simp [Nat.add_comm]
+  all_goals simp [Nat.add_comm]
 
 /-- The canonical morphism `Proj S ⟶ Proj S⁽ᵈ⁾`, glued from the charts. -/
 public noncomputable def veroneseProjHom (d : ℕ) [GradedRing (veroneseGrading 𝒮 d)]
     (hd : 0 < d) :
     AlgebraicGeometry.Proj 𝒮 ⟶ AlgebraicGeometry.Proj (veroneseGrading 𝒮 d) :=
   (Proj.affineOpenCover 𝒮).openCover.glueMorphisms
-    (fun i ↦ veroneseChart 𝒮 d hd i.2.val i.1.pos i.2.property)
-    (fun i j ↦ veroneseChart_compatible 𝒮 d hd i.1.pos j.1.pos i.2.property j.2.property)
+    (fun i ↦ veroneseChart 𝒮 d hd i.2.1 i.1.2 i.2.2)
+    (fun i j ↦ veroneseChart_compatible 𝒮 d hd i.1.2 j.1.2 i.2.2 j.2.2)
 
 /-- The chart of `f` is the restriction of `veroneseProjHom` to the standard open `D₊(f)`. -/
 private theorem awayι_comp_veroneseProjHom_eq_chart (d : ℕ) [GradedRing (veroneseGrading 𝒮 d)]
@@ -354,23 +354,23 @@ public noncomputable def veroneseTargetOpenCover (d : ℕ)
     ((Proj.affineOpenCover 𝒮).I₀)
     (fun i ↦ Spec (.of (HomogeneousLocalization.Away
       (veroneseGrading 𝒮 d)
-      (veronesePower 𝒮 d i.2.val i.2.property))))
+      (veronesePower 𝒮 d i.2.1 i.2.2))))
     (fun i ↦ Proj.awayι (veroneseGrading 𝒮 d)
-      (veronesePower 𝒮 d i.2.val i.2.property)
-      (veronesePower_mem 𝒮 d i.2.val i.2.property) i.1.pos)
+      (veronesePower 𝒮 d i.2.1 i.2.2)
+      (veronesePower_mem 𝒮 d i.2.1 i.2.2) i.1.2)
     (by
       intro x
       have hx : x ∈ (⨆ i : (Proj.affineOpenCover 𝒮).I₀,
           Proj.basicOpen (veroneseGrading 𝒮 d)
-            (veronesePower 𝒮 d i.2.val i.2.property)) := by
+            (veronesePower 𝒮 d i.2.1 i.2.2)) := by
         rw [iSup_basicOpen_veronesePower_eq_top 𝒮 d hd]
         trivial
       obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp hx
-      let vf := veronesePower 𝒮 d i.2.val i.2.property
-      have hdeg : vf ∈ veroneseGrading 𝒮 d i.1.val :=
-        veronesePower_mem 𝒮 d i.2.val i.2.property
+      let vf := veronesePower 𝒮 d i.2.1 i.2.2
+      have hdeg : vf ∈ veroneseGrading 𝒮 d i.1.1 :=
+        veronesePower_mem 𝒮 d i.2.1 i.2.2
       have hrange : x ∈ (Proj.awayι (veroneseGrading 𝒮 d)
-          vf hdeg i.1.pos).opensRange := by
+          vf hdeg i.1.2).opensRange := by
         rwa [Proj.opensRange_awayι]
       obtain ⟨y, hy⟩ := Scheme.Hom.mem_opensRange.mp hrange
       exact ⟨i, y, hy⟩)
@@ -385,15 +385,15 @@ public noncomputable def veroneseTargetOpenCover (d : ℕ)
     (veroneseTargetOpenCover 𝒮 d hd).X i =
       Spec (.of (HomogeneousLocalization.Away
         (veroneseGrading 𝒮 d)
-        (veronesePower 𝒮 d i.2.val i.2.property))) := rfl
+        (veronesePower 𝒮 d i.2.1 i.2.2))) := rfl
 
 /-- The map of `veroneseTargetOpenCover` at `f` is the inclusion of `D₊(f ᵈ)`. -/
 @[simp] theorem veroneseTargetOpenCover_f (d : ℕ) [GradedRing (veroneseGrading 𝒮 d)]
     (hd : 0 < d) (i : (veroneseTargetOpenCover 𝒮 d hd).I₀) :
     (veroneseTargetOpenCover 𝒮 d hd).f i =
       Proj.awayι (veroneseGrading 𝒮 d)
-        (veronesePower 𝒮 d i.2.val i.2.property)
-        (veronesePower_mem 𝒮 d i.2.val i.2.property) i.1.pos := rfl
+        (veronesePower 𝒮 d i.2.1 i.2.2)
+        (veronesePower_mem 𝒮 d i.2.1 i.2.2) i.1.2 := rfl
 
 /-- The inverse charts agree on overlaps: on `D₊(f ᵈ) ∩ D₊(g ᵈ) = D₊((fg) ᵈ)` both restrict to
 the chart of `fg`. -/
@@ -440,10 +440,8 @@ public noncomputable def veroneseProjInv (d : ℕ) [GradedRing (veroneseGrading 
     AlgebraicGeometry.Proj (veroneseGrading 𝒮 d) ⟶ AlgebraicGeometry.Proj 𝒮 := by
   let U := veroneseTargetOpenCover 𝒮 d hd
   exact U.glueMorphisms
-    (fun i ↦ veroneseChartInv 𝒮 d hd i.2.val i.1.pos i.2.property)
-    (by
-      intro i j
-      exact veroneseChartInv_compatible 𝒮 d hd i.1.pos j.1.pos i.2.property j.2.property)
+    (fun i ↦ veroneseChartInv 𝒮 d hd i.2.1 i.1.2 i.2.2)
+    (by intro i j; exact veroneseChartInv_compatible 𝒮 d hd i.1.2 j.1.2 i.2.2 j.2.2)
 
 /-- The chart of `f` followed by `veroneseProjInv` is the inclusion of `D₊(f)` into `Proj S`. -/
 theorem veroneseChart_comp_veroneseProjInv (d : ℕ) [GradedRing (veroneseGrading 𝒮 d)] (hd : 0 < d)
@@ -456,9 +454,8 @@ theorem veroneseChart_comp_veroneseProjInv (d : ℕ) [GradedRing (veroneseGradin
       veroneseGrading 𝒮 d e := veronesePower_mem 𝒮 d f hf
   have hchart₀ : U.f i ≫ veroneseProjInv 𝒮 d hd =
       veroneseChartInv 𝒮 d hd f he hf :=
-    U.ι_glueMorphisms (fun j ↦ veroneseChartInv 𝒮 d hd j.2.val j.1.pos j.2.property)
-      (fun j k ↦
-          veroneseChartInv_compatible 𝒮 d hd j.1.pos k.1.pos j.2.property k.2.property) i
+    U.ι_glueMorphisms (fun j ↦ veroneseChartInv 𝒮 d hd j.2.1 j.1.2 j.2.2)
+      (fun j k ↦ veroneseChartInv_compatible 𝒮 d hd j.1.2 k.1.2 j.2.2 k.2.2) i
   have hX : U.X i = Spec (.of (HomogeneousLocalization.Away
       (veroneseGrading 𝒮 d)
       (veronesePower 𝒮 d f hf))) :=
@@ -487,7 +484,7 @@ theorem veroneseChart_comp_veroneseProjInv (d : ℕ) [GradedRing (veroneseGradin
     _ = Proj.awayι 𝒮 f hf he := by
       dsimp [veroneseChartInv]
       simp only [RingEquiv.toCommRingCatIso_hom]
-      change (Spec.map (CommRingCat.ofHom E.toRingHom) ≫
+      show (Spec.map (CommRingCat.ofHom E.toRingHom) ≫
           Spec.map (CommRingCat.ofHom E.symm.toRingHom)) ≫
           Proj.awayι 𝒮 f hf he = _
       rw [hspec]
@@ -525,7 +522,7 @@ theorem veroneseChartInv_comp_veroneseProjHom (d : ℕ) [GradedRing (veroneseGra
     rw [← Spec.map_comp, ← CommRingCat.ofHom_comp, hring]
     simp
   simp only [RingEquiv.toCommRingCatIso_hom]
-  change (Spec.map (CommRingCat.ofHom E.symm.toRingHom) ≫
+  show (Spec.map (CommRingCat.ofHom E.symm.toRingHom) ≫
       Spec.map (CommRingCat.ofHom E.toRingHom)) ≫
         Proj.awayι (veroneseGrading 𝒮 d)
           (veronesePower 𝒮 d f hf) hvf he = _
@@ -550,11 +547,11 @@ public noncomputable def veroneseProjIso (d : ℕ) (hd : 0 < d) :
       apply (Proj.affineOpenCover 𝒮).openCover.hom_ext
       intro i
       have hchart : (Proj.affineOpenCover 𝒮).openCover.f i ≫ veroneseProjHom 𝒮 d hd =
-          veroneseChart 𝒮 d hd i.2.val i.1.pos i.2.property :=
+          veroneseChart 𝒮 d hd i.2.1 i.1.2 i.2.2 :=
         (Proj.affineOpenCover 𝒮).openCover.ι_glueMorphisms _ _ i
-      have hinv : veroneseChart 𝒮 d hd i.2.val i.1.pos i.2.property ≫ veroneseProjInv 𝒮 d hd =
-          Proj.awayι 𝒮 i.2.val i.2.property i.1.pos :=
-        veroneseChart_comp_veroneseProjInv 𝒮 d hd i.2.val i.1.pos i.2.property
+      have hinv : veroneseChart 𝒮 d hd i.2.1 i.1.2 i.2.2 ≫ veroneseProjInv 𝒮 d hd =
+          Proj.awayι 𝒮 i.2.1 i.2.2 i.1.2 :=
+        veroneseChart_comp_veroneseProjInv 𝒮 d hd i.2.1 i.1.2 i.2.2
       exact (Category.assoc _ _ _).symm.trans
         ((congrArg (fun φ ↦ φ ≫ veroneseProjInv 𝒮 d hd) hchart).trans
           (hinv.trans
@@ -563,17 +560,14 @@ public noncomputable def veroneseProjIso (d : ℕ) (hd : 0 < d) :
       apply (veroneseTargetOpenCover 𝒮 d hd).hom_ext
       intro i
       have hchart : (veroneseTargetOpenCover 𝒮 d hd).f i ≫ veroneseProjInv 𝒮 d hd =
-          veroneseChartInv 𝒮 d hd i.2.val i.1.pos i.2.property :=
+          veroneseChartInv 𝒮 d hd i.2.1 i.1.2 i.2.2 :=
         (veroneseTargetOpenCover 𝒮 d hd).ι_glueMorphisms
-          (fun j ↦ veroneseChartInv 𝒮 d hd j.2.val j.1.pos j.2.property)
-          (fun j k ↦
-              veroneseChartInv_compatible 𝒮 d hd j.1.pos k.1.pos j.2.property
-              k.2.property) i
-      have hhom : veroneseChartInv 𝒮 d hd i.2.val i.1.pos i.2.property ≫
-          veroneseProjHom 𝒮 d hd =
-          Proj.awayι (veroneseGrading 𝒮 d) (veronesePower 𝒮 d i.2.val i.2.property)
-            (veronesePower_mem 𝒮 d i.2.val i.2.property) i.1.pos :=
-        veroneseChartInv_comp_veroneseProjHom 𝒮 d hd i.2.val i.1.pos i.2.property
+          (fun j ↦ veroneseChartInv 𝒮 d hd j.2.1 j.1.2 j.2.2)
+          (fun j k ↦ veroneseChartInv_compatible 𝒮 d hd j.1.2 k.1.2 j.2.2 k.2.2) i
+      have hhom : veroneseChartInv 𝒮 d hd i.2.1 i.1.2 i.2.2 ≫ veroneseProjHom 𝒮 d hd =
+          Proj.awayι (veroneseGrading 𝒮 d) (veronesePower 𝒮 d i.2.1 i.2.2)
+            (veronesePower_mem 𝒮 d i.2.1 i.2.2) i.1.2 :=
+        veroneseChartInv_comp_veroneseProjHom 𝒮 d hd i.2.1 i.1.2 i.2.2
       exact (Category.assoc _ _ _).symm.trans
         ((congrArg (fun φ ↦ φ ≫ veroneseProjHom 𝒮 d hd) hchart).trans
           (hhom.trans ((veroneseTargetOpenCover_f 𝒮 d hd i).symm.trans
@@ -589,7 +583,7 @@ theorem toSpec_basicOpenIsoSpec_inv_base (𝒜 : ℕ → σ) [GradedRing 𝒜]
   have h := congrArg (fun g ↦ g q) (CategoryTheory.Iso.inv_hom_id
     (Proj.basicOpenIsoSpec 𝒜 f hf hm))
   convert h using 1
-  rfl
+  all_goals rfl
 
 /-- A homogeneous element `a` of `S⁽ᵈ⁾` lies in the image under `veroneseChart` of a point `q` of
 `Spec S₍f₎` exactly when `a`, as an element of `S`, lies in the image of `q` in `Proj S`. -/
@@ -656,12 +650,12 @@ theorem mem_veroneseChart_base_iff (d : ℕ) [GradedRing (veroneseGrading 𝒮 d
     rwa [hzV, hzS]
   have hqmap : HomogeneousLocalization.mk zV ∈ q'.asIdeal ↔
       HomogeneousLocalization.mk zS ∈ q.asIdeal := by
-    change E (HomogeneousLocalization.mk zV) ∈ q.asIdeal ↔ _
+    show E (HomogeneousLocalization.mk zV) ∈ q.asIdeal ↔ _
     rw [hmk]
   have htarget : HomogeneousLocalization.mk zV ∈
       ((ProjectiveSpectrum.Proj.toSpec
         (veroneseGrading 𝒮 d) vf).base y).asIdeal ↔
-        a ^ e ∈ y.val.asHomogeneousIdeal :=
+        a ^ e ∈ y.1.asHomogeneousIdeal :=
     ProjectiveSpectrum.Proj.mk_mem_toSpec_base_apply
       (veroneseGrading 𝒮 d) y zV
   have hsource : HomogeneousLocalization.mk zS ∈ q.asIdeal ↔
@@ -669,17 +663,17 @@ theorem mem_veroneseChart_base_iff (d : ℕ) [GradedRing (veroneseGrading 𝒮 d
     have h := ProjectiveSpectrum.Proj.mk_mem_toSpec_base_apply 𝒮
       ((Proj.basicOpenIsoSpec 𝒮 f hf he).inv.base q) zS
     rwa [toSpec_basicOpenIsoSpec_inv_base 𝒮 f hf he q] at h
-  have hpTarget : a ^ e ∈ y.val.asHomogeneousIdeal ↔
-      a ∈ y.val.asHomogeneousIdeal :=
-    y.val.isPrime.pow_mem_iff_mem e he
+  have hpTarget : a ^ e ∈ y.1.asHomogeneousIdeal ↔
+      a ∈ y.1.asHomogeneousIdeal :=
+    y.1.isPrime.pow_mem_iff_mem e he
   have hpSource : (a : S) ^ e ∈ ((Proj.awayι 𝒮 f hf he).base q).asHomogeneousIdeal ↔
       (a : S) ∈ ((Proj.awayι 𝒮 f hf he).base q).asHomogeneousIdeal :=
     ((Proj.awayι 𝒮 f hf he).base q).isPrime.pow_mem_iff_mem e he
   have htarget' : HomogeneousLocalization.mk zV ∈ q'.asIdeal ↔
-      a ^ e ∈ y.val.asHomogeneousIdeal := by
+      a ^ e ∈ y.1.asHomogeneousIdeal := by
     simpa [hcoord] using htarget
   rw [hpoint]
-  change a ∈ y.val.asHomogeneousIdeal ↔
+  show a ∈ y.1.asHomogeneousIdeal ↔
     (a : S) ∈ ((Proj.awayι 𝒮 f hf he).base q).asHomogeneousIdeal
   exact hpTarget.symm.trans (htarget'.symm.trans (hqmap.trans (hsource.trans hpSource)))
 
@@ -737,7 +731,7 @@ public theorem veroneseProjIso_mem_iff (d : ℕ) (hd : 0 < d)
     let y := (veroneseProjIso 𝒮 d hd).hom.base x
     let I := y.asHomogeneousIdeal.toIdeal
     let J := x.asHomogeneousIdeal.toIdeal
-    change (f : veroneseSubring 𝒮 d) ∈ I ↔ (f : S) ∈ J
+    show (f : veroneseSubring 𝒮 d) ∈ I ↔ (f : S) ∈ J
     have hI := Ideal.IsHomogeneous.mem_iff (veroneseGrading 𝒮 d)
       y.asHomogeneousIdeal.isHomogeneous (x := (f : veroneseSubring 𝒮 d))
     have hJ := Ideal.IsHomogeneous.mem_iff 𝒮 x.asHomogeneousIdeal.isHomogeneous
@@ -745,16 +739,16 @@ public theorem veroneseProjIso_mem_iff (d : ℕ) (hd : 0 < d)
     let C := (Proj.affineOpenCover 𝒮).openCover
     let i : C.I₀ := C.idx x
     obtain ⟨q, hq⟩ := C.covers x
-    let g : S := i.2.val
-    let e : ℕ := i.1.val
-    let hg : g ∈ 𝒮 e := i.2.property
-    let he : 0 < e := i.1.pos
+    let g : S := i.2.1
+    let e : ℕ := i.1.1
+    let hg : g ∈ 𝒮 e := i.2.2
+    let he : 0 < e := i.1.2
     have hfi : C.f i = Proj.awayι 𝒮 g hg he := rfl
     have hchart := awayι_comp_veroneseProjHom_eq_chart 𝒮 d hd g he hg
     have hpoint : y = (veroneseChart 𝒮 d hd g he hg).base q := by
       have h := congrArg (fun φ ↦ φ.base q) hchart
       change (veroneseProjHom 𝒮 d hd).base ((Proj.awayι 𝒮 g hg he).base q) = _ at h
-      change (veroneseProjHom 𝒮 d hd).base x = _
+      show (veroneseProjHom 𝒮 d hd).base x = _
       rwa [← hq]
     have hsourcePoint : (Proj.awayι 𝒮 g hg he).base q = x := by
       rwa [← hfi]
@@ -811,12 +805,12 @@ public theorem veroneseProjIso_basicOpen (d : ℕ) (hd : 0 < d)
   by
     let : GradedRing (veroneseGrading 𝒮 d) := veroneseGradingGradedRing 𝒮 d hd
     ext x
-    change veronesePower 𝒮 d f hf ∉
+    show veronesePower 𝒮 d f hf ∉
         ((veroneseProjIso 𝒮 d hd).hom.base x).asHomogeneousIdeal ↔
       f ∉ x.asHomogeneousIdeal
     rw [veroneseProjIso_mem_iff 𝒮 d hd x
       (veronesePower 𝒮 d f hf)]
-    change f ^ d ∉ x.asHomogeneousIdeal ↔ f ∉ x.asHomogeneousIdeal
+    show f ^ d ∉ x.asHomogeneousIdeal ↔ f ∉ x.asHomogeneousIdeal
     exact not_congr (x.isPrime.pow_mem_iff_mem d hd)
 
 /-- On a standard open, the sheaf map of the canonical scheme isomorphism is the
@@ -847,7 +841,7 @@ public theorem veroneseProjIso_awayToSection (d : ℕ) (hd : 0 < d)
     let hres := (veroneseProjIso 𝒮 d hd).hom.resLE Ut Us hpre
     have hAwaySquare : Proj.awayι 𝒮 f hf he ≫ (veroneseProjIso 𝒮 d hd).hom =
         Spec.map (CommRingCat.ofHom E.toRingHom) ≫ isoT.inv ≫ Ut.ι := by
-      change Proj.awayι 𝒮 f hf he ≫ veroneseProjHom 𝒮 d hd = _
+      show Proj.awayι 𝒮 f hf he ≫ veroneseProjHom 𝒮 d hd = _
       rw [awayι_comp_veroneseProjHom_eq_chart]
       rfl
     have hresSquare : isoS.inv ≫ hres =

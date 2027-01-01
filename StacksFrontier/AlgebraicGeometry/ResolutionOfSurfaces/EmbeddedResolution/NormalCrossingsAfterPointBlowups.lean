@@ -163,7 +163,7 @@ private theorem coe_support_componentIdeal {W : Scheme.{u}} (D : W.IdealSheafDat
     ((componentIdeal D C).support : Set W) = D.subschemeι '' (C : Set D.subscheme) := by
   have hCclosed : IsClosed (D.subschemeι '' (C : Set D.subscheme)) :=
     D.subschemeι.isClosedEmbedding.isClosedMap _
-      (isClosed_of_mem_irreducibleComponents _ C.property)
+      (isClosed_of_mem_irreducibleComponents _ C.2)
   rw [componentIdeal, Scheme.IdealSheafData.coe_support_vanishingIdeal]
   exact hCclosed.closure_eq
 
@@ -174,7 +174,7 @@ private theorem isIntegral_componentIdeal {W : Scheme.{u}} (D : W.IdealSheafData
     IsIntegral (componentIdeal D C).subscheme := by
   have hirr : IsIrreducible (Set.range (componentIdeal D C).subschemeι) := by
     rw [(componentIdeal D C).range_subschemeι, coe_support_componentIdeal D C]
-    exact C.property.1.image D.subschemeι.base D.subschemeι.continuous.continuousOn
+    exact C.2.1.image D.subschemeι.base D.subschemeι.continuous.continuousOn
   have : IrreducibleSpace (componentIdeal D C).subscheme :=
     Scheme.IdealSheafData.irreducibleSpace_subscheme W _ hirr
   have : IsReduced (componentIdeal D C).subscheme := by
@@ -189,10 +189,10 @@ private theorem subschemeι_genericPoint_componentIdeal {W : Scheme.{u}} (D : W.
     letI := isIntegral_componentIdeal D C
     (componentIdeal D C).subschemeι
         (_root_.genericPoint (componentIdeal D C).subscheme) =
-      D.subschemeι C.property.1.genericPoint := by
+      D.subschemeι C.2.1.genericPoint := by
   have := isIntegral_componentIdeal D C
-  have hη : IsGenericPoint C.property.1.genericPoint (C : Set D.subscheme) :=
-    C.property.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents _ C.property)
+  have hη : IsGenericPoint C.2.1.genericPoint (C : Set D.subscheme) :=
+    C.2.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents _ C.2)
   have h₁ : IsGenericPoint
       ((componentIdeal D C).subschemeι
         (_root_.genericPoint (componentIdeal D C).subscheme))
@@ -202,7 +202,7 @@ private theorem subschemeι_genericPoint_componentIdeal {W : Scheme.{u}} (D : W.
       (componentIdeal D C).subschemeι.isClosedEmbedding.closure_image_eq,
       genericPoint_closure, Set.image_univ, (componentIdeal D C).range_subschemeι]
     exact coe_support_componentIdeal D C
-  have h₂ : IsGenericPoint (D.subschemeι C.property.1.genericPoint)
+  have h₂ : IsGenericPoint (D.subschemeι C.2.1.genericPoint)
       (D.subschemeι '' (C : Set D.subscheme)) := by
     refine isGenericPoint_def.mpr ?_
     rw [← Set.image_singleton, D.subschemeι.isClosedEmbedding.closure_image_eq]
@@ -214,13 +214,12 @@ codimension one. -/
 private theorem codimension_closureSingleton_genericPoint_eq_one {W : Scheme.{u}}
     [IsLocallyNoetherian W] (D : W.IdealSheafData) (hD : IsEffectiveCartierDivisor D)
     (C : irreducibleComponents D.subscheme) :
-    codimension (IrreducibleCloseds.closureSingleton
-        (D.subschemeι C.property.1.genericPoint)) = 1 := by
-  have hη : IsGenericPoint C.property.1.genericPoint (C : Set D.subscheme) :=
-    C.property.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents _ C.property)
+    codimension (IrreducibleCloseds.closureSingleton (D.subschemeι C.2.1.genericPoint)) = 1 := by
+  have hη : IsGenericPoint C.2.1.genericPoint (C : Set D.subscheme) :=
+    C.2.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents _ C.2)
   exact_mod_cast codimension_closureSingleton_eq_of_ringKrullDim_stalk (n := 1) _ (by
     simpa using ringKrullDim_stalk_eq_one_of_isEffectiveCartierDivisor D hD
-      C.property.1.genericPoint ⟨C, hη⟩)
+      C.2.1.genericPoint ⟨C, hη⟩)
 
 /-- Every irreducible component of an effective Cartier divisor on a scheme whose local rings are
 regular is itself an effective Cartier divisor: it is integral of codimension one, and a regular
@@ -287,7 +286,7 @@ public theorem isStrictNormalCrossingsDivisor_of_componentsInNormalPosition {W :
       refine ⟨fun y => ?_⟩
       rw [← Set.mem_empty_iff_false, ← hempty]
       exact hmem y
-    exact ⟨fun y => hno.elim y, fun C => hno.elim C.property.1.nonempty.choose⟩
+    exact ⟨fun y => hno.elim y, fun C => hno.elim C.2.1.nonempty.choose⟩
 
 /-! ### Embedded resolution -/
 

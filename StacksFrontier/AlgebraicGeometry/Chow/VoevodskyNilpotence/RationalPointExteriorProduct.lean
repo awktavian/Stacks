@@ -82,7 +82,7 @@ theorem cycleAssociatedToClosedSubscheme_section_apply_self {Y : Scheme.{u}}
     (g : Y ⟶ (fieldChowSituation k).S) [LocallyOfFiniteType g]
     (p : (fieldChowSituation k).S ⟶ Y) (hp : p ≫ g = 𝟙 _) [IsClosedImmersion p]
     (s : (fieldChowSituation k).S) :
-    (cycleAssociatedToClosedSubscheme (fieldChowSituation k) g p 0).val (p s) = 1 := by
+    (cycleAssociatedToClosedSubscheme (fieldChowSituation k) g p 0).1 (p s) = 1 := by
   obtain rfl : s = genericPoint (fieldChowSituation k).S := Subsingleton.elim _ _
   exact cycleAssociatedToClosedSubscheme_isIntegral_apply_genericPoint _ g p 0
     (relativeDimension_section_eq_zero k g p hp _)
@@ -92,7 +92,7 @@ theorem cycleAssociatedToClosedSubscheme_section_apply_of_ne {Y : Scheme.{u}}
     (g : Y ⟶ (fieldChowSituation k).S) [LocallyOfFiniteType g]
     (p : (fieldChowSituation k).S ⟶ Y) [IsClosedImmersion p]
     (s : (fieldChowSituation k).S) (j : ℤ) {y : Y} (hy : y ≠ p s) :
-    (cycleAssociatedToClosedSubscheme (fieldChowSituation k) g p j).val y = 0 := by
+    (cycleAssociatedToClosedSubscheme (fieldChowSituation k) g p j).1 y = 0 := by
   obtain rfl : s = genericPoint (fieldChowSituation k).S := Subsingleton.elim _ _
   exact cycleAssociatedToClosedSubscheme_isIntegral_apply_of_ne _ g p j hy
 
@@ -166,7 +166,7 @@ theorem exteriorProduct_cycleAssociatedToClosedSubscheme_section {X Y : Scheme.{
   · obtain ⟨h1, h2⟩ := hz
     rw [h1, h2, cycleAssociatedToClosedSubscheme_section_apply_self k g p hp,
       cycleAssociatedToClosedSubscheme_section_apply_self k f q hq, one_mul, one_mul]
-    change closedSubschemeCycleCoeff _ _ _ _ z = closedSubschemeCycleCoeff _ _ _ _ z
+    show closedSubschemeCycleCoeff _ _ _ _ z = closedSubschemeCycleCoeff _ _ _ _ z
     have hI := exteriorProductIdeal_section_eq_ker k g f p hp q hq s₀
     let c := IsClosedImmersion.lift r (exteriorProductIdeal g f (p s₀) (q s₀)).subschemeι
       (by rw [hI, Scheme.IdealSheafData.ker_subschemeι])
@@ -265,7 +265,7 @@ theorem chowExteriorProduct_sum_tmul_rationalPointChowClass_sub {X Y : Scheme.{u
     apply rationalPointChowClass_congr
     simp only [Fin.snocEquiv, Equiv.coe_fn_mk, Fin.init_snoc, Fin.snoc_last]
   rw [e true, e false]
-  simp only [Fin.snocEquiv, Equiv.coe_fn_mk, boolSign_snoc, Bool.cond_true, Bool.cond_false,
+  simp only [Fin.snocEquiv, Equiv.coe_fn_mk, boolSign_snoc, cond_true, cond_false,
     mul_neg, mul_one, neg_smul, smul_sub]
   abel
 

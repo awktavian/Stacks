@@ -54,9 +54,8 @@ namespace AlgebraicGeometry
 private theorem exists_pos_mul_degree_pullback (k : Type u) [Field k]
     {C Y : Scheme.{u}} (f : C ⟶ Spec (.of k)) [IsProper f] [IsIntegral C]
     (hdim : topologicalKrullDim C ≤ 1) (g : C ⟶ Y) (L : Y.Modules)
-    [SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L]
-    [SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.property
-        ((Scheme.Modules.pullback g).obj L)]
+    [SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.2 ((Scheme.Modules.pullback g).obj L)]
     (hL : Scheme.Modules.IsAmple Y L) :
     ∃ n : ℕ, 0 < n ∧ 0 ≤ (n : ℤ) * invertibleCurveDegree k f hdim
         ((Scheme.Modules.pullback g).obj L) ∧
@@ -64,12 +63,11 @@ private theorem exists_pos_mul_degree_pullback (k : Type u) [Field k]
         0 < (n : ℤ) * invertibleCurveDegree k f hdim ((Scheme.Modules.pullback g).obj L)) := by
   obtain ⟨x⟩ : Nonempty C := inferInstance
   obtain ⟨n, hn, s, hgx, haff⟩ := hL.exists_affine_nonvanishingLocus (g x)
-  let Ln :=
-    Stacks.SheafOfModules.Invertible.tensorPower Y.presheaf Y.ringCatSheaf.property L (n : ℤ)
+  let Ln := Stacks.SheafOfModules.Invertible.tensorPower Y.presheaf Y.ringCatSheaf.2 L (n : ℤ)
   have hLn : Stacks.SheafOfModules.IsInvertible Y.presheaf
       (structureSheafRing Y.toRingedSpace).property Ln :=
     Scheme.Modules.isInvertible_tensorPower Y L n
-  let : SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.property
+  let : SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.2
       ((Scheme.Modules.pullback g).obj Ln) :=
     Stacks.Modules.isInvertible_pullback g _
   have hx : x ∈ g ⁻¹ᵁ Stacks.SheafOfModules.nonvanishingOpen (X := Y.toRingedSpace) Ln s := hgx
@@ -107,13 +105,13 @@ nonnegative ([Stacks, Tag 0B40]). -/
 theorem invertibleCurveDegree_pullback_nonneg_of_isAmple (k : Type u) [Field k]
     {C Y : Scheme.{u}} (f : C ⟶ Spec (.of k)) [IsProper f] [IsIntegral C]
     (hdim : topologicalKrullDim C ≤ 1) (g : C ⟶ Y) (L : Y.Modules)
-    [SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L]
+    [SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L]
     (hL : Scheme.Modules.IsAmple Y L) :
-    letI : SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.property
+    letI : SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.2
         ((Scheme.Modules.pullback g).obj L) :=
       Stacks.Modules.isInvertible_pullback g _
     0 ≤ invertibleCurveDegree k f hdim ((Scheme.Modules.pullback g).obj L) := by
-  let : SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.property
+  let : SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.2
       ((Scheme.Modules.pullback g).obj L) :=
     Stacks.Modules.isInvertible_pullback g _
   obtain ⟨n, hn, h0, -⟩ := exists_pos_mul_degree_pullback k f hdim g L hL
@@ -142,13 +140,13 @@ somewhere and `n · deg(g^*L) > 0` ([Stacks, Tag 0B40]). -/
 theorem invertibleCurveDegree_pullback_pos_of_isAmple_of_isAffineHom (k : Type u) [Field k]
     {C Y : Scheme.{u}} (f : C ⟶ Spec (.of k)) [IsProper f] [IsIntegral C]
     (hdim : topologicalKrullDim C = 1) (g : C ⟶ Y) [IsAffineHom g] (L : Y.Modules)
-    [SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L]
+    [SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L]
     (hL : Scheme.Modules.IsAmple Y L) :
-    letI : SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.property
+    letI : SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.2
         ((Scheme.Modules.pullback g).obj L) :=
       Stacks.Modules.isInvertible_pullback g _
     0 < invertibleCurveDegree k f hdim.le ((Scheme.Modules.pullback g).obj L) := by
-  let : SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.property
+  let : SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.2
       ((Scheme.Modules.pullback g).obj L) :=
     Stacks.Modules.isInvertible_pullback g _
   obtain ⟨n, hn, -, h0⟩ := exists_pos_mul_degree_pullback k f hdim.le g L hL
@@ -168,7 +166,7 @@ theorem not_isRationalTail_of_isAmple_dualizingSheafOverField (k : Type u) [Fiel
     (X : Scheme.{u}) [X.Over (Spec (.of k))] [IsProper (X ↘ Spec (.of k))]
     [IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ (X ↘ Spec (.of k)).appTop)] [IsReduced X]
     (hdim : topologicalKrullDim X = 1)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
       (Stacks.Duality.dualizingSheafOverField (X ↘ Spec (.of k)))]
     (hL : Scheme.Modules.IsAmple X (Stacks.Duality.dualizingSheafOverField (X ↘ Spec (.of k))))
     (C : X.IdealSheafData) [IsIntegral C.subscheme]
@@ -177,7 +175,7 @@ theorem not_isRationalTail_of_isAmple_dualizingSheafOverField (k : Type u) [Fiel
       haveI : IsProper C.subscheme.toSpecΓ :=
         Stacks.AlgebraicGeometry.ProperGeomConnected.isProper_toSpecΓ
           (C.subschemeι ≫ (X ↘ Spec (.of k)))
-      SheafOfModules.IsInvertible C.subscheme.presheaf C.subscheme.ringCatSheaf.property
+      SheafOfModules.IsInvertible C.subscheme.presheaf C.subscheme.ringCatSheaf.2
         (Stacks.Duality.dualizingSheafOverField C.subscheme.toSpecΓ)) :
     ¬ IsRationalTail k X C := by
   intro hC
@@ -190,7 +188,7 @@ theorem not_isRationalTail_of_isAmple_dualizingSheafOverField (k : Type u) [Fiel
     TopologicalSpace.Equidimensional.of_preirreducibleSpace C.subscheme
   obtain ⟨a, b, w, hS⟩ := (Stacks.Curves.dualizingSheafOverField_closedSubcurve_of_isInvertible
     (X ↘ Spec (.of k)) hXeq hdim C hCeq hCdim).2.2.2.2.2.2.2.2.1
-  let : SheafOfModules.IsInvertible C.subscheme.presheaf C.subscheme.ringCatSheaf.property
+  let : SheafOfModules.IsInvertible C.subscheme.presheaf C.subscheme.ringCatSheaf.2
       ((Scheme.Modules.pullback C.subschemeι).obj
         (Stacks.Duality.dualizingSheafOverField (X ↘ Spec (.of k)))) :=
     Stacks.Modules.isInvertible_pullback C.subschemeι _
@@ -205,7 +203,7 @@ theorem not_isRationalTail_of_isAmple_dualizingSheafOverField (k : Type u) [Fiel
     infer_instance
   have hf : C.subscheme.toSpecΓ ≫ Spec.map (CommRingCat.ofHom (algebraMap k Γ(C.subscheme, ⊤))) =
       fC := by
-    change C.subscheme.toSpecΓ ≫ Spec.map ((Scheme.ΓSpecIso (.of k)).inv ≫ fC.appTop) = fC
+    show C.subscheme.toSpecΓ ≫ Spec.map ((Scheme.ΓSpecIso (.of k)).inv ≫ fC.appTop) = fC
     rw [Spec.map_comp, ← Category.assoc, ← Scheme.toSpecΓ_naturality]
     simp
   have hneg := invertibleCurveDegree_eq_neg_of_isRationalTail hdim hC Γ(C.subscheme, ⊤)

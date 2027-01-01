@@ -52,6 +52,8 @@ open scoped Stacks.GradedLocalization
 
 universe u
 
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+attribute [local instance_reducible] ProjectiveSpectrum.top
 attribute [local instance] Stacks.RelativeProj.Situation.sectionModuleDecomposition
 
 namespace Stacks.RelativeProj.Situation
@@ -63,7 +65,7 @@ each point of its source.** The neighbourhood is the preimage of the chart over 
 the base whose chart contains the image of the point. -/
 public theorem exists_chart_factorization (h : T ⟶ relativeProj s) (t : T) :
     ∃ (W : s.base.affineOpens) (V : T.Opens)
-      (g : (V : Scheme.{u}) ⟶ AlgebraicGeometry.Proj (s.sectionRingGrading W.val)),
+      (g : (V : Scheme.{u}) ⟶ AlgebraicGeometry.Proj (s.sectionRingGrading W.1)),
       t ∈ V ∧ V.ι ≫ h = g ≫ relativeProjChart s W :=
   Scheme.Modules.exists_factorization_of_iSup_opensRange_eq_top (relativeProjChart s)
     (iSup_opensRange_relativeProjChart s) h t
@@ -72,7 +74,7 @@ public theorem exists_chart_factorization (h : T ⟶ relativeProj s) (t : T) :
 factoring through a chart.** If `h : T ⟶ Proj_S(𝒜)` factors as `g ≫ chart W`, then `h^*𝒪(n)` is
 `g^*` of the absolute twisting sheaf `𝒪(n)` of `Proj 𝒜(W)`. -/
 public def twistSheafPullbackChartIso (s : Situation.{u}) (n : ℤ) (W : s.base.affineOpens)
-    (g : T ⟶ AlgebraicGeometry.Proj (s.sectionRingGrading W.val)) {h : T ⟶ relativeProj s}
+    (g : T ⟶ AlgebraicGeometry.Proj (s.sectionRingGrading W.1)) {h : T ⟶ relativeProj s}
     (hfac : h = g ≫ relativeProjChart s W) :
     (Scheme.Modules.pullback h).obj (twistSheaf s n)
       ≅ (Scheme.Modules.pullback g).obj (twistChart s n W) :=
@@ -90,7 +92,7 @@ classifying `h`. This isomorphism is the second factor of the comparison `ℳ̃_
 property (1) of Tag 01O7 on a chart datum,
 `Stacks.AlgebraicGeometry.RelativeProjQuadrupleTilde.ChartDatum.iso`. -/
 public def moduleSheafPullbackChartIso (W : s.base.affineOpens)
-    (g : T ⟶ AlgebraicGeometry.Proj (s.sectionRingGrading W.val)) {h : T ⟶ relativeProj s}
+    (g : T ⟶ AlgebraicGeometry.Proj (s.sectionRingGrading W.1)) {h : T ⟶ relativeProj s}
     (hfac : h = g ≫ relativeProjChart s W) :
     (Scheme.Modules.pullback h).obj (moduleSheaf ℳ)
       ≅ (Scheme.Modules.pullback g).obj (moduleChart ℳ W) :=

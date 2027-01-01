@@ -5,7 +5,8 @@ public import StacksFrontier.Algebra.Homology.DerivedCategory.AcyclicObjects
 public import StacksFrontier.AlgebraicGeometry.AffineVanishing.Basic
 public import StacksFrontier.AlgebraicGeometry.AmplePowers.ModuleStalk
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.ArtinSchreierSequence.AdditiveSheaf
-public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.ArtinSchreierSequence.ConstantCoefficientVanishing
+public import
+  StacksFrontier.AlgebraicGeometry.EtaleCohomology.ArtinSchreierSequence.ConstantCoefficientVanishing
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.ArtinSchreierSequence.ConstantKernel
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.ArtinSchreierSequence.FrobeniusComparisonUnconditional
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.HenselianPairRestriction
@@ -89,9 +90,9 @@ public theorem finite_fixedPoints_of_addEquiv {p : ℕ} [Fact p.Prime] (k : Type
   have := fixedPoints_finiteDimensional_of_frobenius_semilinear p k W F hF
   have : Finite (AddMonoidHom.ker (F - AddMonoidHom.id W)) := Module.finite_of_finite (ZMod p)
   refine Finite.of_injective (fun v : {v : V // Φ v = v} =>
-    (⟨E.symm v.val, ?_⟩ : AddMonoidHom.ker (F - AddMonoidHom.id W)))
+    (⟨E.symm v.1, ?_⟩ : AddMonoidHom.ker (F - AddMonoidHom.id W)))
     fun a b hab => Subtype.ext (E.symm.injective (congrArg Subtype.val hab))
-  simp [F, v.property]
+  simp [F, v.2]
 
 variable {p : ℕ} (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
   (hX : (p : Γ(X, ⊤)) = 0)

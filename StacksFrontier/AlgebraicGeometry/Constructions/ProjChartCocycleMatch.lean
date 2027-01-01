@@ -139,6 +139,10 @@ section Proj
 variable {σ : Type w} {A : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClass σ A]
   (𝒜 : ℕ → σ) [GradedRing 𝒜] {d : ℕ} {Y : Scheme.{u}}
 
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+  Stacks.SheafOfModules.TensorSheafification.structureSheaf
+attribute [local instance_reducible] ProjectiveSpectrum.top
+
 /-- `𝒪(d)` on `Proj 𝒜`, read as a module on the scheme. The twisting sheaf has to be read at this
 spelling for the scalar action on its sections to be found; see the implementation notes of
 `StacksFrontier/AlgebraicGeometry/TwistPullbackRatio/Basic.lean`. -/
@@ -163,20 +167,20 @@ theorem resTop_degreeSection_eq_smul {p q : A} (hp : p ∈ 𝒜 d) (hq : q ∈ �
   refine Subtype.ext (funext fun x => ?_)
   have hdeg : ∀ (r : A) (hr : r ∈ 𝒜 d),
       (resTop (twistDeg 𝒜 (d := d)) (degreeSection 𝒜 d ⟨r, hr⟩)
-        (AlgebraicGeometry.Proj.basicOpen 𝒜 q)).val x = Localization.mk r 1 :=
+        (AlgebraicGeometry.Proj.basicOpen 𝒜 q)).1 x = Localization.mk r 1 :=
     fun r hr => degreeSection_apply 𝒜 d ⟨r, hr⟩ _
   have hR : ((AlgebraicGeometry.Proj.awayToSection 𝒜 q).hom
           (Away.mk 𝒜 hq 1 p (by simpa using hp)) •
         resTop (twistDeg 𝒜 (d := d)) (degreeSection 𝒜 d ⟨q, hq⟩)
-          (AlgebraicGeometry.Proj.basicOpen 𝒜 q)).val x =
+          (AlgebraicGeometry.Proj.basicOpen 𝒜 q)).1 x =
       HomogeneousLocalization.val
           (((AlgebraicGeometry.Proj.awayToSection 𝒜 q).hom
-            (Away.mk 𝒜 hq 1 p (by simpa using hp))).val x) *
+            (Away.mk 𝒜 hq 1 p (by simpa using hp))).1 x) *
         (resTop (twistDeg 𝒜 (d := d)) (degreeSection 𝒜 d ⟨q, hq⟩)
-          (AlgebraicGeometry.Proj.basicOpen 𝒜 q)).val x := rfl
+          (AlgebraicGeometry.Proj.basicOpen 𝒜 q)).1 x := rfl
   have hval : HomogeneousLocalization.val
       (((AlgebraicGeometry.Proj.awayToSection 𝒜 q).hom
-        (Away.mk 𝒜 hq 1 p (by simpa using hp))).val x) =
+        (Away.mk 𝒜 hq 1 p (by simpa using hp))).1 x) =
       Localization.mk p ⟨q ^ 1, _⟩ := rfl
   rw [hdeg p hp, hR, hval, hdeg q hq, Localization.mk_mul]
   exact Localization.mk_eq_mk_iff.mpr (Localization.r_of_eq (by simp; ring))
@@ -206,7 +210,7 @@ theorem resTop_pullbackDegreeSection_eq_smul (φ : Y ⟶ (degreeOpen 𝒜 d).toS
     resTop (pullbackTwist 𝒜 φ (d : ℤ)) (pullbackDegreeSection 𝒜 φ i) V
       = (toProj 𝒜 φ).appLE (AlgebraicGeometry.Proj.basicOpen 𝒜 (j : A)) V hV
           ((AlgebraicGeometry.Proj.awayToSection 𝒜 (j : A)).hom
-            (Away.mk 𝒜 j.property 1 (i : A) (by simp)))
+            (Away.mk 𝒜 j.2 1 (i : A) (by simp)))
         • resTop (pullbackTwist 𝒜 φ (d : ℤ)) (pullbackDegreeSection 𝒜 φ j) V := by
   have key : ∀ e : 𝒜 d, resTop (pullbackTwist 𝒜 φ (d : ℤ)) (pullbackDegreeSection 𝒜 φ e) V
       = pullbackSectionHom (toProj 𝒜 φ) (twistingSheaf 𝒜 (d : ℤ))
@@ -217,7 +221,7 @@ theorem resTop_pullbackDegreeSection_eq_smul (φ : Y ⟶ (degreeOpen 𝒜 d).toS
     exact (pullbackSectionHom_map (toProj 𝒜 φ) (twistingSheaf 𝒜 (d : ℤ)) ⊤
       (AlgebraicGeometry.Proj.basicOpen 𝒜 (j : A)) le_top V hV (by simp)
       (degreeSection 𝒜 d e)).symm
-  rw [key i, key j, resTop_degreeSection_eq_smul 𝒜 i.property j.property]
+  rw [key i, key j, resTop_degreeSection_eq_smul 𝒜 i.2 j.2]
   exact pullbackSectionHom_smul _ _ _ _ _ _ _
 
 end Proj
@@ -244,14 +248,14 @@ theorem lift_mk_one_eq_ratio (ψ : VeroneseSections 𝒜 d L) (hd : 0 < d) {f g 
       = ψ.ratio hg hV 1 (ψ.pow hf 1) := by
   have hfd : f ∈ 𝒜 (1 * d) := by simpa using hf
   rw [(ψ.homogeneousRatios hg hV).lift_mk hd 1 f (by simpa using hf) ⟨f, hfd⟩ rfl]
-  change ψ.ratio hg hV 1 (ψ.toFun 1 ⟨f, hfd⟩) = _
+  show ψ.ratio hg hV 1 (ψ.toFun 1 ⟨f, hfd⟩) = _
   rw [ψ.toFun_eq_pow hf 1 ⟨f, hfd⟩ (pow_one f).symm]
 
 variable (ψ : VeroneseSections 𝒜 d L) (hd : 0 < d)
   {φ : Y ⟶ (degreeOpen 𝒜 d).toScheme} {W : 𝒜 d → Y.Opens}
-  (hWle : ∀ g : 𝒜 d, W g ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow g.property 1))
+  (hWle : ∀ g : 𝒜 d, W g ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow g.2 1))
   (hcover : ⨆ g : 𝒜 d, W g = ⊤)
-  (hglue : ∀ g : 𝒜 d, (W g).ι ≫ φ = ψ.toDegreeOpen g.property (hWle g) hd)
+  (hglue : ∀ g : 𝒜 d, (W g).ι ≫ φ = ψ.toDegreeOpen g.2 (hWle g) hd)
 
 include hglue
 
@@ -259,10 +263,10 @@ include hglue
 `Proj 𝒜`, which is what
 `Stacks.AlgebraicGeometry.ProjChartGluing.appLE_awayToSection` consumes. -/
 theorem ι_comp_toProj (g : 𝒜 d) :
-    (W g).ι ≫ toProj 𝒜 φ = (ψ.homogeneousRatios g.property (hWle g)).chartToProj hd := by
+    (W g).ι ≫ toProj 𝒜 φ = (ψ.homogeneousRatios g.2 (hWle g)).chartToProj hd := by
   rw [show (W g).ι ≫ toProj 𝒜 φ = ((W g).ι ≫ φ) ≫ (degreeOpen 𝒜 d).ι from
     (Category.assoc _ _ _).symm, hglue g]
-  exact (ψ.homogeneousRatios g.property (hWle g)).toProj_toDegreeOpen hd
+  exact (ψ.homogeneousRatios g.2 (hWle g)).toProj_toDegreeOpen hd
 
 include hcover
 
@@ -281,11 +285,11 @@ theorem appLE_awayToSection_eq_ratio (i j : 𝒜 d) :
     (toProj 𝒜 φ).appLE (AlgebraicGeometry.Proj.basicOpen 𝒜 (j : A)) (W j)
         (le_preimage_basicOpen 𝒜 ψ hd hWle hcover hglue j)
         ((AlgebraicGeometry.Proj.awayToSection 𝒜 (j : A)).hom
-          (Away.mk 𝒜 j.property 1 (i : A) (by simp)))
-      = ψ.ratio j.property (hWle j) 1 (ψ.pow i.property 1) := by
-  rw [ProjChartGluing.appLE_awayToSection (ψ.homogeneousRatios j.property (hWle j)) hd
+          (Away.mk 𝒜 j.2 1 (i : A) (by simp)))
+      = ψ.ratio j.2 (hWle j) 1 (ψ.pow i.2 1) := by
+  rw [ProjChartGluing.appLE_awayToSection (ψ.homogeneousRatios j.2 (hWle j)) hd
     (ι_comp_toProj 𝒜 ψ hd hWle hglue j) (le_preimage_basicOpen 𝒜 ψ hd hWle hcover hglue j)]
-  exact lift_mk_one_eq_ratio 𝒜 ψ hd i.property j.property (hWle j)
+  exact lift_mk_one_eq_ratio 𝒜 ψ hd i.2 j.2 (hWle j)
 
 /-- **The matching condition `hmatch` of [Stacks, Tag 01N8].** The pulled-back degree-`d`
 sections `m f` and the sections `ψ(f)` have the same transition functions on the covering `W`: on
@@ -303,13 +307,13 @@ The condition is proved over the whole of `W j`, not merely over `W i ⊓ W j`; 
 implementation notes of `ProjChartAlphaGluing.lean` for why the stronger form is needed, and the
 notes above for why it is available. -/
 theorem matching_pullbackDegreeSection :
-    Matching (pullbackDegreeSection 𝒜 φ) (fun g : 𝒜 d => ψ.pow g.property 1) W := by
+    Matching (pullbackDegreeSection 𝒜 φ) (fun g : 𝒜 d => ψ.pow g.2 1) W := by
   intro i j
-  refine ⟨ψ.ratio j.property (hWle j) 1 (ψ.pow i.property 1), ?_, ?_⟩
+  refine ⟨ψ.ratio j.2 (hWle j) 1 (ψ.pow i.2 1), ?_, ?_⟩
   · rw [resTop_pullbackDegreeSection_eq_smul 𝒜 φ i j
       (le_preimage_basicOpen 𝒜 ψ hd hWle hcover hglue j),
       appLE_awayToSection_eq_ratio 𝒜 ψ hd hWle hcover hglue i j]
-  · exact ψ.resTop_eq_ratio_smul j.property (hWle j) 1 (ψ.pow i.property 1)
+  · exact ψ.resTop_eq_ratio_smul j.2 (hWle j) 1 (ψ.pow i.2 1)
 
 end Match
 
@@ -329,7 +333,7 @@ hypothesis discharged: `Stacks.AlgebraicGeometry.ProjChartAlphaInstance.alpha` a
 `Stacks.AlgebraicGeometry.ProjChartCocycle.glued`, whose `hglue` is `ι_glued` and whose `hmatch`
 is `matching_pullbackDegreeSection`. -/
 def alphaGlued (ψ : VeroneseSections 𝒜 d L) (hd : 0 < d) {W : 𝒜 d → Y.Opens}
-    (hWle : ∀ g : 𝒜 d, W g ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow g.property 1))
+    (hWle : ∀ g : 𝒜 d, W g ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow g.2 1))
     (hcover : ⨆ g : 𝒜 d, W g = ⊤) :
     pullbackTwist 𝒜 (glued 𝒜 ψ hd hWle hcover) (d : ℤ) ≅ natTensorPow L 1 :=
   alpha 𝒜 hd ψ hWle hcover (ι_glued 𝒜 ψ hd hWle hcover)
@@ -338,10 +342,10 @@ def alphaGlued (ψ : VeroneseSections 𝒜 d L) (hd : 0 < d) {W : 𝒜 d → Y.O
 /-- **The normalisation of `α`** for the glued morphism: it carries the pullback of the degree-`d`
 section of `f` to `ψ(f)`, for every `f ∈ 𝒜 d`. -/
 theorem alphaGlued_hom_app_top (ψ : VeroneseSections 𝒜 d L) (hd : 0 < d) {W : 𝒜 d → Y.Opens}
-    (hWle : ∀ g : 𝒜 d, W g ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow g.property 1))
+    (hWle : ∀ g : 𝒜 d, W g ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow g.2 1))
     (hcover : ⨆ g : 𝒜 d, W g = ⊤) (f : 𝒜 d) :
     (alphaGlued 𝒜 ψ hd hWle hcover).hom.app ⊤
-        (pullbackDegreeSection 𝒜 (glued 𝒜 ψ hd hWle hcover) f) = ψ.pow f.property 1 :=
+        (pullbackDegreeSection 𝒜 (glued 𝒜 ψ hd hWle hcover) f) = ψ.pow f.2 1 :=
   alpha_hom_app_top 𝒜 hd ψ hWle hcover (ι_glued 𝒜 ψ hd hWle hcover) _ f
 
 end Alpha

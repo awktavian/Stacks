@@ -109,7 +109,7 @@ theorem awayMk_eq_chartAwayMap_mul {b : R} (hb : b ∈ I) {m : ℕ} {c : reesAlg
         (((reesGradingZeroEquiv I b : reesGrading I 0) : reesAlgebra I) *
           ((reesGradingEquivPow I (m + 1) ⟨γ, hγ⟩ : reesGrading I (m + 1)) : reesAlgebra I)) := by
     refine Subtype.ext ?_
-    simp only [Subalgebra.coe_mul, one_mul, SubmonoidClass.coe_pow,
+    simp only [Subalgebra.coe_mul, OneMemClass.coe_one, one_mul, SubmonoidClass.coe_pow,
       coe_reesDegOne, coe_coe_reesGradingZeroEquiv, coe_reesGradingEquivPow, hcγ, monomial_pow,
       C_mul_monomial, monomial_mul_monomial]
     rw [show m + 1 + m = m + (m + 1) by omega]
@@ -149,16 +149,16 @@ theorem ker_awayMap_reesGradedToAssociatedGraded {b : R} (hb : b ∈ I) :
       apply HomogeneousLocalization.val_injective
       rw [Away.val_mk, Away.val_mk, Localization.mk_eq_mk_iff]
       refine Localization.r_of_eq ?_
-      change reesDegOne I hb ^ (k + n) * a = reesDegOne I hb ^ n * (reesDegOne I hb ^ k * a)
+      show reesDegOne I hb ^ (k + n) * a = reesDegOne I hb ^ n * (reesDegOne I hb ^ k * a)
       rw [pow_add]
       ring
     rw [hsame, awayMk_eq_chartAwayMap_mul I hb hc hγ (coe_eq_monomial I hcm)
-      (by simp)]
+      (by simpa using (reesGradingEquivPow I (k + n + 1) ⟨_, hγ⟩).2)]
     exact Ideal.mul_mem_right _ _ (Ideal.mem_span_singleton_self _)
   · rintro _ rfl
     have hb0 : ((reesGradingZeroEquiv I b : reesGrading I 0) : reesAlgebra I)
         ∈ reesGrading I (0 • 1) := by
-      simp
+      simpa using (reesGradingZeroEquiv I b).2
     have hmk : chartAwayMap I hb b = Away.mk (reesGrading I) hf 0
         ((reesGradingZeroEquiv I b : reesGrading I 0) : reesAlgebra I) hb0 := by
       apply HomogeneousLocalization.val_injective
@@ -168,10 +168,10 @@ theorem ker_awayMap_reesGradedToAssociatedGraded {b : R} (hb : b ∈ I) :
     refine (Stacks.AlgebraicGeometry.HomogeneousAwayMap.awayMk_mem_ker_awayMap_iff
       (reesGradedToAssociatedGraded I) hf 0 _ hb0).2 ⟨0, ?_⟩
     rw [pow_zero, one_mul, RingHom.mem_ker]
-    change reesToAssociatedGraded I
+    show reesToAssociatedGraded I
       ((reesGradingZeroEquiv I b : reesGrading I 0) : reesAlgebra I) = 0
     refine (reesToAssociatedGraded_eq_zero_iff_of_mem I
-      (reesGradingZeroEquiv I b).property).2 ?_
+      (reesGradingZeroEquiv I b).2).2 ?_
     rwa [coe_coe_reesGradingZeroEquiv, coeff_C_zero, pow_one]
 
 /-! ### The blowup morphism on a chart -/
@@ -289,13 +289,13 @@ theorem ker_projectivizedNormalConeToBlowUpSpec
       (J.ideal ⟨⊤, isAffineOpen_top _⟩) = I) :
     (projectivizedNormalConeToBlowUpSpec I).ker = J.comap (toSpec I) := by
   refine Scheme.IdealSheafData.ext_of_iSup_eq_top
-    (fun b : I => (⟨Proj.basicOpen (reesGrading I) (reesDegOne I b.property),
-      Proj.isAffineOpen_basicOpen (reesGrading I) (reesDegOne I b.property)
-        (reesDegOne_mem_reesGrading I b.property) one_pos⟩ : (blowUpSpec I).affineOpens))
+    (fun b : I => (⟨Proj.basicOpen (reesGrading I) (reesDegOne I b.2),
+      Proj.isAffineOpen_basicOpen (reesGrading I) (reesDegOne I b.2)
+        (reesDegOne_mem_reesGrading I b.2) one_pos⟩ : (blowUpSpec I).affineOpens))
     (iSup_basicOpen_reesDegOne_eq_top I) fun b => ?_
-  rw [Scheme.Hom.ker_apply, ker_app_projectivizedNormalConeToBlowUpSpec I b.property,
+  rw [Scheme.Hom.ker_apply, ker_app_projectivizedNormalConeToBlowUpSpec I b.2,
     Stacks.IdealSheaf.ideal_comap_appLE J (toSpec I) ⟨⊤, isAffineOpen_top _⟩ _ le_top,
-    map_appLE_toSpec_basicOpen_reesDegOne I b.property, hJ, map_ideal_chartAwayMap]
+    map_appLE_toSpec_basicOpen_reesDegOne I b.2, hJ, map_ideal_chartAwayMap]
 
 /-- The ideal sheaf of the closed immersion `Spec (R/I) ⟶ Spec R` has `I` for its ideal of
 global sections. -/

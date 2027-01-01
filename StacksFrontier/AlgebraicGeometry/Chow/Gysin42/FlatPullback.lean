@@ -79,8 +79,8 @@ commuting squares of cycle groups and of Chow groups — are
   `StacksFrontier.AlgebraicGeometry.Chow.FlatPullback.GeneralRationalEquivalence`, proved
   unconditionally and carrying the `@[stacks 02S1]` attribute. That file imports this one, which is
   the only reason the hypothesis is threaded here; it is substituted in
-  `StacksFrontier.AlgebraicGeometry.Chow.Gysin42.FlatPullbackDischarge`. For an **open immersion**
-  in relative dimension zero the attribute sits on it in two further places:
+  `StacksFrontier.AlgebraicGeometry.Chow.Gysin42.FlatPullbackDischarge`. For an **open immersion** in
+  relative dimension zero the attribute sits on it in two further places:
   `Stacks.Chow.flatPullbackFactorsThroughRationalEquivalence_of_opensι` in
   `StacksFrontier.AlgebraicGeometry.Chow.FlatPullback.OpenImmersionRationalEquivalence` for the
   inclusion of an open, and
@@ -193,7 +193,7 @@ the cycle at `f x'`, times the multiplicity `Stacks.Chow.flatPullbackWeight`. -/
 def flatPullbackCoeff (C : ChowSituation.{u}) {X' X : Scheme.{u}} (sX' : X' ⟶ C.S)
     [LocallyOfFiniteType sX'] (sX : X ⟶ C.S) [LocallyOfFiniteType sX] (f : X' ⟶ X) (r : ℕ)
     (k : ℤ) (c : CycleGroup C sX k) (x' : X') : ℤ :=
-  c.val (f.base x') * flatPullbackWeight C sX' f (k + (r : ℤ)) x'
+  c.1 (f.base x') * flatPullbackWeight C sX' f (k + (r : ℤ)) x'
 
 /-- The coefficient function of a flat pullback is locally finitely supported: around a point
 `x'` of `X'` only finitely many components of `c` pass through `f x'`, and each of them
@@ -204,25 +204,25 @@ theorem flatPullbackCoeff_locallyFiniteSupport (C : ChowSituation.{u}) {X' X : S
     (_hf : AlgebraicGeometry.RelativeDimension f r) (k : ℤ) (c : CycleGroup C sX k) :
     LocallyFiniteSupport (flatPullbackCoeff C sX' sX f r k c) := by
   classical
-  let csupp : Set X := Function.support c.val.toFun
+  let csupp : Set X := Function.support c.1.toFun
   have hcsupp : LocallyFinite (fun y : csupp ↦ ({(y : X)} : Set X)) :=
-    (Function.locallyFinsupp.locallyFiniteSupport c.val).locallyFinite_support
+    (Function.locallyFinsupp.locallyFiniteSupport c.1).locallyFinite_support
   intro x'
   obtain ⟨V, hV, hVfinite⟩ := hcsupp (f.base x')
   let finiteI : Finset csupp := hVfinite.toFinset
   let a (y : csupp) (z : X') : ℤ :=
     closedSubschemeCycleCoeff C sX'
       (((Scheme.IdealSheafData.vanishingIdeal
-        (Closeds.closure ({(y.val : X)} : Set X))).comap f).subschemeι) (k + (r : ℤ)) z
+        (Closeds.closure ({(y.1 : X)} : Set X))).comap f).subschemeι) (k + (r : ℤ)) z
   have ha : ∀ y ∈ finiteI, LocallyFiniteSupport (a y) := fun y _ ↦
     closedSubschemeCycleCoeff_locallyFiniteSupport C sX'
       (((Scheme.IdealSheafData.vanishingIdeal
-        (Closeds.closure ({(y.val : X)} : Set X))).comap f).subschemeι) (k + (r : ℤ))
+        (Closeds.closure ({(y.1 : X)} : Set X))).comap f).subschemeι) (k + (r : ℤ))
   obtain ⟨W, hW, hWfinite⟩ := locallyFiniteSupport_finset_union finiteI a ha x'
   refine ⟨f.base ⁻¹' V ∩ W, Filter.inter_mem (f.continuous.continuousAt hV) hW, ?_⟩
   refine hWfinite.subset ?_
   intro z hz
-  have hprod : c.val (f.base z) ≠ 0 ∧ flatPullbackWeight C sX' f (k + (r : ℤ)) z ≠ 0 :=
+  have hprod : c.1 (f.base z) ≠ 0 ∧ flatPullbackWeight C sX' f (k + (r : ℤ)) z ≠ 0 :=
     mul_ne_zero_iff.1 (by simpa [flatPullbackCoeff] using Function.mem_support.1 hz.2)
   let y : csupp := ⟨f.base z, Function.mem_support.2 hprod.1⟩
   have hzunion : ∃ j ∈ finiteI, a j z ≠ 0 :=
@@ -286,8 +286,8 @@ theorem flatPullback_apply (C : ChowSituation.{u}) {X' X : Scheme.{u}} (sX' : X'
     [LocallyOfFiniteType sX'] (sX : X ⟶ C.S) [LocallyOfFiniteType sX] (f : X' ⟶ X)
     [LocallyOfFiniteType f] [Flat f] (hbase : f ≫ sX = sX') (r : ℕ)
     (hf : AlgebraicGeometry.RelativeDimension f r) (k : ℤ) (c : CycleGroup C sX k) (x' : X') :
-    (flatPullback C sX' sX f hbase r hf k c).val x' =
-      c.val (f.base x') * flatPullbackWeight C sX' f (k + (r : ℤ)) x' :=
+    (flatPullback C sX' sX f hbase r hf k c).1 x' =
+      c.1 (f.base x') * flatPullbackWeight C sX' f (k + (r : ℤ)) x' :=
   rfl
 
 /-! ### Flat pullback on Chow groups -/
@@ -346,7 +346,7 @@ delta-dimensions. Stacks 0B71 needs one such transport, because the flat pullbac
 degree `(k+r) + 1`. -/
 theorem val_cycleGroup_cast (C : ChowSituation.{u}) {X : Scheme.{u}} (q : X ⟶ C.S)
     [LocallyOfFiniteType q] {j j' : ℤ} (h : j = j') (α : CycleGroup C q j) :
-    (h ▸ α : CycleGroup C q j').val = α.val := by
+    (h ▸ α : CycleGroup C q j').1 = α.1 := by
   subst h
   rfl
 
@@ -393,10 +393,10 @@ def GysinCompatibleWithFlatPullback : Prop :=
           flatPullbackWeight C (f ≫ p) f (k + 1 + (r : ℤ)) x' *
             (gysinComponentCycleAt C (f ≫ p) (k + (r : ℤ))
               ((Scheme.Modules.pullback f).obj L)
-              (AlgebraicGeometry.pullbackGlobalSections f L s) chern' x').val y' =
+              (AlgebraicGeometry.pullbackGlobalSections f L s) chern' x').1 y' =
         (flatPullback C ((pullbackZeroScheme f L s).subschemeι ≫ (f ≫ p))
           ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) g hbase r hg k
-          (gysinComponentCycleAt C p k L s chern x)).val y'
+          (gysinComponentCycleAt C p k L s chern x)).1 y'
 
 /-! ### Stacks 0B71 -/
 
@@ -424,55 +424,55 @@ theorem flatPullback_gysinRule_extendCycleGroup
   set β := flatPullback C (f ≫ p) p f rfl r hf (k + 1) α with hβ
   set R' := gysinRule C (f ≫ p) (k + (r : ℤ)) ((Scheme.Modules.pullback f).obj L)
     (AlgebraicGeometry.pullbackGlobalSections f L s) chern' with hR'
-  set G : X' → ℤ := fun x' ↦ β.val x' *
+  set G : X' → ℤ := fun x' ↦ β.1 x' *
     (gysinComponentCycleAt C (f ≫ p) (k + (r : ℤ)) ((Scheme.Modules.pullback f).obj L)
-      (AlgebraicGeometry.pullbackGlobalSections f L s) chern' x').val y' with hG
+      (AlgebraicGeometry.pullbackGlobalSections f L s) chern' x').1 y' with hG
   -- only the components of the pulled-back cycle passing through `y'` contribute
   have hGfin : (Function.support G).Finite := by
-    refine (finite_support_inter_generalizations β.val.locallyFiniteSupport
+    refine (finite_support_inter_generalizations β.1.locallyFiniteSupport
       (isCompact_singleton (x := (pullbackZeroScheme f L s).subschemeι.base y'))).subset ?_
     intro x' hx'
-    replace hx' : β.val x' * R'.toComponentRule.cycle x' y' ≠ 0 := hx'
+    replace hx' : β.1 x' * R'.toComponentRule.cycle x' y' ≠ 0 := hx'
     exact ⟨⟨_, rfl, R'.toComponentRule.mem_closure_of_apply_ne_zero x' y'
       (right_ne_zero_of_mul hx')⟩, left_ne_zero_of_mul hx'⟩
   -- the left hand side, reindexed over the fibres of `f`
-  have hLHS : (R'.extendCycleGroup (hcast ▸ β)).val y' =
+  have hLHS : (R'.extendCycleGroup (hcast ▸ β)).1 y' =
       ∑ᶠ x : X, ∑ᶠ x' ∈ f.base ⁻¹' {x}, G x' := by
     rw [finsum_finsum_mem_fiber f.base G hGfin,
-      show (R'.extendCycleGroup (hcast ▸ β)).val y' =
-        R'.toComponentRule.extendCoeff (hcast ▸ β : CycleGroup C (f ≫ p) _).val y' from rfl,
+      show (R'.extendCycleGroup (hcast ▸ β)).1 y' =
+        R'.toComponentRule.extendCoeff (hcast ▸ β : CycleGroup C (f ≫ p) _).1 y' from rfl,
       val_cycleGroup_cast C (f ≫ p) hcast β]
     rfl
   -- the right hand side, as a locally finite sum over the points of `X`
   have hRHS : (flatPullback C ((pullbackZeroScheme f L s).subschemeι ≫ (f ≫ p))
       ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) g hbase r hg k
-      ((gysinRule C p k L s chern).extendCycleGroup α)).val y' =
-      ∑ᶠ x : X, α.val x *
+      ((gysinRule C p k L s chern).extendCycleGroup α)).1 y' =
+      ∑ᶠ x : X, α.1 x *
         (flatPullback C ((pullbackZeroScheme f L s).subschemeι ≫ (f ≫ p))
           ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) g hbase r hg k
-          (gysinComponentCycleAt C p k L s chern x)).val y' := by
+          (gysinComponentCycleAt C p k L s chern x)).1 y' := by
     rw [flatPullback_apply,
-      show ((gysinRule C p k L s chern).extendCycleGroup α).val (g.base y') =
-        ∑ᶠ x : X, α.val x * (gysinComponentCycleAt C p k L s chern x).val (g.base y') from rfl,
+      show ((gysinRule C p k L s chern).extendCycleGroup α).1 (g.base y') =
+        ∑ᶠ x : X, α.1 x * (gysinComponentCycleAt C p k L s chern x).1 (g.base y') from rfl,
       finsum_mul]
     exact finsum_congr fun x ↦ by rw [flatPullback_apply]; ring
   rw [hLHS, hRHS]
   refine finsum_congr fun x ↦ ?_
   -- the coefficient at a point of the fibre over `x`
-  have hGval : ∀ x' : X', f.base x' = x → G x' = α.val x *
+  have hGval : ∀ x' : X', f.base x' = x → G x' = α.1 x *
       (flatPullbackWeight C (f ≫ p) f (k + 1 + (r : ℤ)) x' *
         (gysinComponentCycleAt C (f ≫ p) (k + (r : ℤ)) ((Scheme.Modules.pullback f).obj L)
-          (AlgebraicGeometry.pullbackGlobalSections f L s) chern' x').val y') := by
+          (AlgebraicGeometry.pullbackGlobalSections f L s) chern' x').1 y') := by
     intro x' hx'
-    have h1 : β.val x' = α.val x * flatPullbackWeight C (f ≫ p) f (k + 1 + (r : ℤ)) x' := by
+    have h1 : β.1 x' = α.1 x * flatPullbackWeight C (f ≫ p) f (k + 1 + (r : ℤ)) x' := by
       rw [hβ, flatPullback_apply, hx']
     simp only [hG]
     rw [h1, mul_assoc]
-  by_cases hx : α.val x = 0
+  by_cases hx : α.1 x = 0
   · rw [hx, zero_mul]
     exact finsum_mem_eq_zero_of_forall_eq_zero fun x' hx' ↦ by
       rw [hGval x' hx', hx, zero_mul]
-  · rw [← hcomp x ((mem_cyclesOfDimension_iff_forall_point C p (k + 1) α.val).1 α.property x hx) y',
+  · rw [← hcomp x ((mem_cyclesOfDimension_iff_forall_point C p (k + 1) α.1).1 α.2 x hx) y',
       mul_finsum_mem]
     exact finsum_mem_congr rfl fun x' hx' ↦ hGval x' hx'
 
@@ -502,7 +502,7 @@ theorem gysinHomomorphism_flatPullback
       flatPullbackChow C ((pullbackZeroScheme f L s).subschemeι ≫ (f ≫ p))
         ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) g hbase r hg k hfac
         (gysinHomomorphism C p k L s chern α) := by
-  change QuotientAddGroup.mk ((gysinRule C (f ≫ p) (k + (r : ℤ))
+  show QuotientAddGroup.mk ((gysinRule C (f ≫ p) (k + (r : ℤ))
     ((Scheme.Modules.pullback f).obj L)
     (AlgebraicGeometry.pullbackGlobalSections f L s) chern').extendCycleGroup
       (hcast ▸ flatPullback C (f ≫ p) p f rfl r hf (k + 1) α)) = _

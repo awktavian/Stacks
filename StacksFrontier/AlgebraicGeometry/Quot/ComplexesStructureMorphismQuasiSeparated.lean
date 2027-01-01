@@ -63,18 +63,18 @@ variable {𝒮 : Type u₁} [Category.{v₁} 𝒮] {𝒳 : Type u₂} [Category.
 /-- The image of an object of the fibre of `p'` over `U` under a functor `F` with
 `F ⋙ p = p'`, as an object of the fibre of `p` over `U`. -/
 abbrev fiberImageOfComp (x : p'.Fiber U) : p.Fiber U :=
-  ⟨F.obj x.val, (Functor.congr_obj hF x.val).trans x.property⟩
+  ⟨F.obj x.1, (Functor.congr_obj hF x.1).trans x.2⟩
 
 /-- **The images of the chosen cartesian lifts.** For a functor `F` with `F ⋙ p = p'` into a
 category fibred in groupoids, the images under `F` of the chosen cartesian lifts of `x` form a
 system of cartesian lifts of the image of `x`. -/
 def imageLiftSystem [p'.IsFibered] (hp : p.IsFiberedInGroupoids) (x : p'.Fiber U) :
     Functor.CartesianLiftSystem p (fiberImageOfComp F hF x) where
-  obj f := F.obj (Functor.pullbackFiber p' x f.hom).val
-  hom f := F.map (Functor.IsPreFibered.pullbackMap x.property f.hom)
+  obj f := F.obj (Functor.pullbackFiber p' x f.hom).1
+  hom f := F.map (Functor.IsPreFibered.pullbackMap x.2 f.hom)
   isStronglyCartesian f :=
     haveI := (isHomLift_map_iff_of_comp_eq hF f.hom
-      (Functor.IsPreFibered.pullbackMap x.property f.hom)).2 inferInstance
+      (Functor.IsPreFibered.pullbackMap x.2 f.hom)).2 inferInstance
     hp.isStronglyCartesian_homLift _ _
   trans h := F.map (Functor.pullbackFiberMap p' x h)
   trans_isHomLift h := (isHomLift_map_iff_of_comp_eq hF _ _).2 inferInstance
@@ -99,8 +99,8 @@ image of the morphism attached to the section. -/
 theorem morPresheafEquiv_morPresheafEquivOfFullyFaithful (x y : p'.Fiber U) (f : Over U)
     (m : Functor.pullbackFiber p' x f.hom ⟶ Functor.pullbackFiber p' y f.hom) :
     ((imageLiftSystem F hF hp x).morPresheafEquiv (fiberImageOfComp F hF y) f
-        (morPresheafEquivOfFullyFaithful F hF hp x y f m)).val =
-      F.map ((C1590Private.chosenLiftSystem p' x).morPresheafEquiv y f m).val :=
+        (morPresheafEquivOfFullyFaithful F hF hp x y f m)).1 =
+      F.map ((C1590Private.chosenLiftSystem p' x).morPresheafEquiv y f m).1 :=
   congrArg Subtype.val (Equiv.apply_symm_apply _ _)
 
 /-- `AlgebraicGeometry.Stack.morPresheafEquivOfFullyFaithful` commutes with the restriction maps
@@ -158,24 +158,23 @@ presentation over `T` for two objects `(T, E)`, `(T, E')` over one test scheme: 
 universe lifts, an algebraic space over `U` which is quasi-compact and quasi-separated. -/
 theorem exists_isomPresheaf_qcqs_smallModel_of_isom (D : ComplexesSituation B S hS)
     (h : Stack.IsAlgebraicStack.{u, w} B S hS (complexesBasedCategory D))
-    (hIsom : ∀ (A : ComplexesObject D) (E' : derivedModules B S hS (D.space A.T)),
-      D.IsRelativelyPerfect A.T E' → D.HasNoNegativeFibreExt A.T E' →
+    (hIsom : ∀ (A : ComplexesObject D) (E' : derivedModules B S hS (D.space A.T))
+      (h₁ : D.IsRelativelyPerfect A.T E') (h₂ : D.HasNoNegativeFibreExt A.T E'),
       IsFinitePresentationAlgebraicSpaceOver ((schemeSpaceFunctor B S hS).obj A.T.left)
         (relativeDerivedIsomFunctor (D.projection A.T) A.E E')) :
     letI : (complexesAlgebraicStack D h).val.val.p.IsFibered :=
       (complexesAlgebraicStack D h).val.isFiberedInGroupoids.isFibered
     ∀ (U : BigFppfOver B S hS) (x x' : (complexesAlgebraicStack D h).val.val.p.Fiber U),
-      (∃ φ : (complexesStructureMorphism D h).hom.hom.obj x.val ⟶
-          (complexesStructureMorphism D h).hom.hom.obj x'.val,
+      (∃ φ : (complexesStructureMorphism D h).hom.hom.obj x.1 ⟶
+          (complexesStructureMorphism D h).hom.hom.obj x'.1,
         (baseAlgebraicStack.{u, w} D.Y).val.val.p.IsHomLift (𝟙 U) φ) →
-      ∃ (G : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-        (hG : IsAlgebraicSpace B U.left.obj U.left.property G),
+      ∃ (G : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+        (hG : IsAlgebraicSpace B U.left.1 U.left.2 G),
         Nonempty (G ⋙ uliftFunctor.{u, u} ≅
           ((Over.iteratedSliceBackward U).op ⋙
             (complexesAlgebraicStack D h).val.val.p.isomPresheaf x x') ⋙ uliftFunctor.{u, u}) ∧
         quasiCompactQuasiSeparated B S hS (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
-              ⟨G, hG⟩)) := by
+          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨G, hG⟩)) := by
   let : (complexesAlgebraicStack D h).val.val.p.IsFibered :=
     (complexesAlgebraicStack D h).val.isFiberedInGroupoids.isFibered
   let : (complexesCFG D).val.p.IsFibered := (complexesCFG D).isFiberedInGroupoids.isFibered
@@ -186,9 +185,9 @@ theorem exists_isomPresheaf_qcqs_smallModel_of_isom (D : ComplexesSituation B S 
   have := Gc.faithful
   have := E.full
   have := E.faithful
-  let ψ : (complexesToBase D).obj (E.F.obj x.val) ⟶ (complexesToBase D).obj (E.F.obj x'.val) :=
-    Gc.F.preimage (φ : Gc.F.obj ((complexesToBase D).obj (E.F.obj x.val)) ⟶
-      Gc.F.obj ((complexesToBase D).obj (E.F.obj x'.val)))
+  let ψ : (complexesToBase D).obj (E.F.obj x.1) ⟶ (complexesToBase D).obj (E.F.obj x'.1) :=
+    Gc.F.preimage (φ : Gc.F.obj ((complexesToBase D).obj (E.F.obj x.1)) ⟶
+      Gc.F.obj ((complexesToBase D).obj (E.F.obj x'.1)))
   have hm : Gc.F.map ψ = φ := Gc.F.map_preimage _
   have hψ : (baseCFG D.Y).val.p.IsHomLift (𝟙 U) ψ :=
     (Gc.isHomLift_map_iff (𝟙 U) ψ).1 (cast (congrArg (fun k =>
@@ -211,8 +210,8 @@ is an algebraic space of finite presentation over `T` for any two objects `(T, E
 `Complexes_{X/B}` over one test scheme `T ⟶ B`. -/
 theorem isQuasiSeparated_complexesStructureMorphism_of_isom (D : ComplexesSituation B S hS)
     (h : Stack.IsAlgebraicStack.{u, w} B S hS (complexesBasedCategory D))
-    (hIsom : ∀ (A : ComplexesObject D) (E' : derivedModules B S hS (D.space A.T)),
-      D.IsRelativelyPerfect A.T E' → D.HasNoNegativeFibreExt A.T E' →
+    (hIsom : ∀ (A : ComplexesObject D) (E' : derivedModules B S hS (D.space A.T))
+      (h₁ : D.IsRelativelyPerfect A.T E') (h₂ : D.HasNoNegativeFibreExt A.T E'),
       IsFinitePresentationAlgebraicSpaceOver ((schemeSpaceFunctor B S hS).obj A.T.left)
         (relativeDerivedIsomFunctor (D.projection A.T) A.E E')) :
     Stack.AlgebraicStacks.IsQuasiSeparated B S hS (complexesStructureMorphism D h) := by

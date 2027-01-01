@@ -33,9 +33,6 @@ This is the affine case of the descent of perfect objects along a limit of algeb
 * [Stacks Project, Tag 0BC7](https://stacks.math.columbia.edu/tag/0BC7)
 -/
 
-attribute [local instance]
-  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleModelHom
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite

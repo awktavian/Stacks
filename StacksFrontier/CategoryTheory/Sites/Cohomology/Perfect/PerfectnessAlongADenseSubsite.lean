@@ -89,25 +89,17 @@ instance isEquivalence_denseSubsiteModuleRestriction :
     (Y.denseSubsiteModuleRestriction J v).IsEquivalence :=
   (Y.denseSubsiteModulesEquiv J v).isEquivalence_functor
 
-omit [∀ W : 𝒞, ((Over.post (X := W) v).sheafPushforwardContinuous AddCommGrpCat.{w} (J.over W)
-    (Y.J.over (v.obj W))).IsEquivalence] in
 /-- Restriction of sheaves of modules to a dense subsite is an additive functor. -/
-theorem additive_denseSubsiteModuleRestriction :
+instance additive_denseSubsiteModuleRestriction :
     (Y.denseSubsiteModuleRestriction J v).Additive :=
   Functor.additive_of_preserves_binary_products _
 
-attribute [local instance] AlgebraicGeometry.RingedSite.additive_denseSubsiteModuleRestriction
-
-omit [∀ W : 𝒞, ((Over.post (X := W) v).sheafPushforwardContinuous AddCommGrpCat.{w} (J.over W)
-    (Y.J.over (v.obj W))).IsEquivalence] in
 /-- The inverse of the Comparison Lemma for sheaves of modules is an additive functor. -/
-theorem additive_denseSubsiteModulesEquiv_inverse :
+instance additive_denseSubsiteModulesEquiv_inverse :
     (Y.denseSubsiteModulesEquiv J v).inverse.Additive :=
   have : (Y.denseSubsiteModulesEquiv J v).functor.Additive :=
     (inferInstance : (Y.denseSubsiteModuleRestriction J v).Additive)
   inferInstance
-
-attribute [local instance] AlgebraicGeometry.RingedSite.additive_denseSubsiteModulesEquiv_inverse
 
 /-- The slice of the Comparison Lemma: restriction of sheaves of modules over `v W` to the slice
 dense subsite `Over W ⥤ Over (v W)`. -/
@@ -132,13 +124,10 @@ instance isEquivalence_sliceModuleRestriction (W : 𝒞) :
     (Y.sliceModuleRestriction J v W).IsEquivalence :=
   (Y.sliceModulesEquiv J v W).isEquivalence_functor
 
-omit [(v.sheafPushforwardContinuous AddCommGrpCat.{w} J Y.J).IsEquivalence] in
 /-- Restriction of sheaves of modules to the slice dense subsite is an additive functor. -/
-theorem additive_sliceModuleRestriction (W : 𝒞) :
+instance additive_sliceModuleRestriction (W : 𝒞) :
     (Y.sliceModuleRestriction J v W).Additive :=
   Functor.additive_of_preserves_binary_products _
-
-attribute [local instance] AlgebraicGeometry.RingedSite.additive_sliceModuleRestriction
 
 /-- Restriction to a dense subsite carries the unit module to the unit module. -/
 def sliceModuleRestrictionUnitIso (W : 𝒞) :
@@ -198,12 +187,6 @@ theorem isPerfect_mapDerivedCategory_moduleRestrictionEquivalence_inverse
           Functor.rightUnitor _)) E hE
 
 end DenseSubsite
-
-attribute [local instance] AlgebraicGeometry.RingedSite.additive_denseSubsiteModuleRestriction
-
-attribute [local instance] AlgebraicGeometry.RingedSite.additive_denseSubsiteModulesEquiv_inverse
-
-attribute [local instance] AlgebraicGeometry.RingedSite.additive_sliceModuleRestriction
 
 section RestrictScalars
 

@@ -114,6 +114,7 @@ private theorem exactAt_map_projectiveResolution_of_isZero_leftDerived
   rw [HomologicalComplex.exactAt_iff_isZero_homology]
   exact h.of_iso (P.isoLeftDerivedObj F n).symm
 
+set_option backward.isDefEq.respectTransparency false in
 /-- If every positive-degree left derived functor of a right exact functor vanishes at `X`, then
 the functor carries a projective resolution of `X` to a quasi-isomorphism. -/
 public theorem quasiIso_map_projectiveResolution_of_isZero_leftDerived
@@ -157,7 +158,8 @@ private theorem bijective_tensorProduct_baseChange
       (TensorProduct.comm A M (A ⊗[R] B)).restrictScalars R
   have he : ∀ x, φ x = e x := by
     intro x
-    induction x using TensorProduct.inductionOn with
+    induction x using TensorProduct.induction_on with
+    | zero => simp
     | tmul b m => simpa [e] using hφ b m
     | add x y hx hy => simp [hx, hy]
   exact (show (φ : B ⊗[R] M → (A ⊗[R] B) ⊗[A] M) = e from funext he) ▸ e.bijective
@@ -488,6 +490,11 @@ private def uliftRestrictTensorEquiv
         rfl }
 
 set_option backward.isDefEq.respectTransparency false in
+-- The naturality square is checked on pure tensors, where both sides reduce to the same
+-- element only after the universe lift and the two scalar restrictions are unfolded; the
+-- resulting goal is then closed by two `change`s, which the flexible linter does not allow
+-- after a `simp` that performs that unfolding.
+set_option linter.flexible false in
 /-- Lifting the ring and its modules to a common universe identifies extension of scalars
 followed by restriction with tensoring with the lifted algebra. -/
 private def extendScalarsRestrictUliftIso
@@ -531,17 +538,8 @@ private def extendScalarsRestrictUliftIso
         (ModuleCat.{max uR uA uB} R₀)).obj (ModuleCat.of R₀ A₀)).map f)
         ((uliftRestrictTensorEquiv e (ModuleCat.of R₀ A₀) M)
           ((TensorProduct.congr a (LinearEquiv.refl R (J.obj M))) (x ⊗ₜ[R] m)))
-    simp only [RingEquiv.toRingHom_eq_coe, ModuleCat.uliftFunctor,
-      MonoidalCategory.curriedTensor_obj_obj, Functor.comp_obj,
-      MonoidalCategory.curriedTensor_obj_map, Functor.comp_map, ConcreteCategory.hom_ofHom,
-      uliftRestrictTensorEquiv, RingEquiv.symm_symm, AddEquiv.toEquiv_eq_coe, Equiv.toFun_as_coe,
-      EquivLike.coe_coe, AddEquiv.coe_trans, AddEquiv.coe_mk, Equiv.coe_fn_mk,
-      TensorProduct.toLinearMap_congr, AddHom.toFun_eq_coe, LinearMap.coe_toAddHom,
-      LinearEquiv.invFun_eq_symm, TensorProduct.congr_symm, LinearEquiv.symm_mk, LinearMap.coe_mk,
-      AddHom.coe_mk, Equiv.invFun_as_coe, AddEquiv.coe_toEquiv_symm, TensorProduct.congr_tmul,
-      LinearEquiv.coe_mk, LinearEquiv.refl_apply, Function.comp_apply, TensorProduct.map_tmul,
-      LinearMap.coe_comp, LinearEquiv.coe_coe, ULift.moduleEquiv_apply,
-      ModuleCat.restrictScalars.map_apply, ULift.moduleEquiv_symm_apply, ULift.up.injEq, J, e, a]
+    simp [uliftRestrictTensorEquiv, TensorProduct.map_tmul, J, e, a,
+      ModuleCat.uliftFunctor]
     change (ULift.up x : A₀) ⊗ₜ[R₀] f m.down =
       (f.hom.lTensor A₀) ((ULift.up x : A₀) ⊗ₜ[R₀] m.down)
     rw [LinearMap.lTensor_tmul]
@@ -810,7 +808,7 @@ public theorem derivedBaseChangeComparison_isIso_of_torIndependent
           (ComplexShape.up ℤ))] →
       let comparison := derivedBaseChangeComparison f g h i sq
         L_g L_h alpha_g alpha_h
-      IsIso comparison.2.val := by
+      IsIso comparison.2.1 := by
   dsimp only
   intro L_g L_h alpha_g alpha_h h_g h_h
   have := h_g
@@ -822,13 +820,13 @@ public theorem derivedBaseChangeComparison_isIso_of_torIndependent
   let sq : h.comp f = i.comp g :=
     (IsScalarTower.algebraMap_eq R A A').symm.trans (IsScalarTower.algebraMap_eq R R' A')
   change IsIso (derivedBaseChangeComparison f g h i sq
-    L_g L_h alpha_g alpha_h).2.val
+    L_g L_h alpha_g alpha_h).2.1
   generalize hc_eq : derivedBaseChangeComparison f g h i sq
     L_g L_h alpha_g alpha_h = c
-  have hc : IsIso c.1 := isIso_baseChange_of_isPushout c.1 c.2.property.1
+  have hc : IsIso c.1 := isIso_baseChange_of_isPushout c.1 c.2.2.1
   refine isIso_of_isIso_app_of_left_resolutions DerivedCategory.Q
     (HomologicalComplex.quasiIso (ModuleCat.{max v uR uA uRp uAp} A) (ComplexShape.up ℤ))
-    (fun K => CochainComplex.KFlat.{uA, max v uR uRp uAp} K) ?_ c.2.val ?_
+    (fun K => CochainComplex.KFlat.{uA, max v uR uRp uAp} K) ?_ c.2.1 ?_
   · intro X
     obtain ⟨Y, p, hY, _, hp, _⟩ :=
       exists_kFlat_resolution.{uA, max v uR uRp uAp} X
@@ -846,7 +844,7 @@ public theorem derivedBaseChangeComparison_isIso_of_torIndependent
     have ht : IsIso ((NatTrans.mapHomologicalComplex c.1 (ComplexShape.up ℤ)).app K) := by
       change IsIso ((NatIso.mapHomologicalComplex (asIso c.1) (ComplexShape.up ℤ)).hom.app K)
       infer_instance
-    have hfac := congr_app c.2.property.2 K
+    have hfac := congr_app c.2.2.2 K
     simp only [NatTrans.comp_app, Functor.whiskerLeft_app, Functor.whiskerRight_app,
       Functor.associator_hom_app, Functor.associator_inv_app,
       Category.id_comp, Category.assoc] at hfac

@@ -170,7 +170,7 @@ public theorem topologicalKrullDim_fibrePoint :
   set S := PrimeSpectrum.comap (algebraMap (ℚ × ℚ) (ℚ × ℚ[X])) ⁻¹'
     {(⟨Ideal.prod ⊥ ⊤, Ideal.isPrime_ideal_prod_top⟩ : PrimeSpectrum (ℚ × ℚ))}
   have hmem (x : S) : (x : PrimeSpectrum (ℚ × ℚ[X])).asIdeal = Ideal.prod ⊥ ⊤ :=
-    eq_prod_bot_top_of_comap_eq _ (congrArg PrimeSpectrum.asIdeal x.property)
+    eq_prod_bot_top_of_comap_eq _ (congrArg PrimeSpectrum.asIdeal x.2)
   have : Subsingleton S :=
     ⟨fun a b => Subtype.ext (PrimeSpectrum.ext ((hmem a).trans (hmem b).symm))⟩
   have : Nonempty S :=

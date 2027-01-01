@@ -44,11 +44,6 @@ The comparison isomorphisms are manipulated through
 `AlgebraicGeometry.Scheme.Modules.pullbackCongr` to `eqToHom`.  Unfolding it forces every
 rewrite to be justified by an equality of pullback functors, and the resulting proof terms are
 too large to recheck; keeping the equalities at the level of morphisms of schemes avoids that.
-For the same reason the comparisons inside `successiveDescent` are first restated between the
-composites of the underlying morphisms of schemes, as in the statement of
-`Stacks.Groupoids.GroupoidScheme.reindexHom_successiveDescent`. The kernel identifies two
-comparisons whose morphisms of schemes agree only up to unfolding by evaluating them at the
-module, which unfolds the pullback functors; once restated, they agree syntactically.
 
 ## References
 
@@ -136,7 +131,7 @@ theorem reindexHom_id_left {Y Z : Scheme.{u}} {g h : Y ⟶ Z} {F : Z.Modules}
     refine (Iso.comp_inv_eq (Eh.app F)).mpr ?_
     calc Ih.hom = Ch.hom.app F ≫ Ch.inv.app F ≫ Ih.hom := by simp
       _ = Ch.hom.app F ≫ Eh.hom.app F := by rw [ph']
-  change Cg.inv.app F ≫ (Scheme.Modules.pullback (𝟙 Y)).map α ≫ Ch.hom.app F =
+  show Cg.inv.app F ≫ (Scheme.Modules.pullback (𝟙 Y)).map α ≫ Ch.hom.app F =
     Eg.hom.app F ≫ α ≫ (Eh.app F).inv
   rw [← hg, ← hh]
   simp only [Category.assoc]
@@ -201,15 +196,6 @@ theorem reindexHom_assoc_rev {X Y Z W : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) 
   rw [reindexHom_assoc]
   simp [pullbackCongr_hom_app_comp, pullbackCongr_hom_app_comp_assoc]
 
-/-- The comparison of pullbacks along an equality of underlying morphisms of composites in an
-over category, written with the composites of the underlying morphisms. -/
-private theorem pullbackCongr_comp_left_hom_app {S : Scheme.{u}} {P A A' Z : Over S}
-    (a : P ⟶ A) (b : A ⟶ Z) (c : P ⟶ A') (d : A' ⟶ Z) (p : (a ≫ b).left = (c ≫ d).left)
-    (F : Z.left.Modules) :
-    (Scheme.Modules.pullbackCongr p).hom.app F =
-      (Scheme.Modules.pullbackCongr (f := a.left ≫ b.left) (g := c.left ≫ d.left) p).hom.app F :=
-  rfl
-
 namespace GroupoidScheme
 
 variable {S : Scheme.{u}} {G : GroupoidScheme S}
@@ -230,7 +216,7 @@ theorem reindexHom_identity (G : GroupoidScheme S) {F : G.objects.left.Modules}
   have h' : B.hom.app F ≫ reindexHom G.identity.left α ≫ D.hom.app F = 𝟙 _ := by
     simpa [B, D] using congrArg (fun z ↦ (Scheme.Modules.pullbackId G.objects.left).hom.app F ≫
       z ≫ (Scheme.Modules.pullbackId G.objects.left).inv.app F) h
-  change reindexHom G.identity.left α = B.inv.app F ≫ D.inv.app F
+  show reindexHom G.identity.left α = B.inv.app F ≫ D.inv.app F
   calc reindexHom G.identity.left α
       = B.inv.app F ≫ (B.hom.app F ≫ reindexHom G.identity.left α ≫ D.hom.app F) ≫
         D.inv.app F := by simp
@@ -254,30 +240,6 @@ theorem reindexHom_comp_identity {X : Scheme.{u}} (G : GroupoidScheme S)
     reindexHom_congr]
   simp [pullbackCongr_hom_app_comp]
 
-/-- The successive-descent morphism, with each comparison of pullbacks taken between the
-composites of the underlying morphisms of schemes rather than the underlying morphisms of the
-composites. -/
-private theorem successiveDescent_eq (G : GroupoidScheme S) {F : G.objects.left.Modules}
-    (α : (Scheme.Modules.pullback G.target.left).obj F ⟶
-      (Scheme.Modules.pullback G.source.left).obj F) :
-    successiveDescent G α =
-      (Scheme.Modules.pullbackCongr (f := G.comp.left ≫ G.target.left)
-          (g := (pullback.fst G.source G.target).left ≫ G.target.left)
-          (congrArg Over.Hom.left G.target_comp)).hom.app F ≫
-        reindexHom (pullback.fst G.source G.target).left α ≫
-        (Scheme.Modules.pullbackCongr
-          (f := (pullback.fst G.source G.target).left ≫ G.source.left)
-          (g := (pullback.snd G.source G.target).left ≫ G.target.left)
-          (congrArg Over.Hom.left (pullback.condition : pullback.fst G.source G.target ≫ G.source =
-            pullback.snd G.source G.target ≫ G.target))).hom.app F ≫
-        reindexHom (pullback.snd G.source G.target).left α ≫
-        (Scheme.Modules.pullbackCongr
-          (f := (pullback.snd G.source G.target).left ≫ G.source.left)
-          (g := G.comp.left ≫ G.source.left)
-          (congrArg Over.Hom.left G.source_comp).symm).hom.app F := by
-  rw [successiveDescent, pullbackCongr_comp_left_hom_app, pullbackCongr_comp_left_hom_app,
-    pullbackCongr_comp_left_hom_app]
-
 /-- Reindexing the successive-descent morphism along a morphism into the scheme of composable
 arrows, expressed through the reindexings along the two projections.  The three equalities are
 the comparisons of pullbacks that the pseudofunctoriality of pullback forces into the
@@ -298,8 +260,7 @@ theorem reindexHom_successiveDescent (G : GroupoidScheme S) {X : Scheme.{u}}
         (Scheme.Modules.pullbackCongr e₂).hom.app F ≫
         reindexHom (u ≫ (pullback.snd G.source G.target).left) α ≫
         (Scheme.Modules.pullbackCongr e₃).hom.app F := by
-  rw [successiveDescent_eq]
-  simp only [reindexHom_comp, reindexHom_congr, reindexHom_assoc_rev,
+  simp only [successiveDescent, reindexHom_comp, reindexHom_congr, reindexHom_assoc_rev,
     Category.assoc, pullbackCongr_hom_app_comp, pullbackCongr_hom_app_comp_assoc]
 
 namespace QuasicoherentModule

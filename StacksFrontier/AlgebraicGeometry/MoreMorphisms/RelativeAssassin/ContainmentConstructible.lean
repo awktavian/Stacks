@@ -185,7 +185,7 @@ theorem exists_open_inter_dichotomy (f : X ⟶ Y) [LocallyOfFiniteType f] [Quasi
     exact Scheme.IdealSheafData.coe_support_vanishingIdeal _
   set eZ : J.subscheme ≃ₜ Z := i.isEmbedding.toHomeomorph.trans (Homeomorph.setCongr hrange)
     with heZ
-  have heZval (z : J.subscheme) : (eZ z).val = i z := rfl
+  have heZval (z : J.subscheme) : (eZ z).1 = i z := rfl
   have hiZ (z : J.subscheme) : i z ∈ Z := hrange ▸ Set.mem_range_self z
   have : IrreducibleSpace Z := Subtype.irreducibleSpace hZirr
   have : IrreducibleSpace J.subscheme := eZ.irreducibleSpace_iff.mpr inferInstance
@@ -201,7 +201,7 @@ theorem exists_open_inter_dichotomy (f : X ⟶ Y) [LocallyOfFiniteType f] [Quasi
   have htrace : ∀ V : (J.subscheme).Opens, (V : Set J.subscheme).Nonempty →
       ∃ W : Set Y, IsOpen W ∧ (W ∩ Z).Nonempty ∧ ∀ y ∈ W ∩ Z, ∃ z ∈ V, i z = y := by
     intro V hVne
-    obtain ⟨W, hWopen, hWeq⟩ := isOpen_induced_iff.mp (eZ.isOpenMap _ V.is_open')
+    obtain ⟨W, hWopen, hWeq⟩ := isOpen_induced_iff.mp (eZ.isOpenMap _ V.2)
     have hfwd : ∀ z : J.subscheme, z ∈ V → i z ∈ W := by
       intro z hz
       have h1 : eZ z ∈ (Subtype.val : Z → Y) ⁻¹' W := by
@@ -441,7 +441,7 @@ private theorem isLocallyConstructible_fibrewiseContainment_spec {X : Scheme.{u}
   let cBase : Cone D := Scheme.Spec.mapCone R.finiteSubalgebrasCocone.op
   let c : Cone D := { pt := Spec R, π := cBase.π }
   have hc : IsLimit c := by
-    change IsLimit cBase
+    show IsLimit cBase
     exact isLimitOfPreserves _ R.finiteSubalgebrasIsColimit.op
   have hDaff : ∀ j, IsAffine (D.obj j) := fun j => inferInstanceAs (IsAffine (Spec _))
   have hDah : ∀ {j k : (Finset R)ᵒᵖ} (ee : j ⟶ k), IsAffineHom (D.map ee) := fun _ => inferInstance
@@ -495,18 +495,18 @@ theorem isLocallyConstructible_fibrewiseContainment (f : X ⟶ Y)
   obtain ⟨_, _, _⟩ := hf
   have hft : F.IsFiniteType := SheafOfModules.instIsFiniteTypeOfIsFinitePresentation F
   rw [Topology.IsLocallyConstructible.iff_of_isOpenCover
-    (U := fun V : Y.affineOpens => V.val) (iSup_affineOpens_eq_top Y)]
+    (U := fun V : Y.affineOpens => V.1) (iSup_affineOpens_eq_top Y)]
   intro V
-  have hbase : fibrewiseContainment (pullback.snd f V.val.ι)
-        ((Scheme.Modules.pullback (pullback.fst f V.val.ι)).obj F)
-        (pullback.fst f V.val.ι ⁻¹ᵁ U) = V.val.ι.base ⁻¹' fibrewiseContainment f F U :=
-    fibrewiseContainment_baseChange f F U V.val.ι
-  have hfp' : AlgebraicGeometry.FinitePresentation (pullback.snd f V.val.ι) :=
+  have hbase : fibrewiseContainment (pullback.snd f V.1.ι)
+        ((Scheme.Modules.pullback (pullback.fst f V.1.ι)).obj F)
+        (pullback.fst f V.1.ι ⁻¹ᵁ U) = V.1.ι.base ⁻¹' fibrewiseContainment f F U :=
+    fibrewiseContainment_baseChange f F U V.1.ι
+  have hfp' : AlgebraicGeometry.FinitePresentation (pullback.snd f V.1.ι) :=
     ⟨inferInstance, inferInstance, inferInstance⟩
-  have hVaff : IsAffine V.val.toScheme := V.property
-  have hres := isLocallyConstructible_fibrewiseContainment_of_isAffine (pullback.snd f V.val.ι)
-    hfp' ((Scheme.Modules.pullback (pullback.fst f V.val.ι)).obj F)
-    (pullback.fst f V.val.ι ⁻¹ᵁ U) (isCompact_preimage_pullback_fst f U V.val V.property.isCompact)
+  have hVaff : IsAffine V.1.toScheme := V.2
+  have hres := isLocallyConstructible_fibrewiseContainment_of_isAffine (pullback.snd f V.1.ι)
+    hfp' ((Scheme.Modules.pullback (pullback.fst f V.1.ι)).obj F)
+    (pullback.fst f V.1.ι ⁻¹ᵁ U) (isCompact_preimage_pullback_fst f U V.1 V.2.isCompact)
   rw [hbase] at hres
   exact hres
 

@@ -114,7 +114,7 @@ public theorem subsingleton_fiber_genericPoint {X Y : Scheme.{u}}
     preimage_genericPoint f hf
   have key : ∀ w : f.fiber (genericPoint Y), f.fiberι (genericPoint Y) w = genericPoint X := by
     intro w
-    have h : f.fiberι (genericPoint Y) w ∈ f ⁻¹' {genericPoint Y} := (f.fiberHomeo _ w).property
+    have h : f.fiberι (genericPoint Y) w ∈ f ⁻¹' {genericPoint Y} := (f.fiberHomeo _ w).2
     rw [hpre] at h
     simpa using h
   refine ⟨fun z z' => ?_⟩
@@ -132,7 +132,7 @@ public theorem topologicalKrullDimAt_fiber_genericPoint_eq_zero {X Y : Scheme.{u
     rw [hmap]; exact subsingleton_fiber_genericPoint f hf
   have _ : Nonempty (f.fiber (f (genericPoint X))) := ⟨f.asFiber (genericPoint X)⟩
   have _ : LocallyOfFiniteType (f.fiberToSpecResidueField (f (genericPoint X))) := by
-    change LocallyOfFiniteType (Limits.pullback.snd f
+    show LocallyOfFiniteType (Limits.pullback.snd f
       (Y.fromSpecResidueField (f (genericPoint X))))
     infer_instance
   have _ : IsLocallyNoetherian (f.fiber (f (genericPoint X))) :=
@@ -186,7 +186,7 @@ private theorem topologicalKrullDim_fiber_le_zero_of_ringKrullDim_stalk_le_one
   rw [topologicalKrullDim_eq_iSup_localKrullDim]
   refine iSup_le fun z => ?_
   have hx : f (f.fiberι y z) = y :=
-    Set.mem_singleton_iff.mp (Set.mem_preimage.mp (f.fiberHomeo y z).property)
+    Set.mem_singleton_iff.mp (Set.mem_preimage.mp (f.fiberHomeo y z).2)
   have hpoint : fiberHomeomorphOfEq f hx (f.asFiber (f.fiberι y z)) = z := by
     refine (f.fiberι y).isEmbedding.injective ?_
     rw [fiberι_fiberHomeomorphOfEq]
@@ -260,7 +260,7 @@ private theorem ringKrullDim_stalk_le_one (V : VanishingSituation.{u}) (p : V.ba
 
 /-- The local rings of an open subscheme are the local rings of the ambient scheme. -/
 private theorem ringKrullDim_stalk_toScheme {X : Scheme.{u}} (U : X.Opens) (y : U) :
-    ringKrullDim (U.toScheme.presheaf.stalk y) = ringKrullDim (X.presheaf.stalk y.val) :=
+    ringKrullDim (U.toScheme.presheaf.stalk y) = ringKrullDim (X.presheaf.stalk y.1) :=
   ringKrullDim_eq_of_ringEquiv (U.stalkIso y).commRingCatIsoToRingEquiv
 
 /-- **The modification of Situation [Stacks, Tag 0AX8] is an isomorphism over the punctured
@@ -280,7 +280,7 @@ public theorem isIso_morphismRestrict_puncturedSpectrumOpen (V : VanishingSituat
     IsBirational.genericPoint_eq V.f V.modification.isBirational
   have hfne : Nonempty (V.f ⁻¹ᵁ V.puncturedSpectrumOpen) :=
     ⟨⟨genericPoint V.X, by
-      change V.f (genericPoint V.X) ∈ V.puncturedSpectrumOpen
+      show V.f (genericPoint V.X) ∈ V.puncturedSpectrumOpen
       rw [hmapgen]
       exact hgen⟩⟩
   have hbir : IsBirational (V.f ∣_ V.puncturedSpectrumOpen) :=
@@ -292,7 +292,7 @@ public theorem isIso_morphismRestrict_puncturedSpectrumOpen (V : VanishingSituat
     intro y
     refine topologicalKrullDim_fiber_le_zero_of_ringKrullDim_stalk_le_one _ hbir y
       (le_of_eq_of_le (ringKrullDim_stalk_toScheme V.puncturedSpectrumOpen y) ?_)
-    exact V.ringKrullDim_stalk_le_one y.val ((V.mem_puncturedSpectrumOpen_iff _).1 y.property)
+    exact V.ringKrullDim_stalk_le_one y.1 ((V.mem_puncturedSpectrumOpen_iff _).1 y.2)
   have : IsFinite (V.f ∣_ V.puncturedSpectrumOpen) :=
     isFinite_of_isProper_of_forall_topologicalKrullDim_fiber_le_zero _ hdim
   exact isIso_of_isIntegralHom_of_isBirational_of_isNormal _ hbir

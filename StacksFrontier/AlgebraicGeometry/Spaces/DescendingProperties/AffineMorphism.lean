@@ -115,16 +115,6 @@ end BaseChangeSnd
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance hasPullbacks_presheaf_AffineMorphism :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_AffineMorphism
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- **An algebraic space affine over an affine algebraic space is affine.** If `f : F ⟶ G` is
 affine and `G` is an affine algebraic space, then so is `F`. -/
 theorem isAffineSpace_source_of_isAffineHom {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {f : F ⟶ G}
@@ -133,7 +123,7 @@ theorem isAffineSpace_source_of_isAffineHom {F G : (BigFppfOver B S hS)ᵒᵖ �
   obtain ⟨V, hV, ⟨eG⟩⟩ := hG
   obtain ⟨U, p, q, h⟩ := hf ⟨V, hV⟩ eG.inv
   have _ : IsIso p := h.isIso_fst_of_isIso
-  exact ⟨U.obj, U.property, ⟨(asIso p).symm⟩⟩
+  exact ⟨U.1, U.2, ⟨(asIso p).symm⟩⟩
 
 namespace MorphismDescentSituation
 
@@ -174,16 +164,16 @@ noncomputable def stagesBaseChangeDescentSituation
     DescentSituation B S hS hZ D.Stages where
   system := stagesBaseChangeSystem D t
   algebraicSpace j := isAlgebraicSpace_pullback B S hS _ _
-    (D.base_isAlgebraicSpace j.val) hT (D.base_isAlgebraicSpace D.initial)
+    (D.base_isAlgebraicSpace j.1) hT (D.base_isAlgebraicSpace D.initial)
   transition_affine {j k} φ := isAffineHom_of_isPullback
     (isPullback_baseChangeOverMap B S hS ((stagesBaseToInitial D).app j)
       ((stagesBaseToInitial D).app k) ((stagesBase D).map φ) (by simp) t).flip
     (D.transition_affine _)
   quasiCompact j := isQuasiCompactSpace_pullback B S hS hZ _ t
-    (D.base_isAlgebraicSpace j.val) (D.base_isAlgebraicSpace D.initial)
+    (D.base_isAlgebraicSpace j.1) (D.base_isAlgebraicSpace D.initial)
     (D.isQuasiCompactSpace_base j) hTqc D.base₀_quasiSeparated
   quasiSeparated j := isAbsolutelyQuasiSeparated_pullback B S hS hZ _ t
-    (D.base_isAlgebraicSpace j.val) hT (D.base_isAlgebraicSpace D.initial)
+    (D.base_isAlgebraicSpace j.1) hT (D.base_isAlgebraicSpace D.initial)
     (D.isAbsolutelyQuasiSeparated_base j) hTqs
   limitCone := stagesBaseChangeCone D t
   isLimit := isLimit_baseChangeOverCone B S hS (stagesBase D) (stagesBaseToInitial D) t
@@ -198,7 +188,7 @@ theorem stagesBaseChangeDescentSituation_system_obj
     (hT : IsAlgebraicSpace B S hS T) (hTqc : IsQuasiCompactSpace B S hS T)
     (hTqs : IsAbsolutelyQuasiSeparated B S hS hZ T) (j : D.Stages) :
     (D.stagesBaseChangeDescentSituation t hT hTqc hTqs).system.obj (op j) =
-      pullback (D.baseAtToInitial j.val j.property) t := rfl
+      pullback (D.baseAtToInitial j.1 j.2) t := rfl
 
 @[simp]
 theorem stagesBaseChangeDescentSituation_limitCone_pt
@@ -349,8 +339,8 @@ theorem exists_isAffineHom_mapAt_of_descentAffineStage (hb : IsSiteSmall B S hS 
         hTalg hTqc hTqs)
       (D.isSiteSmall_stagesBaseChangeSystem (pullback.fst D.map₀ v ≫ D.sourceToBase) hb)
       (D.isAffineSpace_limitBaseChange_of_isAffineHom_mapLimit v hb hV₀ hf)
-  exact ⟨j.val, j.property, D.isAffineHom_mapAt_of_isAffineSpace_baseChange v hV₀ hvSurj hvEtale
-    j.val j.property hj⟩
+  exact ⟨j.1, j.2, D.isAffineHom_mapAt_of_isAffineSpace_baseChange v hV₀ hvSurj hvEtale
+    j.1 j.2 hj⟩
 
 /-! ### Descent of affineness -/
 

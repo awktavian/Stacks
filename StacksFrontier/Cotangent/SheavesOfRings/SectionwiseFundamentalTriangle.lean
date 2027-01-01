@@ -345,8 +345,6 @@ noncomputable abbrev sheafifyTowerComplex (X : Sheaf J CommRingCat.{max u v w}) 
     CochainComplex (PresheafOfModules.{max u v w}
         (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} X).obj) ℤ ⥤
       CochainComplex (targetModules.{u, v, w} J X) ℤ :=
-  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   (PresheafOfModules.sheafification.{max u v w}
     (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} X).obj)).mapHomologicalComplex
       (ComplexShape.up ℤ)
@@ -354,11 +352,7 @@ noncomputable abbrev sheafifyTowerComplex (X : Sheaf J CommRingCat.{max u v w}) 
 /-- The sheafified sectionwise short exact sequence is short exact. -/
 theorem sectionwiseFundamentalShortComplex_map_sheafify_shortExact
     (hinj : ∀ U, Function.Injective (h.hom.app U).hom) :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     ((sectionwiseFundamentalShortComplex J g h).map (sheafifyTowerComplex J D)).ShortExact :=
-  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   HomologicalComplex.shortExact_of_degreewise_shortExact _ fun j =>
     (((HomologicalComplex.shortExact_iff_degreewise_shortExact _).1
       (sectionwiseFundamentalShortComplex_shortExact J g h hinj) j).map_of_exact
@@ -368,22 +362,14 @@ theorem sectionwiseFundamentalShortComplex_map_sheafify_shortExact
 /-- The sheafified cokernel map is a quasi-isomorphism. -/
 theorem quasiIso_sheafify_sectionwiseFundamentalCokernelMap
     (hinj : ∀ U, Function.Injective (h.hom.app U).hom) :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     QuasiIso ((sheafifyTowerComplex J D).map (sectionwiseFundamentalCokernelMap J g h)) :=
-  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   PresheafOfModules.quasiIso_sheafification_map_of_sectionwise _
     (quasiIso_evaluation_sectionwiseFundamentalCokernelMap J g h hinj)
 
 /-- The sheafified comparison `L_{D/B} ⟶ (U ↦ Ω[R̄_•(U)⁄B(U)] ⊗ D(U))^#` is a quasi-isomorphism. -/
 theorem quasiIso_sheafify_sectionwiseRelativeBaseChangeLeg
     (hinj : ∀ U, Function.Injective (h.hom.app U).hom) :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     QuasiIso ((sheafifyTowerComplex J D).map (sectionwiseRelativeBaseChangeLeg J g h)) :=
-  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   PresheafOfModules.quasiIso_sheafification_map_of_sectionwise _
     (quasiIso_evaluation_sectionwiseRelativeBaseChangeLeg J g h hinj)
 
@@ -405,18 +391,12 @@ to `U ↦ Ω[R̄_•(U)⁄B(U)] ⊗ D(U)`; sheafification is exact, and Tag 08SX
 sheafified terms with the three vertices and the sheafified maps with the two arrows. -/
 theorem exists_distTriang_towerCotangent_of_injective
     (hinj : ∀ U, Function.Injective (h.hom.app U).hom)
-    [haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-     haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
-     HasDerivedCategory.{t} (targetModules.{u, v, w} J D)] :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
+    [HasDerivedCategory.{t} (targetModules.{u, v, w} J D)] :
     ∃ δ : cotangentComplexDerived.{u, v, w, t} J h ⟶
         (DerivedCategory.Q.obj (baseChangedCotangentComplex.{u, v, w} J g h))⟦(1 : ℤ)⟧,
       Triangle.mk (DerivedCategory.Q.map (towerCotangentBaseChange.{u, v, w} J g h))
           (DerivedCategory.Q.map (towerCotangentChangeOfBase.{u, v, w} J g h)) δ ∈
         distTriang (DerivedCategory (targetModules.{u, v, w} J D)) := by
-  have := hasSheafifyAddCommGrpCat.{u, v, w} J
-  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   have h₁ := sheafification_map_sectionwiseTowerBaseChangeComplexMap J g h
   have h₂ := sheafification_map_sectionwiseTowerChangeOfBaseMap J g h
   have := quasiIso_sheafify_sectionwiseFundamentalCokernelMap J g h hinj
@@ -444,11 +424,11 @@ theorem exists_distTriang_towerCotangent_of_injective
     (DerivedCategory.Q.mapIso (sheafifiedSectionwiseBaseChangedCotangentComplexIso J g h))
     (DerivedCategory.Q.mapIso (sheafifiedSectionwiseCotangentModuleComplexIso J (g ≫ h))) d₃
     _ _ ?_ ?_
-  · change DerivedCategory.Q.map ((sheafifyTowerComplex J D).map
+  · show DerivedCategory.Q.map ((sheafifyTowerComplex J D).map
       (sectionwiseTowerBaseChangeComplexMap J g h)) = _
     rw [h₁, Functor.map_comp, Functor.map_comp]
     rfl
-  · change DerivedCategory.Q.map ((sheafifyTowerComplex J D).map
+  · show DerivedCategory.Q.map ((sheafifyTowerComplex J D).map
       (sectionwiseFundamentalShortComplex J g h).g) = _
     have hπ : (sheafifyTowerComplex J D).map (sectionwiseFundamentalShortComplex J g h).g ≫
           (sheafifyTowerComplex J D).map (sectionwiseFundamentalCokernelMap J g h) =

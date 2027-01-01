@@ -342,7 +342,7 @@ hypothesis `hsec` of that theorem: that would need the sections construction
 has only over the algebras of a site, and an identification of acyclicity of a complex of
 module-valued functors with its pointwise exactness. Neither is here. -/
 public theorem BigSite.exists_preimage_of_siteAlgebras
-    {F G H : PresheafOfModules.{u} (AdequateFunctor.algebraRingDiagram.{u} ↥A)}
+    {F G H : AdequateFunctor.ModuleValuedFunctor.{u, u} ↥A}
     (hG : AdequateFunctor.IsAdequate (𝟭 _) G)
     (hH : AdequateFunctor.IsAdequate (𝟭 _) H) (α : F ⟶ G) (β : G ⟶ H)
     (hsite : ∀ (X : AdequateFunctor.AlgebrasInSite A (schemeSizeBelow B.cutoff))
@@ -358,7 +358,7 @@ the site vanishes.** The companion of `Stacks.Adequate.BigSite.exists_preimage_o
 on the same two inputs: the algebras of the site include the finite-type ones, and an adequate
 functor vanishing on those vanishes, `Stacks.Adequate.eq_zero_of_finiteType`. -/
 public theorem BigSite.eq_zero_of_siteAlgebras
-    (G : PresheafOfModules.{u} (AdequateFunctor.algebraRingDiagram.{u} ↥A))
+    (G : AdequateFunctor.ModuleValuedFunctor.{u, u} ↥A)
     (hG : AdequateFunctor.IsAdequate (𝟭 _) G)
     (hsite : ∀ (X : AdequateFunctor.AlgebrasInSite A (schemeSizeBelow B.cutoff))
       (w : G.obj (op (op X.obj))), w = 0)
@@ -446,7 +446,7 @@ public theorem BigSite.plus_subcategoryAcyclic_inverseImage_qcohAllAlgebraSectio
           affineSectionsFunctor.{u, u} (BigSite.ofBigFppfSite B (Spec A) hS) A
             (𝟙 (Spec A))).mapHomotopyCategoryPlus =
       (HomotopyCategory.Plus.subcategoryAcyclic
-          (PresheafOfModules.{u} (AdequateFunctor.algebraRingDiagram.{u} ↥A))).inverseImage
+          (AdequateFunctor.ModuleValuedFunctor.{u, u} ↥A)).inverseImage
         (BigSite.qcohAllAlgebraSections B hS).mapHomotopyCategoryPlus := by
   let := AdequateFunctor.preservesHomology_adequateι.{u} (A := ↥A)
   let := AdequateFunctor.preservesHomology_adequateι_comp_restriction.{u}
@@ -494,7 +494,7 @@ statements of `DerivedLocalization.lean` and of `AssociatedModuleAdequacy.lean`.
 public theorem BigSite.isLocalization_mapHomotopyCategoryPlus_associatedModuleAdeq_of_allAlgebras
     (hall : universallyAcyclic (Spec A) =
       (HomotopyCategory.Plus.subcategoryAcyclic
-          (PresheafOfModules.{u} (AdequateFunctor.algebraRingDiagram.{u} ↥A))).inverseImage
+          (AdequateFunctor.ModuleValuedFunctor.{u, u} ↥A)).inverseImage
         (BigSite.qcohAllAlgebraSections B hS).mapHomotopyCategoryPlus) :
     (((BigSite.ofBigFppfSite B (Spec A) hS).associatedModuleAdeq).mapHomotopyCategoryPlus ⋙
         MorphismProperty.Q (HomotopyCategory.Plus.quasiIso
@@ -541,7 +541,7 @@ right-hand side is stated on the module extension of the global sections, transp
 public theorem BigSite.universallyAcyclic_eq_inverseImage_qcohAllAlgebraSections :
     universallyAcyclic (Spec A) =
       (HomotopyCategory.Plus.subcategoryAcyclic
-          (PresheafOfModules.{u} (AdequateFunctor.algebraRingDiagram.{u} ↥A))).inverseImage
+          (AdequateFunctor.ModuleValuedFunctor.{u, u} ↥A)).inverseImage
         (BigSite.qcohAllAlgebraSections B hS).mapHomotopyCategoryPlus :=
   universallyAcyclic_spec_eq_inverseImage_moduleExtension.trans
     (inverseImage_eq_of_natIso _

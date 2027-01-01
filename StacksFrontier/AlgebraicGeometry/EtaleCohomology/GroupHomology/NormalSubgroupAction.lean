@@ -122,8 +122,7 @@ public theorem smul_completedGroupAlgebra_smul (hV : IsSmoothFor G V) (γ : Γ)
     exact smul_left_cancel γ h
   rw [toAddMonoidEnd_eq V ⟨U, hU⟩ _ hC, toAddMonoidEnd_eq V ⟨U, hU⟩ U hU',
     CompletedGroupAlgebra.mapRingEquiv_apply,
-    eval_map _ (continuous_coe_monoidHom c)
-      (map_mem_of_mem_comapSubgroup _ (continuous_coe_monoidHom c) U)]
+    eval_map _ (continuous_coe_monoidHom c) (map_mem_of_mem_comapSubgroup _ _ U)]
   induction eval (comapSubgroup (c : G →* G) (continuous_coe_monoidHom c) U) a using
     MonoidAlgebra.induction_linear with
   | zero => simp
@@ -136,8 +135,9 @@ public theorem smul_completedGroupAlgebra_smul (hV : IsSmoothFor G V) (γ : Γ)
       rw [quotientMapAlgebra_single, quotientAlgebraAction_single, quotientAlgebraAction_single,
         smul_comm γ b]
       congr 1
-      change γ • (g : Γ) • v = (γ * g * γ⁻¹) • γ • v
+      show γ • (g : Γ) • v = (γ * g * γ⁻¹) • γ • v
       rw [mul_smul, mul_smul, inv_smul_smul]
+  all_goals exact continuous_coe_monoidHom c
 
 /-- The action of `γ ∈ Γ` on `V`, as a morphism `V ⟶ σ_γ^* V` of `Λ[[G]]`-modules, where `σ_γ` is
 the automorphism of `Λ[[G]]` induced by conjugation by `γ`. -/

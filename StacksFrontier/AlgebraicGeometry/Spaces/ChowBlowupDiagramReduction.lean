@@ -123,7 +123,7 @@ source's argument. -/
 theorem hasChowBlowupDiagram_of_commonAdmissibleBlowup (hZ : B.Contains (⊤_ Scheme.{u}))
     (hcommon : ∀ {Y U X₁ X₂ : AlgebraicSpaces B S hS}
       (f₁ : X₁ ⟶ Y) (f₂ : X₂ ⟶ Y) (j₁ : U ⟶ X₁) (j₂ : U ⟶ X₂),
-      IsQuasiCompactSpace B S hS Y.obj → IsAbsolutelyQuasiSeparated B S hS hZ Y.obj →
+      IsQuasiCompactSpace B S hS Y.1 → IsAbsolutelyQuasiSeparated B S hS hZ Y.1 →
       ∀ (hj₁ : IsOpenImmersion B S hS j₁.hom) (hj₂ : IsOpenImmersion B S hS j₂.hom),
       j₁ ≫ f₁ = j₂ ≫ f₂ →
       IsFiniteType B S hS (j₁ ≫ f₁).hom → IsSeparated B S hS (j₁ ≫ f₁).hom →
@@ -132,9 +132,9 @@ theorem hasChowBlowupDiagram_of_commonAdmissibleBlowup (hZ : B.Contains (⊤_ Sc
       ∃ (X₁' X₂' X : AlgebraicSpaces B S hS) (b₁ : X₁' ⟶ X₁) (b₂ : X₂' ⟶ X₂)
         (i₁ : X₁' ⟶ X) (i₂ : X₂' ⟶ X) (g : X ⟶ Y) (u₁ : U ⟶ X₁') (u₂ : U ⟶ X₂'),
         IsAdmissibleBlowup B S hS ⟨Subfunctor.range j₁.hom, @isOpenSubspace_range_of_open B S hS
-          _ _ j₁.hom (mono_of_isOpenImmersion B S hS _ hj₁) U.property hj₁⟩ b₁ ∧
+          _ _ j₁.hom (mono_of_isOpenImmersion B S hS _ hj₁) U.2 hj₁⟩ b₁ ∧
         IsAdmissibleBlowup B S hS ⟨Subfunctor.range j₂.hom, @isOpenSubspace_range_of_open B S hS
-          _ _ j₂.hom (mono_of_isOpenImmersion B S hS _ hj₂) U.property hj₂⟩ b₂ ∧
+          _ _ j₂.hom (mono_of_isOpenImmersion B S hS _ hj₂) U.2 hj₂⟩ b₂ ∧
         IsOpenImmersion B S hS i₁.hom ∧ IsOpenImmersion B S hS i₂.hom ∧
         IsSeparated B S hS g.hom ∧ IsFiniteType B S hS g.hom ∧
         i₁ ≫ g = b₁ ≫ f₁ ∧ i₂ ≫ g = b₂ ≫ f₂ ∧
@@ -186,7 +186,7 @@ theorem hasChowBlowupDiagram_of_commonAdmissibleBlowup (hZ : B.Contains (⊤_ Sc
   let j₂ : Usp ⟶ Zsp := ObjectProperty.homMk uZ
   have hj : j₁ ≫ f₁ = j₂ ≫ f₂ := by
     refine ObjectProperty.hom_ext _ ?_
-    change U.ι ≫ f = uZ ≫ Zs.ι ≫ prod.fst
+    show U.ι ≫ f = uZ ≫ Zs.ι ≫ prod.fst
     rw [← Category.assoc, huZk, hiY]
   have hUιqc : IsQuasiCompact B S hS U.ι :=
     isQuasiCompact_of_isQuasiCompactSpace B S hS hZ hX hXqs hUqc U.ι
@@ -221,93 +221,92 @@ theorem hasChowBlowupDiagram_of_commonAdmissibleBlowup (hZ : B.Contains (⊤_ Sc
   -- `Z' ⟶ Y` is proper.
   have hb₂proper : IsProper B S hS b₂.hom := IsAdmissibleBlowup.isProper B S hS hb₂
   have hZ'Y : IsProper B S hS (b₂.hom ≫ Zs.ι ≫ prod.fst) :=
-    isProper_comp B S hS X₂'.property hZcl.1 hY _ _ hb₂proper
+    isProper_comp B S hS X₂'.2 hZcl.1 hY _ _ hb₂proper
       (isProper_comp B S hS hZcl.1 hP hY _ _
         (isProper_of_isClosedImmersion B S hS hZcl.1 hP _ hZcl.2) hPY)
   -- The image of `Z'` in `W` is open and closed (Stacks 04NX).
-  have hZ'closed : IsClosed (Set.range (pointsMap B S hS X₂'.obj i₂.hom)) := by
-    refine isClosed_range_of_comp_of_isSeparated B S hS X₂'.property W.property hY i₂.hom g.hom ?_
-      hgsep
+  have hZ'closed : IsClosed (Set.range (pointsMap B S hS X₂'.1 i₂.hom)) := by
+    refine isClosed_range_of_comp_of_isSeparated B S hS X₂'.2 W.2 hY i₂.hom g.hom ?_ hgsep
     rw [hc₂h]
     exact hZ'Y.2.2
-  have hZ'open : IsOpen (Set.range (pointsMap B S hS X₂'.obj i₂.hom)) :=
+  have hZ'open : IsOpen (Set.range (pointsMap B S hS X₂'.1 i₂.hom)) :=
     isOpen_range_pointsMap_of_isOpenImmersion B S hS i₂.hom hi₂
   -- The points `T` of `X₁'` landing in `Z'`, and the complementary closed subspace `C`.
-  set T : Set (points B S hS X₁'.obj) :=
-    pointsMap B S hS X₁'.obj i₁.hom ⁻¹' Set.range (pointsMap B S hS X₂'.obj i₂.hom) with hTdef
+  set T : Set (points B S hS X₁'.1) :=
+    pointsMap B S hS X₁'.1 i₁.hom ⁻¹' Set.range (pointsMap B S hS X₂'.1 i₂.hom) with hTdef
   have hTo : IsOpen T := hZ'open.preimage (continuous_pointsMap B S hS i₁.hom)
   have hTc : IsClosed T := hZ'closed.preimage (continuous_pointsMap B S hS i₁.hom)
-  set C := openSubspaceOfPoints B S hS X₁'.obj Tᶜ with hCdef
+  set C := openSubspaceOfPoints B S hS X₁'.1 Tᶜ with hCdef
   have hCcl : IsClosedSubspace B S hS C :=
-    isClosedSubspace_openSubspaceOfPoints B S hS X₁'.property Tᶜ hTc.isOpen_compl hTo.isClosed_compl
+    isClosedSubspace_openSubspaceOfPoints B S hS X₁'.2 Tᶜ hTc.isOpen_compl hTo.isClosed_compl
   have hCop : IsOpenSubspace B S hS C :=
-    isOpenSubspace_openSubspaceOfPoints B S hS X₁'.property Tᶜ hTc.isOpen_compl
-  have hCpts : subspacePointSet B S hS X₁'.obj C = Tᶜ :=
+    isOpenSubspace_openSubspaceOfPoints B S hS X₁'.2 Tᶜ hTc.isOpen_compl
+  have hCpts : subspacePointSet B S hS X₁'.1 C = Tᶜ :=
     range_pointsMap_ι_openSubspaceOfPoints B S hS Tᶜ
   set O := openComplement B S hS C with hOdef
-  have hO : IsOpenSubspace B S hS O := isOpenSubspace_openComplement B S hS X₁'.property C hCcl
-  have hOpts : subspacePointSet B S hS X₁'.obj O = T := by
+  have hO : IsOpenSubspace B S hS O := isOpenSubspace_openComplement B S hS X₁'.2 C hCcl
+  have hOpts : subspacePointSet B S hS X₁'.1 O = T := by
     refine (range_pointsMap_ι_openComplement B S hS C).trans ?_
-    change (subspacePointSet B S hS X₁'.obj C)ᶜ = T
+    show (subspacePointSet B S hS X₁'.1 C)ᶜ = T
     rw [hCpts, compl_compl]
   -- `C` is of finite presentation over `X₁'`.
   have hX₁'proper : IsProper B S hS b₁.hom := IsAdmissibleBlowup.isProper B S hS hb₁'
-  have hX₁'qc : IsQuasiCompactSpace B S hS X₁'.obj :=
+  have hX₁'qc : IsQuasiCompactSpace B S hS X₁'.1 :=
     isQuasiCompactSpace_of_iso B S hS (asIso (pullback.snd (𝟙 X) b₁.hom))
       (hX₁'proper.2.1.2 X hX hXqc (𝟙 X))
-  have hX₁'qs : IsAbsolutelyQuasiSeparated B S hS hZ X₁'.obj :=
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ X₁'.property hXqs
+  have hX₁'qs : IsAbsolutelyQuasiSeparated B S hS hZ X₁'.1 :=
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ X₁'.2 hXqs
       (isQuasiSeparated_of_isSeparated B S hS hX₁'proper.1)
   have hCqc : IsQuasiCompactSpace B S hS C.toFunctor :=
     isQuasiCompactSpace_of_isClosedImmersion B S hS hX₁'qc C.ι hCcl.2
   have hCfp : IsFinitePresentation B S hS C.ι :=
     ⟨isLocallyOfFinitePresentation_of_presheafEtale B S hS
       (presheaf_etale_of_isOpenImmersion B S hS hCop.2),
-      isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X₁'.property hX₁'qs hCqc C.ι,
+      isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X₁'.2 hX₁'qs hCqc C.ι,
       isQuasiSeparated_of_isSeparated B S hS (isSeparated_of_mono C.ι inferInstance)⟩
   -- The new source `X' = X₁' ∖ C` and the blowup `c : X' ⟶ X₁'` in `C`.
   let X'' : AlgebraicSpaces B S hS := ⟨O.toFunctor, hO.1⟩
   let c : X'' ⟶ X₁' := ObjectProperty.homMk O.ι
   have hcbl : IsBlowupAlong B S hS ⟨C, hCcl⟩ c :=
     isBlowupAlong_openComplement_ι_of_isOpen X₁' ⟨C, hCcl⟩ (by
-      change IsOpen (subspacePointSet B S hS X₁'.obj C)
+      show IsOpen (subspacePointSet B S hS X₁'.1 C)
       rw [hCpts]
       exact hTc.isOpen_compl)
   -- `X₁' ⟶ X` is an isomorphism over `U`, so the inverse image of `U` lands in `T`.
   obtain ⟨Zc, hZcfp, hZcdisj, hZcbl⟩ := hb₁'
   set OZ := openComplementOfClosedSubspace B S hS Xsp Zc with hOZdef
-  have hOZpts : subspacePointSet B S hS X OZ.val = (subspacePointSet B S hS X Zc.val)ᶜ :=
+  have hOZpts : subspacePointSet B S hS X OZ.1 = (subspacePointSet B S hS X Zc.1)ᶜ :=
     subspacePointSet_openComplement B S hS Xsp Zc
-  have hUOZ : U ≤ OZ.val := by
-    refine le_of_range_pointsMap_ι_subset B S hS OZ.property ?_
-    change subspacePointSet B S hS X U ⊆ subspacePointSet B S hS X OZ.val
+  have hUOZ : U ≤ OZ.1 := by
+    refine le_of_range_pointsMap_ι_subset B S hS OZ.2 ?_
+    show subspacePointSet B S hS X U ⊆ subspacePointSet B S hS X OZ.1
     rw [hOZpts]
     exact Set.disjoint_left.1 hZcdisj
-  have hiso : IsIso (OZ.val.fromPreimage b₁.hom) := isIso_fromPreimage_openComplement hZcbl
+  have hiso : IsIso (OZ.1.fromPreimage b₁.hom) := isIso_fromPreimage_openComplement hZcbl
   have hpre : (U.preimage b₁.hom).ι ≫ i₁.hom = (U.fromPreimage b₁.hom ≫ u₂.hom) ≫ i₂.hom := by
     have hsec : U.fromPreimage b₁.hom ≫ u₁.hom = (U.preimage b₁.hom).ι := by
       ext T' a
-      have hinj := ((isIso_iff_bijective ((OZ.val.fromPreimage b₁.hom).app T')).1
+      have hinj := ((isIso_iff_bijective ((OZ.1.fromPreimage b₁.hom).app T')).1
         inferInstance).1
-      have ha : b₁.hom.app T' a.val ∈ U.obj T' := a.property
-      have hb : b₁.hom.app T' (u₁.hom.app T' ⟨b₁.hom.app T' a.val, ha⟩) = b₁.hom.app T' a.val :=
-        congrFun (congrArg (fun φ => φ.app T') hu₁bh) ⟨b₁.hom.app T' a.val, ha⟩
-      have h₁ : u₁.hom.app T' ⟨b₁.hom.app T' a.val, ha⟩ ∈ (OZ.val.preimage b₁.hom).obj T' := by
-        change b₁.hom.app T' (u₁.hom.app T' ⟨b₁.hom.app T' a.val, ha⟩) ∈ OZ.val.obj T'
+      have ha : b₁.hom.app T' a.1 ∈ U.obj T' := a.2
+      have hb : b₁.hom.app T' (u₁.hom.app T' ⟨b₁.hom.app T' a.1, ha⟩) = b₁.hom.app T' a.1 :=
+        congrFun (congrArg (fun φ => φ.app T') hu₁bh) ⟨b₁.hom.app T' a.1, ha⟩
+      have h₁ : u₁.hom.app T' ⟨b₁.hom.app T' a.1, ha⟩ ∈ (OZ.1.preimage b₁.hom).obj T' := by
+        show b₁.hom.app T' (u₁.hom.app T' ⟨b₁.hom.app T' a.1, ha⟩) ∈ OZ.1.obj T'
         rw [hb]
         exact hUOZ _ ha
-      have h₂ : a.val ∈ (OZ.val.preimage b₁.hom).obj T' := hUOZ _ ha
+      have h₂ : a.1 ∈ (OZ.1.preimage b₁.hom).obj T' := hUOZ _ ha
       have := @hinj ⟨_, h₁⟩ ⟨_, h₂⟩ (Subtype.ext hb)
       exact congrArg Subtype.val this
     rw [Category.assoc, ← huh, ← Category.assoc, hsec]
-  have hdisj : Disjoint (subspacePointSet B S hS X₁'.obj (U.preimage b₁.hom))
-      (subspacePointSet B S hS X₁'.obj C) := by
+  have hdisj : Disjoint (subspacePointSet B S hS X₁'.1 (U.preimage b₁.hom))
+      (subspacePointSet B S hS X₁'.1 C) := by
     rw [hCpts, Set.disjoint_compl_right_iff_subset]
     rintro _ ⟨p, rfl⟩
     refine ⟨pointsMap B S hS _ (U.fromPreimage b₁.hom ≫ u₂.hom) p, ?_⟩
     rw [← pointsMap_comp_apply, ← hpre, pointsMap_comp_apply]
   have hcadm : IsAdmissibleBlowup B S hS
-      ⟨U.preimage b₁.hom, isOpenSubspace_preimage B S hS b₁.hom U hX X₁'.property hU⟩ c :=
+      ⟨U.preimage b₁.hom, isOpenSubspace_preimage B S hS b₁.hom U hX X₁'.2 hU⟩ c :=
     isAdmissibleBlowup_of_isBlowupAlong hCfp hdisj hcbl
   have hπ : IsAdmissibleBlowup B S hS ⟨U, hU⟩ (c ≫ b₁) :=
     isAdmissibleBlowup_comp_of_isQuasiCompactSpace (X := Xsp) (X' := X₁') (X'' := X'')
@@ -315,8 +314,8 @@ theorem hasChowBlowupDiagram_of_commonAdmissibleBlowup (hZ : B.Contains (⊤_ Sc
       ⟨Zc, hZcfp, hZcdisj, hZcbl⟩ hcadm
   -- The open immersion `X' ⟶ Z'`.
   have hW' : IsOpenSubspace B S hS (Subfunctor.range i₂.hom) :=
-    isOpenSubspace_range_of_open B S hS i₂.hom X₂'.property hi₂
-  obtain ⟨j₀, hj₀⟩ := (factorsThrough_openSubspace_iff_points B S hS W.property hO.1
+    isOpenSubspace_range_of_open B S hS i₂.hom X₂'.2 hi₂
+  obtain ⟨j₀, hj₀⟩ := (factorsThrough_openSubspace_iff_points B S hS W.2 hO.1
     (Subfunctor.range i₂.hom) hW' (O.ι ≫ i₁.hom)).2 (by
       rw [range_pointsMap_ι_range_of_mono B S hS i₂.hom]
       rintro _ ⟨p, rfl⟩
@@ -325,22 +324,22 @@ theorem hasChowBlowupDiagram_of_commonAdmissibleBlowup (hZ : B.Contains (⊤_ Sc
         exact ⟨p, rfl⟩
       rw [pointsMap_comp_apply]
       exact hp)
-  let j : O.toFunctor ⟶ X₂'.obj := j₀ ≫ (asIso (Subfunctor.toRange i₂.hom)).inv
+  let j : O.toFunctor ⟶ X₂'.1 := j₀ ≫ (asIso (Subfunctor.toRange i₂.hom)).inv
   have hji : j ≫ i₂.hom = O.ι ≫ i₁.hom := by
-    change (j₀ ≫ (asIso (Subfunctor.toRange i₂.hom)).inv) ≫ i₂.hom = _
+    show (j₀ ≫ (asIso (Subfunctor.toRange i₂.hom)).inv) ≫ i₂.hom = _
     rw [← hj₀, Category.assoc, inv_toRange_comp]
   have hjopen' : IsOpenImmersion B S hS j := by
     refine isOpenImmersion_of_comp_mono B S hS j i₂.hom ?_
     rw [hji]
     exact isOpenImmersion_comp B S hS _ _ hO.2 hi₁
   -- The open immersion `U ⟶ X'`.
-  obtain ⟨uX', huX'⟩ := (factorsThrough_openSubspace_iff_points B S hS X₁'.property hU.1 O hO
+  obtain ⟨uX', huX'⟩ := (factorsThrough_openSubspace_iff_points B S hS X₁'.2 hU.1 O hO
     u₁.hom).2 (by
       rintro _ ⟨y, rfl⟩
       have hOpts' : Set.range (pointsMap B S hS O.toFunctor O.ι) = T := hOpts
       rw [hOpts']
-      change pointsMap B S hS _ i₁.hom (pointsMap B S hS _ u₁.hom y) ∈
-        Set.range (pointsMap B S hS X₂'.obj i₂.hom)
+      show pointsMap B S hS _ i₁.hom (pointsMap B S hS _ u₁.hom y) ∈
+        Set.range (pointsMap B S hS X₂'.1 i₂.hom)
       rw [← pointsMap_comp_apply, huh, pointsMap_comp_apply]
       exact ⟨_, rfl⟩)
   have huX'open : IsOpenImmersion B S hS uX' := by
@@ -353,12 +352,12 @@ theorem hasChowBlowupDiagram_of_commonAdmissibleBlowup (hZ : B.Contains (⊤_ Sc
   · exact MorphismProperty.comp_mem _ _ _ (relativelyRepresentable_of_isAdmissibleBlowup _ b₂ hb₂)
       (MorphismProperty.comp_mem _ _ _ hZcl.2.rep
         (relativelyRepresentable_projectiveSpaceOver_fst B S hS Y n))
-  · change uX' ≫ O.ι ≫ b₁.hom = U.ι
+  · show uX' ≫ O.ι ≫ b₁.hom = U.ι
     rw [← Category.assoc, huX', hu₁bh]
-  · change uX' ≫ j = u₂.hom
+  · show uX' ≫ j = u₂.hom
     refine (cancel_mono i₂.hom).1 ?_
     rw [Category.assoc, hji, ← Category.assoc, huX', huh]
-  · change (O.ι ≫ b₁.hom) ≫ f = j ≫ b₂.hom ≫ Zs.ι ≫ prod.fst
+  · show (O.ι ≫ b₁.hom) ≫ f = j ≫ b₂.hom ≫ Zs.ι ≫ prod.fst
     rw [Category.assoc, ← hc₁h, ← Category.assoc, ← hji, Category.assoc, hc₂h]
 
 end AlgebraicGeometry.Space

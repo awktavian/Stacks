@@ -28,10 +28,6 @@ tensor product `D_perf(𝒪_X) × D^b_Coh(𝒪_X) ⟶ D^b_Coh(𝒪_X)`
 * [Stacks Project, Tag 0FDK](https://stacks.math.columbia.edu/tag/0FDK)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -115,7 +111,7 @@ theorem addEquiv_parityEulerClass_eq_cls [IsLocallyNoetherian X]
   have hcomp : ψ.comp e.toAddMonoidHom = AddMonoidHom.id _ := by
     refine KZero.hom_ext fun G => ?_
     obtain ⟨D, ⟨i⟩⟩ := hexists G
-    change ψ (e (KZero.mk _ G)) = KZero.mk _ G
+    show ψ (e (KZero.mk _ G)) = KZero.mk _ G
     rw [hchar G D i, hψ D, parityEulerClass_congr i]
     exact parityEulerClass_single G
   obtain ⟨y, hy⟩ := e.surjective (K0.cls K)

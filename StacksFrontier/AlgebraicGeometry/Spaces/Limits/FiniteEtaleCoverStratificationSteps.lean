@@ -142,11 +142,11 @@ theorem isEtaleAt_homOfLe_of_inf_eq (hX : IsAlgebraicSpace B S hS X) {Z₁ Z₂ 
   have hk : IsIso (O₂.fromPreimage (Subfunctor.homOfLe hle)) := by
     rw [NatTrans.isIso_iff_isIso_app]
     refine fun T => (isIso_iff_bijective _).2 ⟨fun a b hab =>
-      Subtype.ext (Subtype.ext (congrArg (fun c => c.val.val) hab)), fun b => ?_⟩
-    have hx : b.val.val ∈ (Z₁ ⊓ O).obj T := by
+      Subtype.ext (Subtype.ext (congrArg (fun c => c.1.1) hab)), fun b => ?_⟩
+    have hx : b.1.1 ∈ (Z₁ ⊓ O).obj T := by
       rw [heq]
-      exact ⟨b.val.property, b.property⟩
-    exact ⟨⟨⟨b.val.val, hx.1⟩, b.property⟩, rfl⟩
+      exact ⟨b.1.2, b.2⟩
+    exact ⟨⟨⟨b.1.1, hx.1⟩, b.2⟩, rfl⟩
   obtain ⟨z', hz''⟩ : z ∈ Set.range (pointsMap B S hS O₁.toFunctor O₁.ι) := by
     rwa [range_pointsMap_preimage_ι, Set.mem_preimage, range_pointsMap_preimage_ι,
       Set.mem_preimage, ← pointsMap_comp_apply, Subfunctor.homOfLe_ι]
@@ -208,7 +208,7 @@ theorem IsEtaleCoverOver.comp_homOfLe (hX : IsAlgebraicSpace B S hS X) {Z₁ Z�
     isFinite_and_isFinitePresentation_comp_homOfLe hX hZ₁ hZ₁fp hZ₂ hZ₂fp hle hf.1 hf.2.1
   refine ⟨hfin, hfp, fun y hy => ?_⟩
   rw [Category.assoc, Subfunctor.homOfLe_ι] at hy
-  refine IsEtaleAt.comp B S hS hZ₁.1 (hf.2.2 y hy) ?_
+  refine IsEtaleAt.comp B S hS (isAlgebraicSpace_yoneda B S hS Y) hZ₁.1 (hf.2.2 y hy) ?_
   refine isEtaleAt_homOfLe_of_inf_eq hX hZ₁.1 hZ₂.1 hle hO heq _ ?_
   rw [← pointsMap_comp_apply]
   exact hD hy
@@ -390,7 +390,7 @@ theorem IsCoverStratified.exists_cover (hX : IsAlgebraicSpace B S hS X) {W : Sub
     induction n, hn using Nat.le_induction with
     | base =>
       obtain ⟨Y, g, hg, hs⟩ := hpiece 0 ht
-      exact ⟨Y, g, hg, Set.sdiff_subset.trans hs⟩
+      exact ⟨Y, g, hg, Set.diff_subset.trans hs⟩
     | succ n hn ih =>
       obtain ⟨Y, g, hg, hs⟩ := ih (by omega)
       obtain ⟨Y', g', hg', hs'⟩ := hpiece n (by omega)
@@ -469,7 +469,7 @@ theorem isCoverStratified_of_isEtaleCoverOver (hX : IsAlgebraicSpace B S hS X)
     · refine ⟨Y', c, hc.mono ?_, hcs⟩
       rintro x ⟨hx₁, hx₂⟩
       refine ⟨hx₁, fun hx' => hx₂ ?_⟩
-      change x ∈ subspacePointSet B S hS X (Z 0)
+      show x ∈ subspacePointSet B S hS X (Z 0)
       rw [hpts, subspacePointSet_inf B S hS]
       exact ⟨hx', hx₁⟩
     · exact hstep i (by omega)
@@ -482,8 +482,8 @@ variable (Xs : AlgebraicSpaces B S hS)
 
 /-- A summand of a sum of closed subspaces is contained in the sum: its ideal contains the
 product of the ideals. -/
-theorem le_sumClosedSubspaces_left (D₁ D₂ : ClosedSubspaces B S hS Xs.obj) :
-    D₁.val ≤ (sumClosedSubspaces B S hS Xs D₁ D₂).val := by
+theorem le_sumClosedSubspaces_left (D₁ D₂ : ClosedSubspaces B S hS Xs.1) :
+    D₁.1 ≤ (sumClosedSubspaces B S hS Xs D₁ D₂).1 := by
   refine le_of_chartKer_le Xs _ _ (atlasHom_surjective B S hS Xs)
     (atlasHom_etale B S hS Xs) ?_
   rw [chartKer_sumClosedSubspaces]
@@ -491,8 +491,8 @@ theorem le_sumClosedSubspaces_left (D₁ D₂ : ClosedSubspaces B S hS Xs.obj) :
     rw [Scheme.IdealSheafData.ideal_mul, Pi.mul_apply]; exact Ideal.mul_le_inf.trans inf_le_left
 
 /-- The second summand of a sum of closed subspaces is contained in the sum. -/
-theorem le_sumClosedSubspaces_right (D₁ D₂ : ClosedSubspaces B S hS Xs.obj) :
-    D₂.val ≤ (sumClosedSubspaces B S hS Xs D₁ D₂).val := by
+theorem le_sumClosedSubspaces_right (D₁ D₂ : ClosedSubspaces B S hS Xs.1) :
+    D₂.1 ≤ (sumClosedSubspaces B S hS Xs D₁ D₂).1 := by
   refine le_of_chartKer_le Xs _ _ (atlasHom_surjective B S hS Xs)
     (atlasHom_etale B S hS Xs) ?_
   rw [chartKer_sumClosedSubspaces]
@@ -501,7 +501,7 @@ theorem le_sumClosedSubspaces_right (D₁ D₂ : ClosedSubspaces B S hS Xs.obj) 
 
 /-- Adding a closed subspace without points changes nothing: its ideal is the unit ideal. -/
 theorem sumClosedSubspaces_eq_left_of_subspacePointSet_eq_empty
-    (D E : ClosedSubspaces B S hS Xs.obj) (hE : subspacePointSet B S hS Xs.obj E.val = ∅) :
+    (D E : ClosedSubspaces B S hS Xs.1) (hE : subspacePointSet B S hS Xs.1 E.1 = ∅) :
     sumClosedSubspaces B S hS Xs D E = D := by
   have h : chartKer B S hS Xs (sumClosedSubspaces B S hS Xs D E) (atlasHom B S hS Xs) =
       chartKer B S hS Xs D (atlasHom B S hS Xs) := by
@@ -513,24 +513,22 @@ theorem sumClosedSubspaces_eq_left_of_subspacePointSet_eq_empty
 
 /-- **Off the second summand, a sum of closed subspaces is the first summand**: over an open
 subspace `O` missing the points of `D₂`, the sum `D₁ + D₂` and `D₁` agree. -/
-theorem sumClosedSubspaces_inf_eq (D₁ D₂ : ClosedSubspaces B S hS Xs.obj) {O : Subfunctor Xs.obj}
+theorem sumClosedSubspaces_inf_eq (D₁ D₂ : ClosedSubspaces B S hS Xs.1) {O : Subfunctor Xs.1}
     (hO : IsOpenSubspace B S hS O)
-    (hdisj : Disjoint (subspacePointSet B S hS Xs.obj D₂.val) (subspacePointSet B S hS Xs.obj O)) :
-    (sumClosedSubspaces B S hS Xs D₁ D₂).val ⊓ O = D₁.val ⊓ O := by
+    (hdisj : Disjoint (subspacePointSet B S hS Xs.1 D₂.1) (subspacePointSet B S hS Xs.1 O)) :
+    (sumClosedSubspaces B S hS Xs D₁ D₂).1 ⊓ O = D₁.1 ⊓ O := by
   let Os : AlgebraicSpaces B S hS := ⟨O.toFunctor, hO.1⟩
   let j : Os ⟶ Xs := ObjectProperty.homMk O.ι
-  have hE : subspacePointSet B S hS Os.obj (D₂.val.preimage O.ι) = ∅ := by
+  have hE : subspacePointSet B S hS Os.1 (D₂.1.preimage O.ι) = ∅ := by
     refine Set.eq_empty_of_forall_notMem fun x hx => ?_
-    change x ∈ Set.range (pointsMap B S hS _ (D₂.val.preimage O.ι).ι) at hx
+    change x ∈ Set.range (pointsMap B S hS _ (D₂.1.preimage O.ι).ι) at hx
     rw [range_pointsMap_preimage_ι] at hx
     exact Set.disjoint_left.1 hdisj hx ⟨x, rfl⟩
   have h₁ := preimage_sumClosedSubspaces B S hS j D₁ D₂
   have h₂ := sumClosedSubspaces_eq_left_of_subspacePointSet_eq_empty Os
-    ⟨D₁.val.preimage O.ι,
-        isClosedSubspace_preimage B S hS O.ι D₁.val Xs.property Os.property D₁.property⟩
-    ⟨D₂.val.preimage O.ι,
-        isClosedSubspace_preimage B S hS O.ι D₂.val Xs.property Os.property D₂.property⟩ hE
-  have h₃ : (sumClosedSubspaces B S hS Xs D₁ D₂).val.preimage O.ι = D₁.val.preimage O.ι :=
+    ⟨D₁.1.preimage O.ι, isClosedSubspace_preimage B S hS O.ι D₁.1 Xs.2 Os.2 D₁.2⟩
+    ⟨D₂.1.preimage O.ι, isClosedSubspace_preimage B S hS O.ι D₂.1 Xs.2 Os.2 D₂.2⟩ hE
+  have h₃ : (sumClosedSubspaces B S hS Xs D₁ D₂).1.preimage O.ι = D₁.1.preimage O.ι :=
     congrArg Subtype.val (h₁.trans h₂)
   ext T x
   constructor <;> rintro ⟨hx, hxO⟩ <;> refine ⟨?_, hxO⟩
@@ -553,10 +551,10 @@ theorem IsCoverStratified.exists_union (hX : IsAlgebraicSpace B S hS X) {W₁ W�
   obtain ⟨t, Z, hcl, hfp, hdec, h0, hpts, hemp, hstep⟩ := h₁
   let Sm : ℕ → ClosedSubspaces B S hS X := fun k =>
     sumClosedSubspaces B S hS Xs ⟨Z k, hcl k⟩ ⟨W₂, hW₂⟩
-  have hSmpts : ∀ k, subspacePointSet B S hS X (Sm k).val =
+  have hSmpts : ∀ k, subspacePointSet B S hS X (Sm k).1 =
       subspacePointSet B S hS X (Z k) ∪ subspacePointSet B S hS X W₂ := fun k =>
     subspacePointSet_sumClosedSubspaces Xs _ _
-  have hSmfp : ∀ k, IsFinitePresentation B S hS (Sm k).val.ι := fun k =>
+  have hSmfp : ∀ k, IsFinitePresentation B S hS (Sm k).1.ι := fun k =>
     isFinitePresentation_ι_sumClosedSubspaces Xs _ _ (hfp k) hW₂fp
   let O : Subfunctor X := openComplement B S hS W₂
   have hO : IsOpenSubspace B S hS O := isOpenSubspace_openComplement B S hS hX W₂ hW₂
@@ -565,7 +563,7 @@ theorem IsCoverStratified.exists_union (hX : IsAlgebraicSpace B S hS X) {W₁ W�
   have hdisj : Disjoint (subspacePointSet B S hS X W₂) (subspacePointSet B S hS X O) := by
     rw [hOpts]
     exact disjoint_compl_right
-  have hclaim : ∀ n, n ≤ t → IsCoverStratified B S hS (Sm (t - n)).val := by
+  have hclaim : ∀ n, n ≤ t → IsCoverStratified B S hS (Sm (t - n)).1 := by
     intro n
     induction n with
     | zero =>
@@ -579,31 +577,30 @@ theorem IsCoverStratified.exists_union (hX : IsAlgebraicSpace B S hS X) {W₁ W�
       rw [← hk] at ih'
       set k := t - (n + 1)
       obtain ⟨Y, f, hf, hs⟩ := hstep k (by omega)
-      have hD : subspacePointSet B S hS X (Sm k).val \ subspacePointSet B S hS X (Sm (k + 1)).val ⊆
+      have hD : subspacePointSet B S hS X (Sm k).1 \ subspacePointSet B S hS X (Sm (k + 1)).1 ⊆
           subspacePointSet B S hS X (Z k) \ subspacePointSet B S hS X (Z (k + 1)) := by
         rintro x ⟨hx₁, hx₂⟩
         rw [hSmpts] at hx₁ hx₂
         rcases hx₁ with hx₁ | hx₁
         · exact ⟨hx₁, fun h => hx₂ (Or.inl h)⟩
         · exact absurd (Or.inr hx₁) hx₂
-      have hDO : subspacePointSet B S hS X (Sm k).val \ subspacePointSet B S hS X (Sm (k + 1)).val ⊆
+      have hDO : subspacePointSet B S hS X (Sm k).1 \ subspacePointSet B S hS X (Sm (k + 1)).1 ⊆
           subspacePointSet B S hS X O := by
         rintro x ⟨-, hx₂⟩
         rw [hOpts]
         intro hx
         rw [hSmpts] at hx₂
         exact hx₂ (Or.inr hx)
-      have heq : Z k ⊓ O = (Sm k).val ⊓ O :=
+      have heq : Z k ⊓ O = (Sm k).1 ⊓ O :=
         (sumClosedSubspaces_inf_eq Xs ⟨Z k, hcl k⟩ ⟨W₂, hW₂⟩ hO hdisj).symm
-      have hf' := (hf.mono hD).comp_homOfLe hX (hcl k) (hfp k) (Sm k).property (hSmfp k)
+      have hf' := (hf.mono hD).comp_homOfLe hX (hcl k) (hfp k) (Sm k).2 (hSmfp k)
         (le_sumClosedSubspaces_left Xs ⟨Z k, hcl k⟩ ⟨W₂, hW₂⟩) hO heq hDO
-      refine isCoverStratified_of_isEtaleCoverOver hX (Sm k).property (hSmfp k) (Sm
-          (k + 1)).property
+      refine isCoverStratified_of_isEtaleCoverOver hX (Sm k).2 (hSmfp k) (Sm (k + 1)).2
         (hSmfp (k + 1)) ih' hf' ?_
       rw [range_pointsMap_comp_homOfLe_ι]
       intro x hx
       exact hs (hD hx).1
-  refine ⟨(Sm 0).val, (Sm 0).property, hSmfp 0, by simpa using hclaim t le_rfl, ?_⟩
+  refine ⟨(Sm 0).1, (Sm 0).2, hSmfp 0, by simpa using hclaim t le_rfl, ?_⟩
   rw [hSmpts, hpts]
 
 /-! ### The induction on irreducible closed sets of points -/
@@ -614,10 +611,9 @@ attribute [local instance] pointTopology
 
 /-- The empty closed subspace is cover-stratified, by the chain of length zero. -/
 theorem isCoverStratified_emptyClosedSubspace (hX : IsAlgebraicSpace B S hS X) :
-    IsCoverStratified B S hS (emptyClosedSubspace (⟨X, hX⟩ : AlgebraicSpaces B S hS)).val :=
-  ⟨0, fun _ => (emptyClosedSubspace (⟨X, hX⟩ : AlgebraicSpaces B S hS)).val,
-    fun _ => (emptyClosedSubspace _).property,
-        fun _ => isFinitePresentation_ι_emptyClosedSubspace _,
+    IsCoverStratified B S hS (emptyClosedSubspace (⟨X, hX⟩ : AlgebraicSpaces B S hS)).1 :=
+  ⟨0, fun _ => (emptyClosedSubspace (⟨X, hX⟩ : AlgebraicSpaces B S hS)).1,
+    fun _ => (emptyClosedSubspace _).2, fun _ => isFinitePresentation_ι_emptyClosedSubspace _,
     fun _ => le_rfl, le_rfl, rfl, subspacePointSet_emptyClosedSubspace _,
     fun i hi => absurd hi (Nat.not_lt_zero i)⟩
 
@@ -657,7 +653,7 @@ theorem exists_isCoverStratified_univ_of_step (hX : IsAlgebraicSpace B S hS X)
       fun ⟨W, h₁, h₂, h₃, hC⟩ => ⟨_, ⟨W, h₁, h₂, h₃, rfl⟩, hC⟩⟩
   obtain ⟨s, ⟨W, hW, hWfp, hWs, rfl⟩, huniv⟩ :=
     TopologicalSpace.exists_mem_univ_subset_of_isIrreducible_step G
-      ⟨_, ⟨_, (emptyClosedSubspace (⟨X, hX⟩ : AlgebraicSpaces B S hS)).property,
+      ⟨_, ⟨_, (emptyClosedSubspace (⟨X, hX⟩ : AlgebraicSpaces B S hS)).2,
         isFinitePresentation_ι_emptyClosedSubspace _, isCoverStratified_emptyClosedSubspace hX,
         rfl⟩⟩
       (fun _ ⟨W, hW, hWfp, _, hs⟩ => hs ▸ isCompact_compl_subspacePointSet hX hXqc hW hWfp)

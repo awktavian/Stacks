@@ -125,7 +125,7 @@ public lemma isCofiberedInGroupoids_twoFibreProductBasedCategory
         w := Functor.IsCocartesian.fac 𝓖.p baseMap.unop (p₁.map firstMap)
           (original.iso.hom ≫ p₂.map secondMap) }
     refine ⟨Opposite.op image, lift.op, ?_⟩
-    change (twoFibreProductBasedCategory p₁ p₂).p.op.IsHomLift baseMap lift.op
+    show (twoFibreProductBasedCategory p₁ p₂).p.op.IsHomLift baseMap lift.op
     have hmap : (twoFibreProductBasedCategory p₁ p₂).p.op.map lift.op = baseMap :=
       Quiver.Hom.unop_inj rfl
     exact hmap ▸ IsHomLift.map _ _
@@ -244,9 +244,9 @@ private lemma mapLiftClasses_injective (q : BasedFunctor 𝓖 𝓕)
   have : Fact (IsPredeformationCategory 𝓖.p) := ⟨h𝓖.predeformation⟩
   have : Fact (IsPredeformationCategory 𝓕.p) := ⟨h𝓕.predeformation⟩
   have : Fact (SchlessingerConditionS2
-    (Functor.Elements.π (isomorphismClasses 𝓖 h𝓖.predeformation.cofibered))) := ⟨hS2G⟩
+    (CategoryOfElements.π (isomorphismClasses 𝓖 h𝓖.predeformation.cofibered))) := ⟨hS2G⟩
   have : Fact (SchlessingerConditionS2
-    (Functor.Elements.π (isomorphismClasses 𝓕 h𝓕.predeformation.cofibered))) := ⟨hS2F⟩
+    (CategoryOfElements.π (isomorphismClasses 𝓕 h𝓕.predeformation.cofibered))) := ⟨hS2F⟩
   let := liftAction 𝓖 h𝓖 f hf hann x
   let := liftAction 𝓕 h𝓕 f hf hann ((fiberFunctor q A).obj x)
   let dq := IsLinearMap.mk' _
@@ -315,7 +315,7 @@ private lemma exists_iso_lift_of_differential_injective (q : BasedFunctor 𝓖 �
         { hom := a.inv
           isHomLift := IsHomLift.lift_id_inv 𝓕.p B a
           fac := by
-            change a.inv ≫ q.map (r₁ ≫ b.hom) = q.map r₂
+            show a.inv ≫ q.map (r₁ ≫ b.hom) = q.map r₂
             rw [q.map_comp, hw, ← Category.assoc, a.inv_hom_id, Category.id_comp] }
       hom_inv_id := Lift.Hom.ext a.hom_inv_id
       inv_hom_id := Lift.Hom.ext a.inv_hom_id }
@@ -327,15 +327,15 @@ private lemma exists_iso_lift_of_mapRelativeInfinitesimalAutomorphisms_surjectiv
     (q : BasedFunctor 𝓖 𝓕) (h𝓖 : IsCofiberedInGroupoids 𝓖.p)
     (h𝓕 : IsCofiberedInGroupoids 𝓕.p) {B A : ArtinianLocalAlgCat.{u, w, w} Λ k} (f : B ⟶ A)
     {z₁ t₁ : 𝓖.obj} {z₂ : 𝓖.p.Fiber B} {t₂ : 𝓖.p.Fiber A}
-    (r₁ : z₁ ⟶ t₁) (r₂ : z₂.val ⟶ t₂.val)
-    (b : t₁ ≅ t₂.val) (a : q.obj z₁ ≅ q.obj z₂.val)
+    (r₁ : z₁ ⟶ t₁) (r₂ : z₂.1 ⟶ t₂.1)
+    (b : t₁ ≅ t₂.1) (a : q.obj z₁ ≅ q.obj z₂.1)
     (hr₁ : 𝓖.p.IsHomLift f r₁) (hr₂ : 𝓖.p.IsHomLift f r₂)
     (ha : 𝓕.p.IsHomLift (𝟙 B) a.hom)
     (hw : q.map r₁ ≫ q.map b.hom = a.hom ≫ q.map r₂)
-    (c : z₁ ≅ z₂.val) (hc : 𝓖.p.IsHomLift (𝟙 B) c.hom) (hcomm : r₁ ≫ b.hom = c.hom ≫ r₂)
+    (c : z₁ ≅ z₂.1) (hc : 𝓖.p.IsHomLift (𝟙 B) c.hom) (hcomm : r₁ ≫ b.hom = c.hom ≫ r₂)
     (hsurj : Function.Surjective
       (mapRelativeInfinitesimalAutomorphisms q h𝓖 h𝓕 f r₂ hr₂)) :
-    ∃ d : z₁ ≅ z₂.val, 𝓖.p.IsHomLift (𝟙 B) d.hom ∧
+    ∃ d : z₁ ≅ z₂.1, 𝓖.p.IsHomLift (𝟙 B) d.hom ∧
       r₁ ≫ b.hom = d.hom ≫ r₂ ∧ q.toFunctor.mapIso d = a := by
   have := hr₁
   have hainv : 𝓕.p.IsHomLift (𝟙 B) a.inv := IsHomLift.lift_id_inv 𝓕.p B a
@@ -343,17 +343,17 @@ private lemma exists_iso_lift_of_mapRelativeInfinitesimalAutomorphisms_surjectiv
     isHomLift_basedFunctor_map q (𝟙 B) c.inv (IsHomLift.lift_id_inv 𝓖.p B c)
   have hqchom : 𝓕.p.IsHomLift (𝟙 B) (q.map c.hom) :=
     isHomLift_basedFunctor_map q (𝟙 B) c.hom hc
-  let difference : Aut ((fiberFunctor q B).obj z₂) := Aut.of
+  let difference : Aut ((fiberFunctor q B).obj z₂) :=
     { hom := ⟨q.map c.inv ≫ a.hom, IsHomLift.comp_of_lift_id 𝓕.p B (q.map c.inv) a.hom⟩
       inv := ⟨a.inv ≫ q.map c.hom, IsHomLift.comp_of_lift_id 𝓕.p B a.inv (q.map c.hom)⟩
       hom_inv_id := by
         apply Functor.Fiber.hom_ext
-        change (q.map c.inv ≫ a.hom) ≫ (a.inv ≫ q.map c.hom) = 𝟙 (q.obj z₂.val)
+        show (q.map c.inv ≫ a.hom) ≫ (a.inv ≫ q.map c.hom) = 𝟙 (q.obj z₂.1)
         rw [Category.assoc, ← Category.assoc a.hom, a.hom_inv_id, Category.id_comp,
           ← q.map_comp, c.inv_hom_id, q.map_id]
       inv_hom_id := by
         apply Functor.Fiber.hom_ext
-        change (a.inv ≫ q.map c.hom) ≫ (q.map c.inv ≫ a.hom) = 𝟙 (q.obj z₂.val)
+        show (a.inv ≫ q.map c.hom) ≫ (q.map c.inv ≫ a.hom) = 𝟙 (q.obj z₂.1)
         rw [Category.assoc, ← Category.assoc (q.map c.hom), ← q.map_comp, c.hom_inv_id,
           q.map_id, Category.id_comp, a.inv_hom_id] }
   have hdifference : difference ∈ relativeInfinitesimalAutomorphisms
@@ -362,26 +362,25 @@ private lemma exists_iso_lift_of_mapRelativeInfinitesimalAutomorphisms_surjectiv
     refine (mem_relativeInfinitesimalAutomorphisms_iff
       (x' := (fiberFunctor q B).obj z₂) (x := (fiberFunctor q A).obj t₂)
       h𝓕 f (q.map r₂) (isHomLift_basedFunctor_map q f r₂ hr₂) difference).mpr ?_
-    change (q.map c.inv ≫ a.hom) ≫ q.map r₂ = q.map r₂
+    show (q.map c.inv ≫ a.hom) ≫ q.map r₂ = q.map r₂
     rw [Category.assoc, ← hw, ← q.map_comp, hcomm, q.map_comp, ← Category.assoc,
       ← q.map_comp, c.inv_hom_id, q.map_id, Category.id_comp]
   obtain ⟨correction, hcorrection⟩ := hsurj ⟨difference, hdifference⟩
-  have hfix : correction.val.asIso.hom.val ≫ r₂ = r₂ :=
-    (mem_relativeInfinitesimalAutomorphisms_iff h𝓖 f r₂ hr₂ correction.val).mp correction.property
-  have hmap : q.map correction.val.asIso.hom.val = q.map c.inv ≫ a.hom := by
+  have hfix : correction.1.hom.val ≫ r₂ = r₂ :=
+    (mem_relativeInfinitesimalAutomorphisms_iff h𝓖 f r₂ hr₂ correction.1).mp correction.2
+  have hmap : q.map correction.1.hom.val = q.map c.inv ≫ a.hom := by
     have h := mapRelativeInfinitesimalAutomorphisms_hom q h𝓖 h𝓕 f r₂ hr₂ correction
     rw [hcorrection] at h
     exact h.symm
-  have hvert : 𝓖.p.IsHomLift (𝟙 B) correction.val.asIso.hom.val :=
-    correction.val.asIso.hom.property
-  let correctionIso : z₂.val ≅ z₂.val := isoOfIsHomLiftId h𝓖 correction.val.asIso.hom.val hvert
+  have hvert : 𝓖.p.IsHomLift (𝟙 B) correction.1.hom.val := correction.1.hom.property
+  let correctionIso : z₂.1 ≅ z₂.1 := isoOfIsHomLiftId h𝓖 correction.1.hom.val hvert
   refine ⟨c ≪≫ correctionIso, ?_, ?_, ?_⟩
-  · change 𝓖.p.IsHomLift (𝟙 B) (c.hom ≫ correction.val.asIso.hom.val)
-    exact IsHomLift.comp_of_lift_id 𝓖.p B c.hom correction.val.asIso.hom.val
-  · change r₁ ≫ b.hom = (c.hom ≫ correction.val.asIso.hom.val) ≫ r₂
+  · show 𝓖.p.IsHomLift (𝟙 B) (c.hom ≫ correction.1.hom.val)
+    exact IsHomLift.comp_of_lift_id 𝓖.p B c.hom correction.1.hom.val
+  · show r₁ ≫ b.hom = (c.hom ≫ correction.1.hom.val) ≫ r₂
     rwa [Category.assoc, hfix]
   · apply Iso.ext
-    change q.map (c.hom ≫ correction.val.asIso.hom.val) = a.hom
+    show q.map (c.hom ≫ correction.1.hom.val) = a.hom
     rw [q.map_comp, hmap, ← Category.assoc, ← q.map_comp, c.hom_inv_id, q.map_id,
       Category.id_comp]
 
@@ -436,7 +435,7 @@ private lemma isSmooth_mapTwoFibreProductBaseChange_of_lifts
     { hbase := 𝟙 Y.base, a := 𝟙 Y.x, b := 𝟙 Y.y,
       ha := IsHomLift.id Y.hx, hb := IsHomLift.id Y.hy,
       w := by
-        change q.map (p₁.map (𝟙 Y.x)) ≫ Y.iso.hom =
+        show q.map (p₁.map (𝟙 Y.x)) ≫ Y.iso.hom =
           q.map comparison.hom ≫ q.map (p₂.map (𝟙 Y.y))
         rw [p₁.map_id, p₂.map_id, q.map_id, q.map_id]
         exact (Category.id_comp _).trans
@@ -458,7 +457,7 @@ public theorem isSmooth_mapTwoFibreProductBaseChange
       Function.Surjective f.hom →
       (∀ c : B, c ∈ maximalIdeal B →
         ∀ i : RingHom.ker f.hom.toRingHom, c * (i : B) = 0) →
-      ∀ (z : 𝓖.p.Fiber B) (t : 𝓖.p.Fiber A) (r : z.val ⟶ t.val) (hr : 𝓖.p.IsHomLift f r),
+      ∀ (z : 𝓖.p.Fiber B) (t : 𝓖.p.Fiber A) (r : z.1 ⟶ t.1) (hr : 𝓖.p.IsHomLift f r),
         Function.Surjective (mapRelativeInfinitesimalAutomorphisms q
           h𝓖.predeformation.cofibered h𝓕.predeformation.cofibered f r hr)) :
     IsSmooth (mapTwoFibreProductBaseChange p₁ p₂ q) := by
@@ -503,7 +502,7 @@ public theorem
     surjective_mapRelativeInfinitesimalAutomorphisms_of_surjective_inducedInfinitesimal
     (q : BasedFunctor 𝓖 𝓕) (h𝓖 : IsDeformationCategory 𝓖.p) (h𝓕 : IsDeformationCategory 𝓕.p)
     {z₀ : 𝓖.p.Fiber (residueFieldObject.{u, w, w} Λ k)}
-    (PG : ChosenPushforwardsAt 𝓖.p z₀.val) (PF : ChosenPushforwardsAt 𝓕.p (q.obj z₀.val))
+    (PG : ChosenPushforwardsAt 𝓖.p z₀.1) (PF : ChosenPushforwardsAt 𝓕.p (q.obj z₀.1))
     (hinf :
       letI := naturalLocalizedTangentAddCommGroup PG h𝓖.satisfiesRS
       letI := naturalLocalizedTangentModule PG h𝓖.satisfiesRS
@@ -514,7 +513,7 @@ public theorem
     ∀ {B A : ArtinianLocalAlgCat.{u, w, w} Λ k} (f : B ⟶ A), Function.Surjective f.hom →
       (∀ c : B, c ∈ maximalIdeal B →
         ∀ i : RingHom.ker f.hom.toRingHom, c * (i : B) = 0) →
-      ∀ (z : 𝓖.p.Fiber B) (t : 𝓖.p.Fiber A) (r : z.val ⟶ t.val) (hr : 𝓖.p.IsHomLift f r),
+      ∀ (z : 𝓖.p.Fiber B) (t : 𝓖.p.Fiber A) (r : z.1 ⟶ t.1) (hr : 𝓖.p.IsHomLift f r),
         Function.Surjective (mapRelativeInfinitesimalAutomorphisms q
           h𝓖.predeformation.cofibered h𝓕.predeformation.cofibered f r hr) := by
   have hthinG := isThin_fiber_residueFieldObject h𝓖.predeformation
@@ -523,7 +522,7 @@ public theorem
     hthinF PG PF hinf
   intro B A f hf hann z t r hr
   obtain ⟨X₀, φ₀, hφ₀⟩ := exists_pushforward h𝓖.predeformation.cofibered
-    (residueMorphism B) z.val z.property
+    (residueMorphism B) z.1 z.2
   obtain ⟨-, hu⟩ :=
     (CategoryTheory.equiv_punit_iff_unique _).mp h𝓖.predeformation.specialFiber
   obtain ⟨uu⟩ := hu ⟨X₀, IsHomLift.codomain_eq 𝓖.p (residueMorphism B) φ₀⟩ z₀
@@ -542,7 +541,7 @@ public theorem isSmooth_mapTwoFibreProductBaseChange'
     (htangent : Function.Injective
       (differential h𝓖.predeformation.cofibered h𝓕.predeformation.cofibered q))
     {z₀ : 𝓖.p.Fiber (residueFieldObject.{u, w, w} Λ k)}
-    (PG : ChosenPushforwardsAt 𝓖.p z₀.val) (PF : ChosenPushforwardsAt 𝓕.p (q.obj z₀.val))
+    (PG : ChosenPushforwardsAt 𝓖.p z₀.1) (PF : ChosenPushforwardsAt 𝓕.p (q.obj z₀.1))
     (hinf :
       letI := naturalLocalizedTangentAddCommGroup PG h𝓖.satisfiesRS
       letI := naturalLocalizedTangentModule PG h𝓖.satisfiesRS
@@ -567,7 +566,7 @@ example (p₁ : BasedFunctor 𝓗₁ 𝓖) (p₂ : BasedFunctor 𝓗₂ 𝓖) (q
       Function.Surjective f.hom →
       (∀ c : B, c ∈ maximalIdeal B →
         ∀ i : RingHom.ker f.hom.toRingHom, c * (i : B) = 0) →
-      ∀ (z : 𝓖.p.Fiber B) (t : 𝓖.p.Fiber A) (r : z.val ⟶ t.val) (hr : 𝓖.p.IsHomLift f r),
+      ∀ (z : 𝓖.p.Fiber B) (t : 𝓖.p.Fiber A) (r : z.1 ⟶ t.1) (hr : 𝓖.p.IsHomLift f r),
         Function.Surjective (mapRelativeInfinitesimalAutomorphisms q
           h𝓖.predeformation.cofibered h𝓕.predeformation.cofibered f r hr)) :
     ∀ ⦃B A : ArtinianLocalAlgCat.{u, w, w} Λ k⦄ (f : B ⟶ A), Function.Surjective f.hom →

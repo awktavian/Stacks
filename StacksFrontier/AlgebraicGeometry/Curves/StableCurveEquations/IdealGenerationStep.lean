@@ -214,7 +214,7 @@ private theorem map_idealTwistSectionsToForms_mulSectionsSpan_le (d : ℕ) :
   have hc : formsLinearEquivTwistOverSections k n d c = t := LinearEquiv.apply_symm_apply _ _
   have hpc : p * (c : MvPolynomial (Fin (n + 1)) k) ∈
       MvPolynomial.homogeneousSubmodule (Fin (n + 1)) k (d + 1) :=
-    Nat.add_comm 1 d ▸ SetLike.mul_mem_graded hp c.property
+    Nat.add_comm 1 d ▸ SetLike.mul_mem_graded hp c.2
   refine Submodule.subset_span ⟨p, c, hp, by rwa [hc], ?_⟩
   have h2 := cohomologyOverFieldZeroLinearIso_cohomologyOverFieldMap k f
     (twistSectionMul n (Spec (.of k)) F s d) a
@@ -227,10 +227,10 @@ private theorem map_idealTwistSectionsToForms_mulSectionsSpan_le (d : ℕ) :
     exact h
   have h4 := hmul c hpc
   rw [hc] at h4
-  change (idealTwistSectionsToForms φ d (ConcreteCategory.hom (mulSection k n F s d) a) :
+  show (idealTwistSectionsToForms φ d (ConcreteCategory.hom (mulSection k n F s d) a) :
     MvPolynomial (Fin (n + 1)) k) = p * c
   rw [idealTwistSectionsToForms_apply]
-  change (((formsLinearEquivTwistOverSectionsSucc k n d).symm
+  show (((formsLinearEquivTwistOverSectionsSucc k n d).symm
     ((idealTwistIncl φ ((d : ℤ) + 1)).app ⊤ ((Z _).hom
       ((cohomologyOverFieldMap k f (twistSectionMul n (Spec (.of k)) F s d) 0) a)))) :
         MvPolynomial (Fin (n + 1)) k) = p * c

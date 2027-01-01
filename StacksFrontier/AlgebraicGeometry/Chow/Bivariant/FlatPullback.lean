@@ -48,10 +48,10 @@ on Chow groups rather than on cycles.
 The rule pulls back along the base change of `f`, so writing it down needs an instance of Stacks
 02S1 for that morphism at every test scheme and every degree. Stacks 02S1 is not formalized in
 this repository and is carried as a hypothesis everywhere in this development; see the
-implementation notes of `StacksFrontier.AlgebraicGeometry.Chow.Gysin42.FlatPullback`. It is a
-`Prop`, and the rule recorded in `StacksFrontier.AlgebraicGeometry.Chow.Bivariant.Basic` is that a
-`Prop` is quantified rather than parameterized, so the declarations below quantify over all the
-instances at once, in the shape `Stacks.Chow.ProperPushforwardDescends` of
+implementation notes of `StacksFrontier.AlgebraicGeometry.Chow.Gysin42.FlatPullback`. It is a `Prop`,
+and the rule recorded in `StacksFrontier.AlgebraicGeometry.Chow.Bivariant.Basic` is that a `Prop` is
+quantified rather than parameterized, so the declarations below quantify over all the instances
+at once, in the shape `Stacks.Chow.ProperPushforwardDescends` of
 `StacksFrontier.AlgebraicGeometry.Chow.BivariantComposition.Basic` uses for Stacks 02S2. The
 hypothesis is written out rather than named, so that it is exactly — definitionally — the
 statement that `Stacks.Chow.FlatPullbackDescends` of
@@ -143,7 +143,7 @@ namespace Stacks.Chow
 two ways, are heterogeneously equal as soon as their coefficient functions agree. -/
 private theorem cycleGroup_heq_of_apply_eq (C : ChowSituation.{u}) {A : Scheme.{u}} (q : A ⟶ C.S)
     [LocallyOfFiniteType q] {i j : ℤ} (hij : i = j) {a : CycleGroup C q i}
-    {b : CycleGroup C q j} (hab : ∀ x : A, a.val x = b.val x) : a ≍ b := by
+    {b : CycleGroup C q j} (hab : ∀ x : A, a.1 x = b.1 x) : a ≍ b := by
   subst hij
   exact heq_of_eq (Subtype.ext (Function.locallyFinsuppWithin.ext hab))
 

@@ -147,7 +147,8 @@ theorem bijective_quotientMap_ker_of_tensor_flat {R S' T P : Type*} [CommRing R]
     rw [← hγ, ← hδ', Algebra.algebraMap_eq_smul_one, Algebra.algebraMap_eq_smul_one (A := T),
       TensorProduct.smul_tmul]
   have hsurjπ (u : TensorProduct R S' T) : ∃ s : S', s ⊗ₜ[R] (1 : T) = u := by
-    induction u using TensorProduct.inductionOn with
+    induction u using TensorProduct.induction_on with
+    | zero => exact ⟨0, TensorProduct.zero_tmul _ _⟩
     | tmul s t =>
       obtain ⟨a, rfl⟩ := hβ t
       refine ⟨a • s, ?_⟩
@@ -252,45 +253,43 @@ stalk rings of the small étale ringed topoi it is killed by the stalk homomorph
 05V5, so by `AlgebraicGeometry.Space.exists_pointed_refinement_mem_kerIdeal` it lies in the
 defining ideal after restriction to a smaller pointed chart. -/
 theorem ker_etaleLocalRingMap_le_closedSubspaceStalkIdeal (X : AlgebraicSpaces B S hS)
-    (Zc : ClosedSubspaces B S hS X.obj) (w : GeometricPoint B S hS Zc.val.toFunctor) :
-    RingHom.ker (etaleLocalRingMap Zc.property.1 Zc.val.ι w) ≤
-      closedSubspaceStalkIdeal B S hS X Zc (geometricPointMap Zc.val.ι w) := by
+    (Zc : ClosedSubspaces B S hS X.1) (w : GeometricPoint B S hS Zc.1.toFunctor) :
+    RingHom.ker (etaleLocalRingMap Zc.2.1 Zc.1.ι w) ≤
+      closedSubspaceStalkIdeal B S hS X Zc (geometricPointMap Zc.1.ι w) := by
   intro r hr
-  let W : AlgebraicSpaces B S hS := ⟨Zc.val.toFunctor, Zc.property.1⟩
-  let i : W ⟶ X := ObjectProperty.homMk Zc.val.ι
+  let W : AlgebraicSpaces B S hS := ⟨Zc.1.toFunctor, Zc.2.1⟩
+  let i : W ⟶ X := ObjectProperty.homMk Zc.1.ι
   obtain ⟨N, a, rfl⟩ :=
-    (spaceGerms_isColimit (x := geometricPointMap Zc.val.ι w) X.property).ι_jointly_surjective r
+    (spaceGerms_isColimit (x := geometricPointMap Zc.1.ι w) X.2).ι_jointly_surjective r
   have h2 : (pointStalkRingEquiv B S hS X (geometricPointMap i.hom w)).symm
-      (etaleLocalRingGerm B S hS X.obj (geometricPointMap Zc.val.ι w) N a) =
-      (etaleSitePoint B S hS X.obj (geometricPointMap i.hom w)
-          X.property).toPresheafFiber N.unop.chart
+      (etaleLocalRingGerm B S hS X.1 (geometricPointMap Zc.1.ι w) N a) =
+      (etaleSitePoint B S hS X.1 (geometricPointMap i.hom w) X.2).toPresheafFiber N.unop.chart
         ⟨N.unop.point, N.unop.point_comp⟩ (smallEtaleRingedTopos B S hS X).O.obj a := by
     rw [← pointStalkRingEquiv_germ_neighborhood B S hS X _ N.unop a]
     exact (pointStalkRingEquiv B S hS X _).symm_apply_apply _
   have hs : smallEtaleStalkPullbackRingMap B S hS i w
-      ((etaleSitePoint B S hS X.obj (geometricPointMap i.hom w) X.property).toPresheafFiber
-          N.unop.chart
+      ((etaleSitePoint B S hS X.1 (geometricPointMap i.hom w) X.2).toPresheafFiber N.unop.chart
         ⟨N.unop.point, N.unop.point_comp⟩ (smallEtaleRingedTopos B S hS X).O.obj a) = 0 := by
     apply (pointStalkRingEquiv B S hS W w).injective
     rw [map_zero, ← h2]
     exact (DFunLike.congr_fun (smallEtaleStalkPullbackEtaleLocalRingMap_eq B S hS i w)
-      (etaleLocalRingGerm B S hS X.obj (geometricPointMap Zc.val.ι w) N a)).trans hr
-  obtain ⟨V', c, q', hq', hmem⟩ := exists_pointed_refinement_mem_kerIdeal B S hS i Zc.property.2 w
+      (etaleLocalRingGerm B S hS X.1 (geometricPointMap Zc.1.ι w) N a)).trans hr
+  obtain ⟨V', c, q', hq', hmem⟩ := exists_pointed_refinement_mem_kerIdeal B S hS i Zc.2.2 w
     N.unop.chart ⟨N.unop.point, N.unop.point_comp⟩ a hs
-  let N' : SmallEtaleNeighborhood (geometricPointMap Zc.val.ι w) := ⟨V', q'.val, q'.property⟩
+  let N' : SmallEtaleNeighborhood (geometricPointMap Zc.1.ι w) := ⟨V', q'.1, q'.2⟩
   let m : N' ⟶ N.unop := ⟨c, congrArg Subtype.val hq'⟩
   exact Ideal.subset_span ⟨N', (smallEtaleRingedTopos B S hS X).O.obj.map c.op a,
     (SheafOfModules.mem_kerIdeal _ _ _).1 hmem,
-    DFunLike.congr_fun (spaceGerm_naturality (x := geometricPointMap Zc.val.ι w) m.op) a⟩
+    DFunLike.congr_fun (spaceGerm_naturality (x := geometricPointMap Zc.1.ι w) m.op) a⟩
 
 /-- The kernel of the surjection onto the étale local ring of a closed subspace lies in the
 stalk of its defining ideal, read at a geometric point of `X` equal to the image of the given
 one. -/
 theorem ker_etaleLocalRingMap_le_closedSubspaceStalkIdeal_of_eq (X : AlgebraicSpaces B S hS)
-    (Zc : ClosedSubspaces B S hS X.obj) (w : GeometricPoint B S hS Zc.val.toFunctor)
-    (x : GeometricPoint B S hS X.obj) (h : x = geometricPointMap Zc.val.ι w) :
-    RingHom.ker ((eqToHom (congrArg (etaleLocalRing B S hS X.obj) h) ≫
-        CommRingCat.ofHom (etaleLocalRingMap Zc.property.1 Zc.val.ι w)).hom) ≤
+    (Zc : ClosedSubspaces B S hS X.1) (w : GeometricPoint B S hS Zc.1.toFunctor)
+    (x : GeometricPoint B S hS X.1) (h : x = geometricPointMap Zc.1.ι w) :
+    RingHom.ker ((eqToHom (congrArg (etaleLocalRing B S hS X.1) h) ≫
+        CommRingCat.ofHom (etaleLocalRingMap Zc.2.1 Zc.1.ι w)).hom) ≤
       closedSubspaceStalkIdeal B S hS X Zc x := by
   subst h
   simpa using ker_etaleLocalRingMap_le_closedSubspaceStalkIdeal B S hS X Zc w
@@ -300,14 +299,13 @@ the same zero locus.** On an affine pointed chart `N₀` at `x̄`, if regular fu
 the part of the chart lying over a closed subspace `Z` of finite presentation, then some power
 of `I_x̄` lies in the ideal generated by the germs of the `gᵢ`. -/
 theorem exists_pow_closedSubspaceStalkIdeal_le (X : AlgebraicSpaces B S hS)
-    (Zc : ClosedSubspaces B S hS X.obj) (hZ : IsFinitePresentation B S hS Zc.val.ι)
-    (x : GeometricPoint B S hS X.obj) (N₀ : SmallEtaleNeighborhood x)
-    (hN₀ : IsAffine (chartScheme N₀.chart)) {r : ℕ} (g : Fin r →
-        chartRing B S hS X.obj X.property N₀.chart)
-    (hg : chartPointsMap N₀.chart ⁻¹' Set.range (pointsMap B S hS Zc.val.toFunctor Zc.val.ι) =
+    (Zc : ClosedSubspaces B S hS X.1) (hZ : IsFinitePresentation B S hS Zc.1.ι)
+    (x : GeometricPoint B S hS X.1) (N₀ : SmallEtaleNeighborhood x)
+    (hN₀ : IsAffine (chartScheme N₀.chart)) {r : ℕ} (g : Fin r → chartRing B S hS X.1 X.2 N₀.chart)
+    (hg : chartPointsMap N₀.chart ⁻¹' Set.range (pointsMap B S hS Zc.1.toFunctor Zc.1.ι) =
       (chartScheme N₀.chart).zeroLocus (U := ⊤) (Set.range g)) :
     ∃ n : ℕ, closedSubspaceStalkIdeal B S hS X Zc x ^ n ≤
-      Ideal.span (Set.range fun i => etaleLocalRingGerm B S hS X.obj x (op N₀) (g i)) := by
+      Ideal.span (Set.range fun i => etaleLocalRingGerm B S hS X.1 x (op N₀) (g i)) := by
   have hrad : chartDefiningIdeal B S hS X Zc N₀.chart ≤ (Ideal.span (Set.range g)).radical :=
     le_radical_span_of_zeroLocus_eq (X := chartScheme N₀.chart)
       (definingIdealAt B S hS X Zc (op N₀.chart)) (Set.range g)
@@ -319,7 +317,7 @@ theorem exists_pow_closedSubspaceStalkIdeal_le (X : AlgebraicSpaces B S hS)
   rw [closedSubspaceStalkIdeal_eq_map B S hS X Zc x N₀ hN₀, ← Ideal.map_pow]
   calc (chartDefiningIdeal B S hS X Zc N₀.chart ^ n).map (chartGerm B S hS X x N₀)
       ≤ (Ideal.span (Set.range g)).map (chartGerm B S hS X x N₀) := Ideal.map_mono hn
-    _ = Ideal.span (Set.range fun i => etaleLocalRingGerm B S hS X.obj x (op N₀) (g i)) := by
+    _ = Ideal.span (Set.range fun i => etaleLocalRingGerm B S hS X.1 x (op N₀) (g i)) := by
       rw [Ideal.map_span, ← Set.range_comp]
       rfl
 

@@ -48,8 +48,8 @@ the clause that lets the class of a rank one coherent reflexive module be read o
 restriction to the open subscheme supplied by clause (3) of [Stacks, Tag 0AY6], and the only
 clause of that proof that is a statement about `Cl` alone.  The independence of that class of the
 chosen open is `AlgebraicGeometry.weilClassOfCodimTwoInvertible_restrict` of
-`StacksFrontier/AlgebraicGeometry/Divisors/WeilDivisorClass/CodimTwoInvertibleClass.lean`, resting
-on the invariance of the first Chern class under restriction to such an open,
+`StacksFrontier/AlgebraicGeometry/Divisors/WeilDivisorClass/CodimTwoInvertibleClass.lean`, resting on
+the invariance of the first Chern class under restriction to such an open,
 `AlgebraicGeometry.weilDivisorClassOfInvertibleSheaf_restrict`; the resulting map is
 `AlgebraicGeometry.CoherentReflexive.rankOneSkeletonToWeilClass`, and it is injective and
 multiplicative for the monoid law of [Stacks, Tag 0EBL] —
@@ -267,14 +267,14 @@ theorem mem_weilDivisor_comp_primeDivisorRestrictEquiv [IsLocallyNoetherian X]
     quasiCompact_iff_forall_isAffineOpen.mp inferInstance V (isAffineOpen_opensRange _)
   have hlf : LocallyFinite
       (fun W : PrimeDivisor U.toScheme => if D W = 0 then ∅ else W.support) := hD
-  refine ⟨V, V.is_open', X.affineCover.covers x, ?_⟩
+  refine ⟨V, V.2, X.affineCover.covers x, ?_⟩
   refine Set.Finite.of_finite_image (f := primeDivisorRestrictEquiv U hU)
     ((hlf.finite_nonempty_inter_compact hK).subset ?_)
     (primeDivisorRestrictEquiv U hU).injective.injOn
   rintro - ⟨Z, ⟨hZV, hZne⟩, rfl⟩
   refine ⟨(primeDivisorRestrictEquiv U hU Z).genericPoint,
     genericPoint_mem_ite_support hZne, ?_⟩
-  change U.ι.base (primeDivisorRestrictEquiv U hU Z).genericPoint ∈ V
+  show U.ι.base (primeDivisorRestrictEquiv U hU Z).genericPoint ∈ V
   rwa [base_genericPoint_primeDivisorRestrictEquiv]
 
 /-- **Restriction is an isomorphism `Div(X) ≅ Div(U)`** for an open subscheme whose complement has
@@ -283,9 +283,9 @@ family on them is locally finite on one exactly when it is locally finite on the
 def weilDivisorRestrictEquiv [IsLocallyNoetherian X] :
     WeilDivisor X ≃+ WeilDivisor U.toScheme where
   toFun D := ⟨fun W => D.val ((primeDivisorRestrictEquiv U hU).symm W),
-    mem_weilDivisor_comp_primeDivisorRestrictEquiv_symm U hU D.property⟩
+    mem_weilDivisor_comp_primeDivisorRestrictEquiv_symm U hU D.2⟩
   invFun D := ⟨fun Z => D.val (primeDivisorRestrictEquiv U hU Z),
-    mem_weilDivisor_comp_primeDivisorRestrictEquiv U hU D.property⟩
+    mem_weilDivisor_comp_primeDivisorRestrictEquiv U hU D.2⟩
   left_inv D := Subtype.ext (funext fun Z =>
     congrArg D.val ((primeDivisorRestrictEquiv U hU).symm_apply_apply Z))
   right_inv D := Subtype.ext (funext fun W =>
@@ -341,7 +341,7 @@ theorem map_principalWeilDivisors_weilDivisorRestrictEquiv [IsIntegral X] [IsLoc
     refine ⟨principalDivisor X
       ((Stacks.Chow.rationalFunctionsUnitsMulEquivOfOpenImmersion U.ι).symm g),
       ⟨_, rfl⟩, ?_⟩
-    change weilDivisorRestrictEquiv U hU (principalDivisor X _) = _
+    show weilDivisorRestrictEquiv U hU (principalDivisor X _) = _
     rw [weilDivisorRestrictEquiv_principalDivisor, MulEquiv.apply_symm_apply]
 
 /-- **`Cl(U) = Cl(X)` for an open subscheme with a codimension `≥ 2` complement.**  On an integral

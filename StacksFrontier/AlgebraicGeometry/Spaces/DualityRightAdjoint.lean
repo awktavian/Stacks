@@ -67,13 +67,6 @@ the adjunctions.
 * [Stacks Project, Tag 08F3](https://stacks.math.columbia.edu/tag/08F3)
 -/
 
-attribute [local instance]
-  AlgebraicGeometry.Space.quasicoherentSheaves_isWeakSerreClass_schemeUniverse
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -81,6 +74,8 @@ open CategoryTheory CategoryTheory.Limits
 universe w w' u
 
 namespace AlgebraicGeometry.Space
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance] isGrothendieckAbelian_modules
 
@@ -92,102 +87,76 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- The predicate "every cohomology sheaf is quasi-coherent" on `D(𝒪_Z)`, for an algebraic space
 `Z`, in an arbitrary model of `D(𝒪_Z)`. -/
 abbrev quasicoherentDerivedProperty (Z : AlgebraicSpaces B S hS)
-    [HasDerivedCategory.{w} (Modules.{u, u} B S hS Z.obj Z.property)] :
-    ObjectProperty (DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property)) :=
+    [HasDerivedCategory.{w} (Modules.{u, u} B S hS Z.1 Z.2)] :
+    ObjectProperty (DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2)) :=
   DerivedCategoryB.derivedCategoryB
     (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.obj Z.property).O)))
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O)))
 
 /-- `D_QCoh(𝒪_Z)` ([Stacks, Tag 071X]) in an arbitrary model of `D(𝒪_Z)`: the full subcategory of
 objects all of whose cohomology sheaves are quasi-coherent. In the standard model this is
 `AlgebraicGeometry.Space.QuasicoherentDerivedCategory` at the module universe `u`. -/
 abbrev QuasicoherentDerivedCategoryOfModel (Z : AlgebraicSpaces B S hS)
-    [HasDerivedCategory.{w} (Modules.{u, u} B S hS Z.obj Z.property)] :=
+    [HasDerivedCategory.{w} (Modules.{u, u} B S hS Z.1 Z.2)] :=
   (quasicoherentDerivedProperty Z).FullSubcategory
 
 /-! ### The triangulated structure on `D_QCoh` -/
 
 section Triangulated
 
-variable (Z : AlgebraicSpaces B S hS) [HasDerivedCategory.{w}
-    (Modules.{u, u} B S hS Z.obj Z.property)]
+variable (Z : AlgebraicSpaces B S hS) [HasDerivedCategory.{w} (Modules.{u, u} B S hS Z.1 Z.2)]
 
-omit [HasDerivedCategory.{w} (Modules.{u, u} B S hS Z.obj Z.property)] in
+omit [HasDerivedCategory.{w} (Modules.{u, u} B S hS Z.1 Z.2)] in
 /-- Quasi-coherence of `𝒪_Z`-modules satisfies the five-term closure condition of a weak Serre
 class ([Stacks, Tag 03M1] and [Stacks, Tag 0754]), at the module universe `u`. -/
 theorem isWeakSerre_isQuasicoherentOnSite :
     WeakSerre.IsWeakSerre (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Z.obj Z.property).O))) :=
-  have := quasicoherentSheaves_isWeakSerreClass_schemeUniverse B S hS Z.obj Z.property
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O))) :=
+  have := quasicoherentSheaves_isWeakSerreClass_schemeUniverse B S hS Z.1 Z.2
   WeakSerre.isWeakSerre_of_isWeakSerreClass _
 
 /-- `D_QCoh(𝒪_Z)` is a triangulated subcategory of `D(𝒪_Z)`, in every model. -/
-theorem quasicoherentDerivedProperty_isTriangulated :
+instance quasicoherentDerivedProperty_isTriangulated :
     (quasicoherentDerivedProperty Z).IsTriangulated :=
   DerivedCategoryB.derivedCategoryB_isTriangulated _ (isWeakSerre_isQuasicoherentOnSite Z)
 
-attribute [local instance] AlgebraicGeometry.Space.quasicoherentDerivedProperty_isTriangulated
-
 /-- `D_QCoh(𝒪_Z)` is strictly full in `D(𝒪_Z)`, in every model. -/
-theorem quasicoherentDerivedProperty_isClosedUnderIsomorphisms :
+instance quasicoherentDerivedProperty_isClosedUnderIsomorphisms :
     (quasicoherentDerivedProperty Z).IsClosedUnderIsomorphisms :=
   DerivedCategoryB.derivedCategoryB_isClosedUnderIsomorphisms _
     (isWeakSerre_isQuasicoherentOnSite Z)
 
-attribute [local instance]
-  AlgebraicGeometry.Space.quasicoherentDerivedProperty_isClosedUnderIsomorphisms
-
 /-- `D_QCoh(𝒪_Z)` is closed under direct sums indexed by `Type u` in `D(𝒪_Z)`, in every model:
 cohomology commutes with direct sums and a direct sum of quasi-coherent modules is quasi-coherent
 ([Stacks, Tag 08F3]). -/
-theorem quasicoherentDerivedProperty_isClosedUnderCoproducts (I : Type u) :
+instance quasicoherentDerivedProperty_isClosedUnderCoproducts (I : Type u) :
     (quasicoherentDerivedProperty Z).IsClosedUnderColimitsOfShape (Discrete I) :=
   Stacks.Duality.derivedCategoryB_isClosedUnderCoproducts _ _
     (isWeakSerre_isQuasicoherentOnSite Z)
-    (fun M hM => isQuasicoherentOnSite_sigma_of_h03DX B S hS Z.obj Z.property
-      (isQuasicoherentOnSite_iff_isCartesianOnAffineCharts B S hS Z.obj Z.property) M hM)
-
-attribute [local instance]
-  AlgebraicGeometry.Space.quasicoherentDerivedProperty_isClosedUnderCoproducts
+    (fun M hM => isQuasicoherentOnSite_sigma_of_h03DX B S hS Z.1 Z.2
+      (isQuasicoherentOnSite_iff_isCartesianOnAffineCharts B S hS Z.1 Z.2) M hM)
 
 /-- **[Stacks, Tag 08F3] in every model.** `D_QCoh(𝒪_Z)` has direct sums indexed by `Type u`. -/
-theorem hasCoproducts_quasicoherentDerivedCategoryOfModel :
-    HasCoproducts.{u} (QuasicoherentDerivedCategoryOfModel Z) where
-  hasColimitsOfShape_discrete I :=
-    haveI : HasCoproducts.{u} (DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property)) :=
-      Stacks.SmallDerivedCategory.hasCoproducts_derivedCategory _
-    inferInstanceAs
-      (HasColimitsOfShape (Discrete I) (quasicoherentDerivedProperty Z).FullSubcategory)
-
-attribute [local instance] AlgebraicGeometry.Space.hasCoproducts_quasicoherentDerivedCategoryOfModel
+instance hasCoproducts_quasicoherentDerivedCategoryOfModel :
+    HasCoproducts.{u} (QuasicoherentDerivedCategoryOfModel Z) := fun I =>
+  haveI : HasCoproducts.{u} (DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2)) :=
+    Stacks.SmallDerivedCategory.hasCoproducts_derivedCategory _
+  inferInstanceAs (HasColimitsOfShape (Discrete I) (quasicoherentDerivedProperty Z).FullSubcategory)
 
 /-- `D_QCoh(𝒪_Z)` has `u`-small morphism types, in every model. -/
-theorem locallySmall_quasicoherentDerivedCategoryOfModel :
+instance locallySmall_quasicoherentDerivedCategoryOfModel :
     LocallySmall.{u} (QuasicoherentDerivedCategoryOfModel Z) :=
-  haveI : LocallySmall.{u} (DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property)) :=
+  haveI : LocallySmall.{u} (DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2)) :=
     Stacks.ModulesOnACategory.CartesianSubcategory.locallySmall_derivedCategory _
   inferInstanceAs (LocallySmall.{u} (quasicoherentDerivedProperty Z).FullSubcategory)
 
 end Triangulated
 
-attribute [local instance] AlgebraicGeometry.Space.hasCoproducts_quasicoherentDerivedCategoryOfModel
-
-attribute [local instance] AlgebraicGeometry.Space.locallySmall_quasicoherentDerivedCategoryOfModel
-
-attribute [local instance]
-  AlgebraicGeometry.Space.quasicoherentDerivedProperty_isClosedUnderCoproducts
-
-attribute [local instance]
-  AlgebraicGeometry.Space.quasicoherentDerivedProperty_isClosedUnderIsomorphisms
-
-attribute [local instance] AlgebraicGeometry.Space.quasicoherentDerivedProperty_isTriangulated
-
 variable {X Y : AlgebraicSpaces B S hS}
-  [HasDerivedCategory.{w} (Modules.{u, u} B S hS X.obj X.property)]
-  [HasDerivedCategory.{w'} (Modules.{u, u} B S hS Y.obj Y.property)]
-  (R : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
-    DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
+  [HasDerivedCategory.{w} (Modules.{u, u} B S hS X.1 X.2)]
+  [HasDerivedCategory.{w'} (Modules.{u, u} B S hS Y.1 Y.2)]
+  (R : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
+    DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
 
 /-- The hypothesis that `R : D(𝒪_X) ⥤ D(𝒪_Y)` sends `D_QCoh(𝒪_X)` into `D_QCoh(𝒪_Y)`. For the
 derived direct image of a quasi-compact and quasi-separated morphism this is

@@ -87,7 +87,7 @@ theorem exists_mem_finiteTypePoints_of_isLocallyClosed (𝒳 : AlgebraicStacks.{
   have hw₀ : h w₀ = ι v := by
     refine (pointsHomeomorphScheme_naturality B S hS (affChartHom U ⟨V₀, hV₀⟩) y).trans ?_
     rw [hy]
-  have hιv : ι v ∈ O := hV₀O v.property
+  have hιv : ι v ∈ O := hV₀O v.2
   refine ⟨pointsMap B S hS (schemeFibredCategory B S hS (affChart U ⟨V₀, hV₀⟩)).val
       (schemeFibredCategory B S hS (affChart U ⟨V₀, hV₀⟩)).property 𝒳.val.property
       (c ≫ a).hom.hom y,

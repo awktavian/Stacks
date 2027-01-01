@@ -115,7 +115,7 @@ public lemma quasiIso_mapHomologicalComplex_of_homology {F G : A ⥤ C} [F.Addit
   rw [quasiIso_iff]
   intro n
   rw [quasiIsoAt_iff_isIso_homologyMap]
-  change IsIso (ShortComplex.homologyMap ((K.sc n).mapNatTrans τ))
+  show IsIso (ShortComplex.homologyMap ((K.sc n).mapNatTrans τ))
   rw [ShortComplex.homologyMap_mapNatTrans]
   have : IsIso (τ.app (K.sc n).homology) := h n
   infer_instance
@@ -157,30 +157,30 @@ variable (B : BigEtaleSite.{u}) {Z X : B.Scheme} (i : Z ⟶ X)
 /-- The diagram computing the stalk of a direct image of abelian sheaves at the image of a
 geometric point is, after reindexing along base change, the diagram computing the stalk of the
 sheaf itself. -/
-public def stalkPushforwardDiagramIsoAb (s : GeometricPoint Z.obj)
+public def stalkPushforwardDiagramIsoAb (s : GeometricPoint Z.1)
     (F : SmallEtaleAbelianSheaf B Z) :
-    ((Functor.Elements.π (geometricPointFiber B X.obj X.property
+    ((CategoryOfElements.π (geometricPointFiber B X.1 X.property
       (s.map (B.inclusion.map i)))).op ⋙
-      (sheafToPresheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1}).obj
+      (sheafToPresheaf (SmallEtale.topology B X.1 X.property) AddCommGrpCat.{u + 1}).obj
         (((smallEtaleBaseChange B i).sheafPushforwardContinuous
-          AddCommGrpCat.{u + 1} (SmallEtale.topology B X.obj X.property)
-          (SmallEtale.topology B Z.obj Z.property)).obj F)) ≅
+          AddCommGrpCat.{u + 1} (SmallEtale.topology B X.1 X.property)
+          (SmallEtale.topology B Z.1 Z.property)).obj F)) ≅
     (pullbackNeighborhoodFunctor B i s).op ⋙
-      (Functor.Elements.π (geometricPointFiber B Z.obj Z.property s)).op ⋙ F.obj := by
+      (CategoryOfElements.π (geometricPointFiber B Z.1 Z.property s)).op ⋙ F.obj := by
   classical
   let P := smallEtaleBaseChange B i
   let H := pullbackNeighborhoodFunctor B i s
-  let JX := geometricPointFiber B X.obj X.property (s.map (B.inclusion.map i))
-  let JZ := geometricPointFiber B Z.obj Z.property s
-  let D := (Functor.Elements.π JX).op ⋙
-    (sheafToPresheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1}).obj
+  let JX := geometricPointFiber B X.1 X.property (s.map (B.inclusion.map i))
+  let JZ := geometricPointFiber B Z.1 Z.property s
+  let D := (CategoryOfElements.π JX).op ⋙
+    (sheafToPresheaf (SmallEtale.topology B X.1 X.property) AddCommGrpCat.{u + 1}).obj
       ((P.sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-        (SmallEtale.topology B X.obj X.property)
-        (SmallEtale.topology B Z.obj Z.property)).obj F)
-  let E := H.op ⋙ (Functor.Elements.π JZ).op ⋙ F.obj
+        (SmallEtale.topology B X.1 X.property)
+        (SmallEtale.topology B Z.1 Z.property)).obj F)
+  let E := H.op ⋙ (CategoryOfElements.π JZ).op ⋙ F.obj
   have hDE : ∀ U, D.obj U = E.obj U := fun U => by
     simp [D, E, P, H, JX, JZ, pullbackNeighborhoodFunctor,
-      Functor.Elements.π, geometricPointFiber,
+      CategoryOfElements.π, geometricPointFiber,
       Functor.sheafPushforwardContinuous_obj_obj_obj]
   refine NatIso.ofComponents (fun U => eqToIso (hDE U)) ?_
   intro U V f
@@ -199,33 +199,33 @@ public def stalkPushforwardDiagramIsoAb (s : GeometricPoint Z.obj)
 image of abelian sheaves along a closed immersion does not change the stalk, naturally in the
 sheaf: base change of pointed étale neighbourhoods is initial, so the two colimits agree. -/
 @[stacks 04FX "stalk of a direct image inside the closed subscheme, abelian sheaves"]
-public def smallEtalePushforwardStalkIsoAb (s : GeometricPoint Z.obj) :
+public def smallEtalePushforwardStalkIsoAb (s : GeometricPoint Z.1) :
     (smallEtaleBaseChange B i).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-        (SmallEtale.topology B X.obj X.property)
-        (SmallEtale.topology B Z.obj Z.property) ⋙
-      sheafToPresheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1} ⋙
-      etaleStalkPresheafFunctor B X.obj X.property
+        (SmallEtale.topology B X.1 X.property)
+        (SmallEtale.topology B Z.1 Z.property) ⋙
+      sheafToPresheaf (SmallEtale.topology B X.1 X.property) AddCommGrpCat.{u + 1} ⋙
+      etaleStalkPresheafFunctor B X.1 X.property
         (s.map (B.inclusion.map i)) AddCommGrpCat.{u + 1} ≅
-      sheafToPresheaf (SmallEtale.topology B Z.obj Z.property) AddCommGrpCat.{u + 1} ⋙
-      etaleStalkPresheafFunctor B Z.obj Z.property s AddCommGrpCat.{u + 1} := by
+      sheafToPresheaf (SmallEtale.topology B Z.1 Z.property) AddCommGrpCat.{u + 1} ⋙
+      etaleStalkPresheafFunctor B Z.1 Z.property s AddCommGrpCat.{u + 1} := by
   classical
   let H := pullbackNeighborhoodFunctor B i s
   let _ : H.Initial := pullbackNeighborhoodFunctor_initial B i s
   let _ : H.op.Final := Functor.final_op_of_initial H
   let P := smallEtaleBaseChange B i
-  let JX := geometricPointFiber B X.obj X.property (s.map (B.inclusion.map i))
-  let JZ := geometricPointFiber B Z.obj Z.property s
-  let πX := (Functor.Elements.π JX).op
-  let πZ := (Functor.Elements.π JZ).op
-  let ShX := sheafToPresheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1}
-  let ShZ := sheafToPresheaf (SmallEtale.topology B Z.obj Z.property) AddCommGrpCat.{u + 1}
+  let JX := geometricPointFiber B X.1 X.property (s.map (B.inclusion.map i))
+  let JZ := geometricPointFiber B Z.1 Z.property s
+  let πX := (CategoryOfElements.π JX).op
+  let πZ := (CategoryOfElements.π JZ).op
+  let ShX := sheafToPresheaf (SmallEtale.topology B X.1 X.property) AddCommGrpCat.{u + 1}
+  let ShZ := sheafToPresheaf (SmallEtale.topology B Z.1 Z.property) AddCommGrpCat.{u + 1}
   refine NatIso.ofComponents (fun F =>
     (colim.mapIso (stalkPushforwardDiagramIsoAb B i s F)) ≪≫
       Functor.Final.colimitIso H.op (πZ ⋙ ShZ.obj F)) ?_
   intro F G φ
   let αX := ShX.map ((P.sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-    (SmallEtale.topology B X.obj X.property)
-    (SmallEtale.topology B Z.obj Z.property)).map φ)
+    (SmallEtale.topology B X.1 X.property)
+    (SmallEtale.topology B Z.1 Z.property)).map φ)
   let αZ := ShZ.map φ
   let sourceMap := πX.whiskerLeft αX
   let targetMap := πZ.whiskerLeft αZ
@@ -234,7 +234,7 @@ public def smallEtalePushforwardStalkIsoAb (s : GeometricPoint Z.obj) :
     ext U
     simp [H, P, JX, JZ, πX, πZ, ShX, ShZ, αX, αZ, sourceMap, targetMap,
       stalkPushforwardDiagramIsoAb, pullbackNeighborhoodFunctor,
-      geometricPointFiber, Functor.Elements.π]
+      geometricPointFiber, CategoryOfElements.π]
     rfl
   let EF := πZ ⋙ ShZ.obj F
   let EG := πZ ⋙ ShZ.obj G
@@ -302,26 +302,26 @@ subscheme and vanishes at a geometric point outside it, so the direct image is a
 on every stalk and therefore locally surjective. -/
 public instance smallEtalePushforward_preservesEpi_ab :
     ((smallEtaleBaseChange B i).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-      (SmallEtale.topology B X.obj X.property)
-      (SmallEtale.topology B Z.obj Z.property)).PreservesEpimorphisms := by
+      (SmallEtale.topology B X.1 X.property)
+      (SmallEtale.topology B Z.1 Z.property)).PreservesEpimorphisms := by
   constructor
   intro F G φ hφ
   set pf := (smallEtaleBaseChange B i).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-    (SmallEtale.topology B X.obj X.property) (SmallEtale.topology B Z.obj Z.property)
-  have hls : Presheaf.IsLocallySurjective (SmallEtale.topology B Z.obj Z.property) φ.hom :=
+    (SmallEtale.topology B X.1 X.property) (SmallEtale.topology B Z.1 Z.property)
+  have hls : Presheaf.IsLocallySurjective (SmallEtale.topology B Z.1 Z.property) φ.hom :=
     (Sheaf.isLocallySurjective_iff_epi' (A := AddCommGrpCat.{u + 1}) φ).2 hφ
-  have hstalk : ∀ s : GeometricPoint X.obj, Function.Surjective
-      ((etaleStalkPresheafFunctor B X.obj X.property s AddCommGrpCat.{u + 1}).map
+  have hstalk : ∀ s : GeometricPoint X.1, Function.Surjective
+      ((etaleStalkPresheafFunctor B X.1 X.property s AddCommGrpCat.{u + 1}).map
         (pf.map φ).hom) := by
     intro s
     by_cases hs : s.hom default ∈ Set.range (B.inclusion.map i).base
     · obtain ⟨t, rfl⟩ := exists_geometricPoint_map_eq_of_mem_range B i s hs
       exact surjective_of_natIso (smallEtalePushforwardStalkIsoAb B i t) φ
-        (surjective_etaleStalkMap_of_isLocallySurjective B Z.obj Z.property φ t)
+        (surjective_etaleStalkMap_of_isLocallySurjective B Z.1 Z.property φ t)
     · exact surjective_of_isZero_tgt
         (smallEtalePushforward_stalk_isZero_of_not_mem_range B i G s hs) _
   exact (Sheaf.isLocallySurjective_iff_epi' (A := AddCommGrpCat.{u + 1}) (pf.map φ)).1
-    (isLocallySurjective_of_surjective_etaleStalkMap B X.obj X.property (pf.map φ) hstalk)
+    (isLocallySurjective_of_surjective_etaleStalkMap B X.1 X.property (pf.map φ) hstalk)
 
 /-- Direct image of abelian sheaves along a morphism of small étale sites preserves finite
 limits, being a right adjoint. -/
@@ -345,12 +345,12 @@ preserves homology. -/
 public instance smallEtalePushforward_preservesFiniteColimits_ab :
     PreservesFiniteColimits
       ((smallEtaleBaseChange B i).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-        (SmallEtale.topology B X.obj X.property)
-        (SmallEtale.topology B Z.obj Z.property)) := by
+        (SmallEtale.topology B X.1 X.property)
+        (SmallEtale.topology B Z.1 Z.property)) := by
   have := Functor.preservesHomology_of_preservesEpis_and_kernels
     ((smallEtaleBaseChange B i).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-      (SmallEtale.topology B X.obj X.property)
-      (SmallEtale.topology B Z.obj Z.property))
+      (SmallEtale.topology B X.1 X.property)
+      (SmallEtale.topology B Z.1 Z.property))
   exact Functor.preservesFiniteColimits_of_preservesHomology _
 
 /-- **Stacks 0AEG.** Direct image of abelian sheaves along a closed immersion is exact, so it
@@ -359,10 +359,9 @@ coincides with its own right derived functor: `Ri_{small,*} = i_{small,*}`. -/
 public theorem smallEtalePushforward_exact_ab :
     exactFunctor (SmallEtaleAbelianSheaf B Z) (SmallEtaleAbelianSheaf B X)
       ((smallEtaleBaseChange B i).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-        (SmallEtale.topology B X.obj X.property)
-        (SmallEtale.topology B Z.obj Z.property)) :=
-  ⟨(ObjectProperty.preservesFiniteLimits_iff _).mpr inferInstance,
-    (ObjectProperty.preservesFiniteColimits_iff _).mpr inferInstance⟩
+        (SmallEtale.topology B X.1 X.property)
+        (SmallEtale.topology B Z.1 Z.property)) :=
+  ⟨(leftExactFunctor_iff _).mpr inferInstance, (rightExactFunctor_iff _).mpr inferInstance⟩
 
 /-- Inverse image of abelian sheaves along a morphism of small étale sites preserves finite
 colimits, being a left adjoint. -/

@@ -73,9 +73,6 @@ before the reduction to schemes.
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -92,14 +89,14 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **The adjunction maps `𝓖_n ⟶ f_*f^*𝓖_n` of an inverse system of `𝒪_Y`-modules** on an
 algebraic space, assembled into a morphism of inverse systems.  Naturality is naturality of the
 unit of the adjunction `f^* ⊣ f_*` of Stacks 03LU. -/
-def pullbackPushforwardUnitSystem (f : X ⟶ Y) (E : ℕᵒᵖ ⥤ Modules.{u, u} B S hS Y.obj Y.property) :
+def pullbackPushforwardUnitSystem (f : X ⟶ Y) (E : ℕᵒᵖ ⥤ Modules.{u, u} B S hS Y.1 Y.2) :
     E ⟶ E ⋙ modulePullback B S hS f ⋙ modulePushforward B S hS f where
   app n := (modulePullbackAdjunction B S hS f).unit.app (E.obj n)
   naturality _ _ g := (modulePullbackAdjunction B S hS f).unit.naturality (E.map g)
 
 /-- The `n`-th adjunction map of an inverse system is the adjunction map of its `n`-th term. -/
 theorem pullbackPushforwardUnitSystem_app (f : X ⟶ Y)
-    (E : ℕᵒᵖ ⥤ Modules.{u, u} B S hS Y.obj Y.property) (n : ℕᵒᵖ) :
+    (E : ℕᵒᵖ ⥤ Modules.{u, u} B S hS Y.1 Y.2) (n : ℕᵒᵖ) :
     (pullbackPushforwardUnitSystem B S hS f E).app n =
       (modulePullbackAdjunction B S hS f).unit.app (E.obj n) :=
   rfl
@@ -112,53 +109,50 @@ ideals `𝓚` is unchanged by composing with an isomorphism of inverse systems.*
 by a fixed power of a sheaf of ideals transports along an isomorphism of modules. -/
 theorem exists_pos_idealPowerMultiple_kernel_cokernel_comp_iso_iff
     (𝓚 : (SheafOfModules.unit
-      ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.obj Y.property).O))).Submodule)
-    {A C D : ℕᵒᵖ ⥤ Modules.{u, u} B S hS Y.obj Y.property} (α : A ⟶ C) (e : C ≅ D) :
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))).Submodule)
+    {A C D : ℕᵒᵖ ⥤ Modules.{u, u} B S hS Y.1 Y.2} (α : A ⟶ C) (e : C ≅ D) :
     (∃ t : ℕ, 0 < t ∧ ∀ k : ℕ,
-        idealPowerMultiple B S hS Y.obj Y.property 𝓚 t (kernel ((α ≫ e.hom).app (op k))) = ⊥ ∧
-          idealPowerMultiple B S hS Y.obj Y.property 𝓚 t
+        idealPowerMultiple B S hS Y.1 Y.2 𝓚 t (kernel ((α ≫ e.hom).app (op k))) = ⊥ ∧
+          idealPowerMultiple B S hS Y.1 Y.2 𝓚 t
             (cokernel ((α ≫ e.hom).app (op k))) = ⊥) ↔
       ∃ t : ℕ, 0 < t ∧ ∀ k : ℕ,
-        idealPowerMultiple B S hS Y.obj Y.property 𝓚 t (kernel (α.app (op k))) = ⊥ ∧
-          idealPowerMultiple B S hS Y.obj Y.property 𝓚 t (cokernel (α.app (op k))) = ⊥ := by
-  have tr : ∀ {M N : Modules.{u, u} B S hS Y.obj Y.property} (e : M ≅ N) (t : ℕ),
-      idealPowerMultiple B S hS Y.obj Y.property 𝓚 t M = ⊥ ↔
-        idealPowerMultiple B S hS Y.obj Y.property 𝓚 t N = ⊥ :=
-    fun e t => ⟨idealPowerMultiple_eq_bot_of_iso B S hS Y.obj Y.property 𝓚 e t,
-      idealPowerMultiple_eq_bot_of_iso B S hS Y.obj Y.property 𝓚 e.symm t⟩
+        idealPowerMultiple B S hS Y.1 Y.2 𝓚 t (kernel (α.app (op k))) = ⊥ ∧
+          idealPowerMultiple B S hS Y.1 Y.2 𝓚 t (cokernel (α.app (op k))) = ⊥ := by
+  have tr : ∀ {M N : Modules.{u, u} B S hS Y.1 Y.2} (e : M ≅ N) (t : ℕ),
+      idealPowerMultiple B S hS Y.1 Y.2 𝓚 t M = ⊥ ↔
+        idealPowerMultiple B S hS Y.1 Y.2 𝓚 t N = ⊥ :=
+    fun e t => ⟨idealPowerMultiple_eq_bot_of_iso B S hS Y.1 Y.2 𝓚 e t,
+      idealPowerMultiple_eq_bot_of_iso B S hS Y.1 Y.2 𝓚 e.symm t⟩
   exact exists_congr fun t => and_congr_right fun _ => forall_congr' fun k =>
     and_congr (tr (kernelCompMono (α.app (op k)) (e.hom.app (op k))) t)
-      (tr (cokernelCompIsIso (e.hom.app (op k)) (α.app (op k))) t)
+      (tr (cokernelCompIsIso (α.app (op k)) (e.hom.app (op k))) t)
 
 /-! ### The maps `γ_n` -/
 
 variable (f : X ⟶ Y)
     (𝓙 : (SheafOfModules.unit
-      ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.obj Y.property).O))).Submodule)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))).Submodule)
     (𝓘 : (SheafOfModules.unit
-      ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.obj X.property).O))).Submodule)
-    [Fact (HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} => IsLocallyNoetherian V))]
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))).Submodule)
+    [Fact (HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V))]
     (hI : 𝓘.toSheafOfModules.IsQuasicoherentOnSite)
-    (G : CoherentAdicSystems B S hS Y.obj Y.property 𝓙)
-    (F : CoherentModules.{u, u} B S hS X.obj X.property)
+    (G : CoherentAdicSystems B S hS Y.1 Y.2 𝓙)
+    (F : CoherentModules.{u, u} B S hS X.1 X.2)
     (β : G.obj ⋙ modulePullback B S hS f ≅
-      ((completionFunctor B S hS X.obj X.property 𝓘 hI).obj F).obj)
+      ((completionFunctor B S hS X.1 X.2 𝓘 hI).obj F).obj)
 
 /-- The target of `γ` has `f_*(𝓕/𝓘 ⁿ⁺¹𝓕)` at level `n`. -/
 theorem pushforward_completion_obj (n : ℕ) :
-    (((completionFunctor B S hS X.obj X.property 𝓘 hI).obj F).obj ⋙
+    (((completionFunctor B S hS X.1 X.2 𝓘 hI).obj F).obj ⋙
         modulePushforward B S hS f).obj (op n) =
       (modulePushforward B S hS f).obj
-        (idealPowerQuotient B S hS X.obj X.property 𝓘 (n + 1) F.obj) :=
+        (idealPowerQuotient B S hS X.1 X.2 𝓘 (n + 1) F.obj) :=
   rfl
 
 /-- The isomorphism `β : (f^*𝓖_n) ⟶ 𝓕^∧` of Stacks 08BD, pushed forward along `f`. -/
 def directImagePushforwardIso :
     G.obj ⋙ modulePullback B S hS f ⋙ modulePushforward B S hS f ≅
-      ((completionFunctor B S hS X.obj X.property 𝓘 hI).obj F).obj ⋙ modulePushforward B S hS f :=
+      ((completionFunctor B S hS X.1 X.2 𝓘 hI).obj F).obj ⋙ modulePushforward B S hS f :=
   Functor.isoWhiskerRight β (modulePushforward B S hS f)
 
 /-- **The maps `γ_n : 𝓖_n ⟶ f_*f^*𝓖_n ⟶ f_*(𝓕/𝓘 ⁿ⁺¹𝓕)` of the proof of Stacks 08BD**, as a
@@ -167,8 +161,7 @@ by `f_*β_n`. -/
 @[stacks 08BD "the maps gamma_n of the proof: the adjunction map followed by f_*beta_n. The map \
 alpha into (f_*F)^ is a different declaration and is not constructed in this library"]
 def directImageComparison :
-    G.obj ⟶ ((completionFunctor B S hS X.obj X.property 𝓘 hI).obj
-        F).obj ⋙ modulePushforward B S hS f :=
+    G.obj ⟶ ((completionFunctor B S hS X.1 X.2 𝓘 hI).obj F).obj ⋙ modulePushforward B S hS f :=
   pullbackPushforwardUnitSystem B S hS f G.obj ≫
     (directImagePushforwardIso B S hS f 𝓙 𝓘 hI G F β).hom
 
@@ -192,8 +185,8 @@ isomorphism. -/
 def cokernelDirectImageComparisonIso (n : ℕᵒᵖ) :
     cokernel ((directImageComparison B S hS f 𝓙 𝓘 hI G F β).app n) ≅
       cokernel ((pullbackPushforwardUnitSystem B S hS f G.obj).app n) :=
-  cokernelCompIsIso ((directImagePushforwardIso B S hS f 𝓙 𝓘 hI G F β).hom.app n)
-    ((pullbackPushforwardUnitSystem B S hS f G.obj).app n)
+  cokernelCompIsIso ((pullbackPushforwardUnitSystem B S hS f G.obj).app n)
+    ((directImagePushforwardIso B S hS f 𝓙 𝓘 hI G F β).hom.app n)
 
 /-- **The reduction of the kernel–cokernel condition of Stacks 08BD to the adjunction maps.**
 Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S`, let `𝓙, 𝓚 ⊆ 𝒪_Y` and
@@ -216,17 +209,16 @@ neither 08AR for a representable proper morphism nor the uniform Artin-Rees boun
 the scheme case 088B"]
 theorem exists_pos_idealPowerMultiple_kernel_cokernel_directImageComparison_iff
     (𝓚 : (SheafOfModules.unit
-      ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y.obj Y.property).O))).Submodule) :
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))).Submodule) :
     (∃ t : ℕ, 0 < t ∧ ∀ k : ℕ,
-        idealPowerMultiple B S hS Y.obj Y.property 𝓚 t
+        idealPowerMultiple B S hS Y.1 Y.2 𝓚 t
             (kernel ((directImageComparison B S hS f 𝓙 𝓘 hI G F β).app (op k))) = ⊥ ∧
-          idealPowerMultiple B S hS Y.obj Y.property 𝓚 t
+          idealPowerMultiple B S hS Y.1 Y.2 𝓚 t
             (cokernel ((directImageComparison B S hS f 𝓙 𝓘 hI G F β).app (op k))) = ⊥) ↔
       ∃ t : ℕ, 0 < t ∧ ∀ k : ℕ,
-        idealPowerMultiple B S hS Y.obj Y.property 𝓚 t
+        idealPowerMultiple B S hS Y.1 Y.2 𝓚 t
             (kernel ((pullbackPushforwardUnitSystem B S hS f G.obj).app (op k))) = ⊥ ∧
-          idealPowerMultiple B S hS Y.obj Y.property 𝓚 t
+          idealPowerMultiple B S hS Y.1 Y.2 𝓚 t
             (cokernel ((pullbackPushforwardUnitSystem B S hS f G.obj).app (op k))) = ⊥ :=
   exists_pos_idealPowerMultiple_kernel_cokernel_comp_iso_iff B S hS 𝓚
     (pullbackPushforwardUnitSystem B S hS f G.obj)

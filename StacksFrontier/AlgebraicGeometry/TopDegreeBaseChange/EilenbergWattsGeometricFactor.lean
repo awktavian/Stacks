@@ -163,7 +163,7 @@ theorem linear_moduleSpecΓFunctor :
   intro M r
   apply ModuleCat.hom_ext
   ext x
-  with_unfolding_all rfl
+  rfl
 
 /-- **The tilde functor is `R`-linear.** It is the left adjoint of the `R`-linear global-sections
 functor, and a left adjoint of a linear functor is linear. -/
@@ -338,7 +338,7 @@ theorem isQuasicoherent_geometricFactorFormula (M : ModuleCat.{u} R) :
   have h2 : ((pullbackFactor R W).obj ((tildeFactor R).obj M)).IsQuasicoherent :=
     @AlgebraicGeometry.SheafOfModules.modulePullback_isQuasicoherent _ _
       (toSpecBase R W).left.toLRSHom.toShHom _ h1
-  change ((((Stacks.SheafOfModules.Tensor.sheafTensor
+  show ((((Stacks.SheafOfModules.Tensor.sheafTensor
     ⟨((W.left.toRingedSpace)).presheaf, ((W.left.toRingedSpace)).IsSheaf⟩).obj (F.obj)).obj
     (((pullbackFactor R W).obj ((tildeFactor R).obj M))))).IsQuasicoherent
   exact @AlgebraicGeometry.tensorSheaf_isQuasicoherent _ _ _ F.property h2

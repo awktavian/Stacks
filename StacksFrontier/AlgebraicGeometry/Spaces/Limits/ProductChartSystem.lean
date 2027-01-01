@@ -66,7 +66,7 @@ end BaseChange
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (X₀ : AlgebraicSpaces B S hS)
   {I : Type u} [Category.{u} I] (T : I ⥤ BigFppfOver B S hS) (i₀ : I)
-  {U₀ : BigFppfOver B S hS} (a₀ : yoneda.obj U₀ ⟶ (productSpace X₀ (T.obj i₀)).obj)
+  {U₀ : BigFppfOver B S hS} (a₀ : yoneda.obj U₀ ⟶ (productSpace X₀ (T.obj i₀)).1)
 
 /-- The system of charts `U₀ ×_{T i₀} T j` of the base changes `h_{T j} ⨯ X₀`, indexed by the
 morphisms `j ⟶ i₀`. -/
@@ -179,7 +179,7 @@ noncomputable def isLimitProductChartCone [IsCofiltered I] (c : Cone T)
   refine (IsLimit.postcomposeHomEquiv (Functor.isoWhiskerRight (productChartSystemIso X₀ T i₀ a₀)
     (BigFppfOver.toScheme B S hS)) _) ?_
   refine IsLimit.ofIsoLimit (isLimitPostPullbackCone T c i₀ (productChartBase X₀ a₀) hc) ?_
-  refine Cone.ext ((BigFppfOver.toScheme B S hS).mapIso
+  refine Cones.ext ((BigFppfOver.toScheme B S hS).mapIso
     (pullbackSymmetry (productChartBase X₀ a₀) ((Over.conePost T i₀).obj c).pt.hom).symm)
     fun k => ?_
   have key : (postPullbackCone T c i₀ (productChartBase X₀ a₀)).π.app k =
@@ -204,7 +204,7 @@ noncomputable def isLimitProductChartCone [IsCofiltered I] (c : Cone T)
 
 section Charts
 
-variable {T₀ : BigFppfOver B S hS} (a₁ : yoneda.obj U₀ ⟶ (productSpace X₀ T₀).obj)
+variable {T₀ : BigFppfOver B S hS} (a₁ : yoneda.obj U₀ ⟶ (productSpace X₀ T₀).1)
 
 /-- **The charts are compatible with the morphisms of base changes.** -/
 theorem productChartMap_comp_productSpaceMap {V V' : BigFppfOver B S hS} (k : V ⟶ T₀)
@@ -229,7 +229,7 @@ theorem productChartMap_comp_productSpaceMap_self {V : BigFppfOver B S hS} (k : 
 /-- If `yoneda.map g ≫ a₁ = a₂`, then the base morphism of `a₂` is `g` followed by the base
 morphism of `a₁`. -/
 theorem productChartBase_comp {R₀ : BigFppfOver B S hS} (g : R₀ ⟶ U₀)
-    (a₂ : yoneda.obj R₀ ⟶ (productSpace X₀ T₀).obj) (hg : yoneda.map g ≫ a₁ = a₂) :
+    (a₂ : yoneda.obj R₀ ⟶ (productSpace X₀ T₀).1) (hg : yoneda.map g ≫ a₁ = a₂) :
     productChartBase X₀ a₂ = g ≫ productChartBase X₀ a₁ :=
   Yoneda.fullyFaithful.map_injective (by
     subst hg
@@ -238,7 +238,7 @@ theorem productChartBase_comp {R₀ : BigFppfOver B S hS} (g : R₀ ⟶ U₀)
 
 /-- The morphism of charts induced by a morphism `g` of schemes over `h_{T₀} ⨯ X₀`. -/
 noncomputable def productChartPairMap {R₀ : BigFppfOver B S hS} (g : R₀ ⟶ U₀)
-    (a₂ : yoneda.obj R₀ ⟶ (productSpace X₀ T₀).obj) (hg : yoneda.map g ≫ a₁ = a₂)
+    (a₂ : yoneda.obj R₀ ⟶ (productSpace X₀ T₀).1) (hg : yoneda.map g ≫ a₁ = a₂)
     {V : BigFppfOver B S hS} (k : V ⟶ T₀) :
     pullback (productChartBase X₀ a₂) k ⟶ pullback (productChartBase X₀ a₁) k :=
   pullback.map _ _ _ _ g (𝟙 _) (𝟙 _)
@@ -247,14 +247,14 @@ noncomputable def productChartPairMap {R₀ : BigFppfOver B S hS} (g : R₀ ⟶ 
 
 /-- `AlgebraicGeometry.Space.productChartPairMap` is `g` on the first factor. -/
 theorem productChartPairMap_fst {R₀ : BigFppfOver B S hS} (g : R₀ ⟶ U₀)
-    (a₂ : yoneda.obj R₀ ⟶ (productSpace X₀ T₀).obj) (hg : yoneda.map g ≫ a₁ = a₂)
+    (a₂ : yoneda.obj R₀ ⟶ (productSpace X₀ T₀).1) (hg : yoneda.map g ≫ a₁ = a₂)
     {V : BigFppfOver B S hS} (k : V ⟶ T₀) :
     productChartPairMap X₀ a₁ g a₂ hg k ≫ pullback.fst _ _ = pullback.fst _ _ ≫ g :=
   pullback.lift_fst _ _ _
 
 /-- `AlgebraicGeometry.Space.productChartPairMap` is the identity on the second factor. -/
 theorem productChartPairMap_snd {R₀ : BigFppfOver B S hS} (g : R₀ ⟶ U₀)
-    (a₂ : yoneda.obj R₀ ⟶ (productSpace X₀ T₀).obj) (hg : yoneda.map g ≫ a₁ = a₂)
+    (a₂ : yoneda.obj R₀ ⟶ (productSpace X₀ T₀).1) (hg : yoneda.map g ≫ a₁ = a₂)
     {V : BigFppfOver B S hS} (k : V ⟶ T₀) :
     productChartPairMap X₀ a₁ g a₂ hg k ≫ pullback.snd _ _ = pullback.snd _ _ :=
   (pullback.lift_snd _ _ _).trans (Category.comp_id _)
@@ -268,7 +268,7 @@ theorem productChartMap_snd {V : BigFppfOver B S hS} (k : V ⟶ T₀) :
 
 /-- The morphism of charts lies over the morphism of the base change. -/
 theorem yoneda_map_productChartPairMap {R₀ : BigFppfOver B S hS} (g : R₀ ⟶ U₀)
-    (a₂ : yoneda.obj R₀ ⟶ (productSpace X₀ T₀).obj) (hg : yoneda.map g ≫ a₁ = a₂)
+    (a₂ : yoneda.obj R₀ ⟶ (productSpace X₀ T₀).1) (hg : yoneda.map g ≫ a₁ = a₂)
     {V : BigFppfOver B S hS} (k : V ⟶ T₀) :
     yoneda.map (productChartPairMap X₀ a₁ g a₂ hg k) ≫ productChartMap X₀ a₁ k =
       productChartMap X₀ a₂ k := by
@@ -293,7 +293,7 @@ theorem yoneda_map_productChartPairMap {R₀ : BigFppfOver B S hS} (g : R₀ ⟶
 /-- **The base change of a kernel pair of `a₁` is a kernel pair of each chart.** -/
 theorem isPullback_productChartKernelPair {R₀ : BigFppfOver B S hS} {s₀ t₀ : R₀ ⟶ U₀}
     (hk : IsPullback (yoneda.map s₀) (yoneda.map t₀) a₁ a₁)
-    (a₂ : yoneda.obj R₀ ⟶ (productSpace X₀ T₀).obj) (hs : yoneda.map s₀ ≫ a₁ = a₂)
+    (a₂ : yoneda.obj R₀ ⟶ (productSpace X₀ T₀).1) (hs : yoneda.map s₀ ≫ a₁ = a₂)
     (ht : yoneda.map t₀ ≫ a₁ = a₂) {V : BigFppfOver B S hS} (k : V ⟶ T₀) :
     IsPullback (yoneda.map (productChartPairMap X₀ a₁ s₀ a₂ hs k))
       (yoneda.map (productChartPairMap X₀ a₁ t₀ a₂ ht k))

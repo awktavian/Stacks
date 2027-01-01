@@ -73,7 +73,7 @@ private theorem genericPoint_eq_nilradical (A : Type u) [CommRing A]
     genericPoint (Spec (.of A)) = ⟨nilradical A,
       PrimeSpectrum.irreducibleSpace_iff_isPrime_nilradical.mp hA⟩ := by
   apply (genericPoint_spec (Spec (.of A))).eq
-  change closure ({⟨nilradical A,
+  show closure ({⟨nilradical A,
     PrimeSpectrum.irreducibleSpace_iff_isPrime_nilradical.mp ‹_›⟩} :
       Set (PrimeSpectrum A)) = Set.univ
   rw [← PrimeSpectrum.zeroLocus_vanishingIdeal_eq_closure,
@@ -118,7 +118,7 @@ private theorem affineSections_stalk_scalarTower
     (X.presheaf.germ U ξ hξU).hom.toAlgebra
   apply IsScalarTower.of_algebraMap_eq'
   refine RingHom.ext fun a => ?_
-  change X.presheaf.germ ⊤ ξ (by simp)
+  show X.presheaf.germ ⊤ ξ (by simp)
       ((f.appTop).hom ((Scheme.ΓSpecIso (.of k)).inv.hom a)) =
     X.presheaf.germ U ξ hξU
       (X.presheaf.map (homOfLE (show U ≤ ⊤ from le_top)).op
@@ -169,14 +169,14 @@ private theorem irreducibleSpace_tensor_quotient_iff_residueField
       (R := A ⧸ I) (S := (A ⧸ I) ⊗[k] F) (A := I.ResidueField ⊗[k] F) (by
         apply Ideal.Quotient.ringHom_ext
         ext x
-        change (algebraMap A I.ResidueField) x ⊗ₜ[k] 1 =
+        show (algebraMap A I.ResidueField) x ⊗ₜ[k] 1 =
           ψ₁ ((Ideal.Quotient.mk I x) ⊗ₜ[k] (1 : F))
         simp [ψ₁, Ideal.algebraMap_quotient_residueField_mk])
   have hcomm :
       (algebraMap ((A ⧸ I) ⊗[k] F) (I.ResidueField ⊗[k] F)).comp
         Algebra.TensorProduct.includeRight.toRingHom =
       Algebra.TensorProduct.includeRight.toRingHom := by
-    change ψ₁.toRingHom.comp Algebra.TensorProduct.includeRight.toRingHom =
+    show ψ₁.toRingHom.comp Algebra.TensorProduct.includeRight.toRingHom =
       Algebra.TensorProduct.includeRight.toRingHom
     ext x
     simp [ψ₁]
@@ -184,7 +184,7 @@ private theorem irreducibleSpace_tensor_quotient_iff_residueField
     IsLocalization.tensorProduct_tensorProduct k F (nonZeroDivisors (A ⧸ I))
       I.ResidueField hcomm
   have hemb : Topology.IsEmbedding (PrimeSpectrum.comap ψ₁.toRingHom) := by
-    change Topology.IsEmbedding (PrimeSpectrum.comap
+    show Topology.IsEmbedding (PrimeSpectrum.comap
       (algebraMap ((A ⧸ I) ⊗[k] F) (I.ResidueField ⊗[k] F)))
     exact PrimeSpectrum.localization_comap_isEmbedding _ M
   have hker₁ : RingHom.ker ψ₁.toRingHom ≤ nilradical ((A ⧸ I) ⊗[k] F) :=
@@ -224,33 +224,32 @@ private theorem isGeometricallyIrreducible_iff_residueField
 private theorem affineSections_iff_geometricallyIrreducible_residueField
     (k : Type u) [Field k] {X : Scheme.{u}} [IrreducibleSpace X]
     (f : X ⟶ Spec (.of k)) (U : X.affineOpens) (hU : Nonempty (U : Set X)) :
-    letI : Algebra k Γ(X, U.val) :=
-      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.val (by simp)).hom.toAlgebra
+    letI : Algebra k Γ(X, U.1) :=
+      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.1 (by simp)).hom.toAlgebra
     letI : Algebra k (X.residueField (genericPoint X)) :=
       ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫
         X.Γevaluation (genericPoint X)).hom.toAlgebra
-    Algebra.IsGeometricallyIrreducible k Γ(X, U.val) ↔
+    Algebra.IsGeometricallyIrreducible k Γ(X, U.1) ↔
       Algebra.IsGeometricallyIrreducible k (X.residueField (genericPoint X)) := by
   classical
-  have : Nonempty U.val := hU
-  have hξU : genericPoint X ∈ U.val :=
-    ((genericPoint_spec X).mem_open_set_iff U.val.isOpen).mpr
+  have : Nonempty U.1 := hU
+  have hξU : genericPoint X ∈ U.1 :=
+    ((genericPoint_spec X).mem_open_set_iff U.1.isOpen).mpr
       (by simpa using Set.nonempty_coe_sort.mp hU)
-  let xU : U.val := ⟨genericPoint X, hξU⟩
-  have : IrreducibleSpace U.val.toScheme := U.val.ι.isOpenEmbedding.irreducibleSpace
-  have : IrreducibleSpace (Spec
-      Γ(X, U.val)) := U.property.isoSpec.hom.homeomorph.irreducibleSpace_iff.mp ‹_›
-  let A : Type u := Γ(X, U.val)
-  let p : PrimeSpectrum A := U.property.primeIdealOf xU
+  let xU : U.1 := ⟨genericPoint X, hξU⟩
+  have : IrreducibleSpace U.1.toScheme := U.1.ι.isOpenEmbedding.irreducibleSpace
+  have : IrreducibleSpace (Spec Γ(X, U.1)) := U.2.isoSpec.hom.homeomorph.irreducibleSpace_iff.mp ‹_›
+  let A : Type u := Γ(X, U.1)
+  let p : PrimeSpectrum A := U.2.primeIdealOf xU
   have hp : p = genericPoint (Spec (.of A)) :=
-    primeIdealOf_genericPoint_of_irreducible U.property
+    primeIdealOf_genericPoint_of_irreducible U.2
   let I : Ideal A := p.asIdeal
-  have : I.IsPrime := p.isPrime
+  have : I.IsPrime := p.2
   have hI : I = nilradical A := by
-    change p.asIdeal = nilradical A
+    show p.asIdeal = nilradical A
     rw [hp, genericPoint_eq_nilradical A]
   let : Algebra k A :=
-    ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.val (by simp)).hom.toAlgebra
+    ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.1 (by simp)).hom.toAlgebra
   let : Algebra k (X.residueField (genericPoint X)) :=
     ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫
       X.Γevaluation (genericPoint X)).hom.toAlgebra
@@ -258,11 +257,11 @@ private theorem affineSections_iff_geometricallyIrreducible_residueField
     ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫
       X.presheaf.germ ⊤ (genericPoint X) (by simp)).hom.toAlgebra
   let : Algebra A (X.presheaf.stalk (genericPoint X)) :=
-    (X.presheaf.germ U.val (genericPoint X) hξU).hom.toAlgebra
+    (X.presheaf.germ U.1 (genericPoint X) hξU).hom.toAlgebra
   have : IsScalarTower k A (X.presheaf.stalk (genericPoint X)) :=
-    affineSections_stalk_scalarTower k f (genericPoint X) U.val hξU
+    affineSections_stalk_scalarTower k f (genericPoint X) U.1 hξU
   have : IsLocalization I.primeCompl (X.presheaf.stalk (genericPoint X)) :=
-    U.property.isLocalization_stalk xU
+    U.2.isLocalization_stalk xU
   let e : I.ResidueField ≃ₐ[k] X.residueField (genericPoint X) :=
     residueField_localization_equiv k A (X.presheaf.stalk (genericPoint X)) I
   exact (isGeometricallyIrreducible_iff_residueField k A I hI).trans
@@ -299,7 +298,7 @@ public theorem geometricallyIrreducible_tfae_functionField
     exact (affineSections_iff_geometricallyIrreducible_residueField k f U hU).mp
       ((hlocal.mp hf).2 U hU)
   tfae_have 2 ↔ 3 := by
-    change Algebra.IsGeometricallyIrreducible k (X.residueField (genericPoint X)) ↔
+    show Algebra.IsGeometricallyIrreducible k (X.residueField (genericPoint X)) ↔
       separableClosure k (X.residueField (genericPoint X)) = ⊥
     exact (separableClosure.eq_bot_iff_geometricallyIrreducible k
       (X.residueField (genericPoint X))).symm

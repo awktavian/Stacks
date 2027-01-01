@@ -80,18 +80,19 @@ lemma laurentTensorCoefficientsLarge_weightedConstant {A : Type u} {B : Type v}
       ((LaurentPolynomial.T k : LaurentPolynomial B) •
         (TensorProduct.map (constantLaurentMapLarge A B).toLinearMap LinearMap.id) y) =
       Finsupp.single k y := by
-  induction y using TensorProduct.inductionOn with
+  induction y using TensorProduct.induction_on with
+  | zero => simp
   | tmul b m =>
       apply Finsupp.ext
       intro j
-      change laurentTensorCoefficientsLarge A B M
+      show laurentTensorCoefficientsLarge A B M
         ((LaurentPolynomial.T k * LaurentPolynomial.C b) ⊗ₜ[A] m) j = _
       rw [laurentTensorCoefficientsLarge_tmul]
       rw [mul_comm (LaurentPolynomial.T k) (LaurentPolynomial.C b)]
       have hc : (LaurentPolynomial.C b * LaurentPolynomial.T k).coeff j =
           if k = j then b else 0 := by
         rw [← LaurentPolynomial.single_eq_C_mul_T]
-        change (Finsupp.single k b) j = _
+        show (Finsupp.single k b) j = _
         simp only [Finsupp.single_apply]
       rw [hc]
       by_cases hkj : k = j <;> simp [hkj]
@@ -102,7 +103,7 @@ lemma laurentTensorCoefficientsLarge_weightedConstant {A : Type u} {B : Type v}
 @[implicit_reducible]
 public noncomputable def moduleExtensionOfCarrier (A : Type u) [CommRing A]
     (M : Type w) [AddCommGroup M] [Module A M] :
-    PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A) :=
+    ModuleValuedFunctor.{max u v w, v} A :=
   moduleExtension A (ModuleCat.of A M)
 
 /-- The `n`-th symmetric power of `V`, as a submodule of the symmetric algebra. -/
@@ -197,7 +198,7 @@ public lemma gradedLaurentMapLarge_mem (A : Type u) (B : Type v)
     (hx : x ∈ 𝒜 d) :
     gradedLaurentMapLarge A B 𝒜 x =
       LaurentPolynomial.C x * LaurentPolynomial.T (d : ℤ) := by
-  change (DirectSum.liftRingHom _) (DirectSum.decompose 𝒜 x) = _
+  show (DirectSum.liftRingHom _) (DirectSum.decompose 𝒜 x) = _
   rw [DirectSum.decompose_of_mem 𝒜 hx]
   simp [DirectSum.liftRingHom_apply]
 
@@ -223,7 +224,7 @@ lemma gradedLaurentMap_symmetricAlgebra_generator (A V : Type u) [CommRing A]
     Laurent.gradedLaurentMap A (SymmetricAlgebra A V) (symmetricPower A V)
       (SymmetricAlgebra.ι A V v) =
         LaurentPolynomial.C (SymmetricAlgebra.ι A V v) * LaurentPolynomial.T 1 := by
-  change (DirectSum.liftRingHom _) (DirectSum.decompose (symmetricPower A V)
+  show (DirectSum.liftRingHom _) (DirectSum.decompose (symmetricPower A V)
     (SymmetricAlgebra.ι A V v)) = _
   rw [DirectSum.decompose_of_mem (symmetricPower A V)
     (symmetricAlgebra_generator_mem_degree_one A V v)]

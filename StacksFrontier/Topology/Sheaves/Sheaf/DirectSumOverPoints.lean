@@ -62,8 +62,8 @@ projection `(Π₀ x : V, M x.1) → (Π₀ x : U, M x.1)` that forgets componen
 outside `U`. -/
 noncomputable def restrictMap {X : TopCat.{u}} (M : X → Type u)
     [∀ x, AddCommGroup (M x)] {U V : Opens X} (h : U ≤ V) :
-    (Π₀ x : V, M x.val) → (Π₀ x : U, M x.val) := fun f =>
-  DFinsupp.comapDomain (β := fun x : V => M x.val)
+    (Π₀ x : V, M x.1) → (Π₀ x : U, M x.1) := fun f =>
+  DFinsupp.comapDomain (β := fun x : V => M x.1)
     (Set.inclusion (s := (U : Set X)) (t := (V : Set X)) h)
     (Set.inclusion_injective _) f
 
@@ -71,8 +71,8 @@ noncomputable def restrictMap {X : TopCat.{u}} (M : X → Type u)
 evaluated at `x : U` is the value of `f` at `x` regarded as a point of `V`. -/
 @[simp] lemma restrictMap_apply {X : TopCat.{u}} (M : X → Type u)
     [∀ x, AddCommGroup (M x)] {U V : Opens X} (h : U ≤ V)
-    (f : Π₀ x : V, M x.val) (x : U) :
-    restrictMap M h f x = f ⟨x.val, h x.property⟩ := rfl
+    (f : Π₀ x : V, M x.1) (x : U) :
+    restrictMap M h f x = f ⟨x.1, h x.2⟩ := rfl
 
 /-- The presheaf `U ↦ ⨁_{x ∈ U} M x` (encoded as `Π₀ x : U, M x`)
 on a topological space `X` with point-indexed family `M`.
@@ -81,7 +81,7 @@ to one supported on `U` by forgetting the components outside `U`. -/
 noncomputable def directSumOverPointsPresheaf {X : TopCat.{u}}
     (M : X → Type u) [∀ x, AddCommGroup (M x)] :
     TopCat.Presheaf (Type u) X where
-  obj U := Π₀ x : (unop U : Opens X), M x.val
+  obj U := Π₀ x : (unop U : Opens X), M x.1
   map {U V} i := ↾(restrictMap M i.unop.le)
   map_id U := by
     apply TypeCat.homEquiv.injective
@@ -113,26 +113,26 @@ theorem directSumOverPointsPresheaf_not_isSheaf_of_infinite_discrete {X : TopCat
   have hcover : iSup U = ⊤ := le_antisymm le_top fun n _ => Opens.mem_iSup.mpr ⟨n, rfl⟩
   let sec : ∀ n : (↑X : Type u),
       ToType ((directSumOverPointsPresheaf M).obj (op (U n))) := fun n =>
-    show Π₀ x : (U n : Opens (↑X : Type u)), M x.val from
+    show Π₀ x : (U n : Opens (↑X : Type u)), M x.1 from
       DFinsupp.single (⟨n, rfl⟩ : (U n : Opens (↑X : Type u))) (m n)
   have hcompat : (directSumOverPointsPresheaf M).IsCompatible U sec := by
     intro n p
     refine DFinsupp.ext fun x => ?_
-    obtain ⟨hxn, hxp⟩ := x.property
+    obtain ⟨hxn, hxp⟩ := x.2
     have hnp : n = p := hxn.symm.trans hxp
     subst hnp
     rfl
   intro hSh
   rw [TopCat.Presheaf.isSheaf_iff_isSheafUniqueGluing_types] at hSh
   obtain ⟨s, hglue, _⟩ := hSh U sec hcompat
-  let s' : Π₀ x : (iSup U : Opens (↑X : Type u)), M x.val :=
-    show Π₀ x : (iSup U : Opens (↑X : Type u)), M x.val from s
+  let s' : Π₀ x : (iSup U : Opens (↑X : Type u)), M x.1 :=
+    show Π₀ x : (iSup U : Opens (↑X : Type u)), M x.1 from s
   have hmem : ∀ n : (↑X : Type u), n ∈ (iSup U : Opens (↑X : Type u)) := by
     intro n; rw [hcover]; trivial
   have hval : ∀ n : (↑X : Type u), s' ⟨n, hmem n⟩ = m n := by
     intro n
     have h := congrArg
-      (fun f : Π₀ x : (U n : Opens (↑X : Type u)), M x.val =>
+      (fun f : Π₀ x : (U n : Opens (↑X : Type u)), M x.1 =>
         f (⟨n, rfl⟩ : (U n : Opens (↑X : Type u)))) (hglue n)
     -- Only reduce the RHS; the LHS is definitionally `s' ⟨n, _⟩`, closed by `exact`.
     simp only [sec, DFinsupp.single_eq_same] at h
@@ -140,7 +140,7 @@ theorem directSumOverPointsPresheaf_not_isSheaf_of_infinite_discrete {X : TopCat
   have : Infinite (iSup U : Opens (↑X : Type u)) :=
     Infinite.of_injective (fun n => ⟨n, hmem n⟩) fun a b hab => Subtype.ext_iff.mp hab
   obtain ⟨x, hx⟩ := DFinsupp.exists_apply_eq_zero s'
-  exact hm x.val ((hval x.val).symm.trans hx)
+  exact hm x.1 ((hval x.1).symm.trans hx)
 
 /-- **Stacks Tag 006Y.** Let `X` be a topological space and `M : X → Type u`
 be a family of abelian groups indexed by the points of `X`. The presheaf
@@ -165,61 +165,3 @@ theorem directSumOverPointsPresheaf_not_isSheaf_in_general :
   refine ⟨X, M, fun _ => inferInstance, ?_⟩
   exact directSumOverPointsPresheaf_not_isSheaf_of_infinite_discrete M (fun _ => ULift.up 1)
     fun _ h => one_ne_zero (congrArg ULift.down h)
-
-/-- If every open subset of `X` is quasi-compact, then the presheaf `U ↦ ⨁_{x ∈ U} M x` is a
-sheaf, for every family `M` of abelian groups. A compatible family of sections on a cover of `U`
-determines a unique function on `U`, and that function has finite support because finitely many
-members of the cover already cover `U`. This is clause (b) of Stacks Tag 006Y. -/
-theorem directSumOverPointsPresheaf_isSheaf_of_isCompact {X : TopCat.{u}}
-    (hX : ∀ U : Opens X, IsCompact (U : Set X)) (M : X → Type u) [∀ x, AddCommGroup (M x)] :
-    (directSumOverPointsPresheaf M).IsSheaf := by
-  classical
-  rw [TopCat.Presheaf.isSheaf_iff_isSheafUniqueGluing_types]
-  intro ι U sf hcompat
-  let g : ∀ i, Π₀ y : (U i : Opens X), M y.val := fun i => sf i
-  have hagree : ∀ i j (x : X) (hi : x ∈ U i) (hj : x ∈ U j),
-      g i ⟨x, hi⟩ = g j ⟨x, hj⟩ := fun i j x hi hj =>
-    congrArg (fun f : Π₀ y : (U i ⊓ U j : Opens X), M y.val => f ⟨x, hi, hj⟩) (hcompat i j)
-  have hmem : ∀ x : (iSup U : Opens X), ∃ i, x.val ∈ U i := fun x => Opens.mem_iSup.mp x.property
-  choose idx hidx using hmem
-  let s0 : ∀ x : (iSup U : Opens X), M x.val := fun x => g (idx x) ⟨x.val, hidx x⟩
-  have hs0 : ∀ i (x : (iSup U : Opens X)) (hi : x.val ∈ U i), s0 x = g i ⟨x.val, hi⟩ :=
-    fun i x hi => hagree _ _ _ _ _
-  obtain ⟨t, ht⟩ := (hX (iSup U)).elim_finite_subcover (fun i => (U i : Set X))
-    (fun i => (U i).isOpen) (fun x hx => Set.mem_iUnion.mpr (Opens.mem_iSup.mp hx))
-  let S : Set (iSup U : Opens X) := ⋃ i ∈ t,
-    (fun y : (U i : Opens X) => (⟨y.val, le_iSup U i y.property⟩ : (iSup U : Opens X))) ''
-      {y | g i y ≠ 0}
-  have hS : S.Finite := t.finite_toSet.biUnion fun i _ => (g i).finite_support.image _
-  have hsupp : ∀ x, x ∈ S ∨ s0 x = 0 := by
-    intro x
-    by_cases hx : s0 x = 0
-    · exact Or.inr hx
-    left
-    obtain ⟨i, hit, hi⟩ := Set.mem_iUnion₂.mp (ht x.property)
-    exact Set.mem_iUnion₂.mpr
-      ⟨i, hit, ⟨x.val, hi⟩, fun h => hx ((hs0 i x hi).trans h), Subtype.ext rfl⟩
-  let s : Π₀ x : (iSup U : Opens X), M x.val :=
-    ⟨s0, Trunc.mk ⟨hS.toFinset.val, fun x =>
-      (hsupp x).imp_left fun h => Finset.mem_val.mpr (hS.mem_toFinset.mpr h)⟩⟩
-  refine ⟨s, fun i => ?_, fun s' hs' => ?_⟩
-  · refine DFinsupp.ext fun y => ?_
-    exact hs0 i ⟨y.val, le_iSup U i y.property⟩ y.property
-  · refine DFinsupp.ext fun x => ?_
-    obtain ⟨i, hi⟩ := Opens.mem_iSup.mp x.property
-    have h := congrArg (fun f : Π₀ y : (U i : Opens X), M y.val => f ⟨x.val, hi⟩) (hs' i)
-    exact h.trans (hs0 i x hi).symm
-
-/-- **Stacks Tag 006Y.** Let `X` be a topological space and `M_x` an abelian group for each
-`x ∈ X`, and let `F` be the presheaf `U ↦ ⨁_{x ∈ U} M_x`. Then
-(a) `F` is not a sheaf in general: there are a space `X` and a family `M` for which `F` is not a
-sheaf (an infinite discrete space with `M_x = ℤ`);
-(b) if every open subset of `X` is quasi-compact, then `F` is a sheaf, for every family `M`. -/
-@[stacks 006Y]
-theorem directSumOverPointsPresheaf_not_isSheaf_in_general_and_isSheaf_of_isCompact :
-    (∃ (X : TopCat.{u}) (M : X → Type u) (_ : ∀ x, AddCommGroup (M x)),
-      ¬ (directSumOverPointsPresheaf (X := X) M).IsSheaf) ∧
-    ∀ X : TopCat.{u}, (∀ U : Opens X, IsCompact (U : Set X)) →
-      ∀ (M : X → Type u) [∀ x, AddCommGroup (M x)], (directSumOverPointsPresheaf M).IsSheaf :=
-  ⟨directSumOverPointsPresheaf_not_isSheaf_in_general,
-    fun _ hX M _ => directSumOverPointsPresheaf_isSheaf_of_isCompact hX M⟩

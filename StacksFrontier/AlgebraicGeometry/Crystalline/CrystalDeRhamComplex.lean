@@ -166,14 +166,6 @@ derived from it in `SmallSite/DifferentialFormsSheaf.lean`.
 * [Stacks Project, Tag 07MF](https://stacks.math.columbia.edu/tag/07MF)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory AlgebraicGeometry
@@ -348,8 +340,7 @@ section Vanishing
 attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
 
 variable [HasDerivedCategory.{w} (Sheaf (smallTopology S) AddCommGrpCat.{u + 1})]
-  [haveI := instHasSheafifyOpensAddCommGrpCat S;
-    HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
+  [HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
 
 /-- **The vanishing clause of [Stacks, Tag 07LM], at the generality [Stacks, Tag 07LN] gives
 it.**  For a sheaf of `𝒪_{X/S}`-modules `F` on the small crystalline site satisfying conditions
@@ -424,9 +415,7 @@ degrees, `u_{X/S, *}` being left exact; and those are the positive cohomology sh
 theorem rightAcyclic_zariskiDirectImage_of_isZero
     {G : Sheaf (smallTopology S) AddCommGrpCat.{u + 1}}
     (h : IsZero ((derivedZariskiDirectImage S).obj G)) :
-    haveI := instHasSheafifyOpensAddCommGrpCat S
     (zariskiDirectImage S).rightAcyclic G :=
-  haveI := instHasSheafifyOpensAddCommGrpCat S
   ((Functor.rightAcyclic_iff_isIso_and_isZero_rightDerivedPlus (zariskiDirectImage S) G).2
     inferInstance).2 fun i _ ↦
       Functor.map_isZero (DerivedCategory.Plus.homologyFunctor _ i) h
@@ -438,7 +427,6 @@ theorem isZero_zariskiDirectImage_of_isZero
     {G : Sheaf (smallTopology S) AddCommGrpCat.{u + 1}}
     (h : IsZero ((derivedZariskiDirectImage S).obj G)) :
     IsZero ((zariskiDirectImage S).obj G) :=
-  haveI := instHasSheafifyOpensAddCommGrpCat S
   IsZero.of_iso (Functor.map_isZero (DerivedCategory.Plus.homologyFunctor _ 0) h)
     ((higherZariskiDirectImageZeroIso S).symm.app G)
 
@@ -457,20 +445,10 @@ theorem isZero_derivedZariskiDirectImageFunctor_obj_of_termwise
     (hzero : ∀ n : ℤ, IsZero ((derivedZariskiDirectImage S).obj (K.obj.X n))) :
     IsZero ((derivedZariskiDirectImageFunctor S).obj
       (DerivedCategory.Plus.Qh.obj ((HomotopyCategory.Plus.quotient _).obj K))) := by
-  have hunit : IsIso ((zariskiDirectImage S).rightDerivedFunctorPlusUnith.app
-      ((HomotopyCategory.Plus.quotient _).obj K)) := by
-    have hβ := Functor.isIso_totalRightDerivedUnit_app_of_rightAcyclic (zariskiDirectImage S)
-      K.obj K.property fun n ↦ rightAcyclic_zariskiDirectImage_of_isZero S (hzero n)
-    have hd := (Functor.isRightDerivedFunctor_iff_isIso_rightDerivedDesc
-      (zariskiDirectImage S).rightDerivedFunctorPlus
-      (zariskiDirectImage S).rightDerivedFunctorPlusUnith
-      (HomotopyCategory.Plus.quasiIso _) _
-      (((zariskiDirectImage S).mapHomotopyCategoryPlus ⋙
-        DerivedCategory.Plus.Qh).totalRightDerivedUnit DerivedCategory.Plus.Qh
-          (HomotopyCategory.Plus.quasiIso _))).1 inferInstance
-    rw [← Functor.rightDerived_fac_app (zariskiDirectImage S).rightDerivedFunctorPlus
-      (zariskiDirectImage S).rightDerivedFunctorPlusUnith (HomotopyCategory.Plus.quasiIso _)] at hβ
-    rwa [isIso_comp_right_iff] at hβ
+  have hunit : IsIso ((zariskiDirectImage S).rightDerivedFunctorPlusUnit.app
+      ((HomotopyCategory.Plus.quotient _).obj K)) :=
+    Functor.isIso_totalRightDerivedUnit_app_of_rightAcyclic (zariskiDirectImage S) K.obj
+      K.property fun n ↦ rightAcyclic_zariskiDirectImage_of_isZero S (hzero n)
   have hmap : IsZero (((zariskiDirectImage S).mapHomologicalComplex
       (ComplexShape.up ℤ)).obj K.obj) := by
     rw [IsZero.iff_id_eq_zero]
@@ -486,7 +464,7 @@ theorem isZero_derivedZariskiDirectImageFunctor_obj_of_termwise
   exact IsZero.of_iso
     (Functor.map_isZero DerivedCategory.Plus.Qh
       (Functor.map_isZero (HomotopyCategory.Plus.quotient _) hplus))
-    (asIso ((zariskiDirectImage S).rightDerivedFunctorPlusUnith.app
+    (asIso ((zariskiDirectImage S).rightDerivedFunctorPlusUnit.app
       ((HomotopyCategory.Plus.quotient _).obj K))).symm
 
 /-! ### The leading assertion of [Stacks, Tag 07LM] -/
@@ -569,8 +547,7 @@ def crysDeRhamSheafComplexXIso (i : ℕ) :
   HomologicalComplex.extendXIso _ ComplexShape.embeddingUpNat (i := i) (by simp)
 
 omit [HasDerivedCategory.{w} (Sheaf (smallTopology S) AddCommGrpCat.{u + 1})]
-  [haveI := instHasSheafifyOpensAddCommGrpCat S;
-    HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})] in
+  [HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})] in
 /-- Outside degree zero the complex `𝒪_{X/S}[0]` of abelian sheaves vanishes. -/
 theorem isZero_crysDeRhamStructureSheafComplex_X (n : ℤ) (hn : n ≠ 0) :
     IsZero ((crysDeRhamStructureSheafComplex S).X n) := by
@@ -584,8 +561,7 @@ theorem isZero_crysDeRhamStructureSheafComplex_X (n : ℤ) (hn : n ≠ 0) :
       (HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℕ) 0 _ k (by omega))
 
 omit [HasDerivedCategory.{w} (Sheaf (smallTopology S) AddCommGrpCat.{u + 1})]
-  [haveI := instHasSheafifyOpensAddCommGrpCat S;
-    HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})] in
+  [HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})] in
 /-- In degree zero the truncation map of abelian sheaves is an isomorphism: it is the
 identification `Ω^0_{X/S} = 𝒪_{X/S}`, sheafified. -/
 theorem isIso_crysDeRhamSheafTruncation_f_zero :
@@ -695,8 +671,7 @@ noncomputable def crysDeRhamTrianglePlus :
           ((HomotopyCategory.Plus.quotient _).obj (crysDeRhamPlusTruncGE S))))
 
 omit [HasDerivedCategory.{w} (Sheaf (smallTopology S) AddCommGrpCat.{u + 1})]
-  [haveI := instHasSheafifyOpensAddCommGrpCat S;
-    HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})] in
+  [HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})] in
 /-- **The triangle of the truncation map is distinguished in `K⁺`.**  It is distinguished in
 `K(Ab(Cris(X/S)))` by [Stacks, Tag 0118] — a degreewise split short exact sequence of complexes
 gives a distinguished triangle of the homotopy category — and the inclusion `K⁺ ⥤ K` is fully
@@ -740,7 +715,6 @@ functor.  This is `Stacks.DerivedIndexing.commShiftRightDerivedFunctorPlus` read
 `u_{X/S, *}`; it is named rather than anonymous so that nothing else can collide with it. -/
 local instance crysCommShiftDerivedZariskiDirectImageFunctor :
     (derivedZariskiDirectImageFunctor S).CommShift ℤ :=
-  haveI := instHasSheafifyOpensAddCommGrpCat S
   Stacks.DerivedIndexing.commShiftRightDerivedFunctorPlus (zariskiDirectImage S)
 
 /-- **`Ru_{X/S, *} : D⁺(Ab(Cris(X/S))) ⥤ D⁺(Ab(X_Zar))` is exact**, [Stacks, Tag 0159]: the
@@ -748,7 +722,6 @@ bounded below right derived functor of an additive functor is triangulated.  Thi
 the triangle of the truncation map be pushed through it. -/
 local instance crysIsTriangulatedDerivedZariskiDirectImageFunctor :
     (derivedZariskiDirectImageFunctor S).IsTriangulated :=
-  haveI := instHasSheafifyOpensAddCommGrpCat S
   Stacks.DerivedIndexing.isTriangulated_rightDerivedFunctorPlus (zariskiDirectImage S)
 
 /-- `Ru_{X/S, *}` on a single abelian sheaf is additive, being the composite of the single
@@ -856,9 +829,8 @@ is condition (2): the comparison morphism `c_f : f^*(Ω_{X/S})_{T'} ⟶ (Ω_{X/S
 for every morphism whose map on ambient schemes is a closed immersion.  The two are the two
 clauses of [Stacks, Tag 07KM], proved in
 `StacksFrontier/AlgebraicGeometry/Crystalline/DifferentialsLocallyQuasicoherent.lean` and
-`StacksFrontier/AlgebraicGeometry/Crystalline/DifferentialsComparison.lean`; what this statement
-adds is the conjunction [Stacks, Tag 07LN] asserts, that the two together are what the vanishing
-needs.
+`StacksFrontier/AlgebraicGeometry/Crystalline/DifferentialsComparison.lean`; what this statement adds
+is the conjunction [Stacks, Tag 07LN] asserts, that the two together are what the vanishing needs.
 
 **No tag attribute is placed**: the claim [Stacks, Tag 07LN] makes is about the sheaf
 `Ω^i_{X/S}` for *every* `i`, and that is `...SmallSite.crysFormsSheaf_vanishing` of

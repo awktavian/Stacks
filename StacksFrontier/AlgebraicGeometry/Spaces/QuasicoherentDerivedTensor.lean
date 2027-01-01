@@ -118,9 +118,6 @@ declaration below states it.  Four inputs are missing, each verified absent:
 * [Stacks Project, Tag 08DX](https://stacks.math.columbia.edu/tag/08DX)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -224,8 +221,7 @@ variable {X : AlgebraicGeometry.RingedSite.{u, v, w}}
   [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} X.O).Additive]
   [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} X.O).obj M).Additive]
   [∀ (K L : CochainComplex (AlgebraicGeometry.RingedSite.Modules.{u, v, w} X) ℤ),
-    HomologicalComplex.HasMapBifunctor K L
-      (Stacks.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} X.O)
+    HomologicalComplex.HasMapBifunctor K L (Stacks.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} X.O)
       (ComplexShape.up ℤ)]
 
 /-- **The derived tensor product of two modules in degree zero is their tensor product in degree
@@ -305,8 +301,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (smallEtaleRingedSite B S hS F hF).O).obj M).Additive]
   [∀ (K L : CochainComplex (Modules.{u, u} B S hS F hF) ℤ),
     HomologicalComplex.HasMapBifunctor K L
-      (Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-        (smallEtaleRingedSite B S hS F hF).O)
+      (Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u} (smallEtaleRingedSite B S hS F hF).O)
       (ComplexShape.up ℤ)]
 
 /-- **Stacks 08F5 for two quasi-coherent modules placed in degree zero, the left one K-flat.**

@@ -283,8 +283,8 @@ theorem exists_closed_point_mem_unique_irreducibleComponent (k : Type u) [Field 
   have : JacobsonSpace T := LocallyOfFiniteType.jacobsonSpace s
   set others : Set (Set T) := {V | V ∈ irreducibleComponents T ∧ V ≠ W} with hothers
   have hothersClosed : IsClosed (⋃₀ others) :=
-    (NoetherianSpace.finite_irreducibleComponents.subset (t := others)
-      fun _ hV => hV.1).isClosed_sUnion fun V hV => isClosed_of_mem_irreducibleComponents V hV.1
+    (NoetherianSpace.finite_irreducibleComponents.subset fun _ hV => hV.1).isClosed_sUnion
+      fun V hV => isClosed_of_mem_irreducibleComponents V hV.1
   have hηW : IsGenericPoint hW.1.genericPoint W :=
     hW.1.isGenericPoint_genericPoint_closure.trans
       (isClosed_of_mem_irreducibleComponents W hW).closure_eq
@@ -489,7 +489,7 @@ theorem spanFinrank_ker_stalkMap_liftCoborder_le_of_conormal_rank {Z X : Scheme.
     (Stacks.Intersection.span_range_map_eq_top
       (Stacks.Conormal.conormalSheafStalkEquivCotangent j z) v hv)
   intro a m
-  change (RingHom.quotientKerEquivOfSurjective
+  show (RingHom.quotientKerEquivOfSurjective
     (j.liftCoborder.stalkMap_surjective z)).symm
       ((j.liftCoborder.stalkMap z).hom a) • m = a • m
   rw [RingHom.quotientKerEquivOfSurjective_symm_apply, ← Ideal.Quotient.algebraMap_eq]
@@ -609,17 +609,18 @@ theorem topologicalKrullDim_le_component_pullback_add_of_conormal_rank
             (spanFinrank_ker_stalkMap_liftCoborder_le_of_conormal_rank f c))
     _ = topologicalKrullDim W + (c : WithBot ℕ∞) := by rw [hVdim]
 
-/-- **Stacks Project, Tag 0AZN, part (1).** Let `f : X ⟶ Y` be an immersion of varieties over a
-field whose conormal sheaf is finite locally free of rank `c`, and let `Z ⊆ Y` be a closed
-subvariety. Then every irreducible component `W` of the scheme-theoretic inverse image
-`f⁻¹(Z) = X ×_Y Z` satisfies `dim Z ≤ dim W + c`, that is, has dimension at least `dim Z - c`.
+/-- **Stacks Project, Tag 0AZN, part (1).** Let `f : X ⟶ Y` be a morphism of varieties over a
+field which is a regular immersion of codimension `c`, and let `Z ⊆ Y` be a closed subvariety.
+Then every irreducible component `W` of the scheme-theoretic inverse image `f⁻¹(Z) = X ×_Y Z`
+satisfies `dim Z ≤ dim W + c`, that is, has dimension at least `dim Z - c`.
 
 This is the first of the two bounds of Tag 0AZN, under the hypotheses the source gives that
 bound. The tag is registered on the statement of both bounds,
 `AlgebraicGeometry.topologicalKrullDim_component_pullback_bounds`. -/
 theorem topologicalKrullDim_le_component_pullback_add_of_isRegularImmersion
     (k : Type u) [Field k] {X Y : Scheme.{u}} (sX : X ⟶ Spec (.of k)) (sY : Y ⟶ Spec (.of k))
-    [IsVariety k sX] [IsVariety k sY] (f : X ⟶ Y) [IsImmersion f] (c : ℕ)
+    [IsVariety k sX] [IsVariety k sY] (f : X ⟶ Y) [IsImmersion f] (hf : f ≫ sY = sX)
+    (hreg : Stacks.AlgebraicGeometry.RegularIdealSheaf.IsRegularImmersion f) (c : ℕ)
     [SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} (Stacks.Conormal.conormalSheaf f) c]
     (I : Y.IdealSheafData) [IsIntegral I.subscheme]
     (W : Set (pullback f I.subschemeι : Scheme.{u}))
@@ -636,7 +637,7 @@ private lemma topologicalKrullDim_affineSpace_field (k : Type u) [Field k] (J : 
     [Fintype J] :
     topologicalKrullDim (AffineSpace J (Spec (.of k))) = (Fintype.card J : WithBot ℕ∞) := by
   rw [(Scheme.homeoOfIso (AffineSpace.SpecIso J (.of k))).isHomeomorph.topologicalKrullDim_eq]
-  change topologicalKrullDim (PrimeSpectrum (MvPolynomial J k)) = _
+  show topologicalKrullDim (PrimeSpectrum (MvPolynomial J k)) = _
   rw [PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim,
     MvPolynomial.ringKrullDim_of_isNoetherianRing, ringKrullDim_eq_zero_of_field]
   simp
@@ -743,7 +744,7 @@ bound. The tag is registered on the statement of both bounds,
 `AlgebraicGeometry.topologicalKrullDim_component_pullback_bounds`. -/
 theorem exists_add_relativeDimension_le_topologicalKrullDim_component_pullback
     (k : Type u) [Field k] {X Y : Scheme.{u}} (sX : X ⟶ Spec (.of k)) (sY : Y ⟶ Spec (.of k))
-    [IsVariety k sX] [IsVariety k sY] (f : X ⟶ Y) (r : ℤ)
+    [IsVariety k sX] [IsVariety k sY] (f : X ⟶ Y) (hf : f ≫ sY = sX) (r : ℤ)
     (hlci : IsLocalCompleteIntersectionOfRelativeDimension f r)
     (I : Y.IdealSheafData) [IsIntegral I.subscheme]
     (W : Set (pullback f I.subschemeι : Scheme.{u}))
@@ -851,7 +852,7 @@ an inequality in `ℤ`. The two bounds are \
 `AlgebraicGeometry.exists_add_relativeDimension_le_topologicalKrullDim_component_pullback`."]
 theorem topologicalKrullDim_component_pullback_bounds
     (k : Type u) [Field k] {X Y : Scheme.{u}} (sX : X ⟶ Spec (.of k)) (sY : Y ⟶ Spec (.of k))
-    [IsVariety k sX] [IsVariety k sY] (f : X ⟶ Y)
+    [IsVariety k sX] [IsVariety k sY] (f : X ⟶ Y) (hf : f ≫ sY = sX)
     (I : Y.IdealSheafData) [IsIntegral I.subscheme]
     (W : Set (pullback f I.subschemeι : Scheme.{u}))
     (hW : W ∈ irreducibleComponents (pullback f I.subschemeι : Scheme.{u})) :
@@ -862,9 +863,10 @@ theorem topologicalKrullDim_component_pullback_bounds
       (∀ r : ℤ, IsLocalCompleteIntersectionOfRelativeDimension f r →
         ∃ d m : ℕ, topologicalKrullDim I.subscheme = (d : WithBot ℕ∞) ∧
           topologicalKrullDim W = (m : WithBot ℕ∞) ∧ (d : ℤ) + r ≤ (m : ℤ)) := by
-  refine ⟨fun _ c => ?_, fun r hlci => ?_⟩
-  · exact topologicalKrullDim_le_component_pullback_add_of_isRegularImmersion k sX sY f c I W hW
-  · exact exists_add_relativeDimension_le_topologicalKrullDim_component_pullback k sX sY f r
+  refine ⟨fun hreg c => ?_, fun r hlci => ?_⟩
+  · exact topologicalKrullDim_le_component_pullback_add_of_isRegularImmersion k sX sY f hf hreg c
+      I W hW
+  · exact exists_add_relativeDimension_le_topologicalKrullDim_component_pullback k sX sY f hf r
       hlci I W hW
 
 end AlgebraicGeometry

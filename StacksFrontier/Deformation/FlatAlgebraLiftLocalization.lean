@@ -125,8 +125,7 @@ theorem bijective_quotientMap_localization {R : Type u} [CommRing R] (T : Submon
     (hunit : ∀ t ∈ T, IsUnit (Ideal.Quotient.mk I t)) :
     Function.Bijective (Ideal.quotientMap (I.map (algebraMap R Rt)) (algebraMap R Rt)
       Ideal.le_comap_map) := by
-  have hg : ∀ t : T, IsUnit ((Ideal.Quotient.mk I : R →+* R ⧸ I) t) :=
-    fun t => hunit t.val t.property
+  have hg : ∀ t : T, IsUnit ((Ideal.Quotient.mk I : R →+* R ⧸ I) t) := fun t => hunit t.1 t.2
   have hpsi : ∀ x : R, IsLocalization.lift (M := T) hg (algebraMap R Rt x) =
       Ideal.Quotient.mk I x := fun x => IsLocalization.lift_eq hg x
   have hker : ∀ z ∈ I.map (algebraMap R Rt), IsLocalization.lift (M := T) hg z = 0 := by
@@ -153,7 +152,7 @@ theorem bijective_quotientMap_localization {R : Type u} [CommRing R] (T : Submon
   · intro w
     obtain ⟨y, rfl⟩ := Ideal.Quotient.mk_surjective w
     obtain ⟨⟨a, t⟩, hat⟩ := IsLocalization.surj (M := T) y
-    obtain ⟨v, hv⟩ := (hunit t.val t.property).exists_right_inv
+    obtain ⟨v, hv⟩ := (hunit t.1 t.2).exists_right_inv
     obtain ⟨u, rfl⟩ := Ideal.Quotient.mk_surjective v
     have hu : (t : R) * u - 1 ∈ I := by
       rw [← Ideal.Quotient.eq_zero_iff_mem, map_sub, map_one, map_mul, hv, sub_self]
@@ -185,7 +184,7 @@ private theorem exists_ringEquiv_tensorLocalization
       (IsLocalization.algEquiv (Algebra.algebraMapSubmonoid B T')
         (B ⊗[P'] Q') C).toRingEquiv), fun p => ?_⟩
   rw [RingEquiv.trans_apply, RingEquiv.trans_apply]
-  simp only [AlgEquiv.coe_toRingEquiv, Algebra.TensorProduct.comm_tmul,
+  simp only [AlgEquiv.coe_ringEquiv, Algebra.TensorProduct.comm_tmul,
     Algebra.TensorProduct.cancelBaseChange_tmul]
   rw [Algebra.smul_def, mul_one]
   exact (IsLocalization.algEquiv (Algebra.algebraMapSubmonoid B T')
@@ -228,17 +227,17 @@ private theorem exists_algHom_localization_of_algebraLift
   have hunit' : ∀ t : T', IsUnit ((eta : P' →+* C') t) := by
     intro t
     obtain ⟨k, hk⟩ := hrhonil
-    obtain ⟨v, hv⟩ := (hunit t.val t.property).exists_right_inv
+    obtain ⟨v, hv⟩ := (hunit t.1 t.2).exists_right_inv
     obtain ⟨w, hw⟩ := hrhosurj v
-    have hmem : eta t.val * w - 1 ∈ RingHom.ker rho := by
+    have hmem : eta t.1 * w - 1 ∈ RingHom.ker rho := by
       rw [RingHom.mem_ker, map_sub, map_mul, map_one, heta, hw, hv, sub_self]
-    have hnilx : IsNilpotent (eta t.val * w - 1) := by
+    have hnilx : IsNilpotent (eta t.1 * w - 1) := by
       refine ⟨k, ?_⟩
       have hp := Ideal.pow_mem_pow hmem k
       rw [hk, Ideal.zero_eq_bot, Submodule.mem_bot] at hp
       exact hp
-    have hprod : IsUnit (eta t.val * w) := by
-      have h1 : eta t.val * w = 1 + (eta t.val * w - 1) := by ring
+    have hprod : IsUnit (eta t.1 * w) := by
+      have h1 : eta t.1 * w = 1 + (eta t.1 * w - 1) := by ring
       rw [h1]
       exact hnilx.isUnit_one_add
     obtain ⟨z, hz⟩ := hprod.exists_right_inv

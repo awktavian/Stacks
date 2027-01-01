@@ -115,7 +115,7 @@ theorem locallyOfFinitePresentation_of_isLimitPreservingOnObjects_toTerminalCFG
       exact Over.OverMorphism.ext ((Category.comp_id _).trans (Category.id_comp _).symm)
     · intro x
       refine IsHomLift.of_fac _ _ _ rfl rfl ?_
-      change (𝟙 x.left : x.left ⟶ x.left) = 𝟙 x.left ≫ 𝟙 x.left ≫ 𝟙 x.left
+      show (𝟙 x.left : x.left ⟶ x.left) = 𝟙 x.left ≫ 𝟙 x.left ≫ 𝟙 x.left
       simp
   have hg : HasRelativeProperty.{u, u, u + 1, u} B S hS
       (Space.locallyOfFinitePresentationProperty B S hS) (schemeFibredCategoryMap B S hS g)
@@ -206,7 +206,7 @@ theorem isAlgebraicStack_of_isAlgebraicStack_restrictSquare_openCover
     (hcover : ∀ s : S, ∃ i, s ∈ Set.range (B.inclusion.map (U i).hom))
     (halg : ∀ i, IsAlgebraicStack.{u, t} B S hS (restrictSquare B S hS 𝒳 (U i)).pt.val)
     (hsize : ∃ κ : Cardinal.{u}, κ < B.cutoff ∧
-      ∀ (V : BigFppfOver B S hS) (k : Type u) [Field k], V.left.obj = Spec (.of k) →
+      ∀ (V : BigFppfOver B S hS) (k : Type u) [Field k], V.left.1 = Spec (.of k) →
         Cardinal.mk k ≤ S.size →
         Cardinal.lift.{u, u + 1} (Cardinal.mk (Quotient (isIsomorphicSetoid (𝒳.val.p.Fiber V)))) ≤
           Cardinal.lift.{u + 1, u} κ) :
@@ -253,14 +253,14 @@ theorem isAlgebraicStack_of_isAlgebraicStack_restrictSquare_openCover_largeHoms
     (hcover : ∀ s : S, ∃ i, s ∈ Set.range (B.inclusion.map (U i).hom))
     (halg : ∀ i, IsAlgebraicStack.{u, t} B S hS (restrictSquare B S hS 𝒴 (U i)).pt.val)
     (hsize : ∃ κ : Cardinal.{u}, κ < B.cutoff ∧
-      ∀ (V : BigFppfOver B S hS) (k : Type u) [Field k], V.left.obj = Spec (.of k) →
+      ∀ (V : BigFppfOver B S hS) (k : Type u) [Field k], V.left.1 = Spec (.of k) →
         Cardinal.mk k ≤ S.size →
         Cardinal.lift.{u, u + 1} (Cardinal.mk (Quotient (isIsomorphicSetoid (𝒳.p.Fiber V)))) ≤
           Cardinal.lift.{u + 1, u} κ) :
     IsAlgebraicStack.{u, w} B S hS 𝒳 := by
   classical
   let E : BasedCategory.Equivalence 𝒳 𝒴.val := e.symm.toBasedEquivalence
-  have hfibs : 𝒴.val.p.IsFiberedInGroupoids := 𝒴.property
+  have hfibs : 𝒴.val.p.IsFiberedInGroupoids := 𝒴.2
   have hstack' : 𝒴.val.p.IsStack (BigFppfOver.topology B S hS) :=
     (BasedCategory.isStack_iff_of_equivalence E (BigFppfOver.topology B S hS)).mp hstack
   have h₃ : IsRepresentableFromSchemes B S hS (CatFiberedInGroupoids.mk 𝒳 hfib) :=
@@ -292,14 +292,14 @@ theorem isAlgebraicStack_of_isAlgebraicStack_restrictSquare_openCover_largeHoms
     induction c₁ using Quotient.inductionOn with | h z₁ =>
     induction c₂ using Quotient.inductionOn with | h z₂ =>
     obtain ⟨φ⟩ := Quotient.exact h
-    let c₁ : z₁.val ⟶ E.functor.obj (E.inverse.obj z₁.val) := E.counitIso.inv.app z₁.val
-    have hc₁ : 𝒴.val.p.IsHomLift (𝟙 V) c₁ := E.counitIso.inv.isHomLift z₁.property
-    let c₂ : E.functor.obj (E.inverse.obj z₂.val) ⟶ z₂.val := E.counitIso.hom.app z₂.val
-    have hc₂ : 𝒴.val.p.IsHomLift (𝟙 V) c₂ := E.counitIso.hom.isHomLift z₂.property
-    let c₃ : E.functor.obj (E.inverse.obj z₁.val) ⟶ E.functor.obj (E.inverse.obj z₂.val) :=
+    let c₁ : z₁.1 ⟶ E.functor.obj (E.inverse.obj z₁.1) := E.counitIso.inv.app z₁.1
+    have hc₁ : 𝒴.val.p.IsHomLift (𝟙 V) c₁ := E.counitIso.inv.isHomLift z₁.2
+    let c₂ : E.functor.obj (E.inverse.obj z₂.1) ⟶ z₂.1 := E.counitIso.hom.app z₂.1
+    have hc₂ : 𝒴.val.p.IsHomLift (𝟙 V) c₂ := E.counitIso.hom.isHomLift z₂.2
+    let c₃ : E.functor.obj (E.inverse.obj z₁.1) ⟶ E.functor.obj (E.inverse.obj z₂.1) :=
       Functor.Fiber.fiberInclusion.map (H.map φ.hom)
-    have hc₃ : 𝒴.val.p.IsHomLift (𝟙 V) c₃ := (H.map φ.hom).property
-    let ψ : z₁.val ⟶ z₂.val := c₁ ≫ c₃ ≫ c₂
+    have hc₃ : 𝒴.val.p.IsHomLift (𝟙 V) c₃ := (H.map φ.hom).2
+    let ψ : z₁.1 ⟶ z₂.1 := c₁ ≫ c₃ ≫ c₂
     have hψ : 𝒴.val.p.IsHomLift (𝟙 V) ψ := by
       have : 𝒴.val.p.IsHomLift (𝟙 V) (c₃ ≫ c₂) := IsHomLift.comp_lift_id_left 𝒴.val.p (𝟙 V) c₂ c₃
       exact IsHomLift.comp_lift_id_left 𝒴.val.p (𝟙 V) (c₃ ≫ c₂) c₁

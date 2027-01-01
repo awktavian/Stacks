@@ -125,11 +125,11 @@ theorem glueHom (J : GrothendieckTopology C)
       naturality Z W f := by
         ext x
         obtain ⟨i, y, hy⟩ := x.property
-        change val W (R.toFunctor.map f x) = Q.map f (val Z x)
+        show val W (R.toFunctor.map f x) = Q.map f (val Z x)
         rw [val_eq Z x i y hy]
         rw [val_eq W (R.toFunctor.map f x) i ((Pi i).map f y)
           (by
-            change (p i).app W ((Pi i).map f y) = P.map f x.val
+            show (p i).app W ((Pi i).map f y) = P.map f x.val
             rw [← hy]
             exact (p i).naturality_apply f y)]
         exact (φ i).naturality_apply f y }
@@ -151,7 +151,7 @@ theorem glueHom (J : GrothendieckTopology C)
     have hrest : R.ι ≫ ψ' = R.ι ≫ ψ := by
       ext Z x
       obtain ⟨i, y, hy⟩ := x.property
-      change ψ'.app Z x.val = ψ.app Z x.val
+      show ψ'.app Z x.val = ψ.app Z x.val
       rw [hψ Z x, val_eq Z x i y hy, ← hy]
       exact ConcreteCategory.congr_hom (NatTrans.congr_app (hψ' i) Z) y
     have he : (R.sheafify J).ι ≫ ψ' = (R.sheafify J).ι ≫ ψ :=
@@ -190,7 +190,7 @@ theorem familyImage_cover (J : GrothendieckTopology C) {U : C}
   obtain ⟨i⟩ := hl
   have hpb := (hp i).map ((evaluation Cᵒᵖ (Type v₁)).obj (Opposite.op W))
   obtain ⟨y, hy, -⟩ := Types.exists_of_isPullback hpb (P.map g.op x) k (by
-    change a.app (Opposite.op W) (P.map g.op x) = k ≫ f i
+    show a.app (Opposite.op W) (P.map g.op x) = k ≫ f i
     rw [(a.naturality_apply g.op x)]
     exact hkl.symm)
   exact ⟨i, y, hy⟩
@@ -213,7 +213,7 @@ theorem ofArrows_mem_of_sieve_mem (J : GrothendieckTopology C) {U V : C} (hU : U
 private theorem ofArrows_mem_of_eqToHom_comp (J : GrothendieckTopology C) {U V : C} (hU : U = V)
     {R : Sieve V} (hR : R ∈ J V) (Wi : (W : C) × {g : W ⟶ V // R.arrows g} → C)
     (hd : ∀ i, Wi i = i.1) (a : ∀ i, Wi i ⟶ U)
-    (ha : ∀ i, a i = eqToHom (hd i) ≫ i.2.val ≫ eqToHom hU.symm) :
+    (ha : ∀ i, a i = eqToHom (hd i) ≫ i.2.1 ≫ eqToHom hU.symm) :
     Sieve.ofArrows Wi a ∈ J U := by
   refine ofArrows_mem_of_sieve_mem J hU hR _ _ fun {Z} k hk => ?_
   let i : (W : C) × {g : W ⟶ V // R.arrows g} := ⟨Z, k ≫ eqToHom hU, hk⟩
@@ -224,17 +224,6 @@ end GlueMaps
 /-! ### The category of fppf torsors under a group algebraic space -/
 
 section Torsors
-
-local instance (priority := high) hasPullbacks_presheaf_torsorsWithEquivariantMap
-    {𝒞 : BigFppfSite.{u}} {S : Scheme.{u}} {hS : 𝒞.Contains S} :
-    HasPullbacks ((BigFppfOver 𝒞 S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-local instance (priority := high) hasPullback_presheaf_torsorsWithEquivariantMap
-    {𝒞 : BigFppfSite.{u}} {S : Scheme.{u}} {hS : 𝒞.Contains S}
-    {X Y Z : (BigFppfOver 𝒞 S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  hasPullbacks_presheaf_torsorsWithEquivariantMap.has_limit _
 
 variable {𝒞 : BigFppfSite.{u}} {S : Scheme.{u}} {hS : 𝒞.Contains S}
   {B : (BigFppfOver 𝒞 S hS)ᵒᵖ ⥤ Type u} (hB : IsAlgebraicSpace 𝒞 S hS B)
@@ -694,7 +683,7 @@ theorem projection_isFiberedInGroupoids
     obtain ⟨T, m, hm⟩ := hqfib.exists_lift f C.toTorsorObj hC
     obtain ⟨⟩ := hm
     refine ⟨restrict X C T m, restrictHom X C T m, ?_⟩
-    change (projection hB G X).IsHomLift ((projection hB G X).map (restrictHom X C T m))
+    show (projection hB G X).IsHomLift ((projection hB G X).map (restrictHom X C T m))
       (restrictHom X C T m)
     infer_instance
   · intro C A D m n f hf
@@ -815,15 +804,14 @@ theorem projection_isStackInGroupoids
         (cz' W g hg).toHom.f = eqToHom (hd W g hg) ≫ g ≫ eqToHom hxb'.symm := fun W g hg =>
       @IsHomLift.fac' _ _ _ _ (projection hB G X) _ _ _ _ g (cz' W g hg) (hzl' W g hg)
     have hfarr := ofArrows_mem_of_eqToHom_comp (BigFppfOver.topology 𝒞 S hS) hxb hR
-      (fun i => (zz i.1 i.2.val i.2.property).toTorsorObj.U) (fun i => hd i.1 i.2.val i.2.property)
-      (fun i => (cz i.1 i.2.val i.2.property).toHom.f) (fun i => hfb i.1 i.2.val i.2.property)
+      (fun i => (zz i.1 i.2.1 i.2.2).toTorsorObj.U) (fun i => hd i.1 i.2.1 i.2.2)
+      (fun i => (cz i.1 i.2.1 i.2.2).toHom.f) (fun i => hfb i.1 i.2.1 i.2.2)
     have hcover := torsorRestrictions_cover
       (I := (W : BigFppfOver 𝒞 S hS) × {g : W ⟶ V // R.arrows g}) x.toTorsorObj
-      (fun i => (zz i.1 i.2.val i.2.property).toTorsorObj) (fun i =>
-          (cz i.1 i.2.val i.2.property).toHom) hfarr
+      (fun i => (zz i.1 i.2.1 i.2.2).toTorsorObj) (fun i => (cz i.1 i.2.1 i.2.2).toHom) hfarr
     have hfam : ∀ i : (W : BigFppfOver 𝒞 S hS) × {g : W ⟶ V // R.arrows g},
-        (cz i.1 i.2.val i.2.property).toHom.g ≫ (χ.g ≫ x'.map) =
-          (cz i.1 i.2.val i.2.property).toHom.g ≫ x.map := by
+        (cz i.1 i.2.1 i.2.2).toHom.g ≫ (χ.g ≫ x'.map) =
+          (cz i.1 i.2.1 i.2.2).toHom.g ≫ x.map := by
       intro i
       obtain ⟨W, ⟨g, hg⟩⟩ := i
       have hb0 : (eqToHom (hd W g hg) ≫ g ≫ eqToHom hxb.symm) ≫
@@ -858,7 +846,7 @@ theorem projection_isStackInGroupoids
       hom_ext_of_familyImage_cover
         (I := (W : BigFppfOver 𝒞 S hS) × {g : W ⟶ V // R.arrows g})
         (BigFppfOver.topology 𝒞 S hS)
-        (fun i => (cz i.1 i.2.val i.2.property).toHom.g) hcover hX.isSheaf _ _ hfam
+        (fun i => (cz i.1 i.2.1 i.2.2).toHom.g) hcover hX.isSheaf _ _ hfam
     exact ⟨⟨χ, hcm⟩,
       IsHomLift.of_fac' (projection hB G X) (𝟙 V) ⟨χ, hcm⟩ hxb hxb' (hχb'.trans hq2.symm),
       hχf⟩
@@ -904,8 +892,8 @@ theorem projection_isStackInGroupoids
     have hccf : ∀ (W : BigFppfOver 𝒞 S hS) (g : W ⟶ V) (hg : R.arrows g),
         cc W g hg ≫ f₀ = ff g hg := fun W g hg => (hccP W g hg).2
     have hfarr := ofArrows_mem_of_eqToHom_comp (BigFppfOver.topology 𝒞 S hS) h0 hR
-      (fun i => (xx i.2.val i.2.property).toTorsorObj.U) (fun i => hd i.1 i.2.val i.2.property)
-      (fun i => (cc i.1 i.2.val i.2.property).f) (fun i => hccb i.1 i.2.val i.2.property)
+      (fun i => (xx i.2.1 i.2.2).toTorsorObj.U) (fun i => hd i.1 i.2.1 i.2.2)
+      (fun i => (cc i.1 i.2.1 i.2.2).f) (fun i => hccb i.1 i.2.1 i.2.2)
     have hT₀ : ∀ (Z : (BigFppfOver 𝒞 S hS)ᵒᵖ) (W : BigFppfOver 𝒞 S hS) (g : W ⟶ V)
         (hg : R.arrows g) (u : (xx g hg).total.left.obj Z),
         T₀.total.hom.app Z ((cc W g hg).g.app Z u) =
@@ -937,7 +925,7 @@ theorem projection_isStackInGroupoids
       have hcnd : (xx g hg).total.hom.app Z u =
           (yoneda.map c₁.toHom.f).app Z
             (eqToHom (hd Z.unop (k ≫ g) (R.downward_closed hg k)).symm) := by
-        change _ = eqToHom (hd Z.unop (k ≫ g) (R.downward_closed hg k)).symm ≫ c₁.toHom.f
+        show _ = eqToHom (hd Z.unop (k ≫ g) (R.downward_closed hg k)).symm ≫ c₁.toHom.f
         rw [hcfac, ← hk]
         simp
       obtain ⟨v, hv1, hv2⟩ := Types.exists_of_isPullback hpb u
@@ -946,7 +934,7 @@ theorem projection_isStackInGroupoids
       · have hu1 : (c₁.toHom ≫ cc W g hg).f =
             eqToHom (hd Z.unop (k ≫ g) (R.downward_closed hg k)) ≫
               (k ≫ g) ≫ eqToHom h0.symm := by
-          change c₁.toHom.f ≫ (cc W g hg).f = _
+          show c₁.toHom.f ≫ (cc W g hg).f = _
           rw [hcfac, hccb W g hg]
           simp
         have hu2 : (c₁.toHom ≫ cc W g hg) ≫ f₀ = ff (k ≫ g) (R.downward_closed hg k) :=
@@ -955,10 +943,10 @@ theorem projection_isStackInGroupoids
         have hcceq := hccu Z.unop (k ≫ g) (R.downward_closed hg k)
           (c₁.toHom ≫ cc W g hg) ⟨hu1, hu2⟩
         rw [← hcceq]
-        change (cc W g hg).g.app Z (c₁.toHom.g.app Z v) = _
+        show (cc W g hg).g.app Z (c₁.toHom.g.app Z v) = _
         exact congrArg (fun z => (cc W g hg).g.app Z z) hv1
       · rw [← c₁.comp_map]
-        change (xx g hg).map.app Z (c₁.toHom.g.app Z v) = _
+        show (xx g hg).map.app Z (c₁.toHom.g.app Z v) = _
         exact congrArg (fun z => (xx g hg).map.app Z z) hv1
     have hcomp0 : ∀ (Z : (BigFppfOver 𝒞 S hS)ᵒᵖ) (W₁ : BigFppfOver 𝒞 S hS) (g₁ : W₁ ⟶ V)
         (hg₁ : R.arrows g₁) (W₂ : BigFppfOver 𝒞 S hS) (g₂ : W₂ ⟶ V) (hg₂ : R.arrows g₂)
@@ -984,8 +972,8 @@ theorem projection_isStackInGroupoids
       exact hv₁c.symm.trans ((congrArg ((xx _ hb1).map.app Z) hveq).trans hv₂c)
     obtain ⟨φ, hφ, hφo, hφe⟩ := exists_glue_map X
       (I := (W : BigFppfOver 𝒞 S hS) × {g : W ⟶ V // R.arrows g}) hX T₀
-      (fun i => xx i.2.val i.2.property) (fun i => cc i.1 i.2.val i.2.property) hfarr
-      (fun Z i j s t hst => hcomp0 Z i.1 i.2.val i.2.property j.1 j.2.val j.2.property s t hst)
+      (fun i => xx i.2.1 i.2.2) (fun i => cc i.1 i.2.1 i.2.2) hfarr
+      (fun Z i j s t hst => hcomp0 Z i.1 i.2.1 i.2.2 j.1 j.2.1 j.2.2 s t hst)
     refine ⟨{ toTorsorObj := T₀, map := φ, map_over := hφo, smul_map := hφe }, f₀, hf₀, ?_⟩
     intro W g hg
     refine ⟨⟨cc W g hg, hφ ⟨W, ⟨g, hg⟩⟩⟩, ?_, hccf W g hg⟩
@@ -1075,7 +1063,7 @@ theorem smul_toBase (T : TorsorObj hB G) :
   have hover : (γ[T.group, T.total]).left ≫ T.total.hom =
       pullback.snd T.group.hom T.total.hom ≫ T.total.hom := by
     rw [Over.w]
-    change (T.group ⊗ T.total).hom = _
+    show (T.group ⊗ T.total).hom = _
     rw [Over.tensorObj_hom, pullback.condition]
   rw [smul_tensorUnit_left, actionComparison_snd]
   exact (Category.assoc _ _ _).symm.trans

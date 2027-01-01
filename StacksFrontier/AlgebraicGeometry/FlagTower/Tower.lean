@@ -131,7 +131,7 @@ instance mono_kernelMapAlong (g : T ⟶ bundle E) (hg : g ≫ bundleProj E = f) 
 theorem rank_cokernel_kernelMapAlong (g : T ⟶ bundle E) (hg : g ≫ bundleProj E = f) :
     AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
       (cokernel (kernelMapAlong E g hg)) 1 :=
-  AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso (R := T.ringCatSheaf)
+  AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso
     (Stacks.Chow.GenuineChern.cokernelIsoOfShortExact (shortExact_kernelMapAlong E g hg)).symm
     (@AlgebraicGeometry.isFiniteLocallyFreeOfRank_pullback _ _ g _ _
       (Stacks.Chow.isFiniteLocallyFreeOfRank_bundleTwist E))
@@ -167,7 +167,7 @@ def bundleSubEquiv (f : T ⟶ X) :
 /-- The subobject of `f^*ℰ` attached to `g : T ⟶ 𝐏(ℰ)` over `f` is the image of the kernel
 inclusion along `g`. -/
 theorem bundleSubEquiv_apply (f : T ⟶ X) (g : { g : T ⟶ bundle E // g ≫ bundleProj E = f }) :
-    (bundleSubEquiv E f g).val = Subobject.mk (kernelMapAlong E g.val g.property) := by
+    (bundleSubEquiv E f g).1 = Subobject.mk (kernelMapAlong E g.1 g.2) := by
   rw [mk_kernelMapAlong, bundleSubEquiv, Equiv.trans_apply, bundleOverEquiv_apply,
     invertibleQuotientClassEquiv_mk]
   rfl
@@ -238,11 +238,11 @@ theorem tower_succ (m : ℕ) {X : Scheme.{u}} (E : X.Modules)
 a morphism `T ⟶ P` over `f` together with a morphism `T ⟶ Y` over it. -/
 def overCompEquiv {T Y P X : Scheme.{u}} (a : Y ⟶ P) (p : P ⟶ X) (f : T ⟶ X) :
     { g : T ⟶ Y // g ≫ a ≫ p = f } ≃ Σ g₁ : { g₁ : T ⟶ P // g₁ ≫ p = f },
-      { g : T ⟶ Y // g ≫ a = g₁.val } where
-  toFun g := ⟨⟨g.val ≫ a, by rw [Category.assoc, g.property]⟩, ⟨g.val, rfl⟩⟩
-  invFun x := ⟨x.2.val, by rw [← Category.assoc, x.2.property, x.1.property]⟩
+      { g : T ⟶ Y // g ≫ a = g₁.1 } where
+  toFun g := ⟨⟨g.1 ≫ a, by rw [Category.assoc, g.2]⟩, ⟨g.1, rfl⟩⟩
+  invFun x := ⟨x.2.1, by rw [← Category.assoc, x.2.2, x.1.2]⟩
   left_inv g := rfl
-  right_inv x := Sigma.subtype_ext (Subtype.ext x.2.property) rfl
+  right_inv x := Sigma.subtype_ext (Subtype.ext x.2.2) rfl
 
 section Step
 
@@ -254,11 +254,11 @@ length `m` of `g₁^*ℰ'` is a flag of length `m + 1` of `f^*ℰ`, by prependin
 quotient `g₁` classifies. -/
 def consSigmaEquiv :
     (Σ g₁ : { g : T ⟶ bundle E // g ≫ bundleProj E = f },
-      Flag ((Scheme.Modules.pullback g₁.val).obj (kernel (bundleTautological E))) m) ≃
+      Flag ((Scheme.Modules.pullback g₁.1).obj (kernel (bundleTautological E))) m) ≃
       Flag ((Scheme.Modules.pullback f).obj E) (m + 1) :=
   Equiv.ofBijective
-    (fun x => Flag.cons (kernelMapAlong E x.1.val x.1.property)
-      (rank_cokernel_kernelMapAlong E x.1.val x.1.property) x.2)
+    (fun x => Flag.cons (kernelMapAlong E x.1.1 x.1.2)
+      (rank_cokernel_kernelMapAlong E x.1.1 x.1.2) x.2)
     ⟨by
       rintro ⟨g₁, F⟩ ⟨g₁', F'⟩ h
       have h0 := congrArg (fun G : Flag _ (m + 1) => G.sub 0) h
@@ -267,24 +267,23 @@ def consSigmaEquiv :
         rw [bundleSubEquiv_apply, bundleSubEquiv_apply, h0]))
       subst hg
       exact Sigma.ext rfl (heq_of_eq ((Flag.consEquiv _
-        (rank_cokernel_kernelMapAlong E g₁.val g₁.property) m).injective (Subtype.ext h))),
+        (rank_cokernel_kernelMapAlong E g₁.1 g₁.2) m).injective (Subtype.ext h))),
     by
       intro G
       obtain ⟨g₁, hg₁⟩ := (bundleSubEquiv E f).surjective ⟨G.sub 0, G.rank 0⟩
-      have h0 : G.sub 0 = Subobject.mk (kernelMapAlong E g₁.val g₁.property) := by
+      have h0 : G.sub 0 = Subobject.mk (kernelMapAlong E g₁.1 g₁.2) := by
         rw [← bundleSubEquiv_apply, hg₁]
-      refine ⟨⟨g₁, Flag.tail _ (rank_cokernel_kernelMapAlong E g₁.val g₁.property) G h0⟩, ?_⟩
-      exact congrArg Subtype.val ((Flag.consEquiv _
-        (rank_cokernel_kernelMapAlong E g₁.val g₁.property) m).apply_symm_apply ⟨G, h0⟩)⟩
+      refine ⟨⟨g₁, Flag.tail _ (rank_cokernel_kernelMapAlong E g₁.1 g₁.2) G h0⟩, ?_⟩
+      exact congrArg Subtype.val ((Flag.consEquiv _ (rank_cokernel_kernelMapAlong E g₁.1 g₁.2)
+        m).apply_symm_apply ⟨G, h0⟩)⟩
 
 /-- The step of the induction prepends the kernel of the quotient that `g₁` classifies. -/
 @[simp]
 theorem consSigmaEquiv_apply
     (x : Σ g₁ : { g : T ⟶ bundle E // g ≫ bundleProj E = f },
-      Flag ((Scheme.Modules.pullback g₁.val).obj (kernel (bundleTautological E))) m) :
+      Flag ((Scheme.Modules.pullback g₁.1).obj (kernel (bundleTautological E))) m) :
     consSigmaEquiv E f m x =
-      Flag.cons (kernelMapAlong E x.1.val x.1.property) (rank_cokernel_kernelMapAlong E x.1.val
-          x.1.property) x.2 :=
+      Flag.cons (kernelMapAlong E x.1.1 x.1.2) (rank_cokernel_kernelMapAlong E x.1.1 x.1.2) x.2 :=
   rfl
 
 /-- The step of the induction, assembled: given the functor of points of the tower over
@@ -299,10 +298,10 @@ def towerSuccEquiv
   let e1 := overCompEquiv (Y := (kernelTower m E).1) (P := bundle E) (kernelTower m E).2
       (bundleProj E) f
   let e2 : (Σ g₁ : { g₁ : T ⟶ bundle E // g₁ ≫ bundleProj E = f },
-      { g : T ⟶ (kernelTower m E).1 // g ≫ (kernelTower m E).2 = g₁.val }) ≃
+      { g : T ⟶ (kernelTower m E).1 // g ≫ (kernelTower m E).2 = g₁.1 }) ≃
       (Σ g₁ : { g₁ : T ⟶ bundle E // g₁ ≫ bundleProj E = f },
-        Flag ((Scheme.Modules.pullback g₁.val).obj (kernel (bundleTautological E))) m) :=
-    Equiv.sigmaCongrRight fun g₁ => e g₁.val
+        Flag ((Scheme.Modules.pullback g₁.1).obj (kernel (bundleTautological E))) m) :=
+    Equiv.sigmaCongrRight fun g₁ => e g₁.1
   let e3 := consSigmaEquiv E f m
   let e12 := e1.trans e2
   e12.trans e3
@@ -319,8 +318,7 @@ def towerEquiv : (m : ℕ) → {X : Scheme.{u}} → (E : X.Modules) →
   | 0, _, _, _, _, f =>
     @Equiv.ofUnique _ _
       { default := ⟨f, Category.comp_id f⟩
-        uniq := fun g => Subtype.ext ((Category.comp_id g.val).symm.trans g.property) }
-      inferInstance
+        uniq := fun g => Subtype.ext ((Category.comp_id g.1).symm.trans g.2) } inferInstance
   | m + 1, _, E, hE, _, f =>
     @towerSuccEquiv _ _ E hE f m fun g₁ =>
       @towerEquiv m _ (kernel (@bundleTautological _ E hE))
@@ -332,12 +330,12 @@ theorem towerEquiv_succ_apply (m : ℕ) {X : Scheme.{u}} (E : X.Modules)
     [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} E] {T : Scheme.{u}}
     (f : T ⟶ X) (g : { g : T ⟶ (tower (m + 1) E).1 // g ≫ (tower (m + 1) E).2 = f }) :
     towerEquiv (m + 1) E f g =
-      Flag.cons (kernelMapAlong E (g.val ≫ (kernelTower m E).2)
-          ((Category.assoc _ _ _).trans g.property))
+      Flag.cons (kernelMapAlong E (g.1 ≫ (kernelTower m E).2)
+          ((Category.assoc _ _ _).trans g.2))
         (rank_cokernel_kernelMapAlong E _ _)
         (@towerEquiv m _ (kernel (bundleTautological E))
           (isFiniteLocallyFree_kernel_bundleTautological E) _
-          (g.val ≫ (kernelTower m E).2) ⟨g.val, rfl⟩) :=
+          (g.1 ≫ (kernelTower m E).2) ⟨g.1, rfl⟩) :=
   rfl
 
 /-- **The functor of points of the tower is natural in the test scheme**: for `k : T' ⟶ T`, the
@@ -347,28 +345,28 @@ theorem towerEquiv_comp (m : ℕ) {X : Scheme.{u}} (E : X.Modules)
     [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} E] {T T' : Scheme.{u}}
     (k : T' ⟶ T) (f : T ⟶ X) (g : { g : T ⟶ (tower m E).1 // g ≫ (tower m E).2 = f })
     (f' : T' ⟶ X) (hf' : k ≫ f = f') :
-    towerEquiv m E f' ⟨k ≫ g.val, by rw [Category.assoc, g.property, hf']⟩ =
+    towerEquiv m E f' ⟨k ≫ g.1, by rw [Category.assoc, g.2, hf']⟩ =
       Flag.pullback k (((Scheme.Modules.pullbackComp k f).app E ≪≫
         (Scheme.Modules.pullbackCongr hf').app E).symm) (towerEquiv m E f g) := by
   induction m generalizing X T T' with
   | zero => exact Subsingleton.elim _ _
   | succ m ih =>
     rw [towerEquiv_succ_apply, towerEquiv_succ_apply]
-    set g₁ := g.val ≫ (kernelTower m E).2 with hg₁
-    have hg₁f : g₁ ≫ bundleProj E = f := (Category.assoc _ _ _).trans g.property
-    have hc : k ≫ g₁ = (k ≫ g.val) ≫ (kernelTower m E).2 := (Category.assoc _ _ _).symm
-    have hb' : ((k ≫ g.val) ≫ (kernelTower m E).2) ≫ bundleProj E = f' :=
+    set g₁ := g.1 ≫ (kernelTower m E).2 with hg₁
+    have hg₁f : g₁ ≫ bundleProj E = f := (Category.assoc _ _ _).trans g.2
+    have hc : k ≫ g₁ = (k ≫ g.1) ≫ (kernelTower m E).2 := (Category.assoc _ _ _).symm
+    have hb' : ((k ≫ g.1) ≫ (kernelTower m E).2) ≫ bundleProj E = f' :=
       (Category.assoc _ _ _).trans ((Category.assoc _ _ _).trans
         ((congrArg (fun t => k ≫ t) hg₁f).trans hf'))
     have hcoh := kernelMapAlong_comp E k g₁ hg₁f _ hc f' hf' hb'
     have hih := @ih _ (kernel (bundleTautological E))
-      (isFiniteLocallyFree_kernel_bundleTautological E) _ _ k g₁ ⟨g.val, rfl⟩ _ hc
+      (isFiniteLocallyFree_kernel_bundleTautological E) _ _ k g₁ ⟨g.1, rfl⟩ _ hc
     refine Flag.ext (funext fun i => ?_)
     refine Fin.cases ?_ (fun i => ?_) i
     · have := mono_kernelMapAlong E g₁ hg₁f
       have := mono_pullback_map_arrow k (Subobject.mk (kernelMapAlong E g₁ hg₁f)) 1
         ((rank_cokernel_mk_iff _ 1).mpr (rank_cokernel_kernelMapAlong E g₁ hg₁f))
-      change Subobject.mk (kernelMapAlong E ((k ≫ g.val) ≫ (kernelTower m E).2) hb') =
+      show Subobject.mk (kernelMapAlong E ((k ≫ g.1) ≫ (kernelTower m E).2) hb') =
         Subobject.mk ((Scheme.Modules.pullback k).map
             (Subobject.mk (kernelMapAlong E g₁ hg₁f)).arrow ≫
           ((Scheme.Modules.pullbackComp k f).app E ≪≫
@@ -382,22 +380,22 @@ theorem towerEquiv_comp (m : ℕ) {X : Scheme.{u}} (E : X.Modules)
       rw [← Functor.map_comp_assoc, Subobject.underlyingIso_arrow, ← hcoh]
       simp
     · set F := @towerEquiv m _ (kernel (bundleTautological E))
-        (isFiniteLocallyFree_kernel_bundleTautological E) _ g₁ ⟨g.val, rfl⟩ with hF
+        (isFiniteLocallyFree_kernel_bundleTautological E) _ g₁ ⟨g.1, rfl⟩ with hF
       have := mono_kernelMapAlong E g₁ hg₁f
       have := mono_kernelMapAlong E _ hb'
       have := mono_pullback_map_arrow k (F.sub i) _ (F.rank i)
       have := mono_pullback_map_arrow k ((Subobject.map (kernelMapAlong E g₁ hg₁f)).obj (F.sub i))
         _ (Flag.rank_map _ (rank_cokernel_kernelMapAlong E g₁ hg₁f) F i)
-      change (Subobject.map (kernelMapAlong E _ hb')).obj
+      show (Subobject.map (kernelMapAlong E _ hb')).obj
           ((@towerEquiv m _ (kernel (bundleTautological E))
-            (isFiniteLocallyFree_kernel_bundleTautological E) _ ((k ≫ g.val) ≫ (kernelTower m E).2)
-            ⟨k ≫ g.val, rfl⟩).sub i) =
+            (isFiniteLocallyFree_kernel_bundleTautological E) _ ((k ≫ g.1) ≫ (kernelTower m E).2)
+            ⟨k ≫ g.1, rfl⟩).sub i) =
         Subobject.mk ((Scheme.Modules.pullback k).map
             ((Subobject.map (kernelMapAlong E g₁ hg₁f)).obj (F.sub i)).arrow ≫
           ((Scheme.Modules.pullbackComp k f).app E ≪≫
             (Scheme.Modules.pullbackCongr hf').app E).symm.inv)
       rw [hih]
-      change (Subobject.map (kernelMapAlong E _ hb')).obj (Subobject.mk
+      show (Subobject.map (kernelMapAlong E _ hb')).obj (Subobject.mk
           ((Scheme.Modules.pullback k).map (F.sub i).arrow ≫
             ((Scheme.Modules.pullbackComp k g₁).app _ ≪≫
               (Scheme.Modules.pullbackCongr hc).app _).symm.inv)) = _

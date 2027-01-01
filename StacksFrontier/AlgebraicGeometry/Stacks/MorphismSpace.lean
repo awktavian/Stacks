@@ -75,8 +75,8 @@ noncomputable def morphismSpaceEquiv
     (eY : StacksRepresentableCFG.EquivalenceOver
       𝒴.val.p (presheafOfCategories (G ⋙ typeToCat)).p) :
     Quotient (Functor.twoIsoSetoid 𝒳.val.p 𝒴.val.p) ≃ (F ⟶ G) := by
-  letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
-  letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
+  letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
+  letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
   letI : 𝒳.val.p.IsFiberedInSetoids :=
     StacksRepresentableCFG.isFiberedInSetoids_of_equivalenceOver eX
       (PresheafOfCategories.isFiberedInSetoids_discreteProjection F)
@@ -89,10 +89,10 @@ noncomputable def morphismSpaceEquiv
     (fun U => PresheafOfCategories.isoClassEquiv G eY U.unop)
     (by
       intro U V f c
-      simpa using PresheafOfCategories.isoClassEquiv_naturality 𝒳.property F eX f.unop c)
+      simpa using PresheafOfCategories.isoClassEquiv_naturality 𝒳.2 F eX f.unop c)
     (by
       intro U V f c
-      simpa using PresheafOfCategories.isoClassEquiv_naturality 𝒴.property G eY f.unop c)
+      simpa using PresheafOfCategories.isoClassEquiv_naturality 𝒴.2 G eY f.unop c)
   exact (Functor.isoClassMapEquiv 𝒳.val.p 𝒴.val.p).trans eHom
 
 -- Reading off the value of `AlgebraicGeometry.Stack.morphismSpaceEquiv` means unfolding it past
@@ -113,10 +113,10 @@ theorem morphismSpaceEquiv_map
       𝒴.val.p (presheafOfCategories (G ⋙ typeToCat)).p)
     (f : {H : 𝒳.val.obj ⥤ 𝒴.val.obj // H ⋙ 𝒴.val.p = 𝒳.val.p})
     (U : BigFppfOver B S hS) (a : F.obj (op U)) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
     ((Functor.isoClassMap
-      (Functor.isFibredOneMorphism_of_isFiberedInGroupoids 𝒴.property f.property)).app (op U))
+      (Functor.isFibredOneMorphism_of_isFiberedInGroupoids 𝒴.2 f.2)).app (op U))
       (Functor.isoClassMk 𝒳.val.p
         ((Functor.fiberFunctorOfCompEq eX.inv.w U).obj
           (⟨⟨U, Discrete.mk a⟩, rfl⟩ :
@@ -141,7 +141,7 @@ theorem morphismSpaceEquiv_map
     rfl
   let xF : (presheafOfCategories (F ⋙ typeToCat)).p.Fiber U := ⟨⟨U, Discrete.mk a⟩, rfl⟩
   let x := (Functor.fiberFunctorOfCompEq eX.inv.w U).obj xF
-  let f' := Functor.isFibredOneMorphism_of_isFiberedInGroupoids 𝒴.property f.property
+  let f' := Functor.isFibredOneMorphism_of_isFiberedInGroupoids 𝒴.2 f.2
   let y := (Functor.fiberFunctorOfCompEq f'.comp_eq U).obj x
   let yF : (presheafOfCategories (G ⋙ typeToCat)).p.Fiber U :=
     ⟨⟨U, Discrete.mk
@@ -152,22 +152,22 @@ theorem morphismSpaceEquiv_map
           ((Functor.fiberFunctorOfCompEq eY.hom.w U).obj y) := by
     have hstep : (morphismSpaceEquiv B S hS 𝒳 𝒴 F G eX eY (Quotient.mk _ f)).app (op U) a =
         PresheafOfCategories.isoClassEquiv G eY U
-          ((Functor.isoClassMapOfCompEq f.property).app (op U)
+          ((Functor.isoClassMapOfCompEq f.2).app (op U)
             ((PresheafOfCategories.isoClassEquiv F eX U).symm a)) := rfl
     rw [hstep, hXclass, Functor.isoClassMap_app_isoClassMk]
     rfl
   have hyF : (Functor.fiberFunctorOfCompEq eY.hom.w U).obj y = yF :=
     (PresheafOfCategories.discreteFiberEquiv G U).injective hvalue.symm
   have hyIso : y ≅ (Functor.fiberFunctorOfCompEq eY.inv.w U).obj yF := by
-    have hu := eY.isHomLift_unitIso_hom_app y.val
-    have huU : 𝒴.val.p.IsHomLift (𝟙 U) (eY.unitIso.hom.app y.val) := by rwa [y.property] at hu
-    let huIso : y.val ≅ eY.inv.functor.obj (eY.hom.functor.obj y.val) :=
-      asIso (eY.unitIso.hom.app y.val)
+    have hu := eY.isHomLift_unitIso_hom_app y.1
+    have huU : 𝒴.val.p.IsHomLift (𝟙 U) (eY.unitIso.hom.app y.1) := by rwa [y.2] at hu
+    let huIso : y.1 ≅ eY.inv.functor.obj (eY.hom.functor.obj y.1) :=
+      asIso (eY.unitIso.hom.app y.1)
     have huIsoLift : 𝒴.val.p.IsHomLift (𝟙 U) huIso.hom := by
       simpa [huIso, asIso_hom] using huU
     exact (Functor.Fiber.isoMk huIso huIsoLift) ≪≫
       (Functor.fiberFunctorOfCompEq eY.inv.w U).mapIso (eqToIso hyF)
-  change Functor.isoClassMk 𝒴.val.p y =
+  show Functor.isoClassMk 𝒴.val.p y =
     Functor.isoClassMk 𝒴.val.p ((Functor.fiberFunctorOfCompEq eY.inv.w U).obj yF)
   exact Functor.isoClassMk_eq_of_iso hyIso
 
@@ -182,17 +182,17 @@ theorem existsUnique_twoIso_of_morphismSpaceEquiv_eq
     (f g : {H : 𝒳.val.obj ⥤ 𝒴.val.obj // H ⋙ 𝒴.val.p = 𝒳.val.p})
     (h : morphismSpaceEquiv B S hS 𝒳 𝒴 F G eX eY (Quotient.mk _ f) =
       morphismSpaceEquiv B S hS 𝒳 𝒴 F G eX eY (Quotient.mk _ g)) :
-    ∃! α : f.val ≅ g.val,
+    ∃! α : f.1 ≅ g.1,
       ∀ x : 𝒳.val.obj, 𝒴.val.p.IsHomLift (𝟙 (𝒳.val.p.obj x)) (α.hom.app x) := by
-  have : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
-  have : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
+  have : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
+  have : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
   have : 𝒳.val.p.IsFiberedInSetoids :=
     StacksRepresentableCFG.isFiberedInSetoids_of_equivalenceOver eX
       (PresheafOfCategories.isFiberedInSetoids_discreteProjection F)
   have : 𝒴.val.p.IsFiberedInSetoids :=
     StacksRepresentableCFG.isFiberedInSetoids_of_equivalenceOver eY
       (PresheafOfCategories.isFiberedInSetoids_discreteProjection G)
-  exact Functor.existsUnique_twoIso_of_isoClassMap_eq f.property g.property
+  exact Functor.existsUnique_twoIso_of_isoClassMap_eq f.2 g.2
     (Functor.isoClassMapOfCompEq_eq_of_twoIso 𝒳.val.p 𝒴.val.p
       (Quotient.exact ((morphismSpaceEquiv B S hS 𝒳 𝒴 F G eX eY).injective h)))
 

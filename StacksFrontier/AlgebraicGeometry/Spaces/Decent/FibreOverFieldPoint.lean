@@ -143,7 +143,7 @@ theorem exists_fieldValuedPoint_presheafPreimmersion (V : BigFppfOver B S hS)
           (fieldMorphism B S hS (yoneda.obj V) q) := by
   have hκ : B.Contains (Spec (.of ↥(((BigFppfOver.toScheme B S hS).obj V).residueField
       (pointsToScheme B S hS V v)))) :=
-    B.residueField_spec_contains V.left.property (pointsToScheme B S hS V v)
+    B.residueField_spec_contains V.left.2 (pointsToScheme B S hS V v)
   let fr : Spec (.of ↥(((BigFppfOver.toScheme B S hS).obj V).residueField
       (pointsToScheme B S hS V v))) ⟶ (BigFppfOver.toScheme B S hS).obj V :=
     ((BigFppfOver.toScheme B S hS).obj V).fromSpecResidueField (pointsToScheme B S hS V v)
@@ -165,16 +165,6 @@ theorem exists_fieldValuedPoint_presheafPreimmersion (V : BigFppfOver B S hS)
       infer_instance
 
 /-! ### Descent of the inducing property to the point space -/
-
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
-without this shortcut). -/
-local instance (priority := high) hasPullbacks_presheaf_fibreOverFieldPoint :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_fibreOverFieldPoint
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
 
 variable {Z X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
@@ -255,7 +245,7 @@ private theorem exists_hom_siteObject_comp_fieldMorphism (hY : IsAlgebraicSpace 
     (FieldValuedPoint.map B S hS Z φ q) (by rw [← pointsMap_class, h])
   refine ⟨w, ?_⟩
   rw [← fieldMorphism_map B S hS Z φ q]
-  change yoneda.map w ≫ yonedaEquiv.symm p.value = yonedaEquiv.symm _
+  show yoneda.map w ≫ yonedaEquiv.symm p.value = yonedaEquiv.symm _
   rw [yonedaEquiv_symm_naturality_left, hw]
 
 /-- Let `p` be a field-valued point of an algebraic space `Y` with `Spec k ⟶ Y` a

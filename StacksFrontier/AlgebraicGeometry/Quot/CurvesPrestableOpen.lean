@@ -231,9 +231,9 @@ theorem curvesPrestable_isOpenSubstack_and_factors_iff_of
         (curvesSubstackInclusion B hZ (IsPrestableCurveFamily B hZ)
           (isOpenCurvesLocus_isPrestableCurveFamily_of hH01).prop_of_hom)) ∧
     ∀ (U : BigFppfOver B integerBase hZ)
-      (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ),
+      (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ),
       y ⋙ curvesProjectionOver B hZ = Over.map U.hom →
-      ((∃ z : BigFppfOver B U.left.obj U.left.property ⥤
+      ((∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
           ObjectProperty.FullSubcategory (IsPrestableCurveFamily B hZ),
           z ⋙ ObjectProperty.ι (IsPrestableCurveFamily B hZ) = y) ↔
         IsPrestableCurveFamily B hZ (y.obj (Over.mk (𝟙 U.left)))) :=
@@ -259,7 +259,7 @@ theorem topologicalKrullDim_eq_one_of_mem_irreducibleComponents {X : Type*}
   let Y : Set X := ⋃ W ∈ irreducibleComponents X \ {Z}, W
   have hY : IsClosed Y :=
     ((TopologicalSpace.NoetherianSpace.finite_irreducibleComponents (α := X)).subset
-      Set.sdiff_subset).isClosed_biUnion
+      Set.diff_subset).isClosed_biUnion
         fun W hW => isClosed_of_mem_irreducibleComponents W hW.1
   have hZY : Zᶜ = Y := by
     ext x
@@ -333,7 +333,7 @@ theorem isPrestableCurveFamily_curveFamilyOfSchemeMorphism_iff_of
     with hq
   let : X.Over (Spec (.of k)) := ⟨q⟩
   have : LocallyOfFiniteType (X ↘ Spec (.of k)) := by
-    change LocallyOfFiniteType q
+    show LocallyOfFiniteType q
     infer_instance
   let F := curveFamilyOfSchemeMorphism B hZ g hflat hproper hlfp hqc hsep hqsep hdim
   have hnodal : Space.IsAtWorstNodalOfRelativeDimensionOne B integerBase hZ F.toBase.hom ↔
@@ -436,9 +436,9 @@ theorem curvesPrestable_isOpenSubstack_and_factors_iff_of_inputs
         (curvesSubstackInclusion B hZ (IsPrestableCurveFamily B hZ)
           (isOpenCurvesLocus_isPrestableCurveFamily_of hH01).prop_of_hom)) ∧
     (∀ (U : BigFppfOver B integerBase hZ)
-      (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ),
+      (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ),
       y ⋙ curvesProjectionOver B hZ = Over.map U.hom →
-      ((∃ z : BigFppfOver B U.left.obj U.left.property ⥤
+      ((∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
           ObjectProperty.FullSubcategory (IsPrestableCurveFamily B hZ),
           z ⋙ ObjectProperty.ι (IsPrestableCurveFamily B hZ) = y) ↔
         IsPrestableCurveFamily B hZ (y.obj (Over.mk (𝟙 U.left))))) ∧
@@ -447,12 +447,12 @@ theorem curvesPrestable_isOpenSubstack_and_factors_iff_of_inputs
       (hproper : IsProper ((BigFppfOver.toScheme B integerBase hZ).map g))
       (hdim : topologicalKrullDim ((BigFppfOver.toScheme B integerBase hZ).obj T) ≤ 1)
       (U : BigFppfOver B integerBase hZ)
-      (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ),
+      (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ),
       y ⋙ curvesProjectionOver B hZ = Over.map U.hom →
       (y.obj (Over.mk (𝟙 U.left)) ≅ curveFamilyOverFieldOfProper B hZ g k hW hproper hdim) →
       letI : ((BigFppfOver.toScheme B integerBase hZ).obj T).Over (Spec (.of k)) :=
         ⟨(BigFppfOver.toScheme B integerBase hZ).map g ≫ eqToHom hW⟩
-      ((∃ z : BigFppfOver B U.left.obj U.left.property ⥤
+      ((∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
           ObjectProperty.FullSubcategory (IsPrestableCurveFamily B hZ),
           z ⋙ ObjectProperty.ι (IsPrestableCurveFamily B hZ) = y) ↔
         (Stacks.Curves.HasAtWorstNodalSingularities k
@@ -494,9 +494,9 @@ theorem curvesPrestable_isOpenSubstack_and_factors_iff_of_h01Inputs
           (isOpenCurvesLocus_isPrestableCurveFamily_of
             (isOpenCurvesLocus_isH01CurveFamily_of hopen hpush)).prop_of_hom)) ∧
     (∀ (U : BigFppfOver B integerBase hZ)
-      (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ),
+      (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ),
       y ⋙ curvesProjectionOver B hZ = Over.map U.hom →
-      ((∃ z : BigFppfOver B U.left.obj U.left.property ⥤
+      ((∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
           ObjectProperty.FullSubcategory (IsPrestableCurveFamily B hZ),
           z ⋙ ObjectProperty.ι (IsPrestableCurveFamily B hZ) = y) ↔
         IsPrestableCurveFamily B hZ (y.obj (Over.mk (𝟙 U.left))))) ∧
@@ -505,12 +505,12 @@ theorem curvesPrestable_isOpenSubstack_and_factors_iff_of_h01Inputs
       (hproper : IsProper ((BigFppfOver.toScheme B integerBase hZ).map g))
       (hdim : topologicalKrullDim ((BigFppfOver.toScheme B integerBase hZ).obj T) ≤ 1)
       (U : BigFppfOver B integerBase hZ)
-      (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ),
+      (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ),
       y ⋙ curvesProjectionOver B hZ = Over.map U.hom →
       (y.obj (Over.mk (𝟙 U.left)) ≅ curveFamilyOverFieldOfProper B hZ g k hW hproper hdim) →
       letI : ((BigFppfOver.toScheme B integerBase hZ).obj T).Over (Spec (.of k)) :=
         ⟨(BigFppfOver.toScheme B integerBase hZ).map g ≫ eqToHom hW⟩
-      ((∃ z : BigFppfOver B U.left.obj U.left.property ⥤
+      ((∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
           ObjectProperty.FullSubcategory (IsPrestableCurveFamily B hZ),
           z ⋙ ObjectProperty.ι (IsPrestableCurveFamily B hZ) = y) ↔
         (Stacks.Curves.HasAtWorstNodalSingularities k

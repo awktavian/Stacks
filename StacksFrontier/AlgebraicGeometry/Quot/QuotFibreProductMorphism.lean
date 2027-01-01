@@ -29,15 +29,14 @@ epimorphisms.  This is the injectivity of the classifying map in the proof of St
 * [Stacks Project, Tag 09TU](https://stacks.math.columbia.edu/tag/09TU)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePullback_preservesEpimorphisms
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local implicit_reducible] AlgebraicGeometry.Space.QuotSituation.toCoherentSituation
 
@@ -67,18 +66,17 @@ variable (D : QuotSituation B S hS)
 quotient.** -/
 theorem kernelSubobject_pullMapOf_quotientProjection {T' T : SchemesOver D.Y} (h : T' ⟶ T)
     (K : Subobject (D.baseChangeModule T))
-    {M' : Modules.{u, u} B S hS (D.space T').obj (D.space T').property}
+    {M' : Modules.{u, u} B S hS (D.space T').1 (D.space T').2}
     (α : (modulePullback B S hS (D.relativeMap h)).obj (D.quotientModule T K) ⟶ M')
     (hα : IsIso α) :
     kernelSubobject (D.pullMapOf h α (D.quotientProjection T K)) = D.quotientPullback h K := by
-  have : Mono α := IsIso.mono_of_iso α
   rw [pullMapOf_def, ← Category.assoc, kernelSubobject_comp_mono]
   rfl
 
 /-- **The kernel of the pullback of a surjection is the pullback of its kernel.** -/
 theorem kernelSubobject_pullMapOf_of_epi {T' T : SchemesOver D.Y} (h : T' ⟶ T)
-    {M : Modules.{u, u} B S hS (D.space T).obj (D.space T).property}
-    {M' : Modules.{u, u} B S hS (D.space T').obj (D.space T').property}
+    {M : Modules.{u, u} B S hS (D.space T).1 (D.space T).2}
+    {M' : Modules.{u, u} B S hS (D.space T').1 (D.space T').2}
     (α : (modulePullback B S hS (D.relativeMap h)).obj M ⟶ M') (hα : IsIso α)
     (v : D.baseChangeModule T ⟶ M) (hv : Epi v) :
     kernelSubobject (D.pullMapOf h α v) = D.quotientPullback h (kernelSubobject v) := by
@@ -103,14 +101,12 @@ theorem kernelSubobject_pullMapOf_of_epi {T' T : SchemesOver D.Y} (h : T' ⟶ T)
 isomorphism**: the projection is an epimorphism, and so is its inverse image. -/
 theorem pullMapOf_quotientProjection_injective {T' T : SchemesOver D.Y} (h : T' ⟶ T)
     (K : Subobject (D.baseChangeModule T))
-    {M' : Modules.{u, u} B S hS (D.space T').obj (D.space T').property}
+    {M' : Modules.{u, u} B S hS (D.space T').1 (D.space T').2}
     (α β : (modulePullback B S hS (D.relativeMap h)).obj (D.quotientModule T K) ⟶ M')
     (hαβ : D.pullMapOf h α (D.quotientProjection T K) =
       D.pullMapOf h β (D.quotientProjection T K)) : α = β := by
   have := (modulePullback B S hS (D.relativeMap h)).map_epi (D.quotientProjection T K)
-  rw [pullMapOf_def, pullMapOf_def] at hαβ
-  exact (cancel_epi _).1
-    ((Iso.cancel_iso_hom_left ((D.baseChangeComparison h).app D.F) _ _).1 hαβ)
+  simpa only [pullMapOf_def, cancel_epi] using hαβ
 
 /-- **Two morphisms of `Coh_{X/B}` into the object attached to a quotient, with the same base map,
 agree as soon as they pull the projection onto the quotient back to the same map.** -/
@@ -153,8 +149,8 @@ theorem pullMapOf_family_quotientProjection {U' U : BigFppfOver B S hS}
 
 /-- Pulling back with a comparison followed by `γ` is pulling back and then applying `γ`. -/
 theorem pullMapOf_comp_right {T' T : SchemesOver D.Y} (h : T' ⟶ T)
-    {M : Modules.{u, u} B S hS (D.space T).obj (D.space T).property}
-    {M' M'' : Modules.{u, u} B S hS (D.space T').obj (D.space T').property}
+    {M : Modules.{u, u} B S hS (D.space T).1 (D.space T).2}
+    {M' M'' : Modules.{u, u} B S hS (D.space T').1 (D.space T').2}
     (α : (modulePullback B S hS (D.relativeMap h)).obj M ⟶ M') (γ : M' ⟶ M'')
     (v : D.baseChangeModule T ⟶ M) :
     D.pullMapOf h (α ≫ γ) v = D.pullMapOf h α v ≫ γ := by
@@ -266,7 +262,7 @@ theorem exists_hom_of_fibreClassMap_eq {P Q : (D.fibreProduct y).val.obj} (a : P
   have hgl : g.left = eqToHom (D.fibreQuotBaseEq y P).symm ≫
       (eqToHom (Functor.congr_obj y.w P.x) ≫ a.left ≫ eqToHom (Functor.congr_obj y.w Q.x).symm) ≫
         eqToHom (D.fibreQuotBaseEq y Q) := by
-    change ιP.left ≫ ya.base.left ≫ φQ.base.left = _
+    show ιP.left ≫ ya.base.left ≫ φQ.base.left = _
     rw [D.fibreMapHom_base_left_of y a, D.fibreIsoHom_base_left y Q]
     rfl
   have hbase : eqToHom P.hy.symm ≫ b.base ≫ eqToHom Q.hy =
@@ -280,9 +276,9 @@ theorem exists_hom_of_fibreClassMap_eq {P Q : (D.fibreProduct y).val.obj} (a : P
       P.y.fiber.as.mem
   have hqb : qb.base = g := CostructuredArrow.hom_ext _ _ rfl
   have hb : (CoherentHom.comp ya φQ).base = (CoherentHom.comp φP qb).base := by
-    change ya.base ≫ φQ.base = φP.base ≫ qb.base
+    show ya.base ≫ φQ.base = φP.base ≫ qb.base
     rw [hqb]
-    change ya.base ≫ φQ.base = φP.base ≫ ιP ≫ ya.base ≫ φQ.base
+    show ya.base ≫ φQ.base = φP.base ≫ ιP ≫ ya.base ≫ φQ.base
     rw [← Category.assoc φP.base, D.comp_testInv φP.base (D.fibreIsoHom_base_left y P),
       Category.id_comp]
   have hw : CoherentHom.comp ya φQ = CoherentHom.comp φP qb := by

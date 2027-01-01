@@ -153,7 +153,7 @@ theorem spacesToposBaseChangeSquare_eq (sq : IsPullback i f' f g) :
 of Stacks 03LR, part (1).** -/
 theorem mateEquiv_spacesEtalePseudofunctor_isoMapOfCommSq (sq : IsPullback i f' f g) :
     (mateEquiv (spacesEtaleAdjunction B S hS f) (spacesEtaleAdjunction B S hS f')
-        (commSqTwoSquare (spacesEtalePseudofunctor B S hS) sq.w)) =
+        (commSqTwoSquare (spacesEtalePseudofunctor B S hS) sq.w)).natTrans =
       spacesToposBaseChangeSquare B S hS i f' f g sq := by
   have key := iterated_mateEquiv_conjugateEquiv (spacesEtaleAdjunction B S hS f)
     (spacesEtaleAdjunction B S hS f') (spacesEtaleAdjunction B S hS g)
@@ -170,29 +170,13 @@ inverse-image comparison is invertible. -/
 theorem isIso_mateEquiv_spacesEtalePseudofunctor_isoMapOfCommSq (sq : IsPullback i f' f g)
     (hg : IsEtale B S hS g.hom) :
     IsIso (mateEquiv (spacesEtaleAdjunction B S hS f) (spacesEtaleAdjunction B S hS f')
-      (commSqTwoSquare (spacesEtalePseudofunctor B S hS) sq.w)) :=
+      (commSqTwoSquare (spacesEtalePseudofunctor B S hS) sq.w)).natTrans :=
   (congrArg IsIso (mateEquiv_spacesEtalePseudofunctor_isoMapOfCommSq B S hS i f' f g sq)).mpr
     (isIso_spacesToposBaseChangeSquare B S hS i f' f g sq hg)
 
 end
 
 /-! ### Chosen fibre products and the inverse-image adjunction -/
-
-/-- Presheaves of types on the big fppf site of `S` have pullbacks (instance search times out
-at the default budget without this shortcut). -/
-theorem hasPullbacksPresheaf_descentEtaleLocal :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  inferInstance
-
-/-- Any cospan of presheaves of types on the big fppf site of `S` has a limit, read off
-`hasPullbacksPresheaf_descentEtaleLocal`. -/
-theorem hasLimitCospanPresheaf_descentEtaleLocal
-    {F G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : F ⟶ H) (g : G ⟶ H) :
-    HasLimit (cospan f g) :=
-  (hasPullbacksPresheaf_descentEtaleLocal B S hS).has_limit (cospan f g)
-
-attribute [local instance high] hasPullbacksPresheaf_descentEtaleLocal
-  hasLimitCospanPresheaf_descentEtaleLocal
 
 /-- The fibre product of two morphisms of algebraic spaces over `S`, as a chosen fibre
 product. -/
@@ -234,10 +218,10 @@ theorem isIso_mateEquiv_commSqTwoSquare {X' Y' : AlgebraicSpaces B S hS}
     (M : (spacesEtalePseudofunctor B S hS).obj (.mk (.op X))) :
     IsIso ((mateEquiv (spacesEtalePseudofunctorAdjunction B S hS f)
       (spacesEtalePseudofunctorAdjunction B S hS f')
-      (commSqTwoSquare (spacesEtalePseudofunctor B S hS) sq.w)).app M) := by
+      (commSqTwoSquare (spacesEtalePseudofunctor B S hS) sq.w)).natTrans.app M) := by
   have h : IsIso (mateEquiv (spacesEtalePseudofunctorAdjunction B S hS f)
       (spacesEtalePseudofunctorAdjunction B S hS f')
-      (commSqTwoSquare (spacesEtalePseudofunctor B S hS) sq.w)) :=
+      (commSqTwoSquare (spacesEtalePseudofunctor B S hS) sq.w)).natTrans :=
     isIso_mateEquiv_spacesEtalePseudofunctor_isoMapOfCommSq B S hS i f' f g sq hg
   exact NatIso.isIso_app_of_isIso _ M
 
@@ -268,7 +252,7 @@ theorem isIso_singletonPullFunctor_map_counit_of_isEtale
 /-! ### The étale-local criterion -/
 
 variable {I : Type t} (f : X ⟶ Y) (Ycov : I → AlgebraicSpaces B S hS) (g : ∀ i, Ycov i ⟶ Y)
-  (hg : IsEtaleCovering B S hS (fun i => (Ycov i).obj) (fun i => (g i).hom))
+  (hg : IsEtaleCovering B S hS (fun i => (Ycov i).1) (fun i => (g i).hom))
 
 include hg in
 /-- **Stacks 041F for the chosen fibre products.** The first projections of the fibre products
@@ -276,9 +260,9 @@ of an étale covering with a morphism `t` into its target form an étale coverin
 of `t`. -/
 theorem isEtaleCovering_spacesChosenPullback_p₁ {T : AlgebraicSpaces B S hS} (t : T ⟶ Y) :
     IsEtaleCovering B S hS
-      (fun i => ((spacesChosenPullback B S hS t (g i)).pullback).obj)
+      (fun i => ((spacesChosenPullback B S hS t (g i)).pullback).1)
       (fun i => ((spacesChosenPullback B S hS t (g i)).p₁).hom) :=
-  isEtaleCovering_pullback B S hS t.hom T.property (fun i => (Ycov i).obj)
+  isEtaleCovering_pullback B S hS t.hom T.property (fun i => (Ycov i).1)
     (fun i => (g i).hom) hg
 
 include hg in

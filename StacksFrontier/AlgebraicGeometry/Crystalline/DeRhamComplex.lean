@@ -228,7 +228,7 @@ theorem goodGenerator_comp {Ω Ω' : Type u} [AddCommGroup Ω] [Module B Ω]
   obtain ⟨h1, h2⟩ := h
   refine ⟨by simp [h1], ?_⟩
   rw [exteriorPower.map_comp π q]
-  change exteriorPower.map 2 q (exteriorPower.map 2 π
+  show exteriorPower.map 2 q (exteriorPower.map 2 π
     ((canonicalSourceDeRham A B).d 1 ((exteriorPower.oneEquiv B (Ω[B⁄A])).symm ω))) = 0
   rw [h2, map_zero]
 
@@ -246,7 +246,7 @@ theorem goodGenerator_D {Ω : Type u} [AddCommGroup Ω] [Module B Ω]
   have hz : (canonicalSourceDeRham A B).d 1
       ((exteriorPower.oneEquiv B (Ω[B⁄A])).symm (KaehlerDifferential.D A B s)) = 0 := by
     rw [h0]
-    change KaehlerDifferential.deRhamDifferential (A := A) 1 _ = 0
+    show KaehlerDifferential.deRhamDifferential (A := A) 1 _ = 0
     rw [hgen]
     exact (exteriorPower.ιMulti B 2).map_coord_zero (i := 0) (by simp)
   rw [hz]
@@ -422,7 +422,7 @@ abbrev crysFormAmbient (A : Thickening S) : Type u :=
 sections of `Ω_{X/S}`. -/
 def crysFormVal {i : ℕ} {A : Thickening S} (z : (crysDifferentialForms S i).obj (op A)) :
     crysFormAmbient S A :=
-  (crysFormSections S i A z).val
+  (crysFormSections S i A z).1
 
 /-- A local crystalline differential form is determined by the element of the exterior algebra it
 reads as. -/
@@ -532,7 +532,7 @@ theorem crysFormsOneApp_symm_val (A : Thickening S) (x : (crysDifferentials S).o
       ((crysDifferentials S).obj (op A))).symm x =
       exteriorPower.ιMulti (crysFormRing S A) 1 (fun _ ↦ x) :=
     exteriorPower.oneEquiv_symm_apply _ _ x
-  change ((exteriorPower.oneEquiv (crysFormRing S A)
+  show ((exteriorPower.oneEquiv (crysFormRing S A)
     ((crysDifferentials S).obj (op A))).symm x : crysFormAmbient S A) = _
   rw [h, exteriorPower.ιMulti_apply_coe, ExteriorAlgebra.ιMulti_apply, List.ofFn_succ,
     List.ofFn_zero, List.prod_cons, List.prod_nil, mul_one]
@@ -813,7 +813,7 @@ abbrev crysFormAmbient (A : CrystallineThickening S) : Type u :=
 algebra of the sections of `Ω_{X/S}`. -/
 def crysFormVal {i : ℕ} {A : CrystallineThickening S}
     (z : (crysDifferentialForms S i).obj (op A)) : crysFormAmbient S A :=
-  (crysFormSections S i A z).val
+  (crysFormSections S i A z).1
 
 /-- A local crystalline differential form on the small site is determined by the element of the
 exterior algebra it reads as. -/

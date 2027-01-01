@@ -172,14 +172,14 @@ base change of `D ×_X U`, and its ideal sheaf is therefore the principal ideal 
 restricted generator. -/
 @[stacks 083C "part (2) implies part (4)"]
 theorem hasAffinePrincipalEtaleNeighborhoods_of_hasEffectiveCartierEtaleCover
-    (X : AlgebraicSpaces B S hS) (D : ClosedSubspaces B S hS X.obj)
+    (X : AlgebraicSpaces B S hS) (D : ClosedSubspaces B S hS X.1)
     (h : HasEffectiveCartierEtaleCover B S hS X D) :
     HasAffinePrincipalEtaleNeighborhoods B S hS X D := by
   obtain ⟨U, g, hg, hsurj, hcart⟩ := h
   set T := BigFppfOver.toScheme B S hS
-  set j := D.property.2.rep.snd g
-  have hci : _root_.AlgebraicGeometry.IsClosedImmersion (T.map j) := D.property.2.property_snd g
-  have hrange : D.val.preimage g = Subfunctor.range (yoneda.map j) :=
+  set j := D.2.2.rep.snd g
+  have hci : _root_.AlgebraicGeometry.IsClosedImmersion (T.map j) := D.2.2.property_snd g
+  have hrange : D.1.preimage g = Subfunctor.range (yoneda.map j) :=
     preimage_eq_range_rep_snd B S hS X D U g
   have hI : Stacks.Divisors.IsEffectiveCartierDivisor (T.map j).ker :=
     (isSchemeEffectiveCartierPullback_iff B S hS X D U g).1 hcart
@@ -187,39 +187,39 @@ theorem hasAffinePrincipalEtaleNeighborhoods_of_hasEffectiveCartierEtaleCover
   obtain ⟨p, hp⟩ := exists_fieldValuedPoint_rep_pullback_of_isSurjective B S hS X D U g hsurj x
   set t := T.map (p.value ≫ j) with ht
   have hwsupp : t (IsLocalRing.closedPoint p.carrier) ∈ ((T.map j).ker).supportSet := by
-    change _ ∈ (((T.map j).ker).support : Set (T.obj U))
+    show _ ∈ (((T.map j).ker).support : Set (T.obj U))
     rw [← Scheme.IdealSheafData.range_subschemeι]
     refine ⟨(Stacks.Divisors.closedImmersionKerIso (T.map j)).hom
       ((T.map p.value) (IsLocalRing.closedPoint p.carrier)), ?_⟩
-    change ((Stacks.Divisors.closedImmersionKerIso (T.map j)).hom ≫
+    show ((Stacks.Divisors.closedImmersionKerIso (T.map j)).hom ≫
       ((T.map j).ker).subschemeι) _ = _
     rw [← Stacks.Divisors.closedImmersion_eq_kerIso_comp]
     rw [ht, Functor.map_comp]
     rfl
   obtain ⟨V, hwV, f, hf, hgen⟩ := Stacks.CartierAffineLocal.exists_affineOpen_isRegular
     ((T.map j).ker) hI (t (IsLocalRing.closedPoint p.carrier))
-  have hVB : B.Contains V.val.toScheme :=
-    (Scheme.size_coe_opens_le (T.obj U) V.val).trans_lt U.left.property
+  have hVB : B.Contains V.1.toScheme :=
+    (Scheme.size_coe_opens_le (T.obj U) V.1).trans_lt U.left.property
   set U' : BigFppfOver B S hS :=
-    Over.mk (ObjectProperty.homMk (V.val.ι ≫ U.hom.hom) : B.obj hVB ⟶ B.obj hS) with hU'
-  set k : U' ⟶ U := Over.homMk (ObjectProperty.homMk V.val.ι) with hk
-  have hkm : T.map k = V.val.ι := rfl
+    Over.mk (ObjectProperty.homMk (V.1.ι ≫ U.hom.hom) : B.obj hVB ⟶ B.obj hS) with hU'
+  set k : U' ⟶ U := Over.homMk (ObjectProperty.homMk V.1.ι) with hk
+  have hkm : T.map k = V.1.ι := rfl
   have hketale : Etale (T.map k) := by
     rw [hkm]
     infer_instance
   have hg' : IsEtale B S hS (yoneda.map k ≫ g) := isEtale_yoneda_map_comp B S hS g k hketale hg
-  have htr : Set.range t ⊆ Set.range V.val.ι := by
+  have htr : Set.range t ⊆ Set.range V.1.ι := by
     rintro _ ⟨z, rfl⟩
     refine ⟨⟨t z, ?_⟩, rfl⟩
     have hz : z = IsLocalRing.closedPoint p.carrier :=
       Subsingleton.elim (α := PrimeSpectrum p.carrier) _ _
     rw [hz]
     exact hwV
-  set t' := IsOpenImmersion.lift V.val.ι t htr
-  have ht' : t' ≫ V.val.ι = t := IsOpenImmersion.lift_fac V.val.ι t htr
+  set t' := IsOpenImmersion.lift V.1.ι t htr
+  have ht' : t' ≫ V.1.ι = t := IsOpenImmersion.lift_fac V.1.ι t htr
   set q : p.siteObject ⟶ U' := Over.homMk (ObjectProperty.homMk t') (by
     apply ObjectProperty.hom_ext
-    change t' ≫ (V.val.ι ≫ U.hom.hom) = p.toBase
+    show t' ≫ (V.1.ι ≫ U.hom.hom) = p.toBase
     rw [← Category.assoc, ht']
     exact congrArg (fun z => z.hom) (p.value ≫ j).w)
   have hq : q ≫ k = p.value ≫ j := by
@@ -235,30 +235,30 @@ theorem hasAffinePrincipalEtaleNeighborhoods_of_hasEffectiveCartierEtaleCover
   have hci' : _root_.AlgebraicGeometry.IsClosedImmersion (T.map (pullback.fst k j)) :=
     MorphismProperty.of_isPullback hpb.flip inferInstance
   have hprincipal : (T.map (pullback.fst k j)).ker =
-      Scheme.IdealSheafData.ofIdealTop (Ideal.span {V.val.topIso.inv.hom f}) := by
+      Scheme.IdealSheafData.ofIdealTop (Ideal.span {V.1.topIso.inv.hom f}) := by
     rw [Stacks.Divisors.ker_eq_comap_of_isPullback hpb, hkm]
-    exact Stacks.Divisors.comap_ι_eq_ofIdealTop_of_ideal_eq_span _ V.val V.property f hgen
+    exact Stacks.Divisors.comap_ι_eq_ofIdealTop_of_ideal_eq_span _ V.1 V.2 f hgen
   obtain ⟨e', he'⟩ : ∃ e' : T.obj (pullback k j) ≅
-      (Scheme.IdealSheafData.ofIdealTop (Ideal.span {V.val.topIso.inv.hom f})).subscheme,
+      (Scheme.IdealSheafData.ofIdealTop (Ideal.span {V.1.topIso.inv.hom f})).subscheme,
       T.map (pullback.fst k j) = e'.hom ≫
         (Scheme.IdealSheafData.ofIdealTop
-          (Ideal.span {V.val.topIso.inv.hom f})).subschemeι := by
+          (Ideal.span {V.1.topIso.inv.hom f})).subschemeι := by
     rw [← hprincipal]
     exact ⟨Stacks.Divisors.closedImmersionKerIso _,
       Stacks.Divisors.closedImmersion_eq_kerIso_comp _⟩
-  refine ⟨U', yoneda.map k ≫ g, p'.class B S hS _, V.property, hg', ?_,
-    V.val.topIso.inv.hom f, pullback k j, pullback.fst k j, e',
+  refine ⟨U', yoneda.map k ≫ g, p'.class B S hS _, V.2, hg', ?_,
+    V.1.topIso.inv.hom f, pullback k j, pullback.fst k j, e',
     Stacks.Divisors.isRegular_ringEquiv
-      V.val.topIso.symm.commRingCatIsoToRingEquiv hf, he', ?_⟩
+      V.1.topIso.symm.commRingCatIsoToRingEquiv hf, he', ?_⟩
   · rw [← hp]
-    change (FieldValuedPoint.map B S hS _ (yoneda.map k ≫ g) p').class B S hS _ =
+    show (FieldValuedPoint.map B S hS _ (yoneda.map k ≫ g) p').class B S hS _ =
       (FieldValuedPoint.map B S hS _ (yoneda.map j ≫ g) p).class B S hS _
-    apply congrArg (FieldValuedPoint.class B S hS X.obj)
-    change (⟨p.carrier, p.contained, p.toBase, g.app _ (q ≫ k)⟩ :
-      FieldValuedPoint B S hS X.obj) =
+    apply congrArg (FieldValuedPoint.class B S hS X.1)
+    show (⟨p.carrier, p.contained, p.toBase, g.app _ (q ≫ k)⟩ :
+      FieldValuedPoint B S hS X.1) =
         ⟨p.carrier, p.contained, p.toBase, g.app _ (p.value ≫ j)⟩
     rw [hq]
-  · change (D.val.preimage g).preimage (yoneda.map k) = _
+  · show (D.1.preimage g).preimage (yoneda.map k) = _
     rw [hrange]
     exact (Subfunctor.range_snd_eq_preimage_range_of_isPullback
       (yoneda.map_isPullback (IsPullback.of_hasPullback k j).flip)).symm
@@ -268,17 +268,17 @@ theorem hasAffinePrincipalEtaleNeighborhoods_of_hasEffectiveCartierEtaleCover
 /-- Affine étale charts around every point on which the defining ideal is generated by a
 nonzerodivisor give effective Cartier inverse images on every étale scheme chart. -/
 private theorem hasEffectiveCartierEtalePullbacks_of_affine_charts_isRegular_span
-    (X : AlgebraicSpaces B S hS) (D : ClosedSubspaces B S hS X.obj)
-    (h : ∀ x : points B S hS X.obj,
-      ∃ (V : SmallEtale B S hS X.obj) (v : points B S hS (yoneda.obj V.obj.left)),
-        IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left) ∧
-        pointsMap B S hS (yoneda.obj V.obj.left) V.obj.hom v = x ∧
-        ∃ f : Γ((BigFppfOver.toScheme B S hS).obj V.obj.left, ⊤),
+    (X : AlgebraicSpaces B S hS) (D : ClosedSubspaces B S hS X.1)
+    (h : ∀ x : points B S hS X.1,
+      ∃ (V : SmallEtale B S hS X.1) (v : points B S hS (yoneda.obj V.1.left)),
+        IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left) ∧
+        pointsMap B S hS (yoneda.obj V.1.left) V.1.hom v = x ∧
+        ∃ f : Γ((BigFppfOver.toScheme B S hS).obj V.1.left, ⊤),
           IsRegular f ∧ definingIdealAt B S hS X D (op V) = Ideal.span {f}) :
     HasEffectiveCartierEtalePullbacks B S hS X D := by
   refine hasEffectiveCartierEtalePullbacks_of_pointwise_charts B S hS X D fun x => ?_
   obtain ⟨V, v, haff, hv, f, hf, hgen⟩ := h x
-  exact ⟨V.obj.left, V.obj.hom, v, isEtale_of_presheaf_etale B S hS V.property, hv,
+  exact ⟨V.1.left, V.1.hom, v, isEtale_of_presheaf_etale B S hS V.2, hv,
     isSchemeEffectiveCartierPullback_of_isRegular_span B S hS X D V haff f hf hgen⟩
 
 /-- **Stacks 083C, (4) ⟹ (3).** If every point of `|D|` has an affine étale neighbourhood on
@@ -286,7 +286,7 @@ which `D` is cut out by a nonzerodivisor, then the inverse image of `D` is an ef
 divisor on every étale scheme chart. -/
 @[stacks 083C "part (4) implies part (3)"]
 theorem hasEffectiveCartierEtalePullbacks_of_hasAffinePrincipal (X : AlgebraicSpaces B S hS)
-    (D : ClosedSubspaces B S hS X.obj)
+    (D : ClosedSubspaces B S hS X.1)
     (h : HasAffinePrincipalEtaleNeighborhoods B S hS X D) :
     HasEffectiveCartierEtalePullbacks B S hS X D := by
   exact hasEffectiveCartierEtalePullbacks_of_affine_charts_isRegular_span B S hS X D
@@ -297,7 +297,7 @@ divisor on every étale scheme chart if and only if every point of `|D|` has an 
 neighbourhood on which the subspace is cut out by a nonzerodivisor. -/
 @[stacks 083C "parts (3) and (4)"]
 theorem hasEffectiveCartierEtalePullbacks_iff_hasAffinePrincipal (X : AlgebraicSpaces B S hS)
-    (D : ClosedSubspaces B S hS X.obj) :
+    (D : ClosedSubspaces B S hS X.1) :
     HasEffectiveCartierEtalePullbacks B S hS X D ↔
       HasAffinePrincipalEtaleNeighborhoods B S hS X D :=
   ⟨fun h => hasAffinePrincipalEtaleNeighborhoods_of_hasEffectiveCartierEtaleCover B S hS X D
@@ -312,7 +312,7 @@ The nontrivial direction passes through condition (4): a surjective chart gives 
 cut out by nonzerodivisors at every point of `|D|`, and those descend to an arbitrary chart. -/
 @[stacks 083C "parts (2) and (3)"]
 theorem hasEffectiveCartierEtaleCover_iff_etalePullbacks (X : AlgebraicSpaces B S hS)
-    (D : ClosedSubspaces B S hS X.obj) :
+    (D : ClosedSubspaces B S hS X.1) :
     HasEffectiveCartierEtaleCover B S hS X D ↔
       HasEffectiveCartierEtalePullbacks B S hS X D :=
   ⟨fun h => hasEffectiveCartierEtalePullbacks_of_hasAffinePrincipal B S hS X D
@@ -327,7 +327,7 @@ universe v₀ w₀
 inverse image is an effective Cartier divisor on every étale scheme chart. -/
 @[stacks 083C "part (1) implies part (3)"]
 theorem hasEffectiveCartierEtalePullbacks_of_isEffectiveCartier (X : AlgebraicSpaces B S hS)
-    (D : ClosedSubspaces B S hS X.obj) (h : IsEffectiveCartierDivisor B S hS X D) :
+    (D : ClosedSubspaces B S hS X.1) (h : IsEffectiveCartierDivisor B S hS X D) :
     HasEffectiveCartierEtalePullbacks B S hS X D := by
   exact hasEffectiveCartierEtalePullbacks_of_affine_charts_isRegular_span B S hS X D
     (exists_affine_chart_isRegular_span_of_isFiniteLocallyFree B S hS X D
@@ -337,7 +337,7 @@ theorem hasEffectiveCartierEtalePullbacks_of_isEffectiveCartier (X : AlgebraicSp
 inverse image is an effective Cartier divisor on some surjective étale scheme chart. -/
 @[stacks 083C "part (1) implies part (2)"]
 theorem hasEffectiveCartierEtaleCover_of_isEffectiveCartier (X : AlgebraicSpaces B S hS)
-    (D : ClosedSubspaces B S hS X.obj) (h : IsEffectiveCartierDivisor B S hS X D) :
+    (D : ClosedSubspaces B S hS X.1) (h : IsEffectiveCartierDivisor B S hS X D) :
     HasEffectiveCartierEtaleCover B S hS X D :=
   hasEffectiveCartierEtaleCover_of_hasEffectiveCartierEtalePullbacks B S hS X D
     (hasEffectiveCartierEtalePullbacks_of_isEffectiveCartier B S hS X D h)
@@ -347,7 +347,7 @@ every point of `|D|` has an affine étale neighbourhood on which the subspace is
 nonzerodivisor. -/
 @[stacks 083C "part (1) implies part (4)"]
 theorem hasAffinePrincipalEtaleNeighborhoods_of_isEffectiveCartier (X : AlgebraicSpaces B S hS)
-    (D : ClosedSubspaces B S hS X.obj) (h : IsEffectiveCartierDivisor B S hS X D) :
+    (D : ClosedSubspaces B S hS X.1) (h : IsEffectiveCartierDivisor B S hS X D) :
     HasAffinePrincipalEtaleNeighborhoods B S hS X D :=
   hasAffinePrincipalEtaleNeighborhoods_of_hasEffectiveCartierEtaleCover B S hS X D
     (hasEffectiveCartierEtaleCover_of_isEffectiveCartier B S hS X D h)
@@ -373,9 +373,9 @@ it is an isomorphism from the structure sheaf onto `𝓘_D`, which is a one-legg
 the structure sheaf. -/
 @[stacks 083C "part (3) implies the rank clause of part (1)"]
 theorem isFiniteLocallyFreeOfRank_one_definingIdealSheaf_of_etalePullbacks
-    (X : AlgebraicSpaces B S hS) (D : ClosedSubspaces B S hS X.obj)
+    (X : AlgebraicSpaces B S hS) (D : ClosedSubspaces B S hS X.1)
     (h : HasEffectiveCartierEtalePullbacks B S hS X D) :
-    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property)
+    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2)
       (definingIdealSheaf B S hS X D).toSheafOfModules 1 := by
   intro U
   refine ⟨_, _, _,
@@ -397,19 +397,19 @@ the small étale site is essentially small at the universe of the sections of it
 sheaf, so Stacks 0B8M applies to it. -/
 @[stacks 083C "part (3) implies part (1)"]
 theorem isEffectiveCartierDivisor_of_hasEffectiveCartierEtalePullbacks
-    (X : AlgebraicSpaces B S hS) (D : ClosedSubspaces B S hS X.obj)
+    (X : AlgebraicSpaces B S hS) (D : ClosedSubspaces B S hS X.1)
     (h : HasEffectiveCartierEtalePullbacks B S hS X D) :
     IsEffectiveCartierDivisor B S hS X D := by
-  have hsmall : EssentiallySmall.{u} (smallEtaleRingedSite B S hS X.obj X.property).C :=
-    inferInstanceAs (EssentiallySmall.{u} (SmallEtale B S hS X.obj))
-  have h₁ : HasWeakSheafify (smallEtaleRingedSite B S hS X.obj X.property).J AddCommGrpCat.{u} :=
-    inferInstanceAs (HasWeakSheafify (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u})
-  have h₂ : (smallEtaleRingedSite B S hS X.obj X.property).J.WEqualsLocallyBijective
+  have hsmall : EssentiallySmall.{u} (smallEtaleRingedSite B S hS X.1 X.2).C :=
+    inferInstanceAs (EssentiallySmall.{u} (SmallEtale B S hS X.1))
+  have h₁ : HasWeakSheafify (smallEtaleRingedSite B S hS X.1 X.2).J AddCommGrpCat.{u} :=
+    inferInstanceAs (HasWeakSheafify (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u})
+  have h₂ : (smallEtaleRingedSite B S hS X.1 X.2).J.WEqualsLocallyBijective
       AddCommGrpCat.{u} :=
-    inferInstanceAs ((SmallEtale.topology B S hS X.obj).WEqualsLocallyBijective AddCommGrpCat.{u})
+    inferInstanceAs ((SmallEtale.topology B S hS X.1).WEqualsLocallyBijective AddCommGrpCat.{u})
   exact Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ _
     (RingedSite.isInvertible_of_isFiniteLocallyFreeOfRank_one_of_essentiallySmall
-      (smallEtaleRingedSite B S hS X.obj X.property) _
+      (smallEtaleRingedSite B S hS X.1 X.2) _
       (isFiniteLocallyFreeOfRank_one_definingIdealSheaf_of_etalePullbacks B S hS X D h))
 
 /-- **Stacks 083C, (2) ⟹ (1).** If the inverse image of a closed subspace is an effective
@@ -417,7 +417,7 @@ Cartier divisor on one surjective étale scheme chart, then the subspace is an e
 divisor. -/
 @[stacks 083C "part (2) implies part (1)"]
 theorem isEffectiveCartierDivisor_of_hasEffectiveCartierEtaleCover
-    (X : AlgebraicSpaces B S hS) (D : ClosedSubspaces B S hS X.obj)
+    (X : AlgebraicSpaces B S hS) (D : ClosedSubspaces B S hS X.1)
     (h : HasEffectiveCartierEtaleCover B S hS X D) :
     IsEffectiveCartierDivisor B S hS X D :=
   isEffectiveCartierDivisor_of_hasEffectiveCartierEtalePullbacks B S hS X D
@@ -427,7 +427,7 @@ theorem isEffectiveCartierDivisor_of_hasEffectiveCartierEtaleCover
 `X` on which `D` is cut out by a nonzerodivisor, then `D` is an effective Cartier divisor. -/
 @[stacks 083C "part (4) implies part (1)"]
 theorem isEffectiveCartierDivisor_of_hasAffinePrincipalEtaleNeighborhoods
-    (X : AlgebraicSpaces B S hS) (D : ClosedSubspaces B S hS X.obj)
+    (X : AlgebraicSpaces B S hS) (D : ClosedSubspaces B S hS X.1)
     (h : HasAffinePrincipalEtaleNeighborhoods B S hS X D) :
     IsEffectiveCartierDivisor B S hS X D :=
   isEffectiveCartierDivisor_of_hasEffectiveCartierEtalePullbacks B S hS X D
@@ -440,7 +440,7 @@ is an effective Cartier divisor on some surjective étale scheme chart of `X`; i
 which `D` is cut out by a nonzerodivisor. -/
 @[stacks 083C "the equivalence of parts (1), (2), (3) and (4)"]
 theorem isEffectiveCartierDivisor_tfae (X : AlgebraicSpaces B S hS)
-    (D : ClosedSubspaces B S hS X.obj) :
+    (D : ClosedSubspaces B S hS X.1) :
     List.TFAE
       [IsEffectiveCartierDivisor B S hS X D,
         HasEffectiveCartierEtaleCover B S hS X D,

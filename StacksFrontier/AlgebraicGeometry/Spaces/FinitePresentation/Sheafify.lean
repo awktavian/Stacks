@@ -140,7 +140,7 @@ theorem isPullback_pullback_map
   apply IsPullback.of_right (h₁₂ := pullback.snd B.hom f) (h₂₂ := B.hom) (v₁₃ := f)
   · simpa [Over.pullback, pullback.lift_snd, Over.w g] using
       (IsPullback.of_hasPullback A.hom f).flip
-  · simp [Over.pullback]
+  · simp [Over.pullback, pullback.lift_fst]
   · exact (IsPullback.of_hasPullback B.hom f).flip
 
 /-- Base changing a cofiltered limit cone of objects over a stage along a morphism to that
@@ -266,7 +266,7 @@ private theorem exists_standardFppf_refinement_local (B : BigFppfSite.{u})
     ⟨E.map B.inclusion, hEfp'⟩
   have hUfp := (Scheme.presieve₀_mem_precoverage_iff U.toPreZeroHypercover).mp U.mem₀
   let : Scheme.JointlySurjective Scheme.fppfPrecoverage := by
-    change Scheme.JointlySurjective (Scheme.precoverage (@Flat ⊓ @LocallyOfFinitePresentation))
+    show Scheme.JointlySurjective (Scheme.precoverage (@Flat ⊓ @LocallyOfFinitePresentation))
     infer_instance
   let : MorphismProperty.IsStableUnderComposition
       (@Flat ⊓ @LocallyOfFinitePresentation) :=
@@ -284,7 +284,7 @@ private theorem exists_standardFppf_refinement_local (B : BigFppfSite.{u})
     let : LocallyOfFinitePresentation (U.f i) := hf.2
     exact Scheme.Hom.isOpenMap (U.f i)
   let : IsAffine T₀ := by
-    change IsAffine (B.inclusion.obj T)
+    show IsAffine (B.inclusion.obj T)
     infer_instance
   let : CompactSpace (Spec Γ(T₀, ⊤)) := inferInstance
   let : CompactSpace T₀ :=
@@ -295,7 +295,7 @@ private theorem exists_standardFppf_refinement_local (B : BigFppfSite.{u})
   let : Finite P.I₀ := hVfinite
   let hPaff : ∀ i, IsAffine (P.X i) := by
     intro i
-    change IsAffine (Spec (V.X i))
+    show IsAffine (Spec (V.X i))
     exact isAffine_Spec _
   have hPstandard : IsStandardFppfCovering P.X P.f := by
     refine ⟨hVfinite, inferInstance, hPaff, ?_, ?_, ?_⟩
@@ -321,15 +321,15 @@ private theorem exists_standardFppf_refinement_local (B : BigFppfSite.{u})
     simpa [β', PreZeroHypercover.map] using hβ i
   let I := Set.range α'
   let : Finite I := Finite.of_surjective (fun i : P.I₀ ↦ (⟨α' i, ⟨i, rfl⟩⟩ : I))
-    fun i ↦ ⟨i.property.choose, Subtype.ext i.property.choose_spec⟩
+    fun i ↦ ⟨i.2.choose, Subtype.ext i.2.choose_spec⟩
   let Q : PreZeroHypercover T :=
     { I₀ := I
-      X := fun i ↦ W.X i.val
-      f := fun i ↦ W.f i.val }
+      X := fun i ↦ W.X i.1
+      f := fun i ↦ W.f i.1 }
   have hQaff : ∀ i, IsAffine (B.inclusion.obj (Q.X i)) := by
     intro i
-    obtain ⟨e, _⟩ := hβ' i.val
-    let : IsAffine (P.X (β' i.val)) := hPaff _
+    obtain ⟨e, _⟩ := hβ' i.1
+    let : IsAffine (P.X (β' i.1)) := hPaff _
     exact .of_isIso e.hom
   have hWprops := (Scheme.presieve₀_mem_precoverage_iff
       (W.map B.inclusion)).mp (by
@@ -338,10 +338,10 @@ private theorem exists_standardFppf_refinement_local (B : BigFppfSite.{u})
   have hQstandard : IsStandardFppfCovering
       (fun i ↦ B.inclusion.obj (Q.X i)) (fun i ↦ B.inclusion.map (Q.f i)) := by
     refine IsStandardFppfCovering.mk inferInstance inferInstance hQaff ?_ ?_ ?_
-    · exact fun i ↦ (hWprops.2 i.val).1
+    · exact fun i ↦ (hWprops.2 i.1).1
     · intro i
       let : IsAffine (B.inclusion.obj (Q.X i)) := hQaff i
-      refine ⟨(hWprops.2 i.val).2, ?_, ?_⟩ <;> infer_instance
+      refine ⟨(hWprops.2 i.1).2, ?_, ?_⟩ <;> infer_instance
     · apply Set.eq_univ_iff_forall.mpr
       intro x
       obtain ⟨i, y, hy⟩ :=
@@ -349,7 +349,7 @@ private theorem exists_standardFppf_refinement_local (B : BigFppfSite.{u})
       obtain ⟨e, he⟩ := hα' i
       let j : I := ⟨α' i, ⟨i, rfl⟩⟩
       refine Set.mem_iUnion.mpr ⟨j, Set.mem_range.mpr ⟨e.hom y, ?_⟩⟩
-      change (B.inclusion.map (W.f j.val)) (e.hom y) = x
+      show (B.inclusion.map (W.f j.1)) (e.hom y) = x
       rw [← Scheme.Hom.comp_apply, he]
       exact hy
   have hQfp : IsFppfCovering ⟨T, Q⟩ := by
@@ -359,14 +359,14 @@ private theorem exists_standardFppf_refinement_local (B : BigFppfSite.{u})
         ⟨fun x ↦ Set.mem_iUnion.mp (Set.eq_univ_iff_forall.mp hQstandard.jointly_surjective x),
           fun i ↦ ⟨hQstandard.flat i, (hQstandard.finite_presentation i).1⟩⟩
   have hQcard : Cardinal.mk Q.I₀ ≤ B.coveringBound :=
-    (Cardinal.mk_le_of_injective (f := fun i : Q.I₀ => (i.val : W.I₀))
+    (Cardinal.mk_le_of_injective (f := fun i : Q.I₀ => (i.1 : W.I₀))
       Subtype.val_injective).trans hW.2
   have hQcover : B.IsCovering ⟨T, Q⟩ := ⟨hQfp, hQcard⟩
   have hQle : Q.presieve₀ ≤ R := by
     rw [Presieve.ofArrows_le_iff]
     intro i
-    obtain ⟨e, he⟩ := hβ' i.val
-    let k := β' i.val
+    obtain ⟨e, he⟩ := hβ' i.1
+    let k := β' i.1
     let gB : Q.X i ⟶ E.X (φ.s₀ k) :=
       B.inclusion.preimage (e.hom ≫ φ.h₀ k)
     have hmapg : B.inclusion.map gB = e.hom ≫ φ.h₀ k := B.inclusion.map_preimage _
@@ -394,13 +394,13 @@ private theorem exists_standard_refinement_over
     ∀ i : V.I₀,
         U (Over.homMk (V.f i) : Over.mk (V.f i ≫ X.hom) ⟶ X) := by
   let : IsAffine (B.inclusion.obj X.left) := by
-    change IsAffine ((BigFppfOver.toScheme B S hS).obj X)
+    show IsAffine ((BigFppfOver.toScheme B S hS).obj X)
     infer_instance
-  have hU : (Sieve.overEquiv X) U.val ∈ B.topology X.left :=
-    (CategoryTheory.GrothendieckTopology.mem_over_iff _ U.val).mp U.property
+  have hU : (Sieve.overEquiv X) U.1 ∈ B.topology X.left :=
+    (CategoryTheory.GrothendieckTopology.mem_over_iff _ U.1).mp U.2
   obtain ⟨V, hV, hVstd, hVU⟩ :=
     exists_standardFppf_refinement_local B hU
-  exact ⟨V, hV, hVstd, fun i ↦ (Sieve.overEquiv_iff U.val (V.f i)).mp (hVU _ _ ⟨i⟩)⟩
+  exact ⟨V, hV, hVstd, fun i ↦ (Sieve.overEquiv_iff U.1 (V.f i)).mp (hVU _ _ ⟨i⟩)⟩
 
 
 
@@ -506,11 +506,11 @@ private theorem finite_cover_descends
     ⟨Q.I₀, fun k ↦ Over.mk (fB k ≫ (D.obj i).hom), fun k ↦ Over.homMk (fB k)⟩
   have hE : B.IsCovering ⟨(D.obj i).left, E.map (Over.forget (B.obj hS))⟩ := by
     refine ⟨?_, hQ.2⟩
-    change (E.map (Over.forget (B.obj hS))).presieve₀ ∈
+    show (E.map (Over.forget (B.obj hS))).presieve₀ ∈
       Scheme.fppfPrecoverage.comap B.inclusion (D.obj i).left
     rw [Precoverage.mem_comap_iff, ← PreZeroHypercover.presieve₀_map]
     apply (Scheme.presieve₀_mem_precoverage_iff _).2
-    change (∀ x, ∃ k y, B.inclusion.map (fB k) y = x) ∧
+    show (∀ x, ∃ k y, B.inclusion.map (fB k) y = x) ∧
       ∀ k, Flat (B.inclusion.map (fB k)) ∧ LocallyOfFinitePresentation (B.inclusion.map (fB k))
     simp only [hfB]
     exact ⟨fun x ↦ Set.mem_iUnion.mp (Set.eq_univ_iff_forall.mp hstd.jointly_surjective x),
@@ -541,12 +541,12 @@ private theorem finite_cover_descends
     exact hg)
   let a : pullback (c.π.app i) (E.f k) ⟶ Over.mk (Q.f k ≫ c.pt.hom) :=
     Over.homMk gB (by
-      change gB ≫ (Q.f k ≫ c.pt.hom) = _
+      show gB ≫ (Q.f k ≫ c.pt.hom) = _
       rw [← Category.assoc, hgB]
       exact Over.w p)
   have ha : a ≫ (Over.homMk (Q.f k) : Over.mk (Q.f k ≫ c.pt.hom) ⟶ c.pt) = p :=
     Over.OverMorphism.ext hgB
-  simpa only [ha] using R.val.downward_closed (hQR k) a
+  simpa only [ha] using R.1.downward_closed (hQR k) a
 
 /-- The base change of a family generating a covering sieve again generates one. -/
 theorem pullback_cover_mem
@@ -634,7 +634,7 @@ theorem images_eventually_equal_pullback
     (F.map a.op x) (F.map a.op y) (by
       let b : pullback (c.π.app i) f ⟶ pullback (D.map j₀.hom) f :=
         ((Over.pullback f).map ((c.overPost i).π.app j₀)).left
-      change G.map b.op (η.app _ (F.map a.op x)) = G.map b.op (η.app _ (F.map a.op y))
+      show G.map b.op (η.app _ (F.map a.op x)) = G.map b.op (η.app _ (F.map a.op y))
       rw [η.naturality_apply a.op, η.naturality_apply a.op]
       simp only [← Functor.map_comp_apply, ← op_comp]
       have hh : b ≫ a = pullback.snd (c.π.app i) f := pullback.lift_snd _ _ _
@@ -696,7 +696,7 @@ theorem images_eventually_equal_of_locally_injective
       F.map (pullback.snd (D.map l.hom) (E.f k)).op
         (F.map (E.f k).op (F.map (D.map j.hom).op y)) := by
     apply eventually_eq_pullback_sections T F hF D c hc hD hC j.left (E.f k) (haff k)
-    change F.map (pullback.snd (c.π.app j.left) (E.f k)).op _ = _
+    show F.map (pullback.snd (c.π.app j.left) (E.f k)).op _ = _
     have hr : F.map (pullback.fst (c.π.app j.left) (E.f k)).op
         (F.map (c.π.app i).op x) = F.map (pullback.fst (c.π.app j.left) (E.f k)).op
         (F.map (c.π.app i).op y) := hER k
@@ -713,7 +713,7 @@ theorem images_eventually_equal_of_locally_injective
   change E.I₀ at k
   have h'' := congrArg (η.app _) (pullback_snd_eq_of_factor F (E.f k) (D.map g)
     (D.map (l k).hom) (D.map (a k)) (by rw [← D.map_comp, ha k]) (hl k))
-  change G.map (pullback.fst (D.map g) (E.f k)).op
+  show G.map (pullback.fst (D.map g) (E.f k)).op
     (G.map (D.map (g ≫ j.hom)).op (η.app _ x)) =
     G.map (pullback.fst (D.map g) (E.f k)).op
       (G.map (D.map (g ≫ j.hom)).op (η.app _ y))
@@ -783,11 +783,11 @@ theorem images_eventually_equal_of_locally_surjective
       simpa only [← Functor.map_comp_apply, ← op_comp, ← pullback.condition]
         using congrArg (G.map (pullback.fst (c.π.app i) (E.f k)).op) hxy)
   refine ⟨j.left, j.hom, ?_⟩
-  change G.map (D.map j.hom).op x = G.map (D.map j.hom).op y
+  show G.map (D.map j.hom).op x = G.map (D.map j.hom).op y
   apply sheaf_eq_of_cover J G hG (E.pullback₁ (D.map j.hom)) (pullback_cover_mem J E hE _)
   intro k
   change E.I₀ at k
-  change G.map (pullback.fst (D.map j.hom) (E.f k)).op
+  show G.map (pullback.fst (D.map j.hom) (E.f k)).op
     (G.map (D.map j.hom).op x) = G.map (pullback.fst (D.map j.hom) (E.f k)).op
     (G.map (D.map j.hom).op y)
   have h := hj k
@@ -874,7 +874,7 @@ theorem pullback_family_compatible
     dsimp [p, q]
     rw [pullback.lift_fst_assoc, Category.assoc, Category.assoc, pullback.condition]
   have hh := congrArg (G.map (pullback.lift p q hpq).op) (h k l)
-  change G.map a.op (G.map (pullback.snd f (E.f k)).op (y k)) =
+  show G.map a.op (G.map (pullback.snd f (E.f k)).op (y k)) =
     G.map b.op (G.map (pullback.snd f (E.f l)).op (y l))
   simpa only [← Functor.map_comp_apply, ← op_comp, pullback.lift_snd_assoc,
     q, pullback.lift_fst, pullback.lift_snd] using hh
@@ -955,12 +955,12 @@ theorem exists_sheaf_section_at_stage
     (isPullback_pullback_map (Ej.f k) ((c.overPost j.left).π.app m)).w
   have hb' : b ≫ pullback.snd (D.map m.hom) (Ej.f k) =
       pullback.snd (c.π.app j.left) (Ej.f k) := pullback.lift_snd _ _ _
-  change G.map (pullback.fst (c.π.app j.left) (Ej.f k)).op
+  show G.map (pullback.fst (c.π.app j.left) (Ej.f k)).op
     (G.map (c.π.app m.left).op s) = G.map (pullback.fst (c.π.app j.left) (Ej.f k)).op x
   have hs' : G.map (pullback.fst (D.map m.hom) (Ej.f k)).op s =
       G.map (pullback.snd (D.map m.hom) (Ej.f k)).op (z k) := hs k
   rw [← G.map_comp_apply, ← op_comp, ← hb, op_comp, G.map_comp_apply, hs']
-  change G.map b.op (G.map (pullback.snd (D.map m.hom) (Ej.f k)).op (z k)) = _
+  show G.map b.op (G.map (pullback.snd (D.map m.hom) (Ej.f k)).op (z k)) = _
   rw [← G.map_comp_apply, ← op_comp, hb']
   exact (hz k).symm
 

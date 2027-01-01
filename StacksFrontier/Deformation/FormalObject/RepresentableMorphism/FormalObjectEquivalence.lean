@@ -57,13 +57,13 @@ variable {Λ : Type u} {k : Type w} [CommRing Λ] [Field k] [Algebra Λ k]
 
 @[expose] public section
 
-set_option maxHeartbeats 1600000 in
 -- Resource bound, not a logical one: the quotient-level coherences of the equivalence
 -- compose five isomorphisms of based functors, whose `whnf` cost exceeds the default budget.
 -- Without it, elaboration reports `(deterministic) timeout at `whnf`` at the declaration header and
 -- inside the `transition_comm` field.  Splitting the field proofs into separate
 -- declarations does not help: each of them alone is already larger than the default
 -- 200000-heartbeat budget.
+set_option maxHeartbeats 1600000 in
 /-- Morphisms from the restriction of the functor represented by `R` to a category
 cofibered in groupoids are canonically equivalent to formal objects over `R`. -/
 @[stacks 06SK]
@@ -81,11 +81,10 @@ public noncomputable def representableMorphismFormalObjectEquivalence
     (formalObjectProjection_isCofiberedInGroupoids p hp) R
   let E := (C.symm.trans H.equiv).trans V
   let levelIsoData : ∀ (φ : BasedFunctor
-      (BasedCategory.ofFunctor (Functor.Elements.π (restrictedCoyoneda R)))
+      (BasedCategory.ofFunctor (CategoryOfElements.π (restrictedCoyoneda R)))
       (BasedCategory.ofFunctor p)) (n : ℕ),
-      { i : Iso (φ.obj ((restrictedCoyoneda R).elementsMk (AdicTruncation.obj R n)
-          (canonicalQuotientPoint R n)))
-          ((E.functor.obj φ).val.level n) //
+      { i : Iso (φ.obj ⟨AdicTruncation.obj R n, canonicalQuotientPoint R n⟩)
+          ((E.functor.obj φ).1.level n) //
         p.IsHomLift (𝟙 (AdicTruncation.obj R n)) i.hom } := by
     intro φ n
     let ψ := C.inverse.obj φ
@@ -93,13 +92,13 @@ public noncomputable def representableMorphismFormalObjectEquivalence
     let X : (coyoneda.obj (Opposite.op R)).Elements := representedIdentityElement R
     let Xb : (BasedCategory.ofFunctor (representedProjection R)).obj := X
     let qpt : (restrictedCoyoneda R).Elements :=
-      (restrictedCoyoneda R).elementsMk (AdicTruncation.obj R n) (canonicalQuotientPoint R n)
+      ⟨AdicTruncation.obj R n, canonicalQuotientPoint R n⟩
     let qptb : (BasedCategory.ofFunctor
-        (Functor.Elements.π (restrictedCoyoneda R))).obj := qpt
+        (CategoryOfElements.π (restrictedCoyoneda R))).obj := qpt
     let qptR : (BasedCategory.ofFunctor
         (Restriction.projection (p := representedProjection R))).obj :=
       (restrictedRepresentableInclusion R).obj qpt
-    change { i : Iso (φ.obj qptb) ((E.functor.obj φ).val.level n) //
+    change { i : Iso (φ.obj qptb) ((E.functor.obj φ).1.level n) //
       p.IsHomLift (𝟙 (AdicTruncation.obj R n)) i.hom }
     have hlevel :
         (((unitBasedFunctor (representedProjection R) hq).comp
@@ -109,12 +108,12 @@ public noncomputable def representableMorphismFormalObjectEquivalence
         ((completionUnit (representedProjection R) hq).functor.obj X)).level n = _
       rw [completionMap_obj_level]
       rw [(completionUnit (representedProjection R) hq).level X n]
-    have htarget : (E.functor.obj φ).val.level n = ψ.obj (P.level X n) := by
-      change (V.functor.obj (H.equiv.functor.obj ψ)).val.level n = _
+    have htarget : (E.functor.obj φ).1.level n = ψ.obj (P.level X n) := by
+      change (V.functor.obj (H.equiv.functor.obj ψ)).1.level n = _
       rw [H.forward ψ]
       change ((evaluation (q := FormalObject.projection (p := p)) R).obj
         ((unitBasedFunctor (representedProjection R) hq).comp
-          (completionMap ψ))).val.level n = _
+          (completionMap ψ))).1.level n = _
       change (((unitBasedFunctor (representedProjection R) hq).comp
         (completionMap ψ)).obj Xb).level n = _
       exact hlevel
@@ -155,7 +154,7 @@ public noncomputable def representableMorphismFormalObjectEquivalence
     have h2raw' : p.IsHomLift (𝟙 (P.level X n).base) (ψ.map hrest.hom) := h2raw
     have hbase : (P.level X n).base = AdicTruncation.obj R n := by
       simpa [representedRestrictionInverse] using congrArg
-        (fun z : (restrictedCoyoneda R).Elements => z.obj) hpt
+        (fun z : (restrictedCoyoneda R).Elements => z.1) hpt
     have hfunbase : p.obj ((C.functor.obj ψ).obj qptb) = AdicTruncation.obj R n := by
       rw [heqFun]
       calc
@@ -251,19 +250,18 @@ public noncomputable def representableMorphismFormalObjectEquivalence
     exact hcompFinal
   let mapCommProof :
       ∀ {φ ψ : BasedFunctor
-        (BasedCategory.ofFunctor (Functor.Elements.π (restrictedCoyoneda R)))
+        (BasedCategory.ofFunctor (CategoryOfElements.π (restrictedCoyoneda R)))
         (BasedCategory.ofFunctor p)} (t : φ ⟶ ψ) (n : ℕ),
-        t.toNatTrans.app ((restrictedCoyoneda R).elementsMk (AdicTruncation.obj R n)
-          (canonicalQuotientPoint R n)) ≫
+        t.toNatTrans.app ⟨AdicTruncation.obj R n, canonicalQuotientPoint R n⟩ ≫
             (levelIsoData ψ n).val.hom =
-          (levelIsoData φ n).val.hom ≫ ((E.functor.map t).val).app n := fun {φ ψ} t n => by
+          (levelIsoData φ n).val.hom ≫ ((E.functor.map t).1).app n := fun {φ ψ} t n => by
       let ψ₁ := C.inverse.obj φ
       let ψ₂ := C.inverse.obj ψ
       let s := C.inverse.map t
       let qpt : (restrictedCoyoneda R).Elements :=
-        (restrictedCoyoneda R).elementsMk (AdicTruncation.obj R n) (canonicalQuotientPoint R n)
+        ⟨AdicTruncation.obj R n, canonicalQuotientPoint R n⟩
       let qptb : (BasedCategory.ofFunctor
-          (Functor.Elements.π (restrictedCoyoneda R))).obj := qpt
+          (CategoryOfElements.π (restrictedCoyoneda R))).obj := qpt
       let P := adicPushforwardChoice (representedProjection R) hq
       let U := completionUnit (representedProjection R) hq
       let Z₁ : FormalObject p := (E.functor.obj φ).val
@@ -287,42 +285,42 @@ public noncomputable def representableMorphismFormalObjectEquivalence
           basedPrecompositionEquivalence, qptR]
         rfl
       have htarget₁ : Z₁.level n = ψ₁.obj (P.level X n) := by
-        change (V.functor.obj (H.equiv.functor.obj ψ₁)).val.level n = _
+        change (V.functor.obj (H.equiv.functor.obj ψ₁)).1.level n = _
         rw [H.forward ψ₁]
         change ((evaluation (q := FormalObject.projection (p := p)) R).obj
           ((unitBasedFunctor (representedProjection R) hq).comp
-            (completionMap ψ₁))).val.level n = _
+            (completionMap ψ₁))).1.level n = _
         change ((completionMap ψ₁).obj
           ((completionUnit (representedProjection R) hq).functor.obj X)).level n = _
         rw [completionMap_obj_level]
         rw [(completionUnit (representedProjection R) hq).level X n]
       have htarget₂ : Z₂.level n = ψ₂.obj (P.level X n) := by
-        change (V.functor.obj (H.equiv.functor.obj ψ₂)).val.level n = _
+        change (V.functor.obj (H.equiv.functor.obj ψ₂)).1.level n = _
         rw [H.forward ψ₂]
         change ((evaluation (q := FormalObject.projection (p := p)) R).obj
           ((unitBasedFunctor (representedProjection R) hq).comp
-            (completionMap ψ₂))).val.level n = _
+            (completionMap ψ₂))).1.level n = _
         change ((completionMap ψ₂).obj
           ((completionUnit (representedProjection R) hq).functor.obj X)).level n = _
         rw [completionMap_obj_level]
         rw [(completionUnit (representedProjection R) hq).level X n]
       have htargetUnit₁ : Z₁.level n =
           ψ₁.obj ((U.functor.obj X).level n) := by
-        change (V.functor.obj (H.equiv.functor.obj ψ₁)).val.level n = _
+        change (V.functor.obj (H.equiv.functor.obj ψ₁)).1.level n = _
         rw [H.forward ψ₁]
         change ((evaluation (q := FormalObject.projection (p := p)) R).obj
           ((unitBasedFunctor (representedProjection R) hq).comp
-            (completionMap ψ₁))).val.level n = _
+            (completionMap ψ₁))).1.level n = _
         change ((completionMap ψ₁).obj
           (U.functor.obj X)).level n = _
         rw [completionMap_obj_level]
       have htargetUnit₂ : Z₂.level n =
           ψ₂.obj ((U.functor.obj X).level n) := by
-        change (V.functor.obj (H.equiv.functor.obj ψ₂)).val.level n = _
+        change (V.functor.obj (H.equiv.functor.obj ψ₂)).1.level n = _
         rw [H.forward ψ₂]
         change ((evaluation (q := FormalObject.projection (p := p)) R).obj
           ((unitBasedFunctor (representedProjection R) hq).comp
-            (completionMap ψ₂))).val.level n = _
+            (completionMap ψ₂))).1.level n = _
         change ((completionMap ψ₂).obj
           (U.functor.obj X)).level n = _
         rw [completionMap_obj_level]
@@ -348,7 +346,7 @@ public noncomputable def representableMorphismFormalObjectEquivalence
         dsimp [levelIsoData, Iso.trans, Iso.symm, eqToIso]
         exact (Category.assoc _ _ _).symm
       have hfm := H.forward_map s X
-      have hEMap : ((E.functor.map t).val).app n =
+      have hEMap : ((E.functor.map t).1).app n =
           ((H.equiv.functor.map s).app Xb).app n := by
         rfl
       have hfmN := congrArg (fun f => f.app n) hfm
@@ -370,7 +368,7 @@ public noncomputable def representableMorphismFormalObjectEquivalence
           ((completionNatTrans s).toNatTrans.app
             (U.functor.obj X)).app n := rfl
       rw [hcompApp, completionNatTrans_app_level] at hfmN
-      have hmapFinalUnit : ((E.functor.map t).val).app n =
+      have hmapFinalUnit : ((E.functor.map t).1).app n =
           eqToHom htargetUnit₁ ≫ s.app ((U.functor.obj X).level n) ≫
             eqToHom htargetUnit₂.symm := by
         rw [hEMap]
@@ -504,7 +502,7 @@ public noncomputable def representableMorphismFormalObjectEquivalence
         have hrightPost := congrArg
           (fun z => (eqToHom htarget₁ ≫ c) ≫ z) hright
         exact hleftPost.trans hrightPost
-      have hmapFinalP : ((E.functor.map t).val).app n =
+      have hmapFinalP : ((E.functor.map t).1).app n =
           eqToHom htarget₁ ≫ s.app (P.level X n) ≫ eqToHom htarget₂.symm := by
         calc
           _ = eqToHom htargetUnit₁ ≫ s.app ((U.functor.obj X).level n) ≫
@@ -550,7 +548,7 @@ public noncomputable def representableMorphismFormalObjectEquivalence
       have hlast :
           ((ciso₁.inv.app qptb ≫ hi₂₁.hom) ≫ s.app (P.level X n)) ≫
               eqToHom htarget₂.symm =
-            (levelIsoData φ n).val.hom ≫ ((E.functor.map t).val).app n := by
+            (levelIsoData φ n).val.hom ≫ ((E.functor.map t).1).app n := by
         have hcancel : eqToHom htarget₁.symm ≫ eqToHom htarget₁ = 𝟙 _ := by
           calc
             _ = eqToHom (htarget₁.symm.trans htarget₁) := eqToHom_trans _ _
@@ -574,10 +572,10 @@ public noncomputable def representableMorphismFormalObjectEquivalence
           _ = a ≫ (d ≫ (e ≫ (b ≫ c))) :=
             congrArg (fun z => a ≫ z) (Category.assoc d e (b ≫ c))
           _ = (a ≫ d) ≫ (e ≫ (b ≫ c)) := (Category.assoc _ _ _).symm
-          _ = (a ≫ d) ≫ ((E.functor.map t).val).app n :=
+          _ = (a ≫ d) ≫ ((E.functor.map t).1).app n :=
             congrArg (fun z => (a ≫ d) ≫ z) hmapFinalP.symm
-          _ = (levelIsoData φ n).val.hom ≫ ((E.functor.map t).val).app n :=
-            congrArg (fun z => z ≫ ((E.functor.map t).val).app n) hHomOne.symm
+          _ = (levelIsoData φ n).val.hom ≫ ((E.functor.map t).1).app n :=
+            congrArg (fun z => z ≫ ((E.functor.map t).1).app n) hHomOne.symm
       have hnat : t.app qptb ≫ ciso₂.inv.app qptb =
           ciso₁.inv.app qptb ≫ (C.functor.map s).app qptb := by
         exact congrArg (fun α => α.app qptb) (C.counitIso.inv.naturality t)
@@ -602,7 +600,7 @@ public noncomputable def representableMorphismFormalObjectEquivalence
         _ = ((ciso₁.inv.app qptb ≫ hi₂₁.hom) ≫ s.app (P.level X n)) ≫
             eqToHom htarget₂.symm :=
           congrArg (fun z => z ≫ eqToHom htarget₂.symm) hJ'
-        _ = (levelIsoData φ n).val.hom ≫ ((E.functor.map t).val).app n := hlast
+        _ = (levelIsoData φ n).val.hom ≫ ((E.functor.map t).1).app n := hlast
   refine {
     quotientPoint := canonicalQuotientPoint R
     quotientPoint_hom := canonicalQuotientPoint_hom R
@@ -622,9 +620,9 @@ public noncomputable def representableMorphismFormalObjectEquivalence
         (p := representedProjection R) ⥤ F := ψ.toFunctor
     let X : (coyoneda.obj (Opposite.op R)).Elements := representedIdentityElement R
     let qpt (m : ℕ) : (restrictedCoyoneda R).Elements :=
-      (restrictedCoyoneda R).elementsMk (AdicTruncation.obj R m) (canonicalQuotientPoint R m)
+      ⟨AdicTruncation.obj R m, canonicalQuotientPoint R m⟩
     let qptb (m : ℕ) : (BasedCategory.ofFunctor
-        (Functor.Elements.π (restrictedCoyoneda R))).obj := qpt m
+        (CategoryOfElements.π (restrictedCoyoneda R))).obj := qpt m
     let PlevelB (m : ℕ) : (BasedCategory.ofFunctor
         (Restriction.projection (p := representedProjection R))).obj :=
       P.level X m
@@ -647,7 +645,7 @@ public noncomputable def representableMorphismFormalObjectEquivalence
         (representedRestrictionBasedEquivalence R).counitIso).app (PlevelB m)
     have hrestEq (m : ℕ) : hrest m = representedRestrictionCounitIso R (P.level X m) := by
       rfl
-    let qtrans := Functor.Elements.homMk (x := qpt (n + 1)) (y := qpt n)
+    let qtrans := CategoryOfElements.homMk (qpt (n + 1)) (qpt n)
       (AdicTruncation.transition R n) (canonicalQuotientPoint_transition R n)
     let qtransb : qptb (n + 1) ⟶ qptb n := qtrans
     let rL := eqToHom (heqR (n + 1)).symm ≫
@@ -670,22 +668,22 @@ public noncomputable def representableMorphismFormalObjectEquivalence
       have hbaseX : L.base =
           (AdicTruncation.functor (n + 1)).obj ((representedProjection R).obj X) :=
         artinianToComplete_obj_injective hcomplete
-      have hincl : (P.inclusion X (n + 1)).hom = L.obj.val := by
-        have h := (P.inclusion X (n + 1)).map_val
-        change X.val ≫ (P.inclusion X (n + 1)).hom = L.obj.val at h
+      have hincl : (P.inclusion X (n + 1)).val = L.obj.2 := by
+        have h := (P.inclusion X (n + 1)).property
+        change X.2 ≫ (P.inclusion X (n + 1)).val = L.obj.2 at h
         simpa [X, representedIdentityElement] using h
       have hfac := IsHomLift.fac' (representedProjection R) (P.baseMap X (n + 1))
         (P.inclusion X (n + 1))
-      have hfac' : (P.inclusion X (n + 1)).hom =
+      have hfac' : (P.inclusion X (n + 1)).val =
           P.baseMap X (n + 1) ≫ eqToHom hc.symm := by
-        simpa [representedProjection, Functor.Elements.π] using hfac
+        simpa [representedProjection, CategoryOfElements.π] using hfac
       have hcast : eqToHom hc.symm ≫ eqToHom L.obj_eq ≫
           artinianToComplete.map (eqToHom hbaseX) = 𝟙 _ := by
         simp [eqToHom_map]
-      have hpoint : L.obj.val ≫ eqToHom L.obj_eq ≫
+      have hpoint : L.obj.2 ≫ eqToHom L.obj_eq ≫
           artinianToComplete.map (eqToHom hbaseX) = P.baseMap X (n + 1) := by
         calc
-          _ = (P.inclusion X (n + 1)).hom ≫ eqToHom L.obj_eq ≫
+          _ = (P.inclusion X (n + 1)).val ≫ eqToHom L.obj_eq ≫
               artinianToComplete.map (eqToHom hbaseX) :=
             congrArg (fun f => f ≫ eqToHom L.obj_eq ≫
               artinianToComplete.map (eqToHom hbaseX)) hincl.symm
@@ -697,7 +695,7 @@ public noncomputable def representableMorphismFormalObjectEquivalence
               artinianToComplete.map (eqToHom hbaseX)) := by
             simp [Category.assoc]
           _ = P.baseMap X (n + 1) := by rw [hcast]; exact Category.comp_id _
-      have hsurj : Function.Surjective ((P.level X (n + 1)).obj.val).hom := by
+      have hsurj : Function.Surjective ((P.level X (n + 1)).obj.2).hom := by
         intro y
         let e := eqToHom L.obj_eq ≫
           artinianToComplete.map (eqToHom hbaseX)
@@ -712,22 +710,22 @@ public noncomputable def representableMorphismFormalObjectEquivalence
         refine ⟨x, ?_⟩
         apply hinj
         have hh := congrArg (fun f => f.hom x) hpoint
-        change e.hom ((P.level X (n + 1)).obj.val.hom x) =
+        change e.hom ((P.level X (n + 1)).obj.2.hom x) =
           (P.baseMap X (n + 1)).hom x at hh
         calc
-          e.hom ((P.level X (n + 1)).obj.val.hom x) =
+          e.hom ((P.level X (n + 1)).obj.2.hom x) =
               (P.baseMap X (n + 1)).hom x := hh
           _ = e.hom y := by rw [P.baseMap_hom]; exact hx
-      have hcomp : (P.level X (n + 1)).obj.val ≫ g.obj.hom =
-          (P.level X (n + 1)).obj.val ≫ ut.obj.hom := by
-        have hg' := g.obj.map_val
-        have hut' := ut.obj.map_val
-        change (P.level X (n + 1)).obj.val ≫ g.obj.hom =
-          (P.level X n).obj.val at hg'
-        change (P.level X (n + 1)).obj.val ≫ ut.obj.hom =
-          (P.level X n).obj.val at hut'
+      have hcomp : (P.level X (n + 1)).obj.2 ≫ g.obj.val =
+          (P.level X (n + 1)).obj.2 ≫ ut.obj.val := by
+        have hg' := g.obj.property
+        have hut' := ut.obj.property
+        change (P.level X (n + 1)).obj.2 ≫ g.obj.val =
+          (P.level X n).obj.2 at hg'
+        change (P.level X (n + 1)).obj.2 ≫ ut.obj.val =
+          (P.level X n).obj.2 at hut'
         exact hg'.trans hut'.symm
-      have hval : g.obj.hom = ut.obj.hom := by
+      have hval : g.obj.val = ut.obj.val := by
         apply CompleteLocalAlgCat.Hom.ext
         apply AlgHom.ext
         intro y
@@ -741,14 +739,14 @@ public noncomputable def representableMorphismFormalObjectEquivalence
         have hgcomm := g.comm
         have hutcomm := ut.comm
         change eqToHom (P.level X (n + 1)).obj_eq ≫
-            artinianToComplete.map g.base = g.obj.hom ≫
+            artinianToComplete.map g.base = g.obj.val ≫
               eqToHom (P.level X n).obj_eq at hgcomm
         change eqToHom (P.level X (n + 1)).obj_eq ≫
-            artinianToComplete.map ut.base = ut.obj.hom ≫
+            artinianToComplete.map ut.base = ut.obj.val ≫
               eqToHom (P.level X n).obj_eq at hutcomm
         calc
-          _ = g.obj.hom ≫ eqToHom (P.level X n).obj_eq := hgcomm
-          _ = ut.obj.hom ≫ eqToHom (P.level X n).obj_eq := by rw [hval]
+          _ = g.obj.val ≫ eqToHom (P.level X n).obj_eq := hgcomm
+          _ = ut.obj.val ≫ eqToHom (P.level X n).obj_eq := by rw [hval]
           _ = _ := hutcomm.symm
       have hmap : artinianToComplete.map g.base =
           artinianToComplete.map ut.base := by
@@ -767,15 +765,15 @@ public noncomputable def representableMorphismFormalObjectEquivalence
         have hh := congrArg (fun f => f.hom x) hmap
         simpa [artinianToComplete] using hh
       exact Restriction.Hom.ext
-        (Functor.Elements.hom_ext hval) hbase
-    let Z : FormalObject p := (E.functor.obj φ).val
+        (CategoryOfElements.ext (coyoneda.obj (Opposite.op R)) g.obj ut.obj hval) hbase
+    let Z : FormalObject p := (E.functor.obj φ).1
     have htarget (m : ℕ) : Z.level m =
         ψF.obj (P.level X m) := by
-      change (V.functor.obj (H.equiv.functor.obj ψ)).val.level m = _
+      change (V.functor.obj (H.equiv.functor.obj ψ)).1.level m = _
       rw [H.forward ψ]
       change ((evaluation (q := FormalObject.projection (p := p)) R).obj
         ((unitBasedFunctor (representedProjection R) hq).comp
-          (completionMap ψ))).val.level m = _
+          (completionMap ψ))).1.level m = _
       change (((unitBasedFunctor (representedProjection R) hq).comp
         (completionMap ψ)).obj X).level m = _
       change ((completionMap ψ).obj
@@ -790,7 +788,7 @@ public noncomputable def representableMorphismFormalObjectEquivalence
     have hFormal :
         T = Z := by
       change (completionMap ψ).toFunctor.obj Y =
-        (V.functor.obj (H.equiv.functor.obj ψ)).val
+        (V.functor.obj (H.equiv.functor.obj ψ)).1
       rw [H.forward ψ]
       rfl
     have htargetU (m : ℕ) : Z.level m =
@@ -1085,7 +1083,7 @@ public noncomputable def representableMorphismFormalObjectEquivalence
       simpa only [qtransb] using hbridge
     dsimp only [Iso.trans, Iso.symm, eqToIso] at ⊢
     rw [← hrestEq n, ← hrestEq (n + 1)]
-    have hT'' : (E.functor.obj φ).val.transition n =
+    have hT'' : (E.functor.obj φ).1.transition n =
         eqToHom (htarget (n + 1)) ≫ ψ.map ut ≫ eqToHom (htarget n).symm := by
       simpa only [Z, ψF] using hT'
     rw [hT'']

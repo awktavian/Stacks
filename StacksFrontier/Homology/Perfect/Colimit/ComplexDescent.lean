@@ -88,7 +88,7 @@ private theorem matrix_presentation_eventually
     {I : Type uI} [Category.{uI} I] [IsFiltered I]
     (R : I ⥤ CommRingCat.{uR}) [PreservesColimit R (forget CommRingCat)]
     (c : Cocone R) (hc : IsColimit c)
-    {n α β : Type uA} [Fintype n] [DecidableEq n] [Finite β]
+    {n α β : Type uA} [Fintype n] [DecidableEq n] [Fintype β]
     (i : I) (M : α → Matrix n n (R.obj i))
     (lhs rhs : β → MatrixExpr α)
     (h : ∀ b, (lhs b).eval (fun a => (M a).map (c.ι.app i).hom) =
@@ -121,7 +121,7 @@ private theorem matrix_presentation_stage_exists
     {I : Type uI} [Category.{uI} I] [IsFiltered I]
     (R : I ⥤ CommRingCat.{uR}) [PreservesColimit R (forget CommRingCat)]
     (c : Cocone R) (hc : IsColimit c)
-    {n α β : Type uA} [Fintype n] [DecidableEq n] [Finite α] [Finite β]
+    {n α β : Type uA} [Fintype n] [DecidableEq n] [Fintype α] [Fintype β]
     (M : α → Matrix n n c.pt) (lhs rhs : β → MatrixExpr α)
     (h : ∀ b, (lhs b).eval M = (rhs b).eval M) :
     ∃ (j : I) (N : α → Matrix n n (R.obj j)),
@@ -182,7 +182,7 @@ private theorem uniform_projective_differentials_stage_exists
     {I : Type uI} [Category.{uI} I] [IsFiltered I]
     (R : I ⥤ CommRingCat.{uR}) [PreservesColimit R (forget CommRingCat)]
     (c : Cocone R) (hc : IsColimit c)
-    {α n : Type uA} [Finite α] [Fintype n]
+    {α n : Type uA} [Fintype α] [Fintype n] [DecidableEq n]
     (next : α → α) (E D : α → Matrix n n c.pt)
     (hE : ∀ a, E a * E a = E a)
     (hleft : ∀ a, E (next a) * D a = D a)
@@ -195,7 +195,6 @@ private theorem uniform_projective_differentials_stage_exists
       (∀ a, D' (next a) * D' a = 0) ∧
       (∀ a, (E' a).map (c.ι.app j).hom = E a) ∧
       (∀ a, (D' a).map (c.ι.app j).hom = D a) := by
-  classical
   obtain ⟨j, N, hN, hmap⟩ := matrix_presentation_stage_exists R c hc (Sum.elim E D)
     (differentialRelLhs next) differentialRelRhs
     ((differentialRel_iff next _).2 ⟨hE, hleft, hright, hsquare⟩)
@@ -210,7 +209,7 @@ private theorem uniform_projective_differentials_eventually
     {I : Type uI} [Category.{uI} I] [IsFiltered I]
     (R : I ⥤ CommRingCat.{uR}) [PreservesColimit R (forget CommRingCat)]
     (c : Cocone R) (hc : IsColimit c)
-    {α n : Type uA} [Finite α] [Fintype n]
+    {α n : Type uA} [Fintype α] [Fintype n] [DecidableEq n]
     (i : I) (next : α → α) (E D : α → Matrix n n (R.obj i))
     (hE : ∀ a, (E a).map (c.ι.app i).hom * (E a).map (c.ι.app i).hom =
       (E a).map (c.ι.app i).hom)
@@ -228,7 +227,6 @@ private theorem uniform_projective_differentials_eventually
       (∀ a, (D a).map (R.map f).hom * (E a).map (R.map f).hom =
         (D a).map (R.map f).hom) ∧
       (∀ a, (D (next a)).map (R.map f).hom * (D a).map (R.map f).hom = 0) := by
-  classical
   obtain ⟨j, f, hf⟩ := matrix_presentation_eventually R c hc i (Sum.elim E D)
     (differentialRelLhs next) differentialRelRhs
     ((differentialRel_iff next _).2 ⟨hE, hleft, hright, hsquare⟩)
@@ -252,8 +250,8 @@ private noncomputable def idempotentDifferential
   have hv : v.comp u = u := toLin'_comp_of_mul_eq (hleft a)
   refine (u.comp (Matrix.toLin' (E a)).range.subtype).codRestrict v.range ?_
   intro x
-  refine ⟨u x.val, ?_⟩
-  change v (u x.val) = u x.val
+  refine ⟨u x.1, ?_⟩
+  change v (u x.1) = u x.1
   rw [← LinearMap.comp_apply, hv]
 
 /-- Matrix square-zero equations imply that the induced maps between projective summands
@@ -269,9 +267,9 @@ private theorem idempotentDifferential_comp_zero
   apply LinearMap.ext
   intro x
   apply Subtype.ext
-  change Matrix.toLin' (D (next a)) (Matrix.toLin' (D a) x.val) = 0
+  show Matrix.toLin' (D (next a)) (Matrix.toLin' (D a) x.1) = 0
   have h := toLin'_comp_of_mul_eq (hsquare a)
-  simpa using DFunLike.congr_fun h x.val
+  simpa using DFunLike.congr_fun h x.1
 
 /-- A sequence of idempotent matrices and compatible square-zero matrices defines a
 cochain complex of their image modules. -/
@@ -302,7 +300,7 @@ private theorem idempotentComplex_finite_projective
     (toLin'_comp_of_mul_eq (hE i))
   have := hf
   have := hp
-  change Module.Finite A (ULift.{uM} (Matrix.toLin' (E i)).range) ∧
+  show Module.Finite A (ULift.{uM} (Matrix.toLin' (E i)).range) ∧
     Module.Projective A (ULift.{uM} (Matrix.toLin' (E i)).range)
   constructor <;> infer_instance
 
@@ -346,7 +344,7 @@ private theorem finite_projective_family_retract
   intro i
   apply LinearMap.ext
   intro x
-  change (f (g (Pi.single i x))) i = x
+  show (f (g (Pi.single i x))) i = x
   rw [← LinearMap.comp_apply f g, hfg]
   simp
 
@@ -371,7 +369,7 @@ private theorem bounded_projective_retract
   refine ⟨n, f', g', ?_, fun i hi => by simp only [f', g', dite_eq_right hi, and_self]⟩
   intro i
   by_cases hi : i ∈ Finset.Icc a b
-  · simpa only [f', g', dite_eq_left hi] using hfg ⟨i, hi⟩
+  · simpa only [f', g', dif_pos hi] using hfg ⟨i, hi⟩
   · have hz : IsZero (P.X i) := by
       simp only [Finset.mem_Icc, not_and_or, not_le] at hi
       rcases hi with hi | hi
@@ -408,7 +406,7 @@ private theorem projective_retract_matrices
     intro x
     simp only [LinearMap.comp_apply, hfg_apply, LinearMap.zero_apply]
     have hd : (P.d (i + 1) (i + 1 + 1)).hom ((P.d i (i + 1)).hom (f i x)) = 0 := by
-      change ((P.d i (i + 1) ≫ P.d (i + 1) (i + 1 + 1)).hom) (f i x) = 0
+      show ((P.d i (i + 1) ≫ P.d (i + 1) (i + 1 + 1)).hom) (f i x) = 0
       rw [P.d_comp_d]
       rfl
     rw [hd, map_zero]
@@ -515,7 +513,7 @@ private theorem split_range_equiv_apply
     {P : Type uM} {M : Type uA} [AddCommGroup P] [Module A P]
     [AddCommGroup M] [Module A M]
     (i : P →ₗ[A] M) (r : M →ₗ[A] P) (h : r.comp i = LinearMap.id) (x : P) :
-    (split_range_equiv i r h x).val = i x := rfl
+    (split_range_equiv i r h x).1 = i x := rfl
 
 /-- A complex whose terms split from one finite free module is isomorphic to its matrix
 image model. -/
@@ -537,7 +535,7 @@ private noncomputable def projective_retract_complex_iso
   let e (i : ℤ) : P.X i ≃ₗ[A] (Matrix.toLin' (E i)).range := by
     exact (split_range_equiv (g i) (f i) (hfg i)).trans
       (LinearEquiv.ofEq _ _ (congrArg LinearMap.range (Matrix.toLin'_toMatrix' _).symm))
-  have he (i : ℤ) (x : P.X i) : (e i x).val = g i x := rfl
+  have he (i : ℤ) (x : P.X i) : (e i x).1 = g i x := rfl
   refine HomologicalComplex.Hom.isoOfComponents
     (fun i => ((e i).trans ULift.moduleEquiv.symm).toModuleIso) ?_
   intro i j hij
@@ -549,7 +547,7 @@ private noncomputable def projective_retract_complex_iso
   apply Subtype.ext
   dsimp only [idempotentComplex, Functor.mapHomologicalComplex_obj_d]
   rw [CochainComplex.of_d]
-  change Matrix.toLin' (D i) (e i x).val = (e (i + 1) ((P.d i (i + 1)).hom x)).val
+  change Matrix.toLin' (D i) (e i x).1 = (e (i + 1) ((P.d i (i + 1)).hom x)).1
   rw [he, he]
   simp only [D, Matrix.toLin'_toMatrix', LinearMap.comp_apply]
   rw [← LinearMap.comp_apply (f i) (g i) x, hfg]
@@ -563,7 +561,7 @@ private theorem idempotent_range_baseChange_equiv_apply
     (e : (Fin n → A) →ₗ[A] (Fin n → A)) (he : e.comp e = e) :
     letI : Algebra A B := f.toAlgebra
     ∀ x : B ⊗[A] e.range,
-      (idempotent_range_baseChange_equiv f n e he x).val =
+      (idempotent_range_baseChange_equiv f n e he x).1 =
         finite_free_baseChange_equiv f n (e.range.subtype.baseChange B x) := by
   let : Algebra A B := f.toAlgebra
   intro x
@@ -583,6 +581,7 @@ private noncomputable def idempotentMatrixRangeBaseChange
       ((LinearEquiv.ofEq _ _ (by rw [LinearMap.toMatrix'_toLin'])).trans
         ULift.moduleEquiv.symm))
 
+set_option backward.isDefEq.respectTransparency false in
 /-- In free coordinates the scalar-extension comparison on an idempotent image has the
 usual tensor formula. -/
 private theorem idempotentMatrixRangeBaseChange_tmul
@@ -590,12 +589,12 @@ private theorem idempotentMatrixRangeBaseChange_tmul
     (f : A →+* B) (n : ℕ) (E : Matrix (Fin n) (Fin n) A) (hE : E * E = E) :
     letI : Algebra A B := f.toAlgebra
     ∀ (b : B) (x : ULift.{uM} (Matrix.toLin' E).range),
-      ((idempotentMatrixRangeBaseChange f n E hE (b ⊗ₜ[A] x)).down).val =
-        fun j => b * f (x.down.val j) := by
+      ((idempotentMatrixRangeBaseChange f n E hE (b ⊗ₜ[A] x)).down).1 =
+        fun j => b * f (x.down.1 j) := by
   let : Algebra A B := f.toAlgebra
   intro b x
-  change (idempotent_range_baseChange_equiv f n (Matrix.toLin' E) (toLin'_comp_of_mul_eq hE)
-    ((LinearEquiv.baseChange A B _ _ ULift.moduleEquiv) (b ⊗ₜ[A] x))).val = _
+  show (idempotent_range_baseChange_equiv f n (Matrix.toLin' E) (toLin'_comp_of_mul_eq hE)
+    ((LinearEquiv.baseChange A B _ _ ULift.moduleEquiv) (b ⊗ₜ[A] x))).1 = _
   rw [idempotent_range_baseChange_equiv_apply]
   ext j
   simp [finite_free_baseChange_equiv, Algebra.smul_def, RingHom.algebraMap_toAlgebra, mul_comm]
@@ -622,7 +621,8 @@ private noncomputable def idempotentComplexBaseChange
   apply LinearMap.ext
   intro z
   change B ⊗[A] ULift.{uM} (Matrix.toLin' (E i)).range at z
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => simp
   | add z w hz hw => simp only [map_add, hz, hw]
   | tmul b x =>
     apply ULift.ext
@@ -630,16 +630,16 @@ private noncomputable def idempotentComplexBaseChange
     dsimp only [idempotentComplex, Functor.mapHomologicalComplex_obj_d]
     rw [CochainComplex.of_d, CochainComplex.of_d]
     change Matrix.toLin' ((D i).map f)
-        ((idempotentMatrixRangeBaseChange f n (E i) (hE i) (b ⊗ₜ[A] x)).down).val =
+        ((idempotentMatrixRangeBaseChange f n (E i) (hE i) (b ⊗ₜ[A] x)).down).1 =
       ((idempotentMatrixRangeBaseChange f n (E (i + 1)) (hE (i + 1))
-        (b ⊗ₜ[A] _)).down).val
+        (b ⊗ₜ[A] _)).down).1
     rw [idempotentMatrixRangeBaseChange_tmul, idempotentMatrixRangeBaseChange_tmul]
-    change (D i).map f *ᵥ (fun j => b * f (x.down.val j)) =
-      fun j => b * f ((D i *ᵥ x.down.val) j)
-    have hvec : (fun j => b * f (x.down.val j)) = b • (f ∘ x.down.val) := rfl
+    change (D i).map f *ᵥ (fun j => b * f (x.down.1 j)) =
+      fun j => b * f ((D i *ᵥ x.down.1) j)
+    have hvec : (fun j => b * f (x.down.1 j)) = b • (f ∘ x.down.1) := rfl
     rw [hvec, Matrix.mulVec_smul]
     ext j
-    change b * ((D i).map f *ᵥ (f ∘ x.down.val)) j = b * f ((D i *ᵥ x.down.val) j)
+    change b * ((D i).map f *ᵥ (f ∘ x.down.1)) j = b * f ((D i *ᵥ x.down.1) j)
     rw [← RingHom.map_mulVec]
 
 /-- A bounded complex of finite projective modules over a filtered colimit descends, with

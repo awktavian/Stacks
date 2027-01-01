@@ -46,7 +46,7 @@ namespace Stacks.EtaleCohomology
 
 attribute [local instance] ModuleCat.hasLimitsOfSize
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (x : GeometricPoint X.1)
   (Λ : Type) [CommRing Λ] [Finite Λ]
 
 /-- The underlying additive equivalence of an isomorphism of finite continuous modules. -/
@@ -65,29 +65,28 @@ equivariant. -/
 theorem finiteTypeContinuousModuleAddEquiv_ρ {G : Type (u + 1)} [Group G] [TopologicalSpace G]
     {P P' : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ G} (e : P ≅ P') (g : G)
     (v : P.obj.obj.obj.V) :
-    finiteTypeContinuousModuleAddEquiv Λ e ((P.obj.obj.obj.ρ g).asHom.hom v) =
-      (P'.obj.obj.obj.ρ g).asHom.hom (finiteTypeContinuousModuleAddEquiv Λ e v) :=
+    finiteTypeContinuousModuleAddEquiv Λ e ((P.obj.obj.obj.ρ g).hom v) =
+      (P'.obj.obj.obj.ρ g).hom (finiteTypeContinuousModuleAddEquiv Λ e v) :=
   ConcreteCategory.congr_hom (e.hom.hom.hom.hom.comm g) v
 
 /-- The finite locally constant abelian sheaf underlying `ℱ_P`, as an object of the source of the
 canonical equivalence of Tag 0DV5 (2). -/
 abbrev lisseSheafAbelian
-    (P : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x)) :
+    (P : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x)) :
     (Stacks.ConstantSheaf.isFiniteLocallyConstantAbelianSheaf.{u, u + 1, u + 1}
-      (SmallEtale.topology B X.obj X.property)).FullSubcategory :=
+      (SmallEtale.topology B X.1 X.2)).FullSubcategory :=
   ((Stacks.ConstantSheaf.finiteLocallyConstantModuleSheafScalarActionEquivalence
-    (SmallEtale.topology B X.obj X.property) Λ).functor.obj
+    (SmallEtale.topology B X.1 X.2) Λ).functor.obj
       ((finiteTypeLocallyConstantModuleSheafBridge B X Λ).inverse.obj
         ((finiteTypeLocallyConstantModuleSheafEquivalence B X x Λ).inverse.obj P))).obj.obj
     (SingleObj.star Λ)
 
 /-- The stalk of the abelian sheaf underlying `ℱ_P` is the underlying group of
 `E(E⁻¹ P)`, `E` the equivalence of Tag 0DV5 (3). -/
-def lisseSheafAbelianStalkAddEquiv {s : GeometricPoint X.obj}
+def lisseSheafAbelianStalkAddEquiv {s : GeometricPoint X.1}
     (t : finiteEtaleFiberFunctor s ≅ finiteEtaleFiberFunctor x)
-    (P : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x)) :
-    (abelianEtaleStalkFunctor.{u, u + 1} B X.obj X.property s).obj (lisseSheafAbelian B X x Λ
-        P).obj ≃+
+    (P : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x)) :
+    (abelianEtaleStalkFunctor.{u, u + 1} B X.1 X.2 s).obj (lisseSheafAbelian B X x Λ P).obj ≃+
       (((finiteTypeLocallyConstantModuleSheafEquivalence B X x Λ).inverse ⋙
         (finiteTypeLocallyConstantModuleSheafEquivalence B X x Λ).functor).obj
           P).obj.obj.obj.V :=
@@ -96,18 +95,17 @@ def lisseSheafAbelianStalkAddEquiv {s : GeometricPoint X.obj}
 
 /-- The identification of the abelian stalk intertwines the map of Tag 04FN along `a` with the
 action of the element of `π₁(X, x̄)` that `t` transports "precompose with `a`" to. -/
-theorem lisseSheafAbelianStalkAddEquiv_geometricPointStalkMap {s : GeometricPoint X.obj}
+theorem lisseSheafAbelianStalkAddEquiv_geometricPointStalkMap {s : GeometricPoint X.1}
     (t : finiteEtaleFiberFunctor s ≅ finiteEtaleFiberFunctor x) (a : GeometricPoint.Hom s s)
-    (σ : EtaleFundamentalGroup X.obj s) (hσ : σ.asIso.hom = finiteEtaleFiberMap a)
-    (P : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x))
-    (z : (abelianEtaleStalkFunctor.{u, u + 1} B X.obj X.property s).obj
-        (lisseSheafAbelian B X x Λ P).obj) :
+    (σ : EtaleFundamentalGroup X.1 s) (hσ : σ.hom = finiteEtaleFiberMap a)
+    (P : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x))
+    (z : (abelianEtaleStalkFunctor.{u, u + 1} B X.1 X.2 s).obj (lisseSheafAbelian B X x Λ P).obj) :
     lisseSheafAbelianStalkAddEquiv B X x Λ t P
-        (((geometricPointStalkMap B X.obj X.property a AddCommGrpCat.{u + 1}).app
+        (((geometricPointStalkMap B X.1 X.2 a AddCommGrpCat.{u + 1}).app
           (lisseSheafAbelian B X x Λ P).obj.obj).hom z) =
       ((((finiteTypeLocallyConstantModuleSheafEquivalence B X x Λ).inverse ⋙
         (finiteTypeLocallyConstantModuleSheafEquivalence B X x Λ).functor).obj
-          P).obj.obj.obj.ρ (etaleFundamentalGroupMulEquiv t σ)).asHom.hom
+          P).obj.obj.obj.ρ (etaleFundamentalGroupMulEquiv t σ)).hom
         (lisseSheafAbelianStalkAddEquiv B X x Λ t P z) :=
   ConcreteCategory.congr_hom
     (geometricPointStalkMap_finiteLocallyConstantAbelianStalkIso B X t a σ hσ
@@ -115,30 +113,28 @@ theorem lisseSheafAbelianStalkAddEquiv_geometricPointStalkMap {s : GeometricPoin
 
 /-- The underlying abelian group of the stalk of `ℱ_P` is the stalk of its underlying abelian
 sheaf. -/
-def lisseSheafForget₂StalkAddEquiv (s : GeometricPoint X.obj)
-    (P : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x)) :
-    (etaleStalkPresheafFunctor B X.obj X.property s (ModuleCat.{u + 1} Λ)).obj
+def lisseSheafForget₂StalkAddEquiv (s : GeometricPoint X.1)
+    (P : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x)) :
+    (etaleStalkPresheafFunctor B X.1 X.2 s (ModuleCat.{u + 1} Λ)).obj
       ((lisseSheaf B X x Λ).obj P).obj ≃+
-      (abelianEtaleStalkFunctor.{u, u + 1} B X.obj X.property s).obj (lisseSheafAbelian B X x Λ
-          P).obj :=
-  (etaleStalkForget₂Iso B X.obj X.property s Λ
-      ((lisseSheaf B X x Λ).obj P)).addCommGroupIsoToAddEquiv
+      (abelianEtaleStalkFunctor.{u, u + 1} B X.1 X.2 s).obj (lisseSheafAbelian B X x Λ P).obj :=
+  (etaleStalkForget₂Iso B X.1 X.2 s Λ ((lisseSheaf B X x Λ).obj P)).addCommGroupIsoToAddEquiv
 
 /-- The identification of the underlying abelian group of the stalk intertwines the maps of
 Tag 04FN. -/
-theorem lisseSheafForget₂StalkAddEquiv_geometricPointStalkMap {s : GeometricPoint X.obj}
+theorem lisseSheafForget₂StalkAddEquiv_geometricPointStalkMap {s : GeometricPoint X.1}
     (a : GeometricPoint.Hom s s)
-    (P : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x))
-    (y : (etaleStalkPresheafFunctor B X.obj X.property s (ModuleCat.{u + 1} Λ)).obj
+    (P : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x))
+    (y : (etaleStalkPresheafFunctor B X.1 X.2 s (ModuleCat.{u + 1} Λ)).obj
       ((lisseSheaf B X x Λ).obj P).obj) :
     lisseSheafForget₂StalkAddEquiv B X x Λ s P
-        (((geometricPointStalkMap B X.obj X.property a (ModuleCat.{u + 1} Λ)).app
+        (((geometricPointStalkMap B X.1 X.2 a (ModuleCat.{u + 1} Λ)).app
             ((lisseSheaf B X x Λ).obj P).obj).hom y) =
-      ((geometricPointStalkMap B X.obj X.property a AddCommGrpCat.{u + 1}).app
+      ((geometricPointStalkMap B X.1 X.2 a AddCommGrpCat.{u + 1}).app
           (lisseSheafAbelian B X x Λ P).obj.obj).hom
         (lisseSheafForget₂StalkAddEquiv B X x Λ s P y) :=
   ConcreteCategory.congr_hom
-    (geometricPointStalkMap_preservesColimitIso B X.obj X.property
+    (geometricPointStalkMap_preservesColimitIso B X.1 X.2
       (forget₂ (ModuleCat.{u + 1} Λ) AddCommGrpCat.{u + 1}) a ((lisseSheaf B X x Λ).obj P).obj) y
 
 /-- A square with an isomorphism on both sides commutes when its inverse square does. -/
@@ -167,10 +163,10 @@ theorem addEquiv_trans_trans_intertwine {M N P R : Type*} {_ : Add M} {_ : Add N
 `s̄` to `x̄`: the stalk of the underlying abelian sheaf is the finite `π₁(X, x̄)`-module attached
 to it by the canonical equivalence of Tag 0DV5 (2), which the counit of Tag 0DV5 (3) identifies
 with `P`. -/
-def lisseSheafStalkAddEquiv {s : GeometricPoint X.obj}
+def lisseSheafStalkAddEquiv {s : GeometricPoint X.1}
     (t : finiteEtaleFiberFunctor s ≅ finiteEtaleFiberFunctor x)
-    (P : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x)) :
-    (etaleStalkPresheafFunctor B X.obj X.property s (ModuleCat.{u + 1} Λ)).obj
+    (P : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x)) :
+    (etaleStalkPresheafFunctor B X.1 X.2 s (ModuleCat.{u + 1} Λ)).obj
       ((lisseSheaf B X x Λ).obj P).obj ≃+ P.obj.obj.obj.V :=
   (lisseSheafForget₂StalkAddEquiv B X x Λ s P).trans
     ((lisseSheafAbelianStalkAddEquiv B X x Λ t P).trans
@@ -180,16 +176,16 @@ def lisseSheafStalkAddEquiv {s : GeometricPoint X.obj}
 /-- **The action of an endomorphism `a` of the geometric point on the stalk of `ℱ_P` is the action
 of an element of `π₁`**: if the automorphism `σ` of the fibre functor at `s̄` is precomposition
 with `a`, it is the action on `P` of the element that the path `t` transports `σ` to. -/
-theorem lisseSheafStalkAddEquiv_geometricPointStalkMap {s : GeometricPoint X.obj}
+theorem lisseSheafStalkAddEquiv_geometricPointStalkMap {s : GeometricPoint X.1}
     (t : finiteEtaleFiberFunctor s ≅ finiteEtaleFiberFunctor x) (a : GeometricPoint.Hom s s)
-    (σ : EtaleFundamentalGroup X.obj s) (hσ : σ.asIso.hom = finiteEtaleFiberMap a)
-    (P : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x))
-    (y : (etaleStalkPresheafFunctor B X.obj X.property s (ModuleCat.{u + 1} Λ)).obj
+    (σ : EtaleFundamentalGroup X.1 s) (hσ : σ.hom = finiteEtaleFiberMap a)
+    (P : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x))
+    (y : (etaleStalkPresheafFunctor B X.1 X.2 s (ModuleCat.{u + 1} Λ)).obj
       ((lisseSheaf B X x Λ).obj P).obj) :
     lisseSheafStalkAddEquiv B X x Λ t P
-        (((geometricPointStalkMap B X.obj X.property a (ModuleCat.{u + 1} Λ)).app
+        (((geometricPointStalkMap B X.1 X.2 a (ModuleCat.{u + 1} Λ)).app
             ((lisseSheaf B X x Λ).obj P).obj).hom y) =
-      (P.obj.obj.obj.ρ (etaleFundamentalGroupMulEquiv t σ)).asHom.hom
+      (P.obj.obj.obj.ρ (etaleFundamentalGroupMulEquiv t σ)).hom
         (lisseSheafStalkAddEquiv B X x Λ t P y) := by
   have s1 := lisseSheafForget₂StalkAddEquiv_geometricPointStalkMap B X x Λ a P y
   have s2 := lisseSheafAbelianStalkAddEquiv_geometricPointStalkMap B X x Λ t a σ hσ P
@@ -203,7 +199,7 @@ theorem lisseSheafStalkAddEquiv_geometricPointStalkMap {s : GeometricPoint X.obj
     (lisseSheafAbelianStalkAddEquiv B X x Λ t P)
     (finiteTypeContinuousModuleAddEquiv Λ
       ((finiteTypeLocallyConstantModuleSheafEquivalence B X x Λ).counitIso.app P)) rfl _ _ _
-      (P.obj.obj.obj.ρ (etaleFundamentalGroupMulEquiv t σ)).asHom.hom y s1 s2 s3
+      (P.obj.obj.obj.ρ (etaleFundamentalGroupMulEquiv t σ)).hom y s1 s2 s3
 
 /-! ### Over `ℤ/m`: isomorphisms of modules -/
 
@@ -227,9 +223,9 @@ theorem zmodModuleCatIsoOfAddEquiv_comm {M N : ModuleCat.{u + 1} (ZMod m)} (e : 
 /-- **The stalk of `ℱ_P` on Mathlib's small étale site is `P`**, as `ℤ/m`-modules:
 `Stacks.EtaleCohomology.lisseSheafStalkAddEquiv` read through the comparison of the stalk functors
 of the two small étale sites. -/
-def lisseEtaleSheafFiberIso {s : GeometricPoint X.obj}
+def lisseEtaleSheafFiberIso {s : GeometricPoint X.1}
     (t : finiteEtaleFiberFunctor s ≅ finiteEtaleFiberFunctor x)
-    (P : FiniteTypeContinuousModule.{0, u + 1, u + 1} (ZMod m) (EtaleFundamentalGroup X.obj x)) :
+    (P : FiniteTypeContinuousModule.{0, u + 1, u + 1} (ZMod m) (EtaleFundamentalGroup X.1 x)) :
     (Scheme.pointSmallEtale s.hom).sheafFiber.obj ((lisseEtaleSheaf B X x (ZMod m)).obj P) ≅
       P.obj.obj.obj.V :=
   (sheafEquivCompSheafFiberIso.{u, u + 1, 0} B X (ZMod m) s).app ((lisseSheaf B X x (ZMod m)).obj
@@ -240,27 +236,27 @@ def lisseEtaleSheafFiberIso {s : GeometricPoint X.obj}
 small étale site is the action of an element of `π₁`**: if the automorphism `σ` of the fibre
 functor at `s̄` is precomposition with `a`, it is the action on `P` of the element that the path
 `t` transports `σ` to. -/
-theorem sheafFiber_comp_lisseEtaleSheafFiberIso_hom {s : GeometricPoint X.obj}
+theorem sheafFiber_comp_lisseEtaleSheafFiberIso_hom {s : GeometricPoint X.1}
     (t : finiteEtaleFiberFunctor s ≅ finiteEtaleFiberFunctor x) (a : GeometricPoint.Hom s s)
-    (σ : EtaleFundamentalGroup X.obj s) (hσ : σ.asIso.hom = finiteEtaleFiberMap a)
-    (P : FiniteTypeContinuousModule.{0, u + 1, u + 1} (ZMod m) (EtaleFundamentalGroup X.obj x)) :
-    (GrothendieckTopology.Point.Hom.sheafFiber (smallEtalePointHom X.obj a)).app
+    (σ : EtaleFundamentalGroup X.1 s) (hσ : σ.hom = finiteEtaleFiberMap a)
+    (P : FiniteTypeContinuousModule.{0, u + 1, u + 1} (ZMod m) (EtaleFundamentalGroup X.1 x)) :
+    (GrothendieckTopology.Point.Hom.sheafFiber (smallEtalePointHom X.1 a)).app
         ((lisseEtaleSheaf B X x (ZMod m)).obj P) ≫ (lisseEtaleSheafFiberIso B X x m t P).hom =
       (lisseEtaleSheafFiberIso B X x m t P).hom ≫
-        (P.obj.obj.obj.ρ (etaleFundamentalGroupMulEquiv t σ)).asHom := by
+        P.obj.obj.obj.ρ (etaleFundamentalGroupMulEquiv t σ) := by
   have hnat := congrArg (fun α => α.app ((lisseSheaf B X x (ZMod m)).obj P))
     (sheafEquivCompSheafFiberIso_inv_naturality.{u, u + 1, 0} B X (ZMod m) a)
   have hsq := moduleCat_iso_hom_comm_of_inv_comm
     ((sheafEquivCompSheafFiberIso.{u, u + 1, 0} B X (ZMod m) s).app
       ((lisseSheaf B X x (ZMod m)).obj P))
-    ((GrothendieckTopology.Point.Hom.sheafFiber (smallEtalePointHom X.obj a)).app
+    ((GrothendieckTopology.Point.Hom.sheafFiber (smallEtalePointHom X.1 a)).app
       ((lisseEtaleSheaf B X x (ZMod m)).obj P))
-    ((geometricPointStalkMap B X.obj X.property a (ModuleCat.{u + 1} (ZMod m))).app
+    ((geometricPointStalkMap B X.1 X.2 a (ModuleCat.{u + 1} (ZMod m))).app
       ((lisseSheaf B X x (ZMod m)).obj P).obj) hnat
   have h3 := zmodModuleCatIsoOfAddEquiv_comm m (lisseSheafStalkAddEquiv B X x (ZMod m) t P)
-    ((geometricPointStalkMap B X.obj X.property a (ModuleCat.{u + 1} (ZMod m))).app
+    ((geometricPointStalkMap B X.1 X.2 a (ModuleCat.{u + 1} (ZMod m))).app
       ((lisseSheaf B X x (ZMod m)).obj P).obj)
-    (P.obj.obj.obj.ρ (etaleFundamentalGroupMulEquiv t σ)).asHom
+    (P.obj.obj.obj.ρ (etaleFundamentalGroupMulEquiv t σ))
     (lisseSheafStalkAddEquiv_geometricPointStalkMap B X x (ZMod m) t a σ hσ P)
   exact iso_trans_hom_comm _ _ _ _ _ hsq h3
 

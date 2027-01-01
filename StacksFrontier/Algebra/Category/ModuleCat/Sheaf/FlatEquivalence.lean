@@ -100,8 +100,7 @@ are needed and all are supplied here.
 * `Stacks.SheafOfModules.mono_shf_map_tensorRightOf_map_val`: the sheaf-level tensor functor
   `(Stacks.SheafOfModules.Tensor.sheafTensor O).flip.obj F`, whose exactness *is* flatness,
   preserves monomorphisms; its action on a morphism `v` is `shf ∘ tensorRightOf` applied to
-  `v.val`, by definition of `Stacks.SheafOfModules.Tensor.sheafTensor` and the defining equation
-  `Stacks.SheafOfModules.Tensor.sheafification_def` of the sealed sheafification it ends with.
+  `v.val` by definition.
 
 ## Implementation notes
 
@@ -243,10 +242,10 @@ private theorem exists_factorization_of_retraction {A F : Type*} [AddCommGroup A
       (∀ i, s i = ∑ k, B k i • t k) ∧ (∀ k, ∑ i, B k i * d i = 0) := by
   set Qv := Submodule.span R (Set.range fun i ↦ (⟨m i, hm i⟩ : S)) with hQv
   have hψ₀ : ∀ y : S, ψ y ∈ S := fun y ↦
-    Submodule.span_le.mpr (by rintro _ ⟨i, rfl⟩; exact hm i) (hψ y y.property)
+    Submodule.span_le.mpr (by rintro _ ⟨i, rfl⟩; exact hm i) (hψ y y.2)
   set ψ' : S →ₗ[R] S := LinearMap.codRestrict S (ψ ∘ₗ S.subtype) hψ₀ with hψ'
   have hψQ : ∀ y : S, ψ' y ∈ Qv := fun y ↦ by
-    obtain ⟨e, he⟩ := (Submodule.mem_span_range_iff_exists_fun R).1 (hψ y y.property)
+    obtain ⟨e, he⟩ := (Submodule.mem_span_range_iff_exists_fun R).1 (hψ y y.2)
     have : ψ' y = ∑ i, e i • (⟨m i, hm i⟩ : S) := Subtype.ext <| by
       simp only [Submodule.coe_sum, Submodule.coe_smul]; exact he.symm
     exact this ▸ sum_mem fun i _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
@@ -258,7 +257,7 @@ private theorem exists_factorization_of_retraction {A F : Type*} [AddCommGroup A
       | zero => exact map_zero _
       | add z z' hz hz' ihz ihz' => rw [map_add, ihz, ihz']
       | smul r z hz ih => rw [map_smul, ih]
-    exact this q.val q.property
+    exact this q.1 q.2
   obtain ⟨l, B, t, h1, h2⟩ :=
     TensorProduct.vanishesTrivially_of_sum_tmul_eq_zero_of_rTensor_injective R
       (injective_rTensor_of_retraction Qv.subtype (LinearMap.codRestrict Qv ψ' hψQ) hρ) h
@@ -995,31 +994,11 @@ instance isIso_shf_map_tensorRightOf_map_shfUnit
   isIso_sheafification_map_tensorRight_map (O := O.obj) (R := commRingSheafToRingSheaf O)
     (N := F.val) (𝟙 (commRingSheafToRingSheaf O).obj) (shfUnit P)
 
-omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
-/-- The value of the sheaf-level tensor functor
-`(Stacks.SheafOfModules.Tensor.sheafTensor O).flip.obj F` at a morphism `v` is a monomorphism
-exactly when the sealed sheafification `Stacks.SheafOfModules.Tensor.sheafification O` of the
-objectwise tensor product `PresheafOfModules.tensorHom v.val (𝟙 F.val)` is one. The two morphisms
-are equal by definition of `Stacks.SheafOfModules.Tensor.sheafTensor`
-(`Stacks.SheafOfModules.Tensor.sheafTensor_map_app`); the point of the restatement is that on the
-right both endpoints are spelled through the sealed functor too, so that
-`Stacks.SheafOfModules.Tensor.sheafification_def` rewrites the morphism and its endpoints at
-once. -/
-private lemma mono_sheafTensor_flip_obj_map_iff
-    (F : _root_.SheafOfModules.{w} (Tensor.ringSheaf O))
-    {M N : _root_.SheafOfModules.{w} (Tensor.ringSheaf O)} (v : M ⟶ N) :
-    Mono (((Tensor.sheafTensor.{u, v, w, w, w} O).flip.obj F).map v) ↔
-      Mono ((Tensor.sheafification O).map
-        (PresheafOfModules.tensorHom (O := O.obj) v.val (𝟙 F.val))) :=
-  Iff.rfl
-
 /-- For a flat `F`, tensoring with `F` and sheafifying preserves monomorphisms *of sheaves* of
 modules. This is flatness used literally: the sheaf-level tensor functor
 `(Stacks.SheafOfModules.Tensor.sheafTensor O).flip.obj F` is exact, hence preserves finite
-limits, hence monomorphisms. Its value at `v` is, by definition, the sealed sheafification
-`Stacks.SheafOfModules.Tensor.sheafification O` of the objectwise tensor product of `v.val` with
-`F.val`, and `Stacks.SheafOfModules.Tensor.sheafification_def` turns this into `shf ∘ tensorRightOf`
-applied to `v.val`. -/
+limits, hence monomorphisms, and its value at `v` is `shf ∘ tensorRightOf` applied to `v.val`
+by definition. -/
 lemma mono_shf_map_tensorRightOf_map_val
     {F : _root_.SheafOfModules.{w} (commRingSheafToRingSheaf O)} (hF : IsFlat F)
     {M N : _root_.SheafOfModules.{w} (commRingSheafToRingSheaf O)} (v : M ⟶ N) [Mono v] :
@@ -1028,11 +1007,8 @@ lemma mono_shf_map_tensorRightOf_map_val
       ((Tensor.sheafTensor.{u, v, w, w, w} O).flip.obj F) := hF.1
   have : ((Tensor.sheafTensor.{u, v, w, w, w} O).flip.obj F).PreservesMonomorphisms :=
     inferInstance
-  have h := (mono_sheafTensor_flip_obj_map_iff F v).1
-    (@Functor.map_mono _ _ _ _ ((Tensor.sheafTensor.{u, v, w, w, w} O).flip.obj F) this
-      _ _ v ‹Mono v›)
-  rw [Tensor.sheafification_def] at h
-  exact h
+  exact @Functor.map_mono _ _ _ _ ((Tensor.sheafTensor.{u, v, w, w, w} O).flip.obj F) this
+    _ _ v ‹Mono v›
 
 /-- For a flat `F`, tensoring with `F` and sheafifying preserves monomorphisms *of presheaves*
 of modules. The other two edges of the naturality square of the sheafification unit are handled

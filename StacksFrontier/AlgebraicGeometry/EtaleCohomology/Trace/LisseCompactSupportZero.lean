@@ -102,17 +102,17 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
 variable [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
   ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.obj S.property)
-    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+    (SmallEtale.topology B S.1 S.property)
+    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 variable [∀ n : ℕ, HasWeakSheafify
-  (SmallEtale.topology B X.obj X.property)
+  (SmallEtale.topology B X.1 X.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-variable [IsNoetherian X.obj] [Fact ℓ.Prime]
+variable [IsNoetherian X.1] [Fact ℓ.Prime]
 
-variable {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶ Spec (.of k))
+variable {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k))
   [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
   (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [Algebra k kbar]
 
@@ -120,9 +120,9 @@ omit [Fintype k] [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] in
 /-- **`H⁰_c(U_k̄, F ⊗ Q_ℓ) = 0`** for an ℓ-adic sheaf `F` with finite type locally constant
 levels on a smooth affine curve over a finite field. -/
 theorem LAdicSheaf.subsingleton_rationalGeometricCompactlySupportedCohomology_zero_of_isAffine
-    [Finite k] [IsCurve k f] [Smooth f] [IsAffine X.obj] [IsAlgClosed kbar] (F : LAdicSheaf B X ℓ)
+    [Finite k] [IsCurve k f] [Smooth f] [IsAffine X.1] [IsAlgClosed kbar] (F : LAdicSheaf B X ℓ)
     (hF : ∀ n, Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant (ZMod (ℓ ^ (n + 1)))
-      (SmallEtale.topology B X.obj X.property) (F.level n)) :
+      (SmallEtale.topology B X.1 X.property) (F.level n)) :
     Subsingleton (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B X ℓ f j kbar F 0) := by
   have : NeZero ℓ := ⟨(Fact.out : ℓ.Prime).ne_zero⟩
   have hlevel (n : ℕ) : IsZero
@@ -150,9 +150,8 @@ theorem isAffine_of_not_isProper_of_irreducibleSpace {X : Scheme.{u}} [Irreducib
   refine
     Stacks.AffineNoProperComponent.isAffine_of_topologicalKrullDim_le_one_of_forall_not_isProper
       k f hdim fun Z _ hP ↦ hf ?_
-  have hZ : Z.val = Set.univ :=
-    Set.eq_univ_of_univ_subset (Z.property.2 (IrreducibleSpace.isIrreducible_univ X)
-        (Set.subset_univ _))
+  have hZ : Z.1 = Set.univ :=
+    Set.eq_univ_of_univ_subset (Z.2.2 (IrreducibleSpace.isIrreducible_univ X) (Set.subset_univ _))
   have : Surjective (Stacks.AffineNoProperComponent.componentIdealSheafData Z).subschemeι := by
     rw [surjective_iff, ← Set.range_eq_univ,
       Stacks.AffineNoProperComponent.range_subschemeι_componentIdealSheafData, hZ]
@@ -173,25 +172,24 @@ omit [Fintype k] in
 and any compactification of `U`. -/
 theorem
     LAdicSheaf.subsingleton_rationalGeometricCompactlySupportedCohomology_zero_representationSheaf
-    [Finite k] [ConnectedSpace X.obj] [SmoothOfRelativeDimension 1 f] [IsAffine X.obj]
+    [Finite k] [ConnectedSpace X.1] [SmoothOfRelativeDimension 1 f] [IsAffine X.1]
     [IsAlgClosure k kbar]
-    (x : GeometricPoint X.obj) {r : ℕ} (τ : EtaleFundamentalGroup X.obj x →* GL (Fin r) ℚ_[ℓ])
+    (x : GeometricPoint X.1) {r : ℕ} (τ : EtaleFundamentalGroup X.1 x →* GL (Fin r) ℚ_[ℓ])
     (hτ : Continuous τ) :
     Subsingleton (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B X ℓ f j kbar
       (LAdicSheaf.representationSheaf B X x τ hτ) 0) := by
   have : IsAlgClosed kbar := IsAlgClosure.isAlgClosed k
   have : Smooth f := SmoothOfRelativeDimension.smooth 1 f
-  have : IsIntegral X.obj := isIntegral_of_smoothOfRelativeDimension_one f
+  have : IsIntegral X.1 := isIntegral_of_smoothOfRelativeDimension_one f
   have : IsCurve k f :=
     { topologicalKrullDim_eq_one :=
         topologicalKrullDim_eq_of_smoothOfRelativeDimension_over_field 1 f }
   have : NeZero ℓ := ⟨(Fact.out : ℓ.Prime).ne_zero⟩
-  have := compactSpace_etaleFundamentalGroup X.obj x
+  have := compactSpace_etaleFundamentalGroup X.1 x
   exact LAdicSheaf.subsingleton_rationalGeometricCompactlySupportedCohomology_zero_of_isAffine
     B X ℓ f j kbar _ fun n ↦
       isFiniteTypeLocallyConstant_representationLevelSheaf B X x _ _ _ (n + 1)
 
-omit [Fintype k] in
 /-- **Stacks Project, Tag 03VL, last assertion: if `X` is not projective, then
 `H⁰_c(X_k̄, ℱ_ρ) = 0`.** Here `X` is a smooth geometrically connected curve over the finite field
 `k`, `ρ = τ : π₁(X, x̄) → GL_r(Q_ℓ)` is continuous, `H⁰_c(X_k̄, ℱ_ρ)` is the compactly supported
@@ -201,13 +199,13 @@ hypothesis). A connected smooth curve which is not proper is affine (Tag 0A28). 
 @[stacks 03VL "last assertion: H^0_c(X_kbar, F_rho) = 0 when X is not projective (here: not \
 proper over k)"]
 theorem LAdicSheaf.subsingleton_rationalGeometricCompactlySupportedCohomology_zero_of_not_isProper
-    [Finite k] [ConnectedSpace X.obj] [SmoothOfRelativeDimension 1 f] [IsAlgClosure k kbar]
-    (hf : ¬ IsProper f) (x : GeometricPoint X.obj) {r : ℕ}
-    (τ : EtaleFundamentalGroup X.obj x →* GL (Fin r) ℚ_[ℓ]) (hτ : Continuous τ) :
+    [ConnectedSpace X.1] [SmoothOfRelativeDimension 1 f] [IsAlgClosure k kbar]
+    (hf : ¬ IsProper f) (x : GeometricPoint X.1) {r : ℕ}
+    (τ : EtaleFundamentalGroup X.1 x →* GL (Fin r) ℚ_[ℓ]) (hτ : Continuous τ) :
     Subsingleton (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B X ℓ f j kbar
       (LAdicSheaf.representationSheaf B X x τ hτ) 0) := by
-  have : IsIntegral X.obj := isIntegral_of_smoothOfRelativeDimension_one f
-  have : IsAffine X.obj := isAffine_of_not_isProper_of_irreducibleSpace f
+  have : IsIntegral X.1 := isIntegral_of_smoothOfRelativeDimension_one f
+  have : IsAffine X.1 := isAffine_of_not_isProper_of_irreducibleSpace f
     (topologicalKrullDim_eq_of_smoothOfRelativeDimension_over_field 1 f).le hf
   exact
     LAdicSheaf.subsingleton_rationalGeometricCompactlySupportedCohomology_zero_representationSheaf

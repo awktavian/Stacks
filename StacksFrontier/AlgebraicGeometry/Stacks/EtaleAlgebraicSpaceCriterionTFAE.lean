@@ -101,7 +101,7 @@ theorem hasPropertyOnSomeEtaleSmoothDiagram_snd_of_etaleCover
     (e : algebraicSpaceStack.{u, w} B S hS T hT ⟶
       (twoFibreProductSquareAlgebraicStacks B S hS f g).pt)
     (h : T ⟶ W) (heSurj : IsSurjective B S hS e) (heEt : IsRelativelyEtale B S hS e.hom)
-    (ι : (associatedMap B S hS h).val ≅
+    (ι : (associatedMap B S hS h).1 ≅
       e.hom ≫ (twoFibreProductSquareAlgebraicStacks B S hS f g).snd.hom)
     (hh : Space.IsEtale B S hS h) :
     HasPropertyOnSomeEtaleSmoothDiagram B S hS
@@ -232,7 +232,7 @@ theorem hasEtaleAlgebraicSpaceCoverAfterFppfBaseChange_of_forward
     (StacksRepresentableCFG.EquivalenceOver.refl _)
     (StacksRepresentableCFG.EquivalenceOver.refl _)
     (representingMap_associatedMap B S hS (yoneda.obj W) V hTop)
-  set e : (associatedMap B S hS hTop).val ≅ cc ≫ Jf₀.snd :=
+  set e : (associatedMap B S hS hTop).1 ≅ cc ≫ Jf₀.snd :=
     Bicategory.InducedBicategory.isoMk (BasedNatIso.mkNatIso e₀ he₀)
   have hTopEt : Space.IsEtale B S hS hTop :=
     hf.2 (yoneda.obj W) V hU hV

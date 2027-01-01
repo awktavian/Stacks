@@ -132,24 +132,24 @@ variable (D : CoherentSituation B S hS)
 presentation, flat over the test scheme and its support is a closed subset proper over the test
 scheme.  These are exactly the conditions on the module of an object of `Coh_{X/Y}`. -/
 structure IsCoherentModule (T : SchemesOver D.Y)
-    (F : Modules.{u, u} B S hS (D.space T).obj (D.space T).property) : Prop where
+    (F : Modules.{u, u} B S hS (D.space T).1 (D.space T).2) : Prop where
   /-- It is quasi-coherent (Stacks 03G9). -/
   quasicoherent : F.IsQuasicoherentOnSite
   /-- It is of finite presentation (Stacks 03DL). -/
   finitePresentation : F.IsFinitePresentationOnSite
   /-- It is flat over the test scheme (Stacks 05VV). -/
-  flat : IsFlatOver B S hS (D.space T).property (D.projection T).hom F
+  flat : IsFlatOver B S hS (D.space T).2 (D.projection T).hom F
   /-- Its support is a closed subset proper over the test scheme (Stacks 0CZD). -/
   properSupport : ∃ (hp : IsLocallyOfFiniteType B S hS (D.projection T).hom)
       (hU : IsClosed (D.support T F)),
-      IsProperOver B S hS (D.space T).property
-        ((schemeSpaceFunctor B S hS).obj T.left).property (D.projection T).hom hp (D.support T F) hU
+      IsProperOver B S hS (D.space T).2
+        ((schemeSpaceFunctor B S hS).obj T.left).2 (D.projection T).hom hp (D.support T F) hU
 
 /-- The object of `Coh_{X/Y}` given by a test scheme and a module satisfying the four conditions
 of Stacks 08KB. -/
 @[simps]
 def IsCoherentModule.toObject {T : SchemesOver D.Y}
-    {F : Modules.{u, u} B S hS (D.space T).obj (D.space T).property} (h : D.IsCoherentModule T F) :
+    {F : Modules.{u, u} B S hS (D.space T).1 (D.space T).2} (h : D.IsCoherentModule T F) :
     CoherentObject D :=
   ⟨T, F, h.quasicoherent, h.finitePresentation, h.flat, h.properSupport⟩
 
@@ -188,8 +188,8 @@ abbrev baseChange {T T' : SchemesOver D.base} (h : T ⟶ T') :
 `h : T ⟶ T'` of test schemes and `φ : X_h^* ℱ' ⟶ ℱ`, the morphism
 `Y_h^* π_{T',*} ℱ' ⟶ π_{T,*} X_h^* ℱ' ⟶ π_{T,*} ℱ`. -/
 abbrev pushforwardFibre {T T' : SchemesOver D.base} (h : T ⟶ T')
-    {F : Modules.{u, u} B S hS (D.source.space T).obj (D.source.space T).property}
-    {F' : Modules.{u, u} B S hS (D.source.space T').obj (D.source.space T').property}
+    {F : Modules.{u, u} B S hS (D.source.space T).1 (D.source.space T).2}
+    {F' : Modules.{u, u} B S hS (D.source.space T').1 (D.source.space T').2}
     (φ : (modulePullback B S hS (D.source.relativeMap h)).obj F' ⟶ F) :
     (modulePullback B S hS (D.target.relativeMap h)).obj
         ((modulePushforward B S hS (D.mapAt T')).obj F') ⟶
@@ -202,9 +202,9 @@ the fibre morphism carried by their composite along the comparison of Stacks 03L
 `X_{h ≫ h'}` is the composite of the carried fibre morphisms along the comparison for
 `Y_{h ≫ h'}`. -/
 theorem pushforwardFibre_fibreComp {T T' T'' : SchemesOver D.base} (h : T ⟶ T')
-    (h' : T' ⟶ T'') {F : Modules.{u, u} B S hS (D.source.space T).obj (D.source.space T).property}
-    {F' : Modules.{u, u} B S hS (D.source.space T').obj (D.source.space T').property}
-    {F'' : Modules.{u, u} B S hS (D.source.space T'').obj (D.source.space T'').property}
+    (h' : T' ⟶ T'') {F : Modules.{u, u} B S hS (D.source.space T).1 (D.source.space T).2}
+    {F' : Modules.{u, u} B S hS (D.source.space T').1 (D.source.space T').2}
+    {F'' : Modules.{u, u} B S hS (D.source.space T'').1 (D.source.space T'').2}
     (φ : (modulePullback B S hS (D.source.relativeMap h)).obj F' ⟶ F)
     (ψ : (modulePullback B S hS (D.source.relativeMap h')).obj F'' ⟶ F') :
     D.pushforwardFibre (h ≫ h') (Functor.fibreComp (D.source.compComparison h h') φ ψ) =
@@ -307,7 +307,7 @@ theorem pushforwardHom_id (A : CoherentObject D.source) :
   let e : pushforwardObject H A ⟶ pushforwardObject H A :=
     pushforwardHom H (CoherentHom.id (modulePushforwardCoherence B S hS) A)
   have hidem : e ≫ e = e := by
-    change (pushforwardHom H _).comp (pushforwardHom H _) = pushforwardHom H _
+    show (pushforwardHom H _).comp (pushforwardHom H _) = pushforwardHom H _
     rw [← pushforwardHom_comp, CoherentHom.id_comp]
   have hlift : (D.target.categoryData.projection ⋙
       CostructuredArrow.proj (schemeSpaceFunctor B S hS) D.target.Y).IsHomLift

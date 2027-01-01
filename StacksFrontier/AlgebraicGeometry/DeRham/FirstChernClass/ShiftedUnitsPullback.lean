@@ -66,10 +66,6 @@ morphism builds a motive that is not type-correct.
 * [Stacks Project, Tag 015M](https://stacks.math.columbia.edu/tag/015M)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory Category Limits Opposite TopologicalSpace
@@ -133,7 +129,7 @@ theorem derivedSectionsPullback_eq'
         (Stacks.DerivedIndexing.rightDerivedPlusCompIso (abelianPushforward.{u, u} f.base)
           (sectionsFunctor X.toRingedSpace.carrier ⊤)).inv.app
             (DerivedCategory.Plus.Q.obj K') := by
-  simp only [derivedSectionsPullback_eq, Functor.map_comp, Category.assoc,
+  rw [derivedSectionsPullback_eq, Functor.map_comp, Category.assoc,
     derivedSectionsPushforwardIso_eq]
   rfl
 

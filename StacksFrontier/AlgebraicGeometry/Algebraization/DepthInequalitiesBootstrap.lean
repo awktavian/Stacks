@@ -131,20 +131,20 @@ private theorem idealPowerMultiple_stalk_smul_pow_eq_zero
   let : Algebra Γ(X, (Ua : X.Opens)) (X.presheaf.stalk x) :=
     (X.presheaf.germ (Ua : X.Opens) x hxU').hom.toAlgebra
   let : IsLocalization.AtPrime (X.presheaf.stalk x)
-      (Ua.property.primeIdealOf ⟨x, hxU'⟩).asIdeal :=
-    Ua.property.isLocalization_stalk ⟨x, hxU'⟩
+      (Ua.2.primeIdealOf ⟨x, hxU'⟩).asIdeal :=
+    Ua.2.isLocalization_stalk ⟨x, hxU'⟩
   have hr' : r ∈ (I.ideal Ua).map
       (algebraMap Γ(X, (Ua : X.Opens)) (X.presheaf.stalk x)) := by
     simpa only [RingHom.algebraMap_toAlgebra] using hr
   obtain ⟨⟨⟨rU, hrU⟩, t⟩, hrt⟩ :=
     (IsLocalization.mem_map_algebraMap_iff (S := X.presheaf.stalk x)
-      (Ua.property.primeIdealOf ⟨x, hxU'⟩).asIdeal.primeCompl).mp hr'
+      (Ua.2.primeIdealOf ⟨x, hxU'⟩).asIdeal.primeCompl).mp hr'
   obtain ⟨W, hxW, s, hs⟩ := G.presheaf.exists_germ_eq m
   obtain ⟨_, ⟨W₀, hW₀, rfl⟩, hxW₀, hW₀W⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open hxW W.isOpen
   let W₀a : X.affineOpens := ⟨W₀, hW₀⟩
   obtain ⟨f, g, hfg, hxV⟩ :=
-    exists_basicOpen_le_affine_inter Ua.property W₀a.property x ⟨hxU', hxW₀⟩
+    exists_basicOpen_le_affine_inter Ua.2 W₀a.2 x ⟨hxU', hxW₀⟩
   let V := X.affineBasicOpen f
   have hVU : (V : X.Opens) ≤ Ua := X.basicOpen_le f
   have hVW₀ : (V : X.Opens) ≤ W₀a := hfg.trans_le (X.basicOpen_le g)
@@ -678,7 +678,7 @@ private theorem exists_ringEquiv_adicCompletion_localization
     (AdicCompletion.ofAlgEquiv (J.map (algebraMap R Aq))).toRingEquiv, ?_⟩
   · rw [← he₀]
     exact IsLocalRing.map_ringEquiv_maximalIdeal e₀r.symm
-  · rw [RingEquiv.toRingHom_trans', he₀]
+  · rw [RingEquiv.toRingHom_trans, he₀]
     rfl
 
 /-- **Stacks Project, Tag 0EJ4 (1).** A coherent `I`-adic system on `U` annihilated by a fixed
@@ -701,7 +701,7 @@ public theorem satisfiesDepthInequalities_of_annihilated
       p.asIdeal.comap (algebraMap (S.U.toScheme.presheaf.stalk y)
         (completedLocalRing (idealOnOpen S) y)) := by
     simpa only [completedLocalIdeal, Ideal.map_le_iff_le_comap] using hp
-  obtain ⟨r, hr, hrp⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨r, hr, hrp⟩ := SetLike.not_le_iff_exists.mp hnot
   have hkill (t : formalStalk F y) : r ^ c • t = 0 := by
     apply Concrete.limit_ext (F.obj ⋙ stalkModuleFunctor y)
     intro n

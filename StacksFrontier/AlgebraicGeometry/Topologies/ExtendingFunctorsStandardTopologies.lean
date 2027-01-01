@@ -175,7 +175,7 @@ tested on every object of the subcategory mapping to two members of the covering
 def IsStandardAffineSheafOnSubcategory (τ : CoveringTopology) (P : ObjectProperty (Over S))
     (F : P.FullSubcategoryᵒᵖ ⥤ Type w) : Prop :=
   ∀ {ι : Type v} (V : P.FullSubcategory) (hV : IsAffine V.obj.left) (U : S.affineOpens)
-    (g : V.obj.left ⟶ U.val.toScheme) (_ : g ≫ U.val.ι = V.obj.hom) (_ : FinitePresentation g)
+    (g : V.obj.left ⟶ U.1.toScheme) (_ : g ≫ U.1.ι = V.obj.hom) (_ : FinitePresentation g)
     (W : ι → P.FullSubcategory) (f : ∀ i, W i ⟶ V),
     @IsStandardCovering τ V.obj.left hV ι (fun i => (W i).obj.left)
         (fun i => (P.ι.map (f i)).left) →
@@ -266,7 +266,7 @@ lemma exists_standardCovering_refinement_over (τ : CoveringTopology) {V : Over 
   obtain ⟨Wh, r, hstd⟩ := exists_standardCovering_refinement τ E hE
   refine ⟨Wh.I₀, fun j => Over.mk (Wh.f j ≫ V.hom), fun j => Over.homMk (Wh.f j) rfl,
     fun j => r.s₀ j, fun j => Over.homMk (r.h₀ j) ?_, hstd, fun j => ?_⟩
-  · change r.h₀ j ≫ (Y (r.s₀ j)).hom = Wh.f j ≫ V.hom
+  · show r.h₀ j ≫ (Y (r.s₀ j)).hom = Wh.f j ≫ V.hom
     rw [← Over.w (f (r.s₀ j)), ← Category.assoc]
     exact congrArg (· ≫ V.hom) (r.w₀ j)
   · refine Over.OverMorphism.ext ?_
@@ -416,7 +416,7 @@ theorem isCoveringSheaf_of_isStandardAffineSheaf (τ : CoveringTopology)
   have hr : Set.range (⇑(overOpenι (Yc i) ((f i).left ⁻¹ᵁ V k) ≫ f i).left)
       ⊆ ((V k : X.left.Opens) : Set X.left) := by
     rintro _ ⟨y, rfl⟩
-    exact y.property
+    exact y.2
   have hlift := liftOverOpen_comp_overOpenι (overOpenι (Yc i) ((f i).left ⁻¹ᵁ V k) ≫ f i) (V k) hr
   rw [map_map_apply, ← hlift, ← map_map_apply, hts k,
     htt k _ _ i (overOpenι (Yc i) ((f i).left ⁻¹ᵁ V k)) hlift]

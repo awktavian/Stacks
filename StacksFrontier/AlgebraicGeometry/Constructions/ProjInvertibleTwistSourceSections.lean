@@ -25,8 +25,7 @@ The squares proved in
 their `θ_n` is the comparison attached to `ψ_ℓ : 𝒜 →+*ᵍ ℬ`, carrying a section of `𝒪_P(n)` to one
 of `𝒪_{P'}(n)`. **This file states the square in the source's direction**, for a twisting module
 with a global generator, by the same device as
-`StacksFrontier/AlgebraicGeometry/Constructions/ProjInvertibleTwistSourceTheta.lean`: for a
-generator
+`StacksFrontier/AlgebraicGeometry/Constructions/ProjInvertibleTwistSourceTheta.lean`: for a generator
 the comparison is an isomorphism of graded rings, and [Stacks, Tag 01MY]'s homogeneous-sections
 clause `Stacks.AlgebraicGeometry.ProjTwistTheta.twistMap_degreeSection`, which holds for every
 homomorphism of graded rings, applied to the inverse comparison gives exactly this square.
@@ -70,8 +69,9 @@ universe u
 
 namespace Stacks.GradedRing
 
-attribute [local implicit_reducible] AlgebraicGeometry.Proj
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
 attribute [local instance] ProjectiveSpectrum.isPrime
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {R A B T : Type u} [CommRing R] [CommRing A] [CommRing B] [CommRing T]
   [Algebra R A] [Algebra R B] [Algebra R T]

@@ -226,7 +226,7 @@ theorem surjective_quotientπ_app_of_le_compl_support (I : X.IdealSheafData) (F 
   let := isQuasicoherent_quotientModule I F n hFG
   intro t
   set ι := {V : X.Opens // V ≤ W ∧ IsAffineOpen V}
-  have hVW : ∀ i : ι, (i : X.Opens) ≤ W := fun i ↦ i.property.1
+  have hVW : ∀ i : ι, (i : X.Opens) ≤ W := fun i ↦ i.2.1
   have hcov : W ≤ ⨆ i : ι, (i : X.Opens) := by
     intro x hx
     obtain ⟨-, ⟨V, hVaff, rfl⟩, hxV, hVW'⟩ :=
@@ -236,11 +236,11 @@ theorem surjective_quotientπ_app_of_le_compl_support (I : X.IdealSheafData) (F 
       (quotientπ I F n).app (i : X.Opens) y
         = (quotientModule I F n).presheaf.map (homOfLE (hVW i)).op t :=
     fun i ↦ Stacks.SectionEpiAffine.surjective_app_of_isAffineOpen X (quotientπ I F n)
-      (i : X.Opens) i.property.2 _
+      (i : X.Opens) i.2.2 _
   choose y hy using hlift
   have hcompat : TopCat.Presheaf.IsCompatible F.presheaf (fun i : ι ↦ (i : X.Opens)) y := by
     intro i j
-    change F.presheaf.map
+    show F.presheaf.map
         (homOfLE (inf_le_left : (i : X.Opens) ⊓ (j : X.Opens) ≤ (i : X.Opens))).op (y i)
       = F.presheaf.map
         (homOfLE (inf_le_right : (i : X.Opens) ⊓ (j : X.Opens) ≤ (j : X.Opens))).op (y j)
@@ -293,9 +293,9 @@ theorem quotientSectionsEquiv_symm_apply (I : X.IdealSheafData) (F : X.Modules)
 submodule of `Γ(F, V)`. -/
 theorem ker_appₗ_quotientπ (I : X.IdealSheafData) (F : X.Modules) (n : ℕ)
     (V : X.affineOpens) :
-    LinearMap.ker (QcohLimits.appₗ (quotientπ I F n) V.val)
-      = Submodule.torsionBySet Γ(X, V.val) Γ(F, V.val)
-          ((I.ideal V ^ n : Ideal Γ(X, V.val)) : Set Γ(X, V.val)) := by
+    LinearMap.ker (QcohLimits.appₗ (quotientπ I F n) V.1)
+      = Submodule.torsionBySet Γ(X, V.1) Γ(F, V.1)
+          ((I.ideal V ^ n : Ideal Γ(X, V.1)) : Set Γ(X, V.1)) := by
   rw [← idealPowerAnnihilator_obj_affineOpen I F n V]
   exact Submodule.ext fun y ↦ quotientπ_app_eq_zero_iff I F n y
 
@@ -308,13 +308,13 @@ omitted)": the projection is surjective on sections over an affine open by the `
 noncomputable def quotientSectionsAffineEquiv (I : X.IdealSheafData) (F : X.Modules)
     [F.IsQuasicoherent] (n : ℕ) (hFG : ∀ V : X.affineOpens, (I.ideal V).FG)
     (V : X.affineOpens) :
-    (Γ(F, V.val) ⧸ Submodule.torsionBySet Γ(X, V.val) Γ(F, V.val)
-          ((I.ideal V ^ n : Ideal Γ(X, V.val)) : Set Γ(X, V.val)))
-        ≃ₗ[Γ(X, V.val)] Γ(quotientModule I F n, V.val) :=
+    (Γ(F, V.1) ⧸ Submodule.torsionBySet Γ(X, V.1) Γ(F, V.1)
+          ((I.ideal V ^ n : Ideal Γ(X, V.1)) : Set Γ(X, V.1)))
+        ≃ₗ[Γ(X, V.1)] Γ(quotientModule I F n, V.1) :=
   letI := isQuasicoherent_quotientModule I F n hFG
   (Submodule.quotEquivOfEq _ _ (ker_appₗ_quotientπ I F n V).symm).trans
-    (LinearMap.quotKerEquivOfSurjective (QcohLimits.appₗ (quotientπ I F n) V.val)
-      (Stacks.SectionEpiAffine.surjective_app_of_isAffineOpen X (quotientπ I F n) V.val V.property))
+    (LinearMap.quotKerEquivOfSurjective (QcohLimits.appₗ (quotientπ I F n) V.1)
+      (Stacks.SectionEpiAffine.surjective_app_of_isAffineOpen X (quotientπ I F n) V.1 V.2))
 
 end Stacks.AlgebraicGeometry.IdealPowerColimit
 

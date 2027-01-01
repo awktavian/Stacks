@@ -108,7 +108,7 @@ theorem imageSubmodule_locallySurjective_comp (e : M' ⟶ M)
   refine le_antisymm (imageSubmodule_le _ fun X m ↦
       apply_mem_imageSubmodule f (PresheafOfModules.Hom.app e.val X m))
     (imageSubmodule_le f fun X m ↦ ?_)
-  change (rangeSubmodule (e ≫ f)).toSubfunctor.sieveOfSection
+  show (rangeSubmodule (e ≫ f)).toSubfunctor.sieveOfSection
       (PresheafOfModules.Hom.app f.val X m) ∈ J X.unop
   refine J.superset_covering ?_ (he.imageSieve_mem m)
   intro V g hg
@@ -123,8 +123,8 @@ namespace AlgebraicGeometry.RingedToposHom
 
 section UnitComparison
 
-variable {X : RingedSite.{u₁, v₁, w₁}} {Y : RingedSite.{u₂, v₂, w₂}}
-  {Z : RingedSite.{u₃, v₃, w₃}}
+variable {X : RingedTopos.{v₁, u₁, w₁}} {Y : RingedTopos.{v₂, u₂, w₂}}
+  {Z : RingedTopos.{v₃, u₃, w₃}}
   [X.J.HasSheafCompose (forget RingCat.{w₁})]
   [Y.J.HasSheafCompose (forget RingCat.{w₂})]
   [Z.J.HasSheafCompose (forget RingCat.{w₃})]
@@ -190,7 +190,7 @@ section Composition
 
 open Stacks.SheafOfModules.ImageSubsheaf
 
-variable {X Y Z : RingedSite.{u, u, u}}
+variable {X Y Z : RingedTopos.{u, u, u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [Z.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]

@@ -47,8 +47,6 @@ the cardinality of `S`, so that no case distinction on `j` is needed to define i
 coordinates at two presentations of that degree agree by `subst`.
 -/
 
-attribute [local instance] AlgebraicGeometry.RingedSite.additive_constantModuleFunctor
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -75,22 +73,21 @@ theorem koszulPowerTransition_exteriorBasis (f : Fin r → Λ) (n q : ℕ)
     (S : Set.powersetCard (Fin r) q) :
     ((NoetherianKoszulProIso.koszulPowerTransition f (n + 1) n (Nat.le_succ n)).f q).hom
         (Koszul.exteriorBasis Λ r q S) =
-      (∏ i ∈ S.val, f i) • Koszul.exteriorBasis Λ r q S := by
+      (∏ i ∈ S.1, f i) • Koszul.exteriorBasis Λ r q S := by
   rw [Koszul.exteriorBasis_apply]
   refine (NoetherianKoszulProIso.koszulPowerTransition_apply_ιMulti f (n + 1) n
     (Nat.le_succ n) q _).trans (Subtype.ext ?_)
   have hv : (fun (k : Fin q) (i : Fin r) => f i ^ (n + 1 - n) *
-      (Pi.single (S.val.orderEmbOfFin (Set.powersetCard.card_eq S) k) (1 : Λ) : Fin r → Λ) i) =
-      fun k => f (S.val.orderEmbOfFin (Set.powersetCard.card_eq S) k) •
-        (Pi.single (S.val.orderEmbOfFin (Set.powersetCard.card_eq S) k) (1 : Λ) : Fin r → Λ) := by
+      (Pi.single (S.1.orderEmbOfFin (Set.powersetCard.card_eq S) k) (1 : Λ) : Fin r → Λ) i) =
+      fun k => f (S.1.orderEmbOfFin (Set.powersetCard.card_eq S) k) •
+        (Pi.single (S.1.orderEmbOfFin (Set.powersetCard.card_eq S) k) (1 : Λ) : Fin r → Λ) := by
     funext k i
-    by_cases hi : i = S.val.orderEmbOfFin (Set.powersetCard.card_eq S) k
+    by_cases hi : i = S.1.orderEmbOfFin (Set.powersetCard.card_eq S) k
     · subst hi
       simp
     · simp [hi]
   simp only [hv, SetLike.val_smul]
   refine ((ExteriorAlgebra.ιMulti Λ q).toMultilinearMap.map_smul_univ _ _).trans ?_
-  simp only [RingHom.id_apply]
   rw [prod_orderEmbOfFin]
   rfl
 
@@ -117,12 +114,12 @@ def ringKoszulCoord' (n a : ℕ) {j : ℤ} (hj : -(a : ℤ) = j) (S : Set.powers
 cochain complex of `Λ`-modules.** -/
 def ringKoszulCoord (n : ℕ) {j : ℤ} (S : AlternatingCech.Idx r (-j)) :
     (ringKoszulComplex g n).X j ⟶ ModuleCat.of Λ Λ :=
-  ringKoszulCoord' g n S.val.card (by have := S.property; omega) (Set.powersetCard.ofCard rfl)
+  ringKoszulCoord' g n S.1.card (by have := S.2; omega) (Set.powersetCard.ofCard rfl)
 
 /-- For a subset `S` of cardinality `a`, `ringKoszulCoord` at `S` is `ringKoszulCoord'` at `S`
 computed through the presentation `-a = j` of the degree. -/
 theorem ringKoszulCoord_eq (n a : ℕ) {j : ℤ} (hj : -(a : ℤ) = j)
-    (S : AlternatingCech.Idx r (-j)) (hS : S.val.card = a) :
+    (S : AlternatingCech.Idx r (-j)) (hS : S.1.card = a) :
     ringKoszulCoord g n S = ringKoszulCoord' g n a hj (Set.powersetCard.ofCard hS) := by
   subst hS; rfl
 
@@ -140,8 +137,8 @@ instance isIso_piLift_ringKoszulCoord (n : ℕ) (j : ℤ) :
     exact ⟨⟨h₂.to_ _, h₁.eq_of_src _ _, h₂.eq_of_src _ _⟩⟩
   · obtain ⟨a, rfl⟩ : ∃ a : ℕ, j = -(a : ℤ) := ⟨(-j).toNat, by omega⟩
     let e : AlternatingCech.Idx r (-(-(a : ℤ))) ≃ Set.powersetCard (Fin r) a :=
-      { toFun := fun S => Set.powersetCard.ofCard (s := S.val) (by have := S.property; omega)
-        invFun := fun S => ⟨S.val, by rw [Set.powersetCard.card_eq S]; omega⟩
+      { toFun := fun S => Set.powersetCard.ofCard (s := S.1) (by have := S.2; omega)
+        invFun := fun S => ⟨S.1, by rw [Set.powersetCard.card_eq S]; omega⟩
         left_inv := fun S => rfl
         right_inv := fun S => rfl }
     let L : (ringKoszulComplex g n).X (-(a : ℤ)) ≃ₗ[Λ]
@@ -160,8 +157,8 @@ instance isIso_piLift_ringKoszulCoord (n : ℕ) (j : ℤ) :
         (show (Pi.lift fun S : AlternatingCech.Idx r (-(-(a : ℤ))) => ringKoszulCoord g n S) ≫
           (ModuleCat.piIsoPi _).hom ≫ ModuleCat.ofHom (LinearMap.proj S) =
             ringKoszulCoord g n S by
-          rw [ModuleCat.piIsoPi_hom_ker_subtype, Pi.lift_comp_π]))).trans ?_
-      rw [ringKoszulCoord_eq g n a rfl S (by have := S.property; omega)]
+          rw [ModuleCat.piIsoPi_hom_ker_subtype, Pi.lift_π]))).trans ?_
+      rw [ringKoszulCoord_eq g n a rfl S (by have := S.2; omega)]
       rfl
     exact IsIso.of_isIso_comp_right _ (ModuleCat.piIsoPi _).hom
 
@@ -169,8 +166,8 @@ instance isIso_piLift_ringKoszulCoord (n : ℕ) (j : ℤ) :
 `T = S ∪ {i}`, with the sign of the alternating Čech complex, and zero otherwise. -/
 def ringKoszulEntry (n : ℕ) {m : ℤ} (S : AlternatingCech.Idx r m)
     (T : AlternatingCech.Idx r (m + 1)) : Λ :=
-  ∑ k ∈ T.val.attach, if T.erase k = S then
-    ((Cech.cechSign T.val k.val : ℤ) : Λ) * ∏ i, g i ^ koszulExp n S.val T.val i else 0
+  ∑ k ∈ T.1.attach, if T.erase k = S then
+    ((Cech.cechSign T.1 k.1 : ℤ) : Λ) * ∏ i, g i ^ koszulExp n S.1 T.1 i else 0
 
 /-- For `k ∈ T`, the monomial `∏ i, g_i ^ koszulExp n (T \ {k}) T i` is `g_k^{n+1}`. -/
 theorem prod_pow_koszulExp_erase (n : ℕ) (T : Finset (Fin r)) (k : Fin r) (hk : k ∈ T) :
@@ -185,15 +182,15 @@ theorem prod_pow_koszulExp_erase (n : ℕ) (T : Finset (Fin r)) (k : Fin r) (hk 
 `T`-th coordinate scaled by `ringKoszulEntry g n S T`. -/
 private theorem exteriorBasis_coord_comp_koszul_d (n p : ℕ) (S : AlternatingCech.Idx r (p : ℤ)) :
     (Koszul.exteriorBasis Λ r p).coord
-        (Set.powersetCard.ofCard (s := S.val) (by have := S.property; omega)) ∘ₗ
+        (Set.powersetCard.ofCard (s := S.1) (by have := S.2; omega)) ∘ₗ
         Koszul.d (Koszul.seqDual fun i => g i ^ (n + 1)) p =
       ∑ T : AlternatingCech.Idx r ((p : ℤ) + 1), (ringKoszulEntry g n S T • LinearMap.id) ∘ₗ
         (Koszul.exteriorBasis Λ r (p + 1)).coord
-          (Set.powersetCard.ofCard (s := T.val) (by have := T.property; omega)) := by
+          (Set.powersetCard.ofCard (s := T.1) (by have := T.2; omega)) := by
   rw [Koszul.coord_comp_d]
   let eq : AlternatingCech.Idx r ((p : ℤ) + 1) ≃ Set.powersetCard (Fin r) (p + 1) :=
-    { toFun := fun T => Set.powersetCard.ofCard (s := T.val) (by have := T.property; omega)
-      invFun := fun T => ⟨T.val, by rw [Set.powersetCard.card_eq T]; push_cast; rfl⟩
+    { toFun := fun T => Set.powersetCard.ofCard (s := T.1) (by have := T.2; omega)
+      invFun := fun T => ⟨T.1, by rw [Set.powersetCard.card_eq T]; push_cast; rfl⟩
       left_inv := fun T => rfl
       right_inv := fun T => rfl }
   refine (Fintype.sum_equiv eq.symm _ _ fun T => ?_)
@@ -201,12 +198,12 @@ private theorem exteriorBasis_coord_comp_koszul_d (n p : ℕ) (S : AlternatingCe
   congr 1
   simp only [ringKoszulEntry, Koszul.seqDual_single, Set.powersetCard.val_ofCard]
   refine Finset.sum_congr rfl fun k _ => ?_
-  have hiff : ((eq.symm T).erase k = S) ↔ T.val.erase k.val = S.val := Subtype.ext_iff
-  by_cases h : T.val.erase k.val = S.val
+  have hiff : ((eq.symm T).erase k = S) ↔ T.1.erase k.1 = S.1 := Subtype.ext_iff
+  by_cases h : T.1.erase k.1 = S.1
   · rw [ite_eq_left h, ite_eq_left (hiff.2 h)]
     congr 1
-    change g k.val ^ (n + 1) = ∏ i, g i ^ koszulExp n S.val T.val i
-    rw [← h, prod_pow_koszulExp_erase g n T.val k.val k.property]
+    show g k.1 ^ (n + 1) = ∏ i, g i ^ koszulExp n S.1 T.1 i
+    rw [← h, prod_pow_koszulExp_erase g n T.1 k.1 k.2]
   · rw [ite_eq_right h, ite_eq_right (fun h' => h (hiff.1 h'))]
 
 /-- **The Koszul differential of `Λ`-modules in coordinates.** -/
@@ -224,14 +221,14 @@ theorem ringKoszulComplex_d_comp_coord (n p : ℕ) (S : AlternatingCech.Idx r (p
       (K.extendXIso e h1).hom ≫ K.d (p + 1) p ≫ (K.extendXIso e h0).inv :=
     HomologicalComplex.extend_d_eq K e h1 h0
   rw [hd, ringKoszulCoord_eq g n p h0 _
-    (by have h := (idxNegEquiv (p : ℤ) (-(p : ℤ)) (by omega) S).property; omega)]
+    (by have h := (idxNegEquiv (p : ℤ) (-(p : ℤ)) (by omega) S).2; omega)]
   have hT : ∀ T : AlternatingCech.Idx r ((p : ℤ) + 1),
       ringKoszulCoord g n (idxNegEquiv ((p : ℤ) + 1) (-((p : ℤ) + 1)) (by omega) T) =
         (K.extendXIso e h1).hom ≫ seqKoszulCoord g n (p + 1)
-          (Set.powersetCard.ofCard (s := T.val) (by have := T.property; omega)) :=
+          (Set.powersetCard.ofCard (s := T.1) (by have := T.2; omega)) :=
     fun T => ringKoszulCoord_eq g n (p + 1) h1 _ _
   simp only [hT, Category.assoc, ← Preadditive.comp_sum]
-  change (K.extendXIso e h1).hom ≫ K.d (p + 1) p ≫ (K.extendXIso e h0).inv ≫
+  show (K.extendXIso e h1).hom ≫ K.d (p + 1) p ≫ (K.extendXIso e h0).inv ≫
       (K.extendXIso e h0).hom ≫ _ = _
   simp only [Iso.inv_hom_id_assoc]
   refine (cancel_epi (K.extendXIso e h1).hom).2 ?_
@@ -250,22 +247,22 @@ abbrev ringKoszulTransition (n : ℕ) : ringKoszulComplex g (n + 1) ⟶ ringKosz
 /-- The transition map is diagonal in coordinates: multiplication by `g_S` at `S`. -/
 theorem ringKoszulTransition_f_comp_coord (n : ℕ) (j : ℤ) (S : AlternatingCech.Idx r (-j)) :
     (ringKoszulTransition g n).f j ≫ ringKoszulCoord g n S =
-      ringKoszulCoord g (n + 1) S ≫ ModuleCat.ofHom ((∏ i ∈ S.val, g i) • LinearMap.id) := by
-  have hj : ComplexShape.embeddingDownNat.f S.val.card = j := by
-    have := S.property
+      ringKoszulCoord g (n + 1) S ≫ ModuleCat.ofHom ((∏ i ∈ S.1, g i) • LinearMap.id) := by
+  have hj : ComplexShape.embeddingDownNat.f S.1.card = j := by
+    have := S.2
     simp only [ComplexShape.embeddingDownNat_f]
     omega
-  rw [ringKoszulCoord_eq g n S.val.card hj S rfl, ringKoszulCoord_eq g (n + 1) S.val.card hj S rfl,
+  rw [ringKoszulCoord_eq g n S.1.card hj S rfl, ringKoszulCoord_eq g (n + 1) S.1.card hj S rfl,
     ringKoszulTransition, HomologicalComplex.extendMap_f _ _ hj]
   simp only [ringKoszulCoord', Category.assoc, Iso.inv_hom_id_assoc]
   refine congrArg (fun φ => (HomologicalComplex.extendXIso
     (Koszul.seqComplex (fun i => g i ^ (n + 1 + 1))) ComplexShape.embeddingDownNat hj).hom ≫ φ) ?_
-  refine ModuleCat.hom_ext ((Koszul.exteriorBasis Λ r S.val.card).ext fun T => ?_)
-  change (Koszul.exteriorBasis Λ r S.val.card).coord _
+  refine ModuleCat.hom_ext ((Koszul.exteriorBasis Λ r S.1.card).ext fun T => ?_)
+  show (Koszul.exteriorBasis Λ r S.1.card).coord _
       (((NoetherianKoszulProIso.koszulPowerTransition g (n + 1) n (Nat.le_succ n)).f
-        S.val.card).hom (Koszul.exteriorBasis Λ r S.val.card T)) =
-    (∏ i ∈ S.val, g i) • (Koszul.exteriorBasis Λ r S.val.card).coord _
-      (Koszul.exteriorBasis Λ r S.val.card T)
+        S.1.card).hom (Koszul.exteriorBasis Λ r S.1.card T)) =
+    (∏ i ∈ S.1, g i) • (Koszul.exteriorBasis Λ r S.1.card).coord _
+      (Koszul.exteriorBasis Λ r S.1.card T)
   rw [koszulPowerTransition_exteriorBasis, map_smul]
   simp only [Module.Basis.coord_apply, Module.Basis.repr_self, smul_eq_mul, Finsupp.single_apply]
   split_ifs with h
@@ -314,22 +311,21 @@ factor indexed by `S`, the `S`-th coordinate followed by `Λ̲ = Λ̲` with the 
 def constantKoszulDualX (n : ℕ) (j : ℤ) :
     (constantModuleFunctor J Λ).obj ((ringKoszulComplex g n).X j) ⟶
       ∏ᶜ fun S : AlternatingCech.Idx r (-j) =>
-        (koszulPowerFunctor (constant J Λ) (fun i => constantGlobalSection J Λ (g i))
-            n).obj S.val :=
+        (koszulPowerFunctor (constant J Λ) (fun i => constantGlobalSection J Λ (g i)) n).obj S.1 :=
   Pi.lift fun S : AlternatingCech.Idx r (-j) =>
     (constantModuleFunctor J Λ).map (ringKoszulCoord g n S) ≫
-      (constantModuleFunctorUnitIsoSign J Λ (koszulDualSign S.val.card)).hom
+      (constantModuleFunctorUnitIsoSign J Λ (koszulDualSign S.1.card)).hom
 
 /-- The component of `constantKoszulDualX` at `S` is the image of the `S`-th coordinate followed
 by `Λ̲ = Λ̲` with the sign `koszulDualSign |S|`. -/
 @[reassoc]
 theorem constantKoszulDualX_π (n : ℕ) (j : ℤ) (S : AlternatingCech.Idx r (-j)) :
     constantKoszulDualX J Λ g n j ≫ Pi.π (fun T : AlternatingCech.Idx r (-j) =>
-        (koszulPowerFunctor (constant J Λ) (fun i => constantGlobalSection J Λ (g i)) n).obj T.val)
+        (koszulPowerFunctor (constant J Λ) (fun i => constantGlobalSection J Λ (g i)) n).obj T.1)
         S =
       (constantModuleFunctor J Λ).map (ringKoszulCoord g n S) ≫
-        (constantModuleFunctorUnitIsoSign J Λ (koszulDualSign S.val.card)).hom :=
-  Pi.lift_comp_π _ _
+        (constantModuleFunctorUnitIsoSign J Λ (koszulDualSign S.1.card)).hom :=
+  Pi.lift_π _ _
 
 /-- The degreewise comparison `constantKoszulDualX` is an isomorphism. -/
 instance isIso_constantKoszulDualX (n : ℕ) (j : ℤ) : IsIso (constantKoszulDualX J Λ g n j) := by
@@ -341,14 +337,14 @@ instance isIso_constantKoszulDualX (n : ℕ) (j : ℤ) : IsIso (constantKoszulDu
   have hiso : IsIso (Pi.lift fun S : AlternatingCech.Idx r (-j) =>
       Φ.map (ringKoszulCoord g n S)) := (Fan.nonempty_isLimit_iff_isIso_piLift _).1 ⟨hΦ⟩
   let p : ∀ S : AlternatingCech.Idx r (-j), Φ.obj (ModuleCat.of Λ Λ) ⟶
-      (koszulPowerFunctor (constant J Λ) (fun i => constantGlobalSection J Λ (g i)) n).obj S.val :=
-    fun S => (constantModuleFunctorUnitIsoSign J Λ (koszulDualSign S.val.card)).hom
+      (koszulPowerFunctor (constant J Λ) (fun i => constantGlobalSection J Λ (g i)) n).obj S.1 :=
+    fun S => (constantModuleFunctorUnitIsoSign J Λ (koszulDualSign S.1.card)).hom
   have hp : ∀ S, IsIso (p S) := fun S => Iso.isIso_hom _
   have h : constantKoszulDualX J Λ g n j =
       (Pi.lift fun S : AlternatingCech.Idx r (-j) => Φ.map (ringKoszulCoord g n S)) ≫
         Limits.Pi.map p := by
     refine Pi.hom_ext _ _ fun S => (constantKoszulDualX_π J Λ g n j S).trans ?_
-    rw [Category.assoc, Limits.Pi.map_π, Pi.lift_comp_π_assoc]
+    rw [Category.assoc, Limits.Pi.map_π, Pi.lift_π_assoc]
     rfl
   rw [h]
   infer_instance
@@ -373,7 +369,7 @@ theorem constantModuleFunctorUnitIsoSign_hom_comp_constantScalar (σ : ℤˣ) (a
         (constantModuleFunctorUnitIsoSign J Λ σ).hom =
       (constantModuleFunctorUnitIsoSign J Λ σ).hom ≫ constantScalar J Λ a := by
   have h := constantModuleFunctor_map_smul_unitIso J Λ a
-  change (constantModuleFunctor J Λ).map (a • 𝟙 (ModuleCat.of Λ Λ)) ≫
+  show (constantModuleFunctor J Λ).map (a • 𝟙 (ModuleCat.of Λ Λ)) ≫
       ((σ : ℤ) • (constantModuleFunctorUnitIso J Λ).hom) =
     ((σ : ℤ) • (constantModuleFunctorUnitIso J Λ).hom) ≫ constantScalar J Λ a
   rw [Preadditive.comp_zsmul, Preadditive.zsmul_comp, h]
@@ -385,7 +381,7 @@ theorem koszulDualSign_hom_succ (p : ℕ) :
     (constantModuleFunctorUnitIsoSign J Λ (koszulDualSign (p + 1))).hom =
       (((-1 : ℤˣ) ^ p : ℤˣ) : ℤ) •
         (constantModuleFunctorUnitIsoSign J Λ (koszulDualSign p)).hom := by
-  change ((koszulDualSign (p + 1) : ℤˣ) : ℤ) • (constantModuleFunctorUnitIso J Λ).hom =
+  show ((koszulDualSign (p + 1) : ℤˣ) : ℤ) • (constantModuleFunctorUnitIso J Λ).hom =
     (((-1 : ℤˣ) ^ p : ℤˣ) : ℤ) • (((koszulDualSign p : ℤˣ) : ℤ) •
       (constantModuleFunctorUnitIso J Λ).hom)
   rw [smul_smul, koszulDualSign_succ, Units.val_mul]
@@ -396,7 +392,7 @@ private theorem map_comp_constantKoszulDualX_comp_π {n : ℕ} {j : ℤ} {M : Mo
     (x : M ⟶ (ringKoszulComplex g n).X j) (S : AlternatingCech.Idx r (-j)) :
     (constantModuleFunctor J Λ).map x ≫ constantKoszulDualX J Λ g n j ≫ Pi.π _ S =
       (constantModuleFunctor J Λ).map (x ≫ ringKoszulCoord g n S) ≫
-        (constantModuleFunctorUnitIsoSign J Λ (koszulDualSign S.val.card)).hom := by
+        (constantModuleFunctorUnitIsoSign J Λ (koszulDualSign S.1.card)).hom := by
   rw [constantKoszulDualX_π, Functor.map_comp, Category.assoc]
   rfl
 
@@ -412,8 +408,8 @@ private theorem map_ringKoszulComplex_d_comp_constantKoszulDualX_comp_π (n p : 
           (ringKoszulCoord g n (idxNegEquiv ((p : ℤ) + 1) (-((p : ℤ) + 1)) (by omega) T)) ≫
           (constantModuleFunctorUnitIsoSign J Λ (koszulDualSign p)).hom ≫
             constantScalar J Λ (ringKoszulEntry g n S T) := by
-  have hS : (idxNegEquiv (p : ℤ) (-(p : ℤ)) (by omega) S).val.card = p := by
-    have h := S.property
+  have hS : (idxNegEquiv (p : ℤ) (-(p : ℤ)) (by omega) S).1.card = p := by
+    have h := S.2
     simp only [idxNegEquiv_val]
     omega
   rw [Category.assoc, map_comp_constantKoszulDualX_comp_π, hS]
@@ -435,8 +431,8 @@ private theorem constantKoszulDualX_comp_koszulPowerDualComplex_d_comp_π (n p :
           (constantModuleFunctorUnitIsoSign J Λ (koszulDualSign p)).hom ≫
             constantScalar J Λ (ringKoszulEntry g n S T) := by
   have hT : ∀ T : AlternatingCech.Idx r ((p : ℤ) + 1),
-      (idxNegEquiv ((p : ℤ) + 1) (-((p : ℤ) + 1)) (by omega) T).val.card = p + 1 := fun T => by
-    have h := T.property
+      (idxNegEquiv ((p : ℤ) + 1) (-((p : ℤ) + 1)) (by omega) T).1.card = p + 1 := fun T => by
+    have h := T.2
     simp only [idxNegEquiv_val]
     omega
   refine (Category.assoc _ _ _).trans ?_
@@ -464,13 +460,12 @@ theorem constantKoszulDualX_comm (n : ℕ) (i j : ℤ) (hij : i + 1 = j) :
       (constantModuleFunctor J Λ).map ((ringKoszulComplex g n).d i j) ≫
         constantKoszulDualX J Λ g n j := by
   by_cases hj : 0 < j
-  · exact (isZero_koszulPowerDualComplex_X_of_pos (constant J Λ)
-      (fun i => constantGlobalSection J Λ (g i)) n hj).eq_of_tgt _ _
+  · exact (isZero_koszulPowerDualComplex_X_of_pos _ _ n hj).eq_of_tgt _ _
   obtain ⟨p, rfl⟩ : ∃ p : ℕ, j = -(p : ℤ) := ⟨(-j).toNat, by omega⟩
   obtain rfl : i = -((p : ℤ) + 1) := by omega
   refine Pi.hom_ext _ _ fun S' => ?_
-  let S : AlternatingCech.Idx r (p : ℤ) := ⟨S'.val, by have := S'.property; omega⟩
-  change _ ≫ Pi.π _ (idxNegEquiv (p : ℤ) (-(p : ℤ)) (by omega) S) =
+  let S : AlternatingCech.Idx r (p : ℤ) := ⟨S'.1, by have := S'.2; omega⟩
+  show _ ≫ Pi.π _ (idxNegEquiv (p : ℤ) (-(p : ℤ)) (by omega) S) =
     _ ≫ Pi.π _ (idxNegEquiv (p : ℤ) (-(p : ℤ)) (by omega) S)
   clear_value S
   exact (constantKoszulDualX_comp_koszulPowerDualComplex_d_comp_π J Λ g n p S).trans
@@ -500,8 +495,8 @@ private theorem constantKoszulDualIso_hom_comp_koszulPowerDualComplexSystem_map_
         (fun i => constantGlobalSection J Λ (g i))).map (homOfLE (Nat.le_succ n)).op).f j ≫
         Pi.π _ S =
       (constantModuleFunctor J Λ).map (ringKoszulCoord g (n + 1) S) ≫
-        (constantModuleFunctorUnitIsoSign J Λ (koszulDualSign S.val.card)).hom ≫
-          constantScalar J Λ (∏ i ∈ S.val, g i) := by
+        (constantModuleFunctorUnitIsoSign J Λ (koszulDualSign S.1.card)).hom ≫
+          constantScalar J Λ (∏ i ∈ S.1, g i) := by
   let f' := fun i => constantGlobalSection J Λ (g i)
   have hsys : (koszulPowerDualComplexSystem (constant J Λ) f').map (homOfLE (Nat.le_succ n)).op =
       let : MonoidalCategory (SheafOfModules.{u}
@@ -521,7 +516,7 @@ private theorem constantKoszulDualIso_hom_comp_koszulPowerDualComplexSystem_map_
     rw [koszulPowerDualComplexSystem_map]
     congr 1
     exact Functor.ofSequence_map_homOfLE_succ _ n
-  change ((constantKoszulDualIso J Λ g (n + 1)).hom ≫
+  show ((constantKoszulDualIso J Λ g (n + 1)).hom ≫
       (koszulPowerDualComplexSystem (constant J Λ) f').map (homOfLE (Nat.le_succ n)).op).f j ≫
         Pi.π _ S = _
   refine (Category.assoc _ _ _).trans ?_
@@ -556,8 +551,8 @@ theorem constantKoszulDualIso_naturality (n : ℕ) :
   refine HomologicalComplex.hom_ext _ _ fun j => Pi.hom_ext _ _ fun S => ?_
   have hL : ((Φ.mapHomologicalComplex _).map (ringKoszulTransition g n) ≫
       (constantKoszulDualIso J Λ g n).hom).f j ≫ Pi.π _ S =
-        Φ.map (ringKoszulCoord g (n + 1) S) ≫ σ S.val.card ≫
-          constantScalar J Λ (∏ i ∈ S.val, g i) := by
+        Φ.map (ringKoszulCoord g (n + 1) S) ≫ σ S.1.card ≫
+          constantScalar J Λ (∏ i ∈ S.1, g i) := by
     change Φ.map ((ringKoszulTransition g n).f j) ≫ constantKoszulDualX J Λ g n j ≫ Pi.π _ S = _
     rw [map_comp_constantKoszulDualX_comp_π, ringKoszulTransition_f_comp_coord, Φ.map_comp,
       Category.assoc, constantModuleFunctorUnitIsoSign_hom_comp_constantScalar]

@@ -33,6 +33,8 @@ public import Mathlib.Topology.Sheaves.Init
 import StacksCore.Tactic.EgaSgaAttribute
 @[expose] public section
 
+set_option linter.style.show false
+
 /-!
 # Flatness and localization
 

@@ -69,31 +69,31 @@ def smallBaseChangeCongr {X Y : AlgebraicSpaces B S hS} {a a' : X ⟶ Y} (h : a 
 projections. -/
 theorem smallBaseChangeCongr_hom_app_left_comp_snd {X Y : AlgebraicSpaces B S hS} {a a' : X ⟶ Y}
     (h : a = a') (ha : yoneda.relativelyRepresentable a.hom)
-    (ha' : yoneda.relativelyRepresentable a'.hom) (Z : SmallEtale B S hS Y.obj) :
-    ((smallBaseChangeCongr B S hS h ha ha').hom.app Z).hom.left ≫ ha'.snd Z.obj.hom =
-      ha.snd Z.obj.hom := by
+    (ha' : yoneda.relativelyRepresentable a'.hom) (Z : SmallEtale B S hS Y.1) :
+    ((smallBaseChangeCongr B S hS h ha ha').hom.app Z).hom.left ≫ ha'.snd Z.1.hom =
+      ha.snd Z.1.hom := by
   subst h
   simp only [smallBaseChangeCongr, eqToIso_refl, Iso.refl_hom, NatTrans.id_app]
   exact Category.id_comp _
 
 variable {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : yoneda.relativelyRepresentable f.hom)
-  (V : SmallEtale B S hS X.obj)
+  (V : SmallEtale B S hS X.1)
 
 /-! ### The square -/
 
 /-- The chart `W = V ×_X Y` of `Y`. -/
-abbrev chartSquareTop : SmallEtale B S hS Y.obj := (smallBaseChange B S hS f hf).obj V
+abbrev chartSquareTop : SmallEtale B S hS Y.1 := (smallBaseChange B S hS f hf).obj V
 
 /-- The projection `f' : W ⟶ V`, as a morphism of algebraic spaces. -/
 def chartSquareMap :
     chartSpace B S hS Y (chartSquareTop B S hS f hf V) ⟶ chartSpace B S hS X V :=
-  ObjectProperty.homMk (yoneda.map (hf.snd V.obj.hom))
+  ObjectProperty.homMk (yoneda.map (hf.snd V.1.hom))
 
 /-- **The square is cartesian**, as a square of presheaves. -/
 theorem isPullback_chartSquare :
     IsPullback (chartToSpace B S hS Y (chartSquareTop B S hS f hf V)).hom
       (chartSquareMap B S hS f hf V).hom f.hom (chartToSpace B S hS X V).hom :=
-  hf.isPullback V.obj.hom
+  hf.isPullback V.1.hom
 
 /-- The square commutes, as a square of algebraic spaces. -/
 theorem chartSquare_w :
@@ -104,7 +104,7 @@ theorem chartSquare_w :
 /-- The projection `f'` is representable. -/
 theorem relativelyRepresentable_chartSquareMap :
     yoneda.relativelyRepresentable (chartSquareMap B S hS f hf V).hom :=
-  Functor.relativelyRepresentable.map yoneda (hf.snd V.obj.hom)
+  Functor.relativelyRepresentable.map yoneda (hf.snd V.1.hom)
 
 /-- The composite `i ≫ f` is representable. -/
 theorem relativelyRepresentable_chartSquare_comp :
@@ -135,14 +135,14 @@ def chartSquareBaseChangeIso :
 
 /-- The comparison `b ⋙ uV ≅ u ⋙ bY` commutes with the cartesian projections to the chart of `X`
 it starts from. -/
-theorem chartSquareBaseChangeIso_hom_app_left_comp_snd (Z : SmallEtale B S hS X.obj) :
+theorem chartSquareBaseChangeIso_hom_app_left_comp_snd (Z : SmallEtale B S hS X.1) :
     ((chartSquareBaseChangeIso B S hS f hf V).hom.app Z).hom.left ≫
         (relativelyRepresentable_chartToSpace B S hS Y _).snd
-          ((smallBaseChange B S hS f hf).obj Z).obj.hom ≫ hf.snd Z.obj.hom =
+          ((smallBaseChange B S hS f hf).obj Z).1.hom ≫ hf.snd Z.1.hom =
       (relativelyRepresentable_chartSquareMap B S hS f hf V).snd
           ((smallBaseChange B S hS (chartToSpace B S hS X V)
-            (relativelyRepresentable_chartToSpace B S hS X V)).obj Z).obj.hom ≫
-        (relativelyRepresentable_chartToSpace B S hS X V).snd Z.obj.hom := by
+            (relativelyRepresentable_chartToSpace B S hS X V)).obj Z).1.hom ≫
+        (relativelyRepresentable_chartToSpace B S hS X V).snd Z.1.hom := by
   have hf' := relativelyRepresentable_chartSquareMap B S hS f hf V
   have hg := relativelyRepresentable_chartToSpace B S hS X V
   have hi := relativelyRepresentable_chartToSpace B S hS Y (chartSquareTop B S hS f hf V)
@@ -156,16 +156,16 @@ theorem chartSquareBaseChangeIso_hom_app_left_comp_snd (Z : SmallEtale B S hS X.
   have eg := smallBaseChangeCongr_hom_app_left_comp_snd B S hS
     (chartSquare_w B S hS f hf V).symm h1 h2 Z
   have inv2 : (c2.inv.app Z).hom.left ≫ (c2.hom.app Z).hom.left = 𝟙 _ := by
-    change ((c2.inv.app Z ≫ c2.hom.app Z)).hom.left = _
+    show ((c2.inv.app Z ≫ c2.hom.app Z)).hom.left = _
     rw [Iso.inv_hom_id_app]
     rfl
   have hd : ((chartSquareBaseChangeIso B S hS f hf V).hom.app Z).hom.left =
       (c1.hom.app Z).hom.left ≫ (cg.hom.app Z).hom.left ≫ (c2.inv.app Z).hom.left := rfl
-  have e2' : (c2.inv.app Z).hom.left ≫ hi.snd ((smallBaseChange B S hS f hf).obj Z).obj.hom ≫
-      hf.snd Z.obj.hom = h2.snd Z.obj.hom :=
+  have e2' : (c2.inv.app Z).hom.left ≫ hi.snd ((smallBaseChange B S hS f hf).obj Z).1.hom ≫
+      hf.snd Z.1.hom = h2.snd Z.1.hom :=
     (congrArg (fun k => (c2.inv.app Z).hom.left ≫ k) e2.symm).trans
       ((Category.assoc _ _ _).symm.trans
-        ((congrArg (fun k => k ≫ h2.snd Z.obj.hom) inv2).trans (Category.id_comp _)))
+        ((congrArg (fun k => k ≫ h2.snd Z.1.hom) inv2).trans (Category.id_comp _)))
   rw [hd, Category.assoc, Category.assoc, e2', eg]
   exact e1
 
@@ -191,20 +191,19 @@ def chartSquareMate :
       smallEtalePostcomp B S hS (chartToSpace B S hS X V) (isEtale_chartToSpace B S hS X V) ⋙
         smallBaseChange B S hS f hf :=
   ((mateEquiv (chartSquareAdjX B S hS V) (chartSquareAdjY B S hS f hf V)).symm
-    (TwoSquare.mk _ _ _ _ (chartSquareBaseChangeIso B S hS f hf V).hom))
+    (TwoSquare.mk _ _ _ _ (chartSquareBaseChangeIso B S hS f hf V).hom)).natTrans
 
 /-- The mate of the mate is the comparison of the two composites of base change. -/
 theorem mateEquiv_chartSquareMate :
     (mateEquiv (chartSquareAdjX B S hS V) (chartSquareAdjY B S hS f hf V)
-      (TwoSquare.mk _ _ _ _ (chartSquareMate B S hS f hf V)) :
-        _ ⟶ _) =
+      (TwoSquare.mk _ _ _ _ (chartSquareMate B S hS f hf V))).natTrans =
       (chartSquareBaseChangeIso B S hS f hf V).hom :=
-  (mateEquiv (chartSquareAdjX B S hS V)
-    (chartSquareAdjY B S hS f hf V)).apply_symm_apply _
+  congrArg TwoSquare.natTrans ((mateEquiv (chartSquareAdjX B S hS V)
+    (chartSquareAdjY B S hS f hf V)).apply_symm_apply _)
 
 /-- **The mate is an isomorphism**: on a chart `V'` of `V` it compares the fibre products
 `V' ×_V W` and `V' ×_X Y`, which agree because the square is cartesian. -/
-theorem chartSquareMate_app (W' : SmallEtale B S hS (chartSpace B S hS X V).obj) :
+theorem chartSquareMate_app (W' : SmallEtale B S hS (chartSpace B S hS X V).1) :
     (chartSquareMate B S hS f hf V).app W' =
       (smallEtalePostcomp B S hS (chartToSpace B S hS Y (chartSquareTop B S hS f hf V))
           (isEtale_chartToSpace B S hS Y _)).map
@@ -239,11 +238,11 @@ theorem isIso_of_isIso_yoneda_map_left {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type 
     {A A' : SmallEtale B S hS F} (k : A ⟶ A') (h : IsIso (yoneda.map k.hom.left)) : IsIso k := by
   have : IsIso k.hom.left := isIso_of_reflects_iso _ yoneda
   have : IsIso ((CostructuredArrow.proj yoneda F).map k.hom) := by
-    change IsIso k.hom.left
+    show IsIso k.hom.left
     infer_instance
   have : IsIso k.hom := isIso_of_reflects_iso _ (CostructuredArrow.proj yoneda F)
   have : IsIso ((ObjectProperty.ι (IsEtaleChart B S hS F)).map k) := by
-    change IsIso k.hom
+    show IsIso k.hom
     infer_instance
   exact isIso_of_reflects_iso _ (ObjectProperty.ι (IsEtaleChart B S hS F))
 
@@ -255,11 +254,10 @@ instance isIso_chartSquareMate : IsIso (chartSquareMate B S hS f hf V) := by
   have hi := relativelyRepresentable_chartToSpace B S hS Y (chartSquareTop B S hS f hf V)
   refine @NatIso.isIso_of_isIso_app _ _ _ _ _ _ _ fun W' => ?_
   apply isIso_of_isIso_yoneda_map_left
-  have src : IsPullback (hf'.fst W'.obj.hom ≫
-      hf.fst V.obj.hom) (yoneda.map (hf'.snd W'.obj.hom)) f.hom
-      (W'.obj.hom ≫ V.obj.hom) :=
-    (hf'.isPullback W'.obj.hom).paste_horiz (hf.isPullback V.obj.hom)
-  refine isIso_of_isPullback_of_comp src (hf.isPullback (W'.obj.hom ≫ V.obj.hom)) _
+  have src : IsPullback (hf'.fst W'.1.hom ≫ hf.fst V.1.hom) (yoneda.map (hf'.snd W'.1.hom)) f.hom
+      (W'.1.hom ≫ V.1.hom) :=
+    (hf'.isPullback W'.1.hom).paste_horiz (hf.isPullback V.1.hom)
+  refine isIso_of_isPullback_of_comp src (hf.isPullback (W'.1.hom ≫ V.1.hom)) _
     (CostructuredArrow.w ((chartSquareMate B S hS f hf V).app W').hom) ?_
   refine (yoneda.map_comp _ _).symm.trans (congrArg yoneda.map ?_)
   have e := chartSquareBaseChangeIso_hom_app_left_comp_snd B S hS f hf V
@@ -274,7 +272,7 @@ instance isIso_chartSquareMate : IsIso (chartSquareMate B S hS f hf V) := by
   rw [smallEtalePostcompBaseChangeAdjunction_counit_left, e]
   exact ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ hg.snd _)
     (smallBaseChange_map_snd B S hS _ hf' ((chartSquareAdjX B S hS V).unit.app W')))).trans
-    ((Category.assoc _ _ _).trans ((congrArg (hf'.snd W'.obj.hom ≫ ·)
+    ((Category.assoc _ _ _).trans ((congrArg (hf'.snd W'.1.hom ≫ ·)
       (smallEtalePostcompBaseChangeAdjunction_unit_left_comp_snd B S hS _ _ hg W')).trans
       (Category.comp_id _)))
 

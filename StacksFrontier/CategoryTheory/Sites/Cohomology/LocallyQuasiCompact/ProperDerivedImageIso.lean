@@ -76,8 +76,7 @@ immersion of the smaller open subobject is `CategoryTheory.Over.w` of that inclu
 
 `HasExt` is an `abbrev` for a universally quantified statement, so
 `Stacks.Topology.hasExt_sheafOpens` cannot be registered as an instance and is introduced by
-`let` inside each proof, as in
-`StacksFrontier/Topology/Sheaves/Cohomology/CompactSubset/ProperFibrewiseVanishing.lean`.
+`let` inside each proof, as in `StacksFrontier/Topology/Sheaves/Cohomology/CompactSubset/ProperFibrewiseVanishing.lean`.
 
 ## References
 
@@ -85,11 +84,6 @@ immersion of the smaller open subobject is `CategoryTheory.Over.w` of that inclu
 * [Stacks Project, Tag 072W](https://stacks.math.columbia.edu/tag/072W)
 * [Stacks Project, Tag 09V3](https://stacks.math.columbia.edu/tag/09V3)
 -/
-
-/- The coefficients of this file sit at `max (u + 1) v`, above the universes of the sites, where
-Mathlib's plus construction does not reach: sheafification there is
-`Stacks.SheafOfModules.coefficientSheafification`, installed as a local instance. -/
-attribute [local instance high] Stacks.SheafOfModules.coefficientSheafification
 
 @[expose] public noncomputable section
 
@@ -206,7 +200,7 @@ theorem exists_opens_map_eq_zero_of_isSoft_fiber
     ((sheafToPresheaf (Opens.grothendieckTopology T.obj)
       AddCommGrpCat.{max (u + 1) v}).rightDerived p).obj G
   let Pb : (Opens T.obj)ᵒᵖ ⥤ AddCommGrpCat.{max (u + 1) v} :=
-    (S.opensToSlice T).val.op ⋙ (Over.map q).op ⋙ Dp
+    (S.opensToSlice T).1.op ⋙ (Over.map q).op ⋙ Dp
   let Pc : (Opens T.obj)ᵒᵖ ⥤ AddCommGrpCat.{max (u + 1) v} :=
     restrictionCohomologyPresheaf.{max (u + 1) v} T.obj.obj G p
   let Φ : Pt ≅ Pb := zariskiRightDerivedPresheafOverOpensIso.{u, w, v} S q p J
@@ -244,7 +238,7 @@ theorem exists_opens_map_eq_zero_of_isSoft_fiber
     rw [hη] at hnat
     rw [← hnat, hPt, map_zero]
   -- the two factorisations of one inclusion of open subobjects
-  have harr : (Over.map q).map ((S.opensToSlice T).val.map ((Opens.map πtop).map g)) ≫
+  have harr : (Over.map q).map ((S.opensToSlice T).1.map ((Opens.map πtop).map g)) ≫
       opensOverHom S (Over.mk q) ((Opens.map πtop).obj ⊤) =
       opensOverHom S (Over.mk q) ((Opens.map πtop).obj V) :=
     Over.OverMorphism.ext
@@ -286,10 +280,8 @@ preimage, which therefore also kills the class
 (`map_eq_zero_of_opensOverHom_map_eq_zero`); and the resulting pointwise family is a Zariski
 covering sieve by `equalizerSieve_mem_zariskiTopology_over_of_forall_exists_opens`. -/
 theorem equalizerSieve_mem_over_of_isProperMap
-    (hf : IsSeparatedMap
-      (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj) ∧
-      IsProperMap
-        (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj))
+    (hf : StacksDraft.Topology.IsProperMap.{u, u, u}
+      (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj))
     (J : Sheaf (Opens.grothendieckTopology X.obj) AddCommGrpCat.{max (u + 1) v})
     (hJ : Injective J) (p : ℕ) (hp : 0 < p) (W : Over Y)
     (ξ : ToType ((((Over.pullback f).op ⋙
@@ -313,7 +305,7 @@ theorem equalizerSieve_mem_over_of_isProperMap
   have hproperX : _root_.IsProperMap
       (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f).hom :
         X.obj → Y.obj) :=
-    hf.2
+    isProperMap_site S f hf
   have hproper : _root_.IsProperMap
       (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map
         (Limits.pullback.fst W.hom f)).hom :
@@ -354,10 +346,8 @@ This is `isIso_properDerivedImageComparison_of_locallyZero_cohomologyPresheaf` f
 `equalizerSieve_mem_over_of_isProperMap`. -/
 @[stacks 0DCU "proper_derived_image"]
 theorem properDerivedImageComparison_isIso
-    (hf : IsSeparatedMap
-      (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj) ∧
-      IsProperMap
-        (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj)) :
+    (hf : StacksDraft.Topology.IsProperMap.{u, u, u}
+      (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj)) :
     IsIso (properDerivedImageComparison.{u, w, v} S f) :=
   isIso_properDerivedImageComparison_of_locallyZero_cohomologyPresheaf.{u, w, v} S f hf
     fun J hJ p hp W ξ => equalizerSieve_mem_over_of_isProperMap S f hf J hJ p hp W ξ
@@ -380,10 +370,8 @@ from are not assumed: all four sites are essentially small at this coefficient u
 @[stacks 0DCU "proper_derived_image, with the four sheafifications and the three \
 enough-injectives inputs discharged rather than assumed"]
 theorem properDerivedImageComparison_isIso_unconditional
-    (hf : IsSeparatedMap
-      (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj) ∧
-      IsProperMap
-        (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj)) :
+    (hf : StacksDraft.Topology.IsProperMap.{u, u, u}
+      (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj)) :
     letI := hasSheafify_opensSite.{u, w, v} S X
     letI := hasSheafify_opensSite.{u, w, v} S Y
     letI := hasSheafify_zariskiSlice.{u, w, v} S X

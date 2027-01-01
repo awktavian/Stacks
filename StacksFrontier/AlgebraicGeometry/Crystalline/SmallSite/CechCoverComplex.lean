@@ -95,13 +95,6 @@ Everything lives in the namespace `Crystalline.GlobalCrystallineSituation.SmallS
 * [Stacks Project, Tag 012Z](https://stacks.math.columbia.edu/tag/012Z)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite Simplicial
@@ -303,11 +296,11 @@ def cechSections : CosimplicialObject AddCommGrpCat.{u + 1} where
   map φ := Pi.lift fun α => Pi.π _ (fun j => α (φ.toOrderHom j)) ≫ T.restriction F φ α
   map_id n := by
     refine Pi.hom_ext _ _ fun α => ?_
-    simp only [Pi.lift_comp_π, T.restriction_id, Category.id_comp]
+    simp only [Pi.lift_π, T.restriction_id, Category.id_comp]
     rfl
   map_comp ψ φ := by
     refine Pi.hom_ext _ _ fun α => ?_
-    simp only [Pi.lift_comp_π, T.restriction_comp, Category.assoc, Pi.lift_comp_π_assoc]
+    simp only [Pi.lift_π, T.restriction_comp, Category.assoc, Pi.lift_π_assoc]
     rfl
 
 /-- **`M(n)` is the product of the modules `M_{λ_0 … λ_n}` over the `(n + 1)`-tuples of indices of
@@ -372,7 +365,7 @@ abbrev OrdCechTuple (Λ : Type u) [LinearOrder Λ] (n : ℕ) : Type u :=
 /-- **Omitting the `i`-th index of a strictly increasing tuple**, which is again strictly
 increasing.  These are the faces along which the alternating Čech differential is formed. -/
 def OrdCechTuple.omit {n : ℕ} (β : OrdCechTuple Λ (n + 1)) (i : Fin (n + 2)) : OrdCechTuple Λ n :=
-  ⟨β.val ∘ i.succAbove, β.property.comp (Fin.strictMono_succAbove i)⟩
+  ⟨β.1 ∘ i.succAbove, β.2.comp (Fin.strictMono_succAbove i)⟩
 
 /-- **A finite covering has only finitely many strictly increasing tuples of indices.** -/
 instance OrdCechTuple.finite [Finite Λ] (n : ℕ) : Finite (OrdCechTuple Λ n) :=
@@ -394,7 +387,7 @@ structure OrdDeRhamSystem (T : CechSystem S Λ)
   /-- The local completed de Rham complex at a strictly increasing tuple. -/
   complex : (n : ℕ) → OrdCechTuple Λ n → CochainComplex AddCommGrpCat.{u + 1} ℕ
   /-- Its degree-zero term is the module `M_{λ_0 … λ_n}` of [Stacks, Tag 07MM]. -/
-  zeroIso : ∀ (n : ℕ) (β : OrdCechTuple Λ n), (complex n β).X 0 ≅ T.tupleSections F β.val
+  zeroIso : ∀ (n : ℕ) (β : OrdCechTuple Λ n), (complex n β).X 0 ≅ T.tupleSections F β.1
   /-- The map of local complexes induced by omitting one index of the tuple. -/
   face : ∀ (n : ℕ) (β : OrdCechTuple Λ (n + 1)) (i : Fin (n + 2)),
     complex n (β.omit i) ⟶ complex (n + 1) β
@@ -402,7 +395,7 @@ structure OrdDeRhamSystem (T : CechSystem S Λ)
   corresponding inclusion of Čech intersections. -/
   face_zero : ∀ (n : ℕ) (β : OrdCechTuple Λ (n + 1)) (i : Fin (n + 2)),
     (face n β i).f 0 ≫ (zeroIso (n + 1) β).hom =
-      (zeroIso n (β.omit i)).hom ≫ T.restriction F (SimplexCategory.δ i) β.val
+      (zeroIso n (β.omit i)).hom ≫ T.restriction F (SimplexCategory.δ i) β.1
 
 /-- **The term `M^{n, m}` of the double complex of [Stacks, Tag 07MN]**: the product, over the
 strictly increasing `(n + 1)`-tuples of indices of the covering, of the degree-`m` terms of the
@@ -417,7 +410,7 @@ def ordCechTerm {T : CechSystem S Λ} {F : (CrystallineThickening S)ᵒᵖ ⥤ A
 `m = 0` row of the double complex of that remark, by `ordCechTermZeroIso`. -/
 def ordCechModule (T : CechSystem S Λ)
     (F : (CrystallineThickening S)ᵒᵖ ⥤ AddCommGrpCat.{u + 1}) (n : ℕ) : AddCommGrpCat.{u + 1} :=
-  ∏ᶜ fun β : OrdCechTuple Λ n => T.tupleSections F β.val
+  ∏ᶜ fun β : OrdCechTuple Λ n => T.tupleSections F β.1
 
 /-- **The `m = 0` row of the double complex of [Stacks, Tag 07MN] is the alternating Čech module of
 the modules `M_{λ_0 … λ_n}` of [Stacks, Tag 07MM].** -/

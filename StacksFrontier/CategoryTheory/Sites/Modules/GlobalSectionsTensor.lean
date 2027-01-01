@@ -153,7 +153,7 @@ variable {O}
 /-- A global function restricts to a global function: the defining compatibility of a
 compatible family of sections of `O`. -/
 theorem globalSectionEvalHom_naturality {X Y : Cᵒᵖ} (f : X ⟶ Y) (a : GlobalFunctionRing O) :
-    (O.obj.map f).hom (globalSectionEvalHom O X a) = globalSectionEvalHom O Y a := a.property f
+    (O.obj.map f).hom (globalSectionEvalHom O X a) = globalSectionEvalHom O Y a := a.2 f
 
 /-- The restriction map of `O` along `f`, as a map of modules over the global functions. -/
 def restrictionLinearMap {X Y : Cᵒᵖ} (f : X ⟶ Y) :

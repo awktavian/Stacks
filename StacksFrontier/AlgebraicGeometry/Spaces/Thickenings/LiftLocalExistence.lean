@@ -84,62 +84,62 @@ given point of the chart is the image of a point of the closed subscheme.  Over 
 lifting the structure morphism to `Bb` and agreeing with `a` over every common refinement, which
 is the lifting condition of `AlgebraicGeometry.Space.IsChartLift`. -/
 theorem exists_isChartLift_of_isAffine_at_point (p : X' ⟶ Bb) (q : Y ⟶ Bb)
-    {Z : Subfunctor X'.obj} (a : Z.toFunctor ⟶ Y.obj)
+    {Z : Subfunctor X'.1} (a : Z.toFunctor ⟶ Y.1)
     (hX : IsFirstOrderThickening C S hS X' Z) (ha : a ≫ q.hom = Z.ι ≫ p.hom)
-    (hq : IsSmooth C S hS q.hom) (U' : SmallEtale C S hS X'.obj)
+    (hq : IsSmooth C S hS q.hom) (U' : SmallEtale C S hS X'.1)
     (hU' : IsAffine
-      ((BigFppfOver.toScheme C S hS).obj ((SmallEtale.toOver C S hS X'.obj).obj U')))
-    (x : (BigFppfOver.toScheme C S hS).obj ((SmallEtale.toOver C S hS X'.obj).obj U')) :
-    ∃ (V' : SmallEtale C S hS X'.obj) (r : V' ⟶ U')
-      (β : Y.obj.obj (op ((SmallEtale.toOver C S hS X'.obj).obj V'))),
+      ((BigFppfOver.toScheme C S hS).obj ((SmallEtale.toOver C S hS X'.1).obj U')))
+    (x : (BigFppfOver.toScheme C S hS).obj ((SmallEtale.toOver C S hS X'.1).obj U')) :
+    ∃ (V' : SmallEtale C S hS X'.1) (r : V' ⟶ U')
+      (β : Y.1.obj (op ((SmallEtale.toOver C S hS X'.1).obj V'))),
       IsAffine ((BigFppfOver.toScheme C S hS).obj
-          ((SmallEtale.toOver C S hS X'.obj).obj V')) ∧
+          ((SmallEtale.toOver C S hS X'.1).obj V')) ∧
         IsChartLift C S hS p q a V' (yonedaEquiv.symm β) ∧
         x ∈ Set.range ((BigFppfOver.toScheme C S hS).map
-          ((SmallEtale.toOver C S hS X'.obj).map r)) := by
+          ((SmallEtale.toOver C S hS X'.1).map r)) := by
   classical
   -- An étale atlas of `Y` whose composite with `q` is formally smooth.
   obtain ⟨W, α, hαS, hαE, hsm⟩ :=
-    exists_atlas_formallySmooth_comp_of_isSmooth C S hS Y.property Bb.property q.hom hq
+    exists_atlas_formallySmooth_comp_of_isSmooth C S hS Y.2 Bb.2 q.hom hq
   -- The chart of the thickening on `U'`: a square-zero closed immersion of affine objects.
   obtain ⟨T₀, i₀, u₀, hpb, hT₀aff, hu₀, hsz⟩ :=
     exists_squareZeroChart_of_isFirstOrderThickening C S hS hX
-      ((SmallEtale.toOver C S hS X'.obj).obj U') U'.obj.hom
-      ((isEtale_iff_presheaf_of_yoneda C S hS U'.obj.hom).2 U'.property) hU'
+      ((SmallEtale.toOver C S hS X'.1).obj U') U'.1.hom
+      ((isEtale_iff_presheaf_of_yoneda C S hS U'.1.hom).2 U'.property) hU'
   -- A square-zero closed immersion is a thickening, hence surjective on points.
   obtain ⟨t, ht⟩ :=
     (isFirstOrderThickening_of_isSquareZeroClosedImmersion hsz).isThickening.2 x
   -- The lifting problem over the chart, as a compatible pair of sections.
   have hxy : (q.hom).app (op T₀) (yonedaEquiv (u₀ ≫ a)) =
-      Bb.obj.map i₀.op (yonedaEquiv (U'.obj.hom ≫ p.hom)) := by
+      Bb.1.map i₀.op (yonedaEquiv (U'.1.hom ≫ p.hom)) := by
     calc (q.hom).app (op T₀) (yonedaEquiv (u₀ ≫ a))
         = yonedaEquiv ((u₀ ≫ a) ≫ q.hom) := (yonedaEquiv_comp _ _).symm
       _ = yonedaEquiv (u₀ ≫ a ≫ q.hom) := by rw [Category.assoc]
       _ = yonedaEquiv (u₀ ≫ Z.ι ≫ p.hom) := by rw [ha]
-      _ = yonedaEquiv ((yoneda.map i₀ ≫ U'.obj.hom) ≫ p.hom) := by
+      _ = yonedaEquiv ((yoneda.map i₀ ≫ U'.1.hom) ≫ p.hom) := by
             rw [hpb.w, Category.assoc]
-      _ = yonedaEquiv (yoneda.map i₀ ≫ U'.obj.hom ≫ p.hom) := by rw [Category.assoc]
-      _ = Bb.obj.map i₀.op (yonedaEquiv (U'.obj.hom ≫ p.hom)) :=
+      _ = yonedaEquiv (yoneda.map i₀ ≫ U'.1.hom ≫ p.hom) := by rw [Category.assoc]
+      _ = Bb.1.map i₀.op (yonedaEquiv (U'.1.hom ≫ p.hom)) :=
             (yonedaEquiv_naturality _ _).symm
   -- The étale-local lift of Tag 04CY at the chosen point.
   obtain ⟨V, j, z, hVaff, hjet, ⟨w, hw⟩, hzy, hagree⟩ :=
     exists_etale_affine_local_lift
-      { B := C, S := S, hS := hS, F := yoneda.obj W, G := Y.obj, H := Bb.obj
+      { B := C, S := S, hS := hS, F := yoneda.obj W, G := Y.1, H := Bb.1
         a := α, b := q.hom
         representable_a := hαE.1, surjective_a := hαS, etale_a := hαE }
-      T₀ ((SmallEtale.toOver C S hS X'.obj).obj U') i₀ hU' hsz
-      (yonedaEquiv (u₀ ≫ a)) (yonedaEquiv (U'.obj.hom ≫ p.hom)) hxy hsm t
+      T₀ ((SmallEtale.toOver C S hS X'.1).obj U') i₀ hU' hsz
+      (yonedaEquiv (u₀ ≫ a)) (yonedaEquiv (U'.1.hom ≫ p.hom)) hxy hsm t
   -- The neighbourhood, read as an étale chart of `X'` over `U'`.
-  refine ⟨⟨CostructuredArrow.mk (yoneda.map j ≫ U'.obj.hom),
-      etale_comp_of_scheme C S hS _ U'.obj.hom hjet U'.property⟩,
+  refine ⟨⟨CostructuredArrow.mk (yoneda.map j ≫ U'.1.hom),
+      etale_comp_of_scheme C S hS _ U'.1.hom hjet U'.property⟩,
     ObjectProperty.homMk (CostructuredArrow.homMk j rfl), z, hVaff, ⟨?_, ?_⟩, ⟨w, ?_⟩⟩
   · -- The lift lies over `Bb`.
     refine yonedaEquiv.injective ?_
     calc yonedaEquiv (yonedaEquiv.symm z ≫ q.hom)
         = (q.hom).app (op V) z := by
           rw [yonedaEquiv_comp, Equiv.apply_symm_apply]
-      _ = Bb.obj.map j.op (yonedaEquiv (U'.obj.hom ≫ p.hom)) := hzy
-      _ = yonedaEquiv (yoneda.map j ≫ U'.obj.hom ≫ p.hom) := yonedaEquiv_naturality _ _
+      _ = Bb.1.map j.op (yonedaEquiv (U'.1.hom ≫ p.hom)) := hzy
+      _ = yonedaEquiv (yoneda.map j ≫ U'.1.hom ≫ p.hom) := yonedaEquiv_naturality _ _
   · -- The lift agrees with `a` on the preimage of `Z`.
     intro V₀ k s hks
     -- `V₀` factors through the chart of the thickening.
@@ -156,8 +156,8 @@ theorem exists_isChartLift_of_isAffine_at_point (p : X' ⟶ Bb) (q : Y ⟶ Bb)
         exact hpb.lift_snd _ _ _
     refine yonedaEquiv.injective ?_
     calc yonedaEquiv (yoneda.map k ≫ yonedaEquiv.symm z)
-        = Y.obj.map k.op z := by rw [← yonedaEquiv_naturality, Equiv.apply_symm_apply]
-      _ = Y.obj.map f.op (yonedaEquiv (u₀ ≫ a)) := (hagree V₀ f k hf₁).symm
+        = Y.1.map k.op z := by rw [← yonedaEquiv_naturality, Equiv.apply_symm_apply]
+      _ = Y.1.map f.op (yonedaEquiv (u₀ ≫ a)) := (hagree V₀ f k hf₁).symm
       _ = yonedaEquiv (yoneda.map f ≫ u₀ ≫ a) := yonedaEquiv_naturality _ _
       _ = yonedaEquiv (s ≫ a) := by rw [← Category.assoc, hf₂]
   · -- The neighbourhood meets the given point.
@@ -172,34 +172,34 @@ chart of `X'` by `AlgebraicGeometry.Space.openChart`, and
 is a condition on the chart and the section alone, so it is unaffected by remembering the
 larger chart. -/
 theorem exists_isChartLift_at_point (p : X' ⟶ Bb) (q : Y ⟶ Bb)
-    {Z : Subfunctor X'.obj} (a : Z.toFunctor ⟶ Y.obj)
+    {Z : Subfunctor X'.1} (a : Z.toFunctor ⟶ Y.1)
     (hX : IsFirstOrderThickening C S hS X' Z) (ha : a ≫ q.hom = Z.ι ≫ p.hom)
-    (hq : IsSmooth C S hS q.hom) (U' : SmallEtale C S hS X'.obj)
-    (x : (BigFppfOver.toScheme C S hS).obj ((SmallEtale.toOver C S hS X'.obj).obj U')) :
-    ∃ (V' : SmallEtale C S hS X'.obj) (r : V' ⟶ U')
-      (β : Y.obj.obj (op ((SmallEtale.toOver C S hS X'.obj).obj V'))),
+    (hq : IsSmooth C S hS q.hom) (U' : SmallEtale C S hS X'.1)
+    (x : (BigFppfOver.toScheme C S hS).obj ((SmallEtale.toOver C S hS X'.1).obj U')) :
+    ∃ (V' : SmallEtale C S hS X'.1) (r : V' ⟶ U')
+      (β : Y.1.obj (op ((SmallEtale.toOver C S hS X'.1).obj V'))),
       IsChartLift C S hS p q a V' (yonedaEquiv.symm β) ∧
         x ∈ Set.range ((BigFppfOver.toScheme C S hS).map
-          ((SmallEtale.toOver C S hS X'.obj).map r)) := by
+          ((SmallEtale.toOver C S hS X'.1).map r)) := by
   classical
   -- An affine open neighbourhood of the point in the chart.
   obtain ⟨O, hO, hxO, -⟩ :=
     TopologicalSpace.Opens.isBasis_iff_nbhd.mp
       (Scheme.isBasis_affineOpens ((BigFppfOver.toScheme C S hS).obj
-        ((SmallEtale.toOver C S hS X'.obj).obj U')))
+        ((SmallEtale.toOver C S hS X'.1).obj U')))
       (show x ∈ (⊤ : ((BigFppfOver.toScheme C S hS).obj
-        ((SmallEtale.toOver C S hS X'.obj).obj U')).Opens) from trivial)
+        ((SmallEtale.toOver C S hS X'.1).obj U')).Opens) from trivial)
   obtain ⟨x₀, hx₀⟩ := (Scheme.Opens.range_ι O).ge hxO
   obtain ⟨V', r₀, β, -, hlift, hmem⟩ :=
     exists_isChartLift_of_isAffine_at_point C S hS p q a hX ha hq
-      (openChart C S hS X'.obj U' O) hO x₀
-  refine ⟨V', r₀ ≫ openChartInclusion C S hS X'.obj U' O, β, hlift, ?_⟩
+      (openChart C S hS X'.1 U' O) hO x₀
+  refine ⟨V', r₀ ≫ openChartInclusion C S hS X'.1 U' O, β, hlift, ?_⟩
   obtain ⟨y₀, hy₀⟩ := hmem
   refine ⟨y₀, ?_⟩
   rw [Functor.map_comp, Functor.map_comp,
-    toScheme_map_toOver_map_openChartInclusion C S hS X'.obj U' O]
-  change (Scheme.Opens.ι O) ((BigFppfOver.toScheme C S hS).map
-    ((SmallEtale.toOver C S hS X'.obj).map r₀) y₀) = x
+    toScheme_map_toOver_map_openChartInclusion C S hS X'.1 U' O]
+  show (Scheme.Opens.ι O) ((BigFppfOver.toScheme C S hS).map
+    ((SmallEtale.toOver C S hS X'.1).map r₀) y₀) = x
   rw [hy₀, hx₀]
 
 /-! ### The covering family of charts carrying a lift -/
@@ -213,21 +213,21 @@ The family is indexed by the points of the chart, one member through each by
 construction, and a jointly surjective family of étale charts generates a covering sieve of the
 small étale site by `AlgebraicGeometry.Space.SmallEtale.ofArrows_mem_topology`. -/
 theorem exists_isChartLift_ofArrows (p : X' ⟶ Bb) (q : Y ⟶ Bb)
-    {Z : Subfunctor X'.obj} (a : Z.toFunctor ⟶ Y.obj)
+    {Z : Subfunctor X'.1} (a : Z.toFunctor ⟶ Y.1)
     (hX : IsFirstOrderThickening C S hS X' Z) (ha : a ≫ q.hom = Z.ι ≫ p.hom)
-    (hq : IsSmooth C S hS q.hom) (U' : SmallEtale C S hS X'.obj) :
-    ∃ (I : Type u) (V : I → SmallEtale C S hS X'.obj) (r : ∀ i, V i ⟶ U')
-      (β : ∀ i, Y.obj.obj (op ((SmallEtale.toOver C S hS X'.obj).obj (V i)))),
+    (hq : IsSmooth C S hS q.hom) (U' : SmallEtale C S hS X'.1) :
+    ∃ (I : Type u) (V : I → SmallEtale C S hS X'.1) (r : ∀ i, V i ⟶ U')
+      (β : ∀ i, Y.1.obj (op ((SmallEtale.toOver C S hS X'.1).obj (V i)))),
       (∀ i, IsChartLift C S hS p q a (V i) (yonedaEquiv.symm (β i))) ∧
-        Sieve.ofArrows V r ∈ SmallEtale.topology C S hS X'.obj U' := by
+        Sieve.ofArrows V r ∈ SmallEtale.topology C S hS X'.1 U' := by
   classical
   choose V r β hlift hmem using
     exists_isChartLift_at_point C S hS p q a hX ha hq U'
-  refine ⟨(BigFppfOver.toScheme C S hS).obj ((SmallEtale.toOver C S hS X'.obj).obj U'),
+  refine ⟨(BigFppfOver.toScheme C S hS).obj ((SmallEtale.toOver C S hS X'.1).obj U'),
     V, r, β, hlift, ?_⟩
-  refine SmallEtale.ofArrows_mem_topology C S hS X'.obj V r ?_
+  refine SmallEtale.ofArrows_mem_topology C S hS X'.1 V r ?_
   rw [Scheme.ofArrows_mem_etalePrecoverage_iff]
-  exact ⟨fun x => ⟨x, hmem x⟩, fun i => etale_toScheme_toOver_map C S hS X'.obj (r i)⟩
+  exact ⟨fun x => ⟨x, hmem x⟩, fun i => etale_toScheme_toOver_map C S hS X'.1 (r i)⟩
 
 end AlgebraicGeometry.Space
 

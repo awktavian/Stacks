@@ -105,8 +105,6 @@ matches spellings.
 * [Stacks Project, Tag 0GN7](https://stacks.math.columbia.edu/tag/0GN7)
 -/
 
-attribute [local instance] Stacks.Picard.BaseSites.basePicardGroupAddCommGroup
-
 @[expose] public noncomputable section
 
 open CategoryTheory
@@ -152,8 +150,7 @@ public theorem tensorSheafBifunctorBase_obj (τ : SiteKind)
       (((Stacks.SheafOfModules.Tensor.sheafTensor ⟨(baseRingedSite B S hS τ).O.obj,
         Presheaf.isSheaf_of_isSheaf_comp _ (baseRingedSite B S hS τ).O.obj
           (forget₂ CommRingCat RingCat)
-          (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).property⟩).obj
-              M).obj N) :=
+          (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).2⟩).obj M).obj N) :=
   rfl
 
 /-! ### Stacks 03EL at `((Sch/S)_τ, 𝒪) ⟶ (S_Zar, 𝒪_S)` -/
@@ -188,7 +185,7 @@ record. -/
 public def baseAssociatedModuleTensorIso' (τ : SiteKind) :
     Stacks.SheafOfModules.Picard.TensorIso S.presheaf (zariskiStructureIsSheaf S)
       (baseRingedSite B S hS τ).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).property
+      (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).2
       (baseAssociatedModule B S hS τ) := fun M N =>
   baseAssociatedModuleTensorBifunctorIso B S hS τ M N
 
@@ -200,7 +197,7 @@ being final. -/
 public def baseAssociatedModulePicardUnitIso (τ : SiteKind) :
     Stacks.SheafOfModules.Picard.UnitIso S.presheaf (zariskiStructureIsSheaf S)
       (baseRingedSite B S hS τ).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).property
+      (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).2
       (baseAssociatedModule B S hS τ) :=
   @asIso _ _ _ _ _ (isIso_basePullbackObjUnitToUnit B S hS τ)
 
@@ -212,7 +209,7 @@ by `AlgebraicGeometry.baseRingedSite_isLocallyRinged`. -/
 public theorem isFiniteLocallyFreeOfRank_one_of_isInvertible (τ : SiteKind)
     (L : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O))
     (hL : Stacks.SheafOfModules.IsInvertible (baseRingedSite B S hS τ).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).property L) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).2 L) :
     RingedSite.IsFiniteLocallyFreeOfRank (baseRingedSite B S hS τ) L 1 :=
   have := hL
   RingedSite.isFiniteLocallyFreeOfRank_one_of_isInvertible'
@@ -224,7 +221,7 @@ quasi-coherent. -/
 public theorem isQuasicoherentOnSite_of_isInvertible (τ : SiteKind)
     (L : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O))
     (hL : Stacks.SheafOfModules.IsInvertible (baseRingedSite B S hS τ).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).property L) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).2 L) :
     L.IsQuasicoherentOnSite :=
   have : L.IsFinitePresentationOnSite :=
     SheafOfModules.isFinitePresentationOnSite_of_isFiniteLocallyFreeOnSite
@@ -239,7 +236,7 @@ public theorem isInvertible_baseAssociatedModule (τ : SiteKind)
       S.presheaf (zariskiStructureIsSheaf S)))
     (hL : Stacks.SheafOfModules.IsInvertible S.presheaf (zariskiStructureIsSheaf S) L) :
     Stacks.SheafOfModules.IsInvertible (baseRingedSite B S hS τ).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).property
+      (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).2
       ((baseAssociatedModule B S hS τ).obj L) :=
   Stacks.SheafOfModules.Picard.isInvertible_map_obj _ _ _ _ _
     (baseAssociatedModulePicardUnitIso B S hS τ) (baseAssociatedModuleTensorIso' B S hS τ) L hL
@@ -282,7 +279,7 @@ quasi-coherent modules, and every invertible module on either side is quasi-cohe
 public def basePicardAddEquiv (τ : SiteKind) :
     Stacks.SheafOfModules.Picard.PicardGroup S.presheaf (zariskiStructureIsSheaf S) ≃+
       Stacks.SheafOfModules.Picard.PicardGroup (baseRingedSite B S hS τ).O.obj
-        (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).property :=
+        (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).2 :=
   Stacks.SheafOfModules.Picard.mapAddEquivOfSubcategory _ _ _ _ _
     (baseAssociatedModulePicardUnitIso B S hS τ) (baseAssociatedModuleTensorIso' B S hS τ)
     (P₁ := fun M => SheafOfModules.IsQuasicoherent (R := S.ringCatSheaf) M)
@@ -304,7 +301,7 @@ public theorem basePicardAddEquiv_classOf (τ : SiteKind)
     basePicardAddEquiv B S hS τ
         (Stacks.SheafOfModules.Picard.classOf S.presheaf (zariskiStructureIsSheaf S) L hL) =
       Stacks.SheafOfModules.Picard.classOf (baseRingedSite B S hS τ).O.obj
-        (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).property
+        (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).2
         ((baseAssociatedModule B S hS τ).obj L)
         (isInvertible_baseAssociatedModule B S hS τ L hL) :=
   Stacks.SheafOfModules.Picard.map_classOf _ _ _ _ _

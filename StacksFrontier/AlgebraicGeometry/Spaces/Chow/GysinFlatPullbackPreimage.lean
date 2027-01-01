@@ -266,22 +266,22 @@ containment upgrades to a containment of subspaces because `W` is integral — S
 through `AlgebraicGeometry.Space.le_of_subspacePointSet_subset_of_integral`. -/
 theorem not_le_preimage_of_flatPullbackMult_ne_zero
     (E : ClosedSubspaces D.site D.base D.base_mem X)
-    (W : IntegralClosedSubspace D.site D.base D.base_mem X) (hWE : ¬ W.subspace ≤ E.val)
+    (W : IntegralClosedSubspace D.site D.base D.base_mem X) (hWE : ¬ W.subspace ≤ E.1)
     (W' : IntegralClosedSubspace D.site D.base D.base_mem X')
     (hW' : flatPullbackMult D p' hp' p hp f hfbase r hflat hr W W' ≠ 0) :
-    ¬ W'.subspace ≤ E.val.preimage f := by
+    ¬ W'.subspace ≤ E.1.preimage f := by
   intro hle
-  refine hWE (le_of_subspacePointSet_subset_of_integral D hp.1 E.val E.property W ?_)
+  refine hWE (le_of_subspacePointSet_subset_of_integral D hp.1 E.1 E.2 W ?_)
   have hdom := closureImage_eq_of_flatPullbackMult_ne_zero D p hp p' hp' f hfbase r hflat hr
     W W' hW'
   have hpt : subspacePointSet D.site D.base D.base_mem X' W'.subspace ⊆
       pointsMap D.site D.base D.base_mem X' f ⁻¹'
-        subspacePointSet D.site D.base D.base_mem X E.val := by
-    rw [← subspacePointSet_preimage D.site D.base D.base_mem f E.val]
+        subspacePointSet D.site D.base D.base_mem X E.1 := by
+    rw [← subspacePointSet_preimage D.site D.base D.base_mem f E.1]
     exact subspacePointSet_mono_of_le D hle
   rw [← hdom]
   exact subspacePointSet_closureImage_subset D p hp f W'
-    (isClosed_subspacePointSet_of_isClosedSubspace D hp.1 E.val E.property) hpt
+    (isClosed_subspacePointSet_of_isClosedSubspace D hp.1 E.1 E.2) hpt
 
 end Dominance
 
@@ -295,9 +295,9 @@ variable (D : BaseSpaceDimensionSituation.{u})
     (f : X' ⟶ X) (hfbase : f ≫ p = p') (r : ℕ)
     (hflat : IsFlat D.site D.base D.base_mem f)
     (hr : HasRelativeDimension r D.site D.base D.base_mem f)
-    (E : ClosedSubspaces D.site D.base D.base_mem X) (hE : D.IsGood (E.val.ι ≫ p))
-    (E' : ClosedSubspaces D.site D.base D.base_mem X') (hE' : D.IsGood (E'.val.ι ≫ p'))
-    (g : E'.val.toFunctor ⟶ E.val.toFunctor) (hgbase : g ≫ (E.val.ι ≫ p) = E'.val.ι ≫ p')
+    (E : ClosedSubspaces D.site D.base D.base_mem X) (hE : D.IsGood (E.1.ι ≫ p))
+    (E' : ClosedSubspaces D.site D.base D.base_mem X') (hE' : D.IsGood (E'.1.ι ≫ p'))
+    (g : E'.1.toFunctor ⟶ E.1.toFunctor) (hgbase : g ≫ (E.1.ι ≫ p) = E'.1.ι ≫ p')
     (hgflat : IsFlat D.site D.base D.base_mem g)
     (hgr : HasRelativeDimension r D.site D.base D.base_mem g)
     (k : ℤ)
@@ -310,9 +310,9 @@ By `AlgebraicGeometry.Space.preimage_preimage_of_comm` this is also `g^{-1}(E �
 source's identification `W' ∩ D' = g^{-1}(W ∩ D)`. -/
 abbrev gysinPreimageIntersectionSubspace
     (W : IntegralClosedSubspace D.site D.base D.base_mem X) :
-    ClosedSubspaces D.site D.base D.base_mem E'.val.toFunctor :=
-  ⟨(W.subspace.preimage f).preimage E'.val.ι,
-    isClosedSubspace_preimage D.site D.base D.base_mem E'.val.ι (W.subspace.preimage f) hp'.1 hE'.1
+    ClosedSubspaces D.site D.base D.base_mem E'.1.toFunctor :=
+  ⟨(W.subspace.preimage f).preimage E'.1.ι,
+    isClosedSubspace_preimage D.site D.base D.base_mem E'.1.ι (W.subspace.preimage f) hp'.1 hE'.1
       (isClosedSubspace_preimage D.site D.base D.base_mem f W.subspace hp.1 hp'.1
         W.isClosedSubspace)⟩
 
@@ -333,7 +333,6 @@ private theorem cycleCoeffOfClosedSubspace_congr
 
 include hp hp' hfbase hflat hr hE hE' hgbase hgflat hgr
 
-omit hfbase hflat hr in
 /-- **The `g`-side of the non-contained branch of Stacks 0ER6, computed.** The coefficient at an
 integral closed subspace `T' ⊆ E'` of the flat pullback `g^*[E ∩ W]_k` of clause (1)(a) of
 Stacks 0ER1 is the multiplicity of `T'` in `E' ∩ f^{-1}(W)`.
@@ -344,27 +343,27 @@ This is the source's whole argument in the case `W ⊄ D`: the identification
 part (1) of Stacks 0EPB, which is
 `AlgebraicGeometry.Space.flatPullback_closedSubspaceCycle_preimage`. -/
 theorem flatPullback_gysinIntersectionCycle_apply
-    (hw : g ≫ E.val.ι = E'.val.ι ≫ f)
+    (hw : g ≫ E.1.ι = E'.1.ι ≫ f)
     (W : IntegralClosedSubspace D.site D.base D.base_mem X)
-    (hW : deltaDimension D p W = k + 1) (hWE : ¬ W.subspace ≤ E.val)
-    (T' : IntegralClosedSubspace D.site D.base D.base_mem E'.val.toFunctor) :
-    (flatPullbackMap D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE g hgbase r hgflat hgr k
-          (k + (r : ℤ)) rfl (gysinIntersectionCycle D p hp E hE k W hW hWE)).val T' =
-      cycleCoeffOfClosedSubspace D (E'.val.ι ≫ p') hE'
-        (gysinPreimageIntersectionSubspace D p hp p' hp' f E' hE' W).val
-        (gysinPreimageIntersectionSubspace D p hp p' hp' f E' hE' W).property (k + (r : ℤ))
+    (hW : deltaDimension D p W = k + 1) (hWE : ¬ W.subspace ≤ E.1)
+    (T' : IntegralClosedSubspace D.site D.base D.base_mem E'.1.toFunctor) :
+    (flatPullbackMap D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE g hgbase r hgflat hgr k
+          (k + (r : ℤ)) rfl (gysinIntersectionCycle D p hp E hE k W hW hWE)).1 T' =
+      cycleCoeffOfClosedSubspace D (E'.1.ι ≫ p') hE'
+        (gysinPreimageIntersectionSubspace D p hp p' hp' f E' hE' W).1
+        (gysinPreimageIntersectionSubspace D p hp p' hp' f E' hE' W).2 (k + (r : ℤ))
         (canonicalGeometricPoint D.site D.base D.base_mem
-          (gysinPreimageIntersectionSubspace D p hp p' hp' f E' hE' W).val.toFunctor) T' := by
-  obtain ⟨hdim, heq⟩ := flatPullback_closedSubspaceCycle_preimage D (E'.val.ι ≫ p') hE'
-    (E.val.ι ≫ p) hE g hgbase r hgflat hgr k (gysinIntersectionSubspace D p hp E hE W).val
-    (gysinIntersectionSubspace D p hp E hE W).property
+          (gysinPreimageIntersectionSubspace D p hp p' hp' f E' hE' W).1.toFunctor) T' := by
+  obtain ⟨hdim, heq⟩ := flatPullback_closedSubspaceCycle_preimage D (E'.1.ι ≫ p') hE'
+    (E.1.ι ≫ p) hE g hgbase r hgflat hgr k (gysinIntersectionSubspace D p hp E hE W).1
+    (gysinIntersectionSubspace D p hp E hE W).2
     (deltaDimensionSubspace_gysinIntersectionSubspace_le_of_not_le D p hp E hE k W hW hWE)
   rw [show gysinIntersectionCycle D p hp E hE k W hW hWE =
-      closedSubspaceCycle D (E.val.ι ≫ p) hE (gysinIntersectionSubspace D p hp E hE W).val
-        (gysinIntersectionSubspace D p hp E hE W).property k
+      closedSubspaceCycle D (E.1.ι ≫ p) hE (gysinIntersectionSubspace D p hp E hE W).1
+        (gysinIntersectionSubspace D p hp E hE W).2 k
         (deltaDimensionSubspace_gysinIntersectionSubspace_le_of_not_le D p hp E hE k W hW hWE)
       from rfl, ← heq, closedSubspaceCycle_coe]
-  exact cycleCoeffOfClosedSubspace_congr D (E'.val.ι ≫ p') hE' (k + (r : ℤ)) _ _
+  exact cycleCoeffOfClosedSubspace_congr D (E'.1.ι ≫ p') hE' (k + (r : ℤ)) _ _
     (preimage_preimage_of_comm hw W.subspace) T'
 
 /-- **The non-contained branch of
@@ -387,32 +386,32 @@ component cycle on the right. -/
 theorem gysinCoeff_comm_of_intersectionAdditivity_of_not_le
     (chern : FirstChernComponentCycleRule D p k)
     (chern' : FirstChernComponentCycleRule D p' (k + (r : ℤ)))
-    (hw : g ≫ E.val.ι = E'.val.ι ≫ f)
+    (hw : g ≫ E.1.ι = E'.1.ι ≫ f)
     (hadd : ∀ (W : IntegralClosedSubspace D.site D.base D.base_mem X),
-      deltaDimension D p W = k + 1 → ¬ W.subspace ≤ E.val →
-      ∀ T' : IntegralClosedSubspace D.site D.base D.base_mem E'.val.toFunctor,
-        cycleCoeffOfClosedSubspace D (E'.val.ι ≫ p') hE'
-            (gysinPreimageIntersectionSubspace D p hp p' hp' f E' hE' W).val
-            (gysinPreimageIntersectionSubspace D p hp p' hp' f E' hE' W).property (k + (r : ℤ))
+      deltaDimension D p W = k + 1 → ¬ W.subspace ≤ E.1 →
+      ∀ T' : IntegralClosedSubspace D.site D.base D.base_mem E'.1.toFunctor,
+        cycleCoeffOfClosedSubspace D (E'.1.ι ≫ p') hE'
+            (gysinPreimageIntersectionSubspace D p hp p' hp' f E' hE' W).1
+            (gysinPreimageIntersectionSubspace D p hp p' hp' f E' hE' W).2 (k + (r : ℤ))
             (canonicalGeometricPoint D.site D.base D.base_mem
-              (gysinPreimageIntersectionSubspace D p hp p' hp' f E' hE' W).val.toFunctor) T' =
+              (gysinPreimageIntersectionSubspace D p hp p' hp' f E' hE' W).1.toFunctor) T' =
           ∑ᶠ W' : IntegralClosedSubspace D.site D.base D.base_mem X',
             flatPullbackMult D p' hp' p hp f hfbase r hflat hr W W' *
               (gysinComponentCycle D p' E' hE' (k + (r : ℤ))
-                (canonicalGysinComponentRule D p' hp' E' hE' (k + (r : ℤ)) chern') W').val T')
+                (canonicalGysinComponentRule D p' hp' E' hE' (k + (r : ℤ)) chern') W').1 T')
     (W : IntegralClosedSubspace D.site D.base D.base_mem X)
-    (hW : deltaDimension D p W = k + 1) (hWE : ¬ W.subspace ≤ E.val)
-    (T' : IntegralClosedSubspace D.site D.base D.base_mem E'.val.toFunctor) :
+    (hW : deltaDimension D p W = k + 1) (hWE : ¬ W.subspace ≤ E.1)
+    (T' : IntegralClosedSubspace D.site D.base D.base_mem E'.1.toFunctor) :
     (∑ᶠ W' : IntegralClosedSubspace D.site D.base D.base_mem X',
         flatPullbackMult D p' hp' p hp f hfbase r hflat hr W W' *
           (gysinComponentCycle D p' E' hE' (k + (r : ℤ))
-            (canonicalGysinComponentRule D p' hp' E' hE' (k + (r : ℤ)) chern') W').val T') =
-      ∑ᶠ T : IntegralClosedSubspace D.site D.base D.base_mem E.val.toFunctor,
+            (canonicalGysinComponentRule D p' hp' E' hE' (k + (r : ℤ)) chern') W').1 T') =
+      ∑ᶠ T : IntegralClosedSubspace D.site D.base D.base_mem E.1.toFunctor,
         (gysinComponentCycle D p E hE k
-            (canonicalGysinComponentRule D p hp E hE k chern) W).val T *
-          flatPullbackMult D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE g hgbase r hgflat hgr T T' := by
-  rw [← hadd W hW hWE T', ← flatPullback_gysinIntersectionCycle_apply D p hp p' hp' f r
-      E hE E' hE' g hgbase hgflat hgr k hw W hW hWE T',
+            (canonicalGysinComponentRule D p hp E hE k chern) W).1 T *
+          flatPullbackMult D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE g hgbase r hgflat hgr T T' := by
+  rw [← hadd W hW hWE T', ← flatPullback_gysinIntersectionCycle_apply D p hp p' hp' f hfbase r
+      hflat hr E hE E' hE' g hgbase hgflat hgr k hw W hW hWE T',
     flatPullbackMap_apply]
   refine finsum_congr fun T => ?_
   rw [gysinComponentCycle_of_not_le D p E hE k (canonicalGysinComponentRule D p hp E hE k chern)
@@ -424,38 +423,38 @@ non-contained branch discharged.**  At the canonical component rules of
 from the intersection additivity `hadd` on `X'` — the shape of Stacks 0EQL at `f^{-1}(W)` — and
 the contained branch `hchern`, which is Stacks 0EQR read coefficientwise at clause (1)(b) of
 Stacks 0ER1. -/
-theorem gysinFlatPullbackComparison_of_intersectionAdditivity
+def gysinFlatPullbackComparison_of_intersectionAdditivity
     (chern : FirstChernComponentCycleRule D p k)
     (chern' : FirstChernComponentCycleRule D p' (k + (r : ℤ)))
-    (hw : g ≫ E.val.ι = E'.val.ι ≫ f)
+    (hw : g ≫ E.1.ι = E'.1.ι ≫ f)
     (hadd : ∀ (W : IntegralClosedSubspace D.site D.base D.base_mem X),
-      deltaDimension D p W = k + 1 → ¬ W.subspace ≤ E.val →
-      ∀ T' : IntegralClosedSubspace D.site D.base D.base_mem E'.val.toFunctor,
-        cycleCoeffOfClosedSubspace D (E'.val.ι ≫ p') hE'
-            (gysinPreimageIntersectionSubspace D p hp p' hp' f E' hE' W).val
-            (gysinPreimageIntersectionSubspace D p hp p' hp' f E' hE' W).property (k + (r : ℤ))
+      deltaDimension D p W = k + 1 → ¬ W.subspace ≤ E.1 →
+      ∀ T' : IntegralClosedSubspace D.site D.base D.base_mem E'.1.toFunctor,
+        cycleCoeffOfClosedSubspace D (E'.1.ι ≫ p') hE'
+            (gysinPreimageIntersectionSubspace D p hp p' hp' f E' hE' W).1
+            (gysinPreimageIntersectionSubspace D p hp p' hp' f E' hE' W).2 (k + (r : ℤ))
             (canonicalGeometricPoint D.site D.base D.base_mem
-              (gysinPreimageIntersectionSubspace D p hp p' hp' f E' hE' W).val.toFunctor) T' =
+              (gysinPreimageIntersectionSubspace D p hp p' hp' f E' hE' W).1.toFunctor) T' =
           ∑ᶠ W' : IntegralClosedSubspace D.site D.base D.base_mem X',
             flatPullbackMult D p' hp' p hp f hfbase r hflat hr W W' *
               (gysinComponentCycle D p' E' hE' (k + (r : ℤ))
-                (canonicalGysinComponentRule D p' hp' E' hE' (k + (r : ℤ)) chern') W').val T')
+                (canonicalGysinComponentRule D p' hp' E' hE' (k + (r : ℤ)) chern') W').1 T')
     (hchern : ∀ (W : IntegralClosedSubspace D.site D.base D.base_mem X),
-      deltaDimension D p W = k + 1 → W.subspace ≤ E.val →
-      ∀ T' : IntegralClosedSubspace D.site D.base D.base_mem E'.val.toFunctor,
+      deltaDimension D p W = k + 1 → W.subspace ≤ E.1 →
+      ∀ T' : IntegralClosedSubspace D.site D.base D.base_mem E'.1.toFunctor,
         (∑ᶠ W' : IntegralClosedSubspace D.site D.base D.base_mem X',
             flatPullbackMult D p' hp' p hp f hfbase r hflat hr W W' *
               (gysinComponentCycle D p' E' hE' (k + (r : ℤ))
-                (canonicalGysinComponentRule D p' hp' E' hE' (k + (r : ℤ)) chern') W').val T') =
-          ∑ᶠ T : IntegralClosedSubspace D.site D.base D.base_mem E.val.toFunctor,
+                (canonicalGysinComponentRule D p' hp' E' hE' (k + (r : ℤ)) chern') W').1 T') =
+          ∑ᶠ T : IntegralClosedSubspace D.site D.base D.base_mem E.1.toFunctor,
             (gysinComponentCycle D p E hE k
-                (canonicalGysinComponentRule D p hp E hE k chern) W).val T *
-              flatPullbackMult D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE g hgbase r hgflat hgr T T') :
+                (canonicalGysinComponentRule D p hp E hE k chern) W).1 T *
+              flatPullbackMult D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE g hgbase r hgflat hgr T T') :
     GysinFlatPullbackComparison D p hp p' hp' f hfbase r hflat hr E hE E' hE' g hgbase hgflat
       hgr k (canonicalGysinComponentRule D p hp E hE k chern)
       (canonicalGysinComponentRule D p' hp' E' hE' (k + (r : ℤ)) chern') where
   gysinCoeff_comm W hW T' := by
-    by_cases hWE : W.subspace ≤ E.val
+    by_cases hWE : W.subspace ≤ E.1
     · exact hchern W hW hWE T'
     · exact gysinCoeff_comm_of_intersectionAdditivity_of_not_le D p hp p' hp' f hfbase r hflat hr
         E hE E' hE' g hgbase hgflat hgr k chern chern' hw hadd W hW hWE T'
@@ -484,35 +483,35 @@ theorem gysinCycleMap_flatPullbackMap_eq_of_intersectionAdditivity
     (chern : FirstChernComponentCycleRule D p k)
     (chern' : FirstChernComponentCycleRule D p' (k + (r : ℤ)))
     (hkr : k + 1 + (r : ℤ) = k + (r : ℤ) + 1)
-    (hsq : IsPullback g E'.val.ι E.val.ι f)
+    (hsq : IsPullback g E'.1.ι E.1.ι f)
     (hadd : ∀ (W : IntegralClosedSubspace D.site D.base D.base_mem X),
-      deltaDimension D p W = k + 1 → ¬ W.subspace ≤ E.val →
-      ∀ T' : IntegralClosedSubspace D.site D.base D.base_mem E'.val.toFunctor,
-        cycleCoeffOfClosedSubspace D (E'.val.ι ≫ p') hE'
-            (gysinPreimageIntersectionSubspace D p hp p' hp' f E' hE' W).val
-            (gysinPreimageIntersectionSubspace D p hp p' hp' f E' hE' W).property (k + (r : ℤ))
+      deltaDimension D p W = k + 1 → ¬ W.subspace ≤ E.1 →
+      ∀ T' : IntegralClosedSubspace D.site D.base D.base_mem E'.1.toFunctor,
+        cycleCoeffOfClosedSubspace D (E'.1.ι ≫ p') hE'
+            (gysinPreimageIntersectionSubspace D p hp p' hp' f E' hE' W).1
+            (gysinPreimageIntersectionSubspace D p hp p' hp' f E' hE' W).2 (k + (r : ℤ))
             (canonicalGeometricPoint D.site D.base D.base_mem
-              (gysinPreimageIntersectionSubspace D p hp p' hp' f E' hE' W).val.toFunctor) T' =
+              (gysinPreimageIntersectionSubspace D p hp p' hp' f E' hE' W).1.toFunctor) T' =
           ∑ᶠ W' : IntegralClosedSubspace D.site D.base D.base_mem X',
             flatPullbackMult D p' hp' p hp f hfbase r hflat hr W W' *
               (gysinComponentCycle D p' E' hE' (k + (r : ℤ))
-                (canonicalGysinComponentRule D p' hp' E' hE' (k + (r : ℤ)) chern') W').val T')
+                (canonicalGysinComponentRule D p' hp' E' hE' (k + (r : ℤ)) chern') W').1 T')
     (hchern : ∀ (W : IntegralClosedSubspace D.site D.base D.base_mem X),
-      deltaDimension D p W = k + 1 → W.subspace ≤ E.val →
-      ∀ T' : IntegralClosedSubspace D.site D.base D.base_mem E'.val.toFunctor,
+      deltaDimension D p W = k + 1 → W.subspace ≤ E.1 →
+      ∀ T' : IntegralClosedSubspace D.site D.base D.base_mem E'.1.toFunctor,
         (∑ᶠ W' : IntegralClosedSubspace D.site D.base D.base_mem X',
             flatPullbackMult D p' hp' p hp f hfbase r hflat hr W W' *
               (gysinComponentCycle D p' E' hE' (k + (r : ℤ))
-                (canonicalGysinComponentRule D p' hp' E' hE' (k + (r : ℤ)) chern') W').val T') =
-          ∑ᶠ T : IntegralClosedSubspace D.site D.base D.base_mem E.val.toFunctor,
+                (canonicalGysinComponentRule D p' hp' E' hE' (k + (r : ℤ)) chern') W').1 T') =
+          ∑ᶠ T : IntegralClosedSubspace D.site D.base D.base_mem E.1.toFunctor,
             (gysinComponentCycle D p E hE k
-                (canonicalGysinComponentRule D p hp E hE k chern) W).val T *
-              flatPullbackMult D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE g hgbase r hgflat hgr T T')
+                (canonicalGysinComponentRule D p hp E hE k chern) W).1 T *
+              flatPullbackMult D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE g hgbase r hgflat hgr T T')
     (α : CycleGroup D p (k + 1)) :
     gysinCycleMap D p' E' hE' (k + (r : ℤ))
         (canonicalGysinComponentRule D p' hp' E' hE' (k + (r : ℤ)) chern')
         (flatPullbackMap D p' hp' p hp f hfbase r hflat hr (k + 1) (k + (r : ℤ) + 1) hkr α) =
-      flatPullbackMap D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE g hgbase r hgflat hgr k
+      flatPullbackMap D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE g hgbase r hgflat hgr k
         (k + (r : ℤ)) rfl
         (gysinCycleMap D p E hE k (canonicalGysinComponentRule D p hp E hE k chern) α) :=
   gysinCycleMap_flatPullbackMap_eq_of_comparison D p hp p' hp' hfbase r hflat hr E hE E' hE'
@@ -536,8 +535,8 @@ theorem isFlat_gysinBaseChange (D : BaseSpaceDimensionSituation.{u})
     (p : X ⟶ D.space) (hp : D.IsGood p) (p' : X' ⟶ D.space) (hp' : D.IsGood p')
     {E : ClosedSubspaces D.site D.base D.base_mem X}
     {E' : ClosedSubspaces D.site D.base D.base_mem X'}
-    {f : X' ⟶ X} {g : E'.val.toFunctor ⟶ E.val.toFunctor}
-    (hsq : IsPullback g E'.val.ι E.val.ι f) (hflat : IsFlat D.site D.base D.base_mem f) :
+    {f : X' ⟶ X} {g : E'.1.toFunctor ⟶ E.1.toFunctor}
+    (hsq : IsPullback g E'.1.ι E.1.ι f) (hflat : IsFlat D.site D.base D.base_mem f) :
     IsFlat D.site D.base D.base_mem g :=
   isFlat_of_isPullback_of_isAlgebraicSpace D.site D.base D.base_mem hsq hp'.1 hp.1 hflat
 
@@ -550,10 +549,10 @@ the relative dimension only of a morphism locally of finite type. -/
 theorem hasRelativeDimension_gysinBaseChange (D : BaseSpaceDimensionSituation.{u})
     {X X' : (BigFppfOver D.site D.base D.base_mem)ᵒᵖ ⥤ Type u}
     (p : X ⟶ D.space) (hp : D.IsGood p) (p' : X' ⟶ D.space) (hp' : D.IsGood p')
-    {E : ClosedSubspaces D.site D.base D.base_mem X} (hE : D.IsGood (E.val.ι ≫ p))
+    {E : ClosedSubspaces D.site D.base D.base_mem X} (hE : D.IsGood (E.1.ι ≫ p))
     {E' : ClosedSubspaces D.site D.base D.base_mem X'} (r : ℕ)
-    {f : X' ⟶ X} {g : E'.val.toFunctor ⟶ E.val.toFunctor}
-    (hsq : IsPullback g E'.val.ι E.val.ι f)
+    {f : X' ⟶ X} {g : E'.1.toFunctor ⟶ E.1.toFunctor}
+    (hsq : IsPullback g E'.1.ι E.1.ι f)
     (hft : IsLocallyOfFiniteType D.site D.base D.base_mem f)
     (hr : HasRelativeDimension r D.site D.base D.base_mem f) :
     HasRelativeDimension r D.site D.base D.base_mem g := fun x =>
@@ -573,9 +572,9 @@ variable (D : BaseSpaceDimensionSituation.{u})
     (hflat : IsFlat D.site D.base D.base_mem f)
     (hft : IsLocallyOfFiniteType D.site D.base D.base_mem f)
     (hr : HasRelativeDimension r D.site D.base D.base_mem f)
-    (E : ClosedSubspaces D.site D.base D.base_mem X) (hE : D.IsGood (E.val.ι ≫ p))
-    (E' : ClosedSubspaces D.site D.base D.base_mem X') (hE' : D.IsGood (E'.val.ι ≫ p'))
-    {g : E'.val.toFunctor ⟶ E.val.toFunctor} (hsq : IsPullback g E'.val.ι E.val.ι f) (k : ℤ)
+    (E : ClosedSubspaces D.site D.base D.base_mem X) (hE : D.IsGood (E.1.ι ≫ p))
+    (E' : ClosedSubspaces D.site D.base D.base_mem X') (hE' : D.IsGood (E'.1.ι ≫ p'))
+    {g : E'.1.toFunctor ⟶ E.1.toFunctor} (hsq : IsPullback g E'.1.ι E.1.ι f) (k : ℤ)
 
 include hp hp' hfbase hflat hft hr hE hE' hsq
 
@@ -606,28 +605,28 @@ theorem gysinCycleMap_flatPullbackMap_eq_of_intersectionAdditivity_of_isPullback
     (chern' : FirstChernComponentCycleRule D p' (k + (r : ℤ)))
     (hkr : k + 1 + (r : ℤ) = k + (r : ℤ) + 1)
     (hadd : ∀ (W : IntegralClosedSubspace D.site D.base D.base_mem X),
-      deltaDimension D p W = k + 1 → ¬ W.subspace ≤ E.val →
-      ∀ T' : IntegralClosedSubspace D.site D.base D.base_mem E'.val.toFunctor,
-        cycleCoeffOfClosedSubspace D (E'.val.ι ≫ p') hE'
-            (gysinPreimageIntersectionSubspace D p hp p' hp' f E' hE' W).val
-            (gysinPreimageIntersectionSubspace D p hp p' hp' f E' hE' W).property (k + (r : ℤ))
+      deltaDimension D p W = k + 1 → ¬ W.subspace ≤ E.1 →
+      ∀ T' : IntegralClosedSubspace D.site D.base D.base_mem E'.1.toFunctor,
+        cycleCoeffOfClosedSubspace D (E'.1.ι ≫ p') hE'
+            (gysinPreimageIntersectionSubspace D p hp p' hp' f E' hE' W).1
+            (gysinPreimageIntersectionSubspace D p hp p' hp' f E' hE' W).2 (k + (r : ℤ))
             (canonicalGeometricPoint D.site D.base D.base_mem
-              (gysinPreimageIntersectionSubspace D p hp p' hp' f E' hE' W).val.toFunctor) T' =
+              (gysinPreimageIntersectionSubspace D p hp p' hp' f E' hE' W).1.toFunctor) T' =
           ∑ᶠ W' : IntegralClosedSubspace D.site D.base D.base_mem X',
             flatPullbackMult D p' hp' p hp f hfbase r hflat hr W W' *
               (gysinComponentCycle D p' E' hE' (k + (r : ℤ))
-                (canonicalGysinComponentRule D p' hp' E' hE' (k + (r : ℤ)) chern') W').val T')
+                (canonicalGysinComponentRule D p' hp' E' hE' (k + (r : ℤ)) chern') W').1 T')
     (hchern : ∀ (W : IntegralClosedSubspace D.site D.base D.base_mem X),
-      deltaDimension D p W = k + 1 → W.subspace ≤ E.val →
-      ∀ T' : IntegralClosedSubspace D.site D.base D.base_mem E'.val.toFunctor,
+      deltaDimension D p W = k + 1 → W.subspace ≤ E.1 →
+      ∀ T' : IntegralClosedSubspace D.site D.base D.base_mem E'.1.toFunctor,
         (∑ᶠ W' : IntegralClosedSubspace D.site D.base D.base_mem X',
             flatPullbackMult D p' hp' p hp f hfbase r hflat hr W W' *
               (gysinComponentCycle D p' E' hE' (k + (r : ℤ))
-                (canonicalGysinComponentRule D p' hp' E' hE' (k + (r : ℤ)) chern') W').val T') =
-          ∑ᶠ T : IntegralClosedSubspace D.site D.base D.base_mem E.val.toFunctor,
+                (canonicalGysinComponentRule D p' hp' E' hE' (k + (r : ℤ)) chern') W').1 T') =
+          ∑ᶠ T : IntegralClosedSubspace D.site D.base D.base_mem E.1.toFunctor,
             (gysinComponentCycle D p E hE k
-                (canonicalGysinComponentRule D p hp E hE k chern) W).val T *
-              flatPullbackMult D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE g
+                (canonicalGysinComponentRule D p hp E hE k chern) W).1 T *
+              flatPullbackMult D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE g
                 (comp_structure_of_isPullback D p p' hfbase hsq) r
                 (isFlat_gysinBaseChange D p hp p' hp' hsq hflat)
                 (hasRelativeDimension_gysinBaseChange D p hp p' hp' hE r hsq hft hr) T T')
@@ -635,7 +634,7 @@ theorem gysinCycleMap_flatPullbackMap_eq_of_intersectionAdditivity_of_isPullback
     gysinCycleMap D p' E' hE' (k + (r : ℤ))
         (canonicalGysinComponentRule D p' hp' E' hE' (k + (r : ℤ)) chern')
         (flatPullbackMap D p' hp' p hp f hfbase r hflat hr (k + 1) (k + (r : ℤ) + 1) hkr α) =
-      flatPullbackMap D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE g
+      flatPullbackMap D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE g
         (comp_structure_of_isPullback D p p' hfbase hsq) r
         (isFlat_gysinBaseChange D p hp p' hp' hsq hflat)
         (hasRelativeDimension_gysinBaseChange D p hp p' hp' hE r hsq hft hr) k

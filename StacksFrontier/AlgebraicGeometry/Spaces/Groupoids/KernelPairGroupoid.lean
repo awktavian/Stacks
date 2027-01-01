@@ -2,7 +2,6 @@ module
 
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.EquivalenceRelationGroupoid
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.QuasicoherentModules
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # The groupoid of a kernel pair of algebraic spaces

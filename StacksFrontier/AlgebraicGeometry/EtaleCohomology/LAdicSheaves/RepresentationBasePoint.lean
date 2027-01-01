@@ -40,19 +40,18 @@ variable {ℓ : ℕ} [Fact ℓ.Prime] {r r' : ℕ}
 
 section Res
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] {x x' : GeometricPoint X.obj}
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] {x x' : GeometricPoint X.1}
   (e : (isFiniteLocallyConstantAbelianSheaf.{u, u + 1, u + 1}
-      (SmallEtale.topology B X.obj X.property)).FullSubcategory ≌
-    (ContinuousGAddCommGrp.isFinite.{u + 1, u + 1} (EtaleFundamentalGroup X.obj x)).FullSubcategory)
+      (SmallEtale.topology B X.1 X.2)).FullSubcategory ≌
+    (ContinuousGAddCommGrp.isFinite.{u + 1, u + 1} (EtaleFundamentalGroup X.1 x)).FullSubcategory)
   [e.functor.Additive]
   (e' : (isFiniteLocallyConstantAbelianSheaf.{u, u + 1, u + 1}
-      (SmallEtale.topology B X.obj X.property)).FullSubcategory ≌
-    (ContinuousGAddCommGrp.isFinite.{u + 1, u + 1}
-        (EtaleFundamentalGroup X.obj x')).FullSubcategory)
+      (SmallEtale.topology B X.1 X.2)).FullSubcategory ≌
+    (ContinuousGAddCommGrp.isFinite.{u + 1, u + 1} (EtaleFundamentalGroup X.1 x')).FullSubcategory)
   [e'.functor.Additive]
-  (φ : EtaleFundamentalGroup X.obj x' →ₜ* EtaleFundamentalGroup X.obj x)
+  (φ : EtaleFundamentalGroup X.1 x' →ₜ* EtaleFundamentalGroup X.1 x)
   (β : ContinuousGAddCommGrp.resIsFinite φ ⋙ e'.inverse ≅ e.inverse)
-  {τ : EtaleFundamentalGroup X.obj x →* GL (Fin r) ℤ_[ℓ]} (hτ : Continuous τ)
+  {τ : EtaleFundamentalGroup X.1 x →* GL (Fin r) ℤ_[ℓ]} (hτ : Continuous τ)
 
 include β
 
@@ -81,16 +80,15 @@ public def representationLevelScalarsResInv (k : ℕ) :
 variable [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
   ((smallEtaleBaseChange B f).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.obj S.property)
-    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [IsNoetherian X.obj]
+    (SmallEtale.topology B S.1 S.property)
+    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [IsNoetherian X.1]
 
 /-- **`ℱ_τ → ℱ_{τ ∘ φ}`**, levelwise the components of `β⁻¹`. -/
 public def representationLAdicSheafResHom :
     representationLAdicSheaf B X x e τ hτ ⟶
       representationLAdicSheaf B X x' e' (τ.comp φ.toMonoidHom) (hτ.comp φ.continuous) where
-  app n := (scalarActionToModuleSheaf (SmallEtale.topology B X.obj X.property)
-      (ZMod (ℓ ^ (n + 1)))).map
+  app n := (scalarActionToModuleSheaf (SmallEtale.topology B X.1 X.2) (ZMod (ℓ ^ (n + 1)))).map
     (representationLevelScalarsResHom B X e e' φ β hτ (n + 1))
   naturality n := by
     ext U y
@@ -101,8 +99,7 @@ public def representationLAdicSheafResHom :
 public def representationLAdicSheafResInv :
     representationLAdicSheaf B X x' e' (τ.comp φ.toMonoidHom) (hτ.comp φ.continuous) ⟶
       representationLAdicSheaf B X x e τ hτ where
-  app n := (scalarActionToModuleSheaf (SmallEtale.topology B X.obj X.property)
-      (ZMod (ℓ ^ (n + 1)))).map
+  app n := (scalarActionToModuleSheaf (SmallEtale.topology B X.1 X.2) (ZMod (ℓ ^ (n + 1)))).map
     (representationLevelScalarsResInv B X e e' φ β hτ (n + 1))
   naturality n := by
     ext U y
@@ -116,25 +113,25 @@ public def representationLAdicSheafResIso :
   hom := representationLAdicSheafResHom B X e e' φ β hτ
   inv := representationLAdicSheafResInv B X e e' φ β hτ
   hom_inv_id := by
-    refine AlgebraicGeometry.SmallEtale.LAdicSheaf.Hom.ext.{u, u + 1} B X ℓ fun n => ?_
+    refine AlgebraicGeometry.SmallEtale.LAdicSheaf.Hom.ext B X ℓ fun n => ?_
     ext U y
     exact congrArg (fun g => (g.hom.hom.app U).hom y) (β.inv_hom_id_app (levelAbelian τ hτ (n + 1)))
   inv_hom_id := by
-    refine AlgebraicGeometry.SmallEtale.LAdicSheaf.Hom.ext.{u, u + 1} B X ℓ fun n => ?_
+    refine AlgebraicGeometry.SmallEtale.LAdicSheaf.Hom.ext B X ℓ fun n => ?_
     ext U y
     exact congrArg (fun g => (g.hom.hom.app U).hom y) (β.hom_inv_id_app (levelAbelian τ hτ (n + 1)))
 
 /-- **The isomorphism `ℱ_τ ≅ ℱ_{τ ∘ φ}` is natural in intertwiners**: it commutes with the
 morphisms induced by `A τ₁(g) = τ₂(g) A`. -/
 public theorem representationLAdicSheafResIso_hom_naturality
-    {τ' : EtaleFundamentalGroup X.obj x →* GL (Fin r') ℤ_[ℓ]} (hτ' : Continuous τ')
+    {τ' : EtaleFundamentalGroup X.1 x →* GL (Fin r') ℤ_[ℓ]} (hτ' : Continuous τ')
     (A : Matrix (Fin r') (Fin r) ℤ_[ℓ]) (hA : ∀ g, A * (τ g).val = (τ' g).val * A) :
     (representationLAdicSheafResIso B X e e' φ β hτ).hom ≫
         representationLAdicSheafMap B X x' e' (hτ.comp φ.continuous) (hτ'.comp φ.continuous) A
           (fun g => hA (φ g)) =
       representationLAdicSheafMap B X x e hτ hτ' A hA ≫
         (representationLAdicSheafResIso B X e e' φ β hτ').hom := by
-  refine AlgebraicGeometry.SmallEtale.LAdicSheaf.Hom.ext.{u, u + 1} B X ℓ fun n => ?_
+  refine AlgebraicGeometry.SmallEtale.LAdicSheaf.Hom.ext B X ℓ fun n => ?_
   ext U y
   exact congrArg (fun g => (g.hom.hom.app U).hom y)
     (β.inv.naturality (levelAbelianMap hτ hτ' A hA (n + 1))).symm
@@ -143,7 +140,7 @@ end Res
 
 section BasePoint
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] {x x' : GeometricPoint X.obj}
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] {x x' : GeometricPoint X.1}
 
 /-- **Tag 0DV5 (2) at two base points, on the inverse functors**:
 `res_{φ_t} ⋙ E_{x̄'}⁻¹ ≅ E_{x̄}⁻¹`, the conjugate of
@@ -166,16 +163,16 @@ public def canonicalFiniteLocallyConstantAbelianSheafEquivalenceBasePointInverse
 variable [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
   ((smallEtaleBaseChange B f).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.obj S.property)
-    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [IsNoetherian X.obj]
+    (SmallEtale.topology B S.1 S.property)
+    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [IsNoetherian X.1]
 
 /-- **`ℱ_τ` at `x̄` is `ℱ_{τ ∘ φ_t}` at `x̄'`** for an isomorphism `t : F_x̄ ≅ F_x̄'` of geometric
 fibre functors, as ℓ-adic sheaves; it is natural in intertwiners
 (`Stacks.EtaleCohomology.representationLAdicSheafResIso_hom_naturality`). -/
 public def representationLAdicSheafBasePointIso
     (t : finiteEtaleFiberFunctor x ≅ finiteEtaleFiberFunctor x')
-    {τ : EtaleFundamentalGroup X.obj x →* GL (Fin r) ℤ_[ℓ]} (hτ : Continuous τ) :
+    {τ : EtaleFundamentalGroup X.1 x →* GL (Fin r) ℤ_[ℓ]} (hτ : Continuous τ) :
     representationLAdicSheaf B X x (canonicalFiniteLocallyConstantAbelianSheafEquivalence B X x)
         τ hτ ≅
       representationLAdicSheaf B X x' (canonicalFiniteLocallyConstantAbelianSheafEquivalence B X x')

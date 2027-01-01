@@ -35,7 +35,7 @@ namespace Stacks.TateMap
 /-- The coefficient of `x^E` in the universal polynomial `f_i` is the universal coefficient
 `a_{i, E}`. -/
 theorem coeff_univPoly {n d : ℕ} (i : Fin n) (E : MultiIndex n d) :
-    (univPoly.{u} n d i).coeff (multiIndexExponent n d E) = X (i, E) := by
+    coeff (multiIndexExponent n d E) (univPoly.{u} n d i) = X (i, E) := by
   classical
   rw [univPoly, coeff_map, universalPolynomial, coeff_sum, Finset.sum_eq_single E]
   · simp [universalCoefficient, univBaseMap]
@@ -53,7 +53,7 @@ theorem univBase_ringHom_ext {n d : ℕ} {T : Type*} [CommRing T] {φ φ' : univ
       ((φ.comp MvPolynomial.C).comp ULift.ringEquiv.symm.toRingHom)
       ((φ'.comp MvPolynomial.C).comp ULift.ringEquiv.symm.toRingHom)) r.down
   · obtain ⟨i, E⟩ := j
-    have := congrArg (fun p ↦ p.coeff (multiIndexExponent n d E)) (H i)
+    have := congrArg (coeff (multiIndexExponent n d E)) (H i)
     rwa [coeff_map, coeff_map, coeff_univPoly] at this
 
 /-- A ring map out of a localized complete intersection is determined by its restriction to the
@@ -116,7 +116,7 @@ section Degree
 
 /-- The coefficient of `x^m` in the universal polynomial `f_i` of degree bound `d`. -/
 theorem coeff_univPoly_eq {n d : ℕ} (i : Fin n) (m : Fin n →₀ ℕ) :
-    (univPoly.{u} n d i).coeff m =
+    coeff m (univPoly.{u} n d i) =
       if hm : ∑ j, m j ≤ d then X (i, MultiIndex.ofFinsupp m hm) else 0 := by
   classical
   split_ifs with hm
@@ -126,7 +126,7 @@ theorem coeff_univPoly_eq {n d : ℕ} (i : Fin n) (m : Fin n →₀ ℕ) :
     refine Finset.sum_eq_zero fun E _ ↦ ?_
     rw [coeff_monomial, ite_eq_right, map_zero]
     rintro rfl
-    exact hm (by simpa [multiIndexExponent] using E.property)
+    exact hm (by simpa [multiIndexExponent] using E.2)
 
 /-- The truncation `univBase n D → univBase n d`, `d ≤ D`, killing the universal coefficients of
 the monomials of degree above `d`. -/
@@ -140,8 +140,7 @@ noncomputable def univIncl (n : ℕ) {d D : ℕ} (hdD : d ≤ D) :
     univBase.{u} n d →+* univBase.{u} n D :=
   (rename fun iE : Fin n × MultiIndex n d ↦
     (iE.1, MultiIndex.ofFinsupp (multiIndexExponent n d iE.2)
-      ((by simpa [multiIndexExponent] using iE.2.property : ∑ j,
-             multiIndexExponent n d iE.2 j ≤ d).trans
+      ((by simpa [multiIndexExponent] using iE.2.2 : ∑ j, multiIndexExponent n d iE.2 j ≤ d).trans
         hdD))).toRingHom
 
 /-- The bounded multi-index read off from the exponent of a bounded multi-index `E` is `E`. -/
@@ -167,7 +166,7 @@ theorem univTrunc_comp_univIncl (n : ℕ) {d D : ℕ} (hdD : d ≤ D) :
   · simp [univTrunc, univIncl]
   · obtain ⟨i, E⟩ := iE
     have hE : ∑ j, multiIndexExponent n d E j ≤ d := by
-      simpa [multiIndexExponent] using E.property
+      simpa [multiIndexExponent] using E.2
     simp only [univTrunc, univIncl, AlgHom.toRingHom_eq_coe, RingHom.coe_comp, RingHom.coe_coe,
       Function.comp_apply, rename_X, aeval_X, multiIndexExponent_ofFinsupp, dite_eq_left hE,
       ofFinsupp_multiIndexExponent, RingHom.id_apply]

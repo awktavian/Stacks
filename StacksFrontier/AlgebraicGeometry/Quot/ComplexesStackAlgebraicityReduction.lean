@@ -126,10 +126,10 @@ theorem isAlgebraicStack_of_artinCriterion (Λ : Type u) [CommRing Λ] [Algebra.
       Stack.HasRepresentableDiagonal B _ hΛ 𝒳 →
       (∃ T : BigFppfOver B _ hΛ,
         ∀ (U : BigFppfOver B _ hΛ) (k : Type u) [Field k],
-          U.left.obj = Spec (.of k) → Deformation.Artin.IsFiniteTypeOver B _ hΛ U →
+          U.left.1 = Spec (.of k) → Deformation.Artin.IsFiniteTypeOver B _ hΛ U →
           Cardinal.lift.{u, u + 1}
               (Cardinal.mk (Quotient (isIsomorphicSetoid (𝒳.val.p.Fiber U)))) ≤
-            Cardinal.lift.{u + 1, u} T.left.obj.size) →
+            Cardinal.lift.{u + 1, u} T.left.1.size) →
       𝒳.val.p.IsStackInGroupoids.{u + 1} ((etaleTopology B).over (B.obj hΛ)) →
       Deformation.Artin.IsLimitPreserving.{u, u, u, u + 1, u + 1} B _ hΛ 𝒳 →
       Deformation.Artin.SatisfiesRS B _ hΛ 𝒳.val.p 𝒳.property →
@@ -156,7 +156,7 @@ theorem isAlgebraicStack_of_artinCriterion (Λ : Type u) [CommRing Λ] [Algebra.
                 𝓕 hD
               letI : Fact (Deformation.IsPredeformationCategory 𝓕.p) := ⟨hD.predeformation⟩
               letI : Fact (Deformation.SchlessingerConditionS2
-                (Functor.Elements.π
+                (CategoryOfElements.π
                   (Deformation.isomorphismClasses 𝓕 hD.predeformation.cofibered))) := ⟨hS2⟩
               let F := Deformation.isomorphismClasses 𝓕 hD.predeformation.cofibered
               let T := Deformation.artinianTangentSpace Λ' k F
@@ -169,8 +169,8 @@ theorem isAlgebraicStack_of_artinCriterion (Λ : Type u) [CommRing Λ] [Algebra.
         ∀ (y : 𝒳.val.obj) (hy : (𝒳.val.p ⋙ Over.post B.inclusion).obj y = U) (u : U.left),
           IsFiniteTypePoint u →
           Deformation.Artin.IsVersalAt U (𝒳.val.p ⋙ Over.post B.inclusion) u y hy →
-          ∃ V : U.left.Opens, u ∈ V.carrier ∧
-            ∀ u' : U.left, u' ∈ V.carrier → IsFiniteTypePoint u' →
+          ∃ V : U.left.Opens, u ∈ V.1 ∧
+            ∀ u' : U.left, u' ∈ V.1 → IsFiniteTypePoint u' →
               Deformation.Artin.IsVersalAt U (𝒳.val.p ⋙ Over.post B.inclusion) u' y hy) →
       (∀ s : Spec (CommRingCat.of Λ), IsFiniteTypePoint s →
         IsGRing ((Spec (CommRingCat.of Λ)).presheaf.stalk s)) →
@@ -180,10 +180,10 @@ theorem isAlgebraicStack_of_artinCriterion (Λ : Type u) [CommRing Λ] [Algebra.
       (CatFiberedInGroupoids.mk (complexesBasedCategory D) h0DLF))
     (hsize : ∃ T : BigFppfOver B _ hΛ,
         ∀ (U : BigFppfOver B _ hΛ) (k : Type u) [Field k],
-          U.left.obj = Spec (.of k) → Deformation.Artin.IsFiniteTypeOver B _ hΛ U →
+          U.left.1 = Spec (.of k) → Deformation.Artin.IsFiniteTypeOver B _ hΛ U →
           Cardinal.lift.{u, u + 1}
               (Cardinal.mk (Quotient (isIsomorphicSetoid ((complexesFunctor D).Fiber U)))) ≤
-            Cardinal.lift.{u + 1, u} T.left.obj.size)
+            Cardinal.lift.{u + 1, u} T.left.1.size)
     (h0DLH : (complexesFunctor D).IsStackInGroupoids.{u + 1}
       ((etaleTopology B).over (B.obj hΛ)))
     (h0DLJ : Deformation.Artin.IsLimitPreserving.{u, u, u, u + 1, u + 1} B _ hΛ
@@ -212,7 +212,7 @@ theorem isAlgebraicStack_of_artinCriterion (Λ : Type u) [CommRing Λ] [Algebra.
                 𝓕 hD
               letI : Fact (Deformation.IsPredeformationCategory 𝓕.p) := ⟨hD.predeformation⟩
               letI : Fact (Deformation.SchlessingerConditionS2
-                (Functor.Elements.π
+                (CategoryOfElements.π
                   (Deformation.isomorphismClasses 𝓕 hD.predeformation.cofibered))) := ⟨hS2⟩
               let F := Deformation.isomorphismClasses 𝓕 hD.predeformation.cofibered
               let T := Deformation.artinianTangentSpace Λ' k F
@@ -225,8 +225,8 @@ theorem isAlgebraicStack_of_artinCriterion (Λ : Type u) [CommRing Λ] [Algebra.
       ∀ (y : ComplexesObject D) (hy : (complexesFunctor D ⋙ Over.post B.inclusion).obj y = U)
         (u : U.left), IsFiniteTypePoint u →
         Deformation.Artin.IsVersalAt U (complexesFunctor D ⋙ Over.post B.inclusion) u y hy →
-        ∃ V : U.left.Opens, u ∈ V.carrier ∧
-          ∀ u' : U.left, u' ∈ V.carrier → IsFiniteTypePoint u' →
+        ∃ V : U.left.Opens, u ∈ V.1 ∧
+          ∀ u' : U.left, u' ∈ V.1 → IsFiniteTypePoint u' →
             Deformation.Artin.IsVersalAt U (complexesFunctor D ⋙ Over.post B.inclusion) u' y
               hy) :
     Stack.IsAlgebraicStack.{u, z, u + 1, u + 1} B _ hΛ (complexesBasedCategory D) :=

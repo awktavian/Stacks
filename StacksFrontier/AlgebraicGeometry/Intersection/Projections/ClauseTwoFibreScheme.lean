@@ -85,7 +85,7 @@ homeomorphism. -/
 private theorem topologicalKrullDim_image_of_isEmbedding {α β : Type*} [TopologicalSpace α]
     [TopologicalSpace β] {e : α → β} (he : Topology.IsEmbedding e) (S : Set α) :
     topologicalKrullDim ↥(e '' S) = topologicalKrullDim ↥S := by
-  set r : ↥S → ↥(e '' S) := fun s => ⟨e s.val, ⟨s.val, s.property, rfl⟩⟩ with hr
+  set r : ↥S → ↥(e '' S) := fun s => ⟨e s.1, ⟨s.1, s.2, rfl⟩⟩ with hr
   have hcont : Continuous r :=
     ((he.continuous.comp continuous_subtype_val)).subtype_mk _
   have hcomp : (Subtype.val : ↥(e '' S) → β) ∘ r = e ∘ (Subtype.val : ↥S → α) := rfl
@@ -303,7 +303,7 @@ public theorem range_endTripleSection_subset (g : V →ₗ[k] V)
   rintro _ ⟨y, rfl⟩
   change (tpSource k V).base ((endTripleSection k V g hq).base y) ∈ endDomain k V g
   rw [tpSource_endTripleSection g hq y]
-  exact y.property
+  exact y.2
 
 /-- The triple section, read as a morphism into the open subscheme of the triple product on
 which the first projection lands in `U(g)`. -/
@@ -370,7 +370,7 @@ public def transitionSlice (X Y : Set (projectiveSpaceOfModule k V))
     (q : projectiveSpaceOfModule k (ParameterModule k V)) : Set (transitionProd k V) :=
   transitionLocusOver k V X Y ∩ (tpPar k V).base ⁻¹' {q}
 
-omit [IsAlgClosed k] [Nontrivial V] [Nontrivial (ParameterModule k V)] in
+omit [Nontrivial (ParameterModule k V)] in
 /-- The slice of the correspondence over a closed point `q` of the parameter space is closed. -/
 public theorem isClosed_transitionSlice {X Y : Set (projectiveSpaceOfModule k V)}
     (hXc : IsClosed X) (hYc : IsClosed Y)
@@ -414,7 +414,7 @@ public theorem endTripleSection_mem_transitionSlice
         (projectiveSpaceOfModuleToSpec k V) rfl w hwc
     obtain ⟨f, hf, hfw⟩ := exists_eq_linearFunctionalPoint k V _ hwimg
     have hfdom : linearFunctionalPoint k V f hf ∈ endDomain k V g := by
-      rw [← hfw]; exact w.property
+      rw [← hfw]; exact w.2
     have hfg : f ∘ₗ g ≠ 0 := fun h =>
       (notMem_endDomain_linearFunctionalPoint_iff k V f hf g).mpr h hfdom
     have hsrc : (tpSource k V).base ((endTripleSection k V g hq).base w) =
@@ -514,7 +514,7 @@ public theorem transitionSlice_subset_range_endTripleSection
     have hfg : f ∘ₗ g ≠ 0 := by
       refine fun h => (notMem_endDomain_linearFunctionalPoint_iff k V f hf g).mpr h ?_
       rw [← hfsrc, ← hyeq]
-      exact y.property
+      exact y.2
     have hproj : endProjection k V g y = linearFunctionalPoint k V f' hf' :=
       (endProjection_eq_linearFunctionalPoint_iff k V g y hf hf' hfg
         (hyeq.trans hfsrc)).mpr hspan

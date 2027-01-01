@@ -58,7 +58,7 @@ theorem pullbackPoint_eq_of_proj_eq_of_residueFieldMap_isIso {X Y Z : Scheme.{u}
   refine Scheme.Pullback.carrierEquiv_eq_iff.mpr ⟨Scheme.Pullback.Triplet.ext hfst hsnd, ?_⟩
   set T : Scheme.Pullback.Triplet f g := Scheme.Pullback.Triplet.ofPoint b
   have : IsIso (f.residueFieldMap T.x) := by
-    change IsIso (f.residueFieldMap ((pullback.fst f g).base b))
+    show IsIso (f.residueFieldMap ((pullback.fst f g).base b))
     rwa [← hfst]
   have : IsIso T.tensorInr := pushout_inr_iso_of_left_iso _ _
   have : Subsingleton (Spec (CommRingCat.of (Y.residueField T.y))) :=
@@ -189,26 +189,26 @@ theorem envelopeFibreAlgebraicCycle_mem_cyclesOfDimension (C : ChowSituation.{u}
     {X Y : Scheme.{u}} (sX : X ⟶ C.S) [LocallyOfFiniteType sX] (f : Y ⟶ X)
     [LocallyOfFiniteType f] (hcd : IsCompletelyDecomposed f) (k : ℤ)
     (c : CycleGroup C (f ≫ sX) k) :
-    envelopeFibreAlgebraicCycle f hcd c.val ∈
+    envelopeFibreAlgebraicCycle f hcd c.1 ∈
       cyclesOfDimension C (pullback.fst f f ≫ f ≫ sX) k := by
   rw [mem_cyclesOfDimension_iff_forall_point]
   intro z hz
-  have hz' : envelopeFibreCycleCoeff f hcd c.val z ≠ 0 := hz
-  have hcoeff : c.val ((pullback.fst f f).base z) ≠ 0 := by
-    rwa [envelopeFibreCycleCoeff_of_eq f hcd c.val
-      (envelopeFibreCycleCoeff_snd_eq f hcd c.val hz')] at hz'
+  have hz' : envelopeFibreCycleCoeff f hcd c.1 z ≠ 0 := hz
+  have hcoeff : c.1 ((pullback.fst f f).base z) ≠ 0 := by
+    rwa [envelopeFibreCycleCoeff_of_eq f hcd c.1
+      (envelopeFibreCycleCoeff_snd_eq f hcd c.1 hz')] at hz'
   have hres : IsIso ((pullback.fst f f).residueFieldMap z) :=
     fst_residueFieldMap_isIso_of_snd f f z
-      (envelopeFibreCycleCoeff_residueFieldMap_isIso f hcd c.val hz')
+      (envelopeFibreCycleCoeff_residueFieldMap_isIso f hcd c.1 hz')
   rw [relativeDimension_eq_of_residueFieldMap_isIso C (f ≫ sX) (pullback.fst f f) z hres]
-  exact (mem_cyclesOfDimension_iff_forall_point C (f ≫ sX) k c.val).mp c.property _ hcoeff
+  exact (mem_cyclesOfDimension_iff_forall_point C (f ≫ sX) k c.1).mp c.2 _ hcoeff
 
 /-- The lift of a `k`-cycle on `Y` to the fibre square `Y ×_X Y`. -/
 def envelopeFibreCycle (C : ChowSituation.{u}) {X Y : Scheme.{u}} (sX : X ⟶ C.S)
     [LocallyOfFiniteType sX] (f : Y ⟶ X) [LocallyOfFiniteType f]
     (hcd : IsCompletelyDecomposed f) (k : ℤ) (c : CycleGroup C (f ≫ sX) k) :
     CycleGroup C (pullback.fst f f ≫ f ≫ sX) k :=
-  ⟨envelopeFibreAlgebraicCycle f hcd c.val,
+  ⟨envelopeFibreAlgebraicCycle f hcd c.1,
     envelopeFibreAlgebraicCycle_mem_cyclesOfDimension C sX f hcd k c⟩
 
 /-! ### Pushing the lifted cycle forward along the two projections -/
@@ -226,7 +226,7 @@ theorem envelopeFibreCycle_fst_pushforward (C : ChowSituation.{u}) {X Y : Scheme
   rw [properPushforward_apply]
   obtain ⟨z₀, hz₀fst, hz₀snd⟩ := exists_fibrePoint_envelopePointLift f hcd y
   set φ : ↥(pullback f f) → ℤ := fun z ↦
-    (envelopeFibreCycle C sX f hcd k c).val z *
+    (envelopeFibreCycle C sX f hcd k c).1 z *
       (if relativeDimension C.dimensionFunction (pullback.fst f f ≫ f ≫ sX) z =
           relativeDimension C.dimensionFunction (f ≫ sX) ((pullback.fst f f).base z)
         then ((pullback.fst f f).residueDegree z : ℤ) else 0) with hφ
@@ -236,12 +236,12 @@ theorem envelopeFibreCycle_fst_pushforward (C : ChowSituation.{u}) {X Y : Scheme
     ext z
     constructor
     · rintro ⟨hzy : (pullback.fst f f).base z = y, hzφ⟩
-      have hcz : envelopeFibreCycleCoeff f hcd c.val z ≠ 0 := left_ne_zero_of_mul hzφ
+      have hcz : envelopeFibreCycleCoeff f hcd c.1 z ≠ 0 := left_ne_zero_of_mul hzφ
       refine ⟨?_, hzφ⟩
       rw [Finset.coe_singleton, Set.mem_singleton_iff]
       refine pullbackPoint_eq_of_proj_eq_of_snd_residueFieldMap_isIso f f z z₀
-        (by rw [hzy, hz₀fst]) ?_ (envelopeFibreCycleCoeff_residueFieldMap_isIso f hcd c.val hcz)
-      rw [envelopeFibreCycleCoeff_snd_eq f hcd c.val hcz, hzy, hz₀snd]
+        (by rw [hzy, hz₀fst]) ?_ (envelopeFibreCycleCoeff_residueFieldMap_isIso f hcd c.1 hcz)
+      rw [envelopeFibreCycleCoeff_snd_eq f hcd c.1 hcz, hzy, hz₀snd]
     · rintro ⟨hz, hzφ⟩
       obtain rfl : z = z₀ := by simpa using hz
       exact ⟨hz₀fst, hzφ⟩
@@ -254,29 +254,29 @@ theorem envelopeFibreCycle_fst_pushforward (C : ChowSituation.{u}) {X Y : Scheme
   have hdim := relativeDimension_eq_of_residueFieldMap_isIso C (f ≫ sX) (pullback.fst f f)
     z₀ hfstres
   have hdeg := residueDegree_eq_one_of_residueFieldMap_isIso (pullback.fst f f) z₀ hfstres
-  have hcoeff : (envelopeFibreCycle C sX f hcd k c).val z₀ = c.val y := by
-    change envelopeFibreCycleCoeff f hcd c.val z₀ = c.val y
-    rw [envelopeFibreCycleCoeff_of_eq f hcd c.val (by rw [hz₀snd, hz₀fst]), hz₀fst]
+  have hcoeff : (envelopeFibreCycle C sX f hcd k c).1 z₀ = c.1 y := by
+    show envelopeFibreCycleCoeff f hcd c.1 z₀ = c.1 y
+    rw [envelopeFibreCycleCoeff_of_eq f hcd c.1 (by rw [hz₀snd, hz₀fst]), hz₀fst]
   rw [Finset.sum_singleton, hφ]
-  change (envelopeFibreCycle C sX f hcd k c).val z₀ * _ = c.val y
+  show (envelopeFibreCycle C sX f hcd k c).1 z₀ * _ = c.1 y
   rw [ite_eq_left hdim, hdeg, hcoeff, Nat.cast_one, mul_one]
 
 /-- A `k`-cycle on `Y` supported on chosen preimages whose pushforward to `X` vanishes is zero. -/
 theorem cycle_eq_zero_of_forall_envelopePointLift (C : ChowSituation.{u}) {X Y : Scheme.{u}}
     (sX : X ⟶ C.S) [LocallyOfFiniteType sX] (f : Y ⟶ X) [IsProper f]
     (hcd : IsCompletelyDecomposed f) (k : ℤ) (c : CycleGroup C (f ≫ sX) k)
-    (hsel : ∀ y : Y, c.val y ≠ 0 → envelopePointLift f hcd (f.base y) = y)
+    (hsel : ∀ y : Y, c.1 y ≠ 0 → envelopePointLift f hcd (f.base y) = y)
     (hpush : properPushforward C (f ≫ sX) sX f rfl k c = 0) : c = 0 := by
   classical
   apply Subtype.ext
   apply Function.locallyFinsuppWithin.ext
   intro y
-  change c.val y = 0
+  show c.1 y = 0
   by_contra hcy
   have hy := hsel y hcy
-  have hcoeff := congrArg (fun d : CycleGroup C sX k ↦ d.val (f.base y)) hpush
+  have hcoeff := congrArg (fun d : CycleGroup C sX k ↦ d.1 (f.base y)) hpush
   rw [properPushforward_apply] at hcoeff
-  set φ : Y → ℤ := fun w ↦ c.val w *
+  set φ : Y → ℤ := fun w ↦ c.1 w *
     (if relativeDimension C.dimensionFunction (f ≫ sX) w =
         relativeDimension C.dimensionFunction sX (f.base w)
       then (f.residueDegree w : ℤ) else 0) with hφ
@@ -296,9 +296,9 @@ theorem cycle_eq_zero_of_forall_envelopePointLift (C : ChowSituation.{u}) {X Y :
   have hdeg := residueDegree_eq_one_of_residueFieldMap_isIso f
     (envelopePointLift f hcd (f.base y)) hres
   rw [hy] at hdim hdeg
-  have hvalue : φ (envelopePointLift f hcd (f.base y)) = c.val y := by
+  have hvalue : φ (envelopePointLift f hcd (f.base y)) = c.1 y := by
     rw [hφ, hy]
-    change c.val y * _ = c.val y
+    show c.1 y * _ = c.1 y
     rw [ite_eq_left hdim, hdeg, Nat.cast_one, mul_one]
   rw [finsum_mem_eq_sum_of_inter_support_eq φ hsupp, Finset.sum_singleton, hvalue] at hcoeff
   exact hcy hcoeff
@@ -310,7 +310,7 @@ theorem envelopeFibreCycle_snd_pushforward_selected (C : ChowSituation.{u}) {X Y
     (hcd : IsCompletelyDecomposed f) (k : ℤ) (c : CycleGroup C (f ≫ sX) k) (y : Y)
     (hy : (properPushforward C (pullback.fst f f ≫ f ≫ sX) (f ≫ sX) (pullback.snd f f)
       (pullback_snd_comp_eq_pullback_fst_comp f sX) k
-      (envelopeFibreCycle C sX f hcd k c)).val y ≠ 0) :
+      (envelopeFibreCycle C sX f hcd k c)).1 y ≠ 0) :
     envelopePointLift f hcd (f.base y) = y := by
   classical
   by_contra hnot
@@ -320,12 +320,12 @@ theorem envelopeFibreCycle_snd_pushforward_selected (C : ChowSituation.{u}) {X Y
   intro z
   rw [finsum_eq_if]
   refine ite_eq_right_iff.mpr fun hzy : (pullback.snd f f).base z = y ↦ ?_
-  have hdz : (envelopeFibreCycle C sX f hcd k c).val z = 0 := by
+  have hdz : (envelopeFibreCycle C sX f hcd k c).1 z = 0 := by
     by_contra hdz
     apply hnot
     have hfst : f.base ((pullback.snd f f).base z) = f.base ((pullback.fst f f).base z) :=
       congrArg (fun g : pullback f f ⟶ X ↦ g.base z) pullback.condition.symm
-    rw [← hzy, hfst, ← envelopeFibreCycleCoeff_snd_eq f hcd c.val hdz, hzy]
+    rw [← hzy, hfst, ← envelopeFibreCycleCoeff_snd_eq f hcd c.1 hdz, hzy]
   simp [hdz]
 
 /-- **The kernel of pushforward along a completely decomposed proper morphism.** A `k`-cycle on
@@ -344,7 +344,7 @@ theorem exists_fibre_difference_of_properPushforward_eq_zero (C : ChowSituation.
       rfl k γ = c := envelopeFibreCycle_fst_pushforward C sX f hcd k c
   set d := properPushforward C (pullback.fst f f ≫ f ≫ sX) (f ≫ sX) (pullback.snd f f)
     (pullback_snd_comp_eq_pullback_fst_comp f sX) k γ with hd
-  have hsel : ∀ y : Y, d.val y ≠ 0 → envelopePointLift f hcd (f.base y) = y := fun y hy ↦
+  have hsel : ∀ y : Y, d.1 y ≠ 0 → envelopePointLift f hcd (f.base y) = y := fun y hy ↦
     envelopeFibreCycle_snd_pushforward_selected C sX f hcd k c y hy
   have hpushd : properPushforward C (f ≫ sX) sX f rfl k d = 0 := by
     rw [hd, properPushforward_properPushforward C (pullback.fst f f ≫ f ≫ sX) (f ≫ sX) sX

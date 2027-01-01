@@ -85,7 +85,7 @@ private theorem exists_noetherian_section_model {X : Scheme.{u}}
   let cBase := Scheme.Spec.mapCone R.finiteSubalgebrasCocone.op
   let c : Cone D := { pt := Spec R, π := cBase.π }
   have hc : IsLimit c := by
-    change IsLimit cBase
+    show IsLimit cBase
     exact isLimitOfPreserves _ R.finiteSubalgebrasIsColimit.op
   have : ∀ i, IsAffine (D.obj i) := fun i => inferInstanceAs (IsAffine (Spec _))
   obtain ⟨i, Xi, hXi, eX⟩ :=
@@ -96,13 +96,13 @@ private theorem exists_noetherian_section_model {X : Scheme.{u}}
   let πi := c.π.app i
   let Bi : Over (D.obj i) := Over.mk (𝟙 (D.obj i))
   have hBi : FinitePresentation Bi.hom := by
-    change FinitePresentation (𝟙 (D.obj i))
+    show FinitePresentation (𝟙 (D.obj i))
     exact ⟨inferInstance, inferInstance, inferInstance⟩
   let BLim := (Over.pullback πi).obj Bi
   let uIso : BLim ≅ Over.mk (𝟙 c.pt) := overPullbackIdIso πi
   let XLim := (Over.pullback πi).obj Xi
   have hXcomm : eX.some.hom.left ≫ XLim.hom = f' := by
-    change eX.some.hom.left ≫ pullback.snd Xi.hom πi = f
+    show eX.some.hom.left ≫ pullback.snd Xi.hom πi = f
     exact Over.w eX.some.hom
   have hsLim : (s' ≫ eX.some.hom.left) ≫ XLim.hom = 𝟙 c.pt := by
     rw [Category.assoc, hXcomm, hsec']
@@ -120,14 +120,14 @@ private theorem exists_noetherian_section_model {X : Scheme.{u}}
     have : LocallyOfFinitePresentation Xi.hom := hXi.1
     have : QuasiCompact Xi.hom := hXi.2.1
     have : QuasiSeparated Xi.hom := hXi.2.2
-    change FinitePresentation (pullback.snd Xi.hom (D.map eij))
+    show FinitePresentation (pullback.snd Xi.hom (D.map eij))
     exact ⟨inferInstance, inferInstance, inferInstance⟩
   refine ⟨D.obj j, Xj.left, πj, Xj.hom, sj.left, ?_, hXj, ⟨Over.w sj, e, ?_⟩⟩
   · have : Algebra.FiniteType ℤ (Algebra.adjoin ℤ (j.unop : Set R)) :=
       (Subalgebra.fg_iff_finiteType _).mp (Subalgebra.fg_adjoin_finset _)
     have : IsNoetherianRing (Algebra.adjoin ℤ (j.unop : Set R)) :=
       Algebra.FiniteType.isNoetherianRing ℤ (Algebra.adjoin ℤ (j.unop : Set R))
-    change IsNoetherian (Spec (CommRingCat.of (Algebra.adjoin ℤ (j.unop : Set R))))
+    show IsNoetherian (Spec (CommRingCat.of (Algebra.adjoin ℤ (j.unop : Set R))))
     exact AlgebraicGeometry.IsNoetherian.mk
   · have h1 : α.hom ≫ fLim ≫ β.inv = (Over.pullback πj).map gj := by
       calc
@@ -143,10 +143,10 @@ private theorem exists_noetherian_section_model {X : Scheme.{u}}
       simpa [fLim, sLim, Category.assoc] using h
     let sourceJLim := (Over.pullback πj).obj Bj
     let : IsIso Bj.hom := by
-      change IsIso (pullback.snd (𝟙 (D.obj i)) (D.map eij))
+      show IsIso (pullback.snd (𝟙 (D.obj i)) (D.map eij))
       infer_instance
     let : IsIso sourceJLim.hom := by
-      change IsIso (pullback.snd Bj.hom πj)
+      show IsIso (pullback.snd Bj.hom πj)
       infer_instance
     have hsource : (uIso.inv ≫ α.inv).left =
         ((overPullbackIdIso πj).inv ≫ (Over.pullback πj).map uIsoj.inv).left := by
@@ -181,7 +181,7 @@ private theorem pullback_map_homMk_left_comp_fst {Y₀ X₀ S : Scheme.{u}} (f�
     (s₀ : Y₀ ⟶ X₀) (hsec₀ : s₀ ≫ f₀ = 𝟙 Y₀) (g : S ⟶ Y₀) :
     ((Over.pullback g).map (Over.homMk s₀ hsec₀ : Over.mk (𝟙 Y₀) ⟶ Over.mk f₀)).left ≫
         pullback.fst f₀ g = pullback.fst (𝟙 Y₀) g ≫ s₀ := by
-  change pullback.lift (pullback.fst (𝟙 Y₀) g ≫ s₀) (pullback.snd (𝟙 Y₀) g) _ ≫
+  show pullback.lift (pullback.fst (𝟙 Y₀) g ≫ s₀) (pullback.snd (𝟙 Y₀) g) _ ≫
     pullback.fst f₀ g = pullback.fst (𝟙 Y₀) g ≫ s₀
   exact pullback.lift_fst _ _ _
 
@@ -196,8 +196,8 @@ below take it as a hypothesis. -/
 def ClopenLocusAfterShrinking : Prop :=
   ∀ D : ConnectedAlongSection.{u}, LocallyOfFiniteType D.f → QuasiCompact D.f → ∀ y : D.Y,
     ∃ V : TopologicalSpace.Opens (↑(closure ({y} : Set D.Y))), Nonempty V ∧
-      IsClopen {x : {x : D.X // D.f x ∈ Set.range (fun z : V ↦ (z.val.val : D.Y))} |
-        (x.val : D.X) ∈ D.locus}
+      IsClopen {x : {x : D.X // D.f x ∈ Set.range (fun z : V ↦ (z.1.1 : D.Y))} |
+        (x.1 : D.X) ∈ D.locus}
 
 /-! ### Constructibility over a Noetherian base -/
 
@@ -224,12 +224,12 @@ private theorem containsNonemptyOpenOf_or_not_isDenseIn_locus
   obtain ⟨V, hV, hVcl⟩ := H D inferInstance inferInstance y
   obtain ⟨U, hU, he⟩ := isOpen_induced_iff.mp V.isOpen
   obtain ⟨z, hzV⟩ := hV
-  have hzU : z.val ∈ U := by
+  have hzU : z.1 ∈ U := by
     have hz : z ∈ (V : Set (closure ({y} : Set D.Y))) := hzV
     rw [← he] at hz
     exact hz
   have hyU : y ∈ U := by
-    obtain ⟨a, haU, haY⟩ := (mem_closure_iff.mp z.property) U hU hzU
+    obtain ⟨a, haU, haY⟩ := (mem_closure_iff.mp z.2) U hU hzU
     exact Set.mem_singleton_iff.mp haY ▸ haU
   let O : Set D.X := D.f ⁻¹' U
   have hO : IsOpen O := hU.preimage D.f.continuous
@@ -240,29 +240,29 @@ private theorem containsNonemptyOpenOf_or_not_isDenseIn_locus
     simpa [y] using image_closure_subset_closure_image (f := (D.f : D.X → D.Y)) D.f.continuous
       (Set.mem_image_of_mem _ hwcl)
   let W' := {w : D.X // w ∈ Z ∩ O}
-  let j : W' → {w : D.X // D.f w ∈ Set.range (fun z : V ↦ (z.val.val : D.Y))} := fun w => ⟨w.val, by
-    have hw : w.val ∈ Z ∩ O := w.property
-    have hqV : (⟨D.f w.val, himage w.val hw.1⟩ :
+  let j : W' → {w : D.X // D.f w ∈ Set.range (fun z : V ↦ (z.1.1 : D.Y))} := fun w => ⟨w.1, by
+    have hw : w.1 ∈ Z ∩ O := w.2
+    have hqV : (⟨D.f w.1, himage w.1 hw.1⟩ :
         {a : D.Y // a ∈ closure ({y} : Set D.Y)}) ∈ V := by
-      change (⟨D.f w.val, himage w.val hw.1⟩ : {a : D.Y // a ∈ closure ({y} : Set D.Y)}) ∈
+      show (⟨D.f w.1, himage w.1 hw.1⟩ : {a : D.Y // a ∈ closure ({y} : Set D.Y)}) ∈
         (V : Set (closure ({y} : Set D.Y)))
       rw [← he]
       simpa [O] using hw.2
     exact ⟨⟨_, hqV⟩, rfl⟩⟩
-  have hj : Continuous j := continuous_subtype_val.subtype_mk fun w => (j w).property
-  have hWclopen : IsClopen {w : W' | (w.val : D.X) ∈ D.locus} := hVcl.preimage hj
+  have hj : Continuous j := continuous_subtype_val.subtype_mk fun w => (j w).2
+  have hWclopen : IsClopen {w : W' | (w.1 : D.X) ∈ D.locus} := hVcl.preimage hj
   have : PreirreducibleSpace W' := Subtype.preirreducibleSpace
     (isPreirreducible_inter_isOpen hZ.2 hO)
   rcases isClopen_iff.mp hWclopen with hE | hE
   · right
     intro hdense
     obtain ⟨a, haO, haEZ⟩ := (mem_closure_iff.mp (hdense hxZ)) O hO hyU
-    have hmem : (⟨a, ⟨haEZ.2, haO⟩⟩ : W') ∈ {w : W' | (w.val : D.X) ∈ D.locus} := haEZ.1
+    have hmem : (⟨a, ⟨haEZ.2, haO⟩⟩ : W') ∈ {w : W' | (w.1 : D.X) ∈ D.locus} := haEZ.1
     simp [hE] at hmem
   · left
     refine ⟨O, hO, by simpa [Set.inter_comm] using hWne, ?_⟩
     intro a ha
-    have hmem : (⟨a, ⟨ha.2, ha.1⟩⟩ : W') ∈ {w : W' | (w.val : D.X) ∈ D.locus} := by simp [hE]
+    have hmem : (⟨a, ⟨ha.2, ha.1⟩⟩ : W') ∈ {w : W' | (w.1 : D.X) ∈ D.locus} := by simp [hE]
     exact ⟨hmem, ha.2⟩
 
 /-- Granted the conclusion of Tag 055N, the locus `X⁰` is constructible whenever the source is
@@ -308,7 +308,7 @@ private theorem isLocallyConstructible_locus_over_spec
   have hP : IsPullback p₀fst P₀.hom f₀ g := IsPullback.of_hasPullback f₀ g
   have hpb : IsPullback g' D.f f₀ g := by
     refine hP.of_iso eX.symm (Iso.refl X₀) (Iso.refl (Spec R)) (Iso.refl Y₀) ?_ ?_ ?_ ?_
-    · change p₀fst = eX.inv ≫ eX.hom ≫ p₀fst
+    · show p₀fst = eX.inv ≫ eX.hom ≫ p₀fst
       simp
     · have hw : eX.hom ≫ P₀.hom = D.f := Over.w e.hom
       calc
@@ -317,7 +317,7 @@ private theorem isLocallyConstructible_locus_over_spec
     · simp
     · simp
   have hs : D.s ≫ g' = g ≫ D₀.s := by
-    change (D.s ≫ e.hom.left) ≫ p₀fst = g ≫ s₀
+    show (D.s ≫ e.hom.left) ≫ p₀fst = g ≫ s₀
     rw [hcompat, Category.assoc,
       pullback_map_homMk_left_comp_fst f₀ s₀ hsec₀ g, ← Category.assoc,
       overPullbackIdIso_inv_left_comp_fst g]
@@ -364,19 +364,20 @@ theorem isLocallyConstructible_locus_of_clopenLocus
   have hSecPB : sᵢ ≫ g' = g ≫ D.s := pullback.lift_fst _ _ _
   let eᵣ := Scheme.homeoOfIso g'.isoOpensRange
   have hLocRange := hLocᵢ.preimage_of_isOpenEmbedding eᵣ.symm.isOpenEmbedding
-  have hSet : eᵣ.symm ⁻¹' Dᵢ.locus = {z : ↥(g'.opensRange) | (z.val : D.X) ∈ D.locus} := by
+  have hSet : eᵣ.symm ⁻¹' Dᵢ.locus = {z : ↥(g'.opensRange) | (z.1 : D.X) ∈ D.locus} := by
     ext z
-    change (eᵣ.symm z ∈ Dᵢ.locus) ↔ z.val ∈ D.locus
+    show (eᵣ.symm z ∈ Dᵢ.locus) ↔ z.1 ∈ D.locus
     rw [ConnectedAlongSection.locus_eq_preimage_of_isPullback D Dᵢ g' g hPB hSecPB]
-    change g' (eᵣ.symm z) ∈ D.locus ↔ z.val ∈ D.locus
-    have hv : g' (eᵣ.symm z) = z.val := by
+    show D.locus (g' (eᵣ.symm z)) ↔ z.1 ∈ D.locus
+    have hv : g' (eᵣ.symm z) = z.1 := by
       calc
         g' (eᵣ.symm z) = (g'.isoOpensRange.inv ≫ g') z := by
           rw [show eᵣ.symm z = g'.isoOpensRange.inv z by simp [eᵣ, Scheme.homeoOfIso_symm],
             Scheme.Hom.comp_apply]
         _ = g'.opensRange.ι z := congrArg (fun k => k z) (Scheme.Hom.isoOpensRange_inv_comp g')
-        _ = z.val := rfl
+        _ = z.1 := rfl
     rw [hv]
+    rfl
   rwa [hSet] at hLocRange
 
 end

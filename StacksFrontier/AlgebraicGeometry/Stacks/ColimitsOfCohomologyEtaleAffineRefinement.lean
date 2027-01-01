@@ -19,9 +19,8 @@ schemes.
 
 That assertion is condition (2) of **Stacks 0GN4** for the collection `B` of the proof of
 **Stacks 0GQV**, namely the objects of the site lying over affine schemes, and it is the
-hypothesis `HasFiniteCoverRefinementsFrom` of the criterion proved in the file
-`FiniteCoveringCriterionOnALargeSite.lean` of `StacksFrontier/CategoryTheory/Sites/Cohomology/`
-`FilteredColimits/`.
+hypothesis `HasFiniteCoverRefinementsFrom` of the criterion proved in
+`StacksFrontier.CategoryTheory.Sites.Cohomology.FilteredColimits.FiniteCoveringCriterionOnALargeSite`.
 It is the étale counterpart of
 `AlgebraicGeometry.Stack.hasFiniteCoverRefinementsFrom_fppfTopology`, which is the same condition
 for the fppf site.
@@ -142,10 +141,10 @@ private theorem exists_finiteAffineEtaleCoveringOverAffine
   · obtain ⟨E, hfin, haff, hcov, hle⟩ :=
       BigFppfOver.exists_finite_affine_etaleCovering_refinement B S hS hU hR
     exact ⟨E, fun _ => ⟨hfin, haff, hcov⟩, hle⟩
-  · refine ⟨⟨Σ V : BigFppfOver B S hS, {g : V ⟶ U // R g}, fun i => i.1, fun i => i.2.val⟩,
+  · refine ⟨⟨Σ V : BigFppfOver B S hS, {g : V ⟶ U // R g}, fun i => i.1, fun i => i.2.1⟩,
       fun h => absurd h hU, ?_⟩
     rw [PreZeroHypercover.presieve₀, Presieve.ofArrows_le_iff]
-    exact fun i => i.2.property
+    exact fun i => i.2.2
 
 /-- **Condition (2) of Stacks 0GN4 for the étale site of a category fibred in groupoids over the
 big fppf category of `S`, at the objects lying over affine schemes.** Every covering sieve of an

@@ -59,9 +59,6 @@ of the direct sum and that it carries the diagram.
 * [Stacks Project, Tag 02X2](https://stacks.math.columbia.edu/tag/02X2)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.hasSheafify_smallEtaleRingedTopos
-attribute [local instance] AlgebraicGeometry.Space.wEqualsLocallyBijective_smallEtaleRingedTopos
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated

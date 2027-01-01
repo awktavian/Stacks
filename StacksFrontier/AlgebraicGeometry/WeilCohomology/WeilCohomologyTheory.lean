@@ -15,8 +15,8 @@ public import StacksFrontier.AlgebraicGeometry.WeilCohomology.SmoothProjectiveSc
 Helpers for stating the axioms of Section 45.9 (Tag 0FHA) and Section 45.14 (Tag 0FID) of the
 Stacks Project on data `Stacks.WeilCohomology.FirstChernClassData` (D0), (D1), (D2'). Definition
 0FI2 itself is `Stacks.WeilCohomology.WeilCohomologyTheory`
-(`StacksFrontier/AlgebraicGeometry/WeilCohomology/Concrete/WeilCohomologyTheory.lean`), and the
-point `Spec k` is `Stacks.WeilCohomology.SmoothProjectiveScheme.point`
+(`StacksFrontier/AlgebraicGeometry/WeilCohomology/Concrete/WeilCohomologyTheory.lean`), and the point
+`Spec k` is `Stacks.WeilCohomology.SmoothProjectiveScheme.point`
 (`StacksFrontier/AlgebraicGeometry/WeilCohomology/Concrete/WeilData.lean`).
 
 ## Main definitions
@@ -54,7 +54,7 @@ variable {F : Type*} [Field F] {A : Type*} [Ring A] [Algebra F A] (𝒜 : ℤ �
 
 /-- The cup product `H^a × H^b → H^{a+b}` on graded pieces. -/
 def gradedPieceMul (a b : ℤ) : 𝒜 a →ₗ[F] 𝒜 b →ₗ[F] 𝒜 (a + b) :=
-  LinearMap.mk₂ F (fun x y ↦ ⟨x * y, SetLike.GradedMul.mul_mem x.property y.property⟩)
+  LinearMap.mk₂ F (fun x y ↦ ⟨x * y, SetLike.GradedMul.mul_mem x.2 y.2⟩)
     (fun _ _ _ ↦ Subtype.ext (add_mul _ _ _)) (fun _ _ _ ↦ Subtype.ext (smul_mul_assoc _ _ _))
     (fun _ _ _ ↦ Subtype.ext (mul_add _ _ _)) (fun _ _ _ ↦ Subtype.ext (mul_smul_comm _ _ _))
 

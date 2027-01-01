@@ -85,21 +85,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
-times out under Lean v4.35.0. -/
-local instance (priority := high) hasPullbacks_presheaf_flat :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-local instance (priority := high) hasPullback_presheaf_flat
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  (hasPullbacks_presheaf_flat B S hS).has_limit _
-
-local instance (priority := high) hasLimitsOfShape_discrete_presheaf_flat (J : Type) :
-    HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
 /-! ### Auxiliary facts about open immersions and base changes of presheaves -/
 
 /-- The second projection of a fibre product of presheaves on the big fppf site of `S` is
@@ -133,7 +118,7 @@ private theorem presheaf_surjective_isStableUnderComposition :
     ⟨fun u v hu hv ↦ by
       have h₁ : AlgebraicGeometry.Surjective ((BigFppfOver.toScheme B S hS).map u) := hu
       have h₂ : AlgebraicGeometry.Surjective ((BigFppfOver.toScheme B S hS).map v) := hv
-      change AlgebraicGeometry.Surjective ((BigFppfOver.toScheme B S hS).map (u ≫ v))
+      show AlgebraicGeometry.Surjective ((BigFppfOver.toScheme B S hS).map (u ≫ v))
       rw [Functor.map_comp]
       infer_instance⟩
   MorphismProperty.relative_isStableUnderComposition _
@@ -265,26 +250,26 @@ theorem holdsOnEveryEtaleChart_of_affine_baseChange
   have hqEtale : IsEtale B S hS q := (isEtale_iff_presheaf_of_yoneda B S hS q).2 hq
   have hpChart : HoldsOnEveryEtaleChart B S hS P p :=
     holdsOnEveryEtaleChart_of_presheaf_etale B S hS P hPetale hF p hp
-  have hrestrict : ∀ W : (T.obj V).affineOpens, P (aS ∣_ W.val) := by
+  have hrestrict : ∀ W : (T.obj V).affineOpens, P (aS ∣_ W.1) := by
     intro W
-    set Upre := aS ⁻¹ᵁ W.val with hUpre
+    set Upre := aS ⁻¹ᵁ W.1 with hUpre
     let V' : BigFppfOver B S hS :=
-      Over.mk (Y := B.obj (Scheme.size_lt_of_isOpenImmersion W.val.ι V.left.property))
-        (ObjectProperty.homMk (W.val.ι ≫ V.hom.hom))
+      Over.mk (Y := B.obj (Scheme.size_lt_of_isOpenImmersion W.1.ι V.left.property))
+        (ObjectProperty.homMk (W.1.ι ≫ V.hom.hom))
     let U' : BigFppfOver B S hS :=
       Over.mk (Y := B.obj (Scheme.size_lt_of_isOpenImmersion Upre.ι U.left.property))
         (ObjectProperty.homMk (Upre.ι ≫ U.hom.hom))
-    let v : V' ⟶ V := Over.homMk (ObjectProperty.homMk W.val.ι)
+    let v : V' ⟶ V := Over.homMk (ObjectProperty.homMk W.1.ι)
     let i : U' ⟶ U := Over.homMk (ObjectProperty.homMk Upre.ι)
     have haS : aS ≫ V.hom.hom = U.hom.hom := congrArg (fun k ↦ k.hom) a.w
-    let a' : U' ⟶ V' := Over.homMk (ObjectProperty.homMk (aS ∣_ W.val)) (by
+    let a' : U' ⟶ V' := Over.homMk (ObjectProperty.homMk (aS ∣_ W.1)) (by
       apply ObjectProperty.hom_ext
-      change (aS ∣_ W.val) ≫ W.val.ι ≫ V.hom.hom = Upre.ι ≫ U.hom.hom
+      show (aS ∣_ W.1) ≫ W.1.ι ≫ V.hom.hom = Upre.ι ≫ U.hom.hom
       rw [morphismRestrict_ι_assoc, haS])
     have hav : a' ≫ v = i ≫ a := by
       apply Over.OverMorphism.ext
       apply ObjectProperty.hom_ext
-      exact morphismRestrict_ι aS W.val
+      exact morphismRestrict_ι aS W.1
     set g := yoneda.map v ≫ q with hg
     set p' := yoneda.map i ≫ p with hp'def
     have hw : yoneda.map a' ≫ g = p' ≫ f := by
@@ -297,12 +282,12 @@ theorem holdsOnEveryEtaleChart_of_affine_baseChange
     have hiEtale : IsEtale B S hS (yoneda.map i) := by
       refine (isEtale_iff_presheaf_of_yoneda B S hS (yoneda.map i)).2
         ((presheaf_yoneda_map_etale_iff B S hS i).2 ?_)
-      change AlgebraicGeometry.Etale Upre.ι
+      show AlgebraicGeometry.Etale Upre.ι
       infer_instance
     have hvEtale : IsEtale B S hS (yoneda.map v) := by
       refine (isEtale_iff_presheaf_of_yoneda B S hS (yoneda.map v)).2
         ((presheaf_yoneda_map_etale_iff B S hS v).2 ?_)
-      change AlgebraicGeometry.Etale W.val.ι
+      show AlgebraicGeometry.Etale W.1.ι
       infer_instance
     have hgEtale : IsEtale B S hS g := isEtale_comp B S hS hvEtale hqEtale
     have hp'Etale : IsEtale B S hS p' :=
@@ -315,18 +300,18 @@ theorem holdsOnEveryEtaleChart_of_affine_baseChange
     have hrChart : HoldsOnEveryEtaleChart B S hS P r :=
       holdsOnEveryEtaleChart_of_isEtale_hom B S hS P hPetale hpb hrEtale
     have hgf : HoldsOnEveryEtaleChart B S hS P (pullback.fst g f) :=
-      hf V' g (by change IsAffine W.val.toScheme; exact W.property)
+      hf V' g (by change IsAffine W.1.toScheme; exact W.2)
     have htop := holdsOnEveryEtaleChart_comp B S hS P hP hU' hpb hV' r (pullback.fst g f)
       hrChart hgf
     rw [show r ≫ pullback.fst g f = yoneda.map a' from pullback.lift_fst _ _ _] at htop
     exact (holdsOnEveryEtaleChart_yoneda_map_iff B S hS hP a').mp htop
   refine (hP.iff_forall_exists_etale_neighborhood aS).mpr fun x ↦ ?_
-  have hx : aS x ∈ (⨆ W : (T.obj V).affineOpens, W.val) := by
+  have hx : aS x ∈ (⨆ W : (T.obj V).affineOpens, W.1) := by
     rw [iSup_affineOpens_eq_top]
     trivial
   obtain ⟨W, hxW⟩ := TopologicalSpace.Opens.mem_iSup.mp hx
-  exact ⟨_, _, (aS ⁻¹ᵁ W.val).ι, W.val.ι, aS ∣_ W.val, ⟨x, hxW⟩,
-    inferInstance, inferInstance, rfl, morphismRestrict_ι aS W.val, hrestrict W⟩
+  exact ⟨_, _, (aS ⁻¹ᵁ W.1).ι, W.1.ι, aS ∣_ W.1, ⟨x, hxW⟩,
+    inferInstance, inferInstance, rfl, morphismRestrict_ι aS W.1, hrestrict W⟩
 
 /-- Let `P` be a property of morphisms of schemes which is étale local on the source and target,
 stable under composition and base change, and implied by étaleness. Then, for a morphism `f`
@@ -710,7 +695,7 @@ theorem isFlat_iff_forall_isFlatAt (f : X ⟶ Y) :
     have hpoint : c.sourcePoint B S hS = z := schemePointRepresentative_point B S hS U z
     have hflatAt := flatAt_of_isFlat_germ
       ((BigFppfOver.toScheme B S hS).map h) _ (hp _ c)
-    change _root_.AlgebraicGeometry.IsFlatAt
+    show _root_.AlgebraicGeometry.IsFlatAt
       ((BigFppfOver.toScheme B S hS).map h).toLRSHom.toShHom z
     simpa only [hpoint] using hflatAt
 

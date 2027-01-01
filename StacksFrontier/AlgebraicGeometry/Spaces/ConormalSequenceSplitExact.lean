@@ -201,8 +201,7 @@ so the correction is determined, not chosen.
    naturality, and the two spellings `(BigFppfOver.toScheme B S hS).obj T` and `T.left.obj` of
    the underlying scheme do go together, by `rfl`, with no device needed.
 
-   **Two spellings decide whether the composed statement elaborates.**  The square's two vertical
-   adjunctions have to be *named definitions*: with
+   **Two spellings decide whether the composed statement elaborates.**  The square's two vertical adjunctions have to be *named definitions*: with
    `CategoryTheory.Adjunction.comp` written out underneath the hom-set bijection the statement
    exceeds the heartbeat budget, and introducing the pieces as reducible `abbrev`s exceeds it
    too.  The comparison of right adjoints has to be *written out*: naming it exhausts the
@@ -602,9 +601,6 @@ single named clause rather than a vague gap.  No statement below carries it as a
   étale charts, which the arrow identification needs for an arbitrary base `Bb`.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public section
 
 open CategoryTheory
@@ -635,7 +631,7 @@ docstring and `AlgebraicGeometry.Space.nonempty_conormalSequenceAt_splitting_iff
 `AlgebraicGeometry.Space.conormalSequenceAt_splitExact_of_etale` instantiates it at the restricted
 data.  The tag is registered on `AlgebraicGeometry.Space.conormalSequence_splitExact`, which is
 this statement at the canonical inclusion with `hi`, `hker` and `hclosed` all discharged. -/
-theorem conormalSequenceAt_splitExact (Z : ClosedSubspaces B S hS X.obj) (b : X ⟶ Bb) (i : Zs ⟶ X)
+theorem conormalSequenceAt_splitExact (Z : ClosedSubspaces B S hS X.1) (b : X ⟶ Bb) (i : Zs ⟶ X)
     (hi : StructureSharpKillsDefiningIdeal B S hS Z i)
     (hker : StructureSharpKernelLeDefiningIdeal B S hS Z i)
     (hclosed : IsClosedImmersion B S hS i.hom) (g : X ⟶ Zs) (hg : i ≫ g = 𝟙 Zs)
@@ -682,10 +678,9 @@ the left end of the sequence is the subject of \
 bundled subspace anywhere, is `conormalSequenceKernel_splitExact_of_isClosedImmersion`; at the \
 generality the tag is stated at, an arbitrary immersion with a left inverse over `B`, the \
 sequence is split exact in full by `nonempty_conormalSequenceOfImmersion_splitting`"]
-theorem conormalSequence_splitExact (Z : ClosedSubspaces B S hS X.obj) (b : X ⟶ Bb)
-    (g : X ⟶ (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))
-    (hg : subspaceInclusion B S hS X Z ≫ g =
-        𝟙 (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))
+theorem conormalSequence_splitExact (Z : ClosedSubspaces B S hS X.1) (b : X ⟶ Bb)
+    (g : X ⟶ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))
+    (hg : subspaceInclusion B S hS X Z ≫ g = 𝟙 (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))
     (hgb : g ≫ subspaceInclusion B S hS X Z ≫ b = b) :
     (ShortComplex.mk _ _
           (conormalSequenceFirstMap_comp_pullbackDifferentialsMap_eq_zero B S hS Z b)).Exact ∧
@@ -714,7 +709,7 @@ the situation of the source `a` is a base change of `φ`.
 **This is the general form, with both inclusions explicit parameters.**  The tag is registered on
 `AlgebraicGeometry.Space.conormalSequence_splitExact_of_etale`, which is this statement at the two
 canonical inclusions with `hi'`, `hker'` and `hclosed'` all discharged. -/
-theorem conormalSequenceAt_splitExact_of_etale (Z' : ClosedSubspaces B S hS X'.obj) (b : X ⟶ Bb)
+theorem conormalSequenceAt_splitExact_of_etale (Z' : ClosedSubspaces B S hS X'.1) (b : X ⟶ Bb)
     (i : Zs ⟶ X) (φ : X' ⟶ X) (hφ : IsEtale B S hS φ.hom) (i' : Zs' ⟶ X') (a : Zs' ⟶ Zs)
     (ha : IsEtale B S hS a.hom) (hsq : i' ≫ φ = a ≫ i)
     (hi' : StructureSharpKillsDefiningIdeal B S hS Z' i')
@@ -758,15 +753,15 @@ Stated at the two canonical inclusions and at the registered first arrow \
 global clause, the injectivity clause at the left end of the sequence is the subject of \
 `nonempty_conormalSequence_splitting_iff_mono`.  The general form with both inclusions explicit \
 parameters is `conormalSequenceAt_splitExact_of_etale`"]
-theorem conormalSequence_splitExact_of_etale (Z : ClosedSubspaces B S hS X.obj)
-    (Z' : ClosedSubspaces B S hS X'.obj) (b : X ⟶ Bb) (φ : X' ⟶ X) (hφ : IsEtale B S hS φ.hom)
-    (a : (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))
+theorem conormalSequence_splitExact_of_etale (Z : ClosedSubspaces B S hS X.1)
+    (Z' : ClosedSubspaces B S hS X'.1) (b : X ⟶ Bb) (φ : X' ⟶ X) (hφ : IsEtale B S hS φ.hom)
+    (a : (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))
     (ha : IsEtale B S hS a.hom)
     (hsq : subspaceInclusion B S hS X' Z' ≫ φ = a ≫ subspaceInclusion B S hS X Z)
-    (g' : X' ⟶ (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
+    (g' : X' ⟶ (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
     (hg' : subspaceInclusion B S hS X' Z' ≫ g' =
-      𝟙 (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
+      𝟙 (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
     (hg'b : g' ≫ subspaceInclusion B S hS X' Z' ≫ φ ≫ b = φ ≫ b) :
     (ShortComplex.mk _ _
           (conormalSequenceFirstMap_comp_pullbackDifferentialsMap_eq_zero B S hS Z'
@@ -807,7 +802,7 @@ it is equivalent to the full splitting, and the full splitting is therefore not 
 exactness and a section of the second arrow alone.  The hypothesis is satisfiable — at `Zs := X`,
 `i := 𝟙 X` the defining ideal sheaf is zero and the first arrow is a monomorphism between zero
 objects — so this is an equivalence between two things that can both hold, not a vacuous one. -/
-theorem nonempty_conormalSequenceAt_splitting_iff_mono (Z : ClosedSubspaces B S hS X.obj)
+theorem nonempty_conormalSequenceAt_splitting_iff_mono (Z : ClosedSubspaces B S hS X.1)
     (b : X ⟶ Bb) (i : Zs ⟶ X) (hi : StructureSharpKillsDefiningIdeal B S hS Z i)
     (hker : StructureSharpKernelLeDefiningIdeal B S hS Z i)
     (hclosed : IsClosedImmersion B S hS i.hom) (g : X ⟶ Zs) (hg : i ≫ g = 𝟙 Zs)
@@ -831,10 +826,9 @@ second arrow summing to the identity — **if and only if** its first arrow
 This is `AlgebraicGeometry.Space.nonempty_conormalSequenceAt_splitting_iff_mono` at the canonical
 inclusion, so that the isolation of the remaining clause carries no hypothesis beyond the left
 inverse either, and is stated at the arrow Stacks 05ZA's sequence begins with. -/
-theorem nonempty_conormalSequence_splitting_iff_mono (Z : ClosedSubspaces B S hS X.obj)
-    (b : X ⟶ Bb) (g : X ⟶ (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))
-    (hg : subspaceInclusion B S hS X Z ≫ g =
-        𝟙 (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))
+theorem nonempty_conormalSequence_splitting_iff_mono (Z : ClosedSubspaces B S hS X.1)
+    (b : X ⟶ Bb) (g : X ⟶ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))
+    (hg : subspaceInclusion B S hS X Z ≫ g = 𝟙 (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))
     (hgb : g ≫ subspaceInclusion B S hS X Z ≫ b = b) :
     Nonempty (ShortComplex.mk _ _
           (conormalSequenceFirstMap_comp_pullbackDifferentialsMap_eq_zero B S hS Z b)).Splitting ↔

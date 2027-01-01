@@ -52,21 +52,21 @@ private theorem ModuleCat.isLocalizedModule_restrictScalars_iff {M N : ModuleCat
     · obtain ⟨s₀, hs₀⟩ := hlift s
       exact (hunit s₀ s hs₀).1 (h1 s₀)
     · obtain ⟨⟨x, s₀⟩, h⟩ := h2 y
-      exact ⟨⟨x, ⟨σ s₀, s₀.property⟩⟩, h⟩
+      exact ⟨⟨x, ⟨σ s₀, s₀.2⟩⟩, h⟩
     · obtain ⟨c₀, hc⟩ := h3 hx
-      exact ⟨⟨σ c₀, c₀.property⟩, hc⟩
+      exact ⟨⟨σ c₀, c₀.2⟩, hc⟩
   · rintro ⟨h1, h2, h3⟩
-    refine ⟨fun s₀ => (hunit s₀ (σ s₀) rfl).2 (h1 ⟨σ s₀, s₀.property⟩), fun y => ?_,
+    refine ⟨fun s₀ => (hunit s₀ (σ s₀) rfl).2 (h1 ⟨σ s₀, s₀.2⟩), fun y => ?_,
       fun {x₁ x₂} hx => ?_⟩
     · obtain ⟨⟨x, s⟩, h⟩ := h2 y
       obtain ⟨s₀, hs₀⟩ := hlift s
       refine ⟨⟨x, s₀⟩, ?_⟩
-      change σ s₀ • y = f.hom x
+      show σ s₀ • y = f.hom x
       rwa [hs₀]
     · obtain ⟨c, hc⟩ := h3 hx
       obtain ⟨c₀, hc₀⟩ := hlift c
       refine ⟨c₀, ?_⟩
-      change σ c₀ • x₁ = σ c₀ • x₂
+      show σ c₀ • x₁ = σ c₀ • x₂
       rwa [hc₀]
 
 end Surjective
@@ -160,7 +160,7 @@ theorem modelKappa_homology_apply (N : CochainComplex (ModuleCat.{u} A) ℤ)
   have hc := congrArg (fun f => f.hom y)
     (modelHomology_comparison (R := R) (A := A) (R' := R') (A' := A') ε hF n N)
   rw [cohomologyComparisonMap_comp]
-  change _ = ((DerivedCategory.homologyFunctor (ModuleCat.{u} A') n).map
+  show _ = ((DerivedCategory.homologyFunctor (ModuleCat.{u} A') n).map
     (DerivedCategory.Q.map α)).hom ((cohomologyComparisonMap (R := R) (R' := R')
       (DerivedCategory.Q.obj N) _ (alphaH A A' N) n).hom
         ((modelHomologyIso (R := R) ε hF n N).hom.hom y))

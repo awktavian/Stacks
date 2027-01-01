@@ -60,30 +60,30 @@ variable (S : AdicInverseSystem.{u})
 /-- The tower of `Γ(X, U)`-modules attached to an adic inverse system over an affine open `U`:
 the zero module in degree `0`, and the sections of `F_k` in degree `k + 1`. -/
 private noncomputable def sectionTower (U : S.X.affineOpens) : ℕ → Type u :=
-  Nat.rec (Fin 0 → Γ(S.X, U.val)) (fun k _ => Γ(S.system.obj (op k), U.val))
+  Nat.rec (Fin 0 → Γ(S.X, U.1)) (fun k _ => Γ(S.system.obj (op k), U.1))
 
 private instance sectionTowerAddCommGroup (U : S.X.affineOpens) (k : ℕ) :
     AddCommGroup (S.sectionTower U k) := by
   cases k with
-  | zero => change AddCommGroup (Fin 0 → Γ(S.X, U.val)); infer_instance
-  | succ k => change AddCommGroup Γ(S.system.obj (op k), U.val); infer_instance
+  | zero => change AddCommGroup (Fin 0 → Γ(S.X, U.1)); infer_instance
+  | succ k => change AddCommGroup Γ(S.system.obj (op k), U.1); infer_instance
 
 private instance sectionTowerModule (U : S.X.affineOpens) (k : ℕ) :
-    Module Γ(S.X, U.val) (S.sectionTower U k) := by
+    Module Γ(S.X, U.1) (S.sectionTower U k) := by
   cases k with
-  | zero => change Module Γ(S.X, U.val) (Fin 0 → Γ(S.X, U.val)); infer_instance
-  | succ k => change Module Γ(S.X, U.val) Γ(S.system.obj (op k), U.val); infer_instance
+  | zero => change Module Γ(S.X, U.1) (Fin 0 → Γ(S.X, U.1)); infer_instance
+  | succ k => change Module Γ(S.X, U.1) Γ(S.system.obj (op k), U.1); infer_instance
 
 /-- The transition maps of the tower of affine sections: the quotient map by the corresponding
 power of the ideal, transported along `sectionsQuotientEquiv`. -/
 private noncomputable def sectionTransition (U : S.X.affineOpens) (k : ℕ) :
-    S.sectionTower U (k + 1) →ₗ[Γ(S.X, U.val)] S.sectionTower U k :=
+    S.sectionTower U (k + 1) →ₗ[Γ(S.X, U.1)] S.sectionTower U k :=
   match k with
   | 0 => 0
   | k + 1 =>
       (Classical.choose (S.sectionsQuotientEquiv U k)).toLinearMap.comp
         (Submodule.mkQ (S.I.ideal U ^ (k + 1) •
-          (⊤ : Submodule Γ(S.X, U.val) Γ(S.system.obj (op (k + 1)), U.val))))
+          (⊤ : Submodule Γ(S.X, U.1) Γ(S.system.obj (op (k + 1)), U.1))))
 
 /-- The tower of affine sections of an adic inverse system, as an inverse system of modules in
 the sense of Stacks 09B8: the transitions are surjective with kernel the ideal power. -/
@@ -114,7 +114,7 @@ private noncomputable def sectionInverseSystem (U : S.X.affineOpens) :
       let e := Classical.choose (S.sectionsQuotientEquiv U k)
       apply Submodule.ext
       intro x
-      change Γ(S.system.obj (op (k + 1)), U.val) at x
+      change Γ(S.system.obj (op (k + 1)), U.1) at x
       constructor
       · intro hx
         change e (Submodule.Quotient.mk x) = 0 at hx
@@ -125,53 +125,53 @@ private noncomputable def sectionInverseSystem (U : S.X.affineOpens) :
 
 /-- The transition maps of the tower of affine sections are the restriction maps of the system. -/
 private theorem sectionTransition_succ_apply (U : S.X.affineOpens) (n : ℕ)
-    (y : Γ(S.system.obj (op (n + 1)), U.val)) :
+    (y : Γ(S.system.obj (op (n + 1)), U.1)) :
     S.sectionTransition U (n + 1) y =
-      ((S.system.map (homOfLE (Nat.le_succ n)).op).app U.val).hom y :=
+      ((S.system.map (homOfLE (Nat.le_succ n)).op).app U.1).hom y :=
   Classical.choose_spec (S.sectionsQuotientEquiv U n) y
 
 /-- A compatible family in the limit of the tower of affine sections is compatible with the
 transition maps of the system itself. -/
 private theorem sectionTower_transition_apply (U : S.X.affineOpens)
     (x : (S.sectionInverseSystem U).limit) {m n : ℕ} (h : m ≤ n) :
-    ((S.system.map (homOfLE h).op).app U.val).hom (x.val (n + 1)) = x.val (m + 1) := by
+    ((S.system.map (homOfLE h).op).app U.1).hom (x.1 (n + 1)) = x.1 (m + 1) := by
   induction n, h using Nat.le_induction with
   | base => simp; rfl
   | succ n h ih =>
       have hfactor : (homOfLE (h.trans n.le_succ)).op =
           (homOfLE (Nat.le_succ n)).op ≫ (homOfLE h).op := Subsingleton.elim _ _
-      have hstep : ((S.system.map (homOfLE (Nat.le_succ n)).op).app U.val).hom
-          (x.val (n + 2)) = x.val (n + 1) := by
-        exact (S.sectionTransition_succ_apply U n _).symm.trans (x.property (n + 1))
+      have hstep : ((S.system.map (homOfLE (Nat.le_succ n)).op).app U.1).hom
+          (x.1 (n + 2)) = x.1 (n + 1) := by
+        exact (S.sectionTransition_succ_apply U n _).symm.trans (x.2 (n + 1))
       rw [hfactor, Functor.map_comp, Scheme.Modules.Hom.comp_app]
-      change ((S.system.map (homOfLE h).op).app U.val).hom
-        (((S.system.map (homOfLE (Nat.le_succ n)).op).app U.val).hom (x.val (n + 2))) = _
+      show ((S.system.map (homOfLE h).op).app U.1).hom
+        (((S.system.map (homOfLE (Nat.le_succ n)).op).app U.1).hom (x.1 (n + 2))) = _
       rwa [hstep]
 
 /-- Evaluation of a sheaf of modules at an affine open, valued in `Γ(X, U)`-modules. -/
 private noncomputable def sectionFunctor (U : S.X.affineOpens) :
-    S.X.Modules ⥤ ModuleCat Γ(S.X, U.val) :=
-  SheafOfModules.evaluation S.X.ringCatSheaf (op U.val) ⋙
-    ModuleCat.restrictScalars (RingHom.id Γ(S.X, U.val))
+    S.X.Modules ⥤ ModuleCat Γ(S.X, U.1) :=
+  SheafOfModules.evaluation S.X.ringCatSheaf (op U.1) ⋙
+    ModuleCat.restrictScalars (RingHom.id Γ(S.X, U.1))
 
 private theorem sectionFunctor_preservesLimit (U : S.X.affineOpens) :
     PreservesLimit S.system (S.sectionFunctor U) := by
   have hEval : PreservesLimit S.system
-      (SheafOfModules.evaluation S.X.ringCatSheaf (op U.val)) :=
-    SheafOfModules.evaluationPreservesLimit S.system (op U.val)
+      (SheafOfModules.evaluation S.X.ringCatSheaf (op U.1)) :=
+    SheafOfModules.evaluationPreservesLimit S.system (op U.1)
   refine (preservesLimit_iff_of_natIso S.system ?_).mp hEval
-  exact Functor.isoWhiskerLeft (SheafOfModules.evaluation S.X.ringCatSheaf (op U.val))
-    (ModuleCat.restrictScalarsId (Γ(S.X, U.val))).symm
+  exact Functor.isoWhiskerLeft (SheafOfModules.evaluation S.X.ringCatSheaf (op U.1))
+    (ModuleCat.restrictScalarsId (Γ(S.X, U.1))).symm
 
 /-- The limit of the tower of affine sections, as a cone over the sections of the system. -/
 private noncomputable def sectionLimitCone (U : S.X.affineOpens) :
     Cone (S.system ⋙ S.sectionFunctor U) where
-  pt := ModuleCat.of Γ(S.X, U.val) (S.sectionInverseSystem U).limit
+  pt := ModuleCat.of Γ(S.X, U.1) (S.sectionInverseSystem U).limit
   π :=
     { app := fun j => by
-        letI : Module Γ(S.X, U.val)
-            ((SheafOfModules.evaluation S.X.ringCatSheaf (op U.val)).obj (S.system.obj j)) := by
-          change Module Γ(S.X, U.val) Γ(S.system.obj j, U.val)
+        letI : Module Γ(S.X, U.1)
+            ((SheafOfModules.evaluation S.X.ringCatSheaf (op U.1)).obj (S.system.obj j)) := by
+          change Module Γ(S.X, U.1) Γ(S.system.obj j, U.1)
           exact S.sectionTowerModule U (j.unop + 1)
         exact ModuleCat.ofHom ((S.sectionInverseSystem U).proj (j.unop + 1))
       naturality := by
@@ -184,7 +184,7 @@ private noncomputable def sectionLimitCone (U : S.X.affineOpens) :
             have h : j ≤ i := leOfHom g.unop
             rw [show g = (homOfLE h).op from Subsingleton.elim _ _]
             change (S.sectionInverseSystem U).proj (j + 1) x =
-              ((S.system.map (homOfLE h).op).app U.val).hom
+              ((S.system.map (homOfLE h).op).app U.1).hom
                 ((S.sectionInverseSystem U).proj (i + 1) x)
             exact (S.sectionTower_transition_apply U x h).symm }
 
@@ -200,7 +200,7 @@ private noncomputable def sectionLimitCone_isLimit (U : S.X.affineOpens) :
       | succ m =>
         have h := congrArg (fun q => q.hom x) (c.w (homOfLE (Nat.le_succ m)).op)
         simp only [ModuleCat.comp_apply] at h
-        change ((S.system.map (homOfLE (Nat.le_succ m)).op).app U.val).hom
+        change ((S.system.map (homOfLE (Nat.le_succ m)).op).app U.1).hom
             ((c.π.app (op (m + 1))).hom x) = (c.π.app (op m)).hom x at h
         exact (S.sectionTransition_succ_apply U m _).trans h
     exact ModuleCat.ofHom
@@ -228,7 +228,7 @@ private noncomputable def sectionLimitCone_isLimit (U : S.X.affineOpens) :
 
 /-- The limit of the tower of affine sections is the sections of the limit. -/
 private noncomputable def sectionLimitIso (U : S.X.affineOpens) :
-    ModuleCat.of Γ(S.X, U.val) (S.sectionInverseSystem U).limit ≅
+    ModuleCat.of Γ(S.X, U.1) (S.sectionInverseSystem U).limit ≅
       (S.sectionFunctor U).obj S.limitModule := by
   have : PreservesLimit S.system (S.sectionFunctor U) := S.sectionFunctor_preservesLimit U
   exact (IsLimit.conePointUniqueUpToIso (S.sectionLimitCone_isLimit U)
@@ -243,7 +243,7 @@ private theorem sectionLimitIso_hom_proj (U : S.X.affineOpens) (n : ℕ) :
   set p := preservesLimitIso (S.sectionFunctor U) S.system with hp
   set i := IsLimit.conePointUniqueUpToIso (S.sectionLimitCone_isLimit U) (limit.isLimit D)
     with hi
-  change (i.hom ≫ p.symm.hom) ≫ (S.sectionFunctor U).map (limit.π S.system (op n)) = _
+  show (i.hom ≫ p.symm.hom) ≫ (S.sectionFunctor U).map (limit.π S.system (op n)) = _
   have hpπ : p.hom ≫ limit.π D (op n) =
       (S.sectionFunctor U).map (limit.π S.system (op n)) :=
     preservesLimitIso_hom_π (S.sectionFunctor U) S.system (op n)
@@ -252,7 +252,7 @@ private theorem sectionLimitIso_hom_proj (U : S.X.affineOpens) (n : ℕ) :
 
 private theorem sectionLimitIso_hom_proj_apply (U : S.X.affineOpens) (n : ℕ)
     (z : (S.sectionInverseSystem U).limit) :
-    ((limit.π S.system (op n)).app U.val).hom ((S.sectionLimitIso U).hom.hom z) =
+    ((limit.π S.system (op n)).app U.1).hom ((S.sectionLimitIso U).hom.hom z) =
       (S.sectionInverseSystem U).proj (n + 1) z :=
   congrArg (fun q => q.hom z) (S.sectionLimitIso_hom_proj U n)
 
@@ -261,7 +261,7 @@ private theorem sectionLimitIso_hom_proj_apply (U : S.X.affineOpens) (n : ℕ)
 /-- The `n`-th limit projection of an adic inverse system is surjective on the sections over an
 affine open. -/
 public theorem surjective_limitProjection_app (U : S.X.affineOpens) (n : ℕ) :
-    Function.Surjective (((limit.π S.system (op n)).app U.val).hom) := by
+    Function.Surjective (((limit.π S.system (op n)).app U.1).hom) := by
   intro y
   obtain ⟨z, hz⟩ := (S.sectionInverseSystem U).proj_surjective (n + 1) y
   exact ⟨(S.sectionLimitIso U).hom.hom z,
@@ -279,7 +279,7 @@ public theorem epi_limitProjection (n : ℕ) : Epi (limit.π S.system (op n)) :=
     have hcov : Sieve.generate R ∈ Opens.grothendieckTopology S.X W := by
       intro x hx
       obtain ⟨_, ⟨A, hA, rfl⟩, hxA, hAW⟩ :=
-        S.X.isBasis_affineOpens.exists_subset_of_mem_open hx W.is_open'
+        S.X.isBasis_affineOpens.exists_subset_of_mem_open hx W.2
       exact ⟨(A : S.X.Opens), homOfLE hAW,
         ⟨(A : S.X.Opens), 𝟙 _, homOfLE hAW, ⟨⟨A, hA⟩, rfl, hAW⟩, by simp⟩, hxA⟩
     refine (Opens.grothendieckTopology S.X).superset_covering
@@ -309,13 +309,13 @@ public theorem epi_limitProjection (n : ℕ) : Epi (limit.π S.system (op n)) :=
 /-- The ideal power `I^(k+1)` annihilates the sections of `F_k` over an affine open. -/
 public theorem pow_smul_sections_eq_bot (U : S.X.affineOpens) (k : ℕ) :
     (S.I.ideal U) ^ (k + 1) •
-      (⊤ : Submodule Γ(S.X, U.val) Γ(S.system.obj (op k), U.val)) = ⊥ := by
+      (⊤ : Submodule Γ(S.X, U.1) Γ(S.system.obj (op k), U.1)) = ⊥ := by
   obtain ⟨e, -⟩ := S.sectionsQuotientEquiv U k
   refine le_antisymm (Submodule.smul_le.2 fun a ha x _ => ?_) bot_le
   obtain ⟨q, rfl⟩ := e.surjective x
   obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective _ q
   have hmk : (Submodule.Quotient.mk (a • y) : _ ⧸ (S.I.ideal U ^ (k + 1) •
-      (⊤ : Submodule Γ(S.X, U.val) Γ(S.system.obj (op (k + 1)), U.val)))) = 0 :=
+      (⊤ : Submodule Γ(S.X, U.1) Γ(S.system.obj (op (k + 1)), U.1)))) = 0 :=
     (Submodule.Quotient.mk_eq_zero _).2 (Submodule.smul_mem_smul ha Submodule.mem_top)
   refine (Submodule.mem_bot _).2 ?_
   rw [← map_smul, ← Submodule.Quotient.mk_smul, hmk, map_zero]
@@ -338,7 +338,7 @@ public theorem idealPowerMultiple_limitModule_eq_kernel
     intro x hx
     rw [kernelSubmodule_toSubmodule_obj]
     have hpres : g x ∈ (S.I.ideal U) ^ (n + 1) •
-        (⊤ : Submodule Γ(S.X, U.val) Γ(S.system.obj (op n), U.val)) :=
+        (⊤ : Submodule Γ(S.X, U.1) Γ(S.system.obj (op n), U.1)) :=
       map_mem_ideal_smul_top _ g hx
     rw [S.pow_smul_sections_eq_bot U n] at hpres
     exact hpres
@@ -350,7 +350,7 @@ public theorem idealPowerMultiple_limitModule_eq_kernel
     have hzproj : (S.sectionInverseSystem U).proj (n + 1) z = 0 := by
       rwa [← S.sectionLimitIso_hom_proj_apply U n z, hzx]
     have hzmem : z ∈ (S.I.ideal U) ^ (n + 1) •
-        (⊤ : Submodule Γ(S.X, U.val) (S.sectionInverseSystem U).limit) := by
+        (⊤ : Submodule Γ(S.X, U.1) (S.sectionInverseSystem U).limit) := by
       rwa [← (S.sectionInverseSystem U).ker_proj (hI U) (n + 1)]
     have hpres := map_mem_ideal_smul_top _ (S.sectionLimitIso U).hom.hom hzmem
     rw [hzx] at hpres

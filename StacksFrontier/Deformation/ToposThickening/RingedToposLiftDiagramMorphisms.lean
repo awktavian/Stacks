@@ -46,7 +46,7 @@ the thickenings `iⱼ` being the identity on the topoi, is the equality of the t
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-open AlgebraicGeometry (RingedSite RingedToposHom)
+open AlgebraicGeometry (RingedTopos RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (inverseImageCommRingFunctor pushforwardCommRingFunctor
   commRingImageAdjunction)
 open Deformation.ToposThickening.InverseImageExtension (invImage invIdealOf invKernelInclOf
@@ -58,7 +58,7 @@ namespace Deformation.ToposThickening
 
 /-- Two morphisms of ringed topoi with equal underlying morphisms of topoi are equal exactly when
 their structure maps, in inverse-image form, agree through that equality. -/
-theorem RingedToposHom.eq_iff_fSharpInverseImage {X B : RingedSite.{u, u, u}}
+theorem RingedToposHom.eq_iff_fSharpInverseImage {X B : RingedTopos.{u, u, u}}
     [X.J.HasSheafCompose (forget RingCat.{u})] [B.J.HasSheafCompose (forget RingCat.{u})]
     [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
     [B.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -80,7 +80,7 @@ theorem RingedToposHom.eq_iff_fSharpInverseImage {X B : RingedSite.{u, u, u}}
     exact ((commRingImageAdjunction Ta).homEquiv _ _).symm.injective h
 
 /-- The comorphism of a morphism of ringed topoi with structure map the adjunct of `φ` is `φ`. -/
-private theorem fSharpInverseImage_mk_homEquiv {X B : RingedSite.{u, u, u}}
+private theorem fSharpInverseImage_mk_homEquiv {X B : RingedTopos.{u, u, u}}
     [X.J.HasSheafCompose (forget RingCat.{u})] [B.J.HasSheafCompose (forget RingCat.{u})]
     [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
     [B.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -90,7 +90,7 @@ private theorem fSharpInverseImage_mk_homEquiv {X B : RingedSite.{u, u, u}}
 
 namespace RingedToposLiftDiagram
 
-variable {X₁ X₂ B₁ B₂ : RingedSite.{u, u, u}}
+variable {X₁ X₂ B₁ B₂ : RingedTopos.{u, u, u}}
   [X₁.J.HasSheafCompose (forget RingCat.{u})] [X₂.J.HasSheafCompose (forget RingCat.{u})]
   [B₁.J.HasSheafCompose (forget RingCat.{u})] [B₂.J.HasSheafCompose (forget RingCat.{u})]
   [X₁.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -106,17 +106,17 @@ variable {X₁ X₂ B₁ B₂ : RingedSite.{u, u, u}}
 /-! ### The thickened ringed topoi and the thickened morphisms of (08UH) -/
 
 /-- The thickened ringed topos `(Sh(𝒞'₁), 𝒪'₁)`, on the site of `𝒞₁`. -/
-abbrev thickenedSource₁ : RingedSite.{u, u, u} := { C := X₁.C, J := X₁.J, O := D.Q₁.extension }
+abbrev thickenedSource₁ : RingedTopos.{u, u, u} := { C := X₁.C, J := X₁.J, O := D.Q₁.extension }
 
 /-- The thickened ringed topos `(Sh(𝒞'₂), 𝒪'₂)`, on the site of `𝒞₂`. -/
-abbrev thickenedSource₂ : RingedSite.{u, u, u} := { C := X₂.C, J := X₂.J, O := D.Q₂.extension }
+abbrev thickenedSource₂ : RingedTopos.{u, u, u} := { C := X₂.C, J := X₂.J, O := D.Q₂.extension }
 
 /-- The thickened ringed topos `(Sh(ℬ'₁), 𝒪_{ℬ'₁})`, on the site of `ℬ₁`. -/
-abbrev thickenedBase₁ : RingedSite.{u, u, u} :=
+abbrev thickenedBase₁ : RingedTopos.{u, u, u} :=
   { C := B₁.C, J := B₁.J, O := D.S₁.baseExtension }
 
 /-- The thickened ringed topos `(Sh(ℬ'₂), 𝒪_{ℬ'₂})`, on the site of `ℬ₂`. -/
-abbrev thickenedBase₂ : RingedSite.{u, u, u} :=
+abbrev thickenedBase₂ : RingedTopos.{u, u, u} :=
   { C := B₂.C, J := B₂.J, O := D.S₂.baseExtension }
 
 /-- The morphism `f'₁ : (Sh(𝒞'₁), 𝒪'₁) ⟶ (Sh(ℬ'₁), 𝒪_{ℬ'₁})`: it induces `f₁` on the topoi and its
@@ -163,7 +163,6 @@ theorem thickenedBaseMorphism_fSharpInverseImage :
     (thickenedBaseMorphism D).fSharpInverseImage = D.hB' :=
   fSharpInverseImage_mk_homEquiv _ _
 
-omit [HasWeakSheafify X₂.J AddCommGrpCat] [X₂.J.WEqualsLocallyBijective AddCommGrpCat] in
 /-- **The face `f'₁ ∘ g' = h' ∘ f'₂` of (08UH)**, for `g'` inducing `g` on the topoi, is the
 equality `g⁻¹f'₁ ≫ g'^♯ = h' ≫ f'₂` of the two maps `g⁻¹f₁⁻¹𝒪_{ℬ'₁} ⟶ 𝒪'₂`, the source and
 `f₂⁻¹h⁻¹𝒪_{ℬ'₁}` compared by `f₁ ∘ g = h ∘ f₂`. -/

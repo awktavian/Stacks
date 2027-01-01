@@ -210,7 +210,7 @@ private theorem residueField_map_surjective_of_finite_squareCubeTowers
         algebraMap B q.ResidueField (b i) ∈ F := by
       intro m
       induction m using Nat.strong_induction_on with
-      | ind m ih =>
+      | h m ih =>
           intro i him
           have hs : ∀ x ∈ Set.range (fun j : Fin i ↦ b (Fin.castLE i.isLt.le j)),
               algebraMap B q.ResidueField x ∈ F := by
@@ -234,14 +234,14 @@ private lemma squareCubeGood_iSup_of_isChain {A B : Type*} [CommRing A] [CommRin
     [Algebra A B] (c : Set (Subalgebra A B)) (hc : ∀ C ∈ c, SquareCubeGood C)
     (hch : IsChain (· ≤ ·) c) [Nonempty c] :
     SquareCubeGood (⨆ i : c, (i : Subalgebra A B)) := by
-  let K : c → Subalgebra A B := fun i => i.val
+  let K : c → Subalgebra A B := fun i => i.1
   have hdir : Directed (· ≤ ·) K := hch.directedOn.directed_val
   intro E hE
   have hE' : (↑E : Set B) ⊆ ⋃ i, (K i : Set B) := by
     rwa [← Subalgebra.coe_iSup_of_directed hdir]
   obtain ⟨i, hi⟩ := Directed.exists_mem_subset_of_finset_subset_biUnion
     (f := fun i => (K i : Set B)) hdir hE'
-  exact hc i.val i.property E hi
+  exact hc i.1 i.2 E hi
 
 private lemma exists_sq_mem_cube_mem_of_ne_top {A B : Type u} [CommRing A] [CommRing B]
     [Algebra A B]
@@ -260,7 +260,7 @@ private lemma exists_sq_mem_cube_mem_of_ne_top {A B : Type u} [CommRing A] [Comm
   let g := gIso.hom
   have hcomp : fCB ≫ g =
       Scheme.Spec.map (CommRingCat.ofHom C.toSubring.subtype).op := by
-    change Spec.map (CommRingCat.ofHom (algebraMap C B)) ≫
+    show Spec.map (CommRingCat.ofHom (algebraMap C B)) ≫
       Spec.map e.symm.toCommRingCatIso.hom =
       Spec.map (CommRingCat.ofHom C.toSubring.subtype)
     rw [← Spec.map_comp]
@@ -288,7 +288,7 @@ private lemma squareCubeGood_top {A B : Type u} [CommRing A] [CommRing B]
     (fun c hc hch y hy =>
       have : Nonempty c := ⟨⟨y, hy⟩⟩
       ⟨⨆ i : c, (i : Subalgebra A B), squareCubeGood_iSup_of_isChain c hc hch,
-        fun z hz => le_iSup (fun i : c => i.val) ⟨z, hz⟩⟩)
+        fun z hz => le_iSup (fun i : c => i.1) ⟨z, hz⟩⟩)
     ⊥ hbottom
   suffices hCeq : C = ⊤ from hCeq ▸ hCgood
   by_contra hCne

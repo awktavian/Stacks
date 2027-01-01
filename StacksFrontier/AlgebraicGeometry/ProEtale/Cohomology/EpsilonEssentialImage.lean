@@ -125,7 +125,7 @@ theorem isIso_counit_app_app_of_isColimit {I : Type u} [SmallCategory I] [IsCofi
       (adj.right_triangle_components H)
     have hnat := (adj.counit.app H).hom.naturality (c.π.app j.unop).op
     dsimp at htri hnat
-    change ((adj.unit.app (R.obj H)).hom.app (op (Y.obj j.unop)) ≫
+    show ((adj.unit.app (R.obj H)).hom.app (op (Y.obj j.unop)) ≫
       ((etaleTypeInverseImage.{v} X).obj (R.obj H)).obj.map (c.π.app j.unop).op) ≫
         (adj.counit.app H).hom.app (op c.pt) = H.obj.map (c.π.app j.unop).op
     exact (Category.assoc _ _ _).trans
@@ -318,10 +318,7 @@ theorem epsilonInverseImage_essImage_iff_forget
     (F : Sheaf (Scheme.ProEt.topology X) AddCommGrpCat.{max (u + 1) v}) :
     (epsilonInverseImage.{u, v} X).essImage F ↔
       (Scheme.etaleTypeInverseImage.{v} X).essImage
-        ((sheafCompose _ (CategoryTheory.forget AddCommGrpCat.{max (u + 1) v})).obj F) :=
-  haveI := hasSheafify_proetale.{u, v} X
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  by
+        ((sheafCompose _ (CategoryTheory.forget AddCommGrpCat.{max (u + 1) v})).obj F) := by
   let adj := X.etaleToProetale.sheafAdjunctionContinuous AddCommGrpCat.{max (u + 1) v}
     X.smallEtaleTopology (Scheme.ProEt.topology X)
   have := Scheme.isIso_unit_of_etaleToProetale_addCommGrp.{u, v} X adj
@@ -336,12 +333,7 @@ attribute [local instance] isGrothendieckAbelian_sheaf_proetale enoughInjectives
 /-- **Stacks 09B1 (1) for abelian sheaves.** The essential image of the fully faithful exact
 functor `ε⁻¹ : Ab(X_étale) ⥤ Ab(X_proétale)` is a weak Serre subcategory. -/
 theorem isWeakSerreClass_epsilonInverseImage_essImage :
-    haveI := hasSheafify_proetale.{u, v} X
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    (epsilonInverseImage.{u, v} X).essImage.IsWeakSerreClass :=
-  haveI := hasSheafify_proetale.{u, v} X
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  by
+    (epsilonInverseImage.{u, v} X).essImage.IsWeakSerreClass := by
   have : IsIso (epsilonAdjunction.{u, v} X).unit := isIso_epsilonAdjunction_unit X
   refine (epsilonAdjunction.{u, v} X).isWeakSerreClass_essImage
     ((epsilonAdjunction.{u, v} X).shortExact_map_of_isZero_rightDerived_one fun A ↦ ?_)
@@ -405,7 +397,7 @@ instance isIso_etaleInverseImage_unit :
   let adj := X.etaleToProetale.sheafAdjunctionContinuous (ModuleCat.{max (u + 1) v w} Λ)
     X.smallEtaleTopology (Scheme.ProEt.topology X)
   have := isIso_sheafAdjunctionContinuous_unit_moduleCat.{w, v} X Λ
-  exact CategoryTheory.Adjunction.isIso_unit_of_iso _
+  exact Stacks.Adjunction.isIso_unit_of_comp_iso_id _
     (Functor.isoWhiskerRight ((Functor.sheafPullbackConstruction.sheafAdjunctionContinuous
       X.etaleToProetale (ModuleCat.{max (u + 1) v w} Λ) X.smallEtaleTopology
         (Scheme.ProEt.topology X)).leftAdjointUniq adj) _ ≪≫ (asIso adj.unit).symm)

@@ -230,7 +230,7 @@ theorem comp_liftArrowSection
     simpa only [Category.assoc] using comp_section_eq_of_range_subset hσ
       ((invariantArrows G' σ.opensRange).ι ≫ G'.source.left) (by
         rintro y ⟨x, rfl⟩
-        exact x.property)
+        exact x.2)
 
 /-- **The arrows of the sheet of a section are isomorphic to the arrows of `G`.** -/
 theorem isIso_liftArrowSection
@@ -295,8 +295,8 @@ theorem bijective_invariantRingMap_comp_restrictInvariantOpenHom
         (invariantRingMap F)) := by
   have hcoe : ∀ c : invariantRing G,
       (((invariantRingMap (restrictInvariantOpenHom G' σ.opensRange hV)).comp
-            (invariantRingMap F)) c).val =
-        (σ.opensRange.ι ≫ F.mapObjects.left).appTop.hom c.val :=
+            (invariantRingMap F)) c).1 =
+        (σ.opensRange.ι ≫ F.mapObjects.left).appTop.hom c.1 :=
     fun c => invariantRingMap_comp_coe F (restrictInvariantOpenHom G' σ.opensRange hV) c
   have hA : ∀ a : Γ(G.objects.left, ⊤),
       (liftSection σ).appTop.hom
@@ -330,8 +330,8 @@ theorem bijective_invariantRingMap_comp_restrictInvariantOpenHom
       congrArg (fun k : G.arrows.left ⟶ σ.opensRange.toScheme => k.appTop.hom b)
         (liftArrowSection_comp_invariantTarget F hsource hσ hV).symm
   refine ⟨fun c c' hcc => Subtype.ext ?_, ?_⟩
-  · have h1 : (σ.opensRange.ι ≫ F.mapObjects.left).appTop.hom c.val =
-        (σ.opensRange.ι ≫ F.mapObjects.left).appTop.hom c'.val := by
+  · have h1 : (σ.opensRange.ι ≫ F.mapObjects.left).appTop.hom c.1 =
+        (σ.opensRange.ι ≫ F.mapObjects.left).appTop.hom c'.1 := by
       rw [← hcoe, ← hcoe, hcc]
     exact ((hA _).symm.trans
       (congrArg (fun z => (liftSection σ).appTop.hom z) h1)).trans (hA _)
@@ -339,7 +339,7 @@ theorem bijective_invariantRingMap_comp_restrictInvariantOpenHom
     have hbv' : (invariantSource G' σ.opensRange).left.appTop.hom bv =
         (invariantTarget G' σ.opensRange hV).left.appTop.hom bv := hbv
     refine ⟨⟨(liftSection σ).appTop.hom bv, ?_⟩, Subtype.ext ((hcoe _).trans (hB _))⟩
-    change G.source.left.appTop.hom ((liftSection σ).appTop.hom bv) =
+    show G.source.left.appTop.hom ((liftSection σ).appTop.hom bv) =
       G.target.left.appTop.hom ((liftSection σ).appTop.hom bv)
     rw [hs' bv, ht' bv, hbv']
 
@@ -366,7 +366,7 @@ theorem isCompl_opensRange_sectionComplement (hcl : IsClosed (Set.range σ.base)
     exact hmem.2 hmem.1
   · refine codisjoint_iff.mpr (TopologicalSpace.Opens.ext ?_)
     refine Set.eq_univ_iff_forall.mpr fun x => ?_
-    change x ∈ (σ.opensRange ⊔ sectionComplement σ hcl : G'.objects.left.Opens)
+    show x ∈ (σ.opensRange ⊔ sectionComplement σ hcl : G'.objects.left.Opens)
     exact em (x ∈ Set.range σ.base)
 
 /-- **`G'` is the disjoint union of the sheet of a section and its complement.** The sheet is

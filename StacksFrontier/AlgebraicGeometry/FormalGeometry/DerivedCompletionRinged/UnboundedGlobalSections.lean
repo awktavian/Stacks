@@ -316,7 +316,7 @@ theorem smul_id_moduleGlobalSectionsOver_eq_zero (c : A) (hc : ρ c = 0)
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro x
-  change ((globalSectionMulEnd X).comp ρ) c •
+  show ((globalSectionMulEnd X).comp ρ) c •
     (show ((preadditiveCoyonedaObj
         (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)))).obj P) from x) = 0
   rw [h0, zero_smul]
@@ -369,8 +369,7 @@ theorem isDerivedComplete_derivedGlobalSectionsOverUnbounded
   intro a ha
   obtain ⟨n, hn⟩ := hρnil a ha
   refine isDerivedCompleteAt_of_isNilpotent ⟨n, ?_⟩
-  ext
-  rw [smul_id_pow, End.zero_asHom]
+  rw [smul_id_pow]
   exact smul_id_derivedGlobalSectionsOverUnbounded_eq_zero A X ρ (a ^ n)
     (by rw [map_pow, hn]) K
 

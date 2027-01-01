@@ -122,9 +122,6 @@ chart that make the five inputs legitimate.
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
@@ -145,15 +142,15 @@ Coherence is `AlgebraicGeometry.Space.IsCoherent` of Stacks 07UA, coherence on t
 ringed site, and the direct image is `AlgebraicGeometry.Space.modulePushforward` of
 Stacks 03LU. -/
 def IsArtinianPushforward (X : AlgebraicSpaces B S hS)
-    (M : Modules.{u, u} B S hS X.obj X.property) : Prop :=
+    (M : Modules.{u, u} B S hS X.1 X.2) : Prop :=
   ∃ Z : BigFppfOver B S hS,
     IsAffine ((BigFppfOver.toScheme B S hS).obj Z) ∧
       IsArtinianRing Γ((BigFppfOver.toScheme B S hS).obj Z, ⊤) ∧
         ∃ (g : schemeSpace Z ⟶ X)
-          (G : Modules.{u, u} B S hS (schemeSpace Z).obj
-            (schemeSpace Z).property),
-          IsCoherent B S hS (schemeSpace Z).obj
-              (schemeSpace Z).property G ∧
+          (G : Modules.{u, u} B S hS (schemeSpace Z).1
+            (schemeSpace Z).2),
+          IsCoherent B S hS (schemeSpace Z).1
+              (schemeSpace Z).2 G ∧
             Nonempty ((modulePushforward B S hS g).obj G ≅ M)
 
 variable {X Y : AlgebraicSpaces B S hS}
@@ -163,7 +160,7 @@ image along `Z ⟶ Y` followed by the one along `j : Y ⟶ X` is the direct imag
 composite, by the comparison `AlgebraicGeometry.Space.modulePushforwardCompIso` of
 Stacks 03LU. -/
 theorem isArtinianPushforward_modulePushforward (j : Y ⟶ X)
-    {M : Modules.{u, u} B S hS Y.obj Y.property} (hM : IsArtinianPushforward B S hS Y M) :
+    {M : Modules.{u, u} B S hS Y.1 Y.2} (hM : IsArtinianPushforward B S hS Y M) :
     IsArtinianPushforward B S hS X ((modulePushforward B S hS j).obj M) := by
   obtain ⟨Z, hZaff, hZart, g, G, hGcoh, ⟨e⟩⟩ := hM
   exact ⟨Z, hZaff, hZart, g ≫ j, G, hGcoh,
@@ -176,10 +173,10 @@ to the quasi-coherent modules of Stacks 03G9, granted that it preserves quasi-co
 The hypothesis is the content of Stacks 03M9 for `j`, which this library has only
 conditionally. -/
 noncomputable def chartQuasicoherentPushforward (j : Y ⟶ X)
-    (hqc : ∀ M : QuasicoherentSheaves.{u, u} B S hS Y.obj Y.property,
+    (hqc : ∀ M : QuasicoherentSheaves.{u, u} B S hS Y.1 Y.2,
       ((modulePushforward B S hS j).obj M.obj).IsQuasicoherentOnSite) :
-    QuasicoherentSheaves.{u, u} B S hS Y.obj Y.property ⥤
-      QuasicoherentSheaves.{u, u} B S hS X.obj X.property :=
+    QuasicoherentSheaves.{u, u} B S hS Y.1 Y.2 ⥤
+      QuasicoherentSheaves.{u, u} B S hS X.1 X.2 :=
   ObjectProperty.lift _ (ObjectProperty.ι _ ⋙ modulePushforward B S hS j) hqc
 
 /-- The inputs at an étale chart `j : Y ⟶ X` of an algebraic space that the proof of Stacks 09TJ
@@ -192,11 +189,11 @@ colimit of direct images of coherent modules from spectra of Artinian rings over
 structure ChartArtinianPresentation (X Y : AlgebraicSpaces B S hS) (j : Y ⟶ X) : Prop where
   /-- **Stacks 03M9** for the chart: the direct image along `j` of a quasi-coherent module is
   quasi-coherent. -/
-  pushforwardQuasicoherent : ∀ M : QuasicoherentSheaves.{u, u} B S hS Y.obj Y.property,
+  pushforwardQuasicoherent : ∀ M : QuasicoherentSheaves.{u, u} B S hS Y.1 Y.2,
     ((modulePushforward B S hS j).obj M.obj).IsQuasicoherentOnSite
   /-- **Stacks 077V** for the chart: the quasi-coherent modules on `Y` have enough
   injectives. -/
-  enoughInjectives : EnoughInjectives (QuasicoherentSheaves.{u, u} B S hS Y.obj Y.property)
+  enoughInjectives : EnoughInjectives (QuasicoherentSheaves.{u, u} B S hS Y.1 Y.2)
   /-- **Stacks 07U6** for the chart: the direct image along `j` preserves filtered colimits of
   quasi-coherent modules. -/
   pushforwardPreservesFilteredColimits :
@@ -205,10 +202,10 @@ structure ChartArtinianPresentation (X Y : AlgebraicSpaces B S hS) (j : Y ⟶ X)
   /-- **Stacks 09TI** transported to the chart: every injective object of `QCoh(𝒪_Y)` is a
   retract of a filtered colimit of direct images of coherent modules from spectra of Artinian
   rings over `Y`. -/
-  artinianPresentation : ∀ JY : QuasicoherentSheaves.{u, u} B S hS Y.obj Y.property, Injective JY →
+  artinianPresentation : ∀ JY : QuasicoherentSheaves.{u, u} B S hS Y.1 Y.2, Injective JY →
     ∃ (I : Type u) (inst : SmallCategory I),
       letI := inst
-      ∃ (_ : IsFiltered I) (D : I ⥤ QuasicoherentSheaves.{u, u} B S hS Y.obj Y.property)
+      ∃ (_ : IsFiltered I) (D : I ⥤ QuasicoherentSheaves.{u, u} B S hS Y.1 Y.2)
         (c : Cocone D),
         (∀ i, IsArtinianPushforward B S hS Y (D.obj i).obj) ∧
           Nonempty (IsColimit c) ∧ Nonempty (Retract JY c.pt)
@@ -222,7 +219,7 @@ hypothesis beyond étaleness of `j`, and the right adjoint is
 modules are fully faithful and both restrictions commute with them on the nose, so this is
 `CategoryTheory.Adjunction.restrictFullyFaithful` at two identity comparisons. -/
 noncomputable def chartQuasicoherentAdjunction (j : Y ⟶ X) (hjet : IsEtale B S hS j.hom)
-    (hqc : ∀ M : QuasicoherentSheaves.{u, u} B S hS Y.obj Y.property,
+    (hqc : ∀ M : QuasicoherentSheaves.{u, u} B S hS Y.1 Y.2,
       ((modulePushforward B S hS j).obj M.obj).IsQuasicoherentOnSite) :
     quasicoherentPullbackOfIsEtale B S hS j hjet ⊣
       chartQuasicoherentPushforward B S hS j hqc :=
@@ -258,15 +255,15 @@ theorem nonempty_retract_chartQuasicoherentPushforward (U : BigFppfOver B S hS)
     (hjsurj : (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf j.hom)
     (hH : ChartArtinianPresentation B S hS X (schemeSpace U) j)
-    (J : QuasicoherentSheaves.{u, u} B S hS X.obj X.property) [Injective J] :
+    (J : QuasicoherentSheaves.{u, u} B S hS X.1 X.2) [Injective J] :
     ∃ J' : QuasicoherentSheaves.{u, u} B S hS
-        (schemeSpace U).obj (schemeSpace U).property, Injective J' ∧
+        (schemeSpace U).1 (schemeSpace U).2, Injective J' ∧
       Nonempty (Retract J
         ((chartQuasicoherentPushforward B S hS j hH.pushforwardQuasicoherent).obj J')) := by
   have hinj := hH.enoughInjectives
   obtain ⟨P⟩ := EnoughInjectives.presentation
     (C := QuasicoherentSheaves.{u, u} B S hS
-      (schemeSpace U).obj (schemeSpace U).property)
+      (schemeSpace U).1 (schemeSpace U).2)
     ((quasicoherentPullbackOfIsEtale B S hS j hjet).obj J)
   have hfaithM := faithful_modulePullback B S hS U j hjet hjsurj
   have hfaith := faithful_quasicoherentPullbackOfIsEtale B S hS j hjet
@@ -291,10 +288,10 @@ theorem exists_filtered_colimit_artinian_pushforwards_retract_of_chart
     (hjsurj : (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf j.hom)
     (hH : ChartArtinianPresentation B S hS X (schemeSpace U) j)
-    (J : QuasicoherentSheaves.{u, u} B S hS X.obj X.property) [Injective J] :
+    (J : QuasicoherentSheaves.{u, u} B S hS X.1 X.2) [Injective J] :
     ∃ (I : Type u) (inst : SmallCategory I),
       letI := inst
-      ∃ (_ : IsFiltered I) (D : I ⥤ QuasicoherentSheaves.{u, u} B S hS X.obj X.property)
+      ∃ (_ : IsFiltered I) (D : I ⥤ QuasicoherentSheaves.{u, u} B S hS X.1 X.2)
         (c : Cocone D),
         (∀ i, IsArtinianPushforward B S hS X (D.obj i).obj) ∧
           Nonempty (IsColimit c) ∧ Nonempty (Retract J c.pt) := by
@@ -340,7 +337,7 @@ Stacks 09TI, and the identification of `j_*` of the colimit as a filtered colimi
 images along the composites `Z_i ⟶ U ⟶ X` are all proved here."]
 theorem exists_filtered_colimit_artinian_pushforwards_retract
     (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
-    (hX : IsNoetherian B S hS hZ X.obj)
+    (hX : IsNoetherian B S hS hZ X.1)
     (hchart : ∀ (U : BigFppfOver B S hS)
       (j : schemeSpace U ⟶ X),
       IsAffine ((BigFppfOver.toScheme B S hS).obj U) →
@@ -350,20 +347,20 @@ theorem exists_filtered_colimit_artinian_pushforwards_retract
       IsEtale B S hS j.hom →
       ChartArtinianPresentation B S hS X
         (schemeSpace U) j)
-    (J : QuasicoherentSheaves.{u, u} B S hS X.obj X.property) [Injective J] :
+    (J : QuasicoherentSheaves.{u, u} B S hS X.1 X.2) [Injective J] :
     ∃ (I : Type u) (inst : SmallCategory I),
       letI := inst
-      ∃ (_ : IsFiltered I) (D : I ⥤ QuasicoherentSheaves.{u, u} B S hS X.obj X.property)
+      ∃ (_ : IsFiltered I) (D : I ⥤ QuasicoherentSheaves.{u, u} B S hS X.1 X.2)
         (c : Cocone D),
         (∀ i, IsArtinianPushforward B S hS X (D.obj i).obj) ∧
           Nonempty (IsColimit c) ∧ Nonempty (Retract J c.pt) := by
   -- Stacks 03H6 produces an affine surjective étale chart of the quasi-compact `X`.
   obtain ⟨U, f, hUaff, hfsurj, hfet⟩ :=
-    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.obj X.property).mp hX.1
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.1 X.2).mp hX.1
   -- The chart is a Noetherian affine scheme, local Noetherianity being étale-local.
   have hUnoeth : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj U) :=
-    (exists_atlas_iff_forall_etale B S hS X.obj
-        (fun T : Scheme.{u} => IsLocallyNoetherian T) X.property).mp hX.2.2 U f
+    (exists_atlas_iff_forall_etale B S hS X.1
+        (fun T : Scheme.{u} => IsLocallyNoetherian T) X.2).mp hX.2.2 U f
       ((isEtale_iff_presheaf_of_yoneda B S hS f).1 hfet)
   exact exists_filtered_colimit_artinian_pushforwards_retract_of_chart B S hS U
     (ObjectProperty.homMk f) hfet hfsurj

@@ -53,6 +53,9 @@ attribute [local instance high] hasProducts_moduleCat
 attribute [local instance] preservesFiniteLimits_restrictScalars
   preservesFiniteColimits_restrictScalars
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
+
 /-! ### Maps into a restriction of scalars of a product -/
 
 section ResPi
@@ -81,7 +84,7 @@ lemma resPiLift_comp {T : ModuleCat.{m} A}
     (f : ∀ k, T ⟶ (ModuleCat.restrictScalars.{m} ρ).obj (Z k)) (k : κ) :
     resPiLift ρ Z f ≫ (ModuleCat.restrictScalars ρ).map (Pi.π Z k) = f k := by
   rw [resPiLift, Category.assoc, inv_piComparison_comp_map_π]
-  exact Pi.lift_comp_π _ _
+  exact Pi.lift_π _ _
 
 end ResPi
 
@@ -138,6 +141,7 @@ lemma augmentationInt_comp_cechIntMap_f (c₀ : cechFunctor R φ D ⟶
     ((cechFunctor R' φ' D').obj (P.obj N)) (i := 0) (i' := 0) rfl
   refine (congrArg ((augmentation R φ D).app N ≫ (c₀.app N).f 0 ≫ ·) h).trans ?_
   rw [reassoc_of% (hc₀ N), ← Functor.map_comp]
+  rfl
 
 end IntMap
 
@@ -184,7 +188,7 @@ variable [HasSheafify J AddCommGrpCat.{max u v w}]
   [J.WEqualsLocallyBijective AddCommGrpCat.{max u v w}]
 
 variable (hρ : ∀ (a : A) (V' : C'ᵒᵖ),
-  (ψ.hom.app V').hom ((φ' (ρ a)).val V') = (φ a).val (op (F.obj V'.unop)))
+  (ψ.hom.app V').hom ((φ' (ρ a)).1 V') = (φ a).1 (op (F.obj V'.unop)))
 
 include hρ in
 /-- The sections of `N` over `F V'` are, as `A`-modules, the sections of the pullback `P N` over
@@ -202,8 +206,8 @@ def pushforwardSectionsHom (N : SheafOfModules.{max u v w} R) (V' : C') :
     { toFun := fun x ↦ (x : N.val.obj (op (F.obj V')))
       map_add' := fun _ _ ↦ rfl
       map_smul' := fun a x ↦ by
-        change (φ a).val (op (F.obj V')) • (show N.val.obj (op (F.obj V')) from x) =
-          (show R.obj.obj (op (F.obj V')) from (ψ.hom.app (op V')).hom ((φ' (ρ a)).val (op V'))) •
+        change (φ a).1 (op (F.obj V')) • (show N.val.obj (op (F.obj V')) from x) =
+          (show R.obj.obj (op (F.obj V')) from (ψ.hom.app (op V')).hom ((φ' (ρ a)).1 (op V'))) •
             (show N.val.obj (op (F.obj V')) from x)
         rw [hρ a (op V')] }
 
@@ -379,7 +383,7 @@ lemma augmentation_comp_pushforwardCechMap
   dsimp only [pushforwardCechComponent]
   refine ((reassoc_of% (augmentation_app_π R φ D N (τ ∘ x))) _).trans ?_
   ext s
-  exact ((s : N.sections).property (cechLiftMap D D' F γ x).op).trans (hα N s (inter D' x)).symm
+  exact ((s : N.sections).2 (cechLiftMap D D' F γ x).op).trans (hα N s (inter D' x)).symm
 
 variable [EnoughInjectives (SheafOfModules.{max u v w} R)]
   [HasSheafify J' AddCommGrpCat.{max u v w}]

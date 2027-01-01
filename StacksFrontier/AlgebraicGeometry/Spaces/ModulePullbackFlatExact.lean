@@ -39,9 +39,6 @@ site, so exactness of a short complex and injectivity of a map may be read off t
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -60,7 +57,7 @@ morphism `g : X' ⟶ X` of algebraic spaces and a geometric point `x̄` of `X'`,
 It is conjugate, by the comparisons of Stacks 05VQ with the étale local rings, to the
 homomorphism `𝒪_{X, g ∘ x̄} ⟶ 𝒪_{X', x̄}` of étale local rings, which is flat by Stacks 03MK. -/
 theorem flat_smallEtaleStalkPullbackRingMap (g : X' ⟶ X) (hg : IsFlat B S hS g.hom)
-    (x : GeometricPoint B S hS X'.obj) :
+    (x : GeometricPoint B S hS X'.1) :
     (smallEtaleStalkPullbackRingMap B S hS g x).Flat := by
   have hcomp : ((pointStalkRingEquiv B S hS X' x).toRingHom.comp
       (smallEtaleStalkPullbackRingMap B S hS g x)).Flat := by
@@ -68,7 +65,7 @@ theorem flat_smallEtaleStalkPullbackRingMap (g : X' ⟶ X) (hg : IsFlat B S hS g
     exact RingHom.Flat.comp
       (RingHom.Flat.of_bijective
         (pointStalkRingEquiv B S hS X (geometricPointMap g.hom x)).bijective)
-      (flat_etaleLocalRingMap B S hS X'.property X.property g.hom hg x)
+      (flat_etaleLocalRingMap B S hS X'.2 X.2 g.hom hg x)
   have heq : (pointStalkRingEquiv B S hS X' x).symm.toRingHom.comp
         ((pointStalkRingEquiv B S hS X' x).toRingHom.comp
           (smallEtaleStalkPullbackRingMap B S hS g x)) =
@@ -86,22 +83,19 @@ the geometric point; the declared source and target fix the spelling of the two 
 that the implicit category arguments of `CategoryTheory.Limits.PreservesFiniteLimits` match on
 the nose in the composites below. -/
 private def structureModuleStalkFunctor (Z : AlgebraicSpaces B S hS)
-    (z : GeometricPoint B S hS Z.obj) :
-    Modules.{u, u} B S hS Z.obj Z.property ⥤
-      ModuleCat.{u} (Stacks.ringFiber (etaleSitePoint B S hS Z.obj z Z.property)
+    (z : GeometricPoint B S hS Z.1) :
+    Modules.{u, u} B S hS Z.1 Z.2 ⥤
+      ModuleCat.{u} (Stacks.ringFiber (etaleSitePoint B S hS Z.1 z Z.2)
         (smallEtaleRingedTopos B S hS Z).O.obj) :=
-  Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Z.obj z Z.property)
+  Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Z.1 z Z.2)
     (smallEtaleRingedTopos B S hS Z).O
 
 /-- The stalk functor at a geometric point preserves zero morphisms. -/
-private theorem preservesZeroMorphisms_structureModuleStalkFunctor (Z : AlgebraicSpaces B S hS)
-    (z : GeometricPoint B S hS Z.obj) :
+private instance preservesZeroMorphisms_structureModuleStalkFunctor (Z : AlgebraicSpaces B S hS)
+    (z : GeometricPoint B S hS Z.1) :
     (structureModuleStalkFunctor B S hS Z z).PreservesZeroMorphisms :=
   Stacks.preservesZeroMorphisms_sheafModuleFiberOfCommRing
-    (smallEtaleRingedTopos B S hS Z).O (etaleSitePoint B S hS Z.obj z Z.property)
-
-attribute [local instance]
-  AlgebraicGeometry.Space.preservesZeroMorphisms_structureModuleStalkFunctor
+    (smallEtaleRingedTopos B S hS Z).O (etaleSitePoint B S hS Z.1 z Z.2)
 
 /-- **Stacks 05VQ as a natural isomorphism of functors.**  The stalk at a geometric point `x̄` of
 `X'` of the inverse image of an `𝒪_X`-module along `g : X' ⟶ X` is the extension of scalars of
@@ -110,26 +104,26 @@ module.
 
 This is `Stacks.Sheaves.StalkPullback.stalkFunctorIso` for the morphism of small étale ringed
 topoi of Stacks 03G8 and the matched pair of points determined by `x̄`. -/
-private def modulePullbackStalkFiberIso (g : X' ⟶ X) (x : GeometricPoint B S hS X'.obj) :
+private def modulePullbackStalkFiberIso (g : X' ⟶ X) (x : GeometricPoint B S hS X'.1) :
     modulePullback B S hS g ⋙ structureModuleStalkFunctor B S hS X' x ≅
       structureModuleStalkFunctor B S hS X (geometricPointMap g.hom x) ⋙
         ModuleCat.extendScalars (smallEtaleStalkPullbackRingMap B S hS g x) :=
   Stacks.Sheaves.StalkPullback.stalkFunctorIso (smallEtaleRingedToposModulesHom B S hS g)
-    (etaleSitePoint B S hS X'.obj x X'.property)
-    (etaleSitePoint B S hS X.obj (geometricPointMap g.hom x) X.property)
+    (etaleSitePoint B S hS X'.1 x X'.2)
+    (etaleSitePoint B S hS X.1 (geometricPointMap g.hom x) X.2)
     (smallEtaleInverseImageFiberIso B S hS g x)
 
 /-- The inverse image of modules along a flat morphism, followed by the stalk functor at a
 geometric point of the source, preserves finite limits: it is the stalk functor at the image
 point followed by extension of scalars along a flat homomorphism of stalk rings. -/
 private theorem preservesFiniteLimits_modulePullback_comp_stalk (g : X' ⟶ X)
-    (hg : IsFlat B S hS g.hom) (x : GeometricPoint B S hS X'.obj) :
+    (hg : IsFlat B S hS g.hom) (x : GeometricPoint B S hS X'.1) :
     PreservesFiniteLimits
       (modulePullback B S hS g ⋙ structureModuleStalkFunctor B S hS X' x) := by
   have hstalk : PreservesFiniteLimits
       (structureModuleStalkFunctor B S hS X (geometricPointMap g.hom x)) :=
     Stacks.preservesFiniteLimits_sheafModuleFiberOfCommRing
-      (etaleSitePoint B S hS X.obj (geometricPointMap g.hom x) X.property)
+      (etaleSitePoint B S hS X.1 (geometricPointMap g.hom x) X.2)
       (smallEtaleRingedTopos B S hS X).O
   have hext : PreservesFiniteLimits
       (ModuleCat.extendScalars.{u, u, u} (smallEtaleStalkPullbackRingMap B S hS g x)) :=
@@ -145,12 +139,12 @@ private theorem preservesFiniteLimits_modulePullback_comp_stalk (g : X' ⟶ X)
 source, preserves finite colimits: both the stalk functors and extension of scalars are right
 exact, with no flatness hypothesis. -/
 private theorem preservesFiniteColimits_modulePullback_comp_stalk (g : X' ⟶ X)
-    (x : GeometricPoint B S hS X'.obj) :
+    (x : GeometricPoint B S hS X'.1) :
     PreservesFiniteColimits
       (modulePullback B S hS g ⋙ structureModuleStalkFunctor B S hS X' x) := by
   obtain ⟨-, hstalk⟩ := (exactFunctor_iff _).mp
     (Stacks.exactFunctor_sheafModuleFiberOfCommRing
-      (etaleSitePoint B S hS X.obj (geometricPointMap g.hom x) X.property)
+      (etaleSitePoint B S hS X.1 (geometricPointMap g.hom x) X.2)
       (smallEtaleRingedTopos B S hS X).O)
   have hstalk' : PreservesFiniteColimits
       (structureModuleStalkFunctor B S hS X (geometricPointMap g.hom x)) := hstalk
@@ -166,12 +160,12 @@ private theorem preservesFiniteColimits_modulePullback_comp_stalk (g : X' ⟶ X)
 /-- A short complex of modules is exact once its image under every stalk functor at a geometric
 point is exact. -/
 private theorem shortComplex_exact_of_forall_exact_map_stalk
-    (T : ShortComplex (Modules.{u, u} B S hS X'.obj X'.property))
-    (h : ∀ x : GeometricPoint B S hS X'.obj,
+    (T : ShortComplex (Modules.{u, u} B S hS X'.1 X'.2))
+    (h : ∀ x : GeometricPoint B S hS X'.1,
       (T.map (structureModuleStalkFunctor B S hS X' x)).Exact) : T.Exact := by
   refine (Stacks.shortComplex_exact_iff_forall_exact_map_sheafModuleFiberOfCommRing
     (smallEtaleRingedTopos B S hS X').O
-    (isConservativeFamilyOfPoints_etaleSitePoint B S hS X'.obj X'.property)).2 ?_
+    (isConservativeFamilyOfPoints_etaleSitePoint B S hS X'.1 X'.2)).2 ?_
   rintro ⟨Φ, hΦ⟩
   obtain ⟨x, rfl⟩ := (ObjectProperty.ofObj_iff _ Φ).1 hΦ
   exact h x
@@ -198,7 +192,7 @@ theorem preservesFiniteLimits_modulePullback_of_isFlat_hom (g : X' ⟶ X)
     have h₁ := preservesFiniteLimits_modulePullback_comp_stalk B S hS g hg x
     have h₂ := preservesFiniteColimits_modulePullback_comp_stalk B S hS g x
     exact hσ.exact.map (modulePullback B S hS g ⋙ structureModuleStalkFunctor B S hS X' x)
-  · let T : ShortComplex (Modules.{u, u} B S hS X'.obj X'.property) :=
+  · let T : ShortComplex (Modules.{u, u} B S hS X'.1 X'.2) :=
       ShortComplex.mk (0 : (modulePullback B S hS g).obj σ.X₁ ⟶
           (modulePullback B S hS g).obj σ.X₁)
         ((modulePullback B S hS g).map σ.f) zero_comp
@@ -208,14 +202,14 @@ theorem preservesFiniteLimits_modulePullback_of_isFlat_hom (g : X' ⟶ X)
     have h₂ := preservesFiniteColimits_modulePullback_comp_stalk B S hS g x
     refine ((T.map (structureModuleStalkFunctor B S hS X' x)).exact_iff_mono
       ((structureModuleStalkFunctor B S hS X' x).map_zero _ _)).2 ?_
-    exact preserves_mono_of_preservesLimit
-      (modulePullback B S hS g ⋙ structureModuleStalkFunctor B S hS X' x) σ.f
+    exact inferInstanceAs (Mono
+      ((modulePullback B S hS g ⋙ structureModuleStalkFunctor B S hS X' x).map σ.f))
 
 /-- **The inverse image of modules along a flat morphism of algebraic spaces preserves
 kernels.**  For a flat morphism `g : X' ⟶ X` of algebraic spaces and a map `v : M ⟶ N` of
 `𝒪_X`-modules, `g^*` carries the kernel of `v` to the kernel of `g^* v`. -/
 theorem preservesKernel_modulePullback_of_isFlat (g : X' ⟶ X) (hg : IsFlat B S hS g.hom)
-    {M N : Modules.{u, u} B S hS X.obj X.property} (v : M ⟶ N) :
+    {M N : Modules.{u, u} B S hS X.1 X.2} (v : M ⟶ N) :
     PreservesLimit (parallelPair v 0) (modulePullback B S hS g) :=
   have := preservesFiniteLimits_modulePullback_of_isFlat_hom B S hS g hg
   inferInstance

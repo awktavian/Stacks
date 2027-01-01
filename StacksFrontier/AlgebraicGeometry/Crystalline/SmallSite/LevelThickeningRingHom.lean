@@ -90,13 +90,6 @@ tree; see
 * [Stacks Project, Proposition 60.21.1, Tag 07JN](https://stacks.math.columbia.edu/tag/07JN)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite AlgebraicGeometry
@@ -204,10 +197,10 @@ def crysFirstOrderSectionsBasis {K : Type uI} (A : Thickening S)
     Prod.ext ((Module.Basis.prod_apply_inl_fst _ c x).trans
         (Module.Basis.singleton_apply Unit (crysSheafRing S A) x))
       (Module.Basis.prod_apply_inl_snd _ c x)
-  change crysFirstOrderSectionsEquiv A
+  show crysFirstOrderSectionsEquiv A
       (((Module.Basis.singleton Unit (crysSheafRing S A)).prod c) (Sum.inl x)) = 1
   rw [h]
-  change crysSheafRingMap (firstOrderThickeningSiteP₀ S A) 1 +
+  show crysSheafRingMap (firstOrderThickeningSiteP₀ S A) 1 +
     firstOrderThickeningDiffSection A 0 = 1
   rw [map_one, firstOrderThickeningDiffSection_zero, add_zero]
 
@@ -219,10 +212,10 @@ the differentials. -/
   have h : ((Module.Basis.singleton Unit (crysSheafRing S A)).prod c) (Sum.inr i) =
       ((0 : crysSheafRing S A), c i) :=
     Prod.ext (Module.Basis.prod_apply_inr_fst _ c i) (Module.Basis.prod_apply_inr_snd _ c i)
-  change crysFirstOrderSectionsEquiv A
+  show crysFirstOrderSectionsEquiv A
       (((Module.Basis.singleton Unit (crysSheafRing S A)).prod c) (Sum.inr i)) = _
   rw [h]
-  change crysSheafRingMap (firstOrderThickeningSiteP₀ S A) 0 +
+  show crysSheafRingMap (firstOrderThickeningSiteP₀ S A) 0 +
     firstOrderThickeningDiffSection A (c i) = _
   rw [map_zero, zero_add]
 
@@ -473,7 +466,7 @@ theorem thickeningRingHom_restrict (e : ℕ) (b : firstOrderExtension D Omega) :
   have hP₀ := firstOrderThickeningSiteMap_comp_P₀ (L.levelStep e)
   have hring : crysSheafRingMap (L.levelStep e) (L.levelCrysRingHom (e + 1) b.fst) =
       L.levelCrysRingHom e b.fst :=
-    (L.ringEquiv b.fst).property (homOfLE (Nat.le_succ e))
+    (L.ringEquiv b.fst).2 (homOfLE (Nat.le_succ e))
   rw [thickeningRingHom_apply, thickeningRingHom_apply, map_add, R.omegaMap_restrict,
     crysSheafRingMap_comp, hP₀, ← crysSheafRingMap_comp, hring]
 
@@ -494,9 +487,9 @@ end LevelForms07JG
 theorem firstOrderExtensionBasis_inl {ι : Type uI} (b : Module.Basis ι (D : Type u) Omega)
     (x : Unit) : firstOrderExtensionBasis b (Sum.inl x) = 1 := by
   refine TrivSqZeroExt.ext ?_ ?_
-  · change (((Module.Basis.singleton Unit (D : Type u)).prod b) (Sum.inl x)).1 = _
+  · show (((Module.Basis.singleton Unit (D : Type u)).prod b) (Sum.inl x)).1 = _
     rw [Module.Basis.prod_apply_inl_fst, Module.Basis.singleton_apply, TrivSqZeroExt.fst_one]
-  · change (((Module.Basis.singleton Unit (D : Type u)).prod b) (Sum.inl x)).2 = _
+  · show (((Module.Basis.singleton Unit (D : Type u)).prod b) (Sum.inl x)).2 = _
     rw [Module.Basis.prod_apply_inl_snd, TrivSqZeroExt.snd_one]
 
 /-- The remaining members of `Crystalline.firstOrderExtensionBasis` are the square-zero
@@ -504,9 +497,9 @@ inclusions of the basis of `Ω`. -/
 theorem firstOrderExtensionBasis_inr {ι : Type uI} (b : Module.Basis ι (D : Type u) Omega)
     (i : ι) : firstOrderExtensionBasis b (Sum.inr i) = TrivSqZeroExt.inr (b i) := by
   refine TrivSqZeroExt.ext ?_ ?_
-  · change (((Module.Basis.singleton Unit (D : Type u)).prod b) (Sum.inr i)).1 = _
+  · show (((Module.Basis.singleton Unit (D : Type u)).prod b) (Sum.inr i)).1 = _
     rw [Module.Basis.prod_apply_inr_fst, TrivSqZeroExt.fst_inr]
-  · change (((Module.Basis.singleton Unit (D : Type u)).prod b) (Sum.inr i)).2 = _
+  · show (((Module.Basis.singleton Unit (D : Type u)).prod b) (Sum.inr i)).2 = _
     rw [Module.Basis.prod_apply_inr_snd, TrivSqZeroExt.snd_inr]
 
 end SmallSite

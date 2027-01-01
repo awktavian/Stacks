@@ -110,13 +110,13 @@ theorem encard_minimalPrimes_eq_numberOfGeometricBranchesOfLocalRing (R : Type u
   let pA : A →ₐ[R] L :=
     { toRingHom := eA.symm.toRingHom.comp (residue A)
       commutes' := fun r ↦ by
-        change eA.symm (residue A (algebraMap R A r)) =
+        show eA.symm (residue A (algebraMap R A r)) =
           algebraMap (ResidueField R) L (residue R r)
         rw [← heA, RingEquiv.symm_apply_apply] }
   let pD : D →ₐ[R] L :=
     { toRingHom := eL.symm.toRingHom.comp (eD.symm.toRingHom.comp (residue D))
       commutes' := fun r ↦ by
-        change eL.symm (eD.symm (residue D (algebraMap R D r))) =
+        show eL.symm (eD.symm (residue D (algebraMap R D r))) =
           algebraMap (ResidueField R) L (residue R r)
         rw [← heD, RingEquiv.symm_apply_apply, AlgEquiv.commutes] }
   obtain ⟨e, -⟩ := HenselianLocalRing.existsUnique_algEquiv_of_ind_etale
@@ -144,7 +144,7 @@ theorem GermOfScheme.isEtaleLocal_numberOfGeometricBranches_eq (n : ℕ∞) :
       ⟨X.point, g.mem_source⟩).symm.trans
     (numberOfGeometricBranches_eq_of_smooth g.hom ⟨X.point, g.mem_source⟩)
   rw [show Scheme.Opens.ι g.source ⟨X.point, g.mem_source⟩ = X.point from rfl, g.map_point] at h
-  change (numberOfGeometricBranches Y.scheme Y.point = n) ↔
+  show (numberOfGeometricBranches Y.scheme Y.point = n) ↔
     (numberOfGeometricBranches X.scheme X.point = n)
   rw [h]
 
@@ -286,14 +286,11 @@ private theorem exists_chartPoint_encard_irreducibleComponentsThrough_eq
     exists_smallEtale_refinement_of_etaleNeighborhood B S hS F
       ⟨CostructuredArrow.mk a, (isEtale_iff_presheaf_of_yoneda B S hS a).mp ha⟩ p N
   have : _root_.AlgebraicGeometry.IsOpenImmersion j := hj
-  have hcomp := Set.encard_congr
-    (s := {C ∈ irreducibleComponents ((BigFppfOver.toScheme B S hS).obj V.obj.left) |
-      schemePoint B S hS V.obj.left q ∈ C})
-    (t := {D ∈ irreducibleComponents N.scheme | j (schemePoint B S hS V.obj.left q) ∈ D})
-    (componentsThroughEquivOfIsOpenEmbedding j.isOpenEmbedding (schemePoint B S hS V.obj.left q))
+  have hcomp := Set.encard_congr (componentsThroughEquivOfIsOpenEmbedding j.isOpenEmbedding
+    (schemePoint B S hS V.1.left q))
   rw [hjq] at hcomp
-  exact ⟨V.obj.left, V.obj.hom, schemePoint B S hS V.obj.left q,
-    (isEtale_iff_presheaf_of_yoneda B S hS V.obj.hom).mpr V.property, ⟨q, rfl, hclass.trans hp⟩,
+  exact ⟨V.1.left, V.1.hom, schemePoint B S hS V.1.left q,
+    (isEtale_iff_presheaf_of_yoneda B S hS V.1.hom).mpr V.2, ⟨q, rfl, hclass.trans hp⟩,
     hcomp.symm⟩
 
 /-! ### Conditions (2) and (3) -/
@@ -359,7 +356,7 @@ private theorem exists_chartPoint_encard_eq_of_numberOfBranches_eq (x : points B
   let I := {N : _root_.AlgebraicGeometry.EtaleNeighborhood X (schemePoint B S hS U p) //
     N.IsElementary}
   let c : I → ℕ∞ := fun N ↦
-    Set.encard {Z ∈ irreducibleComponents N.val.scheme | N.val.point ∈ Z}
+    Set.encard {Z ∈ irreducibleComponents N.1.scheme | N.1.point ∈ Z}
   have : Nonempty I :=
     ⟨⟨_root_.AlgebraicGeometry.EtaleNeighborhood.self X (schemePoint B S hS U p),
       _root_.AlgebraicGeometry.EtaleNeighborhood.isElementary_self X
@@ -372,7 +369,7 @@ private theorem exists_chartPoint_encard_eq_of_numberOfBranches_eq (x : points B
       (f := fun N _ ↦ Set.encard {Z ∈ irreducibleComponents N.scheme | N.point ∈ Z})).symm
   obtain ⟨N, hN⟩ := ENat.exists_eq_iSup_of_lt_top (hsup.trans_lt (ENat.natCast_lt_top n))
   obtain ⟨V, b, v, hb, hv, heq⟩ :=
-    exists_chartPoint_encard_irreducibleComponentsThrough_eq B S hS x U a ha p hp N.val
+    exists_chartPoint_encard_irreducibleComponentsThrough_eq B S hS x U a ha p hp N.1
   exact ⟨V, b, v, hb, hv, heq.symm.trans (hN.trans hsup)⟩
 
 /-- **Stacks 0DQ3, conditions (2) and (3).** A point of a presheaf on the big fppf site has
@@ -494,7 +491,7 @@ private theorem exists_geometricPoint_numberOfGeometricBranches_eq (x : points B
   let g : GeometricPoint B S hS F :=
     ⟨FieldValuedPoint.map B S hS (yoneda.obj U) a q, AlgebraicClosure.isAlgClosed p.carrier⟩
   have hg : GeometricPoint.LiesOver g x := by
-    change (FieldValuedPoint.map B S hS (yoneda.obj U) a q).class B S hS F = x
+    show (FieldValuedPoint.map B S hS (yoneda.obj U) a q).class B S hS F = x
     rwa [← pointsMap_class, hclass]
   let V : SmallEtaleNeighborhood g :=
     { chart := ⟨CostructuredArrow.mk a, ha⟩
@@ -505,13 +502,13 @@ private theorem exists_geometricPoint_numberOfGeometricBranches_eq (x : points B
   have hmap : B.inclusion.map e' = e :=
     B.inclusion.map_preimage
       (show B.inclusion.obj (B.obj hK) ⟶ B.inclusion.obj p.siteObject.left from e)
-  change numberOfGeometricBranches ((BigFppfOver.toScheme B S hS).obj U)
+  show numberOfGeometricBranches ((BigFppfOver.toScheme B S hS).obj U)
       (schemePoint B S hS U p) =
     numberOfGeometricBranches ((BigFppfOver.toScheme B S hS).obj U)
       (B.inclusion.map (e' ≫ p.value.left) (closedPoint K))
   have hpoint : B.inclusion.map (e' ≫ p.value.left) (closedPoint K) =
       schemePoint B S hS U p := by
-    change (B.inclusion.map p.value.left) ((B.inclusion.map e') (closedPoint K)) = _
+    show (B.inclusion.map p.value.left) ((B.inclusion.map e') (closedPoint K)) = _
     rw [hmap, he]
     rfl
   exact congrArg _ hpoint.symm

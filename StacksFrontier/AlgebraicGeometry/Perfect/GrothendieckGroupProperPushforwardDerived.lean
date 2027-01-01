@@ -74,10 +74,6 @@ sheaves of `ℱ[0]` are `ℱ` and zero, hence coherent, and for a proper `f` eve
 * [Stacks Project, Tag 02O5](https://stacks.math.columbia.edu/tag/02O5)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.ObjectProperty
@@ -171,7 +167,9 @@ theorem mk_eq_sum_range_of_iso_sigma {A : Type*} [Category A] [Abelian A]
     (e : E.obj ≅ ∐ fun i : ℕ => (C i).obj) (hz : ∀ i, N ≤ i → IsZero ((C i).obj)) :
     KZero.mk B.FullSubcategory E =
       ∑ i ∈ Finset.range N, KZero.mk B.FullSubcategory (C i) := by
-  have hab := abelian_eq hA (by clear hA; infer_instance)
+  have hab := abelian_eq hA
+    (ObjectProperty.instAbelianFullSubcategoryOfContainsZeroOfIsClosedUnderKernelsOfIsClosedUnderCokernelsOfIsClosedUnderFiniteProducts
+      B)
   subst hA
   classical
   let : HasFiniteBiproducts A := Abelian.hasFiniteBiproducts
@@ -204,15 +202,15 @@ theorem finsum_eq_sum_range {M : Type*} [AddCommMonoid M] (g : ℕ → M) (N : �
 /-- The degrees `0, …, N − 1`, as a subtype of `ℤ` and as a subtype of `ℕ`. -/
 def intIccEquivNatRange (N : ℕ) :
     {i : ℤ // i ∈ Finset.Icc (0 : ℤ) ((N : ℤ) - 1)} ≃ {n : ℕ // n ∈ Finset.range N} where
-  toFun i := ⟨i.val.toNat, by
-    have hi := Finset.mem_Icc.mp i.property
+  toFun i := ⟨i.1.toNat, by
+    have hi := Finset.mem_Icc.mp i.2
     simp only [Finset.mem_range]
     omega⟩
-  invFun n := ⟨(n.val : ℤ), by
-    refine Finset.mem_Icc.mpr ⟨by exact_mod_cast Nat.zero_le n.val, ?_⟩
-    have hn := Finset.mem_range.mp n.property
-    exact_mod_cast (show (n.val : ℤ) ≤ (N : ℤ) - 1 by omega)⟩
-  left_inv i := Subtype.ext (Int.toNat_of_nonneg (Finset.mem_Icc.mp i.property).1)
+  invFun n := ⟨(n.1 : ℤ), by
+    refine Finset.mem_Icc.mpr ⟨by exact_mod_cast Nat.zero_le n.1, ?_⟩
+    have hn := Finset.mem_range.mp n.2
+    exact_mod_cast (show (n.1 : ℤ) ≤ (N : ℤ) - 1 by omega)⟩
+  left_inv i := Subtype.ext (Int.toNat_of_nonneg (Finset.mem_Icc.mp i.2).1)
   right_inv n := Subtype.ext rfl
 
 /-- A sum over `ℤ` whose terms vanish in negative degrees and from `N` on is the sum of its
@@ -235,7 +233,7 @@ theorem finsum_int_eq_nat_of_bounds {M : Type*} [AddCommMonoid M] (g : ℤ → M
           (Finset.sum_attach (Finset.Icc (0 : ℤ) ((N : ℤ) - 1)) fun i => g i).symm
       _ = ∑ n : {n : ℕ // n ∈ Finset.range N}, g (n : ℤ) :=
           Fintype.sum_equiv (intIccEquivNatRange N) _ _ fun i =>
-            congrArg g (Int.toNat_of_nonneg (Finset.mem_Icc.mp i.property).1).symm
+            congrArg g (Int.toNat_of_nonneg (Finset.mem_Icc.mp i.2).1).symm
       _ = _ := Finset.sum_attach (Finset.range N) fun n => g (n : ℤ)
   exact hs.trans (heq.trans hn.symm)
 
@@ -248,10 +246,10 @@ theorem alternating_sum_range {M : Type*} [AddCommGroup M] (g : ℕ → M) (N : 
   | zero => simp
   | succ N ih =>
     have hEven : ((((2 * N : ℕ) : ℤ).negOnePow : ℤ)) = 1 := by
-      change (((2 * (N : ℤ)).negOnePow : ℤ)) = 1
+      show (((2 * (N : ℤ)).negOnePow : ℤ)) = 1
       simp [Int.negOnePow_two_mul]
     have hOdd : ((((2 * N + 1 : ℕ) : ℤ).negOnePow : ℤ)) = -1 := by
-      change (((2 * (N : ℤ) + 1).negOnePow : ℤ)) = -1
+      show (((2 * (N : ℤ) + 1).negOnePow : ℤ)) = -1
       simp [Int.negOnePow_two_mul_add_one]
     have hL : (∑ n ∈ Finset.range (2 * (N + 1)), (((n : ℤ).negOnePow : ℤ) • g n)) =
         (∑ n ∈ Finset.range (2 * N), (((n : ℤ).negOnePow : ℤ) • g n)) +
@@ -366,14 +364,16 @@ theorem coherentZeroHomologyFunctor_isHomological [B.IsWeakSerreClass]
     [hA : Abelian B.FullSubcategory] [P.IsTriangulated]
     (hB : ∀ E : P.FullSubcategory, B ((DerivedCategory.homologyFunctor A 0).obj E.obj)) :
     (coherentZeroHomologyFunctor B P hB).IsHomological := by
-  have hab := abelian_eq hA (by clear hA; infer_instance)
+  have hab := abelian_eq hA
+    (ObjectProperty.instAbelianFullSubcategoryOfContainsZeroOfIsClosedUnderKernelsOfIsClosedUnderCokernelsOfIsClosedUnderFiniteProducts
+      B)
   subst hA
   classical
   let H := coherentZeroHomologyFunctor B P hB
   have : H.PreservesZeroMorphisms := by
     refine ⟨fun X Y => ?_⟩
     apply ObjectProperty.hom_ext
-    change (P.ι ⋙ DerivedCategory.homologyFunctor A 0).map (0 : X ⟶ Y) = 0
+    show (P.ι ⋙ DerivedCategory.homologyFunctor A 0).map (0 : X ⟶ Y) = 0
     simp
   have : PreservesFiniteLimits B.ι := B.preservesFiniteLimits_ι_of_isWeakSerreClass
   have : PreservesFiniteColimits B.ι := B.preservesFiniteColimits_ι_of_isWeakSerreClass
@@ -556,10 +556,9 @@ theorem derivedCategoryBBounded_derivedPushforward_single (f : X ⟶ Y) [IsLocal
       exact Stacks.AlgebraicGeometry.CoherentDevissage.isCoherent_of_iso (R := X.ringCatSheaf) e
     · exact Stacks.AlgebraicGeometry.CoherentDevissage.isCoherent_of_isZero
         (R := X.ringCatSheaf) (isZero_homologyFunctor_obj_singleFunctor_obj F j hj)
-  open Stacks.AlgebraicGeometry in
-  refine ProperSupportCoherent.derivedCategoryBBounded_derivedPushforward_of_properSupp
+  refine Stacks.AlgebraicGeometry.ProperSupportCoherent.derivedCategoryBBounded_derivedPushforward_of_properSupp
     f _ hcoh (fun j => ?_) 0 0 inferInstance inferInstance
-  change IsProper ((Scheme.IdealSheafData.vanishingIdeal _).subschemeι ≫ f)
+  show IsProper ((Scheme.IdealSheafData.vanishingIdeal _).subschemeι ≫ f)
   infer_instance
 
 /-- **[Stacks, Tag 08E2] for a coherent sheaf placed in degree zero**, at the spelling of

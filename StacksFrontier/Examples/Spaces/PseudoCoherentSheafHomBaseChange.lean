@@ -52,22 +52,13 @@ In the namespace `Stacks.Examples.PseudoCoherentSheafHomBaseChange`:
 * [Stacks Project, Tag 0DKG](https://stacks.math.columbia.edu/tag/0DKG)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.additive_representedAffineSections
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance]
-  AlgebraicGeometry.Space.preservesFiniteColimits_representedAffineAssociated
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAffineAssociated
-attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtaleRingedToposHom_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry AlgebraicGeometry.Space
 
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
 attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
 
@@ -221,7 +212,7 @@ noncomputable def reductionHom (φ : A →+* A') : ModuleCat.of A A ⟶ resMod �
 theorem reductionHom_twiceLift (H : FourTwoRings φ) : twiceLift H ≫ reductionHom φ = 0 := by
   ext y
   change A' at y
-  change φ (twiceFun (A := A) (A' := A') y) = 0
+  show φ (twiceFun (A := A) (A' := A') y) = 0
   rcases H.hA' y with rfl | rfl
   · simp [twiceFun]
   · simp only [twiceFun, ite_eq_right H.h1', map_ofNat]
@@ -278,7 +269,7 @@ theorem not_subsingleton_ext_one (H : FourTwoRings φ) :
   have ha1 : φ a = 1 := congrArg (fun t => t.hom (1 : A')) hs
   have ha2 : 2 * a = 0 := by
     have h0 : (2 : A) • (show ↑(resMod φ) from (1 : A')) = 0 := by
-      change φ 2 * 1 = (0 : A')
+      show φ 2 * 1 = (0 : A')
       rw [mul_one, map_ofNat, H.h2']
     have := congrArg s.hom h0
     rwa [map_smul, map_zero] at this
@@ -414,13 +405,9 @@ theorem isQuasicoherentOnSite_structureComplex_X (n : ℤ) :
       (_root_.SheafOfModules.isQuasicoherentOnSite_unit _)) n
 
 /-- `𝒪_X[0]` is strictly bounded above by `0`. -/
-theorem isStrictlyLE_cochainComplex_structureComplex :
-    CochainComplex.IsStrictlyLE structureComplex 0 :=
+instance : CochainComplex.IsStrictlyLE structureComplex 0 :=
   (CochainComplex.isStrictlyLE_iff structureComplex 0).2 fun i hi =>
     HomologicalComplex.isZero_single_obj_X _ _ _ _ (by omega)
-
-attribute [local instance]
-  Stacks.Examples.PseudoCoherentSheafHomBaseChange.isStrictlyLE_cochainComplex_structureComplex
 
 /-- `L(g')^*𝒪_X[0] ⟶ (g')^*𝒪_X[0]` is invertible: `𝒪_X[0]` is K-flat. -/
 theorem isIso_pullbackQComparison_structureComplex :
@@ -435,7 +422,7 @@ theorem isIso_pullbackQComparison_structureComplex :
         (HomologicalComplex.singleObjXSelf _ _ _).symm
         (Stacks.SheafOfModules.DerivedTensorProduct.isFlat_unit
           (Y := smallEtaleRingedSite zmodFourSite specZModFour zmodFourSite_contains
-            baseSpace.obj baseSpace.property)))
+            baseSpace.1 baseSpace.2)))
   have := isIso_smallEtaleDerivedModulePullbackComparison_app zmodFourSite specZModFour
     zmodFourSite_contains pointMap
     ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj structureComplex)
@@ -448,7 +435,7 @@ theorem isIso_pullbackQComparison_structureComplex :
 /-- `K = 𝒪_X[0]` lies in `D_QCoh(𝒪_X)`. -/
 theorem qcohDerived_structureObj :
     QcohDerived zmodFourSite specZModFour zmodFourSite_contains baseSpace structureObj :=
-  qcohDerived_singleFunctor_structureModule (X := baseSpace.obj) (hX := baseSpace.property)
+  qcohDerived_singleFunctor_structureModule (X := baseSpace.1) (hX := baseSpace.2)
 
 /-- **The hypothesis of Stacks 0DKI holds for `K = 𝒪_X`, `K' = L(g')^*K` and `φ = 𝟙`**: the
 conditions of Stacks 0DKG, as `f = 𝟙_X` is flat (Stacks 0A1K for `𝒢^• = 𝒪_X[0]`). -/
@@ -462,7 +449,7 @@ theorem geometricPointwiseBaseChange_structureObj :
     isQuasicoherentOnSite_structureComplex_X
     (forall_structureComplex_X
       (fun _ => isFlatOver_of_isZero zmodFourSite specZModFour zmodFourSite_contains (𝟙 baseSpace))
-      (IsFlatOver.of_iso zmodFourSite specZModFour zmodFourSite_contains baseSpace.property
+      (IsFlatOver.of_iso zmodFourSite specZModFour zmodFourSite_contains baseSpace.2
         (HomologicalComplex.singleObjXSelf _ _ _).symm
         (isFlatOver_structureSheafModule zmodFourSite specZModFour zmodFourSite_contains
           (𝟙 baseSpace)
@@ -590,10 +577,10 @@ theorem isPseudoCoherentFrom_single_residueModule (m : ℤ) :
 /-- `E` is pseudo-coherent. -/
 theorem isPseudoCoherent_residueObj :
     RingedSite.IsPseudoCoherent (smallEtaleRingedSite zmodFourSite specZModFour
-      zmodFourSite_contains baseSpace.obj baseSpace.property) residueObj := by
+      zmodFourSite_contains baseSpace.1 baseSpace.2) residueObj := by
   let : HasDerivedCategory (ModuleCat.{0} baseRing) := HasDerivedCategory.standard _
   have h : ∀ m : ℤ, (smallEtaleRingedSite zmodFourSite specZModFour zmodFourSite_contains
-      baseSpace.obj baseSpace.property).IsPseudoCoherentFrom residueObj m :=
+      baseSpace.1 baseSpace.2).IsPseudoCoherentFrom residueObj m :=
     fun m => (isPseudoCoherentFrom_iff_representedAffineDerivedSections zmodFourSite specZModFour
       zmodFourSite_contains baseObj residueObj
       qcohDerived_residueObj m).2 ((isPseudoCoherentFrom_single_residueModule m).ofIso
@@ -614,7 +601,7 @@ theorem qcohDerived_sheafHom_residueObj :
 /-- `H^n(R𝓗om(E, K)) = 0` for `n ≥ 1`. -/
 theorem isZero_homology_sheafHom_residueObj (n : ℕ) :
     IsZero ((DerivedCategory.homologyFunctor (AlgebraicGeometry.Space.Modules.{0, 0} zmodFourSite
-      specZModFour zmodFourSite_contains baseSpace.obj baseSpace.property) ((n + 1 : ℕ) : ℤ)).obj
+      specZModFour zmodFourSite_contains baseSpace.1 baseSpace.2) ((n + 1 : ℕ) : ℤ)).obj
         (((smallEtaleDerivedSheafHom zmodFourSite specZModFour zmodFourSite_contains
           baseSpace).obj (op residueObj)).obj structureObj)) :=
   isZero_homology_of_forall_homFromUnit_eq_zero
@@ -640,7 +627,7 @@ theorem isLE_obj_of_adjunction {F : DerivedCategory C ⥤ DerivedCategory D}
     {G : DerivedCategory D ⥤ DerivedCategory C} (adj : F ⊣ G) [F.PreservesZeroMorphisms] (n : ℤ)
     (hG : ∀ Y : DerivedCategory D, Y.IsGE (n + 1) → (G.obj Y).IsGE (n + 1))
     (X : DerivedCategory C) (hX : X.IsLE n) : (F.obj X).IsLE n := by
-  change DerivedCategory.TStructure.t.IsLE (F.obj X) n
+  show DerivedCategory.TStructure.t.IsLE (F.obj X) n
   rw [DerivedCategory.TStructure.t.isLE_iff_orthogonal n (n + 1) rfl]
   intro Y f hY
   have := hG Y hY
@@ -758,7 +745,7 @@ theorem qcohDerived_pullbackSheafHom :
 theorem subsingleton_hom_pullback_residueObj_shift_of_isZero
     (hz : IsZero ((DerivedCategory.homologyFunctor
       (AlgebraicGeometry.Space.Modules.{0, 0} zmodFourSite specZModFour zmodFourSite_contains
-        pointSpace.obj pointSpace.property) 1).obj pullbackSheafHom)) :
+        pointSpace.1 pointSpace.2) 1).obj pullbackSheafHom)) :
     Subsingleton ((smallEtaleDerivedModulePullback zmodFourSite specZModFour
       zmodFourSite_contains pointMap).obj residueObj ⟶
         ((smallEtaleDerivedModulePullback zmodFourSite specZModFour zmodFourSite_contains
@@ -773,10 +760,10 @@ theorem subsingleton_hom_pullback_residueObj_shift_of_isZero
     (qcohDerived_shift pullbackSheafHom 1 qcohDerived_pullbackSheafHom)
   have hz' : IsZero ((DerivedCategory.homologyFunctor
       (AlgebraicGeometry.Space.Modules.{0, 0} zmodFourSite specZModFour zmodFourSite_contains
-        pointSpace.obj pointSpace.property) 0).obj (pullbackSheafHom⟦(1 : ℤ)⟧)) :=
+        pointSpace.1 pointSpace.2) 0).obj (pullbackSheafHom⟦(1 : ℤ)⟧)) :=
     hz.of_iso (((DerivedCategory.homologyFunctor
       (AlgebraicGeometry.Space.Modules.{0, 0} zmodFourSite specZModFour zmodFourSite_contains
-        pointSpace.obj pointSpace.property) 0).shiftIso
+        pointSpace.1 pointSpace.2) 0).shiftIso
         (1 : ℤ) (0 : ℤ) (1 : ℤ) (by norm_num)).app pullbackSheafHom)
   exact hbij.1 (hz'.eq_of_tgt _ _)
 
@@ -802,7 +789,7 @@ theorem isZero_homology_one_pullbackSheafHom
             pointMap).obj residueObj))).map (𝟙 _))) :
     IsZero ((DerivedCategory.homologyFunctor
       (AlgebraicGeometry.Space.Modules.{0, 0} zmodFourSite specZModFour zmodFourSite_contains
-        pointSpace.obj pointSpace.property) 1).obj pullbackSheafHom) := by
+        pointSpace.1 pointSpace.2) 1).obj pullbackSheafHom) := by
   let : HasDerivedCategory (ModuleCat.{0} baseRing) := HasDerivedCategory.standard _
   let : HasDerivedCategory (ModuleCat.{0} pointRing) := HasDerivedCategory.standard _
   have hA := (geometricPointwiseBaseChange_iff_affineChartwiseBaseChange isPullback_pointMap _
@@ -868,7 +855,7 @@ theorem isZero_homology_one_pullbackSheafHom
         (𝟙 pointSpace)).obj pullbackSheafHom))
   have h4 : IsZero ((DerivedCategory.homologyFunctor
       (AlgebraicGeometry.Space.Modules.{0, 0} zmodFourSite specZModFour zmodFourSite_contains
-        pointSpace.obj pointSpace.property) 1).obj
+        pointSpace.1 pointSpace.2) 1).obj
           ((smallEtaleDerivedModulePullback zmodFourSite specZModFour zmodFourSite_contains
             (𝟙 pointSpace)).obj pullbackSheafHom)) :=
     ((representedAffineAssociated zmodFourSite specZModFour zmodFourSite_contains
@@ -930,7 +917,7 @@ theorem not_forall_geometricPointwiseBaseChange_sheafHom_of_isPseudoCoherent :
       GeometricPointwiseBaseChange B S hS f g f' g' sq.w K K' φ →
       DerivedCategoryB.IsBoundedBelow K →
       ∀ (E : DerivedCategory (SheafOfModules.{0} (ringedToposStructureRingSheaf B S hS X))),
-      RingedSite.IsPseudoCoherent (smallEtaleRingedSite B S hS X.obj X.property) E →
+      RingedSite.IsPseudoCoherent (smallEtaleRingedSite B S hS X.1 X.2) E →
       GeometricPointwiseBaseChange B S hS f g f' g' sq.w
         (((smallEtaleDerivedSheafHom B S hS X).obj (op E)).obj K)
         (((smallEtaleDerivedSheafHom B S hS X').obj

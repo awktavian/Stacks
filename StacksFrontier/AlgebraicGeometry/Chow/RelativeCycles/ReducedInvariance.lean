@@ -133,8 +133,8 @@ variable {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFiniteType f] [IsLocallyNoet
 
 /-! ### Replacing the base by its reduction -/
 
-/-- The group of relative `r`-cycles does not change when the base is replaced by its reduction:
-base change along `S_red ⟶ S` is an additive equivalence `z(X/S, r) ≃ z(X ×_S S_red / S_red, r)`.
+/-- The group of relative `r`-cycles does not change when the base is replaced by its reduction: base change along `S_red ⟶ S` is an additive equivalence
+`z(X/S, r) ≃ z(X ×_S S_red / S_red, r)`.
 
 This is Stacks 0H5G applied to the reduction morphism, which is a universal homeomorphism and
 induces isomorphisms on all residue fields. The invariance of Stacks Remark 0H5Y in the form the
@@ -149,13 +149,12 @@ def relativeCyclesAddEquivReduction :
 `S_red ⟶ S`, read on the underlying families of cycles on fibres. -/
 @[simp]
 theorem relativeCyclesAddEquivReduction_coe (α : ↥(relativeCycles f r)) :
-    (relativeCyclesAddEquivReduction f r α).val = baseChangeFamily f S.reductionι r α.val :=
+    (relativeCyclesAddEquivReduction f r α).1 = baseChangeFamily f S.reductionι r α.1 :=
   relativeCyclesAddEquivOfUniversalHomeomorphism_coe f S.reductionι
     (fun _ => inferInstance) r α
 
-/-- The monoid of effective relative `r`-cycles does not change when the base is replaced by its
-reduction: base change along `S_red ⟶ S` is an additive equivalence
-`z^eff(X/S, r) ≃ z^eff(X ×_S S_red / S_red, r)`.
+/-- The monoid of effective relative `r`-cycles does not change when the base is replaced by its reduction: base change along `S_red ⟶ S` is an additive
+equivalence `z^eff(X/S, r) ≃ z^eff(X ×_S S_red / S_red, r)`.
 
 Base change preserves effectivity by Stacks 0H5S, and `S_red ⟶ S` being surjective it also
 reflects it by Stacks 0H5U, so the equivalence of
@@ -166,26 +165,26 @@ representable: it takes the same value on `S'` and on `S'_red`. -/
 def effectiveRelativeCyclesAddEquivReduction :
     ↥(effectiveRelativeCycles f r) ≃+
       ↥(effectiveRelativeCycles (pullback.snd f S.reductionι) r) where
-  toFun α := ⟨relativeCyclesAddEquivReduction f r α.val, by
+  toFun α := ⟨relativeCyclesAddEquivReduction f r α.1, by
     rw [mem_effectiveRelativeCycles, relativeCyclesAddEquivReduction_coe]
-    exact isEffectiveFamily_baseChangeFamily f S.reductionι r α.val.val α.property⟩
-  invFun β := ⟨(relativeCyclesAddEquivReduction f r).symm β.val, by
+    exact isEffectiveFamily_baseChangeFamily f S.reductionι r α.1.1 α.2⟩
+  invFun β := ⟨(relativeCyclesAddEquivReduction f r).symm β.1, by
     rw [mem_effectiveRelativeCycles]
     refine (isEffectiveFamily_iff_baseChangeFamily f S.reductionι r _).mpr ?_
     rw [← relativeCyclesAddEquivReduction_coe f r,
       (relativeCyclesAddEquivReduction f r).apply_symm_apply]
-    exact β.property⟩
-  left_inv α := Subtype.ext ((relativeCyclesAddEquivReduction f r).symm_apply_apply α.val)
-  right_inv β := Subtype.ext ((relativeCyclesAddEquivReduction f r).apply_symm_apply β.val)
-  map_add' α β := Subtype.ext (map_add (relativeCyclesAddEquivReduction f r) α.val β.val)
+    exact β.2⟩
+  left_inv α := Subtype.ext ((relativeCyclesAddEquivReduction f r).symm_apply_apply α.1)
+  right_inv β := Subtype.ext ((relativeCyclesAddEquivReduction f r).apply_symm_apply β.1)
+  map_add' α β := Subtype.ext (map_add (relativeCyclesAddEquivReduction f r) α.1 β.1)
 
 /-- The equivalence of `Stacks.Chow.effectiveRelativeCyclesAddEquivReduction` is base change
 along `S_red ⟶ S`, read on the underlying families of cycles on fibres. -/
 @[simp]
 theorem effectiveRelativeCyclesAddEquivReduction_coe (α : ↥(effectiveRelativeCycles f r)) :
-    (effectiveRelativeCyclesAddEquivReduction f r α).val.val =
-      baseChangeFamily f S.reductionι r α.val.val :=
-  relativeCyclesAddEquivReduction_coe f r α.val
+    (effectiveRelativeCyclesAddEquivReduction f r α).1.1 =
+      baseChangeFamily f S.reductionι r α.1.1 :=
+  relativeCyclesAddEquivReduction_coe f r α.1
 
 end Stacks.Chow
 
@@ -204,7 +203,7 @@ theorem isThickening_reductionToPullback {X S : Scheme.{u}} (f : X ⟶ S) :
     Stacks.Thickenings.IsThickening (reductionToPullback f) := by
   have h : reductionToPullback f ≫ pullback.fst f S.reductionι = X.reductionι :=
     pullback.lift_fst _ _ _
-  have : IsClosedImmersion (reductionToPullback f ≫ pullback.fst f S.reductionι) :=
+  haveI : IsClosedImmersion (reductionToPullback f ≫ pullback.fst f S.reductionι) :=
     h ▸ inferInstance
   refine ⟨IsClosedImmersion.of_comp _ (pullback.fst f S.reductionι), fun y => ?_⟩
   obtain ⟨x, hx⟩ := X.surjective_reductionι (pullback.fst f S.reductionι y)

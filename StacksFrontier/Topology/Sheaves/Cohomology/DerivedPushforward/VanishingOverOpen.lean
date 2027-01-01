@@ -36,7 +36,7 @@ private theorem range_ofRestrict_comp_subset_of_le {A B : RingedSpace.{u, u}} (�
       Set.range (B.ofRestrict V.isOpenEmbedding).hom.base := by
   rintro _ ⟨y, rfl⟩
   rw [Stacks.DerivedGlueing.range_ofRestrict]
-  exact hU y.property
+  exact hU y.2
 
 /-- The image of the open subspace `π⁻¹V`, mapped to `S`, lies inside `V`. -/
 theorem range_ofRestrict_comp_subset :
@@ -74,11 +74,11 @@ theorem isPullback_restrictPreimage :
         Set.range (Y.ofRestrict (preimageOpen π V).isOpenEmbedding).hom.base := by
     rintro s _ ⟨t, rfl⟩
     rw [Stacks.DerivedGlueing.range_ofRestrict]
-    change π.hom.base (s.fst.hom.base t) ∈ V
+    show π.hom.base (s.fst.hom.base t) ∈ V
     have h := congrArg (fun m => m.hom.base t) s.condition
     change π.hom.base (s.fst.hom.base t) =
       (S.ofRestrict V.isOpenEmbedding).hom.base (s.snd.hom.base t) at h
-    exact h ▸ (s.snd.hom.base t).property
+    exact h ▸ (s.snd.hom.base t).2
   let lift : ∀ s : PullbackCone π (S.ofRestrict V.isOpenEmbedding),
       s.pt ⟶ Y.restrict (preimageOpen π V).isOpenEmbedding := fun s =>
     InducedCategory.homMk (PresheafedSpace.IsOpenImmersion.lift

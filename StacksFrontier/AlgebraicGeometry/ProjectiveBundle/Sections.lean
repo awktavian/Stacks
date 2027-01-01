@@ -160,7 +160,7 @@ structure TautologicalDatum (X : Scheme.{u}) (F : X.Modules) [F.IsQuasicoherent]
   twist : (projectiveBundle X F).Modules
   /-- It is invertible. -/
   invertible : AlgebraicGeometry.SheafOfModules.IsInvertible (projectiveBundle X F).presheaf
-    (projectiveBundle X F).ringCatSheaf.property twist
+    (projectiveBundle X F).ringCatSheaf.2 twist
   /-- The tautological quotient map `π^*F ⟶ 𝒪(1)`. -/
   univ : (Scheme.Modules.pullback (projectiveBundleToBase X F)).obj F ⟶ twist
   /-- It is surjective. -/
@@ -239,14 +239,13 @@ sending a section to the class of the quotient it pulls back. Unconditional. -/
 def sectionsMap (D : TautologicalDatum X F) :
     { σ : X ⟶ projectiveBundle X F // σ ≫ projectiveBundleToBase X F = 𝟙 X } →
       InvertibleQuotientClass X F :=
-  fun σ => Quotient.mk (invertibleQuotientSetoid X F) (D.pullbackQuotient σ.val σ.property)
+  fun σ => Quotient.mk (invertibleQuotientSetoid X F) (D.pullbackQuotient σ.1 σ.2)
 
 /-- `sectionsMap` sends a section `σ` to the class of `Q` if and only if `σ` classifies `Q`. -/
 theorem sectionsMap_eq_iff (D : TautologicalDatum X F)
     (σ : { σ : X ⟶ projectiveBundle X F // σ ≫ projectiveBundleToBase X F = 𝟙 X })
     (Q : InvertibleQuotient X F) :
-    D.sectionsMap σ = Quotient.mk (invertibleQuotientSetoid X
-        F) Q ↔ D.Classifies σ.val σ.property Q :=
+    D.sectionsMap σ = Quotient.mk (invertibleQuotientSetoid X F) Q ↔ D.Classifies σ.1 σ.2 Q :=
   Quotient.eq (r := invertibleQuotientSetoid X F)
 
 /-- **The mapping-in half of the universal property of `𝐏(F)`**, for a tautological datum: every
@@ -268,9 +267,8 @@ to the isomorphism classes of invertible quotients of `F`. -/
 theorem bijective_sectionsMap (D : TautologicalDatum X F) [hD : D.IsUniversal] :
     Function.Bijective D.sectionsMap := by
   refine ⟨fun σ σ' h => Subtype.ext ?_, Quotient.ind fun Q => ?_⟩
-  · exact hD.eq_of_classifies σ.val σ'.val σ.property σ'.property (D.pullbackQuotient σ'.val
-      σ'.property)
-      ((D.sectionsMap_eq_iff σ _).1 h) (D.classifies_pullbackQuotient σ'.val σ'.property)
+  · exact hD.eq_of_classifies σ.1 σ'.1 σ.2 σ'.2 (D.pullbackQuotient σ'.1 σ'.2)
+      ((D.sectionsMap_eq_iff σ _).1 h) (D.classifies_pullbackQuotient σ'.1 σ'.2)
   · obtain ⟨σ, hσ, h⟩ := hD.exists_classifies Q
     exact ⟨⟨σ, hσ⟩, (D.sectionsMap_eq_iff ⟨σ, hσ⟩ Q).2 h⟩
 
@@ -287,7 +285,7 @@ def sectionsEquivInvertibleQuotients (D : TautologicalDatum X F) [D.IsUniversal]
 theorem sectionsEquivInvertibleQuotients_apply (D : TautologicalDatum X F) [D.IsUniversal]
     (σ : { σ : X ⟶ projectiveBundle X F // σ ≫ projectiveBundleToBase X F = 𝟙 X }) :
     D.sectionsEquivInvertibleQuotients σ =
-      Quotient.mk (invertibleQuotientSetoid X F) (D.pullbackQuotient σ.val σ.property) :=
+      Quotient.mk (invertibleQuotientSetoid X F) (D.pullbackQuotient σ.1 σ.2) :=
   rfl
 
 /-- **The bijection sends a section to the class of `Q` exactly when the section classifies
@@ -303,9 +301,9 @@ theorem sectionsEquivInvertibleQuotients_eq_iff (D : TautologicalDatum X F) [D.I
 theorem classifies_symm_apply (D : TautologicalDatum X F) [D.IsUniversal]
     (Q : InvertibleQuotient X F) :
     D.Classifies (D.sectionsEquivInvertibleQuotients.symm
-        (Quotient.mk (invertibleQuotientSetoid X F) Q)).val
+        (Quotient.mk (invertibleQuotientSetoid X F) Q)).1
       (D.sectionsEquivInvertibleQuotients.symm
-        (Quotient.mk (invertibleQuotientSetoid X F) Q)).property Q :=
+        (Quotient.mk (invertibleQuotientSetoid X F) Q)).2 Q :=
   (D.sectionsEquivInvertibleQuotients_eq_iff _ _ Q).1
     (D.sectionsEquivInvertibleQuotients.apply_symm_apply _)
 
@@ -320,8 +318,8 @@ theorem isUniversal_of_equiv (D : TautologicalDatum X F)
         D.Classifies σ hσ Q) :
     D.IsUniversal where
   exists_classifies Q :=
-    ⟨(e.symm (Quotient.mk (invertibleQuotientSetoid X F) Q)).val,
-      (e.symm (Quotient.mk (invertibleQuotientSetoid X F) Q)).property,
+    ⟨(e.symm (Quotient.mk (invertibleQuotientSetoid X F) Q)).1,
+      (e.symm (Quotient.mk (invertibleQuotientSetoid X F) Q)).2,
       (he _ _ Q).1 (by simp)⟩
   eq_of_classifies σ σ' hσ hσ' Q h h' :=
     congrArg Subtype.val (e.injective (((he σ hσ Q).2 h).trans ((he σ' hσ' Q).2 h').symm))
@@ -340,16 +338,16 @@ theorem eq_of_normalized (D : TautologicalDatum X F)
         D.Classifies σ hσ Q) :
     e = e' := by
   refine Equiv.coe_inj.1 (funext fun σ => ?_)
-  have h := D.classifies_pullbackQuotient σ.val σ.property
+  have h := D.classifies_pullbackQuotient σ.1 σ.2
   exact ((he _ _ _).2 h).trans ((he' _ _ _).2 h).symm
 
 /-- The section attached to an invertible quotient by the inverse bijection is a closed
 immersion, by Tag 0B3V's second assertion. -/
 instance isClosedImmersion_symm_apply (D : TautologicalDatum X F) [D.IsUniversal]
     (c : InvertibleQuotientClass X F) :
-    IsClosedImmersion (D.sectionsEquivInvertibleQuotients.symm c).val :=
+    IsClosedImmersion (D.sectionsEquivInvertibleQuotients.symm c).1 :=
   isClosedImmersion_of_section_projectiveBundleToBase X F _
-    (D.sectionsEquivInvertibleQuotients.symm c).property
+    (D.sectionsEquivInvertibleQuotients.symm c).2
 
 end TautologicalDatum
 

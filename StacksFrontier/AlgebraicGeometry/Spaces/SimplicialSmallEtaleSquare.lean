@@ -120,7 +120,7 @@ theorem squareMap_natural {n m : SimplexCategoryᵒᵖ} {A A' : AlgebraicSpaces 
 noncomputable def squareHom (V : SimplicialSpacesEtaleSite B S hS W) :
     (pullbackFunctor p).obj ((pullbackFunctor q).obj V) ⟶
       (pullbackFunctor p').obj ((pullbackFunctor q').obj V) :=
-  ⟨𝟙 _, squareMap p q p' q' w (n := op V.degree) V.obj.obj.hom,
+  ⟨𝟙 _, squareMap p q p' q' w (n := op V.degree) V.obj.1.hom,
     (squareMap_snd p q p' q' w _).trans ((Category.comp_id _).symm.trans
       (whisker_eq _ (X.map_id _).symm))⟩
 
@@ -134,7 +134,7 @@ theorem squareHom_naturality {V V' : SimplicialSpacesEtaleSite B S hS W} (g : V 
     (pullbackFunctor p).map ((pullbackFunctor q).map g) ≫ squareHom p q p' q' w V' =
       squareHom p q p' q' w V ≫ (pullbackFunctor p').map ((pullbackFunctor q').map g) :=
   Hom.ext ((Category.id_comp _).trans (Category.comp_id _).symm)
-    (squareMap_natural p q p' q' w V.obj.obj.hom V'.obj.obj.hom g.hom g.base.op g.w
+    (squareMap_natural p q p' q' w V.obj.1.hom V'.obj.1.hom g.hom g.base.op g.w
       (pullback.lift_snd _ _ _).symm (pullback.lift_snd _ _ _).symm (p.naturality _).symm
       (p'.naturality _).symm)
 
@@ -242,8 +242,8 @@ theorem pasted_ran_comp_eq {P₁ : D₁ᵒᵖ ⥤ A} {P₂ : D₂ᵒᵖ ⥤ A} {
   refine Functor.hom_ext_of_isRightKanExtension _ (q₂.op.ranCounit.app _) _ _ ?_
   ext U
   have fac := Stacks.SheafOfModules.ranBaseChange_fac w.op (ua.op ⋙ PX) U
-  have u₁ := ((q₁.op.ranAdjunction A).unit.app P₁).naturality (w.op.app U)
-  have n₁ := (q₁.op.ran.map φa).naturality (w.op.app U)
+  have u₁ := ((q₁.op.ranAdjunction A).unit.app P₁).naturality (w.op.natTrans.app U)
+  have n₁ := (q₁.op.ran.map φa).naturality (w.op.natTrans.app U)
   dsimp only [Functor.id_obj, Functor.comp_obj, Functor.whiskeringLeft_obj_obj] at u₁
   simp only [NatTrans.comp_app, Functor.whiskerLeft_app, Category.assoc,
     ran_map_app_ranCounit_app]
@@ -282,7 +282,7 @@ theorem pastedPushforwardIso_commutes [q₁.IsContinuous J₁ K₁] [q₂.IsCont
         (q₂.sheafPushforwardCocontinuous A J₂ K₂).map
           ((ub.sheafPushforwardContinuous A J₂ JY).map hS) := by
   refine ObjectProperty.hom_ext _ ?_
-  change fS.hom ≫ Functor.whiskerLeft uf.op
+  show fS.hom ≫ Functor.whiskerLeft uf.op
       (((q₁.sheafAdjunctionCocontinuous A J₁ K₁).unit.app O₁).hom ≫ q₁.op.ran.map aS.hom) ≫
         ((pastedPushforwardIso (A := A) (JX := JX) (JY := JY) (J₁ := J₁) (J₂ := J₂) (K₁ := K₁)
           (K₂ := K₂) w sq).hom.app OX).hom =
@@ -303,13 +303,6 @@ open RingedToposHom Stacks.Sheaves.ToposPushforward
 variable {X Y : SimplicialObject (AlgebraicSpaces B S hS)} {Z₁ Z₂ : AlgebraicSpaces B S hS}
   (h : X ⟶ Y) (a : X ⟶ (Functor.const _).obj Z₁) (b : Y ⟶ (Functor.const _).obj Z₂)
   (f : Z₁ ⟶ Z₂) (w : h ≫ b = a ≫ (Functor.const _).map f)
-
-/-- Right Kan extensions along forgetting the degree exist (cached: instance search for it is
-slow). -/
-instance hasPointwiseRightKanExtension_constForget_simplicialSmallEtaleSquare
-    (Z : AlgebraicSpaces B S hS)
-    (G : (SimplicialSpacesEtaleSite B S hS ((Functor.const _).obj Z))ᵒᵖ ⥤ Type (u + 1)) :
-    (constForget Z).op.HasPointwiseRightKanExtension G := inferInstance
 
 /-- The structure map of forgetting the degree is the unit of the adjunction `ε⁻¹ ⊣ ε_*`. -/
 theorem forgetFSharp_constRingedToposHom (Z : AlgebraicSpaces B S hS) :
@@ -375,7 +368,7 @@ theorem augmentationSquare_projection_comp
   have hw : (SpacesEtale.toSpaces B S hS Z₁).map ((constForgetTwoSquare f).app V) = 𝟙 _ :=
     (SpacesEtale.toSpaces B S hS Z₁).map_id _
   refine (whisker_eq _ (whisker_eq _ ((eq_whisker hw _).trans (Category.id_comp _)))).trans ?_
-  exact squareMap_fst_fst h b a ((Functor.const _).map f) w V.obj.obj.hom
+  exact squareMap_fst_fst h b a ((Functor.const _).map f) w V.obj.1.hom
 
 /-- An augmentation, restricted along a map `n ⟶ [0]`, is its component at `n`. -/
 private theorem map_comp_app_zero {T : SimplicialObject (AlgebraicSpaces B S hS)}

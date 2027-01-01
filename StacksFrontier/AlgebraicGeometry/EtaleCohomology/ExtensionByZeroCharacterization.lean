@@ -96,74 +96,73 @@ public theorem nonempty_geometricPointLifts_of_mem_range
 
 /-- Composition with `U ⟶ X` carries an étale neighbourhood of a geometric point `p` of `U` to
 an étale neighbourhood of the image of `p` in `X`, keeping the lift. -/
-public def liftNeighborhoods (p : GeometricPoint U.obj.left.obj) :
-    (geometricPointFiber B U.obj.left.obj U.obj.left.property p).Elements ⥤
+public def liftNeighborhoods (p : GeometricPoint U.obj.left.1) :
+    (geometricPointFiber B U.obj.left.1 U.obj.left.property p).Elements ⥤
       (geometricPointFiber B X hX (p.map (B.inclusion.map U.obj.hom))).Elements where
-  obj W := Functor.elementsMk _ ((smallEtalePostcompose B X hX U).obj W.obj) ⟨W.val.val, by
-    change W.val.val ≫ B.inclusion.map ((smallEtalePostcompose B X hX U).obj W.obj).obj.hom =
+  obj W := ⟨(smallEtalePostcompose B X hX U).obj W.1, W.2.1, by
+    change W.2.1 ≫ B.inclusion.map ((smallEtalePostcompose B X hX U).obj W.1).obj.hom =
       p.hom ≫ B.inclusion.map U.obj.hom
     calc
-      _ = W.val.val ≫ (B.inclusion.map W.obj.obj.hom ≫ B.inclusion.map U.obj.hom) := by
+      _ = W.2.1 ≫ (B.inclusion.map W.1.obj.hom ≫ B.inclusion.map U.obj.hom) := by
         simp [smallEtalePostcompose]
-      _ = (W.val.val ≫ B.inclusion.map W.obj.obj.hom) ≫ B.inclusion.map U.obj.hom :=
+      _ = (W.2.1 ≫ B.inclusion.map W.1.obj.hom) ≫ B.inclusion.map U.obj.hom :=
         (Category.assoc _ _ _).symm
-      _ = p.hom ≫ B.inclusion.map U.obj.hom := by rw [W.val.property]⟩
-  map {W W'} f := Functor.Elements.homMk ((smallEtalePostcompose B X hX U).map f.hom) (by
+      _ = p.hom ≫ B.inclusion.map U.obj.hom := by rw [W.2.2]⟩
+  map {W W'} f := ⟨(smallEtalePostcompose B X hX U).map f.1, by
     apply Subtype.ext
-    change W.val.val ≫ (SmallEtale.toScheme B X hX).map
-      ((smallEtalePostcompose B X hX U).map f.hom) = W'.val.val
-    exact congrArg Subtype.val f.map_val)
+    change W.2.1 ≫ (SmallEtale.toScheme B X hX).map
+      ((smallEtalePostcompose B X hX U).map f.1) = W'.2.1
+    exact congrArg Subtype.val f.2⟩
   map_id _ := rfl
   map_comp _ _ := rfl
 
 /-- The functor on neighbourhoods is composition with `U ⟶ X` on underlying objects. -/
-public theorem liftNeighborhoods_comp_π (p : GeometricPoint U.obj.left.obj) :
+public theorem liftNeighborhoods_comp_π (p : GeometricPoint U.obj.left.1) :
     liftNeighborhoods B X hX U p ⋙
-        Functor.Elements.π (geometricPointFiber B X hX
+        CategoryOfElements.π (geometricPointFiber B X hX
           (p.map (B.inclusion.map U.obj.hom))) =
-      Functor.Elements.π (geometricPointFiber B U.obj.left.obj U.obj.left.property p) ⋙
+      CategoryOfElements.π (geometricPointFiber B U.obj.left.1 U.obj.left.property p) ⋙
         smallEtalePostcompose B X hX U :=
   rfl
 
-private instance liftNeighborhoods_faithful (p : GeometricPoint U.obj.left.obj) :
+private instance liftNeighborhoods_faithful (p : GeometricPoint U.obj.left.1) :
     (liftNeighborhoods B X hX U p).Faithful where
   map_injective {_ _} _ _ h :=
-    Functor.Elements.hom_ext ((smallEtalePostcompose B X hX U).map_injective
-      (congrArg Functor.Elements.Hom.hom h))
+    Subtype.ext ((smallEtalePostcompose B X hX U).map_injective (congrArg Subtype.val h))
 
 private instance liftNeighborhoods_full [IsOpenImmersion (B.inclusion.map U.obj.hom)]
-    (p : GeometricPoint U.obj.left.obj) : (liftNeighborhoods B X hX U p).Full where
+    (p : GeometricPoint U.obj.left.1) : (liftNeighborhoods B X hX U p).Full where
   map_surjective {W W'} f := by
     have : Mono U.obj.hom := B.inclusion.mono_of_mono_map inferInstance
-    obtain ⟨g, hg⟩ := (smallEtalePostcompose B X hX U).map_surjective f.hom
-    refine ⟨Functor.Elements.homMk g (Subtype.ext ?_), Functor.Elements.hom_ext hg⟩
-    have h := congrArg Subtype.val f.map_val
+    obtain ⟨g, hg⟩ := (smallEtalePostcompose B X hX U).map_surjective f.1
+    refine ⟨⟨g, Subtype.ext ?_⟩, Subtype.ext hg⟩
+    have h := congrArg Subtype.val f.2
     rwa [← hg] at h
 
 /-- An étale neighbourhood of a geometric point of `X` which lifts to the open subscheme `U` is
 refined by its base change to `U`: the lift and the neighbourhood's own lift agree over `X`, so
 they define a lift to the fibre product, which is étale over `U`. -/
 private theorem exists_liftNeighborhoods_refinement
-    [IsOpenImmersion (B.inclusion.map U.obj.hom)] (p : GeometricPoint U.obj.left.obj)
+    [IsOpenImmersion (B.inclusion.map U.obj.hom)] (p : GeometricPoint U.obj.left.1)
     (V : (geometricPointFiber B X hX (p.map (B.inclusion.map U.obj.hom))).Elements) :
     ∃ W, Nonempty ((liftNeighborhoods B X hX U p).obj W ⟶ V) := by
   let _ := hasPullbacks_bigEtaleSite B
   let _ := preservesPullbacks_bigEtaleSiteInclusion B
-  let W := (smallEtaleBaseChange B U.obj.hom).obj V.obj
-  let pb := (IsPullback.of_hasPullback V.obj.obj.hom U.obj.hom).map B.inclusion
-  have compat : V.val.val ≫ B.inclusion.map V.obj.obj.hom =
-      p.hom ≫ B.inclusion.map U.obj.hom := V.val.property
-  let P : (geometricPointFiber B U.obj.left.obj U.obj.left.property p).Elements :=
-    Functor.elementsMk _ W ⟨pb.lift V.val.val p.hom compat, pb.lift_snd V.val.val p.hom compat⟩
-  exact ⟨P, ⟨Functor.Elements.homMk (ObjectProperty.homMk (Over.homMk
-    (pullback.fst V.obj.obj.hom U.obj.hom) pullback.condition))
-    (Subtype.ext (pb.lift_fst V.val.val p.hom compat))⟩⟩
+  let W := (smallEtaleBaseChange B U.obj.hom).obj V.1
+  let pb := (IsPullback.of_hasPullback V.1.obj.hom U.obj.hom).map B.inclusion
+  have compat : V.2.1 ≫ B.inclusion.map V.1.obj.hom =
+      p.hom ≫ B.inclusion.map U.obj.hom := V.2.2
+  let P : (geometricPointFiber B U.obj.left.1 U.obj.left.property p).Elements :=
+    ⟨W, pb.lift V.2.1 p.hom compat, pb.lift_snd V.2.1 p.hom compat⟩
+  exact ⟨P, ⟨⟨ObjectProperty.homMk (Over.homMk
+    (pullback.fst V.1.obj.hom U.obj.hom) pullback.condition),
+    Subtype.ext (pb.lift_fst V.2.1 p.hom compat)⟩⟩⟩
 
 /-- Composition with an open immersion is an initial functor on étale neighbourhoods: it is
 fully faithful, the neighbourhoods of a geometric point are cofiltered, and every neighbourhood
 of the image point is refined by one coming from `U`. -/
 public theorem liftNeighborhoods_initial [IsOpenImmersion (B.inclusion.map U.obj.hom)]
-    (p : GeometricPoint U.obj.left.obj) : (liftNeighborhoods B X hX U p).Initial :=
+    (p : GeometricPoint U.obj.left.1) : (liftNeighborhoods B X hX U p).Initial :=
   Functor.initial_of_exists_of_isCofiltered_of_fullyFaithful _
     (exists_liftNeighborhoods_refinement B X hX U p)
 
@@ -172,26 +171,26 @@ public theorem liftNeighborhoods_initial [IsOpenImmersion (B.inclusion.map U.obj
 precomposition with composition by `U ⟶ X`, and that functor is initial on neighbourhoods, so
 the two colimits agree. -/
 public def postcomposeStalkIso [IsOpenImmersion (B.inclusion.map U.obj.hom)]
-    (p : GeometricPoint U.obj.left.obj) :
+    (p : GeometricPoint U.obj.left.1) :
     (Functor.whiskeringLeft _ _ AddCommGrpCat.{u + 1}).obj
           (smallEtalePostcompose B X hX U).op ⋙
-        etaleStalkPresheafFunctor B U.obj.left.obj U.obj.left.property p AddCommGrpCat.{u + 1} ≅
+        etaleStalkPresheafFunctor B U.obj.left.1 U.obj.left.property p AddCommGrpCat.{u + 1} ≅
       etaleStalkPresheafFunctor B X hX (p.map (B.inclusion.map U.obj.hom))
         AddCommGrpCat.{u + 1} :=
   haveI := liftNeighborhoods_initial B X hX U p
   Functor.isoWhiskerLeft
     ((Functor.whiskeringLeft _ _ AddCommGrpCat.{u + 1}).obj
-      (Functor.Elements.π (geometricPointFiber B X hX
+      (CategoryOfElements.π (geometricPointFiber B X hX
         (p.map (B.inclusion.map U.obj.hom)))).op)
     (Functor.Final.colimIso (liftNeighborhoods B X hX U p).op)
 
 /-- The stalk of a restriction, as a natural isomorphism of functors on abelian sheaves. -/
 public def abelianRestrictionStalkIso [IsOpenImmersion (B.inclusion.map U.obj.hom)]
-    (p : GeometricPoint U.obj.left.obj) :
+    (p : GeometricPoint U.obj.left.1) :
     abelianRestriction B X hX U ⋙
-        sheafToPresheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
+        sheafToPresheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
           AddCommGrpCat.{u + 1} ⋙
-        etaleStalkPresheafFunctor B U.obj.left.obj U.obj.left.property p AddCommGrpCat.{u + 1} ≅
+        etaleStalkPresheafFunctor B U.obj.left.1 U.obj.left.property p AddCommGrpCat.{u + 1} ≅
       sheafToPresheaf (SmallEtale.topology B X hX) AddCommGrpCat.{u + 1} ⋙
         etaleStalkPresheafFunctor B X hX (p.map (B.inclusion.map U.obj.hom))
           AddCommGrpCat.{u + 1} :=
@@ -204,7 +203,7 @@ isomorphism: composing it with the unit of the extension-by-zero adjunction retu
 identification, and the unit is an isomorphism along an open immersion. -/
 public theorem abelianRestriction_map_homEquiv_symm_isIso
     [IsOpenImmersion (B.inclusion.map U.obj.hom)]
-    (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) AddCommGrpCat.{u + 1})
+    (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) AddCommGrpCat.{u + 1})
     (G : Sheaf (SmallEtale.topology B X hX) AddCommGrpCat.{u + 1})
     (e : F ≅ (abelianRestriction B X hX U).obj G) :
     IsIso ((abelianRestriction B X hX U).map
@@ -225,7 +224,7 @@ identification is an isomorphism. Together with the vanishing of the stalks of `
 @[stacks 0F70 "extension_by_zero_characterization: uniqueness"]
 public theorem abelianExtensionByZeroAdjunction_hom_isIso_of_stalk_isZero
     [IsOpenImmersion (B.inclusion.map U.obj.hom)]
-    (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) AddCommGrpCat.{u + 1})
+    (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) AddCommGrpCat.{u + 1})
     (G : Sheaf (SmallEtale.topology B X hX) AddCommGrpCat.{u + 1})
     (e : F ≅ (abelianRestriction B X hX U).obj G)
     (hG : ∀ x : GeometricPoint X,
@@ -245,16 +244,16 @@ public theorem abelianExtensionByZeroAdjunction_hom_isIso_of_stalk_isZero
       | mk k f =>
         dsimp [p, geometricPointOfLift, GeometricPoint.map]
         congr 1
-        exact q.property
+        exact q.2
     have hsource : IsIso ((abelianRestrictionStalkIso B X hX U p).hom.app
         ((abelianExtensionByZero B X hX U).obj F)) := inferInstance
     have hrestr' : IsIso ((abelianRestriction B X hX U ⋙
-        sheafToPresheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
+        sheafToPresheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
           AddCommGrpCat.{u + 1} ⋙
-        etaleStalkPresheafFunctor B U.obj.left.obj U.obj.left.property p
+        etaleStalkPresheafFunctor B U.obj.left.1 U.obj.left.property p
           AddCommGrpCat.{u + 1}).map α) := by
       have := hrestr
-      exact Functor.map_isIso (etaleStalkPresheafFunctor B U.obj.left.obj U.obj.left.property p
+      exact Functor.map_isIso (etaleStalkPresheafFunctor B U.obj.left.1 U.obj.left.property p
         AddCommGrpCat.{u + 1}) ((sheafToPresheaf _ _).map _)
     have htarget' : IsIso ((etaleStalkPresheafFunctor B X hX
         (p.map (B.inclusion.map U.obj.hom)) AddCommGrpCat.{u + 1}).map α.hom) :=

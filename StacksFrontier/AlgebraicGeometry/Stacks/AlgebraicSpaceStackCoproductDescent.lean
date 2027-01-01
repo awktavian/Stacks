@@ -65,7 +65,7 @@ theorem AlgebraicStacks.hom_eq_of_isEmpty (𝒴 : AlgebraicStacks.{u, w} B S hS)
     {W V : BigFppfOver B S hS} (hW : IsEmpty ((BigFppfOver.toScheme B S hS).obj W))
     (g : W ⟶ V) {x y : 𝒴.val.val.obj} (φ φ' : x ⟶ y) [𝒴.val.val.p.IsHomLift g φ]
     [𝒴.val.val.p.IsHomLift g φ'] : φ = φ' := by
-  have hg : 𝒴.val.val.p.IsFiberedInGroupoids := 𝒴.val.property
+  have hg : 𝒴.val.val.p.IsFiberedInGroupoids := 𝒴.val.2
   have := hg.isStronglyCartesian_homLift g φ
   have hx : 𝒴.val.val.p.obj x = W := IsHomLift.domain_eq _ g φ
   have hτ := (existsUnique_hom_of_isEmpty 𝒴 hW hx hx).unique
@@ -104,7 +104,7 @@ theorem disjointPhi_self (k : K) (V : BigFppfOver B S hS) (a b : (T' k).obj.obj 
     (h : (e k).hom.app _ a = (e k).hom.app _ b) :
     disjointPhi e hinj hdisj F k k V a b h = eqToHom (congrArg
       (fun z => (F k).hom.hom.obj (elt.{u, w} (T' k) V z)) (hinj k V a b h)) := by
-  rw [disjointPhi, dite_eq_left rfl]
+  rw [disjointPhi, dif_pos rfl]
 
 /-- Each morphism `disjointPhi e hinj hdisj F k l V a b h` lies over the identity of `V`. -/
 theorem isHomLift_disjointPhi (k l : K) (V : BigFppfOver B S hS)
@@ -115,7 +115,7 @@ theorem isHomLift_disjointPhi (k l : K) (V : BigFppfOver B S hS)
   · subst hkl
     rw [disjointPhi_self]
     exact IsHomLift.eqToHom_domain_lift_id _ (BasedFunctor.w_obj (F k).hom.hom _)
-  · rw [disjointPhi, dite_eq_right hkl]
+  · rw [disjointPhi, dif_neg hkl]
     exact (AlgebraicStacks.existsUnique_hom_of_isEmpty 𝒴 (hdisj k l hkl V a b h)
       (BasedFunctor.w_obj (F k).hom.hom _)
       (BasedFunctor.w_obj (F l).hom.hom _)).exists.choose_spec

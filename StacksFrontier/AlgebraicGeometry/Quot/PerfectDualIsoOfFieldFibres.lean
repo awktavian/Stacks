@@ -52,19 +52,11 @@ Nothing is registered: the hypothesis is internal to the proof of Stacks 0DKY an
 * [Stacks Project, Tag 08G9](https://stacks.math.columbia.edu/tag/08G9)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.additive_shiftFunctor_spaceDerivedCategory
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.pretriangulated_spaceDerivedCategory
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleDerivedPullbackData_pull_commShift
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -125,7 +117,7 @@ standard model at which `AlgebraicGeometry.Space.smallEtaleDerivedSheafHom` read
 internal Hom of the model. -/
 local instance instSmallEtaleModelModulesHasDerivedCategory (X : AlgebraicSpaces B S hS) :
     HasDerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleModelRingedSite B S hS X.obj X.property).O)) :=
+      (smallEtaleModelRingedSite B S hS X.1 X.2).O)) :=
   HasDerivedCategory.standard _
 
 /-! ### The derived dual on an algebraic space -/
@@ -143,10 +135,10 @@ theorem exists_distinguished_smallEtaleDerivedDual (X : AlgebraicSpaces B S hS)
           (structureObject B S hS X))
         (((smallEtaleDerivedSheafHom B S hS X).map T.mor₁.op).app (structureObject B S hS X))
         δ ∈ distTriang _ := by
-  let E := modulesEquivModelModules B S hS X.obj X.property
+  let E := modulesEquivModelModules B S hS X.1 X.2
   have : E.functor.Additive := smallEtaleModelModulesEquivalence_functor_additive B S hS X
   obtain ⟨δ', hδ'⟩ := RingedSite.exists_distinguished_derivedSheafHom
-    (smallEtaleModelRingedSite B S hS X.obj X.property)
+    (smallEtaleModelRingedSite B S hS X.1 X.2)
     (E.functor.mapDerivedCategory.obj (structureObject B S hS X))
     (E.functor.mapDerivedCategory.mapTriangle.obj T)
     (E.functor.mapDerivedCategory.map_distinguished T hT)
@@ -157,14 +149,14 @@ with no cohomology below degree `j`, then `Hom(N^∨, 𝒪_X[m]) = 0` for `m < j
 `H^m(X, N^∨∨) = H^m(X, N) = Hom(𝒪_X, N[m])` (Stacks 08JA and 08JJ), and `N[m]` has no cohomology
 in degrees `≤ 0`. -/
 theorem subsingleton_smallEtaleDerivedDual_hom_shift_of_isGE (X : AlgebraicSpaces B S hS)
-    (N : derivedModules B S hS X) (hN : (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect N)
+    (N : derivedModules B S hS X) (hN : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect N)
     (j : ℤ) (hNj : N.IsGE j) (m : ℤ) (hm : m < j) :
     Subsingleton (smallEtaleDerivedDual B S hS X N ⟶ (structureObject B S hS X)⟦m⟧) := by
   refine (homShiftEquivStructureHomSheafHom B S hS _ (structureObject B S hS X) m
     ).subsingleton_congr.2 ?_
   refine ((Iso.refl _).homCongr
     ((shiftFunctor _ m).mapIso (smallEtaleDerivedBidualIso B S hS X N hN))).subsingleton_congr.2 ?_
-  change Subsingleton (structureObject B S hS X ⟶ N⟦m⟧)
+  show Subsingleton (structureObject B S hS X ⟶ N⟦m⟧)
   have : (N⟦m⟧).IsGE (j - m) := DerivedCategory.TStructure.t.isGE_shift N j m (j - m)
   have : (N⟦m⟧).IsGE 1 := DerivedCategory.TStructure.t.isGE_of_ge _ 1 (j - m) (by omega)
   exact ⟨fun a b => (DerivedCategory.TStructure.t.zero a 0 1).trans
@@ -175,7 +167,7 @@ granted `AlgebraicGeometry.Space.PullSheafHomPerfectSystemIso` (Stacks 08JF and 
 pending), read at a constant system and at `E = 𝒪_Y`, with `Lg^*𝒪_Y = 𝒪_X`. -/
 theorem nonempty_pull_smallEtaleDerivedDual_iso (hH : PullSheafHomPerfectSystemIso B S hS)
     {X Y : AlgebraicSpaces B S hS} (g : X ⟶ Y) (C : derivedModules B S hS Y)
-    (hC : (smallEtaleRingedSite B S hS Y.obj Y.property).IsPerfect C) :
+    (hC : (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect C) :
     Nonempty (((smallEtaleDerivedPullbackData B S hS).pull g).obj
         (smallEtaleDerivedDual B S hS Y C) ≅
       smallEtaleDerivedDual B S hS X (((smallEtaleDerivedPullbackData B S hS).pull g).obj C)) := by
@@ -205,13 +197,13 @@ At a field point, `Hom(Ly^*(C^∨[-j]), 𝒪[i]) = Hom((Ly^*C)^∨, 𝒪[i + j])
 pseudo-coherent, object `C^∨[-j]`. -/
 theorem isLE_smallEtaleDerivedDual_of_forall_isFieldObject
     (hH : PullSheafHomPerfectSystemIso B S hS) (Y : AlgebraicSpaces B S hS)
-    (C : derivedModules B S hS Y) (hC : (smallEtaleRingedSite B S hS Y.obj Y.property).IsPerfect C)
+    (C : derivedModules B S hS Y) (hC : (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect C)
     (j : ℤ)
     (hfib : ∀ T₀ : SchemesOver Y, Stack.IsFieldObject B S hS T₀.left →
       (((smallEtaleDerivedPullbackData B S hS).pull T₀.hom).obj C).IsGE j) :
     (smallEtaleDerivedDual B S hS Y C).IsLE (-j) := by
   let L : derivedModules B S hS Y := (smallEtaleDerivedDual B S hS Y C)⟦-j⟧
-  have hLpc : (smallEtaleRingedSite B S hS Y.obj Y.property).IsPseudoCoherent L :=
+  have hLpc : (smallEtaleRingedSite B S hS Y.1 Y.2).IsPseudoCoherent L :=
     RingedSite.isPseudoCoherent_of_isPerfect_general _
       (RingedSite.isPerfect_shift_general _
         (isPerfect_smallEtaleDerivedDual B S hS Y C hC) (-j))
@@ -248,7 +240,7 @@ theorem perfectDualIsoOfFieldFibres_of_pullSheafHomPerfectSystemIso
     (hH : PullSheafHomPerfectSystemIso B S hS) : PerfectDualIsoOfFieldFibres B S hS := by
   intro Y M M' ψ hM hM' j hfib i hi
   obtain ⟨C, v, w, hT⟩ := distinguished_cocone_triangle ψ
-  have hC : (smallEtaleRingedSite B S hS Y.obj Y.property).IsPerfect C :=
+  have hC : (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect C :=
     RingedSite.isPerfect_obj₃_of_distinguished_general _ _ hT hM' hM
   have hCfib : ∀ T₀ : SchemesOver Y, Stack.IsFieldObject B S hS T₀.left →
       (((smallEtaleDerivedPullbackData B S hS).pull T₀.hom).obj C).IsGE j := fun T₀ hT₀ => by

@@ -142,15 +142,9 @@ public theorem smallEtalePullbackHomEquivSections_naturality (S : B.Scheme)
           (terminalIsTerminal.uniqueUpToIso
             (isTerminal_smallEtaleSheafPullback_terminal B T.hom)).inv
   have hL : (Adjunction.leftAdjointCompIso
-      ((smallEtaleBaseChange B T.hom).sheafAdjunctionContinuous (Type (u + 1))
-        (SmallEtale.topology B S.obj S.property)
-        (SmallEtale.topology B T.left.obj T.left.property))
-      ((smallEtaleBaseChange B g).sheafAdjunctionContinuous (Type (u + 1))
-        (SmallEtale.topology B T.left.obj T.left.property)
-        (SmallEtale.topology B T'.obj T'.property))
-      ((smallEtaleBaseChange B (g ≫ T.hom)).sheafAdjunctionContinuous (Type (u + 1))
-        (SmallEtale.topology B S.obj S.property)
-        (SmallEtale.topology B T'.obj T'.property))
+      ((smallEtaleBaseChange B T.hom).sheafAdjunctionContinuous (Type (u + 1)) _ _)
+      ((smallEtaleBaseChange B g).sheafAdjunctionContinuous (Type (u + 1)) _ _)
+      ((smallEtaleBaseChange B (g ≫ T.hom)).sheafAdjunctionContinuous (Type (u + 1)) _ _)
       (Functor.sheafPushforwardContinuousComp' e (Type (u + 1)) _ _ _)).hom.app F =
       (smallEtaleMorphism_comp_inverseImageIso B T' (Over.left T) S g (Over.hom T)).hom.app F := by
     rw [he]
@@ -223,14 +217,14 @@ public theorem nonempty_presheafHom_iso (Sys : SmallEtaleSheafPullbackSystem B) 
   obtain ⟨P, fiber, pullback, canon⟩ := Sys
   obtain ⟨⟨⟨⟨obj, map⟩, map₂⟩, map₂_id, map₂_comp⟩, mapId, mapComp, a1, a2, a3, a4, a5⟩ := P
   have hobj : obj = fun (X : LocallyDiscrete B.Schemeᵒᵖ) =>
-      Cat.of (Sheaf (SmallEtale.topology B X.as.unop.obj X.as.unop.property) (Type (u + 1))) := by
+      Cat.of (Sheaf (SmallEtale.topology B X.as.unop.1 X.as.unop.property) (Type (u + 1))) := by
     funext X
     exact fiber X.as.unop
   subst hobj
   have hmap : @map = fun (X Y : LocallyDiscrete B.Schemeᵒᵖ) (f : X ⟶ Y) =>
       ((smallEtaleBaseChange B f.as.unop).sheafPullback (Type (u + 1))
-        (SmallEtale.topology B X.as.unop.obj X.as.unop.property)
-        (SmallEtale.topology B Y.as.unop.obj Y.as.unop.property)).toCatHom := by
+        (SmallEtale.topology B X.as.unop.1 X.as.unop.property)
+        (SmallEtale.topology B Y.as.unop.1 Y.as.unop.property)).toCatHom := by
     funext X Y f
     obtain ⟨f⟩ := f
     have h := pullback f.unop

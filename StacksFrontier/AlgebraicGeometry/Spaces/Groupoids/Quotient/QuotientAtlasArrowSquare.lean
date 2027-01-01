@@ -155,9 +155,9 @@ theorem relativeProperty_of_prop_source
     RelativeProperty.{u, u + 1, u + 1} C S hS P (quotientStackProjectionHom G) := by
   refine relativeProperty_quotientStackProjectionHom_of_representingMap.{u, t} C S hS G P
     (arrowSelfSquare G) (isTwoFibreProduct_arrowSelfSquare G)
-    (associatedMap C S hS G.source.hom).val
+    (associatedMap C S hS G.source.hom).1
     (isRepresentableByAlgebraicSpaces_of_isRepresentableByAlgebraicSpace C S hS
-      (associatedMap C S hS G.source.hom).val
+      (associatedMap C S hS G.source.hom).1
       (isRepresentableByAlgebraicSpace_fibredCategory C S hS _ G.arrows.property)
       (isRepresentableByAlgebraicSpace_fibredCategory C S hS _ G.objects.property))
     (arrowSelfSquareToArrowSpace G) (objectSpaceLiftDown G) (Iso.refl _)
@@ -199,10 +199,10 @@ noncomputable def presentationOfRepresentable (G : GroupoidInAlgebraicSpaces C S
       (isTwoFibreProduct_arrowSelfSquare G) hpi
   arrowStack := fibredCategory C S hS G.arrows.obj
   objectStack := fibredCategory C S hS G.objects.obj
-  leg := (associatedMap C S hS G.source.hom).val
+  leg := (associatedMap C S hS G.source.hom).1
   legRepresentable :=
     isRepresentableByAlgebraicSpaces_of_isRepresentableByAlgebraicSpace C S hS
-      (associatedMap C S hS G.source.hom).val
+      (associatedMap C S hS G.source.hom).1
       (isRepresentableByAlgebraicSpace_fibredCategory C S hS _ G.arrows.property)
       (isRepresentableByAlgebraicSpace_fibredCategory C S hS _ G.objects.property)
   toArrowStack := arrowSelfSquareToArrowSpace G

@@ -200,7 +200,7 @@ variable {S V : Scheme.{u}} (f : V ⟶ S) [IsAffineHom f]
 def sectionAlgebraHomEquiv {G : Scheme.{u}} (g : G ⟶ S) :
     {s : G ⟶ V // s ≫ f = g} ≃ (pushforwardAlgebra f ⟶ pushforwardAlgebra g) :=
   haveI : IsAffineHom (Over.mk f : Over S).hom := ‹IsAffineHom f›
-  ({ toFun := fun s => (Over.homMk s.val s.property : (Over.mk g : Over S) ⟶ Over.mk f)
+  ({ toFun := fun s => (Over.homMk s.1 s.2 : (Over.mk g : Over S) ⟶ Over.mk f)
      invFun := fun u => ⟨u.left, Over.w u⟩
      left_inv := fun _ => rfl
      right_inv := fun _ => rfl } :
@@ -210,7 +210,7 @@ def sectionAlgebraHomEquiv {G : Scheme.{u}} (g : G ⟶ S) :
 /-- `sectionAlgebraHomEquiv` is the canonical morphism of direct image algebras. -/
 theorem sectionAlgebraHomEquiv_apply {G : Scheme.{u}} (g : G ⟶ S) (s : {s : G ⟶ V // s ≫ f = g}) :
     sectionAlgebraHomEquiv f g s =
-      pushforwardAlgebraMap (Over.homMk s.val s.property : (Over.mk g : Over S) ⟶ Over.mk f) :=
+      pushforwardAlgebraMap (Over.homMk s.1 s.2 : (Over.mk g : Over S) ⟶ Over.mk f) :=
   have : IsAffineHom (Over.mk f : Over S).hom := ‹IsAffineHom f›
   overHomEquivAlgebraHom_apply _
 
@@ -218,17 +218,16 @@ theorem sectionAlgebraHomEquiv_apply {G : Scheme.{u}} (g : G ⟶ S) (s : {s : G 
 theorem underlyingModuleMap_sectionAlgebraHomEquiv_comp {G G' : Scheme.{u}} (g : G ⟶ S)
     (s : {s : G ⟶ V // s ≫ f = g}) (h : G' ⟶ G) (g' : G' ⟶ S) (hh : h ≫ g = g') :
     AlgebraSheaf.underlyingModuleMap
-        (sectionAlgebraHomEquiv f g' ⟨h ≫ s.val, show (h ≫ s.val) ≫ f = g' by
-          rw [Category.assoc, s.property, hh]⟩) =
+        (sectionAlgebraHomEquiv f g' ⟨h ≫ s.1, show (h ≫ s.1) ≫ f = g' by
+          rw [Category.assoc, s.2, hh]⟩) =
       AlgebraSheaf.underlyingModuleMap (sectionAlgebraHomEquiv f g s) ≫
         pushforwardUnitRestriction g h g' hh := by
   rw [sectionAlgebraHomEquiv_apply, sectionAlgebraHomEquiv_apply, pushforwardUnitRestriction,
     pushforwardAlgebraRestriction]
-  have e : (Over.homMk (h ≫ s.val)
-      (show (h ≫ s.val) ≫ f = g' by rw [Category.assoc, s.property, hh]) :
+  have e : (Over.homMk (h ≫ s.1) (show (h ≫ s.1) ≫ f = g' by rw [Category.assoc, s.2, hh]) :
       (Over.mk g' : Over S) ⟶ Over.mk f) =
         (Over.homMk h hh : (Over.mk g' : Over S) ⟶ Over.mk g) ≫
-          (Over.homMk s.val s.property : (Over.mk g : Over S) ⟶ Over.mk f) :=
+          (Over.homMk s.1 s.2 : (Over.mk g : Over S) ⟶ Over.mk f) :=
     Over.OverMorphism.ext rfl
   rw [e, pushforwardAlgebraMap_comp]
   exact (AlgebraSheaf.underlyingModuleFunctor S).map_comp _ _
@@ -312,7 +311,7 @@ theorem exists_section (U : FiniteEtaleOver S) (τ : ∀ n : ℕ, (T.obj n).left
   let ψ := AlgebraSheaf.homOfMultiplicative
     (σ ≫ pushforwardUnitRestriction W.ι (S.homOfLE h₃) (W₁ ⊓ W₂).ι (S.homOfLE_ι h₃)) hone hmul
   let s := (sectionAlgebraHomEquiv U.hom (W₁ ⊓ W₂).ι).symm ψ
-  refine ⟨W₁ ⊓ W₂, hW₃, s.val, s.property, fun n => ?_⟩
+  refine ⟨W₁ ⊓ W₂, hW₃, s.1, s.2, fun n => ?_⟩
   have hk : T.homToOpen hW₃ n ≫ S.homOfLE h₃ = T.homToOpen hW n :=
     (cancel_mono W.ι).1 (by
       rw [Category.assoc, Scheme.homOfLE_ι, T.homToOpen_ι, T.homToOpen_ι])
@@ -459,7 +458,7 @@ theorem nbhdTower_support (V : Neighborhood X Y) (hV : Set.range Y.subschemeι.b
   have e : nbhdImmersion Y.subschemeι _ hV = Neighborhood.toSchemeHom X Y V :=
     (cancel_mono (Neighborhood.open X Y V).ι).1
       ((nbhdImmersion_ι Y.subschemeι _ hV).trans (Neighborhood.toSchemeHom_fac X Y V).symm)
-  change Set.range (nbhdImmersion Y.subschemeι _ hV).base = _
+  show Set.range (nbhdImmersion Y.subschemeι _ hV).base = _
   rw [e]
 
 /-- An open of a neighbourhood containing the support of the tower receives the closed

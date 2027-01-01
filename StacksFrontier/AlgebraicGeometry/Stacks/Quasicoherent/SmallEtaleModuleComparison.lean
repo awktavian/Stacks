@@ -90,9 +90,9 @@ the identifications of Stacks 06W9 of its restrictions with the structure sheave
 noncomputable def smallEtaleStructureComparison {𝒳 : Type v} [Category.{w} 𝒳]
     (p : 𝒳 ⥤ BigFppfOver B S hS) (hp : p.IsFiberedInGroupoids) {x y : 𝒳} (φ : x ⟶ y)
     (τ : GrothendieckTopology B.Schemes) (hτ : τ ≤ B.topology) :
-    (SmallEtale.structureSheaf E (p.obj y).left.obj (contains_base B E h S hS p y)).obj ⟶
+    (SmallEtale.structureSheaf E (p.obj y).left.1 (contains_base B E h S hS p y)).obj ⟶
       (smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).op ⋙
-        (SmallEtale.structureSheaf E (p.obj x).left.obj (contains_base B E h S hS p x)).obj :=
+        (SmallEtale.structureSheaf E (p.obj x).left.1 (contains_base B E h S hS p x)).obj :=
   (localStructurePresheafIso B E h S hS p hp y τ hτ).hom ≫
     restrictionPushforwardComparison B E h S hS p hp φ
       (ringStructureSheafCore B S hS p hp τ hτ).obj ≫
@@ -161,7 +161,7 @@ theorem restrictModulePushforwardComparison_app {𝒳 : Type v} [Category.{w} �
     (p : 𝒳 ⥤ BigFppfOver B S hS) (hp : p.IsFiberedInGroupoids) {x y : 𝒳} (φ : x ⟶ y)
     (τ : GrothendieckTopology B.Schemes) (hτ : τ ≤ B.topology)
     (F : PresheafOfModules.{m} (ringStructureSheafCore B S hS p hp τ hτ).obj)
-    (W : (SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y))ᵒᵖ)
+    (W : (SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y))ᵒᵖ)
     (n : (restrictModuleToSmallEtale B E h S hS p hp y τ hτ F).obj W) :
     (restrictModulePushforwardComparison B E h S hS p hp φ τ hτ F).app W n =
       (restrictionPushforwardComparison B E h S hS p hp φ F.presheaf).app W n :=
@@ -176,7 +176,7 @@ variable {𝒳 : Type v} [Category.{w} 𝒳] (p : 𝒳 ⥤ BigFppfOver B S hS)
 /-- The small étale site of the scheme below an object of `𝒳` is locally small in the universe
 of its structure sheaf, its morphisms already forming a type of that universe. -/
 instance locallySmall_smallEtale (z : 𝒳) :
-    LocallySmall.{u} (SmallEtale E (p.obj z).left.obj (contains_base B E h S hS p z)) :=
+    LocallySmall.{u} (SmallEtale E (p.obj z).left.1 (contains_base B E h S hS p z)) :=
   ⟨fun _ _ => inferInstance⟩
 
 /-- The direct image of presheaves of modules along `a_{small}^♯` has a left adjoint, the small

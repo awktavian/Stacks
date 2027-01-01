@@ -58,7 +58,7 @@ public theorem OpenCover.exists_isStandardZariski_refinement {T : Scheme.{u}} [I
     ∃ (𝒱 : T.OpenCover.{v}) (_refinement : 𝒱 ⟶ 𝒰),
       AlgebraicGeometry.IsStandardZariskiCovering 𝒱 := by
   let β := Σ i, {f : Γ(T, ⊤) // T.basicOpen f ≤ (𝒰.f i).opensRange}
-  have hcov : (Set.univ : Set T) ⊆ ⋃ b : β, (T.basicOpen b.2.val : Set T) := by
+  have hcov : (Set.univ : Set T) ⊆ ⋃ b : β, (T.basicOpen b.2.1 : Set T) := by
     intro x _
     have hxrange : x ∈ Set.range (𝒰.f (𝒰.idx x)) := 𝒰.covers x
     obtain ⟨V, hVB, hxV, hV⟩ :=
@@ -67,10 +67,10 @@ public theorem OpenCover.exists_isStandardZariski_refinement {T : Scheme.{u}} [I
     obtain ⟨_, ⟨f, rfl⟩, rfl⟩ := hVB
     exact Set.mem_iUnion.mpr ⟨⟨𝒰.idx x, f, hV⟩, hxV⟩
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover
-    (fun b : β ↦ (T.basicOpen b.2.val : Set T))
-    (fun b ↦ (T.basicOpen b.2.val).isOpen) hcov
+    (fun b : β ↦ (T.basicOpen b.2.1 : Set T))
+    (fun b ↦ (T.basicOpen b.2.1).isOpen) hcov
   let φ : Fin t.card → β := fun j ↦ t.equivFin.symm j
-  let U : ULift.{v} (Fin t.card) → T.Opens := fun j ↦ T.basicOpen (φ j.down).2.val
+  let U : ULift.{v} (Fin t.card) → T.Opens := fun j ↦ T.basicOpen (φ j.down).2.1
   have hU : IsOpenCover U := by
     apply IsOpenCover.mk
     apply Opens.ext
@@ -79,19 +79,19 @@ public theorem OpenCover.exists_isStandardZariski_refinement {T : Scheme.{u}} [I
     obtain ⟨b, hb, hxb⟩ := Set.mem_iUnion₂.mp (ht (Set.mem_univ x))
     refine ⟨ULift.up (t.equivFin ⟨b, hb⟩), ?_⟩
     have hφ : φ (t.equivFin ⟨b, hb⟩) = b := by simp [φ]
-    change x ∈ T.basicOpen (φ (t.equivFin ⟨b, hb⟩)).2.val
+    show x ∈ T.basicOpen (φ (t.equivFin ⟨b, hb⟩)).2.1
     rw [hφ]
     exact hxb
   let 𝒱 : T.OpenCover.{v} := T.openCoverOfIsOpenCover U hU
   let refinement : 𝒱 ⟶ 𝒰 :=
     { s₀ := fun j ↦ (φ j.down).1
-      h₀ := fun j ↦ T.homOfLE (φ j.down).2.property ≫ (𝒰.f (φ j.down).1).isoOpensRange.inv
+      h₀ := fun j ↦ T.homOfLE (φ j.down).2.2 ≫ (𝒰.f (φ j.down).1).isoOpensRange.inv
       w₀ := fun b ↦ by
-        change (T.homOfLE (φ b.down).2.property ≫
+        show (T.homOfLE (φ b.down).2.2 ≫
           (𝒰.f (φ b.down).1).isoOpensRange.inv) ≫ 𝒰.f (φ b.down).1 =
-            (T.basicOpen (φ b.down).2.val).ι
+            (T.basicOpen (φ b.down).2.1).ι
         simp [Category.assoc, Scheme.Hom.isoOpensRange_inv_comp] }
   refine ⟨𝒱, refinement, Finite.of_injective ULift.down ULift.down_injective, ?_⟩
-  exact fun j ↦ ⟨(φ j.down).2.val, Iso.refl _, (Category.id_comp _).symm⟩
+  exact fun j ↦ ⟨(φ j.down).2.1, Iso.refl _, (Category.id_comp _).symm⟩
 
 end AlgebraicGeometry.Scheme

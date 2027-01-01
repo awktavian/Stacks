@@ -163,14 +163,14 @@ theorem isGoodOver_of_forall_notMem_supportSet {Y : Scheme.{u}} (h : Y ⟶ S.X)
 theorem isGoodOver_divisorComplement_ι (S : ComplexAndDivisorSituation.{u, d}) :
     S.IsGoodOver S.divisorComplement.ι :=
   isGoodOver_of_forall_notMem_supportSet _ fun y =>
-    Scheme.IdealSheafData.mem_supportSet_iff_mem_support.not.2 y.property
+    Scheme.IdealSheafData.mem_supportSet_iff_mem_support.not.2 y.2
 
 /-- The restriction of any `b : X' ⟶ X` to `b⁻¹(X ∖ D) ⟶ X` is good for the triple: its image
 misses the support of `D`. -/
 theorem isGoodOver_preimage_divisorComplement_ι_comp {X' : Scheme.{u}} (b : X' ⟶ S.X) :
     S.IsGoodOver ((b ⁻¹ᵁ S.divisorComplement).ι ≫ b) :=
   isGoodOver_of_forall_notMem_supportSet _ fun y =>
-    Scheme.IdealSheafData.mem_supportSet_iff_mem_support.not.2 y.property
+    Scheme.IdealSheafData.mem_supportSet_iff_mem_support.not.2 y.2
 
 /-- The object `Q = Lη_{ℐ'}Lb^*M` is the derived décalage functor of the pulled-back divisor
 applied to `Lb^*M`; this names that unfolding, so that the statements of Stacks tag 0GU0, which

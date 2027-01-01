@@ -258,7 +258,7 @@ theorem notMem_range_mkLinearMap_value {J : PairModule.{u}} (ι : structureModul
   rintro ⟨m, hm⟩
   rw [LocalizedModule.mkLinearMap_apply, LocalizedModule.mk_eq] at hm
   obtain ⟨w, hw⟩ := hm
-  obtain ⟨j, hj⟩ := (Submonoid.mem_powers_iff _ _).1 w.property
+  obtain ⟨j, hj⟩ := (Submonoid.mem_powers_iff _ _).1 w.2
   refine ne_zero_pow_smul_sub_app_one ι m j ?_
   rw [smul_sub, sub_eq_zero, hj]
   simpa only [Submonoid.smul_def, one_smul] using hw

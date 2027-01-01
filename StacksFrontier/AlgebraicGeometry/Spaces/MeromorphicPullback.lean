@@ -157,7 +157,7 @@ theorem pullbacksMeromorphicSections_of_flat {X Y : (BigFppfOver B S hS)ᵒᵖ �
     (hf : IsFlat B S hS f) : PullbacksMeromorphicSections B S hS f := by
   intro d s hs
   have : Flat ((BigFppfOver.toScheme B S hS).map d.g) :=
-    hf d.U.obj.left d.V.obj.left d.U.obj.hom d.V.obj.hom d.g d.U.property d.V.property d.comm.symm
+    hf d.U.1.left d.V.1.left d.U.1.hom d.V.1.hom d.g d.U.2 d.V.2 d.comm.symm
   have hvalue : pullbackSection ((BigFppfOver.toScheme B S hS).map d.g).toLRSHom ⊤ ⊤ (by simp) s =
       Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map d.g).op s := by
     simp only [Functor.comp_obj, ObjectProperty.ι_obj, CostructuredArrow.proj_obj,
@@ -181,25 +181,20 @@ variable (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S 
 This is the instance of Stacks 0EMC, restated at the spelling `𝒪_F(U)` of the ring of
 sections: there it is stated through the projections of the ringed site, which instance search
 does not unfold. -/
-@[instance_reducible]
-noncomputable def regularSectionsLocalizationAlgebra (U : SmallEtale B S hS F) :
+noncomputable instance regularSectionsLocalizationAlgebra (U : SmallEtale B S hS F) :
     Algebra ((structurePresheaf B S hS F).obj (op U))
       ((regularSectionsSubpresheaf B S hS F hF).localizationPresheaf.obj (op U)) :=
   inferInstanceAs (Algebra ((structurePresheaf B S hS F).obj (op U))
     (Localization (regularSections B S hS F U)))
 
-attribute [local instance] AlgebraicGeometry.Space.regularSectionsLocalizationAlgebra
-
 /-- The sections over an étale chart `U` of the presheaf of sectionwise localizations are the
 localization of `𝒪_F(U)` at its regular sections, at the spelling of the ring of sections which
 instance search reaches. -/
-theorem regularSectionsLocalizationIsLocalization (U : SmallEtale B S hS F) :
+instance regularSectionsLocalizationIsLocalization (U : SmallEtale B S hS F) :
     IsLocalization (regularSections B S hS F U)
       ((regularSectionsSubpresheaf B S hS F hF).localizationPresheaf.obj (op U)) :=
   inferInstanceAs (IsLocalization (regularSections B S hS F U)
     (Localization (regularSections B S hS F U)))
-
-attribute [local instance] AlgebraicGeometry.Space.regularSectionsLocalizationIsLocalization
 
 /-- Restriction along a morphism of étale charts carries a function, viewed as a fraction with
 denominator `1`, to its restriction viewed the same way. -/
@@ -271,7 +266,7 @@ theorem chartPullbackMeromorphicFunctions_mk'
       IsLocalization.mk'
         ((regularSectionsSubpresheaf B S hS X hX).localizationPresheaf.obj (op d.U))
         ((chartSectionPullback B S hS d).hom a)
-        (⟨(chartSectionPullback B S hS d).hom b, hf d b b.property⟩ :
+        (⟨(chartSectionPullback B S hS d).hom b, hf d b b.2⟩ :
           regularSections B S hS X d.U) :=
   IsLocalization.map_mk' (M := regularSections B S hS Y d.V) (T := regularSections B S hS X d.U)
     _ a b
@@ -284,12 +279,11 @@ theorem isUnit_chartPullbackMeromorphicFunctions
     (b : regularSections B S hS Y d.V) :
     IsUnit (chartPullbackMeromorphicFunctions B S hS hX hY hf d
       (((regularSectionsSubpresheaf B S hS Y hY).toLocalizationPresheaf.app
-        (op d.V)).hom b.val)) := by
+        (op d.V)).hom b.1)) := by
   rw [chartPullbackMeromorphicFunctions_toLocalizationPresheaf]
   exact IsLocalization.map_units
     ((regularSectionsSubpresheaf B S hS X hX).localizationPresheaf.obj (op d.U))
-    (⟨(chartSectionPullback B S hS d).hom b.val, hf d b.val b.property⟩ : regularSections B S
-        hS X d.U)
+    (⟨(chartSectionPullback B S hS d).hom b.1, hf d b.1 b.2⟩ : regularSections B S hS X d.U)
 
 /-- The fraction rule is compatible with simultaneous étale restriction of the source and the
 target chart of a diagram: restricting a fraction and then pulling it back is pulling it back
@@ -306,7 +300,7 @@ theorem chartPullbackMeromorphicFunctions_comp
   refine IsLocalization.ringHom_ext (regularSections B S hS Y d.V)
     (S := (regularSectionsSubpresheaf B S hS Y hY).localizationPresheaf.obj (op d.V))
     (RingHom.ext fun r => ?_)
-  change chartPullbackMeromorphicFunctions B S hS hX hY hf d'
+  show chartPullbackMeromorphicFunctions B S hS hX hY hf d'
       (((regularSectionsSubpresheaf B S hS Y hY).localizationPresheaf.map j.op).hom
         (((regularSectionsSubpresheaf B S hS Y hY).toLocalizationPresheaf.app (op d.V)).hom r)) =
     ((regularSectionsSubpresheaf B S hS X hX).localizationPresheaf.map i.op).hom

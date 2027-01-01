@@ -108,9 +108,6 @@ development; the proofs below therefore supply the abelian structure and the `Ep
 * [Stacks Project, Tag 05ZK](https://stacks.math.columbia.edu/tag/05ZK)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -120,10 +117,10 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X' Y' : AlgebraicSpaces B S hS} (g : X' ⟶ Y') (X : ClosedSubspaces B S hS X'.obj)
-    (Y : ClosedSubspaces B S hS Y'.obj)
-    (f : (⟨X.val.toFunctor, X.property.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS))
+    {X' Y' : AlgebraicSpaces B S hS} (g : X' ⟶ Y') (X : ClosedSubspaces B S hS X'.1)
+    (Y : ClosedSubspaces B S hS Y'.1)
+    (f : (⟨X.1.toFunctor, X.2.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS))
     (hsq : subspaceInclusion B S hS X' X ≫ g = f ≫ subspaceInclusion B S hS Y' Y)
 
 /-- **Invertibility of the conormal map is invertibility of the inverse image of the map of ideal
@@ -145,14 +142,14 @@ for `X ⊆ X'` a first-order thickening.  By naturality of the unit of `i^* ⊣ 
 the unit at `𝓘_X` is the unit at `g^*𝓘_Y`, an epimorphism (Stacks 04CJ), followed by `i_*i^*φ`,
 an isomorphism; and the unit at `𝓘_X` is an isomorphism because `𝓘_X² = 0`. -/
 theorem epi_idealSheafMap_of_isIso_conormalMap
-    (hX : IsFirstOrderThickening B S hS X' X.val)
+    (hX : IsFirstOrderThickening B S hS X' X.1)
     (h : IsIso (conormalMap B S hS X Y g f hsq)) :
     Epi (idealSheafMap B S hS X Y g f hsq) := by
-  let : Abelian (Modules.{u, u} B S hS X'.obj X'.property) :=
-    @SheafOfModules.instAbelian _ _ _ _ (smallEtaleRingedSite_hasSheafify B S hS X'.obj X'.property)
-      (smallEtaleRingedSite_wEqualsLocallyBijective B S hS X'.obj X'.property)
+  let : Abelian (Modules.{u, u} B S hS X'.1 X'.2) :=
+    @SheafOfModules.instAbelian _ _ _ _ (smallEtaleRingedSite_hasSheafify B S hS X'.1 X'.2)
+      (smallEtaleRingedSite_wEqualsLocallyBijective B S hS X'.1 X'.2)
   let i := subspaceInclusion B S hS X' X
-  have hi : IsClosedImmersion B S hS i.hom := X.property.2
+  have hi : IsClosedImmersion B S hS i.hom := X.2.2
   let adj := modulePullbackAdjunction B S hS i
   have hmap := isIso_modulePullback_map_idealSheafMap_of_isIso_conormalMap B S hS g X Y f hsq h
   have hunitN : Epi (adj.unit.app ((modulePullback B S hS g).obj
@@ -199,24 +196,24 @@ theorem definingIdealSheaf_le_preimage_of_epi_idealSheafMap
   have h4 : (SheafOfModules.unit (structureRingSheaf B S hS X')).val.map k.op a =
       ((idealSheafMap B S hS (preimageSubspace B S hS g Y) Y g
         (preimageProjection B S hS g Y) (conormalEtaleRestrictionSquare B S hS g Y)).val.app
-          (op W) t).val :=
+          (op W) t).1 :=
     h3.symm.trans e
-  change (SheafOfModules.unit (structureRingSheaf B S hS X')).val.map k.op a ∈
+  show (SheafOfModules.unit (structureRingSheaf B S hS X')).val.map k.op a ∈
     definingIdealAt B S hS X' (preimageSubspace B S hS g Y) (op W)
   rw [h4]
   exact ((idealSheafMap B S hS (preimageSubspace B S hS g Y) Y g
     (preimageProjection B S hS g Y) (conormalEtaleRestrictionSquare B S hS g Y)).val.app
-      (op W) t).property
+      (op W) t).2
 
 include hsq in
 /-- A closed subspace `X ⊆ X'` mapping into `Y` along `g` lies in `g⁻¹(Y)`. -/
-theorem le_preimageSubspace_of_comm : X.val ≤ (preimageSubspace B S hS g Y).val := by
+theorem le_preimageSubspace_of_comm : X.1 ≤ (preimageSubspace B S hS g Y).1 := by
   intro T x hx
   have e := congrArg (fun m => m.hom.app T ⟨x, hx⟩) hsq
-  change g.hom.app T x ∈ Y.val.obj T
-  have e' : g.hom.app T x = (Y.val.ι.app T (f.hom.app T ⟨x, hx⟩)) := e
+  show g.hom.app T x ∈ Y.1.obj T
+  have e' : g.hom.app T x = (Y.1.ι.app T (f.hom.app T ⟨x, hx⟩)) := e
   rw [e']
-  exact (f.hom.app T ⟨x, hx⟩).property
+  exact (f.hom.app T ⟨x, hx⟩).2
 
 /-- **A cartesian square of closed subspaces is the fibre product square of the inverse image.**
 If the square of inclusions over `g` is cartesian, then `X = g⁻¹(Y)`: the range of a leg of a
@@ -228,9 +225,9 @@ theorem eq_preimageSubspace_of_isPullback
   have hp := AlgebraicSpaces.isPullback_hom B S hS h
   have hr := Subfunctor.range_eq_preimage_of_isPullback hp
   refine Subtype.ext ?_
-  change X.val = Y.val.preimage g.hom
-  have e1 : Subfunctor.range (subspaceInclusion B S hS X' X).hom = X.val := Subfunctor.range_ι X.val
-  have e2 : Subfunctor.range (subspaceInclusion B S hS Y' Y).hom = Y.val := Subfunctor.range_ι Y.val
+  show X.1 = Y.1.preimage g.hom
+  have e1 : Subfunctor.range (subspaceInclusion B S hS X' X).hom = X.1 := Subfunctor.range_ι X.1
+  have e2 : Subfunctor.range (subspaceInclusion B S hS Y' Y).hom = Y.1 := Subfunctor.range_ι Y.1
   rw [← e1, hr, e2]
 
 /-- **At the fibre product square, invertibility of the conormal map makes the map of ideal
@@ -241,15 +238,15 @@ of `i^* ⊣ i_*` at `g^*𝓘_Y` is an isomorphism (Stacks 08KS), as is the unit 
 naturality `φ` followed by an isomorphism is an isomorphism followed by `i_*i^*φ`, which is an
 isomorphism. -/
 theorem mono_idealSheafMap_of_isIso_conormalMap_preimage
-    (hY : IsFirstOrderThickening B S hS Y' Y.val)
-    (hX : IsFirstOrderThickening B S hS X' (preimageSubspace B S hS g Y).val)
+    (hY : IsFirstOrderThickening B S hS Y' Y.1)
+    (hX : IsFirstOrderThickening B S hS X' (preimageSubspace B S hS g Y).1)
     (h : IsIso (conormalMap B S hS (preimageSubspace B S hS g Y) Y g
       (preimageProjection B S hS g Y) (conormalEtaleRestrictionSquare B S hS g Y))) :
     Mono (idealSheafMap B S hS (preimageSubspace B S hS g Y) Y g
       (preimageProjection B S hS g Y) (conormalEtaleRestrictionSquare B S hS g Y)) := by
   let P := preimageSubspace B S hS g Y
   let i := subspaceInclusion B S hS X' P
-  have hi : IsClosedImmersion B S hS i.hom := P.property.2
+  have hi : IsClosedImmersion B S hS i.hom := P.2.2
   let adj := modulePullbackAdjunction B S hS i
   let ψ := idealSheafMap B S hS P Y g (preimageProjection B S hS g Y)
     (conormalEtaleRestrictionSquare B S hS g Y)
@@ -289,12 +286,12 @@ theorem mono_modulePullback_map_ι_of_isFlat (hg : IsFlat B S hS g.hom) :
 /-- At the fibre product square of `g⁻¹(Y)`, a morphism completing the square of inclusions is
 the projection: the inclusion of `Y` is a monomorphism. -/
 theorem eq_preimageProjection_of_comm
-    (f : (⟨(preimageSubspace B S hS g Y).val.toFunctor, (preimageSubspace B S hS g Y).property.1⟩ :
-      AlgebraicSpaces B S hS) ⟶ (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS))
+    (f : (⟨(preimageSubspace B S hS g Y).1.toFunctor, (preimageSubspace B S hS g Y).2.1⟩ :
+      AlgebraicSpaces B S hS) ⟶ (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS))
     (hsq : subspaceInclusion B S hS X' (preimageSubspace B S hS g Y) ≫ g =
       f ≫ subspaceInclusion B S hS Y' Y) :
     f = preimageProjection B S hS g Y := by
-  refine ObjectProperty.hom_ext _ ((cancel_mono Y.val.ι).1 ?_)
+  refine ObjectProperty.hom_ext _ ((cancel_mono Y.1.ι).1 ?_)
   exact (congrArg (fun m => m.hom) hsq).symm.trans
     (congrArg (fun m => m.hom) (conormalEtaleRestrictionSquare B S hS g Y))
 
@@ -339,7 +336,7 @@ Both flatness conditions are `AlgebraicGeometry.Space.IsFlat` of [Stacks Project
 (2) ⟹ (1), and so is the flatness of `f`. -/
 @[stacks 06BH]
 theorem isFlat_and_isPullback_iff_isIso_conormalMap
-    (hX : IsFirstOrderThickening B S hS X' X.val) (hY : IsFirstOrderThickening B S hS Y' Y.val)
+    (hX : IsFirstOrderThickening B S hS X' X.1) (hY : IsFirstOrderThickening B S hS Y' Y.1)
     (hf : IsFlat B S hS f.hom) :
     (IsFlat B S hS g.hom ∧
         IsPullback (subspaceInclusion B S hS X' X) f g (subspaceInclusion B S hS Y' Y)) ↔
@@ -348,11 +345,10 @@ theorem isFlat_and_isPullback_iff_isIso_conormalMap
   · obtain rfl := eq_preimageSubspace_of_isPullback B S hS g X Y f hpb
     obtain rfl := eq_preimageProjection_of_comm B S hS g Y f hsq
     refine isIso_conormalMap_of_isIso_idealSheafMap B S hS _ Y g _ hsq ?_
-    have hbal : Balanced (Modules.{u, u} B S hS X'.obj X'.property) := by
-      let habelian : Abelian (Modules.{u, u} B S hS X'.obj X'.property) :=
-        @SheafOfModules.instAbelian _ _ _ _ (smallEtaleRingedSite_hasSheafify B S hS X'.obj
-            X'.property)
-          (smallEtaleRingedSite_wEqualsLocallyBijective B S hS X'.obj X'.property)
+    have hbal : Balanced (Modules.{u, u} B S hS X'.1 X'.2) := by
+      let habelian : Abelian (Modules.{u, u} B S hS X'.1 X'.2) :=
+        @SheafOfModules.instAbelian _ _ _ _ (smallEtaleRingedSite_hasSheafify B S hS X'.1 X'.2)
+          (smallEtaleRingedSite_wEqualsLocallyBijective B S hS X'.1 X'.2)
       exact Stacks.SheafOfModules.ImageSubsheaf.balanced_of_abelian
     exact @isIso_of_mono_of_epi _ _ hbal _ _ _
       ((mono_idealSheafMap_preimage_iff B S hS g Y).2

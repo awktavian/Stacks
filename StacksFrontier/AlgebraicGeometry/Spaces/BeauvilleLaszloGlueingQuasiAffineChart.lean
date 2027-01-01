@@ -92,13 +92,12 @@ theorem isSeparated_toScheme_obj_pullback {B : BigFppfSite.{u}} {S S' : Scheme.{
   have hpb := AlgebraicGeometry.BigFppfOver.isPullback_toScheme_pullback B S hS g V
   have h0 : IsSeparated (B.inclusion.map V.hom ≫ terminal.from _) := by
     rw [terminal.comp_from]
-    exact hV.isSeparated_terminal_from
+    exact hV.1
   have h1 : IsSeparated (B.inclusion.map V.hom) :=
     IsSeparated.of_comp (B.inclusion.map V.hom) (terminal.from _)
   have h2 : IsSeparated (B.inclusion.map (pullback.snd V.hom g)) :=
     MorphismProperty.of_isPullback hpb h1
-  have h4 : IsSeparated (terminal.from
-      (B.inclusion.obj (B.obj hS'))) := ‹S'.IsSeparated›.isSeparated_terminal_from
+  have h4 : IsSeparated (terminal.from (B.inclusion.obj (B.obj hS'))) := ‹S'.IsSeparated›.1
   have h3 : IsSeparated (B.inclusion.map (pullback.snd V.hom g) ≫
       terminal.from (B.inclusion.obj (B.obj hS'))) := inferInstance
   rw [terminal.comp_from] at h3
@@ -266,9 +265,9 @@ theorem exists_chart_data (Z : GlueingData B U' U X' hU' hU hX' gU gX')
   have : (TsU.obj TV).IsQuasiAffine := hTVqa
   have : (TsX.obj TY).IsQuasiAffine := hTYqa
   obtain ⟨n₁, T₁s, hT₁aff, hT₁c, p₁s, -, hp₁s⟩ :=
-    exists_contains_affine_pullback_iso_affineSpace B (TsU.obj TV) TV.left.property
+    exists_contains_affine_pullback_iso_affineSpace B (TsU.obj TV) TV.left.2
   obtain ⟨n', T's, hT'aff, hT'c, q's, -, hq's⟩ :=
-    exists_contains_affine_pullback_iso_affineSpace B (TsX.obj TY) TY.left.property
+    exists_contains_affine_pullback_iso_affineSpace B (TsX.obj TY) TY.left.2
   let T₁ : BigFppfOver B U hU := BigFppfOver.mk B U hU hT₁c (p₁s ≫ B.inclusion.map TV.hom)
   let T' : BigFppfOver B X' hX' := BigFppfOver.mk B X' hX' hT'c (q's ≫ B.inclusion.map TY.hom)
   let p₁ : T₁ ⟶ TV := BigFppfOver.homOfCompEq B U hU (T := T₁) (W := TV) p₁s rfl
@@ -293,10 +292,10 @@ theorem exists_chart_data (Z : GlueingData B U' U X' hU' hU hX' gU gX')
     BigFppfOver.isAffine_toScheme_obj_pullback B U U' hU hU' gU hgU T₁ hT₁
   have hR : IsAffine (TsM.obj ((Over.pullback gX').obj T')) :=
     BigFppfOver.isAffine_toScheme_obj_pullback B X' U' hX' hU' gX' hgX' T' hT'
-  obtain ⟨chain, hchain⟩ := BigFppfOver.exists_affineSpace_chain B gU gX' ψ p₁ q' hL hR
+  obtain ⟨chain, hchain⟩ := BigFppfOver.exists_affineSpace_chain B gU gX' ψ p₁ q' hT₁ hT' hL hR
     hp₁b hq'b
-  let k := BigFppfOver.affineSpaceProj B U hU n' T₁ ≫ p₁
-  let k' := BigFppfOver.affineSpaceProj B X' hX' n₁ T' ≫ q'
+  let k := BigFppfOver.affineSpaceProj B U hU n' T₁ hT₁ ≫ p₁
+  let k' := BigFppfOver.affineSpaceProj B X' hX' n₁ T' hT' ≫ q'
   have hk : TsU.map k = (𝔸(ULift.{u} (Fin n'); TsU.obj T₁) ↘ TsU.obj T₁) ≫ p₁s := by
     rw [Functor.map_comp, hp₁]
     rfl
@@ -339,7 +338,7 @@ theorem exists_affineGlueable_chart (hglue : _root_.BeauvilleLaszlo.IsGlueingPai
       (canGU g f B hU' hU) (canGX' g f B hU' hX') Z) :
     ∃ (T : AlgebraicSpaces B (Spec (.of R)) hX)
       (q : (canonicalGlueingFunctorSpec g f B hU' hU hX' hX hcomm).functor.obj T ⟶ Z),
-      AlgebraicGeometry.Space.IsAffineSpace B (Spec (.of R)) hX T.obj ∧
+      AlgebraicGeometry.Space.IsAffineSpace B (Spec (.of R)) hX T.1 ∧
         AlgebraicGeometry.Space.IsGlueableAlgebraicSpace g f B hX T ∧
           IsSeparatedAffineChart ((overU B _ _ _ hU' hU hX' _ _).map q) ∧
             IsSeparatedAffineChart ((overU' B _ _ _ hU' hU hX' _ _).map q) ∧

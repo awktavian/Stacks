@@ -50,16 +50,6 @@ namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
-without this shortcut). -/
-private instance hasPullbacks_presheaf_relativeAmpleStagePullback :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-private instance (priority := high) hasPullback_presheaf_relativeAmpleStagePullback
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- **Ampleness over the preimage of an open subspace of a stage.** Let `b ≫ fᵢ = f' ≫ a` be a
 commutative square of algebraic spaces, `Z` a base change of `fᵢ` along `a`, and suppose that the
 induced morphism `X' ⟶ Z` is affine. If the invertible `𝒪_{Xᵢ}`-module `Lᵢ` is ample over a
@@ -69,12 +59,12 @@ theorem isRelativelyAmpleOver_preimage_of_isAffineHom_lift
     {X' Y' Xᵢ Yᵢ Z : AlgebraicSpaces B S hS} {f' : X' ⟶ Y'} {fᵢ : Xᵢ ⟶ Yᵢ} {a : Y' ⟶ Yᵢ}
     {b : X' ⟶ Xᵢ} (hw : b ≫ fᵢ = f' ≫ a) {pZ : Z ⟶ Xᵢ} {fZ : Z ⟶ Y'}
     (hZ : IsPullback pZ fZ fᵢ a) (haff : IsAffineHom B S hS (hZ.lift b f' hw).hom)
-    (Lᵢ : Modules.{u, u} B S hS Xᵢ.obj Xᵢ.property)
-    (hLᵢ : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Xᵢ.obj)
+    (Lᵢ : Modules.{u, u} B S hS Xᵢ.1 Xᵢ.2)
+    (hLᵢ : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Xᵢ.1)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Xᵢ.obj Xᵢ.property).O)).property Lᵢ)
-    {L' : Modules.{u, u} B S hS X'.obj X'.property} (e : L' ≅ (modulePullback B S hS b).obj Lᵢ)
-    {Vᵢ : Subfunctor Yᵢ.obj} (hamp : IsRelativelyAmpleOver fᵢ Lᵢ Vᵢ) :
+        (smallEtaleRingedSite B S hS Xᵢ.1 Xᵢ.2).O)).property Lᵢ)
+    {L' : Modules.{u, u} B S hS X'.1 X'.2} (e : L' ≅ (modulePullback B S hS b).obj Lᵢ)
+    {Vᵢ : Subfunctor Yᵢ.1} (hamp : IsRelativelyAmpleOver fᵢ Lᵢ Vᵢ) :
     IsRelativelyAmpleOver f' L' (Vᵢ.preimage a.hom) := by
   rintro X'' Y'' g p f'' hsq ⟨l, hl⟩
   let c : X' ⟶ Z := hZ.lift b f' hw
@@ -99,9 +89,9 @@ theorem isRelativelyAmpleOver_preimage_of_isAffineHom_lift
   have hhaff : IsAffineHom B S hS h.hom :=
     isAffineHom_of_isPullback' B S hS (AlgebraicSpaces.isPullback_hom B S hS hsqh) haff
   -- Stacks 0892 for algebraic spaces
-  have hLZ : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Z''.obj)
+  have hLZ : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Z''.1)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Z''.obj Z''.property).O)).property
+        (smallEtaleRingedSite B S hS Z''.1 Z''.2).O)).property
       ((modulePullback B S hS (pZ'' ≫ pZ)).obj Lᵢ) :=
     Stacks.SheafOfModules.isInvertible_pullbackModules_obj
       (f := smallEtaleRingedToposModulesHom B S hS (pZ'' ≫ pZ)) (L := Lᵢ) (hL := hLᵢ)
@@ -124,7 +114,7 @@ theorem isAffineHom_lift_of_isAffineHom
   have hpZ : IsAffineHom B S hS pZ.hom :=
     isAffineHom_of_isPullback' B S hS (AlgebraicSpaces.isPullback_hom B S hS hZ.flip) ha
   refine isAffineHom_of_isAffineHom_comp_of_isSeparated B S hS _ pZ.hom ?_
-    (isSeparated_of_isAffineHom B S hS pZ.hom Z.property Xᵢ.property hpZ)
+    (isSeparated_of_isAffineHom B S hS pZ.hom Z.2 Xᵢ.2 hpZ)
   have h : (hZ.lift b f' hw).hom ≫ pZ.hom = b.hom :=
     congrArg (fun k => k.hom) (hZ.lift_fst b f' hw)
   rw [h]; exact hb

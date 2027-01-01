@@ -159,19 +159,19 @@ the generic point of an irreducible component of the closed subscheme cut out by
 closure, then the multiplicity of the component is one. -/
 theorem componentMultiplicity_eq_one_of_stalk_eq_localIdealAt {X : Scheme.{u}}
     (I : X.IdealSheafData) (ξ : genericPoints I.subscheme) {t : X}
-    (ht : t ∈ closure ({I.subschemeι ξ.val} : Set X))
-    (h : IdealSheafData.stalk I t = localIdealAt (I.subschemeι ξ.val) t) :
+    (ht : t ∈ closure ({I.subschemeι ξ.1} : Set X))
+    (h : IdealSheafData.stalk I t = localIdealAt (I.subschemeι ξ.1) t) :
     Stacks.Chow.componentMultiplicity I.subschemeι ξ = 1 := by
-  have hyt : I.subschemeι ξ.val ⤳ t := specializes_iff_mem_closure.mpr ht
-  have hstalk : IdealSheafData.stalk I (I.subschemeι ξ.val) =
-      IsLocalRing.maximalIdeal (X.presheaf.stalk (I.subschemeι ξ.val)) := by
+  have hyt : I.subschemeι ξ.1 ⤳ t := specializes_iff_mem_closure.mpr ht
+  have hstalk : IdealSheafData.stalk I (I.subschemeι ξ.1) =
+      IsLocalRing.maximalIdeal (X.presheaf.stalk (I.subschemeι ξ.1)) := by
     rw [Stacks.Chow.idealStalk_eq_map_stalkSpecializes I hyt, h, localIdealAt,
       ← Stacks.Chow.idealStalk_eq_map_stalkSpecializes _ hyt]
     exact localIdealAt_self _
   rw [componentMultiplicity_subschemeι_eq_toNat_length_quotient_stalk, hstalk]
-  have hs : IsSimpleModule (X.presheaf.stalk (I.subschemeι ξ.val))
-      (X.presheaf.stalk (I.subschemeι ξ.val) ⧸
-        IsLocalRing.maximalIdeal (X.presheaf.stalk (I.subschemeι ξ.val))) :=
+  have hs : IsSimpleModule (X.presheaf.stalk (I.subschemeι ξ.1))
+      (X.presheaf.stalk (I.subschemeι ξ.1) ⧸
+        IsLocalRing.maximalIdeal (X.presheaf.stalk (I.subschemeι ξ.1))) :=
     isSimpleModule_iff_isCoatom.mpr (IsLocalRing.maximalIdeal.isMaximal _).out
   rw [Module.length_eq_one_iff.mpr hs]
   rfl
@@ -215,8 +215,8 @@ the subscheme, of relative dimension `n`. -/
 private theorem exists_genericPoint_of_cycleAssociatedToClosedSubscheme_ne_zero (k : Type u)
     [Field k] {X : Scheme.{u}} (sX : X ⟶ (fieldChowSituation k).S) [IsVariety k sX]
     (I : X.IdealSheafData) (n : ℕ) {y : X}
-    (hy : (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sX I.subschemeι n).val y ≠ 0) :
-    ∃ ξ : genericPoints I.subscheme, I.subschemeι ξ.val = y ∧
+    (hy : (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sX I.subschemeι n).1 y ≠ 0) :
+    ∃ ξ : genericPoints I.subscheme, I.subschemeι ξ.1 = y ∧
       relativeDimension (fieldChowSituation k).dimensionFunction sX y = n :=
   by_contra fun hne => hy (cycleAssociatedToClosedSubscheme_apply_eq_zero
     (fieldChowSituation k) sX _ _ y hne)
@@ -226,14 +226,14 @@ lies in the support of the subscheme. -/
 private theorem topologicalKrullDim_closure_eq_and_mem_support_of_cycle_ne_zero (k : Type u)
     [Field k] {X : Scheme.{u}} (sX : X ⟶ (fieldChowSituation k).S) [IsVariety k sX]
     (I : X.IdealSheafData) (n : ℕ) {y : X}
-    (hy : (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sX I.subschemeι n).val y ≠ 0) :
+    (hy : (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sX I.subschemeι n).1 y ≠ 0) :
     topologicalKrullDim (closure ({y} : Set X)) = n ∧ y ∈ I.support := by
   obtain ⟨ξ, rfl, hrel⟩ := exists_genericPoint_of_cycleAssociatedToClosedSubscheme_ne_zero k sX
     I n hy
   refine ⟨?_, ?_⟩
   · rw [Stacks.Chow.topologicalKrullDim_closure_singleton_eq k sX, hrel]
     simp
-  · change I.subschemeι ξ.val ∈ (I.support : Set X)
+  · show I.subschemeι ξ.1 ∈ (I.support : Set X)
     rw [← Scheme.IdealSheafData.range_subschemeι]
     exact Set.mem_range_self _
 
@@ -242,9 +242,9 @@ cycle of `I` has coefficient one at `y`. -/
 private theorem cycleAssociatedToClosedSubscheme_apply_eq_one_of_stalk_eq (k : Type u) [Field k]
     {X : Scheme.{u}} (sX : X ⟶ (fieldChowSituation k).S) [IsVariety k sX] (I : X.IdealSheafData)
     (n : ℕ) {y t : X}
-    (hy : (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sX I.subschemeι n).val y ≠ 0)
+    (hy : (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sX I.subschemeι n).1 y ≠ 0)
     (ht : t ∈ closure ({y} : Set X)) (h : IdealSheafData.stalk I t = localIdealAt y t) :
-    (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sX I.subschemeι n).val y = 1 := by
+    (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sX I.subschemeι n).1 y = 1 := by
   obtain ⟨ξ, rfl, hrel⟩ := exists_genericPoint_of_cycleAssociatedToClosedSubscheme_ne_zero k sX
     I n hy
   rw [cycleAssociatedToClosedSubscheme_apply (fieldChowSituation k) sX _ _ ξ hrel]
@@ -256,7 +256,7 @@ subscheme `I` of dimension at most `r`. Then `I_t ≤ 𝓘_{y, t}`, `dim 𝒪_{X
 private theorem stalk_le_localIdealAt_and_ringKrullDim_quotient_eq (k : Type u) [Field k]
     {X : Scheme.{u}} (sX : X ⟶ (fieldChowSituation k).S) [IsVariety k sX] (I : X.IdealSheafData)
     (r e : ℕ) (hI : topologicalKrullDim I.subscheme ≤ r) {y t : X}
-    (hy : (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sX I.subschemeι r).val y ≠ 0)
+    (hy : (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sX I.subschemeι r).1 y ≠ 0)
     (hty : t ∈ closure ({y} : Set X)) (hT : topologicalKrullDim (closure ({t} : Set X)) = e) :
     IdealSheafData.stalk I t ≤ localIdealAt y t ∧
       ringKrullDim (X.presheaf.stalk t ⧸ localIdealAt y t) = ((r - e : ℕ) : WithBot ℕ∞) ∧
@@ -298,46 +298,46 @@ theorem torFormulaCycleIntersectionProduct_cycleAssociatedToClosedSubscheme_appl
     (hZ : topologicalKrullDim IZ.subscheme ≤ s)
     (hprop : AlgebraicCycle.IntersectProperly
       (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sX
-        IY.subschemeι r).val
+        IY.subschemeι r).1
       (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sX
-        IZ.subschemeι s).val)
+        IZ.subschemeι s).1)
     {y₀ z₀ t : X}
     (hy₀ : (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sX
-      IY.subschemeι r).val y₀ ≠ 0)
+      IY.subschemeι r).1 y₀ ≠ 0)
     (hz₀ : (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sX
-      IZ.subschemeι s).val z₀ ≠ 0)
+      IZ.subschemeι s).1 z₀ ≠ 0)
     (ht : t ∈ closure ({y₀} : Set X) ∩ closure ({z₀} : Set X))
     (hmult : Module.length (X.presheaf.stalk t)
       (X.presheaf.stalk t ⧸ IdealSheafData.stalk (IY ⊔ IZ) t) = 1) :
     haveI : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian sX
     torFormulaCycleIntersectionProduct (fieldChowSituation k) sX hX ((r + s : ℤ) - d)
         (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sX
-          IY.subschemeι r).val
+          IY.subschemeι r).1
         (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sX
-          IZ.subschemeι s).val t = 1 ∧
+          IZ.subschemeι s).1 t = 1 ∧
       (∀ ζ : IY.subscheme, IY.subschemeι ζ = t →
         IsRegularLocalRing (IY.subscheme.presheaf.stalk ζ)) ∧
       (∀ ζ : IZ.subscheme, IZ.subschemeι ζ = t →
         IsRegularLocalRing (IZ.subscheme.presheaf.stalk ζ)) ∧
       (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sX
-        IY.subschemeι r).val y₀ = 1 ∧
+        IY.subschemeι r).1 y₀ = 1 ∧
       (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sX
-        IZ.subschemeι s).val z₀ = 1 ∧
+        IZ.subschemeι s).1 z₀ = 1 ∧
       (∀ y, (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sX
-        IY.subschemeι r).val y ≠ 0 → t ∈ closure ({y} : Set X) → y = y₀) ∧
+        IY.subschemeι r).1 y ≠ 0 → t ∈ closure ({y} : Set X) → y = y₀) ∧
       (∀ z, (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sX
-        IZ.subschemeι s).val z ≠ 0 → t ∈ closure ({z} : Set X) → z = z₀) := by
+        IZ.subschemeι s).1 z ≠ 0 → t ∈ closure ({z} : Set X) → z = z₀) := by
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian sX
   have : IsRegularLocalRing (X.presheaf.stalk t) :=
     AlgebraicGeometry.IsRegular.isRegularLocalRing_stalk hX t
-  set α := (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sX IY.subschemeι r).val with hα
-  set β := (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sX IZ.subschemeι s).val with hβ
+  set α := (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sX IY.subschemeι r).1 with hα
+  set β := (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sX IZ.subschemeι s).1 with hβ
   set e := (relativeDimension (fieldChowSituation k).dimensionFunction sX t).toNat with he
   have hT : topologicalKrullDim (closure ({t} : Set X)) = e :=
     Stacks.Chow.topologicalKrullDim_closure_singleton_eq k sX t
   have hrelt : relativeDimension (fieldChowSituation k).dimensionFunction sX t = e := by
     have hnn : 0 ≤ relativeDimension (fieldChowSituation k).dimensionFunction sX t := by
-      change 0 ≤ (fieldChowSituation k).dimensionFunction (sX.base t) + _
+      show 0 ≤ (fieldChowSituation k).dimensionFunction (sX.base t) + _
       rw [Stacks.Chow.fieldChowSituation_dimensionFunction]
       positivity
     rw [he, Int.toNat_of_nonneg hnn]

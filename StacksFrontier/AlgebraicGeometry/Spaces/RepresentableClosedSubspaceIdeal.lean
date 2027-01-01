@@ -98,7 +98,7 @@ theorem ker_le_of_mem_range_yoneda_map {R V : BigFppfOver B S hS} (j : R ⟶ V)
     ((BigFppfOver.toScheme B S hS).map j).ker ≤
       ((BigFppfOver.toScheme B S hS).map k).ker := by
   obtain ⟨ψ, rfl⟩ := hk
-  change ((BigFppfOver.toScheme B S hS).map j).ker ≤
+  show ((BigFppfOver.toScheme B S hS).map j).ker ≤
       ((BigFppfOver.toScheme B S hS).map (ψ ≫ j)).ker
   rw [Functor.map_comp]
   exact Scheme.Hom.le_ker_comp _ _
@@ -200,7 +200,7 @@ theorem schemeTheoreticUnion_eq_range_yoneda_map {R₁ R₂ R₃ V : BigFppfOver
     (schemeTheoreticUnion B S hS (yoneda.obj V) (isAlgebraicSpace_yoneda B S hS V)
         ⟨Subfunctor.range (yoneda.map j₁), isClosedSubspace_range_yoneda_map B S hS j₁ hj₁⟩
         ⟨Subfunctor.range (yoneda.map j₂),
-          isClosedSubspace_range_yoneda_map B S hS j₂ hj₂⟩).val =
+          isClosedSubspace_range_yoneda_map B S hS j₂ hj₂⟩).1 =
       Subfunctor.range (yoneda.map j₃) := by
   have hmem₁ : Subfunctor.range (yoneda.map j₁) ≤ Subfunctor.range (yoneda.map j₃) :=
     (range_yoneda_map_le_iff_ker_le B S hS j₃ j₁ hj₃).2 (hker ▸ inf_le_left)

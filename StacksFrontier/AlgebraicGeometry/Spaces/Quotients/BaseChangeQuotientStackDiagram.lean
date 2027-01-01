@@ -5,7 +5,6 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.Quotient.Functor
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.QuotientStackProjection
 public import StacksFrontier.AlgebraicGeometry.Spaces.Quotients.GroupoidBaseChange
 public import StacksFrontier.AlgebraicGeometry.Stacks.PresheafFibredCategoryStack
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # The diagram of quotient stacks attached to an invariant base change

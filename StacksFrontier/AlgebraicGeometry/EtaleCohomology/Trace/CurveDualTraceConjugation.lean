@@ -70,23 +70,23 @@ variable (B : BigEtaleSite.{u}) (U : B.Scheme) (ℓ : ℕ)
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B U.obj U.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B U.1 U.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [IsNoetherian U.obj] [Fact ℓ.Prime] [ConnectedSpace U.obj] [IsAffine U.obj]
-  (k : Type u) [Field k] [Fintype k] (f : U.obj ⟶ Spec (.of k))
+  [IsNoetherian U.1] [Fact ℓ.Prime] [ConnectedSpace U.1] [IsAffine U.1]
+  (k : Type u) [Field k] [Fintype k] (f : U.1 ⟶ Spec (.of k))
   [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] [SmoothOfRelativeDimension 1 f]
   (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [Algebra k kbar]
   [IsAlgClosure k kbar]
   [ConnectedSpace ↥(Limits.pullback f (Spec.map (CommRingCat.ofHom (algebraMap k kbar))))]
   (p n : ℕ) [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ n) (hℓp : ℓ ≠ p)
-  (x : GeometricPoint U.obj)
+  (x : GeometricPoint U.1)
   (E : Type) [Field E] [Algebra ℚ_[ℓ] E] [FiniteDimensional ℚ_[ℓ] E] {d : ℕ}
-  (b : Module.Basis (Fin d) ℚ_[ℓ] E) {m : ℕ} (σ : EtaleFundamentalGroup U.obj x →* GL (Fin m) E)
+  (b : Module.Basis (Fin d) ℚ_[ℓ] E) {m : ℕ} (σ : EtaleFundamentalGroup U.1 x →* GL (Fin m) E)
   (hσ : Continuous (restrictScalarsRep b σ)) (ι' : E →+* ℂ) (β : ℤ)
 
 include hℓp in
@@ -96,9 +96,9 @@ then for every nonzero root `w` (along `ι'`) of the characteristic polynomial o
 Frobenius on `H¹_c(U_k̄, ℱ_{σ^∨} ⊗ ℚ_ℓ)`, `q ^ β · w̄` is a root of the one on
 `H¹_c(U_k̄, ℱ_σ ⊗ ℚ_ℓ)`. -/
 public theorem isRoot_zpow_mul_conj_of_curve
-    (hpure : ∀ (y : closedPoints U.obj) (z : ℂ),
+    (hpure : ∀ (y : closedPoints U.1) (z : ℂ),
       ((σ (geometricFrobeniusFamily f x y)).val.charpoly.map ι').IsRoot z →
-        ‖z‖ = ((p ^ n : ℕ) : ℝ) ^ (((residueDegree f y.val : ℤ) * β : ℝ) / 2))
+        ‖z‖ = ((p ^ n : ℕ) : ℝ) ^ (((residueDegree f y.1 : ℤ) * β : ℝ) / 2))
     (h₂ : Subsingleton (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B U ℓ f j kbar
       (restrictScalarsRepCoefficientSheaf B U x b σ hσ).toLAdicSheaf 2))
     (h₂' : Subsingleton (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B U ℓ f j kbar
@@ -135,8 +135,8 @@ public theorem isRoot_zpow_mul_conj_of_curve
           (((p ^ n : ℕ) : ℂ) ^ β * starRingEnd ℂ w) := by
   intros w hw0 hw
   have : IsAlgClosed kbar := IsAlgClosure.isAlgClosed k
-  have : Nonempty U.obj := ConnectedSpace.toNonempty
-  have : ∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
+  have : Nonempty U.1 := ConnectedSpace.toNonempty
+  have : ∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1)))) := fun n T =>
     AlgebraicGeometry.hasWeakSheafify_smallEtale_of_scheme B _ T
   have hσ' := continuous_restrictScalarsRep_contragredient b hσ
@@ -147,15 +147,15 @@ public theorem isRoot_zpow_mul_conj_of_curve
   have hcconj : starRingEnd ℂ c = c := by
     rw [hc_def, map_inv₀, map_zpow₀, map_natCast]
   -- the point sums of `σ` and `σ^∨`
-  set S : (EtaleFundamentalGroup U.obj x →* GL (Fin m) E) → ℕ → E := fun τ N =>
-    ∑ᶠ (y : closedPoints U.obj) (_ : residueDegree f y.val ∣ N), (residueDegree f y.val : E) *
-      (((τ (geometricFrobeniusFamily f x y)).val) ^ (N / residueDegree f y.val)).trace with hS_def
+  set S : (EtaleFundamentalGroup U.1 x →* GL (Fin m) E) → ℕ → E := fun τ N =>
+    ∑ᶠ (y : closedPoints U.1) (_ : residueDegree f y.1 ∣ N), (residueDegree f y.1 : E) *
+      (((τ (geometricFrobeniusFamily f x y)).val) ^ (N / residueDegree f y.1)).trace with hS_def
   have hSconj : ∀ N : ℕ, ι' (S (contragredient σ) N) = c ^ N * starRingEnd ℂ (ι' (S σ N)) := by
     intro N
     refine map_finsum_mem_eq_mul_conj ι' (pow_ne_zero _ hc0) _ _
-      {y : closedPoints U.obj | residueDegree f y.val ∣ N} fun y hy => ?_
+      {y : closedPoints U.1 | residueDegree f y.1 ∣ N} fun y hy => ?_
     set g := σ (geometricFrobeniusFamily f x y) with hg
-    set dg := residueDegree f y.val with hdg
+    set dg := residueDegree f y.1 with hdg
     have hval : ((contragredient σ (geometricFrobeniusFamily f x y) : GL (Fin m) E) :
         Matrix (Fin m) (Fin m) E) = ((g : Matrix (Fin m) (Fin m) E)⁻¹)ᵀ := by
       rw [contragredient_val, Matrix.coe_units_inv]
@@ -178,14 +178,14 @@ public theorem isRoot_zpow_mul_conj_of_curve
         congr 1
         push_cast
         ring
-    change ι' ((dg : E) * (((contragredient σ (geometricFrobeniusFamily f x y) : GL (Fin m) E) :
+    show ι' ((dg : E) * (((contragredient σ (geometricFrobeniusFamily f x y) : GL (Fin m) E) :
         Matrix (Fin m) (Fin m) E) ^ (N / dg)).trace) =
       c ^ N * starRingEnd ℂ (ι' ((dg : E) * ((g : Matrix (Fin m) (Fin m) E) ^ (N / dg)).trace))
     rw [hval, map_mul, map_mul, map_natCast, map_mul, map_natCast,
       map_trace_inv_transpose_pow_of_norm_sq ι' g.isUnit hQ, hQc, hc_def, inv_pow]
     ring
   -- the trace formula with `H⁰_c = H²_c = 0`
-  have hkey : ∀ (τ : EtaleFundamentalGroup U.obj x →* GL (Fin m) E)
+  have hkey : ∀ (τ : EtaleFundamentalGroup U.1 x →* GL (Fin m) E)
       (hτ : Continuous (restrictScalarsRep b τ)),
       Subsingleton (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B U ℓ f j kbar
         (restrictScalarsRepCoefficientSheaf B U x b τ hτ).toLAdicSheaf 2) →

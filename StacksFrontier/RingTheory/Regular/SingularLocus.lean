@@ -214,7 +214,7 @@ public theorem isJ1_iff_zeroLocus_inter_regularLocus_contains_nonempty_open
                 {x | IsRegularLocalRing (Localization.AtPrime x.asIdeal)} := by
   let E : Set (PrimeSpectrum R) :=
     {x | IsRegularLocalRing (Localization.AtPrime x.asIdeal)}
-  change IsOpen E ↔ _
+  show IsOpen E ↔ _
   constructor
   · intro hE p hp
     exact ⟨E, hE, ⟨p, hp, (PrimeSpectrum.mem_zeroLocus _ _).mpr le_rfl⟩,
@@ -227,9 +227,9 @@ public theorem isJ1_iff_zeroLocus_inter_regularLocus_contains_nonempty_open
     · right
       let p : PrimeSpectrum R := ⟨PrimeSpectrum.vanishingIdeal Y,
         PrimeSpectrum.isIrreducible_iff_vanishingIdeal_isPrime.mp hYirr⟩
-      let : p.asIdeal.IsPrime := p.isPrime
+      let : p.asIdeal.IsPrime := p.2
       have hY : Y = PrimeSpectrum.zeroLocus p.asIdeal := by
-        change Y = PrimeSpectrum.zeroLocus (PrimeSpectrum.vanishingIdeal Y)
+        show Y = PrimeSpectrum.zeroLocus (PrimeSpectrum.vanishingIdeal Y)
         rw [PrimeSpectrum.zeroLocus_vanishingIdeal_eq_closure, hYclosed.closure_eq]
       obtain ⟨q, hqE, hqY⟩ := hEY
       have hpq : p.asIdeal ≤ q.asIdeal := (PrimeSpectrum.mem_zeroLocus _ _).1 (hY ▸ hqY)
@@ -258,7 +258,7 @@ private theorem height_map_quotient_add_height_le' {B : Type*} [CommRing B]
   rw [PrimeSpectrum.height_eq_orderHeight ⟨F, hFp⟩,
     PrimeSpectrum.height_eq_orderHeight ⟨n, inferInstance⟩,
     PrimeSpectrum.height_eq_orderHeight ⟨Qt, inferInstance⟩]
-  change Order.height (⟨F, hFp⟩ : PrimeSpectrum (B ⧸ n))
+  show Order.height (⟨F, hFp⟩ : PrimeSpectrum (B ⧸ n))
       + Order.height (⟨n, inferInstance⟩ : PrimeSpectrum B)
       ≤ Order.height (⟨Qt, inferInstance⟩ : PrimeSpectrum B)
   set Qpt : PrimeSpectrum B := ⟨Qt, inferInstance⟩ with hQpt
@@ -269,7 +269,7 @@ private theorem height_map_quotient_add_height_le' {B : Type*} [CommRing B]
   have hφmono : StrictMono φ := fun a b hab => g.lt_iff_lt.mpr hab
   have hφF : φ Fpt = Qpt := by
     apply PrimeSpectrum.ext
-    change (Ideal.comap (Ideal.Quotient.mk n) F) = Qt
+    show (Ideal.comap (Ideal.Quotient.mk n) F) = Qt
     rw [hF, Ideal.comap_map_of_surjective' _ Ideal.Quotient.mk_surjective, Ideal.mk_ker]
     exact sup_eq_left.mpr hnle
   have : Nonempty (LTSeries (PrimeSpectrum (B ⧸ n))) := ⟨RelSeries.singleton _ Fpt⟩
@@ -655,7 +655,7 @@ public theorem isJ0_of_injective_finiteType
       fun _ => IsRegularRing.isRegularLocalRing_localization _
   let : Nontrivial T := (IsLocalization.injective T (M :=
       Algebra.algebraMapSubmonoid Sg (Submonoid.powers f)) (by
-    change Submonoid.map (algebraMap R Sg) (Submonoid.powers f) ≤ nonZeroDivisors Sg
+    show Submonoid.map (algebraMap R Sg) (Submonoid.powers f) ≤ nonZeroDivisors Sg
     rintro _ ⟨x, hx, rfl⟩
     rw [mem_nonZeroDivisors_iff_ne_zero]
     exact (map_ne_zero_iff _ hRinj).mpr
@@ -736,13 +736,13 @@ public theorem isJ0_of_finiteType_injective_of_isSeparable_fractionRing
       letI : FaithfulSMul R S := (faithfulSMul_iff_algebraMap_injective R S).mpr hRS
       letI : Algebra (FractionRing R) (FractionRing S) :=
         FractionRing.liftAlgebra R (FractionRing S)
-      Algebra.IsTranscendentalSeparable (FractionRing R) (FractionRing S)) :
+      Algebra.IsSeparableExtension (FractionRing R) (FractionRing S)) :
     IsJ0 S := by
   let : FaithfulSMul R S := (faithfulSMul_iff_algebraMap_injective R S).mpr hRS
   let : Algebra (FractionRing R) (FractionRing S) :=
     FractionRing.liftAlgebra R (FractionRing S)
   have hsm : Algebra.IsSmoothAt R (⊥ : Ideal S) :=
-    (Algebra.isSmoothAt_bot_iff_isTranscendentalSeparable R S (FractionRing R)
+    (Algebra.isSmoothAt_bot_iff_isSeparableExtension R S (FractionRing R)
       (FractionRing S)).mpr hsep
   obtain ⟨f, hf, hRf⟩ := exists_regular_localizationAway R hR
   have : Algebra.FinitePresentation R S :=
@@ -764,7 +764,7 @@ public theorem isJ0_of_finiteType_injective_of_isSeparable_fractionRing
   let : Algebra Rf T :=
     (IsLocalization.Away.map Rf T (algebraMap R Sg) f).toAlgebra
   have : IsScalarTower R Rf T := IsScalarTower.of_algebraMap_eq' (by
-    change (algebraMap Sg T).comp (algebraMap R Sg) =
+    show (algebraMap Sg T).comp (algebraMap R Sg) =
       (IsLocalization.Away.map Rf T (algebraMap R Sg) f).comp (algebraMap R Rf)
     exact (IsLocalization.map_comp _).symm)
   have : Algebra.FormallySmooth R T := Algebra.FormallySmooth.comp R Sg T
@@ -824,8 +824,8 @@ public theorem Algebra.exists_finite_subalgebra_isFractionRing
       rw [IsScalarTower.algebraMap_apply A K L]
       exact (map_ne_zero_iff _ (algebraMap K L).injective).mpr
         ((map_ne_zero_iff _ (IsFractionRing.injective A K)).mpr
-          (nonZeroDivisors.ne_zero t.property))
-    change z = ((t : A) • z) / algebraMap A L t
+          (nonZeroDivisors.ne_zero t.2))
+    show z = ((t : A) • z) / algebraMap A L t
     rw [Algebra.smul_def]
     exact (mul_div_cancel_left₀ z ht0).symm
   exact ⟨B, hfin, hfrac⟩
@@ -855,7 +855,7 @@ private theorem exists_finite_subalgebra_residueField
   obtain ⟨B, hBfin, hBfrac⟩ :=
     Algebra.exists_finite_subalgebra_isFractionRing A K L
   refine ⟨B.restrictScalars R, ?_, hBfrac⟩
-  change Module.Finite R B
+  show Module.Finite R B
   exact Module.Finite.trans A B
 
 /-- The tensor-product image of two domain models has the compositum as its
@@ -890,7 +890,9 @@ private theorem isFractionRing_range_productMap
         Algebra.TensorProduct.productMap gL gK t =
           algebraMap T E a / algebraMap T E b := by
     intro t
-    induction t using TensorProduct.inductionOn with
+    induction t using TensorProduct.induction_on with
+    | zero =>
+        exact ⟨0, 1, by simp, by simp⟩
     | tmul l x =>
         obtain ⟨bn, bd, hbd, hl⟩ := IsFractionRing.div_surjective B l
         obtain ⟨an, ad, had, hx⟩ := IsFractionRing.div_surjective A x
@@ -918,13 +920,13 @@ private theorem isFractionRing_range_productMap
 
 /-- Separability of the induced fraction-field extension can be checked in any
 compatible models of the two fraction fields. -/
-private theorem isTranscendentalSeparable_fractionRing_of_isFractionRing
+private theorem isSeparableExtension_fractionRing_of_isFractionRing
     (A B : Type u) [CommRing A] [CommRing B] [IsDomain A] [IsDomain B]
     [Algebra A B] (hAB : Function.Injective (algebraMap A B))
     (K L : Type u) [Field K] [Field L]
     [Algebra A K] [IsFractionRing A K]
     [Algebra B L] [IsFractionRing B L]
-    [Algebra K L] [Algebra.IsTranscendentalSeparable K L]
+    [Algebra K L] [Algebra.IsSeparableExtension K L]
     (hcomm : ∀ a : A,
       algebraMap K L (algebraMap A K a) =
         algebraMap B L (algebraMap A B a)) :
@@ -932,7 +934,7 @@ private theorem isTranscendentalSeparable_fractionRing_of_isFractionRing
       (faithfulSMul_iff_algebraMap_injective A B).mpr hAB
     letI : Algebra (FractionRing A) (FractionRing B) :=
       FractionRing.liftAlgebra A (FractionRing B)
-    Algebra.IsTranscendentalSeparable (FractionRing A) (FractionRing B) := by
+    Algebra.IsSeparableExtension (FractionRing A) (FractionRing B) := by
   let : FaithfulSMul A B :=
     (faithfulSMul_iff_algebraMap_injective A B).mpr hAB
   let : Algebra (FractionRing A) (FractionRing B) :=
@@ -945,7 +947,7 @@ private theorem isTranscendentalSeparable_fractionRing_of_isFractionRing
       eB.toRingHom.comp (algebraMap (FractionRing A) (FractionRing B)) := by
     apply IsFractionRing.ringHom_ext (A := A) (K := FractionRing A)
     intro a
-    change algebraMap K L (eA (algebraMap A (FractionRing A) a)) =
+    show algebraMap K L (eA (algebraMap A (FractionRing A) a)) =
       eB (algebraMap (FractionRing A) (FractionRing B)
         (algebraMap A (FractionRing A) a))
     rw [eA.commutes a, hcomm a, ← eB.commutes (algebraMap A B a)]
@@ -954,7 +956,7 @@ private theorem isTranscendentalSeparable_fractionRing_of_isFractionRing
     exact (IsScalarTower.algebraMap_apply A B (FractionRing B) a).symm
   have hform : (algebraMap K L).FormallySmooth :=
     RingHom.formallySmooth_algebraMap.mpr
-      ((Algebra.FormallySmooth.iff_isTranscendentalSeparable K L).mpr inferInstance)
+      ((Algebra.FormallySmooth.iff_isSeparableExtension K L).mpr inferInstance)
   have hform' :
       (algebraMap (FractionRing A) (FractionRing B)).FormallySmooth := by
     have h₁ := RingHom.FormallySmooth.respectsIso.2
@@ -967,7 +969,7 @@ private theorem isTranscendentalSeparable_fractionRing_of_isFractionRing
       ext x
       simp
     exact heq ▸ h₂
-  exact (Algebra.FormallySmooth.iff_isTranscendentalSeparable
+  exact (Algebra.FormallySmooth.iff_isSeparableExtension
     (FractionRing A) (FractionRing B)).mp
     (RingHom.formallySmooth_algebraMap.mp hform')
 
@@ -976,7 +978,7 @@ private lemma isJ0_of_isJ1 (A : Type u) [CommRing A] [IsDomain A]
     (h : IsJ1 A) : IsJ0 A := by
   refine ⟨{x | IsRegularLocalRing (Localization.AtPrime x.asIdeal)}, h, ?_, fun _ hx => hx⟩
   refine ⟨⟨⊥, inferInstance⟩, ?_⟩
-  change IsRegularLocalRing (Localization.AtPrime (⊥ : Ideal A))
+  show IsRegularLocalRing (Localization.AtPrime (⊥ : Ideal A))
   have : IsFractionRing A (Localization.AtPrime (⊥ : Ideal A)) := by
     simpa [Ideal.primeCompl_bot] using
       (inferInstance : IsLocalization (⊥ : Ideal A).primeCompl
@@ -1055,7 +1057,7 @@ public theorem isJ2_tfae (R : Type u) [CommRing R] [IsNoetherianRing R] :
     let Ω := AlgebraicClosure K
     obtain ⟨K', k', hKfin, hKpi, hkfin, hkpi, hksep,
         hcompositum, hsurj, hker⟩ :=
-      exists_isPurelyInseparable_and_isTranscendentalSeparable_of_essFiniteType k K Ω
+      exists_isPurelyInseparable_and_isSeparableExtension_of_essFiniteType k K Ω
     let : Module.Finite k k' := hkfin
     let : IsPurelyInseparable k k' := hkpi
     let : Algebra R k' :=
@@ -1067,7 +1069,7 @@ public theorem isJ2_tfae (R : Type u) [CommRing R] [IsNoetherianRing R] :
       { toRingHom := (algebraMap K K').comp (algebraMap S K)
         commutes' := by
           intro r
-          change algebraMap K K' (algebraMap S K (algebraMap R S r)) =
+          show algebraMap K K' (algebraMap S K (algebraMap R S r)) =
             algebraMap k' K' (algebraMap k k' (algebraMap R k r))
           rw [← IsScalarTower.algebraMap_apply R S K,
             IsScalarTower.algebraMap_apply R k K,
@@ -1122,13 +1124,13 @@ public theorem isJ2_tfae (R : Type u) [CommRing R] [IsNoetherianRing R] :
       have hxy' : fS x = fS y := by
         simpa only [hiS] using congrArg (algebraMap T K') hxy
       exact IsFractionRing.injective S K ((algebraMap K K').injective hxy')
-    have : Algebra.IsTranscendentalSeparable k' K' := hksep
+    have : Algebra.IsSeparableExtension k' K' := hksep
     let : IsFractionRing B k' := hBfrac
     let : IsFractionRing T K' := hTfrac
     have hcommB (b : B) :
         algebraMap k' K' (algebraMap B k' b) = algebraMap T K' (algebraMap B T b) :=
       (hiB b).symm
-    have hsep := isTranscendentalSeparable_fractionRing_of_isFractionRing
+    have hsep := isSeparableExtension_fractionRing_of_isFractionRing
       B T hBTinj k' K' hcommB
     have : IsNoetherianRing B := Algebra.FiniteType.isNoetherianRing R B
     have : IsNoetherianRing S := Algebra.FiniteType.isNoetherianRing R S

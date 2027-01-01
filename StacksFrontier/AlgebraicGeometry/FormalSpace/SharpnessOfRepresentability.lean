@@ -16,8 +16,7 @@ topological rings need not have `Spf (φ) : Spf B → Spf A` representable. Seco
 a representable morphism of affine formal algebraic spaces whose target is a McQuillan formal
 spectrum need not be McQuillan.
 
-This file supplies the ring-theoretic half of the example the source gives for the first sense:
-`A = k` is a field
+This file treats the first sense, by the example the source gives for it: `A = k` is a field
 with the discrete topology and `B = k⟦t⟧` carries the `t`-adic topology. Both rings are weakly
 admissible, the inclusion of constants is continuous because the source is discrete, and it is
 *not taut*: the zero ideal is a weak ideal of definition of `k`, its extension to `k⟦t⟧` is
@@ -42,13 +41,9 @@ of a non-taut homomorphism is not representable, which is the assertion of the r
 * `TopologicalRing.not_isTaut_constantsToTAdicPowerSeries`: **Stacks 0AN7**, first sense, at the
   level of rings: the homomorphism of the example is not taut.
 * `AlgebraicGeometry.FormalSpace.not_isRepresentableByAlgebraicSpaces_formalSpectrumMap_constants`:
-  the formal spectrum of the homomorphism of the example is not representable by algebraic
-  spaces, from the implication (1) ⟹ (3) of Stacks 0AN5 in the form
-  `IsTautOfRepresentableFormalSpectrumMap`. The unconditional statement, which uses the proved
-  implication
-  `FormalSpace.isTaut_of_isRepresentableByAlgebraicSpacesULift_formalSpectrumMap`
-  instead, is
-  `AlgebraicGeometry.FormalSpace.not_isRepresentableByAlgebraicSpaces_formalSpectrumMap_constants'`.
+  **Stacks 0AN7**, first sense: the formal spectrum of the homomorphism of the example is not
+  representable by algebraic spaces. The implication (1) ⟹ (3) of Stacks 0AN5 is an explicit
+  hypothesis.
 
 ## Implementation notes
 
@@ -211,15 +206,12 @@ universe u
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- The implication (1) ⟹ (3) of **Stacks 0AN5**, as a proposition quantified over all quotient
-systems with no condition on the site: a continuous homomorphism of weakly admissible
-topological rings over `S` whose formal spectrum is representable by algebraic spaces is taut.
-The library proves this implication when both quotient systems satisfy the set-theoretic
-condition of Stacks 0AIS,
-`AlgebraicGeometry.FormalSpace.isTaut_of_isRepresentableByAlgebraicSpacesULift_formalSpectrumMap`,
-and when both formal spectra are affine formal algebraic spaces,
-`FormalSpace.isTaut_of_isRepresentableByAlgebraicSpacesULift_formalSpectrumMap_of_isAffine`.
--/
+/-- The implication (1) ⟹ (3) of **Stacks 0AN5**: a continuous homomorphism of weakly
+admissible topological rings over `S` whose formal spectrum is representable by algebraic
+spaces is taut. This library carries only the implication (2) ⟹ (1) of Stacks 0AN5,
+`AlgebraicGeometry.FormalSpace.isRepresentableByAlgebraicSpacesULift_formalSpectrumMap`, whose
+converse rests on Stacks 0AKN; no declaration in this library concludes `RingHom.IsTaut` from
+representability, so the implication is carried as a hypothesis. -/
 abbrev IsTautOfRepresentableFormalSpectrumMap : Prop :=
   ∀ (A C : Type u) (_ : CommRing A) (_ : TopologicalSpace A) (_ : IsTopologicalRing A)
     (_ : IsLinearTopology A A) (_ : CommRing C) (_ : TopologicalSpace C)

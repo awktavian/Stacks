@@ -64,14 +64,14 @@ def fieldValuedPointsBaseChangeEquiv (k' : Type u) [Field k'] [Algebra k k'] (K 
     Stacks.EtaleCohomology.fieldValuedPoints
         (pullback.snd p (Spec.map (CommRingCat.ofHom (algebraMap k k')))) K ≃
       Stacks.EtaleCohomology.fieldValuedPoints p K where
-  toFun g := ⟨g.val ≫ pullback.fst _ _, by
-    rw [Category.assoc, pullback.condition, ← Category.assoc, g.property, ← Spec.map_comp,
+  toFun g := ⟨g.1 ≫ pullback.fst _ _, by
+    rw [Category.assoc, pullback.condition, ← Category.assoc, g.2, ← Spec.map_comp,
       ← CommRingCat.ofHom_comp, ← IsScalarTower.algebraMap_eq]⟩
-  invFun g := ⟨pullback.lift g.val (Spec.map (CommRingCat.ofHom (algebraMap k' K))) (by
-    rw [g.property, ← Spec.map_comp, ← CommRingCat.ofHom_comp, ← IsScalarTower.algebraMap_eq]),
+  invFun g := ⟨pullback.lift g.1 (Spec.map (CommRingCat.ofHom (algebraMap k' K))) (by
+    rw [g.2, ← Spec.map_comp, ← CommRingCat.ofHom_comp, ← IsScalarTower.algebraMap_eq]),
     pullback.lift_snd _ _ _⟩
   left_inv g := Subtype.ext (pullback.hom_ext (pullback.lift_fst _ _ _)
-    ((pullback.lift_snd _ _ _).trans g.property.symm))
+    ((pullback.lift_snd _ _ _).trans g.2.symm))
   right_inv g := Subtype.ext (pullback.lift_fst _ _ _)
 
 /-- `#X_{k'}(K) = #X(K)` for a tower of fields `k ⊆ k' ⊆ K`. -/
@@ -164,7 +164,7 @@ theorem exists_upper_bound_of_smooth [Fintype k] (pr : ℕ) [Fact pr.Prime] [Cha
     (CommRingCat.ofHom (RingHom.id K)) rfl
   have hfin : Stacks.EtaleCohomology.residueDegree p' y = 1 := by
     let : Algebra K (X'.residueField y) := (fieldToResidue p' y).hom.toAlgebra
-    change Module.finrank K (X'.residueField y) = 1
+    show Module.finrank K (X'.residueField y) = 1
     rw [← (LinearEquiv.ofBijective (Algebra.linearMap K (X'.residueField y)) hbij).finrank_eq,
       Module.finrank_self]
   have hcl : IsClosed ({y} : Set X') := isClosed_singleton_of_residueDegree_eq_one p' y hfin
@@ -172,7 +172,7 @@ theorem exists_upper_bound_of_smooth [Fintype k] (pr : ℕ) [Fact pr.Prime] [Cha
   have hP₀ : curveDeg K p' P₀ = 1 := by
     rwa [curveDeg, ← residueDegree_eq_residueDegree]
   have hsurj : Function.Surjective fun c : K =>
-      IsLocalRing.residue (X'.presheaf.stalk P₀.val) ((fieldToStalk p' P₀.val).hom c) :=
+      IsLocalRing.residue (X'.presheaf.stalk P₀.1) ((fieldToStalk p' P₀.1).hom c) :=
     hbij.2
   -- the counts of `X'` are those of `X` along the multiples of `d`
   obtain ⟨C, m₀, hup⟩ := exists_upper_bound_even p'

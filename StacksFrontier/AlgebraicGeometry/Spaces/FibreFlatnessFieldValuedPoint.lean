@@ -133,7 +133,7 @@ theorem Algebra.TensorProduct.algebraMap_comp_eq_of_ringHom (φ : C ⊗[B] B' �
     (hr : φ.comp Algebra.TensorProduct.includeRight.toRingHom = algebraMap B' C') (b : B) :
     algebraMap C C' (algebraMap B C b) = algebraMap B' C' (algebraMap B B' b) := by
   rw [← hl, ← hr]
-  change φ (algebraMap B C b ⊗ₜ[B] (1 : B')) = φ ((1 : C) ⊗ₜ[B] algebraMap B B' b)
+  show φ (algebraMap B C b ⊗ₜ[B] (1 : B')) = φ ((1 : C) ⊗ₜ[B] algebraMap B B' b)
   rw [Algebra.algebraMap_eq_smul_one, Algebra.algebraMap_eq_smul_one, TensorProduct.smul_tmul]
 
 /-- An ideal of `B` killed in `B'` generates in `C` an ideal killed in `C'`, for a pushout
@@ -213,7 +213,7 @@ theorem Module.flatQuotSMul_iff_flat_of_tensorProduct_flat [IsLocalRing C] [IsLo
   let : Module (B ⧸ J) M' := Module.compHom M' (algebraMap (B ⧸ J) C')
   let : IsScalarTower (B ⧸ J) C' M' := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
   let : IsScalarTower (B ⧸ J) B' M' := IsScalarTower.of_algebraMap_smul fun x m => by
-    change algebraMap B' C' (algebraMap (B ⧸ J) B' x) • m = algebraMap (B ⧸ J) C' x • m
+    show algebraMap B' C' (algebraMap (B ⧸ J) B' x) • m = algebraMap (B ⧸ J) C' x • m
     rw [hBC']
   constructor
   · intro hM
@@ -322,21 +322,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Shortcut instance: instance search for products of presheaves on the big fppf site times
-out in Lean v4.35.0. -/
-local instance (priority := high) hasLimitsOfShape_discrete_presheaf_fibreFlatnessFieldValuedPoint
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-    (J : Type) : HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  functorCategoryHasLimitsOfShape
-
-/-- Shortcut instance: pullbacks of presheaves on the big fppf site (instance search times out
-in Lean v4.35.0). -/
-local instance (priority := high) hasPullback_presheaf_fibreFlatnessFieldValuedPoint
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- Precomposing a local homomorphism with the identification of two equal rings keeps it
 local. -/
 private theorem isLocalHom_eqToHom_comp {R₁ R₂ T : CommRingCat.{u + 1}} (e : R₁ = R₂) (ψ : R₂ ⟶ T)
@@ -362,57 +347,57 @@ maps to zero in `𝒪_{X', x̄'}`, and `𝒪_{X', x̄'}` is flat over the fibre
 `𝒪_{X, x̄}/𝔪_{f(x̄)} 𝒪_{X, x̄}`. -/
 theorem exists_flat_quotient_lift_of_isPullback {X' X K Z : AlgebraicSpaces B S hS}
     {g' : X' ⟶ X} {k : X' ⟶ K} {f : X ⟶ Z} {z : K ⟶ Z} (hpb : IsPullback g' k f z)
-    (hK : ∀ w : GeometricPoint B S hS K.obj, IsField (etaleLocalRing B S hS K.obj w))
-    (x' : GeometricPoint B S hS X'.obj) (x : GeometricPoint B S hS X.obj)
+    (hK : ∀ w : GeometricPoint B S hS K.1, IsField (etaleLocalRing B S hS K.1 w))
+    (x' : GeometricPoint B S hS X'.1) (x : GeometricPoint B S hS X.1)
     (hx : x = geometricPointMap g'.hom x') :
-    letI : IsLocalRing ↥(etaleLocalRing B S hS Z.obj (geometricPointMap f.hom x)) :=
-      isLocalRing_etaleLocalRing B S hS Z.obj Z.property _
-    ∃ hJ : ∀ a ∈ (maximalIdeal ↥(etaleLocalRing B S hS Z.obj (geometricPointMap f.hom x))).map
-        (etaleLocalRingMap X.property f.hom x),
-        (eqToHom (congrArg (etaleLocalRing B S hS X.obj) hx) ≫
-          CommRingCat.ofHom (etaleLocalRingMap X'.property g'.hom x')).hom a = 0,
+    letI : IsLocalRing ↥(etaleLocalRing B S hS Z.1 (geometricPointMap f.hom x)) :=
+      isLocalRing_etaleLocalRing B S hS Z.1 Z.2 _
+    ∃ hJ : ∀ a ∈ (maximalIdeal ↥(etaleLocalRing B S hS Z.1 (geometricPointMap f.hom x))).map
+        (etaleLocalRingMap X.2 f.hom x),
+        (eqToHom (congrArg (etaleLocalRing B S hS X.1) hx) ≫
+          CommRingCat.ofHom (etaleLocalRingMap X'.2 g'.hom x')).hom a = 0,
       (Ideal.Quotient.lift _ _ hJ).Flat := by
   subst hx
-  have hid : (eqToHom (congrArg (etaleLocalRing B S hS X.obj)
+  have hid : (eqToHom (congrArg (etaleLocalRing B S hS X.1)
       (rfl : geometricPointMap g'.hom x' = geometricPointMap g'.hom x')) ≫
-        CommRingCat.ofHom (etaleLocalRingMap X'.property g'.hom x')).hom =
-      etaleLocalRingMap X'.property g'.hom x' := by
+        CommRingCat.ofHom (etaleLocalRingMap X'.2 g'.hom x')).hom =
+      etaleLocalRingMap X'.2 g'.hom x' := by
     simp
   rw [hid]
   have hw : geometricPointMap f.hom (geometricPointMap g'.hom x') =
       geometricPointMap z.hom (geometricPointMap k.hom x') :=
     congrArg (fun m : X' ⟶ Z => geometricPointMap m.hom x') hpb.w
   let : Algebra
-      ↥(etaleLocalRing B S hS Z.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-      ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x')) :=
-    (etaleLocalRingMap X.property f.hom (geometricPointMap g'.hom x')).toAlgebra
+      ↥(etaleLocalRing B S hS Z.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+      ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x')) :=
+    (etaleLocalRingMap X.2 f.hom (geometricPointMap g'.hom x')).toAlgebra
   let : Algebra
-      ↥(etaleLocalRing B S hS Z.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-      ↥(etaleLocalRing B S hS K.obj (geometricPointMap k.hom x')) :=
-    ((eqToHom (congrArg (etaleLocalRing B S hS Z.obj) hw) ≫ CommRingCat.ofHom
-      (etaleLocalRingMap K.property z.hom (geometricPointMap k.hom x'))).hom).toAlgebra
-  let : Algebra ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x'))
-      ↥(etaleLocalRing B S hS X'.obj x') := (etaleLocalRingMap X'.property g'.hom x').toAlgebra
-  let : Algebra ↥(etaleLocalRing B S hS K.obj (geometricPointMap k.hom x'))
-      ↥(etaleLocalRing B S hS X'.obj x') := (etaleLocalRingMap X'.property k.hom x').toAlgebra
+      ↥(etaleLocalRing B S hS Z.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+      ↥(etaleLocalRing B S hS K.1 (geometricPointMap k.hom x')) :=
+    ((eqToHom (congrArg (etaleLocalRing B S hS Z.1) hw) ≫ CommRingCat.ofHom
+      (etaleLocalRingMap K.2 z.hom (geometricPointMap k.hom x'))).hom).toAlgebra
+  let : Algebra ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x'))
+      ↥(etaleLocalRing B S hS X'.1 x') := (etaleLocalRingMap X'.2 g'.hom x').toAlgebra
+  let : Algebra ↥(etaleLocalRing B S hS K.1 (geometricPointMap k.hom x'))
+      ↥(etaleLocalRing B S hS X'.1 x') := (etaleLocalRingMap X'.2 k.hom x').toAlgebra
   obtain ⟨φ, hleft, hright, hflat⟩ := cartesian_etaleStalk_tensor_flat B S hS g' k f z hpb x'
   let : IsLocalRing
-      ↥(etaleLocalRing B S hS Z.obj (geometricPointMap f.hom (geometricPointMap g'.hom x'))) :=
-    isLocalRing_etaleLocalRing B S hS Z.obj Z.property _
-  let : IsLocalRing ↥(etaleLocalRing B S hS K.obj (geometricPointMap k.hom x')) :=
-    isLocalRing_etaleLocalRing B S hS K.obj K.property _
+      ↥(etaleLocalRing B S hS Z.1 (geometricPointMap f.hom (geometricPointMap g'.hom x'))) :=
+    isLocalRing_etaleLocalRing B S hS Z.1 Z.2 _
+  let : IsLocalRing ↥(etaleLocalRing B S hS K.1 (geometricPointMap k.hom x')) :=
+    isLocalRing_etaleLocalRing B S hS K.1 K.2 _
   have : IsLocalHom (CommRingCat.ofHom
-      (etaleLocalRingMap K.property z.hom (geometricPointMap k.hom x'))).hom :=
-    isLocalHom_etaleLocalRingMap B S hS K.property Z.property z.hom (geometricPointMap k.hom x')
+      (etaleLocalRingMap K.2 z.hom (geometricPointMap k.hom x'))).hom :=
+    isLocalHom_etaleLocalRingMap B S hS K.2 Z.2 z.hom (geometricPointMap k.hom x')
   have : IsLocalHom (algebraMap
-      ↥(etaleLocalRing B S hS Z.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-      ↥(etaleLocalRing B S hS K.obj (geometricPointMap k.hom x'))) :=
+      ↥(etaleLocalRing B S hS Z.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+      ↥(etaleLocalRing B S hS K.1 (geometricPointMap k.hom x'))) :=
     isLocalHom_eqToHom_comp _ _
   have hS' : (maximalIdeal
-      ↥(etaleLocalRing B S hS Z.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))).map
+      ↥(etaleLocalRing B S hS Z.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))).map
       (algebraMap
-        ↥(etaleLocalRing B S hS Z.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-        ↥(etaleLocalRing B S hS K.obj (geometricPointMap k.hom x'))) = ⊥ := by
+        ↥(etaleLocalRing B S hS Z.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+        ↥(etaleLocalRing B S hS K.1 (geometricPointMap k.hom x'))) = ⊥ := by
     refine le_bot_iff.1 ?_
     rw [← IsLocalRing.isField_iff_maximalIdeal_eq.1 (hK _)]
     exact IsLocalRing.map_maximalIdeal_le _
@@ -424,15 +409,15 @@ theorem exists_flat_quotient_lift_of_isPullback {X' X K Z : AlgebraicSpaces B S 
 section Fibre
 
 variable {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (h : Y ⟶ Z)
-  (p : FieldValuedPoint B S hS X.obj)
+  (p : FieldValuedPoint B S hS X.1)
 
 /-- The morphism `x : Spec(K) ⟶ X` of algebraic spaces classified by a field-valued point. -/
-abbrev fieldPointHom : representedAlgebraicSpace B S hS (p.siteObject B S hS X.obj) ⟶ X :=
+abbrev fieldPointHom : representedAlgebraicSpace B S hS (p.siteObject B S hS X.1) ⟶ X :=
   ObjectProperty.homMk (yonedaEquiv.symm p.value)
 
 /-- The field-valued point `z = h ∘ f ∘ x : Spec(K) ⟶ Z` below a field-valued point `x` of
 `X`. -/
-abbrev fieldPointBase : representedAlgebraicSpace B S hS (p.siteObject B S hS X.obj) ⟶ Z :=
+abbrev fieldPointBase : representedAlgebraicSpace B S hS (p.siteObject B S hS X.1) ⟶ Z :=
   fieldPointHom B S hS p ≫ f ≫ h
 
 /-- The fibre `X_z = Spec(K) ×_{z, Z} X` of `X ⟶ Z` over the field-valued point `z`. -/
@@ -458,12 +443,12 @@ abbrev fieldPointFibreMap :
 
 /-- The `K`-rational point `(id, x) : Spec(K) ⟶ X_z` of the fibre determined by `x`. -/
 abbrev fieldPointFibreSection :
-    representedAlgebraicSpace B S hS (p.siteObject B S hS X.obj) ⟶
+    representedAlgebraicSpace B S hS (p.siteObject B S hS X.1) ⟶
       fieldPointFibreSource B S hS f h p :=
   ObjectProperty.homMk (pullback.lift (𝟙 _) (fieldPointHom B S hS p).hom (by simp))
 
 /-- The point of `|X_z|` given by the `K`-rational point `(id, x)` of the fibre. -/
-noncomputable def fieldPointFibrePoint : points B S hS (fieldPointFibreSource B S hS f h p).obj :=
+noncomputable def fieldPointFibrePoint : points B S hS (fieldPointFibreSource B S hS f h p).1 :=
   pointsMap B S hS _ (fieldPointFibreSection B S hS f h p).hom
     ((FieldValuedPoint.tautological B S hS p).class B S hS _)
 
@@ -475,8 +460,8 @@ Stacks 05VV.
 
 This is what the source means by "the restriction of `F` to its fibre over `z` is flat at `x`
 over the fibre of `Y` over `z`" when the fibres are read as genuine fibre products. -/
-def IsFlatOnFibreAtFieldValuedPoint (F : Modules.{u, u} B S hS X.obj X.property) : Prop :=
-  IsFlatOverAtPoint B S hS (fieldPointFibreSource B S hS f h p).property
+def IsFlatOnFibreAtFieldValuedPoint (F : Modules.{u, u} B S hS X.1 X.2) : Prop :=
+  IsFlatOverAtPoint B S hS (fieldPointFibreSource B S hS f h p).2
     (fieldPointFibreMap B S hS f h p).hom
     ((modulePullback B S hS (fieldPointFibreSourceProj B S hS f h p)).obj F)
     (fieldPointFibrePoint B S hS f h p)
@@ -486,7 +471,7 @@ theorem isPullback_fieldPointFibreTarget :
     IsPullback (fieldPointFibreTargetProj B S hS f h p)
       (ObjectProperty.homMk (pullback.fst _ _) :
         fieldPointFibreTarget B S hS f h p ⟶
-          representedAlgebraicSpace B S hS (p.siteObject B S hS X.obj))
+          representedAlgebraicSpace B S hS (p.siteObject B S hS X.1))
       h (fieldPointBase B S hS f h p) :=
   (AlgebraicSpaces.isPullback_fiberProduct B S hS (fieldPointBase B S hS f h p) h).flip
 
@@ -495,7 +480,7 @@ theorem isPullback_fieldPointFibreSource :
     IsPullback (fieldPointFibreSourceProj B S hS f h p)
       (ObjectProperty.homMk (pullback.fst _ _) :
         fieldPointFibreSource B S hS f h p ⟶
-          representedAlgebraicSpace B S hS (p.siteObject B S hS X.obj))
+          representedAlgebraicSpace B S hS (p.siteObject B S hS X.1))
       (f ≫ h) (fieldPointBase B S hS f h p) :=
   (AlgebraicSpaces.isPullback_fiberProduct B S hS (fieldPointBase B S hS f h p) (f ≫ h)).flip
 
@@ -508,7 +493,7 @@ theorem isPullback_fieldPointFibreMap :
   have hfst : fieldPointFibreMap B S hS f h p ≫
       (ObjectProperty.homMk (pullback.fst _ _) :
         fieldPointFibreTarget B S hS f h p ⟶
-          representedAlgebraicSpace B S hS (p.siteObject B S hS X.obj)) =
+          representedAlgebraicSpace B S hS (p.siteObject B S hS X.1)) =
       ObjectProperty.homMk (pullback.fst _ _) :=
     ObjectProperty.hom_ext _ ((pullback.lift_fst _ _ _).trans (Category.comp_id _))
   have hw : fieldPointFibreMap B S hS f h p ≫ fieldPointFibreTargetProj B S hS f h p =
@@ -520,19 +505,18 @@ theorem isPullback_fieldPointFibreMap :
 /-- The étale local rings of the spectrum of the field of a field-valued point are fields. -/
 theorem isField_etaleLocalRing_fieldPoint
     (w : GeometricPoint B S hS
-      (representedAlgebraicSpace B S hS (p.siteObject B S hS X.obj)).obj) :
+      (representedAlgebraicSpace B S hS (p.siteObject B S hS X.1)).1) :
     IsField (etaleLocalRing B S hS
-      (representedAlgebraicSpace B S hS (p.siteObject B S hS X.obj)).obj w) :=
-  isField_etaleLocalRing_yoneda (p.siteObject B S hS X.obj)
+      (representedAlgebraicSpace B S hS (p.siteObject B S hS X.1)).1 w) :=
+  isField_etaleLocalRing_yoneda (p.siteObject B S hS X.1)
     (fun x => isField_stalk_Spec_field p.carrier x) w
 
 /-- **Stacks 05WY (1) `⟺` (2) at a geometric point of the fibre.** Let `x̄'` be a geometric point
 of the fibre `X_z` of `X ⟶ Z` over the field-valued point `z = h ∘ f ∘ x`, and let `x̄` be its
 image in `X`.  The pullback of `F` to `X_z` is flat over `Y_z` at `x̄'` exactly when the fibre
 `F_{x̄}/𝔪_{z̄} F_{x̄}` of the geometric stalk is flat over `𝒪_{Y, ȳ}/𝔪_{z̄} 𝒪_{Y, ȳ}`. -/
-theorem isFlatOverAtGeometricPoint_fieldPointFibreMap_iff (F : Modules.{u, u} B S hS X.obj
-    X.property)
-    (x' : GeometricPoint B S hS (fieldPointFibreSource B S hS f h p).obj) :
+theorem isFlatOverAtGeometricPoint_fieldPointFibreMap_iff (F : Modules.{u, u} B S hS X.1 X.2)
+    (x' : GeometricPoint B S hS (fieldPointFibreSource B S hS f h p).1) :
     IsFlatOverAtGeometricPoint B S hS (fieldPointFibreMap B S hS f h p)
         ((modulePullback B S hS (fieldPointFibreSourceProj B S hS f h p)).obj F) x' ↔
       IsFibreFlatOverAtGeometricPoint B S hS f h F
@@ -551,47 +535,45 @@ theorem isFlatOverAtGeometricPoint_fieldPointFibreMap_iff (F : Modules.{u, u} B 
   obtain ⟨hJX, hC₀⟩ := exists_flat_quotient_lift_of_isPullback B S hS
     (isPullback_fieldPointFibreSource B S hS f h p) (isField_etaleLocalRing_fieldPoint B S hS p)
     x' xb rfl
-  let : Algebra ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom xb))
-      ↥(etaleLocalRing B S hS X.obj xb) := (etaleLocalRingMap X.property f.hom xb).toAlgebra
-  let : Algebra ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom xb))
-      ↥(etaleLocalRing B S hS (fieldPointFibreTarget B S hS f h p).obj yb') :=
-    ((eqToHom (congrArg (etaleLocalRing B S hS Y.obj) hyw) ≫ CommRingCat.ofHom
-      (etaleLocalRingMap (fieldPointFibreTarget B S hS f h p).property r.hom yb')).hom).toAlgebra
-  let : Algebra ↥(etaleLocalRing B S hS X.obj xb)
-      ↥(etaleLocalRing B S hS (fieldPointFibreSource B S hS f h p).obj x') :=
-    (etaleLocalRingMap (fieldPointFibreSource B S hS f h p).property q.hom x').toAlgebra
-  let : Algebra ↥(etaleLocalRing B S hS (fieldPointFibreTarget B S hS f h p).obj yb')
-      ↥(etaleLocalRing B S hS (fieldPointFibreSource B S hS f h p).obj x') :=
-    (etaleLocalRingMap (fieldPointFibreSource B S hS f h p).property fz.hom x').toAlgebra
+  let : Algebra ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom xb))
+      ↥(etaleLocalRing B S hS X.1 xb) := (etaleLocalRingMap X.2 f.hom xb).toAlgebra
+  let : Algebra ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom xb))
+      ↥(etaleLocalRing B S hS (fieldPointFibreTarget B S hS f h p).1 yb') :=
+    ((eqToHom (congrArg (etaleLocalRing B S hS Y.1) hyw) ≫ CommRingCat.ofHom
+      (etaleLocalRingMap (fieldPointFibreTarget B S hS f h p).2 r.hom yb')).hom).toAlgebra
+  let : Algebra ↥(etaleLocalRing B S hS X.1 xb)
+      ↥(etaleLocalRing B S hS (fieldPointFibreSource B S hS f h p).1 x') :=
+    (etaleLocalRingMap (fieldPointFibreSource B S hS f h p).2 q.hom x').toAlgebra
+  let : Algebra ↥(etaleLocalRing B S hS (fieldPointFibreTarget B S hS f h p).1 yb')
+      ↥(etaleLocalRing B S hS (fieldPointFibreSource B S hS f h p).1 x') :=
+    (etaleLocalRingMap (fieldPointFibreSource B S hS f h p).2 fz.hom x').toAlgebra
   obtain ⟨φ, hleft, hright, hflat⟩ := cartesian_etaleStalk_tensor_flat B S hS q fz f r hin x'
-  let : IsLocalRing ↥(etaleLocalRing B S hS X.obj
-      xb) := isLocalRing_etaleLocalRing B S hS X.obj X.property _
-  let : IsLocalRing ↥(etaleLocalRing B S hS (fieldPointFibreSource B S hS f h p).obj x') :=
-    isLocalRing_etaleLocalRing B S hS _ (fieldPointFibreSource B S hS f h p).property _
+  let : IsLocalRing ↥(etaleLocalRing B S hS X.1 xb) := isLocalRing_etaleLocalRing B S hS X.1 X.2 _
+  let : IsLocalRing ↥(etaleLocalRing B S hS (fieldPointFibreSource B S hS f h p).1 x') :=
+    isLocalRing_etaleLocalRing B S hS _ (fieldPointFibreSource B S hS f h p).2 _
   let : IsLocalRing
-      ↥(etaleLocalRing B S hS Z.obj (geometricPointMap h.hom (geometricPointMap f.hom xb))) :=
-    isLocalRing_etaleLocalRing B S hS Z.obj Z.property _
-  have : IsLocalHom (algebraMap ↥(etaleLocalRing B S hS X.obj xb)
-      ↥(etaleLocalRing B S hS (fieldPointFibreSource B S hS f h p).obj x')) :=
-    isLocalHom_etaleLocalRingMap B S hS (fieldPointFibreSource B S hS f h
-        p).property X.property q.hom x'
-  set J := (maximalIdeal ↥(etaleLocalRing B S hS Z.obj
+      ↥(etaleLocalRing B S hS Z.1 (geometricPointMap h.hom (geometricPointMap f.hom xb))) :=
+    isLocalRing_etaleLocalRing B S hS Z.1 Z.2 _
+  have : IsLocalHom (algebraMap ↥(etaleLocalRing B S hS X.1 xb)
+      ↥(etaleLocalRing B S hS (fieldPointFibreSource B S hS f h p).1 x')) :=
+    isLocalHom_etaleLocalRingMap B S hS (fieldPointFibreSource B S hS f h p).2 X.2 q.hom x'
+  set J := (maximalIdeal ↥(etaleLocalRing B S hS Z.1
       (geometricPointMap h.hom (geometricPointMap f.hom xb)))).map
-    (etaleLocalRingMap Y.property h.hom (geometricPointMap f.hom xb)) with hJdef
-  let : IsLocalRing ↥(etaleLocalRing B S hS Z.obj (geometricPointMap (f ≫ h).hom xb)) :=
-    isLocalRing_etaleLocalRing B S hS Z.obj Z.property _
-  have hI : (maximalIdeal ↥(etaleLocalRing B S hS Z.obj
-      (geometricPointMap (f ≫ h).hom xb))).map (etaleLocalRingMap X.property (f ≫ h).hom xb) =
-      J.map (algebraMap ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom xb))
-        ↥(etaleLocalRing B S hS X.obj xb)) := by
+    (etaleLocalRingMap Y.2 h.hom (geometricPointMap f.hom xb)) with hJdef
+  let : IsLocalRing ↥(etaleLocalRing B S hS Z.1 (geometricPointMap (f ≫ h).hom xb)) :=
+    isLocalRing_etaleLocalRing B S hS Z.1 Z.2 _
+  have hI : (maximalIdeal ↥(etaleLocalRing B S hS Z.1
+      (geometricPointMap (f ≫ h).hom xb))).map (etaleLocalRingMap X.2 (f ≫ h).hom xb) =
+      J.map (algebraMap ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom xb))
+        ↥(etaleLocalRing B S hS X.1 xb)) := by
     rw [hJdef, Ideal.map_map]
     exact congrArg (fun ψ => (maximalIdeal _).map ψ)
-      (etaleLocalRingMap_comp X.property Y.property f.hom h.hom xb).symm
-  have hψ : (eqToHom (congrArg (etaleLocalRing B S hS X.obj)
+      (etaleLocalRingMap_comp X.2 Y.2 f.hom h.hom xb).symm
+  have hψ : (eqToHom (congrArg (etaleLocalRing B S hS X.1)
       (rfl : xb = geometricPointMap q.hom x')) ≫ CommRingCat.ofHom
-        (etaleLocalRingMap (fieldPointFibreSource B S hS f h p).property q.hom x')).hom =
-      algebraMap ↥(etaleLocalRing B S hS X.obj xb)
-        ↥(etaleLocalRing B S hS (fieldPointFibreSource B S hS f h p).obj x') := by
+        (etaleLocalRingMap (fieldPointFibreSource B S hS f h p).2 q.hom x')).hom =
+      algebraMap ↥(etaleLocalRing B S hS X.1 xb)
+        ↥(etaleLocalRing B S hS (fieldPointFibreSource B S hS f h p).1 x') := by
     simp [RingHom.algebraMap_toAlgebra]
   have hC := (RingHom.flat_quotient_lift_congr hI hψ hJX
     (Ideal.map_algebraMap_le_ker_of_tensorProduct φ hleft hright J hJ)).1 hC₀
@@ -612,7 +594,7 @@ private theorem fieldPointFibreSection_comp_proj :
 /-- The `K`-rational point of the fibre `X_z` lies over the point of `|X|` it came from. -/
 theorem pointsMap_fieldPointFibrePoint :
     pointsMap B S hS _ (fieldPointFibreSourceProj B S hS f h p).hom
-      (fieldPointFibrePoint B S hS f h p) = p.class B S hS X.obj := by
+      (fieldPointFibrePoint B S hS f h p) = p.class B S hS X.1 := by
   rw [fieldPointFibrePoint, ← Function.comp_apply (f := pointsMap B S hS _ _), ← pointsMap_comp,
     fieldPointFibreSection_comp_proj]
   exact FieldValuedPoint.pointsMap_class_tautological B S hS p
@@ -621,19 +603,19 @@ theorem pointsMap_fieldPointFibrePoint :
 whose field-valued point dominates the field-valued point `x`, there is a geometric point of the
 fibre `X_z` lying over the `K`-rational point determined by `x` and mapping to `x̄` in `X`: the
 point `Spec(k̄) ⟶ Spec(K) ⟶ X_z`. -/
-theorem exists_geometricPoint_fieldPointFibre_of_dominates (xbar : GeometricPoint B S hS X.obj)
-    (hd : FieldValuedPoint.Dominates B S hS X.obj xbar.val p) :
-    ∃ x' : GeometricPoint B S hS (fieldPointFibreSource B S hS f h p).obj,
+theorem exists_geometricPoint_fieldPointFibre_of_dominates (xbar : GeometricPoint B S hS X.1)
+    (hd : FieldValuedPoint.Dominates B S hS X.1 xbar.val p) :
+    ∃ x' : GeometricPoint B S hS (fieldPointFibreSource B S hS f h p).1,
       x'.image = fieldPointFibrePoint B S hS f h p ∧
         geometricPointMap (fieldPointFibreSourceProj B S hS f h p).hom x' = xbar := by
   obtain ⟨ι, hι⟩ := hd
-  let a : yoneda.obj (xbar.val.siteObject B S hS X.obj) ⟶ yoneda.obj (p.siteObject B S hS X.obj) :=
+  let a : yoneda.obj (xbar.val.siteObject B S hS X.1) ⟶ yoneda.obj (p.siteObject B S hS X.1) :=
     yoneda.map ι
-  let x' : GeometricPoint B S hS (fieldPointFibreSource B S hS f h p).obj :=
+  let x' : GeometricPoint B S hS (fieldPointFibreSource B S hS f h p).1 :=
     ⟨FieldValuedPoint.map B S hS _ (a ≫ (fieldPointFibreSection B S hS f h p).hom)
       (FieldValuedPoint.tautological B S hS xbar.val), xbar.property⟩
   refine ⟨x', ?_, ?_⟩
-  · change pointsMap B S hS _ (a ≫ (fieldPointFibreSection B S hS f h p).hom)
+  · show pointsMap B S hS _ (a ≫ (fieldPointFibreSection B S hS f h p).hom)
         ((FieldValuedPoint.tautological B S hS xbar.val).class B S hS _) = _
     rw [pointsMap_comp, Function.comp_apply,
       (subsingleton_points_yoneda_siteObject B S hS p).elim
@@ -644,7 +626,7 @@ theorem exists_geometricPoint_fieldPointFibre_of_dominates (xbar : GeometricPoin
         (fieldPointFibreSourceProj B S hS f h p).hom = yonedaEquiv.symm xbar.val.value := by
       rw [fieldPointFibreSection_comp_proj, yonedaEquiv_symm_naturality_left, hι]
     refine Subtype.ext ?_
-    change FieldValuedPoint.map B S hS _
+    show FieldValuedPoint.map B S hS _
         ((a ≫ (fieldPointFibreSection B S hS f h p).hom) ≫
           (fieldPointFibreSourceProj B S hS f h p).hom)
         (FieldValuedPoint.tautological B S hS xbar.val) = xbar.val
@@ -654,9 +636,9 @@ theorem exists_geometricPoint_fieldPointFibre_of_dominates (xbar : GeometricPoin
 /-- **Condition (2) of Stacks 05WY at a geometric point of the fibre.** For a quasi-coherent
 `F` and a geometric point `x̄'` of `X_z` above the `K`-rational point determined by `x`,
 condition (2) at `x` is condition (1) of Stacks 05WY at the image of `x̄'` in `X`. -/
-theorem isFlatOnFibreAtFieldValuedPoint_iff_of_image (F : Modules.{u, u} B S hS X.obj X.property)
+theorem isFlatOnFibreAtFieldValuedPoint_iff_of_image (F : Modules.{u, u} B S hS X.1 X.2)
     [F.IsQuasicoherentOnSite]
-    (x' : GeometricPoint B S hS (fieldPointFibreSource B S hS f h p).obj)
+    (x' : GeometricPoint B S hS (fieldPointFibreSource B S hS f h p).1)
     (hx' : x'.image = fieldPointFibrePoint B S hS f h p) :
     IsFlatOnFibreAtFieldValuedPoint B S hS f h p F ↔
       IsFibreFlatOverAtGeometricPoint B S hS f h F
@@ -671,18 +653,18 @@ theorem isFlatOnFibreAtFieldValuedPoint_iff_of_image (F : Modules.{u, u} B S hS 
 quasi-coherent `F` and two geometric points `x̄₁`, `x̄₂` of `X` over the same point of `|X|`,
 the fibre `F_{x̄}/𝔪_{z̄} F_{x̄}` is flat over `𝒪_{Y, ȳ}/𝔪_{z̄} 𝒪_{Y, ȳ}` at `x̄₁` exactly when it
 is at `x̄₂`. -/
-theorem isFibreFlatOverAtGeometricPoint_iff_of_image_eq (F : Modules.{u, u} B S hS X.obj X.property)
-    [F.IsQuasicoherentOnSite] (x₁ x₂ : GeometricPoint B S hS X.obj) (hx : x₁.image = x₂.image) :
+theorem isFibreFlatOverAtGeometricPoint_iff_of_image_eq (F : Modules.{u, u} B S hS X.1 X.2)
+    [F.IsQuasicoherentOnSite] (x₁ x₂ : GeometricPoint B S hS X.1) (hx : x₁.image = x₂.image) :
     IsFibreFlatOverAtGeometricPoint B S hS f h F x₁ ↔
       IsFibreFlatOverAtGeometricPoint B S hS f h F x₂ := by
   obtain ⟨x₃, h₃₁, h₃₂⟩ := GeometricPoint.exists_common_extension x₁ x₂ rfl hx.symm
-  have key : ∀ x : GeometricPoint B S hS X.obj,
-      FieldValuedPoint.Dominates B S hS X.obj x₃.val x.val →
+  have key : ∀ x : GeometricPoint B S hS X.1,
+      FieldValuedPoint.Dominates B S hS X.1 x₃.val x.val →
       (IsFibreFlatOverAtGeometricPoint B S hS f h F x ↔
         IsFibreFlatOverAtGeometricPoint B S hS f h F x₃) := by
     intro x hd
     obtain ⟨a, ha, ha'⟩ := exists_geometricPoint_fieldPointFibre_of_dominates B S hS f h x.val x
-      (FieldValuedPoint.dominates_refl B S hS X.obj x.val)
+      (FieldValuedPoint.dominates_refl B S hS X.1 x.val)
     obtain ⟨b, hb, hb'⟩ := exists_geometricPoint_fieldPointFibre_of_dominates B S hS f h x.val x₃
       hd
     rw [← ha', ← hb', ← isFlatOnFibreAtFieldValuedPoint_iff_of_image B S hS f h x.val F a ha,
@@ -704,9 +686,9 @@ In particular neither condition depends on the choices made. -/
 @[stacks 05WY "(1) iff (2), for every geometric point over x and every field-valued \
   representative of x"]
 theorem isFlatOnFibreAtFieldValuedPoint_iff_isFibreFlatOverAtGeometricPoint
-    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite] (x : points B S hS X.obj)
-    (xbar : GeometricPoint B S hS X.obj) (hxbar : xbar.LiesOver x)
-    (hp : p.class B S hS X.obj = x) :
+    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite] (x : points B S hS X.1)
+    (xbar : GeometricPoint B S hS X.1) (hxbar : xbar.LiesOver x)
+    (hp : p.class B S hS X.1 = x) :
     IsFlatOnFibreAtFieldValuedPoint B S hS f h p F ↔
       IsFibreFlatOverAtGeometricPoint B S hS f h F xbar := by
   obtain ⟨x', hx'⟩ := exists_geometricRepresentative B S hS _ (fieldPointFibrePoint B S hS f h p)

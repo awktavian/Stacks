@@ -55,8 +55,8 @@ out, the five that are covered are
   `AlgebraicGeometry.SheafOfModules.hodgeFirstChernClassAbelian_eq`.
 
 The four `a ≥ 2` cup-product clauses are the subject of the file
-`StacksFrontier.AlgebraicGeometry.DeRham.FirstChernClass.CanonicalChernCupProduct`, which imports
-this one and proves them there for every `a`. They are
+`StacksFrontier.AlgebraicGeometry.DeRham.FirstChernClass.CanonicalChernCupProduct`, which imports this
+one and proves them there for every `a`. They are
 
 * **(F)** `ξ = γ₁(L₁) ∪ … ∪ γ₁(L_a) ∈ H^{2a}(X, σ^{≥a}Ω^•)` —
   `AlgebraicGeometry.SheafOfModules.filteredChernProduct`;
@@ -167,10 +167,6 @@ nothing below depends on the choice.
 * [Stacks Project, Tag 0FM8](https://stacks.math.columbia.edu/tag/0FM8)
 * [Stacks Project, Tag 09NU](https://stacks.math.columbia.edu/tag/09NU)
 -/
-
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
 
 @[expose] public noncomputable section
 
@@ -464,7 +460,7 @@ theorem filteredLogarithmicDifferentialComplexMap_degreeOneProjection :
     StacksDraft.StupidTruncation.stupidTruncGEπ_f, ← Category.assoc, ← Category.assoc, hι,
     logarithmicDifferentialComplexMap, HomologicalComplex.mkHomFromSingle_f,
     logarithmicDifferentialAbelian]
-  simp only [CochainComplex.singleFunctor,
+  simp only [CochainComplex.singleFunctor, CochainComplex.singleFunctors,
     HomologicalComplex.single_map_f_self, Category.assoc, Iso.inv_hom_id_assoc]
 
 /-- `Ω¹_{𝒪_X/A}[-1]`: the sheaf of relative differentials placed in cohomological degree one, as
@@ -567,8 +563,8 @@ image of that map. -/
 @[stacks 0FME "Remark 50.9.2, clause C of A-I: the image of γ₁(L) under σ^{≥1}Ω^• ⟶ Ω^• is the \
 de Rham first Chern class c₁^dR(L). The a = 1 case; the a ≥ 2 analogue, clause G, is \
 `truncatedDeRhamCohomologyAbelianMap_filteredChernProduct` in \
-`StacksFrontier.AlgebraicGeometry.DeRham.FirstChernClass.CanonicalChernCupProduct`, \
-which this is the base case of"]
+`StacksFrontier.AlgebraicGeometry.DeRham.FirstChernClass.CanonicalChernCupProduct`, which this is the \
+base case of"]
 theorem deRhamFirstChernClassAbelian_eq
     (c : Stacks.SheafOfModules.Picard.PicardGroup X.sheaf.obj
       (structureSheaf X.sheaf).property) :
@@ -634,8 +630,8 @@ the right because the identification is natural in the sheaf
 @[stacks 0FME "Remark 50.9.2, clause E of A-I: the image of γ₁(L) under σ^{≥1}Ω^• ⟶ Ω¹[-1] is \
 the Hodge first Chern class c₁^Hodge(L) ∈ H¹(X, Ω¹). The a = 1 case; the a ≥ 2 analogue, clause \
 I, is `hodgeGradedIso_inv_gradedPieceProjection_filteredChernProduct` in \
-`StacksFrontier.AlgebraicGeometry.DeRham.FirstChernClass.CanonicalChernCupProduct`, \
-which this is the base case of"]
+`StacksFrontier.AlgebraicGeometry.DeRham.FirstChernClass.CanonicalChernCupProduct`, which this is the \
+base case of"]
 theorem hodgeFirstChernClassAbelian_eq
     (c : Stacks.SheafOfModules.Picard.PicardGroup X.sheaf.obj
       (structureSheaf X.sheaf).property) :
@@ -651,7 +647,7 @@ theorem hodgeFirstChernClassAbelian_eq
       (DerivedCategory.Plus.homologyFunctor AddCommGrpCat.{u} 2).map
         ((sectionsFunctor X.carrier ⊤).rightDerivedFunctorPlus.map
           (DerivedCategory.Plus.Q.map (logarithmicDifferentialSingleMapPlus B D))) := by
-    simp only [degreeOneProjectionCohomologyMap, filteredLogarithmicDifferentialCohomologyMap,
+    rw [degreeOneProjectionCohomologyMap, filteredLogarithmicDifferentialCohomologyMap,
       map_comp_hypercohomology,
       filteredLogarithmicDifferentialComplexMapPlus_degreeOneProjectionPlus]
   have h₁ := ConcreteCategory.congr_hom hcomp
@@ -660,9 +656,10 @@ theorem hodgeFirstChernClassAbelian_eq
     (sheafCohomologyOneIsoShiftedCohomologyTwo_hom_naturality
       (logarithmicDifferentialAbelianSheafHom B D))
     ((Stacks.Cohomology.Generators.h1UnitsAddEquivPicardGroup X).symm c)
-  simp only [← hbridge] at h₂
+  rw [← hbridge] at h₂
   simp only [ConcreteCategory.comp_apply] at h₁ h₂
-  exact h₁.trans h₂.symm
+  rw [filteredFirstChernClass, AddMonoidHom.comp_apply, h₁]
+  exact h₂.symm
 
 /-- The de Rham first Chern class of an invertible module. -/
 abbrev deRhamFirstChernClassAbelianOf (L : _root_.SheafOfModules.{u} (structureSheaf X.sheaf))

@@ -38,14 +38,6 @@ relative dualizing complex agrees with the relative dualizing complex of Duality
 * [Stacks Project, Tag 0E6N](https://stacks.math.columbia.edu/tag/0E6N)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.additive_representedZariskiModulePullback
-attribute [local instance]
-  AlgebraicGeometry.Space.preservesFiniteColimits_representedZariskiModulePullback
-attribute [local instance]
-  AlgebraicGeometry.Space.preservesFiniteLimits_representedZariskiModulePullback
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(𝒪_X)` for a scheme.
@@ -56,6 +48,9 @@ attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 open CategoryTheory CategoryTheory.Limits
 
 universe u
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 

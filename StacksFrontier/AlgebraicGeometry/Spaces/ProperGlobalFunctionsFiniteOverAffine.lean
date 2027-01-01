@@ -59,10 +59,6 @@ comparison `R`-linear.
 * [Stacks Project, Tag 04ZL](https://stacks.math.columbia.edu/tag/04ZL)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.isCoherent_structureSheaf
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -77,10 +73,9 @@ variable {W : AlgebraicSpaces B S hS} {T : BigFppfOver B S hS} (q : W ⟶ scheme
 /-- The ring of global regular functions of `W`, read as the ring of global sections of its
 structure sheaf of rings (the two are the same compatible families). -/
 def globalFunctionsToSectionRing (W : AlgebraicSpaces B S hS) :
-    globalFunctions B S hS W.obj →+* RingCat.sectionsSubring
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS W.obj W.property).O).obj where
-  toFun x := ⟨x.val, x.property⟩
+    globalFunctions B S hS W.1 →+* RingCat.sectionsSubring
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O).obj where
+  toFun x := ⟨x.1, x.2⟩
   map_one' := rfl
   map_mul' _ _ := rfl
   map_zero' := rfl
@@ -88,15 +83,15 @@ def globalFunctionsToSectionRing (W : AlgebraicSpaces B S hS) :
 
 /-- The global sections of an `𝒪_W`-module, as a module over the functions of `T` through
 pullback of functions along `q : W ⟶ T`. -/
-abbrev sectionsModuleOfHom (M : Modules.{u, u} B S hS W.obj W.property) :
+abbrev sectionsModuleOfHom (M : Modules.{u, u} B S hS W.1 W.2) :
     Module Γ((BigFppfOver.toScheme B S hS).obj T, ⊤) M.sections :=
   letI := Stacks.Cohomology.SiteModules.sectionsModule
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS W.obj W.property).O) M
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O) M
   Module.compHom M.sections
     ((globalFunctionsToSectionRing B S hS W).comp (pullbackToGlobalFunctions B S hS W T q))
 
 /-- A morphism of `𝒪_W`-modules induces an `R`-linear map on global sections. -/
-def sectionsLinearMapOfHom {M N : Modules.{u, u} B S hS W.obj W.property} (φ : M ⟶ N) :
+def sectionsLinearMapOfHom {M N : Modules.{u, u} B S hS W.1 W.2} (φ : M ⟶ N) :
     letI := sectionsModuleOfHom B S hS q M
     letI := sectionsModuleOfHom B S hS q N
     M.sections →ₗ[Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)] N.sections :=
@@ -107,15 +102,15 @@ def sectionsLinearMapOfHom {M N : Modules.{u, u} B S hS W.obj W.property} (φ : 
     map_smul' := fun _ _ => Subtype.ext (funext fun X => (φ.val.app X).hom.map_smul _ _) }
 
 /-- The linear map on global sections is evaluation of the morphism on every chart. -/
-theorem sectionsLinearMapOfHom_apply {M N : Modules.{u, u} B S hS W.obj W.property} (φ : M ⟶ N)
-    (s : M.sections) (X : (SmallEtale B S hS W.obj)ᵒᵖ) :
+theorem sectionsLinearMapOfHom_apply {M N : Modules.{u, u} B S hS W.1 W.2} (φ : M ⟶ N)
+    (s : M.sections) (X : (SmallEtale B S hS W.1)ᵒᵖ) :
     (sectionsLinearMapOfHom B S hS q φ s).val X = φ.val.app X (s.val X) := rfl
 
 variable [IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)]
 
 /-- The property of an `𝒪_W`-module that its global sections form a Noetherian module over the
 functions of `T`. -/
-def HasNoetherianSectionsOverBase (M : Modules.{u, u} B S hS W.obj W.property) : Prop :=
+def HasNoetherianSectionsOverBase (M : Modules.{u, u} B S hS W.1 W.2) : Prop :=
   @_root_.IsNoetherian Γ((BigFppfOver.toScheme B S hS).obj T, ⊤) M.sections _ _
     (sectionsModuleOfHom B S hS q M)
 
@@ -142,7 +137,7 @@ theorem closedUnderCoherentExtensions_hasNoetherianSectionsOverBase :
     choose t ht using hex
     refine ⟨⟨t, fun {X Y} g => ?_⟩, Subtype.ext (funext fun X => ht X)⟩
     apply SheafOfModules.injective_of_mono_sections E.f hE.mono_f Y
-    change E.f.val.app Y (E.X₁.val.map g (t X)) = E.f.val.app Y (t Y)
+    show E.f.val.app Y (E.X₁.val.map g (t X)) = E.f.val.app Y (t Y)
     rw [ht Y]
     refine (PresheafOfModules.naturality_apply E.f.val g (t X)).trans ?_
     rw [ht X]
@@ -150,14 +145,13 @@ theorem closedUnderCoherentExtensions_hasNoetherianSectionsOverBase :
   refine isNoetherian_of_range_eq_ker a b (le_antisymm ?_ hker)
   rintro _ ⟨s, rfl⟩
   refine LinearMap.mem_ker.mpr (Subtype.ext (funext fun X => ?_))
-  change (E.f ≫ E.g).val.app X (s.val X) = 0
+  show (E.f ≫ E.g).val.app X (s.val X) = 0
   rw [E.zero]
   rfl
 
 omit [IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)] in
 /-- The property is invariant under isomorphism. -/
-theorem hasNoetherianSectionsOverBase_of_iso {M N : Modules.{u, u} B S hS W.obj W.property}
-    (e : M ≅ N)
+theorem hasNoetherianSectionsOverBase_of_iso {M N : Modules.{u, u} B S hS W.1 W.2} (e : M ≅ N)
     (h : HasNoetherianSectionsOverBase B S hS q M) : HasNoetherianSectionsOverBase B S hS q N := by
   let := sectionsModuleOfHom B S hS q M
   let := sectionsModuleOfHom B S hS q N
@@ -166,11 +160,11 @@ theorem hasNoetherianSectionsOverBase_of_iso {M N : Modules.{u, u} B S hS W.obj 
     { sectionsLinearMapOfHom B S hS q e.hom with
       invFun := sectionsLinearMapOfHom B S hS q e.inv
       left_inv := fun s => Subtype.ext (funext fun X => by
-        change (e.hom ≫ e.inv).val.app X (s.val X) = s.val X
+        show (e.hom ≫ e.inv).val.app X (s.val X) = s.val X
         rw [e.hom_inv_id]
         rfl)
       right_inv := fun s => Subtype.ext (funext fun X => by
-        change (e.inv ≫ e.hom).val.app X (s.val X) = s.val X
+        show (e.inv ≫ e.hom).val.app X (s.val X) = s.val X
         rw [e.inv_hom_id]
         rfl) }
   exact isNoetherian_of_linearEquiv l
@@ -180,18 +174,18 @@ of `T`. -/
 private def unitSectionsLinearEquiv :
     letI := sectionsModuleOfHom B S hS q
       (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS W.obj W.property).O))
+        (smallEtaleRingedSite B S hS W.1 W.2).O))
     letI := globalFunctionsModuleOfHom B S hS W T q
     (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS W.obj W.property).O)).sections ≃ₗ[
+        (smallEtaleRingedSite B S hS W.1 W.2).O)).sections ≃ₗ[
           Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)]
-        globalFunctions B S hS W.obj :=
+        globalFunctions B S hS W.1 :=
   letI := sectionsModuleOfHom B S hS q
     (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS W.obj W.property).O))
+      (smallEtaleRingedSite B S hS W.1 W.2).O))
   letI := globalFunctionsModuleOfHom B S hS W T q
-  { toFun := fun s => ⟨s.val, s.property⟩
-    invFun := fun s => ⟨s.val, s.property⟩
+  { toFun := fun s => ⟨s.1, s.2⟩
+    invFun := fun s => ⟨s.1, s.2⟩
     left_inv := fun _ => rfl
     right_inv := fun _ => rfl
     map_add' := fun _ _ => rfl
@@ -206,10 +200,10 @@ theorem hasNoetherianSectionsOverBase_unit [IsAffine ((BigFppfOver.toScheme B S 
       (fun X : Scheme.{u} => _root_.AlgebraicGeometry.IsReduced X)) :
     HasNoetherianSectionsOverBase B S hS q
       (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS W.obj W.property).O)) := by
+        (smallEtaleRingedSite B S hS W.1 W.2).O)) := by
   let := sectionsModuleOfHom B S hS q
     (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS W.obj W.property).O))
+      (smallEtaleRingedSite B S hS W.1 W.2).O))
   let := globalFunctionsModuleOfHom B S hS W T q
   have := isNoetherian_globalFunctions_of_isProper_of_isReduced B S hS W T q hq hred
   exact isNoetherian_of_linearEquiv (unitSectionsLinearEquiv B S hS q).symm
@@ -219,7 +213,7 @@ carries the action of a global function `a` to the action of its pullback along 
 theorem globalSectionsPushforwardEquiv_smul_globalFunctions {Z : AlgebraicSpaces B S hS}
     (i : Z ⟶ W) (N : SheafOfModules.{u}
       (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS Z).O))
-    (a : globalFunctions B S hS W.obj)
+    (a : globalFunctions B S hS W.1)
     (s : ((Stacks.Sheaves.RingedToposModules.pushforwardModules
         (smallEtaleRingedToposModulesHom B S hS i)).obj N).sections) :
     letI := Stacks.Cohomology.SiteModules.sectionsModule
@@ -230,9 +224,9 @@ theorem globalSectionsPushforwardEquiv_smul_globalFunctions {Z : AlgebraicSpaces
         (smallEtaleRingedToposModulesHom B S hS i)).obj N)
     Stacks.Cohomology.SiteModules.globalSectionsPushforwardEquiv
       (X := smallEtaleRingedTopos B S hS Z) (Y := smallEtaleRingedTopos B S hS W)
-      (smallEtaleRingedToposModulesHom B S hS i) N ((⟨a.val, a.property⟩ : RingCat.sectionsSubring
+      (smallEtaleRingedToposModulesHom B S hS i) N ((⟨a.1, a.2⟩ : RingCat.sectionsSubring
         (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS W).O).obj) • s) =
-      (⟨(globalFunctionsMap B S hS i a).val, (globalFunctionsMap B S hS i a).property⟩ :
+      (⟨(globalFunctionsMap B S hS i a).1, (globalFunctionsMap B S hS i a).2⟩ :
         RingCat.sectionsSubring
           (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS Z).O).obj) •
         Stacks.Cohomology.SiteModules.globalSectionsPushforwardEquiv
@@ -246,15 +240,13 @@ omit [IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)] in
 /-- **The property passes to direct images**: global sections of `i_* N` are those of `N`, and
 the comparison is linear over the functions of `T`. -/
 theorem hasNoetherianSectionsOverBase_pushforwardModules {Z : AlgebraicSpaces B S hS} (i : Z ⟶ W)
-    (N : Modules.{u, u} B S hS Z.obj Z.property) (h : HasNoetherianSectionsOverBase B S hS
-        (i ≫ q) N) :
+    (N : Modules.{u, u} B S hS Z.1 Z.2) (h : HasNoetherianSectionsOverBase B S hS (i ≫ q) N) :
     HasNoetherianSectionsOverBase B S hS q
       ((Stacks.Sheaves.RingedToposModules.pushforwardModules
         (smallEtaleRingedToposModulesHom B S hS i)).obj N) := by
-  let P : Modules.{u, u} B S hS W.obj W.property :=
-    (Stacks.Sheaves.RingedToposModules.pushforwardModules
+  let P : Modules.{u, u} B S hS W.1 W.2 := (Stacks.Sheaves.RingedToposModules.pushforwardModules
         (smallEtaleRingedToposModulesHom B S hS i)).obj N
-  change HasNoetherianSectionsOverBase B S hS q P
+  show HasNoetherianSectionsOverBase B S hS q P
   let := sectionsModuleOfHom B S hS (i ≫ q) N
   let := sectionsModuleOfHom B S hS q P
   have : _root_.IsNoetherian _ N.sections := h
@@ -278,24 +270,23 @@ theorem hasNoetherianSectionsOverBase_pushforwardModules {Z : AlgebraicSpaces B 
 a Noetherian module over the functions of `T`. -/
 theorem hasNoetherianSectionsOverBase_idealPushforward
     [IsAffine ((BigFppfOver.toScheme B S hS).obj T)]
-    (hq : IsProper B S hS q.hom) (Z : Subfunctor W.obj) (closed : IsClosedSubspace B S hS Z)
+    (hq : IsProper B S hS q.hom) (Z : Subfunctor W.1) (closed : IsClosedSubspace B S hS Z)
     (hZ : IsReducedIrreducible B S hS Z)
     (I : QuasicoherentIdeals B S hS (closedSubfunctorSpace B S hS closed)) :
     HasNoetherianSectionsOverBase B S hS q
-      ((modulePushforward B S hS (closedSubfunctorι B S hS closed)).obj
-          I.val.toSheafOfModules) := by
+      ((modulePushforward B S hS (closedSubfunctorι B S hS closed)).obj I.1.toSheafOfModules) := by
   let i := closedSubfunctorι B S hS closed
   have hi : IsProper B S hS (i ≫ q).hom :=
-    isProper_comp B S hS closed.1 W.property (schemeSpace T).property i.hom q.hom
-      (isProper_of_isClosedImmersion B S hS closed.1 W.property i.hom closed.2) hq
-  let U : Modules.{u, u} B S hS (closedSubfunctorSpace B S hS closed).obj
-      (closedSubfunctorSpace B S hS closed).property := SheafOfModules.unit
+    isProper_comp B S hS closed.1 W.2 (schemeSpace T).2 i.hom q.hom
+      (isProper_of_isClosedImmersion B S hS closed.1 W.2 i.hom closed.2) hq
+  let U : Modules.{u, u} B S hS (closedSubfunctorSpace B S hS closed).1
+      (closedSubfunctorSpace B S hS closed).2 := SheafOfModules.unit
     (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS (closedSubfunctorSpace B S hS closed).obj
-        (closedSubfunctorSpace B S hS closed).property).O)
-  let N : Modules.{u, u} B S hS (closedSubfunctorSpace B S hS closed).obj
-      (closedSubfunctorSpace B S hS closed).property := I.val.toSheafOfModules
-  let ι : N ⟶ U := I.val.ι
+      (smallEtaleRingedSite B S hS (closedSubfunctorSpace B S hS closed).1
+        (closedSubfunctorSpace B S hS closed).2).O)
+  let N : Modules.{u, u} B S hS (closedSubfunctorSpace B S hS closed).1
+      (closedSubfunctorSpace B S hS closed).2 := I.1.toSheafOfModules
+  let ι : N ⟶ U := I.1.ι
   have hN : HasNoetherianSectionsOverBase B S hS (i ≫ q) N := by
     let := sectionsModuleOfHom B S hS (i ≫ q) N
     let := sectionsModuleOfHom B S hS (i ≫ q) U
@@ -309,7 +300,7 @@ theorem hasNoetherianSectionsOverBase_idealPushforward
 
 omit [IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)] in
 /-- A zero module has the property. -/
-theorem hasNoetherianSectionsOverBase_of_isZero (M : Modules.{u, u} B S hS W.obj W.property)
+theorem hasNoetherianSectionsOverBase_of_isZero (M : Modules.{u, u} B S hS W.1 W.2)
     (hM : IsZero M) :
     HasNoetherianSectionsOverBase B S hS q M := by
   let := sectionsModuleOfHom B S hS q M
@@ -318,7 +309,7 @@ theorem hasNoetherianSectionsOverBase_of_isZero (M : Modules.{u, u} B S hS W.obj
     have ht : t.val X = (𝟙 M : M ⟶ M).val.app X (t.val X) := rfl
     rw [hs, ht, hM.eq_of_src (𝟙 M) 0]
     rfl)⟩
-  change _root_.IsNoetherian _ M.sections
+  show _root_.IsNoetherian _ M.sections
   infer_instance
 
 /-- A Noetherian affine scheme of the site is a Noetherian algebraic space. -/
@@ -337,11 +328,10 @@ theorem isNoetherian_yoneda_of_isAffine (hZ : B.Contains (⊤_ Scheme.{u}))
 /-- An algebraic space proper over a Noetherian affine scheme of the site is Noetherian. -/
 theorem isNoetherian_of_isProper_of_isAffine (hZ : B.Contains (⊤_ Scheme.{u}))
     [IsAffine ((BigFppfOver.toScheme B S hS).obj T)] (hq : IsProper B S hS q.hom) :
-    IsNoetherian B S hS hZ W.obj := by
+    IsNoetherian B S hS hZ W.1 := by
   have hT := isNoetherian_yoneda_of_isAffine B S hS (T := T) hZ
-  exact isNoetherian_of_isFinitePresentation B S hS hZ q.hom W.property (schemeSpace T).property
-    (isFinitePresentation_of_isFiniteType B S hS W.property (schemeSpace T).property q.hom
-        hT.2.2 hq.2.1
+  exact isNoetherian_of_isFinitePresentation B S hS hZ q.hom W.2 (schemeSpace T).2
+    (isFinitePresentation_of_isFiniteType B S hS W.2 (schemeSpace T).2 q.hom hT.2.2 hq.2.1
       (isQuasiSeparated_of_isSeparated B S hS hq.1)) hT
 
 /-- **The global functions of an algebraic space proper over a Noetherian affine object of the
@@ -356,7 +346,7 @@ theorem isNoetherian_globalFunctions_of_isProper [IsAffine ((BigFppfOver.toSchem
     @_root_.IsNoetherian (↑Γ((BigFppfOver.toScheme B S hS).obj T, ⊤) : Type u)
       (globalFunctions B S hS W.obj) _ _ (globalFunctionsModuleOfHom B S hS W T q) := by
   have hW := isNoetherian_of_isProper_of_isAffine B S hS q B.contains_terminal hq
-  have : Fact (HasEtaleLocalProperty B S hS W.obj
+  have : Fact (HasEtaleLocalProperty B S hS W.1
     (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) := ⟨hW.2.2⟩
   have h := property_of_ideal_pushforward_and_extensions B S hS W hW
     (HasNoetherianSectionsOverBase B S hS q)
@@ -364,10 +354,10 @@ theorem isNoetherian_globalFunctions_of_isProper [IsAffine ((BigFppfOver.toSchem
     (closedUnderCoherentExtensions_hasNoetherianSectionsOverBase B S hS q)
     (hasNoetherianSectionsOverBase_idealPushforward B S hS q hq)
     (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS W.obj W.property).O)) inferInstance
+        (smallEtaleRingedSite B S hS W.1 W.2).O)) inferInstance
   let := sectionsModuleOfHom B S hS q
     (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS W.obj W.property).O))
+      (smallEtaleRingedSite B S hS W.1 W.2).O))
   let := globalFunctionsModuleOfHom B S hS W T q
   change _root_.IsNoetherian _ _ at h
   exact isNoetherian_of_linearEquiv (unitSectionsLinearEquiv B S hS q)

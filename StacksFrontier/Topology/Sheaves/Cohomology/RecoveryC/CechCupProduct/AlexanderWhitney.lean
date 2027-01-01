@@ -64,6 +64,13 @@ universe u v w w' r
 namespace Stacks.Cech.CupProduct
 
 attribute [local implicit_reducible] CategoryTheory.cechComplexFunctor
+  HomologicalComplex₂.ofGradedObject
+  HomologicalComplex₂.flip
+  HomologicalComplex₂.flipFunctor
+  ComplexShape.Embedding.extendFunctor
+  CategoryTheory.Functor.mapBifunctorHomologicalComplex
+  CategoryTheory.Functor.mapBifunctorHomologicalComplexObj
+  CategoryTheory.GradedObject.mapBifunctor
   HomologicalComplex₂.totalFunctor
   CategoryTheory.Limits.FormalCoproduct.cochainComplexFunctor
   CategoryTheory.Limits.FormalCoproduct.cosimplicialObjectFunctor
@@ -417,7 +424,7 @@ private theorem cechAlexanderWhitney_comp_π
       tensorModulesMap ℤ
         (cechFaceRestriction X U F (fun i => ⟨i.val, by omega⟩) t)
         (cechFaceRestriction X U G (fun i => ⟨r + i.val, by omega⟩) t) := by
-  rw [cechAlexanderWhitney, Pi.lift_comp_π]
+  rw [cechAlexanderWhitney, Pi.lift_π]
 
 private theorem cechAlexanderWhitney_comp_restriction
     (F : ZPresheaf.{u, max v w} X) (G : ZPresheaf.{u, max v w'} X)
@@ -430,7 +437,7 @@ private theorem cechAlexanderWhitney_comp_restriction
       (cechFaceRestriction X U G (fun i => θ ⟨r + i.val, by omega⟩) t) := by
   unfold cechFaceRestriction
   rw [← Category.assoc, cechAlexanderWhitney_comp_π]
-  change tensorModulesMap ℤ _ _ ≫ tensorModulesMap ℤ _ _ = _
+  show tensorModulesMap ℤ _ _ ≫ tensorModulesMap ℤ _ _ = _
   rw [tensorModulesMap_comp]
   congr 1 <;> exact cechFaceRestriction_comp X U _ _ θ t
 
@@ -462,7 +469,7 @@ private theorem cechAlexanderWhitneyTo_comp_π
     tensorModulesMap ℤ
       (cechFaceRestriction X U F (fun i => ⟨i.val, by omega⟩) t)
       (cechFaceRestriction X U G (fun i => ⟨r + i.val, by omega⟩) t) := by
-  exact Pi.lift_comp_π _ t
+  exact Pi.lift_π _ t
 
 /-- Tensoring in the first variable is additive. -/
 private def tensorModulesMapAddLeft {M M' : ModuleCat.{w} ℤ} {N N' : ModuleCat.{w'} ℤ}
@@ -539,7 +546,7 @@ theorem cechAlexanderWhitney_naturality
   simp only [Category.assoc, cechCochainsMap_comp_π,
     cechAlexanderWhitney_comp_π]
   rw [← Category.assoc, cechAlexanderWhitney_comp_π]
-  change tensorModulesMap ℤ _ _ ≫
+  show tensorModulesMap ℤ _ _ ≫
     (tensorModulesMap ℤ (f.app _) (𝟙 _) ≫ tensorModulesMap ℤ (𝟙 _) (g.app _)) = _
   rw [tensorModulesMap_comp, Category.comp_id, Category.id_comp, tensorModulesMap_comp,
     cechFaceRestriction_naturality, cechFaceRestriction_naturality]
@@ -627,7 +634,7 @@ abbrev totalCechIndex (n : ℤ) := {pa : ℕ × ℤ // (pa.1 : ℤ) + pa.2 = n}
 noncomputable abbrev totalCechSummand
     (F : CochainComplex (ZPresheaf.{u, max v w} X) ℤ) (n : ℤ)
     (pa : totalCechIndex n) :=
-  cechCochains.{u, v, w} X U (F.X pa.val.2) pa.val.1
+  cechCochains.{u, v, w} X U (F.X pa.1.2) pa.1.1
 
 /-- The Čech double complex of a complex of presheaves, Čech degree first. -/
 noncomputable abbrev totalCechBicomplex
@@ -685,8 +692,8 @@ noncomputable def totalCechXIsoCoproduct
     ((totalCechComplexFunctor.{u, v, w} X U).obj F).X n ≅
       ∐ (totalCechSummand.{u, v, w} X U F n) where
   hom := totalCechDesc X U F (fun p a h => Sigma.ι (totalCechSummand X U F n) ⟨(p, a), h⟩)
-  inv := Sigma.desc (fun pa => ιTotalCech X U F pa.val.1 pa.val.2 ≫
-    eqToHom (congrArg (((totalCechComplexFunctor X U).obj F).X) pa.property))
+  inv := Sigma.desc (fun pa => ιTotalCech X U F pa.1.1 pa.1.2 ≫
+    eqToHom (congrArg (((totalCechComplexFunctor X U).obj F).X) pa.2))
   hom_inv_id := by
     apply totalCech_hom_ext
     intro p a h
@@ -700,7 +707,7 @@ noncomputable def totalCechXIsoCoproduct
   inv_hom_id := by
     apply Sigma.hom_ext
     rintro ⟨⟨p, a⟩, h⟩
-    simp only [Sigma.ι_comp_desc_assoc, Category.comp_id, Category.assoc]
+    simp only [Sigma.ι_desc_assoc, Category.comp_id, Category.assoc]
     exact ιTotalCech_desc X U F _ p a h
 
 theorem ιTotalCechIsoCoproduct
@@ -709,7 +716,7 @@ theorem ιTotalCechIsoCoproduct
       (totalCechXIsoCoproduct.{u, v, w} X U F (r + a)).hom =
     Limits.Sigma.ι (totalCechSummand.{u, v, w} X U F (r + a))
       ⟨(r, a), by push_cast; rfl⟩ := by
-  change ιTotalCech X U F r a ≫ totalCechDesc X U F _ = _
+  show ιTotalCech X U F r a ≫ totalCechDesc X U F _ = _
   have h := ιTotalCech_desc X U F
     (fun p b h => Sigma.ι (totalCechSummand X U F (r + a)) ⟨(p, b), h⟩) r a rfl
   simp only [eqToHom_refl, Category.id_comp] at h

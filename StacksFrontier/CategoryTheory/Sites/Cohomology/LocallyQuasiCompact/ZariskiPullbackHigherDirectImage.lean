@@ -52,11 +52,6 @@ source of `R^i f_{Zar,*}` merely to be written down — carries no instance bind
 * [Stacks Project, Tag 005O](https://stacks.math.columbia.edu/tag/005O)
 -/
 
-/- The coefficients of this file sit at `max (u + 1) v`, above the universes of the sites, where
-Mathlib's plus construction does not reach: sheafification there is
-`Stacks.SheafOfModules.coefficientSheafification`, installed as a local instance. -/
-attribute [local instance high] Stacks.SheafOfModules.coefficientSheafification
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace
@@ -71,11 +66,11 @@ private def exactDerivedSingleIso
     {A : Type*} [Category* A] [Abelian A] [HasDerivedCategory A]
     {B : Type*} [Category* B] [Abelian B] [HasDerivedCategory B]
     [EnoughInjectives A] (F : A ⥤ B) [F.Additive]
-    [IsIso F.rightDerivedFunctorPlusUnith] (M : A) :
+    [IsIso F.rightDerivedFunctorPlusUnit] (M : A) :
     F.rightDerivedFunctorPlus.obj ((DerivedCategory.Plus.singleFunctor A 0).obj M) ≅
       (DerivedCategory.Plus.singleFunctor B 0).obj (F.obj M) :=
   F.rightDerivedFunctorPlus.mapIso ((Functor.singleFunctorPlusIsoCompQh 0).app M) ≪≫
-    ((asIso F.rightDerivedFunctorPlusUnith).app
+    ((asIso F.rightDerivedFunctorPlusUnit).app
       ((HomotopyCategory.Plus.singleFunctor A 0).obj M)).symm ≪≫
     (Functor.mapSingleFunctorCompQhIso F).app M
 
@@ -85,7 +80,7 @@ private def exactDerivedHomologyIso
     {A : Type*} [Category* A] [Abelian A] [HasDerivedCategory A]
     {B : Type*} [Category* B] [Abelian B] [HasDerivedCategory B]
     [EnoughInjectives A] (F : A ⥤ B) [F.Additive] [F.PreservesHomology]
-    [IsIso F.rightDerivedFunctorPlusUnith] (M : DerivedCategory.Plus A) (n : ℤ) :
+    [IsIso F.rightDerivedFunctorPlusUnit] (M : DerivedCategory.Plus A) (n : ℤ) :
     (DerivedCategory.Plus.homologyFunctor B n).obj (F.rightDerivedFunctorPlus.obj M) ≅
       F.obj ((DerivedCategory.Plus.homologyFunctor A n).obj M) := by
   let H := DerivedCategory.Plus.homologyFunctor B n
@@ -95,7 +90,7 @@ private def exactDerivedHomologyIso
   refine H.mapIso (F.rightDerivedFunctorPlus.mapIso e.symm) ≪≫ ?_ ≪≫ F.mapIso (HA.mapIso e)
   let K := (HomotopyCategory.Plus.quotient_obj_surjective L).choose
   rw [← (HomotopyCategory.Plus.quotient_obj_surjective L).choose_spec]
-  exact H.mapIso ((asIso F.rightDerivedFunctorPlusUnith).app
+  exact H.mapIso ((asIso F.rightDerivedFunctorPlusUnit).app
       ((HomotopyCategory.Plus.quotient A).obj K)).symm ≪≫
     (DerivedCategory.homologyFunctor B n).mapIso
       (DerivedCategory.Qh.mapIso ((F.mapHomotopyCategoryFactors (.up ℤ)).app K.obj) ≪≫
@@ -136,7 +131,7 @@ theorem zariskiPullbackClass_rightDerived_sliceDirectImage
   let R := sliceDirectImage S f AddCommGrpCat.{max (u + 1) v}
   have : IsIso (properDerivedImageComparison.{u, w, v} S f) :=
     properDerivedImageComparison_isIso.{u, w, v} S f
-      (S.isSeparatedMap_and_isProperMap_of_properMorphisms f hf)
+      (S.stacksIsProperMap_of_properMorphisms f hf)
   let M := (DerivedCategory.Plus.singleFunctor
     (Sheaf (Opens.grothendieckTopology X.obj) AddCommGrpCat.{max (u + 1) v}) 0).obj G₀
   let c : PY.rightDerivedFunctorPlus.obj (T.rightDerivedFunctorPlus.obj M) ≅

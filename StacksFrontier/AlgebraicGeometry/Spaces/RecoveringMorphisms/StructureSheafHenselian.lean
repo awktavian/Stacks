@@ -70,7 +70,7 @@ theorem rootSieve_mem_topology_of_isAffine {F : (BigFppfOver B S hS)ᵒᵖ ⥤ T
 theorem chartFunctionRes_comp {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {U W W' : SmallEtale B S hS F}
     (j : W ⟶ U) (k : W' ⟶ W) :
     chartFunctionRes B S hS (k ≫ j) = chartFunctionRes B S hS j ≫ chartFunctionRes B S hS k := by
-  simp [chartFunctionRes]
+  simp [chartFunctionRes, Scheme.Hom.comp_appTop]
 
 /-- The root sieve of `(f, g f')` pulled back along a morphism of charts contains the root sieve
 of the restrictions. -/
@@ -90,40 +90,40 @@ variable (Z : AlgebraicSpaces B S hS)
 
 /-- Restriction in the structure sheaf of the small étale ringed topos is restriction of global
 functions of the chart schemes. -/
-theorem structureSheaf_map_eq_chartFunctionRes {W W' : SmallEtale B S hS Z.obj} (i : W' ⟶ W) :
+theorem structureSheaf_map_eq_chartFunctionRes {W W' : SmallEtale B S hS Z.1} (i : W' ⟶ W) :
     (smallEtaleRingedTopos B S hS Z).O.obj.map i.op = chartFunctionRes B S hS i :=
   rfl
 
 /-- **Sections of the structure sheaf are locally units or of unit complement.** -/
-theorem structureSheaf_locallyEitherUnit (W : SmallEtale B S hS Z.obj)
+theorem structureSheaf_locallyEitherUnit (W : SmallEtale B S hS Z.1)
     (a : (smallEtaleRingedTopos B S hS Z).O.obj.obj (op W)) :
-    ∃ T : Sieve W, T ∈ SmallEtale.topology B S hS Z.obj W ∧ ∀ ⦃W'⦄ (i : W' ⟶ W), T i →
+    ∃ T : Sieve W, T ∈ SmallEtale.topology B S hS Z.1 W ∧ ∀ ⦃W'⦄ (i : W' ⟶ W), T i →
       IsUnit (((smallEtaleRingedTopos B S hS Z).O.obj.map i.op) a) ∨
         IsUnit (((smallEtaleRingedTopos B S hS Z).O.obj.map i.op) (1 - a)) :=
-  locallyEitherUnit_structureSheaf' B S hS Z.obj W a
+  locallyEitherUnit_structureSheaf' B S hS Z.1 W a
 
 /-- **Étale-local roots for the structure sheaf.** Let `W` be an étale chart of `Z`, `f` a monic
 polynomial and `g` a polynomial over `Γ(W, 𝒪)`, and `c` a unit of `Γ(W, 𝒪)` such that the image
 of `g f'` in `K[X]/(f)` is not nilpotent for every map `ψ` to a field with `ψ c ≠ 0`.  Then on a
 covering of `W` the restriction of `f` has a root at which that of `g f'` is invertible. -/
-theorem structureSheaf_exists_root (W : SmallEtale B S hS Z.obj)
+theorem structureSheaf_exists_root (W : SmallEtale B S hS Z.1)
     (f g : ((smallEtaleRingedTopos B S hS Z).O.obj.obj (op W))[X]) (hf : f.Monic)
     (c : (smallEtaleRingedTopos B S hS Z).O.obj.obj (op W)) (hc : IsUnit c)
     (h : ∀ (K : Type u) [Field K]
       (ψ : (smallEtaleRingedTopos B S hS Z).O.obj.obj (op W) →+* K), ψ c ≠ 0 →
         ¬ IsNilpotent (AdjoinRoot.mk (f.map ψ) ((g * derivative f).map ψ))) :
-    ∃ T : Sieve W, T ∈ SmallEtale.topology B S hS Z.obj W ∧ ∀ ⦃W'⦄ (i : W' ⟶ W), T i →
+    ∃ T : Sieve W, T ∈ SmallEtale.topology B S hS Z.1 W ∧ ∀ ⦃W'⦄ (i : W' ⟶ W), T i →
       ∃ a, (f.map ((smallEtaleRingedTopos B S hS Z).O.obj.map i.op).hom).eval a = 0 ∧
         IsUnit (((g * derivative f).map
           ((smallEtaleRingedTopos B S hS Z).O.obj.map i.op).hom).eval a) := by
   refine ⟨rootSieve B S hS W f (g * derivative f), ?_, fun W' i hi ↦ hi⟩
-  refine (SmallEtale.topology B S hS Z.obj).transitive
-    (generate_isAffine_mem_topology B S hS Z.obj W) _ ?_
+  refine (SmallEtale.topology B S hS Z.1).transitive
+    (generate_isAffine_mem_topology B S hS Z.1 W) _ ?_
   rintro W'' _ ⟨W', k, j, hj, rfl⟩
   rw [Sieve.pullback_comp]
-  refine (SmallEtale.topology B S hS Z.obj).pullback_stable k ?_
+  refine (SmallEtale.topology B S hS Z.1).pullback_stable k ?_
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj W'.obj.left) := hj
-  refine (SmallEtale.topology B S hS Z.obj).superset_covering (rootSieve_le_pullback j f g)
+  refine (SmallEtale.topology B S hS Z.1).superset_covering (rootSieve_le_pullback j f g)
     (rootSieve_mem_topology_of_isAffine W' _ _ (hf.map (chartFunctionRes B S hS j).hom) _
       (hc.map (chartFunctionRes B S hS j).hom) fun K _ ψ hψ ↦ ?_)
   have hp : (f.map (chartFunctionRes B S hS j).hom).map ψ =

@@ -98,18 +98,18 @@ abbrev chartIdeal (U : X.affineOpens) : Ideal Γ(X, U) := RingHom.ker (i.app U).
 /-- **Restriction to a smaller affine chart carries the kernel ideal into the kernel ideal.**
 The map on sections of a morphism of schemes is natural, so a function on the larger chart whose
 pullback to the source vanishes has a restriction with the same property. -/
-theorem map_mem_chartIdeal {U V : X.affineOpens} (hVU : V.val ≤ U.val) {a : Γ(X, U)}
+theorem map_mem_chartIdeal {U V : X.affineOpens} (hVU : V.1 ≤ U.1) {a : Γ(X, U)}
     (ha : a ∈ chartIdeal i U) :
     X.presheaf.map (homOfLE hVU).op a ∈ chartIdeal i V := by
-  have hnat : (i.app V.val).hom (X.presheaf.map (homOfLE hVU).op a) =
-      (Z.presheaf.map ((Opens.map i.base).map (homOfLE hVU)).op).hom ((i.app U.val).hom a) :=
-    congrArg (fun f : Γ(X, U.val) ⟶ Γ(Z, i ⁻¹ᵁ V.val) => f.hom a) (i.naturality (homOfLE hVU).op)
+  have hnat : (i.app V.1).hom (X.presheaf.map (homOfLE hVU).op a) =
+      (Z.presheaf.map ((Opens.map i.base).map (homOfLE hVU)).op).hom ((i.app U.1).hom a) :=
+    congrArg (fun f : Γ(X, U.1) ⟶ Γ(Z, i ⁻¹ᵁ V.1) => f.hom a) (i.naturality (homOfLE hVU).op)
   rw [RingHom.mem_ker] at ha ⊢
   rw [hnat, ha, map_zero]
 
 /-- **Restriction to a smaller affine chart carries the powers of the kernel ideal into the
 powers of the kernel ideal.** -/
-theorem map_mem_chartIdeal_pow {U V : X.affineOpens} (hVU : V.val ≤ U.val) (n : ℕ) {a : Γ(X, U)}
+theorem map_mem_chartIdeal_pow {U V : X.affineOpens} (hVU : V.1 ≤ U.1) (n : ℕ) {a : Γ(X, U)}
     (ha : a ∈ chartIdeal i U ^ n) :
     X.presheaf.map (homOfLE hVU).op a ∈ chartIdeal i V ^ n := by
   have h1 : Ideal.map (X.presheaf.map (homOfLE hVU).op).hom (chartIdeal i U) ≤ chartIdeal i V :=
@@ -134,7 +134,7 @@ noncomputable def coborderIdeal : (i.coborderRange.toScheme).IdealSheafData :=
 /-- On an affine open of the coborder, the ideal sheaf of `i.liftCoborder` is the kernel of the
 map on functions. -/
 theorem coborderIdeal_ideal (U : (i.coborderRange.toScheme).affineOpens) :
-    (coborderIdeal i).ideal U = RingHom.ker (i.liftCoborder.app U.val).hom :=
+    (coborderIdeal i).ideal U = RingHom.ker (i.liftCoborder.app U.1).hom :=
   i.liftCoborder.ker_apply U
 
 /-- **The conormal algebra of an immersion**: the pullback along the closed immersion
@@ -228,7 +228,7 @@ theorem moduleSectionMap_cast (M : Z.Modules) {W W' T T' : Z.Opens}
 
 section Charts
 
-variable (U : X.affineOpens) (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl))
+variable (U : X.affineOpens) (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl))
 
 include hU
 
@@ -236,36 +236,36 @@ include hU
 affine open of the coborder of its range. -/
 noncomputable def coborderAffineChart : (i.coborderRange.toScheme).affineOpens :=
   (affineOpensRestrict i.coborderRange).symm
-    ⟨U, le_coborderRange_of_isClosedImmersion_resLE i U.val hU⟩
+    ⟨U, le_coborderRange_of_isClosedImmersion_resLE i U.1 hU⟩
 
 /-- The chart is the preimage of `U` under the open immersion `i.coborderRange.ι`. -/
 theorem coborderAffineChart_coe :
-    (coborderAffineChart i U hU).val = i.coborderRange.ι ⁻¹ᵁ U.val := by
+    (coborderAffineChart i U hU).1 = i.coborderRange.ι ⁻¹ᵁ U.1 := by
   rw [coborderAffineChart, affineOpensRestrict_symm_apply_coe]
 
 /-- The image of the chart under the open immersion `i.coborderRange.ι` is `U`. -/
 theorem coborderAffineChart_image :
-    (i.coborderRange.ι ''ᵁ (coborderAffineChart i U hU).val) = U.val := by
+    (i.coborderRange.ι ''ᵁ (coborderAffineChart i U hU).1) = U.1 := by
   have h := affineOpensRestrict_apply_coe_coe i.coborderRange (coborderAffineChart i U hU)
   simpa [coborderAffineChart] using h.symm
 
 /-- The preimage of the chart under `i.liftCoborder` is the preimage of `U` under `i`. -/
 theorem coborderAffineChart_preimage :
-    i.liftCoborder ⁻¹ᵁ (coborderAffineChart i U hU).val = i ⁻¹ᵁ U.val := by
+    i.liftCoborder ⁻¹ᵁ (coborderAffineChart i U hU).1 = i ⁻¹ᵁ U.1 := by
   rw [coborderAffineChart_coe, ← Scheme.Hom.comp_preimage, i.liftCoborder_ι]
 
 /-- The functions on the chart of the coborder are the functions on the affine open of `X`. -/
 noncomputable def coborderSectionEquiv :
-    Γ(X, U) ≃+* Γ(i.coborderRange.toScheme, (coborderAffineChart i U hU).val) := by
-  haveI : IsIso (i.coborderRange.ι.app U.val) := by
+    Γ(X, U) ≃+* Γ(i.coborderRange.toScheme, (coborderAffineChart i U hU).1) := by
+  haveI : IsIso (i.coborderRange.ι.app U.1) := by
     rw [← coborderAffineChart_image i U hU]
     infer_instance
-  change Γ(X, U) ≃+* Γ(i.coborderRange.toScheme, i.coborderRange.ι ⁻¹ᵁ U.val)
-  exact (asIso (i.coborderRange.ι.app U.val)).commRingCatIsoToRingEquiv
+  change Γ(X, U) ≃+* Γ(i.coborderRange.toScheme, i.coborderRange.ι ⁻¹ᵁ U.1)
+  exact (asIso (i.coborderRange.ι.app U.1)).commRingCatIsoToRingEquiv
 
 /-- The isomorphism of rings of functions is the map on functions of `i.coborderRange.ι`. -/
 theorem coborderSectionEquiv_apply (a : Γ(X, U)) :
-    coborderSectionEquiv i U hU a = (i.coborderRange.ι.app U.val).hom a := rfl
+    coborderSectionEquiv i U hU a = (i.coborderRange.ι.app U.1).hom a := rfl
 
 /-- The kernel ideal of `i` over `U` corresponds to the kernel ideal of `i.liftCoborder` over
 the chart. -/
@@ -273,9 +273,9 @@ theorem coborderSectionEquiv_mem_ideal (a : Γ(X, U)) :
     a ∈ chartIdeal i U ↔
       coborderSectionEquiv i U hU a ∈ (coborderIdeal i).ideal (coborderAffineChart i U hU) := by
   rw [chartIdeal, coborderIdeal_ideal]
-  have hker : RingHom.ker (i.app U.val).hom =
-      RingHom.ker ((i.liftCoborder ≫ i.coborderRange.ι).app U.val).hom :=
-    congrArg (fun f : Z ⟶ X => RingHom.ker (f.app U.val).hom) i.liftCoborder_ι.symm
+  have hker : RingHom.ker (i.app U.1).hom =
+      RingHom.ker ((i.liftCoborder ≫ i.coborderRange.ι).app U.1).hom :=
+    congrArg (fun f : Z ⟶ X => RingHom.ker (f.app U.1).hom) i.liftCoborder_ι.symm
   rw [hker, Scheme.Hom.comp_app, coborderSectionEquiv_apply]
   rfl
 
@@ -314,7 +314,7 @@ noncomputable def coborderPowerEquiv (n : ℕ) :
 underlying elements. -/
 @[simp] theorem coborderPowerEquiv_coe (n : ℕ) (a : ↥(chartIdeal i U ^ n)) :
     ((coborderPowerEquiv i U hU n a : ↥((coborderIdeal i).ideal (coborderAffineChart i U hU) ^ n)) :
-        Γ(i.coborderRange.toScheme, (coborderAffineChart i U hU).val)) =
+        Γ(i.coborderRange.toScheme, (coborderAffineChart i U hU).1)) =
       coborderSectionEquiv i U hU a := rfl
 
 /-! ### The local associated-graded presentation on a chart -/
@@ -324,7 +324,7 @@ of `I(U)ⁿ`, where `I(U)` is the kernel of `Γ(X, U) ⟶ Γ(Z, i⁻¹U)`, as a 
 conormal algebra over `i⁻¹U`. -/
 noncomputable def coborderChartMap (n : ℕ) :
     ↥(chartIdeal i U ^ n) →+
-      ((conormalGradedAlgebra i).piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ U.val)) :=
+      ((conormalGradedAlgebra i).piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ U.1)) :=
   (AddEquiv.cast (M := fun W : Z.Opens =>
       ((conormalGradedAlgebra i).piece (n : ℤ)).val.obj (op W))
     (coborderAffineChart_preimage i U hU)).toAddMonoidHom.comp
@@ -346,10 +346,10 @@ theorem coborderChartMap_eq_zero_iff (n : ℕ) (a : ↥(chartIdeal i U ^ n)) :
     coborderChartMap i U hU n a = 0 ↔ (a : Γ(X, U)) ∈ chartIdeal i U ^ (n + 1) := by
   rw [coborderChartMap_apply, AddEquiv.map_eq_zero_iff,
     reesPullbackMap_eq_zero_iff (coborderIdeal i) i.liftCoborder n (coborderAffineChart i U hU)
-      ((coborderAffineChart i U hU).property.preimage i.liftCoborder)
+      ((coborderAffineChart i U hU).2.preimage i.liftCoborder)
       (coborderIdeal_ideal i (coborderAffineChart i U hU)).symm
-      (i.liftCoborder.app_surjective (coborderAffineChart i U hU).val
-        (coborderAffineChart i U hU).property)]
+      (i.liftCoborder.app_surjective (coborderAffineChart i U hU).1
+        (coborderAffineChart i U hU).2)]
   exact (coborderSectionEquiv_mem_power i U hU (n + 1) a).symm
 
 /-- **Every degree-`n` section over the chart comes from `I(U)ⁿ`.** -/
@@ -360,25 +360,25 @@ theorem coborderChartMap_surjective (n : ℕ) :
       (coborderAffineChart_preimage i U hU)).surjective.comp
     ((reesPullbackMap_surjective (coborderIdeal i) i.liftCoborder n
         (coborderAffineChart i U hU)
-        ((coborderAffineChart i U hU).property.preimage i.liftCoborder)
-        (i.liftCoborder.app_surjective (coborderAffineChart i U hU).val
-          (coborderAffineChart i U hU).property)).comp
+        ((coborderAffineChart i U hU).2.preimage i.liftCoborder)
+        (i.liftCoborder.app_surjective (coborderAffineChart i U hU).1
+          (coborderAffineChart i U hU).2)).comp
       (coborderPowerEquiv i U hU n).surjective))
 
 /-- The scalar carried across the identification of the two preimages of the chart is the image
 of the scalar under the map on functions of `i`. -/
 private theorem coborderChart_scalar_eq (r : Γ(X, U)) :
     (AddEquiv.cast (M := fun W : Z.Opens => Γ(Z, W)) (coborderAffineChart_preimage i U hU))
-        ((i.liftCoborder.app (coborderAffineChart i U hU).val).hom
-          (coborderSectionEquiv i U hU r)) = (i.app U.val).hom r := by
+        ((i.liftCoborder.app (coborderAffineChart i U hU).1).hom
+          (coborderSectionEquiv i U hU r)) = (i.app U.1).hom r := by
   rw [coborderSectionEquiv_apply]
-  exact sectionMap_comp_cast i.liftCoborder i.coborderRange.ι i i.liftCoborder_ι U.val r
+  exact sectionMap_comp_cast i.liftCoborder i.coborderRange.ι i i.liftCoborder_ι U.1 r
 
 /-- **The local presentation is linear over the map on functions.** -/
 theorem coborderChartMap_smul (n : ℕ) (r : Γ(X, U)) (a b : ↥(chartIdeal i U ^ n))
     (hb : (b : Γ(X, U)) = r * (a : Γ(X, U))) :
     coborderChartMap i U hU n b =
-      (show Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ U.val)) from (i.app U).hom r) •
+      (show Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ U.1)) from (i.app U).hom r) •
         coborderChartMap i U hU n a := by
   have hba : b = r • a := by
     apply Subtype.ext
@@ -386,10 +386,10 @@ theorem coborderChartMap_smul (n : ℕ) (r : Γ(X, U)) (a b : ↥(chartIdeal i U
   subst hba
   have hp : coborderPowerEquiv i U hU n (r • a) =
       (show (i.coborderRange.toScheme).presheaf.obj
-          (op (coborderAffineChart i U hU).val) from coborderSectionEquiv i U hU r) •
+          (op (coborderAffineChart i U hU).1) from coborderSectionEquiv i U hU r) •
         coborderPowerEquiv i U hU n a := by
     refine Subtype.ext ?_
-    change coborderSectionEquiv i U hU ((r • a : ↥(chartIdeal i U ^ n)) : Γ(X, U)) =
+    show coborderSectionEquiv i U hU ((r • a : ↥(chartIdeal i U ^ n)) : Γ(X, U)) =
       coborderSectionEquiv i U hU r * coborderSectionEquiv i U hU (a : Γ(X, U))
     rw [SetLike.val_smul, smul_eq_mul, map_mul]
   rw [coborderChartMap_apply, coborderChartMap_apply, hp,
@@ -397,14 +397,14 @@ theorem coborderChartMap_smul (n : ℕ) (r : Γ(X, U)) (a b : ↥(chartIdeal i U
       (coborderSectionEquiv i U hU r) (coborderPowerEquiv i U hU n a),
     sectionSmul_cast ((conormalGradedAlgebra i).piece (n : ℤ))
       (coborderAffineChart_preimage i U hU)
-      ((i.liftCoborder.app (coborderAffineChart i U hU).val).hom (coborderSectionEquiv i U hU r)),
+      ((i.liftCoborder.app (coborderAffineChart i U hU).1).hom (coborderSectionEquiv i U hU r)),
     coborderChart_scalar_eq]
 
 /-- **The local presentation is multiplicative.** -/
 theorem coborderChartMap_mul (n m : ℕ) (a : ↥(chartIdeal i U ^ n)) (b : ↥(chartIdeal i U ^ m))
     (c : ↥(chartIdeal i U ^ (n + m))) (hc : (c : Γ(X, U)) = a * b) :
     coborderChartMap i U hU (n + m) c =
-      ((conormalGradedAlgebra i).mul (n : ℤ) (m : ℤ)).app (op (i ⁻¹ᵁ U.val))
+      ((conormalGradedAlgebra i).mul (n : ℤ) (m : ℤ)).app (op (i ⁻¹ᵁ U.1))
         (coborderChartMap i U hU n a) (coborderChartMap i U hU m b) := by
   rw [coborderChartMap_apply, coborderChartMap_apply, coborderChartMap_apply,
     reesPullbackMap_mul (coborderIdeal i) i.liftCoborder n m (coborderAffineChart i U hU)
@@ -417,7 +417,7 @@ theorem coborderChartMap_mul (n m : ℕ) (a : ↥(chartIdeal i U ^ n)) (b : ↥(
 
 /-- **The class of `1` is the graded unit.** -/
 theorem coborderChartMap_one (a : ↥(chartIdeal i U ^ 0)) (ha : (a : Γ(X, U)) = 1) :
-    coborderChartMap i U hU 0 a = (conormalGradedAlgebra i).one.eval (op (i ⁻¹ᵁ U.val)) := by
+    coborderChartMap i U hU 0 a = (conormalGradedAlgebra i).one.eval (op (i ⁻¹ᵁ U.1)) := by
   rw [coborderChartMap_apply,
     reesPullbackMap_one (coborderIdeal i) i.liftCoborder (coborderAffineChart i U hU)
       (coborderPowerEquiv i U hU 0 a)
@@ -428,14 +428,14 @@ theorem coborderChartMap_one (a : ↥(chartIdeal i U ^ 0)) (ha : (a : Γ(X, U)) 
 
 section TwoCharts
 
-variable (V : X.affineOpens) (hVU : V.val ≤ U.val)
-  (hV : IsClosedImmersion (i.resLE V.val (i ⁻¹ᵁ V.val) le_rfl))
+variable (V : X.affineOpens) (hVU : V.1 ≤ U.1)
+  (hV : IsClosedImmersion (i.resLE V.1 (i ⁻¹ᵁ V.1) le_rfl))
 
 include hVU hV
 
 /-- The chart of a smaller affine open is contained in the chart of the larger one. -/
 theorem coborderAffineChart_mono :
-    (coborderAffineChart i V hV).val ≤ (coborderAffineChart i U hU).val := by
+    (coborderAffineChart i V hV).1 ≤ (coborderAffineChart i U hU).1 := by
   rw [coborderAffineChart_coe, coborderAffineChart_coe]
   exact fun x hx => hVU hx
 
@@ -445,18 +445,18 @@ theorem coborderSectionEquiv_naturality (a : Γ(X, U)) :
       i.coborderRange.toScheme.presheaf.map
           (homOfLE (coborderAffineChart_mono i U hU V hVU hV)).op
         (coborderSectionEquiv i U hU a) :=
-  congrArg (fun f : Γ(X, U) ⟶ Γ(i.coborderRange.toScheme, (coborderAffineChart i V hV).val) =>
+  congrArg (fun f : Γ(X, U) ⟶ Γ(i.coborderRange.toScheme, (coborderAffineChart i V hV).1) =>
       f.hom a)
     (Scheme.Hom.naturality i.coborderRange.ι (homOfLE hVU).op)
 
 /-- **The local presentations commute with restriction between charts.** -/
-theorem coborderChartMap_naturality (hZU : i ⁻¹ᵁ V.val ≤ i ⁻¹ᵁ U.val) (n : ℕ)
+theorem coborderChartMap_naturality (hZU : i ⁻¹ᵁ V.1 ≤ i ⁻¹ᵁ U.1) (n : ℕ)
     (a : ↥(chartIdeal i U ^ n)) (b : ↥(chartIdeal i V ^ n))
     (hb : (b : Γ(X, V)) = X.presheaf.map (homOfLE hVU).op (a : Γ(X, U))) :
     ((conormalGradedAlgebra i).piece (n : ℤ)).val.map (homOfLE hZU).op
         (coborderChartMap i U hU n a) = coborderChartMap i V hV n b := by
-  have hZW : i.liftCoborder ⁻¹ᵁ (coborderAffineChart i V hV).val ≤
-      i.liftCoborder ⁻¹ᵁ (coborderAffineChart i U hU).val :=
+  have hZW : i.liftCoborder ⁻¹ᵁ (coborderAffineChart i V hV).1 ≤
+      i.liftCoborder ⁻¹ᵁ (coborderAffineChart i U hU).1 :=
     fun x hx => coborderAffineChart_mono i U hU V hVU hV hx
   rw [coborderChartMap_apply, coborderChartMap_apply,
     ← moduleSectionMap_cast ((conormalGradedAlgebra i).piece (n : ℤ))
@@ -490,50 +490,50 @@ structure ConormalAlgebraData {Z X : Scheme.{u}} (i : Z ⟶ X) where
   /-- On an affine closed-immersion chart, elements of `I^n` give degree-`n`
   sections of the conormal algebra. -/
   localMap (U : X.affineOpens)
-      (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl))
+      (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl))
       (n : ℕ) : ↥(chartIdeal i U ^ n) →+
-        (algebra.piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ U.val))
+        (algebra.piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ U.1))
   /-- Exactly `I^(n+1)` maps to zero. -/
   localMap_eq_zero_iff (U : X.affineOpens)
-      (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl)) (n : ℕ)
+      (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl)) (n : ℕ)
       (a : ↥(chartIdeal i U ^ n)) :
     localMap U hU n a = 0 ↔ (a : Γ(X, U)) ∈ chartIdeal i U ^ (n + 1)
   /-- Every local homogeneous section on such a chart has a representative. -/
   localMap_surjective (U : X.affineOpens)
-      (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl)) (n : ℕ) :
+      (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl)) (n : ℕ) :
     Function.Surjective (localMap U hU n)
   /-- The quotient presentation is linear for the canonical map from the
   functions on the ambient affine chart to those on the source chart. -/
   localMap_smul (U : X.affineOpens)
-      (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl))
+      (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl))
       (n : ℕ) (r : Γ(X, U)) (a b : ↥(chartIdeal i U ^ n))
       (hb : (b : Γ(X, U)) = r * (a : Γ(X, U))) :
     localMap U hU n b =
-      (show Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ U.val)) from (i.app U).hom r) •
+      (show Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ U.1)) from (i.app U).hom r) •
         localMap U hU n a
   /-- The quotient presentations commute with restriction between affine
   closed-immersion charts. -/
-  localMap_naturality (U V : X.affineOpens) (hVU : V.val ≤ U.val)
-      (hZU : (i ⁻¹ᵁ V.val) ≤ (i ⁻¹ᵁ U.val))
-      (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl))
-      (hV : IsClosedImmersion (i.resLE V.val (i ⁻¹ᵁ V.val) le_rfl))
+  localMap_naturality (U V : X.affineOpens) (hVU : V.1 ≤ U.1)
+      (hZU : (i ⁻¹ᵁ V.1) ≤ (i ⁻¹ᵁ U.1))
+      (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl))
+      (hV : IsClosedImmersion (i.resLE V.1 (i ⁻¹ᵁ V.1) le_rfl))
       (n : ℕ) (a : ↥(chartIdeal i U ^ n)) (b : ↥(chartIdeal i V ^ n))
       (hb : (b : Γ(X, V)) = X.presheaf.map (homOfLE hVU).op (a : Γ(X, U))) :
     (algebra.piece (n : ℤ)).val.map (homOfLE hZU).op (localMap U hU n a) =
       localMap V hV n b
   /-- The presentation is multiplicative. -/
   localMap_mul (U : X.affineOpens)
-      (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl)) (n m : ℕ)
+      (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl)) (n m : ℕ)
       (a : ↥(chartIdeal i U ^ n)) (b : ↥(chartIdeal i U ^ m))
       (c : ↥(chartIdeal i U ^ (n + m))) (hc : (c : Γ(X, U)) = a * b) :
     localMap U hU (n + m) c =
-      (algebra.mul (n : ℤ) (m : ℤ)).app (op (i ⁻¹ᵁ U.val))
+      (algebra.mul (n : ℤ) (m : ℤ)).app (op (i ⁻¹ᵁ U.1))
         (localMap U hU n a) (localMap U hU m b)
   /-- The class of `1` is the graded unit. -/
   localMap_one (U : X.affineOpens)
-      (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl))
+      (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl))
       (a : ↥(chartIdeal i U ^ 0)) (ha : (a : Γ(X, U)) = 1) :
-    localMap U hU 0 a = algebra.one.eval (op (i ⁻¹ᵁ U.val))
+    localMap U hU 0 a = algebra.one.eval (op (i ⁻¹ᵁ U.1))
 
 /-- The conormal algebra of an immersion, together with its local associated-graded quotient
 presentations. -/

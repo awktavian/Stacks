@@ -159,11 +159,11 @@ private theorem exists_ringHom_fractionRing_mvPolynomial_of_residue {ι K F O : 
       ρ.comp (MvPolynomial.aeval x).toRingHom :=
     MvPolynomial.ringHom_ext (fun k : K => by simp [hρ]) fun i => by simp [hz]
   have hunit (a : nonZeroDivisors (MvPolynomial ι K)) :
-      IsUnit ((MvPolynomial.aeval z).toRingHom a.val) := by
-    refine (residue_ne_zero_iff_isUnit _).1 fun h₀ => nonZeroDivisors.ne_zero a.property ?_
+      IsUnit ((MvPolynomial.aeval z).toRingHom a.1) := by
+    refine (residue_ne_zero_iff_isUnit _).1 fun h₀ => nonZeroDivisors.ne_zero a.2 ?_
     refine algebraicIndependent_iff_injective_aeval.mp hx (ρ.injective ?_)
     rw [map_zero, map_zero, ← h₀]
-    exact (DFunLike.congr_fun hcomp a.val).symm
+    exact (DFunLike.congr_fun hcomp a.1).symm
   exact ⟨IsLocalization.lift hunit, fun a => IsLocalization.lift_eq hunit a⟩
 
 /-- The rational function field `K(X_i : i ∈ ι)` has transcendence degree at least `#ι` over `K`,
@@ -209,12 +209,12 @@ private theorem exists_sepClosed_field_of_fractionRing_mvPolynomial {ι K O : Ty
     IsLocalization.isAlgebraic (R := A) (S := E) (nonZeroDivisors A)
   have hAE : ∀ a : A, e (algebraMap A L a) = MvPolynomial.aeval z a := by
     intro a
-    change e (algebraMap E L (algebraMap A E a)) = _
+    show e (algebraMap E L (algebraMap A E a)) = _
     rw [e.commutes]
     exact hψE a
   have hKA : ∀ k : K, algebraMap K L k = algebraMap A L (MvPolynomial.C k) := by
     intro k
-    change algebraMap E L (algebraMap K E k) = algebraMap E L (algebraMap A E (MvPolynomial.C k))
+    show algebraMap E L (algebraMap K E k) = algebraMap E L (algebraMap A E (MvPolynomial.C k))
     rw [IsScalarTower.algebraMap_apply K A E]
     rfl
   refine ⟨L, inferInstance, inferInstance, inferInstance, e.toRingHom, ?_,
@@ -286,7 +286,7 @@ public theorem exists_sepClosed_field_strictHenselization {K : Type u} [Field K]
   let ρ : Y.residueField y →ₐ[K] ResidueField O :=
     { toRingHom := ResidueField.map φ
       commutes' := fun k => by
-        change ResidueField.map φ (residue _ (Y.presheaf.germ ⊤ y trivial
+        show ResidueField.map φ (residue _ (Y.presheaf.germ ⊤ y trivial
             (gY.appTop ((Scheme.ΓSpecIso (.of K)).inv k)))) =
           residue O (((strictHenselizationToBase B Y hS s).appTop ≫
             (Scheme.ΓSpecIso _).hom) (gY.appTop ((Scheme.ΓSpecIso (.of K)).inv k)))

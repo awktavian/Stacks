@@ -268,9 +268,9 @@ def pushClassY (U : Opens X.carrier) (x : kernelIdeal P.presentation.hom (op U))
   conormalClass.{u, u, u, u} (Opens.grothendieckTopology Y.carrier)
     (inverseImageBaseRing (g ≫ f)) (FY f g) Y.sheaf (freeAlgebraSheafCoefficientMap _ _ _)
     (presY f g) (op ((Opens.map g.hom.base).obj U))
-    ⟨((ΦX g P).hom.app (op U)).hom x.val, Stacks.Sites.Conormal.kernelIdeal_le_comap_sectionsMapPush
+    ⟨((ΦX g P).hom.app (op U)).hom x.1, Stacks.Sites.Conormal.kernelIdeal_le_comap_sectionsMapPush
       g.hom.base X.sheaf Y.sheaf (structureComorphism g) P.presentation (presY f g) (ΦX g P)
-      (ΦX_comp_presY g P) (op U) x.property⟩
+      (ΦX_comp_presY g P) (op U) x.2⟩
 
 /-- `ψ₀` on the image under the unit of a local conormal class. -/
 theorem ψ₀_unitClassX (U : Opens X.carrier) (x : kernelIdeal P.presentation.hom (op U)) :
@@ -328,17 +328,17 @@ theorem ψ₁_unitDiffX (U : Opens X.carrier) (z : (FX P).obj.obj (op U)) :
       (structureComorphism g) P.presentation (presY f g) (ΦX g P) (ΦX_comp_presY g P)
       (inverseImageBaseRing f) (inverseImageBaseRing (g ≫ f))
       (freeAlgebraSheafCoefficientMap _ _ _) (freeAlgebraSheafCoefficientMap _ _ _)
-      (baseRingPushMap g f) (Stacks.SheafOfModules.freeAlgebraPushMap_coefficient g.hom.base)
-      (op U) z
+      (baseRingPushMap g f) (Stacks.SheafOfModules.freeAlgebraPushMap_coefficient g.hom.base
+        (structureRingMap_comp_structureComorphism g f)) (op U) z
   unfold diffY ψ₁ unitDiffX
   exact h1.trans h2
 
 /-- `ιβ₀` on a local conormal class. -/
 theorem ιβ₀_classβ (V : (Opens Y.carrier)ᵒᵖ) (y : kernelIdeal Q.presentation.hom V) :
     (ιβ₀ g Q).val.app V (classβ g Q V y) =
-      classY g V ⟨((Φβ g Q).hom.app V).hom y.val, Stacks.Sites.Conormal.kernelIdeal_le_comap
+      classY g V ⟨((Φβ g Q).hom.app V).hom y.1, Stacks.Sites.Conormal.kernelIdeal_le_comap
         Q.presentation.hom (presY f g).hom (Φβ g Q).hom
-        (Stacks.Sites.Conormal.hom_of_comp_eq (Φβ_comp_presY g Q)) V y.property⟩ := by
+        (Stacks.Sites.Conormal.hom_of_comp_eq (Φβ_comp_presY g Q)) V y.2⟩ := by
   have h := Stacks.Sites.Conormal.conormalSheafMapOfFac_conormalClass.{u, u, u, u}
     (Opens.grothendieckTopology Y.carrier) (inverseImageBaseRing (g ≫ f)) Y.sheaf (Fβ g Q) (FY f g)
     (freeAlgebraSheafCoefficientMap _ _ _) (freeAlgebraSheafCoefficientMap _ _ _)
@@ -393,7 +393,8 @@ theorem ψpush_comm : dX P ≫ ψpush₁ g P = ψpush₀ g P ≫
     (structureComorphism g) P.presentation (presY f g) (ΦX g P) (ΦX_comp_presY g P)
     (inverseImageBaseRing f) (inverseImageBaseRing (g ≫ f))
     (freeAlgebraSheafCoefficientMap _ _ _) (freeAlgebraSheafCoefficientMap _ _ _)
-    (baseRingPushMap g f) (Stacks.SheafOfModules.freeAlgebraPushMap_coefficient g.hom.base)
+    (baseRingPushMap g f) (Stacks.SheafOfModules.freeAlgebraPushMap_coefficient g.hom.base
+      (structureRingMap_comp_structureComorphism g f))
   unfold dX ψpush₁ ψpush₀
   exact h
 

@@ -86,13 +86,12 @@ theorem closureIdeal_family_isLocallyFinite {U X : Scheme.{u}} (j : U ⟶ X) [Is
   obtain ⟨_, ⟨V, hVaff, rfl⟩, hxV, -⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
   have hKcompact : IsCompact (j.base ⁻¹' (V : Set X)) := j.isCompact_preimage hVaff.isCompact
-  refine ⟨V, V.is_open'.mem_nhds hxV, (hI.finite_nonempty_inter_compact hKcompact).subset
+  refine ⟨V, V.2.mem_nhds hxV, (hI.finite_nonempty_inter_compact hKcompact).subset
     fun n hn ↦ ?_⟩
   obtain ⟨y, hyclose, hyV⟩ :
       (((closureIdeal j (I n)).support : Set X) ∩ (V : Set X)).Nonempty := hn
   rw [closureIdeal_support] at hyclose
-  obtain ⟨v, hvV, w, hwI,
-      hvw⟩ := mem_closure_iff.mp (Closeds.mem_closure.1 hyclose) V V.is_open' hyV
+  obtain ⟨v, hvV, w, hwI, hvw⟩ := mem_closure_iff.mp (Closeds.mem_closure.1 hyclose) V V.2 hyV
   exact ⟨w, hwI, show j.base w ∈ (V : Set X) from hvw ▸ hvV⟩
 
 /-- The closure of an integral closed subscheme along an open immersion is integral: its
@@ -120,7 +119,7 @@ theorem closureIdeal_comap {U X : Scheme.{u}} (j : U ⟶ X) [IsOpenImmersion j]
   have hsupp : ((closureIdeal j I).comap j).support = I.support := by
     rw [Scheme.IdealSheafData.support_comap, closureIdeal_support]
     ext x
-    change x ∈ j.base ⁻¹' (closure (j.base '' (I.support : Set U)) : Set X) ↔ x ∈ I.support
+    show x ∈ j.base ⁻¹' (closure (j.base '' (I.support : Set U)) : Set X) ↔ x ∈ I.support
     rw [j.isOpenEmbedding.isOpenMap.preimage_closure_eq_closure_preimage j.continuous,
       Set.preimage_image_eq _ j.isOpenEmbedding.injective, I.support.isClosed.closure_eq]
     rfl
@@ -202,7 +201,7 @@ theorem open_comap_vanishingIdeal_eq {U X : Scheme.{u}} (j : U ⟶ X) [IsOpenImm
   unfold closureIdeal
   congr 2
   apply SetLike.coe_injective
-  change closure ({j.base x} : Set X) = closure (j.base '' closure ({x} : Set U))
+  show closure ({j.base x} : Set X) = closure (j.base '' closure ({x} : Set U))
   rw [closure_image_closure j.continuous]
   simp
 

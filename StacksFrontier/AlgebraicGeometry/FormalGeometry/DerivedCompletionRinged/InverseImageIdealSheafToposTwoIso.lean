@@ -72,7 +72,7 @@ namespace AlgebraicGeometry.RingedToposHom.TwoIso
 
 section UnitComparison
 
-variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
+variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -134,7 +134,7 @@ section Ideal
 
 open Stacks.SheafOfModules.ImageSubsheaf
 
-variable {X Y : RingedSite.{u, u, u}}
+variable {X Y : RingedTopos.{u, u, u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -150,7 +150,7 @@ followed by the canonical map of `g`. -/
 theorem inverseImageIdealMap_eq_comp :
     inverseImageIdealMap.{u} f I =
       t.pullbackModulesIso.hom.app I.toSheafOfModules ≫ inverseImageIdealMap.{u} g I := by
-  change (f.toModulesHom.pullbackModules).map I.ι ≫ pullbackUnitStructureMap f =
+  show (f.toModulesHom.pullbackModules).map I.ι ≫ pullbackUnitStructureMap f =
     t.pullbackModulesIso.hom.app I.toSheafOfModules ≫
       ((g.toModulesHom.pullbackModules).map I.ι ≫ pullbackUnitStructureMap g)
   rw [← pullbackModulesIso_hom_app_comp_pullbackUnitStructureMap t]

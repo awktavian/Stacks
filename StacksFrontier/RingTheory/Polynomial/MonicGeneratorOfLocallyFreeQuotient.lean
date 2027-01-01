@@ -105,7 +105,7 @@ theorem natDegree_monicOfCoeffs_le {d : ℕ} (c : Fin d → R) :
 /-- The coefficient of `X ^ n` in `∑ i, c i * X ^ i` is `c n` if `n < d` and `0` otherwise. -/
 private theorem coeff_sum_C_mul_X_pow {d : ℕ} (c : Fin d → R) (n : ℕ) :
     (∑ i : Fin d, C (c i) * X ^ (i : ℕ)).coeff n = if h : n < d then c ⟨n, h⟩ else 0 := by
-  simp only [finsetSum_coeff, coeff_C_mul_X_pow]
+  simp only [finset_sum_coeff, coeff_C_mul_X_pow]
   split_ifs with hn
   · rw [Finset.sum_eq_single ⟨n, hn⟩]
     · simp
@@ -113,12 +113,12 @@ private theorem coeff_sum_C_mul_X_pow {d : ℕ} (c : Fin d → R) (n : ℕ) :
       exact ite_eq_right_iff.mpr fun h ↦ (hj (Fin.ext h.symm)).elim
     · simp
   · exact Finset.sum_eq_zero fun j _ ↦
-    ite_eq_right_iff.mpr fun h ↦ (hn (h ▸ j.isLt)).elim
+    ite_eq_right_iff.mpr fun h ↦ (hn (h ▸ j.2)).elim
 
 /-- For `i < d`, the coefficient of `X ^ i` in `monicOfCoeffs c` is `c i`. -/
 theorem coeff_monicOfCoeffs {d : ℕ} (c : Fin d → R) (i : Fin d) :
     (monicOfCoeffs c).coeff i = c i := by
-  rw [monicOfCoeffs, coeff_add, coeff_X_pow, ite_eq_right (Nat.ne_of_lt i.isLt), zero_add,
+  rw [monicOfCoeffs, coeff_add, coeff_X_pow, if_neg (Nat.ne_of_lt i.2), zero_add,
     coeff_sum_C_mul_X_pow]
   simp
 
@@ -145,10 +145,10 @@ theorem bijective_linearCombination_of_isFiniteLocallyFreeOfRank (J : Ideal R[X]
     Function.Bijective (lowDegreeClasses J d) := by
   obtain ⟨ι, f, hspan, hb⟩ := h
   refine bijective_of_isLocalized_span (Set.range f) hspan
-    (fun r ↦ LocalizedModule (.powers r.val) (Fin d → R))
-    (fun r ↦ LocalizedModule.mkLinearMap (.powers r.val) (Fin d → R))
-    (fun r ↦ LocalizedModule (.powers r.val) (R[X] ⧸ J))
-    (fun r ↦ LocalizedModule.mkLinearMap (.powers r.val) (R[X] ⧸ J)) _ ?_
+    (fun r ↦ LocalizedModule (.powers r.1) (Fin d → R))
+    (fun r ↦ LocalizedModule.mkLinearMap (.powers r.1) (Fin d → R))
+    (fun r ↦ LocalizedModule (.powers r.1) (R[X] ⧸ J))
+    (fun r ↦ LocalizedModule.mkLinearMap (.powers r.1) (R[X] ⧸ J)) _ ?_
   rintro ⟨r, i, rfl⟩
   set S := Submonoid.powers (f i)
   let Rₛ := Localization.Away (f i)
@@ -173,7 +173,7 @@ theorem bijective_linearCombination_of_isFiniteLocallyFreeOfRank (J : Ideal R[X]
       (mulXQuotient J)
     have hξ (m : R[X] ⧸ J) :
         ξ (LocalizedModule.mk m 1) = LocalizedModule.mk (Ideal.Quotient.mk J X * m) 1 := by
-      change IsLocalizedModule.map S (LocalizedModule.mkLinearMap S (R[X] ⧸ J))
+      show IsLocalizedModule.map S (LocalizedModule.mkLinearMap S (R[X] ⧸ J))
         (LocalizedModule.mkLinearMap S (R[X] ⧸ J)) (mulXQuotient J)
           (LocalizedModule.mkLinearMap S _ m) = _
       rw [IsLocalizedModule.map_apply]
@@ -183,7 +183,7 @@ theorem bijective_linearCombination_of_isFiniteLocallyFreeOfRank (J : Ideal R[X]
       induction k with
       | zero => simp
       | succ k ih =>
-        rw [pow_succ', mul_apply_eq_comp, ih, hξ, ← map_mul, pow_succ', mul_assoc]
+        rw [pow_succ', Module.End.mul_apply, ih, hξ, ← map_mul, pow_succ', mul_assoc]
     have : Module.Free Rₛ N := Module.Free.of_basis bN
     have : Module.Finite Rₛ N := Module.Finite.of_basis bN
     have hχ := LinearMap.aeval_self_charpoly ξ
@@ -195,9 +195,9 @@ theorem bijective_linearCombination_of_isFiniteLocallyFreeOfRank (J : Ideal R[X]
       rw [Submodule.span_le]
       rintro _ ⟨j, rfl⟩
       refine ⟨LocalizedModule.mk (Pi.single j 1) 1, ?_⟩
-      change _ = (ξ ^ (j : ℕ)) m₀
+      show _ = (ξ ^ (j : ℕ)) m₀
       rw [hξpow, mul_one]
-      change IsLocalizedModule.map S (LocalizedModule.mkLinearMap S (Fin d → R))
+      show IsLocalizedModule.map S (LocalizedModule.mkLinearMap S (Fin d → R))
         (LocalizedModule.mkLinearMap S (R[X] ⧸ J)) (lowDegreeClasses J d)
           (LocalizedModule.mkLinearMap S _ (Pi.single j 1)) = _
       rw [IsLocalizedModule.map_apply, Fintype.linearCombination_apply_single, one_smul]

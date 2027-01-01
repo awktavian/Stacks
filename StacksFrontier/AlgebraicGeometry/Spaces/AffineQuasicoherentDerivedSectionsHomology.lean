@@ -31,24 +31,18 @@ unit of the adjunction between associated modules and sections is invertible, th
 module functor being fully faithful.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.isClosedUnderCokernels_quasicoherentSheaves'
-attribute [local instance]
-  AlgebraicGeometry.Space.isClosedUnderKernels_quasicoherentSheaves_schemeUniverse'
-attribute [local instance]
-  AlgebraicGeometry.Space.preservesFiniteColimits_representedAffineAssociated
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteColimits_ι_quasicoherentSheaves
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAffineAssociated
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 universe u
 
 namespace AlgebraicGeometry.Space
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -59,13 +53,11 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (U : BigFppf
   [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
 
 /-- The unit of the adjunction between associated modules and sections is invertible. -/
-theorem isIso_representedAffineAssociatedAdjunction_unit :
+instance isIso_representedAffineAssociatedAdjunction_unit :
     IsIso (representedAffineAssociatedAdjunction B S hS U).unit := by
   have := (representedAffineAssociatedFullyFaithful B S hS U).full
   have := (representedAffineAssociatedFullyFaithful B S hS U).faithful
   exact (representedAffineAssociatedAdjunction B S hS U).unit_isIso_of_L_fully_faithful
-
-attribute [local instance] AlgebraicGeometry.Space.isIso_representedAffineAssociatedAdjunction_unit
 
 /-- **The derived sections of a represented affine algebraic space are t-exact on `D_QCoh`**:
 `Hⁱ(RΓ(E)) ≅ Γ(Hⁱ(E))` for `E` with quasi-coherent cohomology sheaves. -/
@@ -112,7 +104,7 @@ theorem epi_representedAffineSections_map
     (representedAffineAssoc B S hS U).symm.toAdjunction.isLeftAdjoint
   have := Functor.preservesEpimorphisms_of_isLeftAdjoint (representedAffineAssoc B S hS U).inverse
   have h₁ : Epi ((representedAffineAssoc B S hS U).inverse.map g') := Functor.map_epi _ _
-  change Epi ((ObjectProperty.ι P ⋙ representedAffineSections B S hS U).map g')
+  show Epi ((ObjectProperty.ι P ⋙ representedAffineSections B S hS U).map g')
   rw [← h]
   exact @epi_comp _ _ _ _ _ _ (IsIso.epi_of_iso _) _
     (@epi_comp _ _ _ _ _ _ h₁ _ (IsIso.epi_of_iso _))
@@ -143,7 +135,7 @@ theorem epi_freeHomEquiv_symm_of_span_eq_top
   rintro _ ⟨y, rfl⟩
   obtain ⟨c, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun _).1
     (show y ∈ Submodule.span _ (Set.range g) by rw [hg]; trivial)
-  change chartRestrictLinear N (hT.from W) (∑ i, c i • g i) ∈ _
+  show chartRestrictLinear N (hT.from W) (∑ i, c i • g i) ∈ _
   rw [map_sum]
   refine Submodule.sum_mem _ fun j _ => ?_
   rw [chartRestrictLinear_smul]
@@ -153,7 +145,7 @@ theorem epi_freeHomEquiv_symm_of_span_eq_top
   have h₁ := congrArg (fun f => (f.val.app (op W)).hom (chartRestrict (hT.from W) (c j)))
     (hφj (ULift.up j))
   simp only [SheafOfModules.comp_val, PresheafOfModules.comp_app, ModuleCat.hom_comp,
-    LinearMap.coe_comp] at h₁
+    LinearMap.coe_comp, Function.comp_apply] at h₁
   exact h₁.trans (unitHomEquiv_symm_val_app (X := ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩)
     B S hS (s (ULift.up j)) (op W) _)
 
@@ -184,8 +176,7 @@ theorem moduleFinite_representedAffineSections
       Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)
   let D := (representedAffineAssociated B S hS U).obj C
   let eD := representedAffineAssociatedSigmaUnitIso (B := B) (S := S) (hS := hS) (U := U) k
-  have : Epi (eD.hom ≫ φ) :=
-    epi_comp' (@IsIso.epi_of_iso _ _ _ _ eD.hom (Iso.isIso_hom eD)) hφ
+  have : Epi (eD.hom ≫ φ) := epi_comp _ _
   let eR : C ≅ (representedAffineSections B S hS U).obj D :=
     asIso ((representedAffineAssociatedAdjunction B S hS U).unit.app _)
   have : Module.Finite Γ((BigFppfOver.toScheme B S hS).obj U, ⊤) C :=

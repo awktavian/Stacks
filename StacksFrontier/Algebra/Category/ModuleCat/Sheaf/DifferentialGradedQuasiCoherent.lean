@@ -105,8 +105,8 @@ The base-change square itself is *not* a hypothesis, although it is a field of
 restrictions of scalars, those two composites are derived restriction along the two composite
 homomorphisms of section algebras, and the naturality of `φ` makes those equal. The construction
 is `MorphismSectionData.baseChangeSquare` of
-`StacksFrontier/Algebra/Category/ModuleCat/Sheaf/DifferentialGradedQuasiCoherentBaseChange.lean`,
-and `DerivedPullbackSectionData.ofSectionsIso` there builds the datum from `sectionsIso` and its
+`StacksFrontier/Algebra/Category/ModuleCat/Sheaf/DifferentialGradedQuasiCoherentBaseChange.lean`, and
+`DerivedPullbackSectionData.ofSectionsIso` there builds the datum from `sectionsIso` and its
 compatibility alone. The derived base changes of a `MorphismSectionData` are not hypotheses
 either: they are the derived tensor products with the regular bimodules of the structure
 homomorphisms, by Tag 0BYX.
@@ -158,7 +158,7 @@ structure SectionData (Λ : Type s) [CommRing Λ] {A : DifferentialGradedAlgebra
   /-- The identification carries the differential of `A(U)` to the differential of `A`. -/
   degree_d (U : Cᵒᵖ) (n : ℤ) (x : (algebra U).grading n) :
     degree U (n + 1) ⟨(algebra U).d (x : (algebra U).A),
-        (algebra U).d_mem n (x : (algebra U).A) x.property⟩ =
+        (algebra U).d_mem n (x : (algebra U).A) x.2⟩ =
       (A.complex.d n (n + 1)).val.app U (degree U n x)
   /-- The identification carries the multiplication of `A(U)` to the multiplication of `A`. -/
   degree_mul (U : Cᵒᵖ) (n i : ℤ) (x : (algebra U).grading n) (y : (algebra U).grading i)
@@ -174,7 +174,7 @@ structure SectionData (Λ : Type s) [CommRing Λ] {A : DifferentialGradedAlgebra
   restriction maps of `A`. -/
   restriction_degree {U V : Cᵒᵖ} (a : V ⟶ U) (n : ℤ) (x : (algebra V).grading n) :
     degree U n ⟨(restriction a).toAlgebraHom (x : (algebra V).A),
-        (restriction a).map_grading n (x : (algebra V).A) x.property⟩ =
+        (restriction a).map_grading n (x : (algebra V).A) x.2⟩ =
       (A.complex.X n).val.map a (degree V n x)
   /-- The sections `M(U)` over `U` of a differential graded `A`-module, as a differential graded
   `A(U)`-module. -/
@@ -187,7 +187,7 @@ structure SectionData (Λ : Type s) [CommRing Λ] {A : DifferentialGradedAlgebra
   moduleDegree_d (U : Cᵒᵖ) (M : DifferentialGradedModule.{t, a, m} A) (n : ℤ)
       (x : ((moduleSections U).obj M).grading n) :
     moduleDegree U M (n + 1) ⟨((moduleSections U).obj M).d (x : ((moduleSections U).obj M).M),
-        ((moduleSections U).obj M).d_mem n (x : ((moduleSections U).obj M).M) x.property⟩ =
+        ((moduleSections U).obj M).d_mem n (x : ((moduleSections U).obj M).M) x.2⟩ =
       (M.complex.d n (n + 1)).val.app U (moduleDegree U M n x)
   /-- The identification carries the right action of `A(U)` on `M(U)` to the right action of `A`
   on `M`. -/
@@ -201,7 +201,7 @@ structure SectionData (Λ : Type s) [CommRing Λ] {A : DifferentialGradedAlgebra
   moduleDegree_naturality (U : Cᵒᵖ) {M N : DifferentialGradedModule.{t, a, m} A} (f : M ⟶ N)
       (n : ℤ) (x : ((moduleSections U).obj M).grading n) :
     moduleDegree U N n ⟨((moduleSections U).map f).toFun (x : ((moduleSections U).obj M).M),
-        ((moduleSections U).map f).map_grading n (x : ((moduleSections U).obj M).M) x.property⟩ =
+        ((moduleSections U).map f).map_grading n (x : ((moduleSections U).obj M).M) x.2⟩ =
       (f.toHomologicalComplex.f n).val.app U (moduleDegree U M n x)
   /-- Derived sections `RΓ(U, -) : D(A, d) ⥤ D(A(U), d)` over an object of the site. -/
   derivedSections (U : Cᵒᵖ) : D ⥤ _root_.DifferentialGradedModule.derivedCategory' (algebra U)
@@ -220,7 +220,7 @@ structure SectionData (Λ : Type s) [CommRing Λ] {A : DifferentialGradedAlgebra
   moduleRestriction_degree {U V : Cᵒᵖ} (a : V ⟶ U) (M : DifferentialGradedModule.{t, a, m} A)
       (n : ℤ) (x : ((moduleSections V).obj M).grading n) :
     moduleDegree U M n ⟨(moduleRestriction a M).toFun (x : ((moduleSections V).obj M).M),
-        (moduleRestriction a M).map_grading n (x : ((moduleSections V).obj M).M) x.property⟩ =
+        (moduleRestriction a M).map_grading n (x : ((moduleSections V).obj M).M) x.2⟩ =
       (M.complex.X n).val.map a (moduleDegree V M n x)
   /-- The canonical derived restriction map `RΓ(V, -) ⟶ RΓ(U, -)_{A(V)}` of a morphism of
   `Cᵒᵖ`. -/
@@ -441,8 +441,7 @@ objects.
 
 Tag 0GZC itself, for the derived pullback along a functor of chaotic sites, is
 `SheafOfModules.DifferentialGradedModule.qc_chaoticDerivedPullback` of
-the module
-`StacksFrontier.Algebra.Category.ModuleCat.Sheaf.DifferentialGradedChaoticPullbackQuasiCoherent`,
+`StacksFrontier/Algebra/Category/ModuleCat/Sheaf/DifferentialGradedChaoticPullbackQuasiCoherent.lean`,
 where the derived pullback is constructed. -/
 theorem isQC_derivedPullback (dp : DerivedPullbackSectionData msd Lg) (K : D)
     (hK : IsQC sd K) : IsQC sd' (Lg.derived.obj K) := by

@@ -51,7 +51,7 @@ to the given one.
 *A quotient square is a pushout square*:
 `Stacks.Henselian.isPushout_quotient_map` says that `R/I → S/IS` is the base
 change of `R → R/I` along `R → S`, i.e. `S ⊗_R R/I = S/IS`. It is deduced from
-`Ideal.quotMapEquivTensorQuot`, which is the same isomorphism of `S`-modules, by
+`Ideal.qoutMapEquivTensorQout`, which is the same isomorphism of `S`-modules, by
 `Algebra.IsPushout.symm`. It is what feeds Lemma 0BSH for the ind-étale conjunct.
 
 *A surjective local ring map of local rings induces an isomorphism on residue fields*:
@@ -64,7 +64,7 @@ The maximal ideal of `Rh/I Rh` is the image of that of `R/I`
 (`Stacks.Henselian.HenselizationQuotient.map_maximalIdeal_quotient`), by
 `IsLocalRing.map_maximalIdeal_of_surjective` on the two quotient maps and `hmax` in between. This is
 the third conjunct of the conclusion, and it also supplies the locality of `R/I → Rh/I Rh` through
-`IsLocalRing.local_hom_tfae`.
+`IsLocalRing.local_hom_TFAE`.
 
 ## References
 
@@ -143,7 +143,7 @@ public theorem solution {R Rh : Type u} [CommRing R] [CommRing Rh]
       maximalIdeal (Rh ⧸ I.map (algebraMap R Rh)) := map_maximalIdeal_quotient hmax
   -- the locality of `R/I → Rh/I Rh`: it carries `𝔪_{R/I}` into `𝔪_{Rh/I Rh}` by `hQ`
   have hlh : IsLocalHom (algebraMap (R ⧸ I) (Rh ⧸ I.map (algebraMap R Rh))) :=
-    ((local_hom_tfae (algebraMap (R ⧸ I) (Rh ⧸ I.map (algebraMap R Rh)))).out 3 1).mp hQ.le
+    ((local_hom_TFAE (algebraMap (R ⧸ I) (Rh ⧸ I.map (algebraMap R Rh)))).out 3 1).mp hQ.le
   -- `Rh/I Rh` is the cobase change of `Rh` along `R → R/I`, so it is ind-étale over `R/I`
   have hpo : Algebra.IsPushout R (R ⧸ I) Rh (Rh ⧸ I.map (algebraMap R Rh)) :=
     Stacks.Henselian.isPushout_quotient_map I

@@ -121,7 +121,7 @@ private lemma ringKrullDim_quotient_le_supportDim {A : Type u} [CommRing A]
   rw [ringKrullDim_quotient,
     show PrimeSpectrum.zeroLocus (R := A) (p.asIdeal : Set A) = Set.Ici p from rfl]
   exact Order.krullDim_le_of_strictMono
-    (fun q : Set.Ici p => (⟨q.val, hsub q.property⟩ : Module.support A N)) (fun _ _ h => h)
+    (fun q : Set.Ici p => (⟨q.1, hsub q.2⟩ : Module.support A N)) (fun _ _ h => h)
 
 /-- **Stacks 0A7U, read on cohomology.** The support of `H^i(K)` has dimension at most `-i`. -/
 private lemma supportDim_homology_le {A : Type u} [CommRing A] [IsNoetherianRing A]
@@ -189,14 +189,14 @@ private lemma exists_smul_pow_eq_zero {A : Type u} [CommRing A] [IsNoetherianRin
         (Localization.AtPrime p.asIdeal)] at h1
     obtain ⟨c, hc⟩ := (IsLocalization.map_eq_zero_iff p.asIdeal.primeCompl _ x).mp
       (hm' _ hmapmem)
-    exact ⟨c.val, c.property, hc⟩
+    exact ⟨c.1, c.2, hc⟩
   -- a common witness for a finite generating set
   obtain ⟨G, hG⟩ := (IsNoetherian.noetherian (p.asIdeal ^ (m + 1)) : (p.asIdeal ^ (m + 1)).FG)
   have hmemG : ∀ g : G, (g : A) ∈ p.asIdeal ^ (m + 1) := by
     intro g
     rw [← hG]
-    exact Submodule.subset_span g.property
-  choose c hc hcz using fun g : G => hzero g.val (hmemG g)
+    exact Submodule.subset_span g.2
+  choose c hc hcz using fun g : G => hzero g.1 (hmemG g)
   refine ⟨m + 1, ∏ g ∈ G.attach, c g, by omega, ?_, ?_⟩
   · exact p.asIdeal.primeCompl.prod_mem (fun g _ => hc g)
   · intro x hx
@@ -262,7 +262,7 @@ private lemma uliftMkQ_comp_uliftLiftQ {A : Type u} [CommRing A] (I : Ideal A) (
     (hs : I ≤ LinearMap.ker (LinearMap.lsmul A A s)) :
     uliftMkQ I ≫ uliftLiftQ I s hs = s • 𝟙 (ModuleCat.of A (ULift.{v} A)) :=
   ModuleCat.hom_ext <| LinearMap.ext fun y =>
-    ULift.ext (LinearMap.congr_fun (I.liftQ_mkQ _ hs) y.down)
+    ULift.ext _ _ (LinearMap.congr_fun (I.liftQ_mkQ _ hs) y.down)
 
 /-- Multiplication by an element `s` killing an ideal `I` factors through `A / I`; applying
 `Ext^i(-, K)` therefore makes `s` kill `Ext^i(A[0], K)` whenever `Ext^i((A/I)[0], K)` vanishes. -/
@@ -468,7 +468,7 @@ private lemma exists_mem_support_homology {A : Type u} [CommRing A] [IsNoetheria
     have hnotle : ¬ (Module.annihilator A
         ((DerivedCategory.homologyFunctor (ModuleCat.{max v u} A) j).obj K) ≤ p.asIdeal) :=
       fun h => hcon j (Module.mem_support_iff_of_finite.2 h)
-    obtain ⟨t, ht, htp⟩ := IsConcreteLE.not_le_iff_exists.mp hnotle
+    obtain ⟨t, ht, htp⟩ := SetLike.not_le_iff_exists.mp hnotle
     exact ⟨t, htp, Module.mem_annihilator.mp ht⟩
   choose t htp hts using hwit
   set s := ∏ j ∈ Finset.Icc a b, t j with hsdef
@@ -596,7 +596,7 @@ theorem existsUnique_nontrivial_localized_homology
     have e : (ModuleCat.restrictScalars (algebraMap A B)).obj ((H j).obj Kloc) ≅
         ModuleCat.of A (LocalizedModule p.primeCompl
           ((DerivedCategory.homologyFunctor (ModuleCat.{v} A) j).obj K)) := by
-      change (ModuleCat.restrictScalars (algebraMap A B)).obj
+      show (ModuleCat.restrictScalars (algebraMap A B)).obj
           ((H j).obj
             ((CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, v}
               (algebraMap A B)).functor.obj Kbig)) ≅ _

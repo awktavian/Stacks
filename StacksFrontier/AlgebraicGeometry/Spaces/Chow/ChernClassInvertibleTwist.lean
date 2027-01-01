@@ -338,8 +338,8 @@ theorem chernCap_tensorObj_of_isInvertibleModule {X : D.Ambient} {sX : X ⟶ D.s
   obtain ⟨N, rfl⟩ := List.length_eq_one_iff.1 hNlen
   let x : {M : Modules.{u, u} D.site D.base D.base_mem P hP.1 //
       IsInvertibleModule (goodSpace hP) M} → AddMonoid.End (chowHomology.{u, u + 1} D sP hP) :=
-    fun M => chernCap.{u, u + 1} M.val 1
-      (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule (goodSpace hP) M.property) 1
+    fun M => chernCap.{u, u + 1} M.1 1
+      (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule (goodSpace hP) M.2) 1
   have hrP := isFiniteLocallyFreeOfRank_of_hasFiltrationOfLength hfilE
   have h1P := isFiniteLocallyFreeOfRank_of_hasFiltrationOfLength hfilL
   have hy : chernCap.{u, u + 1} ((spaceModulePullback D hX.1 hP.1 π).obj L) 1 h1P 1 = x N := by

@@ -67,10 +67,9 @@ the open set `U`, and `∏ᶜ (fun x => A x.1)` is the product in `C` of the fam
 noncomputable def pointwiseProductPresheaf
     {C : Type*} [Category C] [HasLimits C] {X : TopCat} (A : X → C) :
     TopCat.Presheaf C X where
-  obj U := ∏ᶜ (fun x : ↥(unop U) => A x.val)
+  obj U := ∏ᶜ (fun x : ↥(unop U) => A x.1)
   map {U V} i :=
-    Pi.lift
-      (fun y : ↥(unop V) => Pi.π (fun x : ↥(unop U) => A x.val) ⟨y.val, (i.unop.le) y.property⟩)
+    Pi.lift (fun y : ↥(unop V) => Pi.π (fun x : ↥(unop U) => A x.1) ⟨y.1, (i.unop.le) y.2⟩)
   map_id U := by apply Pi.hom_ext; intro y; simp
   map_comp {U V W} i j := by apply Pi.hom_ext; intro y; simp [Category.assoc]
 
@@ -94,23 +93,23 @@ noncomputable def pointwiseProductPresheaf_comp_iso
   haveI : PreservesLimitsOfSize.{0, 0} F := preservesSmallestLimits_of_preservesLimits F
   refine NatIso.ofComponents
     (fun U =>
-      PreservesProduct.iso F (fun x : ↥(unop U) => A x.val) ≪≫
-        Types.productIso (fun x : ↥(unop U) => F.obj (A x.val)))
+      PreservesProduct.iso F (fun x : ↥(unop U) => A x.1) ≪≫
+        Types.productIso (fun x : ↥(unop U) => F.obj (A x.1)))
     ?_
   intro U V i
   ext s
   funext y
   change (F.map ((pointwiseProductPresheaf A).map i) ≫
-      (piComparison F (fun x : ↥(unop V) => A x.val)) ≫
-        (Types.productIso (fun x : ↥(unop V) => F.obj (A x.val))).hom) s y =
-    (((piComparison F (fun x : ↥(unop U) => A x.val)) ≫
-        (Types.productIso (fun x : ↥(unop U) => F.obj (A x.val))).hom) s) (i.unop y)
+      (piComparison F (fun x : ↥(unop V) => A x.1)) ≫
+        (Types.productIso (fun x : ↥(unop V) => F.obj (A x.1))).hom) s y =
+    (((piComparison F (fun x : ↥(unop U) => A x.1)) ≫
+        (Types.productIso (fun x : ↥(unop U) => F.obj (A x.1))).hom) s) (i.unop y)
   rw [CategoryTheory.ConcreteCategory.comp_apply, CategoryTheory.ConcreteCategory.comp_apply,
     CategoryTheory.ConcreteCategory.comp_apply]
-  rw [Types.productIso_hom_comp_eval_apply (fun x : ↥(unop V) => F.obj (A x.val)) y,
-    Types.productIso_hom_comp_eval_apply (fun x : ↥(unop U) => F.obj (A x.val)) (i.unop y),
-    piComparison_comp_π_apply F (fun x : ↥(unop U) => A x.val) (i.unop y)]
-  erw [piComparison_comp_π_apply F (fun x : ↥(unop V) => A x.val) y]
+  rw [Types.productIso_hom_comp_eval_apply (fun x : ↥(unop V) => F.obj (A x.1)) y,
+    Types.productIso_hom_comp_eval_apply (fun x : ↥(unop U) => F.obj (A x.1)) (i.unop y),
+    piComparison_comp_π_apply F (fun x : ↥(unop U) => A x.1) (i.unop y)]
+  erw [piComparison_comp_π_apply F (fun x : ↥(unop V) => A x.1) y]
   erw [← F.map_comp_apply]
   congr 2
   simp only [pointwiseProductPresheaf, Limits.Pi.lift_comp_π]

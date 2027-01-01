@@ -102,7 +102,7 @@ theorem mono_liftToFinsetObj_map {ι : Type max u v} (f : ι → Sheaf J (Type m
     (S T : Finset (Discrete ι)) (h : S ⟶ T) :
     Mono ((liftToFinsetObj (Discrete.functor f)).map h) := by
   have hinj : Function.Injective
-      (fun y : {x // x ∈ S} => (⟨y.val, h.down.down y.property⟩ : {x // x ∈ T})) :=
+      (fun y : {x // x ∈ S} => (⟨y.1, h.down.down y.2⟩ : {x // x ∈ T})) :=
     fun _ _ hy => Subtype.ext (congrArg Subtype.val hy :)
   exact MonoCoprod.mono_of_injective' (fun x : {x // x ∈ T} => (Discrete.functor f).obj x) _ hinj
 

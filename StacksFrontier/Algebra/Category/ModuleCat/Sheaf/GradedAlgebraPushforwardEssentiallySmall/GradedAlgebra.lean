@@ -34,7 +34,7 @@ open Stacks.Sheaves.GradedAlgebraPushforward
 
 universe u u' u₂ v v' v₂ w w' x x' u₁ u₁'
 
-variable {X : RingedSite.{u₁, v, w}} {Y : RingedSite.{u₁', v', w'}}
+variable {X : RingedTopos.{v, u₁, w}} {Y : RingedTopos.{v', u₁', w'}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
@@ -81,7 +81,7 @@ attribute [local irreducible] transposedMultiplicationAt
 /-- Local sections of direct images in equal degrees are heterogeneously equal when their
 transposed morphisms agree on every section. -/
 private lemma heq_of_pushedSectionEquiv_hom_app_heq
-    {X : RingedSite.{u₁, v, w}} {Y : RingedSite.{u₁', v', w'}}
+    {X : RingedTopos.{v, u₁, w}} {Y : RingedTopos.{v', u₁', w'}}
     [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
     [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]

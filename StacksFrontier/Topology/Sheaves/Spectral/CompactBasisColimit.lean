@@ -154,11 +154,11 @@ theorem exists_epi_coproduct_sheafifiedYoneda
           Epi f := by
   let : HasColimitsOfSize.{max u v, max u v}
       (Sheaf S.topology (Type max u v)) := CategoryTheory.Sheaf.instHasColimitsOfSize
-  let I : Type max u v := Σ U : {X : C // X ∈ S.objects}, F.obj.obj (op U.val)
-  let U : I → C := fun i => i.1.val
+  let I : Type max u v := Σ U : {X : C // X ∈ S.objects}, F.obj.obj (op U.1)
+  let U : I → C := fun i => i.1.1
   let f : (∐ fun i : I ↦ (Sheaf.sheafifiedYoneda S.topology).obj (U i)) ⟶ F :=
     Sigma.desc fun i => (Sheaf.sectionEquiv S.topology).symm i.2
-  refine ⟨I, U, fun i => i.1.property, f, ?_⟩
+  refine ⟨I, U, fun i => i.1.2, f, ?_⟩
   apply (Sheaf.isLocallySurjective_iff_epi f).mp
   refine ⟨?_⟩
   intro X s
@@ -176,7 +176,7 @@ theorem exists_epi_coproduct_sheafifiedYoneda
   have hcomp :
       Sigma.ι (fun i : I ↦ (Sheaf.sheafifiedYoneda S.topology).obj (U i)) j ≫ f =
         (Sheaf.sectionEquiv S.topology).symm (F.obj.map (g i).op s) := by
-    rw [Sigma.ι_comp_desc]
+    rw [Sigma.ι_desc]
   have hι : Sheaf.sectionEquiv S.topology
       (Sigma.ι (fun i : I ↦ (Sheaf.sheafifiedYoneda S.topology).obj (U i)) j) =
       (Sigma.ι (fun i : I ↦ (Sheaf.sheafifiedYoneda S.topology).obj (U i)) j).hom.app
@@ -329,9 +329,9 @@ private lemma isLocallySurjective_sigmaDesc_localImagePreimage
   let t : (G' i).obj.obj (op V) := ⟨X.obj.map k.op x,
     localImagePreimage_mem_of_eq f (g i) _ z hz⟩
   refine ⟨(Sigma.ι G' i).hom.app (op V) t, ?_⟩
-  change ((Sigma.ι G' i ≫ Sigma.desc (fun i => localImagePreimageι f (g i))).hom.app
+  show ((Sigma.ι G' i ≫ Sigma.desc (fun i => localImagePreimageι f (g i))).hom.app
     (op V) t) = X.obj.map k.op x
-  rw [Sigma.ι_comp_desc]
+  rw [Sigma.ι_desc]
   rfl
 
 private noncomputable def coproductColimitEval {J : GrothendieckTopology C}
@@ -424,8 +424,8 @@ private def FactorsThroughFiniteSubcoproduct {J : GrothendieckTopology C}
   letI : HasColimitsOfSize.{max u v, max u v} (Sheaf J (Type max u v)) :=
     CategoryTheory.Sheaf.instHasColimitsOfSize
   letI : HasFiniteColimits (Sheaf J (Type max u v)) := CategoryTheory.Sheaf.instHasFiniteColimits
-  ∃ (T : Set α), T.Finite ∧ ∃ (g : X ⟶ ∐ fun i : T => G i.val),
-    g ≫ Sigma.desc (fun i : T => Sigma.ι G i.val) = f
+  ∃ (T : Set α), T.Finite ∧ ∃ (g : X ⟶ ∐ fun i : T => G i.1),
+    g ≫ Sigma.desc (fun i : T => Sigma.ι G i.1) = f
 
 private theorem exists_factor_through_finite_subcoproduct {J : GrothendieckTopology C}
     {α : Type max u v} {X : Sheaf J (Type max u v)} {G : α → Sheaf J (Type max u v)}
@@ -452,49 +452,49 @@ private theorem exists_factor_through_finite_subcoproduct {J : GrothendieckTopol
     isLocallySurjective_sigmaDesc_localImagePreimage
       (f := f) (G := G) (g := fun i => Sigma.ι G i) hlocal
   obtain ⟨T, hTfin, hT⟩ := hX α B b hcover
-  let e : (∐ fun i : T => G i.val) ⟶ ∐ G := Sigma.desc (fun i : T => Sigma.ι G i.val)
+  let e : (∐ fun i : T => G i.1) ⟶ ∐ G := Sigma.desc (fun i : T => Sigma.ι G i.1)
   have heLocal : ∀ (W : C) (x : X.obj.obj (op W)),
       Presheaf.imageSieve e.hom (f.hom.app (op W) x) ∈ J W := by
     intro W x
-    let d := Sigma.desc (fun i : T => b i.val)
+    let d := Sigma.desc (fun i : T => b i.1)
     let : Presheaf.IsLocallySurjective J d.hom := hT
     refine imageSieve_mem_of_local (J := J) e.hom (f.hom.app (op W) x)
       (Presheaf.imageSieve_mem J d.hom x) fun V k hk => ?_
     obtain ⟨s, hs⟩ := hk
-    obtain ⟨S, hS, hl⟩ := exists_local_summand (fun i : T => B i.val) V s
+    obtain ⟨S, hS, hl⟩ := exists_local_summand (fun i : T => B i.1) V s
     refine imageSieve_mem_of_local (J := J) e.hom
       ((∐ G).obj.map k.op (f.hom.app (op W) x)) hS fun Z q hq => ?_
     obtain ⟨⟨i, hi⟩, z, hz⟩ := hl q hq
     let j : T := ⟨i, hi⟩
-    let y : X.obj.obj (op Z) := (b j.val).hom.app (op Z) z
+    let y : X.obj.obj (op Z) := (b j.1).hom.app (op Z) z
     have hy : y = X.obj.map (q ≫ k).op x := by
-      change (b j).hom.app (op Z) z = X.obj.map (q ≫ k).op x
+      show (b j).hom.app (op Z) z = X.obj.map (q ≫ k).op x
       calc
         (b j).hom.app (op Z) z =
-            d.hom.app (op Z) ((Sigma.ι (fun i : T => B i.val) j).hom.app (op Z) z) := by
-          change (b j).hom.app (op Z) z =
-            ((Sigma.ι (fun i : T => B i.val) j ≫ d).hom.app (op Z)) z
+            d.hom.app (op Z) ((Sigma.ι (fun i : T => B i.1) j).hom.app (op Z) z) := by
+          show (b j).hom.app (op Z) z =
+            ((Sigma.ι (fun i : T => B i.1) j ≫ d).hom.app (op Z)) z
           exact (congrArg (fun h : B j ⟶ X => h.hom.app (op Z) z)
-            (Sigma.ι_comp_desc (fun i : T => b i.val) j)).symm
-        _ = d.hom.app (op Z) ((∐ fun i : T => B i.val).obj.map q.op s) :=
+            (Sigma.ι_desc (fun i : T => b i.1) j)).symm
+        _ = d.hom.app (op Z) ((∐ fun i : T => B i.1).obj.map q.op s) :=
           congrArg (d.hom.app (op Z)) hz
         _ = X.obj.map q.op (d.hom.app (op V) s) := by
           rw [← NatTrans.naturality_apply d.hom q.op s]
         _ = X.obj.map q.op (X.obj.map k.op x) := congrArg (X.obj.map q.op) hs
         _ = X.obj.map (q ≫ k).op x := by
           rw [← Functor.map_comp_apply, op_comp]
-    have hmem : y ∈ (localImagePreimage f (Sigma.ι G j.val)).obj (op Z) := z.property
-    have hrel : Presheaf.imageSieve (Sigma.ι G j.val).hom
+    have hmem : y ∈ (localImagePreimage f (Sigma.ι G j.1)).obj (op Z) := z.2
+    have hrel : Presheaf.imageSieve (Sigma.ι G j.1).hom
         (f.hom.app (op Z) y) ∈ J Z := by
       change f.hom.app (op Z) y ∈
-        ((Subfunctor.range (Sigma.ι G j.val).hom).sheafify J).obj (op Z) at hmem
+        ((Subfunctor.range (Sigma.ι G j.1).hom).sheafify J).obj (op Z) at hmem
       exact (mem_local_sheafified_range _ _).1 hmem
     have hrel' : Presheaf.imageSieve e.hom (f.hom.app (op Z) y) ∈ J Z := by
       refine J.superset_covering (fun Z' r hr => ?_) hrel
       obtain ⟨t, ht⟩ := hr
-      refine ⟨(Sigma.ι (fun j' : T => G j'.val) j).hom.app (op Z') t, ?_⟩
-      change ((Sigma.ι (fun j' : T => G j'.val) j ≫ e).hom.app (op Z') t) = _
-      rwa [Sigma.ι_comp_desc]
+      refine ⟨(Sigma.ι (fun j' : T => G j'.1) j).hom.app (op Z') t, ?_⟩
+      show ((Sigma.ι (fun j' : T => G j'.1) j ≫ e).hom.app (op Z') t) = _
+      rwa [Sigma.ι_desc]
     have heq : f.hom.app (op Z) y =
         (∐ G).obj.map q.op ((∐ G).obj.map k.op (f.hom.app (op W) x)) := by
       rw [hy, NatTrans.naturality_apply f.hom (q ≫ k).op x, op_comp, Functor.map_comp_apply]
@@ -503,13 +503,13 @@ private theorem exists_factor_through_finite_subcoproduct {J : GrothendieckTopol
   -- The finite subcoproduct is a subobject of the full coproduct. Its image is a sheaf,
   -- so local membership of `f` gives the required lift.
   have heMono : Mono e := by
-    change Mono (Sigma.map' (fun i : T => i.val) (fun i => 𝟙 (G i.val)))
-    exact MonoCoprod.mono_map'_of_injective G (fun i : T => i.val) Subtype.val_injective
+    show Mono (Sigma.map' (fun i : T => i.1) (fun i => 𝟙 (G i.1)))
+    exact MonoCoprod.mono_map'_of_injective G (fun i : T => i.1) Subtype.val_injective
   have heHomMono : Mono e.hom := (Sheaf.Hom.mono_iff_presheaf_mono J _ e).mp heMono
   have hRangeSheaf : Presieve.IsSheaf J (Subfunctor.range e.hom).toFunctor :=
     Presieve.isSheaf_iso J (asIso (Subfunctor.toRange e.hom))
-      ((isSheaf_iff_isSheaf_of_type J (∐ fun i : T => G i.val).obj).1
-        (∐ fun i : T => G i.val).property)
+      ((isSheaf_iff_isSheaf_of_type J (∐ fun i : T => G i.1).obj).1
+        (∐ fun i : T => G i.1).property)
   have hRangeMem : ∀ (W : C) (x : X.obj.obj (op W)),
       f.hom.app (op W) x ∈ (Subfunctor.range e.hom).obj (op W) := by
     intro W x
@@ -522,12 +522,12 @@ private theorem exists_factor_through_finite_subcoproduct {J : GrothendieckTopol
     rintro W y ⟨x, rfl⟩
     exact hRangeMem W.unop x
   let lift : X.obj ⟶ (Subfunctor.range e.hom).toFunctor := Subfunctor.lift f.hom hfRange
-  let g0 : X.obj ⟶ (∐ fun i : T => G i.val).obj :=
+  let g0 : X.obj ⟶ (∐ fun i : T => G i.1).obj :=
     lift ≫ inv (Subfunctor.toRange e.hom)
-  let g : X ⟶ ∐ fun i : T => G i.val := ObjectProperty.homMk g0
+  let g : X ⟶ ∐ fun i : T => G i.1 := ObjectProperty.homMk g0
   refine ⟨g, ?_⟩
   apply Sheaf.hom_ext
-  change g0 ≫ e.hom = f.hom
+  show g0 ≫ e.hom = f.hom
   dsimp [g0, lift]
   calc
     Subfunctor.lift f.hom hfRange ≫ inv (Subfunctor.toRange e.hom) ≫ e.hom =
@@ -551,14 +551,14 @@ local instance (priority := 9000) {L : Type w} [SmallCategory L] (F : L ⥤ D) :
     HasColimit F :=
   (HasColimitsOfSize.has_colimits_of_shape (C := D) L).has_colimit F
 
-private abbrev sumObj (U : I → D) (t : Finset I) := ∐ fun i : t => U i.val
+private abbrev sumObj (U : I → D) (t : Finset I) := ∐ fun i : t => U i.1
 private def sumMap (U : I → D) {s t : Finset I} (h : s ⊆ t) : sumObj U s ⟶ sumObj U t :=
-  Sigma.desc fun i => Sigma.ι (fun j : t => U j.val) ⟨i.val, h i.property⟩
+  Sigma.desc fun i => Sigma.ι (fun j : t => U j.1) ⟨i.1, h i.2⟩
 private def sumι (U : I → D) (t : Finset I) : sumObj U t ⟶ ∐ U :=
-  Sigma.desc fun i => Sigma.ι U i.val
+  Sigma.desc fun i => Sigma.ι U i.1
 private lemma sumMap_ι (U : I → D) {s t : Finset I} (h : s ⊆ t) (i : s) :
-    Sigma.ι (fun j : s => U j.val) i ≫ sumMap U h =
-      Sigma.ι (fun j : t => U j.val) ⟨i.val, h i.property⟩ := by simp [sumMap]
+    Sigma.ι (fun j : s => U j.1) i ≫ sumMap U h =
+      Sigma.ι (fun j : t => U j.1) ⟨i.1, h i.2⟩ := by simp [sumMap]
 private lemma sumMap_sumι (U : I → D) {s t : Finset I} (h : s ⊆ t) :
     sumMap U h ≫ sumι U t = sumι U s :=
   Sigma.hom_ext _ _ fun _ => by simp [sumMap, sumι]
@@ -577,7 +577,7 @@ private abbrev SupportIndex := {p : Finset I × Finset K // Supported U V f g p.
 
 private lemma exists_support_above
     (hf : ∀ r, ∃ t, Supported U V f g t r) (t : Finset I) (r : Finset K) :
-    ∃ x : SupportIndex U V f g, t ⊆ x.val.1 ∧ r ⊆ x.val.2 := by
+    ∃ x : SupportIndex U V f g, t ⊆ x.1.1 ∧ r ⊆ x.1.2 := by
   classical
   obtain ⟨s, a, b, ha, hb⟩ := hf r
   refine ⟨⟨(t ∪ s, r), a ≫ sumMap U Finset.subset_union_right,
@@ -589,25 +589,25 @@ private lemma supportIndex_directed (hf : ∀ r, ∃ t, Supported U V f g t r) :
     IsDirectedOrder (SupportIndex U V f g) := by
   classical
   refine ⟨fun x y => ?_⟩
-  obtain ⟨z, ht, hr⟩ := exists_support_above U V f g hf (x.val.1 ∪ y.val.1) (x.val.2 ∪ y.val.2)
+  obtain ⟨z, ht, hr⟩ := exists_support_above U V f g hf (x.1.1 ∪ y.1.1) (x.1.2 ∪ y.1.2)
   exact ⟨z, ⟨Finset.subset_union_left.trans ht, Finset.subset_union_left.trans hr⟩,
     ⟨Finset.subset_union_right.trans ht, Finset.subset_union_right.trans hr⟩⟩
 
-private def relF (x : SupportIndex U V f g) : sumObj V x.val.2 ⟶ sumObj U x.val.1 :=
-  x.property.choose
-private def relG (x : SupportIndex U V f g) : sumObj V x.val.2 ⟶ sumObj U x.val.1 :=
-  x.property.choose_spec.choose
+private def relF (x : SupportIndex U V f g) : sumObj V x.1.2 ⟶ sumObj U x.1.1 :=
+  x.2.choose
+private def relG (x : SupportIndex U V f g) : sumObj V x.1.2 ⟶ sumObj U x.1.1 :=
+  x.2.choose_spec.choose
 private lemma relF_fac (x : SupportIndex U V f g) :
-    relF U V f g x ≫ sumι U x.val.1 = sumι V x.val.2 ≫ f :=
-  x.property.choose_spec.choose_spec.1
+    relF U V f g x ≫ sumι U x.1.1 = sumι V x.1.2 ≫ f :=
+  x.2.choose_spec.choose_spec.1
 private lemma relG_fac (x : SupportIndex U V f g) :
-    relG U V f g x ≫ sumι U x.val.1 = sumι V x.val.2 ≫ g :=
-  x.property.choose_spec.choose_spec.2
+    relG U V f g x ≫ sumι U x.1.1 = sumι V x.1.2 ≫ g :=
+  x.2.choose_spec.choose_spec.2
 
 variable [MonoCoprod D]
 private lemma sumι_mono (t : Finset I) : Mono (sumι U t) := by
   simpa only [Sigma.map', Category.id_comp, sumι, Function.comp_def] using
-    (MonoCoprod.mono_map'_of_injective U (fun i : t => i.val) Subtype.val_injective)
+    (MonoCoprod.mono_map'_of_injective U (fun i : t => i.1) Subtype.val_injective)
 /-- Two finitely supported factorizations of the same map are compatible with the inclusions of
 the supports. -/
 private lemma comp_sumMap_comm {t t' : Finset I} {r r' : Finset K} (k : ∐ V ⟶ ∐ U)
@@ -644,7 +644,7 @@ private def relCocone : Cocone (relDiagram U V f g) where
   pt := coequalizer f g
   ι := {
     app x := coequalizer.desc (f := relF U V f g x) (g := relG U V f g x)
-      (sumι U x.val.1 ≫ coequalizer.π f g) (by
+      (sumι U x.1.1 ≫ coequalizer.π f g) (by
       rw [← Category.assoc, ← Category.assoc, relF_fac, relG_fac, Category.assoc,
         Category.assoc, coequalizer.condition])
     naturality {x y} h := by
@@ -662,7 +662,7 @@ rewriting even though the ambient `HasCoequalizer` instance is the local high-pr
 rather than the one `coequalizer.π_desc` picks up on its own. -/
 private lemma relCocone_π (x : SupportIndex U V f g) :
     coequalizer.π (relF U V f g x) (relG U V f g x) ≫ (relCocone U V f g).ι.app x =
-      sumι U x.val.1 ≫ coequalizer.π f g :=
+      sumι U x.1.1 ≫ coequalizer.π f g :=
   coequalizer.π_desc _ _
 
 omit [MonoCoprod D] [HasFiniteColimits D] in
@@ -674,27 +674,27 @@ private lemma glue_summands {N : Type w} [Preorder N] [IsDirectedOrder N]
   classical
   choose st hst using hc
   let p : (∐ U) ⟶ Z := Sigma.desc fun i =>
-    Sigma.ι (fun j : t (st i) => U j.val) ⟨i, hst i⟩ ≫ d (st i)
+    Sigma.ι (fun j : t (st i) => U j.1) ⟨i, hst i⟩ ≫ d (st i)
   have hp (x : N) : sumι U (t x) ≫ p = d x := by
     refine Sigma.hom_ext _ _ fun i => ?_
-    obtain ⟨z, hx, hs⟩ := exists_ge_ge x (st i.val)
-    have h1 := congrArg (fun k => Sigma.ι (fun j : t x => U j.val) i ≫ k) (hd x z hx)
+    obtain ⟨z, hx, hs⟩ := exists_ge_ge x (st i.1)
+    have h1 := congrArg (fun k => Sigma.ι (fun j : t x => U j.1) i ≫ k) (hd x z hx)
     have h2 := congrArg (fun k =>
-      Sigma.ι (fun j : t (st i.val) => U j.val) ⟨i.val, hst i.val⟩ ≫ k) (hd (st i.val) z hs)
+      Sigma.ι (fun j : t (st i.1) => U j.1) ⟨i.1, hst i.1⟩ ≫ k) (hd (st i.1) z hs)
     simp only [← Category.assoc, sumMap_ι] at h1 h2
     simpa [sumι, p] using h2.symm.trans h1
   refine ⟨p, hp, fun q hq => Sigma.hom_ext _ _ fun i => ?_⟩
   simpa [sumι, p] using congrArg (fun k =>
-    Sigma.ι (fun j : t (st i) => U j.val) ⟨i, hst i⟩ ≫ k) (hq (st i))
+    Sigma.ι (fun j : t (st i) => U j.1) ⟨i, hst i⟩ ≫ k) (hq (st i))
 
 private def relCoconeIsColimit
     (hf : ∀ r, ∃ t, Supported U V f g t r) : IsColimit (relCocone U V f g) := by
   classical
   letI := supportIndex_directed U V f g hf
-  have ht (i : I) : ∃ x : SupportIndex U V f g, i ∈ x.val.1 := by
+  have ht (i : I) : ∃ x : SupportIndex U V f g, i ∈ x.1.1 := by
     obtain ⟨x, hx, _⟩ := exists_support_above U V f g hf {i} ∅
     exact ⟨x, hx (Finset.mem_singleton_self i)⟩
-  have hr (j : K) : ∃ x : SupportIndex U V f g, j ∈ x.val.2 := by
+  have hr (j : K) : ∃ x : SupportIndex U V f g, j ∈ x.1.2 := by
     obtain ⟨x, _, hx⟩ := exists_support_above U V f g hf ∅ {j}
     exact ⟨x, hx (Finset.mem_singleton_self j)⟩
   have ex (c : Cocone (relDiagram U V f g)) :
@@ -707,17 +707,17 @@ private def relCoconeIsColimit
       have hc := congrArg (fun k =>
         coequalizer.π (relF U V f g x) (relG U V f g x) ≫ k) (c.w (homOfLE h))
       simpa [relDiagram, d] using hc
-    obtain ⟨p, hp, hu⟩ := glue_summands U (fun x : SupportIndex U V f g => x.val.1)
-      (show Monotone (fun x : SupportIndex U V f g => x.val.1) from fun _ _ h => h.1) ht d hd
+    obtain ⟨p, hp, hu⟩ := glue_summands U (fun x : SupportIndex U V f g => x.1.1)
+      (show Monotone (fun x : SupportIndex U V f g => x.1.1) from fun _ _ h => h.1) ht d hd
     have heq : f ≫ p = g ≫ p := by
       refine Sigma.hom_ext _ _ fun j => ?_
       obtain ⟨x, hj⟩ := hr j
-      have h : sumι V x.val.2 ≫ f ≫ p = sumι V x.val.2 ≫ g ≫ p := by
+      have h : sumι V x.1.2 ≫ f ≫ p = sumι V x.1.2 ≫ g ≫ p := by
         rw [← Category.assoc, ← Category.assoc,
           ← relF_fac U V f g x, ← relG_fac U V f g x,
           Category.assoc, Category.assoc, hp]
         exact coequalizer.condition_assoc (relF U V f g x) (relG U V f g x) (c.ι.app x)
-      simpa [sumι] using congrArg (fun k => Sigma.ι (fun j : x.val.2 => V j.val) ⟨j, hj⟩ ≫ k) h
+      simpa [sumι] using congrArg (fun k => Sigma.ι (fun j : x.1.2 => V j.1) ⟨j, hj⟩ ≫ k) h
     let k := coequalizer.desc p heq
     have hkπ : coequalizer.π f g ≫ k = p := coequalizer.π_desc p heq
     have hk (x) : (relCocone U V f g).ι.app x ≫ k = c.ι.app x := by
@@ -726,17 +726,17 @@ private def relCoconeIsColimit
             (relCocone U V f g).ι.app x ≫ k
           = (coequalizer.π (relF U V f g x) (relG U V f g x) ≫
               (relCocone U V f g).ι.app x) ≫ k := (Category.assoc _ _ _).symm
-        _ = (sumι U x.val.1 ≫ coequalizer.π f g) ≫ k :=
+        _ = (sumι U x.1.1 ≫ coequalizer.π f g) ≫ k :=
               congrArg (· ≫ k) (relCocone_π U V f g x)
-        _ = sumι U x.val.1 ≫ coequalizer.π f g ≫ k := Category.assoc _ _ _
-        _ = sumι U x.val.1 ≫ p := congrArg (sumι U x.val.1 ≫ ·) hkπ
+        _ = sumι U x.1.1 ≫ coequalizer.π f g ≫ k := Category.assoc _ _ _
+        _ = sumι U x.1.1 ≫ p := congrArg (sumι U x.1.1 ≫ ·) hkπ
         _ = coequalizer.π (relF U V f g x) (relG U V f g x) ≫ c.ι.app x := hp x
     refine ⟨k, hk, fun q hq => coequalizer.hom_ext ?_⟩
     change coequalizer.π f g ≫ q = coequalizer.π f g ≫ k
     rw [coequalizer.π_desc]
     refine hu _ fun x => ?_
-    calc sumι U x.val.1 ≫ coequalizer.π f g ≫ q
-        = (sumι U x.val.1 ≫ coequalizer.π f g) ≫ q := (Category.assoc _ _ _).symm
+    calc sumι U x.1.1 ≫ coequalizer.π f g ≫ q
+        = (sumι U x.1.1 ≫ coequalizer.π f g) ≫ q := (Category.assoc _ _ _).symm
       _ = (coequalizer.π (relF U V f g x) (relG U V f g x) ≫
             (relCocone U V f g).ι.app x) ≫ q :=
             congrArg (· ≫ q) (relCocone_π U V f g x).symm
@@ -756,21 +756,21 @@ private lemma supported_of_finite_factors
   choose tf af haf using hf
   choose tg ag hag using hg
   let t := r.biUnion (fun j => tf j ∪ tg j)
-  have htf (j : r) : tf j.val ⊆ t := fun i hi =>
-    Finset.mem_biUnion.mpr ⟨j.val, j.property, Finset.mem_union_left _ hi⟩
-  have htg (j : r) : tg j.val ⊆ t := fun i hi =>
-    Finset.mem_biUnion.mpr ⟨j.val, j.property, Finset.mem_union_right _ hi⟩
-  refine ⟨t, Sigma.desc (fun j : r => af j.val ≫ sumMap U (htf j)),
-    Sigma.desc (fun j : r => ag j.val ≫ sumMap U (htg j)),
+  have htf (j : r) : tf j.1 ⊆ t := fun i hi =>
+    Finset.mem_biUnion.mpr ⟨j.1, j.2, Finset.mem_union_left _ hi⟩
+  have htg (j : r) : tg j.1 ⊆ t := fun i hi =>
+    Finset.mem_biUnion.mpr ⟨j.1, j.2, Finset.mem_union_right _ hi⟩
+  refine ⟨t, Sigma.desc (fun j : r => af j.1 ≫ sumMap U (htf j)),
+    Sigma.desc (fun j : r => ag j.1 ≫ sumMap U (htg j)),
     Sigma.hom_ext _ _ fun j => ?_, Sigma.hom_ext _ _ fun j => ?_⟩
-  · rw [Sigma.ι_comp_desc_assoc, Category.assoc, sumMap_sumι, haf]
+  · rw [Sigma.ι_desc_assoc, Category.assoc, sumMap_sumι, haf]
     simp [sumι]
-  · rw [Sigma.ι_comp_desc_assoc, Category.assoc, sumMap_sumι, hag]
+  · rw [Sigma.ι_desc_assoc, Category.assoc, sumMap_sumι, hag]
     simp [sumι]
 
 private def finiteSumIso (U : I → D) (t : Finset I) :
-    (∐ fun i : Fin (Fintype.card t) => U ((Fintype.equivFin t).symm i).val) ≅ sumObj U t :=
-  Sigma.reindex (Fintype.equivFin t).symm (fun i : t => U i.val)
+    (∐ fun i : Fin (Fintype.card t) => U ((Fintype.equivFin t).symm i).1) ≅ sumObj U t :=
+  Sigma.reindex (Fintype.equivFin t).symm (fun i : t => U i.1)
 
 private def finiteCoequalizerIso (t : Finset I) (r : Finset K)
     (a b : sumObj V r ⟶ sumObj U t) :
@@ -843,11 +843,11 @@ theorem isFilteredColimit_of_hasEnoughQuasiCompactObjects
   refine ⟨I, inferInstance, inferInstance, D, ι,
     (FiniteSupport.relCoconeIsColimit A B f g hf).ofIsoColimit (Cocone.ext e fun _ => rfl),
     fun x => ?_⟩
-  let t := x.val.1
-  let r := x.val.2
+  let t := x.1.1
+  let r := x.1.2
   exact ⟨Fintype.card t, Fintype.card r,
-    (fun i => U ((Fintype.equivFin t).symm i).val),
-    (fun j => V ((Fintype.equivFin r).symm j).val),
+    (fun i => U ((Fintype.equivFin t).symm i).1),
+    (fun j => V ((Fintype.equivFin r).symm j).1),
     (fun i => hU _), (fun j => hV _), _, _, ⟨FiniteSupport.finiteCoequalizerIso A B t r
       (FiniteSupport.relF A B f g x) (FiniteSupport.relG A B f g x)⟩⟩
 
@@ -869,17 +869,17 @@ private lemma opensSite_isQuasiCompactObject_of_isCompact (U : Opens X)
       obtain ⟨V, f, hf, hxV⟩ := h𝒰 x hx
       obtain ⟨i, g, hi⟩ := (Sieve.mem_ofArrows_iff _ _ _).mp hf
       exact Set.mem_iUnion.mpr ⟨i, g.le hxV⟩)
-  let 𝒱 := 𝒰.restrictIndex (fun i : F => i.val)
+  let 𝒱 := 𝒰.restrictIndex (fun i : F => i.1)
   refine ⟨𝒱,
-    ⟨fun i => i.val, fun _ => 𝟙 _, ?_⟩, ?_, ?_⟩
+    ⟨fun i => i.1, fun _ => 𝟙 _, ?_⟩, ?_, ?_⟩
   · intro i
-    change 𝟙 _ ≫ 𝒰.f i.val = 𝒰.f i.val
+    show 𝟙 _ ≫ 𝒰.f i.1 = 𝒰.f i.1
     simp
-  · change ∀ x ∈ U, ∃ (V : Opens X) (f : V ⟶ U), 𝒱.sieve₀ f ∧ x ∈ V
+  · show ∀ x ∈ U, ∃ (V : Opens X) (f : V ⟶ U), 𝒱.sieve₀ f ∧ x ∈ V
     intro x hx
     obtain ⟨i, hiF, hxi⟩ := Set.mem_iUnion₂.mp (hF hx)
     exact ⟨𝒰.X i, 𝒰.f i, 𝒱.sieve₀_f ⟨i, hiF⟩, hxi⟩
-  · exact Set.Finite.subset (Set.toFinite F) (by rintro i ⟨j, rfl⟩; exact j.property)
+  · exact Set.Finite.subset (Set.toFinite F) (by rintro i ⟨j, rfl⟩; exact j.2)
 
 private lemma opensSite_hasEnoughBasisObjects (B : Set (Opens X))
     (hBasis : IsTopologicalBasis ((fun U : Opens X ↦ (U : Set X)) '' B)) :
@@ -888,11 +888,11 @@ private lemma opensSite_hasEnoughBasisObjects (B : Set (Opens X))
   intro U
   let I := {V : Opens X // V ∈ B ∧ V ≤ U}
   let 𝒰 : PreZeroHypercover U :=
-    ⟨I, fun i => i.val, fun i => homOfLE i.property.2⟩
-  refine ⟨𝒰, ?_, fun i => i.property.1⟩
+    ⟨I, fun i => i.1, fun i => homOfLE i.2.2⟩
+  refine ⟨𝒰, ?_, fun i => i.2.1⟩
   rw [Opens.mem_grothendieckTopology]
   intro x hx
-  obtain ⟨W, ⟨V, hVB, rfl⟩, hxW, hWU⟩ := hBasis.exists_subset_of_mem_open hx U.is_open'
+  obtain ⟨W, ⟨V, hVB, rfl⟩, hxW, hWU⟩ := hBasis.exists_subset_of_mem_open hx U.2
   exact ⟨V, homOfLE hWU, 𝒰.sieve₀_f ⟨V, hVB, hWU⟩, hxW⟩
 
 private noncomputable def opensRepresentableIsoExtendedPUnit (U : Opens X) :
@@ -931,6 +931,9 @@ private noncomputable def extendedPUnitIsoSheafifiedYoneda (U : Opens X) :
     extendedConstantSheaf U PUnit ≅
       (CategoryTheory.Sheaf.sheafifiedYoneda
         (Opens.grothendieckTopology (TopCat.of X))).obj U := by
+  letI : Category (TopCat.Sheaf (Type u) (TopCat.of X)) :=
+    (inferInstance : Category (CategoryTheory.Sheaf
+      (Opens.grothendieckTopology (TopCat.of X)) (Type u)))
   let XU := TopCat.Presheaf.ExtensionByInitial.sp (X := TopCat.of X) U
   let JU := Opens.grothendieckTopology XU
   let Q : TopCat.Sheaf (Type u) XU :=
@@ -943,7 +946,7 @@ private noncomputable def extendedPUnitIsoSheafifiedYoneda (U : Opens X) :
   let h :=
     (CategoryTheory.presheafToSheaf (Opens.grothendieckTopology (TopCat.of X))
       (Type u)).mapIso (hext ≪≫ hrep)
-  refine ⟨h.hom, h.inv, ?_, ?_⟩ <;> apply Sheaf.hom_ext
+  refine ⟨h.hom, h.inv, ?_, ?_⟩ <;> apply (TopCat.Sheaf.forget (Type u) (TopCat.of X)).map_injective
   · exact congrArg (fun f => f.hom) h.hom_inv_id
   · exact congrArg (fun f => f.hom) h.inv_hom_id
 
@@ -1007,7 +1010,7 @@ theorem isTopologicalBasis_image_isCompact [PrespectralSpace X] :
     ext V
     refine ⟨?_, ?_⟩
     · rintro ⟨U, hU, rfl⟩
-      exact ⟨U.is_open', hU⟩
+      exact ⟨U.2, hU⟩
     · rintro ⟨hopen, hcomp⟩
       exact ⟨⟨V, hopen⟩, hcomp, rfl⟩
   exact he ▸ PrespectralSpace.isTopologicalBasis

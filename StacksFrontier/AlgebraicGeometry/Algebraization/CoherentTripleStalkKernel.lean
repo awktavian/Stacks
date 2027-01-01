@@ -83,7 +83,7 @@ theorem span_le_comap (A : Type u) [CommRing A] (f : A)
     Ideal.span {f} ≤
       (PrimeSpectrum.comap (Ideal.Quotient.mk (Ideal.span {f})) z).asIdeal := by
   intro a ha
-  change (Ideal.Quotient.mk (Ideal.span {f})) a ∈ z.asIdeal
+  show (Ideal.Quotient.mk (Ideal.span {f})) a ∈ z.asIdeal
   rw [Ideal.Quotient.eq_zero_iff_mem.mpr ha]
   exact Submodule.zero_mem _
 
@@ -115,7 +115,7 @@ theorem ker_stalkMap_morphismRestrict {X Y : Scheme.{u}} (g : X ⟶ Y) (U : Y.Op
     (x : (g ⁻¹ᵁ U).toScheme) :
     RingHom.ker ((g ∣_ U).stalkMap x).hom =
       Ideal.comap ((AlgebraicGeometry.morphismRestrictStalkMap g U x).hom.left).hom
-        (RingHom.ker (g.stalkMap x.val).hom) := by
+        (RingHom.ker (g.stalkMap x.1).hom) := by
   have hrinj : Function.Injective
       ((AlgebraicGeometry.morphismRestrictStalkMap g U x).hom.right).hom :=
     (ConcreteCategory.bijective_of_isIso _).1
@@ -130,13 +130,13 @@ theorem Γgerm_comp_morphismRestrictStalkMap_left {X Y : Scheme.{u}} (g : X ⟶ 
     (x : (g ⁻¹ᵁ U).toScheme) :
     U.ι.appTop ≫ U.toScheme.presheaf.Γgerm ((g ∣_ U) x) ≫
         (AlgebraicGeometry.morphismRestrictStalkMap g U x).hom.left =
-      Y.presheaf.Γgerm (g.base x.val) := by
+      Y.presheaf.Γgerm (g.base x.1) := by
   simp only [AlgebraicGeometry.morphismRestrictStalkMap, Arrow.isoMk_hom_left, Iso.trans_hom,
     TopCat.Presheaf.stalkCongr_hom, Scheme.Opens.ι_appTop, TopCat.Presheaf.Γgerm]
   rw [Scheme.Opens.germ_stalkIso_hom_assoc U (V := ⊤) ((g ∣_ U) x) trivial]
   exact (congrArg (fun t => Y.presheaf.map (homOfLE (le_top : U.ι ''ᵁ ⊤ ≤ ⊤)).op ≫ t)
       (Y.presheaf.germ_stalkSpecializes _ _)).trans
-    (Y.presheaf.germ_res (homOfLE le_top) (g.base x.val) (by simpa using x.property))
+    (Y.presheaf.germ_res (homOfLE le_top) (g.base x.1) (by simpa using x.2))
 
 /-- The stalk comparison of `AlgebraicGeometry.morphismRestrictStalkMap` carries the germ of the
 restriction of a global section to the germ of that global section. -/
@@ -144,7 +144,7 @@ theorem left_Γgerm_ι_appTop {X Y : Scheme.{u}} (g : X ⟶ Y) (U : Y.Opens)
     (x : (g ⁻¹ᵁ U).toScheme) (s : Γ(Y, ⊤)) :
     ((AlgebraicGeometry.morphismRestrictStalkMap g U x).hom.left).hom
         ((U.toScheme.presheaf.Γgerm ((g ∣_ U) x)).hom (U.ι.appTop.hom s)) =
-      (Y.presheaf.Γgerm (g.base x.val)).hom s :=
+      (Y.presheaf.Γgerm (g.base x.1)).hom s :=
   ConcreteCategory.congr_hom (Γgerm_comp_morphismRestrictStalkMap_left g U x) s
 
 private theorem left_germ_scalarGlobal (A : Type u) [CommRing A] [IsLocalRing A] (f : A)
@@ -154,7 +154,7 @@ private theorem left_germ_scalarGlobal (A : Type u) [CommRing A] [IsLocalRing A]
       (((Stacks.Divisors.puncturedSpectrum A).toScheme.presheaf.Γgerm
         ((puncturedClosedFibreRestriction A f).base p')).hom (scalarGlobal A f)) =
       (StructureSheaf.toStalk A
-        (PrimeSpectrum.comap (Ideal.Quotient.mk (Ideal.span {f})) p'.val)).hom f :=
+        (PrimeSpectrum.comap (Ideal.Quotient.mk (Ideal.span {f})) p'.1)).hom f :=
   left_Γgerm_ι_appTop (closedImmersion A f) (Stacks.Divisors.puncturedSpectrum A) p'
     ((Scheme.ΓSpecIso (CommRingCat.of A)).inv.hom f)
 
@@ -175,7 +175,7 @@ theorem ker_stalkMap_puncturedClosedImmersion (A : Type u) [CommRing A] [IsLocal
       (Ideal.span {((Stacks.Divisors.puncturedSpectrum A).toScheme.presheaf.Γgerm
         ((puncturedClosedFibreRestriction A f).base p')).hom (scalarGlobal A f)}) =
       Ideal.map (StructureSheaf.toStalk A
-        (PrimeSpectrum.comap (Ideal.Quotient.mk (Ideal.span {f})) p'.val)).hom
+        (PrimeSpectrum.comap (Ideal.Quotient.mk (Ideal.span {f})) p'.1)).hom
         (Ideal.span {f}) := by
     rw [Ideal.map_span, Ideal.map_span, Set.image_singleton, Set.image_singleton,
       left_germ_scalarGlobal]

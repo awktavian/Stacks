@@ -136,7 +136,7 @@ public theorem exists_constructibleStratification_top_of_locally
   choose V hmem hcpt s hs using hloc
   -- finitely many of the opens `V z` already cover `Z`
   obtain ⟨c, hc⟩ := isCompact_univ.elim_finite_subcover (fun z : Z.obj => (V z : Set Z.obj))
-    (fun z => (V z).is_open') fun x _ => Set.mem_iUnion.mpr ⟨x, hmem x⟩
+    (fun z => (V z).2) fun x _ => Set.mem_iUnion.mpr ⟨x, hmem x⟩
   let et : Fin c.card ≃ c := c.equivFin.symm
   let tt (j : Fin c.card) : ConstructibleStratification B Z ⊤ :=
     ConstructibleStratification.addComplement (V (et j)) (s (et j)) (hcpt (et j))
@@ -191,7 +191,7 @@ public theorem isStratifiedSheaf_of_constructibleStratification_top
     IsStratifiedSheaf B Z P G := by
   intro W
   -- the part of the `i`-th stratum lying over `W`
-  let O (i : Fin s.n) : (s.piece i).obj.Opens := B.inclusion.map (s.inclusion i) ⁻¹ᵁ W.val
+  let O (i : Fin s.n) : (s.piece i).obj.Opens := B.inclusion.map (s.inclusion i) ⁻¹ᵁ W.1
   let Y (i : Fin s.n) : B.Scheme :=
     ⟨(O i).toScheme, lt_of_le_of_lt (Scheme.size_coe_opens_le (s.piece i).obj (O i))
       (s.piece i).property⟩
@@ -205,7 +205,7 @@ public theorem isStratifiedSheaf_of_constructibleStratification_top
     infer_instance
   have hrange (i : Fin s.n) :
       Set.range (B.inclusion.map (o i ≫ s.inclusion i)).base =
-        Set.range (B.inclusion.map (s.inclusion i)).base ∩ (W.val : Set Z.obj) := by
+        Set.range (B.inclusion.map (s.inclusion i)).base ∩ (W.1 : Set Z.obj) := by
     rw [ConstructibleStratification.range_map_comp, homap, (O i).range_ι]
     exact Set.image_preimage_eq_inter_range.trans (Set.inter_comm _ _)
   have hconZ (i : Fin s.n) :
@@ -223,9 +223,9 @@ public theorem isStratifiedSheaf_of_constructibleStratification_top
             contained := fun i => by rw [hrange]; exact Set.inter_subset_right
             constructible := fun i => by
               rw [hrange, Set.preimage_inter,
-                show (W.val.ι.base ⁻¹' (W.val : Set Z.obj)) = Set.univ from
-                  Set.eq_univ_of_forall fun x => x.property, Set.inter_univ]
-              exact (hconZ i).preimage_of_isOpenEmbedding W.val.isOpenEmbedding
+                show (W.1.ι.base ⁻¹' (W.1 : Set Z.obj)) = Set.univ from
+                  Set.eq_univ_of_forall fun x => x.2, Set.inter_univ]
+              exact (hconZ i).preimage_of_isOpenEmbedding W.1.isOpenEmbedding
             pairwise_disjoint := fun i i' hii' => by
               rw [hrange, hrange]
               exact (s.pairwise_disjoint i i' hii').mono Set.inter_subset_left
@@ -233,7 +233,7 @@ public theorem isStratifiedSheaf_of_constructibleStratification_top
             covers := by
               have hu : ⋃ i, Set.range (B.inclusion.map (o i ≫ s.inclusion i)).base =
                   (⋃ i, Set.range (B.inclusion.map (s.inclusion i)).base) ∩
-                    (W.val : Set Z.obj) := by
+                    (W.1 : Set Z.obj) := by
                 rw [Set.iUnion_inter]
                 exact Set.iUnion_congr fun i => hrange i
               rw [hu, ← s.covers, TopologicalSpace.Opens.coe_top, Set.univ_inter] },
@@ -293,27 +293,27 @@ public theorem isStratifiedSheaf_of_openCover_of_quasiSeparated
   have hjinst : ∀ k, IsOpenImmersion (B.inclusion.map (jm k)) := hj
   intro V
   let J := Σ k : I, {W : (U k).obj.affineOpens //
-    ⇑(B.inclusion.map (jm k)).base '' ((W.val : (U k).obj.Opens) : Set (U k).obj) ⊆
-      ((V.val : Z.obj.Opens) : Set Z.obj)}
-  let O : J → Z.obj.Opens := fun a => (B.inclusion.map (jm a.1)) ''ᵁ a.2.val.val
+    ⇑(B.inclusion.map (jm k)).base '' ((W.1 : (U k).obj.Opens) : Set (U k).obj) ⊆
+      ((V.1 : Z.obj.Opens) : Set Z.obj)}
+  let O : J → Z.obj.Opens := fun a => (B.inclusion.map (jm a.1)) ''ᵁ a.2.1.1
   have hOcoe : ∀ a : J, ((O a : Z.obj.Opens) : Set Z.obj) =
       ⇑(B.inclusion.map (jm a.1)).base ''
-        ((a.2.val.val : (U a.1).obj.Opens) : Set (U a.1).obj) := fun a => by simp [O]
+        ((a.2.1.1 : (U a.1).obj.Opens) : Set (U a.1).obj) := fun a => by simp [O]
   have hOsub : ∀ a : J, ((O a : Z.obj.Opens) : Set Z.obj) ⊆
-      ((V.val : Z.obj.Opens) : Set Z.obj) := fun a => (hOcoe a) ▸ a.2.property
+      ((V.1 : Z.obj.Opens) : Set Z.obj) := fun a => (hOcoe a) ▸ a.2.2
   have hOcomp : ∀ a : J, IsCompact ((O a : Z.obj.Opens) : Set Z.obj) := fun a =>
-    (a.2.val.property.image_of_isOpenImmersion (B.inclusion.map (jm a.1))).isCompact
-  have hcovV : ((V.val : Z.obj.Opens) : Set Z.obj) ⊆
+    (a.2.1.2.image_of_isOpenImmersion (B.inclusion.map (jm a.1))).isCompact
+  have hcovV : ((V.1 : Z.obj.Opens) : Set Z.obj) ⊆
       ⋃ a : J, ((O a : Z.obj.Opens) : Set Z.obj) := by
     intro x hxV
     obtain ⟨k, z, hz⟩ := Set.mem_iUnion.mp (hcover ▸ Set.mem_univ x)
-    have hzpre : z ∈ ((B.inclusion.map (jm k)) ⁻¹ᵁ V.val : (U k).obj.Opens) := by
-      change (B.inclusion.map (jm k)).base z ∈ ((V.val : Z.obj.Opens) : Set Z.obj)
+    have hzpre : z ∈ ((B.inclusion.map (jm k)) ⁻¹ᵁ V.1 : (U k).obj.Opens) := by
+      show (B.inclusion.map (jm k)).base z ∈ ((V.1 : Z.obj.Opens) : Set Z.obj)
       rw [hz]
       exact hxV
     obtain ⟨S, hS, hzw, hWsub⟩ :=
       (U k).obj.isBasis_affineOpens.exists_subset_of_mem_open (a := z) hzpre
-        ((B.inclusion.map (jm k)) ⁻¹ᵁ V.val).is_open'
+        ((B.inclusion.map (jm k)) ⁻¹ᵁ V.1).2
     obtain ⟨Wz, hWz, rfl⟩ := hS
     refine Set.mem_iUnion.mpr ⟨⟨k, ⟨⟨Wz, hWz⟩, ?_⟩⟩, ?_⟩
     · rintro w ⟨b, hb, rfl⟩
@@ -323,16 +323,16 @@ public theorem isStratifiedSheaf_of_openCover_of_quasiSeparated
   have hstrat : ∀ a : J, ∃ s : ConstructibleStratification B Z (O a),
       ∀ i, P (s.piece i) (smallEtalePullObj B (s.inclusion i) F) := by
     intro a
-    obtain ⟨s0, hs0⟩ := hlocal a.1 a.2.val
+    obtain ⟨s0, hs0⟩ := hlocal a.1 a.2.1
     exact exists_constructibleStratification_image B Z P hPIso (jm a.1) (hj a.1) F
-      a.2.val.val (O a) (hOcoe a) s0 hs0
-  obtain ⟨tf, htf⟩ := V.property.isCompact.elim_finite_subcover
-    (fun a : J => ((O a : Z.obj.Opens) : Set Z.obj)) (fun a => (O a).is_open') hcovV
-  refine exists_constructibleStratification_of_cover B Z P hPIso hPPull F V.val
-    (O := fun b : Fin tf.card => O (tf.equivFin.symm b).val)
+      a.2.1.1 (O a) (hOcoe a) s0 hs0
+  obtain ⟨tf, htf⟩ := V.2.isCompact.elim_finite_subcover
+    (fun a : J => ((O a : Z.obj.Opens) : Set Z.obj)) (fun a => (O a).2) hcovV
+  refine exists_constructibleStratification_of_cover B Z P hPIso hPPull F V.1
+    (O := fun b : Fin tf.card => O (tf.equivFin.symm b).1)
     (fun b => hOcomp _) (fun b => hOsub _) ?_
-    (fun b => (hstrat (tf.equivFin.symm b).val).choose)
-    (fun b => (hstrat (tf.equivFin.symm b).val).choose_spec)
+    (fun b => (hstrat (tf.equivFin.symm b).1).choose)
+    (fun b => (hstrat (tf.equivFin.symm b).1).choose_spec)
   refine Set.Subset.antisymm (fun x hx => ?_) (fun x hx => ?_)
   · obtain ⟨a, hatf, hxa⟩ := Set.mem_iUnion₂.mp (htf hx)
     refine Set.mem_iUnion.mpr ⟨tf.equivFin ⟨a, hatf⟩, ?_⟩

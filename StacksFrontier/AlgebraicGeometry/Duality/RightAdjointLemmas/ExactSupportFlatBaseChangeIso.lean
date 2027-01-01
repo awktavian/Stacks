@@ -109,7 +109,8 @@ variable {Z' X' Z X : AlgebraicGeometry.Scheme.{u}} {i' : Z' ⟶ X'} {g : Z' ⟶
 -- As in `StacksFrontier.Topology.Sheaves.Cohomology.DerivedPushforward.InternalHomPullbackMap`: the
 -- derived pullback and the derived internal Hom name the structure sheaf of a ringed space
 -- differently, and the two spellings agree only after unfolding these definitions.
-attribute [local implicit_reducible] structureSheafRing
+attribute [local implicit_reducible] structureSheafRing CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf
 
 /-- **[Stacks, Tag 0GM7] (2) at `Ri_*𝒪_Z`.** For a flat morphism `f : X' ⟶ X`, a pseudo-coherent
 closed immersion `i : Z ⟶ X` and a bounded below `K ∈ D(𝒪_X)`, the canonical map of

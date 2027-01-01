@@ -77,7 +77,8 @@ corresponding projection. -/
 theorem piRight_apply_eq_lTensor_proj {m : ℕ} (w : K ⊗[A] (Fin m → N)) (j : Fin m) :
     TensorProduct.piRight A A K (fun _ : Fin m => N) w j
       = LinearMap.lTensor K (LinearMap.proj j : (Fin m → N) →ₗ[A] N) w := by
-  induction w using TensorProduct.inductionOn with
+  induction w using TensorProduct.induction_on with
+  | zero => simp
   | tmul c v => simp
   | add x y hx hy =>
       simp only [map_add, Pi.add_apply, hx, hy]
@@ -88,7 +89,8 @@ theorem comm_lTensor_lsmul (b : B) (z : K ⊗[A] N) :
     (TensorProduct.comm A K N)
         (LinearMap.lTensor K ((LinearMap.lsmul B N b).restrictScalars A) z)
       = b • (TensorProduct.comm A K N) z := by
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => simp
   | tmul c n => simp [TensorProduct.smul_tmul']
   | add x y hx hy => simp [hx, hy]
 
@@ -163,7 +165,7 @@ theorem forall_smul_eq_zero_imp_eq_zero_iff {R : Type*} [CommRing R] [IsNoetheri
     obtain ⟨j, hj⟩ := hall p ((isAssociatedPrimeStacks_iff_mem_associatedPrimes p).mpr hpM)
     obtain ⟨-, w, hwspan⟩ :=
       (isAssociatedPrimeStacks_iff_mem_associatedPrimes (M := Submodule.span R {ξ}) p).mpr hp
-    obtain ⟨r, hr⟩ := Submodule.mem_span_singleton.mp w.property
+    obtain ⟨r, hr⟩ := Submodule.mem_span_singleton.mp w.2
     refine hj ?_
     rw [← hwspan]
     refine Submodule.mem_colon_span_singleton.mpr (Submodule.mem_bot R |>.mpr ?_)
@@ -181,7 +183,8 @@ theorem congrRight_smul {K' : Type u} [CommRing K'] [Algebra A K'] (ψ : K ≃�
     (ξ : N ⊗[A] K) :
     TensorProduct.congr (LinearEquiv.refl A N) ψ (b • ξ)
       = b • TensorProduct.congr (LinearEquiv.refl A N) ψ ξ := by
-  induction ξ using TensorProduct.inductionOn with
+  induction ξ using TensorProduct.induction_on with
+  | zero => simp
   | tmul n c => simp [TensorProduct.smul_tmul']
   | add x y hx hy => simp [hx, hy]
 
@@ -287,8 +290,7 @@ theorem exists_ne_zero_forall_relativeAssassin_exists_notMem [Module.Finite B N]
     hhq (Ideal.algebraMap_residueField_eq_zero.mp h0)
   have hinj := hall p.asIdeal.ResidueField (isUnit_iff_ne_zero.mpr hres)
   obtain ⟨ξ, hξ⟩ := hq
-  exact false_of_forall_mem_colon_eq g ((injective_lTensor_smulTuple_iff g).mp
-      hinj) q.isPrime hξ hcon
+  exact false_of_forall_mem_colon_eq g ((injective_lTensor_smulTuple_iff g).mp hinj) q.2 hξ hcon
 
 end Algebraic
 
@@ -401,17 +403,17 @@ theorem exists_ne_zero_forall_mem_of_affine_le {X Y : Scheme.{u}} (f : X ⟶ Y) 
   set S : Set X := f.fiberι η '' ((f.fiberι η) ⁻¹' ((U : Set X) ∩ (W : Set X)))
   have hS : IsCompact S :=
     (TopologicalSpace.NoetherianSpace.isCompact _).image (f.fiberι η).continuous
-  have hcov : S ⊆ ⋃ r : {r : Γ(X, W) // X.basicOpen r ≤ U}, (X.basicOpen r.val : Set X) := by
+  have hcov : S ⊆ ⋃ r : {r : Γ(X, W) // X.basicOpen r ≤ U}, (X.basicOpen r.1 : Set X) := by
     rintro x ⟨z, hz, rfl⟩
     obtain ⟨r, hrU, hxr⟩ := hW.exists_basicOpen_le (V := U) ⟨_, hz.1⟩ hz.2
     exact Set.mem_iUnion.mpr ⟨⟨r, hrU⟩, hxr⟩
   obtain ⟨t, ht⟩ := hS.elim_finite_subcover
-    (fun r : {r : Γ(X, W) // X.basicOpen r ≤ U} => (X.basicOpen r.val : Set X))
-    (fun r => (X.basicOpen r.val).isOpen) hcov
+    (fun r : {r : Γ(X, W) // X.basicOpen r ≤ U} => (X.basicOpen r.1 : Set X))
+    (fun r => (X.basicOpen r.1).isOpen) hcov
   refine exists_ne_zero_forall_mem_of_chart f F hV hW hWV U hηV hfib hdom hbot
     (f.finiteType_appLE hV hW hWV) (moduleFinite_sections_on_affine F W hW) hgen
-    (fun j : Fin t.card => ((t.equivFin.symm j : {r : Γ(X, W) // X.basicOpen r ≤ U})).val)
-    (fun j => (t.equivFin.symm j : {r : Γ(X, W) // X.basicOpen r ≤ U}).property) ?_
+    (fun j : Fin t.card => ((t.equivFin.symm j : {r : Γ(X, W) // X.basicOpen r ≤ U})).1)
+    (fun j => (t.equivFin.symm j : {r : Γ(X, W) // X.basicOpen r ≤ U}).2) ?_
   intro x hxW hxU hxη
   obtain ⟨z, hz⟩ : x ∈ Set.range (f.fiberι η) := by rwa [f.range_fiberι]
   have hxS : x ∈ S := ⟨z, by rw [Set.mem_preimage, hz]; exact ⟨hxU, hxW⟩, hz⟩
@@ -441,22 +443,22 @@ theorem exists_mem_open_forall_relativeAssassin_of_isIntegral {X Y : Scheme.{u}}
   have hnz : ∀ b : Γ(Y, V₀), b ≠ 0 → η ∈ Y.basicOpen b := fun b hb0 =>
     (mem_basicOpen_iff_notMem_primeIdealOf hV₀ b ⟨η, hηV₀⟩).mpr
       (by rw [hbot]; simpa using hb0)
-  have hchart : ∀ W : {W : X.affineOpens // W.val ≤ f ⁻¹ᵁ V₀},
+  have hchart : ∀ W : {W : X.affineOpens // W.1 ≤ f ⁻¹ᵁ V₀},
       ∃ a : Γ(Y, V₀), a ≠ 0 ∧ ∀ y ∈ Y.basicOpen a,
-        ∀ x ∈ relativeAssassin f F, f x = y → x ∈ W.val.val → x ∈ U := fun W =>
-    exists_ne_zero_forall_mem_of_affine_le f F U hV₀ hηV₀ hdom hbot hgen W.val.property W.property
+        ∀ x ∈ relativeAssassin f F, f x = y → x ∈ W.1.1 → x ∈ U := fun W =>
+    exists_ne_zero_forall_mem_of_affine_le f F U hV₀ hηV₀ hdom hbot hgen W.1.2 W.2
   choose a ha0 hagood using hchart
   have hcompact : IsCompact ((f ⁻¹ᵁ V₀ : X.Opens) : Set X) :=
     f.isCompact_preimage hV₀.isCompact
   have hcov2 : ((f ⁻¹ᵁ V₀ : X.Opens) : Set X) ⊆
-      ⋃ W : {W : X.affineOpens // W.val ≤ f ⁻¹ᵁ V₀}, (W.val.val : Set X) := by
+      ⋃ W : {W : X.affineOpens // W.1 ≤ f ⁻¹ᵁ V₀}, (W.1.1 : Set X) := by
     intro x hx
     obtain ⟨-, ⟨W, hW, rfl⟩, hxW, hWV⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open hx (f ⁻¹ᵁ V₀).isOpen
     exact Set.mem_iUnion.mpr ⟨⟨⟨W, hW⟩, hWV⟩, hxW⟩
   obtain ⟨t, ht⟩ := hcompact.elim_finite_subcover
-    (fun W : {W : X.affineOpens // W.val ≤ f ⁻¹ᵁ V₀} => (W.val.val : Set X))
-    (fun W => W.val.val.isOpen) hcov2
+    (fun W : {W : X.affineOpens // W.1 ≤ f ⁻¹ᵁ V₀} => (W.1.1 : Set X))
+    (fun W => W.1.1.isOpen) hcov2
   refine ⟨⟨(V₀ : Set Y) ∩ ⋂ W ∈ t, (Y.basicOpen (a W) : Set Y),
       V₀.isOpen.inter (isOpen_biInter_finset fun W _ => (Y.basicOpen (a W)).isOpen)⟩,
     ⟨hηV₀, Set.mem_iInter₂.mpr fun W _ => hnz _ (ha0 W)⟩, ?_⟩
@@ -494,7 +496,7 @@ theorem exists_open_associatedPoints_fiber_subset {X Y : Scheme.{u}} (f : X ⟶ 
   subst hrη'
   have hsymm : eY.symm (r η') = η' := eY.symm_apply_apply η'
   have hη' : IsGenericPoint η' Set.univ := by
-    change closure ({η'} : Set Y.nilradical.subscheme) = Set.univ
+    show closure ({η'} : Set Y.nilradical.subscheme) = Set.univ
     have h1 : closure ({η'} : Set Y.nilradical.subscheme)
         = eY.symm '' closure ({r η'} : Set Y) := by
       rw [eY.symm.image_closure, Set.image_singleton, hsymm]

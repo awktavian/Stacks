@@ -54,16 +54,6 @@ universe u v
 
 namespace AlgebraicGeometry
 
-/-- Sheafification of presheaves of types in a universe at least that of the objects of a site
-whose morphisms live one universe below. Instance search reaches Mathlib's `Type (max u v)`
-instance first, whose universe unification fails as a hard error, so the general instance is
-supplied directly. -/
-theorem hasSheafify_type_max {C : Type (u + 1)} [Category.{u} C] (J : GrothendieckTopology C) :
-    HasSheafify J (Type (max (u + 1) v)) :=
-  HasSheafify.mk' J _ (plusPlusAdjunction J _)
-
-attribute [local instance high] hasSheafify_type_max
-
 /-! ### Covering data for the étale topology -/
 
 /-- Precomposing an open cover with the projection from the `ULift` of its index type is still an
@@ -79,7 +69,7 @@ private theorem openCoverOfIsOpenCover_f_mem {X : Scheme.{u}} {U : X → X.Opens
     (hU : TopologicalSpace.IsOpenCover (fun i : ULift.{u + 1, u} X => U i.down))
     (i : ULift.{u + 1, u} X) (y : (X.openCoverOfIsOpenCover _ hU).X i) :
     (X.openCoverOfIsOpenCover _ hU).f i y ∈ U i.down :=
-  y.property
+  y.2
 
 /-- Every open cover of the scheme underlying an object of the big étale site of `S` is
 refined by a covering family of that site. -/
@@ -110,10 +100,10 @@ public theorem bigEtaleOver_openCoverData (B : BigEtaleSite.{u}) (S : Scheme.{u}
     · exact HEq.rfl
     · exact heq_of_eq (funext fun _ => rfl)
   have hfamily : BigEtaleOver.IsCovering B S hS ⟨T, E⟩ := by
-    change B.IsCovering ⟨T.left, E.map (Over.forget (B.obj S hS))⟩
+    show B.IsCovering ⟨T.left, E.map (Over.forget (B.obj S hS))⟩
     rwa [hEV]
   have hcover : Sieve.ofArrows W a ∈ BigEtaleOver.topology B S hS T := by
-    change Sieve.generate E.presieve₀ ∈ (BigEtaleOver.precoverage B S hS).toGrothendieck T
+    show Sieve.generate E.presieve₀ ∈ (BigEtaleOver.precoverage B S hS).toGrothendieck T
     exact (BigEtaleOver.precoverage B S hS).generate_mem_toGrothendieck ⟨E, rfl, hfamily⟩
   refine ⟨V.I₀, W, a, fun i => (β i).down, hcover, ?_⟩
   intro i y
@@ -156,8 +146,8 @@ public theorem smallEtale_openCoverData (B : BigEtaleSite.{u}) (S : Scheme.{u})
   let a' : ∀ i, W' i ⟶ T' := fun i => Over.homMk (V.f i) (by simp [W'])
   have hW : ∀ i, BigEtaleOver.IsEtaleOver B S hS (W' i) := by
     intro i
-    change Etale (B.inclusion.map (W' i).hom)
-    change Etale (B.inclusion.map (V.f i ≫ T'.hom))
+    show Etale (B.inclusion.map (W' i).hom)
+    show Etale (B.inclusion.map (V.f i ≫ T'.hom))
     rw [Functor.map_comp]
     let : Etale (B.inclusion.map (V.f i)) := by infer_instance
     let : Etale (B.inclusion.map T'.hom) := T.property
@@ -173,21 +163,21 @@ public theorem smallEtale_openCoverData (B : BigEtaleSite.{u}) (S : Scheme.{u})
     · exact HEq.rfl
     · apply heq_of_eq
       funext i
-      change (Over.forget (B.obj S hS)).map ((SmallEtale.inclusion B S hS).map (a i)) = V.f i
+      show (Over.forget (B.obj S hS)).map ((SmallEtale.inclusion B S hS).map (a i)) = V.f i
       rw [ha i]
       rfl
   have hfamily : SmallEtale.IsCovering B S hS ⟨T, E⟩ := by
-    change BigEtaleOver.IsCovering B S hS ⟨T', E.map (SmallEtale.inclusion B S hS)⟩
-    change B.IsCovering ⟨T'.left,
+    show BigEtaleOver.IsCovering B S hS ⟨T', E.map (SmallEtale.inclusion B S hS)⟩
+    show B.IsCovering ⟨T'.left,
       (E.map (SmallEtale.inclusion B S hS)).map (Over.forget (B.obj S hS))⟩
     rwa [hEF]
   have hcover : Sieve.ofArrows W a ∈ SmallEtale.topology B S hS T := by
-    change Sieve.generate E.presieve₀ ∈ (SmallEtale.precoverage B S hS).toGrothendieck T
+    show Sieve.generate E.presieve₀ ∈ (SmallEtale.precoverage B S hS).toGrothendieck T
     exact (SmallEtale.precoverage B S hS).generate_mem_toGrothendieck ⟨E, rfl, hfamily⟩
   refine ⟨V.I₀, W, a, fun i => (β i).down, hcover, ?_⟩
   intro i y
   have hmap : (SmallEtale.toScheme B S hS).map (a i) y = (B.inclusion.map (V.f i)) y := by
-    change (BigEtaleOver.toScheme B S hS).map ((SmallEtale.inclusion B S hS).map (a i)) y = _
+    show (BigEtaleOver.toScheme B S hS).map ((SmallEtale.inclusion B S hS).map (a i)) y = _
     rw [ha i]
     rfl
   rw [hmap]
@@ -220,7 +210,7 @@ public theorem bigEtaleZariski_openCoverData (B : BigEtaleSite.{u}) (S : Scheme.
   have hU' := isOpenCover_comp_ulift_down hU
   let O : X.OpenCover.{u + 1} := X.openCoverOfIsOpenCover _ hU'
   let V : O.I₀ → B.Scheme := fun i =>
-    ⟨O.X i, Scheme.size_lt_of_isOpenImmersion (O.f i) T.left.property⟩
+    ⟨O.X i, Scheme.size_lt_of_isOpenImmersion (O.f i) T.left.2⟩
   let f : ∀ i, V i ⟶ T.left := fun i => ⟨O.f i⟩
   let W : O.I₀ → BigEtaleOver B S hS := fun i => Over.mk (f i ≫ T.hom)
   let a : ∀ i, W i ⟶ T := fun i => Over.homMk (f i) (by simp [W])
@@ -254,9 +244,9 @@ public theorem smallEtaleZariski_openCoverData (B : BigEtaleSite.{u}) (S : Schem
   have hU' := isOpenCover_comp_ulift_down hU
   let O : X.OpenCover.{u + 1} := X.openCoverOfIsOpenCover _ hU'
   let V : O.I₀ → B.Scheme := fun i =>
-    ⟨O.X i, Scheme.size_lt_of_isOpenImmersion (O.f i) T'.left.property⟩
+    ⟨O.X i, Scheme.size_lt_of_isOpenImmersion (O.f i) T'.left.2⟩
   let hOmap : ∀ i, B.inclusion.obj (V i) ⟶ B.inclusion.obj T'.left := fun i => by
-    change O.X i ⟶ X
+    show O.X i ⟶ X
     exact O.f i
   let f : ∀ i, V i ⟶ T'.left := fun i => (B.inclusion).preimage (hOmap i)
   have hfm : ∀ i, B.inclusion.map (f i) = O.f i := fun i =>
@@ -266,8 +256,8 @@ public theorem smallEtaleZariski_openCoverData (B : BigEtaleSite.{u}) (S : Schem
   let a' : ∀ i, W' i ⟶ T' := fun i => Over.homMk (f i) (by simp [W'])
   have hW : ∀ i, BigEtaleOver.IsEtaleOver B S hS (W' i) := by
     intro i
-    change Etale (B.inclusion.map (W' i).hom)
-    change Etale (B.inclusion.map (f i ≫ T'.hom))
+    show Etale (B.inclusion.map (W' i).hom)
+    show Etale (B.inclusion.map (f i ≫ T'.hom))
     rw [Functor.map_comp]
     let : IsOpenImmersion (B.inclusion.map (f i)) := by
       rw [hfm i]
@@ -283,7 +273,7 @@ public theorem smallEtaleZariski_openCoverData (B : BigEtaleSite.{u}) (S : Schem
     rw [Sieve.functorPushforward_ofArrows]
     congr 1
     funext i
-    change (BigEtaleOver.toScheme B S hS).map ((SmallEtale.inclusion B S hS).map (a i)) = _
+    show (BigEtaleOver.toScheme B S hS).map ((SmallEtale.inclusion B S hS).map (a i)) = _
     rw [ha i]
     exact hfm i
   refine ⟨O.I₀, W, a, fun i => i.down, ?_, ?_⟩
@@ -292,7 +282,7 @@ public theorem smallEtaleZariski_openCoverData (B : BigEtaleSite.{u}) (S : Schem
     exact O.mem_grothendieckTopology
   · intro i y
     have hmap : F.map (a i) y = O.f i y := by
-      change (BigEtaleOver.toScheme B S hS).map ((SmallEtale.inclusion B S hS).map (a i)) y = _
+      show (BigEtaleOver.toScheme B S hS).map ((SmallEtale.inclusion B S hS).map (a i)) y = _
       rw [ha i]
       exact congrArg (fun g => g y) (hfm i)
     rw [hmap]
@@ -311,14 +301,14 @@ public theorem smallEtaleProperty_closedUnderCospans (B : BigEtaleSite.{u}) (S :
     intro X Y Z f g hf hg
     change Etale (B.inclusion.map f) at hf
     change Etale (B.inclusion.map g) at hg
-    change Etale (B.inclusion.map (f ≫ g))
+    show Etale (B.inclusion.map (f ≫ g))
     rw [Functor.map_comp]
     infer_instance⟩
   have : P.IsStableUnderBaseChange := ⟨by
     intro X Y Y' Z f g f' g' h hg
     change Etale (B.inclusion.map g) at hg
     have h' := Functor.map_isPullback B.inclusion h
-    change Etale (B.inclusion.map g')
+    show Etale (B.inclusion.map g')
     exact (MorphismProperty.IsStableUnderBaseChange.of_isPullback h') hg⟩
   have : P.HasOfPostcompProperty P := ⟨by
     intro X Y Z f g hg hfg
@@ -326,7 +316,7 @@ public theorem smallEtaleProperty_closedUnderCospans (B : BigEtaleSite.{u}) (S :
     change Etale (B.inclusion.map (f ≫ g)) at hfg
     rw [Functor.map_comp] at hfg
     exact Etale.of_comp (B.inclusion.map f) (B.inclusion.map g)⟩
-  change (P.overObj (X := B.obj S hS)).IsClosedUnderLimitsOfShape Limits.WalkingCospan
+  show (P.overObj (X := B.obj S hS)).IsClosedUnderLimitsOfShape Limits.WalkingCospan
   infer_instance
 
 /-! ### The sheaf condition for locally constant maps -/

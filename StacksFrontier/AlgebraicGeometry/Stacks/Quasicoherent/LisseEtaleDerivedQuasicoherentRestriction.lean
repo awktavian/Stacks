@@ -58,7 +58,7 @@ theorem isZero_restrictModuleToSmallEtale_of_isIso_sheafifiedRestrictComparison
       (ringStructureSheafCore B S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids
         (etaleTopology B) (etaleTopology_le_topology B)).obj)
     {x y : 𝒳.val.val.obj} (φ : x ⟶ y)
-    (hMx : Presheaf.IsSheaf (SmallEtale.topology E (𝒳.val.val.p.obj x).left.obj
+    (hMx : Presheaf.IsSheaf (SmallEtale.topology E (𝒳.val.val.p.obj x).left.1
         (contains_base B E h S hS 𝒳.val.val.p x))
       (restrictModuleToSmallEtale B E h S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids x
         (etaleTopology B) (etaleTopology_le_topology B) F).presheaf)
@@ -75,14 +75,14 @@ theorem isZero_restrictModuleToSmallEtale_of_isIso_sheafifiedRestrictComparison
       (smallEtaleStructureComparison B E h S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids φ
         (etaleTopology B) (etaleTopology_le_topology B))).isLeftAdjoint
   have : (PresheafOfModules.sheafification.{u} (𝟙 (SmallEtale.structureSheaf E
-      (𝒳.val.val.p.obj x).left.obj (contains_base B E h S hS 𝒳.val.val.p x)).obj)).IsLeftAdjoint :=
+      (𝒳.val.val.p.obj x).left.1 (contains_base B E h S hS 𝒳.val.val.p x)).obj)).IsLeftAdjoint :=
     (PresheafOfModules.sheafificationAdjunction.{u} (𝟙 (SmallEtale.structureSheaf E
-      (𝒳.val.val.p.obj x).left.obj (contains_base B E h S hS 𝒳.val.val.p x)).obj)).isLeftAdjoint
+      (𝒳.val.val.p.obj x).left.1 (contains_base B E h S hS 𝒳.val.val.p x)).obj)).isLeftAdjoint
   have h1 := Functor.map_isZero (PresheafOfModules.pullback.{u}
       (smallEtaleStructureComparison B E h S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids φ
         (etaleTopology B) (etaleTopology_le_topology B))) hy
   have h2 := Functor.map_isZero (PresheafOfModules.sheafification.{u} (𝟙 (SmallEtale.structureSheaf
-      E (𝒳.val.val.p.obj x).left.obj (contains_base B E h S hS 𝒳.val.val.p x)).obj)) h1
+      E (𝒳.val.val.p.obj x).left.1 (contains_base B E h S hS 𝒳.val.val.p x)).obj)) h1
   exact Functor.map_isZero (SheafOfModules.forget _)
     (h2.of_iso (@asIso _ _ _ _ _ hiso).symm)
 
@@ -124,7 +124,7 @@ theorem isParasitic_of_subsingleton_smoothObject_of_sheafFlatBaseChange
       (0 : F.presheaf.obj (op z) ⟶ F.presheaf.obj (op z)) := by
     refine hsep.ext fun {Y} {f} hf => ?_
     cases hf
-    change (𝟙 (F.presheaf.obj (op z))) ≫ F.presheaf.map α.op
+    show (𝟙 (F.presheaf.obj (op z))) ≫ F.presheaf.map α.op
         = (0 : F.presheaf.obj (op z) ⟶ F.presheaf.obj (op z)) ≫ F.presheaf.map α.op
     rw [hzt'.eq_zero_of_tgt (F.presheaf.map α.op), comp_zero, comp_zero]
   exact AddCommGrpCat.subsingleton_of_isZero ((IsZero.iff_id_eq_zero _).2 hid)
@@ -141,6 +141,11 @@ theorem isParasitic_iff_isZero_lisseRestriction (F : SheafOfModules.{u} (lisseAm
       fun x hx => hvan (op ⟨x, hx⟩)⟩
 
 end Parasitic
+
+-- the abelian structure of the library on sheaves of modules whose sections contain the site
+-- would be met first by instance search here, with a universe constraint it cannot solve
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 /-- The category `Mod(𝒪_{𝒳_{lisse,étale}})` of sheaves of modules on the lisse-étale site. -/
 abbrev lisseModules :=

@@ -76,7 +76,6 @@ theorem subsingleton_preimage_scalarExtensionFst {x : X} (hx : IsClosed ({x} : S
   exact congrArg Subtype.val (e.symm.injective (Subsingleton.elim (e.symm ⟨a, ha⟩)
     (e.symm ⟨b, hb⟩)))
 
-omit [IsAlgClosed k] [LocallyOfFiniteType g] in
 /-- **The projection `X_{k'} ⟶ X` is surjective.** -/
 theorem surjective_scalarExtensionFst : Surjective (scalarExtensionFst k k' g) := by
   have : Surjective (Spec.map (CommRingCat.ofHom (algebraMap k k'))) :=
@@ -101,28 +100,27 @@ theorem isClosed_singleton_of_scalarExtensionFst_eq {x : X} (hx : IsClosed ({x} 
 
 /-- **The closed point of `X_{k'}` over a closed point of `X`.** -/
 def scalarExtensionClosedPoint (x : closedPoints X) : closedPoints (scalarExtension k k' g) :=
-  ⟨(existsUnique_scalarExtensionFst_eq g k' x.property).choose,
-    isClosed_singleton_of_scalarExtensionFst_eq g k' x.property
-      (existsUnique_scalarExtensionFst_eq g k' x.property).choose_spec.1⟩
+  ⟨(existsUnique_scalarExtensionFst_eq g k' x.2).choose,
+    isClosed_singleton_of_scalarExtensionFst_eq g k' x.2
+      (existsUnique_scalarExtensionFst_eq g k' x.2).choose_spec.1⟩
 
 /-- The closed point of `X_{k'}` over a closed point `x` of `X` lies over `x`. -/
 @[simp]
 theorem scalarExtensionFst_scalarExtensionClosedPoint (x : closedPoints X) :
-    (scalarExtensionFst k k' g).base (scalarExtensionClosedPoint g k' x).val = x.val :=
-  (existsUnique_scalarExtensionFst_eq g k' x.property).choose_spec.1
+    (scalarExtensionFst k k' g).base (scalarExtensionClosedPoint g k' x).1 = x.1 :=
+  (existsUnique_scalarExtensionFst_eq g k' x.2).choose_spec.1
 
 /-- A point of `X_{k'}` over a closed point `x` of `X` is the closed point over `x`. -/
 theorem eq_scalarExtensionClosedPoint (x : closedPoints X) {y : scalarExtension k k' g}
-    (hy : (scalarExtensionFst k k' g).base y =
-        x.val) : y = (scalarExtensionClosedPoint g k' x).val :=
-  (existsUnique_scalarExtensionFst_eq g k' x.property).choose_spec.2 y hy
+    (hy : (scalarExtensionFst k k' g).base y = x.1) : y = (scalarExtensionClosedPoint g k' x).1 :=
+  (existsUnique_scalarExtensionFst_eq g k' x.2).choose_spec.2 y hy
 
 /-- Distinct closed points of `X` have distinct closed points of `X_{k'}` over them. -/
 theorem injective_scalarExtensionClosedPoint :
     Function.Injective (scalarExtensionClosedPoint g k') := fun x y hxy =>
   Subtype.ext ((scalarExtensionFst_scalarExtensionClosedPoint g k' x).symm.trans
     ((congrArg (fun z : closedPoints (scalarExtension k k' g) =>
-      (scalarExtensionFst k k' g).base z.val) hxy).trans
+      (scalarExtensionFst k k' g).base z.1) hxy).trans
         (scalarExtensionFst_scalarExtensionClosedPoint g k' y)))
 
 end Stacks.EtaleCohomology

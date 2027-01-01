@@ -380,7 +380,7 @@ open scoped TensorProduct in
 /-- `sqCoreNatMap A B p` sends `b ⊗ a` to `b * algebraMap A B a`. -/
 @[simp]
 lemma sqCoreNatMap_tmul (A B : Type*) [CommRing A] [CommRing B] [Algebra A B] (p : Submodule A A)
-    (b : B) (a : ↥p) : sqCoreNatMap A B p (b ⊗ₜ a) = b * algebraMap A B a.val := by
+    (b : B) (a : ↥p) : sqCoreNatMap A B p (b ⊗ₜ a) = b * algebraMap A B a.1 := by
   simp [sqCoreNatMap, TensorProduct.AlgebraTensorModule.rid_tmul, Algebra.smul_def, mul_comm]
 
 open scoped TensorProduct in

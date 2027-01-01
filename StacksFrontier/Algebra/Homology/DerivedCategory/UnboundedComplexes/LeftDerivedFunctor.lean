@@ -356,7 +356,8 @@ private theorem solution
       (HomotopyCategory.quasiIso A (ComplexShape.up ℤ)) := by
   have := isLeftDerivabilityStructure_cellularLocalizerMorphism P
     (hasLeftResolutions_cellularLocalizerMorphism P hsum hP)
-  exact (derives_cellularLocalizerMorphism F P hsum hP hFP).hasPointwiseLeftDerivedFunctor
+  exact hasPointwiseLeftDerivedFunctor_of_derives _ _
+    (derives_cellularLocalizerMorphism F P hsum hP hFP)
 
 /-- The left derived functor of Stacks 0794 is absolute. The `P`-cellular objects of `K(A)`
 resolve every object and `F` inverts the quasi-isomorphisms between them, so this is the

@@ -52,17 +52,17 @@ variable (B : BigZariskiSite.{u}) {S T : B.Schemes} (f : T ⟶ S)
 /-- Base change on the small Zariski site sends an object to the inverse image
 of its open subset under the underlying continuous map. -/
 public theorem smallZariskiToOpens_baseChange_obj
-    (X : SmallZariski B S.obj S.property) :
-    (smallZariskiToOpens B T.obj T.property).obj
+    (X : SmallZariski B S.1 S.property) :
+    (smallZariskiToOpens B T.1 T.property).obj
         ((smallZariskiBaseChange B f).obj X) =
       (Opens.map (B.inclusion.map f).base).obj
-        ((smallZariskiToOpens B S.obj S.property).obj X) := by
+        ((smallZariskiToOpens B S.1 S.property).obj X) := by
   let e := smallZariskiBaseChangeIso B f
   let j := (smallSiteInSchemesOver B S).obj X |>.hom
   let Yover := (Over.pullback (B.inclusion.map f)).obj
     ((smallSiteInSchemesOver B S).obj X)
   have : IsOpenImmersion j := by
-    change IsOpenImmersion (B.inclusion.map X.obj.hom)
+    show IsOpenImmersion (B.inclusion.map X.obj.hom)
     exact X.property
   have htri :
       (e.hom.app X).left ≫ Yover.hom =
@@ -70,11 +70,11 @@ public theorem smallZariskiToOpens_baseChange_obj
     (e.hom.app X).w
   have : IsIso (e.hom.app X) := (e.app X).isIso_hom
   have : IsIso (e.hom.app X).left :=
-    (Over.forget T.obj).map_isIso (e.hom.app X)
-  change (B.inclusion.map
+    (Over.forget T.1).map_isIso (e.hom.app X)
+  show (B.inclusion.map
       ((smallZariskiBaseChange B f).obj X).obj.hom).opensRange = _
   apply Opens.ext
-  change Set.range (B.inclusion.map
+  show Set.range (B.inclusion.map
       ((smallZariskiBaseChange B f).obj X).obj.hom) = _
   have hsurj : Function.Surjective (e.hom.app X).left := by
     have : IsIso ((e.hom.app X).left.base) :=
@@ -83,8 +83,9 @@ public theorem smallZariskiToOpens_baseChange_obj
   calc
     _ = Set.range ((e.hom.app X).left ≫ Yover.hom) := by
       rw [htri]
+      rfl
     _ = Set.range Yover.hom := by
-      change Set.range (Yover.hom ∘ (e.hom.app X).left) = _
+      show Set.range (Yover.hom ∘ (e.hom.app X).left) = _
       rw [Set.range_comp, Set.range_eq_univ.mpr hsurj, Set.image_univ]
     _ = (B.inclusion.map f) ⁻¹ᵁ j.opensRange := by
       simpa only [Yover, Over.pullback_obj_hom, Over.pullback_obj_left] using
@@ -96,8 +97,8 @@ public theorem smallZariskiToOpens_baseChange_obj
 the lattices of open subsets. -/
 public theorem smallZariskiToOpens_baseChange_eq :
     smallZariskiBaseChange B f ⋙
-        smallZariskiToOpens B T.obj T.property =
-      smallZariskiToOpens B S.obj S.property ⋙
+        smallZariskiToOpens B T.1 T.property =
+      smallZariskiToOpens B S.1 S.property ⋙
         Opens.map (B.inclusion.map f).base :=
   CategoryTheory.Functor.ext (smallZariskiToOpens_baseChange_obj B f)
     (fun _ _ _ => Subsingleton.elim _ _)
@@ -105,25 +106,25 @@ public theorem smallZariskiToOpens_baseChange_eq :
 /-- Under the identification of sheaves on the small Zariski site with sheaves on opens, the
 direct image along small-site base change is the direct image along the map of opens. -/
 public noncomputable def smallSitePushforwardAdjointIso :
-    (smallZariskiSheafEquiv B T.obj T.property).inverse ⋙
+    (smallZariskiSheafEquiv B T.1 T.property).inverse ⋙
         (smallZariskiBaseChange B f).sheafPushforwardContinuous
           (Type (u + 1))
-          (SmallZariski.topology B S.obj S.property)
-          (SmallZariski.topology B T.obj T.property) ≅
+          (SmallZariski.topology B S.1 S.property)
+          (SmallZariski.topology B T.1 T.property) ≅
       (Opens.map (B.inclusion.map f).base).sheafPushforwardContinuous (Type (u + 1))
           (Opens.grothendieckTopology
             ((B.inclusion.obj S).toPresheafedSpace : TopCat))
           (Opens.grothendieckTopology
             ((B.inclusion.obj T).toPresheafedSpace : TopCat)) ⋙
-        (smallZariskiSheafEquiv B S.obj S.property).inverse := by
-  let uS := smallZariskiToOpens B S.obj S.property
-  let uT := smallZariskiToOpens B T.obj T.property
+        (smallZariskiSheafEquiv B S.1 S.property).inverse := by
+  let uS := smallZariskiToOpens B S.1 S.property
+  let uT := smallZariskiToOpens B T.1 T.property
   let F := smallZariskiBaseChange B f
   let g := Opens.map (B.inclusion.map f).base
-  let JS := SmallZariski.topology B S.obj S.property
-  let JT := SmallZariski.topology B T.obj T.property
-  let KS := Opens.grothendieckTopology S.obj.carrier
-  let KT := Opens.grothendieckTopology T.obj.carrier
+  let JS := SmallZariski.topology B S.1 S.property
+  let JT := SmallZariski.topology B T.1 T.property
+  let KS := Opens.grothendieckTopology S.1.carrier
+  let KT := Opens.grothendieckTopology T.1.carrier
   have : F.IsContinuous JS JT :=
     (smallZariskiBaseChange_isMorphismOfSites B f).toIsContinuous
   have : g.IsContinuous KS KT :=
@@ -144,20 +145,20 @@ public noncomputable def smallSitePushforwardAdjointIso :
 of sheaves on the underlying topological spaces. -/
 @[stacks 0211 "usual_small_functors"]
 public noncomputable def smallZariskiPullbackIso :
-    (smallZariskiSheafEquiv B S.obj S.property).functor ⋙
+    (smallZariskiSheafEquiv B S.1 S.property).functor ⋙
       (Opens.map (B.inclusion.map f).base).sheafPullback (Type (u + 1))
         (Opens.grothendieckTopology ((B.inclusion.obj S).toPresheafedSpace : TopCat))
         (Opens.grothendieckTopology ((B.inclusion.obj T).toPresheafedSpace : TopCat)) ≅
       (smallZariskiBaseChange B f).sheafPullback (Type (u + 1))
-      (SmallZariski.topology B S.obj S.property)
-      (SmallZariski.topology B T.obj T.property) ⋙
-      (smallZariskiSheafEquiv B T.obj T.property).functor := by
-  let eS := smallZariskiSheafEquiv B S.obj S.property
-  let eT := smallZariskiSheafEquiv B T.obj T.property
+      (SmallZariski.topology B S.1 S.property)
+      (SmallZariski.topology B T.1 T.property) ⋙
+      (smallZariskiSheafEquiv B T.1 T.property).functor := by
+  let eS := smallZariskiSheafEquiv B S.1 S.property
+  let eT := smallZariskiSheafEquiv B T.1 T.property
   let g := Opens.map (B.inclusion.map f).base
   let F := smallZariskiBaseChange B f
-  let JS := SmallZariski.topology B S.obj S.property
-  let JT := SmallZariski.topology B T.obj T.property
+  let JS := SmallZariski.topology B S.1 S.property
+  let JT := SmallZariski.topology B T.1 T.property
   let KS := Opens.grothendieckTopology
     ((B.inclusion.obj S).toPresheafedSpace : TopCat)
   let KT := Opens.grothendieckTopology
@@ -175,17 +176,17 @@ public noncomputable def smallZariskiPullbackIso :
 of sheaves on the underlying topological spaces. -/
 @[stacks 0211 "usual_small_functors"]
 public noncomputable def smallZariskiPushforwardIso :
-    (smallZariskiSheafEquiv B T.obj T.property).functor ⋙
+    (smallZariskiSheafEquiv B T.1 T.property).functor ⋙
       (Opens.map (B.inclusion.map f).base).sheafPushforwardContinuous (Type (u + 1))
         (Opens.grothendieckTopology ((B.inclusion.obj S).toPresheafedSpace : TopCat))
         (Opens.grothendieckTopology ((B.inclusion.obj T).toPresheafedSpace : TopCat)) ≅
       (smallZariskiBaseChange B f).sheafPushforwardContinuous
       (Type (u + 1))
-      (SmallZariski.topology B S.obj S.property)
-      (SmallZariski.topology B T.obj T.property) ⋙
-      (smallZariskiSheafEquiv B S.obj S.property).functor := by
-  let eS := smallZariskiSheafEquiv B S.obj S.property
-  let eT := smallZariskiSheafEquiv B T.obj T.property
+      (SmallZariski.topology B S.1 S.property)
+      (SmallZariski.topology B T.1 T.property) ⋙
+      (smallZariskiSheafEquiv B S.1 S.property).functor := by
+  let eS := smallZariskiSheafEquiv B S.1 S.property
+  let eT := smallZariskiSheafEquiv B T.1 T.property
   let g := (Opens.map (B.inclusion.map f).base).sheafPushforwardContinuous
     (Type (u + 1))
     (Opens.grothendieckTopology
@@ -194,8 +195,8 @@ public noncomputable def smallZariskiPushforwardIso :
       ((B.inclusion.obj T).toPresheafedSpace : TopCat))
   let p := (smallZariskiBaseChange B f).sheafPushforwardContinuous
     (Type (u + 1))
-    (SmallZariski.topology B S.obj S.property)
-    (SmallZariski.topology B T.obj T.property)
+    (SmallZariski.topology B S.1 S.property)
+    (SmallZariski.topology B T.1 T.property)
   exact
     (Functor.rightUnitor (eT.functor ⋙ g)).symm ≪≫
       Functor.isoWhiskerLeft (eT.functor ⋙ g) eS.counitIso.symm ≪≫

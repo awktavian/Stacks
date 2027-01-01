@@ -138,7 +138,7 @@ variable {A : Type u} {σ : Type w} [CommRing A] [SetLike σ A] [AddSubgroupClas
   (𝒜 : ℕ → σ) [GradedRing 𝒜]
 
 /-- The degree-zero part of the graded ring contains the image of its own structure map. -/
-private theorem algebraMap_gradeZero_mem (r : 𝒜 0) : algebraMap (𝒜 0) A r ∈ 𝒜 0 := r.property
+private theorem algebraMap_gradeZero_mem (r : 𝒜 0) : algebraMap (𝒜 0) A r ∈ 𝒜 0 := r.2
 
 /-- **The degree-zero part of the `t`-th twisted localization at a homogeneous element of positive
 degree is a finite module over the degree-zero localization of the ring** when the ring is a
@@ -168,15 +168,15 @@ public theorem finite_twistLocalization [Algebra.FiniteType (𝒜 0) A] {d : ℕ
       exact hy' ▸ deg0frac_mem_MLoc 𝒜' ℳ' f d n x hx
   let ε := (HomogeneousLocalization.Away.toSubmodulesEquiv 𝒜 h0 f).symm
   have hsmul (r : SLoc 𝒜' f) (z : MLocAll f (M := A)) : r • z = (ε r) • z := by
-    change r.val • z = (ε r).val • z
+    show r.val • z = (ε r).val • z
     rw [← HomogeneousLocalization.Away.val_toSubmodulesEquiv 𝒜 h0 f (ε r),
       (HomogeneousLocalization.Away.toSubmodulesEquiv 𝒜 h0 f).apply_symm_apply r]
   exact Module.Finite.of_addEquiv ε.toRingHom
-    { toFun := fun x => ⟨x.val, (hmem x.val).mp x.property⟩
-      invFun := fun x => ⟨x.val, (hmem x.val).mpr x.property⟩
+    { toFun := fun x => ⟨x.1, (hmem x.1).mp x.2⟩
+      invFun := fun x => ⟨x.1, (hmem x.1).mpr x.2⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl
-      map_add' := fun _ _ => rfl } (fun r x => Subtype.ext (hsmul r x.val))
+      map_add' := fun _ _ => rfl } (fun r x => Subtype.ext (hsmul r x.1))
     (moduleLocalization_away_finite 𝒜' ℳ' f d hf' hd)
 
 /-- **The sections of the `t`-th twisting sheaf over a standard open at a homogeneous element of

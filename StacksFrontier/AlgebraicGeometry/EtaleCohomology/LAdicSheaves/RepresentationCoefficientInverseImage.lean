@@ -34,16 +34,16 @@ universe u
 
 namespace Stacks.EtaleCohomology
 
-variable (B : BigEtaleSite.{u}) {X Y : B.Scheme} (f : Y ⟶ X) [ConnectedSpace X.obj]
-  [ConnectedSpace Y.obj] {ℓ : ℕ} [Fact ℓ.Prime] {r : ℕ}
+variable (B : BigEtaleSite.{u}) {X Y : B.Scheme} (f : Y ⟶ X) [ConnectedSpace X.1]
+  [ConnectedSpace Y.1] {ℓ : ℕ} [Fact ℓ.Prime] {r : ℕ}
   [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
       (SmallEtale.topology B S.obj S.property)
       (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [IsNoetherian X.obj] [IsNoetherian Y.obj]
-  (y : GeometricPoint Y.obj)
-  (ρ : EtaleFundamentalGroup X.obj (y.map f.hom) →* GL (Fin r) ℤ_[ℓ]) (hρ : Continuous ρ)
+  [IsNoetherian X.1] [IsNoetherian Y.1]
+  (y : GeometricPoint Y.1)
+  (ρ : EtaleFundamentalGroup X.1 (y.map f.hom) →* GL (Fin r) ℤ_[ℓ]) (hρ : Continuous ρ)
   {O : Type} [CommRing O] [Algebra ℤ_[ℓ] O] (μ : O →+* Matrix (Fin r) (Fin r) ℤ_[ℓ])
   (hμ : ∀ o g, μ o * (ρ g).val = (ρ g).val * μ o)
 
@@ -54,12 +54,11 @@ isomorphism of `O`-sheaves from the inverse image of the `O`-sheaf of `ρ` to th
 `ρ ∘ f_*`. -/
 public theorem representationLAdicSheafInverseImageIso_hom_act (o : O) :
     (representationLAdicSheafInverseImageIso B f y ρ hρ).hom ≫
-        ((representationCoefficientSheaf B Y y
+        (representationCoefficientSheaf B Y y
           (ρ.comp (etaleFundamentalGroupMap f.hom y).toMonoidHom)
-          (hρ.comp (etaleFundamentalGroupMap f.hom y).continuous) μ
-          (fun o _ => hμ o _)).act o).asHom =
-      ((LAdicSheaf.CoefficientSheaf.inverseImage f
-          (representationCoefficientSheaf B X (y.map f.hom) ρ hρ μ hμ)).act o).asHom ≫
+          (hρ.comp (etaleFundamentalGroupMap f.hom y).continuous) μ (fun o _ => hμ o _)).act o =
+      (LAdicSheaf.CoefficientSheaf.inverseImage f
+          (representationCoefficientSheaf B X (y.map f.hom) ρ hρ μ hμ)).act o ≫
         (representationLAdicSheafInverseImageIso B f y ρ hρ).hom :=
   representationLAdicSheafInverseImageHom_naturality B f y _ ρ hρ hρ (μ o) (hμ o)
 
@@ -68,11 +67,11 @@ omit [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
       (SmallEtale.topology B S.obj S.property)
       (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [AlgebraicGeometry.IsNoetherian X.obj] [AlgebraicGeometry.IsNoetherian Y.obj] in
+  [AlgebraicGeometry.IsNoetherian X.1] [AlgebraicGeometry.IsNoetherian Y.1] in
 /-- Restriction of scalars of representations commutes with composition by the map of
 fundamental groups. -/
 public theorem restrictScalarsRepresentation_comp {d : ℕ} (b : Module.Basis (Fin d) ℤ_[ℓ] O)
-    (σ : EtaleFundamentalGroup X.obj (y.map f.hom) →* GL (Fin r) O) :
+    (σ : EtaleFundamentalGroup X.1 (y.map f.hom) →* GL (Fin r) O) :
     restrictScalarsRepresentation B Y y b (σ.comp (etaleFundamentalGroupMap f.hom y).toMonoidHom) =
       (restrictScalarsRepresentation B X (y.map f.hom) b σ).comp
         (etaleFundamentalGroupMap f.hom y).toMonoidHom :=

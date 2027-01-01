@@ -61,8 +61,7 @@ term is reported as not type-correct under `implicit` transparency, and the next
 equations with `Eq.trans` and `congrArg` never builds a motive, and both proofs below are
 therefore terms, assembled by two generic lemmas at variables.
 
-One more elaboration fact matters.  `AlgebraicGeometry.Space.idealSheafMap` takes its two ambient
-spaces
+One more elaboration fact matters.  `AlgebraicGeometry.Space.idealSheafMap` takes its two ambient spaces
 as **implicit** arguments, inferrable from the two closed subspaces only through a projection —
 `Z : ClosedSubspaces B S hS X.1` — and at the range of a represented closed immersion that
 projection is not a pattern the unifier can solve.  Writing the two ambient spaces out, as
@@ -103,8 +102,7 @@ composites are the image of `ιA` and of `ιA'` followed by one and the same `t`
 the two transports carry `ιA'` to `ιA` under `F` (`hδ`) and `ιT` to `ιT'` (`hτ`).
 
 This is `CategoryTheory.eq_eqToHom_comp_comp_eqToHom_of_mono` of
-`StacksFrontier.AlgebraicGeometry.Spaces.KernelIdealSquareMapDegreeOne` with the two transports
-taken
+`StacksFrontier.AlgebraicGeometry.Spaces.KernelIdealSquareMapDegreeOne` with the two transports taken
 as *data* and composed onto the two sides, rather than written as `CategoryTheory.eqToHom` of two
 object equalities on one side.  That is what makes the conclusion usable inside a naturality
 square, and it is also what keeps the proof a term: no rewrite motive is built over a morphism of
@@ -132,7 +130,7 @@ that last transport against a section of it (`ht`) leaves the square at the othe
 Everything is a variable, so a consumer supplies this as a term with each hypothesis in the
 spelling it has and every position is *assigned* rather than unified; that is the discipline of
 `AlgebraicGeometry.Space.conormalModuleEtaleRestrictionCanonicalIso_hom_comp_of_factorizations`
-and of `Stacks.CategoryTheory.square_transport_aux_of_arrow`. -/
+and of `Stacks.CategoryTheory.square_transport_aux_of_mid`. -/
 theorem square_of_respelled_transports {A P₁ P₂ B₀ B₁ C₀ C₁ Dobj E : C}
     {m : A ⟶ B₁} {α : A ⟶ B₀} {t₁ : B₀ ⟶ B₁} {q₁ : B₁ ⟶ C₁} {q₀ : B₀ ⟶ C₀} {t₂ : C₀ ⟶ C₁}
     {k : C₁ ⟶ Dobj} {d : C₀ ⟶ E} {t₃ : E ⟶ Dobj} {t₃' : Dobj ⟶ E}
@@ -185,9 +183,9 @@ freedom, and why it costs no new argument.  The two object equalities are implic
 irrelevance makes `CategoryTheory.eqToHom` of either depend only on its type. -/
 theorem kernelIdealSquareMap_one_comp_eq_idealSheafMap_of_subspaces
     (i : Y ⟶ X) (i' : Y' ⟶ X') (f : Y ⟶ Y') (g : X ⟶ X') (hsq : i ≫ g = f ≫ i')
-    (Z : ClosedSubspaces B S hS X.obj) (Z' : ClosedSubspaces B S hS X'.obj)
-    (f₂ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
+    (Z : ClosedSubspaces B S hS X.1) (Z' : ClosedSubspaces B S hS X'.1)
+    (f₂ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
     (hsq₂ : subspaceInclusion B S hS X Z ≫ g = f₂ ≫ subspaceInclusion B S hS X' Z')
     (h : kernelIdealSheafZPow B S hS i 1 = definingIdealSheaf B S hS X Z)
     (h' : kernelIdealSheafZPow B S hS i' 1 = definingIdealSheaf B S hS X' Z')

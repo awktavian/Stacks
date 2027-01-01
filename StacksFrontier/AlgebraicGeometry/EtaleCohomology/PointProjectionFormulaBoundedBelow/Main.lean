@@ -56,14 +56,6 @@ needed.
 * [Stacks Project, Tag 0F14](https://stacks.math.columbia.edu/tag/0F14)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance] Stacks.EtaleCohomology.additive_etaleModulesEquivalence
-attribute [local instance] Stacks.EtaleCohomology.additive_etalePointModuleEquivalence
-attribute [local instance] Stacks.EtaleCohomology.isEquivalence_etalePointDerived
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -211,7 +203,7 @@ theorem isIso_projectionFormulaMap_of_isGE_of_isSepClosed {X : Scheme.{u}}
         (fun j => (Lπ ⋙ T).obj (W j)) _ hb
       preservesColimit_of_iso_diagram _ (K₁ := Discrete.functor fun j => (Lπ ⋙ T).obj (W j))
         (K₂ := (Discrete.functor W ⋙ Lπ) ⋙ T) (Discrete.natIso fun _ => Iso.refl _)
-    change PreservesColimit (Discrete.functor W) (Lπ ⋙ T ⋙ etaleRingedDerivedPushforward.{u, 0} ℤ π)
+    show PreservesColimit (Discrete.functor W) (Lπ ⋙ T ⋙ etaleRingedDerivedPushforward.{u, 0} ℤ π)
     infer_instance
   let e := etalePointDerivedEquivalence.{u, 0} ℤ k
   have hM : (e.inverse.obj K).IsGE b :=

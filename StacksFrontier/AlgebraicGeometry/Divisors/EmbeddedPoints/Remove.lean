@@ -164,9 +164,9 @@ theorem exists_greatest_isNowhereDenseCoherentSubobject [IsLocallyNoetherian X]
     obtain ⟨W, hWsub, hWopen, hxW⟩ := mem_interior.mp hx
     obtain ⟨U, hU, hxU, -⟩ :=
       exists_isAffineOpen_mem_and_subset (U := (⊤ : X.Opens)) (x := (x : X)) (by simp)
-    let V : Set U := {z | z.val ∈ SF}
+    let V : Set U := {z | z.1 ∈ SF}
     have hVclosed : IsClosed V := by
-      change IsClosed (Subtype.val ⁻¹' SF)
+      show IsClosed (Subtype.val ⁻¹' SF)
       exact hSFclosed.preimage continuous_subtype_val
     have : IsNoetherianRing Γ(X, U) := IsLocallyNoetherian.component_noetherian ⟨U, hU⟩
     have : NoetherianSpace U := noetherianSpace_of_isAffineOpen U hU
@@ -174,23 +174,23 @@ theorem exists_greatest_isNowhereDenseCoherentSubobject [IsLocallyNoetherian X]
       (noetherianSpace_set_iff _).2 (fun t _ ↦ NoetherianSpace.isCompact (t : Set U))
     have : NoetherianSpace V := NoetherianSpace.of_subset (W := Set.univ) (V := V) (by simp)
     have : QuasiSober V := hVclosed.isClosedEmbedding_subtypeVal.quasiSober
-    let z : V := ⟨⟨(x : X), hxU⟩, x.property⟩
+    let z : V := ⟨⟨(x : X), hxU⟩, x.2⟩
     let Z : Set V := irreducibleComponent z
     have hZ : Z ∈ irreducibleComponents V := irreducibleComponent_mem_irreducibleComponents z
     let y : V := hZ.1.genericPoint
     have hy : IsGenericPoint y Z := hZ.1.isGenericPoint_genericPoint
       (isClosed_of_mem_irreducibleComponents Z hZ)
     let e₀ : V ≃ₜ {q : ↥SF // (q : X) ∈ U} := subtypeCommHomeomorph (U : Set X) SF
-    let e : V → ↥SF := fun q ↦ (e₀ q).val
+    let e : V → ↥SF := fun q ↦ (e₀ q).1
     have he : Topology.IsOpenEmbedding e := by
-      have hUrel : IsOpen {q : ↥SF | (q : X) ∈ U} := U.is_open'.preimage continuous_subtype_val
-      change Topology.IsOpenEmbedding
+      have hUrel : IsOpen {q : ↥SF | (q : X) ∈ U} := U.2.preimage continuous_subtype_val
+      show Topology.IsOpenEmbedding
         ((Subtype.val : {q : ↥SF // (q : X) ∈ U} → ↥SF) ∘ e₀)
       exact hUrel.isOpenEmbedding_subtypeVal.comp e₀.isOpenEmbedding
     have hyW : y ∈ e ⁻¹' W := by
       refine (hy.mem_open_set_iff (hWopen.preimage he.continuous)).2
         ⟨z, mem_irreducibleComponent, ?_⟩
-      change e z ∈ W
+      show e z ∈ W
       have hez : e z = x := Subtype.ext rfl
       rwa [hez]
     have hyK : (e y : X) ∈ SK := hWsub hyW
@@ -231,7 +231,7 @@ theorem supp_cokernel_eq [IsLocallyNoetherian X] (F : X.Modules) [F.IsCoherent] 
     dense_setOf_notMem_supp_of_isNowhereDenseCoherentSubobject hK
   have himage : Subtype.val '' {x : ↥SF | (x : X) ∉ SK} ⊆ SQ := by
     rintro x ⟨y, hy, rfl⟩
-    exact mem_supp_cokernel_of_mem_supp_of_notMem_supp F K y.property hy
+    exact mem_supp_cokernel_of_mem_supp_of_notMem_supp F K y.2 hy
   have hclosure : closure (Subtype.val '' {x : ↥SF | (x : X) ∉ SK}) ⊆ SQ :=
     closure_minimal himage hQclosed
   have hdenseImage : SF ⊆ closure (Subtype.val '' {x : ↥SF | (x : X) ∉ SK}) :=
@@ -378,7 +378,7 @@ theorem exists_denseOpen_cokernel_iso [IsLocallyNoetherian X] (F : X.Modules) [F
   have hRelDense : Dense {x : ↥SF | (x : X) ∉ SK} :=
     dense_setOf_notMem_supp_of_isNowhereDenseCoherentSubobject hK
   let U : X.Opens := ⟨SKᶜ, hSKclosed.isOpen_compl⟩
-  let j : ↥SF → X := fun x ↦ x.val
+  let j : ↥SF → X := fun x ↦ x.1
   have hj : Continuous j := continuous_subtype_val
   have hUdense : Dense (U : Set X) := by
     rw [dense_iff_inter_open]
@@ -389,20 +389,20 @@ theorem exists_denseOpen_cokernel_iso [IsLocallyNoetherian X] (F : X.Modules) [F
         exact ⟨⟨x, hxF⟩, hxW⟩
       obtain ⟨x, hxW, hxnotK⟩ :=
         hRelDense.inter_open_nonempty (j ⁻¹' W) (hW.preimage hj) hne
-      exact ⟨x.val, hxW, hxnotK⟩
+      exact ⟨x.1, hxW, hxnotK⟩
     · obtain ⟨x, hxW⟩ := hWne
       exact ⟨x, hxW, fun hxK ↦ hWF ⟨x, hxW, hKsub hxK⟩⟩
   refine ⟨U, hUdense, by simpa [U, SF, SK] using hRelDense, ?_⟩
   intro V hVU
   let T := AlgebraicGeometry.SheafOfModules.stalkFunctor X.ringCatSheaf
   let f := (SheafOfModules.toSheaf X.ringCatSheaf).map (cokernel.π K.arrow)
-  have hst : ∀ x : V, IsIso ((TopCat.Presheaf.stalkFunctor AddCommGrpCat x.val).map f.hom) := by
+  have hst : ∀ x : V, IsIso ((TopCat.Presheaf.stalkFunctor AddCommGrpCat x.1).map f.hom) := by
     intro x
-    have hπ : IsIso ((T x.val).map (cokernel.π K.arrow)) :=
-      isIso_map_cokernelπ_of_isZero (T x.val) K.arrow
-        (isZero_stalkFunctor_obj_of_notMem_supp _ (hVU x.property))
+    have hπ : IsIso ((T x.1).map (cokernel.π K.arrow)) :=
+      isIso_map_cokernelπ_of_isZero (T x.1) K.arrow
+        (isZero_stalkFunctor_obj_of_notMem_supp _ (hVU x.2))
     exact ((forget₂ (ModuleCat _) AddCommGrpCat).mapIso
-      (@asIso _ _ _ _ ((T x.val).map (cokernel.π K.arrow)) hπ)).isIso_hom
+      (@asIso _ _ _ _ ((T x.1).map (cokernel.π K.arrow)) hπ)).isIso_hom
   have hadd : IsIso (f.hom.app (op V)) :=
     @TopCat.Presheaf.app_isIso_of_stalkFunctor_map_iso AddCommGrpCat.{u} _ _ _ _ _ _ _ _ _ _ _ _ _
       f V hst

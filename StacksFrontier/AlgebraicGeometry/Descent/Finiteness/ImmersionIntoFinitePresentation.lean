@@ -72,7 +72,7 @@ private def finiteTypeApproximationBot (X : Scheme.{u}) [CompactSpace X]
   let D : PUnit.{u + 1}ᵒᵈ ⥤ Scheme.{u} :=
     (Functor.const PUnit.{u + 1}ᵒᵈ).obj ((⊥ : X.Opens) : Scheme.{u})
   let c : Cone D := Cone.mk ((⊥ : X.Opens) : Scheme.{u}) (𝟙 _)
-  have : IsEmpty ((⊥ : X.Opens) : Scheme.{u}) := ⟨fun x => x.property⟩
+  have : IsEmpty ((⊥ : X.Opens) : Scheme.{u}) := ⟨fun x => x.2⟩
   have : ∀ i : PUnit.{u + 1}ᵒᵈ, LocallyOfFiniteType (terminal.from (D.obj i)) := fun _ =>
     inferInstanceAs (LocallyOfFiniteType (terminal.from ((⊥ : X.Opens) : Scheme.{u})))
   have : ∀ i : PUnit.{u + 1}ᵒᵈ, QuasiCompact (terminal.from (D.obj i)) := by
@@ -173,12 +173,12 @@ private theorem exists_finite_affine_open_cover_subordinate {X S : Scheme.{u}} [
   choose U hU hfx using htarget
   have hsource (x : X) : ∃ V : X.Opens, IsAffineOpen V ∧ x ∈ V ∧ V ≤ f ⁻¹ᵁ U x := by
     obtain ⟨_, ⟨V, hV : IsAffineOpen V, rfl⟩, hx, hle⟩ :=
-      X.isBasis_affineOpens.exists_subset_of_mem_open (hfx x) (f ⁻¹ᵁ U x).is_open'
+      X.isBasis_affineOpens.exists_subset_of_mem_open (hfx x) (f ⁻¹ᵁ U x).2
     exact ⟨V, hV, hx, hle⟩
   choose V hV hx hle using hsource
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover (fun x : X => (V x : Set X))
-    (fun x => (V x).is_open') fun x _ => Set.mem_iUnion.mpr ⟨x, hx x⟩
-  refine ⟨s, fun j => U j.val, fun j => V j.val, fun j => ⟨hU j.val, hV j.val, hle j.val⟩, ?_⟩
+    (fun x => (V x).2) fun x _ => Set.mem_iUnion.mpr ⟨x, hx x⟩
+  refine ⟨s, fun j => U j.1, fun j => V j.1, fun j => ⟨hU j.1, hV j.1, hle j.1⟩, ?_⟩
   refine TopologicalSpace.IsOpenCover.mk (SetLike.ext fun x => ?_)
   simp only [TopologicalSpace.Opens.mem_iSup, TopologicalSpace.Opens.mem_top, iff_true]
   obtain ⟨y, hyS, hy⟩ := Set.mem_iUnion₂.mp (hs (Set.mem_univ x))
@@ -246,15 +246,15 @@ theorem exists_finitePresentation_isImmersion {X S : Scheme.{u}} (f : X ⟶ S)
     Scheme.exists_isOpenCover_and_isAffine D c hc V hcover fun j => (hcharts j).2.1
   let hS : S ⟶ integersBase.{u} := terminal.from S ≫ e.hom
   let Vlim (j : t) : X.Opens := c.π.app i ⁻¹ᵁ W j
-  have hVeq (j : t) : Vlim j = V j.val := ((hW j).2).symm
-  have hVlim (j : t) : IsAffineOpen (Vlim j) := hVeq j ▸ (hcharts j.val).2.1
-  have hle (j : t) : Vlim j ≤ f ⁻¹ᵁ U j.val := hVeq j ▸ (hcharts j.val).2.2
-  let fchart (j : t) : (Vlim j : Scheme) ⟶ (U j.val : Scheme) := f.resLE (U j.val) (Vlim j) (hle j)
-  have _ (j : t) : IsAffine (U j.val : Scheme) := (hcharts j.val).1
+  have hVeq (j : t) : Vlim j = V j.1 := ((hW j).2).symm
+  have hVlim (j : t) : IsAffineOpen (Vlim j) := hVeq j ▸ (hcharts j.1).2.1
+  have hle (j : t) : Vlim j ≤ f ⁻¹ᵁ U j.1 := hVeq j ▸ (hcharts j.1).2.2
+  let fchart (j : t) : (Vlim j : Scheme) ⟶ (U j.1 : Scheme) := f.resLE (U j.1) (Vlim j) (hle j)
+  have _ (j : t) : IsAffine (U j.1 : Scheme) := (hcharts j.1).1
   have _ (j : t) : IsAffine (Vlim j : Scheme) := hVlim j
   have _ (j : t) : LocallyOfFiniteType (fchart j) := inferInstanceAs
-    (LocallyOfFiniteType (f.resLE (U j.val) (Vlim j) (hle j)))
-  let R (j : t) := Γ((U j.val : Scheme), ⊤)
+    (LocallyOfFiniteType (f.resLE (U j.1) (Vlim j) (hle j)))
+  let R (j : t) := Γ((U j.1 : Scheme), ⊤)
   let B (j : t) := Γ((Vlim j : Scheme), ⊤)
   let φ (j : t) : R j →+* B j := (fchart j).appTop.hom
   let _ (j : t) : Algebra (R j) (B j) := (φ j).toAlgebra
@@ -282,32 +282,32 @@ theorem exists_finitePresentation_isImmersion {X S : Scheme.{u}} (f : X ⟶ S)
   have hqfst : q ≫ pullback.fst g hS = c.π.app k.left := pullback.lift_fst _ _ _
   have hqf : q ≫ f' = f := pullback.lift_snd _ _ _
   let Wk (j : t) : (D.obj k.left).Opens := D.map k.hom ⁻¹ᵁ W j
-  let Uopen (j : t) : X'.Opens := pullback.fst g hS ⁻¹ᵁ Wk j ⊓ f' ⁻¹ᵁ U j.val
+  let Uopen (j : t) : X'.Opens := pullback.fst g hS ⁻¹ᵁ Wk j ⊓ f' ⁻¹ᵁ U j.1
   have hWlim (j : t) : c.π.app k.left ⁻¹ᵁ Wk j = Vlim j := by
     rw [show Wk j = D.map k.hom ⁻¹ᵁ W j from rfl, ← Scheme.Hom.comp_preimage, c.w]
   have hpreV (j : t) : q ⁻¹ᵁ Uopen j = Vlim j := by
     have h₁ : q ⁻¹ᵁ (pullback.fst g hS ⁻¹ᵁ Wk j) = Vlim j := by
       rw [← Scheme.Hom.comp_preimage, hqfst, hWlim]
-    have h₂ : q ⁻¹ᵁ (f' ⁻¹ᵁ U j.val) = f ⁻¹ᵁ U j.val := by
+    have h₂ : q ⁻¹ᵁ (f' ⁻¹ᵁ U j.1) = f ⁻¹ᵁ U j.1 := by
       rw [← Scheme.Hom.comp_preimage, hqf]
-    rw [show Uopen j = pullback.fst g hS ⁻¹ᵁ Wk j ⊓ f' ⁻¹ᵁ U j.val from rfl,
+    rw [show Uopen j = pullback.fst g hS ⁻¹ᵁ Wk j ⊓ f' ⁻¹ᵁ U j.1 from rfl,
       Scheme.Hom.preimage_inf, h₁, h₂]
     exact inf_eq_left.mpr (hle j)
   let wι (j : t) : (Wk j : Scheme) ⟶ D.obj k.left := (opensDiagramι D i (W j)).app k
-  let uι (j : t) : (U j.val : Scheme) ⟶ S := (U j.val).ι
+  let uι (j : t) : (U j.1 : Scheme) ⟶ S := (U j.1).ι
   let wToZ (j : t) : (Wk j : Scheme) ⟶ integersBase.{u} := wι j ≫ g
-  let uToZ (j : t) : (U j.val : Scheme) ⟶ integersBase.{u} := uι j ≫ hS
+  let uToZ (j : t) : (U j.1 : Scheme) ⟶ integersBase.{u} := uι j ≫ hS
   let Tj (j : t) := pullback (wToZ j) (uToZ j)
   have _ (j : t) : IsOpenImmersion (wι j) :=
     inferInstanceAs (IsOpenImmersion ((opensDiagramι D i (W j)).app k))
-  have _ (j : t) : IsOpenImmersion (uι j) := inferInstanceAs (IsOpenImmersion (U j.val).ι)
+  have _ (j : t) : IsOpenImmersion (uι j) := inferInstanceAs (IsOpenImmersion (U j.1).ι)
   let tmap (j : t) : Tj j ⟶ X' :=
     pullback.map (wToZ j) (uToZ j) g hS (wι j) (uι j) (𝟙 _) (by simp [wToZ]) (by simp [uToZ])
   have htmapRange (j : t) : (tmap j).opensRange = Uopen j := by
     have hWrange : Set.range (wι j) = (Wk j : Set (D.obj k.left)) := Scheme.Opens.range_ι _
-    have hUrange : Set.range (uι j) = (U j.val : Set S) := Scheme.Opens.range_ι _
+    have hUrange : Set.range (uι j) = (U j.1 : Set S) := Scheme.Opens.range_ι _
     refine TopologicalSpace.Opens.ext ?_
-    change Set.range (tmap j).base = _
+    show Set.range (tmap j).base = _
     rw [show tmap j = pullback.map (wToZ j) (uToZ j) g hS (wι j) (uι j) (𝟙 _)
         (by simp [wToZ]) (by simp [uToZ]) from rfl, Scheme.Pullback.range_map, hWrange, hUrange]
     rfl
@@ -320,11 +320,11 @@ theorem exists_finitePresentation_isImmersion {X S : Scheme.{u}} (f : X ⟶ S)
       simpa only [Scheme.Hom.comp_apply] using
         congrArg (fun z : X ⟶ D.obj i => z x) (c.w k.hom)
     refine ⟨j, ⟨?_, ?_⟩⟩
-    · change (pullback.fst g hS).base (q x) ∈ Wk j
+    · show (pullback.fst g hS).base (q x) ∈ Wk j
       rw [← Scheme.Hom.comp_apply, hqfst]
-      change (D.map k.hom).base ((c.π.app k.left).base x) ∈ W j
+      show (D.map k.hom).base ((c.π.app k.left).base x) ∈ W j
       exact hpoint ▸ hxj
-    · change f'.base (q x) ∈ U j.val
+    · show f'.base (q x) ∈ U j.1
       rw [← Scheme.Hom.comp_apply, hqf]
       exact hle j (show x ∈ Vlim j from hxj)
   have hclosed (j : t) : IsClosedImmersion (q.resLE (Uopen j) (q ⁻¹ᵁ Uopen j) le_rfl) := by
@@ -333,11 +333,11 @@ theorem exists_finitePresentation_isImmersion {X S : Scheme.{u}} (f : X ⟶ S)
         (by simp [wToZ]) (by simp [uToZ])))
     let a : (Vlim j : Scheme) ⟶ (Wk j : Scheme) :=
       (c.π.app k.left).resLE (Wk j) (Vlim j) (hWlim j).ge
-    let b : (Vlim j : Scheme) ⟶ (U j.val : Scheme) := fchart j
+    let b : (Vlim j : Scheme) ⟶ (U j.1 : Scheme) := fchart j
     have ha : a ≫ wι j = (Vlim j).ι ≫ c.π.app k.left := Scheme.Hom.resLE_comp_ι _ _
     have hb : b ≫ uι j = (Vlim j).ι ≫ f := Scheme.Hom.resLE_comp_ι _ _
     have hab : a ≫ wToZ j = b ≫ uToZ j := by
-      change a ≫ wι j ≫ g = b ≫ uι j ≫ hS
+      show a ≫ wι j ≫ g = b ≫ uι j ≫ hS
       rw [reassoc_of% ha, reassoc_of% hb, hbase]
     let ℓ : (Vlim j : Scheme) ⟶ Tj j := pullback.lift a b hab
     have _ : IsAffine (Wk j : Scheme) := (hW j).1.preimage (D.map k.hom)
@@ -347,11 +347,11 @@ theorem exists_finitePresentation_isImmersion {X S : Scheme.{u}} (f : X ⟶ S)
     let ψ : Γ(Tj j, ⊤) →ₐ[R j] Γ((Vlim j : Scheme), ⊤) :=
       { toRingHom := ℓ.appTop.hom
         commutes' := fun r => by
-          change (ℓ ≫ pullback.snd (wToZ j) (uToZ j)).appTop.hom r = φ j r
+          show (ℓ ≫ pullback.snd (wToZ j) (uToZ j)).appTop.hom r = φ j r
           rw [pullback.lift_snd] }
     have hgen (a' : Fin (n j)) : ∃ z : Γ(Tj j, ⊤), ψ z = (P j).val a' := by
       refine ⟨(pullback.fst (wToZ j) (uToZ j)).appTop.hom (tgen ⟨j, a'⟩), ?_⟩
-      change (ℓ ≫ pullback.fst (wToZ j) (uToZ j)).appTop.hom (tgen ⟨j, a'⟩) = _
+      show (ℓ ≫ pullback.fst (wToZ j) (uToZ j)).appTop.hom (tgen ⟨j, a'⟩) = _
       rw [pullback.lift_fst]
       exact (htgen ⟨j, a'⟩).symm
     have hℓ : IsClosedImmersion ℓ :=

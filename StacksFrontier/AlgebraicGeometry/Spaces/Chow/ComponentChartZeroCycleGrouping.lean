@@ -100,7 +100,7 @@ theorem natCast_length_quotient_span_sup_eq_finsum_minimalPrimes_of_isReduced
     (hfinite : Module.length R (R ⧸ (Ideal.span {b} ⊔ I)) ≠ ⊤) :
     ((Module.length R (R ⧸ (Ideal.span {b} ⊔ I))).toNat : ℤ) =
       ∑ᶠ q : {q : PrimeSpectrum R // q.asIdeal ∈ I.minimalPrimes},
-        ((Module.length R (R ⧸ (Ideal.span {b} ⊔ q.val.asIdeal))).toNat : ℤ) := by
+        ((Module.length R (R ⧸ (Ideal.span {b} ⊔ q.1.asIdeal))).toNat : ℤ) := by
   classical
   have _ : Nontrivial (R ⧸ I) := Ideal.Quotient.nontrivial_iff.mpr hItop
   have _ : IsLocalRing (R ⧸ I) :=
@@ -120,20 +120,20 @@ theorem natCast_length_quotient_span_sup_eq_finsum_minimalPrimes_of_isReduced
     (Ideal.Quotient.mk I b) hb hdim (by rwa [← hbot])]
   refine finsum_eq_of_bijective
     (fun p : {p : PrimeSpectrum (R ⧸ I) // p.asIdeal ∈ minimalPrimes (R ⧸ I)} =>
-      (⟨PrimeSpectrum.comap (Ideal.Quotient.mk I) p.val, by
+      (⟨PrimeSpectrum.comap (Ideal.Quotient.mk I) p.1, by
         rw [Ideal.minimalPrimes_eq_comap]
-        exact ⟨p.val.asIdeal, p.property, rfl⟩⟩ :
+        exact ⟨p.1.asIdeal, p.2, rfl⟩⟩ :
         {q : PrimeSpectrum R // q.asIdeal ∈ I.minimalPrimes}))
     ⟨fun p p' h => Subtype.ext (PrimeSpectrum.comap_injective_of_surjective _
       Ideal.Quotient.mk_surjective (congrArg Subtype.val h)), fun q => ?_⟩ ?_
-  · obtain ⟨p, hp, hpq⟩ := (Ideal.minimalPrimes_eq_comap (I := I)).le q.property
+  · obtain ⟨p, hp, hpq⟩ := (Ideal.minimalPrimes_eq_comap (I := I)).le q.2
     exact ⟨⟨⟨p, hp.1.1⟩, hp⟩, Subtype.ext (PrimeSpectrum.ext hpq)⟩
   · intro p
-    have hIp : I ≤ (PrimeSpectrum.comap (Ideal.Quotient.mk I) p.val).asIdeal :=
+    have hIp : I ≤ (PrimeSpectrum.comap (Ideal.Quotient.mk I) p.1).asIdeal :=
       fun x hx => by simp [Ideal.Quotient.eq_zero_iff_mem.mpr hx]
     rw [hcolength _ hIp, PrimeSpectrum.comap_asIdeal, Ideal.map_comap_of_surjective
-      (Ideal.Quotient.mk I) Ideal.Quotient.mk_surjective p.val.asIdeal,
-      length_localization_atPrime_eq_one_of_isReduced p.val p.property]
+      (Ideal.Quotient.mk I) Ideal.Quotient.mk_surjective p.1.asIdeal,
+      length_localization_atPrime_eq_one_of_isReduced p.1 p.2]
     simp
 
 end AlgebraicGeometry
@@ -150,13 +150,13 @@ theorem stalk_le_iff_mem_support_fromSpecStalk {Y : Scheme.{u}} (E : Y.IdealShea
     AlgebraicGeometry.IdealSheafData.stalk E x ≤ q.asIdeal ↔
       Y.fromSpecStalk x q ∈ E.support := by
   obtain ⟨U, hxU⟩ := Stacks.Divisors.exists_affineOpens_mem x
-  have hU : IsAffineOpen U.val := U.property
+  have hU : IsAffineOpen U.1 := U.2
   let _ : IsOpenImmersion hU.fromSpec := hU.isOpenImmersion_fromSpec
   have hpt : Y.fromSpecStalk x q =
-      hU.fromSpec (PrimeSpectrum.comap (Y.presheaf.germ U.val x hxU).hom q) := by
+      hU.fromSpec (PrimeSpectrum.comap (Y.presheaf.germ U.1 x hxU).hom q) := by
     rw [← hU.fromSpecStalk_eq_fromSpecStalk hxU]
     rfl
-  have hmemU : Y.fromSpecStalk x q ∈ (U.val : Set Y) := by
+  have hmemU : Y.fromSpecStalk x q ∈ (U.1 : Set Y) := by
     rw [hpt, ← hU.range_fromSpec]
     exact ⟨_, rfl⟩
   rw [AlgebraicGeometry.IdealSheafData.stalk_eq_map_germ E x U hxU, Ideal.map_le_iff_le_comap,
@@ -164,16 +164,16 @@ theorem stalk_le_iff_mem_support_fromSpecStalk {Y : Scheme.{u}} (E : Y.IdealShea
     Scheme.IdealSheafData.mem_supportSet_iff_of_mem hmemU]
   constructor
   · intro h
-    have hmem : Y.fromSpecStalk x q ∈ Y.zeroLocus (U := U.val) (E.ideal U) ∩ (U.val : Set Y) := by
+    have hmem : Y.fromSpecStalk x q ∈ Y.zeroLocus (U := U.1) (E.ideal U) ∩ (U.1 : Set Y) := by
       rw [← hU.fromSpec_image_zeroLocus, hpt]
       exact ⟨_, (PrimeSpectrum.mem_zeroLocus _ _).mpr (fun z hz => h hz), rfl⟩
     exact hmem.1
   · intro h
-    have hmem : Y.fromSpecStalk x q ∈ Y.zeroLocus (U := U.val) (E.ideal U) ∩ (U.val : Set Y) :=
+    have hmem : Y.fromSpecStalk x q ∈ Y.zeroLocus (U := U.1) (E.ideal U) ∩ (U.1 : Set Y) :=
       ⟨h, hmemU⟩
     rw [← hU.fromSpec_image_zeroLocus, hpt] at hmem
     obtain ⟨p, hp, hpe⟩ := hmem
-    have heq : p = PrimeSpectrum.comap (Y.presheaf.germ U.val x hxU).hom q :=
+    have heq : p = PrimeSpectrum.comap (Y.presheaf.germ U.1 x hxU).hom q :=
       hU.fromSpec.isOpenEmbedding.injective hpe
     intro z hz
     rw [← PrimeSpectrum.comap_asIdeal, ← heq]
@@ -191,7 +191,7 @@ theorem cycleAssociatedToClosedSubscheme_apply_eq_length_quotient_idealStalk
     (hE : schemeDeltaDimension C (E.subschemeι ≫ f) ≤ (k : EInt))
     (x : Y) (hxE : x ∈ E.support)
     (hxdim : relativeDimension C.dimensionFunction f x = k) :
-    (cycleAssociatedToClosedSubscheme C f E.subschemeι k).val x =
+    (cycleAssociatedToClosedSubscheme C f E.subschemeι k).1 x =
       (Module.length (Y.presheaf.stalk x)
         (Y.presheaf.stalk x ⧸ AlgebraicGeometry.IdealSheafData.stalk E x)).toNat := by
   obtain ⟨U, hxU⟩ := Stacks.Divisors.exists_affineOpens_mem x
@@ -202,16 +202,16 @@ theorem cycleAssociatedToClosedSubscheme_apply_eq_length_quotient_idealStalk
   have hyξ : relativeDimension C.dimensionFunction f (E.subschemeι y) = k := by
     simpa [hy] using hxdim
   obtain ⟨V, hV⟩ := isGenericPoint_component_of_relativeDimension_eq C f E.subschemeι hE y hyξ
-  have hyEq : y = (genericPoints.ofComponent V).val :=
+  have hyEq : y = (genericPoints.ofComponent V).1 :=
     hV.eq (genericPoints.isGenericPoint_ofComponent V)
-  have hξx : E.subschemeι (genericPoints.ofComponent V).val = x := by rw [← hyEq]; exact hy
+  have hξx : E.subschemeι (genericPoints.ofComponent V).1 = x := by rw [← hyEq]; exact hy
   have hξdim : relativeDimension C.dimensionFunction f
-      (E.subschemeι (genericPoints.ofComponent V).val) = k := by simpa [hξx] using hxdim
+      (E.subschemeι (genericPoints.ofComponent V).1) = k := by simpa [hξx] using hxdim
   have hcycle := cycleAssociatedToClosedSubscheme_apply C f E.subschemeι k
     (genericPoints.ofComponent V) hξdim
   rw [hξx] at hcycle
   have hmult := componentMultiplicity_eq_length_quotient_stalk E.subschemeι
-    (genericPoints.ofComponent V) U.val U.property (by simpa [hξx] using hxU)
+    (genericPoints.ofComponent V) U.1 U.2 (by simpa [hξx] using hxU)
   rw [hξx, Scheme.IdealSheafData.ker_subschemeι] at hmult
   rw [hcycle, hmult]
 
@@ -222,7 +222,7 @@ theorem cycleAssociatedToClosedSubscheme_apply_eq_length_quotient_idealStalk
 private theorem cycle_sup_apply_eq_zero_of_notMem_support (C : ChowSituation.{u}) {Y : Scheme.{u}}
     (f : Y ⟶ C.S) [LocallyOfFiniteType f] (E D : Y.IdealSheafData) (k : ℤ) {x : Y}
     (hx : x ∉ (E.support : Set Y)) :
-    (cycleAssociatedToClosedSubscheme C f (E ⊔ D).subschemeι k).val x = 0 := by
+    (cycleAssociatedToClosedSubscheme C f (E ⊔ D).subschemeι k).1 x = 0 := by
   refine cycleAssociatedToClosedSubscheme_apply_eq_zero_of_notMem_range C f _ k fun h => hx ?_
   rw [Scheme.IdealSheafData.range_subschemeι, SetLike.mem_coe,
     Scheme.IdealSheafData.support_sup] at h
@@ -243,28 +243,27 @@ theorem cycleAssociatedToClosedSubscheme_sup_eq_finsum_components_of_isReduced
     (hD : schemeDeltaDimension C (D.subschemeι ≫ f) ≤ (k : EInt))
     (x : Y) (hxA : x ∈ A.support) (hxD : x ∈ D.support)
     (hxdim : relativeDimension C.dimensionFunction f x = k)
-    (U : Y.affineOpens) (hxU : x ∈ U.val) (a : Γ(Y, U.val))
+    (U : Y.affineOpens) (hxU : x ∈ U.1) (a : Γ(Y, U.1))
     (haD : AlgebraicGeometry.IdealSheafData.stalk D x =
-      Ideal.span {(Y.presheaf.germ U.val x hxU).hom a})
-    (ha : IsSMulRegular (Y.presheaf.stalk x) ((Y.presheaf.germ U.val x hxU).hom a))
-    (ham : (Y.presheaf.germ U.val x hxU).hom a ∈ IsLocalRing.maximalIdeal (Y.presheaf.stalk x))
+      Ideal.span {(Y.presheaf.germ U.1 x hxU).hom a})
+    (ha : IsSMulRegular (Y.presheaf.stalk x) ((Y.presheaf.germ U.1 x hxU).hom a))
+    (ham : (Y.presheaf.germ U.1 x hxU).hom a ∈ IsLocalRing.maximalIdeal (Y.presheaf.stalk x))
     (hfinite : Module.length (Y.presheaf.stalk x)
-      (Y.presheaf.stalk x ⧸ Ideal.span {(Y.presheaf.germ U.val x hxU).hom a}) ≠ ⊤)
+      (Y.presheaf.stalk x ⧸ Ideal.span {(Y.presheaf.germ U.1 x hxU).hom a}) ≠ ⊤)
     (hred : _root_.IsReduced (Y.presheaf.stalk x ⧸
       AlgebraicGeometry.IdealSheafData.stalk A x))
     (hcomp : ∀ q : PrimeSpectrum (Y.presheaf.stalk x),
       q.asIdeal ∈ (AlgebraicGeometry.IdealSheafData.stalk A x).minimalPrimes →
         closure ({Y.fromSpecStalk x q} : Set Y) ∈ irreducibleComponents Y) :
-    (cycleAssociatedToClosedSubscheme C f ((A ⊔ D).subschemeι) k).val x =
-      ∑ᶠ W : {W : irreducibleComponents Y // (W.val : Set Y) ⊆ (A.support : Set Y)},
+    (cycleAssociatedToClosedSubscheme C f ((A ⊔ D).subschemeι) k).1 x =
+      ∑ᶠ W : {W : irreducibleComponents Y // (W.1 : Set Y) ⊆ (A.support : Set Y)},
         (cycleAssociatedToClosedSubscheme C f
           ((Scheme.IdealSheafData.vanishingIdeal
-            ⟨W.val.val, isClosed_of_mem_irreducibleComponents W.val.val W.val.property⟩ ⊔
-                D).subschemeι) k).val x := by
+            ⟨W.1.1, isClosed_of_mem_irreducibleComponents W.1.1 W.1.2⟩ ⊔ D).subschemeι) k).1 x := by
   classical
   have hLN : IsLocallyNoetherian Y := LocallyOfFiniteType.isLocallyNoetherian f
   set R := Y.presheaf.stalk x with hR
-  set b := (Y.presheaf.germ U.val x hxU).hom a with hb
+  set b := (Y.presheaf.germ U.1 x hxU).hom a with hb
   set I := AlgebraicGeometry.IdealSheafData.stalk A x with hI
   have hsupdim : ∀ E : Y.IdealSheafData,
       schemeDeltaDimension C ((E ⊔ D).subschemeι ≫ f) ≤ (k : EInt) := by
@@ -273,15 +272,15 @@ theorem cycleAssociatedToClosedSubscheme_sup_eq_finsum_components_of_isReduced
       (Scheme.IdealSheafData.inclusion (le_sup_right : D ≤ E ⊔ D)) (k := k) hD
     simpa only [← Category.assoc,
       Scheme.IdealSheafData.inclusion_subschemeι (le_sup_right : D ≤ E ⊔ D)] using h
-  have hLHS : (cycleAssociatedToClosedSubscheme C f ((A ⊔ D).subschemeι) k).val x =
+  have hLHS : (cycleAssociatedToClosedSubscheme C f ((A ⊔ D).subschemeι) k).1 x =
       ((Module.length R (R ⧸ (Ideal.span {b} ⊔ I))).toNat : ℤ) := by
     rw [cycleAssociatedToClosedSubscheme_apply_eq_length_quotient_idealStalk C f (A ⊔ D)
         (hsupdim A) x (by rw [Scheme.IdealSheafData.support_sup]; exact ⟨hxA, hxD⟩) hxdim,
       AlgebraicGeometry.IdealSheafData.stalk_sup, haD, sup_comm]
   have hkey : ∀ q : PrimeSpectrum R, q.asIdeal ∈ I.minimalPrimes →
-      ∃ W : {W : {W : irreducibleComponents Y // (W.val : Set Y) ⊆ (A.support : Set Y)} //
-          x ∈ (W.val.val : Set Y)},
-        (irreducibleComponentsEquivMinimalPrimes x ⟨W.val.val, W.property⟩).val = q := by
+      ∃ W : {W : {W : irreducibleComponents Y // (W.1 : Set Y) ⊆ (A.support : Set Y)} //
+          x ∈ (W.1.1 : Set Y)},
+        (irreducibleComponentsEquivMinimalPrimes x ⟨W.1.1, W.2⟩).1 = q := by
     intro q hq
     have hηx : Y.fromSpecStalk x q ⤳ x :=
       Scheme.range_fromSpecStalk.subset ⟨q, rfl⟩
@@ -299,7 +298,7 @@ theorem cycleAssociatedToClosedSubscheme_sup_eq_finsum_components_of_isReduced
       q.asIdeal ∈ minimalPrimes R := by
     intro q hq
     obtain ⟨W, hW⟩ := hkey q hq
-    exact hW ▸ (irreducibleComponentsEquivMinimalPrimes x ⟨W.val.val, W.property⟩).property
+    exact hW ▸ (irreducibleComponentsEquivMinimalPrimes x ⟨W.1.1, W.2⟩).2
   have hImax : I ≤ IsLocalRing.maximalIdeal R :=
     (AlgebraicGeometry.IdealSheafData.stalk_le_maximalIdeal_iff_mem_support A x).mpr hxA
   have hItop : I ≠ ⊤ := fun h =>
@@ -348,25 +347,24 @@ theorem cycleAssociatedToClosedSubscheme_sup_eq_finsum_components_of_isReduced
       (fun y => by
         obtain ⟨z, rfl⟩ := Ideal.Quotient.mk_surjective y
         exact ⟨Ideal.Quotient.mk _ z, rfl⟩))
-  have hstalkW : ∀ (W : irreducibleComponents Y) (hxW : x ∈ (W.val : Set Y)),
+  have hstalkW : ∀ (W : irreducibleComponents Y) (hxW : x ∈ (W.1 : Set Y)),
       AlgebraicGeometry.IdealSheafData.stalk (Scheme.IdealSheafData.vanishingIdeal
-          ⟨W.val, isClosed_of_mem_irreducibleComponents W.val W.property⟩) x =
-        (irreducibleComponentsEquivMinimalPrimes x ⟨W, hxW⟩).val.asIdeal := by
+          ⟨W.1, isClosed_of_mem_irreducibleComponents W.1 W.2⟩) x =
+        (irreducibleComponentsEquivMinimalPrimes x ⟨W, hxW⟩).1.asIdeal := by
     intro W hxW
     refine stalk_vanishingIdeal_eq_of_mem_minimalPrimes x W hxW _
-      (irreducibleComponentsEquivMinimalPrimes x ⟨W, hxW⟩).property ?_
+      (irreducibleComponentsEquivMinimalPrimes x ⟨W, hxW⟩).2 ?_
     rw [fromSpecStalk_irreducibleComponentsEquivMinimalPrimes x ⟨W, hxW⟩]
     exact (genericPoints.isGenericPoint_ofComponent W).mem
-  have hcoeff : ∀ (W : irreducibleComponents Y) (hxW : x ∈ (W.val : Set Y)),
+  have hcoeff : ∀ (W : irreducibleComponents Y) (hxW : x ∈ (W.1 : Set Y)),
       (cycleAssociatedToClosedSubscheme C f
           ((Scheme.IdealSheafData.vanishingIdeal
-            ⟨W.val, isClosed_of_mem_irreducibleComponents W.val W.property⟩ ⊔ D).subschemeι)
-                k).val x =
+            ⟨W.1, isClosed_of_mem_irreducibleComponents W.1 W.2⟩ ⊔ D).subschemeι) k).1 x =
         ((Module.length R (R ⧸ (Ideal.span {b} ⊔
-          (irreducibleComponentsEquivMinimalPrimes x ⟨W, hxW⟩).val.asIdeal))).toNat : ℤ) := by
+          (irreducibleComponentsEquivMinimalPrimes x ⟨W, hxW⟩).1.asIdeal))).toNat : ℤ) := by
     intro W hxW
     have hxsupp : x ∈ (Scheme.IdealSheafData.vanishingIdeal
-        ⟨W.val, isClosed_of_mem_irreducibleComponents W.val W.property⟩ ⊔ D).support := by
+        ⟨W.1, isClosed_of_mem_irreducibleComponents W.1 W.2⟩ ⊔ D).support := by
       rw [Scheme.IdealSheafData.support_sup]
       refine ⟨?_, hxD⟩
       rw [Scheme.IdealSheafData.coe_support_vanishingIdeal]
@@ -374,53 +372,49 @@ theorem cycleAssociatedToClosedSubscheme_sup_eq_finsum_components_of_isReduced
     rw [cycleAssociatedToClosedSubscheme_apply_eq_length_quotient_idealStalk C f _
         (hsupdim _) x hxsupp hxdim, AlgebraicGeometry.IdealSheafData.stalk_sup, haD,
       hstalkW W hxW, sup_comm]
-  have hmem : ∀ (W : irreducibleComponents Y) (hxW : x ∈ (W.val : Set Y)),
-      (W.val : Set Y) ⊆ (A.support : Set Y) →
-        (irreducibleComponentsEquivMinimalPrimes x ⟨W, hxW⟩).val.asIdeal ∈ I.minimalPrimes := by
+  have hmem : ∀ (W : irreducibleComponents Y) (hxW : x ∈ (W.1 : Set Y)),
+      (W.1 : Set Y) ⊆ (A.support : Set Y) →
+        (irreducibleComponentsEquivMinimalPrimes x ⟨W, hxW⟩).1.asIdeal ∈ I.minimalPrimes := by
     intro W hxW hWA
-    have hp := (irreducibleComponentsEquivMinimalPrimes x ⟨W, hxW⟩).property
+    have hp := (irreducibleComponentsEquivMinimalPrimes x ⟨W, hxW⟩).2
     have hle : A ≤ Scheme.IdealSheafData.vanishingIdeal
-        ⟨W.val, isClosed_of_mem_irreducibleComponents W.val W.property⟩ :=
+        ⟨W.1, isClosed_of_mem_irreducibleComponents W.1 W.2⟩ :=
       Scheme.IdealSheafData.le_support_iff_le_vanishingIdeal.mp hWA
-    have hIle : I ≤ (irreducibleComponentsEquivMinimalPrimes x ⟨W, hxW⟩).val.asIdeal := by
+    have hIle : I ≤ (irreducibleComponentsEquivMinimalPrimes x ⟨W, hxW⟩).1.asIdeal := by
       rw [← hstalkW W hxW, hI, AlgebraicGeometry.IdealSheafData.stalk_eq_map_germ A x U hxU,
         AlgebraicGeometry.IdealSheafData.stalk_eq_map_germ _ x U hxU]
       exact Ideal.map_mono (hle U)
     exact ⟨⟨hp.1.1, hIle⟩, fun J hJ hJle => hp.2 ⟨hJ.1, bot_le⟩ hJle⟩
-  let F : {W : irreducibleComponents Y // (W.val : Set Y) ⊆ (A.support : Set Y)} → ℤ := fun W =>
+  let F : {W : irreducibleComponents Y // (W.1 : Set Y) ⊆ (A.support : Set Y)} → ℤ := fun W =>
     (cycleAssociatedToClosedSubscheme C f
       ((Scheme.IdealSheafData.vanishingIdeal
-        ⟨W.val.val, isClosed_of_mem_irreducibleComponents W.val.val W.val.property⟩ ⊔
-            D).subschemeι) k).val x
-  have hrestrict : (∑ᶠ W, F W) = ∑ᶠ W : {W // x ∈ (W.val.val : Set Y)}, F W.val := by
+        ⟨W.1.1, isClosed_of_mem_irreducibleComponents W.1.1 W.1.2⟩ ⊔ D).subschemeι) k).1 x
+  have hrestrict : (∑ᶠ W, F W) = ∑ᶠ W : {W // x ∈ (W.1.1 : Set Y)}, F W.1 := by
     rw [finsum_subtype_eq_finsum_cond]
     refine finsum_congr fun W => ?_
-    by_cases hxW : x ∈ (W.val.val : Set Y)
+    by_cases hxW : x ∈ (W.1.1 : Set Y)
     · simp only [hxW, finsum_true]
     · simp only [hxW, finsum_false]
       exact cycle_sup_apply_eq_zero_of_notMem_support C f _ D k (by
         rwa [Scheme.IdealSheafData.coe_support_vanishingIdeal])
-  change _ = ∑ᶠ W, F W
+  show _ = ∑ᶠ W, F W
   rw [hLHS, AlgebraicGeometry.natCast_length_quotient_span_sup_eq_finsum_minimalPrimes_of_isReduced
     b I hItop hred hbreg hdim hfin', hrestrict]
   refine (finsum_eq_of_bijective
-    (fun W : {W : {W : irreducibleComponents Y // (W.val : Set Y) ⊆ (A.support : Set Y)} //
-        x ∈ (W.val.val : Set Y)} =>
-      (⟨(irreducibleComponentsEquivMinimalPrimes x ⟨W.val.val, W.property⟩).val,
-          hmem W.val.val W.property W.val.property⟩ :
+    (fun W : {W : {W : irreducibleComponents Y // (W.1 : Set Y) ⊆ (A.support : Set Y)} //
+        x ∈ (W.1.1 : Set Y)} =>
+      (⟨(irreducibleComponentsEquivMinimalPrimes x ⟨W.1.1, W.2⟩).1, hmem W.1.1 W.2 W.1.2⟩ :
         {q : PrimeSpectrum R // q.asIdeal ∈ I.minimalPrimes}))
-    ⟨fun W W' h => ?_, fun q => ?_⟩ fun W => hcoeff W.val.val W.property).symm
-  · have h0 : ((irreducibleComponentsEquivMinimalPrimes x
-      ⟨W.val.val, W.property⟩).val : PrimeSpectrum R) =
-        ((irreducibleComponentsEquivMinimalPrimes x
-            ⟨W'.val.val, W'.property⟩).val : PrimeSpectrum R) :=
+    ⟨fun W W' h => ?_, fun q => ?_⟩ fun W => hcoeff W.1.1 W.2).symm
+  · have h0 : ((irreducibleComponentsEquivMinimalPrimes x ⟨W.1.1, W.2⟩).1 : PrimeSpectrum R) =
+        ((irreducibleComponentsEquivMinimalPrimes x ⟨W'.1.1, W'.2⟩).1 : PrimeSpectrum R) :=
       congrArg (fun q : {q : PrimeSpectrum R // q.asIdeal ∈ I.minimalPrimes} =>
         (q : PrimeSpectrum R)) h
     have h2 := (irreducibleComponentsEquivMinimalPrimes x).injective (Subtype.ext h0)
     refine Subtype.ext (Subtype.ext (Subtype.ext ?_))
     exact congrArg (fun V : {W : irreducibleComponents Y // x ∈ (W : Set Y)} =>
-      ((V.val : irreducibleComponents Y) : Set Y)) h2
-  · obtain ⟨W, hW⟩ := hkey q.val q.property
+      ((V.1 : irreducibleComponents Y) : Set Y)) h2
+  · obtain ⟨W, hW⟩ := hkey q.1 q.2
     exact ⟨W, Subtype.ext hW⟩
 
 end Stacks.Chow
@@ -453,7 +447,7 @@ theorem isReduced_quotient_idealStalk_ker_closedSubspaceBaseChangeChartProj
   obtain ⟨U, hU⟩ := Stacks.Divisors.exists_affineOpens_mem
     (closedSubspaceBaseChangeChartProj B S hS hX Z hZ V t)
   let e := (Ideal.quotEquivOfEq (stalk_ker_eq_of_affine_target
-      (closedSubspaceBaseChangeChartProj B S hS hX Z hZ V) t U.val U.property hU)).trans
+      (closedSubspaceBaseChangeChartProj B S hS hX Z hZ V) t U.1 U.2 hU)).trans
     (RingHom.quotientKerEquivOfSurjective
       ((closedSubspaceBaseChangeChartProj B S hS hX Z hZ V).stalkMap_surjective t))
   exact isReduced_of_injective e.toRingHom e.injective
@@ -469,8 +463,8 @@ theorem subset_preimage_iff_closure_singleton_chartSchemeToPoints_eq
     (hdec : IsDecentSpace B S hS X) (V : SmallEtale B S hS X)
     (W : irreducibleComponents (chartScheme V)) {T : Set (points B S hS X)}
     (hT : T ∈ irreducibleComponents (points B S hS X)) :
-    (W.val : Set (chartScheme V)) ⊆ chartSchemeToPoints B S hS X V ⁻¹' T ↔
-      closure ({chartSchemeToPoints B S hS X V (genericPoints.ofComponent W).val} :
+    (W.1 : Set (chartScheme V)) ⊆ chartSchemeToPoints B S hS X V ⁻¹' T ↔
+      closure ({chartSchemeToPoints B S hS X V (genericPoints.ofComponent W).1} :
         Set (points B S hS X)) = T := by
   have hcl := mem_irreducibleComponents_closure_singleton_chartSchemeToPoints B S hS hX hdec V W
   refine ⟨fun hsub => ?_, fun hclT w hw => ?_⟩
@@ -496,26 +490,26 @@ theorem deltaDimension_eq_of_subset_preimage_subspacePointSet
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme D.site D.base D.base_mem))) V.obj.hom)
     (W : irreducibleComponents (chartScheme V))
-    (hW : (W.val : Set (chartScheme V)) ⊆ chartSchemeToPoints D.site D.base D.base_mem X V ⁻¹'
+    (hW : (W.1 : Set (chartScheme V)) ⊆ chartSchemeToPoints D.site D.base D.base_mem X V ⁻¹'
       subspacePointSet D.site D.base D.base_mem X Z.subspace) :
     haveI := locallyOfFiniteType_id_chartChowSituation D sX hX V hs
     Stacks.Chow.deltaDimension (chartChowSituation D sX hX V hs) (𝟙 (chartScheme V))
-        ⟨W.val, W.property.1, isClosed_of_mem_irreducibleComponents W.val W.property⟩ =
+        ⟨W.1, W.2.1, isClosed_of_mem_irreducibleComponents W.1 W.2⟩ =
       deltaDimension D sX Z := by
   have hft := locallyOfFiniteType_id_chartChowSituation D sX hX V hs
   have hdec : IsDecentSpace D.site D.base D.base_mem X := D.isDecentSpace_of_isGood sX hX
   have _ : T0Space (points D.site D.base D.base_mem X) :=
     t0Space_points_of_isDecentSpace D.site D.base D.base_mem hX.1 hdec
   have hgen : chartSchemeToPoints D.site D.base D.base_mem X V
-      (genericPoints.ofComponent W).val = Z.ambientGenericPoint D.site D.base D.base_mem :=
+      (genericPoints.ofComponent W).1 = Z.ambientGenericPoint D.site D.base D.base_mem :=
     (show IsGenericPoint (chartSchemeToPoints D.site D.base D.base_mem X V
-        (genericPoints.ofComponent W).val)
+        (genericPoints.ofComponent W).1)
         (subspacePointSet D.site D.base D.base_mem X Z.subspace) from
       (subset_preimage_iff_closure_singleton_chartSchemeToPoints_eq D.site D.base D.base_mem
         hX.1 hdec V W hZcomp).mp hW).eq
       (Z.isGenericPoint_ambientGenericPoint D.site D.base D.base_mem hX.1)
   rw [Stacks.Chow.deltaDimension_eq_of_isGenericPoint (chartChowSituation D sX hX V hs)
-      (𝟙 (chartScheme V)) _ (genericPoints.ofComponent W).val
+      (𝟙 (chartScheme V)) _ (genericPoints.ofComponent W).1
       (genericPoints.isGenericPoint_ofComponent W)]
   exact (deltaDimension_eq_relativeDimension_id_chartChowSituation D sX hX V hs Z _ hgen).symm
 
@@ -541,16 +535,16 @@ theorem cycleAssociatedToClosedSubscheme_componentChart_sup_eq_finsum
       (BigFppfOver.toScheme D.site D.base D.base_mem))) V.obj.hom)
     (Dz : (chartScheme V).IdealSheafData) (k : ℤ) (v : chartScheme V)
     (hvD : v ∈ Dz.support)
-    (U : (chartScheme V).affineOpens) (hvU : v ∈ U.val) (a : Γ(chartScheme V, U.val))
+    (U : (chartScheme V).affineOpens) (hvU : v ∈ U.1) (a : Γ(chartScheme V, U.1))
     (haD : AlgebraicGeometry.IdealSheafData.stalk Dz v =
-      Ideal.span {((chartScheme V).presheaf.germ U.val v hvU).hom a})
+      Ideal.span {((chartScheme V).presheaf.germ U.1 v hvU).hom a})
     (ha : IsSMulRegular ((chartScheme V).presheaf.stalk v)
-      (((chartScheme V).presheaf.germ U.val v hvU).hom a))
-    (ham : ((chartScheme V).presheaf.germ U.val v hvU).hom a ∈
+      (((chartScheme V).presheaf.germ U.1 v hvU).hom a))
+    (ham : ((chartScheme V).presheaf.germ U.1 v hvU).hom a ∈
       IsLocalRing.maximalIdeal ((chartScheme V).presheaf.stalk v))
     (hfinite : Module.length ((chartScheme V).presheaf.stalk v)
       ((chartScheme V).presheaf.stalk v ⧸
-        Ideal.span {((chartScheme V).presheaf.germ U.val v hvU).hom a}) ≠ ⊤) :
+        Ideal.span {((chartScheme V).presheaf.germ U.1 v hvU).hom a}) ≠ ⊤) :
     haveI := locallyOfFiniteType_id_chartChowSituation D sX hX V hs
     haveI : @LocallyOfFiniteType _ (chartChowSituation D sX hX V hs).S
         (Dz.subschemeι ≫ 𝟙 (chartScheme V)) :=
@@ -564,17 +558,16 @@ theorem cycleAssociatedToClosedSubscheme_componentChart_sup_eq_finsum
     (Stacks.Chow.cycleAssociatedToClosedSubscheme (chartChowSituation D sX hX V hs)
         (𝟙 (chartScheme V))
         (((closedSubspaceBaseChangeChartProj D.site D.base D.base_mem hX.1 Z.subspace
-          Z.isClosedSubspace V).ker ⊔ Dz).subschemeι) k).val v =
+          Z.isClosedSubspace V).ker ⊔ Dz).subschemeι) k).1 v =
       ∑ᶠ W : {W : irreducibleComponents (chartScheme V) //
-          (W.val : Set (chartScheme V)) ⊆
+          (W.1 : Set (chartScheme V)) ⊆
             chartSchemeToPoints D.site D.base D.base_mem X V ⁻¹'
               subspacePointSet D.site D.base D.base_mem X Z.subspace},
         (Stacks.Chow.cycleAssociatedToClosedSubscheme (chartChowSituation D sX hX V hs)
           (𝟙 (chartScheme V))
           ((Scheme.IdealSheafData.vanishingIdeal
-            ⟨W.val.val, isClosed_of_mem_irreducibleComponents W.val.val W.val.property⟩ ⊔
-                Dz).subschemeι)
-          k).val v := by
+            ⟨W.1.1, isClosed_of_mem_irreducibleComponents W.1.1 W.1.2⟩ ⊔ Dz).subschemeι)
+          k).1 v := by
   have hft := locallyOfFiniteType_id_chartChowSituation D sX hX V hs
   have hftD : @LocallyOfFiniteType _ (chartChowSituation D sX hX V hs).S
       (Dz.subschemeι ≫ 𝟙 (chartScheme V)) :=
@@ -604,16 +597,16 @@ theorem cycleAssociatedToClosedSubscheme_componentChart_sup_eq_finsum
             ((closedSubspaceBaseChangeChartProj D.site D.base D.base_mem hX.1 Z.subspace
               Z.isClosedSubspace V).ker.support : Set (chartScheme V)) →
           (Stacks.Chow.cycleAssociatedToClosedSubscheme (chartChowSituation D sX hX V hs)
-            (𝟙 (chartScheme V)) (E ⊔ Dz).subschemeι k).val v = 0 := by
+            (𝟙 (chartScheme V)) (E ⊔ Dz).subschemeι k).1 v = 0 := by
       intro E hE
       exact Stacks.Chow.cycle_sup_apply_eq_zero_of_notMem_support _ _ _ _ _ (fun h => hvA (hE h))
     rw [hzero _ le_rfl]
     refine ((finsum_congr fun W => hzero _ ?_).trans finsum_zero).symm
     rw [Scheme.IdealSheafData.coe_support_vanishingIdeal, hAsupp]
-    exact W.property
+    exact W.2
   have hvA : v ∈ (closedSubspaceBaseChangeChartProj D.site D.base D.base_mem hX.1 Z.subspace
       Z.isClosedSubspace V).ker.support := by
-    change v ∈ (_ : Set (chartScheme V))
+    show v ∈ (_ : Set (chartScheme V))
     rwa [hAsupp]
   obtain ⟨t, ht⟩ := exists_closedSubspaceBaseChangeChartProj_eq D.site D.base D.base_mem
     hX.1 Z.subspace Z.isClosedSubspace V v hvZ
@@ -652,7 +645,7 @@ theorem cycleAssociatedToClosedSubscheme_componentChart_sup_eq_finsum
         (closedSubspaceBaseChangeChartProj D.site D.base D.base_mem hX.1 Z.subspace
           Z.isClosedSubspace V).ker v ≤ q'.asIdeal := by
       refine (Stacks.Chow.stalk_le_iff_mem_support_fromSpecStalk _ v q').mpr ?_
-      change _ ∈ (_ : Set (chartScheme V))
+      show _ ∈ (_ : Set (chartScheme V))
       rw [hAsupp, hq']
       exact hTclosed.closure_subset_iff.2 hEsub (hw ▸ subset_closure rfl)
     have hq'q : q' ≤ q := by
@@ -664,21 +657,20 @@ theorem cycleAssociatedToClosedSubscheme_componentChart_sup_eq_finsum
       exact subset_closure (hCE (subset_closure rfl))
     have hqeq : q = q' :=
       PrimeSpectrum.ext (le_antisymm
-        (hq.2 ⟨q'.isPrime, hwle⟩ (show q'.asIdeal ≤ q.asIdeal from hq'q))
+        (hq.2 ⟨q'.2, hwle⟩ (show q'.asIdeal ≤ q.asIdeal from hq'q))
         (show q'.asIdeal ≤ q.asIdeal from hq'q))
     rw [hqeq, hq', hw]
     exact subset_closure
   rw [Stacks.Chow.cycleAssociatedToClosedSubscheme_sup_eq_finsum_components_of_isReduced
     (chartChowSituation D sX hX V hs) (𝟙 (chartScheme V)) _ Dz k hYdim hDdim v hvA hvD hvdim
     U hvU a haD ha ham hfinite hred hcomp]
-  refine finsum_eq_of_bijective (fun W => ⟨W.val, W.property.trans hAsupp.subset⟩) ⟨?_,
-      ?_⟩ fun W => rfl
+  refine finsum_eq_of_bijective (fun W => ⟨W.1, W.2.trans hAsupp.subset⟩) ⟨?_, ?_⟩ fun W => rfl
   · intro W W' h
-    have h1 : (W.val.val : Set (chartScheme V)) = (W'.val.val : Set (chartScheme V)) :=
-      congrArg (fun q => ((q.val : irreducibleComponents (chartScheme V)) :
+    have h1 : (W.1.1 : Set (chartScheme V)) = (W'.1.1 : Set (chartScheme V)) :=
+      congrArg (fun q => ((q.1 : irreducibleComponents (chartScheme V)) :
         Set (chartScheme V))) h
     exact Subtype.ext (Subtype.ext h1)
-  · exact fun W => ⟨⟨W.val, W.property.trans hAsupp.ge⟩, Subtype.ext rfl⟩
+  · exact fun W => ⟨⟨W.1, W.2.trans hAsupp.ge⟩, Subtype.ext rfl⟩
 
 end AlgebraicGeometry.Space
 

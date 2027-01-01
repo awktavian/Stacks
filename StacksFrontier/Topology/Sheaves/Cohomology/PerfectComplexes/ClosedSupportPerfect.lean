@@ -133,7 +133,7 @@ theorem opensFunctor_nestedOpenInclusion_obj_top {X : RingedSpace.{u, u}}
   ext x
   constructor
   · rintro ⟨z, hz⟩
-    exact ⟨z.val, z.property, hz⟩
+    exact ⟨z.1, z.2, hz⟩
   · rintro ⟨y, hy, rfl⟩
     exact ⟨⟨y, hy⟩, rfl⟩
 
@@ -150,7 +150,7 @@ theorem nestedOpenImage_iSup {X : RingedSpace.{u, u}} (U : Opens X)
   simp only [Set.mem_iUnion]
   constructor
   · rintro ⟨i, y, -, rfl⟩
-    exact y.property
+    exact y.2
   · intro hx
     obtain ⟨i, hi⟩ := Opens.mem_iSup.mp
       (show (⟨x, hx⟩ : (Opens.toTopCat _).obj U) ∈ (⨆ i, W i) by rw [hW]; trivial)
@@ -469,7 +469,7 @@ theorem isIso_extensionByZeroToDerivedPushforward_app_of_supported'
     (hRj : Rj.IsRightDerivedFunctor αj
       (HomotopyCategory.quasiIso (SheafOfModules.{u} (resRing U O)) (ComplexShape.up ℤ)))
     (F : DerivedCategory (SheafOfModules.{u} (resRing U O)))
-    (hF : CohomologySupportedOn (resRing U O) ((fun x : Usp U ↦ x.val) ⁻¹' T) F) :
+    (hF : CohomologySupportedOn (resRing U O) ((fun x : Usp U ↦ x.1) ⁻¹' T) F) :
     IsIso ((extensionByZeroToDerivedPushforward O U Rj αj).app F) :=
   have := hRj
   isIso_extensionByZeroToDerivedPushforward_app_of_supported O U T hT hTU Rj αj F hF
@@ -494,7 +494,7 @@ private theorem cohomologySupportedOn_derivedPushforward_obj_of_supported'
     (hRj : Rj.IsRightDerivedFunctor αj
       (HomotopyCategory.quasiIso (SheafOfModules.{u} (resRing U O)) (ComplexShape.up ℤ)))
     (F : DerivedCategory (SheafOfModules.{u} (resRing U O)))
-    (hF : CohomologySupportedOn (resRing U O) ((fun x : Usp U ↦ x.val) ⁻¹' T) F) :
+    (hF : CohomologySupportedOn (resRing U O) ((fun x : Usp U ↦ x.1) ⁻¹' T) F) :
     CohomologySupportedOn O T (Rj.obj F) :=
   have : IsIso ((extensionByZeroToDerivedPushforward O U Rj αj).app F) :=
     isIso_extensionByZeroToDerivedPushforward_app_of_supported' O U T hT hTU Rj αj hRj F hF
@@ -551,7 +551,7 @@ private theorem exists_strictlyPerfect_model_of_isZero_restrict (X : RingedSpace
     (structureSheafRing (X.restrict V.isOpenEmbedding)))
   have eQ : (jStar V (structureSheafRing X)).mapDerivedCategory.obj (QX.obj G) ≅
       QV.obj (RingedSpace.restrictComplex G V) := by
-    change (jStar V (structureSheafRing X)).mapDerivedCategory.obj (QX.obj G) ≅
+    show (jStar V (structureSheafRing X)).mapDerivedCategory.obj (QX.obj G) ≅
         QV.obj ((((jStar V (structureSheafRing X)).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj G))
     exact ((jStar V (structureSheafRing X)).mapDerivedCategoryFactors).app G
@@ -662,7 +662,7 @@ theorem isPerfect_derivedPushforward_of_closedSupport
   let Cov : I ⊕ Unit → Opens X := Sum.elim B (fun _ => V)
   have hSU : S ⊆ (U : Set X) := by
     rintro x ⟨y, -, rfl⟩
-    exact y.property
+    exact y.2
   have hcover : (⨆ j, Cov j) = ⊤ :=
     iSup_sumElim_compl_eq_top U B (nestedOpenImage_iSup U W hW) hT hSU
   apply RingedSpace.isPerfect_of_strictlyPerfect_local_models X (Rj.obj E)
@@ -670,7 +670,7 @@ theorem isPerfect_derivedPushforward_of_closedSupport
   rintro (i | -)
   · obtain ⟨P, hP, ⟨eP, heP⟩⟩ := hmodels i
     exact exists_strictlyPerfect_model_on_nestedOpen X U (W i) Rj αj E F eFE G eG P hP eP heP
-  · have hpre : ((fun x : (X.restrict U.isOpenEmbedding).carrier => x.val) ⁻¹' S) = T := by
+  · have hpre : ((fun x : (X.restrict U.isOpenEmbedding).carrier => x.1) ⁻¹' S) = T := by
       ext x
       constructor
       · rintro ⟨y, hy, hxy⟩
@@ -678,7 +678,7 @@ theorem isPerfect_derivedPushforward_of_closedSupport
       · exact fun hx => ⟨x, hx, rfl⟩
     have hsource : CohomologySupportedOn
         (structureSheafRing (X.restrict U.isOpenEmbedding))
-        ((fun x : (X.restrict U.isOpenEmbedding).carrier => x.val) ⁻¹' S) E := by
+        ((fun x : (X.restrict U.isOpenEmbedding).carrier => x.1) ⁻¹' S) E := by
       rwa [hpre]
     exact exists_strictlyPerfect_model_of_isZero_restrict X S hT V rfl (Rj.obj E)
       (cohomologySupportedOn_derivedPushforward_obj_of_supported'

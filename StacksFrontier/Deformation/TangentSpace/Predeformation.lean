@@ -124,7 +124,7 @@ noncomputable abbrev tangentSpaceAtPoint
   tangentSpaceArtinian Λ k
     (isomorphismClasses
       (BasedCategory.ofFunctor
-        (objectsOverFunctor p x.val))
+        (objectsOverFunctor p x.1))
       (isPredeformationCategory_objectsOverFunctor p hp x).cofibered)
 
 end
@@ -146,7 +146,7 @@ variable {q : G ⥤ ArtinianLocalAlgCat.{u, max v w, w} Λ k}
 def imagePoint (φ : BasedFunctor (BasedCategory.ofFunctor p) (BasedCategory.ofFunctor q))
     (x : p.Fiber (residueFieldObject.{u, v, w} Λ k)) :
     q.Fiber (residueFieldObject.{u, v, w} Λ k) :=
-  ⟨φ.obj x.val, (φ.w_obj x.val).trans x.property⟩
+  ⟨φ.obj x.1, (φ.w_obj x.1).trans x.2⟩
 
 /-- The morphism of slice predeformation categories induced by a based functor:
 it sends an arrow `y ⟶ x` to its image arrow `φ(y) ⟶ φ(x)`. -/
@@ -156,18 +156,18 @@ def sliceBasedFunctorAtPoint
     (x : p.Fiber (residueFieldObject.{u, v, w} Λ k)) :
     BasedFunctor
       (BasedCategory.ofFunctor
-        (objectsOverFunctor p x.val))
+        (objectsOverFunctor p x.1))
       (BasedCategory.ofFunctor
-        (objectsOverFunctor q (imagePoint φ x).val)) where
+        (objectsOverFunctor q (imagePoint φ x).1)) where
   toFunctor := Over.post φ.toFunctor
   w := by
     dsimp only [BasedCategory.ofFunctor, objectsOverFunctor,
       imagePoint, Subtype.coe_mk]
     calc
-      _ = Over.forget x.val ⋙ (φ.toFunctor ⋙ q) := rfl
-      _ = Over.forget x.val ⋙ p :=
+      _ = Over.forget x.1 ⋙ (φ.toFunctor ⋙ q) := rfl
+      _ = Over.forget x.1 ⋙ p :=
         congrArg (fun r : F ⥤ ArtinianLocalAlgCat.{u, max v w, w} Λ k =>
-          Over.forget x.val ⋙ r) φ.w
+          Over.forget x.1 ⋙ r) φ.w
 
 /-- The differential of a morphism of cofibered categories at a point over `k`:
 the differential of its induced morphism between slice predeformation categories. -/
@@ -346,7 +346,7 @@ private theorem derivationMorphism_unique (D : Derivation Λ k k)
     (hf : IsDerivationMorphism D f) :
     f = derivationMorphism (Λ := Λ) (k := k) D := by
   apply ArtinianLocalAlgCat.hom_ext
-  exact AlgHom.ext fun ⟨a⟩ => TrivSqZeroExt.ext (hf a).1 (ULift.ext (hf a).2)
+  exact AlgHom.ext fun ⟨a⟩ => TrivSqZeroExt.ext (hf a).1 (ULift.ext _ _ (hf a).2)
 
 /-- The special-fibre class has a well-defined pushforward along derivation morphisms. -/
 theorem existsUnique_derivationToTangentSpace :

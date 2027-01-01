@@ -68,7 +68,7 @@ public theorem unramified_ringHom_propertyIsLocal : RingHom.PropertyIsLocal
     funext R S iR iS g
     let := g.toAlgebra
     exact propext ⟨fun h => ⟨h.formallyUnramified, h.finiteType⟩, fun ⟨h1, h2⟩ => ⟨h1, h2⟩⟩
-  change RingHom.PropertyIsLocal Q
+  show RingHom.PropertyIsLocal Q
   rw [e]
   exact RingHom.FormallyUnramified.propertyIsLocal.and RingHom.finiteType_isLocal
 
@@ -102,7 +102,7 @@ public lemma unramified_iff_affineLocally {X S : Scheme.{u}} (f : X ⟶ S) :
     exact ⟨⟨V, hV⟩, ⟨U, hU⟩, hx, e, he⟩
   · intro h x
     obtain ⟨U, V, hx, e, he⟩ := h x
-    exact ⟨V.val, V.property, hx, U.val, U.property, e, he⟩
+    exact ⟨V.1, V.2, hx, U.1, U.2, e, he⟩
 
 /-- Unramifiedness of scheme morphisms is the affine-local property attached to the conjunction
 of formal unramifiedness and local finite type of ring maps. -/
@@ -178,7 +178,7 @@ public theorem unramified_tfae {X S : Scheme.{u}} (f : X ⟶ S) :
     unramified_ringHom_stableUnderCompositionWithLocalizationAwaySource
   tfae_have 1 ↔ 2 := by
     rw [h12]
-    change affineLocally Q f ↔ _
+    show affineLocally Q f ↔ _
     rw [affineLocally_iff_forall_isAffineOpen]
     constructor
     · intro h U hU V hV e
@@ -190,7 +190,7 @@ public theorem unramified_tfae {X S : Scheme.{u}} (f : X ⟶ S) :
     · intro hf
       refine ⟨ULift.{u} Unit, fun _ => ⊤, ?_, fun _ => ?_⟩
       · simp [IsOpenCover]
-      · exact ⟨X.affineOpens, fun U => U.val, iSup_affineOpens_eq_top X, fun U =>
+      · exact ⟨X.affineOpens, fun U => U.1, iSup_affineOpens_eq_top X, fun U =>
           (unramified_iff_affineLocally _).mpr
             (IsZariskiLocalAtSource.resLE (P := P) (by simp) (h12.mp hf))⟩
     · rintro ⟨J, V, hV, hU⟩
@@ -200,15 +200,14 @@ public theorem unramified_tfae {X S : Scheme.{u}} (f : X ⟶ S) :
   tfae_have 1 ↔ 4 := by
     constructor
     · intro hf
-      refine ⟨S.affineOpens, fun V => V.val, iSup_affineOpens_eq_top S,
-        fun V => V.property, fun V => ?_⟩
-      let U : { U : X.affineOpens // U.val ≤ f ⁻¹ᵁ V.val } → X.Opens := fun i => i.val.val
-      have hU : (⨆ i, U i) = f ⁻¹ᵁ V.val := by
-        refine le_antisymm (iSup_le fun i => i.property) fun x hx => ?_
+      refine ⟨S.affineOpens, fun V => V.1, iSup_affineOpens_eq_top S,
+        fun V => V.2, fun V => ?_⟩
+      let U : { U : X.affineOpens // U.1 ≤ f ⁻¹ᵁ V.1 } → X.Opens := fun i => i.1.1
+      have hU : (⨆ i, U i) = f ⁻¹ᵁ V.1 := by
+        refine le_antisymm (iSup_le fun i => i.2) fun x hx => ?_
         obtain ⟨W, hW, hxW, hWle⟩ := Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens hx
         exact (le_iSup U ⟨⟨W, hW⟩, hWle⟩) hxW
-      exact ⟨_, U, hU, fun i => i.val.property,
-          fun i => tfae_1_iff_2.mp hf (U i) i.val.property V.val V.property _⟩
+      exact ⟨_, U, hU, fun i => i.1.2, fun i => tfae_1_iff_2.mp hf (U i) i.1.2 V.1 V.2 _⟩
     · rintro ⟨J, V, hV, hVa, hU⟩
       refine h12.mpr (IsZariskiLocalAtSource.of_isOpenCover_resLE (P := P) hV fun j => ?_)
       obtain ⟨I, U, hUeq, hUa, hP⟩ := hU j
@@ -233,7 +232,7 @@ public theorem gUnramified_ringHom_propertyIsLocal : RingHom.PropertyIsLocal
     let := g.toAlgebra
     exact propext ⟨fun h => ⟨h.formallyUnramified, h.finitePresentation⟩,
       fun ⟨h1, h2⟩ => ⟨h1, h2⟩⟩
-  change RingHom.PropertyIsLocal Q
+  show RingHom.PropertyIsLocal Q
   rw [e]
   exact RingHom.FormallyUnramified.propertyIsLocal.and RingHom.finitePresentation_isLocal
 
@@ -267,7 +266,7 @@ public lemma gUnramified_iff_affineLocally {X S : Scheme.{u}} (f : X ⟶ S) :
     exact ⟨⟨V, hV⟩, ⟨U, hU⟩, hx, e, he⟩
   · intro h x
     obtain ⟨U, V, hx, e, he⟩ := h x
-    exact ⟨V.val, V.property, hx, U.val, U.property, e, he⟩
+    exact ⟨V.1, V.2, hx, U.1, U.2, e, he⟩
 
 /-- G-unramifiedness of scheme morphisms is the affine-local property attached to the conjunction
 of formal unramifiedness and local finite presentation of ring maps. -/
@@ -329,7 +328,7 @@ public theorem gUnramified_tfae {X S : Scheme.{u}} (f : X ⟶ S) :
     gUnramified_ringHom_stableUnderCompositionWithLocalizationAwaySource
   tfae_have 1 ↔ 2 := by
     rw [h12]
-    change affineLocally Q f ↔ _
+    show affineLocally Q f ↔ _
     rw [affineLocally_iff_forall_isAffineOpen]
     constructor
     · intro h U hU V hV e
@@ -341,7 +340,7 @@ public theorem gUnramified_tfae {X S : Scheme.{u}} (f : X ⟶ S) :
     · intro hf
       refine ⟨ULift.{u} Unit, fun _ => ⊤, ?_, fun _ => ?_⟩
       · simp [IsOpenCover]
-      · exact ⟨X.affineOpens, fun U => U.val, iSup_affineOpens_eq_top X, fun U =>
+      · exact ⟨X.affineOpens, fun U => U.1, iSup_affineOpens_eq_top X, fun U =>
           (gUnramified_iff_affineLocally _).mpr
             (IsZariskiLocalAtSource.resLE (P := P) (by simp) (h12.mp hf))⟩
     · rintro ⟨J, V, hV, hU⟩
@@ -351,15 +350,14 @@ public theorem gUnramified_tfae {X S : Scheme.{u}} (f : X ⟶ S) :
   tfae_have 1 ↔ 4 := by
     constructor
     · intro hf
-      refine ⟨S.affineOpens, fun V => V.val, iSup_affineOpens_eq_top S,
-        fun V => V.property, fun V => ?_⟩
-      let U : { U : X.affineOpens // U.val ≤ f ⁻¹ᵁ V.val } → X.Opens := fun i => i.val.val
-      have hU : (⨆ i, U i) = f ⁻¹ᵁ V.val := by
-        refine le_antisymm (iSup_le fun i => i.property) fun x hx => ?_
+      refine ⟨S.affineOpens, fun V => V.1, iSup_affineOpens_eq_top S,
+        fun V => V.2, fun V => ?_⟩
+      let U : { U : X.affineOpens // U.1 ≤ f ⁻¹ᵁ V.1 } → X.Opens := fun i => i.1.1
+      have hU : (⨆ i, U i) = f ⁻¹ᵁ V.1 := by
+        refine le_antisymm (iSup_le fun i => i.2) fun x hx => ?_
         obtain ⟨W, hW, hxW, hWle⟩ := Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens hx
         exact (le_iSup U ⟨⟨W, hW⟩, hWle⟩) hxW
-      exact ⟨_, U, hU, fun i => i.val.property,
-          fun i => tfae_1_iff_2.mp hf (U i) i.val.property V.val V.property _⟩
+      exact ⟨_, U, hU, fun i => i.1.2, fun i => tfae_1_iff_2.mp hf (U i) i.1.2 V.1 V.2 _⟩
     · rintro ⟨J, V, hV, hVa, hU⟩
       refine h12.mpr (IsZariskiLocalAtSource.of_isOpenCover_resLE (P := P) hV fun j => ?_)
       obtain ⟨I, U, hUeq, hUa, hP⟩ := hU j

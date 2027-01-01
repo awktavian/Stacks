@@ -93,9 +93,9 @@ variable (D : BaseSpaceDimensionSituation.{u})
     (p : X ⟶ D.space) (hp : D.IsGood p) (p' : X' ⟶ D.space) (hp' : D.IsGood p')
     {f : X' ⟶ X} (hfbase : f ≫ p = p')
     (hfqc : IsQuasiCompact D.site D.base D.base_mem f)
-    (E : ClosedSubspaces D.site D.base D.base_mem X) (hE : D.IsGood (E.val.ι ≫ p))
-    (E' : ClosedSubspaces D.site D.base D.base_mem X') (hE' : D.IsGood (E'.val.ι ≫ p'))
-    {g : E'.val.toFunctor ⟶ E.val.toFunctor} (hgbase : g ≫ (E.val.ι ≫ p) = E'.val.ι ≫ p')
+    (E : ClosedSubspaces D.site D.base D.base_mem X) (hE : D.IsGood (E.1.ι ≫ p))
+    (E' : ClosedSubspaces D.site D.base D.base_mem X') (hE' : D.IsGood (E'.1.ι ≫ p'))
+    {g : E'.1.toFunctor ⟶ E.1.toFunctor} (hgbase : g ≫ (E.1.ι ≫ p) = E'.1.ι ≫ p')
     (hgqc : IsQuasiCompact D.site D.base D.base_mem g)
     (k : ℤ) (rule : GysinComponentRule D p E k) (rule' : GysinComponentRule D p' E' k)
 
@@ -129,26 +129,26 @@ theorem
     isCanonicallyRationallyEquivalentToZeroWithin_gysinCycleMap_properPushforward_sub_of_component
     (h : ∀ W' : IntegralClosedSubspace D.site D.base D.base_mem X',
       deltaDimension D p' W' = k + 1 →
-      IsCanonicallyRationallyEquivalentToZeroWithin.{u, v} D (E.val.ι ≫ p) hE k
+      IsCanonicallyRationallyEquivalentToZeroWithin.{u, v} D (E.1.ι ≫ p) hE k
         (properCycleDegree D p' hp' p hp f W' •
             gysinComponentCycle D p E hE k rule
               (IntegralClosedSubspace.closureImage D.site D.base D.base_mem hp.1
                 (D.isDecentSpace_of_isGood p hp) f W') -
-          properCyclePushforward D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE hgbase hgqc k
+          properCyclePushforward D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE hgbase hgqc k
             (gysinComponentCycle D p' E' hE' k rule' W'))
-        (pointsMap D.site D.base D.base_mem E.val.toFunctor E.val.ι ⁻¹'
+        (pointsMap D.site D.base D.base_mem E.1.toFunctor E.1.ι ⁻¹'
           subspacePointSet D.site D.base D.base_mem X
             (IntegralClosedSubspace.closureImage D.site D.base D.base_mem hp.1
               (D.isDecentSpace_of_isGood p hp) f W').subspace))
     (α' : CycleGroup D p' (k + 1)) :
-    IsCanonicallyRationallyEquivalentToZeroWithin.{u, max (u + 1) v} D (E.val.ι ≫ p) hE k
+    IsCanonicallyRationallyEquivalentToZeroWithin.{u, max (u + 1) v} D (E.1.ι ≫ p) hE k
       (gysinCycleMap D p E hE k rule
           (properCyclePushforward D p' hp' p hp hfbase hfqc (k + 1) α') -
-        properCyclePushforward D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE hgbase hgqc k
+        properCyclePushforward D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE hgbase hgqc k
           (gysinCycleMap D p' E' hE' k rule' α'))
       (⋃ W' : IntegralClosedSubspace D.site D.base D.base_mem X',
-        if α'.val W' = 0 then ∅ else
-          pointsMap D.site D.base D.base_mem E.val.toFunctor E.val.ι ⁻¹'
+        if α'.1 W' = 0 then ∅ else
+          pointsMap D.site D.base D.base_mem E.1.toFunctor E.1.ι ⁻¹'
             subspacePointSet D.site D.base D.base_mem X
               (IntegralClosedSubspace.closureImage D.site D.base D.base_mem hp.1
                 (D.isDecentSpace_of_isGood p hp) f W').subspace) := by
@@ -157,51 +157,53 @@ theorem
     IntegralClosedSubspace.closureImage D.site D.base D.base_mem hp.1
       (D.isDecentSpace_of_isGood p hp) f W' with hWdef
   have hlf0 := (locallyFinite_closure_image_pointsMap D p' hp' p hp hfbase hfqc
-    (cycleSupportFamily D α'.val) (isClosed_cycleSupportFamily D p' hp' α'.val) α'.property.1).1
+    (cycleSupportFamily D α'.1) (isClosed_cycleSupportFamily D p' hp' α'.1) α'.2.1).1
   have hloc : LocallyFinite fun W' : IntegralClosedSubspace D.site D.base D.base_mem X' =>
-      if α'.val W' = 0 then (∅ : Set (points D.site D.base D.base_mem E.val.toFunctor)) else
-        pointsMap D.site D.base D.base_mem E.val.toFunctor E.val.ι ⁻¹'
+      if α'.1 W' = 0 then (∅ : Set (points D.site D.base D.base_mem E.1.toFunctor)) else
+        pointsMap D.site D.base D.base_mem E.1.toFunctor E.1.ι ⁻¹'
           subspacePointSet D.site D.base D.base_mem X (W W').subspace := by
     refine (hlf0.preimage_continuous
-      (continuous_pointsMap D.site D.base D.base_mem E.val.ι)).subset fun W' => ?_
+      (continuous_pointsMap D.site D.base D.base_mem E.1.ι)).subset fun W' => ?_
     split_ifs with hW'
     · exact Set.empty_subset _
     · exact Set.preimage_mono (IntegralClosedSubspace.subspacePointSet_closureImage D.site D.base
         D.base_mem hp.1 (D.isDecentSpace_of_isGood p hp) f W').le
-  refine isCycleFamilySumWithin_finsum D (E.val.ι ≫ p) hE k _ hloc
-    (fun W' => α'.val W' • (properCycleDegree D p' hp' p hp f W' •
+  refine isCycleFamilySumWithin_finsum D (E.1.ι ≫ p) hE k _ hloc
+    (fun W' => α'.1 W' • (properCycleDegree D p' hp' p hp f W' •
         gysinComponentCycle D p E hE k rule (W W') -
-      properCyclePushforward D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE hgbase hgqc k
+      properCyclePushforward D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE hgbase hgqc k
         (gysinComponentCycle D p' E' hE' k rule' W'))) (fun W' => ?_) fun T => ?_
   · split_ifs with hW'
     · rw [hW', zero_smul]
-      exact isCycleFamilySumWithin_zero D (E.val.ι ≫ p) hE k _
-    · exact (h W' (α'.property.2 W' hW')).zsmul neg_mem_canonicalPrincipalDivisors _
-  · have hfin₁ := hasFiniteSupport_mul_finsum_mul (α'.val ·)
+      exact isCycleFamilySumWithin_zero D (E.1.ι ≫ p) hE k _
+    · exact (h W' (α'.2.2 W' hW')).zsmul neg_mem_canonicalPrincipalDivisors _
+  · have hfin₁ := hasFiniteSupport_mul_finsum_mul (α'.1 ·)
       (properCycleMult D p' hp' p hp f · ·)
-      (fun _ W₀ => (gysinComponentCycle D p E hE k rule W₀).val T)
-      (finite_properPushforwardGysinSupport D p hp p' hp' hfbase hfqc E hE k rule α' T)
-    have hfin₂ := hasFiniteSupport_mul_finsum_mul (α'.val ·)
-      (fun W' T' => (gysinComponentCycle D p' E' hE' k rule' W').val T')
-      (fun _ T' => properCycleMult D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE g T' T)
-      (finite_gysinProperPushforwardSupport D p p' hp' E hE E' hE' hgbase hgqc k rule' α' T)
+      (fun _ W₀ => (gysinComponentCycle D p E hE k rule W₀).1 T)
+      (finite_properPushforwardGysinSupport D p hp p' hp' hfbase hfqc E hE E' hE' hgbase
+        hgqc k rule rule' α' T)
+    have hfin₂ := hasFiniteSupport_mul_finsum_mul (α'.1 ·)
+      (fun W' T' => (gysinComponentCycle D p' E' hE' k rule' W').1 T')
+      (fun _ T' => properCycleMult D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE g T' T)
+      (finite_gysinProperPushforwardSupport D p hp p' hp' hfbase hfqc E hE E' hE' hgbase
+        hgqc k rule rule' α' T)
     change (gysinCycleMap D p E hE k rule
-        (properCyclePushforward D p' hp' p hp hfbase hfqc (k + 1) α')).val T -
-      (properCyclePushforward D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE hgbase hgqc k
-        (gysinCycleMap D p' E' hE' k rule' α')).val T = _
-    rw [gysinCoeff_properPushforward D p hp p' hp' hfbase hfqc E hE k rule α' T,
-      properPushforward_gysinCoeff D p p' hp' E hE E' hE' hgbase hgqc k rule' α' T,
-      ← finsum_sub_distrib hfin₁ hfin₂]
+        (properCyclePushforward D p' hp' p hp hfbase hfqc (k + 1) α')).1 T -
+      (properCyclePushforward D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE hgbase hgqc k
+        (gysinCycleMap D p' E' hE' k rule' α')).1 T = _
+    rw [gysinCoeff_properPushforward D p hp p' hp' hfbase hfqc E hE E' hE' hgbase hgqc k rule
+      rule' α' T, properPushforward_gysinCoeff D p hp p' hp' hfbase hfqc E hE E' hE' hgbase hgqc
+      k rule rule' α' T, ← finsum_sub_distrib hfin₁ hfin₂]
     refine finsum_congr fun W' => ?_
     have hsingle : (∑ᶠ W₀ : IntegralClosedSubspace D.site D.base D.base_mem X,
-        properCycleMult D p' hp' p hp f W' W₀ * (gysinComponentCycle D p E hE k rule W₀).val T) =
+        properCycleMult D p' hp' p hp f W' W₀ * (gysinComponentCycle D p E hE k rule W₀).1 T) =
         properCycleDegree D p' hp' p hp f W' *
-          (gysinComponentCycle D p E hE k rule (W W')).val T := by
+          (gysinComponentCycle D p E hE k rule (W W')).1 T := by
       rw [finsum_eq_single _ (W W') fun W₀ hW₀ => by
         rw [properCycleMult_eq_zero_of_ne D p' hp' p hp f W' (Ne.symm hW₀), zero_mul]]
       unfold properCycleMult
-      rw [ite_eq_left rfl]
-    rw [hsingle, ← properPushforward_apply D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE hgbase hgqc k]
+      rw [if_pos rfl]
+    rw [hsingle, ← properPushforward_apply D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE hgbase hgqc k]
     rw [AddSubgroup.coe_zsmul, Pi.smul_apply, smul_eq_mul, AddSubgroup.coe_sub, Pi.sub_apply,
       AddSubgroup.coe_zsmul, Pi.smul_apply, smul_eq_mul, mul_sub]
 
@@ -215,9 +217,9 @@ variable (D : BaseSpaceDimensionSituation.{u})
     {X X' : (BigFppfOver D.site D.base D.base_mem)ᵒᵖ ⥤ Type u}
     (p : X ⟶ D.space) (hp : D.IsGood p) (p' : X' ⟶ D.space) (hp' : D.IsGood p')
     {f : X' ⟶ X} (hfbase : f ≫ p = p')
-    (E : ClosedSubspaces D.site D.base D.base_mem X) (hE : D.IsGood (E.val.ι ≫ p))
-    (E' : ClosedSubspaces D.site D.base D.base_mem X') (hE' : D.IsGood (E'.val.ι ≫ p'))
-    {g : E'.val.toFunctor ⟶ E.val.toFunctor} (hgbase : g ≫ (E.val.ι ≫ p) = E'.val.ι ≫ p')
+    (E : ClosedSubspaces D.site D.base D.base_mem X) (hE : D.IsGood (E.1.ι ≫ p))
+    (E' : ClosedSubspaces D.site D.base D.base_mem X') (hE' : D.IsGood (E'.1.ι ≫ p'))
+    {g : E'.1.toFunctor ⟶ E.1.toFunctor} (hgbase : g ≫ (E.1.ι ≫ p) = E'.1.ι ≫ p')
     (hgqc : IsQuasiCompact D.site D.base D.base_mem g) (k : ℤ)
 
 /-- For an integral closed subspace `W ⊆ E`, the component cycle of Stacks 0ER1 at the canonical
@@ -225,7 +227,7 @@ rule is the pushforward along `W → E` of the extended component cycle
 `AlgebraicGeometry.Space.chernComponentCycleOrZero`, whatever the δ-dimension of `W`. -/
 theorem gysinComponentCycle_canonicalGysinComponentRule_of_le
     (chern : FirstChernComponentCycleRule D p k)
-    {W : IntegralClosedSubspace D.site D.base D.base_mem X} (hWE : W.subspace ≤ E.val) :
+    {W : IntegralClosedSubspace D.site D.base D.base_mem X} (hWE : W.subspace ≤ E.1) :
     gysinComponentCycle D p E hE k (canonicalGysinComponentRule D p hp E hE k chern) W =
       containedPushforward D p E hE k hWE (chernComponentCycleOrZero D p k chern W) := by
   by_cases hW : deltaDimension D p W = k + 1
@@ -240,15 +242,15 @@ Remark 0ER3, with `|E'| = |f|⁻¹|E|`, let `W' ⊆ X'` be an integral closed su
 `k + 1` not contained in `E'` whose image closure `W ⊆ X` has δ-dimension other than `k + 1`.
 Then `g_*[E' ∩ W']_k = 0`; as `f_*[W'] = 0`, both sides of Stacks 0ER5 vanish at `[W']`. -/
 theorem properCyclePushforward_gysinIntersectionCycle_eq_zero_of_deltaDimension_closureImage_ne
-    (hpt : subspacePointSet D.site D.base D.base_mem X' E'.val =
+    (hpt : subspacePointSet D.site D.base D.base_mem X' E'.1 =
       pointsMap D.site D.base D.base_mem X' f ⁻¹'
-        subspacePointSet D.site D.base D.base_mem X E.val)
-    (hw : g ≫ E.val.ι = E'.val.ι ≫ f)
+        subspacePointSet D.site D.base D.base_mem X E.1)
+    (hw : g ≫ E.1.ι = E'.1.ι ≫ f)
     {W' : IntegralClosedSubspace D.site D.base D.base_mem X'}
-    (hW' : deltaDimension D p' W' = k + 1) (hW'E' : ¬ W'.subspace ≤ E'.val)
+    (hW' : deltaDimension D p' W' = k + 1) (hW'E' : ¬ W'.subspace ≤ E'.1)
     (hdim : deltaDimension D p (IntegralClosedSubspace.closureImage D.site D.base D.base_mem hp.1
       (D.isDecentSpace_of_isGood p hp) f W') ≠ k + 1) :
-    properCyclePushforward D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE hgbase hgqc k
+    properCyclePushforward D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE hgbase hgqc k
       (gysinIntersectionCycle D p' hp' E' hE' k W' hW' hW'E') = 0 := by
   set W := IntegralClosedSubspace.closureImage D.site D.base D.base_mem hp.1
     (D.isDecentSpace_of_isGood p hp) f W' with hWdef
@@ -256,7 +258,7 @@ theorem properCyclePushforward_gysinIntersectionCycle_eq_zero_of_deltaDimension_
     have h := IntegralClosedSubspace.deltaDimension_closureImage_le D p' p hp' hp f hfbase W'
     change deltaDimension D p W ≤ _ at h
     omega
-  have hWE : ¬ W.subspace ≤ E.val := not_le_closureImage_of_not_le D p hp p' hp' f E E' hpt W' hW'E'
+  have hWE : ¬ W.subspace ≤ E.1 := not_le_closureImage_of_not_le D p hp p' hp' f E E' hpt W' hW'E'
   refine Subtype.ext (funext fun T => ?_)
   rw [properPushforward_apply]
   refine finsum_eq_zero_of_forall_eq_zero fun T' => ?_
@@ -264,19 +266,19 @@ theorem properCyclePushforward_gysinIntersectionCycle_eq_zero_of_deltaDimension_
   have hc := left_ne_zero_of_mul hne
   have hm := right_ne_zero_of_mul hne
   obtain ⟨hTeq, hdeg⟩ :=
-    (properCycleMult_ne_zero_iff D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE g T' T).1 hm
-  have hT'k : deltaDimension D (E'.val.ι ≫ p') T' = k :=
-    (gysinIntersectionCycle D p' hp' E' hE' k W' hW' hW'E').property.2 T' hc
-  have hTk : deltaDimension D (E.val.ι ≫ p) T = k := by
-    rw [← hTeq, deltaDimension_closureImage_of_properCycleDegree_ne_zero D (E'.val.ι ≫ p') hE'
-      (E.val.ι ≫ p) hE g hdeg, hT'k]
+    (properCycleMult_ne_zero_iff D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE g T' T).1 hm
+  have hT'k : deltaDimension D (E'.1.ι ≫ p') T' = k :=
+    (gysinIntersectionCycle D p' hp' E' hE' k W' hW' hW'E').2.2 T' hc
+  have hTk : deltaDimension D (E.1.ι ≫ p) T = k := by
+    rw [← hTeq, deltaDimension_closureImage_of_properCycleDegree_ne_zero D (E'.1.ι ≫ p') hE'
+      (E.1.ι ≫ p) hE g hdeg, hT'k]
   set t := T.ambientGenericPoint D.site D.base D.base_mem with htdef
-  have htT : t ∈ subspacePointSet D.site D.base D.base_mem E.val.toFunctor T.subspace := ⟨_, rfl⟩
-  have hx : pointsMap D.site D.base D.base_mem E.val.toFunctor E.val.ι t ∈
+  have htT : t ∈ subspacePointSet D.site D.base D.base_mem E.1.toFunctor T.subspace := ⟨_, rfl⟩
+  have hx : pointsMap D.site D.base D.base_mem E.1.toFunctor E.1.ι t ∈
       subspacePointSet D.site D.base D.base_mem X W.subspace := by
     rw [← hTeq, IntegralClosedSubspace.subspacePointSet_closureImage] at htT
     refine (closure_minimal ?_ ((isClosed_subspacePointSet_of_isClosedSubspace D hp.1 W.subspace
-      W.isClosedSubspace).preimage (continuous_pointsMap D.site D.base D.base_mem E.val.ι))) htT
+      W.isClosedSubspace).preimage (continuous_pointsMap D.site D.base D.base_mem E.1.ι))) htT
     rintro - ⟨y, hy, rfl⟩
     have hy' := subspacePointSet_subset_of_gysinIntersectionCycle_ne_zero D p' hp' E' hE' k W' hW'
       hW'E' T' hc hy
@@ -284,17 +286,16 @@ theorem properCyclePushforward_gysinIntersectionCycle_eq_zero_of_deltaDimension_
     rw [pointsMap_apply_comm D.site D.base D.base_mem hw y, hWdef,
       IntegralClosedSubspace.subspacePointSet_closureImage]
     exact subset_closure ⟨_, hy', rfl⟩
-  have hne' : pointsMap D.site D.base D.base_mem E.val.toFunctor E.val.ι t ≠
+  have hne' : pointsMap D.site D.base D.base_mem E.1.toFunctor E.1.ι t ≠
       W.ambientGenericPoint D.site D.base D.base_mem := fun h =>
-    notMem_subspacePointSet_ambientGenericPoint_of_not_le D hp.1 E.val E.property W hWE (h ▸
-        ⟨t, rfl⟩)
+    notMem_subspacePointSet_ambientGenericPoint_of_not_le D hp.1 E.1 E.2 W hWE (h ▸ ⟨t, rfl⟩)
   have hle := inducedDimensionValue_le_of_mem_of_ne D p hp (deltaDimension D p W - 1) W
     (by ring) hx hne'
-  have hlqf : IsLocallyQuasiFinite D.site D.base D.base_mem E.val.ι :=
-    isLocallyQuasiFinite_of_isImmersion D.site D.base D.base_mem E.val.ι
-      (isImmersion_of_isClosedImmersion D.site D.base D.base_mem E.property.2)
-  have heq := D.deltaValue_comp_of_isLocallyQuasiFinite hE.1 hp.1 E.val.ι p hlqf hp.2.2 t
-  have hTk' : D.deltaValue (E.val.ι ≫ p) t = k := hTk
+  have hlqf : IsLocallyQuasiFinite D.site D.base D.base_mem E.1.ι :=
+    isLocallyQuasiFinite_of_isImmersion D.site D.base D.base_mem E.1.ι
+      (isImmersion_of_isClosedImmersion D.site D.base D.base_mem E.2.2)
+  have heq := D.deltaValue_comp_of_isLocallyQuasiFinite hE.1 hp.1 E.1.ι p hlqf hp.2.2 t
+  have hTk' : D.deltaValue (E.1.ι ≫ p) t = k := hTk
   change D.deltaValue p _ ≤ _ at hle
   omega
 
@@ -315,10 +316,10 @@ Stacks 0EQT asks for it. Then `i^* f_*[W'] - g_* (i')^*[W']` is canonically rati
 to zero on `E`, within the inverse image of `|W|`. -/
 theorem
     isCanonicallyRationallyEquivalentToZeroWithin_gysinComponentCycle_properPushforward_sub_of_le
-    (hf : IsProper D.site D.base D.base_mem f) (hw : g ≫ E.val.ι = E'.val.ι ≫ f)
+    (hf : IsProper D.site D.base D.base_mem f) (hw : g ≫ E.1.ι = E'.1.ι ≫ f)
     (chern : FirstChernComponentCycleRule D p k) (chern' : FirstChernComponentCycleRule D p' k)
     {W' : IntegralClosedSubspace D.site D.base D.base_mem X'}
-    (hW' : deltaDimension D p' W' = k + 1) (hW'E' : W'.subspace ≤ E'.val)
+    (hW' : deltaDimension D p' W' = k + 1) (hW'E' : W'.subspace ≤ E'.1)
     (hC : ∀ (W : IntegralClosedSubspace D.site D.base D.base_mem X)
       (fW : W'.subspace.toFunctor ⟶ W.subspace.toFunctor)
       (hfW : fW ≫ W.subspace.ι = W'.subspace.ι ≫ f)
@@ -332,15 +333,15 @@ theorem
             (chern' W' hW') -
           properCycleDegree D p' hp' p hp f W' • chernComponentCycleOrZero D p k chern W)
         Set.univ) :
-    IsCanonicallyRationallyEquivalentToZeroWithin.{u, v} D (E.val.ι ≫ p) hE k
+    IsCanonicallyRationallyEquivalentToZeroWithin.{u, v} D (E.1.ι ≫ p) hE k
       (properCycleDegree D p' hp' p hp f W' •
           gysinComponentCycle D p E hE k (canonicalGysinComponentRule D p hp E hE k chern)
             (IntegralClosedSubspace.closureImage D.site D.base D.base_mem hp.1
               (D.isDecentSpace_of_isGood p hp) f W') -
-        properCyclePushforward D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE hgbase hgqc k
+        properCyclePushforward D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE hgbase hgqc k
           (gysinComponentCycle D p' E' hE' k
             (canonicalGysinComponentRule D p' hp' E' hE' k chern') W'))
-      (pointsMap D.site D.base D.base_mem E.val.toFunctor E.val.ι ⁻¹'
+      (pointsMap D.site D.base D.base_mem E.1.toFunctor E.1.ι ⁻¹'
         subspacePointSet D.site D.base D.base_mem X
           (IntegralClosedSubspace.closureImage D.site D.base D.base_mem hp.1
             (D.isDecentSpace_of_isGood p hp) f W').subspace) := by
@@ -355,7 +356,7 @@ theorem
   have hWg := isGood_integralClosedSubspace D p hp W
   have hW'g := isGood_integralClosedSubspace D p' hp' W'
   have hsq : fW ≫ Subfunctor.homOfLe hWE = Subfunctor.homOfLe hW'E' ≫ g := by
-    rw [← cancel_mono E.val.ι, Category.assoc, Subfunctor.homOfLe_ι, hfW, Category.assoc, hw,
+    rw [← cancel_mono E.1.ι, Category.assoc, Subfunctor.homOfLe_ι, hfW, Category.assoc, hw,
       ← Category.assoc, Subfunctor.homOfLe_ι]
   rw [gysinComponentCycle_canonicalGysinComponentRule_of_le D p hp E hE k chern hWE,
     gysinComponentCycle_of_le D p' E' hE' k _ hW' hW'E', canonicalGysinComponentRule_chernCycle]
@@ -364,7 +365,7 @@ theorem
     (isClosedImmersion_homOfLe_of_le D E hWE) (homOfLe_comp_structure D p E hWE) hsq hgbase hgqc
     (IntegralClosedSubspace.comp_structure_of_comp_ι_eq D hfbase hfW)
     (IntegralClosedSubspace.isQuasiCompact_of_comp_ι_eq D hp' hp hf hfW) k (chern' W' hW')
-  have hpush' : properCyclePushforward D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE hgbase hgqc k
+  have hpush' : properCyclePushforward D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE hgbase hgqc k
         (containedPushforward D p' E' hE' k hW'E' (chern' W' hW')) =
       containedPushforward D p E hE k hWE
         (properCyclePushforward D (W'.subspace.ι ≫ p') hW'g (W.subspace.ι ≫ p) hWg
@@ -404,15 +405,15 @@ Then for every `(k+1)`-cycle `α'` on `X'`
 is canonically rationally equivalent to zero on `E`. The remaining branch, `W' ⊄ E'` with image
 closure of smaller δ-dimension, is proved:
 `properCyclePushforward_gysinIntersectionCycle_eq_zero_of_deltaDimension_closureImage_ne`. -/
-theorem isCanonicallyRationallyEquivalentToZeroWithin_gysinCycleMap_canonical_properPushforward_sub
+theorem isCanonicallyRationallyEquivalentToZeroWithin_gysinCycleMap_canonicalGysinComponentRule_properPushforward_sub
     (hf : IsProper D.site D.base D.base_mem f)
-    (hpt : subspacePointSet D.site D.base D.base_mem X' E'.val =
+    (hpt : subspacePointSet D.site D.base D.base_mem X' E'.1 =
       pointsMap D.site D.base D.base_mem X' f ⁻¹'
-        subspacePointSet D.site D.base D.base_mem X E.val)
-    (hw : g ≫ E.val.ι = E'.val.ι ≫ f)
+        subspacePointSet D.site D.base D.base_mem X E.1)
+    (hw : g ≫ E.1.ι = E'.1.ι ≫ f)
     (chern : FirstChernComponentCycleRule D p k) (chern' : FirstChernComponentCycleRule D p' k)
     (hC : ∀ (W' : IntegralClosedSubspace D.site D.base D.base_mem X')
-      (hW' : deltaDimension D p' W' = k + 1), W'.subspace ≤ E'.val →
+      (hW' : deltaDimension D p' W' = k + 1), W'.subspace ≤ E'.1 →
       ∀ (W : IntegralClosedSubspace D.site D.base D.base_mem X)
         (fW : W'.subspace.toFunctor ⟶ W.subspace.toFunctor)
         (hfW : fW ≫ W.subspace.ι = W'.subspace.ι ≫ f),
@@ -428,26 +429,25 @@ theorem isCanonicallyRationallyEquivalentToZeroWithin_gysinCycleMap_canonical_pr
             properCycleDegree D p' hp' p hp f W' • chernComponentCycleOrZero D p k chern W)
           Set.univ)
     (hD : ∀ (W' : IntegralClosedSubspace D.site D.base D.base_mem X')
-      (hW' : deltaDimension D p' W' = k + 1) (hW'E' : ¬ W'.subspace ≤ E'.val)
+      (hW' : deltaDimension D p' W' = k + 1) (hW'E' : ¬ W'.subspace ≤ E'.1)
       (hW : deltaDimension D p (IntegralClosedSubspace.closureImage D.site D.base D.base_mem hp.1
         (D.isDecentSpace_of_isGood p hp) f W') = k + 1),
-      properCyclePushforward D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE hgbase hgqc k
+      properCyclePushforward D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE hgbase hgqc k
           (gysinIntersectionCycle D p' hp' E' hE' k W' hW' hW'E') =
         properCycleDegree D p' hp' p hp f W' •
           gysinIntersectionCycle D p hp E hE k _ hW
             (not_le_closureImage_of_not_le D p hp p' hp' f E E' hpt W' hW'E'))
     (α' : CycleGroup D p' (k + 1)) :
-    IsCanonicallyRationallyEquivalentToZeroWithin.{u, max (u + 1) v} D (E.val.ι ≫ p) hE k
+    IsCanonicallyRationallyEquivalentToZeroWithin.{u, max (u + 1) v} D (E.1.ι ≫ p) hE k
       (gysinCycleMap D p E hE k (canonicalGysinComponentRule D p hp E hE k chern)
           (properCyclePushforward D p' hp' p hp hfbase hf.2.1.2 (k + 1) α') -
-        properCyclePushforward D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE hgbase hgqc k
+        properCyclePushforward D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE hgbase hgqc k
           (gysinCycleMap D p' E' hE' k (canonicalGysinComponentRule D p' hp' E' hE' k chern') α'))
       Set.univ := by
-  refine
-    (isCanonicallyRationallyEquivalentToZeroWithin_gysinCycleMap_properPushforward_sub_of_component
+  refine (isCanonicallyRationallyEquivalentToZeroWithin_gysinCycleMap_properPushforward_sub_of_component.{v}
     D p hp p' hp' hfbase hf.2.1.2 E hE E' hE' hgbase hgqc k _ _ (fun W' hW' => ?_) α').mono
     (Set.subset_univ _)
-  by_cases hW'E' : W'.subspace ≤ E'.val
+  by_cases hW'E' : W'.subspace ≤ E'.1
   · exact
       isCanonicallyRationallyEquivalentToZeroWithin_gysinComponentCycle_properPushforward_sub_of_le
       D p hp p' hp' hfbase E hE E' hE' hgbase hgqc k hf hw chern chern' hW' hW'E' (hC W' hW' hW'E')
@@ -458,14 +458,14 @@ theorem isCanonicallyRationallyEquivalentToZeroWithin_gysinCycleMap_canonical_pr
       hp.1 (D.isDecentSpace_of_isGood p hp) f W') = k + 1
     · rw [gysinComponentCycle_of_not_le D p E hE k _ hW hWE,
         canonicalGysinComponentRule_intersectionCycle, hD W' hW' hW'E' hW, sub_self]
-      exact isCycleFamilySumWithin_zero D (E.val.ι ≫ p) hE k _
+      exact isCycleFamilySumWithin_zero D (E.1.ι ≫ p) hE k _
     · have hdeg : properCycleDegree D p' hp' p hp f W' = 0 := by
         unfold properCycleDegree
-        rw [ite_eq_right (by rwa [hW'])]
+        rw [if_neg (by rwa [hW'])]
       rw [hdeg, zero_smul,
         properCyclePushforward_gysinIntersectionCycle_eq_zero_of_deltaDimension_closureImage_ne D p
           hp p' hp' hfbase E hE E' hE' hgbase hgqc k hpt hw hW' hW'E' hW, sub_zero]
-      exact isCycleFamilySumWithin_zero D (E.val.ι ≫ p) hE k _
+      exact isCycleFamilySumWithin_zero D (E.1.ι ≫ p) hE k _
 
 end Canonical
 
@@ -481,8 +481,8 @@ morphism over the base when `f` is. -/
 theorem comp_structure_of_comp_ι_eq_comp_ι {p : X ⟶ D.space} {p' : X' ⟶ D.space}
     {E : ClosedSubspaces D.site D.base D.base_mem X}
     {E' : ClosedSubspaces D.site D.base D.base_mem X'} {f₀ : X' ⟶ X} (hfbase : f₀ ≫ p = p')
-    {g : E'.val.toFunctor ⟶ E.val.toFunctor} (hw : g ≫ E.val.ι = E'.val.ι ≫ f₀) :
-    g ≫ (E.val.ι ≫ p) = E'.val.ι ≫ p' := by
+    {g : E'.1.toFunctor ⟶ E.1.toFunctor} (hw : g ≫ E.1.ι = E'.1.ι ≫ f₀) :
+    g ≫ (E.1.ι ≫ p) = E'.1.ι ≫ p' := by
   rw [← Category.assoc, hw, Category.assoc, hfbase]
 
 /-- The morphism `g : E' ⟶ E` of a commutative square `g ≫ i = i' ≫ f` of closed subspaces is
@@ -491,13 +491,12 @@ theorem isQuasiCompact_of_comp_ι_eq_comp_ι {p : X ⟶ D.space} {p' : X' ⟶ D.
     (hp : D.IsGood p) (hp' : D.IsGood p') {E : ClosedSubspaces D.site D.base D.base_mem X}
     {E' : ClosedSubspaces D.site D.base D.base_mem X'} {f₀ : X' ⟶ X}
     (hf : IsQuasiCompact D.site D.base D.base_mem f₀)
-    {g : E'.val.toFunctor ⟶ E.val.toFunctor} (hw : g ≫ E.val.ι = E'.val.ι ≫ f₀) :
+    {g : E'.1.toFunctor ⟶ E.1.toFunctor} (hw : g ≫ E.1.ι = E'.1.ι ≫ f₀) :
     IsQuasiCompact D.site D.base D.base_mem g :=
-  isQuasiCompact_of_comp_mono D.site D.base D.base_mem g E.val.ι (by
+  isQuasiCompact_of_comp_mono D.site D.base D.base_mem g E.1.ι (by
     rw [hw]
-    exact isQuasiCompact_comp D.site D.base D.base_mem hp'.1 hp.1 E'.val.ι f₀
-      (isQuasiCompact_of_isClosedImmersion D.site D.base D.base_mem E'.val.ι E'.property.1 hp'.1
-        E'.property.2) hf)
+    exact isQuasiCompact_comp D.site D.base D.base_mem hp'.1 hp.1 E'.1.ι f₀
+      (isQuasiCompact_of_isClosedImmersion D.site D.base D.base_mem E'.1.ι E'.2.1 hp'.1 E'.2.2) hf)
 
 end Square
 
@@ -517,9 +516,9 @@ subspace (`AlgebraicGeometry.Space.zeroScheme_modulePullbackSections`). -/
 theorem subspacePointSet_vanishingLocus_pullbackGlobalSection (hL : IsInvertibleSheaf D p hp L) :
     subspacePointSet D.site D.base D.base_mem X'
         (vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp' f L)
-          (pullbackGlobalSection D p hp p' hp' f L s)).val =
+          (pullbackGlobalSection D p hp p' hp' f L s)).1 =
       pointsMap D.site D.base D.base_mem X' f.hom ⁻¹'
-        subspacePointSet D.site D.base D.base_mem X (vanishingLocus D p hp L s).val := by
+        subspacePointSet D.site D.base D.base_mem X (vanishingLocus D p hp L s).1 := by
   have h : vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp' f L)
       (pullbackGlobalSection D p hp p' hp' f L s) = _ :=
     zeroScheme_modulePullbackSections D.site D.base D.base_mem ⟨X, hp.1⟩ ⟨X', hp'.1⟩ L hL s f
@@ -544,15 +543,15 @@ theorem
     (hfbase : f.hom ≫ p = p') (hf : IsProper D.site D.base D.base_mem f.hom)
     (hL : IsInvertibleSheaf D p hp L) (k : ℤ)
     {g : (vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp' f L)
-          (pullbackGlobalSection D p hp p' hp' f L s)).val.toFunctor ⟶
-        (vanishingLocus D p hp L s).val.toFunctor}
-    (hw : g ≫ (vanishingLocus D p hp L s).val.ι =
+          (pullbackGlobalSection D p hp p' hp' f L s)).1.toFunctor ⟶
+        (vanishingLocus D p hp L s).1.toFunctor}
+    (hw : g ≫ (vanishingLocus D p hp L s).1.ι =
         (vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp' f L)
-          (pullbackGlobalSection D p hp p' hp' f L s)).val.ι ≫ f.hom)
+          (pullbackGlobalSection D p hp p' hp' f L s)).1.ι ≫ f.hom)
     (hC : ∀ (W' : IntegralClosedSubspace D.site D.base D.base_mem X')
       (hW' : deltaDimension D p' W' = k + 1),
       W'.subspace ≤ (vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp' f L)
-          (pullbackGlobalSection D p hp p' hp' f L s)).val →
+          (pullbackGlobalSection D p hp p' hp' f L s)).1 →
       ∀ (W : IntegralClosedSubspace D.site D.base D.base_mem X)
         (fW : W'.subspace.toFunctor ⟶ W.subspace.toFunctor)
         (hfW : fW ≫ W.subspace.ι = W'.subspace.ι ≫ f.hom),
@@ -572,13 +571,13 @@ theorem
     (hD : ∀ (W' : IntegralClosedSubspace D.site D.base D.base_mem X')
       (hW' : deltaDimension D p' W' = k + 1)
       (hW'E' : ¬ W'.subspace ≤ (vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp' f L)
-          (pullbackGlobalSection D p hp p' hp' f L s)).val)
+          (pullbackGlobalSection D p hp p' hp' f L s)).1)
       (hW : deltaDimension D p (IntegralClosedSubspace.closureImage D.site D.base D.base_mem hp.1
         (D.isDecentSpace_of_isGood p hp) f.hom W') = k + 1),
       properCyclePushforward D ((vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp' f L)
-          (pullbackGlobalSection D p hp p' hp' f L s)).val.ι ≫ p')
+          (pullbackGlobalSection D p hp p' hp' f L s)).1.ι ≫ p')
           (isGood_vanishingLocus D p' hp' _ _)
-          ((vanishingLocus D p hp L s).val.ι ≫ p) (isGood_vanishingLocus D p hp L s)
+          ((vanishingLocus D p hp L s).1.ι ≫ p) (isGood_vanishingLocus D p hp L s)
           (comp_structure_of_comp_ι_eq_comp_ι D hfbase hw)
           (isQuasiCompact_of_comp_ι_eq_comp_ι D hp hp' hf.2.1.2 hw) k
           (gysinIntersectionCycle D p' hp'
@@ -595,15 +594,15 @@ theorem
               hW'E'))
     (α' : CycleGroup D p' (k + 1)) :
     IsCanonicallyRationallyEquivalentToZeroWithin.{u, max (u + 1) v} D
-      ((vanishingLocus D p hp L s).val.ι ≫ p)
+      ((vanishingLocus D p hp L s).1.ι ≫ p)
       (isGood_vanishingLocus D p hp L s) k
       (gysinCycleMap D p (vanishingLocus D p hp L s) (isGood_vanishingLocus D p hp L s) k
           (sectionGysinRule D p hp L s k hL)
           (properCyclePushforward D p' hp' p hp hfbase hf.2.1.2 (k + 1) α') -
         properCyclePushforward D ((vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp' f L)
-          (pullbackGlobalSection D p hp p' hp' f L s)).val.ι ≫ p')
+          (pullbackGlobalSection D p hp p' hp' f L s)).1.ι ≫ p')
           (isGood_vanishingLocus D p' hp' _ _)
-          ((vanishingLocus D p hp L s).val.ι ≫ p) (isGood_vanishingLocus D p hp L s)
+          ((vanishingLocus D p hp L s).1.ι ≫ p) (isGood_vanishingLocus D p hp L s)
           (comp_structure_of_comp_ι_eq_comp_ι D hfbase hw)
           (isQuasiCompact_of_comp_ι_eq_comp_ι D hp hp' hf.2.1.2 hw) k
           (gysinCycleMap D p' (vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp' f L)
@@ -612,7 +611,7 @@ theorem
               (pullbackGlobalSection D p hp p' hp' f L s) k
               (isInvertibleSheaf_pullbackSheaf D p hp p' hp' f L hL)) α'))
       Set.univ :=
-  isCanonicallyRationallyEquivalentToZeroWithin_gysinCycleMap_canonical_properPushforward_sub
+  isCanonicallyRationallyEquivalentToZeroWithin_gysinCycleMap_canonicalGysinComponentRule_properPushforward_sub
     D p hp p' hp' hfbase (vanishingLocus D p hp L s) (isGood_vanishingLocus D p hp L s)
     (vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp' f L)
           (pullbackGlobalSection D p hp p' hp' f L s))

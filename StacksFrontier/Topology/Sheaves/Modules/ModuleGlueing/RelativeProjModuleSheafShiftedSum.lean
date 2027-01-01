@@ -64,6 +64,7 @@ open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Opp
 
 universe u
 
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 namespace Stacks.RelativeProj.Situation
 
@@ -129,7 +130,7 @@ public theorem pullback_map_ι_shiftedSumSheafMap (n : ℤ) :
   have h := ι_comp_sigmaComparison (Scheme.Modules.pullback (relativeProjToBase s))
     (fun k : ℤ => ℳ.piece k) n
   change _ ≫ (PreservesCoproduct.iso _ _).inv = _ at h
-  erw [shiftedSumSheafMap, ← h, Category.assoc, Iso.inv_hom_id_assoc, Sigma.ι_comp_desc]
+  erw [shiftedSumSheafMap, ← h, Category.assoc, Iso.inv_hom_id_assoc, Sigma.ι_desc]
 
 /-- **The canonical map `π^*ℳ ⟶ ⨁_{n ∈ ℤ} (ℳ(n))~` is the only morphism with these components.** -/
 public theorem shiftedSumSheafMap_ext
@@ -161,6 +162,7 @@ open AlgebraicGeometry.ProjectiveSpectrum.Proj Stacks.AlgebraicGeometry.ProjStal
 open Stacks.AlgebraicGeometry.ProjShiftedSections Stacks.GradedModule
 
 attribute [local instance] ProjectiveSpectrum.isPrime
+attribute [local instance_reducible] ProjectiveSpectrum.top
 attribute [local instance] Stacks.RelativeProj.Situation.sectionModuleDecomposition
 
 omit [∀ n : ℤ, (ℳ.piece n).IsQuasicoherent] in
@@ -218,12 +220,12 @@ public theorem sectionModuleShiftLinearMap_mem (U : s.base.Opens) (n : ℤ) (k :
 the identification `Γ(W, ℳ(n)) = Γ(W, ℳ)(n)`. -/
 public def moduleChartShiftComparison (W : s.base.affineOpens) (n : ℤ) :
     moduleChart (ℳ.shift n) W ⟶
-      associatedModuleSheaf (s.sectionRingGrading W.val)
-        (shiftedGrading (sectionModuleGrading ℳ W.val) n) :=
+      associatedModuleSheaf (s.sectionRingGrading W.1)
+        (shiftedGrading (sectionModuleGrading ℳ W.1) n) :=
   Stacks.AlgebraicGeometry.ProjSheafFunctoriality.associatedModuleSheafMap
-    (s.sectionRingGrading W.val) (sectionModuleGrading (ℳ.shift n) W.val)
-    (shiftedGrading (sectionModuleGrading ℳ W.val) n) (sectionModuleShiftLinearMap ℳ W.val n)
-    (sectionModuleShiftLinearMap_mem ℳ W.val n)
+    (s.sectionRingGrading W.1) (sectionModuleGrading (ℳ.shift n) W.1)
+    (shiftedGrading (sectionModuleGrading ℳ W.1) n) (sectionModuleShiftLinearMap ℳ W.1 n)
+    (sectionModuleShiftLinearMap_mem ℳ W.1 n)
 
 omit [∀ n : ℤ, (ℳ.piece n).IsQuasicoherent] in
 /-- The identification of the degree-zero piece of `ℳ(n)` with `ℳ_n` does not change the
@@ -243,26 +245,24 @@ through the comparison with `Γ(W, ℳ)(n)~`: for a section `m` of `ℳ_n` over 
 attached to `m`, read as a degree-zero section of `ℳ(n)`, goes to
 `Stacks.AlgebraicGeometry.ProjShiftedSections.degreeNToGlobalSections` of `m` in degree `n`. -/
 public theorem moduleChartShiftComparison_degreeZeroToGlobalSections (W : s.base.affineOpens)
-    (n : ℤ) (m : (ℳ.piece n).val.obj (op W.val)) :
+    (n : ℤ) (m : (ℳ.piece n).val.obj (op W.1)) :
     ((moduleChartShiftComparison ℳ W n).val.app (op ⊤)).hom
-        (degreeZeroToGlobalSections (s.sectionRingGrading W.val)
-          (sectionModuleGrading (ℳ.shift n) W.val)
-          (degreeZeroSectionElem (ℳ.shift n) W.val
-            (((shiftPieceZeroIso ℳ n).hom.val.app (op W.val)).hom m))) =
-      degreeNToGlobalSections (s.sectionRingGrading W.val) (sectionModuleGrading ℳ W.val) n
-        ⟨DirectSum.of (sectionModulePieces ℳ W.val) n m,
-            mem_sectionModuleGrading_of ℳ W.val m⟩ := by
+        (degreeZeroToGlobalSections (s.sectionRingGrading W.1)
+          (sectionModuleGrading (ℳ.shift n) W.1)
+          (degreeZeroSectionElem (ℳ.shift n) W.1
+            (((shiftPieceZeroIso ℳ n).hom.val.app (op W.1)).hom m))) =
+      degreeNToGlobalSections (s.sectionRingGrading W.1) (sectionModuleGrading ℳ W.1) n
+        ⟨DirectSum.of (sectionModulePieces ℳ W.1) n m, mem_sectionModuleGrading_of ℳ W.1 m⟩ := by
   refine Subtype.ext (funext fun x => ?_)
-  refine Eq.trans ?_ (degreeNToGlobalSections_apply (s.sectionRingGrading W.val)
-    (sectionModuleGrading ℳ W.val) n
-    ⟨DirectSum.of (sectionModulePieces ℳ W.val) n m, mem_sectionModuleGrading_of ℳ W.val m⟩
-        x.val).symm
+  refine Eq.trans ?_ (degreeNToGlobalSections_apply (s.sectionRingGrading W.1)
+    (sectionModuleGrading ℳ W.1) n
+    ⟨DirectSum.of (sectionModulePieces ℳ W.1) n m, mem_sectionModuleGrading_of ℳ W.1 m⟩ x.1).symm
   refine (LocalizedModule.map_mk _ _ _ _).trans ?_
   refine congrArg (fun z => LocalizedModule.mk z
-    (1 : x.val.asHomogeneousIdeal.toIdeal.primeCompl)) ?_
-  refine (sectionModuleShiftAddHom_of ℳ W.val n 0 _).trans ?_
+    (1 : x.1.asHomogeneousIdeal.toIdeal.primeCompl)) ?_
+  refine (sectionModuleShiftAddHom_of ℳ W.1 n 0 _).trans ?_
   exact DirectSum.of_eq_of_gradedMonoid_eq (Sigma.ext (zero_add n)
-    (heq_shiftPieceZeroIso ℳ n (op W.val) m))
+    (heq_shiftPieceZeroIso ℳ n (op W.1) m))
 
 /-- An isomorphism of modules cancels its inverse on elements. -/
 private alias iso_hom_inv_apply' := iso_hom_inv_apply
@@ -275,37 +275,36 @@ over `π⁻¹(W)` on the chart `Proj 𝒜(W)` and move it along the identificati
 `Γ(W, ℳ) ⟶ ⨁_{n ∈ ℤ} Γ(Proj 𝒜(W), Γ(W, ℳ)(n)~)` of Tag 01MR, restricted to the part of the chart
 lying over `W` (which is all of it). -/
 public theorem shiftedDegreeSheafMap_chart (W : s.base.affineOpens) (n : ℤ)
-    (m : (ℳ.piece n).val.obj (op W.val)) :
+    (m : (ℳ.piece n).val.obj (op W.1)) :
     ((moduleChartShiftComparison ℳ W n).val.app
-        (op (relativeProjChart s W ⁻¹ᵁ (relativeProjToBase s ⁻¹ᵁ W.val)))).hom
+        (op (relativeProjChart s W ⁻¹ᵁ (relativeProjToBase s ⁻¹ᵁ W.1)))).hom
       (((modulesDirectedGlueData (ℳ.shift n)).chartSectionsIso W
           (preimage_le_opensRange_relativeProjChart W)).hom.hom
         ((((Scheme.Modules.pullbackPushforwardAdjunction (relativeProjToBase s)).homEquiv _ _
-          (shiftedDegreeSheafMap ℳ n)).val.app (op W.val)).hom m)) =
-      (associatedModuleSheaf (s.sectionRingGrading W.val)
-          (shiftedGrading (sectionModuleGrading ℳ W.val) n)).val.map (homOfLE le_top).op
-        (degreeNToGlobalSections (s.sectionRingGrading W.val) (sectionModuleGrading ℳ W.val) n
-          ⟨DirectSum.of (sectionModulePieces ℳ W.val) n m,
-              mem_sectionModuleGrading_of ℳ W.val m⟩) := by
+          (shiftedDegreeSheafMap ℳ n)).val.app (op W.1)).hom m)) =
+      (associatedModuleSheaf (s.sectionRingGrading W.1)
+          (shiftedGrading (sectionModuleGrading ℳ W.1) n)).val.map (homOfLE le_top).op
+        (degreeNToGlobalSections (s.sectionRingGrading W.1) (sectionModuleGrading ℳ W.1) n
+          ⟨DirectSum.of (sectionModulePieces ℳ W.1) n m, mem_sectionModuleGrading_of ℳ W.1 m⟩) := by
   have h₁ : (((Scheme.Modules.pullbackPushforwardAdjunction (relativeProjToBase s)).homEquiv _ _
-      (shiftedDegreeSheafMap ℳ n)).val.app (op W.val)).hom m =
-      degreeZeroSection (ℳ.shift n) W (((shiftPieceZeroIso ℳ n).hom.val.app (op W.val)).hom m) :=
-    (congrArg (fun k => (k.val.app (op W.val)).hom m) (homEquiv_shiftedDegreeSheafMap ℳ n)).trans
+      (shiftedDegreeSheafMap ℳ n)).val.app (op W.1)).hom m =
+      degreeZeroSection (ℳ.shift n) W (((shiftPieceZeroIso ℳ n).hom.val.app (op W.1)).hom m) :=
+    (congrArg (fun k => (k.val.app (op W.1)).hom m) (homEquiv_shiftedDegreeSheafMap ℳ n)).trans
       (degreeZeroPushforwardHom_app_apply (ℳ.shift n) W _)
   refine (congrArg (fun y => ((moduleChartShiftComparison ℳ W n).val.app
-      (op (relativeProjChart s W ⁻¹ᵁ (relativeProjToBase s ⁻¹ᵁ W.val)))).hom
+      (op (relativeProjChart s W ⁻¹ᵁ (relativeProjToBase s ⁻¹ᵁ W.1)))).hom
     (((modulesDirectedGlueData (ℳ.shift n)).chartSectionsIso W
       (preimage_le_opensRange_relativeProjChart W)).hom.hom y)) h₁).trans ?_
   refine (congrArg (fun y => ((moduleChartShiftComparison ℳ W n).val.app
-      (op (relativeProjChart s W ⁻¹ᵁ (relativeProjToBase s ⁻¹ᵁ W.val)))).hom y)
+      (op (relativeProjChart s W ⁻¹ᵁ (relativeProjToBase s ⁻¹ᵁ W.1)))).hom y)
     (chartSectionsIso_hom_degreeZeroSection (ℳ.shift n) W _)).trans ?_
-  have hle : relativeProjChart s W ⁻¹ᵁ (relativeProjToBase s ⁻¹ᵁ W.val) ≤ ⊤ := le_top
+  have hle : relativeProjChart s W ⁻¹ᵁ (relativeProjToBase s ⁻¹ᵁ W.1) ≤ ⊤ := le_top
   exact (PresheafOfModules.naturality_apply (moduleChartShiftComparison ℳ W n).val
-    (homOfLE hle).op (degreeZeroToGlobalSections (s.sectionRingGrading W.val)
-      (sectionModuleGrading (ℳ.shift n) W.val) (degreeZeroSectionElem (ℳ.shift n) W.val
-        (((shiftPieceZeroIso ℳ n).hom.val.app (op W.val)).hom m)))).trans
-    (congrArg (fun z => (associatedModuleSheaf (s.sectionRingGrading W.val)
-      (shiftedGrading (sectionModuleGrading ℳ W.val) n)).val.map (homOfLE hle).op z)
+    (homOfLE hle).op (degreeZeroToGlobalSections (s.sectionRingGrading W.1)
+      (sectionModuleGrading (ℳ.shift n) W.1) (degreeZeroSectionElem (ℳ.shift n) W.1
+        (((shiftPieceZeroIso ℳ n).hom.val.app (op W.1)).hom m)))).trans
+    (congrArg (fun z => (associatedModuleSheaf (s.sectionRingGrading W.1)
+      (shiftedGrading (sectionModuleGrading ℳ W.1) n)).val.map (homOfLE hle).op z)
       (moduleChartShiftComparison_degreeZeroToGlobalSections ℳ W n m))
 
 end Chart

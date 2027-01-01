@@ -93,17 +93,17 @@ structure LocalChartData (𝒵 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (Big
   surjective_q : Surjective ((BigFppfOver.toScheme B S hS).map q)
   hkg : k ≫ u₁ = g ≫ u₂
   /-- The morphism to `y`. -/
-  ψY : f₀.hom.obj (Over.mk (u₂ ≫ cP)) ⟶ y.val
+  ψY : f₀.hom.obj (Over.mk (u₂ ≫ cP)) ⟶ y.1
   isHomLift_ψY : 𝒵.val.p.IsHomLift t ψY
   /-- The morphism to `x'`. -/
-  ψX' : f₀.hom.obj (Over.mk (u₁ ≫ cP)) ⟶ x'.val
+  ψX' : f₀.hom.obj (Over.mk (u₁ ≫ cP)) ⟶ x'.1
   isHomLift_ψX' : 𝒵.val.p.IsHomLift t' ψX'
   /-- The factorisation over `X`. -/
-  lam : f₀.hom.obj (Over.mk (g ≫ u₂ ≫ cP)) ⟶ (c.obj f y).val
+  lam : f₀.hom.obj (Over.mk (g ≫ u₂ ≫ cP)) ⟶ (c.obj f y).1
   isHomLift_lam : 𝒵.val.p.IsHomLift r lam
   lam_fac : lam ≫ c.map f y =
     f₀.hom.map (Over.homMk g rfl : Over.mk (g ≫ u₂ ≫ cP) ⟶ Over.mk (u₂ ≫ cP)) ≫ ψY
-  lam_iso : lam ≫ α.hom.val ≫ c.map i x' =
+  lam_iso : lam ≫ α.hom.1 ≫ c.map i x' =
     f₀.hom.map (Over.homMk k (by simp only [Over.mk_hom, ← Category.assoc, hkg]) :
       Over.mk (g ≫ u₂ ≫ cP) ⟶ Over.mk (u₁ ≫ cP)) ≫ ψX'
 
@@ -116,7 +116,7 @@ private lemma map_app_id_eq_of_yoneda_map_comp_eq.{v, w} {C : Type w} [Category.
   change m'.app (op A) (𝟙 A ≫ k) = j.app (op A) (m.app (op A) (𝟙 A)) at h'
   refine Eq.trans ?_ h'
   refine (NatTrans.naturality_apply m' k.op (𝟙 A')).symm.trans ?_
-  change m'.app (op A) (k ≫ 𝟙 A') = m'.app (op A) (𝟙 A ≫ k)
+  show m'.app (op A) (k ≫ 𝟙 A') = m'.app (op A) (𝟙 A ≫ k)
   rw [Category.comp_id, Category.id_comp]
 
 /-- **Stacks 07WN, the construction of a local preimage on charts.** -/
@@ -129,6 +129,7 @@ theorem nonempty_localChartData (hlift : SchemeChartLiftProperty B S hS)
     (hsu : HasRelativeProperty.{u, u, u + 1, u} B S hS (Space.surjectiveMorphismProperty B S hS)
       f₀ hf₀)
     {X X' Y Y' : BigFppfOver B S hS} (i : X ⟶ X') (f : X ⟶ Y) (a : X' ⟶ Y') (b : Y ⟶ Y')
+    (w : i ≫ a = f ≫ b)
     (hi : Stacks.Thickenings.IsThickening ((BigFppfOver.toScheme B S hS).map i))
     [IsAffineHom ((BigFppfOver.toScheme B S hS).map f)]
     (hsq : IsPushout ((BigFppfOver.toScheme B S hS).map i)
@@ -192,7 +193,7 @@ theorem nonempty_localChartData (hlift : SchemeChartLiftProperty B S hS)
   have hmapτ' : yoneda.map τ'.1 = m' ≫ ρX' := by
     apply yonedaEquiv.injective
     rw [yonedaEquiv_comp, yonedaEquiv_yoneda_map]
-    change τ'.1 = ρX'.app (op U'₁) (m'.app (op U'₁) (𝟙 U'₁))
+    show τ'.1 = ρX'.app (op U'₁) (m'.app (op U'₁) (𝟙 U'₁))
     rw [← hτ']
     exact (chartFst_app_tripSection eQ τ').symm
   have ht'sm : Smooth (Φs.map τ'.1) := by
@@ -300,13 +301,13 @@ noncomputable def localPreimageOfCharts (hf₀w : F₀ ⋙ p = Over.forget U₀)
     {u₁ : U'₁ ⟶ P} {u₂ : V₁ ⟶ P} {q : P ⟶ Y'} (cP : P ⟶ U₀)
     (hk : IsPullback k r t' i) (hg : IsPullback g r t f) (hu₁ : IsPullback u₁ t' q a)
     (hu₂ : IsPullback u₂ t q b) (hkg : k ≫ u₁ = g ≫ u₂)
-    (ψY : F₀.obj (Over.mk (u₂ ≫ cP)) ⟶ e.fst.val) (hψY : p.IsHomLift t ψY)
-    (ψX' : F₀.obj (Over.mk (u₁ ≫ cP)) ⟶ e.snd.val) (hψX' : p.IsHomLift t' ψX')
-    (lam : F₀.obj (Over.mk (g ≫ u₂ ≫ cP)) ⟶ (p.chosenPullbacks.obj f e.fst).val)
+    (ψY : F₀.obj (Over.mk (u₂ ≫ cP)) ⟶ e.fst.1) (hψY : p.IsHomLift t ψY)
+    (ψX' : F₀.obj (Over.mk (u₁ ≫ cP)) ⟶ e.snd.1) (hψX' : p.IsHomLift t' ψX')
+    (lam : F₀.obj (Over.mk (g ≫ u₂ ≫ cP)) ⟶ (p.chosenPullbacks.obj f e.fst).1)
     (hlam : p.IsHomLift r lam)
     (lam_fac : lam ≫ p.chosenPullbacks.map f e.fst =
       F₀.map (Over.homMk g rfl : Over.mk (g ≫ u₂ ≫ cP) ⟶ Over.mk (u₂ ≫ cP)) ≫ ψY)
-    (lam_iso : lam ≫ e.iso.hom.val ≫ p.chosenPullbacks.map i e.snd =
+    (lam_iso : lam ≫ e.iso.hom.1 ≫ p.chosenPullbacks.map i e.snd =
       F₀.map (Over.homMk k (by simp only [Over.mk_hom, ← Category.assoc, hkg]) :
         Over.mk (g ≫ u₂ ≫ cP) ⟶ Over.mk (u₁ ≫ cP)) ≫ ψX') :
     Deformation.Artin.LocalPreimage (p := p) (f := f) (i := i) (b := b) (a := a) w e q := by
@@ -373,7 +374,7 @@ noncomputable def localPreimageOfCharts (hf₀w : F₀ ⋙ p = Over.forget U₀)
       exact Over.OverMorphism.ext (by simp [hιXg])
     lam_iso := by
       rw [Category.assoc]
-      change _ ≫ lam ≫ e.iso.hom.val ≫ _ = _
+      change _ ≫ lam ≫ e.iso.hom.1 ≫ _ = _
       rw [lam_iso, ← F₀.map_comp_assoc, ← F₀.map_comp_assoc]
       congr 2
       exact Over.OverMorphism.ext (by simp [hιXk]) }
@@ -417,7 +418,7 @@ theorem fiberSquareComparison_isEquivalence_of_schemeChartLift.{w'}
   refine fiberSquareComparison_isEquivalence_of_isAlgebraicStack_of_localPreimage 𝒵 h𝒵
     w hi hsq (fun e => ?_)
   obtain ⟨U₀, f₀, hf₀, hsm, hsu⟩ := exists_atlas_of_isAlgebraicStack 𝒵 h𝒵
-  obtain ⟨D⟩ := nonempty_localChartData hlift _ f₀ hf₀ hsm hsu i f a b hi hsq
+  obtain ⟨D⟩ := nonempty_localChartData hlift _ f₀ hf₀ hsm hsu i f a b w hi hsq
     𝒵.p.chosenPullbacks e.fst e.snd e.iso
   have := D.smooth_q
   exact ⟨D.P, D.q, D.surjective_q, inferInstance, inferInstance,

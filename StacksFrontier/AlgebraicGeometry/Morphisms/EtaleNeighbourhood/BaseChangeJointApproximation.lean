@@ -189,7 +189,7 @@ theorem exists_point_stalkHom_pullback {S A B : Scheme.{u}} (a : A ⟶ S) (b : B
       IsLocalHom ρ.hom → (Spec.map ρ ≫ A'.fromSpecStalk p') (closedPoint R) = p' := by
     intro A' p' ρ hρ
     let := hρ
-    change A'.fromSpecStalk p' ((Spec.map ρ) (closedPoint R)) = p'
+    show A'.fromSpecStalk p' ((Spec.map ρ) (closedPoint R)) = p'
     rw [Spec_closedPoint, Scheme.fromSpecStalk_closedPoint]
   -- Equal morphisms have the same attached local homomorphism.
   have hcongr : ∀ (W : Scheme.{u}) (w : W) (m₁ m₂ : Spec (CommRingCat.of R) ⟶ W), m₁ = m₂ →
@@ -227,7 +227,7 @@ theorem exists_point_stalkHom_pullback {S A B : Scheme.{u}} (a : A ⟶ S) (b : B
     let := hρ
     have hpt : (Spec.map ρ ≫ W.fromSpecStalk w) (closedPoint R) = w := hcp W w ρ hρ
     apply CommRingCat.hom_ext_iff.mp
-    change (W.presheaf.stalkCongr (.of_eq hk.symm)).hom ≫
+    show (W.presheaf.stalkCongr (.of_eq hk.symm)).hom ≫
       k.stalkMap (m (closedPoint R)) ≫ Scheme.stalkClosedPointTo m = ρ
     exact (congrArg (fun zz => (W.presheaf.stalkCongr (.of_eq hk.symm)).hom ≫ zz)
         (Scheme.stalkClosedPointTo_comp m k).symm).trans
@@ -418,7 +418,7 @@ theorem exists_elementaryEtaleNeighborhood_algebraization
       S.fromSpecStalk s)
       (closedPoint (AdicCompletion (maximalIdeal (S.presheaf.stalk s))
         (S.presheaf.stalk s))) = s := by
-    change S.fromSpecStalk s ((Spec.map (CommRingCat.ofHom (algebraMap (S.presheaf.stalk s)
+    show S.fromSpecStalk s ((Spec.map (CommRingCat.ofHom (algebraMap (S.presheaf.stalk s)
       (AdicCompletion (maximalIdeal (S.presheaf.stalk s)) (S.presheaf.stalk s)))))
         (closedPoint _)) = s
     rw [Spec_closedPoint, Scheme.fromSpecStalk_closedPoint]
@@ -537,7 +537,7 @@ theorem exists_isAffineOpen_etale_appLE {Z X W : Scheme.{u}} (p : W ⟶ Z) [Etal
   -- The prime of `w` contracts to the prime of `p w`.
   have hcomap : (hUZ.primeIdealOf ⟨p w, hzU⟩).asIdeal =
       (hUW.primeIdealOf ⟨w, hw⟩).asIdeal.comap (p.appLE UZ UW hWZ).hom :=
-    congr($(IsAffineOpen.comap_primeIdealOf_appLE UZ hUZ UW hUW hWZ hw).asIdeal).symm
+    congr($(IsAffineOpen.comap_primeIdealOf_appLE UZ hUZ UW hUW hWZ hw).1).symm
   refine ⟨UW, hUW, hw, hWZ, hWX, p.etale_appLE hUZ hUW hWZ, hcomap, ?_, ?_⟩
   · -- The residue field extension is bijective, because `p` is residually trivial at `w`.
     have hcompZ : (Spec.map (p.appLE UZ UW hWZ) ≫ hUZ.fromSpec).residueFieldMap

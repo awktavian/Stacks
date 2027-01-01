@@ -167,7 +167,7 @@ theorem restrictedFamily_cycleFamily {U V : Scheme.{u}} (f : X ⟶ S)
     [LocallyOfFinitePresentation f] (fU : U ⟶ V) [LocallyOfFiniteType fU] (j : U ⟶ X)
     [IsOpenImmersion j] (i : V ⟶ S) [IsOpenImmersion i] (h : j ≫ f = fU ≫ i)
     (Z : HilbertCycleDatum f r) :
-    (restrictedFamily f fU j i h r (Z.cycleFamily f)).val =
+    (restrictedFamily f fU j i h r (Z.cycleFamily f)).1 =
       familyAssociatedToClosedSubscheme fU (pullback.fst j Z.ideal.subschemeι) r := by
   rw [Z.cycleFamily_eq_familyAssociatedToClosedSubscheme f]
   exact familyAssociatedToClosedSubscheme_openRestriction f fU j i h Z.ideal.subschemeι r
@@ -182,7 +182,7 @@ theorem restrictedFamily_cycleFamily_eq_zero_of_disjoint {U V : Scheme.{u}} (f :
     (Z : HilbertCycleDatum f r)
     (hdisj : Disjoint (Set.range (ConcreteCategory.hom j.base))
       (Set.range (ConcreteCategory.hom Z.ideal.subschemeι.base))) :
-    (restrictedFamily f fU j i h r (Z.cycleFamily f)).val = 0 := by
+    (restrictedFamily f fU j i h r (Z.cycleFamily f)).1 = 0 := by
   rw [Z.cycleFamily_eq f, familyAssociatedToModule_openRestriction f fU j i h Z.structureModule r
     (Z.structureModule_fiberSupport_dimension_le f)]
   have hsupp : SheafOfModules.supp ((Scheme.Modules.pullback j).obj Z.structureModule) = ∅ := by
@@ -204,7 +204,7 @@ theorem restrictedFamily_cycleFamily_extend {U V : Scheme.{u}} (f : X ⟶ S)
     [LocallyOfFinitePresentation f] (fU : U ⟶ V) [LocallyOfFinitePresentation fU] (j : U ⟶ X)
     [IsClosedImmersion j] [IsOpenImmersion j] (i : V ⟶ S) [IsOpenImmersion i] [QuasiCompact i]
     (h : j ≫ f = fU ≫ i) (Z : HilbertCycleDatum fU r) :
-    (restrictedFamily f fU j i h r ((extend f fU j i r Z h).cycleFamily f)).val =
+    (restrictedFamily f fU j i h r ((extend f fU j i r Z h).cycleFamily f)).1 =
       Z.cycleFamily fU := by
   have hsq : IsPullback (Scheme.IdealSheafData.mapSubschemeIso Z.ideal j).hom
       Z.ideal.subschemeι (Z.ideal.map j).subschemeι j :=
@@ -245,22 +245,21 @@ def restrictedFamilyHom {W T W₁ T₁ : Scheme.{u}} (p : W ⟶ T) [LocallyOfFin
     (p₁ : W₁ ⟶ T₁) [LocallyOfFiniteType p₁] (j : W₁ ⟶ W) [IsOpenImmersion j]
     (i : T₁ ⟶ T) [IsOpenImmersion i] (h : j ≫ p = p₁ ≫ i) (r : ℕ) :
     FamilyOfCycles p r →+ FamilyOfCycles p₁ r where
-  toFun α := (restrictedFamily p p₁ j i h r α).val
+  toFun α := (restrictedFamily p p₁ j i h r α).1
   map_zero' := by
     funext t
     apply Subtype.ext
     ext x
-    rw [(restrictedFamily p p₁ j i h r 0).property t x]
+    rw [(restrictedFamily p p₁ j i h r 0).2 t x]
     rfl
   map_add' α β := by
     funext t
     apply Subtype.ext
     ext x
-    rw [(restrictedFamily p p₁ j i h r (α + β)).property t x]
-    change _ = ((restrictedFamily p p₁ j i h r α).val t).val x +
-      ((restrictedFamily p p₁ j i h r β).val t).val x
-    rw [(restrictedFamily p p₁ j i h r α).property t x,
-        (restrictedFamily p p₁ j i h r β).property t x]
+    rw [(restrictedFamily p p₁ j i h r (α + β)).2 t x]
+    change _ = ((restrictedFamily p p₁ j i h r α).1 t).1 x +
+      ((restrictedFamily p p₁ j i h r β).1 t).1 x
+    rw [(restrictedFamily p p₁ j i h r α).2 t x, (restrictedFamily p p₁ j i h r β).2 t x]
     rfl
 
 /-- `Stacks.Chow.restrictedFamilyHom` is `Stacks.Chow.restrictedFamily`. -/
@@ -268,7 +267,7 @@ def restrictedFamilyHom {W T W₁ T₁ : Scheme.{u}} (p : W ⟶ T) [LocallyOfFin
 theorem restrictedFamilyHom_apply {W T W₁ T₁ : Scheme.{u}} (p : W ⟶ T) [LocallyOfFiniteType p]
     (p₁ : W₁ ⟶ T₁) [LocallyOfFiniteType p₁] (j : W₁ ⟶ W) [IsOpenImmersion j]
     (i : T₁ ⟶ T) [IsOpenImmersion i] (h : j ≫ p = p₁ ≫ i) (r : ℕ) (α : FamilyOfCycles p r) :
-    restrictedFamilyHom p p₁ j i h r α = (restrictedFamily p p₁ j i h r α).val :=
+    restrictedFamilyHom p p₁ j i h r α = (restrictedFamily p p₁ j i h r α).1 :=
   rfl
 
 /-! ### Assembling a cycle class from two disjoint clopen pieces -/
@@ -337,8 +336,8 @@ theorem exists_cycleClassMap_restrictedFamily_eq
     (c₁ : FreeAbelianGroup (HilbertCycleDatum p₁ r))
     (c₂ : FreeAbelianGroup (HilbertCycleDatum p₂ r)) :
     ∃ c : FreeAbelianGroup (HilbertCycleDatum p r),
-      (restrictedFamily p p₁ j₁ i₁ h₁ r (cycleClassMap p r c)).val = cycleClassMap p₁ r c₁ ∧
-        (restrictedFamily p p₂ j₂ i₂ h₂ r (cycleClassMap p r c)).val = cycleClassMap p₂ r c₂ := by
+      (restrictedFamily p p₁ j₁ i₁ h₁ r (cycleClassMap p r c)).1 = cycleClassMap p₁ r c₁ ∧
+        (restrictedFamily p p₂ j₂ i₂ h₂ r (cycleClassMap p r c)).1 = cycleClassMap p₂ r c₂ := by
   refine ⟨FreeAbelianGroup.map (fun Z ↦ HilbertCycleDatum.extend p p₁ j₁ i₁ r Z h₁) c₁ +
     FreeAbelianGroup.map (fun Z ↦ HilbertCycleDatum.extend p p₂ j₂ i₂ r Z h₂) c₂, ?_, ?_⟩
   · change restrictedFamilyHom p p₁ j₁ i₁ h₁ r (cycleClassMap p r _) = _
@@ -400,14 +399,12 @@ theorem fiberCycle_eq_of_restrictedFamily_eq_of_isPullback {W T W₁ T₁ : Sche
     [IsOpenImmersion j] (i : T₁ ⟶ T) [IsOpenImmersion i] (h : j ≫ p = p₁ ≫ i)
     (hrange : (p : W → T) ⁻¹' Set.range (i : T₁ → T) ⊆ Set.range (j : W₁ → W)) {r : ℕ}
     (β γ : FamilyOfCycles p r)
-    (hres : (restrictedFamily p p₁ j i h r β).val = (restrictedFamily p p₁ j i h r γ).val)
-        (t : T₁) :
+    (hres : (restrictedFamily p p₁ j i h r β).1 = (restrictedFamily p p₁ j i h r γ).1) (t : T₁) :
     β (i t) = γ (i t) := by
   refine Subtype.ext <| Function.locallyFinsuppWithin.ext fun y => ?_
   obtain ⟨x, rfl⟩ :=
     surjective_restrictedFiberMap_of_preimage_subset_range p p₁ j i h hrange t y
-  simpa only [(restrictedFamily p p₁ j i h r β).property t x,
-      (restrictedFamily p p₁ j i h r γ).property t x]
+  simpa only [(restrictedFamily p p₁ j i h r β).2 t x, (restrictedFamily p p₁ j i h r γ).2 t x]
     using congrArg (fun δ : FamilyOfCycles p₁ r => (δ t : AlgebraicCycle (p₁.fiber t) ℤ) x) hres
 
 /-- **Rigidity along two cartesian squares whose base maps cover.** A family of cycles on the
@@ -422,9 +419,9 @@ theorem familyOfCycles_eq_of_isPullback_pair {W T W₁ T₁ W₂ T₂ : Scheme.{
     (hrange₂ : (p : W → T) ⁻¹' Set.range (i₂ : T₂ → T) ⊆ Set.range (j₂ : W₂ → W))
     (hcover : ∀ t : T, t ∈ Set.range (i₁ : T₁ → T) ∨ t ∈ Set.range (i₂ : T₂ → T)) {r : ℕ}
     (β γ : FamilyOfCycles p r)
-    (hres₁ : (restrictedFamily p p₁ j₁ i₁ h₁ r β).val = (restrictedFamily p p₁ j₁ i₁ h₁ r γ).val)
-    (hres₂ : (restrictedFamily p p₂ j₂ i₂ h₂ r β).val =
-      (restrictedFamily p p₂ j₂ i₂ h₂ r γ).val) :
+    (hres₁ : (restrictedFamily p p₁ j₁ i₁ h₁ r β).1 = (restrictedFamily p p₁ j₁ i₁ h₁ r γ).1)
+    (hres₂ : (restrictedFamily p p₂ j₂ i₂ h₂ r β).1 =
+      (restrictedFamily p p₂ j₂ i₂ h₂ r γ).1) :
     β = γ := by
   funext t
   rcases hcover t with ⟨u, rfl⟩ | ⟨u, rfl⟩
@@ -549,11 +546,11 @@ private theorem exists_cycleClassMap_restrictedFamily_eq_baseChangeFamily_coprod
     ∃ c : FreeAbelianGroup (HilbertCycleDatum (pullback.snd f (coprod.desc g₁ g₂)) r),
       (restrictedFamily (pullback.snd f (coprod.desc g₁ g₂)) (pullback.snd f g₁)
           (coprodBaseChangeInl f g₁ g₂) coprod.inl (coprodBaseChangeInl_snd f g₁ g₂) r
-          (cycleClassMap (pullback.snd f (coprod.desc g₁ g₂)) r c)).val =
+          (cycleClassMap (pullback.snd f (coprod.desc g₁ g₂)) r c)).1 =
         baseChangeFamily f g₁ r α ∧
       (restrictedFamily (pullback.snd f (coprod.desc g₁ g₂)) (pullback.snd f g₂)
           (coprodBaseChangeInr f g₁ g₂) coprod.inr (coprodBaseChangeInr_snd f g₁ g₂) r
-          (cycleClassMap (pullback.snd f (coprod.desc g₁ g₂)) r c)).val =
+          (cycleClassMap (pullback.snd f (coprod.desc g₁ g₂)) r c)).1 =
         baseChangeFamily f g₂ r α := by
   have hinl : IsClosedImmersion (coprod.inl : T₁ ⟶ T₁ ⨿ T₂) := isClosedImmersion_coprodInl T₁ T₂
   have hinr : IsClosedImmersion (coprod.inr : T₂ ⟶ T₁ ⨿ T₂) := isClosedImmersion_coprodInr T₁ T₂
@@ -575,10 +572,10 @@ theorem exists_restrictedFamily_eq_baseChangeFamily_coprod {X S T₁ T₂ : Sche
     (H₂ : PullbackInCycleClassImage f r α g₂) :
     ∃ β : FamilyOfCycles (pullback.snd f (coprod.desc g₁ g₂)) r,
       (restrictedFamily (pullback.snd f (coprod.desc g₁ g₂)) (pullback.snd f g₁)
-          (coprodBaseChangeInl f g₁ g₂) coprod.inl (coprodBaseChangeInl_snd f g₁ g₂) r β).val =
+          (coprodBaseChangeInl f g₁ g₂) coprod.inl (coprodBaseChangeInl_snd f g₁ g₂) r β).1 =
         baseChangeFamily f g₁ r α ∧
       (restrictedFamily (pullback.snd f (coprod.desc g₁ g₂)) (pullback.snd f g₂)
-          (coprodBaseChangeInr f g₁ g₂) coprod.inr (coprodBaseChangeInr_snd f g₁ g₂) r β).val =
+          (coprodBaseChangeInr f g₁ g₂) coprod.inr (coprodBaseChangeInr_snd f g₁ g₂) r β).1 =
         baseChangeFamily f g₂ r α :=
   let ⟨_, h₁, h₂⟩ :=
     exists_cycleClassMap_restrictedFamily_eq_baseChangeFamily_coprod f r α g₁ g₂ H₁ H₂
@@ -598,10 +595,10 @@ theorem exists_cycleClassMap_eq_of_restrictedFamily_coprod {X S T₁ T₂ : Sche
     (H₂ : PullbackInCycleClassImage f r α g₂)
     (β : FamilyOfCycles (pullback.snd f (coprod.desc g₁ g₂)) r)
     (hβ₁ : (restrictedFamily (pullback.snd f (coprod.desc g₁ g₂)) (pullback.snd f g₁)
-        (coprodBaseChangeInl f g₁ g₂) coprod.inl (coprodBaseChangeInl_snd f g₁ g₂) r β).val =
+        (coprodBaseChangeInl f g₁ g₂) coprod.inl (coprodBaseChangeInl_snd f g₁ g₂) r β).1 =
       baseChangeFamily f g₁ r α)
     (hβ₂ : (restrictedFamily (pullback.snd f (coprod.desc g₁ g₂)) (pullback.snd f g₂)
-        (coprodBaseChangeInr f g₁ g₂) coprod.inr (coprodBaseChangeInr_snd f g₁ g₂) r β).val =
+        (coprodBaseChangeInr f g₁ g₂) coprod.inr (coprodBaseChangeInr_snd f g₁ g₂) r β).1 =
       baseChangeFamily f g₂ r α) :
     ∃ c : FreeAbelianGroup (HilbertCycleDatum (pullback.snd f (coprod.desc g₁ g₂)) r),
       cycleClassMap (pullback.snd f (coprod.desc g₁ g₂)) r c = β := by

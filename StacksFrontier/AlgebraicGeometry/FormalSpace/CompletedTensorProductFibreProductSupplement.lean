@@ -69,7 +69,7 @@ private theorem contains_spec_tensorProduct (𝔅 : BigFppfSite.{u})
     {R A C : Type u} [CommRing R] [CommRing A] [CommRing C] [Algebra R A] [Algebra R C]
     (hA : 𝔅.Contains (Spec (.of A))) (hC : 𝔅.Contains (Spec (.of C))) :
     𝔅.Contains (Spec (.of (A ⊗[R] C))) := by
-  change (Spec (.of (A ⊗[R] C))).size < 𝔅.cutoff
+  show (Spec (.of (A ⊗[R] C))).size < 𝔅.cutoff
   rw [← Scheme.size_congr (AlgebraicGeometry.pullbackSpecIso R A C)]
   exact Scheme.size_pullback_lt _ _ hA hC
 
@@ -90,7 +90,7 @@ private theorem surjective_quotientMk_coe {R : Type u} [CommRing R] [UniformSpac
   intro y
   obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective y
   have hU : {z : UniformSpace.Completion R | z - x ∈ I} ∈ nhds x := by
-    change (fun z : UniformSpace.Completion R => z - x) ⁻¹' (I : Set _) ∈ nhds x
+    show (fun z : UniformSpace.Completion R => z - x) ⁻¹' (I : Set _) ∈ nhds x
     exact (continuous_id.sub continuous_const).continuousAt.preimage_mem_nhds
       (by simpa using hI.mem_nhds (Ideal.zero_mem I))
   obtain ⟨r, hr⟩ := (UniformSpace.Completion.denseRange_coe (α := R)).mem_nhds hU
@@ -110,7 +110,7 @@ private theorem tensorProductSubmodule_includeLeft_mem {I : Ideal A} {J : Ideal 
     (ha : a ∈ I) :
     (Algebra.TensorProduct.includeLeft (R := R) (S := R) (B := C) a : A ⊗[R] C) ∈
       TopologicalRing.tensorProductSubmodule (I.restrictScalars R) (J.restrictScalars R) := by
-  change (Algebra.TensorProduct.includeLeft (R := R) (S := R) a : A ⊗[R] C) ∈
+  show (Algebra.TensorProduct.includeLeft (R := R) (S := R) a : A ⊗[R] C) ∈
     LinearMap.range (TensorProduct.map (I.restrictScalars R).subtype
       (LinearMap.id : C →ₗ[R] C)) ⊔ _
   refine Submodule.mem_sup.mpr ⟨TensorProduct.map (I.restrictScalars R).subtype
@@ -124,7 +124,7 @@ private theorem tensorProductSubmodule_includeRight_mem {I : Ideal A} {J : Ideal
     (hc : c ∈ J) :
     (Algebra.TensorProduct.includeRight (R := R) (A := A) c : A ⊗[R] C) ∈
       TopologicalRing.tensorProductSubmodule (I.restrictScalars R) (J.restrictScalars R) := by
-  change (Algebra.TensorProduct.includeRight c : A ⊗[R] C) ∈
+  show (Algebra.TensorProduct.includeRight c : A ⊗[R] C) ∈
     _ ⊔ LinearMap.range (TensorProduct.map (LinearMap.id : A →ₗ[R] A)
       (J.restrictScalars R).subtype)
   refine Submodule.mem_sup.mpr ⟨0, ⟨0, by simp⟩,
@@ -152,7 +152,7 @@ private theorem exists_tensorQuotientAlgHom {Q : Type u} [CommRing Q] [Algebra R
     Algebra.TensorProduct.map_surjective (f := Ideal.Quotient.mkₐ R I)
       (g := Ideal.Quotient.mkₐ R J) hmkI hmkJ
   have hker : RingHom.ker q.toRingHom ≤ RingHom.ker ψ.toRingHom := by
-    change RingHom.ker (Algebra.TensorProduct.map (Ideal.Quotient.mkₐ R I)
+    show RingHom.ker (Algebra.TensorProduct.map (Ideal.Quotient.mkₐ R I)
       (Ideal.Quotient.mkₐ R J)) ≤ RingHom.ker ψ
     have hkerI : RingHom.ker (Ideal.Quotient.mkₐ R I) = I := by
       ext a; exact Ideal.Quotient.eq_zero_iff_mem
@@ -163,14 +163,14 @@ private theorem exists_tensorQuotientAlgHom {Q : Type u} [CommRing Q] [Algebra R
     refine sup_le ?_ ?_
     · rw [Ideal.map_le_iff_le_comap]
       intro a ha
-      change ψ (Algebra.TensorProduct.includeLeft a) = 0
+      show ψ (Algebra.TensorProduct.includeLeft a) = 0
       calc ψ (Algebra.TensorProduct.includeLeft a)
           = f a := congrArg (fun k : A →ₐ[R] Q => k a)
             (Algebra.TensorProduct.lift_comp_includeLeft f g (fun _ _ => Commute.all _ _))
         _ = 0 := hI a ha
     · rw [Ideal.map_le_iff_le_comap]
       intro c hc
-      change ψ (Algebra.TensorProduct.includeRight c) = 0
+      show ψ (Algebra.TensorProduct.includeRight c) = 0
       calc ψ (Algebra.TensorProduct.includeRight c)
           = g c := congrArg (fun k : C →ₐ[R] Q => k c)
             (Algebra.TensorProduct.lift_comp_includeRight' f g (fun _ _ => Commute.all _ _))
@@ -193,12 +193,14 @@ private theorem map_tensorProductSubmodule_mem {Q : Type u} [CommRing Q]
   clear hz
   refine (map_add ψ x y) ▸ K.add_mem ?_ ?_
   · obtain ⟨w, rfl⟩ := hx
-    induction w using TensorProduct.inductionOn with
-    | tmul a c => exact hmul a c ▸ K.mul_mem_right _ (hP a a.property)
+    induction w using TensorProduct.induction_on with
+    | zero => simp
+    | tmul a c => exact hmul a c ▸ K.mul_mem_right _ (hP a a.2)
     | add x y hx hy => simpa only [map_add] using K.add_mem hx hy
   · obtain ⟨w, rfl⟩ := hy
-    induction w using TensorProduct.inductionOn with
-    | tmul a c => exact hmul a c ▸ K.mul_mem_left _ (hO c c.property)
+    induction w using TensorProduct.induction_on with
+    | zero => simp
+    | tmul a c => exact hmul a c ▸ K.mul_mem_left _ (hO c c.2)
     | add x y hx hy => simpa only [map_add] using K.add_mem hx hy
 
 end TensorQuotient
@@ -259,24 +261,23 @@ def ContinuousHom.ofStages (D : QuotientSystem 𝔅 S hS A) (E : QuotientSystem 
     (f : A →+* C) (hf : Continuous f)
     (H : ∀ K : { I : Ideal C // TopologicalRing.IsWeakIdealOfDefinition I },
       ∃ (J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I })
-        (h : J.val ≤ Ideal.comap f K.val),
-        Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.val f h)) ≫ D.overS J = E.overS K) :
+        (h : J.1 ≤ Ideal.comap f K.1),
+        Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1 f h)) ≫ D.overS J = E.overS K) :
     ContinuousHom D E where
   toRingHom := f
   continuous := hf
   overS J K h := by
     obtain ⟨J', h', e⟩ := H K
     let L : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I } :=
-      ⟨J.val ⊓ J'.val,
-          TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right J.property J'.property.1⟩
+      ⟨J.1 ⊓ J'.1, TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right J.2 J'.2.1⟩
     have hcompL : ∀ (M : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I })
-        (hLM : L.val ≤ M.val) (hM : M.val ≤ Ideal.comap f K.val),
-        Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.val f hM)) ≫ D.overS M =
-          Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.val f (hLM.trans hM))) ≫
+        (hLM : L.1 ≤ M.1) (hM : M.1 ≤ Ideal.comap f K.1),
+        Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1 f hM)) ≫ D.overS M =
+          Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1 f (hLM.trans hM))) ≫
             D.overS L := by
       intro M hLM hM
-      have hfac : (Ideal.quotientMap K.val f hM).comp (Ideal.Quotient.factor hLM) =
-          Ideal.quotientMap K.val f (hLM.trans hM) := by
+      have hfac : (Ideal.quotientMap K.1 f hM).comp (Ideal.Quotient.factor hLM) =
+          Ideal.quotientMap K.1 f (hLM.trans hM) := by
         refine Ideal.Quotient.ringHom_ext ?_
         ext a
         rfl
@@ -298,16 +299,16 @@ def ContinuousHom.ofComp' {D : QuotientSystem 𝔅 S hS A} {E : QuotientSystem �
   overS J K h := by
     obtain ⟨I, hIJ⟩ :=
       exists_isWeakIdealOfDefinition_le_comap hA.1 g.toRingHom g.continuous J
-    have hIK : I.val ≤ Ideal.comap fg.toRingHom K.val := by
+    have hIK : I.1 ≤ Ideal.comap fg.toRingHom K.1 := by
       rw [hfg]
       exact fun x hx => h (hIJ hx)
-    have hcomp : (Ideal.quotientMap K.val f h).comp
-        (Ideal.quotientMap J.val g.toRingHom hIJ) =
-        Ideal.quotientMap K.val fg.toRingHom hIK := by
+    have hcomp : (Ideal.quotientMap K.1 f h).comp
+        (Ideal.quotientMap J.1 g.toRingHom hIJ) =
+        Ideal.quotientMap K.1 fg.toRingHom hIK := by
       refine Ideal.Quotient.ringHom_ext ?_
       ext x
-      change Ideal.Quotient.mk K.val (f (g.toRingHom x)) =
-        Ideal.Quotient.mk K.val (fg.toRingHom x)
+      change Ideal.Quotient.mk K.1 (f (g.toRingHom x)) =
+        Ideal.Quotient.mk K.1 (fg.toRingHom x)
       rw [hfg]
       rfl
     rw [← g.overS I J hIJ, ← Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp,
@@ -320,6 +321,7 @@ spectrum. -/
 private theorem continuousHom_injective_formalSpectrumMap {D : QuotientSystem 𝔅 S hS A}
     {E : QuotientSystem 𝔅 S hS C} (hA : TopologicalRing.IsWeaklyAdmissible A)
     (hC : TopologicalRing.IsWeaklyAdmissible C)
+    (hD : IsAffineFormalAlgebraicSpace 𝔅 S hS (formalSpectrum D))
     {u v : ContinuousHom D E} (h : formalSpectrumMap hA u = formalSpectrumMap hA v) : u = v :=
   (existsUnique_continuousHom_formalSpectrumMap_eq hA hC
     (formalSpectrumMap hA v)).unique h rfl
@@ -330,10 +332,11 @@ private theorem comp_eq_of_formalSpectrumMap_comp_eq [IsTopologicalRing T] [IsLi
     {D : QuotientSystem 𝔅 S hS A} {E : QuotientSystem 𝔅 S hS C} {F : QuotientSystem 𝔅 S hS T}
     (hA : TopologicalRing.IsWeaklyAdmissible A) (hC : TopologicalRing.IsWeaklyAdmissible C)
     (hT : TopologicalRing.IsWeaklyAdmissible T)
+    (hD : IsAffineFormalAlgebraicSpace 𝔅 S hS (formalSpectrum D))
     (w : ContinuousHom D E) (d : ContinuousHom E F) (m : ContinuousHom D F)
     (h : formalSpectrumMap hC d ≫ formalSpectrumMap hA w = formalSpectrumMap hA m) :
     ContinuousHom.comp hC hA d w = m :=
-  continuousHom_injective_formalSpectrumMap hA hT
+  continuousHom_injective_formalSpectrumMap hA hT hD
     ((formalSpectrumMap_comp hA hC w d _ rfl).symm.trans h)
 
 end ContinuousHoms
@@ -423,11 +426,11 @@ theorem exists_formalSpectrum_completedTensorProduct_compatible {X Y Z : FppfShe
     (UniformSpace.Completion.coeRingHom : (A ⊗[C] B) →+* T).comp
       ((Algebra.TensorProduct.includeRight : B →ₐ[C] A ⊗[C] B).toRingHom)
   have haToTcont : Continuous aToT := by
-    change Continuous (fun a : A => ((a ⊗ₜ[C] (1 : B) : A ⊗[C] B) : T))
+    show Continuous (fun a : A => ((a ⊗ₜ[C] (1 : B) : A ⊗[C] B) : T))
     exact (UniformSpace.Completion.continuous_coe (A ⊗[C] B)).comp
       (TopologicalRing.continuous_tmul_const (R := C) (M := A) (N := B) (1 : B))
   have hbToTcont : Continuous bToT := by
-    change Continuous (fun b : B => (((1 : A) ⊗ₜ[C] b : A ⊗[C] B) : T))
+    show Continuous (fun b : B => (((1 : A) ⊗ₜ[C] b : A ⊗[C] B) : T))
     exact (UniformSpace.Completion.continuous_coe (A ⊗[C] B)).comp
       (TopologicalRing.continuous_const_tmul (R := C) (M := A) (N := B) (1 : A))
   have hbase : aToT.comp (algebraMap C A) = bToT.comp (algebraMap C B) := by
@@ -439,7 +442,7 @@ theorem exists_formalSpectrum_completedTensorProduct_compatible {X Y Z : FppfShe
   let bToTAlg : B →ₐ[C] T :=
     { toRingHom := bToT
       commutes' := fun c => by
-        change bToT (algebraMap C B c) = cToT c
+        show bToT (algebraMap C B c) = cToT c
         exact congrArg (fun φ : C →+* T => φ c) hbase.symm }
   let coeT : (A ⊗[C] B) →+* T := UniformSpace.Completion.coeRingHom
   have hmul_include (a : A) (b : B) : aToT a * bToT b = coeT (a ⊗ₜ[C] b) := by
@@ -456,7 +459,7 @@ theorem exists_formalSpectrum_completedTensorProduct_compatible {X Y Z : FppfShe
   let coeTAlg : (A ⊗[C] B) →ₐ[C] T :=
     { toRingHom := coeT
       commutes' := fun c => by
-        change coeT (algebraMap C (A ⊗[C] B) c) = cToT c
+        show coeT (algebraMap C (A ⊗[C] B) c) = cToT c
         simp [coeT, aToT, cToT, Algebra.TensorProduct.algebraMap_apply] }
   let I₀ : Ideal A := hA.1.choose
   have hI₀ : TopologicalRing.IsWeakIdealOfDefinition I₀ := hA.1.choose_spec
@@ -464,65 +467,66 @@ theorem exists_formalSpectrum_completedTensorProduct_compatible {X Y Z : FppfShe
   have hJ₀ : TopologicalRing.IsWeakIdealOfDefinition J₀ := hB.1.choose_spec
   let pair : ∀ _L : { I : Ideal T // TopologicalRing.IsWeakIdealOfDefinition I },
       Ideal A × Ideal B := fun L =>
-    (I₀ ⊓ Ideal.comap aToT L.val, J₀ ⊓ Ideal.comap bToT L.val)
+    (I₀ ⊓ Ideal.comap aToT L.1, J₀ ⊓ Ideal.comap bToT L.1)
   have pair_weak (L : { I : Ideal T // TopologicalRing.IsWeakIdealOfDefinition I }) :
       TopologicalRing.IsWeakIdealOfDefinition (pair L).1 ∧
         TopologicalRing.IsWeakIdealOfDefinition (pair L).2 :=
     ⟨TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right hI₀
-        (L.property.1.preimage haToTcont),
+        (L.2.1.preimage haToTcont),
       TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right hJ₀
-        (L.property.1.preimage hbToTcont)⟩
+        (L.2.1.preimage hbToTcont)⟩
   have pair_le (L : { I : Ideal T // TopologicalRing.IsWeakIdealOfDefinition I }) :
       TopologicalRing.tensorProductSubmodule ((pair L).1.restrictScalars C)
-          ((pair L).2.restrictScalars C) ≤ (Ideal.comap coeT L.val).restrictScalars C := by
-    exact map_tensorProductSubmodule_mem coeT L.val
+          ((pair L).2.restrictScalars C) ≤ (Ideal.comap coeT L.1).restrictScalars C := by
+    exact map_tensorProductSubmodule_mem coeT L.1
       (fun a ha => (Ideal.mem_inf.mp ha).2) (fun b hb => (Ideal.mem_inf.mp hb).2)
   have pair_mono (L M : { I : Ideal T // TopologicalRing.IsWeakIdealOfDefinition I })
-      (hLM : L.val ≤ M.val) : (pair L).1 ≤ (pair M).1 ∧ (pair L).2 ≤ (pair M).2 :=
+      (hLM : L.1 ≤ M.1) : (pair L).1 ≤ (pair M).1 ∧ (pair L).2 ≤ (pair M).2 :=
     ⟨inf_le_inf le_rfl (Ideal.comap_mono hLM), inf_le_inf le_rfl (Ideal.comap_mono hLM)⟩
   have stageFactor : ∀ L : { I : Ideal T // TopologicalRing.IsWeakIdealOfDefinition I },
-      ∃ φ : (A ⧸ (pair L).1) ⊗[C] (B ⧸ (pair L).2) →ₐ[C] (T ⧸ L.val),
+      ∃ φ : (A ⧸ (pair L).1) ⊗[C] (B ⧸ (pair L).2) →ₐ[C] (T ⧸ L.1),
         φ.comp (Algebra.TensorProduct.map (Ideal.Quotient.mkₐ C (pair L).1)
-            (Ideal.Quotient.mkₐ C (pair L).2)) = (Ideal.Quotient.mkₐ C L.val).comp coeTAlg ∧
+            (Ideal.Quotient.mkₐ C (pair L).2)) = (Ideal.Quotient.mkₐ C L.1).comp coeTAlg ∧
           Function.Surjective φ := by
     intro L
-    let fQ : A →ₐ[C] (T ⧸ L.val) := (Ideal.Quotient.mkₐ C L.val).comp aToTAlg
-    let gQ : B →ₐ[C] (T ⧸ L.val) := (Ideal.Quotient.mkₐ C L.val).comp bToTAlg
+    let fQ : A →ₐ[C] (T ⧸ L.1) := (Ideal.Quotient.mkₐ C L.1).comp aToTAlg
+    let gQ : B →ₐ[C] (T ⧸ L.1) := (Ideal.Quotient.mkₐ C L.1).comp bToTAlg
     have hψeq : (Algebra.TensorProduct.lift fQ gQ (fun _ _ => Commute.all _ _)).toRingHom =
-        (Ideal.Quotient.mk L.val).comp coeT := by
+        (Ideal.Quotient.mk L.1).comp coeT := by
       refine RingHom.ext fun x => ?_
-      induction x using TensorProduct.inductionOn with
+      induction x using TensorProduct.induction_on with
+      | zero => simp
       | tmul a b =>
-          change Algebra.TensorProduct.lift fQ gQ (fun _ _ => Commute.all _ _)
+          show Algebra.TensorProduct.lift fQ gQ (fun _ _ => Commute.all _ _)
             (a ⊗ₜ[C] b) = _
           rw [Algebra.TensorProduct.lift_tmul]
-          change Ideal.Quotient.mk L.val (aToT a) * Ideal.Quotient.mk L.val (bToT b) =
-            Ideal.Quotient.mk L.val (coeT (a ⊗ₜ[C] b))
+          show Ideal.Quotient.mk L.1 (aToT a) * Ideal.Quotient.mk L.1 (bToT b) =
+            Ideal.Quotient.mk L.1 (coeT (a ⊗ₜ[C] b))
           rw [← map_mul]
-          exact congrArg (Ideal.Quotient.mk L.val) (hmul_include a b)
+          exact congrArg (Ideal.Quotient.mk L.1) (hmul_include a b)
       | add x y hx hy => rw [map_add, map_add, hx, hy]
     have hψ : Function.Surjective
         (Algebra.TensorProduct.lift fQ gQ (fun _ _ => Commute.all _ _)) := by
       intro z
-      obtain ⟨x, hx⟩ := surjective_quotientMk_coe (R := A ⊗[C] B) L.property.1 z
+      obtain ⟨x, hx⟩ := surjective_quotientMk_coe (R := A ⊗[C] B) L.2.1 z
       refine ⟨(x : A ⊗[C] B), ?_⟩
-      change (Algebra.TensorProduct.lift fQ gQ (fun _ _ => Commute.all _ _)).toRingHom x = _
+      show (Algebra.TensorProduct.lift fQ gQ (fun _ _ => Commute.all _ _)).toRingHom x = _
       rw [hψeq]
       exact hx
     have hIzero : ∀ a ∈ (pair L).1, fQ a = 0 := by
       intro a ha
-      change Ideal.Quotient.mk L.val (aToT a) = 0
+      show Ideal.Quotient.mk L.1 (aToT a) = 0
       exact Ideal.Quotient.eq_zero_iff_mem.mpr (pair_le L (tensorProductSubmodule_includeLeft_mem
         (R := C) (I := (pair L).1) (J := (pair L).2) ha))
     have hJzero : ∀ b ∈ (pair L).2, gQ b = 0 := by
       intro b hb
-      change Ideal.Quotient.mk L.val (bToT b) = 0
+      show Ideal.Quotient.mk L.1 (bToT b) = 0
       exact Ideal.Quotient.eq_zero_iff_mem.mpr (pair_le L (tensorProductSubmodule_includeRight_mem
         (R := C) (I := (pair L).1) (J := (pair L).2) hb))
     obtain ⟨φ, hfactor, hφ⟩ := exists_tensorQuotientAlgHom fQ gQ hIzero hJzero hψ
     refine ⟨φ, hfactor.trans ?_, hφ⟩
     refine AlgHom.ext fun z => ?_
-    change (Algebra.TensorProduct.lift fQ gQ (fun _ _ => Commute.all _ _)).toRingHom z = _
+    show (Algebra.TensorProduct.lift fQ gQ (fun _ _ => Commute.all _ _)).toRingHom z = _
     rw [hψeq]
     rfl
   let stageA : ∀ L : { I : Ideal T // TopologicalRing.IsWeakIdealOfDefinition I },
@@ -532,7 +536,7 @@ theorem exists_formalSpectrum_completedTensorProduct_compatible {X Y Z : FppfShe
       { I : Ideal B // TopologicalRing.IsWeakIdealOfDefinition I } :=
     fun L => ⟨(pair L).2, (pair_weak L).2⟩
   let stageMap' : ∀ L : { I : Ideal T // TopologicalRing.IsWeakIdealOfDefinition I },
-      (A ⧸ (pair L).1) ⊗[C] (B ⧸ (pair L).2) →ₐ[C] (T ⧸ L.val) :=
+      (A ⧸ (pair L).1) ⊗[C] (B ⧸ (pair L).2) →ₐ[C] (T ⧸ L.1) :=
     fun L => Classical.choose (stageFactor L)
   let quotientMk : ∀ L : { I : Ideal T // TopologicalRing.IsWeakIdealOfDefinition I },
       (A ⊗[C] B) →ₐ[C] (A ⧸ (pair L).1) ⊗[C] (B ⧸ (pair L).2) :=
@@ -553,40 +557,41 @@ theorem exists_formalSpectrum_completedTensorProduct_compatible {X Y Z : FppfShe
       (hI : (pair L).1 ≤ (pair M).1) (hJ : (pair L).2 ≤ (pair M).2) :
       (stageTransition L M hI hJ).comp (quotientMk L) = quotientMk M := by
     refine AlgHom.ext fun z => ?_
-    induction z using TensorProduct.inductionOn with
+    induction z using TensorProduct.induction_on with
+    | zero => simp
     | tmul a b =>
         simp [stageTransition, quotientMk, Algebra.TensorProduct.map_tmul,
           Ideal.Quotient.factor_mk]
     | add x y hx hy => rw [map_add, map_add, hx, hy]
   have stageMap_transition (L M : { I : Ideal T // TopologicalRing.IsWeakIdealOfDefinition I })
-      (hLM : L.val ≤ M.val) :
+      (hLM : L.1 ≤ M.1) :
       (Ideal.Quotient.factorₐ C hLM).comp (stageMap' L) =
         (stageMap' M).comp (stageTransition L M (pair_mono L M hLM).1 (pair_mono L M hLM).2) := by
     refine (AlgHom.cancel_right (quotientMk_surjective L)).1 ?_
     calc _ = (Ideal.Quotient.factorₐ C hLM).comp ((stageMap' L).comp (quotientMk L)) := by
           simp [AlgHom.comp_assoc]
-      _ = (Ideal.Quotient.factorₐ C hLM).comp ((Ideal.Quotient.mkₐ C L.val).comp coeTAlg) :=
+      _ = (Ideal.Quotient.factorₐ C hLM).comp ((Ideal.Quotient.mkₐ C L.1).comp coeTAlg) :=
           congrArg (fun ψ => (Ideal.Quotient.factorₐ C hLM).comp ψ)
             (Classical.choose_spec (stageFactor L)).1
-      _ = (Ideal.Quotient.mkₐ C M.val).comp coeTAlg := by
+      _ = (Ideal.Quotient.mkₐ C M.1).comp coeTAlg := by
           rw [← AlgHom.comp_assoc, Ideal.Quotient.factorₐ_comp_mk]
       _ = (stageMap' M).comp (quotientMk M) := (Classical.choose_spec (stageFactor M)).1.symm
       _ = _ := by
           rw [← stageTransition_comp L M (pair_mono L M hLM).1 (pair_mono L M hLM).2,
             AlgHom.comp_assoc]
   have inSite : ∀ L : { I : Ideal T // TopologicalRing.IsWeakIdealOfDefinition I },
-      𝔅.Contains (Spec (.of (T ⧸ L.val))) := fun L =>
+      𝔅.Contains (Spec (.of (T ⧸ L.1))) := fun L =>
     contains_spec_of_surjective 𝔅 (stageMap' L).toRingHom
       (Classical.choose_spec (stageFactor L)).2
       (contains_spec_tensorProduct 𝔅 (DA.inSite (stageA L)) (DB.inSite (stageB L)))
   let overS : ∀ L : { I : Ideal T // TopologicalRing.IsWeakIdealOfDefinition I },
-      Spec (.of (T ⧸ L.val)) ⟶ S := fun L =>
+      Spec (.of (T ⧸ L.1)) ⟶ S := fun L =>
     Spec.map (CommRingCat.ofHom ((stageMap' L).toRingHom)) ≫
       Spec.map (CommRingCat.ofHom (Algebra.TensorProduct.includeLeftRingHom :
         (A ⧸ (pair L).1) →+* (A ⧸ (pair L).1) ⊗[C] (B ⧸ (pair L).2))) ≫
       DA.overS (stageA L)
   have overS_compatible : ∀ (L M : { I : Ideal T // TopologicalRing.IsWeakIdealOfDefinition I })
-      (hLM : L.val ≤ M.val),
+      (hLM : L.1 ≤ M.1),
       Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor hLM)) ≫ overS L = overS M := by
     intro L M hLM
     have hI := (pair_mono L M hLM).1
@@ -635,10 +640,10 @@ theorem exists_formalSpectrum_completedTensorProduct_compatible {X Y Z : FppfShe
   have haStage (L : { I : Ideal T // TopologicalRing.IsWeakIdealOfDefinition I }) :
       (stageMap' L).toRingHom.comp (Algebra.TensorProduct.includeLeftRingHom :
           (A ⧸ (pair L).1) →+* (A ⧸ (pair L).1) ⊗[C] (B ⧸ (pair L).2)) =
-        Ideal.quotientMap L.val aToT
-          (show (pair L).1 ≤ Ideal.comap aToT L.val from inf_le_right) := by
+        Ideal.quotientMap L.1 aToT
+          (show (pair L).1 ≤ Ideal.comap aToT L.1 from inf_le_right) := by
     ext a
-    have H := congrArg (fun k : (A ⊗[C] B) →ₐ[C] (T ⧸ L.val) => k (a ⊗ₜ[C] (1 : B)))
+    have H := congrArg (fun k : (A ⊗[C] B) →ₐ[C] (T ⧸ L.1) => k (a ⊗ₜ[C] (1 : B)))
       (Classical.choose_spec (stageFactor L)).1
     simpa [stageMap', Algebra.TensorProduct.includeLeftRingHom,
       Algebra.TensorProduct.includeLeft_apply, aToT, coeTAlg, coeT] using H
@@ -646,7 +651,7 @@ theorem exists_formalSpectrum_completedTensorProduct_compatible {X Y Z : FppfShe
     ContinuousHom.ofStages DA DT aToT haToTcont (by
       intro L
       refine ⟨stageA L, inf_le_right, ?_⟩
-      change _ = overS L
+      show _ = overS L
       dsimp only [overS]
       rw [← Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp]
       exact congrArg (fun k => Spec.map (CommRingCat.ofHom k) ≫ DA.overS (stageA L))
@@ -688,7 +693,7 @@ theorem exists_formalSpectrum_completedTensorProduct_compatible {X Y Z : FppfShe
   obtain ⟨bR, hbR, -⟩ := existsUnique_continuousHom_formalSpectrumMap_eq hB hR
     (eR.inv ≫ pullback.snd f g ≫ eY.hom)
   have hcaR : ContinuousHom.comp hA hC aR cToA = ContinuousHom.comp hB hC bR cToB := by
-    refine continuousHom_injective_formalSpectrumMap hC hR ?_
+    refine continuousHom_injective_formalSpectrumMap hC hR hDCaff ?_
     rw [← formalSpectrumMap_comp hC hA cToA aR (ContinuousHom.comp hA hC aR cToA) rfl,
       ← formalSpectrumMap_comp hC hB cToB bR (ContinuousHom.comp hB hC bR cToB) rfl,
       haR, hbR, hf, hg]
@@ -698,7 +703,7 @@ theorem exists_formalSpectrum_completedTensorProduct_compatible {X Y Z : FppfShe
   let bAlg : B →ₐ[C] R :=
     { toRingHom := bR.toRingHom
       commutes' := fun c => by
-        change (ContinuousHom.comp hB hC bR cToB).toRingHom c =
+        show (ContinuousHom.comp hB hC bR cToB).toRingHom c =
           (ContinuousHom.comp hA hC aR cToA).toRingHom c
         rw [hcaR] }
   have hl : Continuous (Algebra.TensorProduct.lift aAlg bAlg (fun _ _ => Commute.all _ _)) :=
@@ -712,16 +717,16 @@ theorem exists_formalSpectrum_completedTensorProduct_compatible {X Y Z : FppfShe
   have htR : Continuous tR := UniformSpace.Completion.continuous_extension
   have hta : tR.comp aToT = aR.toRingHom := by
     ext a
-    change tR ((a ⊗ₜ[C] (1 : B) : A ⊗[C] B) : T) = _
+    show tR ((a ⊗ₜ[C] (1 : B) : A ⊗[C] B) : T) = _
     rw [UniformSpace.Completion.extensionHom_coe]
-    change aAlg a * bAlg 1 = _
+    show aAlg a * bAlg 1 = _
     rw [map_one, mul_one]
     rfl
   have htb : tR.comp bToT = bR.toRingHom := by
     ext b
-    change tR (((1 : A) ⊗ₜ[C] b : A ⊗[C] B) : T) = _
+    show tR (((1 : A) ⊗ₜ[C] b : A ⊗[C] B) : T) = _
     rw [UniformSpace.Completion.extensionHom_coe]
-    change aAlg 1 * bAlg b = _
+    show aAlg 1 * bAlg b = _
     rw [map_one, one_mul]
     rfl
   let tHom : ContinuousHom DT DR := ContinuousHom.ofComp' hA aHom aR tR htR hta.symm
@@ -747,13 +752,13 @@ theorem exists_formalSpectrum_completedTensorProduct_compatible {X Y Z : FppfShe
   obtain ⟨d, hd, -⟩ :=
     existsUnique_continuousHom_formalSpectrumMap_eq hR hTweak (p ≫ eR.hom)
   have hda : d.toRingHom.comp aR.toRingHom = aToT :=
-    congrArg ContinuousHom.toRingHom <| comp_eq_of_formalSpectrumMap_comp_eq hA hR hTweak
+    congrArg ContinuousHom.toRingHom <| comp_eq_of_formalSpectrumMap_comp_eq hA hR hTweak hDAaff
       aR d aHom (by
         rw [hd, haR]
         simp only [p, Category.assoc, Iso.hom_inv_id_assoc, pullback.lift_fst_assoc,
           Iso.inv_hom_id, Category.comp_id])
   have hdb : d.toRingHom.comp bR.toRingHom = bToT :=
-    congrArg ContinuousHom.toRingHom <| comp_eq_of_formalSpectrumMap_comp_eq hB hR hTweak
+    congrArg ContinuousHom.toRingHom <| comp_eq_of_formalSpectrumMap_comp_eq hB hR hTweak hDBaff
       bR d bHom (by
         rw [hd, hbR]
         simp only [p, Category.assoc, Iso.hom_inv_id_assoc, pullback.lift_snd_assoc,
@@ -761,25 +766,25 @@ theorem exists_formalSpectrum_completedTensorProduct_compatible {X Y Z : FppfShe
   have hdt : d.toRingHom.comp tR = RingHom.id T := by
     refine RingHom.ext fun x => ?_
     refine UniformSpace.Completion.induction_on x ?_ ?_
-    · have : T2Space T := hTweak.2.2
-      exact isClosed_eq (d.continuous.comp htR) continuous_id
+    · exact isClosed_eq (d.continuous.comp htR) continuous_id
     · intro z
-      change d.toRingHom (tR (z : T)) = _
+      show d.toRingHom (tR (z : T)) = _
       rw [UniformSpace.Completion.extensionHom_coe]
-      induction z using TensorProduct.inductionOn with
+      induction z using TensorProduct.induction_on with
+      | zero => simp [UniformSpace.Completion.coe_zero]
       | tmul a b =>
-          change d.toRingHom (Algebra.TensorProduct.lift aAlg bAlg
+          show d.toRingHom (Algebra.TensorProduct.lift aAlg bAlg
             (fun _ _ => Commute.all _ _) (a ⊗ₜ[C] b)) = _
           rw [Algebra.TensorProduct.lift_tmul, map_mul]
           have ha : d.toRingHom (aR.toRingHom a) = aToT a := RingHom.congr_fun hda a
           have hb : d.toRingHom (bR.toRingHom b) = bToT b := RingHom.congr_fun hdb b
-          change d.toRingHom (aR.toRingHom a) * d.toRingHom (bR.toRingHom b) = _
+          show d.toRingHom (aR.toRingHom a) * d.toRingHom (bR.toRingHom b) = _
           rw [ha, hb, hmul_include]
           rfl
       | add z w hz hw =>
           simpa only [UniformSpace.Completion.coe_add, map_add] using congrArg₂ (· + ·) hz hw
   have hpq : p ≫ q = 𝟙 _ := by
-    change p ≫ eR.hom ≫ formalSpectrumMap hTweak tHom = _
+    show p ≫ eR.hom ≫ formalSpectrumMap hTweak tHom = _
     rw [← Category.assoc, ← hd, formalSpectrumMap_comp hTweak hR tHom d
       (ContinuousHom.comp hR hTweak d tHom) rfl]
     exact formalSpectrumMap_id hTweak (ContinuousHom.comp hR hTweak d tHom) hdt
@@ -798,6 +803,7 @@ theorem exists_continuousHom_formalSpectrumMap_eq {X Y Z : FppfSheaf 𝔅 S hS}
     (hC : TopologicalRing.IsWeaklyAdmissible C)
     {DA : QuotientSystem 𝔅 S hS A} {DB : QuotientSystem 𝔅 S hS B}
     {DC : QuotientSystem 𝔅 S hS C}
+    (hDCaff : IsAffineFormalAlgebraicSpace 𝔅 S hS (formalSpectrum DC))
     (eX : X ≅ formalSpectrum DA) (eY : Y ≅ formalSpectrum DB) (eZ : Z ≅ formalSpectrum DC)
     (f : X ⟶ Z) (g : Y ⟶ Z) :
     ∃ (cToA : ContinuousHom DC DA) (cToB : ContinuousHom DC DB),

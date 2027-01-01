@@ -65,9 +65,9 @@ inside the proof below.
 
 Stacks 0CVV itself is
 `AlgebraicGeometry.Space.isLocallyConstructible_relativeAssassinContainmentLocus` of
-`StacksFrontier/AlgebraicGeometry/Divisors/MorphismWeaklyAssociated/RepresentedFibreComparison.lean`
-(which reads the locus on a chart by the étale invariance proved here and then identifies the
-relative weak assassin of the represented chart with the scheme-level one).
+`StacksFrontier/AlgebraicGeometry/Divisors/MorphismWeaklyAssociated/RepresentedFibreComparison.lean`,
+which reads the locus on a chart by the étale invariance proved here and then identifies the
+relative weak assassin of the represented chart with the scheme-level one.
 
 ## Implementation notes
 
@@ -117,7 +117,7 @@ space that a scheme of the site represents: the comparison
 `AlgebraicGeometry.Space.pointsToScheme`, with its source declared through
 `AlgebraicGeometry.schemeSpace`. -/
 def schemeSpacePointToScheme (V : BigFppfOver B S hS) :
-    points B S hS (schemeSpace V).obj → (BigFppfOver.toScheme B S hS).obj V :=
+    points B S hS (schemeSpace V).1 → (BigFppfOver.toScheme B S hS).obj V :=
   pointsToScheme B S hS V
 
 /-- The comparison of Stacks 03BV is surjective. -/
@@ -128,9 +128,9 @@ theorem surjective_schemeSpacePointToScheme (V : BigFppfOver B S hS) :
 /-- The comparison of Stacks 03BV is natural in the scheme of the site: it carries the map on
 points induced by a morphism of schemes to the morphism of schemes itself. -/
 theorem schemeSpacePointToScheme_pointsMap {W V : BigFppfOver B S hS} (α : W ⟶ V)
-    (w : points B S hS (schemeSpace W).obj) :
+    (w : points B S hS (schemeSpace W).1) :
     schemeSpacePointToScheme B S hS V
-        (pointsMap B S hS (schemeSpace W).obj (schemeSpaceMap α).hom w) =
+        (pointsMap B S hS (schemeSpace W).1 (schemeSpaceMap α).hom w) =
       (BigFppfOver.toScheme B S hS).map α (schemeSpacePointToScheme B S hS W w) :=
   pointsToScheme_pointsMap_yoneda B S hS α w
 
@@ -143,38 +143,38 @@ When `X ⟶ V` is of finite presentation the fibres are locally Noetherian, so t
 weak assassin is the relative assassin and this is the locus
 `{y | Ass_{X_y}(F_y) ⊆ |U_y|}` of Stacks 0CVV. -/
 def relativeAssassinContainmentLocus {X : AlgebraicSpaces B S hS} (V : BigFppfOver B S hS)
-    (f : X ⟶ schemeSpace V) (F : Modules.{u, u} B S hS X.obj X.property)
-    (U : Set (points B S hS X.obj)) : Set ((BigFppfOver.toScheme B S hS).obj V) :=
+    (f : X ⟶ schemeSpace V) (F : Modules.{u, u} B S hS X.1 X.2)
+    (U : Set (points B S hS X.1)) : Set ((BigFppfOver.toScheme B S hS).obj V) :=
   {y | ∀ x ∈ relativeWeaklyAssociatedPoints B S hS f F,
-    schemeSpacePointToScheme B S hS V (pointsMap B S hS X.obj f.hom x) = y → x ∈ U}
+    schemeSpacePointToScheme B S hS V (pointsMap B S hS X.1 f.hom x) = y → x ∈ U}
 
 /-- Membership in the containment locus is the containment of the part of the relative weak
 assassin lying over the point. -/
 theorem mem_relativeAssassinContainmentLocus_iff {X : AlgebraicSpaces B S hS}
     (V : BigFppfOver B S hS) (f : X ⟶ schemeSpace V)
-    (F : Modules.{u, u} B S hS X.obj X.property) (U : Set (points B S hS X.obj))
+    (F : Modules.{u, u} B S hS X.1 X.2) (U : Set (points B S hS X.1))
     (y : (BigFppfOver.toScheme B S hS).obj V) :
     y ∈ relativeAssassinContainmentLocus B S hS V f F U ↔
       ∀ x ∈ relativeWeaklyAssociatedPoints B S hS f F,
-        schemeSpacePointToScheme B S hS V (pointsMap B S hS X.obj f.hom x) = y → x ∈ U :=
+        schemeSpacePointToScheme B S hS V (pointsMap B S hS X.1 f.hom x) = y → x ∈ U :=
   Iff.rfl
 
 /-- A point lies in the containment locus of `(φ ≫ f, φ^*F, |φ|⁻¹ U)` iff it lies in that of
 `(f, F, U)`, provided the points of `X` over it are hit by `|φ|`. -/
 private theorem mem_containmentLocus_modulePullback_iff {X X' : AlgebraicSpaces B S hS}
     (V : BigFppfOver B S hS) (f : X ⟶ schemeSpace V)
-    (F : Modules.{u, u} B S hS X.obj X.property) (U : Set (points B S hS X.obj)) (φ : X' ⟶ X)
+    (F : Modules.{u, u} B S hS X.1 X.2) (U : Set (points B S hS X.1)) (φ : X' ⟶ X)
     (hφ : IsEtale B S hS φ.hom) (y : (BigFppfOver.toScheme B S hS).obj V)
-    (hsurj : ∀ x : points B S hS X.obj,
-      schemeSpacePointToScheme B S hS V (pointsMap B S hS X.obj f.hom x) = y →
-        x ∈ Set.range (pointsMap B S hS X'.obj φ.hom)) :
+    (hsurj : ∀ x : points B S hS X.1,
+      schemeSpacePointToScheme B S hS V (pointsMap B S hS X.1 f.hom x) = y →
+        x ∈ Set.range (pointsMap B S hS X'.1 φ.hom)) :
     y ∈ relativeAssassinContainmentLocus B S hS V (φ ≫ f) ((modulePullback B S hS φ).obj F)
-        (pointsMap B S hS X'.obj φ.hom ⁻¹' U) ↔
+        (pointsMap B S hS X'.1 φ.hom ⁻¹' U) ↔
       y ∈ relativeAssassinContainmentLocus B S hS V f F U := by
-  have hmap : ∀ x' : points B S hS X'.obj,
-      pointsMap B S hS X'.obj (φ ≫ f).hom x' =
-        pointsMap B S hS X.obj f.hom (pointsMap B S hS X'.obj φ.hom x') :=
-    fun x' => congrArg (fun k => k x') (pointsMap_comp B S hS X'.obj φ.hom f.hom)
+  have hmap : ∀ x' : points B S hS X'.1,
+      pointsMap B S hS X'.1 (φ ≫ f).hom x' =
+        pointsMap B S hS X.1 f.hom (pointsMap B S hS X'.1 φ.hom x') :=
+    fun x' => congrArg (fun k => k x') (pointsMap_comp B S hS X'.1 φ.hom f.hom)
   refine ⟨fun h x hx hxy => ?_, fun h x' hx' hx'y =>
     h _ ((isRelativeWeaklyAssociatedPoint_modulePullback_iff B S hS φ hφ f F x').1 hx')
       (by rwa [← hmap x'])⟩
@@ -191,11 +191,11 @@ assassin of `F` along `f`, which is the étale invariance of Stacks 0CUZ; surjec
 points lets a point of `X` be replaced by one of `X'` above it. -/
 theorem relativeAssassinContainmentLocus_modulePullback {X X' : AlgebraicSpaces B S hS}
     (V : BigFppfOver B S hS) (f : X ⟶ schemeSpace V)
-    (F : Modules.{u, u} B S hS X.obj X.property) (U : Set (points B S hS X.obj)) (φ : X' ⟶ X)
+    (F : Modules.{u, u} B S hS X.1 X.2) (U : Set (points B S hS X.1)) (φ : X' ⟶ X)
     (hφ : IsEtale B S hS φ.hom)
-    (hsurj : Function.Surjective (pointsMap B S hS X'.obj φ.hom)) :
+    (hsurj : Function.Surjective (pointsMap B S hS X'.1 φ.hom)) :
     relativeAssassinContainmentLocus B S hS V (φ ≫ f) ((modulePullback B S hS φ).obj F)
-        (pointsMap B S hS X'.obj φ.hom ⁻¹' U) =
+        (pointsMap B S hS X'.1 φ.hom ⁻¹' U) =
       relativeAssassinContainmentLocus B S hS V f F U := by
   ext y
   exact mem_containmentLocus_modulePullback_iff B S hS V f F U φ hφ y fun x _ => hsurj x
@@ -211,13 +211,13 @@ all of `|X|`. The localised form is what a reduction to a part of the base can s
 surjective over `V`. -/
 theorem relativeAssassinContainmentLocus_modulePullback_inter {X X' : AlgebraicSpaces B S hS}
     (V : BigFppfOver B S hS) (f : X ⟶ schemeSpace V)
-    (F : Modules.{u, u} B S hS X.obj X.property) (U : Set (points B S hS X.obj)) (φ : X' ⟶ X)
+    (F : Modules.{u, u} B S hS X.1 X.2) (U : Set (points B S hS X.1)) (φ : X' ⟶ X)
     (hφ : IsEtale B S hS φ.hom) (T : Set ((BigFppfOver.toScheme B S hS).obj V))
-    (hsurj : ∀ x : points B S hS X.obj,
-      schemeSpacePointToScheme B S hS V (pointsMap B S hS X.obj f.hom x) ∈ T →
-        x ∈ Set.range (pointsMap B S hS X'.obj φ.hom)) :
+    (hsurj : ∀ x : points B S hS X.1,
+      schemeSpacePointToScheme B S hS V (pointsMap B S hS X.1 f.hom x) ∈ T →
+        x ∈ Set.range (pointsMap B S hS X'.1 φ.hom)) :
     relativeAssassinContainmentLocus B S hS V (φ ≫ f) ((modulePullback B S hS φ).obj F)
-          (pointsMap B S hS X'.obj φ.hom ⁻¹' U) ∩ T =
+          (pointsMap B S hS X'.1 φ.hom ⁻¹' U) ∩ T =
       relativeAssassinContainmentLocus B S hS V f F U ∩ T := by
   ext y
   simp only [Set.mem_inter_iff]

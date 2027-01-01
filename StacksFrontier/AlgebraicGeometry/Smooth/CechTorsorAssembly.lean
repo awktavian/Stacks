@@ -169,7 +169,7 @@ theorem isScalarTower_moduleOfTopIso {Y : Scheme.{u}} (U : Y.Opens) (M : Type*) 
   let := moduleOfOpensAppTop U M
   let := moduleOfTopIso U M
   refine IsScalarTower.of_algebraMap_smul fun r m ↦ ?_
-  change U.topIso.inv.hom ((Y.presheaf.map (homOfLE (le_top : U ≤ ⊤)).op).hom r) • m
+  show U.topIso.inv.hom ((Y.presheaf.map (homOfLE (le_top : U ≤ ⊤)).op).hom r) • m
     = U.ι.appTop.hom r • m
   rw [← CommRingCat.comp_apply, map_comp_topIso_inv U]
 
@@ -188,7 +188,7 @@ theorem restrictₗ_restrictₗ {Y : Scheme.{u}} (M : Y.Modules) {U' U V : Y.Ope
   let := moduleOfLE M h
   let := moduleOfLE M h'
   let := moduleOfLE M (h'.trans h)
-  change (M.presheaf.map (homOfLE h').op) ((M.presheaf.map (homOfLE h).op) y)
+  show (M.presheaf.map (homOfLE h').op) ((M.presheaf.map (homOfLE h).op) y)
     = (M.presheaf.map (homOfLE (h'.trans h)).op) y
   rw [← Functor.map_comp_apply]
   rfl
@@ -205,7 +205,7 @@ theorem isScalarTowerOfLE_of_le {Y : Scheme.{u}} (M : Y.Modules) {U' U V : Y.Ope
   let := moduleOfLE M h'
   let := moduleOfLE M (h'.trans h)
   refine IsScalarTower.of_algebraMap_smul fun r m ↦ ?_
-  change ((Y.presheaf.map (homOfLE h').op).hom ((Y.presheaf.map (homOfLE h).op).hom r)) • m
+  show ((Y.presheaf.map (homOfLE h').op).hom ((Y.presheaf.map (homOfLE h).op).hom r)) • m
     = ((Y.presheaf.map (homOfLE (h'.trans h)).op).hom r) • m
   rw [← CommRingCat.comp_apply, ← Functor.map_comp]
   rfl
@@ -260,7 +260,7 @@ theorem isUnit_algebraMap_powers_of_dvd {A : Type u} [CommRing A] {b b' : A} (hb
     {N : Type*} [AddCommGroup N] [Module A N]
     (hb' : IsUnit (algebraMap A (Module.End A N) b')) (s : Submonoid.powers b) :
     IsUnit (algebraMap A (Module.End A N) (s : A)) := by
-  obtain ⟨k, hk⟩ := s.property
+  obtain ⟨k, hk⟩ := s.2
   rw [← hk, map_pow]
   exact (isUnit_algebraMap_of_dvd hbb' hb').pow k
 
@@ -335,7 +335,7 @@ theorem homCompare_apply (hbb' : b ∣ b') (σ : P₁ →ₗ[A] P₂) (hσ : ∀
         = ρ.comp ((IsLocalizedModule.mapExtendScalars (Submonoid.powers b) p₁ c₁ R₁
           ν).restrictScalars A) := by
       refine IsLocalizedModule.ext (Submonoid.powers b) p₁ hunit (LinearMap.ext fun y ↦ ?_)
-      change IsLocalizedModule.mapExtendScalars (Submonoid.powers b') p₂ c₂ R₂ ν (σ (p₁ y))
+      show IsLocalizedModule.mapExtendScalars (Submonoid.powers b') p₂ c₂ R₂ ν (σ (p₁ y))
         = ρ (IsLocalizedModule.mapExtendScalars (Submonoid.powers b) p₁ c₁ R₁ ν (p₁ y))
       rw [hσ y, mapExtendScalars_apply_localizationMap, mapExtendScalars_apply_localizationMap,
         hρ]
@@ -379,7 +379,7 @@ theorem homCompare_iso (hbb' : b ∣ b')
     refine IsLocalizedModule.ext (Submonoid.powers b)
       (LocalizedModule.mkLinearMap (Submonoid.powers b) (P →ₗ[A] C)) hunit
       (LinearMap.ext fun ν ↦ ?_)
-    change homCompare p₁ c₁ p₂ c₂ hbb'
+    show homCompare p₁ c₁ p₂ c₂ hbb'
         (IsLocalizedModule.iso (Submonoid.powers b)
           (IsLocalizedModule.mapExtendScalars (Submonoid.powers b) p₁ c₁ R₁)
           (LocalizedModule.mk ν 1))
@@ -448,8 +448,7 @@ noncomputable def conormalResOpens (U' : T'.Opens) [IsAffine (U' : Scheme.{u})] 
   letI := thickeningKerModule (isFirstOrderThickening_morphismRestrict hi U')
   letI := moduleOfOpensAppTop (i ⁻¹ᵁ U') (RingHom.ker (i ∣_ U').appTop.hom)
   { toFun := fun x ↦ ⟨U'.ι.appTop.hom (x : Γ(T', (⊤ : T'.Opens))), by
-      rw [RingHom.mem_ker, appTop_morphismRestrict_comm i U', RingHom.mem_ker.mp x.property,
-          map_zero]⟩
+      rw [RingHom.mem_ker, appTop_morphismRestrict_comm i U', RingHom.mem_ker.mp x.2, map_zero]⟩
     map_add' := fun x y ↦ Subtype.ext (by
       simp only [Submodule.coe_add]
       exact map_add _ _ _)
@@ -501,7 +500,7 @@ noncomputable def conormalResLE {U' U'' : T'.Opens} [IsAffine (U' : Scheme.{u})]
             from fun _ hx ↦ h hx)).appTop := by
         rw [← Scheme.Hom.comp_appTop, ← Scheme.Hom.comp_appTop, morphismRestrict_comp_homOfLE i h]
       rw [RingHom.mem_ker, ← CommRingCat.comp_apply, hsq, CommRingCat.comp_apply,
-        RingHom.mem_ker.mp y.property, map_zero]⟩
+        RingHom.mem_ker.mp y.2, map_zero]⟩
     map_add' := fun x y ↦ Subtype.ext (by
       simp only [Submodule.coe_add]
       exact map_add _ _ _)

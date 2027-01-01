@@ -57,16 +57,16 @@ variable (P : Presentation B S hS X.obj X.property)
 
 /-- The map `W' ⟶ U'` of a chart `a : W ⟶ U` over the presenting chart, followed by the
 quotient map `U' ⟶ X'`. -/
-noncomputable abbrev thickenedChartHom {W : SmallEtale B S hS X.obj} (a : W ⟶ presentationChart P) :
+noncomputable abbrev thickenedChartHom {W : SmallEtale B S hS X.1} (a : W ⟶ presentationChart P) :
     yoneda.obj (E.chartRealizedSchemeOver hS W (E.contains_chartRealizedScheme_of_hom a hU)) ⟶
-      (E.thickeningQuotient hS P hU hR).obj :=
+      (E.thickeningQuotient hS P hU hR).1 :=
   yoneda.map (E.chartRealizedSchemeOverMap hS a hU (E.contains_chartRealizedScheme_of_hom a hU)) ≫
     E.thickeningQuotientMap P hU hR
 
 /-- **The étale chart `W' ⟶ U' ⟶ X'` of the thickened quotient** attached to a chart `W` of `X`
 with a map `a : W ⟶ U` to the presenting chart. -/
-noncomputable def thickenedChart {W : SmallEtale B S hS X.obj} (a : W ⟶ presentationChart P) :
-    SmallEtale B S hS (E.thickeningQuotient hS P hU hR).obj :=
+noncomputable def thickenedChart {W : SmallEtale B S hS X.1} (a : W ⟶ presentationChart P) :
+    SmallEtale B S hS (E.thickeningQuotient hS P hU hR).1 :=
   letI := hasSheafify_bigFppfOver B S hS
   ⟨CostructuredArrow.mk (E.thickenedChartHom P hU hR a),
     etale_comp_of_scheme B S hS _ _ (E.etale_chartRealizedSchemeMap a)
@@ -74,7 +74,7 @@ noncomputable def thickenedChart {W : SmallEtale B S hS X.obj} (a : W ⟶ presen
 
 /-- The morphism `W ⟶ R = U ×_X U` of the big fppf site given by two maps of charts
 `a, b : W ⟶ U` (the target leg first, as in `Presentation.isPullback`). -/
-noncomputable def presentationRelationLiftHom {W : SmallEtale B S hS X.obj}
+noncomputable def presentationRelationLiftHom {W : SmallEtale B S hS X.1}
     (a b : W ⟶ presentationChart P) : W.obj.left ⟶ P.R :=
   Yoneda.fullyFaithful.preimage (P.isPullback.lift (yoneda.map (b.hom.left : W.obj.left ⟶ P.U))
     (yoneda.map (a.hom.left : W.obj.left ⟶ P.U))
@@ -82,7 +82,7 @@ noncomputable def presentationRelationLiftHom {W : SmallEtale B S hS X.obj}
 
 /-- The Yoneda image of `presentationRelationLiftHom P a b` is the lift of the pair of Yoneda
 images of `b` and `a` into the pullback `R = U ×_X U`. -/
-theorem yoneda_map_presentationRelationLiftHom {W : SmallEtale B S hS X.obj}
+theorem yoneda_map_presentationRelationLiftHom {W : SmallEtale B S hS X.1}
     (a b : W ⟶ presentationChart P) :
     yoneda.map (presentationRelationLiftHom P a b) =
       P.isPullback.lift (yoneda.map (b.hom.left : W.obj.left ⟶ P.U))
@@ -91,7 +91,7 @@ theorem yoneda_map_presentationRelationLiftHom {W : SmallEtale B S hS X.obj}
   Yoneda.fullyFaithful.map_preimage _
 
 /-- The composite of `presentationRelationLiftHom P a b` with the source map `R ⟶ U` is `a`. -/
-theorem presentationRelationLiftHom_source {W : SmallEtale B S hS X.obj}
+theorem presentationRelationLiftHom_source {W : SmallEtale B S hS X.1}
     (a b : W ⟶ presentationChart P) :
     presentationRelationLiftHom P a b ≫ P.source = (a.hom.left : W.obj.left ⟶ P.U) :=
   yoneda.map_injective (by
@@ -99,7 +99,7 @@ theorem presentationRelationLiftHom_source {W : SmallEtale B S hS X.obj}
     exact IsPullback.lift_snd _ _ _ _)
 
 /-- The composite of `presentationRelationLiftHom P a b` with the target map `R ⟶ U` is `b`. -/
-theorem presentationRelationLiftHom_target {W : SmallEtale B S hS X.obj}
+theorem presentationRelationLiftHom_target {W : SmallEtale B S hS X.1}
     (a b : W ⟶ presentationChart P) :
     presentationRelationLiftHom P a b ≫ P.target = (b.hom.left : W.obj.left ⟶ P.U) :=
   yoneda.map_injective (by
@@ -107,7 +107,7 @@ theorem presentationRelationLiftHom_target {W : SmallEtale B S hS X.obj}
     exact IsPullback.lift_fst _ _ _ _)
 
 /-- The pair `(a, b) : W ⟶ R = U ×_X U` of two maps of charts to the presenting chart. -/
-noncomputable def presentationRelationLift {W : SmallEtale B S hS X.obj}
+noncomputable def presentationRelationLift {W : SmallEtale B S hS X.1}
     (a b : W ⟶ presentationChart P) : W ⟶ presentationRelationChart P :=
   ObjectProperty.homMk (CostructuredArrow.homMk (presentationRelationLiftHom P a b) (by
     change yoneda.map _ ≫ yoneda.map P.source ≫ P.toSpace = W.obj.hom
@@ -116,7 +116,7 @@ noncomputable def presentationRelationLift {W : SmallEtale B S hS X.obj}
 
 /-- The composite of `presentationRelationLift P a b` with the source map of charts `R ⟶ U` is
 `a`. -/
-theorem presentationRelationLift_source {W : SmallEtale B S hS X.obj}
+theorem presentationRelationLift_source {W : SmallEtale B S hS X.1}
     (a b : W ⟶ presentationChart P) :
     presentationRelationLift P a b ≫ presentationRelationSourceHom P = a :=
   ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _
@@ -124,27 +124,27 @@ theorem presentationRelationLift_source {W : SmallEtale B S hS X.obj}
 
 /-- The composite of `presentationRelationLift P a b` with the target map of charts `R ⟶ U` is
 `b`. -/
-theorem presentationRelationLift_target {W : SmallEtale B S hS X.obj}
+theorem presentationRelationLift_target {W : SmallEtale B S hS X.1}
     (a b : W ⟶ presentationChart P) :
     presentationRelationLift P a b ≫ presentationRelationTargetHom P = b :=
   ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _
     (presentationRelationLiftHom_target P a b))
 
 /-- `(h ≫ g)' = h' ≫ g'` for the morphisms of the big fppf site between chart thickenings. -/
-theorem chartRealizedSchemeOverMap_comp {U V W : SmallEtale B S hS X.obj} (g : V ⟶ U) (h : W ⟶ V)
+theorem chartRealizedSchemeOverMap_comp {U V W : SmallEtale B S hS X.1} (g : V ⟶ U) (h : W ⟶ V)
     (hU' : B.Contains (E.chartRealizedScheme U)) (hV : B.Contains (E.chartRealizedScheme V))
     (hW : B.Contains (E.chartRealizedScheme W)) :
     E.chartRealizedSchemeOverMap hS h hV hW ≫ E.chartRealizedSchemeOverMap hS g hU' hV =
       E.chartRealizedSchemeOverMap hS (h ≫ g) hU' hW :=
   BigFppfOver.map_toScheme_injective B S hS (by
-    change (BigFppfOver.toScheme B S hS).map _ = (BigFppfOver.toScheme B S hS).map _
+    show (BigFppfOver.toScheme B S hS).map _ = (BigFppfOver.toScheme B S hS).map _
     rw [Functor.map_comp, toScheme_map_chartRealizedSchemeOverMap,
       toScheme_map_chartRealizedSchemeOverMap,
       toScheme_map_chartRealizedSchemeOverMap]
     exact (E.chartRealizedSchemeMap_comp g h).symm)
 
 /-- **The chart `W' ⟶ X'` does not depend on the map to the presenting chart.** -/
-theorem thickenedChartHom_eq {W : SmallEtale B S hS X.obj} (a b : W ⟶ presentationChart P) :
+theorem thickenedChartHom_eq {W : SmallEtale B S hS X.1} (a b : W ⟶ presentationChart P) :
     E.thickenedChartHom P hU hR a = E.thickenedChartHom P hU hR b := by
   let := hasSheafify_bigFppfOver B S hS
   have hW := E.contains_chartRealizedScheme_of_hom a hU
@@ -157,31 +157,31 @@ theorem thickenedChartHom_eq {W : SmallEtale B S hS X.obj} (a b : W ⟶ presenta
         E.chartRealizedSchemeOverMap hS (presentationRelationLift P a b) hR hW ≫
           E.chartRealizedSchemeOverMap hS c hU hR := by
     rw [chartRealizedSchemeOverMap_comp, h]
-  change yoneda.map _ ≫ _ = yoneda.map _ ≫ _
+  show yoneda.map _ ≫ _ = yoneda.map _ ≫ _
   rw [key (presentationRelationLift_source P a b), key (presentationRelationLift_target P a b),
     Functor.map_comp, Functor.map_comp, Category.assoc, Category.assoc]
   exact congrArg (yoneda.map (E.chartRealizedSchemeOverMap hS (presentationRelationLift P a b)
     hR hW) ≫ ·) w.symm
 
 /-- `𝟙' = 𝟙` for the morphisms of the big fppf site between chart thickenings. -/
-theorem chartRealizedSchemeOverMap_id (U : SmallEtale B S hS X.obj)
+theorem chartRealizedSchemeOverMap_id (U : SmallEtale B S hS X.1)
     (hU' : B.Contains (E.chartRealizedScheme U)) :
     E.chartRealizedSchemeOverMap hS (𝟙 U) hU' hU' = 𝟙 _ :=
   BigFppfOver.map_toScheme_injective B S hS (by
-    change (BigFppfOver.toScheme B S hS).map _ = (BigFppfOver.toScheme B S hS).map _
+    show (BigFppfOver.toScheme B S hS).map _ = (BigFppfOver.toScheme B S hS).map _
     rw [CategoryTheory.Functor.map_id, toScheme_map_chartRealizedSchemeOverMap]
     exact E.chartRealizedSchemeMap_id U)
 
 /-- **`W = X ×_{X'} W'`**: the base change of `X ⟶ X'` along the chart `W' ⟶ U' ⟶ X'` is the
 inclusion `W ⟶ W'`. -/
-theorem isPullback_thickenedChartHom {W : SmallEtale B S hS X.obj}
+theorem isPullback_thickenedChartHom {W : SmallEtale B S hS X.1}
     (a : W ⟶ presentationChart P) :
     IsPullback W.obj.hom
       (yoneda.map (E.chartInclusionOver W (E.contains_chartRealizedScheme_of_hom a hU)))
       (E.thickeningImmersion P hU hR).hom (E.thickenedChartHom P hU hR a) := by
   have hW := E.contains_chartRealizedScheme_of_hom a hU
   have hsch : IsPullback
-      ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map a))
+      ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map a))
       ((BigFppfOver.toScheme B S hS).map (E.chartInclusionOver W hW))
       ((BigFppfOver.toScheme B S hS).map (E.chartInclusionOver (presentationChart P) hU))
       ((BigFppfOver.toScheme B S hS).map (E.chartRealizedSchemeOverMap hS a hU hW)) := by
@@ -194,12 +194,12 @@ theorem isPullback_thickenedChartHom {W : SmallEtale B S hS X.obj}
   have hsite := IsPullback.of_map_of_faithful (BigFppfOver.toScheme B S hS) hsch
   have hleft := hsite.map yoneda
   have h := hleft.paste_horiz (E.isPullback_thickeningImmersion P hU hR)
-  have e : yoneda.map ((SmallEtale.toOver B S hS X.obj).map a) ≫ P.toSpace = W.obj.hom :=
+  have e : yoneda.map ((SmallEtale.toOver B S hS X.1).map a) ≫ P.toSpace = W.obj.hom :=
     yoneda_map_toOver_map_comp_hom a
   exact e ▸ h
 
 /-- The charts of `X` admitting a morphism of charts to the presenting chart `U`. -/
-def overPresentationChart : ObjectProperty (SmallEtale B S hS X.obj) :=
+def overPresentationChart : ObjectProperty (SmallEtale B S hS X.1) :=
   fun W ↦ Nonempty (W ⟶ presentationChart P)
 
 /-- The full subcategory of the charts of `X` lying over the presenting chart `U`. -/
@@ -207,13 +207,13 @@ abbrev OverPresentation := (overPresentationChart P).FullSubcategory
 
 /-- The chart `W'` of `X'` attached to a chart of `X` over `U`, through a chosen map to `U`. -/
 noncomputable abbrev thickenedChartObj (W : OverPresentation P) :
-    SmallEtale B S hS (E.thickeningQuotient hS P hU hR).obj :=
+    SmallEtale B S hS (E.thickeningQuotient hS P hU hR).1 :=
   E.thickenedChart P hU hR (Classical.choice W.property)
 
 /-- **`W ↦ W'` from the charts of `X` over `U` to the small étale site of `X'`.** On morphisms
 it is `g ↦ g'`. -/
 noncomputable def thickenedChartFunctor :
-    OverPresentation P ⥤ SmallEtale B S hS (E.thickeningQuotient hS P hU hR).obj where
+    OverPresentation P ⥤ SmallEtale B S hS (E.thickeningQuotient hS P hU hR).1 where
   obj W := E.thickenedChartObj P hU hR W
   map {W₁ W₂} g := ObjectProperty.homMk (CostructuredArrow.homMk
     (E.chartRealizedSchemeOverMap hS g.hom
@@ -247,9 +247,9 @@ theorem toScheme_map_toOver_map_thickenedChartFunctor_map {W₁ W₂ : OverPrese
 /-- **The charts of `X` over the presenting chart are cover-dense in the small étale site of
 `X`**. -/
 instance isCoverDense_overPresentation :
-    (overPresentationChart P).ι.IsCoverDense (SmallEtale.topology B S hS X.obj) where
+    (overPresentationChart P).ι.IsCoverDense (SmallEtale.topology B S hS X.1) where
   is_cover W := by
-    refine (SmallEtale.topology B S hS X.obj).superset_covering ?_
+    refine (SmallEtale.topology B S hS X.1).superset_covering ?_
       (coversTop_singleton_of_isSurjective B S hS X (presentationChart P)
         (isSurjective_of_presheafSurjective B S hS _ P.surjective) W)
     rintro Z g ⟨_, ⟨h⟩⟩

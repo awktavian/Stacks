@@ -70,13 +70,6 @@ its five other hypotheses (`hcolumns`, `hrows`, `hrow0`, `hcolumn0` and `hker`) 
 * [Stacks Project, Tag 07JC](https://stacks.math.columbia.edu/tag/07JC)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-
 @[expose] public noncomputable section
 
 open CategoryTheory

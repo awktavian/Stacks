@@ -94,7 +94,7 @@ namespace AlgebraicGeometry.Space.SpacesEtale
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS) (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom)
+    (hsep : IsSeparated B S hS U.1.hom.hom)
 
 /-! ### The pointwise action of the symmetric group on `W` -/
 
@@ -103,7 +103,7 @@ object**, by permuting the factors of `U^n`. The group is lifted to the universe
 as Tag 071S requires. -/
 instance diagonalComplementMulAction (T : (BigFppfOver B S hS)ᵒᵖ) :
     MulAction (ULift.{u} (Equiv.Perm (Fin n)))
-      ((underlying B S hS X (diagonalComplement B S hS X U n hsep)).obj.obj T) where
+      ((underlying B S hS X (diagonalComplement B S hS X U n hsep)).1.obj T) where
   smul σ x := ((toSpaces B S hS X).map
     (diagonalComplementPerm B S hS X U n hsep σ.down)).hom.app T x
   one_smul x := by
@@ -122,7 +122,7 @@ automorphism `diagonalComplementPerm σ` of `W`. -/
 @[simp]
 theorem diagonalComplementMulAction_smul {T : (BigFppfOver B S hS)ᵒᵖ}
     (σ : ULift.{u} (Equiv.Perm (Fin n)))
-    (x : (underlying B S hS X (diagonalComplement B S hS X U n hsep)).obj.obj T) :
+    (x : (underlying B S hS X (diagonalComplement B S hS X U n hsep)).1.obj T) :
     σ • x = ((toSpaces B S hS X).map
       (diagonalComplementPerm B S hS X U n hsep σ.down)).hom.app T x :=
   rfl
@@ -131,7 +131,7 @@ theorem diagonalComplementMulAction_smul {T : (BigFppfOver B S hS)ᵒᵖ}
 restriction maps, being induced by a morphism of presheaves. -/
 theorem isNaturalAction_diagonalComplement :
     IsNaturalAction B S hS (ULift.{u} (Equiv.Perm (Fin n)))
-      (underlying B S hS X (diagonalComplement B S hS X U n hsep)).obj :=
+      (underlying B S hS X (diagonalComplement B S hS X U n hsep)).1 :=
   fun f σ x => (NatTrans.naturality_apply ((toSpaces B S hS X).map
     (diagonalComplementPerm B S hS X U n hsep σ.down)).hom f x).symm
 
@@ -179,7 +179,7 @@ point of the test object would otherwise give a point of `W` on the locus where 
 factors agree. -/
 theorem comp_diagonalComplementι_π_ne {A : BigFppfOver B S hS}
     (hA : Nonempty ((BigFppfOver.toScheme B S hS).obj A))
-    (y : yoneda.obj A ⟶ (underlying B S hS X (diagonalComplement B S hS X U n hsep)).obj)
+    (y : yoneda.obj A ⟶ (underlying B S hS X (diagonalComplement B S hS X U n hsep)).1)
     {i j : Fin n} (hij : i ≠ j) :
     (y ≫ ((toSpaces B S hS X).map (diagonalComplementι B S hS X U n hsep)).hom) ≫
         ((toSpaces B S hS X).map (Pi.π (fun _ : Fin n => U) j)).hom ≠
@@ -207,7 +207,7 @@ theorem comp_diagonalComplementι_π_ne {A : BigFppfOver B S hS}
     simpa only [Category.assoc] using hπ
   obtain ⟨z⟩ := hA
   obtain ⟨p, -⟩ := exists_fieldValuedPoint_schemePoint_eq B S hS A z
-  have at_p : ∀ {k₁ k₂ : yoneda.obj A ⟶ (underlying B S hS X U).obj}, k₁ = k₂ →
+  have at_p : ∀ {k₁ k₂ : yoneda.obj A ⟶ (underlying B S hS X U).1}, k₁ = k₂ →
       ConcreteCategory.hom (NatTrans.app k₁
         (op (FieldValuedPoint.siteObject B S hS _ p))) p.value =
       ConcreteCategory.hom (NatTrans.app k₂
@@ -246,12 +246,12 @@ the diagonal. A point of the test object then gives a point of `W` lying on the 
 those two factors agree, which the points of `W` avoid. -/
 theorem eq_one_of_smul_eq_diagonalComplement {A : BigFppfOver B S hS}
     (hA : Nonempty ((BigFppfOver.toScheme B S hS).obj A))
-    (x : (underlying B S hS X (diagonalComplement B S hS X U n hsep)).obj.obj (op A))
+    (x : (underlying B S hS X (diagonalComplement B S hS X U n hsep)).1.obj (op A))
     (σ : ULift.{u} (Equiv.Perm (Fin n))) (h : σ • x = x) : σ = 1 := by
   by_contra hσ
   obtain ⟨i, hi⟩ : ∃ i : Fin n, σ.down⁻¹ i ≠ i := by
     by_contra hall
-    exact hσ (ULift.ext
+    exact hσ (ULift.ext _ _
       (inv_eq_one.1 (Equiv.ext fun j => not_ne_iff.1 fun hne => hall ⟨j, hne⟩)))
   have hfix : yonedaEquiv.symm x ≫ ((toSpaces B S hS X).map
       (diagonalComplementPerm B S hS X U n hsep σ.down)).hom = yonedaEquiv.symm x :=
@@ -281,7 +281,7 @@ theorem eq_one_of_smul_eq_diagonalComplement {A : BigFppfOver B S hS}
 underlying scheme is nonempty, which is the hypothesis of Tag 071S. -/
 theorem isFreeOnNonemptyPoints_diagonalComplement :
     IsFreeOnNonemptyPoints B S hS (ULift.{u} (Equiv.Perm (Fin n)))
-      (underlying B S hS X (diagonalComplement B S hS X U n hsep)).obj := by
+      (underlying B S hS X (diagonalComplement B S hS X U n hsep)).1 := by
   intro T hT
   refine { left_cancel' := fun a b c hbc => smul_left_cancel a hbc,
            right_cancel' := fun a b c hc => ?_ }
@@ -299,7 +299,7 @@ variable [HasSheafify (BigFppfOver.topology B S hS) (Type u)]
 objects with nonempty underlying scheme. -/
 def diagonalComplementQuotient : AlgebraicSpaces B S hS :=
   orbitQuotientSpace (isNaturalAction_diagonalComplement B S hS X U n hsep)
-    (underlying B S hS X (diagonalComplement B S hS X U n hsep)).property
+    (underlying B S hS X (diagonalComplement B S hS X U n hsep)).2
     (isFreeOnNonemptyPoints_diagonalComplement B S hS X U n hsep)
 
 /-- `W` as an object of the spaces-étale site of its own quotient `W/S_n`, the quotient
@@ -307,7 +307,7 @@ morphism being étale. -/
 def diagonalComplementEtaleSource :
     SpacesEtale B S hS (diagonalComplementQuotient B S hS X U n hsep) :=
   orbitQuotientEtaleSource (isNaturalAction_diagonalComplement B S hS X U n hsep)
-    (underlying B S hS X (diagonalComplement B S hS X U n hsep)).property
+    (underlying B S hS X (diagonalComplement B S hS X U n hsep)).2
     (isFreeOnNonemptyPoints_diagonalComplement B S hS X U n hsep)
 
 /-- The action of the symmetric group on `W` by automorphisms, read in the spaces-étale site
@@ -316,7 +316,7 @@ def diagonalComplementQuotientAut :
     ULift.{u} (Equiv.Perm (Fin n)) →*
       Aut (diagonalComplementEtaleSource B S hS X U n hsep) :=
   orbitQuotientAut (isNaturalAction_diagonalComplement B S hS X U n hsep)
-    (underlying B S hS X (diagonalComplement B S hS X U n hsep)).property
+    (underlying B S hS X (diagonalComplement B S hS X U n hsep)).2
     (isFreeOnNonemptyPoints_diagonalComplement B S hS X U n hsep)
 
 /-- **The projection `W ⟶ W/S_n` exhibits the final object of the spaces-étale site of
@@ -332,7 +332,7 @@ theorem isOrbitQuotient_diagonalComplement :
       ((final_isTerminal B S hS (diagonalComplementQuotient B S hS X U n hsep)).from
         (diagonalComplementEtaleSource B S hS X U n hsep)) :=
   isOrbitQuotient_orbitQuotientAut (isNaturalAction_diagonalComplement B S hS X U n hsep)
-    (underlying B S hS X (diagonalComplement B S hS X U n hsep)).property
+    (underlying B S hS X (diagonalComplement B S hS X U n hsep)).2
     (isFreeOnNonemptyPoints_diagonalComplement B S hS X U n hsep)
 
 /-- **`W` is an `S_n`-torsor over the final object of the spaces-étale site of `W/S_n`.** This
@@ -344,7 +344,7 @@ theorem isTorsorObject_diagonalComplement :
     IsTorsorObject (diagonalComplementQuotientAut B S hS X U n hsep)
       (topology B S hS (diagonalComplementQuotient B S hS X U n hsep)) :=
   isTorsorObject_orbitQuotientAut (isNaturalAction_diagonalComplement B S hS X U n hsep)
-    (underlying B S hS X (diagonalComplement B S hS X U n hsep)).property
+    (underlying B S hS X (diagonalComplement B S hS X U n hsep)).2
     (isFreeOnNonemptyPoints_diagonalComplement B S hS X U n hsep)
 
 /-- **The action of the symmetric group on `W` is free in the spaces-étale site of `W/S_n`.**
@@ -354,7 +354,7 @@ theorem actsFreelyOnObject_diagonalComplement :
       (topology B S hS (diagonalComplementQuotient B S hS X U n hsep)) :=
   actsFreelyOnObject_orbitQuotientAut
     (isNaturalAction_diagonalComplement B S hS X U n hsep)
-    (underlying B S hS X (diagonalComplement B S hS X U n hsep)).property
+    (underlying B S hS X (diagonalComplement B S hS X U n hsep)).2
     (isFreeOnNonemptyPoints_diagonalComplement B S hS X U n hsep)
 
 end Quotient

@@ -104,11 +104,6 @@ generic point `ζ` of `Z`, where the length of `𝒪_Z` is one because `Z` is in
 * [Stacks Project, Tag 07TY](https://stacks.math.columbia.edu/tag/07TY)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.isCoherent_structureSheaf
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -178,7 +173,7 @@ theorem IntegralClosedSubspace.isProper_toClosureImage (hY : IsAlgebraicSpace B 
 
 /-- The generic point of `Z` maps to the generic point of `f(Z)`. -/
 theorem IntegralClosedSubspace.isGenericPoint_pointsMap_toClosureImage
-    (hX : IsAlgebraicSpace B S hS X)
+    (hY : IsAlgebraicSpace B S hS Y) (hX : IsAlgebraicSpace B S hS X)
     (hXdec : IsDecentSpace B S hS X) (f : Y ⟶ X) (Z : IntegralClosedSubspace B S hS Y) :
     IsGenericPoint
       (pointsMap B S hS Z.subspace.toFunctor
@@ -220,7 +215,7 @@ noncomputable abbrev IntegralClosedSubspace.toClosureImageSituation (hY : IsAlge
     (IntegralClosedSubspace.toClosureImage B S hS hX hXdec f Z) (Z.genericPoint B S hS)
   isGenericPoint_sourcePoint := Z.closure_singleton_genericPoint B S hS
   isGenericPoint_targetPoint :=
-    IntegralClosedSubspace.isGenericPoint_pointsMap_toClosureImage B S hS hX hXdec f Z
+    IntegralClosedSubspace.isGenericPoint_pointsMap_toClosureImage B S hS hY hX hXdec f Z
 
 /-- **Stacks 0EDC for `Z ⟶ f(Z)`.** For a proper morphism `f : Y ⟶ X` into a decent locally
 Noetherian algebraic space, the dimension of an integral closed subspace `Z ⊂ Y` is the
@@ -294,6 +289,7 @@ the generic point of `Z` is the only point of `Z` over the generic point of `f(Z
 theorem IntegralClosedSubspace.finite_and_unique_of_hasTranscendenceDegreeAt_zero
     (hY : IsAlgebraicSpace B S hS Y) (hX : IsAlgebraicSpace B S hS X)
     (hXdec : IsDecentSpace B S hS X)
+    (hXLN : HasEtaleLocalProperty B S hS X (fun T : Scheme.{u} => IsLocallyNoetherian T))
     (f : Y ⟶ X) (hf : IsProper B S hS f) (Z : IntegralClosedSubspace B S hS Y)
     (h0 : HasTranscendenceDegreeAt B S hS
       (IntegralClosedSubspace.toClosureImage B S hS hX hXdec f Z) (Z.genericPoint B S hS) 0) :
@@ -316,7 +312,7 @@ theorem IntegralClosedSubspace.finite_and_unique_of_hasTranscendenceDegreeAt_zer
     (IntegralClosedSubspace.isProper_toClosureImage B S hS hY hX hXdec f hf Z).2.1.1
     (IntegralClosedSubspace.isDominant_toClosureImage B S hS hX hXdec f Z)
     (Z.closure_singleton_genericPoint B S hS)
-    (IntegralClosedSubspace.isGenericPoint_pointsMap_toClosureImage B S hS hX hXdec f Z)).1
+    (IntegralClosedSubspace.isGenericPoint_pointsMap_toClosureImage B S hS hY hX hXdec f Z)).1
   exact ⟨(h.out 1 2).1 h0, (h.out 1 5).1 h0⟩
 
 /-- **The degree of `Z ⟶ f(Z)` is positive** (Stacks 0AD6) once the transcendence degree of the
@@ -324,6 +320,7 @@ generic point of `Z` over that of `f(Z)` is zero. -/
 theorem IntegralClosedSubspace.degree_toClosureImage_pos
     (hY : IsAlgebraicSpace B S hS Y) (hX : IsAlgebraicSpace B S hS X)
     (hXdec : IsDecentSpace B S hS X)
+    (hXLN : HasEtaleLocalProperty B S hS X (fun T : Scheme.{u} => IsLocallyNoetherian T))
     (f : Y ⟶ X) (hf : IsProper B S hS f) (Z : IntegralClosedSubspace B S hS Y)
     (h0 : HasTranscendenceDegreeAt B S hS
       (IntegralClosedSubspace.toClosureImage B S hS hX hXdec f Z) (Z.genericPoint B S hS) 0) :
@@ -333,7 +330,7 @@ theorem IntegralClosedSubspace.degree_toClosureImage_pos
       (IntegralClosedSubspace.toClosureImage B S hS hX hXdec f Z) :=
   degree_pos B S hS _ _ _ _ _ (Z.closure_singleton_genericPoint B S hS)
     (IntegralClosedSubspace.finite_and_unique_of_hasTranscendenceDegreeAt_zero B S hS hY hX hXdec
-      f hf Z h0).1
+      hXLN f hf Z h0).1
 
 /-! ### The length of the direct image at the generic point of the image -/
 
@@ -361,6 +358,7 @@ private theorem pointsMap_ι_comp_eq_pointsMap_toClosureImage
 theorem IntegralClosedSubspace.setOf_pointsMap_eq_eq_singleton
     (hY : IsAlgebraicSpace B S hS Y) (hX : IsAlgebraicSpace B S hS X)
     (hXdec : IsDecentSpace B S hS X)
+    (hXLN : HasEtaleLocalProperty B S hS X (fun T : Scheme.{u} => IsLocallyNoetherian T))
     (f : Y ⟶ X) (hf : IsProper B S hS f) (Z : IntegralClosedSubspace B S hS Y)
     (h0 : HasTranscendenceDegreeAt B S hS
       (IntegralClosedSubspace.toClosureImage B S hS hX hXdec f Z) (Z.genericPoint B S hS) 0)
@@ -382,9 +380,9 @@ theorem IntegralClosedSubspace.setOf_pointsMap_eq_eq_singleton
   have : Mono W.subspace.ι := inferInstanceAs (Mono (Subfunctor.ι _))
   have hinj := pointsMap_injective_of_mono B S hS W.subspace.ι
   have huniq := (IntegralClosedSubspace.finite_and_unique_of_hasTranscendenceDegreeAt_zero B S hS
-    hY hX hXdec f hf Z h0).2
+    hY hX hXdec hXLN f hf Z h0).2
   ext z
-  simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
+  simp only [Set.mem_setOf_eq, Set.mem_singleton_iff]
   refine ⟨fun hz => huniq z (hinj ?_), fun hz => hz ▸ hηζ.symm⟩
   rw [← hgt, ← hgt, hz, hηζ]
 
@@ -437,31 +435,31 @@ theorem IntegralClosedSubspace.geometricLength_modulePushforward_eq_degree
       (Z.subspace.ι ≫ f) hZf.2.1.1 hXLN⟩
   have hg : IsProper B S hS g.hom := hZf
   have hgt := pointsMap_ι_comp_eq_pointsMap_toClosureImage B S hS hX hXdec f Z
-  have hfibre : {z : points B S hS ZA.obj | pointsMap B S hS ZA.obj g.hom z = η} = {ζ} :=
-    IntegralClosedSubspace.setOf_pointsMap_eq_eq_singleton B S hS hY hX hXdec f hf Z h0 hη
-  have hmax : ∀ z ∈ supportOfSheaf B S hS ZA.obj
+  have hfibre : {z : points B S hS ZA.1 | pointsMap B S hS ZA.1 g.hom z = η} = {ζ} :=
+    IntegralClosedSubspace.setOf_pointsMap_eq_eq_singleton B S hS hY hX hXdec hXLN f hf Z h0 hη
+  have hmax : ∀ z ∈ supportOfSheaf B S hS ZA.1
       ((SheafOfModules.toSheaf _).obj (structureSheafModule B S hS ZA)),
-      η ∈ closure {pointsMap B S hS ZA.obj g.hom z} → pointsMap B S hS ZA.obj g.hom z = η := by
+      η ∈ closure {pointsMap B S hS ZA.1 g.hom z} → pointsMap B S hS ZA.1 g.hom z = η := by
     intro z _ hcl
-    have hmem : pointsMap B S hS ZA.obj g.hom z ∈ closure {η} := by
+    have hmem : pointsMap B S hS ZA.1 g.hom z ∈ closure {η} := by
       rw [hη]
       exact ⟨_, (hgt z).symm⟩
     exact ((specializes_iff_mem_closure.2 hcl).antisymm (specializes_iff_mem_closure.2 hmem)).eq
   have hL := geometricLength_modulePushforward_toNat_eq_finsum B S hS (Z := ZA) (Y := XA) hZdec
     hXdec hXLN g hg (structureSheafModule B S hS ZA) η (hfibre ▸ Set.finite_singleton ζ) hmax
-    ybar hybar (canonicalGeometricPoint B S hS ZA.obj) (canonicalGeometricPoint_image B S hS ZA.obj)
+    ybar hybar (canonicalGeometricPoint B S hS ZA.1) (canonicalGeometricPoint_image B S hS ZA.1)
   rw [hfibre, finsum_mem_singleton] at hL
-  have hgenZ : ζ ∈ genericPoints (points B S hS ZA.obj) := by
-    have : IrreducibleSpace (points B S hS ZA.obj) := Z.isIntegralSpace.2.2
-    change closure {ζ} ∈ irreducibleComponents _
+  have hgenZ : ζ ∈ genericPoints (points B S hS ZA.1) := by
+    have : IrreducibleSpace (points B S hS ZA.1) := Z.isIntegralSpace.2.2
+    show closure {ζ} ∈ irreducibleComponents _
     rw [Z.closure_singleton_genericPoint B S hS, irreducibleComponents_eq_singleton]
     rfl
   have hone := geometricLength_structureSheafModule_eq_one_of_isIntegralSpace B S hS ZA
-    Z.isIntegralSpace (canonicalGeometricPoint B S hS ZA.obj ζ)
-    ((canonicalGeometricPoint_image B S hS ZA.obj ζ).symm ▸ hgenZ)
+    Z.isIntegralSpace (canonicalGeometricPoint B S hS ZA.1 ζ)
+    ((canonicalGeometricPoint_image B S hS ZA.1 ζ).symm ▸ hgenZ)
   have hdeg : residueFieldDegreeAt B S hS hX hZdec hXdec g.hom ζ =
       residueFieldDegreeAt B S hS W.isClosedSubspace.1 hZdec hWdec t ζ := by
-    change residueFieldDegreeAt B S hS hX hZdec hXdec (Z.subspace.ι ≫ f) ζ = _
+    show residueFieldDegreeAt B S hS hX hZdec hXdec (Z.subspace.ι ≫ f) ζ = _
     rw [← IntegralClosedSubspace.toClosureImage_ι B S hS hX hXdec f Z,
       residueFieldDegreeAt_comp B S hS W.isClosedSubspace.1 hX hZdec hWdec hXdec t W.subspace.ι ζ,
       residueFieldDegreeAt_eq_one_of_mono B S hS hX hWdec hXdec W.subspace.ι, mul_one]
@@ -470,12 +468,12 @@ theorem IntegralClosedSubspace.geometricLength_modulePushforward_eq_degree
     degree_eq_residueFieldDegreeAt B S hS Z.isClosedSubspace.1 W.isClosedSubspace.1
       Z.isIntegralSpace W.isIntegralSpace t (Z.closure_singleton_genericPoint B S hS)
   rw [hone, hdeg, ENat.toNat_one, one_mul, ← hdegree] at hL
-  have hpos := IntegralClosedSubspace.degree_toClosureImage_pos B S hS hY hX hXdec f hf Z h0
+  have hpos := IntegralClosedSubspace.degree_toClosureImage_pos B S hS hY hX hXdec hXLN f hf Z h0
   have hne : geometricLength B S hS XA ybar
       ((modulePushforward B S hS g).obj (structureSheafModule B S hS ZA)) ≠ ⊤ := fun htop => by
     rw [htop, ENat.toNat_top] at hL
     exact hpos.ne hL
-  rw [← hL, ENat.natCast_toNat hne]
+  rw [← hL, ENat.coe_toNat hne]
 
 /-! ### The support of the direct image -/
 
@@ -525,14 +523,14 @@ theorem IntegralClosedSubspace.mem_supportOfSheaf_modulePushforward
       (⟨Z.subspace.toFunctor, Z.isClosedSubspace.1⟩ : AlgebraicSpaces B S hS) ⟶ ⟨X, hX⟩)
     hg.2.1.2 (isQuasiSeparated_of_isSeparated B S hS hg.1)
     (structureSheafModule B S hS ⟨Z.subspace.toFunctor, Z.isClosedSubspace.1⟩) inferInstance
-  have hpos := IntegralClosedSubspace.degree_toClosureImage_pos B S hS hY hX hXdec f hf Z h0
+  have hpos := IntegralClosedSubspace.degree_toClosureImage_pos B S hS hY hX hXdec hXLN f hf Z h0
   have hlen := IntegralClosedSubspace.geometricLength_modulePushforward_eq_degree B S hS hY hX
     hXdec hXLN f hf Z h0 hη (canonicalGeometricPoint B S hS X η)
     (canonicalGeometricPoint_image B S hS X η)
   refine (mem_supportOfSheaf_iff_nontrivial_geometricModuleStalk_of_liesOver B S hS ⟨X, hX⟩ _
     (canonicalGeometricPoint B S hS X η) η (canonicalGeometricPoint_image B S hS X η)).2 ?_
   rw [← Module.length_pos_iff (R := etaleLocalRing B S hS X (canonicalGeometricPoint B S hS X η))]
-  change 0 < geometricLength B S hS ⟨X, hX⟩ _ _
+  show 0 < geometricLength B S hS ⟨X, hX⟩ _ _
   rw [hlen]
   exact_mod_cast hpos
 
@@ -574,12 +572,14 @@ theorem IntegralClosedSubspace.supportOfSheaf_modulePushforward_eq
 
 section HigherDirectImages
 
+attribute [local instance 5000] SheafOfModules.instAbelian
+
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 
 /-- A module which is a zero object has empty support. -/
 theorem supportOfSheaf_eq_empty_of_isZero (X : AlgebraicSpaces B S hS)
-    {M : Modules.{u, u} B S hS X.obj X.property} (hM : IsZero M) :
-    supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj M) = ∅ := by
+    {M : Modules.{u, u} B S hS X.1 X.2} (hM : IsZero M) :
+    supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj M) = ∅ := by
   refine Set.subset_empty_iff.1
     ((supportOfSheaf_subset_iff_forall_sectionSupportedIn B S hS X M ∅).2 fun W s => ?_)
   have hs : s = 0 := by
@@ -600,14 +600,13 @@ restriction of `R^q g_* G` to `V` is the higher direct image along that base cha
 support of a module is étale local (Stacks 07TY). -/
 @[sga "6 X 4.4" "partial"]
 theorem notMem_supportOfSheaf_rightDerived_modulePushforward_of_finite
-    {Z X : AlgebraicSpaces B S hS} (hZdec : IsDecentSpace B S hS Z.obj)
-    (hXdec : IsDecentSpace B S hS X.obj) (g : Z ⟶ X) (hg : IsProper B S hS g.hom)
-    (G : Modules.{u, u} B S hS Z.obj
-        Z.property) (hG : G.IsQuasicoherentOnSite) {η : points B S hS X.obj}
-    (hfin : {z : points B S hS Z.obj | pointsMap B S hS Z.obj g.hom z = η}.Finite)
+    {Z X : AlgebraicSpaces B S hS} (hZdec : IsDecentSpace B S hS Z.1)
+    (hXdec : IsDecentSpace B S hS X.1) (g : Z ⟶ X) (hg : IsProper B S hS g.hom)
+    (G : Modules.{u, u} B S hS Z.1 Z.2) (hG : G.IsQuasicoherentOnSite) {η : points B S hS X.1}
+    (hfin : {z : points B S hS Z.1 | pointsMap B S hS Z.1 g.hom z = η}.Finite)
     (q : ℕ) (hq : 0 < q) :
-    have := hasInjectiveResolutions_modules B S hS Z.obj Z.property
-    η ∉ supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj
+    have := hasInjectiveResolutions_modules B S hS Z.1 Z.2
+    η ∉ supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj
         (((modulePushforward B S hS g).rightDerived q).obj G)) := by
   intro _ hmem
   obtain ⟨d, e, hpb, -, -, hfinite, he, -, -⟩ :=
@@ -617,9 +616,9 @@ theorem notMem_supportOfSheaf_rightDerived_modulePushforward_of_finite
   let UA := chartSpace B S hS Z d.U
   let f' : UA ⟶ VA := ObjectProperty.homMk (yoneda.map d.g)
   have sq : IsPullback (chartToSpace B S hS Z d.U) f' g (chartToSpace B S hS X d.V) :=
-    isPullback_homMk B S hS Z.property (isAlgebraicSpace_yoneda B S hS _) X.property
+    isPullback_homMk B S hS Z.2 (isAlgebraicSpace_yoneda B S hS _) X.2
       (isAlgebraicSpace_yoneda B S hS _) hpb
-  have := hasInjectiveResolutions_modules B S hS UA.obj UA.property
+  have := hasInjectiveResolutions_modules B S hS UA.1 UA.2
   have hiso := (moduleHigherPushforwardEtaleBaseChangeIso B S hS _ f' g _ sq
     (isEtale_chartToSpace B S hS X d.V) q).app G
   -- the base change is affine, so its higher direct images vanish
@@ -643,12 +642,12 @@ theorem notMem_supportOfSheaf_rightDerived_modulePushforward_of_finite
     hiso.symm
   have hempty := supportOfSheaf_eq_empty_of_isZero B S hS VA (hzero.of_iso hiso')
   rw [supportOfSheaf_chartToSpace B S hS X d.V] at hempty
-  have hpt : pointsMap B S hS VA.obj (chartToSpace B S hS X d.V).hom
-      ((pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.obj).obj d.V)).symm e) = η :=
-    (chartSchemeToPoints_eq_pointsMap_pointsEquivScheme_symm B S hS X.obj d.V e).symm.trans he
+  have hpt : pointsMap B S hS VA.1 (chartToSpace B S hS X d.V).hom
+      ((pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.1).obj d.V)).symm e) = η :=
+    (chartSchemeToPoints_eq_pointsMap_pointsEquivScheme_symm B S hS X.1 d.V e).symm.trans he
   refine (Set.eq_empty_iff_forall_notMem.1 hempty)
-    ((pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.obj).obj d.V)).symm e) ?_
-  exact (congrArg (· ∈ supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj
+    ((pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.1).obj d.V)).symm e) ?_
+  exact (congrArg (· ∈ supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj
     (((modulePushforward B S hS g).rightDerived q).obj G))) hpt).mpr hmem
 
 /-- **The higher direct images of `𝒪_Z` vanish at the generic point of `f(Z)`, Stacks 0EDJ.**
@@ -664,6 +663,7 @@ applies. -/
 theorem IntegralClosedSubspace.notMem_supportOfSheaf_rightDerived_modulePushforward
     (hY : IsAlgebraicSpace B S hS Y) (hX : IsAlgebraicSpace B S hS X)
     (hXdec : IsDecentSpace B S hS X)
+    (hXLN : HasEtaleLocalProperty B S hS X (fun T : Scheme.{u} => IsLocallyNoetherian T))
     (f : Y ⟶ X) (hf : IsProper B S hS f) (Z : IntegralClosedSubspace B S hS Y)
     (h0 : HasTranscendenceDegreeAt B S hS
       (IntegralClosedSubspace.toClosureImage B S hS hX hXdec f Z) (Z.genericPoint B S hS) 0)
@@ -685,8 +685,8 @@ theorem IntegralClosedSubspace.notMem_supportOfSheaf_rightDerived_modulePushforw
     (Z := ⟨Z.subspace.toFunctor, Z.isClosedSubspace.1⟩) (X := ⟨X, hX⟩) Z.isIntegralSpace.2.1 hXdec
     _ (isProper_ι_comp B S hS hY hX f hf Z) _ inferInstance
     (by
-      change {z | pointsMap B S hS Z.subspace.toFunctor (Z.subspace.ι ≫ f) z = η}.Finite
-      rw [IntegralClosedSubspace.setOf_pointsMap_eq_eq_singleton B S hS hY hX hXdec f hf Z
+      show {z | pointsMap B S hS Z.subspace.toFunctor (Z.subspace.ι ≫ f) z = η}.Finite
+      rw [IntegralClosedSubspace.setOf_pointsMap_eq_eq_singleton B S hS hY hX hXdec hXLN f hf Z
         h0 hη]
       exact Set.finite_singleton _) q hq
 
@@ -728,7 +728,7 @@ theorem IntegralClosedSubspace.supportOfSheaf_rightDerived_modulePushforward_sub
     refine notMem_supportOfSheaf_rightDerived_modulePushforward_of_finite B S hS (Z := ZA)
       (X := XA) Z.isIntegralSpace.2.1 hXdec g
       (isProper_ι_comp B S hS hY hX f hf Z) _ inferInstance ?_ (q + 1) q.succ_pos hx
-    convert Set.finite_empty using 1
+    convert Set.finite_empty
     refine Set.eq_empty_iff_forall_notMem.2 fun z hz => hxf ?_
     rw [← hz, IntegralClosedSubspace.subspacePointSet_closureImage B S hS hX hXdec f Z]
     refine subset_closure ⟨pointsMap B S hS Z.subspace.toFunctor Z.subspace.ι z, ⟨z, rfl⟩, ?_⟩

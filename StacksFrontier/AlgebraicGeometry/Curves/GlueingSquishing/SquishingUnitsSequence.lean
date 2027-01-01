@@ -224,7 +224,7 @@ theorem sectionsToDualNumber_res {k : Type u} [Field k] {X : Scheme.{u}}
     (hV : θ.base (IsLocalRing.closedPoint (DualNumber k)) ∈ V) (s : Γ(X, U)) :
     sectionsToDualNumber θ V hV ((X.presheaf.map (homOfLE hVU).op).hom s) =
       sectionsToDualNumber θ U (hVU hV) s := by
-  change (X.presheaf.map (homOfLE hVU).op ≫ X.presheaf.germ V _ hV ≫
+  show (X.presheaf.map (homOfLE hVU).op ≫ X.presheaf.germ V _ hV ≫
     Scheme.stalkClosedPointTo θ).hom s = _
   rw [← Category.assoc, X.presheaf.germ_res]
   rfl
@@ -322,16 +322,16 @@ def epsilonLogDerivCocone {k : Type u} [Field k] {X' X : Scheme.{u}} (f : X' ⟶
           X'.toLocallyRingedSpace.toRingedSpace)).presheaf) := by
   refine ⟨AddCommGrpCat.of k, ?_, ?_⟩
   · intro U
-    exact AddCommGrpCat.ofHom (epsilonLogDerivAddHom θ (f ⁻¹ᵁ U.unop.val) (by
-      change f.base (θ.base (IsLocalRing.closedPoint (DualNumber k))) ∈ U.unop.val
-      exact U.unop.property))
+    exact AddCommGrpCat.ofHom (epsilonLogDerivAddHom θ (f ⁻¹ᵁ U.unop.1) (by
+      change f.base (θ.base (IsLocalRing.closedPoint (DualNumber k))) ∈ U.unop.1
+      exact U.unop.2))
   · intro U V inc
-    have hpre : f ⁻¹ᵁ V.unop.val ≤ f ⁻¹ᵁ U.unop.val := fun z hz => inc.unop.le hz
-    have hpt : θ.base (IsLocalRing.closedPoint (DualNumber k)) ∈ f ⁻¹ᵁ V.unop.val := V.unop.property
+    have hpre : f ⁻¹ᵁ V.unop.1 ≤ f ⁻¹ᵁ U.unop.1 := fun z hz => inc.unop.le hz
+    have hpt : θ.base (IsLocalRing.closedPoint (DualNumber k)) ∈ f ⁻¹ᵁ V.unop.1 := V.unop.2
     ext s
-    change epsilonLogDeriv θ (f ⁻¹ᵁ V.unop.val) hpt
+    change epsilonLogDeriv θ (f ⁻¹ᵁ V.unop.1) hpt
         (Units.map (X'.presheaf.map (homOfLE hpre).op).hom.toMonoidHom s) =
-      epsilonLogDeriv θ (f ⁻¹ᵁ U.unop.val) (hpre hpt) s
+      epsilonLogDeriv θ (f ⁻¹ᵁ U.unop.1) (hpre hpt) s
     exact epsilonLogDeriv_res θ hpre hpt s
 
 /-- The logarithmic `ε`-derivative on the stalk of `f_*𝒪_{X'}^*` at the contracted point. -/
@@ -358,7 +358,7 @@ theorem epsilonLogDerivStalkMap_germ {k : Type u} [Field k] {X' X : Scheme.{u}} 
     (Stacks.Cohomology.Generators.unitsSheaf X'.toLocallyRingedSpace.toRingedSpace)
   let J := (OpenNhds.inclusion
     (f.base (θ.base (IsLocalRing.closedPoint (DualNumber k))))).op ⋙ F.presheaf
-  change ((colimit.ι J (op ⟨U, hx⟩) ≫ colimit.desc J (epsilonLogDerivCocone f θ))
+  show ((colimit.ι J (op ⟨U, hx⟩) ≫ colimit.desc J (epsilonLogDerivCocone f θ))
     (Additive.ofMul s)) = _
   rw [colimit.ι_desc]
   rfl
@@ -394,7 +394,7 @@ private theorem epsilonLogDerivSheafHom_app_comp {k : Type u} [Field k] {X' X : 
             X'.toLocallyRingedSpace.toRingedSpace)).presheaf.germ U _ hx ≫
         epsilonLogDerivStalkMap f θ := by
   classical
-  change (StalkSkyscraperPresheafAdjunctionAuxs.toSkyscraperPresheaf
+  show (StalkSkyscraperPresheafAdjunctionAuxs.toSkyscraperPresheaf
       ((θ ≫ f).base (IsLocalRing.closedPoint (DualNumber k)))
       (epsilonLogDerivStalkMap f θ)).app (op U) ≫ _ = _
   have h := StalkSkyscraperPresheafAdjunctionAuxs.germ_fromStalk

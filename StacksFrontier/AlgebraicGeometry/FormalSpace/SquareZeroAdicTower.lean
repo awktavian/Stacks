@@ -55,7 +55,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- The underlying scheme morphism of a transition of a quotient system is the comparison map
 of the quotient rings. -/
 public theorem toScheme_map_transition (D : QuotientSystem B S hS R)
-    {J L : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I }} (h : J.val ≤ L.val) :
+    {J L : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I }} (h : J.1 ≤ L.1) :
     (BigFppfOver.toScheme B S hS).map ((BigAffineFppf.inclusion B S hS).map (D.transition h)) =
       Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h)) :=
   rfl
@@ -65,14 +65,14 @@ public theorem isAffine_stageObj (D : QuotientSystem B S hS R)
     (J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I }) :
     IsAffine ((BigFppfOver.toScheme B S hS).obj
       ((BigAffineFppf.inclusion B S hS).obj (D.stage J))) := by
-  change IsAffine (Spec (.of (R ⧸ J.val)))
+  show IsAffine (Spec (.of (R ⧸ J.1)))
   infer_instance
 
 /-- **A transition of a quotient system is a square-zero closed immersion** as soon as the
 larger ideal of definition squares into the smaller one. -/
 public theorem isSquareZeroClosedImmersion_transition (D : QuotientSystem B S hS R)
-    {J L : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I }} (h : J.val ≤ L.val)
-    (hsq : L.val ^ 2 ≤ J.val) :
+    {J L : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I }} (h : J.1 ≤ L.1)
+    (hsq : L.1 ^ 2 ≤ J.1) :
     Space.IsSquareZeroClosedImmersion B S hS
       ((BigAffineFppf.inclusion B S hS).map (D.transition h)) := by
   refine ⟨?_, ?_⟩
@@ -92,12 +92,12 @@ public def adicStage (hadic : IsAdic I) (n : ℕ) :
 
 /-- Consecutive adic stages are nested. -/
 public theorem adicStage_le_succ (hadic : IsAdic I) (n : ℕ) :
-    (adicStage hadic (n + 1)).val ≤ (adicStage hadic n).val :=
+    (adicStage hadic (n + 1)).1 ≤ (adicStage hadic n).1 :=
   Ideal.pow_le_pow_right (Nat.le_succ _)
 
 /-- An adic stage squares into the next one. -/
 public theorem adicStage_sq_le_succ (hadic : IsAdic I) (n : ℕ) :
-    (adicStage hadic n).val ^ 2 ≤ (adicStage hadic (n + 1)).val := by
+    (adicStage hadic n).1 ^ 2 ≤ (adicStage hadic (n + 1)).1 := by
   rw [adicStage, adicStage, ← pow_mul]
   exact Ideal.pow_le_pow_right (by omega)
 

@@ -65,20 +65,20 @@ Both stalks are the étale local rings as modules over themselves, and the germ 
 length of `𝒪_{X, x̄}`, and as a module over `𝒪_{Y, f(x̄)}` it is a quotient of
 `𝒪_{Y, f(x̄)}`. -/
 theorem geometricLength_structureSheafModule_le_of_isClosedImmersion {X Y : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (hf : IsClosedImmersion B S hS f.hom) (x : GeometricPoint B S hS X.obj) :
+    (f : X ⟶ Y) (hf : IsClosedImmersion B S hS f.hom) (x : GeometricPoint B S hS X.1) :
     geometricLength B S hS X x (structureSheafModule B S hS X) ≤
       geometricLength B S hS Y (geometricPointMap f.hom x) (structureSheafModule B S hS Y) := by
   rw [geometricLength, geometricLength,
     (structureSheafGeometricStalkEquiv B S hS X x).length_eq,
     (structureSheafGeometricStalkEquiv B S hS Y (geometricPointMap f.hom x)).length_eq]
-  set φ := etaleLocalRingMap X.property f.hom x
+  set φ := etaleLocalRingMap X.2 f.hom x
   have hφ : Function.Surjective φ :=
     surjective_etaleLocalRingMap_of_isClosedImmersion B S hS f hf x
-  let : Algebra (etaleLocalRing B S hS Y.obj (geometricPointMap f.hom x))
-      (etaleLocalRing B S hS X.obj x) := φ.toAlgebra
-  have hres : Module.length (etaleLocalRing B S hS Y.obj (geometricPointMap f.hom x))
-        (etaleLocalRing B S hS X.obj x) =
-      Module.length (etaleLocalRing B S hS X.obj x) (etaleLocalRing B S hS X.obj x) :=
+  let : Algebra (etaleLocalRing B S hS Y.1 (geometricPointMap f.hom x))
+      (etaleLocalRing B S hS X.1 x) := φ.toAlgebra
+  have hres : Module.length (etaleLocalRing B S hS Y.1 (geometricPointMap f.hom x))
+        (etaleLocalRing B S hS X.1 x) =
+      Module.length (etaleLocalRing B S hS X.1 x) (etaleLocalRing B S hS X.1 x) :=
     Module.length_eq_of_surjective_of_addEquiv φ hφ (AddEquiv.refl _) fun _ _ => rfl
   rw [← hres]
   exact Module.length_le_of_surjective (Algebra.linearMap _ _) hφ
@@ -91,8 +91,8 @@ length at `x̄` as `𝒪_Y` has at `ȳ`.
 The inequality along a closed immersion applies to `e` and to its inverse, and Stacks 0EE1 moves
 the geometric points. -/
 theorem geometricLength_structureSheafModule_eq_of_iso {X Y : AlgebraicSpaces B S hS}
-    (e : X.obj ≅ Y.obj) (x : GeometricPoint B S hS X.obj) (y : GeometricPoint B S hS Y.obj)
-    (hxy : y.image = pointsMap B S hS X.obj e.hom x.image) :
+    (e : X.1 ≅ Y.1) (x : GeometricPoint B S hS X.1) (y : GeometricPoint B S hS Y.1)
+    (hxy : y.image = pointsMap B S hS X.1 e.hom x.image) :
     geometricLength B S hS X x (structureSheafModule B S hS X) =
       geometricLength B S hS Y y (structureSheafModule B S hS Y) := by
   let f : X ⟶ Y := ObjectProperty.homMk e.hom
@@ -101,13 +101,12 @@ theorem geometricLength_structureSheafModule_eq_of_iso {X Y : AlgebraicSpaces B 
     (isClosedImmersion_of_isIso B S hS e.hom) x
   have hle₂ := geometricLength_structureSheafModule_le_of_isClosedImmersion g
     (isClosedImmersion_of_isIso B S hS e.inv) y
-  rw [geometricLength_eq_of_image_eq B S hS Y.property (geometricPointMap f.hom x) y
-      hxy.symm] at hle₁
+  rw [geometricLength_eq_of_image_eq B S hS Y.2 (geometricPointMap f.hom x) y hxy.symm] at hle₁
   have himg : (geometricPointMap g.hom y).image = x.image := by
-    change pointsMap B S hS Y.obj e.inv y.image = x.image
-    rw [hxy, ← Function.comp_apply (f := pointsMap B S hS Y.obj e.inv), ← pointsMap_comp,
+    show pointsMap B S hS Y.1 e.inv y.image = x.image
+    rw [hxy, ← Function.comp_apply (f := pointsMap B S hS Y.1 e.inv), ← pointsMap_comp,
       e.hom_inv_id, pointsMap_id, id]
-  rw [geometricLength_eq_of_image_eq B S hS X.property (geometricPointMap g.hom y) x himg] at hle₂
+  rw [geometricLength_eq_of_image_eq B S hS X.2 (geometricPointMap g.hom y) x himg] at hle₂
   exact le_antisymm hle₁ hle₂
 
 end AlgebraicGeometry.Space

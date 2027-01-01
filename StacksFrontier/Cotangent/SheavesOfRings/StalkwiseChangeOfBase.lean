@@ -53,10 +53,6 @@ are its colimit cocone.
 * [Stacks Project, Tag 08QX](https://stacks.math.columbia.edu/tag/08QX)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
@@ -178,12 +174,7 @@ theorem quasiIso_of_sectionwise_homology
     (ha : ∀ n, J.W (a.f n)) (ha' : ∀ n, J.W (a'.f n))
     (φ : K ⟶ K') (φ₀ : K₀ ⟶ K₀')
     (hcomm : φ₀ ≫ a' = a ≫ ((sheafToPresheaf J _).mapHomologicalComplex _).map φ)
-    (hφ₀ : ∀ n, J.W (HomologicalComplex.homologyMap φ₀ n)) :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
-    QuasiIso φ := by
-  have := hasSheafifyAddCommGrpCat.{u, v, w} J
-  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
+    (hφ₀ : ∀ n, J.W (HomologicalComplex.homologyMap φ₀ n)) : QuasiIso φ := by
   let F := presheafToSheaf J AddCommGrpCat.{max u v w}
   let ι := sheafToPresheaf J AddCommGrpCat.{max u v w}
   have hiso : ∀ {P Q : CochainComplex (Cᵒᵖ ⥤ AddCommGrpCat.{max u v w}) ℤ} (b : P ⟶ Q),
@@ -222,10 +213,10 @@ section Stalk
 variable {X : TopCat.{u}}
 
 /-- The open set of a neighbourhood of `x`, read in the order dual. -/
-abbrev nbhd {x : X} (i : (OpenNhds x)ᵒᵈ) : Opens X := (OrderDual.ofDual i).val
+abbrev nbhd {x : X} (i : (OpenNhds x)ᵒᵈ) : Opens X := (OrderDual.ofDual i).1
 
 /-- A neighbourhood of `x` contains `x`. -/
-lemma mem_nbhd {x : X} (i : (OpenNhds x)ᵒᵈ) : x ∈ nbhd i := (OrderDual.ofDual i).property
+lemma mem_nbhd {x : X} (i : (OpenNhds x)ᵒᵈ) : x ∈ nbhd i := (OrderDual.ofDual i).2
 
 /-- The restriction from a neighbourhood to a smaller one. -/
 abbrev nbhdHom {x : X} {i j : (OpenNhds x)ᵒᵈ} (h : i ≤ j) : op (nbhd i) ⟶ op (nbhd j) :=
@@ -238,11 +229,11 @@ theorem isDirectedColimitOfTypes_germ (F : (Opens X)ᵒᵖ ⥤ CommRingCat.{u}) 
       (fun _ _ h a => (F.map (nbhdHom h)).hom a)
       (fun i a => (TopCat.Presheaf.germ F (nbhd i) x (mem_nbhd i)).hom a) where
   map_id i a := by
-    change (F.map (𝟙 _)).hom a = a
+    show (F.map (𝟙 _)).hom a = a
     rw [F.map_id]
     rfl
   map_comp i j k hij hjk a := by
-    change (F.map (nbhdHom hij) ≫ F.map (nbhdHom hjk)).hom a = _
+    show (F.map (nbhdHom hij) ≫ F.map (nbhdHom hjk)).hom a = _
     rw [← F.map_comp]
     rfl
   comp i j hij a := TopCat.Presheaf.germ_res_apply F _ x (mem_nbhd j) a
@@ -510,7 +501,7 @@ theorem quasiIso_towerCotangentChangeOfBase_of_isZero_stalk
         ((isIso_map_homologyMap_iff _ (sectionwiseChangeOfBase g h) n).1 h₁)
   have hAb : QuasiIso (((SheafOfModules.toSheaf _).mapHomologicalComplex (ComplexShape.up ℤ)).map
       (towerCotangentChangeOfBase.{u, u, u} (Opens.grothendieckTopology X) g h)) :=
-    quasiIso_of_sectionwise_homology.{u, u, u} (Opens.grothendieckTopology X)
+    quasiIso_of_sectionwise_homology (Opens.grothendieckTopology X)
       (sectionwiseCotangentPresheafComplexComparison (Opens.grothendieckTopology X) (g ≫ h))
       (sectionwiseCotangentPresheafComplexComparison (Opens.grothendieckTopology X) h)
       (W_sectionwiseCotangentPresheafComplexComparison_f (Opens.grothendieckTopology X) (g ≫ h))

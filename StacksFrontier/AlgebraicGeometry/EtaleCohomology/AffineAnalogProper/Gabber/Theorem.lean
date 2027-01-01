@@ -9,7 +9,7 @@ public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.SurjectiveInverse
 public import
   StacksFrontier.AlgebraicGeometry.EtaleCohomology.ProperBaseChange.CompositeCohomologyBaseChange
 public import
-StacksFrontier.AlgebraicGeometry.EtaleCohomology.TorsionSheavesCurves.TorsionConstructibleSubsheaves
+  StacksFrontier.AlgebraicGeometry.EtaleCohomology.TorsionSheavesCurves.TorsionConstructibleSubsheaves
 import StacksCore.Tactic.StacksAttribute
 
 /-!
@@ -25,10 +25,6 @@ sheaf `F` on `X_étale` and every `q` the restriction map `H^q(X, F) → H^q(Z, 
   henselian pair `(A, I)` and a torsion sheaf `F` on `(Spec A)_étale`, restriction to
   `Spec (A ⧸ I)` is bijective on étale cohomology in every degree.
 -/
-
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
 
 @[expose] public noncomputable section
 
@@ -56,7 +52,7 @@ theorem mono_etaleAbelianInverseImageDirectImageAdj_unit_of_surjective {X Y : Sc
       ((Functor.sheafPullbackConstruction.sheafAdjunctionContinuous (smallEtaleBaseChange f)
         AddCommGrpCat.{u + 1} Y.smallEtaleTopology X.smallEtaleTopology).unit.app F) ≫
         (coefficientPushforwardTwoSquare (smallEtaleBaseChange f)
-          Y.smallEtaleTopology X.smallEtaleTopology U).app
+          Y.smallEtaleTopology X.smallEtaleTopology U).natTrans.app
           ((Functor.sheafPullbackConstruction.sheafPullback (smallEtaleBaseChange f)
             AddCommGrpCat.{u + 1} Y.smallEtaleTopology X.smallEtaleTopology).obj F)) := by
     rw [← coefficientPullbackComparison_unit (smallEtaleBaseChange f)
@@ -65,7 +61,7 @@ theorem mono_etaleAbelianInverseImageDirectImageAdj_unit_of_surjective {X Y : Sc
         (smallEtaleBaseChange f) (Type (u + 1)) Y.smallEtaleTopology
         X.smallEtaleTopology).unit.app ((sheafCompose Y.smallEtaleTopology U).obj F)) :=
       mono_smallEtaleUnit_of_surjective.{0, u} f ((sheafCompose Y.smallEtaleTopology U).obj F)
-    exact mono_comp' this (@IsIso.mono_of_iso _ _ _ _ _ (Functor.map_isIso _ _))
+    exact mono_comp _ _
   exact (sheafCompose Y.smallEtaleTopology U).mono_of_mono_map (@mono_of_mono _ _ _ _ _ _ _ hcomp)
 
 /-- **A torsion sheaf on a quasi-compact quasi-separated scheme is a filtered colimit of

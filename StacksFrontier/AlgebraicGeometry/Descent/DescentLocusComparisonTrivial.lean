@@ -37,10 +37,10 @@ namespace AlgebraicGeometry.DescentLocusComparison
 /-- **An invertible module with a nowhere vanishing global section is trivial** ([Stacks,
 Tag 01CY]). -/
 theorem nonempty_iso_unit_of_nonvanishingLocus_eq_univ {Y : Scheme.{u}} (M : Y.Modules)
-    [Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property M] (s : Γ(M, ⊤))
+    [Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 M] (s : Γ(M, ⊤))
     (hs : Stacks.Ample.nonvanishingLocus M s = Set.univ) :
     Nonempty (M ≅ SheafOfModules.unit Y.ringCatSheaf) := by
-  have : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property M :=
+  have : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 M :=
     Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ _ inferInstance
   have hiso := isIso_unitHomEquiv_symm_of_nonvanishingLocus_eq_univ M
     ((Stacks.NonvanishingSpelling.sectionsEquiv Y M).symm s)
@@ -59,7 +59,7 @@ theorem nonvanishingLocus_eq_univ_of_ne_zero {K : Type u} [Field K] {Y : Scheme.
     intro h0
     apply hs
     rw [← Stacks.Cech.iso_inv_app_hom_app e ⊤ s]
-    change e.inv.app ⊤ τ = 0
+    show e.inv.app ⊤ τ = 0
     rw [h0]
     exact map_zero _
   obtain ⟨k, hk⟩ := hΓ.2 τ
@@ -82,7 +82,7 @@ variable {A : Type u} [CommRing A] {X X' : Scheme.{u}} (a : X' ⟶ X)
   (f : X ⟶ Spec (.of A)) (f' : X' ⟶ Spec (.of A)) (ha : a ≫ f = f')
   [IsProper f] [LocallyOfFinitePresentation f] [IsProper f'] [LocallyOfFinitePresentation f']
   (L : X.Modules) [L.IsFinitePresentation]
-  [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
+  [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
   (hL : IsFlatOver f.toLRSHom.toShHom L)
   (hL' : IsFlatOver f'.toLRSHom.toShHom ((Scheme.Modules.pullback a).obj L))
 
@@ -133,7 +133,7 @@ theorem exists_vanishing_family_trivial {K₀ : Type u} [Field K₀] (χ₀ : A 
   set φ₀ : A →+* B₀ := (algebraMap (A ⧸ J) B₀).comp π
   have hφ₀g : IsUnit (φ₀ g) := IsLocalization.Away.algebraMap_isUnit (π g)
   have hφ₀c : ∀ k, φ₀ (c k) = 0 := fun k => by
-    change algebraMap (A ⧸ J) B₀ (π (c k)) = 0
+    show algebraMap (A ⧸ J) B₀ (π (c k)) = 0
     rw [Ideal.Quotient.eq_zero_iff_mem.2 (Ideal.subset_span (Set.mem_range_self k)), map_zero]
   -- every algebra in which `g` is invertible and the `c_k` vanish is a `B₀`-algebra
   have hfac : ∀ (B : Type u) [CommRing B] (φ : A →+* B), IsUnit (φ g) → (∀ k, φ (c k) = 0) →
@@ -143,7 +143,7 @@ theorem exists_vanishing_family_trivial {K₀ : Type u} [Field K₀] (χ₀ : A 
     let ψR : A ⧸ J →+* B := Ideal.Quotient.lift J φ fun x hx => hJ hx
     have hu : IsUnit (ψR (π g)) := hφg
     refine ⟨IsLocalization.Away.lift (π g) hu, RingHom.ext fun x => ?_⟩
-    change IsLocalization.Away.lift (π g) hu (algebraMap (A ⧸ J) B₀ (π x)) = φ x
+    show IsLocalization.Away.lift (π g) hu (algebraMap (A ⧸ J) B₀ (π x)) = φ x
     rw [IsLocalization.Away.lift_eq]
     exact Ideal.Quotient.lift_mk J φ _
   obtain ⟨ψ₀, hψ₀⟩ := hfac K₀ χ₀ (isUnit_iff_ne_zero.mpr hg) hc
@@ -195,7 +195,7 @@ theorem exists_vanishing_family_trivial {K₀ : Type u} [Field K₀] (χ₀ : A 
   obtain ⟨a₁, rfl⟩ := Ideal.Quotient.mk_surjective rt
   have hspec : t * φ₀ (g ^ m) = φ₀ a₁ := by
     rw [← hrt]
-    change IsLocalization.mk' B₀ (π a₁) ⟨π g ^ m, _⟩ * algebraMap (A ⧸ J) B₀ (π (g ^ m)) = _
+    show IsLocalization.mk' B₀ (π a₁) ⟨π g ^ m, _⟩ * algebraMap (A ⧸ J) B₀ (π (g ^ m)) = _
     rw [map_pow π]
     exact IsLocalization.mk'_spec B₀ (π a₁) ⟨π g ^ m, _⟩
   have hψt : ψ₀ t ≠ 0 := fun h0 => hst (Ideal.mem_comap.2 (h0 ▸ ξ.asIdeal.zero_mem))
@@ -220,7 +220,7 @@ theorem exists_vanishing_family_trivial {K₀ : Type u} [Field K₀] (χ₀ : A 
       by_contra hy
       apply htZ (show h₀.base (j.base y) ∈ PrimeSpectrum.basicOpen t from ?_) ⟨j.base y, hy, rfl⟩
       rw [← Scheme.Hom.comp_apply, hsqj.w, Scheme.Hom.comp_apply]
-      change t ∉ Ideal.comap ψ (h.base y).asIdeal
+      show t ∉ Ideal.comap ψ (h.base y).asIdeal
       rw [Ideal.mem_comap]
       exact fun hmem => (h.base y).isPrime.ne_top (Ideal.eq_top_of_isUnit_mem _ hmem hψt')
     rw [Stacks.NonvanishingPullback.preimage_nonvanishingLocus j L₀ σ] at hall

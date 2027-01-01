@@ -130,14 +130,6 @@ attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Pullbacks of presheaves on a big fppf site (instance search times out without this
-shortcut). -/
-local instance (priority := high) hasPullback_presheaf_geometricallyReducedLocus
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 private theorem class_schemePointRepresentative (U : BigFppfOver B S hS)
     (x : (BigFppfOver.toScheme B S hS).obj U) :
     (schemePointRepresentative B S hS U x).class B S hS (yoneda.obj U) =
@@ -247,7 +239,7 @@ private theorem geometricallyReduced_fibreObject_iff
   have _ : MorphismProperty.RespectsIso (@GeometricallyReduced : MorphismProperty Scheme.{u}) :=
     MorphismProperty.IsStableUnderBaseChange.respectsIso
   let _ : PreservesLimitsOfShape WalkingCospan (BigFppfOver.toScheme B S hS) := by
-    change PreservesLimitsOfShape WalkingCospan ((Over.forget (B.obj hS)) ⋙ B.inclusion)
+    show PreservesLimitsOfShape WalkingCospan ((Over.forget (B.obj hS)) ⋙ B.inclusion)
     apply comp_preservesLimitsOfShape
   have hsq : IsPullback
       ((BigFppfOver.toScheme B S hS).map
@@ -405,7 +397,7 @@ theorem geometricallyReducedFibreLocus_eq_preimage_chart
           (((BigFppfOver.toScheme B S hS).map hAU).fiberToSpecResidueField x)} := by
   ext y
   obtain ⟨x, rfl⟩ := (schemePointsHomeomorph B S hS U).symm.surjective y
-  simp only [Set.mem_preimage, Homeomorph.apply_symm_apply, Set.mem_ofPred_eq]
+  simp only [Set.mem_preimage, Homeomorph.apply_symm_apply, Set.mem_setOf_eq]
   rw [← class_schemePointRepresentative B S hS U x, mem_geometricallyReducedFibreLocus_iff]
   exact isGeometricallyReducedFibre_iff_geometricallyReduced_fiber B S hS f' hF i hAU hiE hiS
     hh x

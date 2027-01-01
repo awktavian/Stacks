@@ -115,9 +115,6 @@ Finite presentation is carried across the model equivalence by
 * [Stacks Project, Tag 0218](https://stacks.math.columbia.edu/tag/0218)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -257,7 +254,7 @@ theorem SmallEtaleModel.exists_finite_affine_hypercover_hom
   refine ⟨{ I₀ := ULift.{u} ι, X := fun i => V' i.down, f := fun i => f' i.down },
     { s₀ := fun i => jj i.down, h₀ := fun i => hh i.down, w₀ := fun i => hw i.down },
     ?_, inferInstance, fun i => hVaff' i.down⟩
-  change Sieve.generate (Presieve.ofArrows _ _) ∈ _
+  show Sieve.generate (Presieve.ofArrows _ _) ∈ _
   rw [hpre]
   exact hcov'
 

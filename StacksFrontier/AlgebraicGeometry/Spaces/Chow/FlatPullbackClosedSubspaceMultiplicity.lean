@@ -157,24 +157,24 @@ theorem inducedDimensionValue_image_ambientGenericPoint_eq
     (V : topComponentSubspaces D sY hY Y' hY' m)
     (T : IntegralClosedSubspace D.site D.base D.base_mem X)
     (hT : flatPullbackMult D sX hX sY hY f hbase r hflat hr
-      (closedSubspaceComponentImage D sY hY Y' hY' V.val) T ≠ 0) :
+      (closedSubspaceComponentImage D sY hY Y' hY' V.1) T ≠ 0) :
     inducedDimensionValue D.site D.base D.base_mem D.delta sY
         (pointsMap D.site D.base D.base_mem X f
           (T.ambientGenericPoint D.site D.base D.base_mem)) = m := by
   have hcl : IsClosed (subspacePointSet D.site D.base D.base_mem Y Y') :=
     isClosed_subspacePointSet_of_isClosedSubspace D hY.1 Y' hY'
   have hmemV := mem_subspacePointSet_of_flatPullbackMult_ne_zero D sX hX sY hY f hbase r
-    hflat hr (closedSubspaceComponentImage D sY hY Y' hY' V.val) T hT
+    hflat hr (closedSubspaceComponentImage D sY hY Y' hY' V.1) T hT
   have hdim' : deltaDimensionClosed D sY hY
       (subspacePointSet D.site D.base D.base_mem Y Y') hcl ≤ (m : EInt) := hdim
   have hupper := (deltaDimensionClosed_le_coe_iff D sY hY
     (subspacePointSet D.site D.base D.base_mem Y Y') hcl m).1 hdim' _
-    (subspacePointSet_closedSubspaceComponentImage_subset D sY hY Y' hY' V.val hmemV)
+    (subspacePointSet_closedSubspaceComponentImage_subset D sY hY Y' hY' V.1 hmemV)
   have hTval : inducedDimensionValue D.site D.base D.base_mem D.delta sX
       (T.ambientGenericPoint D.site D.base D.base_mem) = m + (r : ℤ) := by
-    change deltaDimension D sX T = m + (r : ℤ)
+    show deltaDimension D sX T = m + (r : ℤ)
     rw [deltaDimension_eq_of_flatPullbackMult_ne_zero D sX hX sY hY f hbase r hflat hr
-      (closedSubspaceComponentImage D sY hY Y' hY' V.val) T hT, V.property]
+      (closedSubspaceComponentImage D sY hY Y' hY' V.1) T hT, V.2]
   have hle := inducedDimensionValue_le_add_of_hasRelativeDimension D sX hX sY hY f hbase r hr
     (T.ambientGenericPoint D.site D.base D.base_mem)
   omega
@@ -189,21 +189,21 @@ theorem topComponentSubspaces_eq_of_flatPullbackMult_ne_zero
     (T : IntegralClosedSubspace D.site D.base D.base_mem X)
     (V₁ V₂ : topComponentSubspaces D sY hY Y' hY' m)
     (h₁ : flatPullbackMult D sX hX sY hY f hbase r hflat hr
-      (closedSubspaceComponentImage D sY hY Y' hY' V₁.val) T ≠ 0)
+      (closedSubspaceComponentImage D sY hY Y' hY' V₁.1) T ≠ 0)
     (h₂ : flatPullbackMult D sX hX sY hY f hbase r hflat hr
-      (closedSubspaceComponentImage D sY hY Y' hY' V₂.val) T ≠ 0) :
+      (closedSubspaceComponentImage D sY hY Y' hY' V₂.1) T ≠ 0) :
     V₁ = V₂ := by
   classical
   have hcl : IsClosed (subspacePointSet D.site D.base D.base_mem Y Y') :=
     isClosed_subspacePointSet_of_isClosedSubspace D hY.1 Y' hY'
   have hm₁ := mem_subspacePointSet_of_flatPullbackMult_ne_zero D sX hX sY hY f hbase r
-    hflat hr (closedSubspaceComponentImage D sY hY Y' hY' V₁.val) T h₁
+    hflat hr (closedSubspaceComponentImage D sY hY Y' hY' V₁.1) T h₁
   have hm₂ := mem_subspacePointSet_of_flatPullbackMult_ne_zero D sX hX sY hY f hbase r
-    hflat hr (closedSubspaceComponentImage D sY hY Y' hY' V₂.val) T h₂
+    hflat hr (closedSubspaceComponentImage D sY hY Y' hY' V₂.1) T h₂
   have hmem : pointsMap D.site D.base D.base_mem X f
       (T.ambientGenericPoint D.site D.base D.base_mem) ∈
       subspacePointSet D.site D.base D.base_mem Y Y' :=
-    subspacePointSet_closedSubspaceComponentImage_subset D sY hY Y' hY' V₁.val hm₁
+    subspacePointSet_closedSubspaceComponentImage_subset D sY hY Y' hY' V₁.1 hm₁
   have hval := inducedDimensionValue_image_ambientGenericPoint_eq D sX hX sY hY f hbase r
     hflat hr Y' hY' m hdim V₁ T h₁
   have hdim' : deltaDimensionClosed D sY hY
@@ -211,9 +211,9 @@ theorem topComponentSubspaces_eq_of_flatPullbackMult_ne_zero
   obtain ⟨C, hC⟩ := isGenericPoint_of_deltaDimensionClosed_le D sY hY
     (subspacePointSet D.site D.base D.base_mem Y Y') hcl _ hmem m hdim' hval
   obtain ⟨C₁, hC₁⟩ := exists_irreducibleComponents_closedSubspaceComponentImage D sY hY Y' hY'
-    m hdim V₁.val V₁.property
+    m hdim V₁.1 V₁.2
   obtain ⟨C₂, hC₂⟩ := exists_irreducibleComponents_closedSubspaceComponentImage D sY hY Y' hY'
-    m hdim V₂.val V₂.property
+    m hdim V₂.1 V₂.2
   have key : ∀ (Cv : irreducibleComponents (subspacePointSet D.site D.base D.base_mem Y Y')),
       (⟨pointsMap D.site D.base D.base_mem X f
           (T.ambientGenericPoint D.site D.base D.base_mem), hmem⟩ :
@@ -221,11 +221,11 @@ theorem topComponentSubspaces_eq_of_flatPullbackMult_ne_zero
       (C : Set (subspacePointSet D.site D.base D.base_mem Y Y')) = (Cv : Set _) := by
     intro Cv hmv
     have hCvcl : IsClosed (Cv : Set (subspacePointSet D.site D.base D.base_mem Y Y')) :=
-      isClosed_of_mem_irreducibleComponents _ Cv.property
+      isClosed_of_mem_irreducibleComponents _ Cv.2
     have hle : (C : Set (subspacePointSet D.site D.base D.base_mem Y Y')) ⊆ (Cv : Set _) := by
       rw [← hC]
       exact hCvcl.closure_subset_iff.2 (Set.singleton_subset_iff.2 hmv)
-    exact le_antisymm hle (C.property.2 Cv.property.1 hle)
+    exact le_antisymm hle (C.2.2 Cv.2.1 hle)
   have hmv : ∀ C : irreducibleComponents (subspacePointSet D.site D.base D.base_mem Y Y'),
       pointsMap D.site D.base D.base_mem X f
         (T.ambientGenericPoint D.site D.base D.base_mem) ∈
@@ -237,12 +237,12 @@ theorem topComponentSubspaces_eq_of_flatPullbackMult_ne_zero
     have hpeq : p = ⟨_, hmem⟩ := Subtype.ext hpe
     exact hpeq ▸ hp
   have himg : subspacePointSet D.site D.base D.base_mem Y
-      (closedSubspaceComponentImage D sY hY Y' hY' V₁.val).subspace =
+      (closedSubspaceComponentImage D sY hY Y' hY' V₁.1).subspace =
       subspacePointSet D.site D.base D.base_mem Y
-        (closedSubspaceComponentImage D sY hY Y' hY' V₂.val).subspace := by
+        (closedSubspaceComponentImage D sY hY Y' hY' V₂.1).subspace := by
     rw [hC₁, hC₂, ← key C₁ (hmv C₁ (hC₁ ▸ hm₁)), ← key C₂ (hmv C₂ (hC₂ ▸ hm₂))]
-  have himage : closedSubspaceComponentImage D sY hY Y' hY' V₁.val =
-      closedSubspaceComponentImage D sY hY Y' hY' V₂.val :=
+  have himage : closedSubspaceComponentImage D sY hY Y' hY' V₁.1 =
+      closedSubspaceComponentImage D sY hY Y' hY' V₂.1 :=
     injective_integralClosedSubspaceSupport D.site D.base D.base_mem hY.1
       (IrreducibleCloseds.ext himg)
   exact Subtype.ext (IntegralClosedSubspace.injective_pushforward D.site D.base D.base_mem
@@ -263,16 +263,16 @@ theorem cycleCoeffOfClosedSubspace_preimage_eq_finsum_of_deltaDimension_ne
         (isClosedSubspace_preimage D.site D.base D.base_mem f Y' hY.1 hX.1 hY')
         (m + (r : ℤ)) γpre T =
       ∑ᶠ V : topComponentSubspaces D sY hY Y' hY' m,
-        closedSubspaceMultiplicity D Y' hY' V.val *
+        closedSubspaceMultiplicity D Y' hY' V.1 *
           flatPullbackMult D sX hX sY hY f hbase r hflat hr
-            (closedSubspaceComponentImage D sY hY Y' hY' V.val) T := by
+            (closedSubspaceComponentImage D sY hY Y' hY' V.1) T := by
   rw [cycleCoeffOfClosedSubspace, ite_eq_right hT]
   refine (finsum_eq_zero_of_forall_eq_zero fun V => ?_).symm
   refine mul_eq_zero_of_right _ ?_
   by_contra hne
   refine hT ?_
   rw [deltaDimension_eq_of_flatPullbackMult_ne_zero D sX hX sY hY f hbase r hflat hr
-    (closedSubspaceComponentImage D sY hY Y' hY' V.val) T hne, V.property]
+    (closedSubspaceComponentImage D sY hY Y' hY' V.1) T hne, V.2]
 
 /-- **Multiplicativity of the multiplicity of a closed subspace along a flat morphism.** In
 Situation 0EDT let `X/B` and `Y/B` be good, let `f : X ⟶ Y` be flat of relative dimension `r` over
@@ -292,14 +292,14 @@ theorem cycleCoeffOfClosedSubspace_preimage_eq_finsum_of_length
     (T : IntegralClosedSubspace D.site D.base D.base_mem X)
     (V : topComponentSubspaces D sY hY Y' hY' m)
     (hV : flatPullbackMult D sX hX sY hY f hbase r hflat hr
-      (closedSubspaceComponentImage D sY hY Y' hY' V.val) T ≠ 0)
+      (closedSubspaceComponentImage D sY hY Y' hY' V.1) T ≠ 0)
     {A Bl : Type*} [CommRing A] [CommRing Bl] [IsLocalRing A] [IsLocalRing Bl]
     {φ : A →+* Bl} (hloc : IsLocalHom φ) (hflatφ : φ.Flat) (I : Ideal A)
     (hfin : Module.length Bl (Bl ⧸ Ideal.map φ I) ≠ ⊤)
-    (hmultV : closedSubspaceMultiplicity D Y' hY' V.val =
+    (hmultV : closedSubspaceMultiplicity D Y' hY' V.1 =
       ((Module.length A (A ⧸ I)).toNat : ℤ))
     (hmultT : flatPullbackMult D sX hX sY hY f hbase r hflat hr
-        (closedSubspaceComponentImage D sY hY Y' hY' V.val) T =
+        (closedSubspaceComponentImage D sY hY Y' hY' V.1) T =
       ((Module.length Bl (Bl ⧸ Ideal.map φ (IsLocalRing.maximalIdeal A))).toNat : ℤ))
     (hcoeff : cycleCoeffOfClosedSubspace D sX hX (Y'.preimage f)
         (isClosedSubspace_preimage D.site D.base D.base_mem f Y' hY.1 hX.1 hY')
@@ -309,9 +309,9 @@ theorem cycleCoeffOfClosedSubspace_preimage_eq_finsum_of_length
         (isClosedSubspace_preimage D.site D.base D.base_mem f Y' hY.1 hX.1 hY')
         (m + (r : ℤ)) γpre T =
       ∑ᶠ V' : topComponentSubspaces D sY hY Y' hY' m,
-        closedSubspaceMultiplicity D Y' hY' V'.val *
+        closedSubspaceMultiplicity D Y' hY' V'.1 *
           flatPullbackMult D sX hX sY hY f hbase r hflat hr
-            (closedSubspaceComponentImage D sY hY Y' hY' V'.val) T := by
+            (closedSubspaceComponentImage D sY hY Y' hY' V'.1) T := by
   rw [finsum_eq_single _ V ?_]
   · rw [hcoeff, hmultV, hmultT,
       Ring.toNat_length_quotient_mul_toNat_length_quotient_maximalIdeal_map hloc hflatφ I hfin]
@@ -337,13 +337,13 @@ theorem cycleCoeffOfClosedSubspace_preimage_eq_finsum_of_etaleLocalRingLength
     (T : IntegralClosedSubspace D.site D.base D.base_mem X)
     (V : topComponentSubspaces D sY hY Y' hY' m)
     (hV : flatPullbackMult D sX hX sY hY f hbase r hflat hr
-      (closedSubspaceComponentImage D sY hY Y' hY' V.val) T ≠ 0)
+      (closedSubspaceComponentImage D sY hY Y' hY' V.1) T ≠ 0)
     (xbar : GeometricPoint D.site D.base D.base_mem X)
     (I : Ideal ↥(etaleLocalRing D.site D.base D.base_mem Y (geometricPointMap f xbar)))
     (hfin : Module.length ↥(etaleLocalRing D.site D.base D.base_mem X xbar)
       (↥(etaleLocalRing D.site D.base D.base_mem X xbar) ⧸
         Ideal.map (etaleLocalRingMap hX.1 f xbar) I) ≠ ⊤)
-    (hmultV : closedSubspaceMultiplicity D Y' hY' V.val =
+    (hmultV : closedSubspaceMultiplicity D Y' hY' V.1 =
       ((Module.length ↥(etaleLocalRing D.site D.base D.base_mem Y
         (geometricPointMap f xbar))
         (↥(etaleLocalRing D.site D.base D.base_mem Y (geometricPointMap f xbar)) ⧸
@@ -353,7 +353,7 @@ theorem cycleCoeffOfClosedSubspace_preimage_eq_finsum_of_etaleLocalRingLength
           (geometricPointMap f xbar)) :=
         isLocalRing_etaleLocalRing D.site D.base D.base_mem Y hY.1 (geometricPointMap f xbar)
       flatPullbackMult D sX hX sY hY f hbase r hflat hr
-          (closedSubspaceComponentImage D sY hY Y' hY' V.val) T =
+          (closedSubspaceComponentImage D sY hY Y' hY' V.1) T =
         ((Module.length ↥(etaleLocalRing D.site D.base D.base_mem X xbar)
           (↥(etaleLocalRing D.site D.base D.base_mem X xbar) ⧸
             Ideal.map (etaleLocalRingMap hX.1 f xbar)
@@ -370,9 +370,9 @@ theorem cycleCoeffOfClosedSubspace_preimage_eq_finsum_of_etaleLocalRingLength
         (isClosedSubspace_preimage D.site D.base D.base_mem f Y' hY.1 hX.1 hY')
         (m + (r : ℤ)) γpre T =
       ∑ᶠ V' : topComponentSubspaces D sY hY Y' hY' m,
-        closedSubspaceMultiplicity D Y' hY' V'.val *
+        closedSubspaceMultiplicity D Y' hY' V'.1 *
           flatPullbackMult D sX hX sY hY f hbase r hflat hr
-            (closedSubspaceComponentImage D sY hY Y' hY' V'.val) T := by
+            (closedSubspaceComponentImage D sY hY Y' hY' V'.1) T := by
   have : IsLocalRing ↥(etaleLocalRing D.site D.base D.base_mem Y (geometricPointMap f xbar)) :=
     isLocalRing_etaleLocalRing D.site D.base D.base_mem Y hY.1 (geometricPointMap f xbar)
   have : IsLocalRing ↥(etaleLocalRing D.site D.base D.base_mem X xbar) :=

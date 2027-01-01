@@ -236,24 +236,23 @@ theorem ordTotalFracInt_map_mk'_of_flatHom {A B : Type*} [CommRing A] [CommRing 
     (a b : A⁰)
     (hu : IsUnit (IsLocalization.mk' KA (a : A) b))
     (hu' : IsUnit (IsLocalization.mk' KB (φ (a : A))
-      (⟨φ (b : A), map_mem_nonZeroDivisors_of_flatHom hflat b.property⟩ : B⁰))) :
+      (⟨φ (b : A), map_mem_nonZeroDivisors_of_flatHom hflat b.2⟩ : B⁰))) :
     Ring.ordTotalFracInt B (IsLocalization.mk' KB (φ (a : A))
-        (⟨φ (b : A), map_mem_nonZeroDivisors_of_flatHom hflat b.property⟩ : B⁰)) hu' =
+        (⟨φ (b : A), map_mem_nonZeroDivisors_of_flatHom hflat b.2⟩ : B⁰)) hu' =
       (m : ℤ) * Ring.ordTotalFracInt A (IsLocalization.mk' KA (a : A) b) hu := by
-  have hanz : φ (a : A) ∈ B⁰ := map_mem_nonZeroDivisors_of_flatHom hflat a.property
-  have hbnz : φ (b : A) ∈ B⁰ := map_mem_nonZeroDivisors_of_flatHom hflat b.property
+  have hanz : φ (a : A) ∈ B⁰ := map_mem_nonZeroDivisors_of_flatHom hflat a.2
+  have hbnz : φ (b : A) ∈ B⁰ := map_mem_nonZeroDivisors_of_flatHom hflat b.2
   rw [Ring.ordTotalFracInt_congr B hu' (isUnit_mk'_of_mem _ hanz (⟨φ (b : A), hbnz⟩ : B⁰))
       (show IsLocalization.mk' KB (φ (a : A)) (⟨φ (b : A), hbnz⟩ : B⁰)
         = IsLocalization.mk' KB ((⟨φ (a : A), hanz⟩ : B⁰) : B) (⟨φ (b : A), hbnz⟩ : B⁰) from rfl),
     Ring.ordTotalFracInt_mk' A a b hu,
     Ring.ordTotalFracInt_mk' B (⟨φ (a : A), hanz⟩ : B⁰) (⟨φ (b : A), hbnz⟩ : B⁰) _]
-  have hord : ∀ c : A⁰, Ring.ord B ((⟨φ (c : A),
-      map_mem_nonZeroDivisors_of_flatHom hflat c.property⟩ :
+  have hord : ∀ c : A⁰, Ring.ord B ((⟨φ (c : A), map_mem_nonZeroDivisors_of_flatHom hflat c.2⟩ :
       B⁰) : B) = (m : ℕ∞) * Ring.ord A (c : A) := fun c => by
     rw [← hm]
     exact ord_map_of_flatHom hloc hflat _
-  rw [hord a, hord b, toNat_natCast_mul m (Ring.ord_ne_top a.property),
-    toNat_natCast_mul m (Ring.ord_ne_top b.property)]
+  rw [hord a, hord b, toNat_natCast_mul m (Ring.ord_ne_top a.2),
+    toNat_natCast_mul m (Ring.ord_ne_top b.2)]
   push_cast
   ring
 
@@ -269,11 +268,11 @@ private theorem ordTotalFracInt_map_eq_mul_of_eq_mk' {A B : Type*} [CommRing A] 
     (a b : A⁰) {x : KA} {y : KB} (hx : IsUnit x) (hy : IsUnit y)
     (hxe : x = IsLocalization.mk' KA (a : A) b)
     (hye : y = IsLocalization.mk' KB (φ (a : A))
-      (⟨φ (b : A), map_mem_nonZeroDivisors_of_flatHom hflat b.property⟩ : B⁰)) :
+      (⟨φ (b : A), map_mem_nonZeroDivisors_of_flatHom hflat b.2⟩ : B⁰)) :
     Ring.ordTotalFracInt B y hy = (m : ℤ) * Ring.ordTotalFracInt A x hx := by
-  have huA := isUnit_mk'_of_mem (K := KA) _ a.property b
-  have huB := isUnit_mk'_of_mem (K := KB) _ (map_mem_nonZeroDivisors_of_flatHom hflat a.property)
-    (⟨φ (b : A), map_mem_nonZeroDivisors_of_flatHom hflat b.property⟩ : B⁰)
+  have huA := isUnit_mk'_of_mem (K := KA) _ a.2 b
+  have huB := isUnit_mk'_of_mem (K := KB) _ (map_mem_nonZeroDivisors_of_flatHom hflat a.2)
+    (⟨φ (b : A), map_mem_nonZeroDivisors_of_flatHom hflat b.2⟩ : B⁰)
   rw [Ring.ordTotalFracInt_congr B hy huB hye, Ring.ordTotalFracInt_congr A hx huA hxe]
   exact ordTotalFracInt_map_mk'_of_flatHom hloc hflat hm a b huA huB
 
@@ -385,7 +384,7 @@ theorem PrimeDivisor.ord_eq_multiplicity_mul_ord
     (hgf : embX gf = IsLocalization.mk' (ZX.genericTotalFractionRing B S hS hX hdecX)
       (φ (a : ↥(ZY.genericHenselianLocalRing B S hS hY hdecY)))
       (⟨φ (b : ↥(ZY.genericHenselianLocalRing B S hS hY hdecY)),
-        Ring.map_mem_nonZeroDivisors_of_flatHom hflat b.property⟩ :
+        Ring.map_mem_nonZeroDivisors_of_flatHom hflat b.2⟩ :
         nonZeroDivisors ↥(ZX.genericHenselianLocalRing B S hS hX hdecX)))
     (hgu : IsUnit (embY g)) (hgfu : IsUnit (embX gf)) :
     ZX.ord B S hS hX hdecX (embX gf) hgfu =
@@ -453,7 +452,7 @@ theorem orderOfVanishingSection_eq_multiplicity_mul
       IsLocalization.mk' (ZX.genericTotalFractionRing B S hS hX hdecX)
         (φ (a : ↥(ZY.genericHenselianLocalRing B S hS hY hdecY)))
         (⟨φ (b : ↥(ZY.genericHenselianLocalRing B S hS hY hdecY)),
-          Ring.map_mem_nonZeroDivisors_of_flatHom hflat b.property⟩ :
+          Ring.map_mem_nonZeroDivisors_of_flatHom hflat b.2⟩ :
           nonZeroDivisors ↥(ZX.genericHenselianLocalRing B S hS hX hdecX))) :
     orderOfVanishingSection.{u, z} B S hS hX hdecX ZX N fs ratioX =
       (m : ℤ) * orderOfVanishingSection.{u, z} B S hS hY hdecY ZY L s ratioY :=
@@ -518,7 +517,7 @@ theorem PrimeDivisor.ord_eq_ord_of_extendedMaximalIdeal_eq
     (hqs : embT qs = IsLocalization.mk' (ZX.genericTotalFractionRing B S hS hX hdecX)
       (φ (a : ↥(ZY.genericHenselianLocalRing B S hS hY hdecY)))
       (⟨φ (b : ↥(ZY.genericHenselianLocalRing B S hS hY hdecY)),
-        Ring.map_mem_nonZeroDivisors_of_flatHom hflat b.property⟩ :
+        Ring.map_mem_nonZeroDivisors_of_flatHom hflat b.2⟩ :
         nonZeroDivisors ↥(ZX.genericHenselianLocalRing B S hS hX hdecX)))
     (hqsu : IsUnit (embT qs)) :
     ZX.ord B S hS hX hdecX (embT qs) hqsu =

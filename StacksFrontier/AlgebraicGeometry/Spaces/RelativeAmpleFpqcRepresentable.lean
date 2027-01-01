@@ -57,13 +57,6 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 attribute [local instance] Stacks.SheafInternalHom.monoidalCategory
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-private instance (priority := high) hasPullback_presheaf_relativeAmpleFpqc
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- The members of a finite affine fpqc covering are flat and jointly surjective. -/
 theorem surjective_and_flat_of_mem_fpqcPrecoverage (T : BigAffineFppf B S hS)
     (𝒰 : PreZeroHypercover.{u + 1} T)
@@ -86,10 +79,9 @@ the module docstring, for a global section `σ` of `𝓛_Z^{⊗ n}` with `n ≥ 
 quasi-affine scheme, so by Stacks 0423 its base change along `𝟙_T` is, and that is `V_σ`. -/
 theorem isRepresentable_surjectivityLocus_of_fpqcFamily {Z : AlgebraicSpaces B S hS}
     (L : SheafOfModules.{u} (Stacks.SheafOfModules.TensorSheafification.structureSheaf
-      (structureSheaf B S hS Z.obj Z.property).obj
-          (structureRingPresheaf_isSheaf B S hS Z.obj Z.property)))
-    [AlgebraicGeometry.SheafOfModules.IsInvertible (structureSheaf B S hS Z.obj Z.property).obj
-      (structureRingPresheaf_isSheaf B S hS Z.obj Z.property) L]
+      (structureSheaf B S hS Z.1 Z.2).obj (structureRingPresheaf_isSheaf B S hS Z.1 Z.2)))
+    [AlgebraicGeometry.SheafOfModules.IsInvertible (structureSheaf B S hS Z.1 Z.2).obj
+      (structureRingPresheaf_isSheaf B S hS Z.1 Z.2) L]
     (T : BigAffineFppf B S hS)
     (π : Z ⟶ (schemeSpace ((BigAffineFppf.inclusion B S hS).obj T) : AlgebraicSpaces B S hS))
     (𝒰 : PreZeroHypercover.{u + 1} T) (hfin : Finite 𝒰.I₀)
@@ -97,7 +89,7 @@ theorem isRepresentable_surjectivityLocus_of_fpqcFamily {Z : AlgebraicSpaces B S
       Scheme.fpqcPrecoverage ((BigAffineFppf.toScheme B S hS).obj T))
     (U : 𝒰.I₀ → BigFppfOver B S hS)
     (q : ∀ j, U j ⟶ (BigAffineFppf.inclusion B S hS).obj (𝒰.X j))
-    (w : ∀ j, yoneda.obj (U j) ⟶ Z.obj)
+    (w : ∀ j, yoneda.obj (U j) ⟶ Z.1)
     (hw : ∀ j, IsPullback (w j) (yoneda.map (q j)) π.hom
       (yoneda.map ((BigAffineFppf.inclusion B S hS).map (𝒰.f j))))
     [∀ j, AlgebraicGeometry.SheafOfModules.IsInvertible
@@ -112,20 +104,17 @@ theorem isRepresentable_surjectivityLocus_of_fpqcFamily {Z : AlgebraicSpaces B S
     {n : ℕ} (hn : 1 ≤ n)
     (σ : (natTensorPow (C := SheafOfModules.{u}
       (Stacks.SheafOfModules.TensorSheafification.structureSheaf
-        (structureSheaf B S hS Z.obj Z.property).obj
-            (structureRingPresheaf_isSheaf B S hS Z.obj Z.property))) L
+        (structureSheaf B S hS Z.1 Z.2).obj (structureRingPresheaf_isSheaf B S hS Z.1 Z.2))) L
             n).sections)
     (hV : IsOpenSubspace B S hS (surjectivityLocus (𝓖 := SheafOfModules.unit _)
       (𝓕 := natTensorPow (C := SheafOfModules.{u}
         (Stacks.SheafOfModules.TensorSheafification.structureSheaf
-          (structureSheaf B S hS Z.obj Z.property).obj
-              (structureRingPresheaf_isSheaf B S hS Z.obj Z.property))) L n)
+          (structureSheaf B S hS Z.1 Z.2).obj (structureRingPresheaf_isSheaf B S hS Z.1 Z.2))) L n)
       ((SheafOfModules.unitHomEquiv _).symm σ))) :
     (surjectivityLocus (𝓖 := SheafOfModules.unit _)
       (𝓕 := natTensorPow (C := SheafOfModules.{u}
         (Stacks.SheafOfModules.TensorSheafification.structureSheaf
-          (structureSheaf B S hS Z.obj Z.property).obj
-              (structureRingPresheaf_isSheaf B S hS Z.obj Z.property))) L n)
+          (structureSheaf B S hS Z.1 Z.2).obj (structureRingPresheaf_isSheaf B S hS Z.1 Z.2))) L n)
       ((SheafOfModules.unitHomEquiv _).symm σ)).toFunctor.IsRepresentable := by
   obtain ⟨W, p, q₀, -, hsq⟩ := isEffectiveQuasiAffineDescentAlongFpqc_of_isSheaf_fpqc B S hS
     (fun hF ↦ hF.isSheaf_fpqc) T 𝒰 hfin hmem hV.1 (isAlgebraicSpace_yoneda B S hS _)
@@ -143,10 +132,9 @@ change of `𝓛_Z` ample on each `Uⱼ`, the algebraic space `Z` is representabl
 a scheme `V_σ`, so the schematic locus of `Z` is everything. -/
 theorem isRepresentable_of_affineFpqcFamily {Z : AlgebraicSpaces B S hS}
     (L : SheafOfModules.{u} (Stacks.SheafOfModules.TensorSheafification.structureSheaf
-      (structureSheaf B S hS Z.obj Z.property).obj
-          (structureRingPresheaf_isSheaf B S hS Z.obj Z.property)))
-    [AlgebraicGeometry.SheafOfModules.IsInvertible (structureSheaf B S hS Z.obj Z.property).obj
-      (structureRingPresheaf_isSheaf B S hS Z.obj Z.property) L]
+      (structureSheaf B S hS Z.1 Z.2).obj (structureRingPresheaf_isSheaf B S hS Z.1 Z.2)))
+    [AlgebraicGeometry.SheafOfModules.IsInvertible (structureSheaf B S hS Z.1 Z.2).obj
+      (structureRingPresheaf_isSheaf B S hS Z.1 Z.2) L]
     (T : BigAffineFppf B S hS)
     (π : Z ⟶ (⟨yoneda.obj ((BigAffineFppf.inclusion B S hS).obj T),
       isAlgebraicSpace_yoneda B S hS _⟩ : AlgebraicSpaces B S hS))
@@ -156,7 +144,7 @@ theorem isRepresentable_of_affineFpqcFamily {Z : AlgebraicSpaces B S hS}
       Scheme.fpqcPrecoverage ((BigAffineFppf.toScheme B S hS).obj T))
     (U : 𝒰.I₀ → BigFppfOver B S hS)
     (q : ∀ j, U j ⟶ (BigAffineFppf.inclusion B S hS).obj (𝒰.X j))
-    (w : ∀ j, yoneda.obj (U j) ⟶ Z.obj)
+    (w : ∀ j, yoneda.obj (U j) ⟶ Z.1)
     (hw : ∀ j, IsPullback (w j) (yoneda.map (q j)) π.hom
       (yoneda.map ((BigAffineFppf.inclusion B S hS).map (𝒰.f j))))
     [∀ j, AlgebraicGeometry.SheafOfModules.IsInvertible
@@ -168,20 +156,20 @@ theorem isRepresentable_of_affineFpqcFamily {Z : AlgebraicSpaces B S hS}
       (baseChangeModule B S hS L (U j) (w j))]
     (hamp : ∀ j, Stacks.Ample.IsAmple ((BigFppfOver.toScheme B S hS).obj (U j))
       (baseChangeModule B S hS L (U j) (w j))) :
-    Z.obj.IsRepresentable := by
+    Z.1.IsRepresentable := by
   obtain ⟨hjs, hflat⟩ := surjective_and_flat_of_mem_fpqcPrecoverage T 𝒰 hmem
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj ((BigAffineFppf.inclusion B S hS).obj T)) :=
     T.property
   have : ∀ j, IsAffine ((BigFppfOver.toScheme B S hS).obj
       ((BigAffineFppf.inclusion B S hS).obj (𝒰.X j))) := fun j => (𝒰.X j).property
   -- every point of `Z` lies in the image of a representable surjectivity locus
-  refine isRepresentable_of_surjective_pointsMap_schematicLocus B S hS Z.property fun z => ?_
+  refine isRepresentable_of_surjective_pointsMap_schematicLocus B S hS Z.2 fun z => ?_
   have hU := jointlySurjective_yoneda_of_scheme B S hS
     (fun j => (BigAffineFppf.inclusion B S hS).obj (𝒰.X j))
     (fun j => (BigAffineFppf.inclusion B S hS).map (𝒰.f j)) (fun x => by
       obtain ⟨j, y, hy⟩ := hjs x
       exact ⟨j, y, hy⟩)
-  obtain ⟨j, t, ht⟩ := Set.mem_iUnion.mp (hU ▸ Set.mem_univ (pointsMap B S hS Z.obj π.hom z))
+  obtain ⟨j, t, ht⟩ := Set.mem_iUnion.mp (hU ▸ Set.mem_univ (pointsMap B S hS Z.1 π.hom z))
   have hwA : IsPullback (chartSpaceMap (w j)) (representedSpaceMap B S hS (q j)) π
       (representedSpaceMap B S hS ((BigAffineFppf.inclusion B S hS).map (𝒰.f j))) :=
     IsPullback.of_map (ObjectProperty.ι _) (ObjectProperty.hom_ext _ (hw j).w) (hw j)
@@ -192,8 +180,7 @@ theorem isRepresentable_of_affineFpqcFamily {Z : AlgebraicSpaces B S hS}
   have hV := isOpenSubspace_surjectivityLocus
     (𝓖 := SheafOfModules.unit _) (𝓕 := natTensorPow (C := SheafOfModules.{u}
       (Stacks.SheafOfModules.TensorSheafification.structureSheaf
-        (structureSheaf B S hS Z.obj Z.property).obj
-            (structureRingPresheaf_isSheaf B S hS Z.obj Z.property))) L n)
+        (structureSheaf B S hS Z.1 Z.2).obj (structureRingPresheaf_isSheaf B S hS Z.1 Z.2))) L n)
     ((SheafOfModules.unitHomEquiv _).symm σ) (isFiniteTypeOnSite_natTensorPow L n)
   obtain ⟨hrange, -⟩ :=
     range_eq_and_isQuasiAffine_pullback_surjectivityLocus L (w j) (hamp j) hn σ hV
@@ -216,10 +203,10 @@ theorem isRepresentable_of_affineFpqcFamily {Z : AlgebraicSpaces B S hS}
 square `p, q`, and `w` lifts `p` along `pZ : Z ⟶ X`, then the base change of `pZ^* 𝓛` along `w` is
 ample. -/
 theorem isAmple_baseChangeModule_of_isAmpleOnBaseChange {X Y Z : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (L : Modules.{u, u} B S hS X.obj X.property) {T' U : BigFppfOver B S hS}
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj T')] {g : yoneda.obj T' ⟶ Y.obj}
-    (h : IsAmpleOnBaseChange B S hS f L T' g) (p : yoneda.obj U ⟶ X.obj) (q : U ⟶ T')
-    (hsq : IsPullback p (yoneda.map q) f.hom g) (pZ : Z ⟶ X) (w : yoneda.obj U ⟶ Z.obj)
+    (f : X ⟶ Y) (L : Modules.{u, u} B S hS X.1 X.2) {T' U : BigFppfOver B S hS}
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj T')] {g : yoneda.obj T' ⟶ Y.1}
+    (h : IsAmpleOnBaseChange B S hS f L T' g) (p : yoneda.obj U ⟶ X.1) (q : U ⟶ T')
+    (hsq : IsPullback p (yoneda.map q) f.hom g) (pZ : Z ⟶ X) (w : yoneda.obj U ⟶ Z.1)
     (hw : w ≫ pZ.hom = p)
     [Stacks.Ample.IsInvertibleModule ((BigFppfOver.toScheme B S hS).obj U)
       (baseChangeModule B S hS ((modulePullback B S hS pZ).obj L) U w)] :
@@ -235,9 +222,8 @@ theorem isAmple_baseChangeModule_of_isAmpleOnBaseChange {X Y Z : AlgebraicSpaces
 /-- If the fibre product of `f : X ⟶ Y` with a point `g : h_T ⟶ Y` is representable, then there
 is a scheme `U` over `T` with a cartesian square `h_U ⟶ X` over `h_T ⟶ Y`. -/
 theorem exists_isPullback_of_isRepresentable_pullback {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    {T : BigFppfOver B S hS} (g : yoneda.obj T ⟶ Y.obj)
-    [(@Limits.pullback _ _ _ _ _ f.hom g (HasLimitsOfShape.has_limit _)).IsRepresentable] :
-    ∃ (U : BigFppfOver B S hS) (q : U ⟶ T) (p : yoneda.obj U ⟶ X.obj),
+    {T : BigFppfOver B S hS} (g : yoneda.obj T ⟶ Y.1) [(pullback f.hom g).IsRepresentable] :
+    ∃ (U : BigFppfOver B S hS) (q : U ⟶ T) (p : yoneda.obj U ⟶ X.1),
       IsPullback p (yoneda.map q) f.hom g := by
   refine ⟨(pullback f.hom g).reprX,
     yoneda.preimage ((pullback f.hom g).reprW.hom ≫ pullback.snd f.hom g),
@@ -252,12 +238,11 @@ invertible on `X`, `T` an affine scheme over `Y` and `{Tⱼ ⟶ T}` a finite fpq
 affine schemes at each of which the clause of Stacks 0D36 holds for `(f, 𝓛)`. Then there is a
 scheme `U` over `T` with a cartesian square `h_U ⟶ X` over `h_T ⟶ Y`. See the module docstring. -/
 theorem exists_isPullback_of_affineFpqcFamily {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (L : Modules.{u, u} B S hS X.obj X.property)
-    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.obj X.property).O)).property L)
+    (L : Modules.{u, u} B S hS X.1 X.2)
+    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property L)
     (hqc : IsQuasiCompact B S hS f.hom) (hsep : IsSeparated B S hS f.hom)
-    (T : BigAffineFppf B S hS) (g : yoneda.obj ((BigAffineFppf.inclusion B S hS).obj T) ⟶ Y.obj)
+    (T : BigAffineFppf B S hS) (g : yoneda.obj ((BigAffineFppf.inclusion B S hS).obj T) ⟶ Y.1)
     (𝒰 : PreZeroHypercover.{u + 1} T) (hfin : Finite 𝒰.I₀)
     (hmem : Presieve.map (BigAffineFppf.toScheme B S hS) 𝒰.presieve₀ ∈
       Scheme.fpqcPrecoverage ((BigAffineFppf.toScheme B S hS).obj T))
@@ -265,7 +250,7 @@ theorem exists_isPullback_of_affineFpqcFamily {X Y : AlgebraicSpaces B S hS} (f 
       ((BigAffineFppf.inclusion B S hS).obj (𝒰.X j))
       (yoneda.map ((BigAffineFppf.inclusion B S hS).map (𝒰.f j)) ≫ g)) :
     ∃ (U : BigFppfOver B S hS) (q : U ⟶ (BigAffineFppf.inclusion B S hS).obj T)
-      (p : yoneda.obj U ⟶ X.obj), IsPullback p (yoneda.map q) f.hom g := by
+      (p : yoneda.obj U ⟶ X.1), IsPullback p (yoneda.map q) f.hom g := by
   -- the base change `Z = X ×_Y T` and its two projections
   let gA : (⟨yoneda.obj ((BigAffineFppf.inclusion B S hS).obj T),
       isAlgebraicSpace_yoneda B S hS _⟩ :
@@ -278,7 +263,7 @@ theorem exists_isPullback_of_affineFpqcFamily {X Y : AlgebraicSpaces B S hS} (f 
   have hZsq : IsPullback pZ π f gA := AlgebraicSpaces.isPullback_fiberProduct B S hS f gA
   -- the schemes `Uⱼ = X ×_Y Tⱼ` and their points `wⱼ : h_{Uⱼ} ⟶ Z`
   choose U q p hsq using fun j => (h j).1
-  let w : ∀ j, yoneda.obj (U j) ⟶ Z.obj := fun j =>
+  let w : ∀ j, yoneda.obj (U j) ⟶ Z.1 := fun j =>
     pullback.lift (p j) (yoneda.map (q j) ≫ yoneda.map
       ((BigAffineFppf.inclusion B S hS).map (𝒰.f j)))
         ((hsq j).w.trans (Category.assoc _ _ _).symm)
@@ -289,14 +274,13 @@ theorem exists_isPullback_of_affineFpqcFamily {X Y : AlgebraicSpaces B S hS} (f 
         exact hsq j) (pullback.lift_snd _ _ _) (IsPullback.of_hasPullback f.hom g)
   -- the pullback of `𝓛` to `Z` and its invertibility
   let LZ := (modulePullback B S hS pZ).obj L
-  have hLZ : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Z.obj)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Z.obj Z.property).O)).property
+  have hLZ : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Z.1)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O)).property
       LZ :=
     Stacks.SheafOfModules.isInvertible_pullbackModules_obj
       (f := smallEtaleRingedToposModulesHom B S hS pZ) (L := L) (hL := hL)
-  have : AlgebraicGeometry.SheafOfModules.IsInvertible (structureSheaf B S hS Z.obj Z.property).obj
-      (structureRingPresheaf_isSheaf B S hS Z.obj Z.property) LZ := hLZ.toAlgebraicGeometry
+  have : AlgebraicGeometry.SheafOfModules.IsInvertible (structureSheaf B S hS Z.1 Z.2).obj
+      (structureRingPresheaf_isSheaf B S hS Z.1 Z.2) LZ := hLZ.toAlgebraicGeometry
   have : ∀ j, AlgebraicGeometry.SheafOfModules.IsInvertible
       (structureSheaf B S hS (yoneda.obj (U j)) (isAlgebraicSpace_yoneda B S hS (U j))).obj
       (structureRingPresheaf_isSheaf B S hS (yoneda.obj (U j))

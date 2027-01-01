@@ -56,6 +56,8 @@ namespace Stacks.AlgebraicGeometry.ProjLargeDegrees
 universe u v w t
 
 attribute [local instance] ProjectiveSpectrum.isPrime
+attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable {S : Type u} {M : Type v} {σ : Type w} {τ : Type t}
   [CommRing S] [AddCommGroup M] [Module S M]
@@ -91,10 +93,10 @@ theorem exists_pow_smul_eq_zero_of_forall_mk_eq_zero {g : S} {c : ℕ} (hg : g �
       (degreeZeroFraction 𝒮 (shiftedGrading 𝒨 e) hg 0 w hw') = 0 := by
     refine Subtype.ext (funext fun y => ?_)
     have hval := degreeZeroToSection_fraction 𝒮 (shiftedGrading 𝒨 e) hg 0 w hw' y
-    have hone : (⟨g ^ 0, y.val.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem y.property 0⟩ :
-        y.val.asHomogeneousIdeal.toIdeal.primeCompl) = 1 := Subtype.ext (pow_zero g)
+    have hone : (⟨g ^ 0, y.1.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem y.2 0⟩ :
+        y.1.asHomogeneousIdeal.toIdeal.primeCompl) = 1 := Subtype.ext (pow_zero g)
     rw [hval, hone]
-    exact h y.val y.property
+    exact h y.1 y.2
   have hz0 : degreeZeroFraction 𝒮 (shiftedGrading 𝒨 e) hg 0 w hw' = 0 :=
     degreeZeroToSection_injective 𝒮 (shiftedGrading 𝒨 e) hg hc
       (hzero.trans (map_zero _).symm)
@@ -112,7 +114,7 @@ On `D₊(f b)` the section is a single fraction `m b / f b ^ k b`; the two fract
 overlaps, so a power of `f a * f b` kills `f b ^ {k b} · m a - f a ^ {k a} · m b`, and with `N`
 large enough to serve every `b` the element `f a ^ N · m a` of degree `k a + N + n` represents
 `f a ^ {k a + N} · s` at every point. -/
-theorem exists_pow_smul_eq_degreeNToGlobalSections {ι : Type*} [Finite ι] (f : ι → S)
+theorem exists_pow_smul_eq_degreeNToGlobalSections {ι : Type*} [Fintype ι] (f : ι → S)
     (hf : ∀ i, f i ∈ 𝒮 1)
     (hcover : ∀ y : ProjectiveSpectrum.top 𝒮,
       ∃ i, f i ∈ y.asHomogeneousIdeal.toIdeal.primeCompl)
@@ -160,7 +162,6 @@ theorem exists_pow_smul_eq_degreeNToGlobalSections {ι : Type*} [Finite ι] (f :
       simp only [Submonoid.smul_def, smul_sub] at hu ⊢
       rw [hu, sub_self]
   choose N hN using hpair
-  have := Fintype.ofFinite ι
   set N₀ : ℕ := Finset.univ.sup N with hN₀
   have hNle : ∀ b : ι, N b ≤ N₀ := fun b => Finset.le_sup (Finset.mem_univ b)
   have hN' : ∀ b : ι, (f a * f b) ^ N₀ • (f b ^ k b • m a - f a ^ k a • m b) = 0 := by

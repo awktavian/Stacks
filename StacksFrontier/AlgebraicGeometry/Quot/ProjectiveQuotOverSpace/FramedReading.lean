@@ -54,11 +54,11 @@ spellings argument by argument (`StacksFrontier.Tactic.KernelApply`).
 * [Stacks Project, Tag 0DPB](https://stacks.math.columbia.edu/tag/0DPB)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local implicit_reducible] AlgebraicGeometry.Space.smallEtaleRingedSite
 
@@ -67,16 +67,6 @@ namespace AlgebraicGeometry.ProjectiveQuotOverSpace
 open ProjectiveQuot
 
 universe u
-
-/-- Kernels in modules over a scheme, found once (instance search times out on the composites
-below). -/
-local instance hasKernels_schemeModules_FramedReading (X : Scheme.{u}) : HasKernels X.Modules :=
-  inferInstance
-
-/-- Kernels of morphisms of modules over a scheme, from `hasKernels_schemeModules_FramedReading`. -/
-local instance (priority := high) hasKernel_schemeModules_FramedReading {X : Scheme.{u}}
-    {M N : X.Modules} (f : M ⟶ N) : HasKernel f :=
-  HasKernels.has_limit f
 
 variable {B : BigFppfSite.{u}} {n : ℕ}
   {D : Space.QuotSituation B integerBase B.contains_integerBase} (E : ProjectiveFrame B n D)
@@ -168,7 +158,7 @@ theorem kernelSubobject_eq_inv_comp_of_comp {C : Type*} [Category* C] [Abelian C
     kernelSubobject M = kernelSubobject (inv c ≫ N) := by
   have L : ∀ {Z : C} (f : X ⟶ Z), (Subobject.map c).obj (kernelSubobject (c ≫ f)) =
       kernelSubobject f := fun f => by
-    change (Subobject.map c).obj (Subobject.mk (kernel.ι (c ≫ f))) = Subobject.mk (kernel.ι f)
+    show (Subobject.map c).obj (Subobject.mk (kernel.ι (c ≫ f))) = Subobject.mk (kernel.ι f)
     rw [Subobject.map_mk]
     exact Subobject.mk_eq_mk_of_comm _ _ (kernelIsIsoComp c f) (by simp)
   rw [← L M, h, ← L (inv c ≫ N)]
@@ -190,8 +180,7 @@ abbrev spaceIsoY (T : Space.SchemesOver D.Y) : repSpace (projectiveSite B n T.le
 
 /-- The Zariski reading on a scheme `V` of the site of a module on `h_V`. -/
 abbrev zariskiReading (V : BigFppfOver B integerBase B.contains_integerBase) :
-    Space.Modules.{u, u} B integerBase B.contains_integerBase (repSpace V).obj (repSpace
-        V).property ⥤
+    Space.Modules.{u, u} B integerBase B.contains_integerBase (repSpace V).1 (repSpace V).2 ⥤
       ((𝒯).obj V).Modules :=
   (Space.representedSmallEtaleModuleEquivalence B integerBase B.contains_integerBase V).inverse ⋙
     _root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
@@ -226,7 +215,7 @@ abbrev absReading {V : BigFppfOver B integerBase B.contains_integerBase}
     {Y : AlgebraicSpaces B integerBase B.contains_integerBase}
     (φV : (⟨yoneda.obj V, isAlgebraicSpace_yoneda B integerBase B.contains_integerBase V⟩ :
       AlgebraicSpaces B integerBase B.contains_integerBase) ≅ Y)
-    (N : Space.Modules.{u, u} B integerBase B.contains_integerBase Y.obj Y.property) :
+    (N : Space.Modules.{u, u} B integerBase B.contains_integerBase Y.1 Y.2) :
     ((𝒯).obj V).Modules :=
   (_root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
       ((𝒯).obj V) V.left.property).obj
@@ -248,7 +237,7 @@ def absReadingHom {V : BigFppfOver B integerBase B.contains_integerBase}
     (F₀ : Space.Modules.{u, u} B integerBase B.contains_integerBase (yoneda.obj W₀)
       (isAlgebraicSpace_yoneda B integerBase B.contains_integerBase W₀))
     (hF₀ : F₀.IsQuasicoherentOnSite)
-    {N : Space.Modules.{u, u} B integerBase B.contains_integerBase Y.obj Y.property}
+    {N : Space.Modules.{u, u} B integerBase B.contains_integerBase Y.1 Y.2}
     (τ : (Space.modulePullback B integerBase B.contains_integerBase spV).obj F₀ ≅ N) :
     (Scheme.Modules.pullback (_root_.AlgebraicGeometry.SmallEtale.schemeHom
         (associatedBigEtaleSite B) m.left)).obj
@@ -291,8 +280,8 @@ theorem absSub_pullback {W W' : BigFppfOver B integerBase B.contains_integerBase
     (F₀ : Space.Modules.{u, u} B integerBase B.contains_integerBase (yoneda.obj W₀)
       (isAlgebraicSpace_yoneda B integerBase B.contains_integerBase W₀))
     (hF₀ : F₀.IsQuasicoherentOnSite)
-    {N : Space.Modules.{u, u} B integerBase B.contains_integerBase X.obj X.property}
-    {N' : Space.Modules.{u, u} B integerBase B.contains_integerBase X'.obj X'.property}
+    {N : Space.Modules.{u, u} B integerBase B.contains_integerBase X.1 X.2}
+    {N' : Space.Modules.{u, u} B integerBase B.contains_integerBase X'.1 X'.2}
     (τ : (Space.modulePullback B integerBase B.contains_integerBase sp).obj F₀ ≅ N)
     (τ' : (Space.modulePullback B integerBase B.contains_integerBase sp').obj F₀ ≅ N')
     (cmp : N' ≅ (Space.modulePullback B integerBase B.contains_integerBase ρ).obj N)
@@ -359,10 +348,9 @@ theorem absSub_pullback {W W' : BigFppfOver B integerBase B.contains_integerBase
         ((𝒯).obj W) W.left.property)
     (Scheme.Modules.pullback (_root_.AlgebraicGeometry.SmallEtale.schemeHom
       (associatedBigEtaleSite B) pg.left)) τ.hom (cokernel.π K.arrow)
-  have hIsoR : IsIso (absReadingHom φ sp pa hT F₀ hF₀ τ) := by
+  have : IsIso (absReadingHom φ sp pa hT F₀ hF₀ τ) := by
     unfold absReadingHom
     infer_instance
-  have : Epi (absReadingHom φ sp pa hT F₀ hF₀ τ) := IsIso.epi_of_iso _
   have := epi_comp (absReadingHom φ sp pa hT F₀ hF₀ τ)
     ((_root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
         ((𝒯).obj W) W.left.property).map
@@ -401,12 +389,11 @@ end Abstract
 /-! ### The situation of a module pulled back from `h_{ℙⁿ_W}` -/
 
 variable (F₀ : Space.Modules.{u, u} B integerBase B.contains_integerBase
-  (repSpace (projectiveSite B n W)).obj (repSpace (projectiveSite B n W)).property)
+  (repSpace (projectiveSite B n W)).1 (repSpace (projectiveSite B n W)).2)
   (hF₀ : F₀.IsQuasicoherentOnSite)
 
 /-- The module `F = (X ≅ h_{ℙⁿ_W})^{-1, *} F₀` on `X`. -/
-abbrev framedModule :
-    Space.Modules.{u, u} B integerBase B.contains_integerBase D.X.obj D.X.property :=
+abbrev framedModule : Space.Modules.{u, u} B integerBase B.contains_integerBase D.X.1 D.X.2 :=
   (Space.modulePullback B integerBase B.contains_integerBase (baseSpaceIsoY E φ).inv).obj F₀
 
 include hF₀ in
@@ -513,7 +500,7 @@ theorem framedReadingIso_hom (T : Space.SchemesOver D.Y)
 
 /-- The reading on `ℙⁿ_T`, with `h_{ℙⁿ_T}` spelled as a represented algebraic space. -/
 abbrev readingY (T : Space.SchemesOver D.Y) :
-    Space.Modules.{u, u} B integerBase B.contains_integerBase (D.space T).obj (D.space T).property ⥤
+    Space.Modules.{u, u} B integerBase B.contains_integerBase (D.space T).1 (D.space T).2 ⥤
       ((𝒯).obj (projectiveSite B n T.left)).Modules :=
   Space.modulePullback B integerBase B.contains_integerBase (spaceIsoY E T).hom ⋙
     (Space.representedSmallEtaleModuleEquivalence B integerBase B.contains_integerBase

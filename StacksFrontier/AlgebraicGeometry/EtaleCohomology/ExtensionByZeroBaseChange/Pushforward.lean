@@ -84,20 +84,20 @@ variable (B : BigEtaleSite.{u}) (X : Scheme.{u}) (hX : B.Contains X)
 given section along the graph of `W` and to zero on the complement of that graph. -/
 public noncomputable def smallEtaleGraphExtension
     {Acat : Type v} [Category.{w} Acat] [Preadditive Acat]
-    (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
+    (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
       Acat)
-    (W : SmallEtale B U.obj.left.obj U.obj.left.property)
+    (W : SmallEtale B U.obj.left.1 U.obj.left.property)
     (hcover : Sieve.ofTwoArrows (smallEtaleGraph B X hX U W)
       (smallEtaleGraphComplementInto B X hX U W) ∈
-        SmallEtale.topology B U.obj.left.obj U.obj.left.property
+        SmallEtale.topology B U.obj.left.1 U.obj.left.property
           ((smallEtaleBaseChange B U.obj.hom).obj
             ((smallEtalePostcompose B X hX U).obj W))) :
     F.obj.obj (Opposite.op W) ⟶ F.obj.obj (Opposite.op
       ((smallEtaleBaseChange B U.obj.hom).obj
         ((smallEtalePostcompose B X hX U).obj W))) := by
   let := hasPullbacks_bigEtaleSite B
-  let := hasPullbacks_smallEtale B U.obj.left.obj U.obj.left.property
-  let J := SmallEtale.topology B U.obj.left.obj U.obj.left.property
+  let := hasPullbacks_smallEtale B U.obj.left.1 U.obj.left.property
+  let J := SmallEtale.topology B U.obj.left.1 U.obj.left.property
   let Z := (smallEtaleBaseChange B U.obj.hom).obj
     ((smallEtalePostcompose B X hX U).obj W)
   let D := smallEtaleGraphComplement B X hX U W
@@ -108,9 +108,9 @@ public noncomputable def smallEtaleGraphExtension
   have hcompat := Presheaf.glueSectionByZero_compat F.obj i j
       (𝟙 (F.obj.obj (Opposite.op W))) (by
     intro S f g hfg
-    by_cases hne : Nonempty S.obj.left.obj
+    by_cases hne : Nonempty S.obj.left.1
     · exact False.elim (smallEtaleGraphComplement_disjoint B X hX U W S hne f g hfg)
-    · have hEmpty : IsEmpty S.obj.left.obj := not_nonempty_iff.mp hne
+    · have hEmpty : IsEmpty S.obj.left.1 := not_nonempty_iff.mp hne
       simpa only [Category.id_comp] using
         (Presheaf.eq_zero_of_isEmptyCover J F.property
           (emptyCover_mem_smallEtaleTopology.{u, u + 1} B X hX U S hEmpty)
@@ -121,12 +121,12 @@ public noncomputable def smallEtaleGraphExtension
 /-- The extension by zero of a section restricts along the graph to the section itself. -/
 public theorem smallEtaleGraphExtension_graph
     {Acat : Type v} [Category.{w} Acat] [Preadditive Acat]
-    (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
+    (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
       Acat)
-    (W : SmallEtale B U.obj.left.obj U.obj.left.property)
+    (W : SmallEtale B U.obj.left.1 U.obj.left.property)
     (hcover : Sieve.ofTwoArrows (smallEtaleGraph B X hX U W)
       (smallEtaleGraphComplementInto B X hX U W) ∈
-        SmallEtale.topology B U.obj.left.obj U.obj.left.property
+        SmallEtale.topology B U.obj.left.1 U.obj.left.property
           ((smallEtaleBaseChange B U.obj.hom).obj
             ((smallEtalePostcompose B X hX U).obj W))) :
     smallEtaleGraphExtension B X hX U F W hcover ≫
@@ -139,12 +139,12 @@ public theorem smallEtaleGraphExtension_graph
 /-- The extension by zero of a section restricts to zero on the complement of the graph. -/
 public theorem smallEtaleGraphExtension_compl
     {Acat : Type v} [Category.{w} Acat] [Preadditive Acat]
-    (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
+    (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
       Acat)
-    (W : SmallEtale B U.obj.left.obj U.obj.left.property)
+    (W : SmallEtale B U.obj.left.1 U.obj.left.property)
     (hcover : Sieve.ofTwoArrows (smallEtaleGraph B X hX U W)
       (smallEtaleGraphComplementInto B X hX U W) ∈
-        SmallEtale.topology B U.obj.left.obj U.obj.left.property
+        SmallEtale.topology B U.obj.left.1 U.obj.left.property
           ((smallEtaleBaseChange B U.obj.hom).obj
             ((smallEtalePostcompose B X hX U).obj W))) :
     smallEtaleGraphExtension B X hX U F W hcover ≫
@@ -156,7 +156,7 @@ public theorem smallEtaleGraphExtension_compl
 omit [IsSeparated (B.inclusion.map U.obj.hom)] in
 /-- The graph is natural in the étale object over `U`. -/
 public theorem smallEtaleGraph_naturality
-    {W W' : SmallEtale B U.obj.left.obj U.obj.left.property} (f : W ⟶ W') :
+    {W W' : SmallEtale B U.obj.left.1 U.obj.left.property} (f : W ⟶ W') :
     f ≫ smallEtaleGraph B X hX U W' = smallEtaleGraph B X hX U W ≫
       (smallEtaleBaseChange B U.obj.hom).map
         ((smallEtalePostcompose B X hX U).map f) := by
@@ -167,7 +167,7 @@ omit [IsSeparated (B.inclusion.map U.obj.hom)] in
 /-- A morphism into `W ×_X U` whose composite with the base change of `f : W ⟶ W'` factors through
 the graph of `W'` already factors through the graph of `W`. -/
 public theorem smallEtaleGraph_lift
-    {W W' S : SmallEtale B U.obj.left.obj U.obj.left.property}
+    {W W' S : SmallEtale B U.obj.left.1 U.obj.left.property}
     (f : W ⟶ W') (a : S ⟶ W')
     (b : S ⟶ (smallEtaleBaseChange B U.obj.hom).obj
       ((smallEtalePostcompose B X hX U).obj W))
@@ -199,9 +199,9 @@ public theorem smallEtaleGraph_lift
   apply ObjectProperty.hom_ext
   apply Over.OverMorphism.ext
   apply pullback.hom_ext
-  · change (c.hom.left ≫ pullback.lift (𝟙 _) W.obj.hom _) ≫ pullback.fst _ _ = _
+  · show (c.hom.left ≫ pullback.lift (𝟙 _) W.obj.hom _) ≫ pullback.fst _ _ = _
     simp [c, Category.assoc, smallEtalePostcompose]
-  · change (c.hom.left ≫
+  · show (c.hom.left ≫
       pullback.lift (𝟙 W.obj.left) W.obj.hom _) ≫
         pullback.snd ((smallEtalePostcompose B X hX U).obj W).obj.hom U.obj.hom = _
     rw [Category.assoc, pullback.lift_snd]
@@ -211,14 +211,14 @@ public theorem smallEtaleGraph_lift
 image avoids the graph. -/
 public theorem smallEtaleGraphExtension_disjoint
     {Acat : Type v} [Category.{w} Acat] [Preadditive Acat]
-    (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) Acat)
-    (W T : SmallEtale B U.obj.left.obj U.obj.left.property)
+    (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) Acat)
+    (W T : SmallEtale B U.obj.left.1 U.obj.left.property)
     (g : T ⟶ (smallEtaleBaseChange B U.obj.hom).obj
       ((smallEtalePostcompose B X hX U).obj W))
     (hg : disjointFromSmallEtaleGraph B X hX U W T g) :
     smallEtaleGraphExtension B X hX U F W
       (graphComplementCover_mem_smallEtaleTopology B X hX U W) ≫ F.obj.map g.op = 0 := by
-  let J := SmallEtale.topology B U.obj.left.obj U.obj.left.property
+  let J := SmallEtale.topology B U.obj.left.1 U.obj.left.property
   let i := smallEtaleGraph B X hX U W
   let j := smallEtaleGraphComplementInto B X hX U W
   have hc := graphComplementCover_mem_smallEtaleTopology B X hX U W
@@ -227,7 +227,7 @@ public theorem smallEtaleGraphExtension_disjoint
   obtain ⟨k, a, ha⟩ := Sieve.ofArrows.exists t.hf
   cases k with
   | left =>
-    have hempty : IsEmpty t.Y.obj.left.obj := by
+    have hempty : IsEmpty t.Y.obj.left.1 := by
       rw [← not_nonempty_iff]
       intro hn
       exact hg t.Y hn a t.f ha.symm
@@ -238,8 +238,8 @@ public theorem smallEtaleGraphExtension_disjoint
   | right =>
     change t.f ≫ g = a ≫ j at ha
     simp only [Category.assoc, ← Functor.map_comp, ← op_comp, ha]
-    change _ ≫ F.obj.map (a ≫ smallEtaleGraphComplementInto B X hX U W).op = _
-    change _ ≫ F.obj.map ((smallEtaleGraphComplementInto B X hX U W).op ≫ a.op) = _
+    show _ ≫ F.obj.map (a ≫ smallEtaleGraphComplementInto B X hX U W).op = _
+    show _ ≫ F.obj.map ((smallEtaleGraphComplementInto B X hX U W).op ≫ a.op) = _
     rw [Functor.map_comp, ← Category.assoc, smallEtaleGraphExtension_compl]
     simp
 
@@ -247,8 +247,8 @@ public theorem smallEtaleGraphExtension_disjoint
 over `U`. -/
 public theorem smallEtaleGraphExtension_map
     {Acat : Type v} [Category.{w} Acat] [Preadditive Acat]
-    (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) Acat)
-    {W W' : SmallEtale B U.obj.left.obj U.obj.left.property} (f : W ⟶ W') :
+    (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) Acat)
+    {W W' : SmallEtale B U.obj.left.1 U.obj.left.property} (f : W ⟶ W') :
     F.obj.map f.op ≫ smallEtaleGraphExtension B X hX U F W
       (graphComplementCover_mem_smallEtaleTopology B X hX U W) =
     smallEtaleGraphExtension B X hX U F W'
@@ -256,7 +256,7 @@ public theorem smallEtaleGraphExtension_map
       F.obj.map ((smallEtaleBaseChange B U.obj.hom).map
         ((smallEtalePostcompose B X hX U).map f)).op := by
   apply Presheaf.glueSectionByZero_unique
-    (SmallEtale.topology B U.obj.left.obj U.obj.left.property) F.obj F.property
+    (SmallEtale.topology B U.obj.left.1 U.obj.left.property) F.obj F.property
     (smallEtaleGraph B X hX U W) (smallEtaleGraphComplementInto B X hX U W)
     (graphComplementCover_mem_smallEtaleTopology B X hX U W)
   · simp only [Category.assoc, smallEtaleGraphExtension_graph, Category.comp_id]
@@ -276,9 +276,9 @@ public theorem smallEtaleGraphExtension_map
 /-- Extension by zero is natural in the sheaf. -/
 public theorem smallEtaleGraphExtension_naturality
     {Acat : Type v} [Category.{w} Acat] [Preadditive Acat]
-    {F G : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) Acat}
+    {F G : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) Acat}
     (φ : F ⟶ G)
-    (W : SmallEtale B U.obj.left.obj U.obj.left.property) :
+    (W : SmallEtale B U.obj.left.1 U.obj.left.property) :
     φ.hom.app (Opposite.op W) ≫ smallEtaleGraphExtension B X hX U G W
       (graphComplementCover_mem_smallEtaleTopology B X hX U W) =
     smallEtaleGraphExtension B X hX U F W
@@ -287,7 +287,7 @@ public theorem smallEtaleGraphExtension_naturality
           ((smallEtaleBaseChange B U.obj.hom).obj
             ((smallEtalePostcompose B X hX U).obj W))) := by
   apply Presheaf.glueSectionByZero_unique
-    (SmallEtale.topology B U.obj.left.obj U.obj.left.property) G.obj G.property
+    (SmallEtale.topology B U.obj.left.1 U.obj.left.property) G.obj G.property
     (smallEtaleGraph B X hX U W) (smallEtaleGraphComplementInto B X hX U W)
     (graphComplementCover_mem_smallEtaleTopology B X hX U W)
   · simp only [Category.assoc, smallEtaleGraphExtension_graph, Category.comp_id]
@@ -302,12 +302,12 @@ restriction along `U ⟶ X` composed with the direct image along base change. -/
 public noncomputable def smallEtaleGraphExtensionUnit
     (Acat : Type v) [Category.{w} Acat] [Preadditive Acat] :
     let := smallEtaleBaseChange_isContinuous B U.obj.hom
-    𝟭 (Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) Acat) ⟶
+    𝟭 (Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) Acat) ⟶
       (smallEtaleBaseChange B U.obj.hom).sheafPushforwardContinuous
         Acat (SmallEtale.topology B X hX)
-        (SmallEtale.topology B U.obj.left.obj U.obj.left.property) ⋙
+        (SmallEtale.topology B U.obj.left.1 U.obj.left.property) ⋙
       (smallEtalePostcompose B X hX U).sheafPushforwardContinuous
-        Acat (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
+        Acat (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
         (SmallEtale.topology B X hX) := by
   let := smallEtaleBaseChange_isContinuous B U.obj.hom
   refine { app := ?_, naturality := ?_ }
@@ -330,7 +330,7 @@ public noncomputable def smallEtaleGraphExtensionUnit
 object over `U`. -/
 public def smallEtaleLift
     (V : SmallEtale B X hX) (φ : V ⟶ U) :
-    SmallEtale B U.obj.left.obj U.obj.left.property :=
+    SmallEtale B U.obj.left.1 U.obj.left.property :=
   ⟨Over.mk φ.hom.left, by
     change Etale (B.inclusion.map φ.hom.left)
     apply MorphismProperty.of_postcomp (W' := @Etale) (@Etale) _
@@ -389,7 +389,7 @@ public theorem smallEtaleLiftGraph_naturality
 /-- Extension by zero of a section along the transported graph of `V ⟶ U`. -/
 public def smallEtaleLiftExtension
     {Acat : Type v} [Category.{w} Acat] [Preadditive Acat]
-    (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) Acat)
+    (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) Acat)
     (V : SmallEtale B X hX) (φ : V ⟶ U) :
     F.obj.obj (Opposite.op (smallEtaleLift B X hX U V φ)) ⟶
       F.obj.obj (Opposite.op
@@ -402,7 +402,7 @@ public def smallEtaleLiftExtension
 /-- The extension restricts along the transported graph to the section itself. -/
 public theorem smallEtaleLiftExtension_graph
     {Acat : Type v} [Category.{w} Acat] [Preadditive Acat]
-    (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) Acat)
+    (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) Acat)
     (V : SmallEtale B X hX) (φ : V ⟶ U) :
     smallEtaleLiftExtension B X hX U F V φ ≫
       F.obj.map (smallEtaleLiftGraph B X hX U V φ).op = 𝟙 _ := by
@@ -413,7 +413,7 @@ public theorem smallEtaleLiftExtension_graph
 /-- The extension is compatible with restriction along a morphism `V' ⟶ V` over `X`. -/
 public theorem smallEtaleLiftExtension_map
     {Acat : Type v} [Category.{w} Acat] [Preadditive Acat]
-    (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) Acat)
+    (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) Acat)
     {V V' : SmallEtale B X hX} (f : V' ⟶ V) (φ : V ⟶ U) :
     F.obj.map (smallEtaleLiftMap B X hX U f φ).op ≫
         smallEtaleLiftExtension B X hX U F V' (f ≫ φ) =
@@ -440,7 +440,7 @@ omit [IsSeparated (B.inclusion.map U.obj.hom)] in
 other through that of `ψ`, agree exactly when their underlying morphisms of schemes do. -/
 public theorem smallEtaleLiftGraph_comp_eq_iff
     (V : SmallEtale B X hX) (φ ψ : V ⟶ U)
-    (T : SmallEtale B U.obj.left.obj U.obj.left.property)
+    (T : SmallEtale B U.obj.left.1 U.obj.left.property)
     (a : T ⟶ smallEtaleLift B X hX U V φ)
     (b : T ⟶ smallEtaleLift B X hX U V ψ) :
     a ≫ smallEtaleLiftGraph B X hX U V φ =
@@ -456,8 +456,8 @@ public theorem smallEtaleLiftGraph_comp_eq_iff
     apply ObjectProperty.hom_ext
     apply Over.OverMorphism.ext
     apply pullback.hom_ext
-    · change (a.hom.left ≫ _) ≫ _ = (b.hom.left ≫ _) ≫ _
-      change (a.hom.left ≫ (smallEtaleLiftGraph B X hX U V φ).hom.left) ≫
+    · show (a.hom.left ≫ _) ≫ _ = (b.hom.left ≫ _) ≫ _
+      show (a.hom.left ≫ (smallEtaleLiftGraph B X hX U V φ).hom.left) ≫
         pullback.fst V.obj.hom U.obj.hom =
         (b.hom.left ≫ (smallEtaleLiftGraph B X hX U V ψ).hom.left) ≫
         pullback.fst V.obj.hom U.obj.hom
@@ -471,8 +471,8 @@ compatibly with both of them; equivalently their equalizer, an open and closed s
 empty. -/
 public def smallEtaleArrowsDisjoint
     (V : SmallEtale B X hX) (φ ψ : V ⟶ U) : Prop :=
-  ∀ (T : SmallEtale B U.obj.left.obj U.obj.left.property),
-    Nonempty T.obj.left.obj →
+  ∀ (T : SmallEtale B U.obj.left.1 U.obj.left.property),
+    Nonempty T.obj.left.1 →
     ∀ (a : T ⟶ smallEtaleLift B X hX U V φ)
       (b : T ⟶ smallEtaleLift B X hX U V ψ), a.hom.left ≠ b.hom.left
 
@@ -488,7 +488,7 @@ public theorem smallEtaleArrowsDisjoint_symm
 disjoint from `φ`. -/
 public theorem smallEtaleLiftExtension_disjoint
     {Acat : Type v} [Category.{w} Acat] [Preadditive Acat]
-    (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) Acat)
+    (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) Acat)
     (V : SmallEtale B X hX) (φ ψ : V ⟶ U)
     (h : smallEtaleArrowsDisjoint B X hX U V φ ψ) :
     smallEtaleLiftExtension B X hX U F V φ ≫
@@ -508,7 +508,7 @@ public theorem smallEtaleLiftExtension_disjoint
 `U`, transported to sections over `V`. -/
 public def smallEtaleLiftUnit
     {Acat : Type v} [Category.{w} Acat]
-    (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) Acat)
+    (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) Acat)
     (H : Sheaf (SmallEtale.topology B X hX) Acat)
     (η : F.obj ⟶ (smallEtalePostcompose B X hX U).op ⋙ H.obj)
     (V : SmallEtale B X hX) (φ : V ⟶ U) :
@@ -519,7 +519,7 @@ omit [IsSeparated (B.inclusion.map U.obj.hom)] in
 /-- That component is compatible with restriction along a morphism `V' ⟶ V` over `X`. -/
 public theorem smallEtaleLiftUnit_map
     {Acat : Type v} [Category.{w} Acat]
-    (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) Acat)
+    (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) Acat)
     (H : Sheaf (SmallEtale.topology B X hX) Acat)
     (η : F.obj ⟶ (smallEtalePostcompose B X hX U).op ⋙ H.obj)
     {V V' : SmallEtale B X hX} (f : V' ⟶ V) (φ : V ⟶ U) :
@@ -549,7 +549,7 @@ public theorem hom_ext_of_equal_or_disjoint
   let Wψ := smallEtaleLift B X hX U V ψ
   let d := smallEtaleLiftGraph B X hX U V φ ≫
     K.map (smallEtaleLiftPostIso B X hX U V ψ).inv
-  let J := SmallEtale.topology B U.obj.left.obj U.obj.left.property
+  let J := SmallEtale.topology B U.obj.left.1 U.obj.left.property
   let R := G.sheafPushforwardContinuous Acat J (SmallEtale.topology B X hX)
   let hc := J.pullback_stable d (graphComplementCover_mem_smallEtaleTopology B X hX U Wψ)
   apply (cancel_mono (H.obj.map (smallEtaleLiftPostIso B X hX U V φ).hom.op)).1
@@ -574,7 +574,7 @@ public theorem hom_ext_of_equal_or_disjoint
       have he' := (smallEtaleLiftGraph_comp_eq_iff B X hX U V φ ψ t.Y t.f c).mp he
       apply ObjectProperty.hom_ext
       apply Over.OverMorphism.ext
-      change t.f.hom.left ≫ φ.hom.left = t.f.hom.left ≫ ψ.hom.left
+      show t.f.hom.left ≫ φ.hom.left = t.f.hom.left ≫ ψ.hom.left
       have hc : c.hom.left ≫ ψ.hom.left = t.Y.obj.hom := c.hom.w
       rw [← he'] at hc
       exact t.f.hom.w.trans hc.symm
@@ -595,16 +595,16 @@ public theorem hom_ext_of_equal_or_disjoint
       have he : (z ≫ t.f) ≫ smallEtaleLiftGraph B X hX U V φ =
           z' ≫ smallEtaleLiftGraph B X hX U V ψ := by
         apply (smallEtaleLiftGraph_comp_eq_iff B X hX U V φ ψ S _ _).2
-        change p.hom.left ≫ t.f.hom.left = q.hom.left ≫ t.f.hom.left
+        show p.hom.left ≫ t.f.hom.left = q.hom.left ≫ t.f.hom.left
         rw [hpq]
       apply smallEtaleGraphComplement_disjoint B X hX U Wψ S hn z' (z ≫ c)
       apply (cancel_mono (K.map (smallEtaleLiftPostIso B X hX U V ψ).hom)).1
-      change z' ≫ smallEtaleGraph B X hX U Wψ ≫ K.map _ = _
+      show z' ≫ smallEtaleGraph B X hX U Wψ ≫ K.map _ = _
       rw [← smallEtaleLiftGraph, ← he]
       rw [Category.assoc, key, htc]
       simp only [Category.assoc]
   have hh := hab (G.obj t.Y) f hsplit
-  change (a ≫ H.obj.map (smallEtaleLiftPostIso B X hX U V φ).hom.op) ≫
+  show (a ≫ H.obj.map (smallEtaleLiftPostIso B X hX U V φ).hom.op) ≫
     H.obj.map (G.map t.f).op =
     (b ≫ H.obj.map (smallEtaleLiftPostIso B X hX U V φ).hom.op) ≫
       H.obj.map (G.map t.f).op
@@ -614,7 +614,7 @@ public theorem hom_ext_of_equal_or_disjoint
 off-diagonal comparison of two morphisms `V ⟶ U`. -/
 public def smallEtaleLiftCross
     {Acat : Type v} [Category.{w} Acat] [Preadditive Acat]
-    (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) Acat)
+    (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) Acat)
     (V : SmallEtale B X hX) (φ ψ : V ⟶ U) :=
   smallEtaleLiftExtension B X hX U F V φ ≫
     F.obj.map (smallEtaleLiftGraph B X hX U V ψ).op
@@ -623,7 +623,7 @@ public def smallEtaleLiftCross
 @[reassoc]
 public theorem smallEtaleLiftCross_map
     {Acat : Type v} [Category.{w} Acat] [Preadditive Acat]
-    (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) Acat)
+    (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) Acat)
     {V V' : SmallEtale B X hX} (f : V' ⟶ V) (φ ψ : V ⟶ U) :
     smallEtaleLiftCross B X hX U F V φ ψ ≫
         F.obj.map (smallEtaleLiftMap B X hX U f ψ).op =
@@ -638,7 +638,7 @@ public theorem smallEtaleLiftCross_map
 the same as routing it back through the comparison at `ψ`. -/
 public theorem smallEtaleLiftCross_unit
     {Acat : Type v} [Category.{w} Acat] [Preadditive Acat]
-    (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) Acat)
+    (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) Acat)
     (H : Sheaf (SmallEtale.topology B X hX) Acat)
     (η : F.obj ⟶ (smallEtalePostcompose B X hX U).op ⋙ H.obj)
     (V : SmallEtale B X hX) (φ ψ : V ⟶ U) :
@@ -661,7 +661,7 @@ public theorem smallEtaleLiftCross_unit
 
 /-- An étale object over `U`, regarded as étale over `X`, maps to `U`. -/
 public def smallEtaleStructureMap
-    (W : SmallEtale B U.obj.left.obj U.obj.left.property) :
+    (W : SmallEtale B U.obj.left.1 U.obj.left.property) :
     (smallEtalePostcompose B X hX U).obj W ⟶ U :=
   ObjectProperty.homMk (Over.homMk W.obj.hom (by rfl))
 
@@ -669,7 +669,7 @@ public def smallEtaleStructureMap
 to `U`, as an étale object over `U` mapping to `W`. -/
 public def smallEtaleArrowLift
     (V : SmallEtale B X hX)
-    (W : SmallEtale B U.obj.left.obj U.obj.left.property)
+    (W : SmallEtale B U.obj.left.1 U.obj.left.property)
     (f : V ⟶ (smallEtalePostcompose B X hX U).obj W) :
     smallEtaleLift B X hX U V (f ≫ smallEtaleStructureMap B X hX U W) ⟶ W :=
   ObjectProperty.homMk (Over.homMk f.hom.left (by rfl))
@@ -679,11 +679,11 @@ omit [IsSeparated (B.inclusion.map U.obj.hom)] in
 component at the induced morphism `V ⟶ U`. -/
 public theorem smallEtaleLiftUnit_factor
     {Acat : Type v} [Category.{w} Acat]
-    (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) Acat)
+    (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) Acat)
     (H : Sheaf (SmallEtale.topology B X hX) Acat)
     (η : F.obj ⟶ (smallEtalePostcompose B X hX U).op ⋙ H.obj)
     (V : SmallEtale B X hX)
-    (W : SmallEtale B U.obj.left.obj U.obj.left.property)
+    (W : SmallEtale B U.obj.left.1 U.obj.left.property)
     (f : V ⟶ (smallEtalePostcompose B X hX U).obj W) :
     η.app (Opposite.op W) ≫ H.obj.map f.op =
       F.obj.map (smallEtaleArrowLift B X hX U V W f).op ≫
@@ -702,7 +702,7 @@ groups preserving the colimit. -/
 public theorem image_lan_is_sum
     {Acat : Type v} [Category.{w} Acat] [HasColimitsOfSize.{u, u + 1} Acat]
     (T : Acat ⥤ AddCommGrpCat.{x}) [PreservesColimitsOfSize.{u, u + 1} T]
-    (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) Acat)
+    (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) Acat)
     (H : Sheaf (SmallEtale.topology B X hX) Acat)
     (η : F.obj ⟶ (smallEtalePostcompose B X hX U).op ⋙ H.obj)
     (δ : ((smallEtalePostcompose B X hX U).op.lan.obj F.obj) ⟶ H.obj)
@@ -746,9 +746,9 @@ public theorem image_lan_is_sum
           smallEtaleLiftUnit B X hX U F H η V
             (f ≫ smallEtaleStructureMap B X hX U W) := by
       rw [Category.assoc, δ.naturality, ← Category.assoc]
-      change (α.app (Opposite.op W) ≫ δ.app (Opposite.op (G.obj W))) ≫ _ = _
+      show (α.app (Opposite.op W) ≫ δ.app (Opposite.op (G.obj W))) ≫ _ = _
       rw [hη, smallEtaleLiftUnit_factor]
-    change T.map (smallEtaleLiftUnit B X hX U F H η V
+    show T.map (smallEtaleLiftUnit B X hX U F H η V
       (f ≫ smallEtaleStructureMap B X hX U W))
       (T.map (F.obj.map (smallEtaleArrowLift B X hX U V W f).op) a.2) =
       T.map (δ.app (Opposite.op V)) (T.map (α.app (Opposite.op W) ≫ P.map f.op) a.2)
@@ -760,7 +760,7 @@ public theorem image_lan_is_sum
 component at `φ` to the extension along the graph of `φ`. -/
 public theorem smallEtaleLiftUnit_comparison
     {Acat : Type v} [Category.{w} Acat] [Preadditive Acat]
-    (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) Acat)
+    (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) Acat)
     (H : Sheaf (SmallEtale.topology B X hX) Acat)
     (η : F.obj ⟶ (smallEtalePostcompose B X hX U).op ⋙ H.obj)
     (τ : H.obj ⟶ (smallEtaleBaseChange B U.obj.hom).op ⋙ F.obj)
@@ -782,7 +782,7 @@ as its image in the direct image vanishes. -/
 public theorem sum_unit_eq_zero
     {Acat : Type v} [Category.{w} Acat] [Preadditive Acat]
     (T : Acat ⥤ AddCommGrpCat.{x})
-    (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) Acat)
+    (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) Acat)
     (H : Sheaf (SmallEtale.topology B X hX) Acat)
     (η : F.obj ⟶ (smallEtalePostcompose B X hX U).op ⋙ H.obj)
     (τ : H.obj ⟶ (smallEtaleBaseChange B U.obj.hom).op ⋙ F.obj)
@@ -830,7 +830,7 @@ public theorem mono_of_graph_unit
     (T : Acat ⥤ AddCommGrpCat.{x}) [T.Faithful]
     [PreservesColimitsOfSize.{u, u + 1} T]
     [(SmallEtale.topology B X hX).HasSheafCompose T]
-    (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) Acat)
+    (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) Acat)
     (H : Sheaf (SmallEtale.topology B X hX) Acat)
     (η : F.obj ⟶ (smallEtalePostcompose B X hX U).op ⋙ H.obj)
     (τ : H.obj ⟶ (smallEtaleBaseChange B U.obj.hom).op ⋙ F.obj)
@@ -865,7 +865,7 @@ public theorem mono_of_graph_unit
           (T.map (τ.app (Opposite.op V)) s) at he
       rwa [hs, map_zero] at he
     have hlzero := sum_unit_eq_zero B X hX U T F H η τ hτ V' l (by rw [hl]; exact hzero)
-    change T.map (H.obj.map f.op) s = T.map (H.obj.map f.op) 0
+    show T.map (H.obj.map f.op) s = T.map (H.obj.map f.op) 0
     rw [map_zero]
     exact ht.symm.trans (hl.symm.trans hlzero)
   have : ∀ V, Mono (τ.app V) := by
@@ -890,7 +890,7 @@ public noncomputable def abelianExtensionByZeroToPushforward :
       (smallEtaleBaseChange B U.obj.hom).sheafPushforwardContinuous
         AddCommGrpCat.{u + 1}
         (SmallEtale.topology B X hX)
-        (SmallEtale.topology B U.obj.left.obj U.obj.left.property) := by
+        (SmallEtale.topology B U.obj.left.1 U.obj.left.property) := by
   classical
   let := smallEtaleBaseChange_isContinuous B U.obj.hom
   by_cases h : IsSeparated (B.inclusion.map U.obj.hom)
@@ -903,9 +903,9 @@ public noncomputable def abelianExtensionByZeroToPushforward :
 /-- The comparison map, composed with the unit of the extension-by-zero adjunction, is extension of
 sections by zero along the graph. -/
 public theorem abelianExtensionByZeroToPushforward_unit
-    (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
+    (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
       AddCommGrpCat.{u + 1})
-    (W : SmallEtale B U.obj.left.obj U.obj.left.property) :
+    (W : SmallEtale B U.obj.left.1 U.obj.left.property) :
     ((abelianExtensionByZeroAdjunction B X hX U).unit.app F).hom.app (Opposite.op W) ≫
       ((abelianExtensionByZeroToPushforward B X hX U).app F).hom.app
         (Opposite.op ((smallEtalePostcompose B X hX U).obj W)) =
@@ -922,7 +922,7 @@ public theorem abelianExtensionByZeroToPushforward_unit
 the direct image of abelian sheaves is a monomorphism. -/
 @[stacks 0F4L "abelian injectivity"]
 public theorem abelianExtensionByZeroToPushforward_mono
-    (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
+    (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
       AddCommGrpCat.{u + 1}) :
     Mono ((abelianExtensionByZeroToPushforward B X hX U).app F) := by
   let G := smallEtalePostcompose B X hX U
@@ -932,7 +932,7 @@ public theorem abelianExtensionByZeroToPushforward_mono
   let τ := ((abelianExtensionByZeroToPushforward B X hX U).app F).hom
   let δ := toSheafify J (G.op.lan.obj F.obj)
   have : Presheaf.IsLocallySurjective J (Functor.whiskerRight δ (𝟭 AddCommGrpCat.{u + 1})) := by
-    change Presheaf.IsLocallySurjective J δ
+    show Presheaf.IsLocallySurjective J δ
     infer_instance
   have hm : Mono τ := mono_of_graph_unit B X hX U (𝟭 AddCommGrpCat.{u + 1}) F H η τ
     (abelianExtensionByZeroToPushforward_unit B X hX U F) δ
@@ -944,9 +944,9 @@ public theorem abelianExtensionByZeroToPushforward_mono
 the original section. -/
 @[stacks 0F4L "abelian graph restriction"]
 public theorem abelianExtensionByZeroToPushforward_graph
-    (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
+    (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
       AddCommGrpCat.{u + 1})
-    (W : SmallEtale B U.obj.left.obj U.obj.left.property)
+    (W : SmallEtale B U.obj.left.1 U.obj.left.property)
     (s : F.obj.obj (Opposite.op W)) :
     let V := (smallEtalePostcompose B X hX U).obj W
     (F.obj.map (smallEtaleGraph B X hX U W).op)
@@ -954,7 +954,7 @@ public theorem abelianExtensionByZeroToPushforward_graph
         (Opposite.op V)
         (((abelianExtensionByZeroAdjunction
           B X hX U).unit.app F).hom.app (Opposite.op W) s)) = s := by
-  change ((((abelianExtensionByZeroAdjunction B X hX U).unit.app F).hom.app (Opposite.op W) ≫
+  show ((((abelianExtensionByZeroAdjunction B X hX U).unit.app F).hom.app (Opposite.op W) ≫
   ((abelianExtensionByZeroToPushforward B X hX U).app F).hom.app
     (Opposite.op ((smallEtalePostcompose B X hX U).obj W))) ≫
       F.obj.map (smallEtaleGraph B X hX U W).op) s = s
@@ -965,9 +965,9 @@ public theorem abelianExtensionByZeroToPushforward_graph
 `W ×_X U` whose image avoids the graph of `W`. -/
 @[stacks 0F4L "abelian complementary vanishing"]
 public theorem abelianExtensionByZeroToPushforward_graph_compl
-    (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
+    (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
       AddCommGrpCat.{u + 1})
-    (W T : SmallEtale B U.obj.left.obj U.obj.left.property)
+    (W T : SmallEtale B U.obj.left.1 U.obj.left.property)
     (g : T ⟶ (smallEtaleBaseChange B U.obj.hom).obj
       ((smallEtalePostcompose B X hX U).obj W))
     (hg : disjointFromSmallEtaleGraph B X hX U W T g)
@@ -978,7 +978,7 @@ public theorem abelianExtensionByZeroToPushforward_graph_compl
         (Opposite.op V)
         (((abelianExtensionByZeroAdjunction
           B X hX U).unit.app F).hom.app (Opposite.op W) s)) = 0 := by
-  change ((((abelianExtensionByZeroAdjunction B X hX U).unit.app F).hom.app (Opposite.op W) ≫
+  show ((((abelianExtensionByZeroAdjunction B X hX U).unit.app F).hom.app (Opposite.op W) ≫
   ((abelianExtensionByZeroToPushforward B X hX U).app F).hom.app
     (Opposite.op ((smallEtalePostcompose B X hX U).obj W))) ≫
       F.obj.map g.op) s = 0
@@ -997,7 +997,7 @@ public noncomputable def moduleExtensionByZeroToPushforward
       (smallEtaleBaseChange B U.obj.hom).sheafPushforwardContinuous
         (ModuleCat.{max (u + 1) v} Λ)
         (SmallEtale.topology B X hX)
-        (SmallEtale.topology B U.obj.left.obj U.obj.left.property) := by
+        (SmallEtale.topology B U.obj.left.1 U.obj.left.property) := by
   classical
   let := smallEtaleBaseChange_isContinuous B U.obj.hom
   by_cases h : IsSeparated (B.inclusion.map U.obj.hom)
@@ -1011,9 +1011,9 @@ public noncomputable def moduleExtensionByZeroToPushforward
 extension of sections by zero along the graph. -/
 public theorem moduleExtensionByZeroToPushforward_unit
     (Λ : Type v) [Ring Λ]
-    (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
+    (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
       (ModuleCat.{max (u + 1) v} Λ))
-    (W : SmallEtale B U.obj.left.obj U.obj.left.property) :
+    (W : SmallEtale B U.obj.left.1 U.obj.left.property) :
     ((moduleExtensionByZeroAdjunction B X hX U Λ).unit.app F).hom.app (Opposite.op W) ≫
       ((moduleExtensionByZeroToPushforward B X hX U Λ).app F).hom.app
         (Opposite.op ((smallEtalePostcompose B X hX U).obj W)) =
@@ -1031,7 +1031,7 @@ the direct image of sheaves of `Λ`-modules is a monomorphism. -/
 @[stacks 0F4L "module injectivity"]
 public theorem moduleExtensionByZeroToPushforward_mono
     (Λ : Type v) [Ring Λ]
-    (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
+    (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
       (ModuleCat.{max (u + 1) v} Λ)) :
     Mono ((moduleExtensionByZeroToPushforward B X hX U Λ).app F) := by
   let G := smallEtalePostcompose B X hX U
@@ -1063,9 +1063,9 @@ graph `W ⟶ W ×_X U` to the original section. -/
 @[stacks 0F4L "module graph restriction"]
 public theorem moduleExtensionByZeroToPushforward_graph
     (Λ : Type v) [Ring Λ]
-    (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
+    (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
       (ModuleCat.{max (u + 1) v} Λ))
-    (W : SmallEtale B U.obj.left.obj U.obj.left.property)
+    (W : SmallEtale B U.obj.left.1 U.obj.left.property)
     (s : F.obj.obj (Opposite.op W)) :
     let V := (smallEtalePostcompose B X hX U).obj W
     (F.obj.map (smallEtaleGraph B X hX U W).op)
@@ -1073,7 +1073,7 @@ public theorem moduleExtensionByZeroToPushforward_graph
         (Opposite.op V)
       (((moduleExtensionByZeroAdjunction
           B X hX U Λ).unit.app F).hom.app (Opposite.op W) s)) = s := by
-  change ((((moduleExtensionByZeroAdjunction B X hX U Λ).unit.app F).hom.app (Opposite.op W) ≫
+  show ((((moduleExtensionByZeroAdjunction B X hX U Λ).unit.app F).hom.app (Opposite.op W) ≫
   ((moduleExtensionByZeroToPushforward B X hX U Λ).app F).hom.app
     (Opposite.op ((smallEtalePostcompose B X hX U).obj W))) ≫
       F.obj.map (smallEtaleGraph B X hX U W).op) s = s
@@ -1085,9 +1085,9 @@ public theorem moduleExtensionByZeroToPushforward_graph
 @[stacks 0F4L "module complementary vanishing"]
 public theorem moduleExtensionByZeroToPushforward_graph_compl
     (Λ : Type v) [Ring Λ]
-    (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
+    (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
       (ModuleCat.{max (u + 1) v} Λ))
-    (W T : SmallEtale B U.obj.left.obj U.obj.left.property)
+    (W T : SmallEtale B U.obj.left.1 U.obj.left.property)
     (g : T ⟶ (smallEtaleBaseChange B U.obj.hom).obj
       ((smallEtalePostcompose B X hX U).obj W))
     (hg : disjointFromSmallEtaleGraph B X hX U W T g)
@@ -1098,7 +1098,7 @@ public theorem moduleExtensionByZeroToPushforward_graph_compl
         (Opposite.op V)
       (((moduleExtensionByZeroAdjunction
           B X hX U Λ).unit.app F).hom.app (Opposite.op W) s)) = 0 := by
-  change ((((moduleExtensionByZeroAdjunction B X hX U Λ).unit.app F).hom.app (Opposite.op W) ≫
+  show ((((moduleExtensionByZeroAdjunction B X hX U Λ).unit.app F).hom.app (Opposite.op W) ≫
   ((moduleExtensionByZeroToPushforward B X hX U Λ).app F).hom.app
     (Opposite.op ((smallEtalePostcompose B X hX U).obj W))) ≫
       F.obj.map g.op) s = 0

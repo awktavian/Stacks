@@ -39,6 +39,9 @@ open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -46,8 +49,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 attribute [local instance] pointTopology
 
-variable (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.obj)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
+variable (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.1)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (D : ResolutionPropertyDescentSituation B S hS hZ X hqc hqs)
 
 /-- **A finite type quasi-coherent `𝒪_Y`-module mapping to `π^!ℱ` through which the trace,
@@ -55,7 +58,7 @@ cut down by a split section over the chart `V`, is surjective over `V`.** -/
 theorem exists_finiteType_modulePullback_epi_traceAction
     (hfp : (pushforwardStructureModule B S hS
       (D.piHom B S hS hZ X hqc hqs)).IsFinitePresentationOnSite)
-    (F : Modules.{u, u} B S hS X.obj X.property) (hFq : F.IsQuasicoherentOnSite)
+    (F : Modules.{u, u} B S hS X.1 X.2) (hFq : F.IsQuasicoherentOnSite)
     (hFft : SheafOfModules.IsFiniteTypeOnSite F)
     (ε : SheafOfModules.unit (structureRingSheaf B S hS (D.chartSpace B S hS hZ X hqc hqs)) ⟶
       (etaleModulePullback B S hS (D.chartHom B S hS hZ X hqc hqs)
@@ -66,7 +69,7 @@ theorem exists_finiteType_modulePullback_epi_traceAction
         (directImageAlgebraUnitModule B S hS (D.piHom B S hS hZ X hqc hqs)) ⟶
       SheafOfModules.unit (structureRingSheaf B S hS (D.chartSpace B S hS hZ X hqc hqs)))
     (hε : ε ≫ pr = 𝟙 _) :
-    ∃ (M' : Modules.{u, u} B S hS X.obj X.property) (_ : M'.IsQuasicoherentOnSite)
+    ∃ (M' : Modules.{u, u} B S hS X.1 X.2) (_ : M'.IsQuasicoherentOnSite)
       (_ : SheafOfModules.IsFiniteTypeOnSite M')
       (θ : (modulePullback B S hS (D.piHom B S hS hZ X hqc hqs)).obj M' ⟶
         (affinePushforwardRightAdjoint B S hS (D.piHom B S hS hZ X hqc hqs)).obj F),
@@ -99,15 +102,12 @@ theorem exists_finiteType_modulePullback_epi_traceAction
       ((directImageAlgebraRestrictCoextendAdjunction B S hS π).counit.app F)
   have hc : Epi c := by
     have h0 := epi_etaleSectionAction_comp_map_counit B S hS π g hg ε F pr hε
-    have h1 : Epi ((etaleModulePullback B S hS g hg).map
-        ((directImageAlgebraRestrictScalars B S hS π).map e.inv)) :=
-      @IsIso.epi_of_iso _ _ _ _ _ (Functor.map_isIso _ _)
     exact epi_comp _ _
   -- the terminal affine chart of `V`, and generators of `ℱ|_V` over it
-  let T₀ : SmallEtale B S hS (D.chartSpace B S hS hZ X hqc hqs).obj :=
+  let T₀ : SmallEtale B S hS (D.chartSpace B S hS hZ X hqc hqs).1 :=
     isoChart B S hS (Iso.refl (yoneda.obj D.V))
   have hT : IsTerminal T₀ := isTerminal_isoChart B S hS (Iso.refl (yoneda.obj D.V))
-  have hTa : IsAffine ((SmallEtale.toOver B S hS (D.chartSpace B S hS hZ X hqc hqs).obj ⋙
+  have hTa : IsAffine ((SmallEtale.toOver B S hS (D.chartSpace B S hS hZ X hqc hqs).1 ⋙
       BigFppfOver.toScheme B S hS).obj T₀) := D.isAffine_V
   have hgFq := isQuasicoherentOnSite_etaleModulePullback B S hS g hg F hFq
   have hgFft := isFiniteTypeOnSite_etaleModulePullback B S hS g hg F hFft
@@ -123,15 +123,15 @@ theorem exists_finiteType_modulePullback_epi_traceAction
   have hsurj := surjective_val_app_of_epi_of_isQuasicoherentOnSite c hc hgNq hgFq T₀ hTa
   choose x hx using fun i => hsurj (s i)
   -- the chart `V ⟶ X`, and a finite type quasi-coherent submodule of `π_*𝒢` containing the lifts
-  let VX : SmallEtale B S hS X.obj := (smallEtalePostcomp B S hS g hg).obj T₀
+  let VX : SmallEtale B S hS X.1 := (smallEtalePostcomp B S hS g hg).obj T₀
   have hVXa : IsAffine (chartScheme VX) := D.isAffine_V
-  have hNcart := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property N hNq
+  have hNcart := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 N hNq
   obtain ⟨Dsub, hDsub⟩ := (chartExtensionProperty_id hZ hqc hqs hNcart).exists_forall_mem hNcart
-    (Finset.univ : Finset (Fin n)) (fun _ => VX) (fun _ => VX.obj.hom) (fun _ => Category.comp_id _)
+    (Finset.univ : Finset (Fin n)) (fun _ => VX) (fun _ => VX.1.hom) (fun _ => Category.comp_id _)
     (fun _ => hVXa) (fun i => (x i : N.val.obj (op VX)))
   let M'sub := Dsub.toSubmodule _
   have hM'q : M'sub.toSheafOfModules.IsQuasicoherentOnSite :=
-    (isQuasicoherentOnSite_iff_isCartesianOnAffineCharts B S hS X.obj X.property _).2
+    (isQuasicoherentOnSite_iff_isCartesianOnAffineCharts B S hS X.1 X.2 _).2
       (Dsub.isCartesianOnAffineCharts_toSubmodule hNcart)
   have hM'ft : SheafOfModules.IsFiniteTypeOnSite M'sub.toSheafOfModules :=
     Dsub.isFiniteTypeOnSite_toSubmodule hNcart

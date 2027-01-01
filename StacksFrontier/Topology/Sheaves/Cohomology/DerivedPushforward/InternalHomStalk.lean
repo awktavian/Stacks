@@ -82,7 +82,8 @@ attribute [local instance] HasDerivedCategory.standard
 -- `StacksFrontier.Topology.Sheaves.Cohomology.DerivedPushforward.InternalHomPullbackInvertibility`
 -- carries, and it is needed here for the same reason: every statement below applies a
 -- declaration of that file to objects named at the `Modules` spelling.
--- Mathlib now marks these `@[implicit_reducible]` itself, so no local attribute is needed.
+attribute [local implicit_reducible] CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf
 
 variable (X : RingedSpace.{u, u}) (x : X.carrier)
 

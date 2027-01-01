@@ -95,27 +95,26 @@ def pointCycle (k : ℤ) (x : X) (hx : relativeDimension C.dimensionFunction sX 
 open Classical in
 /-- The coefficient of the prime cycle of `x` is one at `x` and zero elsewhere. -/
 theorem pointCycle_apply (k : ℤ) (x : X) (hx : relativeDimension C.dimensionFunction sX x = k)
-    (y : X) : (pointCycle C sX k x hx).val y = if y = x then 1 else 0 := by
+    (y : X) : (pointCycle C sX k x hx).1 y = if y = x then 1 else 0 := by
   simp [pointCycle]
 
 /-- A cycle is the locally finite sum of the prime cycles of the points of its support, weighted
 by its coefficients. -/
 theorem cycle_eq_finsum_pointCycle (k : ℤ) (α : CycleGroup C sX k) (y : X) :
-    α.val y = ∑ᶠ t : {t : X // α.val t ≠ 0}, α.val t.val *
-      (pointCycle C sX k t.val
-          ((mem_cyclesOfDimension_iff_forall_point C sX k α.val).mp α.property _
-        t.property)).val y := by
-  by_cases hy : α.val y = 0
+    α.1 y = ∑ᶠ t : {t : X // α.1 t ≠ 0}, α.1 t.1 *
+      (pointCycle C sX k t.1 ((mem_cyclesOfDimension_iff_forall_point C sX k α.1).mp α.2 _
+        t.2)).1 y := by
+  by_cases hy : α.1 y = 0
   · rw [hy]
     refine (finsum_eq_zero_of_forall_eq_zero fun t ↦ ?_).symm
     rw [pointCycle_apply]
     split_ifs with h
-    · exact absurd (h ▸ hy) t.property
+    · exact absurd (h ▸ hy) t.2
     · simp
-  · rw [finsum_eq_single _ (⟨y, hy⟩ : {t : X // α.val t ≠ 0})]
+  · rw [finsum_eq_single _ (⟨y, hy⟩ : {t : X // α.1 t ≠ 0})]
     · simp [pointCycle_apply]
     · intro t ht
-      rw [pointCycle_apply, ite_eq_right]
+      rw [pointCycle_apply, if_neg]
       · simp
       · intro h
         exact ht (Subtype.ext h.symm)
@@ -132,7 +131,7 @@ theorem cycleGroupRestrict_pointCycle {U : Scheme.{u}} (sU : U ⟶ C.S) [Locally
   rw [cycleGroupRestrict_apply, pointCycle_apply, pointCycle_apply]
   by_cases h : y = x
   · subst h; simp
-  · rw [ite_eq_right h, ite_eq_right fun h' ↦ h (j.isOpenEmbedding.injective h')]
+  · rw [if_neg h, if_neg fun h' ↦ h (j.isOpenEmbedding.injective h')]
 
 /-- Proper pushforward along a closed immersion carries the prime cycle of a point to the prime
 cycle of its image. -/
@@ -148,8 +147,8 @@ theorem properPushforward_pointCycle {Z : Scheme.{u}} (sZ : Z ⟶ C.S) [LocallyO
     rw [properPushforward_apply_image_of_isClosedImmersion, pointCycle_apply, pointCycle_apply]
     by_cases h : y = z
     · subst h; simp
-    · rw [ite_eq_right h, ite_eq_right fun h' ↦ h (i.isClosedEmbedding.injective h')]
-  · rw [properPushforward_apply_of_notMem_range C sZ sX i hi k _ hy, pointCycle_apply, ite_eq_right]
+    · rw [if_neg h, if_neg fun h' ↦ h (i.isClosedEmbedding.injective h')]
+  · rw [properPushforward_apply_of_notMem_range C sZ sX i hi k _ hy, pointCycle_apply, if_neg]
     rintro rfl
     exact hy ⟨z, rfl⟩
 
@@ -169,7 +168,7 @@ theorem IsRationallyEquivalentToZeroWithin.neg {α : CycleGroup C sX k}
     IsRationallyEquivalentToZeroWithin C sX k (-α) T := by
   obtain ⟨J, W, hW, hDim, hLocal, hsub, g, hg⟩ := h
   refine ⟨J, W, hW, hDim, hLocal, hsub, fun j ↦ (g j)⁻¹, fun x ↦ ?_⟩
-  change -α.val x = principalDivisorFamilyCoefficient C sX W hW (fun j ↦ (g j)⁻¹) x
+  show -α.1 x = principalDivisorFamilyCoefficient C sX W hW (fun j ↦ (g j)⁻¹) x
   rw [hg x, principalDivisorFamilyCoefficient, ← finsum_neg_distrib]
   refine finsum_congr fun j ↦ ?_
   rw [principalDivisorPushforward_inv]
@@ -189,7 +188,7 @@ theorem IsRationallyEquivalentToZeroWithin.add {α β : CycleGroup C sX k}
       · simpa [hb] using hβ) (α := α + β) (fun x ↦ ?_)
   · exact h.mono (by simp)
   · rw [finsum_eq_sum_of_fintype]
-    change α.val x + β.val x = _
+    show α.1 x + β.1 x = _
     rw [show (Finset.univ : Finset (ULift.{u} Bool)) = {⟨true⟩, ⟨false⟩} by
       ext ⟨_ | _⟩ <;> simp, Finset.sum_pair (by simp)]
     simp
@@ -222,7 +221,7 @@ is rationally equivalent to the flat pullback `f^*β` of a `k`-cycle `β` suppor
 of `f x`, through a rational equivalence witnessed inside `f⁻¹(closure {f x})`. -/
 def IsGoodPoint (x : X) : Prop :=
   ∃ hx : relativeDimension C.dimensionFunction sX x = k + (r : ℤ),
-    ∃ β : CycleGroup C sY k, (∀ y, β.val y ≠ 0 → y ∈ closure {f.base x}) ∧
+    ∃ β : CycleGroup C sY k, (∀ y, β.1 y ≠ 0 → y ∈ closure {f.base x}) ∧
       IsRationallyEquivalentToZeroWithin C sX (k + (r : ℤ))
         (pointCycle C sX (k + (r : ℤ)) x hx - flatPullback C sX sY f hbase r hf k β)
         (f.base ⁻¹' closure {f.base x})
@@ -234,7 +233,7 @@ closure of `f x` only if `f x ∈ V`, and `f⁻¹(V)` is quasi-compact, so it co
 many points of a locally finite set. -/
 theorem locallyFinite_closure_image_of_locallyFiniteSupport [QuasiCompact f] (c : X → ℤ)
     (hc : LocallyFiniteSupport c) :
-    LocallyFinite fun t : {t : X // c t ≠ 0} ↦ closure ({f.base t.val} : Set Y) := by
+    LocallyFinite fun t : {t : X // c t ≠ 0} ↦ closure ({f.base t.1} : Set Y) := by
   intro y
   obtain ⟨V, hV, hyV⟩ : ∃ V : Y.Opens, IsAffineOpen V ∧ y ∈ V := by
     obtain ⟨-, ⟨W, hW, rfl⟩, hyW, -⟩ :=
@@ -244,7 +243,7 @@ theorem locallyFinite_closure_image_of_locallyFiniteSupport [QuasiCompact f] (c 
   have hfin := hc.finite_inter_support_of_isCompact (f.isCompact_preimage hV.isCompact)
   refine (hfin.preimage Subtype.val_injective.injOn).subset ?_
   rintro t ⟨z, hz, hzV⟩
-  exact ⟨(specializes_iff_mem_closure.mpr hz).mem_open V.isOpen hzV, t.property⟩
+  exact ⟨(specializes_iff_mem_closure.mpr hz).mem_open V.isOpen hzV, t.2⟩
 
 /-- **The summation step of Stacks 02TT.** If `f` is quasi-compact and every point of the support
 of a `(k + r)`-cycle `α` on `X` is good, then `α` is rationally equivalent to the flat pullback
@@ -257,59 +256,59 @@ finite family by `Stacks.Chow.locallyFinite_closure_image_of_locallyFiniteSuppor
 carriers form a locally finite family; Stacks 02RZ sums the rational equivalences. -/
 theorem exists_isRationallyEquivalentToZero_sub_flatPullback [QuasiCompact f]
     (α : CycleGroup C sX (k + (r : ℤ)))
-    (hgood : ∀ x, α.val x ≠ 0 → IsGoodPoint C sX sY f hbase r hf k x) :
+    (hgood : ∀ x, α.1 x ≠ 0 → IsGoodPoint C sX sY f hbase r hf k x) :
     ∃ β : CycleGroup C sY k, IsRationallyEquivalentToZero C sX (k + (r : ℤ))
       (α - flatPullback C sX sY f hbase r hf k β) := by
   classical
-  set J := {t : X // α.val t ≠ 0}
-  choose hx β hβsupp hβ using fun j : J ↦ hgood j.val j.property
-  set F : J → Set Y := fun j ↦ closure {f.base j.val}
+  set J := {t : X // α.1 t ≠ 0}
+  choose hx β hβsupp hβ using fun j : J ↦ hgood j.1 j.2
+  set F : J → Set Y := fun j ↦ closure {f.base j.1}
   have hFloc : LocallyFinite F :=
-    locallyFinite_closure_image_of_locallyFiniteSupport f α.val α.val.locallyFiniteSupport
-  have hsupp : ∀ j, Function.support (fun y ↦ α.val j.val * (β j).val y) ⊆ F j :=
+    locallyFinite_closure_image_of_locallyFiniteSupport f α.1 α.1.locallyFiniteSupport
+  have hsupp : ∀ j, Function.support (fun y ↦ α.1 j.1 * (β j).1 y) ⊆ F j :=
     fun j y hy ↦ hβsupp j y (right_ne_zero_of_mul hy)
   have hloc := locallyFiniteSupport_finsum_of_locallyFinite F hFloc
-    (fun j y ↦ α.val j.val * (β j).val y) hsupp (fun j z ↦ by
-      obtain ⟨t, ht, hfin⟩ := (β j).val.locallyFiniteSupport z
+    (fun j y ↦ α.1 j.1 * (β j).1 y) hsupp (fun j z ↦ by
+      obtain ⟨t, ht, hfin⟩ := (β j).1.locallyFiniteSupport z
       exact ⟨t, ht, hfin.subset fun y hy ↦ ⟨hy.1, right_ne_zero_of_mul hy.2⟩⟩)
   let B : AlgebraicCycle Y ℤ :=
-    ⟨fun y ↦ ∑ᶠ j, α.val j.val * (β j).val y, by simp, fun z _ ↦ hloc z⟩
+    ⟨fun y ↦ ∑ᶠ j, α.1 j.1 * (β j).1 y, by simp, fun z _ ↦ hloc z⟩
   have hBmem : B ∈ cyclesOfDimension C sY k := by
     rw [mem_cyclesOfDimension_iff_forall_point]
     intro y hy
-    obtain ⟨j, hj⟩ : ∃ j, α.val j.val * (β j).val y ≠ 0 := by
+    obtain ⟨j, hj⟩ : ∃ j, α.1 j.1 * (β j).1 y ≠ 0 := by
       by_contra h
       push Not at h
-      exact hy (by change (∑ᶠ j, α.val j.val * (β j).val y) = 0; simp [h])
-    exact (mem_cyclesOfDimension_iff_forall_point C sY k _).mp (β j).property y
+      exact hy (by change (∑ᶠ j, α.1 j.1 * (β j).1 y) = 0; simp [h])
+    exact (mem_cyclesOfDimension_iff_forall_point C sY k _).mp (β j).2 y
       (right_ne_zero_of_mul hj)
   refine ⟨⟨B, hBmem⟩, rationallyEquivalentToZero_finsum C sX (k + (r : ℤ))
-    (fun j ↦ α.val j.val • (pointCycle C sX (k + (r : ℤ)) j.val (hx j) -
+    (fun j ↦ α.1 j.1 • (pointCycle C sX (k + (r : ℤ)) j.1 (hx j) -
       flatPullback C sX sY f hbase r hf k (β j)))
     (fun j ↦ f.base ⁻¹' F j) (hFloc.preimage_continuous f.continuous)
     (fun j ↦ (hβ j).zsmul _) fun x ↦ ?_⟩
   have hfinA : (Function.support fun j : J ↦
-      α.val j.val * (pointCycle C sX (k + (r : ℤ)) j.val (hx j)).val x).Finite := by
+      α.1 j.1 * (pointCycle C sX (k + (r : ℤ)) j.1 (hx j)).1 x).Finite := by
     refine Set.Subsingleton.finite fun i hi j hj ↦ Subtype.ext ?_
     simp only [Function.mem_support, pointCycle_apply] at hi hj
     split_ifs at hi hj <;> simp_all
   have hfinB : (Function.support fun j : J ↦
-      α.val j.val * (β j).val (f.base x) * flatPullbackWeight C sX f (k + (r : ℤ)) x).Finite :=
-    (finite_support_of_locallyFinite F hFloc (fun j y ↦ α.val j.val * (β j).val y) hsupp
+      α.1 j.1 * (β j).1 (f.base x) * flatPullbackWeight C sX f (k + (r : ℤ)) x).Finite :=
+    (finite_support_of_locallyFinite F hFloc (fun j y ↦ α.1 j.1 * (β j).1 y) hsupp
       (f.base x)).subset fun _ hj ↦ left_ne_zero_of_mul hj
-  have hval : ∀ j : J, (α.val j.val • (pointCycle C sX (k + (r : ℤ)) j.val (hx j) -
-      flatPullback C sX sY f hbase r hf k (β j))).val x =
-        α.val j.val * (pointCycle C sX (k + (r : ℤ)) j.val (hx j)).val x -
-          α.val j.val * (β j).val (f.base x) * flatPullbackWeight C sX f (k + (r : ℤ)) x := by
+  have hval : ∀ j : J, (α.1 j.1 • (pointCycle C sX (k + (r : ℤ)) j.1 (hx j) -
+      flatPullback C sX sY f hbase r hf k (β j))).1 x =
+        α.1 j.1 * (pointCycle C sX (k + (r : ℤ)) j.1 (hx j)).1 x -
+          α.1 j.1 * (β j).1 (f.base x) * flatPullbackWeight C sX f (k + (r : ℤ)) x := by
     intro j
-    change α.val j.val * ((pointCycle C sX (k + (r : ℤ)) j.val (hx j)).val x -
-      (flatPullback C sX sY f hbase r hf k (β j)).val x) = _
+    show α.1 j.1 * ((pointCycle C sX (k + (r : ℤ)) j.1 (hx j)).1 x -
+      (flatPullback C sX sY f hbase r hf k (β j)).1 x) = _
     rw [flatPullback_apply]
     ring
   rw [finsum_congr hval, finsum_sub_distrib hfinA hfinB]
-  change α.val x - (flatPullback C sX sY f hbase r hf k ⟨B, hBmem⟩).val x = _
+  show α.1 x - (flatPullback C sX sY f hbase r hf k ⟨B, hBmem⟩).1 x = _
   rw [flatPullback_apply]
-  change α.val x - (∑ᶠ j, α.val j.val * (β j).val (f.base x)) *
+  show α.1 x - (∑ᶠ j, α.1 j.1 * (β j).1 (f.base x)) *
     flatPullbackWeight C sX f (k + (r : ℤ)) x = _
   rw [finsum_mul, ← cycle_eq_finsum_pointCycle C sX _ α x]
 
@@ -331,7 +330,7 @@ and cycles not dominating the base. -/
 def HasGenericDecomposition (x : X) : Prop :=
   ∃ hx : relativeDimension C.dimensionFunction sX x = k + (r : ℤ),
     ∃ (β : CycleGroup C sY k) (γ : CycleGroup C sX (k + (r : ℤ))),
-      (∀ t, γ.val t ≠ 0 → f.base t ≠ f.base x) ∧
+      (∀ t, γ.1 t ≠ 0 → f.base t ≠ f.base x) ∧
         pointCycle C sX (k + (r : ℤ)) x hx - flatPullback C sX sY f hbase r hf k β - γ ∈
           rationalEquivalences C sX (k + (r : ℤ))
 
@@ -398,7 +397,7 @@ theorem hasGenericDecomposition_of_isOpenImmersion_square (C : ChowSituation.{u}
   have hratV : RationallyEquivalent C (V.ι ≫ sA) (k + (r : ℤ))
       (cycleGroupOpensRestrict C sA V (k + (r : ℤ)) c)
       (cycleGroupOpensRestrict C sA V (k + (r : ℤ)) 0) := by
-    change _ - _ ∈ _
+    show _ - _ ∈ _
     rw [map_zero, sub_zero, hres, hcres]
     exact cycleGroupRestrict_mem_rationalEquivalences C sA' (V.ι ≫ sA) mA.isoOpensRange.inv
       he (k + (r : ℤ)) hrat
@@ -411,11 +410,11 @@ theorem hasGenericDecomposition_of_isOpenImmersion_square (C : ChowSituation.{u}
       have hnot : mA.base t' ∉ Set.range T.subschemeι.base := by
         rw [hcompl, Set.mem_compl_iff, not_not, Scheme.Opens.range_ι]
         exact ⟨t', rfl⟩
-      change γ1.val (mA.base t') + (properPushforward C (T.subschemeι ≫ sA) sA T.subschemeι rfl
-        (k + (r : ℤ)) γ2).val (mA.base t') ≠ 0 at ht
+      change γ1.1 (mA.base t') + (properPushforward C (T.subschemeι ≫ sA) sA T.subschemeι rfl
+        (k + (r : ℤ)) γ2).1 (mA.base t') ≠ 0 at ht
       rw [properPushforward_apply_of_notMem_range C _ sA T.subschemeι rfl _ γ2 hnot,
         add_zero] at ht
-      have hγt : γ'.val t' ≠ 0 := by
+      have hγt : γ'.1 t' ≠ 0 := by
         rw [← hγ1]
         exact ht
       rw [hpt, hpt]
@@ -505,10 +504,10 @@ theorem isGoodPoint_of_genericDecompositionHolds (C : ChowSituation.{u}) (r : �
   obtain ⟨hxt', β, γ, hγ, hrat⟩ := hgen ((Z.comap f).subschemeι ≫ sX) (Z.subschemeι ≫ sY)
     (comapRestrict Z f) hbaseZ hfZ hbundleZ (isIntegral_integralComponentAt y) xt hxtdim hgenpt
   -- the points carrying `γ` are good, by induction
-  have hgood : ∀ t, γ.val t ≠ 0 → IsGoodPoint C ((Z.comap f).subschemeι ≫ sX)
+  have hgood : ∀ t, γ.1 t ≠ 0 → IsGoodPoint C ((Z.comap f).subschemeι ≫ sX)
       (Z.subschemeι ≫ sY) (comapRestrict Z f) hbaseZ r hfZ k t := by
     intro t ht
-    have htdim := (mem_cyclesOfDimension_iff_forall_point C _ _ γ.val).mp γ.property t ht
+    have htdim := (mem_cyclesOfDimension_iff_forall_point C _ _ γ.1).mp γ.2 t ht
     have hne : Z.subschemeι.base ((comapRestrict Z f).base t) ≠ y := by
       rw [← hyZ]
       exact fun h ↦ hγ t ht (Z.subschemeι.isClosedEmbedding.injective h)
@@ -532,7 +531,7 @@ theorem isGoodPoint_of_genericDecompositionHolds (C : ChowSituation.{u}) (r : �
       (pointCycle C _ (k + (r : ℤ)) xt hxt' -
         flatPullback C _ _ (comapRestrict Z f) hbaseZ r hfZ k (β + β'')) := by
     rw [map_add]
-    change _ ∈ rationalEquivalences _ _ _
+    show _ ∈ rationalEquivalences _ _ _
     convert add_mem hrat hβ'' using 1
     abel
   have hpush := properPushforward_isRationallyEquivalentToZeroWithin_of_isClosedImmersion C
@@ -564,7 +563,7 @@ theorem exists_isRationallyEquivalentToZero_sub_flatPullback_of_genericDecomposi
   have _ : QuasiCompact f := quasiCompact_of_isAffineSpaceBundle f r hbundle
   exists_isRationallyEquivalentToZero_sub_flatPullback C sX sY f hbase r hf k α fun x hx ↦
     isGoodPoint_of_genericDecompositionHolds C r k hgen sX sY f hbase hf hbundle x
-      ((mem_cyclesOfDimension_iff_forall_point C sX _ α.val).mp α.property x hx)
+      ((mem_cyclesOfDimension_iff_forall_point C sX _ α.1).mp α.2 x hx)
 
 /-- **Stacks 02TT, granted the generic decomposition over integral bases**: flat pullback along
 an affine-space bundle of rank `r` is surjective on Chow groups in degree `k`. -/

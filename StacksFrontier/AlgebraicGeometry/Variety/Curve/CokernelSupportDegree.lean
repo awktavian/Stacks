@@ -95,8 +95,8 @@ theorem encard_supp_le_finrank_cohomologyOverField_zero (F : X.Modules) [F.IsCoh
   let : Fintype ↥(_root_.SheafOfModules.supp F) :=
     (finite_supp_of_supp_le_zero k f F hF).fintype
   let hmod : ∀ x : ↥(_root_.SheafOfModules.supp F),
-      Module k (TopCat.Presheaf.stalk (C := Ab.{u}) F.presheaf x.val) :=
-    fun x => Module.compHom _ (baseToStalk f x.val)
+      Module k (TopCat.Presheaf.stalk (C := Ab.{u}) F.presheaf x.1) :=
+    fun x => Module.compHom _ (baseToStalk f x.1)
   let G := (ModuleCat.restrictScalars ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop).hom).obj
     ((SheafOfModules.evaluation X.ringCatSheaf (op (⊤ : X.Opens))).obj F)
   let e := cohomologyOverFieldZeroIsoSections k f F
@@ -104,15 +104,15 @@ theorem encard_supp_le_finrank_cohomologyOverField_zero (F : X.Modules) [F.IsCoh
     finiteDimensional_cohomologyOverField_of_isProper k f F 0
   have : FiniteDimensional k G := LinearEquiv.finiteDimensional e.toLinearEquiv
   let L : G →ₗ[k] ∀ x : ↥(_root_.SheafOfModules.supp F),
-      TopCat.Presheaf.stalk (C := Ab.{u}) F.presheaf x.val :=
-    { toFun := fun s x => (F.presheaf.Γgerm x.val).hom s
+      TopCat.Presheaf.stalk (C := Ab.{u}) F.presheaf x.1 :=
+    { toFun := fun s x => (F.presheaf.Γgerm x.1).hom s
       map_add' := fun s t => funext fun x => map_add _ s t
       map_smul' := fun c s => funext fun x =>
-        (Γgerm_smul F x.val (((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop).hom c)
+        (Γgerm_smul F x.1 (((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop).hom c)
           (show Γ(F, ⊤) from s) :) }
   have : ∀ x : ↥(_root_.SheafOfModules.supp F),
-      Nontrivial (TopCat.Presheaf.stalk (C := Ab.{u}) F.presheaf x.val) := fun x => by
-    obtain ⟨a, ha⟩ := x.property
+      Nontrivial (TopCat.Presheaf.stalk (C := Ab.{u}) F.presheaf x.1) := fun x => by
+    obtain ⟨a, ha⟩ := x.2
     exact ⟨⟨a, 0, ha⟩⟩
   have hcard :=
     card_le_finrank_of_surjective_pi L (bijective_suppGermHom_of_supp_le_zero k f F hF).2
@@ -131,14 +131,14 @@ variable {X : Scheme.{u}}
 /-- An invertible module on a locally Noetherian scheme is coherent, at the invertibility
 spelling `SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2`. -/
 theorem isCoherent_of_isInvertible' [IsLocallyNoetherian X] (N : X.Modules)
-    [hN : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property N] : N.IsCoherent :=
+    [hN : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N] : N.IsCoherent :=
   have hN' : SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property N := hN
   have := Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry _ _ _ hN'
   Stacks.AlgebraicGeometry.CoherenceCriteria.isCoherent_of_isInvertible X N
 
 /-- An invertible module on a locally Noetherian scheme is quasi-coherent. -/
 private theorem isQuasicoherent_of_isInvertible' [IsLocallyNoetherian X] (N : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property N] : N.IsQuasicoherent :=
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N] : N.IsQuasicoherent :=
   have := isCoherent_of_isInvertible' N
   isQuasicoherent_of_isCoherent N
 
@@ -177,7 +177,7 @@ theorem eq_zero_of_mapFun_genericPoint_eq_zero [IsIntegral X] {N : X.Modules}
 /-- **A nonzero morphism from an invertible module to `𝒪_X` on an integral locally Noetherian
 scheme is a monomorphism.** -/
 theorem mono_of_ne_zero_toUnit [IsIntegral X] [IsLocallyNoetherian X] {N : X.Modules}
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property N]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N]
     (φ : N ⟶ Stacks.UnitStalk.unitModule X) (hφ : φ ≠ 0) : Mono φ := by
   refine Preadditive.mono_of_kernel_zero ?_
   have hK : genericPoint X ∉ SheafOfModules.supp (kernel φ) := by
@@ -192,7 +192,7 @@ theorem mono_of_ne_zero_toUnit [IsIntegral X] [IsLocallyNoetherian X] {N : X.Mod
       ha (hinj (h0.trans (map_zero _).symm))
     have hrank :=
       Stacks.AlgebraicGeometry.ReflexiveModules.finrank_stalk_genericPoint_eq_one_of_isInvertible N
-    have hspan := (finrank_eq_one_iff_of_ne_zero' _ hb).mp hrank
+    have hspan := (finrank_eq_one_iff_of_nonzero' _ hb).mp hrank
     refine hφ (eq_zero_of_mapFun_genericPoint_eq_zero φ fun c => ?_)
     obtain ⟨r, hr⟩ := hspan c
     rw [← hr, mapFun_smul, ← mapFun_comp, kernel.condition, mapFun_zero_apply, smul_zero]
@@ -209,7 +209,7 @@ section Cokernel
 
 variable (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f]
   [IsIntegral X] (hdim : topologicalKrullDim X ≤ 1) {N : X.Modules}
-  [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property N]
+  [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N]
   (θ : N ⟶ Stacks.UnitStalk.unitModule X)
 
 omit [IsIntegral X] in
@@ -233,9 +233,9 @@ theorem topologicalKrullDim_supp_cokernel_toUnit_le_zero (hθ : θ ≠ 0) :
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
   have : IsNoetherian X := isNoetherian_of_locallyOfFiniteType f
   have := isCoherent_cokernel_toUnit k f θ
-  have hU : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
+  have hU : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
       (SheafOfModules.unit X.ringCatSheaf) :=
-    SheafOfModules.isInvertible_unit X.presheaf X.ringCatSheaf.property
+    SheafOfModules.isInvertible_unit X.presheaf X.ringCatSheaf.2
   have hne : ∃ a, mapFun (θ ≫ 𝟙 _) (genericPoint X) a ≠ 0 := by
     by_contra hall
     push Not at hall
@@ -301,7 +301,7 @@ theorem mem_supp_cokernel_iff_not_surjective (x : X) :
       ⟨fun g₁ g₂ hg => (inferInstance : Epi (cokernel.π θ)).left_cancellation g₁ g₂ hg⟩ x a
     obtain ⟨c, rfl⟩ := hsurj b
     apply ha
-    change mapFun (cokernel.π θ) x (mapFun θ x c) = 0
+    show mapFun (cokernel.π θ) x (mapFun θ x c) = 0
     rw [← mapFun_comp, cokernel.condition, mapFun_zero_apply]
   · refine not_imp_comm.mpr fun hx => ?_
     let T := AlgebraicGeometry.SheafOfModules.stalkFunctor X.ringCatSheaf x

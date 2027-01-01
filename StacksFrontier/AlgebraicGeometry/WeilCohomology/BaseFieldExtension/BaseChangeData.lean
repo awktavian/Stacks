@@ -39,7 +39,7 @@ open SmoothProjectiveScheme
 /-- **`φ^*` on Picard classes**, at the spelling `picardClassOf`: it sends the class of `ℒ` to the
 class of `φ^*ℒ`. -/
 theorem pullbackPicardHom_picardClassOf {X Y : Scheme.{u}} (f : X ⟶ Y) (L : Y.Modules)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L) :
+    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L) :
     Stacks.SheafOfModules.pullbackPicardHom f (picardClassOf Y L hL) =
       picardClassOf X ((Scheme.Modules.pullback f).obj L) (isInvertible_pullback_obj f L hL) := by
   unfold picardClassOf
@@ -75,7 +75,7 @@ variable {k}
 theorem baseChangeData_c₁_picardClassOf (X : (SmoothProjectiveScheme k).FullSubcategory)
     (L : ((toScheme k).obj X).Modules)
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible ((toScheme k).obj X).presheaf
-      ((toScheme k).obj X).ringCatSheaf.property L) :
+      ((toScheme k).obj X).ringCatSheaf.2 L) :
     (𝔇'.baseChangeData k).c₁ X (picardClassOf _ L hL) =
       𝔇'.c₁ ((baseChange k k').obj X)
         (picardClassOf _ ((Scheme.Modules.pullback (baseChangeProj X)).obj L)
@@ -89,7 +89,7 @@ theorem baseChangeData_twistPow (X : (SmoothProjectiveScheme k).FullSubcategory)
   induction n with
   | zero => rfl
   | succ n ih =>
-    change tateCup _ _ _ _ _ _ ((𝔇'.baseChangeData k).twistPow X x n) x =
+    show tateCup _ _ _ _ _ _ ((𝔇'.baseChangeData k).twistPow X x n) x =
       tateCup _ _ _ _ _ _ (𝔇'.twistPow _ x n) x
     rw [ih]
 
@@ -98,7 +98,7 @@ theorem baseChangeData_expTw (X : (SmoothProjectiveScheme k).FullSubcategory)
     (x : tateTwist F' 𝔇'.tate (𝔇'.H ((baseChange k k').obj X)) 1) :
     (𝔇'.baseChangeData k).expTw X x = 𝔇'.expTw ((baseChange k k').obj X) x := by
   funext n
-  change ((n.factorial : F')⁻¹) • (𝔇'.baseChangeData k).twistPow X x n = _
+  show ((n.factorial : F')⁻¹) • (𝔇'.baseChangeData k).twistPow X x n = _
   rw [baseChangeData_twistPow]
   rfl
 
@@ -113,7 +113,7 @@ theorem pullbackAxiom_baseChangeData (h : 𝔇'.PullbackAxiom) :
     (𝔇'.baseChangeData k).PullbackAxiom := by
   intro X Y f L hL
   rw [baseChangeData_c₁_picardClassOf, baseChangeData_c₁_picardClassOf]
-  change 𝔇'.pullTw ((baseChange k k').map f) 1 _ = _
+  show 𝔇'.pullTw ((baseChange k k').map f) 1 _ = _
   rw [h]
   exact congrArg (𝔇'.c₁ _) (picardClassOf_eq_of_iso _ _ _ _ _
     (FieldExtensionComparison.pullbackBaseChangeIso (k' := k') f L))
@@ -149,7 +149,7 @@ theorem projectiveBundleAxiom_baseChangeData (hA2 : 𝔇'.PullbackAxiom)
     rw [FirstChernClassData.bundleFormulaU_apply, map_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [map_mul, map_pow, hξ]
-    change _ * 𝔇'.pull e.hom (𝔇'.pull ((baseChange k k').map (bundleProj X E r)) (a i)) = _
+    show _ * 𝔇'.pull e.hom (𝔇'.pull ((baseChange k k').map (bundleProj X E r)) (a i)) = _
     rw [← AlgHom.comp_apply, ← 𝔇'.pull_comp, bundleBaseChangeIso_hom_bundleProj]
   have hb : Bijective (fun a : Fin (r + 1) → 𝔇'.H X' =>
       𝔇'.pull e.hom ((𝔇'.baseChangeData k).bundleFormulaU X E r a)) := by

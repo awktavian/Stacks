@@ -67,8 +67,7 @@ For the module-level form, `twistSheafOfModules 𝒜 ℱ c` is *equal* to the te
 `ℱ ⊗ 𝒪_X(c)` that `moduleTwistMap` uses, by
 `Stacks.AlgebraicGeometry.ProjTwistDegreeOneCover.twistSheafOfModules_eq_tensorSheaf`. So
 `(ℱ(q))(dn)` is `(ℱ ⊗ 𝒪(q)) ⊗ 𝒪(dn)`, and the isomorphism is the associator of
-`Stacks.SheafOfModules.OnSpace.monoidal` followed by the multiplication isomorphism above
-tensored on the left with
+`Stacks.SheafOfModules.OnSpace.monoidal` followed by the multiplication isomorphism above tensored on the left with
 `ℱ`. Both steps are literally at the right type: no `eqToIso` is needed anywhere in that
 composite, because the two spellings of the twist agree on the nose.
 
@@ -130,6 +129,10 @@ namespace Stacks.AlgebraicGeometry.ProjNoetherianTwistShift
 
 universe u w t
 
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+  Stacks.SheafOfModules.TensorSheafification.structureSheaf
+attribute [local instance_reducible] ProjectiveSpectrum.top
+
 variable {A M : Type u} {σ : Type w} {τ : Type t} [CommRing A] [AddCommGroup M] [Module A M]
   [SetLike σ A] [AddSubgroupClass σ A] (𝒜 : ℕ → σ) [GradedRing 𝒜]
   [SetLike τ M] [AddSubgroupClass τ M] (𝒨 : ℤ → τ) [DirectSum.Decomposition 𝒨]
@@ -169,7 +172,7 @@ theorem isIso_moduleTwistMap_of_ratioLocus_eq_top {d : ℕ}
       (AlgebraicGeometry.Proj 𝒜).toRingedSpace)).map (moduleTwistMap 𝒜 𝒨 ((d : ℤ) * n)))
   exact @isIso_of_reflects_iso _ _ _ _ _ _ _ (SheafOfModules.toSheaf
     (structureSheafRing (AlgebraicGeometry.Proj 𝒜).toRingedSpace)) h
-    (PresheafOfModules.instReflectsIsomorphismsSheafOfModulesSheafAddCommGrpCatToSheaf
+    (PresheafOfModules.instReflectsIsomorphismsSheafOfModulesSheafAddCommGrpCatToSheaf_1
       (R := structureSheafRing (AlgebraicGeometry.Proj 𝒜).toRingedSpace))
 
 /-! ### Transporting the associated sheaf along an equality of gradings -/

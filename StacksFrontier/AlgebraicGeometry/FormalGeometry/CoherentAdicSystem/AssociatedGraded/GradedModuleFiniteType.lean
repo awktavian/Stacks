@@ -46,16 +46,15 @@ attribute [local instance] moduleOfSectionsBE
 
 private lemma sections_ext_affine {X : Scheme.{u}} (M : X.Modules) (U : X.Opens)
     (s t : M.val.obj (op U))
-    (h : ∀ (V : X.affineOpens) (hVU : V.val ≤ U),
+    (h : ∀ (V : X.affineOpens) (hVU : V.1 ≤ U),
       M.val.map (homOfLE hVU).op s = M.val.map (homOfLE hVU).op t) : s = t := by
   refine TopCat.Sheaf.eq_of_locally_eq' ((SheafOfModules.toSheaf _).obj M)
-    (fun V : {V : X.affineOpens // V.val ≤ U} => V.val.val) U (fun V =>
-        homOfLE V.property) ?_ s t ?_
+    (fun V : {V : X.affineOpens // V.1 ≤ U} => V.1.1) U (fun V => homOfLE V.2) ?_ s t ?_
   · intro x hx
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open hx U.isOpen
     exact (TopologicalSpace.Opens.mem_iSup).mpr ⟨⟨⟨V, hV⟩, hVU⟩, hxV⟩
-  · exact fun V => h V.val V.property
+  · exact fun V => h V.1 V.2
 
 private def sectionPairs {X : Scheme.{u}} (M N : X.Modules) : X.Opensᵒᵖ ⥤ Type u where
   obj U := M.val.obj U × N.val.obj U
@@ -71,14 +70,14 @@ private def sectionPairs {X : Scheme.{u}} (M N : X.Modules) : X.Opensᵒᵖ ⥤ 
     exact Prod.ext (M.val.map_comp_apply f g x.1) (N.val.map_comp_apply f g x.2)
 
 private def basisBinaryExtension {X : Scheme.{u}} (M N P : X.Modules)
-    (b : ∀ U : X.affineOpens, M.val.obj (op U.val) → N.val.obj (op U.val) → P.val.obj (op U.val))
-    (hb : ∀ (U V : X.affineOpens) (h : V.val ≤ U.val) (x) (y),
+    (b : ∀ U : X.affineOpens, M.val.obj (op U.1) → N.val.obj (op U.1) → P.val.obj (op U.1))
+    (hb : ∀ (U V : X.affineOpens) (h : V.1 ≤ U.1) (x) (y),
       P.val.map (homOfLE h).op (b U x y) =
         b V (M.val.map (homOfLE h).op x) (N.val.map (homOfLE h).op y)) :
     sectionPairs M N ⟶ P.presheaf ⋙ forget AddCommGrpCat :=
   TopCat.Sheaf.restrictHomEquivHom (sectionPairs M N)
     ((sheafForget _).obj ((SheafOfModules.toSheaf _).obj P))
-    (B := fun U : X.affineOpens => U.val)
+    (B := fun U : X.affineOpens => U.1)
     (by simpa only [Subtype.range_coe_subtype, Set.ofPred_mem_eq] using X.isBasis_affineOpens)
     { app U := ↾fun x => b U.unop x.1 x.2
       naturality U V f := by
@@ -86,20 +85,20 @@ private def basisBinaryExtension {X : Scheme.{u}} (M N P : X.Modules)
         exact (hb U.unop V.unop f.unop.hom.le x.1 x.2).symm }
 
 private lemma basisBinaryExtension_affine {X : Scheme.{u}} (M N P : X.Modules)
-    (b : ∀ U : X.affineOpens, M.val.obj (op U.val) → N.val.obj (op U.val) → P.val.obj (op U.val))
-    (hb : ∀ (U V : X.affineOpens) (h : V.val ≤ U.val) (x) (y),
+    (b : ∀ U : X.affineOpens, M.val.obj (op U.1) → N.val.obj (op U.1) → P.val.obj (op U.1))
+    (hb : ∀ (U V : X.affineOpens) (h : V.1 ≤ U.1) (x) (y),
       P.val.map (homOfLE h).op (b U x y) =
         b V (M.val.map (homOfLE h).op x) (N.val.map (homOfLE h).op y))
     (U : X.affineOpens) (x) (y) :
-    (basisBinaryExtension M N P b hb).app (op U.val) (x, y) = b U x y := by
-  have happ : (basisBinaryExtension M N P b hb).app (op U.val) = ↾fun z => b U z.1 z.2 :=
-    TopCat.Sheaf.extend_hom_app (B := fun V : X.affineOpens => V.val) _ _ _ _ U
+    (basisBinaryExtension M N P b hb).app (op U.1) (x, y) = b U x y := by
+  have happ : (basisBinaryExtension M N P b hb).app (op U.1) = ↾fun z => b U z.1 z.2 :=
+    TopCat.Sheaf.extend_hom_app (B := fun V : X.affineOpens => V.1) _ _ _ _ U
   rw [happ]
   rfl
 
 private lemma basisBinaryExtension_restrict {X : Scheme.{u}} (M N P : X.Modules)
-    (b : ∀ U : X.affineOpens, M.val.obj (op U.val) → N.val.obj (op U.val) → P.val.obj (op U.val))
-    (hb : ∀ (U V : X.affineOpens) (h : V.val ≤ U.val) (x) (y),
+    (b : ∀ U : X.affineOpens, M.val.obj (op U.1) → N.val.obj (op U.1) → P.val.obj (op U.1))
+    (hb : ∀ (U V : X.affineOpens) (h : V.1 ≤ U.1) (x) (y),
       P.val.map (homOfLE h).op (b U x y) =
         b V (M.val.map (homOfLE h).op x) (N.val.map (homOfLE h).op y))
     {U V : X.Opensᵒᵖ} (f : U ⟶ V) (x) (y) :
@@ -111,8 +110,8 @@ private lemma basisBinaryExtension_restrict {X : Scheme.{u}} (M N P : X.Modules)
 of sections over every open. -/
 private abbrev bilinearPairing {X : Scheme.{u}} (M N P : X.Modules)
     (b : ∀ U : X.affineOpens,
-      M.val.obj (op U.val) →+ N.val.obj (op U.val) →+ P.val.obj (op U.val))
-    (hb : ∀ (U V : X.affineOpens) (h : V.val ≤ U.val) (x) (y),
+      M.val.obj (op U.1) →+ N.val.obj (op U.1) →+ P.val.obj (op U.1))
+    (hb : ∀ (U V : X.affineOpens) (h : V.1 ≤ U.1) (x) (y),
       P.val.map (homOfLE h).op (b U x y) =
         b V (M.val.map (homOfLE h).op x) (N.val.map (homOfLE h).op y)) :
     sectionPairs M N ⟶ P.presheaf ⋙ forget AddCommGrpCat :=
@@ -121,8 +120,8 @@ private abbrev bilinearPairing {X : Scheme.{u}} (M N P : X.Modules)
 /-- The value of the glued pairing on a pair of sections, read as a section of `P`. -/
 private abbrev bilinearPairingVal {X : Scheme.{u}} (M N P : X.Modules)
     (b : ∀ U : X.affineOpens,
-      M.val.obj (op U.val) →+ N.val.obj (op U.val) →+ P.val.obj (op U.val))
-    (hb : ∀ (U V : X.affineOpens) (h : V.val ≤ U.val) (x) (y),
+      M.val.obj (op U.1) →+ N.val.obj (op U.1) →+ P.val.obj (op U.1))
+    (hb : ∀ (U V : X.affineOpens) (h : V.1 ≤ U.1) (x) (y),
       P.val.map (homOfLE h).op (b U x y) =
         b V (M.val.map (homOfLE h).op x) (N.val.map (homOfLE h).op y))
     (U : X.Opensᵒᵖ) (x : M.val.obj U) (y : N.val.obj U) : P.val.obj U :=
@@ -130,8 +129,8 @@ private abbrev bilinearPairingVal {X : Scheme.{u}} (M N P : X.Modules)
 
 private lemma bilinearPairingVal_restrict {X : Scheme.{u}} (M N P : X.Modules)
     (b : ∀ U : X.affineOpens,
-      M.val.obj (op U.val) →+ N.val.obj (op U.val) →+ P.val.obj (op U.val))
-    (hb : ∀ (U V : X.affineOpens) (h : V.val ≤ U.val) (x) (y),
+      M.val.obj (op U.1) →+ N.val.obj (op U.1) →+ P.val.obj (op U.1))
+    (hb : ∀ (U V : X.affineOpens) (h : V.1 ≤ U.1) (x) (y),
       P.val.map (homOfLE h).op (b U x y) =
         b V (M.val.map (homOfLE h).op x) (N.val.map (homOfLE h).op y))
     {U V : X.Opensᵒᵖ} (f : U ⟶ V) (x) (y) :
@@ -141,22 +140,22 @@ private lemma bilinearPairingVal_restrict {X : Scheme.{u}} (M N P : X.Modules)
 
 private lemma bilinearPairingVal_affine {X : Scheme.{u}} (M N P : X.Modules)
     (b : ∀ U : X.affineOpens,
-      M.val.obj (op U.val) →+ N.val.obj (op U.val) →+ P.val.obj (op U.val))
-    (hb : ∀ (U V : X.affineOpens) (h : V.val ≤ U.val) (x) (y),
+      M.val.obj (op U.1) →+ N.val.obj (op U.1) →+ P.val.obj (op U.1))
+    (hb : ∀ (U V : X.affineOpens) (h : V.1 ≤ U.1) (x) (y),
       P.val.map (homOfLE h).op (b U x y) =
         b V (M.val.map (homOfLE h).op x) (N.val.map (homOfLE h).op y))
     (U : X.affineOpens) (x) (y) :
-    bilinearPairingVal M N P b hb (op U.val) x y = b U x y :=
+    bilinearPairingVal M N P b hb (op U.1) x y = b U x y :=
   basisBinaryExtension_affine M N P _ hb U x y
 
 /-- The glued pairing, restricted to an affine open, is the pairing there. -/
 private lemma bilinearPairingVal_map_affine {X : Scheme.{u}} (M N P : X.Modules)
     (b : ∀ U : X.affineOpens,
-      M.val.obj (op U.val) →+ N.val.obj (op U.val) →+ P.val.obj (op U.val))
-    (hb : ∀ (U V : X.affineOpens) (h : V.val ≤ U.val) (x) (y),
+      M.val.obj (op U.1) →+ N.val.obj (op U.1) →+ P.val.obj (op U.1))
+    (hb : ∀ (U V : X.affineOpens) (h : V.1 ≤ U.1) (x) (y),
       P.val.map (homOfLE h).op (b U x y) =
         b V (M.val.map (homOfLE h).op x) (N.val.map (homOfLE h).op y))
-    {U : X.Opensᵒᵖ} (V : X.affineOpens) (h : V.val ≤ U.unop) (x) (y) :
+    {U : X.Opensᵒᵖ} (V : X.affineOpens) (h : V.1 ≤ U.unop) (x) (y) :
     P.val.map (homOfLE h).op (bilinearPairingVal M N P b hb U x y) =
       b V (M.val.map (homOfLE h).op x) (N.val.map (homOfLE h).op y) :=
   (bilinearPairingVal_restrict M N P b hb (homOfLE h).op x y).trans
@@ -165,8 +164,8 @@ private lemma bilinearPairingVal_map_affine {X : Scheme.{u}} (M N P : X.Modules)
 /-- The glued pairing is additive in its second variable. -/
 private lemma bilinearPairingVal_add_right {X : Scheme.{u}} (M N P : X.Modules)
     (b : ∀ U : X.affineOpens,
-      M.val.obj (op U.val) →+ N.val.obj (op U.val) →+ P.val.obj (op U.val))
-    (hb : ∀ (U V : X.affineOpens) (h : V.val ≤ U.val) (x) (y),
+      M.val.obj (op U.1) →+ N.val.obj (op U.1) →+ P.val.obj (op U.1))
+    (hb : ∀ (U V : X.affineOpens) (h : V.1 ≤ U.1) (x) (y),
       P.val.map (homOfLE h).op (b U x y) =
         b V (M.val.map (homOfLE h).op x) (N.val.map (homOfLE h).op y))
     (U : X.Opensᵒᵖ) (x : M.val.obj U) (y z : N.val.obj U) :
@@ -181,8 +180,8 @@ private lemma bilinearPairingVal_add_right {X : Scheme.{u}} (M N P : X.Modules)
 /-- The glued pairing is additive in its first variable. -/
 private lemma bilinearPairingVal_add_left {X : Scheme.{u}} (M N P : X.Modules)
     (b : ∀ U : X.affineOpens,
-      M.val.obj (op U.val) →+ N.val.obj (op U.val) →+ P.val.obj (op U.val))
-    (hb : ∀ (U V : X.affineOpens) (h : V.val ≤ U.val) (x) (y),
+      M.val.obj (op U.1) →+ N.val.obj (op U.1) →+ P.val.obj (op U.1))
+    (hb : ∀ (U V : X.affineOpens) (h : V.1 ≤ U.1) (x) (y),
       P.val.map (homOfLE h).op (b U x y) =
         b V (M.val.map (homOfLE h).op x) (N.val.map (homOfLE h).op y))
     (U : X.Opensᵒᵖ) (x z : M.val.obj U) (y : N.val.obj U) :
@@ -197,11 +196,11 @@ private lemma bilinearPairingVal_add_left {X : Scheme.{u}} (M N P : X.Modules)
 /-- The glued pairing is linear in its first variable. -/
 private lemma bilinearPairingVal_smul_left {X : Scheme.{u}} (M N P : X.Modules)
     (b : ∀ U : X.affineOpens,
-      M.val.obj (op U.val) →+ N.val.obj (op U.val) →+ P.val.obj (op U.val))
-    (hb : ∀ (U V : X.affineOpens) (h : V.val ≤ U.val) (x) (y),
+      M.val.obj (op U.1) →+ N.val.obj (op U.1) →+ P.val.obj (op U.1))
+    (hb : ∀ (U V : X.affineOpens) (h : V.1 ≤ U.1) (x) (y),
       P.val.map (homOfLE h).op (b U x y) =
         b V (M.val.map (homOfLE h).op x) (N.val.map (homOfLE h).op y))
-    (hl : ∀ (U : X.affineOpens) (r : Γ(X, U.val)) (x) (y), b U (r • x) y = r • b U x y)
+    (hl : ∀ (U : X.affineOpens) (r : Γ(X, U.1)) (x) (y), b U (r • x) y = r • b U x y)
     (U : X.Opensᵒᵖ) (r : X.ringCatSheaf.obj.obj U) (x : M.val.obj U) (y : N.val.obj U) :
     bilinearPairingVal M N P b hb U (r • x) y =
       r • bilinearPairingVal M N P b hb U x y := by
@@ -214,11 +213,11 @@ private lemma bilinearPairingVal_smul_left {X : Scheme.{u}} (M N P : X.Modules)
 /-- The glued pairing is linear in its second variable. -/
 private lemma bilinearPairingVal_smul_right {X : Scheme.{u}} (M N P : X.Modules)
     (b : ∀ U : X.affineOpens,
-      M.val.obj (op U.val) →+ N.val.obj (op U.val) →+ P.val.obj (op U.val))
-    (hb : ∀ (U V : X.affineOpens) (h : V.val ≤ U.val) (x) (y),
+      M.val.obj (op U.1) →+ N.val.obj (op U.1) →+ P.val.obj (op U.1))
+    (hb : ∀ (U V : X.affineOpens) (h : V.1 ≤ U.1) (x) (y),
       P.val.map (homOfLE h).op (b U x y) =
         b V (M.val.map (homOfLE h).op x) (N.val.map (homOfLE h).op y))
-    (hr : ∀ (U : X.affineOpens) (r : Γ(X, U.val)) (x) (y), b U x (r • y) = r • b U x y)
+    (hr : ∀ (U : X.affineOpens) (r : Γ(X, U.1)) (x) (y), b U x (r • y) = r • b U x y)
     (U : X.Opensᵒᵖ) (r : X.ringCatSheaf.obj.obj U) (x : M.val.obj U) (y : N.val.obj U) :
     bilinearPairingVal M N P b hb U x (r • y) =
       r • bilinearPairingVal M N P b hb U x y := by
@@ -232,12 +231,12 @@ private lemma bilinearPairingVal_smul_right {X : Scheme.{u}} (M N P : X.Modules)
 extends to a bilinear map of sheaves of modules. -/
 private def extendBilinear {X : Scheme.{u}} (M N P : X.Modules)
     (b : ∀ U : X.affineOpens,
-      M.val.obj (op U.val) →+ N.val.obj (op U.val) →+ P.val.obj (op U.val))
-    (hb : ∀ (U V : X.affineOpens) (h : V.val ≤ U.val) (x) (y),
+      M.val.obj (op U.1) →+ N.val.obj (op U.1) →+ P.val.obj (op U.1))
+    (hb : ∀ (U V : X.affineOpens) (h : V.1 ≤ U.1) (x) (y),
       P.val.map (homOfLE h).op (b U x y) =
         b V (M.val.map (homOfLE h).op x) (N.val.map (homOfLE h).op y))
-    (hl : ∀ (U : X.affineOpens) (r : Γ(X, U.val)) (x) (y), b U (r • x) y = r • b U x y)
-    (hr : ∀ (U : X.affineOpens) (r : Γ(X, U.val)) (x) (y), b U x (r • y) = r • b U x y) :
+    (hl : ∀ (U : X.affineOpens) (r : Γ(X, U.1)) (x) (y), b U (r • x) y = r • b U x y)
+    (hr : ∀ (U : X.affineOpens) (r : Γ(X, U.1)) (x) (y), b U x (r • y) = r • b U x y) :
     SheafOfModules.BilinearMap M N P where
   app U := AddMonoidHom.mk'
     (fun x => AddMonoidHom.mk' (fun y => bilinearPairingVal M N P b hb U x y)
@@ -250,14 +249,14 @@ private def extendBilinear {X : Scheme.{u}} (M N P : X.Modules)
 
 private lemma extendBilinear_affine {X : Scheme.{u}} (M N P : X.Modules)
     (b : ∀ U : X.affineOpens,
-      M.val.obj (op U.val) →+ N.val.obj (op U.val) →+ P.val.obj (op U.val))
-    (hb : ∀ (U V : X.affineOpens) (h : V.val ≤ U.val) (x) (y),
+      M.val.obj (op U.1) →+ N.val.obj (op U.1) →+ P.val.obj (op U.1))
+    (hb : ∀ (U V : X.affineOpens) (h : V.1 ≤ U.1) (x) (y),
       P.val.map (homOfLE h).op (b U x y) =
         b V (M.val.map (homOfLE h).op x) (N.val.map (homOfLE h).op y))
-    (hl : ∀ (U : X.affineOpens) (r : Γ(X, U.val)) (x) (y), b U (r • x) y = r • b U x y)
-    (hr : ∀ (U : X.affineOpens) (r : Γ(X, U.val)) (x) (y), b U x (r • y) = r • b U x y)
+    (hl : ∀ (U : X.affineOpens) (r : Γ(X, U.1)) (x) (y), b U (r • x) y = r • b U x y)
+    (hr : ∀ (U : X.affineOpens) (r : Γ(X, U.1)) (x) (y), b U x (r • y) = r • b U x y)
     (U : X.affineOpens) (x) (y) :
-    (extendBilinear M N P b hb hl hr).app (op U.val) x y = b U x y :=
+    (extendBilinear M N P b hb hl hr).app (op U.1) x y = b U x y :=
   bilinearPairingVal_affine M N P b hb U x y
 
 end BasisExtension
@@ -288,7 +287,7 @@ private def natTransitionBilinear {X : Scheme.{u}} [IsNoetherian X]
 private lemma natTransitionBilinear_affine {X : Scheme.{u}} [IsNoetherian X]
     (I : X.IdealSheafData) (F : CoherentAdicSystems I) (n m : ℕ)
     (U : X.affineOpens) (x) (a) :
-    (natTransitionBilinear I F n m).app (op U.val) x a =
+    (natTransitionBilinear I F n m).app (op U.1) x a =
       affineOpenTransitionAction I F U n m x a :=
   extendBilinear_affine _ _ _ _ _ _ _ U x a
 
@@ -296,13 +295,13 @@ private lemma natTransitionBilinear_affine {X : Scheme.{u}} [IsNoetherian X]
 is associative. -/
 private lemma natTransitionBilinear_assoc {X : Scheme.{u}} [IsNoetherian X]
     (I : X.IdealSheafData) (F : CoherentAdicSystems I) (n i j : ℕ) (V : X.affineOpens)
-    (x : (transitionKernelPiece F (n : ℤ)).val.obj (op V.val))
-    (a : ((conormalPushforward I).piece (i : ℤ)).val.obj (op V.val))
-    (b : ((conormalPushforward I).piece (j : ℤ)).val.obj (op V.val)) :
-    HEq ((natTransitionBilinear I F (n + i) j).app (op V.val)
-        ((natTransitionBilinear I F n i).app (op V.val) x a) b)
-      ((natTransitionBilinear I F n (i + j)).app (op V.val) x
-        (((conormalPushforward I).mul (i : ℤ) (j : ℤ)).app (op V.val) a b)) := by
+    (x : (transitionKernelPiece F (n : ℤ)).val.obj (op V.1))
+    (a : ((conormalPushforward I).piece (i : ℤ)).val.obj (op V.1))
+    (b : ((conormalPushforward I).piece (j : ℤ)).val.obj (op V.1)) :
+    HEq ((natTransitionBilinear I F (n + i) j).app (op V.1)
+        ((natTransitionBilinear I F n i).app (op V.1) x a) b)
+      ((natTransitionBilinear I F n (i + j)).app (op V.1) x
+        (((conormalPushforward I).mul (i : ℤ) (j : ℤ)).app (op V.1) a b)) := by
   rw [natTransitionBilinear_affine, natTransitionBilinear_affine,
     natTransitionBilinear_affine]
   exact affineOpenTransitionAction_assoc I F V n i j x a b
@@ -311,9 +310,9 @@ private lemma natTransitionBilinear_assoc {X : Scheme.{u}} [IsNoetherian X]
 transition kernels. -/
 private lemma natTransitionBilinear_one {X : Scheme.{u}} [IsNoetherian X]
     (I : X.IdealSheafData) (F : CoherentAdicSystems I) (n : ℕ) (V : X.affineOpens)
-    (x : (transitionKernelPiece F (n : ℤ)).val.obj (op V.val)) :
-    HEq ((natTransitionBilinear I F n 0).app (op V.val) x
-      ((conormalPushforward I).one.eval (op V.val))) x := by
+    (x : (transitionKernelPiece F (n : ℤ)).val.obj (op V.1)) :
+    HEq ((natTransitionBilinear I F n 0).app (op V.1) x
+      ((conormalPushforward I).one.eval (op V.1))) x := by
   rw [natTransitionBilinear_affine, affineOpenTransitionAction_one]
 
 private def transitionBilinear {X : Scheme.{u}} [IsNoetherian X]
@@ -344,7 +343,7 @@ private lemma graded_zero_heq {X : Scheme.{u}} (M : ℤ → X.Modules) {n m : �
 
 private lemma sections_heq_affine {X : Scheme.{u}} (M : ℤ → X.Modules) {n m : ℤ}
     (hnm : n = m) (U : X.Opens) (s : (M n).val.obj (op U)) (t : (M m).val.obj (op U))
-    (h : ∀ (V : X.affineOpens) (hVU : V.val ≤ U),
+    (h : ∀ (V : X.affineOpens) (hVU : V.1 ≤ U),
       HEq ((M n).val.map (homOfLE hVU).op s) ((M m).val.map (homOfLE hVU).op t)) :
     HEq s t := by
   subst m
@@ -383,7 +382,7 @@ private lemma transitionAction_assoc {X : Scheme.{u}} [IsNoetherian X]
           (((conormalPushforward I).mul i j).app U a b))) := by
     have hmul : ((conormalPushforward I).piece ((i + j : ℕ) : ℤ)).val.map (homOfLE h).op
           (((conormalPushforward I).mul (i : ℤ) (j : ℤ)).app U a b) =
-        ((conormalPushforward I).mul (i : ℤ) (j : ℤ)).app (op V.val)
+        ((conormalPushforward I).mul (i : ℤ) (j : ℤ)).app (op V.1)
           (((conormalPushforward I).piece (i : ℤ)).val.map (homOfLE h).op a)
           (((conormalPushforward I).piece (j : ℤ)).val.map (homOfLE h).op b) :=
       ((conormalPushforward I).mul i j).naturality (homOfLE h).op a b
@@ -410,7 +409,7 @@ private lemma transitionAction_one {X : Scheme.{u}} [IsNoetherian X]
       ((transitionKernelPiece F (n : ℤ)).val.map (homOfLE h).op x) := by
     have hone : ((conormalPushforward I).piece ((0 : ℕ) : ℤ)).val.map (homOfLE h).op
           ((conormalPushforward I).one.eval U) =
-        (conormalPushforward I).one.eval (op V.val) :=
+        (conormalPushforward I).one.eval (op V.1) :=
       (conormalPushforward I).one.property (homOfLE h).op
     rw [(natTransitionBilinear I F n 0).naturality, hone]
     exact natTransitionBilinear_one I F n V _
@@ -433,10 +432,10 @@ private lemma transitionGradedModule_affineAction {X : Scheme.{u}} [IsNoetherian
     (I : X.IdealSheafData) (F : CoherentAdicSystems I) (n m : ℕ)
     (U : X.affineOpens) (x) (a) :
     HEq (affineOpenTransitionSectionsEquiv I F U (n + m)
-      ((transitionGradedModule I F).smul n m (op U.val) x a))
+      ((transitionGradedModule I F).smul n m (op U.1) x a))
       (AssociatedGraded.homogeneousSMul (I.ideal U)
         (conormalPieceAddEquiv I U m a) (affineOpenTransitionSectionsEquiv I F U n x)) := by
-  have h1 : (transitionGradedModule I F).smul (n : ℤ) (m : ℤ) (op U.val) x a =
+  have h1 : (transitionGradedModule I F).smul (n : ℤ) (m : ℤ) (op U.1) x a =
       affineOpenTransitionAction I F U n m x a :=
     natTransitionBilinear_affine I F n m U x a
   rw [h1]
@@ -470,18 +469,18 @@ private lemma affine_limit_finite_generators {X : Scheme.{u}} [IsAffine X]
 
 private lemma affineOpen_limit_finite_generators {X : Scheme.{u}} [IsNoetherian X]
     (I : X.IdealSheafData) (F : CoherentAdicSystems I) (U : X.affineOpens) :
-    ∃ G : Finset (sectionsLimit F U.val), ∀ n : ℕ,
+    ∃ G : Finset (sectionsLimit F U.1), ∀ n : ℕ,
       AddSubgroup.closure
-        {x : AssociatedGraded.piece (M := sectionsLimit F U.val) (I.ideal U) n |
-          ∃ s ∈ G, ∃ a : AssociatedGraded.power (M := Γ(X, U.val)) (I.ideal U) n,
+        {x : AssociatedGraded.piece (M := sectionsLimit F U.1) (I.ideal U) n |
+          ∃ s ∈ G, ∃ a : AssociatedGraded.power (M := Γ(X, U.1)) (I.ideal U) n,
             x = gradedScale (I.ideal U) n a s} = ⊤ := by
-  let _ : IsAffine U.val.toScheme := U.property
-  let _ : IsNoetherianRing Γ(U.val.toScheme, ⊤) :=
+  let _ : IsAffine U.1.toScheme := U.2
+  let _ : IsNoetherianRing Γ(U.1.toScheme, ⊤) :=
     IsLocallyNoetherian.component_noetherian ⟨⊤, isAffineOpen_top _⟩
-  exact finite_generators_transport U.val.topIso.commRingCatIsoToRingEquiv
-    ((I.comap U.val.ι).ideal ⟨⊤, isAffineOpen_top U.val⟩) (I.ideal U)
+  exact finite_generators_transport U.1.topIso.commRingCatIsoToRingEquiv
+    ((I.comap U.1.ι).ideal ⟨⊤, isAffineOpen_top U.1⟩) (I.ideal U)
     (ideal_map_affineOpen I U) (affineOpenLimitSemilinearEquiv I F U)
-    (affine_limit_finite_generators (I.comap U.val.ι) (restrictSystem I F U.val))
+    (affine_limit_finite_generators (I.comap U.1.ι) (restrictSystem I F U.1))
 
 private lemma equiv_symm_heq {ι : Type*} {A B : ι → Type*}
     (e : ∀ i, A i ≃ B i) {i j : ι} (h : i = j) (x : A i) (y : B j)
@@ -502,15 +501,15 @@ public def IsFiniteTypeOnAffine {X : Scheme.{u}}
     {A : SheafOfModules.GradedAlgebra.{u, u} X.ringCatSheaf}
     (M : SheafOfModules.GradedModule A) : Prop :=
   ∀ U : X.affineOpens,
-    ∃ generators : Finset (Σ n : ℤ, (M.piece n).val.obj (op U.val)),
+    ∃ generators : Finset (Σ n : ℤ, (M.piece n).val.obj (op U.1)),
       ∀ n : ℤ,
         AddSubgroup.closure
-          { t : (M.piece n).val.obj (op U.val) |
-            ∃ s : Σ d : ℤ, (M.piece d).val.obj (op U.val),
+          { t : (M.piece n).val.obj (op U.1) |
+            ∃ s : Σ d : ℤ, (M.piece d).val.obj (op U.1),
               s ∈ generators ∧
-                ∃ (m : ℤ) (a : (A.piece m).val.obj (op U.val))
+                ∃ (m : ℤ) (a : (A.piece m).val.obj (op U.1))
                   (h : s.1 + m = n),
-                  t = h ▸ M.smul s.1 m (op U.val) s.2 a } = ⊤
+                  t = h ▸ M.smul s.1 m (op U.1) s.2 a } = ⊤
 
 /-- The associated graded algebra of an ideal sheaf, with the affine identifications of its
 homogeneous pieces.  The identifications specify the ordinary associated graded algebra,
@@ -522,42 +521,42 @@ public structure AssociatedGradedAlgebraData {X : Scheme.{u}} (I : X.IdealSheafD
   algebra : SheafOfModules.GradedAlgebra.{u, u} X.ringCatSheaf
   /-- Each homogeneous piece of the algebra is `I ⁿ / I ⁿ⁺¹` on an affine open. -/
   algebraPiece (n : ℕ) (U : X.affineOpens) :
-    (algebra.piece (n : ℤ)).val.obj (op U.val) ≃+
-      AssociatedGraded.piece (M := Γ(X, U.val)) (I.ideal U) n
+    (algebra.piece (n : ℤ)).val.obj (op U.1) ≃+
+      AssociatedGraded.piece (M := Γ(X, U.1)) (I.ideal U) n
   /-- That identification is linear over the sections of the structure sheaf. -/
   algebraPiece_smul (n : ℕ) (U : X.affineOpens)
-      (r : X.ringCatSheaf.obj.obj (op U.val))
-      (a : (algebra.piece (n : ℤ)).val.obj (op U.val)) :
-    algebraPiece n U (r • a) = (show Γ(X, U.val) from r) • algebraPiece n U a
+      (r : X.ringCatSheaf.obj.obj (op U.1))
+      (a : (algebra.piece (n : ℤ)).val.obj (op U.1)) :
+    algebraPiece n U (r • a) = (show Γ(X, U.1) from r) • algebraPiece n U a
   /-- It carries the graded multiplication to the associated graded multiplication. -/
   algebraMul (n m : ℕ) (U : X.affineOpens)
-      (a : (algebra.piece (n : ℤ)).val.obj (op U.val))
-      (b : (algebra.piece (m : ℤ)).val.obj (op U.val)) :
+      (a : (algebra.piece (n : ℤ)).val.obj (op U.1))
+      (b : (algebra.piece (m : ℤ)).val.obj (op U.1)) :
     HEq (algebraPiece (n + m) U
-      ((algebra.mul (n : ℤ) (m : ℤ)).app (op U.val) a b))
+      ((algebra.mul (n : ℤ) (m : ℤ)).app (op U.1) a b))
       (AssociatedGraded.homogeneousSMul (I.ideal U)
         (algebraPiece n U a) (algebraPiece m U b))
   /-- Restriction of an element of `I ⁿ` to a smaller affine open stays in `I ⁿ`. -/
   algebraRestrictionPower (n : ℕ) (U V : X.affineOpens)
-      (h : V.val ≤ U.val) (a : AssociatedGraded.power (M := Γ(X, U.val)) (I.ideal U) n) :
-    X.presheaf.map (homOfLE h).op (a : Γ(X, U.val)) ∈
-      AssociatedGraded.power (M := Γ(X, V.val)) (I.ideal V) n
+      (h : V.1 ≤ U.1) (a : AssociatedGraded.power (M := Γ(X, U.1)) (I.ideal U) n) :
+    X.presheaf.map (homOfLE h).op (a : Γ(X, U.1)) ∈
+      AssociatedGraded.power (M := Γ(X, V.1)) (I.ideal V) n
   /-- The induced restriction on associated graded pieces. -/
   algebraRestriction (n : ℕ) (U V : X.affineOpens)
-      (h : V.val ≤ U.val) :
-    AssociatedGraded.piece (M := Γ(X, U.val)) (I.ideal U) n →+
-      AssociatedGraded.piece (M := Γ(X, V.val)) (I.ideal V) n
+      (h : V.1 ≤ U.1) :
+    AssociatedGraded.piece (M := Γ(X, U.1)) (I.ideal U) n →+
+      AssociatedGraded.piece (M := Γ(X, V.1)) (I.ideal V) n
   /-- It is computed on classes by restricting representatives. -/
   algebraRestriction_mk (n : ℕ) (U V : X.affineOpens)
-      (h : V.val ≤ U.val)
-      (a : AssociatedGraded.power (M := Γ(X, U.val)) (I.ideal U) n) :
+      (h : V.1 ≤ U.1)
+      (a : AssociatedGraded.power (M := Γ(X, U.1)) (I.ideal U) n) :
     algebraRestriction n U V h (AssociatedGraded.mk (I.ideal U) n a) =
       AssociatedGraded.mk (I.ideal V) n
-        ⟨X.presheaf.map (homOfLE h).op (a : Γ(X, U.val)),
+        ⟨X.presheaf.map (homOfLE h).op (a : Γ(X, U.1)),
           algebraRestrictionPower n U V h a⟩
   /-- The affine identifications commute with restriction. -/
   algebraPiece_naturality (n : ℕ) (U V : X.affineOpens)
-      (h : V.val ≤ U.val) (a : (algebra.piece (n : ℤ)).val.obj (op U.val)) :
+      (h : V.1 ≤ U.1) (a : (algebra.piece (n : ℤ)).val.obj (op U.1)) :
     algebraPiece n V ((algebra.piece (n : ℤ)).val.map (homOfLE h).op a) =
       algebraRestriction n U V h (algebraPiece n U a)
   /-- The algebra is concentrated in nonnegative degrees. -/
@@ -580,30 +579,30 @@ public structure AssociatedGradedData {X : Scheme.{u}}
   /-- On an affine open the module piece is the associated graded piece of the inverse limit
   of sections. -/
   moduleAffinePiece (n : ℕ) (U : X.affineOpens) :
-    (module.piece (n : ℤ)).val.obj (op U.val) ≃+
-      AssociatedGraded.piece (M := sectionsLimit F U.val) (I.ideal U) n
+    (module.piece (n : ℤ)).val.obj (op U.1) ≃+
+      AssociatedGraded.piece (M := sectionsLimit F U.1) (I.ideal U) n
   /-- In degree zero that identification is the projection out of the inverse limit. -/
   moduleAffineZero (U : X.affineOpens)
-      (a : AssociatedGraded.power (M := sectionsLimit F U.val) (I.ideal U) 0)
-      (x : (module.piece 0).val.obj (op U.val))
+      (a : AssociatedGraded.power (M := sectionsLimit F U.1) (I.ideal U) 0)
+      (x : (module.piece 0).val.obj (op U.1))
       (h : moduleAffinePiece 0 U x = AssociatedGraded.mk (I.ideal U) 0 a) :
-    (modulePieceZero.hom.val.app (op U.val)) x =
-      (sectionsProjection F U.val 0).hom a.val
+    (modulePieceZero.hom.val.app (op U.1)) x =
+      (sectionsProjection F U.1 0).hom a.1
   /-- In positive degrees it is the projection out of the inverse limit, read in the kernel. -/
   moduleAffineSucc (n : ℕ) (U : X.affineOpens)
-      (a : AssociatedGraded.power (M := sectionsLimit F U.val) (I.ideal U) (n + 1))
-      (x : (module.piece ((n + 1 : ℕ) : ℤ)).val.obj (op U.val))
+      (a : AssociatedGraded.power (M := sectionsLimit F U.1) (I.ideal U) (n + 1))
+      (x : (module.piece ((n + 1 : ℕ) : ℤ)).val.obj (op U.1))
       (h : moduleAffinePiece (n + 1) U x =
         AssociatedGraded.mk (I.ideal U) (n + 1) a) :
-    ((kernel.ι (F.obj.map (homOfLE (Nat.le_succ n)).op)).val.app (op U.val))
-      ((modulePieceSucc n).hom.val.app (op U.val) x) =
-        (sectionsProjection F U.val (n + 1)).hom a.val
+    ((kernel.ι (F.obj.map (homOfLE (Nat.le_succ n)).op)).val.app (op U.1))
+      ((modulePieceSucc n).hom.val.app (op U.1) x) =
+        (sectionsProjection F U.1 (n + 1)).hom a.1
   /-- The action is the associated graded action of the inverse limit. -/
   moduleAffineAction (n m : ℕ) (U : X.affineOpens)
-      (x : (module.piece (n : ℤ)).val.obj (op U.val))
-      (a : (algebra.piece (m : ℤ)).val.obj (op U.val)) :
+      (x : (module.piece (n : ℤ)).val.obj (op U.1))
+      (a : (algebra.piece (m : ℤ)).val.obj (op U.1)) :
     HEq (moduleAffinePiece (n + m) U
-      (module.smul (n : ℤ) (m : ℤ) (op U.val) x a))
+      (module.smul (n : ℤ) (m : ℤ) (op U.1) x a))
       (AssociatedGraded.homogeneousSMul (I.ideal U)
         (algebraPiece m U a) (moduleAffinePiece n U x))
   /-- The module is concentrated in nonnegative degrees. -/
@@ -619,8 +618,8 @@ private lemma transitionGradedModule_finiteType {X : Scheme.{u}} [IsNoetherian X
   classical
   intro U
   obtain ⟨G, hG⟩ := affineOpen_limit_finite_generators I F U
-  let g (s : sectionsLimit F U.val) :
-      Σ n : ℤ, ((transitionGradedModule I F).piece n).val.obj (op U.val) :=
+  let g (s : sectionsLimit F U.1) :
+      Σ n : ℤ, ((transitionGradedModule I F).piece n).val.obj (op U.1) :=
     ⟨0, transitionMk I F U 0 (associatedGradedDegreeZero (I.ideal U) s)⟩
   refine ⟨G.image g, fun n => ?_⟩
   by_cases hn : n < 0
@@ -629,15 +628,15 @@ private lemma transitionGradedModule_finiteType {X : Scheme.{u}} [IsNoetherian X
     exact AddSubgroup.zero_mem _
   lift n to ℕ using le_of_not_gt hn
   let H := AddSubgroup.closure
-    { t : ((transitionGradedModule I F).piece (n : ℤ)).val.obj (op U.val) |
-      ∃ s : Σ d : ℤ, ((transitionGradedModule I F).piece d).val.obj (op U.val),
-        s ∈ G.image g ∧ ∃ (m : ℤ) (a : ((conormalPushforward I).piece m).val.obj (op U.val))
+    { t : ((transitionGradedModule I F).piece (n : ℤ)).val.obj (op U.1) |
+      ∃ s : Σ d : ℤ, ((transitionGradedModule I F).piece d).val.obj (op U.1),
+        s ∈ G.image g ∧ ∃ (m : ℤ) (a : ((conormalPushforward I).piece m).val.obj (op U.1))
           (h : s.1 + m = (n : ℤ)),
-          t = h ▸ (transitionGradedModule I F).smul s.1 m (op U.val) s.2 a }
+          t = h ▸ (transitionGradedModule I F).smul s.1 m (op U.1) s.2 a }
   let e := (affineOpenTransitionSectionsEquiv I F U n).symm
   have hle : AddSubgroup.closure
-        {x : AssociatedGraded.piece (M := sectionsLimit F U.val) (I.ideal U) n |
-          ∃ s ∈ G, ∃ a : AssociatedGraded.power (M := Γ(X, U.val)) (I.ideal U) n,
+        {x : AssociatedGraded.piece (M := sectionsLimit F U.1) (I.ideal U) n |
+          ∃ s ∈ G, ∃ a : AssociatedGraded.power (M := Γ(X, U.1)) (I.ideal U) n,
             x = gradedScale (I.ideal U) n a s} ≤
       H.comap e.toAddMonoidHom := by
     apply (AddSubgroup.closure_le _).mpr
@@ -652,7 +651,7 @@ private lemma transitionGradedModule_finiteType {X : Scheme.{u}} [IsNoetherian X
       (affineOpenTransitionSectionsEquiv I F U 0).apply_symm_apply _
     rw [hm, conormalPieceAddEquiv_localMap] at hh
     have hh' : HEq ((affineOpenTransitionSectionsEquiv I F U (0 + n))
-        ((transitionGradedModule I F).smul 0 (n : ℤ) (op U.val) (g s).2
+        ((transitionGradedModule I F).smul 0 (n : ℤ) (op U.1) (g s).2
           (conormalLocalMap I U n a)))
         (gradedScale (I.ideal U) n a s) :=
       hh.trans (homogeneousSMul_degreeZero_heq (I.ideal U) n a s)

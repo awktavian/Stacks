@@ -164,8 +164,8 @@ theorem hasSmallNoetherianApproximation_of_isElementaryDistinguishedSquare
   let I' := {i : A.I // i₀ ≤ i}
   have _ : Nonempty I' := ⟨⟨i₀, le_rfl⟩⟩
   have _ : IsDirected I' (· ≤ ·) := ⟨fun a b => by
-    obtain ⟨c, hac, hbc⟩ := directed_of (· ≤ ·) a.val b.val
-    exact ⟨⟨c, a.property.trans hac⟩, hac, hbc⟩⟩
+    obtain ⟨c, hac, hbc⟩ := directed_of (· ≤ ·) a.1 b.1
+    exact ⟨⟨c, a.2.trans hac⟩, hac, hbc⟩⟩
   let D' : I'ᵒᵈ ⥤ Scheme.{u} := (orderDualEquivalence I').functor ⋙ Ws ⋙ T
   have _ : ∀ {i j : I'ᵒᵈ} (v : i ⟶ j), _root_.AlgebraicGeometry.IsAffineHom (D'.map v) :=
     fun v => hWsaff _
@@ -184,7 +184,7 @@ theorem hasSmallNoetherianApproximation_of_isElementaryDistinguishedSquare
   let p : (Functor.const I'ᵒᵈ).obj (Uo : Scheme.{u}) ⟶ D' :=
     (Functor.const I'ᵒᵈ).map isoUo.inv ≫ c₁.π
   have hp : IsLimit (Cone.mk (Uo : Scheme.{u}) p) :=
-    hc₁.ofIsoLimit (Cone.ext isoUo (fun j => by simp [p]))
+    hc₁.ofIsoLimit (Cones.ext isoUo (fun j => by simp [p]))
   -- Stacks 07RN, with a bounded index set
   obtain ⟨Q, -, hQcard⟩ := exists_finiteTypeApproximation_card_le D' (T.obj V) Uo p hp
   let J := Q.indexType
@@ -227,7 +227,7 @@ theorem hasSmallNoetherianApproximation_of_isElementaryDistinguishedSquare
       incl := incl
       etale := fun j => hws _
       isOpenImmersion := fun j => by
-        change AlgebraicGeometry.IsOpenImmersion (T.map (inclApp j))
+        show AlgebraicGeometry.IsOpenImmersion (T.map (inclApp j))
         have h₁ : AlgebraicGeometry.IsOpenImmersion (Q.comparison.inv.app (dJ.obj j)) :=
           AlgebraicGeometry.IsOpenImmersion.of_isIso _
         have h₂ := Q.inclusion_isOpenImmersion (dJ.obj j)
@@ -235,10 +235,10 @@ theorem hasSmallNoetherianApproximation_of_isElementaryDistinguishedSquare
         exact @AlgebraicGeometry.IsOpenImmersion.comp _ _ _ _ _ h₁ h₂
       isPullback_base := fun g => hwscart (e'.map g)
       isPullback_ambient := fun {a b} g => by
-        change IsPullback (T.map ((e' ⋙ Ws).map g)) (T.map (inclApp a)) (T.map (inclApp b))
+        show IsPullback (T.map ((e' ⋙ Ws).map g)) (T.map (inclApp a)) (T.map (inclApp b))
           (Q.ambient.map (dJ.map g))
         rw [hT_incl, hT_incl]
-        change IsPullback (D'.map (Q.index.monotone.dual.functor.map (dJ.map g)))
+        show IsPullback (D'.map (Q.index.monotone.dual.functor.map (dJ.map g)))
           (Q.comparison.inv.app (dJ.obj a) ≫ Q.inclusion.app (dJ.obj a))
           (Q.comparison.inv.app (dJ.obj b) ≫ Q.inclusion.app (dJ.obj b))
           (Q.ambient.map (dJ.map g))
@@ -251,7 +251,7 @@ theorem hasSmallNoetherianApproximation_of_isElementaryDistinguishedSquare
       isAffineHom_ambient := fun g => Q.transition_affine (dJ.map g) }
   -- the limit cones of `U`, `W` and `V`
   let πU : (Functor.const Jᵒᵖ).obj U.toFunctor ⟶ D.base :=
-    { app := fun j => A.π.app (op (Q.index j.unop).val)
+    { app := fun j => A.π.app (op (Q.index j.unop).1)
       naturality := fun a b g => A.π.naturality _ }
   let πW' : (Functor.const Jᵒᵖ).obj P ⟶ D.chart :=
     { app := fun j => πW.app (e'.obj j)
@@ -285,7 +285,7 @@ theorem hasSmallNoetherianApproximation_of_isElementaryDistinguishedSquare
             (Category.assoc _ _ _))).trans (isoUo.hom_inv_id_assoc _)
   have hιV (j : Jᵒᵖ) : ιinf ≫ πV.app j = πW'.app j ≫ incl.app j := T.map_injective (by
     rw [CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_comp]
-    change T.map ιinf ≫ T.map (πVApp j) = T.map (πW.app (e'.obj j)) ≫ T.map (inclApp j)
+    show T.map ιinf ≫ T.map (πVApp j) = T.map (πW.app (e'.obj j)) ≫ T.map (inclApp j)
     rw [hπV, hT_incl]
     exact hιV' j)
   have hWV (j : Jᵒᵖ) : IsPullback (T.map (πW'.app j)) (T.map ιinf) (T.map (incl.app j))
@@ -293,7 +293,7 @@ theorem hasSmallNoetherianApproximation_of_isElementaryDistinguishedSquare
     have hsq := isPullback_of_isLimit_of_cartesian Q.inclusion
       (fun g => Q.transition_isPullback g) Q.openCone_isLimit Q.ambientCone_isLimit Uo.ι
       (fun x => (Q.inclusion_compatibility x).symm) (dJ.obj j)
-    change IsPullback (T.map (πW.app (e'.obj j))) (T.map ιinf) (T.map (inclApp j))
+    show IsPullback (T.map (πW.app (e'.obj j))) (T.map ιinf) (T.map (inclApp j))
       (T.map (πVApp j))
     rw [hT_incl, hπV]
     have c1 : Q.openCone.app (dJ.obj j) ≫ Q.comparison.hom.app (dJ.obj j) =
@@ -309,7 +309,7 @@ theorem hasSmallNoetherianApproximation_of_isElementaryDistinguishedSquare
   have hVinf : IsLimit (yoneda.mapCone (Cone.mk V πV)) := by
     refine isLimitOfPreserves yoneda (isLimitOfIsLimitToScheme ?_)
     exact (Q.ambientCone_isLimit.whiskerEquivalence (orderDualEquivalence J).symm).ofIsoLimit
-      (Cone.ext (Iso.refl _) (fun j => (Category.id_comp _).trans (hπV j).symm))
+      (Cones.ext (Iso.refl _) (fun j => (Category.id_comp _).trans (hπV j).symm))
   have hJ : #J < B.cutoff.ord.cof := hQcard.trans_lt (max_lt
     ((Cardinal.mk_subtype_le _).trans_lt hAI) hVsize)
   refine System.hasSmallNoetherianApproximation_of_system hX f h hfs winf hwinf ιinf hWVsq hJ D
@@ -327,7 +327,7 @@ theorem hasSmallNoetherianApproximation_of_isElementaryDistinguishedSquare
         (specULiftZIsTerminal.{u}.uniqueUpToIso terminalIsTerminal).inv
     have _ : IsLocallyNoetherian (Q.ambient.obj (dJ.obj j)) :=
       LocallyOfFiniteType.isLocallyNoetherian (terminal.from _)
-    change QuasiSeparatedSpace (Q.ambient.obj (dJ.obj j))
+    show QuasiSeparatedSpace (Q.ambient.obj (dJ.obj j))
     infer_instance
 
 end AlgebraicGeometry.Space.GluedEtaleQuotient
@@ -395,9 +395,9 @@ theorem hasSmallNoetherianApproximation_of_etaleAtlas
   have hrange : ∀ m (hle : U (m + 1) ≤ U m), Subfunctor.range (Subfunctor.homOfLe hle) =
       (U (m + 1)).preimage (U m).ι := fun m hle => by
     ext Y x
-    refine ⟨?_, fun hx => ⟨⟨x.val, hx⟩, rfl⟩⟩
+    refine ⟨?_, fun hx => ⟨⟨x.1, hx⟩, rfl⟩⟩
     rintro ⟨y, rfl⟩
-    exact y.property
+    exact y.2
   have key : ∀ m, m ≤ n → HasSmallNoetherianApproximation B (⊤_ Scheme.{u}) hZ hZ
       (U m).toFunctor := by
     intro m hm

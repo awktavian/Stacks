@@ -111,7 +111,7 @@ public lemma baseRingToSections_op_top_eq_baseRingHom :
     (AlgebraicGeometry.baseRingToSections A (Over.mk f) (op ⊤) : A →+* Γ(X, ⊤)) =
       baseRingHom A f := by
   ext a
-  change (X.presheaf.map (homOfLE (le_top (a := (⊤ : X.Opens)))).op).hom (baseRingHom A f a) =
+  show (X.presheaf.map (homOfLE (le_top (a := (⊤ : X.Opens)))).op).hom (baseRingHom A f a) =
     baseRingHom A f a
   rw [show (homOfLE (le_top (a := (⊤ : X.Opens)))).op = 𝟙 (op (⊤ : X.Opens)) from rfl,
     CategoryTheory.Functor.map_id]
@@ -226,7 +226,8 @@ isomorphism only.
 With `𝓘 = I · 𝒪_X`, the `I`-adic completion of `Hᵖ(X, ℱ)` is the limit of the tower
 `n ↦ Hᵖ(X, ℱ / 𝓘ⁿℱ)`, by *the* comparison map: the projection normalisation says that the
 `n`-th component of the equivalence carries the image of a class `x ∈ Hᵖ(X, ℱ)` to the image of
-`x` in `Hᵖ(X, ℱ / 𝓘ⁿℱ)`.
+`x` in `Hᵖ(X, ℱ / 𝓘ⁿℱ)`. The constant `c` is existentially bound because
+`Stacks.Cohomology.FormalFunctions.formalFunctionsEquiv` is indexed by it.
 
 [Stacks, Tag 02OC] further asserts that the comparison is a homeomorphism for the limit
 topologies; that is **not** proved here, exactly as in
@@ -242,16 +243,16 @@ public theorem exists_formalFunctionsEquiv_of_02O8
       (X' : Over (Spec (.of A'))) (_ : AlgebraicGeometry.IsProper X'.hom)
       (F' : X'.left.Modules) (_ : SheafOfModules.IsCoherent F') (p' : ℕ),
       (cohomologyIdealPowerSystem I' X' F' p').IsReesFinite) :
-    ∃ (e : AdicCompletion I (cohomologyOverBase A f p F) ≃ₗ[A]
+    ∃ (c : ℕ) (e : AdicCompletion I (cohomologyOverBase A f p F) ≃ₗ[A]
         towerLimit (adicCohomologyTower A f I F p) (adicCohomologyTowerMap A f I F p)),
       ∀ (n : ℕ) (x : cohomologyOverBase A f p F),
         towerLimit.proj n (e (AdicCompletion.of I (cohomologyOverBase A f p F) x)) =
           adicCohomologyProj A f I F p n x := by
-  have : _root_.SheafOfModules.IsCoherent F := ⟨hF.isFiniteType, hF.kernel_isFiniteType⟩
+  have : _root_.SheafOfModules.IsCoherent F := ⟨hF.1, hF.2⟩
   have : F.IsQuasicoherent := isQuasicoherent_of_isCoherent F
   obtain ⟨c, hker, -, hrange⟩ :=
-    exists_uniform_bound_cohomology_idealPowerQuotient_of_02O8 A f hX I F hF p hReesFinite
-  exact ⟨formalFunctionsEquiv A f I F p c hker hrange,
+    exists_uniform_bound_cohomology_idealPowerQuotient_of_02O8 A f hX I F hF p h02O8
+  exact ⟨c, formalFunctionsEquiv A f I F p c hker hrange,
     formalFunctionsEquiv_proj_of A f I F p c hker hrange⟩
 
 end Stacks.Cohomology.FormalFunctions

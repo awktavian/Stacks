@@ -96,7 +96,7 @@ private theorem stalk_reducedPointClosure_fromSpecStalk {X : Scheme.{u}} (z : X)
   have hpre : (hAff.fromSpec : AlgebraicGeometry.Spec (.of Γ(X, U)) ⟶ X) ⁻¹'
       ({X.fromSpecStalk z q} : Set X) = ({p'} : Set (PrimeSpectrum Γ(X, U))) := by
     ext w
-    change hAff.fromSpec w = X.fromSpecStalk z q ↔ w = p'
+    show hAff.fromSpec w = X.fromSpecStalk z q ↔ w = p'
     rw [hy]
     exact ⟨fun hw => hAff.fromSpec.isOpenEmbedding.injective hw, fun hw => by rw [hw]⟩
   have hcl : (hAff.fromSpec : AlgebraicGeometry.Spec (.of Γ(X, U)) ⟶ X) ⁻¹'
@@ -125,12 +125,12 @@ lemma genericPoint_not_mem_support_of_effectiveCartier_comap
     (hDZ : Stacks.Divisors.IsEffectiveCartierDivisor
       (D.comap Z.subschemeι))
     (ξ : genericPoints Z.subscheme) :
-    Z.subschemeι ξ.val ∉ (D.support : Set X) := by
+    Z.subschemeι ξ.1 ∉ (D.support : Set X) := by
   intro hmem
-  have hξcomp : closure ({ξ.val} : Set Z.subscheme) ∈
-      irreducibleComponents Z.subscheme := ξ.property
+  have hξcomp : closure ({ξ.1} : Set Z.subscheme) ∈
+      irreducibleComponents Z.subscheme := ξ.2
   let E : Z.subscheme.IdealSheafData := D.comap Z.subschemeι
-  have hξE : ξ.val ∈ (E.support : Set Z.subscheme) := by
+  have hξE : ξ.1 ∈ (E.support : Set Z.subscheme) := by
     rw [Scheme.IdealSheafData.support_comap]
     exact hmem
   rw [← E.range_subschemeι] at hξE
@@ -145,9 +145,9 @@ lemma genericPoint_not_mem_support_of_effectiveCartier_comap
     (X := Z.subscheme) E hDZ η
     ⟨⟨closure ({η} : Set E.subscheme), hcompE⟩, isGenericPoint_closure⟩
   rw [hη] at hdim1
-  have hmax : IsMax ξ.val := fun y hy =>
+  have hmax : IsMax ξ.1 := fun y hy =>
     (eq_of_specializes_of_closure_mem_irreducibleComponents hξcomp hy).le
-  have hzero : ringKrullDim (Z.subscheme.presheaf.stalk ξ.val) = 0 := by
+  have hzero : ringKrullDim (Z.subscheme.presheaf.stalk ξ.1) = 0 := by
     rw [ringKrullDim_stalk_eq_coheight]
     exact_mod_cast Order.coheight_eq_zero.mpr hmax
   rw [hzero] at hdim1
@@ -193,10 +193,10 @@ private lemma isLocalizedModule_comp
   have hsurj : ∀ t : T, ∃ (r : R) (s₀ : S), (t : A) * algebraMap R A s₀ = algebraMap R A r ∧
       algebraMap R A r ∈ T := fun t => by
     obtain ⟨⟨r, s₀⟩, hrs⟩ := IsLocalization.surj S (t : A)
-    exact ⟨r, s₀, hrs, hrs ▸ mul_mem t.property (hST s₀.property)⟩
+    exact ⟨r, s₀, hrs, hrs ▸ mul_mem t.2 (hST s₀.2)⟩
   constructor
   · intro s
-    have h := IsLocalizedModule.map_units g ⟨algebraMap R A s.val, s.property⟩
+    have h := IsLocalizedModule.map_units g ⟨algebraMap R A s.1, s.2⟩
     rw [Module.End.isUnit_iff] at h ⊢
     have key : (((algebraMap R (Module.End R P)) (s : R) : Module.End R P) : P → P) =
         (((algebraMap A (Module.End A P)) (algebraMap R A (s : R)) : Module.End A P) : P → P) :=
@@ -210,8 +210,8 @@ private lemma isLocalizedModule_comp
     obtain ⟨r, s₀, hrs, hrT⟩ := hsurj t
     obtain ⟨⟨m, s⟩, hms⟩ := IsLocalizedModule.surj S f n
     have hms' : (s : R) • n = f m := hms
-    refine ⟨⟨(s₀ : R) • m, ⟨(s : R) * r, mul_mem (hST s.property) hrT⟩⟩, ?_⟩
-    change ((s : R) * r) • p = g (f ((s₀ : R) • m))
+    refine ⟨⟨(s₀ : R) • m, ⟨(s : R) * r, mul_mem (hST s.2) hrT⟩⟩, ?_⟩
+    show ((s : R) * r) • p = g (f ((s₀ : R) • m))
     have hg : ∀ (c : R) (w : N), g (c • w) = c • g w := fun c w =>
       LinearMap.map_smul_of_tower g c w
     rw [mul_smul, smul_eq_smul_smul_of_mul_eq hrs p, hnt', map_smul, hg, ← hms', hg]
@@ -226,7 +226,7 @@ private lemma isLocalizedModule_comp
         ht']
     obtain ⟨c, hc⟩ := IsLocalizedModule.exists_of_eq (S := S) (f := f) hr
     have hc' : (c : R) • (r • m₁) = (c : R) • (r • m₂) := hc
-    exact ⟨⟨(c : R) * r, mul_mem (hST c.property) hrT⟩, by
+    exact ⟨⟨(c : R) * r, mul_mem (hST c.2) hrT⟩, by
       simpa only [Submonoid.smul_def, mul_smul] using hc'⟩
 
 /-- The length of a module localized at a prime of a localization, compared with the
@@ -279,7 +279,7 @@ lemma length_eq_of_localized_at_prime
       rw [← IsScalarTower.algebraMap_smul B (s : R) (ea a • φ n), smul_smul, mul_comm, hea,
         IsScalarTower.algebraMap_smul]
     refine hinj s ?_
-    change (s : R) • φ (a • n) = (s : R) • (ea a • φ n)
+    show (s : R) • φ (a • n) = (s : R) • (ea a • φ n)
     rw [h2, ← map_smul, h1, map_smul]
   exact length_eq_of_ringEquiv_semilinear ea.toRingEquiv φ.toAddEquiv hcompat
 
@@ -322,7 +322,7 @@ lemma exists_genericPoint_comap_reducedPointClosure
     (hy : relativeDimension C.dimensionFunction p y = k + 1)
     (hx : relativeDimension C.dimensionFunction (D.subschemeι ≫ p) x = k) :
     ∃ ξ : genericPoints ((reducedPointClosure y).comap D.subschemeι).subscheme,
-      ((reducedPointClosure y).comap D.subschemeι).subschemeι ξ.val = x := by
+      ((reducedPointClosure y).comap D.subschemeι).subschemeι ξ.1 = x := by
   classical
   have hxE : x ∈ Set.range ((reducedPointClosure y).comap D.subschemeι).subschemeι := by
     have h : D.subschemeι x ∈ ((reducedPointClosure y).support : Set X) := by
@@ -374,7 +374,7 @@ private theorem closedSubschemeCycleCoeff_reducedPointClosure_comap_eq_length
     (k : ℤ) (x : X) (q : PrimeSpectrum (Y.presheaf.stalk (f x)))
     (hgeneric : ∃ ξ : genericPoints
       ((reducedPointClosure (Y.fromSpecStalk (f x) q)).comap f).subscheme,
-      ((reducedPointClosure (Y.fromSpecStalk (f x) q)).comap f).subschemeι ξ.val = x)
+      ((reducedPointClosure (Y.fromSpecStalk (f x) q)).comap f).subschemeι ξ.1 = x)
     (hdim : relativeDimension C.dimensionFunction sX x = k) :
     closedSubschemeCycleCoeff C sX
       ((reducedPointClosure (Y.fromSpecStalk (f x) q)).comap f).subschemeι k x =
@@ -384,7 +384,7 @@ private theorem closedSubschemeCycleCoeff_reducedPointClosure_comap_eq_length
   classical
   have key : ∀ ξ : genericPoints
       ((reducedPointClosure (Y.fromSpecStalk (f x) q)).comap f).subscheme,
-      ((reducedPointClosure (Y.fromSpecStalk (f x) q)).comap f).subschemeι ξ.val = x →
+      ((reducedPointClosure (Y.fromSpecStalk (f x) q)).comap f).subschemeι ξ.1 = x →
       componentMultiplicity
           ((reducedPointClosure (Y.fromSpecStalk (f x) q)).comap f).subschemeι ξ =
         ((Module.length (X.presheaf.stalk x)
@@ -412,16 +412,16 @@ theorem intersectionCycleCoeff_eq_length_quotient_sup
       ((reducedPointClosure (X.fromSpecStalk (D.subschemeι x) q)).comap
         D.subschemeι).subscheme,
       ((reducedPointClosure (X.fromSpecStalk (D.subschemeι x) q)).comap
-        D.subschemeι).subschemeι ξ.val = x)
+        D.subschemeι).subschemeι ξ.1 = x)
     (hdim : relativeDimension C.dimensionFunction
       (D.subschemeι ≫ p) x = k) :
     (cycleAssociatedToClosedSubscheme C (D.subschemeι ≫ p)
         ((reducedPointClosure (X.fromSpecStalk (D.subschemeι x) q)).comap
-          D.subschemeι).subschemeι k).val x =
+          D.subschemeι).subschemeι k).1 x =
       ((Module.length (X.presheaf.stalk (D.subschemeι x))
         (X.presheaf.stalk (D.subschemeι x) ⧸
           (Ideal.span {a} ⊔ q.asIdeal))).toNat : ℤ) := by
-  change closedSubschemeCycleCoeff C (D.subschemeι ≫ p)
+  show closedSubschemeCycleCoeff C (D.subschemeι ≫ p)
     ((reducedPointClosure (X.fromSpecStalk (D.subschemeι x) q)).comap
       D.subschemeι).subschemeι k x = _
   rw [closedSubschemeCycleCoeff_reducedPointClosure_comap_eq_length C
@@ -447,8 +447,8 @@ image carries the predicate on the support of the summand. -/
 lemma finsum_subtype_eq_finsum_mem_image {ι ι' M : Type*} [AddCommMonoid M]
     (f : ι → M) (P : ι → Prop) (g : ι' → ι) (S : Set ι') (hinj : Set.InjOn g S)
     (hP : ∀ y ∈ Function.support f, (P y ↔ y ∈ g '' S)) :
-    (∑ᶠ y : {y : ι // P y}, f y.val) = ∑ᶠ q ∈ S, f (g q) := by
-  have e1 : (∑ᶠ y : {y : ι // P y}, f y.val) = ∑ᶠ y ∈ {y : ι | P y}, f y :=
+    (∑ᶠ y : {y : ι // P y}, f y.1) = ∑ᶠ q ∈ S, f (g q) := by
+  have e1 : (∑ᶠ y : {y : ι // P y}, f y.1) = ∑ᶠ y ∈ {y : ι | P y}, f y :=
     finsum_set_coe_eq_finsum_mem _
   rw [e1, finsum_mem_inter_support_eq' f {y : ι | P y} (g '' S) hP, finsum_mem_image hinj]
 
@@ -514,7 +514,7 @@ private lemma isLocalizedModule_quotLoc {R : Type u} [CommRing R] (S : Submonoid
       have h2 : (t : R) * ((a - b) * (s : R)) = (t : R) * (i : R) := ht
       have h4 : (t : R) * (s : R) * (a - b) = (t : R) * (i : R) := by rw [← h2]; ring
       rw [h4]
-      exact Ideal.mul_mem_left _ _ i.property
+      exact Ideal.mul_mem_left _ _ i.2
     have heq : (Ideal.Quotient.mk J) ((t : R) * (s : R) * a) =
         (Ideal.Quotient.mk J) ((t : R) * (s : R) * b) := by
       rw [Ideal.Quotient.eq, ← mul_sub]
@@ -566,7 +566,7 @@ lemma isSMulRegular_quotient_ker {A B : Type u} [CommRing A] [CommRing B]
   have hmn' : a • m = a • n := hmn
   apply ψ.injective
   refine h ?_
-  change φ a * ψ m = φ a * ψ n
+  show φ a * ψ m = φ a * ψ n
   rw [← hsmul, ← hsmul, hmn']
 
 lemma ne_closedPoint_of_minimal_support_quotient {R : Type*} [CommRing R]
@@ -581,8 +581,8 @@ theorem effectiveCartier_affine_generator {X : Scheme.{u}}
     (I : X.IdealSheafData)
     (hI : Stacks.Divisors.IsEffectiveCartierDivisor I)
     (x : X) (hx : x ∈ I.supportSet) :
-    ∃ (U : X.affineOpens), x ∈ U.val ∧
-      ∃ f : Γ(X, U.val), IsRegular f ∧ I.ideal U = Ideal.span {f} := by
+    ∃ (U : X.affineOpens), x ∈ U.1 ∧
+      ∃ f : Γ(X, U.1), IsRegular f ∧ I.ideal U = Ideal.span {f} := by
   obtain ⟨U, hU, hxU, f, hf, e, he⟩ :=
     (Stacks.Divisors.isEffectiveCartierDivisor_iff_affineLocal I).mp hI x hx
   exact ⟨⟨U, hU⟩, hxU, f, hf,
@@ -605,7 +605,7 @@ lemma length_quotient_stalk_fromSpecStalk_eq_length_localized
           (X.presheaf.stalk z ⧸ IdealSheafData.stalk I z)) := by
   obtain ⟨_, ⟨U, hU, rfl⟩, hzU, -⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ z) isOpen_univ
-  have hyU : X.fromSpecStalk z q ∈ U := (specializes_fromSpecStalk z q).mem_open U.is_open' hzU
+  have hyU : X.fromSpecStalk z q ∈ U := (specializes_fromSpecStalk z q).mem_open U.2 hzU
   let : Algebra Γ(X, U) (X.presheaf.stalk z) := (X.presheaf.germ U z hzU).hom.toAlgebra
   let : Algebra Γ(X, U) (X.presheaf.stalk (X.fromSpecStalk z q)) :=
     (X.presheaf.germ U (X.fromSpecStalk z q) hyU).hom.toAlgebra
@@ -625,7 +625,7 @@ lemma length_quotient_stalk_fromSpecStalk_eq_length_localized
   have hT : (hU.primeIdealOf ⟨X.fromSpecStalk z q, hyU⟩).asIdeal.primeCompl =
       q.asIdeal.primeCompl.comap (algebraMap Γ(X, U) (X.presheaf.stalk z)) := by
     ext r
-    change r ∉ (hU.primeIdealOf ⟨X.fromSpecStalk z q, hyU⟩).asIdeal ↔
+    show r ∉ (hU.primeIdealOf ⟨X.fromSpecStalk z q, hyU⟩).asIdeal ↔
       algebraMap Γ(X, U) (X.presheaf.stalk z) r ∉ q.asIdeal
     rw [hpy]
     rfl
@@ -701,7 +701,7 @@ lemma exists_genericPoint_comap_symm {X : Scheme.{u}} (Z D : X.IdealSheafData)
     (hx : closure ({x} : Set (Z.comap D.subschemeι).subscheme) ∈
       irreducibleComponents (Z.comap D.subschemeι).subscheme) :
     ∃ ξ : genericPoints (D.comap Z.subschemeι).subscheme,
-      Z.subschemeι ((D.comap Z.subschemeι).subschemeι ξ.val) =
+      Z.subschemeι ((D.comap Z.subschemeι).subschemeι ξ.1) =
         D.subschemeι ((Z.comap D.subschemeι).subschemeι x) := by
   classical
   have hmax : ∀ v : X, v ∈ (Z.support : Set X) → v ∈ (D.support : Set X) →
@@ -721,7 +721,7 @@ lemma exists_genericPoint_comap_symm {X : Scheme.{u}} (Z D : X.IdealSheafData)
     (subschemeι_comap_mem_support Z D x)
   have hz₁F : z₁ ∈ ((D.comap Z.subschemeι).support : Set Z.subscheme) := by
     rw [Scheme.IdealSheafData.support_comap]
-    change Z.subschemeι z₁ ∈ (D.support : Set X)
+    show Z.subschemeι z₁ ∈ (D.support : Set X)
     rw [hz₁]
     exact subschemeι_mem_support D _
   obtain ⟨ξ₀, hξ₀⟩ := exists_subschemeι_eq_of_mem_support _ hz₁F

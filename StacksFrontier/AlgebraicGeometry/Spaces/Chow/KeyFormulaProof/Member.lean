@@ -158,23 +158,24 @@ theorem PrimeDivisor.orderOfVanishingSection_henselianUnitRestriction_eq_finsum
 /-- **The order of a rational function of `Z` along a prime divisor `P` of `Z`, as a sum over the
 branches of `V ×_X Z` at a point `y` over the generic point of `P`.** -/
 theorem PrimeDivisor.ordRationalFunction_eq_finsum_branch
-    [IsAffine (Z.baseChangeChart B S hS hX V).obj.left.left.obj]
-    [IsReduced (Z.baseChangeChart B S hS hX V).obj.left.left.obj]
-    [IsLocallyNoetherian (Z.baseChangeChart B S hS hX V).obj.left.left.obj]
+    [IsAffine (Z.baseChangeChart B S hS hX V).obj.left.left.1]
+    [IsReduced (Z.baseChangeChart B S hS hX V).obj.left.left.1]
+    [IsLocallyNoetherian (Z.baseChangeChart B S hS hX V).obj.left.left.1]
     (P : PrimeDivisor B S hS Z.subspace.toFunctor)
-    (y : (Z.baseChangeChart B S hS hX V).obj.left.left.obj)
+    (y : (Z.baseChangeChart B S hS hX V).obj.left.left.1)
     (hy : chartSchemeToPoints B S hS Z.subspace.toFunctor (Z.baseChangeChart B S hS hX V) y =
       P.genericPoint B S hS Z.subspace.toFunctor)
-    [Ring.KrullDimLE 1 ((Z.baseChangeChart B S hS hX V).obj.left.left.obj.presheaf.stalk y)]
+    [Ring.KrullDimLE 1 ((Z.baseChangeChart B S hS hX V).obj.left.left.1.presheaf.stalk y)]
     (f : (rationalFunctions B S hS Z.closed.1)ˣ) :
     ordRationalFunction B S hS Z.closed.1 Z.integral hNZ f P =
-      ∑ᶠ p : minimalPrimes ((Z.baseChangeChart B S hS hX V).obj.left.left.obj.presheaf.stalk y),
+      ∑ᶠ p : minimalPrimes ((Z.baseChangeChart B S hS hX V).obj.left.left.1.presheaf.stalk y),
         Ring.minimalPrimeOrd p
           (chartPointRationalFunctionMap B S hS Z.closed.1 (Z.baseChangeChart B S hS hX V) y
             (f : rationalFunctions B S hS Z.closed.1)) (f.isUnit.map _) :=
   P.ord_eq_finsum_minimalPrimeOrd B S hS Z.closed.1 Z.integral.isDecentSpace Z.integral hNZ
     (Z.baseChangeChart B S hS hX V) y hy f
 
+include hdecZ in
 /-- **(G2) along a branch**: the statement (G2) at the generic point of a branch of `V ×_X Z` at
 `y`, moved to the point of the height-one prime `𝔮` of the branch, gives the reading of the
 branch fraction of `(v s_ξ)|_Z` in `κ(𝒪_{X, x̄})`: `v̄ μ̄⁻¹`. -/
@@ -185,26 +186,26 @@ theorem PrimeDivisor.residueFieldMap_branchReading_restrictedGeneratorBranchFrac
     (y : chartScheme (Z.baseChangeChart B S hS hX V))
     (p : minimalPrimes ((chartScheme (Z.baseChangeChart B S hS hX V)).presheaf.stalk y)) (μ)
     (hμ : Z.IsChartRatioUnit B S hS hX hdec hInt hNX V hV L hL e hecompat hebij _
-        (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).property μ) :
+        (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).2 μ) :
     haveI := isLocalRing_etaleLocalRing B S hS X hX (chartGeometricPointAt B S hS hX V
       (Stacks.Chow.intermediatePointOfHeightOnePrime _
-        (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).val))
+        (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).1))
     haveI := isLocalHom_heightOnePrimeToEtaleLocalRing B S hS hX V _
-      (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).val
+      (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).1
     ResidueField.map (heightOnePrimeToEtaleLocalRing B S hS hX V _
-        (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).val)
+        (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).1)
         (Z.branchReading B S hS hX V hdec y p
           (Z.restrictedGeneratorBranchFraction B S hS hX V hdec hNX hNZ hV L hL e hecompat hebij
             v y)) =
       residue _ (Z.henselianToEtaleLocalRing B S hS hX hdec
         ((chartGeometricPointAt_liesOver B S hS hX V _).trans
-          (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).property) v) *
+          (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).2) v) *
       (residue _ μ.val)⁻¹ := by
   have hq' := Z.chartSchemeToPoints_baseChangeChartProj_fromSpecStalk B S hS hX V hdec y p
   have hip := Z.intermediatePointOfHeightOnePrime_eq_baseChangeChartProj B S hS hX V y
-    ⟨p.val, p.property.1.1⟩ (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).val rfl
+    ⟨p.1, p.2.1.1⟩ (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).1 rfl
   have step1 : Z.heightOneResidueFieldEquiv B S hS hX V _
-      (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).val _ hip
+      (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).1 _ hip
       (Z.branchReading B S hS hX V hdec y p
         (Z.restrictedGeneratorBranchFraction B S hS hX V hdec hNX hNZ hV L hL e hecompat hebij
           v y)) =
@@ -222,14 +223,14 @@ theorem PrimeDivisor.residueFieldMap_branchReading_restrictedGeneratorBranchFrac
       (totalFractionToResidueFieldOfSpecializes_chartPointMeromorphicMap B S hS (Z.space B S hS)
         (Z.baseChangeChart B S hS hX V) (Z.isAffine_chartScheme_baseChangeChart B S hS hX V hV) _
         _ (Z.isField_stalk_fromSpecStalk_minimalPrime B S hS hX V hdec y p)
-        (Stacks.Chow.specializes_fromSpecStalk y ⟨p.val, p.property.1.1⟩) _)
+        (Stacks.Chow.specializes_fromSpecStalk y ⟨p.1, p.2.1.1⟩) _)
   have hq : chartSchemeToPoints B S hS X V (Stacks.Chow.intermediatePointOfHeightOnePrime
       (Z.baseChangeChartProj B S hS hX V y)
-        (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).val) =
+        (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).1) =
       Z.genericPoint B S hS X :=
-    (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).property
+    (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).2
   have step2 := (Z.baseChangeChartResidueFieldEquiv_symm_heightOneResidueFieldEquiv B S hS hX V _
-    (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).val _ hip
+    (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).1 _ hip
     (Z.branchReading B S hS hX V hdec y p
         (Z.restrictedGeneratorBranchFraction B S hS hX V hdec hNX hNZ hV L hL e hecompat hebij
           v y))).symm.trans
@@ -237,7 +238,7 @@ theorem PrimeDivisor.residueFieldMap_branchReading_restrictedGeneratorBranchFrac
   have h2 := Z.chartResidueFieldToEtale_eq_mul_of_eq B S hS hX hdec hInt hNX V hV L hL e hecompat
     hebij hip hq hq'
     (ResidueField.mapEquiv (Stacks.Chow.stalkLocalizationAtPrimeEquiv _
-      (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).val)
+      (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).1)
       (Z.branchReading B S hS hX V hdec y p
         (Z.restrictedGeneratorBranchFraction B S hS hX V hdec hNX hNZ hV L hL e hecompat hebij
           v y)))
@@ -320,36 +321,36 @@ theorem PrimeDivisor.keyFormula_member_eq_neg_finsum
           (v₂ : ↥(Z.genericHenselianLocalRing B S hS hX hdec)) =
       Z.canonicalGenericRatio B S hS hX hdec N hN' hInt hNX t)
     (hRL : ∀ p μ, Z.IsChartRatioUnit B S hS hX hdec hInt hNX V hV L hL e hecompat hebij _
-        (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).property μ →
+        (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).2 μ →
       haveI := isLocalRing_etaleLocalRing B S hS X hX (chartGeometricPointAt B S hS hX V
         (Stacks.Chow.intermediatePointOfHeightOnePrime _
-          (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).val))
+          (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).1))
       haveI := isLocalHom_heightOnePrimeToEtaleLocalRing B S hS hX V _
-        (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).val
+        (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).1
       ResidueField.map (heightOnePrimeToEtaleLocalRing B S hS hX V _
-          (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).val)
+          (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).1)
           (Z.branchReading B S hS hX V hdec y p
             (Z.restrictedGeneratorBranchFraction B S hS hX V hdec hNX hNZ hV L hL e hecompat hebij
               v₁ y)) =
         residue _ (Z.henselianToEtaleLocalRing B S hS hX hdec
           ((chartGeometricPointAt_liesOver B S hS hX V _).trans
-            (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).property) v₁) *
+            (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).2) v₁) *
         (residue _ μ.val)⁻¹)
     (hRN : ∀ p μ, Z.IsChartRatioUnit B S hS hX hdec hInt hNX V hV N hN' e' hecompat' hebij' _
-        (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).property μ →
+        (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).2 μ →
       haveI := isLocalRing_etaleLocalRing B S hS X hX (chartGeometricPointAt B S hS hX V
         (Stacks.Chow.intermediatePointOfHeightOnePrime _
-          (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).val))
+          (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).1))
       haveI := isLocalHom_heightOnePrimeToEtaleLocalRing B S hS hX V _
-        (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).val
+        (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).1
       ResidueField.map (heightOnePrimeToEtaleLocalRing B S hS hX V _
-          (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).val)
+          (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).1)
           (Z.branchReading B S hS hX V hdec y p
             (Z.restrictedGeneratorBranchFraction B S hS hX V hdec hNX hNZ hV N hN' e' hecompat'
               hebij' v₂ y)) =
         residue _ (Z.henselianToEtaleLocalRing B S hS hX hdec
           ((chartGeometricPointAt_liesOver B S hS hX V _).trans
-            (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).property) v₂) *
+            (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).2) v₂) *
         (residue _ μ.val)⁻¹) :
     haveI := henselianLocalRing_isLocalRing B S hS X hX (Z.genericPoint B S hS X) hdec
     haveI := Z.isNoetherianRing_genericHenselianLocalRing B S hS hX hdec hInt hNX
@@ -382,20 +383,18 @@ theorem PrimeDivisor.keyFormula_member_eq_neg_finsum
             (Z.ringKrullDim_genericHenselianLocalRing_eq_one B S hS hX hdec hInt hNX)
             (Z.genericTotalFractionRing B S hS hX hdec) f g)) P =
       -∑ᶠ 𝔮 : Z.HeightOnePrimeOver B S hS V (Z.baseChangeChartProj B S hS hX V y),
-        heightOneOrd hdim (heightOnePrimeOfIdeal B S hS V _ 𝔮.val)
+        heightOneOrd hdim (heightOnePrimeOfIdeal B S hS V _ 𝔮.1)
           (tameSymbolOfKrullDimOne
-            (ringKrullDim_localization_heightOnePrime (heightOnePrimeOfIdeal B S hS V _ 𝔮.val))
-            (FractionRing
-                (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V _ 𝔮.val).val.asIdeal))
-            (Units.map
-                (heightOneFractionMap (heightOnePrimeOfIdeal B S hS V _ 𝔮.val)).toMonoidHom a)
-            (Units.map (heightOneFractionMap (heightOnePrimeOfIdeal B S hS V _ 𝔮.val)).toMonoidHom
+            (ringKrullDim_localization_heightOnePrime (heightOnePrimeOfIdeal B S hS V _ 𝔮.1))
+            (FractionRing (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V _ 𝔮.1).1.asIdeal))
+            (Units.map (heightOneFractionMap (heightOnePrimeOfIdeal B S hS V _ 𝔮.1)).toMonoidHom a)
+            (Units.map (heightOneFractionMap (heightOnePrimeOfIdeal B S hS V _ 𝔮.1)).toMonoidHom
               b)) := by
-  have : IsAffine (Z.baseChangeChart B S hS hX V).obj.left.left.obj :=
+  have : IsAffine (Z.baseChangeChart B S hS hX V).obj.left.left.1 :=
     Z.isAffine_chartScheme_baseChangeChart B S hS hX V hV
-  have : IsReduced (Z.baseChangeChart B S hS hX V).obj.left.left.obj :=
+  have : IsReduced (Z.baseChangeChart B S hS hX V).obj.left.left.1 :=
     Z.isReduced_chartScheme_baseChangeChart B S hS hX V
-  have : IsLocallyNoetherian (Z.baseChangeChart B S hS hX V).obj.left.left.obj :=
+  have : IsLocallyNoetherian (Z.baseChangeChart B S hS hX V).obj.left.left.1 :=
     Z.isLocallyNoetherian_chartScheme_baseChangeChart B S hS hX V hNZ
   have : IsAffine (chartScheme (Z.baseChangeChart B S hS hX V)) :=
     Z.isAffine_chartScheme_baseChangeChart B S hS hX V hV
@@ -511,21 +510,19 @@ theorem PrimeDivisor.keyFormula_member_eq_neg_finsum_of_unitRestrictionReading
             (Z.ringKrullDim_genericHenselianLocalRing_eq_one B S hS hX hdec hInt hNX)
             (Z.genericTotalFractionRing B S hS hX hdec) f g)) P =
       -∑ᶠ 𝔮 : Z.HeightOnePrimeOver B S hS V (Z.baseChangeChartProj B S hS hX V y),
-        heightOneOrd hdim (heightOnePrimeOfIdeal B S hS V _ 𝔮.val)
+        heightOneOrd hdim (heightOnePrimeOfIdeal B S hS V _ 𝔮.1)
           (tameSymbolOfKrullDimOne
-            (ringKrullDim_localization_heightOnePrime (heightOnePrimeOfIdeal B S hS V _ 𝔮.val))
-            (FractionRing
-                (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V _ 𝔮.val).val.asIdeal))
-            (Units.map
-                (heightOneFractionMap (heightOnePrimeOfIdeal B S hS V _ 𝔮.val)).toMonoidHom a)
-            (Units.map (heightOneFractionMap (heightOnePrimeOfIdeal B S hS V _ 𝔮.val)).toMonoidHom
+            (ringKrullDim_localization_heightOnePrime (heightOnePrimeOfIdeal B S hS V _ 𝔮.1))
+            (FractionRing (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V _ 𝔮.1).1.asIdeal))
+            (Units.map (heightOneFractionMap (heightOnePrimeOfIdeal B S hS V _ 𝔮.1)).toMonoidHom a)
+            (Units.map (heightOneFractionMap (heightOnePrimeOfIdeal B S hS V _ 𝔮.1)).toMonoidHom
               b)) :=
   Z.keyFormula_member_eq_neg_finsum B S hS hX V hdec hInt hNX hdecZ hNZ hV L hL e hecompat hebij
     N hN' e' hecompat' hebij' P y hdim hy s t a b ha hb f g v₁ v₂ hfv hgv
     (fun p μ hμ => Z.residueFieldMap_branchReading_restrictedGeneratorBranchFraction B S hS hX V
-      hdec hNX hNZ hV L hL e hecompat hebij hInt v₁ hG2L y p μ hμ)
+      hdec hNX hdecZ hNZ hV L hL e hecompat hebij hInt v₁ hG2L y p μ hμ)
     (fun p μ hμ => Z.residueFieldMap_branchReading_restrictedGeneratorBranchFraction B S hS hX V
-      hdec hNX hNZ hV N hN' e' hecompat' hebij' hInt v₂ hG2N y p μ hμ)
+      hdec hNX hdecZ hNZ hV N hN' e' hecompat' hebij' hInt v₂ hG2N y p μ hμ)
 
 end Member
 

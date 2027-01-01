@@ -43,6 +43,7 @@ namespace Stacks.AlgebraicGeometry.ProjF1Normalisation
 
 universe u
 
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable {S : Scheme.{u}} (A : SheafGradedAlgebra.{u} S) (TA : TensorAlgebras.{u})
   {ι : TensorAlgebraPullbackIsos.{u} TA}

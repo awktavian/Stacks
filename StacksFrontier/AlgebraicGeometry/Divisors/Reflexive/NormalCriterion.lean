@@ -129,17 +129,17 @@ private lemma affine_stalk_serre_iff [IsLocallyNoetherian X] (F : X.Modules)
       algebraMap (Localization.AtPrime p) (X.presheaf.stalk x)
           (algebraMap Γ(X, U) (Localization.AtPrime p) r) =
         algebraMap Γ(X, U) (X.presheaf.stalk x) r := by
-    change e (algebraMap Γ(X, U) (Localization.AtPrime p) r) = _
+    show e (algebraMap Γ(X, U) (Localization.AtPrime p) r) = _
     exact e.commutes r
   let : IsScalarTower Γ(X, U) (Localization.AtPrime p) (X.presheaf.stalk x) :=
     IsScalarTower.of_algebraMap_smul fun r t => by
-      change algebraMap (Localization.AtPrime p) (X.presheaf.stalk x)
+      show algebraMap (Localization.AtPrime p) (X.presheaf.stalk x)
           (algebraMap Γ(X, U) (Localization.AtPrime p) r) * t =
         algebraMap Γ(X, U) (X.presheaf.stalk x) r * t
       rw [hcomp]
   let : IsScalarTower Γ(X, U) (Localization.AtPrime p) (F.presheaf.stalk x) :=
     IsScalarTower.of_algebraMap_smul fun r n => by
-      change algebraMap (Localization.AtPrime p) (X.presheaf.stalk x)
+      show algebraMap (Localization.AtPrime p) (X.presheaf.stalk x)
           (algebraMap Γ(X, U) (Localization.AtPrime p) r) • n =
         algebraMap Γ(X, U) (X.presheaf.stalk x) r • n
       rw [hcomp]
@@ -210,7 +210,7 @@ private lemma propertySkModule_sections_of_sheafHasPropertySk [IsLocallyNoetheri
     PropertySkModule Γ(X, U) Γ(F, U) k := by
   intro q hq
   let y : PrimeSpectrum Γ(X, U) := ⟨q, hq⟩
-  have hyU : hU.fromSpec y ∈ U := (hU.isoSpec.inv y).property
+  have hyU : hU.fromSpec y ∈ U := (hU.isoSpec.inv y).2
   have hyEq : hU.primeIdealOf ⟨hU.fromSpec y, hyU⟩ = y :=
     hU.fromSpec.isOpenEmbedding.injective (hU.fromSpec_primeIdealOf ⟨hU.fromSpec y, hyU⟩)
   have hpoint := min_supportDim_le_depth_of_sheafHasPropertySk F k hF (hU.fromSpec y)
@@ -295,9 +295,9 @@ private lemma mem_freeLocus_of_free_stalk [IsLocallyNoetherian X] (F : X.Modules
       s := (F.over W).freeHomEquiv e.inv
       epi := by
         rw [Equiv.symm_apply_apply]
-        exact IsIso.epi_of_iso _ }
+        infer_instance }
   have : IsIso G.π := by
-    change IsIso ((F.over W).freeHomEquiv.symm ((F.over W).freeHomEquiv e.inv))
+    show IsIso ((F.over W).freeHomEquiv.symm ((F.over W).freeHomEquiv e.inv))
     rw [Equiv.symm_apply_apply]
     infer_instance
   obtain ⟨ey⟩ := Stacks.StalkFreeBridge.nonempty_stalkLinearEquiv W F G hy
@@ -316,11 +316,11 @@ private lemma free_of_isReflexive_of_ringKrullDim_le_one {R M : Type*} [CommRing
   · let : Field R := hField.toField
     infer_instance
   · have hone : (1 : WithBot ℕ∞) ≤ ringKrullDim R := by
-      change (1 : WithBot ℕ∞) ≤ Order.krullDim (PrimeSpectrum R)
+      show (1 : WithBot ℕ∞) ≤ Order.krullDim (PrimeSpectrum R)
       rw [Order.one_le_krullDim_iff]
       refine ⟨⟨⊥, Ideal.isPrime_bot⟩,
         ⟨IsLocalRing.maximalIdeal R, (IsLocalRing.maximalIdeal.isMaximal R).isPrime⟩, ?_⟩
-      change (⊥ : Ideal R) < IsLocalRing.maximalIdeal R
+      show (⊥ : Ideal R) < IsLocalRing.maximalIdeal R
       exact bot_lt_iff_ne_bot.mpr fun h =>
         hField (IsLocalRing.isField_iff_maximalIdeal_eq.mpr h)
     have hdvr := ((isDiscreteValuationRing_tfae R).out 3 1).mp
@@ -427,7 +427,7 @@ theorem isReflexive_isTorsionFree_propertyS2_extension_tfae (X : Scheme.{u}) [Is
             U.toScheme.presheaf.stalk y →+* X.presheaf.stalk (U.ι y)) :=
         RingHomInvPair.of_ringEquiv_symm _
       have : Module.Free (X.presheaf.stalk (U.ι y)) (F.presheaf.stalk (U.ι y)) :=
-        free_stalk_of_mem_freeLocus F y.property
+        free_stalk_of_mem_freeLocus F y.2
       exact Module.Free.of_equiv (restrictStalkSemilinearEquiv U.ι F y).symm
     · exact Stacks.FundamentalGroup.DepthCoherence.isIso_unit_of_isReflexive U F hF
         fun x hx => two_le_depth_stalk_of_two_le_codimension x (hcodim x hx)

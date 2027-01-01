@@ -73,9 +73,9 @@ instance isFiniteLocallyFree_groupoidScheme_target :
 affine scheme `U`. -/
 theorem contains_invariantSpectrum :
     B.Contains (Spec (.of (invariantRing K.groupoidScheme))) := by
-  refine lt_of_le_of_lt ?_ K.U.left.property
+  refine lt_of_le_of_lt ?_ K.U.left.2
   rw [Scheme.size_Spec]
-  change _ ≤ Scheme.size K.groupoidScheme.objects.left
+  show _ ≤ Scheme.size K.groupoidScheme.objects.left
   rw [Scheme.size_of_isAffine K.groupoidScheme.objects.left]
   exact max_le_max le_rfl (Cardinal.mk_le_of_injective Subtype.val_injective)
 
@@ -150,7 +150,7 @@ theorem moduliMap_hom_hom : K.moduliMap.hom.hom = K.moduliBasedFunctor := rfl
 theorem chart_comp_moduliMap :
     BasedFunctor.comp K.chart.hom.hom K.moduliMap.hom.hom =
       BasedFunctor.comp (sliceElementsComparison B S hS K.U)
-        (associatedMap B S hS (yoneda.map K.quotientMap)).val.hom :=
+        (associatedMap B S hS (yoneda.map K.quotientMap)).1.hom :=
   (K.descend K.moduliSpace (yoneda.map K.quotientMap) K.yoneda_s_comp_quotientMap).choose_spec
 
 end AlgebraicGeometry.Stack.WellNighAffineChart

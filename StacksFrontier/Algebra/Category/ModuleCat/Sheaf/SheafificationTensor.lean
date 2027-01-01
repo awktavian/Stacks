@@ -1,8 +1,9 @@
 module
 
 public import StacksFrontier.Algebra.Category.ModuleCat.Presheaf.Tensor
-public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.SealedSheafification
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ToposPushforwardModules.HasSheafComposeForget
 public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Monoidal
+public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Sheafification
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.Algebras
 public import StacksCore.Tactic.StacksAttribute
@@ -22,8 +23,7 @@ each other and of the universe of the ring, the sheafification of the objectwise
   sheafification of presheaves of modules along a morphism to an associated sheaf of commutative
   rings, and the unit of its adjunction.
 * `Stacks.SheafOfModules.Tensor.sheafTensor`: the tensor product of two sheaves of modules, the
-  sealed sheafification `Stacks.SheafOfModules.Tensor.sheafification` of the objectwise tensor
-  product of the underlying presheaves.
+  sheafification of the objectwise tensor product of the underlying presheaves.
 * `Stacks.BilinearMap.ofRestrictScalars`: a bilinear map of restrictions of scalars along a locally
   surjective morphism of presheaves of rings, with values in a separated presheaf, as a bilinear
   map over the larger ring.
@@ -34,34 +34,16 @@ each other and of the universe of the ring, the sheafification of the objectwise
 * `PresheafOfModules.tensorSheafifyComparison` and `PresheafOfModules.tensorSheafifyDesc`: the two
   mutually inverse comparison morphisms between the associated sheaf of an objectwise tensor
   product and the tensor product of the associated sheaves.
-* `Stacks.SheafOfModules.Tensor.sheafificationTensorUnitIso`: the comparison
-  `(P ⊗ Q)^# ≅ (P^# ⊗ Q^#)^#` for the sealed sheafification, the sheafification of the tensor
-  product of two units.
 
 ## Main results
 
+* `PresheafOfModules.sheafification_hom_ext`: two morphisms out of the sheafification of a
+  presheaf of modules whose composites with the unit agree are equal.
 * `PresheafOfModules.sheafificationTensorIso`: sheafification commutes with the tensor product of
   presheaves of modules, naturally in both presheaves of modules.
 * `PresheafOfModules.sheafificationTensorIso_hom_unit_tmul`: that isomorphism sends the image of
   a pure tensor of sheafification-unit images to the sheafification-unit image of the original
   pure tensor.
-* `Stacks.SheafOfModules.Tensor.isIso_sheafification_map_tensorHom_unit`: the sealed
-  sheafification inverts the tensor product of two of its units.
-
-## Implementation notes
-
-The sealed sheafification `Stacks.SheafOfModules.Tensor.sheafification`, its adjunctions and the
-comparison `Stacks.SheafOfModules.Tensor.sheafificationIso` with Mathlib's sheafification live in
-`StacksFrontier.Algebra.Category.ModuleCat.Sheaf.SealedSheafification`, below this file, so that
-extension of scalars for sheaves of modules
-(`Stacks.Sheaves.RingedToposModules.extendScalars`) can end with the same seal as the tensor
-product sheaf without importing the tensor-product material here.
-
-The two additivity instances `PresheafOfModules.sheafification_additive` and
-`Stacks.SheafOfModules.Tensor.sheafification_additive` stay in this file. Their hypothesis
-`HasBinaryBiproducts` on sheaves of modules is expensive to search for, and a file that imports
-extension of scalars without the tensor product would otherwise meet them in every search for the
-additivity, or the preservation of zero morphisms, of a sheafification of presheaves of modules.
 -/
 
 @[expose] public section
@@ -142,6 +124,26 @@ instance sheafification_additive [HasBinaryBiproducts (SheafOfModules.{sheafModu
     preservesBinaryBiproducts_of_preservesBinaryCoproducts _
   Functor.additive_of_preservesBinaryBiproducts _
 
+/-- Module sheafification inverts its adjunction unit. -/
+instance sheafification_map_unit_isIso
+    (presheaf : PresheafOfModules.{sheafModule} coefficientPresheaf) :
+    IsIso ((sheafification (R := ring) scalarMap).map
+      ((sheafificationAdjunction (R := ring) scalarMap).unit.app presheaf)) := by
+  let sheafificationFunctor : PresheafOfModules.{sheafModule} coefficientPresheaf ⥤
+      SheafOfModules.{sheafModule} ring := sheafification (R := ring) scalarMap
+  let adjunction : sheafificationFunctor ⊣
+      SheafOfModules.forget.{sheafModule} ring ⋙ restrictScalars scalarMap :=
+    sheafificationAdjunction (R := ring) scalarMap
+  change IsIso (sheafificationFunctor.map (adjunction.unit.app presheaf))
+  let : IsIso (adjunction.counit.app (sheafificationFunctor.obj presheaf)) := inferInstance
+  have inverseEquation : sheafificationFunctor.map (adjunction.unit.app presheaf) =
+      inv (adjunction.counit.app (sheafificationFunctor.obj presheaf)) := by
+    rw [← cancel_mono (adjunction.counit.app (sheafificationFunctor.obj presheaf)),
+      IsIso.inv_hom_id]
+    exact adjunction.left_triangle_components presheaf
+  rw [inverseEquation]
+  infer_instance
+
 end PresheafOfModules
 
 namespace Stacks.SheafOfModules.Tensor
@@ -150,22 +152,6 @@ universe siteUniverse morphismUniverse coefficientUniverse leftUniverse rightUni
 
 variable {C : Type siteUniverse} [Category.{morphismUniverse} C] {J : GrothendieckTopology C}
   (R : Sheaf J CommRingCat.{coefficientUniverse})
-
-section Sheafification
-
-universe moduleUniverse
-
-variable [J.WEqualsLocallyBijective AddCommGrpCat.{moduleUniverse}]
-  [HasWeakSheafify J AddCommGrpCat.{moduleUniverse}]
-
-/-- `sheafification R` is additive, as Mathlib's sheafification is. -/
-instance sheafification_additive
-    [HasBinaryBiproducts (SheafOfModules.{moduleUniverse} (ringSheaf R))] :
-    (sheafification R).Additive := by
-  rw [sheafification_def]
-  infer_instance
-
-end Sheafification
 
 section Tensor
 
@@ -192,7 +178,7 @@ noncomputable def sheafTensor :
       (SheafOfModules.{rightUniverse} (ringSheaf R))
       (PresheafOfModules.{max leftUniverse rightUniverse} (ringSheaf R).obj)
       (SheafOfModules.{max leftUniverse rightUniverse} (ringSheaf R))).obj
-        (sheafification R)
+        (PresheafOfModules.sheafification (R := ringSheaf R) (𝟙 (ringSheaf R).obj))
 
 /-- The tensor product of two sheaves of modules is the sheafification of the objectwise
 tensor product of their underlying presheaves. -/
@@ -201,15 +187,14 @@ lemma sheafTensor_obj_obj (left : SheafOfModules.{leftUniverse} (ringSheaf R))
     (right : SheafOfModules.{rightUniverse} (ringSheaf R)) :
     ((sheafTensor R).obj left).obj right =
       (PresheafOfModules.sheafification (R := ringSheaf R) (𝟙 (ringSheaf R).obj)).obj
-        (PresheafOfModules.tensorObj (O := R.obj) left.val right.val) :=
-  Functor.congr_obj (sheafification_def R) _
+        (PresheafOfModules.tensorObj (O := R.obj) left.val right.val) := rfl
 
 /-- The tensor product sheaf, on a morphism in the second variable. -/
 @[simp]
 lemma sheafTensor_obj_map (left : SheafOfModules.{leftUniverse} (ringSheaf R))
     {right right' : SheafOfModules.{rightUniverse} (ringSheaf R)} (rightHom : right ⟶ right') :
     ((sheafTensor R).obj left).map rightHom =
-      (sheafification R).map
+      (PresheafOfModules.sheafification (R := ringSheaf R) (𝟙 (ringSheaf R).obj)).map
         (PresheafOfModules.tensorHom (O := R.obj) (𝟙 left.val) rightHom.val) := rfl
 
 /-- The tensor product sheaf, on a morphism in the first variable. -/
@@ -217,7 +202,7 @@ lemma sheafTensor_obj_map (left : SheafOfModules.{leftUniverse} (ringSheaf R))
 lemma sheafTensor_map_app {left left' : SheafOfModules.{leftUniverse} (ringSheaf R)}
     (leftHom : left ⟶ left') (right : SheafOfModules.{rightUniverse} (ringSheaf R)) :
     ((sheafTensor R).map leftHom).app right =
-      (sheafification R).map
+      (PresheafOfModules.sheafification (R := ringSheaf R) (𝟙 (ringSheaf R).obj)).map
         (PresheafOfModules.tensorHom (O := R.obj) leftHom.val (𝟙 right.val)) := rfl
 
 /-- The tensor product sheaf, on a pair of morphisms: the sheafification of their objectwise
@@ -228,12 +213,15 @@ lemma sheafTensor_uncurry_map {left left' : SheafOfModules.{leftUniverse} (ringS
     (leftHom : left ⟶ left') (rightHom : right ⟶ right') :
     (Functor.uncurry.obj (sheafTensor R)).map
         ((leftHom, rightHom) : (left, right) ⟶ (left', right')) =
-      (sheafification R).map
-        (PresheafOfModules.tensorHom (O := R.obj) leftHom.val rightHom.val) :=
-  ((sheafification R).map_comp
+      (PresheafOfModules.sheafification (R := ringSheaf R) (𝟙 (ringSheaf R).obj)).map
+        (PresheafOfModules.tensorHom (O := R.obj) leftHom.val rightHom.val) := by
+  let sheafificationFunctor : PresheafOfModules.{max leftUniverse rightUniverse} (ringSheaf R).obj ⥤
+      SheafOfModules.{max leftUniverse rightUniverse} (ringSheaf R) :=
+    PresheafOfModules.sheafification (R := ringSheaf R) (𝟙 (ringSheaf R).obj)
+  exact (sheafificationFunctor.map_comp
     (PresheafOfModules.tensorHom (O := R.obj) leftHom.val (𝟙 right.val))
     (PresheafOfModules.tensorHom (O := R.obj) (𝟙 left'.val) rightHom.val)).symm.trans
-    (congrArg ((sheafification R).map
+    (congrArg (sheafificationFunctor.map
       (X := PresheafOfModules.tensorObj (O := R.obj) left.val right.val)
       (Y := PresheafOfModules.tensorObj (O := R.obj) left'.val right'.val))
       (PresheafOfModules.tensorBifunctor_uncurry_map (O := R.obj) leftHom.val rightHom.val))
@@ -245,14 +233,20 @@ instance sheafTensor_additive :
     (sheafTensor.{siteUniverse, morphismUniverse, coefficientUniverse,
       leftUniverse, rightUniverse} R).Additive where
   map_add {left left'} leftHom leftHom' := by
+    let sheafificationFunctor :
+        PresheafOfModules.{max leftUniverse rightUniverse} (ringSheaf R).obj ⥤
+          SheafOfModules.{max leftUniverse rightUniverse} (ringSheaf R) :=
+      PresheafOfModules.sheafification (R := ringSheaf R) (𝟙 (ringSheaf R).obj)
+    let : sheafificationFunctor.Additive :=
+      PresheafOfModules.sheafification_additive (ringSheaf R) (𝟙 (ringSheaf R).obj)
     apply NatTrans.ext
     funext right
-    exact (congrArg ((sheafification R).map
+    exact (congrArg (sheafificationFunctor.map
       (X := PresheafOfModules.tensorObj (O := R.obj) left.val right.val)
       (Y := PresheafOfModules.tensorObj (O := R.obj) left'.val right.val))
       (PresheafOfModules.tensorHom_add_left (O := R.obj)
         leftHom.val leftHom'.val (𝟙 right.val))).trans
-      ((sheafification R).map_add
+      (sheafificationFunctor.map_add
         (f := PresheafOfModules.tensorHom (O := R.obj) leftHom.val (𝟙 right.val))
         (g := PresheafOfModules.tensorHom (O := R.obj) leftHom'.val (𝟙 right.val)))
 
@@ -260,13 +254,19 @@ instance sheafTensor_additive :
 instance sheafTensor_obj_additive (left : SheafOfModules.{leftUniverse} (ringSheaf R)) :
     ((sheafTensor.{siteUniverse, morphismUniverse, coefficientUniverse,
       leftUniverse, rightUniverse} R).obj left).Additive where
-  map_add {right right'} rightHom rightHom' :=
-    (congrArg ((sheafification R).map
+  map_add {right right'} rightHom rightHom' := by
+    let sheafificationFunctor :
+        PresheafOfModules.{max leftUniverse rightUniverse} (ringSheaf R).obj ⥤
+          SheafOfModules.{max leftUniverse rightUniverse} (ringSheaf R) :=
+      PresheafOfModules.sheafification (R := ringSheaf R) (𝟙 (ringSheaf R).obj)
+    let : sheafificationFunctor.Additive :=
+      PresheafOfModules.sheafification_additive (ringSheaf R) (𝟙 (ringSheaf R).obj)
+    exact (congrArg (sheafificationFunctor.map
       (X := PresheafOfModules.tensorObj (O := R.obj) left.val right.val)
       (Y := PresheafOfModules.tensorObj (O := R.obj) left.val right'.val))
       (PresheafOfModules.tensorHom_add_right (O := R.obj)
         (𝟙 left.val) rightHom.val rightHom'.val)).trans
-      ((sheafification R).map_add
+      (sheafificationFunctor.map_add
         (f := PresheafOfModules.tensorHom (O := R.obj) (𝟙 left.val) rightHom.val)
         (g := PresheafOfModules.tensorHom (O := R.obj) (𝟙 left.val) rightHom'.val))
 
@@ -404,24 +404,88 @@ end Upgrade
 
 end Stacks.BilinearMap
 
-namespace Stacks.SheafOfModules.Tensor
+namespace PresheafOfModules
 
-section TensorObjIso
+section Unit
 
-variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} (R : Sheaf J CommRingCat.{w})
+variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
+  {R₀ : Cᵒᵖ ⥤ RingCat.{w}} {R : Sheaf J RingCat.{w}} (α : R₀ ⟶ R.obj)
+  [Presheaf.IsLocallyInjective J α] [Presheaf.IsLocallySurjective J α]
   [J.WEqualsLocallyBijective AddCommGrpCat.{z}] [HasWeakSheafify J AddCommGrpCat.{z}]
 
-/-- The tensor product of two sheaves of modules is Mathlib's sheafification of the objectwise
-tensor product of the underlying presheaves: the isomorphism form of `sheafTensor_obj_obj`. -/
-noncomputable def sheafTensorObjIso (left right : SheafOfModules.{z} (ringSheaf R)) :
-    ((sheafTensor.{u, v, w, z, z} R).obj left).obj right ≅
-      (PresheafOfModules.sheafification (𝟙 (ringSheaf R).obj)).obj
-        (PresheafOfModules.tensorObj (O := R.obj) left.val right.val) :=
-  (sheafificationIso R).symm.app _
+/-- An equation between morphisms of presheaves of modules, read on sections. -/
+lemma hom_congr_apply' {R' : Cᵒᵖ ⥤ RingCat.{w}} {M N : PresheafOfModules.{z} R'}
+    {φ ψ : M ⟶ N} (h : φ = ψ) (X : Cᵒᵖ) (x : M.obj X) :
+    Hom.app φ X x = Hom.app ψ X x := by rw [h]
 
-end TensorObjIso
+/-- The unit of the sheafification adjunction for presheaves of modules is the canonical
+morphism `PresheafOfModules.toSheafify`. -/
+lemma sheafificationAdjunction_unit_app_eq (M : PresheafOfModules.{z} R₀) :
+    (sheafificationAdjunction α).unit.app M =
+      toSheafify α (CategoryTheory.toSheafify J M.presheaf) :=
+  (toPresheaf _).map_injective rfl
 
-end Stacks.SheafOfModules.Tensor
+/-- The unit of the sheafification adjunction for presheaves of modules is locally
+surjective. -/
+instance isLocallySurjective_sheafificationAdjunction_unit_app (M : PresheafOfModules.{z} R₀) :
+    IsLocallySurjective J ((sheafificationAdjunction α).unit.app M) :=
+  inferInstanceAs (Presheaf.IsLocallySurjective J (CategoryTheory.toSheafify J M.presheaf))
+
+/-- The unit of the sheafification adjunction for presheaves of modules is locally
+injective. -/
+instance isLocallyInjective_sheafificationAdjunction_unit_app (M : PresheafOfModules.{z} R₀) :
+    IsLocallyInjective J ((sheafificationAdjunction α).unit.app M) :=
+  inferInstanceAs (Presheaf.IsLocallyInjective J (CategoryTheory.toSheafify J M.presheaf))
+
+/-- The defining property of the morphism out of a sheafification associated with a morphism
+out of the presheaf. -/
+lemma sheafificationAdjunction_unit_comp_homEquiv_symm {M : PresheafOfModules.{z} R₀}
+    {N : SheafOfModules.{z} R}
+    (φ : M ⟶ (SheafOfModules.forget R ⋙ restrictScalars α).obj N) :
+    (sheafificationAdjunction α).unit.app M ≫ (SheafOfModules.forget R ⋙ restrictScalars α).map
+        (((sheafificationAdjunction α).homEquiv M N).symm φ) = φ := by
+  have h := ((sheafificationAdjunction α).homEquiv M N).apply_symm_apply φ
+  rw [Adjunction.homEquiv_unit] at h
+  exact h
+
+variable {α}
+
+/-- Two morphisms out of the sheafification of a presheaf of modules are equal as soon as
+their composites with the unit of the sheafification adjunction agree. -/
+lemma sheafification_hom_ext {M : PresheafOfModules.{z} R₀} {N : SheafOfModules.{z} R}
+    {f g : (sheafification α).obj M ⟶ N}
+    (h : (sheafificationAdjunction α).unit.app M ≫
+          (SheafOfModules.forget R ⋙ restrictScalars α).map f =
+        (sheafificationAdjunction α).unit.app M ≫
+          (SheafOfModules.forget R ⋙ restrictScalars α).map g) :
+    f = g := by
+  refine ((sheafificationAdjunction α).homEquiv M N).injective ?_
+  rw [Adjunction.homEquiv_unit, Adjunction.homEquiv_unit]
+  exact h
+
+/-- Naturality of the unit of the sheafification adjunction. -/
+lemma unit_comp_map {M N : PresheafOfModules.{z} R₀} (φ : M ⟶ N) :
+    (sheafificationAdjunction α).unit.app M ≫
+        (SheafOfModules.forget R ⋙ restrictScalars α).map ((sheafification α).map φ) =
+      φ ≫ (sheafificationAdjunction α).unit.app N :=
+  ((sheafificationAdjunction α).unit.naturality φ).symm
+
+/-- Naturality of the unit of the sheafification adjunction, on sections. -/
+lemma unit_naturality_apply {M N : PresheafOfModules.{z} R₀} (φ : M ⟶ N) (X : Cᵒᵖ)
+    (x : M.obj X) :
+    Hom.app ((sheafification α).map φ).val X
+        (Hom.app ((sheafificationAdjunction α).unit.app M) X x) =
+      Hom.app ((sheafificationAdjunction α).unit.app N) X (Hom.app φ X x) :=
+  hom_congr_apply' (unit_comp_map φ) X x
+
+/-- Composition of morphisms of presheaves of modules, on sections. -/
+lemma comp_app_apply {R' : Cᵒᵖ ⥤ RingCat.{w}} {M N P : PresheafOfModules.{z} R'}
+    (φ : M ⟶ N) (ψ : N ⟶ P) (X : Cᵒᵖ) (x : M.obj X) :
+    Hom.app (φ ≫ ψ) X x = Hom.app ψ X (Hom.app φ X x) := rfl
+
+end Unit
+
+end PresheafOfModules
 
 namespace PresheafOfModules
 
@@ -583,11 +647,13 @@ lemma tensorSheafBifunctor_map
     {N₁ N₂ : SheafOfModules.{z₁} (toRingCat J Osharp)} (fg : (M₁, N₁) ⟶ (M₂, N₂)) :
     ((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor.{u, v, w, z, z₁}
         Osharp))).map fg =
-      (Stacks.SheafOfModules.Tensor.sheafification Osharp).map
+      (sheafification (𝟙 (toRingCat J Osharp).obj)).map
         ((Functor.prod (SheafOfModules.forget.{z} (toRingCat J Osharp))
           (SheafOfModules.forget.{z₁} (toRingCat J Osharp)) ⋙
             (Functor.uncurry.obj (tensorBifunctor Osharp.obj))).map fg) :=
-  (Functor.map_comp (Stacks.SheafOfModules.Tensor.sheafification Osharp)
+  (Functor.map_comp
+    (sheafification (R := Stacks.SheafOfModules.Tensor.ringSheaf Osharp)
+      (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf Osharp).obj))
     (tensorHom fg.1.val (𝟙 N₁.val)) (tensorHom (𝟙 M₂.val) fg.2.val)).symm
 
 omit [J.WEqualsLocallyBijective AddCommGrpCat.{z}] [HasWeakSheafify J AddCommGrpCat.{z}]
@@ -618,7 +684,9 @@ noncomputable abbrev tensorSheafUnitRestrict :
   tensorBaseChange (toRingCatMap J a) ((moduleSheafification.{v, u, w, z} J a).obj F).val
       ((moduleSheafification.{v, u, w, z₁} J a).obj G).val ≫
     (restrictScalars (toRingCatMap J a)).map
-      ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction Osharp).unit.app
+      ((PresheafOfModules.sheafificationAdjunction
+          (R := Stacks.SheafOfModules.Tensor.ringSheaf Osharp)
+          (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf Osharp).obj)).unit.app
           (tensorObj (((moduleSheafification.{v, u, w, z} J a).obj F)).val
             (((moduleSheafification.{v, u, w, z₁} J a).obj G)).val))
 
@@ -653,7 +721,9 @@ lemma tensorSheafifyComparison_unit_tmul (X : Cᵒᵖ) (x : F.obj X) (y : G.obj 
     Hom.app (tensorSheafifyComparison J a F G).val X
         (Hom.app (moduleSheafificationUnit.{v, u, w, max z z₁} J a (tensorObj F G)) X
           (x ⊗ₜ y)) =
-      Hom.app ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction Osharp).unit.app
+      Hom.app ((PresheafOfModules.sheafificationAdjunction
+          (R := Stacks.SheafOfModules.Tensor.ringSheaf Osharp)
+          (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf Osharp).obj)).unit.app
           (tensorObj (((moduleSheafification.{v, u, w, z} J a).obj F)).val
             (((moduleSheafification.{v, u, w, z₁} J a).obj G)).val)) X
         (Hom.app (moduleSheafificationUnit.{v, u, w, z} J a F) X x ⊗ₜ
@@ -755,7 +825,7 @@ noncomputable def tensorSheafifyDesc :
         ((moduleSheafification.{v, u, w, z} J a).obj F,
           (moduleSheafification.{v, u, w, z₁} J a).obj G) ⟶
       (moduleSheafification.{v, u, w, max z z₁} J a).obj (tensorObj F G) :=
-  ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction Osharp).homEquiv
+  ((sheafificationAdjunction (𝟙 (toRingCat J Osharp).obj)).homEquiv
       (tensorObj ((moduleSheafification.{v, u, w, z} J a).obj F).val
         ((moduleSheafification.{v, u, w, z₁} J a).obj G).val)
       ((moduleSheafification.{v, u, w, max z z₁} J a).obj (tensorObj F G))).symm
@@ -768,15 +838,16 @@ lemma tensorSheafifyDesc_unit_tmul (X : Cᵒᵖ)
     (A : ((moduleSheafification.{v, u, w, z} J a).obj F).val.obj X)
     (B : ((moduleSheafification.{v, u, w, z₁} J a).obj G).val.obj X) :
     Hom.app (tensorSheafifyDesc J a F G).val X
-        (Hom.app ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction Osharp).unit.app
+        (Hom.app ((PresheafOfModules.sheafificationAdjunction
+            (R := Stacks.SheafOfModules.Tensor.ringSheaf Osharp)
+            (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf Osharp).obj)).unit.app
             (tensorObj (((moduleSheafification.{v, u, w, z} J a).obj F)).val
               (((moduleSheafification.{v, u, w, z₁} J a).obj G)).val)) X (A ⊗ₜ B)) =
       (tensorSheafifyBilinear J a F G).app X A B :=
-  hom_congr_apply
-    (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction Osharp).homEquiv_unit _ _ _).symm.trans
-      (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction Osharp).homEquiv _
-        ((moduleSheafification.{v, u, w, max z z₁} J a).obj (tensorObj F G))).apply_symm_apply
-        (tensorSheafifyDescUnit J a F G))) X (A ⊗ₜ B)
+  hom_congr_apply (sheafificationAdjunction_unit_comp_homEquiv_symm
+    (𝟙 (toRingCat J Osharp).obj)
+    (N := (moduleSheafification.{v, u, w, max z z₁} J a).obj (tensorObj F G))
+    (tensorSheafifyDescUnit J a F G)) X (A ⊗ₜ B)
 
 /-- The comparison morphism is a section of the descended morphism. -/
 lemma tensorSheafifyComparison_desc :
@@ -826,10 +897,7 @@ lemma tensorSheafifyDesc_comparison :
           Osharp))).obj
         ((moduleSheafification.{v, u, w, z} J a).obj F,
           (moduleSheafification.{v, u, w, z₁} J a).obj G)) := by
-  refine ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction Osharp).homEquiv _ _).injective
-    (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction Osharp).homEquiv_unit _ _ _).trans
-      ((tensorObj_hom_ext (fun X A B ↦ ?_)).trans
-        ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction Osharp).homEquiv_unit _ _ _).symm))
+  refine sheafification_hom_ext (tensorObj_hom_ext (fun X A B ↦ ?_))
   exact (congrArg (fun t ↦ Hom.app (tensorSheafifyComparison J a F G).val X t)
       (tensorSheafifyDesc_unit_tmul J a F G X A B)).trans
     (BilinearMap.congr_app (tensorSheafifyBilinear_postcomp_comparison J a F G) X A B)
@@ -880,25 +948,25 @@ lemma tensorSheafifyComparison_naturality_apply (X : Cᵒᵖ) (x : F.obj X) (y :
   have e1 := unit_naturality_apply (α := toRingCatMap J a) (tensorHom f g) X (x ⊗ₜ y)
   have e2 := tensorSheafifyComparison_unit_tmul J a F₂ G₂ X (Hom.app f X x) (Hom.app g X y)
   have e3 := tensorSheafifyComparison_unit_tmul J a F G X x y
-  have e4 := hom_congr_apply'
-    ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction Osharp).unit.naturality
-      ((Functor.prod (SheafOfModules.forget.{z} (toRingCat J Osharp))
-        (SheafOfModules.forget.{z₁} (toRingCat J Osharp)) ⋙
-          (Functor.uncurry.obj (tensorBifunctor Osharp.obj))).map
-        (sheafifyPairMap J a F G f g))).symm X
+  have e4 := unit_naturality_apply (α := 𝟙 (toRingCat J Osharp).obj)
+    ((Functor.prod (SheafOfModules.forget.{z} (toRingCat J Osharp))
+      (SheafOfModules.forget.{z₁} (toRingCat J Osharp)) ⋙ (Functor.uncurry.obj
+          (tensorBifunctor Osharp.obj))).map
+        (sheafifyPairMap J a F G f g)) X
     (unrestrict (toRingCatMap J a) ((moduleSheafification.{v, u, w, z} J a).obj F).val
         (Hom.app (moduleSheafificationUnit.{v, u, w, z} J a F) X x) ⊗ₜ
       unrestrict (toRingCatMap J a) ((moduleSheafification.{v, u, w, z₁} J a).obj G).val
         (Hom.app (moduleSheafificationUnit.{v, u, w, z₁} J a G) X y))
   refine ((congrArg (fun t ↦ Hom.app (tensorSheafifyComparison J a F₂ G₂).val X t) e1).trans
     e2).trans ?_
-  refine (((congrArg (fun t ↦ Hom.app ((Stacks.SheafOfModules.Tensor.sheafification Osharp).map
+  refine (((congrArg (fun t ↦ Hom.app ((sheafification (𝟙 (toRingCat J Osharp).obj)).map
       ((Functor.prod (SheafOfModules.forget.{z} (toRingCat J Osharp))
         (SheafOfModules.forget.{z₁} (toRingCat J Osharp)) ⋙ (Functor.uncurry.obj
             (tensorBifunctor Osharp.obj))).map
           (sheafifyPairMap J a F G f g))).val X t) e3).trans e4).trans ?_).symm
-  refine congrArg (fun t ↦ Hom.app
-    ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction Osharp).unit.app
+  refine congrArg (fun t ↦ Hom.app ((PresheafOfModules.sheafificationAdjunction
+      (R := Stacks.SheafOfModules.Tensor.ringSheaf Osharp)
+      (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf Osharp).obj)).unit.app
       (tensorObj (((moduleSheafification.{v, u, w, z} J a).obj F₂)).val
         (((moduleSheafification.{v, u, w, z₁} J a).obj G₂)).val)) X t) ?_
   rw [prodForget_comp_tensorBifunctor_map]
@@ -950,7 +1018,9 @@ sheafification-unit image of the original pure tensor. -/
 @[stacks 0GMW]
 lemma sheafificationTensorIso_hom_unit_tmul (U : Cᵒᵖ) (x : F.obj U) (y : G.obj U) :
     Hom.app ((sheafificationTensorIso.{v, u, w, z, z₁} J a).hom.app (F, G)).val U
-        (Hom.app ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction Osharp).unit.app
+        (Hom.app ((PresheafOfModules.sheafificationAdjunction
+            (R := Stacks.SheafOfModules.Tensor.ringSheaf Osharp)
+            (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf Osharp).obj)).unit.app
             (tensorObj (((moduleSheafification.{v, u, w, z} J a).obj F)).val
               (((moduleSheafification.{v, u, w, z₁} J a).obj G)).val)) U
           (Hom.app (moduleSheafificationUnit.{v, u, w, z} J a F) U x ⊗ₜ
@@ -1002,68 +1072,3 @@ lemma isIso_sheafification_tensor_units :
 end TensorSheafify
 
 end PresheafOfModules
-
-namespace Stacks.SheafOfModules.Tensor
-
-section SheafificationTensorUnit
-
-variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} (R : Sheaf J CommRingCat.{w})
-  [J.WEqualsLocallyBijective AddCommGrpCat.{z}] [HasWeakSheafify J AddCommGrpCat.{z}]
-
-/-- The sealed sheafification inverts the objectwise tensor product of two units of
-`sheafificationForgetAdjunction R`. This is `PresheafOfModules.sheafificationTensorIso` (Tag
-0GMW) at the identity of `R.obj`, read through `isIso_sheafification_map_iff`: Mathlib's
-sheafification inverts each of the two units, so it inverts their tensor product. -/
-theorem isIso_sheafification_map_tensorHom_unit (P Q : PresheafOfModules.{z} (ringSheaf R).obj) :
-    IsIso ((sheafification R).map (PresheafOfModules.tensorHom (O := R.obj)
-      ((sheafificationForgetAdjunction R).unit.app P)
-      ((sheafificationForgetAdjunction R).unit.app Q))) := by
-  have := Stacks.hasSheafCompose_forget₂_commRingCat.{w, v, u} J
-  have hunit (M : PresheafOfModules.{z} (ringSheaf R).obj) :
-      IsIso ((PresheafOfModules.sheafification (𝟙 (ringSheaf R).obj)).map
-        ((sheafificationForgetAdjunction R).unit.app M)) := by
-    refine (isIso_sheafification_map_iff _).mp ?_
-    rw [sheafificationForgetAdjunction_unit_app, Functor.map_comp]
-    infer_instance
-  have hpair : IsIso ((Functor.prod
-        (PresheafOfModules.moduleSheafification.{v, u, w, z} J (Osharp := R) (𝟙 R.obj))
-        (PresheafOfModules.moduleSheafification.{v, u, w, z} J (Osharp := R) (𝟙 R.obj)) ⋙
-      Functor.uncurry.obj (sheafTensor.{u, v, w, z, z} R)).map
-        (((sheafificationForgetAdjunction R).unit.app P,
-          (sheafificationForgetAdjunction R).unit.app Q) : (P, Q) ⟶ (_, _))) :=
-    ((Functor.uncurry.obj (sheafTensor.{u, v, w, z, z} R)).mapIso
-      (Iso.prod (@asIso _ _ _ _ _ (hunit P)) (@asIso _ _ _ _ _ (hunit Q)))).isIso_hom
-  have h := (NatIso.isIso_map_iff
-    (PresheafOfModules.sheafificationTensorIso.{v, u, w, z, z} (Osharp := R) J (𝟙 R.obj))
-    (((sheafificationForgetAdjunction R).unit.app P,
-      (sheafificationForgetAdjunction R).unit.app Q) : (P, Q) ⟶ (_, _))).mp hpair
-  have heq := congrArg (PresheafOfModules.sheafification (𝟙 (ringSheaf R).obj)).map
-    (PresheafOfModules.tensorBifunctor_uncurry_map (O := R.obj)
-      ((sheafificationForgetAdjunction R).unit.app P)
-      ((sheafificationForgetAdjunction R).unit.app Q))
-  exact (isIso_sheafification_map_iff _).mpr
-    ⟨@inv _ _ _ _ _ h, (eq_whisker heq.symm _).trans (@IsIso.hom_inv_id _ _ _ _ _ h),
-      (whisker_eq _ heq.symm).trans (@IsIso.inv_hom_id _ _ _ _ _ h)⟩
-
-/-- **Tag 05NA for the sealed sheafification**: the comparison `(P ⊗ Q)^# ≅ (P^# ⊗ Q^#)^#`, the
-sealed sheafification of the objectwise tensor product of the two units of
-`sheafificationForgetAdjunction R`. Its target is the tensor product sheaf of the two
-sheafifications. -/
-noncomputable def sheafificationTensorUnitIso (P Q : PresheafOfModules.{z} (ringSheaf R).obj) :
-    (sheafification R).obj (PresheafOfModules.tensorObj (O := R.obj) P Q) ≅
-      ((sheafTensor.{u, v, w, z, z} R).obj ((sheafification R).obj P)).obj
-        ((sheafification R).obj Q) :=
-  @asIso _ _ _ _ _ (isIso_sheafification_map_tensorHom_unit R P Q)
-
-/-- The comparison `sheafificationTensorUnitIso R P Q` is the sealed sheafification of the tensor
-product of the two units of `sheafificationForgetAdjunction R`. -/
-lemma sheafificationTensorUnitIso_hom (P Q : PresheafOfModules.{z} (ringSheaf R).obj) :
-    (sheafificationTensorUnitIso R P Q).hom =
-      (sheafification R).map (PresheafOfModules.tensorHom (O := R.obj)
-        ((sheafificationForgetAdjunction R).unit.app P)
-        ((sheafificationForgetAdjunction R).unit.app Q)) :=
-  rfl
-
-end SheafificationTensorUnit
-
-end Stacks.SheafOfModules.Tensor

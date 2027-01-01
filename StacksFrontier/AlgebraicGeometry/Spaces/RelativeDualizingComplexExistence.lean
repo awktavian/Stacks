@@ -32,26 +32,24 @@ Stacks 0E60.
 * [Stacks Project, Tag 0E61](https://stacks.math.columbia.edu/tag/0E61)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance]
-  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleRingedToposHom
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Simplicial
 
 universe u
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+-- The universe-polymorphic sheafification instances of the cotangent complex (imported through
+-- the small-étale duality files) leave universe constraints of the spaces-étale sites stuck.
+attribute [-instance] CategoryTheory.Sheaf.hasSheafifyAddCommGrpCat
+  CategoryTheory.Sheaf.wEqualsLocallyBijectiveAddCommGrpCat
+
 
 
 namespace AlgebraicGeometry.BigFppfSpaceSite
 
+attribute [local instance 5000] SheafOfModules.instAbelian
 -- No global `HasDerivedCategory` instance applies to modules on the small étale sites; at low
 -- priority the standard model chooses nothing where a global one exists.
 attribute [local instance low] HasDerivedCategory.standard
@@ -74,6 +72,7 @@ theorem Functor.comp_map_comp_eq_of_comp_eq {𝒞 𝒟 : Type*} [Category* 𝒞]
 /-- The two pullbacks to `V_1` of the map induced by `τ_0` agree. -/
 theorem cechOverSmallEtaleTransitionIso_trace_eq (hZ : T.schemeSite.Contains (⊤_ Scheme.{u}))
     (hb₀ : etaleRepresentable T b₀)
+    (hb₀' : Presieve.singleton b₀ ∈ T.pretopologyBigFppfPretopology Y)
     (hf : Space.IsProper T.schemeSite S T.scheme_mem f.hom)
     (hfl : Space.IsFlat T.schemeSite S T.scheme_mem f.hom)
     (hfp : Space.IsFinitePresentation T.schemeSite S T.scheme_mem f.hom)
@@ -114,7 +113,8 @@ theorem cechOverSmallEtaleTransitionIso_trace_eq (hZ : T.schemeSite.Contains (�
           (SimplexCategory.δ (0 : Fin 2))).inv.app K) ≫
         (derivedPullback (spacesEtaleRingedToposHom ((cechOverPullback b₀ f ⋙ Over.forget X).map
           (SimplexCategory.δ (0 : Fin 2)).op))).map e.hom)
-    (ω : DerivedCategory (Space.Modules.{u, u} T.schemeSite S T.scheme_mem X.obj X.property))
+    (ω : DerivedCategory (Space.Modules.{u, u} T.schemeSite S T.scheme_mem X.1 X.2))
+    (hω : Space.QcohDerived T.schemeSite S T.scheme_mem X ω)
     (eω : (Space.toSpacesEtaleDerivedModules T.schemeSite S T.scheme_mem X).obj ω ≅ K)
     (ε : (Space.smallEtaleDerivedModulePullback T.schemeSite S T.scheme_mem
       ((overAugmentation (cechOverPullback b₀ f)).app (op ⦋0⦌))).obj ω ≅ D₀.ω)
@@ -140,7 +140,7 @@ theorem cechOverSmallEtaleTransitionIso_trace_eq (hZ : T.schemeSite.Contains (�
           (Space.smallEtaleDerivedModulePullbackUnitIso (B := T.schemeSite) (S := S)
             (hS := T.scheme_mem) ((overAugmentation (cechOver b₀)).app (op ⦋0⦌))).inv) ≫
         (cechOverSmallEtaleTransitionIso b₀ 0).hom.app
-          (Space.derivedStructureSheaf T.schemeSite S T.scheme_mem Y.obj Y.property).obj =
+          (Space.derivedStructureSheaf T.schemeSite S T.scheme_mem Y.1 Y.2).obj =
       (cechOverSmallEtaleTransitionIso b₀ 1).inv.app
           ((Space.derivedModulePushforward T.schemeSite S T.scheme_mem f).obj ω) ≫
         (Space.smallEtaleDerivedModulePullback T.schemeSite S T.scheme_mem
@@ -154,7 +154,7 @@ theorem cechOverSmallEtaleTransitionIso_trace_eq (hZ : T.schemeSite.Contains (�
           (Space.smallEtaleDerivedModulePullbackUnitIso (B := T.schemeSite) (S := S)
             (hS := T.scheme_mem) ((overAugmentation (cechOver b₀)).app (op ⦋0⦌))).inv) ≫
         (cechOverSmallEtaleTransitionIso b₀ 1).hom.app
-          (Space.derivedStructureSheaf T.schemeSite S T.scheme_mem Y.obj Y.property).obj := by
+          (Space.derivedStructureSheaf T.schemeSite S T.scheme_mem Y.1 Y.2).obj := by
   have hκ := cechOverPullbackSmallEtaleTransitionIso_inv_comp_map_comp b₀ f hZ hb₀ hf hfl hfp D₀ α
     K e he ω eω ε hε
   have g : ∀ i : Fin 2, (cechOverSmallEtaleTransitionIso b₀ i).inv.app
@@ -170,7 +170,7 @@ theorem cechOverSmallEtaleTransitionIso_trace_eq (hZ : T.schemeSite.Contains (�
           (Space.smallEtaleDerivedModulePullbackUnitIso (B := T.schemeSite) (S := S)
             (hS := T.scheme_mem) ((overAugmentation (cechOver b₀)).app (op ⦋0⦌))).inv) ≫
         (cechOverSmallEtaleTransitionIso b₀ i).hom.app
-          (Space.derivedStructureSheaf T.schemeSite S T.scheme_mem Y.obj Y.property).obj =
+          (Space.derivedStructureSheaf T.schemeSite S T.scheme_mem Y.1 Y.2).obj =
       Space.smallEtaleDerivedModuleBaseChangeMap T.schemeSite S T.scheme_mem f
           ((overAugmentation (cechOver b₀)).app (op ⦋1⦌)) (cechOverPullbackFst b₀ f (op ⦋1⦌))
           ((overAugmentation (cechOverPullback b₀ f)).app (op ⦋1⦌))
@@ -245,7 +245,7 @@ theorem exists_trace_cechOver (hZ : T.schemeSite.Contains (⊤_ Scheme.{u}))
           (SimplexCategory.δ (0 : Fin 2))).inv.app K) ≫
         (derivedPullback (spacesEtaleRingedToposHom ((cechOverPullback b₀ f ⋙ Over.forget X).map
           (SimplexCategory.δ (0 : Fin 2)).op))).map e.hom)
-    (ω : DerivedCategory (Space.Modules.{u, u} T.schemeSite S T.scheme_mem X.obj X.property))
+    (ω : DerivedCategory (Space.Modules.{u, u} T.schemeSite S T.scheme_mem X.1 X.2))
     (hω : Space.QcohDerived T.schemeSite S T.scheme_mem X ω)
     (eω : (Space.toSpacesEtaleDerivedModules T.schemeSite S T.scheme_mem X).obj ω ≅ K)
     (ε : (Space.smallEtaleDerivedModulePullback T.schemeSite S T.scheme_mem
@@ -260,7 +260,7 @@ theorem exists_trace_cechOver (hZ : T.schemeSite.Contains (⊤_ Scheme.{u}))
           (spacesEtaleRingedToposHom ((overAugmentation (cechOverPullback b₀ f)).app
             (op ⦋0⦌)))).map eω.hom ≫ e.hom) :
     ∃ τ : (Space.derivedModulePushforward T.schemeSite S T.scheme_mem f).obj ω ⟶
-        (Space.derivedStructureSheaf T.schemeSite S T.scheme_mem Y.obj Y.property).obj,
+        (Space.derivedStructureSheaf T.schemeSite S T.scheme_mem Y.1 Y.2).obj,
       (Space.smallEtaleDerivedModulePullback T.schemeSite S T.scheme_mem
           ((overAugmentation (cechOver b₀)).app (op ⦋0⦌))).map τ =
         Space.smallEtaleDerivedModuleBaseChangeMap T.schemeSite S T.scheme_mem f
@@ -275,15 +275,15 @@ theorem exists_trace_cechOver (hZ : T.schemeSite.Contains (⊤_ Scheme.{u}))
     _).1 (Space.qcohDerived_derivedModulePushforward_obj T.schemeSite S T.scheme_mem f hfp.2.1
       hfp.2.2 ω hω)
   have hE' := (Space.qcohDerived_iff_toSpacesEtaleDerivedModules_obj T.schemeSite S T.scheme_mem Y
-    _).1 (Space.derivedStructureSheaf T.schemeSite S T.scheme_mem Y.obj Y.property).property
+    _).1 (Space.derivedStructureSheaf T.schemeSite S T.scheme_mem Y.1 Y.2).2
   have hex := exact_derivedPullback_map_augmentationFaceTransport
     (isHypercoveringAugmentation_cechOver T.pretopologyBigFppfPretopology b₀ hb₀') hK' hE'
     (fun n i hi g => hom_shift_eq_zero_derivedPullback_cechOver b₀ f hZ hb₀ hf hfl hfp D₀ ω hω ε
       n i hi g)
   exact exists_hom_smallEtaleDerivedModulePullback_cechOver_eq b₀ hb₀ _ _
-    (Space.derivedStructureSheaf T.schemeSite S T.scheme_mem Y.obj Y.property).property
+    (Space.derivedStructureSheaf T.schemeSite S T.scheme_mem Y.1 Y.2).2
     (fun ψ hψ => (hex ψ).1 (sub_eq_zero.2 hψ)) _
-    (cechOverSmallEtaleTransitionIso_trace_eq b₀ f hZ hb₀ hf hfl hfp D₀ α hτα K e he ω eω
+    (cechOverSmallEtaleTransitionIso_trace_eq b₀ f hZ hb₀ hb₀' hf hfl hfp D₀ α hτα K e he ω hω eω
       ε hε)
 
 /-- The augmentation `V_0 ⟶ Y` of the Čech nerve of `b₀` is surjective when `b₀` is. -/
@@ -295,7 +295,7 @@ theorem isSurjective_cechOver_augmentation_zero
     Limits.productUniqueIso (fun _ : Fin 1 => Over.mk b₀)
   have he : ((cechOver b₀).obj (op ⦋0⦌)).hom = e.hom.left ≫ b₀ := (Over.w e.hom).symm
   have : IsIso e.hom.left := inferInstanceAs (IsIso ((Over.forget Y).map e.hom))
-  change Space.IsSurjective T.schemeSite S T.scheme_mem ((cechOver b₀).obj (op ⦋0⦌)).hom.hom
+  show Space.IsSurjective T.schemeSite S T.scheme_mem ((cechOver b₀).obj (op ⦋0⦌)).hom.hom
   rw [he]
   exact Space.isSurjective_comp T.schemeSite S T.scheme_mem
     (Space.isSurjective_of_isIso T.schemeSite S T.scheme_mem e.hom.left.hom) hsurj
@@ -322,12 +322,12 @@ theorem nonempty_relativeDualizingComplex_of_trace (hZ : T.schemeSite.Contains (
     {ι : Type u} {Yi : ι → T.Spaces} {j : ∀ i, Yi i ⟶ V₀}
     (hc : IsColimit (Cofan.mk ((Space.algebraicSpacesToSheaf T.schemeSite S T.scheme_mem).obj V₀)
       fun i => (Space.algebraicSpacesToSheaf T.schemeSite S T.scheme_mem).map (j i)))
-    (hYi : ∀ i, Space.IsAffineSpace T.schemeSite S T.scheme_mem (Yi i).obj)
-    (ω : DerivedCategory (Space.Modules.{u, u} T.schemeSite S T.scheme_mem X.obj X.property))
+    (hYi : ∀ i, Space.IsAffineSpace T.schemeSite S T.scheme_mem (Yi i).1)
+    (ω : DerivedCategory (Space.Modules.{u, u} T.schemeSite S T.scheme_mem X.1 X.2))
     (ε : (Space.smallEtaleDerivedModulePullback T.schemeSite S T.scheme_mem
       ((overAugmentation (cechOverPullback b₀ f)).app (op ⦋0⦌))).obj ω ≅ D₀.ω)
     (τ : (Space.derivedModulePushforward T.schemeSite S T.scheme_mem f).obj ω ⟶
-        (Space.derivedStructureSheaf T.schemeSite S T.scheme_mem Y.obj Y.property).obj)
+        (Space.derivedStructureSheaf T.schemeSite S T.scheme_mem Y.1 Y.2).obj)
     (hτ : (Space.smallEtaleDerivedModulePullback T.schemeSite S T.scheme_mem
           ((overAugmentation (cechOver b₀)).app (op ⦋0⦌))).map τ =
         Space.smallEtaleDerivedModuleBaseChangeMap T.schemeSite S T.scheme_mem f

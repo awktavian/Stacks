@@ -162,31 +162,7 @@ def completionModificationFunctorFullyFaithful {X : (BigFppfOver B S hS)ᵒᵖ �
 
 /-! ### Base change along an étale chart -/
 
-/-- Pullbacks of fppf sheaves (in `Type (u + 1)`, where completions live), found once: instance
-search for them times out under Lean v4.35.0. -/
-local instance (priority := high) hasPullbacks_sheaf_CompletionModificationFunctor :
-    HasPullbacks (Sheaf (BigFppfOver.topology B S hS) (Type (u + 1))) := by
-  infer_instance
-
-/-- The pullback of two morphisms of fppf sheaves in `Type (u + 1)`. -/
-local instance (priority := high) hasLimit_cospan_sheaf_CompletionModificationFunctor
-    {X Y Z : Sheaf (BigFppfOver.topology B S hS) (Type (u + 1))} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 section BaseChange
-
-/-- Pullbacks of presheaves on the big fppf site over `S`, given directly: instance search for
-them times out under Lean v4.35.0. -/
-local instance (priority := high) hasPullbacks_presheaf_CompletionModificationFunctor :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  CategoryTheory.Limits.functorCategoryHasLimitsOfShape
-
-/-- The pullback of two morphisms of presheaves on the big fppf site over `S`. -/
-local instance (priority := high) hasPullback_presheaf_CompletionModificationFunctor
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
 
 variable {X X₁ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hXsp : IsAlgebraicSpace B S hS X)
   (hX : Space.IsLocallyNoetherian B S hS X) {T : Set (Space.points B S hS X)} (hT : IsClosed T)
@@ -321,19 +297,19 @@ theorem mem_essImage_completionModificationFunctor_of_affine_charts
   obtain ⟨U₀, p, hps, hpe⟩ := hXsp.exists_atlas
   let Y := (BigFppfOver.toScheme B S hS).obj U₀
   let K := Y.affineOpens
-  let A : K → Type u := fun V ↦ Γ(Y, V.val)
-  have hopen : ∀ V : K, IsOpenImmersion (V.property.fromSpec : Spec (.of (A V)) ⟶ Y) := fun V ↦
-    IsAffineOpen.isOpenImmersion_fromSpec V.property
+  let A : K → Type u := fun V ↦ Γ(Y, V.1)
+  have hopen : ∀ V : K, IsOpenImmersion (V.2.fromSpec : Spec (.of (A V)) ⟶ Y) := fun V ↦
+    IsAffineOpen.isOpenImmersion_fromSpec V.2
   have hA : ∀ V : K, B.Contains (Spec (.of (A V))) := fun V ↦
-    Scheme.size_lt_of_isOpenImmersion (V.property.fromSpec : Spec (.of (A V)) ⟶ Y) U₀.left.property
-  let str : ∀ V : K, Spec (.of (A V)) ⟶ S := fun V ↦ V.property.fromSpec ≫ B.inclusion.map U₀.hom
+    Scheme.size_lt_of_isOpenImmersion (V.2.fromSpec : Spec (.of (A V)) ⟶ Y) U₀.left.property
+  let str : ∀ V : K, Spec (.of (A V)) ⟶ S := fun V ↦ V.2.fromSpec ≫ B.inclusion.map U₀.hom
   let ι : ∀ V : K, affineOver B S hS (hA V) (str V) ⟶ U₀ := fun V ↦
-    Over.homMk (ObjectProperty.homMk V.property.fromSpec) rfl
+    Over.homMk (ObjectProperty.homMk V.2.fromSpec) rfl
   have hιet : ∀ V, Space.IsEtale B S hS (yoneda.map (ι V)) := fun V ↦
     (Space.isEtale_iff_presheaf_of_yoneda B S hS _).2
       ((Space.presheaf_yoneda_map_etale_iff B S hS (ι V)).2 (by
         have := hopen V
-        exact (inferInstance : Etale (V.property.fromSpec : Spec (.of (A V)) ⟶ Y))))
+        exact (inferInstance : Etale (V.2.fromSpec : Spec (.of (A V)) ⟶ Y))))
   have hcovx : ∀ x : (BigFppfOver.toScheme B S hS).obj U₀,
       ∃ V : K, x ∈ Set.range ((BigFppfOver.toScheme B S hS).map (ι V)) := by
     intro x

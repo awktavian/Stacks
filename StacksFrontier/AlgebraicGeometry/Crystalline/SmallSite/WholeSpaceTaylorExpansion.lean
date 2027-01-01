@@ -34,13 +34,6 @@ sum `∑_K ξ^{[K]} · σ(θ_K m)`, over any finite set of multi-indices contain
 * [Stacks Project, Proposition 60.21.3, Tag 07LG](https://stacks.math.columbia.edu/tag/07LG)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-
 @[expose] public section
 
 open CategoryTheory Opposite AlgebraicGeometry Simplicial
@@ -93,7 +86,7 @@ theorem coordinateDifference_wsCoordinate_mem (c : wholeSpaceIndex S hp) :
     (wholeSpacePresentation S hp) 1).algebraMap.ideal_comp
       (Ideal.mem_map_of_mem _ ?_)
   rw [RingHom.mem_ker]
-  change (tensorPowerPresentation (affineSituation S hp)
+  show (tensorPowerPresentation (affineSituation S hp)
     (wholeSpacePresentation S hp) 1) (coprojectionDifference _ 1 (c, 0)) = 0
   simp only [tensorPowerPresentation, coprojectionDifference, AlgHom.comp_apply, map_sub,
     MvPolynomial.rename_X, sub_self]

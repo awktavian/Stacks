@@ -151,17 +151,17 @@ theorem isNormal_of_forall_isRegularLocalRing {X : Scheme.{u}}
     (h : ∀ x : X, IsRegularLocalRing (X.presheaf.stalk x)) : IsNormal X where
   stalk_isDomain x := by
     have := h x
-    exact (isNormalDomain_of_isRegularLocalRing (X.presheaf.stalk x)).isDomain
+    exact (isNormalDomain_of_isRegularLocalRing (X.presheaf.stalk x)).1
   stalk_normal x := by
     have := h x
-    exact (isNormalDomain_of_isRegularLocalRing (X.presheaf.stalk x)).isIntegrallyClosed
+    exact (isNormalDomain_of_isRegularLocalRing (X.presheaf.stalk x)).2
 
 /-- The stalks of the spectrum of a regular local ring are regular, and the stalk at the closed
 point has the dimension of the ring. -/
 theorem isRegularLocalRing_stalk_spec (A : Type u) [CommRing A] [IsRegularLocalRing A]
     (p : Spec (.of A)) : IsRegularLocalRing ((Spec (.of A)).presheaf.stalk p) := by
   have : IsRegularRing A := ((IsLocalRing.isRegularRing_tfae (R := A)).out 1 3).mp ‹_›
-  have : p.asIdeal.IsPrime := p.isPrime
+  have : p.asIdeal.IsPrime := p.2
   have : IsRegularLocalRing (Localization.AtPrime p.asIdeal) :=
     IsRegularRing.isRegularLocalRing_of_isLocalization p.asIdeal _
   exact IsRegularLocalRing.of_ringEquiv

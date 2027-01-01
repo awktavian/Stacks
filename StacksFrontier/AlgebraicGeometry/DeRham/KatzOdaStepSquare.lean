@@ -34,8 +34,10 @@ open Stacks.Cohomology.HigherDirectImage
 
 universe u
 
-attribute [local implicit_reducible] structureSheafRing
+attribute [local implicit_reducible] structureSheafRing CategoryTheory.sheafCompose
   Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local instance_reducible] AlgebraicGeometry.SheafedSpace.sheaf
+attribute [-instance] Stacks.Cohomology.SpectralLimit.hasSheafifyOpensMax
 
 namespace Stacks.DeRhamSmooth
 

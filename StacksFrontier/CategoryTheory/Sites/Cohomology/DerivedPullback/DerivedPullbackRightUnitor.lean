@@ -90,7 +90,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy
 
-variable {X : RingedSite.{c, u, u}} {Y : RingedSite.{c', u, u}}
+variable {X : RingedTopos.{u, c, u}} {Y : RingedTopos.{u, c', u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -274,8 +274,8 @@ section Derived
 open Stacks.Sheaves.DerivedPullback (isFlat_tensorComplex_X_general flatKFlatModelsQGeneral
   flatKFlatModelsWGeneral flatKFlatModelsQGeneral_isLocalization)
 
-variable (TX : Stacks.SheafOfModules.DerivedTensorProduct.{c, u, u} X)
-  (TY : Stacks.SheafOfModules.DerivedTensorProduct.{c', u, u} Y)
+variable (TX : Stacks.SheafOfModules.DerivedTensorProduct.{c, u, u} X.toRingedSite)
+  (TY : Stacks.SheafOfModules.DerivedTensorProduct.{c', u, u} Y.toRingedSite)
 
 omit [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]

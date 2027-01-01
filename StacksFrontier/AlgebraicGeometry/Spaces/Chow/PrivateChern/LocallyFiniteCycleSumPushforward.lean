@@ -46,15 +46,15 @@ variable (D : BaseSpaceDimensionSituation.{u})
 private theorem subspacePointSet_subset_closure_image_of_closureImage_eq (k : ℤ)
     (T : Set (points D.site D.base D.base_mem X)) (α : CycleGroup D sX k)
     (hαT : ∀ Z : IntegralClosedSubspace D.site D.base D.base_mem X,
-      α.val Z ≠ 0 → subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆ T)
-    (Z : IntegralClosedSubspace D.site D.base D.base_mem X) (hαZ : α.val Z ≠ 0)
+      α.1 Z ≠ 0 → subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆ T)
+    (Z : IntegralClosedSubspace D.site D.base D.base_mem X) (hαZ : α.1 Z ≠ 0)
     (Z' : IntegralClosedSubspace D.site D.base D.base_mem Y)
     (him : IntegralClosedSubspace.closureImage D.site D.base D.base_mem hY.1
       (D.isDecentSpace_of_isGood sY hY) f Z = Z') :
     subspacePointSet D.site D.base D.base_mem Y Z'.subspace ⊆
       closure (pointsMap D.site D.base D.base_mem X f '' T) := by
-  rw [← him, ← closure_image_cycleSupportFamily D sY hY f α.val hαZ,
-    cycleSupportFamily_of_ne_zero D α.val hαZ]
+  rw [← him, ← closure_image_cycleSupportFamily D sY hY f α.1 hαZ,
+    cycleSupportFamily_of_ne_zero D α.1 hαZ]
   exact closure_mono (Set.image_mono (hαT Z hαZ))
 
 /-- The pushforward `f_*α` of a cycle supported on `T ⊆ |X|` is supported on the closure of
@@ -62,12 +62,12 @@ private theorem subspacePointSet_subset_closure_image_of_closureImage_eq (k : �
 theorem subspacePointSet_subset_of_properCyclePushforward_ne_zero (k : ℤ)
     (T : Set (points D.site D.base D.base_mem X)) (α : CycleGroup D sX k)
     (hαT : ∀ Z : IntegralClosedSubspace D.site D.base D.base_mem X,
-      α.val Z ≠ 0 → subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆ T)
+      α.1 Z ≠ 0 → subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆ T)
     (Z' : IntegralClosedSubspace D.site D.base D.base_mem Y)
-    (hZ' : (properCyclePushforward D sX hX sY hY hfB hf k α).val Z' ≠ 0) :
+    (hZ' : (properCyclePushforward D sX hX sY hY hfB hf k α).1 Z' ≠ 0) :
     subspacePointSet D.site D.base D.base_mem Y Z'.subspace ⊆
       closure (pointsMap D.site D.base D.base_mem X f '' T) := by
-  obtain ⟨Z, hZne, hZim, -⟩ := exists_of_properPushforwardCoeff_ne_zero D sX hX sY hY f α.val hZ'
+  obtain ⟨Z, hZne, hZim, -⟩ := exists_of_properPushforwardCoeff_ne_zero D sX hX sY hY f α.1 hZ'
   exact subspacePointSet_subset_closure_image_of_closureImage_eq D sX sY hY k T α hαT Z hZne Z'
     hZim
 
@@ -78,7 +78,7 @@ theorem properCyclePushforward_locallyFiniteCycleSum (k : ℤ)
     (T : I → Set (points D.site D.base D.base_mem X)) (hTc : ∀ i, IsClosed (T i))
     (hT : LocallyFinite T) (α : I → CycleGroup D sX k)
     (hαT : ∀ (i : I) (Z : IntegralClosedSubspace D.site D.base D.base_mem X),
-      (α i).val Z ≠ 0 → subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆ T i) :
+      (α i).1 Z ≠ 0 → subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆ T i) :
     properCyclePushforward D sX hX sY hY hfB hf k (locallyFiniteCycleSum D sX k T hT α hαT) =
       locallyFiniteCycleSum D sY k
         (fun i => closure (pointsMap D.site D.base D.base_mem X f '' T i))
@@ -88,24 +88,24 @@ theorem properCyclePushforward_locallyFiniteCycleSum (k : ℤ)
           (T i) (α i) (hαT i)) := by
   classical
   refine Subtype.ext (funext fun Z' => ?_)
-  change properCyclePushforwardCoeff D sX hX sY hY f
+  show properCyclePushforwardCoeff D sX hX sY hY f
       (locallyFiniteCycleSumCoeff D sX k α) Z' =
-    ∑ᶠ i : I, properCyclePushforwardCoeff D sX hX sY hY f (α i).val Z'
+    ∑ᶠ i : I, properCyclePushforwardCoeff D sX hX sY hY f (α i).1 Z'
   set ξ := Z'.ambientGenericPoint D.site D.base D.base_mem
   obtain ⟨V, hV, hVfin⟩ :=
     (locallyFinite_closure_image_pointsMap D sX hX sY hY hfB hf T hTc hT).1 ξ
   set F := {i : I | ((closure (pointsMap D.site D.base D.base_mem X f '' T i)) ∩ V).Nonempty}
   have hF : F.Finite := hVfin
-  set S := ⋃ i ∈ F, {Z : IntegralClosedSubspace D.site D.base D.base_mem X | (α i).val Z ≠ 0 ∧
+  set S := ⋃ i ∈ F, {Z : IntegralClosedSubspace D.site D.base D.base_mem X | (α i).1 Z ≠ 0 ∧
       IntegralClosedSubspace.closureImage D.site D.base D.base_mem hY.1
         (D.isDecentSpace_of_isGood sY hY) f Z = Z'}
   have hS : S.Finite := hF.biUnion fun i _ =>
-    finite_properCycleFibre D sX hX sY hY hfB hf (α i).val (α i).property.1 Z'
+    finite_properCycleFibre D sX hX sY hY hfB hf (α i).1 (α i).2.1 Z'
   set g : I → IntegralClosedSubspace D.site D.base D.base_mem X → ℤ := fun i Z =>
-    (α i).val Z * properCycleMult D sX hX sY hY f Z Z'
+    (α i).1 Z * properCycleMult D sX hX sY hY f Z Z'
   have hg : ∀ i Z, g i Z ≠ 0 → i ∈ F ∧ Z ∈ S := by
     intro i Z hgiZ
-    have hαZ : (α i).val Z ≠ 0 := left_ne_zero_of_mul hgiZ
+    have hαZ : (α i).1 Z ≠ 0 := left_ne_zero_of_mul hgiZ
     have him := ((properCycleMult_ne_zero_iff D sX hX sY hY f Z Z').1
       (right_ne_zero_of_mul hgiZ)).1
     have hiF : i ∈ F := by
@@ -140,7 +140,7 @@ theorem properCyclePushforward_locallyFiniteCycleSum (k : ℤ)
             push Not at h
             exact hi (finsum_eq_zero_of_forall_eq_zero h)
           simpa using (hg i Z hZ).1
-    _ = ∑ᶠ i : I, properCyclePushforwardCoeff D sX hX sY hY f (α i).val Z' := rfl
+    _ = ∑ᶠ i : I, properCyclePushforwardCoeff D sX hX sY hY f (α i).1 Z' := rfl
 
 end AlgebraicGeometry.Space.PrivateChern
 

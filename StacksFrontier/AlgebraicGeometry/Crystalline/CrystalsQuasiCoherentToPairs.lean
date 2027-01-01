@@ -300,13 +300,6 @@ different `Algebra D B` instances on one type, which the construction of
 * [Stacks Project, Tag 07MD](https://stacks.math.columbia.edu/tag/07MD)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-
 @[expose] public section
 
 open CategoryTheory Opposite AlgebraicGeometry
@@ -598,7 +591,7 @@ theorem isOverWholeSpace_of_isIsomorphic {B C : CrystallineThickening S} (h : Is
   have hC' : IsIso C.obj.toX := hC
   have hnat : ((CrystallineThickening.ι S).mapIso e).hom.sourceHom ≫ C.obj.toX = B.obj.toX :=
     ((CrystallineThickening.ι S).mapIso e).hom.toX_naturality
-  change IsIso B.obj.toX
+  show IsIso B.obj.toX
   rw [← hnat]
   infer_instance
 
@@ -646,7 +639,7 @@ theorem PreReduction07JG.levelRingHom_restrict (R : PreReduction07JG S A D g Ome
     {e e' : ℕ} (h : e ⟶ e') (a : (D : Type u)) :
     ((structureSheaf S).obj.map (R.levelSystem.map h).op).hom (R.levelRingHom e' a) =
       R.levelRingHom e a :=
-  (R.ringEquiv a).property h
+  (R.ringEquiv a).2 h
 
 /-- **The sections of a crystal over the levels of a reduction datum are compatible with the
 system.**  This is the membership condition of
@@ -658,7 +651,7 @@ theorem PreReduction07JG.sections_restrict (R : PreReduction07JG S A D g Omega d
     (m : (R.functor.obj F).carrier) :
     F.obj.val.map (R.levelSystem.map h).op ((R.sections F m).val e') =
       (R.sections F m).val e :=
-  (R.sections F m).property h
+  (R.sections F m).2 h
 
 end PreLevels
 

@@ -89,6 +89,7 @@ namespace Stacks.EvenWeightProj
 universe u
 
 attribute [local instance] ProjectiveSpectrum.isPrime
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 /-- The weight assigning degree `2` to the single variable of `k[X]`. -/
 public def evenWeight : Fin 1 → ℕ := fun _ => 2
@@ -145,8 +146,8 @@ public def pt : ProjectiveSpectrum (grading k) where
 public theorem ne_zero_of_mem_primeCompl
     (s : (pt k).asHomogeneousIdeal.toIdeal.primeCompl) : (s : Poly k) ≠ 0 := by
   intro h
-  refine s.property ?_
-  change (s : Poly k) ∈ (⊥ : HomogeneousIdeal (grading k)).toIdeal
+  refine s.2 ?_
+  show (s : Poly k) ∈ (⊥ : HomogeneousIdeal (grading k)).toIdeal
   rw [HomogeneousIdeal.toIdeal_bot, Ideal.mem_bot]
   exact h
 
@@ -200,12 +201,12 @@ a nonzero degree-zero fraction. -/
 public theorem degreeZeroModuleAt_tensorTwist_ne_bot :
     degreeZeroModuleAt (grading k) (tensorTwist k) (pt k) ≠ ⊥ := by
   have hx : xvar k ∈ oddTwist k 1 := by
-    change xvar k ∈ ProjectiveSpectrum.Proj.integerGrading (grading k) ((2 : ℕ) : ℤ)
+    show xvar k ∈ ProjectiveSpectrum.Proj.integerGrading (grading k) ((2 : ℕ) : ℤ)
     rw [ProjectiveSpectrum.Proj.integerGrading_natCast,
       ProjectiveSpectrum.Proj.mem_homogeneousSubmodule]
     exact xvar_mem k
   have h1 : (1 : Poly k) ∈ oddTwist k (-1) := by
-    change (1 : Poly k) ∈ ProjectiveSpectrum.Proj.integerGrading (grading k) ((0 : ℕ) : ℤ)
+    show (1 : Poly k) ∈ ProjectiveSpectrum.Proj.integerGrading (grading k) ((0 : ℕ) : ℤ)
     rw [ProjectiveSpectrum.Proj.integerGrading_natCast,
       ProjectiveSpectrum.Proj.mem_homogeneousSubmodule]
     simpa using SetLike.one_mem_graded (grading k)
@@ -234,7 +235,8 @@ local instance subsingletonTensorProductOfLeft {R : Type*} [CommRing R] {A B : T
     Subsingleton (A ⊗[R] B) := by
   have h : ∀ z : A ⊗[R] B, z = 0 := by
     intro z
-    induction z using TensorProduct.inductionOn with
+    induction z using TensorProduct.induction_on with
+    | zero => rfl
     | tmul m n => rw [Subsingleton.elim m 0, TensorProduct.zero_tmul]
     | add x y hx hy => rw [hx, hy, add_zero]
   exact ⟨fun a b => by rw [h a, h b]⟩

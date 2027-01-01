@@ -138,7 +138,7 @@ theorem locallyFinite_of_isClosedEmbedding_extend {α β : Type*} [TopologicalSp
     obtain ⟨s, hsf, rfl⟩ := hsub i hpg
     exact ⟨i, ⟨s, hsf, hVt hpV⟩, rfl⟩
   · refine ⟨(Set.range q)ᶜ, hq.isClosed_range.isOpen_compl.mem_nhds hx, ?_⟩
-    convert Set.finite_empty using 1
+    convert Set.finite_empty
     refine Set.eq_empty_iff_forall_notMem.2 fun w hw => ?_
     obtain ⟨p, hpg, hpc⟩ := hw
     obtain ⟨i, rfl⟩ := exists_eq_of_mem_of_empty hempty hpg
@@ -302,10 +302,10 @@ theorem cycleClosedPushforward_mem_cyclesOfDimension (sX : X ⟶ D.space)
 noncomputable def cycleGroupClosedPushforward (sX : X ⟶ D.space)
     (hsX : IsLocallyOfFiniteType D.site D.base D.base_mem sX) (sY : Y ⟶ D.space)
     (hic : i ≫ sX = sY) (k : ℤ) : CycleGroup D sY k →+ CycleGroup D sX k where
-  toFun β := ⟨cycleClosedPushforward D hX hY hXdec hi β.val,
-    cycleClosedPushforward_mem_cyclesOfDimension D hX hY hXdec hi sX hsX sY hic k β.property⟩
+  toFun β := ⟨cycleClosedPushforward D hX hY hXdec hi β.1,
+    cycleClosedPushforward_mem_cyclesOfDimension D hX hY hXdec hi sX hsX sY hic k β.2⟩
   map_zero' := Subtype.ext (cycleClosedPushforward_zero D hX hY hXdec hi)
-  map_add' β γ := Subtype.ext (cycleClosedPushforward_add D hX hY hXdec hi β.val γ.val)
+  map_add' β γ := Subtype.ext (cycleClosedPushforward_add D hX hY hXdec hi β.1 γ.1)
 
 /-- Pushforward along a closed immersion is injective on cycles: the map on integral closed
 subspaces is injective, and the coefficient at an image is the original coefficient. -/
@@ -315,11 +315,11 @@ theorem injective_cycleGroupClosedPushforward (sX : X ⟶ D.space)
     Function.Injective
       (cycleGroupClosedPushforward D hX hY hXdec hi sX hsX sY hic k) := by
   intro β γ h
-  have h' : cycleClosedPushforward D hX hY hXdec hi β.val =
-      cycleClosedPushforward D hX hY hXdec hi γ.val := congrArg Subtype.val h
+  have h' : cycleClosedPushforward D hX hY hXdec hi β.1 =
+      cycleClosedPushforward D hX hY hXdec hi γ.1 := congrArg Subtype.val h
   refine Subtype.ext (funext fun Z => ?_)
-  rw [← cycleClosedPushforward_apply_pushforward D hX hY hXdec hi β.val Z,
-    ← cycleClosedPushforward_apply_pushforward D hX hY hXdec hi γ.val Z, h']
+  rw [← cycleClosedPushforward_apply_pushforward D hX hY hXdec hi β.1 Z,
+    ← cycleClosedPushforward_apply_pushforward D hX hY hXdec hi γ.1 Z, h']
 
 end Pushforward
 
@@ -337,7 +337,7 @@ noncomputable def cycleGroupRestrict (sX : X ⟶ D.space) (hX : D.IsGood sX) (sU
     (hU : D.IsGood sU) {j : U ⟶ X} (hj : IsOpenImmersion D.site D.base D.base_mem j)
     (hjc : j ≫ sX = sU) (k : ℤ) :
     CycleGroup D sX k →+ CycleGroup D sU k where
-  toFun α := ⟨fun W => α.val (IntegralClosedSubspace.closureImage D.site D.base D.base_mem hX.1
+  toFun α := ⟨fun W => α.1 (IntegralClosedSubspace.closureImage D.site D.base D.base_mem hX.1
       (D.isDecentSpace_of_isGood sX hX) j W), by
     have himm : IsImmersion D.site D.base D.base_mem j :=
       isImmersion_of_isOpenImmersion D.site D.base D.base_mem hj
@@ -345,7 +345,7 @@ noncomputable def cycleGroupRestrict (sX : X ⟶ D.space) (hX : D.IsGood sX) (sU
       (D.isDecentSpace_of_isGood sX hX) himm
     refine ⟨?_, ?_⟩
     · refine locallyFinite_of_continuous_comap
-        (continuous_pointsMap D.site D.base D.base_mem j) hinj (fun W => ?_) α.property.1
+        (continuous_pointsMap D.site D.base D.base_mem j) hinj (fun W => ?_) α.2.1
       rw [IntegralClosedSubspace.subspacePointSet_closureImage]
       split_ifs
       · simp
@@ -353,7 +353,7 @@ noncomputable def cycleGroupRestrict (sX : X ⟶ D.space) (hX : D.IsGood sX) (sU
     · intro W hW
       rw [← hjc, ← IntegralClosedSubspace.deltaDimension_closureImage D sX hX.2.2 hX.1 hU.1
         (D.isDecentSpace_of_isGood sX hX) himm W]
-      exact α.property.2 _ hW⟩
+      exact α.2.2 _ hW⟩
   map_zero' := rfl
   map_add' α γ := rfl
 
@@ -363,8 +363,8 @@ theorem cycleGroupRestrict_apply (sX : X ⟶ D.space) (hX : D.IsGood sX) (sU : U
     (hU : D.IsGood sU) {j : U ⟶ X} (hj : IsOpenImmersion D.site D.base D.base_mem j)
     (hjc : j ≫ sX = sU) (k : ℤ) (α : CycleGroup D sX k)
     (W : IntegralClosedSubspace D.site D.base D.base_mem U) :
-    (cycleGroupRestrict D sX hX sU hU hj hjc k α).val W =
-      α.val (IntegralClosedSubspace.closureImage D.site D.base D.base_mem hX.1
+    (cycleGroupRestrict D sX hX sU hU hj hjc k α).1 W =
+      α.1 (IntegralClosedSubspace.closureImage D.site D.base D.base_mem hX.1
         (D.isDecentSpace_of_isGood sX hX) j W) :=
   rfl
 
@@ -452,7 +452,7 @@ theorem IntegralClosedSubspace.exists_closureImage_eq
         subspacePointSet D.site D.base D.base_mem U
           (integralClosedSubspaceOfPoints D.site D.base D.base_mem hU hUdec T).subspace) := by
     rw [hpts]
-    change subspacePointSet D.site D.base D.base_mem X W.subspace =
+    show subspacePointSet D.site D.base D.base_mem X W.subspace =
       closure (pointsMap D.site D.base D.base_mem U j ''
         (pointsMap D.site D.base D.base_mem U j ⁻¹'
           subspacePointSet D.site D.base D.base_mem X W.subspace))
@@ -488,7 +488,7 @@ theorem cycleGroupRestrict_eq_zero_iff (sX : X ⟶ D.space) (hX : D.IsGood sX) (
   constructor
   · intro hz
     -- a subspace carrying a nonzero coefficient lies in the closed part
-    have hoff : ∀ W : IntegralClosedSubspace D.site D.base D.base_mem X, α.val W ≠ 0 →
+    have hoff : ∀ W : IntegralClosedSubspace D.site D.base D.base_mem X, α.1 W ≠ 0 →
         subspacePointSet D.site D.base D.base_mem X W.subspace ⊆
           Set.range (pointsMap D.site D.base D.base_mem Y i) := by
       intro W hW
@@ -499,14 +499,14 @@ theorem cycleGroupRestrict_eq_zero_iff (sX : X ⟶ D.space) (hX : D.IsGood sX) (
         exact hp (hcomplement ▸ hnot)
       obtain ⟨W', rfl⟩ := IntegralClosedSubspace.exists_closureImage_eq D hX.1 hU.1 hXdec hUdec
         hj W ⟨p, hpW, hpj⟩
-      exact hW (congrArg (fun e : CycleGroup D sU k => e.val W') hz)
+      exact hW (congrArg (fun e : CycleGroup D sU k => e.1 W') hz)
     -- every such subspace is the image of one of the closed part
-    have hex : ∀ W : IntegralClosedSubspace D.site D.base D.base_mem X, α.val W ≠ 0 →
+    have hex : ∀ W : IntegralClosedSubspace D.site D.base D.base_mem X, α.1 W ≠ 0 →
         ∃ Z, IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX.1 hY.1 hXdec hi Z
           = W := fun W hW =>
       IntegralClosedSubspace.exists_pushforward_eq D.site D.base D.base_mem hX.1 hY.1 hXdec
         hYdec hi W (hoff W hW)
-    have hβmem : (fun Z => α.val (IntegralClosedSubspace.pushforward D.site D.base D.base_mem
+    have hβmem : (fun Z => α.1 (IntegralClosedSubspace.pushforward D.site D.base D.base_mem
         hX.1 hY.1 hXdec hi Z)) ∈ cyclesOfDimension D sY k := by
       refine ⟨?_, ?_⟩
       · refine locallyFinite_of_continuous_comap
@@ -514,7 +514,7 @@ theorem cycleGroupRestrict_eq_zero_iff (sX : X ⟶ D.space) (hX : D.IsGood sX) (
           (IntegralClosedSubspace.injective_pushforward D.site D.base D.base_mem hX.1 hY.1
             hXdec hi)
           (e := IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX.1 hY.1 hXdec hi)
-          (fun Z => ?_) α.property.1
+          (fun Z => ?_) α.2.1
         rw [IntegralClosedSubspace.subspacePointSet_pushforward]
         split_ifs
         · simp
@@ -522,11 +522,11 @@ theorem cycleGroupRestrict_eq_zero_iff (sX : X ⟶ D.space) (hX : D.IsGood sX) (
       · intro Z hZ
         rw [← hic,
           ← IntegralClosedSubspace.deltaDimension_pushforward D sX hX.2.2 hX.1 hY.1 hXdec hi Z]
-        exact α.property.2 _ hZ
+        exact α.2.2 _ hZ
     refine ⟨⟨_, hβmem⟩, Subtype.ext (funext fun W => ?_)⟩
-    change cycleClosedPushforward D hX.1 hY.1 hXdec hi
-      (fun Z => α.val (IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX.1 hY.1
-        hXdec hi Z)) W = α.val W
+    show cycleClosedPushforward D hX.1 hY.1 hXdec hi
+      (fun Z => α.1 (IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX.1 hY.1
+        hXdec hi Z)) W = α.1 W
     by_cases hW : ∃ Z, IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX.1 hY.1
         hXdec hi Z = W
     · obtain ⟨Z, rfl⟩ := hW
@@ -574,25 +574,25 @@ theorem cycleGroupRestrict_surjective (sX : X ⟶ D.space) (hX : D.IsGood sX) (s
   intro β
   have hcoeff : ∀ W : IntegralClosedSubspace D.site D.base D.base_mem U,
       Function.extend (IntegralClosedSubspace.closureImage D.site D.base D.base_mem hX.1 hXdec j)
-          β.val 0 (IntegralClosedSubspace.closureImage D.site D.base D.base_mem hX.1 hXdec j W) =
-        β.val W :=
-    fun W => hinj.extend_apply β.val 0 W
+          β.1 0 (IntegralClosedSubspace.closureImage D.site D.base D.base_mem hX.1 hXdec j W) =
+        β.1 W :=
+    fun W => hinj.extend_apply β.1 0 W
   have hvanish : ∀ W : IntegralClosedSubspace D.site D.base D.base_mem X,
       (∀ W', IntegralClosedSubspace.closureImage D.site D.base D.base_mem hX.1 hXdec j W' ≠ W) →
         Function.extend
-          (IntegralClosedSubspace.closureImage D.site D.base D.base_mem hX.1 hXdec j) β.val 0 W =
+          (IntegralClosedSubspace.closureImage D.site D.base D.base_mem hX.1 hXdec j) β.1 0 W =
           0 :=
-    fun W hW => Function.extend_apply' β.val
+    fun W hW => Function.extend_apply' β.1
       (0 : IntegralClosedSubspace D.site D.base D.base_mem X → ℤ) W
       fun h => hW h.choose h.choose_spec
   have hmem : Function.extend
-      (IntegralClosedSubspace.closureImage D.site D.base D.base_mem hX.1 hXdec j) β.val 0 ∈
+      (IntegralClosedSubspace.closureImage D.site D.base D.base_mem hX.1 hXdec j) β.1 0 ∈
       cyclesOfDimension D sX k := by
     refine ⟨?_, ?_⟩
     · refine locallyFinite_of_isOpenEmbedding_extend hnoeth
         (isOpenEmbedding_pointsMap_of_isOpenImmersion D hX.1 hj)
         (e := IntegralClosedSubspace.closureImage D.site D.base D.base_mem hX.1 hXdec j)
-        (fun W hW => ?_) (fun W => ?_) β.property.1
+        (fun W hW => ?_) (fun W => ?_) β.2.1
       · simp [hvanish W hW]
       · simp only [hcoeff W, IntegralClosedSubspace.subspacePointSet_closureImage]
         split_ifs
@@ -604,7 +604,7 @@ theorem cycleGroupRestrict_surjective (sX : X ⟶ D.space) (hX : D.IsGood sX) (s
       · obtain ⟨W', rfl⟩ := hWe
         rw [IntegralClosedSubspace.deltaDimension_closureImage D sX hX.2.2 hX.1 hU.1 hXdec himm
           W', hjc]
-        exact β.property.2 W' fun h => hW ((hcoeff W').trans h)
+        exact β.2.2 W' fun h => hW ((hcoeff W').trans h)
       · rw [hvanish W fun W' h => hWe ⟨W', h⟩] at hW
         exact absurd rfl hW
   exact ⟨⟨_, hmem⟩, Subtype.ext (funext fun W => hcoeff W)⟩

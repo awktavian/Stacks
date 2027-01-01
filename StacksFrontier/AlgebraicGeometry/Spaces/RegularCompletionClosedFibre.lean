@@ -40,9 +40,6 @@ variable (hAc : B.Contains (Spec (.of (AdicCompletion (IsLocalRing.maximalIdeal 
 variable {X : (BigFppfOver B (Spec (.of A)) hA)ᵒᵖ ⥤ Type u}
 variable (f : X ⟶ yoneda.obj (Over.mk (𝟙 (B.obj hA))))
 
-attribute [local instance high] hasPullbacks_presheaf_CompletionBaseChange
-  hasPullback_presheaf_CompletionBaseChange
-
 
 omit [IsNoetherianRing A] [IsLocalRing A] in
 /-- The identity of the represented presheaf of the terminal object is an étale chart. -/
@@ -54,7 +51,7 @@ private theorem presheaf_etale_id_terminal :
   refine presheaf_id_of_iso B (Spec (.of A)) hA _ (fun {_ _} g hg ↦ ?_) _
   have : IsIso ((BigFppfOver.toScheme B (Spec (.of A)) hA).map g) := by
     let _ := hg; infer_instance
-  change AlgebraicGeometry.Etale ((BigFppfOver.toScheme B (Spec (.of A)) hA).map g)
+  show AlgebraicGeometry.Etale ((BigFppfOver.toScheme B (Spec (.of A)) hA).map g)
   infer_instance
 
 /-- Regularity at a point of the closed fibre is unchanged by base change of the base ring to

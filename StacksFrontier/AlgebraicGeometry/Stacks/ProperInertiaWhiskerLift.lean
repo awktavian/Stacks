@@ -98,7 +98,7 @@ theorem exists_lift_of_isProper {U V : BigFppfOver B S hS} (j : V ⟶ U)
   let iK : K₀ ≅ V := Over.isoMk
     (ObjectProperty.isoMk _ eV.symm) (by
       apply ObjectProperty.hom_ext
-      change eV.inv ≫ V.hom.hom = _
+      show eV.inv ≫ V.hom.hom = _
       have h := congrArg (fun k => k.hom) (Over.w j)
       change j.left.hom ≫ U.hom.hom = V.hom.hom at h
       rw [← h, ← Category.assoc, hinc]
@@ -119,7 +119,7 @@ theorem exists_lift_of_isProper {U V : BigFppfOver B S hS} (j : V ⟶ U)
       generic := yoneda.map iK.hom ≫ x
       special := yoneda.map iR.hom ≫ y
       comm := by
-        change (yoneda.map iK.hom ≫ x) ≫ p =
+        show (yoneda.map iK.hom ≫ x) ≫ p =
           yoneda.map j₀ ≫ yoneda.map iR.hom ≫ y
         rw [Category.assoc, hxy, ← Category.assoc, ← yoneda.map_comp, hj₀,
           yoneda.map_comp, Category.assoc] }
@@ -127,14 +127,14 @@ theorem exists_lift_of_isProper {U V : BigFppfOver B S hS} (j : V ⟶ U)
     (Space.isProper_iff_forall_unique_lift_of_isFiniteType_of_isQuasiSeparated hX hY p
       hp.2.1 (Space.isQuasiSeparated_of_isSeparated B S hS hp.1)).mp hp q
   refine ⟨yoneda.map iR.inv ≫ l.map, ?_, ?_⟩
-  · apply ((yoneda.mapIso iK).cancel_iso_hom_left _ _).mp
-    rw [Functor.mapIso_hom, ← Category.assoc, ← yoneda.map_comp, hj₀, yoneda.map_comp]
+  · apply (cancel_epi (yoneda.map iK.hom)).mp
+    rw [← Category.assoc, ← yoneda.map_comp, hj₀, yoneda.map_comp]
     have hl := l.generic_comm
     change yoneda.map j₀ ≫ l.map = yoneda.map iK.hom ≫ x at hl
     simpa only [Category.assoc, ← yoneda.map_comp_assoc, Iso.hom_inv_id,
       CategoryTheory.Functor.map_id, Category.id_comp, Category.comp_id] using hl
   · rw [Category.assoc, l.special_comm]
-    change yoneda.map iR.inv ≫ yoneda.map iR.hom ≫ y = y
+    show yoneda.map iR.inv ≫ yoneda.map iR.hom ≫ y = y
     simp [← yoneda.map_comp_assoc]
 
 /-- **The relocalised form of `AlgebraicGeometry.Stack.exists_lift_of_isProper`.** If the algebraic
@@ -148,52 +148,50 @@ theorem exists_section_of_isProper {U V : BigFppfOver B S hS} (j : V ⟶ U)
     (eV : (BigFppfOver.toScheme B S hS).obj V ≅ Spec (.of (FractionRing R)))
     (hj : (BigFppfOver.toScheme B S hS).map j =
       eV.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap R (FractionRing R))) ≫ eU.inv)
-    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-    (hF : IsAlgebraicSpace B U.left.obj U.left.property F)
+    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F)
     (hp : Space.IsProper B S hS
       (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)).hom)
+        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom)
     (s : F.obj (.op (Over.mk j.left))) :
     ∃ t : F.obj (.op (Over.mk (𝟙 U.left))),
       F.map (Over.homMk j.left (Category.comp_id _) :
         Over.mk j.left ⟶ Over.mk (𝟙 U.left)).op t = s := by
-  let A : AlgebraicSpaces B U.left.obj U.left.property := ⟨F, hF⟩
-  let G := spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom
-  let i := (spacesOverSmallerBaseFunctorForgetIso B U.left.obj S U.left.property hS U.hom).app A
+  let A : AlgebraicSpaces B U.left.1 U.left.2 := ⟨F, hF⟩
+  let G := spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom
+  let i := (spacesOverSmallerBaseFunctorForgetIso B U.left.1 S U.left.2 hS U.hom).app A
   let p := (algebraicSpaceMap B S hS U (G.obj A)).hom
   let s₀ : ((OverShriek.relocalizePresheafFunctor U.hom).obj F).obj (.op V) := ⟨⟨j.left, s⟩, j.w⟩
-  let x : yoneda.obj V ⟶ (G.obj A).obj.left := yonedaEquiv.symm (i.inv.app _ s₀)
+  let x : yoneda.obj V ⟶ (G.obj A).1.left := yonedaEquiv.symm (i.inv.app _ s₀)
   have hx : x ≫ p = yoneda.map j := by
     apply yonedaEquiv.injective
-    change p.app (.op V) ((G.obj A).obj.left.map (𝟙 V).op (i.inv.app (.op V) s₀)) = j
+    show p.app (.op V) ((G.obj A).1.left.map (𝟙 V).op (i.inv.app (.op V) s₀)) = j
     rw [op_id, CategoryTheory.Functor.map_id]
-    exact spacesOverSmallerBaseFunctor_hom_app_forgetIso_inv_app B U.left.obj S U.left.property hS
+    exact spacesOverSmallerBaseFunctor_hom_app_forgetIso_inv_app B U.left.1 S U.left.2 hS
       U.hom A (.op V) s₀
   obtain ⟨l, hl, hlp⟩ := exists_lift_of_isProper B S hS j R eU eV hj (G.obj A).property
-    (isAlgebraicSpace_yoneda B S hS (Over.mk U.hom)) p hp x (𝟙 _)
-    (by rw [Category.comp_id]; exact hx)
+    (isAlgebraicSpace_yoneda B S hS (Over.mk U.hom)) p hp x (𝟙 _) (by simpa using hx)
   let t₀ := i.hom.app (.op U) (yonedaEquiv l)
-  have ht : (Over.homMk t₀.val.1 t₀.property : U ⟶ U) = 𝟙 _ := by
-    have ht :=
-      spacesOverSmallerBaseFunctor_hom_app_forgetIso_inv_app B U.left.obj S U.left.property hS
-        U.hom A (.op U) t₀
+  have ht : (Over.homMk t₀.1.1 t₀.2 : U ⟶ U) = 𝟙 _ := by
+    have ht := spacesOverSmallerBaseFunctor_hom_app_forgetIso_inv_app B U.left.1 S U.left.2 hS
+      U.hom A (.op U) t₀
     have hp' := congrArg (fun η => η.app (.op U) (𝟙 U)) hlp
     dsimp at hp'
     change p.app (.op U) (i.inv.app (.op U) t₀) = _ at ht
     simp only [t₀, Iso.hom_inv_id_app_apply] at ht
     exact ht.symm.trans hp'
-  have htbase : t₀.val.1 = 𝟙 U.left := congrArg (fun k => k.left) ht
+  have htbase : t₀.1.1 = 𝟙 U.left := congrArg (fun k => k.left) ht
   have hext : ((OverShriek.relocalizePresheafFunctor U.hom).obj F).map j.op t₀ = s₀ := by
     have hl' := congrArg (fun η => η.app (.op V) (𝟙 V)) hl
     change l.app (.op V) (𝟙 V ≫ j) = x.app (.op V) (𝟙 V) at hl'
     rw [Category.id_comp] at hl'
     dsimp only [t₀]
     rw [← NatTrans.naturality_apply]
-    change i.hom.app (.op V) ((G.obj A).obj.left.map j.op (l.app (.op U) (𝟙 U))) = s₀
+    show i.hom.app (.op V) ((G.obj A).1.left.map j.op (l.app (.op U) (𝟙 U))) = s₀
     rw [← l.naturality_apply]
-    change i.hom.app (.op V) (l.app (.op V) (j ≫ 𝟙 U)) = s₀
+    show i.hom.app (.op V) (l.app (.op V) (j ≫ 𝟙 U)) = s₀
     rw [Category.comp_id, hl']
-    change i.hom.app (.op V) ((G.obj A).obj.left.map (𝟙 V).op (i.inv.app (.op V) s₀)) = s₀
+    show i.hom.app (.op V) ((G.obj A).1.left.map (𝟙 V).op (i.inv.app (.op V) s₀)) = s₀
     rw [op_id, CategoryTheory.Functor.map_id]
     exact i.inv_hom_id_app_apply _ s₀
   clear_value t₀
@@ -201,7 +199,7 @@ theorem exists_section_of_isProper {U V : BigFppfOver B S hS} (j : V ⟶ U)
   dsimp only at htbase
   subst htbase
   refine ⟨t, ?_⟩
-  have hh := congrArg (fun z => z.val) hext
+  have hh := congrArg (fun z => z.1) hext
   change (⟨j.left ≫ 𝟙 U.left,
     F.map (Over.homMk j.left rfl :
       Over.mk (j.left ≫ 𝟙 U.left) ⟶ Over.mk (𝟙 U.left)).op t⟩ :
@@ -244,14 +242,14 @@ theorem exists_extension_of_presheaf_section
     { base := eqToHom (Functor.congr_obj e.hom.w z) ≫ j
       fiber := eqToHom (by
         apply Discrete.ext
-        change (e.hom.functor.obj z).fiber.as =
+        show (e.hom.functor.obj z).fiber.as =
           F.map (eqToHom (Functor.congr_obj e.hom.w z) ≫ j).op t
         rw [op_comp, F.map_comp, types_comp_apply, ht]
         exact ((map_op_eqToHom_comp F _ _ _).trans
           (map_op_eqToHom_self F _ (e.hom.functor.obj z).fiber.as)).symm) }
   have hτ : (presheafOfCategories (F ⋙ typeToCat)).p.IsHomLift j τ :=
     IsHomLift.of_fac' _ j τ (Functor.congr_obj e.hom.w z) rfl (by
-      change _ ≫ j = _ ≫ j ≫ 𝟙 T
+      show _ ≫ j = _ ≫ j ≫ 𝟙 T
       simp)
   have hmap : p.IsHomLift j (e.inv.functor.map τ) :=
     Functor.isHomLift_map_of_comp_eq e.inv.w j τ
@@ -275,7 +273,7 @@ theorem exists_extension_in_represented_fiber
     (eV : (BigFppfOver.toScheme B S hS).obj V ≅ Spec (.of (FractionRing R)))
     (hinc : (BigFppfOver.toScheme B S hS).map inc =
       eV.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap R (FractionRing R))) ≫ eW.inv)
-    (y : BigFppfOver B W.left.obj W.left.property ⥤ ℬ.val.obj)
+    (y : BigFppfOver B W.left.1 W.left.2 ⥤ ℬ.val.obj)
     (hy : y ⋙ ℬ.val.p = Over.map W.hom)
     (q : TwoFibreProductOver (Over.map W.hom) 𝒜.val.p ℬ.val.p y g.hom.toFunctor)
     (hq : q.x = Over.mk inc.left) :
@@ -348,7 +346,7 @@ theorem exists_whiskerLeft_of_isProper_inertiaProjection
       eV.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap R (FractionRing R))) ≫ eW.inv)
     {j : schemeFibredCategory B S hS V ⟶ schemeFibredCategory B S hS W}
     (hj : j.hom.toFunctor = Over.map inc)
-    (y : schemeFibredCategory B S hS W ⟶ 𝒴.val)
+    (y : schemeFibredCategory B S hS W ⟶ 𝒴.1)
     (τ : (j ≫ y) ⟶ (j ≫ y)) :
     ∃ δ : y ⟶ y, j ◁ δ = τ := by
   classical
@@ -360,7 +358,7 @@ theorem exists_whiskerLeft_of_isProper_inertiaProjection
   let V₀ : (schemeFibredCategory B S hS V).val.obj := Over.mk (𝟙 V)
   have hjobj : j.hom.obj V₀ = Over.mk inc := by
     rw [show j.hom.toFunctor = Over.map inc from hj]
-    change Over.mk (𝟙 V ≫ inc) = Over.mk inc
+    show Over.mk (𝟙 V ≫ inc) = Over.mk inc
     rw [Category.id_comp]
   let yf := back ⋙ y.hom.toFunctor
   have hyf : yf ⋙ 𝒴.val.val.p = Over.map W.hom :=
@@ -369,8 +367,7 @@ theorem exists_whiskerLeft_of_isProper_inertiaProjection
   have hτiso : IsIso (τ.hom.toNatTrans.app V₀) :=
     Functor.isIso_of_fiber_isGroupoid (𝒴.val.isFiberedInGroupoids.fiber_isGroupoid V)
       (τ.hom.toNatTrans.app V₀) hτ
-  let τAut : Aut (y.hom.obj (j.hom.obj V₀)) :=
-    Aut.of (@asIso _ _ _ _ (τ.hom.toNatTrans.app V₀) hτiso)
+  let τAut : Aut (y.hom.obj (j.hom.obj V₀)) := @asIso _ _ _ _ (τ.hom.toNatTrans.app V₀) hτiso
   let A : RelativeInertia 𝒴.val.val.p :=
     { obj := y.hom.obj (j.hom.obj V₀)
       auto := τAut
@@ -378,20 +375,20 @@ theorem exists_whiskerLeft_of_isProper_inertiaProjection
   have hA : 𝒴.val.val.p.obj A.obj = V :=
     obj_eq_of_isHomLift_id 𝒴.val.val.p (τ.hom.toNatTrans.app V₀) hτ
   have hgx : (Over.map W.hom).obj (Over.mk inc.left) = V := by
-    change Over.mk (inc.left ≫ W.hom) = V
+    show Over.mk (inc.left ≫ W.hom) = V
     rw [Over.w inc]
     rfl
   let c₀ : back.obj (Over.mk inc.left) ≅ Over.mk inc :=
     Over.isoMk (Over.isoMk (Iso.refl V.left) (by
-          change 𝟙 V.left ≫ V.hom = inc.left ≫ W.hom
+          show 𝟙 V.left ≫ V.hom = inc.left ≫ W.hom
           rw [Category.id_comp]
           exact (Over.w inc).symm)) (by
         apply Over.OverMorphism.ext
-        change 𝟙 V.left ≫ inc.left = inc.left
+        show 𝟙 V.left ≫ inc.left = inc.left
         rw [Category.id_comp])
   let c : back.obj (Over.mk inc.left) ≅ j.hom.obj V₀ := c₀ ≪≫ eqToIso hjobj.symm
   have hc₀ : (schemeFibredCategory B S hS W).val.p.IsHomLift (𝟙 V) c₀.hom := by
-    change (Over.forget W).IsHomLift (𝟙 V) c₀.hom
+    show (Over.forget W).IsHomLift (𝟙 V) c₀.hom
     refine IsHomLift.of_fac' _ _ _ hgx rfl ?_
     apply Over.OverMorphism.ext
     apply ObjectProperty.hom_ext
@@ -429,9 +426,9 @@ theorem exists_whiskerLeft_of_isProper_inertiaProjection
       simp [back, Over.iteratedSliceBackward, T₀]
       rfl)
   have he : (schemeFibredCategory B S hS W).val.p.IsHomLift (𝟙 W) e.hom := by
-    change (Over.forget W).IsHomLift (𝟙 W) e.hom
+    show (Over.forget W).IsHomLift (𝟙 W) e.hom
     refine IsHomLift.of_fac' _ _ _ rfl ?_ ?_
-    · change Over.mk (𝟙 W.left ≫ W.hom) = W
+    · show Over.mk (𝟙 W.left ≫ W.hom) = W
       rw [Category.id_comp]
       cases W
       rfl
@@ -442,7 +439,7 @@ theorem exists_whiskerLeft_of_isProper_inertiaProjection
   have hqv : 𝒴.val.val.p.IsHomLift (𝟙 W) qiso.hom := qvert
   have hqvinv : 𝒴.val.val.p.IsHomLift (𝟙 W) qiso.inv :=
     isHomLift_id_inv 𝒴.val.val.p qiso hqv
-  let au : π.hom.obj qy ⟶ π.hom.obj qy := qy.auto.asIso.hom
+  let au : π.hom.obj qy ⟶ π.hom.obj qy := qy.auto.hom
   have hauto : 𝒴.val.val.p.IsHomLift (𝟙 W) au :=
     isHomLift_id_of_map_eq_id 𝒴.val.val.p au qy.cond qhy
   let E : y.hom.obj T₀ ≅ yf.obj (Over.mk (𝟙 W.left)) := y.hom.toFunctor.mapIso e
@@ -481,7 +478,7 @@ theorem exists_whiskerLeft_of_isProper_inertiaProjection
     simp [← reassoc_of% hDtDe]
   refine CatFiberedInGroupoids.exists_whiskerLeft_of_unitHom inc hj τ
     (E.hom ≫ qiso.hom ≫ au ≫ qiso.inv ≫ E.inv) hδ₀ (Eq.symm ?_)
-  change t ≫ E.hom ≫ qiso.hom ≫ au ≫ qiso.inv ≫ E.inv = τ₀ ≫ t
+  show t ≫ E.hom ≫ qiso.hom ≫ au ≫ qiso.inv ≫ E.inv = τ₀ ≫ t
   rw [← hbt]
   simp [reassoc_of% hbcomm]
 

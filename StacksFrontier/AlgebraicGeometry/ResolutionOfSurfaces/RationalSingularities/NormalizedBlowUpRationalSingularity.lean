@@ -81,7 +81,7 @@ public def BlowUpIsQuasiProjective : Prop :=
 public theorem isFiniteType_of_isLocallyNoetherian {X : Scheme.{u}} [IsLocallyNoetherian X]
     (I : X.IdealSheafData) : Scheme.IdealSheafData.IsFiniteType I := by
   intro U
-  have : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+  have : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
   exact IsNoetherian.noetherian (I.ideal U)
 
 /-- **The structure morphism of a sequence of normalized blowups is H-projective.**  Each stage
@@ -302,7 +302,7 @@ public theorem exists_normalizedBlowUpSeq_definesRationalSingularity_stalk
         ∀ x : X, IsClosed ({x} : Set X) →
           DefinesRationalSingularity (X.presheaf.stalk x) := by
   classical
-  have hNoethA : IsNoetherianRing A := hNagata.isNoetherianRing
+  have hNoethA : IsNoetherianRing A := hNagata.1
   have hSpecNormal : IsNormal (Spec (.of A)) :=
     isNormal_spec_of_isNormalRing (IsNormalRing.of_isIntegrallyClosed A)
   have hNagataSpec : IsNagataScheme (Spec (.of A)) := isNagataScheme_spec_of_isNagataRing A hNagata

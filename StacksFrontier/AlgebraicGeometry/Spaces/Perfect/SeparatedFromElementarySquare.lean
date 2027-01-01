@@ -61,23 +61,7 @@ universe v' u' w u
 
 namespace AlgebraicGeometry.Space
 
-/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
-times out under Lean v4.35.0. -/
-local instance (priority := high) hasPullbacks_presheaf_separatedFromElementarySquare
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
 
-local instance (priority := high) hasPullback_presheaf_separatedFromElementarySquare
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  (hasPullbacks_presheaf_separatedFromElementarySquare (hS := hS)).has_limit _
-
-local instance (priority := high) hasLimitsOfShape_discrete_presheaf_separatedFromElementarySquare
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (J : Type) :
-    HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
 
 section PullbackMap
 
@@ -219,7 +203,8 @@ private theorem overlap_isImmersion
                 _ = a ≫ p ≫ U.ι ≫ g := by simp [Category.assoc]
         let l : A ⟶ T := pullback.lift (b ≫ pullback.fst h hV) a hEq
         have hl : l ≫ r = a := by
-          simp [l, r]
+          simpa [l, r] using
+            (pullback.lift_snd (b ≫ pullback.fst h hV) a hEq)
         have hl' : l ≫ pullback.snd h (p ≫ h) = a := by
           simpa [r] using hl
         refine ⟨l, ?_, ?_⟩
@@ -335,8 +320,10 @@ private theorem mapDesc_isClosedImmersion_of_mono
   have : IsIso δ := (pullback.isIso_diagonal_iff i).2 inferInstance
   have hdiag : δ ≫ pullback.mapDesc i i g = pullback.diagonal (i ≫ g) := by
     apply pullback.hom_ext
-    · simp [δ, Category.assoc, pullback.diagonal_fst]
-    · simp [δ, Category.assoc, pullback.diagonal_snd]
+    · simp [δ, Category.assoc,
+        pullback.lift_fst, pullback.diagonal_fst]
+    · simp [δ, Category.assoc,
+        pullback.lift_snd, pullback.diagonal_snd]
   have hcomp : IsClosedImmersion B S hS
       (δ ≫ pullback.mapDesc i i g) := by
     rw [hdiag]
@@ -415,7 +402,7 @@ private theorem etalePresheaf_of_iso
   let : Q.ContainsIdentities := by
     refine ⟨?_⟩
     intro A
-    change Etale (Tsch.map (𝟙 A))
+    show Etale (Tsch.map (𝟙 A))
     simpa using (show Etale (𝟙 (Tsch.obj A)) from inferInstance)
   let : Q.IsMultiplicative := ⟨⟩
   let : Qp.IsMultiplicative := MorphismProperty.relative_isMultiplicative Q
@@ -515,12 +502,13 @@ private theorem overlap_swap_closedImmersion
       Arrow.mk (pullback.mapDesc iU iV g) := by
     refine Arrow.isoMk (pullbackSymmetry iV iU)
       (pullbackSymmetry (iV ≫ g) (iU ≫ g)) ?_
-    change (pullbackSymmetry iV iU).hom ≫ pullback.mapDesc iU iV g =
+    show (pullbackSymmetry iV iU).hom ≫ pullback.mapDesc iU iV g =
       pullback.mapDesc iV iU g ≫
         (pullbackSymmetry (iV ≫ g) (iU ≫ g)).hom
     apply pullback.hom_ext <;>
-      simp [pullbackSymmetry_hom_comp_fst, pullbackSymmetry_hom_comp_snd]
-  change P (pullback.mapDesc iV iU g)
+      simp [pullback.lift_fst, pullback.lift_snd,
+        pullbackSymmetry_hom_comp_fst, pullbackSymmetry_hom_comp_snd]
+  show P (pullback.mapDesc iV iU g)
   exact (MorphismProperty.arrow_mk_iso_iff (P := P) e).mpr hUV
 
 private theorem point_lift_of_equal_points
@@ -553,7 +541,7 @@ private theorem point_lift_of_equal_points
       toBase := r.toBase, value := G.map eG.op q.value }
   have hval : f.app (Opposite.op r.siteObject) p'.value =
       g.app (Opposite.op r.siteObject) q'.value := by
-    change f.app _ (F.map eF.op p.value) = g.app _ (G.map eG.op q.value)
+    show f.app _ (F.map eF.op p.value) = g.app _ (G.map eG.op q.value)
     calc
       f.app _ (F.map eF.op p.value) = H.map eF.op (f.app _ p.value) :=
         congrArg (fun k => k p.value) (f.naturality eF.op)
@@ -574,7 +562,7 @@ private theorem point_lift_of_equal_points
   · rw [pointsMap_class]
     have hv : (FieldValuedPoint.map B S hS (pullback f g)
         (pullback.fst f g) z).value = p'.value := by
-      change (pullback.fst f g).app _ (yonedaEquiv c) = p'.value
+      show (pullback.fst f g).app _ (yonedaEquiv c) = p'.value
       rw [← yonedaEquiv_comp]
       rw [← Equiv.apply_symm_apply yonedaEquiv p'.value]
       apply congrArg yonedaEquiv
@@ -593,7 +581,7 @@ private theorem point_lift_of_equal_points
   · rw [pointsMap_class]
     have hv : (FieldValuedPoint.map B S hS (pullback f g)
         (pullback.snd f g) z).value = q'.value := by
-      change (pullback.snd f g).app _ (yonedaEquiv c) = q'.value
+      show (pullback.snd f g).app _ (yonedaEquiv c) = q'.value
       rw [← yonedaEquiv_comp]
       rw [← Equiv.apply_symm_apply yonedaEquiv q'.value]
       apply congrArg yonedaEquiv
@@ -703,7 +691,7 @@ private theorem closedImmersion_of_etaleCovering
   let E : Precoverage.ZeroHypercover.{u} K G₀ :=
     ⟨{ I₀ := I, X := T₀, f := t₀ }, hmem⟩
   let : P.IsLocalAtTarget K := isClosedImmersion_isLocalAtTarget_fpqc B S hS
-  change P m₀
+  show P m₀
   rw [MorphismProperty.IsLocalAtTarget.iff_of_zeroHypercover (P := P) E]
   intro i
   have sq := AlgebraicGeometry.AlgebraicSpaces.isPullback_fiberProduct B S hS m₀ (t₀ i)
@@ -788,14 +776,14 @@ private theorem closedImmersion_of_closed_of_openCover
     ⟨(q '' (a i)ᶜ)ᶜ, (hq _ (ha i).isClosed_compl).isOpen_compl⟩
   let D (i : I) := (openSubspacesOrderIso B S hS G hG).symm (O i)
   have hD (i : I) : Set.range
-      (pointsMap B S hS (D i).val.toFunctor (D i).val.ι) = (O i).carrier := by
+      (pointsMap B S hS (D i).1.toFunctor (D i).1.ι) = (O i).1 := by
     rw [← AlgebraicGeometry.Space.openSubspacesOrderIso_apply]
-    exact congrArg (fun T => T.carrier)
+    exact congrArg (fun T => T.1)
       ((openSubspacesOrderIso B S hS G hG).apply_symm_apply (O i))
   have hcover : AlgebraicGeometry.Space.IsEtaleCovering B S hS
-      (fun i => (D i).val.toFunctor) (fun i => (D i).val.ι) := by
-    refine ⟨hG, fun i => (D i).property.1, fun i =>
-      isEtale_of_isOpenImmersion B S hS (D i).property.2, ?_⟩
+      (fun i => (D i).1.toFunctor) (fun i => (D i).1.ι) := by
+    refine ⟨hG, fun i => (D i).2.1, fun i =>
+      isEtale_of_isOpenImmersion B S hS (D i).2.2, ?_⟩
     apply Set.eq_univ_iff_forall.mpr
     intro y
     by_cases hy : y ∈ Set.range q
@@ -803,7 +791,7 @@ private theorem closedImmersion_of_closed_of_openCover
       obtain ⟨i, hx⟩ := hc x
       apply Set.mem_iUnion.mpr
       refine ⟨i, (hD i).symm ▸ ?_⟩
-      change q x ∉ q '' (a i)ᶜ
+      show q x ∉ q '' (a i)ᶜ
       rintro ⟨z, hz, he⟩
       exact hz (hqi he ▸ hx)
     · obtain ⟨i⟩ := ‹Nonempty I›
@@ -812,17 +800,17 @@ private theorem closedImmersion_of_closed_of_openCover
       exact fun ⟨x, _, hx⟩ => hy ⟨x, hx⟩
   apply closedImmersion_of_etaleCovering B S hS hF hG m _ _ hcover
   intro i
-  let t := (D i).val.ι
+  let t := (D i).1.ι
   let P := pullback m t
-  have hP := AlgebraicGeometry.isAlgebraicSpace_pullback B S hS m t hF (D i).property.1 hG
+  have hP := AlgebraicGeometry.isAlgebraicSpace_pullback B S hS m t hF (D i).2.1 hG
   let p : P ⟶ F := pullback.fst m t
-  let s : P ⟶ (D i).val.toFunctor := pullback.snd m t
+  let s : P ⟶ (D i).1.toFunctor := pullback.snd m t
   have hpm : p ≫ m = s ≫ t := pullback.condition
   have hsubset : Set.range (pointsMap B S hS P p) ⊆ a i := by
     rintro _ ⟨x, rfl⟩
-    have hx : q (pointsMap B S hS P p x) ∈ (O i).carrier := by
+    have hx : q (pointsMap B S hS P p x) ∈ (O i).1 := by
       rw [show q (pointsMap B S hS P p x) =
-        pointsMap B S hS (D i).val.toFunctor t
+        pointsMap B S hS (D i).1.toFunctor t
           (pointsMap B S hS P s x) from by
             dsimp [q]; rw [pointsMap_comp_eq, hpm, ← pointsMap_comp_eq]]
       rw [← hD]
@@ -837,7 +825,7 @@ private theorem closedImmersion_of_closed_of_openCover
     · rw [← Category.assoc, hl, hpm]
     · intro Z x y hx hy
       apply pullback.hom_ext
-      · change x ≫ p = y ≫ p
+      · show x ≫ p = y ≫ p
         rw [← hl, ← Category.assoc, ← Category.assoc, hx]
       · exact hy
     · intro Z x y hxy
@@ -850,11 +838,11 @@ private theorem closedImmersion_of_closed_of_openCover
   have hs : IsImmersion B S hS s :=
     MorphismProperty.of_isPullback sq (hi i)
   apply (AlgebraicGeometry.Space.isClosedImmersion_iff_isClosed_range_pointsMap
-    B S hS (D i).property.1 s hs).2
-  let : TopologicalSpace (AlgebraicGeometry.Space.points B S hS (D i).val.toFunctor) :=
+    B S hS (D i).2.1 s hs).2
+  let : TopologicalSpace (AlgebraicGeometry.Space.points B S hS (D i).1.toFunctor) :=
     pointTopology B S hS _
   have hrange : Set.range (pointsMap B S hS P s) =
-      pointsMap B S hS (D i).val.toFunctor t ⁻¹' Set.range q := by
+      pointsMap B S hS (D i).1.toFunctor t ⁻¹' Set.range q := by
     ext y
     constructor
     · rintro ⟨x, rfl⟩
@@ -866,7 +854,7 @@ private theorem closedImmersion_of_closed_of_openCover
       exact ⟨z, hz⟩
   rw [hrange]
   exact hq.isClosed_range.preimage
-    ((pointTopologyFamily B S hS).continuous (D i).property.1 hG t)
+    ((pointTopologyFamily B S hS).continuous (D i).2.1 hG t)
 
 attribute [local simp] pullback.lift_fst pullback.lift_snd
   pullback.lift_fst_assoc pullback.lift_snd_assoc
@@ -1009,7 +997,7 @@ private theorem selfOverlap_isClosedImmersion
     · have he : pullback.diagonal f ≫ pullback.mapDesc f f g =
           pullback.diagonal (f ≫ g) := by
         apply pullback.hom_ext <;> simp []
-      change IsImmersion B S hS
+      show IsImmersion B S hS
         (pullback.diagonal f ≫ pullback.mapDesc f f g)
       rw [he]
       exact immersion_of_closedImmersion B S hS _ hV
@@ -1335,7 +1323,7 @@ public theorem isSeparated_of_elementaryDistinguishedSquare
     let sndCan : Pcan ⟶ Pobj ij :=
       ObjectProperty.homMk (pullback.snd (pullback.diagonal g) (e ij.1 ij.2))
     have hcanClosed : Closed sndCan := by
-      change IsClosedImmersion B S hS
+      show IsClosedImmersion B S hS
         (pullback.snd (pullback.diagonal g) (e ij.1 ij.2))
       exact hpiece
     have hcan := AlgebraicGeometry.AlgebraicSpaces.isPullback_fiberProduct B S hS d (E.f ijU)
@@ -1343,12 +1331,12 @@ public theorem isSeparated_of_elementaryDistinguishedSquare
       rw [hcan.isoPullback_hom_snd]
       exact hcanClosed
     let : Closed.RespectsIso := by
-      change (MorphismProperty.inverseImage
+      show (MorphismProperty.inverseImage
         (@IsClosedImmersion B S hS) ι).RespectsIso
       exact MorphismProperty.RespectsIso.inverseImage _ _
     exact (Closed.cancel_left_of_respectsIso hcan.isoPullback.hom
       (pullback.snd d (E.f ijU))).1 hcomp
-  change IsClosedImmersion B S hS (pullback.diagonal g)
+  show IsClosedImmersion B S hS (pullback.diagonal g)
   exact hClosed
 
 end AlgebraicGeometry.Space

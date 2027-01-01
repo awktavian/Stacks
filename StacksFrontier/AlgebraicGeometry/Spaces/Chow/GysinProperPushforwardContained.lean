@@ -268,7 +268,7 @@ morphism `g : W' ⟶ W`. If, when `dim_δ(W) = k + 1`, the pushforward along `g`
 divisor on `W'` is a principal divisor on `W` (`hnorm`, the norm step of Stacks 0EQC), then every
 multiple of the defect of the projection formula at `W'`, for the Gysin component rules of
 `(f^*ℒ, f^*s)` and of `(ℒ, s)`, is rationally equivalent to zero inside `|W|`. -/
-theorem isRationallyEquivalentToZeroWithinCanonical_zsmul_chernDefect_sectionGysinChernRule_of_le
+theorem isRationallyEquivalentToZeroWithinCanonical_zsmul_properPushforwardChernDefect_sectionGysinChernRule_of_le
     (W' : IntegralClosedSubspace D.site D.base D.base_mem X')
     (hnorm : ∀ (g : W'.subspace.toFunctor ⟶ (chernImage D hp' hp f W').subspace.toFunctor)
       (hg : g ≫ (chernImage D hp' hp f W').subspace.ι = W'.subspace.ι ≫ f.hom),
@@ -280,7 +280,7 @@ theorem isRationallyEquivalentToZeroWithinCanonical_zsmul_chernDefect_sectionGys
           (isGood_integralClosedSubspace D p hp _) (chernImage D hp' hp f W').isIntegralSpace k
           (subspaceProperCyclePushforward D p' hp' p hp hfbase hf W' _ g hg k c))
     (hW' : deltaDimension D p' W' = k + 1)
-    (hW'E' : W'.subspace ≤ (pullbackSectionVanishingLocus D p hp p' hp' f L s).val) (a : ℤ) :
+    (hW'E' : W'.subspace ≤ (pullbackSectionVanishingLocus D p hp p' hp' f L s).1) (a : ℤ) :
     IsRationallyEquivalentToZeroWithinCanonical.{u + 1} D p hp k
       (a • properPushforwardChernDefect D hp' hp hfbase hf k
         (sectionGysinChernRule D p' hp' (pullbackSheaf D p hp p' hp' f L)
@@ -298,7 +298,7 @@ theorem isRationallyEquivalentToZeroWithinCanonical_zsmul_chernDefect_sectionGys
   have hk : deltaDimensionClosed D (W'.subspace.ι ≫ p') (isGood_integralClosedSubspace D p' hp' W')
       Set.univ isClosed_univ = ((k + 1 : ℤ) : EInt) := by
     rw [deltaDimensionClosed_univ_integralClosedSubspace D p' hp' W', hW']
-  have hWE : (chernImage D hp' hp f W').subspace ≤ (vanishingLocus D p hp L s).val :=
+  have hWE : (chernImage D hp' hp f W').subspace ≤ (vanishingLocus D p hp L s).1 :=
     closureImage_le_of_le D p hp f.hom _ _ _
       (pullbackVanishingLocusProjection_comm D p hp p' hp' f L s hL) W' hW'E'
   have hN :=

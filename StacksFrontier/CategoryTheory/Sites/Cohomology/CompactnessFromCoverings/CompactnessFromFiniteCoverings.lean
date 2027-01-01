@@ -98,11 +98,11 @@ attribute [local instance] rightDerived_additive
 private lemma preservesFilteredColimits_rightDerived_sections
     {C : Type u} [SmallCategory C] (J : GrothendieckTopology C)
     (B : Set C) (Cov : ∀ U : C, Set (PreZeroHypercover.{c} U))
-    (hCov : ∀ (U : C) (E : PreZeroHypercover.{c} U), E ∈ Cov U → E.sieve₀ ∈ J U)
-    (hfinite : ∀ (U : C) (E : PreZeroHypercover.{c} U), E ∈ Cov U → HasIntersectionsIn B E)
-    (hcofinal : ∀ (U : C), U ∈ B → ∀ S ∈ J U,
-      ∃ E : PreZeroHypercover.{c} U, E ∈ Cov U ∧ E.sieve₀ ≤ S)
-    (U : C) (hU : U ∈ B) (p : ℕ) :
+    (hCov : ∀ (U : C) (E : PreZeroHypercover.{c} U), Cov U E → E.sieve₀ ∈ J U)
+    (hfinite : ∀ (U : C) (E : PreZeroHypercover.{c} U), Cov U E → HasIntersectionsIn B E)
+    (hcofinal : ∀ (U : C), B U → ∀ S ∈ J U,
+      ∃ E : PreZeroHypercover.{c} U, Cov U E ∧ E.sieve₀ ≤ S)
+    (U : C) (hU : B U) (p : ℕ) :
     PreservesFilteredColimitsOfSize.{u, u}
       (((sheafSections J Ab.{u}).obj (op U)).rightDerived p) := by
   refine ⟨fun T _ _ => ⟨fun {F} => ?_⟩⟩
@@ -120,22 +120,22 @@ variable {A : Type*} [Category* A] {D : Type*} [Category* D] [HasFiniteCoproduct
 `Finset`-indexed diagram of finite subcoproducts uses for its values. Naming it is what makes
 the identification `(liftToFinsetObj F).obj S = ∐ fun x : S => F.obj x` happen once. -/
 private noncomputable abbrev finStageι (M : I → A) (S : Finset (Discrete I)) (x : S) :
-    (Discrete.functor M).obj x.val ⟶
+    (Discrete.functor M).obj x.1 ⟶
       (CoproductsFromFiniteFiltered.liftToFinsetObj (Discrete.functor M)).obj S :=
-  Sigma.ι (fun y : S => (Discrete.functor M).obj y.val) x
+  Sigma.ι (fun y : S => (Discrete.functor M).obj y.1) x
 
 private lemma finStageι_comp_map (M : I → A) {S T : Finset (Discrete I)} (h : S ⟶ T) (x : S) :
     finStageι M S x ≫
         (CoproductsFromFiniteFiltered.liftToFinsetObj (Discrete.functor M)).map h =
-      finStageι M T ⟨x.val, h.down.down x.property⟩ :=
-  Sigma.ι_comp_desc _ _
+      finStageι M T ⟨x.1, h.down.down x.2⟩ :=
+  Sigma.ι_desc _ _
 
 private lemma finStageι_comp_ι_app (M : I → A) [HasCoproduct M] (S : Finset (Discrete I))
     (x : S) :
     finStageι M S x ≫
         (CoproductsFromFiniteFiltered.finiteSubcoproductsCocone M).ι.app S =
-      Sigma.ι M x.val.as :=
-  Sigma.ι_comp_desc _ _
+      Sigma.ι M x.1.as :=
+  Sigma.ι_desc _ _
 
 /-- A finite stage of the diagram of finite subcoproducts stays a coproduct after applying `G`,
 because `G` preserves finite coproducts. -/
@@ -153,19 +153,19 @@ private noncomputable def finStageCocone (M : I → A)
   pt := t.pt
   ι :=
     { app := fun S => Cofan.IsColimit.desc (finStageIsColimit G M S)
-        (fun x : S => t.inj x.val.as)
+        (fun x : S => t.inj x.1.as)
       naturality := by
         intro S T h
         refine Cofan.IsColimit.hom_ext (finStageIsColimit G M S) _ _ (fun x => ?_)
         have h₁ : G.map (finStageι M S x) ≫
             ((CoproductsFromFiniteFiltered.liftToFinsetObj (Discrete.functor M) ⋙ G).map h ≫
               Cofan.IsColimit.desc (finStageIsColimit G M T)
-                (fun y : T => t.inj y.val.as)) = t.inj x.val.as := by
+                (fun y : T => t.inj y.1.as)) = t.inj x.1.as := by
           rw [← Category.assoc, Functor.comp_map, ← G.map_comp, finStageι_comp_map]
           exact Cofan.IsColimit.fac (finStageIsColimit G M T) _ _
         have h₂ : G.map (finStageι M S x) ≫
-            (Cofan.IsColimit.desc (finStageIsColimit G M S) (fun y : S => t.inj y.val.as) ≫
-              ((Functor.const (Finset (Discrete I))).obj t.pt).map h) = t.inj x.val.as := by
+            (Cofan.IsColimit.desc (finStageIsColimit G M S) (fun y : S => t.inj y.1.as) ≫
+              ((Functor.const (Finset (Discrete I))).obj t.pt).map h) = t.inj x.1.as := by
           rw [Functor.const_obj_map, Category.comp_id]
           exact Cofan.IsColimit.fac (finStageIsColimit G M S) _ _
         exact h₁.trans h₂.symm }
@@ -173,7 +173,7 @@ private noncomputable def finStageCocone (M : I → A)
 private lemma finStageCocone_ι_app (M : I → A) (t : Cofan fun j => G.obj (M j))
     (S : Finset (Discrete I)) :
     (finStageCocone G M t).ι.app S =
-      Cofan.IsColimit.desc (finStageIsColimit G M S) (fun x : S => t.inj x.val.as) :=
+      Cofan.IsColimit.desc (finStageIsColimit G M S) (fun x : S => t.inj x.1.as) :=
   rfl
 
 /-- A functor preserving finite coproducts and the filtered colimits indexed by the finite
@@ -191,7 +191,7 @@ private lemma preservesColimitsOfShape_discrete_of_finite_and_filtered
       isColimitOfPreserves G (CoproductsFromFiniteFiltered.isColimitFiniteSubproductsCocone M)
     have hι (S : Finset (Discrete I)) (x : S) : G.map (finStageι M S x) ≫
         (G.mapCocone (CoproductsFromFiniteFiltered.finiteSubcoproductsCocone M)).ι.app S =
-          G.map (Sigma.ι M x.val.as) :=
+          G.map (Sigma.ι M x.1.as) :=
       (G.map_comp _ _).symm.trans (congrArg G.map (finStageι_comp_ι_app M S x))
     refine preservesColimit_of_preserves_colimit_cocone (coproductIsCoproduct M) ?_
     refine (isColimitMapCoconeCofanMkEquiv G M (Sigma.ι M)).symm ?_
@@ -210,18 +210,18 @@ private lemma preservesColimitsOfShape_discrete_of_finite_and_filtered
       have hr : (G.mapCocone
           (CoproductsFromFiniteFiltered.finiteSubcoproductsCocone M)).ι.app S ≫
             hc.desc (finStageCocone G M t) =
-          Cofan.IsColimit.desc (finStageIsColimit G M S) (fun x : S => t.inj x.val.as) :=
+          Cofan.IsColimit.desc (finStageIsColimit G M S) (fun x : S => t.inj x.1.as) :=
         (hc.fac (finStageCocone G M t) S).trans (finStageCocone_ι_app G M t S)
       refine Eq.trans ?_ hr.symm
       refine Cofan.IsColimit.hom_ext (finStageIsColimit G M S) _ _ (fun x => ?_)
       have key : G.map (finStageι M S x) ≫
           ((G.mapCocone (CoproductsFromFiniteFiltered.finiteSubcoproductsCocone M)).ι.app S ≫
-            m) = G.map (Sigma.ι M x.val.as) ≫ m :=
+            m) = G.map (Sigma.ι M x.1.as) ≫ m :=
         (Category.assoc _ _ _).symm.trans
           (congrArg (· ≫ m) (hι S x))
-      exact key.trans ((hm x.val.as).trans
+      exact key.trans ((hm x.1.as).trans
         (Cofan.IsColimit.fac (finStageIsColimit G M S)
-          (fun y : S => t.inj y.val.as) x).symm)
+          (fun y : S => t.inj y.1.as) x).symm)
   exact preservesColimitsOfShape_of_discrete G
 
 end Coproducts
@@ -233,14 +233,14 @@ private lemma small_nonzero_coproduct
     {I : Type i} (M : I → A) [HasCoproduct M] : Small.{u} {j : I // ¬ IsZero (M j)} := by
   classical
   apply small_of_injective.{u, u, i} (f := fun j : {j : I // ¬ IsZero (M j)} =>
-    Sigma.π M j.val ≫ Sigma.ι M j.val)
+    Sigma.π M j.1 ≫ Sigma.ι M j.1)
   intro j k h
   by_contra hne
-  have hjk : j.val ≠ k.val := fun h => hne (Subtype.ext h)
-  have hh := congrArg (fun f => Sigma.ι M j.val ≫ f ≫ Sigma.π M j.val) h
-  have hid : 𝟙 (M j.val) = 0 := by
+  have hjk : j.1 ≠ k.1 := fun h => hne (Subtype.ext h)
+  have hh := congrArg (fun f => Sigma.ι M j.1 ≫ f ≫ Sigma.π M j.1) h
+  have hid : 𝟙 (M j.1) = 0 := by
     simpa [Category.assoc, Sigma.ι_π_of_ne_assoc _ hjk] using hh
-  exact j.property ((IsZero.iff_id_eq_zero _).mpr hid)
+  exact j.2 ((IsZero.iff_id_eq_zero _).mpr hid)
 
 /-- **A colimit cofan restricted to the indices satisfying a property which fails only at zero
 objects is still colimiting.** A cofan on the subfamily is extended by zero on the discarded
@@ -249,13 +249,13 @@ noncomputable def restrictCofanIsColimit
     {A : Type*} [Category* A] [HasZeroMorphisms A]
     {I : Type*} {M : I → A} (c : Cofan M) (hc : IsColimit c)
     (P : I → Prop) (hP : ∀ j, ¬ P j → IsZero (M j)) :
-    IsColimit (Cofan.mk c.pt (fun j : {j // P j} => c.inj j.val)) := by
+    IsColimit (Cofan.mk c.pt (fun j : {j // P j} => c.inj j.1)) := by
   classical
   refine Cofan.IsColimit.mk _ (fun s => Cofan.IsColimit.desc hc
     (fun j => if h : P j then s.inj ⟨j, h⟩ else 0)) ?_ ?_
   · intro s j
-    simpa only [cofan_mk_inj, dite_eq_left j.property] using
-      Cofan.IsColimit.fac hc (fun k => if h : P k then s.inj ⟨k, h⟩ else 0) j.val
+    simpa only [cofan_mk_inj, dite_eq_left j.2] using
+      Cofan.IsColimit.fac hc (fun k => if h : P k then s.inj ⟨k, h⟩ else 0) j.1
   · intro s f hf
     refine Cofan.IsColimit.hom_ext hc _ _ (fun j => ?_)
     rw [Cofan.IsColimit.fac]
@@ -269,10 +269,10 @@ noncomputable def cofanIsColimitOfRestriction
     {A : Type*} [Category* A] [HasZeroMorphisms A]
     {I : Type*} {M : I → A} (c : Cofan M)
     (P : I → Prop) (hP : ∀ j, ¬ P j → IsZero (M j))
-    (hc : IsColimit (Cofan.mk c.pt (fun j : {j // P j} => c.inj j.val))) :
+    (hc : IsColimit (Cofan.mk c.pt (fun j : {j // P j} => c.inj j.1))) :
     IsColimit c := by
   refine Cofan.IsColimit.mk _ (fun s => Cofan.IsColimit.desc hc
-    (fun j : {j // P j} => s.inj j.val)) ?_ ?_
+    (fun j : {j // P j} => s.inj j.1)) ?_ ?_
   · intro s j
     by_cases hj : P j
     · simpa only [cofan_mk_inj] using Cofan.IsColimit.fac hc _ ⟨j, hj⟩
@@ -280,7 +280,7 @@ noncomputable def cofanIsColimitOfRestriction
   · intro s f hf
     refine Cofan.IsColimit.hom_ext hc _ _ (fun j => ?_)
     rw [Cofan.IsColimit.fac, cofan_mk_inj]
-    exact hf j.val
+    exact hf j.1
 
 /-- A functor between categories with zero morphisms that preserves coproducts indexed by the
 types in the universe of its source's morphisms preserves coproducts indexed by any type: all
@@ -301,10 +301,10 @@ private lemma preservesCoproducts_of_small
       preservesColimitsOfShape_of_equiv
         (Discrete.equivalence (equivShrink.{u} {j // ¬ IsZero (M j)}).symm) G
     have hc' : IsColimit (Cofan.mk c.pt
-        (fun j : {j // ¬ IsZero (M j)} => Cofan.inj c j.val)) :=
+        (fun j : {j // ¬ IsZero (M j)} => Cofan.inj c j.1)) :=
       restrictCofanIsColimit c hc _ (fun j hj => not_not.mp hj)
-    have hd := isColimitCofanMkObjOfIsColimit G (fun j : {j // ¬ IsZero (M j)} => M j.val)
-      (fun j => Cofan.inj c j.val) hc'
+    have hd := isColimitCofanMkObjOfIsColimit G (fun j : {j // ¬ IsZero (M j)} => M j.1)
+      (fun j => Cofan.inj c j.1) hc'
     have hfull : IsColimit (Cofan.mk (G.obj c.pt) (fun j => G.map (Cofan.inj c j))) :=
       cofanIsColimitOfRestriction _ _ (fun j hj => G.map_isZero (not_not.mp hj)) hd
     exact (Cofan.isColimitMapCoconeEquiv G M c).symm hfull
@@ -315,11 +315,11 @@ private lemma preservesCoproducts_of_small
 private lemma preservesCoproducts_rightDerived_evaluation
     (X : RingedSite.{u, u, u})
     (B : Set X.C) (Cov : ∀ U : X.C, Set (PreZeroHypercover.{c} U))
-    (hCov : ∀ (U : X.C) (E : PreZeroHypercover.{c} U), E ∈ Cov U → E.sieve₀ ∈ X.J U)
-    (hfinite : ∀ (U : X.C) (E : PreZeroHypercover.{c} U), E ∈ Cov U → HasIntersectionsIn B E)
-    (hcofinal : ∀ (U : X.C), U ∈ B → ∀ S ∈ X.J U,
-      ∃ E : PreZeroHypercover.{c} U, E ∈ Cov U ∧ E.sieve₀ ≤ S)
-    (U : X.C) (hU : U ∈ B) (p : ℕ) (I : Type u) :
+    (hCov : ∀ (U : X.C) (E : PreZeroHypercover.{c} U), Cov U E → E.sieve₀ ∈ X.J U)
+    (hfinite : ∀ (U : X.C) (E : PreZeroHypercover.{c} U), Cov U E → HasIntersectionsIn B E)
+    (hcofinal : ∀ (U : X.C), B U → ∀ S ∈ X.J U,
+      ∃ E : PreZeroHypercover.{c} U, Cov U E ∧ E.sieve₀ ≤ S)
+    (U : X.C) (hU : B U) (p : ℕ) (I : Type u) :
     let : EnoughInjectives (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) :=
       enoughInjectives_of_ringedSite.{u, u, u, u} X
     let : (SheafOfModules.evaluation.{u}
@@ -370,12 +370,12 @@ bounded-below coproducts. -/
 public theorem extensionByZero_unit_hom_coproduct_bijective_of_hasIntersectionsIn
     (X : RingedSite.{u, u, u})
     (B : Set X.C) (Cov : ∀ U : X.C, Set (PreZeroHypercover.{c} U))
-    (hCov : ∀ (U : X.C) (E : PreZeroHypercover.{c} U), E ∈ Cov U → E.sieve₀ ∈ X.J U)
-    (hfinite : ∀ (U : X.C) (E : PreZeroHypercover.{c} U), E ∈ Cov U →
+    (hCov : ∀ (U : X.C) (E : PreZeroHypercover.{c} U), Cov U E → E.sieve₀ ∈ X.J U)
+    (hfinite : ∀ (U : X.C) (E : PreZeroHypercover.{c} U), Cov U E →
       HasIntersectionsIn B E)
-    (hcofinal : ∀ (U : X.C), U ∈ B → ∀ S ∈ X.J U,
-      ∃ E : PreZeroHypercover.{c} U, E ∈ Cov U ∧ E.sieve₀ ≤ S)
-    (U : X.C) (hU : U ∈ B)
+    (hcofinal : ∀ (U : X.C), B U → ∀ S ∈ X.J U,
+      ∃ E : PreZeroHypercover.{c} U, Cov U E ∧ E.sieve₀ ≤ S)
+    (U : X.C) (hU : B U)
     (I : Type i) [DecidableEq I]
     (M : I → DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
     [HasCoproduct M]

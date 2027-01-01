@@ -200,8 +200,7 @@ def normalizedIsoOfPointBlowupChain (hS : IsIntegralRegularSurface S) {T : Set S
   haveI := quasiSeparatedSpace_of_pointBlowupChain hc
   haveI := (isIntegralRegularSurface_and_isProper_of_pointBlowupChain_unconditional hc hS).2
   haveI := hS.isIntegral
-  haveI := (isIntegralRegularSurface_and_isProper_of_pointBlowupChain_unconditional hc
-      hS).1.isIntegral
+  haveI := (isIntegralRegularSurface_and_isProper_of_pointBlowupChain_unconditional hc hS).1.1
   normalizedIsoOfIsNormalSurface (isNormal_of_isRegular S hS.isRegular)
     hS.topologicalKrullDim_eq h
     (isNormal_of_isRegular W
@@ -232,7 +231,7 @@ theorem chainDualizingModule_eq (hS : IsIntegralRegularSurface S) {T : Set S}
       haveI := quasiSeparatedSpace_of_pointBlowupChain hc
       haveI := (isIntegralRegularSurface_and_isProper_of_pointBlowupChain_unconditional hc hS).2
       relativeDualizingModule h (isQuasicoherent_homology_derivedPushforward_of_qcqs h) ωS :=
-  dite_eq_left hc
+  dif_pos hc
 
 omit [IsNoetherianRing Γ(S, ⊤)] [IsLocalRing Γ(S, ⊤)] in
 /-- **Each dualizing module of the family is quasi-coherent.** -/

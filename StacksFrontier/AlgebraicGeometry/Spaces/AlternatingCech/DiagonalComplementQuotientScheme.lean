@@ -91,10 +91,10 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The canonical point of the presheaf represented by the residue-field point of a scheme in
 the big fppf site: the identity of that object, read as a field-valued point. -/
-def residueFieldObjectPoint (V : BigFppfOver B S hS) (w : V.left.obj)
-    (hw : B.Contains (Spec (.of (V.left.obj.residueField w)))) :
+def residueFieldObjectPoint (V : BigFppfOver B S hS) (w : V.left.1)
+    (hw : B.Contains (Spec (.of (V.left.1.residueField w)))) :
     points B S hS (yoneda.obj (residueFieldObject B S hS V w hw)) :=
-  (⟨V.left.obj.residueField w, hw, V.left.obj.fromSpecResidueField w ≫ V.hom.hom,
+  (⟨V.left.1.residueField w, hw, V.left.1.fromSpecResidueField w ≫ V.hom.1,
       𝟙 (residueFieldObject B S hS V w hw)⟩ :
     FieldValuedPoint B S hS
       (yoneda.obj (residueFieldObject B S hS V w hw))).class B S hS _
@@ -105,7 +105,7 @@ namespace SpacesEtale
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS) (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom) (V : BigFppfOver B S hS)
+    (hsep : IsSeparated B S hS U.1.hom.hom) (V : BigFppfOver B S hS)
     (e : yoneda.obj V ≅
       (underlying B S hS X (diagonalComplement B S hS X U n hsep)).obj)
 
@@ -122,9 +122,9 @@ def diagonalComplementPresheafAut : Equiv.Perm (Fin n) →*
 underlying the automorphism `σ` of `W`. -/
 @[simp]
 theorem diagonalComplementPresheafAut_hom (σ : Equiv.Perm (Fin n)) :
-    (diagonalComplementPresheafAut B S hS X U n hsep σ).asIso.hom =
+    (diagonalComplementPresheafAut B S hS X U n hsep σ).hom =
       ((toSpaces B S hS X).map
-        (diagonalComplementAut B S hS X U n hsep σ).asIso.hom).hom :=
+        (diagonalComplementAut B S hS X U n hsep σ).hom).hom :=
   rfl
 
 /-- The action of `S_n` on the scheme representing `W`, transported along the identification
@@ -137,27 +137,26 @@ def diagonalComplementSchemeAut : Equiv.Perm (Fin n) →* Aut V :=
 /-- Under the Yoneda embedding, the automorphism of `V` given by `σ` is the conjugate by `e` of
 the action of `σ` on the presheaf underlying `W`. -/
 theorem yoneda_map_diagonalComplementSchemeAut_hom (σ : Equiv.Perm (Fin n)) :
-    yoneda.map (diagonalComplementSchemeAut B S hS X U n hsep V e σ).asIso.hom =
+    yoneda.map (diagonalComplementSchemeAut B S hS X U n hsep V e σ).hom =
       e.hom ≫ ((toSpaces B S hS X).map
-        (diagonalComplementAut B S hS X U n hsep σ).asIso.hom).hom ≫ e.inv := by
-  change yoneda.map (Yoneda.fullyFaithful.preimage
-      (e.hom ≫ (diagonalComplementPresheafAut B S hS X U n hsep σ).asIso.hom ≫ e.inv)) = _
+        (diagonalComplementAut B S hS X U n hsep σ).hom).hom ≫ e.inv := by
+  show yoneda.map (Yoneda.fullyFaithful.preimage
+      (e.hom ≫ (diagonalComplementPresheafAut B S hS X U n hsep σ).hom ≫ e.inv)) = _
   rw [Functor.FullyFaithful.map_preimage, diagonalComplementPresheafAut_hom]
 
 /-- The morphism `yoneda.obj V ⟶ W` fixed by a permutation fixing the morphism `V ⟶ V` it
 acts by. -/
 theorem comp_diagonalComplementAut_eq_of_comp_schemeAut_eq
     {T : BigFppfOver B S hS} (m : T ⟶ V) (σ : Equiv.Perm (Fin n))
-    (hm : m ≫ (diagonalComplementSchemeAut B S hS X U n hsep V e σ).asIso.hom = m) :
+    (hm : m ≫ (diagonalComplementSchemeAut B S hS X U n hsep V e σ).hom = m) :
     (yoneda.map m ≫ e.hom) ≫ ((toSpaces B S hS X).map
-        (diagonalComplementAut B S hS X U n hsep σ).asIso.hom).hom =
+        (diagonalComplementAut B S hS X U n hsep σ).hom).hom =
       yoneda.map m ≫ e.hom := by
   have h : yoneda.map m ≫ yoneda.map
-      (diagonalComplementSchemeAut B S hS X U n hsep V e σ).asIso.hom = yoneda.map m := by
+      (diagonalComplementSchemeAut B S hS X U n hsep V e σ).hom = yoneda.map m := by
     rw [← Functor.map_comp, hm]
   rw [yoneda_map_diagonalComplementSchemeAut_hom] at h
-  simpa only [Category.assoc, Iso.inv_hom_id, Category.comp_id] using
-    congrArg (fun k => k ≫ e.hom) h
+  simpa using congrArg (fun k => k ≫ e.hom) h
 
 /-- Freeness of the action of `S_n` on `W` against a representable test object: a morphism
 `yoneda.obj T ⟶ W` from a representable with a point, fixed by `σ`, forces `σ = 1`. -/
@@ -166,7 +165,7 @@ theorem eq_one_of_yoneda_comp_diagonalComplementAut (T : BigFppfOver B S hS)
       (underlying B S hS X (diagonalComplement B S hS X U n hsep)).obj)
     (t : points B S hS (yoneda.obj T)) (σ : Equiv.Perm (Fin n))
     (hx : x ≫ ((toSpaces B S hS X).map
-      (diagonalComplementAut B S hS X U n hsep σ).asIso.hom).hom = x) :
+      (diagonalComplementAut B S hS X U n hsep σ).hom).hom = x) :
     σ = 1 :=
   eq_one_of_comp_diagonalComplementAut_of_nonempty_points B S hS X U n hsep
     (T := ⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩)
@@ -174,14 +173,14 @@ theorem eq_one_of_yoneda_comp_diagonalComplementAut (T : BigFppfOver B S hS)
 
 /-- If the automorphism of `V` given by `σ` fixes the canonical morphism `Spec κ(w) ⟶ V` of
 underlying schemes, then it fixes the corresponding morphism `residueFieldMap` in the site. -/
-theorem residueFieldMap_comp_schemeAut_eq (w : V.left.obj)
-    (hw : B.Contains (Spec (.of (V.left.obj.residueField w)))) (σ : Equiv.Perm (Fin n))
-    (h : V.left.obj.fromSpecResidueField w ≫
+theorem residueFieldMap_comp_schemeAut_eq (w : V.left.1)
+    (hw : B.Contains (Spec (.of (V.left.1.residueField w)))) (σ : Equiv.Perm (Fin n))
+    (h : V.left.1.fromSpecResidueField w ≫
       ((Functor.mapAut V (Over.post B.inclusion)).comp
-        (diagonalComplementSchemeAut B S hS X U n hsep V e) σ).asIso.hom.left =
-      V.left.obj.fromSpecResidueField w) :
+        (diagonalComplementSchemeAut B S hS X U n hsep V e) σ).hom.left =
+      V.left.1.fromSpecResidueField w) :
     residueFieldMap B S hS V w hw ≫
-        (diagonalComplementSchemeAut B S hS X U n hsep V e σ).asIso.hom =
+        (diagonalComplementSchemeAut B S hS X U n hsep V e σ).hom =
       residueFieldMap B S hS V w hw :=
   Over.OverMorphism.ext (B.inclusion.map_injective h)
 
@@ -194,11 +193,11 @@ theorem actsNontriviallyOnFixedResidueFields_diagonalComplementSchemeAut :
       ((Functor.mapAut V (Over.post B.inclusion)).comp
         (diagonalComplementSchemeAut B S hS X U n hsep V e)) := by
   intro σ w hw hσ hres
-  have hcon : B.Contains (Spec (.of (V.left.obj.residueField w))) :=
-    B.residueField_spec_contains V.left.property w
+  have hcon : B.Contains (Spec (.of (V.left.1.residueField w))) :=
+    B.residueField_spec_contains V.left.2 w
   have hbase := fromSpecResidueField_comp_of_residueFieldMap_eq
     (((Functor.mapAut V (Over.post B.inclusion)).comp
-      (diagonalComplementSchemeAut B S hS X U n hsep V e) σ).asIso.hom.left) w hw hres
+      (diagonalComplementSchemeAut B S hS X U n hsep V e) σ).hom.left) w hw hres
   have hm := residueFieldMap_comp_schemeAut_eq B S hS X U n hsep V e w hcon σ hbase
   have hfix := comp_diagonalComplementAut_eq_of_comp_schemeAut_eq B S hS X U n hsep V e
     (residueFieldMap B S hS V w hcon) σ hm
@@ -285,7 +284,7 @@ namespace SpacesEtale
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS) (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom) (V : BigFppfOver B S hS)
+    (hsep : IsSeparated B S hS U.1.hom.hom) (V : BigFppfOver B S hS)
     (e : yoneda.obj V ≅
       (underlying B S hS X (diagonalComplement B S hS X U n hsep)).obj)
 
@@ -317,15 +316,15 @@ theorem diagonalComplementPointsIso_hom_app_smul (T : (BigFppfOver B S hS)ᵒᵖ
     (x : (underlying B S hS X (diagonalComplement B S hS X U n hsep)).obj.obj T) :
     (diagonalComplementPointsIso B S hS X U n hsep V e).hom.app T (σ • x) =
       (diagonalComplementPointsIso B S hS X U n hsep V e).hom.app T x ≫
-        (diagonalComplementOverAut B S hS X U n hsep V e (MulEquiv.ulift σ)).asIso.hom := by
+        (diagonalComplementOverAut B S hS X U n hsep V e (MulEquiv.ulift σ)).hom := by
   have h := congrArg (fun k => k.app T (e.inv.app T x))
     (yoneda_map_diagonalComplementSchemeAut_hom B S hS X U n hsep V e σ.down)
   simp only [yoneda_map_app, NatTrans.comp_app, types_comp_apply,
     Iso.inv_hom_id_app_apply] at h
   rw [diagonalComplementPointsIso_hom_app, diagonalComplementPointsIso_hom_app,
     diagonalComplementMulAction_smul]
-  change _ = (Over.post B.inclusion).map (e.inv.app T x) ≫
-    (Over.post B.inclusion).map (diagonalComplementSchemeAut B S hS X U n hsep V e σ.down).asIso.hom
+  show _ = (Over.post B.inclusion).map (e.inv.app T x) ≫
+    (Over.post B.inclusion).map (diagonalComplementSchemeAut B S hS X U n hsep V e σ.down).hom
   rw [← Functor.map_comp]
   exact congrArg (Over.post B.inclusion).map h.symm
 

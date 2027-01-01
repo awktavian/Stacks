@@ -97,23 +97,23 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The inverse image `g⁻¹` of sheaves of commutative rings along the morphism of small étale
 topoi of a morphism `g : Y ⟶ X` of algebraic spaces. -/
 def ringSheafPullback (g : Y ⟶ X) :
-    Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u} ⥤
-      Sheaf (SmallEtale.topology B S hS Y.obj) CommRingCat.{u} :=
+    Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u} ⥤
+      Sheaf (SmallEtale.topology B S hS Y.1) CommRingCat.{u} :=
   inverseImageCommRingFunctor.{u, u, u, u + 1, u, u + 1}
     (smallEtaleRingedToposHom B S hS g).toToposHom
 
 /-- The inverse-image form `g♯ : g⁻¹𝒪_X ⟶ 𝒪_Y` of the structure map of the morphism of small
 étale ringed topoi of `g`. -/
 def structurePullbackMap (g : Y ⟶ X) :
-    (ringSheafPullback B S hS g).obj (structureSheaf B S hS X.obj X.property) ⟶
-      structureSheaf B S hS Y.obj Y.property :=
+    (ringSheafPullback B S hS g).obj (structureSheaf B S hS X.1 X.2) ⟶
+      structureSheaf B S hS Y.1 Y.2 :=
   (smallEtaleRingedToposHom B S hS g).fSharpInverseImage
 
 variable {B S hS}
 
 /-- A morphism `φ : A ⟶ C` of algebra sheaves makes the inverse image of the structure map of
 `A` commute with the pushout cocone built from `C`. -/
-theorem ringSheafPullback_comp_inl (g : Y ⟶ X) {A C : AlgebraSheaf.{u, u} B S hS X.obj X.property}
+theorem ringSheafPullback_comp_inl (g : Y ⟶ X) {A C : AlgebraSheaf.{u, u} B S hS X.1 X.2}
     (φ : A ⟶ C) :
     (ringSheafPullback B S hS g).map A.hom ≫
         ((ringSheafPullback B S hS g).map φ.right ≫
@@ -131,7 +131,7 @@ variable (B S hS)
 `𝒪_Y`-algebra `𝒪_Y ⊗_{g⁻¹𝒪_X} g⁻¹A`, obtained by taking the inverse image of `A` as a sheaf of
 rings over `g⁻¹𝒪_X` and pushing out along `g♯ : g⁻¹𝒪_X ⟶ 𝒪_Y`. -/
 def algebraPullback (g : Y ⟶ X) :
-    AlgebraSheaf.{u, u} B S hS X.obj X.property ⥤ AlgebraSheaf.{u, u} B S hS Y.obj Y.property where
+    AlgebraSheaf.{u, u} B S hS X.1 X.2 ⥤ AlgebraSheaf.{u, u} B S hS Y.1 Y.2 where
   obj A := AlgebraSheaf.ofHom
     (pushout.inr ((ringSheafPullback B S hS g).map A.hom)
       (structurePullbackMap B S hS g))
@@ -144,13 +144,13 @@ def algebraPullback (g : Y ⟶ X) :
     · simp
   map_comp φ ψ := by
     refine AlgebraSheaf.Hom.ext (pushout.hom_ext ?_ ?_)
-    · simp
-    · simp
+    · simp [pushout.inl_desc, pushout.inl_desc_assoc]
+    · simp [pushout.inr_desc, pushout.inr_desc_assoc]
 
 /-- The sections of the pullback algebra are the pushout of the inverse image of `A` and the
 structure sheaf of `Y` over the inverse image of the structure sheaf of `X`. -/
 @[simp]
-theorem algebraPullback_obj_right (g : Y ⟶ X) (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) :
+theorem algebraPullback_obj_right (g : Y ⟶ X) (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) :
     ((algebraPullback B S hS g).obj A).right =
       pushout ((ringSheafPullback B S hS g).map A.hom) (structurePullbackMap B S hS g) :=
   rfl
@@ -158,7 +158,7 @@ theorem algebraPullback_obj_right (g : Y ⟶ X) (A : AlgebraSheaf.{u, u} B S hS 
 /-- The structure map of the pullback algebra is the leg of the pushout out of the structure
 sheaf of `Y`. -/
 @[simp]
-theorem algebraPullback_obj_hom (g : Y ⟶ X) (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) :
+theorem algebraPullback_obj_hom (g : Y ⟶ X) (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) :
     ((algebraPullback B S hS g).obj A).hom =
       pushout.inr ((ringSheafPullback B S hS g).map A.hom) (structurePullbackMap B S hS g) :=
   rfl
@@ -173,7 +173,7 @@ def algebraPullbackMap (g : Y ⟶ X) :
 /-- **Algebra pullback is extension of scalars.**  The pullback of `A` along `g : Y ⟶ X` is
 `𝒪_Y ⊗_{g⁻¹𝒪_X} g⁻¹A`: the inverse image of `A` and the structure sheaf of `Y` are pushed out
 over the inverse image of the structure sheaf of `X`. -/
-theorem algebraPullback_isPushout (g : Y ⟶ X) (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) :
+theorem algebraPullback_isPushout (g : Y ⟶ X) (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) :
     IsPushout ((ringSheafPullback B S hS g).map A.hom)
       (structurePullbackMap B S hS g)
       ((algebraPullbackMap B S hS g).app A) ((algebraPullback B S hS g).obj A).hom :=

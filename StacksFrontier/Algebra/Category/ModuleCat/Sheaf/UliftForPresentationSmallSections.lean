@@ -116,7 +116,7 @@ theorem small_sections_of_mono {Y : SheafOfModules.{m} R} {S : SheafOfModules.{m
     Small.{m} (S.val.obj X) := by
   refine small_of_injective (f := fun x : S.val.obj X ↦ ((i.val.app X).hom x).down) ?_
   intro x y h
-  exact PresheafOfModules.injective_of_mono ((forget R).map i) X (ULift.ext h)
+  exact PresheafOfModules.injective_of_mono ((forget R).map i) X (ULift.ext _ _ h)
 
 /-- **A monomorphism into the universe lift of a sheaf of modules is the universe lift of a
 monomorphism**, up to isomorphism of its source. -/
@@ -130,7 +130,7 @@ theorem exists_iso_uliftForPresentationMap_of_mono {Y : SheafOfModules.{m} R}
   refine ⟨shrinkSections S, uliftForPresentationMapDown (e.hom ≫ i), ?_, e,
     (uliftForPresentationMap_down _).symm⟩
   refine (uliftForPresentationFunctor.{u, v, r, m, t} (R := R)).mono_of_mono_map ?_
-  change Mono (uliftForPresentationMap.{u, v, r, m, t} _)
+  show Mono (uliftForPresentationMap.{u, v, r, m, t} _)
   rw [uliftForPresentationMap_down]
   infer_instance
 

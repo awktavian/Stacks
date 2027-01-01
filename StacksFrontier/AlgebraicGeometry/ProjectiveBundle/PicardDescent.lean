@@ -251,7 +251,6 @@ theorem exists_isPullback_fromSpec {V : P.Opens} {m : ℕ}
 variable {k : Type u} [Field k] [IsAlgClosed k] (sP : P ⟶ Spec (.of k)) (m : ℕ) (N : H.Modules)
   (hN : IsInvertible H.presheaf H.ringCatIsSheaf N)
 
-omit [IsAlgClosed k] in
 /-- **The fibre of a chart over a rational point is trivial.** Let `φ : ℙᵐ_R ⟶ H` lie over
 `ι : Spec R ⟶ P`, with `ι ≫ sP = Spec α` for `α : k ⟶ R`, and let `𝔪` be a maximal ideal of `R`
 with `k ⟶ κ(𝔪)` bijective. If `𝒩` is trivial on the rational fibres of `f`, then `φ^*𝒩` is
@@ -320,8 +319,7 @@ theorem exists_mem_generatorSections_preimage [LocallyOfFiniteType sP]
     (hy : y ∈ V) :
     ∃ W : P.Opens, y ∈ W ∧ W ≤ V ∧
       Nonempty (GeneratorSections H.toRingedSpace N (f ⁻¹ᵁ W)) := by
-  obtain ⟨_, ⟨U, hU', rfl⟩, hyU, hUV⟩ :=
-    P.isBasis_affineOpens.exists_subset_of_mem_open hy V.is_open'
+  obtain ⟨_, ⟨U, hU', rfl⟩, hyU, hUV⟩ := P.isBasis_affineOpens.exists_subset_of_mem_open hy V.2
   have hU : IsAffineOpen U := hU'
   obtain ⟨φ, hφo, hpb⟩ := exists_isPullback_fromSpec f e he hU hUV
   -- the `k`-algebra `Γ(U)`: Noetherian, with rational closed points

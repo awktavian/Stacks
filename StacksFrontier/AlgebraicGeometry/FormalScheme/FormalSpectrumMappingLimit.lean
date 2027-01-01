@@ -113,7 +113,7 @@ variable {P : Ideal A → Prop} [IsWeakIdealSystem A P]
 
 /-- For ideals of definition `I ⊆ J` the morphism `Spec (A/J) → Spec (A/I)` of locally
 topologically ringed spaces attached to the surjection `A/I → A/J`. -/
-noncomputable def spfQuotientTransitionOn {I J : SpfIndex A P} (h : I.val ≤ J.val) :
+noncomputable def spfQuotientTransitionOn {I J : SpfIndex A P} (h : I.1 ≤ J.1) :
     schemeToLTRSObj (Spec (spfQuotientOn A J)) ⟶ schemeToLTRSObj (Spec (spfQuotientOn A I)) :=
   (schemeToFormalScheme.map (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h)))).hom
 
@@ -123,13 +123,13 @@ topologically ringed spaces attached to the surjection `A/I → A/J`.
 The ideals-of-definition case of `spfQuotientTransitionOn`. -/
 @[reducible,
   ega "I 10.10.4" "partial"]
-noncomputable def spfQuotientTransition {I J : IdealsOfDefinition A} (h : I.val ≤ J.val) :
+noncomputable def spfQuotientTransition {I J : IdealsOfDefinition A} (h : I.1 ≤ J.1) :
     schemeToLTRSObj (Spec (spfQuotient A J)) ⟶ schemeToLTRSObj (Spec (spfQuotient A I)) :=
   spfQuotientTransitionOn (A := A) (P := IsIdealOfDefinition) (I := I) (J := J) (h := h)
 
 omit [TopologicalSpace A] [IsTopologicalRing A] [IsWeakIdealSystem A P] in
 /-- The morphism of presheafed spaces underlying `AlgebraicGeometry.spfQuotientTransitionOn`. -/
-theorem spfQuotientTransitionOn_toHom {I J : SpfIndex A P} (h : I.val ≤ J.val) :
+theorem spfQuotientTransitionOn_toHom {I J : SpfIndex A P} (h : I.1 ≤ J.1) :
     (spfQuotientTransitionOn A h).toHom =
       schemeToLTRSHom (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h))) := rfl
 
@@ -137,7 +137,7 @@ omit [IsTopologicalRing A] in
 /-- The morphism of presheafed spaces underlying `AlgebraicGeometry.spfQuotientTransition`.
 
 The ideals-of-definition case of `spfQuotientTransitionOn_toHom`. -/
-theorem spfQuotientTransition_toHom {I J : IdealsOfDefinition A} (h : I.val ≤ J.val) :
+theorem spfQuotientTransition_toHom {I J : IdealsOfDefinition A} (h : I.1 ≤ J.1) :
     (spfQuotientTransition A h).toHom =
       schemeToLTRSHom (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h))) :=
   spfQuotientTransitionOn_toHom (A := A) (P := IsIdealOfDefinition) (I := I) (J := J) (h := h)
@@ -145,7 +145,7 @@ theorem spfQuotientTransition_toHom {I J : IdealsOfDefinition A} (h : I.val ≤ 
 /-- The morphisms `Spec (A/I_λ) → SpfOn A P` are themselves a family compatible with the transition
 maps: the system of quotients and the morphisms out of it form a cocone with vertex `SpfOn A P`. -/
 theorem spfQuotientTransitionOn_comp_spfQuotientPointOn (I₀ : SpfIndex A P)
-    {I J : SpfIndex A P} (h : I.val ≤ J.val) :
+    {I J : SpfIndex A P} (h : I.1 ≤ J.1) :
     spfQuotientTransitionOn A h ≫ spfQuotientPointOn A I₀ I = spfQuotientPointOn A I₀ J :=
   LocallyTopologicallyRingedSpace.Hom.ext' (schemeToLTRSHom_comp_spfPointOn A h)
 
@@ -154,7 +154,7 @@ maps: the system of quotients and the morphisms out of it form a cocone with ver
 
 The ideals-of-definition case of `spfQuotientTransitionOn_comp_spfQuotientPointOn`. -/
 theorem spfQuotientTransition_comp_spfQuotientPoint (hA : IsPreAdmissible A)
-    {I J : IdealsOfDefinition A} (h : I.val ≤ J.val) :
+    {I J : IdealsOfDefinition A} (h : I.1 ≤ J.1) :
     spfQuotientTransition A h ≫ spfQuotientPoint A hA I = spfQuotientPoint A hA J :=
   spfQuotientTransitionOn_comp_spfQuotientPointOn (A := A) (P := IsIdealOfDefinition)
     (I₀ := preAdmissibleSpfIndex A hA) (I := I) (J := J) (h := h)
@@ -162,7 +162,7 @@ theorem spfQuotientTransition_comp_spfQuotientPoint (hA : IsPreAdmissible A)
 /-- The identification of `Spec (A/J)` with the space of open primes factors through that of
 `Spec (A/I)`, for `I ⊆ J`. No transport is needed: `A/I → A/J` composed with `A → A/I` is
 `A → A/J` on the nose. -/
-theorem base_comp_spfOfQuotientOn {I J : SpfIndex A P} (h : I.val ≤ J.val) :
+theorem base_comp_spfOfQuotientOn {I J : SpfIndex A P} (h : I.1 ≤ J.1) :
     (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h))).base ≫ spfOfQuotientOn A I =
       spfOfQuotientOn A J := rfl
 
@@ -171,7 +171,7 @@ theorem base_comp_spfOfQuotientOn {I J : SpfIndex A P} (h : I.val ≤ J.val) :
 `A → A/J` on the nose.
 
 The ideals-of-definition case of `base_comp_spfOfQuotientOn`. -/
-theorem base_comp_spfOfQuotient {I J : IdealsOfDefinition A} (h : I.val ≤ J.val) :
+theorem base_comp_spfOfQuotient {I J : IdealsOfDefinition A} (h : I.1 ≤ J.1) :
     (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h))).base ≫ spfOfQuotient A I =
       spfOfQuotient A J :=
   base_comp_spfOfQuotientOn (A := A) (P := IsIdealOfDefinition) (I := I) (J := J) (h := h)
@@ -183,7 +183,7 @@ pseudo-discrete structure sheaves of the quotients. It is the comparison map of
 `Spec (A/J) → Spec (A/I)`, pushed forward along `Spec (A/I) → SpfOn A P`; no transport is needed,
 the triangle of spectra over `SpfOn A P` commuting definitionally. -/
 @[ega "I 10.1.1" "partial"]
-noncomputable def spfPDTransitionOn {I J : SpfIndex A P} (h : I.val ≤ J.val) :
+noncomputable def spfPDTransitionOn {I J : SpfIndex A P} (h : I.1 ≤ J.1) :
     spfOfQuotientOn A I _* pseudoDiscrete (Spec (spfQuotientOn A I)).presheaf ⟶
       spfOfQuotientOn A J _* pseudoDiscrete (Spec (spfQuotientOn A J)).presheaf :=
   (TopCat.Presheaf.pushforward TopCommRingCat.{u} (spfOfQuotientOn A I)).map
@@ -197,14 +197,14 @@ the triangle of spectra over `Spf A` commuting definitionally.
 The ideals-of-definition case of `spfPDTransitionOn`. -/
 @[reducible,
   ega "I 10.1.1" "partial"]
-noncomputable def spfPDTransition {I J : IdealsOfDefinition A} (h : I.val ≤ J.val) :
+noncomputable def spfPDTransition {I J : IdealsOfDefinition A} (h : I.1 ≤ J.1) :
     spfOfQuotient A I _* pseudoDiscrete (Spec (spfQuotient A I)).presheaf ⟶
       spfOfQuotient A J _* pseudoDiscrete (Spec (spfQuotient A J)).presheaf :=
   spfPDTransitionOn (A := A) (P := IsIdealOfDefinition) (I := I) (J := J) (h := h)
 
 /-- The transition map `𝒪_I → 𝒪_J` of the inverse system defining `𝒪_{SpfOn A P}`, between the
 pseudo-discretised terms. -/
-noncomputable def spfComponentPDTransitionOn {I J : SpfIndex A P} (h : I.val ≤ J.val) :
+noncomputable def spfComponentPDTransitionOn {I J : SpfIndex A P} (h : I.1 ≤ J.1) :
     pseudoDiscrete (spfComponentOn A I) ⟶ pseudoDiscrete (spfComponentOn A J) :=
   pseudoDiscreteFunctor.map (spfTransitionOn A h)
 
@@ -213,7 +213,7 @@ pseudo-discretised terms.
 
 The ideals-of-definition case of `spfComponentPDTransitionOn`. -/
 @[reducible] noncomputable def spfComponentPDTransition {I J : IdealsOfDefinition A}
-    (h : I.val ≤ J.val) :
+    (h : I.1 ≤ J.1) :
     pseudoDiscrete (spfComponent A I) ⟶ pseudoDiscrete (spfComponent A J) :=
   spfComponentPDTransitionOn (A := A) (P := IsIdealOfDefinition) (I := I) (J := J) (h := h)
 
@@ -250,7 +250,7 @@ theorem spfPoint_c (I : IdealsOfDefinition A) :
 compatible with the transition maps.** Both sides are, on sections, the comparison map of
 `Spec (A/J) → Spec (A/I)`: the transition map of the inverse system is that comparison map
 whiskered onto `SpfOn A P`, and the identifications are the identity on sections. -/
-theorem spfComponentPDIsoOn_hom_comp {I J : SpfIndex A P} (h : I.val ≤ J.val) :
+theorem spfComponentPDIsoOn_hom_comp {I J : SpfIndex A P} (h : I.1 ≤ J.1) :
     (spfComponentPDIsoOn A I).hom ≫ spfComponentPDTransitionOn A h =
       spfPDTransitionOn A h ≫ (spfComponentPDIsoOn A J).hom :=
   NatTrans.ext (funext fun _ => Subtype.ext (RingHom.ext fun _ => rfl))
@@ -261,7 +261,7 @@ compatible with the transition maps.** Both sides are, on sections, the comparis
 whiskered onto `Spf A`, and the identifications are the identity on sections.
 
 The ideals-of-definition case of `spfComponentPDIsoOn_hom_comp`. -/
-theorem spfComponentPDIso_hom_comp {I J : IdealsOfDefinition A} (h : I.val ≤ J.val) :
+theorem spfComponentPDIso_hom_comp {I J : IdealsOfDefinition A} (h : I.1 ≤ J.1) :
     (spfComponentPDIso A I).hom ≫ spfComponentPDTransition A h =
       spfPDTransition A h ≫ (spfComponentPDIso A J).hom :=
   spfComponentPDIsoOn_hom_comp (A := A) (P := IsIdealOfDefinition) (I := I) (J := J) (h := h)
@@ -321,11 +321,11 @@ noncomputable def spfGlueBaseOn (I₀ : SpfIndex A P) : spfSpace A ⟶ Z.carrier
 /-- The base maps of a compatible family all give the same map `SpfOn A P → Z`: two ideals of
 definition contain a third one, and the family is compatible with the transition map to it. -/
 theorem inv_spfOfQuotientOn_comp_base_eq
-    (hg : ∀ (I J : SpfIndex A P) (h : I.val ≤ J.val),
+    (hg : ∀ (I J : SpfIndex A P) (h : I.1 ≤ J.1),
       schemeToLTRSHom (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h))) ≫ g I = g J)
     (I J : SpfIndex A P) :
     inv (spfOfQuotientOn A I) ≫ (g I).base = inv (spfOfQuotientOn A J) ≫ (g J).base := by
-  have key : ∀ (K L : SpfIndex A P) (h : K.val ≤ L.val),
+  have key : ∀ (K L : SpfIndex A P) (h : K.1 ≤ L.1),
       inv (spfOfQuotientOn A L) ≫ (g L).base = inv (spfOfQuotientOn A K) ≫ (g K).base := by
     intro K L h
     have hbase : spfOfQuotientOn A L =
@@ -343,7 +343,7 @@ theorem inv_spfOfQuotientOn_comp_base_eq
 /-- Each `Spec (A/I) → SpfOn A P`, followed by the glued base map, is the base map of the member of
 the family at `I`. -/
 theorem spfOfQuotientOn_comp_spfGlueBaseOn
-    (hg : ∀ (I J : SpfIndex A P) (h : I.val ≤ J.val),
+    (hg : ∀ (I J : SpfIndex A P) (h : I.1 ≤ J.1),
       schemeToLTRSHom (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h))) ≫ g I = g J)
     (I₀ I : SpfIndex A P) :
     spfOfQuotientOn A I ≫ spfGlueBaseOn A g I₀ = (g I).base := by
@@ -371,9 +371,9 @@ theorem spfGluePointOn_eq (I : SpfIndex A P) : spfGluePointOn A g β hβ I = g I
 sides now have the same base map definitionally, so it is an identity of comparison maps of
 sheaves on the nose. -/
 theorem spfGluePointOn_comp
-    (hg : ∀ (I J : SpfIndex A P) (h : I.val ≤ J.val),
+    (hg : ∀ (I J : SpfIndex A P) (h : I.1 ≤ J.1),
       schemeToLTRSHom (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h))) ≫ g I = g J)
-    {I J : SpfIndex A P} (h : I.val ≤ J.val) :
+    {I J : SpfIndex A P} (h : I.1 ≤ J.1) :
     schemeToLTRSHom (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h))) ≫
         spfGluePointOn A g β hβ I = spfGluePointOn A g β hβ J := by
   rw [spfGluePointOn_eq, spfGluePointOn_eq]
@@ -390,9 +390,9 @@ noncomputable def spfGlueCOn (I : SpfIndex A P) :
 system.** This is the compatibility of the family itself, read off the equality of morphisms
 `AlgebraicGeometry.spfGluePointOn_comp`, whose two sides have the same base map. -/
 theorem spfGlueCOn_comp
-    (hg : ∀ (I J : SpfIndex A P) (h : I.val ≤ J.val),
+    (hg : ∀ (I J : SpfIndex A P) (h : I.1 ≤ J.1),
       schemeToLTRSHom (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h))) ≫ g I = g J)
-    {I J : SpfIndex A P} (h : I.val ≤ J.val) :
+    {I J : SpfIndex A P} (h : I.1 ≤ J.1) :
     spfGlueCOn A g β hβ I ≫ (TopCat.Presheaf.pushforward TopCommRingCat.{u} β).map
         (spfPDTransitionOn A h) = spfGlueCOn A g β hβ J :=
   eq_of_heq (congr_arg_heq
@@ -409,9 +409,9 @@ noncomputable def spfGlueLegOn (I : SpfIndex A P) :
 /-- **The legs are compatible with the transition maps of the inverse system**, so they are a
 cone on it. -/
 theorem spfGlueLegOn_comp
-    (hg : ∀ (I J : SpfIndex A P) (h : I.val ≤ J.val),
+    (hg : ∀ (I J : SpfIndex A P) (h : I.1 ≤ J.1),
       schemeToLTRSHom (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h))) ≫ g I = g J)
-    {I J : SpfIndex A P} (h : I.val ≤ J.val) :
+    {I J : SpfIndex A P} (h : I.1 ≤ J.1) :
     spfGlueLegOn A g β hβ I ≫ (TopCat.Presheaf.pushforward TopCommRingCat.{u} β).map
         (spfComponentPDTransitionOn A h) = spfGlueLegOn A g β hβ J := by
   simp only [spfGlueLegOn]
@@ -421,7 +421,7 @@ theorem spfGlueLegOn_comp
 /-- **The legs come from a map into `𝒪_{SpfOn A P} = lim 𝒪_λ`**, the pushforward of a limit of
 presheaves being the limit of the pushforwards. -/
 theorem exists_comp_spfProjectionOn_eq_spfGlueLegOn
-    (hg : ∀ (I J : SpfIndex A P) (h : I.val ≤ J.val),
+    (hg : ∀ (I J : SpfIndex A P) (h : I.1 ≤ J.1),
       schemeToLTRSHom (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h))) ≫ g I = g J) :
     ∃ c : Z.presheaf ⟶ β _* spfPresheafOn A P, ∀ I : SpfIndex A P,
       c ≫ (TopCat.Presheaf.pushforward TopCommRingCat.{u} β).map (spfProjectionOn A I) =
@@ -446,7 +446,7 @@ formal spectrum.** The underlying map is forced, each `Spec (A/I_λ) → SpfOn A
 homeomorphism, and the comparison map of sheaves is the one the limit `𝒪_{SpfOn A P} = lim 𝒪_λ`
 provides. -/
 theorem exists_hom_of_spfPointOn_comp_eq (I₀ : SpfIndex A P)
-    (hg : ∀ (I J : SpfIndex A P) (h : I.val ≤ J.val),
+    (hg : ∀ (I J : SpfIndex A P) (h : I.1 ≤ J.1),
       schemeToLTRSHom (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h))) ≫ g I = g J) :
     ∃ f : SpfOn A P ⟶ Z, ∀ I : SpfIndex A P, spfPointOn A I ≫ f = g I := by
   obtain ⟨c, hc⟩ := exists_comp_spfProjectionOn_eq_spfGlueLegOn A g (spfGlueBaseOn A g I₀)
@@ -455,7 +455,7 @@ theorem exists_hom_of_spfPointOn_comp_eq (I₀ : SpfIndex A P)
   rw [← spfGluePointOn_eq A g (spfGlueBaseOn A g I₀)
     (spfOfQuotientOn_comp_spfGlueBaseOn A g hg I₀) I]
   refine PresheafedSpace.hext _ _ rfl (heq_of_eq ?_)
-  change c ≫ (TopCat.Presheaf.pushforward TopCommRingCat.{u} _).map
+  show c ≫ (TopCat.Presheaf.pushforward TopCommRingCat.{u} _).map
     (spfProjectionOn A I ≫ spfComponentPDcOn A I) = spfGlueCOn A g _ _ I
   rw [Functor.map_comp, ← Category.assoc, hc I, spfGlueLegOn, Category.assoc, ← Functor.map_comp,
     spfComponentPDIsoOn_hom_comp_spfComponentPDcOn, CategoryTheory.Functor.map_id,
@@ -483,7 +483,7 @@ definition contain a third one, and the family is compatible with the transition
 
 The ideals-of-definition case of `inv_spfOfQuotientOn_comp_base_eq`. -/
 theorem inv_spfOfQuotient_comp_base_eq
-    (hg : ∀ (I J : IdealsOfDefinition A) (h : I.val ≤ J.val),
+    (hg : ∀ (I J : IdealsOfDefinition A) (h : I.1 ≤ J.1),
       schemeToLTRSHom (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h))) ≫ g I = g J)
     (I J : IdealsOfDefinition A) :
     inv (spfOfQuotient A I) ≫ (g I).base = inv (spfOfQuotient A J) ≫ (g J).base :=
@@ -495,7 +495,7 @@ the family at `I`.
 
 The ideals-of-definition case of `spfOfQuotientOn_comp_spfGlueBaseOn`. -/
 theorem spfOfQuotient_comp_spfGlueBase
-    (hg : ∀ (I J : IdealsOfDefinition A) (h : I.val ≤ J.val),
+    (hg : ∀ (I J : IdealsOfDefinition A) (h : I.1 ≤ J.1),
       schemeToLTRSHom (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h))) ≫ g I = g J)
     (I₀ I : IdealsOfDefinition A) :
     spfOfQuotient A I ≫ spfGlueBase A g I₀ = (g I).base :=
@@ -530,9 +530,9 @@ sheaves on the nose.
 
 The ideals-of-definition case of `spfGluePointOn_comp`. -/
 theorem spfGluePoint_comp
-    (hg : ∀ (I J : IdealsOfDefinition A) (h : I.val ≤ J.val),
+    (hg : ∀ (I J : IdealsOfDefinition A) (h : I.1 ≤ J.1),
       schemeToLTRSHom (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h))) ≫ g I = g J)
-    {I J : IdealsOfDefinition A} (h : I.val ≤ J.val) :
+    {I J : IdealsOfDefinition A} (h : I.1 ≤ J.1) :
     schemeToLTRSHom (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h))) ≫
         spfGluePoint A g β hβ I = spfGluePoint A g β hβ J :=
   spfGluePointOn_comp (hβ := hβ) (β := β) (g := g) (A := A) (P := IsIdealOfDefinition) (hg := hg)
@@ -553,9 +553,9 @@ system.** This is the compatibility of the family itself, read off the equality 
 
 The ideals-of-definition case of `spfGlueCOn_comp`. -/
 theorem spfGlueC_comp
-    (hg : ∀ (I J : IdealsOfDefinition A) (h : I.val ≤ J.val),
+    (hg : ∀ (I J : IdealsOfDefinition A) (h : I.1 ≤ J.1),
       schemeToLTRSHom (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h))) ≫ g I = g J)
-    {I J : IdealsOfDefinition A} (h : I.val ≤ J.val) :
+    {I J : IdealsOfDefinition A} (h : I.1 ≤ J.1) :
     spfGlueC A g β hβ I ≫ (TopCat.Presheaf.pushforward TopCommRingCat.{u} β).map
         (spfPDTransition A h) = spfGlueC A g β hβ J :=
   spfGlueCOn_comp (hβ := hβ) (β := β) (g := g) (A := A) (P := IsIdealOfDefinition) (hg := hg)
@@ -574,9 +574,9 @@ cone on it.
 
 The ideals-of-definition case of `spfGlueLegOn_comp`. -/
 theorem spfGlueLeg_comp
-    (hg : ∀ (I J : IdealsOfDefinition A) (h : I.val ≤ J.val),
+    (hg : ∀ (I J : IdealsOfDefinition A) (h : I.1 ≤ J.1),
       schemeToLTRSHom (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h))) ≫ g I = g J)
-    {I J : IdealsOfDefinition A} (h : I.val ≤ J.val) :
+    {I J : IdealsOfDefinition A} (h : I.1 ≤ J.1) :
     spfGlueLeg A g β hβ I ≫ (TopCat.Presheaf.pushforward TopCommRingCat.{u} β).map
         (spfComponentPDTransition A h) = spfGlueLeg A g β hβ J :=
   spfGlueLegOn_comp (hβ := hβ) (β := β) (g := g) (A := A) (P := IsIdealOfDefinition) (hg := hg)
@@ -587,7 +587,7 @@ presheaves being the limit of the pushforwards.
 
 The ideals-of-definition case of `exists_comp_spfProjectionOn_eq_spfGlueLegOn`. -/
 theorem exists_comp_spfProjection_eq_spfGlueLeg
-    (hg : ∀ (I J : IdealsOfDefinition A) (h : I.val ≤ J.val),
+    (hg : ∀ (I J : IdealsOfDefinition A) (h : I.1 ≤ J.1),
       schemeToLTRSHom (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h))) ≫ g I = g J) :
     ∃ c : Z.presheaf ⟶ β _* spfPresheaf A, ∀ I : IdealsOfDefinition A,
       c ≫ (TopCat.Presheaf.pushforward TopCommRingCat.{u} β).map (spfProjection A I) =
@@ -604,7 +604,7 @@ provides.
 
 The ideals-of-definition case of `exists_hom_of_spfPointOn_comp_eq`. -/
 theorem exists_hom_of_spfPoint_comp_eq (hA : IsPreAdmissible A)
-    (hg : ∀ (I J : IdealsOfDefinition A) (h : I.val ≤ J.val),
+    (hg : ∀ (I J : IdealsOfDefinition A) (h : I.1 ≤ J.1),
       schemeToLTRSHom (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h))) ≫ g I = g J) :
     ∃ f : Spf A ⟶ Z, ∀ I : IdealsOfDefinition A, spfPoint A I ≫ f = g I :=
   exists_hom_of_spfPointOn_comp_eq (g := g) (Z := Z) (A := A) (P := IsIdealOfDefinition)
@@ -624,21 +624,21 @@ of the morphism it produces coming from that of the stalk maps of the family; un
 `AlgebraicGeometry.spfOn_hom_ext`. -/
 theorem existsUnique_hom_of_spfQuotientPointOn_comp_eq (I₀ : SpfIndex A P) {Y : LTRS.{u}}
     (g : ∀ I : SpfIndex A P, schemeToLTRSObj (Spec (spfQuotientOn A I)) ⟶ Y)
-    (hg : ∀ (I J : SpfIndex A P) (h : I.val ≤ J.val),
+    (hg : ∀ (I J : SpfIndex A P) (h : I.1 ≤ J.1),
       spfQuotientTransitionOn A h ≫ g I = g J) :
     ∃! f : spfLTRSOn A P I₀ ⟶ Y, ∀ I : SpfIndex A P,
       spfQuotientPointOn A I₀ I ≫ f = g I := by
   obtain ⟨f₀, hf₀⟩ := exists_hom_of_spfPointOn_comp_eq A (fun I => (g I).toHom) I₀
     fun I J h => congrArg LocallyTopologicallyRingedSpace.Hom.toHom (hg I J h)
-  have hloc : ∀ x : SpfOn A P, IsLocalHom (f₀.stalkMap x).val := by
+  have hloc : ∀ x : SpfOn A P, IsLocalHom (f₀.stalkMap x).1 := by
     intro x
     obtain ⟨q, rfl⟩ := surjective_spfOfQuotientOn A I₀ x
-    have key : IsLocalHom ((spfPointOn A I₀ ≫ f₀).stalkMap q).val := by
+    have key : IsLocalHom ((spfPointOn A I₀ ≫ f₀).stalkMap q).1 := by
       rw [hf₀ I₀]
       exact (g I₀).isLocalHom q
     rw [PresheafedSpace.stalkMap.comp] at key
-    exact @isLocalHom_of_comp _ _ _ _ _ _ (f₀.stalkMap _).val
-      ((spfPointOn A I₀).stalkMap q).val key
+    exact @isLocalHom_of_comp _ _ _ _ _ _ (f₀.stalkMap _).1
+      ((spfPointOn A I₀).stalkMap q).1 key
   refine ⟨⟨f₀, hloc⟩, fun I => LocallyTopologicallyRingedSpace.Hom.ext' (hf₀ I), fun f' hf' => ?_⟩
   refine LocallyTopologicallyRingedSpace.Hom.ext' (spfOn_hom_ext A I₀ fun I => ?_)
   exact (congrArg LocallyTopologicallyRingedSpace.Hom.toHom (hf' I)).trans (hf₀ I).symm
@@ -655,7 +655,7 @@ of the morphism it produces coming from that of the stalk maps of the family; un
 The ideals-of-definition case of `existsUnique_hom_of_spfQuotientPointOn_comp_eq`. -/
 theorem existsUnique_hom_of_spfQuotientPoint_comp_eq (hA : IsPreAdmissible A) {Y : LTRS.{u}}
     (g : ∀ I : IdealsOfDefinition A, schemeToLTRSObj (Spec (spfQuotient A I)) ⟶ Y)
-    (hg : ∀ (I J : IdealsOfDefinition A) (h : I.val ≤ J.val),
+    (hg : ∀ (I J : IdealsOfDefinition A) (h : I.1 ≤ J.1),
       spfQuotientTransition A h ≫ g I = g J) :
     ∃! f : spfLTRS A hA ⟶ Y, ∀ I : IdealsOfDefinition A,
       spfQuotientPoint A hA I ≫ f = g I :=

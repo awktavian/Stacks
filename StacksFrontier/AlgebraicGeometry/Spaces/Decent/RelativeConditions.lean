@@ -138,18 +138,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
-without this shortcut). -/
-private instance hasPullbacks_presheaf_decentRelativeConditions
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-private instance (priority := high) hasPullback_presheaf_decentRelativeConditions
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-! ### Invariance of the absolute conditions under an isomorphism -/
 
 section Isomorphism
@@ -198,10 +186,10 @@ private theorem hasFiniteRelationFiber_comp_iso (e : X ≅ Y) (U : BigFppfOver B
   have : IsIso (pullback.mapDesc φ φ e.hom) := inferInstance
   have hmapfst : pullback.mapDesc φ φ e.hom ≫ pullback.fst (φ ≫ e.hom) (φ ≫ e.hom) =
       pullback.fst φ φ := by
-    simp [pullback.mapDesc, pullback.map]
+    simp [pullback.mapDesc, pullback.map, pullback.lift_fst]
   have hmapsnd : pullback.mapDesc φ φ e.hom ≫ pullback.snd (φ ≫ e.hom) (φ ≫ e.hom) =
       pullback.snd φ φ := by
-    simp [pullback.mapDesc, pullback.map]
+    simp [pullback.mapDesc, pullback.map, pullback.lift_snd]
   simp only [HasFiniteRelationFiber] at h ⊢
   refine Set.Finite.subset (h.image (pointsMap B S hS (pullback φ φ) (pullback.mapDesc φ φ e.hom)))
     fun z hz ↦ ?_

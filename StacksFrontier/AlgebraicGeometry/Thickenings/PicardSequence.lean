@@ -80,14 +80,6 @@ which continues in every degree.
 * [Stacks Project, Tag 0C6S](https://stacks.math.columbia.edu/tag/0C6S)
 -/
 
-/- Mathlib's `CategoryTheory.Sheaf.H` is elaborated with `sheafIsAbelian`. Since `TopCat.Sheaf`
-became an abbrev (Mathlib #34094), the wrappers `TopCat.Sheaf.instAbelian` and
-`TopCat.Sheaf.instIsGrothendieckAbelian` of `Mathlib.Topology.Sheaves.Abelian` also answer
-`Abelian (Sheaf (Opens.grothendieckTopology X) _)`, and the kernel then compares both abelian
-structures at every `Sheaf.H` in this file. Mathlib removes the wrappers in mathlib4#46591
-(merged 2026-11-27): delete this line at the bump that brings it. -/
-attribute [-instance] TopCat.Sheaf.instAbelian TopCat.Sheaf.instIsGrothendieckAbelian
-
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
@@ -97,17 +89,17 @@ universe u
 
 namespace Stacks.Thickenings
 
-attribute [local implicit_reducible] structureSheafRing
+attribute [local implicit_reducible]
+  TopCat.Sheaf
+  structureSheafRing
   RingedSpaceModuleAdjunction.structureSheafHom
   SheafOfModules.toSheaf
   PresheafOfModules.toPresheaf
   Stacks.Cohomology.SheafTorsor.sheafCohomologyOne
 
 /-- `Ext`-groups of abelian sheaves on a topological space are computed in the universe of the
-sections, because the category of abelian sheaves has enough injectives. This is not an instance:
-the category is Grothendieck abelian, so `CategoryTheory.IsGrothendieckAbelian.hasExt` provides
-it. -/
-theorem hasExtAbelianSheaf (Y : TopCat.{u}) :
+sections, because the category of abelian sheaves has enough injectives. -/
+local instance hasExtAbelianSheaf (Y : TopCat.{u}) :
     HasExt.{u} (TopCat.Sheaf AddCommGrpCat.{u} Y) :=
   hasExt_of_enoughInjectives _
 
@@ -128,11 +120,10 @@ private theorem mul_eq_zero_of_mem_sqZero {I : Ideal R} (hI : I * I = ⊥) {x y 
 homomorphism from `I` to the group of units of `R`, written additively. -/
 def onePlusHomOfSqZero (I : Ideal R) (hI : I * I = ⊥) : I →+ Additive Rˣ where
   toFun x := Additive.ofMul ⟨1 + (x : R), 1 - (x : R), by
-    have hxx : (x : R) * (x : R) = 0 := by simpa [hI] using Ideal.mul_mem_mul x.property x.property
+    have hxx : (x : R) * (x : R) = 0 := by simpa [hI] using Ideal.mul_mem_mul x.2 x.2
     linear_combination -hxx,
     by
-      have hxx : (x : R) * (x : R) = 0 := by
-        simpa [hI] using Ideal.mul_mem_mul x.property x.property
+      have hxx : (x : R) * (x : R) = 0 := by simpa [hI] using Ideal.mul_mem_mul x.2 x.2
       linear_combination -hxx⟩
   map_zero' := by
     apply Additive.toMul.injective
@@ -141,7 +132,7 @@ def onePlusHomOfSqZero (I : Ideal R) (hI : I * I = ⊥) : I →+ Additive Rˣ wh
   map_add' x y := by
     apply Additive.toMul.injective
     apply Units.ext
-    have hxy : (x : R) * (y : R) = 0 := by simpa [hI] using Ideal.mul_mem_mul x.property y.property
+    have hxy : (x : R) * (y : R) = 0 := by simpa [hI] using Ideal.mul_mem_mul x.2 y.2
     change 1 + ((x : R) + (y : R)) = (1 + (x : R)) * (1 + (y : R))
     linear_combination -hxy
 
@@ -178,8 +169,8 @@ private theorem map_units_eq_one_iff_exists_onePlus (I : Ideal R) (hI : I * I = 
     simp [onePlusHomOfSqZero]
   · rintro ⟨x, rfl⟩
     apply Units.ext
-    change f (1 + (x : R)) = 1
-    have hx : f (x : R) = 0 := RingHom.mem_ker.mp (hker ▸ x.property)
+    show f (1 + (x : R)) = 1
+    have hx : f (x : R) = 0 := RingHom.mem_ker.mp (hker ▸ x.2)
     rw [map_add, hx]
     simp
 
@@ -276,7 +267,7 @@ theorem app_surjective_of_isClosedImmersion (i : X ⟶ X') (hi : IsClosedImmersi
     (U : X'.affineOpens) :
     Function.Surjective (CommRingCat.Hom.hom (i.app (U : X'.Opens))) := by
   let : IsClosedImmersion i := hi
-  exact Scheme.Hom.app_surjective i U U.property
+  exact Scheme.Hom.app_surjective i U U.2
 
 /-- Over an affine open, a first-order thickening is surjective on units. -/
 theorem affineKer_units_surjective (i : X ⟶ X') [QuasiCompact i]
@@ -402,30 +393,30 @@ theorem idealSection_injective (i : X ⟶ X') (U : X'.Opens) :
 /-- Over an affine open, every section of the kernel ideal comes from a section of the ideal
 sheaf. -/
 theorem idealSection_lift_affine (i : X ⟶ X') [QuasiCompact i] (U : X'.affineOpens)
-    (a : Γ(X', U.val)) (ha : a ∈ i.ker.ideal U) :
-    ∃ s : (idealModuleSheaf i).val.obj (op U.val), idealSection i U.val s = a := by
+    (a : Γ(X', U.1)) (ha : a ∈ i.ker.ideal U) :
+    ∃ s : (idealModuleSheaf i).val.obj (op U.1), idealSection i U.1 s = a := by
   let q := _root_.SheafOfModules.unitToPushforwardObjUnit
     (structureSheafHom i.toLRSHom.toShHom)
-  let E := _root_.SheafOfModules.evaluation (structureSheafRing X'.toSheafedSpace) (op U.val)
+  let E := _root_.SheafOfModules.evaluation (structureSheafRing X'.toSheafedSpace) (op U.1)
   let : E.PreservesZeroMorphisms := ⟨by
     intro A B
     ext z
     rfl⟩
-  have hqa : (q.val.app (op U.val)).hom a = 0 := by
-    change (i.app U).hom a = 0
+  have hqa : (q.val.app (op U.1)).hom a = 0 := by
+    show (i.app U).hom a = 0
     exact RingHom.mem_ker.mp (by rwa [← Scheme.Hom.ker_apply])
-  let κ : (kernel q).val.obj (op U.val) ≅ kernel (q.val.app (op U.val)) :=
+  let κ : (kernel q).val.obj (op U.1) ≅ kernel (q.val.app (op U.1)) :=
     PreservesKernel.iso E q
-  let sa : (q.val.app (op U.val)).hom.ker := ⟨a, LinearMap.mem_ker.mpr hqa⟩
-  refine ⟨κ.inv.hom ((ModuleCat.kernelIsoKer (q.val.app (op U.val))).inv.hom sa), ?_⟩
-  have hκ : κ.inv ≫ (kernel.ι q).val.app (op U.val) = kernel.ι (q.val.app (op U.val)) :=
+  let sa : (q.val.app (op U.1)).hom.ker := ⟨a, LinearMap.mem_ker.mpr hqa⟩
+  refine ⟨κ.inv.hom ((ModuleCat.kernelIsoKer (q.val.app (op U.1))).inv.hom sa), ?_⟩
+  have hκ : κ.inv ≫ (kernel.ι q).val.app (op U.1) = kernel.ι (q.val.app (op U.1)) :=
     PreservesKernel.iso_inv_ι E q
   have h := congrArg (fun f => f.hom
-      ((ModuleCat.kernelIsoKer (q.val.app (op U.val))).inv.hom sa)) hκ
-  have hsub : (kernel.ι (q.val.app (op U.val))).hom
-      ((ModuleCat.kernelIsoKer (q.val.app (op U.val))).inv.hom sa) = a := by
-    change ((ModuleCat.kernelIsoKer (q.val.app (op U.val))).inv ≫
-      kernel.ι (q.val.app (op U.val))).hom sa = a
+      ((ModuleCat.kernelIsoKer (q.val.app (op U.1))).inv.hom sa)) hκ
+  have hsub : (kernel.ι (q.val.app (op U.1))).hom
+      ((ModuleCat.kernelIsoKer (q.val.app (op U.1))).inv.hom sa) = a := by
+    show ((ModuleCat.kernelIsoKer (q.val.app (op U.1))).inv ≫
+      kernel.ι (q.val.app (op U.1))).hom sa = a
     rw [ModuleCat.kernelIsoKer_inv_kernel_ι]
     rfl
   exact h.trans hsub
@@ -438,8 +429,8 @@ theorem idealSection_mul_zero (i : X ⟶ X') [QuasiCompact i]
   apply TopCat.Presheaf.IsSheaf.section_ext (F := X'.presheaf) X'.IsSheaf
   intro x hx
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
-    X'.isBasis_affineOpens.exists_subset_of_mem_open hx U.is_open'
-  have hVU' : (⟨V, hV⟩ : X'.affineOpens).val ≤ U := by simpa using hVU
+    X'.isBasis_affineOpens.exists_subset_of_mem_open hx U.2
+  have hVU' : (⟨V, hV⟩ : X'.affineOpens).1 ≤ U := by simpa using hVU
   refine ⟨V, hVU', hxV, ?_⟩
   rw [map_mul, map_zero, idealSection_restrict, idealSection_restrict]
   exact affineKer_section_mul i hi ⟨V, hV⟩ _ _
@@ -470,20 +461,20 @@ theorem idealSectionOnePlusUnit_map_eq_one (i : X ⟶ X') [QuasiCompact i]
     (s : (idealModuleSheaf i).val.obj (op U)) :
     Units.map (i.app U).hom.toMonoidHom (idealSectionOnePlusUnit i hi U s) = 1 := by
   apply Units.ext
-  change (i.app U).hom (1 + idealSection i U s) = 1
+  show (i.app U).hom (1 + idealSection i U s) = 1
   rw [map_add, map_one, idealSection_map_zero, add_zero]
 
 /-- Over an affine open, a unit restricting to the identity on the closed subscheme is `1 + f`
 for a section `f` of the ideal sheaf. -/
 theorem idealSectionOnePlus_affine_kernel (i : X ⟶ X') [QuasiCompact i]
-    (hi : IsFirstOrderThickening i) (U : X'.affineOpens) (u : Γ(X', U.val)ˣ)
+    (hi : IsFirstOrderThickening i) (U : X'.affineOpens) (u : Γ(X', U.1)ˣ)
     (hu : Units.map (CommRingCat.Hom.hom (i.app U)).toMonoidHom u = 1) :
-    ∃ s : (idealModuleSheaf i).val.obj (op U.val), idealSectionOnePlusUnit i hi U.val s = u := by
+    ∃ s : (idealModuleSheaf i).val.obj (op U.1), idealSectionOnePlusUnit i hi U.1 s = u := by
   obtain ⟨x, hx⟩ := (affineKer_units_exact i hi U u).mp hu
-  obtain ⟨s, hs⟩ := idealSection_lift_affine i U x x.property
+  obtain ⟨s, hs⟩ := idealSection_lift_affine i U x x.2
   refine ⟨s, ?_⟩
   apply Units.ext
-  change (1 : Γ(X', U.val)) + idealSection i U.val s = (u : Γ(X', U.val))
+  show (1 : Γ(X', U.1)) + idealSection i U.1 s = (u : Γ(X', U.1))
   rw [hs]
   exact congrArg Units.val hx
 
@@ -526,7 +517,7 @@ theorem idealSectionOnePlusHom_natural (i : X ⟶ X') [QuasiCompact i]
       idealSectionOnePlusHom i hi V (idealRestrict i h s) := by
   apply congrArg Additive.ofMul
   apply Units.ext
-  change ConcreteCategory.hom (X'.presheaf.map (homOfLE h).op)
+  show ConcreteCategory.hom (X'.presheaf.map (homOfLE h).op)
       ((1 : Γ(X', U)) + idealSection i U s) =
     (1 : Γ(X', V)) + idealSection i V (idealRestrict i h s)
   rw [map_add, map_one, idealSection_restrict]
@@ -580,7 +571,7 @@ theorem unitsRestrictionSheafHom_epi (i : X ⟶ X') [QuasiCompact i]
   refine (TopCat.Sheaf.isLocallySurjective_iff_epi _).mp <|
     (TopCat.Presheaf.isLocallySurjective_iff _).mpr fun U t x hx => ?_
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
-    X'.isBasis_affineOpens.exists_subset_of_mem_open hx U.is_open'
+    X'.isBasis_affineOpens.exists_subset_of_mem_open hx U.2
   obtain ⟨s, hs⟩ := affineKer_units_surjective i hi ⟨V, hV⟩
     ((pushforwardUnitsSheaf i).obj.map (homOfLE hVU).op t).toMul
   exact ⟨V, hVU, ⟨Additive.ofMul s, congrArg Additive.ofMul hs⟩, hxV⟩
@@ -613,14 +604,14 @@ theorem idealUnitsShortExact (i : X ⟶ X') [QuasiCompact i]
   let S := ShortComplex.mk f g h
   have : Mono S.f := idealToUnitsSheafHom_mono i hi
   have : Epi S.g := unitsRestrictionSheafHom_epi i hi
-  change S.ShortExact
+  show S.ShortExact
   refine { exact := ?_ }
   apply S.exact_iff_epi_kernel_lift.mpr
   apply (TopCat.Sheaf.isLocallySurjective_iff_epi _).mp
   apply (TopCat.Presheaf.isLocallySurjective_iff _).mpr
   intro U t x hx
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
-    X'.isBasis_affineOpens.exists_subset_of_mem_open hx U.is_open'
+    X'.isBasis_affineOpens.exists_subset_of_mem_open hx U.2
   let v := (kernel.ι g).hom.app (op V) ((kernel g).obj.map (homOfLE hVU).op t)
   have hv : g.hom.app (op V) v = 0 :=
     congrArg (fun k => k.hom.app (op V) ((kernel g).obj.map (homOfLE hVU).op t))
@@ -746,12 +737,12 @@ def cohomologyEquivOfIso {Y : TopCat.{u}}
     CategoryTheory.Sheaf.H.{u} F n ≃+ CategoryTheory.Sheaf.H.{u} G n where
   toFun := CategoryTheory.Sheaf.H.map.{u} e.hom n
   invFun := CategoryTheory.Sheaf.H.map.{u} e.inv n
-  left_inv x := (CategoryTheory.Sheaf.H.map_comp_apply e.hom e.inv x).symm.trans <|
-    (congrArg (fun f : F ⟶ F => CategoryTheory.Sheaf.H.map.{u} f n x) e.hom_inv_id).trans
-      (CategoryTheory.Sheaf.H.map_id_apply x)
-  right_inv x := (CategoryTheory.Sheaf.H.map_comp_apply e.inv e.hom x).symm.trans <|
-    (congrArg (fun f : G ⟶ G => CategoryTheory.Sheaf.H.map.{u} f n x) e.inv_hom_id).trans
-      (CategoryTheory.Sheaf.H.map_id_apply x)
+  left_inv x := by
+    rw [← CategoryTheory.Sheaf.H.map_comp_apply, e.hom_inv_id,
+      CategoryTheory.Sheaf.H.map_id_apply]
+  right_inv x := by
+    rw [← CategoryTheory.Sheaf.H.map_comp_apply, e.inv_hom_id,
+      CategoryTheory.Sheaf.H.map_id_apply]
   map_add' := map_add (CategoryTheory.Sheaf.H.map.{u} e.hom n)
 
 /-- Transport an exact pair of group homomorphisms along isomorphisms of the three groups. -/
@@ -986,14 +977,14 @@ theorem surjOn_zsmul_of_exact (f : A →+ B) (g : B →+ C) (h : C →+ D)
   have hc0 : n • c = 0 := hc
   have hhc : h c = 0 := by
     apply hD
-    change n • h c = n • (0 : D)
+    show n • h c = n • (0 : D)
     rw [← map_zsmul, hc0, map_zero, smul_zero]
   obtain ⟨b, hb⟩ := (hgh c).mp hhc
   obtain ⟨a, ha⟩ := (hfg (n • b)).mp (by rw [map_zsmul, hb, hc0])
   obtain ⟨a', ha'⟩ := hA a
   have ha'' : n • a' = a := ha'
   refine ⟨b - f a', ?_, ?_⟩
-  · change n • (b - f a') = 0
+  · show n • (b - f a') = 0
     rw [smul_sub, ← map_zsmul, ha'', ha, sub_self]
   · rw [map_sub, hb, (hfg (f a')).mpr ⟨a', rfl⟩, sub_zero]
 
@@ -1022,7 +1013,7 @@ theorem bijOn_zsmul_of_exact (e : E →+ A) (f : A →+ B) (g : B →+ C) (h : C
     (hsat : ∀ a : A, n • a ∈ Set.range e → a ∈ Set.range e) :
     Set.BijOn g {b : B | n • b = 0} {c : C | n • c = 0} :=
   ⟨fun b hb => by
-      change n • g b = 0
+      show n • g b = 0
       rw [← map_zsmul, (hb : n • b = 0), map_zero],
     injOn_zsmul_of_exact e f g hef hfg n hsat,
     surjOn_zsmul_of_exact f g h hfg hgh n hA hD⟩
@@ -1064,7 +1055,7 @@ theorem bijective_zsmul_idealSections (i : X ⟶ X') (hi : IsThickening i) {n : 
   refine ⟨fun s t hst => ?_, fun t => ⟨Units.val v⁻¹ • t, ?_⟩⟩
   · rw [← key s, ← key t]
     exact congrArg (fun z => Units.val v⁻¹ • z) hst
-  · change n • (Units.val v⁻¹ • t) = t
+  · show n • (Units.val v⁻¹ • t) = t
     rw [← Int.cast_smul_eq_zsmul ((structureSheafRing X'.toSheafedSpace).obj.obj (op U)) n
       (Units.val v⁻¹ • t), ← hv, smul_smul, Units.mul_inv, one_smul]
 
@@ -1119,14 +1110,14 @@ theorem bijective_zsmul_cohomology_idealAddSheafOnSub (i : X ⟶ X')
       fun y : CategoryTheory.Sheaf.H.{u} (idealAddSheafOnSub i) k => n • y := by
   have h := bijective_zsmul_cohomology_idealAddSheaf i hi.isThickening hn k
   refine ⟨fun y₁ y₂ hy => (idealCohomologyEquiv i hi k).injective (h.1 ?_), fun y => ?_⟩
-  · change n • (idealCohomologyEquiv i hi k) y₁ = n • (idealCohomologyEquiv i hi k) y₂
+  · show n • (idealCohomologyEquiv i hi k) y₁ = n • (idealCohomologyEquiv i hi k) y₂
     rw [← map_zsmul, ← map_zsmul]
     exact congrArg (idealCohomologyEquiv i hi k) hy
   · obtain ⟨z, hz⟩ := h.2 (idealCohomologyEquiv i hi k y)
     have hz' : n • z = idealCohomologyEquiv i hi k y := hz
     refine ⟨(idealCohomologyEquiv i hi k).symm z, ?_⟩
     apply (idealCohomologyEquiv i hi k).injective
-    change (idealCohomologyEquiv i hi k) (n • (idealCohomologyEquiv i hi k).symm z) = _
+    show (idealCohomologyEquiv i hi k) (n • (idealCohomologyEquiv i hi k).symm z) = _
     rw [map_zsmul, AddEquiv.apply_symm_apply, hz']
 
 end InvertibleInteger
@@ -1184,7 +1175,7 @@ theorem injective_picardOfIdeal_of_surjective_unitsToSubCohomology (i : X ⟶ X'
   have hby : thickeningBoundary i hi 0 y = 0 :=
     (exact_unitsToSubCohomology i hi 0 y).mpr ⟨z, hz⟩
   rw [← hy]
-  change (idealCohomologyEquiv i hi 1).symm (thickeningBoundary i hi 0 y) = 0
+  show (idealCohomologyEquiv i hi 1).symm (thickeningBoundary i hi 0 y) = 0
   rw [hby, map_zero]
 
 /-- Surjectivity half of the statement of Tag 0C6S for a first-order thickening: for `n`

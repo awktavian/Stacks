@@ -57,8 +57,8 @@ omit [Algebra.IsAlgebraic k K] in
 /-- The transition maps `Y ×_k E_i ⟶ Y ×_k E_j` of `fextPullbackDiagram` commute with the
 projections to `Y`. -/
 theorem fextPullbackDiagram_map_snd {i j : (FExt k K)ᵒᵖ} (g : i ⟶ j) :
-    (fextPullbackDiagram (k := k) (K := K) Y r).map g ≫ pullback.snd (spectrumMap k j.unop.val) r =
-      pullback.snd (spectrumMap k i.unop.val) r := by
+    (fextPullbackDiagram (k := k) (K := K) Y r).map g ≫ pullback.snd (spectrumMap k j.unop.1) r =
+      pullback.snd (spectrumMap k i.unop.1) r := by
   dsimp [fextPullbackDiagram, fextOverDiagram]
   simp only [Over.pullback_map_left]
   exact pullback.lift_snd _ _ _
@@ -66,7 +66,7 @@ theorem fextPullbackDiagram_map_snd {i j : (FExt k K)ᵒᵖ} (g : i ⟶ j) :
 /-- The projections `Y ×_k K ⟶ Y ×_k E_i` of `fextPullbackCone` commute with the projections
 to `Y`. -/
 theorem fextPullbackCone_π_snd (i : (FExt k K)ᵒᵖ) :
-    (fextPullbackCone (k := k) (K := K) Y r).π.app i ≫ pullback.snd (spectrumMap k i.unop.val) r =
+    (fextPullbackCone (k := k) (K := K) Y r).π.app i ≫ pullback.snd (spectrumMap k i.unop.1) r =
       pullback.snd (spectrumMap k K) r := by
   dsimp [fextPullbackCone, fextPullbackDiagram, fextOverCone, fextOverDiagram]
   simp only [Over.pullback_map_left]
@@ -95,20 +95,19 @@ theorem exists_stage_hom_of_baseChange [CompactSpace Y] [QuasiSeparatedSpace Y] 
   have : ∀ {i j : (FExt k K)ᵒᵖ} (g : i ⟶ j), IsAffineHom (D.map g) :=
     fun g => fextPullbackTransition_isAffineHom Y r g
   have : ∀ i : (FExt k K)ᵒᵖ, CompactSpace (D.obj i) := fun i =>
-    inferInstanceAs (CompactSpace (pullback (spectrumMap k i.unop.val) r : Scheme.{u}))
-  have : ∀ i : (FExt k K)ᵒᵖ, IsAffineHom (pullback.snd (spectrumMap k i.unop.val) r) :=
+    inferInstanceAs (CompactSpace (pullback (spectrumMap k i.unop.1) r : Scheme.{u}))
+  have : ∀ i : (FExt k K)ᵒᵖ, IsAffineHom (pullback.snd (spectrumMap k i.unop.1) r) :=
     fun i =>
       let : MorphismProperty.IsStableUnderBaseChangeAlong (@IsAffineHom) r :=
         ⟨fun sq H => isAffineHom_isStableUnderBaseChange.of_isPullback sq H⟩
       MorphismProperty.pullback_snd _ _ inferInstance
   have : ∀ i : (FExt k K)ᵒᵖ, QuasiSeparatedSpace (D.obj i) := fun i =>
-    have h1 : IsSeparated (pullback.snd (spectrumMap k i.unop.val)
-        r) := IsSeparated.of_isAffineHom _
-    have h2 : QuasiSeparated (pullback.snd (spectrumMap k i.unop.val) r) := inferInstance
-    @quasiSeparatedSpace_of_quasiSeparated _ _ (pullback.snd (spectrumMap k i.unop.val) r) _ h2
+    have h1 : IsSeparated (pullback.snd (spectrumMap k i.unop.1) r) := IsSeparated.of_isAffineHom _
+    have h2 : QuasiSeparated (pullback.snd (spectrumMap k i.unop.1) r) := inferInstance
+    @quasiSeparatedSpace_of_quasiSeparated _ _ (pullback.snd (spectrumMap k i.unop.1) r) _ h2
   let eK : pullback r (spectrumMap k K) ≅ c.pt := pullbackSymmetry r (spectrumMap k K)
   let sK := pullback.snd (spectrumMap k K) r
-  let sE : ∀ i : (FExt k K)ᵒᵖ, D.obj i ⟶ Y := fun i => pullback.snd (spectrumMap k i.unop.val) r
+  let sE : ∀ i : (FExt k K)ᵒᵖ, D.obj i ⟶ Y := fun i => pullback.snd (spectrumMap k i.unop.1) r
   -- step 1: transport to the apex of the limit cone
   let α₁ := finiteEtaleBaseChangeComp eK.inv (pullback.fst r (spectrumMap k K)) sK
     (pullbackSymmetry_inv_comp_fst _ _).symm
@@ -165,7 +164,7 @@ theorem exists_stage_hom_of_baseChange [CompactSpace Y] [QuasiSeparatedSpace Y] 
     refine Stacks.AlgebraicGeometry.RelativeProjInvertibleMorphism.map_eq_of_iso
       (finiteEtaleBaseChangeComp (D.map m) (D.map (e' a)) (D.map fS)
         (by rw [hm, D.map_comp])).symm ?_
-    change (finiteEtaleBaseChange (D.map m)).map ((finiteEtaleBaseChange (D.map (e' a))).map _) =
+    show (finiteEtaleBaseChange (D.map m)).map ((finiteEtaleBaseChange (D.map (e' a))).map _) =
       (finiteEtaleBaseChange (D.map m)).map ((finiteEtaleBaseChange (D.map (e' a))).map _)
     rw [he' a]
   -- step 5: back to a base change of the covers of `Y`
@@ -174,7 +173,7 @@ theorem exists_stage_hom_of_baseChange [CompactSpace Y] [QuasiSeparatedSpace Y] 
   let β₂ := finiteEtaleBaseChangeComp (D.map fS) (sE j) (sE S)
     (fextPullbackDiagram_map_snd k K r fS).symm
   let γ := β₂ ≪≫ Functor.isoWhiskerRight β₁ (finiteEtaleBaseChange (D.map fS))
-  refine ⟨S.unop.val, S.unop.property, γ.hom.app Q₁ ≫ (finiteEtaleBaseChange (D.map fS)).map χ ≫
+  refine ⟨S.unop.1, S.unop.2, γ.hom.app Q₁ ≫ (finiteEtaleBaseChange (D.map fS)).map χ ≫
     γ.inv.app Q₂, fun a => ?_⟩
   exact comm_conj_iso γ.symm (τ₁ a) (τ₂ a) _
     (by simpa only [Functor.map_comp, Functor.comp_map] using hfS a)

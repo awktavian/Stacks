@@ -46,17 +46,13 @@ unconditionally;
 four statements under their binders.
 
 Part (2) of Stacks 03SA, for torsion abelian sheaves, is
-`AlgebraicGeometry.exists_isFilteredColimit_isConstructibleAbelianSheaf_of_qcqs` of the module
-`LocalTorsionColimitOfConstructibles` of
-`StacksFrontier.AlgebraicGeometry.EtaleCohomology.Constructible`, which reduces it to part (3) here.
+`AlgebraicGeometry.exists_isFilteredColimit_isConstructibleAbelianSheaf_of_qcqs` of
+`StacksFrontier.AlgebraicGeometry.EtaleCohomology.Constructible.LocalTorsionColimitOfConstructibles`,
+which reduces it to part (3) here.
 
 The reverse inclusion of Stacks 09YT — every constructible abelian sheaf has such a
-presentation — is not here; Stacks 09YT with both inclusions is
-`AlgebraicGeometry.isConstructibleAbelianSheaf_iff_hasFiniteZModShriekPresentation` and its affine
-form `AlgebraicGeometry.isConstructibleAbelianSheaf_iff_affineZModShriekPresentation`, of
-`StacksFrontier.AlgebraicGeometry.EtaleCohomology.Constructible.AbelianShriekPresentation`, where
-the
-tag is registered.
+presentation — is not here either; what it needs is listed on
+`AlgebraicGeometry.isConstructibleAbelianSheaf_of_hasFiniteZModShriekPresentation`.
 
 ## Main results
 
@@ -75,10 +71,6 @@ tag is registered.
 * [Stacks, Tag 09YT](https://stacks.math.columbia.edu/tag/09YT)
 * [Stacks, Tag 03S8](https://stacks.math.columbia.edu/tag/03S8)
 -/
-
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
 
 @[expose] public noncomputable section
 
@@ -153,9 +145,7 @@ has, are listed on
 public theorem isConstructibleAbelianSheaf_of_hasFiniteZModShriekPresentation_of_qcqs
     {F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1}}
     (hF : HasFiniteZModShriekPresentation B X (IsQCQSEtaleObject B X) F) :
-    haveI := SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, 0} B
     IsConstructibleAbelianSheaf B X F :=
-  haveI := SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, 0} B
   isConstructibleAbelianSheaf_of_hasFiniteZModShriekPresentation B X
     (abelianShriekZModIsConstructible B) ‹CompactSpace X.obj› ‹QuasiSeparatedSpace X.obj› hF
 
@@ -170,9 +160,7 @@ one hypothesis discharged, by `AlgebraicGeometry.abelianShriekZModIsConstructibl
 public theorem isConstructibleAbelianSheaf_of_affineZModShriekPresentation_of_qcqs
     {F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1}}
     (hF : HasFiniteZModShriekPresentation B X (SmallEtale.IsAffine B X.obj X.property) F) :
-    haveI := SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, 0} B
     IsConstructibleAbelianSheaf B X F :=
-  haveI := SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, 0} B
   isConstructibleAbelianSheaf_of_affineZModShriekPresentation B X
     (abelianShriekZModIsConstructible B) ‹CompactSpace X.obj› ‹QuasiSeparatedSpace X.obj› hF
 

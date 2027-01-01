@@ -93,13 +93,6 @@ holds.
 * [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-
 @[expose] public section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite
@@ -163,7 +156,7 @@ theorem fmapCompOver_toTerminalOver_zero (X : Over B)
     (N : SheafOfModules.{u + 1} ((crystallineStructureSheaf S).over B))
     (Z : SheafOfModules.{u + 1} X.left.ringRestrictionSheaf) :
     fmapCompOver.{u + 1} N (toTerminalOver B X) Z 0 = 0 := by
-  change moduleFMapSheafOver N (toTerminalOver B X) ≫
+  show moduleFMapSheafOver N (toTerminalOver B X) ≫
     (SheafOfModules.pushforward.{u + 1}
       (ringRestrictionSheafFMap (toTerminalOver B X).left)).map 0 = 0
   rw [Functor.map_zero, comp_zero]

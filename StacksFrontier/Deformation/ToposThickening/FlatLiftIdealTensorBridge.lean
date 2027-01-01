@@ -61,7 +61,7 @@ cokernel of any map it kills — and no ideal product has to be computed.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedSite RingedToposHom)
+open AlgebraicGeometry (RingedTopos RingedToposHom)
 open Stacks.SheafOfModules.FlatSquareZero (ringMap multiplicationMap reductionTensorMap
   multiplicationMap_eq_of_tmul reductionTensorMap_tmul tensorRight_map_tmul)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor)
@@ -91,7 +91,7 @@ end Reflect
 
 section Thickening
 
-variable {X : RingedSite.{u, v, w}} {X' : RingedSite.{u', v', w}}
+variable {X : RingedTopos.{v, u, w}} {X' : RingedTopos.{v', u', w}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [X'.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X'.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -120,7 +120,7 @@ theorem multiplicationMap_structureRestrict_eq_zero :
         (show (Stacks.SheafOfModules.Tensor.ringSheaf X'.O).obj.obj U from hi.incl.val.app U a)) =
             0 :=
     (hi.kernel U _).2 ⟨a, rfl⟩
-  change (0 : F.val.obj U) = _
+  show (0 : F.val.obj U) = _
   have h : (show (Stacks.SheafOfModules.Tensor.ringSheaf X'.O).obj.obj U from hi.incl.val.app U a) •
       (show ((SheafOfModules.restrictScalars (ringMap i.fSharp)).obj F).val.obj U from x) =
       (show (Stacks.SheafOfModules.Tensor.ringSheaf
@@ -165,8 +165,8 @@ end Thickening
 
 section Square
 
-variable {X : RingedSite.{u, v, w}} {X' : RingedSite.{u', v', w}}
-  {S : RingedSite.{uS, vS, wS}} {S' : RingedSite.{uS', vS', wS'}}
+variable {X : RingedTopos.{v, u, w}} {X' : RingedTopos.{v', u', w}}
+  {S : RingedTopos.{vS, uS, wS}} {S' : RingedTopos.{vS', uS', wS'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [X'.J.HasSheafCompose (forget RingCat.{w})]
   [S.J.HasSheafCompose (forget RingCat.{wS})] [S'.J.HasSheafCompose (forget RingCat.{wS'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -188,13 +188,6 @@ variable {X : RingedSite.{u, v, w}} {X' : RingedSite.{u', v', w}}
 
 include comm
 
-omit [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]
-  [X'.J.HasSheafCompose (forget AddCommGrpCat.{w})]
-  [S.J.HasSheafCompose (forget AddCommGrpCat.{wS})]
-  [S'.J.HasSheafCompose (forget AddCommGrpCat.{wS'})]
-  [HasWeakSheafify X'.J AddCommGrpCat.{w}]
-  [X'.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
-  [HasSheafify X'.J AddCommGrpCat.{w}] in
 /-- **The reduction of `i_*ℱ` to `ℱ`, read over `f⁻¹O_{ℬ'}`, is invertible**: it is the transport
 of the identity around the square of structure maps. -/
 theorem isIso_baseReductionMap_structureRestrict :
@@ -224,8 +217,6 @@ noncomputable def isColimitCokernelCoforkBaseReductionStructureRestrict :
     ((SheafOfModules.restrictScalars (ringMap i.fSharp)).obj F) (𝟙 _)) ≫ k, ?_⟩
   rw [← Category.assoc, IsIso.hom_inv_id, Category.id_comp]
 
-omit [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]
-  [S.J.HasSheafCompose (forget AddCommGrpCat.{wS})] in
 /-- **`f⁻¹𝒥 ⊗_{f⁻¹O_{ℬ'}} i_*ℱ = f⁻¹𝒥 ⊗_{f⁻¹O_ℬ} ℱ`**: the reduction comparison of Stacks 08M4
 for the inverse image of the thickening of the base, at the module `i_*ℱ`. -/
 theorem isIso_reductionTensorMapBaseStructureRestrict :
@@ -249,8 +240,6 @@ theorem isIso_reductionTensorMapBaseStructureRestrict :
       ((SheafOfModules.restrictScalars (ringMap i.fSharp)).obj F) (𝟙 _))
     (isColimitCokernelCoforkBaseReductionStructureRestrict i t f f' ht comm F)
 
-omit [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]
-  [S.J.HasSheafCompose (forget AddCommGrpCat.{wS})] in
 /-- **The two readings of the map of ideals `f⁻¹𝒥 ⟶ I` of Situation 08M7 agree on sections**: the
 canonical map of ideals `f^*𝒥 ⟶ I` applied to the image of a section `j` of `f⁻¹𝒥` under the unit
 of the extension of scalars is the `f⁻¹O_ℬ`-linear map of ideals applied to `j`.
@@ -281,12 +270,16 @@ theorem idealTensorComparisonBase_comp_reductionTensorMap_tmul (U : X'.Cᵒᵖ)
           (pullbackBaseIdealMap i t f f' hi ht comm) ≫
         reductionTensorMap i.fSharp hi.I
           ((SheafOfModules.restrictScalars (ringMap i.fSharp)).obj F) F (𝟙 _)).val.app U
-        (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction X'.O).unit.app
+        (((PresheafOfModules.sheafificationAdjunction
+          (R := Stacks.SheafOfModules.Tensor.ringSheaf X'.O) (𝟙
+              (Stacks.SheafOfModules.Tensor.ringSheaf X'.O).obj)).unit.app
           (PresheafOfModules.tensorObj (pullbackBaseIdeal t f' ht).val
               ((SheafOfModules.restrictScalars (ringMap i.fSharp)).obj F).val)).app U
           (p ⊗ₜ[X'.O.obj.obj U] b)) =
-      ((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
-          ((pushforwardCommRingFunctor i.toToposHom).obj X.O)).unit.app
+      ((PresheafOfModules.sheafificationAdjunction
+          (R := Stacks.SheafOfModules.Tensor.ringSheaf ((pushforwardCommRingFunctor
+              i.toToposHom).obj X.O)) (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf
+              ((pushforwardCommRingFunctor i.toToposHom).obj X.O)).obj)).unit.app
           (PresheafOfModules.tensorObj hi.I.val F.val)).app U
         ((pullbackBaseIdealMap i t f f' hi ht comm).val.app U p
           ⊗ₜ[((pushforwardCommRingFunctor i.toToposHom).obj X.O).obj.obj U] b) := by
@@ -299,8 +292,6 @@ theorem idealTensorComparisonBase_comp_reductionTensorMap_tmul (U : X'.Cᵒᵖ)
     ((SheafOfModules.restrictScalars (ringMap i.fSharp)).obj F) F (𝟙 _) U
     ((pullbackBaseIdealMap i t f f' hi ht comm).val.app U p) b
 
-omit [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]
-  [S.J.HasSheafCompose (forget AddCommGrpCat.{wS})] in
 /-- **The base side of the square on a pure tensor**: the reduction comparison
 `f⁻¹𝒥 ⊗_{f⁻¹O_{ℬ'}} i_*ℱ ⟶ f⁻¹𝒥 ⊗_{f⁻¹O_ℬ} ℱ`, followed by the first factor of the canonical
 map of Stacks 08MQ and the transport around the square of structure maps, carries `z ⊗ m` to
@@ -321,15 +312,18 @@ theorem reductionTensorMapBase_comp_canonicalFirstFactor_tmul (U : X'.Cᵒᵖ)
               (((Stacks.SheafOfModules.Tensor.sheafTensor ((pushforwardCommRingFunctor
                   i.toToposHom).obj X.O)).flip.obj F).obj
                 hi.I)).val.app U
-        (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
-            (inverseImageBaseRing f')).unit.app
+        (((PresheafOfModules.sheafificationAdjunction
+          (R := Stacks.SheafOfModules.Tensor.ringSheaf (inverseImageBaseRing f')) (𝟙
+              (Stacks.SheafOfModules.Tensor.ringSheaf (inverseImageBaseRing f')).obj)).unit.app
           (PresheafOfModules.tensorObj ((SheafOfModules.restrictScalars
               (ringMap (inverseImageBaseReduction t f'))).obj (inverseImageBaseIdeal t f' ht)).val
                   (baseModule f' ((SheafOfModules.restrictScalars (ringMap i.fSharp)).obj
                   F)).val)).app U
           (z ⊗ₜ[(inverseImageBaseRing f').obj.obj U] b)) =
-      ((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
-          ((pushforwardCommRingFunctor i.toToposHom).obj X.O)).unit.app
+      ((PresheafOfModules.sheafificationAdjunction
+          (R := Stacks.SheafOfModules.Tensor.ringSheaf ((pushforwardCommRingFunctor
+              i.toToposHom).obj X.O)) (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf
+              ((pushforwardCommRingFunctor i.toToposHom).obj X.O)).obj)).unit.app
           (PresheafOfModules.tensorObj hi.I.val F.val)).app U
         ((inverseImageBaseIdealToIdeal i t f f' hi ht comm).val.app U z
           ⊗ₜ[((pushforwardCommRingFunctor i.toToposHom).obj X.O).obj.obj U] b) := by
@@ -348,8 +342,10 @@ theorem reductionTensorMapBase_comp_canonicalFirstFactor_tmul (U : X'.Cᵒᵖ)
         (reducedBaseModule i t f f' comm F)
         (baseReductionMap i t f f' comm F
           ((SheafOfModules.restrictScalars (ringMap i.fSharp)).obj F) (𝟙 _)) U z b).trans
-      (congrArg (fun y ↦ ((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
-          (inverseImageReducedBaseRing t f')).unit.app
+      (congrArg (fun y ↦ ((PresheafOfModules.sheafificationAdjunction
+          (R := Stacks.SheafOfModules.Tensor.ringSheaf (inverseImageReducedBaseRing t f')) (𝟙
+              (Stacks.SheafOfModules.Tensor.ringSheaf (inverseImageReducedBaseRing t
+              f')).obj)).unit.app
           (PresheafOfModules.tensorObj (inverseImageBaseIdeal t f' ht).val (reducedBaseModule i t f
               f' comm F).val)).app U
           (z ⊗ₜ[(inverseImageReducedBaseRing t f').obj.obj U] y)) hbr))) ?_
@@ -367,8 +363,6 @@ theorem reductionTensorMapBase_comp_canonicalFirstFactor_tmul (U : X'.Cᵒᵖ)
 
 
 
-omit [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]
-  [S.J.HasSheafCompose (forget AddCommGrpCat.{wS})] in
 /-- **The square relating the two spellings of the first factor of the canonical map of
 Stacks 08MQ commutes.**
 
@@ -422,18 +416,15 @@ theorem cancelExtendScalarsTensorMap_comp_idealTensorComparisonBase :
       ((SheafOfModules.restrictScalars (ringMap i.fSharp)).obj F) U z b)) ?_
   refine Eq.trans (idealTensorComparisonBase_comp_reductionTensorMap_tmul i t f f' hi ht comm F U
     ((pullbackBaseIdealUnit t f' ht).val.app U z) b) ?_
-  refine Eq.trans (congrArg (fun α ↦ ((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
-      ((pushforwardCommRingFunctor i.toToposHom).obj X.O)).unit.app
+  refine Eq.trans (congrArg (fun α ↦ ((PresheafOfModules.sheafificationAdjunction
+          (R := Stacks.SheafOfModules.Tensor.ringSheaf ((pushforwardCommRingFunctor
+              i.toToposHom).obj X.O)) (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf
+              ((pushforwardCommRingFunctor i.toToposHom).obj X.O)).obj)).unit.app
           (PresheafOfModules.tensorObj hi.I.val F.val)).app U
       (α ⊗ₜ[((pushforwardCommRingFunctor i.toToposHom).obj X.O).obj.obj U] b))
     (pullbackBaseIdealMap_unit_apply i t f f' hi ht comm U z)) ?_
   exact (reductionTensorMapBase_comp_canonicalFirstFactor_tmul i t f f' hi ht comm F U z b).symm
 
-omit [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]
-  [X'.J.HasSheafCompose (forget AddCommGrpCat.{w})]
-  [S.J.HasSheafCompose (forget AddCommGrpCat.{wS})]
-  [S'.J.HasSheafCompose (forget AddCommGrpCat.{wS'})]
-  [HasSheafify X'.J AddCommGrpCat.{w}] in
 /-- The square transport of the tensor product of the ideal of `i` with `F` is invertible. -/
 private theorem isIso_squareTransport_idealTensor :
     IsIso (squareTransport f'.fSharpInverseImage i.fSharp
@@ -447,8 +438,6 @@ private theorem isIso_squareTransport_idealTensor :
     squareTransport_comp_squareTransportSymm _ _ _ _ _ _,
     squareTransportSymm_comp_squareTransport _ _ _ _ _ _⟩⟩
 
-omit [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]
-  [S.J.HasSheafCompose (forget AddCommGrpCat.{wS})] in
 /-- The canonical first factor is invertible iff the right route of the square is. -/
 private theorem isIso_canonicalFirstFactor_iff_isIso_right_route :
     IsIso (canonicalFirstFactor i t f f' hi ht comm F) ↔
@@ -478,8 +467,6 @@ private theorem isIso_canonicalFirstFactor_iff_isIso_right_route :
         (AlgebraicGeometry.RingedSpaceThickening.isIso_of_isIso_comp_left _ _
           (isIso_reductionTensorMapBaseStructureRestrict i t f f' ht comm F) h))⟩
 
-omit [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]
-  [S.J.HasSheafCompose (forget AddCommGrpCat.{wS})] in
 /-- **The two spellings of the first factor of the canonical map of Stacks 08MQ are invertible
 together.** Every comparison in the square is an isomorphism, so the two first factors differ by
 isomorphisms on both sides.

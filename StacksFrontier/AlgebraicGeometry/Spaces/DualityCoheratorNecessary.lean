@@ -66,17 +66,11 @@ whichever `a` [Stacks, Tag 0E55] provides. The product `∏_{n ≥ 0} 𝒪_Y` is
 * [Stacks Project, Tag 0GEU](https://stacks.math.columbia.edu/tag/0GEU)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.instEssentiallySmallSmallEtaleRingedSite
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance]
-  AlgebraicGeometry.Space.quasicoherentDerivedProperty_isClosedUnderIsomorphisms
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -92,17 +86,17 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **The derived internal Hom `R𝓗om_{𝒪_Z}(-, -)` of an algebraic space `Z`**, on its small étale
 ringed site. -/
 abbrev derivedSheafHom (Z : AlgebraicSpaces B S hS) :
-    (DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property))ᵒᵖ ⥤
-      DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property) ⥤
-        DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property) :=
-  RingedSite.smallModelDerivedSheafHom (smallEtaleRingedSite B S hS Z.obj Z.property)
+    (DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2))ᵒᵖ ⥤
+      DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2) ⥤
+        DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2) :=
+  RingedSite.smallModelDerivedSheafHom (smallEtaleRingedSite B S hS Z.1 Z.2)
 
 /-- The structure sheaf `𝒪_Z` of an algebraic space, placed in degree zero. -/
 abbrev structureSheafDerived (Z : AlgebraicSpaces B S hS) :
-    DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property) :=
+    DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2) :=
   (DerivedCategory.singleFunctor _ 0).obj
     (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS Z.obj Z.property).O))
+      (smallEtaleRingedSite B S hS Z.1 Z.2).O))
 
 /-- `𝒪_Z` in degree zero lies in `D_QCoh(𝒪_Z)`. -/
 theorem structureSheafDerived_mem (Z : AlgebraicSpaces B S hS) :
@@ -117,41 +111,36 @@ theorem structureSheafDerived_mem (Z : AlgebraicSpaces B S hS) :
     · exact DerivedCategory.isZero_of_isGE _ 0 i h
     · exact DerivedCategory.isZero_of_isLE _ 0 i h
 
+variable [IsAffine S]
+
 /-- The direct image of modules along the structure morphism of the affine line is additive,
 for the abelian structure on modules used in this file. -/
-theorem modulePushforward_affineLineMap_additive :
+instance modulePushforward_affineLineMap_additive :
     (modulePushforward B S hS (affineLineMap B S hS)).Additive :=
   modulePushforward_additive B S hS _
 
-variable [IsAffine S]
-
-attribute [local instance]
-  AlgebraicGeometry.Space.UncoheratedTrace.modulePushforward_affineLineMap_additive
-
 variable
-  (Rf : DerivedCategory (Modules.{u, u} B S hS (affineLineAlgebraicSpace B S hS).obj
-    (affineLineAlgebraicSpace B S hS).property) ⥤
-    DerivedCategory
-        (Modules.{u, u} B S hS (affineBaseSpace B S hS).obj (affineBaseSpace B S hS).property))
+  (Rf : DerivedCategory (Modules.{u, u} B S hS (affineLineAlgebraicSpace B S hS).1
+    (affineLineAlgebraicSpace B S hS).2) ⥤
+    DerivedCategory (Modules.{u, u} B S hS (affineBaseSpace B S hS).1 (affineBaseSpace B S hS).2))
   (α : (modulePushforward B S hS (affineLineMap B S hS)).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
     DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rf)
   [Rf.IsRightDerivedFunctor α
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS (affineLineAlgebraicSpace B S hS).obj
-      (affineLineAlgebraicSpace B S hS).property) (ComplexShape.up ℤ))]
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS (affineLineAlgebraicSpace B S hS).1
+      (affineLineAlgebraicSpace B S hS).2) (ComplexShape.up ℤ))]
 
 /-- The left hand side `Rf_*R𝓗om_{𝒪_X}(𝒪_X, M)` of the trace map, at an object `M` of `D(𝒪_X)` in
 place of `a(𝒪_Y)`. -/
 abbrev traceSource (M : DerivedCategory
-    (Modules.{u, u} B S hS (affineLineAlgebraicSpace B S hS).obj
-      (affineLineAlgebraicSpace B S hS).property)) :
-    DerivedCategory (Modules.{u, u} B S hS (affineBaseSpace B S hS).obj
-        (affineBaseSpace B S hS).property) :=
+    (Modules.{u, u} B S hS (affineLineAlgebraicSpace B S hS).1
+      (affineLineAlgebraicSpace B S hS).2)) :
+    DerivedCategory (Modules.{u, u} B S hS (affineBaseSpace B S hS).1 (affineBaseSpace B S hS).2) :=
   Rf.obj (((derivedSheafHom B S hS (affineLineAlgebraicSpace B S hS)).obj
     (op (structureSheafDerived B S hS (affineLineAlgebraicSpace B S hS)))).obj M)
 
 /-- The right hand side `R𝓗om_{𝒪_Y}(Rf_*𝒪_X, 𝒪_Y)` of the trace map. -/
 abbrev traceTarget : DerivedCategory
-    (Modules.{u, u} B S hS (affineBaseSpace B S hS).obj (affineBaseSpace B S hS).property) :=
+    (Modules.{u, u} B S hS (affineBaseSpace B S hS).1 (affineBaseSpace B S hS).2) :=
   ((derivedSheafHom B S hS (affineBaseSpace B S hS)).obj
     (op (Rf.obj (structureSheafDerived B S hS (affineLineAlgebraicSpace B S hS))))).obj
     (structureSheafDerived B S hS (affineBaseSpace B S hS))
@@ -162,37 +151,35 @@ affine. -/
 theorem preservesQuasicoherentDerived : PreservesQuasicoherentDerived Rf := fun K i =>
   isQuasicoherentOnSite_homologyFunctor_derivedPushforward_of_isAffineHom B S hS
     (affineLineMap B S hS) Rf α
-    (isAffineHom_affineLineMap B S hS) K.obj K.property i
+    (isAffineHom_affineLineMap B S hS) K.obj K.2 i
 
 include α in
 /-- **The left hand side lies in `D_QCoh(𝒪_Y)`.** For every `M` in `D_QCoh(𝒪_X)` — in particular
 for `M = a(𝒪_Y)`, whatever the right adjoint `a` — the object `Rf_*R𝓗om_{𝒪_X}(𝒪_X, M)` lies in
 `D_QCoh(𝒪_Y)`. -/
 theorem traceSource_mem (M : DerivedCategory
-    (Modules.{u, u} B S hS (affineLineAlgebraicSpace B S hS).obj
-        (affineLineAlgebraicSpace B S hS).property))
+    (Modules.{u, u} B S hS (affineLineAlgebraicSpace B S hS).1 (affineLineAlgebraicSpace B S hS).2))
     (hM : quasicoherentDerivedProperty (affineLineAlgebraicSpace B S hS) M) :
     quasicoherentDerivedProperty (affineBaseSpace B S hS) (traceSource B S hS Rf M) :=
   (quasicoherentDerivedProperty _).prop_of_iso
     (Rf.mapIso
       (RingedSite.smallModelDerivedSheafHomStructureSheafIso
-        (smallEtaleRingedSite B S hS (affineLineAlgebraicSpace B S hS).obj
-          (affineLineAlgebraicSpace B S hS).property) M)).symm
+        (smallEtaleRingedSite B S hS (affineLineAlgebraicSpace B S hS).1
+          (affineLineAlgebraicSpace B S hS).2) M)).symm
     (preservesQuasicoherentDerived B S hS Rf α ⟨M, hM⟩)
 
 include α in
 /-- On a quasi-coherent `𝒪_X`-module placed in degree zero, `Rf_*` is the direct image placed in
 degree zero, `f` being affine. -/
 def derivedPushforwardSingleIso
-    (M : Modules.{u, u} B S hS (affineLineAlgebraicSpace B S hS).obj
-      (affineLineAlgebraicSpace B S hS).property)
+    (M : Modules.{u, u} B S hS (affineLineAlgebraicSpace B S hS).1
+      (affineLineAlgebraicSpace B S hS).2)
     (hM : M.IsQuasicoherentOnSite) :
     Rf.obj ((DerivedCategory.singleFunctor _ 0).obj M) ≅
       (DerivedCategory.singleFunctor _ 0).obj
         ((modulePushforward B S hS (affineLineMap B S hS)).obj M) :=
   let K := (CochainComplex.singleFunctor
-    (Modules.{u, u} B S hS (affineLineAlgebraicSpace B S hS).obj
-        (affineLineAlgebraicSpace B S hS).property)
+    (Modules.{u, u} B S hS (affineLineAlgebraicSpace B S hS).1 (affineLineAlgebraicSpace B S hS).2)
     0).obj M
   have := isIso_derivedModulePushforwardUnit_app_of_isQuasicoherentOnSite B S hS
     (affineLineMap B S hS)
@@ -205,7 +192,7 @@ def derivedPushforwardSingleIso
     DerivedCategory.Q.mapIso ((HomologicalComplex.singleMapHomologicalComplex
       (modulePushforward B S hS (affineLineMap B S hS)) (ComplexShape.up ℤ) 0).app M) ≪≫
     ((DerivedCategory.singleFunctorIsoCompQ
-      (Modules.{u, u} B S hS (affineBaseSpace B S hS).obj (affineBaseSpace B S hS).property) 0).app
+      (Modules.{u, u} B S hS (affineBaseSpace B S hS).1 (affineBaseSpace B S hS).2) 0).app
       ((modulePushforward B S hS (affineLineMap B S hS)).obj M)).symm
 
 include α in
@@ -214,8 +201,7 @@ theorem nonempty_derivedPushforward_structureSheaf_iso :
     Nonempty (Rf.obj (structureSheafDerived B S hS (affineLineAlgebraicSpace B S hS)) ≅
       (DerivedCategory.singleFunctor _ 0).obj (SheafOfModules.free
         (R := Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS (affineBaseSpace B S hS).obj
-              (affineBaseSpace B S hS).property).O)
+          (smallEtaleRingedSite B S hS (affineBaseSpace B S hS).1 (affineBaseSpace B S hS).2).O)
             (ULift.{u} ℕ))) := by
   obtain ⟨e⟩ := nonempty_affineLineDirectImageFreeIso B S hS
   exact ⟨derivedPushforwardSingleIso B S hS Rf α _ (SheafOfModules.isQuasicoherentOnSite_unit _) ≪≫
@@ -225,20 +211,20 @@ include α in
 /-- **The right hand side: `H⁰(R𝓗om_{𝒪_Y}(Rf_*𝒪_X, 𝒪_Y)) ≅ ∏_{n ≥ 0} 𝒪_Y`.** -/
 theorem nonempty_homology_traceTarget_iso :
     Nonempty ((DerivedCategory.homologyFunctor _ 0).obj (traceTarget B S hS Rf) ≅
-      piUnit (affineBaseSpace B S hS).property) := by
+      piUnit (affineBaseSpace B S hS).2) := by
   obtain ⟨e⟩ := nonempty_derivedPushforward_structureSheaf_iso B S hS Rf α
   exact ⟨(DerivedCategory.homologyFunctor _ 0).mapIso
       (((derivedSheafHom B S hS (affineBaseSpace B S hS)).mapIso e.op).app _).symm ≪≫
     RingedSite.smallModelDerivedSheafHomFreeHomologyIso
-      (smallEtaleRingedSite B S hS (affineBaseSpace B S hS).obj (affineBaseSpace B S hS).property)
+      (smallEtaleRingedSite B S hS (affineBaseSpace B S hS).1 (affineBaseSpace B S hS).2)
         (ULift.{u} ℕ)⟩
 
 /-- **`∏_{n ≥ 0} 𝒪_Y` is not quasi-coherent** when some `t ∈ Γ(S, 𝒪_S)` satisfies no equation
 `t^j = t^{j+1} b`. -/
 theorem not_isQuasicoherentOnSite_piUnit_affineBase (t : Γ(S, ⊤))
     (ht : ∀ (j : ℕ) (b : Γ(S, ⊤)), t ^ j ≠ t ^ (j + 1) * b) :
-    ¬ (piUnit (affineBaseSpace B S hS).property).IsQuasicoherentOnSite :=
-  not_isQuasicoherentOnSite_piUnit (affineBaseSpace B S hS).property (affineBaseChart B S hS)
+    ¬ (piUnit (affineBaseSpace B S hS).2).IsQuasicoherentOnSite :=
+  not_isQuasicoherentOnSite_piUnit (affineBaseSpace B S hS).2 (affineBaseChart B S hS)
     (isAffineChart_affineBaseChart B S hS) t ht
 
 include α in
@@ -254,8 +240,8 @@ include α in
 /-- **No isomorphism between the two sides.** Under the condition on `S`, for no `M` in
 `D_QCoh(𝒪_X)` is `Rf_*R𝓗om_{𝒪_X}(𝒪_X, M)` isomorphic to `R𝓗om_{𝒪_Y}(Rf_*𝒪_X, 𝒪_Y)`. -/
 theorem isEmpty_iso (t : Γ(S, ⊤)) (ht : ∀ (j : ℕ) (b : Γ(S, ⊤)), t ^ j ≠ t ^ (j + 1) * b)
-    (M : DerivedCategory (Modules.{u, u} B S hS (affineLineAlgebraicSpace B S hS).obj
-      (affineLineAlgebraicSpace B S hS).property))
+    (M : DerivedCategory (Modules.{u, u} B S hS (affineLineAlgebraicSpace B S hS).1
+      (affineLineAlgebraicSpace B S hS).2))
     (hM : quasicoherentDerivedProperty (affineLineAlgebraicSpace B S hS) M) :
     IsEmpty (traceSource B S hS Rf M ≅ traceTarget B S hS Rf) :=
   ⟨fun e => traceTarget_not_mem B S hS Rf α t ht
@@ -276,7 +262,7 @@ theorem not_isIso_of_adjunction (t : Γ(S, ⊤))
           structureSheafDerived_mem B S hS (affineBaseSpace B S hS)⟩).obj ⟶
       traceTarget B S hS Rf) :
     ¬ IsIso φ := fun _ =>
-  (isEmpty_iso B S hS Rf α t ht _ (a.obj _).property).false (asIso φ)
+  (isEmpty_iso B S hS Rf α t ht _ (a.obj _).2).false (asIso φ)
 
 include α in
 /-- The statement of [Stacks, Tag 0E58] is not true without the coherator `DQ_Y`. Let `S` be an
@@ -299,22 +285,22 @@ carrying t with no t^j = t^(j+1) b (S = Spec Z, t = 2), L = O_X, K = O_Y, the le
 and no map between them is an isomorphism, for every right adjoint a"]
 theorem coherator_cannot_be_dropped (hZ : B.Contains (⊤_ Scheme.{u})) (t : Γ(S, ⊤))
     (ht : ∀ (j : ℕ) (b : Γ(S, ⊤)), t ^ j ≠ t ^ (j + 1) * b) :
-    (IsQuasiCompactSpace B S hS (affineLineAlgebraicSpace B S hS).obj ∧
-      IsAbsolutelyQuasiSeparated B S hS hZ (affineLineAlgebraicSpace B S hS).obj ∧
-      IsQuasiCompactSpace B S hS (affineBaseSpace B S hS).obj ∧
-        IsAbsolutelyQuasiSeparated B S hS hZ (affineBaseSpace B S hS).obj) ∧
+    (IsQuasiCompactSpace B S hS (affineLineAlgebraicSpace B S hS).1 ∧
+      IsAbsolutelyQuasiSeparated B S hS hZ (affineLineAlgebraicSpace B S hS).1 ∧
+      IsQuasiCompactSpace B S hS (affineBaseSpace B S hS).1 ∧
+        IsAbsolutelyQuasiSeparated B S hS hZ (affineBaseSpace B S hS).1) ∧
     PreservesQuasicoherentDerived Rf ∧
     quasicoherentDerivedProperty (affineLineAlgebraicSpace B S hS)
       (structureSheafDerived B S hS (affineLineAlgebraicSpace B S hS)) ∧
     quasicoherentDerivedProperty (affineBaseSpace B S hS)
       (structureSheafDerived B S hS (affineBaseSpace B S hS)) ∧
-    (∀ M : DerivedCategory (Modules.{u, u} B S hS (affineLineAlgebraicSpace B S hS).obj
-      (affineLineAlgebraicSpace B S hS).property),
+    (∀ M : DerivedCategory (Modules.{u, u} B S hS (affineLineAlgebraicSpace B S hS).1
+      (affineLineAlgebraicSpace B S hS).2),
       quasicoherentDerivedProperty (affineLineAlgebraicSpace B S hS) M →
         quasicoherentDerivedProperty (affineBaseSpace B S hS) (traceSource B S hS Rf M)) ∧
     Nonempty ((DerivedCategory.homologyFunctor _ 0).obj (traceTarget B S hS Rf) ≅
-      piUnit (affineBaseSpace B S hS).property) ∧
-    ¬ (piUnit (affineBaseSpace B S hS).property).IsQuasicoherentOnSite ∧
+      piUnit (affineBaseSpace B S hS).2) ∧
+    ¬ (piUnit (affineBaseSpace B S hS).2).IsQuasicoherentOnSite ∧
     ¬ quasicoherentDerivedProperty (affineBaseSpace B S hS) (traceTarget B S hS Rf) ∧
     ∀ (a : QuasicoherentDerivedCategoryOfModel (affineBaseSpace B S hS) ⥤
       QuasicoherentDerivedCategoryOfModel (affineLineAlgebraicSpace B S hS))
@@ -325,7 +311,7 @@ theorem coherator_cannot_be_dropped (hZ : B.Contains (⊤_ Scheme.{u})) (t : Γ(
         traceTarget B S hS Rf),
       ¬ IsIso φ :=
   ⟨⟨isQuasiCompactSpace_yoneda_of_isAffine B S hS _
-      (BigFppfOver.isAffine_affineSpace B S hS 1 _ (isAffine_affineBase B S hS)),
+      (BigFppfOver.isAffine_affineSpace B S hS 1 _ _),
     isAbsolutelyQuasiSeparated_of_isAffineSpace B S hS hZ
       (isAffineSpace_affineLineAlgebraicSpace B S hS),
     isQuasiCompactSpace_yoneda_of_isAffine B S hS _ (isAffine_affineBase B S hS),
@@ -361,16 +347,16 @@ product `∏_{n ≥ 0} 𝒪_Y` is not quasi-coherent, and for every right adjoin
 `Rf_*R𝓗om_{𝒪_X}(𝒪_X, a(𝒪_Y)) ⟶ R𝓗om_{𝒪_Y}(Rf_*𝒪_X, 𝒪_Y)` is an isomorphism. -/
 theorem coherator_cannot_be_dropped_int {B : BigFppfSite.{0}}
     (hZ : B.Contains (Spec (CommRingCat.of ℤ)))
-    (Rf : DerivedCategory (Modules.{0, 0} B _ hZ (affineLineAlgebraicSpace B _ hZ).obj
-        (affineLineAlgebraicSpace B _ hZ).property) ⥤
-      DerivedCategory (Modules.{0, 0} B _ hZ (affineBaseSpace B _ hZ).obj
-        (affineBaseSpace B _ hZ).property))
+    (Rf : DerivedCategory (Modules.{0, 0} B _ hZ (affineLineAlgebraicSpace B _ hZ).1
+        (affineLineAlgebraicSpace B _ hZ).2) ⥤
+      DerivedCategory (Modules.{0, 0} B _ hZ (affineBaseSpace B _ hZ).1
+        (affineBaseSpace B _ hZ).2))
     (α : (modulePushforward B _ hZ (affineLineMap B _ hZ)).mapHomotopyCategory
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rf)
     [Rf.IsRightDerivedFunctor α (HomotopyCategory.quasiIso (Modules.{0, 0} B _ hZ
-      (affineLineAlgebraicSpace B _ hZ).obj (affineLineAlgebraicSpace B _ hZ).property)
+      (affineLineAlgebraicSpace B _ hZ).1 (affineLineAlgebraicSpace B _ hZ).2)
         (ComplexShape.up ℤ))] :
-    ¬ (piUnit (affineBaseSpace B _ hZ).property).IsQuasicoherentOnSite ∧
+    ¬ (piUnit (affineBaseSpace B _ hZ).2).IsQuasicoherentOnSite ∧
     ∀ (a : QuasicoherentDerivedCategoryOfModel (affineBaseSpace B _ hZ) ⥤
         QuasicoherentDerivedCategoryOfModel (affineLineAlgebraicSpace B _ hZ))
       (_ : liftQuasicoherentDerived Rf (preservesQuasicoherentDerived B _ hZ Rf α) ⊣ a)

@@ -23,20 +23,6 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance] pointTopology
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance (priority := high) hasPullback_presheaf_schemeCase {B : BigFppfSite} {S : Scheme.{u}}
-    {hS : B.Contains S} {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
-/-- Products of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance (priority := high) hasLimitsOfShape_discrete_presheaf_schemeCase
-    {B : BigFppfSite} {S : Scheme.{u}} {hS : B.Contains S} (J : Type) :
-    HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  functorCategoryHasLimitsOfShape
-
 /-- The fibre product of the inclusions of two subfunctors is the inclusion of their
 intersection. -/
 private noncomputable def pullbackInfIso
@@ -109,8 +95,8 @@ def propertyUpToIso
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS)
     (P : (Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) →
-      (Y ⟶ X.obj) → Prop) :
-    (Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) → (Y ⟶ X.obj) → Prop :=
+      (Y ⟶ X.1) → Prop) :
+    (Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) → (Y ⟶ X.1) → Prop :=
   fun Y g => ∀ (Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (e : Z ≅ Y), P Z (e.hom ≫ g)
 
@@ -120,20 +106,20 @@ theorem propertyUpToIso_of_affine
     (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
     (P : (Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) →
-      (Y ⟶ X.obj) → Prop)
+      (Y ⟶ X.1) → Prop)
     (haff : ∀ V : SpacesEtale B S hS X,
-      IsAffineSpace B S hS V.obj.left.obj →
-        P V.obj.left.obj V.obj.hom.hom)
+      IsAffineSpace B S hS V.1.left.1 →
+        P V.1.left.1 V.1.hom.hom)
     (V : SpacesEtale B S hS X)
-    (hVaff : IsAffineSpace B S hS V.obj.left.obj) :
-    propertyUpToIso B S hS X P V.obj.left.obj V.obj.hom.hom := by
+    (hVaff : IsAffineSpace B S hS V.1.left.1) :
+    propertyUpToIso B S hS X P V.1.left.1 V.1.hom.hom := by
   intro Z e
   let hZ : IsAlgebraicSpace B S hS Z :=
-    IsAlgebraicSpace.of_iso V.obj.left.property e.symm
+    IsAlgebraicSpace.of_iso V.1.left.property e.symm
   let V' := siteObjectOfEtaleMap B S hS X Z hZ
-    (e.hom ≫ V.obj.hom.hom)
+    (e.hom ≫ V.1.hom.hom)
     (isEtale_comp B S hS
-      (etale_of_iso_presheaves B S hS e) V.property)
+      (etale_of_iso_presheaves B S hS e) V.2)
   exact haff V' (by
     rcases hVaff with ⟨A, hA, ⟨i⟩⟩
     exact ⟨A, hA, ⟨e ≪≫ i⟩⟩)
@@ -154,11 +140,11 @@ theorem fromPreimage_isIso_of_isIso
       apply Subtype.ext
       exact hinj hval
     · intro y
-      refine ⟨⟨e.inv.app (Opposite.op T) y.val, ?_⟩, ?_⟩
-      · change e.hom.app (Opposite.op T) (e.inv.app (Opposite.op T) y.val) ∈ U.obj _
-        simp
+      refine ⟨⟨e.inv.app (Opposite.op T) y.1, ?_⟩, ?_⟩
+      · change e.hom.app (Opposite.op T) (e.inv.app (Opposite.op T) y.1) ∈ U.obj _
+        simpa using y.2
       · apply Subtype.ext
-        change e.hom.app (Opposite.op T) (e.inv.app (Opposite.op T) y.val) = y.val
+        change e.hom.app (Opposite.op T) (e.inv.app (Opposite.op T) y.1) = y.1
         simp
   let : ∀ T : C, IsIso ((U.fromPreimage e.hom).app (Opposite.op T)) := by
     intro T
@@ -173,36 +159,36 @@ private theorem propertyUpToIso_step
     (hZ : B.Contains (⊤_ Scheme.{u}))
     (X : AlgebraicSpaces B S hS)
     (P : (Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) →
-      (Y ⟶ X.obj) → Prop)
+      (Y ⟶ X.1) → Prop)
     (hstep : ∀ (W V : SpacesEtale B S hS X)
-      (U : Subfunctor W.obj.left.obj)
-      (f : V.obj.left.obj ⟶ W.obj.left.obj),
-      (f ≫ W.obj.hom.hom = V.obj.hom.hom) →
-      IsElementaryDistinguishedSquare B S hS W.obj.left.property U f →
-      IsQuasiCompactSpace B S hS W.obj.left.obj →
-      IsAbsolutelyQuasiSeparated B S hS hZ W.obj.left.obj →
+      (U : Subfunctor W.1.left.1)
+      (f : V.1.left.1 ⟶ W.1.left.1),
+      (f ≫ W.1.hom.hom = V.1.hom.hom) →
+      IsElementaryDistinguishedSquare B S hS W.1.left.property U f →
+      IsQuasiCompactSpace B S hS W.1.left.1 →
+      IsAbsolutelyQuasiSeparated B S hS hZ W.1.left.1 →
       IsQuasiCompactSpace B S hS U.toFunctor →
-      IsAffineSpace B S hS V.obj.left.obj →
-      P U.toFunctor (U.ι ≫ W.obj.hom.hom) →
-      P V.obj.left.obj V.obj.hom.hom →
+      IsAffineSpace B S hS V.1.left.1 →
+      P U.toFunctor (U.ι ≫ W.1.hom.hom) →
+      P V.1.left.1 V.1.hom.hom →
       P (pullback U.ι f)
-        (pullback.fst U.ι f ≫ U.ι ≫ W.obj.hom.hom) →
-      P W.obj.left.obj W.obj.hom.hom)
+        (pullback.fst U.ι f ≫ U.ι ≫ W.1.hom.hom) →
+      P W.1.left.1 W.1.hom.hom)
     (W V : SpacesEtale B S hS X)
-    (U : Subfunctor W.obj.left.obj)
-    (f : V.obj.left.obj ⟶ W.obj.left.obj)
-    (hcomp : f ≫ W.obj.hom.hom = V.obj.hom.hom)
-    (hsq : IsElementaryDistinguishedSquare B S hS W.obj.left.property U f)
-    (hWqc : IsQuasiCompactSpace B S hS W.obj.left.obj)
-    (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W.obj.left.obj)
+    (U : Subfunctor W.1.left.1)
+    (f : V.1.left.1 ⟶ W.1.left.1)
+    (hcomp : f ≫ W.1.hom.hom = V.1.hom.hom)
+    (hsq : IsElementaryDistinguishedSquare B S hS W.1.left.property U f)
+    (hWqc : IsQuasiCompactSpace B S hS W.1.left.1)
+    (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W.1.left.1)
     (hUqc : IsQuasiCompactSpace B S hS U.toFunctor)
-    (hVaff : IsAffineSpace B S hS V.obj.left.obj)
+    (hVaff : IsAffineSpace B S hS V.1.left.1)
     (hQU : propertyUpToIso B S hS X P U.toFunctor
-      (U.ι ≫ W.obj.hom.hom))
-    (hQV : propertyUpToIso B S hS X P V.obj.left.obj V.obj.hom.hom)
+      (U.ι ≫ W.1.hom.hom))
+    (hQV : propertyUpToIso B S hS X P V.1.left.1 V.1.hom.hom)
     (hQpb : propertyUpToIso B S hS X P (pullback U.ι f)
-      (pullback.fst U.ι f ≫ U.ι ≫ W.obj.hom.hom)) :
-    propertyUpToIso B S hS X P W.obj.left.obj W.obj.hom.hom := by
+      (pullback.fst U.ι f ≫ U.ι ≫ W.1.hom.hom)) :
+    propertyUpToIso B S hS X P W.1.left.1 W.1.hom.hom := by
   intro Z e
   let U' := U.preimage e.hom
   let k := U.fromPreimage e.hom
@@ -210,7 +196,7 @@ private theorem propertyUpToIso_step
   let V' := pullback f e.hom
   let f' := pullback.snd f e.hom
   have hsq' := isElementaryDistinguishedSquare_preimage
-    B S hS W.obj.left.property (IsAlgebraicSpace.of_iso W.obj.left.property e.symm)
+    B S hS W.1.left.property (IsAlgebraicSpace.of_iso W.1.left.property e.symm)
     U f hsq e.hom
   have hZqc : IsQuasiCompactSpace B S hS Z :=
     IsQuasiCompactSpace.of_iso B S hS hWqc e.symm
@@ -221,7 +207,7 @@ private theorem propertyUpToIso_step
       (viewOverIntegers B S hS hZ Z)
     apply qs_preserved_by_iso B (⊤_ Scheme.{u}) hZ (R.mapIso e.symm)
     change IsQuasiSeparatedOver B (⊤_ Scheme.{u}) hZ
-      (viewOverIntegers B S hS hZ W.obj.left.obj) at hWqs
+      (viewOverIntegers B S hS hZ W.1.left.1) at hWqs
     exact hWqs
   have hU'qc : IsQuasiCompactSpace B S hS U'.toFunctor :=
     IsQuasiCompactSpace.of_iso B S hS hUqc (asIso k).symm
@@ -229,39 +215,39 @@ private theorem propertyUpToIso_step
     apply IsPullback.isIso_fst_of_isIso
       (IsPullback.of_isLimit (pullbackIsPullback f e.hom))
   let Walg : AlgebraicSpaces B S hS :=
-    ⟨Z, IsAlgebraicSpace.of_iso W.obj.left.property e.symm⟩
+    ⟨Z, IsAlgebraicSpace.of_iso W.1.left.property e.symm⟩
   let Valg : AlgebraicSpaces B S hS :=
     ⟨V', isAlgebraicSpace_pullback B S hS f e.hom
-      V.obj.left.property Walg.property W.obj.left.property⟩
+      V.1.left.property Walg.property W.1.left.property⟩
   have hEtale' : IsEtale B S hS f' := hsq'.isEtale
-  have hV'aff : IsAffineSpace B S hS Valg.obj := by
+  have hV'aff : IsAffineSpace B S hS Valg.1 := by
     let : IsIso (pullback.fst f e.hom) := hV'iso
     rcases hVaff with ⟨A, hA, ⟨i⟩⟩
     exact ⟨A, hA, ⟨(asIso (pullback.fst f e.hom)) ≪≫ i⟩⟩
-  have hUmap : U'.ι ≫ (e.hom ≫ W.obj.hom.hom) =
-      k ≫ U.ι ≫ W.obj.hom.hom := by
+  have hUmap : U'.ι ≫ (e.hom ≫ W.1.hom.hom) =
+      k ≫ U.ι ≫ W.1.hom.hom := by
     calc
-      U'.ι ≫ (e.hom ≫ W.obj.hom.hom) = (U'.ι ≫ e.hom) ≫ W.obj.hom.hom := by
+      U'.ι ≫ (e.hom ≫ W.1.hom.hom) = (U'.ι ≫ e.hom) ≫ W.1.hom.hom := by
         simp [Category.assoc]
-      _ = (k ≫ U.ι) ≫ W.obj.hom.hom := by rw [Subfunctor.fromPreimage_ι]
-      _ = k ≫ U.ι ≫ W.obj.hom.hom := by simp [Category.assoc]
-  have hVmap : f' ≫ (e.hom ≫ W.obj.hom.hom) =
-      pullback.fst f e.hom ≫ V.obj.hom.hom := by
+      _ = (k ≫ U.ι) ≫ W.1.hom.hom := by rw [Subfunctor.fromPreimage_ι]
+      _ = k ≫ U.ι ≫ W.1.hom.hom := by simp [Category.assoc]
+  have hVmap : f' ≫ (e.hom ≫ W.1.hom.hom) =
+      pullback.fst f e.hom ≫ V.1.hom.hom := by
     calc
-      f' ≫ (e.hom ≫ W.obj.hom.hom) = (f' ≫ e.hom) ≫ W.obj.hom.hom := by
+      f' ≫ (e.hom ≫ W.1.hom.hom) = (f' ≫ e.hom) ≫ W.1.hom.hom := by
         simp [Category.assoc]
-      _ = (pullback.fst f e.hom ≫ f) ≫ W.obj.hom.hom := by
+      _ = (pullback.fst f e.hom ≫ f) ≫ W.1.hom.hom := by
         rw [← pullback.condition]
-      _ = pullback.fst f e.hom ≫ V.obj.hom.hom := by
+      _ = pullback.fst f e.hom ≫ V.1.hom.hom := by
         calc
-          (pullback.fst f e.hom ≫ f) ≫ W.obj.hom.hom =
-              pullback.fst f e.hom ≫ (f ≫ W.obj.hom.hom) := by simp [Category.assoc]
-          _ = pullback.fst f e.hom ≫ V.obj.hom.hom := by rw [hcomp]
+          (pullback.fst f e.hom ≫ f) ≫ W.1.hom.hom =
+              pullback.fst f e.hom ≫ (f ≫ W.1.hom.hom) := by simp [Category.assoc]
+          _ = pullback.fst f e.hom ≫ V.1.hom.hom := by rw [hcomp]
   have hPU' : P U'.toFunctor
-      (U'.ι ≫ (e.hom ≫ W.obj.hom.hom)) := by
+      (U'.ι ≫ (e.hom ≫ W.1.hom.hom)) := by
     rw [hUmap]
     exact hQU U'.toFunctor (asIso k)
-  have hPV' : P V' (f' ≫ (e.hom ≫ W.obj.hom.hom)) := by
+  have hPV' : P V' (f' ≫ (e.hom ≫ W.1.hom.hom)) := by
     rw [hVmap]
     exact hQV V' (asIso (pullback.fst f e.hom))
   let pbIsoMap := pullback.map U'.ι f' U.ι f k (pullback.fst f e.hom) e.hom
@@ -271,31 +257,31 @@ private theorem propertyUpToIso_step
       rw [pullback.condition])
   have hpbIsoMap : IsIso pbIsoMap := by infer_instance
   have hPpb' : P (pullback U'.ι f')
-      (pullback.fst U'.ι f' ≫ U'.ι ≫ (e.hom ≫ W.obj.hom.hom)) := by
+      (pullback.fst U'.ι f' ≫ U'.ι ≫ (e.hom ≫ W.1.hom.hom)) := by
     let e' := asIso pbIsoMap
-    have hmap : pbIsoMap ≫ pullback.fst U.ι f ≫ U.ι ≫ W.obj.hom.hom =
-        pullback.fst U'.ι f' ≫ U'.ι ≫ (e.hom ≫ W.obj.hom.hom) := by
+    have hmap : pbIsoMap ≫ pullback.fst U.ι f ≫ U.ι ≫ W.1.hom.hom =
+        pullback.fst U'.ι f' ≫ U'.ι ≫ (e.hom ≫ W.1.hom.hom) := by
       calc
-        pbIsoMap ≫ pullback.fst U.ι f ≫ U.ι ≫ W.obj.hom.hom =
-            (pullback.fst U'.ι f' ≫ k) ≫ U.ι ≫ W.obj.hom.hom := by
+        pbIsoMap ≫ pullback.fst U.ι f ≫ U.ι ≫ W.1.hom.hom =
+            (pullback.fst U'.ι f' ≫ k) ≫ U.ι ≫ W.1.hom.hom := by
           dsimp [pbIsoMap, pullback.map]
           rw [← Category.assoc, pullback.lift_fst]
-        _ = pullback.fst U'.ι f' ≫ (k ≫ U.ι) ≫ W.obj.hom.hom := by
+        _ = pullback.fst U'.ι f' ≫ (k ≫ U.ι) ≫ W.1.hom.hom := by
           simp [Category.assoc]
-        _ = pullback.fst U'.ι f' ≫ (U'.ι ≫ e.hom) ≫ W.obj.hom.hom := by
+        _ = pullback.fst U'.ι f' ≫ (U'.ι ≫ e.hom) ≫ W.1.hom.hom := by
           rw [Subfunctor.fromPreimage_ι]
-        _ = pullback.fst U'.ι f' ≫ U'.ι ≫ (e.hom ≫ W.obj.hom.hom) := by
+        _ = pullback.fst U'.ι f' ≫ U'.ι ≫ (e.hom ≫ W.1.hom.hom) := by
           simp [Category.assoc]
     rw [← hmap]
     exact hQpb (pullback U'.ι f') e'
   let W' := siteObjectOfEtaleMap B S hS X Z Walg.property
-      (e.hom ≫ W.obj.hom.hom)
+      (e.hom ≫ W.1.hom.hom)
       (isEtale_comp B S hS
-        (etale_of_iso_presheaves B S hS e) W.property)
-  let V'' := siteObjectOfEtaleMap B S hS X Valg.obj Valg.property
-      (f' ≫ W'.obj.hom.hom)
-      (isEtale_comp B S hS hEtale' W'.property)
-  have hcomp' : f' ≫ W'.obj.hom.hom = V''.obj.hom.hom := rfl
+        (etale_of_iso_presheaves B S hS e) W.2)
+  let V'' := siteObjectOfEtaleMap B S hS X Valg.1 Valg.property
+      (f' ≫ W'.1.hom.hom)
+      (isEtale_comp B S hS hEtale' W'.2)
+  have hcomp' : f' ≫ W'.1.hom.hom = V''.1.hom.hom := rfl
   exact hstep W' V'' U' f' hcomp' hsq' hZqc hZqs hU'qc hV'aff hPU' hPV' hPpb'
 
 /-- The isomorphism-invariant form of `P` holds on the subfunctor cut out by any quasi-compact
@@ -305,25 +291,25 @@ private theorem propertyUpToIso_on_compact_open_of_scheme
     (hZ : B.Contains (⊤_ Scheme.{u}))
     (X : AlgebraicSpaces B S hS)
     (P : (Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) →
-      (Y ⟶ X.obj) → Prop)
+      (Y ⟶ X.1) → Prop)
     (haff : ∀ V : SpacesEtale B S hS X,
-      IsAffineSpace B S hS V.obj.left.obj → P V.obj.left.obj V.obj.hom.hom)
+      IsAffineSpace B S hS V.1.left.1 → P V.1.left.1 V.1.hom.hom)
     (hstep : ∀ (W V : SpacesEtale B S hS X)
-      (U : Subfunctor W.obj.left.obj)
-      (f : V.obj.left.obj ⟶ W.obj.left.obj),
-      f ≫ W.obj.hom.hom = V.obj.hom.hom →
-      IsElementaryDistinguishedSquare B S hS W.obj.left.property U f →
-      IsQuasiCompactSpace B S hS W.obj.left.obj →
-      IsAbsolutelyQuasiSeparated B S hS hZ W.obj.left.obj →
+      (U : Subfunctor W.1.left.1)
+      (f : V.1.left.1 ⟶ W.1.left.1),
+      f ≫ W.1.hom.hom = V.1.hom.hom →
+      IsElementaryDistinguishedSquare B S hS W.1.left.property U f →
+      IsQuasiCompactSpace B S hS W.1.left.1 →
+      IsAbsolutelyQuasiSeparated B S hS hZ W.1.left.1 →
       IsQuasiCompactSpace B S hS U.toFunctor →
-      IsAffineSpace B S hS V.obj.left.obj →
-      P U.toFunctor (U.ι ≫ W.obj.hom.hom) →
-      P V.obj.left.obj V.obj.hom.hom →
+      IsAffineSpace B S hS V.1.left.1 →
+      P U.toFunctor (U.ι ≫ W.1.hom.hom) →
+      P V.1.left.1 V.1.hom.hom →
       P (pullback U.ι f)
-        (pullback.fst U.ι f ≫ U.ι ≫ W.obj.hom.hom) →
-      P W.obj.left.obj W.obj.hom.hom)
+        (pullback.fst U.ι f ≫ U.ι ≫ W.1.hom.hom) →
+      P W.1.left.1 W.1.hom.hom)
     (T : BigFppfOver B S hS)
-    (g : yoneda.obj T ⟶ X.obj) (hg : IsEtale B S hS g)
+    (g : yoneda.obj T ⟶ X.1) (hg : IsEtale B S hS g)
     [QuasiSeparatedSpace ((BigFppfOver.toScheme B S hS).obj T)]
     (hTqs : IsAbsolutelyQuasiSeparated B S hS hZ (yoneda.obj T))
     (A : ((BigFppfOver.toScheme B S hS).obj T).Opens)
@@ -342,8 +328,8 @@ private theorem propertyUpToIso_on_compact_open_of_scheme
     let R := representableOpenSubobject B S hS T (U : _)
     let e := representableOpenSubobjectIso B S hS T (U : _)
     let V := openEtaleObject B S hS X T g hg (U : _)
-    have hVaff : IsAffineSpace B S hS V.obj.left.obj := by
-      refine ⟨siteOpenObject B S hS T (U : _), U.property, ⟨Iso.refl _⟩⟩
+    have hVaff : IsAffineSpace B S hS V.1.left.1 := by
+      refine ⟨siteOpenObject B S hS T (U : _), U.2, ⟨Iso.refl _⟩⟩
     intro Z eZ
     have h := propertyUpToIso_of_affine B S hS X P haff V hVaff Z
       (eZ ≪≫ e.symm)
@@ -389,7 +375,7 @@ private theorem propertyUpToIso_on_compact_open_of_scheme
     let U' := Subfunctor.range (Subfunctor.homOfLe hRUW)
     have hAcompact : CompactSpace U.toScheme := isCompact_iff_compactSpace.mp hU
     have hVcompact : CompactSpace (V : ((BigFppfOver.toScheme B S hS).obj T).Opens).toScheme :=
-      isCompact_iff_compactSpace.mp V.property.isCompact
+      isCompact_iff_compactSpace.mp V.2.isCompact
     have hRUpoints := representableOpen_pointsRange_isCompact B S hS T U hAcompact
     have hRVpoints := representableOpen_pointsRange_isCompact B S hS T (V : _) hVcompact
     let : TopologicalSpace (points B S hS (yoneda.obj T)) :=
@@ -409,11 +395,11 @@ private theorem propertyUpToIso_on_compact_open_of_scheme
         representableOpenSubobject_isQuasiCompact B S hS T U hAcompact
       exact IsQuasiCompactSpace.of_iso B S hS hRUqc
         (asIso (Subfunctor.toRange (Subfunctor.homOfLe hRUW)))
-    have hVaff : IsAffineSpace B S hS Vobj.obj.left.obj := by
-      refine ⟨siteOpenObject B S hS T (V : _), V.property, ?_⟩
+    have hVaff : IsAffineSpace B S hS Vobj.1.left.1 := by
+      refine ⟨siteOpenObject B S hS T (V : _), V.2, ?_⟩
       exact ⟨(representableOpenSubobjectIso B S hS T (V : _)).symm⟩
     have hQU' : propertyUpToIso B S hS X P U'.toFunctor
-        (U'.ι ≫ Wobj.obj.hom.hom) := by
+        (U'.ι ≫ Wobj.1.hom.hom) := by
       intro Z eZ
       let eU : RU.toFunctor ≅ U'.toFunctor :=
         asIso (Subfunctor.toRange (Subfunctor.homOfLe hRUW))
@@ -434,7 +420,7 @@ private theorem propertyUpToIso_on_compact_open_of_scheme
       change P Z ((eZ ≪≫ eU.symm).hom ≫ (RU.ι ≫ g)) at h
       rw [hmap] at h
       simpa [Wobj, siteObjectOfEtaleMap, Category.assoc] using h
-    have hQV' : propertyUpToIso B S hS X P Vobj.obj.left.obj Vobj.obj.hom.hom := by
+    have hQV' : propertyUpToIso B S hS X P Vobj.1.left.1 Vobj.1.hom.hom := by
       intro Z eZ
       exact hQV Z eZ
     let eU : RU.toFunctor ≅ U'.toFunctor :=
@@ -587,7 +573,7 @@ private theorem propertyUpToIso_on_compact_open_of_scheme
         _ = pullback.fst U'.ι f ≫ U'.ι ≫ W.ι := by
           rw [hinc']
     have hQpb : propertyUpToIso B S hS X P (pullback U'.ι f)
-        (pullback.fst U'.ι f ≫ U'.ι ≫ Wobj.obj.hom.hom) := by
+        (pullback.fst U'.ι f ≫ U'.ι ≫ Wobj.1.hom.hom) := by
       intro Z eZ
       have h := hQUV Z (eZ ≪≫ e)
       have hmap : (eZ ≪≫ e).hom ≫ (RUV.ι ≫ g) =
@@ -603,7 +589,7 @@ private theorem propertyUpToIso_on_compact_open_of_scheme
       change P Z ((eZ ≪≫ e).hom ≫ (RUV.ι ≫ g)) at h
       rw [hmap] at h
       simpa [Wobj, siteObjectOfEtaleMap, Category.assoc] using h
-    have hcomp' : f ≫ Wobj.obj.hom.hom = Vobj.obj.hom.hom := by
+    have hcomp' : f ≫ Wobj.1.hom.hom = Vobj.1.hom.hom := by
       change f ≫ (W.ι ≫ g) = RV.ι ≫ g
       calc
         f ≫ (W.ι ≫ g) = (f ≫ W.ι) ≫ g := by simp [Category.assoc]
@@ -650,25 +636,25 @@ private theorem propertyUpToIso_of_representable
     (hZ : B.Contains (⊤_ Scheme.{u}))
     (X : AlgebraicSpaces B S hS)
     (P : (Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) →
-      (Y ⟶ X.obj) → Prop)
+      (Y ⟶ X.1) → Prop)
     (haff : ∀ V : SpacesEtale B S hS X,
-      IsAffineSpace B S hS V.obj.left.obj → P V.obj.left.obj V.obj.hom.hom)
+      IsAffineSpace B S hS V.1.left.1 → P V.1.left.1 V.1.hom.hom)
     (hstep : ∀ (W V : SpacesEtale B S hS X)
-      (U : Subfunctor W.obj.left.obj)
-      (f : V.obj.left.obj ⟶ W.obj.left.obj),
-      f ≫ W.obj.hom.hom = V.obj.hom.hom →
-      IsElementaryDistinguishedSquare B S hS W.obj.left.property U f →
-      IsQuasiCompactSpace B S hS W.obj.left.obj →
-      IsAbsolutelyQuasiSeparated B S hS hZ W.obj.left.obj →
+      (U : Subfunctor W.1.left.1)
+      (f : V.1.left.1 ⟶ W.1.left.1),
+      f ≫ W.1.hom.hom = V.1.hom.hom →
+      IsElementaryDistinguishedSquare B S hS W.1.left.property U f →
+      IsQuasiCompactSpace B S hS W.1.left.1 →
+      IsAbsolutelyQuasiSeparated B S hS hZ W.1.left.1 →
       IsQuasiCompactSpace B S hS U.toFunctor →
-      IsAffineSpace B S hS V.obj.left.obj →
-      P U.toFunctor (U.ι ≫ W.obj.hom.hom) →
-      P V.obj.left.obj V.obj.hom.hom →
+      IsAffineSpace B S hS V.1.left.1 →
+      P U.toFunctor (U.ι ≫ W.1.hom.hom) →
+      P V.1.left.1 V.1.hom.hom →
       P (pullback U.ι f)
-        (pullback.fst U.ι f ≫ U.ι ≫ W.obj.hom.hom) →
-      P W.obj.left.obj W.obj.hom.hom)
+        (pullback.fst U.ι f ≫ U.ι ≫ W.1.hom.hom) →
+      P W.1.left.1 W.1.hom.hom)
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (g : F ⟶ X.obj) (hg : IsEtale B S hS g)
+    (g : F ⟶ X.1) (hg : IsEtale B S hS g)
     (hqc : IsQuasiCompactSpace B S hS F)
     (hqs : IsAbsolutelyQuasiSeparated B S hS hZ F)
     (T : BigFppfOver B S hS) (e : F ≅ yoneda.obj T) :
@@ -692,27 +678,27 @@ theorem propertyUpToIso_extend_affine
     (hZ : B.Contains (⊤_ Scheme.{u}))
     (X : AlgebraicSpaces B S hS)
     (P : (Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) →
-      (Y ⟶ X.obj) → Prop)
+      (Y ⟶ X.1) → Prop)
     (haff : ∀ V : SpacesEtale B S hS X,
-      IsAffineSpace B S hS V.obj.left.obj → P V.obj.left.obj V.obj.hom.hom)
+      IsAffineSpace B S hS V.1.left.1 → P V.1.left.1 V.1.hom.hom)
     (hstep : ∀ (W V : SpacesEtale B S hS X)
-      (U : Subfunctor W.obj.left.obj)
-      (f : V.obj.left.obj ⟶ W.obj.left.obj),
-      f ≫ W.obj.hom.hom = V.obj.hom.hom →
-      IsElementaryDistinguishedSquare B S hS W.obj.left.property U f →
-      IsQuasiCompactSpace B S hS W.obj.left.obj →
-      IsAbsolutelyQuasiSeparated B S hS hZ W.obj.left.obj →
+      (U : Subfunctor W.1.left.1)
+      (f : V.1.left.1 ⟶ W.1.left.1),
+      f ≫ W.1.hom.hom = V.1.hom.hom →
+      IsElementaryDistinguishedSquare B S hS W.1.left.property U f →
+      IsQuasiCompactSpace B S hS W.1.left.1 →
+      IsAbsolutelyQuasiSeparated B S hS hZ W.1.left.1 →
       IsQuasiCompactSpace B S hS U.toFunctor →
-      IsAffineSpace B S hS V.obj.left.obj →
-      P U.toFunctor (U.ι ≫ W.obj.hom.hom) →
-      P V.obj.left.obj V.obj.hom.hom →
+      IsAffineSpace B S hS V.1.left.1 →
+      P U.toFunctor (U.ι ≫ W.1.hom.hom) →
+      P V.1.left.1 V.1.hom.hom →
       P (pullback U.ι f)
-        (pullback.fst U.ι f ≫ U.ι ≫ W.obj.hom.hom) →
-      P W.obj.left.obj W.obj.hom.hom)
+        (pullback.fst U.ι f ≫ U.ι ≫ W.1.hom.hom) →
+      P W.1.left.1 W.1.hom.hom)
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hF : IsAlgebraicSpace B S hS F)
     (hFqs : IsAbsolutelyQuasiSeparated B S hS hZ F)
-    (g : F ⟶ X.obj) (hg : IsEtale B S hS g)
+    (g : F ⟶ X.1) (hg : IsEtale B S hS g)
     (T : BigFppfOver B S hS)
     (hTqs : IsAbsolutelyQuasiSeparated B S hS hZ (yoneda.obj T))
     (U : Subfunctor F) (f : yoneda.obj T ⟶ F)
@@ -732,7 +718,7 @@ theorem propertyUpToIso_extend_affine
   let R := representableOpenSubobject B S hS T A
   have hR := representableOpenSubobject_isOpen B S hS T A
   have hRqc := representableOpenSubobject_isQuasiCompact B S hS T A
-    (isCompact_iff_compactSpace.mp A.property.isCompact)
+    (isCompact_iff_compactSpace.mp A.2.isCompact)
   have hRqs := representableOpenSubobject_isQuasiSeparated B S hS hZ T hTqs A
   obtain ⟨D, hD, hCD, f', hrange, hcomm, hsq'⟩ :=
     isElementaryDistinguishedSquare_openRestriction
@@ -746,13 +732,13 @@ theorem propertyUpToIso_extend_affine
   have hDqs := openSubspace_isQuasiSeparated B S hS hZ hF hFqs D hD
   let Wobj := siteObjectOfEtaleMap B S hS X D.toFunctor hD.1 (D.ι ≫ g)
     (isEtale_comp B S hS (etale_of_openImmersion B S hS D.ι hD.2) hg)
-  let Vobj := siteObjectOfEtaleMap B S hS X R.toFunctor hR.1 (f' ≫ Wobj.obj.hom.hom)
-    (isEtale_comp B S hS hsq'.isEtale Wobj.property)
+  let Vobj := siteObjectOfEtaleMap B S hS X R.toFunctor hR.1 (f' ≫ Wobj.1.hom.hom)
+    (isEtale_comp B S hS hsq'.isEtale Wobj.2)
   let C' := Subfunctor.range (Subfunctor.homOfLe hCD)
   let eC : C.toFunctor ≅ C'.toFunctor := asIso (Subfunctor.toRange (Subfunctor.homOfLe hCD))
   have hC'qc := IsQuasiCompactSpace.of_iso B S hS hCqc eC
   have hC'qs := openSubspace_isQuasiSeparated B S hS hZ hD.1 hDqs C' hsq'.isOpenSubspace
-  have hQC' : propertyUpToIso B S hS X P C'.toFunctor (C'.ι ≫ Wobj.obj.hom.hom) := by
+  have hQC' : propertyUpToIso B S hS X P C'.toFunctor (C'.ι ≫ Wobj.1.hom.hom) := by
     intro Z eZ
     have hinc : eC.inv ≫ C.ι = C'.ι ≫ D.ι := by
       rw [← Subfunctor.homOfLe_ι hCD, ← Subfunctor.toRange_ι (Subfunctor.homOfLe hCD)]
@@ -763,8 +749,8 @@ theorem propertyUpToIso_extend_affine
     have h := hQC Z (eZ ≪≫ eC.symm)
     change P Z (eZ.hom ≫ C'.ι ≫ D.ι ≫ g)
     simpa only [Iso.trans_hom, Iso.symm_hom, Category.assoc, hinc'] using h
-  have hVaff : IsAffineSpace B S hS Vobj.obj.left.obj :=
-    ⟨siteOpenObject B S hS T A, A.property, ⟨(representableOpenSubobjectIso B S hS T A).symm⟩⟩
+  have hVaff : IsAffineSpace B S hS Vobj.1.left.1 :=
+    ⟨siteOpenObject B S hS T A, A.2, ⟨(representableOpenSubobjectIso B S hS T A).symm⟩⟩
   have hQV := propertyUpToIso_of_affine B S hS X P haff Vobj hVaff
   have hpbqc := isQuasiCompactSpace_pullback
     B S hS hZ C'.ι f' hsq'.isOpenSubspace.1 hD.1 hC'qc hRqc hDqs
@@ -783,12 +769,12 @@ theorem propertyUpToIso_extend_affine
   obtain ⟨L, l, k, hk⟩ := hopen.1 (𝟙 _)
   have : IsIso k := hk.isIso_fst_of_isIso
   have het : IsEtale B S hS
-      (pullback.fst C'.ι f' ≫ C'.ι ≫ Wobj.obj.hom.hom) := by
+      (pullback.fst C'.ι f' ≫ C'.ι ≫ Wobj.1.hom.hom) := by
     change IsEtale B S hS
       (pullback.fst C'.ι f' ≫ C'.ι ≫ D.ι ≫ g)
     rw [pullback.condition_assoc]
     exact isEtale_comp B S hS
-      (etale_of_openImmersion B S hS (pullback.snd C'.ι f') hpbopen) Vobj.property
+      (etale_of_openImmersion B S hS (pullback.snd C'.ι f') hpbopen) Vobj.2
   have hQpb := propertyUpToIso_of_representable B S hS hZ X P haff hstep _ het
     hpbqc hpbqs L (asIso k).symm
   refine ⟨D, hD, hCD, hDqc, ?_, hrange⟩

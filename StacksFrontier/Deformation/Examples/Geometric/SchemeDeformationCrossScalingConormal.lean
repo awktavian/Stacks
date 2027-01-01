@@ -126,12 +126,12 @@ theorem exists_squareZeroExtensionArtinian_smul_generator (c : k) :
     rw [← hsnd_e t, ht, e.apply_symm_apply, DualNumber.snd_eps]
   refine ⟨t, e.symm (TrivSqZeroExt.inl c),
     maximalIdeal_eq_span_of_dualNumberRingEquiv e, ?_, ?_⟩
-  · change TrivSqZeroExt.fst (e.symm (TrivSqZeroExt.inl c)) = c
+  · show TrivSqZeroExt.fst (e.symm (TrivSqZeroExt.inl c)) = c
     rw [← hfst_e, e.apply_symm_apply, TrivSqZeroExt.fst_inl]
   · refine apply_eq_mul_of_fst_snd e c (e.apply_symm_apply _) ?_ ?_
     · rw [hfst_e, squareZeroExtensionArtinian_map_fst, hft]
     · rw [hsnd_e, squareZeroExtensionArtinian_map_snd]
-      change c * ULift.down (TrivSqZeroExt.snd t) = c
+      show c * ULift.down (TrivSqZeroExt.snd t) = c
       rw [hst, mul_one]
 
 /-! ### The base arrow of the re-based scaling self-arrow -/
@@ -208,10 +208,10 @@ theorem map_squareZeroCrossUnderMap_base
     (P.map (squareZeroCrossUnderMap.{u, u, u}
         ((schemeDeformationCategoryProjection (Λ := Λ) (k := k) X).obj x₀) h)).base =
       eqToHom (P.obj (squareZeroCrossUnder.{u, u, u}
-          ((schemeDeformationCategoryProjection (Λ := Λ) (k := k) X).obj x₀) M)).property ≫
+          ((schemeDeformationCategoryProjection (Λ := Λ) (k := k) X).obj x₀) M)).2 ≫
         (squareZeroExtensionArtinian.{u, u, u} Λ k).map h ≫
           eqToHom (P.obj (squareZeroCrossUnder.{u, u, u}
-            ((schemeDeformationCategoryProjection (Λ := Λ) (k := k) X).obj x₀) N)).property.symm :=
+            ((schemeDeformationCategoryProjection (Λ := Λ) (k := k) X).obj x₀) N)).2.symm :=
   CategoryTheory.IsHomLift.fac'
     (p := schemeDeformationCategoryProjection (Λ := Λ) (k := k) X)
     (f := (squareZeroCrossUnderMap.{u, u, u}
@@ -275,11 +275,11 @@ theorem exists_crossScaling_selfMap
           (c • 𝟙 (FGModuleCat.of k (ULift.{u} k))) ≫ eqToHom hQ.symm := by
   have hQ : ((P.obj (squareZeroCrossUnder.{u, u, u}
         ((schemeDeformationCategoryProjection (Λ := Λ) (k := k) X).obj x₀)
-        (FGModuleCat.of k (ULift.{u} k)))).val).base =
+        (FGModuleCat.of k (ULift.{u} k)))).1).base =
       Deformation.artinianDualNumbers.{u, u, u} Λ k :=
     (P.obj (squareZeroCrossUnder.{u, u, u}
       ((schemeDeformationCategoryProjection (Λ := Λ) (k := k) X).obj x₀)
-      (FGModuleCat.of k (ULift.{u} k)))).property
+      (FGModuleCat.of k (ULift.{u} k)))).2
   refine ⟨_, hQ, P.map (squareZeroCrossUnderMap.{u, u, u}
       ((schemeDeformationCategoryProjection (Λ := Λ) (k := k) X).obj x₀)
       (c • 𝟙 (FGModuleCat.of k (ULift.{u} k)))), ?_,

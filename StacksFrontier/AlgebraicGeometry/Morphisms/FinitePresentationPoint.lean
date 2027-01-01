@@ -49,7 +49,7 @@ ring map of finite presentation on some affine neighbourhood of `x` mapping
 into an affine open of the target. -/
 @[stacks 01TP "part (1)", ega "IV 1.4.2" "fin. presentation at x"]
 public abbrev FinitePresentationAt {X S : Scheme.{u}} (f : X ⟶ S) (x : X) : Prop :=
-  ∃ (V : S.affineOpens) (U : X.affineOpens) (_ : x ∈ U.val) (e : U.val ≤ f ⁻¹ᵁ V.val),
+  ∃ (V : S.affineOpens) (U : X.affineOpens) (_ : x ∈ U.1) (e : U.1 ≤ f ⁻¹ᵁ V.1),
     (f.appLE V U e).hom.FinitePresentation
 
 add_to_stacks 01TP "part (2)" AlgebraicGeometry.LocallyOfFinitePresentation

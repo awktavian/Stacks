@@ -109,10 +109,9 @@ theorem isOpen_dense_pointSet_moduliSmoothOfGenus_in_stableOfGenus (g : ℕ)
   refine ⟨hQP, (Stack.OpenSubstack.isOpen_pointSet B integerBase hZ _).preimage
     continuous_subtype_val, fun x => ?_⟩
   rw [closure_subtype, Subtype.image_preimage_coe, Set.inter_eq_right.2 hQP]
-  have hx := mem_closure_pointSet_curvesSmooth_of_mem_lciPlus B hZ h x.val (hPl x.property)
-  have hx' := (Stack.OpenSubstack.isOpen_pointSet B integerBase hZ _).inter_closure ⟨x.property, hx⟩
-  refine closure_mono (fun y hy => ?_) hx'
-  exact hSP ⟨hy.2, hy.1⟩
+  have hx := mem_closure_pointSet_curvesSmooth_of_mem_lciPlus B hZ h x.1 (hPl x.2)
+  have hx' := (Stack.OpenSubstack.isOpen_pointSet B integerBase hZ _).inter_closure ⟨x.2, hx⟩
+  exact closure_mono (fun y hy => hSP ⟨hy.2, hy.1⟩) hx'
 
 end AlgebraicGeometry
 

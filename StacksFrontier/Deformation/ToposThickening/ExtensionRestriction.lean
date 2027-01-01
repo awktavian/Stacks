@@ -71,14 +71,14 @@ multiplication by `h^♯(b)`, and
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits TensorProduct
-open AlgebraicGeometry (RingedSite RingedToposHom)
+open AlgebraicGeometry (RingedTopos RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor)
 
 universe v u w v' u' w'
 
 namespace Deformation.ToposThickening
 
-variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
+variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
@@ -157,16 +157,25 @@ An extension of `F` by `K` over the first thickening, read over the second thick
 `I₂` on a module restricted along `h^♯` is multiplication by `h^♯(b)`, which is the image of `b`
 under the induced map of defining ideals. -/
 theorem restrictedExtension_actionMap :
-    (extensionActionMap D.second (D.restrictedExtension E)).val =
+    (extensionActionMap D.second (D.restrictedExtension E)).1 =
       (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i)).flip.obj F)).map D.idealMap ≫
-        (extensionActionMap D.first E).val := by
+        (extensionActionMap D.first E).1 := by
   refine extensionActionMap_unique D.second (D.restrictedExtension E) _ ?_
   intro U b x
   let x' : E.Z.left.val.obj U := x
+  show E.f.val.app U
+      ((extensionActionMap D.first E).1.val.app U
+        (((((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i)).flip.obj F)).map
+            D.idealMap).val.app U
+          (((PresheafOfModules.sheafificationAdjunction
+            (R := Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i))
+            (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i)).obj)).unit.app
+            (PresheafOfModules.tensorObj D.second.I.val F.val)).app U
+            (b ⊗ₜ[(baseRing i).obj.obj U] E.g.val.app U x')))) = _
   refine Eq.trans (congrArg
-    (fun z => E.f.val.app U ((extensionActionMap D.first E).val.val.app U z))
+    (fun z => E.f.val.app U ((extensionActionMap D.first E).1.val.app U z))
     (tensorSheaf_map_unit_tmul (baseRing i) (H := F) D.idealMap U b (E.g.val.app U x'))) ?_
-  refine ((extensionActionMap D.first E).property U (D.idealMap.val.app U b) x').trans ?_
+  refine ((extensionActionMap D.first E).2 U (D.idealMap.val.app U b) x').trans ?_
   exact congrArg (fun r : (Stacks.SheafOfModules.Tensor.ringSheaf Y.O).obj.obj U => r • x')
     (D.inclOne_idealMap U b)
 

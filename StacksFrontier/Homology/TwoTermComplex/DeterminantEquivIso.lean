@@ -71,7 +71,7 @@ theorem isQuasiIso_of_equiv {X₁ X₀ Y₁ Y₀ : Type*} [AddCommGroup X₁] [M
       have := LinearMap.congr_fun h (e₁.symm v)
       simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply] at this
       rw [← this, map_zero]
-      exact v.property
+      exact v.2
   · constructor
     · intro u v huv
       induction u using Submodule.Quotient.induction_on with | H u => ?_
@@ -164,18 +164,18 @@ private theorem kernelDeterminantEquiv_val_of_equiv (e : K₁ ≃ₗ[R] L₁)
     (y : ProjectiveDeterminant.module (R := R) (M := L₁)) :
     ((kernelDeterminantEquiv e.toLinearMap e.surjective (x ⊗ₜ[R] y) :
       ProjectiveDeterminant.module (R := R) (M := K₁)) : ExteriorAlgebra R K₁) =
-      ExteriorAlgebra.algebraMapInv x.val •
-        ExteriorAlgebra.map e.symm.toLinearMap y.val := by
+      ExteriorAlgebra.algebraMapInv x.1 •
+        ExteriorAlgebra.map e.symm.toLinearMap y.1 := by
   have : Subsingleton (LinearMap.ker e.toLinearMap) := by
     rw [LinearEquiv.ker]
     infer_instance
   rw [kernelDeterminantEquiv_val, (ProjectiveDeterminant.determinantTensorDeterminantEquiv_of_exact
     (LinearMap.ker e.toLinearMap).subtype e.toLinearMap
     (LinearMap.ker e.toLinearMap).injective_subtype e.toLinearMap.exact_subtype_ker_map
-    e.surjective).property _ _ (ExteriorAlgebra.map e.symm.toLinearMap y.val)
+    e.surjective).property _ _ (ExteriorAlgebra.map e.symm.toLinearMap y.1)
     (by
       rw [determinantAnnihilatorEquiv_val, map_map_symm_apply]),
-    determinantAnnihilatorEquiv_val, exteriorAlgebra_eq_algebraMap_of_subsingleton x.val,
+    determinantAnnihilatorEquiv_val, exteriorAlgebra_eq_algebraMap_of_subsingleton x.1,
     AlgHom.commutes, ← Algebra.smul_def]
   simp
 
@@ -185,14 +185,14 @@ theorem coe_mapEquiv_symm_apply (e : K₁ ≃ₗ[R] L₁)
     (y : ProjectiveDeterminant.module (R := R) (M := L₁)) :
     (((ProjectiveDeterminant.mapEquiv e).symm y :
       ProjectiveDeterminant.module (R := R) (M := K₁)) : ExteriorAlgebra R K₁) =
-      ExteriorAlgebra.map e.symm.toLinearMap y.val := by
+      ExteriorAlgebra.map e.symm.toLinearMap y.1 := by
   have h : (ProjectiveDeterminant.mapEquiv e).symm y =
       ProjectiveDeterminant.map (fun p => (ProjectiveDeterminant.rankAtStalk_congr e p).symm)
         e.symm.toLinearMap y := by
     apply (ProjectiveDeterminant.mapEquiv e).injective
     rw [LinearEquiv.apply_symm_apply]
     apply Subtype.ext
-    exact (map_map_symm_apply e y.val).symm
+    exact (map_map_symm_apply e y.1).symm
   rw [h]
   rfl
 
@@ -218,24 +218,24 @@ theorem determinantEquivOfSurjectiveQuasiIso_eq_lineCongr (d : K₁ →ₗ[R] K�
     ha hqa).unique
   intro φ x y
   apply Subtype.ext
-  change ((kernelDeterminantEquiv e₀.toLinearMap e₀.surjective _ :
+  show ((kernelDeterminantEquiv e₀.toLinearMap e₀.surjective _ :
       ProjectiveDeterminant.module (R := R) (M := K₀)) : ExteriorAlgebra R K₀) =
     ((φ (kernelDeterminantEquiv e₁.toLinearMap e₁.surjective (x ⊗ₜ[R] y)) :
       ProjectiveDeterminant.module (R := R) (M := K₀)) : ExteriorAlgebra R K₀)
   have hkn : kernelDeterminantEquiv e₁.toLinearMap e₁.surjective (x ⊗ₜ[R] y) =
-      ExteriorAlgebra.algebraMapInv x.val • (ProjectiveDeterminant.mapEquiv e₁).symm y := by
+      ExteriorAlgebra.algebraMapInv x.1 • (ProjectiveDeterminant.mapEquiv e₁).symm y := by
     apply Subtype.ext
     rw [kernelDeterminantEquiv_val_of_equiv, Submodule.coe_smul, coe_mapEquiv_symm_apply]
   rw [kernelDeterminantEquiv_val_of_equiv, hkn, map_smul, Submodule.coe_smul]
   congr 1
-  · change ExteriorAlgebra.algebraMapInv (ExteriorAlgebra.map _ x.val) = _
-    induction x.val using ExteriorAlgebra.induction with
+  · show ExteriorAlgebra.algebraMapInv (ExteriorAlgebra.map _ x.1) = _
+    induction x.1 using ExteriorAlgebra.induction with
     | algebraMap r => simp
     | ι m => simp [ExteriorAlgebra.algebraMapInv]
     | mul a b ha hb => rw [map_mul, map_mul, ha, hb, map_mul]
     | add a b ha hb => rw [map_add, map_add, ha, hb, map_add]
-  · change ExteriorAlgebra.map e₀.symm.toLinearMap
-      (ExteriorAlgebra.map e₀.toLinearMap (φ ((ProjectiveDeterminant.mapEquiv e₁).symm y)).val) = _
+  · show ExteriorAlgebra.map e₀.symm.toLinearMap
+      (ExteriorAlgebra.map e₀.toLinearMap (φ ((ProjectiveDeterminant.mapEquiv e₁).symm y)).1) = _
     simpa using map_map_symm_apply e₀.symm _
 
 /-! ### The determinant equivalence as a named equivalence -/

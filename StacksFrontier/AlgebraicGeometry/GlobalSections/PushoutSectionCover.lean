@@ -147,7 +147,7 @@ lemma mono_pushoutSection_of_iSup_eq {ι : Type u} (VX : ι → X.Opens) (hVU : 
     simp only [RingHom.comp_assoc, H₁]
     ext x j
     simp [ψY, H₂, -CommRingCat.hom_comp, ← CategoryTheory.comp_apply, pushoutSection,
-      Scheme.Hom.appLE_map]
+      pushout.inr_desc, Scheme.Hom.appLE_map]
   · have H₁ : e.inv.hom.comp Algebra.TensorProduct.includeRight.toRingHom =
         (pushout.inl (C := CommRingCat) _ _).hom :=
       congr($((CommRingCat.isPushout_tensorProduct _ _ _).flip.inl_isoPushout_hom).hom)
@@ -158,7 +158,7 @@ lemma mono_pushoutSection_of_iSup_eq {ι : Type u} (VX : ι → X.Opens) (hVU : 
     simp only [RingHom.comp_assoc, H₁]
     ext x j
     simp [ψY, H₂, -CommRingCat.hom_comp, ← CategoryTheory.comp_apply, pushoutSection, ψ,
-      Scheme.Hom.appLE_map, Scheme.Hom.map_appLE]
+      pushout.inl_desc, Scheme.Hom.appLE_map, Scheme.Hom.map_appLE]
 
 /-- **Injectivity of the comparison map over an arbitrary open, with no compactness
 hypothesis.** When `Uₛ` and `Uₜ` are affine and `Γ(T, Uₜ)` is a flat, finitely presented
@@ -176,14 +176,14 @@ lemma mono_pushoutSection_of_isAffineOpen_base
       Module.FinitePresentation ↑Γ(S, US) ↑Γ(T, UT)) :
     Mono (pushoutSection H hUST hUSX hUY) := by
   refine mono_pushoutSection_of_iSup_eq H hUST hUSX hUY
-    (ι := { V : X.affineOpens // (V : X.Opens) ≤ UX }) (fun V ↦ (V.val : X.Opens)) ?_ ?_ hT hTfp
-  · refine le_antisymm (iSup_le fun V ↦ V.property) fun x hx ↦ ?_
+    (ι := { V : X.affineOpens // (V : X.Opens) ≤ UX }) (fun V ↦ (V.1 : X.Opens)) ?_ ?_ hT hTfp
+  · refine le_antisymm (iSup_le fun V ↦ V.2) fun x hx ↦ ?_
     obtain ⟨V, hVmem, hxV, hVU⟩ :=
       Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens (U := UX) (x := x) hx
     exact Opens.mem_iSup.mpr ⟨⟨⟨V, hVmem⟩, hVU⟩, hxV⟩
   · intro V
     have := isIso_pushoutSection_of_isAffineOpen H hUST
-      (show (V.val : X.Opens) ≤ _ from V.property.trans hUSX) rfl hUS hUT V.val.property
+      (show (V.1 : X.Opens) ≤ _ from V.2.trans hUSX) rfl hUS hUT V.1.2
     infer_instance
 
 /-- **Injectivity of the degree-zero base-change map on global functions, for an arbitrary

@@ -103,6 +103,7 @@ public noncomputable def inverseLimitDifference (G : Functor ℕᵒᵖ AddCommGr
   Pi.lift fun n : ℕ => Pi.π (fun n : ℕ => G.obj ⟨n⟩) n -
     Pi.π (fun n : ℕ => G.obj ⟨n⟩) (n + 1) ≫ G.map (homOfLE (Nat.le_succ n)).op
 
+attribute [local implicit_reducible] HomologicalComplex.single
 
 
 private local instance sections_preservesLimits (X : RingedSpace.{u, u}) (U : Opens X.carrier) :
@@ -222,7 +223,7 @@ private lemma preservesProduct_single_of_isBasis (X : RingedSpace.{u, u})
   have : PreservesLimitsOfShape (Discrete ℕ) E := preservesProducts_extend
   have : ∀ n, CochainComplex.IsKInjective ((E.obj ∘ J) n) := by
     intro n
-    change CochainComplex.IsKInjective (I n).cochainComplex
+    show CochainComplex.IsKInjective (I n).cochainComplex
     exact CochainComplex.isKInjective_of_injective _ 0
   have : PreservesLimit (Discrete.functor (E.obj ∘ J)) DerivedCategory.Q :=
     preservesProduct_Q_of_isKInjective _
@@ -233,7 +234,7 @@ private lemma preservesProduct_single_of_isBasis (X : RingedSpace.{u, u})
   have : IsIso (T.map (productResolutionMap M I)) := by
     have : QuasiIso (productResolutionMap M I) :=
       (productInjectiveResolutionOfBasis X M I B hB hcoh).quasiIso
-    change IsIso (DerivedCategory.Q.map
+    show IsIso (DerivedCategory.Q.map
       (HomologicalComplex.extendMap (productResolutionMap M I) ComplexShape.embeddingUpNat))
     infer_instance
   have hη : productResolutionMap M I =
@@ -250,7 +251,7 @@ private lemma preservesProduct_single_of_isBasis (X : RingedSpace.{u, u})
     exact IsIso.of_isIso_comp_left (T.map (piComparison (CochainComplex.single₀ A) M)) _
   have : ∀ n, IsIso (T.map (I n).ι) := by
     intro n
-    change IsIso (DerivedCategory.Q.map
+    show IsIso (DerivedCategory.Q.map
       (HomologicalComplex.extendMap (I n).ι ComplexShape.embeddingUpNat))
     infer_instance
   have : IsIso (piComparison T S) := by
@@ -280,7 +281,7 @@ private lemma epi_sections_inverseLimitSequence_g (X : RingedSpace.{u, u})
   have : Epi (G.map (inverseLimitSequence F).g ≫
       piComparison G (fun n : ℕ => F.obj ⟨n⟩)) := by
     rw [map_inverseLimitSequence_g]
-    change Epi (piComparison G _ ≫ inverseLimitDifference (sectionsSystem X F U))
+    show Epi (piComparison G _ ≫ inverseLimitDifference (sectionsSystem X F U))
     infer_instance
   exact (epi_comp_iff_of_isIso _
     (piComparison G (fun n : ℕ => F.obj ⟨n⟩))).mp inferInstance
@@ -334,7 +335,7 @@ private lemma exists_distTriang_single_limit_aux (X : RingedSpace.{u, u})
         G.map (limit.π F ⟨n⟩) := by
     intro n
     have hπ : Sf ≫ Pi.π M n = limit.π F ⟨n⟩ :=
-      Pi.lift_comp_π (fun k : ℕ => limit.π F ⟨k⟩) n
+      Pi.lift_π (fun k : ℕ => limit.π F ⟨k⟩) n
     rw [Category.assoc, piComparison_comp_π, ← G.map_comp, hπ]
   refine ⟨G.map S.f ≫ e.hom, hleg, e.inv ≫ hS.singleδ, ?_⟩
   apply isomorphic_distinguished _ hS.singleTriangle_distinguished

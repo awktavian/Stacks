@@ -86,10 +86,9 @@ theorem sigma_restrict_eq (H : (Over Z)ᵒᵖ ⥤ Type w) {V W : C} {φ : W ⟶ 
 `k`; the restriction along `h : g₁ ⟶ g₂` composes `k` with `h` and restricts the section. -/
 def extendAlong (H : (Over Z)ᵒᵖ ⥤ Type (max v w)) : (Over U)ᵒᵖ ⥤ Type (max v w) where
   obj g := {p : Σ k : g.unop.left ⟶ Z, H.obj (op (Over.mk k)) // p.1 ≫ j = g.unop.hom}
-  map {g₁ g₂} h := ↾fun p => ⟨⟨h.unop.left ≫ p.val.1,
-      H.map (Over.homMk h.unop.left rfl : Over.mk (h.unop.left ≫ p.val.1) ⟶
-        Over.mk p.val.1).op p.val.2⟩,
-    by rw [Category.assoc, p.property, Over.w h.unop]⟩
+  map {g₁ g₂} h := ↾fun p => ⟨⟨h.unop.left ≫ p.1.1,
+      H.map (Over.homMk h.unop.left rfl : Over.mk (h.unop.left ≫ p.1.1) ⟶ Over.mk p.1.1).op p.1.2⟩,
+    by rw [Category.assoc, p.2, Over.w h.unop]⟩
   map_id g := by
     ext ⟨⟨k, t⟩, hk⟩ : 3
     refine Subtype.ext ?_
@@ -118,45 +117,45 @@ theorem extendAlong_obj (H : (Over Z)ᵒᵖ ⥤ Type (max v w)) (g : (Over U)ᵒ
 /-- The restriction maps of `AlgebraicGeometry.Stack.extendAlong`, on the underlying pairs. -/
 theorem extendAlong_map_coe (H : (Over Z)ᵒᵖ ⥤ Type (max v w)) {g₁ g₂ : (Over U)ᵒᵖ} (h : g₁ ⟶ g₂)
     (p : (extendAlong j H).obj g₁) :
-    ((extendAlong j H).map h p).val = ⟨h.unop.left ≫ p.val.1,
-      H.map (Over.homMk h.unop.left rfl : Over.mk (h.unop.left ≫ p.val.1) ⟶ Over.mk p.val.1).op
-        p.val.2⟩ :=
+    ((extendAlong j H).map h p).1 = ⟨h.unop.left ≫ p.1.1,
+      H.map (Over.homMk h.unop.left rfl : Over.mk (h.unop.left ≫ p.1.1) ⟶ Over.mk p.1.1).op
+        p.1.2⟩ :=
   rfl
 
 /-- The extension along `j` of a morphism of presheaves on the slice over `Z`. -/
 def extendAlongMap {H H' : (Over Z)ᵒᵖ ⥤ Type (max v w)} (α : H ⟶ H') :
     extendAlong j H ⟶ extendAlong j H' where
-  app g := ↾fun p => ⟨⟨p.val.1, α.app _ p.val.2⟩, p.property⟩
+  app g := ↾fun p => ⟨⟨p.1.1, α.app _ p.1.2⟩, p.2⟩
   naturality {g₁ g₂} h := by
     ext p : 3
-    exact Subtype.ext <| congrArg (Sigma.mk (h.unop.left ≫ p.val.1))
-      (NatTrans.naturality_apply α _ p.val.2)
+    exact Subtype.ext <| congrArg (Sigma.mk (h.unop.left ≫ p.1.1))
+      (NatTrans.naturality_apply α _ p.1.2)
 
 /-- `AlgebraicGeometry.Stack.extendAlongMap` applies `α` to the section and keeps the
 factorization. -/
 theorem extendAlongMap_app_coe {H H' : (Over Z)ᵒᵖ ⥤ Type (max v w)} (α : H ⟶ H')
     (g : (Over U)ᵒᵖ) (p : (extendAlong j H).obj g) :
-    ((extendAlongMap j α).app g p).val = ⟨p.val.1, α.app _ p.val.2⟩ :=
+    ((extendAlongMap j α).app g p).1 = ⟨p.1.1, α.app _ p.1.2⟩ :=
   rfl
 
 /-- The extension along `j` of an isomorphism of presheaves on the slice over `Z`. -/
 def extendAlongIso {H H' : (Over Z)ᵒᵖ ⥤ Type (max v w)} (α : H ≅ H') :
     extendAlong j H ≅ extendAlong j H' :=
   NatIso.ofComponents (fun _ => Equiv.toIso
-    { toFun := fun p => ⟨⟨p.val.1, α.hom.app _ p.val.2⟩, p.property⟩
-      invFun := fun p => ⟨⟨p.val.1, α.inv.app _ p.val.2⟩, p.property⟩
+    { toFun := fun p => ⟨⟨p.1.1, α.hom.app _ p.1.2⟩, p.2⟩
+      invFun := fun p => ⟨⟨p.1.1, α.inv.app _ p.1.2⟩, p.2⟩
       left_inv := fun p => Subtype.ext (Sigma.ext rfl
-        (heq_of_eq (α.hom_inv_id_app_apply (op (Over.mk p.val.1)) p.val.2)))
+        (heq_of_eq (α.hom_inv_id_app_apply (op (Over.mk p.1.1)) p.1.2)))
       right_inv := fun p => Subtype.ext (Sigma.ext rfl
-        (heq_of_eq (α.inv_hom_id_app_apply (op (Over.mk p.val.1)) p.val.2))) })
+        (heq_of_eq (α.inv_hom_id_app_apply (op (Over.mk p.1.1)) p.1.2))) })
     (fun h => (extendAlongMap j α.hom).naturality h)
 
 /-- Extension along `j` commutes with universe lifts. -/
 def extendAlongULift (H : (Over Z)ᵒᵖ ⥤ Type (max v w)) :
     extendAlong.{v, max w w'} j (H ⋙ uliftFunctor.{w'}) ≅ extendAlong j H ⋙ uliftFunctor.{w'} :=
   NatIso.ofComponents (fun _ => Equiv.toIso
-    { toFun := fun p => ⟨⟨⟨p.val.1, p.val.2.down⟩, p.property⟩⟩
-      invFun := fun p => ⟨⟨p.down.val.1, ⟨p.down.val.2⟩⟩, p.down.property⟩
+    { toFun := fun p => ⟨⟨⟨p.1.1, p.1.2.down⟩, p.2⟩⟩
+      invFun := fun p => ⟨⟨p.down.1.1, ⟨p.down.1.2⟩⟩, p.down.2⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl })
     (fun _ => rfl)
@@ -179,7 +178,7 @@ def extendAlongRestrictIso [Mono j] (F : (Over U)ᵒᵖ ⥤ Type (max v w))
     (hF : ∀ g : Over U, Nonempty (F.obj (op g)) → ∃ k : g.left ⟶ Z, k ≫ j = g.hom) :
     extendAlong j ((Over.map j).op ⋙ F) ≅ F := by
   let φ : ∀ g : (Over U)ᵒᵖ, (extendAlong j ((Over.map j).op ⋙ F)).obj g → F.obj g :=
-    fun g p => F.map (factorHom j p.property).op p.val.2
+    fun g p => F.map (factorHom j p.2).op p.1.2
   have hinj : ∀ g, Function.Injective (φ g) := by
     rintro g ⟨⟨k, t⟩, hk⟩ ⟨⟨k', t'⟩, hk'⟩ h
     obtain rfl : k = k' := (cancel_mono j).1 (hk.trans hk'.symm)
@@ -210,7 +209,7 @@ same thing as `k` with a section over it. -/
 def presheafExtendAlongIso (G : (Over Z)ᵒᵖ ⥤ Type v) :
     OverShriek.presheaf (extendAlong.{v, v} j G) ≅ OverShriek.presheaf G :=
   NatIso.ofComponents (fun V => Equiv.toIso
-    { toFun := fun p => p.2.val
+    { toFun := fun p => p.2.1
       invFun := fun p => ⟨p.1 ≫ j, ⟨p, rfl⟩⟩
       left_inv := by
         rintro ⟨φ, ⟨p, hp⟩⟩
@@ -224,12 +223,6 @@ def presheafExtendAlongIso (G : (Over Z)ᵒᵖ ⥤ Type v) :
     (fun _ => rfl)
 
 end Extend
-
-/-- Pullbacks of presheaves of sets (instance search times out without this shortcut). -/
-local instance (priority := high) hasLimit_cospan_presheaf_IsomPresheafSliceAlgebraic
-    {C : Type*} [Category C] {X Y Z : Cᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
 
 /-! ### Algebraic presheaves on the slice -/
 
@@ -350,8 +343,8 @@ theorem isomPresheaf_algebraic_of_isAlgebraicOverSlice {U : BigFppfOver B S hS}
       (letI : 𝒳.val.p.IsFibered := 𝒳.isFiberedInGroupoids.isFibered
        𝒳.val.p.isomPresheaf x y) ⋙ uliftFunctor.{u, v}) :
     letI : 𝒳.val.p.IsFibered := 𝒳.isFiberedInGroupoids.isFibered
-    ∃ F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u,
-      IsAlgebraicSpace B U.left.obj U.left.property F ∧
+    ∃ F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u,
+      IsAlgebraicSpace B U.left.1 U.left.2 F ∧
         Nonempty (F ⋙ uliftFunctor.{v, u} ≅
           ((Over.iteratedSliceBackward U).op ⋙ 𝒳.val.p.isomPresheaf x y) ⋙
             uliftFunctor.{u, v}) := by

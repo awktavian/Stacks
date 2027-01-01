@@ -126,12 +126,12 @@ evaluation ideal of Stacks 0845 of the zero section is the zero ideal on every c
 defining ideal of the whole of `X` as a closed subspace of itself is the zero ideal too, so the
 maximality half of Stacks 0846 puts `X` inside the zero scheme. -/
 theorem zeroSchemeSubfunctor_zero (X : AlgebraicSpaces B S hS)
-    (L : Modules.{u, u} B S hS X.obj X.property) :
+    (L : Modules.{u, u} B S hS X.1 X.2) :
     zeroSchemeSubfunctor B S hS X L 0 = ⊤ := by
   refine le_antisymm le_top ?_
-  have hret : (ObjectProperty.homMk (inv (⊤ : Subfunctor X.obj).ι) :
-      X ⟶ (⟨(⊤ : Subfunctor X.obj).toFunctor, (isClosedSubspace_top B S hS X).1⟩ :
-        AlgebraicSpaces B S hS)) ≫ ObjectProperty.homMk (⊤ : Subfunctor X.obj).ι = 𝟙 X :=
+  have hret : (ObjectProperty.homMk (inv (⊤ : Subfunctor X.1).ι) :
+      X ⟶ (⟨(⊤ : Subfunctor X.1).toFunctor, (isClosedSubspace_top B S hS X).1⟩ :
+        AlgebraicSpaces B S hS)) ≫ ObjectProperty.homMk (⊤ : Subfunctor X.1).ι = 𝟙 X :=
     ObjectProperty.hom_ext _ (IsIso.inv_hom_id _)
   refine le_zeroSchemeSubfunctor B S hS X L 0 ⟨⊤, isClosedSubspace_top B S hS X⟩ fun U hU => ?_
   rw [definingIdealAt_eq_bot_of_retraction B S hS X ⟨⊤, isClosedSubspace_top B S hS X⟩ _ hret
@@ -157,12 +157,12 @@ variable (D : BaseSpaceDimensionSituation.{u})
 `Z ⊆ E`. -/
 theorem closedSubspaceRestrictSection_ne_zero_of_not_le (hL : IsInvertibleSheaf D p hp L)
     (Z : ClosedSubspaces D.site D.base D.base_mem X)
-    (hZE : ¬ Z.val ≤ (vanishingLocus D p hp L s).val) :
+    (hZE : ¬ Z.1 ≤ (vanishingLocus D p hp L s).1) :
     closedSubspaceRestrictSection D p hp L s Z ≠ 0 := by
   intro h0
   refine hZE ?_
-  have htop : (vanishingLocus D p hp L s).val.preimage Z.val.ι = ⊤ := by
-    have h : (vanishingLocus D p hp L s).val.preimage Z.val.ι =
+  have htop : (vanishingLocus D p hp L s).1.preimage Z.1.ι = ⊤ := by
+    have h : (vanishingLocus D p hp L s).1.preimage Z.1.ι =
         zeroSchemeSubfunctor D.site D.base D.base_mem
           (closedSubspaceToSpace D.site D.base D.base_mem ⟨X, hp.1⟩ Z)
           (closedSubspaceRestrictSheaf D p hp L Z)
@@ -172,7 +172,7 @@ theorem closedSubspaceRestrictSection_ne_zero_of_not_le (hL : IsInvertibleSheaf 
     exact zeroSchemeSubfunctor_zero D.site D.base D.base_mem
       (closedSubspaceToSpace D.site D.base D.base_mem ⟨X, hp.1⟩ Z)
       (closedSubspaceRestrictSheaf D p hp L Z)
-  have hrange := (Subfunctor.preimage_eq_top_iff (vanishingLocus D p hp L s).val Z.val.ι).1 htop
+  have hrange := (Subfunctor.preimage_eq_top_iff (vanishingLocus D p hp L s).1 Z.1.ι).1 htop
   rwa [Subfunctor.range_ι] at hrange
 
 /-- **Clause (1)(a) of Stacks 0ER1 is an effective Cartier divisor.**  For an integral closed
@@ -189,7 +189,7 @@ into the effective Cartier property, through
 theorem isEffectiveCartierDivisor_interOnClosedSubspace_of_not_le
     (hL : IsInvertibleSheaf D p hp L)
     (W : IntegralClosedSubspace D.site D.base D.base_mem X)
-    (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).val) :
+    (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).1) :
     IsEffectiveCartierDivisor D.site D.base D.base_mem
       (closedSubspaceToSpace D.site D.base D.base_mem ⟨X, hp.1⟩
         ⟨W.subspace, W.isClosedSubspace⟩)
@@ -245,7 +245,7 @@ The two readings of the resulting closed subspace are matched by
 theorem isEffectiveCartierDivisor_interOnClosedSubspace_preimage
     (hflat : IsFlat D.site D.base D.base_mem f.hom) (hL : IsInvertibleSheaf D p hp L)
     (W : IntegralClosedSubspace D.site D.base D.base_mem X)
-    (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).val) :
+    (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).1) :
     IsEffectiveCartierDivisor D.site D.base D.base_mem
       (closedSubspaceToSpace D.site D.base D.base_mem ⟨X', hp'.1⟩
         ⟨W.subspace.preimage f.hom,
@@ -278,17 +278,17 @@ theorem isEffectiveCartierDivisor_interOnClosedSubspace_preimage
         isClosedSubspace_preimage D.site D.base D.base_mem f.hom W.subspace hp.1 hp'.1
           W.isClosedSubspace⟩ = _ from Subtype.ext ?_) ▸ hpull
   have hE' : (vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp' f L)
-      (pullbackGlobalSection D p hp p' hp' f L s)).val =
-      (vanishingLocus D p hp L s).val.preimage f.hom :=
+      (pullbackGlobalSection D p hp p' hp' f L s)).1 =
+      (vanishingLocus D p hp L s).1.preimage f.hom :=
     congrArg Subtype.val (pullbackDivisor_eq_vanishingLocus D p hp p' hp' f L s hL).symm
   rw [show (interOnClosedSubspace D p' hp' (pullbackSheaf D p hp p' hp' f L)
         (pullbackGlobalSection D p hp p' hp' f L s)
         ⟨W.subspace.preimage f.hom, isClosedSubspace_preimage D.site D.base D.base_mem f.hom
-          W.subspace hp.1 hp'.1 W.isClosedSubspace⟩).val =
+          W.subspace hp.1 hp'.1 W.isClosedSubspace⟩).1 =
       (vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp' f L)
-        (pullbackGlobalSection D p hp p' hp' f L s)).val.preimage
+        (pullbackGlobalSection D p hp p' hp' f L s)).1.preimage
           (W.subspace.preimage f.hom).ι from rfl, hE']
-  exact (preimage_preimage_of_comm hsq.w (vanishingLocus D p hp L s).val).symm
+  exact (preimage_preimage_of_comm hsq.w (vanishingLocus D p hp L s).1).symm
 
 /-! ### The intersection additivity on `X'`, proved -/
 
@@ -316,26 +316,26 @@ theorem cycleCoeffOfClosedSubspace_gysinPreimageIntersection_eq_finsum
     (chern' : FirstChernComponentCycleRule D p' (k + (r : ℤ)))
     (W : IntegralClosedSubspace D.site D.base D.base_mem X)
     (hW : deltaDimension D p W = k + 1)
-    (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).val)
+    (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).1)
     (T' : IntegralClosedSubspace D.site D.base D.base_mem
-      (pullbackSectionVanishingLocus D p hp p' hp' f L s).val.toFunctor) :
+      (pullbackSectionVanishingLocus D p hp p' hp' f L s).1.toFunctor) :
     cycleCoeffOfClosedSubspace D
-        ((pullbackSectionVanishingLocus D p hp p' hp' f L s).val.ι ≫ p')
+        ((pullbackSectionVanishingLocus D p hp p' hp' f L s).1.ι ≫ p')
         (isGood_vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp' f L)
           (pullbackGlobalSection D p hp p' hp' f L s))
         (gysinPreimageIntersectionSubspace D p hp p' hp' f.hom
           (pullbackSectionVanishingLocus D p hp p' hp' f L s)
           (isGood_vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp' f L)
-            (pullbackGlobalSection D p hp p' hp' f L s)) W).val
+            (pullbackGlobalSection D p hp p' hp' f L s)) W).1
         (gysinPreimageIntersectionSubspace D p hp p' hp' f.hom
           (pullbackSectionVanishingLocus D p hp p' hp' f L s)
           (isGood_vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp' f L)
-            (pullbackGlobalSection D p hp p' hp' f L s)) W).property (k + (r : ℤ))
+            (pullbackGlobalSection D p hp p' hp' f L s)) W).2 (k + (r : ℤ))
         (canonicalGeometricPoint D.site D.base D.base_mem
           (gysinPreimageIntersectionSubspace D p hp p' hp' f.hom
             (pullbackSectionVanishingLocus D p hp p' hp' f L s)
             (isGood_vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp' f L)
-              (pullbackGlobalSection D p hp p' hp' f L s)) W).val.toFunctor) T' =
+              (pullbackGlobalSection D p hp p' hp' f L s)) W).1.toFunctor) T' =
       ∑ᶠ W' : IntegralClosedSubspace D.site D.base D.base_mem X',
         flatPullbackMult D p' hp' p hp f.hom hfbase r hflat hr W W' *
           (gysinComponentCycle D p' (pullbackSectionVanishingLocus D p hp p' hp' f L s)
@@ -344,7 +344,7 @@ theorem cycleCoeffOfClosedSubspace_gysinPreimageIntersection_eq_finsum
             (canonicalGysinComponentRule D p' hp'
               (pullbackSectionVanishingLocus D p hp p' hp' f L s)
               (isGood_vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp' f L)
-                (pullbackGlobalSection D p hp p' hp' f L s)) (k + (r : ℤ)) chern') W').val T' := by
+                (pullbackGlobalSection D p hp p' hp' f L s)) (k + (r : ℤ)) chern') W').1 T' := by
   have hcl : IsClosedSubspace D.site D.base D.base_mem (W.subspace.preimage f.hom) :=
     isClosedSubspace_preimage D.site D.base D.base_mem f.hom W.subspace hp.1 hp'.1
       W.isClosedSubspace
@@ -356,15 +356,15 @@ theorem cycleCoeffOfClosedSubspace_gysinPreimageIntersection_eq_finsum
       hflat hr W
   have hmult : ∀ W' : IntegralClosedSubspace D.site D.base D.base_mem X',
       (closedSubspaceCycle D p' hp' (W.subspace.preimage f.hom) hcl (k + (r : ℤ) + 1)
-          hZdim).val W' =
+          hZdim).1 W' =
         flatPullbackMult D p' hp' p hp f.hom hfbase r hflat hr W W' := by
     intro W'
     rw [closedSubspaceCycle_coe]
-    change cycleCoeffOfClosedSubspace D p' hp' (W.subspace.preimage f.hom) hcl (k + (r : ℤ) + 1)
+    show cycleCoeffOfClosedSubspace D p' hp' (W.subspace.preimage f.hom) hcl (k + (r : ℤ) + 1)
         (canonicalGeometricPoint D.site D.base D.base_mem
           (W.subspace.preimage f.hom).toFunctor) W' =
       (closedSubspaceCycle D p' hp' (W.subspace.preimage f.hom) _
-        (deltaDimension D p W + (r : ℤ)) _).val W'
+        (deltaDimension D p W + (r : ℤ)) _).1 W'
     rw [closedSubspaceCycle_coe, hdeg]
   exact (cycleCoeffOfClosedSubspace_interOnVanishingLocus_eq_finsum D p' hp'
     (pullbackSheaf D p hp p' hp' f L) (pullbackGlobalSection D p hp p' hp' f L s)
@@ -413,14 +413,14 @@ theorem gysinCycleMap_flatPullbackMap_eq_of_chernComparison
     (chern : FirstChernComponentCycleRule D p k)
     (chern' : FirstChernComponentCycleRule D p' (k + (r : ℤ)))
     (hkr : k + 1 + (r : ℤ) = k + (r : ℤ) + 1)
-    {g : (pullbackSectionVanishingLocus D p hp p' hp' f L s).val.toFunctor ⟶
-      (vanishingLocus D p hp L s).val.toFunctor}
-    (hsq : IsPullback g (pullbackSectionVanishingLocus D p hp p' hp' f L s).val.ι
-      (vanishingLocus D p hp L s).val.ι f.hom)
+    {g : (pullbackSectionVanishingLocus D p hp p' hp' f L s).1.toFunctor ⟶
+      (vanishingLocus D p hp L s).1.toFunctor}
+    (hsq : IsPullback g (pullbackSectionVanishingLocus D p hp p' hp' f L s).1.ι
+      (vanishingLocus D p hp L s).1.ι f.hom)
     (hchern : ∀ (W : IntegralClosedSubspace D.site D.base D.base_mem X),
-      deltaDimension D p W = k + 1 → W.subspace ≤ (vanishingLocus D p hp L s).val →
+      deltaDimension D p W = k + 1 → W.subspace ≤ (vanishingLocus D p hp L s).1 →
       ∀ T' : IntegralClosedSubspace D.site D.base D.base_mem
-        (pullbackSectionVanishingLocus D p hp p' hp' f L s).val.toFunctor,
+        (pullbackSectionVanishingLocus D p hp p' hp' f L s).1.toFunctor,
         (∑ᶠ W' : IntegralClosedSubspace D.site D.base D.base_mem X',
             flatPullbackMult D p' hp' p hp f.hom hfbase r hflat hr W W' *
               (gysinComponentCycle D p' (pullbackSectionVanishingLocus D p hp p' hp' f L s)
@@ -430,18 +430,18 @@ theorem gysinCycleMap_flatPullbackMap_eq_of_chernComparison
                   (pullbackSectionVanishingLocus D p hp p' hp' f L s)
                   (isGood_vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp' f L)
                     (pullbackGlobalSection D p hp p' hp' f L s)) (k + (r : ℤ)) chern')
-                W').val T') =
+                W').1 T') =
           ∑ᶠ T : IntegralClosedSubspace D.site D.base D.base_mem
-              (vanishingLocus D p hp L s).val.toFunctor,
+              (vanishingLocus D p hp L s).1.toFunctor,
             (gysinComponentCycle D p (vanishingLocus D p hp L s)
                 (isGood_vanishingLocus D p hp L s) k
                 (canonicalGysinComponentRule D p hp (vanishingLocus D p hp L s)
-                  (isGood_vanishingLocus D p hp L s) k chern) W).val T *
+                  (isGood_vanishingLocus D p hp L s) k chern) W).1 T *
               flatPullbackMult D
-                ((pullbackSectionVanishingLocus D p hp p' hp' f L s).val.ι ≫ p')
+                ((pullbackSectionVanishingLocus D p hp p' hp' f L s).1.ι ≫ p')
                 (isGood_vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp' f L)
                   (pullbackGlobalSection D p hp p' hp' f L s))
-                ((vanishingLocus D p hp L s).val.ι ≫ p) (isGood_vanishingLocus D p hp L s) g
+                ((vanishingLocus D p hp L s).1.ι ≫ p) (isGood_vanishingLocus D p hp L s) g
                 (comp_structure_of_isPullback D p p' hfbase hsq) r
                 (isFlat_gysinBaseChange D p hp p' hp' hsq hflat)
                 (hasRelativeDimension_gysinBaseChange D p hp p' hp'
@@ -456,10 +456,10 @@ theorem gysinCycleMap_flatPullbackMap_eq_of_chernComparison
             (pullbackGlobalSection D p hp p' hp' f L s)) (k + (r : ℤ)) chern')
         (flatPullbackMap D p' hp' p hp f.hom hfbase r hflat hr (k + 1) (k + (r : ℤ) + 1)
           hkr α) =
-      flatPullbackMap D ((pullbackSectionVanishingLocus D p hp p' hp' f L s).val.ι ≫ p')
+      flatPullbackMap D ((pullbackSectionVanishingLocus D p hp p' hp' f L s).1.ι ≫ p')
         (isGood_vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp' f L)
           (pullbackGlobalSection D p hp p' hp' f L s))
-        ((vanishingLocus D p hp L s).val.ι ≫ p) (isGood_vanishingLocus D p hp L s) g
+        ((vanishingLocus D p hp L s).1.ι ≫ p) (isGood_vanishingLocus D p hp L s) g
         (comp_structure_of_isPullback D p p' hfbase hsq) r
         (isFlat_gysinBaseChange D p hp p' hp' hsq hflat)
         (hasRelativeDimension_gysinBaseChange D p hp p' hp'

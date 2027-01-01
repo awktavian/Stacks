@@ -117,14 +117,14 @@ structure morphisms, this is the chosen pullback of `x` along the morphism
 `Spec C ⟶ Spec A` of the site that `φ` determines. -/
 public def restrictAlong : Y :=
   ((Functor.chosenPullbacks p).obj
-    (algebraOverMapOfRingHom φ B S hS toS toSC hA hC hφ) ⟨x, hx⟩).val
+    (algebraOverMapOfRingHom φ B S hS toS toSC hA hC hφ) ⟨x, hx⟩).1
 
 /-- The restriction lies over `Spec C`. -/
 public theorem restrictAlong_obj :
     p.obj (restrictAlong φ B S hS toS toSC hA hC hφ p x hx) =
       algebraOver C B S hS toSC hC :=
   ((Functor.chosenPullbacks p).obj
-    (algebraOverMapOfRingHom φ B S hS toS toSC hA hC hφ) ⟨x, hx⟩).property
+    (algebraOverMapOfRingHom φ B S hS toS toSC hA hC hφ) ⟨x, hx⟩).2
 
 /-- The structure arrow of the restriction: the chosen cartesian lift of `Spec φ` at `x`. -/
 public def restrictAlongArrow : restrictAlong φ B S hS toS toSC hA hC hφ p x hx ⟶ x :=
@@ -163,7 +163,7 @@ public theorem schemeMap_restrictAlongArrow {Z W : Over S}
 public theorem restrictAlong_objS :
     (p ⋙ Over.post B.inclusion).obj
         (restrictAlong φ B S hS toS toSC hA hC hφ p x hx) = Over.mk toSC := by
-  change (Over.post B.inclusion).obj
+  show (Over.post B.inclusion).obj
     (p.obj (restrictAlong φ B S hS toS toSC hA hC hφ p x hx)) = _
   rw [restrictAlong_obj φ B S hS toS toSC hA hC hφ p x hx]
   rfl
@@ -218,7 +218,7 @@ example {Λ : Type u} [CommRing Λ] {A C : Type u} [CommRing A] [CommRing C]
     rw [← Category.assoc, ← Spec.map_comp, hψ]
   have hxS : (p ⋙ Over.post B.inclusion).obj x =
       Over.mk (Spec.map (CommRingCat.ofHom (algebraMap Λ A)) ≫ iΛ) := by
-    change (Over.post B.inclusion).obj (p.obj x) = _
+    show (Over.post B.inclusion).obj (p.obj x) = _
     rw [hx]
     rfl
   exact ⟨_, _, hxS, _, schemeMap_restrictAlongArrow_mk ψ.toRingHom B S hS _ _ hA hC hφ p x hx hxS⟩
@@ -278,19 +278,19 @@ This is the first half of the unpacking that the direction `(1) ⇒ (2)` of
 [Stacks, Tag 07YM] performs on the lift that hypothesis (i) supplies: having obtained from
 condition (iii) an inhabitant of the fibre, what the rest of the argument consumes is the
 pair of an object of the total category and a proof that it lies over `Spec A'`. -/
-public theorem lift_obj : p.obj w.val.right = W :=
-  congrArg Comma.right w.property
+public theorem lift_obj : p.obj w.1.right = W :=
+  congrArg Comma.right w.2
 
 /-- **The structure arrow of a lift lies over the thickening.** The second half of the
 unpacking: the arrow `x ⟶ x'` carried by an inhabitant of the category of lifts lies over the
 arrow `ν` of the site, which is what every statement about its underlying morphism of schemes
 needs. -/
-public instance isHomLift_lift_hom : p.IsHomLift ν w.val.hom := by
-  refine IsHomLift.of_fac' p ν w.val.hom hx (lift_obj B S hS p hx ν w) ?_
-  have hhom : p.map w.val.hom ≫ eqToHom (lift_obj B S hS p hx ν w) = eqToHom hx ≫ ν :=
-    under_hom_comp_eqToHom w.property
-  calc p.map w.val.hom
-      = (p.map w.val.hom ≫ eqToHom (lift_obj B S hS p hx ν w)) ≫
+public instance isHomLift_lift_hom : p.IsHomLift ν w.1.hom := by
+  refine IsHomLift.of_fac' p ν w.1.hom hx (lift_obj B S hS p hx ν w) ?_
+  have hhom : p.map w.1.hom ≫ eqToHom (lift_obj B S hS p hx ν w) = eqToHom hx ≫ ν :=
+    under_hom_comp_eqToHom w.2
+  calc p.map w.1.hom
+      = (p.map w.1.hom ≫ eqToHom (lift_obj B S hS p hx ν w)) ≫
           eqToHom (lift_obj B S hS p hx ν w).symm := by simp
     _ = (eqToHom hx ≫ ν) ≫ eqToHom (lift_obj B S hS p hx ν w).symm :=
         congrArg (fun t => t ≫ eqToHom (lift_obj B S hS p hx ν w).symm) hhom
@@ -301,12 +301,12 @@ the thickening it lies over. Stated with the two identifications of the bases as
 that it can be used at whichever presentation over `S` the consumer carries. -/
 public theorem schemeMap_lift_hom {Z W' : Over S}
     (hz : (p ⋙ Over.post B.inclusion).obj x = Z)
-    (hw : (p ⋙ Over.post B.inclusion).obj w.val.right = W')
+    (hw : (p ⋙ Over.post B.inclusion).obj w.1.right = W')
     (eZ : Z.left = (BigFppfOver.toScheme B S hS).obj U)
     (eW : (BigFppfOver.toScheme B S hS).obj W = W'.left) :
-    schemeMap (p ⋙ Over.post B.inclusion) hz hw w.val.hom =
+    schemeMap (p ⋙ Over.post B.inclusion) hz hw w.1.hom =
       eqToHom eZ ≫ (BigFppfOver.toScheme B S hS).map ν ≫ eqToHom eW :=
-  schemeMap_eq_of_isHomLift B S hS p ν w.val.hom hz hw eZ eW
+  schemeMap_eq_of_isHomLift B S hS p ν w.1.hom hz hw eZ eW
 
 end Unpack
 

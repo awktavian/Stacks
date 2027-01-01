@@ -85,13 +85,13 @@ private theorem module_isTorsionFree_iff_associatedPrimes_eq_bot
 /-- A point of the support of a quasi-coherent module which lies in an affine open `U` forces the
 module of sections over `U` to be nonzero. -/
 private theorem nontrivial_sections_of_mem_supp {X : Scheme.{u}} (F : X.Modules)
-    [F.IsQuasicoherent] (U : X.affineOpens) (x : X) (hx : x ∈ U.val)
+    [F.IsQuasicoherent] (U : X.affineOpens) (x : X) (hx : x ∈ U.1)
     (hxs : x ∈ SheafOfModules.supp F) :
-    Nontrivial Γ(F, U.val) := by
+    Nontrivial Γ(F, U.1) := by
   have hp := (AlgebraicGeometry.Scheme.Modules.mem_support_sections_iff_mem_supp F U x hx).mpr hxs
   rw [Module.mem_support_iff] at hp
   by_contra hM
-  have : Subsingleton Γ(F, U.val) := not_nontrivial_iff_subsingleton.mp hM
+  have : Subsingleton Γ(F, U.1) := not_nontrivial_iff_subsingleton.mp hM
   exact not_nontrivial_iff_subsingleton.mpr inferInstance hp
 
 private theorem genericPoint_mem_of_nonempty {X : Scheme.{u}} [IsIntegral X] (U : X.Opens)
@@ -176,11 +176,11 @@ private theorem eq_bot_of_mem_associatedPrimes_sections {X : Scheme.{u}}
   let p' : PrimeSpectrum Γ(X, U) := ⟨p, (AssociatedPrimes.mem_iff.mp hp).isPrime⟩
   let y : U := hU.isoSpec.inv p'
   have hyPrime : hU.primeIdealOf y = p' := by
-    change (hU.isoSpec.inv ≫ hU.isoSpec.hom) p' = p'
+    show (hU.isoSpec.inv ≫ hU.isoSpec.hom) p' = p'
     rw [hU.isoSpec.inv_hom_id]
     rfl
-  have hyAssoc : y.val ∈ Stacks.Divisors.associatedPoints F :=
-    (mem_associatedPoints_iff_primeIdealOf_mem_associatedPrimes F hU y.property).mpr (by
+  have hyAssoc : y.1 ∈ Stacks.Divisors.associatedPoints F :=
+    (mem_associatedPoints_iff_primeIdealOf_mem_associatedPrimes F hU y.2).mpr (by
       change (hU.primeIdealOf y).asIdeal ∈ _
       rw [hyPrime]
       exact hp)

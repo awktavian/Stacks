@@ -88,7 +88,7 @@ public theorem IsClosedMap.restrictOfIsClosedOfPreimage {X Y : Type*} [Topologic
     [TopologicalSpace Y] {f : X → Y} (hf : IsClosedMap f) {T : Set X} (hT : IsClosed T)
     {U V : Set Y} {U' : Set X} (hU' : U' = f ⁻¹' U) (hV : V ⊆ U)
     (hmaps : ∀ x ∈ T ∩ U', f x ∈ V) :
-    IsClosedMap (fun z : ↥(T ∩ U') ↦ (⟨f z.val, hmaps z.val z.property⟩ : ↥V)) := by
+    IsClosedMap (fun z : ↥(T ∩ U') ↦ (⟨f z.1, hmaps z.1 z.2⟩ : ↥V)) := by
   intro C hC
   obtain ⟨C₀, hC₀, hCeq⟩ := isClosed_induced_iff.mp hC
   rw [isClosed_induced_iff]
@@ -97,12 +97,12 @@ public theorem IsClosedMap.restrictOfIsClosedOfPreimage {X Y : Type*} [Topologic
   simp only [Set.mem_preimage, Set.mem_image]
   constructor
   · rintro ⟨z, ⟨hzC₀, hzT⟩, hzw⟩
-    have hzU' : z ∈ U' := by rw [hU', Set.mem_preimage, hzw]; exact hV w.property
+    have hzU' : z ∈ U' := by rw [hU', Set.mem_preimage, hzw]; exact hV w.2
     refine ⟨⟨z, hzT, hzU'⟩, ?_, Subtype.ext hzw⟩
     rw [← hCeq]
     exact hzC₀
   · rintro ⟨z, hzC, rfl⟩
-    exact ⟨z.val, ⟨by rw [← hCeq] at hzC; exact hzC, z.property.1⟩, rfl⟩
+    exact ⟨z.1, ⟨by rw [← hCeq] at hzC; exact hzC, z.2.1⟩, rfl⟩
 
 /-- **Stacks 0BUR for the tensor model of a base change.** The support of `S ⊗_R M` for a
 finite `R`-module `M` is the inverse image of `Supp_R(M)` under `Spec(S) → Spec(R)`. -/
@@ -135,7 +135,7 @@ public theorem range_comap_algebraMap_fiber (r : Ideal R) [r.IsPrime] :
   ext p
   constructor
   · rintro ⟨q, rfl⟩
-    exact ((PrimeSpectrum.preimageHomeomorphFiber R S ⟨r, ‹_›⟩).symm q).property
+    exact ((PrimeSpectrum.preimageHomeomorphFiber R S ⟨r, ‹_›⟩).symm q).2
   · intro hp
     exact ⟨PrimeSpectrum.preimageHomeomorphFiber R S ⟨r, ‹_›⟩ ⟨p, hp⟩,
       congrArg Subtype.val ((PrimeSpectrum.preimageHomeomorphFiber R S
@@ -344,8 +344,8 @@ public theorem topologicalKrullDimAt_fiberSupport_eq_of_isIntegral [Module.Finit
   refine @Topology.topologicalKrullDimAt_eq_of_isClosedMap_of_specializes_injective
     ↥(Module.fiberSupport R A M r) ↥(Module.fiberSupport R B M r) _ _ hQA hQB _ _
     (fun z : ↥(Module.fiberSupport R A M r) =>
-      (⟨PrimeSpectrum.comap (algebraMap B A) z.val,
-        Module.comap_mem_fiberSupport_of_mem r z.property⟩ : ↥(Module.fiberSupport R B M r)))
+      (⟨PrimeSpectrum.comap (algebraMap B A) z.1,
+        Module.comap_mem_fiberSupport_of_mem r z.2⟩ : ↥(Module.fiberSupport R B M r)))
     (continuous_induced_rng.mpr
       ((PrimeSpectrum.continuous_comap (algebraMap B A)).comp continuous_subtype_val))
     (IsClosedMap.restrictOfIsClosedOfPreimage
@@ -355,30 +355,30 @@ public theorem topologicalKrullDimAt_fiberSupport_eq_of_isIntegral [Module.Finit
       Set.inter_subset_right (fun z hz => Module.comap_mem_fiberSupport_of_mem r hz))
     (fun w => ?_) (fun z w hzw hEq => ?_) ⟨p, hp⟩ ?_
   · -- Going up: every prime of the fibre support downstairs is the contraction of one upstairs.
-    have hann := Module.comap_annihilator_le_of_mem_support (A := A) w.property.1
-    have hwp : w.val.asIdeal.IsPrime := w.val.isPrime
+    have hann := Module.comap_annihilator_le_of_mem_support (A := A) w.2.1
+    have hwp : w.1.asIdeal.IsPrime := w.1.isPrime
     obtain ⟨P, hPge, hPprime, hPcomap⟩ :=
-      Ideal.exists_ideal_over_prime_of_isIntegral w.val.asIdeal (Module.annihilator A M) hann
-    have hw1 : PrimeSpectrum.comap (algebraMap B A) (⟨P, hPprime⟩ : PrimeSpectrum A) = w.val :=
+      Ideal.exists_ideal_over_prime_of_isIntegral w.1.asIdeal (Module.annihilator A M) hann
+    have hw1 : PrimeSpectrum.comap (algebraMap B A) (⟨P, hPprime⟩ : PrimeSpectrum A) = w.1 :=
       PrimeSpectrum.ext hPcomap
     have hmemP : (⟨P, hPprime⟩ : PrimeSpectrum A) ∈ Module.fiberSupport R A M r :=
       ⟨Module.mem_support_iff_of_finite.mpr hPge,
-        (PrimeSpectrum.comap_comap_algebraMap (B := B) _).symm.trans (hw1 ▸ w.property.2)⟩
+        (PrimeSpectrum.comap_comap_algebraMap (B := B) _).symm.trans (hw1 ▸ w.2.2)⟩
     exact ⟨⟨⟨P, hPprime⟩, hmemP⟩, Subtype.ext hw1⟩
   · -- Contraction along an integral map is strictly monotone on primes.
-    have hle : z.val ≤ w.val := (PrimeSpectrum.le_iff_specializes z.val w.val).mpr
+    have hle : z.1 ≤ w.1 := (PrimeSpectrum.le_iff_specializes z.1 w.1).mpr
       ((subtype_specializes_iff z w).mp hzw)
     rcases eq_or_lt_of_le hle with h | hlt
     · exact Subtype.ext h
-    · have hzp : z.val.asIdeal.IsPrime := z.val.isPrime
-      exact absurd (congrArg (fun v : ↥(Module.fiberSupport R B M r) => v.val.asIdeal) hEq)
+    · have hzp : z.1.asIdeal.IsPrime := z.1.isPrime
+      exact absurd (congrArg (fun v : ↥(Module.fiberSupport R B M r) => v.1.asIdeal) hEq)
         (Ideal.IsIntegral.under_lt_under (R := B)
-          ((PrimeSpectrum.asIdeal_lt_asIdeal z.val w.val).mpr hlt)).ne
+          ((PrimeSpectrum.asIdeal_lt_asIdeal z.1 w.1).mpr hlt)).ne
   · -- The fibre of the contraction over `q` is the single prime `p`.
     ext z
     simp only [Set.mem_preimage, Set.mem_singleton_iff]
-    exact ⟨fun h => Subtype.ext (huniq z.val
-        (congrArg (fun v : ↥(Module.fiberSupport R B M r) => v.val) h)),
+    exact ⟨fun h => Subtype.ext (huniq z.1
+        (congrArg (fun v : ↥(Module.fiberSupport R B M r) => v.1) h)),
       fun h => by rw [h]⟩
 
 end Tower

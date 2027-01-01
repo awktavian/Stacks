@@ -176,11 +176,11 @@ variable (c : ∀ {X Y : Scheme.{u}} (f : X ⟶ Y), IsShriekable f → Compactif
 def normalizationStdIso (e : 𝒦X.complex ≅ (UpperShriek.shriekOf c f hf).obj 𝒦Y.complex) :
     haveI := hq.source_noetherian
     UpperShriekDuality.upperShriekDualizing (ftsHomSelf hf) (c f hf)
-        (isDualizing_stdComplex c hωS 𝒦Y) ≅ stdComplex c 𝒦X :=
+        (isDualizing_stdComplex c (Category.id_comp q) hωS 𝒦Y) ≅ stdComplex c 𝒦X :=
   haveI := hq.source_noetherian
   (comparison X).inverse.mapIso
     ((ObjectProperty.ι _).mapIso ((upperShriek (ftsHomSelf hf) (c f hf)).mapIso
-        (dualizingQCohIso c 𝒦Y (isDualizing_stdComplex c hωS 𝒦Y))) ≪≫
+        (dualizingQCohIso c 𝒦Y (isDualizing_stdComplex c (Category.id_comp q) hωS 𝒦Y))) ≪≫
       (ObjectProperty.ι _).mapIso ((ObjectProperty.ι _).mapIso e.symm))
 
 end Generic
@@ -197,54 +197,48 @@ variable (c : ∀ {X Y : Scheme.{u}} (f : X ⟶ Y), IsShriekable f → Compactif
 /-- The identification of `H⁰(f_new^! 𝒪_Y)|_V` with `M|_V` attached to a normalization
 `ω_X^•|_V ≅ (V → Y)^! ω_Y^•`. -/
 def affineIsoOfIso (V : X.affineOpens)
-    (e : (𝒦X.restrict V.val).complex ≅ (UpperShriek.shriekOf c (V.val.ι ≫ f)
-      (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.property)).obj 𝒦Y.complex) :
+    (e : (𝒦X.restrict V.1).complex ≅ (UpperShriek.shriekOf c (V.1.ι ≫ f)
+      (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.2)).obj 𝒦Y.complex) :
     haveI := hq.source_noetherian
-    ∀ F : OpenFiniteFactorization (ftsHomSelf
-        (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.property)),
-    (newShriekStructureSheafZeroth c f 𝒦X 𝒦Y).restrict V.val.ι ≅
+    ∀ F : OpenFiniteFactorization (ftsHomSelf (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.2)),
+    (newShriekStructureSheafZeroth c f 𝒦X 𝒦Y).restrict V.1.ι ≅
       @Scheme.Modules.restrict _ _ (finiteZeroTwisted F) F.immersion
         F.isOpenImmersion_immersion :=
   haveI := hq.source_noetherian
-  fun F => (newShriekStructureSheafZerothRestrictIso c f 𝒦X 𝒦Y V.val ≪≫
+  fun F => (newShriekStructureSheafZerothRestrictIso c f 𝒦X 𝒦Y V.1 ≪≫
     upperShriekStructureSheafZerothIsoOfIso
-      (ftsHomSelf (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.property))
-      (c _ (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.property))
-      (isDualizing_stdComplex c hωS 𝒦Y)
-      (normalizationStdIso c hωS (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.property)
-        (𝒦X.restrict V.val) 𝒦Y e)) ≪≫
-    upperShriekStructureSheafZerothIso F (c _
-        (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.property))
+      (ftsHomSelf (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.2))
+      (c _ (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.2))
+      (isDualizing_stdComplex c (Category.id_comp q) hωS 𝒦Y)
+      (normalizationStdIso c hωS (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.2)
+        (𝒦X.restrict V.1) 𝒦Y e)) ≪≫
+    upperShriekStructureSheafZerothIso F (c _ (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.2))
 
 omit [LocallyQuasiFinite f] in
 /-- The identification through `ω_X^•|_V ≅ f^! ω_Y^•` of [Stacks, Tag 0AUD]. -/
 theorem affineIso_eq_affineIsoOfIso (V : X.affineOpens) :
     haveI := hq.source_noetherian
-    ∀ F : OpenFiniteFactorization (ftsHomSelf
-        (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.property)),
+    ∀ F : OpenFiniteFactorization (ftsHomSelf (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.2)),
     affineIso c 𝒦X 𝒦Y hpe hωS V F = affineIsoOfIso c 𝒦X 𝒦Y hpe hωS V
-      (upperShriekObjIso c (comp_structure_ι hpe V.val) hωS
-        (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.property) (𝒦X.restrict V.val)
-            𝒦Y) F := fun _ => rfl
+      (upperShriekObjIso c (comp_structure_ι hpe V.1) hωS
+        (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.2) (𝒦X.restrict V.1) 𝒦Y) F := fun _ => rfl
 
 /-- The chart normalization `ω_X^•|_V ≅ (V → Y)^! ω_Y^•` for affine `V ⊆ f⁻¹U`. -/
-abbrev affineChartNormalization (U : Y.affineOpens) (V : X.affineOpens) (hVU : V.val ≤
-    f ⁻¹ᵁ U.val) :
-    (𝒦X.restrict V.val).complex ≅ (UpperShriek.shriekOf c (V.val.ι ≫ f)
-      (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.property)).obj 𝒦Y.complex :=
-  chartIso hpe 𝒦X 𝒦Y (hp.isShriekable_of_isAffineOpen V.property) (hq.isShriekable_of_isAffineOpen
-      U.property) hVU
+abbrev affineChartNormalization (U : Y.affineOpens) (V : X.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1) :
+    (𝒦X.restrict V.1).complex ≅ (UpperShriek.shriekOf c (V.1.ι ≫ f)
+      (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.2)).obj 𝒦Y.complex :=
+  chartIso hpe 𝒦X 𝒦Y (hp.isShriekable_of_isAffineOpen V.2) (hq.isShriekable_of_isAffineOpen U.2) hVU
 
 /-- The chart data of `ω_{V/Y}` on `H⁰(f_new^! 𝒪_Y)|_V` for affine `V ⊆ f⁻¹U`. -/
-def affineChartData (U : Y.affineOpens) (V : X.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val) :
+def affineChartData (U : Y.affineOpens) (V : X.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1) :
     haveI := hp.source_noetherian
     haveI := hq.source_noetherian
-    Stacks.Discriminant.RelativeDualizingModuleData (V.val.ι ≫ f) :=
+    Stacks.Discriminant.RelativeDualizingModuleData (V.1.ι ≫ f) :=
   haveI := hp.source_noetherian
   haveI := hq.source_noetherian
   haveI : LocallyQuasiFinite
-      (ftsHomSelf (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.property)).left :=
-    inferInstanceAs (LocallyQuasiFinite (V.val.ι ≫ f))
+      (ftsHomSelf (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.2)).left :=
+    inferInstanceAs (LocallyQuasiFinite (V.1.ι ≫ f))
   Stacks.Discriminant.RelativeDualizingModuleData.ofFiniteTrace
     (affineFactorization (hp := hp) (hq := hq) hpe V).fac
     (finiteZeroTwisted (affineFactorization (hp := hp) (hq := hq) hpe V))
@@ -254,8 +248,8 @@ def affineChartData (U : Y.affineOpens) (V : X.affineOpens) (hVU : V.val ≤ f �
       (affineFactorization (hp := hp) (hq := hq) hpe V))
 
 /-- The chart data on `V` do not depend on the chart `U ⊇ f(V)` of `Y`. -/
-theorem affineChartData_eq_of_le {U' U : Y.affineOpens} (h : U'.val ≤ U.val) (V : X.affineOpens)
-    (hVU' : V.val ≤ f ⁻¹ᵁ U'.val) (hVU : V.val ≤ f ⁻¹ᵁ U.val) :
+theorem affineChartData_eq_of_le {U' U : Y.affineOpens} (h : U'.1 ≤ U.1) (V : X.affineOpens)
+    (hVU' : V.1 ≤ f ⁻¹ᵁ U'.1) (hVU : V.1 ≤ f ⁻¹ᵁ U.1) :
     affineChartData c 𝒦X 𝒦Y hpe hωS U' V hVU' = affineChartData c 𝒦X 𝒦Y hpe hωS U V hVU := by
   rw [affineChartData, affineChartData, affineChartNormalization, affineChartNormalization,
     chartIso_eq_of_le hpe 𝒦X 𝒦Y _ h]
@@ -263,23 +257,22 @@ theorem affineChartData_eq_of_le {U' U : Y.affineOpens} (h : U'.val ≤ U.val) (
 
 /-- `V → Y` as a morphism of `FTS_Y`, for an affine open `V ⊆ X`. -/
 abbrev affineHom (V : X.affineOpens) :=
-  ftsHomSelf (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.property)
+  ftsHomSelf (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.2)
 
 /-- The inclusion `W ⊆ V` of affine opens as a morphism of `FTS_Y`. -/
-abbrev affineRestrictHom {V W : X.affineOpens} (hWV : W.val ≤ V.val) :=
-  ftsHomOf (X.homOfLE hWV) (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe
-      W.property).separatedFiniteType
-    (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.property).separatedFiniteType
+abbrev affineRestrictHom {V W : X.affineOpens} (hWV : W.1 ≤ V.1) :=
+  ftsHomOf (X.homOfLE hWV) (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe W.2).separatedFiniteType
+    (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.2).separatedFiniteType
     (by rw [← Category.assoc, Scheme.homOfLE_ι])
 
 /-- The inclusion `W ⊆ V` of affine opens is an open immersion. -/
-instance {V W : X.affineOpens} (hWV : W.val ≤ V.val) :
+instance {V W : X.affineOpens} (hWV : W.1 ≤ V.1) :
     IsOpenImmersion (affineRestrictHom (hp := hp) (hq := hq) hpe hWV).left :=
   inferInstanceAs (IsOpenImmersion (X.homOfLE hWV))
 
 omit [LocallyQuasiFinite f] in
 /-- `W → V → Y` is `W → Y`. -/
-theorem affineRestrictHom_comp {V W : X.affineOpens} (hWV : W.val ≤ V.val) :
+theorem affineRestrictHom_comp {V W : X.affineOpens} (hWV : W.1 ≤ V.1) :
     affineRestrictHom (hp := hp) (hq := hq) hpe hWV ≫ affineHom (hp := hp) (hq := hq) hpe V =
       affineHom (hp := hp) (hq := hq) hpe W := by
   ext
@@ -287,7 +280,7 @@ theorem affineRestrictHom_comp {V W : X.affineOpens} (hWV : W.val ≤ V.val) :
 
 omit [LocallyQuasiFinite f] in
 /-- The restricted factorization is the factorization restricted along `W ⊆ V`. -/
-theorem restrictFactorization_eq {V W : X.affineOpens} (hWV : W.val ≤ V.val) :
+theorem restrictFactorization_eq {V W : X.affineOpens} (hWV : W.1 ≤ V.1) :
     haveI := hq.source_noetherian
     ∀ F : OpenFiniteFactorization (affineHom (hp := hp) (hq := hq) hpe V),
     restrictFactorization (hp := hp) (hq := hq) hpe hWV F =
@@ -300,7 +293,7 @@ theorem isBoundedBelow_dualizingQCoh :
     haveI := hq.source_noetherian
     DerivedCategoryB.IsBoundedBelow (UpperShriekDuality.dualizingQCoh (S := Y)
       (Y := ftsOf (𝟙 Y) (isSeparatedFiniteType_id Y))
-      (isDualizing_stdComplex c hωS 𝒦Y)).obj :=
+      (isDualizing_stdComplex c (Category.id_comp q) hωS 𝒦Y)).obj :=
   have := hq.source_noetherian
   DerivedCategoryB.isBoundedBelow_of_iso (X := 𝒦Y.complex.obj.obj)
     (Y := (comparison Y).functor.obj ((comparison Y).inverse.obj 𝒦Y.complex.obj.obj))
@@ -308,47 +301,47 @@ theorem isBoundedBelow_dualizingQCoh :
 
 /-- The normalization on `V` moved to the compactification of a factorization. -/
 abbrev affineNormalizationAt (V : X.affineOpens)
-    (e : (𝒦X.restrict V.val).complex ≅ (UpperShriek.shriekOf c (V.val.ι ≫ f)
-      (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.property)).obj 𝒦Y.complex) :
+    (e : (𝒦X.restrict V.1).complex ≅ (UpperShriek.shriekOf c (V.1.ι ≫ f)
+      (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.2)).obj 𝒦Y.complex) :
     haveI := hq.source_noetherian
     ∀ F : OpenFiniteFactorization (affineHom (hp := hp) (hq := hq) hpe V),
     UpperShriekDuality.upperShriekDualizing (affineHom (hp := hp) (hq := hq) hpe V)
-        F.compactification (isDualizing_stdComplex c hωS 𝒦Y) ≅
-      stdComplex c (𝒦X.restrict V.val) :=
+        F.compactification (isDualizing_stdComplex c (Category.id_comp q) hωS 𝒦Y) ≅
+      stdComplex c (𝒦X.restrict V.1) :=
   haveI := hq.source_noetherian
   fun F => (upperShriekDualizingPlusIso _ _ F.compactification _
       (isBoundedBelow_dualizingQCoh (hp := hp) c 𝒦Y hωS)).symm ≪≫
-    normalizationStdIso c hωS (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.property)
-      (𝒦X.restrict V.val) 𝒦Y e
+    normalizationStdIso c hωS (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.2)
+      (𝒦X.restrict V.1) 𝒦Y e
 
 omit [LocallyQuasiFinite f] in
 /-- The identification on `V` computed at the compactification of the factorization. -/
 theorem affineIsoOfIso_eq (V : X.affineOpens)
-    (e : (𝒦X.restrict V.val).complex ≅ (UpperShriek.shriekOf c (V.val.ι ≫ f)
-      (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.property)).obj 𝒦Y.complex) :
+    (e : (𝒦X.restrict V.1).complex ≅ (UpperShriek.shriekOf c (V.1.ι ≫ f)
+      (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.2)).obj 𝒦Y.complex) :
     haveI := hq.source_noetherian
     ∀ F : OpenFiniteFactorization (affineHom (hp := hp) (hq := hq) hpe V),
     affineIsoOfIso c 𝒦X 𝒦Y hpe hωS V e F =
-      newShriekStructureSheafZerothRestrictIso c f 𝒦X 𝒦Y V.val ≪≫
+      newShriekStructureSheafZerothRestrictIso c f 𝒦X 𝒦Y V.1 ≪≫
         upperShriekStructureSheafZerothIsoOfIso _ F.compactification
-          (isDualizing_stdComplex c hωS 𝒦Y)
+          (isDualizing_stdComplex c (Category.id_comp q) hωS 𝒦Y)
           (affineNormalizationAt c 𝒦X 𝒦Y hpe hωS V e F) ≪≫
         upperShriekStructureSheafZerothIso F F.compactification := by
   have := hq.source_noetherian
   intro F
   have hA := upperShriekStructureSheafZerothIsoOfIso_trans_upperShriekStructureSheafZerothIso
-    (affineHom (hp := hp) (hq := hq) hpe V) (isDualizing_stdComplex c hωS 𝒦Y) F
-    (c _ (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.property)) F.compactification
+    (affineHom (hp := hp) (hq := hq) hpe V) (isDualizing_stdComplex c (Category.id_comp q) hωS 𝒦Y) F
+    (c _ (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.2)) F.compactification
     (isBoundedBelow_dualizingQCoh (hp := hp) c 𝒦Y hωS)
     (affineNormalizationAt c 𝒦X 𝒦Y hpe hωS V e F)
   refine (Iso.trans_assoc _ _ _).trans
-    (congrArg (newShriekStructureSheafZerothRestrictIso c f 𝒦X 𝒦Y V.val ≪≫ ·) (Eq.trans ?_ hA))
+    (congrArg (newShriekStructureSheafZerothRestrictIso c f 𝒦X 𝒦Y V.1 ≪≫ ·) (Eq.trans ?_ hA))
   exact congrArg (fun x => upperShriekStructureSheafZerothIsoOfIso
       (affineHom (hp := hp) (hq := hq) hpe V)
-      (c _ (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.property))
-      (isDualizing_stdComplex c hωS 𝒦Y) x ≪≫
+      (c _ (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.2))
+      (isDualizing_stdComplex c (Category.id_comp q) hωS 𝒦Y) x ≪≫
         upperShriekStructureSheafZerothIso F
-          (c _ (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.property)))
+          (c _ (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.2)))
     (Iso.self_symm_id_assoc _ _).symm
 
 end NormalizedOnOpens

@@ -160,7 +160,7 @@ public theorem smallEtaleStructureMapRing_id_comp :
       𝟙 (structureSheaf B X.obj X.property) := by
   ext W : 3
   obtain ⟨W⟩ := W
-  change (forget₂ CommRingCat.{u} RingCat.{u}).map
+  show (forget₂ CommRingCat.{u} RingCat.{u}).map
         (Scheme.Γ.map (op (B.inclusion.map (Limits.pullback.fst W.obj.hom (𝟙 X))))) ≫
       (forget₂ CommRingCat.{u} RingCat.{u}).map
         (Scheme.Γ.map (op (B.inclusion.map

@@ -76,24 +76,23 @@ private lemma closure_image_eq_closure_singleton_of_isGenericPoint
 /-- In a sober space, two irreducible components whose generic points are comparable agree. -/
 private theorem eq_of_genericPoints_specializes
     {T : Type*} [TopologicalSpace T] [QuasiSober T] (C D : irreducibleComponents T)
-    (h : (genericPoints.ofComponent C).val ⤳ (genericPoints.ofComponent D).val) : C = D := by
+    (h : (genericPoints.ofComponent C).1 ⤳ (genericPoints.ofComponent D).1) : C = D := by
   have hsubset : (D : Set T) ⊆ (C : Set T) := by
     rw [← genericPoints.isGenericPoint_ofComponent D,
       ← genericPoints.isGenericPoint_ofComponent C]
     exact specializes_iff_closure_subset.mp h
-  exact Subtype.ext (Set.Subset.antisymm (D.property.2 C.property.1 hsubset) hsubset)
+  exact Subtype.ext (Set.Subset.antisymm (D.2.2 C.2.1 hsubset) hsubset)
 
 /-- For a flat morphism, if a specialization of the generic point of an irreducible component lies
 over the generic point of a component of the target, so does that generic point. -/
 private theorem apply_genericPoint_eq_of_specializes {P Z : Scheme.{u}} (p : P ⟶ Z) [Flat p]
     (W : irreducibleComponents P) (D : irreducibleComponents Z) {z : P}
-    (hz : (genericPoints.ofComponent W).val ⤳ z) (hD : p z = (genericPoints.ofComponent D).val) :
-    p (genericPoints.ofComponent W).val = (genericPoints.ofComponent D).val := by
+    (hz : (genericPoints.ofComponent W).1 ⤳ z) (hD : p z = (genericPoints.ofComponent D).1) :
+    p (genericPoints.ofComponent W).1 = (genericPoints.ofComponent D).1 := by
   obtain ⟨D', hD'⟩ := Stacks.Chow.component_genericPoint_maps_to_component_genericPoint p W
-  have hD'eq : p (genericPoints.ofComponent W).val = (genericPoints.ofComponent D').val := by
+  have hD'eq : p (genericPoints.ofComponent W).1 = (genericPoints.ofComponent D').1 := by
     rwa [(genericPoints.isGenericPoint_ofComponent W).eq
-      (W.property.1.isGenericPoint_genericPoint
-          (isClosed_of_mem_irreducibleComponents _ W.property))]
+      (W.2.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents _ W.2))]
   rw [hD'eq, eq_of_genericPoints_specializes D' D (hD'eq ▸ hD ▸ hz.map p.continuous)]
 
 /-- Two morphisms out of a common source into a common target that agree as morphisms agree at
@@ -155,15 +154,14 @@ private theorem exists_isOpen_subset_irreducibleComponent_of_etale
     have key (A : irreducibleComponents T) (hzA : z ∈ (A : Set T)) :
         (A : Set T) = j ⁻¹' (F₀ : Set V) := by
       obtain ⟨F, hF, hFA⟩ := exists_mem_irreducibleComponents_subset_of_isIrreducible
-        (j '' (A : Set T)) (A.property.1.image j hj.continuous.continuousOn)
+        (j '' (A : Set T)) (A.2.1.image j hj.continuous.continuousOn)
       obtain rfl : (⟨F, hF⟩ : irreducibleComponents V) = F₀ := hF₀ ⟨F, hF⟩ (hFA ⟨z, hzA, rfl⟩)
       have hA : (A : Set T) ⊆ j ⁻¹' F := fun t ht => hFA ⟨t, ht, rfl⟩
-      exact hA.antisymm (A.property.2
+      exact hA.antisymm (A.2.2
         (preimage_mem_irreducibleComponents hF hj ⟨j z, hFA ⟨z, hzA, rfl⟩, z, rfl⟩).1 hA)
     exact Subtype.ext ((key C' hzC).trans (key D' hzD).symm)
   let C : irreducibleComponents T :=
-    ⟨j ⁻¹' (W : Set V),
-        preimage_mem_irreducibleComponents W.property hj ⟨j ⟨v, hvO⟩, hv, ⟨v, hvO⟩, rfl⟩⟩
+    ⟨j ⁻¹' (W : Set V), preimage_mem_irreducibleComponents W.2 hj ⟨j ⟨v, hvO⟩, hv, ⟨v, hvO⟩, rfl⟩⟩
   exact ⟨j '' (C : Set T),
     hj.isOpenMap _ (isOpen_of_mem_irreducibleComponents_of_finite hfin hunique C),
     ⟨⟨v, hvO⟩, by simpa [C, j] using hv, rfl⟩, Set.image_preimage_subset j _⟩
@@ -185,43 +183,43 @@ component of `Y`, then the image of `E` under `q` is an irreducible component of
 private theorem exists_image_eq_irreducibleComponent_of_universallyClosed {U V Y : Scheme.{u}}
     (q : U ⟶ V) [UniversallyClosed q] (p : V ⟶ Y) [Flat p] [LocallyOfFiniteType p]
     [LocallyQuasiFinite p] (E : irreducibleComponents U) (D : irreducibleComponents Y)
-    (hE : p (q (genericPoints.ofComponent E).val) = (genericPoints.ofComponent D).val) :
+    (hE : p (q (genericPoints.ofComponent E).1) = (genericPoints.ofComponent D).1) :
     ∃ W : irreducibleComponents V, q '' (E : Set U) = (W : Set V) := by
   have hηE := genericPoints.isGenericPoint_ofComponent E
   obtain ⟨Wset, hWset, hEW⟩ := exists_mem_irreducibleComponents_subset_of_isIrreducible
-    (q '' (E : Set U)) (E.property.1.image q q.continuous.continuousOn)
+    (q '' (E : Set U)) (E.2.1.image q q.continuous.continuousOn)
   let W : irreducibleComponents V := ⟨Wset, hWset⟩
-  have hηW : IsGenericPoint (genericPoints.ofComponent W).val (W : Set V) :=
+  have hηW : IsGenericPoint (genericPoints.ofComponent W).1 (W : Set V) :=
     genericPoints.isGenericPoint_ofComponent W
-  have hηWz : (genericPoints.ofComponent W).val ⤳ q (genericPoints.ofComponent E).val :=
+  have hηWz : (genericPoints.ofComponent W).1 ⤳ q (genericPoints.ofComponent E).1 :=
     hηW.specializes (hEW ⟨_, hηE.mem, rfl⟩)
-  have hηWE : (genericPoints.ofComponent W).val ∈ q '' (E : Set U) :=
+  have hηWE : (genericPoints.ofComponent W).1 ∈ q '' (E : Set U) :=
     (eq_of_specializes_of_apply_eq p hηWz
       ((apply_genericPoint_eq_of_specializes p W D hηWz hE).trans hE.symm)) ▸
-      ⟨(genericPoints.ofComponent E).val, hηE.mem, rfl⟩
+      ⟨(genericPoints.ofComponent E).1, hηE.mem, rfl⟩
   refine ⟨W, hEW.antisymm ?_⟩
-  change (W : Set V) ⊆ _
+  show (W : Set V) ⊆ _
   rw [← genericPoints.isGenericPoint_ofComponent W]
   exact closure_minimal (Set.singleton_subset_iff.mpr hηWE)
-    (q.isClosedMap _ (isClosed_of_mem_irreducibleComponents _ E.property))
+    (q.isClosedMap _ (isClosed_of_mem_irreducibleComponents _ E.2))
 
 /-- For a flat morphism `q : U ⟶ X` and a point `u` over `x`, some irreducible component of `U`
 through `u` has its generic point over the generic point of the irreducible component of `x`. -/
 private theorem exists_mem_irreducibleComponent_genericPoint_eq_of_flat {U X : Scheme.{u}}
     (q : U ⟶ X) [Flat q] {u : U} {x : X} (hu : q u = x) :
     ∃ E : irreducibleComponents U, u ∈ (E : Set U) ∧
-      q (genericPoints.ofComponent E).val = (genericPoints.ofComponent
-        ⟨irreducibleComponent x, irreducibleComponent_mem_irreducibleComponents x⟩).val := by
+      q (genericPoints.ofComponent E).1 = (genericPoints.ofComponent
+        ⟨irreducibleComponent x, irreducibleComponent_mem_irreducibleComponents x⟩).1 := by
   subst hu
   let C : irreducibleComponents X :=
     ⟨irreducibleComponent (q u), irreducibleComponent_mem_irreducibleComponents (q u)⟩
   have hC : q u ∈ (C : Set X) := mem_irreducibleComponent
-  obtain ⟨uη, huηu, hqη⟩ := Flat.generalizingMap q (a := u) (b := (genericPoints.ofComponent C).val)
+  obtain ⟨uη, huηu, hqη⟩ := Flat.generalizingMap q (a := u) (b := (genericPoints.ofComponent C).1)
     ((genericPoints.isGenericPoint_ofComponent C).specializes hC)
   let E : irreducibleComponents U :=
     ⟨irreducibleComponent uη, irreducibleComponent_mem_irreducibleComponents uη⟩
-  have hEclosed : IsClosed (E : Set U) := isClosed_of_mem_irreducibleComponents _ E.property
-  have hηE : IsGenericPoint (genericPoints.ofComponent E).val (E : Set U) :=
+  have hEclosed : IsClosed (E : Set U) := isClosed_of_mem_irreducibleComponents _ E.2
+  have hηE : IsGenericPoint (genericPoints.ofComponent E).1 (E : Set U) :=
     genericPoints.isGenericPoint_ofComponent E
   exact ⟨E, (specializes_iff_forall_closed.mp huηu) _ hEclosed mem_irreducibleComponent,
     apply_genericPoint_eq_of_specializes q E C (hηE.specializes mem_irreducibleComponent) hqη⟩
@@ -239,10 +237,10 @@ private theorem generalizingMap_of_locallyQuasiFinite_of_dominant_components
   let C : irreducibleComponents X :=
     ⟨irreducibleComponent x, irreducibleComponent_mem_irreducibleComponents x⟩
   obtain ⟨D, hD⟩ := hcomponents C
-  let ξ : X := (genericPoints.ofComponent C).val
+  let ξ : X := (genericPoints.ofComponent C).1
   have hξC : IsGenericPoint ξ (C : Set X) := genericPoints.isGenericPoint_ofComponent C
   have hfξD : IsGenericPoint (f ξ) (D : Set Y) := by
-    change closure ({f ξ} : Set Y) = (D : Set Y)
+    show closure ({f ξ} : Set Y) = (D : Set Y)
     rw [← closure_image_eq_closure_singleton_of_isGenericPoint f.base f.continuous
       (C : Set X) ξ hξC]
     exact hD
@@ -262,8 +260,8 @@ private theorem generalizingMap_of_locallyQuasiFinite_of_dominant_components
     infer_instance
   have : Flat qX := inferInstance
   obtain ⟨E, huE, hqXE⟩ := exists_mem_irreducibleComponent_genericPoint_eq_of_flat qX hqXu
-  have hηED : N.neighborhood.toBase (qY (genericPoints.ofComponent E).val) =
-      (genericPoints.ofComponent D).val := by
+  have hηED : N.neighborhood.toBase (qY (genericPoints.ofComponent E).1) =
+      (genericPoints.ofComponent D).1 := by
     rw [hcomm, hqXE]
     exact hfξD.eq (genericPoints.isGenericPoint_ofComponent D)
   have : IsFinite qY := hfinite
@@ -327,7 +325,7 @@ private theorem range_affineSpace_map {X Y : Scheme.{u}} (n : Type u) (i : X ⟶
         Set.range (H.isoPullback.hom ≫ pullback.fst (𝔸(n; Y) ↘ Y) i) :=
       congrArg (fun k : 𝔸(n; X) ⟶ 𝔸(n; Y) => Set.range k) H.isoPullback_hom_fst.symm
     _ = Set.range (pullback.fst (𝔸(n; Y) ↘ Y) i) := by
-      change Set.range ((pullback.fst (𝔸(n; Y) ↘ Y) i) ∘ H.isoPullback.hom) = _
+      show Set.range ((pullback.fst (𝔸(n; Y) ↘ Y) i) ∘ H.isoPullback.hom) = _
       rw [Set.range_comp, Set.range_eq_univ.mpr (Scheme.Hom.surjective H.isoPullback.hom),
         Set.image_univ]
     _ = (𝔸(n; Y) ↘ Y) ⁻¹' Set.range i := Scheme.Pullback.range_fst (𝔸(n; Y) ↘ Y) i
@@ -337,7 +335,7 @@ component is the preimage of the component. -/
 private theorem range_affineSpace_map_subschemeι_vanishingIdeal {Z : Scheme.{u}} (n : Type u)
     (C : irreducibleComponents Z) :
     Set.range (AffineSpace.map n (Scheme.IdealSheafData.vanishingIdeal
-      ⟨(C : Set Z), isClosed_of_mem_irreducibleComponents _ C.property⟩).subschemeι) =
+      ⟨(C : Set Z), isClosed_of_mem_irreducibleComponents _ C.2⟩).subschemeι) =
       (𝔸(n; Z) ↘ Z) ⁻¹' (C : Set Z) := by
   rw [range_affineSpace_map, Scheme.IdealSheafData.range_subschemeι,
     Scheme.IdealSheafData.coe_support_vanishingIdeal]
@@ -374,11 +372,9 @@ private theorem affineSpace_dominant_components {X Y : Scheme.{u}} (n : Type u) 
   obtain ⟨D, hCD⟩ := hcomponents C
   let F : irreducibleComponents 𝔸(n; Y) := eY.symm D
   let IC : X.IdealSheafData :=
-    Scheme.IdealSheafData.vanishingIdeal ⟨(C : Set X),
-        isClosed_of_mem_irreducibleComponents _ C.property⟩
+    Scheme.IdealSheafData.vanishingIdeal ⟨(C : Set X), isClosed_of_mem_irreducibleComponents _ C.2⟩
   let ID : Y.IdealSheafData :=
-    Scheme.IdealSheafData.vanishingIdeal ⟨(D : Set Y),
-        isClosed_of_mem_irreducibleComponents _ D.property⟩
+    Scheme.IdealSheafData.vanishingIdeal ⟨(D : Set Y), isClosed_of_mem_irreducibleComponents _ D.2⟩
   have hCsupport : (IC.support : Set X) = (C : Set X) :=
     Scheme.IdealSheafData.coe_support_vanishingIdeal _
   have hDsupport : (ID.support : Set Y) = (D : Set Y) :=
@@ -403,7 +399,7 @@ private theorem affineSpace_dominant_components {X Y : Scheme.{u}} (n : Type u) 
   refine ⟨F, ?_⟩
   rw [← hcArange, image_range_eq_of_comp_eq cA gA (AffineSpace.map n f) dA hcomp, ← hdArange]
   refine Set.Subset.antisymm (closure_minimal (Set.image_subset_range dA _)
-    (hdArange ▸ isClosed_of_mem_irreducibleComponents _ F.property)) fun y hy => ?_
+    (hdArange ▸ isClosed_of_mem_irreducibleComponents _ F.2)) fun y hy => ?_
   obtain ⟨z, rfl⟩ := hy
   exact (Set.mapsTo_image dA (Set.range gA)).closure dA.continuous
     (hgA.denseRange.closure_range ▸ Set.mem_univ z)

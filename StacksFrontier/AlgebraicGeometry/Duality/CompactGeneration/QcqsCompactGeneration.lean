@@ -110,7 +110,7 @@ theorem isIso_of_isIso_restrictFunctor {X : Scheme.{u}} {M N : X.Modules} (φ : 
     (h : ∀ i, IsIso ((Scheme.Modules.restrictFunctor (j i)).map φ)) : IsIso φ := by
   refine Stacks.AlgebraicGeometry.AffineBaseChange.isIso_of_isIso_stalk φ fun x => ?_
   obtain ⟨i, y, rfl⟩ := hcov x
-  change IsIso ((Scheme.Modules.toPresheaf X ⋙ TopCat.Presheaf.stalkFunctor Ab.{u} ((j i) y)).map φ)
+  show IsIso ((Scheme.Modules.toPresheaf X ⋙ TopCat.Presheaf.stalkFunctor Ab.{u} ((j i) y)).map φ)
   have : IsIso ((Scheme.Modules.restrictFunctor (j i)).map φ) := h i
   have h3 : IsIso ((Scheme.Modules.restrictFunctor (j i) ⋙ Scheme.Modules.toPresheaf _ ⋙
       TopCat.Presheaf.stalkFunctor Ab.{u} y).map φ) :=
@@ -344,7 +344,7 @@ theorem isIso_unit_of_forall_hom_koszulQC_eq_zero {r : ℕ} (f : Fin r → A)
     IsIso ((restrictedDerivedRestrictAdjunction (openComplement f).ι).unit.app E) := by
   rw [isIso_restrictedDerivedRestrictAdjunction_unit_app_iff]
   have h' := (forall_hom_shift_eq_zero_iff _ _ _).1 h
-  exact isIso_unit_of_hom_koszulObject_eq_zero f E.obj E.property
+  exact isIso_unit_of_hom_koszulObject_eq_zero f E.obj E.2
     (eq_zero_of_forall_hom_koszulQC_eq_zero f h')
 
 end Koszul
@@ -386,7 +386,7 @@ theorem exists_isCompactObject_restrict_iso_biprod_shift {r : ℕ} (f : Fin r �
     fun _ => G
   have hG₀ : ∀ i, IsCompactObject.{u} (G₀ i) := fun _ => hG
   have hgen' : (ofObj G₀).IsWeakTriangulatedGenerator := by
-    change (ofObj fun _ : PUnit.{u + 1} => G).IsWeakTriangulatedGenerator
+    show (ofObj fun _ : PUnit.{u + 1} => G).IsWeakTriangulatedGenerator
     rw [Stacks.Duality.AffineGeneration.ofObj_const_eq_singleton]
     exact hgen
   exact exists_isCompactObject_iso_biprod_shift
@@ -697,8 +697,7 @@ theorem exists_compact_generators_option_of_step {ι : Type u}
       have hC' := (forall_hom_shift_eq_zero_iff _ _ _).1 (fun n g => hC PUnit.unit n g)
       have hCV : IsZero ((restrictedDerivedRestrict jV).obj C) := by
         refine isZero_fullSubcategory_of_isZero_obj
-          (isZero_of_forall_hom_koszulObject_eq_zero f _
-              ((restrictedDerivedRestrict jV).obj C).property
+          (isZero_of_forall_hom_koszulObject_eq_zero f _ ((restrictedDerivedRestrict jV).obj C).2
             ?_ fun n g => ?_)
         · exact isZero_derivedRestrict_comp_of_isZero (openComplement f).ι iU jV jU hsq.w.symm
             ((DerivedCategoryB.derivedCategoryB (A := U.Modules)
@@ -814,8 +813,7 @@ theorem exists_compact_generators_option_of_cover {Y : Scheme.{u}} [QuasiSeparat
       congr 1
       simp [f]
     · refine le_trans (le_of_eq ?_)
-        (le_iSup₂ (f := fun g _ => (Spec (CommRingCat.of A)).basicOpen g) (e.symm i).val
-            (e.symm i).property)
+        (le_iSup₂ (f := fun g _ => (Spec (CommRingCat.of A)).basicOpen g) (e.symm i).1 (e.symm i).2)
       congr 1
       simp [f]
   refine exists_compact_generators_option_of_step' U.ι jV f hW (jV ∣_ U)
@@ -938,12 +936,12 @@ theorem exists_finite_compact_generators (X : Scheme.{u}) [CompactSpace X]
   let t := hs.toFinset
   let e := t.equivFin
   refine exists_finite_compact_generators_of_affineCover t.card X
-    (fun i => ((e.symm i).val : X.Opens)) (fun i => (e.symm i).val.property) ?_
+    (fun i => ((e.symm i).1 : X.Opens)) (fun i => (e.symm i).1.2) ?_
   rw [hX]
   refine le_antisymm (iSup_le fun i => ?_) (iSup₂_le fun W hW => ?_)
-  · exact le_iSup₂ (f := fun (W : X.affineOpens) (_ : W ∈ s) => (W : X.Opens)) (e.symm i).val
-      (hs.mem_toFinset.mp (e.symm i).property)
-  · exact le_trans (le_of_eq rfl) (le_iSup (fun i => ((e.symm i).val : X.Opens))
+  · exact le_iSup₂ (f := fun (W : X.affineOpens) (_ : W ∈ s) => (W : X.Opens)) (e.symm i).1
+      (hs.mem_toFinset.mp (e.symm i).2)
+  · exact le_trans (le_of_eq rfl) (le_iSup (fun i => ((e.symm i).1 : X.Opens))
       (e ⟨W, hs.mem_toFinset.mpr hW⟩) |>.trans' (by simp))
 
 /-- **[Stacks, Tag 09IS], in the compactly generated form of [Stacks, Tag 09SQ].** Let `X` be a

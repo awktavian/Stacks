@@ -56,7 +56,7 @@ def awayMapOfDvd {a b : A} (h : a ∣ b) :
     Localization.Away a →+* Localization.Away b :=
   IsLocalization.lift (M := Submonoid.powers a)
     (g := algebraMap A (Localization.Away b)) fun y ↦ by
-      obtain ⟨n, hn⟩ := y.property
+      obtain ⟨n, hn⟩ := y.2
       rw [← hn, map_pow]
       exact (isUnit_algebraMap_away_of_dvd h).pow n
 
@@ -95,12 +95,12 @@ def patternElement (𝔉 : Finset A) (σ : ↥𝔉 → Bool) : A :=
 
 /-- Restriction of a vanishing pattern to a smaller finite subset. -/
 def patternRestrict {𝔉 𝔊 : Finset A} (h : 𝔉 ⊆ 𝔊) (σ : ↥𝔊 → Bool) : ↥𝔉 → Bool :=
-  fun g ↦ σ ⟨g.val, h g.property⟩
+  fun g ↦ σ ⟨g.1, h g.2⟩
 
 /-- The inclusion of a finite subset into a larger one, as an embedding of the index types of
 vanishing patterns. -/
 def patternEmbedding {𝔉 𝔊 : Finset A} (h : 𝔉 ⊆ 𝔊) : ↥𝔉 ↪ ↥𝔊 :=
-  ⟨fun g ↦ ⟨g.val, h g.property⟩, fun g g' hgg' ↦
+  ⟨fun g ↦ ⟨g.1, h g.2⟩, fun g g' hgg' ↦
     Subtype.ext (show (g : A) = (g' : A) from congrArg (fun x : ↥𝔊 ↦ (x : A)) hgg')⟩
 
 /-- The element of a restricted pattern, as a product over the image of the index embedding. -/
@@ -136,22 +136,22 @@ variable (E : Set (PrimeSpectrum A))
 
 /-- The vanishing patterns on `𝔉` realized by some point of `E`. -/
 abbrev GoodPattern (𝔉 : Finset A) : Type u :=
-  {σ : ↥𝔉 → Bool // ∃ r ∈ E, ∀ g : ↥𝔉, (g.val ∈ r.asIdeal ↔ σ g = true)}
+  {σ : ↥𝔉 → Bool // ∃ r ∈ E, ∀ g : ↥𝔉, (g.1 ∈ r.asIdeal ↔ σ g = true)}
 
 /-- The restriction of a pattern realized on `E` is again realized on `E`, by the same point. -/
 def goodRestrict {𝔉 𝔊 : Finset A} (h : 𝔉 ⊆ 𝔊) (σ : GoodPattern E 𝔊) : GoodPattern E 𝔉 :=
-  ⟨patternRestrict h σ.val,
-    σ.property.imp fun _ hr ↦ ⟨hr.1, fun g ↦ hr.2 (patternEmbedding h g)⟩⟩
+  ⟨patternRestrict h σ.1,
+    σ.2.imp fun _ hr ↦ ⟨hr.1, fun g ↦ hr.2 (patternEmbedding h g)⟩⟩
 
 /-- The stage of the construction at the finite subset `𝔉 ⊆ A`: the product of the localizations
 away from `patternElement 𝔉 σ`, over the patterns whose stratum meets `E`. -/
 abbrev patternStageRing (𝔉 : Finset A) : Type u :=
-  ∀ σ : GoodPattern E 𝔉, Localization.Away (patternElement 𝔉 σ.val)
+  ∀ σ : GoodPattern E 𝔉, Localization.Away (patternElement 𝔉 σ.1)
 
 /-- The transition map of the system of stages, assembled from the canonical maps of
 localizations. -/
 def patternStageMap {𝔉 𝔊 : Finset A} (h : 𝔉 ⊆ 𝔊) : patternStageRing E 𝔉 →+* patternStageRing E 𝔊 :=
-  RingHom.pi fun σ ↦ (awayMapOfDvd (patternElement_dvd h σ.val)).comp
+  Pi.ringHom fun σ ↦ (awayMapOfDvd (patternElement_dvd h σ.1)).comp
     (Pi.evalRingHom _ (goodRestrict E h σ))
 
 /-- The transition maps of the system of stages, indexed by `𝔉 ≤ 𝔊`. -/
@@ -163,13 +163,13 @@ theorem patternStageMap_comp_algebraMap {𝔉 𝔊 : Finset A} (h : 𝔉 ⊆ �
     (patternStageMap E h).comp (algebraMap A (patternStageRing E 𝔉)) =
       algebraMap A (patternStageRing E 𝔊) :=
   RingHom.ext fun a ↦ funext fun σ ↦
-    DFunLike.congr_fun (awayMapOfDvd_comp_algebraMap (patternElement_dvd h σ.val)) a
+    DFunLike.congr_fun (awayMapOfDvd_comp_algebraMap (patternElement_dvd h σ.1)) a
 
 /-- The transition map from a stage to itself is the identity. -/
 theorem patternStageMap_id (𝔉 : Finset A) :
     patternStageMap E (le_refl 𝔉) = RingHom.id (patternStageRing E 𝔉) :=
   RingHom.ext fun x ↦ funext fun σ ↦
-    DFunLike.congr_fun (awayMapOfDvd_self (patternElement_dvd (le_refl 𝔉) σ.val))
+    DFunLike.congr_fun (awayMapOfDvd_self (patternElement_dvd (le_refl 𝔉) σ.1))
       (x (goodRestrict E (le_refl 𝔉) σ))
 
 /-- The transition maps of the system of stages compose. -/
@@ -177,8 +177,8 @@ theorem patternStageMap_comp {𝔉 𝔊 ℌ : Finset A} (h₁ : 𝔉 ⊆ 𝔊) (
     (patternStageMap E h₂).comp (patternStageMap E h₁) = patternStageMap E (h₁.trans h₂) :=
   RingHom.ext fun x ↦ funext fun σ ↦
     DFunLike.congr_fun
-      (awayMapOfDvd_comp_awayMapOfDvd (patternElement_dvd h₁ (patternRestrict h₂ σ.val))
-        (patternElement_dvd h₂ σ.val))
+      (awayMapOfDvd_comp_awayMapOfDvd (patternElement_dvd h₁ (patternRestrict h₂ σ.1))
+        (patternElement_dvd h₂ σ.1))
       (x (goodRestrict E h₁ (goodRestrict E h₂ σ)))
 
 /-- The stages and their transition maps form a directed system. -/
@@ -214,7 +214,7 @@ theorem isIndZariski_patternStageRing (𝔉 : Finset A) :
     Algebra.IsIndZariski A (patternStageRing E 𝔉) := by
   have : Algebra.IsLocalIso A (patternStageRing E 𝔉) :=
     Algebra.IsLocalIso.pi_of_finite A
-      (fun σ : GoodPattern E 𝔉 ↦ Localization.Away (patternElement 𝔉 σ.val))
+      (fun σ : GoodPattern E 𝔉 ↦ Localization.Away (patternElement 𝔉 σ.1))
   exact Algebra.IsLocalIso.isIndZariski A (patternStageRing E 𝔉)
 
 /-- The colimit is ind-Zariski over `A`. -/
@@ -233,9 +233,9 @@ theorem mk_patternStageRing_le (𝔉 : Finset A) :
   rw [Cardinal.mk_pi, Cardinal.prod_eq_of_fintype]
   simpa using Cardinal.prod_le_of_le_of_aleph0_le
     (Finset.univ : Finset (GoodPattern E 𝔉))
-    (fun σ : GoodPattern E 𝔉 ↦ Cardinal.mk (Localization.Away (patternElement 𝔉 σ.val)))
+    (fun σ : GoodPattern E 𝔉 ↦ Cardinal.mk (Localization.Away (patternElement 𝔉 σ.1)))
     (max ℵ₀ (Cardinal.mk A)) (le_max_left _ _)
-    (fun σ _ ↦ Cardinal.mk_le_of_isLocalization (Submonoid.powers (patternElement 𝔉 σ.val)) _)
+    (fun σ _ ↦ Cardinal.mk_le_of_isLocalization (Submonoid.powers (patternElement 𝔉 σ.1)) _)
 
 /-- The colimit ring has cardinality at most `max ℵ₀ #A`. -/
 theorem mk_patternColimitRing_le :
@@ -270,15 +270,15 @@ kept patterns. -/
 theorem range_comap_algebraMap_patternStageRing (𝔉 : Finset A) :
     Set.range (PrimeSpectrum.comap (algebraMap A (patternStageRing E 𝔉))) =
       ⋃ σ : GoodPattern E 𝔉,
-        (PrimeSpectrum.basicOpen (patternElement 𝔉 σ.val) : Set (PrimeSpectrum A)) := by
+        (PrimeSpectrum.basicOpen (patternElement 𝔉 σ.1) : Set (PrimeSpectrum A)) := by
   rw [← PrimeSpectrum.iUnion_range_comap_comp_evalRingHom (algebraMap A (patternStageRing E 𝔉))]
   exact Set.iUnion_congr fun σ ↦ PrimeSpectrum.localization_away_comap_range
-    (Localization.Away (patternElement 𝔉 σ.val)) (patternElement 𝔉 σ.val)
+    (Localization.Away (patternElement 𝔉 σ.1)) (patternElement 𝔉 σ.1)
 
 /-- The intersection over all finite subsets of the stage images is exactly `E`. -/
 theorem iInter_iUnion_basicOpen_patternElement_eq (hE : SpectralSubset.IsStableCompact E) :
     (⋂ 𝔉 : Finset A, ⋃ σ : GoodPattern E 𝔉,
-      (PrimeSpectrum.basicOpen (patternElement 𝔉 σ.val) : Set (PrimeSpectrum A))) = E := by
+      (PrimeSpectrum.basicOpen (patternElement 𝔉 σ.1) : Set (PrimeSpectrum A))) = E := by
   classical
   refine Set.Subset.antisymm (fun p hp ↦ ?_) fun p hp ↦ ?_
   · by_contra hpE
@@ -293,19 +293,19 @@ theorem iInter_iUnion_basicOpen_patternElement_eq (hE : SpectralSubset.IsStableC
       rw [← ht, Set.mem_compl_iff, not_not, PrimeSpectrum.mem_zeroLocus] at hpV
       exact fun g hg ↦ hpV hg
     obtain ⟨σ, hσ⟩ := Set.mem_iUnion.mp (Set.mem_iInter.mp hp t)
-    obtain ⟨r, hrE, hrs⟩ := σ.property
+    obtain ⟨r, hrE, hrs⟩ := σ.2
     have hrV : r ∉ PrimeSpectrum.zeroLocus (t : Set A) := by
       rw [← Set.mem_compl_iff, ht]
       exact hEV hrE
     obtain ⟨g₀, hg₀t, hg₀r⟩ : ∃ g ∈ t, g ∉ r.asIdeal := by
       rw [PrimeSpectrum.mem_zeroLocus] at hrV
       simpa [Set.subset_def] using hrV
-    have hσg₀ : σ.val ⟨g₀, hg₀t⟩ = false :=
+    have hσg₀ : σ.1 ⟨g₀, hg₀t⟩ = false :=
       Bool.eq_false_iff.mpr fun hb ↦ hg₀r ((hrs ⟨g₀, hg₀t⟩).mpr hb)
     exact (PrimeSpectrum.mem_basicOpen _ _).mp hσ <|
       patternElement_mem_iff.mpr ⟨⟨g₀, hg₀t⟩, hσg₀, hpt g₀ hg₀t⟩
   · refine Set.mem_iInter.mpr fun 𝔉 ↦ Set.mem_iUnion.mpr ?_
-    refine ⟨⟨fun g ↦ decide (g.val ∈ p.asIdeal), ⟨p, hp, fun g ↦ by simp⟩⟩, ?_⟩
+    refine ⟨⟨fun g ↦ decide (g.1 ∈ p.asIdeal), ⟨p, hp, fun g ↦ by simp⟩⟩, ?_⟩
     refine (PrimeSpectrum.mem_basicOpen _ _).mpr fun hmem ↦ ?_
     obtain ⟨g, hg, hgp⟩ := patternElement_mem_iff.mp hmem
     simp only [decide_eq_false_iff_not] at hg

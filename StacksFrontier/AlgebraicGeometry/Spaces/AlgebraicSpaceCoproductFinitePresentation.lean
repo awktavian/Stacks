@@ -192,19 +192,6 @@ theorem isEmpty_points_pullback_of_preimage_range_eq_empty
 
 /-! ### Quasi-compactness of a morphism out of a coproduct -/
 
-/-- Pullbacks of fppf sheaves of sets, found once: instance search for them times out inside the
-proof below. -/
-instance (priority := high) hasPullbacks_sheaf_AlgebraicSpaceCoproductFinitePresentation :
-    HasPullbacks (Sheaf (BigFppfOver.topology B S hS) (Type u)) := by
-  infer_instance
-
-/-- The pullback of two morphisms of fppf sheaves of sets, given directly so that instance search
-does not time out looking for it. -/
-instance (priority := high) hasLimit_cospan_sheaf_AlgebraicSpaceCoproductFinitePresentation
-    {X Y Z : Sheaf (BigFppfOver.topology B S hS) (Type u)} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- **A morphism out of a coproduct of algebraic spaces over `S` is quasi-compact when its
 restrictions to the summands are and, over every affine test object of the site, all but
 finitely many of their base changes have no points.**
@@ -267,8 +254,8 @@ theorem isQuasiCompact_of_isColimit_cofan_of_cofinitely_isEmpty {I : Type v} [Sm
   have hW := isZariskiCover_range_cofan_inj leg hcofan' fun j ↦ hialg (e j)
   refine IsQuasiCompactSpace.of_iso B S hS
     (isQuasiCompactSpace_of_finite_jointly_surjective' B S hS hAalg
-      (A := fun i : ↥J ↦ (pullback (ι i.val) t).obj) (fun i ↦ hialg i.val)
-      (fun i ↦ (pullback.snd (ι i.val) t).hom) (fun i ↦ hqci i.val) fun w ↦ ?_) eA.symm
+      (A := fun i : ↥J ↦ (pullback (ι i.1) t).obj) (fun i ↦ hialg i.1)
+      (fun i ↦ (pullback.snd (ι i.1) t).hom) (fun i ↦ hqci i.1) fun w ↦ ?_) eA.symm
   obtain ⟨j, hj⟩ := exists_mem_range_pointsMap_of_isZariskiCover B S hS hAalg hW w
   have : Mono (leg j).hom := AlgebraicGeometry.Sheaf.mono_hom_cofan_inj leg hcofan' j
   rw [range_pointsMap_ι_range] at hj

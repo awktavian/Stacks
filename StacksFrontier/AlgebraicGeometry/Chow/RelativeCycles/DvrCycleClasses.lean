@@ -114,17 +114,16 @@ private theorem multiplicity_eq_one_of_isIntegral {X Z : Scheme.{u}} (i : Z ⟶ 
     [IsClosedImmersion i] [IsIntegral Z] (ξ : genericPoints Z) :
     componentMultiplicity i ξ = 1 := by
   classical
-  let A : Type u := X.presheaf.stalk (i ξ.val)
-  let B : Type u := Z.presheaf.stalk ξ.val
-  let _ : Module A B := Module.compHom B (i.stalkMap ξ.val).hom
-  let _ : Field B :=
-      (isField_stalk_of_closure_mem_irreducibleComponents (X := Z) ξ.val ξ.property).toField
+  let A : Type u := X.presheaf.stalk (i ξ.1)
+  let B : Type u := Z.presheaf.stalk ξ.1
+  let _ : Module A B := Module.compHom B (i.stalkMap ξ.1).hom
+  let _ : Field B := (isField_stalk_of_closure_mem_irreducibleComponents (X := Z) ξ.1 ξ.2).toField
   have hsimple : IsSimpleModule A B := by
     rw [isSimpleModule_iff_toSpanSingleton_surjective]
     refine ⟨inferInstance, fun b hb c ↦ ?_⟩
-    obtain ⟨a, ha⟩ := i.stalkMap_surjective ξ.val (c / b)
+    obtain ⟨a, ha⟩ := i.stalkMap_surjective ξ.1 (c / b)
     refine ⟨a, ?_⟩
-    change (i.stalkMap ξ.val).hom a * b = c
+    change (i.stalkMap ξ.1).hom a * b = c
     rw [ha, div_mul_cancel₀ c hb]
   simp [componentMultiplicity, A, B]
 
@@ -219,7 +218,7 @@ private theorem cycleAssociatedToClosedSubscheme_pullback_pointClosure_eq_single
     (cycleAssociatedToClosedSubscheme (fieldChowSituation (S.residueField s))
         (f.fiberToSpecResidueField s)
         (pullback.snd (AlgebraicGeometry.reducedPointIdeal X (f.fiberι s y)).subschemeι
-          (f.fiberι s)) (r : ℤ)).val =
+          (f.fiberι s)) (r : ℤ)).1 =
       Function.locallyFinsuppWithin.single y 1 := by
   have hgen : (pullback.snd
       (AlgebraicGeometry.reducedPointIdeal X (f.fiberι s y)).subschemeι (f.fiberι s) :
@@ -257,22 +256,22 @@ theorem flat_of_isIntegral_of_isDominant {R : Type u} [CommRing R] [IsDomain R]
   have : IsZariskiLocalAtSource @Flat.{u} :=
     HasRingHomProperty.instIsZariskiLocalAtSource (Q := @RingHom.Flat.{u, u})
   refine IsZariskiLocalAtSource.of_iSup_eq_top (P := @Flat.{u})
-    (fun U : X.affineOpens ↦ U.val) (iSup_affineOpens_eq_top X) fun U ↦ ?_
-  by_cases hU : Nonempty U.val
-  · have : IsIntegral U.val.toScheme := inferInstance
-    have : IsDominant U.val.ι := Opens.isDominant_ι (U.val.isOpen.dense (by simpa using hU))
-    have : IsSchemeTheoreticallyDominant (U.val.ι ≫ p) :=
+    (fun U : X.affineOpens ↦ U.1) (iSup_affineOpens_eq_top X) fun U ↦ ?_
+  by_cases hU : Nonempty U.1
+  · have : IsIntegral U.1.toScheme := inferInstance
+    have : IsDominant U.1.ι := Opens.isDominant_ι (U.1.isOpen.dense (by simpa using hU))
+    have : IsSchemeTheoreticallyDominant (U.1.ι ≫ p) :=
       IsSchemeTheoreticallyDominant.of_isDominant _
-    let φ : R →+* Γ(U.val.toScheme, ⊤) :=
-      ((Scheme.ΓSpecIso (.of R)).inv ≫ (U.val.ι ≫ p).appTop).hom
-    have heq : U.val.toScheme.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom φ) = U.val.ι ≫ p := by
-      change U.val.toScheme.toSpecΓ ≫ Spec.map
-        ((Scheme.ΓSpecIso (.of R)).inv ≫ (U.val.ι ≫ p).appTop) = _
+    let φ : R →+* Γ(U.1.toScheme, ⊤) :=
+      ((Scheme.ΓSpecIso (.of R)).inv ≫ (U.1.ι ≫ p).appTop).hom
+    have heq : U.1.toScheme.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom φ) = U.1.ι ≫ p := by
+      change U.1.toScheme.toSpecΓ ≫ Spec.map
+        ((Scheme.ΓSpecIso (.of R)).inv ≫ (U.1.ι ≫ p).appTop) = _
       rw [Spec.map_comp, ← Category.assoc, ← Scheme.toSpecΓ_naturality]
       simp
     rw [← heq]
     exact @Flat.comp _ _ _ _ _ inferInstance (flat_specMap_of_injective φ
-      (((U.val.ι ≫ p).app_injective ⊤).comp
+      (((U.1.ι ≫ p).app_injective ⊤).comp
         (Scheme.ΓSpecIso (.of R)).commRingCatIsoToRingEquiv.symm.injective))
   · exact Flat.of_stalkMap _ fun z ↦ (hU ⟨z⟩).elim
 
@@ -382,7 +381,7 @@ private theorem cycleFamily_eq_single_of_ideal_eq_pointClosure {r : ℕ}
     (hy : relativeDimension (fieldChowSituation (S.residueField s)).dimensionFunction
       (f.fiberToSpecResidueField s) y = (r : ℤ)) (Z : HilbertCycleDatum f r)
     (hZ : Z.ideal = AlgebraicGeometry.reducedPointIdeal X (f.fiberι s y)) :
-    (Z.cycleFamily f s).val = Function.locallyFinsuppWithin.single y 1 := by
+    (Z.cycleFamily f s).1 = Function.locallyFinsuppWithin.single y 1 := by
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
   have hval : (Z.cycleFamily f s : FiberCycleGroup f s r) =
       cycleAssociatedToClosedSubscheme (fieldChowSituation (S.residueField s))
@@ -408,7 +407,7 @@ private def cycleClassAt {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFinitePresen
 private theorem cycleClassAt_apply {X S : Scheme.{u}} (f : X ⟶ S)
     [LocallyOfFinitePresentation f] [QuasiCompact f] (r : ℕ) (s : S)
     (β : FreeAbelianGroup (HilbertCycleDatum f r)) :
-    cycleClassAt f r s β = (cycleClassMap f r β s).val :=
+    cycleClassAt f r s β = (cycleClassMap f r β s).1 :=
   rfl
 
 /-- A cycle on a quasi-compact fibre `X_s` is the member over `s` of a combination of cycle
@@ -418,19 +417,19 @@ its coefficients. -/
 private theorem exists_cycleClassMap_apply_eq {X S : Scheme.{u}} (f : X ⟶ S)
     [LocallyOfFinitePresentation f] [QuasiCompact f] (r : ℕ) (s : S) [CompactSpace (f.fiber s)]
     [DecidableEq (f.fiber s)] (c : FiberCycleGroup f s r)
-    (hex : ∀ y : f.fiber s, (c.val : AlgebraicCycle (f.fiber s) ℤ) y ≠ 0 →
+    (hex : ∀ y : f.fiber s, (c.1 : AlgebraicCycle (f.fiber s) ℤ) y ≠ 0 →
       ∃ Z : HilbertCycleDatum f r,
-        (Z.cycleFamily f s).val = Function.locallyFinsuppWithin.single y 1) :
+        (Z.cycleFamily f s).1 = Function.locallyFinsuppWithin.single y 1) :
     ∃ β : FreeAbelianGroup (HilbertCycleDatum f r), cycleClassMap f r β s = c := by
-  have hfin : (c.val : AlgebraicCycle (f.fiber s) ℤ).support.Finite := by
+  have hfin : (c.1 : AlgebraicCycle (f.fiber s) ℤ).support.Finite := by
     simpa using (Function.locallyFinsupp.locallyFiniteSupport
-      (c.val : AlgebraicCycle (f.fiber s) ℤ)).finite_inter_support_of_isCompact
+      (c.1 : AlgebraicCycle (f.fiber s) ℤ)).finite_inter_support_of_isCompact
         (isCompact_univ : IsCompact (Set.univ : Set (f.fiber s)))
-  choose Z hZ using fun x : hfin.toFinset ↦ hex x.val (hfin.mem_toFinset.mp x.property)
-  refine ⟨∑ x ∈ hfin.toFinset.attach, c.val x.val • FreeAbelianGroup.of (Z x), Subtype.ext ?_⟩
+  choose Z hZ using fun x : hfin.toFinset ↦ hex x.1 (hfin.mem_toFinset.mp x.2)
+  refine ⟨∑ x ∈ hfin.toFinset.attach, c.1 x.1 • FreeAbelianGroup.of (Z x), Subtype.ext ?_⟩
   have hterm : ∀ x : hfin.toFinset,
-      cycleClassAt f r s (c.val x.val • FreeAbelianGroup.of (Z x)) =
-        Function.locallyFinsuppWithin.single x.val (c.val x.val) := by
+      cycleClassAt f r s (c.1 x.1 • FreeAbelianGroup.of (Z x)) =
+        Function.locallyFinsuppWithin.single x.1 (c.1 x.1) := by
     intro x
     rw [map_zsmul, cycleClassAt_apply, cycleClassMap_of, hZ x]
     refine Function.locallyFinsuppWithin.ext fun w ↦ ?_
@@ -440,7 +439,7 @@ private theorem exists_cycleClassMap_apply_eq {X S : Scheme.{u}} (f : X ⟶ S)
   rw [← cycleClassAt_apply, map_sum]
   simp only [hterm]
   rw [Finset.sum_attach hfin.toFinset
-    fun w ↦ Function.locallyFinsuppWithin.single w (c.val w)]
+    fun w ↦ Function.locallyFinsuppWithin.single w (c.1 w)]
   exact Function.locallyFinsuppWithin.sum_apply_smul_single_eq_self_on_univ hfin
 
 /-! ### The member of `Hilb(X/S, r)` attached to a point of the generic fibre -/
@@ -496,9 +495,9 @@ theorem exists_cycleClassMap_apply_genericPoint_eq {R : Type u} [CommRing R] [Is
   have := isOpenImmersion_fiberι_genericPoint f
   have : CompactSpace (f.fiber (genericPoint (Spec (.of R)))) := inferInstance
   refine exists_cycleClassMap_apply_eq f r (genericPoint (Spec (.of R))) c fun y hne ↦ ?_
-  have hy := (mem_cyclesOfDimension_iff_forall_point _ _ _ _).mp c.property y hne
+  have hy := (mem_cyclesOfDimension_iff_forall_point _ _ _ _).mp c.2 y hne
   have hx : f (f.fiberι (genericPoint (Spec (.of R))) y) = genericPoint (Spec (.of R)) :=
-    (f.fiberHomeo (genericPoint (Spec (.of R))) y).property
+    (f.fiberHomeo (genericPoint (Spec (.of R))) y).2
   exact ⟨_, cycleFamily_eq_single_of_ideal_eq_pointClosure f (genericPoint (Spec (.of R))) y hy
     (pointClosureDatum f (f.fiberι (genericPoint (Spec (.of R))) y) hx
       (fiberDimension_pointClosure_eq f (genericPoint (Spec (.of R))) y hy).le) rfl⟩
@@ -519,10 +518,10 @@ theorem surjective_relativeCycleClassMap {r : ℕ} {R : Type u} [CommRing R] [Is
     Function.Surjective (relativeCycleClassMap (r := r) f) := by
   intro α
   obtain ⟨β, hβ⟩ :=
-    exists_cycleClassMap_apply_genericPoint_eq f r (α.val (genericPoint (Spec (.of R))))
+    exists_cycleClassMap_apply_genericPoint_eq f r (α.1 (genericPoint (Spec (.of R))))
   refine ⟨β, Subtype.ext ?_⟩
   refine (IsRelativeCycle.eq_iff_eq_of_mem_genericPoints f r
-    (relativeCycleClassMap (r := r) f β).property α.property).mpr fun ζ hζ ↦ ?_
+    (relativeCycleClassMap (r := r) f β).2 α.2).mpr fun ζ hζ ↦ ?_
   rw [genericPoints_eq_singleton] at hζ
   rwa [Set.mem_singleton_iff.mp hζ, relativeCycleClassMap_val f β]
 

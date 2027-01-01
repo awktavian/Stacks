@@ -165,7 +165,7 @@ abbrev tautologicalDatumTwist : (projectiveBundle X F).Modules :=
 /-- `𝒪_{𝐏(F)}(1)` is invertible. -/
 theorem isInvertible_tautologicalDatumTwist :
     AlgebraicGeometry.SheafOfModules.IsInvertible (projectiveBundle X F).presheaf
-      (projectiveBundle X F).ringCatSheaf.property (tautologicalDatumTwist F) :=
+      (projectiveBundle X F).ringCatSheaf.2 (tautologicalDatumTwist F) :=
   (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mp
     (@Stacks.Modules.isInvertible_pullback _ _ (bundlePresentationIso F).inv _
       ((Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mpr
@@ -194,10 +194,7 @@ instance epi_tautologicalDatumUniv : Epi (tautologicalDatumUniv F) := by
       (isQuasicoherentPieces_of_isQuasicoherent F)) :=
     Stacks.ProjectiveBundleSplitting.epi_tautologicalMap F _
   unfold tautologicalDatumUniv
-  exact epi_comp' (@IsIso.epi_of_iso _ _ _ _ _ (Iso.isIso_inv (Iso.app _ F)))
-    (epi_comp' (@IsIso.epi_of_iso _ _ _ _ _ (Iso.isIso_inv (Iso.app
-      (Scheme.Modules.pullbackComp (bundlePresentationIso F).inv (symGradedBundle F).toBase) F)))
-      (Functor.map_epi _ _))
+  infer_instance
 
 /-- **The tautological datum of the projective bundle of an arbitrary quasi-coherent module**:
 `𝒪_{𝐏(F)}(1)` together with its universal surjection from `π^*F`. No hypothesis is placed on the

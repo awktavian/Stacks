@@ -67,7 +67,7 @@ germ is the germ of a section over some neighbourhood, which restricts to the in
 two sections over the initial neighbourhood with the same germ agree on a refinement, from which
 the initial neighbourhood maps back by the identity. -/
 theorem bijective_geometricModuleStalkGerm_of_isInitial (X : AlgebraicSpaces B S hS)
-    (x : GeometricPoint B S hS X.obj) (F : Modules.{u, m} B S hS X.obj X.property)
+    (x : GeometricPoint B S hS X.1) (F : Modules.{u, m} B S hS X.1 X.2)
     {N₀ : SmallEtaleNeighborhood x} (h : IsInitial N₀) :
     Function.Bijective (geometricModuleStalkGerm B S hS X x F N₀) := by
   refine ⟨fun s t hst => ?_, fun z => ?_⟩
@@ -77,7 +77,7 @@ theorem bijective_geometricModuleStalkGerm_of_isInitial (X : AlgebraicSpaces B S
       intro u
       have hcomp : f.hom.op ≫ (h.to M).hom.op = 𝟙 (Opposite.op N₀.chart) := by
         rw [← op_comp]
-        change (h.to M ≫ f).hom.op = _
+        show (h.to M ≫ f).hom.op = _
         rw [h.hom_ext (h.to M ≫ f) (𝟙 N₀)]
         rfl
       refine (PresheafOfModules.map_comp_apply F.val f.hom.op (h.to M).hom.op u).symm.trans ?_
@@ -122,7 +122,7 @@ def strictHenselizationGeometricPoint :
 theorem strictHenselizationToSpace_app_lift :
     (strictHenselizationToSpace hY ybar).app (Opposite.op ybar.val.siteObject)
       (strictHenselizationLift hY ybar) = ybar.val.value := by
-  change (strictHenselizationNbhd hY ybar).chart.obj.hom.app _
+  show (strictHenselizationNbhd hY ybar).chart.obj.hom.app _
     (strictHenselizationLift hY ybar ≫ strictHenselizationToChart hY ybar) = _
   rw [strictHenselizationLift_comp_toChart]
   exact (strictHenselizationNbhd hY ybar).point_comp
@@ -383,21 +383,21 @@ theorem contains_strictHenselizationAffineNbhd
   have : Etale ((strictHenselizationSite hY ybar).inclusion.map
       ((etaleNeighborhoodAffineInclusion (strictHenselizationSite hY ybar)
         (strictHenselizationChart hY ybar) (contains_strictHenselizationSite hY ybar)
-        (strictHenselizationChartPoint hY ybar)).obj a).obj.obj.hom) :=
+        (strictHenselizationChartPoint hY ybar)).obj a).1.obj.hom) :=
     ((etaleNeighborhoodAffineInclusion (strictHenselizationSite hY ybar)
       (strictHenselizationChart hY ybar) (contains_strictHenselizationSite hY ybar)
-      (strictHenselizationChartPoint hY ybar)).obj a).obj.property
+      (strictHenselizationChartPoint hY ybar)).obj a).1.property
   have : CompactSpace ((strictHenselizationSite hY ybar).inclusion.obj
       ((etaleNeighborhoodAffineInclusion (strictHenselizationSite hY ybar)
         (strictHenselizationChart hY ybar) (contains_strictHenselizationSite hY ybar)
-        (strictHenselizationChartPoint hY ybar)).obj a).obj.obj.left) :=
+        (strictHenselizationChartPoint hY ybar)).obj a).1.obj.left) :=
     (inferInstance : CompactSpace ((etaleNeighborhoodAffineDiagram (strictHenselizationSite hY ybar)
       (strictHenselizationChart hY ybar) (contains_strictHenselizationSite hY ybar)
       (strictHenselizationChartPoint hY ybar)).obj a))
   exact (Scheme.size_le_of_locallyOfFiniteType ((strictHenselizationSite hY ybar).inclusion.map
       ((etaleNeighborhoodAffineInclusion (strictHenselizationSite hY ybar)
         (strictHenselizationChart hY ybar) (contains_strictHenselizationSite hY ybar)
-        (strictHenselizationChartPoint hY ybar)).obj a).obj.obj.hom)).trans_lt
+        (strictHenselizationChartPoint hY ybar)).obj a).1.obj.hom)).trans_lt
     (contains_strictHenselizationChart hY ybar)
 
 variable {hY ybar} in
@@ -413,16 +413,16 @@ def strictHenselizationAffineRefinement
     ((strictHenselizationSite hY ybar).inclusion.map
       ((etaleNeighborhoodAffineInclusion (strictHenselizationSite hY ybar)
         (strictHenselizationChart hY ybar) (contains_strictHenselizationSite hY ybar)
-        (strictHenselizationChartPoint hY ybar)).obj a).obj.obj.hom)
+        (strictHenselizationChartPoint hY ybar)).obj a).1.obj.hom)
     ((etaleNeighborhoodAffineInclusion (strictHenselizationSite hY ybar)
         (strictHenselizationChart hY ybar) (contains_strictHenselizationSite hY ybar)
-        (strictHenselizationChartPoint hY ybar)).obj a).obj.property
+        (strictHenselizationChartPoint hY ybar)).obj a).1.property
     ((etaleNeighborhoodAffineInclusion (strictHenselizationSite hY ybar)
         (strictHenselizationChart hY ybar) (contains_strictHenselizationSite hY ybar)
-        (strictHenselizationChartPoint hY ybar)).obj a).val.val
+        (strictHenselizationChartPoint hY ybar)).obj a).2.1
     ((etaleNeighborhoodAffineInclusion (strictHenselizationSite hY ybar)
         (strictHenselizationChart hY ybar) (contains_strictHenselizationSite hY ybar)
-        (strictHenselizationChartPoint hY ybar)).obj a).val.property
+        (strictHenselizationChartPoint hY ybar)).obj a).2.2
 
 end LocalRing
 
@@ -439,7 +439,7 @@ def strictHenselizationAffineSection (a : etaleNeighborhoodAffineIndex 𝔈 𝔙
     strictHenselizationObj hY ybar ⟶ (strictHenselizationAffineRefinement a).left.chart.obj.left :=
   siteHomMk B S hS ((strictHenselizationAffineCone 𝔈 𝔙 𝔥 𝔳).π.app a) (by
     change (strictHenselizationAffineCone 𝔈 𝔙 𝔥 𝔳).π.app a ≫
-        ((𝔈).inclusion.map ((etaleNeighborhoodAffineInclusion 𝔈 𝔙 𝔥 𝔳).obj a).obj.obj.hom ≫
+        ((𝔈).inclusion.map ((etaleNeighborhoodAffineInclusion 𝔈 𝔙 𝔥 𝔳).obj a).1.obj.hom ≫
           B.inclusion.map (strictHenselizationNbhd hY ybar).chart.obj.left.hom) =
       strictHenselizationSchemeToChart hY ybar ≫
         B.inclusion.map (strictHenselizationNbhd hY ybar).chart.obj.left.hom

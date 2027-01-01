@@ -134,16 +134,17 @@ theorem baseRingToSections_isoSpec :
     baseRingToSections Γ(Y, ⊤) (Over.mk (f ≫ Y.isoSpec.hom)) (op ⊤) = f.appTop.hom := by
   have h : (Scheme.ΓSpecIso Γ(Y, ⊤)).inv ≫ (f ≫ Y.isoSpec.hom).appTop = f.appTop := by
     rw [Scheme.Hom.comp_appTop]
-    change (Scheme.ΓSpecIso Γ(Y, ⊤)).inv ≫ Y.toSpecΓ.appTop ≫ f.appTop = f.appTop
+    show (Scheme.ΓSpecIso Γ(Y, ⊤)).inv ≫ Y.toSpecΓ.appTop ≫ f.appTop = f.appTop
     rw [Scheme.toSpecΓ_appTop, Iso.inv_hom_id_assoc]
   have hid : (TopologicalSpace.Opens.leTop (⊤ : X.Opens)).op = 𝟙 (op ⊤) := rfl
   ext a
-  change ((forget₂ CommRingCat RingCat).map ((Scheme.ΓSpecIso Γ(Y, ⊤)).inv ≫
+  show ((forget₂ CommRingCat RingCat).map ((Scheme.ΓSpecIso Γ(Y, ⊤)).inv ≫
     (f ≫ Y.isoSpec.hom).appTop) ≫
       X.ringCatSheaf.obj.map (TopologicalSpace.Opens.leTop (⊤ : X.Opens)).op).hom a = _
   rw [hid, CategoryTheory.Functor.map_id]
-  change ((Scheme.ΓSpecIso Γ(Y, ⊤)).inv ≫ (f ≫ Y.isoSpec.hom).appTop).hom a = _
+  show ((Scheme.ΓSpecIso Γ(Y, ⊤)).inv ≫ (f ≫ Y.isoSpec.hom).appTop).hom a = _
   rw [h]
+  rfl
 
 /-- **[Stacks, Tag 01XK] in degree `i : ℕ`.** For `f : X ⟶ Y` quasi-compact and quasi-separated
 with `Y` affine, the cohomology `Hⁱ(X, 𝓕)`, a `Γ(Y, 𝒪_Y)`-module by restriction of scalars along
@@ -244,7 +245,7 @@ theorem nonempty_proIso_rightDerivedPlus_idealPowerSystem
   let I₀ := J.ideal ⟨⊤, isAffineOpen_top Y⟩
   let X' : Over (Spec (.of Γ(Y, ⊤))) := Over.mk (f ≫ Y.isoSpec.hom)
   have hX : IsProper X'.hom := by
-    change IsProper (f ≫ Y.isoSpec.hom)
+    show IsProper (f ≫ Y.isoSpec.hom)
     infer_instance
   obtain ⟨-, -, -, -, -, -, ⟨p02⟩⟩ := exists_uniform_bound_cohomology_of_isProper I₀ X' F hX i
   let G := ((Scheme.Modules.pushforward f).rightDerivedPlus (i : ℤ)).obj F

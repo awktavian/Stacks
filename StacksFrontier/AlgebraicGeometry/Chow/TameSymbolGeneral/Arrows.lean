@@ -59,14 +59,14 @@ attribute [local instance] isIntegral_integralComponentAt
 /-- **`⨁_{δ(x) = j} K^M_n(κ(x))`**: the locally finite families of degree-`n` Milnor K-classes at
 the points of `X` where `δ` takes the value `j`. -/
 abbrev DimMilnorChainGroup (X : Scheme.{u}) (δ : X → ℤ) (j : ℤ) (n : ℕ) : Type u :=
-  ↥(locallyFiniteDirectSum X {x | δ x = j} fun x ↦ MilnorKTheory (X.residueField x.val) n)
+  ↥(locallyFiniteDirectSum X {x | δ x = j} fun x ↦ MilnorKTheory (X.residueField x.1) n)
 
 /-- **On a quasi-compact scheme the locally finite families are the finitely supported ones**, so
 that for a Noetherian `X` the group `Stacks.Chow.DimMilnorChainGroup` is the direct sum
 `⨁_{δ(x) = j} K^M_n(κ(x))` of the source. -/
 theorem mem_dimMilnorChainGroup_iff_finite {X : Scheme.{u}} [CompactSpace X] (δ : X → ℤ) (j : ℤ)
-    (n : ℕ) (a : ∀ x : {x : X | δ x = j}, MilnorKTheory (X.residueField x.val) n) :
-    a ∈ locallyFiniteDirectSum X {x | δ x = j} (fun x ↦ MilnorKTheory (X.residueField x.val) n) ↔
+    (n : ℕ) (a : ∀ x : {x : X | δ x = j}, MilnorKTheory (X.residueField x.1) n) :
+    a ∈ locallyFiniteDirectSum X {x | δ x = j} (fun x ↦ MilnorKTheory (X.residueField x.1) n) ↔
       {x | a x ≠ 0}.Finite := by
   constructor
   · intro ha
@@ -80,15 +80,15 @@ variable {X : Scheme.{u}}
 family of sets. -/
 theorem locallyFinite_closure_support_of_mem_locallyFiniteDirectSum (T : Set X)
     (G : T → Type*) [∀ x, AddCommGroup (G x)] (ξ : ↥(locallyFiniteDirectSum X T G)) :
-    LocallyFinite fun j : {x : T // ξ.val x ≠ 0} ↦ closure ({j.val.val} : Set X) := by
+    LocallyFinite fun j : {x : T // ξ.1 x ≠ 0} ↦ closure ({j.1.1} : Set X) := by
   intro z
   obtain ⟨_, ⟨U, hUaff, rfl⟩, hzU, -⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ z) isOpen_univ
-  refine ⟨(U : Set X), U.is_open'.mem_nhds hzU, ?_⟩
-  refine Set.Finite.of_finite_image (f := fun j : {x : T // ξ.val x ≠ 0} ↦ j.val)
-    ((ξ.property U hUaff.isCompact).subset ?_) (Set.injOn_of_injective Subtype.val_injective)
+  refine ⟨(U : Set X), U.2.mem_nhds hzU, ?_⟩
+  refine Set.Finite.of_finite_image (f := fun j : {x : T // ξ.1 x ≠ 0} ↦ j.1)
+    ((ξ.2 U hUaff.isCompact).subset ?_) (Set.injOn_of_injective Subtype.val_injective)
   rintro _ ⟨j, ⟨w, hwcl, hwU⟩, rfl⟩
-  exact ⟨(specializes_iff_mem_closure.mpr hwcl).mem_open U.is_open' hwU, j.property⟩
+  exact ⟨(specializes_iff_mem_closure.mpr hwcl).mem_open U.2 hwU, j.2⟩
 
 /-! ### A drop of one makes the local ring one-dimensional -/
 
@@ -112,7 +112,7 @@ theorem ringKrullDim_pointClosureStalk_eq_one_of_eq_add_one {δ : X → ℤ}
     ringKrullDim ((integralComponentAt x).subscheme.presheaf.stalk
       (pointClosurePoint x (specializes_iff_mem_closure.mp hspec))) = 1 := by
   have himm := isImmediateSpecialization_of_eq_add_one hδ hspec hdrop
-  have key : ∀ a b : (integralComponentAt x).subscheme, a ⤳ b ↔ (a.val : X) ⤳ b.val := fun a b ↦
+  have key : ∀ a b : (integralComponentAt x).subscheme, a ⤳ b ↔ (a.1 : X) ⤳ b.1 := fun a b ↦
     (integralComponentAt x).subschemeι.isClosedEmbedding.isInducing.specializes_iff.symm
   have hcoh : Order.coheight (pointClosurePoint x (specializes_iff_mem_closure.mp hspec)) = 1 := by
     refine (coheight_eq_one_iff_isImmediateSpecialization_pointClosure x
@@ -148,14 +148,13 @@ def pointClosureTameSymbol (hN : N.PreservesGrading) (x : X) {x' : X}
 
 variable (δ : X → ℤ) (hδ : ∀ ⦃x y : X⦄, x ⤳ y → x ≠ y → δ y < δ x)
 
-omit [IsLocallyNoetherian X] in
 include hδ in
 /-- The drop of one along `x ⇝ x'` between the two levels of the arrow. -/
 theorem ringKrullDim_eq_one_of_mem (j : ℤ) {x : {x : X | δ x = j + 1}}
-    {x' : {x : X | δ x = j}} (h : (x.val : X) ⤳ (x'.val : X)) :
-    ringKrullDim ((integralComponentAt x.val).subscheme.presheaf.stalk
-      (pointClosurePoint x.val (specializes_iff_mem_closure.mp h))) = 1 :=
-  ringKrullDim_pointClosureStalk_eq_one_of_eq_add_one hδ h (by rw [x.property, x'.property])
+    {x' : {x : X | δ x = j}} (h : (x.1 : X) ⤳ (x'.1 : X)) :
+    ringKrullDim ((integralComponentAt x.1).subscheme.presheaf.stalk
+      (pointClosurePoint x.1 (specializes_iff_mem_closure.mp h))) = 1 :=
+  ringKrullDim_pointClosureStalk_eq_one_of_eq_add_one hδ h (by rw [x.2, x'.2])
 
 open Classical in
 /-- The contribution of a point `x` with `δ(x) = j + 1` to the coefficient at a point `x'` with
@@ -163,10 +162,10 @@ open Classical in
 does not specialize to `x'`. -/
 def dimMilnorChainBoundaryTerm (hN : N.PreservesGrading) (i : ℕ) (j : ℤ)
     (ξ : DimMilnorChainGroup X δ (j + 1) (i + 1)) (x : {x : X | δ x = j + 1})
-    (x' : {x : X | δ x = j}) : MilnorKTheory ↥(X.residueField x'.val) i :=
-  if h : (x.val : X) ⤳ (x'.val : X) then
-    pointClosureTameSymbol hN x.val (specializes_iff_mem_closure.mp h)
-      (ringKrullDim_eq_one_of_mem δ hδ j h) i (ξ.val x)
+    (x' : {x : X | δ x = j}) : MilnorKTheory ↥(X.residueField x'.1) i :=
+  if h : (x.1 : X) ⤳ (x'.1 : X) then
+    pointClosureTameSymbol hN x.1 (specializes_iff_mem_closure.mp h)
+      (ringKrullDim_eq_one_of_mem δ hδ j h) i (ξ.1 x)
   else 0
 
 variable {δ hδ}
@@ -176,24 +175,24 @@ open Classical in
 chain at `x`. -/
 theorem dimMilnorChainBoundaryTerm_of_specializes (hN : N.PreservesGrading) (i : ℕ) (j : ℤ)
     (ξ : DimMilnorChainGroup X δ (j + 1) (i + 1)) (x : {x : X | δ x = j + 1})
-    (x' : {x : X | δ x = j}) (h : (x.val : X) ⤳ (x'.val : X)) :
+    (x' : {x : X | δ x = j}) (h : (x.1 : X) ⤳ (x'.1 : X)) :
     dimMilnorChainBoundaryTerm δ hδ hN i j ξ x x' =
-      pointClosureTameSymbol hN x.val (specializes_iff_mem_closure.mp h)
-        (ringKrullDim_eq_one_of_mem δ hδ j h) i (ξ.val x) := by
-  rw [dimMilnorChainBoundaryTerm, dite_eq_left h]
+      pointClosureTameSymbol hN x.1 (specializes_iff_mem_closure.mp h)
+        (ringKrullDim_eq_one_of_mem δ hδ j h) i (ξ.1 x) := by
+  rw [dimMilnorChainBoundaryTerm, dif_pos h]
 
 open Classical in
 /-- When `x` does not specialize to `x'`, the contribution of `x` at `x'` is zero. -/
 theorem dimMilnorChainBoundaryTerm_of_not_specializes (hN : N.PreservesGrading) (i : ℕ)
     (j : ℤ) (ξ : DimMilnorChainGroup X δ (j + 1) (i + 1)) (x : {x : X | δ x = j + 1})
-    (x' : {x : X | δ x = j}) (h : ¬(x.val : X) ⤳ (x'.val : X)) :
+    (x' : {x : X | δ x = j}) (h : ¬(x.1 : X) ⤳ (x'.1 : X)) :
     dimMilnorChainBoundaryTerm δ hδ hN i j ξ x x' = 0 := by
-  rw [dimMilnorChainBoundaryTerm, dite_eq_right h]
+  rw [dimMilnorChainBoundaryTerm, dif_neg h]
 
 open Classical in
 /-- A point `x` at which the chain vanishes contributes zero at every `x'`. -/
 theorem dimMilnorChainBoundaryTerm_of_eq_zero (hN : N.PreservesGrading) (i : ℕ) (j : ℤ)
-    (ξ : DimMilnorChainGroup X δ (j + 1) (i + 1)) {x : {x : X | δ x = j + 1}} (hx : ξ.val x = 0)
+    (ξ : DimMilnorChainGroup X δ (j + 1) (i + 1)) {x : {x : X | δ x = j + 1}} (hx : ξ.1 x = 0)
     (x' : {x : X | δ x = j}) : dimMilnorChainBoundaryTerm δ hδ hN i j ξ x x' = 0 := by
   rw [dimMilnorChainBoundaryTerm]
   split
@@ -210,7 +209,7 @@ theorem dimMilnorChainBoundaryTerm_add (hN : N.PreservesGrading) (i : ℕ) (j : 
         dimMilnorChainBoundaryTerm δ hδ hN i j η x x' := by
   rw [dimMilnorChainBoundaryTerm, dimMilnorChainBoundaryTerm, dimMilnorChainBoundaryTerm]
   split
-  · rw [show (ξ + η).val x = ξ.val x + η.val x from rfl, map_add]
+  · rw [show (ξ + η).1 x = ξ.1 x + η.1 x from rfl, map_add]
   · rw [add_zero]
 
 /-- A point `x` contributing a nonzero term at `x'` carries a nonzero class and specializes
@@ -219,7 +218,7 @@ private theorem ne_zero_and_specializes_of_dimMilnorChainBoundaryTerm_ne_zero
     (hN : N.PreservesGrading) (i : ℕ) (j : ℤ) (ξ : DimMilnorChainGroup X δ (j + 1) (i + 1))
     {x : {x : X | δ x = j + 1}} {x' : {x : X | δ x = j}}
     (hx : dimMilnorChainBoundaryTerm δ hδ hN i j ξ x x' ≠ 0) :
-    ξ.val x ≠ 0 ∧ (x.val : X) ⤳ (x'.val : X) :=
+    ξ.1 x ≠ 0 ∧ (x.1 : X) ⤳ (x'.1 : X) :=
   ⟨fun h ↦ hx (dimMilnorChainBoundaryTerm_of_eq_zero hN i j ξ h x'), by
     by_contra hnot
     exact hx (dimMilnorChainBoundaryTerm_of_not_specializes hN i j ξ x x' hnot)⟩
@@ -232,12 +231,12 @@ theorem finite_support_dimMilnorChainBoundaryTerm (hN : N.PreservesGrading) (i :
     (Function.support fun x : {x : X | δ x = j + 1} ↦
       dimMilnorChainBoundaryTerm δ hδ hN i j ξ x x').Finite := by
   obtain ⟨t, ht, hfin⟩ :=
-    locallyFinite_closure_support_of_mem_locallyFiniteDirectSum _ _ ξ x'.val
+    locallyFinite_closure_support_of_mem_locallyFiniteDirectSum _ _ ξ x'.1
   refine (Set.Finite.image
-    (fun q : {x : {x : X | δ x = j + 1} // ξ.val x ≠ 0} ↦ q.val) hfin).subset ?_
+    (fun q : {x : {x : X | δ x = j + 1} // ξ.1 x ≠ 0} ↦ q.1) hfin).subset ?_
   intro x hx
   obtain ⟨hax, hspec⟩ := ne_zero_and_specializes_of_dimMilnorChainBoundaryTerm_ne_zero hN i j ξ hx
-  exact ⟨⟨x, hax⟩, ⟨x'.val, specializes_iff_mem_closure.mp hspec, mem_of_mem_nhds ht⟩, rfl⟩
+  exact ⟨⟨x, hax⟩, ⟨x'.1, specializes_iff_mem_closure.mp hspec, mem_of_mem_nhds ht⟩, rfl⟩
 
 /-! ### The coefficient -/
 
@@ -246,7 +245,7 @@ variable (δ hδ) in
 `δ(x) = j + 1`, of the local tame symbols of the classes of the chain. -/
 def dimMilnorChainBoundaryCoeff (hN : N.PreservesGrading) (i : ℕ) (j : ℤ)
     (ξ : DimMilnorChainGroup X δ (j + 1) (i + 1)) (x' : {x : X | δ x = j}) :
-    MilnorKTheory ↥(X.residueField x'.val) i :=
+    MilnorKTheory ↥(X.residueField x'.1) i :=
   ∑ᶠ x : {x : X | δ x = j + 1}, dimMilnorChainBoundaryTerm δ hδ hN i j ξ x x'
 
 /-- The coefficient at `x'` is additive in the chain. -/
@@ -275,34 +274,34 @@ scheme `closure {x}`, so `Stacks.Chow.finite_stalkTameSymbol_ne_zero` applies th
 theorem finite_dimMilnorChainBoundaryTerm_ne_zero (hN : N.PreservesGrading) (i : ℕ) (j : ℤ)
     (ξ : DimMilnorChainGroup X δ (j + 1) (i + 1)) (x : {x : X | δ x = j + 1}) (U : X.Opens)
     (hU : IsCompact (U : Set X)) :
-    {x' : {x : X | δ x = j} | (x'.val : X) ∈ (U : Set X) ∧
+    {x' : {x : X | δ x = j} | (x'.1 : X) ∈ (U : Set X) ∧
       dimMilnorChainBoundaryTerm δ hδ hN i j ξ x x' ≠ 0}.Finite := by
   classical
-  let _ : IsLocallyNoetherian (integralComponentAt x.val).subscheme :=
-    LocallyOfFiniteType.isLocallyNoetherian (integralComponentAt x.val).subschemeι
-  have hVcompact : IsCompact ((((integralComponentAt x.val).subschemeι ⁻¹ᵁ U) :
-      Set (integralComponentAt x.val).subscheme) : Set (integralComponentAt x.val).subscheme) :=
-    ((integralComponentAt x.val).subschemeι.isClosedEmbedding.isInducing.isCompact_preimage
-      (integralComponentAt x.val).subschemeι.isClosedEmbedding.isClosed_range hU)
-  have hfin := finite_stalkTameSymbol_ne_zero (pointClosureFunctionFieldEquiv x.val) hN
-    ((integralComponentAt x.val).subschemeι ⁻¹ᵁ U) hVcompact i (ξ.val x)
-  refine Set.Finite.of_finite_image (f := fun x' : {x : X | δ x = j} ↦ (x'.val : X))
-    ((hfin.image fun z ↦ ((integralComponentAt x.val).subschemeι z.val : X)).subset ?_)
+  let _ : IsLocallyNoetherian (integralComponentAt x.1).subscheme :=
+    LocallyOfFiniteType.isLocallyNoetherian (integralComponentAt x.1).subschemeι
+  have hVcompact : IsCompact ((((integralComponentAt x.1).subschemeι ⁻¹ᵁ U) :
+      Set (integralComponentAt x.1).subscheme) : Set (integralComponentAt x.1).subscheme) :=
+    ((integralComponentAt x.1).subschemeι.isClosedEmbedding.isInducing.isCompact_preimage
+      (integralComponentAt x.1).subschemeι.isClosedEmbedding.isClosed_range hU)
+  have hfin := finite_stalkTameSymbol_ne_zero (pointClosureFunctionFieldEquiv x.1) hN
+    ((integralComponentAt x.1).subschemeι ⁻¹ᵁ U) hVcompact i (ξ.1 x)
+  refine Set.Finite.of_finite_image (f := fun x' : {x : X | δ x = j} ↦ (x'.1 : X))
+    ((hfin.image fun z ↦ ((integralComponentAt x.1).subschemeι z.1 : X)).subset ?_)
     (Set.injOn_of_injective Subtype.val_injective)
   rintro _ ⟨x', ⟨hx'U, hx'ne⟩, rfl⟩
-  by_cases hspec : (x.val : X) ⤳ (x'.val : X)
-  · have hmem : (x'.val : X) ∈ closure ({(x.val : X)} : Set X) :=
+  by_cases hspec : (x.1 : X) ⤳ (x'.1 : X)
+  · have hmem : (x'.1 : X) ∈ closure ({(x.1 : X)} : Set X) :=
       specializes_iff_mem_closure.mp hspec
-    refine ⟨⟨pointClosurePoint x.val hmem, ringKrullDim_eq_one_of_mem δ hδ j hspec⟩, ⟨?_, ?_⟩,
-      subschemeι_pointClosurePoint x.val hmem⟩
-    · change (integralComponentAt x.val).subschemeι (pointClosurePoint x.val hmem) ∈ (U : Set X)
-      rw [subschemeι_pointClosurePoint x.val hmem]
+    refine ⟨⟨pointClosurePoint x.1 hmem, ringKrullDim_eq_one_of_mem δ hδ j hspec⟩, ⟨?_, ?_⟩,
+      subschemeι_pointClosurePoint x.1 hmem⟩
+    · show (integralComponentAt x.1).subschemeι (pointClosurePoint x.1 hmem) ∈ (U : Set X)
+      rw [subschemeι_pointClosurePoint x.1 hmem]
       exact hx'U
     · intro hzero
       refine hx'ne ?_
       rw [dimMilnorChainBoundaryTerm_of_specializes hN i j ξ x x' hspec, pointClosureTameSymbol,
         AddMonoidHom.comp_apply]
-      exact (congrArg (milnorKTransport (pointClosureResidueFieldEquiv x.val hmem).toRingHom i)
+      exact (congrArg (milnorKTransport (pointClosureResidueFieldEquiv x.1 hmem).toRingHom i)
         hzero).trans (map_zero _)
   · exact absurd (dimMilnorChainBoundaryTerm_of_not_specializes hN i j ξ x x' hspec) hx'ne
 
@@ -312,11 +311,10 @@ with `δ(x) = j + 1` at which the chain is nonzero can contribute, and each cont
 finitely many points of `U`. -/
 theorem finite_dimMilnorChainBoundaryCoeff_ne_zero (hN : N.PreservesGrading) (i : ℕ) (j : ℤ)
     (ξ : DimMilnorChainGroup X δ (j + 1) (i + 1)) (U : X.Opens) (hU : IsCompact (U : Set X)) :
-    {x' : {x : X | δ x = j} | (x'.val : X) ∈ (U : Set X) ∧
+    {x' : {x : X | δ x = j} | (x'.1 : X) ∈ (U : Set X) ∧
       dimMilnorChainBoundaryCoeff δ hδ hN i j ξ x' ≠ 0}.Finite := by
   classical
-  have hF : {x : {x : X | δ x = j + 1} | (x.val : X) ∈ (U : Set X) ∧ ξ.val x ≠ 0}.Finite :=
-      ξ.property U hU
+  have hF : {x : {x : X | δ x = j + 1} | (x.1 : X) ∈ (U : Set X) ∧ ξ.1 x ≠ 0}.Finite := ξ.2 U hU
   refine (hF.biUnion
     (fun x _ ↦ finite_dimMilnorChainBoundaryTerm_ne_zero (hδ := hδ) hN i j ξ x U hU)).subset ?_
   rintro x' ⟨hx'U, hx'ne⟩
@@ -327,9 +325,9 @@ theorem finite_dimMilnorChainBoundaryCoeff_ne_zero (hN : N.PreservesGrading) (i 
     exact finsum_zero
   obtain ⟨x, hx⟩ := hsupp
   obtain ⟨hax, hspec⟩ := ne_zero_and_specializes_of_dimMilnorChainBoundaryTerm_ne_zero hN i j ξ hx
-  exact Set.mem_biUnion (show x ∈ {y : {x : X | δ x = j + 1} | (y.val : X) ∈ (U : Set X) ∧
-    ξ.val y ≠ 0} from ⟨hspec.mem_open U.is_open' hx'U, hax⟩) (show x' ∈ {y' : {x : X | δ x = j} |
-      (y'.val : X) ∈ (U : Set X) ∧ dimMilnorChainBoundaryTerm δ hδ hN i j ξ x y' ≠ 0} from
+  exact Set.mem_biUnion (show x ∈ {y : {x : X | δ x = j + 1} | (y.1 : X) ∈ (U : Set X) ∧
+    ξ.1 y ≠ 0} from ⟨hspec.mem_open U.2 hx'U, hax⟩) (show x' ∈ {y' : {x : X | δ x = j} |
+      (y'.1 : X) ∈ (U : Set X) ∧ dimMilnorChainBoundaryTerm δ hδ hN i j ξ x y' ≠ 0} from
       ⟨hx'U, hx⟩)
 
 /-! ### The arrow -/
@@ -351,7 +349,7 @@ def dimMilnorChainBoundary (hN : N.PreservesGrading) (i : ℕ) (j : ℤ) :
 @[simp]
 theorem dimMilnorChainBoundary_apply (hN : N.PreservesGrading) (i : ℕ) (j : ℤ)
     (ξ : DimMilnorChainGroup X δ (j + 1) (i + 1)) (x' : {x : X | δ x = j}) :
-    (dimMilnorChainBoundary δ hδ hN i j ξ).val x' = dimMilnorChainBoundaryCoeff δ hδ hN i j ξ x' :=
+    (dimMilnorChainBoundary δ hδ hN i j ξ).1 x' = dimMilnorChainBoundaryCoeff δ hδ hN i j ξ x' :=
   rfl
 
 end Stacks.Chow

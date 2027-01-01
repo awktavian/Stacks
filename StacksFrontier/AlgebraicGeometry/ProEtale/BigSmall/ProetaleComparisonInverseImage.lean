@@ -2,8 +2,6 @@ module
 
 public import Mathlib.CategoryTheory.Adjunction.Limits
 public import Mathlib.CategoryTheory.Functor.KanExtension.Adjunction
-public import Mathlib.CategoryTheory.Functor.KanExtension.DenseAtYoneda
-public import Mathlib.CategoryTheory.Functor.KanExtension.Yoneda
 public import Mathlib.CategoryTheory.Limits.Elements
 public import Mathlib.CategoryTheory.Limits.Sifted
 public import Mathlib.CategoryTheory.Limits.Yoneda
@@ -17,7 +15,6 @@ public import StacksFrontier.AlgebraicGeometry.ProEtale.SiteFunctoriality.SmallT
 public import StacksFrontier.AlgebraicGeometry.ProEtale.WeaklyContractible.ClopenRefinement
 public import StacksFrontier.CategoryTheory.Sites.WeaklyContractible
 public import StacksCore.Tactic.StacksAttribute
-public import Mathlib.CategoryTheory.ObjectProperty.FunctorCategory.ExactColimits
 
 /-!
 # Sections of a small pro-étale inverse image at a weakly contractible object
@@ -71,23 +68,23 @@ private lemma lan_preservesFiniteProducts
   have : P.IsClosedUnderColimitsOfShape F.Elementsᵒᵖ :=
     ObjectProperty.IsClosedUnderColimitsOfShape.of_equivalence e
   apply P.prop_of_isColimit
-    (isColimitOfPreserves G.op.lan (Functor.Elements.isColimitUliftYonedaCocone.{max u v} F))
+    (isColimitOfPreserves G.op.lan (Presheaf.colimitOfRepresentable.{max u v} F))
   intro j
-  change PreservesLimitsOfShape (Discrete (Fin n))
-    (G.op.lan.obj (uliftYoneda.{max u v}.obj j.unop.obj.unop))
+  show PreservesLimitsOfShape (Discrete (Fin n))
+    (G.op.lan.obj (uliftYoneda.{max u v}.obj j.unop.1.unop))
   have : PreservesLimitsOfShape (Discrete (Fin n))
-      (uliftYoneda.{max u v}.obj (G.obj j.unop.obj.unop)) := by
+      (uliftYoneda.{max u v}.obj (G.obj j.unop.1.unop)) := by
     dsimp [uliftYoneda]
     infer_instance
-  let e : uliftYoneda.{max u v}.obj (G.obj j.unop.obj.unop) ≅
-      G.op.lan.obj (uliftYoneda.{max u v}.obj j.unop.obj.unop) :=
-    (Presheaf.compULiftYonedaIsoULiftYonedaCompLan.{max u v} G).app j.unop.obj.unop
+  let e : uliftYoneda.{max u v}.obj (G.obj j.unop.1.unop) ≅
+      G.op.lan.obj (uliftYoneda.{max u v}.obj j.unop.1.unop) :=
+    (Presheaf.compULiftYonedaIsoULiftYonedaCompLan.{max u v} G).app j.unop.1.unop
   exact preservesLimitsOfShape_of_natIso e
 
 private lemma finite_coproduct_size (B : BigProetaleSite.{u})
     {ι : Type} [Finite ι] (X : ι → Scheme.{u}) (hX : ∀ i, B.Contains (X i)) :
     B.Contains (∐ X) := by
-  change (∐ X).size < B.cutoff
+  show (∐ X).size < B.cutoff
   rw [← Scheme.size_congr (Sigma.reindex (Equiv.ulift : ULift.{u} ι ≃ ι) X)]
   exact Scheme.size_sigmaObj_lt B.aleph0_lt_cutoff B.aleph0_lt_cutoff_cof
     Cardinal.mk_le_aleph0 _ (fun i ↦ hX i.down)
@@ -117,7 +114,7 @@ private def smallCoproductCofanIsColimit (B : BigProetaleSite.{u}) (T : B.Scheme
     change Limits.Sigma.desc _ ≫ B.inclusion.map s.pt.obj.hom = Limits.Sigma.desc _
     apply Sigma.hom_ext
     intro i
-    simp only [Sigma.ι_comp_desc_assoc, Sigma.ι_comp_desc]
+    simp only [Sigma.ι_desc_assoc, Sigma.ι_desc]
     change B.inclusion.map (s.inj i).hom.left ≫ B.inclusion.map s.pt.obj.hom = _
     rw [← Functor.map_comp, Over.w]
   · intro s i
@@ -132,7 +129,7 @@ private def smallCoproductCofanIsColimit (B : BigProetaleSite.{u}) (T : B.Scheme
     change Sigma.ι _ i ≫ H.map m = H.map (s.inj i) at hi
     change Sigma.ι (fun i ↦ H.obj (X i)) i ≫ H.map m =
       Sigma.ι (fun i ↦ H.obj (X i)) i ≫ Limits.Sigma.desc (fun i ↦ H.map (s.inj i))
-    simpa only [Sigma.ι_comp_desc] using hi
+    simpa only [Sigma.ι_desc] using hi
 
 private lemma small_open_cover (B : BigProetaleSite.{u}) (T : B.Scheme)
     {ι : Type} {W : SmallProetale B T.obj T.property}
@@ -248,7 +245,7 @@ private lemma small_sheaf_preservesFiniteProducts (B : BigProetaleSite.{u})
         (fun t : F.obj.obj (op c.pt) ↦ fun i ↦ F.obj.map (c.inj i).op t) := by
       apply small_sheaf_bijective_restriction B T F X c.inj
       · intro i
-        change IsOpenImmersion (Sigma.ι (fun i ↦ H.obj (X i)) i)
+        show IsOpenImmersion (Sigma.ι (fun i ↦ H.obj (X i)) i)
         infer_instance
       · intro x
         let U := sigmaOpenCover (fun i ↦ H.obj (X i))
@@ -344,7 +341,7 @@ private lemma weaklyContractible_of_smallProetale
     let : Presheaf.IsLocallySurjective B.topology φ.hom := hφ
     let : Presheaf.IsLocallySurjective J (H.op.whiskerLeft φ.hom) :=
       Presheaf.isLocallySurjective_whisker J B.topology H φ.hom
-    change Presheaf.IsLocallySurjective J (H.op.whiskerLeft φ.hom)
+    show Presheaf.IsLocallySurjective J (H.op.whiskerLeft φ.hom)
     infer_instance
   obtain ⟨x, hx⟩ := hW F' G' φ' hφ' s
   refine ⟨x, ?_⟩
@@ -367,7 +364,7 @@ private lemma clopenRefinements_of_smallProetale
   let V := (BigProetaleOver.forget B T.obj T.property).obj
     ((SmallProetale.inclusion B T.obj T.property).obj W)
   let : IsAffine V.obj := by
-    change IsAffine ((SmallProetale.toScheme B T.obj T.property).obj W)
+    show IsAffine ((SmallProetale.toScheme B T.obj T.property).obj W)
     infer_instance
   intro R hR
   exact exists_clopenRefinement_of_isWContractible B V
@@ -409,7 +406,7 @@ private lemma smallSite_cover_has_clopen_refinement
       let : IsOpenImmersion (B.inclusion.map (g i)) := hopen
       infer_instance
     have hWEt : WeaklyEtale (B.inclusion.map (I.obj W).hom) := W.property
-    change WeaklyEtale (B.inclusion.map (g i ≫ (I.obj W).hom))
+    show WeaklyEtale (B.inclusion.map (g i ≫ (I.obj W).hom))
     simpa using (show WeaklyEtale (B.inclusion.map (g i) ≫
       B.inclusion.map (I.obj W).hom) from inferInstance)
   let U' : Fin n → C := fun i => ⟨O i, hO i⟩
@@ -426,7 +423,7 @@ private lemma smallSite_cover_has_clopen_refinement
     have hOver : c ≫ (I.obj Y).hom = (O i).hom := by
       calc
         c ≫ (I.obj Y).hom = c ≫ (b.hom.left ≫ (I.obj W).hom) := by
-          change c ≫ Y.obj.hom = c ≫ b.hom.left ≫ W.obj.hom
+          show c ≫ Y.obj.hom = c ≫ b.hom.left ≫ W.obj.hom
           rw [b.hom.w]
         _ = (c ≫ H.map b) ≫ (I.obj W).hom := by
           simp [H, I, Q, Category.assoc]
@@ -480,7 +477,7 @@ private lemma bijective_toSheafify_small_of_affine_weaklyContractible
       (Cofan.mk W a) hc).2 t
     refine ⟨x, (bijective_restriction_of_preservesProduct Q.obj (Cofan.mk W a) hc).1 ?_⟩
     funext i
-    change Q.obj.map (a i).op (η.app (op W) x) = Q.obj.map (a i).op s
+    show Q.obj.map (a i).op (η.app (op W) x) = Q.obj.map (a i).op s
     rw [← ht i, ← congrFun hx i]
     exact (η.naturality_apply (a i).op x).symm
 
@@ -539,7 +536,7 @@ public theorem bijective_smallInverseImageColimitMap
       (G.sheafAdjunctionContinuous (Type (u + 1))
         (SmallProetale.topology B S.obj S.property)
         (SmallProetale.topology B T.obj T.property))).symm
-  change IsIso ((((sheafToPresheaf (SmallProetale.topology B T.obj T.property)
+  show IsIso ((((sheafToPresheaf (SmallProetale.topology B T.obj T.property)
     (Type (u + 1))).mapIso (e.app F)).app (op W)).hom)
   infer_instance
 

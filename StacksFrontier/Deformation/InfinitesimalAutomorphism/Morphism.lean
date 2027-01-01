@@ -109,9 +109,9 @@ public theorem isHomLift_of_comp_map {R S : C} {a b : F} (f : R ⟶ S) (φ : a �
 /-- The functor between the fibres over a fixed object of the base induced by a functor
 commuting with the projections. -/
 public def fiberFunctorOfComp (S : C) : (Φ ⋙ q).Fiber S ⥤ q.Fiber S where
-  obj z := ⟨Φ.obj z.val, z.property⟩
-  map f := ⟨Φ.map f.val, isHomLift_map_of_comp Φ (𝟙 S) f.val f.property⟩
-  map_id z := Subtype.ext (Φ.map_id z.val)
+  obj z := ⟨Φ.obj z.1, z.2⟩
+  map f := ⟨Φ.map f.val, isHomLift_map_of_comp Φ (𝟙 S) f.val f.2⟩
+  map_id z := Subtype.ext (Φ.map_id z.1)
   map_comp f g := Subtype.ext (Φ.map_comp f.val g.val)
 
 /-- The fibre functor induced by a faithful functor is itself faithful: its underlying map on
@@ -128,7 +128,7 @@ public instance fiberFunctorOfComp_full [Φ.Full] (S : C) :
     (fiberFunctorOfComp (q := q) Φ S).Full where
   map_surjective {_z _w} e :=
     ⟨⟨Φ.preimage e.val, isHomLift_of_comp_map Φ (𝟙 S) (Φ.preimage e.val)
-        ((Φ.map_preimage e.val).symm ▸ e.property)⟩, Subtype.ext (Φ.map_preimage e.val)⟩
+        ((Φ.map_preimage e.val).symm ▸ e.2)⟩, Subtype.ext (Φ.map_preimage e.val)⟩
 
 variable {x₀ : F} (P : ChosenPushforwardsAt (Φ ⋙ q) x₀)
   (Q : ChosenPushforwardsAt q (Φ.obj x₀))
@@ -141,7 +141,7 @@ public theorem isHomLift_map_inclusion (U : Under ((Φ ⋙ q).obj x₀)) :
 /-- The comparison map from the chosen pushforward of `Φ(x₀)` to the image of the chosen
 pushforward of `x₀`: the unique vertical map compatible with the two inclusions. -/
 public noncomputable def comparisonPushforward (U : Under ((Φ ⋙ q).obj x₀)) :
-    (Q.obj U).val ⟶ Φ.obj (P.obj U).val :=
+    (Q.obj U).1 ⟶ Φ.obj (P.obj U).1 :=
   letI := Q.inclusion_cocartesian U
   letI := isHomLift_map_inclusion Φ P U
   Functor.IsStronglyCocartesian.map q U.hom (Q.inclusion U) (Category.comp_id U.hom).symm
@@ -165,7 +165,7 @@ public theorem inclusion_comp_comparisonPushforward (U : Under ((Φ ⋙ q).obj x
 /-- The comparison map in the other direction, from the image of the chosen pushforward of
 `x₀` to the chosen pushforward of `Φ(x₀)`. -/
 public noncomputable def comparisonPushforwardInv (hq : IsCofiberedInGroupoids q)
-    (U : Under ((Φ ⋙ q).obj x₀)) : Φ.obj (P.obj U).val ⟶ (Q.obj U).val :=
+    (U : Under ((Φ ⋙ q).obj x₀)) : Φ.obj (P.obj U).1 ⟶ (Q.obj U).1 :=
   letI := isHomLift_map_inclusion Φ P U
   letI := isStronglyCocartesian_of_isCofiberedInGroupoids hq U.hom (Φ.map (P.inclusion U))
     (isHomLift_map_inclusion Φ P U)
@@ -197,9 +197,9 @@ public theorem map_inclusion_comp_comparisonPushforwardInv (hq : IsCofiberedInGr
 public theorem comparisonPushforward_comp_inv (hq : IsCofiberedInGroupoids q)
     (U : Under ((Φ ⋙ q).obj x₀)) :
     comparisonPushforward Φ P Q U ≫ comparisonPushforwardInv Φ P Q hq U =
-      𝟙 (Q.obj U).val := by
+      𝟙 (Q.obj U).1 := by
   let := Q.inclusion_cocartesian U
-  let : q.IsHomLift (𝟙 U.right) (𝟙 (Q.obj U).val) := IsHomLift.id (Q.obj U).property
+  let : q.IsHomLift (𝟙 U.right) (𝟙 (Q.obj U).1) := IsHomLift.id (Q.obj U).2
   refine Functor.IsStronglyCocartesian.ext q U.hom (Q.inclusion U) (𝟙 U.right) ?_
   rw [← Category.assoc, inclusion_comp_comparisonPushforward,
     map_inclusion_comp_comparisonPushforwardInv, Category.comp_id]
@@ -209,11 +209,11 @@ public theorem comparisonPushforward_comp_inv (hq : IsCofiberedInGroupoids q)
 public theorem comparisonPushforwardInv_comp (hq : IsCofiberedInGroupoids q)
     (U : Under ((Φ ⋙ q).obj x₀)) :
     comparisonPushforwardInv Φ P Q hq U ≫ comparisonPushforward Φ P Q U =
-      𝟙 (Φ.obj (P.obj U).val) := by
+      𝟙 (Φ.obj (P.obj U).1) := by
   let := isHomLift_map_inclusion Φ P U
   let := isStronglyCocartesian_of_isCofiberedInGroupoids hq U.hom (Φ.map (P.inclusion U))
     (isHomLift_map_inclusion Φ P U)
-  let : q.IsHomLift (𝟙 U.right) (𝟙 (Φ.obj (P.obj U).val)) :=
+  let : q.IsHomLift (𝟙 U.right) (𝟙 (Φ.obj (P.obj U).1)) :=
     IsHomLift.id (IsHomLift.codomain_eq q U.hom (Φ.map (P.inclusion U)))
   refine Functor.IsStronglyCocartesian.ext q U.hom (Φ.map (P.inclusion U)) (𝟙 U.right) ?_
   rw [← Category.assoc, map_inclusion_comp_comparisonPushforwardInv,
@@ -272,8 +272,8 @@ public noncomputable def inducedAutomorphismHom (hq : IsCofiberedInGroupoids q)
 automorphism. -/
 public theorem inducedAutomorphismHom_hom_val (hq : IsCofiberedInGroupoids q)
     (U : Under ((Φ ⋙ q).obj x₀)) (a : Aut (P.obj U)) :
-    (inducedAutomorphismHom Φ P Q hq U a).asIso.hom.val =
-      comparisonPushforward Φ P Q U ≫ Φ.map a.asIso.hom.val ≫
+    (inducedAutomorphismHom Φ P Q hq U a).hom.val =
+      comparisonPushforward Φ P Q U ≫ Φ.map a.hom.val ≫
         comparisonPushforwardInv Φ P Q hq U := rfl
 
 /-- Pushing an automorphism along `Φ` commutes with transport between chosen
@@ -283,13 +283,12 @@ public theorem inducedAutomorphismHom_transportAut (hq : IsCofiberedInGroupoids 
     inducedAutomorphismHom Φ P Q hq V (P.transportAut f a) =
       Q.transportAut f (inducedAutomorphismHom Φ P Q hq U a) := by
   let := Q.map_cocartesian f
-  let := (inducedAutomorphismHom Φ P Q hq V (P.transportAut f a)).asIso.hom.property
-  let := (Q.transportAut f (inducedAutomorphismHom Φ P Q hq U a)).asIso.hom.property
+  let := (inducedAutomorphismHom Φ P Q hq V (P.transportAut f a)).hom.2
+  let := (Q.transportAut f (inducedAutomorphismHom Φ P Q hq U a)).hom.2
   apply Aut.ext
-  apply Iso.ext
   apply Subtype.ext
   refine Functor.IsStronglyCocartesian.ext q f.right (Q.map f) (𝟙 V.right) ?_
-  change Q.map f ≫ comparisonPushforward Φ P Q V ≫
+  show Q.map f ≫ comparisonPushforward Φ P Q V ≫
       Φ.map (P.transportHom f a) ≫ comparisonPushforwardInv Φ P Q hq V =
     Q.map f ≫ Q.transportHom f (inducedAutomorphismHom Φ P Q hq U a)
   calc
@@ -307,16 +306,16 @@ public theorem inducedAutomorphismHom_transportAut (hq : IsCofiberedInGroupoids 
             comparisonPushforwardInv Φ P Q hq V := by
       simp only [Category.assoc]
     _ = comparisonPushforward Φ P Q U ≫
-          (Φ.map a.asIso.hom.val ≫ Φ.map (P.map f)) ≫
+          (Φ.map a.hom.val ≫ Φ.map (P.map f)) ≫
             comparisonPushforwardInv Φ P Q hq V := by
       rw [← Φ.map_comp, ← Φ.map_comp, P.map_transportHom]
-    _ = comparisonPushforward Φ P Q U ≫ Φ.map a.asIso.hom.val ≫
+    _ = comparisonPushforward Φ P Q U ≫ Φ.map a.hom.val ≫
           (Φ.map (P.map f) ≫ comparisonPushforwardInv Φ P Q hq V) := by
       simp only [Category.assoc]
-    _ = comparisonPushforward Φ P Q U ≫ Φ.map a.asIso.hom.val ≫
+    _ = comparisonPushforward Φ P Q U ≫ Φ.map a.hom.val ≫
           comparisonPushforwardInv Φ P Q hq U ≫ Q.map f := by
       rw [comparisonPushforwardInv_naturality]
-    _ = (inducedAutomorphismHom Φ P Q hq U a).asIso.hom.val ≫ Q.map f := by
+    _ = (inducedAutomorphismHom Φ P Q hq U a).hom.val ≫ Q.map f := by
       rw [inducedAutomorphismHom_hom_val]
       simp only [Category.assoc]
     _ = Q.map f ≫ Q.transportHom f (inducedAutomorphismHom Φ P Q hq U a) :=
@@ -422,7 +421,6 @@ public theorem inducedAutomorphismHom_comp (hcomp : IsCofiberedInGroupoids (Ψ �
     inducedAutomorphismHom (Φ ⋙ Ψ) P R hr U a =
       inducedAutomorphismHom Ψ Q R hr U (inducedAutomorphismHom Φ P Q hcomp U a) := by
   apply Aut.ext
-  apply Iso.ext
   apply Subtype.ext
   rw [inducedAutomorphismHom_hom_val, inducedAutomorphismHom_hom_val,
     inducedAutomorphismHom_hom_val, comparisonPushforward_comp Φ Ψ r P Q R U,
@@ -446,16 +444,16 @@ base. -/
 public noncomputable def inducedInfinitesimalAutomorphismHom (hq : IsCofiberedInGroupoids q) :
     infinitesimalAutomorphismKernel P (tangentReduction (p := Φ ⋙ q) (x := x₀)) →*
       infinitesimalAutomorphismKernel Q (tangentReduction (p := Φ ⋙ q) (x := x₀)) where
-  toFun a := ⟨inducedAutomorphismHom Φ P Q hq _ a.val, by
+  toFun a := ⟨inducedAutomorphismHom Φ P Q hq _ a.1, by
     rw [MonoidHom.mem_ker]
     change Q.transportAut (tangentReduction (p := Φ ⋙ q) (x := x₀))
-      (inducedAutomorphismHom Φ P Q hq _ a.val) = 1
+      (inducedAutomorphismHom Φ P Q hq _ a.1) = 1
     rw [← inducedAutomorphismHom_transportAut Φ P Q hq
-      (tangentReduction (p := Φ ⋙ q) (x := x₀)) a.val,
-      show P.transportAut (tangentReduction (p := Φ ⋙ q) (x := x₀)) a.val = 1 from
-        MonoidHom.mem_ker.mp a.property, map_one]⟩
+      (tangentReduction (p := Φ ⋙ q) (x := x₀)) a.1,
+      show P.transportAut (tangentReduction (p := Φ ⋙ q) (x := x₀)) a.1 = 1 from
+        MonoidHom.mem_ker.mp a.2, map_one]⟩
   map_one' := Subtype.ext (map_one (inducedAutomorphismHom Φ P Q hq _))
-  map_mul' a b := Subtype.ext (map_mul (inducedAutomorphismHom Φ P Q hq _) a.val b.val)
+  map_mul' a b := Subtype.ext (map_mul (inducedAutomorphismHom Φ P Q hq _) a.1 b.1)
 
 /-- If `Φ` is full and faithful, the homomorphism of infinitesimal automorphism groups it
 induces is bijective. Injectivity is immediate from injectivity of
@@ -474,18 +472,18 @@ public theorem bijective_inducedInfinitesimalAutomorphismHom (hq : IsCofiberedIn
       (dualNumbersUnder (p := Φ ⋙ q) (x := x₀))).1 (congrArg Subtype.val hab))
   · intro t
     obtain ⟨a, ha⟩ := (bijective_inducedAutomorphismHom Φ P Q hq
-      (dualNumbersUnder (p := Φ ⋙ q) (x := x₀))).2 t.val
+      (dualNumbersUnder (p := Φ ⋙ q) (x := x₀))).2 t.1
     have hmemP : a ∈ MonoidHom.ker
         (P.transportAutHom (tangentReduction (p := Φ ⋙ q) (x := x₀))) := by
       rw [MonoidHom.mem_ker]
       apply (bijective_inducedAutomorphismHom Φ P Q hq
         (specialFibreUnder (p := Φ ⋙ q) (x := x₀))).1
       rw [map_one]
-      change inducedAutomorphismHom Φ P Q hq (specialFibreUnder (p := Φ ⋙ q) (x := x₀))
+      show inducedAutomorphismHom Φ P Q hq (specialFibreUnder (p := Φ ⋙ q) (x := x₀))
         (P.transportAut (tangentReduction (p := Φ ⋙ q) (x := x₀)) a) = 1
       rw [inducedAutomorphismHom_transportAut Φ P Q hq
         (tangentReduction (p := Φ ⋙ q) (x := x₀)) a, ha]
-      exact MonoidHom.mem_ker.mp t.property
+      exact MonoidHom.mem_ker.mp t.2
     exact ⟨⟨a, hmemP⟩, Subtype.ext ha⟩
 
 /-- The underlying map of the induced map on infinitesimal automorphisms: read the tangent
@@ -529,12 +527,12 @@ public theorem isLinearMap_inducedInfinitesimalFun (hp : SatisfiesRS (Φ ⋙ q))
     apply Subtype.ext
     rw [localizedTangentEquivKernel_inducedInfinitesimalFun, hsmulQ,
       localizedTangentEquivKernel_inducedInfinitesimalFun]
-    change inducedAutomorphismHom Φ P Q hq.1 _ (localizedTangentEquivKernel P (c • a)).val =
+    show inducedAutomorphismHom Φ P Q hq.1 _ (localizedTangentEquivKernel P (c • a)).1 =
       Q.transportAut (tangentScaling c)
-        (inducedAutomorphismHom Φ P Q hq.1 _ (localizedTangentEquivKernel P a).val)
+        (inducedAutomorphismHom Φ P Q hq.1 _ (localizedTangentEquivKernel P a).1)
     rw [hsmulP]
     exact inducedAutomorphismHom_transportAut Φ P Q hq.1 (tangentScaling c)
-      (localizedTangentEquivKernel P a).val
+      (localizedTangentEquivKernel P a).1
 
 /-- **Stacks Project, Tag 07W6.** A morphism of categories cofibered in groupoids over `𝒞_Λ`
 satisfying (RS) induces a `k`-linear map on infinitesimal automorphisms at a point. -/
@@ -563,9 +561,9 @@ public theorem inducedInfinitesimalLinearMap_apply (hp : SatisfiesRS (Φ ⋙ q))
     letI := naturalLocalizedTangentModule Q hq
     ∀ a : localizedAutomorphismFunctorTangent P,
       (localizedTangentEquivKernel Q
-          (inducedInfinitesimalLinearMap Φ P Q hp hq a)).val.asIso.hom.val =
+          (inducedInfinitesimalLinearMap Φ P Q hp hq a)).1.hom.val =
         comparisonPushforward Φ P Q (dualNumbersUnder (p := Φ ⋙ q) (x := x₀)) ≫
-          Φ.map (localizedTangentEquivKernel P a).val.asIso.hom.val ≫
+          Φ.map (localizedTangentEquivKernel P a).1.hom.val ≫
             comparisonPushforwardInv Φ P Q hq.1
               (dualNumbersUnder (p := Φ ⋙ q) (x := x₀)) := by
   let := naturalLocalizedTangentAddCommGroup P hp
@@ -573,10 +571,9 @@ public theorem inducedInfinitesimalLinearMap_apply (hp : SatisfiesRS (Φ ⋙ q))
   let := naturalLocalizedTangentAddCommGroup Q hq
   let := naturalLocalizedTangentModule Q hq
   intro a
-  change (localizedTangentEquivKernel Q
-      (inducedInfinitesimalFun Φ P Q hq.1 a)).val.asIso.hom.val = _
+  show (localizedTangentEquivKernel Q (inducedInfinitesimalFun Φ P Q hq.1 a)).1.hom.val = _
   rw [localizedTangentEquivKernel_inducedInfinitesimalFun]
-  exact inducedAutomorphismHom_hom_val Φ P Q hq.1 _ (localizedTangentEquivKernel P a).val
+  exact inducedAutomorphismHom_hom_val Φ P Q hq.1 _ (localizedTangentEquivKernel P a).1
 
 /-- **Stacks Project, Tag 07W6.** If `Φ` is full and faithful, the induced `k`-linear map on
 infinitesimal automorphisms is bijective: its underlying map is the composite of the two
@@ -594,7 +591,7 @@ public theorem bijective_inducedInfinitesimalLinearMap (hp : SatisfiesRS (Φ ⋙
   let := naturalLocalizedTangentModule P hp
   let := naturalLocalizedTangentAddCommGroup Q hq
   let := naturalLocalizedTangentModule Q hq
-  change Function.Bijective (inducedInfinitesimalFun Φ P Q hq.1)
+  show Function.Bijective (inducedInfinitesimalFun Φ P Q hq.1)
   exact ((localizedTangentEquivKernel Q).symm.bijective.comp
     (bijective_inducedInfinitesimalAutomorphismHom Φ P Q hq.1)).comp
     (localizedTangentEquivKernel P).bijective
@@ -613,13 +610,13 @@ public theorem exists_inducedInfinitesimalLinearMap
     letI := naturalLocalizedTangentAddCommGroup Q hq
     letI := naturalLocalizedTangentModule Q hq
     ∃ T : localizedAutomorphismFunctorTangent P →ₗ[k] localizedAutomorphismFunctorTangent Q,
-      ∃ H : (Q.obj (dualNumbersUnder (p := q) (x := Φ.obj x₀))).val ⟶
-          Φ.obj (P.obj (dualNumbersUnder (p := p) (x := x₀))).val,
+      ∃ H : (Q.obj (dualNumbersUnder (p := q) (x := Φ.obj x₀))).1 ⟶
+          Φ.obj (P.obj (dualNumbersUnder (p := p) (x := x₀))).1,
         q.IsHomLift (𝟙 (dualNumbersUnder (p := q) (x := Φ.obj x₀)).right) H ∧
           Q.inclusion (dualNumbersUnder (p := q) (x := Φ.obj x₀)) ≫ H =
             Φ.map (P.inclusion (dualNumbersUnder (p := p) (x := x₀))) ∧
-          ∀ a, (localizedTangentEquivKernel Q (T a)).val.asIso.hom.val ≫ H =
-            H ≫ Φ.map (localizedTangentEquivKernel P a).val.asIso.hom.val := by
+          ∀ a, (localizedTangentEquivKernel Q (T a)).1.hom.val ≫ H =
+            H ≫ Φ.map (localizedTangentEquivKernel P a).1.hom.val := by
   subst hw
   refine ⟨inducedInfinitesimalLinearMap Φ P Q hp hq,
     comparisonPushforward Φ P Q (dualNumbersUnder (p := Φ ⋙ q) (x := x₀)),
@@ -647,14 +644,10 @@ over the base is the composite of the two induced homomorphisms: this is
 public theorem inducedInfinitesimalAutomorphismHom_comp
     (hcomp : IsCofiberedInGroupoids (Ψ ⋙ r)) (hr : IsCofiberedInGroupoids r)
     (a : infinitesimalAutomorphismKernel P (tangentReduction (p := Φ ⋙ Ψ ⋙ r) (x := x₀))) :
-    (inducedInfinitesimalAutomorphismHom (Φ ⋙ Ψ) P R hr a).val =
+    (inducedInfinitesimalAutomorphismHom (Φ ⋙ Ψ) P R hr a).1 =
       (inducedInfinitesimalAutomorphismHom Ψ Q R hr
-        (inducedInfinitesimalAutomorphismHom Φ P Q hcomp a)).val := by
-  apply Aut.ext
-  apply Iso.ext
-  apply Subtype.ext
-  exact congrArg (fun b => b.asIso.hom.val) (inducedAutomorphismHom_comp Φ Ψ r P Q R hcomp hr
-    (dualNumbersUnder (p := Φ ⋙ Ψ ⋙ r) (x := x₀)) a.val)
+        (inducedInfinitesimalAutomorphismHom Φ P Q hcomp a)).1 :=
+  inducedAutomorphismHom_comp Φ Ψ r P Q R hcomp hr _ a.1
 
 /-- The underlying map on infinitesimal automorphisms induced by a composite morphism over the
 base is the composite of the two induced maps. -/
@@ -701,7 +694,7 @@ public theorem inducedInfinitesimalLinearMap_comp
   apply LinearMap.ext (R := k) (S := k) (M := localizedAutomorphismFunctorTangent P)
     (M₃ := localizedAutomorphismFunctorTangent R) (σ := RingHom.id k)
   intro a
-  change inducedInfinitesimalFun (Φ ⋙ Ψ) P R hs.1 a = _
+  show inducedInfinitesimalFun (Φ ⋙ Ψ) P R hs.1 a = _
   rw [inducedInfinitesimalFun_comp Φ Ψ r P Q R hq.1 hs.1]
   rfl
 

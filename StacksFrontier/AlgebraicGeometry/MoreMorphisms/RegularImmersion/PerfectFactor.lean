@@ -259,10 +259,10 @@ private theorem exists_affineOpen_isGeneratedByOn_isRegular {Z W : Scheme.{u}} (
     [IsClosedImmersion m] [IsLocallyNoetherian W] (z : Z)
     (h : ∃ rs : List (W.presheaf.stalk (m.base z)), IsRegular (W.presheaf.stalk (m.base z)) rs ∧
       Ideal.ofList rs = RingHom.ker (m.stalkMap z).hom) :
-    ∃ (U : W.affineOpens) (_ : m.base z ∈ (U.val : Set W)) (r : ℕ) (g : Fin r → Γ(W, U.val)),
+    ∃ (U : W.affineOpens) (_ : m.base z ∈ (U.1 : Set W)) (r : ℕ) (g : Fin r → Γ(W, U.1)),
       IsGeneratedByOn W.toRingedSpace
-          (_root_.Stacks.AlgebraicGeometry.RegularIdealSheaf.definingIdealOfHom m) U.val g ∧
-        IsRegular Γ(W, U.val) (List.ofFn g) := by
+          (_root_.Stacks.AlgebraicGeometry.RegularIdealSheaf.definingIdealOfHom m) U.1 g ∧
+        IsRegular Γ(W, U.1) (List.ofFn g) := by
   obtain ⟨rs, hreg, hspan⟩ := h
   have hz : m.base z ∈ m.ker.support := m.range_subset_ker_support ⟨z, rfl⟩
   have hget : List.ofFn rs.get = rs := List.ofFn_get rs
@@ -273,7 +273,7 @@ private theorem exists_affineOpen_isGeneratedByOn_isRegular {Z W : Scheme.{u}} (
   obtain ⟨U, hzU, r, g, hgen, hregU⟩ := exists_affineOpen_span_eq_ideal_isRegular
     m.ker (m.base z) hz rs.get hstalk hregFn
   refine ⟨U, hzU, r, g, ?_, hregU⟩
-  exact isGeneratedByOn_definingIdealOfHom_of_ker_app_eq_span m U.property g
+  exact isGeneratedByOn_definingIdealOfHom_of_ker_app_eq_span m U.2 g
     ((Scheme.Hom.ker_apply m U).symm.trans hgen)
 
 /-- **The defining ideal sheaf of a closed immersion with regular stalk kernels is regular.**
@@ -326,7 +326,7 @@ theorem isRegularImmersion_of_exists_isRegular_ker_stalkMap {Z X : Scheme.{u}} (
       IsRegular (X.presheaf.stalk (f.base z)) rs ∧
         Ideal.ofList rs = RingHom.ker (f.stalkMap z).hom) :
     IsRegularImmersion f := by
-  change IsRegularIdealSheaf _ (_root_.Stacks.AlgebraicGeometry.RegularIdealSheaf.definingIdealOfHom
+  show IsRegularIdealSheaf _ (_root_.Stacks.AlgebraicGeometry.RegularIdealSheaf.definingIdealOfHom
   f.liftCoborder)
   refine isRegularIdealSheaf_definingIdealOfHom_of_exists_isRegular_ker_stalkMap
     f.liftCoborder fun z => ?_
@@ -355,13 +355,13 @@ theorem isOpen_regularStalkLocus {Z X : Scheme.{u}} (f : Z ⟶ X) [IsImmersion f
   intro z hz
   obtain ⟨U, hzU, r, g, hgen, hregU⟩ := exists_affineOpen_isGeneratedByOn_isRegular
     f.liftCoborder z ((exists_isRegular_ker_stalkMap_liftCoborder_iff f z).mp hz)
-  have hregSeq : IsRegularSequenceOn f.coborderRange.toScheme.toRingedSpace U.val g :=
-    (isRegularSequenceOn_iff_isWeaklyRegular f.coborderRange.toScheme U.val U.property g).mpr
+  have hregSeq : IsRegularSequenceOn f.coborderRange.toScheme.toRingedSpace U.1 g :=
+    (isRegularSequenceOn_iff_isWeaklyRegular f.coborderRange.toScheme U.1 U.2 g).mpr
       hregU.toIsWeaklyRegular
-  refine ⟨(f.liftCoborder ⁻¹ᵁ U.val : Z.Opens), fun z' hz' => ?_,
-    (f.liftCoborder ⁻¹ᵁ U.val : Z.Opens).isOpen, hzU⟩
+  refine ⟨(f.liftCoborder ⁻¹ᵁ U.1 : Z.Opens), fun z' hz' => ?_,
+    (f.liftCoborder ⁻¹ᵁ U.1 : Z.Opens).isOpen, hzU⟩
   refine (exists_isRegular_ker_stalkMap_liftCoborder_iff f z').mpr ?_
-  exact exists_isRegular_generating_ker_stalkMap_of_generators f.liftCoborder z' U.val hz' g
+  exact exists_isRegular_generating_ker_stalkMap_of_generators f.liftCoborder z' U.1 hz' g
     hregSeq hgen
 
 end StalkCriterion
@@ -520,7 +520,7 @@ theorem exists_opens_isRegularImmersion_comp_of_perfect (hji : IsRegularImmersio
       IsRegular (X.presheaf.stalk ((V.ι ≫ j).base v)) rs ∧
         Ideal.ofList rs = RingHom.ker ((V.ι ≫ j).stalkMap v).hom := by
     rw [ker_stalkMap_isOpenImmersion_comp V.ι j v]
-    exact v.property
+    exact v.2
   rw [← hj'] at h1
   exact (exists_isRegular_ker_stalkMap_comp_isOpenImmersion_iff j' W.ι v).mp h1
 

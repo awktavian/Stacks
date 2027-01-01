@@ -37,6 +37,8 @@ an algebraic space and `Mor^{P, ℳ}_B(Y, X) ⟶ B` is separated and of finite p
 
 open CategoryTheory CategoryTheory.Limits
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+
 universe u
 
 namespace AlgebraicGeometry.Space

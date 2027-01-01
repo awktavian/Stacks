@@ -83,7 +83,7 @@ theorem subsingleton_localizedAutomorphismFunctorTangent
     (h : Quiver.IsThin (p.Fiber (dualNumbersUnder (p := p) (x := x)).right)) :
     Subsingleton (localizedAutomorphismFunctorTangent P) := by
   have : Subsingleton (infinitesimalAutomorphismKernel P (tangentReduction (p := p) (x := x))) :=
-    ⟨fun a b => Subtype.ext (Aut.ext (Iso.ext ((h _ _).elim _ _)))⟩
+    ⟨fun a b => Subtype.ext (Iso.ext ((h _ _).elim _ _))⟩
   exact (localizedTangentEquivKernel P).injective.subsingleton
 
 /-- The tangent module at the rank-one module of a deformation category is finite
@@ -94,14 +94,14 @@ theorem finiteDimensional_tangentModuleAt_of_artinianTangentSpace {Λ k : Type w
     (hfd :
       letI : Fact (IsPredeformationCategory 𝓕.p) := ⟨h.predeformation⟩
       letI : Fact (SchlessingerConditionS2
-        (Elements.π (isomorphismClasses 𝓕 h.predeformation.cofibered))) :=
+        (CategoryOfElements.π (isomorphismClasses 𝓕 h.predeformation.cofibered))) :=
         ⟨tangentConditionS2 h⟩
       FiniteDimensional k (artinianTangentSpace Λ k (isomorphismClasses 𝓕
         h.predeformation.cofibered))) :
     FiniteDimensional k (tangentModuleAt.{w, w, w} 𝓕 h (FGModuleCat.of k (ULift.{w} k))) := by
   let : Fact (IsPredeformationCategory 𝓕.p) := ⟨h.predeformation⟩
   let : Fact (SchlessingerConditionS2
-    (Elements.π (isomorphismClasses 𝓕 h.predeformation.cofibered))) :=
+    (CategoryOfElements.π (isomorphismClasses 𝓕 h.predeformation.cofibered))) :=
     ⟨tangentConditionS2 h⟩
   have h1 := finiteDimensional_tangentSpaceArtinian_of_artinianTangentSpace 𝓕 h.predeformation
     (tangentConditionS2 h) hfd
@@ -281,25 +281,25 @@ theorem finiteDimensional_localizedAutomorphismFunctorTangent_of_chartPoint
       data.isEquivalence
   let w₀' : D𝒲.projection.Fiber (Deformation.residueFieldObject Λ l) :=
     (Classical.choice hD𝒲.predeformation.specialFiber).inverse.obj ⟨PUnit.unit⟩
-  let hw₀ : (mF.toFunctor ⋙ D𝒴.projection).obj (mA.toFunctor.obj w₀'.val) =
+  let hw₀ : (mF.toFunctor ⋙ D𝒴.projection).obj (mA.toFunctor.obj w₀'.1) =
       Deformation.residueFieldObject Λ l :=
-    (Functor.congr_obj mF.projection_comm (mA.toFunctor.obj w₀'.val)).trans
-      ((Functor.congr_obj mA.projection_comm w₀'.val).trans w₀'.property)
+    (Functor.congr_obj mF.projection_comm (mA.toFunctor.obj w₀'.1)).trans
+      ((Functor.congr_obj mA.projection_comm w₀'.1).trans w₀'.2)
   let PW := Deformation.chosenPushforwardsAtOfCofiberedInGroupoids
-    hD𝒲.predeformation.cofibered w₀'.val
+    hD𝒲.predeformation.cofibered w₀'.1
   let QH := Deformation.chosenPushforwardsAtOfCofiberedInGroupoids
-    hH'.predeformation.cofibered (mA.toFunctor.obj w₀'.val)
+    hH'.predeformation.cofibered (mA.toFunctor.obj w₀'.1)
   let QG := Deformation.chosenPushforwardsAtOfCofiberedInGroupoids
-    hG'.predeformation.cofibered (mB.toFunctor.obj w₀'.val)
+    hG'.predeformation.cofibered (mB.toFunctor.obj w₀'.1)
   let PF := Deformation.chosenPushforwardsAtOfCofiberedInGroupoids
-    hD𝒴.predeformation.cofibered (mF.toFunctor.obj (mA.toFunctor.obj w₀'.val))
+    hD𝒴.predeformation.cofibered (mF.toFunctor.obj (mA.toFunctor.obj w₀'.1))
   let PF' := Deformation.chosenPushforwardsAtOfCofiberedInGroupoids
-    hD𝒴.predeformation.cofibered (data.rightFunctor.obj (mB.toFunctor.obj w₀'.val))
+    hD𝒴.predeformation.cofibered (data.rightFunctor.obj (mB.toFunctor.obj w₀'.1))
   let PL := Deformation.transportChosenPushforwardsAt
     (TwoFibreProductOver.lift (mF.toFunctor ⋙ D𝒴.projection)
       (data.rightFunctor ⋙ D𝒴.projection) D𝒴.projection mF.toFunctor data.rightFunctor
       D𝒲.projection mA.toFunctor mB.toFunctor hA' hB' data.filler data.filler_vertical)
-    (TwoFibreProductOver.lift_comp_structureFunctor ..) w₀'.val PW
+    (TwoFibreProductOver.lift_comp_structureFunctor ..) w₀'.1 PW
   let := Deformation.naturalLocalizedTangentAddCommGroup QH hH'.satisfiesRS
   let := Deformation.naturalLocalizedTangentModule QH hH'.satisfiesRS
   let := Deformation.naturalLocalizedTangentAddCommGroup QG hG'.satisfiesRS
@@ -331,14 +331,14 @@ theorem finiteDimensional_localizedAutomorphismFunctorTangent_of_chartPoint
   have : FiniteDimensional l (localizedAutomorphismFunctorTangent PF) :=
     Module.Finite.of_injective _ hinj
   -- every other point of the special fibre has isomorphic infinitesimal automorphisms
-  let x₁ : D𝒴.carrier := mF.toFunctor.obj (mA.toFunctor.obj w₀'.val)
+  let x₁ : D𝒴.carrier := mF.toFunctor.obj (mA.toFunctor.obj w₀'.1)
   let y' : D𝒴.carrier := y
   let P' : ChosenPushforwardsAt D𝒴.projection y' := P
   obtain ⟨jiso, -⟩ := existsUnique_pointIso hD𝒴.predeformation
     (⟨y', hy⟩ : D𝒴.projection.Fiber (residueFieldObject.{u, u, u} Λ l)) ⟨x₁, hw₀⟩
   let := naturalLocalizedTangentAddCommGroup P' hD𝒴.satisfiesRS
   let := naturalLocalizedTangentModule P' hD𝒴.satisfiesRS
-  exact (canonicalLocalizedTangentAutomorphismLinearEquiv hD𝒴.satisfiesRS jiso.hom.val hw₀ P'
+  exact (canonicalLocalizedTangentAutomorphismLinearEquiv hD𝒴.satisfiesRS jiso.hom.1 hw₀ P'
     PF).symm.finiteDimensional
 
 /-- **Stacks Project, Tag 07X1.** Let `S` be a locally Noetherian scheme, `𝒳` an algebraic
@@ -410,13 +410,13 @@ theorem isFiniteDimensionalDeformationCategory_of_isAlgebraicStack [IsLocallyNoe
   let z : (changeOfFieldsProjection T D.projection).Fiber
       (residueFieldObject.{u, u, u} T.Λ T.l) :=
     (Classical.choice hq.specialFiber).inverse.obj ⟨PUnit.unit⟩
-  let Q := chosenPushforwardsAtOfCofiberedInGroupoids hq.cofibered z.val
+  let Q := chosenPushforwardsAtOfCofiberedInGroupoids hq.cofibered z.1
   let Q' := chosenPushforwardsAtOfCofiberedInGroupoids hDₗ.predeformation.cofibered
-    (G.toFunctor.obj z.val)
-  have hz : Dₗ.projection.obj (G.toFunctor.obj z.val) = residueFieldObject.{u, u, u} T.Λ T.l :=
-    (Functor.congr_obj G.projection_comm z.val).trans z.property
+    (G.toFunctor.obj z.1)
+  have hz : Dₗ.projection.obj (G.toFunctor.obj z.1) = residueFieldObject.{u, u, u} T.Λ T.l :=
+    (Functor.congr_obj G.projection_comm z.1).trans z.2
   have hQ' := finiteDimensional_localizedAutomorphismFunctorTangent_of_chartPoint B S hS 𝒳 U a
-    hsurj hsm iΛ hfinl hqcl u₀ hu₀ hxₗ (G.toFunctor.obj z.val) hz Q'
+    hsurj hsm iΛ hfinl hqcl u₀ hu₀ hxₗ (G.toFunctor.obj z.1) hz Q'
   exact finiteDimensional_localizedAutomorphismFunctorTangent_of_changeOfFields T D.projection hD
     ⟨x, hx⟩ PF z Q
     (finiteDimensional_localizedAutomorphismFunctorTangent_of_faithful G.toFunctor

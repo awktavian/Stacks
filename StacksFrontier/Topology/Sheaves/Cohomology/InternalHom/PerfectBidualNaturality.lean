@@ -37,6 +37,7 @@ namespace Stacks.SheafOfModules
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] derivedMonoidalStructure
 
+attribute [local implicit_reducible] CategoryTheory.sheafCompose
 
 variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X)
   [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{u}]

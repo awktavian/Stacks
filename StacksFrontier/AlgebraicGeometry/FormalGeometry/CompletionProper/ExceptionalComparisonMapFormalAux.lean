@@ -311,10 +311,10 @@ public lemma map_limMap_eq
 /-- **A morphism of sheaves of modules on a scheme is an isomorphism as soon as it is one on the
 sections over every affine open**, the affine opens forming a basis of the topology. -/
 public lemma isIso_of_isIso_affineSections {X : Scheme.{u}} {M N : X.Modules}
-    (a : M ⟶ N) (ha : ∀ U : X.affineOpens, IsIso (a.val.app (op U.val))) :
+    (a : M ⟶ N) (ha : ∀ U : X.affineOpens, IsIso (a.val.app (op U.1))) :
     IsIso a := by
-  have hb : Opens.IsBasis (Set.range (fun A : X.affineOpens => A.val)) := by
-    have heq : Set.range (fun A : X.affineOpens => A.val) = X.affineOpens := by
+  have hb : Opens.IsBasis (Set.range (fun A : X.affineOpens => A.1)) := by
+    have heq : Set.range (fun A : X.affineOpens => A.1) = X.affineOpens := by
       ext W
       exact ⟨by rintro ⟨A, rfl⟩; exact A.property, fun hW => ⟨⟨W, hW⟩, rfl⟩⟩
     rw [heq]
@@ -375,9 +375,9 @@ functions of `f` itself. -/
 public lemma baseRingHom_toSpecGlobalSections {X Y : Scheme.{u}} (f : X ⟶ Y) :
     Stacks.Cohomology.FormalFunctions.baseRingHom Γ(Y, ⊤) (toSpecGlobalSections f) =
       f.appTop.hom := by
-  change ((Scheme.ΓSpecIso (.of Γ(Y, ⊤))).inv ≫ (f ≫ Y.toSpecΓ).appTop).hom = _
+  show ((Scheme.ΓSpecIso (.of Γ(Y, ⊤))).inv ≫ (f ≫ Y.toSpecΓ).appTop).hom = _
   rw [Scheme.Hom.comp_appTop, Scheme.toSpecΓ_appTop, ← Category.assoc]
-  change ((((Scheme.ΓSpecIso Γ(Y, ⊤)).inv ≫ (Scheme.ΓSpecIso Γ(Y, ⊤)).hom) ≫
+  show ((((Scheme.ΓSpecIso Γ(Y, ⊤)).inv ≫ (Scheme.ΓSpecIso Γ(Y, ⊤)).hom) ≫
     f.appTop) : Γ(Y, ⊤) ⟶ Γ(X, ⊤)).hom = _
   rw [Iso.inv_hom_id, Category.id_comp]
 
@@ -469,7 +469,7 @@ public lemma exists_cohomologyTowerEquiv
   rw [show J.comap f = Stacks.Cohomology.FormalFunctions.baseIdealSheaf (Γ(Y, ⊤) : Type u)
       (J.ideal ⟨⊤, isAffineOpen_top Y⟩) (toSpecGlobalSections f) from
     (baseIdealSheaf_toSpecGlobalSections f J).symm]
-  obtain ⟨e, he⟩ := Stacks.Cohomology.FormalFunctions.exists_formalFunctionsEquiv_of_02O8
+  obtain ⟨c, e, he⟩ := Stacks.Cohomology.FormalFunctions.exists_formalFunctionsEquiv_of_02O8
     (Γ(Y, ⊤) : Type u) (toSpecGlobalSections f) (isProper_toSpecGlobalSections f)
     (J.ideal ⟨⊤, isAffineOpen_top Y⟩) F
     (AlgebraicGeometry.CoherentAbelian.stacksIsCoherent_of_isCoherent ‹F.IsCoherent›) 0

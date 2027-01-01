@@ -60,11 +60,6 @@ All in the namespace `AlgebraicGeometry.Stack.FlatFppf`.
 * [Stacks Project, Tag 0CQP](https://stacks.math.columbia.edu/tag/0CQP)
 -/
 
-attribute [local instance]
-  AlgebraicGeometry.Stack.ParasiticQuotient.commShift_derivedModuleRestriction
-attribute [local instance]
-  AlgebraicGeometry.Stack.ParasiticQuotient.isTriangulated_derivedModuleRestriction
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -82,6 +77,11 @@ attribute [local instance] hasSheafCompose_forget_ringCat hasSheafCompose_forget
 
 variable (B : BigFppfSite.{u}) (E : BigEtaleSite.{u}) (h : E.cutoff = B.cutoff)
   (S : Scheme.{u}) (hS : B.Contains S) (𝒳 : Stack.AlgebraicStacks.{u, w} B S hS)
+
+-- the abelian structure of the library on sheaves of modules whose sections contain the site
+-- would be met first by instance search here, with a universe constraint it cannot solve
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 section AnyModels
 

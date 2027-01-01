@@ -134,7 +134,7 @@ theorem dimensionLayerCycleHom_integralComponentLayerClass (x : X)
 /-- The cycle of `𝒪_Z` has coefficient one at the generic point of `Z`. -/
 theorem dimensionLayerCycleHom_integralComponentLayerClass_apply_self (x : X)
     (hx : relativeDimension C.dimensionFunction f x = k) :
-    (dimensionLayerCycleHom C f k (integralComponentLayerClass C f k x)).val x = 1 := by
+    (dimensionLayerCycleHom C f k (integralComponentLayerClass C f k x)).1 x = 1 := by
   rw [dimensionLayerCycleHom_integralComponentLayerClass C f k x hx]
   exact cycleAssociatedToClosedSubscheme_integralComponentAt_self C f x
     (schemeDeltaDimension_integralComponentAt_of_relativeDimension_eq C f x hx)
@@ -142,7 +142,7 @@ theorem dimensionLayerCycleHom_integralComponentLayerClass_apply_self (x : X)
 /-- The cycle of `𝒪_Z` vanishes at every point other than the generic point of `Z`. -/
 theorem dimensionLayerCycleHom_integralComponentLayerClass_apply_of_ne (x : X) {y : X}
     (hy : y ≠ x) :
-    (dimensionLayerCycleHom C f k (integralComponentLayerClass C f k x)).val y = 0 := by
+    (dimensionLayerCycleHom C f k (integralComponentLayerClass C f k x)).1 y = 0 := by
   by_cases hx : relativeDimension C.dimensionFunction f x = k
   · rw [dimensionLayerCycleHom_integralComponentLayerClass C f k x hx]
     exact cycleAssociatedToClosedSubscheme_integralComponentAt_of_ne C f k x hy
@@ -154,39 +154,39 @@ theorem dimensionLayerCycleHom_integralComponentLayerClass_apply_of_ne (x : X) {
 /-- Only the points carrying a nonzero coefficient of a cycle contribute to the weighted family of
 classes of integral closed subschemes. -/
 private theorem support_zsmul_integralComponentLayerClass_subset (α : CycleGroup C f k) :
-    (Function.support fun x : X => α.val x • integralComponentLayerClass C f k x) ⊆
-      Function.support (α.val : X → ℤ) :=
+    (Function.support fun x : X => α.1 x • integralComponentLayerClass C f k x) ⊆
+      Function.support (α.1 : X → ℤ) :=
   Function.support_smul_subset_left _ _
 
 /-- The cycle of the class `∑ n_Z[𝒪_Z]` attached to a `k`-cycle `∑ n_Z[Z]` of finite support is
 `∑ n_Z[Z]` again. -/
 @[stacks 02S9 "the inverse identity `[∑ n_Z 𝒪_Z]_k = ∑ n_Z[Z]`, for a `k`-cycle of finite support"]
 theorem dimensionLayerCycleHom_finsum_integralComponentLayerClass (α : CycleGroup C f k)
-    (hα : (Function.support (α.val : X → ℤ)).Finite) :
+    (hα : (Function.support (α.1 : X → ℤ)).Finite) :
     dimensionLayerCycleHom C f k
-        (∑ᶠ x : X, α.val x • integralComponentLayerClass C f k x) = α := by
+        (∑ᶠ x : X, α.1 x • integralComponentLayerClass C f k x) = α := by
   classical
-  have hsub : (Function.support fun x : X => α.val x • integralComponentLayerClass C f k x) ⊆
+  have hsub : (Function.support fun x : X => α.1 x • integralComponentLayerClass C f k x) ⊆
       (hα.toFinset : Set X) := by
     rw [Set.Finite.coe_toFinset]
     exact support_zsmul_integralComponentLayerClass_subset C f k α
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun y ↦ ?_)
-  change (cycleCoeffHom C f k y).comp (dimensionLayerCycleHom C f k)
-      (∑ᶠ x : X, α.val x • integralComponentLayerClass C f k x) = α.val y
+  show (cycleCoeffHom C f k y).comp (dimensionLayerCycleHom C f k)
+      (∑ᶠ x : X, α.1 x • integralComponentLayerClass C f k x) = α.1 y
   have hzero : ∀ x : X, x ≠ y → (cycleCoeffHom C f k y).comp (dimensionLayerCycleHom C f k)
-      (α.val x • integralComponentLayerClass C f k x) = 0 := fun x hx ↦ by
+      (α.1 x • integralComponentLayerClass C f k x) = 0 := fun x hx ↦ by
     rw [map_zsmul]
-    exact (congrArg (α.val x • ·)
+    exact (congrArg (α.1 x • ·)
       (dimensionLayerCycleHom_integralComponentLayerClass_apply_of_ne C f k x hx.symm)).trans
       (smul_zero _)
   rw [finsum_eq_sum_of_support_subset _ hsub, map_sum]
-  by_cases hy : α.val y = 0
+  by_cases hy : α.1 y = 0
   · rw [hy]
     exact Finset.sum_eq_zero fun x hx ↦ hzero x fun h ↦ (hα.mem_toFinset.1 hx) (h ▸ hy)
   · rw [Finset.sum_eq_single_of_mem y (hα.mem_toFinset.2 hy) fun x _ hxy ↦ hzero x hxy, map_zsmul]
-    exact (congrArg (α.val y • ·)
+    exact (congrArg (α.1 y • ·)
       (dimensionLayerCycleHom_integralComponentLayerClass_apply_self C f k y
-        ((mem_cyclesOfDimension_iff_forall_point C f k α.val).1 α.property y hy))).trans (mul_one _)
+        ((mem_cyclesOfDimension_iff_forall_point C f k α.1).1 α.2 y hy))).trans (mul_one _)
 
 /-- Every `k`-cycle with finite support is the cycle of a class in the Grothendieck group of the
 dimension layer, namely of the weighted sum of the classes of the structure sheaves of the integral
@@ -194,7 +194,7 @@ closed subschemes it is supported on. -/
 @[stacks 02S9 "every `k`-cycle of finite support is in the image of \
   `K₀(Coh_{≤k}/Coh_{≤k-1}) → Z_k(X)`"]
 theorem mem_range_dimensionLayerCycleHom_of_finite_support (α : CycleGroup C f k)
-    (hα : (Function.support (α.val : X → ℤ)).Finite) :
+    (hα : (Function.support (α.1 : X → ℤ)).Finite) :
     α ∈ (dimensionLayerCycleHom C f k).range :=
   ⟨_, dimensionLayerCycleHom_finsum_integralComponentLayerClass C f k α hα⟩
 
@@ -206,14 +206,14 @@ variable [CompactSpace X]
 
 /-- On a quasi-compact scheme a cycle has finite support. -/
 theorem finite_support_cycleGroup (α : CycleGroup C f k) :
-    (Function.support (α.val : X → ℤ)).Finite := by
-  simpa using (Function.locallyFinsupp.locallyFiniteSupport α.val).finite_inter_support_of_isCompact
+    (Function.support (α.1 : X → ℤ)).Finite := by
+  simpa using (Function.locallyFinsupp.locallyFiniteSupport α.1).finite_inter_support_of_isCompact
     (isCompact_univ (X := (X : Type u)))
 
 /-- On a quasi-compact scheme the weighted family of classes of integral closed subschemes attached
 to a cycle has finite support. -/
 private theorem finite_support_zsmul_integralComponentLayerClass (α : CycleGroup C f k) :
-    (Function.support fun x : X => α.val x • integralComponentLayerClass C f k x).Finite :=
+    (Function.support fun x : X => α.1 x • integralComponentLayerClass C f k x).Finite :=
   (finite_support_cycleGroup C f k α).subset
     (support_zsmul_integralComponentLayerClass_subset C f k α)
 
@@ -224,10 +224,10 @@ integral closed subschemes occurring in the cycle. -/
   for `X` quasi-compact"]
 def dimensionLayerClassHom :
     CycleGroup C f k →+ GrothendieckGroup (coherentDimensionQuotient C f (k - 1) k) :=
-  AddMonoidHom.mk' (fun α ↦ ∑ᶠ x : X, α.val x • integralComponentLayerClass C f k x) fun α β ↦ by
-    have h : ∀ x : X, (α + β).val x • integralComponentLayerClass C f k x =
-        α.val x • integralComponentLayerClass C f k x +
-          β.val x • integralComponentLayerClass C f k x := fun x ↦ add_smul (α.val x) (β.val x) _
+  AddMonoidHom.mk' (fun α ↦ ∑ᶠ x : X, α.1 x • integralComponentLayerClass C f k x) fun α β ↦ by
+    have h : ∀ x : X, (α + β).1 x • integralComponentLayerClass C f k x =
+        α.1 x • integralComponentLayerClass C f k x +
+          β.1 x • integralComponentLayerClass C f k x := fun x ↦ add_smul (α.1 x) (β.1 x) _
     rw [finsum_congr h, finsum_add_distrib
       (finite_support_zsmul_integralComponentLayerClass C f k α)
       (finite_support_zsmul_integralComponentLayerClass C f k β)]
@@ -236,7 +236,7 @@ def dimensionLayerClassHom :
 of the integral closed subschemes occurring in it. -/
 theorem dimensionLayerClassHom_apply (α : CycleGroup C f k) :
     dimensionLayerClassHom C f k α =
-      ∑ᶠ x : X, α.val x • integralComponentLayerClass C f k x :=
+      ∑ᶠ x : X, α.1 x • integralComponentLayerClass C f k x :=
   rfl
 
 /-- For `X` quasi-compact, the composite

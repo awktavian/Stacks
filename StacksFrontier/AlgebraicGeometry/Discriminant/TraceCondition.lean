@@ -132,6 +132,7 @@ def factorRestriction
   refine ⟨{ toFun := h0, map_add' := h0.map_add, map_smul' := ?_ }, hh0⟩
   intro a₁ u
   induction u using dualizingModule.induction_on with
+  | zero => simp
   | add u u' hu hu' =>
       change h0 (a₁ • (u + u')) = a₁ • h0 (u + u')
       rw [smul_add, map_add, map_add, hu, hu', smul_add]
@@ -216,7 +217,7 @@ def IsTraceElement
     ∃ (hmfinite : Module.Finite F₁.middle C)
       (hmprojective : Module.Projective F₁.middle C),
     (finiteFactorRestriction F A₁ C D e (by intro; rfl) hfinite hprojective
-      hmfinite hmprojective).val
+      hmfinite hmprojective).1
         (dualizingModule.baseChange F A₁ τ) =
         (finiteProjectiveTrace A₁ C).comp
           (Algebra.lmul A₁ C).toLinearMap

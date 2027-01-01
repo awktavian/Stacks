@@ -93,15 +93,15 @@ theorem isFiniteLocallyFreeOfRank_subschemeι_comp_iff {Y T : Scheme.{u}} [IsAff
     (I.subschemeObjIso U).commRingCatIsoToRingEquiv
   have he : ∀ y : Γ(Y, ⊤), e (I.subschemeι.appTop y) = Ideal.Quotient.mk _ y := by
     intro y
-    change e (I.subschemeι.app U y) = _
+    show e (I.subschemeι.app U y) = _
     rw [I.subschemeι_app U]
-    change (I.subschemeObjIso U).hom ((I.subschemeObjIso U).inv _) = _
+    show (I.subschemeObjIso U).hom ((I.subschemeObjIso U).inv _) = _
     rw [← CommRingCat.comp_apply, Iso.inv_hom_id, CommRingCat.id_apply]
     rfl
   let e' : Γ(I.subscheme, ⊤) ≃ₗ[Γ(T, ⊤)] Γ(Y, ⊤) ⧸ I.ideal U :=
     { e with
       map_smul' := fun r x => by
-        change e ((I.subschemeι ≫ π).appTop r * x) = algebraMap Γ(T, ⊤) _ r * e x
+        show e ((I.subschemeι ≫ π).appTop r * x) = algebraMap Γ(T, ⊤) _ r * e x
         rw [map_mul, Scheme.Hom.comp_appTop, CommRingCat.comp_apply, he]
         rfl }
   exact ⟨fun h => h.of_linearEquiv e', fun h => h.of_linearEquiv e'.symm⟩
@@ -130,26 +130,26 @@ def affineFamilyEquiv (T : Over S) [IsAffine T.left] :
       IsFamilyIdeal X d T J} where
   toFun Z := ⟨Z.ideal.ideal ⟨⊤, isAffineOpen_top _⟩,
     (isFiniteLocallyFreeOfRank_subschemeι_comp_iff _ Z.ideal d).mp Z.isFiniteLocallyFreeOfRank⟩
-  invFun J := ⟨Scheme.IdealSheafData.equivOfIsAffine.symm J.val, by
+  invFun J := ⟨Scheme.IdealSheafData.equivOfIsAffine.symm J.1, by
     refine (isFiniteLocallyFreeOfRank_subschemeι_comp_iff _ _ d).mpr ?_
-    have : (Scheme.IdealSheafData.equivOfIsAffine.symm J.val).ideal ⟨⊤, isAffineOpen_top _⟩ =
-        J.val := Scheme.IdealSheafData.equivOfIsAffine.apply_symm_apply J.val
+    have : (Scheme.IdealSheafData.equivOfIsAffine.symm J.1).ideal ⟨⊤, isAffineOpen_top _⟩ =
+        J.1 := Scheme.IdealSheafData.equivOfIsAffine.apply_symm_apply J.1
     rw [this]
-    exact J.property⟩
+    exact J.2⟩
   left_inv Z := HilbertFamily.ext (Scheme.IdealSheafData.equivOfIsAffine.symm_apply_apply _)
-  right_inv J := Subtype.ext (Scheme.IdealSheafData.equivOfIsAffine.apply_symm_apply J.val)
+  right_inv J := Subtype.ext (Scheme.IdealSheafData.equivOfIsAffine.apply_symm_apply J.1)
 
 /-- The ideal attached by `affineFamilyEquiv` to a Hilbert family `Z` is the ideal of global
 sections of the ideal sheaf of `Z`. -/
 theorem affineFamilyEquiv_apply_coe (T : Over S) [IsAffine T.left] (Z : HilbertFamily X T d) :
-    (affineFamilyEquiv X d T Z).val = Z.ideal.ideal ⟨⊤, isAffineOpen_top _⟩ :=
+    (affineFamilyEquiv X d T Z).1 = Z.ideal.ideal ⟨⊤, isAffineOpen_top _⟩ :=
   rfl
 
 /-- **Base change of Hilbert families between affine bases is extension of ideals.** -/
 theorem affineFamilyEquiv_baseChange {T' T : Over S} [IsAffine T.left] [IsAffine T'.left]
     (g : T' ⟶ T) (Z : HilbertFamily X T d) :
-    (affineFamilyEquiv X d T' (baseChange X g Z)).val =
-      Ideal.map (familyBaseChangeMap X g).appTop.hom (affineFamilyEquiv X d T Z).val := by
+    (affineFamilyEquiv X d T' (baseChange X g Z)).1 =
+      Ideal.map (familyBaseChangeMap X g).appTop.hom (affineFamilyEquiv X d T Z).1 := by
   rw [affineFamilyEquiv_apply_coe, affineFamilyEquiv_apply_coe, baseChange_ideal,
     comap_ideal_top]
 

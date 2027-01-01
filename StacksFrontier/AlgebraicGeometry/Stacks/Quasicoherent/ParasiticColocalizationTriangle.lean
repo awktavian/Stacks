@@ -67,21 +67,31 @@ packages those together with
 `CategoryTheory.Pretriangulated.distinguished_cocone_triangle` into the existential statement of
 the source.
 
-### Relation to the registered statement
+### The hypotheses carried, and why
 
-The declarations of this file are generic in a derived lower shriek `Lsh` with an adjunction
-`Lsh ⊣ g^*` whose unit is invertible (`g^* Lg_! = id`), and in the class
-`derivedLocallyQuasicoherentFlatBaseChange`; they take as hypotheses that `Lg_! g^* K` lies in
-that class (`hK'`, the joint consequence of **Stacks 07B9** (2)(a), (2)(c)) and that it is a
-triangulated subcategory (the instance hypotheses `[IsTriangulated]` and
-`[IsClosedUnderIsomorphisms]`).  They are not the registration of **Stacks 07BA**: the library
-proves the lemma unconditionally in
-`SheafFlatBaseChangeParasiticColocalization.lean` of
-`StacksFrontier/AlgebraicGeometry/Stacks/Quasicoherent/`
-(`AlgebraicGeometry.Stack.FlatFppf.exists_sheafParasiticColocalizationTriangle_unique`), for the
-class `LQCoh^fbc` of **Stacks 0762**, with the derived lower shriek of **Stacks 07AS** (4),
-`AlgebraicGeometry.Stack.FlatFppf.derivedModuleLowerShriek`, and with **Stacks 07B9** (2)(a), (2)(c)
-proved there.
+The source's proof uses `Lg_!` on the derived categories of *modules*, which is **Stacks 07AS**
+part (4).  The library has **Stacks 07AS** part (3), for abelian sheaves
+(`AlgebraicGeometry.Stack.FlatFppf.derivedAbelianLowerShriekAdjunction` and
+`AlgebraicGeometry.Stack.FlatFppf.derivedAbelianLowerShriekRestrictionIso`), and the *underived*
+module-level statement, **Stacks 0789** part (2)
+(`AlgebraicGeometry.Stack.FlatFppf.moduleShriekAdjunction` and
+`AlgebraicGeometry.Stack.FlatFppf.isIso_moduleLowerShriekAdjunction_unit`), but not the derived
+module-level one.  It is therefore carried as three explicit hypotheses — a functor `Lsh`, an
+adjunction `Lsh ⊣ g^*`, and invertibility of its unit, which is the assertion `g^* Lg_! = id` —
+all three being exactly **Stacks 07AS** part (4).
+
+The second input of the source's proof is that `Lg_! g^* K` again lies in
+`D_{LQCoh^fbc}(𝒪_𝒳)`, which is **Stacks 07B9** parts (2)(a) and (2)(c) read in succession.
+Neither is in the library — only part (2)(b),
+`AlgebraicGeometry.Stack.FlatFppf.isZero_derivedModuleRestriction_iff`, which *is* the engine of
+the proof below — so their joint consequence is carried as the explicit hypothesis
+`hK' : D_{LQCoh^fbc}(𝒪_𝒳) (Lg_! g^* K)`.
+
+Finally `D_{LQCoh^fbc}(𝒪_𝒳)` has to be a triangulated subcategory, so that the cone of a
+morphism between two of its objects is again one of its objects.  That is **Stacks 0771**, the
+weak Serre property of `LQCoh^fbc(𝒪_𝒳)`, which the library does not have either; as in
+`AlgebraicGeometry.Stack.derivedQuasicoherentW_eq_trW` it is carried as the instance hypotheses
+`[IsTriangulated]` and `[IsClosedUnderIsomorphisms]` on the subcategory.
 
 ### What the proof reuses
 
@@ -111,8 +121,6 @@ recorded as `CategoryTheory.ObjectProperty.leftOrthogonal`, and the existential 
 * [Stacks Project, Tag 0CQP](https://stacks.math.columbia.edu/tag/0CQP)
 * [Stacks Project, Tag 0H0P](https://stacks.math.columbia.edu/tag/0H0P)
 -/
-
-attribute [local instance] AlgebraicGeometry.Stack.FlatFppf.hasDerivedCategory_ambientModules
 
 @[expose] public noncomputable section
 

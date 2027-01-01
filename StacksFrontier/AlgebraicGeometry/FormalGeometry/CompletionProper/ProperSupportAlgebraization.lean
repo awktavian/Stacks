@@ -432,7 +432,7 @@ public theorem hasProperSupport_properPushforwardCoherent {Y X S : Scheme.{u}}
   refine ⟨⟨_root_.SheafOfModules.supp (properPushforwardCoherent π G).obj,
     _root_.SheafOfModules.isClosed_supp _⟩, rfl,
     isProperOver_of_le f ?_ (isProperOver_closedImage π f Z hZp)⟩
-  change _root_.SheafOfModules.supp (properPushforwardCoherent π G).obj ⊆
+  show _root_.SheafOfModules.supp (properPushforwardCoherent π G).obj ⊆
     π.base '' (Z : Set Y)
   rw [hZ]
   exact Stacks.Chow.supp_pushforward_subset_image π G.obj
@@ -828,7 +828,7 @@ proper over `A` by
 with the complement of the support of the vanishing ideal sheaf of `X ∖ U`.
 
 `hTransport` is what the compactification of
-`StacksFrontier.AlgebraicGeometry.FormalGeometry.CompletionProper.ProperSupportCompactification`
+`StacksFrontier/AlgebraicGeometry/FormalGeometry/CompletionProper/ProperSupportCompactification.lean`
 is for: Chow's lemma produces `π` and `U`, the projective case of Grothendieck existence
 algebraizes the system pushed to `Y'`, and completeness of `A` keeps the support of that
 algebraization inside `j(Y)`, which is what makes it restrict to the `G` above. What is not in
@@ -938,7 +938,7 @@ private theorem isSystemAnnihilatedBy_of_isZero {X : Scheme.{u}} (K : X.IdealShe
   intro U
   rw [Submodule.eq_bot_iff]
   intro x _
-  exact sections_eq_zero_of_isZero (F.isZero_iff.1 hF (op n)) (op U.val) x
+  exact sections_eq_zero_of_isZero (F.isZero_iff.1 hF (op n)) (op U.1) x
 
 /-- **The witness that refutes the pre-repair binders and satisfies the repaired ones.** Let `A`
 be Noetherian and `f : X ⟶ Spec A` locally of finite type and quasi-compact. There is a coherent

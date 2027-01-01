@@ -71,7 +71,7 @@ private theorem etale_affine_hasUniversallyBoundedFibers
     algebraize [φ.hom]
     have : Algebra.Etale _ _ := (g.etale_appLE hU hV e).toAlgebra
     have : Algebra.EssFiniteType Γ(Z, U) Γ(Y, V) := .of_finiteType _ _
-    change Algebra.QuasiFinite _ _
+    show Algebra.QuasiFinite _ _
     infer_instance⟩
   exact hasUniversallyBoundedFibers_of_locallyQuasiFinite g
 
@@ -137,7 +137,7 @@ affine schemes is an affine open. -/
 private theorem etale_diagonal_complement_isAffine
     {Y Z : Scheme.{u}} (g : Y ⟶ Z) [IsAffine Y] [IsAffine Z] [Etale g] :
     ∃ U : (Limits.pullback.diagonalObj (C := Scheme) g).Opens,
-      U.carrier =
+      U.1 =
         (Set.range (Limits.pullback.diagonal g).base)ᶜ ∧ IsAffine U.toScheme :=
   clopen_range_complement_isAffine (Limits.pullback.diagonal g) (etale_diagonal_range_isClopen g)
 
@@ -160,7 +160,7 @@ private theorem etale_diagonal_complement_bounds
     {Y Z : Scheme.{u}} (g : Y ⟶ Z) [IsAffine Y] [IsAffine Z] [Etale g]
     (n : ℕ) (h : BoundsFiberDegrees g (n : ℤ)) :
     ∃ U : (Limits.pullback.diagonalObj g).Opens,
-      U.carrier = (Set.range (Limits.pullback.diagonal g).base)ᶜ ∧ IsAffine U.toScheme ∧
+      U.1 = (Set.range (Limits.pullback.diagonal g).base)ᶜ ∧ IsAffine U.toScheme ∧
       BoundsFiberDegrees (U.ι ≫ Limits.pullback.snd g g) ((n - 1 : ℕ) : ℤ) := by
   classical
   obtain ⟨U, hU, hUA⟩ := etale_diagonal_complement_isAffine g
@@ -189,8 +189,7 @@ private theorem etale_diagonal_complement_bounds
     have hFp := etale_boundsFiberDegrees_fieldFibers p n hp K z
     let p₀ : F → Prop := fun x => x = x₀
     have hp₀ : ∃ x, p₀ x := ⟨x₀, rfl⟩
-    have hsub : Subsingleton {x : F // p₀ x} := ⟨fun a b =>
-        Subtype.ext (a.property.trans b.property.symm)⟩
+    have hsub : Subsingleton {x : F // p₀ x} := ⟨fun a b => Subtype.ext (a.2.trans b.2.symm)⟩
     have hne : ∀ x : F', j.base x ≠ x₀ := by
       intro x hx
       have heq : U.ι.base (Limits.pullback.snd z q x) =
@@ -211,7 +210,7 @@ private theorem etale_diagonal_complement_bounds
                     Limits.pullback.lift (𝟙 _) (z ≫ d) (by simp [d, p]) ≫
                       Limits.pullback.snd z p = z ≫ d :=
                   Limits.pullback.lift_snd (𝟙 _) (z ≫ d) (by simp [d, p])
-                change (Limits.pullback.snd z p)
+                show (Limits.pullback.snd z p)
                     ((Limits.pullback.lift (𝟙 _) (z ≫ d) (by simp [d, p]))
                       (IsLocalRing.closedPoint K)) = _
                 exact congrArg (fun t : Spec (.of K) ⟶ Limits.pullback g g =>
@@ -245,7 +244,7 @@ private theorem etale_affine_universallyInjective_of_bound_one
   have hEmpty : IsEmpty U.toScheme := etale_bounds_zero_source_isEmpty _ (by simpa using hq)
   refine (UniversallyInjective.iff_diagonal g).2 ⟨fun x => ?_⟩
   by_contra hx
-  have hxU : x ∈ U.carrier := by
+  have hxU : x ∈ U.1 := by
     rw [hU]
     simpa using hx
   exact hEmpty.false ⟨x, hxU⟩
@@ -309,7 +308,7 @@ private theorem exists_surjective_etale_comp_ι_eq
   refine ⟨O, _, ?_, ⟨fun z => ?_⟩, hgOι⟩
   · have : Etale (g.resLE O ⊤ hgRange) := inferInstance
     infer_instance
-  · obtain ⟨y, hy⟩ := z.property
+  · obtain ⟨y, hy⟩ := z.2
     exact ⟨y, Subtype.ext ((congrArg (fun a : Y ⟶ Z => a y) hgOι).trans hy)⟩
 
 /-- For a property étale local on both source and target separately and stable under
@@ -324,7 +323,7 @@ private theorem postcomp_etale_affine_bound
     (f : X ⟶ Y) (hf : P f) (g : Y ⟶ Z) [Etale g]
     (n : ℕ) (hn : BoundsFiberDegrees g (n : ℤ)) : P (f ≫ g) := by
   induction n using Nat.strong_induction_on generalizing X Y Z f g with
-  | ind n ih =>
+  | h n ih =>
     obtain rfl | rfl | hn2 : n = 0 ∨ n = 1 ∨ 2 ≤ n := by omega
     · have hEmpty : IsEmpty Y := etale_bounds_zero_source_isEmpty g (by simpa using hn)
       have : IsEmpty X := ⟨fun x => hEmpty.false (f x)⟩
@@ -354,7 +353,7 @@ private theorem postcomp_etale_affine_bound
           by_cases ht : t ∈ Set.range d.base
           · obtain ⟨y, hy⟩ := ht
             exact ⟨false, y, hy⟩
-          · have htu : t ∈ U.carrier := by
+          · have htu : t ∈ U.1 := by
               rw [hU]
               simpa using ht
             exact ⟨true, ⟨t, htu⟩, rfl⟩)
@@ -371,7 +370,7 @@ private theorem postcomp_etale_affine_bound
         have heq : e.hom ≫ Limits.pullback.snd f (d ≫ p₁) = Limits.pullback.snd k d :=
           pullbackLeftPullbackSndIso_hom_snd f p₁ d
         have hcomp : W.f false ≫ (k ≫ p₂) = Limits.pullback.snd k d := by
-          change Limits.pullback.fst k d ≫ k ≫ p₂ = _
+          show Limits.pullback.fst k d ≫ k ≫ p₂ = _
           rw [Limits.pullback.condition_assoc]
           simp [d, p₂]
         rw [hcomp, ← heq]
@@ -379,7 +378,7 @@ private theorem postcomp_etale_affine_bound
       · let c := Limits.pullback.snd k U.ι
         have : IsAffine U.toScheme := hUA
         have hcomp : W.f true ≫ (k ≫ p₂) = c ≫ q := by
-          change Limits.pullback.fst k U.ι ≫ k ≫ p₂ = c ≫ q
+          show Limits.pullback.fst k U.ι ≫ k ≫ p₂ = c ≫ q
           exact Limits.pullback.condition_assoc p₂
         rw [hcomp]
         exact ih (n - 1) (by omega) c (pullbackSnd_of_etale P k U.ι hk inferInstance) q hqbound
@@ -464,7 +463,7 @@ private theorem postcomp_etale_general
         obtain ⟨n, hn⟩ := etale_affine_exists_nat_bound m
         exact postcomp_etale_affine_bound P (a ≫ aQ) hA m n hn
       have hcomp : W.f j ≫ s = aQ ≫ m := by
-        change aC ≫ cQ ≫ qO = aQ ≫ v ≫ qO
+        show aC ≫ cQ ≫ qO = aQ ≫ v ≫ qO
         exact Limits.pullback.condition_assoc qO
       rw [hcomp]
       exact hCj
@@ -503,7 +502,7 @@ theorem isEtaleLocalOnSourceAndTarget_of_isLocalAtSource_isLocalAtTarget
             have hk : P (k x) := hP x
             have : Etale (b x) := hb x
             have hkb : P (k x ≫ b x) := postcomp_etale_general P (k x) hk (b x)
-            change P (a x ≫ f)
+            show P (a x ≫ f)
             rw [← hcomm x]
             exact hkb) }
 

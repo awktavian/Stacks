@@ -19,10 +19,6 @@ fact that pulling a form back along `G` and then along `i` is pulling it back al
 `i ≫ G = 𝟙 X`, which does nothing (`relativeDifferentialFormsPullback_id`).
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Opposite
@@ -117,7 +113,7 @@ theorem formsBaseChangeHom_comp_retraction (p : ℕ) :
   have hcongr := Stacks.Gysin.relativeDifferentialFormsPullback_congrMor hi f f (𝟙 S) h₃
     (by simp) p U.unop ω
   have hid := Scheme.Hom.relativeDifferentialFormsPullback_id f (by simp) p U.unop ω
-  change _ = ω
+  show _ = ω
   refine Eq.trans ?_ (hcongr.trans hid)
   have hK := toShHom_comp_eq_id hi
   refine (eqToHom_modulePushforward_val_app hK _ U (le_of_eq (by rw [hK])) _).trans ?_

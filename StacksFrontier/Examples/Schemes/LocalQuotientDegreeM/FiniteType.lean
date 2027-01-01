@@ -135,7 +135,7 @@ public lemma locallyGenerated_off_line {V W : Opens (PrimeSpectrum.Top Poly)} (h
     ∃ (V' : Opens (PrimeSpectrum.Top Poly)) (hV' : V' ≤ V), q ∈ V' ∧
       ∃ c : Plane.ringCatSheaf.obj.obj (op V'),
         Fres hV' t = toSect c • Fres (hV'.trans hVW) h₀ := by
-  obtain ⟨u, hu, hu'⟩ := IsConcreteLE.not_le_iff_exists.mp hne
+  obtain ⟨u, hu, hu'⟩ := SetLike.not_le_iff_exists.mp hne
   exact ⟨V ⊓ basicOpen u, inf_le_left, Opens.mem_inf.mpr ⟨hq, hu'⟩, ofSect 0,
     Fres_eq_smul_of_coe _ _ t h₀ 0 fun hL => absurd hu (Opens.mem_inf.mp hL).2⟩
 
@@ -162,7 +162,7 @@ public lemma locallyGenerated_oneSec : LocallyGenerated (basicOpen yv) oneSec :=
   intro V hVW t q hq
   by_cases hpl : pL ≤ q.asIdeal
   · have hy : yv ∉ q.asIdeal := hVW hq
-    obtain ⟨a, s, hs, he⟩ := (mem_Op_iff q.isPrime).mp ((t.property.1 q hq hpl).1 hy)
+    obtain ⟨a, s, hs, he⟩ := (mem_Op_iff q.isPrime).mp ((t.2.1 q hq hpl).1 hy)
     refine exists_smul_of_mul_eq hVW t oneSec hq (a := a) hs fun hs0 c hc _ => ?_
     rw [oneSec_coe, mul_one]
     exact mul_right_cancel₀ (algebraMap_ne_zero hs0) (he.trans hc.symm)
@@ -171,7 +171,7 @@ public lemma locallyGenerated_oneSec : LocallyGenerated (basicOpen yv) oneSec :=
 /-- `y - 1` does not vanish identically on the line `L = V(x)`. -/
 public lemma ysub1_notMem_pL : yv - 1 ∉ pL := by
   simp only [pL, yv, lineHom, RingHom.mem_ker, map_sub, map_one, AlgHom.toRingHom_eq_coe,
-    RingHom.coe_coe, MvPolynomial.aeval_X, ite_eq_right (one_ne_zero' (Fin 2))]
+    RingHom.coe_coe, MvPolynomial.aeval_X, if_neg (one_ne_zero' (Fin 2))]
   intro h
   simpa using congrArg (Polynomial.eval (0 : ℚ)) h
 
@@ -194,14 +194,14 @@ public lemma locallyGenerated_gSec : LocallyGenerated (basicOpen (yv - 1)) gSec 
   · have hy1 : yv - 1 ∉ q.asIdeal := hVW hq
     have hx : xv ∈ q.asIdeal := hpl x_mem_pL
     by_cases hy : yv ∈ q.asIdeal
-    · obtain ⟨u, hu, hut⟩ := (t.property.1 q hq hpl).2 hy
+    · obtain ⟨u, hu, hut⟩ := (t.2.1 q hq hpl).2 hy
       obtain ⟨b, s, hs, he⟩ := (mem_Op_iff q.isPrime).mp hu
       refine exists_smul_of_mul_eq hVW t gSec hq (a := b) hs fun hs0 c hc _ => ?_
       have hcu : genericValue c = u :=
         mul_right_cancel₀ (algebraMap_ne_zero hs0) (hc.trans he.symm)
       rw [gSec_coe, hcu, hut, mul_comm]
     · have hg : gpoly ∉ q.asIdeal := g_notMem q.isPrime hx hy hy1
-      obtain ⟨a, s, hs, he⟩ := (mem_Op_iff q.isPrime).mp ((t.property.1 q hq hpl).1 hy)
+      obtain ⟨a, s, hs, he⟩ := (mem_Op_iff q.isPrime).mp ((t.2.1 q hq hpl).1 hy)
       refine exists_smul_of_mul_eq hVW t gSec hq (a := a)
         (s := gpoly * s) (fun hm => (q.isPrime.mem_or_mem hm).elim hg hs) fun hgs0 c hc _ => ?_
       rw [map_mul] at hc

@@ -75,6 +75,8 @@ universe u v w
 
 open scoped TensorProduct
 
+set_option backward.isDefEq.respectTransparency false
+
 attribute [local instance] ModuleCat.liftedModuleMonoidalStruct
   ModuleCat.liftedModuleMonoidal ModuleCat.liftedModuleMonoidalPreadditive
 

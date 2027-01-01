@@ -81,9 +81,9 @@ theorem exists_ne_zero_of_generatingSections {X : Scheme.{u}} [Nonempty X] (M : 
   have hs : σ.s = fun i => SheafOfModules.sectionsMap (0 : M ⟶ M) (σ.s i) := by
     funext i
     ext V
-    change (σ.s i).val V = 0
+    show (σ.s i).val V = 0
     rw [← PresheafOfModules.sections_property (σ.s i) (homOfLE (le_top (a := V.unop))).op]
-    change M.val.map _ ((σ.s i).eval (op ⊤)) = 0
+    show M.val.map _ ((σ.s i).eval (op ⊤)) = 0
     rw [h i, map_zero]
   have hzero : M.freeHomEquiv.symm σ.s ≫ 𝟙 M = M.freeHomEquiv.symm σ.s ≫ (0 : M ⟶ M) :=
     calc M.freeHomEquiv.symm σ.s ≫ 𝟙 M = M.freeHomEquiv.symm σ.s := Category.comp_id _
@@ -96,7 +96,7 @@ theorem exists_ne_zero_of_generatingSections {X : Scheme.{u}} [Nonempty X] (M : 
   -- an invertible module is locally the structure sheaf, whose sections near a point are nonzero
   have := hMinv
   obtain ⟨V, hV, htriv⟩ := Stacks.SheafRankOne.exists_cover_trivialization_of_isInvertible
-    (X := X.toRingedSpace) X.ringCatSheaf.property M
+    (X := X.toRingedSpace) X.ringCatSheaf.2 M
   obtain ⟨x⟩ := (inferInstance : Nonempty X)
   obtain ⟨y, hxy⟩ : ∃ y, x ∈ V y := by
     have hx : x ∈ (⨆ y, V y) := by rw [hV]; trivial
@@ -186,7 +186,7 @@ theorem ampleTwistStart (k K : Type u) [Field k] [Field K] [Algebra k K]
     have := congrArg (e₂.inv.app ⊤) h0
     rw [map_zero] at this
     have key : (σ.s i).eval (op ⊤) = (e₂.inv.app ⊤) ((e₂.hom.app ⊤) ((σ.s i).eval (op ⊤))) := by
-      change _ = (e₂.hom ≫ e₂.inv).app ⊤ ((σ.s i).eval (op ⊤))
+      show _ = (e₂.hom ≫ e₂.inv).app ⊤ ((σ.s i).eval (op ⊤))
       rw [e₂.hom_inv_id]
       rfl
     exact key.trans this
@@ -316,7 +316,7 @@ theorem pointIdealTwistStep (k K : Type u) [Field k] [IsSepClosed k] [Field K] [
     Scheme.IdealSheafData.vanishingIdeal (⟨{p.base y}, hxc⟩ : TopologicalSpace.Closeds X) with hI
   have hIeff : Stacks.Divisors.IsEffectiveCartierDivisor I := by
     let := ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫ X.Γevaluation (p.base y)).hom.toAlgebra
-    have hsep := Stacks.Curves.isTranscendentalSeparable_of_bijective_algebraMap k
+    have hsep := Stacks.Curves.isSeparableExtension_of_bijective_algebraMap k
       (X.residueField (p.base y)) hbij
     have h := smoothAt_closedPoint_tfae_of_isCurve_of_isSeparable k f hxc hsep
     exact (h (InfinitesimalLifting.SmoothAt f (p.base y)) (by simp)

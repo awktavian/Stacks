@@ -95,12 +95,11 @@ are the inverse image of one vanishing locus in the other (Stacks 0846, part (2)
 the identity on the underlying points of `X`. -/
 def vanishingLocusIntersectionComparison {L L'} (s : L.sections) (s' : L'.sections)
     (hL : IsInvertibleSheaf D p hp L) (hL' : IsInvertibleSheaf D p hp L') :
-    (closedSubspaceVanishingLocus D p hp L' s' (vanishingLocus D p hp L s)).val.toFunctor ⟶
-      (closedSubspaceVanishingLocus D p hp L s (vanishingLocus D p hp L' s')).val.toFunctor :=
+    (closedSubspaceVanishingLocus D p hp L' s' (vanishingLocus D p hp L s)).1.toFunctor ⟶
+      (closedSubspaceVanishingLocus D p hp L s (vanishingLocus D p hp L' s')).1.toFunctor :=
   Subfunctor.homOfLe
       (closedSubspaceVanishingLocus_eq_preimage D p hp s' (vanishingLocus D p hp L s) hL').le ≫
-    (Subfunctor.preimageιIso (vanishingLocus D p hp L s).val
-        (vanishingLocus D p hp L' s').val).hom ≫
+    (Subfunctor.preimageιIso (vanishingLocus D p hp L s).1 (vanishingLocus D p hp L' s').1).hom ≫
       Subfunctor.homOfLe
         (closedSubspaceVanishingLocus_eq_preimage D p hp s (vanishingLocus D p hp L' s') hL).ge
 
@@ -109,10 +108,10 @@ variable {L L'} (hL : IsInvertibleSheaf D p hp L) (hL' : IsInvertibleSheaf D p h
 /-- The identification `Z(s'|_E) → Z(s|_{E'})` lies over `X`. -/
 theorem vanishingLocusIntersectionComparison_comp_ι :
     vanishingLocusIntersectionComparison D p hp s s' hL hL' ≫
-        (closedSubspaceVanishingLocus D p hp L s (vanishingLocus D p hp L' s')).val.ι ≫
-          (vanishingLocus D p hp L' s').val.ι =
-      (closedSubspaceVanishingLocus D p hp L' s' (vanishingLocus D p hp L s)).val.ι ≫
-        (vanishingLocus D p hp L s).val.ι := by
+        (closedSubspaceVanishingLocus D p hp L s (vanishingLocus D p hp L' s')).1.ι ≫
+          (vanishingLocus D p hp L' s').1.ι =
+      (closedSubspaceVanishingLocus D p hp L' s' (vanishingLocus D p hp L s)).1.ι ≫
+        (vanishingLocus D p hp L s).1.ι := by
   ext T x
   rfl
 
@@ -143,18 +142,18 @@ include hL' in
 theorem range_pointsMap_closedSubspaceVanishingLocus_subset
     (Y : ClosedSubspaces D.site D.base D.base_mem X) :
     Set.range (pointsMap D.site D.base D.base_mem _
-        ((closedSubspaceVanishingLocus D p hp L' s' Y).val.ι ≫ Y.val.ι)) ⊆
-      subspacePointSet D.site D.base D.base_mem X Y.val ∩
-        subspacePointSet D.site D.base D.base_mem X (vanishingLocus D p hp L' s').val := by
+        ((closedSubspaceVanishingLocus D p hp L' s' Y).1.ι ≫ Y.1.ι)) ⊆
+      subspacePointSet D.site D.base D.base_mem X Y.1 ∩
+        subspacePointSet D.site D.base D.base_mem X (vanishingLocus D p hp L' s').1 := by
   rintro _ ⟨g, rfl⟩
   rw [pointsMap_comp_apply]
   refine ⟨⟨_, rfl⟩, ?_⟩
   have h : pointsMap D.site D.base D.base_mem _
-      (closedSubspaceVanishingLocus D p hp L' s' Y).val.ι g ∈
-      subspacePointSet D.site D.base D.base_mem Y.val.toFunctor
-        (closedSubspaceVanishingLocus D p hp L' s' Y).val := ⟨g, rfl⟩
+      (closedSubspaceVanishingLocus D p hp L' s' Y).1.ι g ∈
+      subspacePointSet D.site D.base D.base_mem Y.1.toFunctor
+        (closedSubspaceVanishingLocus D p hp L' s' Y).1 := ⟨g, rfl⟩
   generalize pointsMap D.site D.base D.base_mem _
-    (closedSubspaceVanishingLocus D p hp L' s' Y).val.ι g = y at h ⊢
+    (closedSubspaceVanishingLocus D p hp L' s' Y).1.ι g = y at h ⊢
   rw [closedSubspaceVanishingLocus_eq_preimage D p hp s' Y hL', subspacePointSet_preimage] at h
   exact h
 
@@ -162,13 +161,13 @@ include hL' in
 /-- Every point of `|Y| ∩ |Z(s')|` is the image of a point of `Z(s'|_Y) ⊆ Y`. -/
 theorem subset_range_pointsMap_closedSubspaceVanishingLocus
     (Y : ClosedSubspaces D.site D.base D.base_mem X) :
-    subspacePointSet D.site D.base D.base_mem X Y.val ∩
-        subspacePointSet D.site D.base D.base_mem X (vanishingLocus D p hp L' s').val ⊆
+    subspacePointSet D.site D.base D.base_mem X Y.1 ∩
+        subspacePointSet D.site D.base D.base_mem X (vanishingLocus D p hp L' s').1 ⊆
       Set.range (pointsMap D.site D.base D.base_mem _
-        ((closedSubspaceVanishingLocus D p hp L' s' Y).val.ι ≫ Y.val.ι)) := by
+        ((closedSubspaceVanishingLocus D p hp L' s' Y).1.ι ≫ Y.1.ι)) := by
   rintro _ ⟨⟨y, rfl⟩, hy⟩
-  have h : y ∈ subspacePointSet D.site D.base D.base_mem Y.val.toFunctor
-      (closedSubspaceVanishingLocus D p hp L' s' Y).val := by
+  have h : y ∈ subspacePointSet D.site D.base D.base_mem Y.1.toFunctor
+      (closedSubspaceVanishingLocus D p hp L' s' Y).1 := by
     rw [closedSubspaceVanishingLocus_eq_preimage D p hp s' Y hL', subspacePointSet_preimage]
     exact hy
   obtain ⟨g, rfl⟩ := h
@@ -196,7 +195,7 @@ theorem exists_closedSubspaceCyclePushforward_gysinComponentCycle_eq_canonicalDi
       (hσ : IsRegularMeromorphicSection.{u, u} D.site D.base D.base_mem W.subspace.toFunctor
         (isGood_closedSubspace D p hp ⟨W.subspace, W.isClosedSubspace⟩).1 _ σ),
       (¬ (⊤ : Subfunctor W.subspace.toFunctor) ≤
-          (closedSubspaceVanishingLocus D p hp L s ⟨W.subspace, W.isClosedSubspace⟩).val →
+          (closedSubspaceVanishingLocus D p hp L s ⟨W.subspace, W.isClosedSubspace⟩).1 →
         σ = globalSectionMeromorphic D.site D.base D.base_mem
           (isGood_closedSubspace D p hp ⟨W.subspace, W.isClosedSubspace⟩).1 _
           (closedSubspaceModuleRestrictSection D p hp L s ⟨W.subspace, W.isClosedSubspace⟩)) ∧
@@ -215,10 +214,10 @@ theorem exists_closedSubspaceCyclePushforward_gysinComponentCycle_eq_canonicalDi
   have hk : deltaDimensionClosed D (W.subspace.ι ≫ p) hWg Set.univ isClosed_univ =
       ((k + 1 : ℤ) : EInt) := by
     rw [deltaDimensionClosed_univ_integralClosedSubspace D p hp W, hW]
-  have hZ : (closedSubspaceVanishingLocus D p hp L s ⟨W.subspace, W.isClosedSubspace⟩).val =
-      E.val.preimage W.subspace.ι :=
+  have hZ : (closedSubspaceVanishingLocus D p hp L s ⟨W.subspace, W.isClosedSubspace⟩).1 =
+      E.1.preimage W.subspace.ι :=
     closedSubspaceVanishingLocus_eq_preimage D p hp s ⟨W.subspace, W.isClosedSubspace⟩ hL
-  by_cases hWE : W.subspace ≤ E.val
+  by_cases hWE : W.subspace ≤ E.1
   · refine ⟨restrictedSectionOfIntegralClosedSubspace D p hp L hL W,
       isRegularMeromorphicSection_regularMeromorphicSection D.site D.base D.base_mem hWg.1
         W.isIntegralSpace (hasEtaleLocalProperty_isLocallyNoetherian_of_isGood D _ hWg) _
@@ -226,7 +225,7 @@ theorem exists_closedSubspaceCyclePushforward_gysinComponentCycle_eq_canonicalDi
       fun h => absurd ?_ h, ?_⟩
     · rw [hZ]
       intro U x _
-      exact hWE U x.property
+      exact hWE U x.2
     · rw [gysinComponentCycle_of_le D p E hE k _ hW hWE,
         closedSubspaceCyclePushforward_containedPushforward D p hp E k hE hWE]
       rfl
@@ -248,17 +247,17 @@ theorem exists_closedSubspaceCyclePushforward_gysinComponentCycle_eq_canonicalDi
     have hd := deltaDimensionSubspace_preimage_integralClosedSubspace_le_of_not_le D p hp E W hWg
       k hW hWE
     have hd' : deltaDimensionSubspace D (W.subspace.ι ≫ p) hWg
-        (closedSubspaceVanishingLocus D p hp L s ⟨W.subspace, W.isClosedSubspace⟩).val
-        (closedSubspaceVanishingLocus D p hp L s ⟨W.subspace, W.isClosedSubspace⟩).property ≤
+        (closedSubspaceVanishingLocus D p hp L s ⟨W.subspace, W.isClosedSubspace⟩).1
+        (closedSubspaceVanishingLocus D p hp L s ⟨W.subspace, W.isClosedSubspace⟩).2 ≤
           (k : EInt) := by
       have hZ' : closedSubspaceVanishingLocus D p hp L s ⟨W.subspace, W.isClosedSubspace⟩ =
-          ⟨E.val.preimage W.subspace.ι, isClosedSubspace_preimage D.site D.base D.base_mem
-            W.subspace.ι E.val hp.1 W.isClosedSubspace.1 E.property⟩ := Subtype.ext hZ
+          ⟨E.1.preimage W.subspace.ι, isClosedSubspace_preimage D.site D.base D.base_mem
+            W.subspace.ι E.1 hp.1 W.isClosedSubspace.1 E.2⟩ := Subtype.ext hZ
       rw [hZ']
       exact hd
     have hcongr := closedSubspaceCycle_congr D (W.subspace.ι ≫ p) hWg hZ _ _ k hd' hd
     rw [gysinComponentCycle_of_not_le D p E hE k _ hW hWE]
-    change closedSubspaceCyclePushforward D p hp E k
+    show closedSubspaceCyclePushforward D p hp E k
       (gysinIntersectionCycle D p hp E hE k W hW hWE) = _
     rw [← integralClosedSubspacePushforward_closedSubspaceCycle_preimage_eq_gysinIntersectionCycle
       D p hp E hE W hWg k hW hWE, ← hcongr]
@@ -270,42 +269,40 @@ end Component
 
 section PushforwardComparison
 
-variable {E E' : ClosedSubspaces D.site D.base D.base_mem X} (hE : D.IsGood (E.val.ι ≫ p))
-    (hE' : D.IsGood (E'.val.ι ≫ p)) {F : ClosedSubspaces D.site D.base D.base_mem E.val.toFunctor}
-    {F' : ClosedSubspaces D.site D.base D.base_mem E'.val.toFunctor}
-    (hF : D.IsGood (F.val.ι ≫ E.val.ι ≫ p)) (hF' : D.IsGood (F'.val.ι ≫ E'.val.ι ≫ p))
-    {e : F.val.toFunctor ⟶ F'.val.toFunctor} (he : IsClosedImmersion D.site D.base D.base_mem e)
-    (hecomp : e ≫ F'.val.ι ≫ E'.val.ι = F.val.ι ≫ E.val.ι) (k : ℤ)
+variable {E E' : ClosedSubspaces D.site D.base D.base_mem X} (hE : D.IsGood (E.1.ι ≫ p))
+    (hE' : D.IsGood (E'.1.ι ≫ p)) {F : ClosedSubspaces D.site D.base D.base_mem E.1.toFunctor}
+    {F' : ClosedSubspaces D.site D.base D.base_mem E'.1.toFunctor}
+    (hF : D.IsGood (F.1.ι ≫ E.1.ι ≫ p)) (hF' : D.IsGood (F'.1.ι ≫ E'.1.ι ≫ p))
+    {e : F.1.toFunctor ⟶ F'.1.toFunctor} (he : IsClosedImmersion D.site D.base D.base_mem e)
+    (hecomp : e ≫ F'.1.ι ≫ E'.1.ι = F.1.ι ≫ E.1.ι) (k : ℤ)
 
 /-- Pushing a cycle forward along `F' → E' → X` is pushing it forward to `E'` and then to `X`. -/
-theorem cycleGroupClosedPushforward_comp_ι_eq (y : CycleGroup D (F'.val.ι ≫ E'.val.ι ≫ p) k) :
+theorem cycleGroupClosedPushforward_comp_ι_eq (y : CycleGroup D (F'.1.ι ≫ E'.1.ι ≫ p) k) :
     cycleGroupClosedPushforward D hp.1 hF'.1 (D.isDecentSpace_of_isGood p hp)
-        (isClosedImmersion_comp D.site D.base D.base_mem _ _ F'.property.2 E'.property.2) p hp.2.2
-        (F'.val.ι ≫ E'.val.ι ≫ p) (Category.assoc _ _ _) k y =
+        (isClosedImmersion_comp D.site D.base D.base_mem _ _ F'.2.2 E'.2.2) p hp.2.2
+        (F'.1.ι ≫ E'.1.ι ≫ p) (Category.assoc _ _ _) k y =
       closedSubspaceCyclePushforward D p hp E' k
-        (closedSubspaceCyclePushforward D (E'.val.ι ≫ p) hE' F' k y) :=
-  (cycleGroupClosedPushforward_cycleGroupClosedPushforward D hp.1 E'.property.1 F'.property.1
-    (D.isDecentSpace_of_isGood p hp) (D.isDecentSpace_of_isGood _ hE') rfl F'.property.2
-        E'.property.2
-    (isClosedImmersion_comp D.site D.base D.base_mem _ _ F'.property.2 E'.property.2) p hp.2.2
-        (E'.val.ι ≫ p)
-    hE'.2.2 (F'.val.ι ≫ E'.val.ι ≫ p) rfl rfl (Category.assoc _ _ _) k y).symm
+        (closedSubspaceCyclePushforward D (E'.1.ι ≫ p) hE' F' k y) :=
+  (cycleGroupClosedPushforward_cycleGroupClosedPushforward D hp.1 E'.2.1 F'.2.1
+    (D.isDecentSpace_of_isGood p hp) (D.isDecentSpace_of_isGood _ hE') rfl F'.2.2 E'.2.2
+    (isClosedImmersion_comp D.site D.base D.base_mem _ _ F'.2.2 E'.2.2) p hp.2.2 (E'.1.ι ≫ p)
+    hE'.2.2 (F'.1.ι ≫ E'.1.ι ≫ p) rfl rfl (Category.assoc _ _ _) k y).symm
 
 /-- Pushing forward along `F' → E' → X` after the comparison `e : F → F'` is pushing forward
 along `F → E → X`. -/
 theorem cycleGroupClosedPushforward_comparisonPushforward_eq
-    (x : CycleGroup D (F.val.ι ≫ E.val.ι ≫ p) k) :
+    (x : CycleGroup D (F.1.ι ≫ E.1.ι ≫ p) k) :
     cycleGroupClosedPushforward D hp.1 hF'.1 (D.isDecentSpace_of_isGood p hp)
-        (isClosedImmersion_comp D.site D.base D.base_mem _ _ F'.property.2 E'.property.2) p hp.2.2
-        (F'.val.ι ≫ E'.val.ι ≫ p) (Category.assoc _ _ _) k
+        (isClosedImmersion_comp D.site D.base D.base_mem _ _ F'.2.2 E'.2.2) p hp.2.2
+        (F'.1.ι ≫ E'.1.ι ≫ p) (Category.assoc _ _ _) k
         (comparisonPushforward D p E E' k F F' hF hF' he hecomp x) =
       closedSubspaceCyclePushforward D p hp E k
-        (closedSubspaceCyclePushforward D (E.val.ι ≫ p) hE F k x) := by
-  have hl := isClosedImmersion_comp D.site D.base D.base_mem _ _ F.property.2 E.property.2
+        (closedSubspaceCyclePushforward D (E.1.ι ≫ p) hE F k x) := by
+  have hl := isClosedImmersion_comp D.site D.base D.base_mem _ _ F.2.2 E.2.2
   refine (cycleGroupClosedPushforward_cycleGroupClosedPushforward D hp.1 hF'.1 hF.1
     (D.isDecentSpace_of_isGood p hp) (D.isDecentSpace_of_isGood _ hF') hecomp he
-    (isClosedImmersion_comp D.site D.base D.base_mem _ _ F'.property.2 E'.property.2) hl p hp.2.2
-    (F'.val.ι ≫ E'.val.ι ≫ p) hF'.2.2 (F.val.ι ≫ E.val.ι ≫ p) (Category.assoc _ _ _)
+    (isClosedImmersion_comp D.site D.base D.base_mem _ _ F'.2.2 E'.2.2) hl p hp.2.2
+    (F'.1.ι ≫ E'.1.ι ≫ p) hF'.2.2 (F.1.ι ≫ E.1.ι ≫ p) (Category.assoc _ _ _)
     (comp_structure_of_comp_eq D p E E' F F' hecomp) (Category.assoc _ _ _) k x).trans ?_
   exact cycleGroupClosedPushforward_comp_ι_eq D p hp hE hF k x
 
@@ -333,8 +330,8 @@ theorem isRationallyEquivalentToZeroWithin_comparisonPushforward_gysinCycleMap_s
     (k : ℤ) (W : IntegralClosedSubspace D.site D.base D.base_mem X)
     (hW : deltaDimension D p W = k + 1 + 1) :
     IsCanonicallyRationallyEquivalentToZeroWithin.{u, max (u + 1) v} D
-      ((closedSubspaceVanishingLocus D p hp L s (vanishingLocus D p hp L' s')).val.ι ≫
-        (vanishingLocus D p hp L' s').val.ι ≫ p)
+      ((closedSubspaceVanishingLocus D p hp L s (vanishingLocus D p hp L' s')).1.ι ≫
+        (vanishingLocus D p hp L' s').1.ι ≫ p)
       (isGood_vanishingLocus D _ (isGood_closedSubspace D p hp (vanishingLocus D p hp L' s')) _ _)
       k
       (comparisonPushforward D p (vanishingLocus D p hp L s) (vanishingLocus D p hp L' s') k
@@ -365,15 +362,14 @@ theorem isRationallyEquivalentToZeroWithin_comparisonPushforward_gysinCycleMap_s
           (gysinCycleMap D p (vanishingLocus D p hp L' s') (isGood_vanishingLocus D p hp L' s')
             (k + 1) (sectionGysinRule D p hp L' s' (k + 1) hL')
             (integralCycle D p (k + 1 + 1) W hW)))
-      ((pointsMap D.site D.base D.base_mem _ (vanishingLocus D p hp L' s').val.ι ∘
+      ((pointsMap D.site D.base D.base_mem _ (vanishingLocus D p hp L' s').1.ι ∘
         pointsMap D.site D.base D.base_mem _
-          (closedSubspaceVanishingLocus D p hp L s (vanishingLocus D p hp L' s')).val.ι) ⁻¹'
+          (closedSubspaceVanishingLocus D p hp L s (vanishingLocus D p hp L' s')).1.ι) ⁻¹'
             subspacePointSet D.site D.base D.base_mem X W.subspace) := by
   classical
   have hdec := D.isDecentSpace_of_isGood p hp
-  have hE : D.IsGood ((vanishingLocus D p hp L s).val.ι ≫ p) := isGood_vanishingLocus D p hp L s
-  have hE' : D.IsGood ((vanishingLocus D p hp L' s').val.ι ≫
-      p) := isGood_vanishingLocus D p hp L' s'
+  have hE : D.IsGood ((vanishingLocus D p hp L s).1.ι ≫ p) := isGood_vanishingLocus D p hp L s
+  have hE' : D.IsGood ((vanishingLocus D p hp L' s').1.ι ≫ p) := isGood_vanishingLocus D p hp L' s'
   have hYWg := isGood_closedSubspace D p hp ⟨W.subspace, W.isClosedSubspace⟩
   -- the Gysin components of `[W]` as Weil divisors on `W`
   obtain ⟨σ, hσ, hσs, hσeq⟩ :=
@@ -399,16 +395,16 @@ theorem isRationallyEquivalentToZeroWithin_comparisonPushforward_gysinCycleMap_s
   -- the target set
   obtain ⟨T, hT⟩ : ∃ T : Set (points D.site D.base D.base_mem X),
       T = subspacePointSet D.site D.base D.base_mem X W.subspace ∩
-        (subspacePointSet D.site D.base D.base_mem X (vanishingLocus D p hp L s).val ∩
-          subspacePointSet D.site D.base D.base_mem X (vanishingLocus D p hp L' s').val) :=
+        (subspacePointSet D.site D.base D.base_mem X (vanishingLocus D p hp L s).1 ∩
+          subspacePointSet D.site D.base D.base_mem X (vanishingLocus D p hp L' s').1) :=
     ⟨_, rfl⟩
   -- the components of `i^*[W]` lie over `W`
   have hcompW : ∀ (E₀ : ClosedSubspaces D.site D.base D.base_mem X)
-      (hE₀ : D.IsGood (E₀.val.ι ≫ p)) (rule₀ : GysinComponentRule D p E₀ (k + 1))
-      (Z : IntegralClosedSubspace D.site D.base D.base_mem E₀.val.toFunctor),
-      (gysinComponentCycle D p E₀ hE₀ (k + 1) rule₀ W).val Z ≠ 0 →
+      (hE₀ : D.IsGood (E₀.1.ι ≫ p)) (rule₀ : GysinComponentRule D p E₀ (k + 1))
+      (Z : IntegralClosedSubspace D.site D.base D.base_mem E₀.1.toFunctor),
+      (gysinComponentCycle D p E₀ hE₀ (k + 1) rule₀ W).1 Z ≠ 0 →
         subspacePointSet D.site D.base D.base_mem X
-          (closedSubspaceComponentImage D p hp E₀.val E₀.property Z).subspace ⊆
+          (closedSubspaceComponentImage D p hp E₀.1 E₀.2 Z).subspace ⊆
             subspacePointSet D.site D.base D.base_mem X W.subspace := by
     intro E₀ hE₀ rule₀ Z hZ
     rw [IntegralClosedSubspace.subspacePointSet_pushforward]
@@ -422,12 +418,12 @@ theorem isRationallyEquivalentToZeroWithin_comparisonPushforward_gysinCycleMap_s
         (closedSubspaceModuleRestrict D p hp M ⟨W.subspace, W.isClosedSubspace⟩))
       (hτ : IsRegularMeromorphicSection.{u, u} D.site D.base D.base_mem _ hYWg.1 _ τ)
       (hτs : ¬ (⊤ : Subfunctor W.subspace.toFunctor) ≤
-          (closedSubspaceVanishingLocus D p hp M t ⟨W.subspace, W.isClosedSubspace⟩).val →
+          (closedSubspaceVanishingLocus D p hp M t ⟨W.subspace, W.isClosedSubspace⟩).1 →
         τ = globalSectionMeromorphic D.site D.base D.base_mem hYWg.1 _
           (closedSubspaceModuleRestrictSection D p hp M t ⟨W.subspace, W.isClosedSubspace⟩))
       (hTm : ∀ x, x ∈ subspacePointSet D.site D.base D.base_mem X W.subspace →
-        x ∈ subspacePointSet D.site D.base D.base_mem X (vanishingLocus D p hp M t).val →
-        x ∈ subspacePointSet D.site D.base D.base_mem X (vanishingLocus D p hp M' t').val →
+        x ∈ subspacePointSet D.site D.base D.base_mem X (vanishingLocus D p hp M t).1 →
+        x ∈ subspacePointSet D.site D.base D.base_mem X (vanishingLocus D p hp M' t').1 →
         x ∈ T) => by
     have R₂ :=
       isCanonicallyRationallyEquivalentToZeroWithin_gysinCycleMap_closedSubspaceCyclePushforward_sub
@@ -468,9 +464,9 @@ theorem isRationallyEquivalentToZeroWithin_comparisonPushforward_gysinCycleMap_s
   have hpre : ∀ {M : Modules.{u, u} D.site D.base D.base_mem X hp.1} (t : M.sections)
       (hM : IsInvertibleSheaf D p hp M) (y : points D.site D.base D.base_mem W.subspace.toFunctor),
       y ∈ subspacePointSet D.site D.base D.base_mem W.subspace.toFunctor
-        (closedSubspaceVanishingLocus D p hp M t ⟨W.subspace, W.isClosedSubspace⟩).val →
+        (closedSubspaceVanishingLocus D p hp M t ⟨W.subspace, W.isClosedSubspace⟩).1 →
       pointsMap D.site D.base D.base_mem _ W.subspace.ι y ∈
-        subspacePointSet D.site D.base D.base_mem X (vanishingLocus D p hp M t).val := by
+        subspacePointSet D.site D.base D.base_mem X (vanishingLocus D p hp M t).1 := by
     intro M t hM y hy
     rwa [closedSubspaceVanishingLocus_eq_preimage D p hp t ⟨W.subspace, W.isClosedSubspace⟩ hM,
       subspacePointSet_preimage] at hy
@@ -480,14 +476,14 @@ theorem isRationallyEquivalentToZeroWithin_comparisonPushforward_gysinCycleMap_s
     exact ⟨⟨y, rfl⟩, hpre s hL y hyE, hpre s' hL' y hyE'⟩)
   -- read on `Z(s|_{E'})`
   have hj : IsClosedImmersion D.site D.base D.base_mem
-      ((closedSubspaceVanishingLocus D p hp L s (vanishingLocus D p hp L' s')).val.ι ≫
-        (vanishingLocus D p hp L' s').val.ι) :=
+      ((closedSubspaceVanishingLocus D p hp L s (vanishingLocus D p hp L' s')).1.ι ≫
+        (vanishingLocus D p hp L' s').1.ι) :=
     isClosedImmersion_comp D.site D.base D.base_mem _ _
-      (closedSubspaceVanishingLocus D p hp L s (vanishingLocus D p hp L' s')).property.2
-      (vanishingLocus D p hp L' s').property.2
+      (closedSubspaceVanishingLocus D p hp L s (vanishingLocus D p hp L' s')).2.2
+      (vanishingLocus D p hp L' s').2.2
   have hTsub : T ⊆ Set.range (pointsMap D.site D.base D.base_mem _
-      ((closedSubspaceVanishingLocus D p hp L s (vanishingLocus D p hp L' s')).val.ι ≫
-        (vanishingLocus D p hp L' s').val.ι)) := by
+      ((closedSubspaceVanishingLocus D p hp L s (vanishingLocus D p hp L' s')).1.ι ≫
+        (vanishingLocus D p hp L' s').1.ι)) := by
     rw [hT]
     intro x hx
     exact subset_range_pointsMap_closedSubspaceVanishingLocus D p hp s hL
@@ -540,8 +536,8 @@ taken in the Chow group of Stacks 0EQ6 at the canonical embeddings of Stacks 0EN
 theorem chowClassCanonical_gysinCycleMap_gysinCycleMap_comm (k : ℤ)
     (α : CycleGroup D p (k + 1 + 1)) :
     chowClassCanonical.{max (u + 1) v} D
-        ((closedSubspaceVanishingLocus D p hp L s (vanishingLocus D p hp L' s')).val.ι ≫
-          (vanishingLocus D p hp L' s').val.ι ≫ p)
+        ((closedSubspaceVanishingLocus D p hp L s (vanishingLocus D p hp L' s')).1.ι ≫
+          (vanishingLocus D p hp L' s').1.ι ≫ p)
         (isGood_vanishingLocus D _ (isGood_closedSubspace D p hp (vanishingLocus D p hp L' s')) _ _)
         k
         (comparisonPushforward D p (vanishingLocus D p hp L s) (vanishingLocus D p hp L' s') k
@@ -562,8 +558,8 @@ theorem chowClassCanonical_gysinCycleMap_gysinCycleMap_comm (k : ℤ)
             (gysinCycleMap D p (vanishingLocus D p hp L s) (isGood_vanishingLocus D p hp L s)
               (k + 1) (sectionGysinRule D p hp L s (k + 1) hL) α))) =
       chowClassCanonical.{max (u + 1) v} D
-        ((closedSubspaceVanishingLocus D p hp L s (vanishingLocus D p hp L' s')).val.ι ≫
-          (vanishingLocus D p hp L' s').val.ι ≫ p)
+        ((closedSubspaceVanishingLocus D p hp L s (vanishingLocus D p hp L' s')).1.ι ≫
+          (vanishingLocus D p hp L' s').1.ι ≫ p)
         (isGood_vanishingLocus D _ (isGood_closedSubspace D p hp (vanishingLocus D p hp L' s')) _ _)
         k
         (gysinCycleMap D _ (closedSubspaceVanishingLocus D p hp L s (vanishingLocus D p hp L' s'))
@@ -594,8 +590,8 @@ through `AlgebraicGeometry.Space.sectionRefinedGysin`: the image of
 map `AlgebraicGeometry.Space.chowGroupCanonicalToChowGroup`. -/
 theorem sectionRefinedGysin_gysinCycleMap_comm (k : ℤ) (α : CycleGroup D p (k + 1 + 1)) :
     chowClass.{max (u + 1) v} D
-        ((closedSubspaceVanishingLocus D p hp L s (vanishingLocus D p hp L' s')).val.ι ≫
-          (vanishingLocus D p hp L' s').val.ι ≫ p)
+        ((closedSubspaceVanishingLocus D p hp L s (vanishingLocus D p hp L' s')).1.ι ≫
+          (vanishingLocus D p hp L' s').1.ι ≫ p)
         (isGood_vanishingLocus D _ (isGood_closedSubspace D p hp (vanishingLocus D p hp L' s')) _ _)
         k
         (comparisonPushforward D p (vanishingLocus D p hp L s) (vanishingLocus D p hp L' s') k

@@ -96,7 +96,7 @@ theorem exists_prime_adicCompletion (p : Ideal R) [p.IsPrime] (hp : I ≤ p) :
   refine ⟨(p.map (Ideal.Quotient.mk (I ^ 1))).comap e, Ideal.comap_isPrime _ _, ?_, ?_⟩
   · have he : e.comp (algebraMap R (AdicCompletion I R)) = Ideal.Quotient.mk (I ^ 1) := by
       ext x
-      change AdicCompletion.evalₐ I 1 (algebraMap R (AdicCompletion I R) x) = _
+      show AdicCompletion.evalₐ I 1 (algebraMap R (AdicCompletion I R) x) = _
       rw [AdicCompletion.algebraMap_apply, AdicCompletion.evalₐ_of]
       rfl
     rw [Ideal.comap_comap, he, Ideal.comap_map_of_surjective _ Ideal.Quotient.mk_surjective,
@@ -115,7 +115,7 @@ theorem exists_prime_adicCompletion (p : Ideal R) [p.IsPrime] (hp : I ≤ p) :
           ← AdicCompletion.pow_smul_top_eq_ker_eval I.fg_of_isNoetherianRing]
       have h2 := AdicCompletion.factor_evalₐ_eq_eval I (t ^ m) (n := 1) (by simp)
       rw [h1] at h2
-      change AdicCompletion.evalₐ I 1 (t ^ m) = 0
+      show AdicCompletion.evalₐ I 1 (t ^ m) = 0
       obtain ⟨a, ha⟩ := Ideal.Quotient.mk_surjective (AdicCompletion.evalₐ I 1 (t ^ m))
       rw [← ha] at h2 ⊢
       rw [Ideal.Quotient.factor_mk, Ideal.Quotient.eq_zero_iff_mem] at h2
@@ -133,17 +133,16 @@ theorem locallyOfFiniteType_quotientMap_stage [LocallyOfFiniteType s] (E : Quoti
     (φ : ContinuousHom E (adicQuotientSystem B S hS hR s I I.fg_of_isNoetherianRing))
     (J : {J : Ideal C₀ // TopologicalRing.IsWeakIdealOfDefinition J})
     (K : {K : Ideal (AdicCompletion I R) // TopologicalRing.IsWeakIdealOfDefinition K})
-    (hJK : J.val ≤ Ideal.comap φ.toRingHom K.val) :
-    LocallyOfFiniteType (Spec.map
-        (CommRingCat.ofHom (Ideal.quotientMap K.val φ.toRingHom hJK))) := by
-  let ρ : R →+* AdicCompletion I R ⧸ K.val :=
-    (Ideal.Quotient.mk K.val).comp (algebraMap R (AdicCompletion I R))
-  let q := Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.val φ.toRingHom hJK))
+    (hJK : J.1 ≤ Ideal.comap φ.toRingHom K.1) :
+    LocallyOfFiniteType (Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1 φ.toRingHom hJK))) := by
+  let ρ : R →+* AdicCompletion I R ⧸ K.1 :=
+    (Ideal.Quotient.mk K.1).comp (algebraMap R (AdicCompletion I R))
+  let q := Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1 φ.toRingHom hJK))
   have hover : q ≫ E.overS J = Spec.map (CommRingCat.ofHom ρ) ≫ s := φ.overS J K hJK
   have : LocallyOfFiniteType (Spec.map (CommRingCat.ofHom ρ) ≫ s) := by
     have : AlgebraicGeometry.IsClosedImmersion (Spec.map (CommRingCat.ofHom ρ)) :=
       AlgebraicGeometry.IsClosedImmersion.spec_of_surjective _
-        (adicCompletion_quotient_surjective I I.fg_of_isNoetherianRing ⟨K.val, K.property.1⟩)
+        (adicCompletion_quotient_surjective I I.fg_of_isNoetherianRing ⟨K.1, K.2.1⟩)
     infer_instance
   have : LocallyOfFiniteType (q ≫ E.overS J) := by
     rw [hover]
@@ -158,7 +157,7 @@ theorem specMap_quotient_map_eq {K : Ideal (AdicCompletion I R)} (q : Ideal (Adi
     Spec.map (CommRingCat.ofHom ((Ideal.Quotient.mk K).comp (algebraMap R (AdicCompletion I R))))
       (⟨q.map (Ideal.Quotient.mk K), hq'⟩ : PrimeSpectrum _) = v := by
   apply PrimeSpectrum.ext
-  change Ideal.comap ((Ideal.Quotient.mk K).comp (algebraMap R (AdicCompletion I R)))
+  show Ideal.comap ((Ideal.Quotient.mk K).comp (algebraMap R (AdicCompletion I R)))
     (q.map (Ideal.Quotient.mk K)) = _
   rw [← Ideal.comap_comap, Ideal.comap_map_of_surjective _ Ideal.Quotient.mk_surjective,
     ← RingHom.ker_eq_comap_bot, Ideal.mk_ker, sup_eq_left.mpr hK, hqv]
@@ -185,7 +184,7 @@ private theorem map_le_comap_of_pow_succ {A C : Type*} [CommRing A] [CommRing C]
     Ideal.comap_isPrime _ _
   intro y hy
   refine this.mem_of_pow_mem (n + 1) ?_
-  change Ideal.Quotient.mk _ (y ^ (n + 1)) ∈ x.asIdeal
+  show Ideal.Quotient.mk _ (y ^ (n + 1)) ∈ x.asIdeal
   rw [Ideal.Quotient.eq_zero_iff_mem.mpr (show y ^ (n + 1) ∈ (b ^ (n + 1)).map g by
     rw [Ideal.map_pow]
     exact Ideal.pow_mem_pow hy _)]
@@ -276,8 +275,8 @@ omit [IsLinearTopology C₀ C₀] in
 /-- An open ideal of `C₀` contains a power `bⁿ⁺¹` of an ideal of definition `b`. -/
 theorem exists_pow_succ_le_of_isAdic {b : Ideal C₀} (hb : _root_.IsAdic b)
     (J : { J : Ideal C₀ // TopologicalRing.IsWeakIdealOfDefinition J }) :
-    ∃ n : ℕ, b ^ (n + 1) ≤ J.val := by
-  obtain ⟨n, hn⟩ := (isAdic_iff.mp hb).2 J.val (J.property.1.mem_nhds J.val.zero_mem)
+    ∃ n : ℕ, b ^ (n + 1) ≤ J.1 := by
+  obtain ⟨n, hn⟩ := (isAdic_iff.mp hb).2 J.1 (J.2.1.mem_nhds J.1.zero_mem)
   exact ⟨n, (Ideal.pow_le_pow_right (Nat.le_succ n)).trans hn⟩
 
 /-- Precomposing a pullback square with an isomorphism into the base gives a pullback square. -/
@@ -353,7 +352,7 @@ theorem liftsAtCompletion_of_forall_smoothAt_stage [LocallyOfFiniteType s] [IsNo
     exact isPullback_comp_of_isIso cmp hsq
   have : AlgebraicGeometry.IsLocallyNoetherian
       ((BigFppfOver.toScheme B S hS).obj (incl.obj (E.stage J))) :=
-    inferInstanceAs (AlgebraicGeometry.IsLocallyNoetherian (Spec (.of (C₀ ⧸ J.val))))
+    inferInstanceAs (AlgebraicGeometry.IsLocallyNoetherian (Spec (.of (C₀ ⧸ J.1))))
   have : LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map (incl.map (φ.stageMap J K hJK))) :=
     locallyOfFiniteType_quotientMap_stage B S hS hR s I E φ J K hJK
   exact exists_lift_of_isPullback_of_smoothAt B S hS (c := quotientStageToAffine B S hS hR s I Dq
@@ -373,12 +372,12 @@ theorem le_asIdeal_comap_of_isOpen (K : Ideal (AdicCompletion I R))
       (AdicCompletion I R))).toAddGroupFilterBasis.nhds_zero_hasBasis.mem_iff.mp
       (hK.mem_nhds K.zero_mem)
   intro i hi
-  change Ideal.Quotient.mk K (algebraMap R (AdicCompletion I R) i) ∈ x.asIdeal
+  show Ideal.Quotient.mk K (algebraMap R (AdicCompletion I R) i) ∈ x.asIdeal
   apply x.isPrime.mem_of_pow_mem n
   rw [← map_pow, ← map_pow, Ideal.Quotient.eq_zero_iff_mem.mpr]
   · exact zero_mem _
   · apply hn
-    change algebraMap R (AdicCompletion I R) (i ^ n) ∈
+    show algebraMap R (AdicCompletion I R) (i ^ n) ∈
       I ^ n • (⊤ : Submodule R (AdicCompletion I R))
     rw [Algebra.algebraMap_eq_smul_one]
     exact Submodule.smul_mem_smul (Ideal.pow_mem_pow hi n) Submodule.mem_top
@@ -425,7 +424,7 @@ theorem hasPropertyULift_isSmoothULift_of_forall_liftsAtCompletion [LocallyOfFin
   apply InfinitesimalLifting.smooth_of_forall_smoothAt
   intro x
   exact smoothAt_stageMap_of_liftsAtCompletion B S hS hR s I hC₀.isWeaklyAdmissible E G φ hφ J' K
-    hJK hsq _ (hlift _ (le_asIdeal_comap_of_isOpen I K.val hw.1 x)) x rfl
+    hJK hsq _ (hlift _ (le_asIdeal_comap_of_isOpen I K.1 hw.1 x)) x rfl
 
 omit [IsNoetherianRing R] in
 /-- The preimage of `V(I)` under the map of represented presheaves induced by `R → R'` is
@@ -440,7 +439,7 @@ private theorem preimage_zeroLocusPoints_affineOverHom {R' : Type u} [CommRing R
       zeroLocusPoints B S hS hR' _ (I.map (algebraMap R R')) := by
   rw [zeroLocusPoints_eq_preimage_pointsToScheme, zeroLocusPoints_eq_preimage_pointsToScheme]
   ext x
-  change Space.pointsToScheme B S hS (affineOver B S hS hR s)
+  show Space.pointsToScheme B S hS (affineOver B S hS hR s)
       (Space.pointsMap B S hS
         (yoneda.obj (affineOver B S hS hR' (Spec.map (CommRingCat.ofHom (algebraMap R R')) ≫ s)))
         (yoneda.map (affineOverHom B S hS hR' (Spec.map (CommRingCat.ofHom (algebraMap R R')) ≫ s)
@@ -450,7 +449,7 @@ private theorem preimage_zeroLocusPoints_affineOverHom {R' : Type u} [CommRing R
         (affineOver B S hS hR' (Spec.map (CommRingCat.ofHom (algebraMap R R')) ≫ s)) x ∈
       PrimeSpectrum.zeroLocus (I.map (algebraMap R R') : Set R')
   rw [Space.pointsToScheme_pointsMap]
-  change I ≤ Ideal.comap (algebraMap R R') _ ↔ I.map (algebraMap R R') ≤ _
+  show I ≤ Ideal.comap (algebraMap R R') _ ↔ I.map (algebraMap R R') ≤ _
   exact Ideal.map_le_iff_le_comap.symm
 
 /-- **Smoothness near a point of the lifting property (affine case).** Let

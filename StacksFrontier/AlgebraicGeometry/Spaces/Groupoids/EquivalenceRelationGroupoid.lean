@@ -2,7 +2,6 @@ module
 
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.GroupoidInSpaces
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Equivalence relations extend uniquely to groupoids in algebraic spaces
@@ -100,8 +99,8 @@ first member of the pair. -/
 private theorem composableToPullback_app_fst
     {F G : (BigFppfOver C S hS)ᵒᵖ ⥤ Type u} (s t : G ⟶ F)
     (T : (BigFppfOver C S hS)ᵒᵖ) (p : (Deformation.composableArrows F G s t).obj T) :
-    (pullback.fst s t).app T ((composableToPullback s t).app T p) = p.val.1 := by
-  change (composableToPullback s t ≫ pullback.fst s t).app T p = p.val.1
+    (pullback.fst s t).app T ((composableToPullback s t).app T p) = p.1.1 := by
+  show (composableToPullback s t ≫ pullback.fst s t).app T p = p.1.1
   rw [composableToPullback, pullback.lift_fst]
   rfl
 
@@ -110,8 +109,8 @@ second member of the pair. -/
 private theorem composableToPullback_app_snd
     {F G : (BigFppfOver C S hS)ᵒᵖ ⥤ Type u} (s t : G ⟶ F)
     (T : (BigFppfOver C S hS)ᵒᵖ) (p : (Deformation.composableArrows F G s t).obj T) :
-    (pullback.snd s t).app T ((composableToPullback s t).app T p) = p.val.2 := by
-  change (composableToPullback s t ≫ pullback.snd s t).app T p = p.val.2
+    (pullback.snd s t).app T ((composableToPullback s t).app T p) = p.1.2 := by
+  show (composableToPullback s t ≫ pullback.snd s t).app T p = p.1.2
   rw [composableToPullback, pullback.lift_snd]
   rfl
 
@@ -135,8 +134,7 @@ private theorem exists_composablePair_eq
     (p : (AlgebraicSpaces.fiberProduct C S hS f g).obj.obj T) :
     ∃ q : (Deformation.composableArrows _ _ f.hom g.hom).obj T,
       (composableToPullback f.hom g.hom).app T q = p ∧
-        q.val.1 = (pullback.fst f.hom g.hom).app T p ∧ q.val.2 = (pullback.snd f.hom
-            g.hom).app T p :=
+        q.1.1 = (pullback.fst f.hom g.hom).app T p ∧ q.1.2 = (pullback.snd f.hom g.hom).app T p :=
   ⟨fiberProductAtEquiv f g T p,
     fibreProduct_section_ext f g T
       ((composableToPullback_app_fst _ _ T _).trans (fiberProductAtEquiv_fst f g T p))
@@ -155,7 +153,7 @@ theorem source_comp_section (G : GroupoidInAlgebraicSpaces C S hS B)
       G.source.hom.app T ((pullback.snd G.source.hom G.target.hom).app T p) := by
   obtain ⟨q, hq, -, hsnd⟩ := exists_composablePair_eq G.source G.target T p
   rw [← hsnd, ← hq]
-  exact (Classical.choice (G.pointwiseGroupoid T)).source_comp q.val.1 q.val.2 q.property
+  exact (Classical.choice (G.pointwiseGroupoid T)).source_comp q.1.1 q.1.2 q.2
 
 /-- **Stacks 043W.** The composite of a composable pair of arrows of a groupoid in algebraic
 spaces has the target of the first arrow: this holds for the composition morphism carried by
@@ -167,7 +165,7 @@ theorem target_comp_section (G : GroupoidInAlgebraicSpaces C S hS B)
       G.target.hom.app T ((pullback.fst G.source.hom G.target.hom).app T p) := by
   obtain ⟨q, hq, hfst, -⟩ := exists_composablePair_eq G.source G.target T p
   rw [← hfst, ← hq]
-  exact (Classical.choice (G.pointwiseGroupoid T)).target_comp q.val.1 q.val.2 q.property
+  exact (Classical.choice (G.pointwiseGroupoid T)).target_comp q.1.1 q.1.2 q.2
 
 /-! ### Sections of the arrow space -/
 
@@ -232,7 +230,7 @@ private theorem rel_of_sectionRel (j : PreRelation (Over.mk qR.hom) (Over.mk qU.
     j.Rel b ⟨yonedaEquiv.symm y, hy⟩ ⟨yonedaEquiv.symm x, hx⟩ := by
   obtain ⟨a, hsa, hta⟩ := h
   refine ⟨⟨yonedaEquiv.symm a, ?_⟩, ?_, ?_⟩
-  · change yonedaEquiv.symm a ≫ qR.hom = b
+  · show yonedaEquiv.symm a ≫ qR.hom = b
     rw [← yonedaEquiv_symm_app_comp j.source T a, hsa, hx]
   · rw [yonedaEquiv_symm_naturality_right T j.target.left a, hta]
   · rw [yonedaEquiv_symm_naturality_right T j.source.left a, hsa]
@@ -241,11 +239,11 @@ private theorem rel_of_sectionRel (j : PreRelation (Over.mk qR.hom) (Over.mk qU.
 private theorem sectionRel_of_rel (j : PreRelation (Over.mk qR.hom) (Over.mk qU.hom))
     {T : BigFppfOver C S hS} {b : yoneda.obj T ⟶ B.obj}
     {x y : TestPoint T b (Over.mk qU.hom)} (h : j.Rel b x y) :
-    SectionRel j T (yonedaEquiv y.val) (yonedaEquiv x.val) := by
+    SectionRel j T (yonedaEquiv y.1) (yonedaEquiv x.1) := by
   obtain ⟨r, ht, hs⟩ := h
-  refine ⟨yonedaEquiv r.val, ?_, ?_⟩
-  · rw [← yonedaEquiv_comp r.val j.source.left, hs]
-  · rw [← yonedaEquiv_comp r.val j.target.left, ht]
+  refine ⟨yonedaEquiv r.1, ?_, ?_⟩
+  · rw [← yonedaEquiv_comp r.1 j.source.left, hs]
+  · rw [← yonedaEquiv_comp r.1 j.target.left, ht]
 
 /-- The relation induced on the sections of the object space over a test scheme by a
 pre-equivalence relation is an equivalence relation. -/
@@ -274,8 +272,8 @@ def pointwiseOfEquivalence (j : PreRelation (Over.mk qR.hom) (Over.mk qU.hom))
     (hj : Mono j) (he : IsPreEquivalenceRelation j) (T : BigFppfOver C S hS)
     (cmp : {p : R.obj.obj (op T) × R.obj.obj (op T) //
         j.source.left.app (op T) p.1 = j.target.left.app (op T) p.2} → R.obj.obj (op T))
-    (hcs : ∀ p, j.source.left.app (op T) (cmp p) = j.source.left.app (op T) p.val.2)
-    (hct : ∀ p, j.target.left.app (op T) (cmp p) = j.target.left.app (op T) p.val.1) :
+    (hcs : ∀ p, j.source.left.app (op T) (cmp p) = j.source.left.app (op T) p.1.2)
+    (hct : ∀ p, j.target.left.app (op T) (cmp p) = j.target.left.app (op T) p.1.1) :
     Deformation.PointwiseGroupoid
       (j.source.left.app (op T)) (j.target.left.app (op T)) cmp := by
   classical
@@ -295,21 +293,20 @@ def pointwiseOfEquivalence (j : PreRelation (Over.mk qR.hom) (Over.mk qU.hom))
       {a : R.obj.obj (op T) //
         j.source.left.app (op T) a = x ∧ j.target.left.app (op T) a = y} := fun x y =>
     { toFun f := sectionRelArrow j f.down.down
-      invFun a := ULift.up (PLift.up ⟨a.val, a.property.1, a.property.2⟩)
+      invFun a := ULift.up (PLift.up ⟨a.1, a.2.1, a.2.2⟩)
       left_inv _ := rfl
       right_inv a := by
         refine Subtype.ext (section_eq_of_endpoints j hj ?_ ?_)
-        · exact (sectionRelArrow j _).property.1.trans a.property.1.symm
-        · exact (sectionRelArrow j _).property.2.trans a.property.2.symm }
+        · exact (sectionRelArrow j _).2.1.trans a.2.1.symm
+        · exact (sectionRelArrow j _).2.2.trans a.2.2.symm }
   refine ⟨grp, ae, fun {x y z} g f => ?_⟩
-  have hpair : j.source.left.app (op T) (ae y z f).val =
-      j.target.left.app (op T) (ae x y
-          g).val := ((ae y z f).property.1).trans ((ae x y g).property.2).symm
+  have hpair : j.source.left.app (op T) (ae y z f).1 =
+      j.target.left.app (op T) (ae x y g).1 := ((ae y z f).2.1).trans ((ae x y g).2.2).symm
   refine section_eq_of_endpoints j hj ?_ ?_
-  · rw [hcs ⟨((ae y z f).val, (ae x y g).val), hpair⟩]
-    exact ((ae x z (g ≫ f)).property.1).trans ((ae x y g).property.1).symm
-  · rw [hct ⟨((ae y z f).val, (ae x y g).val), hpair⟩]
-    exact ((ae x z (g ≫ f)).property.2).trans ((ae y z f).property.2).symm
+  · rw [hcs ⟨((ae y z f).1, (ae x y g).1), hpair⟩]
+    exact ((ae x z (g ≫ f)).2.1).trans ((ae x y g).2.1).symm
+  · rw [hct ⟨((ae y z f).1, (ae x y g).1), hpair⟩]
+    exact ((ae x z (g ≫ f)).2.2).trans ((ae y z f).2.2).symm
 
 /-! ### The extension of an equivalence relation -/
 
@@ -352,7 +349,7 @@ def secondArrow (j : PreRelation (Over.mk qR.hom) (Over.mk qU.hom)) :
 theorem firstArrow_comp_source (j : PreRelation (Over.mk qR.hom) (Over.mk qU.hom)) :
     firstArrow j ≫ j.source = secondArrow j ≫ j.target := by
   apply CategoryTheory.Over.OverMorphism.ext
-  change pullback.fst j.source.left j.target.left ≫ j.source.left =
+  show pullback.fst j.source.left j.target.left ≫ j.source.left =
     pullback.snd j.source.left j.target.left ≫ j.target.left
   exact pullback.condition
 
@@ -414,7 +411,7 @@ theorem transitiveComp_section_source
     j.source.left.app (op T)
         ((composableToPullback j.source.left j.target.left ≫
           (transitiveComp j e).hom).app (op T) p) =
-      j.source.left.app (op T) p.val.2 :=
+      j.source.left.app (op T) p.1.2 :=
   (app_comp_comp_eq _ _ _ _ (transitiveComp_comp_source j e) _ p).trans
     (congrArg (j.source.left.app (op T)) (composableToPullback_app_snd _ _ (op T) p))
 
@@ -426,7 +423,7 @@ theorem transitiveComp_section_target
     j.target.left.app (op T)
         ((composableToPullback j.source.left j.target.left ≫
           (transitiveComp j e).hom).app (op T) p) =
-      j.target.left.app (op T) p.val.1 :=
+      j.target.left.app (op T) p.1.1 :=
   (app_comp_comp_eq _ _ _ _ (transitiveComp_comp_target j e) _ p).trans
     (congrArg (j.target.left.app (op T)) (composableToPullback_app_fst _ _ (op T) p))
 
@@ -484,16 +481,16 @@ theorem groupoidOfIsEquivalenceRelation_extendsRelation
   objects_eq := rfl
   arrows_eq := rfl
   objectsToBase_eq := by
-    change 𝟙 U ≫ qU = qU
+    show 𝟙 U ≫ qU = qU
     simp
   arrowsToBase_eq := by
-    change 𝟙 R ≫ qR = qR
+    show 𝟙 R ≫ qR = qR
     simp
   source_eq := by
-    change 𝟙 R ≫ ObjectProperty.homMk j.source.left ≫ 𝟙 U = ObjectProperty.homMk j.source.left
+    show 𝟙 R ≫ ObjectProperty.homMk j.source.left ≫ 𝟙 U = ObjectProperty.homMk j.source.left
     simp
   target_eq := by
-    change 𝟙 R ≫ ObjectProperty.homMk j.target.left ≫ 𝟙 U = ObjectProperty.homMk j.target.left
+    show 𝟙 R ≫ ObjectProperty.homMk j.target.left ≫ 𝟙 U = ObjectProperty.homMk j.target.left
     simp
 
 /-- A groupoid in algebraic spaces over `B` whose object and arrow spaces are `U` and `R` over

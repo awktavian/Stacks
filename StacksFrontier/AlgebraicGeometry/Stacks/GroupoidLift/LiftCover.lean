@@ -141,8 +141,8 @@ theorem exists_hom_of_cover_of_arrSpace (h𝒳 : IsAlgebraicStack.{u, w} B S hS 
   let aB := E.objPreimage ⟨y', hy'⟩
   let e := E.objObjPreimageIso ⟨y', hy'⟩
   let a : schemeFibredCategory B S hS c' ⟶ 𝒳 := Bicategory.InducedBicategory.mkHom aB
-  let ε₀ : aB.obj (Over.mk (𝟙 c')) ⟶ y' := e.hom.val
-  have hε₀ : 𝒳.val.p.IsHomLift (𝟙 c') ε₀ := e.hom.property
+  let ε₀ : aB.obj (Over.mk (𝟙 c')) ⟶ y' := e.hom.1
+  have hε₀ : 𝒳.val.p.IsHomLift (𝟙 c') ε₀ := e.hom.2
   let P := sectionsAlg c' k
   let ι : specOver P ⟶ c' := sectionsHom c' k
   have : Algebra.FinitePresentation A' P.obj := finitePresentation_of_chart k
@@ -164,7 +164,7 @@ theorem exists_hom_of_cover_of_arrSpace (h𝒳 : IsAlgebraicStack.{u, w} B S hS 
     exists_arrowChart_finitePresentation_of_isLocallyOfFinitePresentation a ι h𝒳
       (harr.isLocallyOfFinitePresentation a ι hθ)
       (AlgHom.id A' P.obj)
-  have hC : Cardinal.mk C₁.obj < B.cutoff := C₁.property
+  have hC : Cardinal.mk C₁.obj < B.cutoff := C₁.2
   obtain ⟨hFF, hFP⟩ := faithfullyFlat_finitePresentation_of_chart k f₁
   -- the chart point over `C₁` and its reduction
   let q := (thk (kerIdeal i) hI (descNerve T' hC 0)).q
@@ -404,7 +404,7 @@ theorem map_descArr_eq_chartRbar_of_cover {T c c' c'' c₂ : BigFppfOver B S hS}
       m.hom.hom.comp u) (qC_rVₗ hC I hI)).symm
   unfold chartRbar
   refine eq_canArr _ _ _ _ _ _ hs ht' ?_
-  change eqToHom hX₀ ≫ Rh ≫ eqToHom hX₁.symm ≫
+  show eqToHom hX₀ ≫ Rh ≫ eqToHom hX₁.symm ≫
     StackChart.trans a ι (rVₗ hC I) ((qC hC I hI).hom.hom.comp u) ≫ cm =
       StackChart.trans a ι (rV₀ hC I) ((qC hC I hI).hom.hom.comp u) ≫ cm
   have : 𝒳.val.p.IsHomLift (specOverMap (rV₀ hC I) ≫
@@ -578,8 +578,8 @@ theorem exists_lift_of_cover_of_arrSpace (h𝒳 : IsAlgebraicStack.{u, w} B S hS
   let aB := E.objPreimage ⟨y', hy'⟩
   let e := E.objObjPreimageIso ⟨y', hy'⟩
   let a : schemeFibredCategory B S hS c' ⟶ 𝒳 := Bicategory.InducedBicategory.mkHom aB
-  let ε₀ : aB.obj (Over.mk (𝟙 c')) ⟶ y' := e.hom.val
-  have hε₀ : 𝒳.val.p.IsHomLift (𝟙 c') ε₀ := e.hom.property
+  let ε₀ : aB.obj (Over.mk (𝟙 c')) ⟶ y' := e.hom.1
+  have hε₀ : 𝒳.val.p.IsHomLift (𝟙 c') ε₀ := e.hom.2
   let P := sectionsAlg c' k
   let ι : specOver P ⟶ c' := sectionsHom c' k
   have : Algebra.FinitePresentation A' P.obj := finitePresentation_of_chart k
@@ -601,7 +601,7 @@ theorem exists_lift_of_cover_of_arrSpace (h𝒳 : IsAlgebraicStack.{u, w} B S hS
     exists_arrowChart_finitePresentation_of_isLocallyOfFinitePresentation a ι h𝒳
       (harr.isLocallyOfFinitePresentation a ι hθ)
       (AlgHom.id A' P.obj)
-  have hC : Cardinal.mk C₁.obj < B.cutoff := C₁.property
+  have hC : Cardinal.mk C₁.obj < B.cutoff := C₁.2
   obtain ⟨hFF, hFP⟩ := faithfullyFlat_finitePresentation_of_chart k f₁
   let q := (thk (kerIdeal i) hI (descNerve T' hC 0)).q
   let u : P.obj →ₐ[A'] (descNerve T' hC 0).obj := f₁.hom.hom.comp (AlgHom.id A' P.obj)
@@ -724,13 +724,13 @@ theorem exists_lift_of_cover_of_arrSpace (h𝒳 : IsAlgebraicStack.{u, w} B S hS
   obtain ⟨x', ζ, φe, hζl, hφel, hcφ⟩ := exists_lift_of_chartLift hA hC (kerIdeal i) hI hst b hb sV
     tV hsV htV hxb u cm hc εbar hε' hom hrq
   have hνf : Flat ((BigFppfOver.toScheme B S hS).map ν) := by
-    change Flat ((BigFppfOver.toScheme B S hS).map (specOverMap (SmallAlg.homMk u) ≫ ι))
+    show Flat ((BigFppfOver.toScheme B S hS).map (specOverMap (SmallAlg.homMk u) ≫ ι))
     rw [hu, Functor.map_comp]; infer_instance
   have hνs : Surjective ((BigFppfOver.toScheme B S hS).map ν) := by
-    change Surjective ((BigFppfOver.toScheme B S hS).map (specOverMap (SmallAlg.homMk u) ≫ ι))
+    show Surjective ((BigFppfOver.toScheme B S hS).map (specOverMap (SmallAlg.homMk u) ≫ ι))
     rw [hu, Functor.map_comp]; infer_instance
   have hνp : LocallyOfFinitePresentation ((BigFppfOver.toScheme B S hS).map ν) := by
-    change LocallyOfFinitePresentation
+    show LocallyOfFinitePresentation
       ((BigFppfOver.toScheme B S hS).map (specOverMap (SmallAlg.homMk u) ≫ ι))
     rw [hu, Functor.map_comp]; infer_instance
   exact exists_lift_of_chartLift_of_cover h𝒳 harr i hI j l k hpb hl hA φT

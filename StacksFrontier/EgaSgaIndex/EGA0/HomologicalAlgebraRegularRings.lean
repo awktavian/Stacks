@@ -35,11 +35,6 @@ import Mathlib.RingTheory.DualNumber
 import Mathlib.RingTheory.Extension.Basic
 import Mathlib.RingTheory.FilteredAlgebra.Basic
 import Mathlib.RingTheory.IsAdjoinRoot
-import Mathlib.RingTheory.Flat.TorsionFree
-import Mathlib.RingTheory.Ideal.AssociatedPrime.Finiteness
-import Mathlib.RingTheory.KrullDimension.Field
-import Mathlib.RingTheory.KrullDimension.PID
-import Mathlib.RingTheory.KrullDimension.Polynomial
 import Mathlib.RingTheory.KrullDimension.Regular
 import Mathlib.RingTheory.LocalProperties.InjectiveDimension
 import Mathlib.RingTheory.LocalProperties.ProjectiveDimension
@@ -156,8 +151,7 @@ add_to_ega "0 8.1.9" CategoryTheory.Limits.limit.π
 add_to_ega "0 8.1.9" "partial" CategoryTheory.cones_obj_map
 add_to_ega "0 8.1.9" "special case" InverseSystem
 add_to_ega "0 8.1.10" "more general" CategoryTheory.Functor.const
-add_to_ega "0 8.1.10" "partial"
-  CategoryTheory.Limits.Concrete.instUniqueToTypeTerminalOfPreservesLimitDiscretePEmptyEmptyForget
+add_to_ega "0 8.1.10" "partial" CategoryTheory.Limits.Concrete.instUniqueToTypeTerminal
 add_to_ega "0 8.1.10" CategoryTheory.Limits.IsTerminal
 add_to_ega "0 8.1.10" CategoryTheory.Limits.IsTerminal.uniqueUpToIso
 add_to_ega "0 8.1.10" CategoryTheory.Limits.Types.constPUnitFunctor
@@ -181,7 +175,7 @@ add_to_ega "0 8.2.1" "partial" CategoryTheory.FunctorToTypes.binaryProductLimitC
 add_to_ega "0 8.2.1" CategoryTheory.FunctorToTypes.prod
 add_to_ega "0 8.2.1" "more general" CategoryTheory.NatTrans.app_naturality
 add_to_ega "0 8.2.1" "more general" CategoryTheory.NatTrans.app_naturality._to_dual_1
-add_to_ega "0 8.2.1" "more general" CategoryTheory.NatTrans.naturality._to_dual_1
+add_to_ega "0 8.2.1" "more general" CategoryTheory.NatTrans.naturality'
 add_to_ega "0 8.2.1" "more general" CategoryTheory.NatTrans.naturality_assoc
 add_to_ega "0 8.2.1" "more general" CategoryTheory.NatTrans.naturality_assoc._to_dual_1
 add_to_ega "0 8.2.2" "special case" CategoryTheory.instIsAddMonHomComp
@@ -396,9 +390,10 @@ add_to_ega "0 11.6.2" "partial" CategoryTheory.Functor.leftDerived
 add_to_ega "0 11.7.1" "more general" HomologicalComplex.instAbelian
 add_to_ega "0 11.7.1" HomologicalComplex₂
 add_to_ega "0 11.8.1" "more general" AlgebraicTopology.AlternatingFaceMapComplex.obj
-add_to_ega "0 11.8.1" "more general" SSet.chainComplexFunctor
+add_to_ega "0 11.8.1" "more general" AlgebraicTopology.SSet.singularChainComplexFunctor
 add_to_ega "0 11.8.1" "more general" AlgebraicTopology.alternatingFaceMapComplex
 add_to_ega "0 11.8.1" "more general" SSet.chainComplex
+add_to_ega "0 11.8.1" "more general" SSet.chainComplexFunctor
 add_to_ega "0 11.8.2" "partial" TensorProduct.quotientTensorQuotientEquiv
 add_to_ega "0 11.8.4" "more general" CategoryTheory.Functor
 add_to_ega "0 11.9.1" "special case"
@@ -569,6 +564,7 @@ add_to_ega "0 16.3.1" "b ⇒ a with n = 1" Ideal.height_le_one_of_isPrincipal_of
 add_to_ega "0 16.3.1" "b ⇒ a with a = p" Ideal.height_le_spanFinrank
 add_to_ega "0 16.3.1" "b ⇒ a with a = p" Ideal.height_le_spanRank
 add_to_ega "0 16.3.1" "b ⇒ a" Ideal.height_le_spanRank_toENat_of_mem_minimalPrimes
+add_to_ega "0 16.3.1" "b ⇒ a" Ideal.height_le_spanRank_toENat_of_mem_minimal_primes
 add_to_ega "0 16.3.1" Ideal.minimalPrimes
 add_to_ega "0 16.3.1" Ideal.minimalPrimes.equivIrreducibleComponents
 add_to_ega "0 16.3.1" Ideal.span
@@ -586,6 +582,7 @@ add_to_ega "0 16.3.2" "sufficiency" Ideal.height_le_one_of_isPrincipal_of_mem_mi
 add_to_ega "0 16.3.2" "special case"
   Ideal.height_le_one_of_isPrincipal_of_mem_minimalPrimes_of_isLocalRing
 add_to_ega "0 16.3.2" "more general" Ideal.height_le_spanRank_toENat_of_mem_minimalPrimes
+add_to_ega "0 16.3.2" "more general" Ideal.height_le_spanRank_toENat_of_mem_minimal_primes
 add_to_ega "0 16.3.2" "more general" Ideal.map_height_le_one_of_mem_minimalPrimes
 add_to_ega "0 16.3.4" "special case" Module.supportDim_add_length_eq_supportDim_of_isRegular
 add_to_ega "0 16.3.4" "special case" Module.supportDim_le_supportDim_quotSMulTop_succ

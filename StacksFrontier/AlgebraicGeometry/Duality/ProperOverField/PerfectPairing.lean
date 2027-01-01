@@ -106,10 +106,11 @@ attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] Stacks.Topology.SheafTensorAdditiveOnOpens.sheafTensorAdditive
   Stacks.Topology.SheafTensorAdditiveOnOpens.sheafTensorObjAdditive
   Stacks.Topology.SheafTensorAdditiveOnOpens.hasMapBifunctorSheafTensor
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-attribute [local implicit_reducible] structureSheafRing Stacks.SheafOfModules.Tensor.ringSheaf
+  Stacks.Topology.RingedSpaceSheafifyOpens.hasSheafifyOverOpen
+  Stacks.Topology.RingedSpaceSheafifyOpens.wEqualsLocallyBijectiveOverOpen
+attribute [local implicit_reducible] TopCat.Sheaf structureSheafRing
+  Stacks.SheafOfModules.Tensor.ringSheaf CategoryTheory.sheafCompose
+attribute [local instance_reducible] AlgebraicGeometry.SheafedSpace.sheaf
 
 open Stacks.Cohomology.DerivedGlobalCupProduct Stacks.Cohomology.GlobalKunneth
 

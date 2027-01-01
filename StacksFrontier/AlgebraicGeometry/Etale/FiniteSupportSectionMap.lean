@@ -132,8 +132,8 @@ public theorem supportOpenOffSupport_preimage (W : SmallEtale B S hS)
         (supportOpenOffSupport B W hZ : Set ((SmallEtale.toScheme B S hS).obj W)) =
       ((supportOpen B S hS W Z hZ).ι.base ⁻¹' Z)ᶜ := by
   ext z
-  have hz : z.val ∈ coborder Z := z.property
-  change z.val ∈ (supportOpen B S hS W Z hZ : Set _) \ closure Z ↔ z.val ∉ Z
+  have hz : z.1 ∈ coborder Z := z.2
+  show z.1 ∈ (supportOpen B S hS W Z hZ : Set _) \ closure Z ↔ z.1 ∉ Z
   rw [Set.mem_sdiff]
   exact ⟨fun hzmem hzZ => hzmem.2 (subset_closure hzZ),
     fun hzZ => ⟨hz, fun hc => hzZ (mem_coborder_iff_imp.1 hz hc)⟩⟩
@@ -233,9 +233,9 @@ finite over a test object. -/
 public def finiteSupportDiagramHom (θ : OpenSectionMap B F G (baseChange B f V)) :
     finiteSupportDiagram B f F V ⟶ finiteSupportDiagram B f G V where
   app E := AddCommGrpCat.ofHom
-    (θ.supportedSectionsHom E.val (finiteSupport_isLocallyClosed B f V E))
+    (θ.supportedSectionsHom E.1 (finiteSupport_isLocallyClosed B f V E))
   naturality E E' k := AddCommGrpCat.hom_ext <|
-    θ.supportedSectionsHom_naturality E.val E'.val
+    θ.supportedSectionsHom_naturality E.1 E'.1
       (finiteSupport_isLocallyClosed B f V E) (finiteSupport_isLocallyClosed B f V E')
       (leOfHom k) (finiteSupport_closedWithin B f V E E' (leOfHom k))
 
@@ -251,7 +251,7 @@ public theorem finiteSupportSectionsHom_ι (θ : OpenSectionMap B F G (baseChang
     [Small.{v} (FiniteSupport B f V)] (E : FiniteSupport B f V) :
     colimit.ι (finiteSupportDiagram B f F V) E ≫ θ.finiteSupportSectionsHom B f =
       AddCommGrpCat.ofHom
-          (θ.supportedSectionsHom E.val (finiteSupport_isLocallyClosed B f V E)) ≫
+          (θ.supportedSectionsHom E.1 (finiteSupport_isLocallyClosed B f V E)) ≫
         colimit.ι (finiteSupportDiagram B f G V) E :=
   colimit.ι_map (θ.finiteSupportDiagramHom B f) E
 

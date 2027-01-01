@@ -151,8 +151,7 @@ include A AK in
 chart `A_K` of the generic fibre, which is a localization of `A` at the image of the nonzero
 elements of `R`. -/
 private theorem bijective_smul (s : R⁰) : Function.Bijective fun y : N => (s : R) • y := by
-  have hmem : algebraMap R A (s : R) ∈ Algebra.algebraMapSubmonoid A R⁰ := ⟨(s : R),
-      s.property, rfl⟩
+  have hmem : algebraMap R A (s : R) ∈ Algebra.algebraMapSubmonoid A R⁰ := ⟨(s : R), s.2, rfl⟩
   obtain ⟨v, hv⟩ := (IsLocalization.map_units AK
     (⟨algebraMap R A (s : R), hmem⟩ : Algebra.algebraMapSubmonoid A R⁰)).exists_left_inv
   have hleft : ∀ y : N, v • ((s : R) • y) = y := fun y => by
@@ -193,7 +192,7 @@ and `M` absorbs both `a` and the original denominator. -/
 private theorem exists_smul_smul_mem (M : Submodule A N) (c : AK) {y : N} {s : R⁰}
     (hs : (s : R) • y ∈ M) : ∃ t : R⁰, (t : R) • (c • y) ∈ M := by
   obtain ⟨⟨a, d⟩, rfl⟩ := IsLocalization.mk'_surjective (Algebra.algebraMapSubmonoid A R⁰) c
-  obtain ⟨t₀, ht₀, hd⟩ := d.property
+  obtain ⟨t₀, ht₀, hd⟩ := d.2
   refine ⟨s * ⟨t₀, ht₀⟩, ?_⟩
   have key : (t₀ : R) • (IsLocalization.mk' AK a d • y) = a • y := by
     rw [smul_eq_algebraMap_smul (R := R) (A := A) AK (N := N) t₀, hd, smul_smul,

@@ -34,12 +34,14 @@ All in the namespace `AlgebraicGeometry.Space.QuotPushforwardSituation`:
 * [Stacks Project, Tag 0DN9](https://stacks.math.columbia.edu/tag/0DN9)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
+
+/- These two global instances leave universe constraints stuck against the modules of an
+algebraic space. -/
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -72,13 +74,13 @@ theorem directImageBaseChange_eq (T : SchemesOver D.base) :
 projection of `G_T` onto its direct image. -/
 theorem directImageQuotFunctorMap_app (H : D.PushforwardIsCoherent) (T : SchemesOver D.base)
     (K : D.sourceSituation.properlySupportedQuotients T) :
-    ((D.directImageQuotFunctorMap H).app (Opposite.op T) K).val =
+    ((D.directImageQuotFunctorMap H).app (Opposite.op T) K).1 =
       kernelSubobject ((moduleBaseChangeMap D.π (baseChangeProjection D.structureY T)
         (D.baseChangeOfMap T) (baseChangeProjection D.structureX T)
         (D.isPullback_baseChangeOfMap T).flip.w).app D.F ≫
           (modulePushforward B S hS (D.baseChangeOfMap T)).map
-            (D.sourceSituation.quotientProjection T K.val)) := by
-  change D.directImageQuotient T K.val = _
+            (D.sourceSituation.quotientProjection T K.1)) := by
+  change D.directImageQuotient T K.1 = _
   unfold directImageQuotient Functor.conjSubobjectOfHom Functor.conjQuotientProjectionOfHom
   rw [directImageBaseChange_eq]
   rfl
@@ -99,7 +101,7 @@ isomorphism. -/
 theorem isIso_pushforwardQuotFunctorMap_ofIsClosedImmersion (base X Y : AlgebraicSpaces B S hS)
     (π : X ⟶ Y) (hπ : IsClosedImmersion B S hS π.hom) (structureX : X ⟶ base)
     (structureY : Y ⟶ base) (comp : π ≫ structureY = structureX)
-    (F : Modules.{u, u} B S hS X.obj X.property) (quasicoherent : F.IsQuasicoherentOnSite)
+    (F : Modules.{u, u} B S hS X.1 X.2) (quasicoherent : F.IsQuasicoherentOnSite)
     (separatedX : IsSeparated B S hS structureX.hom)
     (separatedY : IsSeparated B S hS structureY.hom)
     (finitePresentationX : IsFinitePresentation B S hS structureX.hom)

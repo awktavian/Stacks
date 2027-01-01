@@ -72,12 +72,12 @@ structure TowerChartData (t : ∀ n, y n ⟶ y (n + 1)) where
   /-- The local limit object `Ŷᵢ` lies over `Qᵢ`. -/
   hY : ∀ i, p.obj (Y i) = Q i
   /-- The comparison morphisms from the restricted levels. -/
-  j : ∀ i n, (pullbackFiber p ⟨y n, hy n⟩ (pullback.snd (q i) (κ n))).val ⟶ Y i
+  j : ∀ i n, (pullbackFiber p ⟨y n, hy n⟩ (pullback.snd (q i) (κ n))).1 ⟶ Y i
   /-- The comparison morphism `jᵢₙ` lies over the projection `Qᵢ ×_V Wₙ ⟶ Qᵢ`. -/
   isHomLift_j : ∀ i n, p.IsHomLift (pullback.fst (q i) (κ n)) (j i n)
   /-- The comparison morphisms are compatible with the transitions of the tower. -/
-  compat : ∀ i n (u : (pullbackFiber p ⟨y n, hy n⟩ (pullback.snd (q i) (κ n))).val ⟶
-      (pullbackFiber p ⟨y (n + 1), hy (n + 1)⟩ (pullback.snd (q i) (κ (n + 1)))).val),
+  compat : ∀ i n (u : (pullbackFiber p ⟨y n, hy n⟩ (pullback.snd (q i) (κ n))).1 ⟶
+      (pullbackFiber p ⟨y (n + 1), hy (n + 1)⟩ (pullback.snd (q i) (κ (n + 1)))).1),
     p.IsHomLift (towerPullbackMap hW (q i) n) u →
     u ≫ IsPreFibered.pullbackMap (hy (n + 1)) (pullback.snd (q i) (κ (n + 1))) =
       IsPreFibered.pullbackMap (hy n) (pullback.snd (q i) (κ n)) ≫ t n →
@@ -104,7 +104,7 @@ variable {X : Type v} [Category.{w} X] {p : X ⥤ BigFppfOver B S hS} [p.IsFiber
 
 /-- The restriction of the `n`-th level to the `i`-th chart. -/
 abbrev TowerChartData.res (i : D.I) (n : ℕ) : X :=
-  (pullbackFiber p ⟨y n, hy n⟩ (pullback.snd (D.q i) (κ n))).val
+  (pullbackFiber p ⟨y n, hy n⟩ (pullback.snd (D.q i) (κ n))).1
 
 /-- The projection of the restriction of the `n`-th level to the `n`-th level. -/
 abbrev TowerChartData.resπ (i : D.I) (n : ℕ) : D.res i n ⟶ y n :=
@@ -260,8 +260,8 @@ end Level
 def restrictionOfPullbackFiber {𝒞 : Type*} {𝒮 : Type*} [Category 𝒞] [Category 𝒮] {p : 𝒮 ⥤ 𝒞}
     [p.IsFibered] (hp : p.IsFiberedInGroupoids) {W U : 𝒞} (f : W ⟶ U) (x : 𝒮)
     (hx : p.obj x = U) : Restriction p f x hx where
-  pt := (pullbackFiber p ⟨x, hx⟩ f).val
-  hpt := (pullbackFiber p ⟨x, hx⟩ f).property
+  pt := (pullbackFiber p ⟨x, hx⟩ f).1
+  hpt := (pullbackFiber p ⟨x, hx⟩ f).2
   hom := IsPreFibered.pullbackMap hx f
   isHomLift := inferInstance
   isCart := hp.isStronglyCartesian_homLift _ _
@@ -383,7 +383,7 @@ theorem TowerChartData.IsLevelCompatible.ext (hI : Stack.IsAlgebraicSpaceIsomPre
   have hp := 𝒳.isFiberedInGroupoids
   have hx' : 𝒳.val.p.obj x' = O := IsHomLift.codomain_eq 𝒳.val.p (𝟙 O) φ₁
   let e := a ≫ D.q i
-  let π : ∀ n, (pullbackFiber 𝒳.val.p ⟨x, hx⟩ (pullback.fst e (κ n))).val ⟶ x := fun n =>
+  let π : ∀ n, (pullbackFiber 𝒳.val.p ⟨x, hx⟩ (pullback.fst e (κ n))).1 ⟶ x := fun n =>
     IsPreFibered.pullbackMap hx (pullback.fst e (κ n))
   have hπφ : ∀ (n : ℕ) (φ : x ⟶ x') [𝒳.val.p.IsHomLift (𝟙 O) φ],
       𝒳.val.p.IsHomLift (pullback.fst e (κ n)) (π n ≫ φ) := fun n φ _ => by
@@ -430,8 +430,8 @@ theorem TowerChartData.exists_isLevelCompatible (hI : Stack.IsAlgebraicSpaceIsom
     (hab : a ≫ D.q i = b ≫ D.q k)
     (hO : IsEtaleLimitTower (fun n => pullback (a ≫ D.q i) (κ n))
       (fun n => pullback.fst (a ≫ D.q i) (κ n)) (towerPullbackMap hW (a ≫ D.q i))) :
-    ∃ φ : (pullbackFiber 𝒳.val.p ⟨D.Y i, D.hY i⟩ a).val ⟶
-        (pullbackFiber 𝒳.val.p ⟨D.Y k, D.hY k⟩ b).val,
+    ∃ φ : (pullbackFiber 𝒳.val.p ⟨D.Y i, D.hY i⟩ a).1 ⟶
+        (pullbackFiber 𝒳.val.p ⟨D.Y k, D.hY k⟩ b).1,
       𝒳.val.p.IsHomLift (𝟙 O) φ ∧
         D.IsLevelCompatible a b (IsPreFibered.pullbackMap (D.hY i) a)
           (IsPreFibered.pullbackMap (D.hY k) b) φ := by
@@ -439,19 +439,19 @@ theorem TowerChartData.exists_isLevelCompatible (hI : Stack.IsAlgebraicSpaceIsom
   let P := 𝒳.val.p
   let xF : P.Fiber O := pullbackFiber P ⟨D.Y i, D.hY i⟩ a
   let x'F : P.Fiber O := pullbackFiber P ⟨D.Y k, D.hY k⟩ b
-  let πx : xF.val ⟶ D.Y i := IsPreFibered.pullbackMap (D.hY i) a
-  let πx' : x'F.val ⟶ D.Y k := IsPreFibered.pullbackMap (D.hY k) b
+  let πx : xF.1 ⟶ D.Y i := IsPreFibered.pullbackMap (D.hY i) a
+  let πx' : x'F.1 ⟶ D.Y k := IsPreFibered.pullbackMap (D.hY k) b
   let e := a ≫ D.q i
   let κ' := fun n => pullback.fst e (κ n)
   let bb := fun n => pullback.snd e (κ n)
-  let πA := fun n => IsPreFibered.pullbackMap xF.property (κ' n)
+  let πA := fun n => IsPreFibered.pullbackMap xF.2 (κ' n)
   have hc₁ : ∀ n, (κ' n ≫ a) ≫ D.q i = bb n ≫ κ n := fun n => by
     rw [Category.assoc]; exact pullback.condition
   have hc₂ : ∀ n, (κ' n ≫ b) ≫ D.q k = bb n ≫ κ n := fun n => by
     rw [Category.assoc, ← hab]; exact pullback.condition
   have hζ : ∀ n, P.IsHomLift (κ' n ≫ a) (πA n ≫ πx) := fun n => inferInstance
   let η := fun n => D.level hp i n (κ' n ≫ a) (bb n) (hc₁ n) (πA n ≫ πx)
-  have hex : ∀ n, ∃ (ζ' : (pullbackFiber P xF (κ' n)).val ⟶ D.Y k)
+  have hex : ∀ n, ∃ (ζ' : (pullbackFiber P xF (κ' n)).1 ⟶ D.Y k)
       (_ : P.IsHomLift (κ' n ≫ b) ζ'), D.level hp k n (κ' n ≫ b) (bb n) (hc₂ n) ζ' = η n :=
     fun n => D.exists_level_eq hp k n _ _ (hc₂ n) (η n)
   choose ζ' hζ' hζ'η using hex
@@ -470,7 +470,7 @@ theorem TowerChartData.exists_isLevelCompatible (hI : Stack.IsAlgebraicSpaceIsom
     rw [pullback.lift_snd]
   have key : ∀ (r : D.I) (br : O ⟶ D.Q r) (n : ℕ) (h₀ : (κ' n ≫ br) ≫ D.q r = bb n ≫ κ n)
       (h₁ : (κ' (n + 1) ≫ br) ≫ D.q r = bb (n + 1) ≫ κ (n + 1))
-      (ξ : (pullbackFiber P xF (κ' (n + 1))).val ⟶ D.Y r) [P.IsHomLift (κ' (n + 1) ≫ br) ξ]
+      (ξ : (pullbackFiber P xF (κ' (n + 1))).1 ⟶ D.Y r) [P.IsHomLift (κ' (n + 1) ≫ br) ξ]
       [P.IsHomLift (κ' n ≫ br) (pf n ≫ ξ)],
       D.level hp r n (κ' n ≫ br) (bb n) h₀ (pf n ≫ ξ) ≫ t n =
         pf n ≫ D.level hp r (n + 1) (κ' (n + 1) ≫ br) (bb (n + 1)) h₁ ξ := by
@@ -509,7 +509,7 @@ theorem TowerChartData.exists_isLevelCompatible (hI : Stack.IsAlgebraicSpaceIsom
     congr 1
     exact D.level_congr_ζ i n _ _ (hc₁ n) (by rw [← Category.assoc, hpfπ])
   obtain ⟨φ₀, ⟨hφ₀, hφ₀n⟩, -⟩ := hO.existsUnique_mor 𝒳 hI xF x'F ψ hψ hc
-  let π₀ := IsPreFibered.pullbackMap xF.property (𝟙 O)
+  let π₀ := IsPreFibered.pullbackMap xF.2 (𝟙 O)
   have : IsIso π₀ := IsStronglyCartesian.isIso_of_base_isIso P (𝟙 O) π₀
   have := hφ₀
   refine ⟨inv π₀ ≫ φ₀, by
@@ -587,9 +587,8 @@ theorem TowerChartData.exists_glue (hst : 𝒳.val.p.IsStack (BigFppfOver.topolo
     (hI : Stack.IsAlgebraicSpaceIsomPresheaf B S hS 𝒳) (ht : ∀ n, 𝒳.val.p.IsHomLift (ℓ n) (t n)) :
     ∃ (ŷ : 𝒳.val.obj) (_ : 𝒳.val.p.obj ŷ = V) (g : ∀ i, D.Y i ⟶ ŷ),
       (∀ i, 𝒳.val.p.IsHomLift (D.q i) (g i)) ∧
-      ∀ (i j : D.I) (φ : (pullbackFiber 𝒳.val.p ⟨D.Y i, D.hY i⟩
-          (pullback.fst (D.q i) (D.q j))).val ⟶
-          (pullbackFiber 𝒳.val.p ⟨D.Y j, D.hY j⟩ (pullback.snd (D.q i) (D.q j))).val),
+      ∀ (i j : D.I) (φ : (pullbackFiber 𝒳.val.p ⟨D.Y i, D.hY i⟩ (pullback.fst (D.q i) (D.q j))).1 ⟶
+          (pullbackFiber 𝒳.val.p ⟨D.Y j, D.hY j⟩ (pullback.snd (D.q i) (D.q j))).1),
         𝒳.val.p.IsHomLift (𝟙 (pullback (D.q i) (D.q j))) φ →
         D.IsLevelCompatible (pullback.fst (D.q i) (D.q j)) (pullback.snd (D.q i) (D.q j))
           (IsPreFibered.pullbackMap (D.hY i) _) (IsPreFibered.pullbackMap (D.hY j) _) φ →
@@ -766,7 +765,7 @@ theorem TowerChartData.exists_glue (hst : 𝒳.val.p.IsStack (BigFppfOver.topolo
     rw [restriction_compTo_id] at e1 e2
     change ψir ≫ (xrij i j).hom = _ at e1
     change ψjr ≫ (xrji i j).hom = _ at e2
-    change ψir ≫ (xrij i j).hom ≫ inv (ψ i) ≫ (xr i).hom =
+    show ψir ≫ (xrij i j).hom ≫ inv (ψ i) ≫ (xr i).hom =
       ψir ≫ φ i j ≫ (xrji i j).hom ≫ inv (ψ j) ≫ (xr j).hom
     have hφ' : ψir ≫ φ i j = ψjr := hφ
     have L : ψir ≫ (xrij i j).hom ≫ inv (ψ i) ≫ (xr i).hom = xrij'.hom := by
@@ -800,8 +799,8 @@ object.** -/
 theorem TowerChartData.comp_eq_of_level_eq (hI : Stack.IsAlgebraicSpaceIsomPresheaf B S hS 𝒳)
     (ht : ∀ n, 𝒳.val.p.IsHomLift (ℓ n) (t n)) {ŷ : 𝒳.val.obj} (g : ∀ i, D.Y i ⟶ ŷ)
     (hov : ∀ (i j : D.I)
-      (φ : (pullbackFiber 𝒳.val.p ⟨D.Y i, D.hY i⟩ (pullback.fst (D.q i) (D.q j))).val ⟶
-        (pullbackFiber 𝒳.val.p ⟨D.Y j, D.hY j⟩ (pullback.snd (D.q i) (D.q j))).val),
+      (φ : (pullbackFiber 𝒳.val.p ⟨D.Y i, D.hY i⟩ (pullback.fst (D.q i) (D.q j))).1 ⟶
+        (pullbackFiber 𝒳.val.p ⟨D.Y j, D.hY j⟩ (pullback.snd (D.q i) (D.q j))).1),
       𝒳.val.p.IsHomLift (𝟙 (pullback (D.q i) (D.q j))) φ →
       D.IsLevelCompatible (pullback.fst (D.q i) (D.q j)) (pullback.snd (D.q i) (D.q j))
         (IsPreFibered.pullbackMap (D.hY i) _) (IsPreFibered.pullbackMap (D.hY j) _) φ →
@@ -854,8 +853,7 @@ theorem TowerChartData.towerIsEffective (hst : 𝒳.val.p.IsStack (BigFppfOver.t
   obtain ⟨ŷ, hŷ, g, hg, hov⟩ := D.exists_glue hst hI ht
   have hagree := D.comp_eq_of_level_eq hI ht g hov
   let πŷ := fun n => IsPreFibered.pullbackMap hŷ (κ n)
-  let Q : ∀ (n : ℕ) ⦃x' : 𝒳.val.obj⦄, (x' ⟶ y n) → (x' ⟶
-      (pullbackFiber 𝒳.val.p ⟨ŷ, hŷ⟩ (κ n)).val) →
+  let Q : ∀ (n : ℕ) ⦃x' : 𝒳.val.obj⦄, (x' ⟶ y n) → (x' ⟶ (pullbackFiber 𝒳.val.p ⟨ŷ, hŷ⟩ (κ n)).1) →
       Prop := fun n x' φ ψ =>
     ∃ (i : D.I) (a : 𝒳.val.p.obj x' ⟶ D.Q i) (c : 𝒳.val.p.obj x' ⟶ W n)
       (h : a ≫ D.q i = c ≫ κ n) (ζ : x' ⟶ D.Y i) (_ : 𝒳.val.p.IsHomLift a ζ),
@@ -863,12 +861,12 @@ theorem TowerChartData.towerIsEffective (hst : 𝒳.val.p.IsStack (BigFppfOver.t
         ψ ≫ πŷ n = ζ ≫ g i
   have hloc : ∀ n ⦃V' : BigFppfOver B S hS⦄ (g' : V' ⟶ W n),
       Sieve.ofArrows (fun i => pullback (D.q i) (κ n)) (fun i => pullback.snd (D.q i) (κ n)) g' →
-      ∃ (x' : 𝒳.val.obj) (φ : x' ⟶ y n) (ψ : x' ⟶ (pullbackFiber 𝒳.val.p ⟨ŷ, hŷ⟩ (κ n)).val),
+      ∃ (x' : 𝒳.val.obj) (φ : x' ⟶ y n) (ψ : x' ⟶ (pullbackFiber 𝒳.val.p ⟨ŷ, hŷ⟩ (κ n)).1),
         𝒳.val.p.IsHomLift g' φ ∧ Q n φ ψ := by
     intro n V' g' hg'
     obtain ⟨i, a₀, rfl⟩ := (Sieve.mem_ofArrows_iff _ _ _).1 hg'
-    let x' := (pullbackFiber 𝒳.val.p ⟨y n, hy n⟩ (a₀ ≫ pullback.snd (D.q i) (κ n))).val
-    have hx' : 𝒳.val.p.obj x' = V' := (pullbackFiber 𝒳.val.p ⟨y n, hy n⟩ _).property
+    let x' := (pullbackFiber 𝒳.val.p ⟨y n, hy n⟩ (a₀ ≫ pullback.snd (D.q i) (κ n))).1
+    have hx' : 𝒳.val.p.obj x' = V' := (pullbackFiber 𝒳.val.p ⟨y n, hy n⟩ _).2
     let φ := IsPreFibered.pullbackMap (hy n) (a₀ ≫ pullback.snd (D.q i) (κ n))
     let a := eqToHom hx' ≫ a₀ ≫ pullback.fst (D.q i) (κ n)
     let c := eqToHom hx' ≫ a₀ ≫ pullback.snd (D.q i) (κ n)
@@ -881,13 +879,13 @@ theorem TowerChartData.towerIsEffective (hst : 𝒳.val.p.IsStack (BigFppfOver.t
     have : 𝒳.val.p.IsHomLift c ψ := by unfold ψ; infer_instance
     exact ⟨x', φ, ψ, inferInstance, i, a, c, h, ζ, hζ, inferInstance, inferInstance, hζl,
       IsStronglyCartesian.fac _ _ _ _ _⟩
-  have hm : ∀ n, ∃ m : y n ⟶ (pullbackFiber 𝒳.val.p ⟨ŷ, hŷ⟩ (κ n)).val,
+  have hm : ∀ n, ∃ m : y n ⟶ (pullbackFiber 𝒳.val.p ⟨ŷ, hŷ⟩ (κ n)).1,
       𝒳.val.p.IsHomLift (𝟙 (W n)) m ∧
       ∀ ⦃V' : BigFppfOver B S hS⦄ ⦃x' : 𝒳.val.obj⦄ (g' : V' ⟶ W n) (φ : x' ⟶ y n)
-        (ψ : x' ⟶ (pullbackFiber 𝒳.val.p ⟨ŷ, hŷ⟩ (κ n)).val), 𝒳.val.p.IsHomLift g' φ →
+        (ψ : x' ⟶ (pullbackFiber 𝒳.val.p ⟨ŷ, hŷ⟩ (κ n)).1), 𝒳.val.p.IsHomLift g' φ →
         Q n φ ψ → ψ = φ ≫ m := by
     intro n
-    refine hst.exists_hom_of_locally hp (hy n) (pullbackFiber 𝒳.val.p ⟨ŷ, hŷ⟩ (κ n)).property (Q n)
+    refine hst.exists_hom_of_locally hp (hy n) (pullbackFiber 𝒳.val.p ⟨ŷ, hŷ⟩ (κ n)).2 (Q n)
       ?_ ?_ ?_ (D.levelCover n) (hloc n)
     · intro V' x' g' φ ψ ψ' hφ ⟨i, a, c, h, ζ, hζ, hcφ, hcψ, hl, hψ⟩
         ⟨j, a', c', h', ζ', hζ', hcφ', hcψ', hl', hψ'⟩

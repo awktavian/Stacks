@@ -110,7 +110,7 @@ public lemma presieve₀_mem_fpqcPrecoverage_of_finite_affineCover {T : Scheme.{
   have hqcmap (i : 𝒱.cover.I₀) : AlgebraicGeometry.QuasiCompact (𝒱.cover.f i) :=
     inferInstanceAs (AlgebraicGeometry.QuasiCompact (𝒱.f i))
   have hqc : QuasiCompactCover 𝒱.cover.toPreZeroHypercover := QuasiCompactCover.of_finite
-  change 𝒱.cover.presieve₀ ∈ Scheme.qcPrecoverage T ∧
+  show 𝒱.cover.presieve₀ ∈ Scheme.qcPrecoverage T ∧
     𝒱.cover.presieve₀ ∈ Scheme.precoverage (@Flat.{u}) T
   exact ⟨Scheme.presieve₀_mem_qcPrecoverage_iff.mpr hqc, 𝒱.cover.mem₀⟩
 
@@ -209,13 +209,13 @@ an arbitrary scheme restricts to a covering which admits a standard fpqc refinem
 public theorem exists_finite_affineCover_flat_refinement_over_affineOpen {S : Scheme.{u}}
     (U : PreZeroHypercover.{v} S) (hU : U.presieve₀ ∈ Scheme.fpqcPrecoverage S)
     (V : S.affineOpens) :
-    ∃ (W : (V.val.toScheme).AffineCover.{0} (@Flat.{u}))
-      (refinement : W.cover.toPreZeroHypercover.Hom (U.pullback₁ V.val.ι)),
-      Finite W.I₀ ∧ W.cover.presieve₀ ∈ Scheme.fpqcPrecoverage V.val.toScheme ∧
+    ∃ (W : (V.1.toScheme).AffineCover.{0} (@Flat.{u}))
+      (refinement : W.cover.toPreZeroHypercover.Hom (U.pullback₁ V.1.ι)),
+      Finite W.I₀ ∧ W.cover.presieve₀ ∈ Scheme.fpqcPrecoverage V.1.toScheme ∧
         ∀ j, IsOpenImmersion (refinement.h₀ j) := by
-  have : IsAffine (V.val.toScheme) := V.property
-  exact exists_finite_affineCover_flat_refinement (U.pullback₁ V.val.ι)
-    ((⟨U, hU⟩ : Scheme.fpqcPrecoverage.ZeroHypercover S).pullback₁ V.val.ι).mem₀
+  have : IsAffine (V.1.toScheme) := V.2
+  exact exists_finite_affineCover_flat_refinement (U.pullback₁ V.1.ι)
+    ((⟨U, hU⟩ : Scheme.fpqcPrecoverage.ZeroHypercover S).pullback₁ V.1.ι).mem₀
 
 /-- **Stacks 022E, as a characterization.** A family of morphisms of schemes is an fpqc covering
 if and only if its members are flat and, after base change to any affine scheme, it admits a

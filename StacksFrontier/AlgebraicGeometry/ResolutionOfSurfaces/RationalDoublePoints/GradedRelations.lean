@@ -253,9 +253,9 @@ public theorem aeval_sub_mem_of_map_eq (hx : ∀ i, x i ∈ maximalIdeal A) {n :
   have hc : ∀ c, (P - Q).coeff c ∈ maximalIdeal A ^ 1 := by
     intro c
     rw [pow_one, ← IsLocalRing.residue_eq_zero_iff]
-    have hcc := congrArg (fun z : MvPolynomial (Fin d) _ => z.coeff c) h
+    have hcc := congrArg (fun z => MvPolynomial.coeff c z) h
     simp only [MvPolynomial.coeff_map] at hcc
-    rw [AddMonoidAlgebra.coeff_sub_apply, map_sub, hcc, sub_self]
+    rw [MvPolynomial.coeff_sub, map_sub, hcc, sub_self]
   have hmem := aeval_mem_pow_add (x := x) (maximalIdeal A) hx hsub hc
   rwa [map_sub, show 1 + n = n + 1 from by omega] at hmem
 
@@ -362,7 +362,7 @@ public theorem exists_isHomogeneous_evalGradedPieceFun_eq (hx : ∀ i, x i ∈ m
   obtain ⟨v, rfl⟩ := Submodule.mkQ_surjective
     (maximalIdeal A • ⊤ : Submodule A ↥(maximalIdeal A ^ n)) w
   obtain ⟨Q, hQ, hQv⟩ := exists_isHomogeneous_aeval_eq (x := x) n
-    (show (v : A) ∈ Ideal.span (Set.range x) ^ n from by rw [hspan]; exact v.property)
+    (show (v : A) ∈ Ideal.span (Set.range x) ^ n from by rw [hspan]; exact v.2)
   refine ⟨MvPolynomial.map (IsLocalRing.residue A) Q, isHomogeneous_map _ hQ, ?_⟩
   rw [evalGradedPieceFun_eq hx hQ
     (homogeneousComponent_eq_self (isHomogeneous_map (IsLocalRing.residue A) hQ)).symm]
@@ -436,7 +436,7 @@ public theorem evalGradedPiece_eq_zero_of_mem (hx : ∀ i, x i ∈ maximalIdeal 
     exact Finset.sum_congr rfl fun i _ => by rw [smul_eq_mul]
   rw [hP', map_sum]
   refine Finset.sum_eq_zero fun i _ => ?_
-  obtain ⟨e, hge, hgzero⟩ := (g i).property
+  obtain ⟨e, hge, hgzero⟩ := (g i).2
   rcases le_or_gt e n with hle | hgt
   · obtain ⟨r, hr⟩ : ∃ r, n = r + e := ⟨n - e, by omega⟩
     subst hr
@@ -555,7 +555,7 @@ public theorem mem_pow_succ_of_mul_mem_pow (hx : ∀ i, x i ∈ maximalIdeal A)
     exact mem_gradedRelationIdeal_of_isHomogeneous hx hXP hzero
   obtain ⟨R, hR⟩ := hdvdXP
   have hXprime : Prime (MvPolynomial.X (0 : Fin (d + 1)) : MvPolynomial (Fin (d + 1))
-      (ResidueField A)) := MvPolynomial.prime_X
+      (ResidueField A)) := MvPolynomial.X_prime
   have hXdvdR : MvPolynomial.X (0 : Fin (d + 1)) ∣ R := by
     rcases hXprime.dvd_mul.mp ⟨P, hR.symm⟩ with h | h
     · exact absurd h hdvd

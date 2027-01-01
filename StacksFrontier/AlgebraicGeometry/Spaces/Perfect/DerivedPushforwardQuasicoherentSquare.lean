@@ -85,27 +85,13 @@ stated.
 * [Stacks Project, Tag 08F1](https://stacks.math.columbia.edu/tag/08F1)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.abelian_quasicoherentSheaves_algebraicSpace
-attribute [local instance] AlgebraicGeometry.Space.etaleModuleLowerShriek_additive
-attribute [local instance]
-  AlgebraicGeometry.Space.isClosedUnderCokernels_quasicoherentSheaves_algebraicSpace
-attribute [local instance]
-  AlgebraicGeometry.Space.isClosedUnderKernels_quasicoherentSheaves_algebraicSpace
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteColimits_quasicoherentSheavesι
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteColimits_ι_quasicoherentSheaves
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_etaleModuleLowerShriek
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_quasicoherentSheavesι
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_ι_quasicoherentSheaves
-attribute [local instance] AlgebraicGeometry.Space.quasicoherentPushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 
 attribute [local instance] HasDerivedCategory.standard
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -129,20 +115,17 @@ variable {U W : AlgebraicSpaces B S hS} (j : U ⟶ W) (hj : IsEtale B S hS j.hom
 corestriction of `AlgebraicGeometry.Space.etaleModulePullback`, which preserves quasi-coherence.
 -/
 def etaleQuasicoherentRestriction :
-    QuasicoherentSheaves.{u, u} B S hS W.obj W.property ⥤
-      QuasicoherentSheaves.{u, u} B S hS U.obj U.property :=
+    QuasicoherentSheaves.{u, u} B S hS W.1 W.2 ⥤ QuasicoherentSheaves.{u, u} B S hS U.1 U.2 :=
   ObjectProperty.lift _ (quasicoherentSheavesι B S hS W ⋙ etaleModulePullback.{u, u} B S hS j hj)
     fun F => isQuasicoherentOnSite_etaleModulePullback B S hS j hj F.obj F.property
 
 /-- Restriction of quasi-coherent modules along an étale morphism is additive. -/
-theorem etaleQuasicoherentRestriction_additive :
+instance etaleQuasicoherentRestriction_additive :
     (etaleQuasicoherentRestriction B S hS j hj).Additive where
   map_add := rfl
 
-attribute [local instance] AlgebraicGeometry.Space.etaleQuasicoherentRestriction_additive
-
 /-- Restriction of quasi-coherent modules along an étale morphism preserves finite limits. -/
-theorem preservesFiniteLimits_etaleQuasicoherentRestriction :
+instance preservesFiniteLimits_etaleQuasicoherentRestriction :
     PreservesFiniteLimits (etaleQuasicoherentRestriction B S hS j hj) :=
   have : PreservesFiniteLimits
       (etaleQuasicoherentRestriction B S hS j hj ⋙ quasicoherentSheavesι B S hS U) :=
@@ -150,20 +133,14 @@ theorem preservesFiniteLimits_etaleQuasicoherentRestriction :
       (quasicoherentSheavesι B S hS W ⋙ etaleModulePullback.{u, u} B S hS j hj))
   preservesFiniteLimits_of_reflects_of_preserves _ (quasicoherentSheavesι B S hS U)
 
-attribute [local instance]
-  AlgebraicGeometry.Space.preservesFiniteLimits_etaleQuasicoherentRestriction
-
 /-- Restriction of quasi-coherent modules along an étale morphism preserves finite colimits. -/
-theorem preservesFiniteColimits_etaleQuasicoherentRestriction :
+instance preservesFiniteColimits_etaleQuasicoherentRestriction :
     PreservesFiniteColimits (etaleQuasicoherentRestriction B S hS j hj) :=
   have : PreservesFiniteColimits
       (etaleQuasicoherentRestriction B S hS j hj ⋙ quasicoherentSheavesι B S hS U) :=
     inferInstanceAs (PreservesFiniteColimits
       (quasicoherentSheavesι B S hS W ⋙ etaleModulePullback.{u, u} B S hS j hj))
   preservesFiniteColimits_of_reflects_of_preserves _ (quasicoherentSheavesι B S hS U)
-
-attribute [local instance]
-  AlgebraicGeometry.Space.preservesFiniteColimits_etaleQuasicoherentRestriction
 
 variable (hpush : PushforwardPreservesQuasicoherence B S hS j)
 
@@ -179,7 +156,7 @@ include hj in
 morphism.**  Restriction of quasi-coherent modules is exact and left adjoint to `j_*`, so `j_*`
 carries K-injective complexes of `QCoh(𝒪_U)` to K-injective complexes of `QCoh(𝒪_W)`. -/
 theorem isKInjective_quasicoherentPushforward_obj
-    (J : CochainComplex (QuasicoherentSheaves.{u, u} B S hS U.obj U.property) ℤ) [J.IsKInjective] :
+    (J : CochainComplex (QuasicoherentSheaves.{u, u} B S hS U.1 U.2) ℤ) [J.IsKInjective] :
     CochainComplex.IsKInjective
       (((quasicoherentPushforward B S hS j hpush).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj J) :=
@@ -190,7 +167,7 @@ theorem isKInjective_quasicoherentPushforward_obj
 zero is exact and left adjoint to restriction, so restriction carries K-injective complexes of
 `Mod(𝒪_W)` to K-injective complexes of `Mod(𝒪_U)`. -/
 theorem isKInjective_etaleModulePullback_obj
-    (J : CochainComplex (Modules.{u, u} B S hS W.obj W.property) ℤ) [J.IsKInjective] :
+    (J : CochainComplex (Modules.{u, u} B S hS W.1 W.2) ℤ) [J.IsKInjective] :
     CochainComplex.IsKInjective
       (((etaleModulePullback.{u, u} B S hS j hj).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj J) :=
@@ -202,21 +179,13 @@ include hj in
 of modules is exact and left adjoint to `j_*`, so `j_*` carries K-injective complexes of
 `Mod(𝒪_U)` to K-injective complexes of `Mod(𝒪_W)`. -/
 theorem isKInjective_modulePushforward_obj
-    (J : CochainComplex (Modules.{u, u} B S hS U.obj U.property) ℤ) [J.IsKInjective] :
+    (J : CochainComplex (Modules.{u, u} B S hS U.1 U.2) ℤ) [J.IsKInjective] :
     CochainComplex.IsKInjective
       (((modulePushforward B S hS j).mapHomologicalComplex (ComplexShape.up ℤ)).obj J) :=
   CochainComplex.isKInjective_mapHomologicalComplex_of_exact _ _
     (etaleModulePullbackAdjunction B S hS j hj) J
 
 end Restriction
-
-attribute [local instance] AlgebraicGeometry.Space.etaleQuasicoherentRestriction_additive
-
-attribute [local instance]
-  AlgebraicGeometry.Space.preservesFiniteColimits_etaleQuasicoherentRestriction
-
-attribute [local instance]
-  AlgebraicGeometry.Space.preservesFiniteLimits_etaleQuasicoherentRestriction
 
 /-! ### Complexes on which the direct image computes the derived direct image -/
 
@@ -228,41 +197,40 @@ variable {W Z : AlgebraicSpaces B S hS} (g : W ⟶ Z)
 resolution `M ⟶ L` to a quasi-isomorphism.  By
 `AlgebraicGeometry.Space.pushforwardComputesDerived_iff_isIso` this says that the unit
 `g_* M ⟶ Rg_* M` of any right derived functor of `g_*` is invertible at `M`. -/
-def PushforwardComputesDerived (M : CochainComplex (Modules.{u, u} B S hS W.obj W.property)
-    ℤ) : Prop :=
-  ∀ ⦃L : CochainComplex (Modules.{u, u} B S hS W.obj W.property) ℤ⦄ (t : M ⟶ L), QuasiIso t →
+def PushforwardComputesDerived (M : CochainComplex (Modules.{u, u} B S hS W.1 W.2) ℤ) : Prop :=
+  ∀ ⦃L : CochainComplex (Modules.{u, u} B S hS W.1 W.2) ℤ⦄ (t : M ⟶ L), QuasiIso t →
     L.IsKInjective →
       QuasiIso (((modulePushforward B S hS g).mapHomologicalComplex (ComplexShape.up ℤ)).map t)
 
 /-- `g_*` computes `Rg_*` at `M` exactly when the unit of a right derived functor of `g_*` is
 invertible at `M`. -/
 theorem pushforwardComputesDerived_iff_isIso
-    (Rg : DerivedCategory (Modules.{u, u} B S hS W.obj W.property) ⥤
-      DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property))
+    (Rg : DerivedCategory (Modules.{u, u} B S hS W.1 W.2) ⥤
+      DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2))
     (α : (modulePushforward B S hS g).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rg)
     [Rg.IsRightDerivedFunctor α
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ))]
-    (M : CochainComplex (Modules.{u, u} B S hS W.obj W.property) ℤ) :
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ))]
+    (M : CochainComplex (Modules.{u, u} B S hS W.1 W.2) ℤ) :
     PushforwardComputesDerived B S hS g M ↔
       IsIso (α.app ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj M)) := by
   constructor
   · intro h
-    obtain ⟨L, t, hL, ht⟩ := exists_quasiIso_isKInjective_modules B S hS W.obj W.property M
+    obtain ⟨L, t, hL, ht⟩ := exists_quasiIso_isKInjective_modules B S hS W.1 W.2 M
     exact (Stacks.RightDerivedUnitLocus.isIso_app_quotient_iff_quasiIso_map _ Rg α
-      (exists_quasiIso_isKInjective_modules B S hS W.obj W.property) t hL).2 (h t ht hL)
+      (exists_quasiIso_isKInjective_modules B S hS W.1 W.2) t hL).2 (h t ht hL)
   · intro h L t ht hL
     exact (Stacks.RightDerivedUnitLocus.isIso_app_quotient_iff_quasiIso_map _ Rg α
-      (exists_quasiIso_isKInjective_modules B S hS W.obj W.property) t hL).1 h
+      (exists_quasiIso_isKInjective_modules B S hS W.1 W.2) t hL).1 h
 
 /-- The total right derived functor `Rg_*` of the direct image of modules `g_*`. -/
 abbrev derivedModulePushforwardTotal :
-    DerivedCategory (Modules.{u, u} B S hS W.obj W.property) ⥤
-      DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property) :=
+    DerivedCategory (Modules.{u, u} B S hS W.1 W.2) ⥤
+      DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2) :=
   haveI := hasRightDerivedFunctor_modulePushforward B S hS g
   ((modulePushforward B S hS g).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
     DerivedCategory.Qh).totalRightDerived DerivedCategory.Qh
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ))
 
 /-- The unit of `AlgebraicGeometry.Space.derivedModulePushforwardTotal`. -/
 abbrev derivedModulePushforwardTotalUnit :
@@ -271,22 +239,31 @@ abbrev derivedModulePushforwardTotalUnit :
   haveI := hasRightDerivedFunctor_modulePushforward B S hS g
   ((modulePushforward B S hS g).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
     DerivedCategory.Qh).totalRightDerivedUnit DerivedCategory.Qh
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ))
+
+/-- `AlgebraicGeometry.Space.derivedModulePushforwardTotal` is a right derived functor of `g_*`,
+with unit `AlgebraicGeometry.Space.derivedModulePushforwardTotalUnit`. -/
+instance : (derivedModulePushforwardTotal B S hS g).IsRightDerivedFunctor
+    (derivedModulePushforwardTotalUnit B S hS g)
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)) := by
+  have := hasRightDerivedFunctor_modulePushforward B S hS g
+  dsimp only [derivedModulePushforwardTotal, derivedModulePushforwardTotalUnit]
+  infer_instance
 
 /-- `g_*` computes `Rg_*` at `M` exactly when it carries one given K-injective resolution of `M`
 to a quasi-isomorphism. -/
 theorem pushforwardComputesDerived_iff_quasiIso
-    {M L : CochainComplex (Modules.{u, u} B S hS W.obj W.property) ℤ} (t : M ⟶ L) [QuasiIso t]
+    {M L : CochainComplex (Modules.{u, u} B S hS W.1 W.2) ℤ} (t : M ⟶ L) [QuasiIso t]
     (hL : L.IsKInjective) :
     PushforwardComputesDerived B S hS g M ↔
       QuasiIso (((modulePushforward B S hS g).mapHomologicalComplex (ComplexShape.up ℤ)).map t) :=
   (pushforwardComputesDerived_iff_isIso B S hS g _ (derivedModulePushforwardTotalUnit B S hS g)
     M).trans (Stacks.RightDerivedUnitLocus.isIso_app_quotient_iff_quasiIso_map _ _ _
-      (exists_quasiIso_isKInjective_modules B S hS W.obj W.property) t hL)
+      (exists_quasiIso_isKInjective_modules B S hS W.1 W.2) t hL)
 
 /-- `g_*` computing `Rg_*` is invariant under isomorphism of complexes. -/
 theorem PushforwardComputesDerived.of_iso
-    {M M' : CochainComplex (Modules.{u, u} B S hS W.obj W.property) ℤ} (e : M ≅ M')
+    {M M' : CochainComplex (Modules.{u, u} B S hS W.1 W.2) ℤ} (e : M ≅ M')
     (h : PushforwardComputesDerived B S hS g M) : PushforwardComputesDerived B S hS g M' := by
   rw [pushforwardComputesDerived_iff_isIso B S hS g _
     (derivedModulePushforwardTotalUnit B S hS g)] at h ⊢
@@ -300,13 +277,12 @@ complex `M` of `𝒪_U`-modules, then `(j ≫ g)_*` computes `R(j ≫ g)_*` at `
 computes `Rg_*` at `j_* M`: a K-injective resolution `M ⟶ L` is carried by `j_*` to a
 K-injective resolution of `j_* M` ([Stacks, Tag 08BJ]), and `(j ≫ g)_* = g_* ∘ j_*`. -/
 theorem pushforwardComputesDerived_comp_iff {U W Z : AlgebraicSpaces B S hS} (j : U ⟶ W)
-    (hj : IsEtale B S hS j.hom) (g : W ⟶
-        Z) (M : CochainComplex (Modules.{u, u} B S hS U.obj U.property) ℤ)
+    (hj : IsEtale B S hS j.hom) (g : W ⟶ Z) (M : CochainComplex (Modules.{u, u} B S hS U.1 U.2) ℤ)
     (hM : PushforwardComputesDerived B S hS j M) :
     PushforwardComputesDerived B S hS (j ≫ g) M ↔
       PushforwardComputesDerived B S hS g
         (((modulePushforward B S hS j).mapHomologicalComplex (ComplexShape.up ℤ)).obj M) := by
-  obtain ⟨L, t, hL, ht⟩ := exists_quasiIso_isKInjective_modules B S hS U.obj U.property M
+  obtain ⟨L, t, hL, ht⟩ := exists_quasiIso_isKInjective_modules B S hS U.1 U.2 M
   have hjt := hM t ht hL
   have hjL : CochainComplex.IsKInjective
       (((modulePushforward B S hS j).mapHomologicalComplex (ComplexShape.up ℤ)).obj L) := by
@@ -330,8 +306,8 @@ variable (hZ : B.Contains (⊤_ Scheme.{u}))
 diagonal over `ℤ` and every K-injective complex `I` of quasi-coherent `𝒪_U`-modules, `g_*`
 computes `Rg_*` at `I`.  This is the source's `P(U)`, read on K-injective representatives. -/
 def PushforwardComputesDerivedOnQuasicoherentKInjectives (U : AlgebraicSpaces B S hS) : Prop :=
-  ∀ (Z : AlgebraicSpaces B S hS), IsQuasiCompactWithAffineDiagonal B S hS hZ Z.obj →
-    ∀ (g : U ⟶ Z) (I : CochainComplex (QuasicoherentSheaves.{u, u} B S hS U.obj U.property) ℤ),
+  ∀ (Z : AlgebraicSpaces B S hS), IsQuasiCompactWithAffineDiagonal B S hS hZ Z.1 →
+    ∀ (g : U ⟶ Z) (I : CochainComplex (QuasicoherentSheaves.{u, u} B S hS U.1 U.2) ℤ),
       I.IsKInjective →
         PushforwardComputesDerived B S hS g
           (((quasicoherentSheavesι B S hS U).mapHomologicalComplex (ComplexShape.up ℤ)).obj I)
@@ -341,7 +317,7 @@ space to an algebraic space with affine diagonal is affine ([Stacks, Tag 08GB]),
 affine morphism every complex of quasi-coherent modules computes its derived direct image
 ([Stacks, Tag 08GY]). -/
 theorem pushforwardComputesDerivedOnQuasicoherentKInjectives_of_isAffineSpace
-    (U : AlgebraicSpaces B S hS) (hU : IsAffineSpace B S hS U.obj) :
+    (U : AlgebraicSpaces B S hS) (hU : IsAffineSpace B S hS U.1) :
     PushforwardComputesDerivedOnQuasicoherentKInjectives B S hS hZ U := by
   intro Z hZqc g I _
   obtain ⟨T, hT, ⟨e⟩⟩ := hU
@@ -365,7 +341,7 @@ variable {U W : AlgebraicSpaces B S hS} (j : U ⟶ W) (hj : IsEtale B S hS j.hom
 /-- `ι_U(I|_U) ≅ (ι_W I)|_U`: restricting a complex of quasi-coherent modules and then forgetting
 quasi-coherence is restricting the underlying complex of modules. -/
 def etaleQuasicoherentRestrictionιIso
-    (I : CochainComplex (QuasicoherentSheaves.{u, u} B S hS W.obj W.property) ℤ) :
+    (I : CochainComplex (QuasicoherentSheaves.{u, u} B S hS W.1 W.2) ℤ) :
     ((quasicoherentSheavesι B S hS U).mapHomologicalComplex (ComplexShape.up ℤ)).obj
         (((etaleQuasicoherentRestriction B S hS j hj).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj I) ≅
@@ -380,7 +356,7 @@ def etaleQuasicoherentRestrictionιIso
 /-- `ι_W(j_* J) ≅ j_*(ι_U J)`: the direct image of quasi-coherent modules is the direct image of
 the underlying modules. -/
 def quasicoherentPushforwardιIso
-    (J : CochainComplex (QuasicoherentSheaves.{u, u} B S hS U.obj U.property) ℤ) :
+    (J : CochainComplex (QuasicoherentSheaves.{u, u} B S hS U.1 U.2) ℤ) :
     ((quasicoherentSheavesι B S hS W).mapHomologicalComplex (ComplexShape.up ℤ)).obj
         (((quasicoherentPushforward B S hS j hpush).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj J) ≅
@@ -401,9 +377,8 @@ abbrev restrictPushCompIso :=
 
 /-- The map `a : I ⟶ j_* J` of complexes of quasi-coherent `𝒪_W`-modules attached to a map
 `s : I|_U ⟶ J`: the unit `I ⟶ j_*(I|_U)` followed by `j_* s`. -/
-def quasicoherentUnitMap (I : CochainComplex
-    (QuasicoherentSheaves.{u, u} B S hS W.obj W.property) ℤ)
-    (J : CochainComplex (QuasicoherentSheaves.{u, u} B S hS U.obj U.property) ℤ)
+def quasicoherentUnitMap (I : CochainComplex (QuasicoherentSheaves.{u, u} B S hS W.1 W.2) ℤ)
+    (J : CochainComplex (QuasicoherentSheaves.{u, u} B S hS U.1 U.2) ℤ)
     (s : ((etaleQuasicoherentRestriction B S hS j hj).mapHomologicalComplex
       (ComplexShape.up ℤ)).obj I ⟶ J) :
     I ⟶ ((quasicoherentPushforward B S hS j hpush).mapHomologicalComplex
@@ -420,8 +395,8 @@ def quasicoherentUnitMap (I : CochainComplex
 /-- The underlying map of complexes of modules of
 `AlgebraicGeometry.Space.quasicoherentUnitMap`. -/
 theorem map_quasicoherentUnitMap
-    (I : CochainComplex (QuasicoherentSheaves.{u, u} B S hS W.obj W.property) ℤ)
-    (J : CochainComplex (QuasicoherentSheaves.{u, u} B S hS U.obj U.property) ℤ)
+    (I : CochainComplex (QuasicoherentSheaves.{u, u} B S hS W.1 W.2) ℤ)
+    (J : CochainComplex (QuasicoherentSheaves.{u, u} B S hS U.1 U.2) ℤ)
     (s : ((etaleQuasicoherentRestriction B S hS j hj).mapHomologicalComplex
       (ComplexShape.up ℤ)).obj I ⟶ J) :
     ((quasicoherentSheavesι B S hS W).mapHomologicalComplex (ComplexShape.up ℤ)).map
@@ -436,8 +411,7 @@ theorem map_quasicoherentUnitMap
   Functor.map_preimage _ _
 
 /-- The unit of `(-)|_U ⊣ j_*` on complexes is natural. -/
-theorem unitCochainMap_comp_restrictPush {M N : CochainComplex (Modules.{u, u} B S hS W.obj
-    W.property) ℤ}
+theorem unitCochainMap_comp_restrictPush {M N : CochainComplex (Modules.{u, u} B S hS W.1 W.2) ℤ}
     (t : M ⟶ N) :
     unitCochainMap (etaleModulePullbackAdjunction B S hS j hj).unit M ≫
         (restrictPushCompIso B S hS j hj).inv.app M ≫
@@ -464,11 +438,11 @@ homotopic to `t|_U`: the restriction `E'|_U` is K-injective
 (`AlgebraicGeometry.Space.isKInjective_etaleModulePullback_obj`), so maps into it from `ι_U J`
 are the maps of `D(𝒪_U)`. -/
 theorem exists_lift_restrictedResolution
-    (I : CochainComplex (QuasicoherentSheaves.{u, u} B S hS W.obj W.property) ℤ)
-    (J : CochainComplex (QuasicoherentSheaves.{u, u} B S hS U.obj U.property) ℤ)
+    (I : CochainComplex (QuasicoherentSheaves.{u, u} B S hS W.1 W.2) ℤ)
+    (J : CochainComplex (QuasicoherentSheaves.{u, u} B S hS U.1 U.2) ℤ)
     (s : ((etaleQuasicoherentRestriction B S hS j hj).mapHomologicalComplex
       (ComplexShape.up ℤ)).obj I ⟶ J) [QuasiIso s]
-    {E' : CochainComplex (Modules.{u, u} B S hS W.obj W.property) ℤ}
+    {E' : CochainComplex (Modules.{u, u} B S hS W.1 W.2) ℤ}
     (t : ((quasicoherentSheavesι B S hS W).mapHomologicalComplex (ComplexShape.up ℤ)).obj I ⟶ E')
     [QuasiIso t] [E'.IsKInjective] :
     ∃ v : ((quasicoherentSheavesι B S hS U).mapHomologicalComplex (ComplexShape.up ℤ)).obj J ⟶
@@ -488,7 +462,7 @@ theorem exists_lift_restrictedResolution
   let s' := (etaleQuasicoherentRestrictionιIso B S hS j hj I).inv ≫
     ((quasicoherentSheavesι B S hS U).mapHomologicalComplex c).map s
   let r := (pb.mapHomologicalComplex c).map t
-  have hQ : ∀ {M N : CochainComplex (Modules.{u, u} B S hS U.obj U.property) ℤ} (f : M ⟶ N),
+  have hQ : ∀ {M N : CochainComplex (Modules.{u, u} B S hS U.1 U.2) ℤ} (f : M ⟶ N),
       IsIso (DerivedCategory.Qh.map ((HomotopyCategory.quotient _ c).map f)) ↔ QuasiIso f := by
     intro M N f
     rw [DerivedCategory.isIso_Qh_map_iff, HomotopyCategory.quotient_map_mem_quasiIso_iff,
@@ -511,11 +485,11 @@ theorem exists_lift_restrictedResolution
 /-- The commutativity `a ≫ ψ = t ≫ η_{E'}` in `D(𝒪_W)`, for `a` the quasi-coherent unit map of
 `s` and `ψ = j_* v`, given the homotopy `ι_U s ≫ v ≃ t|_U`. -/
 theorem Q_map_quasicoherentUnitMap_comp
-    (I : CochainComplex (QuasicoherentSheaves.{u, u} B S hS W.obj W.property) ℤ)
-    (J : CochainComplex (QuasicoherentSheaves.{u, u} B S hS U.obj U.property) ℤ)
+    (I : CochainComplex (QuasicoherentSheaves.{u, u} B S hS W.1 W.2) ℤ)
+    (J : CochainComplex (QuasicoherentSheaves.{u, u} B S hS U.1 U.2) ℤ)
     (s : ((etaleQuasicoherentRestriction B S hS j hj).mapHomologicalComplex
       (ComplexShape.up ℤ)).obj I ⟶ J)
-    {E' : CochainComplex (Modules.{u, u} B S hS W.obj W.property) ℤ}
+    {E' : CochainComplex (Modules.{u, u} B S hS W.1 W.2) ℤ}
     (t : ((quasicoherentSheavesι B S hS W).mapHomologicalComplex (ComplexShape.up ℤ)).obj I ⟶ E')
     (v : ((quasicoherentSheavesι B S hS U).mapHomologicalComplex (ComplexShape.up ℤ)).obj J ⟶
         ((etaleModulePullback.{u, u} B S hS j hj).mapHomologicalComplex (ComplexShape.up ℤ)).obj E')
@@ -571,16 +545,14 @@ where `η` is the unit of `(-)|_U ⊣ j_*`.
 This is how the triangle of K-injective complexes of `QCoh(𝒪_W)` built from `a` is compared with
 the Mayer–Vietoris triangle of [Stacks, Tag 08GW] in `D(𝒪_W)`. -/
 theorem exists_quasicoherentUnit_comp_eq
-    (hJ : ∀ J : CochainComplex (QuasicoherentSheaves.{u, u} B S hS U.obj U.property) ℤ,
-        J.IsKInjective →
+    (hJ : ∀ J : CochainComplex (QuasicoherentSheaves.{u, u} B S hS U.1 U.2) ℤ, J.IsKInjective →
       PushforwardComputesDerived B S hS j
         (((quasicoherentSheavesι B S hS U).mapHomologicalComplex (ComplexShape.up ℤ)).obj J))
-    (I : CochainComplex (QuasicoherentSheaves.{u, u} B S hS W.obj W.property) ℤ)
-    {E' : CochainComplex (Modules.{u, u} B S hS W.obj W.property) ℤ}
+    (I : CochainComplex (QuasicoherentSheaves.{u, u} B S hS W.1 W.2) ℤ)
+    {E' : CochainComplex (Modules.{u, u} B S hS W.1 W.2) ℤ}
     (t : ((quasicoherentSheavesι B S hS W).mapHomologicalComplex (ComplexShape.up ℤ)).obj I ⟶ E')
     [QuasiIso t] [E'.IsKInjective] :
-    ∃ (J : CochainComplex (QuasicoherentSheaves.{u, u} B S hS U.obj U.property)
-        ℤ) (_ : J.IsKInjective)
+    ∃ (J : CochainComplex (QuasicoherentSheaves.{u, u} B S hS U.1 U.2) ℤ) (_ : J.IsKInjective)
       (a : I ⟶ ((quasicoherentPushforward B S hS j hpush).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj J)
       (ψ : ((quasicoherentSheavesι B S hS W).mapHomologicalComplex (ComplexShape.up ℤ)).obj
@@ -616,8 +588,7 @@ variable {W Z : AlgebraicSpaces B S hS} (g : W ⟶ Z)
 /-- An object `X` of `K(QCoh(𝒪_W))` at whose underlying complex of modules `g_*` computes
 `Rg_*`. -/
 def PushforwardComputesDerivedAt
-    (X : HomotopyCategory (QuasicoherentSheaves.{u, u} B S hS W.obj W.property)
-        (ComplexShape.up ℤ)) :
+    (X : HomotopyCategory (QuasicoherentSheaves.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)) :
     Prop :=
   IsIso ((derivedModulePushforwardTotalUnit B S hS g).app
     (((quasicoherentSheavesι B S hS W).mapHomotopyCategory (ComplexShape.up ℤ)).obj X))
@@ -625,7 +596,7 @@ def PushforwardComputesDerivedAt
 /-- `g_*` computes `Rg_*` at the class of a complex `M` of `K(QCoh(𝒪_W))` exactly when it computes
 `Rg_*` at the underlying complex of modules of `M`. -/
 theorem pushforwardComputesDerivedAt_quotient_iff
-    (M : CochainComplex (QuasicoherentSheaves.{u, u} B S hS W.obj W.property) ℤ) :
+    (M : CochainComplex (QuasicoherentSheaves.{u, u} B S hS W.1 W.2) ℤ) :
     PushforwardComputesDerivedAt B S hS g ((HomotopyCategory.quotient _ _).obj M) ↔
       PushforwardComputesDerived B S hS g
         (((quasicoherentSheavesι B S hS W).mapHomologicalComplex (ComplexShape.up ℤ)).obj M) := by
@@ -635,8 +606,7 @@ theorem pushforwardComputesDerivedAt_quotient_iff
 
 /-- The locus where `g_*` computes `Rg_*` is closed under isomorphism. -/
 theorem PushforwardComputesDerivedAt.of_iso
-    {X Y : HomotopyCategory (QuasicoherentSheaves.{u, u} B S hS W.obj
-        W.property) (ComplexShape.up ℤ)}
+    {X Y : HomotopyCategory (QuasicoherentSheaves.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)}
     (e : X ≅ Y) (h : PushforwardComputesDerivedAt B S hS g X) :
     PushforwardComputesDerivedAt B S hS g Y :=
   (NatTrans.isIso_app_iff_of_iso _
@@ -644,34 +614,33 @@ theorem PushforwardComputesDerivedAt.of_iso
 
 /-- Two out of three, first vertex. -/
 theorem pushforwardComputesDerivedAt_obj₁
-    (T : Triangle (HomotopyCategory (QuasicoherentSheaves.{u, u} B S hS W.obj W.property)
+    (T : Triangle (HomotopyCategory (QuasicoherentSheaves.{u, u} B S hS W.1 W.2)
       (ComplexShape.up ℤ))) (hT : T ∈ distTriang _)
     (h₂ : PushforwardComputesDerivedAt B S hS g T.obj₂)
     (h₃ : PushforwardComputesDerivedAt B S hS g T.obj₃) :
     PushforwardComputesDerivedAt B S hS g T.obj₁ :=
   Stacks.RightDerivedUnitLocus.isIso_app_obj₁_of_distinguished _ _ _
-    (exists_quasiIso_isKInjective_modules B S hS W.obj W.property)
+    (exists_quasiIso_isKInjective_modules B S hS W.1 W.2)
     (((quasicoherentSheavesι B S hS W).mapHomotopyCategory (ComplexShape.up ℤ)).mapTriangle.obj T)
     (((quasicoherentSheavesι B S hS W).mapHomotopyCategory (ComplexShape.up ℤ)).map_distinguished
       T hT) h₂ h₃
 
 /-- Two out of three, middle vertex. -/
 theorem pushforwardComputesDerivedAt_obj₂
-    (T : Triangle (HomotopyCategory (QuasicoherentSheaves.{u, u} B S hS W.obj W.property)
+    (T : Triangle (HomotopyCategory (QuasicoherentSheaves.{u, u} B S hS W.1 W.2)
       (ComplexShape.up ℤ))) (hT : T ∈ distTriang _)
     (h₁ : PushforwardComputesDerivedAt B S hS g T.obj₁)
     (h₃ : PushforwardComputesDerivedAt B S hS g T.obj₃) :
     PushforwardComputesDerivedAt B S hS g T.obj₂ :=
   Stacks.RightDerivedUnitLocus.isIso_app_obj₂_of_distinguished _ _ _
-    (exists_quasiIso_isKInjective_modules B S hS W.obj W.property)
+    (exists_quasiIso_isKInjective_modules B S hS W.1 W.2)
     (((quasicoherentSheavesι B S hS W).mapHomotopyCategory (ComplexShape.up ℤ)).mapTriangle.obj T)
     (((quasicoherentSheavesι B S hS W).mapHomotopyCategory (ComplexShape.up ℤ)).map_distinguished
       T hT) h₁ h₃
 
 /-- The locus is closed under binary biproducts. -/
 theorem pushforwardComputesDerivedAt_biprod
-    (X Y : HomotopyCategory (QuasicoherentSheaves.{u, u} B S hS W.obj W.property)
-        (ComplexShape.up ℤ))
+    (X Y : HomotopyCategory (QuasicoherentSheaves.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ))
     (hX : PushforwardComputesDerivedAt B S hS g X) (hY : PushforwardComputesDerivedAt B S hS g Y) :
     PushforwardComputesDerivedAt B S hS g (X ⊞ Y) :=
   pushforwardComputesDerivedAt_obj₂ B S hS g (binaryBiproductTriangle X Y)
@@ -699,8 +668,8 @@ theorem nonempty_iso_quotient_of_isKInjective {𝒜 : Type*} [Category* 𝒜] [A
 
 /-- A quasi-compact algebraic space with affine diagonal over `ℤ` is quasi-separated. -/
 theorem isAbsolutelyQuasiSeparated_of_isQuasiCompactWithAffineDiagonal
-    (Y : AlgebraicSpaces B S hS) (hY : IsQuasiCompactWithAffineDiagonal B S hS hZ Y.obj) :
-    IsAbsolutelyQuasiSeparated B S hS hZ Y.obj :=
+    (Y : AlgebraicSpaces B S hS) (hY : IsQuasiCompactWithAffineDiagonal B S hS hZ Y.1) :
+    IsAbsolutelyQuasiSeparated B S hS hZ Y.1 :=
   IsQuasiCompactWithAffineDiagonal.isAbsolutelyQuasiSeparated B S hS hZ Y
     ⟨Over.mk (𝟙 Y), by intro T φ hφ; simpa using hφ⟩ hY
 
@@ -709,13 +678,13 @@ quasi-compact algebraic spaces with affine diagonal over `ℤ` is quasi-compact 
 ([Stacks, Tag 073B]), so its direct image preserves quasi-coherence. -/
 theorem pushforwardPreservesQuasicoherence_of_isQuasiCompactWithAffineDiagonal
     {Y W : AlgebraicSpaces B S hS} (j : Y ⟶ W)
-    (hY : IsQuasiCompactWithAffineDiagonal B S hS hZ Y.obj)
-    (hW : IsQuasiCompactWithAffineDiagonal B S hS hZ W.obj) :
+    (hY : IsQuasiCompactWithAffineDiagonal B S hS hZ Y.1)
+    (hW : IsQuasiCompactWithAffineDiagonal B S hS hZ W.1) :
     PushforwardPreservesQuasicoherence B S hS j := fun F hF =>
   isQuasicoherentOnSite_modulePushforward_of_qcqs B S hS j
-    (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ W.property
+    (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ W.2
       (isAbsolutelyQuasiSeparated_of_isQuasiCompactWithAffineDiagonal B S hS hZ W hW) hY.1 j.hom)
-    (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ Y.property
+    (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ Y.2
       (isAbsolutelyQuasiSeparated_of_isQuasiCompactWithAffineDiagonal B S hS hZ Y hY) j.hom) F hF
 
 /-- **The last paragraph of the proof of [Stacks, Tag 0CSR].**  Let `j : Y ⟶ W` be étale between
@@ -726,10 +695,9 @@ quasi-compact with affine diagonal.  For a K-injective complex `J` of `QCoh(𝒪
 theorem pushforwardComputesDerivedAt_quasicoherentPushforward {Y W Z : AlgebraicSpaces B S hS}
     (j : Y ⟶ W) (hj : IsEtale B S hS j.hom) (hpush : PushforwardPreservesQuasicoherence B S hS j)
     (g : W ⟶ Z) (hQ : PushforwardComputesDerivedOnQuasicoherentKInjectives B S hS hZ Y)
-    (hW : IsQuasiCompactWithAffineDiagonal B S hS hZ W.obj)
-    (hZqc : IsQuasiCompactWithAffineDiagonal B S hS hZ Z.obj)
-    (J : CochainComplex (QuasicoherentSheaves.{u, u} B S hS Y.obj Y.property)
-        ℤ) (hJ : J.IsKInjective) :
+    (hW : IsQuasiCompactWithAffineDiagonal B S hS hZ W.1)
+    (hZqc : IsQuasiCompactWithAffineDiagonal B S hS hZ Z.1)
+    (J : CochainComplex (QuasicoherentSheaves.{u, u} B S hS Y.1 Y.2) ℤ) (hJ : J.IsKInjective) :
     PushforwardComputesDerivedAt B S hS g ((HomotopyCategory.quotient _ _).obj
       (((quasicoherentPushforward B S hS j hpush).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj J)) := by
@@ -747,8 +715,7 @@ variable {W : AlgebraicSpaces B S hS}
 
 /-- The class in `D(𝒪_W)` of the underlying complex of modules of a complex of quasi-coherent
 modules, read through `K(QCoh(𝒪_W)) ⥤ K(𝒪_W) ⥤ D(𝒪_W)` or through `C(𝒪_W) ⥤ D(𝒪_W)`. -/
-def quasicoherentToDerivedIso (M : CochainComplex
-    (QuasicoherentSheaves.{u, u} B S hS W.obj W.property) ℤ) :
+def quasicoherentToDerivedIso (M : CochainComplex (QuasicoherentSheaves.{u, u} B S hS W.1 W.2) ℤ) :
     (((quasicoherentSheavesι B S hS W).mapHomotopyCategory (ComplexShape.up ℤ)) ⋙
         DerivedCategory.Qh).obj ((HomotopyCategory.quotient _ _).obj M) ≅
       DerivedCategory.Q.obj
@@ -759,7 +726,7 @@ def quasicoherentToDerivedIso (M : CochainComplex
 
 /-- `AlgebraicGeometry.Space.quasicoherentToDerivedIso` is natural in the complex. -/
 theorem quasicoherentToDerivedIso_naturality
-    {M N : CochainComplex (QuasicoherentSheaves.{u, u} B S hS W.obj W.property) ℤ} (f : M ⟶ N) :
+    {M N : CochainComplex (QuasicoherentSheaves.{u, u} B S hS W.1 W.2) ℤ} (f : M ⟶ N) :
     (((quasicoherentSheavesι B S hS W).mapHomotopyCategory (ComplexShape.up ℤ)) ⋙
         DerivedCategory.Qh).map ((HomotopyCategory.quotient _ _).map f) ≫
       (quasicoherentToDerivedIso B S hS N).hom =
@@ -806,9 +773,9 @@ isomorphic in `K(QCoh(𝒪_W))`. -/
 theorem nonempty_iso_quotient_of_iso_derived {W : AlgebraicSpaces B S hS}
     [((quasicoherentSheavesι B S hS W).mapDerivedCategory).Full]
     [((quasicoherentSheavesι B S hS W).mapDerivedCategory).Faithful]
-    {C : HomotopyCategory (QuasicoherentSheaves.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)}
+    {C : HomotopyCategory (QuasicoherentSheaves.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)}
     (hC : (HomotopyCategory.subcategoryAcyclic _).rightOrthogonal C)
-    (M : CochainComplex (QuasicoherentSheaves.{u, u} B S hS W.obj W.property) ℤ) [M.IsKInjective]
+    (M : CochainComplex (QuasicoherentSheaves.{u, u} B S hS W.1 W.2) ℤ) [M.IsKInjective]
     (e : (((quasicoherentSheavesι B S hS W).mapHomotopyCategory (ComplexShape.up ℤ)) ⋙
         DerivedCategory.Qh).obj C ≅
       (((quasicoherentSheavesι B S hS W).mapHomotopyCategory (ComplexShape.up ℤ)) ⋙
@@ -828,8 +795,8 @@ section MayerVietorisStep
 open CategoryTheory.PushforwardMayerVietoris
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
+  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
   (hpU : PushforwardPreservesQuasicoherence B S hS (edsOpenHom B S hS hsq))
   (hpV : PushforwardPreservesQuasicoherence B S hS (edsEtaleHom B S hS hsq))
   (hpP : PushforwardPreservesQuasicoherence B S hS (edsInterHom B S hS hsq))
@@ -849,12 +816,12 @@ faithfulness brings the isomorphism back to `D(QCoh(𝒪_W))`, and between K-inj
 theorem nonempty_iso_obj₃_of_square
     [((quasicoherentSheavesι B S hS W).mapDerivedCategory).Full]
     [((quasicoherentSheavesι B S hS W).mapDerivedCategory).Faithful]
-    (I : CochainComplex (QuasicoherentSheaves.{u, u} B S hS W.obj W.property) ℤ) [I.IsKInjective]
-    {E' : CochainComplex (Modules.{u, u} B S hS W.obj W.property) ℤ}
+    (I : CochainComplex (QuasicoherentSheaves.{u, u} B S hS W.1 W.2) ℤ) [I.IsKInjective]
+    {E' : CochainComplex (Modules.{u, u} B S hS W.1 W.2) ℤ}
     (t : ((quasicoherentSheavesι B S hS W).mapHomologicalComplex (ComplexShape.up ℤ)).obj I ⟶ E')
     [QuasiIso t]
     (JU : CochainComplex (QuasicoherentSheaves.{u, u} B S hS
-      (edsOpen B S hS hsq).obj (edsOpen B S hS hsq).property) ℤ) [JU.IsKInjective]
+      (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2) ℤ) [JU.IsKInjective]
     (aU : I ⟶ ((quasicoherentPushforward B S hS _ hpU).mapHomologicalComplex
       (ComplexShape.up ℤ)).obj JU)
     (ψU : ((quasicoherentSheavesι B S hS W).mapHomologicalComplex (ComplexShape.up ℤ)).obj
@@ -868,7 +835,7 @@ theorem nonempty_iso_obj₃_of_square
       DerivedCategory.Q.map t ≫
         DerivedCategory.Q.map (unitCochainMap (edsAdjOpen B S hS hsq).unit E'))
     (JV : CochainComplex (QuasicoherentSheaves.{u, u} B S hS
-      (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property) ℤ) [JV.IsKInjective]
+      (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2) ℤ) [JV.IsKInjective]
     (aV : I ⟶ ((quasicoherentPushforward B S hS _ hpV).mapHomologicalComplex
       (ComplexShape.up ℤ)).obj JV)
     (ψV : ((quasicoherentSheavesι B S hS W).mapHomologicalComplex (ComplexShape.up ℤ)).obj
@@ -882,13 +849,13 @@ theorem nonempty_iso_obj₃_of_square
       DerivedCategory.Q.map t ≫
         DerivedCategory.Q.map (unitCochainMap (edsAdjEtale B S hS hsq).unit E'))
     (JP : CochainComplex (QuasicoherentSheaves.{u, u} B S hS
-      (edsInter B S hS hsq).obj (edsInter B S hS hsq).property) ℤ) [JP.IsKInjective]
+      (edsInter B S hS hsq).1 (edsInter B S hS hsq).2) ℤ) [JP.IsKInjective]
     (ψP : ((quasicoherentSheavesι B S hS W).mapHomologicalComplex (ComplexShape.up ℤ)).obj
         (((quasicoherentPushforward B S hS _ hpP).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj JP) ⟶
       ((edsRestrictPushInter B S hS hsq).mapHomologicalComplex (ComplexShape.up ℤ)).obj E')
     [QuasiIso ψP]
-    {C : HomotopyCategory (QuasicoherentSheaves.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)}
+    {C : HomotopyCategory (QuasicoherentSheaves.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)}
     (β : (HomotopyCategory.quotient _ _).obj
         (((quasicoherentPushforward B S hS _ hpU).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj JU) ⊞
@@ -974,10 +941,10 @@ two out of three. -/
 theorem pushforwardComputesDerivedOnQuasicoherentKInjectives_of_square
     [((quasicoherentSheavesι B S hS W).mapDerivedCategory).Full]
     [((quasicoherentSheavesι B S hS W).mapDerivedCategory).Faithful]
-    (hW : IsQuasiCompactWithAffineDiagonal B S hS hZ W.obj)
-    (hUq : IsQuasiCompactWithAffineDiagonal B S hS hZ (edsOpen B S hS hsq).obj)
-    (hVq : IsQuasiCompactWithAffineDiagonal B S hS hZ (edsEtale B S hS hsq).obj)
-    (hPq : IsQuasiCompactWithAffineDiagonal B S hS hZ (edsInter B S hS hsq).obj)
+    (hW : IsQuasiCompactWithAffineDiagonal B S hS hZ W.1)
+    (hUq : IsQuasiCompactWithAffineDiagonal B S hS hZ (edsOpen B S hS hsq).1)
+    (hVq : IsQuasiCompactWithAffineDiagonal B S hS hZ (edsEtale B S hS hsq).1)
+    (hPq : IsQuasiCompactWithAffineDiagonal B S hS hZ (edsInter B S hS hsq).1)
     (hQU : PushforwardComputesDerivedOnQuasicoherentKInjectives B S hS hZ (edsOpen B S hS hsq))
     (hQV : PushforwardComputesDerivedOnQuasicoherentKInjectives B S hS hZ (edsEtale B S hS hsq))
     (hQP : PushforwardComputesDerivedOnQuasicoherentKInjectives B S hS hZ (edsInter B S hS hsq)) :
@@ -990,7 +957,7 @@ theorem pushforwardComputesDerivedOnQuasicoherentKInjectives_of_square
     (edsEtaleHom B S hS hsq) hVq hW
   let hpP := pushforwardPreservesQuasicoherence_of_isQuasiCompactWithAffineDiagonal B S hS hZ
     (edsInterHom B S hS hsq) hPq hW
-  obtain ⟨E', t, hE', ht⟩ := exists_quasiIso_isKInjective_modules B S hS W.obj W.property
+  obtain ⟨E', t, hE', ht⟩ := exists_quasiIso_isKInjective_modules B S hS W.1 W.2
     (((quasicoherentSheavesι B S hS W).mapHomologicalComplex (ComplexShape.up ℤ)).obj I)
   have := hE'
   have := ht
@@ -1028,21 +995,21 @@ equivalence, the derived inclusion `D(QCoh(𝒪_W)) ⥤ D(𝒪_W)` is fully fait
 comparison followed by the fully faithful inclusion of `D_QCoh(𝒪_W)`
 (`AlgebraicGeometry.Space.quasicoherentDerivedComparisonCompιIso`). -/
 theorem full_faithful_mapDerivedCategory_of_isEquivalence (W : AlgebraicSpaces B S hS)
-    [(quasicoherentDerivedComparisonSchemeUniverse B S hS W.obj W.property).IsEquivalence] :
+    [(quasicoherentDerivedComparisonSchemeUniverse B S hS W.1 W.2).IsEquivalence] :
     ((quasicoherentSheavesι B S hS W).mapDerivedCategory).Full ∧
       ((quasicoherentSheavesι B S hS W).mapDerivedCategory).Faithful := by
-  let e := quasicoherentDerivedComparisonCompιIso B S hS W.obj W.property
-  have h₁ : (quasicoherentDerivedComparisonSchemeUniverse B S hS W.obj W.property ⋙
+  let e := quasicoherentDerivedComparisonCompιIso B S hS W.1 W.2
+  have h₁ : (quasicoherentDerivedComparisonSchemeUniverse B S hS W.1 W.2 ⋙
       (DerivedCategoryB.derivedCategoryB
         (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
           (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS W.obj W.property).O))).ι).Full :=
+            (smallEtaleRingedSite B S hS W.1 W.2).O))).ι).Full :=
     inferInstance
-  have h₂ : (quasicoherentDerivedComparisonSchemeUniverse B S hS W.obj W.property ⋙
+  have h₂ : (quasicoherentDerivedComparisonSchemeUniverse B S hS W.1 W.2 ⋙
       (DerivedCategoryB.derivedCategoryB
         (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
           (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS W.obj W.property).O))).ι).Faithful :=
+            (smallEtaleRingedSite B S hS W.1 W.2).O))).ι).Faithful :=
     inferInstance
   exact ⟨@Functor.Full.of_iso _ _ _ _ _ _ h₁ e, @Functor.Faithful.of_iso _ _ _ _ _ _ h₂ e⟩
 
@@ -1062,12 +1029,13 @@ condition (3)(b) is
 and condition (4) is
 `AlgebraicGeometry.Space.pushforwardComputesDerivedOnQuasicoherentKInjectives_of_square`. -/
 theorem pushforwardComputesDerivedOnQuasicoherentKInjectives_of_fullyFaithful
-    (hff : ∀ W : AlgebraicSpaces B S hS, IsQuasiCompactWithAffineDiagonal B S hS hZ W.obj →
+    (hff : ∀ W : AlgebraicSpaces B S hS, IsQuasiCompactWithAffineDiagonal B S hS hZ W.1 →
       ((quasicoherentSheavesι B S hS W).mapDerivedCategory).Full ∧
         ((quasicoherentSheavesι B S hS W).mapDerivedCategory).Faithful)
-    (X : AlgebraicSpaces B S hS) (hX : IsQuasiCompactWithAffineDiagonal B S hS hZ X.obj) :
+    (X : AlgebraicSpaces B S hS) (hX : IsQuasiCompactWithAffineDiagonal B S hS hZ X.1) :
     PushforwardComputesDerivedOnQuasicoherentKInjectives B S hS hZ X := by
-  have key := qcqs_induction_on_collection B S hS hZ X
+  have key := qcqs_induction_on_collection B S hS hZ X hX.1
+    (isAbsolutelyQuasiSeparated_of_isQuasiCompactWithAffineDiagonal B S hS hZ X hX)
     (fun Y _ => IsQuasiCompactWithAffineDiagonal B S hS hZ Y)
     (fun Y _ => ∀ hY : IsAlgebraicSpace B S hS Y,
       PushforwardComputesDerivedOnQuasicoherentKInjectives B S hS hZ ⟨Y, hY⟩)
@@ -1077,18 +1045,18 @@ theorem pushforwardComputesDerivedOnQuasicoherentKInjectives_of_fullyFaithful
       IsQuasiCompactWithAffineDiagonal.of_openImmersion B S hS hZ X W U i hW hUspace hi hUqc)
     (isQuasiCompactWithAffineDiagonal_of_isAffineSpace B S hS hZ X)
     (fun V hV hY => pushforwardComputesDerivedOnQuasicoherentKInjectives_of_isAffineSpace
-      B S hS hZ ⟨V.obj.left.obj, hY⟩ hV)
+      B S hS hZ ⟨V.1.left.1, hY⟩ hV)
     (by
       intro W V U f _ hsq hBW hUqc hVaff hPU hPV hPpb hY
-      have hUq : IsQuasiCompactWithAffineDiagonal B S hS hZ (edsOpen B S hS hsq).obj :=
+      have hUq : IsQuasiCompactWithAffineDiagonal B S hS hZ (edsOpen B S hS hsq).1 :=
         IsQuasiCompactWithAffineDiagonal.of_openImmersion B S hS hZ X W U.toFunctor U.ι hBW
           hsq.isOpenSubspace.1 hsq.isOpenSubspace.2 hUqc
-      have hVq : IsQuasiCompactWithAffineDiagonal B S hS hZ (edsEtale B S hS hsq).obj :=
+      have hVq : IsQuasiCompactWithAffineDiagonal B S hS hZ (edsEtale B S hS hsq).1 :=
         isQuasiCompactWithAffineDiagonal_of_isAffineSpace B S hS hZ X V hVaff
       have hpbqc : IsQuasiCompactSpace B S hS (pullback U.ι f) :=
         isQuasiCompactSpace_pullback B S hS hZ U.ι f hsq.isOpenSubspace.1
-          W.obj.left.property hUqc (IsAffineSpace.isQuasiCompactSpace hVaff)
-          (isAbsolutelyQuasiSeparated_of_isQuasiCompactWithAffineDiagonal B S hS hZ W.obj.left hBW)
+          W.1.left.property hUqc (IsAffineSpace.isQuasiCompactSpace hVaff)
+          (isAbsolutelyQuasiSeparated_of_isQuasiCompactWithAffineDiagonal B S hS hZ W.1.left hBW)
       have hpbopen : IsOpenImmersion B S hS (pullback.snd U.ι f) := by
         let Q : MorphismProperty (BigFppfOver B S hS) :=
           MorphismProperty.inverseImage
@@ -1096,45 +1064,43 @@ theorem pushforwardComputesDerivedOnQuasicoherentKInjectives_of_fullyFaithful
             (BigFppfOver.toScheme B S hS)
         let _ : Q.presheaf.IsStableUnderBaseChange :=
           MorphismProperty.relative_isStableUnderBaseChange Q
-        change Q.presheaf (pullback.snd U.ι f)
+        show Q.presheaf (pullback.snd U.ι f)
         exact MorphismProperty.pullback_snd (P := Q.presheaf) U.ι f hsq.isOpenSubspace.2
-      have hPq : IsQuasiCompactWithAffineDiagonal B S hS hZ (edsInter B S hS hsq).obj :=
+      have hPq : IsQuasiCompactWithAffineDiagonal B S hS hZ (edsInter B S hS hsq).1 :=
         IsQuasiCompactWithAffineDiagonal.of_openImmersion B S hS hZ X V (pullback U.ι f)
           (pullback.snd U.ι f)
           (isQuasiCompactWithAffineDiagonal_of_isAffineSpace B S hS hZ X V hVaff)
-          (edsInter B S hS hsq).property hpbopen hpbqc
-      obtain ⟨hfull, hfaith⟩ := hff W.obj.left hBW
+          (edsInter B S hS hsq).2 hpbopen hpbqc
+      obtain ⟨hfull, hfaith⟩ := hff W.1.left hBW
       exact pushforwardComputesDerivedOnQuasicoherentKInjectives_of_square B S hS hZ hsq hBW hUq
         hVq hPq (hPU hsq.isOpenSubspace.1) (hPV hsq.isAlgebraicSpace)
-        (hPpb (edsInter B S hS hsq).property))
-  exact key ⟨Over.mk (𝟙 X), by intro T φ hφ; simpa using hφ⟩ hX X.property
+        (hPpb (edsInter B S hS hsq).2))
+  exact key ⟨Over.mk (𝟙 X), by intro T φ hφ; simpa using hφ⟩ hX X.2
 
 /-! ### The square -/
 
 section Square
 
 variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-  (hX : IsQuasiCompactWithAffineDiagonal B S hS hZ X.obj)
-  (hY : IsQuasiCompactWithAffineDiagonal B S hS hZ Y.obj)
-  (Φ : DerivedCategory (QuasicoherentSheaves.{u, u} B S hS X.obj X.property) ⥤
-    DerivedCategory (QuasicoherentSheaves.{u, u} B S hS Y.obj Y.property))
+  (hX : IsQuasiCompactWithAffineDiagonal B S hS hZ X.1)
+  (hY : IsQuasiCompactWithAffineDiagonal B S hS hZ Y.1)
+  (Φ : DerivedCategory (QuasicoherentSheaves.{u, u} B S hS X.1 X.2) ⥤
+    DerivedCategory (QuasicoherentSheaves.{u, u} B S hS Y.1 Y.2))
   (αΦ : (quasicoherentPushforward B S hS f
       (pushforwardPreservesQuasicoherence_of_isQuasiCompactWithAffineDiagonal B S hS hZ f hX
         hY)).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
     DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Φ)
   [Φ.IsRightDerivedFunctor αΦ
-    (HomotopyCategory.quasiIso (QuasicoherentSheaves.{u, u} B S hS X.obj X.property)
-        (ComplexShape.up ℤ))]
-  (Rf : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
-    DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
+    (HomotopyCategory.quasiIso (QuasicoherentSheaves.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))]
+  (Rf : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
+    DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
   (α : (modulePushforward B S hS f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
     DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rf)
   [Rf.IsRightDerivedFunctor α
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ))]
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))]
 
 omit [Φ.IsRightDerivedFunctor αΦ
-  (HomotopyCategory.quasiIso (QuasicoherentSheaves.{u, u} B S hS X.obj X.property)
-      (ComplexShape.up ℤ))] in
+  (HomotopyCategory.quasiIso (QuasicoherentSheaves.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))] in
 include hY in
 /-- **`P(X)` makes the derived direct image computed on K-injectives.**  If `P(X)` holds, then
 for `f : X ⟶ Y` with `Y` quasi-compact with affine diagonal, the unit of `Rf_*` is invertible at
@@ -1150,28 +1116,26 @@ K-injective complex of `QCoh(𝒪_X)`, the canonical comparison
 read through the comparison functors of [Stacks, Tag 08F1] it is the commutative square. -/
 def derivedQuasicoherentPushforwardSquareOfComputes
     (hP : PushforwardComputesDerivedOnQuasicoherentKInjectives B S hS hZ X) :
-    Φ ⋙ quasicoherentDerivedComparisonSchemeUniverse B S hS Y.obj Y.property ⋙
+    Φ ⋙ quasicoherentDerivedComparisonSchemeUniverse B S hS Y.1 Y.2 ⋙
+        (DerivedCategoryB.derivedCategoryB
+          (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
+            (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))).ι ≅
+      quasicoherentDerivedComparisonSchemeUniverse B S hS X.1 X.2 ⋙
         (DerivedCategoryB.derivedCategoryB
           (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
             (Stacks.SheafOfModules.Tensor.ringSheaf
-                (smallEtaleRingedSite B S hS Y.obj Y.property).O))).ι ≅
-      quasicoherentDerivedComparisonSchemeUniverse B S hS X.obj X.property ⋙
-        (DerivedCategoryB.derivedCategoryB
-          (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-            (Stacks.SheafOfModules.Tensor.ringSheaf
-              (smallEtaleRingedSite B S hS X.obj X.property).O))).ι ⋙ Rf :=
+              (smallEtaleRingedSite B S hS X.1 X.2).O))).ι ⋙ Rf :=
   letI := isGrothendieckAbelian_quasicoherentSheaves_algebraicSpace B S hS X
   haveI : IsIso (Stacks.DerivedCoherator.pushforwardSquareComparison.{u}
       (quasicoherentSheavesι B S hS X) (quasicoherentSheavesι B S hS Y) _
       (modulePushforward B S hS f) (quasicoherentPushforwardCompιIso B S hS f _) Φ αΦ Rf α) :=
     (derivedPushforwardSquareCommutes_iff B S hS f _ Φ αΦ inferInstance Rf α).2
       (derivedPushforwardComputedOnKInjectives_of_computes B S hS hZ f hY Rf α hP)
-  Functor.isoWhiskerLeft Φ (quasicoherentDerivedComparisonCompιIso B S hS Y.obj Y.property) ≪≫
+  Functor.isoWhiskerLeft Φ (quasicoherentDerivedComparisonCompιIso B S hS Y.1 Y.2) ≪≫
     asIso (Stacks.DerivedCoherator.pushforwardSquareComparison.{u}
       (quasicoherentSheavesι B S hS X) (quasicoherentSheavesι B S hS Y) _
       (modulePushforward B S hS f) (quasicoherentPushforwardCompιIso B S hS f _) Φ αΦ Rf α) ≪≫
-    Functor.isoWhiskerRight (quasicoherentDerivedComparisonCompιIso B S hS X.obj
-        X.property).symm Rf ≪≫
+    Functor.isoWhiskerRight (quasicoherentDerivedComparisonCompιIso B S hS X.1 X.2).symm Rf ≪≫
     Functor.associator _ _ _
 
 end Square

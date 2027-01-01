@@ -124,7 +124,6 @@ coverings as cofinal coverings. -/
 theorem isIso_colimit_post_rightDerived_sheafSections_of_qcqs (p : ℕ) (U : X.Etale)
     (hU : U ∈ qcqsEtaleObjects X) {I : Type (max (u + 1) v)} [SmallCategory I] [IsFiltered I]
     (F : I ⥤ Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
     IsIso (colimit.post F (((sheafSections X.smallEtaleTopology
       AddCommGrpCat.{max (u + 1) v}).obj (op U)).rightDerived p)) :=
   Stacks.Cohomology.isIso_colimit_post_rightDerived_sheafSections_largeCoefficients.{v, u, u, u + 1}
@@ -153,7 +152,7 @@ underlying scheme. -/
 theorem smallEtaleBaseChange_obj_mem_qcqsEtaleObjects (V : Y.Etale) [IsAffine V.left] :
     (smallEtaleBaseChange f).obj V ∈ qcqsEtaleObjects X := by
   let g : V.left ⟶ Y := V.hom
-  change CompactSpace (Limits.pullback g f : Scheme.{u}) ∧
+  show CompactSpace (Limits.pullback g f : Scheme.{u}) ∧
     QuasiSeparatedSpace (Limits.pullback g f : Scheme.{u})
   exact ⟨inferInstance, quasiSeparatedSpace_of_quasiSeparated (Limits.pullback.fst g f)⟩
 
@@ -183,12 +182,7 @@ quasi-separated. -/
 @[sga "4 VI 5.1" "special case"]
 theorem preservesColimitsOfShape_rightDerived_etaleAbelianDirectImage (p : ℕ)
     (I : Type (max (u + 1) v)) [SmallCategory I] [IsFiltered I] :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-    PreservesColimitsOfShape I ((etaleAbelianDirectImage.{u, v} f).rightDerived p) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-  by
+    PreservesColimitsOfShape I ((etaleAbelianDirectImage.{u, v} f).rightDerived p) := by
   refine ⟨fun {F} ↦ ?_⟩
   refine Cohomology.HigherDirectImage.preservesColimit_rightDerived_sheafPushforwardContinuous'
     X.smallEtaleTopology Y.smallEtaleTopology (smallEtaleBaseChange f) p F (fun V ↦ ?_)
@@ -205,14 +199,10 @@ sums.** A direct sum is the filtered colimit of its finite sub-sums; the filtere
 of a right derived functor. -/
 theorem preservesColimitsOfShape_discrete_rightDerived_etaleAbelianDirectImage (p : ℕ)
     (α : Type (max (u + 1) v)) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
     PreservesColimitsOfShape (Discrete α) ((etaleAbelianDirectImage.{u, v} f).rightDerived p) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
   have : HasCoproducts.{max (u + 1) v}
       (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :=
-    ⟨fun _ => hasColimitsOfShape_sheaf_smallEtaleTopology.{u, v} X _⟩
+    fun _ => hasColimitsOfShape_sheaf_smallEtaleTopology.{u, v} X _
   have : PreservesColimitsOfShape (Finset (Discrete α))
       ((etaleAbelianDirectImage.{u, v} f).rightDerived p) :=
     preservesColimitsOfShape_rightDerived_etaleAbelianDirectImage.{v} f p _

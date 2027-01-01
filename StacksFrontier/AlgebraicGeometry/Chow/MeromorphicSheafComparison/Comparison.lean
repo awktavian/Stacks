@@ -143,7 +143,7 @@ theorem bijective_stalkSpecializes_meromorphicSectionSheaf [IsIntegral X] (F : X
         ((PresheafOfModules.toPresheaf _).map (toMeromorphicSectionSheaf X.sheaf F)) h a).symm
   have h6 : IsLocalizedModule (regularGerms X.sheaf x)
       (g ∘ₗ toMeromorphicSectionStalk X.sheaf F x) := by rwa [h5]
-  change Function.Bijective g
+  show Function.Bijective g
   rw [← IsLocalizedModule.linearEquiv_of_isLocalizedModule_comp
     (S := regularGerms X.sheaf x) (f := toMeromorphicSectionStalk X.sheaf F x) g]
   exact (IsLocalizedModule.linearEquiv (regularGerms X.sheaf x)
@@ -223,8 +223,8 @@ of Stacks 02OW (2). The structure-sheaf case, `j_{η,*} κ(η)`, is the correspo
 decomposition of `𝒦_X` itself. -/
 abbrev genericPointStalkModule (X : Scheme.{u}) (F : X.Modules) (η : genericPoints X) :
     X.Modules :=
-  (Scheme.Modules.pushforward (X.fromSpecStalk η.val)).obj
-    ((Scheme.Modules.pullback (X.fromSpecStalk η.val)).obj F)
+  (Scheme.Modules.pushforward (X.fromSpecStalk η.1)).obj
+    ((Scheme.Modules.pullback (X.fromSpecStalk η.1)).obj F)
 
 /-- `Stacks.Divisors.isIso_map_meromorphicSectionSheaf` restated for the sheaf of meromorphic
 sections regarded as an `𝒪_X`-module: restriction of scalars does not change the underlying

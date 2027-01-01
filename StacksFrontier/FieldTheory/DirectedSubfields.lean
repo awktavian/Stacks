@@ -48,6 +48,8 @@ of a nonzero element of the intersection.
 
 @[expose] public section
 
+set_option backward.isDefEq.respectTransparency false
+
 variable {k K : Type*} [Field k] [Field K] [Algebra k K]
 
 /-! ### Coordinate subsets -/

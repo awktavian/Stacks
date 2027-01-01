@@ -174,7 +174,7 @@ theorem principalDivisorPushforward_eq [LocallyOfFiniteType p] (W : X.IdealSheaf
       letI : IsLocallyNoetherian W.subscheme :=
         LocallyOfFiniteType.isLocallyNoetherian (W.subschemeι ≫ p)
       closedSubschemeCyclePushforward C p W (principalCycle W.subscheme
-        ((rationalFunctionsEquivFunctionField W.subscheme).val
+        ((rationalFunctionsEquivFunctionField W.subscheme).1
           (g : rationalFunctions W.subscheme))) :=
   rfl
 

@@ -59,7 +59,7 @@ neither direction is the harder one and the statement is a genuine iff.
 Two of the three K-flatness predicates of the trees meet here —
 `AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.KFlat` as produced,
 `Stacks.SheafOfModules.IsKFlat` as consumed by the site datum and
-`Stacks.SheafOfModules.KFlat` as consumed by `derTensor` — and they are the same
+`Stacks.SheafOfModules.KFlat.KFlat` as consumed by `derTensor` — and they are the same
 proposition definitionally, so the one witness serves all three without conversion.
 
 The finite subcovering is taken with `IsCompact.elim_finite_subcover` on the underlying sets and
@@ -158,10 +158,10 @@ theorem hasFiniteTorDimension_of_locallyHasFiniteTorDimension [CompactSpace X.ca
   set A : Finset ℤ := insert 0 (s.image af ∪ s.image bf)
   have hA0 : (0 : ℤ) ∈ A := Finset.mem_insert_self _ _
   refine ⟨A.min' ⟨0, hA0⟩, A.max' ⟨0, hA0⟩,
-    hasTorAmplitude_of_iSup_eq_top X E _ _ (fun i : {i // i ∈ s} => U i.val) ?_ ?_⟩
+    hasTorAmplitude_of_iSup_eq_top X E _ _ (fun i : {i // i ∈ s} => U i.1) ?_ ?_⟩
   · exact (cov _).2 (by simpa [Set.iUnion_subtype] using hs)
   · intro i
-    exact FlatOpcycles.hasTorAmplitude_mono (hab i.val) (A.min'_le _ (by simp [A]; grind))
+    exact FlatOpcycles.hasTorAmplitude_mono (hab i.1) (A.min'_le _ (by simp [A]; grind))
       (A.le_max' _ (by simp [A]; grind))
 
 /-- **Stacks 08G8 globally, on a quasi-compact ringed space.** An object of `D(O_X)` which is

@@ -62,15 +62,15 @@ private theorem bij_A1_one (hπ : Irreducible π) :
     rw [IsScalarTower.algebraMap_eq A K (Stacks.KummerExtension.K1 K π 1)]
     exact hb.1.comp (IsFractionRing.injective A K)
   refine ⟨fun x y hxy => hAK1 (congrArg Subtype.val hxy), fun x => ?_⟩
-  obtain ⟨y, hy⟩ := hb.2 x.val
+  obtain ⟨y, hy⟩ := hb.2 x.1
   let φ : K →ₐ[A] Stacks.KummerExtension.K1 K π 1 := IsScalarTower.toAlgHom A K _
   have hyint : IsIntegral A y := by
     rw [← isIntegral_algHom_iff φ hb.1]
-    change IsIntegral A (algebraMap K _ y)
-    rw [hy]; exact x.property
+    show IsIntegral A (algebraMap K _ y)
+    rw [hy]; exact x.2
   obtain ⟨a, ha⟩ := IsIntegrallyClosed.isIntegral_iff.mp hyint
   refine ⟨a, Subtype.ext ?_⟩
-  change algebraMap A (Stacks.KummerExtension.K1 K π 1) a = x.val
+  show algebraMap A (Stacks.KummerExtension.K1 K π 1) a = x.1
   rw [IsScalarTower.algebraMap_apply A K, ha, hy]
 
 end Kummer
@@ -93,7 +93,7 @@ private theorem coprime_of_isUnit {A : Type*} [CommRing A] [IsLocalRing A] {e : 
     (he : IsUnit (e : IsLocalRing.ResidueField A)) :
     ringChar (A ⧸ IsLocalRing.maximalIdeal A) = 0 ∨
       Nat.Coprime (ringChar (A ⧸ IsLocalRing.maximalIdeal A)) e := by
-  change ringChar (IsLocalRing.ResidueField A) = 0 ∨
+  show ringChar (IsLocalRing.ResidueField A) = 0 ∨
       Nat.Coprime (ringChar (IsLocalRing.ResidueField A)) e
   rcases CharP.char_is_prime_or_zero (IsLocalRing.ResidueField A)
       (ringChar (IsLocalRing.ResidueField A)) with hp | hp
@@ -215,7 +215,7 @@ private theorem tame_of_has
         (Localization.AtPrime m) (K1 K π e) m.primeCompl
           (nonZeroDivisors (integralClosure A (K1 K π e))) m.primeCompl_le_nonZeroDivisors
       refine tame_of_unram (unram_transport σ (fun r => ?_) hunr)
-      change algebraMap (K1 K π e) L' (algebraMap (Localization.AtPrime m) (K1 K π e)
+      show algebraMap (K1 K π e) L' (algebraMap (Localization.AtPrime m) (K1 K π e)
         (algebraMap (A1 K π e) (Localization.AtPrime m) r)) = _
       rw [hcompat]
       congr 1
@@ -264,7 +264,7 @@ private theorem formallySmoothNAdic_of_equiv
       IsLocalRing.maximalIdeal S ^ k ≤ RingHom.ker (q.comp b.toRingHom) := by
     obtain ⟨k, hk, hn⟩ := hn
     refine ⟨k, hk, ?_⟩
-    change IsLocalRing.maximalIdeal S ^ k ≤ (RingHom.ker q).comap b.toRingHom
+    show IsLocalRing.maximalIdeal S ^ k ≤ (RingHom.ker q).comap b.toRingHom
     rw [← Ideal.map_le_iff_le_comap, Ideal.map_pow]
     have hmax : (IsLocalRing.maximalIdeal S).map b.toRingHom =
         IsLocalRing.maximalIdeal S' := IsLocalRing.map_ringEquiv_maximalIdeal b
@@ -298,7 +298,7 @@ private theorem formallySmooth_tensor_factor
     (htF : ∀ f : F, t (1 ⊗ₜ[K] f) = algebraMap F E f)
     (htame : ringChar (IsLocalRing.ResidueField A) = 0 ∨
       Nat.Coprime (ringChar (IsLocalRing.ResidueField A)) (ramificationIndex A B) ∧
-        Algebra.IsTranscendentalSeparable (IsLocalRing.ResidueField A) (IsLocalRing.ResidueField B))
+        Algebra.IsSeparableExtension (IsLocalRing.ResidueField A) (IsLocalRing.ResidueField B))
     (f : integralClosure A F →+* integralClosure B E)
     (hf : ∀ z : integralClosure A F, (f z : E) = algebraMap F E (z : F))
     (p : Ideal (integralClosure A F)) [p.IsMaximal]
@@ -325,7 +325,7 @@ private theorem formallySmooth_tensor_factor
     (t₀.comp d.symm.toAlgHom) (ht₀.comp d.symm.surjective)
   have hg' (z : L ⊗[K] F) : g (d (Ideal.Quotient.mk _ z) i) = t z := by
     have h := AlgHom.congr_fun hg (d (Ideal.Quotient.mk _ z))
-    change g (d (Ideal.Quotient.mk _ z) i) = t₀ (Ideal.Quotient.mk _ z)
+    show g (d (Ideal.Quotient.mk _ z) i) = t₀ (Ideal.Quotient.mk _ z)
     simpa only [AlgHom.comp_apply, AlgEquiv.coe_toAlgHom, AlgEquiv.symm_apply_apply,
       Pi.evalAlgHom_apply] using h
   have hgL (l : L) : g (algebraMap L (H i) l) = algebraMap L E l := by
@@ -337,19 +337,19 @@ private theorem formallySmooth_tensor_factor
   let gB : H i ≃ₐ[B] E :=
     { g.toRingEquiv with
       commutes' := fun b => by
-        change g (algebraMap B (H i) b) = algebraMap B E b
+        show g (algebraMap B (H i) b) = algebraMap B E b
         rw [hdB i b, hgL, ← IsScalarTower.algebraMap_apply B L E] }
   let c : integralClosure B (H i) ≃ₐ[B] integralClosure B E := gB.mapIntegralClosure
   obtain ⟨fᵢ, hfᵢ, hfᵢA, hformal⟩ := hloc i
   have hcf (z : integralClosure A F) : c (fᵢ z) = f z := by
     apply Subtype.ext
-    change g (fᵢ z : H i) = (f z : E)
+    show g (fᵢ z : H i) = (f z : E)
     rw [hfᵢ, hgF, hf]
   let qᵢ := q.comap c.toRingHom
   have : qᵢ.IsMaximal := Ideal.comap_isMaximal_of_surjective _ c.surjective
   have hqᵢ : qᵢ.comap fᵢ = p := by
     rw [← hq]
-    change q.comap (c.toRingHom.comp fᵢ) = q.comap f
+    show q.comap (c.toRingHom.comp fᵢ) = q.comap f
     congr 1
     exact RingHom.ext hcf
   obtain ⟨_, _, _, _, φ, hφinj, hφlocal, hφcomp, hφformal⟩ :=
@@ -361,12 +361,12 @@ private theorem formallySmooth_tensor_factor
   have : IsLocalHom b.toRingHom := IsLocalHom.of_surjective _ b.surjective
   refine ⟨φ', b.injective.comp hφinj, RingHom.isLocalHom_comp b.toRingHom φ, ?_, ?_⟩
   · intro z
-    change b (φ (algebraMap _ _ z)) = _
+    show b (φ (algebraMap _ _ z)) = _
     rw [hφcomp]
-    change Localization.localRingHom qᵢ q c.toRingHom rfl
+    show Localization.localRingHom qᵢ q c.toRingHom rfl
       (algebraMap _ _ (fᵢ z)) = _
     rw [Localization.localRingHom_to_map]
-    change algebraMap _ _ (c (fᵢ z)) = algebraMap _ _ (f z)
+    show algebraMap _ _ (c (fᵢ z)) = algebraMap _ _ (f z)
     rw [hcf]
   · exact formallySmoothNAdic_of_equiv (RingEquiv.refl _) b φ φ' rfl hφformal
 
@@ -404,10 +404,10 @@ private theorem formallyUnramified_of_formallySmooth_localization
   have : Module.Finite (IsLocalRing.ResidueField A) (IsLocalRing.ResidueField T) :=
     Module.Finite.of_restrictScalars_finite A _ _
   obtain ⟨he, hs⟩ :=
-    (formallySmooth_iff_weaklyUnramified_and_isTranscendentalSeparable A T).mp h
+    (formallySmooth_iff_weaklyUnramified_and_isSeparableExtension A T).mp h
   have := hs
   have : Algebra.IsSeparable (IsLocalRing.ResidueField A) (IsLocalRing.ResidueField T) :=
-    isSeparable_of_isTranscendentalSeparable _ _
+    isSeparable_of_isSeparableExtension _ _
   apply Algebra.FormallyUnramified.of_map_maximalIdeal
   obtain ⟨_, hpow, _, _⟩ := ramificationIndex_characterization A T
   change ramificationIndex A T = 1 at he
@@ -438,9 +438,9 @@ private theorem isLocalHom_localization
     (m : Ideal B) [m.IsPrime] [m.LiesOver (IsLocalRing.maximalIdeal A)]
     [IsLocalization.AtPrime T m] [IsLocalRing T] :
     IsLocalHom (algebraMap A T) := by
-  apply ((IsLocalRing.local_hom_tfae (algebraMap A T)).out 5 1).mp
+  apply ((IsLocalRing.local_hom_TFAE (algebraMap A T)).out 5 1).mp
   rw [IsScalarTower.algebraMap_eq A B T, ← Ideal.comap_comap]
-  change ((IsLocalRing.maximalIdeal T).under B).under A = _
+  show ((IsLocalRing.maximalIdeal T).under B).under A = _
   rw [IsLocalization.AtPrime.under_maximalIdeal T m,
     ← Ideal.over_def m (IsLocalRing.maximalIdeal A)]
 
@@ -461,7 +461,7 @@ private theorem tame_localization
       Ideal.ramificationIdx' (IsLocalRing.maximalIdeal A) m) ∧
     (ringChar (IsLocalRing.ResidueField A) = 0 ∨
       Nat.Coprime (ringChar (IsLocalRing.ResidueField A)) (ramificationIndex A T) ∧
-        Algebra.IsTranscendentalSeparable
+        Algebra.IsSeparableExtension
           (IsLocalRing.ResidueField A) (IsLocalRing.ResidueField T)) := by
   have he : ramificationIndex A T =
       Ideal.ramificationIdx' (IsLocalRing.maximalIdeal A) m := by
@@ -485,10 +485,12 @@ private theorem tame_localization
         IsLocalRing.residue_surjective)
   have : Algebra.IsSeparable (IsLocalRing.ResidueField A) (IsLocalRing.ResidueField T) :=
     Algebra.IsSeparable.of_algHom _ (B ⧸ m) e.symm.toAlgHom
-  exact inferInstance
+  exact isSeparableExtension_of_isSeparable _ _
 
 -- Match the build's instance-synthesis depth when this proof is validated directly.
 set_option maxSynthPendingDepth 3 in
+set_option backward.isDefEq.respectTransparency false in
+set_option maxRecDepth 4096 in
 set_option maxHeartbeats 1200000 in
 -- Elaborating the many nested localization and tensor-product algebra structures here is
 -- expensive.
@@ -617,7 +619,7 @@ private theorem isUnramified_tensor_factor
     let f : A₁ →+* D := (cd.comp ac).toRingHom
     have hf (z : A₁) : (f z : E) = algebraMap F E (z : F) := rfl
     have hqp : q.comap f = IsLocalRing.maximalIdeal A₁ := by
-      change (q.under C).under A₁ = _
+      show (q.under C).under A₁ = _
       rw [hqn, ← Ideal.over_def n (IsLocalRing.maximalIdeal A₁)]
     have hdivR : ramificationIndex A R ∣
         (IsLocalRing.maximalIdeal A₁).ramificationIdx A := by
@@ -646,9 +648,9 @@ private theorem isUnramified_tensor_factor
         algebraMap A₁ T := by
       apply RingHom.ext
       intro z
-      change b (φ (algebraMap A₁ _ z)) = algebraMap A₁ T z
+      show b (φ (algebraMap A₁ _ z)) = algebraMap A₁ T z
       rw [hφcomp]
-      change b (algebraMap C U (ac z)) = _
+      show b (algebraMap C U (ac z)) = _
       rw [b.commutes]
       rfl
     have hformal : RingHom.FormallySmoothNAdic.{max u v w x} (algebraMap A₁ T)
@@ -730,10 +732,10 @@ private theorem tame_has_overfields
     (q.restrictScalars K).comp (Algebra.TensorProduct.comm K L F).toAlgHom
   have ht : Function.Surjective t := hq.comp (Algebra.TensorProduct.comm K L F).surjective
   have htL (l : L) : t (l ⊗ₜ[K] 1) = algebraMap L E l := by
-    change q (1 ⊗ₜ[K] l) = j l
+    show q (1 ⊗ₜ[K] l) = j l
     rfl
   have htF (f : F) : t (1 ⊗ₜ[K] f) = algebraMap F E f := by
-    change q (f ⊗ₜ[K] 1) = algebraMap F E f
+    show q (f ⊗ₜ[K] 1) = algebraMap F E f
     exact q.commutes f
   have hr : (IsLocalRing.maximalIdeal A₁).ramificationIdx A = e := by
     obtain ⟨m, hm, hlo, _, hr⟩ := Stacks.KummerExtension.exists_ramificationIdx_eq K π e he hπ

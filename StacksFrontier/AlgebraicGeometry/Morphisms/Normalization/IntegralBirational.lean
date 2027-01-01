@@ -75,14 +75,14 @@ private theorem bijOn_genericPoints_of_locally_birational
     let Et := Scheme.genericPointsInOpenEquiv X U
     let η : genericPoints X' := ⟨x, hx⟩
     let ηU := Es ⟨η, by simpa using hxU⟩
-    have hηU : restricted U ηU.val ∈ genericPoints (U : Set X) :=
-      (IsBirational.bijOn hr).1 ηU.property
-    let ξ := Et.symm ⟨restricted U ηU.val, hηU⟩
-    have hξ : ξ.val.val = α x := by
-      rw [Scheme.genericPointsInOpenEquiv_symm_val X U ⟨restricted U ηU.val, hηU⟩]
-      change (restricted U ηU.val).val = α ηU.val.val
+    have hηU : restricted U ηU.1 ∈ genericPoints (U : Set X) :=
+      (IsBirational.bijOn hr).1 ηU.2
+    let ξ := Et.symm ⟨restricted U ηU.1, hηU⟩
+    have hξ : ξ.1.1 = α x := by
+      rw [Scheme.genericPointsInOpenEquiv_symm_val X U ⟨restricted U ηU.1, hηU⟩]
+      show (restricted U ηU.1).1 = α ηU.1.1
       simp [restricted, Scheme.Hom.coe_resLE_apply]
-    simpa [hξ] using ξ.val.property
+    simpa [hξ] using ξ.1.2
   · intro x hx y hy hxy
     obtain ⟨U, hxyU, hU⟩ := exists_compact_affineOpen_mem X (α x)
     have hr := isBirational_resLE_of_locally_birational α hbirational U hU
@@ -92,24 +92,24 @@ private theorem bijOn_genericPoints_of_locally_birational
     let ζ : genericPoints X' := ⟨y, hy⟩
     let ηU := Es ⟨η, by simpa using hxyU⟩
     let ζU := Es ⟨ζ, by simpa using hyU⟩
-    have hrEq : restricted U ηU.val = restricted U ζU.val := by
+    have hrEq : restricted U ηU.1 = restricted U ζU.1 := by
       apply Subtype.ext
       simp only [restricted, Scheme.Hom.coe_resLE_apply]
       exact hxy
     have hηζ : ηU = ζU :=
-      Subtype.ext ((IsBirational.bijOn hr).2.1 ηU.property ζU.property hrEq)
-    exact congrArg (·.val.val) (Es.injective hηζ)
+      Subtype.ext ((IsBirational.bijOn hr).2.1 ηU.2 ζU.2 hrEq)
+    exact congrArg (·.1.1) (Es.injective hηζ)
   · intro y hy
     obtain ⟨U, hyU, hU⟩ := exists_compact_affineOpen_mem X y
     have hr := isBirational_resLE_of_locally_birational α hbirational U hU
     let Es := Scheme.genericPointsInOpenEquiv X' (α ⁻¹ᵁ U)
     let Et := Scheme.genericPointsInOpenEquiv X U
     let ηU := Et ⟨⟨y, hy⟩, hyU⟩
-    obtain ⟨ξU, hξUmem, hξU⟩ := (IsBirational.bijOn hr).2.2 ηU.property
+    obtain ⟨ξU, hξUmem, hξU⟩ := (IsBirational.bijOn hr).2.2 ηU.2
     let ξ := Es.symm ⟨ξU, hξUmem⟩
-    refine ⟨ξ.val.val, ξ.val.property, ?_⟩
-    rw [show ξ.val.val = ξU.val from Scheme.genericPointsInOpenEquiv_symm_val X' (α ⁻¹ᵁ U) _]
-    change α ξU.val = ηU.val.val
+    refine ⟨ξ.1.1, ξ.1.2, ?_⟩
+    rw [show ξ.1.1 = ξU.1 from Scheme.genericPointsInOpenEquiv_symm_val X' (α ⁻¹ᵁ U) _]
+    show α ξU.1 = ηU.1.1
     rw [← hξU]
     exact (Scheme.Hom.coe_resLE_apply (f := α) (U := U) (V := α ⁻¹ᵁ U) (e := le_rfl) ξU).symm
 
@@ -123,9 +123,8 @@ private theorem isBirational_of_locally_birational
   intro x hx
   obtain ⟨U, hxU, hU⟩ := exists_compact_affineOpen_mem X (α x)
   let ηU := Scheme.genericPointsInOpenEquiv X' (α ⁻¹ᵁ U) ⟨⟨x, hx⟩, by simpa using hxU⟩
-  exact (Arrow.isIso_iff_isIso_of_isIso (α.resLEStalkMap (e := le_rfl) ηU.val).hom).mp
-    ((isBirational_resLE_of_locally_birational α hbirational U hU).isIso_stalkMap ηU.val
-        ηU.property)
+  exact (Arrow.isIso_iff_isIso_of_isIso (α.resLEStalkMap (e := le_rfl) ηU.1).hom).mp
+    ((isBirational_resLE_of_locally_birational α hbirational U hU).isIso_stalkMap ηU.1 ηU.2)
 
 private theorem finite_irreducibleComponents_of_isOpenEmbedding
     {A B : Type u} [TopologicalSpace A] [TopologicalSpace B]
@@ -134,15 +133,15 @@ private theorem finite_irreducibleComponents_of_isOpenEmbedding
     (irreducibleComponents A).Finite := by
   choose D hD hsub using fun C : irreducibleComponents A =>
     exists_mem_irreducibleComponents_subset_of_isIrreducible
-      (closure (f '' C.val)) (C.property.1.image f hf.continuous.continuousOn).closure
-  have hpreimage (C : irreducibleComponents A) : f ⁻¹' D C = C.val := by
-    have hCsub : C.val ⊆ f ⁻¹' D C := fun x hx => hsub C (subset_closure ⟨x, hx, rfl⟩)
-    obtain ⟨x, hx⟩ := C.property.1.nonempty
+      (closure (f '' C.1)) (C.2.1.image f hf.continuous.continuousOn).closure
+  have hpreimage (C : irreducibleComponents A) : f ⁻¹' D C = C.1 := by
+    have hCsub : C.1 ⊆ f ⁻¹' D C := fun x hx => hsub C (subset_closure ⟨x, hx, rfl⟩)
+    obtain ⟨x, hx⟩ := C.2.1.nonempty
     have hpre := preimage_mem_irreducibleComponents (hD C) hf ⟨f x, hCsub hx, x, rfl⟩
-    exact (C.property.2 hpre.1 hCsub).antisymm hCsub
+    exact (C.2.2 hpre.1 hCsub).antisymm hCsub
   have hinj : Function.Injective fun C => (⟨D C, hD C⟩ : irreducibleComponents B) :=
     fun C C' h => Subtype.ext <|
-      (hpreimage C).symm.trans <| (congrArg (f ⁻¹' ·.val) h).trans (hpreimage C')
+      (hpreimage C).symm.trans <| (congrArg (f ⁻¹' ·.1) h).trans (hpreimage C')
   have := hB.to_subtype
   exact Set.finite_coe_iff.mp (Finite.of_injective _ hinj)
 
@@ -153,20 +152,20 @@ private theorem finite_irreducibleComponents_of_locally_finite_preimages
     (V : X'.Opens) (hV : IsCompact (V : Set X')) :
     (irreducibleComponents V).Finite := by
   obtain ⟨s, hs⟩ := (hV.image α.continuous).elim_finite_subcover
-    (fun i : X.affineOpens => (i : Set X)) (fun i => i.val.isOpen)
+    (fun i : X.affineOpens => (i : Set X)) (fun i => i.1.isOpen)
     fun x _ => Set.mem_iUnion.mpr (X.isBasis_affineOpens.isOpenCover.exists_mem x)
-  let U : X.Opens := ⨆ i : s, (i.val : X.Opens)
+  let U : X.Opens := ⨆ i : s, (i.1 : X.Opens)
   have hUc : IsCompact (U : Set X) := by
     rw [Opens.coe_iSup]
-    exact isCompact_iUnion fun i => i.val.property.isCompact
+    exact isCompact_iUnion fun i => i.1.2.isCompact
   let A : X'.Opens := α ⁻¹ᵁ U
   have hVA : V ≤ A := by
     intro x hx
-    change α.base x ∈ (U : Set X)
+    show α.base x ∈ (U : Set X)
     rw [Opens.coe_iSup]
     obtain ⟨i, hi, hxi⟩ := Set.mem_iUnion₂.mp (hs ⟨x, hx, rfl⟩)
     exact Set.mem_iUnion.mpr ⟨⟨i, hi⟩, hxi⟩
-  let f : V → A := fun x => ⟨x.val, hVA x.property⟩
+  let f : V → A := fun x => ⟨x.1, hVA x.2⟩
   have hf : Topology.IsOpenEmbedding f := .of_comp f A.isOpen.isOpenEmbedding_subtypeVal
     V.isOpen.isOpenEmbedding_subtypeVal
   exact finite_irreducibleComponents_of_isOpenEmbedding f hf (hcomponents U hUc)
@@ -187,24 +186,24 @@ private theorem genericPointResidueSpectrum_iso
   classical
   let hbij := IsBirational.bijOn hα
   let pointMap : genericPoints X' → genericPoints X := fun ξ =>
-    ⟨α ξ.val, hbij.1 ξ.property⟩
+    ⟨α ξ.1, hbij.1 ξ.2⟩
   have pointMap_bijective : Function.Bijective pointMap := hbij.bijective
   let pointsEquiv : genericPoints X' ≃ genericPoints X :=
     Equiv.ofBijective pointMap pointMap_bijective
   let sourceFamily := fun ξ : genericPoints X' =>
-    Spec (.of (X'.residueField ξ.val))
+    Spec (.of (X'.residueField ξ.1))
   let targetFamily := fun η : genericPoints X =>
-    Spec (.of (X.residueField η.val))
+    Spec (.of (X.residueField η.1))
   let reindex : Discrete (genericPoints X') ⥤ Discrete (genericPoints X) :=
     (Discrete.equivalence pointsEquiv).functor
   let reindexPointVal (ξ : genericPoints X') : genericPoints X :=
     (reindex.obj (Discrete.mk ξ)).as
-  have pointMap_reindex (ξ : genericPoints X') : α ξ.val = (reindexPointVal ξ).val := rfl
+  have pointMap_reindex (ξ : genericPoints X') : α ξ.1 = (reindexPointVal ξ).1 := rfl
   let residueIso (ξ : genericPoints X') :
-      X.residueField (reindexPointVal ξ).val ≅ X'.residueField ξ.val := by
-    have := isIso_residueFieldMap_of_isIso_stalkMap α ξ.val (hα.isIso_stalkMap ξ.val ξ.property)
+      X.residueField (reindexPointVal ξ).1 ≅ X'.residueField ξ.1 := by
+    have := isIso_residueFieldMap_of_isIso_stalkMap α ξ.1 (hα.isIso_stalkMap ξ.1 ξ.2)
     exact (X.residueFieldCongr (pointMap_reindex ξ)).symm ≪≫
-      asIso (α.residueFieldMap ξ.val)
+      asIso (α.residueFieldMap ξ.1)
   let targetReindexed := fun ξ : genericPoints X' => targetFamily (reindexPointVal ξ)
   let componentIso (ξ : genericPoints X') : sourceFamily ξ ≅ targetReindexed ξ :=
     AlgebraicGeometry.Scheme.Spec.mapIso (residueIso ξ).op
@@ -217,16 +216,16 @@ private theorem genericPointResidueSpectrum_iso
   let eReindex := Functor.Final.colimitIso reindex targetDiagram
   let e : Scheme.genericPointResidueSpectrum X' ≅
       Scheme.genericPointResidueSpectrum X := by
-    change (∐ sourceFamily) ≅ (∐ targetFamily)
+    show (∐ sourceFamily) ≅ (∐ targetFamily)
     exact eComponents ≪≫ eReindexCoproduct ≪≫ eReindex
   have residueIso_fromSpec (ξ : genericPoints X') :
       AlgebraicGeometry.Spec.map (residueIso ξ).hom ≫
-        X.fromSpecResidueField (reindexPointVal ξ).val =
-      AlgebraicGeometry.Spec.map (α.residueFieldMap ξ.val) ≫
-        X.fromSpecResidueField (α ξ.val) := by
-    dsimp only [residueIso]
-    rw [Iso.trans_hom, Iso.symm_hom, asIso_hom, AlgebraicGeometry.Spec.map_comp, Category.assoc,
-      Scheme.residueFieldCongr_inv, Scheme.residueFieldCongr_fromSpecResidueField]
+        X.fromSpecResidueField (reindexPointVal ξ).1 =
+      AlgebraicGeometry.Spec.map (α.residueFieldMap ξ.1) ≫
+        X.fromSpecResidueField (α ξ.1) := by
+    dsimp [residueIso]
+    rw [AlgebraicGeometry.Spec.map_comp, Category.assoc,
+      Scheme.residueFieldCongr_fromSpecResidueField (pointMap_reindex ξ).symm]
   have hcomm : e.hom ≫ Scheme.fromGenericPointResidueFields X =
       Scheme.fromGenericPointResidueFields X' ≫ α := by
     let cover : (∐ sourceFamily).OpenCover :=
@@ -238,7 +237,7 @@ private theorem genericPointResidueSpectrum_iso
     intro ξ
     dsimp only [cover] at ξ
     change genericPoints X' at ξ
-    change Limits.Sigma.ι sourceFamily ξ ≫ e.hom ≫
+    show Limits.Sigma.ι sourceFamily ξ ≫ e.hom ≫
         Scheme.fromGenericPointResidueFields X =
       Limits.Sigma.ι sourceFamily ξ ≫
         Scheme.fromGenericPointResidueFields X' ≫ α
@@ -246,13 +245,13 @@ private theorem genericPointResidueSpectrum_iso
       Scheme.fromGenericPointResidueFields]
     have hreindex : reindexNatIso.hom.app (Discrete.mk ξ) = 𝟙 _ := rfl
     simp only [Category.assoc]
-    rw [Limits.Sigma.ι_mapIso_hom_assoc, Limits.HasColimit.ι_isoOfNatIso_hom_assoc,
+    rw [Limits.Sigma.ι_mapIso_hom_assoc, Limits.HasColimit.isoOfNatIso_ι_hom_assoc,
       Functor.Final.ι_colimitIso_hom_assoc, hreindex, Category.id_comp]
-    simp only [Limits.Sigma.ι_comp_desc_assoc, componentIso, Functor.mapIso_hom,
+    simp only [Limits.Sigma.ι_desc_assoc, componentIso, Functor.mapIso_hom,
       AlgebraicGeometry.Scheme.Spec_map, Iso.op_hom, Opposite.unop_op]
     dsimp [targetDiagram]
-    rw [Limits.Sigma.ι_comp_desc, residueIso_fromSpec]
-    exact Scheme.Hom.SpecMap_residueFieldMap_fromSpecResidueField α ξ.val
+    rw [Limits.Sigma.ι_desc, residueIso_fromSpec]
+    exact Scheme.Hom.SpecMap_residueFieldMap_fromSpecResidueField α ξ.1
   exact ⟨e, hcomm⟩
 
 /-- An integral birational morphism does not change the normalization. -/

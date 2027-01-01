@@ -135,7 +135,7 @@ that are **not** proved here are:
   subspaces `transitionSubmodule k V f f'`, which form a subbundle of constant corank `dim V - 1`
   of the trivial bundle `End V` on `𝐏(V) ×_k 𝐏(V)`, so the projection is a Zariski-locally
   trivial `𝐏^{(dim V)² - dim V}`-bundle, hence flat and of finite presentation, hence universally
-  open by `AlgebraicGeometry.UniversallyOpen.of_flat`. The local
+  open by `AlgebraicGeometry.universallyOpen_of_flat_of_locallyOfFinitePresentation`. The local
   trivialisation is explicit — over the chart where `f bᵢ ≠ 0` and `f' bⱼ ≠ 0` the two families
   `a (f) : bᵢ ↦ bᵢ / f bᵢ`, `b_l ↦ b_l - (f b_l / f bᵢ) bᵢ` and `b (f') : x ↦ f' x · bⱼ + (x -
   xⱼ bⱼ)` of linear automorphisms of `V` satisfy `f ∘ a (f) = εᵢ` and `εⱼ ∘ b (f') = f'`, so
@@ -188,8 +188,8 @@ had.
 
 The value of the classifying morphism at a point is in the library too, as
 `Stacks.AlgebraicGeometry.ProjectiveSpaceGeneratingSections.morphismOfGeneratingSections_base_eq`
-of `StacksFrontier.AlgebraicGeometry.Constructions.GeneratingSectionsPointValue`: the image of `x`
-is the point cut out by a nonzero functional `φ` as soon as `ψ(v)` vanishes at `x` for every `v` in
+of `StacksFrontier.AlgebraicGeometry.Constructions.GeneratingSectionsPointValue`: the image of `x` is
+the point cut out by a nonzero functional `φ` as soon as `ψ(v)` vanishes at `x` for every `v` in
 the kernel of `φ`. Nor is there a twist gap to route around in that API — the isomorphism
 `φ^* 𝒪(1) ≅ ℒ` is
 `Stacks.AlgebraicGeometry.ProjectiveSpaceGeneratingSections.twistIsoOfGeneratingSections`, clause
@@ -613,6 +613,7 @@ section Content
 variable [FiniteDimensional k V]
 
 attribute [local instance] isInvertible_tautologicalModule
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 /-- The germ of the minor section is the signed sum over a basis of `V` of the germs of its
 tensors of three tautological sections. -/

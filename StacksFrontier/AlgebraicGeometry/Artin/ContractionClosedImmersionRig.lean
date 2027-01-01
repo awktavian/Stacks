@@ -97,10 +97,10 @@ theorem mem_U'_of_mem_compl
     (s : (Space.openSubspaceOfPoints B S hS (⊤_ ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u)) Zᶜ).obj
       (Opposite.op V)) :
     x ∈ c.U'.obj (Opposite.op V) := by
-  have hs := s.property
-  change Set.range (Space.pointsMap B S hS (yoneda.obj V) (yonedaEquiv.symm x)) ⊆ c.T'ᶜ
+  have hs := s.2
+  show Set.range (Space.pointsMap B S hS (yoneda.obj V) (yonedaEquiv.symm x)) ⊆ c.T'ᶜ
   have hxs : yonedaEquiv.symm x ≫ terminal.from c.X' =
-      yonedaEquiv.symm (s.val : (⊤_ ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u)).obj (Opposite.op V)) :=
+      yonedaEquiv.symm (s.1 : (⊤_ ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u)).obj (Opposite.op V)) :=
     terminal.hom_ext _ _
   rintro _ ⟨p, rfl⟩ hz
   rw [← hT'] at hz
@@ -126,7 +126,7 @@ theorem range_pullback_snd_eq_range_u
     refine ⟨⟨(pullback.fst (terminal.from c.X') _).app _ q, mem_U'_of_mem_compl Z hT' _
       ((pullback.snd (terminal.from c.X') _).app _ q)⟩, Subsingleton.elim _ _⟩
   · rintro ⟨x, rfl⟩
-    exact ⟨yonedaEquiv (pullback.lift (yonedaEquiv.symm x.val)
+    exact ⟨yonedaEquiv (pullback.lift (yonedaEquiv.symm x.1)
       (yonedaEquiv.symm (u.app _ x)) (terminal.hom_ext _ _)), Subsingleton.elim _ _⟩
 
 /-- The scheme-theoretic image of the base change of `X' → S` to `S ∖ Z` is the range of the
@@ -185,11 +185,11 @@ theorem imageY_inf_compl
       htY
     rw [← hbc] at hmem
     obtain ⟨x, hx⟩ := hmem
-    exact ⟨x, by rw [NatTrans.comp_app_apply, hx]; rfl⟩
+    exact ⟨x, by rw [FunctorToTypes.comp, hx]; rfl⟩
   · rintro ⟨x, rfl⟩
     have hmem : u.app V x ∈ (Subfunctor.range u).obj V := ⟨x, rfl⟩
     rw [hbc] at hmem
-    exact ⟨hmem, (u.app V x).property⟩
+    exact ⟨hmem, (u.app V x).2⟩
 
 end Image
 

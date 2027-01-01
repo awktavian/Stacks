@@ -64,7 +64,7 @@ theorem isPushout_red :
   · ext c
     exact congrArg (Ideal.Quotient.mk _) (one_smul A' c)
   · ext a
-    change Ideal.Quotient.mk _ (a • (1 : C')) = Ideal.Quotient.mk _ (algebraMap A' C' a)
+    show Ideal.Quotient.mk _ (a • (1 : C')) = Ideal.Quotient.mk _ (algebraMap A' C' a)
     rw [Algebra.smul_def, mul_one]
 
 /-- The two inclusions `C' → C' ⊗[A'] C'` form the pushout of `A' → C'` along itself. -/
@@ -101,7 +101,7 @@ theorem exists_relPoints_lift (hX : Presheaf.IsSheaf (BigFppfOver.topology B S h
     {I : Ideal (ringOf B S hS T')} (hI : I ^ 2 = ⊥)
     (P : SmallAlg (ringOf B S hS T') B.cutoff) [Algebra.FormallySmooth (ringOf B S hS T') P.obj]
     [Algebra.FiniteType (ringOf B S hS T') P.obj] (p : (relPoints T' π).obj P)
-    (hp : Space.FormallyEtale (yonedaEquiv.symm p.val))
+    (hp : Space.FormallyEtale (yonedaEquiv.symm p.1))
     (x : (relPoints T' π).obj (red I (baseAlg hA)))
     (ubar : P.obj →ₐ[ringOf B S hS T'] (red I (nerve (A' := ringOf B S hS T')
       B.aleph0_lt_cutoff C' hC 0)).obj)
@@ -233,9 +233,9 @@ theorem specOverMap_sectionsMap {V₁ V₂ : BigFppfOver B S hS}
 theorem isIso_specOverToBase_baseAlg (hA : Cardinal.mk (ringOf B S hS T') < B.cutoff) :
     IsIso (specOverToBase (T' := T') (baseAlg hA)) := by
   have : IsIso ((BigFppfOver.toScheme B S hS).map (specOverToBase (T' := T') (baseAlg hA))) := by
-    change IsIso (Spec.map (CommRingCat.ofHom (algebraMap (ringOf B S hS T') _)) ≫ _)
+    show IsIso (Spec.map (CommRingCat.ofHom (algebraMap (ringOf B S hS T') _)) ≫ _)
     rw [Algebra.algebraMap_self]
-    change IsIso (Spec.map (𝟙 _) ≫ _)
+    show IsIso (Spec.map (𝟙 _) ≫ _)
     rw [Spec.map_id, Category.id_comp]
     infer_instance
   exact isIso_of_reflects_iso _ (BigFppfOver.toScheme B S hS)

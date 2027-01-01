@@ -68,18 +68,18 @@ variable (V : BigFppfOver B S hS) (I : ((BigFppfOver.toScheme B S hS).obj V).Ide
 `c : V ⟶ X` from the space of `V` along which `Z` pulls back to the closed subspace cut out by
 `I`, the kernel of the base change of `Z` along `c` is `I`. -/
 theorem ker_rep_snd_of_preimage_eq_closedSubspaceOfIdeal {X : AlgebraicSpaces B S hS}
-    (Z : ClosedSubspaces B S hS X.obj) (c : yoneda.obj V ⟶ X.obj)
-    (hZ : Z.val.preimage c = (closedSubspaceOfIdeal V I).val) :
-    ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd c)).ker = I := by
-  have hr : Subfunctor.range (yoneda.map (Z.property.2.rep.snd c)) =
+    (Z : ClosedSubspaces B S hS X.1) (c : yoneda.obj V ⟶ X.1)
+    (hZ : Z.1.preimage c = (closedSubspaceOfIdeal V I).1) :
+    ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd c)).ker = I := by
+  have hr : Subfunctor.range (yoneda.map (Z.2.2.rep.snd c)) =
       Subfunctor.range (yoneda.map (closedSubschemeOverι B S hS V I)) :=
-    (range_yoneda_snd_eq_preimage B S hS c Z.property.2.rep).trans hZ
+    (range_yoneda_snd_eq_preimage B S hS c Z.2.2.rep).trans hZ
   have hq : ((BigFppfOver.toScheme B S hS).map (closedSubschemeOverι B S hS V I)).ker = I := by
     rw [toScheme_map_closedSubschemeOverι]
     exact Scheme.IdealSheafData.ker_subschemeι I
   have : AlgebraicGeometry.IsClosedImmersion
-      ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd c)) :=
-    Z.property.2.property_snd _
+      ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd c)) :=
+    Z.2.2.property_snd _
   rw [← hq]
   exact le_antisymm (ker_le_of_range_yoneda_map_le _ _ hr.ge)
     (ker_le_of_range_yoneda_map_le _ _ hr.le)
@@ -102,12 +102,12 @@ ideal is `I`. -/
 theorem exists_iso_yoneda_blowUpObj_of_isBlowupAlong (hI : FinitePresentation I.subschemeι)
     {W' : AlgebraicSpaces B S hS} {b : W' ⟶ schemeSpace V}
     (hb : IsBlowupAlong B S hS (closedSubspaceOfIdeal V I) b) :
-    ∃ e : yoneda.obj (blowUpObj V I) ≅ W'.obj,
+    ∃ e : yoneda.obj (blowUpObj V I) ≅ W'.1,
       e.hom ≫ b.hom = yoneda.map (blowUpObjHom V I) := by
   let : HasSheafify (BigFppfOver.topology B S hS) (Type u) :=
     AlgebraicGeometry.hasSheafify_bigFppfOver B S hS
   have hZ'fp : IsFinitePresentation B S hS
-      (preimageClosedSubspace (𝟙 (schemeSpace V)) (closedSubspaceOfIdeal V I)).val.ι :=
+      (preimageClosedSubspace (𝟙 (schemeSpace V)) (closedSubspaceOfIdeal V I)).1.ι :=
     isFinitePresentation_closedSubspaceOfIdeal V I hI
   have hcU := contains_reesChartSituation_centreIdeal _ hZ'fp (selfPresentation B S hS V)
   have hcR := contains_reesRelationSituation_centreIdeal _ hZ'fp (selfPresentation B S hS V)
@@ -123,14 +123,14 @@ theorem exists_iso_yoneda_blowUpObj_of_isBlowupAlong (hI : FinitePresentation I.
       (presentationChart (selfPresentation B S hS V))
     have h2 := ker_rep_snd_of_preimage_eq_closedSubspaceOfIdeal V I
       (preimageClosedSubspace (𝟙 (schemeSpace V)) (closedSubspaceOfIdeal V I))
-      (presentationChart (selfPresentation B S hS V)).obj.hom rfl
+      (presentationChart (selfPresentation B S hS V)).1.hom rfl
     exact h1.symm.trans h2
   obtain ⟨κ₁, hκ₁⟩ := exists_blowUp_iso_of_eq V I hJ
   let κ := Stacks.Blowup.reesSituationBlowUpIso _ ≪≫ κ₁
   have hκ : κ.hom ≫ AlgebraicGeometry.blowUpToBase I = (BigFppfOver.toScheme B S hS).map
       (reesProjChartHom _ (isCartesianOnAffineCharts_centreIdeal _)
         (selfPresentation B S hS V) hcU) := by
-    change ((Stacks.Blowup.reesSituationBlowUpIso _).hom ≫ κ₁.hom) ≫ _ = _
+    show ((Stacks.Blowup.reesSituationBlowUpIso _).hom ≫ κ₁.hom) ≫ _ = _
     rw [Category.assoc, hκ₁, Stacks.Blowup.reesSituationBlowUpIso_hom_blowUpToBase]
     rfl
   have hw := congrArg B.inclusion.map (Over.w (reesProjChartHom _
@@ -141,7 +141,7 @@ theorem exists_iso_yoneda_blowUpObj_of_isBlowupAlong (hI : FinitePresentation I.
     Over.isoMk (ObjectProperty.isoMk _ κ) (by
       apply B.inclusion.map_injective
       rw [Functor.map_comp]
-      change κ.hom ≫ AlgebraicGeometry.blowUpToBase I ≫ B.inclusion.map V.hom = _
+      show κ.hom ≫ AlgebraicGeometry.blowUpToBase I ≫ B.inclusion.map V.hom = _
       rw [← Category.assoc, hκ]
       exact hw)
   have hκs : κs.hom ≫ blowUpObjHom V I = reesProjChartHom _
@@ -155,7 +155,7 @@ theorem exists_iso_yoneda_blowUpObj_of_isBlowupAlong (hI : FinitePresentation I.
   have h1 : e.inv.hom ≫ b.hom = yoneda.map (reesProjChartHom _
       (isCartesianOnAffineCharts_centreIdeal _) (selfPresentation B S hS V) hcU) :=
     congrArg (fun k => k.hom) h1'
-  change yoneda.map κs.inv ≫ (e.inv.hom ≫ b.hom) = _
+  show yoneda.map κs.inv ≫ (e.inv.hom ≫ b.hom) = _
   refine (congrArg (yoneda.map κs.inv ≫ ·) h1).trans ?_
   have h2 : κs.inv ≫ reesProjChartHom _ (isCartesianOnAffineCharts_centreIdeal _)
       (selfPresentation B S hS V) hcU = blowUpObjHom V I := by

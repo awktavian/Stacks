@@ -65,7 +65,8 @@ theorem exists_surjective_eval₂Hom_of_surjective_globalSectionsTensorLift {P U
     rw [eq_top_iff]
     rintro y -
     obtain ⟨t, rfl⟩ := hsurj y
-    induction t using TensorProduct.inductionOn with
+    induction t using TensorProduct.induction_on with
+    | zero => simp
     | tmul a b =>
       rw [globalSectionsTensorLift_tmul]
       exact mul_mem (Algebra.subset_adjoin ⟨a, rfl⟩) (Subalgebra.algebraMap_mem _ b)
@@ -85,16 +86,16 @@ theorem exists_surjective_eval₂Hom_of_surjective_globalSectionsTensorLift {P U
     exact fun y hy ↦ Algebra.adjoin_mono (Finset.coe_subset.2 (Finset.subset_biUnion_of_mem w hy))
       (hmem y)
   let c : ULift.{u} (Fin T.card) → Γ(U, ⊤) := fun k ↦
-    (hTr _ (T.equivFin.symm k.down).property).choose
+    (hTr _ (T.equivFin.symm k.down).2).choose
   have hc : ∀ k, p.appTop (c k) = T.equivFin.symm k.down := fun k ↦
-    (hTr _ (T.equivFin.symm k.down).property).choose_spec
+    (hTr _ (T.equivFin.symm k.down).2).choose_spec
   refine ⟨T.card, c, fun y ↦ ?_⟩
   have hrange : Set.range (fun k ↦ p.appTop (c k)) = (T : Set Γ(P, ⊤)) := by
     ext x
     simp only [hc, Set.mem_range, Finset.mem_coe]
     refine ⟨?_, fun hx ↦ ⟨⟨T.equivFin ⟨x, hx⟩⟩, by simp⟩⟩
     rintro ⟨k, rfl⟩
-    exact (T.equivFin.symm k.down).property
+    exact (T.equivFin.symm k.down).2
   have hy : y ∈ Algebra.adjoin Γ(V, ⊤) (Set.range fun k ↦ p.appTop (c k)) := by
     rw [hrange, hadj]
     exact Algebra.mem_top
@@ -182,7 +183,7 @@ theorem exists_isImmersion_isProper_of_isEtale_of_isAffine
   have hrμ : r ≫ μ = pV ≫ cV := by
     apply (BigFppfOver.toScheme B S hS).map_injective
     rw [Functor.map_comp, Functor.map_comp]
-    change AffineSpace.homOfVector _ _ ≫ AffineSpace.map (ULift.{u} (Fin m)) Dhom =
+    show AffineSpace.homOfVector _ _ ≫ AffineSpace.map (ULift.{u} (Fin m)) Dhom =
       (BigFppfOver.toScheme B S hS).map pV ≫ AffineSpace.homOfVector _ c
     rw [hcomp, AffineSpace.comp_homOfVector, BigFppfOver.toScheme_map_comp_structureHom,
       BigFppfOver.toScheme_map_comp_structureHom]

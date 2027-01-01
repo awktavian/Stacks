@@ -72,7 +72,7 @@ def hilb (d : ℕ) : Over S :=
 
 /-- The inclusion of a piece. -/
 def ιH (d : ℕ) (τ : Option (Fin (d + 1))) : component W z d τ ⟶ hilb W z d :=
-  Over.homMk (Sigma.ι (fun τ ↦ (component W z d τ).left) τ) (Sigma.ι_comp_desc _ _)
+  Over.homMk (Sigma.ι (fun τ ↦ (component W z d τ).left) τ) (Sigma.ι_desc _ _)
 
 /-- The inclusion of a piece into the Hilbert scheme is an open immersion. -/
 instance (d : ℕ) (τ : Option (Fin (d + 1))) : IsOpenImmersion (ιH W z d τ).left :=
@@ -82,7 +82,7 @@ instance (d : ℕ) (τ : Option (Fin (d + 1))) : IsOpenImmersion (ιH W z d τ).
 theorem component_none_hom_mem (d : ℕ) (x : (component W z d none).left) :
     (component W z d none).hom x ∈ W := by
   change (W.ι ((𝔸(ULift.{u} (Fin d); W.toScheme) ↘ W.toScheme) x)) ∈ W
-  exact ((𝔸(ULift.{u} (Fin d); W.toScheme) ↘ W.toScheme) x).property
+  exact ((𝔸(ULift.{u} (Fin d); W.toScheme) ↘ W.toScheme) x).2
 
 /-- The pieces over `Z` lie outside `W`. -/
 theorem component_some_hom_not_mem (hzW : ∀ x, z x ∉ W) (d : ℕ) (a : Fin (d + 1))
@@ -319,7 +319,7 @@ instance (d : ℕ) (a : Fin (d + 1)) : IsAffine (component W z d (some a)).left 
 omit hzW in
 /-- For `a ≤ d`, `a + (d - a) = d`. -/
 theorem a_add_sub (d : ℕ) (a : Fin (d + 1)) : (a : ℕ) + (d - a) = d :=
-  Nat.add_sub_cancel' (Nat.lt_succ_iff.mp a.isLt)
+  Nat.add_sub_cancel' (Nat.lt_succ_iff.mp a.2)
 
 /-- The universal family over the `a`-th piece over `Z`: the zero scheme of the first universal
 monic polynomial in the first chart together with the zero scheme of the second one in the second
@@ -501,13 +501,13 @@ theorem hom_locally_eq {T : Over S} {d : ℕ} (g g' : T ⟶ hilb W z d)
     g'.left ⁻¹ᵁ (ιH W z d τ').left.opensRange
   have htO : t ∈ O := ⟨⟨y, hy⟩, ⟨y', hy'⟩⟩
   obtain ⟨_, ⟨V, hVaff, rfl⟩, htV, hVO⟩ :=
-    T.left.isBasis_affineOpens.exists_subset_of_mem_open htO O.is_open'
+    T.left.isBasis_affineOpens.exists_subset_of_mem_open htO O.2
   have : IsAffine (Over.restrict T V).left := hVaff
   refine ⟨V, htV, ?_⟩
   obtain ⟨h, hh⟩ := exists_lift_ιH W z (Over.restrictι T V ≫ g) τ
-    (Set.range_subset_iff.mpr fun v ↦ (hVO v.property).1)
+    (Set.range_subset_iff.mpr fun v ↦ (hVO v.2).1)
   obtain ⟨h', hh'⟩ := exists_lift_ιH W z (Over.restrictι T V ≫ g') τ'
-    (Set.range_subset_iff.mpr fun v ↦ (hVO v.property).2)
+    (Set.range_subset_iff.mpr fun v ↦ (hVO v.2).2)
   have hb : baseChange (doubledLine W) h (familyComponent W z hzW d τ) =
       baseChange (doubledLine W) h' (familyComponent W z hzW d τ') := by
     rw [← baseChange_comp_ιH, ← baseChange_comp_ιH, hh, hh', baseChange_comp, baseChange_comp,
@@ -526,7 +526,7 @@ theorem exists_classifying_of_mem {T : Over S} {d : ℕ} (D : HilbertFamily (dou
         baseChange (doubledLine W) i D := by
   obtain ⟨V, hVaff, htV, hVO⟩ := exists_isAffineOpen_mem_le T.left (T.hom ⁻¹ᵁ W) t ht
   have : IsAffine (Over.restrict T V).left := hVaff
-  have hV : ∀ v, (Over.restrict T V).hom v ∈ W := fun v ↦ hVO v.property
+  have hV : ∀ v, (Over.restrict T V).hom v ∈ W := fun v ↦ hVO v.2
   obtain ⟨c, hc, -⟩ := existsUnique_eq_monicFamily (Over.restrict T V)
     (familyToLine W hV (baseChange (doubledLine W) (Over.restrictι T V) D))
   refine ⟨Over.restrict T V, Over.restrictι T V, inferInstanceAs (IsOpenImmersion V.ι),
@@ -551,7 +551,7 @@ theorem exists_classifying_of_not_mem {T : Over S} {d : ℕ}
       ∃ g : V ⟶ hilb W z d, baseChange (doubledLine W) g (universalFamily W z hzW d) =
         baseChange (doubledLine W) i D := by
   set O' := Over.restrict T O
-  have hO' : ∀ v, O'.hom v ∉ W := fun v ↦ hO v.val v.property
+  have hO' : ∀ v, O'.hom v ∉ W := fun v ↦ hO v.1 v.2
   set DO := baseChange (doubledLine W) (Over.restrictι T O) D
   have hfin := fun b ↦ finite_flat_lfp_of_isFiniteLocallyFreeOfRank hO' DO.ideal
     DO.isFiniteLocallyFreeOfRank b
@@ -588,7 +588,7 @@ theorem exists_classifying_of_not_mem {T : Over S} {d : ℕ}
       MorphismProperty.of_isPullback sq inferInstance
     refine (isFiniteLocallyFreeOfRank_iff_forall_finrank_eq _ r).mpr fun v ↦ ?_
     rw [Scheme.Hom.finrank_of_isPullback _ _ _ _ sq]
-    exact hr _ v.property
+    exact hr _ v.2
   have h₁ := hrank true r₁ fun x hx ↦ (hVN hx).1
   have h₂ := hrank false r₂ fun x hx ↦ (hVN hx).2
   have hsum : r₁ + r₂ = d := eq_of_isFiniteLocallyFreeOfRank _
@@ -639,7 +639,7 @@ theorem not_smooth_hilb [Nonempty Z]
   obtain ⟨z₀⟩ := ‹Nonempty Z›
   obtain ⟨x, -⟩ := (𝔸(ULift.{u} (Fin (0 : Fin (d + 1)) ⊕ Fin (d - 0)); Z) ↘ Z).surjective z₀
   let U : (hilb W z d).left.Opens := (ιH W z d τ).left.opensRange
-  let V : S.Opens := ⟨(hilb W z d).hom '' U, (hilb W z d).hom.isOpenMap _ U.is_open'⟩
+  let V : S.Opens := ⟨(hilb W z d).hom '' U, (hilb W z d).hom.isOpenMap _ U.2⟩
   obtain ⟨y, ⟨_, ⟨x', rfl⟩, rfl⟩, hyW⟩ :=
     hdense V _ ⟨(ιH W z d τ).left x, ⟨x, rfl⟩, rfl⟩
   rw [hom_left_apply] at hyW

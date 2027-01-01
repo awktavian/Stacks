@@ -219,6 +219,12 @@ universe u v w w'
 
 namespace AlgebraicGeometry.ProEtale
 
+/-- Presheaves of abelian groups on the small pro-étale site admit sheafification: the site is
+essentially small. -/
+instance hasSheafify_proetale_addCommGrpCat (X : Scheme.{u}) :
+    HasSheafify (Scheme.ProEt.topology X) AddCommGrpCat.{max (u + 1) v} :=
+  hasSheafify_proetale.{u, v} X
+
 namespace Abelian
 
 /-- The direct image of abelian pro-étale sheaves along a morphism of schemes: restriction
@@ -236,7 +242,6 @@ left Kan extension along pro-étale base change. -/
 def proetaleInverseImage {Z X : Scheme.{u}} (i : Z ⟶ X) :
     Sheaf (Scheme.ProEt.topology X) AddCommGrpCat.{max (u + 1) v} ⥤
       Sheaf (Scheme.ProEt.topology Z) AddCommGrpCat.{max (u + 1) v} :=
-  haveI := hasSheafify_proetale.{u, v} Z
   Functor.sheafPullbackConstruction.sheafPullback (Scheme.proetaleBaseChange i)
     AddCommGrpCat.{max (u + 1) v} (Scheme.ProEt.topology X) (Scheme.ProEt.topology Z)
 
@@ -252,7 +257,6 @@ instance additive_proetaleRestriction {U X : Scheme.{u}} (j : U ⟶ X) [WeaklyEt
 /-- Inverse image is left adjoint to direct image for abelian pro-étale sheaves. -/
 def proetaleInverseImageDirectImageAdj {Z X : Scheme.{u}} (i : Z ⟶ X) :
     proetaleInverseImage.{u, v} i ⊣ proetaleDirectImage.{u, v} i :=
-  haveI := hasSheafify_proetale.{u, v} Z
   Functor.sheafPullbackConstruction.sheafAdjunctionContinuous
     (Scheme.proetaleBaseChange i) AddCommGrpCat.{max (u + 1) v}
     (Scheme.ProEt.topology X) (Scheme.ProEt.topology Z)
@@ -280,10 +284,7 @@ theorem isZero_of_forall_isZero_proetaleSections {X : Scheme.{u}}
 /-- Inverse image of abelian pro-étale sheaves is additive: it is a left adjoint, hence
 preserves binary coproducts, hence binary biproducts. -/
 instance additive_proetaleInverseImage {Z X : Scheme.{u}} (i : Z ⟶ X) :
-    (Abelian.proetaleInverseImage.{u, v} i).Additive :=
-  haveI := hasSheafify_proetale.{u, v} X
-  haveI := hasSheafify_proetale.{u, v} Z
-  by
+    (Abelian.proetaleInverseImage.{u, v} i).Additive := by
   have _ := (Abelian.proetaleInverseImageDirectImageAdj.{u, v} i).leftAdjoint_preservesColimits
   have _ : Limits.PreservesBinaryBiproducts (Abelian.proetaleInverseImage.{u, v} i) :=
     CategoryTheory.Limits.preservesBinaryBiproducts_of_preservesBinaryCoproducts _
@@ -451,8 +452,7 @@ theorem sieve_ofArrows_mem_proetaleTopology_of_isOpenImmersion {X : Scheme.{u}} 
 /-- An affine object of the small pro-étale site whose ring of global sections is
 w-contractible is a weakly contractible object of that site.
 
-This is the converse of
-`AlgebraicGeometry.Scheme.ProEt.isWContractible_globalSections_of_isWeaklyContractible`;
+This is the converse of `AlgebraicGeometry.Scheme.ProEt.isWContractible_globalSections_of_isWeaklyContractible`;
 it goes through the clopen-refinement criterion of Stacks 098H. -/
 theorem isWeaklyContractible_of_isWContractible {X : Scheme.{u}} (V : X.ProEt)
     [IsAffine V.left] (hV : ProetaleWContractible.IsWContractible.{u, u} Γ(V.left, ⊤)) :
@@ -486,7 +486,7 @@ theorem isWeaklyContractible_of_isWContractible {X : Scheme.{u}} (V : X.ProEt)
   have hmapf : ∀ i, (f i).hom.left = g i ≫ e.hom := fun i ↦ rfl
   have hqc : ∀ i, QuasiCompact (f i).hom.left := by
     intro i
-    change QuasiCompact (g i ≫ e.hom)
+    show QuasiCompact (g i ≫ e.hom)
     have hclosed : Topology.IsClosedEmbedding (g i ≫ e.hom).base :=
       ⟨(hoi i).base_open.isEmbedding, (hdecV.clopen i).1⟩
     have _ : CompactSpace ↥(Vi i) := hclosed.compactSpace
@@ -500,14 +500,14 @@ theorem isWeaklyContractible_of_isWContractible {X : Scheme.{u}} (V : X.ProEt)
   refine ⟨n, U, f, ?_, ?_, ?_⟩
   · exact hdecV
   · refine sieve_ofArrows_mem_proetaleTopology U f (fun i ↦ ?_) hqc hsurj
-    change WeaklyEtale (g i ≫ e.hom)
+    show WeaklyEtale (g i ≫ e.hom)
     have _ := hoi i
     infer_instance
   · intro i
     obtain ⟨Z, k, h, hk, hfac⟩ := href i
     have hw : h ≫ Z.hom = (U i).hom := by
-      have hkw : k.hom.left ≫ V.hom = Z.hom := by simp
-      change h ≫ Z.hom = (g i ≫ e.hom) ≫ V.hom
+      have hkw : k.hom.left ≫ V.hom = Z.hom := by simpa using k.hom.w
+      show h ≫ Z.hom = (g i ≫ e.hom) ≫ V.hom
       refine Eq.trans (congrArg (fun t ↦ h ≫ t) hkw.symm) ?_
       refine Eq.trans (Category.assoc h k.hom.left V.hom).symm ?_
       exact congrArg (fun t ↦ t ≫ V.hom) hfac.symm
@@ -561,7 +561,7 @@ theorem hasEnoughObjects_isAffine (X : Scheme.{u}) :
     fun k ↦ @Scheme.ProEt.mk X _ (V.left.affineCover.f k ≫ V.hom) (hwec k),
     fun k ↦ MorphismProperty.Over.homMk (V.left.affineCover.f k) rfl, ?_, fun k ↦ ?_⟩
   · refine sieve_ofArrows_mem_proetaleTopology_of_isOpenImmersion _ _ (fun k ↦ ?_) (fun x ↦ ?_)
-    · change IsOpenImmersion (V.left.affineCover.f k)
+    · show IsOpenImmersion (V.left.affineCover.f k)
       infer_instance
     · exact ⟨V.left.affineCover.idx x, (V.left.affineCover.covers x).choose,
         (V.left.affineCover.covers x).choose_spec⟩
@@ -589,7 +589,7 @@ theorem hasEnoughObjects_isAffine_isWeaklyContractible (X : Scheme.{u}) :
     fun _ ↦ ⟨hWaff, ?_⟩⟩
   · refine sieve_ofArrows_mem_proetaleTopology _ _ (fun _ ↦ hwe)
       (fun _ ↦ quasiCompact_of_compactSpace _) (fun x ↦ ?_)
-    obtain ⟨y, hy⟩ := hsurj.surj x
+    obtain ⟨y, hy⟩ := hsurj.1 x
     exact ⟨PUnit.unit, y, hy⟩
   · exact isWeaklyContractible_of_isWContractible W hDw
 
@@ -664,10 +664,10 @@ theorem zeroLocus_subset_range_localizationToAffine (V : Scheme.{u}) [IsAffine V
   have hpr : p ∈ Set.range (PrimeSpectrum.comap
       (algebraMap Γ(V, ⊤) (localizationRing I (1 : Γ(V, ⊤))))) := by
     rw [localization_comap_range]
-    exact ⟨p, ⟨fun _ hx ↦ hp hx, p.isPrime.one_notMem⟩, specializes_refl p⟩
+    exact ⟨p, ⟨fun _ hx ↦ hp hx, p.2.one_notMem⟩, specializes_refl p⟩
   obtain ⟨q, hq⟩ := hpr
   refine ⟨q, ?_⟩
-  change V.isoSpec.inv.base
+  show V.isoSpec.inv.base
       ((Spec.map (CommRingCat.ofHom
         (algebraMap Γ(V, ⊤) (localizationRing I (1 : Γ(V, ⊤)))))).base q) = _
   exact congrArg V.isoSpec.inv.base hq
@@ -796,7 +796,7 @@ theorem hasEnoughObjects_openPart_or_closedFibre {Z U X : Scheme.{u}} (i : Z ⟶
       · exact weaklyEtale_localizationToAffine V.left I
     · rcases b with ⟨b⟩; cases b
       · exact inferInstanceAs (QuasiCompact (pullback.fst V.hom j))
-      · change QuasiCompact (localizationToAffine V.left I)
+      · show QuasiCompact (localizationToAffine V.left I)
         exact quasiCompact_of_compactSpace _
     · by_cases hx : x ∈ Set.range (pullback.fst V.hom i).base
       · obtain ⟨y, hy⟩ :=
@@ -804,7 +804,7 @@ theorem hasEnoughObjects_openPart_or_closedFibre {Z U X : Scheme.{u}} (i : Z ⟶
         exact ⟨⟨true⟩, y, hy⟩
       · have hxo : x ∈ Set.range (pullback.fst V.hom j).base := by
           rw [Scheme.Pullback.range_fst]
-          change V.hom.base x ∈ Set.range j.base
+          show V.hom.base x ∈ Set.range j.base
           rw [hij]
           rwa [Scheme.Pullback.range_fst] at hx
         obtain ⟨y, hy⟩ := hxo
@@ -813,7 +813,7 @@ theorem hasEnoughObjects_openPart_or_closedFibre {Z U X : Scheme.{u}} (i : Z ⟶
     cases b
     · refine Or.inl ⟨@Scheme.ProEt.mk U _ (pullback.snd V.hom j) inferInstance, ⟨?_⟩⟩
       exact MorphismProperty.Over.isoMk (Iso.refl _) (by
-        change 𝟙 _ ≫ pullback.snd V.hom j ≫ j = pullback.fst V.hom j ≫ V.hom
+        show 𝟙 _ ≫ pullback.snd V.hom j ≫ j = pullback.fst V.hom j ≫ V.hom
         simpa only [Category.id_comp] using (pullback.condition (f := V.hom) (g := j)).symm)
     · exact Or.inr ⟨hWcaff,
         isWeaklyContractible_of_isWContractible Wc
@@ -916,7 +916,6 @@ theorem shortExact_map_proetaleRestriction [IsOpenImmersion j]
     (F : Sheaf (Scheme.ProEt.topology X) AddCommGrpCat.{max (u + 1) v}) :
     ((openClosedShortComplex.{u, v} i j hij F).map
       (Abelian.proetaleRestriction.{u, v} j)).ShortExact :=
-  haveI := hasSheafify_proetale.{u, v} U
   (ShortComplex.Splitting.ofIsIsoOfIsZero _
     (isIso_proetaleRestriction_map_counit j F)
     (isZero_proetaleRestriction_proetaleDirectImage i j hij _)).shortExact
@@ -934,7 +933,6 @@ theorem shortExact_map_proetaleInverseImage
     (F : Sheaf (Scheme.ProEt.topology X) AddCommGrpCat.{max (u + 1) v}) :
     ((openClosedShortComplex.{u, v} i j hij F).map
       (Abelian.proetaleInverseImage.{u, v} i)).ShortExact :=
-  haveI := hasSheafify_proetale.{u, v} Z
   (ShortComplex.Splitting.ofIsZeroOfIsIso _
     (isZero_proetaleInverseImage_extensionByZero i j hij _)
     (isIso_proetaleInverseImage_map_unit i hi F)).shortExact
@@ -995,9 +993,7 @@ theorem shortExact_openClosedShortComplex_of_isIso_unit_app [IsClosedImmersion i
         IsIso (((Abelian.proetaleInverseImageDirectImageAdj.{u, v} i).unit.app F).hom.app
           (op V)))
     (F : Sheaf (Scheme.ProEt.topology X) AddCommGrpCat.{max (u + 1) v}) :
-    (openClosedShortComplex.{u, v} i j hij F).ShortExact :=
-  haveI := hasSheafify_proetale.{u, v} X
-  by
+    (openClosedShortComplex.{u, v} i j hij F).ShortExact := by
   refine shortExact_of_hasEnoughObjects
     (hasEnoughObjects_openPart_or_closedFibre i j hij) _ ?_
   rintro V (⟨W, ⟨e⟩⟩ | ⟨hVaff, hVw, hspec⟩)
@@ -1049,10 +1045,7 @@ theorem shortExact_map_proetaleInverseImage_of_isIso_unit_app [IsClosedImmersion
           (op V)))
     (F : Sheaf (Scheme.ProEt.topology X) AddCommGrpCat.{max (u + 1) v}) :
     ((openClosedShortComplex.{u, v} i j hij F).map
-      (Abelian.proetaleInverseImage.{u, v} i)).ShortExact :=
-  haveI := hasSheafify_proetale.{u, v} X
-  haveI := hasSheafify_proetale.{u, v} Z
-  by
+      (Abelian.proetaleInverseImage.{u, v} i)).ShortExact := by
   have _ := (Abelian.proetaleInverseImageDirectImageAdj.{u, v} i).leftAdjoint_preservesColimits
   have hS := shortExact_openClosedShortComplex_of_isIso_unit_app.{u, v} i j hij hunit F
   have h₁ : IsZero ((Abelian.proetaleInverseImage.{u, v} i).obj

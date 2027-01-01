@@ -68,22 +68,22 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (W : Algebra
 
 /-- The affine étale charts of `W` on which `ℰ` is free on a finite type. -/
 abbrev TrivializingAffineChart : Type (u + 1) :=
-  {V : SmallEtale B S hS W.obj // IsAffine (chartScheme V) ∧ ∃ (ι : Type u) (_ : Finite ι),
+  {V : SmallEtale B S hS W.1 // IsAffine (chartScheme V) ∧ ∃ (ι : Type u) (_ : Finite ι),
     Nonempty (F.over V ≅ SheafOfModules.free (R := (structureRingSheaf B S hS W).over V) ι)}
 
 /-- **The affine charts trivializing `ℰ` form an étale covering of `W`.** -/
 theorem isEtaleCovering_trivializingAffineCharts :
-    IsEtaleCovering B S hS (fun V : TrivializingAffineChart B S hS W F => yoneda.obj V.val.obj.left)
-      (fun V => V.val.obj.hom) where
-  target_isAlgebraicSpace := W.property
+    IsEtaleCovering B S hS (fun V : TrivializingAffineChart B S hS W F => yoneda.obj V.1.obj.left)
+      (fun V => V.1.obj.hom) where
+  target_isAlgebraicSpace := W.2
   source_isAlgebraicSpace V := isAlgebraicSpace_yoneda B S hS _
-  etale V := isEtale_of_presheaf_etale B S hS V.val.property
+  etale V := isEtale_of_presheaf_etale B S hS V.1.property
   jointly_surjective := by
     refine Set.eq_univ_of_forall fun x => ?_
     obtain ⟨V, ι, hι, e, z, hV, rfl⟩ := exists_trivializing_affine_chart B S hS W F x
     exact Set.mem_iUnion.2 ⟨⟨V, hV, ι, hι, ⟨e⟩⟩,
-      (pointsEquivScheme B S hS ((SmallEtale.toOver B S hS W.obj).obj V)).symm z,
-      (chartSchemeToPoints_eq_pointsMap_pointsEquivScheme_symm B S hS W.obj V z).symm⟩
+      (pointsEquivScheme B S hS ((SmallEtale.toOver B S hS W.1).obj V)).symm z,
+      (chartSchemeToPoints_eq_pointsMap_pointsEquivScheme_symm B S hS W.1 V z).symm⟩
 
 /-- **A property of the projections of affine spaces holds for the projection of a vector
 bundle**, when it is étale local on the source and target and its chart form is local on the
@@ -100,13 +100,13 @@ theorem holdsOnEveryEtaleChart_vectorBundleProjection (P : MorphismProperty Sche
   let Q : MorphismProperty (AlgebraicSpaces B S hS) :=
     fun ⦃X Y⦄ (f : X ⟶ Y) => HoldsOnEveryEtaleChart B S hS P f.hom
   let Yi : TrivializingAffineChart B S hS W F → AlgebraicSpaces B S hS :=
-    fun V => ⟨yoneda.obj V.val.obj.left, isAlgebraicSpace_yoneda B S hS _⟩
-  let g : ∀ V, Yi V ⟶ W := fun V => ObjectProperty.homMk V.val.obj.hom
+    fun V => ⟨yoneda.obj V.1.obj.left, isAlgebraicSpace_yoneda B S hS _⟩
+  let g : ∀ V, Yi V ⟶ W := fun V => ObjectProperty.homMk V.1.obj.hom
   have hR : Presieve.ofArrows Yi g ∈ (Topology.precoverage.{u, u + 1} .fpqc B S hS).coverings W :=
-    ⟨_, Yi, g, rfl, W.property, fun V => (Yi V).property,
+    ⟨_, Yi, g, rfl, W.2, fun V => (Yi V).2,
       isFpqcCovering_of_isEtaleCovering B S hS _ _
         (isEtaleCovering_trivializingAffineCharts B S hS W F)⟩
-  change Q (vectorBundleProjection B S hS W F)
+  show Q (vectorBundleProjection B S hS W F)
   refine MorphismProperty.IsLocalAtTarget.of_forall_pullbackSnd (P := Q) hR ?_
   intro U k _ hk
   obtain ⟨V⟩ := hk
@@ -115,7 +115,7 @@ theorem holdsOnEveryEtaleChart_vectorBundleProjection (P : MorphismProperty Sche
   have hsq := AlgebraicSpaces.isPullback_hom B S hS
     (IsPullback.of_hasPullback (vectorBundleProjection B S hS W F) (g ⟨V, hV, ι, hι, ⟨e⟩⟩))
   have sq := isPullback_vectorBundleChart B S hS W F V
-  change HoldsOnEveryEtaleChart B S hS P
+  show HoldsOnEveryEtaleChart B S hS P
     (pullback.snd (vectorBundleProjection B S hS W F) (g ⟨V, hV, ι, hι, ⟨e⟩⟩)).hom
   rw [← hsq.isoIsPullback_hom_snd _ _ sq]
   have _ := holdsOnEveryEtaleChart_respectsIso_presheaf B S hS P
@@ -153,7 +153,7 @@ theorem hasRelativeDimension_vectorBundleProjection (r : ℕ)
   rw [chartSchemeToPoints_eq_pointsMap_pointsEquivScheme_symm] at hz
   obtain ⟨w, -, rfl⟩ := exists_point_of_isPullback_presheaf B S hS sq _ x hz
   refine (hasRelativeDimensionAt_iff_of_isPullback' B S hS r sq
-    (vectorBundle B S hS W F).obj.left.property W.property (isAlgebraicSpace_yoneda B S hS _)
+    (vectorBundle B S hS W F).obj.left.2 W.2 (isAlgebraicSpace_yoneda B S hS _)
     (isLocallyOfFiniteType_vectorBundleProjection B S hS W F) w).1 ?_
   -- the relative dimension of the chart morphism `𝐀^r_V ⟶ V`
   let T := BigFppfOver.toScheme B S hS
@@ -181,15 +181,15 @@ both properties are stable under composition. -/
 theorem isGood_vectorBundle (D : BaseSpaceDimensionSituation.{u})
     (W : AlgebraicSpaces D.site D.base D.base_mem)
     (F : SheafOfModules.{u} (structureRingSheaf D.site D.base D.base_mem W))
-    [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree F] (sW : W.obj ⟶ D.space)
+    [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree F] (sW : W.1 ⟶ D.space)
     (hW : D.IsGood sW) :
     D.IsGood ((vectorBundleProjection D.site D.base D.base_mem W F).hom ≫ sW) := by
-  have hE := (vectorBundle D.site D.base D.base_mem W F).obj.left.property
+  have hE := (vectorBundle D.site D.base D.base_mem W F).obj.left.2
   refine ⟨hE, ?_, ?_⟩
-  · exact isQuasiSeparated_comp D.site D.base D.base_mem hE W.property _ sW
-      (isQuasiSeparated_of_isAffineHom D.site D.base D.base_mem _ hE W.property
+  · exact isQuasiSeparated_comp D.site D.base D.base_mem hE W.2 _ sW
+      (isQuasiSeparated_of_isAffineHom D.site D.base D.base_mem _ hE W.2
         (isAffineHom_vectorBundleProjection D.site D.base D.base_mem W F)) hW.2.1
-  · exact isLocallyOfFiniteType_comp D.site D.base D.base_mem hE W.property D.isAlgebraicSpace _ sW
+  · exact isLocallyOfFiniteType_comp D.site D.base D.base_mem hE W.2 D.isAlgebraicSpace _ sW
       (isLocallyOfFiniteType_vectorBundleProjection D.site D.base D.base_mem W F) hW.2.2
 
 end AlgebraicGeometry.Space

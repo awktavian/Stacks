@@ -194,7 +194,6 @@ theorem surjective_globalFunctionsMap_of_isClosedImmersion
   have : AlgebraicGeometry.IsClosedImmersion
       ((BigFppfOver.toScheme B S hS).map (hp.rep.snd e.inv)) := hp.property_snd e.inv
   have : IsIso (hp.rep.fst e.inv) := hsq.isIso_fst_of_isIso
-  have : Epi (hp.rep.fst e.inv) := IsIso.epi_of_iso _
   have hsurj : Function.Surjective
       ((BigFppfOver.toScheme B S hS).map (hp.rep.snd e.inv)).appTop :=
     (AlgebraicGeometry.IsClosedImmersion.isAffine_surjective_of_isAffine
@@ -230,7 +229,7 @@ theorem surjective_globalFunctionsMap_of_isClosedImmersion
 
 /-! ### The cartesian projection of a thickening -/
 
-variable {X : AlgebraicSpaces B S hS} {G : Subfunctor X.obj}
+variable {X : AlgebraicSpaces B S hS} {G : Subfunctor X.1}
 
 /-- **The cartesian projection from the base change along the inclusion of a thickening is a
 closed immersion.** The inclusion of a thickening `G ⊂ X` is a closed immersion by the
@@ -290,11 +289,10 @@ theorem isAffineSpace_of_isThickening_of_isAffineSpace_baseChange
       (isClosedImmersion_spacesBaseChange_projection_of_isThickening B S hS hG U))
     hU h07VR h07SQ hFinitePresentation
 
-/-- **Stacks 05ZQ, granted the hypotheses of Stacks 07VS.** Let `G ⊂ X` be a thickening of
-algebraic spaces over `S` and let `U` be an object of the spaces-étale site of `X` whose base
-change `G ×_X U` along the inclusion is affine. Then restriction of global regular functions
-along the cartesian projection `G ×_X U ⟶ U`, that is `Γ(U, 𝒪_U) → Γ(G ×_X U, 𝒪_{G ×_X U})`, is
-surjective.
+/-- **Stacks 05ZQ.** Let `G ⊂ X` be a thickening of algebraic spaces over `S` and let `U` be an
+object of the spaces-étale site of `X` whose base change `G ×_X U` along the inclusion is
+affine. Then restriction of global regular functions along the cartesian projection
+`G ×_X U ⟶ U`, that is `Γ(U, 𝒪_U) → Γ(G ×_X U, 𝒪_{G ×_X U})`, is surjective.
 
 The ambient object `U` is affine by
 `AlgebraicGeometry.Space.isAffineSpace_of_isThickening_of_isAffineSpace_baseChange`, which is

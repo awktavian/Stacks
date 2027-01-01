@@ -370,7 +370,9 @@ theorem isIso_restrictAdjunction_unit_of_iso {Z : Scheme.{u}} (V : Z.Opens) {F :
     have hu : (Scheme.Modules.restrictAdjunction V.ι).unit.app
         ((Scheme.Modules.pushforward V.ι).obj Q) = inv ((Scheme.Modules.pushforward V.ι).map
           ((Scheme.Modules.restrictAdjunction V.ι).counit.app Q)) := by
-      exact IsIso.eq_inv_of_inv_hom_id h
+      rw [← cancel_mono ((Scheme.Modules.pushforward V.ι).map
+        ((Scheme.Modules.restrictAdjunction V.ι).counit.app Q)), h, IsIso.inv_hom_id]
+      rfl
     rw [hu]
     infer_instance
   have hn := (Scheme.Modules.restrictAdjunction V.ι).unit.naturality e.hom
@@ -504,8 +506,8 @@ theorem eq_of_trace_smul_eq [IsAffineHom g] (hU : IsAffineOpen U)
   have key := trace_app_smul_structureUnit g U
   have hunitP := isIso_unit_zeroTwisted_unitTarget g U
   have hunitE := isIso_unit_homology_unitTarget U
-  have : (zeroTwisted g E).IsQuasicoherent := ((twisted g).obj E).property 0
-  have : ((homologyFunctor X.Modules 0).obj E.obj).IsQuasicoherent := E.property 0
+  have : (zeroTwisted g E).IsQuasicoherent := ((twisted g).obj E).2 0
+  have : ((homologyFunctor X.Modules 0).obj E.obj).IsQuasicoherent := E.2 0
   obtain ⟨φ₁, hφ₁⟩ := Stacks.AlgebraicGeometry.exists_hom_app_affineOpen_of_isIso_unit (g ⁻¹ᵁ U)
     hV hunitP (N := SheafOfModules.unit Y.ringCatSheaf)
     (LinearMap.toSpanSingleton Γ(Y, g ⁻¹ᵁ U) _ (hη.app (g ⁻¹ᵁ U) m))
@@ -562,7 +564,7 @@ theorem exists_trace_smul_eq [IsAffineHom g] (hU : IsAffineOpen U)
   let κ := (homologyFunctor X.Modules 0).map (structureUnit U).hom
   have key := trace_app_smul_structureUnit g U
   have hunitE := isIso_unit_homology_unitTarget U
-  have : ((homologyFunctor X.Modules 0).obj E.obj).IsQuasicoherent := E.property 0
+  have : ((homologyFunctor X.Modules 0).obj E.obj).IsQuasicoherent := E.2 0
   obtain ⟨φ, hφ⟩ := Stacks.AlgebraicGeometry.exists_hom_app_affineOpen_of_isIso_unit U hU hunitE
     ((appLinear κ U).comp l)
   obtain ⟨ψ, hψ⟩ := (bijective_dualityMap (g := g) E (SheafOfModules.unit Y.ringCatSheaf)).2 φ

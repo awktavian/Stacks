@@ -122,10 +122,6 @@ universe, so [Stacks, Tag 03Q5] applies to it.
 * [Stacks Project, Tag 058G](https://stacks.math.columbia.edu/tag/058G)
 -/
 
-attribute [local instance high]
-  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
-  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite Submodule TensorProduct
@@ -143,8 +139,8 @@ noncomputable def tensorConstLeft (A : Type w) [AddCommGroup A] :
   obj M := AddCommGrpCat.of (A ⊗[ℤ] M)
   map {M N} f := AddCommGrpCat.ofHom
     (LinearMap.lTensor A (AddMonoidHom.toIntLinearMap f.hom)).toAddMonoidHom
-  map_id M := by ext x; induction x using TensorProduct.inductionOn <;> simp_all
-  map_comp f g := by ext x; induction x using TensorProduct.inductionOn <;> simp_all
+  map_id M := by ext x; induction x using TensorProduct.induction_on <;> simp_all
+  map_comp f g := by ext x; induction x using TensorProduct.induction_on <;> simp_all
 
 /-- The right adjoint of `tensorConstLeft A`: the functor `T ↦ Hom_ℤ(A, T)`. -/
 noncomputable def homConstLeft (A : Type w) [AddCommGroup A] :
@@ -253,27 +249,27 @@ theorem intHom_apply {M : AddCommGrpCat.{w}} (m : M) (k : intObj.{w}) :
 theorem intHom_add {M : AddCommGrpCat.{w}} (m m' : M) :
     intHom (m + m') = intHom m + intHom m' := by
   ext k
-  change k.down • (m + m') = k.down • m + k.down • m'
+  show k.down • (m + m') = k.down • m + k.down • m'
   exact smul_add _ _ _
 
 theorem intHom_zsmul {M : AddCommGrpCat.{w}} (c : ℤ) (m : M) :
     intHom (c • m) = c • intHom m := by
   ext k
-  change k.down • (c • m) = c • (k.down • m)
+  show k.down • (c • m) = c • (k.down • m)
   exact smul_comm _ _ _
 
 theorem intHom_comp {M N : AddCommGrpCat.{w}} (m : M) (φ : M ⟶ N) :
     intHom (φ.hom m) = intHom m ≫ φ := by
   ext k
-  change k.down • (φ.hom m) = φ.hom (k.down • m)
+  show k.down • (φ.hom m) = φ.hom (k.down • m)
   exact (map_zsmul φ.hom _ _).symm
 
 theorem intHom_eq_zsmul_id (k : ℤ) :
     intHom (M := intObj.{w}) (ULift.up k) = k • CategoryStruct.id intObj.{w} := by
   refine AddCommGrpCat.hom_ext (AddMonoidHom.ext fun j => ?_)
-  change j.down • (ULift.up k : ULift.{w} ℤ) = k • j
+  show j.down • (ULift.up k : ULift.{w} ℤ) = k • j
   refine ULift.down_injective ?_
-  change j.down * k = k * j.down
+  show j.down * k = k * j.down
   exact mul_comm _ _
 
 /-! ### The canonical comparison for an additive endofunctor -/
@@ -377,28 +373,28 @@ abbrev FGSub (M : AddCommGrpCat.{w}) := {N : Submodule ℤ (M : Type w) // N.FG}
 /-- The diagram of finitely generated subgroups of `M`, with the inclusions as transition
 maps. -/
 noncomputable def fgDiagram (M : AddCommGrpCat.{w}) : FGSub M ⥤ AddCommGrpCat.{w} where
-  obj N := AddCommGrpCat.of (N.val : Type w)
+  obj N := AddCommGrpCat.of (N.1 : Type w)
   map {_ _} h := AddCommGrpCat.ofHom (Submodule.inclusion (leOfHom h)).toAddMonoidHom
 
 /-- The cocone on `fgDiagram M` given by the inclusions of the finitely generated subgroups
 into `M`. -/
 noncomputable def fgCocone (M : AddCommGrpCat.{w}) : Cocone (fgDiagram M) where
   pt := M
-  ι := { app := fun N => AddCommGrpCat.ofHom N.val.subtype.toAddMonoidHom
+  ι := { app := fun N => AddCommGrpCat.ofHom N.1.subtype.toAddMonoidHom
          naturality := by intros; rfl }
 
 /-- The value of a cocone leg on an element `x` does not depend on which finitely generated
 subgroup containing `x` the leg is taken at. -/
 theorem fgCocone_app_apply_eq (t : Cocone (fgDiagram M)) (B C : FGSub M)
-    (x : M) (hB : x ∈ B.val) (hC : x ∈ C.val) :
+    (x : M) (hB : x ∈ B.1) (hC : x ∈ C.1) :
     (t.ι.app B).hom ⟨x, hB⟩ = (t.ι.app C).hom ⟨x, hC⟩ := by
-  have key : ∀ (P Q : FGSub M) (h : P ≤ Q) (y : M) (hP : y ∈ P.val),
+  have key : ∀ (P Q : FGSub M) (h : P ≤ Q) (y : M) (hP : y ∈ P.1),
       (t.ι.app P).hom ⟨y, hP⟩ = (t.ι.app Q).hom ⟨y, h hP⟩ := by
     intro P Q h y hP
     exact (DFunLike.congr_fun
-      (AddCommGrpCat.hom_ext_iff.mp (t.w (homOfLE h))) (⟨y, hP⟩ : P.val)).symm
-  rw [key B ⟨B.val ⊔ C.val, B.property.sup C.property⟩ le_sup_left x hB,
-    key C ⟨B.val ⊔ C.val, B.property.sup C.property⟩ le_sup_right x hC]
+      (AddCommGrpCat.hom_ext_iff.mp (t.w (homOfLE h))) (⟨y, hP⟩ : P.1)).symm
+  rw [key B ⟨B.1 ⊔ C.1, B.2.sup C.2⟩ le_sup_left x hB,
+    key C ⟨B.1 ⊔ C.1, B.2.sup C.2⟩ le_sup_right x hC]
 
 /-- The map out of `M` induced by a cocone on the diagram of finitely generated subgroups: an
 element `x` is sent to the value of the cocone leg at the subgroup it generates. -/
@@ -419,13 +415,13 @@ noncomputable def fgDesc (t : Cocone (fgDiagram M)) : M ⟶ t.pt :=
             (fg_span_singleton x).sup (fg_span_singleton y)⟩ with hC
         rw [fgCocone_app_apply_eq t _ C (x + y) _ (add_mem hx hy),
           fgCocone_app_apply_eq t _ C x _ hx, fgCocone_app_apply_eq t _ C y _ hy]
-        exact map_add (t.ι.app C).hom (⟨x, hx⟩ : C.val) ⟨y, hy⟩ }
+        exact map_add (t.ι.app C).hom (⟨x, hx⟩ : C.1) ⟨y, hy⟩ }
 
 /-- **An abelian group is the filtered colimit of its finitely generated subgroups.** -/
 noncomputable def fgCoconeIsColimit (M : AddCommGrpCat.{w}) : IsColimit (fgCocone M) where
   desc t := fgDesc t
   fac t N := AddCommGrpCat.hom_ext (AddMonoidHom.ext fun x =>
-    fgCocone_app_apply_eq t _ N x.val _ x.property)
+    fgCocone_app_apply_eq t _ N x.1 _ x.2)
   uniq _ _ hm := AddCommGrpCat.hom_ext (AddMonoidHom.ext fun x =>
     DFunLike.congr_fun (AddCommGrpCat.hom_ext_iff.mp
       (hm ⟨(ℤ : Type) ∙ x, fg_span_singleton x⟩))
@@ -442,8 +438,8 @@ theorem isIso_tensorComp_app_of_flat (N : AddCommGrpCat.{w})
     Submodule.isTorsionFree_iff_torsion_eq_bot.mpr Module.Flat.torsion_eq_bot
   refine Stacks.EilenbergWatts.isIso_app_of_isColimit (tensorComp F)
     (fgCoconeIsColimit N) (fun P => ?_)
-  have : Module.Finite ℤ (P.val : Type w) := Module.Finite.iff_fg.mpr P.property
-  exact isIso_tensorComp_app_of_free_finite F (AddCommGrpCat.of (P.val : Type w))
+  have : Module.Finite ℤ (P.1 : Type w) := Module.Finite.iff_fg.mpr P.2
+  exact isIso_tensorComp_app_of_free_finite F (AddCommGrpCat.of (P.1 : Type w))
 
 /-! ### Tensoring a sheaf by a constant sheaf -/
 

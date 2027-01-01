@@ -97,42 +97,39 @@ variable (M : PresheafOfModules.{0} R)
 /-- The sections of the Godement presheaf of `M` over `V`: a family of sections of `M`, one
 over each open contained in `V`. -/
 def GodSections (V : (Opens Y)ᵒᵖ) : Type :=
-  ∀ W : {W : Opens Y // W ≤ V.unop}, M.obj (op W.val)
+  ∀ W : {W : Opens Y // W ≤ V.unop}, M.obj (op W.1)
 
 /-- Godement sections are added componentwise. -/
 instance (V : (Opens Y)ᵒᵖ) : AddCommGroup (GodSections R M V) :=
-  inferInstanceAs (AddCommGroup (∀ W : {W : Opens Y // W ≤ V.unop}, M.obj (op W.val)))
+  inferInstanceAs (AddCommGroup (∀ W : {W : Opens Y // W ≤ V.unop}, M.obj (op W.1)))
 
 /-- The `R(V)`-module structure on `GodSections R M V`: a scalar acts on the component indexed
 by `W` through the restriction `R(V) → R(W)`. -/
 instance (V : (Opens Y)ᵒᵖ) : Module (R.obj V) (GodSections R M V) where
-  smul r x := fun W ↦ resRing R W.property r • x W
+  smul r x := fun W ↦ resRing R W.2 r • x W
   one_smul x := by
     funext W
-    change resRing R W.property 1 • x W = x W
+    change resRing R W.2 1 • x W = x W
     simp
   mul_smul r s x := by
     funext W
-    change resRing R W.property (r *
-        s) • x W = resRing R W.property r • resRing R W.property s • x W
+    change resRing R W.2 (r * s) • x W = resRing R W.2 r • resRing R W.2 s • x W
     rw [map_mul, mul_smul]
   smul_zero r := by
     funext W
-    change resRing R W.property r • (0 : M.obj (op W.val)) = 0
+    change resRing R W.2 r • (0 : M.obj (op W.1)) = 0
     rw [smul_zero]
   smul_add r x y := by
     funext W
-    change resRing R W.property r • (x W +
-        y W) = resRing R W.property r • x W + resRing R W.property r • y W
+    change resRing R W.2 r • (x W + y W) = resRing R W.2 r • x W + resRing R W.2 r • y W
     rw [smul_add]
   add_smul r s x := by
     funext W
-    change resRing R W.property (r +
-        s) • x W = resRing R W.property r • x W + resRing R W.property s • x W
+    change resRing R W.2 (r + s) • x W = resRing R W.2 r • x W + resRing R W.2 s • x W
     rw [map_add, add_smul]
   zero_smul x := by
     funext W
-    change resRing R W.property 0 • x W = 0
+    change resRing R W.2 0 • x W = 0
     rw [map_zero, zero_smul]
 
 /-- The value of the Godement presheaf of `M` at `V`, as an `R(V)`-module. -/
@@ -143,7 +140,7 @@ def godObj (V : (Opens Y)ᵒᵖ) : ModuleCat.{0} (R.obj V) :=
 its restriction to `R(W)`. -/
 @[simp]
 theorem godObj_smul_apply {V : (Opens Y)ᵒᵖ} (r : R.obj V) (x : godObj R M V)
-    (W : {W : Opens Y // W ≤ V.unop}) : (r • x) W = resRing R W.property r • x W :=
+    (W : {W : Opens Y // W ≤ V.unop}) : (r • x) W = resRing R W.2 r • x W :=
   rfl
 
 /-- **The Godement presheaf of `M`.** Its sections over `V` are the families `(x_W)_{W ≤ V}`
@@ -153,13 +150,12 @@ def god : PresheafOfModules.{0} R where
   obj V := godObj R M V
   map {V V'} f := ModuleCat.ofHom
       (Y := (ModuleCat.restrictScalars (R.map f).hom).obj (godObj R M V'))
-      { toFun := fun x W ↦ x ⟨W.val, W.property.trans (leOfHom f.unop)⟩
+      { toFun := fun x W ↦ x ⟨W.1, W.2.trans (leOfHom f.unop)⟩
         map_add' := fun _ _ ↦ rfl
         map_smul' := fun r x ↦ by
           funext W
-          change resRing R (W.property.trans (leOfHom f.unop)) r •
-              x ⟨W.val, W.property.trans (leOfHom f.unop)⟩ =
-            resRing R W.property ((R.map f).hom r) • x ⟨W.val, W.property.trans (leOfHom f.unop)⟩
+          change resRing R (W.2.trans (leOfHom f.unop)) r • x ⟨W.1, W.2.trans (leOfHom f.unop)⟩
+              = resRing R W.2 ((R.map f).hom r) • x ⟨W.1, W.2.trans (leOfHom f.unop)⟩
           rw [show (R.map f).hom = resRing R (leOfHom f.unop) from rfl, resRing_resRing] }
 
 /-- Sections of the Godement presheaf over `V` are families of sections of `M`. -/
@@ -170,13 +166,13 @@ theorem god_obj (V : (Opens Y)ᵒᵖ) : (god R M).obj V = godObj R M V :=
 @[simp]
 theorem god_map_apply {V V' : (Opens Y)ᵒᵖ} (f : V ⟶ V') (x : (god R M).obj V)
     (W : {W : Opens Y // W ≤ V'.unop}) :
-    (god R M).map f x W = x ⟨W.val, W.property.trans (leOfHom f.unop)⟩ :=
+    (god R M).map f x W = x ⟨W.1, W.2.trans (leOfHom f.unop)⟩ :=
   rfl
 
 /-- Restriction along the identity inclusion is the identity on sections. -/
 theorem map_le_rfl_apply {V : Opens Y} (x : M.obj (op V)) :
     M.map (homOfLE (le_refl V)).op x = x := by
-  change M.map (𝟙 (op V)) x = x
+  show M.map (𝟙 (op V)) x = x
   rw [M.map_id]
   rfl
 
@@ -184,19 +180,19 @@ theorem map_le_rfl_apply {V : Opens Y} (x : M.obj (op V)) :
 restrictions to the opens contained in `V`. -/
 def godUnit : M ⟶ god R M where
   app V := ModuleCat.ofHom
-    { toFun := fun x W ↦ M.map (homOfLE W.property).op x
+    { toFun := fun x W ↦ M.map (homOfLE W.2).op x
       map_add' := fun x y ↦ by funext W; exact map_add _ x y
-      map_smul' := fun r x ↦ by funext W; exact M.map_smul (homOfLE W.property).op r x }
+      map_smul' := fun r x ↦ by funext W; exact M.map_smul (homOfLE W.2).op r x }
   naturality {V V'} f := by
     ext x
     funext W
-    exact (M.map_comp_apply f (homOfLE W.property).op x).symm
+    exact (M.map_comp_apply f (homOfLE W.2).op x).symm
 
 /-- The components of the Godement embedding are the restriction maps of `M`. -/
 @[simp]
 theorem godUnit_app_apply {V : (Opens Y)ᵒᵖ} (x : M.obj V)
     (W : {W : Opens Y // W ≤ V.unop}) :
-    (godUnit R M).app V x W = M.map (homOfLE W.property).op x :=
+    (godUnit R M).app V x W = M.map (homOfLE W.2).op x :=
   rfl
 
 /-- **The Godement embedding is a monomorphism.** Its component indexed by `V` itself is
@@ -328,22 +324,22 @@ variable (M : PresheafOfModules.{0} R)
 the open `W`: a chosen member of the covering containing `W`, which exists because `W` is
 contained in the intersection indexed by `σ`. -/
 def homIdx {p : ℕ} (σ : Fin (p + 1) → 𝒰.ι) (W : {W : Opens Y // W ≤ cechInter 𝒰 p σ}) : 𝒰.ι :=
-  coverIdx 𝒰 W.val (exists_le_of_le_cechInter 𝒰 W.property)
+  coverIdx 𝒰 W.1 (exists_le_of_le_cechInter 𝒰 W.2)
 
 /-- `W` is contained in the intersection indexed by the tuple `σ` with `homIdx 𝒰 σ W`
 prepended. -/
 theorem le_cechInter_homCons {p : ℕ} (σ : Fin (p + 1) → 𝒰.ι)
     (W : {W : Opens Y // W ≤ cechInter 𝒰 p σ}) :
-    W.val ≤ cechInter 𝒰 (p + 1) (Fin.cons (homIdx 𝒰 σ W) σ) :=
-  le_cechInter_cons 𝒰 _ σ (le_coverIdx 𝒰 W.val (exists_le_of_le_cechInter 𝒰 W.property)) W.property
+    W.1 ≤ cechInter 𝒰 (p + 1) (Fin.cons (homIdx 𝒰 σ W) σ) :=
+  le_cechInter_cons 𝒰 _ σ (le_coverIdx 𝒰 W.1 (exists_le_of_le_cechInter 𝒰 W.2)) W.2
 
 /-- Scalars from `R(U)` act on the Godement sections over a Čech intersection through the
 restriction to the open indexing the component. -/
 theorem cechTerm_god_smul_apply {p : ℕ} (σ : Fin (p + 1) → 𝒰.ι) (r : R.obj (op 𝒰.U))
     (y : (cechTermFunctor R 𝒰 p σ).obj (god R M))
     (W : {W : Opens Y // W ≤ cechInter 𝒰 p σ}) :
-    (r • y) W = resRing R (W.property.trans (cechInter_le_U 𝒰 p σ)) r • y W := by
-  change resRing R W.property ((cechRestMap R 𝒰 p σ).hom r) • y W = _
+    (r • y) W = resRing R (W.2.trans (cechInter_le_U 𝒰 p σ)) r • y W := by
+  show resRing R W.2 ((cechRestMap R 𝒰 p σ).hom r) • y W = _
   rw [show (cechRestMap R 𝒰 p σ).hom = resRing R (cechInter_le_U 𝒰 p σ) from rfl,
     resRing_resRing]
 
@@ -402,7 +398,7 @@ theorem cech_god_hom_ext {q : ℕ} {Z : ModuleCat.{0} (R.obj (op 𝒰.U))}
   refine cech_hom_ext_app R 𝒰 (god R M) fun τ ↦ ?_
   ext z
   refine funext fun W ↦ ?_
-  exact h z τ W.val W.property
+  exact h z τ W.1 W.2
 
 /-- Reindexing a Čech cochain along a map of tuples reads off the component at the reindexed
 tuple. -/
@@ -583,7 +579,7 @@ theorem homotopyMap_id (p : ℕ) :
     cechVal_d R 𝒰 M (p + 1) z W (Fin.cons (coverIdx 𝒰 W hex) τ)
       (le_cechInter_cons 𝒰 _ τ hWt hW),
     e1, hsplit, Finset.sum_neg_distrib]
-  change _ = cechVal R 𝒰 M z W τ
+  show _ = cechVal R 𝒰 M z W τ
   abel
 
 /-- **The Čech complex of the Godement presheaf is exact in every positive degree.** -/

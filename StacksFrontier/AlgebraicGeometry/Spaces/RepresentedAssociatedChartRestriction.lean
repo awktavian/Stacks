@@ -41,12 +41,11 @@ the morphism of schemes `C₀ ⟶ Z₀` underlying the chart.
 * [Stacks Project, Tag 03M0](https://stacks.math.columbia.edu/tag/03M0)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -148,11 +147,11 @@ theorem isZero_rightDerived_globalSections_represented_of_isZero (U : BigFppfOve
     (h : IsZero ((((SheafOfModules.evaluation.{u}
       (chartScheme (idEtaleChart B S hS U)).ringCatSheaf (op ⊤))).rightDerived q).obj
         ((representedZariskiDirectImage B S hS U).obj N))) :
-    have := hasInjectiveResolutions_modules B S hS (schemeSpace U).obj (schemeSpace U).property
+    have := hasInjectiveResolutions_modules B S hS (schemeSpace U).1 (schemeSpace U).2
     IsZero (((Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS (schemeSpace U).obj
-        (schemeSpace U).property).O)).rightDerived q).obj N) := by
-  have := hasInjectiveResolutions_modules B S hS (schemeSpace U).obj (schemeSpace U).property
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS (schemeSpace U).1
+        (schemeSpace U).2).O)).rightDerived q).obj N) := by
+  have := hasInjectiveResolutions_modules B S hS (schemeSpace U).1 (schemeSpace U).2
   have := hasInjectiveResolutions_representedModules B S hS U
   have h1 : IsZero ((ModuleCat.restrictScalars (representedTopRingHom B S hS U)).obj
       (((SheafOfModules.evaluation.{u} (representedStructureRingSheaf B S hS U)
@@ -160,7 +159,7 @@ theorem isZero_rightDerived_globalSections_represented_of_isZero (U : BigFppfOve
     h.of_iso (representedZariskiCohomologyIso B S hS U N hN q)
   exact isZero_rightDerived_globalSections_of_isTerminalChart B S hS (schemeSpace U)
     (isTerminalSelfOpensFunctorTop B S hS U) N q
-    (by rw [ModuleCat.isZero_iff_subsingleton] at h1 ⊢; assumption)
+    (by rwa [ModuleCat.isZero_iff_subsingleton] at h1 ⊢)
 
 end AlgebraicGeometry.Space
 

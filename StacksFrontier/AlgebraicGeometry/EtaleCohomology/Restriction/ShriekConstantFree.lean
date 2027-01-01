@@ -72,8 +72,8 @@ arbitrary coefficient category, and that is forced. The hom sets of `Sheaf J A` 
 `C : Type u` live in `Type (max u vA)`, while those of `A` live in `Type vA`, so the two
 corepresented functors land in the same universe only when `vA` absorbs `u`. At the module
 coefficient universe `max u v w` used here it does, and at the universe `max u v` of
-`StacksFrontier.AlgebraicGeometry.EtaleCohomology.Restriction.CompactModuleSheaves` it does too,
-that universe being already forced there by the sheaves-of-sets statement being transported.
+`StacksFrontier.AlgebraicGeometry.EtaleCohomology.Restriction.CompactModuleSheaves` it does too, that
+universe being already forced there by the sheaves-of-sets statement being transported.
 
 Where `ModuleCat.free` appears the ring universe is forced to equal the module universe, the
 functor `Type r ⥤ ModuleCat.{r} R` carrying the ring and the module in one universe; that is the
@@ -268,7 +268,7 @@ public theorem epi_desc_of_coyonedaSections (J : GrothendieckTopology C) (R : Ty
   have hφ : Limits.Sigma.ι (fun p : Sections J R F => P p.1)
         (⟨U, (ε U).hom.app F φ⟩ : Sections J R F) ≫
       Limits.Sigma.desc (fun p : Sections J R F => (ε p.1).inv.app F p.2) = φ := by
-    rw [Limits.Sigma.ι_comp_desc, Iso.hom_inv_id_app_apply]
+    rw [Limits.Sigma.ι_desc, Iso.hom_inv_id_app_apply]
   rw [← hφ, Category.assoc, Category.assoc, hxy]
 
 end CategoryTheory.Sheaf
@@ -283,18 +283,18 @@ representable.** `AlgebraicGeometry.moduleShriekConstant` at `U` is the free mod
 The image of the terminal object of the small étale site of `U` under composition with `U ⟶ X` is
 `AlgebraicGeometry.smallEtalePostcomposeFinalIso`-isomorphic to `U`, not equal to it. -/
 public def moduleShriekConstantIsoFree (B : BigEtaleSite.{u}) (X : B.Scheme)
-    (R : Type (u + 1)) [CommRing R] (U : SmallEtale B X.obj X.property) :
+    (R : Type (u + 1)) [CommRing R] (U : SmallEtale B X.1 X.property) :
     moduleShriekConstant.{u, u + 1, u + 1} B X R U ≅
-      (Sheaf.composeAndSheafify (SmallEtale.topology B X.obj X.property) (ModuleCat.free R)).obj
-        ((Sheaf.sheafifiedYoneda (SmallEtale.topology B X.obj X.property)).obj U) := by
+      (Sheaf.composeAndSheafify (SmallEtale.topology B X.1 X.property) (ModuleCat.free R)).obj
+        ((Sheaf.sheafifiedYoneda (SmallEtale.topology B X.1 X.property)).obj U) := by
   letI := SmallEtale.hasSheafify_moduleCat.{u, u + 1, u + 1} B X R
   letI := SmallEtale.hasSheafify_moduleCat.{u, u + 1, u + 1} B U.obj.left R
   exact (Sheaf.sheafPullbackConstantSheafIsoComposeAndSheafifyFree
-      (smallEtalePostcompose B X.obj X.property U) _ _ R
-      (SmallEtale.finalIsTerminal B U.obj.left.obj U.obj.left.property)).trans
-    ((Sheaf.composeAndSheafify (SmallEtale.topology B X.obj X.property)
+      (smallEtalePostcompose B X.1 X.property U) _ _ R
+      (SmallEtale.finalIsTerminal B U.obj.left.1 U.obj.left.property)).trans
+    ((Sheaf.composeAndSheafify (SmallEtale.topology B X.1 X.property)
       (ModuleCat.free R)).mapIso
-        ((Sheaf.sheafifiedYoneda (SmallEtale.topology B X.obj X.property)).mapIso
+        ((Sheaf.sheafifiedYoneda (SmallEtale.topology B X.1 X.property)).mapIso
           (smallEtalePostcomposeFinalIso B X U)))
 
 /-- **`j_{U!}\underline{\Lambda}_U` corepresents sections over `U`.** A morphism out of the
@@ -310,23 +310,23 @@ through the constant-sheaf and sheaf-pullback adjunctions
 object of the small étale site of `U` under composition with `U ⟶ X` is
 `AlgebraicGeometry.smallEtalePostcomposeFinalIso`-isomorphic to `U`, not equal to it. -/
 public def moduleShriekConstantCoyonedaIso (B : BigEtaleSite.{u}) (X : B.Scheme)
-    (R : Type r) [CommRing R] (U : SmallEtale B X.obj X.property) :
+    (R : Type r) [CommRing R] (U : SmallEtale B X.1 X.property) :
     coyoneda.obj (op (moduleShriekConstant.{u, r, w} B X R U)) ≅
-      (sheafSections (SmallEtale.topology B X.obj X.property)
+      (sheafSections (SmallEtale.topology B X.1 X.property)
           (ModuleCat.{max (u + 1) r w} R)).obj (op U) ⋙
         forget (ModuleCat.{max (u + 1) r w} R) := by
   letI := SmallEtale.hasSheafify_moduleCat.{u, r, w} B X R
   letI := SmallEtale.hasSheafify_moduleCat.{u, r, w} B U.obj.left R
   refine (Sheaf.coyonedaSheafPullbackConstantSheafIso.{u, u + 1, u, u + 1, r, max r w}
-    (smallEtalePostcompose B X.obj X.property U)
-    (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
-    (SmallEtale.topology B X.obj X.property) R
-    (SmallEtale.finalIsTerminal B U.obj.left.obj U.obj.left.property)
+    (smallEtalePostcompose B X.1 X.property U)
+    (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+    (SmallEtale.topology B X.1 X.property) R
+    (SmallEtale.finalIsTerminal B U.obj.left.1 U.obj.left.property)
     (ModuleCat.of R (ULift.{max (u + 1) w} R))).trans
       ((Functor.isoWhiskerLeft _
         (ModuleCat.coyonedaULiftSelfIso.{r, max (u + 1) w} R)).trans ?_)
   exact Functor.isoWhiskerRight
-    (((sheafSections (SmallEtale.topology B X.obj X.property)
+    (((sheafSections (SmallEtale.topology B X.1 X.property)
       (ModuleCat.{max (u + 1) r w} R)).mapIso
         (smallEtalePostcomposeFinalIso B X U).op).symm)
     (forget (ModuleCat.{max (u + 1) r w} R))
@@ -336,8 +336,8 @@ public def moduleShriekConstantCoyonedaIso (B : BigEtaleSite.{u}) (X : B.Scheme)
 `U`. This is what attaches a morphism of the presentations of Stacks 095N to each section, and the
 small étale analogue of `Stacks.Sites.extensionUnitCoyonedaIso` for a ring sheaf. -/
 public def moduleShriekConstantSectionEquiv (B : BigEtaleSite.{u}) (X : B.Scheme)
-    (R : Type r) [CommRing R] (U : SmallEtale B X.obj X.property)
-    (F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{max (u + 1) r w} R)) :
+    (R : Type r) [CommRing R] (U : SmallEtale B X.1 X.property)
+    (F : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{max (u + 1) r w} R)) :
     (moduleShriekConstant.{u, r, w} B X R U ⟶ F) ≃
       (forget (ModuleCat.{max (u + 1) r w} R)).obj (F.obj.obj (op U)) :=
   (Iso.app (moduleShriekConstantCoyonedaIso B X R U) F).toEquiv
@@ -352,14 +352,14 @@ This is the generation step of the proof of Stacks 095N — Stacks 093B part (2)
 beyond it is that the étale objects may be taken affine, and that finitely many of them suffice. -/
 public theorem epi_desc_moduleShriekConstant (B : BigEtaleSite.{u}) (X : B.Scheme)
     (R : Type (u + 1)) [CommRing R]
-    (F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} R))
+    (F : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} R))
     [HasColimit (Discrete.functor fun p :
-        Sheaf.Sections (SmallEtale.topology B X.obj X.property) R F =>
+        Sheaf.Sections (SmallEtale.topology B X.1 X.property) R F =>
       moduleShriekConstant.{u, u + 1, u + 1} B X R p.1)] :
     Epi (Limits.Sigma.desc (fun p :
-        Sheaf.Sections (SmallEtale.topology B X.obj X.property) R F =>
+        Sheaf.Sections (SmallEtale.topology B X.1 X.property) R F =>
       (moduleShriekConstantSectionEquiv.{u, u + 1, u + 1} B X R p.1 F).symm p.2)) :=
-  Sheaf.epi_desc_of_coyonedaSections (SmallEtale.topology B X.obj X.property) R _
+  Sheaf.epi_desc_of_coyonedaSections (SmallEtale.topology B X.1 X.property) R _
     (fun U => moduleShriekConstantCoyonedaIso.{u, u + 1, u + 1} B X R U) F
 
 end AlgebraicGeometry

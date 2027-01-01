@@ -81,8 +81,6 @@ hypotheses.
 * [Stacks Project, Tag 09TU](https://stacks.math.columbia.edu/tag/09TU)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.moduleChartSections
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -117,7 +115,7 @@ theorem valuativeCriterionExistence_toBase_of_forall_exists_baseChange_eq
   have hx : x.toBase = (schemeSpaceFunctor B S hS).map q.fracHom ≫
       ObjectProperty.homMk q.special := by
     refine ObjectProperty.hom_ext _ (yonedaEquiv.injective ?_)
-    change (D.quotSitePresheafToBase.app _ x).down = _
+    show (D.quotSitePresheafToBase.app _ x).down = _
     refine (yonedaEquiv_comp q.generic N.toBase).symm.trans ?_
     rw [q.comm]
     rfl
@@ -131,19 +129,19 @@ theorem valuativeCriterionExistence_toBase_of_forall_exists_baseChange_eq
       at hnat
     rw [hyx] at hnat
     have hz : N.iso.inv.app _ x = ⟨z⟩ := by
-      change (N.iso.hom ≫ N.iso.inv).app _ ⟨z⟩ = _
+      show (N.iso.hom ≫ N.iso.inv).app _ ⟨z⟩ = _
       rw [Iso.hom_inv_id]
       rfl
     exact congrArg ULift.down (hnat.symm.trans hz)
   · rw [yonedaEquiv_symm_naturality_right]
     refine yonedaEquiv.symm_apply_eq.mpr ?_
-    change (D.quotSitePresheafToBase.app _ (N.iso.hom.app _ ⟨w⟩)).down = _
+    show (D.quotSitePresheafToBase.app _ (N.iso.hom.app _ ⟨w⟩)).down = _
     have hw : N.iso.hom.app _ ⟨w⟩ = y := by
-      change (N.iso.inv ≫ N.iso.hom).app _ y = y
+      show (N.iso.inv ≫ N.iso.hom).app _ y = y
       rw [Iso.inv_hom_id]
       rfl
     rw [hw]
-    change yonedaEquiv y.toBase.hom = _
+    show yonedaEquiv y.toBase.hom = _
     rw [hy]
     rfl
 
@@ -202,7 +200,7 @@ variable [IsFractionRing R K]
 
 /-- The inverse image along the inclusion `X_K ⟶ X_R` of the generic fibre preserves
 monomorphisms. -/
-theorem preservesMonomorphisms_modulePullback_relativeMap_genericPointRestrict :
+instance preservesMonomorphisms_modulePullback_relativeMap_genericPointRestrict :
     (modulePullback B S hS (D.relativeMap (D.genericPointRestrict hK a))).PreservesMonomorphisms :=
   haveI : Module.Flat R K := IsLocalization.flat K (nonZeroDivisors R)
   have := preservesFiniteLimits_modulePullback_of_isFlat_hom B S hS _
@@ -210,27 +208,25 @@ theorem preservesMonomorphisms_modulePullback_relativeMap_genericPointRestrict :
       (D.isHomLift_genericPointRestrict hK a))
   inferInstance
 
-attribute [local instance] preservesMonomorphisms_modulePullback_relativeMap_genericPointRestrict
-
 /-- **Every nonzero element of `R` becomes a unit on the generic fibre.**  For an affine étale
 chart `U` of `X_R` with structure morphism `α : U ⟶ Spec R`, and a chart `W` of `X_K` above it,
 the pullback to `W` of the image of `r ≠ 0` in the regular functions on `U` is a unit. -/
 theorem isUnit_chartDiagramPullback_genericPoint (U : SmallEtale B S hS (D.space
-      (CostructuredArrow.mk a)).obj)
+      (CostructuredArrow.mk a)).1)
     (α : (SmallEtale.toOver B S hS _).obj U ⟶ siteObject B S hS hR b)
-    (hα : U.obj.hom ≫ (D.projection (CostructuredArrow.mk a)).hom = yoneda.map α)
+    (hα : U.1.hom ≫ (D.projection (CostructuredArrow.mk a)).hom = yoneda.map α)
     (W : SmallEtale B S hS (D.space (CostructuredArrow.mk
-      ((schemeSpaceFunctor B S hS).map (genericPoint R K hR hK b) ≫ a))).obj)
+      ((schemeSpaceFunctor B S hS).map (genericPoint R K hR hK b) ≫ a))).1)
     (c : (SmallEtale.toOver B S hS _).obj W ⟶ (SmallEtale.toOver B S hS _).obj U)
-    (hc : W.obj.hom ≫ (D.relativeMap (D.genericPointRestrict hK a)).hom = yoneda.map c ≫ U.obj.hom)
+    (hc : W.1.hom ≫ (D.relativeMap (D.genericPointRestrict hK a)).hom = yoneda.map c ≫ U.1.hom)
     {r : R} (hr : r ≠ 0) :
     IsUnit (chartDiagramPullback B S hS (D.relativeMap (D.genericPointRestrict hK a))
       ⟨W, U, c, hc⟩ (((Scheme.ΓSpecIso (CommRingCat.of R)).inv ≫
         ((BigFppfOver.toScheme B S hS).map α).appTop).hom r)) := by
   obtain ⟨αW, hαW⟩ : ∃ αW : (SmallEtale.toOver B S hS _).obj W ⟶ siteObject B S hS hK
       (Spec.map (CommRingCat.ofHom (algebraMap R K)) ≫ b),
-      W.obj.hom ≫ (D.projection _).hom = yoneda.map αW :=
-    ⟨Yoneda.fullyFaithful.preimage (W.obj.hom ≫ (D.projection _).hom),
+      W.1.hom ≫ (D.projection _).hom = yoneda.map αW :=
+    ⟨Yoneda.fullyFaithful.preimage (W.1.hom ≫ (D.projection _).hom),
       (Yoneda.fullyFaithful.map_preimage _).symm⟩
   have hsq : (D.relativeMap (D.genericPointRestrict hK a)).hom ≫
       (D.projection (CostructuredArrow.mk a)).hom =
@@ -239,18 +235,18 @@ theorem isUnit_chartDiagramPullback_genericPoint (U : SmallEtale B S hS (D.space
       (isPullback_baseChangeMap D.f (D.genericPointRestrict hK a)).w
   have heq : c ≫ α = αW ≫ genericPoint R K hR hK b := by
     apply Yoneda.fullyFaithful.map_injective
-    have e1 : yoneda.map c ≫ yoneda.map α = (yoneda.map c ≫ U.obj.hom) ≫
+    have e1 : yoneda.map c ≫ yoneda.map α = (yoneda.map c ≫ U.1.hom) ≫
         (D.projection (CostructuredArrow.mk a)).hom :=
       (congrArg (yoneda.map c ≫ ·) hα.symm).trans (Category.assoc _ _ _).symm
-    have e2 : (yoneda.map c ≫ U.obj.hom) ≫ (D.projection (CostructuredArrow.mk a)).hom =
-        W.obj.hom ≫ ((D.relativeMap (D.genericPointRestrict hK a)).hom ≫
+    have e2 : (yoneda.map c ≫ U.1.hom) ≫ (D.projection (CostructuredArrow.mk a)).hom =
+        W.1.hom ≫ ((D.relativeMap (D.genericPointRestrict hK a)).hom ≫
           (D.projection (CostructuredArrow.mk a)).hom) :=
       (congrArg (· ≫ (D.projection (CostructuredArrow.mk a)).hom) hc.symm).trans
         (Category.assoc _ _ _)
-    have e3 : W.obj.hom ≫ ((D.relativeMap (D.genericPointRestrict hK a)).hom ≫
+    have e3 : W.1.hom ≫ ((D.relativeMap (D.genericPointRestrict hK a)).hom ≫
           (D.projection (CostructuredArrow.mk a)).hom) =
         yoneda.map αW ≫ yoneda.map (genericPoint R K hR hK b) :=
-      (congrArg (W.obj.hom ≫ ·) hsq).trans ((Category.assoc _ _ _).symm.trans
+      (congrArg (W.1.hom ≫ ·) hsq).trans ((Category.assoc _ _ _).symm.trans
         (congrArg (· ≫ yoneda.map (genericPoint R K hR hK b)) hαW))
     exact ((Functor.map_comp _ _ _).trans (e1.trans (e2.trans e3))).trans
       (Functor.map_comp _ _ _).symm
@@ -284,7 +280,7 @@ theorem isFlatOver_quotientModule_extensionKernel (hqc : IsQuasiCompact B S hS D
     (K' : Subobject (D.baseChangeModule (CostructuredArrow.mk
       ((schemeSpaceFunctor B S hS).map (genericPoint R K hR hK b) ≫ a))))
     (hQ : (D.quotientModule _ K').IsQuasicoherentOnSite) :
-    IsFlatOver B S hS (D.space (CostructuredArrow.mk a)).property
+    IsFlatOver B S hS (D.space (CostructuredArrow.mk a)).2
       (D.projection (CostructuredArrow.mk a)).hom
       (D.quotientModule _ (D.extensionKernel (D.genericPointRestrict hK a) K')) := by
   have haff := D.isAffineHom_relativeMap_genericPointRestrict hK a
@@ -295,8 +291,8 @@ theorem isFlatOver_quotientModule_extensionKernel (hqc : IsQuasiCompact B S hS D
     (CostructuredArrow.mk a) inferInstance
   have := hUa
   let α : (SmallEtale.toOver B S hS _).obj U ⟶ siteObject B S hS hR b :=
-    Yoneda.fullyFaithful.preimage (U.obj.hom ≫ (D.projection (CostructuredArrow.mk a)).hom)
-  have hα : U.obj.hom ≫ (D.projection (CostructuredArrow.mk a)).hom = yoneda.map α :=
+    Yoneda.fullyFaithful.preimage (U.1.hom ≫ (D.projection (CostructuredArrow.mk a)).hom)
+  have hα : U.1.hom ≫ (D.projection (CostructuredArrow.mk a)).hom = yoneda.map α :=
     (Yoneda.fullyFaithful.map_preimage _).symm
   refine isFlatOver_of_flat_sections_of_isSurjective (R := CommRingCat.of R)
     (D.projection (CostructuredArrow.mk a)) _ U hUs α hα ?_
@@ -362,9 +358,6 @@ end QuotSituation
 end AlgebraicGeometry.Space
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance]
-  QuotSituation.preservesMonomorphisms_modulePullback_relativeMap_genericPointRestrict
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 

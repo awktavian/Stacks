@@ -210,53 +210,53 @@ public theorem isConstructibleModuleSheaf_extendScalars
     (B : BigEtaleSite.{u}) (X : B.Scheme)
     (R : Type r) (S : Type s) [CommRing R] [CommRing S]
     [IsNoetherianRing R] [IsNoetherianRing S] (f : R →+* S)
-    [HasWeakSheafify (SmallEtale.topology B X.obj X.property)
+    [HasWeakSheafify (SmallEtale.topology B X.1 X.property)
       (ModuleCat.{max r s w} S)]
     [∀ (A T : B.Scheme) (g : T ⟶ A),
       ((smallEtaleBaseChange B g).sheafPushforwardContinuous
         (ModuleCat.{max r s w} R)
-        (SmallEtale.topology B A.obj A.property)
-        (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-    [∀ (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-      HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+        (SmallEtale.topology B A.1 A.property)
+        (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+    [∀ (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+      HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
         (ModuleCat.{max r s w} R)]
     [∀ (A T : B.Scheme) (g : T ⟶ A),
       ((smallEtaleBaseChange B g).sheafPushforwardContinuous
         (ModuleCat.{max r s w} S)
-        (SmallEtale.topology B A.obj A.property)
-        (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-    [∀ (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-      HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+        (SmallEtale.topology B A.1 A.property)
+        (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+    [∀ (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+      HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
         (ModuleCat.{max r s w} S)]
-    (F : Sheaf (SmallEtale.topology B X.obj X.property)
+    (F : Sheaf (SmallEtale.topology B X.1 X.property)
       (ModuleCat.{max r s w} R))
     (hF : IsConstructibleModuleSheaf B X R F) :
     IsConstructibleModuleSheaf B X S
-      ((extendScalarsSheaf (SmallEtale.topology B X.obj X.property) R S f).obj F) := by
-  change ∀ U : X.obj.affineOpens, ∃ s : ConstructibleStratification B X U.val,
+      ((extendScalarsSheaf (SmallEtale.topology B X.1 X.property) R S f).obj F) := by
+  show ∀ U : X.1.affineOpens, ∃ s : ConstructibleStratification B X U.1,
       ∀ i, IsFiniteTypeLocallyConstant S
-        (SmallEtale.topology B (s.piece i).obj (s.piece i).property)
+        (SmallEtale.topology B (s.piece i).1 (s.piece i).property)
         (((smallEtaleBaseChange B (s.inclusion i)).sheafPullback
           (ModuleCat.{max r s w} S)
-          (SmallEtale.topology B X.obj X.property)
-          (SmallEtale.topology B (s.piece i).obj (s.piece i).property)).obj
-          ((extendScalarsSheaf (SmallEtale.topology B X.obj X.property) R S f).obj F))
+          (SmallEtale.topology B X.1 X.property)
+          (SmallEtale.topology B (s.piece i).1 (s.piece i).property)).obj
+          ((extendScalarsSheaf (SmallEtale.topology B X.1 X.property) R S f).obj F))
   intro U
   rcases hF U with ⟨stratification, hstratification⟩
   refine ⟨stratification, fun i => ?_⟩
-  let J := SmallEtale.topology B (stratification.piece i).obj
+  let J := SmallEtale.topology B (stratification.piece i).1
     (stratification.piece i).property
   let : Limits.HasBinaryProducts
-      (SmallEtale B (stratification.piece i).obj
+      (SmallEtale B (stratification.piece i).1
         (stratification.piece i).property) :=
     hasBinaryProducts_of_hasTerminal_and_pullbacks _
   let : HasWeakSheafify J (ModuleCat.{max r s w} S) :=
     AlgebraicGeometry.SmallEtale.hasWeakSheafify_of_overTerminal J _
-      (SmallEtale.finalIsTerminal B (stratification.piece i).obj
+      (SmallEtale.finalIsTerminal B (stratification.piece i).1
         (stratification.piece i).property)
   let G := smallEtaleBaseChange B (stratification.inclusion i)
   exact isFiniteTypeLocallyConstant_of_iso J S
-    (sheafPullbackExtendScalarsAppIso G (SmallEtale.topology B X.obj X.property) J R S f F)
+    (sheafPullbackExtendScalarsAppIso G (SmallEtale.topology B X.1 X.property) J R S f F)
     (isFiniteTypeLocallyConstant_extendScalars J R S f _ (hstratification i))
 
 end Stacks.EtaleCohomology

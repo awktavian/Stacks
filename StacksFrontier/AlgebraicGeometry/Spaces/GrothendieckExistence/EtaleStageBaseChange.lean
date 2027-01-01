@@ -34,13 +34,6 @@ whose compatibilities of the transitions are
 * [Stacks Project, Tag 0CX8](https://stacks.math.columbia.edu/tag/0CX8)
 -/
 
-attribute [local instance]
-  AlgebraicGeometry.Space.FlatSheafExistenceSituation.hasProduct_derivedSystem
-attribute [local instance] AlgebraicGeometry.Space.additive_shiftFunctor_spaceDerivedCategory
-attribute [local instance] AlgebraicGeometry.Space.pretriangulated_spaceDerivedCategory
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
@@ -77,8 +70,8 @@ theorem isIso_etaleStageBaseChangeMap
         distTriang (spaceDerivedCategory D.B D.S D.containsLimitBase D.X.left))
     (n : ℕ) {U : AlgebraicSpaces D.B D.S D.containsLimitBase} (j : U ⟶ D.X.left)
     (hj : IsEtale D.B D.S D.containsLimitBase j.hom)
-    (hUqc : IsQuasiCompactSpace D.B D.S D.containsLimitBase U.obj)
-    (hUqs : IsAbsolutelyQuasiSeparated D.B D.S D.containsLimitBase D.B.contains_terminal U.obj) :
+    (hUqc : IsQuasiCompactSpace D.B D.S D.containsLimitBase U.1)
+    (hUqs : IsAbsolutelyQuasiSeparated D.B D.S D.containsLimitBase D.B.contains_terminal U.1) :
     IsIso (D.etaleStageBaseChangeMap n j
       (D.isQuasiCompact_isQuasiSeparated_of_isEtale j hj hUqc hUqs).1
       (D.isQuasiCompact_isQuasiSeparated_of_isEtale j hj hUqc hUqs).2 adj p) :=

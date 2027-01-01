@@ -869,14 +869,14 @@ private noncomputable def isLimitKernelForkOfConj {Y Y' Z Z' W : A} {g : Y ⟶ Z
   have hcomp : ∀ {T : A} (k : T ⟶ Y), k ≫ g = 0 → (k ≫ e) ≫ g' = 0 := fun k hk ↦ by
     rw [Category.assoc, he, ← Category.assoc, hk, zero_comp]
   refine KernelFork.IsLimit.ofι _ _
-    (fun {T} k hk ↦ (KernelFork.IsLimit.lift' h (k ≫ e) (hcomp k hk)).val)
+    (fun {T} k hk ↦ (KernelFork.IsLimit.lift' h (k ≫ e) (hcomp k hk)).1)
     (fun {T} k hk ↦ ?_) (fun {T} k hk m hm ↦ ?_)
   · rw [← cancel_mono e, Category.assoc]
-    exact (KernelFork.IsLimit.lift' h (k ≫ e) (hcomp k hk)).property
+    exact (KernelFork.IsLimit.lift' h (k ≫ e) (hcomp k hk)).2
   · refine Fork.IsLimit.hom_ext h ?_
     change m ≫ (a ≫ e) = _
     rw [← Category.assoc, hm]
-    exact ((KernelFork.IsLimit.lift' h (k ≫ e) (hcomp k hk)).property).symm
+    exact ((KernelFork.IsLimit.lift' h (k ≫ e) (hcomp k hk)).2).symm
 
 end Kernels
 

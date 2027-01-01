@@ -71,7 +71,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The small étale site of `Y` inside the site of the charts of `g`: a chart of `Y` is read as
 an object of that site, and an honest morphism of charts of `Y` as the morphism of the induced
 charts of `X` it gives. -/
-def singleInclusion : SmallEtale B S hS Y.obj ⥤ SingleSite B S hS g hg where
+def singleInclusion : SmallEtale B S hS Y.1 ⥤ SingleSite B S hS g hg where
   obj V := singleObj B S hS g hg V
   map h := singleHom B S hS g hg ((smallEtalePostcomp B S hS g hg).map h)
   map_id _ := rfl
@@ -79,7 +79,7 @@ def singleInclusion : SmallEtale B S hS Y.obj ⥤ SingleSite B S hS g hg where
 
 /-- Reading an honest morphism of charts of `Y` in the site of the charts of `g` and then in the
 small étale site of `X` is postcomposition. -/
-theorem singleFunctor_map_singleInclusion_map {V W : SmallEtale B S hS Y.obj} (h : V ⟶ W) :
+theorem singleFunctor_map_singleInclusion_map {V W : SmallEtale B S hS Y.1} (h : V ⟶ W) :
     (singleFunctor B S hS g hg).map ((singleInclusion B S hS g hg).map h) =
       (smallEtalePostcomp B S hS g hg).map h := rfl
 
@@ -87,7 +87,7 @@ theorem singleFunctor_map_singleInclusion_map {V W : SmallEtale B S hS Y.obj} (h
 
 section Twist
 
-variable {W : SmallEtale B S hS Y.obj} {Z : SmallEtale B S hS X.obj}
+variable {W : SmallEtale B S hS Y.1} {Z : SmallEtale B S hS X.1}
 
 /-- A chart of `X` over the chart of `X` induced by a chart `W` of `Y`, read as a chart of `Y`
 over `W`.  This is the slice comparison of Stacks 04M0. -/
@@ -97,7 +97,7 @@ abbrev twistOver (q : Z ⟶ (smallEtalePostcomp B S hS g hg).obj W) : Over W :=
 /-- The twist of a chart of `X` over an induced chart: the chart of `Y` with the same source
 scheme, whose structure morphism is the given morphism followed by the structure morphism of the
 chart of `Y` it lies over. -/
-abbrev twistChart (q : Z ⟶ (smallEtalePostcomp B S hS g hg).obj W) : SmallEtale B S hS Y.obj :=
+abbrev twistChart (q : Z ⟶ (smallEtalePostcomp B S hS g hg).obj W) : SmallEtale B S hS Y.1 :=
   (twistOver B S hS g hg q).left
 
 /-- The honest morphism of charts of `Y` carried by the twist. -/
@@ -143,38 +143,38 @@ theorem functorPushforward_functorPullback_singleFunctor (A : SingleSite B S hS 
       ((smallEtalePostcomp B S hS g hg).map (twistHonest B S hS g hg (W := A.2) q)),
     (twistIso B S hS g hg (W := A.2) q).hom, ?_,
     twist_factorization B S hS g hg (W := A.2) q⟩
-  change T.arrows ((smallEtalePostcomp B S hS g hg).map (twistHonest B S hS g hg (W := A.2) q))
+  show T.arrows ((smallEtalePostcomp B S hS g hg).map (twistHonest B S hS g hg (W := A.2) q))
   rw [← twistIso_inv_comp B S hS g hg (W := A.2) q]
   exact T.downward_closed hq _
 
 /-- The projection from the site of the charts of `g` to the small étale site of `X` is locally
 cover dense. -/
 instance locallyCoverDense_singleFunctor :
-    (singleFunctor B S hS g hg).LocallyCoverDense (SmallEtale.topology B S hS X.obj) where
+    (singleFunctor B S hS g hg).LocallyCoverDense (SmallEtale.topology B S hS X.1) where
   functorPushforward_functorPullback_mem A T := by
-    rw [functorPushforward_functorPullback_singleFunctor B S hS g hg A T.val]
-    exact T.property
+    rw [functorPushforward_functorPullback_singleFunctor B S hS g hg A T.1]
+    exact T.2
 
 /-- A covering sieve of the site of the charts of `g` has a covering image in the small étale
 site of `X`. -/
-theorem functorPushforward_mem_topology {W : SmallEtale B S hS Y.obj}
+theorem functorPushforward_mem_topology {W : SmallEtale B S hS Y.1}
     (T : Sieve (singleObj B S hS g hg W))
     (hT : T ∈ singleTopology B S hS g hg (singleObj B S hS g hg W)) :
     T.functorPushforward (singleFunctor B S hS g hg) ∈
-      SmallEtale.topology B S hS X.obj ((smallEtalePostcomp B S hS g hg).obj W) :=
+      SmallEtale.topology B S hS X.1 ((smallEtalePostcomp B S hS g hg).obj W) :=
   Functor.mem_restrictedTopology_iff.1 hT
 
 /-- A covering sieve of the site of the charts of `g` restricts to a covering sieve of the small
 étale site of `Y`. -/
-theorem functorPullback_mem_topology {W : SmallEtale B S hS Y.obj}
+theorem functorPullback_mem_topology {W : SmallEtale B S hS Y.1}
     (T : Sieve (singleObj B S hS g hg W))
     (hT : T ∈ singleTopology B S hS g hg (singleObj B S hS g hg W)) :
-    T.functorPullback (singleInclusion B S hS g hg) ∈ SmallEtale.topology B S hS Y.obj W := by
-  refine (SmallEtale.topology B S hS Y.obj).superset_covering ?_
+    T.functorPullback (singleInclusion B S hS g hg) ∈ SmallEtale.topology B S hS Y.1 W := by
+  refine (SmallEtale.topology B S hS Y.1).superset_covering ?_
     (SmallEtale.smallEtalePostcomp_cover_lift B S hS g hg W _
       (functorPushforward_mem_topology B S hS g hg T hT))
   rintro V h ⟨A, t, a, ht, hfac⟩
-  change T.arrows ((singleInclusion B S hS g hg).map h)
+  show T.arrows ((singleInclusion B S hS g hg).map h)
   rw [show (singleInclusion B S hS g hg).map h =
       (InducedCategory.homMk a : singleObj B S hS g hg V ⟶ A) ≫ t from
     InducedCategory.hom_ext hfac]
@@ -185,7 +185,7 @@ theorem functorPullback_mem_topology {W : SmallEtale B S hS Y.obj}
 /-- A presheaf of types on the site of the charts of `g` is a sheaf as soon as its restriction
 along the honest charts of `Y` is a sheaf on the small étale site of `Y`. -/
 theorem isSheaf_of_isSheaf_singleInclusion (Q : (SingleSite B S hS g hg)ᵒᵖ ⥤ Type w)
-    (hQ : Presieve.IsSheaf (SmallEtale.topology B S hS Y.obj)
+    (hQ : Presieve.IsSheaf (SmallEtale.topology B S hS Y.1)
       ((singleInclusion B S hS g hg).op ⋙ Q)) :
     Presieve.IsSheaf (singleTopology B S hS g hg) Q := by
   intro A T hT x hx
@@ -200,21 +200,21 @@ theorem isSheaf_of_isSheaf_singleInclusion (Q : (SingleSite B S hS g hg)ᵒᵖ �
   refine ⟨t, fun A k hk => ?_, fun t' ht' => htuniq t' fun V h hh =>
     ht' ((singleInclusion B S hS g hg).map h) hh⟩
   obtain ⟨V, i, h, rfl⟩ :
-      ∃ (V : SmallEtale B S hS Y.obj) (i : A ≅ (singleInclusion B S hS g hg).obj V)
+      ∃ (V : SmallEtale B S hS Y.1) (i : A ≅ (singleInclusion B S hS g hg).obj V)
         (h : V ⟶ W), k = i.hom ≫ (singleInclusion B S hS g hg).map h :=
     ⟨twistChart B S hS g hg k.hom, InducedCategory.isoMk (twistIso B S hS g hg k.hom),
       twistHonest B S hS g hg k.hom,
       InducedCategory.hom_ext (twist_factorization B S hS g hg k.hom)⟩
   have hj : T.arrows ((singleInclusion B S hS g hg).map h) := by
     simpa using T.downward_closed hk i.inv
-  exact (Q.map_comp_apply _ i.hom.op t).trans <|
+  exact (FunctorToTypes.map_comp_apply Q _ i.hom.op t).trans <|
     (congrArg (Q.map i.hom.op) (ht h hj)).trans
     (hxs ((singleInclusion B S hS g hg).map h) i.hom hj).symm
 
 /-- A presheaf of abelian groups on the site of the charts of `g` is a sheaf as soon as its
 restriction along the honest charts of `Y` is a sheaf on the small étale site of `Y`. -/
 theorem isSheaf_of_isSheaf_singleInclusion' (Q : (SingleSite B S hS g hg)ᵒᵖ ⥤ AddCommGrpCat.{w})
-    (hQ : Presheaf.IsSheaf (SmallEtale.topology B S hS Y.obj)
+    (hQ : Presheaf.IsSheaf (SmallEtale.topology B S hS Y.1)
       ((singleInclusion B S hS g hg).op ⋙ Q)) :
     Presheaf.IsSheaf (singleTopology B S hS g hg) Q :=
   fun E => isSheaf_of_isSheaf_singleInclusion B S hS g hg _ (hQ E)

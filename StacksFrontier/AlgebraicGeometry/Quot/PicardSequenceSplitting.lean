@@ -66,8 +66,7 @@ exactness of the sequence at `Pic(T)`, at `Pic(X_T)` and at `Pic_{X/B}(T)`, and 
 sum decomposition of `Pic(X_T)` that the splitting produces.  The full statement of Stacks 0D28,
 with all four parts and no hypothesis beyond the source's, is
 `AlgebraicGeometry.Space.PicardSituation.picardSequence_splitExact` in
-`StacksFrontier/AlgebraicGeometry/Quot/PicardSequenceSplitExact.lean`, where the coherence datum
-below
+`StacksFrontier/AlgebraicGeometry/Quot/PicardSequenceSplitExact.lean`, where the coherence datum below
 is the unconditional `AlgebraicGeometry.Space.modulePushforwardCoherence`.
 
 The other two parts are **not** proved, and the obstruction is the one recorded in the
@@ -160,9 +159,9 @@ inverse images.
 It is what makes pullback of Picard classes additive, and it is proved by
 `AlgebraicGeometry.Space.modulePullbackPicardTensorIso`. -/
 def ModulePullbackTensorIso (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) : Prop :=
-  ∀ {V W : AlgebraicSpaces B S hS} (q : W ⟶ V) (L N : Modules.{u, u} B S hS V.obj V.property),
-    Nonempty ((modulePullback B S hS q).obj (picardTensorModule B S hS V.property L N) ≅
-      picardTensorModule B S hS W.property ((modulePullback B S hS q).obj L)
+  ∀ {V W : AlgebraicSpaces B S hS} (q : W ⟶ V) (L N : Modules.{u, u} B S hS V.1 V.2),
+    Nonempty ((modulePullback B S hS q).obj (picardTensorModule B S hS V.2 L N) ≅
+      picardTensorModule B S hS W.2 ((modulePullback B S hS q).obj L)
         ((modulePullback B S hS q).obj N))
 
 /-- **The inverse image of a tensor product of modules on an algebraic space is the tensor
@@ -172,9 +171,9 @@ which addition of Picard classes is tensor product through
 `AlgebraicGeometry.Space.modulesTensorObjIso` on each side. -/
 theorem modulePullbackPicardTensorIso : ModulePullbackTensorIso B S hS := by
   intro V W q L N
-  exact ⟨(modulePullback B S hS q).mapIso (modulesTensorObjIso B S hS V.obj V.property L N).symm ≪≫
+  exact ⟨(modulePullback B S hS q).mapIso (modulesTensorObjIso B S hS V.1 V.2 L N).symm ≪≫
     modulePullbackTensorIso B S hS q L N ≪≫
-    modulesTensorObjIso B S hS W.obj W.property ((modulePullback B S hS q).obj L)
+    modulesTensorObjIso B S hS W.1 W.2 ((modulePullback B S hS q).obj L)
       ((modulePullback B S hS q).obj N)⟩
 
 /-- **Pullback of Picard classes is additive.**  Addition in the Picard group is the tensor
@@ -249,8 +248,7 @@ theorem sectionPicardPullbackHom_apply (σ : s.base ⟶ s.X) (hσ : σ ≫ s.f =
 `0 ⟶ Pic(T) ⟶ Pic(X_T) ⟶ Pic_{X/B}(T) ⟶ 0`
 
 of Stacks 0D28, and it holds with no hypothesis on `𝒪_T ⟶ f_{T, *}𝒪_{X_T}`. -/
-@[stacks 0D28 "auxiliary: the splitting by σ_T^* for an arbitrary 03LU coherence datum; \
-the full statement, \
+@[stacks 0D28 "auxiliary: the splitting by σ_T^* for an arbitrary 03LU coherence datum; the full statement, \
 with no hypothesis, is picardSequence_splitExact"]
 theorem leftInverse_sectionPicardPullback (hc : ModulePushforwardCoherence B S hS)
     (σ : s.base ⟶ s.X) (hσ : σ ≫ s.f = 𝟙 s.base) (T : s.SchemesOver) :
@@ -264,8 +262,7 @@ pullback along the projection `f_T : X_T ⟶ T` of the base change is an injecti
 Stacks 0D27 obtains the same conclusion from `𝒪_T ⟶ f_{T, *}𝒪_{X_T}` being an isomorphism; with a
 section neither that hypothesis nor the unit of the Stacks 03LU adjunction being an isomorphism at
 an invertible module is needed. -/
-@[stacks 0D28 "auxiliary: exactness at Pic(T) for an arbitrary 03LU coherence datum; \
-the full statement, \
+@[stacks 0D28 "auxiliary: exactness at Pic(T) for an arbitrary 03LU coherence datum; the full statement, \
 with no hypothesis, is picardSequence_splitExact"]
 theorem injective_basePicardPullback_of_section (hc : ModulePushforwardCoherence B S hS)
     (σ : s.base ⟶ s.X) (hσ : σ ≫ s.f = 𝟙 s.base) (T : s.SchemesOver) :
@@ -291,8 +288,7 @@ the sum of the pullback of a unique Picard class on `T` and a unique class kille
 This is what "the sequence of Stacks 0D28 is split" says internally to `Pic(X_T)`; the
 identification of the kernel of `σ_T^*` with `Pic_{X/B}(T)`, which is the remaining content of
 Stacks 0D28, is not proved here. -/
-@[stacks 0D28 "auxiliary: the direct sum decomposition for an arbitrary 03LU coherence datum; \
-the full \
+@[stacks 0D28 "auxiliary: the direct sum decomposition for an arbitrary 03LU coherence datum; the full \
 statement, with no hypothesis, is picardSequence_splitExact"]
 theorem existsUnique_add_sectionPicardPullback_eq_zero (hc : ModulePushforwardCoherence B S hS)
     (σ : s.base ⟶ s.X) (hσ : σ ≫ s.f = 𝟙 s.base) (T : s.SchemesOver) (x : s.picardAt T) :

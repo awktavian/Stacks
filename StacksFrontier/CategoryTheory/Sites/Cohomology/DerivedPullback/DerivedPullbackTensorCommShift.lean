@@ -52,10 +52,9 @@ open AlgebraicGeometry.RingedToposHom
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [local instance]
-  Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
+attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy
 
-variable {X : RingedSite.{c, u, u}} {Y : RingedSite.{c', u, u}}
+variable {X : RingedTopos.{u, c, u}} {Y : RingedTopos.{u, c', u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -141,10 +140,9 @@ open AlgebraicGeometry.RingedToposHom
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [local instance]
-  Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
+attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy
 
-variable {X : RingedSite.{c, u, u}} {Y : RingedSite.{c', u, u}}
+variable {X : RingedTopos.{u, c, u}} {Y : RingedTopos.{u, c', u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -169,7 +167,6 @@ noncomputable def pullbackTensorTotalComplexFlipObjIso
     rw [CategoryTheory.Functor.map_id]
     rfl)
 
-omit [HasSheafify X.J (Type u)] [HasSheafify Y.J (Type u)] in
 /-- The component of `pullbackTensorTotalComplexFlipObjIso f L` at `K` is
 `pullbackTensorTotalComplexIso f K L`. -/
 lemma pullbackTensorTotalComplexFlipObjIso_hom_app
@@ -200,10 +197,9 @@ open AlgebraicGeometry.RingedToposHom
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [local instance]
-  Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
+attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy
 
-variable {X : RingedSite.{c, u, u}} {Y : RingedSite.{c', u, u}}
+variable {X : RingedTopos.{u, c, u}} {Y : RingedTopos.{u, c', u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -216,8 +212,7 @@ variable {X : RingedSite.{c, u, u}} {Y : RingedSite.{c', u, u}}
 
 omit [X.J.HasSheafCompose (forget RingCat.{u})] [X.J.HasSheafCompose (forget AddCommGrpCat.{u})]
   [HasSheafify X.J (Type u)] [Y.J.HasSheafCompose (forget RingCat.{u})]
-  [Y.J.HasSheafCompose (forget AddCommGrpCat.{u})] [HasSheafify Y.J (Type u)]
-  [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
+  [Y.J.HasSheafCompose (forget AddCommGrpCat.{u})] [HasSheafify Y.J (Type u)] in
 /-- Every object of `D(𝒪')` is the class of a K-flat complex with flat terms. -/
 lemma exists_flatKFlatComplexes_iso
     (L : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))) :

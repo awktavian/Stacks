@@ -77,7 +77,7 @@ def cotangentToTensorKerAux : E.ker.Cotangent →ₗ[E.Ring] S ⊗[E.Ring] E.ker
     change (1 : S) ⊗ₜ[E.Ring] (x * y) = 0
     rw [show x * y = (x : E.Ring) • y from Subtype.ext rfl, TensorProduct.tmul_smul,
       TensorProduct.smul_tmul', Algebra.smul_def, mul_one,
-      show algebraMap E.Ring S x = 0 from x.property, TensorProduct.zero_tmul])
+      show algebraMap E.Ring S x = 0 from x.2, TensorProduct.zero_tmul])
 
 /-- The map `J/J² → S ⊗_P J`, `[j] ↦ 1 ⊗ j`. -/
 def cotangentToTensorKer (c : E.Cotangent) : S ⊗[E.Ring] E.ker :=
@@ -86,7 +86,10 @@ def cotangentToTensorKer (c : E.Cotangent) : S ⊗[E.Ring] E.ker :=
 /-- `cotangentToTensorKer` is a left inverse of `tensorKerToCotangent`. -/
 theorem cotangentToTensorKer_tensorKerToCotangent (t : S ⊗[E.Ring] E.ker) :
     E.cotangentToTensorKer (E.tensorKerToCotangent t) = t := by
-  induction t using TensorProduct.inductionOn with
+  induction t using TensorProduct.induction_on with
+  | zero =>
+    change E.cotangentToTensorKerAux (0 : E.Cotangent).val = 0
+    rw [Cotangent.val_zero, map_zero]
   | tmul s j =>
     rw [tensorKerToCotangent_tmul]
     change E.cotangentToTensorKerAux (s • Cotangent.mk j).val = _
@@ -157,7 +160,7 @@ def standardResolutionConormalIso :
           ((standardResolutionConormalIsoApp A B i).hom (overConormalMk _ x))
       have h1 : (((standardResolutionPolynomialSiteCosimplicialObject A B).op ⋙
           polynomialSiteConormalPresheaf A B).map f) (overConormalMk _ x) =
-            overConormalMk _ ⟨_, map_mem_overIdeal _ x.property⟩ :=
+            overConormalMk _ ⟨_, map_mem_overIdeal _ x.2⟩ :=
         overConormalPush_mk _ x
       rw [h1, standardResolutionConormalIsoApp_hom_mk, standardResolutionConormalIsoApp_hom_mk]
       exact (Stacks.Cotangent.conormalSimplicialModule_map_mk.{u, u} A B f x _ rfl).symm)

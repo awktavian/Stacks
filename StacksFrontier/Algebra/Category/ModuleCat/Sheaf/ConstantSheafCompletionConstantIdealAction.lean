@@ -168,7 +168,9 @@ theorem smul_unit_eq_zero_of_constantTensorAction_comp_eq_zero {M : ModuleCat.{w
             ((constantSheaf J (ModuleCat.{w} R)).obj M),
           sheafOfModulesOfConstantRing J (associatedRingMap J a) F) ⟶ Z =>
       (k.val.app U).hom
-        (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction Osharp).unit.app
+        (((PresheafOfModules.sheafificationAdjunction
+              (R := Stacks.SheafOfModules.Tensor.ringSheaf Osharp)
+              (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf Osharp).obj)).unit.app
             (PresheafOfModules.tensorObj
               (sheafOfModulesOfConstantRing J (associatedRingMap J a)
                 ((constantSheaf J (ModuleCat.{w} R)).obj M)).val
@@ -245,7 +247,7 @@ theorem constantTensorAction_comp_completedConstantSheafResidueMap :
       intro z
       induction z using Submodule.Quotient.induction_on with
       | _ b =>
-        exact (Submodule.Quotient.mk_eq_zero _).2 (Ideal.mul_mem_right b I m.property))) U _
+        exact (Submodule.Quotient.mk_eq_zero _).2 (Ideal.mul_mem_right b I m.2))) U _
 
 end Right
 

@@ -74,47 +74,41 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- **[Stacks, Tag 099F] on the ringed topos of a category fibred in groupoids.** For a sheaf of
 ideals `ℐ' ⊆ 𝒪_𝒳` of finite type the derived completion functor along `ℐ'` exists. This is
-`AlgebraicGeometry.RingedSite.isRightAdjoint_ι_isDerivedComplete` at
+`AlgebraicGeometry.RingedToposHom.isRightAdjoint_ι_isDerivedComplete_toRingedSite` at
 `AlgebraicGeometry.Stack.fullRingedTopos`, restated because instance search does not find it at a
 ringed topos of this shape. -/
-theorem isRightAdjoint_ι_isDerivedComplete_fullRingedTopos
+instance isRightAdjoint_ι_isDerivedComplete_fullRingedTopos
     {𝒳 : Type (u + 1)} [Category.{u + 1} 𝒳] (p : 𝒳 ⥤ BigFppfOver B S hS)
     (hp : p.IsFiberedInGroupoids)
     (I' : SheafOfModules.Submodule (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
       (fullRingedTopos.{u, u + 1, u + 1} B S hS p τ
-          (liftedStructureSheaf.{u, u + 1, u + 1} B S hS p τ hp hτ)).O)))
+          (liftedStructureSheaf.{u, u + 1, u + 1} B S hS p τ hp hτ)).toRingedSite.O)))
     [I'.toSheafOfModules.IsFiniteType] :
     (ObjectProperty.ι (RingedSite.IsDerivedComplete.{u + 1, u + 1, u + 1, u + 1}
       (fullRingedTopos.{u, u + 1, u + 1} B S hS p τ
-          (liftedStructureSheaf.{u, u + 1, u + 1} B S hS p τ hp hτ))
+          (liftedStructureSheaf.{u, u + 1, u + 1} B S hS p τ hp hτ)).toRingedSite
         I')).IsRightAdjoint :=
-  RingedSite.isRightAdjoint_ι_isDerivedComplete
-    (fullRingedTopos.{u, u + 1, u + 1} B S hS p τ
-      (liftedStructureSheaf.{u, u + 1, u + 1} B S hS p τ hp hτ)) I'
-
-attribute [local instance]
-  AlgebraicGeometry.Stack.isRightAdjoint_ι_isDerivedComplete_fullRingedTopos
+  RingedToposHom.isRightAdjoint_ι_isDerivedComplete_toRingedSite
+    (X := fullRingedTopos.{u, u + 1, u + 1} B S hS p τ
+        (liftedStructureSheaf.{u, u + 1, u + 1} B S hS p τ hp hτ)) I'
 
 /-- **`f^{-1}ℐ · 𝒪_𝒳` is of finite type when `ℐ` is**, at the morphism of ringed topoi
 `AlgebraicGeometry.Stack.fullRingedToposHom` of a 1-morphism. This is
 `AlgebraicGeometry.RingedToposHom.isFiniteType_inverseImageIdealSheaf` at that morphism,
 restated because instance search does not find it at ringed topoi of this shape. -/
-theorem isFiniteType_inverseImageIdealSheaf_fullRingedToposHom
+instance isFiniteType_inverseImageIdealSheaf_fullRingedToposHom
     {𝒳 : Type (u + 1)} [Category.{u + 1} 𝒳] {𝒴 : Type (u + 1)} [Category.{u + 1} 𝒴]
     (p : 𝒳 ⥤ BigFppfOver B S hS) (q : 𝒴 ⥤ BigFppfOver B S hS) (F : 𝒳 ⥤ 𝒴)
     (hp : p.IsFiberedInGroupoids) (hq : q.IsFiberedInGroupoids)
     (hF : p.IsFibredOneMorphism q F)
     (I : SheafOfModules.Submodule (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
       (fullRingedTopos.{u, u + 1, u + 1} B S hS q τ
-        (liftedStructureSheaf.{u, u + 1, u + 1} B S hS q τ hq hτ)).O)))
+        (liftedStructureSheaf.{u, u + 1, u + 1} B S hS q τ hq hτ)).toRingedSite.O)))
     [I.toSheafOfModules.IsFiniteType] :
     (RingedToposHom.inverseImageIdealSheaf.{u + 1}
       (fullRingedToposHom B S hS p q F hp hq τ hτ hF) I).toSheafOfModules.IsFiniteType :=
   RingedToposHom.isFiniteType_inverseImageIdealSheaf
     (fullRingedToposHom B S hS p q F hp hq τ hτ hF) I inferInstance
-
-attribute [local instance]
-  AlgebraicGeometry.Stack.isFiniteType_inverseImageIdealSheaf_fullRingedToposHom
 
 /-- **`Rf_*` commutes with derived completion at a 1-morphism of categories fibred in groupoids.**
 Let `F : 𝒳 ⥤ 𝒴` be a 1-morphism of categories fibred in groupoids over the big fppf site of `S`,
@@ -135,12 +129,12 @@ theorem isIso_derivedCompletionPushforwardComparison_fullRingedToposHom
     (hF : p.IsFibredOneMorphism q F)
     (I : SheafOfModules.Submodule (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
       (fullRingedTopos.{u, u + 1, u + 1} B S hS q τ
-        (liftedStructureSheaf.{u, u + 1, u + 1} B S hS q τ hq hτ)).O)))
+        (liftedStructureSheaf.{u, u + 1, u + 1} B S hS q τ hq hτ)).toRingedSite.O)))
     [I.toSheafOfModules.IsFiniteType]
     (K : letI := HasDerivedCategory.standard; DerivedCategory (SheafOfModules.{u + 1}
       (Stacks.SheafOfModules.Tensor.ringSheaf
         (fullRingedTopos.{u, u + 1, u + 1} B S hS p τ
-          (liftedStructureSheaf.{u, u + 1, u + 1} B S hS p τ hp hτ)).O))) :
+          (liftedStructureSheaf.{u, u + 1, u + 1} B S hS p τ hp hτ)).toRingedSite.O))) :
     IsIso ((RingedToposHom.derivedCompletionPushforwardComparison
       (fullRingedToposHom B S hS p q F hp hq τ hτ hF) I
       (RingedToposHom.inverseImageIdealSheaf.{u + 1}
@@ -182,8 +176,7 @@ any topology `τ` coarser than the fppf one, a sheaf of ideals `ℐ ⊂ 𝒪_�
 **every** object `K` of `D(𝒪_𝒳)`, so in particular for every complex of quasi-coherent \
 modules, and every quasi-coherent sheaf of ideals of finite type is an admissible `ℐ`. The \
 proof is [Stacks, Tag 0A0G] for an arbitrary morphism of ringed topoi, \
-`AlgebraicGeometry.RingedToposHom.isIso_derivedCompletionPushforwardComparison_\
-inverseImageIdealSheaf_of_isFiniteType`, \
+`AlgebraicGeometry.RingedToposHom.isIso_derivedCompletionPushforwardComparison_inverseImageIdealSheaf_of_isFiniteType`, \
 at the morphism of ringed topoi of [Stacks, Tag 06TW], \
 `AlgebraicGeometry.Stack.fullRingedToposHom`; it holds for every 1-morphism of categories \
 fibred in groupoids over the big fppf site, \
@@ -203,12 +196,12 @@ theorem isIso_derivedCompletionPushforwardComparison_of_isAlgebraicStack
     (f : 𝒳 ⥤ᵇ 𝒴)
     (I : SheafOfModules.Submodule (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
       (fullRingedTopos.{u, u + 1, u + 1} B S hS 𝒴.p τ
-        (liftedStructureSheaf.{u, u + 1, u + 1} B S hS 𝒴.p τ h𝒴.fst hτ)).O)))
+        (liftedStructureSheaf.{u, u + 1, u + 1} B S hS 𝒴.p τ h𝒴.fst hτ)).toRingedSite.O)))
     [I.toSheafOfModules.IsFiniteType]
     (K : letI := HasDerivedCategory.standard; DerivedCategory (SheafOfModules.{u + 1}
       (Stacks.SheafOfModules.Tensor.ringSheaf
         (fullRingedTopos.{u, u + 1, u + 1} B S hS 𝒳.p τ
-          (liftedStructureSheaf.{u, u + 1, u + 1} B S hS 𝒳.p τ h𝒳.fst hτ)).O))) :
+          (liftedStructureSheaf.{u, u + 1, u + 1} B S hS 𝒳.p τ h𝒳.fst hτ)).toRingedSite.O))) :
     IsIso ((RingedToposHom.derivedCompletionPushforwardComparison
       (fullRingedToposHom B S hS 𝒳.p 𝒴.p f.toFunctor h𝒳.fst h𝒴.fst τ hτ
         (.of_isFiberedInGroupoids h𝒴.fst f.w)) I

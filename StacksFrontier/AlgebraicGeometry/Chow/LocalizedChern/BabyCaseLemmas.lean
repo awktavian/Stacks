@@ -124,8 +124,7 @@ displayed identity and the ones after it (and so on)"]
 theorem closedCoverPowerSum_succ (q : ℕ) :
     closedCoverPowerSum C sX i₁ i₂ sX₂ hi₂ hE₂ (q + 1) hcover hzero =
       ∑ j ∈ (Finset.range q).attach, ((-1 : ℤ) ^ (j : ℕ)) •
-          bivariantClassDegreeCongr C _ sX₂ sX i₂ hi₂ (newton_degree_eq
-              (Finset.mem_range.mp j.property))
+          bivariantClassDegreeCongr C _ sX₂ sX i₂ hi₂ (newton_degree_eq (Finset.mem_range.mp j.2))
             (supportedMul C sX₂ sX i₂ hi₂
               (closedCoverChernClassOfIsZero C sX i₁ i₂ sX₂ hi₂ hE₂ hcover hzero ((j : ℕ) + 1)
                 (Nat.succ_pos _))
@@ -382,10 +381,10 @@ theorem closedCoverChernClass_derivedTwist_of_isZero {E₂ : DerivedCategory X�
         (isZero_derivedPullback_derivedTwist (pullback.snd i₁ i₂) _ hzero) i hi =
       ∑ j ∈ (Finset.range i).attach, Ring.choose (-(i : ℤ) + (j : ℕ)) (j : ℕ) •
         bivariantClassDegreeCongr C _ (i₂ ≫ sX) sX i₂ rfl
-          (twist_degree_eq (Finset.mem_range.mp j.property))
+          (twist_degree_eq (Finset.mem_range.mp j.2))
           (supportedRightComp C (i₂ ≫ sX) sX i₂ rfl
             (closedCoverChernClassOfIsZero C sX i₁ i₂ (i₂ ≫ sX) rfl hE₂ hcover hzero (i - j)
-              (by have := Finset.mem_range.mp j.property; omega))
+              (by have := Finset.mem_range.mp j.2; omega))
             ((TotalChowClass.firstChernTotal C sX L ^ (j : ℕ)) (j : ℕ))) := by
   have := isInvertible_pullback i₂ L
   have hc := perfectChernClass_derivedTwist_apply C (i₂ ≫ sX) ((Scheme.Modules.pullback i₂).obj L)
@@ -429,10 +428,10 @@ theorem closedCoverChernClass_derivedTwist {E₂ : DerivedCategory X₂.Modules}
         (isZero_derivedPullback_derivedTwist (pullback.snd i₁ i₂) _ hzero) i hi =
       ∑ j ∈ (Finset.range i).attach, Ring.choose (-(i : ℤ) + (j : ℕ)) (j : ℕ) •
         bivariantClassDegreeCongr C _ (i₂ ≫ sX) sX i₂ rfl
-          (twist_degree_eq (Finset.mem_range.mp j.property))
+          (twist_degree_eq (Finset.mem_range.mp j.2))
           (supportedRightComp C (i₂ ≫ sX) sX i₂ rfl
             (closedCoverChernClassOfIsZero C sX i₁ i₂ (i₂ ≫ sX) rfl hE₂ hcover hzero (i - j)
-              (by have := Finset.mem_range.mp j.property; omega))
+              (by have := Finset.mem_range.mp j.2; omega))
             ((TotalChowClass.firstChernTotal C sX L ^ (j : ℕ)) (j : ℕ))) :=
   closedCoverChernClass_derivedTwist_of_isZero C sX i₁ i₂ hcover L perfect hE₂ constantRank _ i hi
 

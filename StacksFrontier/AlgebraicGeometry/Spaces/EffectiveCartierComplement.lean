@@ -40,9 +40,6 @@ into `X` is an affine morphism, and `U` is scheme-theoretically dense in `X`.
 * [Stacks Project, Tag 03DL](https://stacks.math.columbia.edu/tag/03DL)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -64,7 +61,7 @@ theorem exists_generatingSections_equiv_fin_one_of_isColimit {C : Type u} [Categ
   have hfac (j : ULift.{w} (Fin 1)) :
       (_root_.SheafOfModules.freeCofan (R := R) (ULift.{w} (Fin 1))).inj j ≫ φ = ι j.down := by
     apply M.unitHomEquiv.injective
-    change M.freeHomEquiv φ j = M.unitHomEquiv (ι j.down)
+    show M.freeHomEquiv φ j = M.unitHomEquiv (ι j.down)
     simp [φ]
   have hEpi : Epi φ := by
     constructor
@@ -109,7 +106,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- An effective Cartier divisor is a locally principal closed subspace. -/
 theorem isLocallyPrincipal_of_isEffectiveCartierDivisor (X : AlgebraicSpaces B S hS)
-    (D : ClosedSubspaces B S hS X.obj) (hD : IsEffectiveCartierDivisor B S hS X D) :
+    (D : ClosedSubspaces B S hS X.1) (hD : IsEffectiveCartierDivisor B S hS X D) :
     IsLocallyPrincipal B S hS X D :=
   RingedSite.IsFiniteLocallyFreeOfRank.isLocallyGeneratedByOnSite_one
     (isFiniteLocallyFreeOfRank_one_definingIdealSheaf B S hS X D hD)
@@ -118,8 +115,8 @@ theorem isLocallyPrincipal_of_isEffectiveCartierDivisor (X : AlgebraicSpaces B S
 the inclusion of the open complement `X ∖ D` into `X` is an affine morphism. -/
 @[stacks 083S "the complement is affine over the ambient algebraic space"]
 theorem isAffineHom_ι_openComplement_of_isEffectiveCartierDivisor (X : AlgebraicSpaces B S hS)
-    (D : ClosedSubspaces B S hS X.obj) (hD : IsEffectiveCartierDivisor B S hS X D) :
-    IsAffineHom B S hS (openComplement B S hS D.val).ι :=
+    (D : ClosedSubspaces B S hS X.1) (hD : IsEffectiveCartierDivisor B S hS X D) :
+    IsAffineHom B S hS (openComplement B S hS D.1).ι :=
   isAffineHom_ι_openComplement B S hS X D
     (isLocallyPrincipal_of_isEffectiveCartierDivisor B S hS X D hD)
 
@@ -127,13 +124,13 @@ theorem isAffineHom_ι_openComplement_of_isEffectiveCartierDivisor (X : Algebrai
 `(X ∖ D) ×_X A` is the set-theoretic complement of the image of the base change
 `D ×_X A ⟶ A`. -/
 theorem range_snd_openComplement (X : AlgebraicSpaces B S hS)
-    (D : ClosedSubspaces B S hS X.obj)
-    (hU : IsOpenImmersion B S hS (openComplement B S hS D.val).ι)
-    {A : BigFppfOver B S hS} (q : yoneda.obj A ⟶ X.obj) :
+    (D : ClosedSubspaces B S hS X.1)
+    (hU : IsOpenImmersion B S hS (openComplement B S hS D.1).ι)
+    {A : BigFppfOver B S hS} (q : yoneda.obj A ⟶ X.1) :
     Set.range ((BigFppfOver.toScheme B S hS).map (hU.rep.snd q)) =
-      (Set.range ((BigFppfOver.toScheme B S hS).map (D.property.2.rep.snd q)))ᶜ := by
+      (Set.range ((BigFppfOver.toScheme B S hS).map (D.2.2.rep.snd q)))ᶜ := by
   rw [range_snd_eq_image_preimage_range_pointsMap B S hS
-    (openComplement B S hS D.val).ι hU q, range_pointsMap_ι_openComplement B S hS D.val]
+    (openComplement B S hS D.1).ι hU q, range_pointsMap_ι_openComplement B S hS D.1]
   refine Set.ext fun y => ⟨?_, fun hy => ?_⟩
   · rintro ⟨w, hw, rfl⟩
     exact fun hy => hw ((mem_range_pointsMap_ι_iff B S hS X D q w).2 hy)
@@ -144,38 +141,38 @@ theorem range_snd_openComplement (X : AlgebraicSpaces B S hS)
 the open complement `X ∖ D` is scheme-theoretically dense in `X`. -/
 @[stacks 083S "the complement is scheme theoretically dense in the ambient algebraic space"]
 theorem isSchemeTheoreticallyDense_openComplement_of_isEffectiveCartierDivisor
-    (X : AlgebraicSpaces B S hS) (D : ClosedSubspaces B S hS X.obj)
+    (X : AlgebraicSpaces B S hS) (D : ClosedSubspaces B S hS X.1)
     (hD : IsEffectiveCartierDivisor B S hS X D) :
-    IsSchemeTheoreticallyDense B S hS (openComplement B S hS D.val) := by
-  have hU : IsOpenImmersion B S hS (openComplement B S hS D.val).ι :=
-    (isOpenSubspace_openComplement B S hS X.property D.val D.property).2
+    IsSchemeTheoreticallyDense B S hS (openComplement B S hS D.1) := by
+  have hU : IsOpenImmersion B S hS (openComplement B S hS D.1).ι :=
+    (isOpenSubspace_openComplement B S hS X.2 D.1 D.2).2
   rw [isSchemeTheoreticallyDense_iff_forall_chart_mono_c B S hS _ hU]
   intro V
   have hclosed : _root_.AlgebraicGeometry.IsClosedImmersion
-      ((BigFppfOver.toScheme B S hS).map (D.property.2.rep.snd V.obj.hom)) :=
-    D.property.2.property_snd V.obj.hom
+      ((BigFppfOver.toScheme B S hS).map (D.2.2.rep.snd V.1.hom)) :=
+    D.2.2.property_snd V.1.hom
   have hopen : _root_.AlgebraicGeometry.IsOpenImmersion
-      ((BigFppfOver.toScheme B S hS).map (hU.rep.snd V.obj.hom)) :=
-    hU.property_snd V.obj.hom
+      ((BigFppfOver.toScheme B S hS).map (hU.rep.snd V.1.hom)) :=
+    hU.property_snd V.1.hom
   have hI : Stacks.Divisors.IsEffectiveCartierDivisor
-      ((BigFppfOver.toScheme B S hS).map (D.property.2.rep.snd V.obj.hom)).ker :=
-    (isSchemeEffectiveCartierPullback_iff B S hS X D V.obj.left V.obj.hom).1
-      (hasEffectiveCartierEtalePullbacks_of_isEffectiveCartier B S hS X D hD V.obj.left
-        V.obj.hom (isEtale_of_presheaf_etale B S hS V.property))
+      ((BigFppfOver.toScheme B S hS).map (D.2.2.rep.snd V.1.hom)).ker :=
+    (isSchemeEffectiveCartierPullback_iff B S hS X D V.1.left V.1.hom).1
+      (hasEffectiveCartierEtalePullbacks_of_isEffectiveCartier B S hS X D hD V.1.left
+        V.1.hom (isEtale_of_presheaf_etale B S hS V.2))
   have hsupport : (((BigFppfOver.toScheme B S hS).map
-      (D.property.2.rep.snd V.obj.hom)).ker.support : Set _) =
-      Set.range ((BigFppfOver.toScheme B S hS).map (D.property.2.rep.snd V.obj.hom)) := by
+      (D.2.2.rep.snd V.1.hom)).ker.support : Set _) =
+      Set.range ((BigFppfOver.toScheme B S hS).map (D.2.2.rep.snd V.1.hom)) := by
     have hcl : IsClosed (Set.range ((BigFppfOver.toScheme B S hS).map
-        (D.property.2.rep.snd V.obj.hom))) :=
+        (D.2.2.rep.snd V.1.hom))) :=
       (_root_.AlgebraicGeometry.IsClosedImmersion.iff_isPreimmersion.mp hclosed).2
     rw [Scheme.Hom.support_ker, hcl.closure_eq]
-  have hrange : ((BigFppfOver.toScheme B S hS).map (hU.rep.snd V.obj.hom)).opensRange =
-      ((BigFppfOver.toScheme B S hS).map (D.property.2.rep.snd V.obj.hom)).ker.support.compl := by
+  have hrange : ((BigFppfOver.toScheme B S hS).map (hU.rep.snd V.1.hom)).opensRange =
+      ((BigFppfOver.toScheme B S hS).map (D.2.2.rep.snd V.1.hom)).ker.support.compl := by
     refine TopologicalSpace.Opens.ext ?_
-    rw [Scheme.Hom.coe_opensRange, range_snd_openComplement B S hS X D hU V.obj.hom,
+    rw [Scheme.Hom.coe_opensRange, range_snd_openComplement B S hS X D hU V.1.hom,
       TopologicalSpace.Closeds.coe_compl, hsupport]
   exact (_root_.AlgebraicGeometry.isSchemeTheoreticallyDense_opensRange_iff_mono
-    ((BigFppfOver.toScheme B S hS).map (hU.rep.snd V.obj.hom))).1
+    ((BigFppfOver.toScheme B S hS).map (hU.rep.snd V.1.hom))).1
     (hrange ▸ Stacks.Divisors.isSchemeTheoreticallyDense_compl_of_isEffectiveCartierDivisor _ hI)
 
 end AlgebraicGeometry.Space

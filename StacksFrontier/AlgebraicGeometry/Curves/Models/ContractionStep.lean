@@ -170,7 +170,7 @@ theorem mem_genericPoints_of_mem_codimOneSpecialFibrePoints {X : Scheme.{u}}
   have hyF : y ∈ F := closure_minimal (Subtype.coe_image_subset F T) hFcl hy.mem
   have hxT : (⟨x, hx.1⟩ : F) ∈ T := hle (subset_closure rfl)
   have hyx : y ⤳ x := hy.specializes (subset_closure ⟨_, hxT, rfl⟩)
-  have hyt : y ⤳ t.val := hy.specializes (subset_closure ⟨t, ht, rfl⟩)
+  have hyt : y ⤳ t.1 := hy.specializes (subset_closure ⟨t, ht, rfl⟩)
   rw [eq_of_specializes_of_mem_codimOneSpecialFibrePoints p hx hyF hyx] at hyt
   rw [← specializes_iff_mem_closure]
   exact Topology.IsInducing.subtypeVal.specializes_iff.mp hyt

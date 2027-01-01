@@ -92,23 +92,20 @@ variable {T Y W : Scheme.{u}} (p : Y ⟶ T) (t : T) (b : W ⟶ T)
   (hr : r ≫ b = T.fromSpecResidueField t)
   (hfst : j ≫ pullback.fst p b = p.fiberι t)
   (hsnd : j ≫ pullback.snd p b = p.fiberToSpecResidueField t ≫ r)
-
-section Chart
-
-variable {T₀ : T.Opens} {W₀ : W.Opens} {U : Y.Opens}
+  {T₀ : T.Opens} {W₀ : W.Opens} {U : Y.Opens}
   (hT₀ : IsAffineOpen T₀) (hW₀ : IsAffineOpen W₀) (hU : IsAffineOpen U)
   (hW₀T : W₀ ≤ b ⁻¹ᵁ T₀) (hUT : U ≤ p ⁻¹ᵁ T₀)
   (hrW : (⊤ : (Spec (CommRingCat.of (T.residueField t))).Opens) ≤ r ⁻¹ᵁ W₀)
   (V : (pullback p b).affineOpens)
-  (hV : V.val = pullback.fst p b ⁻¹ᵁ U ⊓ pullback.snd p b ⁻¹ᵁ W₀)
+  (hV : V.1 = pullback.fst p b ⁻¹ᵁ U ⊓ pullback.snd p b ⁻¹ᵁ W₀)
 
 /-- The preimage in the fibre of the chart of the base change is the chart of the fibre cut out by
 the same affine open of `Y`. -/
 theorem preimage_eq_of_fibreImmersion :
-    j ⁻¹ᵁ V.val = j ⁻¹ᵁ V.val ⊓ p.fiberToSpecResidueField t ⁻¹ᵁ ⊤ := by
+    j ⁻¹ᵁ V.1 = j ⁻¹ᵁ V.1 ⊓ p.fiberToSpecResidueField t ⁻¹ᵁ ⊤ := by
   simp
 
-include hr hfst hsnd hW₀ hrW hV in
+include hr hfst hsnd hT₀ hW₀ hU hW₀T hUT hrW hV in
 /-- **The sections of the chart of the base change and of the corresponding chart of the fibre
 form a pushout square of rings.** This is
 `AlgebraicGeometry.isPushout_appLE_of_isPullback_inter` for the cartesian square
@@ -117,20 +114,20 @@ open `W₀` of `W` and whose two other charts are the chart `V` of the base chan
 `Spec κ(t)`. -/
 theorem isPushout_chart_of_fibreImmersion :
     IsPushout
-      (CommRingCat.ofHom ((pullback.snd p b).appLE W₀ V.val (chart_le_preimage_right hV)).hom)
+      (CommRingCat.ofHom ((pullback.snd p b).appLE W₀ V.1 (chart_le_preimage_right hV)).hom)
       (CommRingCat.ofHom (r.appLE W₀ ⊤ hrW).hom)
       (CommRingCat.ofHom
-        (j.appLE V.val (j ⁻¹ᵁ V.val) le_rfl).hom)
+        (j.appLE V.1 (j ⁻¹ᵁ V.1) le_rfl).hom)
       (CommRingCat.ofHom
-        ((p.fiberToSpecResidueField t).appLE ⊤ (j ⁻¹ᵁ V.val) (by simp)).hom) := by
-  have hpre : j ⁻¹ᵁ V.val = j ⁻¹ᵁ V.val ⊓ p.fiberToSpecResidueField t ⁻¹ᵁ ⊤ :=
+        ((p.fiberToSpecResidueField t).appLE ⊤ (j ⁻¹ᵁ V.1) (by simp)).hom) := by
+  have hpre : j ⁻¹ᵁ V.1 = j ⁻¹ᵁ V.1 ⊓ p.fiberToSpecResidueField t ⁻¹ᵁ ⊤ :=
     preimage_eq_of_fibreImmersion p t b j V
   have hsq := (isPullback_fibre_of_immersionData p t b r j hr hfst hsnd).flip
-  exact isPushout_appLE_of_isPullback_inter hsq hW₀ V.property
+  exact isPushout_appLE_of_isPullback_inter hsq hW₀ V.2
     (isAffineOpen_top (Spec (CommRingCat.of (T.residueField t))))
     (chart_le_preimage_right hV) hrW hpre le_rfl (by simp)
 
-include hr hfst hsnd hW₀ hrW hV in
+include hr hfst hsnd hT₀ hW₀ hU hW₀T hUT hrW hV in
 /-- **The fibre is cut out in the chart of the base change by the ideal of the chosen point.** The
 kernel ideal of `j` on the chart `V` is the ideal that the kernel of `Γ(W, W₀) → κ(t)` generates
 there. For `W = Spec(𝒪^∧_{S,s})` and `r` the closed point this is the statement that `Y_t` is cut
@@ -140,8 +137,8 @@ theorem chartIdeal_eq_of_fibreImmersion
     (hsurj : Function.Surjective (r.appLE W₀ ⊤ hrW).hom) :
     Stacks.Conormal.chartIdeal j V =
       (RingHom.ker (r.appLE W₀ ⊤ hrW).hom).map
-        ((pullback.snd p b).appLE W₀ V.val (chart_le_preimage_right hV)).hom := by
-  have hpo := isPushout_chart_of_fibreImmersion p t b r j hr hfst hsnd hW₀ hrW V hV
+        ((pullback.snd p b).appLE W₀ V.1 (chart_le_preimage_right hV)).hom := by
+  have hpo := isPushout_chart_of_fibreImmersion p t b r j hr hfst hsnd hT₀ hW₀ hU hW₀T hUT hrW V hV
   have hk := Stacks.Flatness.ker_inl_of_isPushout hpo hsurj
   rw [Stacks.Conormal.chartIdeal, Scheme.Hom.app_eq_appLE]
   exact hk
@@ -165,11 +162,11 @@ theorem map_chartIdeal_sectionsTensorEquiv (I : Ideal D)
     (Stacks.Conormal.chartIdeal j V).map
         (sectionsTensorEquiv (IsPullback.of_hasPullback p b) hW₀T hUT hV hT₀ hW₀ hU eC eD eB
             hD hB :
-          Γ(pullback p b, V.val) →+* TensorProduct C D B) =
+          Γ(pullback p b, V.1) →+* TensorProduct C D B) =
       I.map (algebraMap D (TensorProduct C D B)) := by
   have hleg : (sectionsTensorEquiv (IsPullback.of_hasPullback p b) hW₀T hUT hV hT₀ hW₀ hU eC eD eB
-          hD hB : Γ(pullback p b, V.val) →+* TensorProduct C D B).comp
-        ((pullback.snd p b).appLE W₀ V.val (chart_le_preimage_right hV)).hom =
+          hD hB : Γ(pullback p b, V.1) →+* TensorProduct C D B).comp
+        ((pullback.snd p b).appLE W₀ V.1 (chart_le_preimage_right hV)).hom =
       (Algebra.TensorProduct.includeLeftRingHom : D →+* TensorProduct C D B).comp
         (eD : Γ(W, W₀) →+* D) :=
     RingHom.ext fun d => sectionsTensorEquiv_appLE_right (IsPullback.of_hasPullback p b) hW₀T hUT
@@ -177,7 +174,7 @@ theorem map_chartIdeal_sectionsTensorEquiv (I : Ideal D)
   have halg : (algebraMap D (TensorProduct C D B) : D →+* TensorProduct C D B) =
       Algebra.TensorProduct.includeLeftRingHom :=
     RingHom.ext fun d => by simp [Algebra.TensorProduct.algebraMap_apply]
-  rw [chartIdeal_eq_of_fibreImmersion p t b r j hr hfst hsnd hW₀ hrW V hV hsurj,
+  rw [chartIdeal_eq_of_fibreImmersion p t b r j hr hfst hsnd hT₀ hW₀ hU hW₀T hUT hrW V hV hsurj,
     Ideal.map_map, hleg, ← Ideal.map_map, hI, halg]
 
 include hr hfst hsnd hT₀ hW₀ hU hW₀T hUT hrW hV eC hD hB in
@@ -245,8 +242,8 @@ theorem toSourceHom_chartQuotientPresentationOfPullbackChart_C {n m : ℕ}
     (hsurj : Function.Surjective (r.appLE W₀ ⊤ hrW).hom) (d : D) :
     (chartQuotientPresentationOfPullbackChart p t b r j hr hfst hsnd hT₀ hW₀ hU hW₀T hUT hrW V hV
           eC eD eB hD hB P I hI hsurj).toSourceHom (MvPolynomial.C d) =
-      (j.app V.val).hom
-        (((pullback.snd p b).appLE W₀ V.val (chart_le_preimage_right hV)).hom (eD.symm d)) := by
+      (j.app V.1).hom
+        (((pullback.snd p b).appLE W₀ V.1 (chart_le_preimage_right hV)).hom (eD.symm d)) := by
   have hleg := sectionsTensorEquiv_appLE_right (IsPullback.of_hasPullback p b) hW₀T hUT hV hT₀ hW₀
     hU eC eD eB hD hB (eD.symm d)
   rw [eD.apply_symm_apply] at hleg
@@ -268,8 +265,8 @@ theorem toSourceHom_chartQuotientPresentationOfPullbackChart_X {n m : ℕ}
     (hsurj : Function.Surjective (r.appLE W₀ ⊤ hrW).hom) (i : Fin n) :
     (chartQuotientPresentationOfPullbackChart p t b r j hr hfst hsnd hT₀ hW₀ hU hW₀T hUT hrW V hV
           eC eD eB hD hB P I hI hsurj).toSourceHom (MvPolynomial.X i) =
-      (j.app V.val).hom
-        (((pullback.fst p b).appLE U V.val (chart_le_preimage_left hV)).hom
+      (j.app V.1).hom
+        (((pullback.fst p b).appLE U V.1 (chart_le_preimage_left hV)).hom
           (eB.symm (P.val i))) := by
   have hleg := sectionsTensorEquiv_appLE_left (IsPullback.of_hasPullback p b) hW₀T hUT hV hT₀ hW₀
     hU eC eD eB hD hB (eB.symm (P.val i))
@@ -284,8 +281,6 @@ theorem toSourceHom_chartQuotientPresentationOfPullbackChart_X {n m : ℕ}
 
 end Presentation
 
-end Chart
-
 section Restriction
 
 variable {T₀ : T.Opens} {W₀ : W.Opens} {U U' : Y.Opens}
@@ -293,9 +288,9 @@ variable {T₀ : T.Opens} {W₀ : W.Opens} {U U' : Y.Opens}
   (hW₀T : W₀ ≤ b ⁻¹ᵁ T₀) (hUT : U ≤ p ⁻¹ᵁ T₀) (hU'T : U' ≤ p ⁻¹ᵁ T₀)
   (hrW : (⊤ : (Spec (CommRingCat.of (T.residueField t))).Opens) ≤ r ⁻¹ᵁ W₀)
   (V V' : (pullback p b).affineOpens)
-  (hV : V.val = pullback.fst p b ⁻¹ᵁ U ⊓ pullback.snd p b ⁻¹ᵁ W₀)
-  (hV' : V'.val = pullback.fst p b ⁻¹ᵁ U' ⊓ pullback.snd p b ⁻¹ᵁ W₀)
-  (hUU : U' ≤ U) (hVV : V'.val ≤ V.val)
+  (hV : V.1 = pullback.fst p b ⁻¹ᵁ U ⊓ pullback.snd p b ⁻¹ᵁ W₀)
+  (hV' : V'.1 = pullback.fst p b ⁻¹ᵁ U' ⊓ pullback.snd p b ⁻¹ᵁ W₀)
+  (hUU : U' ≤ U) (hVV : V'.1 ≤ V.1)
   {C D B B' : Type u} [CommRing C] [CommRing D] [CommRing B] [CommRing B']
   [Algebra C D] [Algebra C B] [Algebra C B']
   (eC : Γ(T, T₀) ≃+* C) (eD : Γ(W, W₀) ≃+* D) (eB : Γ(Y, U) ≃+* B) (eB' : Γ(Y, U') ≃+* B')
@@ -364,8 +359,7 @@ commutation laws are the hypotheses, and are what
 `Stacks.ConormalApproximation.equiv_restrict_chartQuotientPresentationOfPullbackChart` supplies
 for the charts of a base change, once on each side. -/
 def chartQuotientPresentationHomOfRename {Z X X' : Scheme.{u}} {i : Z ⟶ X} {i' : Z ⟶ X'}
-    {V VW : X.affineOpens} {V' VW' : X'.affineOpens} {hWV : VW.val ≤ V.val}
-    {hWV' : VW'.val ≤ V'.val}
+    {V VW : X.affineOpens} {V' VW' : X'.affineOpens} {hWV : VW.1 ≤ V.1} {hWV' : VW'.1 ≤ V'.1}
     {D : Type v} [CommRing D] {I : Ideal D} {n n' : ℕ} (ι : Fin n → Fin n')
     {R R' : Ideal (MvPolynomial (Fin n) D)} {S S' : Ideal (MvPolynomial (Fin n') D)}
     (pV : Stacks.Conormal.ChartQuotientPresentation i V
@@ -412,16 +406,18 @@ theorem chartIdeal_eq_of_fibreImmersion_fromSpecStalk
     (hfst : j ≫ pullback.fst p (Spec.map σ ≫ T.fromSpecStalk t) = p.fiberι t)
     (hsnd : j ≫ pullback.snd p (Spec.map σ ≫ T.fromSpecStalk t) =
       p.fiberToSpecResidueField t ≫ r)
-    {W₀ : (Spec A).Opens} {U : Y.Opens} (hW₀ : IsAffineOpen W₀)
+    {T₀ : T.Opens} {W₀ : (Spec A).Opens} {U : Y.Opens}
+    (hT₀ : IsAffineOpen T₀) (hW₀ : IsAffineOpen W₀) (hU : IsAffineOpen U)
+    (hW₀T : W₀ ≤ (Spec.map σ ≫ T.fromSpecStalk t) ⁻¹ᵁ T₀) (hUT : U ≤ p ⁻¹ᵁ T₀)
     (hrW : (⊤ : (Spec (CommRingCat.of (T.residueField t))).Opens) ≤ r ⁻¹ᵁ W₀)
     (V : (pullback p (Spec.map σ ≫ T.fromSpecStalk t)).affineOpens)
-    (hV : V.val = pullback.fst p (Spec.map σ ≫ T.fromSpecStalk t) ⁻¹ᵁ U ⊓
+    (hV : V.1 = pullback.fst p (Spec.map σ ≫ T.fromSpecStalk t) ⁻¹ᵁ U ⊓
       pullback.snd p (Spec.map σ ≫ T.fromSpecStalk t) ⁻¹ᵁ W₀) :
     Stacks.Conormal.chartIdeal j V =
       (RingHom.ker (r.appLE W₀ ⊤ hrW).hom).map
-        ((pullback.snd p (Spec.map σ ≫ T.fromSpecStalk t)).appLE W₀ V.val
+        ((pullback.snd p (Spec.map σ ≫ T.fromSpecStalk t)).appLE W₀ V.1
           (chart_le_preimage_right hV)).hom :=
-  chartIdeal_eq_of_fibreImmersion p t _ r j hr hfst hsnd hW₀ hrW V hV
+  chartIdeal_eq_of_fibreImmersion p t _ r j hr hfst hsnd hT₀ hW₀ hU hW₀T hUT hrW V hV
     (surjective_appLE_of_comp_eq_fromSpecResidueField t σ r hr W₀ hrW)
 
 end Stacks.ConormalApproximation

@@ -63,22 +63,22 @@ def kFlatQuotientCore : (kFlatQuotient R).CoreMonoidal where
   εIso := Iso.refl _
   μIso X Y :=
     (kFlatObjects (curriedTensor (Mod R))).isoMk
-      (CochainComplex.KFlatMonoidal.homotopyMu (Mod R) X.obj Y.obj)
+      (CochainComplex.KFlatMonoidal.homotopyMu (Mod R) X.1 Y.1)
   μIso_hom_natural_left f X' :=
     (kFlatObjects (curriedTensor (Mod R))).ι.map_injective
-      (Functor.LaxMonoidal.μ_natural_left (F := homQ R) f.hom X'.obj)
+      (Functor.LaxMonoidal.μ_natural_left (F := homQ R) f.hom X'.1)
   μIso_hom_natural_right X' f :=
     (kFlatObjects (curriedTensor (Mod R))).ι.map_injective
-      (Functor.LaxMonoidal.μ_natural_right (F := homQ R) X'.obj f.hom)
+      (Functor.LaxMonoidal.μ_natural_right (F := homQ R) X'.1 f.hom)
   associativity X Y Z :=
     (kFlatObjects (curriedTensor (Mod R))).ι.map_injective
-      (Functor.LaxMonoidal.associativity (homQ R) X.obj Y.obj Z.obj)
+      (Functor.LaxMonoidal.associativity (homQ R) X.1 Y.1 Z.1)
   left_unitality X :=
     (kFlatObjects (curriedTensor (Mod R))).ι.map_injective
-      (Functor.LaxMonoidal.left_unitality (homQ R) X.obj)
+      (Functor.LaxMonoidal.left_unitality (homQ R) X.1)
   right_unitality X :=
     (kFlatObjects (curriedTensor (Mod R))).ι.map_injective
-      (Functor.LaxMonoidal.right_unitality (homQ R) X.obj)
+      (Functor.LaxMonoidal.right_unitality (homQ R) X.1)
 
 end Stacks.SheafOfModules.DerivedMonoidalGeneral
 

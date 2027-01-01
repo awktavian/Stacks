@@ -118,7 +118,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- The structure sheaf of an algebraic space `Z`, regarded as an `𝒪_Z`-module.  It is the
 neutral element for the tensor product, so its Picard class is the zero of `Pic(Z)`, and a
 trivialisation of an invertible module is an isomorphism with it. -/
-abbrev structureModule (Z : AlgebraicSpaces B S hS) : Modules.{u, u} B S hS Z.obj Z.property :=
+abbrev structureModule (Z : AlgebraicSpaces B S hS) : Modules.{u, u} B S hS Z.1 Z.2 :=
   SheafOfModules.unit _
 
 /-- The structure sheaf is an invertible module. -/
@@ -137,7 +137,7 @@ theorem picardClass_structureModule (Z : AlgebraicSpaces B S hS) :
 `𝒪_Z`-module is the zero of `Pic(Z)` if and only if the module is isomorphic to the structure
 sheaf. -/
 theorem picardClass_eq_zero_iff (Z : AlgebraicSpaces B S hS)
-    (L : Modules.{u, u} B S hS Z.obj Z.property) (hL : IsInvertibleModule Z L) :
+    (L : Modules.{u, u} B S hS Z.1 Z.2) (hL : IsInvertibleModule Z L) :
     picardClass Z L hL = 0 ↔ Nonempty (L ≅ structureModule Z) := by
   rw [← picardClass_structureModule Z]
   exact picardClass_eq_picardClass_iff Z L (structureModule Z) hL
@@ -191,7 +191,7 @@ def sectionPicardPullback (σ : s.base ⟶ s.X) (hσ : σ ≫ s.f = 𝟙 s.base)
 
 /-- `σ_T^*` sends the class of `L` to the class of its inverse image along `σ_T`. -/
 theorem sectionPicardPullback_picardClass (σ : s.base ⟶ s.X) (hσ : σ ≫ s.f = 𝟙 s.base)
-    (T : s.SchemesOver) (L : Modules.{u, u} B S hS (s.baseChange T).obj (s.baseChange T).property)
+    (T : s.SchemesOver) (L : Modules.{u, u} B S hS (s.baseChange T).1 (s.baseChange T).2)
     (hL : IsInvertibleModule (s.baseChange T) L) :
     sectionPicardPullback σ hσ T (picardClass _ L hL) =
       picardClass _ ((modulePullback B S hS (baseChangeSection σ hσ T)).obj L)
@@ -205,7 +205,7 @@ theorem sectionPicardPullback_basePicardPullback (hc : ModulePushforwardCoherenc
     (σ : s.base ⟶ s.X) (hσ : σ ≫ s.f = 𝟙 s.base) (T : s.SchemesOver)
     (x : s.basePicardAt T) :
     sectionPicardPullback σ hσ T (s.basePicardPullback T x) = x := by
-  change picardPullback (baseChangeSection σ hσ T)
+  show picardPullback (baseChangeSection σ hσ T)
     (picardPullback (baseChangeInclusion s.f T) x) = x
   rw [← picardPullback_comp, baseChangeSection_comp_inclusion, picardPullback_id hc]
 
@@ -222,7 +222,7 @@ same as the vanishing of the class of `σ_T^*L`, that is of `σ_T^*` applied to 
 This holds with no hypothesis on `𝒪_T ⟶ f_{T, *}𝒪_{X_T}`; see the implementation notes. -/
 theorem sectionPicardPullback_picardClass_eq_zero_iff (σ : s.base ⟶ s.X)
     (hσ : σ ≫ s.f = 𝟙 s.base) (T : s.SchemesOver)
-    (L : Modules.{u, u} B S hS (s.baseChange T).obj (s.baseChange T).property)
+    (L : Modules.{u, u} B S hS (s.baseChange T).1 (s.baseChange T).2)
     (hL : IsInvertibleModule (s.baseChange T) L) :
     sectionPicardPullback σ hσ T (picardClass _ L hL) = 0 ↔
       Nonempty ((modulePullback B S hS (baseChangeSection σ hσ T)).obj L ≅
@@ -253,7 +253,7 @@ of an algebraic space, which this development does not carry"]
 theorem sectionPicardPullback_eq_zero_iff (σ : s.base ⟶ s.X) (hσ : σ ≫ s.f = 𝟙 s.base)
     (T : s.SchemesOver) (x : s.picardAt T) :
     sectionPicardPullback σ hσ T x = 0 ↔
-      ∃ (L : Modules.{u, u} B S hS (s.baseChange T).obj (s.baseChange T).property)
+      ∃ (L : Modules.{u, u} B S hS (s.baseChange T).1 (s.baseChange T).2)
         (hL : IsInvertibleModule (s.baseChange T) L), picardClass _ L hL = x ∧
           Nonempty ((modulePullback B S hS (baseChangeSection σ hσ T)).obj L ≅
             structureModule (s.baseSpaceAt T)) := by

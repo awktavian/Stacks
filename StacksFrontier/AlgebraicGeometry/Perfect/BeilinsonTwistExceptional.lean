@@ -69,8 +69,8 @@ theorem isZero_rightDerived_twistOver (e : ℤ) (q : ℕ) (he : -(n : ℤ) ≤ e
     · obtain ⟨rfl, hneg⟩ := hqn
       have hs : Subsingleton (negativeTwistPart Γ(Spec (CommRingCat.of k), ⊤) q e) := by
         refine ⟨fun x y => Subtype.ext ?_⟩
-        have hx := x.property
-        have hy := y.property
+        have hx := x.2
+        have hy := y.2
         change _ ∈ Finsupp.supported _ _ _ at hx hy
         rw [(negativeLaurentMonomials_eq_empty_iff q e).2 he, Finsupp.supported_empty,
           Submodule.mem_bot] at hx hy
@@ -100,7 +100,7 @@ theorem subsingleton_unitObject_hom_twistSingle (e m : ℤ)
       (twistSingle k n e)⟦m⟧) := by
   rcases lt_or_ge m 0 with hm | hm
   · refine ((twistSingleZeroIso k n).homFromEquiv.subsingleton_congr).1 ?_
-    change Subsingleton (twistSingle k n 0 ⟶ (shiftFunctor (DerivedCategory
+    show Subsingleton (twistSingle k n 0 ⟶ (shiftFunctor (DerivedCategory
       (projectiveSpaceOverRing n (CommRingCat.of k)).Modules) m).obj (twistSingle k n e))
     have := (DerivedCategory.TStructure.t).isGE_shift (twistSingle k n e) 0 m (-m) (by omega)
     refine ⟨fun f g => ?_⟩
@@ -214,7 +214,7 @@ theorem isIso_of_ne_zero_unit
     (e : _root_.SheafOfModules.unit (projectiveSpaceOverRing n (CommRingCat.of k)).ringCatSheaf ⟶
       _root_.SheafOfModules.unit (projectiveSpaceOverRing n (CommRingCat.of k)).ringCatSheaf)
     (he : e ≠ 0) : IsIso e := by
-  let R := (projectiveSpaceOverRing n (CommRingCat.of k)).ringCatSheaf
+  set R := (projectiveSpaceOverRing n (CommRingCat.of k)).ringCatSheaf
   have hF : IsField (R.obj.obj (op ⊤)) := isField_globalSections k n
   set s0 : R.obj.obj (op ⊤) := unitApp k n e (op ⊤) 1 with hs
   have hs0 : s0 ≠ 0 := by

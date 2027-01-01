@@ -32,7 +32,7 @@ preimage of `V` and `V`. -/
 @[ega "I 2.2.8" "partial"]
 noncomputable def restrictedContMap {X Y : TopCat.{0}} (f : X ⟶ Y) (V : Opens Y) :
     C(((Opens.map f).obj V).carrier, V) :=
-  ⟨fun x => ⟨f x.val, x.property⟩, by fun_prop⟩
+  ⟨fun x => ⟨f x.1, x.2⟩, by fun_prop⟩
 
 /-- The natural $f$-map $f^\sharp : \mathcal{C}^0_Y \to f_*\mathcal{C}^0_X$
 associated to a continuous map $f : X \to Y$ between topological spaces, given on
@@ -58,7 +58,7 @@ theorem fSharp_app_apply {X Y : TopCat.{0}} (f : X ⟶ Y) (V : (Opens Y)ᵒᵖ)
     (h : C(V.unop, ℝ))
     (x : ((Opens.map f).obj V.unop).carrier) :
     (show C(((Opens.map f).obj V.unop).carrier, ℝ) from
-      ((fSharp f).app V).hom h) x = h ⟨f x.val, x.property⟩ := rfl
+      ((fSharp f).app V).hom h) x = h ⟨f x.1, x.2⟩ := rfl
 
 /-- The action of `fSharp f` on sections is precomposition with the restricted
 continuous map, packaged as `ContinuousMap.compRightAlgHom`. -/

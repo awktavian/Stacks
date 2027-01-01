@@ -16,7 +16,7 @@ the weight-one parts coming from the two copies of `M`. This is the part of Stac
 the splitting argument consumes, and it is proved here with the algebra carriers and the
 module values in universes independent of the base ring: the algebras are objects of
 `CommAlgCat.{max u v} A` and the values lie in `Type (max u v w)`, which is the universe
-discipline of `PresheafOfModules.{max u v w} (AdequateFunctor.algebraRingDiagram.{v} A)`.
+discipline of `AdequateFunctor.ModuleValuedFunctor.{max u v w, v} A`.
 
 `StacksFrontier.Algebra.Module.Adequate.Splitting` proves the same statements at the single
 universe `u`; those are left untouched, and nothing here depends on them.
@@ -118,7 +118,7 @@ public lemma symmetricAlgebra_generator_mem_symmetricPower_one (A : Type u) (M :
 /-- Weight one over a symmetric algebra does not depend on which degree-one grading is
 used to measure it. -/
 public lemma weightSpace_one_iff_symmetricPower_large (A : Type u) (M : Type v) [CommRing A]
-    [AddCommGroup M] [Module A M] (F : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A))
+    [AddCommGroup M] [Module A M] (F : ModuleValuedFunctor.{max u v w, v} A)
     (𝒜 : ℕ → Submodule A (SymmetricAlgebra A M)) [GradedAlgebra 𝒜]
     (h𝒜 : ∀ m, SymmetricAlgebra.ι A M m ∈ 𝒜 1)
     (x : F.obj (Opposite.op (Opposite.op (CommAlgCat.of A (SymmetricAlgebra A M))))) :
@@ -138,8 +138,7 @@ public lemma weightSpace_one_iff_symmetricPower_large (A : Type u) (M : Type v) 
 /-- A morphism of module-valued functors is semilinear over the structure ring, which on the
 Laurent algebra is `LaurentPolynomial B`. -/
 public lemma app_smul_laurent_large {A : Type u} [CommRing A] {B : Type (max u v)}
-    [CommRing B] [Algebra A B] {F G : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A)}
-    (η : F ⟶ G)
+    [CommRing B] [Algebra A B] {F G : ModuleValuedFunctor.{max u v w, v} A} (η : F ⟶ G)
     (c : LaurentPolynomial B)
     (z : F.obj (Opposite.op (Opposite.op (CommAlgCat.of A (LaurentPolynomial B))))) :
     η.app (Opposite.op (Opposite.op (CommAlgCat.of A (LaurentPolynomial B)))) (c • z) =
@@ -148,8 +147,7 @@ public lemma app_smul_laurent_large {A : Type u} [CommRing A] {B : Type (max u v
 
 /-- A monomorphism of module-valued functors detects the weight spaces. -/
 public lemma weightSpace_map_iff_of_mono_large {A : Type u} [CommRing A] {B : Type (max u v)}
-    [CommRing B] [Algebra A B] {F G : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A)}
-    (η : F ⟶ G)
+    [CommRing B] [Algebra A B] {F G : ModuleValuedFunctor.{max u v w, v} A} (η : F ⟶ G)
     [Mono η] (𝒜 : ℕ → Submodule A B) [GradedAlgebra 𝒜] (k : ℤ)
     (x : F.obj (Opposite.op (Opposite.op (CommAlgCat.of A B)))) :
     η.app _ x ∈ LaurentLarge.weightSpace A B G 𝒜 k ↔
@@ -164,7 +162,7 @@ public lemma weightSpace_map_iff_of_mono_large {A : Type u} [CommRing A] {B : Ty
 
 /-- Zero has every weight. -/
 public lemma weightSpace_zero_mem_large {A : Type u} [CommRing A] {B : Type (max u v)}
-    [CommRing B] [Algebra A B] (F : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A))
+    [CommRing B] [Algebra A B] (F : ModuleValuedFunctor.{max u v w, v} A)
     (𝒜 : ℕ → Submodule A B) [GradedAlgebra 𝒜] (k : ℤ) :
     (0 : F.obj (Opposite.op (Opposite.op (CommAlgCat.of A B)))) ∈
       LaurentLarge.weightSpace A B F 𝒜 k := by
@@ -174,7 +172,7 @@ public lemma weightSpace_zero_mem_large {A : Type u} [CommRing A] {B : Type (max
 
 /-- The weight spaces are closed under negation. -/
 public lemma weightSpace_neg_mem_large {A : Type u} [CommRing A] {B : Type (max u v)}
-    [CommRing B] [Algebra A B] (F : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A))
+    [CommRing B] [Algebra A B] (F : ModuleValuedFunctor.{max u v w, v} A)
     (𝒜 : ℕ → Submodule A B) [GradedAlgebra 𝒜] (k : ℤ)
     {x : F.obj (Opposite.op (Opposite.op (CommAlgCat.of A B)))}
     (hx : x ∈ LaurentLarge.weightSpace A B F 𝒜 k) :
@@ -186,7 +184,7 @@ public lemma weightSpace_neg_mem_large {A : Type u} [CommRing A] {B : Type (max 
 
 /-- The weight spaces are closed under subtraction. -/
 public lemma weightSpace_sub_mem_large {A : Type u} [CommRing A] {B : Type (max u v)}
-    [CommRing B] [Algebra A B] (F : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A))
+    [CommRing B] [Algebra A B] (F : ModuleValuedFunctor.{max u v w, v} A)
     (𝒜 : ℕ → Submodule A B) [GradedAlgebra 𝒜] (k : ℤ)
     {x y : F.obj (Opposite.op (Opposite.op (CommAlgCat.of A B)))}
     (hx : x ∈ LaurentLarge.weightSpace A B F 𝒜 k)
@@ -200,7 +198,7 @@ public lemma weightSpace_sub_mem_large {A : Type u} [CommRing A] {B : Type (max 
 /-- **Stacks Lemma 06UW**, read off for a single algebra map: an adequate module-valued
 functor commutes with flat base change. Independent-universe form. -/
 public lemma adequate_preservesFlatBaseChange_large {A : Type u} [CommRing A]
-    (F : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A)) (hF : IsAdequate (𝟭 _) F) :
+    (F : ModuleValuedFunctor.{max u v w, v} A) (hF : IsAdequate (𝟭 _) F) :
     LaurentLarge.PreservesFlatBaseChange.{u, max u v, max u v w} A F := by
   intro B C _ _ _ _ f
   let : Algebra B C := f.toRingHom.toAlgebra
@@ -227,7 +225,7 @@ public lemma adequate_preservesFlatBaseChange_large {A : Type u} [CommRing A]
 change is zero. Independent-universe form. -/
 public lemma weightSpace_eq_zero_of_mem_two_weights_large {A : Type u} [CommRing A]
     {B : Type (max u v)} [CommRing B] [Algebra A B]
-    (F : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A))
+    (F : ModuleValuedFunctor.{max u v w, v} A)
     (hF : LaurentLarge.PreservesFlatBaseChange.{u, max u v, max u v w} A F)
     (𝒜 : ℕ → Submodule A B) [GradedAlgebra 𝒜] {k l : ℤ} (hkl : k ≠ l)
     {x : F.obj (Opposite.op (Opposite.op (CommAlgCat.of A B)))}
@@ -319,7 +317,7 @@ public lemma tensor_symmetricAlgebra_factor_sum_large {A : Type u} {M : Type v} 
 the tensor decomposition. Independent-universe form. -/
 public lemma weightOne_iff_tensor_degreeOne_large {A : Type u} {V : Type v} [CommRing A]
     [AddCommGroup V] [Module A V] {N : ModuleCat.{max u v w} A}
-    {F : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A)}
+    {F : ModuleValuedFunctor.{max u v w, v} A}
     (η : F ⟶ moduleExtension.{max u v w, v} A N) [Mono η]
     (𝒜 : ℕ → Submodule A (SymmetricAlgebra A V)) [GradedAlgebra 𝒜]
     (h𝒜 : ∀ p, SymmetricAlgebra.ι A V p ∈ 𝒜 1)
@@ -351,8 +349,7 @@ public lemma gradedLaurentMapLarge_comp_symmetricAlgebraZeroMapLarge (A : Type u
 
 /-- Everything in the image of the generator-killing endomorphism has weight zero. -/
 public lemma symmetricAlgebraZeroMapLarge_mem_weightSpace_zero (A : Type u) (M : Type v)
-    [CommRing A] [AddCommGroup M] [Module A M]
-    (F : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A))
+    [CommRing A] [AddCommGroup M] [Module A M] (F : ModuleValuedFunctor.{max u v w, v} A)
     (𝒜 : ℕ → Submodule A (SymmetricAlgebra A M)) [GradedAlgebra 𝒜]
     (x : F.obj (Opposite.op (Opposite.op (CommAlgCat.of A (SymmetricAlgebra A M))))) :
     F.map ((CommAlgCat.ofHom (symmetricAlgebraZeroMapLarge A M)).op.op) x ∈
@@ -371,7 +368,7 @@ public lemma symmetricAlgebraZeroMapLarge_mem_weightSpace_zero (A : Type u) (M :
 module is the sum of the images from each copy. Independent-universe form. -/
 public lemma weightOne_eq_add_images_large {A : Type u} {M : Type v} [CommRing A]
     [AddCommGroup M] [Module A M] [Module.FinitePresentation A M]
-    (F : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A)) (hF : IsAdequate (𝟭 _) F)
+    (F : ModuleValuedFunctor.{max u v w, v} A) (hF : IsAdequate (𝟭 _) F)
     (𝒜 : ℕ → Submodule A (SymmetricAlgebra A M)) [GradedAlgebra 𝒜]
     (ℬ : ℕ → Submodule A (SymmetricAlgebra A (M × M))) [GradedAlgebra ℬ]
     (h𝒜 : ∀ m, SymmetricAlgebra.ι A M m ∈ 𝒜 1)
@@ -442,7 +439,7 @@ public lemma weightOne_eq_add_images_large {A : Type u} {M : Type v} [CommRing A
 /-- The two factor images in weight one have zero intersection. Independent-universe form. -/
 public lemma weightOne_images_disjoint_large {A : Type u} {M : Type v} [CommRing A]
     [AddCommGroup M] [Module A M] [Module.FinitePresentation A M]
-    (F : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A)) (hF : IsAdequate (𝟭 _) F)
+    (F : ModuleValuedFunctor.{max u v w, v} A) (hF : IsAdequate (𝟭 _) F)
     (𝒜 : ℕ → Submodule A (SymmetricAlgebra A M)) [GradedAlgebra 𝒜]
     (ℬ : ℕ → Submodule A (SymmetricAlgebra A (M × M))) [GradedAlgebra ℬ] :
     let p₁ : SymmetricAlgebra A M →ₐ[A] SymmetricAlgebra A (M × M) :=
@@ -533,7 +530,7 @@ public lemma weightOne_images_disjoint_large {A : Type u} {M : Type v} [CommRing
 /-- In weight one on the symmetric algebra of two copies of a finitely presented module,
 every element decomposes uniquely into the two factor images. Independent-universe form. -/
 public def HasWeightOneCoproductLarge {A : Type u} [CommRing A]
-    (F : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A)) : Prop :=
+    (F : ModuleValuedFunctor.{max u v w, v} A) : Prop :=
   ∀ (M : Type v) [AddCommGroup M] [Module A M] [Module.FinitePresentation A M]
     (𝒜 : ℕ → Submodule A (SymmetricAlgebra A M)) [GradedAlgebra 𝒜]
     (ℬ : ℕ → Submodule A (SymmetricAlgebra A (M × M))) [GradedAlgebra ℬ],
@@ -556,7 +553,7 @@ public def HasWeightOneCoproductLarge {A : Type u} [CommRing A]
 /-- **Stacks Lemma 06V7**, the weight-one coproduct: an adequate module-valued functor has
 the weight-one direct-sum decomposition. Independent-universe form. -/
 public lemma adequate_hasWeightOneCoproduct_large {A : Type u} [CommRing A]
-    (F : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A)) (hF : IsAdequate (𝟭 _) F) :
+    (F : ModuleValuedFunctor.{max u v w, v} A) (hF : IsAdequate (𝟭 _) F) :
     HasWeightOneCoproductLarge.{u, v, w} F := by
   intro M _ _ _ 𝒜 _ ℬ _ hgenA hgenB
   dsimp [HasWeightOneCoproductLarge]

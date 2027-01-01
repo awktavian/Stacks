@@ -35,10 +35,6 @@ one of the other site as well, and finite local constancy on a stratum is read o
 the stratum, which does not involve `B`.
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -84,7 +80,7 @@ theorem isConstructibleEtaleAbelianSheaf_of_contains {B B' : BigEtaleSite.{u}} {
     have := hmono i
     Scheme.size_lt_of_mono_of_isStrongPrelimit B'.cutoff_isStrongPrelimit
       (B.inclusion.map (s.inclusion i)) hX'⟩
-  let s' : ConstructibleStratification B' (B'.obj X hX') U.val :=
+  let s' : ConstructibleStratification B' (B'.obj X hX') U.1 :=
     { n := s.n
       piece := piece
       inclusion := fun i ↦ ObjectProperty.homMk (B.inclusion.map (s.inclusion i))

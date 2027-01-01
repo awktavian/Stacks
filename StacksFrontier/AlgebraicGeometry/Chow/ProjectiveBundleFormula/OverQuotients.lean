@@ -98,9 +98,7 @@ is, `Stacks.Chow.bundleTwist E`. -/
 /-- The quotient map of `Stacks.Chow.bundleTautologicalQuotient E` is the tautological surjection
 `π^*ℰ ⟶ 𝒪_{𝐏(ℰ)}(1)`. -/
 @[simp] theorem bundleTautologicalQuotient_q :
-    (bundleTautologicalQuotient E).q = bundleTautological E := by
-  -- unfold the quotient first: `rfl` alone unfolds `bundleTautological` all the way
-  unfold bundleTautologicalQuotient symGradedTautologicalQuotient bundleTautological
+    (bundleTautologicalQuotient E).q = bundleTautological E :=
   rfl
 
 /-- **The universal property of the projective bundle**: for a scheme `f : T ⟶ X` over `X`, the
@@ -115,7 +113,7 @@ def bundleOverEquiv (f : T ⟶ X) :
 the quotient `Stacks.Chow.bundleOverQuotient` that it pulls back from `π^*ℰ ⟶ 𝒪(1)`. -/
 theorem bundleOverEquiv_apply {f : T ⟶ X} (g : { g : T ⟶ bundle E // g ≫ bundleProj E = f }) :
     bundleOverEquiv E f g =
-      Quotient.mk (invertibleQuotientSetoid _ _) (bundleOverQuotient E g.val g.property) :=
+      Quotient.mk (invertibleQuotientSetoid _ _) (bundleOverQuotient E g.1 g.2) :=
   symGradedOverEquiv_apply _ (Iso.refl _) g
 
 /-- **The bijection, spelled out**: `g` goes to the class of `Q` exactly when there is an
@@ -124,9 +122,9 @@ surjection to `Q.q`. -/
 theorem bundleOverEquiv_eq_iff {f : T ⟶ X} (g : { g : T ⟶ bundle E // g ≫ bundleProj E = f })
     (Q : InvertibleQuotient T ((Scheme.Modules.pullback f).obj E)) :
     bundleOverEquiv E f g = Quotient.mk (invertibleQuotientSetoid _ _) Q ↔
-      ∃ α : (Scheme.Modules.pullback g.val).obj (bundleTwist E) ≅ Q.L,
-        (Scheme.Modules.pullbackCongr g.property).inv.app E ≫
-            quotientMapAlong (bundleProj E) (bundleTautological E) g.val ≫ α.hom = Q.q :=
+      ∃ α : (Scheme.Modules.pullback g.1).obj (bundleTwist E) ≅ Q.L,
+        (Scheme.Modules.pullbackCongr g.2).inv.app E ≫
+            quotientMapAlong (bundleProj E) (bundleTautological E) g.1 ≫ α.hom = Q.q :=
   (symGradedOverEquiv_eq_iff _ (Iso.refl _) g Q).trans
     (exists_congr fun _ => Iff.of_eq (congrArg (· = Q.q) (Category.id_comp _)))
 
@@ -135,7 +133,7 @@ sends `k ≫ g` to the base change along `k` of the class assigned to `g`, the p
 `f^*ℰ` along `k` being identified with `(k ≫ f)^*ℰ` by the comparison of iterated pullbacks. -/
 theorem bundleOverEquiv_comp {T' : Scheme.{u}} (k : T' ⟶ T) {f : T ⟶ X}
     (g : { g : T ⟶ bundle E // g ≫ bundleProj E = f }) :
-    bundleOverEquiv E (k ≫ f) ⟨k ≫ g.val, by rw [Category.assoc, g.property]⟩ =
+    bundleOverEquiv E (k ≫ f) ⟨k ≫ g.1, by rw [Category.assoc, g.2]⟩ =
       Stacks.ProjectiveBundleQuotients.baseChangeClass k
         ((Scheme.Modules.pullbackComp k f).app E).symm (bundleOverEquiv E f g) := by
   have h := symGradedOverEquiv_comp _ (Iso.refl _) k _

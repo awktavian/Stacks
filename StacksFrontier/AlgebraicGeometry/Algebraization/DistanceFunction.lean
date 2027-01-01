@@ -101,7 +101,7 @@ public theorem topCodim_toNat_anti_left (Y : Scheme.{u}) [IsNoetherian Y]
   have hbound := IrreducibleClosedsCodim.length_le_topCodim V' W (p.cons V' hhead)
     (by simp) (by simpa using hlast)
   have hlen : p.length ≤ (p.cons V' hhead).length := by
-    change p.length ≤ 0 + p.length + 1
+    show p.length ≤ 0 + p.length + 1
     omega
   exact le_trans (by exact_mod_cast hlen) hbound
 
@@ -224,8 +224,8 @@ public theorem isClopen_of_forall_mem_irreducibleComponents_subset {X : Type*}
       · obtain ⟨C, hC, hzC⟩ := Set.mem_sUnion.mp hz
         exact hT C hC.1 hC.2 hzC
     rw [this]
-    exact (hfin.subset (t := {C | C ∈ irreducibleComponents X ∧ (C ∩ T).Nonempty})
-      fun _ hC => hC.1).isClosed_sUnion fun C hC => isClosed_of_mem_irreducibleComponents C hC.1
+    exact (hfin.subset fun C hC => hC.1).isClosed_sUnion
+      fun C hC => isClosed_of_mem_irreducibleComponents C hC.1
   refine ⟨hclosed S hS, isClosed_compl_iff.mp (hclosed Sᶜ ?_)⟩
   rintro C hC ⟨a, haC, haS⟩ z hzC hzS
   exact haS (hS C hC ⟨z, hzC, hzS⟩ haC)
@@ -284,7 +284,7 @@ private lemma exists_distanceSystem_of_specializationChain {Y : Scheme.{u}} [IsN
       refine ⟨⟨0, fun _ => IrreducibleCloseds.closureSingleton y,
         fun _ => IrreducibleCloseds.closureSingleton y,
         fun _ => le_rfl, fun i => Fin.elim0 i, ?_, rfl⟩, rfl⟩
-      change closure ({y} : Set Y) ⊆ (Z : Set Y)
+      show closure ({y} : Set Y) ⊆ (Z : Set Y)
       exact closure_minimal (Set.singleton_subset_iff.mpr hx) Z.isClosed
   | @head a b hab _ ih =>
       obtain ⟨s, hs⟩ := ih (Z := (⊤ : Closeds Y)) (Set.mem_univ b)

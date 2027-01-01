@@ -65,7 +65,7 @@ whole kernel as generators. -/
 def selfPresentation (R B : Type u) [CommRing R] [CommRing B] [Algebra R B] :
     Algebra.Presentation R B B (Algebra.Generators.self R B).ker :=
   { Algebra.Generators.self R B with
-    relation := fun t => t.val
+    relation := fun t => t.1
     span_range_relation_eq_ker := by
       rw [Subtype.range_coe_subtype]
       exact Ideal.span_eq (Algebra.Generators.self R B).ker }

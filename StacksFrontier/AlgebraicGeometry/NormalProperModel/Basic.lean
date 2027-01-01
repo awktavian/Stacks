@@ -29,8 +29,7 @@ the ambient proper variety is itself normal.
   subscheme of `Xbar` is an open subscheme of the normalization of `Xbar`, compatibly with `ν`.
 * `AlgebraicGeometry.isJapaneseScheme_of_isNagataScheme`: an integral Nagata scheme is Japanese.
 * `AlgebraicGeometry.Scheme.isIntegral_normalizationScheme` (stated in
-  `StacksFrontier.AlgebraicGeometry.Morphisms.Normalization.Scheme`): the normalization of an
-  integral
+  `StacksFrontier.AlgebraicGeometry.Morphisms.Normalization.Scheme`): the normalization of an integral
   scheme is integral.
 * `AlgebraicGeometry.exists_normal_properVariety_model`: a normal open subscheme of a proper
   variety is an open subscheme of a *normal* proper variety, compatibly with the structure
@@ -90,7 +89,7 @@ theorem isIso_normalization_restrict_of_isNormalRing (X : Scheme.{u}) [IsReduced
     refine ⟨fun a b hab ↦ ?_, fun b ↦ ?_⟩
     · exact IsLocalization.injective (M := nonZeroDivisors Γ(X, U))
         (FractionRing Γ(X, U)) le_rfl (congrArg Subtype.val hab)
-    · obtain ⟨a, ha⟩ := hnorm.exists_algebraMap_eq_of_isIntegral b.property
+    · obtain ⟨a, ha⟩ := hnorm.exists_algebraMap_eq_of_isIntegral b.2
       exact ⟨a, Subtype.ext ha⟩
   have hiso : IsIso (CommRingCat.ofHom
       (algebraMap Γ(X, U) (integralClosure Γ(X, U) (FractionRing Γ(X, U))))) :=
@@ -108,8 +107,8 @@ theorem isIso_normalization_restrict_of_isNormalRing (X : Scheme.{u}) [IsReduced
 
 /-- The ring of sections of a normal scheme on an affine open is a normal ring. -/
 private theorem isNormalRing_of_isNormal_of_affineOpen (X : Scheme.{u}) (hX : IsNormal X)
-    (V : X.affineOpens) : IsNormalRing Γ(X, V.val) :=
-  (((isNormal_tfae X).out 1 2).mp hX : ∀ V : X.affineOpens, IsNormalRing Γ(X, V.val)) V
+    (V : X.affineOpens) : IsNormalRing Γ(X, V.1) :=
+  (((isNormal_tfae X).out 1 2).mp hX : ∀ V : X.affineOpens, IsNormalRing Γ(X, V.1)) V
 
 /-- The normalization morphism of a reduced scheme is an isomorphism over every open subscheme
 which is a normal scheme. -/
@@ -219,7 +218,7 @@ theorem finite_irreducibleComponents_of_isIntegral (X : Scheme.{u}) [IsIntegral 
   | inl hU =>
       rw [Set.finite_def]
       have : IsEmpty U := hU
-      exact ⟨⟨∅, fun C ↦ isEmptyElim (C.property.1.nonempty.some)⟩⟩
+      exact ⟨⟨∅, fun C ↦ isEmptyElim (C.2.1.nonempty.some)⟩⟩
   | inr hU =>
       have : Nonempty U := hU
       rw [irreducibleComponents_eq_singleton]
@@ -238,7 +237,7 @@ theorem exists_normal_properVariety_model (k : Type u) [Field k] {X Xbar : Schem
     (f : Xbar ⟶ Spec (.of k)) [IsProperVariety k f] (i : X ⟶ Xbar) [IsOpenImmersion i]
     [IsNormal X] :
     ∃ (Z : Scheme.{u}) (g : Z ⟶ Spec (.of k)) (_ : IsProperVariety k g)
-      (_ : ∀ V : Z.affineOpens, IsIntegrallyClosed Γ(Z, V.val)) (j : X ⟶ Z)
+      (_ : ∀ V : Z.affineOpens, IsIntegrallyClosed Γ(Z, V.1)) (j : X ⟶ Z)
       (_ : IsOpenImmersion j), j ≫ g = i ≫ f := by
   have hfin := finite_irreducibleComponents_of_isIntegral Xbar
   set ν := Xbar.normalization hfin with hνdef

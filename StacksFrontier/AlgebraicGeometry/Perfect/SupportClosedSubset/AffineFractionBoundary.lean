@@ -61,10 +61,10 @@ theorem isQuasicoherent_restrictedModule {c : ℕ} (f : Fin c → Γ(Y, ⊤)) (F
     (restrictedModule f F p s).IsQuasicoherent := by
   unfold Stacks.Perfect.ExtendedAlternatingCech.restrictedModule
   rw [Stacks.Perfect.CechDerivedSupport.equationsOpen_eq_basicOpen_prod]
-  let j := (Y.basicOpen (∏ k, f (s.val k))).ι
+  let j := (Y.basicOpen (∏ k, f (s.1 k))).ι
   have : ((Scheme.Modules.pullback j).obj F).IsQuasicoherent :=
     (SheafOfModules.isQuasicoherent
-        (Y.basicOpen (∏ k, f (s.val k))).toScheme.ringCatSheaf).prop_of_iso
+        (Y.basicOpen (∏ k, f (s.1 k))).toScheme.ringCatSheaf).prop_of_iso
       ((Scheme.Modules.restrictFunctorIsoPullback j).app F) inferInstance
   infer_instance
 
@@ -140,8 +140,8 @@ theorem res_smul_res (F : Y.Modules) {W V : Y.Opens} (hWV : W ≤ V) (r : Γ(Y, 
 of the product of the corresponding equations. -/
 theorem inter_top_eq_basicOpen {c p : ℕ} (f : Fin c → Γ(Y, ⊤))
     (q : CechCochains.OrdIndex (I := Fin c) p) :
-    CechCochains.inter (fun i => (⊤ : Y.Opens) ⊓ Y.basicOpen (f i)) q.val =
-      Y.basicOpen (∏ k, f (q.val k)) := by
+    CechCochains.inter (fun i => (⊤ : Y.Opens) ⊓ Y.basicOpen (f i)) q.1 =
+      Y.basicOpen (∏ k, f (q.1 k)) := by
   rw [← Stacks.Perfect.CechDerivedSupport.equationsOpen_eq_basicOpen_prod]
   simp only [CechCochains.inter, top_inf_eq, equationsOpen]
 
@@ -215,17 +215,16 @@ private theorem pow_succ_smul_res_eq_res (F : Y.Modules) {W V : Y.Opens} (hWV : 
 private theorem prod_pow_succ_smul_fractionCochain_topIndex (F : Y.Modules) {c : ℕ}
     (f : Fin (c + 1) → Γ(Y, ⊤)) (s : Γ(F, ⊤)) (S : ℕ) :
     Y.presheaf.map (homOfLE (le_top : CechCochains.inter
-        (fun i => (⊤ : Y.Opens) ⊓ Y.basicOpen (f i)) (topIndex c).val ≤ ⊤)).op (∏ k,
-            f k) ^ (S + 1) •
+        (fun i => (⊤ : Y.Opens) ⊓ Y.basicOpen (f i)) (topIndex c).1 ≤ ⊤)).op (∏ k, f k) ^ (S + 1) •
         fractionCochain f F c ⊤ s (topIndex c) =
       F.presheaf.map (homOfLE (le_top : CechCochains.inter
-        (fun i => (⊤ : Y.Opens) ⊓ Y.basicOpen (f i)) (topIndex c).val ≤ ⊤)).op
+        (fun i => (⊤ : Y.Opens) ⊓ Y.basicOpen (f i)) (topIndex c).1 ≤ ⊤)).op
         ((∏ k, f k) ^ S • s) := by
   rw [pow_succ, mul_smul, show Y.presheaf.map (homOfLE (le_top : CechCochains.inter
-      (fun i => (⊤ : Y.Opens) ⊓ Y.basicOpen (f i)) (topIndex c).val ≤ ⊤)).op (∏ k, f k) =
+      (fun i => (⊤ : Y.Opens) ⊓ Y.basicOpen (f i)) (topIndex c).1 ≤ ⊤)).op (∏ k, f k) =
       Y.presheaf.map (homOfLE (le_top : CechCochains.inter
-        (fun i => (⊤ : Y.Opens) ⊓ Y.basicOpen (f i)) (topIndex c).val ≤ ⊤)).op
-        (∏ k, f ((topIndex c).val k)) from rfl,
+        (fun i => (⊤ : Y.Opens) ⊓ Y.basicOpen (f i)) (topIndex c).1 ≤ ⊤)).op
+        (∏ k, f ((topIndex c).1 k)) from rfl,
     prodEquations_smul_fractionCochain f F c ⊤ s (topIndex c), ← map_pow,
     ← Scheme.Modules.map_smul]
   rfl
@@ -243,16 +242,16 @@ theorem exists_prod_pow_smul_mem_one (f : Fin 1 → Γ(Y, ⊤)) (s τ : Γ(F, �
   have h1 := congrArg (fun x => secIso f F 0 ⊤ x (topIndex 0)) hτ
   simp only [secIso_difZero, fractionHom_secIso] at h1
   have h2 := congrArg (fun x => Y.presheaf.map (homOfLE (show
-      CechCochains.inter (fun i => (⊤ : Y.Opens) ⊓ Y.basicOpen (f i)) (topIndex 0).val ≤ ⊤ from
-        le_top)).op (∏ k, f ((topIndex 0).val k)) • x) h1
+      CechCochains.inter (fun i => (⊤ : Y.Opens) ⊓ Y.basicOpen (f i)) (topIndex 0).1 ≤ ⊤ from
+        le_top)).op (∏ k, f ((topIndex 0).1 k)) • x) h1
   simp only [prodEquations_smul_fractionCochain] at h2
   rw [← Scheme.Modules.map_smul] at h2
-  have hP : (∏ k, f ((topIndex 0).val k)) = f 0 := by
+  have hP : (∏ k, f ((topIndex 0).1 k)) = f 0 := by
     rw [Fin.prod_univ_one]
     rfl
   rw [hP] at h2
   have h3 : F.presheaf.map (homOfLE (le_top : CechCochains.inter
-      (fun i => (⊤ : Y.Opens) ⊓ Y.basicOpen (f i)) (topIndex 0).val ≤ ⊤)).op (f 0 • τ - s) = 0 := by
+      (fun i => (⊤ : Y.Opens) ⊓ Y.basicOpen (f i)) (topIndex 0).1 ≤ ⊤)).op (f 0 • τ - s) = 0 := by
     rw [map_sub]
     exact sub_eq_zero.2 h2
   obtain ⟨t, ht⟩ := exists_pow_smul_eq_zero_of_res_eq_zero F
@@ -275,12 +274,12 @@ theorem exists_prod_pow_smul_mem_succ {e : ℕ} (f : Fin (e + 2) → Γ(Y, ⊤))
   classical
   set a := secIso f F e ⊤ τ with ha
   set U : Y.Opens :=
-    CechCochains.inter (fun i => (⊤ : Y.Opens) ⊓ Y.basicOpen (f i)) (topIndex (e + 1)).val
+    CechCochains.inter (fun i => (⊤ : Y.Opens) ⊓ Y.basicOpen (f i)) (topIndex (e + 1)).1
   set P : Γ(Y, ⊤) := ∏ k, f k
   set Pj : Fin (e + 2) → Γ(Y, ⊤) := fun j => ∏ k, f (j.succAbove k)
   have hU : U = Y.basicOpen P := inter_top_eq_basicOpen f (topIndex (e + 1))
   have hUj : ∀ j, CechCochains.inter (fun i => (⊤ : Y.Opens) ⊓ Y.basicOpen (f i))
-      (faceIndex e j).val = Y.basicOpen (Pj j) := fun j => inter_top_eq_basicOpen f (faceIndex e j)
+      (faceIndex e j).1 = Y.basicOpen (Pj j) := fun j => inter_top_eq_basicOpen f (faceIndex e j)
   choose k m hkm using fun j => exists_pow_smul_eq_res F (hUj j) (a (faceIndex e j))
   set S : ℕ := ∑ j, k j
   have hkS : ∀ j, k j ≤ S := fun j =>
@@ -294,14 +293,14 @@ theorem exists_prod_pow_smul_mem_succ {e : ℕ} (f : Fin (e + 2) → Γ(Y, ⊤))
       Y.presheaf.map (homOfLE (le_top : U ≤ ⊤)).op P ^ (S + 1) •
           CechCochains.restr (Scheme.Modules.presheaf F)
             (CechCochains.inter_le_omit (fun i => (⊤ : Y.Opens) ⊓ Y.basicOpen (f i))
-              (topIndex (e + 1)).val j)
-            (a ⟨(topIndex (e + 1)).val ∘ j.succAbove,
-              CechCochains.strictMono_omit (topIndex (e + 1)).property j⟩) =
+              (topIndex (e + 1)).1 j)
+            (a ⟨(topIndex (e + 1)).1 ∘ j.succAbove,
+              CechCochains.strictMono_omit (topIndex (e + 1)).2 j⟩) =
         F.presheaf.map (homOfLE (le_top : U ≤ ⊤)).op (w j) := by
     intro j
     have hUUj : U ≤ CechCochains.inter (fun i => (⊤ : Y.Opens) ⊓ Y.basicOpen (f i))
-        (faceIndex e j).val := interTop_le_interFace f ⊤ j
-    change Y.presheaf.map (homOfLE (le_top : U ≤ ⊤)).op P ^ (S + 1) •
+        (faceIndex e j).1 := interTop_le_interFace f ⊤ j
+    show Y.presheaf.map (homOfLE (le_top : U ≤ ⊤)).op P ^ (S + 1) •
         F.presheaf.map (homOfLE hUUj).op (a (faceIndex e j)) = _
     exact pow_succ_smul_res_eq_res F hUUj (hPj j) (hkm j) (hkS j)
   have htop : Y.presheaf.map (homOfLE (le_top : U ≤ ⊤)).op P ^ (S + 1) •

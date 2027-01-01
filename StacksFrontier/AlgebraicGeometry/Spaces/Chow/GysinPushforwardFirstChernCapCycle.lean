@@ -69,7 +69,7 @@ theorem IntegralClosedSubspace.pushforward_pushforward (hX : IsAlgebraicSpace B 
       IntegralClosedSubspace.pushforward B S hS hX hZ hXdec hl W := by
   subst hij
   refine injective_integralClosedSubspaceSupport B S hS hX (IrreducibleCloseds.ext ?_)
-  change subspacePointSet B S hS X _ = subspacePointSet B S hS X _
+  show subspacePointSet B S hS X _ = subspacePointSet B S hS X _
   rw [IntegralClosedSubspace.subspacePointSet_pushforward,
     IntegralClosedSubspace.subspacePointSet_pushforward,
     IntegralClosedSubspace.subspacePointSet_pushforward, Set.image_image, pointsMap_comp]
@@ -125,7 +125,7 @@ theorem cycleGroupClosedPushforward_cycleGroupClosedPushforward (sX : X ⟶ D.sp
         (cycleGroupClosedPushforward D hY hZ hYdec hi sY hsY sZ hic k β) =
       cycleGroupClosedPushforward D hX hZ hXdec hl sX hsX sZ hlc k β :=
   Subtype.ext (cycleClosedPushforward_cycleClosedPushforward D hX hY hZ hXdec hYdec hij hi hj hl
-    β.val)
+    β.1)
 
 end CycleFunctoriality
 
@@ -140,24 +140,23 @@ variable (D : BaseSpaceDimensionSituation.{u})
 
 /-- The pushforward `i_* : Z_k(E) → Z_k(X)` along the closed immersion `i : E → X` of a closed
 subspace, `E` being viewed over the base through `X`. -/
-abbrev closedSubspaceCyclePushforward : CycleGroup D (E.val.ι ≫ p) k →+ CycleGroup D p k :=
-  cycleGroupClosedPushforward D hp.1 E.property.1 (D.isDecentSpace_of_isGood p
-      hp) E.property.2 p hp.2.2
-    (E.val.ι ≫ p) rfl k
+abbrev closedSubspaceCyclePushforward : CycleGroup D (E.1.ι ≫ p) k →+ CycleGroup D p k :=
+  cycleGroupClosedPushforward D hp.1 E.2.1 (D.isDecentSpace_of_isGood p hp) E.2.2 p hp.2.2
+    (E.1.ι ≫ p) rfl k
 
-variable (hE : D.IsGood (E.val.ι ≫ p))
+variable (hE : D.IsGood (E.1.ι ≫ p))
 
 /-- For an integral closed subspace `W ⊆ E`, pushing a cycle forward along `W → E` and then
 along `E → X` is pushing it forward along `W → X`. -/
 theorem closedSubspaceCyclePushforward_containedPushforward
-    {W : IntegralClosedSubspace D.site D.base D.base_mem X} (hWE : W.subspace ≤ E.val)
+    {W : IntegralClosedSubspace D.site D.base D.base_mem X} (hWE : W.subspace ≤ E.1)
     (c : CycleGroup D (W.subspace.ι ≫ p) k) :
     closedSubspaceCyclePushforward D p hp E k (containedPushforward D p E hE k hWE c) =
       integralClosedSubspacePushforward D p hp W k c :=
-  cycleGroupClosedPushforward_cycleGroupClosedPushforward D hp.1 E.property.1 W.isClosedSubspace.1
-    (D.isDecentSpace_of_isGood p hp) (D.isDecentSpace_of_isGood (E.val.ι ≫ p) hE)
-    (Subfunctor.homOfLe_ι hWE) (isClosedImmersion_homOfLe_of_le D E hWE) E.property.2
-    W.isClosedSubspace.2 p hp.2.2 (E.val.ι ≫ p) hE.2.2 (W.subspace.ι ≫ p) rfl
+  cycleGroupClosedPushforward_cycleGroupClosedPushforward D hp.1 E.2.1 W.isClosedSubspace.1
+    (D.isDecentSpace_of_isGood p hp) (D.isDecentSpace_of_isGood (E.1.ι ≫ p) hE)
+    (Subfunctor.homOfLe_ι hWE) (isClosedImmersion_homOfLe_of_le D E hWE) E.2.2
+    W.isClosedSubspace.2 p hp.2.2 (E.1.ι ≫ p) hE.2.2 (W.subspace.ι ≫ p) rfl
     (homOfLe_comp_structure D p E hWE) rfl k c
 
 end ClosedSubspace
@@ -169,33 +168,32 @@ section Comparison
 variable (D : BaseSpaceDimensionSituation.{u})
     {X : (BigFppfOver D.site D.base D.base_mem)ᵒᵖ ⥤ Type u}
     (p : X ⟶ D.space) (hp : D.IsGood p) (E : ClosedSubspaces D.site D.base D.base_mem X)
-    (hE : D.IsGood (E.val.ι ≫ p)) (k : ℤ) (rule : GysinComponentRule D p E k)
+    (hE : D.IsGood (E.1.ι ≫ p)) (k : ℤ) (rule : GysinComponentRule D p E k)
 
 /-- The coefficient of `i_* c` at an integral closed subspace `V` of `X` is the coefficient of `c`
 at the integral closed subspace of `E` pushing forward to `V`, or vanishes if there is none. -/
 private theorem closedSubspaceCyclePushforward_apply_eq_or
     (V : IntegralClosedSubspace D.site D.base D.base_mem X) :
-    (∃ U, IntegralClosedSubspace.pushforward D.site D.base D.base_mem hp.1 E.property.1
-      (D.isDecentSpace_of_isGood p hp) E.property.2 U = V ∧
-        ∀ c : CycleGroup D (E.val.ι ≫ p) k,
-          (closedSubspaceCyclePushforward D p hp E k c).val V = c.val U) ∨
-      ∀ c : CycleGroup D (E.val.ι ≫
-          p) k, (closedSubspaceCyclePushforward D p hp E k c).val V = 0 := by
-  by_cases hV : ∃ U, IntegralClosedSubspace.pushforward D.site D.base D.base_mem hp.1 E.property.1
-      (D.isDecentSpace_of_isGood p hp) E.property.2 U = V
+    (∃ U, IntegralClosedSubspace.pushforward D.site D.base D.base_mem hp.1 E.2.1
+      (D.isDecentSpace_of_isGood p hp) E.2.2 U = V ∧
+        ∀ c : CycleGroup D (E.1.ι ≫ p) k,
+          (closedSubspaceCyclePushforward D p hp E k c).1 V = c.1 U) ∨
+      ∀ c : CycleGroup D (E.1.ι ≫ p) k, (closedSubspaceCyclePushforward D p hp E k c).1 V = 0 := by
+  by_cases hV : ∃ U, IntegralClosedSubspace.pushforward D.site D.base D.base_mem hp.1 E.2.1
+      (D.isDecentSpace_of_isGood p hp) E.2.2 U = V
   · obtain ⟨U, rfl⟩ := hV
     exact Or.inl ⟨U, rfl, fun c => cycleClosedPushforward_apply_pushforward ..⟩
-  · exact Or.inr fun c => cycleClosedPushforward_apply_of_forall_ne D hp.1 E.property.1
-      (D.isDecentSpace_of_isGood p hp) E.property.2 c.val V fun U hU => hV ⟨U, hU⟩
+  · exact Or.inr fun c => cycleClosedPushforward_apply_of_forall_ne D hp.1 E.2.1
+      (D.isDecentSpace_of_isGood p hp) E.2.2 c.1 V fun U hU => hV ⟨U, hU⟩
 
 /-- The coefficient of `i_*(i^* α)` at an integral closed subspace of `X` is the sum of `n_W`
 times the coefficient of `i_*(i^*[W])` there. -/
 theorem closedSubspaceCyclePushforward_gysinCycleMap_apply (α : CycleGroup D p (k + 1))
     (V : IntegralClosedSubspace D.site D.base D.base_mem X) :
-    (closedSubspaceCyclePushforward D p hp E k (gysinCycleMap D p E hE k rule α)).val V =
+    (closedSubspaceCyclePushforward D p hp E k (gysinCycleMap D p E hE k rule α)).1 V =
       ∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem X,
-        α.val W * (closedSubspaceCyclePushforward D p hp E k
-          (gysinComponentCycle D p E hE k rule W)).val V := by
+        α.1 W * (closedSubspaceCyclePushforward D p hp E k
+          (gysinComponentCycle D p E hE k rule W)).1 V := by
   rcases closedSubspaceCyclePushforward_apply_eq_or D p hp E k V with ⟨U, -, h⟩ | h
   · rw [h, gysinCycleMap_apply]
     exact finsum_congr fun W => by rw [h]
@@ -207,8 +205,8 @@ coefficient of `i_*(i^* α)`. -/
 theorem hasFiniteSupport_closedSubspaceCyclePushforward_gysinComponentCycle
     (α : CycleGroup D p (k + 1)) (V : IntegralClosedSubspace D.site D.base D.base_mem X) :
     Function.HasFiniteSupport fun W : IntegralClosedSubspace D.site D.base D.base_mem X =>
-      α.val W * (closedSubspaceCyclePushforward D p hp E k
-        (gysinComponentCycle D p E hE k rule W)).val V := by
+      α.1 W * (closedSubspaceCyclePushforward D p hp E k
+        (gysinComponentCycle D p E hE k rule W)).1 V := by
   rcases closedSubspaceCyclePushforward_apply_eq_or D p hp E k V with ⟨U, -, h⟩ | h
   · refine (hasFiniteSupport_gysinCoeff D p E hE k rule α U).subset fun W hW => ?_
     rwa [Function.mem_support, h] at hW
@@ -219,15 +217,15 @@ theorem hasFiniteSupport_closedSubspaceCyclePushforward_gysinComponentCycle
 with their point sets, form a locally finite family. -/
 theorem locallyFinite_subspacePointSet_of_ne_zero_of_not_le (α : CycleGroup D p (k + 1)) :
     LocallyFinite fun W : {W : IntegralClosedSubspace D.site D.base D.base_mem X //
-        α.val W ≠ 0 ∧ ¬ W.subspace ≤ E.val} =>
-      subspacePointSet D.site D.base D.base_mem X W.val.subspace :=
-  (α.property.1.comp_injective Subtype.val_injective).subset fun W => by
-    simp only [Function.comp_apply, ite_eq_right W.property.1, subset_refl]
+        α.1 W ≠ 0 ∧ ¬ W.subspace ≤ E.1} =>
+      subspacePointSet D.site D.base D.base_mem X W.1.subspace :=
+  (α.2.1.comp_injective Subtype.val_injective).subset fun W => by
+    simp only [Function.comp_apply, ite_eq_right W.2.1, subset_refl]
 
 variable (chern : FirstChernComponentCycleRule D p k)
     (hrule : ∀ W hW hWE, rule.chernCycle W hW hWE = chern W hW)
     (G : ∀ W : IntegralClosedSubspace D.site D.base D.base_mem X,
-      deltaDimension D p W = k + 1 → ¬ W.subspace ≤ E.val → CycleGroup D (W.subspace.ι ≫ p) k)
+      deltaDimension D p W = k + 1 → ¬ W.subspace ≤ E.1 → CycleGroup D (W.subspace.ι ≫ p) k)
     (hG : ∀ W hW hWE, integralClosedSubspacePushforward D p hp W k (G W hW hWE) =
       closedSubspaceCyclePushforward D p hp E k (rule.intersectionCycle W hW hWE))
 
@@ -246,45 +244,43 @@ theorem closedSubspaceCyclePushforward_gysinCycleMap_sub_firstChernCapCycleMap
     closedSubspaceCyclePushforward D p hp E k (gysinCycleMap D p E hE k rule α) -
         firstChernCapCycleMap D p hp k chern α =
       cycleFamilySum D p hp (fun W : {W : IntegralClosedSubspace D.site D.base D.base_mem X //
-          α.val W ≠ 0 ∧ ¬ W.subspace ≤ E.val} => W.val)
+          α.1 W ≠ 0 ∧ ¬ W.subspace ≤ E.1} => W.1)
         (locallyFinite_subspacePointSet_of_ne_zero_of_not_le D p E k α) k
-        (fun W => α.val W.val •
-            (G W.val (α.property.2 W.val W.property.1) W.property.2 -
-            chern W.val (α.property.2 W.val W.property.1))) := by
+        (fun W => α.1 W.1 • (G W.1 (α.2.2 W.1 W.2.1) W.2.2 - chern W.1 (α.2.2 W.1 W.2.1))) := by
   refine Subtype.ext (funext fun V => ?_)
-  have hdim : ∀ W, α.val W ≠ 0 → deltaDimension D p W = k + 1 := α.property.2
+  have hdim : ∀ W, α.1 W ≠ 0 → deltaDimension D p W = k + 1 := α.2.2
   obtain ⟨F, hF⟩ : ∃ F : IntegralClosedSubspace D.site D.base D.base_mem X → ℤ, ∀ W,
-      F W = if h : α.val W ≠ 0 ∧ ¬ W.subspace ≤ E.val then
+      F W = if h : α.1 W ≠ 0 ∧ ¬ W.subspace ≤ E.1 then
         (integralClosedSubspacePushforward D p hp W k
-          (α.val W • (G W (hdim W h.1) h.2 - chern W (hdim W h.1)))).val V
+          (α.1 W • (G W (hdim W h.1) h.2 - chern W (hdim W h.1)))).1 V
       else 0 := ⟨_, fun _ => rfl⟩
   have hpt : ∀ W : IntegralClosedSubspace D.site D.base D.base_mem X,
-      α.val W * (closedSubspaceCyclePushforward D p hp E k
-          (gysinComponentCycle D p E hE k rule W)).val V -
-        α.val W * (firstChernComponentCycle D p hp k chern W).val V = F W := by
+      α.1 W * (closedSubspaceCyclePushforward D p hp E k
+          (gysinComponentCycle D p E hE k rule W)).1 V -
+        α.1 W * (firstChernComponentCycle D p hp k chern W).1 V = F W := by
     intro W
-    by_cases hα : α.val W = 0
+    by_cases hα : α.1 W = 0
     · rw [hα, zero_mul, zero_mul, sub_zero, hF, dite_eq_right (fun h => h.1 hα)]
     have hW : deltaDimension D p W = k + 1 := hdim W hα
     rw [firstChernComponentCycle_of_deltaDimension_eq D p hp k chern hW]
-    by_cases hWE : W.subspace ≤ E.val
+    by_cases hWE : W.subspace ≤ E.1
     · rw [gysinComponentCycle_of_le D p E hE k rule hW hWE,
         closedSubspaceCyclePushforward_containedPushforward D p hp E k hE hWE, hrule, sub_self,
         hF, dite_eq_right (fun h => h.2 hWE)]
     · rw [gysinComponentCycle_of_not_le D p E hE k rule hW hWE, ← hG W hW hWE, hF,
         dite_eq_left ⟨hα, hWE⟩, map_zsmul, map_sub, ← mul_sub]
       rfl
-  change (closedSubspaceCyclePushforward D p hp E k (gysinCycleMap D p E hE k rule α)).val V -
-      (firstChernCapCycleMap D p hp k chern α).val V = _
+  show (closedSubspaceCyclePushforward D p hp E k (gysinCycleMap D p E hE k rule α)).1 V -
+      (firstChernCapCycleMap D p hp k chern α).1 V = _
   rw [closedSubspaceCyclePushforward_gysinCycleMap_apply, firstChernCapCycleMap_apply,
     ← finsum_sub_distrib
       (hasFiniteSupport_closedSubspaceCyclePushforward_gysinComponentCycle D p hp E hE k rule α V)
       (hasFiniteSupport_firstChernCapCoeff D p hp k chern α V),
     finsum_congr hpt, cycleFamilySum_apply,
     finsum_congr fun j : {W : IntegralClosedSubspace D.site D.base D.base_mem X //
-      α.val W ≠ 0 ∧ ¬ W.subspace ≤ E.val} => ((hF j.val).trans (dite_eq_left j.property)).symm,
+      α.1 W ≠ 0 ∧ ¬ W.subspace ≤ E.1} => ((hF j.1).trans (dite_eq_left j.2)).symm,
     finsum_subtype_eq_finsum_cond fun W : IntegralClosedSubspace D.site D.base D.base_mem X =>
-      α.val W ≠ 0 ∧ ¬ W.subspace ≤ E.val]
+      α.1 W ≠ 0 ∧ ¬ W.subspace ≤ E.1]
   refine finsum_congr fun W => ?_
   rw [finsum_eq_if]
   split_ifs with h

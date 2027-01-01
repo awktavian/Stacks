@@ -154,9 +154,9 @@ theorem generatesLocally_unitSubmodule_of_ideal_top_eq_span [IsAffine X] {a : Γ
   · rw [Opens.mem_grothendieckTopology]
     intro x hx
     obtain ⟨-, ⟨O, hO, rfl⟩, hxO, hOV⟩ :=
-      X.isBasis_affineOpens.exists_subset_of_mem_open hx V.is_open'
+      X.isBasis_affineOpens.exists_subset_of_mem_open hx V.2
     refine ⟨O, homOfLE hOV, ?_, hxO⟩
-    have hmem := map_mem_ideal_of_mem_unitSubmodule I hO (homOfLE hOV) t.property
+    have hmem := map_mem_ideal_of_mem_unitSubmodule I hO (homOfLE hOV) t.2
     rw [← I.map_ideal (U := ⟨O, hO⟩) (V := ⟨⊤, isAffineOpen_top X⟩) (le_top (a := O)), hI,
       Ideal.map_span, Set.image_singleton] at hmem
     exact Ideal.mem_span_singleton'.1 hmem
@@ -210,7 +210,7 @@ theorem stalk_isPrincipal_of_isGeneratedByNear (x : X)
     fun i => Stacks.SheafOfModules.evalOver
       (((I.unitSubmodule.toSheafOfModules).over U).freeHomEquiv σ.π i) with hs
   obtain ⟨-, ⟨O, hO, rfl⟩, hxO, hOU⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hxU U.is_open'
+    X.isBasis_affineOpens.exists_subset_of_mem_open hxU U.2
   refine ⟨(X.presheaf.germ U x hxU).hom (s default).val, ?_⟩
   rw [IdealSheafData.stalk_eq_map_germ I x ⟨O, hO⟩ hxO]
   refine le_antisymm (Ideal.map_le_iff_le_comap.2 fun z hz => ?_) ?_
@@ -234,7 +234,7 @@ theorem stalk_isPrincipal_of_isGeneratedByNear (x : X)
       X.presheaf.germ_res_apply g x hxO' z
     rw [← e1, ← e2, ← map_mul (X.presheaf.germ O' x hxO').hom, hcval]
   · rw [Ideal.span_le, Set.singleton_subset_iff]
-    have hmem := map_mem_ideal_of_mem_unitSubmodule I hO (homOfLE hOU) (s default).property
+    have hmem := map_mem_ideal_of_mem_unitSubmodule I hO (homOfLE hOU) (s default).2
     have e3 : (X.presheaf.germ O x hxO).hom
           ((X.presheaf.map (homOfLE hOU).op).hom (s default).val) =
         (X.presheaf.germ U x hxU).hom (s default).val :=
@@ -248,26 +248,26 @@ theorem stalk_isPrincipal_of_isGeneratedByNear (x : X)
 ideal is finitely generated on an affine open around every point and whose stalk ideals are
 principal is locally principal. -/
 theorem isLocallyPrincipal_of_forall_stalk_isPrincipal_of_fg
-    (hfg : ∀ x : X, ∃ (V : X.affineOpens) (hxV : x ∈ V.val), (I.ideal V).FG ∧
-      (Ideal.map (X.presheaf.germ V.val x hxV).hom (I.ideal V)).IsPrincipal) :
+    (hfg : ∀ x : X, ∃ (V : X.affineOpens) (hxV : x ∈ V.1), (I.ideal V).FG ∧
+      (Ideal.map (X.presheaf.germ V.1 x hxV).hom (I.ideal V)).IsPrincipal) :
     IsLocallyPrincipal I := by
   intro x
   obtain ⟨V, hxV, hfgV, hprin⟩ := hfg x
-  let p : PrimeSpectrum Γ(X, V.val) := V.property.primeIdealOf ⟨x, hxV⟩
-  let P : Ideal Γ(X, V.val) := p.asIdeal
+  let p : PrimeSpectrum Γ(X, V.1) := V.2.primeIdealOf ⟨x, hxV⟩
+  let P : Ideal Γ(X, V.1) := p.asIdeal
   have _ : P.IsPrime := p.isPrime
-  let _ : Algebra Γ(X, V.val) (X.presheaf.stalk x) :=
-    X.presheaf.algebra_section_stalk (⟨x, hxV⟩ : V.val)
+  let _ : Algebra Γ(X, V.1) (X.presheaf.stalk x) :=
+    X.presheaf.algebra_section_stalk (⟨x, hxV⟩ : V.1)
   have _ : IsLocalization P.primeCompl (X.presheaf.stalk x) :=
-    V.property.isLocalization_stalk (⟨x, hxV⟩ : V.val)
+    V.2.isLocalization_stalk (⟨x, hxV⟩ : V.1)
   have hprincipalStalk :
-      ((I.ideal V).map (algebraMap Γ(X, V.val) (X.presheaf.stalk x))).IsPrincipal := hprin
+      ((I.ideal V).map (algebraMap Γ(X, V.1) (X.presheaf.stalk x))).IsPrincipal := hprin
   have hprincipalLocal :
-      ((I.ideal V).map (algebraMap Γ(X, V.val) (Localization.AtPrime P))).IsPrincipal := by
+      ((I.ideal V).map (algebraMap Γ(X, V.1) (Localization.AtPrime P))).IsPrincipal := by
     let ε := IsLocalization.algEquiv P.primeCompl (Localization.AtPrime P)
       (X.presheaf.stalk x)
-    have heq : ((I.ideal V).map (algebraMap Γ(X, V.val) (X.presheaf.stalk x))).map
-          ε.symm.toRingHom = (I.ideal V).map (algebraMap Γ(X, V.val) (Localization.AtPrime P)) := by
+    have heq : ((I.ideal V).map (algebraMap Γ(X, V.1) (X.presheaf.stalk x))).map
+          ε.symm.toRingHom = (I.ideal V).map (algebraMap Γ(X, V.1) (Localization.AtPrime P)) := by
       rw [Ideal.map_map]
       congr 1
       ext r
@@ -277,20 +277,20 @@ theorem isLocallyPrincipal_of_forall_stalk_isPrincipal_of_fg
   obtain ⟨a, ha, hprincipalAway⟩ :=
     exists_notMem_isPrincipal_localizationAway (I.ideal V) P hfgV hprincipalLocal
   let W := X.affineBasicOpen (U := V) a
-  have hxW : x ∈ W.val := by
+  have hxW : x ∈ W.1 := by
     refine (X.mem_basicOpen' a ⟨x, hxV⟩).2 ?_
-    change IsUnit (algebraMap Γ(X, V.val) (X.presheaf.stalk x) a)
+    show IsUnit (algebraMap Γ(X, V.1) (X.presheaf.stalk x) a)
     exact IsLocalization.map_units (M := P.primeCompl) _ ⟨a, ha⟩
-  let _ : Algebra Γ(X, V.val) Γ(X, W.val) :=
+  let _ : Algebra Γ(X, V.1) Γ(X, W.1) :=
     (X.presheaf.map (homOfLE (X.basicOpen_le a)).op).hom.toAlgebra
-  have _ : IsLocalization.Away a Γ(X, W.val) := V.property.isLocalization_basicOpen a
-  let ε := IsLocalization.algEquiv (.powers a) (Localization.Away a) Γ(X, W.val)
-  have hcomp : ε.toRingHom.comp (algebraMap Γ(X, V.val) (Localization.Away a)) =
+  have _ : IsLocalization.Away a Γ(X, W.1) := V.2.isLocalization_basicOpen a
+  let ε := IsLocalization.algEquiv (.powers a) (Localization.Away a) Γ(X, W.1)
+  have hcomp : ε.toRingHom.comp (algebraMap Γ(X, V.1) (Localization.Away a)) =
       (X.presheaf.map (homOfLE (X.basicOpen_le a)).op).hom := by
     ext r
     exact ε.commutes r
   have hideal : I.ideal W =
-      ((I.ideal V).map (algebraMap Γ(X, V.val) (Localization.Away a))).map ε.toRingHom := by
+      ((I.ideal V).map (algebraMap Γ(X, V.1) (Localization.Away a))).map ε.toRingHom := by
     rw [← I.map_ideal (X.basicOpen_le a), Ideal.map_map, hcomp]
     rfl
   exact ⟨W, hxW, hideal ▸ hprincipalAway.map_ringHom ε.toRingHom⟩

@@ -81,7 +81,7 @@ theorem mem_levelField_of_le {m m' : ℕ} (h : m ≤ m') {z : Omega k} (hz : z �
     · rw [Set.mem_singleton_iff.mp hx]
       obtain ⟨r, hr⟩ := exists_towerRoot_pow_eq k h
       rw [← hr]
-      change towerRoot k m' ^ r ∈ levelField k m'
+      show towerRoot k m' ^ r ∈ levelField k m'
       exact pow_mem (IntermediateField.mem_adjoin_simple_self (towerField k m') (towerRoot k m')) r
   exact hle hz
 
@@ -114,7 +114,7 @@ theorem algebraMap_levelHom (m : ℕ) (z : Ring k) :
 theorem isIntegral_of_mem_constants (m : ℕ)
     (x : integralClosure (towerField k m) (coverField k m ψ)) :
     _root_.IsIntegral k ((x : coverField k m ψ) : Omega k) := by
-  have h1 : _root_.IsIntegral (towerField k m) (x : coverField k m ψ) := x.property
+  have h1 : _root_.IsIntegral (towerField k m) (x : coverField k m ψ) := x.2
   have : IsScalarTower (towerField k m) (coverField k m ψ) (Omega k) :=
     IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
   have h2 : _root_.IsIntegral (towerField k m) ((x : coverField k m ψ) : Omega k) :=
@@ -162,7 +162,7 @@ theorem exists_forall_mem_levelField (m : ℕ)
   · exact zero_mem _
   · exact add_mem ha hb
   · rw [IntermediateField.coe_smul, Algebra.smul_def]
-    exact mul_mem (mem_levelField_of_le k hm' a.property) hx
+    exact mul_mem (mem_levelField_of_le k hm' a.2) hx
 
 include hfin hfu hψ in
 /-- **Classification of tame covers of `𝐆_m` (ring form).** For a finite formally unramified

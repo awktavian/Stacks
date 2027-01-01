@@ -73,8 +73,7 @@ agree, and they do not determine an element of `C`.
 target is the identity on `K`, quantified over all infinitesimal sections.  This is
 [Stacks Project, Tag 0CKD], proved for groupoids in algebraic spaces as
 `AlgebraicGeometry.GroupoidInAlgebraicSpaces.conormalMap_sectionTarget_eq_conormalMap_id`, and
-it is the last step of the source's proof.  It is not available in the local model.  Writing
-`δ = e + θ · d` by the bijection of Tag 0CKE, the defect
+it is the last step of the source's proof.  It is not available in the local model.  Writing `δ = e + θ · d` by the bijection of Tag 0CKE, the defect
 `δ(t(k)) - k` of an infinitesimal section at `k ∈ K` is the value of `θ` on the class of
 `t(k) - s(k)` in `I/I²`; so `htarget` asks that every `A`-linear map `I/I² → K` kill those
 classes.  The local model records no compatibility between `source` and `target` on `K`, that is,
@@ -130,8 +129,8 @@ theorem algebraMap_target (G : LocalGroupoidAlgebra A B C)
 /-- An infinitesimal section carries `K` back into `K` along the target. -/
 theorem map_target_mem [Algebra A B] (G : LocalGroupoidAlgebra A B C)
     (hid : (algebraMap B A : B →+* A) = G.identity) (δ : InfinitesimalSection A B K) {k : A}
-    (hk : k ∈ K) : δ.val (G.target k) ∈ K := by
-  have h := δ.property (G.target k)
+    (hk : k ∈ K) : δ.1 (G.target k) ∈ K := by
+  have h := δ.2 (G.target k)
   rw [G.algebraMap_target hid k] at h
   simpa using add_mem h hk
 
@@ -175,7 +174,7 @@ section Infinitesimal
 
 variable [Algebra A B] [Algebra B A] {G : LocalGroupoidAlgebra A B C}
   {K : Ideal A} {δ₁ δ₂ : InfinitesimalSection A B K}
-  (φ : CompositionDatum G (δ₁.val : B →+* A) (δ₂.val : B →+* A))
+  (φ : CompositionDatum G (δ₁.1 : B →+* A) (δ₂.1 : B →+* A))
 
 /-- The datum of a composite of infinitesimal sections carries the ideal of the pair of
 identities into `K`. -/
@@ -212,8 +211,8 @@ the composite is `(δ₂ ∘ t) ∘ δ₁ + δ₂`, the source's formula
 directions, [Stacks Project, Tag 0CK4]. -/
 theorem compose_coe_apply (hid : (algebraMap B A : B →+* A) = G.identity) (hK : K ^ 2 = ⊥)
     (x : ↥(augmentationIdeal A : Ideal B)) :
-    φ.compose (x : B) = δ₂.val (G.target (δ₁.val (x : B))) + δ₂.val (x : B) := by
-  have hx : (x : B) ∈ G.identityIdeal := (G.identityIdeal_eq_augmentationIdeal hid).ge x.property
+    φ.compose (x : B) = δ₂.1 (G.target (δ₁.1 (x : B))) + δ₂.1 (x : B) := by
+  have hx : (x : B) ∈ G.identityIdeal := (G.identityIdeal_eq_augmentationIdeal hid).ge x.2
   have hmc := G.mapCotangent_comp ⟨(x : B), hx⟩
   rw [← map_add, Ideal.toCotangent_eq] at hmc
   have hJ2 : G.comp (x : B) - (G.first (x : B) + G.second (x : B)) ∈ G.pairIdeal ^ 2 := hmc
@@ -233,8 +232,8 @@ theorem compose_source (hsrc : (algebraMap A B : A →+* B) = G.source)
     (hsc : G.comp.comp G.source = G.second.comp G.source) (a : A) :
     φ.compose (algebraMap A B a) = a := by
   have hs : algebraMap A B a = G.source a := by rw [hsrc]
-  have h2 : δ₂.val (G.source a) = a := by
-    rw [← hs, δ₂.val.commutes, Algebra.algebraMap_self_apply]
+  have h2 : δ₂.1 (G.source a) = a := by
+    rw [← hs, δ₂.1.commutes, Algebra.algebraMap_self_apply]
   rw [hs, compose_apply,
     show G.comp (G.source a) = G.second (G.source a) from DFunLike.congr_fun hsc a,
     φ.map_second_apply]
@@ -256,13 +255,13 @@ def toInfinitesimalSection (hid : (algebraMap B A : B →+* A) = G.identity)
      have key : φ.compose (augmentationProj A b : B) = φ.compose b - algebraMap B A b := by
        rw [augmentationProj_coe, map_sub, φ.compose_source hsrc hsc]
      rw [← key]
-     exact φ.compose_mem hid (augmentationProj A b).property⟩
+     exact φ.compose_mem hid (augmentationProj A b).2⟩
 
 /-- The composite of two infinitesimal sections is computed by the datum. -/
 @[simp] theorem coe_toInfinitesimalSection (hid : (algebraMap B A : B →+* A) = G.identity)
     (hsrc : (algebraMap A B : A →+* B) = G.source)
     (hsc : G.comp.comp G.source = G.second.comp G.source) (b : B) :
-    (φ.toInfinitesimalSection hid hsrc hsc).val b = φ.compose b :=
+    (φ.toInfinitesimalSection hid hsrc hsc).1 b = φ.compose b :=
   rfl
 
 /-- **The composite of two infinitesimal sections does not depend on the datum computing it**,
@@ -271,12 +270,12 @@ and on the image of `A` by `compose_source`, and `B` is the sum of the two. -/
 theorem toInfinitesimalSection_eq (hid : (algebraMap B A : B →+* A) = G.identity)
     (hsrc : (algebraMap A B : A →+* B) = G.source) (hK : K ^ 2 = ⊥)
     (hsc : G.comp.comp G.source = G.second.comp G.source)
-    (φ' : CompositionDatum G (δ₁.val : B →+* A) (δ₂.val : B →+* A)) :
+    (φ' : CompositionDatum G (δ₁.1 : B →+* A) (δ₂.1 : B →+* A)) :
     φ.toInfinitesimalSection hid hsrc hsc = φ'.toInfinitesimalSection hid hsrc hsc := by
   refine Subtype.ext (AlgHom.ext fun b ↦ ?_)
-  have key : ∀ ψ : CompositionDatum G (δ₁.val : B →+* A) (δ₂.val : B →+* A), ψ.compose b =
-      algebraMap B A b + (δ₂.val (G.target (δ₁.val (augmentationProj A b : B))) +
-        δ₂.val (augmentationProj A b : B)) := by
+  have key : ∀ ψ : CompositionDatum G (δ₁.1 : B →+* A) (δ₂.1 : B →+* A), ψ.compose b =
+      algebraMap B A b + (δ₂.1 (G.target (δ₁.1 (augmentationProj A b : B))) +
+        δ₂.1 (augmentationProj A b : B)) := by
     intro ψ
     have hb : algebraMap A B (algebraMap B A b) + (augmentationProj A b : B) = b := by simp
     conv_lhs => rw [← hb]

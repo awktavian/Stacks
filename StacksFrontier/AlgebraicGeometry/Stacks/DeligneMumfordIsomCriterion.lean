@@ -81,11 +81,11 @@ theorem isIso_relVertHomInclusion_of_faithful [q.Faithful] (hq : q.IsFiberedInGr
   refine ⟨fun m n h => Subtype.ext h, fun m => ⟨⟨m, ?_⟩, rfl⟩⟩
   let m' : VertHom p p𝒯 (Y₁' Y) (Y₂' Y) a.unop := m
   apply q.map_injective
-  have h₁ := (VertHom.pushforward hF m').property
+  have h₁ := (VertHom.pushforward hF m').2
   have h₂ : q.IsHomLift (𝟙 (p𝒯.obj a.unop)) (Y.obj a.unop).iso.hom := by
     have := (Y.obj a.unop).vertical
     rwa [base_eq_of_obj hY a.unop] at this
-  exact (IsHomLift.fac' q (𝟙 (p𝒯.obj a.unop)) (VertHom.pushforward hF m').val).trans
+  exact (IsHomLift.fac' q (𝟙 (p𝒯.obj a.unop)) (VertHom.pushforward hF m').1).trans
     (IsHomLift.fac' q (𝟙 (p𝒯.obj a.unop)) (Y.obj a.unop).iso.hom).symm
 
 end CategoryTheory.TwoFibreProductOver.RelativeDiagonalFibre
@@ -95,19 +95,6 @@ namespace AlgebraicGeometry.Stack
 open CategoryTheory.TwoFibreProductOver.RelativeDiagonalFibre
 
 universe u w
-
-/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
-times out under Lean v4.35.0. -/
-local instance (priority := high) hasPullbacks_presheaf_deligneMumfordIsomCriterion
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-local instance (priority := high) hasPullback_presheaf_deligneMumfordIsomCriterion
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  hasPullbacks_presheaf_deligneMumfordIsomCriterion.has_limit _
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
@@ -129,12 +116,12 @@ morphism of `Isom_𝒳(x₁, x₂)` over `U`. -/
 theorem holdsOnEveryEtaleChart_algebraicSpaceMap_iff_isomSpace (P : MorphismProperty Scheme.{u})
     {𝒳 𝒴 : AlgebraicStacks.{u, w} B S hS} (f : 𝒳 ⟶ 𝒴) (hq : 𝒴.val.val.p.Faithful)
     (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.obj U.left.property ⥤
+    (y : BigFppfOver B U.left.1 U.left.2 ⥤
       (twoFibreProduct B S hS 𝒴.val 𝒳.val 𝒳.val f.hom.hom f.hom.hom).val.obj)
     (hy : y ⋙ (twoFibreProduct B S hS 𝒴.val 𝒳.val 𝒳.val f.hom.hom f.hom.hom).val.p =
       Over.map U.hom)
-    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-    (hF : IsAlgebraicSpace B U.left.obj U.left.property F)
+    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F)
     (hE : Nonempty (StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.val.p
         (twoFibreProduct B S hS 𝒴.val 𝒳.val 𝒳.val f.hom.hom f.hom.hom).val.p y
@@ -142,8 +129,8 @@ theorem holdsOnEveryEtaleChart_algebraicSpaceMap_iff_isomSpace (P : MorphismProp
       (presheafOfCategories (F ⋙ typeToCat)).p)) :
     letI : 𝒳.val.val.p.IsFibered := 𝒳.val.isFiberedInGroupoids.isFibered
     Space.HoldsOnEveryEtaleChart B S hS P (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)).hom ↔
-      Space.HoldsOnEveryEtaleChart B U.left.obj U.left.property P
+        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom ↔
+      Space.HoldsOnEveryEtaleChart B U.left.1 U.left.2 P
         (terminal.from (isomSpace B S hS 𝒳.val U
           (Functor.sliceValue 𝒳.val.val.p U (Y₁' y) (h1' hy))
           (Functor.sliceValue 𝒳.val.val.p U (Y₂' y) (h2' hy)))) := by
@@ -168,12 +155,11 @@ theorem holdsOnEveryEtaleChart_algebraicSpaceMap_iff_isomSpace (P : MorphismProp
     Ppre.inverseImage (ObjectProperty.ι _)
   have _ : Q.RespectsIso := MorphismProperty.RespectsIso.inverseImage _ _
   refine (prop_algebraicSpaceMap_iff B S hS Q U F hF).trans ?_
-  refine (Space.holdsOnEveryEtaleChart_relocalizeToYoneda_iff B U.left.obj S
-      U.left.property hS U.hom
+  refine (Space.holdsOnEveryEtaleChart_relocalizeToYoneda_iff B U.left.1 S U.left.2 hS U.hom
     P F).trans ?_
-  refine (holdsOnEveryEtaleChart_iff_of_isTerminal B U.left.obj U.left.property
+  refine (holdsOnEveryEtaleChart_iff_of_isTerminal B U.left.1 U.left.2
     (Over.mkIdTerminal.isTerminalObj yoneda _) terminalIsTerminal _ (terminal.from F)).trans ?_
-  exact Space.holdsOnEveryEtaleChart_terminal_iff_of_iso B U.left.obj U.left.property P iI
+  exact Space.holdsOnEveryEtaleChart_terminal_iff_of_iso B U.left.1 U.left.2 P iI
 
 /-! ### Base change of the isomorphism space -/
 
@@ -186,30 +172,27 @@ base `U` appears in the group algebraic spaces of Stacks 04YP. -/
 theorem holdsOnEveryEtaleChart_isomSpace_iff_pullbackSnd (P : MorphismProperty Scheme.{u})
     (𝒳 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS))
     {U V : BigFppfOver B S hS} (e : V ⟶ U)
-    {x : 𝒳.val.p.Fiber U} {x' : 𝒳.val.p.Fiber V} (m : x'.val ⟶ x.val)
+    {x : 𝒳.val.p.Fiber U} {x' : 𝒳.val.p.Fiber V} (m : x'.1 ⟶ x.1)
     (hm : 𝒳.val.p.IsStronglyCartesian e m)
-    {T : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u} (hT : ∀ W, Subsingleton (T.obj W))
+    {T : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u} (hT : ∀ W, Subsingleton (T.obj W))
     (π : isomSpace B S hS 𝒳 U x x ⟶ T) (τ : yoneda.obj (Over.mk e.left) ⟶ T) :
-    Space.HoldsOnEveryEtaleChart B V.left.obj V.left.property P
+    Space.HoldsOnEveryEtaleChart B V.left.1 V.left.2 P
         (terminal.from (isomSpace B S hS 𝒳 V x' x')) ↔
-      Space.HoldsOnEveryEtaleChart B U.left.obj U.left.property P (pullback.snd π τ) := by
+      Space.HoldsOnEveryEtaleChart B U.left.1 U.left.2 P (pullback.snd π τ) := by
   let I := isomSpace B S hS 𝒳 U x x
   let R := (OverShriek.relocalizeRestrict e.left).obj I
   let iV : isomSpace B S hS 𝒳 V x' x' ≅ R := isomSpaceBaseChange B S hS 𝒳 e m hm
-  let PU : MorphismProperty ((BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u) :=
-    fun _ _ g => Space.HoldsOnEveryEtaleChart B U.left.obj U.left.property P g
+  let PU : MorphismProperty ((BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u) :=
+    fun _ _ g => Space.HoldsOnEveryEtaleChart B U.left.1 U.left.2 P g
   have _ : PU.RespectsIso :=
-    Space.holdsOnEveryEtaleChart_respectsIso_presheaf B U.left.obj U.left.property P
-  have h₁ :=
-    (Space.holdsOnEveryEtaleChart_terminal_iff_of_iso B V.left.obj V.left.property P iV).trans
-      (holdsOnEveryEtaleChart_iff_of_isTerminal B V.left.obj V.left.property terminalIsTerminal
-        (Over.mkIdTerminal.isTerminalObj yoneda _) _
-            (Space.toYonedaId B V.left.obj V.left.property R))
-  refine h₁.trans ((Space.holdsOnEveryEtaleChart_relocalizeToYoneda_iff B V.left.obj U.left.obj
-    V.left.property U.left.property e.left P R).symm.trans ?_)
+    Space.holdsOnEveryEtaleChart_respectsIso_presheaf B U.left.1 U.left.2 P
+  have h₁ := (Space.holdsOnEveryEtaleChart_terminal_iff_of_iso B V.left.1 V.left.2 P iV).trans
+    (holdsOnEveryEtaleChart_iff_of_isTerminal B V.left.1 V.left.2 terminalIsTerminal
+      (Over.mkIdTerminal.isTerminalObj yoneda _) _ (Space.toYonedaId B V.left.1 V.left.2 R))
+  refine h₁.trans ((Space.holdsOnEveryEtaleChart_relocalizeToYoneda_iff B V.left.1 U.left.1
+    V.left.2 U.left.2 e.left P R).symm.trans ?_)
   have hsq := OverShriek.isPullback_relocalizeRestrictCounit e.left I hT π τ
-  have : HasPullback π τ := hasPullback_presheaf_deligneMumfordIsomCriterion π τ
-  change PU (OverShriek.relocalizeToYoneda e.left R) ↔ PU (pullback.snd π τ)
+  show PU (OverShriek.relocalizeToYoneda e.left R) ↔ PU (pullback.snd π τ)
   rw [← hsq.isoPullback_hom_snd]
   exact PU.cancel_left_of_respectsIso hsq.isoPullback.hom (pullback.snd π τ)
 
@@ -220,11 +203,11 @@ it holds for `Isom_𝒳(x, x) ⟶ U`. -/
 theorem holdsOnEveryEtaleChart_isomSpace_iff_of_isIso (P : MorphismProperty Scheme.{u})
     (𝒳 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS))
     {U V : BigFppfOver B S hS} (e : V ⟶ U) [IsIso e]
-    {x : 𝒳.val.p.Fiber U} {x' : 𝒳.val.p.Fiber V} (m : x'.val ⟶ x.val)
+    {x : 𝒳.val.p.Fiber U} {x' : 𝒳.val.p.Fiber V} (m : x'.1 ⟶ x.1)
     (hm : 𝒳.val.p.IsStronglyCartesian e m) :
-    Space.HoldsOnEveryEtaleChart B V.left.obj V.left.property P
+    Space.HoldsOnEveryEtaleChart B V.left.1 V.left.2 P
         (terminal.from (isomSpace B S hS 𝒳 V x' x')) ↔
-      Space.HoldsOnEveryEtaleChart B U.left.obj U.left.property P
+      Space.HoldsOnEveryEtaleChart B U.left.1 U.left.2 P
         (terminal.from (isomSpace B S hS 𝒳 U x x)) := by
   let I := isomSpace B S hS 𝒳 U x x
   have _ : IsIso e.left := inferInstanceAs (IsIso ((Over.forget _).map e))
@@ -235,15 +218,15 @@ theorem holdsOnEveryEtaleChart_isomSpace_iff_of_isIso (P : MorphismProperty Sche
   let π : I ⟶ yoneda.obj (Over.mk (𝟙 U.left)) := OverShriek.toYonedaMkId I
   refine (holdsOnEveryEtaleChart_isomSpace_iff_pullbackSnd B S hS P 𝒳 e m hm
     (fun W => OverShriek.subsingleton_yoneda_obj_mkId W) π τ).trans ?_
-  let PU : MorphismProperty ((BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u) :=
-    fun _ _ g => Space.HoldsOnEveryEtaleChart B U.left.obj U.left.property P g
+  let PU : MorphismProperty ((BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u) :=
+    fun _ _ g => Space.HoldsOnEveryEtaleChart B U.left.1 U.left.2 P g
   have _ : PU.RespectsIso :=
-    Space.holdsOnEveryEtaleChart_respectsIso_presheaf B U.left.obj U.left.property P
+    Space.holdsOnEveryEtaleChart_respectsIso_presheaf B U.left.1 U.left.2 P
   have hsnd : pullback.snd π τ = pullback.fst π τ ≫ π ≫ CategoryTheory.inv τ := by
     rw [pullback.condition_assoc, IsIso.hom_inv_id, Category.comp_id]
-  change PU (pullback.snd π τ) ↔ PU (terminal.from I)
+  show PU (pullback.snd π τ) ↔ PU (terminal.from I)
   rw [hsnd, PU.cancel_left_of_respectsIso, PU.cancel_right_of_respectsIso]
-  exact holdsOnEveryEtaleChart_iff_of_isTerminal B U.left.obj U.left.property
+  exact holdsOnEveryEtaleChart_iff_of_isTerminal B U.left.1 U.left.2
     (Over.mkIdTerminal.isTerminalObj yoneda _) terminalIsTerminal _ _
 
 /-! ### The criterion -/
@@ -263,22 +246,22 @@ pullback `x̃` of `x` along the identity of `U`, and `x̃ ⟶ x` is cartesian ov
 theorem holdsOnEveryEtaleChart_isomSpace_of_relativeDiagonal (P : MorphismProperty Scheme.{u})
     (hq : 𝒴.val.val.p.Faithful)
     (h : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.obj U.left.property ⥤
+      (y : BigFppfOver B U.left.1 U.left.2 ⥤
         (twoFibreProduct B S hS 𝒴.val 𝒳.val 𝒳.val f.hom.hom f.hom.hom).val.obj)
       (_hy : y ⋙ (twoFibreProduct B S hS 𝒴.val 𝒳.val 𝒳.val f.hom.hom f.hom.hom).val.p =
         Over.map U.hom)
-      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
+      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.val.p
           (twoFibreProduct B S hS 𝒴.val 𝒳.val 𝒳.val f.hom.hom f.hom.hom).val.p y
           (relativeDiagonalBasedFunctor B S hS 𝒳.val 𝒴.val f.hom.hom).toFunctor)
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       Space.HoldsOnEveryEtaleChart B S hS P (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)).hom)
+        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom)
     (U : BigFppfOver B S hS) (x : 𝒳.val.val.p.Fiber U) :
     letI : 𝒳.val.val.p.IsFibered := 𝒳.val.isFiberedInGroupoids.isFibered
-    Space.HoldsOnEveryEtaleChart B U.left.obj U.left.property P
+    Space.HoldsOnEveryEtaleChart B U.left.1 U.left.2 P
       (terminal.from (isomSpace B S hS 𝒳.val U x x)) := by
   let : 𝒳.val.val.p.IsFibered := 𝒳.val.isFiberedInGroupoids.isFibered
   let p := 𝒳.val.val.p
@@ -288,7 +271,7 @@ theorem holdsOnEveryEtaleChart_isomSpace_of_relativeDiagonal (P : MorphismProper
   let y := W ⋙ Δ.toFunctor
   have hy : y ⋙ (twoFibreProduct B S hS 𝒴.val 𝒳.val 𝒳.val f.hom.hom f.hom.hom).val.p =
       Over.map U.hom := by
-    change W ⋙ (Δ.toFunctor ⋙ (twoFibreProduct B S hS 𝒴.val 𝒳.val 𝒳.val f.hom.hom
+    show W ⋙ (Δ.toFunctor ⋙ (twoFibreProduct B S hS 𝒴.val 𝒳.val 𝒳.val f.hom.hom
       f.hom.hom).val.p) = _
     rw [Δ.w]
     exact hW
@@ -301,8 +284,8 @@ theorem holdsOnEveryEtaleChart_isomSpace_of_relativeDiagonal (P : MorphismProper
     asIso (relVertHomInclusion _ _ hy f.hom.hom.w) ≪≫
       Functor.vertHomPresheafIsoIsomPresheafOfFunctors p
         𝒳.val.isFiberedInGroupoids U (Y₁' y) (Y₂' y) (h1' hy) (h2' hy)
-  have hR : IsAlgebraicSpace B U.left.obj U.left.property R :=
-    isAlgebraicSpace_of_iso B U.left.obj U.left.property iR
+  have hR : IsAlgebraicSpace B U.left.1 U.left.2 R :=
+    isAlgebraicSpace_of_iso B U.left.1 U.left.2 iR
       (isAlgebraicSpace_isomSpace B S hS 𝒳.val 𝒳.property U _ _)
   have hE := (nonempty_equivalenceOver_fst_iff 𝒴.val.isFiberedInGroupoids
     𝒳.val.isFiberedInGroupoids hy f.hom.hom.w R).mpr ⟨Iso.refl _⟩
@@ -317,11 +300,11 @@ theorem holdsOnEveryEtaleChart_isomSpace_of_relativeDiagonal (P : MorphismProper
   have _ : IsIso e := by
     rw [he]
     infer_instance
-  let m : (Functor.sliceValue p U (Y₁' y) (h1' hy)).val ⟶ x.val :=
-    Functor.IsPreFibered.pullbackMap x.property g
+  let m : (Functor.sliceValue p U (Y₁' y) (h1' hy)).1 ⟶ x.1 :=
+    Functor.IsPreFibered.pullbackMap x.2 g
   have hlift : p.IsHomLift e m := by
-    have : p.IsCartesian g m := Functor.IsPreFibered.pullbackMap.IsCartesian (p := p) x.property g
-    refine IsHomLift.of_fac' p e m (Functor.sliceValue p U (Y₁' y) (h1' hy)).property x.property ?_
+    have : p.IsCartesian g m := Functor.IsPreFibered.pullbackMap.IsCartesian (p := p) x.2 g
+    refine IsHomLift.of_fac' p e m (Functor.sliceValue p U (Y₁' y) (h1' hy)).2 x.2 ?_
     rw [IsHomLift.fac' p g m]
     simp [e]
   have hm : p.IsStronglyCartesian e m :=
@@ -339,28 +322,28 @@ theorem relativeDiagonal_of_holdsOnEveryEtaleChart_isomSpace (P : MorphismProper
     (hq : 𝒴.val.val.p.Faithful)
     (htorsor : letI : 𝒳.val.val.p.IsFibered := 𝒳.val.isFiberedInGroupoids.isFibered
       ∀ (U : BigFppfOver B S hS) (x₁ x₂ : 𝒳.val.val.p.Fiber U),
-      Space.HoldsOnEveryEtaleChart B U.left.obj U.left.property P
+      Space.HoldsOnEveryEtaleChart B U.left.1 U.left.2 P
           (terminal.from (isomSpace B S hS 𝒳.val U x₂ x₂)) →
-        Space.HoldsOnEveryEtaleChart B U.left.obj U.left.property P
+        Space.HoldsOnEveryEtaleChart B U.left.1 U.left.2 P
           (terminal.from (isomSpace B S hS 𝒳.val U x₁ x₂)))
     (hx : letI : 𝒳.val.val.p.IsFibered := 𝒳.val.isFiberedInGroupoids.isFibered
       ∀ (U : BigFppfOver B S hS) (x : 𝒳.val.val.p.Fiber U),
-      Space.HoldsOnEveryEtaleChart B U.left.obj U.left.property P
+      Space.HoldsOnEveryEtaleChart B U.left.1 U.left.2 P
         (terminal.from (isomSpace B S hS 𝒳.val U x x)))
     (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.obj U.left.property ⥤
+    (y : BigFppfOver B U.left.1 U.left.2 ⥤
       (twoFibreProduct B S hS 𝒴.val 𝒳.val 𝒳.val f.hom.hom f.hom.hom).val.obj)
     (hy : y ⋙ (twoFibreProduct B S hS 𝒴.val 𝒳.val 𝒳.val f.hom.hom f.hom.hom).val.p =
       Over.map U.hom)
-    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-    (hF : IsAlgebraicSpace B U.left.obj U.left.property F)
+    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F)
     (hE : Nonempty (StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.val.p
         (twoFibreProduct B S hS 𝒴.val 𝒳.val 𝒳.val f.hom.hom f.hom.hom).val.p y
         (relativeDiagonalBasedFunctor B S hS 𝒳.val 𝒴.val f.hom.hom).toFunctor)
       (presheafOfCategories (F ⋙ typeToCat)).p)) :
     Space.HoldsOnEveryEtaleChart B S hS P (algebraicSpaceMap B S hS U
-      ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)).hom :=
+      ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom :=
   (holdsOnEveryEtaleChart_algebraicSpaceMap_iff_isomSpace B S hS P f hq U y hy F hF hE).mpr
     (htorsor U _ _ (hx U _))
 
@@ -378,11 +361,10 @@ presheaf: both targets are terminal. -/
 theorem holdsOnEveryEtaleChart_isomSpaceOver_hom_iff (P : MorphismProperty Scheme.{u})
     (U : BigFppfOver B S hS) (x₁ x₂ : 𝒳.val.val.p.Fiber U) :
     letI : 𝒳.val.val.p.IsFibered := 𝒳.val.isFiberedInGroupoids.isFibered
-    Space.HoldsOnEveryEtaleChart B U.left.obj U.left.property P (isomSpaceOver B S hS 𝒳.val U x₁
-        x₂).hom ↔
-      Space.HoldsOnEveryEtaleChart B U.left.obj U.left.property P
+    Space.HoldsOnEveryEtaleChart B U.left.1 U.left.2 P (isomSpaceOver B S hS 𝒳.val U x₁ x₂).hom ↔
+      Space.HoldsOnEveryEtaleChart B U.left.1 U.left.2 P
         (terminal.from (isomSpace B S hS 𝒳.val U x₁ x₂)) :=
-  holdsOnEveryEtaleChart_iff_of_isTerminal B U.left.obj U.left.property
+  holdsOnEveryEtaleChart_iff_of_isTerminal B U.left.1 U.left.2
     (isTerminal_siteTerminalSpace B S hS U) terminalIsTerminal _ _
 
 /-- **Stacks 0DSK at the isomorphism spaces of an algebraic stack, unramified case.**
@@ -390,12 +372,12 @@ theorem holdsOnEveryEtaleChart_isomSpaceOver_hom_iff (P : MorphismProperty Schem
 under it by **Stacks 04YP**, part (2), and it is locally of finite type by **Stacks 04XR**. -/
 theorem isUnramified_isomSpaceOver_of_isUnramified (U : BigFppfOver B S hS)
     (x₁ x₂ : 𝒳.val.val.p.Fiber U)
-    (h : Space.IsUnramified B U.left.obj U.left.property (isomSpaceOver B S hS 𝒳.val U x₂ x₂).hom) :
-    Space.IsUnramified B U.left.obj U.left.property (isomSpaceOver B S hS 𝒳.val U x₁ x₂).hom := by
+    (h : Space.IsUnramified B U.left.1 U.left.2 (isomSpaceOver B S hS 𝒳.val U x₂ x₂).hom) :
+    Space.IsUnramified B U.left.1 U.left.2 (isomSpaceOver B S hS 𝒳.val U x₁ x₂).hom := by
   let : ModObj (automorphismGroupSpace B S hS 𝒳.val 𝒳.property U x₂).obj.X
       (isomSpaceOver B S hS 𝒳.val U x₁ x₂) := isomSpaceOverModObj B S hS 𝒳.val U x₁ x₂
-  exact Space.isUnramified_of_isPseudoTorsor B U.left.obj U.left.property
-    (isAlgebraicSpace_yoneda B U.left.obj U.left.property _)
+  exact Space.isUnramified_of_isPseudoTorsor B U.left.1 U.left.2
+    (isAlgebraicSpace_yoneda B U.left.1 U.left.2 _)
     (automorphismGroupSpace B S hS 𝒳.val 𝒳.property U x₂) _
     (isAlgebraicSpace_isomSpace B S hS 𝒳.val 𝒳.property U x₁ x₂)
     ((holdsOnEveryEtaleChart_isomSpaceOver_hom_iff B S hS 𝒳 _ U x₁ x₂).mpr
@@ -406,14 +388,13 @@ theorem isUnramified_isomSpaceOver_of_isUnramified (U : BigFppfOver B S hS)
 `Isom_𝒳(x₁, x₂)` is locally quasi-finite over `U` as soon as `Isom_𝒳(x₂, x₂)` is. -/
 theorem isLocallyQuasiFinite_isomSpaceOver_of_isLocallyQuasiFinite (U : BigFppfOver B S hS)
     (x₁ x₂ : 𝒳.val.val.p.Fiber U)
-    (h : Space.IsLocallyQuasiFinite B U.left.obj U.left.property
+    (h : Space.IsLocallyQuasiFinite B U.left.1 U.left.2
       (isomSpaceOver B S hS 𝒳.val U x₂ x₂).hom) :
-    Space.IsLocallyQuasiFinite B U.left.obj U.left.property (isomSpaceOver B S hS 𝒳.val U x₁
-        x₂).hom := by
+    Space.IsLocallyQuasiFinite B U.left.1 U.left.2 (isomSpaceOver B S hS 𝒳.val U x₁ x₂).hom := by
   let : ModObj (automorphismGroupSpace B S hS 𝒳.val 𝒳.property U x₂).obj.X
       (isomSpaceOver B S hS 𝒳.val U x₁ x₂) := isomSpaceOverModObj B S hS 𝒳.val U x₁ x₂
-  exact Space.isLocallyQuasiFinite_of_isPseudoTorsor B U.left.obj U.left.property
-    (isAlgebraicSpace_yoneda B U.left.obj U.left.property _)
+  exact Space.isLocallyQuasiFinite_of_isPseudoTorsor B U.left.1 U.left.2
+    (isAlgebraicSpace_yoneda B U.left.1 U.left.2 _)
     (automorphismGroupSpace B S hS 𝒳.val 𝒳.property U x₂) _
     (isAlgebraicSpace_isomSpace B S hS 𝒳.val 𝒳.property U x₁ x₂)
     ((holdsOnEveryEtaleChart_isomSpaceOver_hom_iff B S hS 𝒳 _ U x₁ x₂).mpr
@@ -431,7 +412,7 @@ spaces are unramified.** For every scheme `U` over `S` and every object `x` of `
 group algebraic space `Isom_𝒳(x, x)` of **Stacks 04YP** is unramified over `U`. -/
 theorem isDMOver_iff_forall_isUnramified_isomSpaceOver :
     IsDMOver B S hS 𝒳 ↔ ∀ (U : BigFppfOver B S hS) (x : 𝒳.val.val.p.Fiber U),
-      Space.IsUnramified B U.left.obj U.left.property (isomSpaceOver B S hS 𝒳.val U x x).hom := by
+      Space.IsUnramified B U.left.1 U.left.2 (isomSpaceOver B S hS 𝒳.val U x x).hom := by
   constructor
   · intro h U x
     exact (holdsOnEveryEtaleChart_isomSpaceOver_hom_iff B S hS 𝒳 _ U x x).mpr
@@ -452,8 +433,7 @@ theorem isDMOver_iff_forall_isUnramified_isomSpaceOver :
 algebraic spaces are locally quasi-finite.** -/
 theorem isQuasiDMOver_iff_forall_isLocallyQuasiFinite_isomSpaceOver :
     IsQuasiDMOver B S hS 𝒳 ↔ ∀ (U : BigFppfOver B S hS) (x : 𝒳.val.val.p.Fiber U),
-      Space.IsLocallyQuasiFinite B U.left.obj U.left.property (isomSpaceOver B S hS 𝒳.val U x
-          x).hom := by
+      Space.IsLocallyQuasiFinite B U.left.1 U.left.2 (isomSpaceOver B S hS 𝒳.val U x x).hom := by
   constructor
   · intro h U x
     exact (holdsOnEveryEtaleChart_isomSpaceOver_hom_iff B S hS 𝒳 _ U x x).mpr
@@ -484,11 +464,10 @@ theorem holdsOnEveryEtaleChart_isomSpace_fullSubcategory_iff (P : MorphismProper
     letI : (fullSubcategoryAlgebraicStack 𝒳 Q hQ).val.val.p.IsFibered :=
       (fullSubcategoryAlgebraicStack 𝒳 Q hQ).val.isFiberedInGroupoids.isFibered
     letI : 𝒳.val.val.p.IsFibered := 𝒳.val.isFiberedInGroupoids.isFibered
-    Space.HoldsOnEveryEtaleChart B U.left.obj U.left.property P
+    Space.HoldsOnEveryEtaleChart B U.left.1 U.left.2 P
         (terminal.from (isomSpace B S hS (fullSubcategoryAlgebraicStack 𝒳 Q hQ).val U x x)) ↔
-      Space.HoldsOnEveryEtaleChart B U.left.obj U.left.property P
-        (terminal.from
-            (isomSpace B S hS 𝒳.val U ⟨x.val.obj, x.property⟩ ⟨x.val.obj, x.property⟩)) := by
+      Space.HoldsOnEveryEtaleChart B U.left.1 U.left.2 P
+        (terminal.from (isomSpace B S hS 𝒳.val U ⟨x.1.obj, x.2⟩ ⟨x.1.obj, x.2⟩)) := by
   let : (fullSubcategoryAlgebraicStack 𝒳 Q hQ).val.val.p.IsFibered :=
     (fullSubcategoryAlgebraicStack 𝒳 Q hQ).val.isFiberedInGroupoids.isFibered
   let : 𝒳.val.val.p.IsFibered := 𝒳.val.isFiberedInGroupoids.isFibered
@@ -508,10 +487,10 @@ theorem holdsOnEveryEtaleChart_isomSpace_fullSubcategory_iff (P : MorphismProper
     liftedIsomPresheafIso hF (fullSubcategoryAlgebraicStack 𝒳 Q hQ).val.isFiberedInGroupoids
       𝒳.val.isFiberedInGroupoids x x
   let e' : isomSpace B S hS (fullSubcategoryAlgebraicStack 𝒳 Q hQ).val U x x ≅
-      isomSpace B S hS 𝒳.val U ⟨x.val.obj, x.property⟩ ⟨x.val.obj, x.property⟩ :=
+      isomSpace B S hS 𝒳.val U ⟨x.1.obj, x.2⟩ ⟨x.1.obj, x.2⟩ :=
     Functor.isoWhiskerLeft _ ((Functor.rightUnitor _).symm ≪≫
       Functor.isoWhiskerLeft _ uliftFunctorTrivial.{u}.symm ≪≫ e)
-  exact Space.holdsOnEveryEtaleChart_terminal_iff_of_iso B U.left.obj U.left.property P e'
+  exact Space.holdsOnEveryEtaleChart_terminal_iff_of_iso B U.left.1 U.left.2 P e'
 
 end AlgebraicGeometry.Stack
 

@@ -81,12 +81,12 @@ private theorem exists_compatible_family_eq
     {x : A i // ∃ (k : I) (hik : i ≤ k) (h₀k : i₀ ≤ k) (y : A k),
       t hik y = x ∧ t h₀k y = a}
   let v : ⦃i j : I⦄ → i ≤ j → E j → E i := fun {i j} hij x =>
-    ⟨t hij x.val, by
-      obtain ⟨k, hjk, h₀k, y, hyx, hya⟩ := x.property
+    ⟨t hij x.1, by
+      obtain ⟨k, hjk, h₀k, y, hyx, hya⟩ := x.2
       exact ⟨k, hij.trans hjk, h₀k, y, (hcomp hij hjk y).symm.trans (congrArg (t hij) hyx), hya⟩⟩
   have v_surj {i j : I} (hij : i ≤ j) : Function.Surjective (v hij) := by
     intro x
-    obtain ⟨k, hik, h₀k, y, hyx, hya⟩ := x.property
+    obtain ⟨k, hik, h₀k, y, hyx, hya⟩ := x.2
     obtain ⟨l, hjl, hkl⟩ := directed_of (· ≤ ·) j k
     obtain ⟨z, hz⟩ := hsurj hkl y
     refine ⟨⟨t hjl z, ?_⟩, ?_⟩
@@ -97,17 +97,17 @@ private theorem exists_compatible_family_eq
         _ = t (hik.trans hkl) z := rfl
         _ = t hik (t hkl z) := (hcomp hik hkl z).symm
         _ = t hik y := by rw [hz]
-        _ = x.val := hyx
+        _ = x.1 := hyx
   have v_nonempty (i : I) : Nonempty (E i) := by
     obtain ⟨k, hik, h₀k⟩ := directed_of (· ≤ ·) i i₀
     obtain ⟨y, hy⟩ := hsurj h₀k a
     exact ⟨⟨t hik y, ⟨k, hik, h₀k, y, rfl, hy⟩⟩⟩
   obtain ⟨s, hs⟩ := section_of_surjective_invsystem (I := I) (S := E)
-    (t := v) (hid := fun i x ↦ Subtype.ext (hid i x.val))
-    (hcomp := fun _ _ _ hij hjk x ↦ Subtype.ext (hcomp hij hjk x.val))
+    (t := v) (hid := fun i x ↦ Subtype.ext (hid i x.1))
+    (hcomp := fun _ _ _ hij hjk x ↦ Subtype.ext (hcomp hij hjk x.1))
     (hsurj := fun _ _ h ↦ v_surj h) (hne := v_nonempty)
-  refine ⟨fun i => (s i).val, fun i j h => congrArg Subtype.val (hs h), ?_⟩
-  obtain ⟨k, hik, h₀k, y, hyx, hya⟩ := (s i₀).property
+  refine ⟨fun i => (s i).1, fun i j h => congrArg Subtype.val (hs h), ?_⟩
+  obtain ⟨k, hik, h₀k, y, hyx, hya⟩ := (s i₀).2
   exact hyx.symm.trans hya
 
 /-- A thickening of an affine scheme is surjective on global sections. -/
@@ -136,7 +136,7 @@ theorem hasSomeSurjectivePresentation_of_isCountablyIndexed {X : FppfSheaf B S h
       t hij (t hjk x) = t (le_trans hij hjk) x := by
     have heq : (homOfLE hjk).op ≫ (homOfLE hij).op =
         (homOfLE (le_trans hij hjk)).op := Subsingleton.elim _ _
-    change (F.map (homOfLE hjk).op ≫ F.map (homOfLE hij).op) x =
+    show (F.map (homOfLE hjk).op ≫ F.map (homOfLE hij).op) x =
       F.map (homOfLE (le_trans hij hjk)).op x
     rw [← F.map_comp, heq]
   have tsurj ⦃i j : I⦄ (hij : i ≤ j) : Function.Surjective (t hij) := by

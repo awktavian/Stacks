@@ -91,7 +91,7 @@ theorem inverseImageStructureSheafMapOfEq_comp_structureSharpInverseImage {u' : 
 
 /-- Associativity of the composition law of 03G8, followed by an arbitrary morphism `k`. -/
 private theorem compInverseImageRingIso_inv_app_assoc_comp (u : W ⟶ X) (h : X ⟶ Y)
-    (g : Y ⟶ Z) (A : Sheaf (SmallEtale.topology B S hS Z.obj) CommRingCat.{u}) {T}
+    (g : Y ⟶ Z) (A : Sheaf (SmallEtale.topology B S hS Z.1) CommRingCat.{u}) {T}
     (k : (smallEtaleInverseImageRing B S hS u).obj ((smallEtaleInverseImageRing B S hS h).obj
       ((smallEtaleInverseImageRing B S hS g).obj A)) ⟶ T) :
     (smallEtaleRingedToposHom_compInverseImageRingIso B S hS (u ≫ h) g).inv.app A ≫
@@ -148,8 +148,7 @@ theorem inverseImageStructureSheafMapOfEq_comp {u' : W ⟶ Y} {u'' : W ⟶ Z} (u
       inverseImageStructureSheafMapOfEq B S hS u (h ≫ g)
         (by rw [← Category.assoc, e₁, e₂]) := by
   subst e₁ e₂
-  simp only [inverseImageStructureSheafMapOfEq, eqToHom_refl, Category.id_comp]
-  exact inverseImageStructureSheafMap_comp B S hS u h g
+  simpa [inverseImageStructureSheafMapOfEq] using inverseImageStructureSheafMap_comp B S hS u h g
 
 /-- **The inverse image along `u` of the map `(h ≫ g)⁻¹𝒪_Z ⟶ h⁻¹𝒪_Y` is the map along `g` on
 `u ≫ h`**, read through the composition law `u⁻¹h⁻¹ ≅ (u ≫ h)⁻¹` of Stacks 03G8. -/

@@ -168,7 +168,7 @@ theorem isAmple_of_isAmple_pullback_of_isFirstOrderThickening (hk : IsFirstOrder
   refine ⟨q + 1, by omega, s', ?_, ?_⟩
   · rw [hs']; exact hVaff
   · rw [hs']
-    change x ∈ k ⁻¹ᵁ V
+    show x ∈ k ⁻¹ᵁ V
     rw [hV]
     exact hxs
 

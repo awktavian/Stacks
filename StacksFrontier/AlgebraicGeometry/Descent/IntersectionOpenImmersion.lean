@@ -85,7 +85,7 @@ def ofSubsetHom (X : LocallyRingedSpace.{u}) (E : Set X) :
 
 /-- The underlying map of `AlgebraicGeometry.ofSubsetHom` is the inclusion of the subset. -/
 lemma ofSubsetHom_base_apply (X : LocallyRingedSpace.{u}) (E : Set X)
-    (x : subsetLocallyRingedSpace X E) : (ofSubsetHom X E).base x = x.val := rfl
+    (x : subsetLocallyRingedSpace X E) : (ofSubsetHom X E).base x = x.1 := rfl
 
 /-- The map on global sections induced by `AlgebraicGeometry.ofSubsetHom` is the restriction of a
 global function of a scheme to the subset. -/
@@ -145,7 +145,7 @@ lemma injective_toΓSpec_base_subsetLocallyRingedSpace (X : Scheme.{u}) [IsIndQu
   obtain ⟨-, V, -, -, -, -, -, e, he⟩ := exists_iInter_iso_iInter_in_specΓ (X := X) U hU
   have hbase0 := congrArg (fun q : PresheafedSpace.Hom _ _ => q.base) he
   have hb : ∀ z, (subsetLocallyRingedSpace X.toLocallyRingedSpace
-      (⋂ i, (U i : Set X))).toΓSpec.base z = (e.hom.base z).val := fun z =>
+      (⋂ i, (U i : Set X))).toΓSpec.base z = (e.hom.base z).1 := fun z =>
     (congrArg (fun t : TopCat.Hom _ _ => t.hom z) hbase0).symm
   intro a b hab
   exact ((inv_base_hom_base_apply e a).symm.trans (congrArg (fun z => e.inv.base z)
@@ -159,9 +159,9 @@ lemma isIso_stalkMap_subsetLocallyRingedSpaceMap {X Y : Scheme.{u}} (g : X ⟶ Y
     IsIso ((subsetLocallyRingedSpaceMap g E E' h).stalkMap x) := by
   have h1 := isIso_ofSubset_stalkMap Y.toLocallyRingedSpace E
     ((subsetPresheafedSpaceMap g E E' h).base x)
-  have h2 : IsIso (g.toLRSHom.toHom.stalkMap x.val) := inferInstance
+  have h2 : IsIso (g.toLRSHom.toHom.stalkMap x.1) := inferInstance
   have h3 := isIso_ofSubset_stalkMap X.toLocallyRingedSpace E' x
-  have hrhs : IsIso (g.toLRSHom.toHom.stalkMap x.val ≫
+  have hrhs : IsIso (g.toLRSHom.toHom.stalkMap x.1 ≫
       (ofSubset X.toLocallyRingedSpace E').stalkMap x) :=
     @IsIso.comp_isIso _ _ _ _ _ _ _ h2 h3
   rw [← stalkMap_subsetPresheafedSpaceMap g E E' h x] at hrhs
@@ -221,7 +221,7 @@ lemma subsetΓSpecLift_eq {T Y : Scheme.{u}} (m : T ⟶ Y) (E : Set Y)
       Spec.map (Scheme.sectionsRingOnSubsetMap m E (Set.univ : Set T) hm) := by
   refine Scheme.Hom.ext' ?_
   rw [Scheme.Hom.comp_toLRSHom]
-  change (ofSubsetUnivIso T.toLocallyRingedSpace).inv ≫
+  show (ofSubsetUnivIso T.toLocallyRingedSpace).inv ≫
       subsetLocallyRingedSpaceMap m E (Set.univ : Set T) hm ≫
         (subsetLocallyRingedSpace Y.toLocallyRingedSpace E).toΓSpec =
     ((ofSubsetUnivIso T.toLocallyRingedSpace).inv ≫
@@ -236,7 +236,7 @@ lemma univΓSpecMap_comp_specMap_topToSubset (T : Scheme.{u}) :
     univΓSpecMap T ≫ Spec.map (T.topToSubset (Set.univ : Set T)) = T.toSpecΓ := by
   refine Scheme.Hom.ext' ?_
   rw [Scheme.Hom.comp_toLRSHom]
-  change ((ofSubsetUnivIso T.toLocallyRingedSpace).inv ≫
+  show ((ofSubsetUnivIso T.toLocallyRingedSpace).inv ≫
       (subsetLocallyRingedSpace T.toLocallyRingedSpace (Set.univ : Set T)).toΓSpec) ≫
         Spec.locallyRingedSpaceMap (T.topToSubset (Set.univ : Set T)) = T.toSpecΓ.toLRSHom
   have hnat : ofSubsetHom T.toLocallyRingedSpace (Set.univ : Set T) ≫ T.toSpecΓ.toLRSHom =
@@ -254,7 +254,7 @@ lemma comp_univΓSpecMap {T' T : Scheme.{u}} (a : T' ⟶ T) :
         (univ_subset_preimage_univ a)) := by
   refine Scheme.Hom.ext' ?_
   rw [Scheme.Hom.comp_toLRSHom, Scheme.Hom.comp_toLRSHom]
-  change a.toLRSHom ≫ (ofSubsetUnivIso T.toLocallyRingedSpace).inv ≫
+  show a.toLRSHom ≫ (ofSubsetUnivIso T.toLocallyRingedSpace).inv ≫
       (subsetLocallyRingedSpace T.toLocallyRingedSpace (Set.univ : Set T)).toΓSpec =
     ((ofSubsetUnivIso T'.toLocallyRingedSpace).inv ≫
       (subsetLocallyRingedSpace T'.toLocallyRingedSpace (Set.univ : Set T')).toΓSpec) ≫
@@ -314,20 +314,20 @@ lemma subsetΓSpecLift_comp_specMap_topToSubset {T Y : Scheme.{u}} (m : T ⟶ Y)
 /-- The inclusion of an open contained in a subset lands in that subset. -/
 lemma univ_subset_preimage_opensι {X : Scheme.{u}} (E : Set X) (W : X.Opens)
     (hWE : (W : Set X) ⊆ E) : (Set.univ : Set W.toScheme) ⊆ W.ι.base ⁻¹' E :=
-  fun x _ ↦ hWE x.property
+  fun x _ ↦ hWE x.2
 
 /-- **The canonical embedding of an open contained in the intersection, on points**: it sends a
 point of the open to the image of the corresponding point of the intersection. -/
 lemma subsetΓSpecLift_opensι_base {X : Scheme.{u}} (E : Set X) (W : X.Opens)
     (hWE : (W : Set X) ⊆ E) (x : W.toScheme) :
     (subsetΓSpecLift W.ι E (univ_subset_preimage_opensι E W hWE)).base x =
-      (subsetLocallyRingedSpace X.toLocallyRingedSpace E).toΓSpec.base ⟨x.val, hWE x.property⟩ := by
+      (subsetLocallyRingedSpace X.toLocallyRingedSpace E).toΓSpec.base ⟨x.1, hWE x.2⟩ := by
   have hcbase : ∀ y, (subsetLocallyRingedSpaceMap W.ι E (Set.univ : Set W.toScheme)
           (univ_subset_preimage_opensι E W hWE) ≫
         (subsetLocallyRingedSpace X.toLocallyRingedSpace E).toΓSpec).base y =
       (subsetLocallyRingedSpace X.toLocallyRingedSpace E).toΓSpec.base
-        ⟨y.val.val, hWE y.val.property⟩ := fun _ ↦ rfl
-  have hpt : ((ofSubsetUnivIso W.toScheme.toLocallyRingedSpace).inv.base x).val = x :=
+        ⟨y.1.1, hWE y.1.2⟩ := fun _ ↦ rfl
+  have hpt : ((ofSubsetUnivIso W.toScheme.toLocallyRingedSpace).inv.base x).1 = x :=
     inv_base_hom_base_apply (ofSubsetUnivIso W.toScheme.toLocallyRingedSpace).symm x
   have h := hcbase ((ofSubsetUnivIso W.toScheme.toLocallyRingedSpace).inv.base x)
   rwa [hpt] at h
@@ -341,7 +341,7 @@ theorem isOpenImmersion_subsetΓSpecLift_opensι (X : Scheme.{u}) [IsIndQuasiAff
   set hsub := univ_subset_preimage_opensι E W hWE
   set n := subsetLocallyRingedSpaceMap W.ι E (Set.univ : Set W.toScheme) hsub
   set jE := (subsetLocallyRingedSpace X.toLocallyRingedSpace E).toΓSpec
-  have hcbase : ∀ y, (n ≫ jE).base y = jE.base ⟨y.val.val, hWE y.val.property⟩ := fun _ ↦ rfl
+  have hcbase : ∀ y, (n ≫ jE).base y = jE.base ⟨y.1.1, hWE y.1.2⟩ := fun _ ↦ rfl
   have hcstalk : ∀ y, IsIso ((n ≫ jE).stalkMap y) := by
     intro y
     rw [LocallyRingedSpace.stalkMap_comp]
@@ -362,15 +362,14 @@ theorem isOpenImmersion_subsetΓSpecLift_opensι (X : Scheme.{u}) [IsIndQuasiAff
       ext t
       constructor
       · rintro ⟨y, hyA, rfl⟩
-        exact ⟨⟨y.val.val, hWE y.val.property⟩,
-            ⟨(Set.ext_iff.mp hBΩ y.val).mpr ((Set.ext_iff.mp hAB y).mpr hyA),
-          y.val.property⟩, (hcbase y).symm⟩
+        exact ⟨⟨y.1.1, hWE y.1.2⟩, ⟨(Set.ext_iff.mp hBΩ y.1).mpr ((Set.ext_iff.mp hAB y).mpr hyA),
+          y.1.2⟩, (hcbase y).symm⟩
       · rintro ⟨z, ⟨hzΩ, hzW⟩, rfl⟩
-        exact ⟨⟨⟨z.val, hzW⟩, Set.mem_univ _⟩,
+        exact ⟨⟨⟨z.1, hzW⟩, Set.mem_univ _⟩,
           (Set.ext_iff.mp hAB _).mp ((Set.ext_iff.mp hBΩ _).mp hzΩ), hcbase _⟩
     rw [himg]
     exact isOpen_image_toΓSpec_of_isOpen X U hU E (Ω ∩ (W : Set X)) hE
-      (fun _ hx => hWE hx.2) (hΩ.inter W.is_open')
+      (fun _ hx => hWE hx.2) (hΩ.inter W.2)
   have hoic : LocallyRingedSpace.IsOpenImmersion (n ≫ jE) :=
     LocallyRingedSpace.IsOpenImmersion.of_stalk_iso _
       (Topology.IsOpenEmbedding.of_continuous_injective_isOpenMap
@@ -388,9 +387,9 @@ theorem range_subsetΓSpecLift_opensι {X : Scheme.{u}} (E : Set X) (W : X.Opens
   ext t
   constructor
   · rintro ⟨x, rfl⟩
-    exact ⟨⟨x.val, hWE x.property⟩, x.property, (hpt x).symm⟩
+    exact ⟨⟨x.1, hWE x.2⟩, x.2, (hpt x).symm⟩
   · rintro ⟨z, hz, rfl⟩
-    exact ⟨⟨z.val, hz⟩, hpt _⟩
+    exact ⟨⟨z.1, hz⟩, hpt _⟩
 
 /-- **The canonical embedding of an intersection of quasi-compact opens restricted to an open is
 an open immersion of schemes onto its image**, compatibly with the restriction of global functions
@@ -401,7 +400,7 @@ theorem exists_isOpenImmersion_range_eq_subsetΓSpecImage (X : Scheme.{u}) [IsIn
     ∃ k : W.toScheme ⟶ Spec (X.sectionsRingOnSubset E),
       IsOpenImmersion k ∧
       (∀ x : W.toScheme, k.base x =
-        (subsetLocallyRingedSpace X.toLocallyRingedSpace E).toΓSpec.base ⟨x.val, hWE x.property⟩) ∧
+        (subsetLocallyRingedSpace X.toLocallyRingedSpace E).toΓSpec.base ⟨x.1, hWE x.2⟩) ∧
       Set.range k.base = subsetΓSpecImage X E (W : Set X) ∧
       k ≫ Spec.map (X.topToSubset E) = W.ι ≫ X.toSpecΓ :=
   ⟨subsetΓSpecLift W.ι E (univ_subset_preimage_opensι E W hWE),

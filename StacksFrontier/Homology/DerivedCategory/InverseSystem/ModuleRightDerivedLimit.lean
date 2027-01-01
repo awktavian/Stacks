@@ -158,6 +158,7 @@ private noncomputable abbrev limitToProductNatTrans (V : Type v)
       ModuleInverseLimit.inverseLimitToProduct]
     rw [Pi.lift_comp_π_assoc, ModuleInverseLimit.inverseLimit_map_π]
 
+set_option backward.isDefEq.respectTransparency false in
 private noncomputable abbrev differenceNatTrans (V : Type v)
     (A : ℕᵒᵖ ⥤ RingCat.{u}) :
     productFunctor V A ⟶ productFunctor V A where
@@ -186,6 +187,7 @@ private noncomputable local instance productFunctor_additive (A : ℕᵒᵖ ⥤ 
       ModuleInverseLimit.productMap, Pi.lift_comp_π, ModuleInverseLimit.productMap, Pi.lift_comp_π]
     rfl
 
+set_option backward.isDefEq.respectTransparency false in
 private lemma shortExact_complex (A : ℕᵒᵖ ⥤ RingCat.{u})
     (L : CochainComplex (PresheafOfModules.{v} A) ℤ)
     [hadd : (ModuleInverseLimit.inverseLimit A).Additive]
@@ -225,6 +227,7 @@ private noncomputable abbrev complexDiagram (A : ℕᵒᵖ ⥤ RingCat.{u})
   map_id X := by simp
   map_comp f g := by simp
 
+set_option backward.isDefEq.respectTransparency false in
 private noncomputable def productProjection (A : ℕᵒᵖ ⥤ RingCat.{u}) (n : ℕ) :
     productFunctor (ULift.{v} PUnit) A ⟶
       ModuleInverseLimit.moduleDiagramFunctor A ⋙
@@ -275,6 +278,7 @@ private noncomputable def productComplexIsLimit (A : ℕᵒᵖ ⥤ RingCat.{u})
     rw [Pi.lift_comp_π]
     simpa [productProjection] using congrArg (fun f => f.f i) (hm ⟨n⟩)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- A distinguished triangle `X ⟶ P ⟶ P ⟶ X⟦1⟧` whose second vertex is the vertex of a limit
 fan over `fun n : ℕ ↦ F.obj (Opposite.op n)`, and whose middle map is the difference map in the
 coordinates of that fan, exhibits any object isomorphic to `X` as a derived limit of `F`. -/
@@ -303,11 +307,12 @@ public lemma isDerivedLimit_of_fan
   · apply Fan.IsLimit.hom_ext hp
     intro n
     dsimp only [Triangle.mk_mor₂, Iso.symm_hom]
-    change (_ ≫ a.inv) ≫ p n = (a.inv ≫ g) ≫ p n
+    show (_ ≫ a.inv) ≫ p n = (a.inv ≫ g) ≫ p n
     rw [Category.assoc, hai, Pi.lift_comp_π, Category.assoc, hg,
       Preadditive.comp_sub, ← Category.assoc, hai, hai]
   · simp
 
+set_option backward.isDefEq.respectTransparency false in
 private noncomputable abbrev complexDiagramMap (A : ℕᵒᵖ ⥤ RingCat.{u})
     {K L : CochainComplex (PresheafOfModules.{v} A) ℤ} (f : K ⟶ L) :
     complexDiagram A K ⟶ complexDiagram A L where
@@ -322,19 +327,20 @@ public lemma restrictScalars_preservesHomology {R S : Type*} [Ring R] [Ring S]
     (f : R →+* S) : (ModuleCat.restrictScalars.{v} f).PreservesHomology := by
   apply ((Functor.exact_tfae (ModuleCat.restrictScalars.{v} f)).out 2 3).mp
   intro T hT
-  rw [ShortComplex.ShortExact.moduleCat_exact_iff_function_exact] at hT ⊢
-  assumption
+  rwa [ShortComplex.ShortExact.moduleCat_exact_iff_function_exact] at hT ⊢
 
+set_option backward.isDefEq.respectTransparency false in
 private lemma complexDiagramMap_quasiIso (A : ℕᵒᵖ ⥤ RingCat.{u})
     {K L : CochainComplex (PresheafOfModules.{v} A) ℤ} (f : K ⟶ L)
     [QuasiIso f] (n : ℕᵒᵖ) : QuasiIso ((complexDiagramMap A f).app n) := by
   have := restrictScalars_preservesHomology.{v} (limit.π A n).hom
   let E := PresheafOfModules.evaluation.{v} A n
   let R := ModuleCat.restrictScalars.{v} (limit.π A n).hom
-  change QuasiIso ((R.mapHomologicalComplex (ComplexShape.up ℤ)).map
+  show QuasiIso ((R.mapHomologicalComplex (ComplexShape.up ℤ)).map
     ((E.mapHomologicalComplex (ComplexShape.up ℤ)).map f))
   infer_instance
 
+set_option backward.isDefEq.respectTransparency false in
 private noncomputable def derivedComplexDiagramIso (A : ℕᵒᵖ ⥤ RingCat.{u})
     {K L : CochainComplex (PresheafOfModules.{v} A) ℤ} (f : K ⟶ L)
     [QuasiIso f] : complexDiagram A K ⋙ Q ≅ complexDiagram A L ⋙ Q := by
@@ -352,15 +358,18 @@ private lemma moduleCat_hasExactProducts (R : Type*) [Ring R] :
   exact HasExactLimitsOfShape.domain_of_functor (Discrete ℕ)
     (forget₂ (ModuleCat.{v} R) Ab.{v})
 
+set_option backward.isDefEq.respectTransparency false in
 private noncomputable abbrev complexProduct (A : ℕᵒᵖ ⥤ RingCat.{u})
     (L : CochainComplex (PresheafOfModules.{v} A) ℤ) :=
   ((productFunctor (ULift.{v} PUnit) A).mapHomologicalComplex (ComplexShape.up ℤ)).obj L
 
+set_option backward.isDefEq.respectTransparency false in
 private noncomputable abbrev complexProductProjection (A : ℕᵒᵖ ⥤ RingCat.{u})
     (L : CochainComplex (PresheafOfModules.{v} A) ℤ) (n : ℕ) :
     complexProduct A L ⟶ (complexDiagram A L).obj (Opposite.op n) :=
   (NatTrans.mapHomologicalComplex (productProjection A n) (ComplexShape.up ℤ)).app L
 
+set_option backward.isDefEq.respectTransparency false in
 private noncomputable def derivedProductComplexIsLimit (A : ℕᵒᵖ ⥤ RingCat.{u})
     (L : CochainComplex (PresheafOfModules.{v} A) ℤ) :
     IsLimit (Fan.mk (Q.obj (complexProduct A L))
@@ -371,6 +380,7 @@ private noncomputable def derivedProductComplexIsLimit (A : ℕᵒᵖ ⥤ RingCa
   exact Fan.isLimitMapConeEquiv Q _ _
     (isLimitOfPreserves Q (productComplexIsLimit A L))
 
+set_option backward.isDefEq.respectTransparency false in
 private lemma difference_comp_projection (A : ℕᵒᵖ ⥤ RingCat.{u})
     (L : CochainComplex (PresheafOfModules.{v} A) ℤ) (n : ℕ) :
     (NatTrans.mapHomologicalComplex (differenceNatTrans (ULift.{v} PUnit) A)
@@ -380,7 +390,7 @@ private lemma difference_comp_projection (A : ℕᵒᵖ ⥤ RingCat.{u})
   apply HomologicalComplex.Hom.ext
   funext p
   let X (k : ℕ) := (ModuleInverseLimit.moduleDiagram A (L.X p)).obj (Opposite.op k)
-  change (differenceNatTrans (ULift.{v} PUnit) A).app (L.X p) ≫ Pi.π X n =
+  show (differenceNatTrans (ULift.{v} PUnit) A).app (L.X p) ≫ Pi.π X n =
     Pi.π X n - Pi.π X (n + 1) ≫
       (ModuleInverseLimit.moduleDiagram A (L.X p)).map (homOfLE (Nat.le_succ n)).op
   simp only [X, Preadditive.sub_comp, Category.id_comp, Pi.lift_comp_π]
@@ -450,7 +460,7 @@ public theorem rightDerivedInverseLimit_isDerivedLimit
       Q.map ((complexDiagram A L).map (homOfLE (Nat.le_succ n)).op) := by
     simpa only [q, Functor.comp_map, Functor.map_sub, Functor.map_comp] using
       congrArg Q.map (difference_comp_projection A L n)
-  change Q.map S.g ≫ (q n ≫ e.inv.app (Opposite.op n)) =
+  show Q.map S.g ≫ (q n ≫ e.inv.app (Opposite.op n)) =
     (q n ≫ e.inv.app (Opposite.op n)) -
       (q (n + 1) ≫ e.inv.app (Opposite.op (n + 1))) ≫
         (derivedModuleDiagram A K).map (homOfLE (Nat.le_succ n)).op
@@ -493,6 +503,7 @@ private noncomputable local instance moduleEvaluation_preservesHomology
     (limit.π A n).hom).preservesFiniteColimits_of_preservesHomology
   infer_instance
 
+set_option backward.isDefEq.respectTransparency false in
 private noncomputable def derivedModuleDiagramHomologyIso
     (A : ℕᵒᵖ ⥤ RingCat.{u}) (K : DerivedCategory (PresheafOfModules.{v} A)) (p : ℤ) :
     ModuleRightDerivedLimit.derivedModuleDiagram A K ⋙ homologyFunctor (ModuleCat.{v} (limit A :
@@ -535,6 +546,7 @@ private noncomputable abbrev difference {C : Type*} [Category C] [Preadditive C]
   Pi.lift fun n : ℕ => Pi.π _ n - Pi.π _ (n + 1) ≫
     E.map (homOfLE (Nat.le_succ n)).op
 
+set_option backward.isDefEq.respectTransparency false in
 private lemma map_difference_comp
     {C D : Type*} [Category C] [Category D] [Preadditive C] [Preadditive D]
     (G : C ⥤ D) [G.Additive] (E : ℕᵒᵖ ⥤ C) (N : ℕᵒᵖ ⥤ D)
@@ -695,8 +707,7 @@ public theorem inverseLimit_hasRightDerivedFunctor_and_homology_shortExact
   have heLim : eLim.hom ≫ kernel.ι (δH p) = Pi.lift fun n : ℕ => limit.π (MH p) (Opposite.op n) :=
     IsLimit.conePointUniqueUpToIso_hom_comp _ _ WalkingParallelPair.zero
   refine ⟨eH (p - 1), eH p, eP (p - 1), eP p, hP (p - 1), hP p,
-    hd (p - 1), hd p, eR1, eLim, hc, ha,
-    fun n => by rw [← Category.assoc, heLim, Pi.lift_comp_π], ?_⟩
+    hd (p - 1), hd p, eR1, eLim, hc, ha, fun n => by rw [← Category.assoc, heLim, Pi.lift_comp_π], ?_⟩
   let i := cokernel.desc (δH (p - 1)) ((eP (p - 1)).inv ≫ c) hc
   let q₀ := kernel.lift (δH p) ((H p).map a ≫ (eP p).hom) ha
   let q := q₀ ≫ eLim.inv

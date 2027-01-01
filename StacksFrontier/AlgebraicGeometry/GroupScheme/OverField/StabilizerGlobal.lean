@@ -112,7 +112,7 @@ theorem ker_app_affineOpenSubschemeι {X : Scheme.{u}} {V : X.Opens} (hV : IsAff
     refine hiso ?_
     rw [map_zero, ← CommRingCat.comp_apply, ← hsplit, affineOpenSubschemeι_appLE,
       CommRingCat.comp_apply]
-    change (Scheme.ΓSpecIso (CommRingCat.of (Γ(X, V) ⧸ J))).inv.hom
+    show (Scheme.ΓSpecIso (CommRingCat.of (Γ(X, V) ⧸ J))).inv.hom
       (Ideal.Quotient.mk J x) = 0
     rw [Ideal.Quotient.eq_zero_iff_mem.mpr hx, map_zero]
 
@@ -121,31 +121,31 @@ affine open.** -/
 theorem Scheme.IdealSheafData.fg_of_iSup_eq_top {X : Scheme.{u}} (K : X.IdealSheafData)
     {n : Type*} (W : n → X.affineOpens) (hW : ⨆ i, (W i : X.Opens) = ⊤)
     (hfg : ∀ i, (K.ideal (W i)).FG) (V : X.affineOpens) : (K.ideal V).FG := by
-  have : ∀ x : V.val, ∃ (i : n) (r : Γ(X, V.val)) (rW : Γ(X, W i)),
-      X.basicOpen r = X.basicOpen rW ∧ x.val ∈ X.basicOpen r := by
+  have : ∀ x : V.1, ∃ (i : n) (r : Γ(X, V.1)) (rW : Γ(X, W i)),
+      X.basicOpen r = X.basicOpen rW ∧ x.1 ∈ X.basicOpen r := by
     intro ⟨x, hxV⟩
     obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp (hW.ge (Set.mem_univ x))
-    exact ⟨i, exists_basicOpen_le_affine_inter V.property (W i).property _ ⟨hxV, hi⟩⟩
+    exact ⟨i, exists_basicOpen_le_affine_inter V.2 (W i).2 _ ⟨hxV, hi⟩⟩
   choose i r rW e hxr using this
   have hspan : Ideal.span (Set.range r) = ⊤ := by
-    rw [← V.property.self_le_iSup_basicOpen_iff]
+    rw [← V.2.self_le_iSup_basicOpen_iff]
     exact fun x hxV ↦ TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨_, _, rfl⟩, hxr ⟨x, hxV⟩⟩
   refine Ideal.fg_of_localizationSpan _ hspan fun ⟨_, ⟨x, rfl⟩⟩ ↦ ?_
-  have hloc := V.property.isLocalization_basicOpen (r x)
+  have hloc := V.2.isLocalization_basicOpen (r x)
   let eq := IsLocalization.algEquiv (Submonoid.powers (r x)) (Localization.Away (r x))
     Γ(X, X.basicOpen (r x))
-  have hmap : (K.ideal V).map (algebraMap Γ(X, V.val) (Localization.Away (r x))) =
+  have hmap : (K.ideal V).map (algebraMap Γ(X, V.1) (Localization.Away (r x))) =
       ((K.ideal V).map (X.presheaf.map (homOfLE (X.basicOpen_le (r x))).op).hom).map
         eq.symm.toRingHom := by
     rw [Ideal.map_map]
     congr 1
     ext y
-    change _ = eq.symm (algebraMap Γ(X, V.val) Γ(X, X.basicOpen (r x)) y)
+    show _ = eq.symm (algebraMap Γ(X, V.1) Γ(X, X.basicOpen (r x)) y)
     rw [AlgEquiv.commutes]
   rw [hmap]
   refine Ideal.FG.map ?_ _
-  let Vr : X.affineOpens := ⟨X.basicOpen (r x), V.property.basicOpen _⟩
-  let Wr : X.affineOpens := ⟨X.basicOpen (rW x), (W (i x)).property.basicOpen _⟩
+  let Vr : X.affineOpens := ⟨X.basicOpen (r x), V.2.basicOpen _⟩
+  let Wr : X.affineOpens := ⟨X.basicOpen (rW x), (W (i x)).2.basicOpen _⟩
   have hVr : Vr ≤ V := X.basicOpen_le _
   have hWr : Wr ≤ W (i x) := X.basicOpen_le _
   have h1 : (K.ideal V).map (X.presheaf.map (homOfLE (X.basicOpen_le (r x))).op).hom =
@@ -189,7 +189,7 @@ private theorem app_eq_zero_of_forall_exists_appLE_eq_zero {X Y : Scheme.{u}} (�
   obtain ⟨V', htV', hle, h0⟩ := h t ht
   refine (TopCat.Presheaf.germ_res_apply X.presheaf (homOfLE hle) t htV' (φ.app W x)).symm.trans ?_
   refine Eq.trans ?_ (map_zero _).symm
-  change X.presheaf.germ V' t htV' (φ.appLE W V' hle x) = 0
+  show X.presheaf.germ V' t htV' (φ.appLE W V' hle x) = 0
   rw [h0, map_zero]
 
 include hU hV hC in
@@ -214,7 +214,7 @@ theorem StabilizerChartData.rightStabilisesOn_of_ideal_le_ker_app (D : Stabilize
     (hV' : IsAffineOpen V') (hle : V' ≤ φ.left ⁻¹ᵁ V) : RightStabilisesOn φ U V' f := by
   refine (D.rightStabilisesOn_iff hU hV hC hfib φ hV' hle).mpr fun x hx ↦ ?_
   rw [RingHom.mem_ker]
-  change (φ.left.app V ≫ T.left.presheaf.map (homOfLE hle).op) x = 0
+  show (φ.left.app V ≫ T.left.presheaf.map (homOfLE hle).op) x = 0
   rw [CommRingCat.comp_apply, hker hx, map_zero]
 
 /-- The closed subscheme `V(J)` of the chart `V`, as a scheme over `Spec k`. -/
@@ -259,47 +259,45 @@ theorem exists_idealSheafData_rightStabilises [GeometricallyIrreducible G.hom]
   choose V hV hvV D hD using fun v ↦ exists_stabilizerChartData hU hne f v
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover (fun v ↦ (V v : Set G.left))
     (fun v ↦ (V v).isOpen) (fun x _ ↦ Set.mem_iUnion.mpr ⟨x, hvV x⟩)
-  have hcov : ∀ x : G.left, ∃ i : s, x ∈ V i.val := by
+  have hcov : ∀ x : G.left, ∃ i : s, x ∈ V i.1 := by
     intro x
     obtain ⟨v, hv, hxv⟩ := Set.mem_iUnion₂.mp (hs (Set.mem_univ x))
     exact ⟨⟨v, hv⟩, hxv⟩
-  let J (i : s) := (D i.val).ideal hU (hV i.val)
-  let π (i : s) := affineOpenSubschemeι (hV i.val) (J i)
+  let J (i : s) := (D i.1).ideal hU (hV i.1)
+  let π (i : s) := affineOpenSubschemeι (hV i.1) (J i)
   let K : G.left.IdealSheafData := ⨅ i, (π i).ker
-  have hK : ∀ i : s, K.ideal ⟨V i.val, hV i.val⟩ = J i := by
+  have hK : ∀ i : s, K.ideal ⟨V i.1, hV i.1⟩ = J i := by
     intro i
     rw [Scheme.IdealSheafData.ideal_iInf, iInf_apply]
     refine le_antisymm (iInf_le_of_le i ?_) (le_iInf fun i' ↦ ?_)
     · rw [Scheme.Hom.ker_apply, ker_app_affineOpenSubschemeι]
     · rw [Scheme.Hom.ker_apply]
-      exact (D i.val).ideal_le_ker_app hU (hV i.val) hC (hD i.val) (chartSubschemeOverι
-          (hV i'.val) (J i'))
-        ((D i'.val).rightStabilises_chartSubschemeOverι hU (hV i'.val) hC (hD i'.val))
-  refine ⟨K, ⟨s, inferInstance, fun i ↦ ⟨V i.val, hV i.val⟩, ?_, fun i ↦ ?_⟩, fun T h ↦ ⟨?_, ?_⟩⟩
+      exact (D i.1).ideal_le_ker_app hU (hV i.1) hC (hD i.1) (chartSubschemeOverι (hV i'.1) (J i'))
+        ((D i'.1).rightStabilises_chartSubschemeOverι hU (hV i'.1) hC (hD i'.1))
+  refine ⟨K, ⟨s, inferInstance, fun i ↦ ⟨V i.1, hV i.1⟩, ?_, fun i ↦ ?_⟩, fun T h ↦ ⟨?_, ?_⟩⟩
   · refine eq_top_iff.mpr fun x _ ↦ ?_
     obtain ⟨i, hi⟩ := hcov x
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨i, hi⟩
   · rw [hK]
-    exact (D i.val).ideal_fg hU (hV i.val)
+    exact (D i.1).ideal_fg hU (hV i.1)
   · intro hst
     refine Scheme.IdealSheafData.le_ofIdeals_iff.mpr fun W x hx ↦ ?_
     rw [RingHom.mem_ker]
     refine app_eq_zero_of_forall_exists_appLE_eq_zero _ _ _ fun t ht ↦ ?_
     obtain ⟨i, hi⟩ := hcov (h.left t)
-    obtain ⟨g, hg, htg⟩ := W.property.exists_basicOpen_le (V := W.val ⊓
-        V i.val) ⟨h.left t, ht, hi⟩ ht
-    let Wg : G.left.affineOpens := ⟨G.left.basicOpen g, W.property.basicOpen g⟩
+    obtain ⟨g, hg, htg⟩ := W.2.exists_basicOpen_le (V := W.1 ⊓ V i.1) ⟨h.left t, ht, hi⟩ ht
+    let Wg : G.left.affineOpens := ⟨G.left.basicOpen g, W.2.basicOpen g⟩
     have hWgW : Wg ≤ W := G.left.basicOpen_le g
-    have hWgV : (Wg : G.left.Opens) ≤ V i.val := hg.trans inf_le_right
+    have hWgV : (Wg : G.left.Opens) ≤ V i.1 := hg.trans inf_le_right
     obtain ⟨V', hV', htV', hV'le'⟩ := exists_isAffineOpen_mem_and_subset (x := t)
       (U := h.left ⁻¹ᵁ Wg) htg
     have hV'le : V' ≤ h.left ⁻¹ᵁ Wg := hV'le'
-    have hV'V : V' ≤ h.left ⁻¹ᵁ V i.val := fun y hy ↦ hWgV (hV'le hy)
+    have hV'V : V' ≤ h.left ⁻¹ᵁ V i.1 := fun y hy ↦ hWgV (hV'le hy)
     have hst' := (rightStabilises_iff_forall_rightStabilisesOn h U f).mp hst ⟨V', hV'⟩
-    have hJ := ((D i.val).rightStabilisesOn_iff hU (hV i.val) hC (hD i.val) h hV' hV'V).mp hst'
+    have hJ := ((D i.1).rightStabilisesOn_iff hU (hV i.1) hC (hD i.1) h hV' hV'V).mp hst'
     have hxg : G.left.presheaf.map (homOfLE hWgW).op x ∈ K.ideal Wg :=
       K.map_ideal hWgW ▸ Ideal.mem_map_of_mem _ hx
-    rw [← K.map_ideal (U := Wg) (V := ⟨V i.val, hV i.val⟩) hWgV, hK] at hxg
+    rw [← K.map_ideal (U := Wg) (V := ⟨V i.1, hV i.1⟩) hWgV, hK] at hxg
     have hker : Ideal.map (G.left.presheaf.map (homOfLE hWgV).op).hom (J i) ≤
         RingHom.ker (h.left.appLE Wg V' hV'le).hom := by
       refine Ideal.map_le_iff_le_comap.mpr fun y hy ↦ ?_
@@ -313,12 +311,11 @@ theorem exists_idealSheafData_rightStabilises [GeometricallyIrreducible G.hom]
     refine rightStabilises_of_forall_exists h U f fun t ↦ ?_
     obtain ⟨i, hi⟩ := hcov (h.left t)
     obtain ⟨V', hV', htV', hV'le'⟩ := exists_isAffineOpen_mem_and_subset (x := t)
-      (U := h.left ⁻¹ᵁ V i.val) hi
-    have hV'le : V' ≤ h.left ⁻¹ᵁ V i.val := hV'le'
-    refine ⟨V', hV', htV',
-        (D i.val).rightStabilisesOn_of_ideal_le_ker_app hU (hV i.val) hC (hD i.val) h
+      (U := h.left ⁻¹ᵁ V i.1) hi
+    have hV'le : V' ≤ h.left ⁻¹ᵁ V i.1 := hV'le'
+    refine ⟨V', hV', htV', (D i.1).rightStabilisesOn_of_ideal_le_ker_app hU (hV i.1) hC (hD i.1) h
       ?_ hV' hV'le⟩
-    exact (hK i).symm.le.trans ((hle ⟨V i.val, hV i.val⟩).trans (h.left.ideal_ker_le _))
+    exact (hK i).symm.le.trans ((hle ⟨V i.1, hV i.1⟩).trans (h.left.ideal_ker_le _))
 
 include hU hC in
 /-- **H13 (Perrin, thesis I §2, IV §1): the right stabiliser of finitely many functions is a
@@ -388,14 +385,14 @@ theorem iSup_eq_ker_one_of_rightStabilises [GeometricallyIrreducible G.hom] (hU 
       intro f
       obtain ⟨i, hi⟩ := hcov f
       refine (hK i _ incl).mpr ?_ f hi
-      change K i ≤ I.subschemeι.ker
+      show K i ≤ I.subschemeι.ker
       rw [Scheme.IdealSheafData.ker_subschemeι]
       exact le_iSup K i
     have h1 := eq_one_of_forall_rightStabilises incl hU hne hι
     have hker : I = incl.left.ker := (Scheme.IdealSheafData.ker_subschemeι I).symm
-    change _ ≤ I
+    show _ ≤ I
     rw [hker, h1]
-    change _ ≤ ((toUnit _ ≫ η[G]).left).ker
+    show _ ≤ ((toUnit _ ≫ η[G]).left).ker
     rw [Over.comp_left]
     exact Scheme.Hom.le_ker_comp _ _
 

@@ -50,10 +50,10 @@ def AmpleSpreadsFromResidueFieldsToOpens : Prop :=
   ∀ (U : BigFppfOver B S hS), IsAffine ((BigFppfOver.toScheme B S hS).obj U) →
     ∀ {X' : AlgebraicSpaces B S hS} (f' : X' ⟶ representedAlgebraicSpace B S hS U),
       IsProper B S hS f'.hom →
-    ∀ (L' : Modules.{u, u} B S hS X'.obj X'.property),
-      Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X'.obj)
+    ∀ (L' : Modules.{u, u} B S hS X'.1 X'.2),
+      Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X'.1)
         ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X'.obj X'.property).O)).property L' →
+          (smallEtaleRingedSite B S hS X'.1 X'.2).O)).property L' →
     ∀ (u : (BigFppfOver.toScheme B S hS).obj U),
       (∀ ⦃X₀ : AlgebraicSpaces B S hS⦄ (p₀ : X₀ ⟶ X')
         (f₀ : X₀ ⟶ representedAlgebraicSpace B S hS
@@ -69,23 +69,12 @@ def AmpleSpreadsFromResidueFieldsToOpens : Prop :=
 
 variable {B S hS}
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-instance hasPullbacks_presheaf_relativeAmpleResidueFieldOpens :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-instance (priority := high) hasPullback_presheaf_relativeAmpleResidueFieldOpens
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- **The open subspace cut out by an open of the scheme.** Ampleness of `L'` over the base change
 of `f'` to an open `V` of `U` is ampleness of `L'` over the open subspace of `h_U` cut out by `V`
 (Stacks 0D33), and that subspace contains every point of `h_U` over `V`. -/
 theorem isRelativelyAmpleOver_range_openSubHom {U : BigFppfOver B S hS}
     {X' : AlgebraicSpaces B S hS} (f' : X' ⟶ representedAlgebraicSpace B S hS U)
-    (L' : Modules.{u, u} B S hS X'.obj
-        X'.property) (V : ((BigFppfOver.toScheme B S hS).obj U).Opens)
+    (L' : Modules.{u, u} B S hS X'.1 X'.2) (V : ((BigFppfOver.toScheme B S hS).obj U).Opens)
     (hV : ∀ ⦃X₁ : AlgebraicSpaces B S hS⦄ (p₁ : X₁ ⟶ X')
       (f₁ : X₁ ⟶ representedAlgebraicSpace B S hS (openSub U V)),
       IsPullback p₁ f₁ f' (ObjectProperty.homMk (yoneda.map (openSubHom U V))) →

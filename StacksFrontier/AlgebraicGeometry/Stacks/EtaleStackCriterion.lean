@@ -136,14 +136,14 @@ over `k : V ⟶ U`, then the chosen restriction of `x` along `k` is isomorphic, 
 `CategoryTheory.Functor.exists_isHomLift_of_essImage`. -/
 theorem essImage_pullbackFiber_of_isHomLift {p : 𝒜 ⥤ 𝒮} {q : 𝒳 ⥤ 𝒮} [q.IsPreFibered]
     (hq : q.IsFiberedInGroupoids) {F : 𝒜 ⥤ 𝒳} (hF : F ⋙ q = p) {U V : 𝒮} (x : q.Fiber U)
-    (k : V ⟶ U) (a : 𝒜) (ha : p.obj a = V) (φ : F.obj a ⟶ x.val) (hφ : q.IsHomLift k φ) :
+    (k : V ⟶ U) (a : 𝒜) (ha : p.obj a = V) (φ : F.obj a ⟶ x.1) (hφ : q.IsHomLift k φ) :
     (fiberFunctorOfCompEq hF V).essImage (pullbackFiber q x k) := by
   have : q.IsStronglyCartesian k φ := hq.isStronglyCartesian_homLift k φ
   exact ⟨Fiber.mk ha, ⟨fiberIsoOfCartesian (p := q)
     (z := (fiberFunctorOfCompEq hF V).obj (Fiber.mk ha)) (z' := pullbackFiber q x k) k φ
-    (IsPreFibered.pullbackMap x.property k)
+    (IsPreFibered.pullbackMap x.2 k)
     (IsStronglyCartesian.isCartesian_of_isStronglyCartesian q k φ)
-    (IsPreFibered.pullbackMap.IsCartesian x.property k)⟩⟩
+    (IsPreFibered.pullbackMap.IsCartesian x.2 k)⟩⟩
 
 end CategoryTheory.Functor
 
@@ -170,7 +170,7 @@ theorem isMorSheaf_fpqc_of_isAlgebraicSpaceIsomPresheaf
   have hfib : 𝒳.val.p.IsFibered := 𝒳.isFiberedInGroupoids.isFibered
   have hiso : Presheaf.IsSheaf
       ((Scheme.fpqcPrecoverage.comap
-        (BigFppfOver.toScheme B U.left.obj U.left.property)).toGrothendieck)
+        (BigFppfOver.toScheme B U.left.1 U.left.2)).toGrothendieck)
       (isomSpace B S hS 𝒳 U x y) := by
     obtain ⟨F, hF, ⟨i⟩⟩ := h𝒳 U x y
     have h0 := hF.isSheaf_fpqc
@@ -190,7 +190,7 @@ theorem isMorSheaf_fpqc_of_isAlgebraicSpaceIsomPresheaf
   have : (Over.iteratedSliceForward U).IsContinuous
       (((Scheme.fpqcPrecoverage.comap B.inclusion).toGrothendieck.over (B.obj hS)).over U)
       ((Scheme.fpqcPrecoverage.comap B.inclusion).toGrothendieck.over
-        (B.obj (X := U.left.obj) U.left.property)) :=
+        (B.obj (X := U.left.1) U.left.2)) :=
     inferInstanceAs ((Over.iteratedSliceForward U).IsContinuous
       (((Scheme.fpqcPrecoverage.comap B.inclusion).toGrothendieck.over (B.obj hS)).over U)
       ((Scheme.fpqcPrecoverage.comap B.inclusion).toGrothendieck.over U.left))
@@ -286,17 +286,17 @@ theorem isStack_of_isStack_etale_of_smoothAtlas
     (U : BigFppfOver B S hS) (f : schemeFibredCategory B S hS U ⟶ 𝒴)
     (hfrep : IsRepresentableByAlgebraicSpaces B S hS f.hom)
     (hfprop : ∀ (V : BigFppfOver B S hS)
-        (y : BigFppfOver B V.left.obj V.left.property ⥤ 𝒴.val.obj)
+        (y : BigFppfOver B V.left.1 V.left.2 ⥤ 𝒴.val.obj)
         (_hy : y ⋙ 𝒴.val.p = Over.map V.hom)
-        (F : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
-        (hF : IsAlgebraicSpace B V.left.obj V.left.property F),
+        (F : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
+        (hF : IsAlgebraicSpace B V.left.1 V.left.2 F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map V.hom)
             (schemeFibredCategory B S hS U).val.p 𝒴.val.p y
             (CatFiberedInGroupoids.homFunctor f))
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         (let g := (algebraicSpaceMap B S hS V
-          ((spacesOverSmallerBaseFunctor B V.left.obj S V.left.property hS V.hom).obj ⟨F, hF⟩)).hom
+          ((spacesOverSmallerBaseFunctor B V.left.1 S V.left.2 hS V.hom).obj ⟨F, hF⟩)).hom
          Space.IsSurjective B S hS g ∧ Space.IsSmooth B S hS g)) :
     𝒴.val.p.IsStack (BigFppfOver.topology B S hS) := by
   classical
@@ -392,7 +392,7 @@ theorem isStack_of_isStack_etale_of_smoothAtlas
         (Functor.fiberFunctorOfCompEq hFX.comp_eq V).essImage
           (Functor.pullbackFiber Xu.p x k) := by
     intro T x
-    obtain ⟨Rs, hRs, hlift⟩ := hXlift T ⟨(BasedCategory.uliftDown 𝒴.val).obj x.val, x.property⟩
+    obtain ⟨Rs, hRs, hlift⟩ := hXlift T ⟨(BasedCategory.uliftDown 𝒴.val).obj x.1, x.2⟩
     refine ⟨Rs, (hRs : Rs ∈ (etaleTopology B).over (B.obj hS) T), fun V k hk => ?_⟩
     obtain ⟨z, φ, hφ⟩ := hlift hk
     have hz : 𝒰.val.p.obj z = V :=
@@ -462,16 +462,16 @@ theorem isAlgebraicStack_of_isStackInGroupoids_etale_of_smoothAtlas
     (f : (schemeFibredCategory B S hS U).val ⥤ᵇ 𝒳)
     (hfrep : IsRepresentableByAlgebraicSpaces B S hS f)
     (hfprop : ∀ (V : BigFppfOver B S hS)
-        (y : BigFppfOver B V.left.obj V.left.property ⥤ 𝒳.obj)
+        (y : BigFppfOver B V.left.1 V.left.2 ⥤ 𝒳.obj)
         (_hy : y ⋙ 𝒳.p = Over.map V.hom)
-        (F : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
-        (hF : IsAlgebraicSpace B V.left.obj V.left.property F),
+        (F : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
+        (hF : IsAlgebraicSpace B V.left.1 V.left.2 F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map V.hom)
             (schemeFibredCategory B S hS U).val.p 𝒳.p y f.toFunctor)
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         (let g := (algebraicSpaceMap B S hS V
-          ((spacesOverSmallerBaseFunctor B V.left.obj S V.left.property hS V.hom).obj ⟨F, hF⟩)).hom
+          ((spacesOverSmallerBaseFunctor B V.left.1 S V.left.2 hS V.hom).obj ⟨F, hF⟩)).hom
          Space.IsSurjective B S hS g ∧ Space.IsSmooth B S hS g)) :
     IsAlgebraicStack.{u, w} B S hS 𝒳 := by
   have hgpd := hstack.isFiberedInGroupoids

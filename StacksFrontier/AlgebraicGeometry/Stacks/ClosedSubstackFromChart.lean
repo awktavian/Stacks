@@ -93,7 +93,7 @@ def IsChartLocallyEssSurj : Prop :=
   ∀ (V : BigFppfOver B S hS) (y : 𝒳.val.val.p.Fiber V),
     ∃ R ∈ BigFppfOver.topology B S hS V,
       ∀ ⦃V' : BigFppfOver B S hS⦄ ⦃k : V' ⟶ V⦄, R.arrows k →
-        ∃ (z : Over W₀) (φ : f.obj z ⟶ y.val), 𝒳.val.val.p.IsHomLift k φ
+        ∃ (z : Over W₀) (φ : f.obj z ⟶ y.1), 𝒳.val.val.p.IsHomLift k φ
 
 variable {f Z}
 
@@ -127,7 +127,7 @@ such that every object `a` of the chart with a morphism `f a ⟶ x` lying over `
 `h : a ⟶ T` factors through `Z`. -/
 def chartLocusSubfunctor {V : BigFppfOver B S hS} (x : 𝒳.val.val.p.Fiber V) :
     Subfunctor (yoneda.obj V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) where
-  obj T := {g | ∀ (a : Over W₀) (h : a.left ⟶ T.unop) (φ : f.obj a ⟶ x.val),
+  obj T := {g | ∀ (a : Over W₀) (h : a.left ⟶ T.unop) (φ : f.obj a ⟶ x.1),
     𝒳.val.val.p.IsHomLift (h ≫ g) φ → a.hom ∈ Z.obj (op a.left)}
   map {T T'} k g hg a h φ hφ := hg a (h ≫ k.unop) φ (by simpa using hφ)
 
@@ -137,7 +137,7 @@ variable {f Z}
 over `g : T ⟶ V`, the object `w` is in the locus exactly when `g` is a section of
 `AlgebraicGeometry.Stack.chartLocusSubfunctor` at `x`. -/
 theorem chartLocus_iff_mem_chartLocusSubfunctor {V T : BigFppfOver B S hS}
-    (x : 𝒳.val.val.p.Fiber V) {w : 𝒳.val.val.obj} (g : T ⟶ V) (φ₀ : w ⟶ x.val)
+    (x : 𝒳.val.val.p.Fiber V) {w : 𝒳.val.val.obj} (g : T ⟶ V) (φ₀ : w ⟶ x.1)
     (hφ₀ : 𝒳.val.val.p.IsHomLift g φ₀) :
     chartLocus f Z w ↔ g ∈ (chartLocusSubfunctor f Z x).obj (op T) := by
   have hfib : 𝒳.val.val.p.IsFiberedInGroupoids := 𝒳.val.property
@@ -151,7 +151,7 @@ theorem chartLocus_iff_mem_chartLocusSubfunctor {V T : BigFppfOver B S hS}
 /-- If `m ≫ e` is a section of the subfunctor at `x` and `φ : f a ⟶ x` lies over `e`, then
 `m ≫ a.hom` factors through `Z`. -/
 private theorem comp_hom_mem_of_comp_mem_chartLocusSubfunctor {V : BigFppfOver B S hS}
-    (x : 𝒳.val.val.p.Fiber V) (a : Over W₀) (e : a.left ⟶ V) (φ : f.obj a ⟶ x.val)
+    (x : 𝒳.val.val.p.Fiber V) (a : Over W₀) (e : a.left ⟶ V) (φ : f.obj a ⟶ x.1)
     (hφ : 𝒳.val.val.p.IsHomLift e φ) {T : BigFppfOver B S hS} (m : T ⟶ a.left)
     (hm : m ≫ e ∈ (chartLocusSubfunctor f Z x).obj (op T)) : m ≫ a.hom ∈ Z.obj (op T) := by
   have := isHomLift_overHomMk a m
@@ -165,7 +165,7 @@ private theorem comp_hom_mem_of_comp_mem_chartLocusSubfunctor {V : BigFppfOver B
 `k : a₀ ⟶ V`. Then for an invariant `Z`, a morphism `g' : T ⟶ a₀` restricts `x` into the locus
 along `g' ≫ k` exactly when `g' ≫ a₀` factors through `Z`. -/
 theorem comp_mem_chartLocusSubfunctor_iff (hZ : IsChartInvariant f Z) {V : BigFppfOver B S hS}
-    (x : 𝒳.val.val.p.Fiber V) (a₀ : Over W₀) (k : a₀.left ⟶ V) (ζ : f.obj a₀ ⟶ x.val)
+    (x : 𝒳.val.val.p.Fiber V) (a₀ : Over W₀) (k : a₀.left ⟶ V) (ζ : f.obj a₀ ⟶ x.1)
     (hζ : 𝒳.val.val.p.IsHomLift k ζ) {T : BigFppfOver B S hS} (g' : T ⟶ a₀.left) :
     g' ≫ k ∈ (chartLocusSubfunctor f Z x).obj (op T) ↔ g' ≫ a₀.hom ∈ Z.obj (op T) := by
   have hfib : 𝒳.val.val.p.IsFiberedInGroupoids := 𝒳.val.property
@@ -179,7 +179,7 @@ theorem comp_mem_chartLocusSubfunctor_iff (hZ : IsChartInvariant f Z) {V : BigFp
 /-- The subfunctor `AlgebraicGeometry.Stack.chartLocusSubfunctor` restricted along a morphism
 `k : a₀ ⟶ V` over which `f a₀` maps to `x` is the inverse image of `Z` along `a₀`. -/
 theorem preimage_chartLocusSubfunctor (hZ : IsChartInvariant f Z) {V : BigFppfOver B S hS}
-    (x : 𝒳.val.val.p.Fiber V) (a₀ : Over W₀) (k : a₀.left ⟶ V) (ζ : f.obj a₀ ⟶ x.val)
+    (x : 𝒳.val.val.p.Fiber V) (a₀ : Over W₀) (k : a₀.left ⟶ V) (ζ : f.obj a₀ ⟶ x.1)
     (hζ : 𝒳.val.val.p.IsHomLift k ζ) :
     (chartLocusSubfunctor f Z x).preimage (yoneda.map k) = Z.preimage (yoneda.map a₀.hom) := by
   ext T g'
@@ -212,7 +212,7 @@ theorem closedImmersionPresheafProperty_chartLocusSubfunctor (hZ : IsChartInvari
     (hZc : Space.IsClosedSubspace B S hS Z) {V : BigFppfOver B S hS} (x : 𝒳.val.val.p.Fiber V)
     (hloc : ∃ R ∈ BigFppfOver.topology B S hS V,
       ∀ ⦃V' : BigFppfOver B S hS⦄ ⦃k : V' ⟶ V⦄, R.arrows k →
-        ∃ (z : Over W₀) (φ : f.obj z ⟶ x.val), 𝒳.val.val.p.IsHomLift k φ) :
+        ∃ (z : Over W₀) (φ : f.obj z ⟶ x.1), 𝒳.val.val.p.IsHomLift k φ) :
     Space.closedImmersionPresheafProperty B S hS (chartLocusSubfunctor f Z x).ι := by
   obtain ⟨R, hR, hlift⟩ := hloc
   refine FormalSpace.presheafIsClosedImmersion_of_coveringSieve B S hS
@@ -251,11 +251,11 @@ subfunctor is the range of the same closed immersion read on the site of `V`. -/
 theorem isClosedSubspace_fullSubcategoryBaseChangeSubfunctor_chartLocus
     (hZ : IsChartInvariant f Z) (hZc : Space.IsClosedSubspace B S hS Z)
     (hloc : IsChartLocallyEssSurj f)
-    (V : BigFppfOver B S hS) (z : BigFppfOver B V.left.obj V.left.property ⥤ 𝒳.val.val.obj)
+    (V : BigFppfOver B S hS) (z : BigFppfOver B V.left.1 V.left.2 ⥤ 𝒳.val.val.obj)
     (hz : z ⋙ 𝒳.val.val.p = Over.map V.hom) :
-    Space.IsClosedSubspace B V.left.obj V.left.property
+    Space.IsClosedSubspace B V.left.1 V.left.2
       (fullSubcategoryBaseChangeSubfunctor 𝒳 (fun g => chartLocus_of_hom f Z g) z) := by
-  let T₀ : BigFppfOver B V.left.obj V.left.property := Over.mk (𝟙 (B.obj V.left.property))
+  let T₀ : BigFppfOver B V.left.1 V.left.2 := Over.mk (𝟙 (B.obj V.left.2))
   let V₁ : BigFppfOver B S hS := (Over.map V.hom).obj T₀
   let x : 𝒳.val.val.p.Fiber V₁ := ⟨z.obj T₀, Functor.congr_obj hz T₀⟩
   obtain ⟨hrep, hprop⟩ := closedImmersionPresheafProperty_chartLocusSubfunctor hZ hZc x (hloc V₁ x)
@@ -269,13 +269,13 @@ theorem isClosedSubspace_fullSubcategoryBaseChangeSubfunctor_chartLocus
     ext T g
     simp
   -- the closed subscheme, read on the site of `V`
-  let Cv : BigFppfOver B V.left.obj V.left.property := Over.mk (i.left : C.left ⟶ T₀.left)
+  let Cv : BigFppfOver B V.left.1 V.left.2 := Over.mk (i.left : C.left ⟶ T₀.left)
   let j : Cv ⟶ T₀ := Over.homMk i.left (by simp [Cv, T₀])
   have hj : AlgebraicGeometry.IsClosedImmersion
-      ((BigFppfOver.toScheme B V.left.obj V.left.property).map j) := hi
+      ((BigFppfOver.toScheme B V.left.1 V.left.2).map j) := hi
   have hiw : i.left ≫ V₁.hom = C.hom := Over.w i
   -- membership in the base change subfunctor
-  have key : ∀ T : BigFppfOver B V.left.obj V.left.property,
+  have key : ∀ T : BigFppfOver B V.left.1 V.left.2,
       chartLocus f Z (z.obj T) ↔ Nonempty (T ⟶ Cv) := by
     intro T
     let e : T ⟶ T₀ := Over.homMk T.hom (by simp [T₀])
@@ -292,7 +292,7 @@ theorem isClosedSubspace_fullSubcategoryBaseChangeSubfunctor_chartLocus
     · rintro ⟨m⟩
       have hml : m.left ≫ i.left = T.hom := Over.w m
       refine ⟨Over.homMk m.left ?_, ?_⟩
-      · change m.left ≫ C.hom = T.hom ≫ V.hom
+      · show m.left ≫ C.hom = T.hom ≫ V.hom
         rw [← hiw, ← Category.assoc, hml]
         simp [V₁, T₀]
       · apply Over.OverMorphism.ext
@@ -300,11 +300,11 @@ theorem isClosedSubspace_fullSubcategoryBaseChangeSubfunctor_chartLocus
   have hF : fullSubcategoryBaseChangeSubfunctor 𝒳 (fun g => chartLocus_of_hom f Z g) z =
       Subfunctor.range (yoneda.map j) := by
     ext T e
-    change chartLocus f Z (z.obj T.unop) ↔ e ∈ Set.range ((yoneda.map j).app T)
+    show chartLocus f Z (z.obj T.unop) ↔ e ∈ Set.range ((yoneda.map j).app T)
     rw [key]
     exact ⟨fun ⟨m⟩ => ⟨m, Over.mkIdTerminal.hom_ext _ _⟩, fun ⟨m, _⟩ => ⟨m⟩⟩
   rw [hF]
-  exact Space.isClosedSubspace_range_yoneda_map B V.left.obj V.left.property j hj
+  exact Space.isClosedSubspace_range_yoneda_map B V.left.1 V.left.2 j hj
 
 /-- **The locus of an invariant closed subspace of a chart is a closed substack.** Let `f` be a
 locally essentially surjective 1-morphism to `𝒳` from the category represented by a scheme `W₀`,

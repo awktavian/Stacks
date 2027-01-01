@@ -77,25 +77,14 @@ applies.
 * [Stacks Project, Tag 0DMZ](https://stacks.math.columbia.edu/tag/0DMZ)
 -/
 
-attribute [local instance]
-  AlgebraicGeometry.Space.isGrothendieckAbelian_smallEtaleRingedToposModules
-attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance]
-  AlgebraicGeometry.Space.preservesFiniteColimits_representedAffineAssociated
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAffineAssociated
-attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtaleRingedToposHom_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 /-! ### Transposing the derived base change map to sections -/
 
 section
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 open CategoryTheory CategoryTheory.Limits
 open Stacks.Cohomology.DerivedPushforward (derivedPushforward)
@@ -165,6 +154,8 @@ namespace AlgebraicGeometry.Space
 
 universe u
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+attribute [local instance 5000] SheafOfModules.instAbelian
 open scoped Stacks.StandardDerivedModel
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -248,7 +239,7 @@ private theorem pullback_map_single_comp_QComparison_eq_zero
       smallEtaleDerivedModulePullbackQComparison g' (singleComplex B S hS L) = 0 := by
   have hnat := smallEtaleDerivedPullbackQComparison_naturality B S hS g'
     ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).map s)
-  change (smallEtaleDerivedModulePullback B S hS g').map (DerivedCategory.Q.map
+  show (smallEtaleDerivedModulePullback B S hS g').map (DerivedCategory.Q.map
       ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).map s)) ≫
     smallEtaleDerivedPullbackQComparison g' _ ≫ _ = 0
   let F := Stacks.Sheaves.RingedToposModules.RingedToposHom.pullbackModules
@@ -346,7 +337,7 @@ private theorem exists_unit_map_pullback_ne_zero_of_section
   refine ⟨((smallEtaleDerivedModuleAdjunction B S hS f').homEquiv _ K' t) ≫ @inv _ _ _ _ β hBC,
     fun h0 => hσ ?_⟩
   have h1 : (smallEtaleDerivedModuleAdjunction B S hS f').homEquiv _ K' t = 0 :=
-    @zero_of_comp_mono _ _ _ _ _ _ (@inv _ _ _ _ β hBC) _
+    @zero_of_comp_mono _ _ _ _ _ _ _ (@inv _ _ _ _ β hBC)
       (@IsIso.mono_of_iso _ _ _ _ _ (@IsIso.inv_isIso _ _ _ _ _ hBC)) h0
   have h2 : t = 0 := by
     have := congrArg ((smallEtaleDerivedModuleAdjunction B S hS f').homEquiv _ K').symm h1
@@ -371,6 +362,8 @@ namespace AlgebraicGeometry.Space
 
 universe u
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+attribute [local instance 5000] SheafOfModules.instAbelian
 open scoped Stacks.StandardDerivedModel
 attribute [local instance] hasProductsOfShape_nat_modules_ringUniverse
 
@@ -400,7 +393,7 @@ private abbrev representedAffineUnitComplexIso :
 /-- **The map `𝒪[0] ⟶ E` attached to `y : R[0] ⟶ RΓ(E)`**: `Φ(y)` followed by the counit
 `Φ(RΓ(E)) ⟶ E`. -/
 private def representedAffineUnitMap
-    (E : DerivedCategory (Modules.{u, u} B S hS (schemeSpace U).obj (schemeSpace U).property))
+    (E : DerivedCategory (Modules.{u, u} B S hS (schemeSpace U).1 (schemeSpace U).2))
     (y : DerivedCategory.Q.obj (unitComplex Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) ⟶
       (representedAffineDerivedSections B S hS U).obj E) :
     (DerivedCategory.singleFunctor _ 0).obj
@@ -421,7 +414,7 @@ variable {U' U : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).ob
 pullback along `g` of the attached map `𝒪[0] ⟶ E` is nonzero: by affine base change it is
 `Φ_{R'}` of the extension of scalars of `y` up to isomorphisms, and `Φ_{R'}` is faithful. -/
 private theorem representedAffineUnitMap_pullback_ne_zero
-    (E : DerivedCategory (Modules.{u, u} B S hS (schemeSpace U).obj (schemeSpace U).property))
+    (E : DerivedCategory (Modules.{u, u} B S hS (schemeSpace U).1 (schemeSpace U).2))
     (hE : QcohDerived B S hS (schemeSpace U) E)
     (y : DerivedCategory.Q.obj (unitComplex Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) ⟶
       (representedAffineDerivedSections B S hS U).obj E)
@@ -453,7 +446,7 @@ nonzero map `𝒪_{U'}[0] ⟶ Lg^*E` gives a nonzero map `R'[0] ⟶ RΓ(E) ⊗�
 identifies `Lg^*E` with `Φ_{R'}(RΓ(E) ⊗ᴸ_R R')`, and `Φ_{R'}` is bijective on maps out of
 `R'[0]`. -/
 private theorem exists_unit_map_ne_zero_of_pullback
-    (E : DerivedCategory (Modules.{u, u} B S hS (schemeSpace U).obj (schemeSpace U).property))
+    (E : DerivedCategory (Modules.{u, u} B S hS (schemeSpace U).1 (schemeSpace U).2))
     (hE : QcohDerived B S hS (schemeSpace U) E)
     (w : (DerivedCategory.singleFunctor (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS
           (schemeSpace U'))) 0).obj (SheafOfModules.unit _) ⟶
@@ -477,7 +470,7 @@ private theorem exists_unit_map_ne_zero_of_pullback
   refine ⟨y, fun h0 => hw ?_⟩
   have hy' : (representedAffineDerivedAssociated B S hS U').map y = _ := hy
   rw [h0, Functor.map_zero] at hy'
-  exact @zero_of_comp_mono _ _ _ _ _ _ ε.hom _ (@IsIso.mono_of_iso _ _ _ _ _ ε.isIso_hom)
+  exact @zero_of_comp_mono _ _ _ _ _ _ _ ε.hom (@IsIso.mono_of_iso _ _ _ _ _ ε.isIso_hom)
     (zero_of_epi_comp (representedAffineDerivedAssociatedSingleUnitIso B S hS U' 0).hom hy'.symm)
 
 end BaseChange
@@ -498,6 +491,8 @@ namespace AlgebraicGeometry.Space
 
 universe u
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+attribute [local instance 5000] SheafOfModules.instAbelian
 open scoped Stacks.StandardDerivedModel
 attribute [local instance] hasProductsOfShape_nat_modules_ringUniverse
 
@@ -620,7 +615,7 @@ private theorem exists_section_modulePullback_ne_zero_of_valuationRing_spec
     (jK : XK ⟶ X)
     (sqK : IsPullback jK fK f ((schemeSpaceFunctor B S hS).map
       (specSiteObjectMap (algebraMap R K) ring_mem field_mem base)))
-    (L : Modules.{u, u} B S hS X.obj X.property) (hL : IsInvertibleModule X L)
+    (L : Modules.{u, u} B S hS X.1 X.2) (hL : IsInvertibleModule X L)
     (σ : structureModule XK ⟶ (modulePullback B S hS jK).obj L) (hσ : σ ≠ 0) :
     ∃ s : structureModule X ⟶ L, (modulePullback B S hS j₀).map s ≠ 0 := by
   let eR := gammaSpecRingEquiv R
@@ -706,10 +701,10 @@ private theorem exists_section_modulePullback_ne_zero_of_valuationRing_spec
 /-- On an algebraic space whose global regular functions form a nonzero ring, the identity of
 the structure sheaf is nonzero. -/
 private theorem id_structureModule_ne_zero {Z : AlgebraicSpaces B S hS}
-    (h : Nontrivial (globalFunctions B S hS Z.obj)) : 𝟙 (structureModule Z) ≠ 0 := by
+    (h : Nontrivial (globalFunctions B S hS Z.1)) : 𝟙 (structureModule Z) ≠ 0 := by
   intro h0
-  let e := unitEndRingEquivGlobalFunctions B S hS Z.obj Z.property
-  have := congrArg (fun φ => e (End.of φ)) h0
+  let e := unitEndRingEquivGlobalFunctions B S hS Z.1 Z.2
+  have := congrArg e h0
   exact one_ne_zero ((map_one e).symm.trans (this.trans (map_zero e)))
 
 /-- **An invertible module over a valuation ring which is trivial on the generic fibre is
@@ -734,14 +729,14 @@ private theorem nonempty_iso_structureModule_of_valuationRing
     (jK : XK ⟶ X)
     (sqK : IsPullback jK fK f ((schemeSpaceFunctor B S hS).map
       (specSiteObjectMap (algebraMap R K) ring_mem field_mem base)))
-    (hint₀ : IsIntegralSpace B S hS X₀.obj) (hfield₀ : IsField (globalFunctions B S hS X₀.obj))
-    (hK : Nontrivial (globalFunctions B S hS XK.obj))
-    (L : Modules.{u, u} B S hS X.obj X.property) [hL : IsInvertibleModule X L]
+    (hint₀ : IsIntegralSpace B S hS X₀.1) (hfield₀ : IsField (globalFunctions B S hS X₀.1))
+    (hK : Nontrivial (globalFunctions B S hS XK.1))
+    (L : Modules.{u, u} B S hS X.1 X.2) [hL : IsInvertibleModule X L]
     (hLK : Nonempty ((modulePullback B S hS jK).obj L ≅ structureModule XK)) :
     Nonempty (L ≅ structureModule X) := by
   have hidK := id_structureModule_ne_zero hK
   -- a section of `L` nonzero on the closed fibre
-  have lift : ∀ (M : Modules.{u, u} B S hS X.obj X.property) (hM : IsInvertibleModule X M),
+  have lift : ∀ (M : Modules.{u, u} B S hS X.1 X.2) (hM : IsInvertibleModule X M),
       Nonempty ((modulePullback B S hS jK).obj M ≅ structureModule XK) →
       ∃ s : structureModule X ⟶ M, (modulePullback B S hS j₀).map s ≠ 0 := by
     rintro M hM ⟨e⟩
@@ -749,22 +744,20 @@ private theorem nonempty_iso_structureModule_of_valuationRing
       field_mem base f hfp hfl hf f₀ j₀ sq₀ fK jK sqK M hM e.inv fun h0 => hidK ?_
     rw [← e.inv_hom_id, h0, zero_comp]
   obtain ⟨s, hs⟩ := lift L hL hLK
-  have := isEquivalence_tensorRightFunctor B S hS X.obj X.property L
-  have hLinv : IsInvertibleModule X (tensorPower (structureSheaf B S hS X.obj X.property).obj
-      (structureRingPresheaf_isSheaf B S hS X.obj X.property) L (-1)) :=
-    Stacks.SheafOfModules.TensorPower.isInvertible_tensorPower (structureSheaf B S hS X.obj
-        X.property).obj
-      (structureRingPresheaf_isSheaf B S hS X.obj X.property) L (-1)
+  have := isEquivalence_tensorRightFunctor B S hS X.1 X.2 L
+  have hLinv : IsInvertibleModule X (tensorPower (structureSheaf B S hS X.1 X.2).obj
+      (structureRingPresheaf_isSheaf B S hS X.1 X.2) L (-1)) :=
+    Stacks.SheafOfModules.TensorPower.isInvertible_tensorPower (structureSheaf B S hS X.1 X.2).obj
+      (structureRingPresheaf_isSheaf B S hS X.1 X.2) L (-1)
   obtain ⟨t, ht⟩ := lift _ hLinv
     (nonempty_modulePullback_tensorPower_neg_one_iso_structureModule jK L hLK)
   -- the closed fibre
   have hL₀ : IsInvertibleModule X₀ ((modulePullback B S hS j₀).obj L) :=
     modulePullbackInvertible j₀ L hL
-  have := isEquivalence_tensorRightFunctor B S hS X₀.obj X₀.property
-    ((modulePullback B S hS j₀).obj L)
+  have := isEquivalence_tensorRightFunctor B S hS X₀.1 X₀.2 ((modulePullback B S hS j₀).obj L)
   let u₀ := modulePullbackUnitIso B S hS j₀
-  have comp_ne : ∀ {M M' M'' M''' : Modules.{u, u} B S hS X₀.obj X₀.property} (k : M ⟶ M')
-      (e : M' ≅ M'') (e' : M''' ≅ M), k ≠ 0 → e'.hom ≫ k ≫ e.hom ≠ 0 := by
+  have comp_ne : ∀ {M M' M'' M''' : Modules.{u, u} B S hS X₀.1 X₀.2} (k : M ⟶ M') (e : M' ≅ M'')
+      (e' : M''' ≅ M), k ≠ 0 → e'.hom ≫ k ≫ e.hom ≠ 0 := by
     intro _ _ _ _ k e e' hk h0
     apply hk
     have := congrArg (fun z => e'.inv ≫ z ≫ e.inv) h0
@@ -775,14 +768,13 @@ private theorem nonempty_iso_structureModule_of_valuationRing
   have ht₀ := comp_ne _ eInv u₀.symm ht
   have hsec := nontrivial_sections_of_ne_zero _ hs₀
   have hsecInv := nontrivial_sections_of_ne_zero _ ht₀
-  obtain ⟨e₀raw⟩ := isTrivial_of_nontrivial_sections B S hS X₀.obj X₀.property hint₀ hfield₀
+  obtain ⟨e₀raw⟩ := isTrivial_of_nontrivial_sections B S hS X₀.1 X₀.2 hint₀ hfield₀
     ((modulePullback B S hS j₀).obj L) hsec hsecInv
-  let e₀ : ((modulePullback B S hS j₀).obj L : Modules.{u, u} B S hS X₀.obj X₀.property) ≅
+  let e₀ : ((modulePullback B S hS j₀).obj L : Modules.{u, u} B S hS X₀.1 X₀.2) ≅
       structureModule X₀ := e₀raw
   -- `s` is an isomorphism on the closed fibre
   have hiso₀ : IsIso (u₀.inv ≫ (modulePullback B S hS j₀).map s ≫ e₀.hom) :=
-    isIso_of_ne_zero B S hS X₀.obj X₀.property hfield₀ _
-      (fun h => comp_ne _ e₀ u₀.symm hs (congrArg End.asHom h))
+    isIso_of_ne_zero B S hS X₀.1 X₀.2 hfield₀ _ (comp_ne _ e₀ u₀.symm hs)
   have hiso : IsIso ((modulePullback B S hS j₀).map s) := by
     have := hiso₀
     have : IsIso ((modulePullback B S hS j₀).map s ≫ e₀.hom) :=
@@ -814,8 +806,8 @@ private theorem eq_of_picardPullback_eq_of_valuationRing
     (jK : XK ⟶ X)
     (sqK : IsPullback jK fK f ((schemeSpaceFunctor B S hS).map
       (specSiteObjectMap (algebraMap R K) ring_mem field_mem base)))
-    (hint₀ : IsIntegralSpace B S hS X₀.obj) (hfield₀ : IsField (globalFunctions B S hS X₀.obj))
-    (hK : Nontrivial (globalFunctions B S hS XK.obj))
+    (hint₀ : IsIntegralSpace B S hS X₀.1) (hfield₀ : IsField (globalFunctions B S hS X₀.1))
+    (hK : Nontrivial (globalFunctions B S hS XK.1))
     (x y : picardGroup X) (hxy : picardPullback jK x = picardPullback jK y) : x = y := by
   obtain ⟨M, hM, hMxy⟩ := exists_picardClass X (x - y)
   have h0 : picardClass XK _ (modulePullbackInvertible jK M hM) = 0 := by
@@ -856,15 +848,14 @@ theorem isPullback_baseChange (T : s.SchemesOver) :
 /-- The projection `X_T ⟶ T` of a proper morphism is proper. -/
 theorem isProper_baseChangeInclusion (h : IsProper B S hS s.f.hom) (T : s.SchemesOver) :
     IsProper B S hS (baseChangeInclusion s.f T).hom :=
-  isProper_of_isPullback' (s.baseChange T).property s.X.property ((schemeSpaceFunctor B S hS).obj
-      T.left).property
-    s.base.property (AlgebraicSpaces.isPullback_hom B S hS (s.isPullback_baseChange T)) h
+  isProper_of_isPullback' (s.baseChange T).2 s.X.2 ((schemeSpaceFunctor B S hS).obj T.left).2
+    s.base.2 (AlgebraicSpaces.isPullback_hom B S hS (s.isPullback_baseChange T)) h
 
 /-- The projection `X_T ⟶ T` of a morphism of finite presentation is of finite presentation. -/
 theorem isFinitePresentation_baseChangeInclusion (h : IsFinitePresentation B S hS s.f.hom)
     (T : s.SchemesOver) : IsFinitePresentation B S hS (baseChangeInclusion s.f T).hom :=
-  isFinitePresentation_of_isPullback B S hS (s.baseChange T).property s.X.property
-    ((schemeSpaceFunctor B S hS).obj T.left).property s.base.property
+  isFinitePresentation_of_isPullback B S hS (s.baseChange T).2 s.X.2
+    ((schemeSpaceFunctor B S hS).obj T.left).2 s.base.2
     (AlgebraicSpaces.isPullback_hom B S hS (s.isPullback_baseChange T)) h
 
 /-- The projection `X_T ⟶ T` of a flat morphism is flat. -/
@@ -877,7 +868,7 @@ spectrum of a field form a field. -/
 private theorem isField_globalFunctions_baseChange (hstein : s.StructureSheafMapIso)
     (k : Type u) [Field k] (hk : B.Contains (Spec (.of k))) (a : Spec (.of k) ⟶ S)
     (h : (schemeSpaceFunctor B S hS).obj (siteObject B S hS hk a) ⟶ s.base) :
-    IsField (globalFunctions B S hS (s.baseChange (CostructuredArrow.mk h)).obj) := by
+    IsField (globalFunctions B S hS (s.baseChange (CostructuredArrow.mk h)).1) := by
   let e := RingEquiv.ofBijective (baseChangeGlobalFunctions s.f (CostructuredArrow.mk h))
     (bijective_baseChangeGlobalFunctions hstein (CostructuredArrow.mk h))
   have hΓ : IsField Γ(Spec (.of k), ⊤) :=
@@ -889,7 +880,7 @@ spectrum of a field form a nonzero ring. -/
 private theorem nontrivial_globalFunctions_baseChange (hstein : s.StructureSheafMapIso)
     (k : Type u) [Field k] (hk : B.Contains (Spec (.of k))) (a : Spec (.of k) ⟶ S)
     (h : (schemeSpaceFunctor B S hS).obj (siteObject B S hS hk a) ⟶ s.base) :
-    Nontrivial (globalFunctions B S hS (s.baseChange (CostructuredArrow.mk h)).obj) :=
+    Nontrivial (globalFunctions B S hS (s.baseChange (CostructuredArrow.mk h)).1) :=
   (s.isField_globalFunctions_baseChange hstein k hk a h).nontrivial
 
 /-- **The uniqueness part of the valuative criterion for a model of the relative Picard
@@ -903,12 +894,12 @@ private theorem valuativeUniquenessUpToExtension_of_represents
     (hproper : IsProper B S hS s.f.hom) (hstein : s.StructureSheafMapIso)
     (hint : ∀ (k : Type u) [Field k] (hk : B.Contains (Spec (.of k))) (a : Spec (.of k) ⟶ S)
       (h : (schemeSpaceFunctor B S hS).obj (siteObject B S hS hk a) ⟶ s.base),
-      IsIntegralSpace B S hS (s.baseChange (CostructuredArrow.mk h)).obj)
-    (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (q : F ⟶ s.base.obj)
+      IsIntegralSpace B S hS (s.baseChange (CostructuredArrow.mk h)).1)
+    (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (q : F ⟶ s.base.1)
     (e : ∀ T : s.SchemesOver, s.picardFunctor.obj (Opposite.op T) ≃
       {x : F.obj (Opposite.op T.left) //
         q.app (Opposite.op T.left) x =
-          yonedaEquiv (show yoneda.obj T.left ⟶ s.base.obj from T.hom.hom)})
+          yonedaEquiv (show yoneda.obj T.left ⟶ s.base.1 from T.hom.hom)})
     (he : ∀ (T U : s.SchemesOver) (g : T ⟶ U) (x : s.picardFunctor.obj (Opposite.op U)),
       (e T (s.picardFunctor.map g.op x)).val = F.map g.left.op (e U x).val) :
     ValuativeUniquenessUpToExtension.{0} q := by
@@ -922,7 +913,7 @@ private theorem valuativeUniquenessUpToExtension_of_represents
   let h : (schemeSpaceFunctor B S hS).obj U ⟶ s.base :=
     ObjectProperty.homMk (yonedaEquiv.symm (q.app _ a₀))
   let T : s.SchemesOver := CostructuredArrow.mk h
-  have hT : yonedaEquiv (show yoneda.obj T.left ⟶ s.base.obj from T.hom.hom) = q.app _ a₀ :=
+  have hT : yonedaEquiv (show yoneda.obj T.left ⟶ s.base.1 from T.hom.hom) = q.app _ a₀ :=
     yonedaEquiv.apply_symm_apply _
   let x := (e T).symm ⟨a₀, hT.symm⟩
   let y := (e T).symm ⟨b₀, hq.symm.trans hT.symm⟩
@@ -941,7 +932,7 @@ private theorem valuativeUniquenessUpToExtension_of_represents
     have ha := uliftYonedaEquiv_naturality.{0} a g.op
     have hb := uliftYonedaEquiv_naturality.{0} b g.op
     simp only [Quiver.Hom.unop_op] at ha hb
-    change _ ↔ F.map g.op (uliftYonedaEquiv.{0} a) = F.map g.op (uliftYonedaEquiv.{0} b)
+    show _ ↔ F.map g.op (uliftYonedaEquiv.{0} a) = F.map g.op (uliftYonedaEquiv.{0} b)
     rw [ha, hb]
     exact ⟨fun h' => by rw [h'], fun h' => uliftYonedaEquiv.injective h'⟩
   have hxyK := (key _ (valuationRingExtensionHom (algebraMap R K) ring_mem field_mem base h)).2
@@ -1030,7 +1021,7 @@ private theorem uniquenessUpToExtension_of_uLift {f : X ⟶ Y}
   refine ⟨R', inferInstance, inferInstance, inferInstance, K', inferInstance, inferInstance,
     inferInstance, ring_mem', field_mem', φ, ψ, hφ, hfrac, ?_⟩
   rw [reassoc_of% hnat, reassoc_of% hnat] at heq
-  exact (Iso.cancel_iso_hom_left (ι.app _) _ _).1 heq
+  exact (cancel_epi _).1 heq
 
 /-- **The relative diagonal of a morphism satisfying the uniqueness part of the valuative
 criterion up to an extension satisfies the existence part.** A valuative square for the
@@ -1073,14 +1064,14 @@ private theorem existence_pullbackDiagonal_of_uniquenessUpToExtension (f : X ⟶
     Over.homMk (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom ψ)) :
       B.obj field_mem' ⟶ B.obj q.field_mem) (by
         ext1
-        change Spec.map (CommRingCat.ofHom ψ) ≫
+        show Spec.map (CommRingCat.ofHom ψ) ≫
             (Spec.map (CommRingCat.ofHom (algebraMap q.R q.K)) ≫ q.base) =
           Spec.map (CommRingCat.ofHom (algebraMap R' K')) ≫
             (Spec.map (CommRingCat.ofHom φ) ≫ q.base)
         rw [← Category.assoc, hSpec, Category.assoc]) with hgO
   have hsquare : gO ≫ fr = fr' ≫ sO := by
     apply siteObject_hom_ext
-    change Spec.map (CommRingCat.ofHom ψ) ≫
+    show Spec.map (CommRingCat.ofHom ψ) ≫
         Spec.map (CommRingCat.ofHom (algebraMap q.R q.K)) =
       Spec.map (CommRingCat.ofHom (algebraMap R' K')) ≫ Spec.map (CommRingCat.ofHom φ)
     exact hSpec
@@ -1090,10 +1081,10 @@ private theorem existence_pullbackDiagonal_of_uniquenessUpToExtension (f : X ⟶
       generic := yoneda.map gO ≫ q.generic
       special := yoneda.map sO ≫ q.special
       comm := by
-        change (yoneda.map gO ≫ q.generic) ≫ pullback.diagonal f =
+        show (yoneda.map gO ≫ q.generic) ≫ pullback.diagonal f =
           yoneda.map fr' ≫ yoneda.map sO ≫ q.special
         rw [Category.assoc, q.comm]
-        change yoneda.map gO ≫ yoneda.map fr ≫ q.special = _
+        show yoneda.map gO ≫ yoneda.map fr ≫ q.special = _
         rw [← Functor.map_comp_assoc, hsquare, Functor.map_comp_assoc] }
   let ext : q.DominatingExtension :=
     { square := square
@@ -1112,11 +1103,11 @@ private theorem existence_pullbackDiagonal_of_uniquenessUpToExtension (f : X ⟶
   exact
     { map := yoneda.map sO ≫ a
       generic_comm := by
-        change yoneda.map fr' ≫ yoneda.map sO ≫ a = yoneda.map gO ≫ q.generic
+        show yoneda.map fr' ≫ yoneda.map sO ≫ a = yoneda.map gO ≫ q.generic
         rw [← Functor.map_comp_assoc, ← hsquare, Functor.map_comp_assoc, ha,
           hgen _ (pullback.diagonal_fst f)]
       special_comm := by
-        change (yoneda.map sO ≫ a) ≫ pullback.diagonal f = yoneda.map sO ≫ q.special
+        show (yoneda.map sO ≫ a) ≫ pullback.diagonal f = yoneda.map sO ≫ q.special
         apply pullback.hom_ext
         · rw [Category.assoc, Category.assoc, pullback.diagonal_fst, Category.comp_id, ha,
             Category.assoc]
@@ -1196,9 +1187,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {s : PicardS
 /-- The bijection between `Pic_{X/B}(T)` and the points of `H` over `T` given by an
 identification `c` of the functor of points of `H` over `B` with `Pic_{X/B}`. -/
 private def pointsEquiv (T : s.SchemesOver) :
-    s.picardFunctor.obj (Opposite.op T) ≃ {x : H.obj.obj (Opposite.op T.left) //
+    s.picardFunctor.obj (Opposite.op T) ≃ {x : H.1.obj (Opposite.op T.left) //
       p.hom.app (Opposite.op T.left) x =
-        yonedaEquiv (show yoneda.obj T.left ⟶ s.base.obj from T.hom.hom)} where
+        yonedaEquiv (show yoneda.obj T.left ⟶ s.base.1 from T.hom.hom)} where
   toFun ξ := (c.inv.app (Opposite.op T) ξ).down
   invFun x := c.hom.app (Opposite.op T) (ULift.up x)
   left_inv ξ := (c.app (Opposite.op T)).inv_hom_id_apply ξ
@@ -1211,8 +1202,8 @@ private def pointsEquiv (T : s.SchemesOver) :
 private theorem pointsEquiv_map (T U : s.SchemesOver) (g : T ⟶ U)
     (ξ : s.picardFunctor.obj (Opposite.op U)) :
     (pointsEquiv c T (s.picardFunctor.map g.op ξ)).val =
-      H.obj.map g.left.op (pointsEquiv c U ξ).val := by
-  change (c.inv.app (Opposite.op T) (s.picardFunctor.map g.op ξ)).down.val = _
+      H.1.map g.left.op (pointsEquiv c U ξ).val := by
+  show (c.inv.app (Opposite.op T) (s.picardFunctor.map g.op ξ)).down.1 = _
   rw [NatTrans.naturality_apply]
   rfl
 
@@ -1235,12 +1226,11 @@ theorem isSeparated_of_isQuasiSeparated_of_hasIntegralGeometricFibres
     IsSeparated B S hS p.hom := by
   have hint : ∀ (k : Type u) [Field k] (hk : B.Contains (Spec (.of k))) (a : Spec (.of k) ⟶ S)
       (h : (schemeSpaceFunctor B S hS).obj (siteObject B S hS hk a) ⟶ s.base),
-      IsIntegralSpace B S hS (s.baseChange (CostructuredArrow.mk h)).obj :=
+      IsIntegralSpace B S hS (s.baseChange (CostructuredArrow.mk h)).1 :=
     fun k _ hk a h => isIntegralSpace_baseChangeSpace_of_hasIntegralGeometricFibres s.f hgeom
       k hk a h
-  exact isSeparated_of_isQuasiSeparated_of_valuativeUniquenessUpToExtension H.property
-    s.base.property p.hom hqs
-    (s.valuativeUniquenessUpToExtension_of_represents hflat hfp hproper hstein hint H.obj p.hom
+  exact isSeparated_of_isQuasiSeparated_of_valuativeUniquenessUpToExtension H.2 s.base.2 p.hom hqs
+    (s.valuativeUniquenessUpToExtension_of_represents hflat hfp hproper hstein hint H.1 p.hom
       (pointsEquiv c) (pointsEquiv_map c))
 
 end AlgebraicGeometry.Space.PicardSituation

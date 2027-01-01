@@ -50,18 +50,18 @@ private noncomputable def pullbackObjEquiv {C : Type u} [Category.{v} C]
 private lemma pullbackObjEquiv_fst {C : Type u} [Category.{v} C]
     {F G H : C ⥤ Type w} (f : F ⟶ H) (g : G ⟶ H) (T : C)
     (x : (pullback f g).obj T) :
-    (pullbackObjEquiv f g T x).val.1 = (pullback.fst f g).app T x := by
-  change ((Types.pullbackIsoPullback (f.app T) (g.app T)).hom
-    ((PreservesPullback.iso ((evaluation C (Type w)).obj T) f g).hom x)).val.1 = _
+    (pullbackObjEquiv f g T x).1.1 = (pullback.fst f g).app T x := by
+  show ((Types.pullbackIsoPullback (f.app T) (g.app T)).hom
+    ((PreservesPullback.iso ((evaluation C (Type w)).obj T) f g).hom x)).1.1 = _
   rw [Types.pullbackIsoPullback_hom_fst]
   exact congrArg (fun h => h x)
     (PreservesPullback.iso_hom_fst ((evaluation C (Type w)).obj T) f g)
 private lemma pullbackObjEquiv_snd {C : Type u} [Category.{v} C]
     {F G H : C ⥤ Type w} (f : F ⟶ H) (g : G ⟶ H) (T : C)
     (x : (pullback f g).obj T) :
-    (pullbackObjEquiv f g T x).val.2 = (pullback.snd f g).app T x := by
-  change ((Types.pullbackIsoPullback (f.app T) (g.app T)).hom
-    ((PreservesPullback.iso ((evaluation C (Type w)).obj T) f g).hom x)).val.2 = _
+    (pullbackObjEquiv f g T x).1.2 = (pullback.snd f g).app T x := by
+  show ((Types.pullbackIsoPullback (f.app T) (g.app T)).hom
+    ((PreservesPullback.iso ((evaluation C (Type w)).obj T) f g).hom x)).1.2 = _
   rw [Types.pullbackIsoPullback_hom_snd]
   exact congrArg (fun h => h x)
     (PreservesPullback.iso_hom_snd ((evaluation C (Type w)).obj T) f g)
@@ -99,22 +99,22 @@ private noncomputable def isoClassMapOfCompEq
   induction c using Quotient.ind with
   | _ x =>
     let y := (Functor.Fiber.mapOfComp p q G hG U.unop).obj x
-    let φ := Functor.IsPreFibered.pullbackMap y.property f.unop
-    let φ' := G.map (Functor.IsPreFibered.pullbackMap x.property f.unop)
+    let φ := Functor.IsPreFibered.pullbackMap y.2 f.unop
+    let φ' := G.map (Functor.IsPreFibered.pullbackMap x.2 f.unop)
     let : q.IsStronglyCartesian f.unop φ' :=
       hGF.map_isStronglyCartesian f.unop
-        (Functor.IsPreFibered.pullbackMap x.property f.unop) inferInstance
+        (Functor.IsPreFibered.pullbackMap x.2 f.unop) inferInstance
     let α := Functor.fiberIsoOfCartesian (p := q)
       (z := Functor.pullbackFiber q y f.unop)
       (z' := (Functor.Fiber.mapOfComp p q G hG V.unop).obj
         (Functor.pullbackFiber p x f.unop))
-      (a := G.obj x.val) f.unop φ φ'
-      (Functor.IsPreFibered.pullbackMap.IsCartesian y.property f.unop)
+      (a := G.obj x.1) f.unop φ φ'
+      (Functor.IsPreFibered.pullbackMap.IsCartesian y.2 f.unop)
       (by
         have : p.IsHomLift f.unop
-            (Functor.IsPreFibered.pullbackMap x.property f.unop) := inferInstance
+            (Functor.IsPreFibered.pullbackMap x.2 f.unop) := inferInstance
         have := hGF.map_isStronglyCartesian f.unop
-          (Functor.IsPreFibered.pullbackMap x.property f.unop)
+          (Functor.IsPreFibered.pullbackMap x.2 f.unop)
         infer_instance)
     have hα := Functor.isoClassMk_eq_of_iso α
     change mapClass V.unop
@@ -145,7 +145,7 @@ private lemma comp_map_fiberInclusion_eq
     {X Y : Type u₂} [Category.{v₂, u₂} X] [Category.{v₂, u₂} Y]
     (p : X ⥤ C) (q : Y ⥤ C) [hq : q.IsFiberedInSetoids]
     (G : X ⥤ Y) (hG : G ⋙ q = p) {V : C} {x x' : p.Fiber V} (j : x ≅ x') {Z : Y}
-    (φ : Z ⟶ G.obj x.val) (φ' : Z ⟶ G.obj x'.val)
+    (φ : Z ⟶ G.obj x.1) (φ' : Z ⟶ G.obj x'.1)
     (hφ : q.IsHomLift (𝟙 V) φ) (hφ' : q.IsHomLift (𝟙 V) φ') :
     φ ≫ G.map (Functor.Fiber.fiberInclusion.map j.hom) = φ' := by
   have : q.IsHomLift (𝟙 V) (G.map (Functor.Fiber.fiberInclusion.map j.hom)) :=
@@ -163,10 +163,10 @@ private lemma isoClassMapOfCompEq_app_map_left
       (isoClassMapOfCompEq p q G hG).app (Opposite.op f.left) a =
         q.isoClassPresheaf.map f.hom.op (Functor.isoClassMk q y)}) :
     (isoClassMapOfCompEq p q G hG).app (Opposite.op f'.left)
-        (p.isoClassPresheaf.map m.left.op t.val) =
+        (p.isoClassPresheaf.map m.left.op t.1) =
       q.isoClassPresheaf.map f'.hom.op (Functor.isoClassMk q y) := by
   have hm : f.hom.op ≫ m.left.op = f'.hom.op := Quiver.Hom.unop_inj (Over.w m)
-  rw [NatTrans.naturality_apply (isoClassMapOfCompEq p q G hG) m.left.op t.val, t.property, ← hm]
+  rw [NatTrans.naturality_apply (isoClassMapOfCompEq p q G hG) m.left.op t.1, t.2, ← hm]
   simp only [Functor.map_comp, ConcreteCategory.comp_apply]
 
 private noncomputable def pairClassFiberToPairData
@@ -178,16 +178,16 @@ private noncomputable def pairClassFiberToPairData
     (t : {a : p.isoClassPresheaf.obj (Opposite.op f.left) //
       (isoClassMapOfCompEq p q G hG).app (Opposite.op f.left) a =
         q.isoClassPresheaf.map f.hom.op (Functor.isoClassMk q y)}) :
-    Σ x : p.Fiber f.left, Σ φ : (q.pullbackFiber y f.hom).val ⟶ G.obj x.val,
+    Σ x : p.Fiber f.left, Σ φ : (q.pullbackFiber y f.hom).1 ⟶ G.obj x.1,
       PLift (q.IsHomLift (𝟙 f.left) φ) := by
   classical
-  let x : p.Fiber f.left := Quotient.out t.val
-  have hx : Functor.isoClassMk p x = t.val := Quotient.out_eq t.val
+  let x : p.Fiber f.left := Quotient.out t.1
+  have hx : Functor.isoClassMk p x = t.1 := Quotient.out_eq t.1
   have hclass : (isoClassMapOfCompEq p q G hG).app (Opposite.op f.left)
       (Functor.isoClassMk p x) =
       q.isoClassPresheaf.map f.hom.op (Functor.isoClassMk q y) := by
     rw [hx]
-    exact t.property
+    exact t.2
   have hpull : Functor.isoClassMk q
       ((Functor.Fiber.mapOfComp p q G hG f.left).obj x) =
       Functor.isoClassMk q (q.pullbackFiber y f.hom) := by
@@ -199,7 +199,7 @@ private noncomputable def pairClassFiberToPairData
       _ = _ := Functor.isoClassPresheaf_map_isoClassMk f.hom y
   let i := Classical.choice (Functor.exists_iso_of_isoClassMk_eq hpull)
   let φ := Functor.Fiber.fiberInclusion.map i.inv
-  have hφ : q.IsHomLift (𝟙 f.left) φ := i.inv.property
+  have hφ : q.IsHomLift (𝟙 f.left) φ := i.inv.2
   exact ⟨x, φ, PLift.up hφ⟩
 
 private noncomputable def pairClassFiberToPair
@@ -225,7 +225,7 @@ private noncomputable def pairClassToPairFiberData
     (U : C) (y : q.Fiber U) (f : Over U)
     (t : (PairIsoClass.presheaf G (Functor.chosenPullbacks q) y
       hp.isFiberedInGroupoids hq.isFiberedInGroupoids hG).obj (Opposite.op f)) :
-    Σ x : p.Fiber f.left, Σ φ : (q.pullbackFiber y f.hom).val ⟶ G.obj x.val,
+    Σ x : p.Fiber f.left, Σ φ : (q.pullbackFiber y f.hom).1 ⟶ G.obj x.1,
       {hφ : PLift (q.IsHomLift (𝟙 f.left) φ) //
         ((isoClassMapOfCompEq p q G hG).app (Opposite.op f.left)
             (Functor.isoClassMk p x) =
@@ -272,7 +272,7 @@ private noncomputable def pairClassToPairFiber
       (isoClassMapOfCompEq p q G hG).app (Opposite.op f.left) a =
         q.isoClassPresheaf.map f.hom.op (Functor.isoClassMk q y)} := by
   let d := pairClassToPairFiberData p q G hG U y f t
-  exact ⟨Functor.isoClassMk p d.1, d.2.2.property.1⟩
+  exact ⟨Functor.isoClassMk p d.1, d.2.2.2.1⟩
 
 private noncomputable def pairClassFiberEquiv
     {C : Type u₁} [Category.{v₁, u₁} C]
@@ -299,29 +299,29 @@ private noncomputable def pairClassFiberEquiv
     let z := pairClassFiberToPair p q G hG U y f t
     let e := pairClassToPairFiberData p q G hG U y f z
     let eφ := e.2.1
-    let ehφ : PLift (q.IsHomLift (𝟙 f.left) eφ) := e.2.2.val
+    let ehφ : PLift (q.IsHomLift (𝟙 f.left) eφ) := e.2.2.1
     have hpair : PairIsoClass.mk G (Functor.chosenPullbacks q) y
         hp.isFiberedInGroupoids hq.isFiberedInGroupoids hG e.1 eφ ehφ.down =
         PairIsoClass.mk G (Functor.chosenPullbacks q) y
           hp.isFiberedInGroupoids hq.isFiberedInGroupoids hG d.1 d.2.1 d.2.2.down := by
       calc
-        _ = z := e.2.2.property.2
+        _ = z := e.2.2.2.2
         _ = _ := rfl
     obtain ⟨j, hj⟩ := (PairIsoClass.mk_eq_mk_iff G (Functor.chosenPullbacks q)
       y hp.isFiberedInGroupoids hq.isFiberedInGroupoids hG
       (f := f) e.1 d.1 eφ ehφ.down d.2.1 d.2.2.down).1 hpair
-    change Functor.isoClassMk p e.1 = t.val
+    change Functor.isoClassMk p e.1 = t.1
     calc
       _ = Functor.isoClassMk p d.1 := Functor.isoClassMk_eq_of_iso j
-      _ = t.val := by
-        change Functor.isoClassMk p (Quotient.out t.val) = t.val
-        exact Quotient.out_eq t.val
+      _ = t.1 := by
+        change Functor.isoClassMk p (Quotient.out t.1) = t.1
+        exact Quotient.out_eq t.1
   · intro t
     let d := pairClassToPairFiberData p q G hG U y f t
     let dφ := d.2.1
-    let dhφ : PLift (q.IsHomLift (𝟙 f.left) dφ) := d.2.2.val
-    let dclassEq := d.2.2.property.1
-    let dmk := d.2.2.property.2
+    let dhφ : PLift (q.IsHomLift (𝟙 f.left) dφ) := d.2.2.1
+    let dclassEq := d.2.2.2.1
+    let dmk := d.2.2.2.2
     let s : {a : p.isoClassPresheaf.obj (Opposite.op f.left) //
         (isoClassMapOfCompEq p q G hG).app (Opposite.op f.left) a =
           q.isoClassPresheaf.map f.hom.op (Functor.isoClassMk q y)} :=
@@ -345,7 +345,7 @@ private noncomputable def pairClassFiberEquiv
           hp.isFiberedInGroupoids hq.isFiberedInGroupoids hG e.1 e.2.1 e.2.2.down := by
             rfl
       _ = PairIsoClass.mk G (Functor.chosenPullbacks q) y
-          hp.isFiberedInGroupoids hq.isFiberedInGroupoids hG d.1 d.2.1 d.2.2.val.down := hpair
+          hp.isFiberedInGroupoids hq.isFiberedInGroupoids hG d.1 d.2.1 d.2.2.1.down := hpair
       _ = t := dmk
 
 private lemma pairClassFiberEquiv_map
@@ -358,7 +358,7 @@ private lemma pairClassFiberEquiv_map
       (isoClassMapOfCompEq p q G hG).app (Opposite.op f.left) a =
         q.isoClassPresheaf.map f.hom.op (Functor.isoClassMk q y)}) :
     pairClassFiberEquiv p q G hG U y f'
-        ⟨p.isoClassPresheaf.map m.left.op t.val,
+        ⟨p.isoClassPresheaf.map m.left.op t.1,
           isoClassMapOfCompEq_app_map_left p q G hG U y m t⟩ =
       (PairIsoClass.presheaf G (Functor.chosenPullbacks q) y
         hp.isFiberedInGroupoids hq.isFiberedInGroupoids hG).map m.op
@@ -369,16 +369,16 @@ private lemma pairClassFiberEquiv_map
   let t' : {a : p.isoClassPresheaf.obj (Opposite.op f'.left) //
       (isoClassMapOfCompEq p q G hG).app (Opposite.op f'.left) a =
         q.isoClassPresheaf.map f'.hom.op (Functor.isoClassMk q y)} :=
-    ⟨p.isoClassPresheaf.map m.left.op t.val,
+    ⟨p.isoClassPresheaf.map m.left.op t.1,
       isoClassMapOfCompEq_app_map_left p q G hG U y m t⟩
   let d := pairClassFiberToPairData p q G hG U y f t
   let d' := pairClassFiberToPairData p q G hG U y f' t'
-  have hdclass : Functor.isoClassMk p d.1 = t.val := by
-    change Functor.isoClassMk p (Quotient.out t.val) = t.val
-    exact Quotient.out_eq t.val
-  have hd'class : Functor.isoClassMk p d'.1 = t'.val := by
-    change Functor.isoClassMk p (Quotient.out t'.val) = t'.val
-    exact Quotient.out_eq t'.val
+  have hdclass : Functor.isoClassMk p d.1 = t.1 := by
+    show Functor.isoClassMk p (Quotient.out t.1) = t.1
+    exact Quotient.out_eq t.1
+  have hd'class : Functor.isoClassMk p d'.1 = t'.1 := by
+    show Functor.isoClassMk p (Quotient.out t'.1) = t'.1
+    exact Quotient.out_eq t'.1
   obtain ⟨x₁, φ₁, hφ₁, χ, hχ, hsq⟩ :=
     PairIsoClass.exists_pair_of_hom G (Functor.chosenPullbacks q) y
       hp.isFiberedInGroupoids hq.isFiberedInGroupoids hG m d.1 d.2.1 d.2.2.down
@@ -389,15 +389,15 @@ private lemma pairClassFiberEquiv_map
     have hstrong : p.IsStronglyCartesian m.left χ :=
       hp.isFiberedInGroupoids.isStronglyCartesian_homLift m.left χ
     infer_instance
-  have hclass₁ : Functor.isoClassMk p x₁ = t'.val := by
+  have hclass₁ : Functor.isoClassMk p x₁ = t'.1 := by
     calc
       _ = p.isoClassPresheaf.map m.left.op (Functor.isoClassMk p d.1) := by
         rw [Functor.isoClassPresheaf_map_isoClassMk]
         exact Functor.isoClassMk_eq_pullbackFiber_of_isCartesian
           m.left d.1 x₁ χ hχ hχcart
-      _ = p.isoClassPresheaf.map m.left.op t.val :=
+      _ = p.isoClassPresheaf.map m.left.op t.1 :=
         congrArg (p.isoClassPresheaf.map m.left.op) hdclass
-      _ = t'.val := rfl
+      _ = t'.1 := rfl
   have hclass₂ : Functor.isoClassMk p d'.1 = Functor.isoClassMk p x₁ :=
     hd'class.trans hclass₁.symm
   obtain ⟨j⟩ := Functor.exists_iso_of_isoClassMk_eq hclass₂
@@ -406,7 +406,7 @@ private lemma pairClassFiberEquiv_map
       (PairIsoClass.presheaf G (Functor.chosenPullbacks q) y
         hp.isFiberedInGroupoids hq.isFiberedInGroupoids hG).map m.op
         (pairClassFiberEquiv p q G hG U y f t) := by
-    change PairIsoClass.mk G (Functor.chosenPullbacks q) y
+    show PairIsoClass.mk G (Functor.chosenPullbacks q) y
         hp.isFiberedInGroupoids hq.isFiberedInGroupoids hG
         d'.1 d'.2.1 d'.2.2.down =
       (PairIsoClass.presheaf G (Functor.chosenPullbacks q) y
@@ -439,7 +439,7 @@ theorem isRepresentableByAlgebraicSpace_of_representable
     ((isRepresentableByAlgebraicSpaces_iff_associatedMap B S hS r
       cZ).mp hr).1
   have hPsetoid : 𝒲.val.p.IsFiberedInSetoids := by
-    refine ⟨𝒲.property, fun U x y => ⟨fun a b => ?_⟩⟩
+    refine ⟨𝒲.2, fun U x y => ⟨fun a b => ?_⟩⟩
     exact (hrFaithful U).map_injective ((hZsetoid.fiber_isThin U _ _).allEq _ _)
   have hZclasses :=
     (isRepresentableByAlgebraicSpace_iff B S hS 𝒵).mp h𝒵 |>.2
@@ -457,8 +457,8 @@ theorem isRepresentableByAlgebraicSpace_of_representable
     (CatFiberedInGroupoids.homFunctor r)
     (CatFiberedInGroupoids.homFunctor_comp_p r)
   let localId (U : BigFppfOver B S hS) :
-      BigFppfOver B U.left.obj U.left.property :=
-    Over.mk (𝟙 (B.obj U.left.property))
+      BigFppfOver B U.left.1 U.left.2 :=
+    Over.mk (𝟙 (B.obj U.left.2))
   let localIdOver (U : BigFppfOver B S hS) : Over U :=
     U.iteratedSliceBackward.obj (localId U)
   have localIdOver_left (U : BigFppfOver B S hS) :
@@ -519,7 +519,7 @@ theorem isRepresentableByAlgebraicSpace_of_representable
           𝒵.val.p.isoClassPresheaf.map f.hom.op
             (Functor.isoClassMk 𝒵.val.p (representative U z))}) :
       fiberEquiv U z f'
-        ⟨𝒲.val.p.isoClassPresheaf.map m.left.op t.val,
+        ⟨𝒲.val.p.isoClassPresheaf.map m.left.op t.1,
           isoClassMapOfCompEq_app_map_left _ _ _ _ U (representative U z) m t⟩ =
         (relativeModel U z).map (U.iteratedSliceForward.op.map m.op)
           (fiberEquiv U z f t) := by
@@ -530,7 +530,7 @@ theorem isRepresentableByAlgebraicSpace_of_representable
       hPsetoid.isFiberedInGroupoids hZsetoid.isFiberedInGroupoids
       (CatFiberedInGroupoids.homFunctor_comp_p r)
     let η := (Over.iteratedSliceEquiv U).unitIso
-    change relativeEquiv U z _ (Q.map (η.inv.app f').op
+    show relativeEquiv U z _ (Q.map (η.inv.app f').op
         (pairClassFiberEquiv 𝒲.val.p 𝒵.val.p
           (CatFiberedInGroupoids.homFunctor r)
           (CatFiberedInGroupoids.homFunctor_comp_p r)
@@ -544,7 +544,7 @@ theorem isRepresentableByAlgebraicSpace_of_representable
     rw [pairClassFiberEquiv_map]
     rw [← hrel]
     apply congrArg (relativeEquiv U z _)
-    change Q.map (η.inv.app f').op (Q.map m.op _) =
+    show Q.map (η.inv.app f').op (Q.map m.op _) =
       Q.map ((U.iteratedSliceForward ⋙ U.iteratedSliceBackward).map m).op
         (Q.map (η.inv.app f).op _)
     calc
@@ -610,7 +610,7 @@ theorem isRepresentableByAlgebraicSpace_of_representable
             apply congrArg (eZ (Opposite.op (localIdOver U).left))
             have hid : 𝒲.val.p.isoClassPresheaf.map
                 (localIdOver U).hom.op a = a := by
-              change 𝒲.val.p.isoClassPresheaf.map
+              show 𝒲.val.p.isoClassPresheaf.map
                 (𝟙 (Opposite.op U)) a = a
               exact Functor.map_id_apply _ _ _
             nth_rewrite 1 [← hid]
@@ -621,7 +621,7 @@ theorem isRepresentableByAlgebraicSpace_of_representable
                   apply congrArg (eZ (Opposite.op (localIdOver U).left))
                   rw [hsame]
       exact ⟨z, (fiberModelEquiv U z) ⟨a, hclass⟩⟩
-    · exact (fiberModelEquiv U s.1).symm s.2 |>.val
+    · exact (fiberModelEquiv U s.1).symm s.2 |>.1
     · intro a
       simp only [Equiv.symm_apply_apply]
     · intro s
@@ -631,11 +631,11 @@ theorem isRepresentableByAlgebraicSpace_of_representable
         cases s with
         | mk z y =>
           dsimp
-          generalize hx : ((fiberModelEquiv U' z).symm y).val = x at *
+          generalize hx : ((fiberModelEquiv U' z).symm y).1 = x at *
           have hfirst :
               eZ (Opposite.op (localIdOver U').left)
                 (classMap.app (Opposite.op (localIdOver U').left) x) = z := by
-            have h := ((fiberModelEquiv U' z).symm y).property
+            have h := ((fiberModelEquiv U' z).symm y).2
             rw [hx] at h
             exact (congrArg (eZ (Opposite.op (localIdOver U').left)) h).trans
               (representative_class_at_localId U' z)
@@ -649,7 +649,7 @@ theorem isRepresentableByAlgebraicSpace_of_representable
           · cases hfirst'
             let e := fiberModelEquiv U'
               (eZ (Opposite.op U') (classMap.app (Opposite.op U') x))
-            change e ⟨x, _⟩ ≍ y
+            show e ⟨x, _⟩ ≍ y
             apply heq_of_eq
             calc
               _ = e (e.symm y) := by
@@ -685,7 +685,7 @@ theorem isRepresentableByAlgebraicSpace_of_representable
         _ = eZ V
             (𝒵.val.p.isoClassPresheaf.map f
               (classMap.app U b)) := by
-              change eZ V
+              show eZ V
                 (classMap.app V
                   (𝒲.val.p.isoClassPresheaf.map f b)) = _
               congr 1
@@ -693,24 +693,24 @@ theorem isRepresentableByAlgebraicSpace_of_representable
         _ = FZ.map f (eZ U (classMap.app U b)) :=
           hnatZ f (classMap.app U b)
         _ = FZ.map f x.1 := by
-          change FZ.map f ((classEquiv U.unop b).1) = _
+          show FZ.map f ((classEquiv U.unop b).1) = _
           exact congrArg (FZ.map f) hb
   }
   have ha : Space.IsRepresentableByAlgebraicSpaces B S hS a := by
     intro U ξ
     let z := ξ.app (Opposite.op U) (𝟙 U)
     let H := relativeModel U z
-    have hH : IsAlgebraicSpace B U.left.obj U.left.property H := by
+    have hH : IsAlgebraicSpace B U.left.1 U.left.2 H := by
       dsimp [H, relativeModel]
       exact (Classical.choose_spec
         (hrCriterion.2 U (representative U z))).1
     let H' := (OverShriek.relocalizePresheafFunctor U.hom).obj H
     have hH' : IsAlgebraicSpace B S hS H' :=
-      isAlgebraicSpace_viewOver B U.left.obj S U.left.property hS U.hom H hH
+      isAlgebraicSpace_viewOver B U.left.1 S U.left.2 hS U.hom H hH
     have hIso : pullback ξ a ≅ H' := by
       let relocalizedSectionEquiv (T : BigFppfOver B S hS) :
           H'.obj (Opposite.op T) ≃
-            {p : Σ ψ : T.left ⟶ B.obj U.left.property,
+            {p : Σ ψ : T.left ⟶ B.obj U.left.2,
               H.obj (Opposite.op (Over.mk ψ)) // p.1 ≫ U.hom = T.hom} := by
         dsimp [H', OverShriek.relocalizePresheafFunctor,
           OverShriek.presheafFunctorToOver, OverShriek.fiberFunctor,
@@ -718,8 +718,8 @@ theorem isRepresentableByAlgebraicSpace_of_representable
           OverShriek.presheafToYoneda, Functor.toOver,
           Functor.toCostructuredArrow]
         exact {
-          toFun := fun x => ⟨x.val, by simpa using x.property⟩
-          invFun := fun x => ⟨x.val, by simpa using x.property⟩
+          toFun := fun x => ⟨x.1, by simpa using x.2⟩
+          invFun := fun x => ⟨x.1, by simpa using x.2⟩
           left_inv := by intro x; rfl
           right_inv := by intro x; rfl }
       let pullbackAtEquiv (T : BigFppfOver B S hS) :
@@ -745,33 +745,33 @@ theorem isRepresentableByAlgebraicSpace_of_representable
                 (Functor.isoClassMk 𝒵.val.p (representative U z))) :=
             (representative_map U z T τ).symm
       let sectionType (T : BigFppfOver B S hS) :=
-        {p : Σ ψ : T.left ⟶ B.obj U.left.property,
+        {p : Σ ψ : T.left ⟶ B.obj U.left.2,
           H.obj (Opposite.op (Over.mk ψ)) // p.1 ≫ U.hom = T.hom}
       let toSection (T : BigFppfOver B S hS)
           (x : Types.PullbackObj (ξ.app (Opposite.op T)) (a.app (Opposite.op T))) :
           sectionType T := by
-        let τ : T ⟶ U := x.val.1
-        let s : smallValue T := x.val.2
+        let τ : T ⟶ U := x.1.1
+        let s : smallValue T := x.1.2
         let α := (classEquiv T).symm s
         have hs : ξ.app (Opposite.op T) τ = s.1 := by
-          simpa [a] using x.property
+          simpa [a] using x.2
         refine ⟨⟨τ.left,
           (fiberEquiv U z (Over.mk τ)) ⟨α, classFiberCondition T τ s hs⟩⟩, ?_⟩
         exact τ.w
       let fromSection (T : BigFppfOver B S hS)
           (x : sectionType T) :
           Types.PullbackObj (ξ.app (Opposite.op T)) (a.app (Opposite.op T)) := by
-        let τ : T ⟶ U := Over.homMk x.val.1 x.property
-        let α := (fiberEquiv U z (Over.mk τ)).symm x.val.2
-        let s : smallValue T := classEquiv T α.val
+        let τ : T ⟶ U := Over.homMk x.1.1 x.2
+        let α := (fiberEquiv U z (Over.mk τ)).symm x.1.2
+        let s : smallValue T := classEquiv T α.1
         have hs : s.1 = ξ.app (Opposite.op T) τ := by
           calc
             _ = (eZ (Opposite.op T))
-                (classMap.app (Opposite.op T) α.val) := rfl
+                (classMap.app (Opposite.op T) α.1) := rfl
             _ = (eZ (Opposite.op T))
                 (𝒵.val.p.isoClassPresheaf.map τ.op
                   (Functor.isoClassMk 𝒵.val.p (representative U z))) :=
-                    congrArg (eZ (Opposite.op T)) α.property
+                    congrArg (eZ (Opposite.op T)) α.2
             _ = FZ.map τ.op z := representative_map U z T τ
             _ = ξ.app (Opposite.op T) τ := (hξ T τ).symm
         refine ⟨⟨τ, s⟩, ?_⟩
@@ -803,43 +803,43 @@ theorem isRepresentableByAlgebraicSpace_of_representable
       ext x
       let t := pullbackAtEquiv T.unop x
       let t' : Types.PullbackObj (ξ.app T') (a.app T') :=
-        ⟨⟨k.unop ≫ t.val.1, F.map k t.val.2⟩, by
-          change ξ.app T' ((yoneda.obj U).map k t.val.1) =
-            a.app T' (F.map k t.val.2)
-          rw [ξ.naturality_apply, a.naturality_apply, t.property]⟩
+        ⟨⟨k.unop ≫ t.1.1, F.map k t.1.2⟩, by
+          show ξ.app T' ((yoneda.obj U).map k t.1.1) =
+            a.app T' (F.map k t.1.2)
+          rw [ξ.naturality_apply, a.naturality_apply, t.2]⟩
       have ht : pullbackAtEquiv T'.unop ((pullback ξ a).map k x) = t' := by
         apply Subtype.ext
         apply Prod.ext
-        · change (pullbackObjEquiv ξ a T' ((pullback ξ a).map k x)).val.1 =
-            (yoneda.obj U).map k (pullbackObjEquiv ξ a T x).val.1
+        · show (pullbackObjEquiv ξ a T' ((pullback ξ a).map k x)).1.1 =
+            (yoneda.obj U).map k (pullbackObjEquiv ξ a T x).1.1
           rw [pullbackObjEquiv_fst, pullbackObjEquiv_fst]
           exact (pullback.fst ξ a).naturality_apply k x
-        · change (pullbackObjEquiv ξ a T' ((pullback ξ a).map k x)).val.2 =
-            F.map k (pullbackObjEquiv ξ a T x).val.2
+        · show (pullbackObjEquiv ξ a T' ((pullback ξ a).map k x)).1.2 =
+            F.map k (pullbackObjEquiv ξ a T x).1.2
           rw [pullbackObjEquiv_snd, pullbackObjEquiv_snd]
           exact (pullback.snd ξ a).naturality_apply k x
-      change componentEquiv T'.unop ((pullback ξ a).map k x) =
+      show componentEquiv T'.unop ((pullback ξ a).map k x) =
         H'.map k (componentEquiv T.unop x)
       apply (relocalizedSectionEquiv T'.unop).injective
       apply Subtype.ext
-      change (toSection T'.unop
-          (pullbackAtEquiv T'.unop ((pullback ξ a).map k x))).val =
-        ⟨k.unop.left ≫ (toSection T.unop t).val.1,
+      show (toSection T'.unop
+          (pullbackAtEquiv T'.unop ((pullback ξ a).map k x))).1 =
+        ⟨k.unop.left ≫ (toSection T.unop t).1.1,
           H.map (Over.homMk k.unop.left rfl :
-            Over.mk (k.unop.left ≫ (toSection T.unop t).val.1) ⟶
-              Over.mk (toSection T.unop t).val.1).op (toSection T.unop t).val.2⟩
+            Over.mk (k.unop.left ≫ (toSection T.unop t).1.1) ⟶
+              Over.mk (toSection T.unop t).1.1).op (toSection T.unop t).1.2⟩
       rw [ht]
       apply Sigma.ext
       · rfl
       apply heq_of_eq
       dsimp only [toSection, t']
       have hm := fiberEquiv_map U z
-        (Over.homMk k.unop rfl : Over.mk (k.unop ≫ t.val.1) ⟶ Over.mk t.val.1)
-        ⟨(classEquiv T.unop).symm t.val.2,
-          classFiberCondition T.unop t.val.1 t.val.2 t.property⟩
+        (Over.homMk k.unop rfl : Over.mk (k.unop ≫ t.1.1) ⟶ Over.mk t.1.1)
+        ⟨(classEquiv T.unop).symm t.1.2,
+          classFiberCondition T.unop t.1.1 t.1.2 t.2⟩
       convert hm using 1
       · rfl
-      · exact congrArg (fiberEquiv U z (Over.mk (k.unop ≫ t.val.1)))
+      · exact congrArg (fiberEquiv U z (Over.mk (k.unop ≫ t.1.1)))
           (Subtype.ext ((classEquiv T'.unop).symm_apply_apply _))
       · rfl
     exact isAlgebraicSpace_of_iso B S hS hIso hH'
@@ -849,7 +849,7 @@ theorem isRepresentableByAlgebraicSpace_of_representable
     let : 𝒲.val.p.IsFibered := hPsetoid.isFiberedInGroupoids.isFibered
     refine ⟨F, hFAlg, ⟨fun U => classEquiv U.unop, ?_⟩⟩
     intro U V q α
-    change classEquiv V.unop
+    show classEquiv V.unop
       (𝒲.val.p.isoClassPresheaf.map q α) =
         F.map q (classEquiv U.unop α)
     simp [F]

@@ -61,12 +61,12 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
 `Set.rangeSplitting`, since it takes each value there exactly once. -/
 theorem strictMono_restrict_rangeSplitting {α : Type*} {β : Type*}
     [LinearOrder α] [PartialOrder β] {f : α → β} (hf : Monotone f) :
-    StrictMono fun x : Set.range (Set.rangeSplitting f) => f x.val := by
-  have hm : Monotone fun x : Set.range (Set.rangeSplitting f) => f x.val := fun _ _ h => hf h
+    StrictMono fun x : Set.range (Set.rangeSplitting f) => f x.1 := by
+  have hm : Monotone fun x : Set.range (Set.rangeSplitting f) => f x.1 := fun _ _ h => hf h
   refine hm.strictMono_of_injective ?_
   intro x y h
-  obtain ⟨p, hp⟩ := x.property
-  obtain ⟨q, hq⟩ := y.property
+  obtain ⟨p, hp⟩ := x.2
+  obtain ⟨q, hq⟩ := y.2
   have hpq : p = q := Subtype.ext (by
     rw [← Set.apply_rangeSplitting f p, ← Set.apply_rangeSplitting f q]
     simpa only [Function.comp_apply, hp, hq] using h)
@@ -86,7 +86,7 @@ theorem eventuallyConst_subobject_of_monotone {U X : C} (hU : IsSeparator U)
   refine Filter.EventuallyConst.of_not_isCofinal_rangeSplitting hf ?_
   intro hcofinal
   exact absurd hcof (not_lt_of_ge ((Cardinal.lift_le.mpr (Order.cof_le hcofinal)).trans
-    (cardinality_le_hom_of_strictMono_subobject hU (fun i => f i.val)
+    (cardinality_le_hom_of_strictMono_subobject hU (fun i => f i.1)
       (strictMono_restrict_rangeSplitting hf))))
 
 /-- **Stacks 0E8N.** A decreasing well-ordered chain of subobjects is eventually constant if
@@ -100,11 +100,11 @@ theorem eventuallyConst_subobject_of_antitone {U X : C} (hU : IsSeparator U)
     atTop.EventuallyConst f := by
   classical
   have : Nonempty α := by by_contra!; simp at hcof
-  change atTop.EventuallyConst (OrderDual.toDual ∘ f)
+  show atTop.EventuallyConst (OrderDual.toDual ∘ f)
   refine Filter.EventuallyConst.of_not_isCofinal_rangeSplitting hf.dual_right ?_
   intro hcofinal
   exact absurd hcof (not_lt_of_ge ((Cardinal.lift_le.mpr (Order.cof_le hcofinal)).trans
-    (cardinality_le_hom_of_strictAnti_subobject hU (fun i => f i.val)
+    (cardinality_le_hom_of_strictAnti_subobject hU (fun i => f i.1)
       (strictMono_restrict_rangeSplitting (f := OrderDual.toDual ∘ f) hf.dual_right))))
 
 end Stacks.Injectives

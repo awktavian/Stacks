@@ -81,9 +81,9 @@ variable (B S hS) {X : AlgebraicSpaces B S hS}
 is free of rank `r` in degree `i`. -/
 def singleDegreeFreePoints
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (i r : ℤ) : Set (points B S hS X.obj) :=
-  {x | ∃ V : SmallEtale B S hS X.obj,
-    x ∈ Set.range (pointsMap B S hS (yoneda.obj V.obj.left) V.obj.hom) ∧
+    (i r : ℤ) : Set (points B S hS X.1) :=
+  {x | ∃ V : SmallEtale B S hS X.1,
+    x ∈ Set.range (pointsMap B S hS (yoneda.obj V.1.left) V.1.hom) ∧
       IsFreeOfRankInDegree
         ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X V)).obj E)
         i r}
@@ -92,16 +92,15 @@ def singleDegreeFreePoints
 theorem isOpen_singleDegreeFreePoints
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     (i r : ℤ) : IsOpen (singleDegreeFreePoints B S hS E i r) := by
-  have : singleDegreeFreePoints B S hS E i r = ⋃ V : {V : SmallEtale B S hS X.obj //
+  have : singleDegreeFreePoints B S hS E i r = ⋃ V : {V : SmallEtale B S hS X.1 //
       IsFreeOfRankInDegree
         ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X V)).obj E)
-        i r}, Set.range (pointsMap B S hS (yoneda.obj V.val.obj.left) V.val.obj.hom) := by
+        i r}, Set.range (pointsMap B S hS (yoneda.obj V.1.1.left) V.1.1.hom) := by
     ext x
-    simp only [singleDegreeFreePoints, Set.mem_ofPred_eq, Set.mem_iUnion]
-    exact ⟨fun ⟨V, hx, hV⟩ => ⟨⟨V, hV⟩, hx⟩, fun ⟨V, hx⟩ => ⟨V.val, hx, V.property⟩⟩
+    simp only [singleDegreeFreePoints, Set.mem_setOf_eq, Set.mem_iUnion]
+    exact ⟨fun ⟨V, hx, hV⟩ => ⟨⟨V, hV⟩, hx⟩, fun ⟨V, hx⟩ => ⟨V.1, hx, V.2⟩⟩
   rw [this]
-  exact isOpen_iUnion fun V => (isOpenMap_pointsMap_of_etale B S hS X.property _ _
-      V.val.property).isOpen_range
+  exact isOpen_iUnion fun V => (isOpenMap_pointsMap_of_etale B S hS X.2 _ _ V.1.2).isOpen_range
 
 end AlgebraicGeometry.Space
 

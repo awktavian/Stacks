@@ -1,7 +1,6 @@
 module
 
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.GroupoidInSpaces.BaseChange
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Composing two base changes of a groupoid in algebraic spaces

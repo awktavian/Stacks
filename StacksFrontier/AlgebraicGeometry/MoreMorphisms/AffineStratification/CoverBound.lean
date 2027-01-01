@@ -91,7 +91,7 @@ variable [TopologicalSpace α]
 the complement of an open set. -/
 private lemma openCoverStrata_isLocallyClosed (U : I → Set α) (hU : ∀ i, IsOpen (U i)) (i : I) :
     IsLocallyClosed (openCoverStrata U i) := by
-  change IsLocallyClosed (U i ∩ (⋃ j ∈ {j | i < j}, U j)ᶜ)
+  show IsLocallyClosed (U i ∩ (⋃ j ∈ {j | i < j}, U j)ᶜ)
   exact (hU i).isLocallyClosed.inter
     (isClosed_compl_iff.mpr (isOpen_biUnion fun j _ => hU j)).isLocallyClosed
 
@@ -125,7 +125,7 @@ private lemma isAffine_reducedInduced_openCoverStrata {X : Scheme.{u}} {I : Type
     IsAffine (reducedInducedScheme (openCoverStrata (fun i => (U i : Set X)) i) hLC) ∧
       IsAffineHom (reducedInducedInclusion (openCoverStrata (fun i => (U i : Set X)) i) hLC) := by
   let B : Set X := ⋃ j ∈ {j | i < j}, (U j : Set X)
-  have hBopen : IsOpen B := isOpen_biUnion fun j _ => (U j).is_open'
+  have hBopen : IsOpen B := isOpen_biUnion fun j _ => (U j).2
   let C : Closeds (U i).toScheme :=
     ⟨(U i).ι.base ⁻¹' Bᶜ, hBopen.isClosed_compl.preimage (U i).ι.continuous⟩
   let K := Scheme.IdealSheafData.vanishingIdeal C
@@ -134,7 +134,7 @@ private lemma isAffine_reducedInduced_openCoverStrata {X : Scheme.{u}} {I : Type
   have : IsAffineHom (U i).ι := isAffineHom_of_isAffine_source (U i).ι
   have hrange : Set.range (K.subschemeι ≫ (U i).ι).base =
       openCoverStrata (fun i => (U i : Set X)) i := by
-    change Set.range ((U i).ι.base ∘ K.subschemeι.base) = _
+    show Set.range ((U i).ι.base ∘ K.subschemeι.base) = _
     rw [Set.range_comp, Scheme.IdealSheafData.range_subschemeι_vanishingIdeal]
     ext x
     refine ⟨?_, fun ⟨hxU, hxB⟩ => ⟨⟨x, hxU⟩, hxB, rfl⟩⟩
@@ -151,8 +151,7 @@ theorem affineStratificationNumber_le_of_isOpenCover (X : Scheme.{u}) [X.IsSepar
   refine Nat.sInf_le ⟨?_⟩
   exact { strata := openCoverStrata (fun i => (U i : Set X))
           isLocallyFiniteStratification :=
-            openCoverStrata_isLocallyFiniteStratification _ (fun i =>
-                (U i).is_open') hU.iSup_set_eq_univ
+            openCoverStrata_isLocallyFiniteStratification _ (fun i => (U i).2) hU.iSup_set_eq_univ
           isAffine := fun i => (isAffine_reducedInduced_openCoverStrata U hUaff i _).1
           isAffineHom := fun i => (isAffine_reducedInduced_openCoverStrata U hUaff i _).2 }
 

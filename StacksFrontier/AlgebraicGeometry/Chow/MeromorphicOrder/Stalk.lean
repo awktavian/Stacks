@@ -28,6 +28,8 @@ of `W`.
 
 * `AlgebraicGeometry.Scheme.Modules.stalkSpecializes_smul` — the specialization map of the
   stalks of `L` is semilinear over the specialization map of the structure sheaf.
+* `AlgebraicGeometry.Scheme.ord_algebraMap_of_isUnit` — the order of vanishing of the image in
+  the function field of a unit of a local ring is zero.
 * `Stacks.Divisors.exists_isUnit_smul_eq` — two stalk bases at the same point differ by a unit.
 * `Stacks.Divisors.isTrivializedNear_of_bijective_smul` — a section by which multiplication is
   bijective on sections over every smaller open trivializes `L` near every point of its domain.
@@ -70,6 +72,25 @@ theorem stalkSpecializes_smul {x y : X} (h : x ⤳ y) (r : X.presheaf.stalk y)
 
 end AlgebraicGeometry.Scheme.Modules
 
+namespace AlgebraicGeometry.Scheme
+
+/-- The order of vanishing of the image in the function field of a unit of the local ring at a
+point of codimension one is zero. This is the stalkwise form of
+`AlgebraicGeometry.Scheme.ord_of_isUnit`. -/
+theorem ord_algebraMap_of_isUnit {X : Scheme.{u}} [IsIntegral X] [IsLocallyNoetherian X]
+    {ξ : X} (hξ : coheight ξ = 1) {u : X.presheaf.stalk ξ} (hu : IsUnit u) :
+    X.ord (algebraMap (X.presheaf.stalk ξ) X.functionField u) ξ = 0 := by
+  have h0 : algebraMap (X.presheaf.stalk ξ) X.functionField u ≠ 0 :=
+    (map_ne_zero_iff _
+      (IsFractionRing.injective (X.presheaf.stalk ξ) X.functionField)).mpr hu.ne_zero
+  rw [Scheme.ord_eq_iff hξ h0]
+  have : Ring.KrullDimLE 1 (X.presheaf.stalk ξ) := krullDimLE_of_coheight_le hξ.le
+  show Ring.ordFrac (X.presheaf.stalk ξ) _ = _
+  rw [Ring.ordFrac_of_isUnit hu]
+  simp
+
+end AlgebraicGeometry.Scheme
+
 namespace Stacks.Divisors
 
 variable {X : Scheme.{u}} (L : X.Modules)
@@ -107,7 +128,7 @@ theorem IsStalkBasis.smul_of_isUnit {x : X} {m : L.presheaf.stalk x} (hm : IsSta
   · obtain ⟨r, hr⟩ := hm.surjective n
     replace hr : r • m = n := hr
     refine ⟨r * w, ?_⟩
-    change (r * w) • u • m = n
+    show (r * w) • u • m = n
     rwa [smul_smul, mul_assoc, hwu, mul_one]
 
 /-! ### Local trivializations -/
@@ -156,7 +177,7 @@ theorem isStalkBasis_germ_of_bijective_smul {W : X.Opens} (e : Γ(L, W))
     obtain ⟨c, hc⟩ := h V hVW |>.surjective g
     replace hc : c • L.presheaf.map (homOfLE hVW).op e = g := hc
     refine ⟨X.presheaf.germ V y hyV c, ?_⟩
-    change X.presheaf.germ V y hyV c • L.presheaf.germ W y hy e = m
+    show X.presheaf.germ V y hyV c • L.presheaf.germ W y hy e = m
     rw [← L.presheaf.germ_res_apply (homOfLE hVW) y hyV e, ← Scheme.Modules.germ_smul L hyV, hc,
       hg]
 

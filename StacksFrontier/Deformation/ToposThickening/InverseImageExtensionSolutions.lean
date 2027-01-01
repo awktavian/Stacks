@@ -69,7 +69,7 @@ module `𝒢` over `g⁻¹𝒪_{𝒞'}` is the restriction of the `𝒪_𝒟`-mo
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-open AlgebraicGeometry (RingedSite RingedToposHom)
+open AlgebraicGeometry (RingedTopos RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (inverseImageCommRingFunctor pushforwardCommRingFunctor
   commRingImageAdjunction)
 open Stacks.Sheaves.ToposPullback (pullbackCommRingSheafCompIso)
@@ -82,7 +82,7 @@ namespace Deformation.ToposThickening.RingedToposExtensionProblem
 
 open Stacks.Sites.SqZeroExtension (AlgebraExtension)
 
-variable {Z : RingedSite.{u, u, u}} {B : RingedSite.{u', v', w'}}
+variable {Z : RingedTopos.{u, u, u}} {B : RingedTopos.{v', u', w'}}
   [Z.J.HasSheafCompose (forget RingCat.{u})]
   [B.J.HasSheafCompose (forget RingCat.{w'})]
   [Z.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -100,7 +100,7 @@ def solutionOfAlgebraExtension (E : AlgebraExtension S Z.O base M.val.presheaf)
     (he : e.hom ≫ base = h.fSharpInverseImage)
     (hsmul : ∀ (U : Z.Cᵒᵖ) (a : E.O.obj.obj U) (n : M.val.obj U),
       a * E.inr U n = E.inr U ((show ((sheafCompose Z.J (forget₂ CommRingCat.{u}
-        RingCat.{u})).obj Z.O).obj.obj U from E.proj.hom.app U a) • n)) :
+        RingCat.{u})).obj Z.O).val.obj U from E.proj.hom.app U a) • n)) :
     (ofTrivialBase h M).CompatibleFirstOrderThickening where
   extension := E.O
   reduction := E.proj
@@ -146,10 +146,10 @@ theorem isomorphic_solutionOfAlgebraExtension_iff
     (he : e.hom ≫ base = h.fSharpInverseImage)
     (hsmul₁ : ∀ (U : Z.Cᵒᵖ) (a : E₁.O.obj.obj U) (n : M.val.obj U),
       a * E₁.inr U n = E₁.inr U ((show ((sheafCompose Z.J (forget₂ CommRingCat.{u}
-        RingCat.{u})).obj Z.O).obj.obj U from E₁.proj.hom.app U a) • n))
+        RingCat.{u})).obj Z.O).val.obj U from E₁.proj.hom.app U a) • n))
     (hsmul₂ : ∀ (U : Z.Cᵒᵖ) (a : E₂.O.obj.obj U) (n : M.val.obj U),
       a * E₂.inr U n = E₂.inr U ((show ((sheafCompose Z.J (forget₂ CommRingCat.{u}
-        RingCat.{u})).obj Z.O).obj.obj U from E₂.proj.hom.app U a) • n)) :
+        RingCat.{u})).obj Z.O).val.obj U from E₂.proj.hom.app U a) • n)) :
     CompatibleFirstOrderThickening.Isomorphic (solutionOfAlgebraExtension E₁ e he hsmul₁)
         (solutionOfAlgebraExtension E₂ e he hsmul₂) ↔
       AlgebraExtension.Isomorphic E₁ E₂ := by
@@ -167,7 +167,7 @@ theorem isomorphic_solutionOfAlgebraExtension_iff
 
 /-- The thickened ringed topos `(Sh(𝒞), 𝒪')` of a solution of the problem of Stacks 0GQ5. -/
 abbrev CompatibleFirstOrderThickening.thickened {S : RingedToposExtensionProblem Z B}
-    (P : S.CompatibleFirstOrderThickening) : RingedSite.{u, u, u} :=
+    (P : S.CompatibleFirstOrderThickening) : RingedTopos.{u, u, u} :=
   { C := Z.C, J := Z.J, O := P.extension }
 
 /-- **The structure morphism `(Sh(𝒞), 𝒪') ⟶ (Sh(ℬ), 𝒪_ℬ)` of a square-zero extension `𝒪'` of
@@ -190,7 +190,7 @@ end Deformation.ToposThickening.RingedToposExtensionProblem
 
 namespace Deformation.ToposThickening.InverseImageExtension
 
-variable {Y X : RingedSite.{u, u, u}} {B : RingedSite.{u', v', w'}}
+variable {Y X : RingedTopos.{u, u, u}} {B : RingedTopos.{v', u', w'}}
   [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget RingCat.{u})]
   [B.J.HasSheafCompose (forget RingCat.{w'})]
@@ -201,7 +201,7 @@ variable {Y X : RingedSite.{u, u, u}} {B : RingedSite.{u', v', w'}}
 /-! ### The ringed topos `(Sh(𝒟), g⁻¹𝒪_𝒞)` -/
 
 /-- The ringed topos `(Sh(𝒟), g⁻¹𝒪_𝒞)`, on which `𝒪'₁` and `𝒪'₂` are square-zero extensions. -/
-abbrev inverseImageRingedTopos (g : RingedToposHom Y X) : RingedSite.{u, u, u} :=
+abbrev inverseImageRingedTopos (g : RingedToposHom Y X) : RingedTopos.{u, u, u} :=
   { C := Y.C, J := Y.J, O := (invImage g).obj X.O }
 
 /-- The morphism of ringed topoi `(Sh(𝒟), g⁻¹𝒪_𝒞) ⟶ (Sh(𝒞), 𝒪_𝒞)` inducing `g` on the topoi,
@@ -375,15 +375,15 @@ theorem existsUnique_invKernelIncl (U : Y.Cᵒᵖ) (x : ((invImage g).obj Q.exte
 noncomputable def invIdealPreimage (U : Y.Cᵒᵖ)
     (s : Stacks.Sites.Conormal.kernelIdeal ((invImage g).map Q.reduction).hom U) :
     (invIdeal g (F := F)).val.obj U :=
-  (existsUnique_invKernelIncl Q g U s.val s.property).exists.choose
+  (existsUnique_invKernelIncl Q g U s.1 s.2).exists.choose
 
 /-- The image of `invIdealPreimage Q g U s` under `invKernelIncl Q g : g⁻¹ℱ ⟶ g⁻¹𝒪_{𝒞'}` is
 `s`. -/
 theorem invKernelIncl_invIdealPreimage (U : Y.Cᵒᵖ)
     (s : Stacks.Sites.Conormal.kernelIdeal ((invImage g).map Q.reduction).hom U) :
     (show ((invImage g).obj Q.extension).obj.obj U from
-      (invKernelIncl Q g).val.app U (invIdealPreimage Q g U s)) = s.val :=
-  (existsUnique_invKernelIncl Q g U s.val s.property).exists.choose_spec
+      (invKernelIncl Q g).val.app U (invIdealPreimage Q g U s)) = s.1 :=
+  (existsUnique_invKernelIncl Q g U s.1 s.2).exists.choose_spec
 
 /-- A local section of `g⁻¹ℱ` whose image in `g⁻¹𝒪_{𝒞'}` is `s` equals
 `invIdealPreimage Q g U s`. -/
@@ -391,10 +391,9 @@ theorem invIdealPreimage_eq (U : Y.Cᵒᵖ)
     (s : Stacks.Sites.Conormal.kernelIdeal ((invImage g).map Q.reduction).hom U)
     (a : (invIdeal g (F := F)).val.obj U)
     (ha : (show ((invImage g).obj Q.extension).obj.obj U from
-      (invKernelIncl Q g).val.app U a) = s.val) :
+      (invKernelIncl Q g).val.app U a) = s.1) :
     invIdealPreimage Q g U s = a :=
-  (existsUnique_invKernelIncl Q g U s.val s.property).unique (invKernelIncl_invIdealPreimage Q
-      g U s) ha
+  (existsUnique_invKernelIncl Q g U s.1 s.2).unique (invKernelIncl_invIdealPreimage Q g U s) ha
 
 section Prescribed
 
@@ -453,8 +452,8 @@ omit [HasWeakSheafify Y.J AddCommGrpCat] [Y.J.WEqualsLocallyBijective AddCommGrp
 /-- The section of `g⁻¹ℱ` commutes with the restriction maps. -/
 theorem invIdealPreimage_map {U V : Y.Cᵒᵖ} (i : U ⟶ V)
     (s : Stacks.Sites.Conormal.kernelIdeal ((invImage g).map Q.reduction).hom U) :
-    invIdealPreimage Q g V ⟨(((invImage g).obj Q.extension).obj.map i).hom s.val,
-        Stacks.Sites.Conormal.map_kernel _ i s.property⟩ =
+    invIdealPreimage Q g V ⟨(((invImage g).obj Q.extension).obj.map i).hom s.1,
+        Stacks.Sites.Conormal.map_kernel _ i s.2⟩ =
       (invIdeal g (F := F)).val.map i (invIdealPreimage Q g U s) := by
   refine invIdealPreimage_eq Q g V _ _ ?_
   refine (PresheafOfModules.naturality_apply (invKernelIncl Q g).val i _).trans ?_
@@ -487,7 +486,7 @@ noncomputable def prescribedRestriction
 
 /-- **The square-zero ideal `𝒢` of a solution, as the kernel of its reduction**, in the form the
 fibre product of Stacks 0GQ2 consumes. -/
-def kernelFibreInrData {Z : RingedSite.{u, u, u}} [Z.J.HasSheafCompose (forget RingCat.{u})]
+def kernelFibreInrData {Z : RingedTopos.{u, u, u}} [Z.J.HasSheafCompose (forget RingCat.{u})]
     [Z.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
     {S : RingedToposExtensionProblem Z B} (P : S.CompatibleFirstOrderThickening) :
     Stacks.Sites.SqZeroPullback.FibreInrData P.reduction S.G.val.presheaf where
@@ -535,7 +534,7 @@ noncomputable def Data.ofSolutions (QC : (ofTrivialBase f F).CompatibleFirstOrde
   smul_inr U b a n hb := by
     have h1 := (QD.kernelInclusion.val.app U).hom.map_smul b (show G.val.obj U from n)
     exact h1.symm.trans (congrArg (fun r => (QD.kernelInclusion.val.app U).hom
-      ((show ((sheafCompose Y.J (forget₂ CommRingCat.{u} RingCat.{u})).obj Y.O).obj.obj U
+      ((show ((sheafCompose Y.J (forget₂ CommRingCat.{u} RingCat.{u})).obj Y.O).val.obj U
         from r) • (show G.val.obj U from n))) hb)
   fromBaseBack := (baseIso f g).hom ≫ QD.baseMap
   base_comm := by
@@ -569,7 +568,7 @@ theorem baseIso_inv_comp_invImage_map (f : RingedToposHom X B) (g : RingedToposH
     (baseIso f g).inv ≫ (invImage g).map f.fSharpInverseImage =
       (f.comp (toInverseImage g)).fSharpInverseImage := by
   rw [comp_fSharpInverseImage_eq, toInverseImage_fSharpInverseImage]
-  change _ = (baseIso f g).inv ≫ (invImage g).map f.fSharpInverseImage ≫ 𝟙 ((invImage g).obj X.O)
+  show _ = (baseIso f g).inv ≫ (invImage g).map f.fSharpInverseImage ≫ 𝟙 ((invImage g).obj X.O)
   rw [Category.comp_id]
 
 variable [HasWeakSheafify Y.J CommRingCat.{u}] [Y.J.WEqualsLocallyBijective CommRingCat.{u}]
@@ -614,7 +613,7 @@ noncomputable def pullbackSolution : (inverseImageProblem f g G).CompatibleFirst
         (Stacks.Sites.SqZeroPullback.fibreVal QD.reduction g.fSharpInverseImage U z).1
           (show G.val.obj U from n)).symm.trans
         (congrArg (fun r => (QD.kernelInclusion.val.app U).hom
-          ((show ((sheafCompose Y.J (forget₂ CommRingCat.{u} RingCat.{u})).obj Y.O).obj.obj U
+          ((show ((sheafCompose Y.J (forget₂ CommRingCat.{u} RingCat.{u})).obj Y.O).val.obj U
             from r) • (show G.val.obj U from n)))
           (Stacks.Sites.SqZeroPullback.fibreVal_mem QD.reduction g.fSharpInverseImage U z)))
 
@@ -664,7 +663,7 @@ theorem structureHom_comp_inducingHom_eq_iff
     have h2 : (QC.structureHom.comp (inducingHom g QC QD ψ)).fSharpInverseImage =
         QD.structureHom.fSharpInverseImage :=
       hinv.trans (((Iso.inv_comp_eq _).2 h).trans hD.symm)
-    change RingedToposHom.mk _ _ = RingedToposHom.mk _ _
+    show RingedToposHom.mk _ _ = RingedToposHom.mk _ _
     congr 1
     exact ((commRingImageAdjunction (f.comp g).toToposHom).homEquiv _ _).symm.injective h2
 

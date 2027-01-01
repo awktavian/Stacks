@@ -289,11 +289,11 @@ theorem exists_finiteAffineCover_of_isProper {A : Type u} [CommRing A] {X : Sche
   let V := C.openCover.finiteSubcover
   let T : X.AffineOpenCover.{u, u} :=
     { I₀ := V.I₀
-      X i := C.X (C.openCover.idx i.val)
-      f i := C.f (C.openCover.idx i.val)
+      X i := C.X (C.openCover.idx i.1)
+      f i := C.f (C.openCover.idx i.1)
       idx := V.idx
       covers := V.covers
-      map_prop i := C.map_prop (C.openCover.idx i.val) }
+      map_prop i := C.map_prop (C.openCover.idx i.1) }
   have hUaff : ∀ i, IsAffineOpen ((T.f i).opensRange) := fun i => isAffineOpen_opensRange (T.f i)
   exact ⟨T.I₀, inferInstance, linearOrderOfSTO WellOrderingRel, fun i => (T.f i).opensRange,
     T.openCover.iSup_opensRange.symm, hUaff,

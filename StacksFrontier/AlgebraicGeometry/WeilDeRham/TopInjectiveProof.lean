@@ -47,8 +47,9 @@ open scoped Stacks.StandardDerivedModel
 
 universe u
 
-attribute [local implicit_reducible] structureSheafRing
-  AlgebraicGeometry.SheafOfModules.baseRingedSpace Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] TopCat.Sheaf CategoryTheory.sheafCompose structureSheafRing
+  AlgebraicGeometry.SheafedSpace.sheaf AlgebraicGeometry.SheafOfModules.baseRingedSpace
+  Stacks.SheafOfModules.Tensor.ringSheaf
 
 namespace Stacks.WeilDeRham
 
@@ -203,7 +204,7 @@ theorem classTransport_eq_eqToHom {X S : Scheme.{u}} (π : X ⟶ S) {k k' : ℤ}
 
 section TopInjective
 
-variable {A : Type u} [CommRing A] {X : Scheme.{u}} (f : X ⟶ Spec (.of A))
+variable {A : Type u} [CommRing A] {X : Scheme.{u}} (f : X ⟶ Spec (.of A)) [IsProper f]
   (e : ℕ) [SmoothOfRelativeDimension (e + 1) f]
   (σ : Spec (.of A) ⟶ X) [IsClosedImmersion σ] [LocallyOfFinitePresentation σ]
   [Smooth (σ ≫ f)] [FormallyUnramified (σ ≫ f)]

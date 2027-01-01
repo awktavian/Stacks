@@ -136,7 +136,7 @@ statement once 08MQ is available.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedSite RingedToposHom)
+open AlgebraicGeometry (RingedTopos RingedToposHom)
 open Stacks.Sheaves.RingedToposModules.RingedToposHom (pullbackModules)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor)
 
@@ -184,8 +184,8 @@ def homAddEquivOfIso {C : Type u} [Category.{v} C] [Preadditive C] {T A B : C} (
     rw [Category.assoc, κ.inv_hom_id, Category.comp_id]
   map_add' φ ψ := Preadditive.add_comp _ _ _ φ ψ κ.hom
 
-variable {X : RingedSite.{u, v, w}} {X' : RingedSite.{u', v', w}}
-  {S : RingedSite.{uS, vS, wS}} {S' : RingedSite.{uS', vS', wS'}}
+variable {X : RingedTopos.{v, u, w}} {X' : RingedTopos.{v', u', w}}
+  {S : RingedTopos.{vS, uS, wS}} {S' : RingedTopos.{vS', uS', wS'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [X'.J.HasSheafCompose (forget RingCat.{w})]
   [S.J.HasSheafCompose (forget RingCat.{wS})] [S'.J.HasSheafCompose (forget RingCat.{wS'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -209,8 +209,7 @@ identification `i^*ℱ' ≅ ℱ`. This is the data whose existence is
 structure FlatLift (i : RingedToposHom X X') (f' : RingedToposHom X' S')
     (hi : FirstOrderThickening i)
     (F : SheafOfModules.{w}
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-        ((pushforwardCommRingFunctor i.toToposHom).obj X.O))) where
+      (Stacks.SheafOfModules.Tensor.ringSheaf ((pushforwardCommRingFunctor i.toToposHom).obj X.O))) where
   /-- The lifted module, an `O'`-module. -/
   module' : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X'.O)
   /-- The map to `i_*ℱ` identifying `i^*ℱ'` with `ℱ`. -/
@@ -238,8 +237,7 @@ lifts is nonempty. -/
 theorem hasFlatLift_iff_nonempty_flatLift (i : RingedToposHom X X')
     (f' : RingedToposHom X' S') (hi : FirstOrderThickening i)
     (F : SheafOfModules.{w}
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-        ((pushforwardCommRingFunctor i.toToposHom).obj X.O))) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf ((pushforwardCommRingFunctor i.toToposHom).obj X.O))) :
     HasFlatLift i f' hi F ↔ Nonempty (FlatLift i f' hi F) := by
   constructor
   · rintro ⟨M, q, hq, hflat, hse⟩
@@ -260,8 +258,7 @@ def FlatLift.IsIsomorphic {i : RingedToposHom X X'} {f' : RingedToposHom X' S'}
 def flatLiftSetoid (i : RingedToposHom X X') (f' : RingedToposHom X' S')
     (hi : FirstOrderThickening i)
     (F : SheafOfModules.{w}
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-        ((pushforwardCommRingFunctor i.toToposHom).obj X.O))) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf ((pushforwardCommRingFunctor i.toToposHom).obj X.O))) :
     Setoid (FlatLift i f' hi F) where
   r := FlatLift.IsIsomorphic
   iseqv :=
@@ -274,8 +271,7 @@ def flatLiftSetoid (i : RingedToposHom X X') (f' : RingedToposHom X' S')
 abbrev FlatLiftClass (i : RingedToposHom X X') (f' : RingedToposHom X' S')
     (hi : FirstOrderThickening i)
     (F : SheafOfModules.{w}
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-        ((pushforwardCommRingFunctor i.toToposHom).obj X.O))) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf ((pushforwardCommRingFunctor i.toToposHom).obj X.O))) :
     Type _ :=
   Quotient (flatLiftSetoid i f' hi F)
 
@@ -367,8 +363,7 @@ variable [HasWeakSheafify X.J AddCommGrpCat.{w}]
 annihilated by itself, hence comes from the `O_ℬ`-module `t^*J`, and that module is pulled back
 along `f`. -/
 noncomputable def basePullbackIdeal (t : RingedToposHom S S') (f : RingedToposHom X S)
-    (ht : FirstOrderThickening t) :
-    SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O) :=
+    (ht : FirstOrderThickening t) : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O) :=
   (f.toRingedToposModulesHom.pullbackModules).obj
     ((t.toRingedToposModulesHom.pullbackModules).obj ht.idealOfThickening.I)
 

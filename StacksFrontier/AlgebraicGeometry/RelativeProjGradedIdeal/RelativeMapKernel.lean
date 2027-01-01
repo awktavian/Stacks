@@ -59,7 +59,7 @@ def gradedLiftOfSurjective (f : 𝒜 →+*ᵍ ℬ) (g : 𝒜 →+*ᵍ 𝒞)
     rw [← hax]
     have h := RingHom.liftOfRightInverse_comp_apply f.toRingHom _
       (Function.rightInverse_surjInv hfs) ⟨g.toRingHom, hker⟩ (a : A)
-    exact h ▸ g.map_mem a.property
+    exact h ▸ g.map_mem a.2
 
 omit [AddSubgroupClass ρ C] [GradedRing 𝒜] [GradedRing ℬ] [GradedRing 𝒞] in
 /-- The lift `gradedLiftOfSurjective f g` composed with `f` is `g`. -/
@@ -115,26 +115,24 @@ the base: on each chart it is the absolute morphism of a surjection of graded ri
 theorem isClosedImmersion_relativeMapHom_of_surjective :
     IsClosedImmersion (Tag07ZGMorphism.relativeMapHom ψ) :=
   Tag07ZGMorphism.of_forall_chart ψ (P := @IsClosedImmersion) fun V =>
-    RelativeProjChain.isClosedImmersion_mapHom_of_eventually_surjective (A.grading V.val)
-      (B.grading V.val) (ψ.sectionHom V.val)
-      (Filter.Eventually.of_forall fun d =>
-          ProjBundleSurjection.surjective_gradedAddHom hψ V.property d)
+    RelativeProjChain.isClosedImmersion_mapHom_of_eventually_surjective (A.grading V.1)
+      (B.grading V.1) (ψ.sectionHom V.1)
+      (Filter.Eventually.of_forall fun d => ProjBundleSurjection.surjective_gradedAddHom hψ V.2 d)
 
 include hψ in
 /-- The absolute morphism of a surjection on a chart has the ideal sheaf of `Proj.map`. -/
 theorem ker_mapHom_eq_ker_projMap (U : AffineOpen S) :
-    (ProjTwistChain.mapHom (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val)).ker =
-      (AlgebraicGeometry.Proj.map (ψ.sectionHom U.val)
-        (ProjBundleSurjection.irrelevant_le_map_sectionHom hψ U.property)).ker := by
-  rw [← ProjBundleSurjection.chartMap_eq_map hψ U.val U.property, ProjBundleSurjection.chartMap,
+    (ProjTwistChain.mapHom (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)).ker =
+      (AlgebraicGeometry.Proj.map (ψ.sectionHom U.1)
+        (ProjBundleSurjection.irrelevant_le_map_sectionHom hψ U.2)).ker := by
+  rw [← ProjBundleSurjection.chartMap_eq_map hψ U.1 U.2, ProjBundleSurjection.chartMap,
     mapHomOfTop, Scheme.Hom.ker_comp_of_isIso, Scheme.Hom.ker_comp_of_isIso]
 
 /-- The base change of `r_ψ` to a chart of `Proj_S(𝒜)` has the ideal sheaf of the absolute
 morphism there. -/
 theorem ker_pullback_snd_chart_relativeMapHom (U : AffineOpen S) :
-    (pullback.snd (Tag07ZGMorphism.relativeMapHom ψ)
-        ((relativeProj A).chart U.val U.property)).ker =
-      (ProjTwistChain.mapHom (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val)).ker := by
+    (pullback.snd (Tag07ZGMorphism.relativeMapHom ψ) ((relativeProj A).chart U.1 U.2)).ker =
+      (ProjTwistChain.mapHom (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)).ker := by
   rw [← (Tag07ZGMorphism.isPullback_chart_relativeMapHom ψ U).isoPullback_hom_snd,
     Scheme.Hom.ker_comp_of_isIso]
 
@@ -145,7 +143,7 @@ theorem ker_sectionHom_quotMkKernel (U : S.Opens) :
       RingHom.ker (ψ.sectionHom U).toRingHom := by
   ext w
   rw [RingHom.mem_ker, RingHom.mem_ker]
-  change (quotMkKernel ψ).sectionHom U w = 0 ↔ ψ.sectionHom U w = 0
+  show (quotMkKernel ψ).sectionHom U w = 0 ↔ ψ.sectionHom U w = 0
   rw [sectionHom_eq_zero_iff, sectionHom_eq_zero_iff]
   exact forall_congr' fun n => quotMkKernel_app_eq_zero_iff ψ n U (w n)
 
@@ -158,26 +156,25 @@ theorem ker_relativeMapHom_eq_ker_kernelAmbientHom :
   have := isClosedImmersion_relativeMapHom_of_surjective ψ hψ
   have hq := surjectiveOnAffineSections_quotMkKernel ψ
   have hchart : ∀ U : AffineOpen S,
-      (pullback.snd (Tag07ZGMorphism.relativeMapHom ψ)
-          ((relativeProj A).chart U.val U.property)).ker =
-        (ProjBundleSurjection.chartMap hq U.val U.property).ker := by
+      (pullback.snd (Tag07ZGMorphism.relativeMapHom ψ) ((relativeProj A).chart U.1 U.2)).ker =
+        (ProjBundleSurjection.chartMap hq U.1 U.2).ker := by
     intro U
-    have h1 : (AlgebraicGeometry.Proj.map (ψ.sectionHom U.val)
-          (ProjBundleSurjection.irrelevant_le_map_sectionHom hψ U.property)).ker ≤
-        (AlgebraicGeometry.Proj.map ((quotMkKernel ψ).sectionHom U.val)
-          (ProjBundleSurjection.irrelevant_le_map_sectionHom hq U.property)).ker :=
-      ker_projMap_le_of_ker_le (ψ.sectionHom U.val) ((quotMkKernel ψ).sectionHom U.val)
-        (ProjBundleSurjection.surjective_gradedAddHom hψ U.property)
-        (ProjBundleSurjection.surjective_sectionHom hψ U.property)
-        (ker_sectionHom_quotMkKernel ψ U.val).ge _ _
-    have h2 : (AlgebraicGeometry.Proj.map ((quotMkKernel ψ).sectionHom U.val)
-          (ProjBundleSurjection.irrelevant_le_map_sectionHom hq U.property)).ker ≤
-        (AlgebraicGeometry.Proj.map (ψ.sectionHom U.val)
-          (ProjBundleSurjection.irrelevant_le_map_sectionHom hψ U.property)).ker :=
-      ker_projMap_le_of_ker_le ((quotMkKernel ψ).sectionHom U.val) (ψ.sectionHom U.val)
-        (ProjBundleSurjection.surjective_gradedAddHom hq U.property)
-        (ProjBundleSurjection.surjective_sectionHom hq U.property)
-        (ker_sectionHom_quotMkKernel ψ U.val).le _ _
+    have h1 : (AlgebraicGeometry.Proj.map (ψ.sectionHom U.1)
+          (ProjBundleSurjection.irrelevant_le_map_sectionHom hψ U.2)).ker ≤
+        (AlgebraicGeometry.Proj.map ((quotMkKernel ψ).sectionHom U.1)
+          (ProjBundleSurjection.irrelevant_le_map_sectionHom hq U.2)).ker :=
+      ker_projMap_le_of_ker_le (ψ.sectionHom U.1) ((quotMkKernel ψ).sectionHom U.1)
+        (ProjBundleSurjection.surjective_gradedAddHom hψ U.2)
+        (ProjBundleSurjection.surjective_sectionHom hψ U.2)
+        (ker_sectionHom_quotMkKernel ψ U.1).ge _ _
+    have h2 : (AlgebraicGeometry.Proj.map ((quotMkKernel ψ).sectionHom U.1)
+          (ProjBundleSurjection.irrelevant_le_map_sectionHom hq U.2)).ker ≤
+        (AlgebraicGeometry.Proj.map (ψ.sectionHom U.1)
+          (ProjBundleSurjection.irrelevant_le_map_sectionHom hψ U.2)).ker :=
+      ker_projMap_le_of_ker_le ((quotMkKernel ψ).sectionHom U.1) (ψ.sectionHom U.1)
+        (ProjBundleSurjection.surjective_gradedAddHom hq U.2)
+        (ProjBundleSurjection.surjective_sectionHom hq U.2)
+        (ker_sectionHom_quotMkKernel ψ U.1).le _ _
     rw [ker_pullback_snd_chart_relativeMapHom, ker_mapHom_eq_ker_projMap ψ hψ,
       ProjBundleSurjection.chartMap_eq_map hq]
     exact le_antisymm h1 h2
@@ -199,7 +196,7 @@ theorem ker_relativeMapHom_eq_ker_projQuotientHom [QuasiCompact (relativeProj A)
     intro U
     ext w
     rw [RingHom.mem_ker, RingHom.mem_ker]
-    change (quotHom A ℐ).sectionHom U w = 0 ↔ ψ.sectionHom U w = 0
+    show (quotHom A ℐ).sectionHom U w = 0 ↔ ψ.sectionHom U w = 0
     rw [sectionHom_eq_zero_iff, sectionHom_eq_zero_iff]
     exact forall_congr' fun n => (quotProj_app_eq_zero_iff A ℐ n U (w n)).trans (hℐ n U (w n))
   refine ker_eq_ker_projQuotientHom_of_ker_chart A (Tag07ZGMorphism.relativeMapHom ψ) ℐ

@@ -159,7 +159,7 @@ theorem natCast_le_cohomologicalDimension_of_zeroLocus_inter_subset (I J : Ideal
     rw [← Order.krullDim_eq_of_orderIso J.primeSpectrumQuotientOrderIsoZeroLocus]
     exact hn.symm.le
   obtain ⟨l, hl⟩ := Order.le_krullDim_iff.mp hdimJ
-  have hhead : J ≤ l.head.val.asIdeal := (mem_zeroLocus _ _).mp l.head.property
+  have hhead : J ≤ l.head.1.asIdeal := (mem_zeroLocus _ _).mp l.head.2
   obtain ⟨q, hqmin, hqle⟩ := Ideal.exists_minimalPrimes_le hhead
   have : q.IsPrime := hqmin.1.1
   let Q : PrimeSpectrum A := ⟨q, hqmin.1.1⟩
@@ -187,7 +187,7 @@ theorem natCast_le_cohomologicalDimension_of_zeroLocus_inter_subset (I J : Ideal
 /-- If the complement of `Z` is not connected, then `Z` is nonempty. -/
 private theorem nonempty_of_not_isConnected_compl {R : Type*} [CommRing R] [IsLocalRing R]
     {Z : Set (PrimeSpectrum R)} (h : ¬ IsConnected Zᶜ) : Z.Nonempty := by
-  rw [← Set.ne_empty_iff_nonempty]
+  rw [Set.nonempty_iff_ne_empty]
   rintro rfl
   rw [Set.compl_empty, ← zeroLocus_bot] at h
   exact h (isConnected_zeroLocus ⊥ bot_ne_top)
@@ -296,9 +296,9 @@ theorem isConnected_zeroLocus_diff_closedPoint_of_cohomologicalDimension_lt
           p.asIdeal.map (algebraMap A (Localization.AtPrime q.asIdeal)))) := by
     intro p q hp _ _ hmq
     have hq : q = closedPoint A :=
-      PrimeSpectrum.ext (le_antisymm (le_maximalIdeal q.isPrime.ne_top) hmq)
+      PrimeSpectrum.ext (le_antisymm (le_maximalIdeal q.2.ne_top) hmq)
     rw [ringKrullDim_localization_quotient_map_of_eq_closedPoint hq]
-    obtain ⟨n, hn⟩ := exists_ringKrullDim_quotient_eq_natCast p.asIdeal p.isPrime.ne_top
+    obtain ⟨n, hn⟩ := exists_ringKrullDim_quotient_eq_natCast p.asIdeal p.2.ne_top
     have hdn := minDimIrreducibleComponent_le hp n hn
     rw [hn, krullDimToEInt_natCast]
     exact WithBotTop.coe_lt_coe.mpr (by omega)
@@ -387,7 +387,7 @@ theorem exists_mem_ringKrullDim_quotient_sup_span_singleton_le (K J : Ideal A) (
         rw [← WithBot.coe_one, ← WithBot.coe_add, top_add]
       rw [h1] at hdrop
       have h2 : (⊤ : ℕ∞) ≤ ((e + 1 : ℕ) : ℕ∞) := WithBot.coe_le_coe.mp hdrop
-      exact absurd h2 (not_le.mpr (ENat.natCast_lt_top _))
+      exact absurd h2 (not_le.mpr (ENat.coe_lt_top _))
     | coe b =>
       have : b + 1 ≤ e + 1 := by exact_mod_cast hdrop
       exact_mod_cast (by omega : b ≤ e)
@@ -408,7 +408,7 @@ theorem exists_fin_mem_zeroLocus_sup_span_subset_closedPoint (K : Ideal A) :
     by_contra hqm
     have hqJ : J ≤ q.asIdeal := (mem_zeroLocus _ _).mp hq
     have hmJ : closedPoint A ∈ zeroLocus (J : Set A) :=
-      closedPoint_mem_zeroLocus fun h => q.isPrime.ne_top (top_le_iff.mp (h ▸ hqJ))
+      closedPoint_mem_zeroLocus fun h => q.2.ne_top (top_le_iff.mp (h ▸ hqJ))
     have hlt : (⟨q, hq⟩ : zeroLocus (J : Set A)) < ⟨closedPoint A, hmJ⟩ :=
       lt_of_le_of_ne (show q ≤ closedPoint A from le_top)
         (fun h => hqm (Set.mem_singleton_iff.mpr (congrArg Subtype.val h)))
@@ -426,8 +426,8 @@ theorem exists_fin_mem_zeroLocus_sup_span_subset_closedPoint (K : Ideal A) :
         intro p hp hKp
         refine hK ⟨p, hp.1.1⟩ hp.1.2 (fun hpm => ?_) hKp
         have hpm' : p = maximalIdeal A := congrArg PrimeSpectrum.asIdeal hpm
-        have hqle : q.asIdeal ≤ p := hpm' ▸ le_maximalIdeal q.isPrime.ne_top
-        have hpq : p ≤ q.asIdeal := hp.2 ⟨q.isPrime, (mem_zeroLocus _ _).mp hqJ⟩ hqle
+        have hqle : q.asIdeal ≤ p := hpm' ▸ le_maximalIdeal q.2.ne_top
+        have hpq : p ≤ q.asIdeal := hp.2 ⟨q.2, (mem_zeroLocus _ _).mp hqJ⟩ hqle
         exact hqm (Set.mem_singleton_iff.mpr
           (PrimeSpectrum.ext ((le_antisymm hqle hpq).trans hpm')))
       obtain ⟨x, hxK, hx⟩ := exists_mem_ringKrullDim_quotient_sup_span_singleton_le K J e
@@ -457,7 +457,7 @@ theorem isConnected_zeroLocus_diff_of_krullDimToEInt_lt
   set c := minDimDisconnectingClosed (PrimeSpectrum A)
   set d := minDimIrreducibleComponent (PrimeSpectrum A)
   rcases Set.eq_empty_or_nonempty Z with rfl | hZne
-  · rw [Set.sdiff_empty] at hnc
+  · rw [Set.diff_empty] at hnc
     exact hnc (isConnected_zeroLocus I hI)
   have hmZ : closedPoint A ∈ Z := closedPoint_mem_of_isClosed hZ hZne
   set J := vanishingIdeal Z with hJdef
@@ -481,7 +481,7 @@ theorem isConnected_zeroLocus_diff_of_krullDimToEInt_lt
       exact ⟨hxZ, hx.2⟩
     rcases Set.eq_empty_or_nonempty (Y \ Z) with hempty | hYZne
     · refine ⟨maximalIdeal A, le_rfl, fun q _ hqm hmq => hqm
-        (PrimeSpectrum.ext (le_antisymm (le_maximalIdeal q.isPrime.ne_top) hmq)), ?_⟩
+        (PrimeSpectrum.ext (le_antisymm (le_maximalIdeal q.2.ne_top) hmq)), ?_⟩
       intro F _ hF hconn
       obtain ⟨x, hx⟩ := hconn.nonempty
       have := hsub F hF hx
@@ -499,7 +499,7 @@ theorem isConnected_zeroLocus_diff_of_krullDimToEInt_lt
         intro w hw ⟨x, hx⟩
         have hlc : IsLocallyClosed (Subtype.val ⁻¹' ((Y \ Z) ∩ w) : Set U) := by
           refine IsLocallyClosed.preimage ?_ continuous_subtype_val
-          rw [Set.sdiff_eq]
+          rw [Set.diff_eq]
           exact ((isClosed_zeroLocus _).isLocallyClosed.inter
             hZ.isOpen_compl.isLocallyClosed).inter hw.isLocallyClosed
         have hxU : x ∈ U := fun hxm => hx.1.2 (Set.mem_singleton_iff.mp hxm ▸ hmZ)
@@ -515,11 +515,10 @@ theorem isConnected_zeroLocus_diff_of_krullDimToEInt_lt
         exact congrArg Subtype.val (Set.mem_singleton_iff.mp this)
       obtain ⟨w₁, hw₁, hw₁cl⟩ := hclosedPt u hu ⟨a, hau⟩
       obtain ⟨w₂, hw₂, hw₂cl⟩ := hclosedPt v hv ⟨b, hbv⟩
-      refine ⟨w₁.asIdeal ⊓ w₂.asIdeal,
-          inf_le_left.trans (le_maximalIdeal w₁.isPrime.ne_top), ?_, ?_⟩
+      refine ⟨w₁.asIdeal ⊓ w₂.asIdeal, inf_le_left.trans (le_maximalIdeal w₁.2.ne_top), ?_, ?_⟩
       · intro q hJq hqm hKq
         have hqZ : q ∈ Z := hZJ ▸ (mem_zeroLocus _ _).mpr hJq
-        rcases (Ideal.IsPrime.inf_le q.isPrime).mp hKq with h | h
+        rcases (Ideal.IsPrime.inf_le q.2).mp hKq with h | h
         · exact hw₁.1.2 (hw₁cl q h hqm ▸ hqZ)
         · exact hw₂.1.2 (hw₂cl q h hqm ▸ hqZ)
       · intro F hFK hF hconn
@@ -578,7 +577,7 @@ theorem isConnected_setOf_not_isMaximal_quotient_iff (I : Ideal A) :
       (Ideal.comap_isMaximal_of_surjective _ Ideal.Quotient.mk_surjective))
   have hmax : ∀ p : PrimeSpectrum (A ⧸ I), p.asIdeal.IsMaximal ↔ φ p = closedPoint A := by
     refine fun p => ⟨hfwd p, fun hp => ?_⟩
-    obtain ⟨M, hM, -⟩ := Ideal.exists_le_maximal p.asIdeal p.isPrime.ne_top
+    obtain ⟨M, hM, -⟩ := Ideal.exists_le_maximal p.asIdeal p.2.ne_top
     rw [comap_injective_of_surjective _ Ideal.Quotient.mk_surjective
       (hp.trans (hfwd ⟨M, hM.isPrime⟩ hM).symm)]
     exact hM

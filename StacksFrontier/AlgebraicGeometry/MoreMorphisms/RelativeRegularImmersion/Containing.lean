@@ -379,8 +379,8 @@ private theorem flat_quotient_appLE_basicOpen_of_flat_away (f : X ⟶ S) {W : S.
     ((Ideal.Quotient.mk (Ideal.span (Set.range fun k =>
         X.presheaf.map (homOfLE (X.basicOpen_le g)).op (c k)))).comp
       (f.appLE W (X.basicOpen g) ((X.basicOpen_le g).trans hUW)).hom).Flat := by
-  let := (f.appLE W U hUW).hom.toAlgebra
-  let : Algebra Γ(S, W) Γ(X, X.basicOpen g) :=
+  letI := (f.appLE W U hUW).hom.toAlgebra
+  letI : Algebra Γ(S, W) Γ(X, X.basicOpen g) :=
     (f.appLE W (X.basicOpen g) ((X.basicOpen_le g).trans hUW)).hom.toAlgebra
   have _ : IsLocalization.Away g Γ(X, X.basicOpen g) := hU.isLocalization_basicOpen _
   have halgV : algebraMap Γ(X, U) Γ(X, X.basicOpen g)
@@ -421,7 +421,7 @@ theorem exists_affineOpen_isWeaklyRegular_flat_quotient_ideal_fibre (f : X ⟶ S
     (hfib : ∃ V : (f.fiber (f x)).Opens, f.asFiber x ∈ V ∧ IsQuasiRegularImmersion
       (((T.comap (f.fiberι (f x))).comap V.ι).subschemeι))
     (V₀ : X.Opens) (hxV₀ : x ∈ V₀) :
-    ∃ W : S.Opens, IsAffineOpen W ∧ ∃ (V : X.Opens) (hV : IsAffineOpen V)
+    ∃ (W : S.Opens) (hW : IsAffineOpen W) (V : X.Opens) (hV : IsAffineOpen V)
         (hVW : V ≤ f ⁻¹ᵁ W) (hxV : x ∈ V), V ≤ V₀ ∧ ∃ (r : ℕ) (c : Fin r → Γ(X, V)),
       (∀ i, c i ∈ T.ideal ⟨V, hV⟩) ∧
         IsWeaklyRegular Γ(X, V) (List.ofFn c) ∧
@@ -587,7 +587,7 @@ theorem ι_appLE_top (V : X.Opens) (h : (⊤ : V.toScheme.Opens) ≤ V.ι ⁻¹�
 theorem appLE_comp_ι_top (f : X ⟶ S) (V : X.Opens) {W : S.Opens} (hVW : V ≤ f ⁻¹ᵁ W)
     (hle : (⊤ : V.toScheme.Opens) ≤ (V.ι ≫ f) ⁻¹ᵁ W) :
     (V.ι ≫ f).appLE W ⊤ hle = f.appLE W V hVW ≫ V.topIso.inv := by
-  have h : (⊤ : V.toScheme.Opens) ≤ V.ι ⁻¹ᵁ V := fun z _ => z.property
+  have h : (⊤ : V.toScheme.Opens) ≤ V.ι ⁻¹ᵁ V := fun z _ => z.2
   rw [← ι_appLE_top V h]
   exact (Scheme.Hom.appLE_comp_appLE V.ι f W V ⊤ hVW h).symm
 
@@ -618,7 +618,7 @@ theorem isRelativeQuasiRegularImmersion_subschemeι_of_chart (f : X ⟶ S) {W : 
   refine ⟨?_, isQuasiRegularImmersion_subschemeι_of_isWeaklyRegular Z _ hZtop
     (isWeaklyRegular_topIso_inv a hwr)⟩
   have _ : IsAffine Z.subscheme := isAffine_of_isAffineHom Z.subschemeι
-  have hle : (⊤ : V.toScheme.Opens) ≤ (V.ι ≫ f) ⁻¹ᵁ W := fun z _ => hVW z.property
+  have hle : (⊤ : V.toScheme.Opens) ≤ (V.ι ≫ f) ⁻¹ᵁ W := fun z _ => hVW z.2
   have hflatZ : ((Ideal.Quotient.mk (Z.ideal ⟨⊤, hVtop⟩)).comp
       ((V.ι ≫ f).appLE W ⊤ hle).hom).Flat := by
     rw [hZtop, ← map_span_range_eq V.topIso.inv.hom a, appLE_comp_ι_top f V hVW hle,

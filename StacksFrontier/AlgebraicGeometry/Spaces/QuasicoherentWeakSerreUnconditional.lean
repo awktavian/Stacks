@@ -53,8 +53,17 @@ closure classes as section variables at the free module universe `m`, and
 instantiation at `m := u` is not available there.  The arrangement is the one of
 `StacksFrontier/AlgebraicGeometry/Spaces/QuasicoherentKernelsUnconditional.lean`, which holds the
 kernel clause at `m := u` outside
-`StacksFrontier/AlgebraicGeometry/Spaces/QuasicoherentKernelsOnSite.lean` for the same kind of
-reason.
+`StacksFrontier/AlgebraicGeometry/Spaces/QuasicoherentKernelsOnSite.lean` for the same kind of reason.
+
+*The local priority raise is load-bearing.*  `CategoryTheory.SheafOfModules.instAbelian` is raised
+in priority, as in `StacksFrontier/AlgebraicGeometry/Spaces/HigherPushforwardQuasicoherent.lean` and
+the other modules of this library that pin the module universe to `u`.  Without it the weak Serre
+class below does not elaborate: `CategoryTheory.ObjectProperty.IsWeakSerreClass` mentions
+`CategoryTheory.Abelian` of the modules, instance search reaches the module-universe-`max u v r w`
+instances of the import closure first, and the statement fails with
+`stuck at solving universe constraint u + 1 =?= max (u + 1) ?u`.  The attribute is `local`, so no
+global instance is declared.  The extension clause above needs no such raise, its statement
+mentioning only the object property.
 
 *The module universe* is `u`, the universe of the schemes.  It is not free, and cannot be made
 so: the extension clause speaks of a `CategoryTheory.ShortComplex.ShortExact` sequence of
@@ -83,13 +92,12 @@ assertion, so the weak Serre class carries no attribute either.
 * [Stacks Project, Tag 0754](https://stacks.math.columbia.edu/tag/0754)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open Stacks.SheafOfModules.Tensor (ringSheaf)
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 

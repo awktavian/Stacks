@@ -37,8 +37,8 @@ targets.  Stacks 0E23 is then equivalent — under Tor independence — to the s
 `DerivedStalkBaseChangeEq`: that the derived stalk of the base change map, read through those two
 chains, *is* the comparison of Stacks 0661.
 
-Nothing in this file carries the tag of Stacks 0E23.  What is proved here is the reduction of it to
-one equality of morphisms, together with the two inputs that equality needs in order to be stated at
+Nothing in this file carries the tag of Stacks 0E23.  What is proved here is the reduction of it to one
+equality of morphisms, together with the two inputs that equality needs in order to be stated at
 all.  Stacks 0E23 itself is proved without that equality, as
 `Stacks.Cohomology.ClosedImmersionBaseChange.derivedBaseChangeSquareAsIso` in
 `ClosedImmersionBaseChangeTorIndependent.lean`, in this directory.
@@ -246,7 +246,7 @@ and the passage from the unit square to the counit square being
 `AlgebraicGeometry.derivedStalkPushforwardUnitSquare_of_kFlat`.
 
 *That unit square is now proved*, in
-`StacksFrontier.AlgebraicGeometry.BaseChange.TorIndependence.DerivedStalkPushforwardUnitSquare`:
+`StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/DerivedStalkPushforwardUnitSquare.lean`:
 `AlgebraicGeometry.derivedStalkPushforwardUnitSquareAt_all` holds at every object of `D(𝒪_X)`,
 so the counit half
 `AlgebraicGeometry.extendScalars_map_derivedStalkPushforward_comp_counit_of_schemes` and the mate
@@ -616,7 +616,7 @@ def stalkComparison (sq : IsPullback i' g f i) (w : Z') (hpt : i (g w) = f (i' w
       Lh w ⋙ (ModuleCat.restrictScalars.{u, u, u} (i'.stalkMap w).hom).mapDerivedCategory :=
   (derivedBaseChangeComparison.{u, u, u, u, u} (i.stalkMap (g w)).hom (ringRR' w hpt)
     (g.stalkMap w).hom (i'.stalkMap w).hom (stalkMap_ringHom_square sq w hpt)
-    (Lg w hpt) (Lh w) (alphaG w hpt) (alphaH w)).2.val
+    (Lg w hpt) (Lh w) (alphaG w hpt) (alphaH w)).2.1
 
 /-- **The comparison of Stacks 0661 is invertible at the canonical models.**  This is
 `isIso_derivedBaseChangeComparison_stalk` instantiated at `Lg`, `Lh`, `alphaG` and `alphaH`, which

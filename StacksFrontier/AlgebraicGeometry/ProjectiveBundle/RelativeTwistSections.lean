@@ -38,8 +38,6 @@ about `E` beyond quasi-coherence: neither finite local freeness, nor a rank, nor
   attached to a section of `E` over `U`.**
 * `Stacks.ProjectiveBundleTwist.twistSectionGerm`: **its germ at a point of `π^{-1}(U)`** — the
   rational section of `𝒪_{𝐏(E)}(1)` attached to an element of the fibre of `E`.
-* `Stacks.ProjectiveBundleTwist.algebraPieceOneIso`: the degree-one piece of Stacks 01NR's graded
-  algebra is `𝒪_{𝐏(E)}(1)`, as the identity isomorphism.
 
 ## Main results
 
@@ -95,10 +93,6 @@ restriction maps of the two agree on the nose, which is
 **The degree index.** `Stacks.AlgebraicGeometry.RelativeProjTwists.TwistData.ψ` is indexed by a
 natural number and the homogeneous pieces by an integer, so the degree reads `((1 : ℕ) : ℤ)` on
 one side and `(1 : ℤ)` on the other; the two are the same integer and no transport is needed.
-The chart formula nevertheless reads `twistSection`, a section of `𝒪_{𝐏(E)}(1)`, in the
-degree-`((1 : ℕ) : ℤ)` piece through `Stacks.ProjectiveBundleTwist.algebraPieceOneIso`, which is
-the identity: the kernel compares the two spellings of the module argument by argument at the
-level of sheaves, while on sections it compares them only by evaluating both glued twists.
 
 ## What is not done here
 
@@ -180,16 +174,6 @@ is a `Prop`. -/
 theorem algebra_piece_one_eq_twistOne :
     (twistData E).algebra.piece 1 = Stacks.Tag01VMVeryAmple.twistOne E := rfl
 
-/-- **The degree-one piece of Stacks 01NR's graded algebra on `𝐏(E)`, in the degree
-`((1 : ℕ) : ℤ)` of the homogeneous-section map, is the twist `𝒪_{𝐏(E)}(1)`**, as an
-isomorphism: the identity.
-
-It is the identification at the level of sheaves, where the kernel compares the two spellings
-argument by argument; on sections it compares them only by evaluating both glued twists. -/
-def algebraPieceOneIso :
-    (twistData E).algebra.piece ((1 : ℕ) : ℤ) ≅ Stacks.Tag01VMVeryAmple.twistOne E :=
-  Iso.refl _
-
 /-- **`𝒪_{𝐏(E)}(1)` is invertible**, in the spelling the zero-scheme, divisor and Chow machinery
 asks for. This is Stacks 01O4 in degree one,
 `Stacks.Tag01VMVeryAmple.isInvertibleModule_twistOne`, with the sheaf condition on the structure
@@ -267,7 +251,7 @@ theorem twistSectionGerm_add (U : X.Opens) (e f : Γ(E, U))
     (hy : y ∈ (relativeProj (symAlgebra E)).toBase ⁻¹ᵁ U) :
     twistSectionGerm E U (e + f) y hy =
       twistSectionGerm E U e y hy + twistSectionGerm E U f y hy := by
-  change ((Stacks.Tag01VMVeryAmple.twistOne E).presheaf.germ _ y hy).hom
+  show ((Stacks.Tag01VMVeryAmple.twistOne E).presheaf.germ _ y hy).hom
       (twistSection E U (e + f)) = _
   rw [twistSection_add, map_add]
   rfl
@@ -318,10 +302,7 @@ This is the clause `ψ_chart` of Stacks 01NR in degree one, with the degree-one 
 by `AlgebraicGeometry.Scheme.Modules.symmetricAlgebraGen`. It is the bridge along which the
 vanishing locus of `twistSection` is computed: for the absolute twist the nonvanishing locus of
 `degreeSection 𝒮 1 a` is the standard open `D₊(a)`, by
-`AlgebraicGeometry.ProjectiveSpectrum.Proj.nonvanishingLocus_degreeSection_one`.
-
-The section `twistSection E V e` of `𝒪_{𝐏(E)}(1)` is read in the degree-one piece of the graded
-algebra through `algebraPieceOneIso`, the identity, for the reason given there. -/
+`AlgebraicGeometry.ProjectiveSpectrum.Proj.nonvanishingLocus_degreeSection_one`. -/
 theorem twistSection_chart (V : X.Opens) (hV : IsAffineOpen V) (e : Γ(E, V)) :
     letI := (twistData E).chartData.chart_isOpenImmersion V hV
     (twistData E).chartData.mapSection V hV ((1 : ℕ) : ℤ) ⊤
@@ -330,9 +311,7 @@ theorem twistSection_chart (V : X.Opens) (hV : IsAffineOpen V) (e : Γ(E, V)) :
             (Scheme.Modules.Hom.app (Scheme.Modules.symmetricAlgebraGen X E) V e),
           (symAlgebra E).of_mem_grading V
             (Scheme.Modules.Hom.app (Scheme.Modules.symmetricAlgebraGen X E) V e)⟩) =
-      ((twistData E).chartData.chart_range V hV).symm ▸
-        (algebraPieceOneIso E).inv.val.app (op ((relativeProj (symAlgebra E)).toBase ⁻¹ᵁ V))
-          (twistSection E V e) :=
+      ((twistData E).chartData.chart_range V hV).symm ▸ twistSection E V e :=
   (twistData E).ψ_chart V hV 1 _
 
 end Stacks.ProjectiveBundleTwist

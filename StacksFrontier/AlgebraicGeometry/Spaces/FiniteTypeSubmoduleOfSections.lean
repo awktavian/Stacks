@@ -39,13 +39,6 @@ finite type).
 * [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasBinaryProducts
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Stacks.SheafOfModules.ImageSubsheaf
@@ -82,7 +75,7 @@ theorem isQuasicoherentOnSite_isFiniteType_monoRangeSubmodule {H : Modules.{u, u
 def submoduleInclusion {M : Modules.{u, u} B S hS X hX} {N₁ N₂ : M.Submodule} (h : N₁ ≤ N₂) :
     N₁.toSheafOfModules ⟶ N₂.toSheafOfModules :=
   ⟨{ app U := ModuleCat.ofHom (LinearMap.codRestrict (N₂.obj U) (N₁.ι.val.app U).hom
-        (fun x => h U x.property))
+        (fun x => h U x.2))
      naturality {U V} g := by
        ext x
        exact Subtype.ext (PresheafOfModules.naturality_apply N₁.ι.val g x) }⟩
@@ -216,7 +209,10 @@ theorem exists_submodule_isFiniteType_mem_of_isAffineSpace
     obtain ⟨K, hK, hmem⟩ := h x
     exact ⟨K, hK, hx ▸ hmem⟩
   intro y
-  induction y using TensorProduct.inductionOn with
+  induction y using TensorProduct.induction_on with
+  | zero =>
+    obtain ⟨K, hK⟩ := exists_submodule_bot_isQuasicoherentOnSite_isFiniteType B S hS hH
+    exact ⟨K, hK, (by rw [map_zero]; exact Submodule.zero_mem _)⟩
   | tmul b n =>
     rw [chartBaseChange_tmul]
     have := hH
@@ -227,7 +223,7 @@ theorem exists_submodule_isFiniteType_mem_of_isAffineSpace
     refine ⟨(factorThruImageSubobject u).val.app (op T)
       (1 : (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS V hV).O).obj.obj
         (op T)), ?_⟩
-    change ((factorThruImageSubobject u ≫ G.arrow).val.app (op T)) _ = _
+    show ((factorThruImageSubobject u ≫ G.arrow).val.app (op T)) _ = _
     rw [imageSubobject_arrow_comp, isoChartSectionHom_app_one B S hS hV e H n T]
     rfl
   | add a c ha hc =>
@@ -250,22 +246,22 @@ quasi-compact algebraic space `Z`, there are finitely many affine étale charts 
 sections `sᵢ` of `𝒢` over them such that every submodule of `ℳ` containing the `sᵢ` contains
 `𝒢`. -/
 theorem exists_finite_affine_sections_of_isFiniteType {Z : AlgebraicSpaces B S hS}
-    (hZqc : IsQuasiCompactSpace B S hS Z.obj) {M : Modules.{u, u} B S hS Z.obj Z.property}
+    (hZqc : IsQuasiCompactSpace B S hS Z.1) {M : Modules.{u, u} B S hS Z.1 Z.2}
     (G : M.Submodule) (hG : G.toSheafOfModules.IsFiniteType) :
-    ∃ (ι : Type u) (_ : Finite ι) (T : ι → SmallEtale B S hS Z.obj)
+    ∃ (ι : Type u) (_ : Finite ι) (T : ι → SmallEtale B S hS Z.1)
       (s : ∀ i, M.val.obj (op (T i))),
-      (∀ i, IsAffine ((SmallEtale.toOver B S hS Z.obj ⋙ BigFppfOver.toScheme B S hS).obj (T i))) ∧
+      (∀ i, IsAffine ((SmallEtale.toOver B S hS Z.1 ⋙ BigFppfOver.toScheme B S hS).obj (T i))) ∧
         (∀ i, s i ∈ G.obj (op (T i))) ∧
           ∀ N : M.Submodule, (∀ i, s i ∈ N.obj (op (T i))) → G ≤ N := by
   classical
   have : G.toSheafOfModules.IsFiniteType := hG
-  set J := (smallEtaleRingedSite B S hS Z.obj Z.property).J
+  set J := (smallEtaleRingedSite B S hS Z.1 Z.2).J
   obtain ⟨I₀, W, hW, hgen⟩ :=
     (Stacks.SheafOfModules.isFiniteTypeSections_of_isFiniteType (J := J)
       G.toSheafOfModules).exists_generators
   choose n g hg using hgen
   obtain ⟨U₀, φ, haff, hsurj, het⟩ :=
-    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS Z.obj Z.property).1 hZqc
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS Z.1 Z.2).1 hZqc
   have hid : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf (𝟙 (yoneda.obj U₀)) := by
@@ -273,17 +269,17 @@ theorem exists_finite_affine_sections_of_isFiniteType {Z : AlgebraicSpaces B S h
       rw [CategoryTheory.Functor.map_id]
       infer_instance
     simpa using (presheaf_yoneda_map_etale_iff B S hS (𝟙 U₀)).2 het₀
-  have hchart : IsEtaleChart B S hS Z.obj (CostructuredArrow.mk φ) := by
+  have hchart : IsEtaleChart B S hS Z.1 (CostructuredArrow.mk φ) := by
     have h₀ := het U₀ (𝟙 (yoneda.obj U₀)) hid
     rwa [Category.id_comp] at h₀
-  set A : SmallEtale B S hS Z.obj := ⟨CostructuredArrow.mk φ, hchart⟩
+  set A : SmallEtale B S hS Z.1 := ⟨CostructuredArrow.mk φ, hchart⟩
   have hAaff : IsAffine
-      ((SmallEtale.toOver B S hS Z.obj ⋙ BigFppfOver.toScheme B S hS).obj A) := haff
+      ((SmallEtale.toOver B S hS Z.1 ⋙ BigFppfOver.toScheme B S hS).obj A) := haff
   have hAcov : J.CoversTop (fun _ : PUnit.{u + 2} => A) :=
-    SmallEtale.coversTop_of_isSurjective B S hS Z.obj Z.property A
-      ((presheafSurjective_iff_isSurjective_yoneda B S hS Z.obj Z.property U₀ φ).1 hsurj)
+    SmallEtale.coversTop_of_isSurjective B S hS Z.1 Z.2 A
+      ((presheafSurjective_iff_isSurjective_yoneda B S hS Z.1 Z.2 U₀ φ).1 hsurj)
   obtain ⟨ι₁, hι₁, V, f₁, hVaff, hle₁, hcov₁⟩ :=
-    SmallEtale.exists_finite_affine_refinement B S hS Z.obj A hAaff _ (hW A)
+    SmallEtale.exists_finite_affine_refinement B S hS Z.1 A hAaff _ (hW A)
   have := hι₁
   choose b hb using fun t => (Sieve.mem_ofObjects_iff W (f₁ t)).1
     (hle₁ _ (Sieve.ofArrows_mk V f₁ t))
@@ -298,8 +294,8 @@ theorem exists_finite_affine_sections_of_isFiniteType {Z : AlgebraicSpaces B S h
   let r : ∀ t, Fin (n (b t)) → G.toSheafOfModules.val.obj (op (V t)) :=
     fun t j => G.toSheafOfModules.val.restrictₛₗ (q t).op (g (b t) j)
   refine ⟨ULift.{u} (Σ t : ι₁, Fin (n (b t))), inferInstance, fun p => V p.down.1,
-    fun p => (r p.down.1 p.down.2).val, fun p => hVaff p.down.1,
-    fun p => (r p.down.1 p.down.2).property, ?_⟩
+    fun p => (r p.down.1 p.down.2).1, fun p => hVaff p.down.1,
+    fun p => (r p.down.1 p.down.2).2, ?_⟩
   intro N hN Y x hx
   refine N.isSheaf (X := Y) x ?_
   refine J.transitive (hVcov Y.unop) _ fun Y' h hh => ?_
@@ -308,13 +304,13 @@ theorem exists_finite_affine_sections_of_isFiniteType {Z : AlgebraicSpaces B S h
   refine J.superset_covering ?_ hS'
   intro Y'' a ha
   obtain ⟨coef, hcoef⟩ := hlin Y'' a ha
-  change M.val.map (a ≫ h).op x ∈ N.obj (op Y'')
+  show M.val.map (a ≫ h).op x ∈ N.obj (op Y'')
   have hval : M.val.map (a ≫ h).op x =
-      (G.toSheafOfModules.val.restrictₛₗ a.op (G.toSheafOfModules.val.map h.op ⟨x, hx⟩)).val := by
-    change M.val.map (a ≫ h).op x = M.val.map a.op (M.val.map h.op x)
+      (G.toSheafOfModules.val.restrictₛₗ a.op (G.toSheafOfModules.val.map h.op ⟨x, hx⟩)).1 := by
+    show M.val.map (a ≫ h).op x = M.val.map a.op (M.val.map h.op x)
     rw [op_comp, PresheafOfModules.map_comp_apply]
   rw [hval, ← hcoef]
-  change (G.ι.val.app (op Y'')) _ ∈ N.obj (op Y'')
+  show (G.ι.val.app (op Y'')) _ ∈ N.obj (op Y'')
   rw [map_sum]
   refine Submodule.sum_mem _ fun j _ => ?_
   rw [map_smul]

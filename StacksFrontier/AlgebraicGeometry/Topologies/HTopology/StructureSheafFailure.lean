@@ -396,10 +396,10 @@ public noncomputable def homEquivGlobalFunctions (n : Type u)
         have h := congrArg B.inclusion.map g.w
         rw [Functor.map_comp] at h
         exact h)⟩
-      invFun := fun f => Over.homMk (ObjectProperty.homMk f.val) (by
+      invFun := fun f => Over.homMk (ObjectProperty.homMk f.1) (by
         apply ObjectProperty.hom_ext
         rw [ObjectProperty.FullSubcategory.comp_hom]
-        exact (Scheme.Hom.isOver_iff (S := S)).mp f.property)
+        exact (Scheme.Hom.isOver_iff (S := S)).mp f.2)
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
     (AffineSpace.homOverEquiv (n := n) S)

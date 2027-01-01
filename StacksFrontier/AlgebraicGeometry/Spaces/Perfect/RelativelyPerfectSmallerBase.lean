@@ -50,27 +50,6 @@ the stalks:
 * [Stacks Project, Tag 04NG](https://stacks.math.columbia.edu/tag/04NG)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.geometricStalkFunctor_additive
-attribute [local instance] AlgebraicGeometry.Space.geometricStalkFunctor_preservesFiniteColimits
-attribute [local instance] AlgebraicGeometry.Space.geometricStalkFunctor_preservesFiniteLimits
-attribute [local instance] AlgebraicGeometry.Space.inverseImageStalkFunctor_additive
-attribute [local instance] AlgebraicGeometry.Space.inverseImageStalkFunctor_preservesFiniteColimits
-attribute [local instance] AlgebraicGeometry.Space.inverseImageStalkFunctor_preservesFiniteLimits
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-attribute [local instance]
-  AlgebraicGeometry.Space.smallerBaseModulesEquivalenceOfIso_functor_additive
-attribute [local instance]
-  AlgebraicGeometry.Space.smallerBaseSmallEtaleEquivalenceOfIso_functor_isContinuous_ringedSite
-attribute [local instance]
-  AlgebraicGeometry.Space.smallerBaseSmallEtaleEquivalenceOfIso_inverse_isContinuous_ringedSite
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -86,35 +65,33 @@ variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
 /-- The functor of neighbourhoods induced by an equivalence of sites matching the fibre functors
 of two points. -/
 def elementsFunctorOfFiberIso : Ψ'.fiber.Elements ⥤ Ψ.fiber.Elements :=
-  NatTrans.mapElements θ.hom ⋙ Functor.Elements.precomp e.functor Ψ.fiber
+  CategoryOfElements.map θ.hom ⋙ Functor.Elements.precomp e.functor Ψ.fiber
 
 /-- The functor of neighbourhoods induced by an equivalence of sites is faithful. -/
 instance elementsFunctorOfFiberIso_faithful : (elementsFunctorOfFiberIso e Ψ' Ψ θ).Faithful where
-  map_injective {_ _} _ _ hfg :=
-    Functor.Elements.hom_ext (e.functor.map_injective (congrArg Functor.Elements.Hom.hom hfg))
+  map_injective {_ _} _ _ hfg := Subtype.ext (e.functor.map_injective (congrArg Subtype.val hfg))
 
 /-- The functor of neighbourhoods induced by an equivalence of sites is full. -/
 instance elementsFunctorOfFiberIso_full : (elementsFunctorOfFiberIso e Ψ' Ψ θ).Full where
   map_surjective {x y} φ := by
-    refine ⟨⟨e.functor.preimage φ.hom, ?_⟩, ?_⟩
-    · apply (ConcreteCategory.bijective_of_isIso (θ.hom.app y.obj)).1
-      have h1 : θ.hom.app y.obj (Ψ'.fiber.map (e.functor.preimage φ.hom) x.val) =
-          Ψ.fiber.map (e.functor.map (e.functor.preimage φ.hom)) (θ.hom.app x.obj x.val) :=
-        ConcreteCategory.congr_hom (θ.hom.naturality (e.functor.preimage φ.hom)) x.val
-      exact h1.trans ((congrArg (fun k : e.functor.obj x.obj ⟶ e.functor.obj y.obj =>
-        Ψ.fiber.map k (θ.hom.app x.obj x.val)) (e.functor.map_preimage φ.hom)).trans φ.map_val)
-    · exact Functor.Elements.hom_ext (e.functor.map_preimage φ.hom)
+    refine ⟨⟨e.functor.preimage φ.1, ?_⟩, ?_⟩
+    · apply (ConcreteCategory.bijective_of_isIso (θ.hom.app y.1)).1
+      have h1 : θ.hom.app y.1 (Ψ'.fiber.map (e.functor.preimage φ.1) x.2) =
+          Ψ.fiber.map (e.functor.map (e.functor.preimage φ.1)) (θ.hom.app x.1 x.2) :=
+        ConcreteCategory.congr_hom (θ.hom.naturality (e.functor.preimage φ.1)) x.2
+      exact h1.trans ((congrArg (fun k : e.functor.obj x.1 ⟶ e.functor.obj y.1 =>
+        Ψ.fiber.map k (θ.hom.app x.1 x.2)) (e.functor.map_preimage φ.1)).trans φ.2)
+    · exact Subtype.ext (e.functor.map_preimage φ.1)
 
 /-- The functor of neighbourhoods induced by an equivalence of sites is essentially surjective. -/
 instance elementsFunctorOfFiberIso_essSurj : (elementsFunctorOfFiberIso e Ψ' Ψ θ).EssSurj where
   mem_essImage z := by
-    refine ⟨Ψ'.fiber.elementsMk (e.inverse.obj z.obj)
-        (θ.inv.app _ (Ψ.fiber.map (e.counitIso.inv.app z.obj) z.val)),
-      ⟨Functor.Elements.isoMk (e.counitIso.app z.obj) ?_⟩⟩
+    refine ⟨⟨e.inverse.obj z.1, θ.inv.app _ (Ψ.fiber.map (e.counitIso.inv.app z.1) z.2)⟩,
+      ⟨CategoryOfElements.isoMk _ _ (e.counitIso.app z.1) ?_⟩⟩
     change Ψ.fiber.map _ (θ.hom.app _ (θ.inv.app _ _)) = _
     rw [← types_comp_apply (θ.inv.app _) (θ.hom.app _), Iso.inv_hom_id_app]
-    change (Ψ.fiber.map (e.counitIso.inv.app z.obj) ≫
-      Ψ.fiber.map (e.counitIso.hom.app z.obj)) z.val = _
+    change (Ψ.fiber.map (e.counitIso.inv.app z.fst) ≫
+      Ψ.fiber.map (e.counitIso.hom.app z.fst)) z.2 = _
     rw [← Functor.map_comp, Iso.inv_hom_id_app, Functor.map_id]
     rfl
 
@@ -128,7 +105,7 @@ variable {A : Type u₃} [Category.{v₃} A] [HasColimitsOfSize.{w, w} A]
 def presheafFiberIsoOfEquivalence (P : Dᵒᵖ ⥤ A) :
     Ψ'.presheafFiber.obj (e.functor.op ⋙ P) ≅ Ψ.presheafFiber.obj P :=
   Functor.Final.colimitIso (elementsFunctorOfFiberIso e Ψ' Ψ θ).op
-    ((Functor.Elements.π Ψ.fiber).op ⋙ P)
+    ((CategoryOfElements.π Ψ.fiber).op ⋙ P)
 
 /-- The comparison of `CategoryTheory.GrothendieckTopology.Point.presheafFiberIsoOfEquivalence`
 takes the germ at `(X, x)` to the germ at the image neighbourhood `(e X, θ x)`. -/
@@ -138,7 +115,7 @@ theorem toPresheafFiber_presheafFiberIsoOfEquivalence_hom (P : Dᵒᵖ ⥤ A) (X
     Ψ'.toPresheafFiber X x (e.functor.op ⋙ P) ≫ (presheafFiberIsoOfEquivalence e Ψ' Ψ θ P).hom =
       Ψ.toPresheafFiber (e.functor.obj X) (θ.hom.app X x) P :=
   Functor.Final.ι_colimitIso_hom (elementsFunctorOfFiberIso e Ψ' Ψ θ).op
-    ((Functor.Elements.π Ψ.fiber).op ⋙ P) (op (Ψ'.fiber.elementsMk X x))
+    ((CategoryOfElements.π Ψ.fiber).op ⋙ P) (op ⟨X, x⟩)
 
 end CategoryTheory.GrothendieckTopology.Point
 
@@ -204,7 +181,7 @@ lemma reindexModuleStalkAddIso_hom_germ (M : SheafOfModules.{w} (commRingSheafTo
         (moduleStalkGerm Ψ' (reindexCommRingSheaf e O J') ((reindexModuleFunctor e O J').obj M)
           U ξ t) =
       moduleStalkGerm Ψ O M (e.functor.obj U) (θ.hom.app U ξ) t := by
-  change (Point.presheafFiberIsoOfEquivalence e Ψ' Ψ θ M.val.presheaf).hom.hom
+  show (Point.presheafFiberIsoOfEquivalence e Ψ' Ψ θ M.val.presheaf).hom.hom
       (Ψ'.toPresheafFiber U ξ (e.functor.op ⋙ M.val.presheaf) t) =
     Ψ.toPresheafFiber (e.functor.obj U) (θ.hom.app U ξ) M.val.presheaf t
   exact ConcreteCategory.congr_hom
@@ -279,6 +256,7 @@ namespace AlgebraicGeometry.Space
 
 section LocalStalkBound
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] Stacks.hasSheafCompose_forget₂_commRingCat
 
@@ -295,10 +273,10 @@ variable (B : BigFppfSite.{u₁}) (S : Scheme.{u₁}) (hS : B.Contains S)
 
 /-- The Tor amplitude of the geometric stalk `E_x̄`, read over the stalk of `f⁻¹𝒪_Y`, lies in
 `[a, b]`. -/
-abbrev GeometricStalkTorAmplitude (E : DerivedCategory (Modules.{u₁, u₁} B S hS X.obj X.property))
-    (x : GeometricPoint B S hS X.obj) (a b : ℤ) : Prop :=
+abbrev GeometricStalkTorAmplitude (E : DerivedCategory (Modules.{u₁, u₁} B S hS X.1 X.2))
+    (x : GeometricPoint B S hS X.1) (a b : ℤ) : Prop :=
   StacksDraft.TorAmplitude.HasTorAmplitudeCanonical
-    (((etaleSitePoint B S hS X.obj x X.property).presheafFiber (A := CommRingCat.{u₁})).obj
+    (((etaleSitePoint B S hS X.1 x X.2).presheafFiber (A := CommRingCat.{u₁})).obj
       (inverseImageRingedSite B S hS f).O.obj)
     ((ModuleCat.restrictScalars.{u₁} (inverseImageStalkRingHom B S hS f x)).mapDerivedCategory.obj
       ((geometricStalkFunctor B S hS x).mapDerivedCategory.obj E)) a b
@@ -306,11 +284,11 @@ abbrev GeometricStalkTorAmplitude (E : DerivedCategory (Modules.{u₁, u₁} B S
 /-- The geometric stalks of `E` are bounded locally on the small étale site of `X`: every chart
 `U` carries a covering sieve on each member `V` of which one interval contains the Tor amplitude
 of `E` at every geometric point lifting to `V`. -/
-def HasLocalStalkTorBound (E : DerivedCategory (Modules.{u₁, u₁} B S hS X.obj X.property)) : Prop :=
-  ∀ U : (smallEtaleRingedSite B S hS X.obj X.property).C, ∃ R : Sieve U,
-    R ∈ (smallEtaleRingedSite B S hS X.obj X.property).J U ∧
-    ∀ ⦃V : (smallEtaleRingedSite B S hS X.obj X.property).C⦄ (k : V ⟶ U), R k → ∃ a b : ℤ,
-      ∀ (x : GeometricPoint B S hS X.obj), (etaleSitePoint B S hS X.obj x X.property).fiber.obj V →
+def HasLocalStalkTorBound (E : DerivedCategory (Modules.{u₁, u₁} B S hS X.1 X.2)) : Prop :=
+  ∀ U : (smallEtaleRingedSite B S hS X.1 X.2).C, ∃ R : Sieve U,
+    R ∈ (smallEtaleRingedSite B S hS X.1 X.2).J U ∧
+    ∀ ⦃V : (smallEtaleRingedSite B S hS X.1 X.2).C⦄ (k : V ⟶ U), R k → ∃ a b : ℤ,
+      ∀ (x : GeometricPoint B S hS X.1), (etaleSitePoint B S hS X.1 x X.2).fiber.obj V →
         GeometricStalkTorAmplitude B S hS f E x a b
 
 variable
@@ -320,7 +298,7 @@ variable
 local instance (priority := high) inverseImageSlice_hasSheafify_smallerBase
     (V : (inverseImageRingedSite B S hS f).C) :
     HasSheafify ((inverseImageRingedSite B S hS f).over V).J AddCommGrpCat.{u₁} :=
-  smallEtaleRingedSite_hasSheafify_over_addCommGrpCat B S hS X.obj X.property V
+  smallEtaleRingedSite_hasSheafify_over_addCommGrpCat B S hS X.1 X.2 V
 
 attribute [local instance] AlgebraicGeometry.Space.inverseImageRingedSite_hasWeakSheafify_over
   AlgebraicGeometry.Space.inverseImageRingedSite_wEqualsLocallyBijective_over
@@ -348,7 +326,7 @@ theorem locallyHasFiniteTorDimension_derivedScalarRestriction_iff
     (T : ∀ U : (inverseImageRingedSite B S hS f).C,
       Stacks.SheafOfModules.DerivedTensorProduct.{u₁ + 1, u₁, u₁, e}
         ((inverseImageRingedSite B S hS f).over U))
-    (E : DerivedCategory (Modules.{u₁, u₁} B S hS X.obj X.property)) :
+    (E : DerivedCategory (Modules.{u₁, u₁} B S hS X.1 X.2)) :
     LocallyHasFiniteTorDimension.{u₁ + 1, u₁, u₁, e} T
         ((derivedScalarRestriction B S hS f).obj E) ↔
       HasLocalStalkTorBound B S hS f E := by
@@ -359,28 +337,26 @@ theorem locallyHasFiniteTorDimension_derivedScalarRestriction_iff
     obtain ⟨V', w, s, hs, rfl⟩ := hk
     obtain ⟨a, b, hab⟩ := hamp s hs
     refine ⟨a, b, fun x ξ => ?_⟩
-    let Φ : (inverseImageRingedSite B S hS
-        f).J.Point.{u₁} := etaleSitePoint B S hS X.obj x X.property
+    let Φ : (inverseImageRingedSite B S hS f).J.Point.{u₁} := etaleSitePoint B S hS X.1 x X.2
     have := inverseImageSlice_hasSheafify_smallerBase B S hS f V'
     have := AlgebraicGeometry.Space.inverseImageRingedSite_wEqualsLocallyBijective_over f V'
     have h₁ := hasTorAmplitudeCanonical_derivedModuleFiber.{u₁ + 1, u₁, u₁, e} (T V') _ a b
-      hab (Φ.over ((etaleSitePoint B S hS X.obj x X.property).fiber.map w ξ))
+      hab (Φ.over ((etaleSitePoint B S hS X.1 x X.2).fiber.map w ξ))
     have h₂ := (RingedSite.hasTorAmplitudeCanonical_derivedModuleFiber_over_iff Φ _ _ a b).1 h₁
     exact (hasTorAmplitudeCanonical_iff_of_iso (derivedScalarRestrictionStalkIso B S hS f x E)
       a b).1 h₂
   · intro hE
     refine locallyHasFiniteTorDimension_of_stalkwise_family T _
-      (t := fun V => Σ x : GeometricPoint B S hS X.obj,
-        (etaleSitePoint B S hS X.obj x X.property).fiber.obj V)
-      (fun V ψ => ((etaleSitePoint B S hS X.obj ψ.1 X.property :
+      (t := fun V => Σ x : GeometricPoint B S hS X.1,
+        (etaleSitePoint B S hS X.1 x X.2).fiber.obj V)
+      (fun V ψ => ((etaleSitePoint B S hS X.1 ψ.1 X.2 :
         (inverseImageRingedSite B S hS f).J.Point.{u₁}).over ψ.2))
-      (fun V => isConservativeFamilyOfPoints_etaleSitePointOver B S hS X.property V) (fun U => ?_)
+      (fun V => isConservativeFamilyOfPoints_etaleSitePointOver B S hS X.2 V) (fun U => ?_)
     obtain ⟨R, hR, hb⟩ := hE U
     refine ⟨R.arrows, by simpa only [Sieve.generate_sieve] using hR, fun V k hk => ?_⟩
     obtain ⟨a, b, hab⟩ := hb k hk
     refine ⟨a, b, fun ψ => ?_⟩
-    let Φ : (inverseImageRingedSite B S hS
-        f).J.Point.{u₁} := etaleSitePoint B S hS X.obj ψ.1 X.property
+    let Φ : (inverseImageRingedSite B S hS f).J.Point.{u₁} := etaleSitePoint B S hS X.1 ψ.1 X.2
     exact (RingedSite.hasTorAmplitudeCanonical_derivedModuleFiber_over_iff Φ ψ.2 _ a b).2
       ((hasTorAmplitudeCanonical_iff_of_iso (derivedScalarRestrictionStalkIso B S hS f ψ.1 E)
         a b).2 (hab ψ.1 ψ.2))
@@ -405,10 +381,10 @@ chart. -/
 def geometricFiberEquivHom (x : GeometricPoint B S hS F) (U : SmallEtale B S hS F) :
     GeometricFiber B S hS F x U ≃
       (geometricPointChart x ⟶ (SmallEtale.inclusion B S hS F).obj U) where
-  toFun p := CostructuredArrow.homMk p.val (by
+  toFun p := CostructuredArrow.homMk p.1 (by
     apply yonedaEquiv.injective
     rw [yonedaEquiv_comp, yonedaEquiv_yoneda_map]
-    exact p.property.trans (yonedaEquiv.apply_symm_apply _).symm)
+    exact p.2.trans (yonedaEquiv.apply_symm_apply _).symm)
   invFun k := ⟨k.left, by
     have hk := congrArg yonedaEquiv (CostructuredArrow.w k)
     rw [yonedaEquiv_comp, yonedaEquiv_yoneda_map] at hk
@@ -465,7 +441,7 @@ theorem yonedaEquiv_relocalizeChart {F : (BigFppfOver B W hW)ᵒᵖ ⥤ Type u�
     yonedaEquiv (relocalizeChart B W T hW hT h a) =
       OverShriek.relocalizeMk h F (W := op ((Over.map h).obj U)) U.hom (yonedaEquiv a) rfl := by
   apply Subtype.ext
-  change (⟨𝟙 U.left ≫ U.hom,
+  show (⟨𝟙 U.left ≫ U.hom,
     a.app _ (Over.homMk (𝟙 U.left) rfl : Over.mk (𝟙 U.left ≫ U.hom) ⟶ U)⟩ :
       Σ ψ : ((Over.map h).obj U).left ⟶ B.obj hW, F.obj (op (Over.mk ψ))) = ⟨U.hom, yonedaEquiv a⟩
   rw [← map_yonedaEquiv]
@@ -487,27 +463,27 @@ def smallerBaseChartsFunctorFullyFaithful {F : (BigFppfOver B W hW)ᵒᵖ ⥤ Ty
   (Functor.FullyFaithful.ofFullyFaithful _).comp (CostructuredArrow.mapIso ε).fullyFaithfulFunctor
 
 variable {Z : AlgebraicSpaces B W hW} {Y : AlgebraicSpaces B T hT}
-  (ε : (OverShriek.relocalizePresheafFunctor h).obj Z.obj ≅ Y.obj)
+  (ε : (OverShriek.relocalizePresheafFunctor h).obj Z.1 ≅ Y.1)
 
 /-- **The geometric fibres over the smaller base**: a geometric point `x'` of `Z` over `W` and a
 geometric point `x` of `Y` over `T` whose point charts correspond have the same fibre functors,
 along the equivalence of small étale sites. -/
-def smallerBaseFiberIso {x' : GeometricPoint B W hW Z.obj} {x : GeometricPoint B T hT Y.obj}
+def smallerBaseFiberIso {x' : GeometricPoint B W hW Z.1} {x : GeometricPoint B T hT Y.1}
     (ι : (smallerBaseChartsFunctor h ε).obj (geometricPointChart x') ≅ geometricPointChart x) :
-    (etaleSitePoint B W hW Z.obj x' Z.property).fiber ≅
+    (etaleSitePoint B W hW Z.1 x' Z.2).fiber ≅
       (smallerBaseSmallEtaleEquivalenceOfIso B h ε).functor ⋙
-        (etaleSitePoint B T hT Y.obj x Y.property).fiber :=
+        (etaleSitePoint B T hT Y.1 x Y.2).fiber :=
   geometricFiberIsoOfChartIso _ (smallerBaseChartsFunctorFullyFaithful h ε) ι ≪≫
     Functor.isoWhiskerLeft (smallerBaseSmallEtaleEquivalenceOfIso B h ε).functor
       (geometricFiberIsoCoyoneda x).symm
 
 /-- The lift matched with a lift `p` is the extension of `p` along `h`, read through the matching
 of the point charts. -/
-theorem smallerBaseFiberIso_hom_app_val {x' : GeometricPoint B W hW Z.obj}
-    {x : GeometricPoint B T hT Y.obj}
+theorem smallerBaseFiberIso_hom_app_val {x' : GeometricPoint B W hW Z.1}
+    {x : GeometricPoint B T hT Y.1}
     (ι : (smallerBaseChartsFunctor h ε).obj (geometricPointChart x') ≅ geometricPointChart x)
-    (U : SmallEtale B W hW Z.obj) (p : GeometricFiber B W hW Z.obj x' U) :
-    ((smallerBaseFiberIso h ε ι).hom.app U p).val = ι.inv.left ≫ (Over.map h).map p.val :=
+    (U : SmallEtale B W hW Z.1) (p : GeometricFiber B W hW Z.1 x' U) :
+    ((smallerBaseFiberIso h ε ι).hom.app U p).1 = ι.inv.left ≫ (Over.map h).map p.1 :=
   rfl
 
 /-- A geometric point of `F` over `W`, read over `T`. -/
@@ -558,11 +534,10 @@ theorem relocalizeChart_yonedaEquiv_symm_comp {F : (BigFppfOver B W hW)ᵒᵖ �
 object reads off the factorization the section carries. -/
 theorem relocalize_map_of_left_eq_id {F : (BigFppfOver B W hW)ᵒᵖ ⥤ Type u₁}
     {V : BigFppfOver B T hT} (q : ((OverShriek.relocalizePresheafFunctor h).obj F).obj (op V))
-    (g : (Over.map h).obj (Over.mk q.val.1) ⟶ V) (hg : g.left = 𝟙 _) :
+    (g : (Over.map h).obj (Over.mk q.1.1) ⟶ V) (hg : g.left = 𝟙 _) :
     ((OverShriek.relocalizePresheafFunctor h).obj F).map g.op q =
-      OverShriek.relocalizeMk h F (W :=
-          op ((Over.map h).obj (Over.mk q.val.1))) q.val.1 q.val.2 rfl :=
-  Subtype.ext (OverShriek.sigmaMk_eq_self F q.val.2 _ hg)
+      OverShriek.relocalizeMk h F (W := op ((Over.map h).obj (Over.mk q.1.1))) q.1.1 q.1.2 rfl :=
+  Subtype.ext (OverShriek.sigmaMk_eq_self F q.1.2 _ hg)
 
 /-- A geometric point of `G` over `T`, read over `W` through `ε`. -/
 abbrev derelocalizeGeometricPoint {F : (BigFppfOver B W hW)ᵒᵖ ⥤ Type u₁}
@@ -578,11 +553,11 @@ def smallerBasePointChartIsoOfDerelocalize {F : (BigFppfOver B W hW)ᵒᵖ ⥤ T
     (smallerBaseChartsFunctor h ε).obj (geometricPointChart (derelocalizeGeometricPoint h ε x)) ≅
       geometricPointChart x :=
   let q := (FieldValuedPoint.map B T hT G ε.inv x.val).value
-  let ι₀ : (Over.map h).obj (Over.mk q.val.1) ≅ x.val.siteObject :=
+  let ι₀ : (Over.map h).obj (Over.mk q.1.1) ≅ x.val.siteObject :=
     Over.isoMk (Iso.refl _) ((Category.id_comp _).trans (OverShriek.relocalizeFactors h F q).symm)
   CostructuredArrow.isoMk ι₀ (by
     refine (yonedaEquiv_symm_naturality_left _ G _).trans ?_
-    refine Eq.trans ?_ (relocalizeChart_yonedaEquiv_symm_comp h q.val.2 ε.hom).symm
+    refine Eq.trans ?_ (relocalizeChart_yonedaEquiv_symm_comp h q.1.2 ε.hom).symm
     refine congrArg yonedaEquiv.symm ?_
     have hx : x.val.value = ε.hom.app _ q := by
       change x.val.value =
@@ -616,17 +591,17 @@ def smallerBasePointChartIsoMap {F₁ F₂ : (BigFppfOver B W hW)ᵒᵖ ⥤ Type
 image are compatible with a morphism of charts over `f`. -/
 theorem smallerBaseFiberIso_hom_app_val_comp {Z₁ Z₂ : AlgebraicSpaces B W hW}
     {Y₁ Y₂ : AlgebraicSpaces B T hT}
-    (ε₁ : (OverShriek.relocalizePresheafFunctor h).obj Z₁.obj ≅ Y₁.obj)
-    (ε₂ : (OverShriek.relocalizePresheafFunctor h).obj Z₂.obj ≅ Y₂.obj) {f : Z₁ ⟶ Z₂} {g : Y₁ ⟶ Y₂}
+    (ε₁ : (OverShriek.relocalizePresheafFunctor h).obj Z₁.1 ≅ Y₁.1)
+    (ε₂ : (OverShriek.relocalizePresheafFunctor h).obj Z₂.1 ≅ Y₂.1) {f : Z₁ ⟶ Z₂} {g : Y₁ ⟶ Y₂}
     (hfg : ε₁.hom ≫ g.hom = (OverShriek.relocalizePresheafFunctor h).map f.hom ≫ ε₂.hom)
-    {x' : GeometricPoint B W hW Z₁.obj} {x : GeometricPoint B T hT Y₁.obj}
+    {x' : GeometricPoint B W hW Z₁.1} {x : GeometricPoint B T hT Y₁.1}
     (ι : (smallerBaseChartsFunctor h ε₁).obj (geometricPointChart x') ≅ geometricPointChart x)
-    {U : SmallEtale B W hW Z₁.obj} {V : SmallEtale B W hW Z₂.obj}
-    (p : GeometricFiber B W hW Z₁.obj x' U)
-    (q : GeometricFiber B W hW Z₂.obj (geometricPointMap f.hom x') V)
-    (g' : U.obj.left ⟶ V.obj.left) (hpq : p.val ≫ g' = q.val) :
-    ((smallerBaseFiberIso h ε₁ ι).hom.app U p).val ≫ (Over.map h).map g' =
-      ((smallerBaseFiberIso h ε₂ (smallerBasePointChartIsoMap h ε₁ ε₂ hfg ι)).hom.app V q).val :=
+    {U : SmallEtale B W hW Z₁.1} {V : SmallEtale B W hW Z₂.1}
+    (p : GeometricFiber B W hW Z₁.1 x' U)
+    (q : GeometricFiber B W hW Z₂.1 (geometricPointMap f.hom x') V)
+    (g' : U.obj.left ⟶ V.obj.left) (hpq : p.1 ≫ g' = q.1) :
+    ((smallerBaseFiberIso h ε₁ ι).hom.app U p).1 ≫ (Over.map h).map g' =
+      ((smallerBaseFiberIso h ε₂ (smallerBasePointChartIsoMap h ε₁ ε₂ hfg ι)).hom.app V q).1 :=
   (Category.assoc _ _ _).trans (congrArg (ι.inv.left ≫ ·)
     (((Over.map h).map_comp _ _).symm.trans (congrArg (Over.map h).map hpq)))
 
@@ -645,66 +620,66 @@ variable {B : BigFppfSite.{u₁}} {W T : Scheme.{u₁}} {hW : B.Contains W} {hT 
 
 /-- The stalks of the structure sheaves at matched geometric points over the two bases. -/
 def smallerBaseStalkRingIso {Z : AlgebraicSpaces B W hW} {Y : AlgebraicSpaces B T hT}
-    (ε : (OverShriek.relocalizePresheafFunctor h).obj Z.obj ≅ Y.obj)
-    {x' : GeometricPoint B W hW Z.obj} {x : GeometricPoint B T hT Y.obj}
+    (ε : (OverShriek.relocalizePresheafFunctor h).obj Z.1 ≅ Y.1)
+    {x' : GeometricPoint B W hW Z.1} {x : GeometricPoint B T hT Y.1}
     (ι : (smallerBaseChartsFunctor h ε).obj (geometricPointChart x') ≅ geometricPointChart x) :
-    ((etaleSitePoint B W hW Z.obj x' Z.property).presheafFiber (A := CommRingCat.{u₁})).obj
+    ((etaleSitePoint B W hW Z.1 x' Z.2).presheafFiber (A := CommRingCat.{u₁})).obj
         (smallEtaleRingedTopos B W hW Z).O.obj ≅
-      ((etaleSitePoint B T hT Y.obj x Y.property).presheafFiber (A := CommRingCat.{u₁})).obj
+      ((etaleSitePoint B T hT Y.1 x Y.2).presheafFiber (A := CommRingCat.{u₁})).obj
         (smallEtaleRingedTopos B T hT Y).O.obj :=
   Point.presheafFiberIsoOfEquivalence (smallerBaseSmallEtaleEquivalenceOfIso B h ε)
-    (etaleSitePoint B W hW Z.obj x' Z.property) (etaleSitePoint B T hT Y.obj x Y.property)
+    (etaleSitePoint B W hW Z.1 x' Z.2) (etaleSitePoint B T hT Y.1 x Y.2)
     (smallerBaseFiberIso h ε ι) (smallEtaleRingedTopos B T hT Y).O.obj
 
 /-- `AlgebraicGeometry.Space.smallerBaseStalkRingIso` takes germs to germs. -/
 theorem smallerBaseStalkRingIso_hom_germ {Z : AlgebraicSpaces B W hW}
-    {Y : AlgebraicSpaces B T hT} (ε : (OverShriek.relocalizePresheafFunctor h).obj Z.obj ≅ Y.obj)
-    {x' : GeometricPoint B W hW Z.obj} {x : GeometricPoint B T hT Y.obj}
+    {Y : AlgebraicSpaces B T hT} (ε : (OverShriek.relocalizePresheafFunctor h).obj Z.1 ≅ Y.1)
+    {x' : GeometricPoint B W hW Z.1} {x : GeometricPoint B T hT Y.1}
     (ι : (smallerBaseChartsFunctor h ε).obj (geometricPointChart x') ≅ geometricPointChart x)
-    (U : SmallEtale B W hW Z.obj) (ξ : GeometricFiber B W hW Z.obj x' U)
-    (s : (structurePresheaf B W hW Z.obj).obj (op U)) :
+    (U : SmallEtale B W hW Z.1) (ξ : GeometricFiber B W hW Z.1 x' U)
+    (s : (structurePresheaf B W hW Z.1).obj (op U)) :
     (smallerBaseStalkRingIso h ε ι).hom
-        ((etaleSitePoint B W hW Z.obj x' Z.property).toPresheafFiber U ξ
+        ((etaleSitePoint B W hW Z.1 x' Z.2).toPresheafFiber U ξ
           (smallEtaleRingedTopos B W hW Z).O.obj s) =
-      (etaleSitePoint B T hT Y.obj x Y.property).toPresheafFiber
+      (etaleSitePoint B T hT Y.1 x Y.2).toPresheafFiber
         ((smallerBaseSmallEtaleEquivalenceOfIso B h ε).functor.obj U)
         ((smallerBaseFiberIso h ε ι).hom.app U ξ) (smallEtaleRingedTopos B T hT Y).O.obj s :=
   ConcreteCategory.congr_hom (Point.toPresheafFiber_presheafFiberIsoOfEquivalence_hom
-    (smallerBaseSmallEtaleEquivalenceOfIso B h ε) (etaleSitePoint B W hW Z.obj x' Z.property)
-    (etaleSitePoint B T hT Y.obj x Y.property) (smallerBaseFiberIso h ε ι)
+    (smallerBaseSmallEtaleEquivalenceOfIso B h ε) (etaleSitePoint B W hW Z.1 x' Z.2)
+    (etaleSitePoint B T hT Y.1 x Y.2) (smallerBaseFiberIso h ε ι)
     (smallEtaleRingedTopos B T hT Y).O.obj U ξ) s
 
 /-- The inverse of `AlgebraicGeometry.Space.smallerBaseStalkRingIso` takes germs to germs. -/
 theorem smallerBaseStalkRingIso_inv_germ {Z : AlgebraicSpaces B W hW}
-    {Y : AlgebraicSpaces B T hT} (ε : (OverShriek.relocalizePresheafFunctor h).obj Z.obj ≅ Y.obj)
-    {x' : GeometricPoint B W hW Z.obj} {x : GeometricPoint B T hT Y.obj}
+    {Y : AlgebraicSpaces B T hT} (ε : (OverShriek.relocalizePresheafFunctor h).obj Z.1 ≅ Y.1)
+    {x' : GeometricPoint B W hW Z.1} {x : GeometricPoint B T hT Y.1}
     (ι : (smallerBaseChartsFunctor h ε).obj (geometricPointChart x') ≅ geometricPointChart x)
-    (U : SmallEtale B W hW Z.obj) (ξ : GeometricFiber B W hW Z.obj x' U)
-    (s : (structurePresheaf B W hW Z.obj).obj (op U)) :
+    (U : SmallEtale B W hW Z.1) (ξ : GeometricFiber B W hW Z.1 x' U)
+    (s : (structurePresheaf B W hW Z.1).obj (op U)) :
     (smallerBaseStalkRingIso h ε ι).inv
-        ((etaleSitePoint B T hT Y.obj x Y.property).toPresheafFiber
+        ((etaleSitePoint B T hT Y.1 x Y.2).toPresheafFiber
           ((smallerBaseSmallEtaleEquivalenceOfIso B h ε).functor.obj U)
           ((smallerBaseFiberIso h ε ι).hom.app U ξ) (smallEtaleRingedTopos B T hT Y).O.obj s) =
-      (etaleSitePoint B W hW Z.obj x' Z.property).toPresheafFiber U ξ
+      (etaleSitePoint B W hW Z.1 x' Z.2).toPresheafFiber U ξ
         (smallEtaleRingedTopos B W hW Z).O.obj s := by
   rw [← smallerBaseStalkRingIso_hom_germ]
   exact ConcreteCategory.congr_hom (smallerBaseStalkRingIso h ε ι).hom_inv_id _
 
 variable {Z₁ Z₂ : AlgebraicSpaces B W hW} {Y₁ Y₂ : AlgebraicSpaces B T hT}
-  (ε₁ : (OverShriek.relocalizePresheafFunctor h).obj Z₁.obj ≅ Y₁.obj)
-  (ε₂ : (OverShriek.relocalizePresheafFunctor h).obj Z₂.obj ≅ Y₂.obj) {f : Z₁ ⟶ Z₂} {g : Y₁ ⟶ Y₂}
+  (ε₁ : (OverShriek.relocalizePresheafFunctor h).obj Z₁.1 ≅ Y₁.1)
+  (ε₂ : (OverShriek.relocalizePresheafFunctor h).obj Z₂.1 ≅ Y₂.1) {f : Z₁ ⟶ Z₂} {g : Y₁ ⟶ Y₂}
   (hfg : ε₁.hom ≫ g.hom = (OverShriek.relocalizePresheafFunctor h).map f.hom ≫ ε₂.hom)
-  {x' : GeometricPoint B W hW Z₁.obj} {x : GeometricPoint B T hT Y₁.obj}
+  {x' : GeometricPoint B W hW Z₁.1} {x : GeometricPoint B T hT Y₁.1}
   (ι : (smallerBaseChartsFunctor h ε₁).obj (geometricPointChart x') ≅ geometricPointChart x)
 
 include hfg in
 /-- A commutative diagram of étale charts over `f`, read over `T`. -/
-theorem smallerBase_chartDiagram_comm {U : SmallEtale B W hW Z₁.obj} {V : SmallEtale B W hW Z₂.obj}
+theorem smallerBase_chartDiagram_comm {U : SmallEtale B W hW Z₁.1} {V : SmallEtale B W hW Z₂.1}
     (g' : U.obj.left ⟶ V.obj.left) (hcomm : U.obj.hom ≫ f.hom = yoneda.map g' ≫ V.obj.hom) :
-    ((smallerBaseSmallEtaleEquivalenceOfIso B h ε₁).functor.obj U).obj.hom ≫ g.hom =
+    ((smallerBaseSmallEtaleEquivalenceOfIso B h ε₁).functor.obj U).1.hom ≫ g.hom =
       yoneda.map ((Over.map h).map g') ≫
-        ((smallerBaseSmallEtaleEquivalenceOfIso B h ε₂).functor.obj V).obj.hom := by
-  change (relocalizeChart B W T hW hT h U.obj.hom ≫ ε₁.hom) ≫ g.hom =
+        ((smallerBaseSmallEtaleEquivalenceOfIso B h ε₂).functor.obj V).1.hom := by
+  show (relocalizeChart B W T hW hT h U.obj.hom ≫ ε₁.hom) ≫ g.hom =
     yoneda.map ((Over.map h).map g') ≫ (relocalizeChart B W T hW hT h V.obj.hom ≫ ε₂.hom)
   rw [Category.assoc, hfg, ← Category.assoc, relocalizeChart_comp, hcomm,
     ← relocalizeChart_naturality, Category.assoc]
@@ -724,15 +699,14 @@ theorem stalkStructureMap_smallerBase :
     intro U V g' hcomm hpoint
     refine RingHom.ext fun s => ?_
     have hY : (pointStalkRingEquiv B W hW Z₂ (geometricPointMap f.hom x')).symm
-        (etaleLocalRingGerm B W hW Z₂.obj (geometricPointMap f.hom x') (op V) s) =
-        (etaleSitePoint B W hW Z₂.obj (geometricPointMap f.hom x')
-            Z₂.property).toPresheafFiber V.chart
+        (etaleLocalRingGerm B W hW Z₂.1 (geometricPointMap f.hom x') (op V) s) =
+        (etaleSitePoint B W hW Z₂.1 (geometricPointMap f.hom x') Z₂.2).toPresheafFiber V.chart
           ⟨V.point, V.point_comp⟩ (smallEtaleRingedTopos B W hW Z₂).O.obj s := by
       rw [RingEquiv.symm_apply_eq]
       exact (pointStalkRingEquiv_germ_neighborhood B W hW Z₂ _ V s).symm
     have hX := pointStalkRingEquiv_germ_neighborhood B W hW Z₁ x' U
       (Scheme.Γ.map (op ((BigFppfOver.toScheme B W hW).map g')) s)
-    let d : ChartDiagram B T hT Y₁.obj Y₂.obj g.hom :=
+    let d : ChartDiagram B T hT Y₁.1 Y₂.1 g.hom :=
       ⟨(smallerBaseSmallEtaleEquivalenceOfIso B h ε₁).functor.obj U.chart,
         (smallerBaseSmallEtaleEquivalenceOfIso B h ε₂).functor.obj V.chart,
         (Over.map h).map g', smallerBase_chartDiagram_comm h ε₁ ε₂ hfg g' hcomm⟩
@@ -741,15 +715,14 @@ theorem stalkStructureMap_smallerBase :
       ((smallerBaseFiberIso h ε₂ (smallerBasePointChartIsoMap h ε₁ ε₂ hfg ι)).hom.app V.chart
         ⟨V.point, V.point_comp⟩)
       (smallerBaseFiberIso_hom_app_val_comp h ε₁ ε₂ hfg ι _ _ g' hpoint) s
-    change _ = pointStalkRingEquiv B W hW Z₁ x' (φ.hom
+    show _ = pointStalkRingEquiv B W hW Z₁ x' (φ.hom
       ((pointStalkRingEquiv B W hW Z₂ (geometricPointMap f.hom x')).symm
-        (etaleLocalRingGerm B W hW Z₂.obj (geometricPointMap f.hom x') (op V) s)))
+        (etaleLocalRingGerm B W hW Z₂.1 (geometricPointMap f.hom x') (op V) s)))
     rw [hY, hφ]
-    change _ = pointStalkRingEquiv B W hW Z₁ x' ((smallerBaseStalkRingIso h ε₁ ι).inv
+    show _ = pointStalkRingEquiv B W hW Z₁ x' ((smallerBaseStalkRingIso h ε₁ ι).inv
       (stalkStructureMap B T hT g x ((smallerBaseStalkRingIso h ε₂
         (smallerBasePointChartIsoMap h ε₁ ε₂ hfg ι)).hom
-          ((etaleSitePoint B W hW Z₂.obj (geometricPointMap f.hom x')
-              Z₂.property).toPresheafFiber V.chart
+          ((etaleSitePoint B W hW Z₂.1 (geometricPointMap f.hom x') Z₂.2).toPresheafFiber V.chart
             ⟨V.point, V.point_comp⟩ (smallEtaleRingedTopos B W hW Z₂).O.obj s))))
     have e1 := smallerBaseStalkRingIso_hom_germ h ε₂ (smallerBasePointChartIsoMap h ε₁ ε₂ hfg ι)
       V.chart ⟨V.point, V.point_comp⟩ s
@@ -760,7 +733,7 @@ theorem stalkStructureMap_smallerBase :
     refine Eq.trans ?_ (congrArg (fun z => (smallerBaseStalkRingIso h ε₁ ι).inv
       (stalkStructureMap B T hT g x z)) e1).symm
     exact congrArg (fun z => (smallerBaseStalkRingIso h ε₁ ι).inv z) hd.symm
-  have huniq := (existsUnique_etaleLocalRingMap Z₁.property f.hom x').unique key
+  have huniq := (existsUnique_etaleLocalRingMap Z₁.2 f.hom x').unique key
     (isEtaleLocalRingMap_stalkStructureMap B W hW f x')
   ext z
   have h2 := DFunLike.congr_fun huniq (pointStalkRingEquiv B W hW Z₂ (geometricPointMap f.hom x') z)
@@ -809,6 +782,7 @@ end RestrictScalarsTorAmplitude
 
 section StalkTorAmplitudeStructureMap
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] Stacks.hasSheafCompose_forget₂_commRingCat
 
@@ -818,12 +792,11 @@ variable (B : BigFppfSite.{u₁}) (S : Scheme.{u₁}) (hS : B.Contains S)
 /-- The Tor amplitude of a geometric stalk read over `(f⁻¹𝒪_Y)_x̄` is its Tor amplitude read over
 `𝒪_{Y, f(x̄)}` along the fibre of the structure map (Stacks 04K2). -/
 theorem stalkTorAmplitude_iff_stalkStructureMap
-    (E : DerivedCategory (Modules.{u₁, u₁} B S hS X.obj X.property)) (x : GeometricPoint B S
-        hS X.obj)
+    (E : DerivedCategory (Modules.{u₁, u₁} B S hS X.1 X.2)) (x : GeometricPoint B S hS X.1)
     (a b : ℤ) :
     GeometricStalkTorAmplitude B S hS f E x a b ↔
       StacksDraft.TorAmplitude.HasTorAmplitudeCanonical
-        (((etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property).sheafFiber
+        (((etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2).sheafFiber
           (A := CommRingCat.{u₁})).obj (smallEtaleRingedTopos B S hS Y).O)
         ((ModuleCat.restrictScalars.{u₁} (stalkStructureMap B S hS f x).hom).mapDerivedCategory.obj
           ((geometricStalkFunctor B S hS x).mapDerivedCategory.obj E)) a b :=
@@ -838,6 +811,7 @@ end StalkTorAmplitudeStructureMap
 
 section MatchedStalks
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] Stacks.hasSheafCompose_forget₂_commRingCat
 
@@ -847,23 +821,23 @@ variable {B : BigFppfSite.{u₁}} {W T : Scheme.{u₁}} {hW : B.Contains W} {hT 
 /-- `AlgebraicGeometry.Space.smallerBaseStalkRingIso` as a ring homomorphism, with its source and
 target spelled as the stalks of the structure sheaves of the small étale ringed sites. -/
 abbrev smallerBaseStalkRingHom {Z : AlgebraicSpaces B W hW} {Y : AlgebraicSpaces B T hT}
-    (ε : (OverShriek.relocalizePresheafFunctor h).obj Z.obj ≅ Y.obj)
-    {x' : GeometricPoint B W hW Z.obj} {x : GeometricPoint B T hT Y.obj}
+    (ε : (OverShriek.relocalizePresheafFunctor h).obj Z.1 ≅ Y.1)
+    {x' : GeometricPoint B W hW Z.1} {x : GeometricPoint B T hT Y.1}
     (ι : (smallerBaseChartsFunctor h ε).obj (geometricPointChart x') ≅ geometricPointChart x) :
-    ((etaleSitePoint B W hW Z.obj x' Z.property).presheafFiber (A := CommRingCat.{u₁})).obj
-        (smallEtaleRingedSite B W hW Z.obj Z.property).O.obj ⟶
-      ((etaleSitePoint B T hT Y.obj x Y.property).presheafFiber (A := CommRingCat.{u₁})).obj
-        (smallEtaleRingedSite B T hT Y.obj Y.property).O.obj :=
+    ((etaleSitePoint B W hW Z.1 x' Z.2).presheafFiber (A := CommRingCat.{u₁})).obj
+        (smallEtaleRingedSite B W hW Z.1 Z.2).O.obj ⟶
+      ((etaleSitePoint B T hT Y.1 x Y.2).presheafFiber (A := CommRingCat.{u₁})).obj
+        (smallEtaleRingedSite B T hT Y.1 Y.2).O.obj :=
   (smallerBaseStalkRingIso h ε ι).hom
 
 /-- **The derived geometric stalks over the smaller base**: at matched geometric points, the
 derived stalk of the object corresponding to `E` is the derived stalk of `E`, with its scalars
 restricted along the comparison of the stalks of the structure sheaves. -/
 def smallerBaseDerivedStalkIso {Z : AlgebraicSpaces B W hW} {Y : AlgebraicSpaces B T hT}
-    (ε : (OverShriek.relocalizePresheafFunctor h).obj Z.obj ≅ Y.obj)
-    {x' : GeometricPoint B W hW Z.obj} {x : GeometricPoint B T hT Y.obj}
+    (ε : (OverShriek.relocalizePresheafFunctor h).obj Z.1 ≅ Y.1)
+    {x' : GeometricPoint B W hW Z.1} {x : GeometricPoint B T hT Y.1}
     (ι : (smallerBaseChartsFunctor h ε).obj (geometricPointChart x') ≅ geometricPointChart x)
-    (E : DerivedCategory (Modules.{u₁, u₁} B T hT Y.obj Y.property)) :
+    (E : DerivedCategory (Modules.{u₁, u₁} B T hT Y.1 Y.2)) :
     (geometricStalkFunctor B W hW x').mapDerivedCategory.obj
         ((smallerBaseDerivedEquivalence B h ε).functor.obj E) ≅
       (ModuleCat.restrictScalars.{u₁} (smallerBaseStalkRingHom h ε ι).hom).mapDerivedCategory.obj
@@ -872,9 +846,9 @@ def smallerBaseDerivedStalkIso {Z : AlgebraicSpaces B W hW} {Y : AlgebraicSpaces
       geometricStalkFunctor B T hT x ⋙
         ModuleCat.restrictScalars.{u₁} (smallerBaseStalkRingHom h ε ι).hom :=
     Stacks.reindexModuleStalkNatIso (smallerBaseSmallEtaleEquivalenceOfIso B h ε)
-      (etaleSitePoint B W hW Z.obj x' Z.property) (etaleSitePoint B T hT Y.obj x Y.property)
+      (etaleSitePoint B W hW Z.1 x' Z.2) (etaleSitePoint B T hT Y.1 x Y.2)
       (smallerBaseFiberIso h ε ι) (smallEtaleRingedTopos B T hT Y).O
-      (J' := SmallEtale.topology B W hW Z.obj)
+      (J' := SmallEtale.topology B W hW Z.1)
   let K := DerivedCategory.Q.objPreimage E
   let eK : DerivedCategory.Q.obj K ≅ E := DerivedCategory.Q.objObjPreimageIso E
   let F₂ := geometricStalkFunctor B W hW x'
@@ -897,18 +871,17 @@ def smallerBaseDerivedStalkIso {Z : AlgebraicSpaces B W hW} {Y : AlgebraicSpaces
     G₂.mapDerivedCategory.mapIso (G₁.mapDerivedCategory.mapIso eK)
 
 variable {Z₁ Z₂ : AlgebraicSpaces B W hW} {Y₁ Y₂ : AlgebraicSpaces B T hT}
-  (ε₁ : (OverShriek.relocalizePresheafFunctor h).obj Z₁.obj ≅ Y₁.obj)
-  (ε₂ : (OverShriek.relocalizePresheafFunctor h).obj Z₂.obj ≅ Y₂.obj) {f : Z₁ ⟶ Z₂} {g : Y₁ ⟶ Y₂}
+  (ε₁ : (OverShriek.relocalizePresheafFunctor h).obj Z₁.1 ≅ Y₁.1)
+  (ε₂ : (OverShriek.relocalizePresheafFunctor h).obj Z₂.1 ≅ Y₂.1) {f : Z₁ ⟶ Z₂} {g : Y₁ ⟶ Y₂}
   (hfg : ε₁.hom ≫ g.hom = (OverShriek.relocalizePresheafFunctor h).map f.hom ≫ ε₂.hom)
-  {x' : GeometricPoint B W hW Z₁.obj} {x : GeometricPoint B T hT Y₁.obj}
+  {x' : GeometricPoint B W hW Z₁.1} {x : GeometricPoint B T hT Y₁.1}
   (ι : (smallerBaseChartsFunctor h ε₁).obj (geometricPointChart x') ≅ geometricPointChart x)
 
 include hfg ι in
 /-- **Stalkwise relative Tor amplitude over the smaller base**: at matched geometric points, the
 Tor amplitude of the geometric stalk of `E` read over the target of `g` is that of the
 corresponding object read over the target of `f`. -/
-theorem stalkTorAmplitude_smallerBase_iff (E : DerivedCategory
-    (Modules.{u₁, u₁} B T hT Y₁.obj Y₁.property))
+theorem stalkTorAmplitude_smallerBase_iff (E : DerivedCategory (Modules.{u₁, u₁} B T hT Y₁.1 Y₁.2))
     (a b : ℤ) :
     GeometricStalkTorAmplitude B T hT g E x a b ↔
       GeometricStalkTorAmplitude B W hW f ((smallerBaseDerivedEquivalence B h ε₁).functor.obj E)
@@ -932,16 +905,16 @@ theorem stalkTorAmplitude_smallerBase_iff (E : DerivedCategory
 include hfg in
 /-- **The local stalk bound over the smaller base.** -/
 theorem hasLocalStalkTorBound_smallerBase_iff
-    (E : DerivedCategory (Modules.{u₁, u₁} B T hT Y₁.obj Y₁.property)) :
+    (E : DerivedCategory (Modules.{u₁, u₁} B T hT Y₁.1 Y₁.2)) :
     HasLocalStalkTorBound B T hT g E ↔
       HasLocalStalkTorBound B W hW f ((smallerBaseDerivedEquivalence B h ε₁).functor.obj E) := by
   let e := smallerBaseSmallEtaleEquivalenceOfIso B h ε₁
-  have hF : e.functor.IsCocontinuous (smallEtaleRingedSite B W hW Z₁.obj Z₁.property).J
-      (smallEtaleRingedSite B T hT Y₁.obj Y₁.property).J :=
+  have hF : e.functor.IsCocontinuous (smallEtaleRingedSite B W hW Z₁.1 Z₁.2).J
+      (smallEtaleRingedSite B T hT Y₁.1 Y₁.2).J :=
     (e.toAdjunction.isCocontinuous_iff_coverPreserving _ _).2
       (CoverPreserving.of_isContinuous _ _ _)
-  have hG : e.inverse.IsCocontinuous (smallEtaleRingedSite B T hT Y₁.obj Y₁.property).J
-      (smallEtaleRingedSite B W hW Z₁.obj Z₁.property).J :=
+  have hG : e.inverse.IsCocontinuous (smallEtaleRingedSite B T hT Y₁.1 Y₁.2).J
+      (smallEtaleRingedSite B W hW Z₁.1 Z₁.2).J :=
     (e.symm.toAdjunction.isCocontinuous_iff_coverPreserving _ _).2
       (CoverPreserving.of_isContinuous (F := e.functor) _ _)
   constructor
@@ -961,10 +934,12 @@ theorem hasLocalStalkTorBound_smallerBase_iff
     let ι := smallerBasePointChartIsoOfDerelocalize h ε₁ x
     exact (stalkTorAmplitude_smallerBase_iff h ε₁ ε₂ hfg ι E a b).2
       (hab _ ((smallerBaseFiberIso h ε₁ ι).inv.app (e.inverse.obj V)
-        ((etaleSitePoint B T hT Y₁.obj x Y₁.property).fiber.map (e.counitIso.inv.app V) ξ)))
+        ((etaleSitePoint B T hT Y₁.1 x Y₁.2).fiber.map (e.counitIso.inv.app V) ξ)))
 
 end MatchedStalks
 
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance] AlgebraicGeometry.Space.inverseImageRingedSite_hasWeakSheafify_over
   AlgebraicGeometry.Space.inverseImageRingedSite_wEqualsLocallyBijective_over
@@ -987,6 +962,7 @@ attribute [local instance] AlgebraicGeometry.Space.inverseImageRingedSite_hasWea
 
 section ChangeOfBase
 
+attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable (B : BigFppfSite.{u₁}) {W T : Scheme.{u₁}} {hW : B.Contains W} {hT : B.Contains T}

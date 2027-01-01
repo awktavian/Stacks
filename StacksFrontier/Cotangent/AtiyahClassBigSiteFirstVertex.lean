@@ -82,7 +82,7 @@ variable (A : Type u) [CommRing A] (B : CommAlgCat.{u} A)
 over `(P, α)` is the module of Kähler differentials of the universe lift of `A → P`. -/
 def atiyahRelativeDifferentialsPresheaf :
     PresheafOfModules.{u + 1} (atiyahRingSheaf A B).obj :=
-  PresheafOfModulesOfCommRing.DifferentialsConstruction.relativeDifferentials'
+  PresheafOfModules.DifferentialsConstruction.relativeDifferentials'
     (atiyahBaseHom A B).hom
 
 /-- **The sheaf of relative differentials `Ω_{𝒪/A}` on `CommAlgCat.atiyahSite`**, a sheaf of
@@ -95,9 +95,8 @@ def atiyahRelativeDifferentials :
 
 /-- The universal relative derivation of `𝒪` over `A̲` with values in `Ω_{𝒪/A}`. -/
 def atiyahUniversalDerivation :
-    PresheafOfModulesOfCommRing.Derivation' (atiyahRelativeDifferentials A B).val
-      (atiyahBaseHom A B).hom :=
-  PresheafOfModulesOfCommRing.DifferentialsConstruction.derivation' (atiyahBaseHom A B).hom
+    (atiyahRelativeDifferentials A B).val.Derivation' (atiyahBaseHom A B).hom :=
+  PresheafOfModules.DifferentialsConstruction.derivation' (atiyahBaseHom A B).hom
 
 /-- **[Stacks, Tag 04BL] for `CommAlgCat.atiyahSite`.** `Ω_{𝒪/A}` corepresents the functor
 sending a sheaf of `𝒪`-modules to the relative derivations of `𝒪` over `A̲` with values in it, so
@@ -112,14 +111,14 @@ def atiyahRelativeDifferentialsCorepresentableBy :
       (atiyahRelativeDifferentials A B) := by
   refine AlgebraicGeometry.SheafOfModules.universalDerivationCorepresentableBy.{u + 1, u + 1,
     u + 1, u + 1} _ _ _ (atiyahUniversalDerivation A B) (fun F D => ?_)
-  refine ⟨⟨(PresheafOfModulesOfCommRing.DifferentialsConstruction.isUniversal'
+  refine ⟨⟨(PresheafOfModules.DifferentialsConstruction.isUniversal'
     (atiyahBaseHom A B).hom).desc D⟩, ?_, fun g hg => ?_⟩
-  · exact (PresheafOfModulesOfCommRing.DifferentialsConstruction.isUniversal'
+  · exact (PresheafOfModules.DifferentialsConstruction.isUniversal'
       (atiyahBaseHom A B).hom).fac D
   · exact SheafOfModules.hom_ext
-      ((PresheafOfModulesOfCommRing.DifferentialsConstruction.isUniversal'
+      ((PresheafOfModules.DifferentialsConstruction.isUniversal'
         (atiyahBaseHom A B).hom).postcomp_injective _ _
-          (hg.trans ((PresheafOfModulesOfCommRing.DifferentialsConstruction.isUniversal'
+          (hg.trans ((PresheafOfModules.DifferentialsConstruction.isUniversal'
             (atiyahBaseHom A B).hom).fac D).symm))
 
 /-- **The first vertex of the Atiyah triangle is formed with `Ω_{𝒪/A}`.** The corepresenting
@@ -169,10 +168,9 @@ abbrev atiyahModuleOverConstant (M : ModuleCat.{u + 1} (ULift.{u + 1} (B : Type 
 variable (M : ModuleCat.{u + 1} (ULift.{u + 1} (B : Type u)))
 
 /-- **The first vertex of the Atiyah triangle before `Lπ_!`, with the sheafification and the
-corepresenting-object spelling undone.** The sealed sheafification of the tensor product is first
-identified with Mathlib's by `Stacks.SheafOfModules.Tensor.sheafTensorObjIso`; the latter is
-invertible because the topology is chaotic (`Stacks.ChaoticSite.sheafificationValIso`), and the
-corepresenting object is identified with `Ω_{𝒪/A}` by `CommAlgCat.atiyahDerivationsCoreprXIso`. -/
+corepresenting-object spelling undone.** The sheafification is invertible because the topology is
+chaotic (`Stacks.ChaoticSite.sheafificationValIso`), and the corepresenting object is identified
+with `Ω_{𝒪/A}` by `CommAlgCat.atiyahDerivationsCoreprXIso`. -/
 def atiyahFirstVertexTensorIso :
     Stacks.Atiyah.chaoticModel.obj
         (((Stacks.SheafOfModules.Tensor.sheafTensor (atiyahStructureSheaf A B)).flip.obj
@@ -183,8 +181,7 @@ def atiyahFirstVertexTensorIso :
             (atiyahRelativeDifferentialsPresheaf A B)).obj
         ((PresheafOfModules.restrictScalars (atiyahCoefficientHom A B)).obj
           (atiyahModuleOverConstant A B M)) :=
-  (SheafOfModules.forget _).mapIso (Stacks.SheafOfModules.Tensor.sheafTensorObjIso _ _ _) ≪≫
-    Stacks.ChaoticSite.sheafificationValIso _ _ ≪≫
+  Stacks.ChaoticSite.sheafificationValIso _ _ ≪≫
     AlgebraicGeometry.SheafOfModules.PresheafOfModules.tensorObjIsoRight _
       (Stacks.Atiyah.chaoticModel.mapIso (atiyahDerivationsCoreprXIso A B))
 

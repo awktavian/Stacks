@@ -66,15 +66,15 @@ namespace Stacks.Chow
 theorem support_cycleAssociatedToClosedSubscheme_subset (C : ChowSituation.{u})
     {X Z : Scheme.{u}} (f : X ⟶ C.S) [LocallyOfFiniteType f] (i : Z ⟶ X) [IsClosedImmersion i]
     (k : ℤ) :
-    Function.support (cycleAssociatedToClosedSubscheme C f i k).val ⊆ Set.range i.base :=
+    Function.support (cycleAssociatedToClosedSubscheme C f i k).1 ⊆ Set.range i.base :=
   Function.support_subset_iff'.2 fun x hx ↦
-    cycleAssociatedToClosedSubscheme_apply_eq_zero C f i k x fun ⟨ξ, hξ, _⟩ ↦ hx ⟨ξ.val, hξ⟩
+    cycleAssociatedToClosedSubscheme_apply_eq_zero C f i k x fun ⟨ξ, hξ, _⟩ ↦ hx ⟨ξ.1, hξ⟩
 
 /-- A proper pushforward of cycles is supported on the image of the morphism. -/
 theorem support_properPushforward_subset (C : ChowSituation.{u}) {X Y : Scheme.{u}}
     (sX : X ⟶ C.S) [LocallyOfFiniteType sX] (sY : Y ⟶ C.S) [LocallyOfFiniteType sY]
     (f : X ⟶ Y) [IsProper f] (hf : f ≫ sY = sX) (k : ℤ) (c : CycleGroup C sX k) :
-    Function.support (properPushforward C sX sY f hf k c).val ⊆ Set.range f.base :=
+    Function.support (properPushforward C sX sY f hf k c).1 ⊆ Set.range f.base :=
   Function.support_subset_iff'.2 fun y hy ↦ by
     rw [properPushforward_apply, Set.preimage_singleton_eq_empty.2 hy, finsum_mem_empty]
 
@@ -138,7 +138,7 @@ theorem gysinComponentCycle_of_le (W : X.IdealSheafData) (hW : IsIntegral W.subs
 theorem support_gysinComponentCycle_subset (W : X.IdealSheafData)
     (hW : IsIntegral W.subscheme)
     (hDim : schemeDeltaDimension C (W.subschemeι ≫ p) = ((k + 1 : ℤ) : EInt)) :
-    Function.support (gysinComponentCycle C p k L s chern W hW hDim).val ⊆
+    Function.support (gysinComponentCycle C p k L s chern W hW hDim).1 ⊆
       (Stacks.Divisors.zeroScheme X L s).subschemeι.base ⁻¹' (W.support : Set X) := by
   classical
   set D := Stacks.Divisors.zeroScheme X L s with hD
@@ -176,13 +176,13 @@ def IsGysinHomomorphism
     (hDim : ∀ j, schemeDeltaDimension C ((W j).subschemeι ≫ p) = ((k + 1 : ℤ) : EInt))
     (_hLocal : LocallyFinite (fun j ↦ ((W j).support : Set X)))
     (n : J → ℤ) (α : CycleGroup C p (k + 1)),
-    (∀ x : X, α.val x = ∑ᶠ j : J, n j *
-      (cycleAssociatedToClosedSubscheme C p (W j).subschemeι (k + 1)).val x) →
+    (∀ x : X, α.1 x = ∑ᶠ j : J, n j *
+      (cycleAssociatedToClosedSubscheme C p (W j).subschemeι (k + 1)).1 x) →
     ∃ β : CycleGroup C ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) k,
       F α = QuotientAddGroup.mk β ∧
       ∀ x : (Stacks.Divisors.zeroScheme X L s).subscheme,
-        β.val x = ∑ᶠ j : J, n j *
-          (gysinComponentCycle C p k L s chern (W j) (hW j) (hDim j)).val x
+        β.1 x = ∑ᶠ j : J, n j *
+          (gysinComponentCycle C p k L s chern (W j) (hW j) (hDim j)).1 x
 
 /-- **Stacks 02T8.** Construction of the additive Gysin map of the zero scheme of `s`, together
 with its locally finite component rule. -/
@@ -211,7 +211,7 @@ theorem gysinHomomorphism_of_not_le (W : X.IdealSheafData) (hW : IsIntegral W.su
         (cycleAssociatedToClosedSubscheme C
           ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p)
           ((W.comap (Stacks.Divisors.zeroScheme X L s).subschemeι).subschemeι) k) := by
-  change QuotientAddGroup.mk
+  show QuotientAddGroup.mk
     ((gysinRule C p k L s chern).extendCycleGroup
       (cycleAssociatedToClosedSubscheme C p W.subschemeι (k + 1))) = _
   rw [(gysinRule C p k L s chern).extendCycleGroup_cycleAssociatedToClosedSubscheme W hW hDim]
@@ -224,14 +224,14 @@ theorem gysinHomomorphism_finsum {J : Type u} (W : J → X.IdealSheafData)
     (hDim : ∀ j, schemeDeltaDimension C ((W j).subschemeι ≫ p) = ((k + 1 : ℤ) : EInt))
     (hLocal : LocallyFinite (fun j ↦ ((W j).support : Set X))) (n : J → ℤ)
     (α : CycleGroup C p (k + 1))
-    (hα : ∀ x : X, α.val x = ∑ᶠ j : J, n j *
-      (cycleAssociatedToClosedSubscheme C p (W j).subschemeι (k + 1)).val x) :
+    (hα : ∀ x : X, α.1 x = ∑ᶠ j : J, n j *
+      (cycleAssociatedToClosedSubscheme C p (W j).subschemeι (k + 1)).1 x) :
     ∃ β : CycleGroup C ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) k,
       gysinHomomorphism C p k L s chern α = QuotientAddGroup.mk β ∧
       ∀ x : (Stacks.Divisors.zeroScheme X L s).subscheme,
-        β.val x = ∑ᶠ j : J, n j *
-          (gysinComponentCycle C p k L s chern (W j) (hW j) (hDim j)).val x :=
-  (gysinHomomorphismConstruction C p k L s chern).property W hW hDim hLocal n α hα
+        β.1 x = ∑ᶠ j : J, n j *
+          (gysinComponentCycle C p k L s chern (W j) (hW j) (hDim j)).1 x :=
+  (gysinHomomorphismConstruction C p k L s chern).2 W hW hDim hLocal n α hα
 
 end Stacks.Chow
 

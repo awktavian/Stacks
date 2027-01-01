@@ -99,7 +99,7 @@ public theorem comap_map_gradedSymAlgMap_subtype (W : Submodule k V)
   have hsub : Ideal.map (SymPow.gradedSymAlgMap W.subtype) p.toIdeal
       ≤ Ideal.comap (SymPow.gradedSymAlgMap (W.projectionOnto U hU)) p.toIdeal := by
     refine Ideal.map_le_iff_le_comap.mpr fun x hx => ?_
-    change (SymPow.gradedSymAlgMap (W.projectionOnto U hU))
+    show (SymPow.gradedSymAlgMap (W.projectionOnto U hU))
       ((SymPow.gradedSymAlgMap W.subtype) x) ∈ p.toIdeal
     rwa [hfun x]
   refine HomogeneousIdeal.toIdeal_injective
@@ -190,16 +190,16 @@ the ideal `z` generates. -/
 public theorem mem_closure_coneGenericPoint (W : Submodule k V)
     (z : projectiveSpaceOfModule k ↥W) (y : (projectionDomain k V W).toScheme)
     (hy : (projection k V W).base y ∈ closure ({z} : Set (projectiveSpaceOfModule k ↥W))) :
-    (y.val : projectiveSpaceOfModule k V) ∈
+    (y.1 : projectiveSpaceOfModule k V) ∈
       closure ({coneGenericPoint k V W z} : Set (projectiveSpaceOfModule k V)) := by
   have hle : z.asHomogeneousIdeal ≤ ((projection k V W).base y).asHomogeneousIdeal :=
     (ProjectiveSpectrum.le_iff_mem_closure _ z ((projection k V W).base y)).mpr hy
   have heq : ((projection k V W).base y).asHomogeneousIdeal
-      = (y.val : projectiveSpaceOfModule k V).asHomogeneousIdeal.comap
+      = (y.1 : projectiveSpaceOfModule k V).asHomogeneousIdeal.comap
         (SymPow.gradedSymAlgMap W.subtype) :=
     mapHom_base_asHomogeneousIdeal _ _ (SymPow.gradedSymAlgMap W.subtype) y
   rw [heq] at hle
-  refine (ProjectiveSpectrum.le_iff_mem_closure _ (coneGenericPoint k V W z) y.val).mp ?_
+  refine (ProjectiveSpectrum.le_iff_mem_closure _ (coneGenericPoint k V W z) y.1).mp ?_
   exact HomogeneousIdeal.map_le_of_le_comap _ hle
 
 /-- **A point of `𝐏(V)` contains no nonzero scalar**, so its homogeneous prime lies inside the
@@ -211,7 +211,7 @@ public theorem asHomogeneousIdeal_le_irrelevant (z : projectiveSpaceOfModule k V
   intro a ha
   rw [HomogeneousIdeal.mem_irrelevant_iff, GradedRing.proj_apply]
   exact eq_zero_of_mem_symmetricPower_zero k V z
-    (DirectSum.decompose (fun n => SymPow.symmetricPower n k V) a 0).property
+    (DirectSum.decompose (fun n => SymPow.symmetricPower n k V) a 0).2
     (z.asHomogeneousIdeal.isHomogeneous 0 ha)
 
 /-- **The vertex lies in the closure of the generic point of the cone.** A point of the linear

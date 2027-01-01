@@ -98,7 +98,7 @@ theorem yoneda_map_toTerminalHom_eq {X : (BigFppfOver B V hV)ᵒᵖ ⥤ Type u}
     yoneda.map (toTerminalHom B V hV T) = φ ≫ toYonedaId B V hV X := by
   ext Z s
   refine Over.OverMorphism.ext ?_
-  change Over.Hom.left (s ≫ toTerminalHom B V hV T) = (unop Z).hom
+  show Over.Hom.left (s ≫ toTerminalHom B V hV T) = (unop Z).hom
   rw [Over.comp_left]
   exact Over.w s
 
@@ -138,44 +138,39 @@ variable (S : Scheme.{u}) (hS : B.Contains S)
 condition over the smaller base.** Both sides are the condition on the structural morphism of the
 lower-shriek extension, which does not depend on the base. -/
 theorem holdsOnEveryEtaleChart_algebraicSpaceMap_iff (P : MorphismProperty Scheme.{u})
-    (U : BigFppfOver B S hS) (X : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-    (hX : IsAlgebraicSpace B U.left.obj U.left.property X) :
+    (U : BigFppfOver B S hS) (X : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+    (hX : IsAlgebraicSpace B U.left.1 U.left.2 X) :
     HoldsOnEveryEtaleChart B S hS P
         (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
-              ⟨X, hX⟩)).hom ↔
-      HoldsOnEveryEtaleChart B U.left.obj U.left.property P (toYonedaId B U.left.obj
-          U.left.property X) := by
+          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨X, hX⟩)).hom ↔
+      HoldsOnEveryEtaleChart B U.left.1 U.left.2 P (toYonedaId B U.left.1 U.left.2 X) := by
   have h1 : HoldsOnEveryEtaleChart B S hS P
-        ((spacesOverSmallerBaseFunctorForgetIso B U.left.obj S U.left.property hS U.hom).inv.app
-            ⟨X, hX⟩ ≫
-          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
-              ⟨X, hX⟩).obj.hom) ↔
+        ((spacesOverSmallerBaseFunctorForgetIso B U.left.1 S U.left.2 hS U.hom).inv.app ⟨X, hX⟩ ≫
+          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨X, hX⟩).1.hom) ↔
       HoldsOnEveryEtaleChart B S hS P
-        (((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
-            ⟨X, hX⟩).obj.hom) :=
+        (((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨X, hX⟩).1.hom) :=
     holdsOnEveryEtaleChart_iso_comp_iff B S hS P _ _
-  rw [relocalizeToYoneda_eq B U.left.obj S U.left.property hS U.hom ⟨X, hX⟩] at h1
+  rw [relocalizeToYoneda_eq B U.left.1 S U.left.2 hS U.hom ⟨X, hX⟩] at h1
   exact h1.symm.trans
-    (holdsOnEveryEtaleChart_relocalizeToYoneda_iff B U.left.obj S U.left.property hS U.hom P X)
+    (holdsOnEveryEtaleChart_relocalizeToYoneda_iff B U.left.1 S U.left.2 hS U.hom P X)
 
 /-- **The point set of an algebraic space over `U.left.1` whose structural morphism is surjective
 is nonempty**, provided the scheme underlying `U` is. The structural morphism is the one of
 Stacks 04SG, and the comparison of the two point sets is
 `AlgebraicGeometry.Space.pointsRelocalize_bijective`. -/
 theorem nonempty_points_of_isSurjective_algebraicSpaceMap
-    (U : BigFppfOver B S hS) (X : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-    (hX : IsAlgebraicSpace B U.left.obj U.left.property X)
+    (U : BigFppfOver B S hS) (X : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+    (hX : IsAlgebraicSpace B U.left.1 U.left.2 X)
     (hsurj : IsSurjective B S hS
       (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨X, hX⟩)).hom)
+        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨X, hX⟩)).hom)
     (hne : Nonempty ((BigFppfOver.toScheme B S hS).obj U)) :
-    Nonempty (points B U.left.obj U.left.property X) := by
+    Nonempty (points B U.left.1 U.left.2 X) := by
   obtain ⟨v⟩ := hne
   obtain ⟨z, -⟩ := hsurj ((pointsEquivScheme B S hS (Over.mk U.hom)).symm v)
   have hz := pointsHomeomorphOfIso B S hS
-    ((spacesOverSmallerBaseFunctorForgetIso B U.left.obj S U.left.property hS U.hom).app ⟨X, hX⟩) z
-  exact ⟨(pointsRelocalize_surjective B U.left.obj S U.left.property hS U.hom X hz).choose⟩
+    ((spacesOverSmallerBaseFunctorForgetIso B U.left.1 S U.left.2 hS U.hom).app ⟨X, hX⟩) z
+  exact ⟨(pointsRelocalize_surjective B U.left.1 S U.left.2 hS U.hom X hz).choose⟩
 
 /-- **The second and third steps of the proof of Stacks 06DA.** An algebraic space over the scheme
 underlying an object `U` of the big fppf site of `S`, whose structural morphism of Stacks 04SG is
@@ -187,23 +182,23 @@ through one of its points is nonempty; and local finite presentation of the stru
 that chart is the every-étale-chart condition of Stacks 03XP applied to the square the chart
 fills. -/
 theorem exists_nonempty_etaleChart_locallyOfFinitePresentation
-    (U : BigFppfOver B S hS) (X : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-    (hX : IsAlgebraicSpace B U.left.obj U.left.property X)
+    (U : BigFppfOver B S hS) (X : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+    (hX : IsAlgebraicSpace B U.left.1 U.left.2 X)
     (hsurj : IsSurjective B S hS
       (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨X, hX⟩)).hom)
+        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨X, hX⟩)).hom)
     (hlfp : IsLocallyOfFinitePresentation B S hS
       (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨X, hX⟩)).hom)
+        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨X, hX⟩)).hom)
     (hne : Nonempty ((BigFppfOver.toScheme B S hS).obj U)) :
-    ∃ (T : BigFppfOver B U.left.obj U.left.property) (φ : yoneda.obj T ⟶ X),
-      IsEtale B U.left.obj U.left.property φ ∧
-      Nonempty ((BigFppfOver.toScheme B U.left.obj U.left.property).obj T) ∧
+    ∃ (T : BigFppfOver B U.left.1 U.left.2) (φ : yoneda.obj T ⟶ X),
+      IsEtale B U.left.1 U.left.2 φ ∧
+      Nonempty ((BigFppfOver.toScheme B U.left.1 U.left.2).obj T) ∧
       LocallyOfFinitePresentation (B.inclusion.map T.hom) := by
   obtain ⟨x⟩ := nonempty_points_of_isSurjective_algebraicSpaceMap B S hS U X hX hsurj hne
-  obtain ⟨T, φ, hφ, hTne⟩ := exists_nonempty_etaleChart B U.left.obj U.left.property hX x
-  refine ⟨T, φ, isEtale_of_presheaf_etale B U.left.obj U.left.property hφ, hTne, ?_⟩
-  exact prop_inclusion_map_hom_of_holdsOnEveryEtaleChart B U.left.obj U.left.property _
+  obtain ⟨T, φ, hφ, hTne⟩ := exists_nonempty_etaleChart B U.left.1 U.left.2 hX x
+  refine ⟨T, φ, isEtale_of_presheaf_etale B U.left.1 U.left.2 hφ, hTne, ?_⟩
+  exact prop_inclusion_map_hom_of_holdsOnEveryEtaleChart B U.left.1 U.left.2 _
     ((holdsOnEveryEtaleChart_algebraicSpaceMap_iff B S hS _ U X hX).mp hlfp) T φ hφ
 
 end AlgebraicGeometry.Space

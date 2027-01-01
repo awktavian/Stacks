@@ -55,26 +55,26 @@ open immersion, and `X` is separated and of finite type over `Y`. Moreover the m
 theorem exists_isAdmissibleBlowup_isOpenImmersion_of_isOpenImmersion_unconditional
     {Y U X₁ X₂ : AlgebraicSpaces B S hS}
     (f₁ : X₁ ⟶ Y) (f₂ : X₂ ⟶ Y) (j₁ : U ⟶ X₁) (j₂ : U ⟶ X₂)
-    (hYqc : IsQuasiCompactSpace B S hS Y.obj)
-    (hYqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y.obj)
+    (hYqc : IsQuasiCompactSpace B S hS Y.1)
+    (hYqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y.1)
     (hj₁ : IsOpenImmersion B S hS j₁.hom) (hj₂ : IsOpenImmersion B S hS j₂.hom)
     (hj : j₁ ≫ f₁ = j₂ ≫ f₂)
-    (hUft : IsFiniteType B S hS (j₁ ≫ f₁).hom)
+    (hUft : IsFiniteType B S hS (j₁ ≫ f₁).hom) (hUsep : IsSeparated B S hS (j₁ ≫ f₁).hom)
     (hX₁ft : IsFiniteType B S hS f₁.hom) (hX₁sep : IsSeparated B S hS f₁.hom)
     (hX₂ft : IsFiniteType B S hS f₂.hom) (hX₂sep : IsSeparated B S hS f₂.hom) :
     ∃ (X₁' X₂' X : AlgebraicSpaces B S hS) (b₁ : X₁' ⟶ X₁) (b₂ : X₂' ⟶ X₂)
       (i₁ : X₁' ⟶ X) (i₂ : X₂' ⟶ X) (g : X ⟶ Y) (u₁ : U ⟶ X₁') (u₂ : U ⟶ X₂'),
       IsAdmissibleBlowup B S hS ⟨Subfunctor.range j₁.hom, @isOpenSubspace_range_of_open B S hS
-        _ _ j₁.hom (mono_of_isOpenImmersion B S hS _ hj₁) U.property hj₁⟩ b₁ ∧
+        _ _ j₁.hom (mono_of_isOpenImmersion B S hS _ hj₁) U.2 hj₁⟩ b₁ ∧
       IsAdmissibleBlowup B S hS ⟨Subfunctor.range j₂.hom, @isOpenSubspace_range_of_open B S hS
-        _ _ j₂.hom (mono_of_isOpenImmersion B S hS _ hj₂) U.property hj₂⟩ b₂ ∧
+        _ _ j₂.hom (mono_of_isOpenImmersion B S hS _ hj₂) U.2 hj₂⟩ b₂ ∧
       IsOpenImmersion B S hS i₁.hom ∧ IsOpenImmersion B S hS i₂.hom ∧
       IsSeparated B S hS g.hom ∧ IsFiniteType B S hS g.hom ∧
       i₁ ≫ g = b₁ ≫ f₁ ∧ i₂ ≫ g = b₂ ≫ f₂ ∧
       u₁ ≫ b₁ = j₁ ∧ u₂ ≫ b₂ = j₂ ∧ u₁ ≫ i₁ = u₂ ≫ i₂ ∧
       IsOpenImmersion B S hS u₁.hom ∧ IsOpenImmersion B S hS u₂.hom :=
   exists_isAdmissibleBlowup_isOpenImmersion_of_isOpenImmersion B.contains_terminal
-    f₁ f₂ j₁ j₂ hYqc hYqs hj₁ hj₂ hj hUft hX₁ft hX₁sep hX₂ft hX₂sep
+    f₁ f₂ j₁ j₂ hYqc hYqs hj₁ hj₂ hj hUft hUsep hX₁ft hX₁sep hX₂ft hX₂sep
     (exists_integralFiniteSystem_of_isFinite B S hS)
     (exists_closedImmersion_separated_finitePresentation_of_finiteType B S hS)
 

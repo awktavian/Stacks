@@ -149,10 +149,10 @@ theorem properPushforward_fundamentalCycle (C : ChowSituation.{u}) {X Y : Scheme
     WithBotTop.coe_injective ((schemeDeltaDimension_eq_genericPoint C sX).symm.trans hnX)
   have hrelY : relativeDimension C.dimensionFunction sY (genericPoint Y) = n :=
     WithBotTop.coe_injective ((schemeDeltaDimension_eq_genericPoint C sY).symm.trans hnY)
-  have hXsingle : (cycleAssociatedToClosedSubscheme C sX (𝟙 X) n).val =
+  have hXsingle : (cycleAssociatedToClosedSubscheme C sX (𝟙 X) n).1 =
       @Function.locallyFinsuppWithin.single X _ ℤ (Classical.decEq X) _ (genericPoint X) (1 : ℤ) :=
     cycleAssociatedToClosedSubscheme_eq_single C sX (𝟙 X) n hrelX
-  have hYsingle : (cycleAssociatedToClosedSubscheme C sY (𝟙 Y) n).val =
+  have hYsingle : (cycleAssociatedToClosedSubscheme C sY (𝟙 Y) n).1 =
       @Function.locallyFinsuppWithin.single Y _ ℤ (Classical.decEq Y) _ (genericPoint Y) (1 : ℤ) :=
     cycleAssociatedToClosedSubscheme_eq_single C sY (𝟙 Y) n hrelY
   have hdeg : (f.residueDegree (genericPoint X) : ℤ) =
@@ -162,7 +162,7 @@ theorem properPushforward_fundamentalCycle (C : ChowSituation.{u}) {X Y : Scheme
   rw [properPushforward_single C sX sY f hf n (genericPoint X) _ hXsingle, hgen,
     ite_eq_left hrelY]
   change _ = (Module.finrank Y.functionField X.functionField : ℤ) •
-    (cycleAssociatedToClosedSubscheme C sY (𝟙 Y) n).val
+    (cycleAssociatedToClosedSubscheme C sY (𝟙 Y) n).1
   rw [hYsingle]
   refine Function.locallyFinsuppWithin.ext fun y ↦ ?_
   by_cases hy : y = genericPoint Y <;> simp [hy, ← hdeg]

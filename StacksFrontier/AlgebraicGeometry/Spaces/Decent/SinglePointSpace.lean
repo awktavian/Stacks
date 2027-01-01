@@ -235,17 +235,6 @@ section SinglePoint
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance hasPullbacks_presheaf_SinglePointSpace :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-/-- Pullbacks of presheaves on the big fppf site, as a direct shortcut. -/
-local instance (priority := high) hasPullback_presheaf_SinglePointSpace
-    {P Q W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : P ⟶ W) (g : Q ⟶ W) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- **Stacks 047Z, part (1).** A decent algebraic space over `S` whose point set is a singleton
 is a scheme. -/
 @[stacks 047Z "part (1)"]
@@ -325,7 +314,7 @@ theorem isRepresentable_of_subsingleton_points (hX : IsAlgebraicSpace B S hS X)
     isEquivalenceRelation_of_isPullback B S hS ψ t s hpb
   obtain ⟨A, _, g, π, hsize, _, hsurjπ, hqpb⟩ :=
     exists_quotient_of_isFiniteLocallyFree_relation S (H.map t) (H.map s)
-  have hA : B.Contains (Spec (CommRingCat.of A)) := lt_of_le_of_lt hsize V.left.property
+  have hA : B.Contains (Spec (CommRingCat.of A)) := lt_of_le_of_lt hsize V.left.2
   obtain ⟨-, e, -, -⟩ :=
     exists_iso_yoneda_of_isPullback B S hS hX ψ t s hpb hψsurj hψ
       (U' := Over.mk (⟨g⟩ : B.obj hA ⟶ B.obj hS)) π

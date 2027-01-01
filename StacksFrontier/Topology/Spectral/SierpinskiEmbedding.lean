@@ -1,6 +1,5 @@
 module
 
-public import Mathlib.Topology.Spectral.Basic
 public import StacksFrontier.Topology.Spectral.ConstructibleTopology
 
 /-!
@@ -210,7 +209,7 @@ private lemma piDiscreteTopology_le_constructibleTopology (I : Type u) :
   intro f hf
   have hsc_cover := isOpen_pi_iff.mp hs_closed.isOpen_compl
   have hJ : ∀ g : (sᶜ : Set (SierpinskiProduct I)), ∃ (J : Finset I) (v : I → Set Prop),
-      (∀ a ∈ J, IsOpen (v a) ∧ g.val a ∈ v a) ∧ (J : Set I).pi v ⊆ sᶜ :=
+      (∀ a ∈ J, IsOpen (v a) ∧ g.1 a ∈ v a) ∧ (J : Set I).pi v ⊆ sᶜ :=
     fun ⟨g, hg⟩ => hsc_cover g hg
   choose J v hv using hJ
   have hc_open : ∀ g : (sᶜ : Set (SierpinskiProduct I)), IsOpen ((J g : Set I).pi (v g)) :=
@@ -345,10 +344,10 @@ private lemma isCompact_subtypeDiscreteTopology_of_isOpen {I : Type u}
   classical
   obtain ⟨W, hWo, hWeq⟩ := isOpen_induced_iff.mp hAo
   have hpt : ∀ x : A, ∃ (J : Finset I) (v : I → Set Prop), (∀ i ∈ J, IsOpen (v i)) ∧
-      (x.val : SierpinskiProduct I) ∈ (J : Set I).pi v ∧ (J : Set I).pi v ⊆ W := by
+      (x.1 : SierpinskiProduct I) ∈ (J : Set I).pi v ∧ (J : Set I).pi v ⊆ W := by
     intro x
-    have hxW : (x.val : SierpinskiProduct I) ∈ W := by
-      have hx : x.val ∈ Subtype.val ⁻¹' W := hWeq ▸ x.property
+    have hxW : (x.1 : SierpinskiProduct I) ∈ W := by
+      have hx : x.1 ∈ Subtype.val ⁻¹' W := hWeq ▸ x.2
       exact hx
     obtain ⟨J, v, hv, hJv⟩ := isOpen_pi_iff.mp hWo _ hxW
     exact ⟨J, v, fun i hi => (hv i hi).1, Set.mem_pi.mpr fun i hi => (hv i hi).2, hJv⟩
@@ -494,7 +493,7 @@ theorem spectralSpace_of_isClosed_withConstructibleTopology (I : Type u)
   have : QuasiSober S := by
     refine QuasiSober.mk fun {Z'} hZ'irr hZ'cl => ?_
     have hZS : Subtype.val '' Z' ⊆ S := fun f hf => by
-      obtain ⟨x, -, rfl⟩ := hf; exact x.property
+      obtain ⟨x, -, rfl⟩ := hf; exact x.2
     have hZirr : IsIrreducible (Subtype.val '' Z') :=
       hZ'irr.image _ continuous_subtype_val.continuousOn
     obtain ⟨g, hg⟩ := (quasiSober_sierpinskiProduct I).sober hZirr.closure isClosed_closure
@@ -516,12 +515,12 @@ instance spectralSpace_sierpinskiProduct (I : Type u) : SpectralSpace (Sierpinsk
 quasi-compact open subsets of `X`: the `U`-th coordinate of the image of `x` is the proposition
 `x ∈ U`. -/
 def memCompactOpens (X : Type u) [TopologicalSpace X] :
-    X → SierpinskiProduct {U : Set X // IsOpen U ∧ IsCompact U} := fun x U => x ∈ U.val
+    X → SierpinskiProduct {U : Set X // IsOpen U ∧ IsCompact U} := fun x U => x ∈ U.1
 
 /-- The preimage of the `U`-th coordinate set under `memCompactOpens` is `U` itself. -/
 theorem preimage_memCompactOpens_setOf_apply {X : Type u} [TopologicalSpace X]
     (U : {U : Set X // IsOpen U ∧ IsCompact U}) :
-    memCompactOpens X ⁻¹' {f | f U} = U.val := rfl
+    memCompactOpens X ⁻¹' {f | f U} = U.1 := rfl
 
 /-- `memCompactOpens X` is continuous for the constructible topologies. -/
 theorem continuous_constructibleTopology_memCompactOpens (X : Type u) [TopologicalSpace X] :
@@ -532,9 +531,9 @@ theorem continuous_constructibleTopology_memCompactOpens (X : Type u) [Topologic
   refine @continuous_pi X _ (fun _ => Prop) (constructibleTopology X) (fun _ => ⊥) _ fun U => ?_
   rw [@continuous_def X Prop (constructibleTopology X) ⊥]
   exact fun s _ => isOpen_preimage_of_isOpen_of_isOpen_compl
-    (U.property.2.isOpen_constructibleTopology_of_isOpen U.property.1)
+    (U.2.2.isOpen_constructibleTopology_of_isOpen U.2.1)
     (IsCompact.isOpen_constructibleTopology_of_isClosed
-      (by rw [compl_compl]; exact U.property.2) U.property.1.isClosed_compl) s
+      (by rw [compl_compl]; exact U.2.2) U.2.1.isClosed_compl) s
 
 /-- `memCompactOpens X` is a topological embedding when the quasi-compact opens of `X` form a basis
 and `X` is Kolmogorov. -/
@@ -542,7 +541,7 @@ theorem isEmbedding_memCompactOpens (X : Type u) [TopologicalSpace X] [Prespectr
     [T0Space X] : IsEmbedding (memCompactOpens X) := by
   have hbasis := PrespectralSpace.isTopologicalBasis (X := X)
   have hcont : Continuous (memCompactOpens X) :=
-    continuous_pi fun U => continuous_Prop.mpr U.property.1
+    continuous_pi fun U => continuous_Prop.mpr U.2.1
   have hle : TopologicalSpace.induced (memCompactOpens X) inferInstance ≤
       generateFrom {U : Set X | IsOpen U ∧ IsCompact U} := by
     refine le_generateFrom fun W hW => ?_

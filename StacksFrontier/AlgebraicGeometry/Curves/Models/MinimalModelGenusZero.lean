@@ -307,7 +307,7 @@ private theorem RegularProperModelSituation.exists_iso_componentIdeal_of_apply_g
     rw [Scheme.Hom.ker_eq_vanishingIdeal_closure_range]
     congr 1
     ext1
-    change closure (Set.range j) = closure (S.specialFiberι.base '' (Z.val : Set S.specialFiber))
+    show closure (Set.range j) = closure (S.specialFiberι.base '' (Z.1 : Set S.specialFiber))
     rw [(S.isClosed_image_specialFiberComponent Z).closure_eq,
       ← S.closure_singleton_genericPoint_specialFiberComponent Z,
       show (S.specialFiberComponentIdeal Z).subschemeι.base
@@ -354,8 +354,8 @@ private theorem RegularProperModelSituation.subsingleton_irreducibleComponents_c
   refine ⟨fun a b => ?_⟩
   obtain ⟨a', rfl⟩ := (S.contractedComponentEquiv hf).surjective a
   obtain ⟨b', rfl⟩ := (S.contractedComponentEquiv hf).surjective b
-  have h1 : a'.val = ZD := (hcover a'.val).resolve_right a'.property
-  have h2 : b'.val = ZD := (hcover b'.val).resolve_right b'.property
+  have h1 : a'.1 = ZD := (hcover a'.1).resolve_right a'.2
+  have h2 : b'.1 = ZD := (hcover b'.1).resolve_right b'.2
   rw [Subtype.ext (h1.trans h2.symm)]
 
 /-- If a component `C_Z` of multiplicity one is contracted by `f`, the special fibre ideal of the

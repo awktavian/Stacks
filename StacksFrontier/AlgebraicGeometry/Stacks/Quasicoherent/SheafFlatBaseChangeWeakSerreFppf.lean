@@ -119,6 +119,12 @@ namespace AlgebraicGeometry.Stack
 variable (B : BigFppfSite.{u}) (E : BigEtaleSite.{u}) (h : E.cutoff = B.cutoff)
   (S : Scheme.{u}) (hS : B.Contains S) (𝒳 : AlgebraicStacks.{u, w} B S hS)
 
+-- The global instance `Stacks.Cohomology.SiteModules.moduleSheavesAbelian` is stated at a module
+-- universe which is a `max` of four universe variables; at the module universe `u` of the
+-- schemes used here, instance search against it leaves a stuck universe constraint. The instance
+-- that applies is Mathlib's `SheafOfModules.instAbelian`.
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+
 attribute [local instance] FlatFppf.hasSheafify_fppf_addCommGrpCat
   FlatFppf.wEqualsLocallyBijective_fppf_addCommGrpCat
 

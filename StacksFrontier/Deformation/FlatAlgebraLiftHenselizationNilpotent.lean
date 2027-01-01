@@ -49,9 +49,8 @@ of `𝔟` and `Q'` the henselization of `(P', 𝔭')`.
 
 The henselization of `(B, 𝔟)` is described by the henselian-pair condition together with the
 universal property, as in `StacksFrontier.Deformation.FlatAlgebraLiftHenselization`, whose
-equivalence `Deformation.hasFlatAlgebraLift_henselization_iff` assumes the refuted `h0DZ2` and is
-therefore vacuous; this file replaces it as the formalization of Stacks 0DZB. The comparison ring
-`Q'` is the canonical `henselization P' 𝔭'`. Only `A'` needs to
+conditional `@[stacks 0DZB]` registration (on `h0DZ2`, a hypothesis that is refuted) this file
+supersedes. The comparison ring `Q'` is the canonical `henselization P' 𝔭'`. Only `A'` needs to
 be Noetherian for the proof; the source's Noetherian hypothesis on `A` is kept.
 
 ## References
@@ -193,7 +192,8 @@ theorem exists_flat_quotient_henselization
   have hghsurj : Function.Surjective gh := by
     intro z
     obtain ⟨t, rfl⟩ := hbij.2 z
-    induction t using TensorProduct.inductionOn with
+    induction t using TensorProduct.induction_on with
+    | zero => exact ⟨0, by simp⟩
     | tmul q y =>
         obtain ⟨p, rfl⟩ := hπ y
         refine ⟨q * algebraMap P' Q' p, ?_⟩

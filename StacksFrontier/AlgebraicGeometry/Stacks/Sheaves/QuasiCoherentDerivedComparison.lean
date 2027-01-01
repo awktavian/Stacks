@@ -83,37 +83,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 `x` of `𝒳_{affine}` and every K-flat complex `M^•` of `O(x)`-modules the canonical map
 `M^• ⟶ RΓ((𝒳_{affine, τ}/x), (M^• ⊗_{O(x)} O_x)^#)` is a quasi-isomorphism. -/
 theorem isLocallyKFlatAcyclic_affine :
-    haveI :=
-      Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{v, w, max u t}
-        (J := (AffineCategory.siteKindRingedSite B S hS p hp τ).J)
-    haveI :=
-      Stacks.Cohomology.SiteModules.site_wEqualsLocallyBijective_addCommGrp.{v, w, max u t}
-        (J := (AffineCategory.siteKindRingedSite B S hS p hp τ).J)
-    haveI : ∀ X : (AffineCategory.siteKindRingedSite B S hS p hp τ).C,
-        HasSheafify ((AffineCategory.siteKindRingedSite B S hS p hp τ).J.over X)
-          AddCommGrpCat.{max t u v w} := fun _ ↦
-      Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{max v w, w, max u t}
-    haveI : ∀ X : (AffineCategory.siteKindRingedSite B S hS p hp τ).C,
-        ((AffineCategory.siteKindRingedSite B S hS p hp τ).J.over X).WEqualsLocallyBijective
-          AddCommGrpCat.{max t u v w} := fun _ ↦
-      Stacks.Cohomology.SiteModules.site_wEqualsLocallyBijective_addCommGrp.{max v w, w, max u t}
     IsLocallyKFlatAcyclic.{t}
       ((Stacks.SheafOfModules.Tensor.ringSheaf (AffineCategory.siteKindRingedSite B S hS p hp τ).O))
       (affineStructurePresheaf_comm B S hS p) :=
-  haveI :=
-    Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{v, w, max u t}
-      (J := (AffineCategory.siteKindRingedSite B S hS p hp τ).J)
-  haveI :=
-    Stacks.Cohomology.SiteModules.site_wEqualsLocallyBijective_addCommGrp.{v, w, max u t}
-      (J := (AffineCategory.siteKindRingedSite B S hS p hp τ).J)
-  haveI : ∀ X : (AffineCategory.siteKindRingedSite B S hS p hp τ).C,
-      HasSheafify ((AffineCategory.siteKindRingedSite B S hS p hp τ).J.over X)
-        AddCommGrpCat.{max t u v w} := fun _ ↦
-    Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{max v w, w, max u t}
-  haveI : ∀ X : (AffineCategory.siteKindRingedSite B S hS p hp τ).C,
-      ((AffineCategory.siteKindRingedSite B S hS p hp τ).J.over X).WEqualsLocallyBijective
-        AddCommGrpCat.{max t u v w} := fun _ ↦
-    Stacks.Cohomology.SiteModules.site_wEqualsLocallyBijective_addCommGrp.{max v w, w, max u t}
   isLocallyKFlatAcyclic_of_baseChange.{t} _ _
     (AffineCategory.isSheaf_baseChange_affineSlice.{u, v, w, t} B S hS hp τ)
     (AffineCategory.isZero_rightDerived_evaluation_baseChange_affineSlice.{u, v, w, t} B S hS hp τ)
@@ -121,37 +93,9 @@ theorem isLocallyKFlatAcyclic_affine :
 /-- Under hypothesis (2) the unit `M ⟶ Rε_*(ε^*M)` is invertible at every `M` in `QC(𝒳)`. -/
 theorem isIso_unit_affine (M : DMod.{t} (affineStructurePresheaf B S hS p))
     (hM : IsQuasiCoherentObject.{u, v, w, t} B S hS p M) :
-    haveI :=
-      Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{v, w, max u t}
-        (J := (AffineCategory.siteKindRingedSite B S hS p hp τ).J)
-    haveI :=
-      Stacks.Cohomology.SiteModules.site_wEqualsLocallyBijective_addCommGrp.{v, w, max u t}
-        (J := (AffineCategory.siteKindRingedSite B S hS p hp τ).J)
-    haveI : ∀ X : (AffineCategory.siteKindRingedSite B S hS p hp τ).C,
-        HasSheafify ((AffineCategory.siteKindRingedSite B S hS p hp τ).J.over X)
-          AddCommGrpCat.{max t u v w} := fun _ ↦
-      Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{max v w, w, max u t}
-    haveI : ∀ X : (AffineCategory.siteKindRingedSite B S hS p hp τ).C,
-        ((AffineCategory.siteKindRingedSite B S hS p hp τ).J.over X).WEqualsLocallyBijective
-          AddCommGrpCat.{max t u v w} := fun _ ↦
-      Stacks.Cohomology.SiteModules.site_wEqualsLocallyBijective_addCommGrp.{max v w, w, max u t}
     IsIso ((derivedEpsilonAdjunction.{t}
       (Stacks.SheafOfModules.Tensor.ringSheaf
         (AffineCategory.siteKindRingedSite B S hS p hp τ).O)).unit.app M) :=
-  haveI :=
-    Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{v, w, max u t}
-      (J := (AffineCategory.siteKindRingedSite B S hS p hp τ).J)
-  haveI :=
-    Stacks.Cohomology.SiteModules.site_wEqualsLocallyBijective_addCommGrp.{v, w, max u t}
-      (J := (AffineCategory.siteKindRingedSite B S hS p hp τ).J)
-  haveI : ∀ X : (AffineCategory.siteKindRingedSite B S hS p hp τ).C,
-      HasSheafify ((AffineCategory.siteKindRingedSite B S hS p hp τ).J.over X)
-        AddCommGrpCat.{max t u v w} := fun _ ↦
-    Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{max v w, w, max u t}
-  haveI : ∀ X : (AffineCategory.siteKindRingedSite B S hS p hp τ).C,
-      ((AffineCategory.siteKindRingedSite B S hS p hp τ).J.over X).WEqualsLocallyBijective
-        AddCommGrpCat.{max t u v w} := fun _ ↦
-    Stacks.Cohomology.SiteModules.site_wEqualsLocallyBijective_addCommGrp.{max v w, w, max u t}
   isIso_unit_of_isLocallyKFlatAcyclic.{t} _ _ (isLocallyKFlatAcyclic_affine B S hS p hp τ) M hM
 
 /-- **The conclusion of Stacks 0GZS for `ε : 𝒳_{affine, τ} ⟶ 𝒳_{affine}`.** `ε^*` and `Rε_*`
@@ -160,38 +104,10 @@ of `D(𝒳_{affine, τ}, O)` of the objects `K` with `Rε_*K` in `QC(𝒳)`: the
 equivalence is `ε^*` and its inverse is `Rε_*`
 (`AlgebraicGeometry.Stack.affineQuasiCoherentEquivalence_functor` and `_inverse`). -/
 def affineQuasiCoherentEquivalence :
-    haveI :=
-      Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{v, w, max u t}
-        (J := (AffineCategory.siteKindRingedSite B S hS p hp τ).J)
-    haveI :=
-      Stacks.Cohomology.SiteModules.site_wEqualsLocallyBijective_addCommGrp.{v, w, max u t}
-        (J := (AffineCategory.siteKindRingedSite B S hS p hp τ).J)
-    haveI : ∀ X : (AffineCategory.siteKindRingedSite B S hS p hp τ).C,
-        HasSheafify ((AffineCategory.siteKindRingedSite B S hS p hp τ).J.over X)
-          AddCommGrpCat.{max t u v w} := fun _ ↦
-      Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{max v w, w, max u t}
-    haveI : ∀ X : (AffineCategory.siteKindRingedSite B S hS p hp τ).C,
-        ((AffineCategory.siteKindRingedSite B S hS p hp τ).J.over X).WEqualsLocallyBijective
-          AddCommGrpCat.{max t u v w} := fun _ ↦
-      Stacks.Cohomology.SiteModules.site_wEqualsLocallyBijective_addCommGrp.{max v w, w, max u t}
     quasiCoherentDerived.{u, v, w, t} B S hS p ≌
       (pushforwardProperty.{t}
         (Stacks.SheafOfModules.Tensor.ringSheaf (AffineCategory.siteKindRingedSite B S hS p hp τ).O)
         (IsQuasiCoherentObject.{u, v, w, t} B S hS p)).FullSubcategory :=
-  haveI :=
-    Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{v, w, max u t}
-      (J := (AffineCategory.siteKindRingedSite B S hS p hp τ).J)
-  haveI :=
-    Stacks.Cohomology.SiteModules.site_wEqualsLocallyBijective_addCommGrp.{v, w, max u t}
-      (J := (AffineCategory.siteKindRingedSite B S hS p hp τ).J)
-  haveI : ∀ X : (AffineCategory.siteKindRingedSite B S hS p hp τ).C,
-      HasSheafify ((AffineCategory.siteKindRingedSite B S hS p hp τ).J.over X)
-        AddCommGrpCat.{max t u v w} := fun _ ↦
-    Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{max v w, w, max u t}
-  haveI : ∀ X : (AffineCategory.siteKindRingedSite B S hS p hp τ).C,
-      ((AffineCategory.siteKindRingedSite B S hS p hp τ).J.over X).WEqualsLocallyBijective
-        AddCommGrpCat.{max t u v w} := fun _ ↦
-    Stacks.Cohomology.SiteModules.site_wEqualsLocallyBijective_addCommGrp.{max v w, w, max u t}
   pullbackPushforwardEquivalence.{t} _
     (IsQC.{t} (baseChangeDataOfComm.{u, w, v, t}
       (Stacks.SheafOfModules.Tensor.ringSheaf
@@ -201,20 +117,6 @@ def affineQuasiCoherentEquivalence :
 
 /-- The functor of `AlgebraicGeometry.Stack.affineQuasiCoherentEquivalence` is `ε^*`. -/
 theorem affineQuasiCoherentEquivalence_functor :
-    haveI :=
-      Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{v, w, max u t}
-        (J := (AffineCategory.siteKindRingedSite B S hS p hp τ).J)
-    haveI :=
-      Stacks.Cohomology.SiteModules.site_wEqualsLocallyBijective_addCommGrp.{v, w, max u t}
-        (J := (AffineCategory.siteKindRingedSite B S hS p hp τ).J)
-    haveI : ∀ X : (AffineCategory.siteKindRingedSite B S hS p hp τ).C,
-        HasSheafify ((AffineCategory.siteKindRingedSite B S hS p hp τ).J.over X)
-          AddCommGrpCat.{max t u v w} := fun _ ↦
-      Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{max v w, w, max u t}
-    haveI : ∀ X : (AffineCategory.siteKindRingedSite B S hS p hp τ).C,
-        ((AffineCategory.siteKindRingedSite B S hS p hp τ).J.over X).WEqualsLocallyBijective
-          AddCommGrpCat.{max t u v w} := fun _ ↦
-      Stacks.Cohomology.SiteModules.site_wEqualsLocallyBijective_addCommGrp.{max v w, w, max u t}
     (affineQuasiCoherentEquivalence B S hS p hp τ).functor =
       restrictedPullback.{t}
         ((Stacks.SheafOfModules.Tensor.ringSheaf
@@ -228,20 +130,6 @@ theorem affineQuasiCoherentEquivalence_functor :
 
 /-- The inverse of `AlgebraicGeometry.Stack.affineQuasiCoherentEquivalence` is `Rε_*`. -/
 theorem affineQuasiCoherentEquivalence_inverse :
-    haveI :=
-      Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{v, w, max u t}
-        (J := (AffineCategory.siteKindRingedSite B S hS p hp τ).J)
-    haveI :=
-      Stacks.Cohomology.SiteModules.site_wEqualsLocallyBijective_addCommGrp.{v, w, max u t}
-        (J := (AffineCategory.siteKindRingedSite B S hS p hp τ).J)
-    haveI : ∀ X : (AffineCategory.siteKindRingedSite B S hS p hp τ).C,
-        HasSheafify ((AffineCategory.siteKindRingedSite B S hS p hp τ).J.over X)
-          AddCommGrpCat.{max t u v w} := fun _ ↦
-      Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{max v w, w, max u t}
-    haveI : ∀ X : (AffineCategory.siteKindRingedSite B S hS p hp τ).C,
-        ((AffineCategory.siteKindRingedSite B S hS p hp τ).J.over X).WEqualsLocallyBijective
-          AddCommGrpCat.{max t u v w} := fun _ ↦
-      Stacks.Cohomology.SiteModules.site_wEqualsLocallyBijective_addCommGrp.{max v w, w, max u t}
     (affineQuasiCoherentEquivalence B S hS p hp τ).inverse =
       restrictedPushforward.{t}
         ((Stacks.SheafOfModules.Tensor.ringSheaf
@@ -261,20 +149,6 @@ the chaotic site are presheaves of modules.) -/
 @[stacks 0H0J "ε : 𝒳_{affine,étale} ⟶ 𝒳_{affine} satisfies the assumptions of Stacks 0GZS: \
 hypothesis (2), the target being the chaotic site by construction"]
 theorem isLocallyKFlatAcyclic_affineEtale :
-    haveI :=
-      Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{v, w, max u t}
-        (J := (AffineCategory.siteKindRingedSite B S hS p hp .etale).J)
-    haveI :=
-      Stacks.Cohomology.SiteModules.site_wEqualsLocallyBijective_addCommGrp.{v, w, max u t}
-        (J := (AffineCategory.siteKindRingedSite B S hS p hp .etale).J)
-    haveI : ∀ X : (AffineCategory.siteKindRingedSite B S hS p hp .etale).C,
-        HasSheafify ((AffineCategory.siteKindRingedSite B S hS p hp .etale).J.over X)
-          AddCommGrpCat.{max t u v w} := fun _ ↦
-      Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{max v w, w, max u t}
-    haveI : ∀ X : (AffineCategory.siteKindRingedSite B S hS p hp .etale).C,
-        ((AffineCategory.siteKindRingedSite B S hS p hp .etale).J.over X).WEqualsLocallyBijective
-          AddCommGrpCat.{max t u v w} := fun _ ↦
-      Stacks.Cohomology.SiteModules.site_wEqualsLocallyBijective_addCommGrp.{max v w, w, max u t}
     IsLocallyKFlatAcyclic.{t}
       (Stacks.SheafOfModules.Tensor.ringSheaf
         (AffineCategory.siteKindRingedSite B S hS p hp .etale).O)
@@ -291,20 +165,6 @@ functor of the equivalence is `ε^*` and its inverse is `Rε_*`, both on the nos
 ε^* and Rε_* are mutually quasi-inverse equivalences between QC(𝒳) and the objects K of \
 D(𝒳_{affine,étale}, O) with Rε_*K in QC(𝒳)"]
 def affineEtaleQuasiCoherentEquivalence :
-    haveI :=
-      Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{v, w, max u t}
-        (J := (AffineCategory.siteKindRingedSite B S hS p hp .etale).J)
-    haveI :=
-      Stacks.Cohomology.SiteModules.site_wEqualsLocallyBijective_addCommGrp.{v, w, max u t}
-        (J := (AffineCategory.siteKindRingedSite B S hS p hp .etale).J)
-    haveI : ∀ X : (AffineCategory.siteKindRingedSite B S hS p hp .etale).C,
-        HasSheafify ((AffineCategory.siteKindRingedSite B S hS p hp .etale).J.over X)
-          AddCommGrpCat.{max t u v w} := fun _ ↦
-      Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{max v w, w, max u t}
-    haveI : ∀ X : (AffineCategory.siteKindRingedSite B S hS p hp .etale).C,
-        ((AffineCategory.siteKindRingedSite B S hS p hp .etale).J.over X).WEqualsLocallyBijective
-          AddCommGrpCat.{max t u v w} := fun _ ↦
-      Stacks.Cohomology.SiteModules.site_wEqualsLocallyBijective_addCommGrp.{max v w, w, max u t}
     quasiCoherentDerived.{u, v, w, t} B S hS p ≌
       (pushforwardProperty.{t}
         (Stacks.SheafOfModules.Tensor.ringSheaf
@@ -324,20 +184,6 @@ the chaotic site are presheaves of modules.) -/
 @[stacks 0H0X "ε : 𝒳_{affine,fppf} ⟶ 𝒳_{affine} satisfies the assumptions of Stacks 0GZS: \
 hypothesis (2), the target being the chaotic site by construction"]
 theorem isLocallyKFlatAcyclic_affineFppf :
-    haveI :=
-      Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{v, w, max u t}
-        (J := (AffineCategory.siteKindRingedSite B S hS p hp .fppf).J)
-    haveI :=
-      Stacks.Cohomology.SiteModules.site_wEqualsLocallyBijective_addCommGrp.{v, w, max u t}
-        (J := (AffineCategory.siteKindRingedSite B S hS p hp .fppf).J)
-    haveI : ∀ X : (AffineCategory.siteKindRingedSite B S hS p hp .fppf).C,
-        HasSheafify ((AffineCategory.siteKindRingedSite B S hS p hp .fppf).J.over X)
-          AddCommGrpCat.{max t u v w} := fun _ ↦
-      Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{max v w, w, max u t}
-    haveI : ∀ X : (AffineCategory.siteKindRingedSite B S hS p hp .fppf).C,
-        ((AffineCategory.siteKindRingedSite B S hS p hp .fppf).J.over X).WEqualsLocallyBijective
-          AddCommGrpCat.{max t u v w} := fun _ ↦
-      Stacks.Cohomology.SiteModules.site_wEqualsLocallyBijective_addCommGrp.{max v w, w, max u t}
     IsLocallyKFlatAcyclic.{t}
       (Stacks.SheafOfModules.Tensor.ringSheaf
         (AffineCategory.siteKindRingedSite B S hS p hp .fppf).O)
@@ -354,20 +200,6 @@ functor of the equivalence is `ε^*` and its inverse is `Rε_*`, both on the nos
 ε^* and Rε_* are mutually quasi-inverse equivalences between QC(𝒳) and the objects K of \
 D(𝒳_{affine,fppf}, O) with Rε_*K in QC(𝒳)"]
 def affineFppfQuasiCoherentEquivalence :
-    haveI :=
-      Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{v, w, max u t}
-        (J := (AffineCategory.siteKindRingedSite B S hS p hp .fppf).J)
-    haveI :=
-      Stacks.Cohomology.SiteModules.site_wEqualsLocallyBijective_addCommGrp.{v, w, max u t}
-        (J := (AffineCategory.siteKindRingedSite B S hS p hp .fppf).J)
-    haveI : ∀ X : (AffineCategory.siteKindRingedSite B S hS p hp .fppf).C,
-        HasSheafify ((AffineCategory.siteKindRingedSite B S hS p hp .fppf).J.over X)
-          AddCommGrpCat.{max t u v w} := fun _ ↦
-      Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{max v w, w, max u t}
-    haveI : ∀ X : (AffineCategory.siteKindRingedSite B S hS p hp .fppf).C,
-        ((AffineCategory.siteKindRingedSite B S hS p hp .fppf).J.over X).WEqualsLocallyBijective
-          AddCommGrpCat.{max t u v w} := fun _ ↦
-      Stacks.Cohomology.SiteModules.site_wEqualsLocallyBijective_addCommGrp.{max v w, w, max u t}
     quasiCoherentDerived.{u, v, w, t} B S hS p ≌
       (pushforwardProperty.{t}
         (Stacks.SheafOfModules.Tensor.ringSheaf

@@ -69,9 +69,6 @@ no description of the sections of an inverse image is needed.
 * [Stacks Project, Tag 05ZV](https://stacks.math.columbia.edu/tag/05ZV)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -149,7 +146,7 @@ private noncomputable def submoduleImage (N : M.Submodule) (K : N.toSheafOfModul
       obtain ⟨x, -, hx⟩ := hg
       change M.val.map g.op y ∈ N.obj (op W)
       have hx' : (x : M.val.obj (op W)) = M.val.map g.op y := hx
-      exact hx' ▸ x.property
+      exact hx' ▸ x.2
     refine ⟨⟨y, hyN⟩, K.isSheaf _ (J.superset_covering (fun W g hg => ?_) hy), rfl⟩
     obtain ⟨x, hx, hxy⟩ := hg
     have : (N.toSheafOfModules.val.map g.op ⟨y, hyN⟩ : N.toSheafOfModules.val.obj (op W)) = x :=
@@ -160,7 +157,7 @@ private noncomputable def submoduleImage (N : M.Submodule) (K : N.toSheafOfModul
 /-- A section of `N` lies in the image of `K` exactly when it lies in `K`. -/
 private theorem mem_submoduleImage_iff (N : M.Submodule) (K : N.toSheafOfModules.Submodule)
     {V : Cᵒᵖ} (x : N.toSheafOfModules.val.obj V) :
-    (x.val : M.val.obj V) ∈ (submoduleImage N K).obj V ↔ x ∈ K.obj V := by
+    (x.1 : M.val.obj V) ∈ (submoduleImage N K).obj V ↔ x ∈ K.obj V := by
   constructor
   · rintro ⟨x', hx', hxx⟩
     rwa [← (Subtype.ext hxx : x' = x)]
@@ -175,7 +172,7 @@ theorem apply_eq_zero_of_mem_idealPow_two (I : (SheafOfModules.unit R).Submodule
     (θ : I.toSheafOfModules ⟶ M)
     (hann : ∀ (V : Cᵒᵖ) (a : R.obj.obj V), a ∈ I.obj V → ∀ m : M.val.obj V, a • m = 0)
     {V : Cᵒᵖ} (x : I.toSheafOfModules.val.obj V)
-    (hx : (x.val : (SheafOfModules.unit R).val.obj V) ∈ (idealPow I 2).obj V) :
+    (hx : (x.1 : (SheafOfModules.unit R).val.obj V) ∈ (idealPow I 2).obj V) :
     θ.val.app V x = 0 := by
   have hle : idealPow I 2 ≤ submoduleImage I (SheafOfModules.Submodule.ker θ) := by
     refine sInf_le fun U a ha m hm => ?_
@@ -184,7 +181,7 @@ theorem apply_eq_zero_of_mem_idealPow_two (I : (SheafOfModules.unit R).Submodule
     refine (mem_submoduleImage_iff I _ (⟨a • m, hm'⟩ : I.toSheafOfModules.val.obj U)).2 ?_
     have hsm : (⟨a • m, hm'⟩ : I.toSheafOfModules.val.obj U) =
         a • (⟨m, hm⟩ : I.toSheafOfModules.val.obj U) := rfl
-    change θ.val.app U ⟨a • m, hm'⟩ = 0
+    show θ.val.app U ⟨a • m, hm'⟩ = 0
     rw [hsm]
     exact ((θ.val.app U).hom.map_smul a _).trans (hann U a ha _)
   exact (mem_submoduleImage_iff I _ x).1 (hle V hx)
@@ -201,7 +198,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 section Neighbourhood
 
-variable (X : AlgebraicSpaces B S hS) (Z Z' : ClosedSubspaces B S hS X.obj)
+variable (X : AlgebraicSpaces B S hS) (Z Z' : ClosedSubspaces B S hS X.1)
 
 /-- The transpose `𝓘_Z ⟶ j_*𝓘_{Z/Z'}` of the map of defining ideal sheaves of the square of a pair
 of closed subspaces `Z, Z' ⊆ X`, along the inclusion `j : Z' ⟶ X`, kills only sections lying in
@@ -209,7 +206,7 @@ the defining ideal of `Z'`: followed by the inclusion `j_*𝓘_{Z/Z'} ⊆ j_*�
 inclusion `𝓘_Z ⊆ 𝒪_X` followed by the structure map `j^♯`, whose kernel is the defining ideal of
 `Z'`. -/
 private theorem mem_definingIdealAt_of_homEquiv_idealSheafMap_eq_zero
-    (V : (SmallEtale B S hS X.obj)ᵒᵖ)
+    (V : (SmallEtale B S hS X.1)ᵒᵖ)
     (x : (definingIdealSheaf B S hS X Z).toSheafOfModules.val.obj V)
     (hx : ((modulePullbackAdjunction B S hS (subspaceInclusion B S hS X Z')).homEquiv _ _
       (idealSheafMap B S hS (preimageSubspace B S hS (subspaceInclusion B S hS X Z') Z) Z
@@ -217,7 +214,7 @@ private theorem mem_definingIdealAt_of_homEquiv_idealSheafMap_eq_zero
         (preimageProjection B S hS (subspaceInclusion B S hS X Z') Z)
         (conormalEtaleRestrictionSquare B S hS (subspaceInclusion B S hS X Z') Z))).val.app V x
         = 0) :
-    (x.val : (structureRingSheaf B S hS X).obj.obj V) ∈ definingIdealAt B S hS X Z' V := by
+    (x.1 : (structureRingSheaf B S hS X).obj.obj V) ∈ definingIdealAt B S hS X Z' V := by
   have E := idealSheafMap_comp_definingIdealSheaf_ι B S hS
     (preimageSubspace B S hS (subspaceInclusion B S hS X Z') Z) Z
     (subspaceInclusion B S hS X Z')
@@ -230,11 +227,11 @@ private theorem mem_definingIdealAt_of_homEquiv_idealSheafMap_eq_zero
     ((modulePullbackAdjunction B S hS (subspaceInclusion B S hS X Z')).homEquiv_naturality_left
       _ _))
   have hsec := congrArg (fun m => m.val.app V x) E''
-  have hT := congrArg (fun m => m.hom.app V x.val)
+  have hT := congrArg (fun m => m.hom.app V x.1)
     (moduleSheafFunctor_map_homEquiv_structureModulePullbackMap B S hS
       (subspaceInclusion B S hS X Z'))
   simp only at hsec hT
-  refine (mem_definingIdealAt_iff B S hS X Z' V x.val).2 ?_
+  refine (mem_definingIdealAt_iff B S hS X Z' V x.1).2 ?_
   refine Eq.trans hT.symm (Eq.trans hsec.symm ?_)
   exact (congrArg (fun y => ((modulePushforward B S hS (subspaceInclusion B S hS X Z')).map
     (definingIdealSheaf B S hS _
@@ -245,9 +242,9 @@ private theorem mem_definingIdealAt_of_homEquiv_idealSheafMap_eq_zero
 inverse image of `Z` in `Z'` is annihilated by the defining ideal of `Z`. -/
 private theorem smul_eq_zero_modulePushforward_preimage
     (N : Modules.{u, u} B S hS
-      (preimageSubspace B S hS (subspaceInclusion B S hS X Z') Z).val.toFunctor
-      (preimageSubspace B S hS (subspaceInclusion B S hS X Z') Z).property.1)
-    (V : (SmallEtale B S hS X.obj)ᵒᵖ) (a : (structureRingSheaf B S hS X).obj.obj V)
+      (preimageSubspace B S hS (subspaceInclusion B S hS X Z') Z).1.toFunctor
+      (preimageSubspace B S hS (subspaceInclusion B S hS X Z') Z).2.1)
+    (V : (SmallEtale B S hS X.1)ᵒᵖ) (a : (structureRingSheaf B S hS X).obj.obj V)
     (ha : a ∈ definingIdealAt B S hS X Z V) :
     letI M := (modulePushforward B S hS (subspaceInclusion B S hS X Z')).obj
         ((modulePushforward B S hS (subspaceInclusion B S hS _
@@ -286,7 +283,7 @@ theorem isIso_modulePullback_map_idealSheafMap_of_isFirstOrderNeighbourhood
         (subspaceInclusion B S hS X Z')
         (preimageProjection B S hS (subspaceInclusion B S hS X Z') Z)
         (conormalEtaleRestrictionSquare B S hS (subspaceInclusion B S hS X Z') Z))) := by
-  have hj : IsClosedImmersion B S hS (subspaceInclusion B S hS X Z').hom := Z'.property.2
+  have hj : IsClosedImmersion B S hS (subspaceInclusion B S hS X Z').hom := Z'.2.2
   have := (fullyFaithfulModulePushforward B S hS _ hj).faithful
   have := epi_idealSheafMap B S hS (subspaceInclusion B S hS X Z') Z
   have := epi_modulePullbackAdjunction_unit_of_essImage_of_annihilated B S hS _ hj
@@ -297,7 +294,7 @@ theorem isIso_modulePullback_map_idealSheafMap_of_isFirstOrderNeighbourhood
   intro N θ P k hk
   ext V x
   have hy := congrArg (fun m => m.val.app V x) hk
-  have h2 : ((k.val.app V x).val : (structureRingSheaf B S hS X).obj.obj V) ∈
+  have h2 : ((k.val.app V x).1 : (structureRingSheaf B S hS X).obj.obj V) ∈
       (idealPow (definingIdealSheaf B S hS X Z) 2).obj V := by
     rw [← h]
     exact mem_definingIdealAt_of_homEquiv_idealSheafMap_eq_zero B S hS X Z Z' V

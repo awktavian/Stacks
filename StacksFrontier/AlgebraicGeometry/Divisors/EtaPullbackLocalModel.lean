@@ -27,6 +27,9 @@ proof of Stacks 0F9X consumes.
 
 @[expose] public noncomputable section
 
+attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.TensorSheafification.structureSheaf
+
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 
 open Stacks.IdealTorsion.Eta (etaObj pullbackComplex pullbackComplexMap)

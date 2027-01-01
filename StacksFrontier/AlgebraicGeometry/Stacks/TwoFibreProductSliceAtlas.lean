@@ -340,16 +340,16 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **An object of the big fppf site of `U`, with its structure morphism to `U` read in the big
 fppf site of `S`.** Relocalizing `W` along `U ⟶ S` gives an object of the big fppf site of `S`,
 and `W.hom` is then a morphism of that site to `U`. -/
-abbrev sliceObjHom (W : BigFppfOver B U.left.obj U.left.property) :
+abbrev sliceObjHom (W : BigFppfOver B U.left.1 U.left.2) :
     (Over.map U.hom).obj W ⟶ U :=
   Over.homMk W.hom
 
 section Atlas
 
 variable {𝒳 𝒴 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS)} (f : 𝒳 ⟶ 𝒴)
-  (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
+  (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
   (hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-  (T : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+  (T : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
 
 include hy in
 /-- **A section of the presheaf representing a base change is a 1-morphism into the 2-fibre
@@ -373,8 +373,8 @@ theorem exists_sliceAtlasPoint
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
         (CatFiberedInGroupoids.homFunctor f))
       (presheafOfCategories (T ⋙ typeToCat)).p)
-    (W : BigFppfOver B U.left.obj U.left.property) (a : yoneda.obj W ⟶ T) :
-    ∃ (c : BigFppfOver B W.left.obj W.left.property ⥤
+    (W : BigFppfOver B U.left.1 U.left.2) (a : yoneda.obj W ⟶ T) :
+    ∃ (c : BigFppfOver B W.left.1 W.left.2 ⥤
         TwoFibreProductOver (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
           (CatFiberedInGroupoids.homFunctor f))
       (_ : c ⋙ TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
@@ -398,8 +398,8 @@ with the structure functor of the 2-fibre product, by
 `CategoryTheory.TwoFibreProductOver.fst_comp_eq`; the two structure morphisms then compose by
 `CategoryTheory.Over.mapComp_eq`. -/
 theorem comp_structureFunctor_of_comp_fst
-    (W : BigFppfOver B U.left.obj U.left.property)
-    (c : BigFppfOver B W.left.obj W.left.property ⥤
+    (W : BigFppfOver B U.left.1 U.left.2)
+    (c : BigFppfOver B W.left.1 W.left.2 ⥤
       TwoFibreProductOver (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
         (CatFiberedInGroupoids.homFunctor f))
     (hc : c ⋙ TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
@@ -417,7 +417,7 @@ section Smooth
 
 variable [IsLocallyNoetherian S]
   {𝒳 𝒴 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS)} (f : 𝒳 ⟶ 𝒴)
-  (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
+  (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
   (hy : y ⋙ 𝒴.val.p = Over.map U.hom)
 
 include hy in
@@ -438,8 +438,8 @@ the 1-morphism attached to a smooth atlas member.
 It carries no tag: the content is the composition law Stacks 07XU applied to two instances
 already registered, and the hypothesis `hc` is not one the source states separately. -/
 theorem isSmoothOnPredeformationCategories_sliceObjHom
-    (W : BigFppfOver B U.left.obj U.left.property)
-    (c : BigFppfOver B W.left.obj W.left.property ⥤
+    (W : BigFppfOver B U.left.1 U.left.2)
+    (c : BigFppfOver B W.left.1 W.left.2 ⥤
       TwoFibreProductOver (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
         (CatFiberedInGroupoids.homFunctor f))
     (hcfst : c ⋙ TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
@@ -487,7 +487,7 @@ theorem isSmoothOnPredeformationCategories_sliceObjHom
         (CatFiberedInGroupoids.homFunctor f))
       (comp_structureFunctor_of_comp_fst B S hS U f y W c hcfst)
       TwoFibreProductOver.fst_comp_eq hc hfst
-  have hα : ∀ x : BigFppfOver B W.left.obj W.left.property, (Over.map U.hom).IsHomLift
+  have hα : ∀ x : BigFppfOver B W.left.1 W.left.2, (Over.map U.hom).IsHomLift
       (𝟙 ((Over.map ((Over.map U.hom).obj W).hom).obj x))
       ((eqToIso hcfst).hom.app x) := by
     intro x
@@ -515,10 +515,10 @@ that produces the smoothness of an atlas of the base change;
 `AlgebraicGeometry.Stack.isRelativelySmooth_of_isSmoothOnPredeformationCategories` assembles it
 into Stacks 07XX for a general 1-morphism. -/
 theorem smooth_sliceObjHom_of_isSmoothOnPredeformationCategories
-    (W : BigFppfOver B U.left.obj U.left.property)
+    (W : BigFppfOver B U.left.1 U.left.2)
     [LocallyOfFiniteType ((Over.map U.hom).obj W).hom.hom]
     [LocallyOfFiniteType U.hom.hom]
-    (c : BigFppfOver B W.left.obj W.left.property ⥤
+    (c : BigFppfOver B W.left.1 W.left.2 ⥤
       TwoFibreProductOver (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
         (CatFiberedInGroupoids.homFunctor f))
     (hcfst : c ⋙ TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
@@ -543,10 +543,10 @@ section Descent
 /-- The structure morphism of `W` towards the terminal object of the big fppf site of `U` is the
 composite of `a : h_W ⟶ F` with the structural morphism of `F`. -/
 private lemma yoneda_map_homMk_eq_comp_toYonedaId
-    {F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u}
-    (W : BigFppfOver B U.left.obj U.left.property) (a : yoneda.obj W ⟶ F) :
-    yoneda.map (Over.homMk W.hom (by simp) : W ⟶ Over.mk (𝟙 (B.obj U.left.property))) =
-      a ≫ Space.toYonedaId B U.left.obj U.left.property F := by
+    {F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u}
+    (W : BigFppfOver B U.left.1 U.left.2) (a : yoneda.obj W ⟶ F) :
+    yoneda.map (Over.homMk W.hom (by simp) : W ⟶ Over.mk (𝟙 (B.obj U.left.2))) =
+      a ≫ Space.toYonedaId B U.left.1 U.left.2 F := by
   ext Z k
   exact Over.OverMorphism.ext (Over.w k)
 
@@ -562,25 +562,23 @@ smooth as a morphism of algebraic spaces as soon as the underlying morphism of s
 The morphism of schemes asked for is the one
 `AlgebraicGeometry.Stack.smooth_sliceObjHom_of_isSmoothOnPredeformationCategories` produces. -/
 theorem isSmooth_toYonedaId_of_smooth_atlas
-    {F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u}
-    (hF : IsAlgebraicSpace B U.left.obj U.left.property F)
-    (W : BigFppfOver B U.left.obj U.left.property) (a : yoneda.obj W ⟶ F)
-    (hasurj : Space.IsSurjective B U.left.obj U.left.property a)
-    (hasm : Space.IsSmooth B U.left.obj U.left.property a)
+    {F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u}
+    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F)
+    (W : BigFppfOver B U.left.1 U.left.2) (a : yoneda.obj W ⟶ F)
+    (hasurj : Space.IsSurjective B U.left.1 U.left.2 a)
+    (hasm : Space.IsSmooth B U.left.1 U.left.2 a)
     (hW : Smooth (sliceObjHom B S hS U W).left.hom) :
-    Space.IsSmooth B U.left.obj U.left.property (Space.toYonedaId B U.left.obj
-        U.left.property F) := by
+    Space.IsSmooth B U.left.1 U.left.2 (Space.toYonedaId B U.left.1 U.left.2 F) := by
   -- The structure morphism of `W` towards the terminal object of the big fppf site of `U`.
-  let φ : W ⟶ Over.mk (𝟙 (B.obj U.left.property)) := Over.homMk W.hom (by simp)
+  let φ : W ⟶ Over.mk (𝟙 (B.obj U.left.2)) := Over.homMk W.hom (by simp)
   have hyon : yoneda.map φ = _ := yoneda_map_homMk_eq_comp_toYonedaId B S hS U W a
-  refine Space.isSmooth_of_comp_surjective_isSmooth B U.left.obj U.left.property
-    (isAlgebraicSpace_yoneda B U.left.obj U.left.property W) hF
-    (isAlgebraicSpace_yoneda B U.left.obj U.left.property (Over.mk (𝟙 (B.obj U.left.property))))
-    a (yoneda.map φ) (Space.toYonedaId B U.left.obj U.left.property F) hyon hasurj hasm ?_
-  refine Space.presheafImpliesHoldsOnEveryEtaleChart_of_etale_precomp B U.left.obj U.left.property
+  refine Space.isSmooth_of_comp_surjective_isSmooth B U.left.1 U.left.2
+    (isAlgebraicSpace_yoneda B U.left.1 U.left.2 W) hF
+    (isAlgebraicSpace_yoneda B U.left.1 U.left.2 (Over.mk (𝟙 (B.obj U.left.2))))
+    a (yoneda.map φ) (Space.toYonedaId B U.left.1 U.left.2 F) hyon hasurj hasm ?_
+  refine Space.presheafImpliesHoldsOnEveryEtaleChart_of_etale_precomp B U.left.1 U.left.2
     (@AlgebraicGeometry.Smooth.{u} : MorphismProperty Scheme.{u}) (fun i p _ hp => ?_) _
-    ((Space.presheaf_yoneda_map_iff B U.left.obj U.left.property
-        smooth_isStableUnderBaseChange φ).2 hW)
+    ((Space.presheaf_yoneda_map_iff B U.left.1 U.left.2 smooth_isStableUnderBaseChange φ).2 hW)
   have : Smooth p := hp
   infer_instance
 
@@ -592,18 +590,18 @@ condition for that extension is the same condition over the site of `U` itself
 (`AlgebraicGeometry.Space.holdsOnEveryEtaleChart_relocalizeToYoneda_iff`); so the goal is
 smoothness of `F` over `U`, which is the previous result. -/
 theorem smoothMorphismProperty_algebraicSpaceMap_of_smooth_atlas
-    {F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u}
-    (hF : IsAlgebraicSpace B U.left.obj U.left.property F)
-    (W : BigFppfOver B U.left.obj U.left.property) (a : yoneda.obj W ⟶ F)
-    (hasurj : Space.IsSurjective B U.left.obj U.left.property a)
-    (hasm : Space.IsSmooth B U.left.obj U.left.property a)
+    {F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u}
+    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F)
+    (W : BigFppfOver B U.left.1 U.left.2) (a : yoneda.obj W ⟶ F)
+    (hasurj : Space.IsSurjective B U.left.1 U.left.2 a)
+    (hasm : Space.IsSmooth B U.left.1 U.left.2 a)
     (hW : Smooth (sliceObjHom B S hS U W).left.hom) :
     Space.smoothMorphismProperty B S hS (algebraicSpaceMap B S hS U
-      ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)) := by
+      ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)) := by
   have : (Space.smoothMorphismProperty B S hS).RespectsIso :=
     MorphismProperty.IsStableUnderBaseChange.respectsIso
   exact (prop_algebraicSpaceMap_iff B S hS (Space.smoothMorphismProperty B S hS) U F hF).mpr <|
-    (Space.holdsOnEveryEtaleChart_relocalizeToYoneda_iff B U.left.obj S U.left.property hS U.hom
+    (Space.holdsOnEveryEtaleChart_relocalizeToYoneda_iff B U.left.1 S U.left.2 hS U.hom
       (@AlgebraicGeometry.Smooth.{u} : MorphismProperty Scheme.{u}) F).mpr
       (isSmooth_toYonedaId_of_smooth_atlas B S hS U hF W a hasurj hasm hW)
 
@@ -624,14 +622,13 @@ at the locally-of-finite-presentation property, which is the shape in which **St
 (`AlgebraicGeometry.Stack.isLimitPreservingOnObjects_iff_isLocallyOfFinitePresentation`)
 delivers local finite presentation of a 1-morphism limit preserving on objects. -/
 theorem isLocallyOfFiniteType_toYonedaId_of_isLocallyOfFinitePresentation_algebraicSpaceMap
-    {F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u}
-    (hF : IsAlgebraicSpace B U.left.obj U.left.property F)
+    {F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u}
+    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F)
     (hFfp : Space.IsLocallyOfFinitePresentation B S hS
       (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)).hom) :
-    Space.IsLocallyOfFiniteType B U.left.obj U.left.property (Space.toYonedaId B U.left.obj
-        U.left.property F) :=
-  Space.isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B U.left.obj U.left.property
+        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom) :
+    Space.IsLocallyOfFiniteType B U.left.1 U.left.2 (Space.toYonedaId B U.left.1 U.left.2 F) :=
+  Space.isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B U.left.1 U.left.2
     ((holdsOnEveryEtaleChart_algebraicSpaceMap_iff_toYonedaId (B := B) (S := S) (hS := hS)
       (@AlgebraicGeometry.LocallyOfFinitePresentation.{u} : MorphismProperty Scheme.{u})
       U F hF).mp hFfp)
@@ -652,23 +649,23 @@ composition (**Stacks 03XG**); reading the conclusion back on the morphism of sc
 
 Neither surjectivity of `a` nor the atlas clause of Stacks 025Y is used. -/
 theorem locallyOfFiniteType_sliceObjHom_of_isSmooth_atlas
-    {F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u}
-    (hF : IsAlgebraicSpace B U.left.obj U.left.property F)
-    (hFft : Space.IsLocallyOfFiniteType B U.left.obj U.left.property
-      (Space.toYonedaId B U.left.obj U.left.property F))
-    (W : BigFppfOver B U.left.obj U.left.property) (a : yoneda.obj W ⟶ F)
-    (hasm : Space.IsSmooth B U.left.obj U.left.property a) :
+    {F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u}
+    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F)
+    (hFft : Space.IsLocallyOfFiniteType B U.left.1 U.left.2
+      (Space.toYonedaId B U.left.1 U.left.2 F))
+    (W : BigFppfOver B U.left.1 U.left.2) (a : yoneda.obj W ⟶ F)
+    (hasm : Space.IsSmooth B U.left.1 U.left.2 a) :
     LocallyOfFiniteType (sliceObjHom B S hS U W).left.hom := by
   -- The structure morphism of `W` towards the terminal object of the big fppf site of `U`.
-  let φ : W ⟶ Over.mk (𝟙 (B.obj U.left.property)) := Over.homMk W.hom (by simp)
+  let φ : W ⟶ Over.mk (𝟙 (B.obj U.left.2)) := Over.homMk W.hom (by simp)
   have hyon : yoneda.map φ = _ := yoneda_map_homMk_eq_comp_toYonedaId B S hS U W a
-  refine (Space.isLocallyOfFiniteType_yoneda_map_iff B U.left.obj U.left.property φ).1 ?_
+  refine (Space.isLocallyOfFiniteType_yoneda_map_iff B U.left.1 U.left.2 φ).1 ?_
   rw [hyon]
-  exact Space.isLocallyOfFiniteType_comp B U.left.obj U.left.property
-    (isAlgebraicSpace_yoneda B U.left.obj U.left.property W) hF
-    (isAlgebraicSpace_yoneda B U.left.obj U.left.property (Over.mk (𝟙 (B.obj U.left.property))))
-    a (Space.toYonedaId B U.left.obj U.left.property F)
-    (Space.isLocallyOfFiniteType_of_isSmooth B U.left.obj U.left.property hasm) hFft
+  exact Space.isLocallyOfFiniteType_comp B U.left.1 U.left.2
+    (isAlgebraicSpace_yoneda B U.left.1 U.left.2 W) hF
+    (isAlgebraicSpace_yoneda B U.left.1 U.left.2 (Over.mk (𝟙 (B.obj U.left.2))))
+    a (Space.toYonedaId B U.left.1 U.left.2 F)
+    (Space.isLocallyOfFiniteType_of_isSmooth B U.left.1 U.left.2 hasm) hFft
 
 /-- **The atlas member of a base change locally of finite presentation over the point is locally
 of finite type over `S`.** This is the hypothesis that
@@ -676,13 +673,13 @@ of finite type over `S`.** This is the hypothesis that
 atlas scheme, discharged from local finite presentation of the base change over the point
 (the previous two results) together with local finite type of the point itself. -/
 theorem locallyOfFiniteType_relocalize_of_isSmooth_atlas [LocallyOfFiniteType U.hom.hom]
-    {F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u}
-    (hF : IsAlgebraicSpace B U.left.obj U.left.property F)
+    {F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u}
+    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F)
     (hFfp : Space.IsLocallyOfFinitePresentation B S hS
       (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)).hom)
-    (W : BigFppfOver B U.left.obj U.left.property) (a : yoneda.obj W ⟶ F)
-    (hasm : Space.IsSmooth B U.left.obj U.left.property a) :
+        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom)
+    (W : BigFppfOver B U.left.1 U.left.2) (a : yoneda.obj W ⟶ F)
+    (hasm : Space.IsSmooth B U.left.1 U.left.2 a) :
     LocallyOfFiniteType ((Over.map U.hom).obj W).hom.hom :=
   MorphismProperty.comp_mem
     (@AlgebraicGeometry.LocallyOfFiniteType.{u} : MorphismProperty Scheme.{u}) _ _
@@ -696,8 +693,8 @@ end AtlasFiniteType
 section AtlasSmooth
 
 variable {𝒳 𝒴 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS)} (f : 𝒳 ⟶ 𝒴)
-  (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
-  (T : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+  (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+  (T : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
   (e : StacksRepresentableCFG.EquivalenceOver
     (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
       (CatFiberedInGroupoids.homFunctor f))
@@ -718,7 +715,7 @@ lies over `W` relocalized to the big fppf site of `S`, and through
 extension `Λ_U T` carrying the structure morphism of `W` as its factorization and `s` as its
 section. -/
 lemma sectionOfObj_relocalizeFibreEquivalence_objOfSection
-    (W : BigFppfOver B U.left.obj U.left.property) (s : T.obj (op W))
+    (W : BigFppfOver B U.left.1 U.left.2) (s : T.obj (op W))
     (hobj : (TwoFibreProductOver.structureFunctor (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
         (CatFiberedInGroupoids.homFunctor f)).obj
         (StacksRepresentableCFG.objOfSection e W s) = (Over.map U.hom).obj W) :
@@ -743,7 +740,7 @@ section (`CategoryTheory.PresheafOfCategories.sectionOfObj_eq_of_fiberIso`), and
 the first projection gives verticality for the structure functor
 (`CategoryTheory.TwoFibreProductOver.fst_comp_eq`). -/
 lemma sectionOfObj_relocalizeFibreEquivalence_of_iso
-    (W : BigFppfOver B U.left.obj U.left.property) (s : T.obj (op W))
+    (W : BigFppfOver B U.left.1 U.left.2) (s : T.obj (op W))
     (x : TwoFibreProductOver (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
       (CatFiberedInGroupoids.homFunctor f))
     (hx : (TwoFibreProductOver.structureFunctor (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
@@ -782,7 +779,7 @@ names the identity section on the source
 (`AlgebraicGeometry.Stack.sectionOfObj_schemeSliceEquivalenceOver_taut`) and, by the vertical
 identification, the section `(W.hom, a(id_W))` of `Λ_U T` on the target. -/
 lemma representingMap_sliceAtlasPoint (hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-    (W : BigFppfOver B U.left.obj U.left.property) (a : yoneda.obj W ⟶ T)
+    (W : BigFppfOver B U.left.1 U.left.2) (a : yoneda.obj W ⟶ T)
     (ĉ : schemeSlice B S hS ((Over.map U.hom).obj W) ⟶
       (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
         (schemeSliceMap B S hS U y hy) f).pt)
@@ -830,8 +827,8 @@ lemma representingMap_sliceAtlasPoint (hy : y ⋙ 𝒴.val.p = Over.map U.hom)
 (`AlgebraicGeometry.Space.holdsOnEveryEtaleChart_relocalizeMap_iff`) and by precomposition with
 an isomorphism. -/
 lemma isSmooth_relocalizeYonedaFactorIso_comp
-    (W : BigFppfOver B U.left.obj U.left.property) (a : yoneda.obj W ⟶ T)
-    (hasm : Space.IsSmooth B U.left.obj U.left.property a) :
+    (W : BigFppfOver B U.left.1 U.left.2) (a : yoneda.obj W ⟶ T)
+    (hasm : Space.IsSmooth B U.left.1 U.left.2 a) :
     Space.IsSmooth B S hS ((OverShriek.relocalizeYonedaFactorIso
         (W := (Over.map U.hom).obj W) (ψ := W.hom) U.hom rfl).hom ≫
       (OverShriek.relocalizePresheafFunctor U.hom).map a) :=
@@ -840,7 +837,7 @@ lemma isSmooth_relocalizeYonedaFactorIso_comp
       (OverShriek.relocalizeYonedaFactorIso (W := (Over.map U.hom).obj W) (ψ := W.hom)
         U.hom rfl).hom
       ((OverShriek.relocalizePresheafFunctor U.hom).map a)).mpr
-    ((Space.holdsOnEveryEtaleChart_relocalizeMap_iff B U.left.obj S U.left.property hS U.hom
+    ((Space.holdsOnEveryEtaleChart_relocalizeMap_iff B U.left.1 S U.left.2 hS U.hom
       (@AlgebraicGeometry.Smooth.{u} : MorphismProperty Scheme.{u}) a).mpr hasm)
 
 /-- **An atlas point of the base change is a smooth 1-morphism in the sense of Stacks 04XB.**
@@ -851,9 +848,9 @@ Both its source and its target are representable by algebraic spaces over `S` �
 smoothness on the induced morphism of representing presheaves, which
 `AlgebraicGeometry.Stack.representingMap_sliceAtlasPoint` identifies with `Λ_U a`. -/
 theorem isRelativelySmooth_sliceAtlasPoint (hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-    (hT : IsAlgebraicSpace B U.left.obj U.left.property T)
-    (W : BigFppfOver B U.left.obj U.left.property) (a : yoneda.obj W ⟶ T)
-    (hasm : Space.IsSmooth B U.left.obj U.left.property a)
+    (hT : IsAlgebraicSpace B U.left.1 U.left.2 T)
+    (W : BigFppfOver B U.left.1 U.left.2) (a : yoneda.obj W ⟶ T)
+    (hasm : Space.IsSmooth B U.left.1 U.left.2 a)
     (ĉ : schemeSlice B S hS ((Over.map U.hom).obj W) ⟶
       (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
         (schemeSliceMap B S hS U y hy) f).pt)
@@ -862,7 +859,7 @@ theorem isRelativelySmooth_sliceAtlasPoint (hy : y ⋙ 𝒴.val.p = Over.map U.h
     (hξ : (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
       (CatFiberedInGroupoids.homFunctor f)).IsHomLift (𝟙 W) ξ.hom) :
     IsRelativelySmooth B S hS ĉ := by
-  have hΛ := isAlgebraicSpace_viewOver B U.left.obj S U.left.property hS U.hom T hT
+  have hΛ := isAlgebraicSpace_viewOver B U.left.1 S U.left.2 hS U.hom T hT
   have htgt : IsRepresentableByAlgebraicSpace B S hS
       (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
         (schemeSliceMap B S hS U y hy) f).pt :=
@@ -878,13 +875,6 @@ theorem isRelativelySmooth_sliceAtlasPoint (hy : y ⋙ 𝒴.val.p = Over.map U.h
     (relocalizeFibreEquivalence B S hS U f y T e)).mpr ?_
   rw [representingMap_sliceAtlasPoint B S hS U f y T e hy W a ĉ ξ hξ]
   exact isSmooth_relocalizeYonedaFactorIso_comp B S hS U T W a hasm
-
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
-this shortcut). -/
-local instance (priority := high) hasPullback_presheaf_TwoFibreProductSliceAtlas
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    Limits.HasLimit (Limits.cospan f g) :=
-  Limits.HasLimitsOfShape.has_limit _
 
 /-- **A base change of a morphism into an algebraic space over `S`, along an arbitrary morphism
 of presheaves, is representable by schemes when the morphism being based changed goes out of a
@@ -932,19 +922,19 @@ atlas member nor its smoothness appears; in particular the computation of
 `AlgebraicGeometry.Stack.representingMap_sliceAtlasPoint` is not used here. -/
 theorem relativelyRepresentable_relocalizeToYoneda_sliceAtlasPoint
     (hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-    (hT : IsAlgebraicSpace B U.left.obj U.left.property T)
-    (W : BigFppfOver B U.left.obj U.left.property)
+    (hT : IsAlgebraicSpace B U.left.1 U.left.2 T)
+    (W : BigFppfOver B U.left.1 U.left.2)
     (ĉ : schemeSlice B S hS ((Over.map U.hom).obj W) ⟶
       (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
         (schemeSliceMap B S hS U y hy) f).pt)
     (V : BigFppfOver B S hS)
-    (v : BigFppfOver B V.left.obj V.left.property ⥤
+    (v : BigFppfOver B V.left.1 V.left.2 ⥤
       (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
         (schemeSliceMap B S hS U y hy) f).pt.val.obj)
     (hv : v ⋙ (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
         (schemeSliceMap B S hS U y hy) f).pt.val.p = Over.map V.hom)
-    (G : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
-    (hG : IsAlgebraicSpace B V.left.obj V.left.property G)
+    (G : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
+    (hG : IsAlgebraicSpace B V.left.1 V.left.2 G)
     (he : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map V.hom)
         (schemeSlice B S hS ((Over.map U.hom).obj W)).val.p
@@ -954,7 +944,7 @@ theorem relativelyRepresentable_relocalizeToYoneda_sliceAtlasPoint
       (presheafOfCategories (G ⋙ typeToCat)).p) :
     yoneda.relativelyRepresentable (OverShriek.relocalizeToYoneda V.hom G) := by
   have hΛ : IsAlgebraicSpace B S hS ((OverShriek.relocalizePresheafFunctor U.hom).obj T) :=
-    isAlgebraicSpace_viewOver B U.left.obj S U.left.property hS U.hom T hT
+    isAlgebraicSpace_viewOver B U.left.1 S U.left.2 hS U.hom T hT
   exact (MorphismProperty.arrow_mk_iso_iff
     (yoneda.relativelyRepresentable.inverseImage
       (ObjectProperty.ι fun F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u => IsAlgebraicSpace B S hS F))
@@ -977,9 +967,9 @@ The hypothesis `hrep` that clause carries beyond the source is discharged here b
 statement carries no representability hypothesis of its own. -/
 theorem isSmoothOnPredeformationCategories_sliceAtlasPoint [IsLocallyNoetherian S]
     (hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-    (hT : IsAlgebraicSpace B U.left.obj U.left.property T)
-    (W : BigFppfOver B U.left.obj U.left.property) (a : yoneda.obj W ⟶ T)
-    (hasm : Space.IsSmooth B U.left.obj U.left.property a)
+    (hT : IsAlgebraicSpace B U.left.1 U.left.2 T)
+    (W : BigFppfOver B U.left.1 U.left.2) (a : yoneda.obj W ⟶ T)
+    (hasm : Space.IsSmooth B U.left.1 U.left.2 a)
     (ĉ : schemeSlice B S hS ((Over.map U.hom).obj W) ⟶
       (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
         (schemeSliceMap B S hS U y hy) f).pt)
@@ -1059,8 +1049,7 @@ theorem hasRelativeProperty_smooth_of_isSmoothOnPredeformationCategories
   intro V _hVaff hVfp y hy F hF he
   let : LocallyOfFinitePresentation V.hom.hom := hVfp
   let : LocallyOfFiniteType V.hom.hom := inferInstance
-  obtain ⟨W, a, hasurj, hasm⟩ :=
-    Space.exists_isSurjective_isSmooth_atlas B V.left.obj V.left.property hF
+  obtain ⟨W, a, hasurj, hasm⟩ := Space.exists_isSurjective_isSmooth_atlas B V.left.1 V.left.2 hF
   obtain ⟨c, hcfst, ξ, hξ⟩ := exists_sliceAtlasPoint B S hS V f y hy F he.some W a
   let : LocallyOfFiniteType ((Over.map V.hom).obj W).hom.hom :=
     locallyOfFiniteType_relocalize_of_isSmooth_atlas B S hS V hF (hfp V y hy F hF he) W a hasm

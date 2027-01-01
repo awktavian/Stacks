@@ -50,7 +50,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance]
   Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
 
-variable {X Y : AlgebraicGeometry.RingedSite.{u, u, u}}
+variable {X Y : AlgebraicGeometry.RingedTopos.{u, u, u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -94,26 +94,26 @@ def derivedPullbackTensorMonoidal :
     @Functor.Monoidal _ _
       (Stacks.SheafOfModules.DerivedMonoidal.reseatedDerivedMonoidal Y.O
         (Stacks.SheafOfModules.DerivedTensorProduct.toRingedSiteDerivedTensorProduct
-          (Stacks.SheafOfModules.canonicalDerivedTensorProduct Y))) _ _
+          (Stacks.SheafOfModules.canonicalDerivedTensorProduct Y.toRingedSite))) _ _
       (Stacks.SheafOfModules.DerivedMonoidal.reseatedDerivedMonoidal X.O
         (Stacks.SheafOfModules.DerivedTensorProduct.toRingedSiteDerivedTensorProduct
-          (Stacks.SheafOfModules.canonicalDerivedTensorProduct X)))
+          (Stacks.SheafOfModules.canonicalDerivedTensorProduct X.toRingedSite)))
       (derivedPullback f) :=
   @Functor.monoidalReseat _ _ (Stacks.SheafOfModules.DerivedMonoidal.derivedMonoidal Y.O) _ _ _ _
     (Stacks.SheafOfModules.DerivedMonoidal.derivedMonoidal X.O) _ _ (derivedPullback f)
     (derivedPullbackDerivedMonoidal f)
     (Stacks.SheafOfModules.DerivedMonoidal.derivedTensorMonoidalIso Y.O
       (Stacks.SheafOfModules.DerivedTensorProduct.toRingedSiteDerivedTensorProduct
-        (Stacks.SheafOfModules.canonicalDerivedTensorProduct Y)))
+        (Stacks.SheafOfModules.canonicalDerivedTensorProduct Y.toRingedSite)))
     (Stacks.SheafOfModules.DerivedMonoidal.canonicalUnitIso Y.O)
     (Stacks.SheafOfModules.DerivedMonoidal.derivedTensorMonoidalIso X.O
       (Stacks.SheafOfModules.DerivedTensorProduct.toRingedSiteDerivedTensorProduct
-        (Stacks.SheafOfModules.canonicalDerivedTensorProduct X)))
+        (Stacks.SheafOfModules.canonicalDerivedTensorProduct X.toRingedSite)))
     (Stacks.SheafOfModules.DerivedMonoidal.canonicalUnitIso X.O)
 
 /-- The comparison of the two re-seatings of the monoidal structure of [Stacks, Tag 0FPT] is the
 identification of the two canonical derived tensor products. -/
-theorem reseatIso_inv_comp_reseatIso_hom (Z : AlgebraicGeometry.RingedSite.{u, u, u})
+theorem reseatIso_inv_comp_reseatIso_hom (Z : AlgebraicGeometry.RingedTopos.{u, u, u})
     [Z.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
     [HasSheafify Z.J AddCommGrpCat.{u}] [Z.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
     (A B : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Z.O))) :
@@ -122,19 +122,19 @@ theorem reseatIso_inv_comp_reseatIso_hom (Z : AlgebraicGeometry.RingedSite.{u, u
       (@reseatIso _ _ (Stacks.SheafOfModules.DerivedMonoidal.derivedMonoidal Z.O) _
         (Stacks.SheafOfModules.DerivedMonoidal.derivedTensorMonoidalIso Z.O
           (Stacks.SheafOfModules.DerivedTensorProduct.toRingedSiteDerivedTensorProduct
-            (Stacks.SheafOfModules.canonicalDerivedTensorProduct Z))) A B).hom =
+            (Stacks.SheafOfModules.canonicalDerivedTensorProduct Z.toRingedSite))) A B).hom =
       ((Stacks.DerivedTensor.RingedSite.derivedTensorProductFunctorIsoSheafOfModules
-        Z).hom.app A).app B := by
-  change (((Stacks.SheafOfModules.DerivedMonoidal.derivedTensorBifunctorIso Z.O ≪≫
+        Z.toRingedSite).hom.app A).app B := by
+  show (((Stacks.SheafOfModules.DerivedMonoidal.derivedTensorBifunctorIso Z.O ≪≫
       Stacks.SheafOfModules.DerivedMonoidal.canonicalTensorIso Z.O).app A).app B).inv ≫
       (((Stacks.SheafOfModules.DerivedMonoidal.derivedTensorBifunctorIso Z.O ≪≫
         Stacks.SheafOfModules.DerivedMonoidal.derivedBifunctorTensorIso Z.O
           (Stacks.SheafOfModules.DerivedTensorProduct.toRingedSiteDerivedTensorProduct
-          (Stacks.SheafOfModules.canonicalDerivedTensorProduct Z))).app A).app B).hom =
+          (Stacks.SheafOfModules.canonicalDerivedTensorProduct Z.toRingedSite))).app A).app B).hom =
     (((Stacks.SheafOfModules.DerivedMonoidal.canonicalTensorIso Z.O).symm ≪≫
       Stacks.SheafOfModules.DerivedMonoidal.derivedBifunctorTensorIso Z.O
         (Stacks.SheafOfModules.DerivedTensorProduct.toRingedSiteDerivedTensorProduct
-          (Stacks.SheafOfModules.canonicalDerivedTensorProduct Z))).hom.app A).app B
+          (Stacks.SheafOfModules.canonicalDerivedTensorProduct Z.toRingedSite))).hom.app A).app B
   simp only [Iso.app_inv, Iso.app_hom, Iso.trans_inv, Iso.trans_hom, NatTrans.comp_app,
     Iso.symm_hom, Category.assoc, Iso.inv_hom_id_app_app_assoc]
 
@@ -160,7 +160,7 @@ theorem derivedPullbackDerivedMonoidal_μ
         (derivedPullback f).map
           (@reseatIso _ _ (Stacks.SheafOfModules.DerivedMonoidal.derivedMonoidal Y.O) _
             (Stacks.SheafOfModules.DerivedMonoidal.monoidalTensorCanonicalIso Y.O) A B).inv := by
-  change ((@reseatIso _ _ (Stacks.SheafOfModules.DerivedMonoidal.derivedMonoidal X.O) _
+  show ((@reseatIso _ _ (Stacks.SheafOfModules.DerivedMonoidal.derivedMonoidal X.O) _
       (Stacks.SheafOfModules.DerivedMonoidal.monoidalTensorCanonicalIso X.O)
       ((derivedPullback f).obj A) ((derivedPullback f).obj B)).hom ≫
       (derivedPullbackTensorIso f).inv.app (A, B)) ≫ (derivedPullback f).map
@@ -175,28 +175,28 @@ theorem derivedPullbackDerivedMonoidal_μ
 
 /-- The identification of the two canonical derived tensor products, inverted, as the comparison of
 the two re-seatings. -/
-theorem reseatIso_inv_comp_reseatIso_hom' (Z : AlgebraicGeometry.RingedSite.{u, u, u})
+theorem reseatIso_inv_comp_reseatIso_hom' (Z : AlgebraicGeometry.RingedTopos.{u, u, u})
     [Z.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
     [HasSheafify Z.J AddCommGrpCat.{u}] [Z.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
     (A B : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Z.O))) :
     (@reseatIso _ _ (Stacks.SheafOfModules.DerivedMonoidal.derivedMonoidal Z.O) _
         (Stacks.SheafOfModules.DerivedMonoidal.derivedTensorMonoidalIso Z.O
           (Stacks.SheafOfModules.DerivedTensorProduct.toRingedSiteDerivedTensorProduct
-            (Stacks.SheafOfModules.canonicalDerivedTensorProduct Z))) A B).inv ≫
+            (Stacks.SheafOfModules.canonicalDerivedTensorProduct Z.toRingedSite))) A B).inv ≫
       (@reseatIso _ _ (Stacks.SheafOfModules.DerivedMonoidal.derivedMonoidal Z.O) _
         (Stacks.SheafOfModules.DerivedMonoidal.monoidalTensorCanonicalIso Z.O) A B).hom =
       ((Stacks.DerivedTensor.RingedSite.derivedTensorProductFunctorIsoSheafOfModules
-        Z).inv.app A).app B := by
-  change (((Stacks.SheafOfModules.DerivedMonoidal.derivedTensorBifunctorIso Z.O ≪≫
+        Z.toRingedSite).inv.app A).app B := by
+  show (((Stacks.SheafOfModules.DerivedMonoidal.derivedTensorBifunctorIso Z.O ≪≫
       Stacks.SheafOfModules.DerivedMonoidal.derivedBifunctorTensorIso Z.O
         (Stacks.SheafOfModules.DerivedTensorProduct.toRingedSiteDerivedTensorProduct
-          (Stacks.SheafOfModules.canonicalDerivedTensorProduct Z))).app A).app B).inv ≫
+          (Stacks.SheafOfModules.canonicalDerivedTensorProduct Z.toRingedSite))).app A).app B).inv ≫
       (((Stacks.SheafOfModules.DerivedMonoidal.derivedTensorBifunctorIso Z.O ≪≫
         Stacks.SheafOfModules.DerivedMonoidal.canonicalTensorIso Z.O).app A).app B).hom =
     (((Stacks.SheafOfModules.DerivedMonoidal.canonicalTensorIso Z.O).symm ≪≫
       Stacks.SheafOfModules.DerivedMonoidal.derivedBifunctorTensorIso Z.O
         (Stacks.SheafOfModules.DerivedTensorProduct.toRingedSiteDerivedTensorProduct
-          (Stacks.SheafOfModules.canonicalDerivedTensorProduct Z))).inv.app A).app B
+          (Stacks.SheafOfModules.canonicalDerivedTensorProduct Z.toRingedSite))).inv.app A).app B
   simp only [Iso.app_inv, Iso.app_hom, Iso.trans_inv, Iso.trans_hom, NatTrans.comp_app,
     Iso.symm_inv, Category.assoc, Iso.inv_hom_id_app_app_assoc]
 
@@ -214,23 +214,23 @@ theorem derivedPullbackTensorMonoidal_μ
     @Functor.LaxMonoidal.μ _ _
         (Stacks.SheafOfModules.DerivedMonoidal.reseatedDerivedMonoidal Y.O
           (Stacks.SheafOfModules.DerivedTensorProduct.toRingedSiteDerivedTensorProduct
-            (Stacks.SheafOfModules.canonicalDerivedTensorProduct Y))) _ _
+            (Stacks.SheafOfModules.canonicalDerivedTensorProduct Y.toRingedSite))) _ _
         (Stacks.SheafOfModules.DerivedMonoidal.reseatedDerivedMonoidal X.O
           (Stacks.SheafOfModules.DerivedTensorProduct.toRingedSiteDerivedTensorProduct
-            (Stacks.SheafOfModules.canonicalDerivedTensorProduct X)))
+            (Stacks.SheafOfModules.canonicalDerivedTensorProduct X.toRingedSite)))
         (derivedPullback f) (derivedPullbackTensorMonoidal f).toLaxMonoidal A B =
       (Stacks.Cohomology.DerivedPullbackOfToposHom.derivedPullbackTensorIso f
-          (Stacks.SheafOfModules.canonicalDerivedTensorProduct X)
-          (Stacks.SheafOfModules.canonicalDerivedTensorProduct Y)).inv.app (A, B) := by
-  change (@Functor.LaxMonoidal.μ _ _
+          (Stacks.SheafOfModules.canonicalDerivedTensorProduct X.toRingedSite)
+          (Stacks.SheafOfModules.canonicalDerivedTensorProduct Y.toRingedSite)).inv.app (A, B) := by
+  show (@Functor.LaxMonoidal.μ _ _
       (Stacks.SheafOfModules.DerivedMonoidal.derivedMonoidal X.O) _ _
       (Stacks.SheafOfModules.DerivedMonoidal.reseatedDerivedMonoidal X.O
           (Stacks.SheafOfModules.DerivedTensorProduct.toRingedSiteDerivedTensorProduct
-            (Stacks.SheafOfModules.canonicalDerivedTensorProduct X))) (𝟭 _)
+            (Stacks.SheafOfModules.canonicalDerivedTensorProduct X.toRingedSite))) (𝟭 _)
       (@reseatMonoidalInverse _ _ (Stacks.SheafOfModules.DerivedMonoidal.derivedMonoidal X.O) _ _
         (Stacks.SheafOfModules.DerivedMonoidal.derivedTensorMonoidalIso X.O
           (Stacks.SheafOfModules.DerivedTensorProduct.toRingedSiteDerivedTensorProduct
-            (Stacks.SheafOfModules.canonicalDerivedTensorProduct X)))
+            (Stacks.SheafOfModules.canonicalDerivedTensorProduct X.toRingedSite)))
         (Stacks.SheafOfModules.DerivedMonoidal.canonicalUnitIso X.O)).toLaxMonoidal
         ((derivedPullback f).obj A) ((derivedPullback f).obj B) ≫
       @Functor.LaxMonoidal.μ _ _ (Stacks.SheafOfModules.DerivedMonoidal.derivedMonoidal Y.O) _ _
@@ -240,7 +240,7 @@ theorem derivedPullbackTensorMonoidal_μ
         (@reseatIso _ _ (Stacks.SheafOfModules.DerivedMonoidal.derivedMonoidal Y.O) _
           (Stacks.SheafOfModules.DerivedMonoidal.derivedTensorMonoidalIso Y.O
             (Stacks.SheafOfModules.DerivedTensorProduct.toRingedSiteDerivedTensorProduct
-              (Stacks.SheafOfModules.canonicalDerivedTensorProduct Y))) A B).hom = _
+              (Stacks.SheafOfModules.canonicalDerivedTensorProduct Y.toRingedSite))) A B).hom = _
   rw [@reseatMonoidalInverse_μ _ _ (Stacks.SheafOfModules.DerivedMonoidal.derivedMonoidal X.O),
     derivedPullbackDerivedMonoidal_μ]
   have hX := reseatIso_inv_comp_reseatIso_hom' X ((derivedPullback f).obj A)
@@ -251,11 +251,11 @@ theorem derivedPullbackTensorMonoidal_μ
   rw [reassoc_of% hX, ← Functor.map_comp, hY]
   exact comp_inv_comp_map_hom_eq_inv (derivedPullback f)
     ((Stacks.Cohomology.DerivedPullbackOfToposHom.derivedPullbackTensorIso f
-      (Stacks.SheafOfModules.canonicalDerivedTensorProduct X)
-      (Stacks.SheafOfModules.canonicalDerivedTensorProduct Y)).app (A, B)) _
+      (Stacks.SheafOfModules.canonicalDerivedTensorProduct X.toRingedSite)
+      (Stacks.SheafOfModules.canonicalDerivedTensorProduct Y.toRingedSite)).app (A, B)) _
     ((derivedPullbackTensorIso f).app (A, B))
     (((Stacks.DerivedTensor.RingedSite.derivedTensorProductFunctorIsoSheafOfModules
-      Y).app A).app B) hB2
+      Y.toRingedSite).app A).app B) hB2
 
 end Stacks.Sheaves.DerivedPullback.OfToposHom
 

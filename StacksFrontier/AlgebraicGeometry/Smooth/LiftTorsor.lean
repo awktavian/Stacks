@@ -161,9 +161,9 @@ theorem exists_hom_appLE (hW : IsAffineOpen W) (φ : Γ(X, W) ⟶ Γ(T', (⊤ : 
   have hcapp : c.appTop = W.topIso.hom ≫ φ := homEquivOfIsAffine.apply_symm_apply _
   have hran : (⊤ : T'.Opens) ≤ (c ≫ W.ι) ⁻¹ᵁ W := by
     intro x _
-    change (c ≫ W.ι).base x ∈ W
+    show (c ≫ W.ι).base x ∈ W
     rw [Scheme.Hom.comp_apply]
-    exact (c.base x).property
+    exact (c.base x).2
   exact ⟨c ≫ W.ι, hran, by rw [appLE_top_eq c hran, hcapp, Iso.inv_hom_id_assoc]⟩
 
 /-- **A morphism into an affine open is determined by its sections.** Two morphisms `T' ⟶ X`
@@ -327,7 +327,7 @@ noncomputable def addDerivationAlgHom (hπ : Function.Surjective π) (h2 : RingH
       have hz : ((δ b : RingHom.ker π) : A') * ((δ c : RingHom.ker π) : A') = 0 := by
         have hm : ((δ b : RingHom.ker π) : A') * ((δ c : RingHom.ker π) : A')
             ∈ RingHom.ker π ^ 2 := by
-          rw [pow_two]; exact Ideal.mul_mem_mul (δ b).property (δ c).property
+          rw [pow_two]; exact Ideal.mul_mem_mul (δ b).2 (δ c).2
         rw [h2] at hm
         simpa using hm
       rw [map_mul, δ.leibniz, Submodule.coe_add,
@@ -359,7 +359,7 @@ theorem reduction_addDerivationAlgHom (hπ : Function.Surjective π)
       letI := isScalarTowerKerModuleOfRingHom hπ h2 β (algebraMap_reduction_eq β hψ)
       Derivation R B (RingHom.ker π)) (b : B) :
     π (addDerivationAlgHom hπ h2 β ψ hψ δ b) = β b := by
-  rw [addDerivationAlgHom_apply, map_add, hψ b, RingHom.mem_ker.mp (δ b).property, add_zero]
+  rw [addDerivationAlgHom_apply, map_add, hψ b, RingHom.mem_ker.mp (δ b).2, add_zero]
 
 /-- **Difference and action are inverse to one another**: the difference derivation of
 `Stacks.Smooth.addDerivationAlgHom` and `ψ` is the derivation one started with, so the lifts of
@@ -508,7 +508,7 @@ theorem moduleOfAppLEBase_smul_ker (hcomm : a ≫ f = i ≫ h) (r : Γ(S, V))
     r • y = (h.appLE V ⊤ hV').hom r • y := by
   let := thickeningKerModule hi
   let := moduleOfAppLEBase f a hWV hUW (RingHom.ker i.appTop.hom)
-  change ((f.appLE V W hWV ≫ a.appLE W ⊤ hUW).hom r) • y = _
+  show ((f.appLE V W hWV ≫ a.appLE W ⊤ hUW).hom r) • y = _
   rw [CommRingCat.comp_apply, appLE_base_comm f hWV hUW hV' hcomm r,
     thickeningKerModule_smul hi]
 
@@ -521,7 +521,7 @@ theorem moduleOfAppLE_smul_ker {b : T' ⟶ X} (hba : i ≫ b = a)
     x • y = (b.appLE W ⊤ hb).hom x • y := by
   let := thickeningKerModule hi
   let := moduleOfAppLE a hUW (RingHom.ker i.appTop.hom)
-  change ((a.appLE W ⊤ hUW).hom x) • y = _
+  show ((a.appLE W ⊤ hUW).hom x) • y = _
   rw [← congr($(appLE_appTop_of_lift hba hb hUW).hom x), CommRingCat.comp_apply,
     thickeningKerModule_smul hi]
 
@@ -646,7 +646,7 @@ noncomputable def addDerivationHom
           have hm : ((δ x : RingHom.ker i.appTop.hom) : Γ(T', (⊤ : T'.Opens))) *
               ((δ y : RingHom.ker i.appTop.hom) : Γ(T', (⊤ : T'.Opens)))
               ∈ RingHom.ker i.appTop.hom ^ 2 := by
-            rw [pow_two]; exact Ideal.mul_mem_mul (δ x).property (δ y).property
+            rw [pow_two]; exact Ideal.mul_mem_mul (δ x).2 (δ y).2
           rw [ker_appTop_sq_eq_bot hi] at hm
           simpa using hm
         rw [map_mul, δ.leibniz, Submodule.coe_add,
@@ -713,7 +713,7 @@ theorem exists_lift_of_derivation (hV : IsAffineOpen V) (hW : IsAffineOpen W)
   have hφa : addDerivationHom f hi hWV hUW δ hb₂a hb₂ ≫ i.appTop = a.appLE W ⊤ hUW := by
     refine CommRingCat.hom_ext (RingHom.ext fun x ↦ ?_)
     rw [CommRingCat.hom_comp, RingHom.comp_apply, addDerivationHom_apply, map_add,
-      RingHom.mem_ker.mp (δ x).property, add_zero, ← CommRingCat.comp_apply,
+      RingHom.mem_ker.mp (δ x).2, add_zero, ← CommRingCat.comp_apply,
       appLE_appTop_of_lift hb₂a hb₂ hUW]
   obtain ⟨b, hb, hbf, hba, hbφ⟩ := exists_lift_of_algHom f hV hW hWV hUW hV' _ hφf hφa
   refine ⟨b, hb, hbf, hba, Derivation.ext fun x ↦ Subtype.ext ?_⟩

@@ -215,16 +215,16 @@ theorem exists_affine_sigma_of_finite_family {A : BigFppfOver B S hS} {I : Type 
   let d : D ⟶ A := Over.homMk ⟨d₀⟩ rfl
   let ι (i : I) : V i ⟶ D := Over.homMk ⟨Sigma.ι Y i⟩ (by
     apply B.inclusion.map_injective
-    change Sigma.ι Y i ≫ d₀ ≫ B.inclusion.map A.hom = B.inclusion.map (V i).hom
-    rw [Sigma.ι_comp_desc_assoc]
-    change B.inclusion.map (v i).left ≫ B.inclusion.map A.hom = _
+    show Sigma.ι Y i ≫ d₀ ≫ B.inclusion.map A.hom = B.inclusion.map (V i).hom
+    rw [Sigma.ι_desc_assoc]
+    show B.inclusion.map (v i).left ≫ B.inclusion.map A.hom = _
     rw [← Functor.map_comp, Over.w])
   have hιd : ∀ i, ι i ≫ d = v i := fun i => by
     refine Over.OverMorphism.ext (B.inclusion.map_injective ?_)
-    change Sigma.ι Y i ≫ d₀ = B.inclusion.map (v i).left
-    exact Sigma.ι_comp_desc _ _
+    show Sigma.ι Y i ≫ d₀ = B.inclusion.map (v i).left
+    exact Sigma.ι_desc _ _
   refine ⟨D, d, ι, ?_, ?_, ?_, ?_, hιd, fun i => ?_, fun x => ?_⟩
-  · change IsAffine (∐ Y)
+  · show IsAffine (∐ Y)
     let instAff (i : I) : IsAffine (Y i) := hV i
     infer_instance
   · have : ∀ i, Flat (T.map (v i)) := hflat
@@ -234,7 +234,7 @@ theorem exists_affine_sigma_of_finite_family {A : BigFppfOver B S hS} {I : Type 
     exact IsZariskiLocalAtSource.sigmaDesc hlfp
   · exact Surjective.sigmaDesc_of_union_range_eq_univ
       (Set.eq_univ_of_forall fun x => Set.mem_iUnion.2 (hcov x))
-  · change AlgebraicGeometry.IsOpenImmersion (Sigma.ι Y i)
+  · show AlgebraicGeometry.IsOpenImmersion (Sigma.ι Y i)
     infer_instance
   · obtain ⟨⟨i, y⟩, rfl⟩ := (sigmaMk Y).surjective x
     exact ⟨i, y, (sigmaMk_mk Y i y).symm⟩
@@ -367,10 +367,9 @@ theorem mem_of_isFlat_isLocallyOfFinitePresentation_jointlySurjective
   classical
   let C := {c : Σ A : BigFppfOver B S hS, schemeStack.{u, w} B S hS A ⟶ 𝒳 //
     IsAffine ((BigFppfOver.toScheme B S hS).obj c.1) ∧ AlgebraicStacks.IsSmooth B S hS c.2}
-  refine hlocal (J := C) (𝒵 := fun c => schemeStack.{u, w} B S hS c.val.1) (fun c => c.val.2)
-    (fun c => c.property.2) ?_ F
-    (fun c => mem_fppfModulesPullback_of_isAffine M hpull hpush heq hlocal
-      f hflat hlfp hjs F hF c.property.1 c.val.2)
+  refine hlocal (J := C) (𝒵 := fun c => schemeStack.{u, w} B S hS c.1.1) (fun c => c.1.2)
+    (fun c => c.2.2) ?_ F (fun c => mem_fppfModulesPullback_of_isAffine M hpull hpush heq hlocal
+      f hflat hlfp hjs F hF c.2.1 c.1.2)
   refine (Set.eq_univ_of_forall fun ξ => ?_).symm
   obtain ⟨U, c, hcsm, hcsurj⟩ := exists_smooth_surjective_schemeStack.{u, w} B S hS 𝒳
   obtain ⟨t, rfl⟩ := hcsurj ξ

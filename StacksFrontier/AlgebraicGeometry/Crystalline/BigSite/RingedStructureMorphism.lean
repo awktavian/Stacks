@@ -126,7 +126,7 @@ canonical `e`.  For the big Zariski triangle the comparison is built on the inve
 where all three inverse images are restriction along `Over.map`, and the isomorphism of direct
 images is its conjugate.
 
-**Universes.**  `AlgebraicGeometry.RingedSite.Topos` is `Sheaf J (Type w)` for `w` the universe
+**Universes.**  `AlgebraicGeometry.RingedTopos.Topos` is `Sheaf J (Type w)` for `w` the universe
 of the sections of the structure sheaf, and the topoi of
 `StacksFrontier.AlgebraicGeometry.Crystalline.BigSite.StructureMorphism` are sheaves of
 `Type (u + 1)` on sites whose objects are a `Type (u + 1)`: that is forced, because the
@@ -157,7 +157,7 @@ namespace AlgebraicGeometry.RingedToposHom
 
 universe v₁ u₁ w₁ v₂ u₂ w₂
 
-variable {A : RingedSite.{u₁, v₁, w₁}} {B : RingedSite.{u₂, v₂, w₂}}
+variable {A : RingedTopos.{v₁, u₁, w₁}} {B : RingedTopos.{v₂, u₂, w₂}}
   [A.J.HasSheafCompose (forget RingCat.{w₁})]
   [B.J.HasSheafCompose (forget RingCat.{w₂})]
   [A.J.HasSheafCompose (forget₂ CommRingCat.{w₁} RingCat.{w₁})]
@@ -270,8 +270,8 @@ section CompInverseImage
 
 universe v₃ u₃
 
-variable {A' : RingedSite.{u₁, v₁, w₁}} {B' : RingedSite.{u₂, v₂, w₁}}
-  {C' : RingedSite.{u₃, v₃, w₁}}
+variable {A' : RingedTopos.{v₁, u₁, w₁}} {B' : RingedTopos.{v₂, u₂, w₁}}
+  {C' : RingedTopos.{v₃, u₃, w₁}}
   [A'.J.HasSheafCompose (forget RingCat.{w₁})]
   [B'.J.HasSheafCompose (forget RingCat.{w₁})]
   [C'.J.HasSheafCompose (forget RingCat.{w₁})]
@@ -340,12 +340,12 @@ noncomputable def zariskiOverStructureSheaf (Z : Scheme.{u}) :
 
 @[simp]
 theorem zariskiOverStructureSheaf_val (Z : Scheme.{u}) :
-    (zariskiOverStructureSheaf Z).obj = zariskiOverStructurePresheaf Z := rfl
+    (zariskiOverStructureSheaf Z).val = zariskiOverStructurePresheaf Z := rfl
 
 /-- **The big Zariski topos of a scheme as a ringed topos,** [Stacks, Tag 07IE]: the site
 `(Sch/Z)_Zar` together with its structure sheaf `T ↦ Γ(T, 𝒪_T)`. -/
 @[stacks 07IE "the big Zariski topoi of the diagram, as ringed topoi"]
-noncomputable def zariskiOverRingedTopos (Z : Scheme.{u}) : RingedSite.{u + 1, u, u + 1} where
+noncomputable def zariskiOverRingedTopos (Z : Scheme.{u}) : RingedTopos.{u, u + 1, u + 1} where
   C := Over Z
   J := Scheme.zariskiTopology.over Z
   O := zariskiOverStructureSheaf Z
@@ -532,7 +532,7 @@ theorem zariskiOverInverseImageComp_hom_app_comp (a : X ⟶ Y) (b : Y ⟶ Z) :
     rw [Category.assoc, ← Category.assoc ((zariskiOverInverseImageIso a).inv.app _),
       ← (zariskiOverInverseImageIso a).inv.naturality
         ((zariskiOverInverseImageIso b).hom.app OZ)]
-    simp [-Functor.map_comp]
+    simp [← Functor.map_comp]
   simp only [zariskiOverInverseImageComp, Iso.trans_hom, NatTrans.comp_app, Iso.symm_hom,
     Functor.isoWhiskerRight_hom, Functor.isoWhiskerLeft_hom, Functor.whiskerRight_app,
     Functor.whiskerLeft_app, restrictionComp_inv_app_zariskiOverStructureSheaf,
@@ -587,7 +587,7 @@ functor is restriction along that functor, this structure sheaf is
 `(U, T, δ) ↦ Γ(U, 𝒪_U)`, the sheaf `\underline{𝐆_a}` of [Stacks, Tag 07IN]. -/
 @[stacks 07IE "the big crystalline topoi of the diagram, as ringed topoi"]
 noncomputable abbrev crystallineZariskiRingedTopos (S : GlobalCrystallineSituation.{u}) :
-    RingedSite.{u + 1, u, u + 1} :=
+    RingedTopos.{u, u + 1, u + 1} :=
   inverseImageRingedTopos (Thickening S) (topology S) (zariskiOverRingedTopos S.X)
     (zariskiComparison S)
 
@@ -646,7 +646,7 @@ variable (S : GlobalCrystallineSituation.{u})
 ringed topos: the upper right corner of the diagram of the remark, available because `p` is
 locally nilpotent on `S₀`. -/
 @[stacks 07IE "the crystalline topos of the closed fibre, as a ringed topos"]
-noncomputable abbrev closedFiberZariskiRingedTopos : RingedSite.{u + 1, u, u + 1} :=
+noncomputable abbrev closedFiberZariskiRingedTopos : RingedTopos.{u, u + 1, u + 1} :=
   crystallineZariskiRingedTopos (closedFiberSituation S hp)
 
 /-- **Stacks Project, Tag 07IE.**  The comparison `U_{S₀/S} : (S₀/S)_CRIS ⟶ Sh((Sch/S₀)_Zar)` as

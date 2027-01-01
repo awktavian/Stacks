@@ -126,7 +126,7 @@ public lemma simpKerι_app_apply (f : X ⟶ Y) (n : SimplexCategoryᵒᵖ)
 
 public lemma simpKerι_comp (f : X ⟶ Y) : simpKerι f ≫ f = 0 := by
   ext n : 2
-  exact LinearMap.ext fun x => LinearMap.mem_ker.mp x.property
+  exact LinearMap.ext fun x => LinearMap.mem_ker.mp x.2
 
 /-- A morphism of simplicial modules landing degreewise in the kernel of `f`, corestricted to
 that kernel. -/
@@ -193,7 +193,7 @@ public lemma decIdem_app_apply_eq_zero (n : SimplexCategoryᵒᵖ)
     ((decIdem N).app n).hom (x : (dec N).obj n) = 0 := by
   have h : ((decIdem N).app n).hom (x : (dec N).obj n) =
       ((decSection N).app n).hom (((decAug N).app n).hom (x : (dec N).obj n)) := rfl
-  rw [h, LinearMap.mem_ker.mp x.property, map_zero]
+  rw [h, LinearMap.mem_ker.mp x.2, map_zero]
 
 /-- Two morphisms into the reduced décalage agree as soon as they agree after the inclusion. -/
 public lemma decRed_hom_ext {Z : SimplicialObject (ModuleCat.{max v w} B)}
@@ -242,14 +242,14 @@ private lemma isZero_homology_zero_iff (X : SimplicialObject (ModuleCat.{max v w
     IsZero (((alternatingFaceMapComplex (ModuleCat.{max v w} B)).obj X).homology 0) ↔
       Function.Surjective ((X.δ (0 : Fin 2)).hom - (X.δ (1 : Fin 2)).hom) := by
   let D := (alternatingFaceMapComplex (ModuleCat.{max v w} B)).obj X
-  change IsZero (D.homology 0) ↔ _
+  show IsZero (D.homology 0) ↔ _
   rw [← D.exactAt_iff_isZero_homology,
     D.exactAt_iff' 1 0 ((ComplexShape.down ℕ).next 0) (by simp) rfl,
     ShortComplex.exact_iff_epi _ (by
-      change D.d 0 _ = 0
+      show D.d 0 _ = 0
       exact D.shape _ _ (by simp)),
     ModuleCat.epi_iff_surjective]
-  change Function.Surjective ((AlternatingFaceMapComplex.obj X).d 1 0).hom ↔ _
+  show Function.Surjective ((AlternatingFaceMapComplex.obj X).d 1 0).hom ↔ _
   rw [AlternatingFaceMapComplex.obj_d_eq X 0]
   simp [Fin.sum_univ_two, sub_eq_add_neg]
 
@@ -489,11 +489,12 @@ public lemma isZero_homology_zero_tensor_of_right (M N : SimplicialObject (Modul
   apply (isZero_homology_zero_iff _).mpr
   have hsurj := (isZero_homology_zero_iff N).mp hN
   intro x
-  induction x using TensorProduct.inductionOn with
+  induction x using TensorProduct.induction_on with
+  | zero => exact ⟨0, map_zero _⟩
   | tmul x y =>
     obtain ⟨z, hz⟩ := hsurj y
     refine ⟨M.σ (0 : Fin 1) x ⊗ₜ[B] z, ?_⟩
-    change M.δ (0 : Fin 2) (M.σ (0 : Fin 1) x) ⊗ₜ[B] N.δ (0 : Fin 2) z -
+    show M.δ (0 : Fin 2) (M.σ (0 : Fin 1) x) ⊗ₜ[B] N.δ (0 : Fin 2) z -
       M.δ (1 : Fin 2) (M.σ (0 : Fin 1) x) ⊗ₜ[B] N.δ (1 : Fin 2) z = x ⊗ₜ[B] y
     rw [show M.δ (0 : Fin 2) (M.σ (0 : Fin 1) x) = x from
       ConcreteCategory.congr_hom (M.δ_comp_σ_self (i := (0 : Fin 1))) x,
@@ -537,7 +538,7 @@ public theorem quasiIso_whiskerLeft_of_quasiIso (M : SimplicialObject (ModuleCat
       ((kerSES_shortExact f hf).acyclic_X₁ (hg := hq) i)
   have hMK := isZero_homology_tensor_of_acyclic M (simpKer f) hMflat hK
   have hSM := tensorKerSES_shortExact M hMflat f hf
-  change QuasiIso (mooreSES (tensorKerSES M f)).g
+  show QuasiIso (mooreSES (tensorKerSES M f)).g
   refine (_root_.quasiIso_iff _).mpr fun i => ?_
   rw [_root_.quasiIsoAt_iff_isIso_homologyMap]
   have : Mono (HomologicalComplex.homologyMap (mooreSES (tensorKerSES M f)).g i) :=

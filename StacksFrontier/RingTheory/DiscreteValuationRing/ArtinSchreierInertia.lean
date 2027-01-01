@@ -262,9 +262,12 @@ theorem inertia_eq_top_of_isTotallyRamified (F : Type*) [Field F] [Algebra K F] 
   have hqo : q.LiesOver (IsLocalRing.maximalIdeal A) :=
     ⟨(IsLocalRing.eq_maximalIdeal (Ideal.IsMaximal.under A q)).symm⟩
   obtain rfl : q = m := huniq q ‹_› hqo
-  rw [Ideal.inertiaDeg_eq_of_isMaximal (IsLocalRing.maximalIdeal A) q] at hdeg
+  have hcomap : Ideal.comap (algebraMap A C) q = IsLocalRing.maximalIdeal A := hqo.over.symm
+  rw [Ideal.inertiaDeg', dite_eq_left hcomap] at hdeg
   let := Ideal.Quotient.field (IsLocalRing.maximalIdeal A)
   let := Ideal.Quotient.field q
+  let : Algebra (A ⧸ IsLocalRing.maximalIdeal A) (C ⧸ q) :=
+    Ideal.Quotient.algebraQuotientOfLEComap hcomap.ge
   have : Module.Free (A ⧸ IsLocalRing.maximalIdeal A) (C ⧸ q) := Module.Free.of_divisionRing _ _
   have hsurj : ∀ c : C, ∃ a : A, c - algebraMap A C a ∈ q := by
     intro c
@@ -282,8 +285,9 @@ theorem inertia_eq_top_of_isTotallyRamified (F : Type*) [Field F] [Algebra K F] 
   intro c
   have hτq : τ • q = q := by
     have hmax : (τ • q).IsMaximal := by
-      refine Ideal.isMaximal_of_isIntegral_of_isMaximal_under (R := A) _ ?_
+      refine Ideal.isMaximal_of_isIntegral_of_isMaximal_comap (R := A) _ ?_
       have : (τ • q).under A = q.under A := Ideal.under_smul A q τ
+      rw [Ideal.under] at this
       rw [this]
       exact Ideal.IsMaximal.under A q
     exact huniq _ hmax inferInstance
@@ -390,7 +394,7 @@ theorem exists_eq_pow_sub_self_add_of_forall_inertia [IsSepClosure K L]
       IsScalarTower.of_algebraMap_eq fun x ↦ (fC.commutes x).symm
     let : Algebra.IsIntegral (integralClosure A F) (integralClosure A L) :=
       Algebra.IsIntegral.tower_top A
-    exact Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := integralClosure A F) P
+    exact Ideal.isMaximal_comap_of_isIntegral_of_isMaximal P
   have htop := inertia_eq_top_of_isTotallyRamified A K F htot'.1 q
   obtain ⟨τ, hτ⟩ : ∃ τ : Gal(F/K), τ z ≠ z := by
     by_contra hcon
@@ -405,7 +409,7 @@ theorem exists_eq_pow_sub_self_add_of_forall_inertia [IsSepClosure K L]
   apply Subtype.ext
   have hc := AlgEquiv.restrictNormal_commutes σ F z
   rw [hres] at hc
-  change algebraMap F L (τ z) = algebraMap F L z
+  show algebraMap F L (τ z) = algebraMap F L z
   rw [hc]
   exact hI' σ hσ
 
@@ -443,7 +447,7 @@ private theorem inv_mul_mem_fixingSubgroup_of_restrictNormal_eq {E : Intermediat
   have h2 := AlgEquiv.restrictNormal_commutes σ' E ⟨e, he⟩
   rw [h] at h1
   have h3 : σ e = σ' e := h1.symm.trans h2
-  change σ'.symm (σ e) = e
+  show σ'.symm (σ e) = e
   rw [h3]
   exact σ'.symm_apply_apply e
 
@@ -550,16 +554,16 @@ theorem exists_forall_exists_mem_inertia_mem_ne [IsSepClosure K L]
   let G := {q : K × L // q.2 ^ p - q.2 = algebraMap K L q.1 ∧
     ∀ ρ ∈ I, ρ ∈ E.fixingSubgroup → ρ q.2 = q.2}
   let Ψ : G → (Gal(E/K) → Z) := fun q τ =>
-    ⟨s τ q.val.2 - q.val.2, apply_sub_self_pow_eq_of_pow_sub_self_eq K L p q.property.1 (s τ)⟩
-  have hΨ : ∀ q : G, ∀ σ ∈ I, σ q.val.2 - q.val.2 = (Ψ q (AlgEquiv.restrictNormal σ E) : L) :=
-    fun q σ hσ => congrArg (· - q.val.2) (hs σ hσ q.val.2 q.property.2)
+    ⟨s τ q.1.2 - q.1.2, apply_sub_self_pow_eq_of_pow_sub_self_eq K L p q.2.1 (s τ)⟩
+  have hΨ : ∀ q : G, ∀ σ ∈ I, σ q.1.2 - q.1.2 = (Ψ q (AlgEquiv.restrictNormal σ E) : L) :=
+    fun q σ hσ => congrArg (· - q.1.2) (hs σ hσ q.1.2 q.2.2)
   -- reduced pole orders of representatives
   have hM : ∀ φ : Gal(E/K) → Z, ∃ m : ℕ, ∀ q : G, Ψ q = φ → ∃ (q₀ : G) (g : K) (k : ℕ) (b : A),
-      Ψ q₀ = φ ∧ k ≤ m ∧ q₀.val.1 = g ^ p - g + (algebraMap A K π)⁻¹ ^ k * algebraMap A K b := by
+      Ψ q₀ = φ ∧ k ≤ m ∧ q₀.1.1 = g ^ p - g + (algebraMap A K π)⁻¹ ^ k * algebraMap A K b := by
     intro φ
     by_cases hφ : ∃ q : G, Ψ q = φ
     · obtain ⟨q, hq⟩ := hφ
-      obtain ⟨g, ⟨b, hg⟩ | ⟨k, u, -, -, -, hg⟩⟩ := exists_artinSchreier_reduction p hπ q.val.1
+      obtain ⟨g, ⟨b, hg⟩ | ⟨k, u, -, -, -, hg⟩⟩ := exists_artinSchreier_reduction p hπ q.1.1
       exacts [⟨0, fun _ _ => ⟨q, g, 0, b, hq, le_rfl, by rwa [pow_zero, one_mul]⟩⟩,
         ⟨k, fun _ _ => ⟨q, g, k, u, hq, le_rfl, hg⟩⟩]
     · exact ⟨0, fun q hq => (hφ ⟨q, hq⟩).elim⟩
@@ -570,12 +574,12 @@ theorem exists_forall_exists_mem_inertia_mem_ne [IsSepClosure K L]
   simp only [ne_eq, not_exists, not_and, not_not] at hcon
   let q : G := ⟨(_, y), hy, fun ρ hρ hρE => hcon ρ hρ (hEU hρE)⟩
   obtain ⟨q₀, g₀, k, b, hq₀, hkm, hk₀⟩ := hM (Ψ q) q rfl
-  have hfix : ∀ σ ∈ I, σ (y - q₀.val.2) = y - q₀.val.2 := fun σ hσ => by
+  have hfix : ∀ σ ∈ I, σ (y - q₀.1.2) = y - q₀.1.2 := fun σ hσ => by
     have h₂ := hΨ q₀ σ hσ
     rw [hq₀] at h₂
     rw [map_sub]
     linear_combination hΨ q σ hσ - h₂
-  exact ne_pow_sub_self_add_of_forall_inertia_sub A K L p P hπ hpn hu hy q₀.property.1 hfix
+  exact ne_pow_sub_self_add_of_forall_inertia_sub A K L p P hπ hpn hu hy q₀.2.1 hfix
     ((hkm.trans (hN _)).trans_lt hn) hk₀
 
 /-- Over a finite field `k ⊆ K` with `q` elements, every root `t` of `t ^ q - t = f` with
@@ -602,11 +606,11 @@ theorem exists_sub_eq_algebraMap_of_pow_card_sub_self (k : Type*) [Field k] [Fin
   have hmap := roots_map_of_injective_of_card_eq_natDegree e.injective
     (p := (X ^ Fintype.card k - X : k[X])) (by
       rw [hroots, ← Finset.card_def, Finset.card_univ,
-        Polynomial.natDegree_X_pow_sub_X Fintype.one_lt_card])
+        FiniteField.X_pow_card_sub_X_natDegree_eq k Fintype.one_lt_card])
   open Polynomial in
   have hmem : σ t - t ∈ ((X ^ Fintype.card k - X : k[X]).map e).roots := by
     rw [mem_roots ((Polynomial.map_ne_zero_iff e.injective).2
-      (Polynomial.X_pow_sub_X_ne_zero Fintype.one_lt_card))]
+      (FiniteField.X_pow_card_sub_X_ne_zero k Fintype.one_lt_card))]
     simp [hroot]
   rw [← hmap, hroots] at hmem
   obtain ⟨c, -, hc⟩ := Multiset.mem_map.1 hmem

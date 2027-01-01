@@ -98,8 +98,8 @@ theorem isAlgebraicSpaceIsomPresheaf_of_pointwiseEquiv
     (𝒳 : CatFiberedInGroupoids.{u, v, u + 1, w} (BigFppfOver B S hS))
     (h : letI : 𝒳.val.p.IsFibered := 𝒳.isFiberedInGroupoids.isFibered
       ∀ (U : BigFppfOver B S hS) (x y : 𝒳.val.p.Fiber U),
-        ∃ F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u,
-          IsAlgebraicSpace B U.left.obj U.left.property F ∧
+        ∃ F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u,
+          IsAlgebraicSpace B U.left.1 U.left.2 F ∧
             ∃ e : ∀ V, ((Over.iteratedSliceBackward U).op ⋙
                 𝒳.val.p.isomPresheaf x y).obj V ≃ F.obj V,
               ∀ ⦃V W⦄ (f : V ⟶ W) (z : ((Over.iteratedSliceBackward U).op ⋙
@@ -113,11 +113,11 @@ theorem isAlgebraicSpaceIsomPresheaf_of_pointwiseEquiv
   refine ⟨F, hF, ⟨NatIso.ofComponents (fun V => Equiv.toIso
     { toFun := fun z => ULift.up ((e V).symm z.down)
       invFun := fun z => ULift.up (e V z.down)
-      left_inv := by intro z; cases z; simp
-      right_inv := by intro z; cases z; simp }) ?_⟩⟩
+      left_inv := by intro z; cases z; simp; rfl
+      right_inv := by intro z; cases z; simp; rfl }) ?_⟩⟩
   intro V W f
   ext z
-  change ULift.up ((e W).symm ((F.map f) z.down)) =
+  show ULift.up ((e W).symm ((F.map f) z.down)) =
     ULift.up (((Over.iteratedSliceBackward U).op ⋙
       𝒳.val.p.isomPresheaf x y).map f ((e V).symm z.down))
   congr 1
@@ -139,8 +139,8 @@ sheaf over each object of the slice site, natural in that object. -/
 theorem hasRepresentableDiagonal_quotientStack_of_isomPresheafAlgebraic
     (G : GroupoidInAlgebraicSpaces C S hS A)
     (h : ∀ (T : BigFppfOver C S hS) (x y : (quotientStack G).p.Fiber T),
-      ∃ F : (BigFppfOver C T.left.obj T.left.property)ᵒᵖ ⥤ Type u,
-        IsAlgebraicSpace C T.left.obj T.left.property F ∧
+      ∃ F : (BigFppfOver C T.left.1 T.left.2)ᵒᵖ ⥤ Type u,
+        IsAlgebraicSpace C T.left.1 T.left.2 F ∧
           ∃ e : ∀ U, ((Over.iteratedSliceBackward T).op ⋙
               (quotientStack G).p.isomPresheaf x y).obj U ≃ F.obj U,
             ∀ ⦃U V⦄ (f : U ⟶ V) (z : ((Over.iteratedSliceBackward T).op ⋙
@@ -163,8 +163,8 @@ representability hypothesis those results ask for, resting on **Stacks 04TB** al
 theorem representable_quotientStackProjectionHom_of_isomPresheafAlgebraic
     (G : GroupoidInAlgebraicSpaces C S hS A)
     (h : ∀ (T : BigFppfOver C S hS) (x y : (quotientStack G).p.Fiber T),
-      ∃ F : (BigFppfOver C T.left.obj T.left.property)ᵒᵖ ⥤ Type u,
-        IsAlgebraicSpace C T.left.obj T.left.property F ∧
+      ∃ F : (BigFppfOver C T.left.1 T.left.2)ᵒᵖ ⥤ Type u,
+        IsAlgebraicSpace C T.left.1 T.left.2 F ∧
           ∃ e : ∀ U, ((Over.iteratedSliceBackward T).op ⋙
               (quotientStack G).p.isomPresheaf x y).obj U ≃ F.obj U,
             ∀ ⦃U V⦄ (f : U ⟶ V) (z : ((Over.iteratedSliceBackward T).op ⋙
@@ -183,16 +183,16 @@ end Quotient
 big fppf site of `S`: a sheaf which receives a representable, surjective, flat, locally finitely
 presented morphism from an algebraic space is an algebraic space. -/
 abbrev Bootstrap04S6 (C : BigFppfSite.{u}) (S : Scheme.{u}) (hS : C.Contains S) : Prop :=
-  ∀ (T : BigFppfOver C S hS) (F' : (BigFppfOver C T.left.obj T.left.property)ᵒᵖ ⥤ Type u),
-    Presheaf.IsSheaf (BigFppfOver.topology C T.left.obj T.left.property) F' →
-    ∀ G' : (BigFppfOver C T.left.obj T.left.property)ᵒᵖ ⥤ Type u,
-      IsAlgebraicSpace C T.left.obj T.left.property G' →
+  ∀ (T : BigFppfOver C S hS) (F' : (BigFppfOver C T.left.1 T.left.2)ᵒᵖ ⥤ Type u),
+    Presheaf.IsSheaf (BigFppfOver.topology C T.left.1 T.left.2) F' →
+    ∀ G' : (BigFppfOver C T.left.1 T.left.2)ᵒᵖ ⥤ Type u,
+      IsAlgebraicSpace C T.left.1 T.left.2 G' →
     ∀ g : G' ⟶ F', yoneda.relativelyRepresentable g →
       (MorphismProperty.presheaf (MorphismProperty.inverseImage
         (@Surjective.{u} ⊓ @Flat.{u} ⊓ @LocallyOfFinitePresentation.{u} :
           MorphismProperty Scheme.{u})
-        (BigFppfOver.toScheme C T.left.obj T.left.property))) g →
-      IsAlgebraicSpace C T.left.obj T.left.property F'
+        (BigFppfOver.toScheme C T.left.1 T.left.2))) g →
+      IsAlgebraicSpace C T.left.1 T.left.2 F'
 
 /-- **Stacks 04WZ.** The diagonal of the quotient stack of a groupoid in algebraic spaces over a
 scheme of a big fppf site is representable by algebraic spaces.

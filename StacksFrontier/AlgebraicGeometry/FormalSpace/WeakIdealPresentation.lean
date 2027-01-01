@@ -254,12 +254,12 @@ private theorem exists_factor_from_affine_stage
             (BigFppfOver.topology B S hS)) i ≫ e.inv = f := by
   let q := BigFppfOver.toScheme B S hS
   have hcompact : CompactSpace (q.obj U) := by
-    change CompactSpace ((BigAffineFppf.toScheme B S hS).obj
+    show CompactSpace ((BigAffineFppf.toScheme B S hS).obj
       ⟨U, hU⟩)
     infer_instance
   have hqc : Space.IsQuasiCompactSpace B S hS (yoneda.obj U) := by
     refine ⟨U, 𝟙 _, hcompact, ?_, ?_⟩
-    · change (MorphismProperty.presheaf
+    · show (MorphismProperty.presheaf
         (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u}) q))
         (𝟙 (yoneda.obj U))
       refine ⟨Functor.relativelyRepresentable.of_isIso yoneda _, ?_⟩
@@ -299,7 +299,7 @@ private theorem exists_factor_to_stage_of_closedImmersion
   let U := (BigAffineFppf.inclusion B S hS).obj V
   let q := BigFppfOver.toScheme B S hS
   have hcompact : CompactSpace (q.obj U) := by
-    change CompactSpace ((BigAffineFppf.toScheme B S hS).obj V)
+    show CompactSpace ((BigAffineFppf.toScheme B S hS).obj V)
     infer_instance
   have hqc : Space.IsQuasiCompactSpace B S hS (yoneda.obj U) := by
     refine ⟨U, 𝟙 _, hcompact, ?_, ?_⟩
@@ -324,7 +324,7 @@ private theorem weak_quotient_transition_eq_spec_factor
     {J K : WeakIdeals A} (f : J ⟶ K) :
     (BigAffineFppf.toScheme B S hS).map (P.diagram.map f) =
       (P.quotientIso J).hom ≫
-        Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor (show K.val ≤ J.val from leOfHom f))) ≫
+        Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor (show K.1 ≤ J.1 from leOfHom f))) ≫
         (P.quotientIso K).inv := by
   apply (cancel_mono (P.quotientIso K).hom).1
   simpa using P.quotientIso_natural f
@@ -338,9 +338,9 @@ private theorem weak_quotient_transition_closed_immersion
     IsClosedImmersion
       ((BigAffineFppf.toScheme B S hS).map (P.diagram.map f)) := by
   have : IsClosedImmersion
-      (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor (show K.val ≤ J.val from leOfHom f)))) :=
+      (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor (show K.1 ≤ J.1 from leOfHom f)))) :=
     IsClosedImmersion.spec_of_surjective _
-      (Ideal.Quotient.factor_surjective (show K.val ≤ J.val from leOfHom f))
+      (Ideal.Quotient.factor_surjective (show K.1 ≤ J.1 from leOfHom f))
   rw [weak_quotient_transition_eq_spec_factor B S hS A X P f]
   infer_instance
 
@@ -371,10 +371,8 @@ private theorem weakIdeals_directed
     IsDirected (WeakIdeals A) (· ≤ ·) := by
   refine ⟨fun J K => ?_⟩
   let L : WeakIdeals A :=
-    OrderDual.toDual ⟨J.val ⊓ K.val, J.property.1.inter K.property.1,
-        fun x hx => J.property.2 x hx.1⟩
-  exact ⟨L, show J.val ⊓ K.val ≤ J.val from inf_le_left,
-      show J.val ⊓ K.val ≤ K.val from inf_le_right⟩
+    OrderDual.toDual ⟨J.1 ⊓ K.1, J.2.1.inter K.2.1, fun x hx => J.2.2 x hx.1⟩
+  exact ⟨L, show J.1 ⊓ K.1 ≤ J.1 from inf_le_left, show J.1 ⊓ K.1 ≤ K.1 from inf_le_right⟩
 
 /-- If `f = c ≫ g` with `g` a monomorphism, then the square with sides `𝟙 U`, `c`, `f` and `g` is
 a pullback square. -/
@@ -474,7 +472,7 @@ theorem exists_weakIdeal_over_thickening_stage
   have hquotientIso : Function.Surjective (P.quotientIso K).hom.base :=
     (ConcreteCategory.bijective_of_isIso (P.quotientIso K).hom.base).2
   have hsurj' : Function.Surjective f'.base := by
-    change Function.Surjective
+    show Function.Surjective
       (((BigAffineFppf.toScheme B S hS).map f ≫
         (P.quotientIso K).hom).base)
     rw [Scheme.Hom.comp_base]
@@ -487,27 +485,27 @@ theorem exists_weakIdeal_over_thickening_stage
     rw [← hx, heq, Scheme.Hom.comp_base]
     rfl
   have hHrad := ideal_le_nilradical_of_quotient_spec_surjective H hqsurj
-  let J₀ := H.comap (Ideal.Quotient.mk K.val)
-  have hJweak := weakIdealOfDefinition_comap_of_le_nilradical K.val K.property H hHrad
+  let J₀ := H.comap (Ideal.Quotient.mk K.1)
+  have hJweak := weakIdealOfDefinition_comap_of_le_nilradical K.1 K.2 H hHrad
   let J : WeakIdeals A := OrderDual.toDual ⟨J₀, hJweak⟩
-  have hKJ : K.val ≤ J₀ := fun x hx ↦ by
+  have hKJ : K.1 ≤ J₀ := fun x hx ↦ by
     rw [Ideal.mem_comap, Ideal.Quotient.eq_zero_iff_mem.mpr hx]
     exact H.zero_mem
   have hJK : J ≤ K := hKJ
-  let qfac : A ⧸ K.val →+* A ⧸ J₀ :=
-    Ideal.Quotient.factor (show K.val ≤ J.val from leOfHom (homOfLE hJK))
-  let E := quotientQuotientEquivComap K.val H
+  let qfac : A ⧸ K.1 →+* A ⧸ J₀ :=
+    Ideal.Quotient.factor (show K.1 ≤ J.1 from leOfHom (homOfLE hJK))
+  let E := quotientQuotientEquivComap K.1 H
   have hring : CommRingCat.ofHom qfac ≫ E.toCommRingCatIso.hom =
       CommRingCat.ofHom (Ideal.Quotient.mk H) := by
     apply CommRingCat.hom_ext
     ext x
     dsimp only [qfac]
-    change E.toRingHom
-        (Ideal.Quotient.factor (show K.val ≤ J.val from leOfHom (homOfLE hJK))
-          (Ideal.Quotient.mk K.val x)) =
-      Ideal.Quotient.mk H (Ideal.Quotient.mk K.val x)
+    show E.toRingHom
+        (Ideal.Quotient.factor (show K.1 ≤ J.1 from leOfHom (homOfLE hJK))
+          (Ideal.Quotient.mk K.1 x)) =
+      Ideal.Quotient.mk H (Ideal.Quotient.mk K.1 x)
     rw [Ideal.Quotient.factor_mk]
-    change quotientQuotientEquivComap K.val H (Ideal.Quotient.mk J₀ x) = _
+    show quotientQuotientEquivComap K.1 H (Ideal.Quotient.mk J₀ x) = _
     unfold quotientQuotientEquivComap
     rw [RingEquiv.trans_apply, Ideal.quotEquivOfEq_mk,
       RingHom.quotientKerEquivOfSurjective_apply_mk]
@@ -516,11 +514,11 @@ theorem exists_weakIdeal_over_thickening_stage
       (Scheme.Spec.mapIso E.toCommRingCatIso.op).hom ≫
           Spec.map (CommRingCat.ofHom qfac) =
         Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk H)) := by
-    change Spec.map (E.toCommRingCatIso.op.hom.unop) ≫
+    show Spec.map (E.toCommRingCatIso.op.hom.unop) ≫
       Spec.map (CommRingCat.ofHom qfac) = _
     have h := congrArg
-      (fun g : CommRingCat.of (A ⧸ K.val) ⟶
-          CommRingCat.of ((A ⧸ K.val) ⧸ H) => Scheme.Spec.map g.op) hring
+      (fun g : CommRingCat.of (A ⧸ K.1) ⟶
+          CommRingCat.of ((A ⧸ K.1) ⧸ H) => Scheme.Spec.map g.op) hring
     simpa using h
   let eSpec : (BigAffineFppf.toScheme B S hS).obj V ≅
       Spec (.of (A ⧸ J₀)) := e₀ ≪≫ Scheme.Spec.mapIso E.toCommRingCatIso.op
@@ -532,7 +530,7 @@ theorem exists_weakIdeal_over_thickening_stage
       (P.quotientIso J).inv ≫
           (BigAffineFppf.toScheme B S hS).map (P.diagram.map (homOfLE hJK)) =
       Spec.map (CommRingCat.ofHom
-        (Ideal.Quotient.factor (show K.val ≤ J.val from leOfHom (homOfLE hJK)))) ≫
+        (Ideal.Quotient.factor (show K.1 ≤ J.1 from leOfHom (homOfLE hJK)))) ≫
         (P.quotientIso K).inv := by
     rw [weak_quotient_transition_eq_spec_factor B S hS A X P (homOfLE hJK)]
     simp
@@ -551,7 +549,7 @@ theorem exists_weakIdeal_over_thickening_stage
     _ = e.hom ≫
           (BigAffineFppf.toScheme B S hS).map
             (P.diagram.map (homOfLE hJK)) := by
-      change eSpec.hom ≫ Spec.map (CommRingCat.ofHom qfac) ≫
+      show eSpec.hom ≫ Spec.map (CommRingCat.ofHom qfac) ≫
         (P.quotientIso K).inv =
         eSpec.hom ≫ (P.quotientIso J).inv ≫
           (BigAffineFppf.toScheme B S hS).map
@@ -704,7 +702,7 @@ private theorem factor_map_isThickening
     colimit.w (F := GD) u
   have hgcol : F.map (T.map g') ≫ colimit.ι GD m =
       F.map (T.map g) ≫ colimit.ι GD j := by
-    change F.map (T.map (g ≫ D.map v)) ≫ colimit.ι GD m = _
+    show F.map (T.map (g ≫ D.map v)) ≫ colimit.ι GD m = _
     simp only [Functor.map_comp, Category.assoc]
     rw [hcolv]
   have hcompD :
@@ -753,7 +751,7 @@ private theorem factor_map_isThickening
     colimit.w (F := GP) tKL
   have hfL : F.map (T.map f'L) ≫ colimit.ι GP L =
       F.map (T.map f') ≫ colimit.ι GP M := by
-    change F.map (T.map (f' ≫ P.diagram.map tML)) ≫ colimit.ι GP L = _
+    show F.map (T.map (f' ≫ P.diagram.map tML)) ≫ colimit.ι GP L = _
     simp only [Functor.map_comp, Category.assoc]
     rw [hcolML]
   have hcompP :
@@ -911,11 +909,11 @@ private theorem weak_stage_map_of_colimit_eq
   let qK := P.quotientIso K
   let qL := P.quotientIso L
   let toSch := BigAffineFppf.toScheme B S hS
-  let fKL : A ⧸ L.val →+* A ⧸ K.val :=
-    Ideal.Quotient.factor (show L.val ≤ K.val from leOfHom (homOfLE hKL))
-  let fJL : A ⧸ L.val →+* A ⧸ J.val :=
-    Ideal.Quotient.factor (show L.val ≤ J.val from leOfHom (homOfLE hJL))
-  let coord : (Spec (.of (A ⧸ J.val))) ⟶ Spec (.of (A ⧸ K.val)) :=
+  let fKL : A ⧸ L.1 →+* A ⧸ K.1 :=
+    Ideal.Quotient.factor (show L.1 ≤ K.1 from leOfHom (homOfLE hKL))
+  let fJL : A ⧸ L.1 →+* A ⧸ J.1 :=
+    Ideal.Quotient.factor (show L.1 ≤ J.1 from leOfHom (homOfLE hJL))
+  let coord : (Spec (.of (A ⧸ J.1))) ⟶ Spec (.of (A ⧸ K.1)) :=
     qJ.inv ≫ toSch.map g ≫ qK.hom
   let coordOp := Spec.fullyFaithful.preimage coord
   have hcoord : coordOp ≫ (CommRingCat.ofHom fKL).op =
@@ -943,22 +941,22 @@ private theorem weak_stage_map_of_colimit_eq
     simp only [unop_comp, Quiver.Hom.unop_op] at h
     have h' := congrArg CommRingCat.Hom.hom h
     simpa using h'
-  have hcontain : K.val ≤ J.val := by
+  have hcontain : K.1 ≤ J.1 := by
     intro x hx
     have hval := congrArg
-      (fun ψ : A ⧸ L.val →+* A ⧸ J.val => ψ (Ideal.Quotient.mk L.val x)) hcoordRing
-    change coordOp.unop.hom (fKL (Ideal.Quotient.mk L.val x)) =
-      fJL (Ideal.Quotient.mk L.val x) at hval
-    have hleft : fKL (Ideal.Quotient.mk L.val x) = 0 := Ideal.Quotient.eq_zero_iff_mem.mpr hx
+      (fun ψ : A ⧸ L.1 →+* A ⧸ J.1 => ψ (Ideal.Quotient.mk L.1 x)) hcoordRing
+    change coordOp.unop.hom (fKL (Ideal.Quotient.mk L.1 x)) =
+      fJL (Ideal.Quotient.mk L.1 x) at hval
+    have hleft : fKL (Ideal.Quotient.mk L.1 x) = 0 := Ideal.Quotient.eq_zero_iff_mem.mpr hx
     rw [hleft, map_zero] at hval
-    have hright : fJL (Ideal.Quotient.mk L.val x) = Ideal.Quotient.mk J.val x := by
+    have hright : fJL (Ideal.Quotient.mk L.1 x) = Ideal.Quotient.mk J.1 x := by
       simp [fJL, Ideal.Quotient.factor_mk]
     rw [hright] at hval
     exact Ideal.Quotient.eq_zero_iff_mem.mp hval.symm
   let hJK : J ≤ K := hcontain
   let tJK := P.diagram.map (homOfLE hJK)
-  let fJK : A ⧸ K.val →+* A ⧸ J.val :=
-    Ideal.Quotient.factor (show K.val ≤ J.val from leOfHom (homOfLE hJK))
+  let fJK : A ⧸ K.1 →+* A ⧸ J.1 :=
+    Ideal.Quotient.factor (show K.1 ≤ J.1 from leOfHom (homOfLE hJK))
   have hfactorComp : (CommRingCat.ofHom fJK).op ≫ (CommRingCat.ofHom fKL).op =
       (CommRingCat.ofHom fJL).op := by
     apply Quiver.Hom.unop_inj
@@ -1065,7 +1063,7 @@ public theorem presentation_quotients_cofinal
       colimit.ι (P.diagram ⋙ BigAffineFppf.inclusion B S hS ⋙
         Sheaf.sheafifiedYoneda
           (BigFppfOver.topology B S hS)) (J i) := by
-    change (P.diagram ⋙ BigAffineFppf.inclusion B S hS ⋙
+    show (P.diagram ⋙ BigAffineFppf.inclusion B S hS ⋙
       Sheaf.sheafifiedYoneda
         (BigFppfOver.topology B S hS)).map
           (homOfLE (hJK i)) ≫ _ = _
@@ -1080,11 +1078,11 @@ public theorem presentation_quotients_cofinal
         colimit.ι GD i ≫ eD.inv := by
     have hehom : (BigAffineFppf.toScheme B S hS).map (e i).hom =
         (eScheme i).hom := by
-      change B.inclusion.map
+      show B.inclusion.map
         (Over.Hom.left (T.map (T.preimage
           (Over.homMk (B.inclusion.preimage (eScheme i).hom) _)))) = _
       rw [T.map_preimage]
-      change B.inclusion.map (B.inclusion.preimage (eScheme i).hom) = _
+      show B.inclusion.map (B.inclusion.preimage (eScheme i).hom) = _
       exact B.inclusion.map_preimage (eScheme i).hom
     have hfactorCat : f i = (e i).hom ≫ P.diagram.map (homOfLE (hJK i)) := by
       apply (Functor.map_injective
@@ -1191,17 +1189,17 @@ theorem weak_quotient_transition_isThickening
     Stacks.Thickenings.IsThickening
       ((BigAffineFppf.toScheme B S hS).map (P.diagram.map f)) := by
   refine ⟨weak_quotient_transition_closed_immersion B S hS A X P f, ?_⟩
-  have hle : (K.val : Ideal A) ≤ J.val := leOfHom f
-  let qSpec : Spec (.of (A ⧸ J.val)) ⟶ Spec (.of (A ⧸ K.val)) :=
+  have hle : (K.1 : Ideal A) ≤ J.1 := leOfHom f
+  let qSpec : Spec (.of (A ⧸ J.1)) ⟶ Spec (.of (A ⧸ K.1)) :=
     Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor hle))
   have hq : Function.Surjective qSpec :=
-    surjective_spec_quotient_factor J.property K.property.1 hle
+    surjective_spec_quotient_factor J.2 K.2.1 hle
   have hiso₁ : Function.Surjective (P.quotientIso J).hom.base :=
     (ConcreteCategory.bijective_of_isIso (P.quotientIso J).hom.base).2
   have hiso₂ : Function.Surjective (P.quotientIso K).inv.base :=
     (ConcreteCategory.bijective_of_isIso (P.quotientIso K).inv.base).2
   rw [weak_quotient_transition_eq_spec_factor B S hS A X P f]
-  change Function.Surjective
+  show Function.Surjective
     (((P.quotientIso J).hom ≫ qSpec ≫ (P.quotientIso K).inv)).base
   rw [Scheme.Hom.comp_base, Scheme.Hom.comp_base]
   exact (hiso₂.comp hq).comp hiso₁
@@ -1293,29 +1291,29 @@ public theorem exists_stageQuotientIso_of_weakIdealColimitPresentation
     (eD : X ≅ colimit (D ⋙ BigAffineFppf.inclusion B S hS ⋙
       Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS))) :
     ∃ (J : I → WeakIdeals A)
-      (χ : ∀ k : I, CommRingCat.of (A ⧸ (J k).val) ≅
+      (χ : ∀ k : I, CommRingCat.of (A ⧸ (J k).1) ≅
         Scheme.Γ.obj (Opposite.op ((BigAffineFppf.toScheme B S hS).obj (D.obj k)))),
       (∀ (k l : I) (f : k ⟶ l) (a : A),
         Scheme.Γ.map ((BigAffineFppf.toScheme B S hS).map (D.map f)).op
-            ((χ l).hom (Ideal.Quotient.mk (J l).val a)) =
-          (χ k).hom (Ideal.Quotient.mk (J k).val a)) ∧
+            ((χ l).hom (Ideal.Quotient.mk (J l).1 a)) =
+          (χ k).hom (Ideal.Quotient.mk (J k).1 a)) ∧
       (∀ K : WeakIdeals A, ∃ i : I, K ≤ J i) := by
   classical
   obtain ⟨J, e, hnat, -, hcof⟩ := presentation_quotients_cofinal B S hS A hA X P I D hD eD
   let toSch := BigAffineFppf.toScheme B S hS
-  let α : ∀ k : I, toSch.obj (D.obj k) ≅ Spec (CommRingCat.of (A ⧸ (J k).val)) :=
+  let α : ∀ k : I, toSch.obj (D.obj k) ≅ Spec (CommRingCat.of (A ⧸ (J k).1)) :=
     fun k ↦ toSch.mapIso (e k) ≪≫ P.quotientIso (J k)
-  let χ : ∀ k : I, CommRingCat.of (A ⧸ (J k).val) ≅
+  let χ : ∀ k : I, CommRingCat.of (A ⧸ (J k).1) ≅
       Scheme.Γ.obj (Opposite.op (toSch.obj (D.obj k))) :=
-    fun k ↦ (Scheme.ΓSpecIso (CommRingCat.of (A ⧸ (J k).val))).symm ≪≫
+    fun k ↦ (Scheme.ΓSpecIso (CommRingCat.of (A ⧸ (J k).1))).symm ≪≫
       Scheme.Γ.mapIso (α k).op
   have hcompat : ∀ (k l : I) (f : k ⟶ l) (a : A),
-      Scheme.Γ.map ((toSch.map (D.map f)).op) ((χ l).hom (Ideal.Quotient.mk (J l).val a)) =
-        (χ k).hom (Ideal.Quotient.mk (J k).val a) := by
+      Scheme.Γ.map ((toSch.map (D.map f)).op) ((χ l).hom (Ideal.Quotient.mk (J l).1 a)) =
+        (χ k).hom (Ideal.Quotient.mk (J k).1 a) := by
     intro k l f a
     obtain ⟨h, he⟩ := hnat f
-    let φ : CommRingCat.of (A ⧸ (J l).val) ⟶ CommRingCat.of (A ⧸ (J k).val) :=
-      CommRingCat.ofHom (Ideal.Quotient.factor (show (J l).val ≤ (J k).val from h))
+    let φ : CommRingCat.of (A ⧸ (J l).1) ⟶ CommRingCat.of (A ⧸ (J k).1) :=
+      CommRingCat.ofHom (Ideal.Quotient.factor (show (J l).1 ≤ (J k).1 from h))
     have hsq : toSch.map (D.map f) ≫ (α l).hom = (α k).hom ≫ Spec.map φ := by
       have hq := P.quotientIso_natural (homOfLE h)
       simp only [α, Iso.trans_hom, Functor.mapIso_hom, Category.assoc]
@@ -1324,36 +1322,36 @@ public theorem exists_stageQuotientIso_of_weakIdealColimitPresentation
         Scheme.Γ.map ((Spec.map φ).op) ≫ Scheme.Γ.map ((α k).hom.op) := by
       rw [← Scheme.Γ.map_comp, ← Scheme.Γ.map_comp]
       exact congrArg (fun g ↦ Scheme.Γ.map (Quiver.Hom.op g)) hsq
-    have hnat2 : φ ≫ (Scheme.ΓSpecIso (CommRingCat.of (A ⧸ (J k).val))).inv =
-        (Scheme.ΓSpecIso (CommRingCat.of (A ⧸ (J l).val))).inv ≫
+    have hnat2 : φ ≫ (Scheme.ΓSpecIso (CommRingCat.of (A ⧸ (J k).1))).inv =
+        (Scheme.ΓSpecIso (CommRingCat.of (A ⧸ (J l).1))).inv ≫
           Scheme.Γ.map ((Spec.map φ).op) :=
       (Scheme.ΓSpecIso_inv_naturality φ).trans
-        (congrArg (fun m ↦ (Scheme.ΓSpecIso (CommRingCat.of (A ⧸ (J l).val))).inv ≫ m)
+        (congrArg (fun m ↦ (Scheme.ΓSpecIso (CommRingCat.of (A ⧸ (J l).1))).inv ≫ m)
           (Scheme.Γ_map_op (Spec.map φ)).symm)
     have hcomp : (χ l).hom ≫ Scheme.Γ.map ((toSch.map (D.map f)).op) = φ ≫ (χ k).hom :=
       calc (χ l).hom ≫ Scheme.Γ.map ((toSch.map (D.map f)).op)
-          = (Scheme.ΓSpecIso (CommRingCat.of (A ⧸ (J l).val))).inv ≫
+          = (Scheme.ΓSpecIso (CommRingCat.of (A ⧸ (J l).1))).inv ≫
               Scheme.Γ.map ((α l).hom.op) ≫
                 Scheme.Γ.map ((toSch.map (D.map f)).op) :=
             Category.assoc _ _ _
-        _ = (Scheme.ΓSpecIso (CommRingCat.of (A ⧸ (J l).val))).inv ≫
+        _ = (Scheme.ΓSpecIso (CommRingCat.of (A ⧸ (J l).1))).inv ≫
               Scheme.Γ.map ((Spec.map φ).op) ≫ Scheme.Γ.map ((α k).hom.op) :=
-            congrArg (fun m ↦ (Scheme.ΓSpecIso (CommRingCat.of (A ⧸ (J l).val))).inv ≫ m) hfun
-        _ = ((Scheme.ΓSpecIso (CommRingCat.of (A ⧸ (J l).val))).inv ≫
+            congrArg (fun m ↦ (Scheme.ΓSpecIso (CommRingCat.of (A ⧸ (J l).1))).inv ≫ m) hfun
+        _ = ((Scheme.ΓSpecIso (CommRingCat.of (A ⧸ (J l).1))).inv ≫
               Scheme.Γ.map ((Spec.map φ).op)) ≫ Scheme.Γ.map ((α k).hom.op) :=
             (Category.assoc _ _ _).symm
-        _ = (φ ≫ (Scheme.ΓSpecIso (CommRingCat.of (A ⧸ (J k).val))).inv) ≫
+        _ = (φ ≫ (Scheme.ΓSpecIso (CommRingCat.of (A ⧸ (J k).1))).inv) ≫
               Scheme.Γ.map ((α k).hom.op) :=
             congrArg (fun m ↦ m ≫ Scheme.Γ.map ((α k).hom.op)) hnat2.symm
         _ = φ ≫ (χ k).hom := Category.assoc _ _ _
     have hap : Scheme.Γ.map ((toSch.map (D.map f)).op)
-          ((χ l).hom (Ideal.Quotient.mk (J l).val a)) =
-        (χ k).hom (φ (Ideal.Quotient.mk (J l).val a)) :=
-      congrArg (fun m : CommRingCat.of (A ⧸ (J l).val) ⟶
+          ((χ l).hom (Ideal.Quotient.mk (J l).1 a)) =
+        (χ k).hom (φ (Ideal.Quotient.mk (J l).1 a)) :=
+      congrArg (fun m : CommRingCat.of (A ⧸ (J l).1) ⟶
           Scheme.Γ.obj (Opposite.op (toSch.obj (D.obj k))) ↦
-        m (Ideal.Quotient.mk (J l).val a)) hcomp
-    have hφ : φ (Ideal.Quotient.mk (J l).val a) = Ideal.Quotient.mk (J k).val a :=
-      Ideal.Quotient.factor_mk (show (J l).val ≤ (J k).val from h) a
+        m (Ideal.Quotient.mk (J l).1 a)) hcomp
+    have hφ : φ (Ideal.Quotient.mk (J l).1 a) = Ideal.Quotient.mk (J k).1 a :=
+      Ideal.Quotient.factor_mk (show (J l).1 ≤ (J k).1 from h) a
     exact hap.trans (congrArg (fun y ↦ (χ k).hom y) hφ)
   exact ⟨J, χ, hcompat, hcof⟩
 
@@ -1380,10 +1378,10 @@ theorem hasSurjectiveSectionProjections_of_weakIdealColimitPresentation
   obtain ⟨J, χ, hcompat, -⟩ :=
     exists_stageQuotientIso_of_weakIdealColimitPresentation B S hS A hA P I D hD eD
   intro i t
-  obtain ⟨a, ha⟩ : ∃ a : A, (χ i).hom (Ideal.Quotient.mk (J i).val a) = t := by
+  obtain ⟨a, ha⟩ : ∃ a : A, (χ i).hom (Ideal.Quotient.mk (J i).1 a) = t := by
     obtain ⟨w, hw⟩ := Ideal.Quotient.mk_surjective ((χ i).inv t)
     exact ⟨w, by rw [hw]; exact (χ i).inv_hom_id_apply t⟩
-  exact ⟨⟨fun k ↦ (χ k.unop).hom (Ideal.Quotient.mk (J k.unop).val a),
+  exact ⟨⟨fun k ↦ (χ k.unop).hom (Ideal.Quotient.mk (J k.unop).1 a),
     fun {k l} g ↦ hcompat l.unop k.unop g.unop a⟩, ha⟩
 
 /-- **Stacks 0AIC, (1) ⇒ (5)**, with condition (1) taken apart. An fppf sheaf satisfying the

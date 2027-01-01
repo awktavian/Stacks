@@ -64,13 +64,10 @@ Both carried clauses are named and both are described in the implementation note
 `AlgebraicGeometry.Stack.locallyQuasicoherentFlatBaseChangeModules` and
 `AlgebraicGeometry.Stack.locallyQuasicoherentFlatBaseChangeEtaleModules` are, and as the library's
 form of **Stacks 0771** part (4)(b) in
-`LocallyQuasicoherentFlatBaseChangeSummary.lean` of
-`StacksFrontier/AlgebraicGeometry/Stacks/Quasicoherent/`
-is.  The source's default topology is the fppf one, and the fppf reading is the one
-`AlgebraicGeometry.Stack.stacks0GQI` is stated in; the two readings of the higher direct images
-agree by **Stacks 0771** part (4)(a),
-`AlgebraicGeometry.Stack.nonempty_etaleComparison_fppfModulesHigherDirectImage_iso`.  The
-membership predicate is therefore the same conjunction that
+`StacksFrontier/AlgebraicGeometry/Stacks/Quasicoherent/LocallyQuasicoherentFlatBaseChangeSummary.lean`
+is.  The source's default topology is the fppf one; the two readings agree by **Stacks 0771**
+part (4)(a), which that file records as unavailable here, so the étale reading is the only one
+this library can state.  The membership predicate is therefore the same conjunction that
 `AlgebraicGeometry.Stack.isLocallyQuasicoherentWithFlatBaseChangeUnivLE_`
 `moduleSheafHigherDirectImage` uses — local quasi-coherence of **Stacks 06WJ** together with the
 flat base change property of **Stacks 0762** read at section universe `u + 1` — and the
@@ -136,11 +133,8 @@ coproduct cocone.  The source deduces it from **Stacks 01SB**, the identificatio
 quasi-coherent modules with restriction of scalars along `𝒪_𝒴 ⟶ f_*𝒪_𝒳`; this library carries
 **Stacks 01SB** only for schemes
 (`StacksFrontier/AlgebraicGeometry/QcohLimits/RestrictScalars.lean`,
-`StacksFrontier/AlgebraicGeometry/AffineQcohUnit/Equivalence.lean`), and this file does not
-transport
-it to the étale site of an algebraic stack, so here the clause is assumed.  On the fppf sites at
-module universe `u`, `AlgebraicGeometry.Stack.stacks0GQI` proves it from the sections formula over
-objects lying over affine schemes instead.  It is stated as
+`StacksFrontier/AlgebraicGeometry/AffineQcohUnit/Equivalence.lean`) and has no transport of it to
+the étale site of an algebraic stack, so the clause is assumed.  It is stated as
 `CategoryTheory.Limits.PreservesColimit` of the discrete diagram, which asks nothing about the
 existence of the coproducts; no finiteness is imposed on the index type.
 
@@ -182,6 +176,8 @@ namespace AlgebraicGeometry.Stack
 
 attribute [local instance] hasSheafify_associatedTopology_of_category_succ
   wEqualsLocallyBijective_associatedTopology_of_category_succ
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable (B : BigFppfSite.{u}) (E : BigEtaleSite.{u}) (h : E.cutoff = B.cutoff)
   (S : Scheme.{u}) (hS : B.Contains S)

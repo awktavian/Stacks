@@ -152,7 +152,7 @@ def idealPowerShortComplex (I : Ideal A) (M : ModuleCat.{max u v} A) (n : ℕ) :
       apply ModuleCat.hom_ext
       apply LinearMap.ext
       intro x
-      exact (Submodule.Quotient.mk_eq_zero _).2 x.property)
+      exact (Submodule.Quotient.mk_eq_zero _).2 x.2)
 
 /-- The sequence `0 → IⁿM → M → M/IⁿM → 0` is short exact. -/
 theorem idealPowerShortComplex_shortExact (I : Ideal A) (M : ModuleCat.{max u v} A) (n : ℕ) :

@@ -143,23 +143,23 @@ postcomposed chart, with its source retyped as the underlying object of the orig
 
 Postcomposition leaves the underlying object unchanged, so this is `k.hom.left`; see the
 implementation notes for why the retyping matters. -/
-def postcompLeft (c : SmallEtale B S hS X.obj) (V : SmallEtale B S hS Y.obj)
-    (k : (smallEtalePostcomp B S hS f hf).obj c ⟶ V) : c.obj.left ⟶ V.obj.left := k.hom.left
+def postcompLeft (c : SmallEtale B S hS X.1) (V : SmallEtale B S hS Y.1)
+    (k : (smallEtalePostcomp B S hS f hf).obj c ⟶ V) : c.1.left ⟶ V.1.left := k.hom.left
 
 /-- The underlying map of a composite is the composite of the underlying maps. -/
-theorem postcompLeft_comp (c : SmallEtale B S hS X.obj) {V V' : SmallEtale B S hS Y.obj}
+theorem postcompLeft_comp (c : SmallEtale B S hS X.1) {V V' : SmallEtale B S hS Y.1}
     (k : (smallEtalePostcomp B S hS f hf).obj c ⟶ V) (l : V ⟶ V') :
     postcompLeft B S hS f hf c V' (k ≫ l) =
       postcompLeft B S hS f hf c V k ≫ l.hom.left := rfl
 
 /-- The triangle over `Y` commuted by a morphism of charts out of a postcomposed chart. -/
-theorem yoneda_postcompLeft (c : SmallEtale B S hS X.obj) (V : SmallEtale B S hS Y.obj)
+theorem yoneda_postcompLeft (c : SmallEtale B S hS X.1) (V : SmallEtale B S hS Y.1)
     (k : (smallEtalePostcomp B S hS f hf).obj c ⟶ V) :
-    yoneda.map (postcompLeft B S hS f hf c V k) ≫ V.obj.hom = c.obj.hom ≫ f.hom :=
+    yoneda.map (postcompLeft B S hS f hf c V k) ≫ V.1.hom = c.1.hom ≫ f.hom :=
   CostructuredArrow.w k.hom
 
 /-- A morphism of étale charts is determined by its underlying morphism of the big fppf site. -/
-theorem postcompLeft_injective (c : SmallEtale B S hS X.obj) (V : SmallEtale B S hS Y.obj)
+theorem postcompLeft_injective (c : SmallEtale B S hS X.1) (V : SmallEtale B S hS Y.1)
     {k k' : (smallEtalePostcomp B S hS f hf).obj c ⟶ V}
     (h : postcompLeft B S hS f hf c V k = postcompLeft B S hS f hf c V k') : k = k' :=
   ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ h)
@@ -169,19 +169,19 @@ variable (hrep : yoneda.relativelyRepresentable f.hom)
 /-- The underlying morphism of the big fppf site of a morphism of étale charts into a
 base-changed chart, with its target retyped as the chosen representing object of the fibre
 product. -/
-noncomputable def baseChangeLeft (c : SmallEtale B S hS X.obj) (V : SmallEtale B S hS Y.obj)
+def baseChangeLeft (c : SmallEtale B S hS X.1) (V : SmallEtale B S hS Y.1)
     (m : c ⟶ (smallBaseChange B S hS f hrep).obj V) :
-    c.obj.left ⟶ hrep.pullback V.obj.hom := m.hom.left
+    c.1.left ⟶ hrep.pullback V.1.hom := m.hom.left
 
 /-- The triangle over `X` commuted by a morphism of charts into a base-changed chart. -/
-theorem yoneda_baseChangeLeft (c : SmallEtale B S hS X.obj) (V : SmallEtale B S hS Y.obj)
+theorem yoneda_baseChangeLeft (c : SmallEtale B S hS X.1) (V : SmallEtale B S hS Y.1)
     (m : c ⟶ (smallBaseChange B S hS f hrep).obj V) :
-    yoneda.map (baseChangeLeft B S hS f hrep c V m) ≫ hrep.fst V.obj.hom = c.obj.hom :=
+    yoneda.map (baseChangeLeft B S hS f hrep c V m) ≫ hrep.fst V.1.hom = c.1.hom :=
   CostructuredArrow.w m.hom
 
 /-- A morphism of étale charts into a base-changed chart is determined by its underlying
 morphism of the big fppf site. -/
-theorem baseChangeLeft_injective (c : SmallEtale B S hS X.obj) (V : SmallEtale B S hS Y.obj)
+theorem baseChangeLeft_injective (c : SmallEtale B S hS X.1) (V : SmallEtale B S hS Y.1)
     {m m' : c ⟶ (smallBaseChange B S hS f hrep).obj V}
     (h : baseChangeLeft B S hS f hrep c V m = baseChangeLeft B S hS f hrep c V m') : m = m' :=
   ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ h)
@@ -189,23 +189,23 @@ theorem baseChangeLeft_injective (c : SmallEtale B S hS X.obj) (V : SmallEtale B
 /-- The underlying morphism of the big fppf site of the base change of a morphism of étale
 charts, with its source and target retyped as the chosen representing objects of the fibre
 products. -/
-noncomputable def baseChangeMapLeft {V V' : SmallEtale B S hS Y.obj} (l : V ⟶ V') :
-    hrep.pullback V.obj.hom ⟶ hrep.pullback V'.obj.hom :=
+noncomputable def baseChangeMapLeft {V V' : SmallEtale B S hS Y.1} (l : V ⟶ V') :
+    hrep.pullback V.1.hom ⟶ hrep.pullback V'.1.hom :=
   ((smallBaseChange B S hS f hrep).map l).hom.left
 
 /-- The base change of a morphism of charts is a morphism over `X`. -/
-theorem yoneda_baseChangeMapLeft_comp_fst {V V' : SmallEtale B S hS Y.obj} (l : V ⟶ V') :
-    yoneda.map (baseChangeMapLeft B S hS f hrep l) ≫ hrep.fst V'.obj.hom = hrep.fst V.obj.hom :=
+theorem yoneda_baseChangeMapLeft_comp_fst {V V' : SmallEtale B S hS Y.1} (l : V ⟶ V') :
+    yoneda.map (baseChangeMapLeft B S hS f hrep l) ≫ hrep.fst V'.1.hom = hrep.fst V.1.hom :=
   hrep.lift_fst _ _ _
 
 /-- The base change of a morphism of charts is compatible with the cartesian projections. -/
-theorem baseChangeMapLeft_comp_snd {V V' : SmallEtale B S hS Y.obj} (l : V ⟶ V') :
-    baseChangeMapLeft B S hS f hrep l ≫ hrep.snd V'.obj.hom =
-      hrep.snd V.obj.hom ≫ l.hom.left :=
+theorem baseChangeMapLeft_comp_snd {V V' : SmallEtale B S hS Y.1} (l : V ⟶ V') :
+    baseChangeMapLeft B S hS f hrep l ≫ hrep.snd V'.1.hom =
+      hrep.snd V.1.hom ≫ l.hom.left :=
   hrep.lift_snd _ _ _
 
 /-- The underlying map of a composite with a base-changed morphism. -/
-theorem baseChangeLeft_comp (c : SmallEtale B S hS X.obj) {V V' : SmallEtale B S hS Y.obj}
+theorem baseChangeLeft_comp (c : SmallEtale B S hS X.1) {V V' : SmallEtale B S hS Y.1}
     (m : c ⟶ (smallBaseChange B S hS f hrep).obj V) (l : V ⟶ V') :
     baseChangeLeft B S hS f hrep c V' (m ≫ (smallBaseChange B S hS f hrep).map l) =
       baseChangeLeft B S hS f hrep c V m ≫ baseChangeMapLeft B S hS f hrep l := rfl
@@ -214,54 +214,54 @@ theorem baseChangeLeft_comp (c : SmallEtale B S hS X.obj) {V V' : SmallEtale B S
 
 /-- **The universal property of the fibre product, on charts, forwards.**  A morphism of étale
 charts `jU ⟶ V` over `Y` gives a morphism `U ⟶ V ×_Y X` over `X`. -/
-noncomputable def postcompToBaseChange (c : SmallEtale B S hS X.obj) (V : SmallEtale B S hS Y.obj)
+noncomputable def postcompToBaseChange (c : SmallEtale B S hS X.1) (V : SmallEtale B S hS Y.1)
     (k : (smallEtalePostcomp B S hS f hf).obj c ⟶ V) :
     c ⟶ (smallBaseChange B S hS f hrep).obj V :=
   ObjectProperty.homMk (CostructuredArrow.homMk
-    (hrep.lift c.obj.hom (postcompLeft B S hS f hf c V k)
+    (hrep.lift c.1.hom (postcompLeft B S hS f hf c V k)
       (yoneda_postcompLeft B S hS f hf c V k).symm)
     (hrep.lift_fst _ _ _))
 
 /-- The underlying map of `AlgebraicGeometry.Space.postcompToBaseChange` is the lift given by
 the universal property. -/
-theorem baseChangeLeft_postcompToBaseChange (c : SmallEtale B S hS X.obj)
-    (V : SmallEtale B S hS Y.obj) (k : (smallEtalePostcomp B S hS f hf).obj c ⟶ V) :
+theorem baseChangeLeft_postcompToBaseChange (c : SmallEtale B S hS X.1)
+    (V : SmallEtale B S hS Y.1) (k : (smallEtalePostcomp B S hS f hf).obj c ⟶ V) :
     baseChangeLeft B S hS f hrep c V (postcompToBaseChange B S hS f hf hrep c V k) =
-      hrep.lift c.obj.hom (postcompLeft B S hS f hf c V k)
+      hrep.lift c.1.hom (postcompLeft B S hS f hf c V k)
         (yoneda_postcompLeft B S hS f hf c V k).symm := rfl
 
 /-- **The universal property of the fibre product, on charts, backwards.**  A morphism of étale
 charts `U ⟶ V ×_Y X` over `X` gives a morphism `jU ⟶ V` over `Y`, by following the cartesian
 projection. -/
-noncomputable def baseChangeToPostcomp (c : SmallEtale B S hS X.obj) (V : SmallEtale B S hS Y.obj)
+noncomputable def baseChangeToPostcomp (c : SmallEtale B S hS X.1) (V : SmallEtale B S hS Y.1)
     (m : c ⟶ (smallBaseChange B S hS f hrep).obj V) :
     (smallEtalePostcomp B S hS f hf).obj c ⟶ V :=
   ObjectProperty.homMk (CostructuredArrow.homMk
-    (baseChangeLeft B S hS f hrep c V m ≫ hrep.snd V.obj.hom)
+    (baseChangeLeft B S hS f hrep c V m ≫ hrep.snd V.1.hom)
     (by
-      change yoneda.map (baseChangeLeft B S hS f hrep c V m ≫ hrep.snd V.obj.hom) ≫ V.obj.hom
-        = c.obj.hom ≫ f.hom
+      change yoneda.map (baseChangeLeft B S hS f hrep c V m ≫ hrep.snd V.1.hom) ≫ V.1.hom
+        = c.1.hom ≫ f.hom
       rw [Functor.map_comp, Category.assoc, ← hrep.w, ← Category.assoc,
         yoneda_baseChangeLeft]))
 
 /-- The underlying map of `AlgebraicGeometry.Space.baseChangeToPostcomp` is the composite with
 the cartesian projection. -/
-theorem postcompLeft_baseChangeToPostcomp (c : SmallEtale B S hS X.obj)
-    (V : SmallEtale B S hS Y.obj) (m : c ⟶ (smallBaseChange B S hS f hrep).obj V) :
+theorem postcompLeft_baseChangeToPostcomp (c : SmallEtale B S hS X.1)
+    (V : SmallEtale B S hS Y.1) (m : c ⟶ (smallBaseChange B S hS f hrep).obj V) :
     postcompLeft B S hS f hf c V (baseChangeToPostcomp B S hS f hf hrep c V m) =
-      baseChangeLeft B S hS f hrep c V m ≫ hrep.snd V.obj.hom := rfl
+      baseChangeLeft B S hS f hrep c V m ≫ hrep.snd V.1.hom := rfl
 
 /-- The two directions of the bijection are mutually inverse, one way. -/
-theorem baseChangeToPostcomp_postcompToBaseChange (c : SmallEtale B S hS X.obj)
-    (V : SmallEtale B S hS Y.obj) (k : (smallEtalePostcomp B S hS f hf).obj c ⟶ V) :
+theorem baseChangeToPostcomp_postcompToBaseChange (c : SmallEtale B S hS X.1)
+    (V : SmallEtale B S hS Y.1) (k : (smallEtalePostcomp B S hS f hf).obj c ⟶ V) :
     baseChangeToPostcomp B S hS f hf hrep c V
         (postcompToBaseChange B S hS f hf hrep c V k) = k := by
   refine postcompLeft_injective B S hS f hf c V ?_
   rw [postcompLeft_baseChangeToPostcomp, baseChangeLeft_postcompToBaseChange, hrep.lift_snd]
 
 /-- The two directions of the bijection are mutually inverse, the other way. -/
-theorem postcompToBaseChange_baseChangeToPostcomp (c : SmallEtale B S hS X.obj)
-    (V : SmallEtale B S hS Y.obj) (m : c ⟶ (smallBaseChange B S hS f hrep).obj V) :
+theorem postcompToBaseChange_baseChangeToPostcomp (c : SmallEtale B S hS X.1)
+    (V : SmallEtale B S hS Y.1) (m : c ⟶ (smallBaseChange B S hS f hrep).obj V) :
     postcompToBaseChange B S hS f hf hrep c V
         (baseChangeToPostcomp B S hS f hf hrep c V m) = m := by
   refine baseChangeLeft_injective B S hS f hrep c V ?_
@@ -288,8 +288,8 @@ noncomputable def smallEtalePostcompBaseChangeAdjunction :
       homEquiv_naturality_left_symm := by
         intro c' c V g m
         refine postcompLeft_injective B S hS f hf c' V ?_
-        change baseChangeLeft B S hS f hrep c' V (g ≫ m) ≫ hrep.snd V.obj.hom
-          = g.hom.left ≫ baseChangeLeft B S hS f hrep c V m ≫ hrep.snd V.obj.hom
+        change baseChangeLeft B S hS f hrep c' V (g ≫ m) ≫ hrep.snd V.1.hom
+          = g.hom.left ≫ baseChangeLeft B S hS f hrep c V m ≫ hrep.snd V.1.hom
         exact Category.assoc _ _ _
       homEquiv_naturality_right := by
         intro c V V' k l
@@ -308,16 +308,16 @@ noncomputable def smallEtalePostcompBaseChangeAdjunction :
             hrep.lift_snd, postcompLeft_comp] }
 
 /-- The counit of the adjunction is the cartesian projection `(V ×_Y X) ⟶ V`. -/
-theorem smallEtalePostcompBaseChangeAdjunction_counit_left (V : SmallEtale B S hS Y.obj) :
+theorem smallEtalePostcompBaseChangeAdjunction_counit_left (V : SmallEtale B S hS Y.1) :
     ((smallEtalePostcompBaseChangeAdjunction B S hS f hf hrep).counit.app V).hom.left
-      = hrep.snd V.obj.hom :=
+      = hrep.snd V.1.hom :=
   Category.id_comp _
 
 /-- The unit of the adjunction is a section of the cartesian projection. -/
 theorem smallEtalePostcompBaseChangeAdjunction_unit_left_comp_snd
-    (c : SmallEtale B S hS X.obj) :
+    (c : SmallEtale B S hS X.1) :
     ((smallEtalePostcompBaseChangeAdjunction B S hS f hf hrep).unit.app c).hom.left ≫
-        hrep.snd ((smallEtalePostcomp B S hS f hf).obj c).obj.hom = 𝟙 c.obj.left :=
+        hrep.snd ((smallEtalePostcomp B S hS f hf).obj c).1.hom = 𝟙 c.1.left :=
   hrep.lift_snd _ _ _
 
 include hrep in
@@ -364,11 +364,11 @@ written over `AlgebraicGeometry.Space.SmallEtale.topology` and
 `AlgebraicGeometry.Space.smallEtaleRingedSite`; see the implementation notes for why the two
 spellings are not interchangeable here. -/
 noncomputable abbrev etaleRestrictionSharp :
-    smallEtaleRingSheaf B S hS X.obj X.property ⟶
+    smallEtaleRingSheaf B S hS X.1 X.2 ⟶
       ((smallEtalePostcomp B S hS f hf).sheafPushforwardContinuous RingCat.{u}
-        (SmallEtale.topology B S hS X.obj)
-        (SmallEtale.topology B S hS Y.obj)).obj (smallEtaleRingSheaf B S hS Y.obj Y.property) :=
-  𝟙 (smallEtaleRingSheaf B S hS X.obj X.property)
+        (SmallEtale.topology B S hS X.1)
+        (SmallEtale.topology B S hS Y.1)).obj (smallEtaleRingSheaf B S hS Y.1 Y.2) :=
+  𝟙 (smallEtaleRingSheaf B S hS X.1 X.2)
 
 /-- Étale restriction of modules is the pushforward of sheaves of modules along postcomposition
 for the identity structure map. -/
@@ -380,7 +380,7 @@ theorem etaleModulePullback_eq_pushforward :
 theorem smallBaseChangeSharp_counit :
     Functor.whiskerRight
         (NatTrans.op (smallEtalePostcompBaseChangeAdjunction B S hS f hf hrep).counit)
-        (smallEtaleRingSheaf B S hS Y.obj Y.property).obj =
+        (smallEtaleRingSheaf B S hS Y.1 Y.2).obj =
       (smallBaseChangeSharp B S hS f hrep).hom ≫
         (smallBaseChange B S hS f hrep).op.whiskerLeft
           (etaleRestrictionSharp B S hS f hf).hom := by
@@ -395,14 +395,14 @@ theorem smallBaseChangeSharp_unit :
           (smallBaseChangeSharp B S hS f hrep).hom ≫
         Functor.whiskerRight
           (NatTrans.op (smallEtalePostcompBaseChangeAdjunction B S hS f hf hrep).unit)
-          (smallEtaleRingSheaf B S hS X.obj X.property).obj =
-      𝟙 (smallEtaleRingSheaf B S hS X.obj X.property).obj := by
+          (smallEtaleRingSheaf B S hS X.1 X.2).obj =
+      𝟙 (smallEtaleRingSheaf B S hS X.1 X.2).obj := by
   ext U : 2
   refine (Category.id_comp _).trans ?_
   refine Eq.trans ?_ (bigFppfGammaMap_id B S hS _)
   refine Eq.trans (bigFppfGammaMap_comp B S hS
     (((smallEtalePostcompBaseChangeAdjunction B S hS f hf hrep).unit.app U.unop).hom.left)
-    (hrep.snd ((smallEtalePostcomp B S hS f hf).obj U.unop).obj.hom)).symm ?_
+    (hrep.snd ((smallEtalePostcomp B S hS f hf).obj U.unop).1.hom)).symm ?_
   exact congrArg (bigFppfGammaMap B S hS)
     (smallEtalePostcompBaseChangeAdjunction_unit_left_comp_snd B S hS f hf hrep U.unop)
 
@@ -442,7 +442,7 @@ restriction map of `ℱ` along that projection.  This holds by definition of
 `SheafOfModules.pushforwardPushforwardAdj`; the projection is
 `AlgebraicGeometry.Space.smallEtalePostcompBaseChangeAdjunction_counit_left`. -/
 theorem etaleModulePullbackSmallBaseChangeAdjunction_unit_app_val_app
-    (M : Modules.{u, u} B S hS Y.obj Y.property) (V : (SmallEtale B S hS Y.obj)ᵒᵖ)
+    (M : Modules.{u, u} B S hS Y.1 Y.2) (V : (SmallEtale B S hS Y.1)ᵒᵖ)
     (x : ((M.val.obj V : ModuleCat _) : Type u)) :
     ((etaleModulePullbackSmallBaseChangeAdjunction B S hS f hf hrep).unit.app M).val.app V x =
       M.val.map
@@ -454,7 +454,7 @@ over the base-changed chart `V ×_Y X`, as a type: by definition of the base-cha
 the two agree, the scalars of the first being those of the second restricted along the
 structure map of Stacks 03G2, part (4). -/
 theorem smallBaseChangeModulePushforward_obj_val_obj
-    (M : Modules.{u, u} B S hS X.obj X.property) (V : SmallEtale B S hS Y.obj) :
+    (M : Modules.{u, u} B S hS X.1 X.2) (V : SmallEtale B S hS Y.1) :
     (((smallBaseChangeModulePushforward.{u, u} B S hS f hrep).obj M).val.obj
         (Opposite.op V) : Type u) =
       (M.val.obj (Opposite.op ((smallBaseChange B S hS f hrep).obj V)) : Type u) := rfl

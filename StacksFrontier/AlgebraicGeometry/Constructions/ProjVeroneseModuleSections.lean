@@ -33,6 +33,8 @@ open Stacks.GradedModule (shiftedGrading)
 
 namespace Stacks.Veronese
 
+attribute [local instance_reducible] TopCat.Sheaf
+attribute [local instance_reducible] ProjectiveSpectrum.top
 attribute [local instance] ProjectiveSpectrum.isPrime
 attribute [local implicit_reducible] PresheafOfModules.presheaf SheafOfModules.toSheaf
 
@@ -50,14 +52,14 @@ public theorem moduleSheafSection_ext_onBasisAny (F : SheafOfModules.{max u v} �
     (h : ∀ (a : ι) (hle : U a ≤ W),
       F.val.map (homOfLE hle).op s = F.val.map (homOfLE hle).op t) :
     s = t := by
-  have hcover : W ≤ iSup (fun p : {a : ι // U a ≤ W} => U p.val) := by
+  have hcover : W ≤ iSup (fun p : {a : ι // U a ≤ W} => U p.1) := by
     intro x hx
     rw [Opens.mem_iSup]
     obtain ⟨_, ⟨a, rfl⟩, hxV, hVW⟩ := Opens.isBasis_iff_nbhd.mp hU (show x ∈ W from hx)
     exact ⟨⟨a, hVW⟩, hxV⟩
   exact TopCat.Sheaf.eq_of_locally_eq' ((SheafOfModules.toSheaf 𝒪).obj F)
-    (fun p : {a : ι // U a ≤ W} => U p.val) W (fun p => homOfLE p.property) hcover s t
-    (fun p => h p.val p.property)
+    (fun p : {a : ι // U a ≤ W} => U p.1) W (fun p => homOfLE p.2) hcover s t
+    (fun p => h p.1 p.2)
 
 /-- A morphism of sheaves of modules commutes with restriction, in any universe. -/
 public theorem moduleSheafHom_app_restrictAny {A B : SheafOfModules.{max u v} 𝒪} (φ : A ⟶ B)
@@ -192,7 +194,7 @@ public theorem associatedModuleSheafMap_degreeZeroToGlobalSectionsAny {A : Type 
     [SetLike υ R] [AddSubgroupClass υ R] (𝒬 : ℤ → υ) [Decomposition 𝒬] [SetLike.GradedSMul 𝒜 𝒬]
     (φ : Q →ₗ[A] R) (hφ : ∀ i (m : Q), m ∈ ℒ i → φ m ∈ 𝒬 i) (m : ℒ 0) :
     (associatedModuleSheafMap 𝒜 ℒ 𝒬 φ hφ).val.app (op ⊤) (degreeZeroToGlobalSections 𝒜 ℒ m) =
-      degreeZeroToGlobalSections 𝒜 𝒬 ⟨φ m, hφ 0 m m.property⟩ :=
+      degreeZeroToGlobalSections 𝒜 𝒬 ⟨φ m, hφ 0 m m.2⟩ :=
   Subtype.ext <| funext fun _ => LocalizedModule.map_mk _ _ _ _
 
 /-- **Assertion (1) of Tag 0B5J on the global section `m / 1`, on one chart, in any
@@ -261,9 +263,9 @@ public theorem veroneseAssociatedSheafIso_degreeZeroToGlobalSections (d : ℕ) (
   let := veroneseModuleGradingDecomposition 𝒮 𝒦 d hd
   let ι := { a : S × ℕ // 0 < a.2 ∧ a.1 ∈ 𝒮 a.2 }
   let W : ι → Opens (ProjectiveSpectrum.top 𝒮) :=
-    fun a => ProjectiveSpectrum.basicOpen 𝒮 a.val.1
+    fun a => ProjectiveSpectrum.basicOpen 𝒮 a.1.1
   have heq : Set.range W = positiveBasicOpenSet (𝒮 := 𝒮) :=
-    Set.ext fun _ => ⟨fun ⟨a, h⟩ => ⟨a.val.1, a.val.2, a.property.1, a.property.2, h.symm⟩,
+    Set.ext fun _ => ⟨fun ⟨a, h⟩ => ⟨a.1.1, a.1.2, a.2.1, a.2.2, h.symm⟩,
       fun ⟨g, k, hk, hg, h⟩ => ⟨⟨(g, k), hk, hg⟩, h.symm⟩⟩
   have hW : Opens.IsBasis (Set.range W) := by
     rw [heq]
@@ -274,7 +276,7 @@ public theorem veroneseAssociatedSheafIso_degreeZeroToGlobalSections (d : ℕ) (
         (veroneseModuleGrading 𝒮 𝒦 d))) W hW _ _ fun a hle =>
     (moduleSheafHom_app_restrictAny (veroneseAssociatedSheafIso 𝒮 𝒦 d hd).hom hle _).trans
       (veroneseAssociatedSheafIso_degreeZeroToGlobalSections_chart 𝒮 𝒦 d hd mb hmb
-        a.val.1 a.property.1 a.property.2)
+        a.1.1 a.2.1 a.2.2)
 
 section ModuleMap
 
@@ -318,7 +320,7 @@ public theorem veroneseShiftedSheafIsoAny_degreeZeroToGlobalSections (d : ℕ) (
   let mb : veroneseSubmodule 𝒮 (shiftedGrading 𝒨 (n * d)) d :=
     (veroneseModuleShiftEquiv 𝒮 𝒨 d n).symm ⟨m, hmV⟩
   have hmb : mb ∈ veroneseModuleGrading 𝒮 (shiftedGrading 𝒨 (n * d)) d 0 := by
-    change m ∈ 𝒨 (0 * (d : ℤ) + n * d)
+    show m ∈ 𝒨 (0 * (d : ℤ) + n * d)
     simpa only [zero_mul, zero_add] using hm
   refine (congrArg (fun t => (((SheafOfModules.pullback.{max u v}
       (veroneseProjIso 𝒮 d hd).hom.toRingCatSheafHom).map
@@ -445,7 +447,7 @@ public theorem veroneseGlobalSectionsModuleMapCompatibilityAny (d : ℕ) (hd : 0
       have hna : (⟨-a, haV'⟩ : veroneseSubmodule 𝒮 𝒨 d) = -⟨a, haV⟩ := rfl
       exact (congrArg L hna).trans ((map_neg L _).trans ((congrArg Neg.neg (ha haV)).trans
         ((map_neg R _).symm.trans (congrArg R hna.symm))))
-  exact key m.val ((mem_veroneseSubmodule_iff 𝒮 𝒨 d).mp m.property) m.property
+  exact key m.1 ((mem_veroneseSubmodule_iff 𝒮 𝒨 d).mp m.2) m.2
 
 end ModuleMap
 

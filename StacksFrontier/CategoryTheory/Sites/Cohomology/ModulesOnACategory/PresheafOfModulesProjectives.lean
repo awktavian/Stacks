@@ -188,24 +188,24 @@ variable (M : PresheafOfModules.{max w u' v' r} R)
 /-- The coproduct, indexed by the elements of `M`, of the free modules on the representables of
 the objects over which those elements are sections. -/
 abbrev genCoproduct : PresheafOfModules.{max w u' v' r} R :=
-  ∐ fun m : M.Elements => gen.{r, w, v', u'} R m.obj.unop
+  ∐ fun m : M.Elements => gen.{r, w, v', u'} R m.1.unop
 
 /-- The morphism `genCoproduct R M ⟶ M` whose component at an element `m` of `M` carries the
 canonical section to `m`. -/
 abbrev fromGenCoproduct : genCoproduct.{r, w, v', u'} R M ⟶ M :=
-  Sigma.desc fun m => fromGen.{r, w, v', u'} R m.obj.unop m.val
+  Sigma.desc fun m => fromGen.{r, w, v', u'} R m.1.unop m.2
 
 /-- **Every section of `M` is in the image of `fromGenCoproduct R M`**, namely of the canonical
 section of the summand indexed by that element of `M`. -/
 lemma fromGenCoproduct_app_ι (m : M.Elements) :
-    (fromGenCoproduct.{r, w, v', u'} R M).app m.obj
-      ((Sigma.ι (fun m : M.Elements => gen.{r, w, v', u'} R m.obj.unop) m).app m.obj
-        (genMk.{r, w, v', u'} R m.obj.unop)) = m.val :=
+    (fromGenCoproduct.{r, w, v', u'} R M).app m.1
+      ((Sigma.ι (fun m : M.Elements => gen.{r, w, v', u'} R m.1.unop) m).app m.1
+        (genMk.{r, w, v', u'} R m.1.unop)) = m.2 :=
   (ConcreteCategory.congr_hom
-    ((PresheafOfModules.evaluation R m.obj ⋙ forget _).congr_map
-      (Sigma.ι_comp_desc (fun m : M.Elements => fromGen.{r, w, v', u'} R m.obj.unop m.val) m))
-    (genMk.{r, w, v', u'} R m.obj.unop)).trans
-    (fromGen_app_genMk.{r, w, v', u'} R m.obj.unop m.val)
+    ((PresheafOfModules.evaluation R m.1 ⋙ forget _).congr_map
+      (Sigma.ι_comp_desc (fun m : M.Elements => fromGen.{r, w, v', u'} R m.1.unop m.2) m))
+    (genMk.{r, w, v', u'} R m.1.unop)).trans
+    (fromGen_app_genMk.{r, w, v', u'} R m.1.unop m.2)
 
 /-- `fromGenCoproduct R M` is an epimorphism, being surjective on sections. -/
 lemma epi_fromGenCoproduct : Epi (fromGenCoproduct.{r, w, v', u'} R M) :=

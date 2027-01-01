@@ -142,7 +142,7 @@ factor `V` can be replaced by `U`, because `i` is a monomorphism and every lift 
 object of the substack factors through `i`. -/
 theorem nonempty_equivalenceOver_restrictedChart_baseChange [P.IsClosedUnderIsomorphisms]
     (hi : Mono i) (T : BigFppfOver B S hS)
-    (y : BigFppfOver B T.left.obj T.left.property ⥤ (fullSubcategoryBased 𝒳 P).obj)
+    (y : BigFppfOver B T.left.1 T.left.2 ⥤ (fullSubcategoryBased 𝒳 P).obj)
     (hy : y ⋙ (fullSubcategoryBased 𝒳 P).p = Over.map T.hom) :
     Nonempty (StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map T.hom)
@@ -170,7 +170,7 @@ theorem nonempty_equivalenceOver_restrictedChart_baseChange [P.IsClosedUnderIsom
       P.prop_of_iso Q.iso (y.obj Q.x).property
     obtain ⟨g, hg⟩ := (hmem _ Q.y.hom).1 hPy
     refine ⟨Over.mk g, rfl, Over.isoMk (Iso.refl _) ?_, ?_⟩
-    · change 𝟙 _ ≫ (g ≫ i) = Q.y.hom
+    · show 𝟙 _ ≫ (g ≫ i) = Q.y.hom
       rw [Category.id_comp]
       exact hg
     · exact IsHomLift.of_fac' _ _ _ rfl rfl rfl
@@ -255,7 +255,7 @@ theorem range_pointsMap_of_restrictedChart [P.IsClosedUnderIsomorphisms] (hi : M
       Set.range (AlgebraicStacks.chartPointMap B S hS _ 𝒳
         (schemeStackMap.{u, w} B S hS i ≫ a)) := by
     let _ := pointTopology B S hS (schemeFibredCategory B S hS V)
-    change _ = Set.range (AlgebraicStacks.pointsMap B S hS _ ∘ _)
+    show _ = Set.range (AlgebraicStacks.pointsMap B S hS _ ∘ _)
     rw [Set.range_comp, (pointsHomeomorphScheme B S hS _).symm.surjective.range_eq,
       Set.image_univ]
   rw [h1, pointsMap_restrictedChart_comp, h3, chartPointMap_schemeStackMap_comp, Set.range_comp]
@@ -379,15 +379,15 @@ theorem invariantSubschemeProperty_of_sieve (hZ : _root_.AlgebraicGeometry.IsImm
     (hRy : ∀ ⦃V : BigFppfOver B S hS⦄ (k : V ⟶ U'), R k →
       k ∈ (objSubfunctor (fun φ hb => invariantSubschemeProperty_of_hom B S hS a Z φ hb)
         y).obj (op V)) :
-    invariantSubschemeProperty B S hS a Z y.val := by
+    invariantSubschemeProperty B S hS a Z y.1 := by
   intro W h ψ
-  obtain ⟨j, hψ⟩ := exists_isHomLift_of_hom B S hS a h ψ y.property
+  obtain ⟨j, hψ⟩ := exists_isHomLift_of_hom B S hS a h ψ y.2
   apply mem_subschemePoints_of_sieve B S hS Z hZ h
   refine (BigFppfOver.topology B S hS).superset_covering ?_
     ((BigFppfOver.topology B S hS).pullback_stable j hR)
   intro W₂ g hg
   obtain ⟨ζ, α, hα, hζ⟩ := hRy (g ≫ j) hg
-  change g ≫ h ∈ _
+  show g ≫ h ∈ _
   refine hζ W₂ (g ≫ h) ?_
   have hc : 𝒳.val.val.p.IsStronglyCartesian (g ≫ j) α :=
     𝒳.val.property.isStronglyCartesian_homLift _ α
@@ -470,7 +470,7 @@ def invariantSubschemeChart :
 
 /-- **The base change of the chart of the substack is the base change of `a`.** -/
 theorem nonempty_equivalenceOver_invariantSubschemeChart_baseChange (T : BigFppfOver B S hS)
-    (y : BigFppfOver B T.left.obj T.left.property ⥤
+    (y : BigFppfOver B T.left.1 T.left.2 ⥤
       (fullSubcategoryBased 𝒳 (invariantSubschemeProperty B S hS a Z)).obj)
     (hy : y ⋙ (fullSubcategoryBased 𝒳 (invariantSubschemeProperty B S hS a Z)).p =
       Over.map T.hom) :
@@ -568,7 +568,7 @@ theorem pointsWithin_obj_iff_range_subset {W : BigFppfOver B S hS} (h : W ⟶ U)
   constructor
   · rintro hz _ ⟨w, rfl⟩
     have h1 := hz ((pointsHomeomorphScheme B S hS W).symm w)
-    change AlgebraicStacks.chartPointMap B S hS U 𝒳 a
+    show AlgebraicStacks.chartPointMap B S hS U 𝒳 a
       (((BigFppfOver.toScheme B S hS).map h).base w) ∈ Ω
     rw [← Function.comp_apply (f := AlgebraicStacks.chartPointMap B S hS U 𝒳 a), ← hc]
     exact h1

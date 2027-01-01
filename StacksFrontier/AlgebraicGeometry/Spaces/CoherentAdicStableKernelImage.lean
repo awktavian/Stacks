@@ -105,11 +105,6 @@ produces is `AlgebraicGeometry.Space.coherentAdicKernel`.
 * [Stacks Project, Tag 089P](https://stacks.math.columbia.edu/tag/089P)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
-attribute [local instance] AlgebraicGeometry.Space.mono_kernelImageAtIncl
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -212,13 +207,11 @@ def stableKernelImageIncl (α : E ⟶ E') (m : ℕ) :
     (le_kernelStableLevel B S hS F hF 𝓘 hZ hN hIcart α m)
 
 /-- The stable kernel image is a subobject of the term containing it. -/
-theorem mono_stableKernelImageIncl (α : E ⟶ E') (m : ℕ) :
+instance mono_stableKernelImageIncl (α : E ⟶ E') (m : ℕ) :
     Mono (stableKernelImageIncl B S hS F hF 𝓘 hZ hN hIcart α m) :=
   inferInstanceAs (Mono (kernelImageAtIncl B S hS F hF 𝓘 α m
     (kernelStableLevel B S hS F hF 𝓘 hZ hN hIcart α m)
     (le_kernelStableLevel B S hS F hF 𝓘 hZ hN hIcart α m)))
-
-attribute [local instance] AlgebraicGeometry.Space.mono_stableKernelImageIncl
 
 /-- A morphism into a stable kernel image is determined by its composite with the inclusion into
 the ambient term. -/

@@ -139,7 +139,7 @@ theorem of_piece (i : ℕ) (z : Stacks.AmpleFiniteAvoidance.grading L i) :
     DirectSum.of (powSections L) i
         ((Stacks.ExternalGrading.summandEquiv (powSections L) i).symm z)
       = (z : sectionRing L) := by
-  obtain ⟨z₀, hz₀⟩ := z.property
+  obtain ⟨z₀, hz₀⟩ := z.2
   have hsym : (Stacks.ExternalGrading.summandEquiv (powSections L) i).symm z = z₀ := by
     have : (z : sectionRing L) i = z₀ := by rw [← hz₀, DirectSum.of_eq_same]
     exact this
@@ -199,7 +199,7 @@ def sectionRingVeronese (d : ℕ) :
       rw [Stacks.GradedSections.ofPowPow_mul]
       congr 1
       rw [Stacks.GradedSections.mul_def, hab₀eq]
-      simp only [Category.assoc,
+      simp only [Category.assoc, Stacks.GradedSections.powCongr_comp_mulMap,
         Stacks.GradedSections.powCongr_comp_mulMap_assoc,
         Stacks.GradedSections.mulMap_comp_powCongr, Stacks.GradedSections.mul_def, eqToHom_trans]
     rw [veroneseToFun_apply, veroneseToFun_apply, veroneseToFun_apply,

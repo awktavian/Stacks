@@ -32,15 +32,6 @@ over `U` (Stacks 0D2P), and concludes that `D` is effective.
 * `AlgebraicGeometry.PolarizedDescentScheme.isEffective`: **a descent datum of polarized families
   whose family of total spaces has descended to a scheme is effective.**
 
-## Implementation notes
-
-`AlgebraicGeometry.PolarizedDescentScheme.glue_toDescended` applies once the private lemma
-`comp_toDescended_eq_of_totalMap`, stated for a variable polarized family with variable morphisms
-to two members of `D`. At the chosen pullbacks of `D` the kernel evaluated the composites of the
-maps of total spaces pointwise, which exhausted its budget. The hypotheses of that lemma are read
-through the canonical descent datum; each identification with another spelling is a separate
-lemma, checked once.
-
 ## References
 
 * [Stacks Project, Tag 0D40](https://stacks.math.columbia.edu/tag/0D40)
@@ -64,7 +55,7 @@ theorem pullbackCompHom_comp_pullbackCongr_symm {X Y Z : Scheme.{u}} (g : X ⟶ 
     Stacks.Descent.pullbackCompHom g t q e M ≫ (Scheme.Modules.pullbackCongr e.symm).hom.app M ≫
       (Scheme.Modules.pullbackComp g t).inv.app M = 𝟙 _ := by
   subst e
-  change ((Scheme.Modules.pullbackComp g t).hom.app M ≫ 𝟙 _) ≫ 𝟙 _ ≫
+  show ((Scheme.Modules.pullbackComp g t).hom.app M ≫ 𝟙 _) ≫ 𝟙 _ ≫
     (Scheme.Modules.pullbackComp g t).inv.app M = 𝟙 _
   simp only [Category.comp_id, Category.id_comp, Iso.hom_inv_id_app]
 
@@ -106,7 +97,7 @@ variable {U : B.Schemes} {I : Type w} {V : I → B.Schemes} {f : ∀ i, V i ⟶ 
 module `M` on the descended scheme to the descent datum of the polarizations: an isomorphism from
 the pullback of `M` to the polarization of the `i`-th member. -/
 def componentIso (i : I) :
-    (Scheme.Modules.pullback (S.totalMap i)).obj M.obj ≅ (member D i).val.lineBundle where
+    (Scheme.Modules.pullback (S.totalMap i)).obj M.obj ≅ (member D i).1.lineBundle where
   hom := E.hom.hom.hom i
   inv := E.inv.hom.hom i
   hom_inv_id := congrArg (fun φ => φ.hom.hom i) E.hom_inv_id
@@ -123,13 +114,12 @@ def memberFpqcCover
 /-- The pullback of the descended module to the total space of the `i`-th member is invertible,
 being isomorphic to the polarization of the member. -/
 private theorem isInvertible_pullback_descended {i : I}
-    (e : (Scheme.Modules.pullback (S.totalMap i)).obj M.obj ≅ (member D i).val.lineBundle) :
-    SheafOfModules.IsInvertible (member D i).val.total.presheaf
-      (member D i).val.total.ringCatSheaf.property ((Scheme.Modules.pullback (S.totalMap i)).obj
-          M.obj) :=
+    (e : (Scheme.Modules.pullback (S.totalMap i)).obj M.obj ≅ (member D i).1.lineBundle) :
+    SheafOfModules.IsInvertible (member D i).1.total.presheaf
+      (member D i).1.total.ringCatSheaf.2 ((Scheme.Modules.pullback (S.totalMap i)).obj M.obj) :=
   Stacks.Picard.isInvertible_of_iso e.symm
     ((Stacks.InvertiblePullback.stacksIsInvertible_iff_algebraicGeometryIsInvertible _ _
-      _).mpr (member D i).val.invertible)
+      _).mpr (member D i).1.invertible)
 
 variable (hf : Presieve.ofArrows (fun i => B.inclusion.obj (V i))
   (fun i => B.inclusion.map (f i)) ∈ Scheme.fpqcPrecoverage (B.inclusion.obj U))
@@ -138,7 +128,7 @@ include hf E in
 /-- **The descended polarization is invertible**: its pullbacks to the members of the fpqc
 covering by the total spaces of the members are the polarizations of the members. -/
 theorem isInvertible_descended :
-    SheafOfModules.IsInvertible S.total.presheaf S.total.ringCatSheaf.property M.obj :=
+    SheafOfModules.IsInvertible S.total.presheaf S.total.ringCatSheaf.2 M.obj :=
   (Stacks.InvertiblePullback.stacksIsInvertible_iff_algebraicGeometryIsInvertible _ _ _).mp
     (Stacks.Picard.isInvertible_of_pullback_fpqcCover M.obj M.property (S.memberFpqcCover hf)
       fun i => S.isInvertible_pullback_descended (S.componentIso E i))
@@ -154,19 +144,19 @@ theorem isRelativelyAmple_descended :
   let := S.isInvertible_descended E hf
   refine (Stacks.Descent.isRelativelyAmple_iff_forall_of_fpqcCover hf S.toBase M.obj
     S.isPullback).mpr fun i => ?_
-  have : Stacks.Ample.IsInvertibleModule (member D i).val.total (member D i).val.lineBundle :=
-    (member D i).val.invertible
-  have : Stacks.Ample.IsInvertibleModule (member D i).val.total
+  have : Stacks.Ample.IsInvertibleModule (member D i).1.total (member D i).1.lineBundle :=
+    (member D i).1.invertible
+  have : Stacks.Ample.IsInvertibleModule (member D i).1.total
       (Stacks.AmpleLocallyClosed.pullbackModule (S.totalMap i) M.obj) :=
     (Stacks.InvertiblePullback.stacksIsInvertible_iff_algebraicGeometryIsInvertible _ _ _).mp
       (S.isInvertible_pullback_descended (S.componentIso E i))
-  have : Stacks.Ample.IsInvertibleModule (member D i).val.total
+  have : Stacks.Ample.IsInvertibleModule (member D i).1.total
       ((Scheme.Modules.pullback (S.totalMap i)).obj M.obj) :=
-    (inferInstance : Stacks.Ample.IsInvertibleModule (member D i).val.total
+    (inferInstance : Stacks.Ample.IsInvertibleModule (member D i).1.total
       (Stacks.AmpleLocallyClosed.pullbackModule (S.totalMap i) M.obj))
   exact (Stacks.RelativeVeryAmple.isRelativelyAmple_congr _ _ _ (S.componentIso E i)).mpr
-    (PolarizedFamily.isRelativelyAmple_toBase_comp_eqToHom (member D i).property _
-      (member D i).val.relativelyAmple)
+    (PolarizedFamily.isRelativelyAmple_toBase_comp_eqToHom (member D i).2 _
+      (member D i).1.relativelyAmple)
 
 /-- **The descended polarized family**: total space the descended scheme, polarization the
 descended module. -/
@@ -183,16 +173,16 @@ def descendedFamily : PolarizedFamily B where
 
 /-- **The morphism from the `i`-th member to the descended family**, over `f i`: the morphism of
 total spaces `t i`, with the component of `E` as comparison of polarizations. -/
-def toDescended (i : I) : (member D i).val ⟶ S.descendedFamily E hf where
-  baseMap := eqToHom (member D i).property ≫ f i
+def toDescended (i : I) : (member D i).1 ⟶ S.descendedFamily E hf where
+  baseMap := eqToHom (member D i).2 ≫ f i
   totalMap := S.totalMap i
-  cartesian := PolarizedFamily.isPullback_of_comp_eqToHom (member D i).property (S.isPullback i)
+  cartesian := PolarizedFamily.isPullback_of_comp_eqToHom (member D i).2 (S.isPullback i)
   lineBundleIso := S.componentIso E i
 
 /-- The morphism from the `i`-th member to the descended family lies over `f i`. -/
 instance isHomLift_toDescended (i : I) :
     (polarizedProjection B).IsHomLift (f i) (S.toDescended E hf i) :=
-  IsHomLift.of_fac' _ _ _ (member D i).property rfl (by simp; rfl)
+  IsHomLift.of_fac' _ _ _ (member D i).2 rfl (by simp; rfl)
 
 /-- An identity of morphisms in a category, deduced from a commuting square and identities between
 composites of isomorphisms. -/
@@ -209,139 +199,6 @@ private theorem glue_aux {C : Type*} [Category C] {X₀ X₁ Q B' Y₀ Y₁ W : 
   simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id]
   rw [comm, reassoc_of% hK]
 
-/-- `CategoryTheory.Pseudofunctor.DescentData.Hom.comm` for the module pseudofunctor, read in
-`Y.Modules` with the pulled back components spelled through
-`AlgebraicGeometry.Scheme.Modules.pullback`. Stated for variable descent data, so that the kernel
-identifies the two spellings of the category and of the pullback functors once, at variables. -/
-private theorem descentDataHom_comm_modules {J : Type w} {S₀ : Scheme.{u}}
-    {X : J → Scheme.{u}} {t : ∀ k, X k ⟶ S₀} {D₁ D₂ : modulePullbackPseudofunctor.DescentData t}
-    (φ : D₁ ⟶ D₂) {Y : Scheme.{u}} (q : Y ⟶ S₀) {i₁ i₂ : J} (f₁ : Y ⟶ X i₁) (f₂ : Y ⟶ X i₂)
-    (h₁ : f₁ ≫ t i₁ = q) (h₂ : f₂ ≫ t i₂ = q) :
-    (Scheme.Modules.pullback f₁).map (φ.hom i₁) ≫ D₂.hom q f₁ f₂ h₁ h₂ =
-      D₁.hom q f₁ f₂ h₁ h₂ ≫ (Scheme.Modules.pullback f₂).map (φ.hom i₂) :=
-  φ.comm q f₁ f₂ h₁ h₂
-
-/-- `Stacks.Descent.ofObj_hom_comp_pullbackCompHom` for the canonical descent datum of a
-quasi-coherent module `N`, at the object `(SheafOfModules.isQuasicoherent _).ι.obj N` that
-`AlgebraicGeometry.canonicalDescentFunctor` unfolds to: at `N.obj` the kernel compares the two
-spellings inside the components of the transitions. -/
-private theorem canonicalDescentFunctor_obj_hom_comp_pullbackCompHom {J : Type w}
-    {S₀ : Scheme.{u}} {X : J → Scheme.{u}} {t : ∀ k, X k ⟶ S₀}
-    (N : (SheafOfModules.isQuasicoherent S₀.ringCatSheaf).FullSubcategory) {Y : Scheme.{u}}
-    (q : Y ⟶ S₀) {i₁ i₂ : J} (f₁ : Y ⟶ X i₁) (f₂ : Y ⟶ X i₂) (h₁ : f₁ ≫ t i₁ = q)
-    (h₂ : f₂ ≫ t i₂ = q) :
-    ((canonicalDescentFunctor t).obj N).obj.hom q f₁ f₂ h₁ h₂ ≫
-        Stacks.Descent.pullbackCompHom f₂ (t i₂) q h₂
-          ((SheafOfModules.isQuasicoherent S₀.ringCatSheaf).ι.obj N) =
-      Stacks.Descent.pullbackCompHom f₁ (t i₁) q h₁
-        ((SheafOfModules.isQuasicoherent S₀.ringCatSheaf).ι.obj N) :=
-  Stacks.Descent.ofObj_hom_comp_pullbackCompHom _ q f₁ f₂ h₁ h₂
-
-/-- `AlgebraicGeometry.pullbackCompHom_comp_pullbackCongr_symm` for `g` and the `j`-th morphism to
-the descended scheme, at the module `(SheafOfModules.isQuasicoherent _).ι.obj M` through which
-`AlgebraicGeometry.PolarizedDescentScheme.comp_toDescended_eq_of_totalMap` reads the canonical
-descent datum. -/
-private theorem pullbackCompHom_comp_pullbackCongr_symm_totalMap {i j : I}
-    {P : PolarizedFamily B} (m : P ⟶ (member D i).val) (g : P ⟶ (member D j).val)
-    (htot : g.totalMap ≫ S.totalMap j = m.totalMap ≫ S.totalMap i) :
-    Stacks.Descent.pullbackCompHom g.totalMap (S.totalMap j) (m.totalMap ≫ S.totalMap i)
-        htot ((SheafOfModules.isQuasicoherent S.total.ringCatSheaf).ι.obj M) ≫
-      (Scheme.Modules.pullbackCongr htot.symm).hom.app
-          ((SheafOfModules.isQuasicoherent S.total.ringCatSheaf).ι.obj M) ≫
-        (Scheme.Modules.pullbackComp g.totalMap (S.totalMap j)).inv.app
-          ((SheafOfModules.isQuasicoherent S.total.ringCatSheaf).ι.obj M) = 𝟙 _ :=
-  pullbackCompHom_comp_pullbackCongr_symm g.totalMap (S.totalMap j) (m.totalMap ≫ S.totalMap i)
-    htot ((SheafOfModules.isQuasicoherent S.total.ringCatSheaf).ι.obj M)
-
-/-- `AlgebraicGeometry.PolarizedFamily.comp_lineBundleIso_hom'` for `g ≫ S.toDescended E hf j`,
-at the module `(SheafOfModules.isQuasicoherent _).ι.obj M` through which
-`AlgebraicGeometry.PolarizedDescentScheme.comp_toDescended_eq_of_totalMap` reads the canonical
-descent datum. -/
-private theorem comp_toDescended_lineBundleIso_hom {j : I} {P : PolarizedFamily B}
-    (g : P ⟶ (member D j).val) :
-    (g ≫ S.toDescended E hf j).lineBundleIso.hom =
-      (Scheme.Modules.pullbackCongr
-          (PolarizedFamily.comp_totalMap g (S.toDescended E hf j))).hom.app
-            (S.descendedFamily E hf).lineBundle ≫
-        (Scheme.Modules.pullbackComp g.totalMap (S.totalMap j)).inv.app
-            ((SheafOfModules.isQuasicoherent S.total.ringCatSheaf).ι.obj M) ≫
-          (Scheme.Modules.pullback g.totalMap).map (E.hom.hom.hom j) ≫
-            g.lineBundleIso.hom :=
-  PolarizedFamily.comp_lineBundleIso_hom' _ _
-
-/-- The equation of `AlgebraicGeometry.PolarizedFamily.comp_eq_iff` for `m`,
-`S.toDescended E hf i` and `g ≫ S.toDescended E hf j`, from the same equation read through the
-canonical descent datum and `Stacks.Descent.pullbackCompHom`. -/
-private theorem map_lineBundleIso_hom_eq_of_canonical {i j : I} {P : PolarizedFamily B}
-    (m : P ⟶ (member D i).val) (g : P ⟶ (member D j).val)
-    (htot : g.totalMap ≫ S.totalMap j = m.totalMap ≫ S.totalMap i)
-    (htot' : m.totalMap ≫ (S.toDescended E hf i).totalMap = (g ≫ S.toDescended E hf j).totalMap)
-    (key : (Scheme.Modules.pullback m.totalMap).map (E.hom.hom.hom i) =
-      Stacks.Descent.pullbackCompHom m.totalMap (S.totalMap i) (m.totalMap ≫ S.totalMap i) rfl
-          ((SheafOfModules.isQuasicoherent S.total.ringCatSheaf).ι.obj M) ≫
-        (Scheme.Modules.pullbackCongr htot.symm).hom.app
-            ((SheafOfModules.isQuasicoherent S.total.ringCatSheaf).ι.obj M) ≫
-          (g ≫ S.toDescended E hf j).lineBundleIso.hom ≫ m.lineBundleIso.inv) :
-    (Scheme.Modules.pullback m.totalMap).map (S.toDescended E hf i).lineBundleIso.hom =
-      (PolarizedFamily.lineBundleComparisonIso (S.toDescended E hf i).totalMap m
-        (g ≫ S.toDescended E hf j) htot').hom :=
-  key
-
-/-- **Two morphisms to members of `D` with the same composite to the descended scheme compose to
-the same morphism to the descended family**, as soon as the descent datum of the polarizations,
-read at their maps of total spaces, is the transfer of polarizations between them. Stated for a
-variable polarized family `P`: the kernel then compares the composites of the maps of total
-spaces at variables, where at the chosen pullbacks of `D` it evaluates them pointwise. -/
-private theorem comp_toDescended_eq_of_totalMap {i j : I} {P : PolarizedFamily B}
-    (m : P ⟶ (member D i).val) (g : P ⟶ (member D j).val)
-    (htot : g.totalMap ≫ S.totalMap j = m.totalMap ≫ S.totalMap i)
-    (hb : m.baseMap ≫ (S.toDescended E hf i).baseMap = (g ≫ S.toDescended E hf j).baseMap)
-    (hT : S.lineBundleDescentData.obj.hom (m.totalMap ≫ S.totalMap i) m.totalMap g.totalMap rfl
-      htot = (PolarizedFamily.lineBundleTransfer m g).hom) :
-    g ≫ S.toDescended E hf j = m ≫ S.toDescended E hf i := by
-  have htot' : m.totalMap ≫ (S.toDescended E hf i).totalMap =
-      (g ≫ S.toDescended E hf j).totalMap :=
-    htot.symm
-  refine ((PolarizedFamily.comp_eq_iff _ _ _ hb htot').mpr ?_).symm
-  refine S.map_lineBundleIso_hom_eq_of_canonical E hf m g htot htot' ?_
-  exact glue_aux
-    (X₀ := (Scheme.Modules.pullback m.totalMap).obj
-      (((canonicalDescentFunctor S.totalMap).obj M).obj.obj i))
-    (X₁ := (Scheme.Modules.pullback m.totalMap).obj (S.lineBundleDescentData.obj.obj i))
-    (Y₀ := (Scheme.Modules.pullback g.totalMap).obj
-      (((canonicalDescentFunctor S.totalMap).obj M).obj.obj j))
-    (Y₁ := (Scheme.Modules.pullback g.totalMap).obj (S.lineBundleDescentData.obj.obj j))
-    (Q := (Scheme.Modules.pullback (m.totalMap ≫ S.totalMap i)).obj
-      ((SheafOfModules.isQuasicoherent S.total.ringCatSheaf).ι.obj M))
-    (B' := (Scheme.Modules.pullback (g.totalMap ≫ S.totalMap j)).obj
-      ((SheafOfModules.isQuasicoherent S.total.ringCatSheaf).ι.obj M))
-    (W := P.lineBundle)
-    ((Scheme.Modules.pullback m.totalMap).map (E.hom.hom.hom i))
-    (S.lineBundleDescentData.obj.hom (m.totalMap ≫ S.totalMap i) m.totalMap g.totalMap rfl htot)
-    (((canonicalDescentFunctor S.totalMap).obj M).obj.hom (m.totalMap ≫ S.totalMap i) m.totalMap
-      g.totalMap rfl htot)
-    ((Scheme.Modules.pullback g.totalMap).map (E.hom.hom.hom j)) m.lineBundleIso g.lineBundleIso
-    (Stacks.Descent.pullbackCompHom m.totalMap (S.totalMap i) (m.totalMap ≫ S.totalMap i) rfl
-      ((SheafOfModules.isQuasicoherent S.total.ringCatSheaf).ι.obj M))
-    (Stacks.Descent.pullbackCompHom g.totalMap (S.totalMap j) (m.totalMap ≫ S.totalMap i) htot
-      ((SheafOfModules.isQuasicoherent S.total.ringCatSheaf).ι.obj M))
-    (Stacks.Descent.pullbackCompHom m.totalMap (S.totalMap i) (m.totalMap ≫ S.totalMap i) rfl
-      ((SheafOfModules.isQuasicoherent S.total.ringCatSheaf).ι.obj M))
-    ((Scheme.Modules.pullbackCongr htot.symm).hom.app
-      ((SheafOfModules.isQuasicoherent S.total.ringCatSheaf).ι.obj M))
-    ((Scheme.Modules.pullbackCongr
-      (PolarizedFamily.comp_totalMap g (S.toDescended E hf j))).hom.app
-        (S.descendedFamily E hf).lineBundle)
-    ((Scheme.Modules.pullbackComp g.totalMap (S.totalMap j)).inv.app
-      ((SheafOfModules.isQuasicoherent S.total.ringCatSheaf).ι.obj M))
-    (g ≫ S.toDescended E hf j).lineBundleIso
-    (descentDataHom_comm_modules (i₁ := i) (i₂ := j) E.hom.hom (m.totalMap ≫ S.totalMap i)
-      m.totalMap g.totalMap rfl htot) hT
-    (canonicalDescentFunctor_obj_hom_comp_pullbackCompHom (t := S.totalMap) (i₁ := i) (i₂ := j)
-      M (m.totalMap ≫ S.totalMap i) m.totalMap g.totalMap rfl htot) rfl
-    (S.pullbackCompHom_comp_pullbackCongr_symm_totalMap m g htot) rfl
-    (S.comp_toDescended_lineBundleIso_hom E hf g)
-
 /-- **The morphisms to the descended family are compatible with the gluing isomorphisms of
 `D`.** Over a scheme `W` of the site with `α ≫ f i = β ≫ f j`, the morphism from the pullback of
 the `i`-th member along `α` to the descended family through the `i`-th member agrees with the one
@@ -350,23 +207,35 @@ theorem glue_toDescended (i j : I) {W : B.Schemes} (α : W ⟶ V i) (β : W ⟶ 
     (h : α ≫ f i = β ≫ f j) :
     glueMap D i j α β h ≫ S.toDescended E hf j =
       pullbackMemberMap D i α ≫ S.toDescended E hf i := by
-  refine S.comp_toDescended_eq_of_totalMap E hf _ _ (S.totalMap_glue i j α β h) ?_
-    (S.lineBundleDescentData_hom_glue i j α β h)
-  have : (polarizedProjection B).IsHomLift β (pullbackMemberMap D j β) := inferInstance
-  have : (polarizedProjection B).IsHomLift β (glueMap D i j α β h) :=
-    have : (polarizedProjection B).IsHomLift (𝟙 W)
-        (Fiber.fiberInclusion.map
-          (D.iso (Sieve.ofArrows_mk V f i) (Sieve.ofArrows_mk V f j) α β h).hom) :=
-      (D.iso (Sieve.ofArrows_mk V f i) (Sieve.ofArrows_mk V f j) α β h).hom.property
-    IsHomLift.comp_lift_id_left' (p := polarizedProjection B) W _ β _
-  have i1 : (polarizedProjection B).IsHomLift (α ≫ f i)
-      (pullbackMemberMap D i α ≫ S.toDescended E hf i) := inferInstance
-  rw [h] at i1
-  have h1 := IsHomLift.fac' (polarizedProjection B) (β ≫ f j)
-    (pullbackMemberMap D i α ≫ S.toDescended E hf i)
-  have h2 := IsHomLift.fac' (polarizedProjection B) (β ≫ f j)
-    (glueMap D i j α β h ≫ S.toDescended E hf j)
-  exact h1.trans h2.symm
+  have hb : (pullbackMemberMap D i α).baseMap ≫ (S.toDescended E hf i).baseMap =
+      (glueMap D i j α β h ≫ S.toDescended E hf j).baseMap := by
+    have : (polarizedProjection B).IsHomLift β (pullbackMemberMap D j β) := inferInstance
+    have : (polarizedProjection B).IsHomLift β (glueMap D i j α β h) :=
+      have : (polarizedProjection B).IsHomLift (𝟙 W)
+          (Fiber.fiberInclusion.map
+            (D.iso (Sieve.ofArrows_mk V f i) (Sieve.ofArrows_mk V f j) α β h).hom) :=
+        (D.iso (Sieve.ofArrows_mk V f i) (Sieve.ofArrows_mk V f j) α β h).hom.2
+      IsHomLift.comp_lift_id_left' (p := polarizedProjection B) W _ β _
+    have i1 : (polarizedProjection B).IsHomLift (α ≫ f i)
+        (pullbackMemberMap D i α ≫ S.toDescended E hf i) := inferInstance
+    rw [h] at i1
+    have h1 := IsHomLift.fac' (polarizedProjection B) (β ≫ f j)
+      (pullbackMemberMap D i α ≫ S.toDescended E hf i)
+    have h2 := IsHomLift.fac' (polarizedProjection B) (β ≫ f j)
+      (glueMap D i j α β h ≫ S.toDescended E hf j)
+    exact h1.trans h2.symm
+  have htot : (pullbackMemberMap D i α).totalMap ≫ (S.toDescended E hf i).totalMap =
+      (glueMap D i j α β h ≫ S.toDescended E hf j).totalMap :=
+    (S.totalMap_glue i j α β h).symm
+  refine ((PolarizedFamily.comp_eq_iff _ _ _ hb htot).mpr ?_).symm
+  have comm := E.hom.hom.comm ((pullbackMemberMap D i α).totalMap ≫ S.totalMap i)
+    (pullbackMemberMap D i α).totalMap (glueMap D i j α β h).totalMap rfl
+    (S.totalMap_glue i j α β h)
+  exact glue_aux _ _ _ _ _ _ _ _ _ _ _ _ _ comm (S.lineBundleDescentData_hom_glue i j α β h)
+    (Stacks.Descent.ofObj_hom_comp_pullbackCompHom M.obj _ _ _ rfl (S.totalMap_glue i j α β h))
+    (Category.comp_id _)
+    (pullbackCompHom_comp_pullbackCongr_symm _ _ _ (S.totalMap_glue i j α β h) M.obj) rfl
+    (PolarizedFamily.comp_lineBundleIso_hom' _ _)
 
 include hf S in
 /-- **A descent datum of polarized families whose family of total spaces has descended to a

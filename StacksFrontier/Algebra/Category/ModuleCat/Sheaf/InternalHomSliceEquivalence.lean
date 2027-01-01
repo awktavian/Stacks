@@ -96,7 +96,8 @@ instance isIso_slicePhi (W : Y.C) : IsIso (slicePhi F φ W) := by
 
 section General
 
-attribute [local implicit_reducible] CategoryTheory.Functor.sheafPushforwardContinuous
+attribute [local implicit_reducible] CategoryTheory.sheafCompose
+  CategoryTheory.Functor.sheafPushforwardContinuous
 
 variable {C' : Type*} [Category C'] {D' : Type*} [Category D']
   {J' : GrothendieckTopology C'} {K' : GrothendieckTopology D'}

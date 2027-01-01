@@ -193,7 +193,7 @@ private theorem exists_finset_iUnion_eq_of_isCompact {X : Type*} [TopologicalSpa
     (hW : IsCompact W) (A : X → Set X) (hA : ∀ x ∈ W, A x ∈ nhds x) (hsub : ∀ x ∈ W, A x ⊆ W) :
     ∃ t : Finset X, (∀ x ∈ t, x ∈ W) ∧ ⋃ x : t, A x = W := by
   obtain ⟨t, htW, htcover⟩ := hW.elim_nhds_subcover A hA
-  refine ⟨t, htW, Set.Subset.antisymm (Set.iUnion_subset fun x ↦ hsub x (htW x x.property)) ?_⟩
+  refine ⟨t, htW, Set.Subset.antisymm (Set.iUnion_subset fun x ↦ hsub x (htW x x.2)) ?_⟩
   exact htcover.trans (Set.iUnion₂_subset fun x hx ↦ Set.subset_iUnion (fun y : t ↦ A y) ⟨x, hx⟩)
 
 /-- An open subset of the point space of the limit which is compact is the preimage of a single
@@ -220,17 +220,17 @@ private theorem exists_stage_isOpen_preimage_eq_of_chartsBounded (hb : ChartsBou
       (continuous_pointsMap B S hS (limit.π D (stage x)))).mem_nhds (hMem x hx)) hSub
   obtain ⟨j, hj⟩ := IsCofiltered.inf_objs_exists (t.image stage)
   -- The transition morphism from the common stage to the stage chosen at a point of `t`.
-  let trans : ∀ x : {y // y ∈ t}, j ⟶ stage x.val := fun x ↦
-    (hj (Finset.mem_image_of_mem stage x.property)).some
+  let trans : ∀ x : {y // y ∈ t}, j ⟶ stage x.1 := fun x ↦
+    (hj (Finset.mem_image_of_mem stage x.2)).some
   refine ⟨j, ⋃ x : {y // y ∈ t},
-    pointsMap B S hS (D.obj j) (D.map (trans x)) ⁻¹' nbhd x.val,
-    isOpen_iUnion fun x ↦ (hOpen x.val (htW x.val x.property)).preimage
+    pointsMap B S hS (D.obj j) (D.map (trans x)) ⁻¹' nbhd x.1,
+    isOpen_iUnion fun x ↦ (hOpen x.1 (htW x.1 x.2)).preimage
       (continuous_pointsMap B S hS (D.map (trans x))), ?_⟩
   -- Each transported preimage is the original preimage, so the union is `W`.
   have hfactor : ∀ x : {y // y ∈ t},
       pointsMap B S hS (limit D) (limit.π D j) ⁻¹'
-          (pointsMap B S hS (D.obj j) (D.map (trans x)) ⁻¹' nbhd x.val) =
-        pointsMap B S hS (limit D) (limit.π D (stage x.val)) ⁻¹' nbhd x.val := fun x ↦ by
+          (pointsMap B S hS (D.obj j) (D.map (trans x)) ⁻¹' nbhd x.1) =
+        pointsMap B S hS (limit D) (limit.π D (stage x.1)) ⁻¹' nbhd x.1 := fun x ↦ by
     rw [← Set.preimage_comp, ← pointsMap_comp, limit.w]
   rw [Set.preimage_iUnion]
   simp only [hfactor]
@@ -264,9 +264,9 @@ theorem exists_stage_isCompact_isOpen_preimage_eq_of_chartsBounded (hb : ChartsB
     (fun y hy ↦ ((hK y hy).1.preimage
       (continuous_pointsMap B S hS (limit.π D j))).mem_nhds (hK y hy).2.2)
     fun y hy ↦ hV'pre ▸ Set.preimage_mono (hKsub y hy)
-  refine ⟨j, ⋃ y : {z // z ∈ t}, K y.val,
-    isOpen_iUnion fun y ↦ (hK y.val (htW y.val y.property)).1,
-    isCompact_iUnion fun y ↦ (hK y.val (htW y.val y.property)).2.1, ?_⟩
+  refine ⟨j, ⋃ y : {z // z ∈ t}, K y.1,
+    isOpen_iUnion fun y ↦ (hK y.1 (htW y.1 y.2)).1,
+    isCompact_iUnion fun y ↦ (hK y.1 (htW y.1 y.2)).2.1, ?_⟩
   rwa [Set.preimage_iUnion]
 
 /-! ### Descent of a quasi-compact open subspace -/
@@ -462,8 +462,8 @@ private theorem exists_isRepresentable_preimage_of_chartsBounded
   have : Nonempty (LimitTail I i) := ⟨⟨i, le_rfl⟩⟩
   have : IsDirected (LimitTail I i) (· ≤ ·) := by
     refine ⟨fun x y => ?_⟩
-    obtain ⟨k, hxk, hyk⟩ := IsDirected.directed (r := (· ≤ ·)) x.val y.val
-    exact ⟨⟨k, x.property.trans hxk⟩, hxk, hyk⟩
+    obtain ⟨k, hxk, hyk⟩ := IsDirected.directed (r := (· ≤ ·)) x.1 y.1
+    exact ⟨⟨k, x.2.trans hxk⟩, hxk, hyk⟩
   let G : (LimitTail I i)ᵒᵖ ⥤ Iᵒᵖ :=
     (limitTailOverEquiv i).functor ⋙ Over.forget (Opposite.op i)
   have : G.Initial := by
@@ -474,18 +474,18 @@ private theorem exists_isRepresentable_preimage_of_chartsBounded
     (Functor.Initial.isLimitWhiskerEquiv G D.limitCone).symm D.isLimit
   let τ : (G ⋙ D.system) ⟶
       (Functor.const ((LimitTail I i)ᵒᵖ)).obj (D.system.obj (Opposite.op i)) :=
-    { app := fun j => D.system.map (homOfLE j.unop.property).op
+    { app := fun j => D.system.map (homOfLE j.unop.2).op
       naturality := fun j k φ =>
-        ((D.system.map_comp (G.map φ) ((homOfLE k.unop.property).op)).symm.trans
+        ((D.system.map_comp (G.map φ) ((homOfLE k.unop.2).op)).symm.trans
             (congrArg (fun x : G.obj j ⟶ Opposite.op i => D.system.map x)
               (Subsingleton.elim _ _))).trans
           (Category.comp_id _).symm }
   have hσ : ∀ j, ct.π.app j ≫ τ.app j = D.limitCone.π.app (Opposite.op i) := fun j =>
-    D.limitCone.w (homOfLE j.unop.property).op
+    D.limitCone.w (homOfLE j.unop.2).op
   have hVp : ∀ j : (LimitTail I i)ᵒᵖ,
       AlgebraicGeometry.Space.IsOpenSubspace B S hS (U.preimage (τ.app j)) :=
     fun j => AlgebraicGeometry.Space.isOpenSubspace_preimage B S hS (τ.app j) U (D.algebraicSpace i)
-      (D.algebraicSpace j.unop.val) hU
+      (D.algebraicSpace j.unop.1) hU
   have hqc : ∀ j : LimitTail I i, AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS
       ((Subfunctor.preimageDiagram τ U).obj (Opposite.op j)) := fun j =>
     AlgebraicGeometry.PurelyTranscendentalDescent.isQuasiCompact_of_isAffineHom B S hS
@@ -502,7 +502,7 @@ private theorem exists_isRepresentable_preimage_of_chartsBounded
       quasiCompact := hqc
       quasiSeparated := fun j =>
         AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ
-        (hVp (Opposite.op j)).1 (D.quasiSeparated j.val)
+        (hVp (Opposite.op j)).1 (D.quasiSeparated j.1)
         (AlgebraicGeometry.Space.isQuasiSeparated_of_mono B S hS
           (U.preimage (τ.app (Opposite.op j))).ι inferInstance)
       limitCone := Subfunctor.preimageCone τ U hσ
@@ -528,7 +528,7 @@ private theorem exists_isRepresentable_preimage_of_chartsBounded
       (hVp j).2) (fun φ => D.transition_affine (G.map φ))
   obtain ⟨j, -, T, -, ⟨e⟩⟩ :=
     AlgebraicGeometry.Space.hasAffineStageDescent_of_chartsBounded B S hS hZ d hb hlim
-  exact ⟨j.val, j.property, Functor.IsRepresentable.mk' e.symm⟩
+  exact ⟨j.1, j.2, Functor.IsRepresentable.mk' e.symm⟩
 
 private theorem exists_schematicOpen_preimage_affineOpen_of_chartsBounded
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u})
@@ -660,7 +660,7 @@ private theorem exists_top_of_covering_limit_of_chartsBounded
   have hEaff {i j : Iᵒᵖ} (f : i ⟶ j) :
       AlgebraicGeometry.Space.IsAffineHom B S hS (E.map f) := by
     apply isAffineHom_of_comp_mono B S hS (E.map f) (Z j.unop).ι
-    change AlgebraicGeometry.Space.IsAffineHom B S hS (g f ≫ (Z j.unop).ι)
+    show AlgebraicGeometry.Space.IsAffineHom B S hS (g f ≫ (Z j.unop).ι)
     rw [hg]
     exact AlgebraicGeometry.Space.isAffineHom_comp B S hS _ _ (hιaff i.unop) (D.transition_affine f)
   have hEqc (i : Iᵒᵖ) : AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS (E.obj i) :=

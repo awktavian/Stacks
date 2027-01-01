@@ -150,7 +150,7 @@ theorem preimage_openSubspaceOfPoints' (f : G ⟶ F) (W : Set (points B S hS F))
     (openSubspaceOfPoints B S hS F W).preimage f =
       openSubspaceOfPoints B S hS G (pointsMap B S hS G f ⁻¹' W) := by
   ext T x
-  change Set.range (pointsMap B S hS (yoneda.obj T.unop) (yonedaEquiv.symm (f.app T x))) ⊆ W ↔
+  show Set.range (pointsMap B S hS (yoneda.obj T.unop) (yonedaEquiv.symm (f.app T x))) ⊆ W ↔
     Set.range (pointsMap B S hS (yoneda.obj T.unop) (yonedaEquiv.symm x)) ⊆
       pointsMap B S hS G f ⁻¹' W
   rw [← yonedaEquiv_symm_naturality_right, pointsMap_comp, Set.range_comp, Set.image_subset_iff]
@@ -162,7 +162,7 @@ theorem range_pointsMap_ι_openSubspaceOfPoints (W : Set (points B S hS F)) :
   refine Set.eq_of_subset_of_subset ?_ ?_
   · rintro y ⟨w, rfl⟩
     obtain ⟨p, rfl⟩ := Quot.exists_rep w
-    exact p.value.property ⟨_, FieldValuedPoint.pointsMap_class_eq_class B S hS
+    exact p.value.2 ⟨_, FieldValuedPoint.pointsMap_class_eq_class B S hS
       (FieldValuedPoint.map B S hS _ (openSubspaceOfPoints B S hS F W).ι p)
       (FieldValuedPoint.tautological B S hS _)⟩
   · intro x hx
@@ -367,19 +367,19 @@ theorem le_of_range_pointsMap_ι_subset {G H : Subfunctor F}
 variable (F) in
 /-- The open subset of the space of points attached to an open subspace: the image of its
 points. -/
-noncomputable def pointsOpensOfOpenSubspace (G : {G : Subfunctor F // IsOpenSubspace B S hS G}) :
+def pointsOpensOfOpenSubspace (G : {G : Subfunctor F // IsOpenSubspace B S hS G}) :
     TopologicalSpace.Opens (points B S hS F) :=
-  ⟨Set.range (pointsMap B S hS G.val.toFunctor G.val.ι),
-    isOpen_range_pointsMap_of_isOpenImmersion B S hS G.val.ι G.property.2⟩
+  ⟨Set.range (pointsMap B S hS G.1.toFunctor G.1.ι),
+    isOpen_range_pointsMap_of_isOpenImmersion B S hS G.1.ι G.2.2⟩
 
 variable (F) in
 /-- One open subspace is contained in another exactly when its point set is. -/
 theorem pointsOpensOfOpenSubspace_le_iff
     (G H : {G : Subfunctor F // IsOpenSubspace B S hS G}) :
     pointsOpensOfOpenSubspace B S hS F G ≤ pointsOpensOfOpenSubspace B S hS F H ↔ G ≤ H := by
-  refine ⟨fun h ↦ le_of_range_pointsMap_ι_subset B S hS H.property h, fun h ↦ ?_⟩
+  refine ⟨fun h ↦ le_of_range_pointsMap_ι_subset B S hS H.2 h, fun h ↦ ?_⟩
   rintro _ ⟨w, rfl⟩
-  exact ⟨pointsMap B S hS G.val.toFunctor (Subfunctor.homOfLe h) w, by
+  exact ⟨pointsMap B S hS G.1.toFunctor (Subfunctor.homOfLe h) w, by
     rw [← pointsMap_comp_apply, Subfunctor.homOfLe_ι]⟩
 
 variable (F) in
@@ -387,7 +387,7 @@ variable (F) in
 theorem surjective_pointsOpensOfOpenSubspace (hF : IsAlgebraicSpace B S hS F) :
     Function.Surjective (OrderEmbedding.ofMapLEIff (pointsOpensOfOpenSubspace B S hS F)
       (pointsOpensOfOpenSubspace_le_iff B S hS F)) := fun W ↦
-  ⟨⟨openSubspaceOfPoints B S hS F W, isOpenSubspace_openSubspaceOfPoints B S hS hF _ W.is_open'⟩,
+  ⟨⟨openSubspaceOfPoints B S hS F W, isOpenSubspace_openSubspaceOfPoints B S hS hF _ W.2⟩,
     TopologicalSpace.Opens.ext (range_pointsMap_ι_openSubspaceOfPoints B S hS (F := F) W)⟩
 
 variable (F) in
@@ -407,8 +407,8 @@ variable (F) in
 @[simp, stacks 03BZ "part (1)"]
 theorem openSubspacesOrderIso_apply (hF : IsAlgebraicSpace B S hS F)
     (G : {G : Subfunctor F // IsOpenSubspace B S hS G}) :
-    (openSubspacesOrderIso B S hS F hF G).carrier =
-      Set.range (pointsMap B S hS G.val.toFunctor G.val.ι) :=
+    (openSubspacesOrderIso B S hS F hF G).1 =
+      Set.range (pointsMap B S hS G.1.toFunctor G.1.ι) :=
   rfl
 
 variable (F) in
@@ -419,7 +419,7 @@ points, and it is the unique order isomorphism doing so. -/
 theorem existsUnique_openSubspacesOrderIso (hF : IsAlgebraicSpace B S hS F) :
     ∃! e : {G : Subfunctor F // IsOpenSubspace B S hS G} ≃o
       TopologicalSpace.Opens (points B S hS F),
-      ∀ G, (e G).carrier = Set.range (pointsMap B S hS G.val.toFunctor G.val.ι) :=
+      ∀ G, (e G).1 = Set.range (pointsMap B S hS G.1.toFunctor G.1.ι) :=
   ⟨openSubspacesOrderIso B S hS F hF, openSubspacesOrderIso_apply B S hS F hF,
     fun _ he' ↦ OrderIso.ext (funext fun G ↦ TopologicalSpace.Opens.ext (he' G))⟩
 

@@ -45,7 +45,7 @@ variable {X : Scheme.{u}} (D : X.IdealSheafData) (V : X.affineOpens)
 
 /-- The part of the `n`-th thickening lying over the open `V`. -/
 public abbrev thickeningChart (n : ℕ) : (thickening D n).Opens :=
-  (D ^ (n + 1)).subschemeι ⁻¹ᵁ V.val
+  (D ^ (n + 1)).subschemeι ⁻¹ᵁ V.1
 
 /-- Restriction of a global function on the `n`-th thickening to the part over `V`. -/
 public def thickeningChartRestrict (n : ℕ) :
@@ -55,8 +55,8 @@ public def thickeningChartRestrict (n : ℕ) :
 /-- The presentation of the part of the `n`-th thickening over `V`: the section map of the closed
 immersion, onto with kernel `D(V)ⁿ⁺¹`. -/
 public def thickeningChartSection (n : ℕ) :
-    Γ(X, V.val) →+* Γ(thickening D n, thickeningChart D V n) :=
-  ((D ^ (n + 1)).subschemeι.app V.val).hom
+    Γ(X, V.1) →+* Γ(thickening D n, thickeningChart D V n) :=
+  ((D ^ (n + 1)).subschemeι.app V.1).hom
 
 public theorem thickeningChartSection_surjective (n : ℕ) :
     Function.Surjective (thickeningChartSection D V n) :=
@@ -66,7 +66,7 @@ public theorem ker_thickeningChartSection (n : ℕ) :
     RingHom.ker (thickeningChartSection D V n) = D.ideal V ^ (n + 1) :=
   (D ^ (n + 1)).ker_subschemeι_app V
 
-public theorem thickeningChartSection_eq_zero_iff (n : ℕ) (b : Γ(X, V.val)) :
+public theorem thickeningChartSection_eq_zero_iff (n : ℕ) (b : Γ(X, V.1)) :
     thickeningChartSection D V n b = 0 ↔ b ∈ D.ideal V ^ (n + 1) := by
   rw [← RingHom.mem_ker, ker_thickeningChartSection]
 
@@ -74,26 +74,26 @@ public theorem thickeningChartSection_eq_zero_iff (n : ℕ) (b : Γ(X, V.val)) :
 subschemes.** For ideal sheaves `I ≤ J` and an affine open `V`, if `b ∈ Γ(X, V)` presents a function
 `z` on `V(I)` over `V`, it presents the restriction of `z` to `V(J)` over `V`. -/
 public theorem subschemeι_app_eq_of_le {I J : X.IdealSheafData} (h : I ≤ J)
-    (z : Γ(I.subscheme, ⊤)) (b : Γ(X, V.val))
-    (hb : (I.subschemeι.app V.val).hom b = (I.subscheme.presheaf.map (homOfLE le_top).op).hom z) :
-    (J.subschemeι.app V.val).hom b =
+    (z : Γ(I.subscheme, ⊤)) (b : Γ(X, V.1))
+    (hb : (I.subschemeι.app V.1).hom b = (I.subscheme.presheaf.map (homOfLE le_top).op).hom z) :
+    (J.subschemeι.app V.1).hom b =
       (J.subscheme.presheaf.map (homOfLE le_top).op).hom ((inclusion h).appTop.hom z) := by
   set ι := inclusion h
-  have hle : J.subschemeι ⁻¹ᵁ V.val ≤ ι ⁻¹ᵁ (I.subschemeι ⁻¹ᵁ V.val) := by
+  have hle : J.subschemeι ⁻¹ᵁ V.1 ≤ ι ⁻¹ᵁ (I.subschemeι ⁻¹ᵁ V.1) := by
     rw [← Scheme.Hom.comp_preimage, inclusion_subschemeι]
   have hQ : ∀ (f : J.subscheme ⟶ X) (hf : f = J.subschemeι)
-      (e : J.subschemeι ⁻¹ᵁ V.val ≤ f ⁻¹ᵁ V.val),
-      f.appLE V.val (J.subschemeι ⁻¹ᵁ V.val) e = J.subschemeι.app V.val := by
+      (e : J.subschemeι ⁻¹ᵁ V.1 ≤ f ⁻¹ᵁ V.1),
+      f.appLE V.1 (J.subschemeι ⁻¹ᵁ V.1) e = J.subschemeι.app V.1 := by
     rintro f rfl e
     exact Scheme.Hom.appLE_eq_app _
-  have h1 : (J.subschemeι.app V.val).hom b =
-      (ι.appLE (I.subschemeι ⁻¹ᵁ V.val) (J.subschemeι ⁻¹ᵁ V.val) hle).hom
-        ((I.subschemeι.app V.val).hom b) := by
+  have h1 : (J.subschemeι.app V.1).hom b =
+      (ι.appLE (I.subschemeι ⁻¹ᵁ V.1) (J.subschemeι ⁻¹ᵁ V.1) hle).hom
+        ((I.subschemeι.app V.1).hom b) := by
     rw [← hQ (ι ≫ I.subschemeι) (inclusion_subschemeι _) (by rw [inclusion_subschemeι]),
       Scheme.Hom.comp_appLE]
     rfl
   have h2 : (J.subscheme.presheaf.map (homOfLE le_top).op).hom ((inclusion h).appTop.hom z) =
-      (ι.appLE (I.subschemeι ⁻¹ᵁ V.val) (J.subschemeι ⁻¹ᵁ V.val) hle).hom
+      (ι.appLE (I.subschemeι ⁻¹ᵁ V.1) (J.subschemeι ⁻¹ᵁ V.1) hle).hom
         ((I.subscheme.presheaf.map (homOfLE le_top).op).hom z) := by
     rw [← CommRingCat.comp_apply, ← CommRingCat.comp_apply, Scheme.Hom.map_appLE]
     rfl
@@ -103,7 +103,7 @@ public theorem subschemeι_app_eq_of_le {I J : X.IdealSheafData} (h : I ≤ J)
 presents a function `z` on the `j`-th thickening over `V`, it presents the restriction of `z` to
 the `i`-th thickening over `V`. -/
 public theorem thickeningChartSection_eq_of_le {i j : ℕ} (h : i ≤ j)
-    (z : Γ(thickening D j, ⊤)) (b : Γ(X, V.val))
+    (z : Γ(thickening D j, ⊤)) (b : Γ(X, V.1))
     (hb : thickeningChartSection D V j b = thickeningChartRestrict D V j z) :
     thickeningChartSection D V i b =
       thickeningChartRestrict D V i (thickeningRestrictionLE D h z) :=
@@ -121,8 +121,8 @@ public theorem germ_eq_zero_of_thickeningChartRestrict_eq_zero {n : ℕ}
 /-- **The key local step.** Let `t` be a nonzerodivisor generating `D(V)`, with `(t)` prime. If a
 function on the `d`-th thickening is presented over `V` by an element of `D(V)ᵈ` and its germ at
 some point over `V` vanishes, then it vanishes over `V`. -/
-public theorem thickeningChartRestrict_eq_zero_of_germ_eq_zero {t : Γ(X, V.val)}
-    (ht : t ∈ nonZeroDivisors Γ(X, V.val)) (hVt : D.ideal V = Ideal.span {t})
+public theorem thickeningChartRestrict_eq_zero_of_germ_eq_zero {t : Γ(X, V.1)}
+    (ht : t ∈ nonZeroDivisors Γ(X, V.1)) (hVt : D.ideal V = Ideal.span {t})
     (hprime : (D.ideal V).IsPrime) {d : ℕ} {z : Γ(thickening D d, ⊤)}
     (hz : ∀ b, thickeningChartSection D V d b = thickeningChartRestrict D V d z →
       b ∈ D.ideal V ^ d)
@@ -131,7 +131,7 @@ public theorem thickeningChartRestrict_eq_zero_of_germ_eq_zero {t : Γ(X, V.val)
     thickeningChartRestrict D V d z = 0 := by
   obtain ⟨b, hb⟩ := thickeningChartSection_surjective D V d (thickeningChartRestrict D V d z)
   have hbd := hz b hb
-  have hU : IsAffineOpen (thickeningChart D V d) := V.property.preimage _
+  have hU : IsAffineOpen (thickeningChart D V d) := V.2.preimage _
   let P := (hU.primeIdealOf ⟨p, hp⟩).asIdeal
   let _ : Algebra Γ(thickening D d, thickeningChart D V d) ((thickening D d).presheaf.stalk p) :=
     TopCat.Presheaf.algebra_section_stalk _ ⟨p, hp⟩
@@ -166,9 +166,9 @@ element of `D(V')ᵈ`. If `z` vanishes over an affine open `V` meeting the subsc
 public theorem eq_zero_of_thickeningChartRestrict_eq_zero
     (hD : Stacks.Divisors.IsEffectiveCartierDivisor D) [IsIntegral D.subscheme] {d : ℕ}
     {z : Γ(thickening D d, ⊤)}
-    (hz : ∀ (V' : X.affineOpens) (b : Γ(X, V'.val)),
+    (hz : ∀ (V' : X.affineOpens) (b : Γ(X, V'.1)),
       thickeningChartSection D V' d b = thickeningChartRestrict D V' d z → b ∈ D.ideal V' ^ d)
-    (hV : Nonempty (D.subschemeι ⁻¹ᵁ V.val)) (h0 : thickeningChartRestrict D V d z = 0) :
+    (hV : Nonempty (D.subschemeι ⁻¹ᵁ V.1)) (h0 : thickeningChartRestrict D V d z = 0) :
     z = 0 := by
   have hrange : ∀ y : X, y ∈ Set.range (D ^ (d + 1)).subschemeι ↔ y ∈ Set.range D.subschemeι := by
     intro y
@@ -176,10 +176,10 @@ public theorem eq_zero_of_thickeningChartRestrict_eq_zero
   have hη : ∀ W : D.subscheme.Opens, Nonempty W → genericPoint D.subscheme ∈ W := fun W hW =>
     ((genericPoint_spec D.subscheme).mem_open_set_iff W.isOpen).mpr (by simpa using hW)
   obtain ⟨p, hp⟩ := (hrange (D.subschemeι (genericPoint D.subscheme))).2 ⟨_, rfl⟩
-  have hpmem : ∀ W : X.affineOpens, Nonempty (D.subschemeι ⁻¹ᵁ W.val) →
+  have hpmem : ∀ W : X.affineOpens, Nonempty (D.subschemeι ⁻¹ᵁ W.1) →
       p ∈ thickeningChart D W d := by
     intro W hW
-    change (D ^ (d + 1)).subschemeι p ∈ W.val
+    show (D ^ (d + 1)).subschemeι p ∈ W.1
     rw [hp]
     exact hη _ hW
   refine TopCat.Presheaf.section_ext (thickening D d).sheaf ⊤ z 0 fun x _ => ?_
@@ -187,7 +187,7 @@ public theorem eq_zero_of_thickeningChartRestrict_eq_zero
   obtain ⟨V', hxV', t, ht, hVt⟩ :=
     Stacks.CartierAffineLocal.exists_affineOpen_nonZeroDivisor D hD ((D ^ (d + 1)).subschemeι x)
   obtain ⟨q, hq⟩ := (hrange _).1 ⟨x, rfl⟩
-  have hV' : Nonempty (D.subschemeι ⁻¹ᵁ V'.val) := ⟨⟨q, show D.subschemeι q ∈ V'.val by rwa [hq]⟩⟩
+  have hV' : Nonempty (D.subschemeι ⁻¹ᵁ V'.1) := ⟨⟨q, show D.subschemeι q ∈ V'.1 by rwa [hq]⟩⟩
   have hprime : (D.ideal V').IsPrime := by
     rw [← D.ker_subschemeι_app V']
     exact RingHom.ker_isPrime _
@@ -201,7 +201,7 @@ meeting the curve is zero**, for an effective Cartier divisor with integral subs
 public theorem eq_zero_of_thickeningRestriction_eq_zero
     (hD : Stacks.Divisors.IsEffectiveCartierDivisor D) [IsIntegral D.subscheme] {m : ℕ}
     {z : Γ(thickening D (m + 1), ⊤)} (hres : thickeningRestriction D m z = 0)
-    (hV : Nonempty (D.subschemeι ⁻¹ᵁ V.val)) (h0 : thickeningChartRestrict D V (m + 1) z = 0) :
+    (hV : Nonempty (D.subschemeι ⁻¹ᵁ V.1)) (h0 : thickeningChartRestrict D V (m + 1) z = 0) :
     z = 0 := by
   refine eq_zero_of_thickeningChartRestrict_eq_zero V hD (fun V' b hb => ?_) hV h0
   have h := thickeningChartSection_eq_of_le D V' (Nat.le_succ m) z b hb

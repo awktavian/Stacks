@@ -80,9 +80,6 @@ theorem and the statement becomes the cokernel half of Stacks 03M1(3) outright.
 * [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -143,11 +140,9 @@ for the projections of `AlgebraicGeometry.Space.smallEtaleRingedSite`, which ins
 not unfold.  In the universe of the schemes the finer statement is
 `AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify`, which rests on essential smallness of
 the site there. -/
-theorem smallEtaleRingedSite_hasSheafify_above :
+instance (priority := low) smallEtaleRingedSite_hasSheafify_above :
     HasSheafify (smallEtaleRingedSite B S hS F hF).J AddCommGrpCat.{max (u + 1) m} :=
   GrothendieckTopology.hasSheafify_addCommGrpCat.{max (u + 1) m, u, u + 1} _
-
-attribute [local instance 100] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_above
 
 /-- With sections in a universe containing the objects of the small étale site of an algebraic
 space, the local equivalences of presheaves of abelian groups are exactly the locally
@@ -155,13 +150,10 @@ bijective morphisms.
 
 The content is `AlgebraicGeometry.SheafOfModules.wEqualsLocallyBijective_addCommGrpCat`; this
 restates it for the projections of `AlgebraicGeometry.Space.smallEtaleRingedSite`. -/
-theorem smallEtaleRingedSite_wEqualsLocallyBijective_above :
+instance (priority := low) smallEtaleRingedSite_wEqualsLocallyBijective_above :
     ((smallEtaleRingedSite B S hS F hF).J).WEqualsLocallyBijective
       AddCommGrpCat.{max (u + 1) m} :=
   AlgebraicGeometry.SheafOfModules.wEqualsLocallyBijective_addCommGrpCat.{max (u + 1) m, u + 1, u} _
-
-attribute [local instance 100]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_above
 
 /-- **The cokernel half of Stacks 03M1(3) for module sections in the universe of the schemes.**
 The cokernel of a morphism of quasi-coherent `𝒪_F`-modules on an algebraic space `F` is

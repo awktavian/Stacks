@@ -28,10 +28,12 @@ material is being developed by mckoen in two pull requests:
   from the image/preimage calculus along epimorphisms: `f(f⁻¹(Y')) = Y'`,
   `f⁻¹(f(X')) = X' ⊔ Ker f`, and `f(f⁻¹(Y')) = Y' ⊓ Im f` for arbitrary `f`. The section
   `Ported from mathlib#41769` below is a port of that pull request with the upstream names,
-  statements and proofs, on top of mathlib#42757 and mathlib#42759 (both in our pinned Mathlib,
-  so their former ports in `Stacks.CategoryTheory.Subobject` are gone) and of the port of the
-  `Abelian/Basic` part of #41769 in `StacksCore.CategoryTheory.Abelian.Basic`. It is used for the
-  strict morphisms of filtered objects of Stacks §12.19 (`StacksCore.CategoryTheory.Filtration.Strict`).
+  statements and proofs, on top of the `Subobject` API of mathlib#42757 and mathlib#42759 —
+  upstream now, since our rc4 pin includes both pull requests and the port copies in
+  `StacksCore.CategoryTheory.Subobject.{MonoOver, Basic, Lattice, Limits}` were deleted as their
+  headers planned — and of the `Abelian/Basic`
+  part of #41769 in `StacksCore.CategoryTheory.Abelian.Basic`. It is used for the strict morphisms
+  of filtered objects of Stacks §12.19 (`StacksCore.CategoryTheory.Filtration.Strict`).
 * mathlib#41424 (`feat(CategoryTheory/Abelian): subobjects in an abelian category form a
   modular lattice`, open as of 2026-09-15), which is stacked on #41769, derives from it
   `covBy_iff_cokernel_is_simple (hAB : A ≤ B) :
@@ -52,8 +54,10 @@ back to a subobject of `B` containing `A`, and `A ⋖ B` leaves it no room.
 ### What to do once the pull requests land
 
 * Delete the section `Ported from mathlib#41769`; every name in it then resolves to the
-  mathlib declaration. Do the same for the `Ported from mathlib#41769` section of
-  `StacksCore.CategoryTheory.Abelian.Basic`.
+  mathlib declaration. Do the same for the
+  `Ported from mathlib#41769` section of `StacksCore.CategoryTheory.Abelian.Basic`.
+  (Already done for #42757 and #42759: the pin includes them, and their port copies in
+  `StacksCore.CategoryTheory.Subobject.{MonoOver, Basic, Lattice, Limits}` were deleted.)
 * Delete the section `Ported from mathlib#41424` below and `Abelian.abelianRegular` in
   `StacksCore.CategoryTheory.Abelian.Basic` (together with its import of
   `Mathlib.CategoryTheory.RegularCategory.Basic` if nothing else needs it); both names then
@@ -65,10 +69,11 @@ back to a subobject of `B` containing `A`, and `A ⋖ B` leaves it no room.
 * The converse implication (`Simple (B/A) → A ⋖ B`) is deliberately **not** proved here,
   since 0FCJ does not use it; it arrives with #41424.
 
-Note that mathlib#41445 (in our pinned Mathlib) is *not* needed for any of this. It is needed
-for Stacks 0FCK: it supplies `instance [IsWeakLowerModularLattice X] : JordanHolderLattice X`,
-which together with the `IsModularLattice (Subobject A)` instance of #41424 (now ported below)
-makes `CompositionSeries.jordan_holder` applicable to subobject lattices.
+Note that mathlib#41445 (already merged, but not in our pinned revision) is *not* needed
+for any of this. It is needed for Stacks 0FCK: it supplies
+`instance [IsModularLattice X] : JordanHolderLattice X`, which together with the
+`IsModularLattice (Subobject A)` instance of #41424 (now ported below) makes
+`CompositionSeries.jordan_holder` applicable to subobject lattices.
 -/
 
 @[expose] public section

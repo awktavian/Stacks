@@ -32,6 +32,8 @@ shifts of `A`.
 
 @[expose] public section
 
+set_option backward.isDefEq.respectTransparency false
+
 namespace DifferentialGraded.NativeCover
 
 universe u v w w' w₁ w₂ w₃ t
@@ -63,7 +65,7 @@ def deg (g : Idx PM) : ℤ := g.1
 def elt (g : Idx PM) : M := (g.2 : M)
 
 /-- The element indexed by `g` is homogeneous of degree `deg g`. -/
-theorem elt_grade (g : Idx PM) : elt PM g ∈ PM.grading (deg PM g) := g.2.property
+theorem elt_grade (g : Idx PM) : elt PM g ∈ PM.grading (deg PM g) := g.2.2
 
 /-- Shift witness for the x-part. -/
 def kX (g : Idx PM) : ℤ := -deg PM g

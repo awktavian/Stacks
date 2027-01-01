@@ -114,11 +114,11 @@ theorem exists_finite_over_smooth_geometricallyIntegral_of_statement057J
   obtain ⟨-, ⟨O, hO, rfl⟩, hsO, -⟩ :=
     S.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f x)) isOpen_univ
   set A : S.affineOpens := ⟨O, hO⟩
-  set XO : X.Opens := f ⁻¹ᵁ A.val
-  set xO : XO.toScheme := ⟨x, show f x ∈ A.val from hsO⟩
-  set fO : XO.toScheme ⟶ A.val.toScheme := f ∣_ A.val with hfO
-  set a : A.val.toScheme := fO xO
-  have hpullO : IsPullback XO.ι fO f A.val.ι := (isPullback_morphismRestrict f A.val).flip
+  set XO : X.Opens := f ⁻¹ᵁ A.1
+  set xO : XO.toScheme := ⟨x, show f x ∈ A.1 from hsO⟩
+  set fO : XO.toScheme ⟶ A.1.toScheme := f ∣_ A.1 with hfO
+  set a : A.1.toScheme := fO xO
+  have hpullO : IsPullback XO.ι fO f A.1.ι := (isPullback_morphismRestrict f A.1).flip
   have hdimO : topologicalKrullDimAt (fO.fiber (fO xO)) (fO.asFiber xO) = n :=
     (topologicalKrullDimAt_fiber_eq_of_isPullback hpullO xO).trans hn
   obtain ⟨Y₀, h₀, U₀, π₀, hsmooth₀, hU₀, hfinite₀, huniq₀, hcomm₀, ⟨hy₀, hpt₀⟩, hfp₀⟩ :=
@@ -127,27 +127,27 @@ theorem exists_finite_over_smooth_geometricallyIntegral_of_statement057J
   obtain ⟨-, ⟨O', hO', rfl⟩, hyB, -⟩ :=
     Y₀.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ y₀) isOpen_univ
   set B : Y₀.affineOpens := ⟨O', hO'⟩
-  set b : B.val.toScheme := ⟨y₀, hyB⟩
-  set h : B.val.toScheme ⟶ A.val.toScheme := B.val.ι ≫ h₀ with hhdef
+  set b : B.1.toScheme := ⟨y₀, hyB⟩
+  set h : B.1.toScheme ⟶ A.1.toScheme := B.1.ι ≫ h₀ with hhdef
   have hb : h b = a := hy₀
-  set UO : U₀.scheme.Opens := π₀ ⁻¹ᵁ B.val
-  set u : UO.toScheme := ⟨U₀.point, show π₀ U₀.point ∈ B.val from hyB⟩
+  set UO : U₀.scheme.Opens := π₀ ⁻¹ᵁ B.1
+  set u : UO.toScheme := ⟨U₀.point, show π₀ U₀.point ∈ B.1 from hyB⟩
   set U₁ : EtaleNeighborhood XO.toScheme xO :=
     { scheme := UO.toScheme
       point := u
       toBase := UO.ι ≫ U₀.toBase
       map_point := U₀.map_point }
-  set π₁ : U₁.scheme ⟶ B.val.toScheme := π₀.resLE B.val UO le_rfl with hπ₁def
+  set π₁ : U₁.scheme ⟶ B.1.toScheme := π₀.resLE B.1 UO le_rfl with hπ₁def
   have hU₁ : U₁.IsElementary := by
     rw [EtaleNeighborhood.isElementary_iff]
     exact isIso_residueFieldMap_comp UO.ι U₀.toBase u inferInstance (U₀.isElementary_iff.mp hU₀)
   have hsm : SmoothOfRelativeDimension n h := by
     have : SmoothOfRelativeDimension n h₀ := hsmooth₀
     simpa [hhdef] using
-      (inferInstance : SmoothOfRelativeDimension (0 + n) (B.val.ι ≫ h₀))
+      (inferInstance : SmoothOfRelativeDimension (0 + n) (B.1.ι ≫ h₀))
   have : Smooth h := SmoothOfRelativeDimension.smooth n h
-  have : IsAffine B.val.toScheme := B.property
-  have : IsAffine A.val.toScheme := A.property
+  have : IsAffine B.1.toScheme := B.2
+  have : IsAffine A.1.toScheme := A.2
   have : IsAffineHom h := isAffineHom_of_isAffine h
   have hfinite₁ : IsFinite π₁ := by
     have : IsFinite π₀ := hfinite₀
@@ -156,15 +156,15 @@ theorem exists_finite_over_smooth_geometricallyIntegral_of_statement057J
   have hfp : FinitePresentation h := ⟨inferInstance, inferInstance, inferInstance⟩
   have hnormal : Scheme.Hom.IsNormal h := h.isNormal_of_smooth
   -- The fibre of `h` over `a`, and the connected component of the chosen point in it.
-  set qa : Spec (A.val.toScheme.residueField a) := default
+  set qa : Spec (A.1.toScheme.residueField a) := default
   set p : h.fiber a := hb ▸ h.asFiber b
   have hpf : h.fiberι a p = b := Scheme.Hom.fiberι_cast_asFiber h b hb
   have hfibSmooth : Smooth (h.fiberToSpecResidueField a) :=
-    inferInstanceAs (Smooth (pullback.snd h (A.val.toScheme.fromSpecResidueField a)))
+    inferInstanceAs (Smooth (pullback.snd h (A.1.toScheme.fromSpecResidueField a)))
   have hfibLFT : LocallyOfFiniteType (h.fiberToSpecResidueField a) :=
-    inferInstanceAs (LocallyOfFiniteType (pullback.snd h (A.val.toScheme.fromSpecResidueField a)))
+    inferInstanceAs (LocallyOfFiniteType (pullback.snd h (A.1.toScheme.fromSpecResidueField a)))
   have hfibQC : QuasiCompact (h.fiberToSpecResidueField a) :=
-    inferInstanceAs (QuasiCompact (pullback.snd h (A.val.toScheme.fromSpecResidueField a)))
+    inferInstanceAs (QuasiCompact (pullback.snd h (A.1.toScheme.fromSpecResidueField a)))
   have : IsLocallyNoetherian (h.fiber a : Scheme.{u}) :=
     LocallyOfFiniteType.isLocallyNoetherian (h.fiberToSpecResidueField a)
   have : CompactSpace (h.fiber a : Scheme.{u}) :=
@@ -180,27 +180,27 @@ theorem exists_finite_over_smooth_geometricallyIntegral_of_statement057J
   have hconn : GeometricallyConnected (T.ι ≫ h.fiberToSpecResidueField a) := by
     have : ConnectedSpace T.toScheme :=
       isConnected_iff_connectedSpace.mp isConnected_connectedComponent
-    let k : Type u := A.val.toScheme.residueField a
+    let k : Type u := A.1.toScheme.residueField a
     let K₀ : Type u := Y₀.residueField y₀
     let KT : Type u := T.toScheme.residueField pT
     set φold : CommRingCat.of k ⟶ CommRingCat.of K₀ :=
-      (A.val.toScheme.residueFieldCongr hy₀).inv ≫ h₀.residueFieldMap y₀ with hφold
+      (A.1.toScheme.residueFieldCongr hy₀).inv ≫ h₀.residueFieldMap y₀ with hφold
     let : Algebra k K₀ := φold.hom.toAlgebra
     have hPTold : PurelyTranscendental k K₀ := hpt₀
-    set m : T.toScheme ⟶ Y₀ := T.ι ≫ h.fiberι a ≫ B.val.ι with hm
+    set m : T.toScheme ⟶ Y₀ := T.ι ≫ h.fiberι a ≫ B.1.ι with hm
     have hmpt : m pT = y₀ := by
-      change B.val.ι (h.fiberι a (T.ι pT)) = y₀
+      show B.1.ι (h.fiberι a (T.ι pT)) = y₀
       rw [hTp, hpf]
       rfl
     have : IsPreimmersion m := by
       rw [hm]
-      exact IsPreimmersion.comp T.ι (h.fiberι a ≫ B.val.ι)
+      exact IsPreimmersion.comp T.ι (h.fiberι a ≫ B.1.ι)
     have hmres : IsIso (m.residueFieldMap pT) := isIso_residueFieldMap_of_isPreimmersion m pT
     set eTopIso : CommRingCat.of K₀ ≅ CommRingCat.of KT :=
       (Y₀.residueFieldCongr hmpt).symm ≪≫ asIso (m.residueFieldMap pT) with heTopIso
     set gT := T.ι ≫ h.fiberToSpecResidueField a with hgT
     set q := gT pT
-    have hqa : A.val.toScheme.fromSpecResidueField a q = a := by
+    have hqa : A.1.toScheme.fromSpecResidueField a q = a := by
       rw [show q = qa from Subsingleton.elim _ _]
       exact Scheme.fromSpecResidueField_apply a qa
     have : q.asIdeal.IsPrime := q.isPrime
@@ -208,26 +208,26 @@ theorem exists_finite_over_smooth_geometricallyIntegral_of_statement057J
       CommRingCat.ofHom (algebraMap k q.asIdeal.ResidueField) ≫
         (Scheme.Spec.residueFieldIso (.of k) q).inv ≫ gT.residueFieldMap pT with hφnew
     have hfield : φnew = φold ≫ eTopIso.hom := by
-      have hbase := algebraMap_residueField_comp_specResidueFieldIso_inv A.val.toScheme a q hqa
-      have hcomm : m ≫ h₀ = gT ≫ A.val.toScheme.fromSpecResidueField a := by
-        calc m ≫ h₀ = T.ι ≫ h.fiberι a ≫ (B.val.ι ≫ h₀) := by
+      have hbase := algebraMap_residueField_comp_specResidueFieldIso_inv A.1.toScheme a q hqa
+      have hcomm : m ≫ h₀ = gT ≫ A.1.toScheme.fromSpecResidueField a := by
+        calc m ≫ h₀ = T.ι ≫ h.fiberι a ≫ (B.1.ι ≫ h₀) := by
               rw [hm]
               simp only [Category.assoc]
           _ = T.ι ≫ h.fiberToSpecResidueField a ≫
-              A.val.toScheme.fromSpecResidueField a := by rw [← hhdef, h.fiber_fac a]
-          _ = gT ≫ A.val.toScheme.fromSpecResidueField a := by
+              A.1.toScheme.fromSpecResidueField a := by rw [← hhdef, h.fiber_fac a]
+          _ = gT ≫ A.1.toScheme.fromSpecResidueField a := by
               rw [hgT]
               simp only [Category.assoc]
       calc
-        φnew = (A.val.toScheme.residueFieldCongr hqa).inv ≫
-            (A.val.toScheme.fromSpecResidueField a).residueFieldMap q ≫
+        φnew = (A.1.toScheme.residueFieldCongr hqa).inv ≫
+            (A.1.toScheme.fromSpecResidueField a).residueFieldMap q ≫
               gT.residueFieldMap pT := by
           simpa only [hφnew, Category.assoc] using
             congrArg (fun j ↦ j ≫ gT.residueFieldMap pT) hbase
         _ = φold ≫ eTopIso.hom := by
           simpa only [hφold, heTopIso, Iso.trans_hom, Iso.symm_hom, asIso_hom,
             Category.assoc] using (residueFieldMap_square_of_eq h₀ gT m
-              (A.val.toScheme.fromSpecResidueField a) hcomm pT y₀ a hmpt hqa hy₀).symm
+              (A.1.toScheme.fromSpecResidueField a) hcomm pT y₀ a hmpt hqa hy₀).symm
     let : Algebra k KT := φnew.hom.toAlgebra
     set eTop : K₀ ≃+* KT := eTopIso.commRingCatIsoToRingEquiv
     have he : ∀ c : k, algebraMap k KT c = eTop (algebraMap k K₀ c) := fun c ↦
@@ -253,7 +253,7 @@ theorem exists_finite_over_smooth_geometricallyIntegral_of_statement057J
     change (pullback.snd h V₀.toBase).fiberι V₀.point wf ∈ W at hmem
     rwa [hwf] at hmem
   set w : W.toScheme := ⟨wq, hwW⟩
-  set wY : W.toScheme ⟶ B.val.toScheme := W.ι ≫ pullback.fst h V₀.toBase with hwYdef
+  set wY : W.toScheme ⟶ B.1.toScheme := W.ι ≫ pullback.fst h V₀.toBase with hwYdef
   set h' : W.toScheme ⟶ V₀.scheme := W.ι ≫ pullback.snd h V₀.toBase with hh'def
   have hwY' : wY w = b := hwY
   have hwV' : h' w = V₀.point := hwV
@@ -262,12 +262,12 @@ theorem exists_finite_over_smooth_geometricallyIntegral_of_statement057J
   have : Etale wY := by
     rw [hwYdef]
     infer_instance
-  have hιπ₁ (t : U₁.scheme) : B.val.ι (π₁ t) = π₀ t.val := by
+  have hιπ₁ (t : U₁.scheme) : B.1.ι (π₁ t) = π₀ t.val := by
     rw [← Scheme.Hom.comp_apply, hπ₁def, Scheme.Hom.resLE_comp_ι]
     rfl
-  have hπ₁ : π₁ u = b := B.val.ι.isEmbedding.injective ((hιπ₁ u).trans rfl)
+  have hπ₁ : π₁ u = b := B.1.ι.isEmbedding.injective ((hιπ₁ u).trans rfl)
   have hcomm₁ : U₁.toBase ≫ fO = π₁ ≫ h := by
-    change (UO.ι ≫ U₀.toBase) ≫ fO = π₀.resLE B.val UO le_rfl ≫ B.val.ι ≫ h₀
+    show (UO.ι ≫ U₀.toBase) ≫ fO = π₀.resLE B.1 UO le_rfl ≫ B.1.ι ≫ h₀
     rw [Scheme.Hom.resLE_comp_ι_assoc, Category.assoc, hcomm₀]
   have huniq₁ (z : U₁.scheme) (hz : π₁ z = b) : z = u := by
     refine Subtype.ext ?_
@@ -285,17 +285,17 @@ theorem exists_finite_over_smooth_geometricallyIntegral_of_statement057J
       point := z
       toBase := pU ≫ U₁.toBase ≫ XO.ι
       map_point := by
-        change XO.ι (U₁.toBase (pU z)) = x
+        show XO.ι (U₁.toBase (pU z)) = x
         rw [hzU]
         exact congrArg XO.ι U₁.map_point }
   set V : EtaleNeighborhood S (f x) :=
     { scheme := V₀.scheme
       point := V₀.point
-      toBase := V₀.toBase ≫ A.val.ι
+      toBase := V₀.toBase ≫ A.1.ι
       map_point := by
-        change A.val.ι (V₀.toBase V₀.point) = f x
+        show A.1.ι (V₀.toBase V₀.point) = f x
         rw [V₀.map_point]
-        change (fO ≫ A.val.ι) xO = f x
+        show (fO ≫ A.1.ι) xO = f x
         rw [← hpullO.w]
         rfl }
   have hVres : IsIso (V₀.toBase.residueFieldMap V₀.point) := V₀.isElementary_iff.mp hV₀
@@ -316,20 +316,20 @@ theorem exists_finite_over_smooth_geometricallyIntegral_of_statement057J
         hUres) (isIso_residueFieldMap_of_isPreimmersion XO.ι _))
   have hV : V.IsElementary := by
     rw [EtaleNeighborhood.isElementary_iff]
-    exact isIso_residueFieldMap_comp V₀.toBase A.val.ι _ hVres
-      (isIso_residueFieldMap_of_isPreimmersion A.val.ι _)
+    exact isIso_residueFieldMap_comp V₀.toBase A.1.ι _ hVres
+      (isIso_residueFieldMap_of_isPreimmersion A.1.ι _)
   have hcom : U.toBase ≫ f = π' ≫ h' ≫ V.toBase := by
-    change (pU ≫ U₁.toBase ≫ XO.ι) ≫ f = π' ≫ h' ≫ V₀.toBase ≫ A.val.ι
+    show (pU ≫ U₁.toBase ≫ XO.ι) ≫ f = π' ≫ h' ≫ V₀.toBase ≫ A.1.ι
     calc
-      (pU ≫ U₁.toBase ≫ XO.ι) ≫ f = pU ≫ U₁.toBase ≫ fO ≫ A.val.ι := by
+      (pU ≫ U₁.toBase ≫ XO.ι) ≫ f = pU ≫ U₁.toBase ≫ fO ≫ A.1.ι := by
         simp only [Category.assoc, ← hpullO.w]
-      _ = pU ≫ π₁ ≫ h ≫ A.val.ι := by
+      _ = pU ≫ π₁ ≫ h ≫ A.1.ι := by
         rw [← Category.assoc U₁.toBase, hcomm₁]
         simp
-      _ = π' ≫ wY ≫ h ≫ A.val.ι := by
+      _ = π' ≫ wY ≫ h ≫ A.1.ι := by
         rw [← Category.assoc pU π₁, hpU, hπ', pullback.condition]
         simp only [Category.assoc]
-      _ = π' ≫ h' ≫ V₀.toBase ≫ A.val.ι := by
+      _ = π' ≫ h' ≫ V₀.toBase ≫ A.1.ι := by
         rw [← Category.assoc wY h, hwComm]
         simp
   have hsm' : SmoothOfRelativeDimension n h' := by
@@ -361,23 +361,23 @@ theorem exists_finite_over_smooth_geometricallyIntegral_of_statement057J
     refine ⟨heq, ?_⟩
     let : Algebra (V₀.scheme.residueField V₀.point) (W.toScheme.residueField (π' z)) :=
       ((V₀.scheme.residueFieldCongr heq).inv ≫ h'.residueFieldMap (π' z)).hom.toAlgebra
-    change PurelyTranscendental (V₀.scheme.residueField V₀.point)
+    show PurelyTranscendental (V₀.scheme.residueField V₀.point)
       (W.toScheme.residueField (π' z))
-    set tY := wY ≫ B.val.ι with htY
+    set tY := wY ≫ B.1.ι with htY
     have hty : tY (π' z) = y₀ := by
-      change B.val.ι (wY (π' z)) = y₀
+      show B.1.ι (wY (π' z)) = y₀
       rw [hzW, hwY']
       rfl
     have htComm : tY ≫ h₀ = h' ≫ V₀.toBase := by
       rw [htY, Category.assoc]
       exact hwComm
     have htres : IsIso (tY.residueFieldMap (π' z)) :=
-      isIso_residueFieldMap_comp wY B.val.ι _ ((wY.isIso_residueFieldMap_congr hzW).mpr hwres)
-        (isIso_residueFieldMap_of_isPreimmersion B.val.ι _)
+      isIso_residueFieldMap_comp wY B.1.ι _ ((wY.isIso_residueFieldMap_congr hzW).mpr hwres)
+        (isIso_residueFieldMap_of_isPreimmersion B.1.ι _)
     have : IsIso V₀.residueFieldMap := hV₀
-    let : Algebra (A.val.toScheme.residueField a) (Y₀.residueField y₀) :=
-      ((A.val.toScheme.residueFieldCongr hy₀).inv ≫ h₀.residueFieldMap y₀).hom.toAlgebra
-    let : PurelyTranscendental (A.val.toScheme.residueField a) (Y₀.residueField y₀) := hpt₀
+    let : Algebra (A.1.toScheme.residueField a) (Y₀.residueField y₀) :=
+      ((A.1.toScheme.residueFieldCongr hy₀).inv ≫ h₀.residueFieldMap y₀).hom.toAlgebra
+    let : PurelyTranscendental (A.1.toScheme.residueField a) (Y₀.residueField y₀) := hpt₀
     refine PurelyTranscendental.of_ringEquiv_square
       (asIso V₀.residueFieldMap).commRingCatIsoToRingEquiv
       (((Y₀.residueFieldCongr hty).symm ≪≫

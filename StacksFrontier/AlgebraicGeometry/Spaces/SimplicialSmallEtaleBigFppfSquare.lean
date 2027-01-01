@@ -48,12 +48,12 @@ def bigFppfSquareApp (V : SimplicialSpacesEtaleSite T.schemeSite S T.scheme_mem
     (SimplicialOver.augmentationFunctor U a).obj
         ((toBigFppfTotal U).obj ((pullbackFunctor a).obj V)) ⟶
       (SpacesEtale.inclusion T.schemeSite S T.scheme_mem X).obj ((constForget X).obj V) :=
-  Over.homMk (pullback.fst V.obj.obj.hom (a.app (op V.degree))) pullback.condition
+  Over.homMk (pullback.fst V.obj.1.hom (a.app (op V.degree))) pullback.condition
 
 /-- The underlying morphism of `bigFppfSquareApp a V` is the first projection `V ×_X U_n ⟶ V`. -/
 theorem bigFppfSquareApp_left (V : SimplicialSpacesEtaleSite T.schemeSite S T.scheme_mem
       ((SimplicialObject.const T.Spaces).obj X)) :
-    (bigFppfSquareApp a V).left = pullback.fst V.obj.obj.hom (a.app (op V.degree)) := rfl
+    (bigFppfSquareApp a V).left = pullback.fst V.obj.1.hom (a.app (op V.degree)) := rfl
 
 /-- The first projections `V ×_X U_n ⟶ V` form a natural transformation. -/
 def bigFppfSquare :
@@ -62,7 +62,7 @@ def bigFppfSquare :
   app := bigFppfSquareApp a
   naturality {_V V'} g := Over.OverMorphism.ext
     (((Over.comp_left _ _ _ _ _).trans
-      (congrArg (· ≫ pullback.fst V'.obj.obj.hom (a.app (op V'.degree)))
+      (congrArg (· ≫ pullback.fst V'.obj.1.hom (a.app (op V'.degree)))
       (SimplicialOver.augmentationFunctor_map_left_overSimplicialObjectAugmentationFunctorLeft a
         ((toBigFppfTotal U).map ((pullbackFunctor a).map g))))).trans
       ((pullback.lift_fst _ _ _).trans (Over.comp_left _ _ _ _ _).symm))
@@ -85,7 +85,7 @@ variable {a} {X₂ : Grothendieck (SimplicialOver.slices U)}
 
 /-- The factorization `W/U_m ⟶ V ×_X U_m / U_m` of an arrow `g : W/X ⟶ V/X`, in degree `m`. -/
 def canonicalHom :
-    fiberOver U X₂ ⟶ ((pullbackFunctor a).obj ⟨X₂.base.unop, X₃⟩).obj.obj :=
+    fiberOver U X₂ ⟶ ((pullbackFunctor a).obj ⟨X₂.base.unop, X₃⟩).obj.1 :=
   Over.homMk (pullback.lift g.left (fiberOver U X₂).hom (Over.w g)) (pullback.lift_snd _ _ _)
 
 /-- The factorization of `g` through `V/X` placed in the degree of `W`. -/
@@ -99,7 +99,7 @@ theorem canonicalLift_fiber_left :
     (Grothendieck.Hom.fiber (canonicalLift g)).left =
       pullback.lift g.left (fiberOver U X₂).hom (Over.w g) :=
   SimplicialOver.overMap_ι_map_fiber_left_simplicialSmallEtaleBigFppf U (op X₂.base.unop)
-    (X := fiberOver U X₂) (Y := ((pullbackFunctor a).obj ⟨X₂.base.unop, X₃⟩).obj.obj)
+    (X := fiberOver U X₂) (Y := ((pullbackFunctor a).obj ⟨X₂.base.unop, X₃⟩).obj.1)
     (canonicalHom g)
 
 /-- The image of `canonicalLift g` composed with the first projection `V ×_X U_m ⟶ V` is `g`. -/
@@ -108,8 +108,8 @@ theorem canonicalLift_comm :
       (bigFppfTwoSquare a).app ⟨X₂.base.unop, X₃⟩ ≫
         (SpacesEtale.inclusion T.schemeSite S T.scheme_mem X).map (𝟙 X₃) = g := by
   refine Over.OverMorphism.ext ?_
-  change ((SimplicialOver.augmentationFunctor U a).map (canonicalLift g)).left ≫
-    pullback.fst X₃.obj.hom (a.app (op X₂.base.unop)) ≫ 𝟙 _ = g.left
+  show ((SimplicialOver.augmentationFunctor U a).map (canonicalLift g)).left ≫
+    pullback.fst X₃.1.hom (a.app (op X₂.base.unop)) ≫ 𝟙 _ = g.left
   exact (whisker_eq _ (Category.comp_id _)).trans
     ((eq_whisker
       ((SimplicialOver.augmentationFunctor_map_left_overSimplicialObjectAugmentationFunctorLeft a
@@ -130,20 +130,20 @@ private theorem comp_map_eq_of_pullback_eq {V W : SimplicialSpacesEtaleSite T.sc
     (p : A ⟶ (pullbackFunctor a ⋙ toBigFppfTotal U).obj V)
     (q : A ⟶ (pullbackFunctor a ⋙ toBigFppfTotal U).obj W)
     (hb : Grothendieck.Hom.base p ≫ m.base.op = Grothendieck.Hom.base q)
-    (hfst : (Grothendieck.Hom.fiber p).left ≫ pullback.fst V.obj.obj.hom (a.app (op V.degree)) ≫
-      m.hom = (Grothendieck.Hom.fiber q).left ≫ pullback.fst W.obj.obj.hom (a.app (op W.degree)))
-    (hsnd : (Grothendieck.Hom.fiber p).left ≫ pullback.snd V.obj.obj.hom (a.app (op V.degree)) ≫
+    (hfst : (Grothendieck.Hom.fiber p).left ≫ pullback.fst V.obj.1.hom (a.app (op V.degree)) ≫
+      m.hom = (Grothendieck.Hom.fiber q).left ≫ pullback.fst W.obj.1.hom (a.app (op W.degree)))
+    (hsnd : (Grothendieck.Hom.fiber p).left ≫ pullback.snd V.obj.1.hom (a.app (op V.degree)) ≫
       U.map m.base.op = (Grothendieck.Hom.fiber q).left ≫
-        pullback.snd W.obj.obj.hom (a.app (op W.degree))) :
+        pullback.snd W.obj.1.hom (a.app (op W.degree))) :
     p ≫ (pullbackFunctor a ⋙ toBigFppfTotal U).map m = q := by
   refine SimplicialOver.overMapHom_ext_simplicialSmallEtaleBigFppf U hb ?_
   refine (SimplicialOver.overMap_comp_fiber_left_simplicialSmallEtaleBigFppf U p
     ((pullbackFunctor a ⋙ toBigFppfTotal U).map m)).trans ?_
   change _ ≫ ((pullbackFunctor a).map m).hom = _
-  have pf : ((pullbackFunctor a).map m).hom ≫ pullback.fst W.obj.obj.hom (a.app (op W.degree)) =
-      pullback.fst V.obj.obj.hom (a.app (op V.degree)) ≫ m.hom := pullback.lift_fst _ _ _
-  have ps : ((pullbackFunctor a).map m).hom ≫ pullback.snd W.obj.obj.hom (a.app (op W.degree)) =
-      pullback.snd V.obj.obj.hom (a.app (op V.degree)) ≫ U.map m.base.op := pullback.lift_snd _ _ _
+  have pf : ((pullbackFunctor a).map m).hom ≫ pullback.fst W.obj.1.hom (a.app (op W.degree)) =
+      pullback.fst V.obj.1.hom (a.app (op V.degree)) ≫ m.hom := pullback.lift_fst _ _ _
+  have ps : ((pullbackFunctor a).map m).hom ≫ pullback.snd W.obj.1.hom (a.app (op W.degree)) =
+      pullback.snd V.obj.1.hom (a.app (op V.degree)) ≫ U.map m.base.op := pullback.lift_snd _ _ _
   apply pullback.hom_ext
   · exact (Category.assoc _ _ _).trans ((whisker_eq _ pf).trans hfst)
   · exact (Category.assoc _ _ _).trans ((whisker_eq _ ps).trans hsnd)
@@ -157,37 +157,37 @@ theorem zigzag_canonicalObj (j : (bigFppfTwoSquare a).StructuredArrowRightwards 
   have hU : U.map (Grothendieck.Hom.base b₁) ≫ a.app (op X₁.degree) = a.app (op m) :=
     SimplicialOver.augmentationApp_naturality U a (Grothendieck.Hom.base b₁)
   have hb₁ : (Grothendieck.Hom.fiber b₁).left ≫
-      pullback.snd X₁.obj.obj.hom (a.app (op X₁.degree)) =
+      pullback.snd X₁.obj.1.hom (a.app (op X₁.degree)) =
         (fiberOver U X₂).hom ≫ U.map (Grothendieck.Hom.base b₁) :=
     Over.w (Grothendieck.Hom.fiber b₁)
   have hc : ((Grothendieck.Hom.fiber b₁).left ≫
-      pullback.fst X₁.obj.obj.hom (a.app (op X₁.degree))) ≫ b.hom.left = g.left := by
+      pullback.fst X₁.obj.1.hom (a.app (op X₁.degree))) ≫ b.hom.left = g.left := by
     have h0 : ((SimplicialOver.augmentationFunctor U a).map b₁).left ≫
-        pullback.fst X₁.obj.obj.hom (a.app (op X₁.degree)) ≫ b.hom.left = g.left :=
+        pullback.fst X₁.obj.1.hom (a.app (op X₁.degree)) ≫ b.hom.left = g.left :=
       congrArg Over.Hom.left comm
     exact (Category.assoc _ _ _).trans
       ((eq_whisker
         (SimplicialOver.augmentationFunctor_map_left_overSimplicialObjectAugmentationFunctorLeft a
           b₁).symm _).trans h0)
   have hw : ((Grothendieck.Hom.fiber b₁).left ≫
-      pullback.fst X₁.obj.obj.hom (a.app (op X₁.degree))) ≫ X₁.obj.obj.hom =
+      pullback.fst X₁.obj.1.hom (a.app (op X₁.degree))) ≫ X₁.obj.1.hom =
         (fiberOver U X₂).hom ≫ a.app (op m) :=
     (Category.assoc _ _ _).trans ((whisker_eq _ pullback.condition).trans
       ((Category.assoc _ _ _).symm.trans ((eq_whisker hb₁ _).trans
         ((Category.assoc _ _ _).trans (whisker_eq _ hU)))))
   let X₁' : SimplicialSpacesEtaleSite T.schemeSite S T.scheme_mem
       ((SimplicialObject.const T.Spaces).obj X) := ⟨m, X₁.obj⟩
-  let c' : fiberOver U X₂ ⟶ ((pullbackFunctor a).obj X₁').obj.obj :=
+  let c' : fiberOver U X₂ ⟶ ((pullbackFunctor a).obj X₁').obj.1 :=
     Over.homMk (pullback.lift _ _ hw) (pullback.lift_snd _ _ _)
   let b₁' : X₂ ⟶ (pullbackFunctor a ⋙ toBigFppfTotal U).obj X₁' := (slicesι U m).map c'
   have hb₁' : (Grothendieck.Hom.fiber b₁').left = pullback.lift _ _ hw :=
     SimplicialOver.overMap_ι_map_fiber_left_simplicialSmallEtaleBigFppf U (op m)
-      (X := fiberOver U X₂) (Y := ((pullbackFunctor a).obj X₁').obj.obj) c'
+      (X := fiberOver U X₂) (Y := ((pullbackFunctor a).obj X₁').obj.1) c'
   have comm' : (SimplicialOver.augmentationFunctor U a).map b₁' ≫ (bigFppfTwoSquare a).app X₁' ≫
       (SpacesEtale.inclusion T.schemeSite S T.scheme_mem X).map b = g := by
     refine Over.OverMorphism.ext ?_
-    change ((SimplicialOver.augmentationFunctor U a).map b₁').left ≫
-      pullback.fst X₁.obj.obj.hom (a.app (op m)) ≫ b.hom.left = g.left
+    show ((SimplicialOver.augmentationFunctor U a).map b₁').left ≫
+      pullback.fst X₁.obj.1.hom (a.app (op m)) ≫ b.hom.left = g.left
     exact (eq_whisker
       ((SimplicialOver.augmentationFunctor_map_left_overSimplicialObjectAugmentationFunctorLeft a
         b₁').trans hb₁') _).trans
@@ -202,10 +202,10 @@ theorem zigzag_canonicalObj (j : (bigFppfTwoSquare a).StructuredArrowRightwards 
     ObjectProperty.hom_ext _ (Over.OverMorphism.ext rfl)
   have hm₂ : (constForget X).map m₂ = b :=
     ObjectProperty.hom_ext _ (Over.OverMorphism.ext rfl)
-  have lf : pullback.lift _ _ hw ≫ pullback.fst X₁.obj.obj.hom (a.app (op m)) =
-      (Grothendieck.Hom.fiber b₁).left ≫ pullback.fst X₁.obj.obj.hom (a.app (op X₁.degree)) :=
+  have lf : pullback.lift _ _ hw ≫ pullback.fst X₁.obj.1.hom (a.app (op m)) =
+      (Grothendieck.Hom.fiber b₁).left ≫ pullback.fst X₁.obj.1.hom (a.app (op X₁.degree)) :=
     pullback.lift_fst _ _ _
-  have ls : pullback.lift _ _ hw ≫ pullback.snd X₁.obj.obj.hom (a.app (op m)) =
+  have ls : pullback.lift _ _ hw ≫ pullback.snd X₁.obj.1.hom (a.app (op m)) =
       (fiberOver U X₂).hom := pullback.lift_snd _ _ _
   have e₁ : b₁' ≫ (pullbackFunctor a ⋙ toBigFppfTotal U).map m₁ = b₁ :=
     comp_map_eq_of_pullback_eq m₁ b₁' b₁ (Category.id_comp _)
@@ -234,6 +234,7 @@ theorem zigzag_canonicalObj (j : (bigFppfTwoSquare a).StructuredArrowRightwards 
 end BigFppfSquare
 
 open BigFppfSquare in
+
 /-- **The square of sites of Stacks 0DH5 is Guitart exact**: the categories of factorizations of
 an arrow `W/X ⟶ V/X` through the square are connected. -/
 instance guitartExact_bigFppfTwoSquare : (bigFppfTwoSquare a).GuitartExact := by
@@ -241,7 +242,7 @@ instance guitartExact_bigFppfTwoSquare : (bigFppfTwoSquare a).GuitartExact := by
   intro X₂ X₃ g
   have : Nonempty ((bigFppfTwoSquare a).StructuredArrowRightwards g) := ⟨canonicalObj g⟩
   exact zigzag_isConnected fun j₁ j₂ ↦
-    (zigzag_canonicalObj j₁).trans (zigzag_symm.symm _ _ (zigzag_canonicalObj j₂))
+    (zigzag_canonicalObj j₁).trans (zigzag_symmetric.symm _ _ (zigzag_canonicalObj j₂))
 
 /-- Base change along the augmentation followed by `u` is continuous. -/
 instance pullbackFunctor_comp_toBigFppfTotal_isContinuous :

@@ -53,6 +53,9 @@ namespace Stacks.Cohomology.DerivedKunnethExt
 
 attribute [local instance] HasDerivedCategory.standard
 
+attribute [local implicit_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf
+
 /-! ### The derived tensor product of morphisms, and evaluation at a morphism -/
 
 section OneSpace

@@ -48,7 +48,7 @@ tensor order of Stacks 08MT.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedSite RingedToposHom)
+open AlgebraicGeometry (RingedTopos RingedToposHom)
 open Stacks.Sheaves.RingedToposModules.RingedToposHom (pullbackModules)
 
 universe v u w v' u' vS uS wS vS' uS' wS' e
@@ -172,8 +172,8 @@ theorem shortExact_cokernel_comp {𝒜 : Type*} [Category 𝒜] [Abelian 𝒜] {
 
 section QuotientLift
 
-variable {X : RingedSite.{u, v, w}} {X' : RingedSite.{u', v', w}}
-  {S : RingedSite.{uS, vS, wS}} {S' : RingedSite.{uS', vS', wS'}}
+variable {X : RingedTopos.{v, u, w}} {X' : RingedTopos.{v', u', w}}
+  {S : RingedTopos.{vS, uS, wS}} {S' : RingedTopos.{vS', uS', wS'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [X'.J.HasSheafCompose (forget RingCat.{w})]
   [S.J.HasSheafCompose (forget RingCat.{wS})] [S'.J.HasSheafCompose (forget RingCat.{wS'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -661,14 +661,14 @@ noncomputable def quotientLiftIdealAction :
   (KernelFork.IsLimit.lift' (idealProductShortComplex_shortExact hi F').fIsKernel
     ((idealTensorFunctor hi).map (quotientLiftPreimageι i F' K) ≫ (idealAction hi).app F')
     ((Category.assoc _ _ _).trans (((idealTensorFunctor hi).map _ ≫=
-      idealAction_comp_unit hi F').trans comp_zero))).val
+      idealAction_comp_unit hi F').trans comp_zero))).1
 
 omit [HasSheafify X.J AddCommGrpCat] in
 /-- The defining property of `Deformation.ToposThickening.quotientLiftIdealAction`. -/
 theorem quotientLiftIdealAction_comp_ι :
     quotientLiftIdealAction i hi F' K ≫ (idealProductSubmodule hi F').ι =
       (idealTensorFunctor hi).map (quotientLiftPreimageι i F' K) ≫ (idealAction hi).app F' :=
-  (KernelFork.IsLimit.lift' _ _ _).property
+  (KernelFork.IsLimit.lift' _ _ _).2
 
 omit [HasSheafify X.J AddCommGrpCat] in
 /-- The action of `I` on `π⁻¹(𝒦)` is its corestriction followed by `I·ℱ' ⊂ π⁻¹(𝒦)`. -/
@@ -911,9 +911,9 @@ noncomputable def quotientLiftCanonicalMap_isColimit :
     comp_comp_eq_zero_of_comm
       (baseIdealTensorToIdealTensor_kernel i t f f' hi ht comm F' K) (Category.assoc _ _ _).symm h2
   refine ⟨(CokernelCofork.IsColimit.desc' hc (reductionKernelMap i t f f' hi ht comm F' ≫ k)
-    h3).val, ?_⟩
+    h3).1, ?_⟩
   have hd := (CokernelCofork.IsColimit.desc' hc (reductionKernelMap i t f f' hi ht comm F' ≫ k)
-    h3).property
+    h3).2
   exact (Category.assoc _ _ _).trans ((inv (reductionKernelMap i t f f' hi ht comm F') ≫= hd).trans
     (IsIso.inv_hom_id_assoc _ _))
 
@@ -1032,8 +1032,8 @@ noncomputable def quotientLiftCanonicalMap_isColimit_kernelTensor :
   have hk' : i.pushforwardModules.map ((baseIdealTensor t f ht).map K.arrow) ≫
       (reductionKernelIso i t f f' hi ht comm F' hstrict hflat).hom ≫ k = 0 :=
     (Category.assoc _ _ _).symm.trans hk
-  refine ⟨(CokernelCofork.IsColimit.desc' hc _ hk').val, ?_⟩
-  have hd := (CokernelCofork.IsColimit.desc' hc _ hk').property
+  refine ⟨(CokernelCofork.IsColimit.desc' hc _ hk').1, ?_⟩
+  have hd := (CokernelCofork.IsColimit.desc' hc _ hk').2
   exact (Category.assoc _ _ _).trans
     (((reductionKernelIso i t f f' hi ht comm F' hstrict hflat).inv ≫= hd).trans
       (Iso.inv_hom_id_assoc _ _))

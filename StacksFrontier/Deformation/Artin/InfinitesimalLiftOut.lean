@@ -100,47 +100,47 @@ public structure LiftOutFunctor (p : X ⥤ C) (q : Y ⥤ C) (F : X ⥤ Y)
   /-- The comparison arrow from the target of the induced lift to the image under `F` of the
   target of the given lift. -/
   comparison (t : LiftOut p a x hx) :
-    (toFunctor.obj t).val.right ⟶ F.obj t.val.right
+    (toFunctor.obj t).1.right ⟶ F.obj t.1.right
   /-- Each comparison arrow is strongly cartesian over `c`. -/
   isCartesian (t : LiftOut p a x hx) :
     q.IsStronglyCartesian c (comparison t)
   /-- The square formed by a lift, its image, the comparison arrow and `φ` commutes. -/
   comm (t : LiftOut p a x hx) :
-    (toFunctor.obj t).val.hom ≫ comparison t = φ ≫ F.map t.val.hom
+    (toFunctor.obj t).1.hom ≫ comparison t = φ ≫ F.map t.1.hom
   /-- The comparison arrows are natural in morphisms of lifts. -/
   natural {s t : LiftOut p a x hx} (m : s ⟶ t) :
-    (toFunctor.map m).val.right ≫ comparison t =
-      comparison s ≫ F.map m.val.right
+    (toFunctor.map m).1.right ≫ comparison t =
+      comparison s ≫ F.map m.1.right
 
 /-- The target of a lift of `x` along `a : U ⟶ U'` lies over `U'`. -/
 public lemma liftOut_base_obj (p : X ⥤ C) {U U' : C} (a : U ⟶ U')
     (x : X) (hx : p.obj x = U) (t : LiftOut p a x hx) :
-    p.obj t.val.right = U' :=
+    p.obj t.1.right = U' :=
   liftAlong_base_obj p x _ t
 
 /-- The structure arrow of a lift of `x` along `a` lies over `a`. -/
 public lemma liftOut_isHomLift (p : X ⥤ C) {U U' : C} (a : U ⟶ U')
     (x : X) (hx : p.obj x = U) (t : LiftOut p a x hx) :
-    p.IsHomLift a t.val.hom := by
+    p.IsHomLift a t.1.hom := by
   subst hx
   simpa using liftAlong_isHomLift p x _ t
 
 /-- A morphism of lifts along `a` lies over the identity of the target of `a`. -/
 public lemma liftOut_morphism_isHomLift (p : X ⥤ C) {U U' : C} (a : U ⟶ U')
     (x : X) (hx : p.obj x = U) {s t : LiftOut p a x hx} (m : s ⟶ t) :
-    p.IsHomLift (𝟙 U') m.val.right :=
+    p.IsHomLift (𝟙 U') m.1.right :=
   liftAlong_morphism_isHomLift p x _ m
 
 /-- The arrow underlying a composite of morphisms of lifts. -/
 @[simp]
 public lemma liftOut_comp_right (p : X ⥤ C) {U U' : C} (a : U ⟶ U')
     (x : X) (hx : p.obj x = U) {s t u : LiftOut p a x hx} (m : s ⟶ t) (n : t ⟶ u) :
-    (m ≫ n).val.right = m.val.right ≫ n.val.right := rfl
+    (m ≫ n).1.right = m.1.right ≫ n.1.right := rfl
 
 /-- Morphisms of lifts are determined by the arrow between the targets. -/
 public lemma liftOut_hom_ext (p : X ⥤ C) {U U' : C} (a : U ⟶ U')
     (x : X) (hx : p.obj x = U) {s t : LiftOut p a x hx} {m n : s ⟶ t}
-    (h : m.val.right = n.val.right) : m = n :=
+    (h : m.1.right = n.1.right) : m = n :=
   Subtype.ext (Under.UnderMorphism.ext h)
 
 /-- An arrow out of `x` lying over `a` is a lift of `x` along `a`. -/
@@ -153,22 +153,22 @@ public def liftOutMk (p : X ⥤ C) {U U' : C} (a : U ⟶ U')
 @[simp]
 public lemma liftOutMk_right (p : X ⥤ C) {U U' : C} (a : U ⟶ U')
     (x : X) (hx : p.obj x = U) {z : X} (hz : p.obj z = U') (g : x ⟶ z)
-    (hg : p.IsHomLift a g) : (liftOutMk p a x hx hz g hg).val.right = z := rfl
+    (hg : p.IsHomLift a g) : (liftOutMk p a x hx hz g hg).1.right = z := rfl
 
 /-- The structure arrow of the lift attached to an arrow out of `x` is that arrow. -/
 @[simp]
 public lemma liftOutMk_hom (p : X ⥤ C) {U U' : C} (a : U ⟶ U')
     (x : X) (hx : p.obj x = U) {z : X} (hz : p.obj z = U') (g : x ⟶ z)
-    (hg : p.IsHomLift a g) : (liftOutMk p a x hx hz g hg).val.hom = g := rfl
+    (hg : p.IsHomLift a g) : (liftOutMk p a x hx hz g hg).1.hom = g := rfl
 
 /-- A commuting triangle over the identity of `U'` is a morphism of lifts. -/
 public def liftOutHomMk (p : X ⥤ C) {U U' : C} (a : U ⟶ U')
     (x : X) (hx : p.obj x = U) {s t : LiftOut p a x hx}
-    (f : s.val.right ⟶ t.val.right) (hf : p.IsHomLift (𝟙 U') f)
-    (h : s.val.hom ≫ f = t.val.hom) : s ⟶ t := by
+    (f : s.1.right ⟶ t.1.right) (hf : p.IsHomLift (𝟙 U') f)
+    (h : s.1.hom ≫ f = t.1.hom) : s ⟶ t := by
   refine ⟨Under.homMk f h, ?_⟩
   apply IsHomLift.of_fac' (Under.post (X := x) p) (𝟙 (Under.mk (eqToHom hx ≫ a)))
-    (Under.homMk f h) s.property t.property
+    (Under.homMk f h) s.2 t.2
   apply Under.UnderMorphism.ext
   change p.map f = _
   have := hf
@@ -181,15 +181,15 @@ public def liftOutHomMk (p : X ⥤ C) {U U' : C} (a : U ⟶ U')
 @[simp]
 public lemma liftOutHomMk_right (p : X ⥤ C) {U U' : C} (a : U ⟶ U')
     (x : X) (hx : p.obj x = U) {s t : LiftOut p a x hx}
-    (f : s.val.right ⟶ t.val.right) (hf : p.IsHomLift (𝟙 U') f)
-    (h : s.val.hom ≫ f = t.val.hom) : (liftOutHomMk p a x hx f hf h).val.right = f := rfl
+    (f : s.1.right ⟶ t.1.right) (hf : p.IsHomLift (𝟙 U') f)
+    (h : s.1.hom ≫ f = t.1.hom) : (liftOutHomMk p a x hx f hf h).1.right = f := rfl
 
 /-- The image under `F` of the structure arrow of a lift along `a` lies over `a`. -/
 public lemma liftOut_map_hom_isHomLift (p : X ⥤ C) (q : Y ⥤ C) (F : X ⥤ Y)
     (hF : F ⋙ q = p) {U U' : C} (a : U ⟶ U')
     (x : X) (hx : p.obj x = U) (t : LiftOut p a x hx) :
-    q.IsHomLift a (F.map t.val.hom) :=
-  lift_map_isHomLift p q F hF a hx (liftOut_base_obj p a x hx t) t.val.hom
+    q.IsHomLift a (F.map t.1.hom) :=
+  lift_map_isHomLift p q F hF a hx (liftOut_base_obj p a x hx t) t.1.hom
     (liftOut_isHomLift p a x hx t)
 
 /-! #### The image of a lift in the fibre over `U'` -/
@@ -205,15 +205,15 @@ public def liftImageFunctor (p : X ⥤ C) (F : X ⥤ Y) {U U' : C} (a : U ⟶ U'
 public def liftImageFiber (p : X ⥤ C) (q : Y ⥤ C) (F : X ⥤ Y) (hF : F ⋙ q = p)
     {U U' : C} (a : U ⟶ U') (x : X) (hx : p.obj x = U) (t : LiftOut p a x hx) :
     q.Fiber U' :=
-  imageFiber p q F hF t.val.right (liftOut_base_obj p a x hx t)
+  imageFiber p q F hF t.1.right (liftOut_base_obj p a x hx t)
 
 /-- The image under `F` of a morphism of lifts of `x` along `a`, as a morphism of the fibre of
 `q` over `U'`. -/
 public def liftImageFiberMap (p : X ⥤ C) (q : Y ⥤ C) (F : X ⥤ Y) (hF : F ⋙ q = p)
     {U U' : C} (a : U ⟶ U') (x : X) (hx : p.obj x = U) {s t : LiftOut p a x hx} (m : s ⟶ t) :
     liftImageFiber p q F hF a x hx s ⟶ liftImageFiber p q F hF a x hx t :=
-  ⟨F.map m.val.right, lift_map_isHomLift p q F hF (𝟙 U')
-    (liftOut_base_obj p a x hx s) (liftOut_base_obj p a x hx t) m.val.right
+  ⟨F.map m.1.right, lift_map_isHomLift p q F hF (𝟙 U')
+    (liftOut_base_obj p a x hx s) (liftOut_base_obj p a x hx t) m.1.right
     (liftOut_morphism_isHomLift p a x hx m)⟩
 
 /-- **Stacks 07Y7, the functor on fibres.** The functor from lifts of `x` along `a` to the
@@ -260,17 +260,17 @@ public noncomputable def bridgeOutComparison (p : X ⥤ C) (q : Y ⥤ C)
     (y : Y) (hy : q.obj y = V) (e : q.ChoiceOfPullbacks)
     (φ : (e.pullbackFunctor b).obj (imageFiber p q F hF x hx) ⟶ ⟨y, hy⟩)
     (t : LiftOut p a x hx) :
-    y ⟶ (e.obj c (liftImageFiber p q F hF a x hx t)).val := by
+    y ⟶ (e.obj c (liftImageFiber p q F hF a x hx t)).1 := by
   haveI : q.IsHomLift b (pullbackComparison p q hq F hF b x hx y hy e φ) :=
     pullbackComparison_isHomLift p q hq F hF b x hx y hy e φ
-  haveI : q.IsHomLift a (F.map t.val.hom) := liftOut_map_hom_isHomLift p q F hF a x hx t
+  haveI : q.IsHomLift a (F.map t.1.hom) := liftOut_map_hom_isHomLift p q F hF a x hx t
   haveI : q.IsStronglyCartesian c (e.map c (liftImageFiber p q F hF a x hx t)) :=
     e.isStronglyCartesian c _
   haveI : q.IsHomLift (b ≫ a)
-      (pullbackComparison p q hq F hF b x hx y hy e φ ≫ F.map t.val.hom) := inferInstance
+      (pullbackComparison p q hq F hF b x hx y hy e φ ≫ F.map t.1.hom) := inferInstance
   exact Functor.IsStronglyCartesian.map q c
     (e.map c (liftImageFiber p q F hF a x hx t)) hsq
-    (pullbackComparison p q hq F hF b x hx y hy e φ ≫ F.map t.val.hom)
+    (pullbackComparison p q hq F hF b x hx y hy e φ ≫ F.map t.1.hom)
 
 /-- The defining factorization of `Deformation.Artin.bridgeOutComparison`, and the fact that it
 lies over `d`. -/
@@ -283,21 +283,21 @@ private lemma bridgeOutComparison_fac_and_isHomLift (p : X ⥤ C) (q : Y ⥤ C)
     (t : LiftOut p a x hx) :
     bridgeOutComparison p q hq F hF a b c d hsq x hx y hy e φ t ≫
         e.map c (liftImageFiber p q F hF a x hx t) =
-      pullbackComparison p q hq F hF b x hx y hy e φ ≫ F.map t.val.hom ∧
+      pullbackComparison p q hq F hF b x hx y hy e φ ≫ F.map t.1.hom ∧
     q.IsHomLift d (bridgeOutComparison p q hq F hF a b c d hsq x hx y hy e φ t) := by
   have : q.IsHomLift b (pullbackComparison p q hq F hF b x hx y hy e φ) :=
     pullbackComparison_isHomLift p q hq F hF b x hx y hy e φ
-  have : q.IsHomLift a (F.map t.val.hom) := liftOut_map_hom_isHomLift p q F hF a x hx t
+  have : q.IsHomLift a (F.map t.1.hom) := liftOut_map_hom_isHomLift p q F hF a x hx t
   have : q.IsStronglyCartesian c (e.map c (liftImageFiber p q F hF a x hx t)) :=
     e.isStronglyCartesian c _
   have : q.IsHomLift (b ≫ a)
-      (pullbackComparison p q hq F hF b x hx y hy e φ ≫ F.map t.val.hom) := inferInstance
+      (pullbackComparison p q hq F hF b x hx y hy e φ ≫ F.map t.1.hom) := inferInstance
   exact ⟨Functor.IsStronglyCartesian.fac q c
       (e.map c (liftImageFiber p q F hF a x hx t)) hsq
-      (pullbackComparison p q hq F hF b x hx y hy e φ ≫ F.map t.val.hom),
+      (pullbackComparison p q hq F hF b x hx y hy e φ ≫ F.map t.1.hom),
     Functor.IsStronglyCartesian.map_isHomLift q c
       (e.map c (liftImageFiber p q F hF a x hx t)) hsq
-      (pullbackComparison p q hq F hF b x hx y hy e φ ≫ F.map t.val.hom)⟩
+      (pullbackComparison p q hq F hF b x hx y hy e φ ≫ F.map t.1.hom)⟩
 
 /-- The defining factorization of `Deformation.Artin.bridgeOutComparison`. -/
 public lemma bridgeOutComparison_fac (p : X ⥤ C) (q : Y ⥤ C)
@@ -309,7 +309,7 @@ public lemma bridgeOutComparison_fac (p : X ⥤ C) (q : Y ⥤ C)
     (t : LiftOut p a x hx) :
     bridgeOutComparison p q hq F hF a b c d hsq x hx y hy e φ t ≫
         e.map c (liftImageFiber p q F hF a x hx t) =
-      pullbackComparison p q hq F hF b x hx y hy e φ ≫ F.map t.val.hom :=
+      pullbackComparison p q hq F hF b x hx y hy e φ ≫ F.map t.1.hom :=
   (bridgeOutComparison_fac_and_isHomLift p q hq F hF a b c d hsq x hx y hy e φ t).1
 
 /-- `Deformation.Artin.bridgeOutComparison` lies over the arrow `d` of the commutative square. -/
@@ -342,7 +342,7 @@ public lemma bridgeOutComparison_naturality (p : X ⥤ C) (q : Y ⥤ C)
     bridgeOutComparison_isHomLift p q hq F hF a b c d hsq x hx y hy e φ t
   have hm : q.IsHomLift (𝟙 V')
       (Functor.Fiber.fiberInclusion.map (e.homMap c (liftImageFiberMap p q F hF a x hx m))) :=
-    (e.homMap c (liftImageFiberMap p q F hF a x hx m)).property
+    (e.homMap c (liftImageFiberMap p q F hF a x hx m)).2
   have hcart : q.IsStronglyCartesian c (e.map c (liftImageFiber p q F hF a x hx t)) :=
     e.isStronglyCartesian c _
   have hcomp : q.IsHomLift d
@@ -355,13 +355,13 @@ public lemma bridgeOutComparison_naturality (p : X ⥤ C) (q : Y ⥤ C)
   have hfac : Functor.Fiber.fiberInclusion.map
         (e.homMap c (liftImageFiberMap p q F hF a x hx m)) ≫
       e.map c (liftImageFiber p q F hF a x hx t) =
-    e.map c (liftImageFiber p q F hF a x hx s) ≫ F.map m.val.right :=
+    e.map c (liftImageFiber p q F hF a x hx s) ≫ F.map m.1.right :=
     e.homMap_fac c (liftImageFiberMap p q F hF a x hx m)
   refine Functor.IsStronglyCartesian.ext q c
     (e.map c (liftImageFiber p q F hF a x hx t)) d ?_
   rw [Category.assoc, hfac, ← Category.assoc,
     bridgeOutComparison_fac p q hq F hF a b c d hsq x hx y hy e φ s,
-    Category.assoc, ← F.map_comp, Under.w m.val,
+    Category.assoc, ← F.map_comp, Under.w m.1,
     bridgeOutComparison_fac p q hq F hF a b c d hsq x hx y hy e φ t]
 
 /-- The induced lift of `y`, as an object of `Under y`. -/
@@ -430,12 +430,12 @@ public noncomputable def liftOutFunctorOfPullback (p : X ⥤ C) (q : Y ⥤ C)
     LiftOutFunctor p q F a b c d x hx y hy
       (pullbackComparison p q hq F hF b x hx y hy e φ) where
   toFunctor :=
-    { obj := fun t => liftOutMk q d y hy (e.obj c (liftImageFiber p q F hF a x hx t)).property
+    { obj := fun t => liftOutMk q d y hy (e.obj c (liftImageFiber p q F hF a x hx t)).2
         (bridgeOutComparison p q hq F hF a b c d hsq x hx y hy e φ t)
         (bridgeOutComparison_isHomLift p q hq F hF a b c d hsq x hx y hy e φ t)
       map := fun m => liftOutHomMk q d y hy
         (Functor.Fiber.fiberInclusion.map (e.homMap c (liftImageFiberMap p q F hF a x hx m)))
-        (e.homMap c (liftImageFiberMap p q F hF a x hx m)).property
+        (e.homMap c (liftImageFiberMap p q F hF a x hx m)).2
         (bridgeOutComparison_naturality p q hq F hF a b c d hsq x hx y hy e φ m)
       map_id := fun t => Functor.Fiber.hom_ext
         ((bridgeUnderFunctor p q hq F hF a b c d hsq x hx y hy e φ).map_id t)
@@ -558,54 +558,54 @@ public theorem liftOutFunctor_unique (p : X ⥤ C) (q : Y ⥤ C) (F : X ⥤ Y)
     (L M : LiftOutFunctor p q F a b c d x hx y hy φ) :
     ∃! η : L.toFunctor ≅ M.toFunctor,
       ∀ t : LiftOut p a x hx,
-        (η.hom.app t).val.right ≫ M.comparison t = L.comparison t := by
+        (η.hom.app t).1.right ≫ M.comparison t = L.comparison t := by
   have hcart (N : LiftOutFunctor p q F a b c d x hx y hy φ) (t : LiftOut p a x hx) :
       q.IsCartesian c (N.comparison t) := by
     have := N.isCartesian t
     infer_instance
   let LF : LiftOut p a x hx → q.Fiber V' := fun t =>
-    ⟨(L.toFunctor.obj t).val.right, liftOut_base_obj q d y hy (L.toFunctor.obj t)⟩
+    ⟨(L.toFunctor.obj t).1.right, liftOut_base_obj q d y hy (L.toFunctor.obj t)⟩
   let MF : LiftOut p a x hx → q.Fiber V' := fun t =>
-    ⟨(M.toFunctor.obj t).val.right, liftOut_base_obj q d y hy (M.toFunctor.obj t)⟩
+    ⟨(M.toFunctor.obj t).1.right, liftOut_base_obj q d y hy (M.toFunctor.obj t)⟩
   let fiso : ∀ t : LiftOut p a x hx, LF t ≅ MF t := fun t =>
     Functor.fiberIsoOfCartesian (z := LF t) (z' := MF t) c
       (L.comparison t) (M.comparison t) (hcart L t) (hcart M t)
   let E : ∀ t : LiftOut p a x hx,
-      (L.toFunctor.obj t).val.right ≅ (M.toFunctor.obj t).val.right := fun t =>
+      (L.toFunctor.obj t).1.right ≅ (M.toFunctor.obj t).1.right := fun t =>
     Functor.Fiber.fiberInclusion.mapIso (fiso t)
   have hEfac (t : LiftOut p a x hx) : (E t).hom ≫ M.comparison t = L.comparison t :=
     Functor.fiberIsoOfCartesian_hom_fac (z := LF t) (z' := MF t) c
       (L.comparison t) (M.comparison t) (hcart L t) (hcart M t)
-  have hEhom (t : LiftOut p a x hx) : q.IsHomLift (𝟙 V') (E t).hom := (fiso t).hom.property
+  have hEhom (t : LiftOut p a x hx) : q.IsHomLift (𝟙 V') (E t).hom := (fiso t).hom.2
   have hEtri (t : LiftOut p a x hx) :
-      (L.toFunctor.obj t).val.hom ≫ (E t).hom = (M.toFunctor.obj t).val.hom := by
-    have h1 : q.IsHomLift d ((L.toFunctor.obj t).val.hom) :=
+      (L.toFunctor.obj t).1.hom ≫ (E t).hom = (M.toFunctor.obj t).1.hom := by
+    have h1 : q.IsHomLift d ((L.toFunctor.obj t).1.hom) :=
       liftOut_isHomLift q d y hy (L.toFunctor.obj t)
-    have h2 : q.IsHomLift d ((M.toFunctor.obj t).val.hom) :=
+    have h2 : q.IsHomLift d ((M.toFunctor.obj t).1.hom) :=
       liftOut_isHomLift q d y hy (M.toFunctor.obj t)
     have h3 : q.IsHomLift (𝟙 V') (E t).hom := hEhom t
     have h4 : q.IsStronglyCartesian c (M.comparison t) := M.isCartesian t
-    have h5 : q.IsHomLift d ((L.toFunctor.obj t).val.hom ≫ (E t).hom) :=
-      IsHomLift.comp_lift_id_right' q d ((L.toFunctor.obj t).val.hom) V' (E t).hom
+    have h5 : q.IsHomLift d ((L.toFunctor.obj t).1.hom ≫ (E t).hom) :=
+      IsHomLift.comp_lift_id_right' q d ((L.toFunctor.obj t).1.hom) V' (E t).hom
     refine Functor.IsStronglyCartesian.ext q c (M.comparison t) d ?_
     rw [Category.assoc, hEfac, L.comm t, M.comm t]
   let ηapp : ∀ t : LiftOut p a x hx, L.toFunctor.obj t ≅ M.toFunctor.obj t := fun t =>
     liftAlongIsoMk q y _ (E t) (hEhom t) (hEtri t)
-  have hηapp (t : LiftOut p a x hx) : (ηapp t).hom.val.right = (E t).hom := rfl
+  have hηapp (t : LiftOut p a x hx) : (ηapp t).hom.1.right = (E t).hom := rfl
   have hnat {s t : LiftOut p a x hx} (m : s ⟶ t) :
       L.toFunctor.map m ≫ (ηapp t).hom = (ηapp s).hom ≫ M.toFunctor.map m := by
     refine liftOut_hom_ext q d y hy ?_
-    have h1 : q.IsHomLift (𝟙 V') (L.toFunctor.map m).val.right :=
+    have h1 : q.IsHomLift (𝟙 V') (L.toFunctor.map m).1.right :=
       liftOut_morphism_isHomLift q d y hy (L.toFunctor.map m)
-    have h2 : q.IsHomLift (𝟙 V') (M.toFunctor.map m).val.right :=
+    have h2 : q.IsHomLift (𝟙 V') (M.toFunctor.map m).1.right :=
       liftOut_morphism_isHomLift q d y hy (M.toFunctor.map m)
     have h3 : q.IsHomLift (𝟙 V') (E s).hom := hEhom s
     have h4 : q.IsHomLift (𝟙 V') (E t).hom := hEhom t
     have h5 : q.IsStronglyCartesian c (M.comparison t) := M.isCartesian t
-    have h6 : q.IsHomLift (𝟙 V') ((L.toFunctor.map m).val.right ≫ (E t).hom) :=
-      IsHomLift.comp_lift_id_right' q (𝟙 V') ((L.toFunctor.map m).val.right) V' (E t).hom
-    have h7 : q.IsHomLift (𝟙 V') ((E s).hom ≫ (M.toFunctor.map m).val.right) :=
-      IsHomLift.comp_lift_id_right' q (𝟙 V') (E s).hom V' ((M.toFunctor.map m).val.right)
+    have h6 : q.IsHomLift (𝟙 V') ((L.toFunctor.map m).1.right ≫ (E t).hom) :=
+      IsHomLift.comp_lift_id_right' q (𝟙 V') ((L.toFunctor.map m).1.right) V' (E t).hom
+    have h7 : q.IsHomLift (𝟙 V') ((E s).hom ≫ (M.toFunctor.map m).1.right) :=
+      IsHomLift.comp_lift_id_right' q (𝟙 V') (E s).hom V' ((M.toFunctor.map m).1.right)
     rw [liftOut_comp_right, liftOut_comp_right, hηapp, hηapp]
     refine Functor.IsStronglyCartesian.ext q c (M.comparison t) (𝟙 V') ?_
     rw [Category.assoc, hEfac, L.natural m, ← hEfac s, Category.assoc, ← M.natural m,
@@ -619,9 +619,9 @@ public theorem liftOutFunctor_unique (p : X ⥤ C) (q : Y ⥤ C) (F : X ⥤ Y)
     apply NatTrans.ext
     funext t
     refine liftOut_hom_ext q d y hy ?_
-    have h1 : q.IsHomLift (𝟙 V') (η'.hom.app t).val.right :=
+    have h1 : q.IsHomLift (𝟙 V') (η'.hom.app t).1.right :=
       liftOut_morphism_isHomLift q d y hy (η'.hom.app t)
-    have h2 : q.IsHomLift (𝟙 V') (η.hom.app t).val.right :=
+    have h2 : q.IsHomLift (𝟙 V') (η.hom.app t).1.right :=
       liftOut_morphism_isHomLift q d y hy (η.hom.app t)
     have h3 : q.IsStronglyCartesian c (M.comparison t) := M.isCartesian t
     refine Functor.IsStronglyCartesian.ext q c (M.comparison t) (𝟙 V') ?_
@@ -653,7 +653,7 @@ public noncomputable def liftOutFunctor_comp
     (N : LiftOutFunctor p r (F ⋙ G) a b c d x hx z hz (ψ ≫ G.map φ)) :
     {η : L.toFunctor ⋙ M.toFunctor ≅ N.toFunctor //
       ∀ t : LiftOut p a x hx,
-        (η.hom.app t).val.right ≫ N.comparison t =
+        (η.hom.app t).1.right ≫ N.comparison t =
           M.comparison (L.toFunctor.obj t) ≫ G.map (L.comparison t)} := by
   let γ (t : LiftOut p a x hx) :=
     M.comparison (L.toFunctor.obj t) ≫ G.map (L.comparison t)
@@ -679,48 +679,48 @@ public noncomputable def liftOutFunctor_comp
     comm := by
       intro t
       let u := L.toFunctor.obj t
-      change (M.toFunctor.obj u).val.hom ≫ γ t =
-        (ψ ≫ G.map φ) ≫ (F ⋙ G).map t.val.hom
+      change (M.toFunctor.obj u).1.hom ≫ γ t =
+        (ψ ≫ G.map φ) ≫ (F ⋙ G).map t.1.hom
       calc
-        (M.toFunctor.obj u).val.hom ≫ γ t =
-            ((M.toFunctor.obj u).val.hom ≫ M.comparison u) ≫ G.map (L.comparison t) := by
+        (M.toFunctor.obj u).1.hom ≫ γ t =
+            ((M.toFunctor.obj u).1.hom ≫ M.comparison u) ≫ G.map (L.comparison t) := by
           dsimp [γ]
           exact (Category.assoc ..).symm
-        _ = (ψ ≫ G.map u.val.hom) ≫ G.map (L.comparison t) := by rw [M.comm u]
-        _ = ψ ≫ G.map (u.val.hom ≫ L.comparison t) := by
+        _ = (ψ ≫ G.map u.1.hom) ≫ G.map (L.comparison t) := by rw [M.comm u]
+        _ = ψ ≫ G.map (u.1.hom ≫ L.comparison t) := by
           simp only [Category.assoc, ← G.map_comp]
-        _ = ψ ≫ G.map (φ ≫ F.map t.val.hom) := by rw [L.comm t]
-        _ = (ψ ≫ G.map φ) ≫ (F ⋙ G).map t.val.hom := by
+        _ = ψ ≫ G.map (φ ≫ F.map t.1.hom) := by rw [L.comm t]
+        _ = (ψ ≫ G.map φ) ≫ (F ⋙ G).map t.1.hom := by
           simp only [G.map_comp, Category.assoc, Functor.comp_map]
     natural := by
       intro s t m
-      change (M.toFunctor.map (L.toFunctor.map m)).val.right ≫ γ t =
-        γ s ≫ (F ⋙ G).map m.val.right
+      change (M.toFunctor.map (L.toFunctor.map m)).1.right ≫ γ t =
+        γ s ≫ (F ⋙ G).map m.1.right
       calc
-        (M.toFunctor.map (L.toFunctor.map m)).val.right ≫ γ t =
-            ((M.toFunctor.map (L.toFunctor.map m)).val.right ≫
+        (M.toFunctor.map (L.toFunctor.map m)).1.right ≫ γ t =
+            ((M.toFunctor.map (L.toFunctor.map m)).1.right ≫
               M.comparison (L.toFunctor.obj t)) ≫ G.map (L.comparison t) := by
                 dsimp [γ]
                 exact (Category.assoc ..).symm
         _ = (M.comparison (L.toFunctor.obj s) ≫
-              G.map ((L.toFunctor.map m).val.right)) ≫ G.map (L.comparison t) :=
+              G.map ((L.toFunctor.map m).1.right)) ≫ G.map (L.comparison t) :=
                 congrArg (fun f => f ≫ G.map (L.comparison t))
                   (M.natural (L.toFunctor.map m))
         _ = M.comparison (L.toFunctor.obj s) ≫
-              G.map ((L.toFunctor.map m).val.right ≫ L.comparison t) :=
+              G.map ((L.toFunctor.map m).1.right ≫ L.comparison t) :=
                 (Category.assoc ..).trans
                   (congrArg (fun f => M.comparison (L.toFunctor.obj s) ≫ f)
-                    (G.map_comp (L.toFunctor.map m).val.right (L.comparison t)).symm)
+                    (G.map_comp (L.toFunctor.map m).1.right (L.comparison t)).symm)
         _ = M.comparison (L.toFunctor.obj s) ≫
-              G.map (L.comparison s ≫ F.map m.val.right) :=
+              G.map (L.comparison s ≫ F.map m.1.right) :=
                 congrArg (fun f => M.comparison (L.toFunctor.obj s) ≫ G.map f)
                   (L.natural m)
         _ = (M.comparison (L.toFunctor.obj s) ≫ G.map (L.comparison s)) ≫
-              G.map (F.map m.val.right) :=
+              G.map (F.map m.1.right) :=
                 (congrArg (fun f => M.comparison (L.toFunctor.obj s) ≫ f)
-                  (G.map_comp (L.comparison s) (F.map m.val.right))).trans
+                  (G.map_comp (L.comparison s) (F.map m.1.right))).trans
                     (Category.assoc ..).symm
-        _ = γ s ≫ (F ⋙ G).map m.val.right := rfl
+        _ = γ s ≫ (F ⋙ G).map m.1.right := rfl
   }
   have huniq := liftOutFunctor_unique p r (F ⋙ G) a b c d x hx z hz
     (ψ ≫ G.map φ) K N
@@ -781,7 +781,7 @@ public noncomputable def liftFunctorOfHom_comp {Z : Type*} [Category Z]
           (ψ ≫ G.map φ)
           (comp_comparison_isHomLift q r F G hG b x y z φ hφ ψ hψ)).toFunctor //
       ∀ t : LiftOut p a x hx,
-        (η.hom.app t).val.right ≫
+        (η.hom.app t).1.right ≫
             (liftFunctorOfHom p r hr (F ⋙ G) (comp_over_base hF hG) a b c d hsq x hx z hz eZ
               (ψ ≫ G.map φ)
               (comp_comparison_isHomLift q r F G hG b x y z φ hφ ψ hψ)).comparison t =

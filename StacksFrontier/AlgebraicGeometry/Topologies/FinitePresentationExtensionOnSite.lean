@@ -87,7 +87,7 @@ theorem imageSieveOfHom_mem_of_isColimit [HasSheafify J AddCommGrpCat.{m}]
     (cokernel.condition (LocalImage.localImage a).ι) hker X x hx'
   refine (LocalImage.mem_localImage a x).1 ?_
   rw [← hy, LocalImage.submodule_ι_app]
-  exact y.property
+  exact y.2
 
 end LocalImage
 
@@ -131,14 +131,13 @@ theorem liftUnitVal_π_powMk (n : ℕ) (X : Cᵒᵖ) (c : Fin n → R.obj.obj X)
     rw [← comp_val_app_apply]
     by_cases hj : j = i
     · subst hj
-      rw [biproduct.ι_π_self, ite_eq_left rfl]
+      rw [biproduct.ι_π_self, if_pos rfl]
       rfl
-    · rw [biproduct.ι_π_ne _ hj, ite_eq_right hj]
+    · rw [biproduct.ι_π_ne _ hj, if_neg hj]
       rfl
   rw [powMk_def, map_sum,
-    Finset.sum_eq_single_of_mem i (Finset.mem_univ i) fun j _ hj ↦ by
-      rw [h j, ite_eq_right hj], h i,
-    ite_eq_left rfl]
+    Finset.sum_eq_single_of_mem i (Finset.mem_univ i) fun j _ hj ↦ by rw [h j, if_neg hj], h i,
+    if_pos rfl]
 
 /-- Restriction of a section of the sheaf of rings is additive. -/
 theorem ring_map_add {X Y : Cᵒᵖ} (f : X ⟶ Y) (a b : R.obj.obj X) :
@@ -267,7 +266,7 @@ theorem exists_sections_relations_of_hasFiniteGlobalPresentation (N : SheafOfMod
           (liftUnitOf (1 : R.obj.obj X)) := rfl
     rw [hup, ← hsm, hz]
   have hcz : c ≫ q = 0 := by
-    change (eQ.hom ≫ a ≫ eP.inv) ≫ eP.hom ≫ b = 0
+    show (eQ.hom ≫ a ≫ eP.inv) ≫ eP.hom ≫ b = 0
     simp only [Category.assoc, Iso.inv_hom_id_assoc]
     rw [hab, comp_zero]
   refine ⟨n, p, σ, ρ, fun k X => ?_, fun V x => ?_, fun V τ hτ => ?_⟩
@@ -691,9 +690,9 @@ theorem isFinitePresentationOnSite_middle {X₁ X₂ X₃ : SheafOfModules.{w} R
     X₂.IsFinitePresentationOnSite := by
   constructor
   intro U
-  refine ⟨{ V : Over U // HasSectionsPresentation J X₂ V.left }, fun i => i.val.left,
-    fun i => i.val.hom, ?_,
-    fun i => hasFiniteGlobalPresentation_over_of_hasSectionsPresentation i.property⟩
+  refine ⟨{ V : Over U // HasSectionsPresentation J X₂ V.left }, fun i => i.1.left,
+    fun i => i.1.hom, ?_,
+    fun i => hasFiniteGlobalPresentation_over_of_hasSectionsPresentation i.2⟩
   obtain ⟨I₁, V₁, f₁, hc₁, hpr₁⟩ := h₁.locally_hasFiniteGlobalPresentation U
   obtain ⟨I₃, V₃, f₃, hc₃, hpr₃⟩ := h₃.locally_hasFiniteGlobalPresentation U
   refine J.transitive (J.intersection_covering hc₁ hc₃) _ fun Y g hg => ?_

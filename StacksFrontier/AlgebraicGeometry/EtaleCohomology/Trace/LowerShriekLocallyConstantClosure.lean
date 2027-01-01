@@ -159,22 +159,20 @@ variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  {U W : B.Scheme} [IsNoetherian U.obj] [IsNoetherian W.obj] (g : U ⟶ W)
+  {U W : B.Scheme} [IsNoetherian U.1] [IsNoetherian W.1] (g : U ⟶ W)
   [LocallyOfFiniteType (B.inclusion.map g)] [QuasiCompact (B.inclusion.map g)]
   [IsSeparated (B.inclusion.map g)]
   (jg : CompactificationOf (Over.mk (B.inclusion.map g)))
 
 attribute [local instance] HasDerivedCategory.standard moduleCat_hasLimitsOfSize
 
-omit [LocallyOfFiniteType (B.inclusion.map g)] [QuasiCompact (B.inclusion.map g)]
-  [IsSeparated (B.inclusion.map g)] in
 /-- **`Rʳ g_! G` is lisse as soon as the `Rˢ g_!` of the level zero of its flat model are locally
 constant of finite type**: by dévissage every `Rʳ g_! G'ₘ` is then locally constant of finite
 type (`Stacks.EtaleCohomology.LAdicSheaf.isFiniteTypeLocallyConstant_lowerShriekTower`), and so
@@ -182,14 +180,14 @@ are the levels of `Rʳ g_! G`
 (`Stacks.EtaleCohomology.LAdicSheaf.isLisse_higherDirectImageShriek`). -/
 theorem LAdicSheaf.isLisse_higherDirectImageShriek_of_levelZero (G : LAdicSheaf B U ℓ)
     (h0 : ∀ s : ℤ, Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant.{u + 1} ℤ_[ℓ]
-      W.obj.smallEtaleTopology ((lowerShriekHomology ℤ_[ℓ] (B.inclusion.map g) jg s).obj
+      W.1.smallEtaleTopology ((lowerShriekHomology ℤ_[ℓ] (B.inclusion.map g) jg s).obj
         (towerObj (LAdicSheaf.padicTower B U ℓ (LAdicSheaf.flatModel B ℓ G)) 0)))
     (r : ℕ) : (LAdicSheaf.higherDirectImageShriek B ℓ g jg G r).IsLisse :=
   LAdicSheaf.isLisse_higherDirectImageShriek B ℓ g jg G r
     (LAdicSheaf.isFiniteTypeLocallyConstant_lowerShriekTower B ℓ g jg G h0 r)
 
 /-- **The level zero of the flat model of `G|_{U'}` is the restriction of that of `G`.** -/
-def LAdicSheaf.flatModelLevelZeroInverseImageIso {U' : B.Scheme} [IsNoetherian U'.obj]
+def LAdicSheaf.flatModelLevelZeroInverseImageIso {U' : B.Scheme} [IsNoetherian U'.1]
     (jU : U' ⟶ U) (G : LAdicSheaf B U ℓ) :
     towerObj (LAdicSheaf.padicTower B U' ℓ
       (LAdicSheaf.flatModel B ℓ (SmallEtale.LAdicSheaf.inverseImage jU G))) 0 ≅
@@ -242,14 +240,14 @@ theorem exists_isZero_lowerShriekHomology_of_nsmul_id_eq_zero (Λ : Type) [Ring 
 /-- **Inverse images along `V' ⟶ V ⟶ W` of a family vanishing outside `[0, N]` and locally
 constant on `V` inside `[0, N]` are locally constant of finite type.** -/
 theorem isFiniteTypeLocallyConstant_etaleModuleInverseImage_comp_of_bounded {Λ : Type} [Ring Λ]
-    {V' V W : B.Scheme} (jV' : V' ⟶ V) (o : V ⟶ W) (P : ℤ → EtaleModules.{u, 0} Λ W.obj) (N : ℕ)
+    {V' V W : B.Scheme} (jV' : V' ⟶ V) (o : V ⟶ W) (P : ℤ → EtaleModules.{u, 0} Λ W.1) (N : ℕ)
     (hZ : ∀ s : ℤ, s < 0 ∨ (N : ℤ) < s → IsZero (P s))
     (hlc : ∀ n : ℕ, n ≤ N → Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ
-      (SmallEtale.topology B V.obj V.property)
+      (SmallEtale.topology B V.1 V.property)
       (((AlgebraicGeometry.smallEtaleBaseChange B o).sheafPullback (ModuleCat.{u + 1} Λ)
-        (SmallEtale.topology B W.obj W.property) (SmallEtale.topology B V.obj V.property)).obj
+        (SmallEtale.topology B W.1 W.property) (SmallEtale.topology B V.1 V.property)).obj
           ((etaleModulesToSmallEtale B W Λ).obj (P n)))) (s : ℤ) :
-    Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant.{u + 1} Λ V'.obj.smallEtaleTopology
+    Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant.{u + 1} Λ V'.1.smallEtaleTopology
       ((etaleModuleInverseImage.{u, 0} Λ (B.inclusion.map (jV' ≫ o))).obj (P s)) := by
   by_cases hs : s < 0 ∨ (N : ℤ) < s
   · have := (etaleModuleInverseImageAdj.{u, 0} Λ (B.inclusion.map (jV' ≫ o))).isLeftAdjoint
@@ -257,7 +255,7 @@ theorem isFiniteTypeLocallyConstant_etaleModuleInverseImage_comp_of_bounded {Λ 
       Functor.preservesZeroMorphisms_of_isLeftAdjoint _
     exact ObjectProperty.prop_of_isZero
       (Stacks.ConstantSheaf.IsFiniteTypeLocallyConstantModuleSheaf.{u, u + 1, 0}
-        V'.obj.smallEtaleTopology Λ) (Functor.map_isZero _ (hZ s hs))
+        V'.1.smallEtaleTopology Λ) (Functor.map_isZero _ (hZ s hs))
   · obtain ⟨n, rfl⟩ : ∃ n : ℕ, s = n := ⟨s.toNat, by omega⟩
     exact isFiniteTypeLocallyConstant_etaleModuleInverseImage_comp jV' o (P n) (hlc n (by omega))
 
@@ -276,13 +274,13 @@ type. Generic local constancy of the finitely many nonzero `Rˢ g_! Qᵢ` (Tag 0
 then proper base change (Tag 0F7L). -/
 theorem exists_ne_zero_forall_isFiniteTypeLocallyConstant_lowerShriekHomology {ℓ : ℕ}
     [Fact ℓ.Prime]
-    {U : B.Scheme} [IsNoetherian U.obj] (g : U ⟶ Stacks.ArtinSchreier.specObject R B hR)
+    {U : B.Scheme} [IsNoetherian U.1] (g : U ⟶ Stacks.ArtinSchreier.specObject R B hR)
     [LocallyOfFiniteType (B.inclusion.map g)] [QuasiCompact (B.inclusion.map g)]
-    [IsSeparated (B.inclusion.map g)] {ι : Type} [Finite ι]
-    (Q : ι → EtaleModules.{u, 0} ℤ_[ℓ] U.obj)
+    [IsSeparated (B.inclusion.map g)] {ι : Type} [Fintype ι]
+    (Q : ι → EtaleModules.{u, 0} ℤ_[ℓ] U.1)
     (hQc : ∀ i, IsBigSiteConstructibleEtaleModule B U ℤ_[ℓ] (Q i)) (m : ℕ) (hm : 0 < m)
     (hQ : ∀ i, m • 𝟙 (Q i) = 0) :
-    ∃ f : R, f ≠ 0 ∧ ∀ (V' U' : B.Scheme) [IsNoetherian V'.obj] [IsNoetherian U'.obj]
+    ∃ f : R, f ≠ 0 ∧ ∀ (V' U' : B.Scheme) [IsNoetherian V'.1] [IsNoetherian U'.1]
       (jV' : V' ⟶ Stacks.ArtinSchreier.specObject R B hR) (jU : U' ⟶ U) (g' : U' ⟶ V')
       [LocallyOfFiniteType (B.inclusion.map g')] [QuasiCompact (B.inclusion.map g')]
       [IsSeparated (B.inclusion.map g')]
@@ -291,20 +289,19 @@ theorem exists_ne_zero_forall_isFiniteTypeLocallyConstant_lowerShriekHomology {�
       IsPullback (B.inclusion.map jU) (B.inclusion.map g') (B.inclusion.map g)
         (B.inclusion.map jV') →
       ∀ (i : ι) (s : ℤ), Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant.{u + 1} ℤ_[ℓ]
-        V'.obj.smallEtaleTopology ((lowerShriekHomology ℤ_[ℓ] (B.inclusion.map g') jg' s).obj
+        V'.1.smallEtaleTopology ((lowerShriekHomology ℤ_[ℓ] (B.inclusion.map g') jg' s).obj
           ((etaleModuleInverseImage.{u, 0} ℤ_[ℓ] (B.inclusion.map jU)).obj (Q i))) := by
   classical
-  have := Fintype.ofFinite ι
   let W := Stacks.ArtinSchreier.specObject R B hR
-  have : IsReduced W.obj := inferInstanceAs (IsReduced (Spec (.of R)))
-  have hNW' : IsNoetherian W.obj := inferInstanceAs (IsNoetherian (Spec (.of R)))
-  have : Nonempty W.obj := inferInstanceAs (Nonempty (PrimeSpectrum R))
+  have : IsReduced W.1 := inferInstanceAs (IsReduced (Spec (.of R)))
+  have hNW' : IsNoetherian W.1 := inferInstanceAs (IsNoetherian (Spec (.of R)))
+  have : Nonempty W.1 := inferInstanceAs (Nonempty (PrimeSpectrum R))
   obtain ⟨_, _⟩ := compactSpace_and_quasiSeparatedSpace_of_isNoetherian
     (show IsNoetherian (B.inclusion.obj W) from hNW')
   obtain ⟨jg, -⟩ := hasCompactification_of_compactSpace_quasiSeparatedSpace (B.inclusion.map g)
-  let P : ι → ℤ → EtaleModules.{u, 0} ℤ_[ℓ] W.obj := fun i s =>
+  let P : ι → ℤ → EtaleModules.{u, 0} ℤ_[ℓ] W.1 := fun i s =>
     (lowerShriekHomology ℤ_[ℓ] (B.inclusion.map g) jg s).obj (Q i)
-  have hQt : ∀ i, IsTorsionEtaleModule ℤ_[ℓ] U.obj (Q i) := fun i =>
+  have hQt : ∀ i, IsTorsionEtaleModule ℤ_[ℓ] U.1 (Q i) := fun i =>
     isTorsionEtaleModule_of_nsmul_id_eq_zero_typeZero (Q i) _ hm (hQ i)
   have hPc : ∀ i s, IsBigSiteConstructibleEtaleModule B W ℤ_[ℓ] (P i s) := fun i s =>
     IsBigSiteConstructibleEtaleModule.of_iso B ℤ_[ℓ]
@@ -324,7 +321,7 @@ theorem exists_ne_zero_forall_isFiniteTypeLocallyConstant_lowerShriekHomology {�
   refine ⟨f, fun h => hvf (h ▸ Ideal.zero_mem _),
     fun V' U' _ _ jV' jU g' _ _ _ jg' hrange hpb i s => ?_⟩
   obtain ⟨_, _⟩ := compactSpace_and_quasiSeparatedSpace_of_isNoetherian
-    (show IsNoetherian (B.inclusion.obj V') from ‹IsNoetherian V'.obj›)
+    (show IsNoetherian (B.inclusion.obj V') from ‹IsNoetherian V'.1›)
   let jV'' : V' ⟶ V := ObjectProperty.homMk
     (IsOpenImmersion.lift (B.inclusion.map o) (B.inclusion.map jV') (hrange.trans hf))
   have hfac : jV'' ≫ o = jV' := by
@@ -333,7 +330,7 @@ theorem exists_ne_zero_forall_isFiniteTypeLocallyConstant_lowerShriekHomology {�
   obtain ⟨e⟩ := nonempty_lowerShriekHomology_inverseImage_iso ℤ_[ℓ] hpb jg jg' (Q i) m hm (hQ i) s
   refine ObjectProperty.prop_of_iso
     (Stacks.ConstantSheaf.IsFiniteTypeLocallyConstantModuleSheaf.{u, u + 1, 0}
-      V'.obj.smallEtaleTopology ℤ_[ℓ]) e.symm ?_
+      V'.1.smallEtaleTopology ℤ_[ℓ]) e.symm ?_
   rw [← hfac]
   exact isFiniteTypeLocallyConstant_etaleModuleInverseImage_comp_of_bounded B jV'' o (P i) N
     (hZ (Q i) m hm (hQ i)) (fun n hn => hlc (i, n)

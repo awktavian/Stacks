@@ -294,8 +294,10 @@ theorem localRingDimension_eq_zero_of_isDominant_of_isIntegralSpace
     localRingDimension B S hS (pointsMap B S hS X f z) = 0 := by
   have _ : IrreducibleSpace (points B S hS X) := hIntX.2.2
   have _ : IrreducibleSpace (points B S hS Y) := hIntY.2.2
-  obtain ⟨_, _⟩ := t0Space_and_quasiSober_points_of_isDecentSpace B S hS hX hIntX.2.1
-  obtain ⟨_, _⟩ := t0Space_and_quasiSober_points_of_isDecentSpace B S hS hY hIntY.2.1
+  obtain ⟨_, _⟩ := stacksSober_iff_t0_and_quasiSober.mp
+    (stacksSober_points_of_isDecentSpace B S hS hX hIntX.2.1)
+  obtain ⟨_, _⟩ := stacksSober_iff_t0_and_quasiSober.mp
+    (stacksSober_points_of_isDecentSpace B S hS hY hIntY.2.1)
   have hzgen : z ∈ genericPoints (points B S hS X) :=
     (mem_genericPoints_iff_localRingDimension_eq_zero B S hS hX hIntX.2.1 z).2 hz
   rw [genericPoints_eq_singleton, Set.mem_singleton_iff] at hzgen

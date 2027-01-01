@@ -140,18 +140,18 @@ theorem isUnit_appTop_chart_baseChangeMap_of_isHomLift
       (Over.homMk (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom (algebraMap R A)))) :
         siteObject B S hS hA (Spec.map (CommRingCat.ofHom (algebraMap R A)) ≫ b) ⟶
           siteObject B S hS hR b) h)
-    (U' : SmallEtale B S hS (baseChangeSpace f U).obj)
-    (γ : (SmallEtale.toOver B S hS (baseChangeSpace f U).obj).obj U' ⟶ T.left)
-    (hγ : U'.obj.hom ≫ (baseChangeMap f h ≫ baseChangeInclusion f T).hom = yoneda.map γ)
+    (U' : SmallEtale B S hS (baseChangeSpace f U).1)
+    (γ : (SmallEtale.toOver B S hS (baseChangeSpace f U).1).obj U' ⟶ T.left)
+    (hγ : U'.1.hom ≫ (baseChangeMap f h ≫ baseChangeInclusion f T).hom = yoneda.map γ)
     (t : Γ((BigFppfOver.toScheme B S hS).obj T.left, ⊤)) (ht : t ≠ 0) :
     IsUnit (((BigFppfOver.toScheme B S hS).map γ).appTop t) := by
   rw [baseChangeMap_comp_inclusion] at hγ
-  let γ₀ : (SmallEtale.toOver B S hS (baseChangeSpace f U).obj).obj U' ⟶ U.left :=
-    yoneda.preimage (U'.obj.hom ≫ (baseChangeInclusion f U).hom)
+  let γ₀ : (SmallEtale.toOver B S hS (baseChangeSpace f U).1).obj U' ⟶ U.left :=
+    yoneda.preimage (U'.1.hom ≫ (baseChangeInclusion f U).hom)
   have hγ₀ : γ = γ₀ ≫ h.left := by
     refine yoneda.map_injective ?_
     rw [Functor.map_comp, ← hγ]
-    change _ = yoneda.map γ₀ ≫ ((schemeSpaceFunctor B S hS).map h.left).hom
+    show _ = yoneda.map γ₀ ≫ ((schemeSpaceFunctor B S hS).map h.left).hom
     rw [Functor.map_preimage]
     rfl
   rw [hγ₀, Functor.map_comp, Scheme.Hom.comp_appTop, CommRingCat.comp_apply]
@@ -168,9 +168,9 @@ theorem isTorsionFreeOver_modulePushforward_baseChangeMap_of_isHomLift [IsDomain
       (Over.homMk (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom (algebraMap R A)))) :
         siteObject B S hS hA (Spec.map (CommRingCat.ofHom (algebraMap R A)) ≫ b) ⟶
           siteObject B S hS hR b) h)
-    (F : Modules.{u, u} B S hS (baseChangeSpace f U).obj (baseChangeSpace f U).property)
+    (F : Modules.{u, u} B S hS (baseChangeSpace f U).1 (baseChangeSpace f U).2)
     (hF : F.IsQuasicoherentOnSite) :
-    IsTorsionFreeOver B S hS (baseChangeSpace f T).property (baseChangeInclusion f T).hom
+    IsTorsionFreeOver B S hS (baseChangeSpace f T).2 (baseChangeInclusion f T).hom
       ((modulePushforward B S hS (baseChangeMap f h)).obj F) :=
   isTorsionFreeOver_modulePushforward_of_valuationRing (isoSpecOfIsHomLift R A h hh)
     (baseChangeMap f h) (baseChangeInclusion f T) F
@@ -187,11 +187,11 @@ theorem isTorsionFreeOver_subobject_modulePushforward_baseChangeMap [IsDomain R]
       (Over.homMk (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom (algebraMap R A)))) :
         siteObject B S hS hA (Spec.map (CommRingCat.ofHom (algebraMap R A)) ≫ b) ⟶
           siteObject B S hS hR b) h)
-    (F : Modules.{u, u} B S hS (baseChangeSpace f U).obj (baseChangeSpace f U).property)
+    (F : Modules.{u, u} B S hS (baseChangeSpace f U).1 (baseChangeSpace f U).2)
     (hF : F.IsQuasicoherentOnSite)
     (G : Subobject ((modulePushforward B S hS (baseChangeMap f h)).obj F)) :
-    IsTorsionFreeOver B S hS (baseChangeSpace f T).property (baseChangeInclusion f T).hom
-      (G : Modules.{u, u} B S hS (baseChangeSpace f T).obj (baseChangeSpace f T).property) :=
+    IsTorsionFreeOver B S hS (baseChangeSpace f T).2 (baseChangeInclusion f T).hom
+      (G : Modules.{u, u} B S hS (baseChangeSpace f T).1 (baseChangeSpace f T).2) :=
   (isTorsionFreeOver_modulePushforward_baseChangeMap_of_isHomLift f R A h hRA hh F hF).subobject G
 
 /-- **The finite type quasi-coherent submodules of `j_*F_K` are flat over `T` and of finite
@@ -208,17 +208,17 @@ theorem isFlatOver_and_isFinitePresentationOnCharts_subobject_pushforward
         siteObject B S hS hA (Spec.map (CommRingCat.ofHom (algebraMap R A)) ≫ b) ⟶
           siteObject B S hS hR b) h)
     (hfp : IsLocallyOfFinitePresentation B S hS (baseChangeInclusion f T).hom)
-    (F : Modules.{u, u} B S hS (baseChangeSpace f U).obj (baseChangeSpace f U).property)
+    (F : Modules.{u, u} B S hS (baseChangeSpace f U).1 (baseChangeSpace f U).2)
     (hF : F.IsQuasicoherentOnSite)
     (G : Subobject ((modulePushforward B S hS (baseChangeMap f h)).obj F))
-    [hGqc : (G : Modules.{u, u} B S hS (baseChangeSpace f T).obj
-      (baseChangeSpace f T).property).IsQuasicoherentOnSite]
+    [hGqc : (G : Modules.{u, u} B S hS (baseChangeSpace f T).1
+      (baseChangeSpace f T).2).IsQuasicoherentOnSite]
     (hGft : SheafOfModules.IsFiniteTypeOnSite
-      (G : Modules.{u, u} B S hS (baseChangeSpace f T).obj (baseChangeSpace f T).property)) :
-    IsFlatOver B S hS (baseChangeSpace f T).property (baseChangeInclusion f T).hom
-        (G : Modules.{u, u} B S hS (baseChangeSpace f T).obj (baseChangeSpace f T).property) ∧
-      IsFinitePresentationOnCharts B S hS (baseChangeSpace f T).property
-        (G : Modules.{u, u} B S hS (baseChangeSpace f T).obj (baseChangeSpace f T).property) :=
+      (G : Modules.{u, u} B S hS (baseChangeSpace f T).1 (baseChangeSpace f T).2)) :
+    IsFlatOver B S hS (baseChangeSpace f T).2 (baseChangeInclusion f T).hom
+        (G : Modules.{u, u} B S hS (baseChangeSpace f T).1 (baseChangeSpace f T).2) ∧
+      IsFinitePresentationOnCharts B S hS (baseChangeSpace f T).2
+        (G : Modules.{u, u} B S hS (baseChangeSpace f T).1 (baseChangeSpace f T).2) :=
   isFlatOver_and_isFinitePresentationOnCharts_of_isTorsionFreeOver (isoSpecOfIsHomLift R A h hh)
     (baseChangeInclusion f T) _ hfp hGft
     (isTorsionFreeOver_subobject_modulePushforward_baseChangeMap f R A h hRA hh F hF G)

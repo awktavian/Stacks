@@ -69,8 +69,8 @@ has the property `P`. The `W(P, f)` of **Stacks 06M3** is the greatest element o
 def relativePropertyOpens (P : MorphismProperty (AlgebraicSpaces B S hS))
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hY : IsAlgebraicSpace B S hS Y) (f : X ⟶ Y) :
     Set {V : Subfunctor X // Space.IsOpenSubspace B S hS V} :=
-  {V | P (ObjectProperty.homMk (V.val.ι ≫ f) :
-    (⟨V.val.toFunctor, V.property.1⟩ : AlgebraicSpaces B S hS) ⟶ ⟨Y, hY⟩)}
+  {V | P (ObjectProperty.homMk (V.1.ι ≫ f) :
+    (⟨V.1.toFunctor, V.2.1⟩ : AlgebraicSpaces B S hS) ⟶ ⟨Y, hY⟩)}
 
 /-- **Hypothesis (3) of Stacks 06M3.** Every morphism `f : X ⟶ Y` of algebraic spaces over `S`
 with the property `Q` has a greatest open subspace `W(P, f)` of `X` on which it has `P`. -/
@@ -95,7 +95,7 @@ def RelativePropertyLocusBaseChange (P Q R : MorphismProperty (AlgebraicSpaces B
       R (ObjectProperty.homMk g : (⟨Y', hY'⟩ : AlgebraicSpaces B S hS) ⟶ ⟨Y, hY⟩) →
         ∀ W, IsGreatest (relativePropertyOpens B S hS P hY f) W →
           ∀ W', IsGreatest (relativePropertyOpens B S hS P hY' f') W' →
-            W'.val = W.val.preimage g'
+            W'.1 = W.1.preimage g'
 
 /-- **Hypothesis (2) of Stacks 06M3.** Smoothness implies `R`. -/
 def SmoothImplies (R : MorphismProperty (AlgebraicSpaces B S hS)) : Prop :=
@@ -220,8 +220,8 @@ private theorem range_pointsMap_subset_of_property_comp
     (h : P (ObjectProperty.homMk (X := (⟨V, hV⟩ : AlgebraicSpaces B S hS))
       (Y := (⟨X, hX⟩ : AlgebraicSpaces B S hS)) (j ≫ f'))) :
     Set.range (Space.pointsMap B S hS V j) ⊆
-      Set.range (Space.pointsMap B S hS W.val.toFunctor W.val.ι) := by
-  have hle : Subfunctor.range j ≤ W.val :=
+      Set.range (Space.pointsMap B S hS W.1.toFunctor W.1.ι) := by
+  have hle : Subfunctor.range j ≤ W.1 :=
     hW.2 (show (⟨Subfunctor.range j, Space.isOpenSubspace_subfunctorRange B S hS hV hj⟩ :
       {V : Subfunctor U // Space.IsOpenSubspace B S hS V}) ∈ relativePropertyOpens B S hS P hX f'
       from (property_comp_iff_property_range_ι_comp B S hS P hV hX hj f').1 h)
@@ -229,7 +229,7 @@ private theorem range_pointsMap_subset_of_property_comp
   rw [← Space.range_pointsMap_ι_range B S hS j]
   rintro _ ⟨z, rfl⟩
   refine ⟨Space.pointsMap B S hS (Subfunctor.range j).toFunctor (Subfunctor.homOfLe hle) z, ?_⟩
-  rw [← Function.comp_apply (f := Space.pointsMap B S hS W.val.toFunctor W.val.ι),
+  rw [← Function.comp_apply (f := Space.pointsMap B S hS W.1.toFunctor W.1.ι),
     ← Space.pointsMap_comp, Subfunctor.homOfLe_ι]
 
 /-! ### The chart construction -/
@@ -284,7 +284,7 @@ private theorem exists_isRelativePropertyLocus_of_chart (hsmR : SmoothImplies B 
               (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} c f.hom).pt eU) ≫
             (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} c f.hom).snd).hom)
             ⁻¹' (𝒲.pointSet B S hS) =
-        Set.range (Space.pointsMap B S hS W.val.toFunctor W.val.ι) ∧
+        Set.range (Space.pointsMap B S hS W.1.toFunctor W.1.ι) ∧
       𝒲.property = pointsWithin 𝒳 (𝒲.pointSet B S hS) := by
   classical
   have : (Space.openImmersionProperty B S hS).IsLocalAtTarget
@@ -370,13 +370,13 @@ private theorem exists_isRelativePropertyLocus_of_chart (hsmR : SmoothImplies B 
       Rs (yoneda.obj Vo) hRs hVp eR eV
   obtain ⟨W, hW⟩ := h3 U (yoneda.obj Vo) hU hVp f' hQf'
   obtain ⟨W'', hW''⟩ := h3 Hs Rs hHs hRs fH hQfH
-  have inv₁ : W''.val = W.val.preimage av :=
+  have inv₁ : W''.1 = W.1.preimage av :=
     h4 Hs U Rs (yoneda.obj Vo) hHs hU hRs hVp av fH f' pr₁ sq1 hQf'
       (hsmR Rs (yoneda.obj Vo) hRs hVp pr₁ hsm₁) W hW W'' hW''
-  have inv₂ : W''.val = W.val.preimage bv :=
+  have inv₂ : W''.1 = W.1.preimage bv :=
     h4 Hs U Rs (yoneda.obj Vo) hHs hU hRs hVp bv fH f' pr₂ sq2.flip hQf'
       (hsmR Rs (yoneda.obj Vo) hRs hVp pr₂ hsm₂) W hW W'' hW''
-  have hinv : W.val.preimage av = W.val.preimage bv := inv₁ ▸ inv₂
+  have hinv : W.1.preimage av = W.1.preimage bv := inv₁ ▸ inv₂
   have hrUbij : Function.Bijective (spacePointMap B S hS U Q₁.pt
       (representationMap B S hS U Q₁.pt eU)) :=
     bijective_spacePointMap_representing B S hS U Q₁.pt eU
@@ -388,7 +388,7 @@ private theorem exists_isRelativePropertyLocus_of_chart (hsmR : SmoothImplies B 
   have hcmp : spacePointMap B S hS U 𝒳.val (kk ≫ Q₁.snd).hom =
       pointsMap B S hS Q₁.pt.val Q₁.pt.property 𝒳.val.property Q₁.snd.hom ∘ rU :=
     spacePointMap_comp B S hS U Q₁.pt 𝒳.val (representationMap B S hS U Q₁.pt eU) Q₁.snd.hom
-  set Wpts := Set.range (Space.pointsMap B S hS W.val.toFunctor W.val.ι) with hWptsdef
+  set Wpts := Set.range (Space.pointsMap B S hS W.1.toFunctor W.1.ι) with hWptsdef
   set Ω := spacePointMap B S hS U 𝒳.val (kk ≫ Q₁.snd).hom '' Wpts with hΩdef
   have hQsq := CatFiberedInGroupoids.isTwoFibreProduct_tripleProductSquare.{u, u, u + 1, u + 1}
     c f.hom c
@@ -402,8 +402,7 @@ private theorem exists_isRelativePropertyLocus_of_chart (hsmR : SmoothImplies B 
       (CatFiberedInGroupoids.triplePairingMor.{u, u, u + 1, u + 1} c f.hom c) z
   have hinvpts : Space.pointsMap B S hS Hs av ⁻¹' Wpts =
       Space.pointsMap B S hS Hs bv ⁻¹' Wpts := by
-    rw [← range_pointsMap_preimage_eq B S hS av W.val,
-        ← range_pointsMap_preimage_eq B S hS bv W.val,
+    rw [← range_pointsMap_preimage_eq B S hS av W.1, ← range_pointsMap_preimage_eq B S hS bv W.1,
       hinv]
   have key : spacePointMap B S hS U 𝒳.val (kk ≫ Q₁.snd).hom ⁻¹' Ω = Wpts := by
     refine subset_antisymm ?_ (Set.subset_preimage_image _ _)
@@ -441,7 +440,7 @@ private theorem exists_isRelativePropertyLocus_of_chart (hsmR : SmoothImplies B 
     (fun V y hy G hG he => ⟨Space.isFlat_of_isSmooth B S hS _ (hsmQ₁snd V y hy G hG he),
       Space.isLocallyOfFinitePresentation_of_isSmooth B S hS (hsmQ₁snd V y hy G hG he)⟩)
   have hWptsopen : @IsOpen _ (Space.pointTopology B S hS U) Wpts :=
-    Space.isOpen_range_pointsMap_of_isOpenImmersion B S hS W.val.ι W.property.2
+    Space.isOpen_range_pointsMap_of_isOpenImmersion B S hS W.1.ι W.2.2
   have hΩopen : @IsOpen _ (pointTopology B S hS 𝒳.val) Ω :=
     isOpenMap_spacePointMap B S hS U hU 𝒳.val 𝒳.property (kk ≫ Q₁.snd).hom hbase Wpts hWptsopen
   clear_value Ω
@@ -479,9 +478,9 @@ private theorem exists_isRelativePropertyLocus_of_chart (hsmR : SmoothImplies B 
   have hVopsopen : Space.IsOpenSubspace B S hS Vops := by
     rw [hVopsdef, key]
     exact Space.isOpenSubspace_openSubspaceOfPoints B S hS hU Wpts hWptsopen
-  have hVopsW : Vops = W.val :=
+  have hVopsW : Vops = W.1 :=
     le_antisymm
-      (Space.le_of_range_pointsMap_ι_subset B S hS W.property (by rw [hVopsrange]))
+      (Space.le_of_range_pointsMap_ι_subset B S hS W.2 (by rw [hVopsrange]))
       (Space.le_of_range_pointsMap_ι_subset B S hS hVopsopen (by rw [hVopsrange]))
   set i0 := representingMap B S hS Qin.pt Q₁.pt Vops.toFunctor U eQ eU Qin.fst with hi0def
   have hi0oi : Space.IsOpenImmersion B S hS i0 :=
@@ -523,8 +522,8 @@ private theorem exists_isRelativePropertyLocus_of_chart (hsmR : SmoothImplies B 
       obtain ⟨x, hx⟩ := hrVbij.surjective r
       exact ⟨x, hrUbij.injective (by rw [hi0nat x, hx, hr])⟩
   have hmonoi0 : Mono i0 := Space.mono_of_isOpenImmersion B S hS i0 hi0oi
-  have hi0rng : Subfunctor.range i0 = W.val := by
-    refine le_antisymm (Space.le_of_range_pointsMap_ι_subset B S hS W.property ?_)
+  have hi0rng : Subfunctor.range i0 = W.1 := by
+    refine le_antisymm (Space.le_of_range_pointsMap_ι_subset B S hS W.2 ?_)
       (Space.le_of_range_pointsMap_ι_subset B S hS
         (Space.isOpenSubspace_subfunctorRange B S hS hVopsopen.1 hi0oi) ?_)
     · rw [Space.range_pointsMap_ι_range, hi0range]
@@ -552,7 +551,7 @@ private theorem exists_isRelativePropertyLocus_of_chart (hsmR : SmoothImplies B 
       (Q₁.paste Qin) hQout Vops.toFunctor (yoneda.obj Vo) hVopsopen.1 hVp eQ eV).mpr ?_
     rw [representingMap_paste_fst B S hS Q₁ Qin Vops.toFunctor U (yoneda.obj Vo) eQ eU eV,
       ← hi0def, ← hf'def, property_comp_iff_property_range_ι_comp B S hS P hVopsopen.1 hVp hi0oi]
-    have htr : ∀ (Z : Subfunctor U) (hZ : Space.IsOpenSubspace B S hS Z), Z = W.val →
+    have htr : ∀ (Z : Subfunctor U) (hZ : Space.IsOpenSubspace B S hS Z), Z = W.1 →
         P (ObjectProperty.homMk (X := (⟨Z.toFunctor, hZ.1⟩ : AlgebraicSpaces B S hS))
           (Y := (⟨yoneda.obj Vo, hVp⟩ : AlgebraicSpaces B S hS)) (Z.ι ≫ f')) := by
       rintro Z hZ rfl
@@ -842,7 +841,7 @@ theorem property_baseChange_of_hasRelativeProperty
   rw [representingMap_congr_twoIso B S hS As Ts eA eT p3iso] at hQfA
   obtain ⟨WA, hWA⟩ := h3 As Ts hAs hTs _ hQfA
   have hWAeq := h4 As U Ts (yoneda.obj Vo) hAs hU hTs hVp _ _ _ _ hsq hQf' hRt WU hWU WA hWA
-  have hWAeq' : WA.val = WU.val.preimage (representingMap B S hS
+  have hWAeq' : WA.1 = WU.1.preimage (representingMap B S hS
       (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} D.fst.hom KK.snd).pt
       Q₁.pt As U eA eU
       (cmp3.hom ≫ (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
@@ -914,9 +913,9 @@ theorem property_baseChange_of_hasRelativeProperty
         (fullSubcategoryInclusion D.pt V.property V.isAlgebraic).hom) hQinV VV As
       hVV hAs eVV eA
   have hjVptsle := range_pointsMap_subset_of_property_comp B S hS P hVV hTs hjVoi hWA hPjV
-  have hWApts : Set.range (Space.pointsMap B S hS WA.val.toFunctor WA.val.ι) =
+  have hWApts : Set.range (Space.pointsMap B S hS WA.1.toFunctor WA.1.ι) =
       Space.pointsMap B S hS As aU ⁻¹'
-        Set.range (Space.pointsMap B S hS WU.val.toFunctor WU.val.ι) := by
+        Set.range (Space.pointsMap B S hS WU.1.toFunctor WU.1.ι) := by
     rw [hWAeq', range_pointsMap_preimage_eq]
   have hrAbij : Function.Bijective (spacePointMap B S hS As
     (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} D.fst.hom KK.snd).pt
@@ -1025,7 +1024,7 @@ theorem property_baseChange_of_hasRelativeProperty
     have hzy : Space.pointsMap B S hS VV jV y = z :=
       hrAbij.injective (by rw [hjVnat y, hy, hρ, hz])
     have hzWA : z ∈ Space.pointsMap B S hS As aU ⁻¹'
-        Set.range (Space.pointsMap B S hS WU.val.toFunctor WU.val.ι) := by
+        Set.range (Space.pointsMap B S hS WU.1.toFunctor WU.1.ι) := by
       rw [← hWApts]
       exact hjVptsle ⟨y, hzy⟩
     have hcmpU : spacePointMap B S hS U 𝒳.val

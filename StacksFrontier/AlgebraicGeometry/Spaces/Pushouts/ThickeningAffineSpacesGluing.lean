@@ -154,7 +154,7 @@ theorem sourceMap_isPullback {X X' Y : C} (i : X ⟶ X') (f : X ⟶ Y) (T : Glui
       pullback.snd T.obj.right.hom i := (inv T.obj.hom).w
   apply IsPullback.of_iso_pullback _ e rfl hs
   constructor
-  change (e.hom ≫ pullback.fst T.obj.left.hom f) ≫ T.obj.left.hom = _
+  show (e.hom ≫ pullback.fst T.obj.left.hom f) ≫ T.obj.left.hom = _
   rw [Category.assoc, pullback.condition, ← Category.assoc, hs]
 
 /-- The object glued from a compatible pair `(V, U', φ)`: the pushout `V ⨿_U U'`, where
@@ -186,7 +186,7 @@ theorem gluedObj_inl {X X' Y Y' : C} (i : X ⟶ X') (f : X ⟶ Y)
     pushout.inl (pullback.fst T.obj.right.hom i) (sourceMap i f T) ≫
         (gluedObj i f w T).hom = T.obj.right.hom ≫ a := by
   dsimp [gluedObj]
-  simp
+  simp [pushout.inl_desc]
 
 /-- On `V` the structure morphism of the glued object is the given morphism `V ⟶ Y` followed by
 `Y ⟶ Y'`. -/
@@ -196,7 +196,7 @@ theorem gluedObj_inr {X X' Y Y' : C} (i : X ⟶ X') (f : X ⟶ Y)
     pushout.inr (pullback.fst T.obj.right.hom i) (sourceMap i f T) ≫
         (gluedObj i f w T).hom = T.obj.left.hom ≫ b := by
   dsimp [gluedObj]
-  simp
+  simp [pushout.inr_desc]
 
 /-- The morphism of glued objects induced by a morphism of compatible pairs, by the universal
 property of the pushout. -/
@@ -367,7 +367,7 @@ private theorem comparison_fst_iff {X X' Y Y' : C} (i : X ⟶ X') (f : X ⟶ Y)
   have : IsIso T.obj.hom.left := inferInstanceAs (IsIso ((Over.forget _).map T.obj.hom))
   rw [← cancel_epi T.obj.hom.left, ← Category.assoc, ← Category.assoc,
     hom_left_comp_sourceMap]
-  simp [baseChangeComparison_fst]
+  simp [baseChangeComparison_fst, pullback.lift_fst_assoc]
 
 /-- A morphism of compatible pairs from `(V, U', φ)` into the base change of an object `Z` over
 `Y'`, built from a morphism `V ⟶ Z` and a morphism `U' ⟶ Z` over `Y ⟶ Y'` and `X' ⟶ Y'` which
@@ -851,9 +851,9 @@ theorem exists_etaleChartCube_gluingData_of_isThickening_of_isAffineHom
     ∃ (U₁ U₁' V₁ G₁ : BigFppfOver B S hS) (G : AlgebraicSpaces B S hS)
       (aG : T.obj.right.left ⟶ G) (bG : T.obj.left.left ⟶ G) (k : U₁ ⟶ U₁') (g : U₁ ⟶ V₁)
       (aG₁ : U₁' ⟶ G₁) (bG₁ : V₁ ⟶ G₁)
-      (p : yoneda.obj U₁ ⟶ (pullback T.obj.right.hom i).obj)
-      (p' : yoneda.obj U₁' ⟶ T.obj.right.left.obj)
-      (q : yoneda.obj V₁ ⟶ T.obj.left.left.obj) (r : yoneda.obj G₁ ⟶ G.obj),
+      (p : yoneda.obj U₁ ⟶ (pullback T.obj.right.hom i).1)
+      (p' : yoneda.obj U₁' ⟶ T.obj.right.left.1)
+      (q : yoneda.obj V₁ ⟶ T.obj.left.left.1) (r : yoneda.obj G₁ ⟶ G.1),
       IsPushout (pullback.fst T.obj.right.hom i)
         (CategoryTheory.PushoutGluing.sourceMap i f T) aG bG ∧
       IsPushout ((BigFppfOver.toScheme B S hS).map k) ((BigFppfOver.toScheme B S hS).map g)

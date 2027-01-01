@@ -44,9 +44,6 @@ complex.
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.toposPullbackModules_additive
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -95,7 +92,7 @@ theorem transport_unit_comp (P' : PullbackData A M)
         ((transport P' pull' ε).pull f).map ((ε g).app Od ≪≫ mg).hom ≫
           ((ε f).app Ob ≪≫ mf).hom =
       ((ε (f ≫ g)).app Od ≪≫ mk).hom := by
-  change ((transport P' pull' ε).compIso f g).hom.app Od ≫
+  show ((transport P' pull' ε).compIso f g).hom.app Od ≫
       ((transport P' pull' ε).pull f).map ((ε g).hom.app Od ≫ mg.hom) ≫
         ((ε f).hom.app Ob ≫ mf.hom) =
     (ε (f ≫ g)).hom.app Od ≫ mk.hom
@@ -188,7 +185,7 @@ theorem toHomotopy_unit_comp (P : PullbackData A M)
             ((HomologicalComplex.single (M d) (ComplexShape.up ℤ) 0).obj Od)) ≫
         (HomotopyCategory.quotient (M a) (ComplexShape.up ℤ)).map
           (singleUnitIso P (f ≫ g) uk).hom := by
-  change ((P.pull f).mapHomotopyCategory (ComplexShape.up ℤ)).map
+  show ((P.pull f).mapHomotopyCategory (ComplexShape.up ℤ)).map
         ((HomotopyCategory.quotient (M b) (ComplexShape.up ℤ)).map
           (singleUnitIso P g ug).hom) ≫
       (HomotopyCategory.quotient (M a) (ComplexShape.up ℤ)).map (singleUnitIso P f uf).hom =
@@ -280,6 +277,8 @@ namespace AlgebraicGeometry.Space
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 

@@ -142,12 +142,12 @@ theorem isEffective_of_isFpqcCovering_representedBase
     refine ⟨(Wi i).property, fun _ => isAlgebraicSpace_yoneda B S hS (T i),
       fun _ => (isEtale_iff_presheaf_of_yoneda B S hS (e i)).2 (hetale i), ?_⟩
     rw [Set.iUnion_const, Set.range_eq_univ]
-    exact (surjective_iff_surjective_pointsMap B S hS (Wi i).obj (Wi i).property (T i) (e i)).1
+    exact (surjective_iff_surjective_pointsMap B S hS (Wi i).1 (Wi i).property (T i) (e i)).1
       (hsurj i)
   have hfpqc : IsFpqcCovering B S hS (fun i => e i ≫ (w i).hom) :=
     isFpqcCovering_reindex B S hS
-      (isFpqcCovering_comp B S hS (X := (representedAlgebraicSpace B S hS U).obj)
-        (Xi := fun i => (Wi i).obj)
+      (isFpqcCovering_comp B S hS (X := (representedAlgebraicSpace B S hS U).1)
+        (Xi := fun i => (Wi i).1)
         (Xij := fun ij : Σ _ : I, Unit => yoneda.obj (T ij.1))
         (isAlgebraicSpace_yoneda B S hS U) (fun i => (Wi i).property)
         (fun i _ => isAlgebraicSpace_yoneda B S hS (T i)) (fun i => (w i).hom)
@@ -174,13 +174,6 @@ theorem isEffective_of_isFpqcCovering_representedBase
   exact hfun ▸ hfpqc
 
 end RepresentedBase
-
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance (priority := high) hasPullback_presheaf_FpqcAtlasReduction
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
 
 section Atlas
 

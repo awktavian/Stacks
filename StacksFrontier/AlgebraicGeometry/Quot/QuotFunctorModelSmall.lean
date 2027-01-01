@@ -55,7 +55,7 @@ def quotFamilyOverEquivSigma (T : BigFppfOver B S hS) :
     QuotFamilyOver D T ≃ Σ b : (schemeSpaceFunctor B S hS).obj T ⟶ D.Y,
       D.properlySupportedQuotients (CostructuredArrow.mk b) where
   toFun q := ⟨q.toBase, q.subobject, q.mem⟩
-  invFun q := ⟨q.1, q.2.val, q.2.property⟩
+  invFun q := ⟨q.1, q.2.1, q.2.2⟩
   left_inv _ := rfl
   right_inv _ := rfl
 

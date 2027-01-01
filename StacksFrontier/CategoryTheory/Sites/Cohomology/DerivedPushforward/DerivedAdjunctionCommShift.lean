@@ -62,7 +62,7 @@ universe v u w v' u' w'
 
 namespace Stacks.Cohomology.DerivedPullbackPushforwardAdjunction
 
-variable {Y : RingedSite.{u', v', w'}}
+variable {Y : RingedTopos.{v', u', w'}}
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [HasSheafify Y.J AddCommGrpCat.{w'}]
   [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}]
@@ -86,7 +86,7 @@ open AlgebraicGeometry.RingedToposHom
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
+variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
@@ -98,8 +98,7 @@ variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [IsGrothendieckAbelian.{w}
     (SheafOfModules.{w} ((Stacks.SheafOfModules.Tensor.ringSheaf (J := X.J) X.O)))]
 
-attribute [local instance]
-  Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
+attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy
 
 /-- Every object of `D(𝒪')` is the image of a K-flat complex with flat terms. -/
 instance essSurj_isKFlat_ι_comp_Qh :

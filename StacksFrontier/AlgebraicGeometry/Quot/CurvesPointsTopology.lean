@@ -155,8 +155,7 @@ variable {F : (BigFppfOver B integerBase hZ)ᵒᵖ ⥤ Type u}
 big fppf site of `U` to the category of elements of `F`: an object `T ⟶ U` goes to the
 restriction of `a` along it. -/
 def siteToElements {U : BigFppfOver B integerBase hZ} (a : yoneda.obj U ⟶ F) :
-    BigFppfOver B U.left.obj U.left.property ⥤ (Stack.fibredCategory B integerBase hZ
-        F).val.obj where
+    BigFppfOver B U.left.1 U.left.2 ⥤ (Stack.fibredCategory B integerBase hZ F).val.obj where
   obj T := ⟨(Over.map U.hom).obj T, Discrete.mk (a.app (op _) (Over.homMk T.hom))⟩
   map {T T'} φ :=
     { base := (Over.map U.hom).map φ
@@ -182,7 +181,7 @@ curves by `F` along a scheme-valued point `a` of `F`. -/
 abbrev chartCurveFamilies
     (f : (Stack.fibredCategory B integerBase hZ F).val ⥤ᵇ (curvesSmall B hZ).val)
     {U : BigFppfOver B integerBase hZ} (a : yoneda.obj U ⟶ F) :
-    BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ :=
+    BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ :=
   siteToElements a ⋙ f.toFunctor ⋙ curvesSmallFamily B hZ
 
 /-- The families of curves of `AlgebraicGeometry.chartCurveFamilies` lie over the big fppf site
@@ -199,14 +198,14 @@ theorem chartCurveFamilies_comp_projection
 `V ⟶ U` exactly when its point lies in the image of `V`. -/
 theorem nonempty_hom_iff_schemePoint_mem_range {U : BigFppfOver B integerBase hZ}
     (p : Space.FieldValuedPoint B integerBase hZ (yoneda.obj U))
-    (V : BigFppfOver B U.left.obj U.left.property) (hV : IsOpenImmersion V.hom.hom) :
-    Nonempty ((Over.mk p.value.left : BigFppfOver B U.left.obj U.left.property) ⟶ V) ↔
+    (V : BigFppfOver B U.left.1 U.left.2) (hV : IsOpenImmersion V.hom.hom) :
+    Nonempty ((Over.mk p.value.left : BigFppfOver B U.left.1 U.left.2) ⟶ V) ↔
       Space.schemePoint B integerBase hZ U p ∈ Set.range V.hom.hom.base := by
   constructor
   · rintro ⟨t⟩
     refine ⟨t.left.hom.base (IsLocalRing.closedPoint p.carrier), ?_⟩
     have ht' : t.left.hom ≫ V.hom.hom = p.value.left.hom := congrArg (fun m => m.hom) (Over.w t)
-    change (t.left.hom ≫ V.hom.hom).base _ = _
+    show (t.left.hom ≫ V.hom.hom).base _ = _
     rw [ht']
     rfl
   · intro hmem
@@ -236,7 +235,7 @@ theorem isOpen_curvesPointSet (hP : IsOpenCurvesLocus B hZ P) :
   rw [Set.mem_preimage, Set.mem_preimage, Space.pointsMap_class, Stack.spacePointMap_class,
     pointClass_mem_curvesPointSet_iff hP, ← nonempty_hom_iff_schemePoint_mem_range p V hV,
     hchar]
-  let T : BigFppfOver B U.left.obj U.left.property := Over.mk p.value.left
+  let T : BigFppfOver B U.left.1 U.left.2 := Over.mk p.value.left
   have hw : p.value.left ≫ U.hom = p.siteObject.hom := Over.w p.value
   let b₁ : p.siteObject ⟶ (Over.map U.hom).obj T := Over.homMk (𝟙 _) (by simp [T, hw])
   let b₂ : (Over.map U.hom).obj T ⟶ p.siteObject := Over.homMk (𝟙 _) (by simp [T, hw])
@@ -246,9 +245,9 @@ theorem isOpen_curvesPointSet (hP : IsOpenCurvesLocus B hZ P) :
     ext; simp [b₂, T]
   have mor : ∀ {X Y : BigFppfOver B integerBase hZ} (g : X ⟶ Y) (x : X ⟶ U) (y : Y ⟶ U),
       g ≫ y = x → ((⟨X, Discrete.mk (a.app (op X) x)⟩ :
-        (Stack.fibredCategory B integerBase hZ c.1.val).val.obj) ⟶
+        (Stack.fibredCategory B integerBase hZ c.1.1).val.obj) ⟶
           (⟨Y, Discrete.mk (a.app (op Y) y)⟩ :
-        (Stack.fibredCategory B integerBase hZ c.1.val).val.obj)) :=
+        (Stack.fibredCategory B integerBase hZ c.1.1).val.obj)) :=
     fun g x y h => Stack.fibredCategoryHomOfEq g ((congrArg (a.app _) h.symm).trans
       (congrFun (congrArg (fun q => TypeCat.homEquiv q) (a.naturality g.op)) y))
   exact ⟨hP.prop_of_hom ((curvesSmallFamily B hZ).map (c.2.map (mor b₂ _ _ hb₂))),
@@ -305,7 +304,7 @@ theorem pointClass_specializes_of_isHomLift {V : BigFppfOver B integerBase hZ}
       refine IsHomLift.of_fac _ _ _ (Functor.congr_obj hGq _) (Functor.congr_obj hGq _) ?_
       have e := Functor.congr_hom hGq β
       simp only [Functor.comp_map] at e
-      change a = _
+      show a = _
       rw [e]
       simp [β]
     have hψ : P.IsHomLift a (G.map β ≫ ξ.hom) := by

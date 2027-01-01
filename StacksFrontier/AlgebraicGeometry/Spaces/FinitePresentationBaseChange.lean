@@ -5,7 +5,6 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.CoveringComparison
 public import StacksFrontier.AlgebraicGeometry.Spaces.FinitePresentation
 public import StacksFrontier.AlgebraicGeometry.Spaces.FiniteTypeStack
 public import StacksFrontier.AlgebraicGeometry.Spaces.ImmersionBaseChange
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Quasi-separatedness and finite presentation are stable under base change

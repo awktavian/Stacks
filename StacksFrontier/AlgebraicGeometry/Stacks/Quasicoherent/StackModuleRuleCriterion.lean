@@ -47,6 +47,8 @@ the higher direct images at the two universes are compared, which is the hypothe
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits ZeroObject
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+
 universe u t
 
 namespace AlgebraicGeometry.Stack

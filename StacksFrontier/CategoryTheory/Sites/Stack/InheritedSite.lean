@@ -216,26 +216,3 @@ lemma inheritedTopology_eq (p : 𝒮 ⥤ 𝒞) (J : GrothendieckTopology 𝒞) :
 end Functor
 
 end CategoryTheory
-
-@[expose] public section
-open CategoryTheory CategoryTheory.Limits
-namespace Stacks.SheafOfModules.SmallModelSite
-universe u u₁ v₁
-variable {C : Type u₁} [Category.{v₁} C] [EssentiallySmall.{u} C]
-
-/-- The equivalence between a model of `C` in the universe `u` and `C` itself, in the direction
-in which the model is the source. -/
-noncomputable def equivalence : SmallModel.{u} C ≌ C where
-  functor := (equivSmallModel.{u} C).inverse
-  inverse := (equivSmallModel.{u} C).functor
-  unitIso := (equivSmallModel.{u} C).counitIso.symm
-  counitIso := (equivSmallModel.{u} C).unitIso.symm
-  functor_unitIso_comp _ := by simp
-
-/-- The model has fibre products, transported from the given site along the model
-equivalence. -/
-instance hasPullbacks_smallModel [HasPullbacks C] : HasPullbacks (SmallModel.{u} C) :=
-  Adjunction.hasLimitsOfShape_of_equivalence (equivalence.{u} (C := C)).functor
-
-end Stacks.SheafOfModules.SmallModelSite
-end

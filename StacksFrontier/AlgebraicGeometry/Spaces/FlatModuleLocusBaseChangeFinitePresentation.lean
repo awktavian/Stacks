@@ -73,10 +73,10 @@ flatLocus_modulePullback_eq_preimage_and_isOpen_of_isFinitePresentationOnSite"]
 theorem flatLocus_modulePullback_eq_preimage_of_isFinitePresentationOnSite
     {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'}
     {g' : X' ⟶ X} (sq : IsPullback g'.hom f'.hom f.hom g.hom)
-    (F : Modules.{u, u} B S hS X.obj X.property) (hF : SheafOfModules.IsFinitePresentationOnSite F)
+    (F : Modules.{u, u} B S hS X.1 X.2) (hF : SheafOfModules.IsFinitePresentationOnSite F)
     (hg : IsFlat B S hS g.hom) :
-    flatLocus B S hS X'.property f'.hom ((modulePullback B S hS g').obj F) =
-      pointsMap B S hS X'.obj g'.hom ⁻¹' flatLocus B S hS X.property f.hom F := by
+    flatLocus B S hS X'.2 f'.hom ((modulePullback B S hS g').obj F) =
+      pointsMap B S hS X'.1 g'.hom ⁻¹' flatLocus B S hS X.2 f.hom F := by
   have hpb : IsPullback g' f' f g :=
     IsPullback.of_map (ObjectProperty.ι _) (ObjectProperty.hom_ext _ sq.w) (by simpa using sq)
   have := hF
@@ -85,7 +85,7 @@ theorem flatLocus_modulePullback_eq_preimage_of_isFinitePresentationOnSite
     exact Stacks.Sheaves.FinitePresentation.pullbackModules_isFinitePresentationOnSite
       (smallEtaleRingedToposModulesHom B S hS g') F hF
   refine Set.ext fun x' => ?_
-  obtain ⟨xbar, rfl⟩ := exists_geometricRepresentative B S hS X'.obj x'
+  obtain ⟨xbar, rfl⟩ := exists_geometricRepresentative B S hS X'.1 x'
   rw [Set.mem_preimage,
     mem_flatLocus_iff_isFlatOverAtGeometricPoint B S hS f'
       ((modulePullback B S hS g').obj F) xbar,
@@ -113,18 +113,18 @@ Stacks 05WV, hence open"]
 theorem flatLocus_modulePullback_eq_preimage_and_isOpen_of_isFinitePresentationOnSite
     {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'}
     {g' : X' ⟶ X} (sq : IsPullback g'.hom f'.hom f.hom g.hom)
-    (F : Modules.{u, u} B S hS X.obj X.property) (hg : IsFlat B S hS g.hom)
+    (F : Modules.{u, u} B S hS X.1 X.2) (hg : IsFlat B S hS g.hom)
     (hf : IsLocallyOfFinitePresentation B S hS f.hom)
     (hF : SheafOfModules.IsFinitePresentationOnSite F) :
-    flatLocus B S hS X'.property f'.hom ((modulePullback B S hS g').obj F) =
-        pointsMap B S hS X'.obj g'.hom ⁻¹' flatLocus B S hS X.property f.hom F ∧
-      IsOpen (flatLocus B S hS X'.property f'.hom ((modulePullback B S hS g').obj F)) := by
+    flatLocus B S hS X'.2 f'.hom ((modulePullback B S hS g').obj F) =
+        pointsMap B S hS X'.1 g'.hom ⁻¹' flatLocus B S hS X.2 f.hom F ∧
+      IsOpen (flatLocus B S hS X'.2 f'.hom ((modulePullback B S hS g').obj F)) := by
   have : SheafOfModules.IsFinitePresentationOnSite F := hF
   have heq := flatLocus_modulePullback_eq_preimage_of_isFinitePresentationOnSite B S hS sq F hF hg
   refine ⟨heq, ?_⟩
   rw [heq]
-  exact (isOpen_flatLocus_of_isFinitePresentationOnCharts B S hS X.property f.hom F hf
-    (isQuasicoherentOnCharts_of_isFinitePresentationOnSite B S hS X.property F hF)
+  exact (isOpen_flatLocus_of_isFinitePresentationOnCharts B S hS X.2 f.hom F hf
+    (isQuasicoherentOnCharts_of_isFinitePresentationOnSite B S hS X.2 F hF)
     (isFinitePresentationOnCharts_of_isFinitePresentationOnSite B S hS X F
       (SheafOfModules.isQuasicoherentOnSite_of_isFinitePresentationOnSite F) hF)).preimage
     (continuous_pointsMap B S hS g'.hom)

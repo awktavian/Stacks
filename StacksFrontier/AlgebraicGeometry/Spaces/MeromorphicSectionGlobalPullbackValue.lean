@@ -81,7 +81,7 @@ noncomputable def toMeromorphicSectionSheaf
 
 section Value
 
-variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (M : Modules.{u, u} B S hS Y.obj Y.property)
+variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (M : Modules.{u, u} B S hS Y.1 Y.2)
   (hf : PullbacksMeromorphicSections B S hS f.hom)
 
 /-- **The descended morphism of the chartwise rule on an étale chart above a cartesian base
@@ -95,14 +95,14 @@ This is `AlgebraicGeometry.Space.descendedSection_restrict`, exactly as
 `AlgebraicGeometry.Space.meromorphicSectionsDescendedHom_restrict` is over the presheaf of
 sectionwise localizations. -/
 theorem meromorphicSectionSheafDescendedHom_restrict
-    (G : Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1)))
+    (G : Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1)))
     (H : Sheaf (SpacesEtale.topology B S hS X) (Type (u + 1)))
     (i : G ≅ (comparisonRestriction B S hS X).obj H)
-    (α : meromorphicSectionModuleSetUp B S hS X.obj X.property
+    (α : meromorphicSectionModuleSetUp B S hS X.1 X.2
       ((modulePullback B S hS f).obj M) ⟶ G.obj)
-    (U : SmallEtale B S hS X.obj) (V : SmallEtale B S hS Y.obj)
+    (U : SmallEtale B S hS X.1) (V : SmallEtale B S hS Y.1)
     (k : (comparisonFunctor B S hS X).obj U ⟶ chartBaseChange B S hS f V)
-    (s : (meromorphicSectionModuleSetUp B S hS Y.obj Y.property M).obj (op V)) :
+    (s : (meromorphicSectionModuleSetUp B S hS Y.1 Y.2 M).obj (op V)) :
     H.obj.map k.op
         ((meromorphicSectionSheafDescendedHom B S hS f M hf G H i α).app (op V) s) =
       i.hom.hom.app (op U) (α.app (op U) (ULift.up
@@ -124,25 +124,25 @@ charts that the arrow `U ⟶ X ×_Y V` determines:
 Every meromorphic section is locally of this shape, the sheaf `𝒦(M)` of Stacks 0EN5 being a
 sheafification, so this computes the global map of part (1) wherever it can be computed. -/
 theorem pullbackMeromorphicSection_eval
-    (s : MeromorphicSection.{u, u} B S hS Y.obj Y.property M)
-    (U : SmallEtale B S hS X.obj) (V : SmallEtale B S hS Y.obj)
+    (s : MeromorphicSection.{u, u} B S hS Y.1 Y.2 M)
+    (U : SmallEtale B S hS X.1) (V : SmallEtale B S hS Y.1)
     (k : (comparisonFunctor B S hS X).obj U ⟶ chartBaseChange B S hS f V)
-    (t : (meromorphicSectionModule B S hS Y.obj Y.property M).obj (op V))
-    (ht : s.eval (op V) = toMeromorphicSectionSheaf B S hS Y.obj Y.property M V t) :
+    (t : (meromorphicSectionModule B S hS Y.1 Y.2 M).obj (op V))
+    (ht : s.eval (op V) = toMeromorphicSectionSheaf B S hS Y.1 Y.2 M V t) :
     (pullbackMeromorphicSection B S hS f M hf s).eval (op U) =
-      toMeromorphicSectionSheaf B S hS X.obj X.property ((modulePullback B S hS f).obj M) U
+      toMeromorphicSectionSheaf B S hS X.1 X.2 ((modulePullback B S hS f).obj M) U
         (chartPullbackMeromorphicSectionsSheaf B S hS f M hf
           (chartDiagramOfBaseChangeArrow B S hS f U V k) t) := by
-  set GX := meromorphicSectionSheafSet B S hS X.obj X.property ((modulePullback B S hS f).obj M)
+  set GX := meromorphicSectionSheafSet B S hS X.1 X.2 ((modulePullback B S hS f).obj M)
   set H := (comparisonRestriction B S hS X).objPreimage GX
   set i := ((comparisonRestriction B S hS X).objObjPreimageIso GX).symm
-  set α : meromorphicSectionModuleSetUp B S hS X.obj X.property
+  set α : meromorphicSectionModuleSetUp B S hS X.1 X.2
       ((modulePullback B S hS f).obj M) ⟶ GX.obj :=
-    Functor.whiskerRight (toSheafify (SmallEtale.topology B S hS X.obj)
-      (meromorphicSectionModuleUp B S hS X.obj X.property ((modulePullback B S hS f).obj M)))
+    Functor.whiskerRight (toSheafify (SmallEtale.topology B S hS X.1)
+      (meromorphicSectionModuleUp B S hS X.1 X.2 ((modulePullback B S hS f).obj M)))
       (CategoryTheory.forget AddCommGrpCat.{u + 1})
-  set Ψ := (sheafifyForgetHomEquiv B S hS Y.obj
-      (meromorphicSectionModuleUp B S hS Y.obj Y.property M)
+  set Ψ := (sheafifyForgetHomEquiv B S hS Y.1
+      (meromorphicSectionModuleUp B S hS Y.1 Y.2 M)
       ((spacesDirectImageRestriction B S hS f).obj H)).symm
     (meromorphicSectionSheafDescendedHom B S hS f M hf GX H i α)
   have hstep : (pullbackMeromorphicSection B S hS f M hf s).eval (op U) =
@@ -153,14 +153,14 @@ theorem pullbackMeromorphicSection_eval
     (((Functor.sectionsFunctor _).map Ψ) s) U V k
   have hσ : (((Functor.sectionsFunctor _).map Ψ) s).val (op V) =
       Ψ.app (op V) (s.eval (op V)) := rfl
-  have hΨt : Ψ.app (op V) (toMeromorphicSectionSheaf B S hS Y.obj Y.property M V t) =
+  have hΨt : Ψ.app (op V) (toMeromorphicSectionSheaf B S hS Y.1 Y.2 M V t) =
       (meromorphicSectionSheafDescendedHom B S hS f M hf GX H i α).app (op V)
         (ULift.up t) :=
     congrArg
-      (fun φ : meromorphicSectionModuleSetUp B S hS Y.obj Y.property M ⟶
+      (fun φ : meromorphicSectionModuleSetUp B S hS Y.1 Y.2 M ⟶
           ((spacesDirectImageRestriction B S hS f).obj H).obj ↦ φ.app (op V) (ULift.up t))
-      (sheafifyForgetHomEquiv_symm_comp B S hS Y.obj
-        (meromorphicSectionModuleUp B S hS Y.obj Y.property M)
+      (sheafifyForgetHomEquiv_symm_comp B S hS Y.1
+        (meromorphicSectionModuleUp B S hS Y.1 Y.2 M)
         ((spacesDirectImageRestriction B S hS f).obj H)
         (meromorphicSectionSheafDescendedHom B S hS f M hf GX H i α))
   have hres := meromorphicSectionSheafDescendedHom_restrict B S hS f M hf GX H i α
@@ -174,11 +174,11 @@ theorem pullbackMeromorphicSection_eval
 /-- The chartwise pullback of meromorphic sections depends on the vertical morphism of a diagram
 of étale charts and not on the proof that the diagram commutes. -/
 theorem chartPullbackMeromorphicSectionsSheaf_congr
-    {U : SmallEtale B S hS X.obj} {V : SmallEtale B S hS Y.obj}
-    {g g' : (SmallEtale.toOver B S hS X.obj).obj U ⟶ (SmallEtale.toOver B S hS Y.obj).obj V}
-    {hc : U.obj.hom ≫ f.hom = yoneda.map g ≫ V.obj.hom}
-    {hc' : U.obj.hom ≫ f.hom = yoneda.map g' ≫ V.obj.hom} (hg : g = g')
-    (t : (meromorphicSectionModule B S hS Y.obj Y.property M).obj (op V)) :
+    {U : SmallEtale B S hS X.1} {V : SmallEtale B S hS Y.1}
+    {g g' : (SmallEtale.toOver B S hS X.1).obj U ⟶ (SmallEtale.toOver B S hS Y.1).obj V}
+    {hc : U.1.hom ≫ f.hom = yoneda.map g ≫ V.1.hom}
+    {hc' : U.1.hom ≫ f.hom = yoneda.map g' ≫ V.1.hom} (hg : g = g')
+    (t : (meromorphicSectionModule B S hS Y.1 Y.2 M).obj (op V)) :
     chartPullbackMeromorphicSectionsSheaf B S hS f M hf ⟨U, V, g, hc⟩ t =
       chartPullbackMeromorphicSectionsSheaf B S hS f M hf ⟨U, V, g', hc'⟩ t := by
   cases hg
@@ -194,17 +194,17 @@ This is `AlgebraicGeometry.Space.pullbackMeromorphicSection_eval` at the arrow i
 cartesian base change that `d` determines, the two constructions being mutually inverse
 (`AlgebraicGeometry.Space.chartDiagramOfBaseChangeArrow_baseChangeArrow`). -/
 theorem pullbackMeromorphicSection_eval_chartDiagram
-    (s : MeromorphicSection.{u, u} B S hS Y.obj Y.property M)
-    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
-    (t : (meromorphicSectionModule B S hS Y.obj Y.property M).obj (op d.V))
-    (ht : s.eval (op d.V) = toMeromorphicSectionSheaf B S hS Y.obj Y.property M d.V t) :
+    (s : MeromorphicSection.{u, u} B S hS Y.1 Y.2 M)
+    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+    (t : (meromorphicSectionModule B S hS Y.1 Y.2 M).obj (op d.V))
+    (ht : s.eval (op d.V) = toMeromorphicSectionSheaf B S hS Y.1 Y.2 M d.V t) :
     (pullbackMeromorphicSection B S hS f M hf s).eval (op d.U) =
-      toMeromorphicSectionSheaf B S hS X.obj X.property ((modulePullback B S hS f).obj M) d.U
+      toMeromorphicSectionSheaf B S hS X.1 X.2 ((modulePullback B S hS f).obj M) d.U
         (chartPullbackMeromorphicSectionsSheaf B S hS f M hf d t) := by
   obtain ⟨U, V, g, hc⟩ := d
   refine (pullbackMeromorphicSection_eval B S hS f M hf s U V
     (baseChangeArrowOfChartDiagram B S hS f ⟨U, V, g, hc⟩) t ht).trans
-    (congrArg (toMeromorphicSectionSheaf B S hS X.obj X.property
+    (congrArg (toMeromorphicSectionSheaf B S hS X.1 X.2
       ((modulePullback B S hS f).obj M) U) ?_)
   exact chartPullbackMeromorphicSectionsSheaf_congr B S hS f M hf
     (chartDiagramOfBaseChangeArrow_baseChangeArrow_g B S hS f ⟨U, V, g, hc⟩) t

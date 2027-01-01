@@ -42,8 +42,8 @@ universe w v u v' u'
 
 namespace Stacks.Sheaves.StalkPullback
 
-variable {X : AlgebraicGeometry.RingedSite.{u, v, w}}
-  {Y : AlgebraicGeometry.RingedSite.{u', v', w}}
+variable {X : AlgebraicGeometry.RingedTopos.{v, u, w}}
+  {Y : AlgebraicGeometry.RingedTopos.{v', u', w}}
   [LocallySmall.{w} X.C] [LocallySmall.{w} Y.C]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -115,7 +115,7 @@ end Stacks.Sheaves.StalkPullback
 
 namespace AlgebraicGeometry.RingedToposHom
 
-variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w}}
+variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

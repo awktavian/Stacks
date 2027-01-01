@@ -35,6 +35,9 @@ open Stacks.Cohomology.DerivedPullbackCompositionOfToposHom
 
 universe u
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 namespace Stacks.Homology
 
 variable {MA MA' Sp Sp' X0 X0' E E' : Type*} [Category* MA] [Category* MA'] [Category* Sp]
@@ -310,12 +313,10 @@ theorem pathZ_tail_eq {D : Type*} [Category* D] (Qh : HomotopyCategory E' (Compl
       Qh.map ((homotopyEdgeIso pb).hom.app P) ≫
       Qh.map ((a'.mapHomologicalComplex (ComplexShape.up ℤ) ⋙
               HomotopyCategory.quotient _ _).map τc) := by
-  have key := @pathZ_tail_eq_aux _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
-    Ψ₁ Ψ₂ _ _ t j ε f g0z g0 ε' fε εg sc j' t' ext a a'
-    hAt _ _ _ _ _ _ _ _ _ _ hAt' hAext _ _ _ _ hts het _
+  refine Eq.trans ?_
+      ((congrArg Qh.map (pathZ_tail_eq_aux Ψ₁ Ψ₂ t j ε f g0z g0 ε' fε εg sc j' t' ext a a'
     pc1 e pc2 z m1 κ m2 tp η η' pb τm sqI hsq M1 hM1 M2 hM2 tpc htpc Hη hHη Hη' hHη'
-    (by intro M; simpa using hmod M) P τc hτ azph haz
-  refine Eq.trans ?_ ((congrArg Qh.map key).trans ?_)
+    (fun M => by simpa using hmod M) P τc hτ azph haz)).trans ?_)
   · exact ((Qh.map_comp _ _).trans (congrArg (Qh.map _ ≫ ·) (Qh.map_comp _ _))).symm
   · exact (Qh.map_comp _ _).trans (congrArg (Qh.map _ ≫ ·) (Qh.map_comp _ _))
 
@@ -366,6 +367,7 @@ theorem pullback_mapHomotopyCategory_eqToHom {X Y : Scheme.{u}} {t₁ t₂ : X �
         (ComplexShape.up ℤ)).hom.app Q := by
   subst h
   simp [Stacks.Homology.mapHomotopyCategoryIso_hom_app_eq]
+  rfl
 
 end AlgebraicGeometry
 

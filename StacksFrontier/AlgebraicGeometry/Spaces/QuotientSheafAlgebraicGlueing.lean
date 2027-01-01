@@ -134,15 +134,13 @@ public theorem locallySurjective_sigmaDesc_yoneda_map {C : Type (u + 1)} [Catego
   have : Presheaf.IsLocallySurjective J (Sigma.desc fun i ↦ shrinkYoneda.map (f i)) :=
     (GrothendieckTopology.ofArrows_mem_iff_isLocallySurjective_sigmaDesc_shrinkYoneda_map
       J f).mp hcover
-  have : HasColimitsOfShape (Discrete I) (Cᵒᵖ ⥤ Type u) :=
-    functorCategoryHasColimitsOfShape
   let e : (∐ fun i ↦ shrinkYoneda.{u}.obj (Y i)) ≅ ∐ fun i ↦ yoneda.obj (Y i) :=
     Sigma.mapIso fun i ↦ shrinkYonedaIsoYoneda.app (Y i)
   have hfac : e.hom ≫ Sigma.desc (fun i ↦ yoneda.map (f i)) =
       Sigma.desc (fun i ↦ shrinkYoneda.map (f i)) ≫ (shrinkYonedaIsoYoneda.app T).hom := by
     refine Sigma.hom_ext _ _ fun i ↦ ?_
     dsimp only [e]
-    simp only [Sigma.ι_mapIso_hom_assoc, Sigma.ι_comp_desc, Sigma.ι_comp_desc_assoc]
+    simp only [Sigma.ι_mapIso_hom_assoc, Sigma.ι_desc, Sigma.ι_desc_assoc]
     exact (shrinkYonedaIsoYoneda.hom.naturality (f i)).symm
   rw [← Presheaf.comp_isLocallySurjective_iff J e.hom, hfac]
   infer_instance

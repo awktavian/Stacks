@@ -26,13 +26,6 @@ Stacks 09RJ use.
 * [Stacks Project, Tag 09RJ](https://stacks.math.columbia.edu/tag/09RJ)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance]
-  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleModelHom
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -43,7 +36,8 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
-attribute [-instance] SheafOfModules.hasCoproducts_derivedCategory
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+attribute [-instance] SheafOfModules.hasColimitsOfShape_discrete_derivedCategory
 attribute [local instance] HasDerivedCategory.standard
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -179,7 +173,7 @@ theorem spacesEtaleModelDerivedPullbackSquareIso_prism {P' P₁ U' U₁ LP LU : 
   have R1 := spacesEtaleModelDerivedPullbackSquareIso_hom_app_comp B S hS πU₁ πP₁ j₁ jL e₁ A
   have R2 := spacesEtaleModelDerivedPullbackCompIsoOfEq_cocycle B S hS πP' tP j₁ eP rfl e₁ hr₁ A
   simp only [Category.assoc]
-  simp only [L1, reassoc_of% L2, ← L3, reassoc_of% L4, L5, R1, ← R2]
+  rw [L1, reassoc_of% L2, ← L3, reassoc_of% L4, L5, R1, ← R2]
 
 section IsoSquare
 
@@ -205,8 +199,8 @@ instance isEquivalence_derivedPullback_spacesEtaleModelHom {X Y : AlgebraicSpace
   (spacesEtaleModelDerivedPullbackEquivalence B S hS k).isEquivalence_functor
 
 variable {Wo : AlgebraicSpaces B S hS} {Ve : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor Wo.obj} {fV : Ve ⟶ Wo.obj}
-  (hsq : IsElementaryDistinguishedSquare B S hS Wo.property Uo fV)
+  {Uo : Subfunctor Wo.1} {fV : Ve ⟶ Wo.1}
+  (hsq : IsElementaryDistinguishedSquare B S hS Wo.2 Uo fV)
   {U₁ V₁ P₁ : AlgebraicSpaces B S hS} (iU : U₁ ⟶ Wo) (iV : V₁ ⟶ Wo) (iUP : P₁ ⟶ U₁)
   (iVP : P₁ ⟶ V₁) (cS : iUP ≫ iU = iVP ≫ iV)
   (τU : edsOpen B S hS hsq ⟶ U₁) (τV : edsEtale B S hS hsq ⟶ V₁) (τP : edsInter B S hS hsq ⟶ P₁)

@@ -51,8 +51,6 @@ by `AlgebraicGeometry.Space.idealPowerMultiple_eq_idealPowSubmodule`.
 * [Stacks Project, Tag 03M1](https://stacks.math.columbia.edu/tag/03M1)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite

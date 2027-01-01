@@ -84,7 +84,7 @@ private theorem isFlat_ofSchemeHom_of_flat_stalkMap {U V : Scheme.{u}} (g : U �
     (hg : (g.stalkMap x).hom.Flat) :
     MorphismOfGerms.IsFlat (MorphismOfGerms.ofSchemeHom g x) := by
   refine ⟨⟨⊤, by simp, U.topIso.hom ≫ g, by change g x = g x; rfl⟩, rfl, ?_⟩
-  change ((U.topIso.hom ≫ g).stalkMap ⟨x, by simp⟩).hom.Flat
+  show ((U.topIso.hom ≫ g).stalkMap ⟨x, by simp⟩).hom.Flat
   exact (congrArg (fun k => k.hom.Flat)
     (Scheme.Hom.stalkMap_comp U.topIso.hom g ⟨x, by simp⟩)).mpr
       (hg.comp (Flat.stalkMap U.topIso.hom ⟨x, by simp⟩))
@@ -131,8 +131,8 @@ along the image of the ambient morphism.** If the morphism of special fibres is 
 every point `x'` of the ambient source, the structure morphism `g'` of the ambient target is
 flat at the image of `x'` under the ambient morphism. -/
 theorem isFlatAt_g'_of_isFlat_f (hf : IsFlat T S hS D.f)
-    (x' : points T S hS D.X'.obj) :
-    IsFlatAt T S hS D.g' (pointsMap T S hS D.X'.obj D.f' x') := by
+    (x' : points T S hS D.X'.1) :
+    IsFlatAt T S hS D.g' (pointsMap T S hS D.X'.1 D.f' x') := by
   classical
   let Tscheme := BigFppfOver.toScheme T S hS
   have : (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
@@ -221,7 +221,7 @@ theorem isFlatAt_g'_of_isFlat_f (hf : IsFlat T S hS D.f)
     (isAlgebraicSpace_yoneda T S hS W') D.X'.property qX' hqXsurj.1).mp hqXsurj x'
   obtain ⟨p, rfl⟩ := Quot.exists_rep z
   -- The square of charts of `g'`, pointed at the image of that point.
-  let c : EtaleChartAtPoint T S hS D.g' (pointsMap T S hS D.X'.obj D.f' x') :=
+  let c : EtaleChartAtPoint T S hS D.g' (pointsMap T S hS D.X'.1 D.f' x') :=
     { U := V'
       V := U'
       a := qY'
@@ -241,14 +241,14 @@ theorem isFlatAt_g'_of_isFlat_f (hf : IsFlat T S hS D.f)
           rw [pointsMap_comp]
           rfl
         rw [h1, ← hqXcomm, pointsMap_comp]
-        exact congrArg (pointsMap T S hS D.X'.obj D.f') hz }
+        exact congrArg (pointsMap T S hS D.X'.1 D.f') hz }
   refine (holdsOnEveryEtaleChartAtPoint_iff_some T S hS (@MorphismOfGerms.IsFlat.{u})
     MorphismOfGerms.isEtaleLocalOnSourceAndTarget_isFlat D.Y'.property D.B'.property
     D.g' _).mpr ⟨c, ?_⟩
   have hpoint : c.sourcePoint T S hS =
       (Tscheme.map β) ((Tscheme.map p.value) (⟨⊥, inferInstance⟩ :
         Spec (.of p.carrier))) := by
-    change (Tscheme.map (p.value ≫ β)) _ = _
+    show (Tscheme.map (p.value ≫ β)) _ = _
     rw [Tscheme.map_comp]
     rfl
   rw [hpoint]
@@ -261,10 +261,10 @@ end CartesianFiniteOrderDeformation
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 variable {X' Y' B' : AlgebraicSpaces B S hS}
-variable {X : Subfunctor X'.obj} {Y : Subfunctor Y'.obj} {B₀ : Subfunctor B'.obj}
-variable (f : X.toFunctor ⟶ Y.toFunctor) (f' : X'.obj ⟶ Y'.obj)
-variable (pX : X.toFunctor ⟶ B₀.toFunctor) (pX' : X'.obj ⟶ B'.obj)
-  (pY : Y.toFunctor ⟶ B₀.toFunctor) (pY' : Y'.obj ⟶ B'.obj)
+variable {X : Subfunctor X'.1} {Y : Subfunctor Y'.1} {B₀ : Subfunctor B'.1}
+variable (f : X.toFunctor ⟶ Y.toFunctor) (f' : X'.1 ⟶ Y'.1)
+variable (pX : X.toFunctor ⟶ B₀.toFunctor) (pX' : X'.1 ⟶ B'.1)
+  (pY : Y.toFunctor ⟶ B₀.toFunctor) (pY' : Y'.1 ⟶ B'.1)
 
 /-- The cartesian finite-order deformation of algebraic spaces presented by a commuting
 diagram of thickenings with the structure morphisms of the sources given separately. -/
@@ -326,8 +326,8 @@ theorem isFlatAt_base_of_isFlat_restriction
     (hinner : f ≫ pY = pX) (houter : f' ≫ pY' = pX')
     (hrestrict : X.ι ≫ f' = f ≫ Y.ι)
     (hXflat : IsFlat B S hS pX') (hfflat : IsFlat B S hS f)
-    (x' : points B S hS X'.obj) :
-    IsFlatAt B S hS pY' (pointsMap B S hS X'.obj f' x') :=
+    (x' : points B S hS X'.1) :
+    IsFlatAt B S hS pY' (pointsMap B S hS X'.1 f' x') :=
   CartesianFiniteOrderDeformation.isFlatAt_g'_of_isFlat_f
     (cartesianFiniteOrderDeformationOfDiagram B S hS f f' pX pX' pY pY' hiX hiY hiB hcartX
       hcartY hinner houter hrestrict hXflat) hfflat x'

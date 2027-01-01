@@ -77,6 +77,8 @@ namespace AlgebraicGeometry.RingedSite
 universe u
 
 attribute [local implicit_reducible]
+  HomologicalComplex.homologyFunctor
+  CategoryTheory.sheafCompose
   CategoryTheory.Functor.sheafPushforwardContinuous
   ModuleCat.restrictScalars
   ModuleCat.RestrictScalars.obj'

@@ -98,12 +98,12 @@ theorem hom_isoFormalSpectrumOfStageNatIsoBelow_comp
     (α : weakIdealsBelowInclusion B J₀ ⋙ stageBaseChangeDiagram D v ≅
       weakIdealsBelowInclusion B J₀ ⋙ (kerProjectionDiagram f ⋙ formalSpectrumDiagram E))
     (hα : ∀ J : WeakIdealsBelow B J₀,
-      α.hom.app J ≫ formalSpectrumInclusion E ((kerProjectionDiagram f).obj J.val) ≫
+      α.hom.app J ≫ formalSpectrumInclusion E ((kerProjectionDiagram f).obj J.1) ≫
           formalSpectrumMap hB c =
-        pullback.fst (formalSpectrumInclusion D J.val) v ≫ formalSpectrumInclusion D J.val) :
+        pullback.fst (formalSpectrumInclusion D J.1) v ≫ formalSpectrumInclusion D J.1) :
     (isoFormalSpectrumOfStageNatIsoBelow f hB.1 D v E J₀ α).hom ≫ formalSpectrumMap hB c = v := by
   refine (cancel_epi (isoColimitStageBaseChangeBelow D v hB.1 J₀).inv).mp ?_
-  change (isoColimitStageBaseChangeBelow D v hB.1 J₀).inv ≫
+  show (isoColimitStageBaseChangeBelow D v hB.1 J₀).inv ≫
       ((isoColimitStageBaseChangeBelow D v hB.1 J₀).hom ≫
         ((HasColimit.isoOfNatIso α).hom ≫
           (colimitIsoFormalSpectrumOfCompletionBelow f hB.1 E J₀).hom)) ≫
@@ -113,15 +113,15 @@ theorem hom_isoFormalSpectrumOfStageNatIsoBelow_comp
   refine colimit.hom_ext fun J => ?_
   have hrhs : colimit.ι (weakIdealsBelowInclusion B J₀ ⋙ stageBaseChangeDiagram D v) J ≫
       (isoColimitStageBaseChangeBelow D v hB.1 J₀).inv ≫ v =
-      pullback.fst (formalSpectrumInclusion D J.val) v ≫ formalSpectrumInclusion D J.val := by
+      pullback.fst (formalSpectrumInclusion D J.1) v ≫ formalSpectrumInclusion D J.1 := by
     rw [← Category.assoc, ι_isoColimitStageBaseChangeBelow_inv]
     exact pullback.condition.symm
   have hlhs : colimit.ι (weakIdealsBelowInclusion B J₀ ⋙ stageBaseChangeDiagram D v) J ≫
       ((HasColimit.isoOfNatIso α).hom ≫
           (colimitIsoFormalSpectrumOfCompletionBelow f hB.1 E J₀).hom) ≫
         formalSpectrumMap hB c =
-      pullback.fst (formalSpectrumInclusion D J.val) v ≫ formalSpectrumInclusion D J.val := by
-    rw [← Category.assoc, ← Category.assoc, HasColimit.ι_isoOfNatIso_hom, Category.assoc,
+      pullback.fst (formalSpectrumInclusion D J.1) v ≫ formalSpectrumInclusion D J.1 := by
+    rw [← Category.assoc, ← Category.assoc, HasColimit.isoOfNatIso_ι_hom, Category.assoc,
       Category.assoc, ι_colimitIsoFormalSpectrumOfCompletionBelow_hom_assoc]
     exact hα J
   exact hlhs.trans hrhs.symm

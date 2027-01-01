@@ -366,7 +366,7 @@ theorem isClopen_identityArrowOpens (u : G.objects.left) :
 /-- The open subscheme cut out by an identity arrow has at most one point. -/
 instance subsingleton_openOver_identityArrowOpens (u : G.objects.left) :
     Subsingleton (openOver G.arrows (identityArrowOpens G u)).left :=
-  ⟨fun a b => Subtype.ext (a.property.trans b.property.symm)⟩
+  ⟨fun a b => Subtype.ext (a.2.trans b.2.symm)⟩
 
 /-- Every identity arrow lies in the piece through an identity arrow, the object scheme having
 only one point. -/
@@ -413,7 +413,7 @@ def identityOpenFiniteSubgroupoid (u : G.objects.left) : OpenFiniteSubgroupoid G
 theorem range_identityOpenFiniteSubgroupoid_inclusion (u : G.objects.left) :
     Set.range (identityOpenFiniteSubgroupoid G u).inclusion.mapArrows.left.base =
       {G.identity.left.base u} := by
-  change Set.range (openOverι G.arrows (identityArrowOpens G u)).left.base =
+  show Set.range (openOverι G.arrows (identityArrowOpens G u)).left.base =
     {G.identity.left.base u}
   exact congrArg (fun V : G.arrows.left.Opens => (V : Set G.arrows.left))
     (opensRange_openOverι_left G.arrows (identityArrowOpens G u))

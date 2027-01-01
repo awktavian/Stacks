@@ -53,22 +53,22 @@ private lemma localized_integralClosureMap_surjective
   obtain ⟨⟨c, s⟩, rfl⟩ := IsLocalizedModule.mk'_surjective p.primeCompl
     (LocalizedModule.mkLinearMap p.primeCompl C) x
   obtain ⟨⟨a, t⟩, ht⟩ := IsLocalization.mk'_surjective (Submonoid.powers f)
-    (e.symm c.val)
-  have hrep : c.val = e (IsLocalization.mk' (Localization.Away f) a t) := by
+    (e.symm c.1)
+  have hrep : c.1 = e (IsLocalization.mk' (Localization.Away f) a t) := by
     simpa using (congrArg e ht).symm
   have hspec := congrArg e (IsLocalization.mk'_spec (Localization.Away f) a t)
   simp only [map_mul, ← hrep, AlgEquiv.commutes] at hspec
-  obtain ⟨n, hn⟩ := (Submonoid.mem_powers_iff t.val f).mp t.property
+  obtain ⟨n, hn⟩ := (Submonoid.mem_powers_iff t.1 f).mp t.2
   rw [← hn] at hspec
   have hca : φ a = (f ^ n) • c := by
     apply Subtype.ext
-    change algebraMap C (FractionRing A) (φ a) =
+    show algebraMap C (FractionRing A) (φ a) =
       algebraMap C (FractionRing A) ((f ^ n) • c)
     calc
       algebraMap C (FractionRing A) (φ a) = algebraMap A (FractionRing A) a := by
         simpa [φ] using
           (IsScalarTower.algebraMap_apply A C (FractionRing A) a).symm
-      _ = algebraMap A (FractionRing A) (f ^ n) * c.val := hspec.symm.trans (mul_comm _ _)
+      _ = algebraMap A (FractionRing A) (f ^ n) * c.1 := hspec.symm.trans (mul_comm _ _)
       _ = algebraMap C (FractionRing A) ((f ^ n) • c) := by
         rw [Algebra.smul_def, map_mul,
           IsScalarTower.algebraMap_apply A C (FractionRing A) (f ^ n)]
@@ -76,7 +76,7 @@ private lemma localized_integralClosureMap_surjective
   let s₀ : p.primeCompl := ⟨f ^ n, fun hmem => hf
     (Ideal.IsPrime.mem_of_pow_mem (inferInstance : p.IsPrime) n hmem)⟩
   refine ⟨IsLocalizedModule.mk' (LocalizedModule.mkLinearMap p.primeCompl A) a (s₀ * s), ?_⟩
-  change (IsLocalizedModule.map p.primeCompl
+  show (IsLocalizedModule.map p.primeCompl
     (LocalizedModule.mkLinearMap p.primeCompl A)
     (LocalizedModule.mkLinearMap p.primeCompl C) φ
       (IsLocalizedModule.mk' (LocalizedModule.mkLinearMap p.primeCompl A) a (s₀ * s))) = _
@@ -179,11 +179,10 @@ public lemma module_finite_integralClosure_fractionRing
     {A : Type*} [CommRing A] [IsReduced A]
     (hA : IsNagataRing A) :
     Module.Finite A ↥(integralClosure A (FractionRing A)) := by
-  let : IsNoetherianRing A := hA.isNoetherianRing
+  let : IsNoetherianRing A := hA.1
   let : IsIntegralClosure (integralClosure A (FractionRing A)) A (FractionRing A) :=
     integralClosure.isIntegralClosure A (FractionRing A)
-  exact IsIntegralClosure.finite_of_essFiniteType_of_isReduced (S :=
-      FractionRing A) hA.isJapaneseRing_quotient
+  exact IsIntegralClosure.finite_of_essFiniteType_of_isReduced (S := FractionRing A) hA.2
 
 /-- The integral closure of a reduced Nagata ring in its total ring of fractions is Nagata. -/
 @[stacks 0C3S "Nagata", ega "IV 7.8.3" "(vii)"]
@@ -206,7 +205,7 @@ public lemma isFiniteLength_integralClosure_quotient
     IsFiniteLength A
       (↥(integralClosure A (FractionRing A)) ⧸
         LinearMap.range (Algebra.linearMap A ↥(integralClosure A (FractionRing A)))) := by
-  let : IsNoetherianRing A := hA.isNoetherianRing
+  let : IsNoetherianRing A := hA.1
   let C := ↥(integralClosure A (FractionRing A))
   let φ := Algebra.linearMap A C
   let Q := C ⧸ LinearMap.range φ

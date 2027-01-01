@@ -68,8 +68,10 @@ private theorem toLinearMap_map_id_eq_lTensor {R S A B D : Type*} [CommRing R] [
 -- needed: `perfectBase_fg_assemble`'s `simp [AlgHom.toRingHom_eq_coe]` step needs
 -- `g.toLinearMap x` and `g x` accepted as defeq.
 set_option backward.isDefEq.respectTransparency false in
+set_option maxHeartbeats 400000 in
+-- needed: `perfectBase_fg_assemble` exhausts the default elaboration budget (whnf
+-- timeout), and its instance search exceeds the default instance-search budget
 set_option synthInstance.maxHeartbeats 50000 in
--- needed: instance search in `perfectBase_fg_assemble` exceeds the default instance-search budget
 /-- The ★ and A3 base-change descent.
 
 MIG-FG is decomposed into two acyclic sub-lemmas plus an assembly. First, MIG-FG-A1

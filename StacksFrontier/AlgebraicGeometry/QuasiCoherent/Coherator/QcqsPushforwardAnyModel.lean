@@ -19,8 +19,8 @@ quasi-coherent derived categories `Stacks.Duality.quasiCoherentDerivedCategory` 
 statements built on them live. This file removes the pin.
 
 The route is the one
-`StacksFrontier/AlgebraicGeometry/QuasiCoherent/Coherator/AffinePushforwardAnyModel.lean` takes for
-an affine morphism, and the proofs below are that file's with the affine input replaced by the
+`StacksFrontier/AlgebraicGeometry/QuasiCoherent/Coherator/AffinePushforwardAnyModel.lean` takes for an
+affine morphism, and the proofs below are that file's with the affine input replaced by the
 quasi-compact quasi-separated one: the statement is first re-expressed with **no derived category
 in it at all** — the cohomology sheaves of `f_*I`, for `I` a K-injective resolution of a complex
 with quasi-coherent cohomology, are quasi-coherent — and then read back at an arbitrary
@@ -200,8 +200,8 @@ the form `CompactSpace` of the open subscheme. -/
 public theorem Scheme.Opens.compactSpace_inf {X : Scheme.{u}} [QuasiSeparatedSpace X]
     (U V : X.Opens) [CompactSpace U.toScheme] [CompactSpace V.toScheme] :
     CompactSpace (U ⊓ V).toScheme :=
-  isCompact_iff_compactSpace.1 (QuasiSeparatedSpace.inter_isCompact _ _ U.is_open'
-    (isCompact_iff_compactSpace.2 ‹_›) V.is_open' (isCompact_iff_compactSpace.2 ‹_›))
+  isCompact_iff_compactSpace.1 (QuasiSeparatedSpace.inter_isCompact _ _ U.2
+    (isCompact_iff_compactSpace.2 ‹_›) V.2 (isCompact_iff_compactSpace.2 ‹_›))
 
 end AlgebraicGeometry
 
@@ -224,7 +224,7 @@ theorem isQuasicoherent_homology_derivedPushforward_of_qcqs {X Y : Scheme.{u}} (
     ((DerivedCategory.homologyFunctor Y.Modules i).obj
       ((derivedPushforward f).obj K.obj)).IsQuasicoherent :=
   AlgebraicGeometry.AnyModel.isQuasicoherent_homologyFunctor_derivedPushforward_of_qcqs
-    f K.obj K.property i
+    f K.obj K.2 i
 
 /-- **Derived direct image along the inclusion of a quasi-compact open preserves quasi-coherent
 cohomology**, part (1) of [Stacks, Tag 08D5] for `j_W : W ⟶ X` with `W` a quasi-compact open of a

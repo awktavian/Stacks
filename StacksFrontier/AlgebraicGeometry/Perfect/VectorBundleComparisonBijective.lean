@@ -128,7 +128,7 @@ theorem boundedFiniteLocallyFreeComplex_single (M : X.Modules)
     boundedFiniteLocallyFreeComplex X ((CochainComplex.singleFunctor X.Modules 0).obj M) := by
   obtain ⟨hge, hle⟩ := isStrictlyGE_and_isStrictlyLE_single X M
   refine ⟨⟨(CochainComplex.plus_iff X.Modules _).2 ⟨0, hge⟩,
-    (CochainComplex.minus_iff _ _).2 ⟨0, hle⟩⟩, ?_⟩
+    (CochainComplex.minus_iff _).2 ⟨0, hle⟩⟩, ?_⟩
   intro i
   by_cases hi : i = 0
   · subst i

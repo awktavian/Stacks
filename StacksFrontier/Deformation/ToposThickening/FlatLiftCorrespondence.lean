@@ -89,7 +89,7 @@ consumes, and condition (1) supplies the remaining comparison.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedSite RingedToposHom)
+open AlgebraicGeometry (RingedTopos RingedToposHom)
 open Stacks.SheafOfModules.FlatSquareZero (ringMap)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor)
 
@@ -97,8 +97,8 @@ universe v u w v' u' vS uS wS vS' uS' wS' e
 
 namespace Deformation.ToposThickening
 
-variable {X : RingedSite.{u, v, w}} {X' : RingedSite.{u', v', w}}
-  {S : RingedSite.{uS, vS, wS}} {S' : RingedSite.{uS', vS', wS'}}
+variable {X : RingedTopos.{v, u, w}} {X' : RingedTopos.{v', u', w}}
+  {S : RingedTopos.{vS, uS, wS}} {S' : RingedTopos.{vS', uS', wS'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [X'.J.HasSheafCompose (forget RingCat.{w})]
   [S.J.HasSheafCompose (forget RingCat.{wS})] [S'.J.HasSheafCompose (forget RingCat.{wS'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -120,8 +120,6 @@ variable {X : RingedSite.{u, v, w}} {X' : RingedSite.{u', v', w}}
 
 include comm
 
-omit [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]
-  [S.J.HasSheafCompose (forget AddCommGrpCat.{wS})] in
 /-- **The "if" half of Stacks 08MQ, read per module.** Granting that the square is strict, that
 `ℱ` is flat over `O_ℬ` and that the first factor `f^*𝒥 ⊗_O ℱ ⟶ I ⊗_O ℱ` of the canonical map is
 an isomorphism, an extension of `ℱ` by `I ⊗_O ℱ` over the thickening whose canonical action of
@@ -142,7 +140,7 @@ theorem isFlat_baseModule_of_fixedActionIdentity
     (E : Abelian.YonedaExtension ((structureRestrict i).obj F)
       ((structureRestrict i).obj (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i)).flip.obj
           F).obj hi.I)) 0)
-    (hE : (extensionActionMap hi E).val = 𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing
+    (hE : (extensionActionMap hi E).1 = 𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing
         i)).flip.obj F).obj hi.I)) :
     AlgebraicGeometry.SheafOfModules.IsFlat (baseModule f' E.Z.left) := by
   refine ((isFlat_iff_isIso_canonicalMap i t f f' hi ht comm F E.Z.left E.g

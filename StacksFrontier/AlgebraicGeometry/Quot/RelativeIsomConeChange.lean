@@ -132,7 +132,7 @@ isomorphisms. -/
 theorem isIso_relHomConeChange_iff (M N : D a₀) (i : I) (α : P.relHomObj κ' M N i) :
     IsIso (P.relHomConeChange κ κ' e he M N i α) ↔ IsIso α := by
   rw [relHomConeChange_apply]
-  change IsIso ((P.triangle (he i)).hom.app M ≫ (P.pull (e.hom.app i)).map α ≫
+  show IsIso ((P.triangle (he i)).hom.app M ≫ (P.pull (e.hom.app i)).map α ≫
     (P.triangle (he i)).inv.app N) ↔ _
   rw [isIso_comp_left_iff, isIso_comp_right_iff]
   refine ⟨fun h => ?_, fun _ => Functor.map_isIso _ _⟩
@@ -144,22 +144,22 @@ def relIsoFunctorConeChangeIso (M N : D a₀) :
     P.relIsoFunctor κ' hP M N ≅ P.relIsoFunctor κ hP M N :=
   NatIso.ofComponents
     (fun i => Equiv.toIso
-      { toFun := fun α => ⟨P.relHomConeChange κ κ' e he M N i.unop α.val,
-          (isIso_relHomConeChange_iff κ κ' e he M N i.unop α.val).2 α.property⟩
-        invFun := fun β => ⟨(P.relHomConeChange κ κ' e he M N i.unop).symm β.val,
+      { toFun := fun α => ⟨P.relHomConeChange κ κ' e he M N i.unop α.1,
+          (isIso_relHomConeChange_iff κ κ' e he M N i.unop α.1).2 α.2⟩
+        invFun := fun β => ⟨(P.relHomConeChange κ κ' e he M N i.unop).symm β.1,
           (isIso_relHomConeChange_iff κ κ' e he M N i.unop _).1 (by
             rw [Equiv.apply_symm_apply]
-            exact β.property)⟩
+            exact β.2)⟩
         left_inv := fun α => Subtype.ext (Equiv.symm_apply_apply _ _)
         right_inv := fun β => Subtype.ext (Equiv.apply_symm_apply _ _) })
     (fun {i j} g => congrArg TypeCat.ofHom (funext fun α => Subtype.ext
-      (relHomConeChange_relHomMap κ κ' e he hP M N g.unop α.val)))
+      (relHomConeChange_relHomMap κ κ' e he hP M N g.unop α.1)))
 
 omit κ' e he in
 /-- The relative Isom functor acts on a transition morphism by inverse image of morphisms. -/
 theorem relIsoFunctor_map_val (M N : D a₀) {i j : I} (g : j ⟶ i)
     (α : (P.relIsoFunctor κ hP M N).obj (Opposite.op i)) :
-    ((P.relIsoFunctor κ hP M N).map g.op α).val = P.relHomMap κ M N g α.val :=
+    ((P.relIsoFunctor κ hP M N).map g.op α).1 = P.relHomMap κ M N g α.1 :=
   rfl
 
 omit hP κ' e he in
@@ -184,14 +184,13 @@ def relIsoFunctorSymmIso (M N : D a₀) :
     P.relIsoFunctor κ hP M N ≅ P.relIsoFunctor κ hP N M :=
   NatIso.ofComponents
     (fun i => Equiv.toIso
-      { toFun := fun α => ⟨@inv _ _ _ _ α.val α.property, by have := α.property; infer_instance⟩
-        invFun := fun β => ⟨@inv _ _ _ _ β.val β.property, by have := β.property; infer_instance⟩
-        left_inv := fun α => Subtype.ext (by have := α.property; exact IsIso.inv_inv (f := α.val))
-        right_inv :=
-          fun β => Subtype.ext (by have := β.property; exact IsIso.inv_inv (f := β.val)) })
+      { toFun := fun α => ⟨@inv _ _ _ _ α.1 α.2, by have := α.2; infer_instance⟩
+        invFun := fun β => ⟨@inv _ _ _ _ β.1 β.2, by have := β.2; infer_instance⟩
+        left_inv := fun α => Subtype.ext (by have := α.2; exact IsIso.inv_inv (f := α.1))
+        right_inv := fun β => Subtype.ext (by have := β.2; exact IsIso.inv_inv (f := β.1)) })
     (fun {i j} g => congrArg TypeCat.ofHom (funext fun α => Subtype.ext (by
-      have := α.property
-      exact (P.relHomMap_inv κ g.unop α.val).symm)))
+      have := α.2
+      exact (P.relHomMap_inv κ g.unop α.1).symm)))
 
 end CategoryTheory.PullbackData
 

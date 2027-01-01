@@ -164,7 +164,7 @@ theorem sectionPieceHom_mul (n m : ℕ) (a : (directImageAlgebra f L).sectionPie
     sectionPieceHom f L V (n + m) (((directImageAlgebra f L).mul (n : ℤ) (m : ℤ)).app V a b)
       = mul (sectionPieceHom f L V n a) (sectionPieceHom f L V m b) := by
   apply (Stacks.SectionRingGeometric.schemeGlobalSectionsAddEquiv _ _).injective
-  change globalSection _ _ (sectionPieceHom f L V (n + m) _)
+  show globalSection _ _ (sectionPieceHom f L V (n + m) _)
     = globalSection _ _ (mul (sectionPieceHom f L V n a) (sectionPieceHom f L V m b))
   rw [← Stacks.AlgebraicGeometry.ProjChartFromRatios.mulSections_globalSection,
     globalSection_sectionPieceHom, globalSection_sectionPieceHom, globalSection_sectionPieceHom]
@@ -268,7 +268,7 @@ theorem affineDatum_eq_comap :
           (Stacks.SectionRingGluedComparison.canonicalSections (restrictedModule f L V)) := by
   refine Stacks.SectionRingGluedComparison.gradedSections_ext ?_
   rintro n ⟨_, a, rfl⟩
-  change restrictPowSection L (f ⁻¹ᵁ V) n ((directImagePowerMap f L).value n V
+  show restrictPowSection L (f ⁻¹ᵁ V) n ((directImagePowerMap f L).value n V
       ((DirectSum.of _ n a : (directImageAlgebra f L).sectionRing V) n))
     = globalSection _ _ ((sectionRingEquiv f L V (DirectSum.of _ n a)) n)
   rw [sectionRingEquiv_of, DirectSum.of_eq_same, DirectSum.of_eq_same,
@@ -342,23 +342,22 @@ theorem isIso_globalMorphism [UniversallyClosed f] (hL : IsRelativelyAmple f L) 
       Scheme.Hom.preimage_top]
   refine IsZariskiLocalAtTarget.of_iSup_eq_top (P := MorphismProperty.isomorphisms Scheme) _ hU
     fun V => ?_
-  change IsIso (P.globalMorphism rp ∣_ rp.toBase ⁻¹ᵁ V.val)
-  have hRW : P.globalMorphism rp ⁻¹ᵁ (rp.toBase ⁻¹ᵁ V.val) = P.toBase ⁻¹ᵁ V.val := by
+  show IsIso (P.globalMorphism rp ∣_ rp.toBase ⁻¹ᵁ V.1)
+  have hRW : P.globalMorphism rp ⁻¹ᵁ (rp.toBase ⁻¹ᵁ V.1) = P.toBase ⁻¹ᵁ V.1 := by
     rw [← Scheme.Hom.comp_preimage, P.globalMorphism_comp_toBase rp]
-  let c : AlgebraicGeometry.Proj ((directImageAlgebra f L).grading V.val)
-      ≅ (rp.toBase ⁻¹ᵁ V.val).toScheme :=
-    (rp.chart_isPullback V.val
-        V.property).isoPullback ≪≫ pullbackRestrictIsoRestrict rp.toBase V.val
-  have hc : c.hom ≫ (rp.toBase ⁻¹ᵁ V.val).ι = rp.chart V.val V.property := by
+  let c : AlgebraicGeometry.Proj ((directImageAlgebra f L).grading V.1)
+      ≅ (rp.toBase ⁻¹ᵁ V.1).toScheme :=
+    (rp.chart_isPullback V.1 V.2).isoPullback ≪≫ pullbackRestrictIsoRestrict rp.toBase V.1
+  have hc : c.hom ≫ (rp.toBase ⁻¹ᵁ V.1).ι = rp.chart V.1 V.2 := by
     simp only [c, Iso.trans_hom, Category.assoc, pullbackRestrictIsoRestrict_hom_ι,
       IsPullback.isoPullback_hom_fst]
-  have := isIso_glued_affineDatum hL V.property
-  have hg : P.globalMorphism rp ∣_ (rp.toBase ⁻¹ᵁ V.val)
-      = (P.coveringOpen.toScheme.isoOfEq hRW).hom ≫ (P.toBaseIso V.val V.property).hom ≫
-        (P.datumIso V.val).inv ≫ (P.affineDatum V.val).glued ≫ c.hom := by
-    rw [← cancel_mono (rp.toBase ⁻¹ᵁ V.val).ι, morphismRestrict_ι]
+  have := isIso_glued_affineDatum hL V.2
+  have hg : P.globalMorphism rp ∣_ (rp.toBase ⁻¹ᵁ V.1)
+      = (P.coveringOpen.toScheme.isoOfEq hRW).hom ≫ (P.toBaseIso V.1 V.2).hom ≫
+        (P.datumIso V.1).inv ≫ (P.affineDatum V.1).glued ≫ c.hom := by
+    rw [← cancel_mono (rp.toBase ⁻¹ᵁ V.1).ι, morphismRestrict_ι]
     simp only [Category.assoc, hc]
-    change _ = (P.coveringOpen.toScheme.isoOfEq hRW).hom ≫ P.piece rp V
+    show _ = (P.coveringOpen.toScheme.isoOfEq hRW).hom ≫ P.piece rp V
     rw [← P.ι_globalMorphism rp V, ← Category.assoc, Scheme.isoOfEq_hom_ι]
   rw [hg]
   infer_instance

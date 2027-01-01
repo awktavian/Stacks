@@ -146,6 +146,8 @@ open Stacks.AlgebraicGeometry.ProjTrivialization
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 attribute [local instance] ProjectiveSpectrum.isPrime
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable (R : Type u) [CommRing R] (n : ℕ)
 
@@ -328,20 +330,20 @@ theorem germ_chartFracSection
     (j : {j : Fin (n + 1) // j ≠ i}) :
     ((ProjectiveSpectrum.Proj.structureSheaf (polyGrading R n)).presheaf.germ
           (ProjectiveSpectrum.basicOpen (polyGrading R n) (MvPolynomial.X i)) x hxb).hom
-        (chartFracSection R n i j.val) =
+        (chartFracSection R n i j.1) =
       chartToStalk R n i x hx (chartCoord R n i j) := by
   refine (Proj.stalkIso' (polyGrading R n) x).injective
     (HomogeneousLocalization.val_injective _ ?_)
   refine Eq.trans (congrArg HomogeneousLocalization.val
     (Proj.stalkIso'_germ (polyGrading R n)
       (ProjectiveSpectrum.basicOpen (polyGrading R n) (MvPolynomial.X i)) x hxb
-      (chartFracSection R n i j.val))) ?_
-  refine Eq.trans (chartFracSection_val R n i j.val ⟨x, hxb⟩) ?_
+      (chartFracSection R n i j.1))) ?_
+  refine Eq.trans (chartFracSection_val R n i j.1 ⟨x, hxb⟩) ?_
   refine Eq.trans ?_ (congrArg HomogeneousLocalization.val
     (stalkIso'_chartToStalk R n i x hx (chartCoord R n i j))).symm
   rw [show HomogeneousLocalization.mapId (polyGrading R n) (Submonoid.powers_le.mpr hx)
         (chartCoord R n i j) =
-      HomogeneousLocalization.mk ⟨1 • 1, ⟨MvPolynomial.X j.val, X_mem_smul R n j.val⟩,
+      HomogeneousLocalization.mk ⟨1 • 1, ⟨MvPolynomial.X j.1, X_mem_smul R n j.1⟩,
         ⟨(MvPolynomial.X i : MvPolynomial (Fin (n + 1)) R) ^ 1,
           SetLike.pow_mem_graded 1 (X_mem_one R n i)⟩,
         Submonoid.powers_le.mpr hx ⟨1, rfl⟩⟩ from rfl, HomogeneousLocalization.val_mk]
@@ -356,7 +358,7 @@ theorem relativeDifferentialsStalkLinearEquiv_chartDiffGerm
     letI := Stacks.RelativeDifferentialStalk.algebraStalk
       (AlgebraicGeometry.inverseImageStructureMap (projToSpecCoeff R n)).hom x
     @Stacks.RelativeDifferentialStalk.relativeDifferentialsStalkLinearEquiv _ _
-        (projToSpecCoeff R n) x (Classical.decEq _) (chartDiffGerm R n x i hxb j.val) =
+        (projToSpecCoeff R n) x (Classical.decEq _) (chartDiffGerm R n x i hxb j.1) =
       KaehlerDifferential.D
         (Stacks.RelativeDifferentialStalkMap.inverseImageStalk (projToSpecCoeff R n) x)
         (projStalk R n x)
@@ -368,7 +370,7 @@ theorem relativeDifferentialsStalkLinearEquiv_chartDiffGerm
       (projToSpecCoeff R n) x (Classical.decEq _)
       (OrderDual.toDual (⟨ProjectiveSpectrum.basicOpen (polyGrading R n) (MvPolynomial.X i),
         hxb⟩ : TopologicalSpace.OpenNhds x))
-      (chartFracSection R n i j.val)) ?_
+      (chartFracSection R n i j.1)) ?_
   exact congrArg _ (germ_chartFracSection R n x i hx hxb j)
 
 include hx in
@@ -378,7 +380,7 @@ differentials.** They correspond to the differentials of the affine coordinates 
 theorem span_range_chartDiffGerm_eq_top
     (hxb : x ∈ ProjectiveSpectrum.basicOpen (polyGrading R n) (MvPolynomial.X i)) :
     Submodule.span (projStalk R n x)
-        (Set.range fun j : {j : Fin (n + 1) // j ≠ i} => chartDiffGerm R n x i hxb j.val) = ⊤ := by
+        (Set.range fun j : {j : Fin (n + 1) // j ≠ i} => chartDiffGerm R n x i hxb j.1) = ⊤ := by
   let := algebraChartStalk R n i x hx
   let := algebraRStalk R n i x hx
   let := isLocalization_chartToStalk R n i x hx
@@ -403,11 +405,11 @@ theorem span_range_chartDiffGerm_eq_top
         (projDifferentials R n)) := Θ.symm.toLinearMap
   have hspan : Submodule.span (projStalk R n x) (Set.range g) = ⊤ :=
     Stacks.AlgebraicGeometry.ProjPolyChart.span_range_D_chartToStalk_eq_top R n i x hx
-  have hL : ∀ j : {j : Fin (n + 1) // j ≠ i}, L (g j) = chartDiffGerm R n x i hxb j.val :=
+  have hL : ∀ j : {j : Fin (n + 1) // j ≠ i}, L (g j) = chartDiffGerm R n x i hxb j.1 :=
     fun j => (LinearEquiv.symm_apply_eq Θ).mpr
       (relativeDifferentialsStalkLinearEquiv_chartDiffGerm R n x i hx hxb j).symm
   calc Submodule.span (projStalk R n x)
-          (Set.range fun j : {j : Fin (n + 1) // j ≠ i} => chartDiffGerm R n x i hxb j.val)
+          (Set.range fun j : {j : Fin (n + 1) // j ≠ i} => chartDiffGerm R n x i hxb j.1)
       = Submodule.span (projStalk R n x) (Set.range (L ∘ g)) :=
         congrArg _ (congrArg Set.range (funext fun j => (hL j).symm))
     _ = Submodule.map L (Submodule.span (projStalk R n x) (Set.range g)) := by
@@ -471,9 +473,9 @@ def eulerStalkMap :
 private theorem eulerStalkMap_chartDiffGerm
     (hxb : x ∈ ProjectiveSpectrum.basicOpen (polyGrading R n) (MvPolynomial.X i))
     (j : {j : Fin (n + 1) // j ≠ i}) :
-    eulerStalkMap R n x i hx (chartDiffGerm R n x i hxb j.val) =
-      Stacks.LinearAlgebra.kernelGen (coordRatio R n x i hx) i j.val :=
-  funext fun k => eulerStalkCoord_stalkMap_eulerFirstArrow R n x i hx hxb j.val k
+    eulerStalkMap R n x i hx (chartDiffGerm R n x i hxb j.1) =
+      Stacks.LinearAlgebra.kernelGen (coordRatio R n x i hx) i j.1 :=
+  funext fun k => eulerStalkCoord_stalkMap_eulerFirstArrow R n x i hx hxb j.1 k
 
 include hx in
 /-- **The stalk of the first arrow at a point of the chart `D₊(Tᵢ)` is injective.** The germs of
@@ -487,7 +489,7 @@ theorem injective_stalkMap_eulerFirstArrow
   classical
   have hinj := Stacks.LinearAlgebra.injective_of_span_eq_top (B := projStalk R n x)
     (coordRatio_self R n x i hx) (eulerStalkMap R n x i hx)
-    (fun j : {j : Fin (n + 1) // j ≠ i} => chartDiffGerm R n x i hxb j.val)
+    (fun j : {j : Fin (n + 1) // j ≠ i} => chartDiffGerm R n x i hxb j.1)
     (eulerStalkMap_chartDiffGerm R n x i hx hxb)
     (span_range_chartDiffGerm_eq_top R n x i hx hxb)
   exact fun p q hpq =>
@@ -542,7 +544,7 @@ theorem exists_stalkMap_eulerFirstArrow_eq
       ((congrArg (twistingSheafZeroStalkEquiv (polyGrading R n) x) hzero).trans (map_zero _))
   obtain ⟨p, hp⟩ := Stacks.LinearAlgebra.exists_apply_eq_of_unitalRow_eq_zero
     (B := projStalk R n x) (coordRatio_self R n x i hx) (eulerStalkMap R n x i hx)
-    (fun j : {j : Fin (n + 1) // j ≠ i} => chartDiffGerm R n x i hxb j.val)
+    (fun j : {j : Fin (n + 1) // j ≠ i} => chartDiffGerm R n x i hxb j.1)
     (eulerStalkMap_chartDiffGerm R n x i hx hxb) hrow
   exact ⟨p, eulerStalkCoord_injective R n x i hx fun k => congrFun hp k⟩
 

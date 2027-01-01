@@ -96,11 +96,13 @@ This is the same lesson as the `key` step of
 topoi a conversion between two spellings is cheap when it is asked of named terms and ruinous when
 it is asked of a metavariable.
 
-**Why `HasSheafify` is named rather than inferred.**  Instance search does not find
-`HasSheafify` at `AddCommGrpCat.{u}` for the topology `(smallEtaleRingedSite …).J` of the small
-étale site, whose objects live one universe above its arrows, so the homology of the short complex
-of the main statement is not found either; `AlgebraicGeometry.Space.SmallEtale.instHasSheafify`
-is named in a `have` instead.  No instance is disabled and no option is set.
+**Why `HasSheafify` is named rather than inferred.**
+`CategoryTheory.Sheaf.hasSheafifyAddCommGrpCat` is in this file's import closure and is typed at
+`AddCommGrpCat.{max u v w}` with `w` occurring nowhere else; against the small étale site, whose
+objects live one universe above its arrows, that can never apply and the search reports
+`u =?= max (u + 1) ?w` as *stuck* rather than discarding the candidate.
+`AlgebraicGeometry.Space.SmallEtale.instHasSheafify` is named in a `haveI` instead; no instance is
+disabled and no option is set.
 
 ## References
 
@@ -114,8 +116,6 @@ is named in a `have` instead.  No instance is disabled and no option is set.
   the descent of derivations is.
 * [Stacks Project, Tag 02YU](https://stacks.math.columbia.edu/tag/02YU), part (4), for `hclosed`.
 -/
-
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 @[expose] public section
 
@@ -151,8 +151,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **The coefficient identification of
 `AlgebraicGeometry.Space.directImageCoefficientIso` is the identity on local sections.** -/
 theorem directImageCoefficientIso_inv_val_app_apply (i : Zs ⟶ X)
-    (hi : IsClosedImmersion B S hS i.hom) (W : Modules.{u, u} B S hS Zs.obj Zs.property)
-    (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+    (hi : IsClosedImmersion B S hS i.hom) (W : Modules.{u, u} B S hS Zs.1 Zs.2)
+    (U : (SmallEtale B S hS X.1)ᵒᵖ)
     (z : ToType (((directImageModules (smallEtaleRingedToposHom B S hS i).toToposHom
       (directImageStructureRingSheaf B S hS i)).obj
         (counitRestrictScalars B S hS i hi W)).val.obj U)) :
@@ -166,9 +166,8 @@ theorem directImageCoefficientIso_inv_val_app_apply (i : Zs ⟶ X)
 the counit followed by the sheaf hom of the derivation. -/
 theorem derivationSheafHom_derivationEquivOfRingDataIso_symm (i : Zs ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) (b : X ⟶ Bb)
-    (W : Modules.{u, u} B S hS Zs.obj Zs.property)
-    (D : PresheafOfModulesOfCommRing.Derivation' W.val
-      (structureSharpInverseImage B S hS (i ≫ b)).hom) :
+    (W : Modules.{u, u} B S hS Zs.1 Zs.2)
+    (D : W.val.Derivation' (structureSharpInverseImage B S hS (i ≫ b)).hom) :
     derivationSheafHom
         ((smallEtaleRingedToposHom B S hS i).toToposHom.inverseImageRing.map
           (directImageBase B S hS i b))
@@ -185,14 +184,13 @@ theorem derivationSheafHom_derivationEquivOfRingDataIso_symm (i : Zs ⟶ X)
 /-- The transposition of `AlgebraicGeometry.Space.directImageDerivationEquiv` on local sections:
 it is the adjunct of the sheaf hom of the transported derivation. -/
 theorem directImageDerivationEquiv_symm_d (i : Zs ⟶ X) (hi : IsClosedImmersion B S hS i.hom)
-    (b : X ⟶ Bb) (W : Modules.{u, u} B S hS Zs.obj Zs.property)
-    (D : PresheafOfModulesOfCommRing.Derivation' W.val
-      (structureSharpInverseImage B S hS (i ≫ b)).hom)
-    (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+    (b : X ⟶ Bb) (W : Modules.{u, u} B S hS Zs.1 Zs.2)
+    (D : W.val.Derivation' (structureSharpInverseImage B S hS (i ≫ b)).hom)
+    (U : (SmallEtale B S hS X.1)ᵒᵖ)
     (y : ToType (((pushforwardCommRingFunctor (smallToposMorphismTypeU B S hS i)).obj
       (smallEtaleRingedTopos B S hS Zs).O).obj.obj U)) :
     ((directImageDerivationEquiv B S hS i hi b W).symm D).d y =
-      (Sheaf.sectionsFunctor (SmallEtale.topology B S hS X.obj) U).map
+      (Sheaf.sectionsFunctor (SmallEtale.topology B S hS X.1) U).map
         ((smallEtaleRingedToposHom B S hS i).toToposHom.adj.homEquiv _ _
           (derivationSheafHom
             ((smallEtaleRingedToposHom B S hS i).toToposHom.inverseImageRing.map
@@ -214,7 +212,7 @@ theorem unit_comp_directImage_commRingSetHom_structureCounitIso (i : Zs ⟶ X)
           (commRingSetHom (structureCounitIso B S hS i hi).hom) =
       𝟙 (Sheaf.ringSheaf (directImageStructureRingSheaf B S hS i)) := by
   have h2 := congrArg
-    (sheafCompose (SmallEtale.topology B S hS X.obj) (forget RingCat.{u})).map
+    (sheafCompose (SmallEtale.topology B S hS X.1) (forget RingCat.{u})).map
     (ringUnit_comp_pushforward_counitRingMap B S hS i hi)
   simp only [pushforwardRingMap] at h2
   exact h2
@@ -224,9 +222,8 @@ where the two spellings of `i_*d_{Z/B} ∘ i♯` meet: the counit the transport 
 by the unit of `i^{-1} ⊣ i_*`, by the triangle identity. -/
 theorem homEquiv_derivationSheafHom_ringDataIso_symm (i : Zs ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) (b : X ⟶ Bb)
-    (W : Modules.{u, u} B S hS Zs.obj Zs.property)
-    (D : PresheafOfModulesOfCommRing.Derivation' W.val
-      (structureSharpInverseImage B S hS (i ≫ b)).hom) :
+    (W : Modules.{u, u} B S hS Zs.1 Zs.2)
+    (D : W.val.Derivation' (structureSharpInverseImage B S hS (i ≫ b)).hom) :
     (smallEtaleRingedToposHom B S hS i).toToposHom.adj.homEquiv _ _
         (derivationSheafHom
           ((smallEtaleRingedToposHom B S hS i).toToposHom.inverseImageRing.map
@@ -258,33 +255,31 @@ theorem homEquiv_derivationSheafHom_ringDataIso_symm (i : Zs ⟶ X)
 of `i_*𝒪_Z` it transposes a `B`-derivation `D` of `𝒪_Z` back to is the direct image of `D`. -/
 theorem directImageDerivationEquiv_symm_d_apply (i : Zs ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) (b : X ⟶ Bb)
-    (W : Modules.{u, u} B S hS Zs.obj Zs.property)
-    (D : PresheafOfModulesOfCommRing.Derivation' W.val
-      (structureSharpInverseImage B S hS (i ≫ b)).hom)
-    (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+    (W : Modules.{u, u} B S hS Zs.1 Zs.2)
+    (D : W.val.Derivation' (structureSharpInverseImage B S hS (i ≫ b)).hom)
+    (U : (SmallEtale B S hS X.1)ᵒᵖ)
     (y : ToType (((pushforwardCommRingFunctor (smallToposMorphismTypeU B S hS i)).obj
       (smallEtaleRingedTopos B S hS Zs).O).obj.obj U)) :
     ((directImageDerivationEquiv B S hS i hi b W).symm D).d y =
       ((smallEtaleDirectImage B S hS i).map
         (derivationSheafHom (structureSharpInverseImage B S hS (i ≫ b)) W D)).hom.app U y :=
-  congrArg (fun m ↦ (Sheaf.sectionsFunctor (SmallEtale.topology B S hS X.obj) U).map m y)
+  congrArg (fun m ↦ (Sheaf.sectionsFunctor (SmallEtale.topology B S hS X.1) U).map m y)
     (homEquiv_derivationSheafHom_ringDataIso_symm B S hS i hi b W D)
 
 /-- **The descent of a `B`-derivation of `𝒪_Z` is `i♯` followed by the direct image of that
 derivation.** -/
 theorem directImageDerivationKernelEquiv_coe_d_apply (i : Zs ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) (b : X ⟶ Bb)
-    (W : Modules.{u, u} B S hS Zs.obj Zs.property)
-    (D : PresheafOfModulesOfCommRing.Derivation' W.val
-      (structureSharpInverseImage B S hS (i ≫ b)).hom)
-    (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+    (W : Modules.{u, u} B S hS Zs.1 Zs.2)
+    (D : W.val.Derivation' (structureSharpInverseImage B S hS (i ≫ b)).hom)
+    (U : (SmallEtale B S hS X.1)ᵒᵖ)
     (t : ToType ((structureRingSheaf B S hS X).obj.obj U)) :
-    ((directImageDerivationKernelEquiv B S hS i hi b W D).val).d t =
+    ((directImageDerivationKernelEquiv B S hS i hi b W D).1).d t =
       ((smallEtaleDirectImage B S hS i).map
           (derivationSheafHom (structureSharpInverseImage B S hS (i ≫ b)) W D)).hom.app U
         ((structureSharpSet B S hS i).hom.app U t) := by
   refine (directImageDerivationKernelEquiv_coe_d B S hS i hi b W D U t).trans ?_
-  refine (PresheafOfModulesOfCommRing.Derivation.postcomp_d_apply _ _ _).trans ?_
+  refine (PresheafOfModules.Derivation.postcomp_d_apply _ _ _).trans ?_
   refine (directImageCoefficientIso_inv_val_app_apply B S hS i hi W U _).trans ?_
   refine (directImageDerivationEquiv_symm_d_apply B S hS i hi b W D U _).trans ?_
   exact congrArg (fun z ↦ ((smallEtaleDirectImage B S hS i).map
@@ -296,14 +291,14 @@ theorem pushforwardUniversalDerivation_eq_descent (i : Zs ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) (b : X ⟶ Bb) :
     pushforwardUniversalDerivation B S hS i b (i ≫ b) (𝟙 Bb) (by simp) =
       (directImageDerivationKernelEquiv B S hS i hi b (sheafOfDifferentials B S hS (i ≫ b))
-        (universalDerivation B S hS (i ≫ b))).val :=
-  PresheafOfModulesOfCommRing.Derivation.ext (funext fun U ↦ AddMonoidHom.ext fun t ↦
+        (universalDerivation B S hS (i ≫ b))).1 :=
+  PresheafOfModules.Derivation.ext (funext fun U ↦ AddMonoidHom.ext fun t ↦
     (directImageDerivationKernelEquiv_coe_d_apply B S hS i hi b
       (sheafOfDifferentials B S hS (i ≫ b)) (universalDerivation B S hS (i ≫ b)) U t).symm)
 
 /-- **Equation (0619) is natural in the coefficient module.** -/
 theorem derivationDirectImageEquiv_comp (a : Zs ⟶ X) (b : X ⟶ Bb)
-    {C C' : Modules.{u, u} B S hS Zs.obj Zs.property}
+    {C C' : Modules.{u, u} B S hS Zs.1 Zs.2}
     (k : (modulePullback B S hS a).obj (sheafOfDifferentials B S hS b) ⟶ C) (g : C ⟶ C') :
     derivationDirectImageEquiv B S hS a b C' (k ≫ g) =
       (derivationDirectImageEquiv B S hS a b C k).postcomp
@@ -312,7 +307,7 @@ theorem derivationDirectImageEquiv_comp (a : Zs ⟶ X) (b : X ⟶ Bb)
   refine Eq.trans (congrArg
     (fun m ↦ (universalDerivation B S hS b).postcomp (_root_.SheafOfModules.Hom.val m))
     (Adjunction.homEquiv_naturality_right (modulePullbackAdjunction B S hS a) k g)) ?_
-  refine (PresheafOfModulesOfCommRing.Derivation'.postcomp_comp (universalDerivation B S hS b)
+  refine (PresheafOfModules.Derivation'.postcomp_comp (universalDerivation B S hS b)
     (((modulePullbackAdjunction B S hS a).homEquiv (sheafOfDifferentials B S hS b) C) k).val
     ((modulePushforward B S hS a).map g).val).trans ?_
   exact congrArg (fun m ↦ m.postcomp ((modulePushforward B S hS a).map g).val)
@@ -322,13 +317,12 @@ theorem derivationDirectImageEquiv_comp (a : Zs ⟶ X) (b : X ⟶ Bb)
 coefficient module.** -/
 theorem directImageDerivationKernelEquiv_coe_postcomp (i : Zs ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) (b : X ⟶ Bb)
-    {W W' : Modules.{u, u} B S hS Zs.obj Zs.property} (k : W ⟶ W')
-    (D : PresheafOfModulesOfCommRing.Derivation' W.val
-      (structureSharpInverseImage B S hS (i ≫ b)).hom) :
-    ((directImageDerivationKernelEquiv B S hS i hi b W' (D.postcomp k.val)).val) =
-      ((directImageDerivationKernelEquiv B S hS i hi b W D).val).postcomp
+    {W W' : Modules.{u, u} B S hS Zs.1 Zs.2} (k : W ⟶ W')
+    (D : W.val.Derivation' (structureSharpInverseImage B S hS (i ≫ b)).hom) :
+    ((directImageDerivationKernelEquiv B S hS i hi b W' (D.postcomp k.val)).1) =
+      ((directImageDerivationKernelEquiv B S hS i hi b W D).1).postcomp
         ((modulePushforward B S hS i).map k).val := by
-  refine PresheafOfModulesOfCommRing.Derivation.ext (funext fun U ↦ AddMonoidHom.ext fun t ↦ ?_)
+  refine PresheafOfModules.Derivation.ext (funext fun U ↦ AddMonoidHom.ext fun t ↦ ?_)
   refine (directImageDerivationKernelEquiv_coe_d_apply B S hS i hi b W'
     (D.postcomp k.val) U t).trans ?_
   refine Eq.trans (congrArg
@@ -336,8 +330,8 @@ theorem directImageDerivationKernelEquiv_coe_postcomp (i : Zs ⟶ X)
     ((congrArg (smallEtaleDirectImage B S hS i).map
         (derivationSheafHom_postcomp (structureSharpInverseImage B S hS (i ≫ b)) k D)).trans
       ((smallEtaleDirectImage B S hS i).map_comp _ _))) ?_
-  refine Eq.trans ?_ (PresheafOfModulesOfCommRing.Derivation.postcomp_d_apply
-      ((directImageDerivationKernelEquiv B S hS i hi b W D).val)
+  refine Eq.trans ?_ (PresheafOfModules.Derivation.postcomp_d_apply
+      ((directImageDerivationKernelEquiv B S hS i hi b W D).1)
       ((modulePushforward B S hS i).map k).val t).symm
   exact congrArg (fun z ↦ ((((modulePushforward B S hS i).map k).val.app U).hom) z)
     (directImageDerivationKernelEquiv_coe_d_apply B S hS i hi b W D U t).symm
@@ -351,10 +345,10 @@ This is the clause the *What is not proved* section of
 residue, and it is now `AlgebraicGeometry.Space.pushforwardUniversalDerivation_eq_descent`
 together with the naturality of the two bijections involved. -/
 theorem pullbackDifferentialsMap_comp_conormalSequenceMiddleDesc
-    (Z : ClosedSubspaces B S hS X.obj) (b : X ⟶ Bb) (i : Zs ⟶ X)
+    (Z : ClosedSubspaces B S hS X.1) (b : X ⟶ Bb) (i : Zs ⟶ X)
     (hi : StructureSharpKillsDefiningIdeal B S hS Z i)
     (hker : StructureSharpKernelLeDefiningIdeal B S hS Z i)
-    (hclosed : IsClosedImmersion B S hS i.hom) (W : Modules.{u, u} B S hS Zs.obj Zs.property)
+    (hclosed : IsClosedImmersion B S hS i.hom) (W : Modules.{u, u} B S hS Zs.1 Zs.2)
     (θ : (modulePullback B S hS i).obj (sheafOfDifferentials B S hS b) ⟶ W)
     (hθ : conormalSequenceFirstMapAt B S hS Z b i hi ≫ θ = 0) :
     pullbackDifferentialsMap B S hS i b ≫
@@ -373,10 +367,10 @@ theorem pullbackDifferentialsMap_comp_conormalSequenceMiddleDesc
     (conormalSequenceMiddleDesc B S hS Z b i hi hker hclosed W θ hθ)
     (universalDerivation B S hS (i ≫ b))).symm ?_
   refine Eq.trans (congrArg
-    (fun m ↦ ((directImageDerivationKernelEquiv B S hS i hclosed b W) m).val)
+    (fun m ↦ ((directImageDerivationKernelEquiv B S hS i hclosed b W) m).1)
     ((differentialsHomEquiv B S hS (i ≫ b) W).apply_symm_apply
       (conormalSequenceMiddleDerivation B S hS Z b i hi hker hclosed W θ hθ))) ?_
-  exact congrArg (fun p ↦ p.val)
+  exact congrArg (fun p ↦ p.1)
     ((directImageDerivationKernelEquiv B S hS i hclosed b W).apply_symm_apply
       ⟨derivationDirectImageEquiv B S hS i b W θ,
         fun U x hx ↦ derivationDirectImageEquiv_d_eq_zero_of_mem B S hS Z b i hi W θ hθ U x
@@ -389,7 +383,7 @@ is exactness at the right term, i.e. that the second arrow is an epimorphism, wh
 `AlgebraicGeometry.Space.epi_pullbackDifferentialsMap_of_isImmersion` supplies from the closed
 immersion. -/
 noncomputable def isColimitCokernelCoforkPullbackDifferentialsMapAt
-    (Z : ClosedSubspaces B S hS X.obj) (b : X ⟶ Bb) (i : Zs ⟶ X)
+    (Z : ClosedSubspaces B S hS X.1) (b : X ⟶ Bb) (i : Zs ⟶ X)
     (hi : StructureSharpKillsDefiningIdeal B S hS Z i)
     (hker : StructureSharpKernelLeDefiningIdeal B S hS Z i)
     (hclosed : IsClosedImmersion B S hS i.hom) :
@@ -424,14 +418,14 @@ holding the inclusion under another name — `AlgebraicGeometry.Space.universalT
 registered on `AlgebraicGeometry.Space.conormalSequence_exact`, which is this statement at the
 canonical inclusion with all three hypotheses discharged, so that no registration of Stacks 05ZA
 carries a stand-in for a clause of the tag. -/
-theorem conormalSequenceAt_exact (Z : ClosedSubspaces B S hS X.obj) (b : X ⟶ Bb) (i : Zs ⟶ X)
+theorem conormalSequenceAt_exact (Z : ClosedSubspaces B S hS X.1) (b : X ⟶ Bb) (i : Zs ⟶ X)
     (hi : StructureSharpKillsDefiningIdeal B S hS Z i)
     (hker : StructureSharpKernelLeDefiningIdeal B S hS Z i)
     (hclosed : IsClosedImmersion B S hS i.hom) :
     (ShortComplex.mk _ _
       (conormalSequenceFirstMapAt_comp_pullbackDifferentialsMap_eq_zero B S hS Z b i hi)).Exact :=
-  have : HasSheafify (smallEtaleRingedSite B S hS Zs.obj Zs.property).J AddCommGrpCat.{u} :=
-    SmallEtale.instHasSheafify B S hS Zs.obj AddCommGrpCat.{u}
+  have : HasSheafify (smallEtaleRingedSite B S hS Zs.1 Zs.2).J AddCommGrpCat.{u} :=
+    SmallEtale.instHasSheafify B S hS Zs.1 AddCommGrpCat.{u}
   ShortComplex.exact_of_g_is_cokernel _
     (isColimitCokernelCoforkPullbackDifferentialsMapAt B S hS Z b i hi hker hclosed)
 
@@ -440,9 +434,9 @@ part (4) of Stacks 02YU, read off the bundled `AlgebraicGeometry.Space.ClosedSub
 what discharges the `hclosed` hypothesis of
 `AlgebraicGeometry.Space.conormalSequenceAt_exact` at the inclusion itself. -/
 theorem isClosedImmersion_subspaceInclusion (V : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS V.obj) :
+    (Z : ClosedSubspaces B S hS V.1) :
     IsClosedImmersion B S hS (subspaceInclusion B S hS V Z).hom :=
-  Z.property.2
+  Z.2.2
 
 /-- **Stacks 05ZA, exactness at the middle term, at the canonical inclusion, written out of
 `i^*𝓘`.**  `AlgebraicGeometry.Space.conormalSequenceAt_exact` at `i := subspaceInclusion`, with
@@ -454,7 +448,7 @@ Stacks 02YU (`AlgebraicGeometry.Space.isClosedImmersion_subspaceInclusion`).
 
 The same statement with the source of the first arrow read as the conormal module `𝒞_{Z/X}` is
 `AlgebraicGeometry.Space.conormalSequence_exact`, which is where the tag is registered. -/
-theorem conormalSequenceAt_exact_subspaceInclusion (Z : ClosedSubspaces B S hS X.obj)
+theorem conormalSequenceAt_exact_subspaceInclusion (Z : ClosedSubspaces B S hS X.1)
     (b : X ⟶ Bb) :
     (ShortComplex.mk _ _ (conormalSequenceFirstMapAt_comp_pullbackDifferentialsMap_eq_zero
       B S hS Z b (subspaceInclusion B S hS X Z)
@@ -489,7 +483,7 @@ discharges — the two halves of `mem_definingIdealAt_iff` and the closed-immers
 02YU(4); the inclusion is left a parameter there for the reason recorded in \
 `ConormalSequenceInclusionParameter.lean`.  The same clause at the first arrow of an arbitrary \
 immersion, over the ambient open of 04CE, is `conormalSequenceOfImmersion_exact`"]
-theorem conormalSequence_exact (Z : ClosedSubspaces B S hS X.obj) (b : X ⟶ Bb) :
+theorem conormalSequence_exact (Z : ClosedSubspaces B S hS X.1) (b : X ⟶ Bb) :
     (ShortComplex.mk _ _
       (conormalSequenceFirstMap_comp_pullbackDifferentialsMap_eq_zero B S hS Z b)).Exact := by
   refine (ShortComplex.exact_iff_of_iso (ShortComplex.isoMk

@@ -166,7 +166,7 @@ section Alpha2
 /-- Products indexed by a type of size `u` exist in `Λ`-modules at the universe level of
 `AlgebraicGeometry.moduleShriekConstant`. -/
 private theorem hasProducts_moduleCat : HasProducts.{u} (ModuleCat.{max (u + 1) r w} Λ) :=
-  ⟨fun _ => ModuleCat.hasLimitsOfShape⟩
+  fun _ => ModuleCat.hasLimitsOfShape
 
 /-- **The skyscraper sheaf functor at a geometric point is surjective on sections.** Its
 sections over an object of the small étale site are a product of copies of the value, indexed
@@ -183,8 +183,8 @@ public theorem epi_skyscraperSheafFunctor_map_app
 /-- `AlgebraicGeometry.moduleShriekConstantSectionEquiv` is natural in the target sheaf: it is
 the component of the natural isomorphism
 `AlgebraicGeometry.moduleShriekConstantCoyonedaIso`. -/
-public theorem moduleShriekConstantSectionEquiv_naturality (U : SmallEtale B X.obj X.property)
-    {F G : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{max (u + 1) r w} Λ)}
+public theorem moduleShriekConstantSectionEquiv_naturality (U : SmallEtale B X.1 X.property)
+    {F G : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{max (u + 1) r w} Λ)}
     (α : F ⟶ G) (φ : moduleShriekConstant.{u, r, w} B X Λ U ⟶ F) :
     moduleShriekConstantSectionEquiv.{u, r, w} B X Λ U G (φ ≫ α) =
       α.hom.app (Opposite.op U)
@@ -204,11 +204,11 @@ property holds. -/
 public theorem projective_etaleModuleStalk_moduleShriekConstant
     [HasColimitsOfSize.{u, u} (ModuleCat.{max (u + 1) r w} Λ)]
     [HasLimitsOfSize.{u, u} (ModuleCat.{max (u + 1) r w} Λ)]
-    (s : GeometricPoint X.obj) (U : SmallEtale B X.obj X.property) :
+    (s : GeometricPoint X.obj) (U : SmallEtale B X.1 X.property) :
     Projective ((etaleModuleStalkFunctor B X Λ s).obj
       (moduleShriekConstant.{u, r, w} B X Λ U)) := by
   have := hasProducts_moduleCat.{u, w, r} Λ
-  change Projective (((geometricSitePoint B X s).sheafFiber
+  show Projective (((geometricSitePoint B X s).sheafFiber
     (A := ModuleCat.{max (u + 1) r w} Λ)).obj (moduleShriekConstant.{u, r, w} B X Λ U))
   have adj := (geometricSitePoint B X s).skyscraperSheafAdjunction
     (A := ModuleCat.{max (u + 1) r w} Λ)
@@ -231,7 +231,7 @@ public theorem projective_etaleModuleStalk_moduleShriekConstant
 public theorem flat_etaleModuleStalk_moduleShriekConstant
     [HasColimitsOfSize.{u, u} (ModuleCat.{max (u + 1) r w} Λ)]
     [HasLimitsOfSize.{u, u} (ModuleCat.{max (u + 1) r w} Λ)]
-    (s : GeometricPoint X.obj) (U : SmallEtale B X.obj X.property) :
+    (s : GeometricPoint X.obj) (U : SmallEtale B X.1 X.property) :
     Module.Flat Λ ((etaleModuleStalkFunctor B X Λ s).obj
       (moduleShriekConstant.{u, r, w} B X Λ U)) :=
   have := projective_etaleModuleStalk_moduleShriekConstant B X Λ s U
@@ -285,7 +285,7 @@ public theorem isFlat_sigma_moduleShriekConstant
   Stacks.isFlat_of_forall_isFlatModuleStalk
     (constantCoefficientSheaf.{u, max (u + 1) r w, r} B X Λ) _
     (fun x : ↥X.obj => (geometricSitePoint B X (.ofPoint X.obj x)).ulift.{max (u + 1) r w})
-    (isConservativeFamilyOfPoints_uliftGeometricSitePoint.{u, max r w} B X)
+    (isConservativeFamilyOfPoints_uliftGeometricSitePoint.{u, max (u + 1) r w, r} B X)
     (fun _x => isFlatModuleStalk_of_flat_etaleModuleStalk.{u, max (u + 1) r w, r} B X Λ _ _
       (flat_etaleModuleStalk_sigma B X Λ _ _
         fun a => flat_etaleModuleStalk_moduleShriekConstant B X Λ _ (U a)))
@@ -340,8 +340,8 @@ stalks**, with no hypothesis on `X`: it is a quotient of a direct sum of the gen
 (`AlgebraicGeometry.exists_epi_sigma_moduleShriekConstant_affine`), each of which has flat étale
 stalks, and flat étale stalks pass to an arbitrary coproduct. -/
 public theorem exists_epi_flat_etaleModuleStalk
-    (F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{max (u + 1) r} Λ)) :
-    ∃ (Y : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{max (u + 1) r} Λ))
+    (F : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{max (u + 1) r} Λ)) :
+    ∃ (Y : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{max (u + 1) r} Λ))
       (_ : ∀ s : GeometricPoint X.obj,
         Module.Flat Λ ((etaleModuleStalkFunctor.{u, max (u + 1) r, r} B X Λ s).obj Y))
       (p : Y ⟶ F), Epi p := by

@@ -77,6 +77,9 @@ namespace AlgebraicGeometry.SmallEtale
 
 universe u
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
+
 variable (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 attribute [local instance] hasDerivedCategoryStandard_structureSheaf

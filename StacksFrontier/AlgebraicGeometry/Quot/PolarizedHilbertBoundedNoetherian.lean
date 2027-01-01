@@ -114,16 +114,16 @@ theorem noetherianSpace_of_subset_range_spacePointMap
     (h𝒳 : letI := pointTopology B S hS 𝒳
       IsLocallyNoetherianSpace (points B S hS 𝒳.val 𝒳.property))
     (c : SpaceChart B S hS 𝒳)
-    (hc : letI := Space.pointTopology B S hS c.1.val
-      CompactSpace (Space.points B S hS c.1.val))
+    (hc : letI := Space.pointTopology B S hS c.1.1
+      CompactSpace (Space.points B S hS c.1.1))
     (T : Set (points B S hS 𝒳.val 𝒳.property))
-    (hT : T ⊆ Set.range (spacePointMap B S hS c.1.val 𝒳 c.2)) :
+    (hT : T ⊆ Set.range (spacePointMap B S hS c.1.1 𝒳 c.2)) :
     letI := pointTopology B S hS 𝒳
     NoetherianSpace T := by
   let := pointTopology B S hS 𝒳
-  let := Space.pointTopology B S hS c.1.val
+  let := Space.pointTopology B S hS c.1.1
   exact noetherianSpace_of_subset_of_isCompact h𝒳
-    (isCompact_range (continuous_spacePointMap B S hS c.1.val c.1.property 𝒳 c.2)) hT
+    (isCompact_range (continuous_spacePointMap B S hS c.1.1 c.1.2 𝒳 c.2)) hT
 
 end Stack
 
@@ -133,7 +133,7 @@ variable (B : BigFppfSite.{u}) {S : Scheme.{u}} (hS : B.Contains S)
 
 /-- `Spec(ℤ)` belongs to every big fppf site: its size is `ℵ₀`, below the cutoff. -/
 theorem contains_specULiftZ : B.Contains (Spec (CommRingCat.of (ULift.{u} ℤ))) := by
-  change (Spec (CommRingCat.of (ULift.{u} ℤ))).size < B.cutoff
+  show (Spec (CommRingCat.of (ULift.{u} ℤ))).size < B.cutoff
   rw [Scheme.size_Spec]
   simpa using B.aleph0_lt_cutoff
 
@@ -270,14 +270,14 @@ def hilbertPolarizedFamily (n : ℕ) (U : B.Schemes) {Z : Scheme.{u}}
   invertible :=
     have : AlgebraicGeometry.SheafOfModules.IsInvertible
         (projectiveSpaceOver n (B.inclusion.obj U)).presheaf
-        (projectiveSpaceOver n (B.inclusion.obj U)).ringCatSheaf.property
+        (projectiveSpaceOver n (B.inclusion.obj U)).ringCatSheaf.2
         (Stacks.AmpleProjectiveImmersion.projectiveSpaceTwistingSheaf n (B.inclusion.obj U)) :=
       Stacks.ProjectiveSpace.isInvertibleModule_projectiveSpaceTwistingSheaf n _
     Stacks.RingedSpace.algebraicGeometryIsInvertible_modulePullback i.toLRSHom.toShHom _
   relativelyAmple := by
     have : AlgebraicGeometry.SheafOfModules.IsInvertible
         (projectiveSpaceOver n (B.inclusion.obj U)).presheaf
-        (projectiveSpaceOver n (B.inclusion.obj U)).ringCatSheaf.property
+        (projectiveSpaceOver n (B.inclusion.obj U)).ringCatSheaf.2
         (Stacks.AmpleProjectiveImmersion.projectiveSpaceTwistingSheaf n (B.inclusion.obj U)) :=
       Stacks.ProjectiveSpace.isInvertibleModule_projectiveSpaceTwistingSheaf n _
     let : Stacks.Ample.IsInvertibleModule Z ((Scheme.Modules.pullback i).obj

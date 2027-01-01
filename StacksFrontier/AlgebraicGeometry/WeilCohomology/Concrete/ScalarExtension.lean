@@ -221,20 +221,17 @@ def productHom : prod (ofOver k π hπ) (spec k k'') ⟶ prod (spec k k') (spec 
       pullback.fst _ _ ≫ π ≫ specStructure k k'
     rw [productMap_fst_assoc]))
 
-omit [Algebra k' k''] [IsScalarTower k k' k''] in
 /-- The underlying morphism of `productHom k π hπ` is `productMap k k'' π`. -/
 @[simp]
 theorem productHom_hom_left :
     (productHom k π hπ (k'' := k'')).hom.left = productMap k k'' π :=
   rfl
 
-omit [Algebra k' k''] [IsScalarTower k k' k''] in
 /-- The first component of `π × id` is `π` on the first factor. -/
 theorem productHom_fst :
     productHom k π hπ (k'' := k'') ≫ fst _ _ = fst _ _ ≫ toSpec k π hπ :=
   hom_ext_left (productMap_fst k k'' π)
 
-omit [Algebra k' k''] [IsScalarTower k k' k''] in
 /-- The second component of `π × id` is the second projection. -/
 theorem productHom_snd :
     productHom k π hπ (k'' := k'') ≫ snd _ _ = snd _ _ :=
@@ -451,7 +448,7 @@ variable {k : Type u} [Field k] {F : Type w} [Field F] (W : WeilData k F)
 /-- Pullback `f^* : H^0(Y) → H^0(X)` on degree-zero parts. -/
 def H0.pullHom {X Y : (SmoothProjectiveScheme k).FullSubcategory} (f : X ⟶ Y) : W.H0 Y →ₐ[F] W.H0 X
     :=
-  ((W.pull f).comp (W.H0 Y).val).codRestrict (W.H0 X) fun c => W.pull_grade f 0 _ c.property
+  ((W.pull f).comp (W.H0 Y).val).codRestrict (W.H0 X) fun c => W.pull_grade f 0 _ c.2
 
 /-- As a class in `H^*(X)`, `H0.pullHom W f c` is `f^*c`. -/
 @[simp]
@@ -470,7 +467,7 @@ theorem bijective_H0_val_of_grade_eq_bot {X : (SmoothProjectiveScheme k).FullSub
 def kunnethH0 (X Y : (SmoothProjectiveScheme k).FullSubcategory) :
     W.H X ⊗[F] W.H0 Y →ₐ[F] W.H (prod X Y) :=
   Algebra.TensorProduct.lift (W.pull (fst X Y)) ((W.pull (snd X Y)).comp (W.H0 Y).val)
-    fun _a b => (W.mul_comm_of_mem_grade_zero _ (W.pull_grade (snd X Y) 0 _ b.property) _).symm
+    fun _a b => (W.mul_comm_of_mem_grade_zero _ (W.pull_grade (snd X Y) 0 _ b.2) _).symm
 
 /-- The Künneth map `kunnethH0` sends `a ⊗ b` to `pr₁^*a ∪ pr₂^*b`. -/
 @[simp]
@@ -592,7 +589,7 @@ theorem scalarExtensionMap_tmul_mem_grade {i : ℤ} {a : W.H (ofOver k π hπ)}
     (ha : a ∈ W.grade _ i) (b : W.H0 (spec k k'')) :
     W.scalarExtensionMap π hπ (a ⊗ₜ b) ∈ W.grade (baseChangeObj k π hπ (k'' := k'')) i := by
   rw [scalarExtensionMap_tmul, ← add_zero i]
-  exact SetLike.GradedMul.mul_mem (W.pull_grade _ i a ha) (W.pull_grade _ 0 _ b.property)
+  exact SetLike.GradedMul.mul_mem (W.pull_grade _ i a ha) (W.pull_grade _ 0 _ b.2)
 
 variable (hzero : ∀ (A : Type u) [CommRing A] [Algebra k A] [Module.Finite k A]
     [Algebra.Etale k A] (i : ℤ), i ≠ 0 → W.grade (spec k A) i = ⊥)
@@ -650,15 +647,15 @@ theorem bijective_scalarExtensionMap_of (hB : W.KunnethIsomorphism) :
     rfl
   refine bijective_scalarExtensionHom_of_idempotent (W.pullBaseChangeFst π hπ) kunneth ?_ z ?_ ?_
   · intro a b
-    change W.pull (comparison k π hπ) (W.kunnethH0 _ _ (a ⊗ₜ b)) = _
+    show W.pull (comparison k π hπ) (W.kunnethH0 _ _ (a ⊗ₜ b)) = _
     rw [kunnethH0_tmul, map_mul, ← W.pull_apply_comp, ← W.pull_apply_comp, comparison_fst,
       comparison_snd]
     rfl
   · exact Subtype.ext ((AlgHom.congr_fun hmul z).trans hε.1)
-  · change W.restrictPair (BinaryCofan.mk (comparison k π hπ (k'' := k''))
+  · show W.restrictPair (BinaryCofan.mk (comparison k π hπ (k'' := k''))
       (baseChangeComplementι k π hπ)) (W.kunnethH0 _ _ _) = _
-    rw [← AlgHom.comp_apply (W.kunnethH0 (ofOver k π hπ) (spec k k'')), hact]
-    change (W.pull (comparison k π hπ) (W.pull (productHom k π hπ) (κT z)),
+    rw [← AlgHom.comp_apply, hact]
+    show (W.pull (comparison k π hπ) (W.pull (productHom k π hπ) (κT z)),
       W.pull (baseChangeComplementι k π hπ) (W.pull (productHom k π hπ) (κT z))) = _
     rw [← W.pull_apply_comp, ← W.pull_apply_comp, comparison_productHom,
       ← complementHom_graphComplementι, W.pull_apply_comp, W.pull_apply_comp]

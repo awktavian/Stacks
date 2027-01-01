@@ -14,7 +14,6 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.Monomorphisms
 public import StacksFrontier.AlgebraicGeometry.Spaces.Points
 public import StacksFrontier.AlgebraicGeometry.Spaces.PointsBaseChange
 public import StacksFrontier.AlgebraicGeometry.Spaces.SurjectiveOnPoints
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Finiteness of the relation fibres of an algebraic space above a point
@@ -232,7 +231,7 @@ theorem fieldMorphism_map {G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (α : F �
     (p : FieldValuedPoint B S hS F) :
     fieldMorphism B S hS G (FieldValuedPoint.map B S hS F α p) =
       fieldMorphism B S hS F p ≫ α := by
-  change yonedaEquiv.symm (α.app _ p.value) = yonedaEquiv.symm p.value ≫ α
+  show yonedaEquiv.symm (α.app _ p.value) = yonedaEquiv.symm p.value ≫ α
   apply yonedaEquiv.injective
   simp only [Equiv.apply_symm_apply, yonedaEquiv_comp]
 
@@ -281,7 +280,7 @@ private theorem yoneda_map_siteHom_comp' {V W : BigFppfOver B S hS}
 /-- The spectrum of the field of definition of a field-valued point has at most one point. -/
 theorem subsingleton_toScheme_siteObject (p : FieldValuedPoint B S hS F) :
     Subsingleton ((BigFppfOver.toScheme B S hS).obj p.siteObject) := by
-  change Subsingleton (Spec (CommRingCat.of p.carrier))
+  show Subsingleton (Spec (CommRingCat.of p.carrier))
   infer_instance
 
 /-- The spectrum of the field of definition of a field-valued point has finitely many
@@ -310,7 +309,7 @@ theorem toScheme_map_siteHom_schemePointRepresentative (U : BigFppfOver B S hS)
       ((BigFppfOver.toScheme B S hS).obj U).fromSpecResidueField x := by
   let Z := (BigFppfOver.toScheme B S hS).obj U
   let kobj : B.Schemes := B.obj (B.residueField_spec_contains U.left.property x)
-  change B.inclusion.map (B.inclusion.preimage (X := kobj) (Y := U.left)
+  show B.inclusion.map (B.inclusion.preimage (X := kobj) (Y := U.left)
     (Z.fromSpecResidueField x)) = Z.fromSpecResidueField x
   rw [B.inclusion.map_preimage]
 
@@ -367,14 +366,14 @@ private theorem isOpenImmersion_of_mono_of_etale_over_field {k : Type u} [Field 
   have : Mono (g ≫ e.hom) := inferInstance
   obtain ⟨J, eT, hfac⟩ := exists_iso_coproduct_spec_of_mono K (g ≫ e.hom)
   have hinc : _root_.AlgebraicGeometry.IsOpenImmersion
-      (Sigma.desc fun j : J ↦ Sigma.ι (fun i : I ↦ Spec (.of (K i))) j.val) := by
+      (Sigma.desc fun j : J ↦ Sigma.ι (fun i : I ↦ Spec (.of (K i))) j.1) := by
     apply isOpenImmersion_sigmaDesc
     intro i j hij
     simpa [Function.onFun_apply, disjoint_iff, TopologicalSpace.Opens.ext_iff] using
-      disjoint_opensRange_sigmaι (fun i : I ↦ Spec (.of (K i))) i.val j.val
+      disjoint_opensRange_sigmaι (fun i : I ↦ Spec (.of (K i))) i.1 j.1
         fun h ↦ hij (Subtype.ext h)
   have hcomp : eT.hom ≫ (Sigma.desc fun j : J ↦
-      Sigma.ι (fun i : I ↦ Spec (.of (K i))) j.val) ≫ e.inv = g := by
+      Sigma.ι (fun i : I ↦ Spec (.of (K i))) j.1) ≫ e.inv = g := by
     rw [← Category.assoc, hfac, Category.assoc, e.hom_inv_id, Category.comp_id]
   rw [← hcomp]
   infer_instance
@@ -520,11 +519,11 @@ private theorem isPullback_pullbackMap_left {A G H K : C} (i : A ⟶ G) (f : G �
     IsPullback (pullback.map (i ≫ f) g f g i (𝟙 H) (𝟙 K) e₁ e₂)
       (pullback.fst (i ≫ f) g) (pullback.fst f g) i := by
   have hsnd : pullback.map (i ≫ f) g f g i (𝟙 H) (𝟙 K) e₁ e₂ ≫ pullback.snd f g =
-      pullback.snd (i ≫ f) g := by simp [pullback.map]
+      pullback.snd (i ≫ f) g := by simp [pullback.map, pullback.lift_snd]
   refine IsPullback.of_right (t := (IsPullback.of_hasPullback f g).flip) ?_ ?_
   · rw [hsnd]
     exact (IsPullback.of_hasPullback (i ≫ f) g).flip
-  · simp [pullback.map]
+  · simp [pullback.map, pullback.lift_fst]
 
 /-- Precomposing the second leg of a fibre product square exhibits the comparison morphism as
 a base change of that leg. -/
@@ -533,11 +532,11 @@ private theorem isPullback_pullbackMap_right {A G H K : C} (j : A ⟶ H) (f : G 
     IsPullback (pullback.map f (j ≫ g) f g (𝟙 G) j (𝟙 K) e₁ e₂)
       (pullback.snd f (j ≫ g)) (pullback.snd f g) j := by
   have hfst : pullback.map f (j ≫ g) f g (𝟙 G) j (𝟙 K) e₁ e₂ ≫ pullback.fst f g =
-      pullback.fst f (j ≫ g) := by simp [pullback.map]
+      pullback.fst f (j ≫ g) := by simp [pullback.map, pullback.lift_fst]
   refine IsPullback.of_right (t := IsPullback.of_hasPullback f g) ?_ ?_
   · rw [hfst]
     exact IsPullback.of_hasPullback f (j ≫ g)
-  · simp [pullback.map]
+  · simp [pullback.map, pullback.lift_snd]
 
 /-- Precomposing both legs of a fibre product square by monomorphisms gives a monomorphic
 comparison morphism. -/
@@ -565,7 +564,7 @@ private theorem pullback_fst_comp_mem (P : MorphismProperty C) [P.IsStableUnderB
   have h₂ := MorphismProperty.IsStableUnderBaseChange.of_isPullback
     (P := P) (isPullback_pullbackMap_right j (i ≫ f) g (by simp) (by simp)).flip hj
   convert P.comp_mem _ _ h₂ h₁ using 1
-  simp [pullback.map]
+  simp [pullback.map, pullback.lift_fst]
 
 end PullbackChange
 
@@ -614,7 +613,7 @@ private theorem finite_relationFiber_of_finite_points_pullback_comp
       m₁ ≫ pullback.snd f g = pullback.snd (i ≫ f) g ∧
       IsPullback m₁ (pullback.fst (i ≫ f) g) (pullback.fst f g) i :=
     ⟨pullback.map (i ≫ f) g f g i (𝟙 H) (𝟙 K) (by simp) (by simp),
-      by simp [pullback.map],
+      by simp [pullback.map, pullback.lift_snd],
       isPullback_pullbackMap_left i f g _ _⟩
   obtain ⟨m₂, sq₂⟩ : ∃ m₂ : pullback (i ≫ f) (j ≫ g) ⟶ pullback (i ≫ f) g,
       IsPullback m₂ (pullback.snd (i ≫ f) (j ≫ g)) (pullback.snd (i ≫ f) g) j :=
@@ -672,7 +671,7 @@ private theorem finite_points_pullback_fieldMorphism_comp (U : BigFppfOver B S h
       (𝟙 F) (by simp) (by simp))
     (mono_pullbackMap (fieldMorphism B S hS (yoneda.obj U) p)
       (fieldMorphism B S hS (yoneda.obj U) q) hp hq f f)
-    (by simp [pullback.map]) (by simp [pullback.map])
+    (by simp [pullback.map, pullback.lift_fst]) (by simp [pullback.map, pullback.lift_snd])
     ((p.tautologicalPoint B S hS (yoneda.obj U)).class B S hS (yoneda.obj p.siteObject))
     ((q.tautologicalPoint B S hS (yoneda.obj U)).class B S hS (yoneda.obj q.siteObject))
     (subsingleton_points_yoneda_siteObject B S hS p)
@@ -932,7 +931,7 @@ theorem hasFiniteRelationFiberAtEveryEtaleChart_of_hasEtaleQuasiCompactFieldRepr
     ((r.tautologicalPoint B S hS (yoneda.obj P)).class B S hS (yoneda.obj r.siteObject))
     ((r'.tautologicalPoint B S hS (yoneda.obj P)).class B S hS (yoneda.obj r'.siteObject))
     hfinpb
-  change {y : points B S hS (pullback f f) |
+  show {y : points B S hS (pullback f f) |
     pointsMap B S hS _ (pullback.fst f f) y = a ∧
     pointsMap B S hS _ (pullback.snd f f) y = b}.Finite
   simpa only [hra, hrb] using hfin

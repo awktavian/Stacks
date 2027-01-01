@@ -108,7 +108,7 @@ change-of-rings map is functoriality of `Tor_i^R(A, ·)`. -/
 private lemma systemMap_eq_torMap (R A B B' : Type u) [CommRing R] [CommRing A] [CommRing B]
     [CommRing B'] [Algebra R A] [Algebra R B] [Algebra R B'] (fB : B →ₐ[R] B') (i : ℕ)
     (x : TorChangeOfRings.torObj R i A B) :
-    (TorChangeOfRings.canonicalSystem TorChangeOfRings.canonicalSystem_nonempty).val.map
+    (TorChangeOfRings.canonicalSystem TorChangeOfRings.canonicalSystem_nonempty).1.map
         R R A B A B' i (AlgHom.id R A) fB x =
       (((Tor (ModuleCat.{u} R) i).obj (ModuleCat.of R A)).map
         (ModuleCat.ofHom fB.toLinearMap)).hom x := by
@@ -383,9 +383,11 @@ private lemma backwardAux_smul (i : ℕ) (w : R' ⊗[R] A) (z : R' ⊗[R] A₂)
     (t : TorChangeOfRings.torObj R i R' A) :
     backwardAux (R := R) (A := A) (A₂ := A₂) (R' := R') i (gmap R A A₂ R' w * z) t =
       backwardAux (R := R) (A := A) (A₂ := A₂) (R' := R') i z (w • t) := by
-  induction w using TensorProduct.inductionOn with
+  induction w using TensorProduct.induction_on with
+  | zero => simp only [map_zero, zero_mul, zero_smul, AddMonoidHom.zero_apply]
   | tmul r' a =>
-    induction z using TensorProduct.inductionOn with
+    induction z using TensorProduct.induction_on with
+    | zero => simp only [mul_zero, map_zero, AddMonoidHom.zero_apply]
     | tmul s' a₂ =>
       rw [gmap_tmul, Algebra.TensorProduct.tmul_mul_tmul, backwardAux_tmul, backwardAux_tmul,
         sTmul_smul, ← mul_smul, ← mul_smul, Algebra.TensorProduct.tmul_mul_tmul,
@@ -420,7 +422,8 @@ private lemma comparisonForward_backward_bTmul (i : ℕ) (z : R' ⊗[R] A₂)
     (t : TorChangeOfRings.torObj R i R' A) :
     comparisonForward (R := R) (A := A) (A₂ := A₂) (R' := R') i
         (comparisonBackward i (bTmul i z t)) = bTmul i z t := by
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => rw [bTmul_zero_left, map_zero, map_zero]
   | tmul r' a₂ =>
     rw [comparisonBackward_bTmul, backwardAux_tmul, comparisonForward_sTmul, ← bTmul_smul,
       gmap_tmul, map_one, Algebra.TensorProduct.tmul_mul_tmul, mul_one, one_mul]
@@ -430,8 +433,10 @@ private lemma comparisonForward_backward_bTmul (i : ℕ) (z : R' ⊗[R] A₂)
 private lemma tensor_addMonoidHom_ext {S M N X : Type*} [CommRing S] [AddCommGroup M]
     [Module S M] [AddCommGroup N] [Module S N] [AddCommGroup X] {f g : M ⊗[S] N →+ X}
     (h : ∀ m n, f (m ⊗ₜ n) = g (m ⊗ₜ n)) : f = g :=
-  AddMonoidHom.ext fun x ↦ TensorProduct.inductionOn x h
-    (fun x y hx hy ↦ by simp [hx, hy])
+  AddMonoidHom.ext fun x ↦ by
+    induction x with
+    | tmul m n => exact h m n
+    | add x y hx hy => rw [map_add, map_add, hx, hy]
 
 /-- `comparisonBackward` is a left inverse of `comparisonForward`. -/
 private lemma comparisonBackward_forward (i : ℕ) (x : smallT R A A₂ R' i) :
@@ -455,10 +460,10 @@ private lemma comparisonForward_backward (i : ℕ) (y : bigT R A A₂ R' i) :
 change-of-rings map itself. -/
 private lemma extensionMap_bTmul (i : ℕ) (z : R' ⊗[R] A₂)
     (t : TorChangeOfRings.torObj R i R' A) :
-    ((TorChangeOfRings.canonicalSystem TorChangeOfRings.canonicalSystem_nonempty).val.extensionMap
+    ((TorChangeOfRings.canonicalSystem TorChangeOfRings.canonicalSystem_nonempty).1.extensionMap
         R R R' A R' A₂ i (AlgHom.id R R') (IsScalarTower.toAlgHom R A A₂)).hom
       (bTmul (A := A) i z t) =
-      z • (TorChangeOfRings.canonicalSystem TorChangeOfRings.canonicalSystem_nonempty).val.map
+      z • (TorChangeOfRings.canonicalSystem TorChangeOfRings.canonicalSystem_nonempty).1.map
         R R R' A R' A₂ i (AlgHom.id R R') (IsScalarTower.toAlgHom R A A₂) t := by
   have h0 : z • bTmul (A := A) (A₂ := A₂) i (1 : R' ⊗[R] A₂) t =
       bTmul (A := A) (A₂ := A₂) i (z * 1) t := rfl
@@ -488,7 +493,7 @@ private lemma theta_eq_extensionMap_sTmul (i : ℕ) (a₂ : A₂)
         (ModuleCat.extendRestrictScalarsAdj.{u, u, u} (algebraMap A A₂)).counit.app
           (torModule R A₂ R' i)).hom (sTmul i a₂ t) =
       ((TorChangeOfRings.canonicalSystem
-          TorChangeOfRings.canonicalSystem_nonempty).val.extensionMap
+          TorChangeOfRings.canonicalSystem_nonempty).1.extensionMap
           R R R' A R' A₂ i (AlgHom.id R R') (IsScalarTower.toAlgHom R A A₂)).hom
         (comparisonForward (R := R) (A := A) (A₂ := A₂) (R' := R') i (sTmul i a₂ t)) := by
   rw [theta_sTmul, comparisonForward_sTmul, extensionMap_bTmul,
@@ -502,7 +507,7 @@ theorem isIso_torModuleFlatBaseChange (hflat : (algebraMap A A₂).Flat) (i : �
       (ModuleCat.extendRestrictScalarsAdj.{u, u, u} (algebraMap A A₂)).counit.app
         (torModule R A₂ R' i)) := by
   have hE : IsIso ((TorChangeOfRings.canonicalSystem
-      TorChangeOfRings.canonicalSystem_nonempty).val.extensionMap
+      TorChangeOfRings.canonicalSystem_nonempty).1.extensionMap
       R R R' A R' A₂ i (AlgHom.id R R') (IsScalarTower.toAlgHom R A A₂)) :=
     TorChangeOfRings.isIso_extensionMap_of_flat_algebra
       TorChangeOfRings.canonicalSystem_nonempty R R' A R' A₂ (AlgHom.id R R')
@@ -519,14 +524,17 @@ theorem isIso_torModuleFlatBaseChange (hflat : (algebraMap A A₂).Flat) (i : �
           (ModuleCat.extendRestrictScalarsAdj.{u, u, u} (algebraMap A A₂)).counit.app
             (torModule R A₂ R' i)).hom x =
         ((TorChangeOfRings.canonicalSystem
-            TorChangeOfRings.canonicalSystem_nonempty).val.extensionMap
+            TorChangeOfRings.canonicalSystem_nonempty).1.extensionMap
             R R R' A R' A₂ i (AlgHom.id R R') (IsScalarTower.toAlgHom R A A₂)).hom
           (comparisonForward (R := R) (A := A) (A₂ := A₂) (R' := R') i x) := by
     intro x
-    refine TensorProduct.inductionOn x ?_ ?_
-    · intro a₂ t
+    induction x using TensorProduct.induction_on
+    · exact (map_zero _).trans ((congrArg _ (map_zero
+        (comparisonForward (R := R) (A := A) (A₂ := A₂) (R' := R') i))).trans
+        (map_zero _)).symm
+    · rename_i a₂ t
       exact theta_eq_extensionMap_sTmul (R := R) (A := A) (A₂ := A₂) (R' := R') i a₂ t
-    · intro x y hx hy
+    · rename_i x y hx hy
       refine (map_add _ x y).trans ((congrArg₂ (· + ·) hx hy).trans ?_)
       exact ((congrArg _ (map_add
         (comparisonForward (R := R) (A := A) (A₂ := A₂) (R' := R') i) x y)).trans

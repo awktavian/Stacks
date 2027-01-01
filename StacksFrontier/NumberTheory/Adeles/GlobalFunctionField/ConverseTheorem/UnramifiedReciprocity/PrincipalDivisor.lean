@@ -69,7 +69,7 @@ public def placeValue {B : Type u} [CommRing B] [IsDedekindDomain B] [Algebra B 
 public theorem placeValue_of_heightOneSpectrum {B : Type u} [CommRing B] [IsDedekindDomain B]
     [Algebra B K] [IsFractionRing B K] (d : Place K → 𝒜) (P : HeightOneSpectrum B) :
     placeValue d P.asIdeal = d (Place.ofHeightOneSpectrum P) := by
-  rw [placeValue, dite_eq_left ⟨P.isPrime, P.ne_bot⟩]
+  rw [placeValue, dif_pos ⟨P.isPrime, P.ne_bot⟩]
 
 variable {k : Type u} [Field k] [Finite k] [Algebra k K] [Algebra (RatFunc k) K]
   [IsScalarTower k (RatFunc k) K] [FunctionField k K]
@@ -101,7 +101,7 @@ private theorem ord_ofHeightOneSpectrum_eq_multiplicity {F : Type u} [Field F] [
     (Q : HeightOneSpectrum (intClosure F y)) :
     (Place.ofHeightOneSpectrum (K := K) Q).ord y =
       multiplicity Q.asIdeal (Ideal.span {algebraMap (polySubalg F y) (intClosure F y)
-                                            (polyGen (k := F) y)}) :=
+        (polyGen (k := F) y)}) :=
   Place.ord_ofHeightOneSpectrum Q (algebraMap_polyGen_ne_zero hy)
 
 omit [Finite k] [Algebra (RatFunc k) K] [IsScalarTower k (RatFunc k) K] [FunctionField k K] in
@@ -122,7 +122,8 @@ public theorem ord_ofHeightOneSpectrum_eq_ramificationIdx {y : K} (hy : Transcen
     Ideal.IsDedekindDomain.ramificationIdx_eq_normalizedFactors_count p _ hmapne,
     Ideal.map_span, Set.image_singleton,
     UniqueFactorizationMonoid.multiplicity_eq_count_normalizedFactors
-      (Ideal.prime_of_isPrime Q.ne_bot Q.isPrime).irreducible, normalize_eq]
+      (Ideal.prime_of_isPrime Q.ne_bot Q.isPrime).irreducible
+      (mt Ideal.span_singleton_eq_bot.1 hb0), normalize_eq]
 
 variable (k) in
 /-- Every zero of a transcendental `y` is the place of a prime of the integral closure of `k[y]`
@@ -143,8 +144,7 @@ public theorem exists_primesOver_of_ord_pos {y : K} (hy : Transcendental k y)
   have hbQ : algebraMap A B (polyGen (k := k) y) ∈ Q.asIdeal := by
     rw [ord_ofHeightOneSpectrum_eq_multiplicity hy Q] at hv
     have h1 := (Int.natCast_pos.1 hv).ne'
-    rw [← Ideal.dvd_span_singleton]
-    exact not_not.mp (mt multiplicity_eq_zero_of_not_dvd h1)
+    rwa [Ne, multiplicity_eq_zero, not_not, Ideal.dvd_span_singleton] at h1
   refine ⟨Q, ⟨Q.isPrime, ⟨?_⟩⟩, rfl⟩
   exact hpmax.eq_of_le (Ideal.IsPrime.ne_top inferInstance)
     (by rwa [Ideal.span_le, Set.singleton_subset_iff])
@@ -181,8 +181,7 @@ public theorem finsuppProd_sup_zero_principalDivisor {y : K} (hy : Transcendenta
       ∏ᶠ Q ∈ {Q : HeightOneSpectrum B | Q.asIdeal ∈ p.primesOver B},
         placeValue d Q.asIdeal ^ Q.asIdeal.ramificationIdx A :=
     (finprod_mem_eq_of_bijOn HeightOneSpectrum.asIdeal ⟨fun Q hQ => hQ,
-      fun _ _ _ _ h => HeightOneSpectrum.ext h,
-      fun P (hP : P ∈ p.primesOver B) => ⟨⟨P, hP.1, hne P hP⟩, hP, rfl⟩⟩
+      fun _ _ _ _ h => HeightOneSpectrum.ext h, fun P hP => ⟨⟨P, hP.1, hne P hP⟩, hP, rfl⟩⟩
       fun _ _ => rfl).symm
   rw [step1]
   refine finprod_mem_eq_of_bijOn (Place.ofHeightOneSpectrum (K := K)) ⟨?_,
@@ -191,7 +190,7 @@ public theorem finsuppProd_sup_zero_principalDivisor {y : K} (hy : Transcendenta
     intro Q hQ
     rw [Finset.mem_coe, Finsupp.mem_support_iff, hval Q hQ, Nat.cast_ne_zero]
     have : Q.asIdeal.LiesOver p := hQ.2
-    exact (Ideal.ramificationIdx_pos (S := B) (q := Q.asIdeal) (R := A)).ne'
+    exact (Ideal.ramificationIdx_pos (S := B) Q.asIdeal A).ne'
   · -- Every zero of `y` is the place of a prime above `(y)`.
     intro v hv
     rw [Finset.mem_coe, Finsupp.mem_support_iff, Finsupp.sup_apply, Finsupp.coe_zero,

@@ -46,7 +46,7 @@ its degree-one component identifies the two models of `H¹(U, G)`.
 
 open CategoryTheory CategoryTheory.Limits Opposite Abelian
 
-universe w t v u
+universe a w t v u
 
 namespace Stacks.Cohomology.Torsors
 
@@ -82,20 +82,20 @@ section Restriction
 variable {C : Type u} [Category.{v} C] (K : GrothendieckTopology C) (U : C)
 
 /-- Abelian sheaves on every localized site have sheafification at the coefficient universe
-`max u v w`. -/
+`max a u v w`. -/
 theorem hasSheafify_over_addCommGrpCat (V : C) :
-    HasSheafify (K.over V) AddCommGrpCat.{max u v w} :=
-  Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{max u v, v, w} (J := K.over V)
+    HasSheafify (K.over V) AddCommGrpCat.{max a u v w} :=
+  Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{max u v, v, max a w} (J := K.over V)
 
 /-- Restriction of abelian sheaves to a localized site preserves injective objects, at any
 coefficient universe containing the universes of the site. -/
 @[sga "4 V 2.2" "special case"]
 theorem preservesInjectiveObjects_overPullback_addCommGrpCat
-    [HasSheafify K AddCommGrpCat.{max u v w}] :
-    (K.overPullback AddCommGrpCat.{max u v w} U).PreservesInjectiveObjects :=
-  have : ∀ V : C, HasSheafify (K.over V) AddCommGrpCat.{max u v w} :=
-    hasSheafify_over_addCommGrpCat.{w} K
-  Stacks.Cohomology.LocalizedSite.preservesInjectiveObjects_overPullback.{v, u, max u v w} K U
+    [HasSheafify K AddCommGrpCat.{max a u v w}] :
+    (K.overPullback AddCommGrpCat.{max a u v w} U).PreservesInjectiveObjects :=
+  have : ∀ V : C, HasSheafify (K.over V) AddCommGrpCat.{max a u v w} :=
+    hasSheafify_over_addCommGrpCat.{a, w} K
+  Stacks.Cohomology.LocalizedSite.preservesInjectiveObjects_overPullback.{v, u, max a u v w} K U
 
 /-- The constant presheaf `ℤ` on `C/U`. -/
 abbrev sliceUnitPresheaf : (Over U)ᵒᵖ ⥤ AddCommGrpCat.{t} :=
@@ -121,16 +121,16 @@ omit [HasSheafify K AddCommGrpCat.{t}] [HasSheafify (K.over U) AddCommGrpCat.{t}
   [K.WEqualsLocallyBijective AddCommGrpCat.{t}] [HasExt.{t} (Sheaf (K.over U) AddCommGrpCat.{t})] in
 /-- `G ↦ Extⁿ(ℤ, G|_U)` is a universal `δ`-functor: restriction carries injective sheaves to
 injective sheaves, on which the positive `Ext`-groups vanish. -/
-theorem sliceExtDeltaFunctor_isUniversal [HasSheafify K AddCommGrpCat.{max u v w}]
-    [HasSheafify (K.over U) AddCommGrpCat.{max u v w}]
-    [K.WEqualsLocallyBijective AddCommGrpCat.{max u v w}]
-    [HasExt.{max u v w} (Sheaf (K.over U) AddCommGrpCat.{max u v w})]
-    [EnoughInjectives (Sheaf K AddCommGrpCat.{max u v w})] :
-    (sliceExtDeltaFunctor.{max u v w} K U).IsUniversal :=
+theorem sliceExtDeltaFunctor_isUniversal [HasSheafify K AddCommGrpCat.{max a u v w}]
+    [HasSheafify (K.over U) AddCommGrpCat.{max a u v w}]
+    [K.WEqualsLocallyBijective AddCommGrpCat.{max a u v w}]
+    [HasExt.{max a u v w} (Sheaf (K.over U) AddCommGrpCat.{max a u v w})]
+    [EnoughInjectives (Sheaf K AddCommGrpCat.{max a u v w})] :
+    (sliceExtDeltaFunctor.{max a u v w} K U).IsUniversal :=
   ModuleSheafCohomology.extDeltaFunctor_isUniversal _ _ fun I _ _ e => by
-    have := preservesInjectiveObjects_overPullback_addCommGrpCat.{w} K U
-    have : Injective ((K.overPullback AddCommGrpCat.{max u v w} U).obj I) :=
-      (K.overPullback AddCommGrpCat.{max u v w} U).injective_obj I
+    have := preservesInjectiveObjects_overPullback_addCommGrpCat.{a, w} K U
+    have : Injective ((K.overPullback AddCommGrpCat.{max a u v w} U).obj I) :=
+      (K.overPullback AddCommGrpCat.{max a u v w} U).injective_obj I
     exact Ext.eq_zero_of_injective e
 
 end Restriction
@@ -240,43 +240,43 @@ instance rightDerivedDeltaFunctor_sections_isUniversal [HasSheafify K AddCommGrp
   DeltaFunctor.isUniversal_of_isZero_injective _ fun n I _ ↦
     ((sheafSections K AddCommGrpCat.{t}).obj (op U)).isZero_rightDerived_obj_injective_succ n I
 
-variable [HasSheafify K AddCommGrpCat.{max u v w}]
-  [HasSheafify (K.over U) AddCommGrpCat.{max u v w}]
-  [K.WEqualsLocallyBijective AddCommGrpCat.{max u v w}]
-  [HasExt.{max u v w} (Sheaf (K.over U) AddCommGrpCat.{max u v w})]
-  [EnoughInjectives (Sheaf K AddCommGrpCat.{max u v w})]
+variable [HasSheafify K AddCommGrpCat.{max a u v w}]
+  [HasSheafify (K.over U) AddCommGrpCat.{max a u v w}]
+  [K.WEqualsLocallyBijective AddCommGrpCat.{max a u v w}]
+  [HasExt.{max a u v w} (Sheaf (K.over U) AddCommGrpCat.{max a u v w})]
+  [EnoughInjectives (Sheaf K AddCommGrpCat.{max a u v w})]
 
 /-- **The `Ext`-groups of the restriction to `C/U` are the right derived functors of sections over
 `U`**, as the unique isomorphism of universal `δ`-functors (Stacks 010U) whose degree-zero
 component is `sliceExtZeroIso` followed by the inverse of
 `CategoryTheory.Functor.rightDerivedZeroIsoSelf`. -/
-def sliceExtIsoRightDerived : sliceExtDeltaFunctor.{max u v w} K U ≅
+def sliceExtIsoRightDerived : sliceExtDeltaFunctor.{max a u v w} K U ≅
     Stacks.Cohomology.CechDelta.rightDerivedDeltaFunctor
-      ((sheafSections K AddCommGrpCat.{max u v w}).obj (op U)) :=
-  haveI := sliceExtDeltaFunctor_isUniversal.{w} K U
+      ((sheafSections K AddCommGrpCat.{max a u v w}).obj (op U)) :=
+  haveI := sliceExtDeltaFunctor_isUniversal.{a, w} K U
   DeltaFunctor.IsUniversal.isoOfIso (sliceExtZeroIso K U ≪≫
-    ((sheafSections K AddCommGrpCat.{max u v w}).obj (op U)).rightDerivedZeroIsoSelf.symm)
+    ((sheafSections K AddCommGrpCat.{max a u v w}).obj (op U)).rightDerivedZeroIsoSelf.symm)
 
 /-- The degree-zero component of the inverse of `sliceExtIsoRightDerived`. -/
 theorem sliceExtIsoRightDerived_inv_app_zero :
-    (sliceExtIsoRightDerived.{w} K U).inv.app 0 =
-      ((sheafSections K AddCommGrpCat.{max u v w}).obj (op U)).rightDerivedZeroIsoSelf.hom ≫
+    (sliceExtIsoRightDerived.{a, w} K U).inv.app 0 =
+      ((sheafSections K AddCommGrpCat.{max a u v w}).obj (op U)).rightDerivedZeroIsoSelf.hom ≫
         (sliceExtZeroIso K U).inv :=
-  have := sliceExtDeltaFunctor_isUniversal.{w} K U
+  have := sliceExtDeltaFunctor_isUniversal.{a, w} K U
   DeltaFunctor.IsUniversal.isoOfIso_inv_app_zero _
 
 /-- The degree-`n` component of `sliceExtIsoRightDerived` at a sheaf `G`, as an isomorphism of
 abelian groups `Extⁿ(ℤ, G|_U) ≅ RⁿΓ(U, G)`. -/
-def sliceExtIsoRightDerivedApp (n : ℕ) (G : Sheaf K AddCommGrpCat.{max u v w}) :
-    ((sliceExtDeltaFunctor.{max u v w} K U).functor n).obj G ≅
-      (((sheafSections K AddCommGrpCat.{max u v w}).obj (op U)).rightDerived n).obj G where
-  hom := ((sliceExtIsoRightDerived.{w} K U).hom.app n).app G
-  inv := ((sliceExtIsoRightDerived.{w} K U).inv.app n).app G
-  hom_inv_id := congrArg (fun η : sliceExtDeltaFunctor.{max u v w} K U ⟶ _ ↦ (η.app n).app G)
-    (sliceExtIsoRightDerived.{w} K U).hom_inv_id
+def sliceExtIsoRightDerivedApp (n : ℕ) (G : Sheaf K AddCommGrpCat.{max a u v w}) :
+    ((sliceExtDeltaFunctor.{max a u v w} K U).functor n).obj G ≅
+      (((sheafSections K AddCommGrpCat.{max a u v w}).obj (op U)).rightDerived n).obj G where
+  hom := ((sliceExtIsoRightDerived.{a, w} K U).hom.app n).app G
+  inv := ((sliceExtIsoRightDerived.{a, w} K U).inv.app n).app G
+  hom_inv_id := congrArg (fun η : sliceExtDeltaFunctor.{max a u v w} K U ⟶ _ ↦ (η.app n).app G)
+    (sliceExtIsoRightDerived.{a, w} K U).hom_inv_id
   inv_hom_id := congrArg (fun η : Stacks.Cohomology.CechDelta.rightDerivedDeltaFunctor
-      ((sheafSections K AddCommGrpCat.{max u v w}).obj (op U)) ⟶ _ ↦ (η.app n).app G)
-    (sliceExtIsoRightDerived.{w} K U).inv_hom_id
+      ((sheafSections K AddCommGrpCat.{max a u v w}).obj (op U)) ⟶ _ ↦ (η.app n).app G)
+    (sliceExtIsoRightDerived.{a, w} K U).inv_hom_id
 
 /-- **The two models of `H¹(U, G)`.** The first cohomology of `G` over `U`, read as the degree-one
 homology of the right derived sections functor on the bounded below derived category, is
@@ -287,12 +287,12 @@ of `G` over `U` (`sliceExtIsoRightDerived`), composed with the comparison
 `Stacks.Cohomology.HigherDirectImagePresheaf.derivedPlusToStandard` of the two indexings of the
 right derived functors. -/
 @[sga "4 V 2.2" "H^q(E/X, special case"]
-def rightDerivedSectionsOneEquivSliceH (G : Sheaf K AddCommGrpCat.{max u v w}) :
-    (((sheafSections K AddCommGrpCat.{max u v w}).obj (op U)).rightDerivedPlus 1).obj G ≃+
+def rightDerivedSectionsOneEquivSliceH (G : Sheaf K AddCommGrpCat.{max a u v w}) :
+    (((sheafSections K AddCommGrpCat.{max a u v w}).obj (op U)).rightDerivedPlus 1).obj G ≃+
       Sheaf.H (G.over U) 1 :=
   ((Stacks.Cohomology.HigherDirectImagePresheaf.derivedPlusToStandard
-      ((sheafSections K AddCommGrpCat.{max u v w}).obj (op U)) 1).app G ≪≫
-    (sliceExtIsoRightDerivedApp.{w} K U 1 G).symm).addCommGroupIsoToAddEquiv
+      ((sheafSections K AddCommGrpCat.{max a u v w}).obj (op U)) 1).app G ≪≫
+    (sliceExtIsoRightDerivedApp.{a, w} K U 1 G).symm).addCommGroupIsoToAddEquiv
 
 /-- **The identification of the two models of `H¹(U, G)` carries connecting maps to extension
 classes.** For a short exact sequence `0 → G₁ → G₂ → G₃ → 0` of abelian sheaves on `C` and a
@@ -300,22 +300,22 @@ section `y` of `G₃` over `U`, the connecting map of the right derived functors
 to `y`, corresponds to the `Ext⁰`-class of `y` over `C/U` composed with the extension class of the
 restricted short exact sequence. -/
 theorem rightDerivedSectionsOneEquivSliceH_δ
-    (S : ShortComplex (Sheaf K AddCommGrpCat.{max u v w})) (hS : S.ShortExact)
+    (S : ShortComplex (Sheaf K AddCommGrpCat.{max a u v w})) (hS : S.ShortExact)
     (y : S.X₃.obj.obj (op U)) :
-    rightDerivedSectionsOneEquivSliceH.{w} K U S.X₁
+    rightDerivedSectionsOneEquivSliceH.{a, w} K U S.X₁
         (Stacks.Cohomology.CechDelta.rightDerivedPlusδ
-          ((sheafSections K AddCommGrpCat.{max u v w}).obj (op U)) hS 0
+          ((sheafSections K AddCommGrpCat.{max a u v w}).obj (op U)) hS 0
           ((Stacks.Cohomology.HigherDirectImagePresheaf.derivedPlusToStandard
-            ((sheafSections K AddCommGrpCat.{max u v w}).obj (op U)) 0).inv.app S.X₃
-            (((sheafSections K AddCommGrpCat.{max u v w}).obj (op U)).toRightDerivedZero.app
+            ((sheafSections K AddCommGrpCat.{max a u v w}).obj (op U)) 0).inv.app S.X₃
+            (((sheafSections K AddCommGrpCat.{max a u v w}).obj (op U)).toRightDerivedZero.app
               S.X₃ y))) =
-      (Ext.mk₀ (((sheafificationAdjunction (K.over U) AddCommGrpCat.{max u v w}).homEquiv
-          (sliceUnitPresheaf.{max u v w} U) (S.X₃.over U)).symm
+      (Ext.mk₀ (((sheafificationAdjunction (K.over U) AddCommGrpCat.{max a u v w}).homEquiv
+          (sliceUnitPresheaf.{max a u v w} U) (S.X₃.over U)).symm
             (terminalSectionFamily (S.X₃.over U).obj y))).comp
-        (hS.map_of_exact (K.overPullback AddCommGrpCat.{max u v w} U)).extClass
+        (hS.map_of_exact (K.overPullback AddCommGrpCat.{max a u v w} U)).extClass
           (zero_add 1) := by
-  set T := (sheafSections K AddCommGrpCat.{max u v w}).obj (op U)
-  have hcomm := (sliceExtIsoRightDerived.{w} K U).inv.comm hS 0
+  set T := (sheafSections K AddCommGrpCat.{max a u v w}).obj (op U)
+  have hcomm := (sliceExtIsoRightDerived.{a, w} K U).inv.comm hS 0
   have hδ : (Stacks.Cohomology.CechDelta.rightDerivedDeltaFunctor T).δ hS 0 =
       (Stacks.Cohomology.HigherDirectImagePresheaf.derivedPlusToStandard T 0).inv.app S.X₃ ≫
         Stacks.Cohomology.CechDelta.rightDerivedPlusδ T hS 0 ≫
@@ -326,7 +326,7 @@ theorem rightDerivedSectionsOneEquivSliceH_δ
   have hy : T.rightDerivedZeroIsoSelf.hom.app S.X₃ (T.toRightDerivedZero.app S.X₃ y) = y :=
     congrArg (fun f ↦ f y) (T.rightDerivedZeroIsoSelf_inv_hom_id_app S.X₃)
   exact Eq.trans (by rfl) (key.symm.trans ((congrArg (fun z ↦
-    (sliceExtDeltaFunctor.{max u v w} K U).δ hS 0 ((sliceExtZeroIso K U).inv.app S.X₃ z))
+    (sliceExtDeltaFunctor.{max a u v w} K U).δ hS 0 ((sliceExtZeroIso K U).inv.app S.X₃ z))
       hy).trans rfl))
 
 end Comparison

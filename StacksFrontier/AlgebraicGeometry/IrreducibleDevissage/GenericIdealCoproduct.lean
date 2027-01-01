@@ -79,7 +79,7 @@ private lemma isIso_map_sigmaMap {C : Type*} [Category C] {D : Type*} [Category 
     apply (cancel_epi (PreservesCoproduct.iso E F).inv).mp
     simp only [Iso.inv_hom_id_assoc]
     refine Sigma.hom_ext _ _ fun j => ?_
-    simp only [PreservesCoproduct.iso_inv, ι_comp_sigmaComparison_assoc,
+    simp only [PreservesCoproduct.inv_hom, ι_comp_sigmaComparison_assoc,
       Sigma.ι_map_assoc, ι_comp_sigmaComparison]
     rw [← E.map_comp, Sigma.ι_map, E.map_comp]
   rw [h]
@@ -182,7 +182,7 @@ theorem exists_idealCoproduct_mono_isIso_of_free [IsNoetherian Z] [IsIntegral Z]
   have hFrqc : (SheafOfModules.free.{u} (R := Z.ringCatSheaf)
       (ULift.{u} (Fin r))).IsQuasicoherent := isQuasicoherent_of_isCoherent _
   set Fr := SheafOfModules.free.{u} (R := Z.ringCatSheaf) (ULift.{u} (Fin r))
-  set J : Z.IdealSheafData := closedIdeal ⟨(U : Set Z)ᶜ, isClosed_compl_iff.mpr U.is_open'⟩
+  set J : Z.IdealSheafData := closedIdeal ⟨(U : Set Z)ᶜ, isClosed_compl_iff.mpr U.2⟩
   -- extend the identification over `U` to a morphism out of an ideal power
   obtain ⟨n, ψ, hψ⟩ := exists_idealPowSmul_hom_restrict Fr G U eU.hom
   set I : (SheafOfModules.unit Z.ringCatSheaf).Submodule :=
@@ -194,7 +194,7 @@ theorem exists_idealCoproduct_mono_isIso_of_free [IsNoetherian Z] [IsIntegral Z]
   have hκ : a ≫ (idealPowSmul J n Fr).ι =
       CategoryTheory.Limits.Sigma.map (fun _ : Fin r => I.ι) ≫ eC.hom := by
     refine Sigma.hom_ext _ _ fun j => ?_
-    rw [ha, Sigma.ι_comp_desc_assoc, Sigma.ι_map_assoc]
+    rw [ha, Sigma.ι_desc_assoc, Sigma.ι_map_assoc]
     exact idealPowSmulMap_comp_ι J n _
   -- everything in sight is invertible over `U`
   have hIiso : IsIso ((Scheme.Modules.restrictFunctor U.ι).map I.ι) :=

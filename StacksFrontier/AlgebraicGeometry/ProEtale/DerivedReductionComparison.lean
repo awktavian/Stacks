@@ -49,8 +49,6 @@ universe in which the derived extension of scalars of sheaves of modules is cons
 * [Stacks Project, Tag 06YS](https://stacks.math.columbia.edu/tag/06YS)
 -/
 
-attribute [local instance] AlgebraicGeometry.ProEtale.toCoefficientModuleSheaf_additive
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -98,7 +96,7 @@ theorem isIso_comparison_app_of_resolving (P : CochainComplex A ℤ → Prop)
       exact Localization.inverts DerivedCategory.Qh (HomotopyCategory.quasiIso _ _) _
         ((HomotopyCategory.quotient_map_mem_quasiIso_iff _).2
           ((HomologicalComplex.mem_quasiIso_iff _).2 (hF g hX hY hg')))
-    change IsIso (DerivedCategory.Qh.map ((F.mapHomotopyCategory _).map s))
+    show IsIso (DerivedCategory.Qh.map ((F.mapHomotopyCategory _).map s))
     exact hg ▸ key
   have := hasPointwiseLeftDerivedFunctor_of_resolutions W PH hres Uh hUh
   let Gt := Uh.totalLeftDerived DerivedCategory.Qh W
@@ -227,15 +225,23 @@ abbrev constantCoefficientExtendScalars :
     (Stacks.SheafOfModules.Tensor.ringSheaf
       (constantCoefficientRingedSite.{u, max (u + 1) w, w} X (Λ ⧸ 𝔞)).O).property
 
+/-- Extension of scalars along reduction modulo `𝔞` is additive, being a left adjoint. -/
+instance constantCoefficientExtendScalars_additive :
+    (constantCoefficientExtendScalars.{u, w} X Λ 𝔞).Additive :=
+  (Stacks.Sheaves.RingedToposModules.extendRestrictScalarsAdjunction (Scheme.ProEt.topology X)
+    (constantCoefficientReduction.{u, max (u + 1) w, w} X Λ 𝔞).hom
+    (Stacks.SheafOfModules.Tensor.ringSheaf
+      (constantCoefficientRingedSite.{u, max (u + 1) w, w} X Λ).O).property
+    (Stacks.SheafOfModules.Tensor.ringSheaf
+      (constantCoefficientRingedSite.{u, max (u + 1) w, w} X (Λ ⧸ 𝔞)).O).property)
+    |>.left_adjoint_additive
+
 /-- The composite of extension of scalars with the reading as sheaves of `Λ/𝔞`-modules is
 additive. -/
-theorem constantCoefficientExtendScalars_comp_toCoefficientModuleSheaf_additive :
+instance constantCoefficientExtendScalars_comp_toCoefficientModuleSheaf_additive :
     (constantCoefficientExtendScalars.{u, w} X Λ 𝔞 ⋙
       toCoefficientModuleSheaf.{u, max (u + 1) w, w} X (Λ ⧸ 𝔞)).Additive :=
   inferInstance
-
-attribute [local instance]
-  AlgebraicGeometry.ProEtale.constantCoefficientExtendScalars_comp_toCoefficientModuleSheaf_additive
 
 /-- **Extension of scalars commutes with the constant coefficients equivalence.** Extension of
 scalars along reduction modulo `𝔞` of sheaves of modules over the constant coefficient ring
@@ -314,7 +320,7 @@ theorem exists_quasiIso_isKFlatCoefficientComplex
   refine ⟨aC.asEquivalence.inverse.obj M, aC.preimage (ε.hom ≫ m),
     CochainComplex.KFlatBifunctor.KFlat.of_iso _ hM ε.symm, ?_⟩
   rw [← HomologicalComplex.quasiIso_map_iff_of_preservesHomology _ a]
-  change QuasiIso (aC.map (aC.preimage (ε.hom ≫ m)))
+  show QuasiIso (aC.map (aC.preimage (ε.hom ≫ m)))
   rw [Functor.map_preimage]
   infer_instance
 

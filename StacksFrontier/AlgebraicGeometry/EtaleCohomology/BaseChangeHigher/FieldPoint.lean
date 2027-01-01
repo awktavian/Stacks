@@ -76,7 +76,7 @@ private theorem nonempty_subscheme_of_support_nonempty {X : Scheme.{u}} (I : X.I
 private noncomputable def chainSubschemeDiagram {X : Scheme.{u}} (S : Set X.IdealSheafData)
     (_hS : IsChain (· ≤ ·) S) :
     @CategoryTheory.Functor ({I // I ∈ S}ᵒᵖ) (inferInstance) Scheme Scheme.instCategory :=
-  { obj i := i.unop.val.subscheme
+  { obj i := i.unop.1.subscheme
     map f := Scheme.IdealSheafData.inclusion f.unop.le
     map_id := by intro i; simp
     map_comp := by
@@ -88,11 +88,11 @@ private noncomputable def chainSupCone {X : Scheme.{u}} (S : Set X.IdealSheafDat
     @Cone _ _ Scheme Scheme.instCategory (chainSubschemeDiagram S hS) where
   pt := (sSup S).subscheme
   π := {
-    app i := Scheme.IdealSheafData.inclusion (le_sSup i.unop.property)
+    app i := Scheme.IdealSheafData.inclusion (le_sSup i.unop.2)
     naturality := by
       intro i j f
-      change Scheme.IdealSheafData.inclusion (le_sSup j.unop.property) =
-        Scheme.IdealSheafData.inclusion (le_sSup i.unop.property) ≫
+      change Scheme.IdealSheafData.inclusion (le_sSup j.unop.2) =
+        Scheme.IdealSheafData.inclusion (le_sSup i.unop.2) ≫
           Scheme.IdealSheafData.inclusion f.unop.le
       rw [Scheme.IdealSheafData.inclusion_comp] }
 
@@ -100,15 +100,15 @@ private theorem chainCone_ambient_eq {X : Scheme.{u}} (S : Set X.IdealSheafData)
     (hS : IsChain (· ≤ ·) S)
     (s : @Cone _ _ Scheme Scheme.instCategory (chainSubschemeDiagram S hS))
     (i₀ i : {I // I ∈ S}) :
-    s.π.app (Opposite.op i) ≫ i.val.subschemeι =
-      s.π.app (Opposite.op i₀) ≫ i₀.val.subschemeι := by
+    s.π.app (Opposite.op i) ≫ i.1.subschemeι =
+      s.π.app (Opposite.op i₀) ≫ i₀.1.subschemeι := by
   rcases hS.total i.property i₀.property with h | h
   · let a : Opposite.op i₀ ⟶ Opposite.op i := Quiver.Hom.op (homOfLE h)
-    have hw := congrArg (fun f => f ≫ i.val.subschemeι) (s.w a)
+    have hw := congrArg (fun f => f ≫ i.1.subschemeι) (s.w a)
     simpa [chainSubschemeDiagram, Scheme.IdealSheafData.inclusion_subschemeι,
       Category.assoc, a] using hw.symm
   · let a : Opposite.op i ⟶ Opposite.op i₀ := Quiver.Hom.op (homOfLE h)
-    have hw := congrArg (fun f => f ≫ i₀.val.subschemeι) (s.w a)
+    have hw := congrArg (fun f => f ≫ i₀.1.subschemeι) (s.w a)
     simpa [chainSubschemeDiagram, Scheme.IdealSheafData.inclusion_subschemeι,
       Category.assoc, a] using hw
 
@@ -118,7 +118,7 @@ private noncomputable def chainSupLift {X : Scheme.{u}} (S : Set X.IdealSheafDat
     @Quiver.Hom Scheme Scheme.instCategory.toQuiver s.pt (sSup S).subscheme := by
   classical
   let i₀ : {I // I ∈ S} := ⟨hne.choose, hne.choose_spec⟩
-  let g : s.pt ⟶ X := s.π.app (Opposite.op i₀) ≫ i₀.val.subschemeι
+  let g : s.pt ⟶ X := s.π.app (Opposite.op i₀) ≫ i₀.1.subschemeι
   have hbound : sSup S ≤ g.ker := by
     apply sSup_le
     intro I hI
@@ -144,31 +144,31 @@ private noncomputable def chainSupCone_isLimit {X : Scheme.{u}} (S : Set X.Ideal
     fac := fun s i => ?_
     uniq := fun s m hm => ?_ }
   · change (chainSupLift S hS hne s ≫
-      Scheme.IdealSheafData.inclusion (le_sSup i.unop.property)) = s.π.app i
-    apply (cancel_mono i.unop.val.subschemeι).1
+      Scheme.IdealSheafData.inclusion (le_sSup i.unop.2)) = s.π.app i
+    apply (cancel_mono i.unop.1.subschemeι).1
     let i₀ : {I // I ∈ S} := ⟨hne.choose, hne.choose_spec⟩
     calc
-      (chainSupLift S hS hne s ≫ Scheme.IdealSheafData.inclusion (le_sSup i.unop.property)) ≫
-          i.unop.val.subschemeι = chainSupLift S hS hne s ≫ (sSup S).subschemeι := by
+      (chainSupLift S hS hne s ≫ Scheme.IdealSheafData.inclusion (le_sSup i.unop.2)) ≫
+          i.unop.1.subschemeι = chainSupLift S hS hne s ≫ (sSup S).subschemeι := by
             rw [Category.assoc, Scheme.IdealSheafData.inclusion_subschemeι]
-      _ = s.π.app (Opposite.op i₀) ≫ i₀.val.subschemeι :=
+      _ = s.π.app (Opposite.op i₀) ≫ i₀.1.subschemeι :=
             IsClosedImmersion.lift_fac _ _ _
-      _ = s.π.app i ≫ i.unop.val.subschemeι := by
+      _ = s.π.app i ≫ i.unop.1.subschemeι := by
             exact (chainCone_ambient_eq S hS s i₀ i.unop).symm
   · dsimp only [chainSupCone] at m hm ⊢
     apply (cancel_mono ((sSup S).subschemeι)).1
     let i₀ : {I // I ∈ S} := ⟨hne.choose, hne.choose_spec⟩
     have hinc : Scheme.IdealSheafData.inclusion (le_sSup i₀.property) ≫
-        i₀.val.subschemeι = (sSup S).subschemeι :=
+        i₀.1.subschemeι = (sSup S).subschemeι :=
       Scheme.IdealSheafData.inclusion_subschemeι _
     calc
       m ≫ (sSup S).subschemeι =
-          m ≫ (Scheme.IdealSheafData.inclusion (le_sSup i₀.property) ≫ i₀.val.subschemeι) := by
+          m ≫ (Scheme.IdealSheafData.inclusion (le_sSup i₀.property) ≫ i₀.1.subschemeι) := by
             rw [hinc]
-      _ = (m ≫ Scheme.IdealSheafData.inclusion (le_sSup i₀.property)) ≫ i₀.val.subschemeι := by
+      _ = (m ≫ Scheme.IdealSheafData.inclusion (le_sSup i₀.property)) ≫ i₀.1.subschemeι := by
             rw [Category.assoc]
-      _ = s.π.app (Opposite.op i₀) ≫ i₀.val.subschemeι := by
-            exact congrArg (fun f => f ≫ i₀.val.subschemeι) (hm (Opposite.op i₀))
+      _ = s.π.app (Opposite.op i₀) ≫ i₀.1.subschemeι := by
+            exact congrArg (fun f => f ≫ i₀.1.subschemeι) (hm (Opposite.op i₀))
       _ = chainSupLift S hS hne s ≫ (sSup S).subschemeι :=
             (IsClosedImmersion.lift_fac _ _ _).symm
 
@@ -193,7 +193,7 @@ private theorem chainSup_property {B X : Scheme.{u}} [CompactSpace X]
   let : IsCofiltered ({I // I ∈ S}ᵒᵖ) := {
     nonempty := ⟨Opposite.op ⟨hne.choose, hne.choose_spec⟩⟩
     cone_objs := fun i j => by
-      rcases hS.total i.unop.property j.unop.property with h | h
+      rcases hS.total i.unop.2 j.unop.2 with h | h
       · exact ⟨Opposite.op j.unop, Quiver.Hom.op (homOfLE h), 𝟙 _, trivial⟩
       · exact ⟨Opposite.op i.unop, 𝟙 _, Quiver.Hom.op (homOfLE h), trivial⟩
     cone_maps := by
@@ -203,21 +203,21 @@ private theorem chainSup_property {B X : Scheme.{u}} [CompactSpace X]
     intro i j a
     dsimp [D, chainSubschemeDiagram]
     infer_instance
-  let : ∀ i, CompactSpace (D.obj i) := fun i => compactSpace_subscheme i.unop.val
-  let : ∀ i, QuasiSeparatedSpace (D.obj i) := fun i => quasiSeparatedSpace_subscheme i.unop.val
+  let : ∀ i, CompactSpace (D.obj i) := fun i => compactSpace_subscheme i.unop.1
+  let : ∀ i, QuasiSeparatedSpace (D.obj i) := fun i => quasiSeparatedSpace_subscheme i.unop.1
   let : CompactSpace c.pt := inferInstanceAs (CompactSpace (sSup S).subscheme)
   let : QuasiSeparatedSpace c.pt := inferInstanceAs (QuasiSeparatedSpace (sSup S).subscheme)
   apply hLimit D c (chainSupCone_isLimit S hS hne)
-    ((sSup S).subschemeι ≫ f) (fun i => i.unop.val.subschemeι ≫ f)
+    ((sSup S).subschemeι ≫ f) (fun i => i.unop.1.subschemeι ≫ f)
   · intro i j a
     dsimp [D, chainSubschemeDiagram]
     simp
   · intro i
-    change Scheme.IdealSheafData.inclusion (le_sSup i.unop.property) ≫
-      (i.unop.val.subschemeι ≫ f) = (sSup S).subschemeι ≫ f
+    show Scheme.IdealSheafData.inclusion (le_sSup i.unop.2) ≫
+      (i.unop.1.subschemeι ≫ f) = (sSup S).subschemeι ≫ f
     rw [← Category.assoc, Scheme.IdealSheafData.inclusion_subschemeι]
   · intro i
-    exact hmem i.unop.val i.unop.property
+    exact hmem i.unop.1 i.unop.2
 
 private theorem mapped_subscheme_iso_fac {T : Scheme.{u}} (I : T.IdealSheafData)
     (J : I.subscheme.IdealSheafData) :
@@ -240,7 +240,7 @@ private theorem iso_is_thickening {X Y : Scheme.{u}} (f : X ⟶ Y)
   refine ⟨inferInstance, ?_⟩
   intro y
   refine ⟨(asIso f).inv y, ?_⟩
-  change ((asIso f).inv ≫ (asIso f).hom) y = y
+  show ((asIso f).inv ≫ (asIso f).hom) y = y
   exact congrArg (fun q : Y ⟶ Y => q y) (Iso.inv_hom_id (asIso f))
 
 private theorem closedSubscheme_not_property_of_maximal
@@ -268,7 +268,7 @@ private theorem closedSubscheme_not_property_of_maximal
   have hKne : Nonempty K.subscheme := Nonempty.map e.inv hJne
   have hKmem : K ∈ S := hS K hKP hKne
   have hIK : I ≤ K := by
-    change I ≤ J.map f
+    show I ≤ J.map f
     calc
       I = (⊥ : I.subscheme.IdealSheafData).map f := by
         rw [Scheme.IdealSheafData.map_bot, Scheme.IdealSheafData.ker_subschemeι]
@@ -337,7 +337,7 @@ private theorem compactOpen_neighborhood_has_property
         S I hI hmax hS J η hηJ hJne hJ)
 
 private abbrev affinePointNhdsProp {X : Scheme.{u}} (x : X) :
-    ObjectProperty (OpenNhds x) := fun U => IsAffineOpen U.val
+    ObjectProperty (OpenNhds x) := fun U => IsAffineOpen U.1
 
 private abbrev affinePointNhds {X : Scheme.{u}} (x : X) :=
   (affinePointNhdsProp x).FullSubcategory
@@ -359,11 +359,11 @@ private theorem affinePointNhds_isCofiltered {X : Scheme.{u}} (x : X) :
   · intro i j
     obtain ⟨W, hW, hxW, hWsub⟩ := exists_isAffineOpen_mem_and_subset
       (X := X)
-      (U := (i.obj.val : X.Opens) ⊓ (j.obj.val : X.Opens))
-      ⟨i.obj.property, j.obj.property⟩
+      (U := (i.obj.1 : X.Opens) ⊓ (j.obj.1 : X.Opens))
+      ⟨i.obj.2, j.obj.2⟩
     let k : affinePointNhds x := ⟨⟨W, hxW⟩, hW⟩
-    have hki : k.obj.val ≤ i.obj.val := SetLike.coe_subset_coe.mp (hWsub.trans inf_le_left)
-    have hkj : k.obj.val ≤ j.obj.val := SetLike.coe_subset_coe.mp (hWsub.trans inf_le_right)
+    have hki : k.obj.1 ≤ i.obj.1 := SetLike.coe_subset_coe.mp (hWsub.trans inf_le_left)
+    have hkj : k.obj.1 ≤ j.obj.1 := SetLike.coe_subset_coe.mp (hWsub.trans inf_le_right)
     exact ⟨k, ObjectProperty.homMk (homOfLE hki),
       ObjectProperty.homMk (homOfLE hkj), trivial⟩
   · intro i j f g
@@ -381,10 +381,10 @@ private theorem affinePointNhdsInclusion_final {X : Scheme.{u}} (x : X) :
   have : Nonempty (StructuredArrow V (affinePointNhdsInclusion x)) := by
     obtain ⟨W, hW, hxW, hWV⟩ := exists_isAffineOpen_mem_and_subset
       (X := X)
-      (U := V.unop.val) V.unop.property
+      (U := V.unop.1) V.unop.2
     let i : affinePointNhds x := ⟨⟨W, hxW⟩, hW⟩
     have hle : i.obj ≤ V.unop := by
-      change (W : X.Opens) ≤ V.unop.val
+      show (W : X.Opens) ≤ V.unop.1
       exact SetLike.coe_subset_coe.mp hWV
     let a : V ⟶ (affinePointNhdsInclusion x).obj (Opposite.op i) :=
       Quiver.Hom.op (homOfLE hle)
@@ -408,10 +408,10 @@ private noncomputable def stalkCocone {X : Scheme.{u}} (x : X) :
     Cocone ((OpenNhds.inclusion x).op ⋙ X.presheaf) where
   pt := X.presheaf.stalk x
   ι := {
-    app := fun i => X.presheaf.germ i.unop.val x i.unop.property
+    app := fun i => X.presheaf.germ i.unop.1 x i.unop.2
     naturality := by
       intro i j f
-      exact X.presheaf.germ_res' f x j.unop.property }
+      exact X.presheaf.germ_res' f x j.unop.2 }
 
 private noncomputable def stalkCocone_isColimit {X : Scheme.{u}} (x : X) :
     IsColimit (stalkCocone x) := by
@@ -471,7 +471,7 @@ private theorem property_specStalk {T : Scheme.{u}} (P : ∀ X : Scheme.{u}, (X 
   let : QuasiSeparatedSpace c.pt := quasiSeparatedSpace_of_isAffine c.pt
   let fi : ∀ i : (affinePointNhds x)ᵒᵖᵒᵖ, D.obj i ⟶ T := fun i =>
     let j : affinePointNhds x := i.unop.unop
-    let U : X.Opens := j.obj.val
+    let U : X.Opens := j.obj.1
     j.property.isoSpec.inv ≫ U.ι ≫ g
   let : ∀ {i j : (affinePointNhds x)ᵒᵖᵒᵖ} (a : i ⟶ j), IsAffineHom (D.map a) := by
     intro i j a
@@ -494,21 +494,21 @@ private theorem property_specStalk {T : Scheme.{u}} (P : ∀ X : Scheme.{u}, (X 
   · intro i
     let i₀ : affinePointNhds x := i.unop.unop
     dsimp [c, cR, stalkCocone, D, fi, affinePointNhdsRingDiagram, affinePointNhdsInclusion]
-    change i₀.property.fromSpecStalk i₀.obj.property ≫ g = X.fromSpecStalk x ≫ g
-    exact congrArg (fun q => q ≫ g) (i₀.property.fromSpecStalk_eq_fromSpecStalk i₀.obj.property)
+    show i₀.property.fromSpecStalk i₀.obj.2 ≫ g = X.fromSpecStalk x ≫ g
+    exact congrArg (fun q => q ≫ g) (i₀.property.fromSpecStalk_eq_fromSpecStalk i₀.obj.2)
   · let j : affinePointNhds x := i.unop.unop
-    let U : X.Opens := j.obj.val
+    let U : X.Opens := j.obj.1
     let : IsAffine U.toScheme := j.property
     let : CompactSpace U.toScheme := isCompact_iff_compactSpace.mp j.property.isCompact
     let : QuasiSeparatedSpace U.toScheme := quasiSeparatedSpace_of_isAffine U.toScheme
     exact (hThickening j.property.isoSpec.inv (U.ι ≫ g) (iso_is_thickening _)).mpr
-      (hU U j.property j.obj.property)
+      (hU U j.property j.obj.2)
 
 private theorem isThickening_inclusion_radical {X : Scheme.{u}} (I : X.IdealSheafData) :
     IsThickening (Scheme.IdealSheafData.inclusion (Scheme.IdealSheafData.le_radical I)) := by
   let k : I.radical.subscheme ⟶ I.subscheme :=
     Scheme.IdealSheafData.inclusion (Scheme.IdealSheafData.le_radical I)
-  change IsThickening k
+  show IsThickening k
   refine ⟨inferInstance, fun y => ?_⟩
   have hy' : I.subschemeι y ∈ (I.radical.support : Set X) :=
     (Scheme.IdealSheafData.support_radical I).symm ▸ subschemeι_mem_support I y
@@ -525,21 +525,21 @@ private theorem nonempty_subscheme_sSup {X : Scheme.{u}} [CompactSpace X]
     (c : Set X.IdealSheafData) (hcc : IsChain (· ≤ ·) c) (hne : c.Nonempty)
     (h : ∀ I ∈ c, Nonempty I.subscheme) : Nonempty (sSup c).subscheme := by
   obtain ⟨y, hy⟩ := hne
-  let supportFamily : {I // I ∈ c} → Set X := fun I => I.val.support
+  let supportFamily : {I // I ∈ c} → Set X := fun I => I.1.support
   let : Nonempty {I // I ∈ c} := ⟨⟨y, hy⟩⟩
   have hdirected : Directed (· ⊇ ·) supportFamily := by
     intro a b
-    rcases hcc.total a.property b.property with hab | hba
+    rcases hcc.total a.2 b.2 with hab | hba
     · exact ⟨b, Scheme.IdealSheafData.support_antitone hab, le_rfl⟩
     · exact ⟨a, le_rfl, Scheme.IdealSheafData.support_antitone hba⟩
   have hInter : (⋂ i, supportFamily i).Nonempty :=
     IsCompact.nonempty_iInter_of_directed_nonempty_isCompact_isClosed supportFamily
       hdirected
       (fun i => by
-        obtain ⟨x⟩ := h i.val i.property
-        exact ⟨_, subschemeι_mem_support i.val x⟩)
-      (fun i => i.val.support.isClosed.isCompact)
-      (fun i => i.val.support.isClosed)
+        obtain ⟨x⟩ := h i.1 i.2
+        exact ⟨_, subschemeι_mem_support i.1 x⟩)
+      (fun i => i.1.support.isClosed.isCompact)
+      (fun i => i.1.support.isClosed)
   have hsupport : ((sSup c).support : Set X).Nonempty := by
     simpa [supportFamily, Scheme.IdealSheafData.support_sSup] using hInter
   exact nonempty_subscheme_of_support_nonempty _ hsupport
@@ -610,15 +610,15 @@ public theorem exists_field_point {T : Scheme.{u}} [Nonempty T] [CompactSpace T]
   let x : I.subscheme := Classical.choice hI.2
   let component : irreducibleComponents I.subscheme :=
     ⟨irreducibleComponent x, irreducibleComponent_mem_irreducibleComponents x⟩
-  let η : I.subscheme := component.property.1.genericPoint
+  let η : I.subscheme := component.2.1.genericPoint
   have hηcomponent : closure {η} ∈ irreducibleComponents I.subscheme :=
-    (component.property.1.isGenericPoint_genericPoint
-      (isClosed_of_mem_irreducibleComponents _ component.property)).symm ▸ component.property
+    (component.2.1.isGenericPoint_genericPoint
+      (isClosed_of_mem_irreducibleComponents _ component.2)).symm ▸ component.2
   have hηfield : IsField (I.subscheme.presheaf.stalk η) :=
     isField_stalk_of_closure_mem_irreducibleComponents I.subscheme η hηcomponent
   refine ⟨I.subscheme.presheaf.stalk η, hηfield.toField,
     I.subscheme.fromSpecStalk η ≫ I.subschemeι, ?_⟩
-  change P (Spec (I.subscheme.presheaf.stalk η)) (I.subscheme.fromSpecStalk η ≫ I.subschemeι)
+  show P (Spec (I.subscheme.presheaf.stalk η)) (I.subscheme.fromSpecStalk η ≫ I.subschemeι)
   exact property_specStalk P hThickening hLimit I.subschemeι η fun U hU hηU =>
     compactOpen_neighborhood_has_property P hThickening hClosedOrOpen S I hI
       (fun {J} hJ hIJ => hmax hJ hIJ) (fun J hJP hJne => ⟨hJP, hJne⟩) η hI.1 hU.isCompact hηU

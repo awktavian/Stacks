@@ -118,6 +118,7 @@ open CategoryTheory.Functor
 attribute [local implicit_reducible] CategoryTheory.Functor.Fiber
   CategoryTheory.Functor.Fiber.fiberInclusion
   CategoryTheory.Functor.ChoiceOfPullbacks.pullbackFunctor
+  CategoryTheory.Under.post
 
 variable {A C : Type u} [CommRing A] [CommRing C] (B : BigFppfSite.{u}) (S : Scheme.{u})
   (hS : B.Contains S) (toS : Spec (.of A) ⟶ S) (hA : B.Contains (Spec (.of A)))
@@ -136,12 +137,12 @@ This is the statement of `Deformation.Artin.isHomLift_fiberUnder_hom` at the obj
 file, where it is needed below the module that carries the general one. -/
 public theorem isHomLift_squareZeroLiftOver_hom
     (a : squareZeroLiftOver A B S hS toS hA p x hx M) :
-    p.IsHomLift (squareZeroArrow A B S hS toS hA M) a.val.hom := by
-  have hr : p.obj a.val.right = squareZeroOver A B S hS toS M := congrArg Under.right a.property
-  apply IsHomLift.of_fac p (squareZeroArrow A B S hS toS hA M) a.val.hom hx hr
-  have hw := Under.w (eqToHom a.property)
+    p.IsHomLift (squareZeroArrow A B S hS toS hA M) a.1.hom := by
+  have hr : p.obj a.1.right = squareZeroOver A B S hS toS M := congrArg Under.right a.2
+  apply IsHomLift.of_fac p (squareZeroArrow A B S hS toS hA M) a.1.hom hx hr
+  have hw := Under.w (eqToHom a.2)
   simp only [Under.eqToHom_right] at hw
-  change p.map a.val.hom ≫ eqToHom hr = eqToHom hx ≫ squareZeroArrow A B S hS toS hA M at hw
+  change p.map a.1.hom ≫ eqToHom hr = eqToHom hx ≫ squareZeroArrow A B S hS toS hA M at hw
   rw [hw]
   simp
 
@@ -169,8 +170,8 @@ public def IsSiteSquareZeroLiftBaseChange
     Quotient.mk _ a' = a ∧ Quotient.mk _ b' = b ∧
       ∃ g : squareZeroOver C B S hS toSC N ⟶ squareZeroOver A B S hS toS M,
         IsSiteSquareZeroBaseMap B S hS toS toSC f ψ g ∧
-          ∃ φ : b'.val.right ⟶ a'.val.right,
-            p.IsStronglyCartesian g φ ∧ b'.val.hom ≫ φ = φ₀ ≫ a'.val.hom
+          ∃ φ : b'.1.right ⟶ a'.1.right,
+            p.IsStronglyCartesian g φ ∧ b'.1.hom ≫ φ = φ₀ ≫ a'.1.hom
 
 variable (hp : p.IsFiberedInGroupoids)
   (specMap : algebraOver C B S hS toSC hC ⟶ algebraOver A B S hS toS hA)
@@ -184,29 +185,29 @@ include hp hφ₀ hsq in
 `y` over `Spec C[N]`: the chosen strongly cartesian pullback, whose structure arrow out of `y`
 is supplied by the universal property applied to `y ⟶ x ⟶ x'`. -/
 public def siteSquareZeroLiftBaseChange (a : squareZeroLiftOver A B S hS toS hA p x hx M) :
-    { b : squareZeroLiftOver C B S hS toSC hC p y hy N // ∃ ρ : b.val.right ⟶ a.val.right,
-      p.IsStronglyCartesian g ρ ∧ b.val.hom ≫ ρ = φ₀ ≫ a.val.hom } := by
+    { b : squareZeroLiftOver C B S hS toSC hC p y hy N // ∃ ρ : b.1.right ⟶ a.1.right,
+      p.IsStronglyCartesian g ρ ∧ b.1.hom ≫ ρ = φ₀ ≫ a.1.hom } := by
   letI : p.IsFibered := hp.isFibered
-  have hah : p.IsHomLift (squareZeroArrow A B S hS toS hA M) a.val.hom :=
+  have hah : p.IsHomLift (squareZeroArrow A B S hS toS hA M) a.1.hom :=
     isHomLift_squareZeroLiftOver_hom B S hS toS hA p x hx a
-  have hcomp : p.IsHomLift (squareZeroArrow C B S hS toSC hC N ≫ g) (φ₀ ≫ a.val.hom) := by
+  have hcomp : p.IsHomLift (squareZeroArrow C B S hS toSC hC N ≫ g) (φ₀ ≫ a.1.hom) := by
     rw [← hsq]
     have := hφ₀
     have := hah
     infer_instance
   have hfac : squareZeroArrow C B S hS toSC hC N ≫ g =
       squareZeroArrow C B S hS toSC hC N ≫ g := rfl
-  let xa : p.Fiber (squareZeroOver A B S hS toS M) := ⟨a.val.right, congrArg Under.right a.property⟩
+  let xa : p.Fiber (squareZeroOver A B S hS toS M) := ⟨a.1.right, congrArg Under.right a.2⟩
   let ρ := (Functor.chosenPullbacks p).map g xa
   have hρ : p.IsStronglyCartesian g ρ := (Functor.chosenPullbacks p).isStronglyCartesian g xa
   have hhomlift : p.IsHomLift (squareZeroArrow C B S hS toSC hC N)
-      (Functor.IsStronglyCartesian.map p g ρ hfac (φ₀ ≫ a.val.hom)) :=
+      (Functor.IsStronglyCartesian.map p g ρ hfac (φ₀ ≫ a.1.hom)) :=
     Functor.IsStronglyCartesian.map_isHomLift p g ρ hfac _
-  refine ⟨⟨Under.mk (Functor.IsStronglyCartesian.map p g ρ hfac (φ₀ ≫ a.val.hom)),
-    StructuredArrow.obj_ext _ _ ((Functor.chosenPullbacks p).obj g xa).property ?_⟩,
+  refine ⟨⟨Under.mk (Functor.IsStronglyCartesian.map p g ρ hfac (φ₀ ≫ a.1.hom)),
+    StructuredArrow.obj_ext _ _ ((Functor.chosenPullbacks p).obj g xa).2 ?_⟩,
     ρ, hρ, Functor.IsStronglyCartesian.fac p g ρ hfac _⟩
-  change p.map (Functor.IsStronglyCartesian.map p g ρ hfac (φ₀ ≫ a.val.hom)) ≫
-      eqToHom ((Functor.chosenPullbacks p).obj g xa).property =
+  change p.map (Functor.IsStronglyCartesian.map p g ρ hfac (φ₀ ≫ a.1.hom)) ≫
+      eqToHom ((Functor.chosenPullbacks p).obj g xa).2 =
     eqToHom hy ≫ squareZeroArrow C B S hS toSC hC N
   rw [IsHomLift.fac' p (squareZeroArrow C B S hS toSC hC N) _,
     Category.assoc, Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
@@ -220,15 +221,15 @@ public theorem isSiteSquareZeroLiftBaseChange_siteSquareZeroLiftBaseChange
     IsSiteSquareZeroLiftBaseChange B S hS toS hA toSC hC p x y hx hy φ₀ f ψ
       (Quotient.mk _ a)
       (Quotient.mk _ (siteSquareZeroLiftBaseChange B S hS toS hA toSC hC p x y hx hy φ₀
-        hp specMap hφ₀ g hsq a).val) :=
+        hp specMap hφ₀ g hsq a).1) :=
   ⟨a, (siteSquareZeroLiftBaseChange B S hS toS hA toSC hC p x y hx hy φ₀
-      hp specMap hφ₀ g hsq a).val, rfl, rfl, g, hg,
+      hp specMap hφ₀ g hsq a).1, rfl, rfl, g, hg,
     (siteSquareZeroLiftBaseChange B S hS toS hA toSC hC p x y hx hy φ₀
-      hp specMap hφ₀ g hsq a).property.choose,
+      hp specMap hφ₀ g hsq a).2.choose,
     (siteSquareZeroLiftBaseChange B S hS toS hA toSC hC p x y hx hy φ₀
-      hp specMap hφ₀ g hsq a).property.choose_spec.1,
+      hp specMap hφ₀ g hsq a).2.choose_spec.1,
     (siteSquareZeroLiftBaseChange B S hS toS hA toSC hC p x y hx hy φ₀
-      hp specMap hφ₀ g hsq a).property.choose_spec.2⟩
+      hp specMap hφ₀ g hsq a).2.choose_spec.2⟩
 
 /-- **The transition of Stacks 07YA on lift classes is single-valued.** Two classes of lifts of
 `y` over `C[N]` which are both pullbacks of one class of lifts of `x` over `A[M]` along the
@@ -245,41 +246,41 @@ public theorem eq_of_isSiteSquareZeroLiftBaseChange
   obtain ⟨α⟩ := Quotient.exact (ha₁.trans ha₂.symm)
   subst hb₁
   subst hb₂
-  have hβh : p.IsHomLift (𝟙 (squareZeroOver A B S hS toS M)) α.hom.val.right :=
-    underPost_isHomLift_right p (𝟙 _) α.hom.val α.hom.property
-  have hβi : p.IsHomLift (𝟙 (squareZeroOver A B S hS toS M)) α.inv.val.right :=
-    underPost_isHomLift_right p (𝟙 _) α.inv.val α.inv.property
-  have hβhi : α.hom.val.right ≫ α.inv.val.right = 𝟙 a₁.val.right :=
-    congrArg (fun m : a₁ ⟶ a₁ => m.val.right) α.hom_inv_id
-  have hβih : α.inv.val.right ≫ α.hom.val.right = 𝟙 a₂.val.right :=
-    congrArg (fun m : a₂ ⟶ a₂ => m.val.right) α.inv_hom_id
-  have hwh : a₁.val.hom ≫ α.hom.val.right = a₂.val.hom := Under.w α.hom.val
-  have hwi : a₂.val.hom ≫ α.inv.val.right = a₁.val.hom := Under.w α.inv.val
-  have hlift₁ : p.IsHomLift g₁ (φ₁ ≫ α.hom.val.right) := inferInstance
-  have hlift₂ : p.IsHomLift g₁ (φ₂ ≫ α.inv.val.right) := inferInstance
-  let ι := Functor.IsCartesian.map p g₁ φ₂ (φ₁ ≫ α.hom.val.right)
-  let ι' := Functor.IsCartesian.map p g₁ φ₁ (φ₂ ≫ α.inv.val.right)
+  have hβh : p.IsHomLift (𝟙 (squareZeroOver A B S hS toS M)) α.hom.1.right :=
+    underPost_isHomLift_right p (𝟙 _) α.hom.1 α.hom.2
+  have hβi : p.IsHomLift (𝟙 (squareZeroOver A B S hS toS M)) α.inv.1.right :=
+    underPost_isHomLift_right p (𝟙 _) α.inv.1 α.inv.2
+  have hβhi : α.hom.1.right ≫ α.inv.1.right = 𝟙 a₁.1.right :=
+    congrArg (fun m : a₁ ⟶ a₁ => m.1.right) α.hom_inv_id
+  have hβih : α.inv.1.right ≫ α.hom.1.right = 𝟙 a₂.1.right :=
+    congrArg (fun m : a₂ ⟶ a₂ => m.1.right) α.inv_hom_id
+  have hwh : a₁.1.hom ≫ α.hom.1.right = a₂.1.hom := Under.w α.hom.1
+  have hwi : a₂.1.hom ≫ α.inv.1.right = a₁.1.hom := Under.w α.inv.1
+  have hlift₁ : p.IsHomLift g₁ (φ₁ ≫ α.hom.1.right) := inferInstance
+  have hlift₂ : p.IsHomLift g₁ (φ₂ ≫ α.inv.1.right) := inferInstance
+  let ι := Functor.IsCartesian.map p g₁ φ₂ (φ₁ ≫ α.hom.1.right)
+  let ι' := Functor.IsCartesian.map p g₁ φ₁ (φ₂ ≫ α.inv.1.right)
   have hιlift : p.IsHomLift (𝟙 (squareZeroOver C B S hS toSC N)) ι :=
     Functor.IsCartesian.map_isHomLift p g₁ φ₂ _
   have hι'lift : p.IsHomLift (𝟙 (squareZeroOver C B S hS toSC N)) ι' :=
     Functor.IsCartesian.map_isHomLift p g₁ φ₁ _
-  have hιfac : ι ≫ φ₂ = φ₁ ≫ α.hom.val.right := Functor.IsCartesian.fac p g₁ φ₂ _
-  have hι'fac : ι' ≫ φ₁ = φ₂ ≫ α.inv.val.right := Functor.IsCartesian.fac p g₁ φ₁ _
-  have hsa₁ : p.IsHomLift (squareZeroArrow C B S hS toSC hC N) b₁.val.hom :=
+  have hιfac : ι ≫ φ₂ = φ₁ ≫ α.hom.1.right := Functor.IsCartesian.fac p g₁ φ₂ _
+  have hι'fac : ι' ≫ φ₁ = φ₂ ≫ α.inv.1.right := Functor.IsCartesian.fac p g₁ φ₁ _
+  have hsa₁ : p.IsHomLift (squareZeroArrow C B S hS toSC hC N) b₁.1.hom :=
     isHomLift_squareZeroLiftOver_hom B S hS toSC hC p y hy b₁
-  have hsa₂ : p.IsHomLift (squareZeroArrow C B S hS toSC hC N) b₂.val.hom :=
+  have hsa₂ : p.IsHomLift (squareZeroArrow C B S hS toSC hC N) b₂.1.hom :=
     isHomLift_squareZeroLiftOver_hom B S hS toSC hC p y hy b₂
-  have hιι' : ι ≫ ι' = 𝟙 b₁.val.right :=
-    comp_eq_id_of_isCartesian p g₁ (congrArg Under.right b₁.property) hιfac hι'fac hβhi
-  have hι'ι : ι' ≫ ι = 𝟙 b₂.val.right :=
-    comp_eq_id_of_isCartesian p g₁ (congrArg Under.right b₂.property) hι'fac hιfac hβih
-  have hunder : b₁.val.hom ≫ ι = b₂.val.hom := by
+  have hιι' : ι ≫ ι' = 𝟙 b₁.1.right :=
+    comp_eq_id_of_isCartesian p g₁ (congrArg Under.right b₁.2) hιfac hι'fac hβhi
+  have hι'ι : ι' ≫ ι = 𝟙 b₂.1.right :=
+    comp_eq_id_of_isCartesian p g₁ (congrArg Under.right b₂.2) hι'fac hιfac hβih
+  have hunder : b₁.1.hom ≫ ι = b₂.1.hom := by
     refine Functor.IsStronglyCartesian.ext p g₁ φ₂
       (squareZeroArrow C B S hS toSC hC N) ?_
     rw [Category.assoc, hιfac, ← Category.assoc, hc₁, Category.assoc, hwh, hc₂]
   refine Quotient.sound ⟨Functor.Fiber.isoMk
     (Under.isoMk ⟨ι, ι', hιι', hι'ι⟩ hunder) ?_⟩
-  refine IsHomLift.of_fac' (Under.post p) (𝟙 _) _ b₁.property b₂.property ?_
+  refine IsHomLift.of_fac' (Under.post p) (𝟙 _) _ b₁.2 b₂.2 ?_
   apply Under.UnderMorphism.ext
   simp only [Under.comp_right, Under.eqToHom_right, Under.id_right]
   exact IsHomLift.fac' p (𝟙 (squareZeroOver C B S hS toSC N)) ι
@@ -293,7 +294,7 @@ public def siteSquareZeroLiftBaseChangeMap
     (a : squareZeroLiftClasses A B S hS toS hA p x hx M) :
     squareZeroLiftClasses C B S hS toSC hC p y hy N :=
   Quotient.lift (fun a' => Quotient.mk _ (siteSquareZeroLiftBaseChange B S hS toS hA toSC hC
-      p x y hx hy φ₀ hp specMap hφ₀ g hsq a').val)
+      p x y hx hy φ₀ hp specMap hφ₀ g hsq a').1)
     (fun a₁ a₂ hab => eq_of_isSiteSquareZeroLiftBaseChange B S hS toS hA toSC hC
       p x y hx hy φ₀ f ψ
       (isSiteSquareZeroLiftBaseChange_siteSquareZeroLiftBaseChange B S hS toS hA toSC hC
@@ -327,12 +328,12 @@ public def IsSiteInfinitesimalAutomorphismBaseChange
       trivialDeformation C B S hS toSC hC p y hy hp N) : Prop :=
   ∃ g : squareZeroOver C B S hS toSC N ⟶ squareZeroOver A B S hS toS M,
     IsSiteSquareZeroBaseMap B S hS toS toSC f ψ g ∧
-      ∃ ρ : (trivialDeformation C B S hS toSC hC p y hy hp N).val.right ⟶
-          (trivialDeformation A B S hS toS hA p x hx hp M).val.right,
+      ∃ ρ : (trivialDeformation C B S hS toSC hC p y hy hp N).1.right ⟶
+          (trivialDeformation A B S hS toS hA p x hx hp M).1.right,
         p.IsStronglyCartesian g ρ ∧
-          (trivialDeformation C B S hS toSC hC p y hy hp N).val.hom ≫ ρ =
-              φ₀ ≫ (trivialDeformation A B S hS toS hA p x hx hp M).val.hom ∧
-            θ'.val.right ≫ ρ = ρ ≫ θ.val.right
+          (trivialDeformation C B S hS toSC hC p y hy hp N).1.hom ≫ ρ =
+              φ₀ ≫ (trivialDeformation A B S hS toS hA p x hx hp M).1.hom ∧
+            θ'.1.right ≫ ρ = ρ ≫ θ.1.right
 
 end SiteLiftBaseChange
 

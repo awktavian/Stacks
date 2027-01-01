@@ -133,8 +133,8 @@ point, by a trivialization whose basis section germinates to a stalk basis.** Th
 bijective on the sections over every `V ≤ W`; an affine open `U` with `x ∈ U ≤ W` inherits both
 the bijectivity, whose inverse is the trivialization `e`, and — at `x` — the stalk basis. -/
 theorem exists_affineOpen_linearEquiv_isStalkBasis (x : X) :
-    ∃ (U : X.affineOpens) (hxU : x ∈ U.val) (e : Γ(L, U.val) ≃ₗ[Γ(X, U.val)] Γ(X, U.val)),
-      Stacks.Divisors.IsStalkBasis L x (L.presheaf.germ U.val x hxU (e.symm 1)) := by
+    ∃ (U : X.affineOpens) (hxU : x ∈ U.1) (e : Γ(L, U.1) ≃ₗ[Γ(X, U.1)] Γ(X, U.1)),
+      Stacks.Divisors.IsStalkBasis L x (L.presheaf.germ U.1 x hxU (e.symm 1)) := by
   have hinv : Stacks.SheafOfModules.IsInvertible X.toRingedSpace.presheaf
       (structureSheafRing X.toRingedSpace).property L :=
     (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ L).mpr ‹_›
@@ -147,7 +147,7 @@ theorem exists_affineOpen_linearEquiv_isStalkBasis (x : X) :
       (LinearMap.toSpanSingleton Γ(X, U) Γ(L, U) (L.presheaf.map (homOfLE hUW').op g)) :=
     hbij U hUW'
   refine ⟨⟨U, hUaff⟩, hxU, (LinearEquiv.ofBijective _ hbijU).symm, ?_⟩
-  change Stacks.Divisors.IsStalkBasis L x (L.presheaf.germ (U : X.Opens) x hxU _)
+  show Stacks.Divisors.IsStalkBasis L x (L.presheaf.germ (U : X.Opens) x hxU _)
   simp only [LinearEquiv.symm_symm, LinearEquiv.ofBijective_apply,
     LinearMap.toSpanSingleton_apply, one_smul]
   rw [L.presheaf.germ_res_apply (homOfLE hUW') x hxU g]
@@ -166,9 +166,9 @@ theorem stalk_iSup_zeroScheme_eq_maximalIdeal {ι : Type*} (s : ι → Γ(L, ⊤
     AlgebraicGeometry.IdealSheafData.stalk (⨆ i, zeroScheme X L (s i)) x =
       IsLocalRing.maximalIdeal (X.presheaf.stalk x) := by
   obtain ⟨U, hxU, e, hβ⟩ := exists_affineOpen_linearEquiv_isStalkBasis L x
-  set β : L.presheaf.stalk x := L.presheaf.germ U.val x hxU (e.symm 1) with hβdef
+  set β : L.presheaf.stalk x := L.presheaf.germ U.1 x hxU (e.symm 1) with hβdef
   set c : ι → X.presheaf.stalk x := fun i =>
-    (X.presheaf.germ U.val x hxU).hom (e (L.presheaf.map (homOfLE le_top).op (s i))) with hcdef
+    (X.presheaf.germ U.1 x hxU).hom (e (L.presheaf.map (homOfLE le_top).op (s i))) with hcdef
   have h1 : AlgebraicGeometry.IdealSheafData.stalk (⨆ i, zeroScheme X L (s i)) x =
       Ideal.span (Set.range c) := by
     rw [AlgebraicGeometry.IdealSheafData.stalk_iSup]
@@ -182,10 +182,10 @@ theorem stalk_iSup_zeroScheme_eq_maximalIdeal {ι : Type*} (s : ι → Γ(L, ⊤
         e (L.presheaf.map (homOfLE le_top).op (s i)) • e.symm 1 := by
       conv_lhs => rw [← e.symm_apply_apply (L.presheaf.map (homOfLE le_top).op (s i))]
       simpa using
-        e.symm.map_smul (e (L.presheaf.map (homOfLE le_top).op (s i))) (1 : Γ(X, U.val))
+        e.symm.map_smul (e (L.presheaf.map (homOfLE le_top).op (s i))) (1 : Γ(X, U.1))
     rw [← TopCat.Presheaf.Γgerm_res_apply (i := homOfLE (le_top : (U : X.Opens) ≤ ⊤))
       L.presheaf x hxU (s i), hres, hβdef, hcdef]
-    exact Stacks.ModuleStalk.germ_smul L x U.val hxU _ _
+    exact Stacks.ModuleStalk.germ_smul L x U.1 hxU _ _
   rw [h1]
   refine Submodule.map_injective_of_injective hβ.linearEquiv.injective ?_
   rw [hβ.map_span c, hβ.map_maximalIdeal, ← hgen]
@@ -236,8 +236,8 @@ theorem span_Γgerm_eq_maximalSmul_of_generatesCotangentAt [IsLocallyNoetherian 
       Stacks.ModuleStalk.maximalSmul L x := by
   rw [GeneratesCotangentAt, sq_maximalIdeal_smul_top L x] at h
   refine le_antisymm (h ▸ le_sup_left) ?_
-  exact Submodule.le_of_le_smul_of_le_jacobson (fg_maximalSmul L x)
-    (IsLocalRing.ringJacobson_eq_maximalIdeal (X.presheaf.stalk x)).ge h.ge
+  exact Submodule.le_of_le_smul_of_le_jacobson_bot (fg_maximalSmul L x)
+    (IsLocalRing.jacobson_eq_maximalIdeal (⊥ : Ideal (X.presheaf.stalk x)) bot_ne_top).ge h.ge
 
 /-! ### Step 4: the nonemptiness of `U` -/
 
@@ -261,7 +261,7 @@ theorem exists_generatesCotangentAt_of_span_eq_maximalIdeal (x : X) {d : ℕ}
     ∃ s : Fin d → Γ(L, ⊤), (∀ i, s i ∈ V) ∧ GeneratesCotangentAt L s x := by
   classical
   obtain ⟨U, hxU, e, hβ⟩ := exists_affineOpen_linearEquiv_isStalkBasis L x
-  set β : L.presheaf.stalk x := L.presheaf.germ U.val x hxU (e.symm 1) with hβdef
+  set β : L.presheaf.stalk x := L.presheaf.germ U.1 x hxU (e.symm 1) with hβdef
   set K : Submodule (X.presheaf.stalk x) (L.presheaf.stalk x) :=
     IsLocalRing.maximalIdeal (X.presheaf.stalk x) ^ 2 • ⊤ with hKdef
   have hspan : Submodule.span (X.presheaf.stalk x) (Set.range fun i => t i • β) =
@@ -313,7 +313,7 @@ theorem exists_generatesCotangentAt_of_finrank_cotangentSpace [IsLocallyNoetheri
   congr 1
   refine Set.Subset.antisymm ?_ ?_
   · rintro - ⟨i, rfl⟩
-    exact (σ.equivFin.symm (Fin.cast hcard.symm i)).property
+    exact (σ.equivFin.symm (Fin.cast hcard.symm i)).2
   · intro z hz
     exact ⟨Fin.cast hcard (σ.equivFin ⟨z, hz⟩), by simp⟩
 

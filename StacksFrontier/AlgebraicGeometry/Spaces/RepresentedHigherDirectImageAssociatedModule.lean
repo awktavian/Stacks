@@ -58,14 +58,13 @@ instance is present.
 * [Stacks Project, Tag 070R](https://stacks.math.columbia.edu/tag/070R)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 
@@ -91,31 +90,23 @@ noncomputable abbrev representedModulePushforwardSpace (U : BigFppfOver B S hS) 
   representedModulePushforward B S hS U
 
 /-- The comparison of modules is additive. -/
-theorem additive_representedModulePushforwardSpace (U : BigFppfOver B S hS) :
+instance additive_representedModulePushforwardSpace (U : BigFppfOver B S hS) :
     (representedModulePushforwardSpace B S hS U).Additive :=
   additive_representedModulePushforward B S hS U
 
-attribute [local instance] AlgebraicGeometry.Space.additive_representedModulePushforwardSpace
-
 /-- The comparison of modules is exact, being the functor of an equivalence: it preserves finite
 limits. -/
-theorem preservesFiniteLimits_representedModulePushforwardSpace (U : BigFppfOver B S hS) :
+instance preservesFiniteLimits_representedModulePushforwardSpace (U : BigFppfOver B S hS) :
     Limits.PreservesFiniteLimits (representedModulePushforwardSpace B S hS U) :=
   inferInstanceAs
     (Limits.PreservesFiniteLimits (representedSmallEtaleModuleEquivalence B S hS U).functor)
 
-attribute [local instance]
-  AlgebraicGeometry.Space.preservesFiniteLimits_representedModulePushforwardSpace
-
 /-- The comparison of modules is exact, being the functor of an equivalence: it preserves finite
 colimits. -/
-theorem preservesFiniteColimits_representedModulePushforwardSpace (U : BigFppfOver B S hS) :
+instance preservesFiniteColimits_representedModulePushforwardSpace (U : BigFppfOver B S hS) :
     Limits.PreservesFiniteColimits (representedModulePushforwardSpace B S hS U) :=
   inferInstanceAs
     (Limits.PreservesFiniteColimits (representedSmallEtaleModuleEquivalence B S hS U).functor)
-
-attribute [local instance]
-  AlgebraicGeometry.Space.preservesFiniteColimits_representedModulePushforwardSpace
 
 /-- The comparison of modules carries injective objects to injective objects, being the functor
 of an equivalence. -/

@@ -98,7 +98,6 @@ theorem mono_of_isRigEtale_of_isRigSurjective_diagonal
   have : IsIso (pullback.diagonal q) := isIso_of_mono_of_epi _
   exact (pullback.isIso_diagonal_iff q).mp this
 
-omit [IsLinearTopology A A] in
 attribute [-instance] CategoryTheory.catToReflQuiver in
 /-- **The formal spectrum of a complete discrete valuation ring has one point.** Every point of
 `Spf A` is its closed point: a point is given by a ring map `A ⧸ I → Ω` into a field for a weak
@@ -120,44 +119,43 @@ theorem pointsULift_formalSpectrum_eq_residuePoint
         formalSpectrumInclusion D (OrderDual.toDual I)) :=
     ((Sheaf.sectionEquiv (BigFppfOver.topology B S hS)).apply_symm_apply p.value).symm.trans
       (congrArg _ ht.symm)
-  let f : Spec (CommRingCat.of p.carrier) ⟶ Spec (CommRingCat.of (A ⧸ I.val)) := t.left.hom
-  let φ : A ⧸ I.val →+* p.carrier := (Spec.preimage f).hom
+  let f : Spec (CommRingCat.of p.carrier) ⟶ Spec (CommRingCat.of (A ⧸ I.1)) := t.left.hom
+  let φ : A ⧸ I.1 →+* p.carrier := (Spec.preimage f).hom
   have hφ : t.left.hom = Spec.map (CommRingCat.ofHom φ) := (Spec.map_preimage f).symm
   -- `I` lies in the maximal ideal and contains a power of it
-  have hIm : I.val ≤ IsLocalRing.maximalIdeal A := by
+  have hIm : I.1 ≤ IsLocalRing.maximalIdeal A := by
     refine IsLocalRing.le_maximalIdeal fun htop => ?_
     have hmopen : IsOpen ((IsLocalRing.maximalIdeal A : Ideal A) : Set A) := by
       simpa using (isAdic_iff.mp hAadic).1 1
     obtain ⟨n, hn⟩ := Filter.eventually_atTop.mp
-      (I.property.2 1 (htop ▸ Submodule.mem_top)
-          (hmopen.mem_nhds (IsLocalRing.maximalIdeal A).zero_mem))
+      (I.2.2 1 (htop ▸ Submodule.mem_top) (hmopen.mem_nhds (IsLocalRing.maximalIdeal A).zero_mem))
     exact (IsLocalRing.maximalIdeal.isMaximal A).ne_top
       ((Ideal.eq_top_iff_one _).mpr (by simpa using hn n le_rfl))
-  obtain ⟨N, hN⟩ := (isAdic_iff.mp hAadic).2 (I.val : Set A) (I.property.1.mem_nhds I.val.zero_mem)
+  obtain ⟨N, hN⟩ := (isAdic_iff.mp hAadic).2 (I.1 : Set A) (I.2.1.mem_nhds I.1.zero_mem)
   -- the closed point read on the stage `I`
   let mI : { J : Ideal A // TopologicalRing.IsWeakIdealOfDefinition J } := residueStage hAadic
   let t₂ : (residuePoint hAadic D).siteObject B S hS _ ⟶
       (BigAffineFppf.inclusion B S hS).obj (D.stage I) :=
-    (BigAffineFppf.inclusion B S hS).map (D.transition (show I.val ≤ mI.val from hIm))
+    (BigAffineFppf.inclusion B S hS).map (D.transition (show I.1 ≤ mI.1 from hIm))
   have h₂ : (residuePoint hAadic D).value = Sheaf.sectionEquiv (BigFppfOver.topology B S hS)
       ((Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map t₂ ≫
         formalSpectrumInclusion D (OrderDual.toDual I)) :=
     congrArg (Sheaf.sectionEquiv (BigFppfOver.topology B S hS)) (colimit.w
       (formalSpectrumDiagram D)
       (homOfLE (show OrderDual.toDual mI ≤ OrderDual.toDual I from hIm))).symm
-  let : Field (A ⧸ mI.val) := Ideal.Quotient.field _
+  let : Field (A ⧸ mI.1) := Ideal.Quotient.field _
   refine FieldValuedPointULift.class_eq_of_ker_eq B S hS D I p _ t t₂ h₁ h₂ φ
     (Ideal.Quotient.factor hIm) hφ (toScheme_map_transition D hIm) ?_
   ext x
   obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective x
-  change φ (Ideal.Quotient.mk I.val r) = 0 ↔ Ideal.Quotient.mk mI.val r = 0
+  show φ (Ideal.Quotient.mk I.1 r) = 0 ↔ Ideal.Quotient.mk mI.1 r = 0
   rw [Ideal.Quotient.eq_zero_iff_mem]
-  have hprime : (RingHom.ker (φ.comp (Ideal.Quotient.mk I.val))).IsPrime := RingHom.ker_isPrime _
+  have hprime : (RingHom.ker (φ.comp (Ideal.Quotient.mk I.1))).IsPrime := RingHom.ker_isPrime _
   have heq := (IsLocalRing.maximalIdeal.isMaximal A).eq_of_le hprime.ne_top fun y hy ↦
     hprime.mem_of_pow_mem N (by
       rw [RingHom.mem_ker, RingHom.comp_apply, Ideal.Quotient.eq_zero_iff_mem.mpr
         (hN (Ideal.pow_mem_pow hy N)), map_zero])
-  change r ∈ RingHom.ker (φ.comp (Ideal.Quotient.mk I.val)) ↔ r ∈ IsLocalRing.maximalIdeal A
+  show r ∈ RingHom.ker (φ.comp (Ideal.Quotient.mk I.1)) ↔ r ∈ IsLocalRing.maximalIdeal A
   rw [← heq]
 
 /-- **An fppf sheaf without points is initial.** A section of the sheaf over a nonempty object of
@@ -174,9 +172,9 @@ theorem nonempty_isInitial_of_isEmpty_pointsULift {F : FppfSheaf B S hS}
     refine ⟨fun x => hF.false ?_⟩
     have hx := B.residueField_spec_contains T.left.property x
     exact Space.FieldValuedPointULift.class B S hS F.obj
-      { carrier := T.left.obj.residueField x
+      { carrier := T.left.1.residueField x
         contained := hx
-        toBase := T.left.obj.fromSpecResidueField x ≫ T.hom.hom
+        toBase := T.left.1.fromSpecResidueField x ≫ T.hom.1
         value := F.obj.map (Space.residueFieldMap B S hS T x hx).op s }
   let _ : HasColimitsOfSize.{u + 1, u + 1} (FppfSheaf B S hS) := Sheaf.instHasColimitsOfSize
   let ι := initial.to F

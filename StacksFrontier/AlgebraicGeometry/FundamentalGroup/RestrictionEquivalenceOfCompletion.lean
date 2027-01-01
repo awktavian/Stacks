@@ -138,7 +138,7 @@ private theorem completion_map_bijective_of_equivalence
     have hfg' : ObjectProperty.homMk (X := E') (Y := F') f =
         ObjectProperty.homMk (X := E') (Y := F') g := by
       apply hb.1
-      change H.map (ObjectProperty.homMk (X := E') (Y := F') f) =
+      show H.map (ObjectProperty.homMk (X := E') (Y := F') f) =
         H.map (ObjectProperty.homMk (X := E') (Y := F') g)
       rw [hmap', hmap']
       exact hfg
@@ -146,7 +146,7 @@ private theorem completion_map_bijective_of_equivalence
   · intro f
     obtain ⟨g, hg⟩ := hb.2 f
     refine ⟨g.hom, ?_⟩
-    change H.map g = f
+    show H.map g = f
     rw [hmap']
     exact hg
 
@@ -417,10 +417,10 @@ private lemma idealPowerMultiple_pushforwardStructureSheaf_eq_bot
   apply Submodule.smul_le.mpr
   intro r hr m _
   have hr' : r ∈ f.ker.ideal U := (Scheme.IdealSheafData.le_def.mp hI U) hr
-  have hz : (f.app U.val).hom r = 0 := f.ideal_ker_le U hr'
+  have hz : (f.app U.1).hom r = 0 := f.ideal_ker_le U hr'
   have hsmul : r • m = 0 := by
-    change Γ(Y, f ⁻¹ᵁ U.val) at m
-    change (f.app U.val).hom r * m = 0
+    change Γ(Y, f ⁻¹ᵁ U.1) at m
+    show (f.app U.1).hom r * m = 0
     rw [hz, zero_mul]
   rw [hsmul]
   exact Submodule.zero_mem _
@@ -465,7 +465,7 @@ open TopologicalSpace CategoryTheory.Limits
 
 private lemma moduleSection_ext_affine {X : Scheme.{u}} (F : X.Modules)
     {U : X.Opens} {s t : F.val.obj (op U)}
-    (h : ∀ (V : X.affineOpens) (hVU : V.val ≤ U),
+    (h : ∀ (V : X.affineOpens) (hVU : V.1 ≤ U),
       F.val.map (homOfLE hVU).op s = F.val.map (homOfLE hVU).op t) : s = t := by
   apply TopCat.Presheaf.IsSheaf.section_ext F.isSheaf
   intro x hx
@@ -474,7 +474,7 @@ private lemma moduleSection_ext_affine {X : Scheme.{u}} (F : X.Modules)
   exact ⟨V, hVU, hxV, h ⟨V, hV⟩ hVU⟩
 
 private lemma moduleHom_ext_affine {X : Scheme.{u}} {F G : X.Modules}
-    {f g : F ⟶ G} (h : ∀ U : X.affineOpens, f.val.app (op U.val) = g.val.app (op U.val)) :
+    {f g : F ⟶ G} (h : ∀ U : X.affineOpens, f.val.app (op U.1) = g.val.app (op U.1)) :
     f = g := by
   ext U s
   apply moduleSection_ext_affine G
@@ -484,23 +484,23 @@ private lemma moduleHom_ext_affine {X : Scheme.{u}} {F G : X.Modules}
       (PresheafOfModules.naturality_apply g.val (homOfLE hVU).op s))
 
 private def moduleHomOfAffine {X : Scheme.{u}} {F G : X.Modules}
-    (f : ∀ U : X.affineOpens, F.val.obj (op U.val) ⟶ G.val.obj (op U.val))
-    (hf : ∀ (U V : X.affineOpens) (hVU : V.val ≤ U.val) (s : F.val.obj (op U.val)),
+    (f : ∀ U : X.affineOpens, F.val.obj (op U.1) ⟶ G.val.obj (op U.1))
+    (hf : ∀ (U V : X.affineOpens) (hVU : V.1 ≤ U.1) (s : F.val.obj (op U.1)),
       f V (F.val.map (homOfLE hVU).op s) = G.val.map (homOfLE hVU).op (f U s)) :
     F ⟶ G := by
-  let α : (inducedFunctor (fun U : X.affineOpens => U.val)).op ⋙ F.val.presheaf ⟶
-      (inducedFunctor (fun U : X.affineOpens => U.val)).op ⋙ G.val.presheaf :=
+  let α : (inducedFunctor (fun U : X.affineOpens => U.1)).op ⋙ F.val.presheaf ⟶
+      (inducedFunctor (fun U : X.affineOpens => U.1)).op ⋙ G.val.presheaf :=
     { app := fun U => AddCommGrpCat.ofHom (f U.unop).hom.toAddMonoidHom
       naturality := by
         intro U V hUV
         ext s
         exact hf U.unop V.unop
-          (leOfHom ((inducedFunctor (fun U : X.affineOpens => U.val)).map hUV.unop)) s }
-  have hB : Opens.IsBasis (Set.range (fun U : X.affineOpens => U.val)) := by
+          (leOfHom ((inducedFunctor (fun U : X.affineOpens => U.1)).map hUV.unop)) s }
+  have hB : Opens.IsBasis (Set.range (fun U : X.affineOpens => U.1)) := by
     simpa using X.isBasis_affineOpens
   let β := TopCat.Sheaf.restrictHomEquivHom F.val.presheaf
     ((SheafOfModules.toSheaf X.ringCatSheaf).obj G) hB α
-  have hβ (U : X.affineOpens) : β.app (op U.val) = α.app (op U) :=
+  have hβ (U : X.affineOpens) : β.app (op U.1) = α.app (op U) :=
     TopCat.Sheaf.extend_hom_app _ _ _ _ _
   refine ⟨PresheafOfModules.homMk β ?_⟩
   intro U r s
@@ -517,21 +517,21 @@ private def moduleHomOfAffine {X : Scheme.{u}} {F G : X.Modules}
         (G.val.map_smul _ r (β.app U s)).symm)))
 
 private lemma moduleHomOfAffine_app {X : Scheme.{u}} {F G : X.Modules}
-    (f : ∀ U : X.affineOpens, F.val.obj (op U.val) ⟶ G.val.obj (op U.val))
-    (hf : ∀ (U V : X.affineOpens) (hVU : V.val ≤ U.val) (s : F.val.obj (op U.val)),
+    (f : ∀ U : X.affineOpens, F.val.obj (op U.1) ⟶ G.val.obj (op U.1))
+    (hf : ∀ (U V : X.affineOpens) (hVU : V.1 ≤ U.1) (s : F.val.obj (op U.1)),
       f V (F.val.map (homOfLE hVU).op s) = G.val.map (homOfLE hVU).op (f U s))
-    (U : X.affineOpens) : (moduleHomOfAffine f hf).val.app (op U.val) = f U := by
+    (U : X.affineOpens) : (moduleHomOfAffine f hf).val.app (op U.1) = f U := by
   ext s
-  change ((TopCat.Sheaf.restrictHomEquivHom
-    (B := fun V : X.affineOpens => V.val) F.val.presheaf
-    ((SheafOfModules.toSheaf X.ringCatSheaf).obj G) _ _).app (op U.val)).hom s = _
-  exact congrArg (fun (k : F.val.presheaf.obj (op U.val) ⟶
-    G.val.presheaf.obj (op U.val)) => k s)
-      (TopCat.Sheaf.extend_hom_app (B := fun V : X.affineOpens => V.val)
+  show ((TopCat.Sheaf.restrictHomEquivHom
+    (B := fun V : X.affineOpens => V.1) F.val.presheaf
+    ((SheafOfModules.toSheaf X.ringCatSheaf).obj G) _ _).app (op U.1)).hom s = _
+  exact congrArg (fun (k : F.val.presheaf.obj (op U.1) ⟶
+    G.val.presheaf.obj (op U.1)) => k s)
+      (TopCat.Sheaf.extend_hom_app (B := fun V : X.affineOpens => V.1)
         F.val.presheaf ((SheafOfModules.toSheaf X.ringCatSheaf).obj G) _ _ U)
 
 private lemma module_epi_of_surjective_affine {X : Scheme.{u}} {F G : X.Modules}
-    (f : F ⟶ G) (hf : ∀ U : X.affineOpens, Function.Surjective (f.val.app (op U.val))) :
+    (f : F ⟶ G) (hf : ∀ U : X.affineOpens, Function.Surjective (f.val.app (op U.1))) :
     Epi f := by
   constructor
   intro H g h hgh
@@ -539,24 +539,24 @@ private lemma module_epi_of_surjective_affine {X : Scheme.{u}} {F G : X.Modules}
   intro U
   ext s
   obtain ⟨t, rfl⟩ := hf U s
-  exact congrArg (fun k : F ⟶ H => k.val.app (op U.val) t) hgh
+  exact congrArg (fun k : F ⟶ H => k.val.app (op U.1) t) hgh
 
 private lemma module_exists_desc_of_surjective_affine {X : Scheme.{u}}
     {F G H : X.Modules} (f : F ⟶ G) (g : F ⟶ H)
-    (hf : ∀ U : X.affineOpens, Function.Surjective (f.val.app (op U.val)))
+    (hf : ∀ U : X.affineOpens, Function.Surjective (f.val.app (op U.1)))
     (hker : ∀ U : X.affineOpens,
-      LinearMap.ker (f.val.app (op U.val)).hom ≤ LinearMap.ker (g.val.app (op U.val)).hom) :
+      LinearMap.ker (f.val.app (op U.1)).hom ≤ LinearMap.ker (g.val.app (op U.1)).hom) :
     ∃ k : G ⟶ H, f ≫ k = g := by
-  let k (U : X.affineOpens) : G.val.obj (op U.val) ⟶ H.val.obj (op U.val) :=
-    ModuleCat.ofHom (((LinearMap.ker (f.val.app (op U.val)).hom).liftQ
-      (g.val.app (op U.val)).hom (hker U)).comp
-        ((f.val.app (op U.val)).hom.quotKerEquivOfSurjective (hf U)).symm.toLinearMap)
-  have hk (U : X.affineOpens) (s : F.val.obj (op U.val)) :
-      k U (f.val.app (op U.val) s) = g.val.app (op U.val) s :=
-    congrArg ((LinearMap.ker (f.val.app (op U.val)).hom).liftQ
-      (g.val.app (op U.val)).hom (hker U))
+  let k (U : X.affineOpens) : G.val.obj (op U.1) ⟶ H.val.obj (op U.1) :=
+    ModuleCat.ofHom (((LinearMap.ker (f.val.app (op U.1)).hom).liftQ
+      (g.val.app (op U.1)).hom (hker U)).comp
+        ((f.val.app (op U.1)).hom.quotKerEquivOfSurjective (hf U)).symm.toLinearMap)
+  have hk (U : X.affineOpens) (s : F.val.obj (op U.1)) :
+      k U (f.val.app (op U.1) s) = g.val.app (op U.1) s :=
+    congrArg ((LinearMap.ker (f.val.app (op U.1)).hom).liftQ
+      (g.val.app (op U.1)).hom (hker U))
         (LinearMap.quotKerEquivOfSurjective_symm_apply _ (hf U) s)
-  have hn (U V : X.affineOpens) (hVU : V.val ≤ U.val) (s : G.val.obj (op U.val)) :
+  have hn (U V : X.affineOpens) (hVU : V.1 ≤ U.1) (s : G.val.obj (op U.1)) :
       k V (G.val.map (homOfLE hVU).op s) = H.val.map (homOfLE hVU).op (k U s) := by
     obtain ⟨t, rfl⟩ := hf U s
     refine (congrArg (k V)
@@ -568,25 +568,25 @@ private lemma module_exists_desc_of_surjective_affine {X : Scheme.{u}}
   apply moduleHom_ext_affine
   intro U
   ext s
-  change (moduleHomOfAffine k hn).val.app (op U.val) (f.val.app (op U.val) s) = _
+  show (moduleHomOfAffine k hn).val.app (op U.1) (f.val.app (op U.1) s) = _
   rw [moduleHomOfAffine_app]
   exact hk U s
 
 private def moduleIsCokernelOfAffine {X : Scheme.{u}} {F G : X.Modules}
     (N : F.Submodule) (f : F ⟶ G)
     (w : N.ι ≫ f = (0 : (N.toSheafOfModules : X.Modules) ⟶ _))
-    (hf : ∀ U : X.affineOpens, Function.Surjective (f.val.app (op U.val)))
+    (hf : ∀ U : X.affineOpens, Function.Surjective (f.val.app (op U.1)))
     (hker : ∀ U : X.affineOpens,
-      LinearMap.ker (f.val.app (op U.val)).hom ≤ N.toSubmodule.obj (op U.val)) :
+      LinearMap.ker (f.val.app (op U.1)).hom ≤ N.toSubmodule.obj (op U.1)) :
     IsColimit (CokernelCofork.ofπ f w) := by
   letI := module_epi_of_surjective_affine f hf
   apply CokernelCofork.IsColimit.ofπ' f w
   intro H g hg
-  have hh (U : X.affineOpens) : LinearMap.ker (f.val.app (op U.val)).hom ≤
-      LinearMap.ker (g.val.app (op U.val)).hom := by
+  have hh (U : X.affineOpens) : LinearMap.ker (f.val.app (op U.1)).hom ≤
+      LinearMap.ker (g.val.app (op U.1)).hom := by
     intro s hs
     exact congrArg (fun k : N.toSheafOfModules ⟶ H =>
-      k.val.app (op U.val) ⟨s, hker U hs⟩) hg
+      k.val.app (op U.1) ⟨s, hker U hs⟩) hg
   exact ⟨(module_exists_desc_of_surjective_affine f g hf hh).choose,
     (module_exists_desc_of_surjective_affine f g hf hh).choose_spec⟩
 
@@ -612,9 +612,9 @@ private def moduleKernelSubmodule {X : Scheme.{u}} {F G : X.Modules} (f : F ⟶ 
 
 private lemma idealPowerQuotient_iso_of_affine {X : Scheme.{u}}
     (I : X.IdealSheafData) (n : ℕ) {F G : X.Modules} (f : F ⟶ G)
-    (hf : ∀ U : X.affineOpens, Function.Surjective (f.val.app (op U.val)))
-    (hker : ∀ U : X.affineOpens, LinearMap.ker (f.val.app (op U.val)).hom =
-      I.ideal U ^ n • (⊤ : Submodule Γ(X, U) (F.val.obj (op U.val)))) :
+    (hf : ∀ U : X.affineOpens, Function.Surjective (f.val.app (op U.1)))
+    (hker : ∀ U : X.affineOpens, LinearMap.ker (f.val.app (op U.1)).hom =
+      I.ideal U ^ n • (⊤ : Submodule Γ(X, U) (F.val.obj (op U.1)))) :
     ∃ e : Stacks.Algebraization.idealPowerQuotient I n F ≅ G,
       cokernel.π (Stacks.Algebraization.idealPowerMultiple I n F).ι ≫ e.hom = f := by
   have hN : Stacks.Algebraization.idealPowerMultiple I n F ≤ moduleKernelSubmodule f := by
@@ -626,8 +626,8 @@ private lemma idealPowerQuotient_iso_of_affine {X : Scheme.{u}}
         ((Stacks.Algebraization.idealPowerMultiple I n F).toSheafOfModules : X.Modules) ⟶ _) := by
     ext U s
     exact hN U s.property
-  have hK (U : X.affineOpens) : LinearMap.ker (f.val.app (op U.val)).hom ≤
-      (Stacks.Algebraization.idealPowerMultiple I n F).toSubmodule.obj (op U.val) := by
+  have hK (U : X.affineOpens) : LinearMap.ker (f.val.app (op U.1)).hom ≤
+      (Stacks.Algebraization.idealPowerMultiple I n F).toSubmodule.obj (op U.1) := by
     rw [hker U]
     exact (Stacks.Algebraization.idealPowerMultiple_le_iff I n F _).mp le_rfl U
   let c := moduleIsCokernelOfAffine _ f w hf hK
@@ -652,7 +652,7 @@ private lemma ker_eq_map_of_isPushout
   let k : A →+* B ⧸ K := (Ideal.Quotient.lift _ (q.comp g.hom) hq).comp e.symm.toRingHom
   have hk : f ≫ CommRingCat.ofHom k = g ≫ CommRingCat.ofHom q := by
     ext r
-    change (Ideal.Quotient.lift _ (q.comp g.hom) hq) (e.symm (f.hom r)) = q (g.hom r)
+    show (Ideal.Quotient.lift _ (q.comp g.hom) hq) (e.symm (f.hom r)) = q (g.hom r)
     rw [he]
     rfl
   let d : P ⟶ CommRingCat.of (B ⧸ K) := h.desc (CommRingCat.ofHom k) (CommRingCat.ofHom q) hk
@@ -666,7 +666,7 @@ private lemma ker_eq_map_of_isPushout
     exact hd.symm
   · rw [Ideal.map_le_iff_le_comap]
     intro r hr
-    change b.hom (g.hom r) = 0
+    show b.hom (g.hom r) = 0
     have hw := congrArg (fun z : R ⟶ P => z.hom r) h.w
     change a.hom (f.hom r) = b.hom (g.hom r) at hw
     rw [show f.hom r = 0 from hr, map_zero] at hw
@@ -717,18 +717,18 @@ private lemma isPullback_comp_mono
 private lemma pushforwardStructureSheafMap_surjective_affine
     {X : Scheme.{u}} {Y Z : Over X} (f : Y ⟶ Z)
     [IsClosedImmersion f.left] [IsAffineHom Z.hom] (U : X.affineOpens) :
-    Function.Surjective ((pushforwardStructureSheafMap f).val.app (op U.val)) := by
-  have hU : Y.hom ⁻¹ᵁ U.val = f.left ⁻¹ᵁ (Z.hom ⁻¹ᵁ U.val) := by
+    Function.Surjective ((pushforwardStructureSheafMap f).val.app (op U.1)) := by
+  have hU : Y.hom ⁻¹ᵁ U.1 = f.left ⁻¹ᵁ (Z.hom ⁻¹ᵁ U.1) := by
     rw [← Scheme.Hom.comp_preimage, Over.w f]
-  change Function.Surjective ((pushforwardStructureSheafMap f).app U.val)
+  show Function.Surjective ((pushforwardStructureSheafMap f).app U.1)
   rw [pushforwardStructureSheafMap_app]
-  change Function.Surjective (f.left.appLE (Z.hom ⁻¹ᵁ U.val) (Y.hom ⁻¹ᵁ U.val) _).hom
-  have hs : ∀ (V : Y.left.Opens) (e : V = f.left ⁻¹ᵁ (Z.hom ⁻¹ᵁ U.val)),
-      Function.Surjective (f.left.appLE (Z.hom ⁻¹ᵁ U.val) V e.le).hom := by
+  show Function.Surjective (f.left.appLE (Z.hom ⁻¹ᵁ U.1) (Y.hom ⁻¹ᵁ U.1) _).hom
+  have hs : ∀ (V : Y.left.Opens) (e : V = f.left ⁻¹ᵁ (Z.hom ⁻¹ᵁ U.1)),
+      Function.Surjective (f.left.appLE (Z.hom ⁻¹ᵁ U.1) V e.le).hom := by
     intro V e
     subst V
     simpa only [Scheme.Hom.appLE_eq_app] using
-      f.left.app_surjective (Z.hom ⁻¹ᵁ U.val) (U.property.preimage Z.hom)
+      f.left.app_surjective (Z.hom ⁻¹ᵁ U.1) (U.2.preimage Z.hom)
   exact hs _ hU
 
 private lemma pushforwardStructureSheafMap_ker_of_isPullback
@@ -736,28 +736,28 @@ private lemma pushforwardStructureSheafMap_ker_of_isPullback
     (i : T ⟶ X) [IsClosedImmersion i] [IsAffineHom Z.hom]
     (g : Y.left ⟶ T) (H : IsPullback f.left g Z.hom i)
     (U : X.affineOpens) :
-    LinearMap.ker ((pushforwardStructureSheafMap f).val.app (op U.val)).hom =
-      (RingHom.ker (i.app U.val).hom) •
-        (⊤ : Submodule Γ(X, U.val)
-          ((Stacks.Morphisms.pushforwardStructureSheaf Z.hom).val.obj (op U.val))) := by
-  let : Algebra Γ(X, U.val) Γ(Z.left, Z.hom ⁻¹ᵁ U.val) := (Z.hom.app U.val).hom.toAlgebra
-  have hUY : Y.hom ⁻¹ᵁ U.val =
-      f.left ⁻¹ᵁ (Z.hom ⁻¹ᵁ U.val) ⊓ g ⁻¹ᵁ (i ⁻¹ᵁ U.val) := by
+    LinearMap.ker ((pushforwardStructureSheafMap f).val.app (op U.1)).hom =
+      (RingHom.ker (i.app U.1).hom) •
+        (⊤ : Submodule Γ(X, U.1)
+          ((Stacks.Morphisms.pushforwardStructureSheaf Z.hom).val.obj (op U.1))) := by
+  let : Algebra Γ(X, U.1) Γ(Z.left, Z.hom ⁻¹ᵁ U.1) := (Z.hom.app U.1).hom.toAlgebra
+  have hUY : Y.hom ⁻¹ᵁ U.1 =
+      f.left ⁻¹ᵁ (Z.hom ⁻¹ᵁ U.1) ⊓ g ⁻¹ᵁ (i ⁻¹ᵁ U.1) := by
     rw [← Scheme.Hom.comp_preimage, ← Scheme.Hom.comp_preimage, ← H.w, Over.w f, inf_idem]
-  have hp := isPushout_appLE_of_isPullback H U.property
-    (U.property.preimage i) (U.property.preimage Z.hom) le_rfl le_rfl hUY
+  have hp := isPushout_appLE_of_isPullback H U.2
+    (U.2.preimage i) (U.2.preimage Z.hom) le_rfl le_rfl hUY
   have hk := ker_eq_map_of_isPushout hp.flip (by
-    simpa only [Scheme.Hom.appLE_eq_app] using i.app_surjective U.val U.property)
-  have hs := Ideal.smul_top_eq_map (S := Γ(Z.left, Z.hom ⁻¹ᵁ U.val))
-    (RingHom.ker (i.app U.val).hom)
+    simpa only [Scheme.Hom.appLE_eq_app] using i.app_surjective U.1 U.2)
+  have hs := Ideal.smul_top_eq_map (S := Γ(Z.left, Z.hom ⁻¹ᵁ U.1))
+    (RingHom.ker (i.app U.1).hom)
   ext s
-  change ((pushforwardStructureSheafMap f).app U.val) s = 0 ↔
-    s ∈ (RingHom.ker (i.app U.val).hom) •
-      (⊤ : Submodule Γ(X, U.val) Γ(Z.left, Z.hom ⁻¹ᵁ U.val))
+  show ((pushforwardStructureSheafMap f).app U.1) s = 0 ↔
+    s ∈ (RingHom.ker (i.app U.1).hom) •
+      (⊤ : Submodule Γ(X, U.1) Γ(Z.left, Z.hom ⁻¹ᵁ U.1))
   rw [hs]
   rw [pushforwardStructureSheafMap_app]
-  change (f.left.appLE (Z.hom ⁻¹ᵁ U.val) (Y.hom ⁻¹ᵁ U.val) _).hom s = 0 ↔ _
-  change s ∈ RingHom.ker (f.left.appLE _ _ _).hom ↔ _
+  show (f.left.appLE (Z.hom ⁻¹ᵁ U.1) (Y.hom ⁻¹ᵁ U.1) _).hom s = 0 ↔ _
+  show s ∈ RingHom.ker (f.left.appLE _ _ _).hom ↔ _
   rw [hk]
   simp only [Scheme.Hom.appLE_eq_app]
   rfl
@@ -798,6 +798,7 @@ private lemma idealPowerTowerModules_quotient {X : Scheme.{u}}
       (idealPowerInclusion_isThickening I) A n := by
     simp only [α, T, finiteEtaleTowerOver, Functor.ofSequence_map_homOfLE_succ,
       Over.homMk_left]
+    rfl
   have H : IsPullback α.left (B n).hom (T.obj (n + 1)).hom
       (I ^ (n + 1)).subschemeι := by
     have H := isPullback_comp_mono
@@ -808,17 +809,15 @@ private lemma idealPowerTowerModules_quotient {X : Scheme.{u}}
     exact H
   have : IsFinite (T.obj (n + 1)).hom := isFinite_finiteEtaleTower_comp I A (n + 1)
   let : IsClosedImmersion α.left := MorphismProperty.of_isPullback H.flip inferInstance
-  have hmap : pushforwardStructureSheafMap α =
-      (idealPowerTowerModules I A).map (homOfLE (Nat.le_succ n)).op :=
-    pushforwardStructureSheafMap_tower_map I A n
-  -- Applied to the transition map of the tower itself, so that the quotient and the iso are
-  -- stated on the objects of `idealPowerTowerModules`, as in the goal.
-  refine idealPowerQuotient_iso_of_affine I (n + 1) _ (fun U => ?_) (fun U => ?_)
-  · rw [← hmap]
-    exact pushforwardStructureSheafMap_surjective_affine α U
-  · rw [← hmap]
-    exact (pushforwardStructureSheafMap_ker_of_isPullback α _ (B n).hom H U).trans
-      (by rw [Scheme.IdealSheafData.ker_subschemeι_app]; rfl)
+  have hq := idealPowerQuotient_iso_of_affine I (n + 1)
+    (pushforwardStructureSheafMap α)
+    (pushforwardStructureSheafMap_surjective_affine α) (fun U => by
+      rw [pushforwardStructureSheafMap_ker_of_isPullback α _ (B n).hom H U,
+        Scheme.IdealSheafData.ker_subschemeι_app]
+      rfl)
+  obtain ⟨e, he⟩ := hq
+  refine ⟨e, ?_⟩
+  exact he.trans (pushforwardStructureSheafMap_tower_map I A n)
 
 private lemma idealPowerTowerModules_isCoherentAdicSystem {X : Scheme.{u}}
     [IsLocallyNoetherian X] (I : X.IdealSheafData)
@@ -1040,10 +1039,10 @@ private lemma pushforwardStructureSheafMap_unit {X : Scheme.{u}} {Y Z : Over X}
       pushforwardStructureSheafMap f =
         SheafOfModules.unitToPushforwardObjUnit Y.hom.toRingCatSheafHom := by
   ext U
-  change (pushforwardStructureSheafMap f).app U.unop ((Z.hom.app U.unop).hom 1) =
+  show (pushforwardStructureSheafMap f).app U.unop ((Z.hom.app U.unop).hom 1) =
     (Y.hom.app U.unop).hom 1
   rw [pushforwardStructureSheafMap_app]
-  change (f.left.appLE _ _ _).hom ((Z.hom.app U.unop).hom 1) =
+  show (f.left.appLE _ _ _).hom ((Z.hom.app U.unop).hom 1) =
     (Y.hom.app U.unop).hom 1
   simp only [map_one]
 
@@ -1084,42 +1083,21 @@ private theorem existsUnique_algebraizedTowerUnit
 
 open scoped TensorProduct
 
-/-- The structure sheaf of `X` as a sheaf of commutative rings on the opens of `X`, the
-coefficient sheaf of `Stacks.SheafOfModules.Tensor.sheafTensor` on `X`-modules. -/
-private abbrev commRingSheaf (X : Scheme.{u}) :
-    Sheaf (Opens.grothendieckTopology X) CommRingCat.{u} :=
-  ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩
-
-/-- The morphism out of the sheafification of `P` (the sealed sheafification behind
-`sheafTensor`) induced by a morphism `f : P ⟶ E.val` into an `X`-module. -/
 private def sheafifyDesc {X : Scheme.{u}}
     {P : PresheafOfModules.{u} X.ringCatSheaf.obj} {E : X.Modules}
     (f : P ⟶ E.val) :
-    (Stacks.SheafOfModules.Tensor.sheafification (commRingSheaf X)).obj P ⟶ E :=
-  ((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction (commRingSheaf X)).homEquiv
-    P E).symm f
+    (Stacks.SheafOfModules.TensorStalkRingedSpace.sheafifyFunctor X.toRingedSpace).obj P ⟶ E :=
+  (PresheafOfModules.sheafificationHomEquiv (𝟙 X.ringCatSheaf.obj)).symm f
 
-/-- `sheafifyDesc f` extends `f` along the sheafification unit. -/
 private lemma sheafifyDesc_apply {X : Scheme.{u}}
     {P : PresheafOfModules.{u} X.ringCatSheaf.obj} {E : X.Modules}
     (f : P ⟶ E.val) (U : X.Opensᵒᵖ) (x : P.obj U) :
     (sheafifyDesc f).val.app U
-      (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction (commRingSheaf X)).unit.app
-        P).app U x) = f.app U x :=
-  (congrArg (fun t => (sheafifyDesc f).val.app U t)
-    (Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction_unit_app_app_apply
-      _ P U x).symm).trans
-    (congrArg (fun k => k.app U x)
-      (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
-        (commRingSheaf X)).homEquiv_unit P E _).symm.trans (Equiv.apply_symm_apply _ f)))
-
-/-- `sheafifyDesc` commutes with composition by a morphism of `X`-modules. -/
-private lemma sheafifyDesc_comp {X : Scheme.{u}}
-    {P : PresheafOfModules.{u} X.ringCatSheaf.obj} {E F : X.Modules}
-    (f : P ⟶ E.val) (q : E ⟶ F) :
-    sheafifyDesc f ≫ q = sheafifyDesc (f ≫ q.val) :=
-  ((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
-    (commRingSheaf X)).homEquiv_naturality_right_symm f q).symm
+      ((Stacks.SheafOfModules.TensorStalkRingedSpace.sheafifyUnit X.toRingedSpace P).app U x) =
+        f.app U x :=
+  congrArg (fun k => k.app U x)
+    ((PresheafOfModules.sheafificationHomEquiv
+      (𝟙 X.ringCatSheaf.obj)).apply_symm_apply f)
 
 private def tensorMulPresheafMap {X Y : Scheme.{u}} (f : Y ⟶ X) (E : X.Modules)
     (p : E ⟶ Stacks.Morphisms.pushforwardStructureSheaf f) :
@@ -1134,11 +1112,12 @@ private def tensorMulPresheafMap {X Y : Scheme.{u}} (f : Y ⟶ X) (E : X.Modules
     exact ModuleCat.ofHom ((LinearMap.mul' Γ(X, U.unop) Γ(Y, f ⁻¹ᵁ U.unop)).comp
       (TensorProduct.map pU pU))
   naturality {U V} g := by
-    let : Algebra Γ(X, U.unop) Γ(Y, f ⁻¹ᵁ U.unop) := (f.app U.unop).hom.toAlgebra
-    let : Algebra Γ(X, V.unop) Γ(Y, f ⁻¹ᵁ V.unop) := (f.app V.unop).hom.toAlgebra
+    letI : Algebra Γ(X, U.unop) Γ(Y, f ⁻¹ᵁ U.unop) := (f.app U.unop).hom.toAlgebra
+    letI : Algebra Γ(X, V.unop) Γ(Y, f ⁻¹ᵁ V.unop) := (f.app V.unop).hom.toAlgebra
     ext t
     change TensorProduct Γ(X, U.unop) (E.val.obj U) (E.val.obj U) at t
-    induction t using TensorProduct.inductionOn with
+    induction t using TensorProduct.induction_on with
+    | zero => exact (map_zero _).trans (map_zero _).symm
     | tmul x y =>
       change Mul.mul (α := Γ(Y, f ⁻¹ᵁ V.unop))
         (p.val.app V (E.val.map g x)) (p.val.app V (E.val.map g y)) =
@@ -1174,38 +1153,18 @@ private lemma tensorMulSheafMap_naturality {X : Scheme.{u}} {Y Z : Over X}
       tensorMulSheafMap Y.hom E (p ≫ pushforwardStructureSheafMap f) := by
   apply Stacks.SheafOfModules.TensorStalkRingedSpace.hom_ext_toTensorSheafSection X.toRingedSpace
   intro U x y
-  change (pushforwardStructureSheafMap f).app U.unop
+  show (pushforwardStructureSheafMap f).app U.unop
     ((tensorMulSheafMap Z.hom E p).val.app U
       (Stacks.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection X.toRingedSpace E E U
         (x ⊗ₜ[Γ(X, U.unop)] y))) = _
   rw [tensorMulSheafMap_apply, tensorMulSheafMap_apply]
-  change (pushforwardStructureSheafMap f).app U.unop
+  show (pushforwardStructureSheafMap f).app U.unop
     (Mul.mul (α := Γ(Z.left, Z.hom ⁻¹ᵁ U.unop)) (p.val.app U x) (p.val.app U y)) =
       Mul.mul (α := Γ(Y.left, Y.hom ⁻¹ᵁ U.unop))
         ((pushforwardStructureSheafMap f).app U.unop (p.val.app U x))
         ((pushforwardStructureSheafMap f).app U.unop (p.val.app U y))
   rw [pushforwardStructureSheafMap_app]
   exact map_mul (f.left.appLE _ _ _).hom _ _
-
-/-- The multiplication maps of a tower of finite étale covers commute with the transition maps of
-the direct images of its structure sheaves. -/
-private lemma tensorMulSheafMap_finiteEtaleTowerModules_map {X : Scheme.{u}}
-    {Y : ℕ → Scheme.{u}} (j : ∀ n, Y n ⟶ Y (n + 1))
-    (hj : ∀ n, Stacks.Thickenings.IsThickening (j n)) (p : ∀ n, Y n ⟶ X)
-    (hp : ∀ n, j n ≫ p (n + 1) = p n) (A : AlgebraicGeometry.FiniteEtaleOver (Y 0))
-    (E : X.Modules) (q : ∀ n : ℕ, E ⟶ (finiteEtaleTowerModules j hj p hp A).obj (op n))
-    (hq : ∀ n, q (n + 1) ≫
-      (finiteEtaleTowerModules j hj p hp A).map (homOfLE (Nat.le_succ n)).op = q n) (n : ℕ) :
-    tensorMulSheafMap ((finiteEtaleTowerOver j hj p hp A).obj (n + 1)).hom E (q (n + 1)) ≫
-        (finiteEtaleTowerModules j hj p hp A).map (homOfLE (Nat.le_succ n)).op =
-      tensorMulSheafMap ((finiteEtaleTowerOver j hj p hp A).obj n).hom E (q n) := by
-  have hm : pushforwardStructureSheafMap
-      ((finiteEtaleTowerOver j hj p hp A).map (homOfLE (Nat.le_succ n))) =
-        (finiteEtaleTowerModules j hj p hp A).map (homOfLE (Nat.le_succ n)).op := by
-    simp only [finiteEtaleTowerModules, Functor.ofOpSequence_map_homOfLE_succ]
-  have hqn := hq n
-  rw [← hm] at hqn ⊢
-  exact (tensorMulSheafMap_naturality _ E _).trans (congrArg (tensorMulSheafMap _ E) hqn)
 
 private theorem existsUnique_algebraizedTowerMul
     (X : Scheme.{u}) [IsLocallyNoetherian X] (I : X.IdealSheafData)
@@ -1221,12 +1180,19 @@ private theorem existsUnique_algebraizedTowerMul
             (idealPowerInclusion_isThickening I) (fun k => (I ^ (k + 1)).subschemeι)
             (idealPowerInclusion_comp I) A).obj n).hom E.obj.obj
           (Stacks.Algebraization.completionProjection X I E.obj n ≫ e.hom.hom.app (op n)) := by
-  apply existsUnique_map_to_algebraizedSystem X I (finiteLocallyFreeTensor E E) E _ e
-  exact tensorMulSheafMap_finiteEtaleTowerModules_map (idealPowerInclusion I)
+  let T := finiteEtaleTowerOver (idealPowerInclusion I)
     (idealPowerInclusion_isThickening I) (fun k => (I ^ (k + 1)).subschemeι)
-    (idealPowerInclusion_comp I) A E.obj.obj
-    (fun n => Stacks.Algebraization.completionProjection X I E.obj n ≫ e.hom.hom.app (op n))
-    (completionProjection_iso_transition I E.obj _ e)
+    (idealPowerInclusion_comp I) A
+  apply existsUnique_map_to_algebraizedSystem X I (finiteLocallyFreeTensor E E) E _ e
+  intro n
+  have hp := completionProjection_iso_transition I E.obj _ e n
+  change (Stacks.Algebraization.completionProjection X I E.obj (n + 1) ≫
+    e.hom.hom.app (op (n + 1))) ≫
+      (idealPowerTowerModules I A).map (homOfLE (Nat.le_succ n)).op = _ at hp
+  rw [← pushforwardStructureSheafMap_tower_map] at hp
+  exact (congrArg (_ ≫ ·) (pushforwardStructureSheafMap_tower_map I A n).symm).trans
+    ((tensorMulSheafMap_naturality _ E.obj.obj _).trans
+      (congrArg (tensorMulSheafMap _ E.obj.obj) hp))
 
 open MonoidalCategory
 
@@ -1234,20 +1200,20 @@ open MonoidalCategory
 the pointwise tensor product. -/
 local instance (X : Scheme.{u}) :
     MonoidalCategory (PresheafOfModules.{u} X.ringCatSheaf.obj) :=
-  PresheafOfModulesOfCommRing.monoidalCategory (R := X.presheaf)
+  PresheafOfModules.monoidalCategory (R := X.presheaf)
 
 /-- The symmetric monoidal structure on presheaves of modules over the structure sheaf of `X`,
 given by the pointwise tensor product. -/
 local instance (X : Scheme.{u}) :
     SymmetricCategory (PresheafOfModules.{u} X.ringCatSheaf.obj) :=
-  PresheafOfModulesOfCommRing.symmetricCategory (R := X.presheaf)
+  PresheafOfModules.symmetricCategory (R := X.presheaf)
 
 private lemma presheafHom_ext_of_completion
     (X : Scheme.{u}) [IsLocallyNoetherian X] (I : X.IdealSheafData)
     [(finiteLocallyFreeCompletion X I).IsEquivalence]
     {P : PresheafOfModules.{u} X.ringCatSheaf.obj}
     (hP : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u}
-      ((Stacks.SheafOfModules.Tensor.sheafification (commRingSheaf X)).obj P))
+      ((Stacks.SheafOfModules.TensorStalkRingedSpace.sheafifyFunctor X.toRingedSpace).obj P))
     (E : FiniteLocallyFreeCoherent X) (F : Stacks.Coherent.CoherentAdicSystems I)
     (e : (Stacks.Algebraization.completionFunctor X I).obj E.obj ≅ F)
     {f g : P ⟶ E.obj.obj.val}
@@ -1262,21 +1228,22 @@ private lemma presheafHom_ext_of_completion
   have heq : sheafifyDesc f = sheafifyDesc g := by
     apply hom_ext_of_completionProjection_iso X I (E := D) F e
     intro n
-    exact (sheafifyDesc_comp f _).trans
-      ((congrArg sheafifyDesc (hfg n)).trans (sheafifyDesc_comp g _).symm)
-  exact ((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction (commRingSheaf X)).homEquiv
-    P E.obj.obj).symm.injective heq
-
-/-- The sealed sheafification behind `sheafTensor` inverts the unit of its adjunction with the
-plain forgetful functor. -/
-private lemma isIso_sheafification_map_forgetUnit {C : Type*} [Category C]
-    {J : GrothendieckTopology C} (R : Sheaf J CommRingCat.{u})
-    [J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasWeakSheafify J AddCommGrpCat.{u}]
-    (P : PresheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf R).obj) :
-    IsIso ((Stacks.SheafOfModules.Tensor.sheafification R).map
-      ((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction R).unit.app P)) := by
-  rw [Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction_unit_app, Functor.map_comp]
-  infer_instance
+    apply (PresheafOfModules.sheafificationHomEquiv
+      (𝟙 X.ringCatSheaf.obj)).injective
+    ext U x
+    show (Stacks.Algebraization.completionProjection X I E.obj n ≫ e.hom.hom.app (op n)).val.app U
+        ((sheafifyDesc f).val.app U
+          ((Stacks.SheafOfModules.TensorStalkRingedSpace.sheafifyUnit X.toRingedSpace P).app U x)) =
+      (Stacks.Algebraization.completionProjection X I E.obj n ≫ e.hom.hom.app (op n)).val.app U
+        ((sheafifyDesc g).val.app U
+          ((Stacks.SheafOfModules.TensorStalkRingedSpace.sheafifyUnit X.toRingedSpace P).app U x))
+    let φ := ConcreteCategory.hom
+      ((Stacks.Algebraization.completionProjection X I E.obj n ≫ e.hom.hom.app (op n)).val.app U)
+    exact (DFunLike.congr_arg φ (sheafifyDesc_apply f U x)).trans
+      ((congrArg (fun k => k.app U x) (hfg n)).trans
+        (DFunLike.congr_arg φ (sheafifyDesc_apply g U x)).symm)
+  exact (PresheafOfModules.sheafificationHomEquiv
+    (𝟙 X.ringCatSheaf.obj)).symm.injective heq
 
 private lemma finiteLocallyFree_sheafify_triple {X : Scheme.{u}}
     (E F G : X.Modules)
@@ -1284,25 +1251,25 @@ private lemma finiteLocallyFree_sheafify_triple {X : Scheme.{u}}
     (hF : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} F)
     (hG : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} G) :
     AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u}
-      ((Stacks.SheafOfModules.Tensor.sheafification (commRingSheaf X)).obj
+      ((Stacks.SheafOfModules.TensorStalkRingedSpace.sheafifyFunctor X.toRingedSpace).obj
         ((E.val ⊗ F.val) ⊗ G.val)) := by
-  let L := Stacks.SheafOfModules.Tensor.sheafification (commRingSheaf X)
-  let q := (Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction (commRingSheaf X)).unit.app
+  let L := Stacks.SheafOfModules.TensorSheafification.sheafify X.presheaf X.ringCatSheaf.2
+  let q := Stacks.SheafOfModules.TensorSheafification.toSheafify X.presheaf X.ringCatSheaf.2
     (E.val ⊗ F.val)
   have : IsIso (L.map (q ▷ G.val)) :=
-    (Stacks.SheafOfModules.Tensor.isIso_sheafification_map_iff _).mpr
-      (Stacks.SheafOfModules.TensorSheafification.isIso_sheafify_map_whiskerRight X.presheaf
-        X.ringCatSheaf.property q G.val
-        ((Stacks.SheafOfModules.Tensor.isIso_sheafification_map_iff _).mp
-          (isIso_sheafification_map_forgetUnit (commRingSheaf X) _)))
+    Stacks.SheafOfModules.TensorSheafification.isIso_sheafify_map_whiskerRight X.presheaf
+      X.ringCatSheaf.2 q G.val
+      (Stacks.SheafOfModules.TensorSheafification.isIso_sheafify_map_toSheafify X.presheaf
+        X.ringCatSheaf.2 _)
   exact finiteLocallyFree_of_iso (asIso (L.map (q ▷ G.val))).symm
     (tensorSheaf_finiteLocallyFree _ _ (tensorSheaf_finiteLocallyFree E F hE hF) hG)
 
 private lemma finiteLocallyFree_sheafify_val {X : Scheme.{u}} (E : X.Modules)
     (hE : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} E) :
     AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u}
-      ((Stacks.SheafOfModules.Tensor.sheafification (commRingSheaf X)).obj E.val) := by
-  let a := Stacks.SheafOfModules.Tensor.sheafificationAdjunction (commRingSheaf X)
+      ((Stacks.SheafOfModules.TensorStalkRingedSpace.sheafifyFunctor X.toRingedSpace).obj
+        E.val) := by
+  let a := PresheafOfModules.sheafificationAdjunction (𝟙 X.ringCatSheaf.obj)
   have : IsIso (a.counit.app E) := NatIso.isIso_app_of_isIso a.counit E
   exact finiteLocallyFree_of_iso (asIso (a.counit.app E)).symm hE
 
@@ -1319,7 +1286,7 @@ private lemma algebraLaws_of_separating_homs {X : Scheme.{u}}
     (T : ℕ → Over X) (p : ∀ n, E ⟶ Stacks.Morphisms.pushforwardStructureSheaf (T n).hom)
     (hext : ∀ (P : PresheafOfModules.{u} X.ringCatSheaf.obj),
       AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u}
-        ((Stacks.SheafOfModules.Tensor.sheafification (commRingSheaf X)).obj P) →
+        ((Stacks.SheafOfModules.TensorStalkRingedSpace.sheafifyFunctor X.toRingedSpace).obj P) →
       ∀ f g : P ⟶ E.val, (∀ n, f ≫ (p n).val = g ≫ (p n).val) → f = g)
     (η : SheafOfModules.unit X.ringCatSheaf ⟶ E)
     (m : E.val ⊗ E.val ⟶ E.val)
@@ -1340,11 +1307,12 @@ private lemma algebraLaws_of_separating_homs {X : Scheme.{u}}
     apply hext (E.val ⊗ E.val) (tensorSheaf_finiteLocallyFree E E hE hE)
     intro n
     ext U t
-    induction t using TensorProduct.inductionOn with
+    induction t using TensorProduct.induction_on with
+    | zero => exact (map_zero _).trans (map_zero _).symm
     | add x y hx hy =>
       exact (map_add _ x y).trans ((congrArg₂ (· + ·) hx hy).trans (map_add _ x y).symm)
     | tmul x y =>
-      change (p n).val.app U (m.app U (x ⊗ₜ[Γ(X, U.unop)] y)) =
+      show (p n).val.app U (m.app U (x ⊗ₜ[Γ(X, U.unop)] y)) =
         (p n).val.app U (m.app U (y ⊗ₜ[Γ(X, U.unop)] x))
       rw [hm, hm]
       exact @mul_comm Γ((T n).left, (T n).hom ⁻¹ᵁ U.unop) inferInstance _ _
@@ -1353,11 +1321,17 @@ private lemma algebraLaws_of_separating_homs {X : Scheme.{u}}
     apply hext _ (finiteLocallyFree_sheafify_triple E E E hE hE hE)
     intro n
     ext U t
-    induction t using TensorProduct.inductionOn with
+    induction t using TensorProduct.induction_on with
+    | zero => exact (map_zero _).trans (map_zero _).symm
     | add x y hx hy =>
       exact (map_add _ x y).trans ((congrArg₂ (· + ·) hx hy).trans (map_add _ x y).symm)
     | tmul t z =>
-      induction t using TensorProduct.inductionOn with
+      induction t using TensorProduct.induction_on with
+      | zero =>
+        exact (DFunLike.congr_arg (((m ▷ E.val ≫ m) ≫ (p n).val).app U).hom
+          (TensorProduct.zero_tmul _ z)).trans ((map_zero _).trans ((map_zero _).symm.trans
+            (DFunLike.congr_arg ((((α_ E.val E.val E.val).hom ≫ E.val ◁ m ≫ m) ≫
+              (p n).val).app U).hom (TensorProduct.zero_tmul _ z)).symm))
       | add x y hx hy =>
         let F := (((m ▷ E.val ≫ m) ≫ (p n).val).app U).hom
         let G := ((((α_ E.val E.val E.val).hom ≫ E.val ◁ m ≫ m) ≫ (p n).val).app U).hom
@@ -1366,7 +1340,7 @@ private lemma algebraLaws_of_separating_homs {X : Scheme.{u}}
         exact h1.trans ((F.map_add _ _).trans ((congrArg₂ (· + ·) hx hy).trans
           ((G.map_add _ _).symm.trans h2.symm)))
       | tmul x y =>
-        change (p n).val.app U (m.app U
+        show (p n).val.app U (m.app U
           (m.app U (x ⊗ₜ[Γ(X, U.unop)] y) ⊗ₜ[Γ(X, U.unop)] z)) =
             (p n).val.app U (m.app U
               (x ⊗ₜ[Γ(X, U.unop)] m.app U (y ⊗ₜ[Γ(X, U.unop)] z)))
@@ -1376,7 +1350,7 @@ private lemma algebraLaws_of_separating_homs {X : Scheme.{u}}
     apply hext _ (finiteLocallyFree_sheafify_val E hE)
     intro n
     ext U x
-    change (p n).val.app U (m.app U
+    show (p n).val.app U (m.app U
       (η.val.app U (1 : Γ(X, U.unop)) ⊗ₜ[Γ(X, U.unop)] x)) = (p n).val.app U x
     rw [hm, hη]
     exact @one_mul Γ((T n).left, (T n).hom ⁻¹ᵁ U.unop) inferInstance _
@@ -1482,7 +1456,7 @@ private lemma moduleSectionAlgebra_map {X : Scheme.{u}} (E : X.Modules)
     letI := moduleSectionCommRing E d U
     letI := moduleSectionAlgebra E d U
     algebraMap Γ(X, U.unop) (E.val.obj U) r = d.unit.val.app U r := by
-  change r • d.unit.val.app U (1 : Γ(X, U.unop)) = d.unit.val.app U r
+  show r • d.unit.val.app U (1 : Γ(X, U.unop)) = d.unit.val.app U r
   exact ((d.unit.val.app U).hom.map_smul r (1 : Γ(X, U.unop))).symm.trans
     (congrArg (fun t => d.unit.val.app U t) (mul_one r))
 
@@ -1532,21 +1506,6 @@ private lemma algebraSheafOfModule_isQuasicoherent {X : Scheme.{u}}
   (SheafOfModules.isQuasicoherent X.ringCatSheaf).prop_of_iso
     (algebraSheafOfModuleIso E d).symm inferInstance
 
-/-- The morphism of presheaves `E ⊗ F ⟶ G` corresponding to a morphism `E ⊗_{O_X} F ⟶ G` out of
-the tensor product sheaf sends `x ⊗ y` to the image of the section `x ⊗ y` of `E ⊗_{O_X} F`. -/
-private lemma homEquiv_app_tmul {X : Scheme.{u}} {E F G : X.Modules}
-    (φ : ((Stacks.SheafOfModules.Tensor.sheafTensor (commRingSheaf X)).obj E).obj F ⟶ G)
-    (U : X.Opensᵒᵖ) (x : E.val.obj U) (y : F.val.obj U) :
-    ((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction (commRingSheaf X)).homEquiv
-        (E.val ⊗ F.val) G φ).app U (x ⊗ₜ[Γ(X, U.unop)] y) =
-      φ.val.app U (Stacks.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection
-        X.toRingedSpace E F U (x ⊗ₜ[Γ(X, U.unop)] y)) :=
-  (congrArg (fun k => k.app U (x ⊗ₜ[Γ(X, U.unop)] y))
-    ((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction (commRingSheaf X)).homEquiv_unit
-      _ G φ)).trans
-    (congrArg (fun t => φ.val.app U t)
-      (Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction_unit_app_app_apply _ _ U _))
-
 private abbrev idealPowerTowerOver {X : Scheme.{u}} (I : X.IdealSheafData)
     (A : AlgebraicGeometry.FiniteEtaleOver (I ^ 1).subscheme) :=
   finiteEtaleTowerOver (idealPowerInclusion I) (idealPowerInclusion_isThickening I)
@@ -1572,8 +1531,7 @@ private theorem exists_algebraizedTowerData
   obtain ⟨η, hη, -⟩ := existsUnique_algebraizedTowerUnit X I A E e
   obtain ⟨μ, hμ, -⟩ := existsUnique_algebraizedTowerMul X I A E e
   let m : E.obj.obj.val ⊗ E.obj.obj.val ⟶ E.obj.obj.val :=
-    (Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction (commRingSheaf X)).homEquiv _ _
-      μ.hom
+    (PresheafOfModules.sheafificationHomEquiv (𝟙 X.ringCatSheaf.obj)) μ.hom
   let T := idealPowerTowerOver I A
   let p (n : ℕ) : E.obj.obj ⟶ Stacks.Morphisms.pushforwardStructureSheaf (T.obj n).hom :=
     Stacks.Algebraization.completionProjection X I E.obj n ≫ e.hom.hom.app (op n)
@@ -1590,8 +1548,7 @@ private theorem exists_algebraizedTowerData
       (Stacks.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection X.toRingedSpace
         E.obj.obj E.obj.obj U
         (x ⊗ₜ[Γ(X, U.unop)] y))) (hμ n)
-    exact (congrArg (fun t => (p n).val.app U t) (homEquiv_app_tmul μ.hom U x y)).trans
-      (hh.trans (tensorMulSheafMap_apply (T.obj n).hom E.obj.obj (p n) U.unop x y))
+    exact hh.trans (tensorMulSheafMap_apply (T.obj n).hom E.obj.obj (p n) U.unop x y)
   obtain ⟨hc, ha, hu⟩ := algebraLaws_of_separating_homs E.obj.obj E.property T.obj p
     (fun P hP f g hh => presheafHom_ext_of_completion X I hP E _ e hh)
     η.hom m hunit hmul
@@ -1691,7 +1648,7 @@ private lemma algebraSheafOfModuleToPushforward_underlying {X Y : Scheme.{u}}
   have h2 : ((algebraSheafOfModuleIso E d).hom).val.app U x = x := by
     unfold algebraSheafOfModuleIso
     exact rfl
-  change (pushforwardAlgebraUnderlyingIso f).hom.val.app U
+  show (pushforwardAlgebraUnderlyingIso f).hom.val.app U
       (((algebraUnderlyingFunctor X).map
         (algebraSheafOfModuleToPushforward E d f p hu hm)).val.app U x) =
     p.val.app U ((algebraSheafOfModuleIso E d).hom.val.app U x)
@@ -1732,7 +1689,7 @@ private lemma pushforwardAlgebraMap_app {X : Scheme.{u}} {Y Z : Over X}
   change f ≫ b = a at w
   subst a
   simp only [Stacks.AffineAlgebraEquivalence.pushforwardAlgebraMap, Over.homMk_left, Over.mk_hom]
-  change f.app (b ⁻¹ᵁ U) = f.appLE (b ⁻¹ᵁ U) ((f ≫ b) ⁻¹ᵁ U) _
+  show f.app (b ⁻¹ᵁ U) = f.appLE (b ⁻¹ᵁ U) ((f ≫ b) ⁻¹ᵁ U) _
   exact Scheme.Hom.app_eq_appLE f
 
 private lemma pushforwardAlgebraMap_underlying {X : Scheme.{u}} {Y Z : Over X}
@@ -1741,7 +1698,7 @@ private lemma pushforwardAlgebraMap_underlying {X : Scheme.{u}} {Y Z : Over X}
         (pushforwardAlgebraUnderlyingIso Y.hom).hom =
       (pushforwardAlgebraUnderlyingIso Z.hom).hom ≫ pushforwardStructureSheafMap f := by
   ext U x
-  change ((Stacks.AffineAlgebraEquivalence.pushforwardAlgebraMap f).right.hom.app (op U)).hom x =
+  show ((Stacks.AffineAlgebraEquivalence.pushforwardAlgebraMap f).right.hom.app (op U)).hom x =
     (pushforwardStructureSheafMap f).app U x
   rw [pushforwardAlgebraMap_app, pushforwardStructureSheafMap_app]
   rfl
@@ -1778,7 +1735,7 @@ private lemma affineHom_ext_of_pushforwardStructureSheafMap
     change (pushforwardStructureSheafMap f).app U.unop x =
       (pushforwardStructureSheafMap g).app U.unop x at h
     rw [pushforwardStructureSheafMap_app, pushforwardStructureSheafMap_app] at h
-    change ((Stacks.AffineAlgebraEquivalence.pushforwardAlgebraMap f).right.hom.app U).hom x =
+    show ((Stacks.AffineAlgebraEquivalence.pushforwardAlgebraMap f).right.hom.app U).hom x =
       ((Stacks.AffineAlgebraEquivalence.pushforwardAlgebraMap g).right.hom.app U).hom x
     rw [pushforwardAlgebraMap_app, pushforwardAlgebraMap_app]
     exact h
@@ -1858,7 +1815,7 @@ private lemma quotientIso_of_completionIso {X : Scheme.{u}} [IsLocallyNoetherian
   let eQ := (eqToIso (Stacks.Algebraization.completionFunctor_obj X I M n)).symm ≪≫
     ((ObjectProperty.ι (P := Stacks.Coherent.IsCoherentAdicSystem I)).mapIso eC).app (op n)
   refine ⟨eQ, ?_⟩
-  change Stacks.Algebraization.completionProjection X I M n ≫
+  show Stacks.Algebraization.completionProjection X I M n ≫
     (((Stacks.Algebraization.completionFunctor X I).map eM.hom).hom.app (op n) ≫
       e.hom.hom.app (op n)) = _
   exact (Category.assoc _ _ _).symm.trans
@@ -1902,11 +1859,11 @@ private lemma pushforwardStructureSheafMap_comp {X : Scheme.{u}}
     pushforwardStructureSheafMap (f ≫ g) =
       pushforwardStructureSheafMap g ≫ pushforwardStructureSheafMap f := by
   ext O x
-  change (pushforwardStructureSheafMap (f ≫ g)).app O x =
+  show (pushforwardStructureSheafMap (f ≫ g)).app O x =
     (pushforwardStructureSheafMap f).app O ((pushforwardStructureSheafMap g).app O x)
   rw [pushforwardStructureSheafMap_app, pushforwardStructureSheafMap_app,
     pushforwardStructureSheafMap_app]
-  change ((f.left ≫ g.left).appLE (W.hom ⁻¹ᵁ O) (U.hom ⁻¹ᵁ O) _).hom x =
+  show ((f.left ≫ g.left).appLE (W.hom ⁻¹ᵁ O) (U.hom ⁻¹ᵁ O) _).hom x =
     (f.left.appLE (V.hom ⁻¹ᵁ O) (U.hom ⁻¹ᵁ O) _).hom
       ((g.left.appLE (W.hom ⁻¹ᵁ O) (V.hom ⁻¹ᵁ O) _).hom x)
   exact congrArg (fun k => k.hom x)
@@ -1941,10 +1898,10 @@ private lemma affineHom_isIso_of_pushforwardStructureSheafMap {X : Scheme.{u}}
   have hh := Stacks.AlgebraPullbackQcoh.affineEquivalenceAlgebras.pushforwardIso_naturality X f
   have : IsIso (L.map (e.functor.map f.op)) := by
     have : IsIso (L.map (e.functor.map f.op) ≫ iU.hom) := by
-      change IsIso
+      show IsIso
         (_ ≫ (Stacks.AlgebraPullbackQcoh.affineEquivalenceAlgebras.pushforwardIso X U).hom)
       rw [hh]
-      change IsIso (iV.hom ≫ Stacks.AffineAlgebraEquivalence.pushforwardAlgebraMap f.hom)
+      show IsIso (iV.hom ≫ Stacks.AffineAlgebraEquivalence.pushforwardAlgebraMap f.hom)
       infer_instance
     exact IsIso.of_isIso_comp_right _ iU.hom
   have : IsIso (e.functor.map f.op) := isIso_of_reflects_iso _ L
@@ -1969,7 +1926,7 @@ private lemma isPullback_of_pushforward_quotient {X : Scheme.{u}}
   let pr : P ⟶ V := Over.homMk (pullback.fst V.hom i) pullback.condition
   have hs : g.left ≫ V.hom = a ≫ i := (Over.w g).trans ha.symm
   let k : W ⟶ P := Over.homMk (pullback.lift g.left a hs) (by
-    change pullback.lift g.left a hs ≫ (pullback.snd V.hom i ≫ i) = W.hom
+    show pullback.lift g.left a hs ≫ (pullback.snd V.hom i ≫ i) = W.hom
     rw [← Category.assoc, pullback.lift_snd, ha])
   have hk : k ≫ pr = g := by
     ext
@@ -2058,7 +2015,8 @@ private lemma tensor_mul_of_separating
     (he : ∀ a : A, (a ⊗ₜ[R] 1 - 1 ⊗ₜ[R] a) * e = 0)
     (t : A ⊗[R] A) :
     t * e = ((Algebra.TensorProduct.lmul' R t) ⊗ₜ[R] (1 : A)) * e := by
-  induction t using TensorProduct.inductionOn with
+  induction t using TensorProduct.induction_on with
+  | zero => simp
   | add x y hx hy => simp [add_mul, TensorProduct.add_tmul, hx, hy]
   | tmul a b =>
     have hb : (1 ⊗ₜ[R] b) * e = (b ⊗ₜ[R] (1 : A)) * e :=
@@ -2159,7 +2117,7 @@ private lemma mul_eq_mul_of_isPushout
         intro x hx; simpa only [Set.mem_ofPred_eq, map_neg, neg_mul] using congrArg Neg.neg hx
       mul_mem' := by
         intro x y hx hy
-        change f.hom (x * y) * e = g.hom (x * y) * e
+        show f.hom (x * y) * e = g.hom (x * y) * e
         rw [map_mul, map_mul, mul_assoc, hy]
         calc
           f.hom x * (g.hom y * e) = g.hom y * (f.hom x * e) := by ring
@@ -2256,16 +2214,16 @@ private lemma overDiagonal_snd {X : Scheme.{u}} (A : Over X) :
 
 private lemma overSelfProduct_isPushout {X : Scheme.{u}} (A : Over X)
     [IsAffineHom A.hom] (U : X.affineOpens) :
-    IsPushout (A.hom.app U.val) (A.hom.app U.val)
-      (overRingMap (overSelfProductFst A) U.val)
-      (overRingMap (overSelfProductSnd A) U.val) := by
+    IsPushout (A.hom.app U.1) (A.hom.app U.1)
+      (overRingMap (overSelfProductFst A) U.1)
+      (overRingMap (overSelfProductSnd A) U.1) := by
   have h := isPushout_appLE_of_isPullback (IsPullback.of_hasPullback A.hom A.hom)
-    U.property (IsAffineHom.isAffine_preimage _ U.property)
-    (IsAffineHom.isAffine_preimage _ U.property) le_rfl le_rfl
-    (show (overSelfProduct A).hom ⁻¹ᵁ U.val =
-      pullback.fst A.hom A.hom ⁻¹ᵁ (A.hom ⁻¹ᵁ U.val) ⊓
-      pullback.snd A.hom A.hom ⁻¹ᵁ (A.hom ⁻¹ᵁ U.val) by
-        change (pullback.fst A.hom A.hom ≫ A.hom) ⁻¹ᵁ U.val = _
+    U.2 (IsAffineHom.isAffine_preimage _ U.2) (IsAffineHom.isAffine_preimage _ U.2)
+    le_rfl le_rfl
+    (show (overSelfProduct A).hom ⁻¹ᵁ U.1 =
+      pullback.fst A.hom A.hom ⁻¹ᵁ (A.hom ⁻¹ᵁ U.1) ⊓
+      pullback.snd A.hom A.hom ⁻¹ᵁ (A.hom ⁻¹ᵁ U.1) by
+        show (pullback.fst A.hom A.hom ≫ A.hom) ⁻¹ᵁ U.1 = _
         rw [← Scheme.Hom.comp_preimage, ← Scheme.Hom.comp_preimage, pullback.condition, inf_idem])
   simp only [Scheme.Hom.appLE_eq_app] at h
   simp only [overRingMap, pushforwardAlgebraMap_app]
@@ -2273,43 +2231,43 @@ private lemma overSelfProduct_isPushout {X : Scheme.{u}} (A : Over X)
 
 private lemma existsUnique_overSeparabilityElement {X : Scheme.{u}} (A : Over X)
     [IsFinite A.hom] [FormallyUnramified A.hom] (U : X.affineOpens) :
-    ∃! e : Γ((overSelfProduct A).left, (overSelfProduct A).hom ⁻¹ᵁ U.val),
-      (overRingMap (overDiagonal A) U.val).hom e = 1 ∧
-        ∀ x : Γ(A.left, A.hom ⁻¹ᵁ U.val),
-          ((overRingMap (overSelfProductFst A) U.val).hom x -
-            (overRingMap (overSelfProductSnd A) U.val).hom x) * e = 0 := by
-  apply existsUnique_separabilityElement_of_isPushout (A.hom.app U.val) _ _
-    (overSelfProduct_isPushout A U) (overRingMap (overDiagonal A) U.val)
+    ∃! e : Γ((overSelfProduct A).left, (overSelfProduct A).hom ⁻¹ᵁ U.1),
+      (overRingMap (overDiagonal A) U.1).hom e = 1 ∧
+        ∀ x : Γ(A.left, A.hom ⁻¹ᵁ U.1),
+          ((overRingMap (overSelfProductFst A) U.1).hom x -
+            (overRingMap (overSelfProductSnd A) U.1).hom x) * e = 0 := by
+  apply existsUnique_separabilityElement_of_isPushout (A.hom.app U.1) _ _
+    (overSelfProduct_isPushout A U) (overRingMap (overDiagonal A) U.1)
   · rw [overRingMap_comp, overDiagonal_fst, overRingMap_id]
   · rw [overRingMap_comp, overDiagonal_snd, overRingMap_id]
   · simpa only [Scheme.Hom.appLE_eq_app] using
-      A.hom.formallyUnramified_appLE U.property (IsAffineHom.isAffine_preimage _ U.property) le_rfl
-  · exact (A.hom.finite_app U.val U.property).finiteType.essFiniteType
+      A.hom.formallyUnramified_appLE U.2 (IsAffineHom.isAffine_preimage _ U.2) le_rfl
+  · exact (A.hom.finite_app U.1 U.2).finiteType.essFiniteType
 
 private def overSeparabilityElement {X : Scheme.{u}} (A : Over X)
     [IsFinite A.hom] [FormallyUnramified A.hom] (U : X.affineOpens) :
-    Γ((overSelfProduct A).left, (overSelfProduct A).hom ⁻¹ᵁ U.val) :=
+    Γ((overSelfProduct A).left, (overSelfProduct A).hom ⁻¹ᵁ U.1) :=
   (existsUnique_overSeparabilityElement A U).choose
 
 private lemma overSeparabilityElement_spec {X : Scheme.{u}} (A : Over X)
     [IsFinite A.hom] [FormallyUnramified A.hom] (U : X.affineOpens) :
-    (overRingMap (overDiagonal A) U.val).hom (overSeparabilityElement A U) = 1 ∧
-      ∀ x : Γ(A.left, A.hom ⁻¹ᵁ U.val),
-        ((overRingMap (overSelfProductFst A) U.val).hom x -
-          (overRingMap (overSelfProductSnd A) U.val).hom x) *
+    (overRingMap (overDiagonal A) U.1).hom (overSeparabilityElement A U) = 1 ∧
+      ∀ x : Γ(A.left, A.hom ⁻¹ᵁ U.1),
+        ((overRingMap (overSelfProductFst A) U.1).hom x -
+          (overRingMap (overSelfProductSnd A) U.1).hom x) *
           overSeparabilityElement A U = 0 :=
   (existsUnique_overSeparabilityElement A U).choose_spec.1
 
 
 private lemma isPushout_app_restriction {X Y : Scheme.{u}} (f : Y ⟶ X)
-    [IsAffineHom f] (U V : X.affineOpens) (hVU : V.val ≤ U.val) :
-    IsPushout (f.app U.val) (X.presheaf.map (homOfLE hVU).op)
+    [IsAffineHom f] (U V : X.affineOpens) (hVU : V.1 ≤ U.1) :
+    IsPushout (f.app U.1) (X.presheaf.map (homOfLE hVU).op)
       (Y.presheaf.map ((TopologicalSpace.Opens.map f.base).map (homOfLE hVU)).op)
-      (f.app V.val) := by
+      (f.app V.1) := by
   have h := isPushout_appLE_of_isPullback (IsPullback.id_horiz f)
-    U.property V.property (IsAffineHom.isAffine_preimage _ U.property)
-    (show V.val ≤ (𝟙 X) ⁻¹ᵁ U.val from hVU) le_rfl
-    (show f ⁻¹ᵁ V.val = (𝟙 Y) ⁻¹ᵁ (f ⁻¹ᵁ U.val) ⊓ f ⁻¹ᵁ V.val by
+    U.2 V.2 (IsAffineHom.isAffine_preimage _ U.2)
+    (show V.1 ≤ (𝟙 X) ⁻¹ᵁ U.1 from hVU) le_rfl
+    (show f ⁻¹ᵁ V.1 = (𝟙 Y) ⁻¹ᵁ (f ⁻¹ᵁ U.1) ⊓ f ⁻¹ᵁ V.1 by
       simpa only [Scheme.Hom.id_preimage] using
         (inf_eq_right.mpr ((TopologicalSpace.Opens.map f.base).monotone hVU)).symm)
   simp only [Scheme.Hom.appLE, Scheme.Hom.id_app, homOfLE_refl, CategoryTheory.op_id,
@@ -2320,18 +2278,18 @@ private lemma isPushout_app_restriction {X Y : Scheme.{u}} (f : Y ⟶ X)
 
 private lemma overSeparabilityElement_naturality {X : Scheme.{u}} (A : Over X)
     [IsFinite A.hom] [FormallyUnramified A.hom]
-    (U V : X.affineOpens) (hVU : V.val ≤ U.val) :
+    (U V : X.affineOpens) (hVU : V.1 ≤ U.1) :
     ((overSelfProduct A).left.presheaf.map
       ((TopologicalSpace.Opens.map (overSelfProduct A).hom.base).map
         (homOfLE hVU)).op).hom (overSeparabilityElement A U) =
       overSeparabilityElement A V := by
   apply (existsUnique_overSeparabilityElement A V).choose_spec.2
   apply separabilityElement_map (isPushout_app_restriction A.hom U V hVU)
-    (overRingMap (overSelfProductFst A) U.val)
-    (overRingMap (overSelfProductSnd A) U.val)
-    (overRingMap (overSelfProductFst A) V.val)
-    (overRingMap (overSelfProductSnd A) V.val) _
-    (overRingMap (overDiagonal A) U.val) (overRingMap (overDiagonal A) V.val)
+    (overRingMap (overSelfProductFst A) U.1)
+    (overRingMap (overSelfProductSnd A) U.1)
+    (overRingMap (overSelfProductFst A) V.1)
+    (overRingMap (overSelfProductSnd A) V.1) _
+    (overRingMap (overDiagonal A) U.1) (overRingMap (overDiagonal A) V.1)
   · exact (overSelfProduct_isPushout A V).w
   · exact overRingMap_naturality (overSelfProductFst A) hVU
   · exact overRingMap_naturality (overSelfProductSnd A) hVU
@@ -2340,21 +2298,21 @@ private lemma overSeparabilityElement_naturality {X : Scheme.{u}} (A : Over X)
 
 private def overSeparabilityMapApp {X : Scheme.{u}} (A : Over X)
     [IsFinite A.hom] [FormallyUnramified A.hom] (U : X.affineOpens) :
-    (SheafOfModules.unit X.ringCatSheaf).val.obj (op U.val) ⟶
-      (Stacks.Morphisms.pushforwardStructureSheaf (overSelfProduct A).hom).val.obj (op U.val) := by
+    (SheafOfModules.unit X.ringCatSheaf).val.obj (op U.1) ⟶
+      (Stacks.Morphisms.pushforwardStructureSheaf (overSelfProduct A).hom).val.obj (op U.1) := by
   let P := overSelfProduct A
-  letI : Algebra Γ(X, U.val) Γ(P.left, P.hom ⁻¹ᵁ U.val) := (P.hom.app U.val).hom.toAlgebra
-  change ModuleCat.of Γ(X, U.val) Γ(X, U.val) ⟶
-    ModuleCat.of Γ(X, U.val) Γ(P.left, P.hom ⁻¹ᵁ U.val)
-  exact ModuleCat.ofHom ((LinearMap.id : Γ(X, U.val) →ₗ[Γ(X, U.val)] Γ(X, U.val)).smulRight
+  letI : Algebra Γ(X, U.1) Γ(P.left, P.hom ⁻¹ᵁ U.1) := (P.hom.app U.1).hom.toAlgebra
+  change ModuleCat.of Γ(X, U.1) Γ(X, U.1) ⟶
+    ModuleCat.of Γ(X, U.1) Γ(P.left, P.hom ⁻¹ᵁ U.1)
+  exact ModuleCat.ofHom ((LinearMap.id : Γ(X, U.1) →ₗ[Γ(X, U.1)] Γ(X, U.1)).smulRight
     (overSeparabilityElement A U))
 
 private lemma overSeparabilityMapApp_one {X : Scheme.{u}} (A : Over X)
     [IsFinite A.hom] [FormallyUnramified A.hom] (U : X.affineOpens) :
-    overSeparabilityMapApp A U (1 : Γ(X, U.val)) = overSeparabilityElement A U := by
+    overSeparabilityMapApp A U (1 : Γ(X, U.1)) = overSeparabilityElement A U := by
   let P := overSelfProduct A
-  let : Algebra Γ(X, U.val) Γ(P.left, P.hom ⁻¹ᵁ U.val) := (P.hom.app U.val).hom.toAlgebra
-  exact one_smul Γ(X, U.val) (overSeparabilityElement A U)
+  let : Algebra Γ(X, U.1) Γ(P.left, P.hom ⁻¹ᵁ U.1) := (P.hom.app U.1).hom.toAlgebra
+  exact one_smul Γ(X, U.1) (overSeparabilityElement A U)
 
 private def overSeparabilityMap {X : Scheme.{u}} (A : Over X)
     [IsFinite A.hom] [FormallyUnramified A.hom] :
@@ -2362,10 +2320,10 @@ private def overSeparabilityMap {X : Scheme.{u}} (A : Over X)
       Stacks.Morphisms.pushforwardStructureSheaf (overSelfProduct A).hom := by
   refine moduleHomOfAffine (overSeparabilityMapApp A) ?_
   intro U V hVU s
-  change Γ(X, U.val) at s
+  change Γ(X, U.1) at s
   let P := overSelfProduct A
-  let : Algebra Γ(X, U.val) Γ(P.left, P.hom ⁻¹ᵁ U.val) := (P.hom.app U.val).hom.toAlgebra
-  let : Algebra Γ(X, V.val) Γ(P.left, P.hom ⁻¹ᵁ V.val) := (P.hom.app V.val).hom.toAlgebra
+  letI : Algebra Γ(X, U.1) Γ(P.left, P.hom ⁻¹ᵁ U.1) := (P.hom.app U.1).hom.toAlgebra
+  letI : Algebra Γ(X, V.1) Γ(P.left, P.hom ⁻¹ᵁ V.1) := (P.hom.app V.1).hom.toAlgebra
   change ((X.presheaf.map (homOfLE hVU).op).hom s) • overSeparabilityElement A V =
     ((overSelfProduct A).left.presheaf.map
       ((TopologicalSpace.Opens.map (overSelfProduct A).hom.base).map
@@ -2376,7 +2334,7 @@ private def overSeparabilityMap {X : Scheme.{u}} (A : Over X)
 
 private lemma overSeparabilityMap_apply_one {X : Scheme.{u}} (A : Over X)
     [IsFinite A.hom] [FormallyUnramified A.hom] (U : X.affineOpens) :
-    (overSeparabilityMap A).val.app (op U.val) (1 : Γ(X, U.val)) =
+    (overSeparabilityMap A).val.app (op U.1) (1 : Γ(X, U.1)) =
       overSeparabilityElement A U := by
   unfold overSeparabilityMap
   exact (ConcreteCategory.congr_hom (moduleHomOfAffine_app _ _ U) _).trans
@@ -2429,7 +2387,7 @@ private lemma overDiagonal_naturality {X : Scheme.{u}} {A B : Over X} (f : A ⟶
 private lemma overRingMap_apply {X : Scheme.{u}} {A B : Over X}
     (f : A ⟶ B) (U : X.Opens) (x : Γ(B.left, B.hom ⁻¹ᵁ U)) :
     (overRingMap f U).hom x = (pushforwardStructureSheafMap f).val.app (op U) x := by
-  change ((Stacks.AffineAlgebraEquivalence.pushforwardAlgebraMap f).right.hom.app (op U)).hom x =
+  show ((Stacks.AffineAlgebraEquivalence.pushforwardAlgebraMap f).right.hom.app (op U)).hom x =
     (pushforwardStructureSheafMap f).app U x
   rw [pushforwardAlgebraMap_app, pushforwardStructureSheafMap_app]
   rfl
@@ -2438,33 +2396,33 @@ private lemma overSeparabilityElement_map {X : Scheme.{u}} {A B : Over X}
     [IsFinite A.hom] [FormallyUnramified A.hom]
     [IsFinite B.hom] [FormallyUnramified B.hom]
     (f : A ⟶ B) [IsClosedImmersion f.left] (U : X.affineOpens) :
-    (overRingMap (overSelfProductMap f) U.val).hom (overSeparabilityElement B U) =
+    (overRingMap (overSelfProductMap f) U.1).hom (overSeparabilityElement B U) =
       overSeparabilityElement A U := by
   apply (existsUnique_overSeparabilityElement A U).choose_spec.2
-  have hl := congrArg (fun k => overRingMap k U.val) (overSelfProductMap_fst f)
-  have hr := congrArg (fun k => overRingMap k U.val) (overSelfProductMap_snd f)
-  have hd := congrArg (fun k => overRingMap k U.val) (overDiagonal_naturality f)
+  have hl := congrArg (fun k => overRingMap k U.1) (overSelfProductMap_fst f)
+  have hr := congrArg (fun k => overRingMap k U.1) (overSelfProductMap_snd f)
+  have hd := congrArg (fun k => overRingMap k U.1) (overDiagonal_naturality f)
   simp only [← overRingMap_comp] at hl hr hd
   constructor
   · have hh := congrArg (fun k => k.hom (overSeparabilityElement B U)) hd
-    change (overRingMap (overDiagonal A) U.val).hom
-        ((overRingMap (overSelfProductMap f) U.val).hom (overSeparabilityElement B U)) =
-      (overRingMap f U.val).hom
-        ((overRingMap (overDiagonal B) U.val).hom (overSeparabilityElement B U)) at hh
+    change (overRingMap (overDiagonal A) U.1).hom
+        ((overRingMap (overSelfProductMap f) U.1).hom (overSeparabilityElement B U)) =
+      (overRingMap f U.1).hom
+        ((overRingMap (overDiagonal B) U.1).hom (overSeparabilityElement B U)) at hh
     simpa only [(overSeparabilityElement_spec B U).1, map_one] using hh
   · intro x
     obtain ⟨y, hy⟩ := pushforwardStructureSheafMap_surjective_affine f U x
-    change Γ(B.left, B.hom ⁻¹ᵁ U.val) at y
+    change Γ(B.left, B.hom ⁻¹ᵁ U.1) at y
     rw [← overRingMap_apply] at hy
     subst x
     have hl' := congrArg (fun k => k.hom y) hl
     have hr' := congrArg (fun k => k.hom y) hr
-    change (overRingMap (overSelfProductMap f) U.val).hom
-        ((overRingMap (overSelfProductFst B) U.val).hom y) =
-      (overRingMap (overSelfProductFst A) U.val).hom ((overRingMap f U.val).hom y) at hl'
-    change (overRingMap (overSelfProductMap f) U.val).hom
-        ((overRingMap (overSelfProductSnd B) U.val).hom y) =
-      (overRingMap (overSelfProductSnd A) U.val).hom ((overRingMap f U.val).hom y) at hr'
+    change (overRingMap (overSelfProductMap f) U.1).hom
+        ((overRingMap (overSelfProductFst B) U.1).hom y) =
+      (overRingMap (overSelfProductFst A) U.1).hom ((overRingMap f U.1).hom y) at hl'
+    change (overRingMap (overSelfProductMap f) U.1).hom
+        ((overRingMap (overSelfProductSnd B) U.1).hom y) =
+      (overRingMap (overSelfProductSnd A) U.1).hom ((overRingMap f U.1).hom y) at hr'
     rw [← hl', ← hr', ← map_sub, ← map_mul,
       (overSeparabilityElement_spec B U).2 y, map_zero]
 
@@ -2477,9 +2435,9 @@ private lemma overSeparabilityMap_naturality {X : Scheme.{u}} {A B : Over X}
   apply moduleHom_ext_affine
   intro U
   ext
-  change (pushforwardStructureSheafMap (overSelfProductMap f)).val.app (op U.val)
-      ((overSeparabilityMap B).val.app (op U.val) (1 : Γ(X, U.val))) =
-    (overSeparabilityMap A).val.app (op U.val) (1 : Γ(X, U.val))
+  show (pushforwardStructureSheafMap (overSelfProductMap f)).val.app (op U.1)
+      ((overSeparabilityMap B).val.app (op U.1) (1 : Γ(X, U.1))) =
+    (overSeparabilityMap A).val.app (op U.1) (1 : Γ(X, U.1))
   rw [overSeparabilityMap_apply_one, overSeparabilityMap_apply_one, ← overRingMap_apply]
   exact overSeparabilityElement_map f U
 
@@ -2582,7 +2540,7 @@ private lemma isPullback_pullbackMap_self
     simpa only [Category.assoc, ha] using pullback.condition (f := pA) (g := pA)
   have hw : pullback.map pA pA pB pB f f (𝟙 X) (by simp [hf]) (by simp [hf]) ≫
       pullback.fst pB pB ≫ pB = (pullback.fst pA pA ≫ a) ≫ i := by
-    simp [pullback.map, hf, ha]
+    simp [pullback.map, hf, ha, pullback.lift_fst_assoc]
   refine ⟨⟨hw⟩, ⟨PullbackCone.IsLimit.mk _ (fun s => ?_) ?_ ?_ ?_⟩⟩
   · let l : s.pt ⟶ A := H.lift (s.fst ≫ pullback.fst pB pB) s.snd
       (by simpa only [Category.assoc] using s.condition)
@@ -2592,7 +2550,8 @@ private lemma isPullback_pullbackMap_self
       rw [← ha, ← Category.assoc, ← Category.assoc, H.lift_snd, H.lift_snd])
   · intro s
     apply pullback.hom_ext <;>
-      simp [pullback.map, Category.assoc, H.lift_fst]
+      simp [pullback.map, Category.assoc, H.lift_fst, pullback.lift_fst, pullback.lift_snd,
+        pullback.lift_fst_assoc, pullback.lift_snd_assoc]
   · intro s
     simp only [pullback.lift_fst_assoc, H.lift_snd]
   · intro s m hm₁ hm₂
@@ -2656,11 +2615,11 @@ private lemma multiplyBySection_naturality {X : Scheme.{u}} {A B : Over X}
       pushforwardStructureSheafMap f ≫
         multiplyBySection A.hom (η ≫ pushforwardStructureSheafMap f) := by
   ext U x
-  change (pushforwardStructureSheafMap f).val.app (op U)
+  show (pushforwardStructureSheafMap f).val.app (op U)
       ((multiplyBySection B.hom η).val.app (op U) x) =
     (multiplyBySection A.hom (η ≫ pushforwardStructureSheafMap f)).val.app (op U)
       ((pushforwardStructureSheafMap f).val.app (op U) x)
-  change (pushforwardStructureSheafMap f).val.app (op U)
+  show (pushforwardStructureSheafMap f).val.app (op U)
       (Mul.mul (α := Γ(B.left, B.hom ⁻¹ᵁ U)) x (η.val.app (op U) (1 : Γ(X, U)))) =
     Mul.mul (α := Γ(A.left, A.hom ⁻¹ᵁ U))
       ((pushforwardStructureSheafMap f).val.app (op U) x)
@@ -2675,9 +2634,9 @@ private lemma overSeparabilityMap_diagonal {X : Scheme.{u}} (A : Over X)
   apply moduleHom_ext_affine
   intro U
   ext
-  change (pushforwardStructureSheafMap (overDiagonal A)).val.app (op U.val)
-      ((overSeparabilityMap A).val.app (op U.val) (1 : Γ(X, U.val))) =
-    (A.hom.app U.val).hom 1
+  show (pushforwardStructureSheafMap (overDiagonal A)).val.app (op U.1)
+      ((overSeparabilityMap A).val.app (op U.1) (1 : Γ(X, U.1))) =
+    (A.hom.app U.1).hom 1
   rw [overSeparabilityMap_apply_one, ← overRingMap_apply, map_one]
   exact (overSeparabilityElement_spec A U).1
 
@@ -2689,16 +2648,16 @@ private lemma overSeparabilityMap_annihilates {X : Scheme.{u}} (A : Over X)
   apply moduleHom_ext_affine
   intro U
   ext x
-  change (multiplyBySection (overSelfProduct A).hom (overSeparabilityMap A)).val.app (op U.val)
-      ((pushforwardStructureSheafMap (overSelfProductFst A)).val.app (op U.val) x -
-        (pushforwardStructureSheafMap (overSelfProductSnd A)).val.app (op U.val) x) = 0
-  exact (congrArg₂ (fun (a b : Γ((overSelfProduct A).left, (overSelfProduct A).hom ⁻¹ᵁ U.val)) =>
-      (a - b) * (show Γ((overSelfProduct A).left, (overSelfProduct A).hom ⁻¹ᵁ U.val) from
-        (overSeparabilityMap A).val.app (op U.val) (1 : Γ(X, U.val))))
+  show (multiplyBySection (overSelfProduct A).hom (overSeparabilityMap A)).val.app (op U.1)
+      ((pushforwardStructureSheafMap (overSelfProductFst A)).val.app (op U.1) x -
+        (pushforwardStructureSheafMap (overSelfProductSnd A)).val.app (op U.1) x) = 0
+  exact (congrArg₂ (fun (a b : Γ((overSelfProduct A).left, (overSelfProduct A).hom ⁻¹ᵁ U.1)) =>
+      (a - b) * (show Γ((overSelfProduct A).left, (overSelfProduct A).hom ⁻¹ᵁ U.1) from
+        (overSeparabilityMap A).val.app (op U.1) (1 : Γ(X, U.1))))
       (overRingMap_apply _ _ x).symm (overRingMap_apply _ _ x).symm).trans
-    ((congrArg (fun z : Γ((overSelfProduct A).left, (overSelfProduct A).hom ⁻¹ᵁ U.val) =>
-      ((overRingMap (overSelfProductFst A) U.val).hom x -
-        (overRingMap (overSelfProductSnd A) U.val).hom x) * z)
+    ((congrArg (fun z : Γ((overSelfProduct A).left, (overSelfProduct A).hom ⁻¹ᵁ U.1) =>
+      ((overRingMap (overSelfProductFst A) U.1).hom x -
+        (overRingMap (overSelfProductSnd A) U.1).hom x) * z)
       (overSeparabilityMap_apply_one A U)).trans ((overSeparabilityElement_spec A U).2 x))
 
 private lemma formallyUnramified_of_separabilityElement_of_isPushout
@@ -2711,7 +2670,7 @@ private lemma formallyUnramified_of_separabilityElement_of_isPushout
   let : Algebra R A := a.hom.toAlgebra
   let : Algebra.EssFiniteType R A := hft
   obtain ⟨E', hEl, hEr, hd'⟩ := exists_tensorRingEquiv_of_isPushout a l r H d hl hr
-  change Algebra.FormallyUnramified R A
+  show Algebra.FormallyUnramified R A
   apply Algebra.FormallyUnramified.iff_exists_tensorProduct.mpr
   refine ⟨E'.symm e, ?_, ?_⟩
   · intro x
@@ -2732,7 +2691,7 @@ private lemma finiteLocallyFree_overSelfProduct {X : Scheme.{u}} (A : Over X)
   let := hflat
   let := hpres
   apply (Stacks.Morphisms.isFiniteLocallyFree_iff_isFinite_flat_locallyOfFinitePresentation _).mpr
-  change IsFinite (pullback.fst A.hom A.hom ≫ A.hom) ∧
+  show IsFinite (pullback.fst A.hom A.hom ≫ A.hom) ∧
     Flat (pullback.fst A.hom A.hom ≫ A.hom) ∧
       LocallyOfFinitePresentation (pullback.fst A.hom A.hom ≫ A.hom)
   exact ⟨inferInstance, inferInstance, inferInstance⟩
@@ -2752,28 +2711,28 @@ private lemma etale_of_separabilityMap {X : Scheme.{u}} (A : Over X)
   let := hfin
   let := hflat
   let := hpres
-  have hU (U : X.affineOpens) : (A.hom.app U.val).hom.FormallyUnramified := by
-    refine formallyUnramified_of_separabilityElement_of_isPushout (A.hom.app U.val) _ _
-      (overSelfProduct_isPushout A U) (overRingMap (overDiagonal A) U.val) ?_ ?_
-      ((A.hom.finite_app U.val U.property).finiteType.essFiniteType)
-      (η.val.app (op U.val) (1 : Γ(X, U.val))) ?_
+  have hU (U : X.affineOpens) : (A.hom.app U.1).hom.FormallyUnramified := by
+    refine formallyUnramified_of_separabilityElement_of_isPushout (A.hom.app U.1) _ _
+      (overSelfProduct_isPushout A U) (overRingMap (overDiagonal A) U.1) ?_ ?_
+      ((A.hom.finite_app U.1 U.2).finiteType.essFiniteType)
+      (η.val.app (op U.1) (1 : Γ(X, U.1))) ?_
     · rw [overRingMap_comp, overDiagonal_fst, overRingMap_id]
     · rw [overRingMap_comp, overDiagonal_snd, overRingMap_id]
     · constructor
-      · have hh := congrArg (fun k => (k.val.app (op U.val)).hom (1 : Γ(X, U.val))) hη
-        change (pushforwardStructureSheafMap (overDiagonal A)).val.app (op U.val)
-          (η.val.app (op U.val) (1 : Γ(X, U.val))) = (A.hom.app U.val).hom 1 at hh
-        have hh' : (A.hom.app U.val).hom (1 : Γ(X, U.val)) = 1 := map_one _
+      · have hh := congrArg (fun k => (k.val.app (op U.1)).hom (1 : Γ(X, U.1))) hη
+        change (pushforwardStructureSheafMap (overDiagonal A)).val.app (op U.1)
+          (η.val.app (op U.1) (1 : Γ(X, U.1))) = (A.hom.app U.1).hom 1 at hh
+        have hh' : (A.hom.app U.1).hom (1 : Γ(X, U.1)) = 1 := map_one _
         exact (overRingMap_apply _ _ _).trans (hh.trans hh')
       · intro x
-        have hh := congrArg (fun k => (k.val.app (op U.val)).hom x) hsep
-        change (multiplyBySection (overSelfProduct A).hom η).val.app (op U.val)
-          ((pushforwardStructureSheafMap (overSelfProductFst A)).val.app (op U.val) x -
-            (pushforwardStructureSheafMap (overSelfProductSnd A)).val.app (op U.val) x) = 0 at hh
+        have hh := congrArg (fun k => (k.val.app (op U.1)).hom x) hsep
+        change (multiplyBySection (overSelfProduct A).hom η).val.app (op U.1)
+          ((pushforwardStructureSheafMap (overSelfProductFst A)).val.app (op U.1) x -
+            (pushforwardStructureSheafMap (overSelfProductSnd A)).val.app (op U.1) x) = 0 at hh
         exact (congrArg₂ (fun (a b : Γ((overSelfProduct A).left,
-            (overSelfProduct A).hom ⁻¹ᵁ U.val)) =>
-          (a - b) * (show Γ((overSelfProduct A).left, (overSelfProduct A).hom ⁻¹ᵁ U.val) from
-            η.val.app (op U.val) (1 : Γ(X, U.val))))
+            (overSelfProduct A).hom ⁻¹ᵁ U.1)) =>
+          (a - b) * (show Γ((overSelfProduct A).left, (overSelfProduct A).hom ⁻¹ᵁ U.1) from
+            η.val.app (op U.1) (1 : Γ(X, U.1))))
           (overRingMap_apply _ _ x) (overRingMap_apply _ _ x)).trans hh
   have : FormallyUnramified A.hom := by
     constructor
@@ -2839,6 +2798,7 @@ private lemma etale_of_finiteLocallyFree_lift_tower
         (idealPowerInclusion I) (idealPowerInclusion_isThickening I) A n := by
       simp only [T, idealPowerTowerOver, finiteEtaleTowerOver,
         Functor.ofSequence_map_homOfLE_succ, Over.homMk_left]
+      rfl
     rw [hl]
     exact ht
   let P := overSelfProduct V
@@ -2868,8 +2828,9 @@ private lemma etale_of_finiteLocallyFree_lift_tower
     exact ⟨e, he.trans (Category.id_comp _)⟩
   choose eE heE using heE
   choose eF heF using heF
-  have ht n : q (n + 1) ≫ pushforwardStructureSheafMap
-      (overSelfProductMap (T.map (homOfLE (Nat.le_succ n)))) = q n := by
+  let t n := pushforwardStructureSheafMap
+    (overSelfProductMap (T.map (homOfLE (Nat.le_succ n))))
+  have ht n : q (n + 1) ≫ t n = q n := by
     have hcomp : overSelfProductMap ((idealPowerTowerOver I A).map (homOfLE (Nat.le_succ n)) ≫
           g (n + 1)) =
         overSelfProductMap ((idealPowerTowerOver I A).map (homOfLE (Nat.le_succ n))) ≫
@@ -2880,7 +2841,7 @@ private lemma etale_of_finiteLocallyFree_lift_tower
       exact (pullback.map_comp ..).symm
     rw [← pushforwardStructureSheafMap_comp, ← hcomp, hgnat]
   have hQ n : Stacks.Algebraization.idealPowerMultiple I (n + 1) (Q n) = ⊥ := by
-    change Stacks.Algebraization.idealPowerMultiple I (n + 1)
+    show Stacks.Algebraization.idealPowerMultiple I (n + 1)
       (Stacks.Morphisms.pushforwardStructureSheaf
         (pullback.fst (T.obj n).hom (T.obj n).hom ≫ ((C n).hom ≫ (I ^ (n + 1)).subschemeι))) = ⊥
     have hk := (pullback.fst (T.obj n).hom (T.obj n).hom ≫ (C n).hom).le_ker_comp
@@ -2894,12 +2855,10 @@ private lemma etale_of_finiteLocallyFree_lift_tower
       (Category.assoc _ _ _).symm
     rw [e2]
     exact hb
-  -- The transition maps are written out, not named by a `let`: matching a `let`-bound name with
-  -- the map of `overSeparabilityMap_naturality` makes the elaborator unfold the whole tower.
-  obtain ⟨η, hη⟩ := exists_map_of_quotientMaps X I (finiteLocallyFreeUnit X) F Q eF
-    (fun n => pushforwardStructureSheafMap (overSelfProductMap (T.map (homOfLE (Nat.le_succ n)))))
+  obtain ⟨η, hη⟩ := exists_map_of_quotientMaps X I (finiteLocallyFreeUnit X) F Q eF t
     (fun n => by rw [heF, heF]; exact ht n) hQ
-    (fun n => overSeparabilityMap (T.obj n)) (fun n => overSeparabilityMap_naturality _)
+    (fun n => overSeparabilityMap (T.obj n))
+    (fun n => overSeparabilityMap_naturality (T.map (homOfLE (Nat.le_succ n))))
   have hηq n : η ≫ q n = overSeparabilityMap (T.obj n) := by
     rw [← heF]
     exact hη n

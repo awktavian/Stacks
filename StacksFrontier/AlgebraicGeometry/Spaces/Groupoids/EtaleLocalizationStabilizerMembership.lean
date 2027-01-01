@@ -182,7 +182,7 @@ theorem exists_lift_of_immersion_of_isReduced {X Y Z : Scheme.{u}} (i : X ⟶ Y)
     rintro _ ⟨z, rfl⟩
     obtain ⟨x, hx⟩ := hrange ⟨z, rfl⟩
     refine ⟨x, i.coborderRange.ι.isEmbedding.injective ?_⟩
-    change (i.liftCoborder ≫ i.coborderRange.ι) x = (g ≫ i.coborderRange.ι) z
+    show (i.liftCoborder ≫ i.coborderRange.ι) x = (g ≫ i.coborderRange.ι) z
     rw [Scheme.Hom.liftCoborder_ι, hg]
     exact hx
   have hsurj : Surjective (pullback.snd i.liftCoborder g) := by
@@ -204,19 +204,6 @@ end AlgebraicGeometry
 namespace AlgebraicGeometry.Space
 
 open GroupoidInAlgebraicSpaces
-
-/-- Pullbacks of presheaves on the big fppf site over `S`, given directly: instance search for
-them times out under Lean v4.35.0. -/
-local instance (priority := high) hasPullbacks_presheaf_etaleLocalizationStabilizerMembership
-    {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S} :
-    HasPullbacks ((BigFppfOver C S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-local instance (priority := high) hasPullback_presheaf_etaleLocalizationStabilizerMembership
-    {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S}
-    {X Y Z : (BigFppfOver C S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  hasPullbacks_presheaf_etaleLocalizationStabilizerMembership.has_limit _
 
 variable {S : Scheme.{u}} (G : Stacks.Groupoids.GroupoidScheme S)
   (C : BigFppfSite.{u}) (hS : C.Contains S) (hU : C.Contains G.objects.left)
@@ -261,7 +248,7 @@ private theorem mem_range_fibreOpenImmersion_iff
   · rintro ⟨x, rfl⟩
     have h1 : (etaleLocalFibreIso G C hS hU hR u hK).hom
         ((fibreOpenImmersion G C hS hU hR u hK W) x) = W.ι x := by
-      change ((W.ι ≫ (etaleLocalFibreIso G C hS hU hR u hK).inv) ≫
+      show ((W.ι ≫ (etaleLocalFibreIso G C hS hU hR u hK).inv) ≫
         (etaleLocalFibreIso G C hS hU hR u hK).hom) x = W.ι x
       rw [Category.assoc, Iso.inv_hom_id, Category.comp_id]
     rw [h1]
@@ -269,7 +256,7 @@ private theorem mem_range_fibreOpenImmersion_iff
     rwa [Scheme.Opens.range_ι] at hx
   · intro hy
     refine ⟨⟨(etaleLocalFibreIso G C hS hU hR u hK).hom y, hy⟩, ?_⟩
-    change (etaleLocalFibreIso G C hS hU hR u hK).inv
+    show (etaleLocalFibreIso G C hS hU hR u hK).inv
       ((etaleLocalFibreIso G C hS hU hR u hK).hom y) = y
     rw [← Scheme.Hom.comp_apply, Iso.hom_inv_id]
     rfl
@@ -316,7 +303,7 @@ theorem exists_lift_fibreOpenPair_iff (V' : BigFppfOver C S hS)
           yoneda.map (pullback.lift base arr hc₀) := by
     intro l
     rw [← hk₀]
-    exact ⟨fun h => (Iso.cancel_iso_hom_right _ _ (fibreYonedaIso G C hS hU hR u hK)).1
+    exact ⟨fun h => (cancel_mono (fibreYonedaIso G C hS hU hR u hK).hom).1
         ((Category.assoc l (yoneda.map (fibreOpenSiteMap G C hS hU hR u hK W))
           (fibreYonedaIso G C hS hU hR u hK).hom).trans h),
       fun h => (Category.assoc l (yoneda.map (fibreOpenSiteMap G C hS hU hR u hK W))
@@ -704,7 +691,7 @@ theorem mem_finitePartWithSection_stabilizer :
     F.unit_source).mem_iff]
   refine containsSection_restrict (G.realization C hS hU hR hP).source F.unit F.unit_source
     ((finiteOpenSubspaceEquiv C S hS (G.realization C hS hU hR hP).source
-      (schemeSpace (schemeSiteObject C hS (X := residueOver G u) hK))).val.symm
+      (schemeSpace (schemeSiteObject C hS (X := residueOver G u) hK))).1.symm
       (fibreFiniteOpenSubspace G C hS hU hR u hK hP W hWfin))
     ?_ (schemeSiteObject C hS (X := residueOver G u) hK)
     (𝟙 (schemeSiteObject C hS (X := residueOver G u) hK))

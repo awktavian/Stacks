@@ -66,13 +66,13 @@ open subscheme is the ideal of the given ideal sheaf there, read through the iso
 sections of the open immersion. -/
 public theorem exists_span_range_comap_ideal_top {X : Scheme.{u}} (I : X.IdealSheafData)
     (U : X.affineOpens) {r : ℕ}
-    (h : ∃ g : Fin r → Γ(X, U.val), I.ideal U = Ideal.span (Set.range g)) :
-    letI : IsAffine (U.val : Scheme.{u}) := U.property
-    ∃ g : Fin r → Γ((U.val : Scheme.{u}), ⊤),
-      (I.comap U.val.ι).ideal ⟨⊤, isAffineOpen_top _⟩ = Ideal.span (Set.range g) := by
-  let : IsAffine (U.val : Scheme.{u}) := U.property
-  have hA : Γ((U.val : Scheme.{u}), ⊤) = Γ(X, U.val) := by
-    change Γ(X, (Scheme.Hom.opensFunctor U.val.ι).obj ⊤) = Γ(X, U.val)
+    (h : ∃ g : Fin r → Γ(X, U.1), I.ideal U = Ideal.span (Set.range g)) :
+    letI : IsAffine (U.1 : Scheme.{u}) := U.2
+    ∃ g : Fin r → Γ((U.1 : Scheme.{u}), ⊤),
+      (I.comap U.1.ι).ideal ⟨⊤, isAffineOpen_top _⟩ = Ideal.span (Set.range g) := by
+  let : IsAffine (U.1 : Scheme.{u}) := U.2
+  have hA : Γ((U.1 : Scheme.{u}), ⊤) = Γ(X, U.1) := by
+    show Γ(X, (Scheme.Hom.opensFunctor U.1.ι).obj ⊤) = Γ(X, U.1)
     rw [Scheme.Opens.ι_image_top]
   exact Stacks.Divisors.spanRange_heq hA.symm (Stacks.Divisors.ideal_comap_top_heq I U).symm h
 
@@ -195,7 +195,7 @@ public theorem isLocalGeneratorAlmostBlowUpSheaf_of_isAffineGenerator (r : ℕ)
   set wS := (BigHOver.toScheme B S hS).map w
   choose Uo hUoMem hUoGen using hlg.comap wS
   let U0 : ((BigHOver.toScheme B S hS).obj W).OpenCover.{u} :=
-    Scheme.openCoverOfIsOpenCover _ (fun y ↦ (Uo y).val)
+    Scheme.openCoverOfIsOpenCover _ (fun y ↦ (Uo y).1)
       (TopologicalSpace.IsOpenCover.mk (TopologicalSpace.Opens.ext
         (Set.eq_univ_of_forall fun y ↦ by
           rw [TopologicalSpace.Opens.coe_iSup]
@@ -207,11 +207,11 @@ public theorem isLocalGeneratorAlmostBlowUpSheaf_of_isAffineGenerator (r : ℕ)
       using U.mem₀), fun i => ?_⟩
   set x : (BigHOver.toScheme B S hS).obj W := Equiv.ulift.{u + 1, u} i
   have : IsAffine ((BigHOver.toScheme B S hS).obj ((preZeroHypercoverOfOpenCover U).X i)) := by
-    change IsAffine ((Uo x).val : Scheme.{u})
-    exact (Uo x).property
+    show IsAffine ((Uo x).1 : Scheme.{u})
+    exact (Uo x).2
   set h : (preZeroHypercoverOfOpenCover U).X i ⟶ X :=
     (preZeroHypercoverOfOpenCover U).f i ≫ w with hh
-  have hmapeq : (BigHOver.toScheme B S hS).map h = (Uo x).val.ι ≫ wS := by
+  have hmapeq : (BigHOver.toScheme B S hS).map h = (Uo x).1.ι ≫ wS := by
     rw [hh, Functor.map_comp]
     rfl
   refine ⟨pullback h b, pullback h z, pullback h (d ≫ b), pullback.fst h b, pullback.fst h z,
@@ -228,9 +228,9 @@ public theorem isLocalGeneratorAlmostBlowUpSheaf_of_isAffineGenerator (r : ℕ)
     (nonempty_over_iso_comap_pullback_fst B S hS z h I hZ)
     ((isPullback_restrictExc B S hS hwsite hsqsite h).map (BigHOver.toScheme B S hS)) ?_
   have hcomapeq :
-      I.comap ((BigHOver.toScheme B S hS).map h) = (I.comap wS).comap (Uo x).val.ι := by
+      I.comap ((BigHOver.toScheme B S hS).map h) = (I.comap wS).comap (Uo x).1.ι := by
     rw [hmapeq]
-    exact Scheme.IdealSheafData.comap_comp I (Uo x).val.ι wS
+    exact Scheme.IdealSheafData.comap_comp I (Uo x).1.ι wS
   rw [hcomapeq]
   exact exists_span_range_comap_ideal_top (I.comap wS) (Uo x) (hUoGen x)
 

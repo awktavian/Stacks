@@ -101,7 +101,7 @@ theorem congr (h : IsRepresentableNear P s V)
     (hPQ : ∀ T : Over S, (∀ t, T.hom t ∈ V) → (P T ↔ Q T)) : IsRepresentableNear Q s V := by
   obtain ⟨U, hUV, hs, Z, i, hi, hfp, hcrit⟩ := h
   exact ⟨U, hUV, hs, Z, i, hi, hfp,
-    fun T ↦ (hPQ _ fun t ↦ hUV (T.hom t).property).symm.trans (hcrit T)⟩
+    fun T ↦ (hPQ _ fun t ↦ hUV (T.hom t).2).symm.trans (hcrit T)⟩
 
 /-- Representability near a point inside an open gives it inside every larger open. -/
 theorem mono_open (h : IsRepresentableNear P s V) {V' : S.Opens} (hV : V ≤ V') :
@@ -118,7 +118,7 @@ theorem isRepresentableNear_of_forall {S : Scheme.{u}} {P : Over S → Prop} {s 
     IsRepresentableNear P s V := by
   refine ⟨V, le_rfl, hs, V.toScheme, 𝟙 _, inferInstance,
     FinitePresentation.mk inferInstance inferInstance inferInstance,
-    fun T ↦ ⟨fun _ ↦ ⟨T.hom, Category.comp_id _⟩, fun _ ↦ hP _ fun t ↦ (T.hom t).property⟩⟩
+    fun T ↦ ⟨fun _ ↦ ⟨T.hom, Category.comp_id _⟩, fun _ ↦ hP _ fun t ↦ (T.hom t).2⟩⟩
 
 /-- A condition represented over the whole base by a monomorphism of finite presentation is
 represented near any point inside any open, by the restriction of that monomorphism. -/
@@ -135,7 +135,7 @@ theorem isRepresentableNear_of_global {S : Scheme.{u}} {P : Over S → Prop} {s 
     exact ⟨pullback.lift g T.hom hg, pullback.lift_snd _ _ _⟩
   · rintro ⟨g, hg⟩
     refine ⟨g ≫ pullback.fst i V.ι, ?_⟩
-    change _ = T.hom ≫ V.ι
+    show _ = T.hom ≫ V.ι
     rw [Category.assoc, pullback.condition, ← Category.assoc, hg]
 
 /-- The base change of the zero module is flat in all dimensions: every stalk of the pullback of
@@ -220,7 +220,7 @@ theorem exists_mono_of_eq (stage : DevissageStage f F s) (n : ℕ)
         (GeometricallyIrreducible.iff_geometricallyIrreducible_fiber stage.oneStep.g).mp
           stage.oneStep.geometrically_irreducible
       F := (Scheme.Modules.pushforward stage.oneStep.π).obj stage.oneStep.G
-      isFiniteType := SheafOfModules.instIsFiniteTypeOfIsFinitePresentation.{u, u, u} _ }
+      isFiniteType := SheafOfModules.instIsFiniteTypeOfIsFinitePresentation _ }
   have : IsAffine E.S := stage.oneStep.affine_S
   have : QuasiCompact E.f := inferInstanceAs (QuasiCompact stage.oneStep.g)
   have : QuasiSeparated E.f := inferInstanceAs (QuasiSeparated stage.oneStep.g)

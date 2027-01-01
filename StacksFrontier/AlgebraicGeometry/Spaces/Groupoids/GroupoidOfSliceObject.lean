@@ -1,7 +1,6 @@
 module
 
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.ChangeBigSiteGroupoid
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Groupoids in algebraic spaces from groupoid objects of a slice

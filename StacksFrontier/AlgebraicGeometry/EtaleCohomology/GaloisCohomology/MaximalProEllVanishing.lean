@@ -80,20 +80,15 @@ private lemma hasExt_continuousGModule (G : Type u) [Group G] [TopologicalSpace 
 the cohomology of the subgroup.** For a closed subgroup `H` of `Gal(Kˢᵉᵖ/K)` with fixed field `L`,
 `Hⁿ_ét(Spec L, ℤ/ℓℤ)` vanishes if and only if `Hⁿ(H, ℤ/ℓℤ)` does. -/
 theorem subsingleton_sheafH_constant_fixedField_iff (hH : IsClosed (H : Set Gal(Ksep/K)))
-    (n : ℕ)
-    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (Spec (.of (fixedField H)));
-      HasExt (Sheaf (Spec (.of (fixedField H))).smallEtaleTopology
-        AddCommGrpCat.{max (u + 1) v})]
+    (n : ℕ) [HasExt (Sheaf (Spec (.of (fixedField H))).smallEtaleTopology
+      AddCommGrpCat.{max (u + 1) v})]
     [HasExt.{max (u + 1) v} (ContinuousGModule.{u, max (u + 1) v} H)] :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (Spec (.of (fixedField H)))
     Subsingleton (Sheaf.H ((constantSheaf (Spec (.of (fixedField H))).smallEtaleTopology
         AddCommGrpCat.{max (u + 1) v}).obj (AddCommGrpCat.of (ULift.{max (u + 1) v} (ZMod ℓ))))
           n) ↔
       Subsingleton (Abelian.Ext
         (Stacks.GroupCohomology.trivialGModule.{u, max (u + 1) v} H (ULift.{max (u + 1) v} ℤ))
-        (Stacks.GroupCohomology.trivialGModule H (ULift.{max (u + 1) v} (ZMod ℓ))) n) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (Spec (.of (fixedField H)))
-  by
+        (Stacks.GroupCohomology.trivialGModule H (ULift.{max (u + 1) v} (ZMod ℓ))) n) := by
   let L := fixedField H
   let HC : ClosedSubgroup Gal(Ksep/K) := ⟨H, hH⟩
   have : IsSepClosure L Ksep :=
@@ -111,28 +106,21 @@ vanishes for every abelian sheaf `𝓕` on the small étale site of `Spec K` kil
 `Hⁿ_ét(Spec L, ℤ/ℓℤ)` vanishes: by Shapiro's lemma it is `Hⁿ(Spec K, 𝓕)` for the sheaf `𝓕`
 corresponding to the module coinduced from `ℤ/ℓℤ`. -/
 theorem subsingleton_sheafH_constant_fixedField_of_forall (hH : IsClosed (H : Set Gal(Ksep/K)))
-    (n : ℕ) [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (Spec (.of K));
-      HasExt (Sheaf (Spec (.of K)).smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
-    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (Spec (.of (fixedField H)));
-      HasExt (Sheaf (Spec (.of (fixedField H))).smallEtaleTopology
-        AddCommGrpCat.{max (u + 1) v})]
-    (hK : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (Spec (.of K))
-      ∀ 𝓕 : Sheaf (Spec (.of K)).smallEtaleTopology AddCommGrpCat.{max (u + 1) v},
+    (n : ℕ) [HasExt (Sheaf (Spec (.of K)).smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+    [HasExt (Sheaf (Spec (.of (fixedField H))).smallEtaleTopology
+      AddCommGrpCat.{max (u + 1) v})]
+    (hK : ∀ 𝓕 : Sheaf (Spec (.of K)).smallEtaleTopology AddCommGrpCat.{max (u + 1) v},
       ℓ • 𝟙 𝓕 = 0 → Subsingleton (Sheaf.H 𝓕 n)) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (Spec (.of (fixedField H)))
     Subsingleton (Sheaf.H ((constantSheaf (Spec (.of (fixedField H))).smallEtaleTopology
       AddCommGrpCat.{max (u + 1) v}).obj (AddCommGrpCat.of (ULift.{max (u + 1) v} (ZMod ℓ))))
-        n) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (Spec (.of K))
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (Spec (.of (fixedField H)))
-  by
+        n) := by
   have := hasExt_continuousGModule.{v} Gal(Ksep/K)
   have := hasExt_continuousGModule.{v} H
   rw [subsingleton_sheafH_constant_fixedField_iff.{v} K Ksep hH]
   let M := (Stacks.GroupCohomology.coinduction.{u, max (u + 1) v} H).obj
     (Stacks.GroupCohomology.trivialGModule H (ULift.{max (u + 1) v} (ZMod ℓ)))
   have hM : ∀ x : M.obj.obj.V, ℓ • x = 0 := fun x ↦ Subtype.ext (funext fun g ↦
-    ULift.ext (show ℓ • ((x : Stacks.GroupCohomology.coinductionCarrier H _).val g).down = 0
+    ULift.ext _ _ (show ℓ • ((x : Stacks.GroupCohomology.coinductionCarrier H _).1 g).down = 0
       by simp))
   have h := hK _ (nsmul_id_fieldEtaleSheafEquiv_inverse_eq_zero.{v} K Ksep M hM)
   rw [subsingleton_sheafH_iff.{v} K Ksep] at h
@@ -150,21 +138,14 @@ site of `Spec K` if and only if `Hⁿ_ét(Spec L, ℤ/ℓℤ)` vanishes. -/
 @[stacks 0DV8]
 theorem subsingleton_sheafH_iff_of_isMaximalProPSubgroup (hℓ : ℓ.Prime) (n : ℕ)
     (hH : IsMaximalProPSubgroup ℓ H)
-    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (Spec (.of K));
-      HasExt (Sheaf (Spec (.of K)).smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
-    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (Spec (.of (fixedField H)));
-      HasExt (Sheaf (Spec (.of (fixedField H))).smallEtaleTopology
-        AddCommGrpCat.{max (u + 1) v})] :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (Spec (.of K))
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (Spec (.of (fixedField H)))
+    [HasExt (Sheaf (Spec (.of K)).smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+    [HasExt (Sheaf (Spec (.of (fixedField H))).smallEtaleTopology
+      AddCommGrpCat.{max (u + 1) v})] :
     (∀ 𝓕 : Sheaf (Spec (.of K)).smallEtaleTopology AddCommGrpCat.{max (u + 1) v},
       Stacks.Torsion.IsPrimePowerTorsion _ ℓ 𝓕 → Subsingleton (Sheaf.H 𝓕 n)) ↔
       Subsingleton (Sheaf.H ((constantSheaf (Spec (.of (fixedField H))).smallEtaleTopology
         AddCommGrpCat.{max (u + 1) v}).obj (AddCommGrpCat.of (ULift.{max (u + 1) v} (ZMod ℓ))))
-          n) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (Spec (.of K))
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (Spec (.of (fixedField H)))
-  by
+          n) := by
   have : Fact ℓ.Prime := ⟨hℓ⟩
   have := hasExt_continuousGModule.{v} Gal(Ksep/K)
   have := hasExt_continuousGModule.{v} H
@@ -188,13 +169,9 @@ equivalent:
 @[stacks 0DV9 "both readings of `ℓ`-torsion: `ℓ`-power torsion (1) and killed by `ℓ` (2)"]
 theorem tfae_subsingleton_sheafH_of_isMaximalProPSubgroup (hℓ : ℓ.Prime) (n : ℕ)
     (hH : IsMaximalProPSubgroup ℓ H)
-    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (Spec (.of K));
-      HasExt (Sheaf (Spec (.of K)).smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
-    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (Spec (.of (fixedField H)));
-      HasExt (Sheaf (Spec (.of (fixedField H))).smallEtaleTopology
-        AddCommGrpCat.{max (u + 1) v})] :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (Spec (.of K))
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (Spec (.of (fixedField H)))
+    [HasExt (Sheaf (Spec (.of K)).smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+    [HasExt (Sheaf (Spec (.of (fixedField H))).smallEtaleTopology
+      AddCommGrpCat.{max (u + 1) v})] :
     List.TFAE [
       ∀ q, n ≤ q → ∀ 𝓕 : Sheaf (Spec (.of K)).smallEtaleTopology AddCommGrpCat.{max (u + 1) v},
         Stacks.Torsion.IsPrimePowerTorsion _ ℓ 𝓕 → Subsingleton (Sheaf.H 𝓕 q),
@@ -202,10 +179,7 @@ theorem tfae_subsingleton_sheafH_of_isMaximalProPSubgroup (hℓ : ℓ.Prime) (n 
         ℓ • 𝟙 𝓕 = 0 → Subsingleton (Sheaf.H 𝓕 q),
       Subsingleton (Sheaf.H ((constantSheaf (Spec (.of (fixedField H))).smallEtaleTopology
         AddCommGrpCat.{max (u + 1) v}).obj (AddCommGrpCat.of (ULift.{max (u + 1) v} (ZMod ℓ))))
-          n)] :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (Spec (.of K))
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (Spec (.of (fixedField H)))
-  by
+          n)] := by
   have : Fact ℓ.Prime := ⟨hℓ⟩
   have := hasExt_continuousGModule.{v} Gal(Ksep/K)
   have := hasExt_continuousGModule.{v} (⊥ : Subgroup Gal(Ksep/K))
@@ -227,20 +201,14 @@ theorem tfae_subsingleton_sheafH_of_isMaximalProPSubgroup (hℓ : ℓ.Prime) (n 
 only if `Hⁿ_ét(Spec L, ℤ/ℓℤ)` vanishes. -/
 theorem forall_le_subsingleton_sheafH_iff_of_isMaximalProPSubgroup (hℓ : ℓ.Prime) (n : ℕ)
     (hH : IsMaximalProPSubgroup ℓ H)
-    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (Spec (.of K));
-      HasExt (Sheaf (Spec (.of K)).smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
-    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (Spec (.of (fixedField H)));
-      HasExt (Sheaf (Spec (.of (fixedField H))).smallEtaleTopology
-        AddCommGrpCat.{max (u + 1) v})] :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (Spec (.of K))
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (Spec (.of (fixedField H)))
+    [HasExt (Sheaf (Spec (.of K)).smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+    [HasExt (Sheaf (Spec (.of (fixedField H))).smallEtaleTopology
+      AddCommGrpCat.{max (u + 1) v})] :
     (∀ q, n ≤ q → ∀ 𝓕 : Sheaf (Spec (.of K)).smallEtaleTopology AddCommGrpCat.{max (u + 1) v},
       Stacks.Torsion.IsPrimePowerTorsion _ ℓ 𝓕 → Subsingleton (Sheaf.H 𝓕 q)) ↔
       Subsingleton (Sheaf.H ((constantSheaf (Spec (.of (fixedField H))).smallEtaleTopology
         AddCommGrpCat.{max (u + 1) v}).obj (AddCommGrpCat.of (ULift.{max (u + 1) v} (ZMod ℓ))))
           n) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (Spec (.of K))
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (Spec (.of (fixedField H)))
   (tfae_subsingleton_sheafH_of_isMaximalProPSubgroup.{v} K Ksep hℓ n hH).out 1 3
 
 end AlgebraicGeometry

@@ -108,13 +108,13 @@ private theorem mul_cartierQuotient_eq {X : Scheme.{u}} [IsLocallyNoetherian X]
 /-- Two ideal sheaves with the same inverse image on an open have the same sections on every
 affine open contained in it. -/
 private theorem ideal_eq_of_comap_eq {X : Scheme.{u}} (I J : X.IdealSheafData) {U : X.Opens}
-    (h : I.comap U.ι = J.comap U.ι) (V : X.affineOpens) (hVU : V.val ≤ U) :
+    (h : I.comap U.ι = J.comap U.ι) (V : X.affineOpens) (hVU : V.1 ≤ U) :
     I.ideal V = J.ideal V := by
-  have hV : I.comap V.val.ι = J.comap V.val.ι := by
+  have hV : I.comap V.1.ι = J.comap V.1.ι := by
     have := congrArg (fun K => K.comap (X.homOfLE hVU)) h
     simpa only [← Scheme.IdealSheafData.comap_comp, Scheme.homOfLE_ι] using this
   have hv := congrArg
-    (fun K : V.val.toScheme.IdealSheafData => K.ideal ⟨⊤, isAffineOpen_top _⟩) hV
+    (fun K : V.1.toScheme.IdealSheafData => K.ideal ⟨⊤, isAffineOpen_top _⟩) hV
   exact eq_of_heq ((Stacks.Divisors.ideal_comap_top_heq I V).symm.trans
     ((heq_of_eq hv).trans (Stacks.Divisors.ideal_comap_top_heq J V)))
 
@@ -131,7 +131,7 @@ private theorem support_cartierQuotient_subset {X : Scheme.{u}} [IsLocallyNoethe
   have heq := ideal_eq_of_comap_eq Z E h ⟨V, hV⟩ hVU
   have htop : (cartierQuotient Z E).ideal ⟨V, hV⟩ = ⊤ := by
     refine (Ideal.eq_top_iff_one _).mpr ?_
-    change (1 : Γ(X, V)) ∈
+    show (1 : Γ(X, V)) ∈
       (Z.ideal ⟨V, hV⟩).colon ((E.ideal ⟨V, hV⟩ : Ideal Γ(X, V)) : Set Γ(X, V))
     rw [heq, Submodule.mem_colon]
     intro a ha
@@ -251,12 +251,12 @@ public theorem exists_pointBlowupChain_comap_isEffectiveCartierDivisor
   obtain ⟨D, Z', hD, hZ', hcover⟩ :=
     AlgebraicGeometry.exists_integral_effectiveCartierDivisors_cover X Z hZ (Or.inr hX)
   have hcover' : (Z.support : Set X) ⊆
-      (Z' : Set X) ∪ ⋃ I : D, ((I.val : X.IdealSheafData).support : Set X) := by
+      (Z' : Set X) ∪ ⋃ I : D, ((I.1 : X.IdealSheafData).support : Set X) := by
     simpa only [Set.iUnion_subtype] using hcover
   obtain ⟨a, hE, hZE, U, hU, hcodim⟩ :=
     AlgebraicGeometry.exists_effectiveCartierDivisor_agree_off_codimension_two X Z
-      (fun I : D => (I.val : X.IdealSheafData)) Z' (fun I => hD I.val I.property) hZ' hcover'
-  set E : X.IdealSheafData := a.prod fun I n => (I.val : X.IdealSheafData) ^ n with hEdef
+      (fun I : D => (I.1 : X.IdealSheafData)) Z' (fun I => hD I.1 I.2) hZ' hcover'
+  set E : X.IdealSheafData := a.prod fun I n => (I.1 : X.IdealSheafData) ^ n with hEdef
   have hfactor : E * cartierQuotient Z E = Z := mul_cartierQuotient_eq hE hZE
   have hpoints : ∀ x ∈ (Z.support : Set X) \ (U : Set X), IsClosed ({x} : Set X) :=
     fun x hx => isClosed_singleton_of_codimension_two hdim x (hcodim x hx.1 hx.2)

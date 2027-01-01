@@ -59,7 +59,7 @@ namespace CategoryTheory.SimplicialSiteSituation
 attribute [local implicit_reducible] SimplicialSite.totalPseudofunctor
   Functor.toPseudofunctor' pseudofunctorOfIsLocallyDiscrete totalCategory Quiver.Hom.toLoc
   CoGrothendieck.category CoGrothendieck.categoryStruct CoGrothendieck.ι Cat.str
-  Grothendieck.ι Grothendieck.instCategory componentFunctor component
+  Grothendieck.ι Grothendieck.instCategory uliftFunctor componentFunctor component
   simplexIndices totalSimplexDegree PresheafOfModules.presheaf
 
 section General
@@ -101,7 +101,7 @@ theorem moduleSheafFunctor_map_moduleBarSummand_comp_restrictTransition {n m : S
     refine moduleBarPresheaf_map_single_barLabel_id M φ
       ((continuousInclusionTransition C φ).app V.unop) ?_ x
     apply ULift.ext
-    change (𝟙 n ≫ 𝟙 n) ≫ φ = φ ≫ 𝟙 m
+    show (𝟙 n ≫ 𝟙 n) ≫ φ = φ ≫ 𝟙 m
     simp
   | inr C =>
     apply Sheaf.hom_ext
@@ -127,7 +127,7 @@ theorem moduleSheafFunctor_map_moduleBarSummand_comp_restrictTransition {n m : S
           (barLabel (S := ⟨Sum.inr C⟩) (𝟙 n) ((C.underlying.map φ.op).toFunctor.obj U)) =
             barLabel (S := ⟨Sum.inr C⟩) φ U := by
       apply ULift.ext
-      change (𝟙 n ≫ 𝟙 n) ≫ φ = φ ≫ 𝟙 m
+      show (𝟙 n ≫ 𝟙 n) ≫ φ = φ ≫ 𝟙 m
       simp
     refine Eq.trans ?_ (Eq.trans (moduleBarPresheaf_map_single_barLabel_id M φ
       ((Grothendieck.ιNatTrans (F := C.underlying) φ.op).app U) hg x) ?_)
@@ -221,7 +221,7 @@ def isColimitModuleSumFormulaLegCofan (n m : SimplexCategory)
   have h₁ : IsColimit (Cofan.mk (S.componentModuleLowerShriek (S.totalRingSheaf P) n ⋙
       S.componentModuleRestriction (S.totalRingSheaf P) m) fun φ => Sigma.ι F φ ≫ e.inv) :=
     (coproductIsCoproduct F).ofIsoColimit (Cofan.ext e.symm fun φ => rfl)
-  have h₂ := (Cofan.isColimitMapCoconeEquiv ((evaluation _ _).obj X) F _).toFun
+  have h₂ := (Cofan.isColimitMapCoconeEquiv ((evaluation _ _).obj X) F _).1
     (isColimitOfPreserves ((evaluation _ _).obj X) h₁)
   refine h₂.ofIsoColimit (Cofan.ext (Iso.refl _) fun φ => ?_)
   change (Sigma.ι F φ ≫ e.inv).app X ≫ 𝟙 _ = (S.moduleSumFormulaLeg P φ).app X

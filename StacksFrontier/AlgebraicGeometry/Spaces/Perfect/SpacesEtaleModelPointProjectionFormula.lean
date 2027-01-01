@@ -32,13 +32,6 @@ is an isomorphism for every `E` with quasi-coherent cohomology and every `K ∈ 
 * [Stacks Project, Tag 08FB](https://stacks.math.columbia.edu/tag/08FB)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.additive_spacesEtaleModelModulesEquiv_functor
-attribute [local instance] AlgebraicGeometry.Space.qcohDerivedProp_isClosedUnderIsomorphisms
-attribute [local instance] AlgebraicGeometry.Space.qcohDerivedProp_isTriangulated
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -49,8 +42,11 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] HasDerivedCategory.standard
-attribute [-instance] SheafOfModules.hasCoproducts_derivedCategory
+attribute [-instance] SheafOfModules.hasColimitsOfShape_discrete_derivedCategory
 attribute [local instance] hasCoproducts_derivedCategory_modules
 
 section Point
@@ -59,10 +55,11 @@ variable {R : Type u} [CommRing R]
 
 /-- The derived category of the modules over a ringed topos has direct sums indexed by
 `Type u`. -/
-private theorem hasCoproducts_derivedCategory_modules_ringedTopos (T : RingedSite.{u, u, u}) :
+private theorem hasCoproducts_derivedCategory_modules_ringedTopos (T : RingedTopos.{u, u, u}) :
     HasCoproducts.{u} (DerivedCategory T.Modules) := by
+  intro J
   have : IsGrothendieckAbelian.{u} T.Modules := SheafOfModules.isGrothendieckAbelianU _
-  exact Stacks.SmallDerivedCategory.hasCoproducts_derivedCategory _
+  exact Stacks.SmallDerivedCategory.hasColimitsOfShape_discrete_derivedCategory _ J
 
 /-- The derived category of the punctual ringed topos of `R` has direct sums indexed by
 `Type u`. -/
@@ -73,13 +70,42 @@ theorem hasCoproducts_derivedCategory_point :
 attribute [local instance] hasCoproducts_derivedCategory_point
 
 /-- The module equivalence of the point is additive. -/
-theorem additive_baseRingPointModulesEquiv_functor :
+instance additive_baseRingPointModulesEquiv_functor :
     (baseRingPointModulesEquiv (R := R)).functor.Additive :=
   haveI : PreservesBinaryBiproducts (baseRingPointModulesEquiv (R := R)).functor :=
     preservesBinaryBiproducts_of_preservesBinaryCoproducts _
   Functor.additive_of_preservesBinaryBiproducts _
 
-attribute [local instance] AlgebraicGeometry.Space.additive_baseRingPointModulesEquiv_functor
+/-- The inverse of the module equivalence of the point is additive. -/
+instance additive_baseRingPointModulesEquiv_inverse :
+    (baseRingPointModulesEquiv (R := R)).inverse.Additive :=
+  haveI : PreservesBinaryBiproducts (baseRingPointModulesEquiv (R := R)).inverse :=
+    preservesBinaryBiproducts_of_preservesBinaryCoproducts _
+  Functor.additive_of_preservesBinaryBiproducts _
+
+/-- The module equivalence of the point is left exact. -/
+instance preservesFiniteLimits_baseRingPointModulesEquiv_functor :
+    PreservesFiniteLimits (baseRingPointModulesEquiv (R := R)).functor :=
+  @PreservesLimitsOfSize.preservesFiniteLimits.{0, 0} _ _ _ _ _
+    (baseRingPointModulesEquiv (R := R)).symm.toAdjunction.rightAdjoint_preservesLimits
+
+/-- The module equivalence of the point is right exact. -/
+instance preservesFiniteColimits_baseRingPointModulesEquiv_functor :
+    PreservesFiniteColimits (baseRingPointModulesEquiv (R := R)).functor :=
+  @PreservesColimitsOfSize.preservesFiniteColimits.{0, 0} _ _ _ _ _
+    (baseRingPointModulesEquiv (R := R)).toAdjunction.leftAdjoint_preservesColimits
+
+/-- The inverse of the module equivalence of the point is left exact. -/
+instance preservesFiniteLimits_baseRingPointModulesEquiv_inverse :
+    PreservesFiniteLimits (baseRingPointModulesEquiv (R := R)).inverse :=
+  @PreservesLimitsOfSize.preservesFiniteLimits.{0, 0} _ _ _ _ _
+    (baseRingPointModulesEquiv (R := R)).toAdjunction.rightAdjoint_preservesLimits
+
+/-- The inverse of the module equivalence of the point is right exact. -/
+instance preservesFiniteColimits_baseRingPointModulesEquiv_inverse :
+    PreservesFiniteColimits (baseRingPointModulesEquiv (R := R)).inverse :=
+  @PreservesColimitsOfSize.preservesFiniteColimits.{0, 0} _ _ _ _ _
+    (baseRingPointModulesEquiv (R := R)).symm.toAdjunction.leftAdjoint_preservesColimits
 
 /-- The derived equivalence `D(pt, R) ≌ D(R)` of the module equivalence. -/
 def pointDerivedEquiv :
@@ -108,7 +134,8 @@ theorem pointDerived_property_of_generated
     (htri : ∀ Δ ∈ distTriang (DerivedCategory (pointRingedTopos (CommRingCat.of R)).Modules),
       (T Δ.obj₁ → T Δ.obj₂ → T Δ.obj₃) ∧ (T Δ.obj₁ → T Δ.obj₃ → T Δ.obj₂))
     (hunit : ∀ k : ℤ, T ((Stacks.DerivedTensor.RingedSite.unitObject
-      (pointRingedTopos (CommRingCat.of R)))⟦k⟧))
+      ⟨(pointRingedTopos (CommRingCat.of R)).C, (pointRingedTopos (CommRingCat.of R)).J,
+        (pointRingedTopos (CommRingCat.of R)).O⟩)⟦k⟧))
     (K : DerivedCategory (pointRingedTopos (CommRingCat.of R)).Modules) : T K := by
   let e := baseRingPointModulesEquiv (R := R)
   let Eq := pointDerivedEquiv (R := R)
@@ -138,8 +165,6 @@ theorem pointDerived_property_of_generated
 
 end Point
 
-attribute [local instance] AlgebraicGeometry.Space.additive_baseRingPointModulesEquiv_functor
-
 section ProjectionFormula
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
@@ -165,19 +190,11 @@ attribute [local instance] hasCoproducts_derivedCategory_spacesEtaleModel
 `D(𝒪_X)` has quasi-coherent cohomology and every `K ∈ D(pt, R)`, the projection formula map
 `Rf_*E ⊗^L K ⟶ Rf_*(E ⊗^L Lf^*K)` is an isomorphism. -/
 theorem isIso_projectionFormulaMap_spacesEtaleModelToBaseRing (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hXqc : IsQuasiCompactSpace B S hS X.obj) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (E : DerivedCategory (spacesEtaleModelRingedTopos B S hS X).Modules)
     (hE : qcohDerivedProp B S hS X
       ((spacesEtaleModelModulesEquiv B S hS X).functor.mapDerivedCategory.obj E))
     (K : DerivedCategory (pointRingedTopos (CommRingCat.of R)).Modules) :
-    haveI := GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-      (spacesEtaleModelRingedTopos B S hS X).J
-    haveI := GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-      (spacesEtaleModelRingedTopos B S hS X).J
-    haveI := GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-      (pointRingedTopos (CommRingCat.of R)).J
-    haveI := GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-      (pointRingedTopos (CommRingCat.of R)).J
     haveI := Stacks.Cohomology.DerivedPullbackOnRingedTopoi.hasLeftDerivedFunctor_pullbackOnHomotopy
       (spacesEtaleModelToBaseRing B S hS X φ)
       (isMorphismOfSites_spacesEtaleModelToBaseRing B S hS X φ)
@@ -200,37 +217,25 @@ theorem isIso_projectionFormulaMap_spacesEtaleModelToBaseRing (hZ : B.Contains (
     intro J L hL
     have : PreservesColimitsOfShape (Discrete J) Ef :=
       inferInstanceAs (PreservesColimitsOfShape (Discrete J) Eq.functor)
-    have : HasCoproducts.{u} (QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property) :=
-      hasCoproducts_quasicoherentDerivedCategory_ringUniverse B S hS X.obj X.property
-    have hes : EssentiallySmall.{u} (smallEtaleRingedSite B S hS X.obj X.property).C := by
-      change EssentiallySmall.{u} (SmallEtale B S hS X.obj)
+    have : HasCoproducts.{u} (QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :=
+      hasCoproducts_quasicoherentDerivedCategory_ringUniverse B S hS X.1 X.2
+    have hes : EssentiallySmall.{u} (smallEtaleRingedSite B S hS X.1 X.2).C := by
+      change EssentiallySmall.{u} (SmallEtale B S hS X.1)
       infer_instance
-    have : IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS X.obj X.property) :=
+    have : IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS X.1 X.2) :=
       SheafOfModules.isGrothendieckAbelian_of_essentiallySmall _
-    have hcl :=
-      isClosedUnderCoproducts_quasicoherentDerivedCategory.{u, u} B S hS X.obj X.property J
-        (fun M hM => isQuasicoherentOnSite_sigma_of_h03DX B S hS X.obj X.property
-          (isQuasicoherentOnSite_iff_isCartesianOnAffineCharts B S hS X.obj X.property) M hM)
+    have hcl := isClosedUnderCoproducts_quasicoherentDerivedCategory.{u, u} B S hS X.1 X.2 J
+      (fun M hM => isQuasicoherentOnSite_sigma_of_h03DX B S hS X.1 X.2
+        (isQuasicoherentOnSite_iff_isCartesianOnAffineCharts B S hS X.1 X.2) M hM)
     exact (qcohDerivedProp B S hS X).prop_of_iso (asIso (sigmaComparison Ef L))
       ((qcohDerivedProp B S hS X).prop_of_isColimit
         (coproductIsCoproduct fun j => Ef.obj (L j)) fun j => hL j.as)
-  -- The spaces-étale model and the point are ringed sites at their diagonal universe, where
-  -- Mathlib's plus construction applies: its two hypotheses are named here, as in the statement,
-  -- so that the instance arguments of the tensor products are found in one step.
-  have := GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-    (spacesEtaleModelRingedTopos B S hS X).J
-  have := GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-    (spacesEtaleModelRingedTopos B S hS X).J
-  have := GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-    (pointRingedTopos (CommRingCat.of R)).J
-  have := GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-    (pointRingedTopos (CommRingCat.of R)).J
   refine Stacks.Cohomology.ProjectionFormulaGenerated.isIso_projectionFormulaMap_of_generated f
     hmos Q hQsum ?_ (fun T hiso hshift hsum htri hunit =>
       pointDerived_property_of_generated T hiso hshift hsum htri hunit) E hE K
   intro J L hL
-  exact PreservesCoproduct.of_iso_comparison _ _
-    (i := isIso_sigmaComparison_spacesEtaleModelToBaseRing B S hS X φ _
+  exact preservesColimit_discreteFunctor_of_isIso_sigmaComparison _ _
+    (isIso_sigmaComparison_spacesEtaleModelToBaseRing B S hS X φ _
       (Stacks.Cohomology.DerivedPullbackPushforwardAdjunction.derivedPushforwardUnit f)
       hZ hXqc hXqs L hL)
 

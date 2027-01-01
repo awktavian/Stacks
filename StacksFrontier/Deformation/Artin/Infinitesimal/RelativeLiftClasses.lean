@@ -51,12 +51,12 @@ variable {C : Type*} [Category C] {X : Type*} [Category X] (p : X ⥤ C)
 
 /-- A lift of `x` along `g` lies over `g`. -/
 public theorem isHomLift_of_underPostFiber {x : X} {P U : C} (hx : p.obj x = P) {g : P ⟶ U}
-    (a : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ g))) : p.IsHomLift g a.val.hom := by
-  have hy : p.obj a.val.right = U := congrArg Under.right a.property
-  apply IsHomLift.of_fac p g a.val.hom hx hy
-  have hw := Under.w (eqToHom a.property)
+    (a : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ g))) : p.IsHomLift g a.1.hom := by
+  have hy : p.obj a.1.right = U := congrArg Under.right a.2
+  apply IsHomLift.of_fac p g a.1.hom hx hy
+  have hw := Under.w (eqToHom a.2)
   simp only [Under.eqToHom_right] at hw
-  change p.map a.val.hom ≫ eqToHom hy = eqToHom hx ≫ g at hw
+  change p.map a.1.hom ≫ eqToHom hy = eqToHom hx ≫ g at hw
   rw [hw]
   simp
 
@@ -111,8 +111,8 @@ variable {X : Type v} [Category.{w} X] {p : X ⥤ BigFppfOver B S hS} {x : X}
 
 /-- A lift `y` of `x` to `Spec A'` lies over `Spec A'`. -/
 public theorem obj_eq_of_lift (e : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ s))) :
-    p.obj e.val.right = algebraOver A' B S hS toS' hA' :=
-  congrArg Under.right e.property
+    p.obj e.1.right = algebraOver A' B S hS toS' hA' :=
+  congrArg Under.right e.2
 
 end
 
@@ -159,31 +159,31 @@ variable (e : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ s)))
 public def compareObj (D : AugmentedSiteRing A' B S hS toS' hA')
     (d : (Under.post p).Fiber (Under.mk (eqToHom (obj_eq_of_lift s e) ≫ D.arrow))) :
     (Under.post p).Fiber (Under.mk (eqToHom hx ≫ (restrict s q hs D).arrow)) :=
-  haveI : p.IsHomLift s e.val.hom := isHomLift_of_underPostFiber p hx e
-  haveI : p.IsHomLift D.arrow d.val.hom := isHomLift_of_underPostFiber p (obj_eq_of_lift s e) d
-  haveI : p.IsHomLift (restrict s q hs D).arrow (e.val.hom ≫ d.val.hom) :=
-    inferInstanceAs (p.IsHomLift (s ≫ D.arrow) (e.val.hom ≫ d.val.hom))
-  underPostFiberMk p hx (g := (restrict s q hs D).arrow) (e.val.hom ≫ d.val.hom)
+  haveI : p.IsHomLift s e.1.hom := isHomLift_of_underPostFiber p hx e
+  haveI : p.IsHomLift D.arrow d.1.hom := isHomLift_of_underPostFiber p (obj_eq_of_lift s e) d
+  haveI : p.IsHomLift (restrict s q hs D).arrow (e.1.hom ≫ d.1.hom) :=
+    inferInstanceAs (p.IsHomLift (s ≫ D.arrow) (e.1.hom ≫ d.1.hom))
+  underPostFiberMk p hx (g := (restrict s q hs D).arrow) (e.1.hom ≫ d.1.hom)
 
 /-- The morphism underlying `compareObj s q hs e D d` is the composite `e.1.hom ≫ d.1.hom`. -/
 theorem compareObj_hom (D : AugmentedSiteRing A' B S hS toS' hA')
     (d : (Under.post p).Fiber (Under.mk (eqToHom (obj_eq_of_lift s e) ≫ D.arrow))) :
-    (compareObj s q hs e D d).val.hom = e.val.hom ≫ d.val.hom := rfl
+    (compareObj s q hs e D d).1.hom = e.1.hom ≫ d.1.hom := rfl
 
 /-- Lift classes of `y` mapped to lift classes of `x`. -/
 public def compareClass (hp : p.IsFiberedInGroupoids) (D : AugmentedSiteRing A' B S hS toS' hA') :
-    classes p e.val.right (obj_eq_of_lift s e) D → classes p x hx (restrict s q hs D) :=
+    classes p e.1.right (obj_eq_of_lift s e) D → classes p x hx (restrict s q hs D) :=
   Quotient.lift (fun d => Quotient.mk _ (compareObj s q hs e D d)) (by
     rintro d d' ⟨i⟩
-    have hi : p.IsHomLift (𝟙 (Over.mk (restrict s q hs D).structureMap)) i.inv.val.right :=
-      underPost_isHomLift_right p (𝟙 _) i.inv.val i.inv.property
+    have hi : p.IsHomLift (𝟙 (Over.mk (restrict s q hs D).structureMap)) i.inv.1.right :=
+      underPost_isHomLift_right p (𝟙 _) i.inv.1 i.inv.2
     have hφ : p.IsStronglyCartesian (𝟙 (Over.mk (restrict s q hs D).structureMap))
-        i.inv.val.right :=
+        i.inv.1.right :=
       hp.isStronglyCartesian_homLift _ _
     have h := map_eq_of_lift p x hx hp (𝟙 (restrict s q hs D).under)
-      (compareObj s q hs e D d) (compareObj s q hs e D d') i.inv.val.right hφ (by
-        change (e.val.hom ≫ d'.val.hom) ≫ i.inv.val.right = e.val.hom ≫ d.val.hom
-        rw [Category.assoc, Under.w i.inv.val])
+      (compareObj s q hs e D d) (compareObj s q hs e D d') i.inv.1.right hφ (by
+        change (e.1.hom ≫ d'.1.hom) ≫ i.inv.1.right = e.1.hom ≫ d.1.hom
+        rw [Category.assoc, Under.w i.inv.1])
     rwa [map_id] at h)
 
 /-- `compareClass` sends the class of a lift `d` to the class of `compareObj s q hs e D d`. -/
@@ -194,16 +194,16 @@ theorem compareClass_mk (hp : p.IsFiberedInGroupoids) (D : AugmentedSiteRing A' 
 /-- The comparison of lift classes is compatible with pullback. -/
 public theorem compareClass_map (hp : p.IsFiberedInGroupoids)
     {D E : AugmentedSiteRing A' B S hS toS' hA'}
-    (f : Hom D E) (z : classes p e.val.right (obj_eq_of_lift s e) D) :
+    (f : Hom D E) (z : classes p e.1.right (obj_eq_of_lift s e) D) :
     map p x hx hp (Hom.restrict s q hs f) (compareClass s q hs e hp D z) =
-      compareClass s q hs e hp E (map p e.val.right (obj_eq_of_lift s e) hp f z) := by
+      compareClass s q hs e hp E (map p e.1.right (obj_eq_of_lift s e) hp f z) := by
   induction z using Quotient.ind with
   | _ d =>
-    obtain ⟨d', φ, hφ, hw, hmap⟩ := representative_map p e.val.right (obj_eq_of_lift s e) hp f d
+    obtain ⟨d', φ, hφ, hw, hmap⟩ := representative_map p e.1.right (obj_eq_of_lift s e) hp f d
     rw [hmap, compareClass_mk, compareClass_mk]
     exact map_eq_of_lift p x hx hp (Hom.restrict s q hs f) (compareObj s q hs e D d)
       (compareObj s q hs e E d') φ hφ (by
-        change (e.val.hom ≫ d'.val.hom) ≫ φ = e.val.hom ≫ d.val.hom
+        show (e.1.hom ≫ d'.1.hom) ≫ φ = e.1.hom ≫ d.1.hom
         rw [Category.assoc, hw])
 
 end AugmentedSiteRing
@@ -250,7 +250,7 @@ public theorem exists_classes_map_eq_of_isPullback (hp : p.IsFiberedInGroupoids)
   let s : algebraOver A B S hS toS hA ⟶
       algebraOver Q.ring B S hS (B.inclusion.map Q.structureMap) Q.contains := Q.arrow
   have hs : B.inclusion.map s.left = Spec.map (CommRingCat.ofHom Q.aug) := Q.arrow_eq
-  let y := e.val.right
+  let y := e.1.right
   have hy : p.obj y = algebraOver Q.ring B S hS (B.inclusion.map Q.structureMap) Q.contains :=
     obj_eq_of_lift s e
   let DT := relative T δ.right φδ hφδ
@@ -259,12 +259,12 @@ public theorem exists_classes_map_eq_of_isPullback (hp : p.IsFiberedInGroupoids)
   have : p.IsHomLift DT.arrow φ := hφ.toIsHomLift
   have : p.IsHomLift DA.arrow ψ := hψ.toIsHomLift
   have : p.IsHomLift (𝟙 (algebraOver Q.ring B S hS (B.inclusion.map Q.structureMap) Q.contains))
-      θ.hom.val.right :=
-    underPost_isHomLift_right p (𝟙 _) θ.hom.val θ.hom.property
+      θ.hom.1.right :=
+    underPost_isHomLift_right p (𝟙 _) θ.hom.1 θ.hom.2
   let zT : (Under.post p).Fiber (Under.mk (eqToHom hy ≫ DT.arrow)) :=
     underPostFiberMk p hy (g := DT.arrow) φ
   let zA : (Under.post p).Fiber (Under.mk (eqToHom hy ≫ DA.arrow)) :=
-    underPostFiberMk p hy (g := DA.arrow) (θ.hom.val.right ≫ ψ)
+    underPostFiberMk p hy (g := DA.arrow) (θ.hom.1.right ≫ ψ)
   obtain ⟨t, ht⟩ :=
     (pair_bijective p y hy hp hRS DA DT DL (Hom.relative l₂ (by rw [← h₂]; rfl))
       (Hom.relative l₁ (by rw [← h₁]; rfl)) hpb hsurj hsq).2 (Quotient.mk _ zA, Quotient.mk _ zT)
@@ -274,8 +274,8 @@ public theorem exists_classes_map_eq_of_isPullback (hp : p.IsFiberedInGroupoids)
       (hl : μ.right ≫ l.right = κ.right) (m₀ : (Under.post p).Fiber
         (Under.mk (eqToHom hx ≫ M.arrow)))
       (z : (Under.post p).Fiber (Under.mk (eqToHom hy ≫ (relative M μ.right φμ hφμ).arrow)))
-      (g : m₀.val.right ⟶ z.val.right) (hg : p.IsHomLift (𝟙 (Over.mk M.structureMap)) g)
-      (hz : m₀.val.hom ≫ g = e.val.hom ≫ z.val.hom) (t : classes p y hy DL),
+      (g : m₀.1.right ⟶ z.1.right) (hg : p.IsHomLift (𝟙 (Over.mk M.structureMap)) g)
+      (hz : m₀.1.hom ≫ g = e.1.hom ≫ z.1.hom) (t : classes p y hy DL),
       map p y hy hp (Hom.relative l hl) t = Quotient.mk _ z →
       map p x hx hp l (map p x hx hp ρL (compareClass s Q.aug hs e hp DL t)) =
         Quotient.mk _ m₀ := by
@@ -283,7 +283,7 @@ public theorem exists_classes_map_eq_of_isPullback (hp : p.IsFiberedInGroupoids)
     let ρM := relativeHom s Q.aug hs M μ.right φμ hφμ (Under.w μ)
     have hcomp : l ≫ ρL = ρM ≫ Hom.restrict s Q.aug hs (Hom.relative l hl) := by
       apply Under.UnderMorphism.ext
-      change l.right ≫ 𝟙 _ = 𝟙 _ ≫ l.right
+      show l.right ≫ 𝟙 _ = 𝟙 _ ≫ l.right
       rw [Category.comp_id, Category.id_comp]
     rw [← map_comp, hcomp, map_comp]
     refine (congrArg (map p x hx hp ρM) (compareClass_map s Q.aug hs e hp _ t)).trans ?_
@@ -293,15 +293,15 @@ public theorem exists_classes_map_eq_of_isPullback (hp : p.IsFiberedInGroupoids)
     exact map_eq_of_lift p x hx hp ρM (compareObj s Q.aug hs e _ z) m₀ g hst hz
   refine ⟨map p x hx hp ρL (compareClass s Q.aug hs e hp DL t), ?_, ?_⟩
   · exact key T δ φδ hφδ l₁ (by rw [← h₁]; rfl) e₀ zT (𝟙 _)
-      (IsHomLift.id (p := p) (by exact congrArg Under.right e₀.property))
+      (IsHomLift.id (p := p) (by exact congrArg Under.right e₀.2))
       ((Category.comp_id _).trans hwe.symm) t (congrArg Prod.snd ht)
   · exact key A₀ ι φι hφι l₂ (by rw [← h₂]; rfl) d₀ zA (𝟙 _)
-      (IsHomLift.id (p := p) (by exact congrArg Under.right d₀.property))
+      (IsHomLift.id (p := p) (by exact congrArg Under.right d₀.2))
       ((Category.comp_id _).trans
         (by
           rw [← hwd]
-          change _ = e.val.hom ≫ θ.hom.val.right ≫ ψ
-          rw [← Category.assoc, Under.w θ.hom.val])) t
+          change _ = e.1.hom ≫ θ.hom.1.right ≫ ψ
+          rw [← Category.assoc, Under.w θ.hom.1])) t
       (congrArg Prod.fst ht)
 
 end AugmentedSiteRing

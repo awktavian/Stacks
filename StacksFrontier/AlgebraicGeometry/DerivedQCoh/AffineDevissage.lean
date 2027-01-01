@@ -90,7 +90,8 @@ attribute [local instance] Stacks.Cohomology.ProjectionFormulaPerfect.hasSheafif
   Stacks.Cohomology.ProjectionFormulaPerfect.wEqualsLocallyBijectiveOpens
 attribute [local instance] Stacks.AssociatedSheaf.abelianModulesRingSheaf
 
-attribute [local implicit_reducible] structureSheafRing
+attribute [local implicit_reducible] structureSheafRing CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf TopCat.Sheaf
 
 attribute [local instance] preservesFiniteLimits_restrictFunctor
 

@@ -121,7 +121,7 @@ instance hasSheafComposeBot {T : Type u} [Category.{v} T] {A : Type*} [Category 
 
 open AlgebraicGeometry Stacks.Sheaves.RingedToposModules Stacks.Sheaves.ToposPushforward
 
-variable (X : RingedSite.{u, v, w})
+variable (X : RingedTopos.{v, u, w})
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X.J.HasSheafCompose (forget RingCat.{w})]
   (p : PointOfTopos.{w, v, u} X.J)
@@ -133,7 +133,7 @@ with the inverse image of `O`, with the structure map of the morphism the identi
 identification. -/
 structure RingedPointSituation where
   /-- The ringed topos of the point. -/
-  point : RingedSite.{uₚ, vₚ, w}
+  point : RingedTopos.{vₚ, uₚ, w}
   [pointHasSheafComposeForget₂ :
     point.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [pointHasSheafComposeForgetRing : point.J.HasSheafCompose (forget RingCat.{w})]
@@ -154,6 +154,8 @@ structure RingedPointSituation where
   pushforwardIso :
     pointEquiv.inverse ⋙ toRingedToposHom.toToposHom.pushforward ≅ p.pushforward
 
+attribute [instance] RingedPointSituation.pointHasSheafComposeForget₂
+  RingedPointSituation.pointHasSheafComposeForgetRing
 
 /-- The ringed point associated to a point of a ringed topos: the site of the point with the
 trivial topology, carrying the inverse image of the structure sheaf. -/
@@ -169,7 +171,7 @@ def ringedPointSituation : RingedPointSituation.{v, u, w, vₚ, uₚ} X p := by
         let _ : PreservesFiniteLimits p.inverseImage := p.preservesFiniteLimits
         exact comp_preservesFiniteLimits _ _ }
   letI : PreservesFiniteLimits f.inverseImage := f.preservesFiniteLimits
-  let pt : RingedSite.{uₚ, vₚ, w} :=
+  let pt : RingedTopos.{vₚ, uₚ, w} :=
     { C := PointSite.{vₚ, uₚ}
       J := ⊥
       O := ⟨inverseImageCommRingPresheaf (⊥ : GrothendieckTopology (PointSite.{vₚ, uₚ}))
@@ -374,7 +376,7 @@ end Unit
 
 namespace RingedPointSituation
 
-variable {X : RingedSite.{u, v, w}}
+variable {X : RingedTopos.{v, u, w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X.J.HasSheafCompose (forget RingCat.{w})]
   {p : PointOfTopos.{w, v, u} X.J}

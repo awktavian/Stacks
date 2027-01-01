@@ -337,7 +337,7 @@ theorem BivariantClass.commutesWithEveryClass_of_connectedComponentRestriction {
     c.CommutesWithEveryClass := by
   subst hf
   intro Z g _ q d
-  change BivariantCommute C G sY f g p q c d
+  show BivariantCommute C G sY f g p q c d
   intro T t _ k α
   set m := pullback.fst f t ≫ f
   set π := pullback.snd g m ≫ pullback.fst f t
@@ -365,7 +365,7 @@ theorem BivariantClass.commutesWithEveryClass_of_connectedComponentRestriction {
       f rfl p hgysO δ w hδ _ _ _ _ _ _
       (liftToOpens (X.connectedComponentOpens w) (U.ι ≫ π) fun x ↦ ?_) ?_
     · rw [Scheme.Hom.comp_apply]
-      exact x.property
+      exact x.2
     · rw [IsOpenImmersion.lift_fac, hπ]
   -- the right-hand side vanishes on the piece for `δ`
   have hR : chowGroupRestrict C _ (U.ι ≫ (pullback.fst g m ≫ (g ≫ sY))) U.ι rfl ((k - q) - p)
@@ -396,11 +396,11 @@ theorem BivariantClass.commutesWithEveryClass_of_connectedComponentRestriction {
         sY f rfl p hgysO δ w hδ t k α _ V.ι _
         (liftToOpens (X.connectedComponentOpens w) (V.ι ≫ pullback.fst f t) fun x ↦ ?_) ?_
       · rw [Scheme.Hom.comp_apply]
-        exact x.property
+        exact x.2
       · rw [IsOpenImmersion.lift_fac]
     rw [h0, map_zero] at hcap
     -- the piece `U` lies in the base change of `V`
-    set ψ := liftToOpens V (U.ι ≫ pullback.snd g m) fun x ↦ x.property
+    set ψ := liftToOpens V (U.ι ≫ pullback.snd g m) fun x ↦ x.2
     have hψ : ψ ≫ V.ι = U.ι ≫ pullback.snd g m := IsOpenImmersion.lift_fac _ _ _
     have hφc : (U.ι ≫ pullback.fst g m) ≫ g = ψ ≫ (V.ι ≫ m) := by
       rw [← Category.assoc, hψ, Category.assoc, Category.assoc, pullback.condition]
@@ -862,7 +862,7 @@ theorem bivariantConnectedComponentRestriction_sum_bivariantCompositeOfInvertibl
   rw [map_sum, Finset.sum_apply, completedBivariantCompositeOfInvertible,
     completedBivariantComposite_apply]
   conv_rhs => rw [← hcw]
-  rw [map_sum, AddMonoidHom.finsetSum_apply, map_sum, DFinsupp.finsetSum_apply]
+  rw [map_sum, AddMonoidHom.finset_sum_apply, map_sum, DFinsupp.finset_sum_apply]
   refine Finset.sum_congr rfl fun p _ ↦ eq_of_heq ?_
   refine (bivariantConnectedComponentRestriction_copy_heq C sX sZ (f ≫ g) _ _ _ w).trans ?_
   rw [bivariantConnectedComponentRestriction_bivariantCompositeOfInvertible, hcs, hds]
@@ -927,7 +927,7 @@ theorem relativeDimension_resConnectedComponent_pullbackSnd
   have h2 : AlgebraicGeometry.RelativeDimension (pullback.snd (ιa ≫ f) h) r :=
     relativeDimension_pullback_snd _ h r (relativeDimension_connectedComponentOpens_ι_comp f a r hr)
   set xa := liftToOpens (X.connectedComponentOpens a) (ιj ≫ pullback.fst f h) fun x ↦
-    (pullback.fst f h).connectedComponentOpens_le_preimage j x.property
+    (pullback.fst f h).connectedComponentOpens_le_preimage j x.2
   have hxa : xa ≫ ιa = ιj ≫ pullback.fst f h := IsOpenImmersion.lift_fac _ _ _
   have hc : xa ≫ (ιa ≫ f) = (ιj ≫ pullback.snd f h) ≫ h := by
     rw [← Category.assoc, hxa, Category.assoc, pullback.condition, Category.assoc]
@@ -981,7 +981,7 @@ theorem bivariantConnectedComponentRestriction_bivariantRestriction_componentFla
       (pullback.fst ((pullback.snd f h).resConnectedComponent j) s ≫
         ((pullback f h).connectedComponentOpens j).ι ≫ pullback.fst f h)
       fun x ↦ (pullback.fst f h).connectedComponentOpens_le_preimage j
-        (pullback.fst ((pullback.snd f h).resConnectedComponent j) s x).property
+        (pullback.fst ((pullback.snd f h).resConnectedComponent j) s x).2
   have hxa : xa ≫
       (X.connectedComponentOpens ((pullback.fst f h).continuous.connectedComponentsMap j)).ι =
       pullback.fst ((pullback.snd f h).resConnectedComponent j) s ≫

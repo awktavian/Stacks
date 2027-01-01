@@ -22,7 +22,7 @@ of Stacks 06BD is short exact, `i : Z ⟶ Y` being the first of the two morphism
 proves the étale localization step and the reduction of short exactness to injectivity of the
 left-hand arrow; Stacks 06CC itself is
 `AlgebraicGeometry.Space.conormalSequence_shortExact_of_isLocalCompleteIntersection` in
-`ConormalShortExactUnconditional.lean`, in the same directory as this file.
+`StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/PseudoCoherent/LocalCompleteIntersection/ConormalShortExactUnconditional.lean`.
 
 ## The sequence, and where it lives
 
@@ -109,8 +109,8 @@ monomorphism exactly when its inverse image along `a` is: the inverse image is e
 Stacks 03LV, hence preserves monomorphisms, and it is faithful because `a` is surjective, hence
 reflects them. -/
 public theorem mono_modulePullback_schemeChart_iff {X : AlgebraicSpaces B S hS}
-    {M N : Modules.{u, u} B S hS X.obj X.property} (φ : M ⟶ N) (U : BigFppfOver B S hS)
-    (a : yoneda.obj U ⟶ X.obj)
+    {M N : Modules.{u, u} B S hS X.1 X.2} (φ : M ⟶ N) (U : BigFppfOver B S hS)
+    (a : yoneda.obj U ⟶ X.1)
     (haEtale : (MorphismProperty.inverseImage
       (@_root_.AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf a)
@@ -146,10 +146,10 @@ space on which the conormal sequence of the composition is a sequence of modules
 public noncomputable def universalThickeningCompConormalBase : AlgebraicSpaces B S hS :=
   ⟨(preimageSubspace B S hS
       (universalThickeningCompFibreInclusion B S hS i hZ hY hfac)
-      ⟨Z, (IsNthOrderThickening.isThickening B S hS hZ.firstOrder).1⟩).val.toFunctor,
+      ⟨Z, (IsNthOrderThickening.isThickening B S hS hZ.firstOrder).1⟩).1.toFunctor,
     (preimageSubspace B S hS
       (universalThickeningCompFibreInclusion B S hS i hZ hY hfac)
-      ⟨Z, (IsNthOrderThickening.isThickening B S hS hZ.firstOrder).1⟩).property.1⟩
+      ⟨Z, (IsNthOrderThickening.isThickening B S hS hZ.firstOrder).1⟩).2.1⟩
 
 /-- The right-hand arrow `𝒞_{Z/X} ⟶ 𝒞_{Z/Y}` of the sequence: the map of conormal modules of
 Stacks 04CP for the inclusion of the fibre product `Y ×_{Y'} Z'` into `Z'`, which is the arrow
@@ -195,7 +195,7 @@ surjective on points gives it on the algebraic space, by
 `mono_modulePullback_schemeChart_iff`. -/
 public theorem mono_universalThickeningCompConormalLeftMap_of_chart
     (U : BigFppfOver B S hS)
-    (a : yoneda.obj U ⟶ (universalThickeningCompConormalBase B S hS i hZ hY hfac).obj)
+    (a : yoneda.obj U ⟶ (universalThickeningCompConormalBase B S hS i hZ hY hfac).1)
     (haEtale : (MorphismProperty.inverseImage
       (@_root_.AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf a)

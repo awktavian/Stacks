@@ -66,6 +66,10 @@ and `Stacks.IntertwinedFiltration.C1573.towerLimitTopology`).
 open CategoryTheory Stacks.IntertwinedFiltration Stacks.Cohomology.SiteModules
 open scoped IsMulCommutative
 
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 universe u
 
 namespace AlgebraicGeometry.Space
@@ -100,8 +104,7 @@ section Situation
 variable {B : BigFppfSite.{u}} {A : Type u} [CommRing A] {hA : B.Contains (Spec (.of A))}
   {X : AlgebraicSpaces B (Spec (.of A)) hA} [IsNoetherianRing A]
   (f : X ⟶ schemeSpace (baseObject A B hA)) (hf : IsProper B (Spec (.of A)) hA f.hom)
-  (F : Modules.{u, u} B (Spec (.of A)) hA X.obj X.property) [IsCoherent B (Spec (.of A)) hA X.obj
-      X.property F]
+  (F : Modules.{u, u} B (Spec (.of A)) hA X.1 X.2) [IsCoherent B (Spec (.of A)) hA X.1 X.2 F]
   (I : Ideal A) (p : ℕ)
 
 /-- **Stacks 08AZ, the isomorphism.**  In Situation 08AV, for every `p` the maps
@@ -110,8 +113,8 @@ variable {B : BigFppfSite.{u}} {A : Type u} [CommRing A] {hA : B.Contains (Spec 
 maps is `formalFunctionsEquiv_apply`. -/
 @[stacks 08AZ "the isomorphism of limits"]
 def formalFunctionsEquiv :
-    AdicCompletion I (cohomologyRes (baseRingHom A B hA X.obj X.property) p F) ≃ₗ[A]
-      C1573.cohomologyIdealQuotientLimit (baseRingHom A B hA X.obj X.property) F I p :=
+    AdicCompletion I (cohomologyRes (baseRingHom A B hA X.1 X.2) p F) ≃ₗ[A]
+      C1573.cohomologyIdealQuotientLimit (baseRingHom A B hA X.1 X.2) F I p :=
   by apply C1573.formalFunctionsEquiv <;> assumption
 
 /-- **Stacks 08AZ, the isomorphism is the one defined by the system of maps**: the `n`-th
@@ -119,11 +122,11 @@ component of the image of `w ∈ Hᵖ(X, F)^∧` is the image of the `n`-th comp
 `Hᵖ(X, F) / Iⁿ Hᵖ(X, F) ⟶ Hᵖ(X, F / Iⁿ F)`. -/
 @[stacks 08AZ "the isomorphism is the one defined by the system of maps"]
 theorem formalFunctionsEquiv_apply
-    (w : AdicCompletion I (cohomologyRes (baseRingHom A B hA X.obj X.property) p F)) (n : ℕ) :
+    (w : AdicCompletion I (cohomologyRes (baseRingHom A B hA X.1 X.2) p F)) (n : ℕ) :
     ((formalFunctionsEquiv f hf F I p w : C1573.cohomologyIdealQuotientLimit _ F I p) :
-      ∀ k, C1573.cohomologyIdealQuotient (baseRingHom A B hA X.obj X.property) F I p k) n =
+      ∀ k, C1573.cohomologyIdealQuotient (baseRingHom A B hA X.1 X.2) F I p k) n =
       C1573.adicQuotientMap _
-        (C1573.cohomologyIdealQuotientProj (baseRingHom A B hA X.obj X.property) F I p) I
+        (C1573.cohomologyIdealQuotientProj (baseRingHom A B hA X.1 X.2) F I p) I
         (C1573.pow_smul_top_le_ker_cohomologyIdealQuotientProj _ F I p) n (w.val n) :=
   by apply C1573.formalFunctionsEquiv_apply
 
@@ -132,8 +135,7 @@ topologies. -/
 @[stacks 08AZ "the isomorphism is a homeomorphism for the limit topologies"]
 theorem isHomeomorph_formalFunctionsEquiv :
     @IsHomeomorph _ _
-      (C1573.adicCompletionLimitTopology I
-          (cohomologyRes (baseRingHom A B hA X.obj X.property) p F))
+      (C1573.adicCompletionLimitTopology I (cohomologyRes (baseRingHom A B hA X.1 X.2) p F))
       (C1573.towerLimitTopology _ _) (formalFunctionsEquiv f hf F I p) :=
   by apply C1573.isHomeomorph_formalFunctionsEquiv
 
@@ -144,7 +146,7 @@ include hf in
 @[stacks 08B0]
 theorem bijective_cohomologyToIdealQuotientLimit [IsAdicComplete I A] :
     Function.Bijective
-      (C1573.cohomologyToIdealQuotientLimit (baseRingHom A B hA X.obj X.property) F I p) :=
+      (C1573.cohomologyToIdealQuotientLimit (baseRingHom A B hA X.1 X.2) F I p) :=
   by apply C1573.bijective_cohomologyToIdealQuotientLimit <;> assumption
 
 end Situation

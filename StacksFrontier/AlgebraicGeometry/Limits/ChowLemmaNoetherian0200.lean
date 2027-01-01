@@ -239,7 +239,7 @@ theorem isIso_pullbackLift_of_isProper_of_dense {V Y U X : Scheme.{u}} (a : V �
       (pullback.fst p i).isEmbedding.closure_eq_preimage_closure_image]
     have he : pullback.fst p i '' Set.range t = Set.range a := by
       rw [← Set.range_comp]
-      change Set.range (t ≫ pullback.fst p i) = Set.range a
+      show Set.range (t ≫ pullback.fst p i) = Set.range a
       rw [ht]
     rw [he, a.denseRange.closure_range, Set.preimage_univ]
   have : Surjective t := inferInstance
@@ -299,11 +299,11 @@ noncomputable def relativeProjectiveProductMap {X S : Scheme.{u}} (f : X ⟶ S) 
       let t := relativeProjectiveProductMap f (b :: rest)
       let p := ProjectiveSpace a.n S ↘ S
       let q := relativeProjectiveProductBase (f := f) (b :: rest)
-      have hcond : a.map ≫ p = t.val ≫ q := a.commutes.trans t.property.symm
-      ⟨pullback.lift a.map t.val hcond, by
-        calc pullback.lift a.map t.val hcond ≫ pullback.fst p q ≫ p = a.map ≫ p := by
+      have hcond : a.map ≫ p = t.1 ≫ q := a.commutes.trans t.2.symm
+      ⟨pullback.lift a.map t.1 hcond, by
+        calc pullback.lift a.map t.1 hcond ≫ pullback.fst p q ≫ p = a.map ≫ p := by
               simpa only [Category.assoc] using
-                congrArg (fun k => k ≫ p) (pullback.lift_fst a.map t.val hcond)
+                congrArg (fun k => k ≫ p) (pullback.lift_fst a.map t.1 hcond)
           _ = f := a.commutes⟩
 
 /-- **One step of the Segre induction, at abstract data.** If `i : Z ⟶ ℙᵐ_S` is a closed
@@ -359,7 +359,7 @@ immersion**, because its first component already is and immersions descend along
 precomposition whose composite is an immersion. -/
 theorem isImmersion_relativeProjectiveProductMap {X S : Scheme.{u}} (f : X ⟶ S)
     (l : List (ProjectiveFactor f)) (hne : l ≠ []) :
-    IsImmersion (relativeProjectiveProductMap f l).val := by
+    IsImmersion (relativeProjectiveProductMap f l).1 := by
   cases l with
   | nil => simp at hne
   | cons a rest =>
@@ -369,9 +369,9 @@ theorem isImmersion_relativeProjectiveProductMap {X S : Scheme.{u}} (f : X ⟶ S
           set t := relativeProjectiveProductMap f (b :: tail) with htdef
           set p := ProjectiveSpace a.n S ↘ S with hp
           set q := relativeProjectiveProductBase (f := f) (b :: tail) with hq
-          have hfst : (relativeProjectiveProductMap f (a :: b :: tail)).val ≫
+          have hfst : (relativeProjectiveProductMap f (a :: b :: tail)).1 ≫
               pullback.fst p q = a.map := pullback.lift_fst _ _ _
-          set g := (relativeProjectiveProductMap f (a :: b :: tail)).val with hg
+          set g := (relativeProjectiveProductMap f (a :: b :: tail)).1 with hg
           have : IsImmersion (g ≫ pullback.fst p q) := by
             rw [hg, hfst]
             exact a.isImmersion
@@ -383,7 +383,7 @@ theorem exists_relativeProjectiveProductProjection {X S : Scheme.{u}} (f : X ⟶
     (l : List (ProjectiveFactor f)) (b : ProjectiveFactor f) (hb : b ∈ l) :
     ∃ r : relativeProjectiveProduct l ⟶ ProjectiveSpace b.n S,
       r ≫ (ProjectiveSpace b.n S ↘ S) = relativeProjectiveProductBase l ∧
-        (relativeProjectiveProductMap f l).val ≫ r = b.map := by
+        (relativeProjectiveProductMap f l).1 ≫ r = b.map := by
   induction l with
   | nil => simp at hb
   | cons a rest ih =>
@@ -396,10 +396,10 @@ theorem exists_relativeProjectiveProductProjection {X S : Scheme.{u}} (f : X ⟶
           · subst h
             exact ⟨pullback.fst _ _, rfl, pullback.lift_fst _ _ _⟩
           · obtain ⟨r, hr, hm⟩ := ih h
-            have hsnd : (relativeProjectiveProductMap f (a :: c :: tail)).val ≫
+            have hsnd : (relativeProjectiveProductMap f (a :: c :: tail)).1 ≫
                 pullback.snd (ProjectiveSpace a.n S ↘ S)
                   (relativeProjectiveProductBase (f := f) (c :: tail)) =
-                (relativeProjectiveProductMap f (c :: tail)).val :=
+                (relativeProjectiveProductMap f (c :: tail)).1 :=
               pullback.lift_snd _ _ _
             refine ⟨pullback.snd (ProjectiveSpace a.n S ↘ S)
               (relativeProjectiveProductBase (f := f) (c :: tail)) ≫ r, ?_, ?_⟩
@@ -412,14 +412,14 @@ theorem exists_relativeProjectiveProductProjection {X S : Scheme.{u}} (f : X ⟶
                 rw [Category.assoc, hr]
                 exact pullback.condition.symm
               exact key
-            · calc (relativeProjectiveProductMap f (a :: c :: tail)).val ≫
+            · calc (relativeProjectiveProductMap f (a :: c :: tail)).1 ≫
                     (pullback.snd (ProjectiveSpace a.n S ↘ S)
                       (relativeProjectiveProductBase (f := f) (c :: tail)) ≫ r)
-                  = ((relativeProjectiveProductMap f (a :: c :: tail)).val ≫
+                  = ((relativeProjectiveProductMap f (a :: c :: tail)).1 ≫
                       pullback.snd (ProjectiveSpace a.n S ↘ S)
                         (relativeProjectiveProductBase (f := f) (c :: tail))) ≫ r :=
                     (Category.assoc _ _ _).symm
-                _ = (relativeProjectiveProductMap f (c :: tail)).val ≫ r := by rw [hsnd]
+                _ = (relativeProjectiveProductMap f (c :: tail)).1 ≫ r := by rw [hsnd]
                 _ = b.map := hm
 
 /-- **The scheme-theoretic image of the common open carries a proper chart over each member of
@@ -501,16 +501,16 @@ theorem nonempty_chowModification {X S : Scheme.{u}} (hemb : HasAffineProjective
     have : Nonempty I := by
       obtain ⟨V, hV⟩ := hF
       exact ⟨⟨V, hV⟩⟩
-    have hnoeth : ∀ V : I, NoetherianSpace (V.val : Scheme.{u}) :=
-      fun V => V.val.ι.isOpenEmbedding.isInducing.noetherianSpace
-    have hcharts (V : I) : ∃ (n : ℕ) (i : (V.val : Scheme.{u}) ⟶ ProjectiveSpace n S),
-        IsImmersion i ∧ i ≫ (ProjectiveSpace n S ↘ S) = V.val.ι ≫ f :=
-      hemb _ (V.val.ι ≫ f) (hAffine V.val V.property) inferInstance
+    have hnoeth : ∀ V : I, NoetherianSpace (V.1 : Scheme.{u}) :=
+      fun V => V.1.ι.isOpenEmbedding.isInducing.noetherianSpace
+    have hcharts (V : I) : ∃ (n : ℕ) (i : (V.1 : Scheme.{u}) ⟶ ProjectiveSpace n S),
+        IsImmersion i ∧ i ≫ (ProjectiveSpace n S ↘ S) = V.1.ι ≫ f :=
+      hemb _ (V.1.ι ≫ f) (hAffine V.1 V.2) inferInstance
     choose n j hj hcomm using hcharts
     have hjI : ∀ V, IsImmersion (j V) := hj
     let A (V : I) : ProjectiveFactor (U.ι ≫ f) :=
       { n := n V
-        map := X.homOfLE (hSubset V.val V.property) ≫ j V
+        map := X.homOfLE (hSubset V.1 V.2) ≫ j V
         isImmersion := inferInstance
         commutes := by rw [Category.assoc, hcomm, Scheme.homOfLE_ι_assoc] }
     let l := F.attach.toList.map A
@@ -522,7 +522,7 @@ theorem nonempty_chowModification {X S : Scheme.{u}} (hemb : HasAffineProjective
       simp [h] at this
     let P := relativeProjectiveProduct l
     let q : P ⟶ S := relativeProjectiveProductBase l
-    let a : U.toScheme ⟶ P := (relativeProjectiveProductMap (U.ι ≫ f) l).val
+    let a : U.toScheme ⟶ P := (relativeProjectiveProductMap (U.ι ≫ f) l).1
     have : IsImmersion a := isImmersion_relativeProjectiveProductMap _ l hl
     have : IsOpenImmersion a.toImage := isOpenImmersion_toImage a (.inl inferInstance)
     obtain ⟨N, e, he, heq⟩ := exists_isClosedImmersion_relativeProjectiveProduct hsegre l hl
@@ -533,8 +533,7 @@ theorem nonempty_chowModification {X S : Scheme.{u}} (hemb : HasAffineProjective
       infer_instance
     have hr (V : I) := exists_relativeProjectiveProductProjection (U.ι ≫ f) l (A V) (hmem V)
     choose r hrbase hramap using hr
-    have hlocal (V : I) := exists_chart_of_image' f q U V.val (hSubset V.val
-        V.property) a (n V) (j V)
+    have hlocal (V : I) := exists_chart_of_image' f q U V.1 (hSubset V.1 V.2) a (n V) (j V)
       (hcomm V) (r V) (hrbase V) (hramap V)
     choose W k p s hk hp hsk hsp hkbase using hlocal
     have hkI : ∀ V, IsOpenImmersion (k V) := hk
@@ -543,10 +542,10 @@ theorem nonempty_chowModification {X S : Scheme.{u}} (hemb : HasAffineProjective
       isSchemeTheoreticallyDominant_toImage_of_quasiCompact a
     obtain ⟨Y, i, π, t, hi, hπ, hiq, hti, htπ, hiso⟩ :=
       exists_modification_of_dense_charts f (a.imageι ≫ q) U a.toImage
-        (fun V : I => V.val) (fun x => by
+        (fun V : I => V.1) (fun x => by
           obtain ⟨V, hV, hxV⟩ := hcover x
           exact ⟨⟨V, hV⟩, hxV⟩)
-        (fun V => hSubset V.val V.property) W k p s hsk hsp hkbase
+        (fun V => hSubset V.1 V.2) W k p s hsk hsp hkbase
     have : IsOpenImmersion i := hi
     have : IsProper π := hπ
     refine ⟨{ n := N

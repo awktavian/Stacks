@@ -115,9 +115,9 @@ private lemma injective_awayMap_of_flat (c : ringC k) (hc : c ∉ idealQC k)
     rw [ker_awayMap_eq_span_xi k c hc]
     refine Ideal.span_le.mpr ?_
     rintro _ ⟨n, -, rfl⟩
-    change algebraMap (ringC k) S ((zC k - xC k ^ (n.val : ℕ)) * aToC k (zA k n.val)) ∈ _
+    change algebraMap (ringC k) S ((zC k - xC k ^ (n.1 : ℕ)) * aToC k (zA k n.1)) ∈ _
     rw [map_mul]
-    exact Ideal.mul_mem_left _ _ (Ideal.mem_map_of_mem aS (Ideal.subset_span ⟨n.val, rfl⟩))
+    exact Ideal.mul_mem_left _ _ (Ideal.mem_map_of_mem aS (Ideal.subset_span ⟨n.1, rfl⟩))
   exact injective_of_flat_of_ker_le_map (idealI k) (idealI_mul_self k) φ hsurj hker
 
 /-- No principal neighbourhood of the distinguished prime of `B` is flat over `A`. -/
@@ -229,6 +229,9 @@ theorem aToB_away_not_finitePresentation : ∀ g ∉ idealQB k,
   obtain ⟨h, hh, hflatAway⟩ :=
     Module.exists_away_flat_of_flat_atPrime (R := ringA k) (S := Localization.Away g)
       (N := Localization.Away g) pG hflatAt
+  letI : Algebra (ringA k) (Localization.Away h) :=
+    ((algebraMap (Localization.Away g) (Localization.Away h)).comp
+      ((algebraMap (ringB k) (Localization.Away g)).comp (aToB k))).toAlgebra
   let fAway : Localization.Away g →ₗ[Localization.Away g] Localization.Away h :=
     Algebra.linearMap (Localization.Away g) (Localization.Away h)
   have hfAway : IsLocalizedModule (Submonoid.powers h) fAway :=

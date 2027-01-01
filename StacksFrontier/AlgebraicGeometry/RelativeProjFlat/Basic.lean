@@ -53,8 +53,8 @@ variable {S : Scheme.{u}} (A : SheafGradedAlgebra S)
 affine open `U` of the base is an open immersion with image the inverse image of `U`, and the
 affine opens of the base cover the base. -/
 public def chartCover (P : RelativeProjData A) : P.scheme.OpenCover :=
-  Scheme.Cover.mkOfCovers S.affineOpens (fun U ↦ AlgebraicGeometry.Proj (A.grading U.val))
-    (fun U ↦ P.chart U.val U.property) (by
+  Scheme.Cover.mkOfCovers S.affineOpens (fun U ↦ AlgebraicGeometry.Proj (A.grading U.1))
+    (fun U ↦ P.chart U.1 U.2) (by
       intro x
       obtain ⟨U, hU, hxU, -⟩ :=
         exists_isAffineOpen_mem_and_subset (X := S) (x := P.toBase x) (U := ⊤) (by trivial)
@@ -62,7 +62,7 @@ public def chartCover (P : RelativeProjData A) : P.scheme.OpenCover :=
       have hx : x ∈ P.toBase ⁻¹ᵁ U := hxU
       rw [← chart_image_top P U hU, Scheme.Hom.image_top_eq_opensRange] at hx
       exact hx)
-    fun U ↦ isOpenImmersion_chart P U.val U.property
+    fun U ↦ isOpenImmersion_chart P U.1 U.2
 
 /-- Flatness of morphisms of schemes is local on the source. -/
 private theorem isZariskiLocalAtSource_flat : IsZariskiLocalAtSource @Flat :=
@@ -83,7 +83,7 @@ public theorem flat_projInclusionToOpen (N : ℕ)
   rw [hdef, ← Category.assoc,
     MorphismProperty.cancel_right_of_respectsIso (P := @Flat) _ hU.isoSpec.inv]
   exact Proj.flat_toSpecZero_comp_of_flat_away_forall (A.grading U) _
-    fun m f ↦ A.flat_away U N hflat hU m.property f.property
+    fun m f ↦ A.flat_away U N hflat hU m.2 f.2
 
 /-- If the homogeneous piece `A_n` of a quasi-coherent graded `𝒪_S`-algebra is a flat
 `𝒪_S`-module for every sufficiently large `n`, the structure morphism of the relative projective
@@ -97,9 +97,9 @@ public theorem flat_toBase
   have := isZariskiLocalAtSource_flat
   refine IsZariskiLocalAtSource.of_openCover (P := @Flat) (chartCover A (relativeProj A))
     fun U ↦ ?_
-  change Flat ((relativeProj A).chart U.val U.property ≫ (relativeProj A).toBase)
-  rw [((relativeProj A).chart_isPullback U.val U.property).w]
-  have := flat_projInclusionToOpen A N hN U.val U.property
+  show Flat ((relativeProj A).chart U.1 U.2 ≫ (relativeProj A).toBase)
+  rw [((relativeProj A).chart_isPullback U.1 U.2).w]
+  have := flat_projInclusionToOpen A N hN U.1 U.2
   infer_instance
 
 end Stacks.AlgebraicGeometry.RelativeProjFlat

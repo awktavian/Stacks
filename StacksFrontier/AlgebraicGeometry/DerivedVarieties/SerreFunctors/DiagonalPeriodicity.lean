@@ -137,7 +137,7 @@ private lemma periodicity_hom_heq (T : Triangle C) (p n m : ℤ) (X : C)
     · simp only [Int.reduceNeg, triangleObjectPeriodicityIso, hp,
         one_ne_zero, OfNat.ofNat_ne_zero, OfNat.ofNat_ne_one, ↓reduceDIte,
         eq_mpr_eq_cast, cast_cast, id_eq, Functor.comp_obj, cast_heq_iff_heq]
-      exact HEq.rfl
+      apply cast_heq
 
 omit [∀ n : ℤ, (shiftFunctor C n).Additive] in
 private lemma triangleMap_heq_zero (T : Triangle C) (p n : ℤ)
@@ -145,8 +145,7 @@ private lemma triangleMap_heq_zero (T : Triangle C) (p n : ℤ)
     HEq (HomDoubleComplexSetup.triangleMap T p)
       (((Triangle.shiftFunctor C n).obj T).mor₁) := by
   subst n
-  simp only [HomDoubleComplexSetup.triangleMap, hp, ↓reduceDIte, eqToHom_comp_heq_iff,
-    comp_eqToHom_heq_iff, heq_self_iff_true]
+  simp [HomDoubleComplexSetup.triangleMap, hp, ← Category.assoc]
 
 omit [∀ n : ℤ, (shiftFunctor C n).Additive] in
 private lemma triangleMap_heq_one (T : Triangle C) (p n : ℤ)
@@ -154,8 +153,7 @@ private lemma triangleMap_heq_one (T : Triangle C) (p n : ℤ)
     HEq (HomDoubleComplexSetup.triangleMap T p)
       (((Triangle.shiftFunctor C n).obj T).mor₂) := by
   subst n
-  simp only [HomDoubleComplexSetup.triangleMap, hp, one_ne_zero, ↓reduceDIte,
-    eqToHom_comp_heq_iff, comp_eqToHom_heq_iff, heq_self_iff_true]
+  simp [HomDoubleComplexSetup.triangleMap, hp, ← Category.assoc]
 
 omit [∀ n : ℤ, (shiftFunctor C n).Additive] in
 private lemma triangleMap_heq_two (T : Triangle C) (p n : ℤ)

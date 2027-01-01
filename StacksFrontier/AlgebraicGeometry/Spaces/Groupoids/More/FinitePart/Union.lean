@@ -117,10 +117,10 @@ theorem isEmpty_of_homOfLe_app_eq_of_disjoint
   refine ⟨fun t => ?_⟩
   obtain ⟨w, -⟩ := surjective_pointsToScheme B S hS A t
   have h1 : pointsMap B S hS (yoneda.obj A) (yonedaEquiv.symm (x : F.obj (op A))) w ∈ D₁ :=
-    x.property ⟨w, rfl⟩
+    x.2 ⟨w, rfl⟩
   have h2 : pointsMap B S hS (yoneda.obj A) (yonedaEquiv.symm (x : F.obj (op A))) w ∈ D₂ := by
     rw [hval]
-    exact z.property ⟨w, rfl⟩
+    exact z.2 ⟨w, rfl⟩
   exact Set.disjoint_left.1 hdisj h1 h2
 
 /-- The restriction of a section to an open subobject on which its points all lie in a given
@@ -137,7 +137,7 @@ theorem map_mem_openSubspaceOfPoints_of_range_subset
   have hkey : yonedaEquiv.symm (F.map i.op x) = yoneda.map i ≫ yonedaEquiv.symm x :=
     yonedaEquiv_symm_map i.op x
   rw [mem_openSubspaceOfPoints_iff]
-  change Set.range (pointsMap B S hS (yoneda.obj b) (yonedaEquiv.symm (F.map i.op x))) ⊆ D
+  show Set.range (pointsMap B S hS (yoneda.obj b) (yonedaEquiv.symm (F.map i.op x))) ⊆ D
   rw [hkey]
   rintro z ⟨w, rfl⟩
   obtain ⟨p, rfl⟩ := Quot.exists_rep w
@@ -207,7 +207,7 @@ theorem isFinite_ι_openSubspaceOfPoints_union_of_disjoint
             (openSubspaceOfPoints B S hS F (D true ∪ D false)).toFunctor.map (p i).op y) := by
     intro A y
     have hyW : Set.range (pointsMap B S hS (yoneda.obj A)
-        (yonedaEquiv.symm (y : F.obj (op A)))) ⊆ D true ∪ D false := y.property
+        (yonedaEquiv.symm (y : F.obj (op A)))) ⊆ D true ∪ D false := y.2
     choose Vs hVsopen hVsmem using fun b =>
       (isOpen_pointTopology_iff B S hS (D b)).mp (hDopen b) A
         (yonedaEquiv.symm (y : F.obj (op A)))
@@ -245,7 +245,7 @@ theorem isFinite_ι_openSubspaceOfPoints_union_of_disjoint
       (openSubspaceOfPoints B S hS F (D b)).ι ≫ g := by
     intro b
     rw [← Category.assoc]
-    change (Subfunctor.homOfLe (hle b) ≫ _) ≫ g = _
+    show (Subfunctor.homOfLe (hle b) ≫ _) ≫ g = _
     rw [Subfunctor.homOfLe_ι]
   exact isFinite_coproduct B S hS
     (fun b => (openSubspaceOfPoints B S hS F (D b)).toFunctor) hFalg hG Xs κ hXcolim
@@ -287,7 +287,7 @@ def star₁ : FinitePartFibre B S hS f a where
     (Z₁.isOpen_pointSet.union Z₂.isOpen_pointSet)
   finite_projection := by
     have hU : Z₁.pointSet ∪ Z₂.pointSet = Z₁.pointSet ∪ (Z₂.pointSet \ Z₁.pointSet) :=
-      Set.union_sdiff_self.symm
+      Set.union_diff_self.symm
     rw [hU]
     refine isFinite_ι_openSubspaceOfPoints_union_of_disjoint B S hS
       (isAlgebraicSpace_ambient B S hS f a) T.property _

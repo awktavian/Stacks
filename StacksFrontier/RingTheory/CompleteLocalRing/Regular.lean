@@ -133,7 +133,7 @@ theorem exists_fin_generating_family {R M : Type*} [Semiring R] [AddCommMonoid M
   refine ⟨fun i => (e i : M), ?_⟩
   have hrange : Set.range (fun i => ((e i : M))) = (s : Set M) := by
     ext x
-    refine ⟨fun ⟨i, hi⟩ => hi ▸ (e i).property, fun hx => ⟨e.symm ⟨x, hx⟩, by simp⟩⟩
+    refine ⟨fun ⟨i, hi⟩ => hi ▸ (e i).2, fun hx => ⟨e.symm ⟨x, hx⟩, by simp⟩⟩
   rw [hrange]
   exact hspan
 
@@ -157,7 +157,7 @@ private theorem nonempty_algEquiv_mvPowerSeries (R : Type u) [CommRing R] [IsReg
       (by rw [← hd]; exact ((IsRegularLocalRing.iff_finrank_cotangentSpace R).1 ‹_›).le)
   refine ⟨(AlgEquiv.ofRingEquiv (f := RingEquiv.ofBijective F ⟨hinj, hFsurj⟩) ?_).symm⟩
   intro c
-  change F (algebraMap k (MvPowerSeries (Fin d) k) c) = algebraMap k R c
+  show F (algebraMap k (MvPowerSeries (Fin d) k) c) = algebraMap k R c
   simpa [MvPowerSeries.algebraMap_apply] using hFC c
 
 /-- A complete local ring containing a field has a coefficient field: a ring map from its residue

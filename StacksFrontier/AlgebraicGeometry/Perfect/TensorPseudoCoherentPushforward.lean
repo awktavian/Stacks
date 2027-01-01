@@ -69,18 +69,18 @@ theorem isPseudoCoherent_of_forall_isAffineOpen {S : Scheme.{u}} (K : DerivedCat
       RingedSpace.IsPseudoCoherent (X := W.toScheme.toRingedSpace)
         ((derivedPullback W.ι.toLRSHom.toShHom).obj K)) :
     RingedSpace.IsPseudoCoherent (X := S.toRingedSpace) K :=
-  have : ∀ W : S.affineOpens, SheafedSpace.IsOpenImmersion W.val.ι.toLRSHom.toShHom := fun W =>
-    (inferInstance : IsOpenImmersion W.val.ι)
+  have : ∀ W : S.affineOpens, SheafedSpace.IsOpenImmersion W.1.ι.toLRSHom.toShHom := fun W =>
+    (inferInstance : IsOpenImmersion W.1.ι)
   RingedSpace.isPseudoCoherent_of_openImmersion_cover
-    (fun W : S.affineOpens => W.val.toScheme.toRingedSpace) (fun W => W.val.ι.toLRSHom.toShHom)
+    (fun W : S.affineOpens => W.1.toScheme.toRingedSpace) (fun W => W.1.ι.toLRSHom.toShHom)
     (fun y => by
       obtain ⟨W₀, hW, hyW, -⟩ := (TopologicalSpace.Opens.isBasis_iff_nbhd.mp S.isBasis_affineOpens)
         (show y ∈ (⊤ : S.Opens) from trivial)
       let W : S.Opens := W₀
       exact ⟨⟨W, hW⟩, by
-        change y ∈ Set.range (W.ι : W.toScheme → S)
+        show y ∈ Set.range (W.ι : W.toScheme → S)
         rwa [Scheme.Opens.range_ι]⟩)
-    K fun W => h W.val W.property
+    K fun W => h W.1 W.2
 
 /-! ### The affine case -/
 
@@ -157,7 +157,9 @@ private theorem flatProperSupportFinitelyPresented_stupidTruncGE [LocallyOfFinit
 
 section Triangulated
 
-attribute [local implicit_reducible] structureSheafRing Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] CategoryTheory.sheafCompose structureSheafRing
+  Stacks.SheafOfModules.Tensor.ringSheaf TopCat.Presheaf.IsSheaf TopCat.Sheaf
+attribute [local instance_reducible] AlgebraicGeometry.SheafedSpace.sheaf
 
 /-- **The perfect case of the affine case of [Stacks, Tag 0CSC].** If `S` is affine and `P` is
 perfect, `Rf_*(P ⊗^L 𝒢^•)` is `m`-pseudo-coherent for every `m`: for `n` small enough the map
@@ -299,6 +301,8 @@ end Affine
 section BaseChange
 
 attribute [local implicit_reducible] StacksDraft.KFlat.modulePullback
+attribute [local instance_reducible] CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf
 
 variable {X S : Scheme.{u}} (f : X ⟶ S)
 
@@ -346,7 +350,7 @@ theorem isPseudoCoherent_derivedPushforward_tensor (hf : FinitePresentation f)
     (fun i => @modulePullback_isFlatOver _ _ _ _ _ _ _ _ sq (G.X i) (hGq i) (hflat i))
     (Z.preimage (f ⁻¹ᵁ W).ι.continuous)
     (isProperOver_preimage_baseChange (f ⁻¹ᵁ W).ι (f ∣_ W) f W.ι sq Z hZ) (fun i => ?_) m
-  change SheafOfModules.supp ((Scheme.Modules.pullback (f ⁻¹ᵁ W).ι).obj (G.X i)) ⊆ _
+  show SheafOfModules.supp ((Scheme.Modules.pullback (f ⁻¹ᵁ W).ι).obj (G.X i)) ⊆ _
   rw [@supp_pullback_of_isFinitePresentation _ _ (f ⁻¹ᵁ W).ι (G.X i) (hfp i)]
   exact fun x hx => hsub i hx
 

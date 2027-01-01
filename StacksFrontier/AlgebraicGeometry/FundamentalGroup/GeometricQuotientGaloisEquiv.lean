@@ -63,7 +63,7 @@ variable {S : Scheme.{u}} {x x' : GeometricPoint S} (h : x'.source ⟶ x.source)
 /-- Precomposition with a morphism of geometric points `h : x' ⟶ x` over `S` maps the fibre of a
 finite étale cover at `x` to its fibre at `x'`, naturally in the cover. -/
 def finiteEtaleFiberPrecomp : finiteEtaleFiberFunctor x ⟶ finiteEtaleFiberFunctor x' where
-  app Y := ↾ fun p ↦ ⟨h ≫ p.val, by rw [Category.assoc, p.property, hh]⟩
+  app Y := ↾ fun p ↦ ⟨h ≫ p.1, by rw [Category.assoc, p.2, hh]⟩
   naturality Y Z g := by
     ext p
     exact Subtype.ext (Category.assoc _ _ _).symm
@@ -73,7 +73,7 @@ def finiteEtaleFiberPrecomp : finiteEtaleFiberFunctor x ⟶ finiteEtaleFiberFunc
 @[simp]
 theorem finiteEtaleFiberPrecomp_app_apply (Y : FiniteEtaleOver S)
     (p : finiteEtaleFiber x Y) :
-    ((finiteEtaleFiberPrecomp h hh).app Y p).val = h ≫ p.val :=
+    ((finiteEtaleFiberPrecomp h hh).app Y p).1 = h ≫ p.1 :=
   rfl
 
 /-- **Precomposition with a morphism of geometric points is an isomorphism of fibre functors**
@@ -85,7 +85,6 @@ instance isIso_finiteEtaleFiberPrecomp [ConnectedSpace S] :
     FintypeCat.incl
   let e : finiteEtaleFiberFintypeFunctor S x ⟶ finiteEtaleFiberFintypeFunctor S x :=
     (fullyFaithfulWhiskeringRightFintypeIncl S).preimage (finiteEtaleFiberPrecomp h hh ≫ t.hom)
-  have : IsIso e := FibreFunctor.end_isIso _ (End.of e)
   have he : IsIso (L.map e) := inferInstance
   have he' : L.map e = finiteEtaleFiberPrecomp h hh ≫ t.hom :=
     (fullyFaithfulWhiskeringRightFintypeIncl S).map_preimage _
@@ -103,7 +102,7 @@ def finiteEtaleFiberPrecompIso [ConnectedSpace S] :
 @[simp]
 theorem finiteEtaleFiberPrecompIso_hom_app_apply [ConnectedSpace S] (Y : FiniteEtaleOver S)
     (p : finiteEtaleFiber x Y) :
-    ((finiteEtaleFiberPrecompIso h hh).hom.app Y p).val = h ≫ p.val :=
+    ((finiteEtaleFiberPrecompIso h hh).hom.app Y p).1 = h ≫ p.1 :=
   rfl
 
 end Precomp
@@ -126,12 +125,12 @@ def separableClosureRestrictMulEquiv :
       intro σ hσ
       have hfix : ∀ x ∈ separableClosure k kbar, σ x = x :=
         (AlgEquiv.restrictNormal_eq_one_iff (separableClosure k kbar) σ).mp hσ
-      let : IsPurelyInseparable (separableClosure k kbar) kbar :=
+      letI : IsPurelyInseparable (separableClosure k kbar) kbar :=
         separableClosure.isPurelyInseparable k kbar
       have hcomp : σ.toRingHom.comp (algebraMap (separableClosure k kbar) kbar) =
           (RingHom.id kbar).comp (algebraMap (separableClosure k kbar) kbar) := by
         ext x
-        exact hfix x x.property
+        exact hfix x x.2
       have hst : σ.toRingHom = RingHom.id kbar :=
         IsPurelyInseparable.injective_comp_algebraMap (separableClosure k kbar) kbar kbar hcomp
       ext x
@@ -153,7 +152,7 @@ end Restriction
 
 section GeometricQuotient
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k))
   [IsCurve k f] [Smooth f] [GeometricallyConnected f] (kbar : Type u) [Field kbar]
   [Algebra k kbar] [IsAlgClosed kbar] [Algebra.IsAlgebraic k kbar]
   (y : GeometricPoint (fieldBaseChange (Over.mk f) kbar))
@@ -165,7 +164,6 @@ omit [IsCurve k f] [Smooth f] [GeometricallyConnected f] [IsAlgClosed kbar]
 abbrev geometricPointToSpec : y.source ⟶ Spec (.of kbar) :=
   y.hom ≫ pullback.snd (Over.mk f).hom (specAlgebraMap k kbar)
 
-omit [Smooth f] [GeometricallyConnected f] [IsAlgClosed kbar] in
 /-- The image of `η̄` in `Spec k` is `Spec Ω ⟶ Spec k̄ ⟶ Spec k`. -/
 theorem geometricPointToSpec_comp_specAlgebraMap :
     geometricPointToSpec B X f kbar y ≫ specAlgebraMap k kbar =
@@ -178,12 +176,12 @@ theorem geometricPointToSpec_comp_specAlgebraMap :
 /-- **The image of the geometric fundamental group is normal.** For a geometrically connected
 smooth curve `X` over `k` and a geometric point `η̄` of `X_k̄`, the image of
 `π₁(X_k̄, η̄) ⟶ π₁(X, η̄)` is a normal subgroup. -/
-instance normal_range_etaleFundamentalGroupMap_fieldBaseChangeObjProj [ConnectedSpace X.obj]
+instance normal_range_etaleFundamentalGroupMap_fieldBaseChangeObjProj [ConnectedSpace X.1]
     [ConnectedSpace (fieldBaseChange (Over.mk f) kbar)] :
     ((etaleFundamentalGroupMap (fieldBaseChangeObjProj B X f kbar
       (contains_fieldBaseChange_of_isCurve B X f kbar)).hom y).toMonoidHom.range).Normal :=
-  haveI : CompactSpace X.obj := QuasiCompact.compactSpace_of_compactSpace f
-  haveI : QuasiSeparatedSpace X.obj := quasiSeparatedSpace_of_quasiSeparated f
+  haveI : CompactSpace X.1 := QuasiCompact.compactSpace_of_compactSpace f
+  haveI : QuasiSeparatedSpace X.1 := quasiSeparatedSpace_of_quasiSeparated f
   normal_range_etaleFundamentalGroupMap_of_isPullback_isAlgClosed k kbar f
     (pullback.fst (Over.mk f).hom (specAlgebraMap k kbar))
     (pullback.snd (Over.mk f).hom (specAlgebraMap k kbar))
@@ -198,15 +196,15 @@ which is `π₁(Spec k, k̄)` by precomposition with `Spec Ω ⟶ Spec k̄`, whi
 def geometricQuotientGaloisEquiv :
     letI := connectedSpace_of_isCurve B X f
     letI := connectedSpace_fieldBaseChange f kbar
-    EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f kbar
+    EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f kbar
         (contains_fieldBaseChange_of_isCurve B X f kbar)).hom) ⧸
       (etaleFundamentalGroupMap (fieldBaseChangeObjProj B X f kbar
         (contains_fieldBaseChange_of_isCurve B X f kbar)).hom y).toMonoidHom.range ≃*
       (kbar ≃ₐ[k] kbar) :=
   letI := connectedSpace_of_isCurve B X f
   letI := connectedSpace_fieldBaseChange f kbar
-  haveI : CompactSpace X.obj := QuasiCompact.compactSpace_of_compactSpace f
-  haveI : QuasiSeparatedSpace X.obj := quasiSeparatedSpace_of_quasiSeparated f
+  haveI : CompactSpace X.1 := QuasiCompact.compactSpace_of_compactSpace f
+  haveI : QuasiSeparatedSpace X.1 := quasiSeparatedSpace_of_quasiSeparated f
   haveI : ConnectedSpace ↥(pullback f (specAlgebraMap k kbar)) :=
     connectedSpace_fieldBaseChange f kbar
   (QuotientGroup.quotientMulEquivOfEq
@@ -224,7 +222,6 @@ def geometricQuotientGaloisEquiv :
   (galoisEquivEtaleFundamentalGroup k (separableClosure k kbar) kbar).toMulEquiv.symm.trans
     (separableClosureRestrictMulEquiv k kbar).symm
 
-omit [Smooth f] in
 /-- **The defining property of `AlgebraicGeometry.geometricQuotientGaloisEquiv`**, in terms of
 the fibre functor of `Spec k` at `η̄`. Let `γ ∈ π₁(X, η̄)` with image `σ ∈ Aut(k̄/k)`, let `Y` be
 a finite étale `k`-scheme and `e : Spec k̄ ⟶ Y` a `k̄`-point of `Y` over `k`. Then the image of `γ`
@@ -233,17 +230,17 @@ in `π₁(Spec k, η̄)` maps the point `Spec Ω ⟶ Spec k̄ ⟶ Y` of the fibr
 `e ↦ e ∘ Spec σ`. The point is given as any `p` equal to that composite. -/
 theorem geometricQuotientGaloisEquiv_spec
     (γ : letI := connectedSpace_of_isCurve B X f
-      EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f kbar
+      EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f kbar
         (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))
     (Y : FiniteEtaleOver (Spec (.of k))) (e : Spec (.of kbar) ⟶ Y.left)
     (he : e ≫ Y.hom = specAlgebraMap k kbar)
     (p : finiteEtaleFiber ((y.map (fieldBaseChangeObjProj B X f kbar
       (contains_fieldBaseChange_of_isCurve B X f kbar)).hom).map f) Y)
-    (hp : p.val = geometricPointToSpec B X f kbar y ≫ e) :
+    (hp : p.1 = geometricPointToSpec B X f kbar y ≫ e) :
     letI := connectedSpace_of_isCurve B X f
     letI := connectedSpace_fieldBaseChange f kbar
     ((((etaleFundamentalGroupMap f (y.map (fieldBaseChangeObjProj B X f kbar
-        (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)) γ).asIso.app Y).hom p).val =
+        (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)) γ).app Y).hom p).1 =
       geometricPointToSpec B X f kbar y ≫
         Spec.map (CommRingCat.ofHom
           (geometricQuotientGaloisEquiv B X f kbar y (QuotientGroup.mk γ)).toAlgHom.toRingHom) ≫
@@ -267,11 +264,11 @@ theorem geometricQuotientGaloisEquiv_spec
   let p₀ : finiteEtaleFiber (algebraicClosureGeometricPoint k kbar) Y := ⟨e, he⟩
   have hp₀ : p = t.hom.app Y p₀ := Subtype.ext hp
   let y₀ := (finiteEtaleFiberIso k L kbar).inv.app Y p₀
-  let g := (separableFiberEquiv k L kbar Y y₀).val
+  let g := (separableFiberEquiv k L kbar Y y₀).1
   have hy₀ : (finiteEtaleFiberIso k L kbar).hom.app Y y₀ = p₀ :=
     congrArg (fun η => η p₀) (congrArg (fun η => NatTrans.app η Y)
       (finiteEtaleFiberIso k L kbar).inv_hom_id)
-  have hg : p₀.val = Spec.map (CommRingCat.ofHom (algebraMap L kbar)) ≫ g := by
+  have hg : p₀.1 = Spec.map (CommRingCat.ofHom (algebraMap L kbar)) ≫ g := by
     rw [← finiteEtaleFiberIso_apply k L kbar Y y₀, hy₀]
   have hact := galoisEquivEtaleFundamentalGroup_apply k L kbar Y τ p₀ g hg
   have hsq : Spec.map (CommRingCat.ofHom (algebraMap L kbar)) ≫
@@ -284,8 +281,7 @@ theorem geometricQuotientGaloisEquiv_spec
     have hx := separableClosureRestrictMulEquiv_apply_coe k kbar (r.symm τ) x
     rwa [MulEquiv.apply_symm_apply] at hx
   rw [hσ]
-  refine (congrArg (fun q : Aut (finiteEtaleFiberFunctor _) ↦ ((q.asIso.app Y).hom p).val)
-    hQ).trans ?_
+  refine (congrArg (fun q : Aut (finiteEtaleFiberFunctor _) ↦ ((q.app Y).hom p).1) hQ).trans ?_
   dsimp only
   rw [hp₀]
   refine (congrArg Subtype.val

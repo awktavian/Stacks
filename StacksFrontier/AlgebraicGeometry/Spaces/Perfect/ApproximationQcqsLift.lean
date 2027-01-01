@@ -36,21 +36,6 @@ on functions on `V` cutting out `V ∖ U ×_W V`. So `P ⊕ P[1]` lifts to a com
 * `AlgebraicGeometry.Space.exists_isPerfect_lift`: the lift.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.commShift_quasicoherentDerivedEtalePullback
-attribute [local instance] AlgebraicGeometry.Space.etaleModuleLowerShriek_additive
-attribute [local instance] AlgebraicGeometry.Space.isClosedUnderIsomorphisms_qcohDerived
-attribute [local instance]
-  AlgebraicGeometry.Space.isIso_quasicoherentDerivedEtaleAdjunction_counit_of_mono
-attribute [local instance] AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory
-attribute [local instance] AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedEtalePullback
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_etaleModuleLowerShriek
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Pretriangulated
@@ -95,16 +80,12 @@ end CategoryTheory.Pretriangulated
 
 namespace AlgebraicGeometry.Space
 
+attribute [local instance 5000] SheafOfModules.instAbelian
+
 attribute [local instance] HasDerivedCategory.standard etaleModulePullback_additive
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-
-/-- Discrete limits of presheaves on the big fppf site, given directly: instance search for them
-times out under Lean v4.35.0. -/
-local instance (priority := high) hasLimitsOfShape_discrete_presheaf_approximationQcqsLift
-    (J : Type) : HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
 
 /-- **The union of two open subspaces.** For open subspaces `U` and `Y` of an algebraic space
 `W` there is an open subspace `Q` with points `|U| ∪ |Y|`, containing `Y`, through which `U`
@@ -164,7 +145,7 @@ attribute [local instance] smallEtaleRingedSite_hasSheafify_addCommGrpCat
   smallEtaleRingedSite_wEqualsLocallyBijective_addCommGrpCat
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
+  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
 
 /-- **Lifting a perfect object from the open member of an elementary distinguished square**
 (Stacks 08EK and 08EH in the form of Thomason–Trobaugh and Neeman, on the ambient space). Let
@@ -176,22 +157,20 @@ a morphism `α : P ⟶ E|_U` with `E` in `D_QCoh(𝒪_W)`, there are a perfect o
 Restriction to `U` is a finite localization of the compactly generated `D_QCoh(𝒪_W)` (Stacks
 09IY): its kernel is detected by the extension by zero of the Koszul object of functions on `V`
 cutting out `V ∖ U ×_W V`. -/
-theorem exists_isPerfect_lift (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
+theorem exists_isPerfect_lift (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
     (hVa : IsAffineSpace B S hS V) (hUqc : IsQuasiCompactSpace B S hS Uo.toFunctor)
-    (hWqc : IsQuasiCompactSpace B S hS W.obj)
-    (hWqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal W.obj)
-    (P : QuasicoherentDerivedCategory.{u, u} B S hS (edsOpen B S hS hsq).obj
-        (edsOpen B S hS hsq).property)
-    (hP : (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).obj
-        (edsOpen B S hS hsq).property).IsPerfect
+    (hWqc : IsQuasiCompactSpace B S hS W.1)
+    (hWqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal W.1)
+    (P : QuasicoherentDerivedCategory.{u, u} B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2)
+    (hP : (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2).IsPerfect
       P.obj)
-    (E : QuasicoherentDerivedCategory.{u, u} B S hS W.obj W.property)
+    (E : QuasicoherentDerivedCategory.{u, u} B S hS W.1 W.2)
     (α : P ⟶ (quasicoherentDerivedEtalePullback B S hS (edsOpenHom B S hS hsq)
       (isEtale_edsOpenHom B S hS hsq)).obj E) :
-    ∃ (R : QuasicoherentDerivedCategory.{u, u} B S hS W.obj W.property)
+    ∃ (R : QuasicoherentDerivedCategory.{u, u} B S hS W.1 W.2)
       (e : (quasicoherentDerivedEtalePullback B S hS (edsOpenHom B S hS hsq)
         (isEtale_edsOpenHom B S hS hsq)).obj R ≅ P ⊞ P⟦(1 : ℤ)⟧) (a : R ⟶ E),
-      (smallEtaleRingedSite B S hS W.obj W.property).IsPerfect R.obj ∧
+      (smallEtaleRingedSite B S hS W.1 W.2).IsPerfect R.obj ∧
         (quasicoherentDerivedEtalePullback B S hS (edsOpenHom B S hS hsq)
           (isEtale_edsOpenHom B S hS hsq)).map a = e.hom ≫ biprod.desc α 0 := by
   have hZ := B.contains_terminal
@@ -206,18 +185,18 @@ theorem exists_isPerfect_lift (hsq : IsElementaryDistinguishedSquare B S hS W.pr
   obtain ⟨T₀, hT₀, ⟨i⟩⟩ := hVa
   have hT := isTerminalChartOfIso (B := B) (S := S) (hS := hS) T₀ i
   have hTa : IsAffineChart B S hS V (chartOfIso B S hS T₀ i) := hT₀
-  let Kd := koszul (edsEtale B S hS hsq).property l
+  let Kd := koszul (edsEtale B S hS hsq).2 l
   have hKP : IsZero ((edsDerivedRestrictSnd B S hS hsq).obj Kd) :=
     isZero_restrictSnd_koszul hsq l hb
-  have := isGrothendieckAbelian_modules_ringUniverse B S hS W.obj W.property
+  have := isGrothendieckAbelian_modules_ringUniverse B S hS W.1 W.2
   have := isGrothendieckAbelian_modules_ringUniverse B S hS
-    (edsOpen B S hS hsq).obj (edsOpen B S hS hsq).property
-  have := enoughInjectives_modules_ringUniverse B S hS W.obj W.property
+    (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2
+  have := enoughInjectives_modules_ringUniverse B S hS W.1 W.2
   have := enoughInjectives_modules_ringUniverse B S hS
-    (edsOpen B S hS hsq).obj (edsOpen B S hS hsq).property
-  have := hasCoproducts_quasicoherentDerivedCategory_ringUniverse B S hS W.obj W.property
+    (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2
+  have := hasCoproducts_quasicoherentDerivedCategory_ringUniverse B S hS W.1 W.2
   have := hasCoproducts_quasicoherentDerivedCategory_ringUniverse B S hS
-    (edsOpen B S hS hsq).obj (edsOpen B S hS hsq).property
+    (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2
   have := fun J : Type u => preservesCoproducts_quasicoherentDerivedPushforward B S hS
     (edsOpenHom B S hS hsq) hUq hUs J
   let aU := quasicoherentDerivedEtalePullback B S hS (edsOpenHom B S hS hsq)
@@ -233,16 +212,16 @@ theorem exists_isPerfect_lift (hsq : IsElementaryDistinguishedSquare B S hS W.pr
     (QcohDerived B S hS W).prop_of_iso
       (asIso (derivedShriekToPushforwardEtale B S hS hsq Kd hKP)).symm
       (qcohDerived_derivedModulePushforward_obj B S hS _ hVq hVs Kd (qcohDerived_koszul l))
-  let K' : QuasicoherentDerivedCategory.{u, u} B S hS W.obj W.property := ⟨_, hK'qc⟩
+  let K' : QuasicoherentDerivedCategory.{u, u} B S hS W.1 W.2 := ⟨_, hK'qc⟩
   have hK' : IsCompactObject.{u} K' :=
     isCompactObject_of_isQcohCompact B S hS W K' (isQcohCompact_lowerShriek _ _
       (isQcohCompact_of_isCompactObject B S hS (edsEtale B S hS hsq)
-        (koszulQuasicoherent (edsEtale B S hS hsq).property l)
+        (koszulQuasicoherent (edsEtale B S hS hsq).2 l)
         (isCompactObject_koszulQuasicoherent _ hT hTa l)))
   have hLK : IsZero (aU.obj K') :=
     IsZero.of_full_of_faithful_of_isZero (QcohDerived B S hS _).ι _
       (isZero_restrictOpen_derivedShriekEtale B S hS hsq Kd hKP)
-  have hdet : ∀ N : QuasicoherentDerivedCategory.{u, u} B S hS W.obj W.property, IsZero (aU.obj N) →
+  have hdet : ∀ N : QuasicoherentDerivedCategory.{u, u} B S hS W.1 W.2, IsZero (aU.obj N) →
       (∀ (n : ℤ) (x : K'⟦n⟧ ⟶ N), x = 0) → IsZero N := by
     intro N hN hNK
     refine isZero_of_isZero_qcohRestrict_eds hsq N hN ?_
@@ -254,12 +233,12 @@ theorem exists_isPerfect_lift (hsq : IsElementaryDistinguishedSquare B S hS W.pr
     let ιW := (QcohDerived B S hS W).ι
     let adjS := (etaleModuleLowerShriekAdjunction B S hS (edsEtaleHom B S hS hsq)
       (isEtale_edsEtaleHom B S hS hsq)).mapDerivedCategory
-    let y₁ : (ιV.obj (koszulQuasicoherent (edsEtale B S hS hsq).property l))⟦n⟧ ⟶
+    let y₁ : (ιV.obj (koszulQuasicoherent (edsEtale B S hS hsq).2 l))⟦n⟧ ⟶
         ιV.obj (aV.obj N) :=
-      (ιV.commShiftIso n).inv.app (koszulQuasicoherent (edsEtale B S hS hsq).property l) ≫ ιV.map y
+      (ιV.commShiftIso n).inv.app (koszulQuasicoherent (edsEtale B S hS hsq).2 l) ≫ ιV.map y
     let y₂ := (adjS.homEquiv _ _).symm y₁
     let eZ : ιW.obj (K'⟦n⟧) ≅ (edsDerivedShriekEtale B S hS hsq).obj
-        ((ιV.obj (koszulQuasicoherent (edsEtale B S hS hsq).property l))⟦n⟧) :=
+        ((ιV.obj (koszulQuasicoherent (edsEtale B S hS hsq).2 l))⟦n⟧) :=
       (ιW.commShiftIso n).app K' ≪≫
         (((edsDerivedShriekEtale B S hS hsq).commShiftIso n).app Kd).symm
     let y₃ : K'⟦n⟧ ⟶ N := ιW.preimage (eZ.hom ≫ y₂)
@@ -269,11 +248,11 @@ theorem exists_isPerfect_lift (hsq : IsElementaryDistinguishedSquare B S hS W.pr
       exact (cancel_epi eZ.hom).1 (h3.trans comp_zero.symm)
     have h1 : y₁ = 0 := by
       rw [← (adjS.homEquiv _ _).apply_symm_apply y₁]
-      change adjS.homEquiv _ _ y₂ = 0
+      show adjS.homEquiv _ _ y₂ = 0
       rw [h2, Adjunction.homEquiv_unit, Functor.map_zero, comp_zero]
     have h0 : ιV.map y = 0 := (cancel_epi _).1 (h1.trans comp_zero.symm)
     exact ιV.map_injective (h0.trans (Functor.map_zero _ _ _).symm)
-  have hloc : ∀ E' : QuasicoherentDerivedCategory.{u, u} B S hS W.obj W.property,
+  have hloc : ∀ E' : QuasicoherentDerivedCategory.{u, u} B S hS W.1 W.2,
       (∀ (_ : PUnit.{u + 1}) (n : ℤ) (g : K'⟦n⟧ ⟶ E'), g = 0) → IsIso (adjU.unit.app E') :=
     fun E' h => isIso_unit_of_rightOrthogonal adjU K' hLK hdet E' (h PUnit.unit)
   -- a compact generator of `D_QCoh(𝒪_W)`

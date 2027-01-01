@@ -92,11 +92,11 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- There is at most one morphism to an object of the big fppf site of `U` whose structure
 morphism is a closed immersion, that morphism being a monomorphism. -/
 theorem subsingleton_hom_of_isClosedImmersion (U : BigFppfOver B S hS)
-    (V : BigFppfOver B U.left.obj U.left.property)
+    (V : BigFppfOver B U.left.1 U.left.2)
     (hV : _root_.AlgebraicGeometry.IsClosedImmersion V.hom.hom)
-    (T : BigFppfOver B U.left.obj U.left.property) : Subsingleton (T ⟶ V) := by
+    (T : BigFppfOver B U.left.1 U.left.2) : Subsingleton (T ⟶ V) := by
   have : Mono V.hom := B.inclusion.mono_of_mono_map (by
-    change Mono V.hom.hom
+    show Mono V.hom.hom
     infer_instance)
   exact ⟨fun a b ↦ Over.OverMorphism.ext <|
     (cancel_mono V.hom).mp <| (Over.w a).trans (Over.w b).symm⟩
@@ -105,14 +105,13 @@ theorem subsingleton_hom_of_isClosedImmersion (U : BigFppfOver B S hS)
 structural morphism over `S`.**  This is the structural morphism of Stacks 04SG, the one the
 closed-immersion condition of Stacks 04XB tests. -/
 theorem isClosedImmersion_algebraicSpaceMap_of_iso_yoneda (U : BigFppfOver B S hS)
-    (P : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-    (hP : IsAlgebraicSpace B U.left.obj U.left.property P)
-    (V : BigFppfOver B U.left.obj U.left.property) (e : P ≅ yoneda.obj V)
+    (P : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+    (hP : IsAlgebraicSpace B U.left.1 U.left.2 P)
+    (V : BigFppfOver B U.left.1 U.left.2) (e : P ≅ yoneda.obj V)
     (hV : _root_.AlgebraicGeometry.IsClosedImmersion V.hom.hom) :
     Space.IsClosedImmersion B S hS
       (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
-            ⟨P, hP⟩)).hom := by
+        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨P, hP⟩)).hom := by
   have : (Space.closedImmersionProperty B S hS).RespectsIso :=
     MorphismProperty.IsStableUnderBaseChange.respectsIso
   refine (prop_algebraicSpaceMap_iff B S hS (Space.closedImmersionProperty B S hS) U P hP).mpr ?_
@@ -131,7 +130,7 @@ theorem isClosedImmersion_algebraicSpaceMap_of_iso_yoneda (U : BigFppfOver B S h
   have hk : Space.IsClosedImmersion B S hS (yoneda.map k) :=
     MorphismProperty.relative_map (P := MorphismProperty.inverseImage
       (@_root_.AlgebraicGeometry.IsClosedImmersion.{u}) (BigFppfOver.toScheme B S hS)) hV
-  change Space.IsClosedImmersion B S hS (OverShriek.relocalizeToYoneda U.hom P)
+  show Space.IsClosedImmersion B S hS (OverShriek.relocalizeToYoneda U.hom P)
   rw [← hj]
   exact (MorphismProperty.cancel_left_of_respectsIso
     (MorphismProperty.presheaf (MorphismProperty.inverseImage
@@ -149,11 +148,11 @@ through which an object `T` of the big fppf site of `U` maps exactly when `T` is
 the first projection of the 2-fibre product `(Sch/U)_{fppf} ×_{y, 𝒟} 𝒞`. -/
 def HasClosedLocus {𝒞 : BasedCategory.{v₁, u₁} (BigFppfOver B S hS)}
     {𝒟 : BasedCategory.{v₂, u₂} (BigFppfOver B S hS)} (G : 𝒞 ⥤ᵇ 𝒟) : Prop :=
-  ∀ (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒟.obj),
+  ∀ (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒟.obj),
     y ⋙ 𝒟.p = Over.map U.hom →
-    ∃ V : BigFppfOver B U.left.obj U.left.property,
+    ∃ V : BigFppfOver B U.left.1 U.left.2,
       _root_.AlgebraicGeometry.IsClosedImmersion V.hom.hom ∧
-      ∀ T : BigFppfOver B U.left.obj U.left.property,
+      ∀ T : BigFppfOver B U.left.1 U.left.2,
         Nonempty (T ⟶ V) ↔
           ∃ a, (TwoFibreProductOver.fst (Over.map U.hom) 𝒞.p 𝒟.p y G.toFunctor).obj a = T
 
@@ -164,7 +163,7 @@ variable {B S hS} {𝒞 : BasedCategory.{v₁, u₁} (BigFppfOver B S hS)}
 faithful. -/
 private noncomputable def fullyFaithful_fst_of_fullyFaithful (G : 𝒞 ⥤ᵇ 𝒟)
     [G.toFunctor.Full] [G.toFunctor.Faithful] {U : BigFppfOver B S hS}
-    {y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒟.obj} (hy : y ⋙ 𝒟.p = Over.map U.hom) :
+    {y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒟.obj} (hy : y ⋙ 𝒟.p = Over.map U.hom) :
     (TwoFibreProductOver.fst (Over.map U.hom) 𝒞.p 𝒟.p y G.toFunctor).FullyFaithful :=
   fullyFaithfulTwoFibreProductFst (Over.map U.hom) 𝒞.p 𝒟.p y G.toFunctor hy G.w
     (Functor.FullyFaithful.ofFullyFaithful G.toFunctor)
@@ -175,8 +174,8 @@ subscheme the locus cuts out.** -/
 theorem exists_isClosedImmersion_equivalenceOver_of_hasClosedLocus (G : 𝒞 ⥤ᵇ 𝒟)
     (hfull : G.toFunctor.Full) (hfaithful : G.toFunctor.Faithful)
     (hclosed : HasClosedLocus B S hS G) (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒟.obj) (hy : y ⋙ 𝒟.p = Over.map U.hom) :
-    ∃ V : BigFppfOver B U.left.obj U.left.property,
+    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒟.obj) (hy : y ⋙ 𝒟.p = Over.map U.hom) :
+    ∃ V : BigFppfOver B U.left.1 U.left.2,
       _root_.AlgebraicGeometry.IsClosedImmersion V.hom.hom ∧
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒞.p 𝒟.p y G.toFunctor)
@@ -203,7 +202,7 @@ theorem isRepresentableByAlgebraicSpaces_of_hasClosedLocus (G : 𝒞 ⥤ᵇ 𝒟
   intro y hy
   obtain ⟨V, _, he⟩ := exists_isClosedImmersion_equivalenceOver_of_hasClosedLocus B S hS G
     hfull hfaithful hclosed U y hy
-  exact ⟨yoneda.obj V, isAlgebraicSpace_yoneda B U.left.obj U.left.property V, he⟩
+  exact ⟨yoneda.obj V, isAlgebraicSpace_yoneda B U.left.1 U.left.2 V, he⟩
 
 variable (B S hS) in
 /-- **Every algebraic space representing a base change of a fully faithful 1-morphism with a
@@ -212,12 +211,12 @@ values and have the same support. -/
 theorem exists_iso_yoneda_of_equivalenceOver_of_hasClosedLocus (G : 𝒞 ⥤ᵇ 𝒟)
     (hfull : G.toFunctor.Full) (hfaithful : G.toFunctor.Faithful)
     (hclosed : HasClosedLocus B S hS G) (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒟.obj) (hy : y ⋙ 𝒟.p = Over.map U.hom)
-    (P : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒟.obj) (hy : y ⋙ 𝒟.p = Over.map U.hom)
+    (P : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
     (e : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒞.p 𝒟.p y G.toFunctor)
       (presheafOfCategories (P ⋙ typeToCat)).p) :
-    ∃ V : BigFppfOver B U.left.obj U.left.property,
+    ∃ V : BigFppfOver B U.left.1 U.left.2,
       _root_.AlgebraicGeometry.IsClosedImmersion V.hom.hom ∧ Nonempty (P ≅ yoneda.obj V) := by
   obtain ⟨V, hV, hVlocus⟩ := hclosed U y hy
   have hfst := (fullyFaithful_fst_of_fullyFaithful G hy).full
@@ -249,16 +248,15 @@ condition of Stacks 04XB at `AlgebraicGeometry.Space.IsClosedImmersion` written 
 theorem isClosedImmersion_of_hasClosedLocus (G : 𝒞 ⥤ᵇ 𝒟)
     (hfull : G.toFunctor.Full) (hfaithful : G.toFunctor.Faithful)
     (hclosed : HasClosedLocus B S hS G) :
-    ∀ (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒟.obj),
+    ∀ (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒟.obj),
       y ⋙ 𝒟.p = Over.map U.hom →
-      ∀ (P : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-        (hP : IsAlgebraicSpace B U.left.obj U.left.property P),
+      ∀ (P : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+        (hP : IsAlgebraicSpace B U.left.1 U.left.2 P),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒞.p 𝒟.p y G.toFunctor)
           (presheafOfCategories (P ⋙ typeToCat)).p) →
         Space.IsClosedImmersion B S hS (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
-              ⟨P, hP⟩)).hom := by
+          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨P, hP⟩)).hom := by
   intro U y hy P hP he
   obtain ⟨V, hV, ⟨i⟩⟩ := exists_iso_yoneda_of_equivalenceOver_of_hasClosedLocus B S hS G hfull
     hfaithful hclosed U y hy P he.some

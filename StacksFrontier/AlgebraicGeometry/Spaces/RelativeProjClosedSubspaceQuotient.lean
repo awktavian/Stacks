@@ -67,7 +67,7 @@ def quotientHomPoints :
 locally surjective as a map of presheaves on the small étale site of the base. -/
 theorem eventually_isLocallySurjective_quotientMap :
     ∀ᶠ d : ℕ in Filter.atTop, Presheaf.IsLocallySurjective
-      (SmallEtale.topology s.site s.base s.containsBase s.space.obj)
+      (SmallEtale.topology s.site s.base s.containsBase s.space.1)
       ((PresheafOfModules.toPresheaf _).map (J.quotientMap.app (d : ℤ)).val) :=
   Filter.Eventually.of_forall fun d =>
     (Stacks.SheafOfModules.EpiMono.epi_iff_isLocallySurjective _).1
@@ -90,7 +90,7 @@ theorem isClosedImmersion_relativeMapSpaceHom_quotientHomPoints :
 /-- At every scheme point of the base the quotient map is surjective on the sections over the
 affine opens, in every degree. -/
 theorem surjectiveOnAffineSections_quotientHomPoints (T : BigFppfOver s.site s.base s.containsBase)
-    (f : yoneda.obj T ⟶ s.space.obj) :
+    (f : yoneda.obj T ⟶ s.space.1) :
     Stacks.AlgebraicGeometry.ProjBundleSurjection.SurjectiveOnAffineSections
       (J.quotientHomPoints.hom T f) := by
   intro W hW n
@@ -115,7 +115,7 @@ theorem _root_.AlgebraicGeometry.Scheme.Modules.Hom.app_eq_zero_of_eq_comp {X : 
 `𝒜 ⟶ 𝒜 ⧸ J` is killed by the restriction of `𝒜 ⟶ 𝒜 ⧸ I`. -/
 theorem quotientHomPoints_app_eq_zero_of_le {I : s.GradedIdeal}
     (h : ∀ n, J.piece n ≤ I.piece n) (T : BigFppfOver s.site s.base s.containsBase)
-    (f : yoneda.obj T ⟶ s.space.obj) (n : ℤ)
+    (f : yoneda.obj T ⟶ s.space.1) (n : ℤ)
     (W : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T).Opens)
     (a : Γ((s.relativeProjPoints.algebra T f).piece n, W))
     (ha : ((J.quotientHomPoints.hom T f).app n).app W a = 0) :
@@ -127,7 +127,7 @@ theorem quotientHomPoints_app_eq_zero_of_le {I : s.GradedIdeal}
     I.quotientSituation.isQuasicoherent I.quotientSituation.sections_hasCardinalLT
     J.quotientMap (I.toIdeal.quotientMapOfLE h) T f n
   rw [I.toIdeal.quotientMap_comp_quotientMapOfLE h, SheafGradedAlgebraHom.comp_app] at key
-  change ((restrictHom s.mul_comm s.negative_isZero s.isQuasicoherent s.sections_hasCardinalLT
+  show ((restrictHom s.mul_comm s.negative_isZero s.isQuasicoherent s.sections_hasCardinalLT
     I.quotientSituation.mul_comm I.quotientSituation.negative_isZero
     I.quotientSituation.isQuasicoherent I.quotientSituation.sections_hasCardinalLT
     I.quotientMap T f).app n).app W a = 0
@@ -186,7 +186,7 @@ end GradedIdeal
 being a base change of `π` (Stacks 084B). -/
 theorem quasiCompact_relativeProj_toBase
     (hπ : IsQuasiCompact s.site s.base s.containsBase s.π.hom)
-    (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.obj) :
+    (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.1) :
     QuasiCompact (relativeProj (s.relativeProjPoints.algebra T f)).toBase := by
   have h := (presheaf_quasiCompact_of_isQuasiCompact _ _ _
     s.relativeProjPoints.relativelyRepresentable hπ).property f
@@ -215,27 +215,27 @@ variable {Z : AlgebraicSpaces s.site s.base s.containsBase} (i : Z ⟶ s.Proj)
 /-- The base change of a closed subspace `i : Z ⟶ Proj_X(𝒜)` to a scheme point `f : T ⟶ X`,
 as a closed subscheme of `Proj_T(𝒜|_T)`. -/
 def chartClosedSubscheme (T : BigFppfOver s.site s.base s.containsBase)
-    (f : yoneda.obj T ⟶ s.space.obj) :
+    (f : yoneda.obj T ⟶ s.space.1) :
     (BigFppfOver.toScheme s.site s.base s.containsBase).obj
-        ((closedSubspaceOfIsClosedImmersion _ _ _ i hi).property.2.rep.pullback
+        ((closedSubspaceOfIsClosedImmersion _ _ _ i hi).2.2.rep.pullback
           (s.relativeProjPoints.fibreToSpace T f)) ⟶
       (relativeProj (s.relativeProjPoints.algebra T f)).scheme :=
   (BigFppfOver.toScheme s.site s.base s.containsBase).map
-      ((closedSubspaceOfIsClosedImmersion _ _ _ i hi).property.2.rep.snd
+      ((closedSubspaceOfIsClosedImmersion _ _ _ i hi).2.2.rep.snd
         (s.relativeProjPoints.fibreToSpace T f)) ≫
     (s.relativeProjPoints.fibreIso T f).hom
 
 /-- The base change `chartClosedSubscheme i hi T f` of a closed subspace to a scheme point is a
 closed immersion into `Proj_T(𝒜|_T)`. -/
 instance isClosedImmersion_chartClosedSubscheme (T : BigFppfOver s.site s.base s.containsBase)
-    (f : yoneda.obj T ⟶ s.space.obj) :
+    (f : yoneda.obj T ⟶ s.space.1) :
     AlgebraicGeometry.IsClosedImmersion (chartClosedSubscheme i hi T f) := by
   have : AlgebraicGeometry.IsClosedImmersion
       ((BigFppfOver.toScheme s.site s.base s.containsBase).map
-      ((closedSubspaceOfIsClosedImmersion _ _ _ i hi).property.2.rep.snd
+      ((closedSubspaceOfIsClosedImmersion _ _ _ i hi).2.2.rep.snd
         (s.relativeProjPoints.fibreToSpace T f))) :=
-    (closedSubspaceOfIsClosedImmersion _ _ _ i hi).property.2.property _ _ _
-      ((closedSubspaceOfIsClosedImmersion _ _ _ i hi).property.2.rep.isPullback _)
+    (closedSubspaceOfIsClosedImmersion _ _ _ i hi).2.2.property _ _ _
+      ((closedSubspaceOfIsClosedImmersion _ _ _ i hi).2.2.rep.isPullback _)
   unfold chartClosedSubscheme
   infer_instance
 
@@ -244,7 +244,7 @@ instance isClosedImmersion_chartClosedSubscheme (T : BigFppfOver s.site s.base s
 the restriction of `ψ : 𝒜 ⟶ 𝒜 ⧸ ℐ` and the base change `Z ×_X T ⊆ Proj_T(𝒜|_T)` have the same
 ideal sheaf, then `Z` is isomorphic to `Proj_X(𝒜 ⧸ ℐ)` over `Proj_X(𝒜)`. -/
 theorem exists_iso_quotientProjHom_of_chart_ker (T : BigFppfOver s.site s.base s.containsBase)
-    (f : yoneda.obj T ⟶ s.space.obj)
+    (f : yoneda.obj T ⟶ s.space.1)
     (hfE : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme s.site s.base s.containsBase))) f)
@@ -264,7 +264,7 @@ theorem exists_iso_quotientProjHom_of_chart_ker (T : BigFppfOver s.site s.base s
       (s.relativeProjPoints.isPullback T f).flip hf
   have hgE := hg _ hfE
   have hgS := hg _ hfS
-  let W : SmallEtale s.site s.base s.containsBase s.Proj.obj := ⟨CostructuredArrow.mk g, hgE⟩
+  let W : SmallEtale s.site s.base s.containsBase s.Proj.1 := ⟨CostructuredArrow.mk g, hgE⟩
   let Z₁ := closedSubspaceOfIsClosedImmersion _ _ _ i hi
   let Z₂ := closedSubspaceOfIsClosedImmersion _ _ _ J.quotientProjHom
     J.isClosedImmersion_quotientProjHom
@@ -272,23 +272,21 @@ theorem exists_iso_quotientProjHom_of_chart_ker (T : BigFppfOver s.site s.base s
   have := isClosedImmersion_relativeMapHom_of_surjective ψ
     (J.surjectiveOnAffineSections_quotientHomPoints T f)
   -- the chart of `Z₂`
-  have h₂ :
-      ((BigFppfOver.toScheme s.site s.base s.containsBase).map (Z₂.property.2.rep.snd g)).ker =
+  have h₂ : ((BigFppfOver.toScheme s.site s.base s.containsBase).map (Z₂.2.2.rep.snd g)).ker =
       (Stacks.AlgebraicGeometry.Tag07ZGMorphism.relativeMapHom ψ ≫
         (s.relativeProjPoints.fibreIso T f).inv).ker := by
     refine ker_snd_eq_of_mem_iff _ _ _ s.Proj Z₂ W _ fun {a} k => ?_
-    change g.app (op a) k ∈ (Subfunctor.range J.quotientProjHom.hom).obj (op a) ↔ _
+    show g.app (op a) k ∈ (Subfunctor.range J.quotientProjHom.hom).obj (op a) ↔ _
     rw [J.range_quotientProjHom]
     refine (J.quotientHomPoints.mem_range_relativeMapSpaceHom_iff T f k).trans
       (exists_congr fun τ => ?_)
     rw [← Category.assoc, Iso.comp_inv_eq]
   -- the chart of `Z₁`
-  have h₁ : (BigFppfOver.toScheme s.site s.base s.containsBase).map (Z₁.property.2.rep.snd g) =
+  have h₁ : (BigFppfOver.toScheme s.site s.base s.containsBase).map (Z₁.2.2.rep.snd g) =
       chartClosedSubscheme i hi T f ≫ (s.relativeProjPoints.fibreIso T f).inv := by
     rw [chartClosedSubscheme, Category.assoc, Iso.hom_inv_id, Category.comp_id]
-  have hk :
-      ((BigFppfOver.toScheme s.site s.base s.containsBase).map (Z₂.property.2.rep.snd g)).ker =
-      ((BigFppfOver.toScheme s.site s.base s.containsBase).map (Z₁.property.2.rep.snd g)).ker := by
+  have hk : ((BigFppfOver.toScheme s.site s.base s.containsBase).map (Z₂.2.2.rep.snd g)).ker =
+      ((BigFppfOver.toScheme s.site s.base s.containsBase).map (Z₁.2.2.rep.snd g)).ker := by
     rw [h₂, h₁]
     exact le_antisymm (Scheme.Hom.ker_comp_le_ker_comp_of_isIso _ _ _ hrel.le)
       (Scheme.Hom.ker_comp_le_ker_comp_of_isIso _ _ _ hrel.ge)
@@ -302,7 +300,7 @@ Let `f : T ⟶ X` be a surjective étale scheme chart. If the graded ideal of St
 base change `Z ×_X T ⊆ Proj_T(𝒜|_T)` has the sections of the kernel of `𝒜|_T ⟶ (𝒜 ⧸ ℐ)|_T`, then
 `Z` is isomorphic to `Proj_X(𝒜 ⧸ ℐ)` over `Proj_X(𝒜)`. -/
 theorem exists_iso_quotientProjHom_of_chart (T : BigFppfOver s.site s.base s.containsBase)
-    (f : yoneda.obj T ⟶ s.space.obj)
+    (f : yoneda.obj T ⟶ s.space.1)
     (hfE : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme s.site s.base s.containsBase))) f)

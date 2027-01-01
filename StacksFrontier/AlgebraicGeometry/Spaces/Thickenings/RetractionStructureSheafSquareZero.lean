@@ -32,6 +32,8 @@ depend on `τ` beyond the restriction maps.
 
 @[expose] public noncomputable section
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+
 open CategoryTheory CategoryTheory.Limits Opposite Deformation.Artin Deformation.ComplexLift
   Stacks.TensorByBaseModule
 
@@ -171,15 +173,15 @@ section Retraction
 
 variable {X X' : AlgebraicSpaces B S hS} {i : X ⟶ X'} (hi : IsThickeningHom B S hS i)
   {q : X' ⟶ X} (h : i ≫ q = 𝟙 X) (hq : yoneda.relativelyRepresentable q.hom)
-  (p : X.obj ⟶ yoneda.obj (algebraOver k B S hS toS hk))
-  {p' : X'.obj ⟶ yoneda.obj (squareZeroOver k B S hS toS V)}
+  (p : X.1 ⟶ yoneda.obj (algebraOver k B S hS toS hk))
+  {p' : X'.1 ⟶ yoneda.obj (squareZeroOver k B S hS toS V)}
   {τ : squareZeroOver k B S hS toS V ⟶ algebraOver k B S hS toS hk}
 
 /-- **The `k`-algebra structure of `𝒪_X` through `p : X ⟶ Spec k`**: over a chart `W` a scalar
 `c` is the pullback of `c ∈ Γ(Spec k)` along `W ⟶ X ⟶ Spec k`. -/
 abbrev squareZeroCoefficientMap :
-    Stacks.TensorByBaseModule.constantRingPresheaf (C := SmallEtale B S hS X.obj) k ⟶
-      (structureSheaf B S hS X.obj X.property).obj :=
+    Stacks.TensorByBaseModule.constantRingPresheaf (C := SmallEtale B S hS X.1) k ⟶
+      (structureSheaf B S hS X.1 X.2).obj :=
   retractionCoefficientMap B S hS (p := p) k (squareZeroBaseIso k B S hS toS hk).hom
 
 variable {k B S hS toS hk V hq p} in
@@ -188,8 +190,7 @@ def squareZeroRetractionIdealIso
     (hip : i.hom ≫ p' = p ≫ yoneda.map (squareZeroArrow k B S hS toS hk V))
     (hpb : IsPullback q.hom p' p (yoneda.map τ))
     (hβτ : squareZeroArrow k B S hS toS hk V ≫ τ = 𝟙 _) :
-    (tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
-        (structureSheaf B S hS X.obj X.property)
+    (tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1) (structureSheaf B S hS X.1 X.2)
         (SheafOfModules.unit _) (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj ≅
       splitIdeal (thickeningRetractionSection B S hS hq)
         (thickeningRetractionRestriction B S hS hi h hq) :=
@@ -206,10 +207,8 @@ def squareZeroRetractionRingIso
     (hip : i.hom ≫ p' = p ≫ yoneda.map (squareZeroArrow k B S hS toS hk V))
     (hpb : IsPullback q.hom p' p (yoneda.map τ))
     (hβτ : squareZeroArrow k B S hS toS hk V ≫ τ = 𝟙 _) :
-    thickeningRetractionRing B S hS hq ≅ sqZeroExtSheafAnySite (structureSheaf B S hS X.obj
-        X.property)
-      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
-          (structureSheaf B S hS X.obj X.property)
+    thickeningRetractionRing B S hS hq ≅ sqZeroExtSheafAnySite (structureSheaf B S hS X.1 X.2)
+      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1) (structureSheaf B S hS X.1 X.2)
         (SheafOfModules.unit _) (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj) :=
   thickeningRetractionRingIso (φ₀ := squareZeroBaseIso k B S hS toS hk) hi h hip hpb hβτ
     (dualNumbersIdealInclusion k B S hS toS V)
@@ -236,11 +235,11 @@ def squareZeroStructureSheafIso
     (hip : i.hom ≫ p' = p ≫ yoneda.map (squareZeroArrow k B S hS toS hk V))
     (hpb : IsPullback q.hom p' p (yoneda.map τ))
     (hβτ : squareZeroArrow k B S hS toS hk V ≫ τ = 𝟙 _) :
-    structureSheaf B S hS X'.obj X'.property ≅
+    structureSheaf B S hS X'.1 X'.2 ≅
       (thickeningRetractionEquivalence B S hS hi h hq CommRingCat.{u}).functor.obj
-        (sqZeroExtSheafAnySite (structureSheaf B S hS X.obj X.property)
-          ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
-            (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
+        (sqZeroExtSheafAnySite (structureSheaf B S hS X.1 X.2)
+          ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
+            (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
             (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj)) :=
   thickeningRetractionTranspose B S hS hi h hq (squareZeroRetractionRingIso hi h hip hpb hβτ)
 
@@ -268,15 +267,14 @@ def squareZeroModuleEquivalence
     (hpb : IsPullback q.hom p' p (yoneda.map τ))
     (hβτ : squareZeroArrow k B S hS toS hk V ≫ τ = 𝟙 _) :
     SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
-        (sqZeroExtSheafAnySite (structureSheaf B S hS X.obj X.property)
-          ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
-            (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
+        (sqZeroExtSheafAnySite (structureSheaf B S hS X.1 X.2)
+          ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
+            (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
             (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj))) ≌
-      SheafOfModules.{u} (smallEtaleRingSheaf B S hS X'.obj X'.property) :=
+      SheafOfModules.{u} (smallEtaleRingSheaf B S hS X'.1 X'.2) :=
   thickeningHomModuleEquivalence B S hS hi _ |>.trans
     (Stacks.Sheaves.RingedPoint.restrictScalarsEquivalenceOfIso
-      ((sheafCompose (SmallEtale.topology B S hS X'.obj)
-          (forget₂ CommRingCat.{u} RingCat.{u})).mapIso
+      ((sheafCompose (SmallEtale.topology B S hS X'.1) (forget₂ CommRingCat.{u} RingCat.{u})).mapIso
         (squareZeroStructureSheafIso (hq := hq) hi h hip hpb hβτ)).symm)
 
 end Retraction

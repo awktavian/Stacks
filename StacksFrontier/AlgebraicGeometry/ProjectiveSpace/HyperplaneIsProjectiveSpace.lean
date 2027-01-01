@@ -107,10 +107,10 @@ theorem exists_mem_mul_eq_of_mem_span_degreeOne {l : S} (hl : l ∈ 𝒮 1) {D :
     ∃ c ∈ 𝒮 D, x = l * c := by
   classical
   obtain ⟨a, ha⟩ := Ideal.mem_span_singleton'.mp hmem
-  refine ⟨(DirectSum.decompose 𝒮 a D : S), (DirectSum.decompose 𝒮 a D).property, ?_⟩
+  refine ⟨(DirectSum.decompose 𝒮 a D : S), (DirectSum.decompose 𝒮 a D).2, ?_⟩
   have hxa : x = l * a := by rw [← ha]; ring
   have hmul : ∀ i : ℕ, l * (DirectSum.decompose 𝒮 a i : S) ∈ 𝒮 (i + 1) := fun i => by
-    have := SetLike.mul_mem_graded hl (DirectSum.decompose 𝒮 a i).property
+    have := SetLike.mul_mem_graded hl (DirectSum.decompose 𝒮 a i).2
     rwa [Nat.add_comm] at this
   have hkey : ∑ i ∈ (DirectSum.decompose 𝒮 a).support,
         (DirectSum.decompose 𝒮 (l * (DirectSum.decompose 𝒮 a i : S)) (D + 1) : S)
@@ -164,7 +164,7 @@ theorem awayMk_degreeOne_mul {f : S} (hf : f ∈ 𝒮 1) {l : S} (hl : l ∈ �
   rw [HomogeneousLocalization.val_mul, Away.val_mk, Away.val_mk, Away.val_mk,
     Localization.mk_mul, Localization.mk_eq_mk_iff]
   refine Localization.r_of_eq ?_
-  change f ^ n * (l * c) = f ^ 1 * f ^ (k + n) * a
+  show f ^ n * (l * c) = f ^ 1 * f ^ (k + n) * a
   rw [h]
   ring
 
@@ -253,6 +253,19 @@ theorem nonempty_pullbackTwist_projMap (ψ : 𝒮 →+*ᵍ ℬ)
 
 section ZeroScheme
 
+-- A last resort, as in `StacksFrontier/AlgebraicGeometry/ProjChartKernel/Basic.lean`, whose
+-- spellings this section consumes: the two descriptions of the structure sheaf of `Proj 𝒮` agree
+-- only up to unfolding, so without these the instance search and unification that the
+-- invertibility class `AlgebraicGeometry.zeroScheme` asks for sets off inside this section are
+-- prohibitively expensive. The class itself can be stated at `twistingSheaf` without them, and
+-- is, as
+-- `AlgebraicGeometry.ProjectiveSpectrum.Proj.algebraicGeometry_isInvertible_twistingSheaf` of
+-- `StacksFrontier/AlgebraicGeometry/ProjIdealSheaf/Basic.lean`, a file carrying no reducibility
+-- attribute.
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+  Stacks.SheafOfModules.TensorSheafification.structureSheaf
+attribute [local instance_reducible] ProjectiveSpectrum.top
+
 variable [AlgebraicGeometry.SheafOfModules.IsInvertible (AlgebraicGeometry.Proj 𝒮).sheaf.obj
   (AlgebraicGeometry.Proj 𝒮).ringCatSheaf.property (twistingSheaf 𝒮 ((1 : ℕ) : ℤ))]
 
@@ -272,16 +285,16 @@ theorem ker_projMap_eq_zeroScheme (ψ : 𝒮 →+*ᵍ ℬ)
           (twistingSheafModule 𝒮 ((1 : ℕ) : ℤ)) (degreeSection 𝒮 1 l) := by
   have hcl : IsClosedImmersion (Proj.map ψ hψ) :=
     Proj.isClosedImmersion_map_of_surjective' ψ hsurj
-  have hl' : (l : S) ∈ 𝒮 (1 • 1) := by simp [l.property]
+  have hl' : (l : S) ∈ 𝒮 (1 • 1) := by simp [l.2]
   refine Scheme.IdealSheafData.ext_of_iSup_eq_top
     (fun g : 𝒮 1 => (⟨Proj.basicOpen 𝒮 (g : S),
-      Proj.isAffineOpen_basicOpen 𝒮 (g : S) g.property Nat.one_pos⟩ :
+      Proj.isAffineOpen_basicOpen 𝒮 (g : S) g.2 Nat.one_pos⟩ :
         (AlgebraicGeometry.Proj 𝒮).affineOpens)) ?_ fun g => ?_
-  · refine Proj.iSup_basicOpen_eq_top' 𝒮 (fun g : 𝒮 1 => (g : S)) (fun g => ⟨1, g.property⟩) ?_
+  · refine Proj.iSup_basicOpen_eq_top' 𝒮 (fun g : 𝒮 1 => (g : S)) (fun g => ⟨1, g.2⟩) ?_
     rw [show Set.range (fun g : 𝒮 1 => (g : S)) = (𝒮 1 : Set S) from Subtype.range_coe]
     exact hgen
-  · rw [Scheme.Hom.ker_apply, ker_app_projMap_basicOpen 𝒮 ℬ ψ hψ l.property hker g.property,
-      zeroScheme_degreeSection_ideal_basicOpen_of_degree_eq 𝒮 g.property Nat.one_pos 1
+  · rw [Scheme.Hom.ker_apply, ker_app_projMap_basicOpen 𝒮 ℬ ψ hψ l.2 hker g.2,
+      zeroScheme_degreeSection_ideal_basicOpen_of_degree_eq 𝒮 g.2 Nat.one_pos 1
         (by simp) l hl']
     rfl
 
@@ -346,13 +359,13 @@ theorem rangeIdeal_toSpanSingleton {V : Type u} [AddCommGroup V] [Module k V] (w
   refine le_antisymm (Ideal.span_le.mpr ?_) (Ideal.span_le.mpr ?_)
   · rintro _ ⟨a, rfl⟩
     rw [SetLike.mem_coe]
-    change SymmetricAlgebra.ι k V (LinearMap.toSpanSingleton k V w a)
+    show SymmetricAlgebra.ι k V (LinearMap.toSpanSingleton k V w a)
       ∈ Ideal.span {SymmetricAlgebra.ι k V w}
     rw [LinearMap.toSpanSingleton_apply, map_smul, Algebra.smul_def]
     exact Ideal.mul_mem_left _ _ (Ideal.mem_span_singleton_self _)
   · rintro _ rfl
     exact Ideal.subset_span ⟨1, by
-      change SymmetricAlgebra.ι k V (LinearMap.toSpanSingleton k V w 1)
+      show SymmetricAlgebra.ι k V (LinearMap.toSpanSingleton k V w 1)
         = SymmetricAlgebra.ι k V w
       rw [LinearMap.toSpanSingleton_apply, one_smul]⟩
 
@@ -388,9 +401,9 @@ theorem exists_gradedHom_ker_span_degreeOne
   have hIinj : Function.Injective ⇑I := (SymmetricAlgebra.equivMvPolynomial b).symm.injective
   have hIsurj : Function.Surjective ⇑I := (SymmetricAlgebra.equivMvPolynomial b).symm.surjective
   obtain ⟨w, hw⟩ : ∃ w : V, SymmetricAlgebra.ι k V w = I (l : MvPolynomial (Fin (m + 2)) k) := by
-    have hmem := I.map_mem l.property
+    have hmem := I.map_mem l.2
     rwa [show SymPow.symmetricPower 1 k V = LinearMap.range (SymmetricAlgebra.ι k V) by
-      change LinearMap.range (SymmetricAlgebra.ι k V) ^ 1 = _
+      show LinearMap.range (SymmetricAlgebra.ι k V) ^ 1 = _
       rw [pow_one]] at hmem
   have hw0 : w ≠ 0 := fun h0 => hl (hIinj (by rw [← hw, h0, map_zero, map_zero]))
   let W : Submodule k V := k ∙ w
@@ -411,7 +424,7 @@ theorem exists_gradedHom_ker_span_degreeOne
     have hy : (y : SymmetricAlgebra k (V ⧸ W)) ∈
         Submodule.map (SymPow.symAlgMap π).toLinearMap (SymPow.symmetricPower d k V) := by
       rw [SymPow.symmetricPower_map_eq d π hπ]
-      exact y.property
+      exact y.2
     obtain ⟨x, hx, hxy⟩ := hy
     exact ⟨⟨x, hx⟩, Subtype.ext hxy⟩
   have hΨsurj : Function.Surjective
@@ -427,10 +440,10 @@ theorem exists_gradedHom_ker_span_degreeOne
     rw [rangeIdeal_toSpanSingleton (k := k) w] at hz
     obtain ⟨c, hc⟩ := Ideal.mem_span_singleton'.mp hz
     have hzero : Ψ (SymmetricAlgebra.ι k V w) = 0 := by
-      change SymPow.symAlgMap π (SymmetricAlgebra.ι k V w) = 0
+      show SymPow.symAlgMap π (SymmetricAlgebra.ι k V w) = 0
       rw [SymPow.symAlgMap_ι]
       have hπw : π w = 0 := by
-        change W.mkQ w = 0
+        show W.mkQ w = 0
         rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
         exact Submodule.mem_span_singleton_self w
       rw [hπw, map_zero]
@@ -444,12 +457,12 @@ theorem exists_gradedHom_ker_span_degreeOne
       obtain ⟨c', hc'⟩ := hIsurj c
       exact Ideal.mem_span_singleton'.mpr ⟨c', hIinj (by rwa [map_mul, hc', ← hw])⟩
     · obtain ⟨c, hc⟩ := Ideal.mem_span_singleton'.mp hx
-      change H (Ψ (I x)) = 0
+      show H (Ψ (I x)) = 0
       rw [← hc, map_mul, map_mul, ← hw,
         (hkerΨ (SymmetricAlgebra.ι k V w)).2 (Ideal.mem_span_singleton_self _), mul_zero,
         map_zero]
   · refine RingHom.ext fun r => Subtype.ext ?_
-    change SymmetricAlgebra.equivMvPolynomial b' (SymPow.symAlgMap π
+    show SymmetricAlgebra.equivMvPolynomial b' (SymPow.symAlgMap π
       ((SymmetricAlgebra.equivMvPolynomial b).symm (algebraMap k _ r))) = algebraMap k _ r
     rw [AlgEquiv.commutes, AlgHom.commutes, AlgEquiv.commutes]
 
@@ -458,6 +471,11 @@ end Polynomial
 /-! ### The hyperplane -/
 
 section Hyperplane
+
+-- The same last resort as in the `ZeroScheme` section above.
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+  Stacks.SheafOfModules.TensorSheafification.structureSheaf
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 

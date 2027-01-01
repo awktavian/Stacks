@@ -82,8 +82,7 @@ private theorem existsUnique_iff_nonempty_subsingleton {α : Type*} (p : α → 
     (∃! a, p a) ↔ Nonempty {a // p a} ∧ Subsingleton {a // p a} := by
   constructor
   · rintro ⟨c, hc, hu⟩
-    exact ⟨⟨c, hc⟩,
-        ⟨fun d d' => Subtype.ext ((hu d.val d.property).trans (hu d'.val d'.property).symm)⟩⟩
+    exact ⟨⟨c, hc⟩, ⟨fun d d' => Subtype.ext ((hu d.1 d.2).trans (hu d'.1 d'.2).symm)⟩⟩
   · rintro ⟨⟨c, hc⟩, hsub⟩
     exact ⟨c, hc, fun d hd => congrArg Subtype.val (Subsingleton.elim ⟨d, hd⟩ ⟨c, hc⟩)⟩
 
@@ -101,8 +100,8 @@ their maximality and their incidence with the point. -/
 def componentsThroughPack {X : Type*} [TopologicalSpace X] (x : X) :
     {Z : irreducibleComponents X // x ∈ (Z : Set X)} ≃
       {C : Set X // C ∈ irreducibleComponents X ∧ x ∈ C} where
-  toFun Z := ⟨Z.val.val, Z.val.property, Z.property⟩
-  invFun C := ⟨⟨C.val, C.property.1⟩, C.property.2⟩
+  toFun Z := ⟨Z.1.1, Z.1.2, Z.2⟩
+  invFun C := ⟨⟨C.1, C.2.1⟩, C.2.2⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -132,23 +131,22 @@ def componentsThroughEquivOfIsOpenEmbedding {X Y : Type*} [TopologicalSpace X]
     [TopologicalSpace Y] {f : X → Y} (hf : Topology.IsOpenEmbedding f) (x : X) :
     {C : Set X // C ∈ irreducibleComponents X ∧ x ∈ C} ≃
       {D : Set Y // D ∈ irreducibleComponents Y ∧ f x ∈ D} where
-  toFun C := ⟨closure (f '' C.val),
-      closure_image_mem_irreducibleComponents hf C.property.1 C.property.2,
-    subset_closure ⟨x, C.property.2, rfl⟩⟩
-  invFun D := ⟨f ⁻¹' D.val,
-    preimage_mem_irreducibleComponents D.property.1 hf ⟨f x, D.property.2, ⟨x, rfl⟩⟩, D.property.2⟩
+  toFun C := ⟨closure (f '' C.1), closure_image_mem_irreducibleComponents hf C.2.1 C.2.2,
+    subset_closure ⟨x, C.2.2, rfl⟩⟩
+  invFun D := ⟨f ⁻¹' D.1,
+    preimage_mem_irreducibleComponents D.2.1 hf ⟨f x, D.2.2, ⟨x, rfl⟩⟩, D.2.2⟩
   left_inv C := by
     apply Subtype.ext
-    have hpre : f ⁻¹' closure (f '' C.val) ∈ irreducibleComponents X :=
+    have hpre : f ⁻¹' closure (f '' C.1) ∈ irreducibleComponents X :=
       preimage_mem_irreducibleComponents
-        (closure_image_mem_irreducibleComponents hf C.property.1 C.property.2) hf
-        ⟨f x, subset_closure ⟨x, C.property.2, rfl⟩, ⟨x, rfl⟩⟩
+        (closure_image_mem_irreducibleComponents hf C.2.1 C.2.2) hf
+        ⟨f x, subset_closure ⟨x, C.2.2, rfl⟩, ⟨x, rfl⟩⟩
     exact Set.Subset.antisymm
-      (C.property.1.2 hpre.1 fun z hz => subset_closure ⟨z, hz, rfl⟩)
+      (C.2.1.2 hpre.1 fun z hz => subset_closure ⟨z, hz, rfl⟩)
       fun z hz => subset_closure ⟨z, hz, rfl⟩
   right_inv D := Subtype.ext <|
-    closure_image_preimage_of_isPreirreducible f hf.isOpenMap D.val ⟨x, D.property.2⟩
-      D.property.1.1.2 (isClosed_of_mem_irreducibleComponents _ D.property.1)
+    closure_image_preimage_of_isPreirreducible f hf.isOpenMap D.1 ⟨x, D.2.2⟩
+      D.2.1.1.2 (isClosed_of_mem_irreducibleComponents _ D.2.1)
 
 /-- Uniqueness of the irreducible component through a point is invariant under an open
 embedding. -/
@@ -259,57 +257,57 @@ distinguished point is small enough for the chosen big fppf site and is étale o
 theorem exists_smallEtale_refinement_of_etaleNeighborhood
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (U : SmallEtale B S hS F)
-    (p : FieldValuedPoint B S hS (yoneda.obj U.obj.left))
+    (p : FieldValuedPoint B S hS (yoneda.obj U.1.left))
     (N : _root_.AlgebraicGeometry.EtaleNeighborhood
-      ((BigFppfOver.toScheme B S hS).obj U.obj.left) (schemePoint B S hS U.obj.left p)) :
-    ∃ (V : SmallEtale B S hS F) (q : FieldValuedPoint B S hS (yoneda.obj V.obj.left))
-      (j : (BigFppfOver.toScheme B S hS).obj V.obj.left ⟶ N.scheme),
+      ((BigFppfOver.toScheme B S hS).obj U.1.left) (schemePoint B S hS U.1.left p)) :
+    ∃ (V : SmallEtale B S hS F) (q : FieldValuedPoint B S hS (yoneda.obj V.1.left))
+      (j : (BigFppfOver.toScheme B S hS).obj V.1.left ⟶ N.scheme),
       _root_.AlgebraicGeometry.IsOpenImmersion j ∧
-      j.base (schemePoint B S hS V.obj.left q) = N.point ∧
-      pointsMap B S hS (yoneda.obj V.obj.left) V.obj.hom (q.class B S hS (yoneda.obj V.obj.left)) =
-        pointsMap B S hS (yoneda.obj U.obj.left) U.obj.hom
-          (p.class B S hS (yoneda.obj U.obj.left)) := by
+      j.base (schemePoint B S hS V.1.left q) = N.point ∧
+      pointsMap B S hS (yoneda.obj V.1.left) V.1.hom (q.class B S hS (yoneda.obj V.1.left)) =
+        pointsMap B S hS (yoneda.obj U.1.left) U.1.hom
+          (p.class B S hS (yoneda.obj U.1.left)) := by
   classical
-  let X := (BigFppfOver.toScheme B S hS).obj U.obj.left
+  let X := (BigFppfOver.toScheme B S hS).obj U.1.left
   obtain ⟨_, ⟨A, hA, rfl⟩, hpoint, -⟩ :=
     N.scheme.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ N.point) isOpen_univ
   let A' : N.scheme.affineOpens := ⟨A, hA⟩
-  have : IsAffine A'.val.toScheme := A'.property
-  let y : A'.val.toScheme := ⟨N.point, hpoint⟩
-  let w : Scheme.Hom A'.val.toScheme X := A'.val.ι ≫ N.toBase
+  have : IsAffine A'.1.toScheme := A'.2
+  let y : A'.1.toScheme := ⟨N.point, hpoint⟩
+  let w : Scheme.Hom A'.1.toScheme X := A'.1.ι ≫ N.toBase
   have hwpoint : w.base y = N.toBase.base N.point := by
-    change (A'.val.ι ≫ N.toBase).base y = N.toBase.base N.point
+    show (A'.1.ι ≫ N.toBase).base y = N.toBase.base N.point
     rw [Scheme.Hom.comp_apply]
     rfl
-  let hsize : B.Contains A'.val.toScheme :=
-    (Scheme.size_le_of_locallyOfFiniteType w).trans_lt U.obj.left.left.property
+  let hsize : B.Contains A'.1.toScheme :=
+    (Scheme.size_le_of_locallyOfFiniteType w).trans_lt U.1.left.left.property
   let Wobj : B.Schemes := B.obj hsize
-  let wB : B.inclusion.obj Wobj ⟶ B.inclusion.obj U.obj.left.left := w
-  let a₀ : Wobj ⟶ U.obj.left.left := B.inclusion.preimage wB
-  let Wover : BigFppfOver B S hS := Over.mk (a₀ ≫ U.obj.left.hom)
-  let a : Wover ⟶ U.obj.left := Over.homMk a₀
+  let wB : B.inclusion.obj Wobj ⟶ B.inclusion.obj U.1.left.left := w
+  let a₀ : Wobj ⟶ U.1.left.left := B.inclusion.preimage wB
+  let Wover : BigFppfOver B S hS := Over.mk (a₀ ≫ U.1.left.hom)
+  let a : Wover ⟶ U.1.left := Over.homMk a₀
   have haMap : (BigFppfOver.toScheme B S hS).map a = w := B.inclusion.map_preimage wB
   have haEt : Etale ((BigFppfOver.toScheme B S hS).map a) := by
     rw [haMap]
     infer_instance
   let V : SmallEtale B S hS F :=
-    ⟨CostructuredArrow.mk (yoneda.map a ≫ U.obj.hom),
-      etale_comp_of_scheme B S hS a U.obj.hom haEt U.property⟩
-  let q := schemePointRepresentative B S hS V.obj.left y
-  let qU := FieldValuedPoint.map B S hS (yoneda.obj V.obj.left) (yoneda.map a) q
-  have hpointMap : schemePoint B S hS U.obj.left qU = schemePoint B S hS U.obj.left p := by
+    ⟨CostructuredArrow.mk (yoneda.map a ≫ U.1.hom),
+      etale_comp_of_scheme B S hS a U.1.hom haEt U.2⟩
+  let q := schemePointRepresentative B S hS V.1.left y
+  let qU := FieldValuedPoint.map B S hS (yoneda.obj V.1.left) (yoneda.map a) q
+  have hpointMap : schemePoint B S hS U.1.left qU = schemePoint B S hS U.1.left p := by
     rw [schemePoint_map_yoneda, schemePointRepresentative_point]
     calc ((BigFppfOver.toScheme B S hS).map a).base y = w.base y := by rw [haMap]
       _ = N.toBase.base N.point := hwpoint
-      _ = schemePoint B S hS U.obj.left p := N.map_point
-  refine ⟨V, q, A'.val.ι, inferInstance, ?_, ?_⟩
-  · change A'.val.ι.base (schemePoint B S hS V.obj.left q) = N.point
+      _ = schemePoint B S hS U.1.left p := N.map_point
+  refine ⟨V, q, A'.1.ι, inferInstance, ?_, ?_⟩
+  · show A'.1.ι.base (schemePoint B S hS V.1.left q) = N.point
     rw [schemePointRepresentative_point]
     rfl
-  · change pointsMap B S hS (yoneda.obj V.obj.left) (yoneda.map a ≫ U.obj.hom)
-      (q.class B S hS (yoneda.obj V.obj.left)) = _
+  · show pointsMap B S hS (yoneda.obj V.1.left) (yoneda.map a ≫ U.1.hom)
+      (q.class B S hS (yoneda.obj V.1.left)) = _
     rw [pointsMap_comp, Function.comp_apply, pointsMap_class,
-      class_eq_class_of_schemePoint_eq U.obj.left qU p hpointMap, pointsMap_class]
+      class_eq_class_of_schemePoint_eq U.1.left qU p hpointMap, pointsMap_class]
 
 /-! ### The five criteria -/
 
@@ -319,29 +317,29 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **Stacks 06DK, condition (1).** The local ring of every étale chart of `F` at every point
 above `x` has a unique minimal prime. -/
 def HasUniqueMinimalPrimeOnEtaleCharts (x : points B S hS F) : Prop :=
-  ∀ (U : SmallEtale B S hS F) (p : FieldValuedPoint B S hS (yoneda.obj U.obj.left)),
-    pointsMap B S hS (yoneda.obj U.obj.left) U.obj.hom
-        (p.class B S hS (yoneda.obj U.obj.left)) = x →
-      ∃! q : Ideal (((BigFppfOver.toScheme B S hS).obj U.obj.left).presheaf.stalk
-        (schemePoint B S hS U.obj.left p)), q ∈ minimalPrimes _
+  ∀ (U : SmallEtale B S hS F) (p : FieldValuedPoint B S hS (yoneda.obj U.1.left)),
+    pointsMap B S hS (yoneda.obj U.1.left) U.1.hom
+        (p.class B S hS (yoneda.obj U.1.left)) = x →
+      ∃! q : Ideal (((BigFppfOver.toScheme B S hS).obj U.1.left).presheaf.stalk
+        (schemePoint B S hS U.1.left p)), q ∈ minimalPrimes _
 
 /-- **Stacks 06DK, condition (2).** Every étale chart of `F` has a unique irreducible
 component through every point above `x`. -/
 def HasUniqueIrreducibleComponentOnEtaleCharts (x : points B S hS F) : Prop :=
-  ∀ (U : SmallEtale B S hS F) (p : FieldValuedPoint B S hS (yoneda.obj U.obj.left)),
-    pointsMap B S hS (yoneda.obj U.obj.left) U.obj.hom
-        (p.class B S hS (yoneda.obj U.obj.left)) = x →
-      ∃! Z : irreducibleComponents ((BigFppfOver.toScheme B S hS).obj U.obj.left),
-        schemePoint B S hS U.obj.left p ∈ (Z : Set _)
+  ∀ (U : SmallEtale B S hS F) (p : FieldValuedPoint B S hS (yoneda.obj U.1.left)),
+    pointsMap B S hS (yoneda.obj U.1.left) U.1.hom
+        (p.class B S hS (yoneda.obj U.1.left)) = x →
+      ∃! Z : irreducibleComponents ((BigFppfOver.toScheme B S hS).obj U.1.left),
+        schemePoint B S hS U.1.left p ∈ (Z : Set _)
 
 /-- **Stacks 06DK, condition (3).** The local ring of every étale chart of `F` at every point
 above `x` is unibranch. -/
 def IsUnibranchOnEtaleCharts (x : points B S hS F) : Prop :=
-  ∀ (U : SmallEtale B S hS F) (p : FieldValuedPoint B S hS (yoneda.obj U.obj.left)),
-    pointsMap B S hS (yoneda.obj U.obj.left) U.obj.hom
-        (p.class B S hS (yoneda.obj U.obj.left)) = x →
-      _root_.IsUnibranch (((BigFppfOver.toScheme B S hS).obj U.obj.left).presheaf.stalk
-        (schemePoint B S hS U.obj.left p))
+  ∀ (U : SmallEtale B S hS F) (p : FieldValuedPoint B S hS (yoneda.obj U.1.left)),
+    pointsMap B S hS (yoneda.obj U.1.left) U.1.hom
+        (p.class B S hS (yoneda.obj U.1.left)) = x →
+      _root_.IsUnibranch (((BigFppfOver.toScheme B S hS).obj U.1.left).presheaf.stalk
+        (schemePoint B S hS U.1.left p))
 
 /-- **Stacks 06DK, condition (5).** The étale local ring of `F` at every geometric point above
 `x` has a unique minimal prime. -/
@@ -359,7 +357,7 @@ private theorem hasUniqueMinimalPrimeOnEtaleCharts_iff_hasUniqueIrreducibleCompo
       HasUniqueIrreducibleComponentOnEtaleCharts B S hS F x :=
   forall₃_congr fun U p _ =>
     (existsUnique_irreducibleComponent_iff_existsUnique_minimalPrimes_stalk
-      ((BigFppfOver.toScheme B S hS).obj U.obj.left) (schemePoint B S hS U.obj.left p)).symm
+      ((BigFppfOver.toScheme B S hS).obj U.1.left) (schemePoint B S hS U.1.left p)).symm
 
 /-- Condition (2) implies condition (4): an étale neighbourhood of a point of a chart is
 refined by an open subscheme of a smaller chart, whose branches condition (2) controls. -/
@@ -373,7 +371,7 @@ private theorem isGeometricallyUnibranchAt_of_hasUniqueIrreducibleComponent
     exists_smallEtale_refinement_of_etaleNeighborhood B S hS F U p N
   have : _root_.AlgebraicGeometry.IsOpenImmersion j := hj
   simpa only [hjq] using (existsUnique_irreducibleComponent_congr j.isOpenEmbedding
-    (schemePoint B S hS V.obj.left q)).mp (h V q (hclass.trans hp))
+    (schemePoint B S hS V.1.left q)).mp (h V q (hclass.trans hp))
 
 /-- Condition (4) implies condition (3): a geometrically unibranch local ring is unibranch. -/
 private theorem isUnibranchOnEtaleCharts_of_isGeometricallyUnibranchAt (x : points B S hS F)
@@ -446,29 +444,28 @@ private theorem isGeometricallyUnibranchAt_of_hasUniqueMinimalPrimeAtGeometricPo
       contained := hΩ
       toBase := B.inclusion.map (f ≫ p.siteObject.hom)
       value := a }
-  let q : FieldValuedPoint B S hS (yoneda.obj U.obj.left) :=
+  let q : FieldValuedPoint B S hS (yoneda.obj U.1.left) :=
     FieldValuedPoint.map B S hS (yoneda.obj p.siteObject) (yoneda.map p.value) r
-  have hqclass : pointsMap B S hS (yoneda.obj U.obj.left) U.obj.hom
-      (q.class B S hS (yoneda.obj U.obj.left)) = x := by
-    calc pointsMap B S hS (yoneda.obj U.obj.left) U.obj.hom
-          (q.class B S hS (yoneda.obj U.obj.left))
-        = (FieldValuedPoint.map B S hS (yoneda.obj U.obj.left) U.obj.hom q).class B S hS F :=
+  have hqclass : pointsMap B S hS (yoneda.obj U.1.left) U.1.hom
+      (q.class B S hS (yoneda.obj U.1.left)) = x := by
+    calc pointsMap B S hS (yoneda.obj U.1.left) U.1.hom
+          (q.class B S hS (yoneda.obj U.1.left))
+        = (FieldValuedPoint.map B S hS (yoneda.obj U.1.left) U.1.hom q).class B S hS F :=
           (pointsMap_class _ _ _ _ _ _).symm
-      _ = (FieldValuedPoint.map B S hS (yoneda.obj U.obj.left) U.obj.hom p).class B S hS F :=
+      _ = (FieldValuedPoint.map B S hS (yoneda.obj U.1.left) U.1.hom p).class B S hS F :=
           FieldValuedPoint.class_eq_class_of_hasCommonExtension B S hS F
-            (FieldValuedPoint.hasCommonExtension_map B S hS (yoneda.obj U.obj.left) U.obj.hom
-              ⟨q, FieldValuedPoint.dominates_refl B S hS (yoneda.obj U.obj.left) q, ⟨a, rfl⟩⟩)
-      _ = x := (pointsMap_class B S hS (yoneda.obj U.obj.left) U.obj.hom p).trans hp
+            (FieldValuedPoint.hasCommonExtension_map B S hS (yoneda.obj U.1.left) U.1.hom
+              ⟨q, FieldValuedPoint.dominates_refl B S hS (yoneda.obj U.1.left) q, ⟨a, rfl⟩⟩)
+      _ = x := (pointsMap_class B S hS (yoneda.obj U.1.left) U.1.hom p).trans hp
   let g : GeometricPoint B S hS F :=
-    ⟨FieldValuedPoint.map B S hS (yoneda.obj U.obj.left) U.obj.hom q,
-        AlgebraicClosure.isAlgClosed K⟩
+    ⟨FieldValuedPoint.map B S hS (yoneda.obj U.1.left) U.1.hom q, AlgebraicClosure.isAlgClosed K⟩
   let V : SmallEtaleNeighborhood g := { chart := U, point := q.value, point_comp := rfl }
   have hrpoint : schemePoint B S hS p.siteObject r = closedPoint K := by
-    change (B.inclusion.map f) (closedPoint Ω) = _
+    show (B.inclusion.map f) (closedPoint Ω) = _
     rw [B.inclusion.map_preimage f₀]
-    change PrimeSpectrum.comap (algebraMap K Ω) (closedPoint Ω) = closedPoint K
+    show PrimeSpectrum.comap (algebraMap K Ω) (closedPoint Ω) = closedPoint K
     simp
-  have hpoint : schemePoint B S hS U.obj.left q = schemePoint B S hS U.obj.left p := by
+  have hpoint : schemePoint B S hS U.1.left q = schemePoint B S hS U.1.left p := by
     rw [schemePoint_map_yoneda, hrpoint]
     rfl
   exact isGeometricallyUnibranch_stalk_congr hpoint

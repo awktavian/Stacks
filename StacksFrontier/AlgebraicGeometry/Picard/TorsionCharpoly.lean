@@ -148,13 +148,13 @@ theorem levelEmb_bijective (N : ℕ)
     exact funext fun i => scaleEmb_injective h (congrFun (E.symm.injective (Subtype.ext h1)) i)
   · have hxN : (x : P) ∈ Submodule.torsionBy ℤ P ((ℓ : ℤ) ^ N) := by
       rw [Submodule.mem_torsionBy_iff, ← Nat.sub_add_cancel h, pow_add, mul_smul,
-        (Submodule.mem_torsionBy_iff _ _).1 x.property, smul_zero]
+        (Submodule.mem_torsionBy_iff _ _).1 x.2, smul_zero]
     set z := E ⟨x, hxN⟩
     have hz : ∀ i, (ℓ ^ n) • z i = 0 := fun i => by
       have : ((ℓ : ℤ) ^ n) • z = 0 := by
         rw [← map_zsmul,
           show ((ℓ : ℤ) ^ n) • (⟨x, hxN⟩ : Submodule.torsionBy ℤ P ((ℓ : ℤ) ^ N)) = 0 from
-            Subtype.ext ((Submodule.mem_torsionBy_iff _ _).1 x.property), map_zero]
+            Subtype.ext ((Submodule.mem_torsionBy_iff _ _).1 x.2), map_zero]
       have := congrFun this i
       rw [Pi.smul_apply, Pi.zero_apply] at this
       rw [← this, ← natCast_zsmul]
@@ -184,7 +184,7 @@ theorem levelMatrix_map_castHom (N : ℕ)
     simp [b]
   have key : ∀ y, levelMap u n (Φ y) = Φ (A'.mulVec y) := fun y => by
     apply Subtype.ext
-    change u (Φ y : P) = _
+    show u (Φ y : P) = _
     rw [hΦ, hΦ, ← coe_levelMatrix_mulVec]
     congr 3
     funext i
@@ -202,7 +202,7 @@ theorem coe_levelMap_pow_apply (N k : ℕ) (x : Submodule.torsionBy ℤ P ((ℓ 
   induction k generalizing x with
   | zero => rfl
   | succ k ih =>
-    rw [pow_succ, mul_apply_eq_comp, ih, pow_succ]
+    rw [pow_succ, Module.End.mul_apply, ih, pow_succ]
     rfl
 
 omit hℓ in
@@ -214,8 +214,8 @@ theorem coe_aeval_levelMap_apply (N : ℕ) (R : ℤ[X]) (x : Submodule.torsionBy
     rw [map_add, map_add, LinearMap.add_apply, Submodule.coe_add, hR, hS]
     rfl
   | monomial k a =>
-    rw [aeval_monomial, aeval_monomial, mul_apply_eq_comp]
-    change _ = (algebraMap ℤ (AddMonoid.End P) a) (((asEnd u) ^ k) (x : P))
+    rw [aeval_monomial, aeval_monomial, Module.End.mul_apply]
+    show _ = (algebraMap ℤ (AddMonoid.End P) a) (((asEnd u) ^ k) (x : P))
     rw [← coe_levelMap_pow_apply, Algebra.algebraMap_eq_smul_one, Algebra.algebraMap_eq_smul_one,
       LinearMap.smul_apply, Submodule.coe_smul_of_tower]
     rfl
@@ -229,7 +229,7 @@ theorem aeval_levelMatrix_mulVec (N : ℕ)
       (aeval (asEnd u) R) (E.symm z : P) := by
   have hR : aeval (levelMatrix u N E) R = LinearMap.toMatrix (levelBasis N E) (levelBasis N E)
       (aeval (levelMap u N) R) := by
-    change aeval ((LinearMap.toMatrixAlgEquiv (levelBasis N E)) (levelMap u N)) R =
+    show aeval ((LinearMap.toMatrixAlgEquiv (levelBasis N E)) (levelMap u N)) R =
       (LinearMap.toMatrixAlgEquiv (levelBasis N E)) (aeval (levelMap u N) R)
     exact aeval_algHom_apply
       ((LinearMap.toMatrixAlgEquiv (levelBasis N E)).toAlgHom.restrictScalars ℤ) (levelMap u N) R
@@ -241,7 +241,7 @@ theorem aeval_levelMatrix_mulVec (N : ℕ)
 omit [∀ n : ℕ, Module (ZMod (ℓ ^ n)) (Submodule.torsionBy ℤ P ((ℓ : ℤ) ^ n))] in
 /-- Ultrametric: `‖x‖ = ‖y‖` if `‖x - y‖ < ‖y‖`, in `ℤ_ℓ`. -/
 theorem padicInt_norm_eq_of_norm_sub_lt {x y : ℤ_[ℓ]} (h : ‖x - y‖ < ‖y‖) : ‖x‖ = ‖y‖ := by
-  rw [← PadicInt.norm_coe, ← PadicInt.norm_coe] at h ⊢
+  rw [← PadicInt.padic_norm_e_of_padicInt, ← PadicInt.padic_norm_e_of_padicInt] at h ⊢
   rw [PadicInt.coe_sub] at h
   have := Padic.add_eq_max_of_ne h.ne'
   rw [add_sub_cancel] at this
@@ -311,25 +311,25 @@ private def kerMulVecModEquivTors (N : ℕ)
     (B : Matrix (Fin r) (Fin r) ℤ)
     (hB : (Int.castRingHom (ZMod (ℓ ^ N))).mapMatrix B = aeval (levelMatrix u N E) R) :
     (mulVecMod (ℓ := ℓ) B N).ker ≃ tors (aeval (asEnd u) R).ker (ℓ ^ N) where
-  toFun z := ⟨⟨E.symm z.val, by
+  toFun z := ⟨⟨E.symm z.1, by
     change (aeval (asEnd u) R) _ = 0
     rw [← aeval_levelMatrix_mulVec]
-    have hz := z.property
+    have hz := z.2
     rw [AddMonoidHom.mem_ker] at hz
-    change (B.map (Int.castRingHom (ZMod (ℓ ^ N)))).mulVec z.val = 0 at hz
+    change (B.map (Int.castRingHom (ZMod (ℓ ^ N)))).mulVec z.1 = 0 at hz
     rw [← RingHom.mapMatrix_apply, hB] at hz
     rw [hz, map_zero]
     rfl⟩, by
       rw [mem_tors]
       apply Subtype.ext
-      have := (E.symm z.val).property
+      have := (E.symm z.1).2
       rw [Submodule.mem_torsionBy_iff] at this
       rw [AddSubgroup.coe_nsmul, AddSubgroup.coe_zero, ← natCast_zsmul]
       push_cast
       exact this⟩
-  invFun x := ⟨E ⟨x.val.val, by
+  invFun x := ⟨E ⟨x.1.1, by
       rw [Submodule.mem_torsionBy_iff]
-      have h' := congrArg Subtype.val (mem_tors.1 x.property)
+      have h' := congrArg Subtype.val (mem_tors.1 x.2)
       rw [AddSubgroup.coe_nsmul, AddSubgroup.coe_zero, ← natCast_zsmul] at h'
       push_cast at h'
       exact h'⟩, by
@@ -339,8 +339,8 @@ private def kerMulVecModEquivTors (N : ℕ)
       apply E.symm.injective
       apply Subtype.ext
       rw [map_zero, Submodule.coe_zero, aeval_levelMatrix_mulVec, AddEquiv.symm_apply_apply]
-      exact x.val.property⟩
-  left_inv z := Subtype.ext (E.apply_symm_apply z.val)
+      exact x.1.2⟩
+  left_inv z := Subtype.ext (E.apply_symm_apply z.1)
   right_inv x := by
     apply Subtype.ext
     apply Subtype.ext
@@ -383,7 +383,7 @@ private theorem norm_resultant_eq_of_natCard_ker
       Stacks.Polynomial.det_aeval_eq_resultant_charpoly_int,
       show (PadicInt.toZModPow N).comp ιZ = Int.castRingHom (ZMod (ℓ ^ N)) from
         RingHom.ext_int _ _]
-    change A.charpoly.resultant _ r R.natDegree = _
+    show A.charpoly.resultant _ r R.natDegree = _
     rw [← hB, Matrix.charpoly_map, resultant_map_map, eq_intCast]
   have hsub : ‖F.resultant (R.map ιZ) r R.natDegree - (BR.det : ℤ_[ℓ])‖ ≤
       (ℓ : ℝ) ^ (-(N : ℤ)) := by
@@ -453,15 +453,15 @@ theorem charpoly_levelMatrix_eq (p : ℕ) (hp : p.Prime) (hpℓ : p ≠ ℓ)
     rw [one_mul, hχres] at hres
     have hres' : χ.resultant R ≠ 0 := fun h0 => hres (by rw [h0, map_zero])
     rw [hχres, hFres]
-    change ‖((F.resultant (R.map ιZ) r R.natDegree : ℤ_[ℓ]) : ℚ_[ℓ])‖ =
+    show ‖((F.resultant (R.map ιZ) r R.natDegree : ℤ_[ℓ]) : ℚ_[ℓ])‖ =
       ‖((χ.resultant R : ℤ) : ℚ_[ℓ])‖
-    rw [PadicInt.norm_coe,
+    rw [PadicInt.padic_norm_e_of_padicInt,
       norm_resultant_eq_of_natCard_ker u E' F hF R hres' (hker R hR0 hres'),
-      ← PadicInt.norm_coe, PadicInt.coe_intCast]
+      ← PadicInt.padic_norm_e_of_padicInt, PadicInt.coe_intCast]
   rw [← charpoly_levelMatrix_map u n (E' n) (le_refl n) E,
     show ZMod.castHom (pow_dvd_pow ℓ (le_refl n)) (ZMod (ℓ ^ n)) = RingHom.id _ from
       ZMod.castHom_self, Polynomial.map_id]
-  change c n = _
+  show c n = _
   rw [← hF n, hFχ, Polynomial.map_map,
     show (PadicInt.toZModPow n).comp ιZ = Int.castRingHom (ZMod (ℓ ^ n)) from RingHom.ext_int _ _]
 

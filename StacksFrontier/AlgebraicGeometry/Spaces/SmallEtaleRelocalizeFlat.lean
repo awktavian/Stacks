@@ -48,7 +48,7 @@ is that morphism followed by the factorization carried by the chart. -/
 theorem relocalize_chart_app_fst_fst
     (V : CostructuredArrow yoneda ((OverShriek.relocalizePresheafFunctor h).obj X))
     {Z : BigFppfOver B S hS} (k : Z ⟶ V.left) :
-    (V.hom.app (op Z) k).val.1 = k.left ≫ (yonedaEquiv V.hom).val.1 := by
+    (V.hom.app (op Z) k).1.1 = k.left ≫ (yonedaEquiv V.hom).1.1 := by
   have e : V.hom.app (op Z) k =
       ((OverShriek.relocalizePresheafFunctor h).obj X).map k.op (yonedaEquiv V.hom) := by
     rw [yonedaEquiv_naturality, yonedaEquiv_comp, yonedaEquiv_yoneda_map]
@@ -59,10 +59,10 @@ theorem relocalize_chart_app_fst_fst
 its section.** -/
 theorem relocalizeChartBase_eq
     (V : CostructuredArrow yoneda ((OverShriek.relocalizePresheafFunctor h).obj X)) :
-    relocalizeChartBase B W S hW hS h V = (yonedaEquiv V.hom).val.1 := by
+    relocalizeChartBase B W S hW hS h V = (yonedaEquiv V.hom).1.1 := by
   have e := congrArg
     (fun a : yoneda.obj V.left ⟶ (OverShriek.relocalizePresheafFunctor h).obj X =>
-      (yonedaEquiv a).val.1) (relocalizeChartDescent_spec B W S hW hS h V)
+      (yonedaEquiv a).1.1) (relocalizeChartDescent_spec B W S hW hS h V)
   refine Eq.trans ?_ e.symm
   change _ = (𝟙 _ ≫ 𝟙 _) ≫ relocalizeChartBase B W S hW hS h V
   rw [Category.comp_id, Category.id_comp]
@@ -95,7 +95,7 @@ theorem ChartDiagram.g_left_comp_relocalizeChartBase
   rw [relocalizeChartBase_eq, relocalizeChartBase_eq]
   have e := congrArg
     (fun a : yoneda.obj d.U.obj.left ⟶ (OverShriek.relocalizePresheafFunctor h).obj Y =>
-      (yonedaEquiv a).val.1) d.comm
+      (yonedaEquiv a).1.1) d.comm
   simp only [yonedaEquiv_comp, yonedaEquiv_yoneda_map] at e
   rw [relocalize_chart_app_fst_fst] at e
   exact e.symm
@@ -120,9 +120,6 @@ def ChartDiagram.derelocalizeSE
     rw [← relocalizeChart_comp, ← relocalizeChart_naturality]
     have sU := relocalizeChartDescent_spec B W S hW hS h d.U.obj
     have sV := relocalizeChartDescent_spec B W S hW hS h d.V.obj
-    have : Epi (yoneda.map (relocalizeBaseHom B W S hW hS h
-        (relocalizeChartBase_comp B W S hW hS h d.U.obj))) :=
-      @IsIso.epi_of_iso _ _ _ _ _ (Functor.map_isIso _ _)
     rw [← cancel_epi (yoneda.map (relocalizeBaseHom B W S hW hS h
       (relocalizeChartBase_comp B W S hW hS h d.U.obj))), ← Category.assoc, ← sU, d.comm]
     have hsq : relocalizeBaseHom B W S hW hS h (relocalizeChartBase_comp B W S hW hS h d.U.obj) ≫

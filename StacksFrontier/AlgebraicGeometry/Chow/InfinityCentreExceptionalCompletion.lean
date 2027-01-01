@@ -55,10 +55,10 @@ section GluingData
 
 /-- The structure morphisms of the charts of `E` to the affine opens of `X` are compatible with
 restriction. -/
-theorem exceptionalProjChartToOpen_naturality {U V : X.affineOpens} (h : V.val ≤ U.val) :
+theorem exceptionalProjChartToOpen_naturality {U V : X.affineOpens} (h : V.1 ≤ U.1) :
     exceptionalProjChartRestrict i h ≫ exceptionalProjChartToOpen i U =
       exceptionalProjChartToOpen i V ≫ X.homOfLE h := by
-  rw [← cancel_mono U.val.ι, Category.assoc, Category.assoc, Scheme.homOfLE_ι,
+  rw [← cancel_mono U.1.ι, Category.assoc, Category.assoc, Scheme.homOfLE_ι,
     (isPullback_exceptionalProjChart i U).w, (isPullback_exceptionalProjChart i V).w,
     ← Category.assoc, exceptionalProjChartRestrict_exceptionalProjChart]
 
@@ -69,7 +69,7 @@ abbrev exceptionalBasisGluingData : Scheme.BasisGluingData X X.affineOpens where
   proj U := exceptionalProjChartToOpen i U
   res h := exceptionalProjChartRestrict i h
   isPullback_res {V U} h := by
-    refine IsPullback.of_right (h₁₂ := exceptionalProjChart i U) (h₂₂ := U.val.ι)
+    refine IsPullback.of_right (h₁₂ := exceptionalProjChart i U) (h₂₂ := U.1.ι)
       (v₁₃ := exceptionalDivisorToCentre i ≫ i) ?_ (exceptionalProjChartToOpen_naturality i h)
       (isPullback_exceptionalProjChart i U).flip
     rw [exceptionalProjChartRestrict_exceptionalProjChart i h, Scheme.homOfLE_ι]
@@ -121,7 +121,7 @@ def completionGluingChart (U : X.affineOpens) :
         (dualSheaf (VirtualNormalBundle.ofIsRegularImmersion i hi).bundle) :=
   exceptionalChartProjInv i U hi ≫
     (Stacks.AlgebraicGeometry.RelativeProj.relativeProj (completionAlgebra (dualSheaf
-      (VirtualNormalBundle.ofIsRegularImmersion i hi).bundle))).chart (i ⁻¹ᵁ U.val)
+      (VirtualNormalBundle.ofIsRegularImmersion i hi).bundle))).chart (i ⁻¹ᵁ U.1)
         (isAffineOpen_centrePreimage i U)
 
 /-- `Proj B_U ≅ Proj Γ(Z ∩ U, Sym(𝒞 ⊕ 𝒪_Z))` followed by the structure morphism to `Z ∩ U` is the
@@ -129,14 +129,14 @@ structure morphism of `Proj B_U`. -/
 theorem exceptionalChartProjInv_projInclusionToOpen (U : X.affineOpens) :
     exceptionalChartProjInv i U hi ≫ Stacks.AlgebraicGeometry.RelativeProj.projInclusionToOpen
         (completionAlgebra (dualSheaf (VirtualNormalBundle.ofIsRegularImmersion i hi).bundle))
-        (i ⁻¹ᵁ U.val) (isAffineOpen_centrePreimage i U) =
+        (i ⁻¹ᵁ U.1) (isAffineOpen_centrePreimage i U) =
       centreChartToSpec i U ≫ (isAffineOpen_centrePreimage i U).isoSpec.inv := by
-  change exceptionalChartProjInv i U hi ≫ (Proj.toSpecZero ((completionAlgebra (dualSheaf
-        (VirtualNormalBundle.ofIsRegularImmersion i hi).bundle)).grading (i ⁻¹ᵁ U.val)) ≫
+  show exceptionalChartProjInv i U hi ≫ (Proj.toSpecZero ((completionAlgebra (dualSheaf
+        (VirtualNormalBundle.ofIsRegularImmersion i hi).bundle)).grading (i ⁻¹ᵁ U.1)) ≫
       Spec.map (CommRingCat.ofHom ((GradedRing.projZeroRingHom' ((completionAlgebra (dualSheaf
-        (VirtualNormalBundle.ofIsRegularImmersion i hi).bundle)).grading (i ⁻¹ᵁ U.val))).comp
+        (VirtualNormalBundle.ofIsRegularImmersion i hi).bundle)).grading (i ⁻¹ᵁ U.1))).comp
           ((completionAlgebra (dualSheaf
-            (VirtualNormalBundle.ofIsRegularImmersion i hi).bundle)).strHom (i ⁻¹ᵁ U.val)))) ≫
+            (VirtualNormalBundle.ofIsRegularImmersion i hi).bundle)).strHom (i ⁻¹ᵁ U.1)))) ≫
     (isAffineOpen_centrePreimage i U).isoSpec.inv) = _
   rw [← Category.assoc, ← Category.assoc, Category.assoc (exceptionalChartProjInv i U hi),
     exceptionalChartProjInv_toSpecZero]
@@ -145,7 +145,7 @@ theorem exceptionalChartProjInv_projInclusionToOpen (U : X.affineOpens) :
 theorem exceptionalChartProjInv_toOpen (U : X.affineOpens) :
     exceptionalChartProjInv i U hi ≫ Stacks.AlgebraicGeometry.RelativeProj.projInclusionToOpen
         (completionAlgebra (dualSheaf (VirtualNormalBundle.ofIsRegularImmersion i hi).bundle))
-        (i ⁻¹ᵁ U.val) (isAffineOpen_centrePreimage i U) ≫ (i ∣_ U.val) =
+        (i ⁻¹ᵁ U.1) (isAffineOpen_centrePreimage i U) ≫ (i ∣_ U.1) =
       exceptionalProjChartToOpen i U := by
   rw [← Category.assoc, exceptionalChartProjInv_projInclusionToOpen, Category.assoc]
   rfl
@@ -153,12 +153,12 @@ theorem exceptionalChartProjInv_toOpen (U : X.affineOpens) :
 /-- **The chart of `𝐏(𝒞 ⊕ 𝒪_Z)` over `Z ∩ U` is the part of `𝐏(𝒞 ⊕ 𝒪_Z)` over `U`**, with source
 the chart `Proj B_U` of `E`. -/
 theorem isPullback_completionGluingChart (U : X.affineOpens) :
-    IsPullback (exceptionalProjChartToOpen i U) (completionGluingChart i hi U) U.val.ι
+    IsPullback (exceptionalProjChartToOpen i U) (completionGluingChart i hi U) U.1.ι
       (Stacks.ProjectiveCompletion.projectiveCompletionProj
         (dualSheaf (VirtualNormalBundle.ofIsRegularImmersion i hi).bundle) ≫ i) := by
   have h1 := ((Stacks.AlgebraicGeometry.RelativeProj.relativeProj (completionAlgebra (dualSheaf
-      (VirtualNormalBundle.ofIsRegularImmersion i hi).bundle))).chart_isPullback (i ⁻¹ᵁ U.val)
-        (isAffineOpen_centrePreimage i U)).flip.paste_horiz (isPullback_morphismRestrict i U.val)
+      (VirtualNormalBundle.ofIsRegularImmersion i hi).bundle))).chart_isPullback (i ⁻¹ᵁ U.1)
+        (isAffineOpen_centrePreimage i U)).flip.paste_horiz (isPullback_morphismRestrict i U.1)
   refine IsPullback.of_iso h1 (asIso (exceptionalChartProjInv i U hi)).symm (Iso.refl _)
     (Iso.refl _) (Iso.refl _) ?_ ?_ (by simp) ?_
   · simp only [Iso.refl_hom, Category.comp_id, Iso.symm_hom, asIso_inv, IsIso.eq_inv_comp]
@@ -171,31 +171,31 @@ theorem isPullback_completionGluingChart (U : X.affineOpens) :
 /-- The identifications `Proj B_U ≅ Proj Γ(Z ∩ U, Sym(𝒞 ⊕ 𝒪_Z))` are compatible with
 restriction. -/
 theorem exceptionalProjChartRestrict_exceptionalChartProjInv {U V : X.affineOpens}
-    (h : V.val ≤ U.val) :
+    (h : V.1 ≤ U.1) :
     exceptionalProjChartRestrict i h ≫ exceptionalChartProjInv i U hi =
       exceptionalChartProjInv i V hi ≫
         Stacks.AlgebraicGeometry.RelativeProj.projInclusionMap (completionAlgebra (dualSheaf
-          (VirtualNormalBundle.ofIsRegularImmersion i hi).bundle)) (i ⁻¹ᵁ V.val) (i ⁻¹ᵁ U.val)
+          (VirtualNormalBundle.ofIsRegularImmersion i hi).bundle)) (i ⁻¹ᵁ V.1) (i ⁻¹ᵁ U.1)
           (i.preimage_mono h) (isAffineOpen_centrePreimage i V)
           (isAffineOpen_centrePreimage i U) := by
   have hres : HomogeneousIdeal.irrelevant ((completionAlgebra (dualSheaf
-        (VirtualNormalBundle.ofIsRegularImmersion i hi).bundle)).grading (i ⁻¹ᵁ V.val)) ≤
+        (VirtualNormalBundle.ofIsRegularImmersion i hi).bundle)).grading (i ⁻¹ᵁ V.1)) ≤
       (HomogeneousIdeal.irrelevant ((completionAlgebra (dualSheaf
-        (VirtualNormalBundle.ofIsRegularImmersion i hi).bundle)).grading (i ⁻¹ᵁ U.val))).map
+        (VirtualNormalBundle.ofIsRegularImmersion i hi).bundle)).grading (i ⁻¹ᵁ U.1))).map
         ((completionAlgebra (dualSheaf
           (VirtualNormalBundle.ofIsRegularImmersion i hi).bundle)).res
             (i.preimage_mono h)) :=
     Stacks.AlgebraicGeometry.RelativeProjGeneral.irrelevant_le_map_res_of_le_opens
       (completionAlgebra (dualSheaf
         (VirtualNormalBundle.ofIsRegularImmersion i hi).bundle)).toGradedAlgebra
-      (U := ⟨i ⁻¹ᵁ V.val, isAffineOpen_centrePreimage i V⟩)
-      (V := ⟨i ⁻¹ᵁ U.val, isAffineOpen_centrePreimage i U⟩) (i.preimage_mono h)
+      (U := ⟨i ⁻¹ᵁ V.1, isAffineOpen_centrePreimage i V⟩)
+      (V := ⟨i ⁻¹ᵁ U.1, isAffineOpen_centrePreimage i U⟩) (i.preimage_mono h)
   have hdom := Stacks.AlgebraicGeometry.RelativeProj.projInclusionDomain_eq_top
     (completionAlgebra (dualSheaf (VirtualNormalBundle.ofIsRegularImmersion i hi).bundle))
-    (i ⁻¹ᵁ V.val) (i ⁻¹ᵁ U.val) (i.preimage_mono h) (isAffineOpen_centrePreimage i V)
+    (i ⁻¹ᵁ V.1) (i ⁻¹ᵁ U.1) (i.preimage_mono h) (isAffineOpen_centrePreimage i V)
     (isAffineOpen_centrePreimage i U)
   have hmap : Stacks.AlgebraicGeometry.RelativeProj.projInclusionMap (completionAlgebra (dualSheaf
-      (VirtualNormalBundle.ofIsRegularImmersion i hi).bundle)) (i ⁻¹ᵁ V.val) (i ⁻¹ᵁ U.val)
+      (VirtualNormalBundle.ofIsRegularImmersion i hi).bundle)) (i ⁻¹ᵁ V.1) (i ⁻¹ᵁ U.1)
       (i.preimage_mono h) (isAffineOpen_centrePreimage i V)
       (isAffineOpen_centrePreimage i U) =
       Proj.map ((completionAlgebra (dualSheaf
@@ -208,21 +208,21 @@ theorem exceptionalProjChartRestrict_exceptionalChartProjInv {U V : X.affineOpen
 
 /-- The charts of `𝐏(𝒞 ⊕ 𝒪_Z)` with sources the charts of `E` are compatible with restriction. -/
 theorem exceptionalProjChartRestrict_completionGluingChart {U V : X.affineOpens}
-    (h : V.val ≤ U.val) :
+    (h : V.1 ≤ U.1) :
     exceptionalProjChartRestrict i h ≫ completionGluingChart i hi U =
       completionGluingChart i hi V := by
   have e1 := exceptionalProjChartRestrict_exceptionalChartProjInv i hi h
   have e2 := (Stacks.AlgebraicGeometry.RelativeProj.relativeProj (completionAlgebra (dualSheaf
-    (VirtualNormalBundle.ofIsRegularImmersion i hi).bundle))).chart_transition (i ⁻¹ᵁ V.val)
-      (i ⁻¹ᵁ U.val) (i.preimage_mono h) (isAffineOpen_centrePreimage i V)
+    (VirtualNormalBundle.ofIsRegularImmersion i hi).bundle))).chart_transition (i ⁻¹ᵁ V.1)
+      (i ⁻¹ᵁ U.1) (i.preimage_mono h) (isAffineOpen_centrePreimage i V)
       (isAffineOpen_centrePreimage i U)
   have e3 : exceptionalProjChartRestrict i h ≫ exceptionalChartProjInv i U hi ≫
       (Stacks.AlgebraicGeometry.RelativeProj.relativeProj (completionAlgebra (dualSheaf
-        (VirtualNormalBundle.ofIsRegularImmersion i hi).bundle))).chart (i ⁻¹ᵁ U.val)
+        (VirtualNormalBundle.ofIsRegularImmersion i hi).bundle))).chart (i ⁻¹ᵁ U.1)
           (isAffineOpen_centrePreimage i U) =
       exceptionalChartProjInv i V hi ≫
         (Stacks.AlgebraicGeometry.RelativeProj.relativeProj (completionAlgebra (dualSheaf
-          (VirtualNormalBundle.ofIsRegularImmersion i hi).bundle))).chart (i ⁻¹ᵁ V.val)
+          (VirtualNormalBundle.ofIsRegularImmersion i hi).bundle))).chart (i ⁻¹ᵁ V.1)
             (isAffineOpen_centrePreimage i V) := by
     rw [reassoc_of% e1, e2]
   exact e3

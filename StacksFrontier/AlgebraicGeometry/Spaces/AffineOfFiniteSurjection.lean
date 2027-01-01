@@ -376,16 +376,16 @@ theorem isAffineSpace_of_isFinite_of_isFinitePresentation_of_isTerminal
   let β : M.targetLimit ≅ Y :=
     @asIso _ _ _ _ (pullback.fst (limit.π M.base (op M.initial)) (𝟙 _)) hfst ≪≫ e.symm
   have hsq : M.mapLimit = α.hom ≫ f ≫ β.inv := by
-    rw [← Iso.cancel_iso_hom_right _ _ β]
+    rw [← cancel_mono β.hom]
     simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
-    rw [← Iso.cancel_iso_hom_right _ _ e]
+    rw [← cancel_mono e.hom]
     have h1 : M.mapLimit ≫ β.hom ≫ e.hom = pullback.fst (limit.π A.diagram i) X₀.hom := by
       simp only [β, Iso.trans_hom, Iso.symm_hom, Category.assoc, Iso.inv_hom_id, Category.comp_id]
       exact M.mapLimit_fst
     have h2 : eX.inv.left ≫ f ≫ e.hom = pullback.snd X₀.hom (limit.π A.diagram i) := Over.w eX.inv
     simp only [Category.assoc] at h1 ⊢
     rw [h1]
-    change _ = (pullbackSymmetry (limit.π A.diagram i) X₀.hom).hom ≫ eX.inv.left ≫ f ≫ e.hom
+    show _ = (pullbackSymmetry (limit.π A.diagram i) X₀.hom).hom ≫ eX.inv.left ≫ f ≫ e.hom
     rw [h2, pullbackSymmetry_hom_comp_snd]
   have hfinLim : IsFinite B (⊤_ Scheme.{u}) hZ M.mapLimit := by
     rw [hsq]
@@ -410,7 +410,7 @@ theorem isAffineSpace_of_isFinite_of_isFinitePresentation_of_isTerminal
     (M.stagesSourceDescentSituation).exists_isAffineSpace_system_obj_of_siteContainsBaseChangeLimits
       hconvS (IsAffineSpace.of_iso haff α.symm)
   obtain ⟨m₁, h₁, h₂⟩ := exists_ge_ge i₁ i₂
-  obtain ⟨m, h₃, h₄⟩ := exists_ge_ge m₁ k.val
+  obtain ⟨m, h₃, h₄⟩ := exists_ge_ge m₁ k.1
   have hm : M.initial ≤ m := hi₁.trans (h₁.trans h₃)
   have hfinm : IsFinite B (⊤_ Scheme.{u}) hZ (M.mapAt m hm) :=
     M.isFinite_mapAt_of_le hi₁ (h₁.trans h₃) hfin₁

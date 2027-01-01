@@ -52,26 +52,15 @@ different site and a different augmentation, and neither implies the statements 
 Both carry the two inputs of Stacks 0D8L — which over `C/X` play the role the two inputs of
 Stacks 0D8G play over `C` — in the shape in which the general-augmentation theorems consume them:
 `hunit`, that the underived unit `F ⟶ a_*a⁻¹F` of the augmentation adjunction on abelian sheaves
-is an isomorphism, and `hacyclic`, that `a⁻¹` of a K-injective complex computes `Ra_*`. For a
-hypercovering of `X` the library proves both (`isIso_situationAbelianTotalAdjunctionUnit_over` and
-`inverseImageComputesDerivedPushforward_over_of_isHypercovering`), as well as `hsurj` below
-(`essImage_situationTotalInverseImageAb_of_isCartesianAbSheaf_over`); the unconditional
-statements are in
-`HypercoveringObjectDerivedDescentUnconditional.lean` of
-`StacksFrontier/CategoryTheory/Sites/Simplicial/`.
+is an isomorphism, and `hacyclic`, that `a⁻¹` of a K-injective complex computes `Ra_*`. See the
+module docstring of
+`StacksFrontier/CategoryTheory/Sites/Simplicial/HypercoveringObjectDerivedPushforward.lean` for why
+neither is discharged in this library.
 
 Stacks 09X7 carries in addition `hΓ`, the **underived** identity
 `Γ(C/X, a_*F) = Γ((C/K)_total, F)` on which the factorisation of Stacks 08J6 rests; the derived
 half of Stacks 08J6 is *not* assumed, being supplied by
 `CategoryTheory.SimplicialSiteSituation.Augmentation.derivedGlobalSectionsPushforwardIso`.
-That identity is proved, for every `K`, as `CategoryTheory.SimplicialSemiRepresentable`
-`.abelianTotalPushforwardGammaIsoOver`. With all three inputs discharged, Stacks 09X7 under
-exactly the source's hypotheses is `CategoryTheory.SimplicialSemiRepresentable`
-`.derivedGlobalSectionsInverseImageIsoOverOfHypercovering`, in
-`HypercoveringObjectDerivedDescentUnconditional.lean` of
-`StacksFrontier/CategoryTheory/Sites/Simplicial/`,
-which carries the tag.
-
 Stacks 0D8M carries in addition `hsurj`, the remaining clause of Stacks 0D8K (2): every cartesian
 abelian sheaf on the total site lies in the essential image of `a⁻¹`. Each clause string names
 what it carries.

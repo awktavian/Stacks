@@ -76,7 +76,7 @@ theorem isFiberedInGroupoids_uliftHomDown (C : Type*) [Category C] :
     subst hx
     exact ⟨ULiftHom.objUp V, ULift.up f, IsHomLift.map (p := ULiftHom.down) (ULift.up f)⟩
   unique_lift {x y z} φ ψ f hf :=
-    ⟨ULift.up f, ⟨rfl, ULift.ext hf⟩, fun χ hχ => ULift.ext hχ.1⟩
+    ⟨ULift.up f, ⟨rfl, ULift.ext _ _ hf⟩, fun χ hχ => ULift.ext _ _ hχ.1⟩
 
 end CategoryTheory.Functor
 
@@ -116,14 +116,13 @@ def CoherentSituation.ExtendsOverValuationRings (D : CoherentSituation B S hS) :
       (Over.homMk (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom (algebraMap R K)))) :
         siteObject B S hS hK (Spec.map (CommRingCat.ofHom (algebraMap R K)) ≫ b) ⟶
           siteObject B S hS hR b) h →
-    ∃ (F : Modules.{u, u} B S hS (D.space T).obj (D.space T).property)
+    ∃ (F : Modules.{u, u} B S hS (D.space T).1 (D.space T).2)
       (_ : F.IsQuasicoherentOnSite) (_ : F.IsFinitePresentationOnSite)
-      (_ : IsFlatOver B S hS (D.space T).property (D.projection T).hom F)
+      (_ : IsFlatOver B S hS (D.space T).2 (D.projection T).hom F)
       (_ : ∃ (hp : IsLocallyOfFiniteType B S hS (D.projection T).hom)
         (hU : IsClosed (D.support T F)),
-        IsProperOver B S hS (D.space T).property
-          ((schemeSpaceFunctor B S hS).obj T.left).property (D.projection T).hom hp
-              (D.support T F) hU)
+        IsProperOver B S hS (D.space T).2
+          ((schemeSpaceFunctor B S hS).obj T.left).2 (D.projection T).hom hp (D.support T F) hU)
       (φ : (modulePullback B S hS (D.relativeMap h)).obj F ⟶ A.F), IsIso φ
 
 /-- **The base-change step of the proof of Stacks 0DM0.**  If the module of every object of

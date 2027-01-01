@@ -141,18 +141,18 @@ variable (B : BigEtaleSite.{u}) {S T : B.Scheme} (f : T ⟶ S) (A : Type u') [Ca
 equivalences `AlgebraicGeometry.SmallEtale.sheafEquiv` of the two presentations of the small étale
 sites: the conjugate of `AlgebraicGeometry.SmallEtale.toEtaleSitePushforwardBaseChangeIso`. -/
 public def _root_.AlgebraicGeometry.SmallEtale.sheafEquivFunctorPushforwardBaseChangeIso :
-    B.smallPushforward f A ⋙ (SmallEtale.sheafEquiv B S.obj S.property A).functor ≅
-      (SmallEtale.sheafEquiv B T.obj T.property A).functor ⋙
+    B.smallPushforward f A ⋙ (SmallEtale.sheafEquiv B S.1 S.property A).functor ≅
+      (SmallEtale.sheafEquiv B T.1 T.property A).functor ⋙
         (Stacks.EtaleCohomology.smallEtaleBaseChange (B.inclusion.map f)).sheafPushforwardContinuous
           A S.obj.smallEtaleTopology T.obj.smallEtaleTopology :=
   Functor.isoWhiskerRight
       ((Functor.leftUnitor _).symm ≪≫
-        Functor.isoWhiskerRight (SmallEtale.sheafEquiv B T.obj T.property A).unitIso _ ≪≫
+        Functor.isoWhiskerRight (SmallEtale.sheafEquiv B T.1 T.property A).unitIso _ ≪≫
         Functor.associator _ _ _ ≪≫
         Functor.isoWhiskerLeft _ (SmallEtale.toEtaleSitePushforwardBaseChangeIso B f A).symm ≪≫
         (Functor.associator _ _ _).symm) _ ≪≫
     Functor.associator _ _ _ ≪≫
-    Functor.isoWhiskerLeft _ (SmallEtale.sheafEquiv B S.obj S.property A).counitIso ≪≫
+    Functor.isoWhiskerLeft _ (SmallEtale.sheafEquiv B S.1 S.property A).counitIso ≪≫
     Functor.rightUnitor _
 
 end Bounded
@@ -165,14 +165,14 @@ variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  {X Y : B.Scheme} [IsNoetherian X.obj] [IsNoetherian Y.obj] (π : X ⟶ Y)
+  {X Y : B.Scheme} [IsNoetherian X.1] [IsNoetherian Y.1] (π : X ⟶ Y)
   (F : LAdicSheaf B X ℓ) (G : LAdicSheaf B Y ℓ)
   (ε : ∀ n, LAdicSheaf.padicLevel B Y ℓ G n ≅
     (B.smallPushforward π (ModuleCat.{u + 1} ℤ_[ℓ])).obj (LAdicSheaf.padicLevel B X ℓ F n))
@@ -185,7 +185,7 @@ public abbrev LAdicSheaf.padicTowerDirectImageApp (n : ℕ) :
     (LAdicSheaf.padicTower B Y ℓ G).obj (op n) ⟶
       (LAdicSheaf.padicTower B X ℓ F ⋙ etaleModuleDirectImage.{u, 0} ℤ_[ℓ] (B.inclusion.map π)).obj
         (op n) :=
-  (SmallEtale.sheafEquiv B Y.obj Y.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.map (ε n).hom ≫
+  (SmallEtale.sheafEquiv B Y.1 Y.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.map (ε n).hom ≫
     (SmallEtale.sheafEquivFunctorPushforwardBaseChangeIso B π (ModuleCat.{u + 1} ℤ_[ℓ])).hom.app
       (LAdicSheaf.padicLevel B X ℓ F n)
 
@@ -197,18 +197,18 @@ public theorem LAdicSheaf.padicTowerDirectImageApp_naturality (n : ℕ) :
       LAdicSheaf.padicTowerDirectImageApp B ℓ π F G ε (n + 1) ≫
         (LAdicSheaf.padicTower B X ℓ F ⋙ etaleModuleDirectImage.{u, 0} ℤ_[ℓ]
           (B.inclusion.map π)).map (homOfLE (n.le_add_right 1)).op := by
-  have key : (SmallEtale.sheafEquiv B Y.obj Y.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.map
+  have key : (SmallEtale.sheafEquiv B Y.1 Y.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.map
         (LAdicSheaf.padicTransition B Y ℓ G n) ≫
-      (SmallEtale.sheafEquiv B Y.obj Y.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.map (ε n).hom ≫
+      (SmallEtale.sheafEquiv B Y.1 Y.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.map (ε n).hom ≫
       (SmallEtale.sheafEquivFunctorPushforwardBaseChangeIso B π (ModuleCat.{u + 1} ℤ_[ℓ])).hom.app
         (LAdicSheaf.padicLevel B X ℓ F n) =
-      (SmallEtale.sheafEquiv B Y.obj Y.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.map
+      (SmallEtale.sheafEquiv B Y.1 Y.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.map
         (ε (n + 1)).hom ≫
       (SmallEtale.sheafEquivFunctorPushforwardBaseChangeIso B π (ModuleCat.{u + 1} ℤ_[ℓ])).hom.app
         (LAdicSheaf.padicLevel B X ℓ F (n + 1)) ≫
       ((Stacks.EtaleCohomology.smallEtaleBaseChange (B.inclusion.map π)).sheafPushforwardContinuous
           (ModuleCat.{u + 1} ℤ_[ℓ]) Y.obj.smallEtaleTopology X.obj.smallEtaleTopology).map
-        ((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.map
+        ((SmallEtale.sheafEquiv B X.1 X.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.map
           (LAdicSheaf.padicTransition B X ℓ F n)) := by
     rw [← Functor.map_comp_assoc, hε n, Functor.map_comp, Category.assoc]
     congr 1
@@ -232,7 +232,7 @@ public def LAdicSheaf.padicTowerDirectImageIso :
     LAdicSheaf.padicTower B Y ℓ G ≅
       LAdicSheaf.padicTower B X ℓ F ⋙ etaleModuleDirectImage.{u, 0} ℤ_[ℓ] (B.inclusion.map π) :=
   NatIso.ofComponents
-    (fun n => (SmallEtale.sheafEquiv B Y.obj Y.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.mapIso
+    (fun n => (SmallEtale.sheafEquiv B Y.1 Y.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.mapIso
         (ε n.unop) ≪≫
       (SmallEtale.sheafEquivFunctorPushforwardBaseChangeIso B π (ModuleCat.{u + 1} ℤ_[ℓ])).app
         (LAdicSheaf.padicLevel B X ℓ F n.unop))
@@ -248,21 +248,20 @@ variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  {X Y : B.Scheme} [IsNoetherian X.obj] [IsNoetherian Y.obj]
+  {X Y : B.Scheme} [IsNoetherian X.1] [IsNoetherian Y.1]
   {k : Type u} [Field k] [Fintype k]
-  (fX : X.obj ⟶ Spec (.of k)) [LocallyOfFiniteType fX] [QuasiCompact fX] [IsSeparated fX]
+  (fX : X.1 ⟶ Spec (.of k)) [LocallyOfFiniteType fX] [QuasiCompact fX] [IsSeparated fX]
   (jX : CompactificationOf (Over.mk fX))
-  (fY : Y.obj ⟶ Spec (.of k)) [LocallyOfFiniteType fY] [QuasiCompact fY] [IsSeparated fY]
+  (fY : Y.1 ⟶ Spec (.of k)) [LocallyOfFiniteType fY] [QuasiCompact fY] [IsSeparated fY]
   (jY : CompactificationOf (Over.mk fY))
-  (φ : X.obj ⟶ Y.obj) (φb : jX.space ⟶ jY.space) [IsIntegralHom φb] (hφb : φb ≫ jY.toBase =
-      jX.toBase)
+  (φ : X.1 ⟶ Y.1) (φb : jX.space ⟶ jY.space) [IsIntegralHom φb] (hφb : φb ≫ jY.toBase = jX.toBase)
   (sq : IsPullback φ jX.immersion jY.immersion φb) (kbar : Type u) [Field kbar] [Algebra k kbar]
   (F : LAdicSheaf B X ℓ) (G : LAdicSheaf B Y ℓ)
   (e : LAdicSheaf.padicTower B Y ℓ G ≅
@@ -291,11 +290,8 @@ public def LAdicSheaf.rationalGeometricCompactlySupportedCohomologyIntegralIso (
       kbar F G e i)
 
 include φ φb hφb sq e in
-omit [Fintype k] [LocallyOfFiniteType fX] [QuasiCompact fX] [IsSeparated fX]
-  [LocallyOfFiniteType fY] [QuasiCompact fY] [IsSeparated fY] in
 /-- `Hⁱ_c(Y_k̄, G ⊗ ℚ_ℓ)` is finite dimensional when `Hⁱ_c(X_k̄, F ⊗ ℚ_ℓ)` is. -/
-public theorem
-    LAdicSheaf.finiteDimensional_rationalGeometricCompactlySupportedCohomology_of_integral
+public theorem LAdicSheaf.finiteDimensional_rationalGeometricCompactlySupportedCohomology_of_integral
     (i : ℤ) [FiniteDimensional ℚ_[ℓ]
       (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B X ℓ fX jX kbar F i)] :
     FiniteDimensional ℚ_[ℓ]
@@ -305,11 +301,8 @@ public theorem
       sq kbar F G e i).symm.toLinearEquiv
 
 include φ φb hφb sq e in
-omit [Fintype k] [LocallyOfFiniteType fX] [QuasiCompact fX] [IsSeparated fX]
-  [LocallyOfFiniteType fY] [QuasiCompact fY] [IsSeparated fY] in
 /-- `Hⁱ_c(X_k̄, F ⊗ ℚ_ℓ)` is finite dimensional when `Hⁱ_c(Y_k̄, G ⊗ ℚ_ℓ)` is. -/
-public theorem
-    LAdicSheaf.finiteDimensional_rationalGeometricCompactlySupportedCohomology_of_integral'
+public theorem LAdicSheaf.finiteDimensional_rationalGeometricCompactlySupportedCohomology_of_integral'
     (i : ℤ) [FiniteDimensional ℚ_[ℓ]
       (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B Y ℓ fY jY kbar G i)] :
     FiniteDimensional ℚ_[ℓ]
@@ -320,8 +313,6 @@ public theorem
 
 variable (p q : ℕ) [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ q)
 
-omit [LocallyOfFiniteType fX] [QuasiCompact fX] [IsSeparated fX]
-  [LocallyOfFiniteType fY] [QuasiCompact fY] [IsSeparated fY] in
 /-- The isomorphism of inverse systems intertwines the geometric Frobenius of `Y` and of `X`. -/
 public theorem LAdicSheaf.geometricCompactlySupportedCohomologySystemIntegralIso_hom_frobenius
     (i : ℤ) :
@@ -378,8 +369,6 @@ public theorem LAdicSheaf.geometricCompactlySupportedCohomologySystemIntegralIso
     Iso.symm_hom, Category.assoc]
   rw [reassoc_of% hY, reassoc_of% hmid, hX]
 
-omit [LocallyOfFiniteType fX] [QuasiCompact fX] [IsSeparated fX]
-  [LocallyOfFiniteType fY] [QuasiCompact fY] [IsSeparated fY] in
 /-- **The isomorphism `Hⁱ_c(Y_k̄, G ⊗ ℚ_ℓ) ≅ Hⁱ_c(X_k̄, F ⊗ ℚ_ℓ)` carries `π_Y^*` to `π_X^*`.** -/
 public theorem LAdicSheaf.rationalGeometricCompactlySupportedCohomologyIntegralIso_hom_frobenius
     (i : ℤ) :
@@ -396,8 +385,6 @@ public theorem LAdicSheaf.rationalGeometricCompactlySupportedCohomologyIntegralI
   exact h
 
 include φ φb hφb sq e in
-omit [LocallyOfFiniteType fX] [QuasiCompact fX] [IsSeparated fX]
-  [LocallyOfFiniteType fY] [QuasiCompact fY] [IsSeparated fY] in
 /-- **The geometric Frobenius endomorphisms of `Hⁱ_c(Y_k̄, G ⊗ ℚ_ℓ)` and `Hⁱ_c(X_k̄, F ⊗ ℚ_ℓ)` have
 the same characteristic polynomial.** -/
 public theorem LAdicSheaf.charpoly_rationalGeometricCompactlySupportedFrobenius_eq_of_integral
@@ -421,14 +408,9 @@ public theorem LAdicSheaf.charpoly_rationalGeometricCompactlySupportedFrobenius_
   rw [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearMap.comp_apply]
   exact h.trans (congrArg _ (E.toLinearEquiv.apply_symm_apply v))
 
-namespace LAdicSheaf
-
 include φ φb hφb sq e in
-omit [LocallyOfFiniteType fX] [QuasiCompact fX] [IsSeparated fX]
-  [LocallyOfFiniteType fY] [QuasiCompact fY] [IsSeparated fY] in
 /-- **The weight bound on `Hⁱ_c(Y_k̄, G ⊗ ℚ_ℓ)` is the weight bound on `Hⁱ_c(X_k̄, F ⊗ ℚ_ℓ)`.** -/
-public theorem
-    isCharpolyNormMixedOfWeightLE_rationalGeometricCompactlySupportedFrobenius_iff_of_integral
+public theorem LAdicSheaf.isCharpolyNormMixedOfWeightLE_rationalGeometricCompactlySupportedFrobenius_iff_of_integral
     (i : ℤ) [FiniteDimensional ℚ_[ℓ]
       (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B Y ℓ fY jY kbar G i)]
     [FiniteDimensional ℚ_[ℓ]
@@ -443,8 +425,6 @@ public theorem
   unfold IsCharpolyNormMixedOfWeightLE
   rw [LAdicSheaf.charpoly_rationalGeometricCompactlySupportedFrobenius_eq_of_integral B ℓ fX jX fY
     jY φ φb hφb sq kbar F G e p q hcard i]
-
-end LAdicSheaf
 
 end LAdic
 

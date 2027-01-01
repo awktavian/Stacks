@@ -72,15 +72,15 @@ public theorem toBase_surjective (hf : ∀ n, Function.Surjective (f n)) :
 public def sameBase : Subring (∀ n, R n) where
   carrier := {r | ∀ n, toBase f n (r n) = r 0}
   mul_mem' {a b} ha hb n := by
-    simp only [Set.mem_ofPred_eq, Pi.mul_apply, map_mul] at ha hb ⊢
+    simp only [Set.mem_setOf_eq, Pi.mul_apply, map_mul] at ha hb ⊢
     rw [ha n, hb n]
   one_mem' n := by simp
   add_mem' {a b} ha hb n := by
-    simp only [Set.mem_ofPred_eq, Pi.add_apply, map_add] at ha hb ⊢
+    simp only [Set.mem_setOf_eq, Pi.add_apply, map_add] at ha hb ⊢
     rw [ha n, hb n]
   zero_mem' n := by simp
   neg_mem' {a} ha n := by
-    simp only [Set.mem_ofPred_eq, Pi.neg_apply, map_neg] at ha ⊢
+    simp only [Set.mem_setOf_eq, Pi.neg_apply, map_neg] at ha ⊢
     rw [ha n]
 
 public theorem mem_sameBase {r : ∀ n, R n} : r ∈ sameBase f ↔ ∀ n, toBase f n (r n) = r 0 :=
@@ -90,15 +90,15 @@ public theorem mem_sameBase {r : ∀ n, R n} : r ∈ sameBase f ↔ ∀ n, toBas
 public def limit : Subring (∀ n, R n) where
   carrier := {r | ∀ n, f n (r (n + 1)) = r n}
   mul_mem' {a b} ha hb n := by
-    simp only [Set.mem_ofPred_eq, Pi.mul_apply, map_mul] at ha hb ⊢
+    simp only [Set.mem_setOf_eq, Pi.mul_apply, map_mul] at ha hb ⊢
     rw [ha n, hb n]
   one_mem' n := by simp
   add_mem' {a b} ha hb n := by
-    simp only [Set.mem_ofPred_eq, Pi.add_apply, map_add] at ha hb ⊢
+    simp only [Set.mem_setOf_eq, Pi.add_apply, map_add] at ha hb ⊢
     rw [ha n, hb n]
   zero_mem' n := by simp
   neg_mem' {a} ha n := by
-    simp only [Set.mem_ofPred_eq, Pi.neg_apply, map_neg] at ha ⊢
+    simp only [Set.mem_setOf_eq, Pi.neg_apply, map_neg] at ha ⊢
     rw [ha n]
 
 public theorem mem_limit {r : ∀ n, R n} : r ∈ limit f ↔ ∀ n, f n (r (n + 1)) = r n :=
@@ -124,7 +124,7 @@ public def proj (n : ℕ) : sameBase f →+* R n := (Pi.evalRingHom R n).comp (s
 
 /-- Each projection `R̃ → Rₙ` lies over the base. -/
 public theorem toBase_comp_proj (n : ℕ) : (toBase f n).comp (proj f n) = base f :=
-  RingHom.ext fun r => r.property n
+  RingHom.ext fun r => r.2 n
 
 /-- `R̃ → R₀` is surjective. -/
 public theorem base_surjective (hf : ∀ n, Function.Surjective (f n)) :
@@ -136,7 +136,7 @@ public theorem base_surjective (hf : ∀ n, Function.Surjective (f n)) :
 public theorem mem_ker_base {r : sameBase f} :
     r ∈ RingHom.ker (base f) ↔ ∀ n, (r : ∀ n, R n) n ∈ RingHom.ker (toBase f n) := by
   rw [RingHom.mem_ker, base_apply]
-  exact ⟨fun h n => by rw [RingHom.mem_ker, r.property n, h], fun h => h 0⟩
+  exact ⟨fun h n => by rw [RingHom.mem_ker, r.2 n, h], fun h => h 0⟩
 
 /-- Two elements of a square-zero ideal multiply to zero. -/
 public theorem mul_eq_zero_of_sq {T : Type*} [CommRing T] {I : Ideal T} (hI : I ^ 2 = ⊥)
@@ -159,7 +159,7 @@ public def kerObj : ModuleCat.{u} A :=
   ModuleCat.of A (RingHom.ker π)
 
 /-- The element of `D` underlying an element of the kernel module. -/
-public def kerVal (m : kerObj π hπ hsq) : D := (show RingHom.ker π from m).val
+public def kerVal (m : kerObj π hπ hsq) : D := (show RingHom.ker π from m).1
 
 /-- The element of the kernel module given by an element of `D` killed by `π`. -/
 public def kerMk (d : D) (hd : π d = 0) : kerObj π hπ hsq :=
@@ -172,7 +172,7 @@ public theorem kerVal_injective : Function.Injective (kerVal π hπ hsq) :=
   fun _ _ h => Subtype.ext h
 
 public theorem map_kerVal (m : kerObj π hπ hsq) : π (kerVal π hπ hsq m) = 0 :=
-  (show RingHom.ker π from m).property
+  (show RingHom.ker π from m).2
 
 @[simp] public theorem kerVal_add (m m' : kerObj π hπ hsq) :
     kerVal π hπ hsq (m + m') = kerVal π hπ hsq m + kerVal π hπ hsq m' := rfl
@@ -194,19 +194,19 @@ public theorem sub_mem_ker {s t : D} (h : π s = π t) : π (s - t) = 0 := by
 /-- The difference map `D ×_A D → A[I]`, `(s, t) ↦ (s̄, s − t)`, for the kernel `I` of a
 square-zero surjection `π : D → A`. -/
 public def diffHom : π.pullback π →+* squareZeroRing A (kerObj π hπ hsq) where
-  toFun z := (π z.val.1, kerMk π hπ hsq (z.val.1 - z.val.2) (sub_mem_ker π z.property))
+  toFun z := (π z.1.1, kerMk π hπ hsq (z.1.1 - z.1.2) (sub_mem_ker π z.2))
   map_one' := by
     refine Prod.ext (map_one π) (kerVal_injective π hπ hsq ?_)
     change (1 : D) - 1 = 0
     rw [sub_self]
   map_mul' z w := by
     refine Prod.ext (map_mul π _ _) (kerVal_injective π hπ hsq ?_)
-    change z.val.1 * w.val.1 - z.val.2 * w.val.2 =
-      kerVal π hπ hsq (π z.val.1 • kerMk π hπ hsq (w.val.1 - w.val.2) (sub_mem_ker π w.property) +
-        MulOpposite.op (π w.val.1) • kerMk π hπ hsq (z.val.1 - z.val.2) (sub_mem_ker π z.property))
+    change z.1.1 * w.1.1 - z.1.2 * w.1.2 =
+      kerVal π hπ hsq (π z.1.1 • kerMk π hπ hsq (w.1.1 - w.1.2) (sub_mem_ker π w.2) +
+        MulOpposite.op (π w.1.1) • kerMk π hπ hsq (z.1.1 - z.1.2) (sub_mem_ker π z.2))
     rw [kerVal_add, kerVal_smul, kerVal_op_smul, kerVal_kerMk, kerVal_kerMk]
-    have h := mul_eq_zero_of_sq hsq (a := z.val.1 - z.val.2) (b := w.val.1 - w.val.2)
-      (sub_mem_ker π z.property) (sub_mem_ker π w.property)
+    have h := mul_eq_zero_of_sq hsq (a := z.1.1 - z.1.2) (b := w.1.1 - w.1.2)
+      (sub_mem_ker π z.2) (sub_mem_ker π w.2)
     linear_combination -h
   map_zero' := by
     refine Prod.ext (map_zero π) (kerVal_injective π hπ hsq ?_)
@@ -214,33 +214,30 @@ public def diffHom : π.pullback π →+* squareZeroRing A (kerObj π hπ hsq) w
     rw [sub_self]
   map_add' z w := by
     refine Prod.ext (map_add π _ _) (kerVal_injective π hπ hsq ?_)
-    change (z.val.1 + w.val.1) - (z.val.2 + w.val.2) = (z.val.1 - z.val.2) + (w.val.1 - w.val.2)
+    change (z.1.1 + w.1.1) - (z.1.2 + w.1.2) = (z.1.1 - z.1.2) + (w.1.1 - w.1.2)
     ring
 
-@[simp] public theorem diffHom_fst (z : π.pullback π) : (diffHom π hπ hsq z).fst = π z.val.1 := rfl
+@[simp] public theorem diffHom_fst (z : π.pullback π) : (diffHom π hπ hsq z).fst = π z.1.1 := rfl
 
 @[simp] public theorem diffHom_snd (z : π.pullback π) :
-    kerVal π hπ hsq (diffHom π hπ hsq z).snd = z.val.1 - z.val.2 := rfl
+    kerVal π hπ hsq (diffHom π hπ hsq z).snd = z.1.1 - z.1.2 := rfl
 
 /-- The map `D ×_A D → D ×_A A[I]`, `(s, t) ↦ (s, (s̄, t − s))`. -/
 public def untwistHom :
     π.pullback π →+* π.pullback (TrivSqZeroExt.fstHom A A (kerObj π hπ hsq)).toRingHom where
-  toFun z := ⟨(z.val.1,
-      (π z.val.1, kerMk π hπ hsq (z.val.2 - z.val.1) (sub_mem_ker π z.property.symm))), rfl⟩
+  toFun z := ⟨(z.1.1, (π z.1.1, kerMk π hπ hsq (z.1.2 - z.1.1) (sub_mem_ker π z.2.symm))), rfl⟩
   map_one' := by
     refine Subtype.ext (Prod.ext rfl (Prod.ext (map_one π) (kerVal_injective π hπ hsq ?_)))
     change (1 : D) - 1 = 0
     rw [sub_self]
   map_mul' z w := by
     refine Subtype.ext (Prod.ext rfl (Prod.ext (map_mul π _ _) (kerVal_injective π hπ hsq ?_)))
-    change z.val.2 * w.val.2 - z.val.1 * w.val.1 =
-      kerVal π hπ hsq (π z.val.1 •
-          kerMk π hπ hsq (w.val.2 - w.val.1) (sub_mem_ker π w.property.symm) +
-        MulOpposite.op (π w.val.1) •
-            kerMk π hπ hsq (z.val.2 - z.val.1) (sub_mem_ker π z.property.symm))
+    change z.1.2 * w.1.2 - z.1.1 * w.1.1 =
+      kerVal π hπ hsq (π z.1.1 • kerMk π hπ hsq (w.1.2 - w.1.1) (sub_mem_ker π w.2.symm) +
+        MulOpposite.op (π w.1.1) • kerMk π hπ hsq (z.1.2 - z.1.1) (sub_mem_ker π z.2.symm))
     rw [kerVal_add, kerVal_smul, kerVal_op_smul, kerVal_kerMk, kerVal_kerMk]
-    have h := mul_eq_zero_of_sq hsq (a := z.val.2 - z.val.1) (b := w.val.2 - w.val.1)
-      (sub_mem_ker π z.property.symm) (sub_mem_ker π w.property.symm)
+    have h := mul_eq_zero_of_sq hsq (a := z.1.2 - z.1.1) (b := w.1.2 - w.1.1)
+      (sub_mem_ker π z.2.symm) (sub_mem_ker π w.2.symm)
     linear_combination h
   map_zero' := by
     refine Subtype.ext (Prod.ext rfl (Prod.ext (map_zero π) (kerVal_injective π hπ hsq ?_)))
@@ -248,18 +245,17 @@ public def untwistHom :
     rw [sub_self]
   map_add' z w := by
     refine Subtype.ext (Prod.ext rfl (Prod.ext (map_add π _ _) (kerVal_injective π hπ hsq ?_)))
-    change (z.val.2 + w.val.2) - (z.val.1 + w.val.1) = (z.val.2 - z.val.1) + (w.val.2 - w.val.1)
+    change (z.1.2 + w.1.2) - (z.1.1 + w.1.1) = (z.1.2 - z.1.1) + (w.1.2 - w.1.1)
     ring
 
-@[simp] public theorem untwistHom_fst (z : π.pullback π) : (untwistHom π hπ hsq
-    z).val.1 = z.val.1 :=
+@[simp] public theorem untwistHom_fst (z : π.pullback π) : (untwistHom π hπ hsq z).1.1 = z.1.1 :=
   rfl
 
 @[simp] public theorem untwistHom_snd_fst (z : π.pullback π) :
-    (untwistHom π hπ hsq z).val.2.fst = π z.val.1 := rfl
+    (untwistHom π hπ hsq z).1.2.fst = π z.1.1 := rfl
 
 @[simp] public theorem untwistHom_snd_snd (z : π.pullback π) :
-    kerVal π hπ hsq (untwistHom π hπ hsq z).val.2.snd = z.val.2 - z.val.1 := rfl
+    kerVal π hπ hsq (untwistHom π hπ hsq z).1.2.snd = z.1.2 - z.1.1 := rfl
 
 variable {M : ModuleCat.{u} A} (ι : M →+ D) (hιπ : ∀ m, π (ι m) = 0)
   (hιsmul : ∀ (d : D) (m : M), ι (π d • m) = d * ι m) (hιmul : ∀ m m', ι m * ι m' = 0)
@@ -267,43 +263,42 @@ variable {M : ModuleCat.{u} A} (ι : M →+ D) (hιπ : ∀ m, π (ι m) = 0)
 /-- The twisting map `D ×_A A[M] → D`, `(s, (a, m)) ↦ s + ι(m)`, for an additive map
 `ι : M → D` into the kernel of `π` which is `A`-linear through `π` and has square zero. -/
 public def twistHom : π.pullback (TrivSqZeroExt.fstHom A A M).toRingHom →+* D where
-  toFun z := z.val.1 + ι z.val.2.snd
+  toFun z := z.1.1 + ι z.1.2.snd
   map_one' := by
     change (1 : D) + ι 0 = 1
     rw [map_zero, add_zero]
   map_mul' z w := by
-    have hz : π z.val.1 = z.val.2.fst := z.property
-    have hw : π w.val.1 = w.val.2.fst := w.property
-    change z.val.1 * w.val.1 + ι (z.val.2.fst • w.val.2.snd + MulOpposite.op w.val.2.fst •
-        z.val.2.snd) =
-      (z.val.1 + ι z.val.2.snd) * (w.val.1 + ι w.val.2.snd)
+    have hz : π z.1.1 = z.1.2.fst := z.2
+    have hw : π w.1.1 = w.1.2.fst := w.2
+    change z.1.1 * w.1.1 + ι (z.1.2.fst • w.1.2.snd + MulOpposite.op w.1.2.fst • z.1.2.snd) =
+      (z.1.1 + ι z.1.2.snd) * (w.1.1 + ι w.1.2.snd)
     rw [map_add, ← hz, ← hw]
-    change z.val.1 * w.val.1 + (ι (π z.val.1 • w.val.2.snd) + ι (π w.val.1 • z.val.2.snd)) = _
+    change z.1.1 * w.1.1 + (ι (π z.1.1 • w.1.2.snd) + ι (π w.1.1 • z.1.2.snd)) = _
     rw [hιsmul, hιsmul]
-    have h := hιmul z.val.2.snd w.val.2.snd
+    have h := hιmul z.1.2.snd w.1.2.snd
     linear_combination -h
   map_zero' := by
     change (0 : D) + ι 0 = 0
     rw [map_zero, add_zero]
   map_add' z w := by
-    change (z.val.1 + w.val.1) + ι (z.val.2.snd + w.val.2.snd) =
-      (z.val.1 + ι z.val.2.snd) + (w.val.1 + ι w.val.2.snd)
+    change (z.1.1 + w.1.1) + ι (z.1.2.snd + w.1.2.snd) =
+      (z.1.1 + ι z.1.2.snd) + (w.1.1 + ι w.1.2.snd)
     rw [map_add]
     ring
 
 @[simp] public theorem twistHom_apply (z : π.pullback (TrivSqZeroExt.fstHom A A M).toRingHom) :
-    twistHom π ι hιsmul hιmul z = z.val.1 + ι z.val.2.snd := rfl
+    twistHom π ι hιsmul hιmul z = z.1.1 + ι z.1.2.snd := rfl
 
 include hιπ in
 /-- Twisting does not change the image in `A`. -/
 public theorem map_twistHom (z : π.pullback (TrivSqZeroExt.fstHom A A M).toRingHom) :
-    π (twistHom π ι hιsmul hιmul z) = π z.val.1 := by
+    π (twistHom π ι hιsmul hιmul z) = π z.1.1 := by
   rw [twistHom_apply, map_add, hιπ, add_zero]
 
 /-- Twisting by zero is the first projection. -/
 public theorem twistHom_eq_of_snd_eq_zero
-    (z : π.pullback (TrivSqZeroExt.fstHom A A M).toRingHom) (h : z.val.2.snd = 0) :
-    twistHom π ι hιsmul hιmul z = z.val.1 := by
+    (z : π.pullback (TrivSqZeroExt.fstHom A A M).toRingHom) (h : z.1.2.snd = 0) :
+    twistHom π ι hιsmul hιmul z = z.1.1 := by
   rw [twistHom_apply, h, map_zero, add_zero]
 
 end Twist
@@ -333,7 +328,7 @@ public def kernelProduct : ModuleCat.{u} (R 0) :=
 of `Mₙ`. -/
 public def step (r : sameBase f) (n : ℕ) : RingHom.ker (toBase f n) :=
   ⟨f n ((r : ∀ n, R n) (n + 1)) - (r : ∀ n, R n) n, by
-    rw [RingHom.mem_ker, map_sub, ← toBase_succ, r.property (n + 1), r.property n, sub_self]⟩
+    rw [RingHom.mem_ker, map_sub, ← toBase_succ, r.2 (n + 1), r.2 n, sub_self]⟩
 
 @[simp] public theorem step_coe (r : sameBase f) (n : ℕ) :
     (step f r n : R n) = f n ((r : ∀ n, R n) (n + 1)) - (r : ∀ n, R n) n := rfl
@@ -344,7 +339,7 @@ private theorem smul_kernel (n : ℕ) (r : sameBase f) (m : RingHom.ker (toBase 
   let := kernelModule f hf hsq n
   have h := Stacks.Smooth.kerModule_smul (toBase_surjective f hf n) (hsq n)
     ((r : ∀ n, R n) n) m
-  rw [r.property n] at h
+  rw [r.2 n] at h
   exact congrArg Subtype.val h
 
 /-- The difference map `R̃ → A[M]`, `(rₙ) ↦ (r₀, (rₙ₊₁|_{Rₙ} − rₙ)ₙ)`. -/
@@ -361,7 +356,7 @@ public def difference : sameBase f →+* squareZeroRing (R 0) (kernelProduct f h
       ((((a : ∀ n, R n) 0 • step f b n : RingHom.ker (toBase f n)) : R n)) +
         ((((b : ∀ n, R n) 0 • step f a n : RingHom.ker (toBase f n)) : R n))
     rw [smul_kernel f hf hsq n a, smul_kernel f hf hsq n b]
-    have hzero := mul_eq_zero_of_sq (hsq n) (step f a n).property (step f b n).property
+    have hzero := mul_eq_zero_of_sq (hsq n) (step f a n).2 (step f b n).2
     simp only [step_coe] at hzero ⊢
     change f n ((a : ∀ n, R n) (n + 1) * (b : ∀ n, R n) (n + 1)) -
       (a : ∀ n, R n) n * (b : ∀ n, R n) n = _
@@ -400,11 +395,11 @@ public theorem difference_surjective : Function.Surjective (difference f hf hsq)
     induction n with
     | zero => rfl
     | succ n ih =>
-      rw [toBase_succ, hs n, map_add, ih, (RingHom.mem_ker).1 (m n).property, add_zero]
+      rw [toBase_succ, hs n, map_add, ih, (RingHom.mem_ker).1 (m n).2, add_zero]
   refine ⟨⟨s, fun n => (hbase n).trans (hbase 0).symm⟩, ?_⟩
   refine TrivSqZeroExt.ext rfl (funext fun n => Subtype.ext ?_)
   rw [difference_snd, step_coe]
-  change f n (s (n + 1)) - s n = (m n : R n)
+  show f n (s (n + 1)) - s n = (m n : R n)
   rw [hs n]
   ring
 

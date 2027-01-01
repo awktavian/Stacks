@@ -108,14 +108,14 @@ theorem geometricFiber_jointly_surjective
     Precoverage.mem_toGrothendieck_iff.2 (.of _ _ hEt')
   have : IsAlgClosed x.val.carrier := x.property
   have : IsSepClosed x.val.carrier := inferInstance
-  let ψ : Spec (.of x.val.carrier) ⟶ T := (BigFppfOver.toScheme B S hS).map p.val
+  let ψ : Spec (.of x.val.carrier) ⟶ T := (BigFppfOver.toScheme B S hS).map p.1
   obtain ⟨Y, g, hg, q, hq⟩ :=
     (Scheme.geometricFiber x.val.carrier).jointly_surjective E'.sieve₀ hTop ψ
   obtain ⟨i, a, hfac⟩ := Sieve.ofArrows.exists hg
   let qhom : Spec (.of x.val.carrier) ⟶ Y := q
   let q' := qhom ≫ a
   have hq' : q' ≫ E'.f i = ψ := by
-    change qhom ≫ (a ≫ E'.f i) = ψ
+    show qhom ≫ (a ≫ E'.f i) = ψ
     rw [← hfac]
     exact hq
   let fOver := (SmallEtale.toOver B S hS F).map (E.f i)
@@ -228,7 +228,7 @@ private theorem exists_affine_refinement (x : GeometricPoint B S hS F)
   let V := affineChartOver B S hS F U.chart A
   let jOver : V ⟶ W.chart.obj.left := Over.homMk (ObjectProperty.homMk j) (by
     apply ObjectProperty.hom_ext
-    change j ≫ B.inclusion.map W.chart.obj.left.hom =
+    show j ≫ B.inclusion.map W.chart.obj.left.hom =
       (j ≫ T.map fw) ≫ B.inclusion.map U.chart.obj.left.hom
     rw [Category.assoc]
     congr 1
@@ -239,7 +239,7 @@ private theorem exists_affine_refinement (x : GeometricPoint B S hS F)
     rfl
   let g : (affineChartsToSmallEtale B S hS F U.chart).obj A ⟶ W.chart :=
     ObjectProperty.homMk (CostructuredArrow.homMk jOver (by
-      change yoneda.map jOver ≫ W.chart.obj.hom =
+      show yoneda.map jOver ≫ W.chart.obj.hom =
         yoneda.map (affineChartToBase B S hS F U.chart A) ≫ U.chart.obj.hom
       rw [← hjOver, Functor.map_comp, Category.assoc]
       exact congrArg (yoneda.map jOver ≫ ·) (CostructuredArrow.w f.hom.hom).symm))
@@ -247,7 +247,7 @@ private theorem exists_affine_refinement (x : GeometricPoint B S hS F)
   have hpoint : ((affineChartsToSmallEtale B S hS F U.chart).obj A).obj.hom.app
       (Opposite.op x.val.siteObject) qOver = x.val.value := by
     rw [← CostructuredArrow.w g.hom]
-    change W.chart.obj.hom.app (Opposite.op x.val.siteObject) (qOver ≫ jOver) = _
+    show W.chart.obj.hom.app (Opposite.op x.val.siteObject) (qOver ≫ jOver) = _
     rw [hqOver]
     exact W.point_comp
   exact ⟨A, ⟨qOver, hpoint⟩, g, Subtype.ext hqOver⟩
@@ -267,12 +267,12 @@ theorem initiallySmall_geometricFiber_elements (hF : IsAlgebraicSpace B S hS F)
   apply initiallySmall_of_essentiallySmall_weakly_initial_objectProperty
     (Functor.Elements.precomp (affineChartsToSmallEtale B S hS F U.chart)
       (geometricFiber B S hS F x)).essImage
-  rintro @⟨V, p⟩
-  let V' : SmallEtaleNeighborhood x := ⟨V, p.val, p.property⟩
+  rintro ⟨V, p⟩
+  let V' : SmallEtaleNeighborhood x := ⟨V, p.1, p.2⟩
   obtain ⟨W, f, g, -⟩ := IsCofilteredOrEmpty.cone_objs U V'
   obtain ⟨A, a, j, hj⟩ := exists_affine_refinement B S hS F x U W f
-  refine ⟨_, ⟨Functor.elementsMk _ A a, ⟨Iso.refl _⟩⟩, ⟨⟨j ≫ g.hom, ?_⟩⟩⟩
-  change (geometricFiber B S hS F x).map g.hom
+  refine ⟨_, ⟨⟨A, a⟩, ⟨Iso.refl _⟩⟩, ⟨⟨j ≫ g.hom, ?_⟩⟩⟩
+  show (geometricFiber B S hS F x).map g.hom
     ((geometricFiber B S hS F x).map j a) = p
   rw [hj]
   exact Subtype.ext g.point_comp
@@ -304,7 +304,7 @@ noncomputable def etaleSitePointStalkIsoComponent (x : GeometricPoint B S hS F)
     ((etaleSitePoint B S hS F x hF).presheafFiber (A := Type (u + 1))).obj P ≅
       stalkSet x P :=
   Equiv.toIso ((Types.colimitEquivColimitType
-    ((Functor.Elements.π (geometricFiber B S hS F x)).op ⋙ P)).trans
+    ((CategoryOfElements.π (geometricFiber B S hS F x)).op ⋙ P)).trans
       (fiberColimitEquiv B S hS F x P))
 
 /-- The stalk comparison sends the germ at a lift of the geometric point of a section over
@@ -315,14 +315,12 @@ theorem etaleSitePointStalkIsoComponent_toPresheafFiber (x : GeometricPoint B S 
     (etaleSitePointStalkIsoComponent B S hS F x hF P).hom
         ((etaleSitePoint B S hS F x hF).toPresheafFiber U p P a) =
       (SmallEtaleNeighborhood.sections (x := x) P).ιColimitType
-        (Opposite.op ⟨U, p.val, p.property⟩) a := by
-  let D := (Functor.Elements.π (geometricFiber B S hS F x)).op ⋙ P
-  change fiberColimitEquiv B S hS F x P
-    ((Types.colimitEquivColimitType D)
-      (colimit.ι D (Opposite.op ((geometricFiber B S hS F x).elementsMk U p)) a)) = _
-  exact (congrArg (fiberColimitEquiv B S hS F x P)
-    (Types.colimitEquivColimitType_apply D
-      (Opposite.op ((geometricFiber B S hS F x).elementsMk U p)) a)).trans rfl
+        (Opposite.op ⟨U, p.1, p.2⟩) a := by
+  let D := (CategoryOfElements.π (geometricFiber B S hS F x)).op ⋙ P
+  show fiberColimitEquiv B S hS F x P
+    ((Types.colimitEquivColimitType D) (colimit.ι D (Opposite.op ⟨U, p⟩) a)) = _
+  rw [Types.colimitEquivColimitType_apply]
+  rfl
 
 /-- The stalk at the point of the small étale site determined by a geometric point is
 isomorphic to the geometric stalk, naturally in the presheaf. -/

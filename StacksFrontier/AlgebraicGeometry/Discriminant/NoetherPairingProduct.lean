@@ -59,7 +59,8 @@ lemma tensorSquare_prod_decomp
           (TensorProduct.map (LinearMap.snd A B C) (LinearMap.fst A B C) t) +
         TensorProduct.map (LinearMap.inr A B C) (LinearMap.inr A B C)
           (TensorProduct.map (LinearMap.snd A B C) (LinearMap.snd A B C) t) := by
-  induction t using TensorProduct.inductionOn with
+  induction t using TensorProduct.induction_on with
+  | zero => simp
   | tmul x y =>
       rcases x with ⟨x₁, x₂⟩
       rcases y with ⟨y₁, y₂⟩
@@ -85,7 +86,8 @@ private lemma tensorContract_map_inl
     tensorContract A (B × C) f
         (TensorProduct.map (LinearMap.inl A B C) (LinearMap.inl A B C) t) =
       (tensorContract A B (f.comp (LinearMap.inl A B C)) t, 0) := by
-  induction t using TensorProduct.inductionOn with
+  induction t using TensorProduct.induction_on with
+  | zero => simp [tensorContract, Prod.zero_eq_mk]
   | tmul x y => simp [tensorContract]
   | add t₁ t₂ h₁ h₂ => simp [h₁, h₂]
 
@@ -99,7 +101,8 @@ private lemma tensorContract_map_inr
     tensorContract A (B × C) f
         (TensorProduct.map (LinearMap.inr A B C) (LinearMap.inr A B C) t) =
       (0, tensorContract A C (f.comp (LinearMap.inr A B C)) t) := by
-  induction t using TensorProduct.inductionOn with
+  induction t using TensorProduct.induction_on with
+  | zero => simp [tensorContract, Prod.zero_eq_mk]
   | tmul x y => simp [tensorContract]
   | add t₁ t₂ h₁ h₂ => simp [h₁, h₂]
 
@@ -114,9 +117,9 @@ private lemma map_eq_zero_of_mem_diagonalAnnihilator
     (hk : k ∈ RingHom.ker (Algebra.TensorProduct.lmul' A :
       R ⊗[A] R →ₐ[A] R).toRingHom)
     (hkmap : Algebra.TensorProduct.map p q k = 1) :
-    Algebra.TensorProduct.map p q j.val = 0 := by
-  have hjmul : j.val * k = 0 := by
-    simpa [smul_eq_mul] using Submodule.mem_annihilator.mp j.property k hk
+    Algebra.TensorProduct.map p q j.1 = 0 := by
+  have hjmul : j.1 * k = 0 := by
+    simpa [smul_eq_mul] using Submodule.mem_annihilator.mp j.2 k hk
   have hm := congrArg (Algebra.TensorProduct.map p q) hjmul
   rwa [map_mul, hkmap, mul_one, map_zero] at hm
 
@@ -128,26 +131,26 @@ private lemma diagonalAnnihilator_prod_decomp
     [CommRing A] [CommRing B] [CommRing C]
     [Algebra A B] [Algebra A C]
     (j : diagonalAnnihilator A (B × C)) :
-    j.val =
+    j.1 =
       TensorProduct.map (LinearMap.inl A B C) (LinearMap.inl A B C)
-          (TensorProduct.map (LinearMap.fst A B C) (LinearMap.fst A B C) j.val) +
+          (TensorProduct.map (LinearMap.fst A B C) (LinearMap.fst A B C) j.1) +
         TensorProduct.map (LinearMap.inr A B C) (LinearMap.inr A B C)
-          (TensorProduct.map (LinearMap.snd A B C) (LinearMap.snd A B C) j.val) := by
-  have hcross₁ : TensorProduct.map (LinearMap.fst A B C) (LinearMap.snd A B C) j.val = 0 := by
-    change Algebra.TensorProduct.map (AlgHom.fst A B C) (AlgHom.snd A B C) j.val = 0
+          (TensorProduct.map (LinearMap.snd A B C) (LinearMap.snd A B C) j.1) := by
+  have hcross₁ : TensorProduct.map (LinearMap.fst A B C) (LinearMap.snd A B C) j.1 = 0 := by
+    change Algebra.TensorProduct.map (AlgHom.fst A B C) (AlgHom.snd A B C) j.1 = 0
     refine map_eq_zero_of_mem_diagonalAnnihilator _ _ j ((1, 0) ⊗ₜ[A] (0, 1)) ?_ ?_
     · rw [RingHom.mem_ker]
       simp [Algebra.TensorProduct.lmul'_apply_tmul]
     · change (1 : B) ⊗ₜ[A] (1 : C) = 1
       exact Algebra.TensorProduct.one_def.symm
-  have hcross₂ : TensorProduct.map (LinearMap.snd A B C) (LinearMap.fst A B C) j.val = 0 := by
-    change Algebra.TensorProduct.map (AlgHom.snd A B C) (AlgHom.fst A B C) j.val = 0
+  have hcross₂ : TensorProduct.map (LinearMap.snd A B C) (LinearMap.fst A B C) j.1 = 0 := by
+    change Algebra.TensorProduct.map (AlgHom.snd A B C) (AlgHom.fst A B C) j.1 = 0
     refine map_eq_zero_of_mem_diagonalAnnihilator _ _ j ((0, 1) ⊗ₜ[A] (1, 0)) ?_ ?_
     · rw [RingHom.mem_ker]
       simp [Algebra.TensorProduct.lmul'_apply_tmul]
     · change (1 : C) ⊗ₜ[A] (1 : B) = 1
       exact Algebra.TensorProduct.one_def.symm
-  refine (tensorSquare_prod_decomp j.val).trans ?_
+  refine (tensorSquare_prod_decomp j.1).trans ?_
   rw [hcross₁, hcross₂, map_zero, map_zero, add_zero, add_zero]
 
 /-- On the diagonal annihilator of a product, contraction is computed componentwise from the
@@ -157,11 +160,11 @@ private lemma tensorContract_prod_eq
     [CommRing A] [CommRing B] [CommRing C]
     [Algebra A B] [Algebra A C]
     (f : Module.Dual A (B × C)) (j : diagonalAnnihilator A (B × C)) :
-    tensorContract A (B × C) f j.val =
+    tensorContract A (B × C) f j.1 =
       (tensorContract A B (f.comp (LinearMap.inl A B C))
-          (Algebra.TensorProduct.map (AlgHom.fst A B C) (AlgHom.fst A B C) j.val),
+          (Algebra.TensorProduct.map (AlgHom.fst A B C) (AlgHom.fst A B C) j.1),
         tensorContract A C (f.comp (LinearMap.inr A B C))
-          (Algebra.TensorProduct.map (AlgHom.snd A B C) (AlgHom.snd A B C) j.val)) := by
+          (Algebra.TensorProduct.map (AlgHom.snd A B C) (AlgHom.snd A B C) j.1)) := by
   conv_lhs => rw [diagonalAnnihilator_prod_decomp j]
   rw [map_add, tensorContract_map_inl, tensorContract_map_inr, Prod.mk_add_mk, add_zero, zero_add]
   rfl
@@ -174,8 +177,8 @@ lemma tensorContract_fst_prod
     [Algebra A B] [Algebra A C]
     (f : Module.Dual A (B × C)) (j : diagonalAnnihilator A (B × C)) :
     tensorContract A B (f.comp (LinearMap.inl A B C))
-        (Algebra.TensorProduct.map (AlgHom.fst A B C) (AlgHom.fst A B C) j.val) =
-      (tensorContract A (B × C) f j.val).1 := by
+        (Algebra.TensorProduct.map (AlgHom.fst A B C) (AlgHom.fst A B C) j.1) =
+      (tensorContract A (B × C) f j.1).1 := by
   rw [tensorContract_prod_eq]
 
 /-- On the diagonal annihilator of a product, contracting the restricted functional against the
@@ -186,8 +189,8 @@ lemma tensorContract_snd_prod
     [Algebra A B] [Algebra A C]
     (f : Module.Dual A (B × C)) (j : diagonalAnnihilator A (B × C)) :
     tensorContract A C (f.comp (LinearMap.inr A B C))
-        (Algebra.TensorProduct.map (AlgHom.snd A B C) (AlgHom.snd A B C) j.val) =
-      (tensorContract A (B × C) f j.val).2 := by
+        (Algebra.TensorProduct.map (AlgHom.snd A B C) (AlgHom.snd A B C) j.1) =
+      (tensorContract A (B × C) f j.1).2 := by
   rw [tensorContract_prod_eq]
 
 /-- The first projection on the annihilator of the diagonal ideal. -/
@@ -197,8 +200,8 @@ def diagonalAnnihilatorProdFst
     [Algebra A B] [Algebra A C]
     (j : diagonalAnnihilator A (B × C)) :
     diagonalAnnihilator A B :=
-  ⟨Algebra.TensorProduct.map (AlgHom.fst A B C) (AlgHom.fst A B C) j.val,
-    (bijOn_diagonalAnnihilator_prod A B C).1 j.property |>.1⟩
+  ⟨Algebra.TensorProduct.map (AlgHom.fst A B C) (AlgHom.fst A B C) j.1,
+    (bijOn_diagonalAnnihilator_prod A B C).1 j.2 |>.1⟩
 
 /-- The second projection on the annihilator of the diagonal ideal. -/
 def diagonalAnnihilatorProdSnd
@@ -207,8 +210,8 @@ def diagonalAnnihilatorProdSnd
     [Algebra A B] [Algebra A C]
     (j : diagonalAnnihilator A (B × C)) :
     diagonalAnnihilator A C :=
-  ⟨Algebra.TensorProduct.map (AlgHom.snd A B C) (AlgHom.snd A B C) j.val,
-    (bijOn_diagonalAnnihilator_prod A B C).1 j.property |>.2⟩
+  ⟨Algebra.TensorProduct.map (AlgHom.snd A B C) (AlgHom.snd A B C) j.1,
+    (bijOn_diagonalAnnihilator_prod A B C).1 j.2 |>.2⟩
 
 /-- The first projection on diagonal annihilators is additive. -/
 lemma diagonalAnnihilatorProdFst_add

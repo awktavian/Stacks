@@ -8,7 +8,6 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.OpenSubspaceCorrespondence
 public import StacksFrontier.AlgebraicGeometry.Spaces.Representable.Bootstrap.SheafFromSubsheaves
 public import StacksFrontier.AlgebraicGeometry.Spaces.SmallZariskiSite
 public import StacksFrontier.AlgebraicGeometry.Spaces.SubspacePreimage
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Zariski coverings and coverings of the point space (Stacks 03BZ)
@@ -81,7 +80,7 @@ private theorem exists_sigma_component
   have hIso : (Sigma.ι (fun i ↦ (U i).toFunctor) i).app (Opposite.op T) ≫ eX.hom =
       ↾(fun s ↦ (⟨i, s⟩ : Σ j, (U j).toFunctor.obj (Opposite.op T))) := by
     dsimp [eX]
-    change (colimit.ι (Discrete.functor (fun i ↦ (U i).toFunctor))
+    show (colimit.ι (Discrete.functor (fun i ↦ (U i).toFunctor))
       (Discrete.mk i)).app (Opposite.op T) ≫
         (colimitObjIsoColimitCompEvaluation
           (Discrete.functor (fun i ↦ (U i).toFunctor)) (Opposite.op T)).hom ≫
@@ -91,7 +90,7 @@ private theorem exists_sigma_component
       (Discrete.functor (fun i ↦ (U i).toFunctor)) (Discrete.mk i) (Opposite.op T)
       ((HasColimit.isoOfNatIso nX).hom ≫
         (Types.coproductIso (fun i ↦ (U i).toFunctor.obj (Opposite.op T))).hom),
-      HasColimit.ι_isoOfNatIso_hom_assoc nX (Discrete.mk i)
+      HasColimit.isoOfNatIso_ι_hom_assoc nX (Discrete.mk i)
         ((Types.coproductIso (fun i ↦ (U i).toFunctor.obj (Opposite.op T))).hom),
       Types.coproductIso_ι_comp_hom]
     simp [nX]
@@ -153,11 +152,11 @@ private theorem schemePoint_fieldPointOfSectionAt
   let V := B.obj hK
   let a : B.inclusion.obj V ⟶ (BigFppfOver.toScheme B S hS).obj T :=
     ((BigFppfOver.toScheme B S hS).obj T).fromSpecResidueField y
-  change (B.inclusion.map (B.inclusion.preimage a))
+  show (B.inclusion.map (B.inclusion.preimage a))
       (IsLocalRing.closedPoint
         (((BigFppfOver.toScheme B S hS).obj T).residueField y)) = y
   rw [Functor.map_preimage]
-  change ((BigFppfOver.toScheme B S hS).obj T).fromSpecResidueField y _ = y
+  show ((BigFppfOver.toScheme B S hS).obj T).fromSpecResidueField y _ = y
   exact Scheme.fromSpecResidueField_apply y _
 
 private theorem schemePoint_eq_of_pointsMap_eq
@@ -182,17 +181,17 @@ private theorem schemePoint_eq_of_pointsMap_eq
     have hs : Subsingleton ((BigFppfOver.toScheme B S hS).obj
         (FieldValuedPoint.siteObject B S hS (yoneda.obj V)
           (FieldValuedPoint.map B S hS (yoneda.obj U) (yoneda.map f) p))) := by
-      change Subsingleton (Spec (.of p.carrier))
+      show Subsingleton (Spec (.of p.carrier))
       infer_instance
     exact hs.elim _ _
   have hclosedB : (BigFppfOver.toScheme B S hS).map b
       (IsLocalRing.closedPoint r.carrier) = IsLocalRing.closedPoint q.carrier := by
     have hs : Subsingleton ((BigFppfOver.toScheme B S hS).obj
         (FieldValuedPoint.siteObject B S hS (yoneda.obj V) q)) := by
-      change Subsingleton (Spec (.of q.carrier))
+      show Subsingleton (Spec (.of q.carrier))
       infer_instance
     exact hs.elim _ _
-  change (BigFppfOver.toScheme B S hS).map f
+  show (BigFppfOver.toScheme B S hS).map f
       ((BigFppfOver.toScheme B S hS).map p.value
         (IsLocalRing.closedPoint p.carrier)) =
     (BigFppfOver.toScheme B S hS).map q.value
@@ -255,7 +254,7 @@ private theorem generated_scheme_fppf_family_mem_topology
   let E : Covering.{u + 1, u, u + 1} B.Schemes := ⟨X,
     (⟨I, V, f⟩ : PreZeroHypercover.{u + 1} X)⟩
   have hE : IsFppfCovering E := by
-    change E.2.presieve₀.map B.inclusion ∈
+    show E.2.presieve₀.map B.inclusion ∈
       Scheme.fppfPrecoverage (B.inclusion.obj X)
     simpa [E, PreZeroHypercover.map] using hP
   obtain ⟨E', hE', hEquiv⟩ := B.fppf_has_representative E hE
@@ -326,7 +325,7 @@ private theorem isLocallySurjective_sigma_desc_of_points_cover
     simpa [q] using hscheme.trans hy
   have hopen (i : I) : AlgebraicGeometry.IsOpenImmersion
       ((BigFppfOver.toScheme B S hS).map (q i)) := by
-    change AlgebraicGeometry.IsOpenImmersion
+    show AlgebraicGeometry.IsOpenImmersion
       ((BigFppfOver.toScheme B S hS).map ((hU i).2.1.snd f))
     exact (hU i).2.2 f _ _ ((hU i).2.1.isPullback f)
   let W' (j : ULift.{u + 1, u} I) := W j.down
@@ -353,10 +352,10 @@ private theorem isLocallySurjective_sigma_desc_of_points_cover
   let sec := ((hU i).2.1.fst f).app (Opposite.op (W i)) (𝟙 (W i))
   refine ⟨(Sigma.ι (fun k ↦ (U k).toFunctor) i).app (Opposite.op (W' j))
       sec, ?_⟩
-  change ((Sigma.ι (fun k ↦ (U k).toFunctor) i ≫
+  show ((Sigma.ι (fun k ↦ (U k).toFunctor) i ≫
       Sigma.desc (fun k ↦ (U k).ι)).app (Opposite.op (W' j)) sec) =
     F.map (q' j).op x
-  rw [Sigma.ι_comp_desc]
+  rw [Sigma.ι_desc]
   have hw := congrArg
     (fun α : yoneda.obj (W i) ⟶ F => α.app (Opposite.op (W i)) (𝟙 (W i)))
     ((hU i).2.1.w f)
@@ -405,9 +404,9 @@ theorem points_cover_of_isLocallySurjective_sigma_desc
   have hcomp : sigma.app (Opposite.op (E.X j))
       ((Sigma.ι (fun k ↦ (U k).toFunctor) i).app
         (Opposite.op (E.X j)) t) = (U i).ι.app (Opposite.op (E.X j)) t := by
-    change ((Sigma.ι (fun k ↦ (U k).toFunctor) i ≫
+    show ((Sigma.ι (fun k ↦ (U k).toFunctor) i ≫
       Sigma.desc (fun k ↦ (U k).ι)).app (Opposite.op (E.X j)) t) = _
-    rw [Sigma.ι_comp_desc]
+    rw [Sigma.ι_desc]
   have ht : (U i).ι.app (Opposite.op (E.X j)) t =
       F.map (E.f j).op p.value := hcomp.symm.trans (by rw [htcomp, hs])
   let qpt : FieldValuedPoint B S hS (U i).toFunctor :=
@@ -417,17 +416,17 @@ theorem points_cover_of_isLocallySurjective_sigma_desc
   let g : qpt.siteObject B S hS (U i).toFunctor ⟶ T := a ≫ E.f j
   have hmap : F.map (a ≫ E.f j).op p.value =
       F.map a.op (F.map (E.f j).op p.value) := by
-    change F.map ((E.f j).op ≫ a.op) p.value = _
+    show F.map ((E.f j).op ≫ a.op) p.value = _
     rw [Functor.map_comp_apply]
   have hsite : qpt.siteObject B S hS (U i).toFunctor =
       residueFieldTestObject B S hS (E.X j) z' := by
     rfl
   cases hsite
   have hval : F.map g.op p.value = qF.value := by
-    change F.map (a ≫ E.f j).op p.value = qF.value
+    show F.map (a ≫ E.f j).op p.value = qF.value
     rw [hmap, ht.symm]
     dsimp [qF, FieldValuedPoint.map]
-    change F.map a.op ((U i).ι.app (Opposite.op (E.X j)) t) =
+    show F.map a.op ((U i).ι.app (Opposite.op (E.X j)) t) =
       (U i).ι.app (Opposite.op (residueFieldTestObject B S hS (E.X j) z'))
         ((U i).toFunctor.map a.op t)
     rw [(U i).ι.naturality_apply a.op t]
@@ -466,15 +465,15 @@ theorem isCovering_iff_iSup_openSubspacesOrderIso
         openSubspacesOrderIso B S hS F hF E.1 := by
   let : TopologicalSpace (points B S hS F) :=
     pointTopology B S hS F
-  let G : Subfunctor F := E.1.val
-  have hG : IsAlgebraicSpace B S hS G.toFunctor := E.1.property.1
-  let W (i : E.2.I₀) : Subfunctor F := (E.2.X i).val
+  let G : Subfunctor F := E.1.1
+  have hG : IsAlgebraicSpace B S hS G.toFunctor := E.1.2.1
+  let W (i : E.2.I₀) : Subfunctor F := (E.2.X i).1
   have hle (i : E.2.I₀) : W i ≤ G := (E.2.f i).le
   let V (i : E.2.I₀) : Subfunctor G.toFunctor := (W i).preimage G.ι
   have hV (i : E.2.I₀) : IsOpenSubspace B S hS (V i) := by
     rw [show V i = Subfunctor.range (Subfunctor.homOfLe (hle i)) from
       preimage_eq_range_homOfLe (hle i)]
-    exact isOpenSubspace_of_le B S hS (W i) G (E.2.X i).property
+    exact isOpenSubspace_of_le B S hS (W i) G (E.2.X i).2
       (hle i)
   let gmap := pointsMap B S hS G.toFunctor G.ι
   let umap (i : E.2.I₀) :=
@@ -491,8 +490,8 @@ theorem isCovering_iff_iSup_openSubspacesOrderIso
   have hcoverPts :
       OpenSubspaces.IsCovering B S hS F E ↔
         (⋃ i, Set.range (vmap i)) = Set.univ := by
-    change IsZariskiCover B S hS E.2.I₀
-        (fun i => (E.2.X i).val.preimage E.1.val.ι) ↔ _
+    show IsZariskiCover B S hS E.2.I₀
+        (fun i => (E.2.X i).1.preimage E.1.1.ι) ↔ _
     simpa [G, V] using
       (isZariskiCover_iff_iUnion_points B S hS G.toFunctor hG E.2.I₀ V hV)
   have hpoints_iff :
@@ -534,7 +533,7 @@ theorem isCovering_iff_iSup_openSubspacesOrderIso
         obtain ⟨i, hi⟩ := Set.mem_iUnion.mp hp
         obtain ⟨q, hq⟩ := Set.mem_range.mp hi
         obtain ⟨v, -, hv₂⟩ := exists_point_of_isPullback_presheaf B S hS
-          (hV i).1 (E.2.X i).property.1 hG hF (Subfunctor.isPullback_preimage G.ι (W i)) q p hq
+          (hV i).1 (E.2.X i).2.1 hG hF (Subfunctor.isPullback_preimage G.ι (W i)) q p hq
         exact Set.mem_iUnion.mpr ⟨i, Set.mem_range.mpr ⟨v, hv₂⟩⟩
   let e := openSubspacesOrderIso B S hS F hF
   have he_i (i : E.2.I₀) : (e (E.2.X i) : Set (points B S hS F)) =
@@ -599,7 +598,7 @@ theorem surjective_pointsMap_of_isLocallySurjective
   have : Presheaf.IsLocallySurjective (BigFppfOver.topology B S hS)
       (Sigma.desc fun _ : PUnit.{u + 1} ↦ (Subfunctor.range f).ι) :=
     Presheaf.isLocallySurjective_of_isLocallySurjective_fac _
-      (Sigma.ι_comp_desc (fun _ : PUnit.{u + 1} ↦ (Subfunctor.range f).ι) PUnit.unit)
+      (Sigma.ι_desc (fun _ : PUnit.{u + 1} ↦ (Subfunctor.range f).ι) PUnit.unit)
   have hcover := points_cover_of_isLocallySurjective_sigma_desc B S hS Q PUnit.{u + 1}
     (fun _ ↦ Subfunctor.range f) inferInstance
   have hrange : Function.Surjective

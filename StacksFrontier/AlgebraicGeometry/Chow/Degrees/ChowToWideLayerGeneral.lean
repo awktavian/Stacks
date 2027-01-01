@@ -135,8 +135,8 @@ theorem cycleDimensionLayerWideHom_eq_zero_of_sigma (C : ChowSituation.{u}) (sX 
     (hSZ : ∀ j, SheafOfModules.supp (S j).X₂.obj.obj ⊆ Z j)
     (hTZ : ∀ j, SheafOfModules.supp (T j).X₂.obj.obj ⊆ Z j)
     (β : CycleGroup C sX k)
-    (hβ : ∀ x, β.val x = ∑ᶠ j, ((dimensionLayerCycle C sX k (Q₂ j)).val x -
-      (dimensionLayerCycle C sX k (Q₁ j)).val x)) :
+    (hβ : ∀ x, β.1 x = ∑ᶠ j, ((dimensionLayerCycle C sX k (Q₂ j)).1 x -
+      (dimensionLayerCycle C sX k (Q₁ j)).1 x)) :
     cycleDimensionLayerWideHom C sX k β = 0 := by
   -- the sequences of underlying modules
   set G := dimLEForget C sX (k + 1) with hG
@@ -188,11 +188,11 @@ theorem cycleDimensionLayerWideHom_eq_zero_of_sigma (C : ChowSituation.{u}) (sX 
     hP₁ hP₂ ?_
   -- the cycle of the difference of the two direct sums is `β`
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun x ↦ ?_)
-  change (dimensionLayerCycle C sX k P₂).val x - (dimensionLayerCycle C sX k P₁).val x = β.val x
+  show (dimensionLayerCycle C sX k P₂).1 x - (dimensionLayerCycle C sX k P₁).1 x = β.1 x
   rw [hβ x, dimensionLayerCycle_sigmaDimLE_apply, dimensionLayerCycle_sigmaDimLE_apply]
   have hfin : ∀ Q : J → CoherentModulesDimLE C sX k,
       (LocallyFinite fun j ↦ SheafOfModules.supp (Q j).obj.obj) →
-        (Function.support fun j ↦ (dimensionLayerCycle C sX k (Q j)).val x).Finite :=
+        (Function.support fun j ↦ (dimensionLayerCycle C sX k (Q j)).1 x).Finite :=
     fun Q hQ ↦ (hQ.point_finite x).subset fun j hj ↦ by
       by_contra hx
       exact hj (dimensionLayerCycle_apply_of_notMem_supp C sX k (Q j) hx)
@@ -212,7 +212,7 @@ variable (C : ChowSituation.{u}) (sX : X ⟶ C.S) [LocallyOfFiniteType sX] (k : 
 /-- The rational function `g` on the integral closed subscheme `V`, as a unit of its function
 field. -/
 def pieceUnit : V.subscheme.functionFieldˣ :=
-  Units.map (rationalFunctionsEquivFunctionField V.subscheme).val.toMonoidHom g
+  Units.map (rationalFunctionsEquivFunctionField V.subscheme).1.toMonoidHom g
 
 /-- The sequence `0 ⟶ I ⟶ 𝒪_V ⟶ 𝒪_V/I ⟶ 0` for the ideal of denominators `I` of `g`, pushed
 forward to `X`. -/
@@ -323,8 +323,8 @@ theorem dimensionLayerCycle_finitePushforwardDimLE {W : Scheme.{u}} (sW : W ⟶ 
 /-- **The cycle identity of the proof of Stacks 0FDS, pushed forward.** The difference of the
 cycles of `𝒪_V/gI` and of `𝒪_V/I`, pushed forward to `X`, is `(V ⟶ X)_* div(g)`. -/
 theorem pieceQuot_sub_apply (x : X) :
-    (dimensionLayerCycle C sX k (pieceQuot₂ C sX k V hDim g)).val x -
-        (dimensionLayerCycle C sX k (pieceQuot₁ C sX k V hDim g)).val x =
+    (dimensionLayerCycle C sX k (pieceQuot₂ C sX k V hDim g)).1 x -
+        (dimensionLayerCycle C sX k (pieceQuot₁ C sX k V hDim g)).1 x =
       principalDivisorPushforward C sX V hV g x := by
   have : IsLocallyNoetherian V.subscheme :=
     LocallyOfFiniteType.isLocallyNoetherian (V.subschemeι ≫ sX)

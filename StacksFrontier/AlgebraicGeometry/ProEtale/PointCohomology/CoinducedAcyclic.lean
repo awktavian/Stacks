@@ -1,6 +1,5 @@
 module
 
-public import StacksFrontier.Algebra.Category.Grp.HasProducts
 public import StacksFrontier.AlgebraicGeometry.ProEtale.PointCohomology.CoinducedSections
 public import StacksFrontier.AlgebraicGeometry.ProEtale.PointCohomology.FibreProductPoints
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.Cech.VanishingAlongAFunctorEssentiallySmall
@@ -69,10 +68,10 @@ lemma coverPointMap_surjective (hE : E.sieve₀ ∈ Scheme.ProEt.topology (base 
 /-- A point of the Čech nerve as a tuple of indices together with a compatible family. -/
 def nervePointEquiv (n : ℕ) : FibrePower (coverPointMap E) n ≃
     Σ i : Fin (n + 1) → E.I₀, GeomPt.Compatible (fun a ↦ E.f (i a)) where
-  toFun x := ⟨fun a ↦ (x.val a).1, ⟨fun a ↦ (x.val a).2, fun a b ↦ by
-    simpa only [coverPointMap_apply] using x.property a b⟩⟩
-  invFun y := ⟨fun a ↦ ⟨y.1 a, y.2.val a⟩, fun a b ↦ by
-    simpa only [coverPointMap_apply] using y.2.property a b⟩
+  toFun x := ⟨fun a ↦ (x.1 a).1, ⟨fun a ↦ (x.1 a).2, fun a b ↦ by
+    simpa only [coverPointMap_apply] using x.2 a b⟩⟩
+  invFun y := ⟨fun a ↦ ⟨y.1 a, y.2.1 a⟩, fun a b ↦ by
+    simpa only [coverPointMap_apply] using y.2.2 a b⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -217,7 +216,7 @@ lemma map_prodHomeomorph_symm {m n : ℕ} (i : Fin (n + 1) → E.I₀) (θ : Fin
     GeomPt.map (Pi.lift fun a ↦ Pi.π (fun b ↦ Over.mk (E.f (i b))) (θ a)).left
         ((GeomPt.prodHomeomorph fun a ↦ E.f (i a)).symm c) =
       (GeomPt.prodHomeomorph fun a ↦ E.f (i (θ a))).symm
-        ⟨fun a ↦ c.val (θ a), fun _ _ ↦ c.property _ _⟩ := by
+        ⟨fun a ↦ c.1 (θ a), fun _ _ ↦ c.2 _ _⟩ := by
   apply (GeomPt.prodHomeomorph fun a ↦ E.f (i (θ a))).injective
   rw [Homeomorph.apply_symm_apply]
   apply Subtype.ext
@@ -225,7 +224,7 @@ lemma map_prodHomeomorph_symm {m n : ℕ} (i : Fin (n + 1) → E.I₀) (θ : Fin
   refine (GeomPt.prodComponents_reindex (fun b ↦ E.f (i b)) θ
     ((GeomPt.prodHomeomorph fun a ↦ E.f (i a)).symm c) a).trans ?_
   change ((GeomPt.prodHomeomorph fun a ↦ E.f (i a))
-    ((GeomPt.prodHomeomorph fun a ↦ E.f (i a)).symm c)).val (θ a) = _
+    ((GeomPt.prodHomeomorph fun a ↦ E.f (i a)).symm c)).1 (θ a) = _
   rw [Homeomorph.apply_symm_apply]
 
 /-- The Čech cosimplicial abelian group of the coinduced sheaf along a finite affine covering. -/
@@ -241,7 +240,7 @@ lemma cechCosimplicial_map_comp_π {m n : SimplexCategory} (θ : m ⟶ n)
     (cechCosimplicial X E).map θ ≫ Pi.π (cechFactor X E (n := n.len)) i =
       Pi.π (cechFactor X E (n := m.len)) (i ∘ θ.toOrderHom) ≫ (coindPresheaf X).map (Pi.lift
         fun a ↦ Pi.π (fun b ↦ Over.mk (E.f (i b))) (θ.toOrderHom a)).left.op :=
-  Pi.lift_comp_π _ _
+  Pi.lift_π _ _
 
 omit [IsAffine U.left] [Finite E.I₀] [∀ (k : E.I₀), IsAffine (E.X k).left] in
 /-- Elementwise form of `cechCosimplicial_map_comp_π`. -/
@@ -308,12 +307,12 @@ def isTerminal_finalObj : IsTerminal (finalObj K) :=
 /-- The finite coverings of an affine object by affine objects. -/
 def finiteAffineCoverings (U : (base K).ProEt) :
     Set {E : PreZeroHypercover.{u} U // E.sieve₀ ∈ Scheme.ProEt.topology (base K) U} :=
-  {E | IsAffine U.left ∧ Finite E.val.I₀ ∧ ∀ i, IsAffine (E.val.X i).left}
+  {E | IsAffine U.left ∧ Finite E.1.I₀ ∧ ∀ i, IsAffine (E.1.X i).left}
 
 /-- Every covering sieve of an affine object contains the sieve of a finite affine covering. -/
 lemma exists_finiteAffineCoverings_le (U : (base K).ProEt) (hU : IsAffine U.left) (R : Sieve U)
     (hR : R ∈ Scheme.ProEt.topology (base K) U) :
-    ∃ E ∈ finiteAffineCoverings U, E.val.sieve₀ ≤ R := by
+    ∃ E ∈ finiteAffineCoverings U, E.1.sieve₀ ≤ R := by
   obtain ⟨E, hfin, hcov, hle, haff⟩ := ProEtale.exists_finite_affine_covering_le U R hR
   let e : ULift.{u} (Fin (Nat.card E.I₀)) ≃ E.I₀ :=
     Equiv.ulift.trans (Finite.equivFin E.I₀).symm
@@ -329,14 +328,14 @@ variable (K) in
 /-- Abelian presheaves on the pro-étale site of `Spec K` admit sheafification, in the
 coefficient universe of the completed sheaves. -/
 theorem hasSheafify_galois :
-    HasSheafify (Scheme.ProEt.topology (base K)) AddCommGrpCat.{max (u + 1) w} :=
-  ProEtale.hasSheafify_proetale.{u, w} _
+    HasSheafify (Scheme.ProEt.topology (base K)) AddCommGrpCat.{max (u + 1) r w} :=
+  ProEtale.hasSheafify_proetale.{u, max r w} _
 
 variable (K) in
 /-- Abelian sheaves on the pro-étale site of `Spec K` have enough injectives. -/
 theorem enoughInjectives_galois :
-    EnoughInjectives (Sheaf (Scheme.ProEt.topology (base K)) AddCommGrpCat.{max (u + 1) w}) :=
-  ProEtale.enoughInjectives_sheaf_proetale.{w} _
+    EnoughInjectives (Sheaf (Scheme.ProEt.topology (base K)) AddCommGrpCat.{max (u + 1) r w}) :=
+  ProEtale.enoughInjectives_sheaf_proetale.{max r w} _
 
 variable [HasSheafify (Scheme.ProEt.topology (base K)) AddCommGrpCat.{max (u + 1) r w}]
   [EnoughInjectives (Sheaf (Scheme.ProEt.topology (base K)) AddCommGrpCat.{max (u + 1) r w})]
@@ -361,9 +360,9 @@ theorem isZero_rightDerived_coindAbSheaf [NonarchimedeanAddGroup X] [T2Space X]
     (fun _ _ _ ↦ inferInstance) ?_ exists_finiteAffineCoverings_le (coindAbSheaf X) ?_
     (isTerminal_finalObj K) (inferInstanceAs (IsAffine (base K))) p hp
   · rintro U E ⟨hU, _, haff⟩
-    exact ⟨hU, haff, fun p i ↦ isAffine_left_piObj hU E.val haff p i⟩
+    exact ⟨hU, haff, fun p i ↦ isAffine_left_piObj hU E.1 haff p i⟩
   · rintro U E ⟨hU, _, haff⟩ q hq
-    exact isZero_cechCohomology_coind X hX E.val hXd E.property q hq
+    exact isZero_cechCohomology_coind X hX E.1 hXd E.2 q hq
 
 end Acyclic
 

@@ -187,7 +187,7 @@ theorem isQuasiCompactSpace_of_isQuasiCompactSpace_of_iso
   let h : yoneda.obj T₀ ⋙ uliftFunctor.{u + 1} ⟶ P ⋙ uliftFunctor.{u + 1} :=
     ε.inv ≫ s.hom ≫ c.hom ≫ e.hom
   have hh : Function.Surjective (Space.pointsMapULift.{u + 1} B S hS _ h) := by
-    change Function.Surjective
+    show Function.Surjective
       (Space.pointsMapULift.{u + 1} B S hS _ (ε.inv ≫ s.hom ≫ c.hom ≫ e.hom))
     rw [Space.pointsMapULift_comp, Space.pointsMapULift_comp, Space.pointsMapULift_comp]
     exact (((Space.surjective_pointsMapULift_of_isIso B S hS e.hom).comp
@@ -202,7 +202,7 @@ theorem isQuasiCompactSpace_of_isQuasiCompactSpace_of_iso
     refine (Space.isSurjectiveULift_whiskerRight_iff.{u + 1} B S hS m).mp ?_
     rwa [Space.IsSurjectiveULift, hm]
   have hT₀ : CompactSpace ((BigFppfOver.toScheme B S hS).obj T₀) := by
-    have : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀) := (D.obj i₀).property
+    have : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀) := (D.obj i₀).2
     infer_instance
   exact Space.IsQuasiCompactSpace.of_isSurjective B S hS (isAlgebraicSpace_yoneda B S hS T₀) hP
     hmsurj (Space.isQuasiCompact_yoneda_of_compact B S hS T₀ hT₀)

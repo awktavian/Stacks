@@ -128,7 +128,7 @@ private theorem standardVCovering_quotientMap {T : Scheme.{u}} [IsAffine T]
 /-- A morphism of schemes whose base change to every affine open of the target is a quotient
 map is itself a quotient map. -/
 theorem Scheme.Hom.isQuotientMap_of_affineOpens {X T : Scheme.{u}} (g : X ⟶ T)
-    (hg : ∀ U : T.affineOpens, Topology.IsQuotientMap (pullback.snd g U.val.ι)) :
+    (hg : ∀ U : T.affineOpens, Topology.IsQuotientMap (pullback.snd g U.1.ι)) :
     Topology.IsQuotientMap g := by
   have hsurj : Function.Surjective g := by
     intro x
@@ -136,37 +136,37 @@ theorem Scheme.Hom.isQuotientMap_of_affineOpens {X T : Scheme.{u}} (g : X ⟶ T)
       T.isBasis_affineOpens.exists_subset_of_mem_open (by simp) isOpen_univ
     let U : T.affineOpens := ⟨V, hV⟩
     obtain ⟨p, hp⟩ := (hg U).surjective ⟨x, hxV⟩
-    refine ⟨pullback.fst g U.val.ι p, ?_⟩
+    refine ⟨pullback.fst g U.1.ι p, ?_⟩
     rw [pullback_condition_apply]
-    simpa using congrArg U.val.ι hp
+    simpa using congrArg U.1.ι hp
   refine Topology.isQuotientMap_iff_isClosed.mpr
     ⟨hsurj, fun s ↦ ⟨fun hs ↦ hs.preimage g.continuous, fun hs ↦ ?_⟩⟩
   rw [TopologicalSpace.IsOpenCover.isClosed_iff_coe_preimage (iSup_affineOpens_eq_top T)]
   intro U
-  have hpre : (pullback.snd g U.val.ι) ⁻¹' (U.val.ι ⁻¹' s) =
-      (pullback.fst g U.val.ι) ⁻¹' (g ⁻¹' s) := by
+  have hpre : (pullback.snd g U.1.ι) ⁻¹' (U.1.ι ⁻¹' s) =
+      (pullback.fst g U.1.ι) ⁻¹' (g ⁻¹' s) := by
     ext p
     simp [pullback_condition_apply]
   exact ((Topology.isQuotientMap_iff_isClosed.mp (hg U)).2 _).mpr
-    (hpre ▸ hs.preimage (pullback.fst g U.val.ι).continuous)
+    (hpre ▸ hs.preimage (pullback.fst g U.1.ι).continuous)
 
 private theorem vCovering_quotientMap {T : Scheme.{u}} {I : Type v} [Small.{u} I]
     (X : I → Scheme.{u}) (f : ∀ i, X i ⟶ T)
     (hf : IsVCovering X f) : Topology.IsQuotientMap (Sigma.desc f) := by
   let q : Scheme := ∐ X
   refine Scheme.Hom.isQuotientMap_of_affineOpens _ fun U ↦ ?_
-  obtain ⟨𝒰, hfinite, haffine, hstd, ⟨φ⟩⟩ := hf U.val U.property
+  obtain ⟨𝒰, hfinite, haffine, hstd, ⟨φ⟩⟩ := hf U.1 U.2
   have : Finite 𝒰.I₀ := hfinite
   have : ∀ j, IsAffine (𝒰.X j) := haffine
-  let fam : PreZeroHypercover U.val.toScheme :=
-    ({ I₀ := I, X := X, f := f } : PreZeroHypercover T).pullback₂ U.val.ι
+  let fam : PreZeroHypercover U.1.toScheme :=
+    ({ I₀ := I, X := X, f := f } : PreZeroHypercover T).pullback₂ U.1.ι
   have : Small.{u} fam.I₀ := inferInstanceAs (Small.{u} I)
-  let qU : (∐ fam.X) ⟶ U.val.toScheme := Sigma.desc fam.f
+  let qU : (∐ fam.X) ⟶ U.1.toScheme := Sigma.desc fam.f
   let h : (∐ 𝒰.X) ⟶ ∐ fam.X :=
     Sigma.desc (f := 𝒰.X) fun j ↦ φ.h₀ j ≫ Sigma.ι fam.X (φ.s₀ j)
   have hfactor : Sigma.desc 𝒰.f = h ≫ qU := Sigma.hom_ext _ _ fun j ↦ by
     calc
-      Sigma.ι 𝒰.X j ≫ Sigma.desc 𝒰.f = 𝒰.f j := Sigma.ι_comp_desc _ _
+      Sigma.ι 𝒰.X j ≫ Sigma.desc 𝒰.f = 𝒰.f j := Sigma.ι_desc _ _
       _ = φ.h₀ j ≫ fam.f (φ.s₀ j) := (φ.w₀ j).symm
       _ = Sigma.ι 𝒰.X j ≫ h ≫ qU := by
         simp [h, qU, Category.assoc]
@@ -175,14 +175,14 @@ private theorem vCovering_quotientMap {T : Scheme.{u}} {I : Type v} [Small.{u} I
   let a : (∐ fam.X) ⟶ q :=
     Sigma.desc (f := fam.X) fun i ↦ by
       simpa [fam, PreZeroHypercover.pullback₂] using
-        (pullback.fst (f i) U.val.ι ≫ Sigma.ι X i)
-  have hcomm : a ≫ Sigma.desc f = qU ≫ U.val.ι := by
+        (pullback.fst (f i) U.1.ι ≫ Sigma.ι X i)
+  have hcomm : a ≫ Sigma.desc f = qU ≫ U.1.ι := by
     apply Sigma.hom_ext
     intro i
     dsimp only [a, qU]
-    rw [← Category.assoc, Sigma.ι_comp_desc, ← Category.assoc, Sigma.ι_comp_desc]
+    rw [← Category.assoc, Sigma.ι_desc, ← Category.assoc, Sigma.ι_desc]
     simpa [fam, PreZeroHypercover.pullback₂] using
-      (pullback.condition (f := f i) (g := U.val.ι))
+      (pullback.condition (f := f i) (g := U.1.ι))
   exact isQuotientMap_of_comp_eq (pullback.lift a qU hcomm) _ qU (pullback.lift_snd _ _ _) hqU
 
 /-- **Stacks Project, Tag 0ETP.** The morphism from the disjoint union of a

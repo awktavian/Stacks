@@ -126,8 +126,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The scheme underlying an elementary étale neighborhood, functorially. -/
 @[implicit_reducible]
 def neighborhoodScheme : ElementaryEtaleNeighborhood B S hS X hX x ⥤ Scheme.{u} where
-  obj U := U.scheme.left.obj
-  map f := f.hom.left.hom
+  obj U := U.scheme.left.1
+  map f := f.hom.left.1
   map_id _U := rfl
   map_comp _f _g := rfl
 
@@ -222,7 +222,7 @@ theorem existsUnique_lift (hDecent : IsDecentSpace B S hS X) (R : Type v) [CommR
         (CommRingCat.Colimits.coconeMorphism G j).hom (F.map f (ULift.up s)) := by
       simpa [eCol, j, Cocone.whisker_ι, Functor.whiskerLeft_app,
         CommRingCat.Colimits.colimitCocone, RingHom.comp_apply] using he_apply
-    change ψ₀ (eCol.hom.hom ((colimit.ι F U).hom (ULift.up s))) = φ U s
+    show ψ₀ (eCol.hom.hom ((colimit.ι F U).hom (ULift.up s))) = φ U s
     rw [harg, hψ₀ j (F.map f (ULift.up s))]
     exact hφ f s
   refine ⟨ψ, hsection, ?_⟩

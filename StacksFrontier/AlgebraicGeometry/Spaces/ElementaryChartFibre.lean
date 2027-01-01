@@ -94,7 +94,7 @@ theorem comap_germ_maximalIdeal_eq_comap_appTop (f : X ⟶ Y) (x : X) :
   ext a
   simp only [Ideal.mem_comap]
   rw [← IsLocalRing.residue_eq_zero_iff, ← IsLocalRing.residue_eq_zero_iff]
-  change Y.Γevaluation (f x) a = 0 ↔ X.Γevaluation x (f.appTop a) = 0
+  show Y.Γevaluation (f x) a = 0 ↔ X.Γevaluation x (f.appTop a) = 0
   rw [← Γevaluation_naturality_apply, map_eq_zero_iff _ (f.residueFieldMap x).hom.injective]
 
 /-- For a morphism of affine schemes, the residue degree of the prime of global sections cut
@@ -129,20 +129,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/- Instance search for pullbacks of presheaves on `BigFppfOver B S hS` times out under Lean
-v4.35.0; enable the functor-category instances of `FibreDegreeStratification`. -/
-/-- Pullbacks of presheaves on the big fppf site over `S`, given directly: instance search for
-them times out under Lean v4.35.0. -/
-local instance (priority := high) hasPullbacks_presheaf_ElementaryChartFibre :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  CategoryTheory.Limits.functorCategoryHasLimitsOfShape
-
-/-- The pullback of two morphisms of presheaves on the big fppf site over `S`. -/
-local instance (priority := high) hasPullback_presheaf_ElementaryChartFibre
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 section Points
 
 variable {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {f : F ⟶ G}
@@ -151,20 +137,20 @@ variable {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {f : F ⟶ G}
 the points of a cartesian source chart lying over `e` are determined by the points of `F`
 they define. -/
 theorem injOn_chartSchemeToPoints_fibre (d : ChartDiagram B S hS F G f)
-    (hd : IsPullback d.U.obj.hom (yoneda.map d.g) f d.V.obj.hom) (e : chartScheme d.V)
+    (hd : IsPullback d.U.1.hom (yoneda.map d.g) f d.V.1.hom) (e : chartScheme d.V)
     (hmono : Mono (fieldMorphism B S hS G (chartSchemeFieldValuedPoint B S hS G d.V e))) :
     Set.InjOn (chartSchemeToPoints B S hS F d.U)
       {x : chartScheme d.U | ((BigFppfOver.toScheme B S hS).map d.g).base x = e} := by
   let c := canonicalSiteFieldPoint B S hS ((SmallEtale.toOver B S hS G).obj d.V) e
   let t := fieldMorphism B S hS _ c
-  have hmono' : Mono (t ≫ d.V.obj.hom) := fieldMorphism_map B S hS _ _ c ▸ hmono
-  have hfst : Mono (pullback.fst f (t ≫ d.V.obj.hom)) :=
-    (IsPullback.of_hasPullback f (t ≫ d.V.obj.hom)).mono_fst_of_mono hmono'
-  have hinj := pointsMap_injective_of_mono B S hS (pullback.fst f (t ≫ d.V.obj.hom))
-  let k := hd.lift (pullback.fst f (t ≫ d.V.obj.hom)) (pullback.snd f (t ≫ d.V.obj.hom) ≫ t)
-    (by rw [(IsPullback.of_hasPullback f (t ≫ d.V.obj.hom)).w, Category.assoc])
-  have hsq : IsPullback k (pullback.snd f (t ≫ d.V.obj.hom)) (yoneda.map d.g) t :=
-    IsPullback.of_right' (IsPullback.of_hasPullback f (t ≫ d.V.obj.hom)) hd
+  have hmono' : Mono (t ≫ d.V.1.hom) := fieldMorphism_map B S hS _ _ c ▸ hmono
+  have hfst : Mono (pullback.fst f (t ≫ d.V.1.hom)) :=
+    (IsPullback.of_hasPullback f (t ≫ d.V.1.hom)).mono_fst_of_mono hmono'
+  have hinj := pointsMap_injective_of_mono B S hS (pullback.fst f (t ≫ d.V.1.hom))
+  let k := hd.lift (pullback.fst f (t ≫ d.V.1.hom)) (pullback.snd f (t ≫ d.V.1.hom) ≫ t)
+    (by rw [(IsPullback.of_hasPullback f (t ≫ d.V.1.hom)).w, Category.assoc])
+  have hsq : IsPullback k (pullback.snd f (t ≫ d.V.1.hom)) (yoneda.map d.g) t :=
+    IsPullback.of_right' (IsPullback.of_hasPullback f (t ≫ d.V.1.hom)) hd
   have hlift : ∀ x : chartScheme d.U, ((BigFppfOver.toScheme B S hS).map d.g).base x = e →
       ∃ w, pointsMap B S hS _ k w = (canonicalSiteFieldPoint B S hS _ x).class B S hS _ := by
     intro x hx
@@ -179,10 +165,10 @@ theorem injOn_chartSchemeToPoints_fibre (d : ChartDiagram B S hS F G f)
   obtain ⟨w₂, hw₂⟩ := hlift x₂ hx₂
   have key : ∀ (x : chartScheme d.U) w, pointsMap B S hS _ k w =
         (canonicalSiteFieldPoint B S hS _ x).class B S hS _ →
-      pointsMap B S hS _ (pullback.fst f (t ≫ d.V.obj.hom)) w =
+      pointsMap B S hS _ (pullback.fst f (t ≫ d.V.1.hom)) w =
         chartSchemeToPoints B S hS F d.U x := by
     intro x w hw
-    have hk : k ≫ d.U.obj.hom = pullback.fst f (t ≫ d.V.obj.hom) := hd.lift_fst _ _ _
+    have hk : k ≫ d.U.1.hom = pullback.fst f (t ≫ d.V.1.hom) := hd.lift_fst _ _ _
     rw [← hk, pointsMap_comp_apply, hw]
     rfl
   have hw : w₁ = w₂ := hinj ((key x₁ w₁ hw₁).trans (h.trans (key x₂ w₂ hw₂).symm))
@@ -253,12 +239,12 @@ theorem exists_siteHom_chartSchemeFieldValuedPoint (d : ChartDiagram B S hS F G 
           fieldMorphism B S hS F (chartSchemeFieldValuedPoint B S hS F d.U x) ≫ f := by
   obtain ⟨h, h₁, h₂⟩ := exists_siteHom_canonicalSiteFieldPoint B S hS d.g x
   have e₁ : fieldMorphism B S hS F (chartSchemeFieldValuedPoint B S hS F d.U x) =
-      yoneda.map (canonicalSiteFieldPoint B S hS _ x).siteHom ≫ d.U.obj.hom :=
+      yoneda.map (canonicalSiteFieldPoint B S hS _ x).siteHom ≫ d.U.1.hom :=
     fieldMorphism_map_yoneda B S hS F _ _
   have e₂ : fieldMorphism B S hS G (chartSchemeFieldValuedPoint B S hS G d.V
       (((BigFppfOver.toScheme B S hS).map d.g).base x)) =
       yoneda.map (canonicalSiteFieldPoint B S hS _
-        (((BigFppfOver.toScheme B S hS).map d.g).base x)).siteHom ≫ d.V.obj.hom :=
+        (((BigFppfOver.toScheme B S hS).map d.g).base x)).siteHom ≫ d.V.1.hom :=
     fieldMorphism_map_yoneda B S hS G _ _
   have h₃ : yoneda.map h ≫ yoneda.map (canonicalSiteFieldPoint B S hS _
       (((BigFppfOver.toScheme B S hS).map d.g).base x)).siteHom =
@@ -267,7 +253,7 @@ theorem exists_siteHom_chartSchemeFieldValuedPoint (d : ChartDiagram B S hS F G 
     exact congrArg yoneda.map h₂
   refine ⟨h, h₁, h₃, ?_⟩
   rw [e₁, e₂]
-  exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ d.V.obj.hom) h₃).trans
+  exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ d.V.1.hom) h₃).trans
     ((Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) d.comm.symm).trans
       (Category.assoc _ _ _).symm)))
 
@@ -275,18 +261,18 @@ theorem exists_siteHom_chartSchemeFieldValuedPoint (d : ChartDiagram B S hS F G 
 field-valued point of a cartesian source chart at every point above it is a monomorphism into
 `F`. -/
 theorem mono_fieldMorphism_chartSchemeFieldValuedPoint (d : ChartDiagram B S hS F G f)
-    (hd : IsPullback d.U.obj.hom (yoneda.map d.g) f d.V.obj.hom) (x : chartScheme d.U)
+    (hd : IsPullback d.U.1.hom (yoneda.map d.g) f d.V.1.hom) (x : chartScheme d.U)
     (hmono : Mono (fieldMorphism B S hS G (chartSchemeFieldValuedPoint B S hS G d.V
       (((BigFppfOver.toScheme B S hS).map d.g).base x)))) :
     Mono (fieldMorphism B S hS F (chartSchemeFieldValuedPoint B S hS F d.U x)) := by
   obtain ⟨h, -, h₂, h₃⟩ := exists_siteHom_chartSchemeFieldValuedPoint B S hS d x
   have e₁ : fieldMorphism B S hS F (chartSchemeFieldValuedPoint B S hS F d.U x) =
-      yoneda.map (canonicalSiteFieldPoint B S hS _ x).siteHom ≫ d.U.obj.hom :=
+      yoneda.map (canonicalSiteFieldPoint B S hS _ x).siteHom ≫ d.U.1.hom :=
     fieldMorphism_map_yoneda B S hS F _ _
   have hc : Mono (yoneda.map (canonicalSiteFieldPoint B S hS _ x).siteHom) := by
     have : Mono ((BigFppfOver.toScheme B S hS).map
         (canonicalSiteFieldPoint B S hS _ x).siteHom) := by
-      change Mono (B.inclusion.map ((canonicalSiteFieldPoint B S hS _ x).siteHom B S hS).left)
+      show Mono (B.inclusion.map ((canonicalSiteFieldPoint B S hS _ x).siteHom B S hS).left)
       have h₀ : Mono (((BigFppfOver.toScheme B S hS).obj
           ((SmallEtale.toOver B S hS F).obj d.U)).fromSpecResidueField x) := inferInstance
       have h₁ : B.inclusion.map ((canonicalSiteFieldPoint B S hS _ x).siteHom B S hS).left =
@@ -344,7 +330,7 @@ theorem finrank_residueFieldHom_eq_of_mono (hX : IsAlgebraicSpace B S hS X)
   change ∃ l : _, _ ∧ _ at hspec
   obtain ⟨l, hl, hlsq⟩ := hspec
   have hmY : Mono (residueFieldMorphism B S hS Y hYdec (pointsMap B S hS X f x)) :=
-    (residueFieldRepresentative B S hS Y hYdec (pointsMap B S hS X f x)).property.2
+    (residueFieldRepresentative B S hS Y hYdec (pointsMap B S hS X f x)).2.2
   have e₁ : yoneda.map (k ≫ l) ≫ residueFieldMorphism B S hS Y hYdec (pointsMap B S hS X f x) =
       fieldMorphism B S hS X q ≫ f :=
     (congrArg (· ≫ _) (yoneda.map_comp k l)).trans ((Category.assoc _ _ _).trans
@@ -373,22 +359,23 @@ charts over `g : Z ⟶ Y`, with scheme morphism `r : U ⟶ V`, and let `e` be th
 above `η ∈ |Y|`, with `Spec κ(e) ⟶ Y` a monomorphism. Then the points of `U` above `e` map
 bijectively onto the points of `|Z|` above `η`. -/
 theorem bijOn_chartSchemeToPoints_fibre {Z Y : AlgebraicSpaces B S hS}
-    (g : Z ⟶ Y) (d : ChartDiagram B S hS Z.obj Y.obj g.hom)
-    (hd : IsPullback d.U.obj.hom (yoneda.map d.g) g.hom d.V.obj.hom) (η : points B S hS Y.obj)
-    (e : chartScheme d.V) (he : chartSchemeToPoints B S hS Y.obj d.V e = η)
-    (huniq : ∀ e' : chartScheme d.V, chartSchemeToPoints B S hS Y.obj d.V e' = η → e' = e)
-    (hmono : Mono (fieldMorphism B S hS Y.obj (chartSchemeFieldValuedPoint B S hS Y.obj d.V e))) :
-    Set.BijOn (chartSchemeToPoints B S hS Z.obj d.U)
+    (hZdec : IsDecentSpace B S hS Z.1) (hYdec : IsDecentSpace B S hS Y.1)
+    (g : Z ⟶ Y) (d : ChartDiagram B S hS Z.1 Y.1 g.hom)
+    (hd : IsPullback d.U.1.hom (yoneda.map d.g) g.hom d.V.1.hom) (η : points B S hS Y.1)
+    (e : chartScheme d.V) (he : chartSchemeToPoints B S hS Y.1 d.V e = η)
+    (huniq : ∀ e' : chartScheme d.V, chartSchemeToPoints B S hS Y.1 d.V e' = η → e' = e)
+    (hmono : Mono (fieldMorphism B S hS Y.1 (chartSchemeFieldValuedPoint B S hS Y.1 d.V e))) :
+    Set.BijOn (chartSchemeToPoints B S hS Z.1 d.U)
       {x : chartScheme d.U | ((BigFppfOver.toScheme B S hS).map d.g).base x = e}
-      {z : points B S hS Z.obj | pointsMap B S hS Z.obj g.hom z = η} := by
+      {z : points B S hS Z.1 | pointsMap B S hS Z.1 g.hom z = η} := by
   refine ⟨fun x hx ↦ ?_, injOn_chartSchemeToPoints_fibre B S hS d hd e hmono, fun z hz ↦ ?_⟩
-  · change pointsMap B S hS Z.obj g.hom _ = η
+  · show pointsMap B S hS Z.1 g.hom _ = η
     rw [← chartSchemeToPoints_map_chartDiagram, Set.mem_ofPred_eq.mp hx, he]
   · obtain ⟨w, hw, -⟩ := exists_points_of_isPullback B S hS hd z
       ((canonicalSiteFieldPoint B S hS _ e).class B S hS _)
       ((Set.mem_ofPred_eq.mp hz).trans he.symm)
-    have hx : chartSchemeToPoints B S hS Z.obj d.U
-        (pointsEquivScheme B S hS ((SmallEtale.toOver B S hS Z.obj).obj d.U) w) = z := by
+    have hx : chartSchemeToPoints B S hS Z.1 d.U
+        (pointsEquivScheme B S hS ((SmallEtale.toOver B S hS Z.1).obj d.U) w) = z := by
       rw [chartSchemeToPoints_eq_pointsMap_pointsEquivScheme_symm, Equiv.symm_apply_apply]
       exact hw
     refine ⟨_, huniq _ ?_, hx⟩
@@ -400,30 +387,30 @@ theorem bijOn_chartSchemeToPoints_fibre {Z Y : AlgebraicSpaces B S hS}
 of the prime of `Γ(U)` at a point `x` above `e` over the prime of `Γ(V)` at `e` is the degree of
 the residue field extension of the decent spaces at the point `z` of `|Z|` defined by `x`. -/
 theorem primeResidueDegree_chartPrime_eq_finrank {Z Y : AlgebraicSpaces B S hS}
-    (hZdec : IsDecentSpace B S hS Z.obj) (hYdec : IsDecentSpace B S hS Y.obj)
-    (g : Z ⟶ Y) (d : ChartDiagram B S hS Z.obj Y.obj g.hom)
-    (hd : IsPullback d.U.obj.hom (yoneda.map d.g) g.hom d.V.obj.hom) (η : points B S hS Y.obj)
-    (e : chartScheme d.V) (he : chartSchemeToPoints B S hS Y.obj d.V e = η)
-    (huniq : ∀ e' : chartScheme d.V, chartSchemeToPoints B S hS Y.obj d.V e' = η → e' = e)
-    (hmono : Mono (fieldMorphism B S hS Y.obj (chartSchemeFieldValuedPoint B S hS Y.obj d.V e)))
+    (hZdec : IsDecentSpace B S hS Z.1) (hYdec : IsDecentSpace B S hS Y.1)
+    (g : Z ⟶ Y) (d : ChartDiagram B S hS Z.1 Y.1 g.hom)
+    (hd : IsPullback d.U.1.hom (yoneda.map d.g) g.hom d.V.1.hom) (η : points B S hS Y.1)
+    (e : chartScheme d.V) (he : chartSchemeToPoints B S hS Y.1 d.V e = η)
+    (huniq : ∀ e' : chartScheme d.V, chartSchemeToPoints B S hS Y.1 d.V e' = η → e' = e)
+    (hmono : Mono (fieldMorphism B S hS Y.1 (chartSchemeFieldValuedPoint B S hS Y.1 d.V e)))
     (x : chartScheme d.U) (hx : ((BigFppfOver.toScheme B S hS).map d.g).base x = e)
     [IsAffine (chartScheme d.U)] [IsAffine (chartScheme d.V)] :
     Stacks.Length.primeResidueDegree (chartDiagramPullback B S hS g d).hom
-        (chartPrimeAt B S hS Y.property d.V e) (chartPrimeAt B S hS Z.property d.U x) =
-      letI := (residueFieldHom B S hS Z.obj Y.obj Y.property hZdec hYdec g.hom
-        (chartSchemeToPoints B S hS Z.obj d.U x)).toAlgebra
-      Module.finrank (residueField B S hS Y.obj hYdec
-          (pointsMap B S hS Z.obj g.hom (chartSchemeToPoints B S hS Z.obj d.U x)))
-        (residueField B S hS Z.obj hZdec (chartSchemeToPoints B S hS Z.obj d.U x)) := by
+        (chartPrimeAt B S hS Y.2 d.V e) (chartPrimeAt B S hS Z.2 d.U x) =
+      letI := (residueFieldHom B S hS Z.1 Y.1 Y.2 hZdec hYdec g.hom
+        (chartSchemeToPoints B S hS Z.1 d.U x)).toAlgebra
+      Module.finrank (residueField B S hS Y.1 hYdec
+          (pointsMap B S hS Z.1 g.hom (chartSchemeToPoints B S hS Z.1 d.U x)))
+        (residueField B S hS Z.1 hZdec (chartSchemeToPoints B S hS Z.1 d.U x)) := by
   subst hx
-  have hq' : (chartSchemeFieldValuedPoint B S hS Y.obj d.V
-      (((BigFppfOver.toScheme B S hS).map d.g).base x)).class B S hS Y.obj =
-        pointsMap B S hS Z.obj g.hom (chartSchemeToPoints B S hS Z.obj d.U x) :=
+  have hq' : (chartSchemeFieldValuedPoint B S hS Y.1 d.V
+      (((BigFppfOver.toScheme B S hS).map d.g).base x)).class B S hS Y.1 =
+        pointsMap B S hS Z.1 g.hom (chartSchemeToPoints B S hS Z.1 d.U x) :=
     chartSchemeToPoints_map_chartDiagram B S hS d x
   obtain ⟨h, hψ, -, hsq⟩ := exists_siteHom_chartSchemeFieldValuedPoint B S hS d x
   refine (Scheme.primeResidueDegree_comap_germ_eq_residueDegree
     ((BigFppfOver.toScheme B S hS).map d.g) x).trans ?_
-  exact (finrank_residueFieldHom_eq_of_mono B S hS Z.property Y.property hZdec hYdec g.hom _ _ rfl
+  exact (finrank_residueFieldHom_eq_of_mono B S hS Z.2 Y.2 hZdec hYdec g.hom _ _ rfl
     (mono_fieldMorphism_chartSchemeFieldValuedPoint B S hS d hd x hmono) _ hq' hmono _ h hψ
     hsq).symm
 

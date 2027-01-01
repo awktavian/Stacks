@@ -62,12 +62,10 @@ and `(a_i) ↦ ∑ ξ_i ∪ f^*a_i` is bijective in every degree.
 * [Stacks Project, Remark 0FWE](https://stacks.math.columbia.edu/tag/0FWE)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
+attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
 open Stacks.DeRhamDirectImage Stacks.DeRhamBaseChange
@@ -273,7 +271,7 @@ theorem isIso_derivedSectionsOverOpen_map_comparisonQ_of_isIso_app
       intro n
       have e : d'.f n = (modulePullback h).map (d.f n) ≫
           (modulePullbackPushforwardAdjunction h).counit.app (N.X n) := by
-        change (((adj.homEquiv _ _).symm d).f n) = _
+        show (((adj.homEquiv _ _).symm d).f n) = _
         rw [Adjunction.homEquiv_counit]
         rfl
       rw [e]
@@ -369,8 +367,7 @@ theorem hodgeComparisonQ_comp (hc : a ≫ b = c) (ht : g₂ ≫ g₁ = t) :
         (Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforwardCompIso
           (inverseImageBaseMap a s'' s' g₂ h₂) (inverseImageBaseMap b s' s g₁ h₁)).hom.app
           (hodgeObject s'') ≫
-        eqToHom (congrArg (fun k : inverseImageBase s'' ⟶ inverseImageBase s =>
-            (derivedPushforward k).obj (hodgeObject s''))
+        eqToHom (congrArg (fun k => (derivedPushforward k).obj (hodgeObject s''))
           (AlgebraicGeometry.DeRhamLerayHirsch.inverseImageBaseMap_comp b s s' g₁ h₁ a s'' g₂ h₂
             c t h₃ hc ht)) =
       hodgeComparisonQ c s'' s t h₃ := by
@@ -444,18 +441,16 @@ image along the outer square. -/
 abbrev hodgeRestrictCompX :=
   (derivedPushforwardCompIso (restrictMapX f g V W hVW) (baseMap f g)).hom.app
       (hodgeObject (f ∣_ V ≫ g.resLE W V hVW)) ≫
-    eqToHom (congrArg (fun k : inverseImageBase (f ∣_ V ≫ g.resLE W V hVW) ⟶ inverseImageBase g =>
-      (derivedPushforward k).obj (hodgeObject (f ∣_ V ≫ g.resLE W V hVW)))
-        (restrictMapX_comp f g V W hVW))
+    eqToHom (congrArg (fun k => (derivedPushforward k).obj
+      (hodgeObject (f ∣_ V ≫ g.resLE W V hVW))) (restrictMapX_comp f g V W hVW))
 
 /-- The composition isomorphism along `f⁻¹V ⟶ V ⟶ Y`, at `ℋ_{f⁻¹V/W}`, landing in the direct
 image along the outer square. -/
 abbrev hodgeRestrictCompY :=
   (derivedPushforwardCompIso (baseMap (f ∣_ V) (g.resLE W V hVW)) (restrictMapY g V W hVW)).hom.app
       (hodgeObject (f ∣_ V ≫ g.resLE W V hVW)) ≫
-    eqToHom (congrArg (fun k : inverseImageBase (f ∣_ V ≫ g.resLE W V hVW) ⟶ inverseImageBase g =>
-      (derivedPushforward k).obj (hodgeObject (f ∣_ V ≫ g.resLE W V hVW)))
-        (baseMap_comp_restrictMapY f g V W hVW))
+    eqToHom (congrArg (fun k => (derivedPushforward k).obj
+      (hodgeObject (f ∣_ V ≫ g.resLE W V hVW))) (baseMap_comp_restrictMapY f g V W hVW))
 
 /-- The canonical maps of `f` and of `(f⁻¹V ⟶ X, W ⟶ S)` compose to that of the outer square. -/
 theorem hodgeDirectImageMap_comp_hodgeRestrictComparisonX :
@@ -697,8 +692,8 @@ theorem isIso_hodgeLerayHirschMorphism_of_isBasis (h𝔅 : Opens.IsBasis 𝔅)
     IsIso (hodgeLerayHirschMorphism f g n ξ) := by
   refine Stacks.Cohomology.DerivedIsoOnABasis.isIso_of_bijective_homology_derivedSectionsOverOpen
     (Z := inverseImageBase g) h𝔅 (hodgeLerayHirschMorphism f g n ξ) fun V hV k => ?_
-  exact (h V hV).elim fun W hW => hW.elim fun hVW hk =>
-    bijective_homology_hodgeLerayHirschMorphism_of_restrict f g V W hVW n ξ hk k
+  obtain ⟨W, hVW, hk⟩ := h V hV
+  exact bijective_homology_hodgeLerayHirschMorphism_of_restrict f g V W hVW n ξ hk k
 
 /-- **The Hodge morphism `ξ̃` is an isomorphism if the Leray--Hirsch formula holds over a basis**:
 let `𝔅` be a basis of the topology of `Y` such that each `V ∈ 𝔅` lies in `g⁻¹W` for an open
@@ -717,9 +712,9 @@ theorem isIso_hodgeLerayHirschMorphism_of_isBasis_of_bijective (h𝔅 : Opens.Is
             (hodgeDgaPullback (f ∣_ V) (g.resLE W V hVW) (k - n i) (a i))))) :
     IsIso (hodgeLerayHirschMorphism f g n ξ) := by
   refine isIso_hodgeLerayHirschMorphism_of_isBasis f g n ξ h𝔅 fun V hV => ?_
-  exact (h V hV).elim fun W hW => hW.elim fun hVW hk =>
-    ⟨W, hVW, fun k => (bijective_cohomologyFunctor_hodgeLerayHirschMorphism_iff (f ∣_ V)
-      (g.resLE W V hVW) n (fun i => hodgeRestrictClass f g V W hVW (n i) (ξ i)) k).2 (hk k)⟩
+  obtain ⟨W, hVW, hk⟩ := h V hV
+  exact ⟨W, hVW, fun k => (bijective_cohomologyFunctor_hodgeLerayHirschMorphism_iff (f ∣_ V)
+    (g.resLE W V hVW) n (fun i => hodgeRestrictClass f g V W hVW (n i) (ξ i)) k).2 (hk k)⟩
 
 /-- **The Leray--Hirsch theorem for Hodge cohomology, from the formula over a basis**: under the
 hypotheses of `Stacks.HodgeWeil.isIso_hodgeLerayHirschMorphism_of_isBasis_of_bijective`, in every

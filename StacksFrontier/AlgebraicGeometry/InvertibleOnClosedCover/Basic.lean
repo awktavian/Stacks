@@ -130,10 +130,10 @@ Invertibility is finite local freeness of rank one
 that is the existence of trivializations of the restrictions to the members of an open cover
 by the free sheaf on a one-element index type. -/
 public theorem isInvertible_iff_exists_restrict_iso_unit (X : Scheme.{u}) (M : X.Modules) :
-    IsInvertible X.presheaf X.ringCatSheaf.property M ↔
+    IsInvertible X.presheaf X.ringCatSheaf.2 M ↔
       ∀ x : X, ∃ U : X.Opens, x ∈ U ∧
         Nonempty (M.restrict U.ι ≅ SheafOfModules.unit (U : Scheme.{u}).ringCatSheaf) := by
-  rw [show IsInvertible X.presheaf X.ringCatSheaf.property M ↔
+  rw [show IsInvertible X.presheaf X.ringCatSheaf.2 M ↔
         SheafOfModules.IsFiniteLocallyFreeOfRank (R := X.ringCatSheaf) M 1 from
       Stacks.ModuleDescent.isInvertible_iff_isFiniteLocallyFreeOfRank_one X M,
     ← Stacks.Modules.isFiniteLocallyFreeOfRank_iff_localGenerators]
@@ -167,7 +167,7 @@ ambient scheme. -/
 private lemma exists_open_in_ambient_of_open_in_closed {Y X : Scheme.{u}} (f : Y ⟶ X)
     [IsClosedImmersion f] (V : Y.Opens) {y : Y} (hy : y ∈ V) :
     ∃ W : X.Opens, f y ∈ W ∧ f ⁻¹ᵁ W = V := by
-  obtain ⟨W, hW, hpre⟩ := f.isClosedEmbedding.isEmbedding.isInducing.isOpen_iff.mp V.is_open'
+  obtain ⟨W, hW, hpre⟩ := f.isClosedEmbedding.isEmbedding.isInducing.isOpen_iff.mp V.2
   exact ⟨⟨W, hW⟩, (Set.ext_iff.mp hpre y).mpr hy, Opens.ext hpre⟩
 
 /-- Finitely many local neighborhoods on the closed pieces can be imposed by one ambient open
@@ -184,7 +184,7 @@ private lemma exists_open_shrinking_component_preimages {ι : Type v} [Finite ι
     else ⟨(Set.range (f i))ᶜ, (f i).isClosedEmbedding.isClosed_range.isOpen_compl⟩
   let U : X.Opens := ⨅ i, W i
   refine ⟨U, ?_, ?_⟩
-  · change x ∈ (U : Set X)
+  · show x ∈ (U : Set X)
     simp only [U, Opens.coe_iInf, Set.mem_iInter]
     intro i
     by_cases hxi : ∃ z, f i z = x
@@ -248,11 +248,11 @@ private lemma exists_open_neighborhood_isIso_component_of_not_overlap
   refine ⟨i, U, hxU, ?_, ?_⟩
   · have hsurj : Surjective ((f i) ∣_ U) := by
       refine ⟨fun y => ?_⟩
-      obtain ⟨j, z, hz⟩ := hcover y.val
+      obtain ⟨j, z, hz⟩ := hcover y.1
       have hzU : z ∈ f j ⁻¹ᵁ U := by
-        change f j z ∈ U
+        show f j z ∈ U
         rw [hz]
-        exact y.property
+        exact y.2
       by_cases hji : j = i
       · subst j
         refine ⟨⟨z, hzU⟩, U.ι.isOpenEmbedding.injective ?_⟩
@@ -324,22 +324,22 @@ private lemma isIso_sigmaDesc_restrict_complement_overlap {ι : Type v} [Finite 
   have hdisjoint : Pairwise
       (Function.onFun Disjoint (fun i => Set.range ⇑(f i ∣_ U))) := by
     intro i j hij
-    change Disjoint (Set.range ⇑(f i ∣_ U)) (Set.range ⇑(f j ∣_ U))
+    show Disjoint (Set.range ⇑(f i ∣_ U)) (Set.range ⇑(f j ∣_ U))
     rw [Set.disjoint_left]
     intro x hxi hxj
     obtain ⟨yi, hyi⟩ := hxi
     obtain ⟨yj, hyj⟩ := hxj
-    have hxi_val : (f i) yi.val = x.val := by
+    have hxi_val : (f i) yi.1 = x.1 := by
       simpa only [morphismRestrict_base_coe] using congrArg Subtype.val hyi
-    have hval : (f i) yi.val = (f j) yj.val := by
+    have hval : (f i) yi.1 = (f j) yj.1 := by
       simpa only [morphismRestrict_base_coe] using congrArg Subtype.val (hyi.trans hyj.symm)
-    refine (show (x.val : X) ∉ overlapLocus X Z f from x.property) ?_
+    refine (show (x.1 : X) ∉ overlapLocus X Z f from x.2) ?_
     rw [← hxi_val]
     exact mem_overlapLocus X Z f hij hval
   have hcoverU : ∀ x : U, ∃ i z, (f i ∣_ U) z = x := by
     intro x
-    obtain ⟨i, z, hz⟩ := hcover x.val
-    have hzU : (f i) z ∈ U := hz ▸ x.property
+    obtain ⟨i, z, hz⟩ := hcover x.1
+    have hzU : (f i) z ∈ U := hz ▸ x.2
     exact ⟨i, ⟨z, hzU⟩, Subtype.ext ((morphismRestrict_base_coe (f i) U ⟨z, hzU⟩).trans hz)⟩
   have : IsReduced U.toScheme := inferInstance
   exact isIso_sigmaDesc_of_disjointClosedCover
@@ -365,9 +365,9 @@ private lemma isIso_sigmaDesc_morphismRestrict_complement_overlap {ι : Type v} 
       Set.range ⇑((f i ⁻¹ᵁ U).ι ≫ Limits.Sigma.ι Z i) ⊆ Set.range ⇑W.ι := by
     rintro _ ⟨z, rfl⟩
     refine ⟨⟨Limits.Sigma.ι Z i ((f i ⁻¹ᵁ U).ι z), ?_⟩, rfl⟩
-    change (Limits.Sigma.ι Z i ≫ Limits.Sigma.desc f) ((f i ⁻¹ᵁ U).ι z) ∈ U
-    rw [Limits.Sigma.ι_comp_desc]
-    exact z.property
+    show (Limits.Sigma.ι Z i ≫ Limits.Sigma.desc f) ((f i ⁻¹ᵁ U).ι z) ∈ U
+    rw [Limits.Sigma.ι_desc]
+    exact z.2
   let kf : ∀ i, (f i ⁻¹ᵁ U).toScheme ⟶ W.toScheme := fun i =>
     IsOpenImmersion.lift W.ι ((f i ⁻¹ᵁ U).ι ≫ Limits.Sigma.ι Z i) (hsub i)
   have hfac (i : ι) : kf i ≫ W.ι = (f i ⁻¹ᵁ U).ι ≫ Limits.Sigma.ι Z i :=
@@ -391,12 +391,12 @@ private lemma isIso_sigmaDesc_morphismRestrict_complement_overlap {ι : Type v} 
     intro x
     obtain ⟨i, z, hpoint⟩ := exists_component_point_of_sigma Z (W.ι x)
     have hzU : z ∈ f i ⁻¹ᵁ U := by
-      change f i z ∈ U
+      show f i z ∈ U
       have hval : f i z = g (W.ι x) := by
         rw [← hpoint]
-        change f i z = (Limits.Sigma.ι Z i ≫ g) z
-        rw [Limits.Sigma.ι_comp_desc]
-      exact hval ▸ x.property
+        show f i z = (Limits.Sigma.ι Z i ≫ g) z
+        rw [Limits.Sigma.ι_desc]
+      exact hval ▸ x.2
     refine ⟨i, ⟨z, hzU⟩, ?_⟩
     apply W.ι.isOpenEmbedding.injective
     calc
@@ -404,7 +404,7 @@ private lemma isIso_sigmaDesc_morphismRestrict_complement_overlap {ι : Type v} 
       _ = ((f i ⁻¹ᵁ U).ι ≫ Limits.Sigma.ι Z i) ⟨z, hzU⟩ :=
         congrArg (fun q => q ⟨z, hzU⟩) (hfac i)
       _ = Limits.Sigma.ι Z i z := by
-        change Limits.Sigma.ι Z i (((f i ⁻¹ᵁ U).ι ⟨z, hzU⟩)) = _
+        show Limits.Sigma.ι Z i (((f i ⁻¹ᵁ U).ι ⟨z, hzU⟩)) = _
         simp
       _ = W.ι x := hpoint
   have hopenComp (i : ι) : IsOpenImmersion
@@ -424,13 +424,13 @@ private lemma isIso_sigmaDesc_morphismRestrict_complement_overlap {ι : Type v} 
       _ = ((f i ⁻¹ᵁ U).ι ≫ Limits.Sigma.ι Z i) ≫ g := by rw [hfac]
       _ = (f i ⁻¹ᵁ U).ι ≫ (Limits.Sigma.ι Z i ≫ g) := by rw [Category.assoc]
       _ = (f i ⁻¹ᵁ U).ι ≫ f i := by
-        change (f i ⁻¹ᵁ U).ι ≫ (Limits.Sigma.ι Z i ≫ Limits.Sigma.desc f) = _
-        rw [Limits.Sigma.ι_comp_desc]
+        show (f i ⁻¹ᵁ U).ι ≫ (Limits.Sigma.ι Z i ≫ Limits.Sigma.desc f) = _
+        rw [Limits.Sigma.ι_desc]
       _ = (f i ∣_ U) ≫ U.ι := (morphismRestrict_ι (f i) U).symm
   have hcomp : Limits.Sigma.desc kf ≫ g ∣_ U =
       Limits.Sigma.desc (fun i => f i ∣_ U) := by
     refine Limits.Sigma.hom_ext _ _ fun i => ?_
-    rw [← Category.assoc, Limits.Sigma.ι_comp_desc, Limits.Sigma.ι_comp_desc]
+    rw [← Category.assoc, Limits.Sigma.ι_desc, Limits.Sigma.ι_desc]
     exact hcomponent i
   have hresult : g ∣_ U = inv (Limits.Sigma.desc kf) ≫
       Limits.Sigma.desc (fun i => f i ∣_ U) := by
@@ -500,7 +500,7 @@ given on that member of the cover. -/
 private lemma moduleOnSchemeSigma_exists_restrict_iso_unit
     {ι : Type v} [Finite ι] [Small.{u} ι]
     (Z : ι → Scheme.{u}) (L : ∀ i, (Z i).Modules)
-    [∀ i, IsInvertible (Z i).presheaf (Z i).ringCatSheaf.property (L i)]
+    [∀ i, IsInvertible (Z i).presheaf (Z i).ringCatSheaf.2 (L i)]
     (x : ↥(∐ Z)) :
     ∃ U : (∐ Z).Opens, x ∈ U ∧ Nonempty ((moduleOnSchemeSigma Z L).restrict U.ι ≅
       SheafOfModules.unit (U : Scheme.{u}).ringCatSheaf) := by
@@ -531,7 +531,7 @@ private lemma moduleOnSchemeSigma_exists_restrict_iso_unit
       ((Scheme.Modules.restrictFunctorCongr eImg.inv_hom_id).app N).symm ≪≫
       (Scheme.Modules.restrictFunctorComp eImg.inv eImg.hom).app N
   exact ⟨U, by
-    change x ∈ f '' V
+    show x ∈ f '' V
     exact ⟨y, hyV, hy⟩,
     ⟨eRound ≪≫ GG.mapIso (eToComp ≪≫ eV) ≪≫
       Scheme.Modules.restrictUnitIso eImg.inv⟩⟩
@@ -547,16 +547,16 @@ public theorem exists_invertible_of_closed_cover_discrete_intersections
     (hdiscrete : ∀ i j, i ≠ j → DiscreteTopology
       (↥(Set.range (f i) ∩ Set.range (f j) : Set X)))
     (L : ∀ i, (Z i).Modules)
-    [∀ i, IsInvertible (Z i).presheaf (Z i).ringCatSheaf.property (L i)] :
+    [∀ i, IsInvertible (Z i).presheaf (Z i).ringCatSheaf.2 (L i)] :
     ∃ (M : X.Modules)
-      (_ : IsInvertible X.presheaf X.ringCatSheaf.property M),
+      (_ : IsInvertible X.presheaf X.ringCatSheaf.2 M),
       ∀ i, Nonempty ((modulePullback (f i).toLRSHom.toShHom).obj M ≅ L i) := by
   classical
   let g : (∐ Z) ⟶ X := Limits.Sigma.desc f
   let U : X.Opens :=
     ⟨(overlapLocus X Z f)ᶜ, (overlapLocus_closed X Z f).isOpen_compl⟩
   let Lcop : (∐ Z).Modules := moduleOnSchemeSigma Z L
-  have hLcop : IsInvertible (∐ Z).presheaf (∐ Z).ringCatSheaf.property Lcop :=
+  have hLcop : IsInvertible (∐ Z).presheaf (∐ Z).ringCatSheaf.2 Lcop :=
     (isInvertible_iff_exists_restrict_iso_unit (∐ Z) Lcop).mpr
       (moduleOnSchemeSigma_exists_restrict_iso_unit Z L)
   have : IsFinite g := inferInstance
@@ -565,7 +565,7 @@ public theorem exists_invertible_of_closed_cover_discrete_intersections
   obtain ⟨M, hM, ⟨eM⟩⟩ :=
     Stacks.PicFinite.exists_isInvertible_modulePullback_iso g U Lcop hLcop
   refine ⟨M, hM, fun i => ?_⟩
-  have hdesc : Limits.Sigma.ι Z i ≫ g = f i := Limits.Sigma.ι_comp_desc f i
+  have hdesc : Limits.Sigma.ι Z i ≫ g = f i := Limits.Sigma.ι_desc f i
   let eEq : (Scheme.Modules.pullback (Limits.Sigma.ι Z i ≫ g)).obj M ≅
       (Scheme.Modules.pullback (f i)).obj M :=
     eqToIso (congrArg (fun q => (Scheme.Modules.pullback q).obj M) hdesc)
@@ -645,7 +645,7 @@ private lemma exists_open_all_sections_trivial
     {ι : Type v} [Finite ι] (X : Scheme.{u}) (Z : ι → Scheme.{u})
     (f : ∀ i, Z i ⟶ X) [∀ i, IsClosedImmersion (f i)]
     (L : ∀ i, (Z i).Modules)
-    [∀ i, IsInvertible (Z i).presheaf (Z i).ringCatSheaf.property (L i)]
+    [∀ i, IsInvertible (Z i).presheaf (Z i).ringCatSheaf.2 (L i)]
     (s : ∀ i, (L i).sections)
     (hs : ∀ i j, i ≠ j → ∀ z : Z i,
       (f i) z ∈ Set.range (f j) →
@@ -654,7 +654,7 @@ private lemma exists_open_all_sections_trivial
       ∀ i, IsIso (((L i).unitHomEquiv.symm (s i)).over (f i ⁻¹ᵁ W)) := by
   have (i : ι) : IsInvertible (Z i).sheaf.obj
       (Z i).ringCatSheaf.property (L i) := by
-    change IsInvertible (Z i).presheaf (Z i).ringCatSheaf.property (L i)
+    show IsInvertible (Z i).presheaf (Z i).ringCatSheaf.2 (L i)
     infer_instance
   let V (i : ι) : (Z i).Opens :=
     Stacks.NonvanishingTrivialize.nonvanishingOpen (Z i).toRingedSpace (L i) (s i)
@@ -768,7 +768,7 @@ private lemma closedCoverSection_pi {ι : Type v} [Finite ι]
         Pi.π (fun j => (Scheme.Modules.pushforward (f j)).obj (L j)) i =
       ((Scheme.Modules.pushforward (f i)).obj (L i)).unitHomEquiv.symm
         (SheafOfModules.pushforwardSections (f i).toRingCatSheafHom (s i)) :=
-  Pi.lift_comp_π (f := fun j => (Scheme.Modules.pushforward (f j)).obj (L j)) _ i
+  Pi.lift_π (f := fun j => (Scheme.Modules.pushforward (f j)).obj (L j)) _ i
 
 private alias adjoint_section_eq := StacksTag09NE.adjoint_section_eq
 
@@ -944,14 +944,14 @@ private lemma patchedClosedCoverComparison_isIso_of_single_component
   let g := (f i ⁻¹ᵁ U).ι
   have : IsOpenImmersion (g ≫ f i) := isOpenImmersion_preimage_ι_comp (f i) U
   have : IsIso ((Scheme.Modules.restrictFunctor (g ≫ f i)).map b) :=
-    isIso_restrict_of_image_le b _ U (Set.range_subset_iff.mpr fun y => y.property)
+    isIso_restrict_of_image_le b _ U (Set.range_subset_iff.mpr fun y => y.2)
   exact isIso_restrict_adjoint_of_open_comp (f i) g
     (f i).isClosedEmbedding.injective _ (L i) b
 
 private lemma exists_trivialization_of_local_comparison {X Y T : Scheme.{u}}
     (k : T ⟶ X) (g : T ⟶ Y) [IsOpenImmersion k] [IsOpenImmersion g]
     (M : X.Modules) (L : Y.Modules)
-    [IsInvertible Y.presheaf Y.ringCatSheaf.property L]
+    [IsInvertible Y.presheaf Y.ringCatSheaf.2 L]
     (e : M.restrict k ≅ L.restrict g) (z : T) :
     ∃ U : X.Opens, k z ∈ U ∧ Nonempty
       (M.restrict U.ι ≅ SheafOfModules.unit U.toScheme.ringCatSheaf) := by
@@ -987,13 +987,13 @@ public theorem exists_invertible_with_sections_of_closed_cover_discrete_intersec
     (_hdiscrete : ∀ i j, i ≠ j → DiscreteTopology
       (↥(Set.range (f i) ∩ Set.range (f j) : Set X)))
     (L : ∀ i, (Z i).Modules)
-    [∀ i, IsInvertible (Z i).presheaf (Z i).ringCatSheaf.property (L i)]
+    [∀ i, IsInvertible (Z i).presheaf (Z i).ringCatSheaf.2 (L i)]
     (s : ∀ i, (L i).sections)
     (hs : ∀ i j, i ≠ j → ∀ z : Z i,
       (f i) z ∈ Set.range (f j) →
         z ∈ Stacks.NonvanishingTrivialize.nonvanishingLocus (Z i).toRingedSpace (L i) (s i)) :
     ∃ (M : X.Modules)
-      (_ : IsInvertible X.presheaf X.ringCatSheaf.property M)
+      (_ : IsInvertible X.presheaf X.ringCatSheaf.2 M)
       (t : M.sections),
       ∀ i, ∃ e : (modulePullback (f i).toLRSHom.toShHom).obj M ≅ L i,
         e.hom.val.app (op ⊤)
@@ -1023,7 +1023,7 @@ public theorem exists_invertible_with_sections_of_closed_cover_discrete_intersec
       have := htrivial i
       exact ⟨f i ⁻¹ᵁ U, hxU,
         patchedClosedCoverComparison_isIso_of_single_component Z f L s W U i hzero⟩
-  have hM : IsInvertible X.presheaf X.ringCatSheaf.property M := by
+  have hM : IsInvertible X.presheaf X.ringCatSheaf.2 M := by
     refine (isInvertible_iff_exists_restrict_iso_unit X M).mpr fun x => ?_
     by_cases hx : x ∈ W
     · exact ⟨W, hx, ⟨patchedClosedCoverModule_restrictIsoUnit Z f L s W⟩⟩

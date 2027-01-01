@@ -293,7 +293,7 @@ private theorem single_one_smul_quotient_eq {N₁ N₂ : Submodule (ZMod ℓ) W}
     rw [← Submodule.Quotient.mk_smul, Submodule.Quotient.eq]
     refine ⟨⟨MonoidAlgebra.single g (1 : ZMod ℓ) • x - x, ?_⟩, rfl⟩
     rw [mem_invtAsSubmodule, single_one_smul_eq]
-    exact htriv g x.val x.property
+    exact htriv g x.1 x.2
 
 /-- The inclusion of an invariant submodule into the whole module is injective. -/
 private instance mono_ofHom_invtAsSubmodule_subtype (N : Submodule (ZMod ℓ) W)
@@ -315,8 +315,7 @@ private theorem isZero_invtAsSubmodule_of_eq_bot {N : Submodule (ZMod ℓ) W}
     (hN : ∀ g : K, ∀ x ∈ N, τ g x ∈ N) (hbot : N = ⊥) :
     IsZero (ModuleCat.of (MonoidAlgebra (ZMod ℓ) K) (invtAsSubmodule τ N hN)) :=
   have : Subsingleton (invtAsSubmodule τ N hN) := ⟨fun a b ↦ Subtype.ext <|
-    ((Submodule.eq_bot_iff N).1 hbot a.val a.property).trans
-        ((Submodule.eq_bot_iff N).1 hbot b.val b.property).symm⟩
+    ((Submodule.eq_bot_iff N).1 hbot a.1 a.2).trans ((Submodule.eq_bot_iff N).1 hbot b.1 b.2).symm⟩
   ModuleCat.isZero_of_subsingleton _
 
 end GroupRing
@@ -531,7 +530,7 @@ structure FundamentalGroupModuleDictionary (ℓ : ℕ) {S : Scheme.{u}} [Connect
     ∀ (K : Type u) [Group K] [Finite K]
       (π : MulAction.stabilizer (EtaleFundamentalGroup S s) y →* K)
       (τ : Representation (ZMod ℓ) K V),
-      (∀ σ : MulAction.stabilizer (EtaleFundamentalGroup S s) y, ρ σ.val = τ (π σ)) →
+      (∀ σ : MulAction.stabilizer (EtaleFundamentalGroup S s) y, ρ σ.1 = τ (π σ)) →
       ∃ Φ : ModuleCat.{u} (MonoidAlgebra (ZMod ℓ) K) ⥤
           Sheaf (smallEtaleTopology T.left) (ModuleCat.{max (u + 1) v} (ZMod ℓ)),
         PreservesFiniteLimits Φ ∧ PreservesFiniteColimits Φ ∧
@@ -579,7 +578,7 @@ structure FundamentalGroupFGModuleDictionary (ℓ : ℕ) [NeZero ℓ] {S : Schem
       (π : MulAction.stabilizer (EtaleFundamentalGroup S s) y →* K),
       (∀ k : K, IsOpen {σ : MulAction.stabilizer (EtaleFundamentalGroup S s) y | π σ = k}) →
       ∀ τ : Representation (ZMod ℓ) K V,
-      (∀ σ : MulAction.stabilizer (EtaleFundamentalGroup S s) y, ρ σ.val = τ (π σ)) →
+      (∀ σ : MulAction.stabilizer (EtaleFundamentalGroup S s) y, ρ σ.1 = τ (π σ)) →
       ∃ Φ : (ModuleCat.isFG.{u + 1} (MonoidAlgebra (ZMod ℓ) K)).FullSubcategory ⥤
           Sheaf (smallEtaleTopology T.left) (ModuleCat.{max (u + 1) v} (ZMod ℓ)),
         PreservesFiniteLimits Φ ∧ PreservesFiniteColimits Φ ∧
@@ -688,7 +687,7 @@ private theorem isOpen_comap_rangeRestrict_asGroupHom {k G V : Type*} [CommSemir
     have : ρ.asGroupHom.rangeRestrict σ = (g : ρ.asGroupHom.range) :=
       Subtype.ext (Units.val_injective ((ρ.asGroupHom_apply σ).trans hg))
     rw [this]
-    exact g.property
+    exact g.2
   rw [hcover]
   exact isOpen_iUnion fun _ ↦ hρ _
 
@@ -700,7 +699,7 @@ private theorem exists_smul_symm_one_eq_of_equiv_quotient {G X : Type*} [Group G
   obtain ⟨a, ha⟩ := QuotientGroup.mk_surjective (φ z)
   refine ⟨a, φ.injective ?_⟩
   rw [hφ, φ.apply_symm_apply, ← ha]
-  change ((a * 1 : G) : G ⧸ U) = _
+  show ((a * 1 : G) : G ⧸ U) = _
   rw [mul_one]
 
 /-- For a set identified equivariantly with `G ⧸ U`, the stabilizer of the point over the
@@ -747,7 +746,7 @@ private theorem exists_cover_sylow_filtration.{w} {ℓ : ℕ} (hℓ : ℓ.Prime)
       (τ : Representation (ZMod ℓ) H V),
       (∀ z, ∃ σ : EtaleFundamentalGroup S s, σ • y₀ = z) ∧
       (∀ k : H, IsOpen {σ : MulAction.stabilizer (EtaleFundamentalGroup S s) y₀ | π σ = k}) ∧
-      (∀ σ : MulAction.stabilizer (EtaleFundamentalGroup S s) y₀, ρ σ.val = τ (π σ)) ∧
+      (∀ σ : MulAction.stabilizer (EtaleFundamentalGroup S s) y₀, ρ σ.1 = τ (π σ)) ∧
       ¬ ℓ ∣ Nat.card ((finiteEtaleFiberFunctor s).obj T) ∧
       ∃ Xs : RelSeries (Representation.TrivialRankOneStep (⊤ : Subgroup H) τ),
         Xs.head = ⊥ ∧ Xs.last = ⊤ ∧ ∀ i, ∀ g : H, ∀ x ∈ Xs i, τ g x ∈ Xs i := by
@@ -773,20 +772,20 @@ private theorem exists_cover_sylow_filtration.{w} {ℓ : ℕ} (hℓ : ℓ.Prime)
     fun _ ↦ mem_of_smul_symm_one_eq_of_equiv_quotient φ hφ
   set τ : Representation (ZMod ℓ) H V := ρG.comp H.subtype
   set π : MulAction.stabilizer (EtaleFundamentalGroup S s) y₀ →* H :=
-    { toFun := fun σ ↦ ⟨rb σ.val, hstab σ.val σ.property⟩
+    { toFun := fun σ ↦ ⟨rb σ.1, hstab σ.1 σ.2⟩
       map_one' := by ext; simp
       map_mul' := fun a b ↦ by ext; simp }
   refine ⟨T, y₀, H, inferInstance, inferInstance, π, τ,
-    exists_smul_symm_one_eq_of_equiv_quotient φ hφ, fun k ↦ ?_, fun σ ↦ (hrb σ.val).symm,
+    exists_smul_symm_one_eq_of_equiv_quotient φ hφ, fun k ↦ ?_, fun σ ↦ (hrb σ.1).symm,
     not_dvd_natCard_of_equiv_quotient_comap (f := rb) ρ.asGroupHom.rangeRestrict_surjective
       hHidx φ,
-    Xs.map ⟨id, fun h ↦ ⟨h.1, fun g _ x hx ↦ h.2.1 g.val g.property x hx, h.2.2⟩⟩, hXhead, hXlast,
-    fun i g ↦ Representation.apply_mem_relSeries_trivialRankOneStep hXhead i g g.property⟩
+    Xs.map ⟨id, fun h ↦ ⟨h.1, fun g _ x hx ↦ h.2.1 g.1 g.2 x hx, h.2.2⟩⟩, hXhead, hXlast,
+    fun i g ↦ Representation.apply_mem_relSeries_trivialRankOneStep hXhead i g g.2⟩
   convert (hρ (ρG (k : Gρ))).preimage continuous_subtype_val using 1
   ext σ
   simp only [Set.mem_ofPred_eq, Set.mem_preimage]
-  exact ⟨fun hk ↦ (hrb σ.val).symm.trans (congrArg ρG (congrArg Subtype.val hk)),
-    fun hk ↦ Subtype.ext (Subtype.ext (Units.val_injective ((hrb σ.val).trans hk)))⟩
+  exact ⟨fun hk ↦ (hrb σ.1).symm.trans (congrArg ρG (congrArg Subtype.val hk)),
+    fun hk ↦ Subtype.ext (Subtype.ext (Units.val_injective ((hrb σ.1).trans hk)))⟩
 
 /-- **Stacks Project, Tag 0A3R.** Let `S` be a connected scheme, let `ℓ` be a prime number and
 let `F` be a finite type locally constant sheaf of `F_ℓ`-vector spaces on `S_étale`. Then there

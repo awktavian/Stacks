@@ -63,12 +63,12 @@ theorem openComap_milnorChainRestrict (T : Set X) (m : ℤ) (n : ℕ) (a : Milno
     openComap C sX jX m n (milnorChainRestrict C sX T m n a) =
       milnorChainRestrict C (jX ≫ sX) (jX.base ⁻¹' T) m n (openComap C sX jX m n a) := by
   refine Subtype.ext (funext fun z ↦ ?_)
-  by_cases hz : jX.base z.val ∈ T
-  · rw [milnorChainRestrict_apply_of_mem _ (show z.val ∈ jX.base ⁻¹' T from hz),
+  by_cases hz : jX.base z.1 ∈ T
+  · rw [milnorChainRestrict_apply_of_mem _ (show z.1 ∈ jX.base ⁻¹' T from hz),
       milnorChainComap_apply, milnorChainComap_apply,
       milnorChainRestrict_apply_of_mem (x := immersionPoint C sX jX
         (bijective_residueFieldMap_openImmersion jX) m z) _ hz]
-  · rw [milnorChainRestrict_apply_of_notMem _ (show z.val ∉ jX.base ⁻¹' T from hz),
+  · rw [milnorChainRestrict_apply_of_notMem _ (show z.1 ∉ jX.base ⁻¹' T from hz),
       milnorChainComap_apply,
       milnorChainRestrict_apply_of_notMem (x := immersionPoint C sX jX
         (bijective_residueFieldMap_openImmersion jX) m z) _ hz, map_zero]
@@ -76,7 +76,7 @@ theorem openComap_milnorChainRestrict (T : Set X) (m : ℤ) (n : ℕ) (a : Milno
 /-- An extension by zero is supported in the image. -/
 theorem mem_range_of_openExtend_apply_ne_zero {m : ℤ} {n : ℕ}
     (b : MilnorChainGroup C (jX ≫ sX) m n) {x : pointsOfDimension C sX m}
-    (h : (openExtend C sX jX m n b).val x ≠ 0) : (x : X) ∈ Set.range jX.base := by
+    (h : (openExtend C sX jX m n b).1 x ≠ 0) : (x : X) ∈ Set.range jX.base := by
   by_contra hx
   exact h (by rw [milnorChainExtend_apply, milnorChainExtendAtHom_of_notMem_range C sX jX _ x hx,
     AddMonoidHom.zero_apply])
@@ -92,14 +92,14 @@ omit [LocallyOfFiniteType sX] in
 /-- **Two chains supported in the image of an open immersion are determined by their
 restrictions.** -/
 theorem eq_of_openComap_eq {m : ℤ} {n : ℕ} {a b : MilnorChainGroup C sX m n}
-    (ha : ∀ x : pointsOfDimension C sX m, a.val x ≠ 0 → (x : X) ∈ Set.range jX.base)
-    (hb : ∀ x : pointsOfDimension C sX m, b.val x ≠ 0 → (x : X) ∈ Set.range jX.base)
+    (ha : ∀ x : pointsOfDimension C sX m, a.1 x ≠ 0 → (x : X) ∈ Set.range jX.base)
+    (hb : ∀ x : pointsOfDimension C sX m, b.1 x ≠ 0 → (x : X) ∈ Set.range jX.base)
     (h : openComap C sX jX m n a = openComap C sX jX m n b) : a = b := by
   refine Subtype.ext (funext fun x ↦ ?_)
   by_cases hx : (x : X) ∈ Set.range jX.base
   · obtain ⟨z, rfl⟩ := exists_immersionPoint_eq C sX jX
       (bijective_residueFieldMap_openImmersion jX) x hx
-    have := congrArg (fun c : MilnorChainGroup C (jX ≫ sX) m n ↦ c.val z) h
+    have := congrArg (fun c : MilnorChainGroup C (jX ≫ sX) m n ↦ c.1 z) h
     simp only [milnorChainComap_apply] at this
     exact (milnorKTransport_bijective _ n).1 this
   · rw [not_imp_comm.1 (ha x) hx, not_imp_comm.1 (hb x) hx]
@@ -129,18 +129,18 @@ omit [LocallyOfFiniteType sX] [IsOpenImmersion jX] [IsOpenImmersion jY] in
 `jX`. -/
 theorem mem_range_of_fibreRestrict_apply_ne_zero {m : ℤ} {n : ℕ} {y' : Y'}
     {a : MilnorChainGroup C sX m n} {x : pointsOfDimension C sX m}
-    (hx : (fibreRestrict C sX f (jY.base y') m n a).val x ≠ 0) : (x : X) ∈ Set.range jX.base := by
-  have hfx : f.base x.val = jY.base y' := by
+    (hx : (fibreRestrict C sX f (jY.base y') m n a).1 x ≠ 0) : (x : X) ∈ Set.range jX.base := by
+  have hfx : f.base x.1 = jY.base y' := by
     by_contra hne
     exact hx (milnorChainRestrict_apply_of_notMem _ hne)
   exact hpre ⟨y', hfx.symm⟩
 
-include hpre in
+include hsq hpre in
 omit [LocallyOfFiniteType sX] [IsOpenImmersion jX] [IsOpenImmersion jY] in
 /-- A chain on `X` supported over `jY y'` lives in the image of `jX`. -/
 theorem mem_range_of_fibreRestrict_eq_self {m : ℤ} {n : ℕ} {y' : Y'}
     {a : MilnorChainGroup C sX m n} (ha : fibreRestrict C sX f (jY.base y') m n a = a)
-    {x : pointsOfDimension C sX m} (hx : a.val x ≠ 0) : (x : X) ∈ Set.range jX.base := by
+    {x : pointsOfDimension C sX m} (hx : a.1 x ≠ 0) : (x : X) ∈ Set.range jX.base := by
   rw [← ha] at hx
   exact mem_range_of_fibreRestrict_apply_ne_zero C sX f jX jY hpre hx
 
@@ -171,7 +171,7 @@ theorem fibreBoundaryLift_of_openSquare (hX : jX ≫ sX = sX') (hY : jY ≫ sY =
     rwa [fibreRestrict, openComap_milnorChainRestrict, hpref, openComap_openExtend]
   · refine eq_of_openComap_eq C sX jX
       (fun _ hx ↦ mem_range_of_fibreRestrict_apply_ne_zero C sX f jX jY hpre hx)
-      (fun _ hx ↦ mem_range_of_fibreRestrict_eq_self C sX f jX jY hpre ha hx) ?_
+      (fun _ hx ↦ mem_range_of_fibreRestrict_eq_self C sX f f' jX jY hsq hpre ha hx) ?_
     rw [fibreRestrict, openComap_milnorChainRestrict, hpref]
     have := DFunLike.congr_fun (milnorChainComap_pointwiseMilnorBoundary C sX jX k)
       (openExtend C sX jX (k + 2) 2 η')
@@ -231,9 +231,8 @@ theorem fibreUnitDescent_of_openSquare (hX : jX ≫ sX = sX') (hY : jY ≫ sY = 
   have hpref := preimage_fibre_of_openSquare f f' jX jY hsq y'
   obtain ⟨z, hz⟩ := exists_immersionPoint_eq C sX jX
     (bijective_residueFieldMap_openImmersion jX) ξ (hpre ⟨y', hξ.symm⟩)
-  have hfz : f'.base z.val = y' := injective_base_of_isOpenImmersion jY (by
-    rw [openSquare_base_apply f f' jX jY hsq,
-        show jX.base z.val = ξ.val from congrArg Subtype.val hz,
+  have hfz : f'.base z.1 = y' := injective_base_of_isOpenImmersion jY (by
+    rw [openSquare_base_apply f f' jX jY hsq, show jX.base z.1 = ξ.1 from congrArg Subtype.val hz,
       hξ])
   obtain ⟨c', hc'⟩ := h hdim' (openComap C sX jX (k + 1) 1 a) (by
       rw [fibreRestrict, ← hpref, ← openComap_milnorChainRestrict, ← fibreRestrict, ha]) (by
@@ -243,16 +242,16 @@ theorem fibreUnitDescent_of_openSquare (hX : jX ≫ sX = sX') (hY : jY ≫ sY = 
         map_zero]) z hfz
   subst hz
   rw [milnorChainComap_apply] at hc'
-  set ψ : Y'.residueField (f'.base z.val) →+* Y.residueField (f.base (jX.base z.val)) :=
-    ((Y.residueFieldCongr (openSquare_base_apply f f' jX jY hsq z.val)).hom.hom).comp
+  set ψ : Y'.residueField (f'.base z.1) →+* Y.residueField (f.base (jX.base z.1)) :=
+    ((Y.residueFieldCongr (openSquare_base_apply f f' jX jY hsq z.1)).hom.hom).comp
       ((immersionResidueFieldEquiv jY (bijective_residueFieldMap_openImmersion jY)
-        (f'.base z.val)).symm : _ →+* _)
+        (f'.base z.1)).symm : _ →+* _)
   refine ⟨milnorKTransport ψ 1 c', ?_⟩
   apply (milnorKTransport_bijective
-    (immersionResidueFieldEquiv jX (bijective_residueFieldMap_openImmersion jX) z.val) 1).1
+    (immersionResidueFieldEquiv jX (bijective_residueFieldMap_openImmersion jX) z.1) 1).1
   rw [hc', milnorKTransport_comp_apply, milnorKTransport_comp_apply]
   exact congrArg (fun φ ↦ milnorKTransport φ 1 c')
-    (RingHom.ext fun c ↦ (residueFieldMap_openSquare_apply f f' jX jY hsq z.val c).symm)
+    (RingHom.ext fun c ↦ (residueFieldMap_openSquare_apply f f' jX jY hsq z.1 c).symm)
 
 end Square
 

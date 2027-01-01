@@ -78,17 +78,17 @@ theorem specOverHom_comp_ofId (g : R →ₐ[A'] R') :
 
 /-- **Restriction of sections along a map of algebras.** -/
 def map (g : R →ₐ[A'] R') (s : RelSec p R) : RelSec p R' :=
-  ⟨X.map (specOverHom B S hS s₀ hR.out hR'.out g).op s.val, by
-    rw [NatTrans.naturality_apply, s.property]
+  ⟨X.map (specOverHom B S hS s₀ hR.out hR'.out g).op s.1, by
+    rw [NatTrans.naturality_apply, s.2]
     exact specOverHom_comp_ofId g⟩
 
 /-- The underlying section of a restriction is the restriction of the underlying section. -/
 theorem map_val (g : R →ₐ[A'] R') (s : RelSec p R) :
-    (map g s).val = X.map (specOverHom B S hS s₀ hR.out hR'.out g).op s.val :=
+    (map g s).1 = X.map (specOverHom B S hS s₀ hR.out hR'.out g).op s.1 :=
   rfl
 
 /-- Two sections over `Spec A'` are equal when their underlying sections of `X` are. -/
-theorem ext {s t : RelSec p R} (h : s.val = t.val) : s = t :=
+theorem ext {s t : RelSec p R} (h : s.1 = t.1) : s = t :=
   Subtype.ext h
 
 /-- Restricting along two maps in turn is restricting along their composite. -/
@@ -113,11 +113,11 @@ theorem map_congr {g g' : R →ₐ[A'] R'} (h : g = g') (s : RelSec p R) : map g
 image in `h_{Spec A'}` restricting to the structure morphism of `R'`. -/
 private theorem map_app_eq_ofId (g : R →ₐ[A'] R')
     (s : X.obj (op (specOver B S hS s₀ R hR.out))) (s' : RelSec p R')
-    (hs : X.map (specOverHom B S hS s₀ hR.out hR'.out g).op s = s'.val) :
+    (hs : X.map (specOverHom B S hS s₀ hR.out hR'.out g).op s = s'.1) :
     (yoneda.obj (specOver B S hS s₀ A' hA')).map
         (specOverHom B S hS s₀ hR.out hR'.out g).op (p.app _ s) =
       specOverHom B S hS s₀ hA' hR'.out (Algebra.ofId A' R') := by
-  rw [← NatTrans.naturality_apply, hs, s'.property]
+  rw [← NatTrans.naturality_apply, hs, s'.2]
 
 /-- **Stacks 07SY for sections over spectra of algebras.** Let `R = R₁ ×_{R₃} R₂` be a
 cartesian square of `A'`-algebras in which `R₂ → R₃` is surjective with square-zero kernel. Two
@@ -141,14 +141,14 @@ theorem existsUnique_glue (hX : IsAlgebraicSpace B S hS X)
     (Stacks.Smooth.isFirstOrderThickening_specMap (CommRingCat.ofHom g₂.toRingHom) hsurj
       hsq).isThickening
   have : _root_.AlgebraicGeometry.IsAffineHom ((BigFppfOver.toScheme B S hS).map f) := by
-    change _root_.AlgebraicGeometry.IsAffineHom (Spec.map _)
+    show _root_.AlgebraicGeometry.IsAffineHom (Spec.map _)
     infer_instance
   have hpo : IsPushout ((BigFppfOver.toScheme B S hS).map i)
       ((BigFppfOver.toScheme B S hS).map f) ((BigFppfOver.toScheme B S hS).map a)
       ((BigFppfOver.toScheme B S hS).map b) :=
     Stacks.Pushout.isPushout_spec_map_of_isPullback_of_surjective _ _ _ _ hpb hsurj
   obtain ⟨s, ⟨hs₂, hs₁⟩, huniq⟩ := existsUnique_section_of_isThickening_of_isAffineHom B S hS
-    i f a b hi hpo X hX s₂.val s₁.val (congrArg Subtype.val h).symm
+    i f a b hi hpo X hX s₂.1 s₁.1 (congrArg Subtype.val h).symm
   -- the glued section lies over `Spec A'`
   have hY := isAlgebraicSpace_yoneda B S hS (specOver B S hS s₀ A' hA')
   have hlies : p.app _ s = specOverHom B S hS s₀ hA' hR.out (Algebra.ofId A' R) := by
@@ -156,13 +156,13 @@ theorem existsUnique_glue (hX : IsAlgebraicSpace B S hS X)
         (specOverHom B S hS s₀ hA' hR₂.out (Algebra.ofId A' R₂)) =
         (yoneda.obj (specOver B S hS s₀ A' hA')).map f.op
           (specOverHom B S hS s₀ hA' hR₁.out (Algebra.ofId A' R₁)) := by
-      change i ≫ _ = f ≫ _
+      show i ≫ _ = f ≫ _
       rw [specOverHom_comp_ofId, specOverHom_comp_ofId]
     exact (existsUnique_section_of_isThickening_of_isAffineHom B S hS i f a b hi hpo _ hY
       _ _ hc).unique ⟨map_app_eq_ofId h₂ s s₂ hs₂, map_app_eq_ofId h₁ s s₁ hs₁⟩
       ⟨specOverHom_comp_ofId h₂, specOverHom_comp_ofId h₁⟩
   refine ⟨⟨s, hlies⟩, ⟨ext hs₁, ext hs₂⟩, fun t ht => ext ?_⟩
-  exact huniq t.val ⟨congrArg Subtype.val ht.2, congrArg Subtype.val ht.1⟩
+  exact huniq t.1 ⟨congrArg Subtype.val ht.2, congrArg Subtype.val ht.1⟩
 
 /-! ### Étale descent -/
 
@@ -195,19 +195,19 @@ theorem existsUnique_descend (hX : IsAlgebraicSpace B S hS X) [Algebra R R']
     ∃! s : RelSec p R, map (IsScalarTower.toAlgHom A' R R') s = s' := by
   have hsurj : Surjective ((BigFppfOver.toScheme B S hS).map
       (specOverHom B S hS s₀ hR.out hR'.out (IsScalarTower.toAlgHom A' R R'))) := by
-    change Surjective (Spec.map (CommRingCat.ofHom (algebraMap R R')))
+    show Surjective (Spec.map (CommRingCat.ofHom (algebraMap R R')))
     rw [surjective_iff]
     exact PrimeSpectrum.comap_surjective_of_faithfullyFlat
   have het : Etale ((BigFppfOver.toScheme B S hS).map
       (specOverHom B S hS s₀ hR.out hR'.out (IsScalarTower.toAlgHom A' R R'))) := by
-    change Etale (Spec.map (CommRingCat.ofHom (algebraMap R R')))
+    show Etale (Spec.map (CommRingCat.ofHom (algebraMap R R')))
     rw [HasRingHomProperty.Spec_iff (P := @Etale), CommRingCat.hom_ofHom, RingHom.etale_algebraMap]
     infer_instance
   have hbij := BigFppfOver.bijective_mapToEqualizer_of_isSheaf_of_etale B S hS X hX.isSheaf _ _ _
     (isPullback_specOverHom_tensor (R := R) (R' := R')) hsurj het
-  obtain ⟨s, hs⟩ := hbij.2 ⟨s'.val, congrArg Subtype.val h⟩
+  obtain ⟨s, hs⟩ := hbij.2 ⟨s'.1, congrArg Subtype.val h⟩
   have hs' : X.map (specOverHom B S hS s₀ hR.out hR'.out
-      (IsScalarTower.toAlgHom A' R R')).op s = s'.val :=
+      (IsScalarTower.toAlgHom A' R R')).op s = s'.1 :=
     congrArg Subtype.val hs
   -- the descended section lies over `Spec A'`
   have hY := isAlgebraicSpace_yoneda B S hS (specOver B S hS s₀ A' hA')
@@ -215,12 +215,12 @@ theorem existsUnique_descend (hX : IsAlgebraicSpace B S hS X) [Algebra R R']
     have hbijY := BigFppfOver.bijective_mapToEqualizer_of_isSheaf_of_etale B S hS _ hY.isSheaf
       _ _ _ (isPullback_specOverHom_tensor (R := R) (R' := R')) hsurj het
     refine hbijY.1 (Subtype.ext ?_)
-    change (yoneda.obj _).map _ (p.app _ s) = (yoneda.obj _).map _ _
+    show (yoneda.obj _).map _ (p.app _ s) = (yoneda.obj _).map _ _
     rw [map_app_eq_ofId _ s s' hs']
     exact (specOverHom_comp_ofId _).symm
   refine ⟨⟨s, hlies⟩, ext hs', fun t ht => ext ?_⟩
   refine hbij.1 (Subtype.ext ?_)
-  change X.map _ t.val = X.map _ s
+  show X.map _ t.1 = X.map _ s
   rw [hs']
   exact congrArg Subtype.val ht
 

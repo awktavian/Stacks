@@ -102,10 +102,9 @@ theorem deRhamCohomologyPullback_apply {S' S : Scheme.{u}} (p : X ⟶ S) (p' : X
     (K' := AlgebraicGeometry.SheafOfModules.deRhamAbelianComplexPlus (deRhamAlgebras p')
       (AlgebraicGeometry.SheafOfModules.deRhamDifferential (deRhamAlgebras p')))
     (deRhamAbelianPushforwardMapPlus f p p' g hcomm)
-  simp only [deRhamCohomologyPullback, deRhamDerivedSectionsPullback_eq]
   refine (congrArg (fun φ => ((DerivedCategory.Plus.homologyFunctor AddCommGrpCat.{u} i).map
     φ).hom ξ) h).trans ?_
-  simp only [Functor.map_comp]
+  rw [Functor.map_comp]
   rfl
 
 /-- The bookkeeping of `sectionsUnit_comp_pushforwardPullback`, at variables. -/
@@ -132,10 +131,10 @@ theorem sectionsUnit_comp_pushforwardPullback
   let F := abelianPushforward.{u, u} f.base
   let G := sectionsFunctor X.toRingedSpace.carrier ⊤
   let qK := (HomotopyCategory.Plus.quotient (AbelianSheaf X'.toRingedSpace.carrier)).obj K
-  have hfac : (sectionsFunctor X'.toRingedSpace.carrier ⊤).rightDerivedFunctorPlusUnith.app qK ≫
+  have hfac : (sectionsFunctor X'.toRingedSpace.carrier ⊤).rightDerivedFunctorPlusUnit.app qK ≫
       (derivedSectionsPushforwardIso f).hom.app (DerivedCategory.Plus.Qh.obj qK) =
-      G.rightDerivedFunctorPlusUnith.app (F.mapHomotopyCategoryPlus.obj qK) ≫
-        G.rightDerivedFunctorPlus.map (F.rightDerivedFunctorPlusUnith.app qK) :=
+      G.rightDerivedFunctorPlusUnit.app (F.mapHomotopyCategoryPlus.obj qK) ≫
+        G.rightDerivedFunctorPlus.map (F.rightDerivedFunctorPlusUnit.app qK) :=
     (Functor.rightDerivedFunctorPlusComp_fac_app F G qK).trans
       (Functor.qhMapCompIsoReflInv_comp F G qK _)
   have h₁ : (sectionsFunctor X.toRingedSpace.carrier ⊤).rightDerivedFunctorPlus.map
@@ -143,16 +142,14 @@ theorem sectionsUnit_comp_pushforwardPullback
           (F.mapCochainComplexPlus.obj K)) ≫
       (sectionsFunctor X.toRingedSpace.carrier ⊤).rightDerivedFunctorPlus.map
         ((DerivedCategory.Plus.quotientCompQhIso (AbelianSheaf X.toRingedSpace.carrier)).inv.app
-          (F.mapCochainComplexPlus.obj K)) = 𝟙 _ :=
-    ((sectionsFunctor X.toRingedSpace.carrier ⊤).rightDerivedFunctorPlus.map_comp _ _).symm.trans
-      ((congrArg (sectionsFunctor X.toRingedSpace.carrier ⊤).rightDerivedFunctorPlus.map
-        (Iso.hom_inv_id_app _ _)).trans (CategoryTheory.Functor.map_id _ _))
+          (F.mapCochainComplexPlus.obj K)) = 𝟙 _ := by
+    rw [← Functor.map_comp, Iso.hom_inv_id_app, CategoryTheory.Functor.map_id]
   have h₂ := (derivedSectionsPushforwardIso f).inv.naturality
     ((DerivedCategory.Plus.quotientCompQhIso (AbelianSheaf X'.toRingedSpace.carrier)).hom.app K)
   have h₃ := (Iso.comp_inv_eq ((derivedSectionsPushforwardIso f).app
     (DerivedCategory.Plus.Qh.obj qK))).2 hfac.symm
-  unfold pushforwardPullback
-  simp only [Functor.mapCochainComplexPlusDerivedUnit_app]
+  rw [pushforwardPullback, Functor.mapCochainComplexPlusDerivedUnit_app,
+    Functor.mapCochainComplexPlusDerivedUnit_app, Functor.mapCochainComplexPlusDerivedUnit_app]
   exact paste _ _ _ _ _ _ _ _ _ _ _
     (((sectionsFunctor X.toRingedSpace.carrier ⊤).rightDerivedFunctorPlus.map_comp _ _).trans
       (congrArg (_ ≫ ·)

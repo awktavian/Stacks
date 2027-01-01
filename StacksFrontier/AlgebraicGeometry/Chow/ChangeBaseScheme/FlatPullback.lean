@@ -269,10 +269,10 @@ private theorem baseChangeCyclePullback_flatPullback_integral
     (x : (pullback sY B.g : Scheme.{u})) :
     (baseChangeCyclePullback B sY (k + (r : ℤ))
         (flatPullback B.base sY sX f hbase r hf k
-          (cycleAssociatedToClosedSubscheme B.base sX i k))).val x =
+          (cycleAssociatedToClosedSubscheme B.base sX i k))).1 x =
       (flatPullback B.baseChange (pullback.snd sY B.g) (pullback.snd sX B.g) f' hbase' r hf'
         (k + B.c) (baseChangeCyclePullback B sX k
-          (cycleAssociatedToClosedSubscheme B.base sX i k))).val x := by
+          (cycleAssociatedToClosedSubscheme B.base sX i k))).1 x := by
   have hidx : k + (r : ℤ) + B.c = k + B.c + (r : ℤ) := by omega
   rw [flatPullback_cycleAssociatedToClosedSubscheme B.base sY sX f hbase r hf k i hZ,
     hbc sY (pullback.fst f i) (k + (r : ℤ))
@@ -305,13 +305,13 @@ theorem baseChangeCyclePullback_flatPullback_apply
       (pullback.snd sX B.g) f' hbase' r hf' (k + B.c))
     (z : CycleGroup B.base sX k) (x : (pullback sY B.g : Scheme.{u})) :
     (baseChangeCyclePullback B sY (k + (r : ℤ))
-        (flatPullback B.base sY sX f hbase r hf k z)).val x =
+        (flatPullback B.base sY sX f hbase r hf k z)).1 x =
       (flatPullback B.baseChange (pullback.snd sY B.g) (pullback.snd sX B.g) f' hbase' r hf'
-        (k + B.c) (baseChangeCyclePullback B sX k z)).val x := by
+        (k + B.c) (baseChangeCyclePullback B sX k z)).1 x := by
   have hxy : f ((pullback.fst sY B.g) x) = (pullback.fst sX B.g) (f' x) :=
     congrArg (fun m : (pullback sY B.g : Scheme.{u}) ⟶ X ↦ m x) hcomm
   simp only [baseChangeCyclePullback_apply, flatPullback_apply]
-  by_cases hz : z.val (f ((pullback.fst sY B.g) x)) = 0
+  by_cases hz : z.1 (f ((pullback.fst sY B.g) x)) = 0
   · rw [← hxy, hz]
     ring
   · let _ : IsIntegral (integralComponentAt (f ((pullback.fst sY B.g) x))).subscheme :=
@@ -320,9 +320,9 @@ theorem baseChangeCyclePullback_flatPullback_apply
         ((integralComponentAt (f ((pullback.fst sY B.g) x))).subschemeι ≫ sX) = (k : EInt) := by
       rw [schemeDeltaDimension_integralComponentAt B.base sX]
       exact congrArg (fun n : ℤ ↦ (n : EInt))
-        ((mem_cyclesOfDimension_iff_forall_point B.base sX k z.val).1 z.property _ hz)
+        ((mem_cyclesOfDimension_iff_forall_point B.base sX k z.1).1 z.2 _ hz)
     have hone : (cycleAssociatedToClosedSubscheme B.base sX
-        (integralComponentAt (f ((pullback.fst sY B.g) x))).subschemeι k).val
+        (integralComponentAt (f ((pullback.fst sY B.g) x))).subschemeι k).1
           (f ((pullback.fst sY B.g) x)) = 1 := by
       have h := cycleAssociatedToClosedSubscheme_integral_apply B.base sX
         (integralComponentAt (f ((pullback.fst sY B.g) x)))
@@ -335,15 +335,15 @@ theorem baseChangeCyclePullback_flatPullback_apply
     simp only [one_mul] at hsq
     rw [← hxy]
     calc
-      z.val (f ((pullback.fst sY B.g) x)) *
+      z.1 (f ((pullback.fst sY B.g) x)) *
             flatPullbackWeight B.base sY f (k + (r : ℤ)) ((pullback.fst sY B.g) x) *
             flatPullbackWeight B.baseChange (pullback.snd sY B.g) (pullback.fst sY B.g)
               (k + (r : ℤ) + B.c) x =
-          z.val (f ((pullback.fst sY B.g) x)) *
+          z.1 (f ((pullback.fst sY B.g) x)) *
             (flatPullbackWeight B.base sY f (k + (r : ℤ)) ((pullback.fst sY B.g) x) *
               flatPullbackWeight B.baseChange (pullback.snd sY B.g) (pullback.fst sY B.g)
                 (k + (r : ℤ) + B.c) x) := by ring
-      _ = z.val (f ((pullback.fst sY B.g) x)) *
+      _ = z.1 (f ((pullback.fst sY B.g) x)) *
             (flatPullbackWeight B.baseChange (pullback.snd sX B.g) (pullback.fst sX B.g)
                 (k + B.c) (f' x) *
               flatPullbackWeight B.baseChange (pullback.snd sY B.g) f'
@@ -364,7 +364,7 @@ private theorem castAddMonoidHom_apply {A : Type u} {M : ℤ → Type u} [AddCom
 degrees. -/
 private theorem castCycleGroup_apply (C : ChowSituation.{u}) {X : Scheme.{u}} (p : X ⟶ C.S)
     [LocallyOfFiniteType p] {i j : ℤ} (h : i = j) (α : CycleGroup C p i) (x : X) :
-    (cast (congrArg (fun n ↦ CycleGroup C p n) h) α).val x = α.val x := by
+    (cast (congrArg (fun n ↦ CycleGroup C p n) h) α).1 x = α.1 x := by
   cases h
   rfl
 
@@ -372,7 +372,7 @@ private theorem castCycleGroup_apply (C : ChowSituation.{u}) {X : Scheme.{u}} (p
 that equality. -/
 private theorem cast_cycleGroup_eq (C : ChowSituation.{u}) {X : Scheme.{u}} (p : X ⟶ C.S)
     [LocallyOfFiniteType p] {i j : ℤ} (h : i = j) (α : CycleGroup C p i) (β : CycleGroup C p j)
-    (hab : ∀ x : X, α.val x = β.val x) :
+    (hab : ∀ x : X, α.1 x = β.1 x) :
     cast (congrArg (fun n ↦ CycleGroup C p n) h) α = β :=
   Subtype.ext (Function.locallyFinsuppWithin.ext fun x ↦
     (castCycleGroup_apply C p h α x).trans (hab x))
@@ -401,9 +401,9 @@ private theorem baseChangeCyclePullback_flatPullback_coeff
     (hf' : AlgebraicGeometry.RelativeDimension f' r) (k : ℤ)
     (z : CycleGroup B.base sX k) (x : (pullback sY B.g : Scheme.{u})) :
     (baseChangeCyclePullback B sY (k + (r : ℤ))
-        (flatPullback B.base sY sX f hbase r hf k z)).val x =
+        (flatPullback B.base sY sX f hbase r hf k z)).1 x =
       (flatPullback B.baseChange (pullback.snd sY B.g) (pullback.snd sX B.g) f' hbase' r hf'
-        (k + B.c) (baseChangeCyclePullback B sX k z)).val x :=
+        (k + B.c) (baseChangeCyclePullback B sX k z)).1 x :=
   baseChangeCyclePullback_flatPullback_apply B sY sX f hbase f' hbase' hcomm r hf hf' k
     (baseChangeClosedSubschemeCycleRule_holds B)
     (flatPullbackClosedSubschemeCycleRule_holds B.baseChange (pullback.snd sY B.g)
@@ -469,7 +469,7 @@ theorem baseChange_flatPullback_chow
   ext z
   simp only [AddMonoidHom.comp_apply]
   rw [castAddMonoidHom_apply hidx]
-  change cast (congrArg (fun n ↦ chowGroup B.baseChange (pullback.snd sY B.g) n) hidx)
+  show cast (congrArg (fun n ↦ chowGroup B.baseChange (pullback.snd sY B.g) n) hidx)
       (QuotientAddGroup.mk ((baseChangeCyclePullback B sY (k + (r : ℤ)))
         (flatPullback B.base sY sX f hbase r hf k z))) =
     QuotientAddGroup.mk ((flatPullback B.baseChange (pullback.snd sY B.g)

@@ -95,8 +95,7 @@ along a comparison —
 assumes it at each
 stage of a colimit, and
 `AlgebraicGeometry.Space.IsAffineAlgebraicSpaceOver.of_iso`
-(`StacksFrontier/AlgebraicGeometry/Quot/RelativeHomRepresentable.lean`) transports it along an
-isomorphism of functors — and the
+(`StacksFrontier/AlgebraicGeometry/Quot/RelativeHomRepresentable.lean`) transports it along an isomorphism of functors — and the
 base case, Lemma 08JY, rests on Lemma 08JX, whose conclusion is likewise unproved: the file
 `StacksFrontier/AlgebraicGeometry/Quot/DerivedPullbackSectionFunctor.lean` builds the functor of
 08JX, states its two hypotheses and names its conclusion as a
@@ -165,26 +164,12 @@ attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- Binary products of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance (priority := high) hasBinaryProducts_presheaf_CoherentStackDiagonalEqualizer :
-    HasBinaryProducts ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-/-- Small products of presheaves on the big fppf site (needed by `simp` side goals; instance
-search times out without this shortcut). -/
-local instance (priority := high) hasProducts_presheaf_CoherentStackDiagonalEqualizer :
-    HasProducts.{0} ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasLimit_pair_presheaf_CoherentStackDiagonalEqualizer
-    (X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) : HasLimit (pair X Y) :=
-  HasLimitsOfShape.has_limit _
-
 /-! ### The equalizer of two scheme-valued points of an algebraic space -/
 
 section PointEqualizer
 
 variable (Y : AlgebraicSpaces B S hS) {U : BigFppfOver B S hS}
-  (g h : yoneda.obj U ⟶ Y.obj)
+  (g h : yoneda.obj U ⟶ Y.1)
 
 /-- The equalizer of two sections `g`, `h` of an algebraic space `Y` over a scheme `U` of the
 site: the base change of the diagonal of `Y` along `(g, h) : U ⟶ Y × Y`, which is a scheme of
@@ -199,15 +184,15 @@ def pointEqualizerMap : pointEqualizer Y g h ⟶ U :=
 /-- The equalizer sits in the cartesian square defining it. -/
 theorem isPullback_pointEqualizer :
     IsPullback (Y.property.diagonal_representable.fst (prod.lift g h))
-      (yoneda.map (pointEqualizerMap Y g h)) (diag Y.obj) (prod.lift g h) :=
+      (yoneda.map (pointEqualizerMap Y g h)) (diag Y.1) (prod.lift g h) :=
   Y.property.diagonal_representable.isPullback _
 
 /-- The two sections agree after restriction to the equalizer. -/
 theorem pointEqualizerMap_comp_eq :
     yoneda.map (pointEqualizerMap Y g h) ≫ g = yoneda.map (pointEqualizerMap Y g h) ≫ h := by
   have hw := (isPullback_pointEqualizer Y g h).w
-  have h₁ := congrArg (fun q => q ≫ (prod.fst : Y.obj ⨯ Y.obj ⟶ Y.obj)) hw
-  have h₂ := congrArg (fun q => q ≫ (prod.snd : Y.obj ⨯ Y.obj ⟶ Y.obj)) hw
+  have h₁ := congrArg (fun q => q ≫ (prod.fst : Y.1 ⨯ Y.1 ⟶ Y.1)) hw
+  have h₂ := congrArg (fun q => q ≫ (prod.snd : Y.1 ⨯ Y.1 ⟶ Y.1)) hw
   simp only [Category.assoc, diag, prod.lift_fst, prod.lift_snd, Category.comp_id] at h₁ h₂
   exact h₁.symm.trans h₂
 
@@ -376,7 +361,7 @@ def coherentFiberPoint {U : BigFppfOver B S hS}
     (x : letI : Category.{u + 1} (CoherentObject D) := D.categoryData.category
       (coherentSiteProjection D.categoryData).Fiber U) :
     (schemeSpaceFunctor B S hS).obj U ⟶ D.Y :=
-  coherentObjectPoint x.val x.property
+  coherentObjectPoint x.1 x.2
 
 /-- **A morphism of `Coh_{X/Y}` lying over `a` carries the morphism to `Y` carried by its target
 to the one carried by its source.** -/
@@ -387,13 +372,13 @@ theorem coherentFiberPoint_naturality {U V : BigFppfOver B S hS}
       (coherentSiteProjection D.categoryData).Fiber V)
     (a : U ⟶ V)
     (f : letI : Category.{u + 1} (CoherentObject D) := D.categoryData.category
-      x.val ⟶ y.val)
+      x.1 ⟶ y.1)
     (hf : letI : Category.{u + 1} (CoherentObject D) := D.categoryData.category
       (coherentSiteProjection D.categoryData).IsHomLift a f) :
     (schemeSpaceFunctor B S hS).map a ≫ coherentFiberPoint D y = coherentFiberPoint D x := by
   let : Category.{u + 1} (CoherentObject D) := D.categoryData.category
   have := hf
-  exact coherentObjectPoint_naturality (show CoherentHom x.val y.val from f) x.property y.property a
+  exact coherentObjectPoint_naturality (show CoherentHom x.1 y.1 from f) x.2 y.2 a
     (IsHomLift.fac' (coherentSiteProjection D.categoryData) a f)
 
 /-- **A section of `Isom(x, y)` over `a` equalizes the two morphisms to `Y`.**  This is the step
@@ -414,13 +399,13 @@ theorem coherentIsom_point_comp_eq {U : BigFppfOver B S hS}
     D.isFiberedInGroupoids_siteProjection.isFibered
   have key := fun z : (coherentSiteProjection D.categoryData).Fiber U =>
     coherentFiberPoint_naturality D ((coherentSiteProjection D.categoryData).pullbackFiber z a.hom)
-      z a.hom (Functor.IsPreFibered.pullbackMap z.property a.hom) inferInstance
+      z a.hom (Functor.IsPreFibered.pullbackMap z.2 a.hom) inferInstance
   have hm : (coherentSiteProjection D.categoryData).pullbackFiber x a.hom ⟶
-      (coherentSiteProjection D.categoryData).pullbackFiber y a.hom := i.val
+      (coherentSiteProjection D.categoryData).pullbackFiber y a.hom := i.1
   have hi := coherentFiberPoint_naturality D
     ((coherentSiteProjection D.categoryData).pullbackFiber x a.hom)
     ((coherentSiteProjection D.categoryData).pullbackFiber y a.hom) (𝟙 a.left)
-    (Functor.Fiber.fiberInclusion.map hm) hm.property
+    (Functor.Fiber.fiberInclusion.map hm) hm.2
   rw [CategoryTheory.Functor.map_id, Category.id_comp] at hi
   rw [key x, key y]
   exact hi.symm
@@ -438,15 +423,13 @@ theorem existsUnique_factor_coherentEqualizer {U : BigFppfOver B S hS}
       letI : (coherentSiteProjection D.categoryData).IsFibered :=
         D.isFiberedInGroupoids_siteProjection.isFibered
       ((coherentSiteProjection D.categoryData).isomPresheaf x y).obj (op a)) :
-    ∃! b : a.left ⟶ coherentEqualizer D x.val y.val x.property y.property,
-      b ≫ coherentEqualizerMap D x.val y.val x.property y.property = a.hom := by
-  have : Mono (coherentEqualizerMap D x.val y.val x.property y.property) :=
-    mono_pointEqualizerMap D.Y _ _
+    ∃! b : a.left ⟶ coherentEqualizer D x.1 y.1 x.2 y.2,
+      b ≫ coherentEqualizerMap D x.1 y.1 x.2 y.2 = a.hom := by
+  have : Mono (coherentEqualizerMap D x.1 y.1 x.2 y.2) := mono_pointEqualizerMap D.Y _ _
   obtain ⟨b, hb⟩ := exists_factor_pointEqualizer D.Y
-    (coherentObjectPoint x.val x.property).hom (coherentObjectPoint y.val y.property).hom a.hom
+    (coherentObjectPoint x.1 x.2).hom (coherentObjectPoint y.1 y.2).hom a.hom
     (congrArg InducedCategory.Hom.hom (coherentIsom_point_comp_eq D x y a i))
-  exact ⟨b, hb,
-      fun c hc => (cancel_mono (coherentEqualizerMap D x.val y.val x.property y.property)).1
+  exact ⟨b, hb, fun c hc => (cancel_mono (coherentEqualizerMap D x.1 y.1 x.2 y.2)).1
     (hc.trans hb.symm)⟩
 
 end IsomToEqualizer

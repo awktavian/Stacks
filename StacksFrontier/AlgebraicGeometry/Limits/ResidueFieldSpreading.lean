@@ -459,7 +459,7 @@ lemma specCone_π_baseMap (hc : IsLimit c) (a : Index D c U₀ y hy) :
     (specCone D c U₀ y hy).π.app (op a) ≫ baseMap D c U₀ y hy hU₀ a =
       c.pt.fromSpecResidueField y ≫ c.π.app (op i₀) := by
   have hUy := isAffineOpen_preimage_π D c U₀ hc hU₀
-  change Spec.map (toResidueField D c U₀ y hy a) ≫ baseMap D c U₀ y hy hU₀ a = _
+  show Spec.map (toResidueField D c U₀ y hy a) ≫ baseMap D c U₀ y hy hU₀ a = _
   rw [baseMap, stageSpecMap, Category.assoc, ← Spec.map_comp_assoc, toRingHom_comp_toResidueField,
     stageEval,
     Spec.map_comp_assoc, IsAffineOpen.SpecMap_appLE_fromSpec_assoc (hV := hUy),
@@ -559,13 +559,13 @@ theorem exists_isoAlong_baseMap (hc : IsLimit c) (M N : X₀.Modules)
   have hfl : ∀ {a b} (f : a ⟶ b), IsAffineHom ((fibreDiagram D c U₀ y hy hU₀ g₀).map f) := by
     intro a b f
     refine MorphismProperty.overPullbackMap (P := @IsAffineHom) g₀ _ ?_
-    change IsAffineHom (Spec.map _)
+    show IsAffineHom (Spec.map _)
     infer_instance
   have hcs : ∀ a, CompactSpace ((fibreDiagram D c U₀ y hy hU₀ g₀).obj a) := fun a => by
-    change CompactSpace ↥(pullback (baseMap D c U₀ y hy hU₀ a.unop) g₀)
+    show CompactSpace ↥(pullback (baseMap D c U₀ y hy hU₀ a.unop) g₀)
     infer_instance
   have hqs : ∀ a, QuasiSeparatedSpace ((fibreDiagram D c U₀ y hy hU₀ g₀).obj a) := fun a => by
-    change QuasiSeparatedSpace ↥(pullback (baseMap D c U₀ y hy hU₀ a.unop) g₀)
+    show QuasiSeparatedSpace ↥(pullback (baseMap D c U₀ y hy hU₀ a.unop) g₀)
     exact quasiSeparatedSpace_of_quasiSeparated (pullback.fst (baseMap D c U₀ y hy hU₀ a.unop) g₀)
   let a₀ : Index D c U₀ y hy := Classical.arbitrary _
   let t₀ := pullback.snd (baseMap D c U₀ y hy hU₀ a₀) g₀
@@ -680,7 +680,7 @@ lemma toRingHom_comp_liftResidueField (ht : t ∈ pieceSet D c U₀ y hy a) :
     toRingHom D c U₀ y hy a ≫ liftResidueField D c U₀ y hy ht =
       (D.obj a.k.left).evaluation _ t (mem_stageOpen_of_mem_pieceSet D c U₀ y hy ht) := by
   ext x
-  change liftResidueFieldHom D c U₀ y hy ht (toRing D c U₀ y hy a x) = _
+  show liftResidueFieldHom D c U₀ y hy ht (toRing D c U₀ y hy a x) = _
   rw [liftResidueFieldHom, toRing, RingHom.comp_apply, IsLocalization.Away.lift_eq,
     Ideal.Quotient.lift_mk]
 
@@ -780,15 +780,15 @@ theorem exists_stage_forall_isoAlong {I : Type u} [Preorder I] [IsDirected I (·
     (fun z _ => Set.mem_iUnion.mpr ⟨z.ofTopology, hyC z.ofTopology⟩)
   obtain ⟨k₀, hk₀⟩ := IsCofiltered.inf_objs_exists (σ.image k)
   let m : ∀ y ∈ σ, k₀ ⟶ k y := fun y hy => (hk₀ (Finset.mem_image_of_mem k hy)).some
-  let E : Set (D.obj k₀.left) := ⋃ y ∈ σ.attach, D.map (m y.val y.property).left ⁻¹' C y.val
+  let E : Set (D.obj k₀.left) := ⋃ y ∈ σ.attach, D.map (m y.1 y.2).left ⁻¹' C y.1
   have hE : IsLocallyConstructible E :=
     IsLocallyConstructible.biUnion σ.attach.finite_toSet fun y _ =>
-      isLocallyConstructible_preimage _ (hCl y.val)
+      isLocallyConstructible_preimage _ (hCl y.1)
   have hlim : Set.range (c.π.app k₀.left) ⊆ E := by
     rintro _ ⟨x, rfl⟩
     obtain ⟨y, hy, hxy⟩ := Set.mem_iUnion₂.mp (hσ (Set.mem_univ (WithTopology.toTopology _ x)))
     refine Set.mem_iUnion₂.mpr ⟨⟨y, hy⟩, Finset.mem_attach _ _, ?_⟩
-    change (c.π.app k₀.left ≫ D.map (m y hy).left) x ∈ C y
+    show (c.π.app k₀.left ≫ D.map (m y hy).left) x ∈ C y
     rw [c.w]
     exact hxy
   let DS : DescentSituation.{u, u} I :=

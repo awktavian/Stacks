@@ -47,8 +47,8 @@ nonvanishing loci, and neither existed.
 
 **Every step out of the Tag 01CB spelling is term-mode.** `rw` and `simp` elaborate congruence
 motives at implicit transparency, and the two spellings of a `RingCat`-valued stalk —
-`Stacks.PullbackTensorIso.ringCatStalk` and `Stacks.ModuleSkyscraper.Stalk (structureSheafRing _)` —
-are one unfolding apart, so a rewrite whose motive mentions both reports that it cannot find its
+`Stacks.PullbackTensorIso.ringCatStalk` and `Stacks.ModuleSkyscraper.Stalk (structureSheafRing _)` — are
+one unfolding apart, so a rewrite whose motive mentions both reports that it cannot find its
 pattern. For instance, `rw [RingEquiv.apply_symm_apply]` fails on the goal of
 `commStalkRingMap_germ` for this reason. The cure is `congrArg` at an explicitly typed binder,
 which elaborates at default transparency.
@@ -171,7 +171,7 @@ theorem commStalkRingMap_eq_stalkMap_lrs {Y W : LocallyRingedSpace.{u}} (g : Y �
 /-- **The comparison ring homomorphism of a morphism of locally ringed spaces is local.** -/
 theorem isLocalHom_commStalkRingMap_lrs {Y W : LocallyRingedSpace.{u}} (g : Y ⟶ W) (y : Y) :
     IsLocalHom (Stacks.PullbackTensorIso.commStalkRingMap g.toShHom y) :=
-  (commStalkRingMap_eq_stalkMap_lrs g y) ▸ g.prop y
+  (commStalkRingMap_eq_stalkMap_lrs g y) ▸ g.2 y
 
 /-- **The comparison ring homomorphism is local.** Immediate from
 `Stacks.NonvanishingPullback.commStalkRingMap_eq_stalkMap` and Mathlib's instance for the stalk

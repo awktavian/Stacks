@@ -78,12 +78,12 @@ theorem exists_finset_rightStabilises_lift [GeometricallyIrreducible G.hom]
       (∀ f ∈ s, RightStabilises h U f) → ∃ z : T.left ⟶ Z, z ≫ i = h.left := by
   classical
   choose K _ hK using fun s : Finset Γ(G.left, U) ↦
-    exists_idealSheafData_forall_rightStabilises hU hC hne (fun f : s ↦ f.val)
+    exists_idealSheafData_forall_rightStabilises hU hC hne (fun f : s ↦ f.1)
   have hK' : ∀ (s : Finset Γ(G.left, U)) (T : Over (Spec (.of k))) (h : T ⟶ G),
       (∀ f ∈ (s : Set Γ(G.left, U)), RightStabilises h U f) ↔ K s ≤ h.left.ker := by
     intro s T h
     rw [← hK s T h]
-    exact ⟨fun H f ↦ H f.val f.property, fun H f hf ↦ H ⟨f, hf⟩⟩
+    exact ⟨fun H f ↦ H f.1 f.2, fun H f hf ↦ H ⟨f, hf⟩⟩
   have hmono : ∀ s s' : Finset Γ(G.left, U), s ⊆ s' → K s ≤ K s' := by
     intro s s' hss'
     have h1 : ∀ f ∈ (s' : Set Γ(G.left, U)), RightStabilises (idealSheafPoint (K s')) U f :=
@@ -113,7 +113,6 @@ theorem exists_finset_rightStabilises_lift [GeometricallyIrreducible G.hom]
 
 /-! ### Opens meeting every fibre are scheme-theoretically dense -/
 
-omit [GrpObj G] in
 /-- **A fibrewise non-zero-divisor near every point.** Let `U` be an affine open of `G` satisfying
 Perrin's content hypothesis `hC` and `O ⊆ U ×_k T` an open of `G ×_k T` meeting every fibre over
 `T`. Every point of `T` has an affine neighbourhood `V'` with a non-zero-divisor `b` of
@@ -157,12 +156,12 @@ theorem exists_basicOpen_le_mem_nonZeroDivisors {T : Over (Spec (.of k))} (hU : 
     intro p
     let y : V := hV.isoSpec.inv (show Spec Γ(T.left, V) from p)
     have hyp : hV.primeIdealOf y = p := by
-      change (hV.isoSpec.inv ≫ hV.isoSpec.hom) (show Spec Γ(T.left, V) from p) = p
+      show (hV.isoSpec.inv ≫ hV.isoSpec.hom) (show Spec Γ(T.left, V) from p) = p
       rw [Iso.inv_hom_id]
       rfl
-    obtain ⟨w', hw'b₀, hw'y⟩ := hVO' y.property
+    obtain ⟨w', hw'b₀, hw'y⟩ := hVO' y.2
     have hw'Y : w' ∈ prodOpen U V :=
-      ⟨hOU (hb₀.trans inf_le_left hw'b₀), show (snd G T).left w' ∈ V from hw'y ▸ y.property⟩
+      ⟨hOU (hb₀.trans inf_le_left hw'b₀), show (snd G T).left w' ∈ V from hw'y ▸ y.2⟩
     have hw'b : w' ∈ X.basicOpen b := hbD ▸ ⟨hw'Y, hw'b₀⟩
     let Q := hY.primeIdealOf ⟨w', hw'Y⟩
     have hQp : (Q.asIdeal.comap ((snd G T).left.appLE V (prodOpen U V)
@@ -183,7 +182,7 @@ theorem exists_basicOpen_le_mem_nonZeroDivisors {T : Over (Spec (.of k))} (hU : 
       ((fst G T).left.appLE U (prodOpen U V) (prodOpen_le_fst U V)).hom
       ((snd G T).left.appLE V (prodOpen U V) (prodOpen_le_snd U V)).hom
       (prodOpenTensorIso_tmul hU hV) _ Q.asIdeal p.asIdeal hQp.symm ?_
-    change (prodOpenTensorIso hU hV).hom ((prodOpenTensorIso hU hV).inv b) ∉ Q.asIdeal
+    show (prodOpenTensorIso hU hV).hom ((prodOpenTensorIso hU hV).inv b) ∉ Q.asIdeal
     rwa [Iso.inv_hom_id_apply]
   have hz := TensorProduct.mem_nonZeroDivisors_of_forall_not_isNilpotent
     ((prodOpenTensorIso hU hV).inv b) (fun p ↦ hC _) hfib
@@ -193,7 +192,6 @@ theorem exists_basicOpen_le_mem_nonZeroDivisors {T : Over (Spec (.of k))} (hU : 
     (prodOpenTensorIso hU hV).commRingCatIsoToRingEquiv]
   exact ⟨_, hz, rfl⟩
 
-omit [GrpObj G] in
 /-- **An open of `U ×_k T` meeting every fibre over `T` is scheme-theoretically dense.** Let `U` be
 an affine open of `G` satisfying Perrin's content hypothesis `hC`, and `O ⊆ W ⊆ U ×_k T` opens of
 `G ×_k T` with `O` meeting every fibre over `T`. Then restriction of sections from `W` to `O` is
@@ -228,7 +226,7 @@ theorem injective_res_of_forall_exists_mem {T : Over (Spec (.of k))} (hU : IsAff
   have := TopCat.Presheaf.germ_res_apply X.presheaf (homOfLE hle) w hwWY s
   rw [map_zero]
   refine this.symm.trans ?_
-  change X.presheaf.germ _ w hwWY (X.presheaf.map (homOfLE hle).op s) = 0
+  show X.presheaf.germ _ w hwWY (X.presheaf.map (homOfLE hle).op s) = 0
   rw [hs', map_zero]
 
 /-- **Right stabilisation on a smaller open.** Let `G` be geometrically irreducible, `V ⊆ U` opens
@@ -247,7 +245,7 @@ theorem RightStabilises.of_le [GeometricallyIrreducible G.hom] {T : Over (Spec (
   have hmeet : ∀ t : T.left, ∃ a ∈ rightStabilizerLocus h V, (snd G T).left a = t := by
     intro t
     obtain ⟨a, ha⟩ := (surjective_rightStabilizerLocus h hVne).surj t
-    exact ⟨_, a.property, ha⟩
+    exact ⟨_, a.2, ha⟩
   refine injective_res_of_forall_exists_mem hU hC hWW (rightStabilizerLocus_le_fst h U) hmeet ?_
   simpa only [RightStabilises, ← CommRingCat.comp_apply, Scheme.Hom.appLE_map,
     Scheme.Hom.map_appLE] using hst
@@ -296,10 +294,10 @@ theorem exists_mem_fibreTwist_preimage {T : Over (Spec (.of k))} (x z : T ⟶ G)
   obtain ⟨a', ha'd, ha't⟩ := Scheme.exists_preimage_of_isPullback
     (isPullback_stabilizerBaseChange (G := G) z) d t hdt
   refine ⟨(rightShear x⁻¹).inv.left a', ?_, ?_⟩
-  · change ((rightShear x⁻¹).inv ≫ snd G T).left a' = t
+  · show ((rightShear x⁻¹).inv ≫ snd G T).left a' = t
     rw [rightShear_inv_snd]
     exact ha't
-  · change ((rightShear x⁻¹).inv ≫ (rightShear x⁻¹).hom ≫ stabilizerBaseChange z).left a' ∈ D''
+  · show ((rightShear x⁻¹).inv ≫ (rightShear x⁻¹).hom ≫ stabilizerBaseChange z).left a' ∈ D''
     rw [Iso.inv_hom_id_assoc]
     exact ha'd ▸ hd
 
@@ -337,12 +335,12 @@ theorem rightStabilises_of_comp_eq (V : G.left.Opens) (hV : IsAffineOpen V)
     rw [← Over.comp_left, fibreTwist_self_mu]
   have hΩ₁ : Ω ≤ (fst G T).left ⁻¹ᵁ V := by
     intro a ha
-    change (fst G T).left a ∈ V
+    show (fst G T).left a ∈ V
     rw [← hβμ, Scheme.Hom.comp_apply]
     exact hD''μ ha.2
   have hΩ₂ : Ω ≤ (rightTranslate h).left ⁻¹ᵁ V := by
     intro a ha
-    change (rightTranslate h).left a ∈ V
+    show (rightTranslate h).left a ∈ V
     rw [← hαμ, Scheme.Hom.comp_apply]
     exact hD''μ ha.1
   have hΩW : Ω ≤ rightStabilizerLocus h V := le_inf hΩ₁ hΩ₂
@@ -380,13 +378,13 @@ theorem rightStabilises_of_comp_eq (V : G.left.Opens) (hV : IsAffineOpen V)
   have c₃ : αΩ ≫ LD = βΩ ≫ LD := by
     rw [← cancel_mono D.ι, Category.assoc, Category.assoc, IsOpenImmersion.lift_fac]
     apply pullback.hom_ext
-    · change (αΩ ≫ _ ≫ onePi G X V π hπ ≫ (fst G X).left) =
+    · show (αΩ ≫ _ ≫ onePi G X V π hπ ≫ (fst G X).left) =
         (βΩ ≫ _ ≫ onePi G X V π hπ ≫ (fst G X).left)
       rw [onePi_fst, Scheme.homOfLE_ι_assoc,
         ← Category.assoc αΩ, Scheme.Hom.resLE_comp_ι, ← Category.assoc βΩ,
         Scheme.Hom.resLE_comp_ι, Category.assoc, Category.assoc, ← Over.comp_left,
         ← Over.comp_left, fibreTwist_fst, fibreTwist_fst]
-    · change (αΩ ≫ _ ≫ onePi G X V π hπ ≫ (snd G X).left) =
+    · show (αΩ ≫ _ ≫ onePi G X V π hπ ≫ (snd G X).left) =
         (βΩ ≫ _ ≫ onePi G X V π hπ ≫ (snd G X).left)
       have h₁ : αΩ ≫ (G ⊗ G).left.homOfLE hD''V ≫ (snd G G).left.resLE V (EV G V) le_rfl =
           Ω.ι ≫ (snd G T).left ≫ y' := hsnd y y' hy inf_le_left

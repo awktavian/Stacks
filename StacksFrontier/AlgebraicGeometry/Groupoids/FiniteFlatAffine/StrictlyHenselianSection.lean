@@ -46,7 +46,7 @@ theorem isClosedMap_objectsToInvariantSpectrum (G : GroupoidScheme S) [IsAffine 
       (Spec.map (CommRingCat.ofHom (Subring.subtype (invariantRing G)))) :=
     IsIntegralHom.SpecMap_iff.mpr (isIntegral_invariantRing G)
   have hclosed : UniversallyClosed (objectsToInvariantSpectrum G) := by
-    change UniversallyClosed (G.objects.left.isoSpec.hom ≫
+    show UniversallyClosed (G.objects.left.isoSpec.hom ≫
       Spec.map (CommRingCat.ofHom (Subring.subtype (invariantRing G))))
     infer_instance
   exact (objectsToInvariantSpectrum G).isClosedMap
@@ -87,11 +87,11 @@ theorem mem_fibre_of_section_of_mem_closedFibre
       (⟨u, hu.trans hp'.symm⟩ :
         {v : G.objects.left // (objectsToInvariantSpectrum G).base v =
           (Spec.map (CommRingCat.ofHom (invariantRingMap F))).base p'})
-  have hιf : F.mapObjects.left.base ι.val = u := congrArg Subtype.val hι
-  obtain ⟨a, ha⟩ := hfib ι.val ι.property
+  have hιf : F.mapObjects.left.base ι.1 = u := congrArg Subtype.val hι
+  obtain ⟨a, ha⟩ := hfib ι.1 ι.2
   have hau : a = u := by rw [← hιf, ← ha, base_comp_base_of_section F hσ]
   rw [← hau, ha]
-  exact ι.property
+  exact ι.2
 
 /-- **The range of a section of `f : U' ⟶ U` containing the fibre `U'_{p'}` is invariant.** -/
 theorem isInvariantSet_range_of_section

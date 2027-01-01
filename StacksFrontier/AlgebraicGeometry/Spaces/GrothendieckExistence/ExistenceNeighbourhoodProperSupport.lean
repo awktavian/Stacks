@@ -48,12 +48,6 @@ Stacks 0CWI enters through
 * [Stacks Project, Tag 0CWI](https://stacks.math.columbia.edu/tag/0CWI)
 -/
 
-attribute [local instance]
-  AlgebraicGeometry.Space.FlatSheafExistenceSituation.hasProduct_derivedSystem
-attribute [local instance] AlgebraicGeometry.Space.additive_shiftFunctor_spaceDerivedCategory
-attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
-attribute [local instance] AlgebraicGeometry.Space.pretriangulated_spaceDerivedCategory
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -92,7 +86,7 @@ carries zero modules to zero modules (it is a left adjoint), modules of finite p
 modules of finite presentation, and isomorphisms to isomorphisms. -/
 theorem IsExistenceNeighbourhood.mono
     {K : spaceDerivedCategory D.B D.S D.containsLimitBase D.X.left}
-    {π : ∀ n : ℕ, K ⟶ D.derivedSystem.obj (op n)} {W W' : Subfunctor D.X.left.obj}
+    {π : ∀ n : ℕ, K ⟶ D.derivedSystem.obj (op n)} {W W' : Subfunctor D.X.left.1}
     {hW : IsOpenSubspace D.B D.S D.containsLimitBase W}
     (hN : D.IsExistenceNeighbourhood K π W hW)
     (hW' : IsOpenSubspace D.B D.S D.containsLimitBase W') (hle : W' ≤ W)
@@ -153,14 +147,14 @@ still with those conclusions, on which the support of H⁰(K)|_W' is proper over
 granted or assumed"]
 theorem exists_isExistenceNeighbourhood_hasProperSupport
     {K : spaceDerivedCategory D.B D.S D.containsLimitBase D.X.left}
-    {π : ∀ n : ℕ, K ⟶ D.derivedSystem.obj (op n)} {W : Subfunctor D.X.left.obj}
+    {π : ∀ n : ℕ, K ⟶ D.derivedSystem.obj (op n)} {W : Subfunctor D.X.left.1}
     {hW : IsOpenSubspace D.B D.S D.containsLimitBase W}
     (hN : D.IsExistenceNeighbourhood K π W hW) :
-    ∃ (W' : Subfunctor D.X.left.obj) (hW' : IsOpenSubspace D.B D.S D.containsLimitBase W')
+    ∃ (W' : Subfunctor D.X.left.1) (hW' : IsOpenSubspace D.B D.S D.containsLimitBase W')
       (_ : W' ≤ W), D.IsExistenceNeighbourhood K π W' hW' ∧
       ∃ hlft : IsLocallyOfFiniteType D.B D.S D.containsLimitBase (W'.ι ≫ D.X.hom.hom),
         HasProperSupport D.B D.S D.containsLimitBase hW'.1
-          (schemeSpace (limitBaseObject D.system D.B D.containsLimitBase)).property
+          (schemeSpace (limitBaseObject D.system D.B D.containsLimitBase)).2
           (W'.ι ≫ D.X.hom.hom) hlft
           ((SheafOfModules.toSheaf _).obj
             ((modulePullback D.B D.S D.containsLimitBase
@@ -174,18 +168,18 @@ theorem exists_isExistenceNeighbourhood_hasProperSupport
   have hft : SheafOfModules.IsFiniteTypeOnSite FW := inferInstance
   -- `X₁ ⟶ X` factors through `W`
   obtain ⟨g, hg⟩ := (factorsThrough_openSubspace_iff_points D.B D.S D.containsLimitBase
-    D.X.left.property (D.stage 0).property W hW (D.closedImmersion 0).hom).2
+    D.X.left.2 (D.stage 0).2 W hW (D.closedImmersion 0).hom).2
       (D.range_closedImmersion_zero ▸ hN.subset_range)
   let k : D.stage 0 ⟶ (⟨W.toFunctor, hW.1⟩ : AlgebraicSpaces D.B D.S D.containsLimitBase) :=
     ObjectProperty.homMk g
   have hkX : k ≫ openSubspaceHom D.B D.S D.containsLimitBase W hW = D.closedImmersion 0 :=
     ObjectProperty.hom_ext _ hg
   -- the comparison `i₁^* H⁰(K) ⟶ F₁` is an isomorphism, `W₁ ⟶ X₁` having a section
-  have hle₀ : Subfunctor.range (𝟙 (D.stage 0).obj) ≤ D.stagePreimage W 0 := by
+  have hle₀ : Subfunctor.range (𝟙 (D.stage 0).1) ≤ D.stagePreimage W 0 := by
     rintro U _ ⟨x, rfl⟩
-    change (D.closedImmersion 0).hom.app U x ∈ W.obj U
+    show (D.closedImmersion 0).hom.app U x ∈ W.obj U
     rw [← hg]
-    exact (g.app U x).property
+    exact (g.app U x).2
   let s : D.stage 0 ⟶ openSubspaceSpace D.B D.S D.containsLimitBase (D.stagePreimage W 0)
       (D.isOpenSubspace_stagePreimage hW 0) :=
     ObjectProperty.homMk (Subfunctor.lift (𝟙 _) hle₀)
@@ -221,56 +215,14 @@ theorem exists_isExistenceNeighbourhood_hasProperSupport
   have key : ∀ (T T' : Set (points D.B D.S D.containsLimitBase W'.toFunctor)) (_ : T = T')
       (hT : IsClosed T) (hT' : IsClosed T'),
       IsProperOver D.B D.S D.containsLimitBase hW'.1
-          (schemeSpace (limitBaseObject D.system D.B D.containsLimitBase)).property
+          (schemeSpace (limitBaseObject D.system D.B D.containsLimitBase)).2
           (W'.ι ≫ D.X.hom.hom) hlft T hT →
         IsProperOver D.B D.S D.containsLimitBase hW'.1
-          (schemeSpace (limitBaseObject D.system D.B D.containsLimitBase)).property
+          (schemeSpace (limitBaseObject D.system D.B D.containsLimitBase)).2
           (W'.ι ≫ D.X.hom.hom) hlft T' hT' := by
     rintro T _ rfl _ _ h
     exact h
   exact ⟨hset ▸ hcl, key _ _ hset hcl _ hp⟩
-
-open CategoryTheory.Pretriangulated in
-/-- **Stacks 0CXA.** In Situation 0CX4 let `K = DQ_X(L)` be as in Stacks 0CX5: `DQ_X` is a
-coherator (`adj : ι ⊣ DQ_X`) and `L ⟶ ∏ Fₙ ⟶ ∏ Fₙ ⟶ L[1]` (first map `p`) presents `L` as
-`R lim_{D(𝒪_X)} Fₙ`, with the canonical maps `K ⟶ Fₙ`. Let `W ⊂ X` be as in Stacks 0CX9: an
-open subspace containing `X₀` with `Hⁱ(K)|_W = 0` for `i ≠ 0`, `H⁰(K)|_W` of finite
-presentation and `Fₙ = H⁰(K)|_W ⊗ 𝒪_{Xₙ}`. Then after shrinking `W` to an open subspace `W'`
-(which again is as in Stacks 0CX9) the support of `F = H⁰(K)|_{W'}` is proper over `A`. -/
-@[stacks 0CXA "the full statement: for every coherator DQ_X and every presentation of \
-L = R lim F_n in D(O_X), K = DQ_X(L) with its canonical maps K → F_n, and every open W as in \
-0CX9 for that K, there is a smaller open W', again as in 0CX9, on which the support of \
-H^0(K)|_W' is proper over A"]
-theorem exists_isExistenceNeighbourhood_hasProperSupport_coheratorObj
-    {DQ : spaceDerivedCategory D.B D.S D.containsLimitBase D.X.left ⥤
-      (spaceQuasicoherentProp D.B D.S D.containsLimitBase D.X.left).FullSubcategory}
-    (adj : (spaceQuasicoherentProp D.B D.S D.containsLimitBase D.X.left).ι ⊣ DQ)
-    {L : spaceDerivedCategory D.B D.S D.containsLimitBase D.X.left}
-    (p : L ⟶ ∏ᶜ fun n : ℕ => D.derivedSystem.obj ⟨n⟩)
-    (_ : ∃ δ : (∏ᶜ fun n : ℕ => D.derivedSystem.obj ⟨n⟩) ⟶ L⟦(1 : ℤ)⟧,
-      Triangle.mk p (Pi.lift fun n : ℕ => Pi.π (fun n : ℕ => D.derivedSystem.obj ⟨n⟩) n -
-        Pi.π (fun n : ℕ => D.derivedSystem.obj ⟨n⟩) (n + 1) ≫
-          D.derivedSystem.map (homOfLE (Nat.le_succ n)).op) δ ∈
-        distTriang (spaceDerivedCategory D.B D.S D.containsLimitBase D.X.left))
-    {W : Subfunctor D.X.left.obj} {hW : IsOpenSubspace D.B D.S D.containsLimitBase W}
-    (hN : D.IsExistenceNeighbourhood
-      ((spaceQuasicoherentProp D.B D.S D.containsLimitBase D.X.left).ι.obj (DQ.obj L))
-      (D.derivedLimitProjection adj p) W hW) :
-    ∃ (W' : Subfunctor D.X.left.obj) (hW' : IsOpenSubspace D.B D.S D.containsLimitBase W')
-      (_ : W' ≤ W), D.IsExistenceNeighbourhood
-        ((spaceQuasicoherentProp D.B D.S D.containsLimitBase D.X.left).ι.obj (DQ.obj L))
-        (D.derivedLimitProjection adj p) W' hW' ∧
-      ∃ hlft : IsLocallyOfFiniteType D.B D.S D.containsLimitBase (W'.ι ≫ D.X.hom.hom),
-        HasProperSupport D.B D.S D.containsLimitBase hW'.1
-          (schemeSpace (limitBaseObject D.system D.B D.containsLimitBase)).property
-          (W'.ι ≫ D.X.hom.hom) hlft
-          ((SheafOfModules.toSheaf _).obj
-            ((modulePullback D.B D.S D.containsLimitBase
-              (openSubspaceHom D.B D.S D.containsLimitBase W' hW')).obj
-                ((spaceDerivedHomology D.B D.S D.containsLimitBase D.X.left 0).obj
-                  ((spaceQuasicoherentProp D.B D.S D.containsLimitBase D.X.left).ι.obj
-                    (DQ.obj L))))) :=
-  D.exists_isExistenceNeighbourhood_hasProperSupport hN
 
 end FlatSheafExistenceSituation
 

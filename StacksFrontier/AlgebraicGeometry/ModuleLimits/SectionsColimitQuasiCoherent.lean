@@ -110,7 +110,7 @@ private theorem exists_sectionsMap_eq (hcol : IsColimit (Cocone.mk F φ))
   refine ⟨l, (sectionsEquivOfTerminal _ (isTerminalTop (α := T.Opens))).symm t, ?_⟩
   refine (sectionsEquivOfTerminal ((Scheme.Modules.pullback p).obj F)
     (isTerminalTop (α := T.Opens))).injective ?_
-  change (SheafOfModules.sectionsMap ((Scheme.Modules.pullback p).map (φ.app l)) _).val (op ⊤)
+  show (SheafOfModules.sectionsMap ((Scheme.Modules.pullback p).map (φ.app l)) _).val (op ⊤)
     = s.val (op ⊤)
   rw [Scheme.Modules.sectionsMap_val,
     show ((sectionsEquivOfTerminal ((Scheme.Modules.pullback p).obj (D.obj l))
@@ -136,7 +136,7 @@ private theorem exists_hom_sectionsMap_eq (hcol : IsColimit (Cocone.mk F φ)) {l
     (congrArg (fun z : ((Scheme.Modules.pullback p).obj F).sections => z.val (op ⊤)) h)
   refine ⟨m, g₁, g₂, (sectionsEquivOfTerminal ((Scheme.Modules.pullback p).obj (D.obj m))
     (isTerminalTop (α := T.Opens))).injective ?_⟩
-  change (SheafOfModules.sectionsMap ((Scheme.Modules.pullback p).map (D.map g₁)) y₁).val (op ⊤)
+  show (SheafOfModules.sectionsMap ((Scheme.Modules.pullback p).map (D.map g₁)) y₁).val (op ⊤)
     = (SheafOfModules.sectionsMap ((Scheme.Modules.pullback p).map (D.map g₂)) y₂).val (op ⊤)
   rw [Scheme.Modules.sectionsMap_val, Scheme.Modules.sectionsMap_val]
   exact hg
@@ -149,7 +149,6 @@ open Stacks.AlgebraicGeometry.ModuleLimits
 
 variable {α : Type u} [Preorder α] [IsDirected α (· ≤ ·)] [Nonempty α] (E : αᵒᵖ ⥤ Scheme.{u})
 
-omit [IsDirected α (· ≤ ·)] [Nonempty α] in
 /-- **The transition map of Stacks 01Z0 is natural in the coefficient module.**  This is
 `...ModuleLimits.sectionsMap_canHom_modulePullbackSection_naturality` at the factorisation
 `Sⱼ ⟶ Sᵢ ⟶ S₀` that `AlgebraicGeometry.stagePullbackSectionTransition` is built from. -/
@@ -203,8 +202,8 @@ theorem isStagesColimit_stagePullbackSection_of_isQuasicoherent
     (hF₀ : F₀.IsQuasicoherent) :
     Stacks.IsStagesColimit
       (fun (a b : {a : α // a₀ ≤ a}) (h : a ≤ b) =>
-        stagePullbackSectionTransition E a.property b.property (Subtype.coe_le_coe.mpr h) F₀)
-      (fun a : {a : α // a₀ ≤ a} => stagePullbackSectionProjection E a.property F₀ c) := by
+        stagePullbackSectionTransition E a.2 b.2 (Subtype.coe_le_coe.mpr h) F₀)
+      (fun a : {a : α // a₀ ≤ a} => stagePullbackSectionProjection E a.2 F₀ c) := by
   have : F₀.IsQuasicoherent := hF₀
   have hcpt : CompactSpace ↥c.pt := Scheme.compactSpace_of_isLimit' E c hc
   have hqs : QuasiSeparatedSpace ↥c.pt := by
@@ -215,12 +214,11 @@ theorem isStagesColimit_stagePullbackSection_of_isQuasicoherent
     exists_filtered_diagram_of_isFinitePresentation (E.obj (op a₀)) F₀
   refine
     { ι_trans := fun a b h x =>
-        sectionsMap_canHom_modulePullbackSection_comp (c.π.app (op b.val))
-          (E.map (homOfLE (Subtype.coe_le_coe.mpr h)).op) (E.map (homOfLE a.property).op)
-          (c.π.app (op a.val)) (c.w (homOfLE (Subtype.coe_le_coe.mpr h)).op)
-          (E.map (homOfLE b.property).op) (map_homOfLE_op_comp E a.property b.property
-              (Subtype.coe_le_coe.mpr h))
-          (c.π.app (op a₀)) (c.w (homOfLE a.property).op) (c.w (homOfLE b.property).op) F₀ x
+        sectionsMap_canHom_modulePullbackSection_comp (c.π.app (op b.1))
+          (E.map (homOfLE (Subtype.coe_le_coe.mpr h)).op) (E.map (homOfLE a.2).op)
+          (c.π.app (op a.1)) (c.w (homOfLE (Subtype.coe_le_coe.mpr h)).op)
+          (E.map (homOfLE b.2).op) (map_homOfLE_op_comp E a.2 b.2 (Subtype.coe_le_coe.mpr h))
+          (c.π.app (op a₀)) (c.w (homOfLE a.2).op) (c.w (homOfLE b.2).op) F₀ x
       exists_stage := ?_
       exists_trans_eq := ?_ }
   · intro t
@@ -228,58 +226,57 @@ theorem isStagesColimit_stagePullbackSection_of_isQuasicoherent
     obtain ⟨a, x, hx⟩ := (isStagesColimit_stagePullbackSection_of_isFinitePresentation E c hc a₀
       (D.obj l) (hfp l)).exists_stage y
     refine ⟨a, SheafOfModules.sectionsMap
-      ((Scheme.Modules.pullback (E.map (homOfLE a.property).op)).map (φ.app l)) x, ?_⟩
+      ((Scheme.Modules.pullback (E.map (homOfLE a.2).op)).map (φ.app l)) x, ?_⟩
     have hstep := congrArg (SheafOfModules.sectionsMap
       ((Scheme.Modules.pullback (c.π.app (op a₀))).map (φ.app l : D.obj l ⟶ F₀))) hx
-    exact (sectionsMap_stagePullbackSectionProjection E a.property (F := D.obj l) (F' := F₀)
+    exact (sectionsMap_stagePullbackSectionProjection E a.2 (F := D.obj l) (F' := F₀)
       (φ.app l) c x).symm.trans (hstep.trans hy)
   · intro a x y hxy
-    obtain ⟨l₁, x₁, hx₁⟩ := exists_sectionsMap_eq (E.map (homOfLE a.property).op) hcol x
-    obtain ⟨l₂, y₁, hy₁⟩ := exists_sectionsMap_eq (E.map (homOfLE a.property).op) hcol y
-    have key := ((sectionsMap_stagePullbackSectionProjection E a.property (F := D.obj l₁) (F' := F₀)
+    obtain ⟨l₁, x₁, hx₁⟩ := exists_sectionsMap_eq (E.map (homOfLE a.2).op) hcol x
+    obtain ⟨l₂, y₁, hy₁⟩ := exists_sectionsMap_eq (E.map (homOfLE a.2).op) hcol y
+    have key := ((sectionsMap_stagePullbackSectionProjection E a.2 (F := D.obj l₁) (F' := F₀)
           (φ.app l₁) c x₁).trans
-        (congrArg (stagePullbackSectionProjection E a.property F₀ c) hx₁)).trans
-      (hxy.trans
-          (((sectionsMap_stagePullbackSectionProjection E a.property (F := D.obj l₂) (F' := F₀)
+        (congrArg (stagePullbackSectionProjection E a.2 F₀ c) hx₁)).trans
+      (hxy.trans (((sectionsMap_stagePullbackSectionProjection E a.2 (F := D.obj l₂) (F' := F₀)
           (φ.app l₂) c y₁).trans
-        (congrArg (stagePullbackSectionProjection E a.property F₀ c) hy₁)).symm))
+        (congrArg (stagePullbackSectionProjection E a.2 F₀ c) hy₁)).symm))
     obtain ⟨m, g₁, g₂, hg⟩ :=
       exists_hom_sectionsMap_eq (T := c.pt) (c.π.app (op a₀)) hcol _ _ key
-    have hmid := ((sectionsMap_stagePullbackSectionProjection E a.property (F := D.obj l₁)
+    have hmid := ((sectionsMap_stagePullbackSectionProjection E a.2 (F := D.obj l₁)
           (F' := D.obj m) (D.map g₁) c x₁).symm.trans hg).trans
-      (sectionsMap_stagePullbackSectionProjection E a.property (F := D.obj l₂) (F' := D.obj m)
+      (sectionsMap_stagePullbackSectionProjection E a.2 (F := D.obj l₂) (F' := D.obj m)
         (D.map g₂) c y₁)
     obtain ⟨b, hab, hb⟩ := (isStagesColimit_stagePullbackSection_of_isFinitePresentation E c hc a₀
       (D.obj m) (hfp m)).exists_trans_eq a _ _ hmid
     refine ⟨b, hab, ?_⟩
     have hcomp : ∀ {l' : Λ} (g : l' ⟶ m)
-        (z : ((Scheme.Modules.pullback (E.map (homOfLE a.property).op)).obj (D.obj l')).sections),
+        (z : ((Scheme.Modules.pullback (E.map (homOfLE a.2).op)).obj (D.obj l')).sections),
         SheafOfModules.sectionsMap
-            ((Scheme.Modules.pullback (E.map (homOfLE a.property).op)).map
+            ((Scheme.Modules.pullback (E.map (homOfLE a.2).op)).map
               (φ.app m : D.obj m ⟶ F₀))
             (SheafOfModules.sectionsMap
-              ((Scheme.Modules.pullback (E.map (homOfLE a.property).op)).map (D.map g)) z)
+              ((Scheme.Modules.pullback (E.map (homOfLE a.2).op)).map (D.map g)) z)
           = SheafOfModules.sectionsMap
-            ((Scheme.Modules.pullback (E.map (homOfLE a.property).op)).map
+            ((Scheme.Modules.pullback (E.map (homOfLE a.2).op)).map
               (φ.app l' : D.obj l' ⟶ F₀)) z := by
       intro l' g z
       refine (SheafOfModules.sectionsMap_comp _ _ z).symm.trans
         (congrArg (fun w => SheafOfModules.sectionsMap w z) ?_)
-      exact ((Scheme.Modules.pullback (E.map (homOfLE a.property).op)).map_comp
+      exact ((Scheme.Modules.pullback (E.map (homOfLE a.2).op)).map_comp
         (D.map g) (φ.app m)).symm.trans
-        (congrArg (Scheme.Modules.pullback (E.map (homOfLE a.property).op)).map
+        (congrArg (Scheme.Modules.pullback (E.map (homOfLE a.2).op)).map
           ((Cocone.mk F₀ φ).w g))
     have hgoal := congrArg (SheafOfModules.sectionsMap
-      ((Scheme.Modules.pullback (E.map (homOfLE b.property).op)).map
+      ((Scheme.Modules.pullback (E.map (homOfLE b.2).op)).map
         (φ.app m : D.obj m ⟶ F₀))) hb
-    refine Eq.trans (congrArg (stagePullbackSectionTransition E a.property b.property
+    refine Eq.trans (congrArg (stagePullbackSectionTransition E a.2 b.2
       (Subtype.coe_le_coe.mpr hab) F₀) ((hcomp g₁ x₁).trans hx₁).symm) ?_
-    refine Eq.trans ?_ (congrArg (stagePullbackSectionTransition E a.property b.property
+    refine Eq.trans ?_ (congrArg (stagePullbackSectionTransition E a.2 b.2
       (Subtype.coe_le_coe.mpr hab) F₀) ((hcomp g₂ y₁).trans hy₁))
-    exact ((sectionsMap_stagePullbackSectionTransition E a.property b.property
+    exact ((sectionsMap_stagePullbackSectionTransition E a.2 b.2
           (Subtype.coe_le_coe.mpr hab) (F := D.obj m) (F' := F₀) (φ.app m) _).symm.trans
         hgoal).trans
-      (sectionsMap_stagePullbackSectionTransition E a.property b.property
+      (sectionsMap_stagePullbackSectionTransition E a.2 b.2
         (Subtype.coe_le_coe.mpr hab) (F := D.obj m) (F' := F₀) (φ.app m) _)
 
 end AlgebraicGeometry

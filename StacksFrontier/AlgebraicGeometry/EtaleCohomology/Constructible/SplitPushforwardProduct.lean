@@ -99,10 +99,6 @@ trailing identity; the composite spelling is what the fibre-product comparisons 
 * [Stacks Project, Tag 095G](https://stacks.math.columbia.edu/tag/095G)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -141,15 +137,15 @@ variable (B : BigEtaleSite.{u}) {S T : B.Scheme} (p : T ⟶ S)
 /-- **A morphism of the small étale site into a base change is determined by its first
 component.** Its second component is its own structure morphism, because it is a morphism over
 the base of the base change. -/
-public theorem smallEtaleBaseChange_hom_ext {V : SmallEtale B S.obj S.property}
-    {W : SmallEtale B T.obj T.property} {a b : W ⟶ (smallEtaleBaseChange B p).obj V}
+public theorem smallEtaleBaseChange_hom_ext {V : SmallEtale B S.1 S.property}
+    {W : SmallEtale B T.1 T.property} {a b : W ⟶ (smallEtaleBaseChange B p).obj V}
     (h : a.hom.left ≫ pullback.fst V.obj.hom p = b.hom.left ≫ pullback.fst V.obj.hom p) :
     a = b :=
-  (SmallEtale.inclusion B T.obj T.property).map_injective <|
+  (SmallEtale.inclusion B T.1 T.property).map_injective <|
     Over.OverMorphism.ext (pullback.hom_ext h ((Over.w a.hom).trans (Over.w b.hom).symm))
 
 /-- The fibre square of schemes exhibiting the base change of `V` along `p`. -/
-public theorem isPullback_splitBaseChange (V : SmallEtale B S.obj S.property) :
+public theorem isPullback_splitBaseChange (V : SmallEtale B S.1 S.property) :
     IsPullback (B.inclusion.map (pullback.snd V.obj.hom p))
       (B.inclusion.map (pullback.fst V.obj.hom p)) (B.inclusion.map p)
       (B.inclusion.map V.obj.hom) :=
@@ -187,13 +183,13 @@ attribute [local instance] etale_splitSheet
 /-- Restriction along a sheet, as a functor between the small étale sites: an étale scheme over
 `S` becomes one over `T` by composing with the sheet. -/
 public abbrev splitSheetFunctor (i : hsp.I) :
-    SmallEtale B S.obj S.property ⥤ SmallEtale B T.obj T.property :=
-  smallEtalePostcompose B T.obj T.property (SmallEtale.ofEtaleHom B (splitSheet B p hsp i))
+    SmallEtale B S.1 S.property ⥤ SmallEtale B T.1 T.property :=
+  smallEtalePostcompose B T.1 T.property (SmallEtale.ofEtaleHom B (splitSheet B p hsp i))
 
 /-- Restriction along a sheet is continuous, by Stacks 03S3. -/
 public instance isContinuous_splitSheetFunctor (i : hsp.I) :
     (splitSheetFunctor B p hsp i).IsContinuous
-      (SmallEtale.topology B S.obj S.property) (SmallEtale.topology B T.obj T.property) :=
+      (SmallEtale.topology B S.1 S.property) (SmallEtale.topology B T.1 T.property) :=
   isContinuous_smallEtalePostcompose_ofEtaleHom B (splitSheet B p hsp i)
 
 /-- **The graph of a sheet.** The sheet turns an étale scheme `V` over `S` into one over `T`,
@@ -227,8 +223,8 @@ public def splitSheetGraph (i : hsp.I) :
 /-- **The graph of a sheet is the section of the base change determined by that sheet.** Both
 are the lift into the fibre product with first component the identity and second component the
 structure morphism composed with the sheet. -/
-public theorem toScheme_map_splitSheetGraph (i : hsp.I) (V : SmallEtale B S.obj S.property) :
-    (SmallEtale.toScheme B T.obj T.property).map ((splitSheetGraph B p hsp i).app V) =
+public theorem toScheme_map_splitSheetGraph (i : hsp.I) (V : SmallEtale B S.1 S.property) :
+    (SmallEtale.toScheme B T.1 T.property).map ((splitSheetGraph B p hsp i).app V) =
       (hsp.baseChangeOfId (B.inclusion.map V.obj.hom)).sectionOfIsPullback
         (isPullback_splitBaseChange B p V) i := by
   refine (isPullback_splitBaseChange B p V).hom_ext ?_ ?_
@@ -246,22 +242,22 @@ public theorem toScheme_map_splitSheetGraph (i : hsp.I) (V : SmallEtale B S.obj 
 
 /-- The graph of a sheet is a monomorphism of the small étale site: it is split by the first
 projection of the fibre product on underlying schemes, and the site is faithful over schemes. -/
-public theorem mono_splitSheetGraph (i : hsp.I) (V : SmallEtale B S.obj S.property) :
+public theorem mono_splitSheetGraph (i : hsp.I) (V : SmallEtale B S.1 S.property) :
     Mono ((splitSheetGraph B p hsp i).app V) := by
   have : IsSplitMono ((splitSheetGraph B p hsp i).app V).hom.left :=
     IsSplitMono.mk' ⟨pullback.fst V.obj.hom p, pullback.lift_fst _ _ _⟩
   refine ⟨fun {Z} a b hab => ?_⟩
-  apply (SmallEtale.inclusion B T.obj T.property).map_injective
+  apply (SmallEtale.inclusion B T.1 T.property).map_injective
   apply Over.OverMorphism.ext
   refine (cancel_mono ((splitSheetGraph B p hsp i).app V).hom.left).1 ?_
   exact congrArg (fun m : Z ⟶ (smallEtaleBaseChange B p).obj V => m.hom.left) hab
 
 /-- **The graphs of the sheets cover the base change.** Every point of `V ×_S T` lies on the
 graph of some sheet, so the graphs form a covering family of the small étale site. -/
-public theorem splitSheetGraph_mem_topology (V : SmallEtale B S.obj S.property) :
+public theorem splitSheetGraph_mem_topology (V : SmallEtale B S.1 S.property) :
     Sieve.ofArrows (fun i => (splitSheetFunctor B p hsp i).obj V)
         (fun i => (splitSheetGraph B p hsp i).app V) ∈
-      SmallEtale.topology B T.obj T.property ((smallEtaleBaseChange B p).obj V) := by
+      SmallEtale.topology B T.1 T.property ((smallEtaleBaseChange B p).obj V) := by
   refine ofArrows_mem_topology B T.property _ _ fun x => ?_
   obtain ⟨i, hi⟩ := Stacks.Etale.IsSplitOver.exists_mem_range_sectionOfIsPullback
     (hsp.baseChangeOfId (B.inclusion.map V.obj.hom)) (isPullback_splitBaseChange B p V) x
@@ -271,30 +267,30 @@ public theorem splitSheetGraph_mem_topology (V : SmallEtale B S.obj S.property) 
 /-- **The graphs of two distinct sheets are disjoint.** An object of the small étale site mapping
 to the base change through both graphs has empty underlying scheme, because the two sheets then
 agree on it; so it is covered by the empty sieve. -/
-public theorem splitSheetGraph_bot_mem_topology (V : SmallEtale B S.obj S.property)
-    (i j : hsp.I) (hij : i ≠ j) {Z : SmallEtale B T.obj T.property}
+public theorem splitSheetGraph_bot_mem_topology (V : SmallEtale B S.1 S.property)
+    (i j : hsp.I) (hij : i ≠ j) {Z : SmallEtale B T.1 T.property}
     (gi : Z ⟶ (splitSheetFunctor B p hsp i).obj V)
     (gj : Z ⟶ (splitSheetFunctor B p hsp j).obj V)
     (hg : gi ≫ (splitSheetGraph B p hsp i).app V = gj ≫ (splitSheetGraph B p hsp j).app V) :
-    (⊥ : Sieve Z) ∈ SmallEtale.topology B T.obj T.property Z := by
+    (⊥ : Sieve Z) ∈ SmallEtale.topology B T.1 T.property Z := by
   refine bot_mem_topology B T.property ?_
   refine Stacks.Etale.IsSplitOver.isEmpty_of_mem_two_sections
     (hsp.baseChangeOfId (B.inclusion.map V.obj.hom)) (isPullback_splitBaseChange B p V) hij
-    ((SmallEtale.toScheme B T.obj T.property).map gi ≫
+    ((SmallEtale.toScheme B T.1 T.property).map gi ≫
       (hsp.baseChangeOfId (B.inclusion.map V.obj.hom)).sectionOfIsPullback
         (isPullback_splitBaseChange B p V) i)
-    ((SmallEtale.toScheme B T.obj T.property).map gi) rfl
-    ((SmallEtale.toScheme B T.obj T.property).map gj) ?_
-  have hmid : (SmallEtale.toScheme B T.obj T.property).map gj ≫
-        (SmallEtale.toScheme B T.obj T.property).map ((splitSheetGraph B p hsp j).app V) =
-      (SmallEtale.toScheme B T.obj T.property).map gi ≫
-        (SmallEtale.toScheme B T.obj T.property).map ((splitSheetGraph B p hsp i).app V) :=
-    ((SmallEtale.toScheme B T.obj T.property).map_comp _ _).symm.trans
-      ((congrArg (SmallEtale.toScheme B T.obj T.property).map hg.symm).trans
-        ((SmallEtale.toScheme B T.obj T.property).map_comp _ _))
-  refine (congrArg (fun m => (SmallEtale.toScheme B T.obj T.property).map gj ≫ m)
+    ((SmallEtale.toScheme B T.1 T.property).map gi) rfl
+    ((SmallEtale.toScheme B T.1 T.property).map gj) ?_
+  have hmid : (SmallEtale.toScheme B T.1 T.property).map gj ≫
+        (SmallEtale.toScheme B T.1 T.property).map ((splitSheetGraph B p hsp j).app V) =
+      (SmallEtale.toScheme B T.1 T.property).map gi ≫
+        (SmallEtale.toScheme B T.1 T.property).map ((splitSheetGraph B p hsp i).app V) :=
+    ((SmallEtale.toScheme B T.1 T.property).map_comp _ _).symm.trans
+      ((congrArg (SmallEtale.toScheme B T.1 T.property).map hg.symm).trans
+        ((SmallEtale.toScheme B T.1 T.property).map_comp _ _))
+  refine (congrArg (fun m => (SmallEtale.toScheme B T.1 T.property).map gj ≫ m)
     (toScheme_map_splitSheetGraph B p hsp j V).symm).trans (hmid.trans ?_)
-  exact congrArg (fun m => (SmallEtale.toScheme B T.obj T.property).map gi ≫ m)
+  exact congrArg (fun m => (SmallEtale.toScheme B T.1 T.property).map gi ≫ m)
     (toScheme_map_splitSheetGraph B p hsp i V)
 
 variable (A : Type w) [Category.{v} A]
@@ -303,8 +299,8 @@ variable (A : Type w) [Category.{v} A]
 graphs of the sheets are a pairwise disjoint covering family, over which a family of sections
 glues uniquely. -/
 public def isLimitFanSplitSections
-    (F : Sheaf (SmallEtale.topology B T.obj T.property) A)
-    (V : SmallEtale B S.obj S.property) :
+    (F : Sheaf (SmallEtale.topology B T.1 T.property) A)
+    (V : SmallEtale B S.1 S.property) :
     IsLimit (Fan.mk (F.obj.obj (op ((smallEtaleBaseChange B p).obj V)))
       fun i => F.obj.map ((splitSheetGraph B p hsp i).app V).op) :=
   F.property.isLimitFanSectionsOfDisjointArrows _
@@ -315,33 +311,33 @@ public def isLimitFanSplitSections
 /-- Restriction of a sheaf on `T` along a sheet: the direct image of composition with the
 sheet, which is the inverse image along it by Stacks 03S3. -/
 public abbrev splitSheetRestriction (i : hsp.I) :
-    Sheaf (SmallEtale.topology B T.obj T.property) A ⥤
-      Sheaf (SmallEtale.topology B S.obj S.property) A :=
+    Sheaf (SmallEtale.topology B T.1 T.property) A ⥤
+      Sheaf (SmallEtale.topology B S.1 S.property) A :=
   (splitSheetFunctor B p hsp i).sheafPushforwardContinuous A
-    (SmallEtale.topology B S.obj S.property) (SmallEtale.topology B T.obj T.property)
+    (SmallEtale.topology B S.1 S.property) (SmallEtale.topology B T.1 T.property)
 
 /-- The restriction map from the direct image along `p` to the restriction along a sheet, given
 by restricting a section along the graph of the sheet. -/
-public def splitPushforwardLeg (F : Sheaf (SmallEtale.topology B T.obj T.property) A)
+public def splitPushforwardLeg (F : Sheaf (SmallEtale.topology B T.1 T.property) A)
     (i : hsp.I) :
     (B.smallPushforward p A).obj F ⟶ (splitSheetRestriction B p hsp A i).obj F :=
   (Functor.sheafPushforwardContinuousNatTrans
-    (J := SmallEtale.topology B S.obj S.property)
-    (K := SmallEtale.topology B T.obj T.property)
+    (J := SmallEtale.topology B S.1 S.property)
+    (K := SmallEtale.topology B T.1 T.property)
     (splitSheetGraph B p hsp i) A).app F
 
 /-- **The direct image along a split morphism is a product of the restrictions along its
 sheets.** Being a product is checked on sections, where it is
 `AlgebraicGeometry.isLimitFanSplitSections`. -/
 public def isLimitFanSplitPushforward [HasLimitsOfShape (Discrete hsp.I) A]
-    (F : Sheaf (SmallEtale.topology B T.obj T.property) A) :
+    (F : Sheaf (SmallEtale.topology B T.1 T.property) A) :
     IsLimit (Fan.mk ((B.smallPushforward p A).obj F) (splitPushforwardLeg B p hsp A F)) :=
   isLimitFanOfSections _ _ fun X => isLimitFanSplitSections B p hsp A F X.unop
 
 /-- **The direct image along a split morphism is a product of the restrictions along its
 sheets**, as an isomorphism with the limit over the discrete category of sheets. -/
 public def splitPushforwardIsoProduct [HasLimitsOfShape (Discrete hsp.I) A]
-    (F : Sheaf (SmallEtale.topology B T.obj T.property) A) :
+    (F : Sheaf (SmallEtale.topology B T.1 T.property) A) :
     (B.smallPushforward p A).obj F ≅
       limit (Discrete.functor fun i => (splitSheetRestriction B p hsp A i).obj F) :=
   (isLimitFanSplitPushforward B p hsp A F).conePointUniqueUpToIso (limit.isLimit _)
@@ -407,7 +403,7 @@ public theorem isConstructibleFiniteSheaf_congr (X : B.Scheme)
 étale morphism is the inverse image along it, and Stacks 095G says that inverse image preserves
 constructibility. -/
 public theorem isConstructibleFiniteSheaf_splitSheetRestriction (i : hsp.I)
-    (F : Sheaf (SmallEtale.topology B T.obj T.property) D)
+    (F : Sheaf (SmallEtale.topology B T.1 T.property) D)
     (hF : IsConstructibleFiniteSheaf B T F) :
     IsConstructibleFiniteSheaf B S ((splitSheetRestriction B p hsp D i).obj F) :=
   have := etale_splitSheet B p hsp i
@@ -424,7 +420,7 @@ sets are closed under finite limits by Stacks 03RZ (1). -/
 @[sga "4 XIV 1.1" "special case"]
 public theorem isConstructibleSetSheaf_splitPushforward
     (hsp : Stacks.Etale.IsSplitOver (B.inclusion.map p) (𝟙 (B.inclusion.obj S)))
-    (F : Sheaf (SmallEtale.topology B T.obj T.property) (Type (u + 1)))
+    (F : Sheaf (SmallEtale.topology B T.1 T.property) (Type (u + 1)))
     (hF : IsConstructibleSetSheaf B T F) :
     IsConstructibleSetSheaf B S ((B.smallPushforward p (Type (u + 1))).obj F) := by
   classical
@@ -443,14 +439,10 @@ constructible abelian sheaves are a weak Serre subcategory by Stacks 03RZ (2), h
 finite products. -/
 public theorem isConstructibleAbelianSheaf_splitPushforward
     (hsp : Stacks.Etale.IsSplitOver (B.inclusion.map p) (𝟙 (B.inclusion.obj S)))
-    (F : Sheaf (SmallEtale.topology B T.obj T.property) AddCommGrpCat.{u + 1})
-    (hF : haveI := SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, 0} B
-      IsConstructibleAbelianSheaf B T F) :
-    haveI := SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, 0} B
+    (F : Sheaf (SmallEtale.topology B T.1 T.property) AddCommGrpCat.{u + 1})
+    (hF : IsConstructibleAbelianSheaf B T F) :
     IsConstructibleAbelianSheaf B S
-      ((B.smallPushforward p AddCommGrpCat.{u + 1}).obj F) :=
-  haveI := SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, 0} B
-  by
+      ((B.smallPushforward p AddCommGrpCat.{u + 1}).obj F) := by
   have := hsp.finite_I
   exact CategoryTheory.ObjectProperty.prop_of_isLimit_fan_of_isWeakSerreClass
     (P := fun G : Sheaf (SmallEtale.topology B S.obj S.property) AddCommGrpCat.{u + 1} =>
@@ -469,13 +461,12 @@ variable (Λ : Type r) [CommRing Λ] [IsNoetherianRing Λ]
     HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{max (u + 1) w} Λ)]
 
-omit [IsNoetherianRing Λ] in
 /-- **Restriction along a sheet preserves constructibility of sheaves of modules.** By
 Stacks 03S3 restriction along an étale morphism is the inverse image along it, and Stacks 095G
-says that inverse image preserves constructibility. -/
+for modules over a Noetherian ring says that inverse image preserves constructibility. -/
 public theorem isConstructibleModuleSheaf_splitSheetRestriction
     (hsp : Stacks.Etale.IsSplitOver (B.inclusion.map p) (𝟙 (B.inclusion.obj S))) (i : hsp.I)
-    (F : Sheaf (SmallEtale.topology B T.obj T.property) (ModuleCat.{max (u + 1) w} Λ))
+    (F : Sheaf (SmallEtale.topology B T.1 T.property) (ModuleCat.{max (u + 1) w} Λ))
     (hF : IsConstructibleModuleSheaf B T Λ F) :
     IsConstructibleModuleSheaf B S Λ
       ((splitSheetRestriction B p hsp (ModuleCat.{max (u + 1) w} Λ) i).obj F) :=
@@ -492,7 +483,7 @@ and the constructible sheaves of `Λ`-modules are a weak Serre subcategory by St
 hence closed under finite products. -/
 public theorem isConstructibleModuleSheaf_splitPushforward
     (hsp : Stacks.Etale.IsSplitOver (B.inclusion.map p) (𝟙 (B.inclusion.obj S)))
-    (F : Sheaf (SmallEtale.topology B T.obj T.property) (ModuleCat.{max (u + 1) w} Λ))
+    (F : Sheaf (SmallEtale.topology B T.1 T.property) (ModuleCat.{max (u + 1) w} Λ))
     (hF : IsConstructibleModuleSheaf B T Λ F) :
     IsConstructibleModuleSheaf B S Λ
       ((B.smallPushforward p (ModuleCat.{max (u + 1) w} Λ)).obj F) := by

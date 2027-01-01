@@ -117,7 +117,7 @@ private theorem hullStalkEquiv_toDoubleDual {X : Scheme.{u}} (F : X.Modules)
     hullStalkEquiv F x (stalkMapOfHom (toDoubleDual F) x m) =
       Module.Dual.eval (X.presheaf.stalk x) (F.presheaf.stalk x) m := by
   ext l
-  change dualStalkEquiv (dualSheaf F) x (stalkMapOfHom (toDoubleDual F) x m)
+  show dualStalkEquiv (dualSheaf F) x (stalkMapOfHom (toDoubleDual F) x m)
     ((dualStalkEquiv F x).symm l) = l m
   rw [← dualStalkEquiv_eq_dualStalkEquiv_toDoubleDual]
   exact congrArg (fun f : Module.Dual (X.presheaf.stalk x) (F.presheaf.stalk x) => f m)
@@ -182,14 +182,14 @@ private theorem generic_germ_injective {X : Scheme.{u}} [IsIntegral X] [IsLocall
   simpa only [map_sub, sub_eq_zero] using hab
 
 private theorem stalkSpecializes_sections_smul {X : Scheme.{u}} (F : X.Modules) {U : X.Opens}
-    (x y : U) (h : x.val ⤳ y.val) (r : Γ(X, U)) (m : F.presheaf.stalk y) :
-    letI := affineStalkModule F U x x.property
-    letI := affineStalkModule F U y y.property
+    (x y : U) (h : x.1 ⤳ y.1) (r : Γ(X, U)) (m : F.presheaf.stalk y) :
+    letI := affineStalkModule F U x x.2
+    letI := affineStalkModule F U y y.2
     F.presheaf.stalkSpecializes h (r • m) = r • F.presheaf.stalkSpecializes h m := by
-  change F.presheaf.stalkSpecializes h (X.presheaf.germ U y y.property r • m) =
-    X.presheaf.germ U x x.property r • F.presheaf.stalkSpecializes h m
+  show F.presheaf.stalkSpecializes h (X.presheaf.germ U y y.2 r • m) =
+    X.presheaf.germ U x x.2 r • F.presheaf.stalkSpecializes h m
   rw [Stacks.ModuleStalkSpecialization.stalkSpecializes_smul F h,
-    Stacks.ModuleStalkSpecialization.ringGerm_stalkSpecializes_apply y.property h]
+    Stacks.ModuleStalkSpecialization.ringGerm_stalkSpecializes_apply y.2 h]
 
 private theorem affineGenericGerm_isLocalizedModule {X : Scheme.{u}} [IsIntegral X]
     (F : X.Modules) [F.IsQuasicoherent] {U : X.Opens} (hU : IsAffineOpen U)
@@ -206,7 +206,7 @@ private theorem affineGenericGerm_isLocalizedModule {X : Scheme.{u}} [IsIntegral
 
 private theorem ringKrullDim_stalk_eq_height {X : Scheme.{u}} {U : X.Opens}
     (hU : IsAffineOpen U) (x : U) :
-    ringKrullDim ↑(X.presheaf.stalk x.val) = (hU.primeIdealOf x).asIdeal.height :=
+    ringKrullDim ↑(X.presheaf.stalk x.1) = (hU.primeIdealOf x).asIdeal.height :=
   let := X.presheaf.algebra_section_stalk x
   let := hU.isLocalization_stalk x
   IsLocalization.AtPrime.ringKrullDim_eq_height (hU.primeIdealOf x).asIdeal _
@@ -217,7 +217,7 @@ private theorem affine_generic_mem_range {X : Scheme.{u}} [IsIntegral X]
     (hU : IsAffineOpen U) (hη : genericPoint X ∈ U) (z : F.presheaf.stalk (genericPoint X))
     (hz : ∀ x : U, ringKrullDim (X.presheaf.stalk x) = 1 →
       z ∈ Set.range (F.presheaf.stalkSpecializes
-        ((genericPoint_spec X).specializes (Set.mem_univ x.val)))) :
+        ((genericPoint_spec X).specializes (Set.mem_univ x.1)))) :
     z ∈ Set.range (F.presheaf.germ U (genericPoint X) hη) := by
   have : Nonempty U := ⟨⟨genericPoint X, hη⟩⟩
   have : F.IsQuasicoherent := _root_.isQuasicoherent_of_isCoherent F
@@ -228,44 +228,44 @@ private theorem affine_generic_mem_range {X : Scheme.{u}} [IsIntegral X]
   have := affineGenericGerm_isLocalizedModule F hU hη
   have : IsNoetherianRing Γ(X, U) := IsLocallyNoetherian.component_noetherian ⟨U, hU⟩
   have := (isNormal_iff_forall_affineOpen_normal X).mp inferInstance ⟨U, hU⟩ inferInstance
-  change z ∈ LinearMap.range (affineGerm F U (genericPoint X) hη)
+  show z ∈ LinearMap.range (affineGerm F U (genericPoint X) hη)
   apply (mem_range_iff_height_one_of_isReflexive _ z).mpr
   intro p hp hheight
   let q : PrimeSpectrum Γ(X, U) := ⟨p, hp⟩
-  let x : U := ⟨hU.fromSpec q, (hU.isoSpec.inv q).property⟩
+  let x : U := ⟨hU.fromSpec q, (hU.isoSpec.inv q).2⟩
   have hx : hU.primeIdealOf x = q :=
     hU.fromSpec.isOpenEmbedding.injective (hU.fromSpec_primeIdealOf x)
   have hdim : ringKrullDim (X.presheaf.stalk x) = 1 := by
     rw [ringKrullDim_stalk_eq_height hU x, hx]
     exact_mod_cast hheight
   obtain ⟨w, hw⟩ := hz x hdim
-  let := affineStalkModule F U x x.property
-  have := affineGerm_isLocalized F U hU x x.property
+  let := affineStalkModule F U x x.2
+  have := affineGerm_isLocalized F U hU x x.2
   obtain ⟨⟨m, s⟩, hs⟩ := IsLocalizedModule.surj (hU.primeIdealOf x).asIdeal.primeCompl
-    (affineGerm F U x x.property) w
+    (affineGerm F U x x.2) w
   refine ⟨m, s, by simpa [hx, q] using s.property, ?_⟩
-  let h : genericPoint X ⤳ x.val := (genericPoint_spec X).specializes trivial
+  let h : genericPoint X ⤳ x.1 := (genericPoint_spec X).specializes trivial
   calc
     (s : Γ(X, U)) • z = (s : Γ(X, U)) • F.presheaf.stalkSpecializes h w := by rw [hw]
     _ = F.presheaf.stalkSpecializes h ((s : Γ(X, U)) • w) :=
       (stalkSpecializes_sections_smul F ⟨genericPoint X, hη⟩ x h s w).symm
-    _ = F.presheaf.stalkSpecializes h (affineGerm F U x x.property m) := congrArg _ hs
+    _ = F.presheaf.stalkSpecializes h (affineGerm F U x x.2 m) := congrArg _ hs
     _ = affineGerm F U (genericPoint X) hη m :=
-      ConcreteCategory.congr_hom (F.presheaf.germ_stalkSpecializes x.property h) m
+      ConcreteCategory.congr_hom (F.presheaf.germ_stalkSpecializes x.2 h) m
 
 private theorem generic_mem_range {X : Scheme.{u}} [IsIntegral X] [IsLocallyNoetherian X]
     [IsNormal X] (F : X.Modules) [_root_.SheafOfModules.IsCoherent F] (hF : IsReflexive F)
     (U : X.Opens) (hη : genericPoint X ∈ U) (z : F.presheaf.stalk (genericPoint X))
     (hz : ∀ x : U, ringKrullDim (X.presheaf.stalk x) = 1 →
       z ∈ Set.range (F.presheaf.stalkSpecializes
-        ((genericPoint_spec X).specializes (Set.mem_univ x.val)))) :
+        ((genericPoint_spec X).specializes (Set.mem_univ x.1)))) :
     z ∈ Set.range (F.presheaf.germ U (genericPoint X) hη) := by
   classical
-  choose V hV hxV hVU using fun x : U => exists_isAffineOpen_mem_and_subset x.property
+  choose V hV hxV hVU using fun x : U => exists_isAffineOpen_mem_and_subset x.2
   have hηV (x : U) : genericPoint X ∈ V x :=
-    ((genericPoint_spec X).specializes (Set.mem_univ x.val)).mem_open (V x).isOpen (hxV x)
+    ((genericPoint_spec X).specializes (Set.mem_univ x.1)).mem_open (V x).isOpen (hxV x)
   have hex (x : U) : ∃ s : Γ(F, V x), F.presheaf.germ (V x) (genericPoint X) (hηV x) s = z :=
-    affine_generic_mem_range F hF (hV x) (hηV x) z (fun y hy => hz ⟨y, hVU x y.property⟩ hy)
+    affine_generic_mem_range F hF (hV x) (hηV x) z (fun y hy => hz ⟨y, hVU x y.2⟩ hy)
   choose s hs using hex
   have hc : F.presheaf.IsCompatible V s := by
     intro x y
@@ -310,9 +310,9 @@ private theorem exists_hom_of_codimension_one {X : Scheme.{u}} [IsIntegral X]
   have hex (U : X.Opens) (m : Γ(G, U)) : ∃! s : Γ(F, U), P U m s := by
     by_cases hη : η ∈ U
     · obtain ⟨s, hs⟩ := generic_mem_range F hF U hη (T (G.presheaf.germ U η hη m))
-        (fun x hx => hT x hx ⟨G.presheaf.germ U x x.property m,
-          ConcreteCategory.congr_hom (G.presheaf.germ_stalkSpecializes x.property
-            ((genericPoint_spec X).specializes (Set.mem_univ x.val))) m⟩)
+        (fun x hx => hT x hx ⟨G.presheaf.germ U x x.2 m,
+          ConcreteCategory.congr_hom (G.presheaf.germ_stalkSpecializes x.2
+            ((genericPoint_spec X).specializes (Set.mem_univ x.1))) m⟩)
       exact ⟨s, fun _ => hs, fun t ht => generic_germ_injective F hF hη ((ht hη).trans hs.symm)⟩
     · have := subsingleton_sections_of_not_generic_mem F U hη
       exact ⟨0, fun h => (hη h).elim, fun _ _ => Subsingleton.elim _ _⟩
@@ -340,7 +340,7 @@ private theorem exists_hom_of_codimension_one {X : Scheme.{u}} [IsIntegral X]
         change Γ(X, U.unop) at r
         change Γ(G, U.unop) at m
         refine (hu _ _ _ fun hη => ?_).symm
-        change F.presheaf.germ U.unop η hη (r • f U.unop m) =
+        show F.presheaf.germ U.unop η hη (r • f U.unop m) =
           T (G.presheaf.germ U.unop η hη (r • m))
         refine Eq.trans (F.val.germ_smul (R := X.presheaf) η U.unop hη r _) ?_
         refine Eq.trans (congrArg (fun z : ↑(F.presheaf.stalk η) =>
@@ -351,7 +351,7 @@ private theorem exists_hom_of_codimension_one {X : Scheme.{u}} [IsIntegral X]
       ext m
       change Γ(G, U.unop) at m
       refine (hu _ _ _ fun hη => ?_).symm
-      change F.presheaf.germ V.unop η hη (F.presheaf.map i (f U.unop m)) =
+      show F.presheaf.germ V.unop η hη (F.presheaf.map i (f U.unop m)) =
           T (G.presheaf.germ V.unop η hη (G.presheaf.map i m))
       exact (F.presheaf.germ_res_apply i.unop η hη (f U.unop m)).trans
         ((hf U.unop m (i.unop.le hη)).trans
@@ -422,14 +422,14 @@ theorem exists_lift_toReflexiveHull_iff_codimension_one (X : Scheme.{u}) [IsInte
           (Scheme.Modules.Hom.mapPresheaf (X := X) e)) m =
           ((TopCat.Presheaf.stalkFunctor Ab (genericPoint X)).map
             (Scheme.Modules.Hom.mapPresheaf (X := X)
-              (toReflexiveHull F).val)) (T m)) ↔
+              (toReflexiveHull F).1)) (T m)) ↔
       ∀ x : X, ringKrullDim (X.presheaf.stalk x) = 1 →
         let h : genericPoint X ⤳ x := (genericPoint_spec X).specializes trivial
         Set.MapsTo T (Set.range (G.presheaf.stalkSpecializes h))
           (Set.range (F.presheaf.stalkSpecializes h)) := by
   constructor
   · rintro ⟨e, he⟩ x hx
-    exact mapsTo_stalkSpecializes_range_of_lift (toReflexiveHull F).val e _ T he
+    exact mapsTo_stalkSpecializes_range_of_lift (toReflexiveHull F).1 e _ T he
       (generic_toDoubleDual_injective X F)
       (toDoubleDual_stalk_surjective_of_dim_one X F x hx)
   · intro hT
@@ -450,7 +450,7 @@ theorem exists_lift_toReflexiveHull_iff_codimension_one (X : Scheme.{u}) [IsInte
       (isReflexive_reflexiveHull X F) S
       (fun x hx m hm => by
         rw [hS]
-        exact mapsTo_stalkSpecializes_range (toReflexiveHull F).val _ (hT x hx hm))
+        exact mapsTo_stalkSpecializes_range (toReflexiveHull F).1 _ (hT x hx hm))
     exact ⟨e, fun m => (he m).trans (hS m)⟩
 
 end AlgebraicGeometry

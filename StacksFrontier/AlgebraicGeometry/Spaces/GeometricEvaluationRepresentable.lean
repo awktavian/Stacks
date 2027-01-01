@@ -73,38 +73,38 @@ charts of `Y` are the colimit cocone of the étale local ring of `Y` at `f(x̄)`
 all of them is agreement. -/
 theorem geometricEval_comp_of_relativelyRepresentable
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (x : GeometricPoint B S hS X.obj)
-    {φ : ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom x)) →+*
-      ↥(etaleLocalRing B S hS X.obj x)}
+    (hf : yoneda.relativelyRepresentable f.hom) (x : GeometricPoint B S hS X.1)
+    {φ : ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom x)) →+*
+      ↥(etaleLocalRing B S hS X.1 x)}
     (hφ : IsEtaleLocalRingMap f.hom x φ) :
-    (geometricEval B S hS X.obj x).comp φ =
-      geometricEval B S hS Y.obj (geometricPointMap f.hom x) := by
+    (geometricEval B S hS X.1 x).comp φ =
+      geometricEval B S hS Y.1 (geometricPointMap f.hom x) := by
   -- the triangle on the germ over a pointed chart `N` of `Y`, through the base change `X ×_Y N`
   have key : ∀ (N : SmallEtaleNeighborhood (geometricPointMap f.hom x))
-      (a : (structurePresheaf B S hS Y.obj).obj (op N.chart)),
-      geometricEval B S hS X.obj x
-          (φ (etaleLocalRingGerm B S hS Y.obj (geometricPointMap f.hom x) (op N) a)) =
-        geometricEval B S hS Y.obj (geometricPointMap f.hom x)
-          (etaleLocalRingGerm B S hS Y.obj (geometricPointMap f.hom x) (op N) a) := by
+      (a : (structurePresheaf B S hS Y.1).obj (op N.chart)),
+      geometricEval B S hS X.1 x
+          (φ (etaleLocalRingGerm B S hS Y.1 (geometricPointMap f.hom x) (op N) a)) =
+        geometricEval B S hS Y.1 (geometricPointMap f.hom x)
+          (etaleLocalRingGerm B S hS Y.1 (geometricPointMap f.hom x) (op N) a) := by
     intro N a
-    refine geometricEval_isEtaleLocalRingMap_germ B S hS X.obj f.hom x hφ
+    refine geometricEval_isEtaleLocalRingMap_germ B S hS X.1 f.hom x hφ
       ((SmallEtaleNeighborhood.baseChange B S hS f hf x).obj N) N
-      (hf.snd N.chart.obj.hom) (hf.w N.chart.obj.hom) ?_ a
+      (hf.snd N.chart.1.hom) (hf.w N.chart.1.hom) ?_ a
     exact congrArg Subtype.val (smallBaseChangeFiberMap_smallBaseChangeFiberInv B S hS f hf x
       N.chart ⟨N.point, N.point_comp⟩)
   -- the two evaluations as morphisms out of the colimit, compared on the cocone components
   have hmor : CommRingCat.ofHom (ULift.ringEquiv.symm.toRingHom.comp
-        ((geometricEval B S hS X.obj x).comp φ)) =
-      colimit.desc _ (geometricEvalCocone B S hS Y.obj (geometricPointMap f.hom x)) := by
+        ((geometricEval B S hS X.1 x).comp φ)) =
+      colimit.desc _ (geometricEvalCocone B S hS Y.1 (geometricPointMap f.hom x)) := by
     refine colimit.hom_ext fun N => ?_
     refine Eq.trans ?_ (colimit.ι_desc
-      (geometricEvalCocone B S hS Y.obj (geometricPointMap f.hom x)) N).symm
-    refine CommRingCat.hom_ext (RingHom.ext fun z => ULift.ext ?_)
-    change geometricEval B S hS X.obj x
-        (φ (etaleLocalRingGerm B S hS Y.obj (geometricPointMap f.hom x) (op N.unop) z.down)) =
-      geometricEvalApp B S hS Y.obj N.unop z.down
+      (geometricEvalCocone B S hS Y.1 (geometricPointMap f.hom x)) N).symm
+    refine CommRingCat.hom_ext (RingHom.ext fun z => ULift.ext _ _ ?_)
+    show geometricEval B S hS X.1 x
+        (φ (etaleLocalRingGerm B S hS Y.1 (geometricPointMap f.hom x) (op N.unop) z.down)) =
+      geometricEvalApp B S hS Y.1 N.unop z.down
     exact (key N.unop z.down).trans
-      (geometricEval_etaleLocalRingGerm B S hS Y.obj (geometricPointMap f.hom x) N.unop z.down)
+      (geometricEval_etaleLocalRingGerm B S hS Y.1 (geometricPointMap f.hom x) N.unop z.down)
   refine RingHom.ext fun t => ?_
   exact congrArg ULift.down (DFunLike.congr_fun (congrArg CommRingCat.Hom.hom hmor) t)
 

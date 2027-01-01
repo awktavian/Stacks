@@ -43,13 +43,6 @@ This module does so.
 * [Stacks Project, Tag 07JN](https://stacks.math.columbia.edu/tag/07JN)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-
 @[expose] public section
 
 open CategoryTheory Opposite AlgebraicGeometry Simplicial
@@ -69,7 +62,8 @@ variable {D : Type u} [CommRing D] {B : Type v} [CommRing B] (f : D →+* B)
 /-- On a twisted tensor product, a scalar `d` of `D` and its image `f d` act in the same way. -/
 theorem ringHom_smul_twistedTensor (d : D) (z : TwistedScalars f ⊗[D] M) :
     f d • z = d • z := by
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => rw [smul_zero, smul_zero]
   | tmul b m => rw [TensorProduct.smul_tmul', TensorProduct.smul_tmul']; rfl
   | add x y hx hy => rw [smul_add, smul_add, hx, hy]
 

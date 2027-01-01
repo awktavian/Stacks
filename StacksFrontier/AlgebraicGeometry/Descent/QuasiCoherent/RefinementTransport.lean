@@ -77,9 +77,7 @@ In `canonicalDescentFunctorCompPullFunctorIsoOver` the two spellings
 `AlgebraicGeometry.Scheme.Modules.pullback g` and
 `(AlgebraicGeometry.modulePullbackPseudofunctor.map g.op.toLoc).toFunctor` of the inverse image
 are identified by `rfl`; at a concrete `g` the kernel does not finish that conversion, so `g` is
-kept a variable there.  The identification is made in `ι_comp_map_comp_toDescentData`, one
-functor at a time: the kernel does not finish the same conversion between the composites
-through `AlgebraicGeometry.modulePullbackPseudofunctor.toDescentData`.
+kept a variable there.
 
 ## References
 
@@ -210,27 +208,6 @@ section BaseChange
 variable {U V : Scheme.{u}} {𝒲 : PreZeroHypercover.{w} V} {𝒳 : PreZeroHypercover.{w'} U}
   {g : U ⟶ V}
 
-/-- Forgetting quasi-coherence, the canonical descent datum of the pullback along `g` is the
-canonical descent datum, relative to `𝒳`, of the pullback of the underlying module.
-
-It is stated with the two functors split at `ι`, so that each identification the kernel checks
-is the comparison of one functor (`AlgebraicGeometry.modulePullbackPseudofunctor.map` against
-`AlgebraicGeometry.Scheme.Modules.pullback`, or `canonicalDescentFunctor_comp_ι`). -/
-lemma ι_comp_map_comp_toDescentData :
-    (SheafOfModules.isQuasicoherent V.ringCatSheaf).ι ⋙
-        ((modulePullbackPseudofunctor.map g.op.toLoc).toFunctor ⋙
-          modulePullbackPseudofunctor.toDescentData 𝒳.f) =
-      (Stacks.Modules.pullbackQcoh g ⋙ canonicalDescentFunctor 𝒳.f) ⋙ ObjectProperty.ι _ :=
-  calc _ = ((SheafOfModules.isQuasicoherent V.ringCatSheaf).ι ⋙
-          (modulePullbackPseudofunctor.map g.op.toLoc).toFunctor) ⋙
-            modulePullbackPseudofunctor.toDescentData 𝒳.f := (Functor.assoc _ _ _).symm
-    _ = (Stacks.Modules.pullbackQcoh g ⋙ ObjectProperty.ι _) ⋙
-          modulePullbackPseudofunctor.toDescentData 𝒳.f := rfl
-    _ = Stacks.Modules.pullbackQcoh g ⋙ (canonicalDescentFunctor 𝒳.f ⋙ ObjectProperty.ι _) :=
-      (Functor.assoc _ _ _).trans (congrArg (Stacks.Modules.pullbackQcoh g ⋙ ·)
-        (canonicalDescentFunctor_comp_ι 𝒳.f).symm)
-    _ = _ := (Functor.assoc _ _ _).symm
-
 /-- **The canonical descent datum of a module restricts to the canonical descent datum of its
 pullback.**  For a morphism of families `Φ : 𝒳 ⟶ 𝒲` over an *arbitrary* morphism `g : U ⟶ V` of
 the targets, restricting the canonical descent datum of a quasi-coherent module on `V` relative
@@ -244,7 +221,7 @@ noncomputable def canonicalDescentFunctorCompPullFunctorIsoOver (Φ : 𝒳.HomOv
       Functor.isoWhiskerLeft (SheafOfModules.isQuasicoherent V.ringCatSheaf).ι
         (Pseudofunctor.DescentData.toDescentDataCompPullFunctorIso
           modulePullbackPseudofunctor Φ.w₀) ≪≫
-      eqToIso ι_comp_map_comp_toDescentData)
+      eqToIso rfl)
 
 /-- **Effectivity passes to a morphism of families over an arbitrary base morphism.**  The
 restriction of an effective quasi-coherent descent datum along `Φ : 𝒳 ⟶ 𝒲` over `g : U ⟶ V` is
@@ -321,7 +298,7 @@ noncomputable abbrev sigmaFamily : PreZeroHypercover.{0} T :=
 /-- A family of morphisms with fixed target refines the one-element family given by the
 coproduct of its members, by the inclusions of the summands. -/
 noncomputable def toSigmaFamily : 𝒱.HomOver (sigmaFamily 𝒱) (𝟙 T) :=
-  toSingletonFamily 𝒱 (Sigma.desc 𝒱.f) (fun i ↦ Sigma.ι 𝒱.X i) fun i ↦ Sigma.ι_comp_desc 𝒱.f i
+  toSingletonFamily 𝒱 (Sigma.desc 𝒱.f) (fun i ↦ Sigma.ι 𝒱.X i) fun i ↦ Sigma.ι_desc 𝒱.f i
 
 /-- **A standard fpqc covering collapses to a one-element fpqc covering.**  For a finite jointly
 surjective family of flat morphisms from affine schemes to an affine scheme, Stacks 022F, the

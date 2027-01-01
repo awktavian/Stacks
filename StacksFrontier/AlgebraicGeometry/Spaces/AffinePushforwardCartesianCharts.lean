@@ -60,18 +60,18 @@ morphism is a pushout.** This holds for a morphism `k : V ⟶ U` of affine étal
 `Y` and an affine representable `f : X ⟶ Y`. -/
 theorem isPushout_appTop_smallBaseChange_map (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) (haff : IsAffineHom B S hS f.hom)
-    {V U : SmallEtale B S hS Y.obj} (k : V ⟶ U)
+    {V U : SmallEtale B S hS Y.1} (k : V ⟶ U)
     (hU : IsAffine (chartScheme U)) (hV : IsAffine (chartScheme V)) :
-    IsPushout ((BigFppfOver.toScheme B S hS).map (hf.snd U.obj.hom)).appTop
-      ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS Y.obj).map k)).appTop
+    IsPushout ((BigFppfOver.toScheme B S hS).map (hf.snd U.1.hom)).appTop
+      ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS Y.1).map k)).appTop
       ((BigFppfOver.toScheme B S hS).map
-        ((SmallEtale.toOver B S hS X.obj).map ((smallBaseChange B S hS f hf).map k))).appTop
-      ((BigFppfOver.toScheme B S hS).map (hf.snd V.obj.hom)).appTop := by
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left) := hU
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left) := hV
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj (hf.pullback U.obj.hom)) :=
+        ((SmallEtale.toOver B S hS X.1).map ((smallBaseChange B S hS f hf).map k))).appTop
+      ((BigFppfOver.toScheme B S hS).map (hf.snd V.1.hom)).appTop := by
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left) := hU
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left) := hV
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj (hf.pullback U.1.hom)) :=
     isAffine_smallBaseChange_obj B S hS f hf haff U hU
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj (hf.pullback V.obj.hom)) :=
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj (hf.pullback V.1.hom)) :=
     isAffine_smallBaseChange_obj B S hS f hf haff V hV
   exact isPushout_appTop_of_isPullback (isPullback_smallBaseChange_map B S hS f hf k)
 
@@ -89,7 +89,8 @@ theorem sectionsBaseChange_eq_restrictionBaseChange
   let := chartAlgebra (hF := hF) k
   let := chartSectionsModule M k
   intro z
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => exact (map_zero _).trans (map_zero _).symm
   | add x y hx hy =>
     exact ((map_add _ x y).trans (congrArg₂ (· + ·) hx hy)).trans (map_add _ x y).symm
   | tmul b x =>
@@ -113,7 +114,7 @@ theorem bijective_sectionsBaseChange_iff_restrictionBaseChange
 /-- **The direct image of Stacks 03LU along an affine morphism of a module cartesian on affine
 charts is cartesian on affine charts.** -/
 theorem isCartesianOnAffineCharts_modulePushforward (f : X ⟶ Y)
-    (haff : IsAffineHom B S hS f.hom) (G : Modules.{u, u} B S hS X.obj X.property)
+    (haff : IsAffineHom B S hS f.hom) (G : Modules.{u, u} B S hS X.1 X.2)
     (hG : IsCartesianOnAffineCharts G) :
     IsCartesianOnAffineCharts ((modulePushforward B S hS f).obj G) :=
   have hf := relativelyRepresentable_of_isAffineHom B S hS f haff
@@ -129,7 +130,7 @@ theorem isCartesianOnAffineCharts_pushforwardStructureModule (f : X ⟶ Y)
     (haff : IsAffineHom B S hS f.hom) :
     IsCartesianOnAffineCharts (pushforwardStructureModule B S hS f) :=
   isCartesianOnAffineCharts_modulePushforward B S hS f haff _
-    (isCartesianOnAffineCharts_unit (hF := X.property))
+    (isCartesianOnAffineCharts_unit (hF := X.2))
 
 /-- **The direct image of the structure sheaf along an affine morphism of algebraic spaces is
 quasi-coherent.** -/

@@ -57,7 +57,7 @@ theorem ofArrows_mem_of_jointlyEpi {Q : C} {K : Type w} {P : K → C} (a : ∀ k
     { obj := fun T => {t | R.arrows t}
       map := fun {T T'} g t ht => R.downward_closed ht g.unop }
   have hQ : Presieve.IsSheaf J (CategoryTheory.yoneda.obj Q) :=
-    (isSheaf_iff_isSheaf_of_type _ _).1 (J.yoneda.obj Q).property
+    (isSheaf_iff_isSheaf_of_type _ _).1 (J.yoneda.obj Q).cond
   let M : Sheaf J (Type v) :=
     ⟨(Sub.sheafify J).toFunctor, (isSheaf_iff_isSheaf_of_type _ _).2
       (Sub.sheafify_isSheaf hQ)⟩
@@ -66,7 +66,7 @@ theorem ofArrows_mem_of_jointlyEpi {Q : C} {K : Type w} {P : K → C} (a : ∀ k
     have hle : Subfunctor.range (CategoryTheory.yoneda.map (a k)) ≤ Sub.sheafify J := by
       rintro T _ ⟨t, rfl⟩
       exact Sub.le_sheafify J _ (R.downward_closed (Sieve.ofArrows_mk P a k) t)
-    refine ⟨ObjectProperty.homMk (Subfunctor.lift _ hle), ?_⟩
+    refine ⟨⟨Subfunctor.lift _ hle⟩, ?_⟩
     ext1
     exact Subfunctor.lift_ι (CategoryTheory.yoneda.map (a k)) hle
   have hepi : Epi m := ⟨fun {H} α β hαβ => h H α β fun k => by
@@ -77,7 +77,7 @@ theorem ofArrows_mem_of_jointlyEpi {Q : C} {K : Type w} {P : K → C} (a : ∀ k
   refine J.transitive hsieve R fun T t ht => ?_
   obtain ⟨y, hy⟩ := ht
   obtain rfl : m.hom.app (op T) y = t := by simpa using hy
-  exact y.property
+  exact y.2
 
 end CategoryTheory.GrothendieckTopology
 
@@ -113,15 +113,15 @@ theorem exists_isCovering_le_of_mem_topology {U : SpacesEtale B S hS X} {R : Sie
         ?_⟩
       rw [Presieve.ofArrows_le_iff]
       rintro ⟨i, j⟩
-      change Q ((G i).f j ≫ E.f i)
+      show Q ((G i).f j ≫ E.f i)
       exact hGle i _ _ ⟨j⟩
 
 /-- **Through every point of the target of a covering sieve of the spaces-étale site passes a
 member of the sieve.** -/
 theorem exists_points_of_mem_topology {U : SpacesEtale B S hS X} {R : Sieve U}
-    (hR : R ∈ topology B S hS X U) (x : points B S hS ((toSpaces B S hS X).obj U).obj) :
+    (hR : R ∈ topology B S hS X U) (x : points B S hS ((toSpaces B S hS X).obj U).1) :
     ∃ (V : SpacesEtale B S hS X) (h : V ⟶ U), R h ∧
-      ∃ y : points B S hS ((toSpaces B S hS X).obj V).obj,
+      ∃ y : points B S hS ((toSpaces B S hS X).obj V).1,
         pointsMap B S hS _ ((toSpaces B S hS X).map h).hom y = x := by
   obtain ⟨E, hE, hle⟩ := exists_isCovering_le_of_mem_topology B S hS hR
   obtain ⟨i, y, hy⟩ := hE x
@@ -136,8 +136,8 @@ theorem exists_points_of_jointlyEpi {Q : SpacesEtale B S hS X} {K : Type w}
       (α β : (topology B S hS X).yoneda.obj Q ⟶ H),
       (∀ k, (topology B S hS X).yoneda.map (a k) ≫ α =
         (topology B S hS X).yoneda.map (a k) ≫ β) → α = β)
-    (x : points B S hS ((toSpaces B S hS X).obj Q).obj) :
-    ∃ (k : K) (y : points B S hS ((toSpaces B S hS X).obj (P k)).obj),
+    (x : points B S hS ((toSpaces B S hS X).obj Q).1) :
+    ∃ (k : K) (y : points B S hS ((toSpaces B S hS X).obj (P k)).1),
       pointsMap B S hS _ ((toSpaces B S hS X).map (a k)).hom y = x := by
   obtain ⟨V, g, ⟨W, b, c, ⟨k⟩, rfl⟩, y, hy⟩ := exists_points_of_mem_topology B S hS
     ((topology B S hS X).ofArrows_mem_of_jointlyEpi a h) x

@@ -6,7 +6,6 @@ public import StacksFrontier.AlgebraicGeometry.RelativeProj.Twist.Iso
 public import StacksFrontier.AlgebraicGeometry.Blowup.ProjBaseChangeGlobal
 public import StacksFrontier.AlgebraicGeometry.Blowup.ProjRegrading
 public import StacksFrontier.AlgebraicGeometry.ProjectiveBundleSplitting.TautologicalMap
-import StacksFrontier.AlgebraicGeometry.Modules.IsoTransApp
 
 /-!
 # The projective bundle over an affine open, with its twist
@@ -96,11 +95,11 @@ theorem tensorCollapse_tmul (r : R) (b : B) :
     tensorCollapse h (algebraMap R R' r ⊗ₜ b) = r • b := by
   have hr : (AlgEquiv.ofBijective (Algebra.ofId R R') h).symm (algebraMap R R' r) = r :=
     (AlgEquiv.ofBijective (Algebra.ofId R R') h).symm_apply_apply r
-  change Algebra.TensorProduct.lid R B (Algebra.TensorProduct.congr
+  show Algebra.TensorProduct.lid R B (Algebra.TensorProduct.congr
     (AlgEquiv.ofBijective (Algebra.ofId R R') h).symm AlgEquiv.refl
       (algebraMap R R' r ⊗ₜ b)) = r • b
   rw [Algebra.TensorProduct.congr_apply, Algebra.TensorProduct.map_tmul]
-  change Algebra.TensorProduct.lid R B
+  show Algebra.TensorProduct.lid R B
     ((AlgEquiv.ofBijective (Algebra.ofId R R') h).symm (algebraMap R R' r) ⊗ₜ b) = r • b
   rw [hr]
   exact Algebra.TensorProduct.lid_tmul r b
@@ -192,7 +191,7 @@ theorem restrictSectionRingEquiv_apply (x : (schemeSheafGradedAlgebra G hqcG).se
           (Stacks.SymSectionsBaseChangeDischarge.sectionsBaseChangeEquiv V.ι E G
             (restrictPullbackIso E G eG) hV (isAffineOpen_top_of_isAffineOpen hV)
             V.ι_preimage_self.ge) x) := by
-  simp only [restrictSectionRingEquiv, RingEquiv.trans_apply, AlgEquiv.coe_toRingEquiv]
+  simp only [restrictSectionRingEquiv, RingEquiv.trans_apply, AlgEquiv.coe_ringEquiv]
 
 omit [E.IsQuasicoherent] in
 /-- The inverse of `Stacks.SymGraded.AffinePieces.symSectionAlgEquiv` is that of
@@ -406,43 +405,15 @@ theorem restrictBundleMap_toBase :
   rw [Iso.inv_comp_eq, ← reassoc_of% h1]
 
 /-- **The degree-one twist on the chart of `𝐏(ℰ)` over `V` is the twisting sheaf**, through the
-chart identification of the canonical twist datum.
-
-The chart identification is taken in degree `((1 : ℕ) : ℤ)`, the degree
-`Stacks.ProjectiveBundleSplitting.tautologicalTwist` is written in, so that the two factors meet
-at one spelling of the degree-one piece. Taken in degree `(1 : ℤ)`, the two factors meet at
-`(restrictFunctor _).obj (tautologicalTwist E hqc)` against `restrict (piece 1) _`, and reading
-the composite on a section makes the kernel evaluate the glued twist to compare them. -/
+chart identification of the canonical twist datum. -/
 def chartTwistIso :
     (Scheme.Modules.pullback ((relativeProj (schemeSheafGradedAlgebra E hqc)).chart V hV)).obj
         (Stacks.ProjectiveBundleSplitting.tautologicalTwist E hqc) ≅
       AlgebraicGeometry.ProjectiveSpectrum.Proj.twistingSheaf
         ((schemeSheafGradedAlgebra E hqc).grading V) 1 :=
   ((Scheme.Modules.restrictFunctorIsoPullback
-      ((relativeProj (schemeSheafGradedAlgebra E hqc)).chart V hV)).app
-        (Stacks.ProjectiveBundleSplitting.tautologicalTwist E hqc)).symm ≪≫
-    (projectiveBundleTwistData E hqc).chartData.chartIso V hV ((1 : ℕ) : ℤ)
-
-omit [E.IsQuasicoherent] in
-/-- **`chartTwistIso` read on a section**: the inverse of the comparison of the restriction with
-the pullback, then the chart identification in degree `((1 : ℕ) : ℤ)`. -/
-theorem chartTwistIso_hom_val_app
-    (U : (AlgebraicGeometry.Proj ((schemeSheafGradedAlgebra E hqc).grading V)).Opensᵒᵖ)
-    (x : ((Scheme.Modules.pullback ((relativeProj (schemeSheafGradedAlgebra E hqc)).chart V hV)).obj
-      (Stacks.ProjectiveBundleSplitting.tautologicalTwist E hqc)).val.obj U) :
-    (chartTwistIso E hqc hV).hom.val.app U x =
-      ((projectiveBundleTwistData E hqc).chartData.chartIso V hV ((1 : ℕ) : ℤ)).hom.val.app U
-        (((Scheme.Modules.restrictFunctorIsoPullback
-            ((relativeProj (schemeSheafGradedAlgebra E hqc)).chart V hV)).app
-          (Stacks.ProjectiveBundleSplitting.tautologicalTwist E hqc)).symm.hom.val.app U x) :=
-  -- The three isomorphisms are named, so that the implicit arguments are read off this
-  -- statement rather than off the value of `chartTwistIso`.
-  Scheme.Modules.hom_val_app_apply_eq_of_eq_trans (e := chartTwistIso E hqc hV)
-    (α := ((Scheme.Modules.restrictFunctorIsoPullback
-      ((relativeProj (schemeSheafGradedAlgebra E hqc)).chart V hV)).app
-        (Stacks.ProjectiveBundleSplitting.tautologicalTwist E hqc)).symm)
-    (β := (projectiveBundleTwistData E hqc).chartData.chartIso V hV ((1 : ℕ) : ℤ))
-    (chartTwistIso.eq_1 E hqc hV) U x
+      ((relativeProj (schemeSheafGradedAlgebra E hqc)).chart V hV)).app _).symm ≪≫
+    (projectiveBundleTwistData E hqc).chartData.chartIso V hV 1
 
 /-- **The twist of `𝐏(ℰ)` pulled back along `restrictBundleMap` is the twist of `𝐏(𝒢)`.** -/
 def restrictBundleTwistIso :
@@ -474,7 +445,7 @@ theorem opensRange_restrictBundleMap :
     (restrictBundleMap E hqc hV G hqcG eG).opensRange =
       (relativeProj (schemeSheafGradedAlgebra E hqc)).toBase ⁻¹ᵁ V := by
   have := isAffine_of_isAffineOpen hV
-  change ((Stacks.FiniteMorphismProjective.projTopIso (schemeSheafGradedAlgebra G hqcG)
+  show ((Stacks.FiniteMorphismProjective.projTopIso (schemeSheafGradedAlgebra G hqcG)
       (relativeProj (schemeSheafGradedAlgebra G hqcG))).inv ≫
     inv (restrictProjMap E hqc hV G hqcG eG) ≫
     (relativeProj (schemeSheafGradedAlgebra E hqc)).chart V hV).opensRange = _

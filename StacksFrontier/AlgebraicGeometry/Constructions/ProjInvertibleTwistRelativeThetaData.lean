@@ -41,7 +41,8 @@ universe u
 
 namespace Stacks.AlgebraicGeometry.RelativeInvertibleTwist
 
-attribute [local implicit_reducible] AlgebraicGeometry.Proj
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {S : Scheme.{u}} (L : S.Modules)
   [Stacks.SheafOfModules.IsInvertible S.sheaf.obj S.ringCatSheaf.property L]
@@ -62,7 +63,7 @@ def IsDegCompat (V : trivializingOpens L)
             (degreeSection (𝒜.grading (V : S.Opens)) k a))) =
       ((degreeSection ((twist 𝒜 L).grading (V : S.Opens)) k
         ⟨psiSectionAt L 𝒜 V (basisSection L V) a,
-          (psiSectionAt L 𝒜 V (basisSection L V)).map_mem a.property⟩ : twistGlobalSections _ k) :
+          (psiSectionAt L 𝒜 V (basisSection L V)).map_mem a.2⟩ : twistGlobalSections _ k) :
           (twistingSheaf ((twist 𝒜 L).grading (V : S.Opens)) k).val.obj (op ⊤))
 
 /-- **The absolute comparison of the twists over a member `V` of the trivializing basis**: an
@@ -139,16 +140,16 @@ homogeneous sections**, before the absolute comparison: the image of `a ⊗ x^k`
 homogeneous section of `a`. -/
 theorem chartPre_psi (V : trivializingOpens L) (k : ℕ) (a : 𝒜.sectionPieces V k) :
     (chartPre L 𝒜 V k).hom.val.app
-        (op ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.property.1 ⁻¹ᵁ
+        (op ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.2.1 ⁻¹ᵁ
           ((relativeProj (twist 𝒜 L)).toBase ⁻¹ᵁ (V : S.Opens))))
         (((transportedTarget L 𝒜).piece (k : ℤ)).val.map
-          (homOfLE (((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.property.1).image_preimage_le
+          (homOfLE (((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.2.1).image_preimage_le
             ((relativeProj (twist 𝒜 L)).toBase ⁻¹ᵁ (V : S.Opens)))).op
           ((transportedPsi L 𝒜 k).val.app (op (V : S.Opens))
             (psiPieceAt L 𝒜 V (basisSection L V) k a))) =
       (twistingSheaf (𝒜.grading (V : S.Opens)) (k : ℤ)).val.map
         (homOfLE (le_top : basisComparison L 𝒜 V ''ᵁ
-          ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.property.1 ⁻¹ᵁ
+          ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.2.1 ⁻¹ᵁ
             ((relativeProj (twist 𝒜 L)).toBase ⁻¹ᵁ (V : S.Opens))) ≤ ⊤)).op
         (degreeSection (𝒜.grading (V : S.Opens)) k
           ⟨DirectSum.of (𝒜.sectionPieces V) k a, 𝒜.of_mem_grading V a⟩) := by
@@ -156,7 +157,7 @@ theorem chartPre_psi (V : trivializingOpens L) (k : ℕ) (a : 𝒜.sectionPieces
   have h0 : (relativeTwistIso L 𝒜).hom ''ᵁ ((relativeProj (twist 𝒜 L)).toBase ⁻¹ᵁ (V : S.Opens)) ≤
       (relativeProj 𝒜).toBase ⁻¹ᵁ (V : S.Opens) := by
     rintro _ ⟨y, hy, rfl⟩
-    change ((relativeTwistIso L 𝒜).hom ≫ (relativeProj 𝒜).toBase) y ∈ (V : S.Opens)
+    show ((relativeTwistIso L 𝒜).hom ≫ (relativeProj 𝒜).toBase) y ∈ (V : S.Opens)
     rw [relativeTwistIso_hom_comp_toBase]
     exact hy
   refine (chartPre_hom_app L 𝒜 V k _ _).trans ?_
@@ -176,24 +177,23 @@ theorem chartPre_psi (V : trivializingOpens L) (k : ℕ) (a : 𝒜.sectionPieces
     refine congrArg (gammaTmul _ _ _ _) ?_
     exact congrArg (Stacks.RingedSpace.pullbackUnit (relativeProj 𝒜).toBase.toLRSHom.toShHom
       (tpMod L (k : ℤ)) (op (V : S.Opens))) (intPow_natCast L hx k).symm
-  have hR : (relativeProj 𝒜).chart (V : S.Opens) V.property.1 ''ᵁ (basisComparison L 𝒜 V ''ᵁ
-      ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.property.1 ⁻¹ᵁ
+  have hR : (relativeProj 𝒜).chart (V : S.Opens) V.2.1 ''ᵁ (basisComparison L 𝒜 V ''ᵁ
+      ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.2.1 ⁻¹ᵁ
         ((relativeProj (twist 𝒜 L)).toBase ⁻¹ᵁ (V : S.Opens)))) ≤
       (relativeProj 𝒜).toBase ⁻¹ᵁ (V : S.Opens) :=
     PullbackTrivialization.image_le_preimage (relativeProj 𝒜).toBase
-      ((relativeProj 𝒜).chart (V : S.Opens) V.property.1) (chart_comp_toBase_preimage 𝒜
-          V.property.1) _
+      ((relativeProj 𝒜).chart (V : S.Opens) V.2.1) (chart_comp_toBase_preimage 𝒜 V.2.1) _
   have hC : ((targetAlgebra L 𝒜).piece (k : ℤ)).val.map
       (homOfLE (image_chart_relativeTwistIso L 𝒜 V
-        ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.property.1 ⁻¹ᵁ
+        ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.2.1 ⁻¹ᵁ
           ((relativeProj (twist 𝒜 L)).toBase ⁻¹ᵁ (V : S.Opens)))).ge).op
       (((transportedTarget L 𝒜).piece (k : ℤ)).val.map
-        (homOfLE (((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.property.1).image_preimage_le
+        (homOfLE (((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.2.1).image_preimage_le
           ((relativeProj (twist 𝒜 L)).toBase ⁻¹ᵁ (V : S.Opens)))).op
         ((transportedPsi L 𝒜 k).val.app (op (V : S.Opens))
           (psiPieceAt L 𝒜 V (basisSection L V) k a))) =
       (chartTau L 𝒜 V k).inv.val.app (op (basisComparison L 𝒜 V ''ᵁ
-        ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.property.1 ⁻¹ᵁ
+        ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.2.1 ⁻¹ᵁ
           ((relativeProj (twist 𝒜 L)).toBase ⁻¹ᵁ (V : S.Opens)))))
         ((Tag07ZGTwist.relativeTwist 𝒜 k).val.map (homOfLE hR).op
           (((GluedTwistAlgebra.twistDataOfGradedAlgebra 𝒜).ψ k).val.app (op (V : S.Opens)) a)) := by
@@ -201,32 +201,33 @@ theorem chartPre_psi (V : trivializingOpens L) (k : ℕ) (a : 𝒜.sectionPieces
     refine (congrArg (fun z => ((targetAlgebra L 𝒜).piece (k : ℤ)).val.map _
       (((transportedTarget L 𝒜).piece (k : ℤ)).val.map _ z)) hmul).trans ?_
     have hO3 : (relativeTwistIso L 𝒜).hom ''ᵁ ((relativeProj (twist 𝒜 L)).chart (V : S.Opens)
-        V.property.1 ''ᵁ ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.property.1 ⁻¹ᵁ
+        V.2.1 ''ᵁ ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.2.1 ⁻¹ᵁ
           ((relativeProj (twist 𝒜 L)).toBase ⁻¹ᵁ (V : S.Opens)))) ≤
         (relativeProj 𝒜).toBase ⁻¹ᵁ (V : S.Opens) :=
       ((relativeTwistIso L 𝒜).hom.image_mono
-        (((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.property.1).image_preimage_le
-            _)).trans h0
+        (((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.2.1).image_preimage_le _)).trans h0
     refine (congrArg (((targetAlgebra L 𝒜).piece (k : ℤ)).val.map _)
       (PresheafOfModules.map_map_eq_map ((targetAlgebra L 𝒜).piece (k : ℤ)).val
         (homOfLE h0).op _ (homOfLE hO3).op _)).trans ?_
     refine (PresheafOfModules.map_map_eq_map ((targetAlgebra L 𝒜).piece (k : ℤ)).val
       (homOfLE hO3).op _ (homOfLE hR).op _).trans ?_
-    exact RelativeTwistSections.gammaTmul_res _ _ hR _ _
+    exact Stacks.AlgebraicGeometry.GradedAlgebraTwist.tensorSectionsAt_naturality
+      (relativeProj 𝒜).scheme.sheaf.obj (relativeProj 𝒜).scheme.ringCatSheaf.property
+      (Tag07ZGTwist.relativeTwist 𝒜 k)
+      ((Scheme.Modules.pullback (relativeProj 𝒜).toBase).obj (tpMod L (k : ℤ))) _ _ _
   have hY := TwistRigidity.iso_hom_app_inv_app (chartTau L 𝒜 V k)
-    (op (basisComparison L 𝒜 V ''ᵁ ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.property.1 ⁻¹ᵁ
+    (op (basisComparison L 𝒜 V ''ᵁ ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.2.1 ⁻¹ᵁ
       ((relativeProj (twist 𝒜 L)).toBase ⁻¹ᵁ (V : S.Opens)))))
     ((Tag07ZGTwist.relativeTwist 𝒜 k).val.map (homOfLE hR).op
       (((GluedTwistAlgebra.twistDataOfGradedAlgebra 𝒜).ψ k).val.app (op (V : S.Opens)) a))
   have hZ := congrArg ((chartTau L 𝒜 V k).hom.val.app
-    (op (basisComparison L 𝒜 V ''ᵁ ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.property.1 ⁻¹ᵁ
+    (op (basisComparison L 𝒜 V ''ᵁ ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.2.1 ⁻¹ᵁ
       ((relativeProj (twist 𝒜 L)).toBase ⁻¹ᵁ (V : S.Opens)))))) hC
   exact (congrArg (((GluedTwistAlgebra.twistDataOfGradedAlgebra 𝒜).chartData.chartIso
-      (V : S.Opens) V.property.1 k).hom.val.app
-      (op (basisComparison L 𝒜 V ''ᵁ
-          ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.property.1 ⁻¹ᵁ
+      (V : S.Opens) V.2.1 k).hom.val.app
+      (op (basisComparison L 𝒜 V ''ᵁ ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.2.1 ⁻¹ᵁ
         ((relativeProj (twist 𝒜 L)).toBase ⁻¹ᵁ (V : S.Opens)))))) (hZ.trans hY)).trans
-    (chartIso_hom_psi 𝒜 V.property.1 k a _ hR)
+    (chartIso_hom_psi 𝒜 V.2.1 k a _ hR)
 
 /-! ### The transported target as twist data over the trivializing basis -/
 
@@ -237,7 +238,7 @@ variable (abs : ∀ V : trivializingOpens L, AbsTwistCompare L 𝒜 V)
 /-- **The chart identification of the transported target** over a member of the basis. -/
 def targetChartIso (V : trivializingOpens L) (n : ℤ) :
     Scheme.Modules.restrict ((transportedTarget L 𝒜).piece n)
-        ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.property.1) ≅
+        ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.2.1) ≅
       twistingSheaf ((twist 𝒜 L).grading (V : S.Opens)) n :=
   chartPre L 𝒜 V n ≪≫ (abs V).iso n
 
@@ -246,7 +247,7 @@ absolute comparison, on sections over every open. -/
 theorem targetChartIso_hom_app (V : trivializingOpens L) (n : ℤ)
     (W : (AlgebraicGeometry.Proj ((twist 𝒜 L).grading (V : S.Opens))).Opens)
     (x : (Scheme.Modules.restrict ((transportedTarget L 𝒜).piece n)
-        ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.property.1)).val.obj (op W)) :
+        ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.2.1)).val.obj (op W)) :
     (targetChartIso L 𝒜 abs V n).hom.val.app (op W) x =
       ((abs V).iso n).hom.val.app (op W) ((chartPre L 𝒜 V n).hom.val.app (op W) x) :=
   Tag07ZGTwist.comp_val_app_apply _ _ W x
@@ -256,12 +257,12 @@ of the transported target to the product of the twists of `Proj ℬ(V)`. -/
 theorem targetChartIso_hom_mul (V : trivializingOpens L) (i j : ℤ)
     (W : (AlgebraicGeometry.Proj ((twist 𝒜 L).grading (V : S.Opens))).Opens)
     (x : ((transportedTarget L 𝒜).piece i).val.obj
-      (op ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.property.1 ''ᵁ W)))
+      (op ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.2.1 ''ᵁ W)))
     (y : ((transportedTarget L 𝒜).piece j).val.obj
-      (op ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.property.1 ''ᵁ W))) :
+      (op ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.2.1 ''ᵁ W))) :
     (targetChartIso L 𝒜 abs V (i + j)).hom.val.app (op W)
         (((transportedTarget L 𝒜).mul i j).app
-          (op ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.property.1 ''ᵁ W)) x y) =
+          (op ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.2.1 ''ᵁ W)) x y) =
       absoluteTwistProduct ((twist 𝒜 L).grading (V : S.Opens)) i j W
         ((targetChartIso L 𝒜 abs V i).hom.val.app (op W) x)
         ((targetChartIso L 𝒜 abs V j).hom.val.app (op W) y) := by
@@ -282,7 +283,7 @@ theorem abs_deg_res (V : trivializingOpens L) (k : ℕ) (a : 𝒜.grading (V : S
         (homOfLE (le_top : W ≤ ⊤)).op
         (degreeSection ((twist 𝒜 L).grading (V : S.Opens)) k
           ⟨psiSectionAt L 𝒜 V (basisSection L V) a,
-            (psiSectionAt L 𝒜 V (basisSection L V)).map_mem a.property⟩) := by
+            (psiSectionAt L 𝒜 V (basisSection L V)).map_mem a.2⟩) := by
   exact restrict_hom_app_map_eq (basisComparison L 𝒜 V) _ ((abs V).iso (k : ℤ)).hom
     (le_top : W ≤ ⊤) le_top le_top (degreeSection (𝒜.grading (V : S.Opens)) k a)
     ((abs V).deg k a)
@@ -292,34 +293,34 @@ homogeneous sections**, at the image `a ⊗ x^k` of a homogeneous element `a` of
 theorem targetChartIso_hom_psi_psiPiece (V : trivializingOpens L) (k : ℕ)
     (a : 𝒜.sectionPieces V k) :
     (targetChartIso L 𝒜 abs V (k : ℤ)).hom.val.app
-        (op ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.property.1 ⁻¹ᵁ
+        (op ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.2.1 ⁻¹ᵁ
           ((relativeProj (twist 𝒜 L)).toBase ⁻¹ᵁ (V : S.Opens))))
         (((transportedTarget L 𝒜).piece (k : ℤ)).val.map
-          (homOfLE (((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.property.1).image_preimage_le
+          (homOfLE (((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.2.1).image_preimage_le
             ((relativeProj (twist 𝒜 L)).toBase ⁻¹ᵁ (V : S.Opens)))).op
           ((transportedPsi L 𝒜 k).val.app (op (V : S.Opens))
             (psiPieceAt L 𝒜 V (basisSection L V) k a))) =
       (twistingSheaf ((twist 𝒜 L).grading (V : S.Opens)) (k : ℤ)).val.map
-        (homOfLE (le_top : (relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.property.1 ⁻¹ᵁ
+        (homOfLE (le_top : (relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.2.1 ⁻¹ᵁ
           ((relativeProj (twist 𝒜 L)).toBase ⁻¹ᵁ (V : S.Opens)) ≤ ⊤)).op
         (degreeSection ((twist 𝒜 L).grading (V : S.Opens)) k
           ⟨DirectSum.of ((twist 𝒜 L).sectionPieces V) k
             (psiPieceAt L 𝒜 V (basisSection L V) k a),
             (twist 𝒜 L).of_mem_grading V (psiPieceAt L 𝒜 V (basisSection L V) k a)⟩) := by
   have e1 := targetChartIso_hom_app L 𝒜 abs V k
-    ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.property.1 ⁻¹ᵁ
+    ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.2.1 ⁻¹ᵁ
       ((relativeProj (twist 𝒜 L)).toBase ⁻¹ᵁ (V : S.Opens)))
     (((transportedTarget L 𝒜).piece (k : ℤ)).val.map
-      (homOfLE (((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.property.1).image_preimage_le
+      (homOfLE (((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.2.1).image_preimage_le
         ((relativeProj (twist 𝒜 L)).toBase ⁻¹ᵁ (V : S.Opens)))).op
       ((transportedPsi L 𝒜 k).val.app (op (V : S.Opens))
         (psiPieceAt L 𝒜 V (basisSection L V) k a)))
   have e2 := congrArg (((abs V).iso (k : ℤ)).hom.val.app
-    (op ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.property.1 ⁻¹ᵁ
+    (op ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.2.1 ⁻¹ᵁ
       ((relativeProj (twist 𝒜 L)).toBase ⁻¹ᵁ (V : S.Opens))))) (chartPre_psi L 𝒜 V k a)
   have e3 := abs_deg_res L 𝒜 abs V k
     ⟨DirectSum.of (𝒜.sectionPieces V) k a, 𝒜.of_mem_grading V a⟩
-    ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.property.1 ⁻¹ᵁ
+    ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.2.1 ⁻¹ᵁ
       ((relativeProj (twist 𝒜 L)).toBase ⁻¹ᵁ (V : S.Opens)))
   have e4 : (⟨psiSectionAt L 𝒜 V (basisSection L V)
         (DirectSum.of (𝒜.sectionPieces V) k a),
@@ -331,7 +332,7 @@ theorem targetChartIso_hom_psi_psiPiece (V : trivializingOpens L) (k : ℕ)
     Subtype.ext (psiSectionAt_of L 𝒜 V (basisSection L V) a)
   refine e1.trans (e2.trans (e3.trans ?_))
   exact congrArg (fun w => (twistingSheaf ((twist 𝒜 L).grading (V : S.Opens)) (k : ℤ)).val.map
-    (homOfLE (le_top : (relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.property.1 ⁻¹ᵁ
+    (homOfLE (le_top : (relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.2.1 ⁻¹ᵁ
       ((relativeProj (twist 𝒜 L)).toBase ⁻¹ᵁ (V : S.Opens)) ≤ ⊤)).op
     (degreeSection ((twist 𝒜 L).grading (V : S.Opens)) k w)) e4
 
@@ -339,23 +340,23 @@ theorem targetChartIso_hom_psi_psiPiece (V : trivializingOpens L) (k : ℕ)
 functions of the homogeneous element of `ℬ`. -/
 def psiLhs (V : trivializingOpens L) (k : ℕ) (b : (twist 𝒜 L).sectionPieces V k) :
     (twistingSheaf ((twist 𝒜 L).grading (V : S.Opens)) (k : ℤ)).val.obj
-      (op ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.property.1 ⁻¹ᵁ
+      (op ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.2.1 ⁻¹ᵁ
         ((relativeProj (twist 𝒜 L)).toBase ⁻¹ᵁ (V : S.Opens)))) :=
   (targetChartIso L 𝒜 abs V (k : ℤ)).hom.val.app
-    (op ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.property.1 ⁻¹ᵁ
+    (op ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.2.1 ⁻¹ᵁ
       ((relativeProj (twist 𝒜 L)).toBase ⁻¹ᵁ (V : S.Opens))))
     (((transportedTarget L 𝒜).piece (k : ℤ)).val.map
-      (homOfLE (((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.property.1).image_preimage_le
+      (homOfLE (((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.2.1).image_preimage_le
         ((relativeProj (twist 𝒜 L)).toBase ⁻¹ᵁ (V : S.Opens)))).op
       ((transportedPsi L 𝒜 k).val.app (op (V : S.Opens)) b))
 
 /-- See `psiLhs`. -/
 def psiRhs (V : trivializingOpens L) (k : ℕ) (b : (twist 𝒜 L).sectionPieces V k) :
     (twistingSheaf ((twist 𝒜 L).grading (V : S.Opens)) (k : ℤ)).val.obj
-      (op ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.property.1 ⁻¹ᵁ
+      (op ((relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.2.1 ⁻¹ᵁ
         ((relativeProj (twist 𝒜 L)).toBase ⁻¹ᵁ (V : S.Opens)))) :=
   (twistingSheaf ((twist 𝒜 L).grading (V : S.Opens)) (k : ℤ)).val.map
-    (homOfLE (le_top : (relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.property.1 ⁻¹ᵁ
+    (homOfLE (le_top : (relativeProj (twist 𝒜 L)).chart (V : S.Opens) V.2.1 ⁻¹ᵁ
       ((relativeProj (twist 𝒜 L)).toBase ⁻¹ᵁ (V : S.Opens)) ≤ ⊤)).op
     (degreeSection ((twist 𝒜 L).grading (V : S.Opens)) k
       ⟨DirectSum.of ((twist 𝒜 L).sectionPieces V) k b, (twist 𝒜 L).of_mem_grading V b⟩)

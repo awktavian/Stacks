@@ -144,7 +144,7 @@ private theorem exists_conormalQuotientEquiv
   let q : J.Cotangent →ₗ[A] J ⧸ P := Ideal.Cotangent.lift P.mkQ (by
     intro a b
     apply (Submodule.Quotient.mk_eq_zero P).mpr
-    exact mul_mem_map_add_pow_two I a.property b.property)
+    exact mul_mem_map_add_pow_two I a.2 b.2)
   have hq (a : J) : q (J.toCotangent a) = Submodule.Quotient.mk a := rfl
   have hc (a : J) : Algebra.H1Cotangent.δ R A K (c (J.toCotangent a)) = d a :=
     conormalToH1Cotangent_delta hA a
@@ -160,20 +160,21 @@ private theorem exists_conormalQuotientEquiv
     obtain ⟨r, rfl⟩ := I.toCotangent_surjective z
     have hstep : Algebra.H1Cotangent.map R A K K
         (conormalToH1Cotangent (Λ := R) (S := k) (k := K) hR (I.toCotangent r)) =
-        c (J.toCotangent ⟨algebraMap R A r, hle r.property⟩) := by
+        c (J.toCotangent ⟨algebraMap R A r, hle r.2⟩) := by
       rw [conormalToH1Cotangent_comp hR hA]
       rfl
     change q (c.symm _) = 0
     rw [hstep, c.symm_apply_apply, hq]
     exact (Submodule.Quotient.mk_eq_zero P).mpr
       ((show I.map (algebraMap R A) ≤ I.map (algebraMap R A) + J ^ 2 from le_sup_left)
-        (Ideal.mem_map_of_mem _ r.property))
+        (Ideal.mem_map_of_mem _ r.2))
   have hpzero (z : Algebra.H1Cotangent R K) :
       p (Algebra.H1Cotangent.map R A K K z) = 0 := by
     obtain ⟨t, rfl⟩ :=
       (conormalToH1Cotangent_baseChange_bijective
         (Λ := R) (S := k) (k := K) hR).surjective z
-    induction t using TensorProduct.inductionOn with
+    induction t using TensorProduct.induction_on with
+    | zero => simp
     | add x y hx hy => simp [hx, hy]
     | tmul b y =>
       obtain ⟨a, rfl⟩ := hA b
@@ -311,7 +312,7 @@ theorem existsUnique_derivationRelativeCotangentDualEquiv
       (IsLocalRing.maximalIdeal S : Set S) := by
     rw [Module.isTorsionBySet_quotient_iff]
     intro x r hr
-    exact mul_mem_map_add_pow_two (IsLocalRing.maximalIdeal Λ) hr x.property
+    exact mul_mem_map_add_pow_two (IsLocalRing.maximalIdeal Λ) hr x.2
   have : IsScalarTower S (IsLocalRing.ResidueField S)
       (relativeCotangentSpace (algebraMap Λ S)) := hTorsion.isScalarTower
   have hscalar (s : S) :

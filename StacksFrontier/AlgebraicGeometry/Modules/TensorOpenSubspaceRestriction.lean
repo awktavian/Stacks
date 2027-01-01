@@ -76,6 +76,7 @@ open Stacks.Cohomology.HigherDirectImage (moduleRestriction restrictToOpen)
 open Stacks.SheafOfModules.TensorPower (restrictTensorSheafIso)
 open Stacks.SheafOfModules.Tensor (sheafTensor)
 
+attribute [local instance_reducible] AlgebraicGeometry.SheafedSpace.sheaf
 
 universe u
 

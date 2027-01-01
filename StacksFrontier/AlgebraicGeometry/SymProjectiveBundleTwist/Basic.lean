@@ -117,20 +117,20 @@ there. Which one is chosen does not matter:
 `Stacks.SymTwistChart.chartProjIso_eq`. -/
 def chartIso (W : Site L) :
     (schemeSheafGradedAlgebra (Stacks.SymTwistChart.tensorObj E L)
-          (isQuasicoherentPieces_of_isQuasicoherent _)).toGradedAlgebra.projOver W.val ≅
+          (isQuasicoherentPieces_of_isQuasicoherent _)).toGradedAlgebra.projOver W.1 ≅
       (schemeSheafGradedAlgebra E
-          (isQuasicoherentPieces_of_isQuasicoherent E)).toGradedAlgebra.projOver W.val :=
+          (isQuasicoherentPieces_of_isQuasicoherent E)).toGradedAlgebra.projOver W.1 :=
   Stacks.SymTwistChart.chartProjIso E L (isQuasicoherentPieces_of_isQuasicoherent E)
-    (isQuasicoherentPieces_of_isQuasicoherent _) W.property.some W.val.property
+    (isQuasicoherentPieces_of_isQuasicoherent _) W.2.some W.1.2
 
 /-- **Each chart comparison is an isomorphism over the base.** -/
 theorem chartIso_hom_toBase (W : Site L) :
     (chartIso E L W).hom ≫ (schemeSheafGradedAlgebra E
-        (isQuasicoherentPieces_of_isQuasicoherent E)).toGradedAlgebra.toBase W.val =
+        (isQuasicoherentPieces_of_isQuasicoherent E)).toGradedAlgebra.toBase W.1 =
       (schemeSheafGradedAlgebra (Stacks.SymTwistChart.tensorObj E L)
-        (isQuasicoherentPieces_of_isQuasicoherent _)).toGradedAlgebra.toBase W.val :=
+        (isQuasicoherentPieces_of_isQuasicoherent _)).toGradedAlgebra.toBase W.1 :=
   Stacks.SymTwistChart.chartProjIso_hom_toBase E L (isQuasicoherentPieces_of_isQuasicoherent E)
-    (isQuasicoherentPieces_of_isQuasicoherent _) W.val W.property.some
+    (isQuasicoherentPieces_of_isQuasicoherent _) W.1 W.2.some
 
 /-- **The chart comparisons are natural in the trivializing affine open.** The trivializations
 chosen over the two opens are unrelated, which is harmless because the comparison does not depend
@@ -142,8 +142,7 @@ theorem chartIso_naturality {W W' : Site L} (h : W ⟶ W') :
           (isQuasicoherentPieces_of_isQuasicoherent _)).toGradedAlgebra).map (Site.homVal h) ≫
         (chartIso E L W').hom :=
   Stacks.SymTwistChart.chartProjIso_naturality E L (isQuasicoherentPieces_of_isQuasicoherent E)
-    (isQuasicoherentPieces_of_isQuasicoherent _) W'.val W.val (Site.homVal
-        h) W'.property.some W.property.some
+    (isQuasicoherentPieces_of_isQuasicoherent _) W'.1 W.1 (Site.homVal h) W'.2.some W.2.some
 
 /-- **[Stacks, Tag 02NC] for projective bundles.** For a scheme `X`, a quasi-coherent
 `𝒪_X`-module `E` and an invertible `𝒪_X`-module `ℒ`, the projective bundle `𝐏(E ⊗ ℒ)` is

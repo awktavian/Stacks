@@ -53,7 +53,7 @@ def relativeInertiaStructureMorphismToInertia :
       (inertiaAlgebraicStack B S hS 𝒳).val.val where
   toFunctor :=
     { obj := fun A => ⟨A.obj, A.auto,
-        (structureMorphism_map_eq_id_iff B S hS 𝒳 A.auto.asIso.hom).1 A.cond⟩
+        (structureMorphism_map_eq_id_iff B S hS 𝒳 A.auto.hom).1 A.cond⟩
       map := fun φ => ⟨φ.hom, φ.comm⟩ }
   w := rfl
 
@@ -69,7 +69,7 @@ instance : (relativeInertiaStructureMorphismToInertia B S hS 𝒳).toFunctor.Ful
 /-- The comparison `relativeInertiaStructureMorphismToInertia` is essentially surjective. -/
 instance : (relativeInertiaStructureMorphismToInertia B S hS 𝒳).toFunctor.EssSurj where
   mem_essImage A := ⟨⟨A.obj, A.auto,
-    (structureMorphism_map_eq_id_iff B S hS 𝒳 A.auto.asIso.hom).2 A.cond⟩, ⟨Iso.refl _⟩⟩
+    (structureMorphism_map_eq_id_iff B S hS 𝒳 A.auto.hom).2 A.cond⟩, ⟨Iso.refl _⟩⟩
 
 /-- The comparison `relativeInertiaStructureMorphismToInertia` is an equivalence of categories. -/
 instance : (relativeInertiaStructureMorphismToInertia B S hS 𝒳).toFunctor.IsEquivalence where
@@ -79,22 +79,22 @@ the structure 1-morphism** (Properties of Stacks, Section 04XB, read through Sta
 theorem relativeProperty_relativeInertiaProjection_structureMorphism
     (P : MorphismProperty (AlgebraicSpaces B S hS))
     (hP : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒳.val.val.obj)
+      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒳.val.val.obj)
       (_hy : y ⋙ 𝒳.val.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
+      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) (inertiaAlgebraicStack B S hS 𝒳).val.val.p
           𝒳.val.val.p y
           (CatFiberedInGroupoids.homFunctor (inertiaProjectionAlgebraicStacks B S hS 𝒳).hom))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       P (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩))) :
+        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩))) :
     ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒳.val.val.obj)
+      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒳.val.val.obj)
       (_hy : y ⋙ 𝒳.val.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
+      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom)
           (relativeInertiaStack B S hS (structureMorphism B S hS 𝒳)).val.val.p
@@ -103,7 +103,7 @@ theorem relativeProperty_relativeInertiaProjection_structureMorphism
             (relativeInertiaProjection B S hS (structureMorphism B S hS 𝒳)).hom))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       P (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)) := by
+        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)) := by
   have : Functor.IsEquivalence (BasedFunctor.id 𝒳.val.val).toFunctor :=
     inferInstanceAs (Functor.IsEquivalence (𝟭 𝒳.val.val.obj))
   exact relativeProperty_of_equivalences B S hS P

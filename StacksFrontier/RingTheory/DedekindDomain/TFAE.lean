@@ -202,12 +202,12 @@ theorem isDedekindDomain_iff_isDiscreteValuationRing_atMaximal :
   let Q := f ⟨q, hq.isPrime, Set.disjoint_left.mpr fun _ a => a⟩
   have hinj : Function.Injective (algebraMap R (Localization.AtPrime q)) :=
     IsLocalization.injective (Localization.AtPrime q) q.primeCompl_le_nonZeroDivisors
-  have hp1 : P.val ≠ ⊥ := fun x => hp ((p.map_eq_bot_iff_of_injective hinj).mp x)
-  have hq1 : Q.val ≠ ⊥ := fun x => hq0 ((q.map_eq_bot_iff_of_injective hinj).mp x)
+  have hp1 : P.1 ≠ ⊥ := fun x => hp ((p.map_eq_bot_iff_of_injective hinj).mp x)
+  have hq1 : Q.1 ≠ ⊥ := fun x => hq0 ((q.map_eq_bot_iff_of_injective hinj).mp x)
   obtain ⟨_, huq⟩ :=
     (IsDiscreteValuationRing.iff_pid_with_one_nonzero_prime (Localization.AtPrime q)).mp (h q hq0)
   obtain rfl : p = q := Subtype.val_inj.mpr <| f.injective <|
-    Subtype.val_inj.mp (huq.unique ⟨hp1, P.property⟩ ⟨hq1, Q.property⟩)
+    Subtype.val_inj.mp (huq.unique ⟨hp1, P.2⟩ ⟨hq1, Q.2⟩)
   exact h p hp
 
 /-- A domain is a Dedekind domain if and only if it is Noetherian, integrally closed (normal) and

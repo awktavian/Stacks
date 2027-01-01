@@ -382,7 +382,7 @@ theorem isReductionToRationalSingularitiesPossible_of_triangle_data (A : Type u)
         ∀ q : (DerivedCategory.singleFunctor (ModuleCat.{u} A) (-2)).obj
           (ModuleCat.of A A) ⟶ ωA, ∃ r : C ⟶ ωA, u ≫ r = q ≫ (d • 𝟙 ωA)) :
     AlgebraicGeometry.IsReductionToRationalSingularitiesPossible A := by
-  have : IsNoetherianRing A := ‹IsNagataRing A›.isNoetherianRing
+  have : IsNoetherianRing A := ‹IsNagataRing A›.1
   refine isReductionToRationalSingularitiesPossible_of_forall_smul_firstCohomology_eq_zero A hdim
     d hd fun X _ f hf x => ?_
   obtain ⟨C, hge, hle, u, hu, hH, ⟨e⟩, hvan, himage⟩ := hdata X f hf

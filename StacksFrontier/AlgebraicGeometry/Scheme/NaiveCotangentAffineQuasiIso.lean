@@ -131,7 +131,7 @@ theorem src_d
     uZero V x f hVU
         (((AlgebraicGeometry.SheafOfModules.stalkFunctor V.toScheme.ringCatSheaf x).map
           ((associatedNaiveCotangentComplex f hVU).d (-1) 0)) w) =
-      (LinearMap.baseChange (ToType (X.presheaf.stalk x.val)) (nlSelfModD f hVU).hom)
+      (LinearMap.baseChange (ToType (X.presheaf.stalk x.1)) (nlSelfModD f hVU).hom)
         (uNegOne V x f hVU w) := by
   let := Stacks.NaiveCotangentAffineStalk.algebraAppLE f hVU
   have hd := HomologicalComplex.double_d
@@ -191,7 +191,7 @@ theorem src_d
             (nlSelfModD f hVU))
           (show (ComplexShape.up ℤ).Rel (-1) 0 from by decide)).hom.val)).hom w)) ?_
   refine Eq.trans (congrArg
-    (LinearMap.baseChange (ToType (X.presheaf.stalk x.val)) (nlSelfModD f hVU).hom)
+    (LinearMap.baseChange (ToType (X.presheaf.stalk x.1)) (nlSelfModD f hVU).hom)
     (congrArg (uLeg V x (nlSelfModNegOne f hVU))
       (stalkAddEquivOfIso_apply (O := V.toScheme.ringCatSheaf) x
         (HomologicalComplex.doubleXIso₀
@@ -199,7 +199,7 @@ theorem src_d
             (nlSelfModD f hVU))
           (show (ComplexShape.up ℤ).Rel (-1) 0 from by decide)) w).symm)) ?_
   exact congrArg
-    (LinearMap.baseChange (ToType (X.presheaf.stalk x.val)) (nlSelfModD f hVU).hom)
+    (LinearMap.baseChange (ToType (X.presheaf.stalk x.1)) (nlSelfModD f hVU).hom)
     (uNegOne_apply V x f hVU w).symm
 
 /-- `vNegOne` is the restriction of stalks to `V` followed by `stalkLegNegOne`. -/
@@ -207,10 +207,10 @@ theorem vNegOne_apply
     (ζ : ToType (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u})
       ((restrictedNaiveCotangentComplex f (V := V)).X (-1)).val.presheaf x)) :
     letI := Stacks.RelativeDifferentialStalk.algebraStalk
-      (AlgebraicGeometry.inverseImageStructureMap f).hom x.val
+      (AlgebraicGeometry.inverseImageStructureMap f).hom x.1
     vNegOne V x f ζ =
       stalkLegNegOne ((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj Y.sheaf) X.sheaf
-        (AlgebraicGeometry.inverseImageStructureMap f) x.val
+        (AlgebraicGeometry.inverseImageStructureMap f) x.1
         (restrictStalkAddEquiv V ((naiveCotangentModules f).X (-1)) x ζ) := rfl
 
 /-- `AlgebraicGeometry.SheafOfModules.stalkMap` agrees with the stalk of the underlying morphism
@@ -227,7 +227,7 @@ theorem stalkMap_apply {T : TopCat.{u}}
 identification of the degree `-1` term of the double complex. -/
 theorem uNegOne_symm_apply
     (ν : letI := Stacks.NaiveCotangentAffineStalk.algebraAppLE f hVU
-      ToType (X.presheaf.stalk x.val) ⊗[Γ(X, V)] nlSelfModNegOne f hVU) :
+      ToType (X.presheaf.stalk x.1) ⊗[Γ(X, V)] nlSelfModNegOne f hVU) :
     letI := Stacks.NaiveCotangentAffineStalk.algebraAppLE f hVU
     letI := stalkAlgebra V.toScheme.toRingedSpace (alpha (V := V)) x
     (uNegOne V x f hVU).symm ν =
@@ -282,7 +282,8 @@ private theorem apply_symm_eq_of_forall_tmul {R T M A B D : Type*} [CommSemiring
     (u : A ≃+ T ⊗[R] M) (Φ : G) (v : B ≃+ D) (F : H)
     (h : ∀ t m, v (Φ (u.symm (t ⊗ₜ[R] m))) = F (t ⊗ₜ[R] m)) (ζ : T ⊗[R] M) :
     v (Φ (u.symm ζ)) = F ζ := by
-  induction ζ using TensorProduct.inductionOn with
+  induction ζ using TensorProduct.induction_on with
+  | zero => simp
   | add ζ₁ ζ₂ h₁ h₂ => simp [h₁, h₂]
   | tmul t m => exact h t m
 
@@ -292,56 +293,53 @@ theorem hp_tmul (W : V.toScheme.Opens) (hxW : x ∈ W)
     (s : V.toScheme.presheaf.obj (op W)) (m : nlSelfModNegOne f hVU) :
     letI := Stacks.NaiveCotangentAffineStalk.algebraAppLE f hVU
     letI := stalkAlgebra V.toScheme.toRingedSpace (alpha (V := V)) x
-    letI := Stacks.NaiveCotangentAffineStalk.algebraStalkInverseImage f (hVU x.property)
-    letI := Stacks.NaiveCotangentAffineStalk.algebraStalkInverseImageStructureMap f (x := x.val)
-    letI := Stacks.NaiveCotangentAffineStalk.algebraStalkOfAppLE f hVU x.property
+    letI := Stacks.NaiveCotangentAffineStalk.algebraStalkInverseImage f (hVU x.2)
+    letI := Stacks.NaiveCotangentAffineStalk.algebraStalkInverseImageStructureMap f (x := x.1)
+    letI := Stacks.NaiveCotangentAffineStalk.algebraStalkOfAppLE f hVU x.2
     letI : Algebra (ToType (TopCat.Presheaf.stalk
-          ((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj Y.sheaf).obj x.val))
-        (ToType (TopCat.Presheaf.stalk X.sheaf.obj x.val)) :=
+          ((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj Y.sheaf).obj x.1))
+        (ToType (TopCat.Presheaf.stalk X.sheaf.obj x.1)) :=
       Stacks.RelativeDifferentialStalk.algebraStalk
-        (AlgebraicGeometry.inverseImageStructureMap f).hom x.val
-    haveI : IsScalarTower Γ(Y, U) Γ(X, V) ↑(X.presheaf.stalk x.val) :=
-      Stacks.NaiveCotangentAffineStalk.isScalarTower_appLE f hVU x.property
+        (AlgebraicGeometry.inverseImageStructureMap f).hom x.1
+    haveI : IsScalarTower Γ(Y, U) Γ(X, V) ↑(X.presheaf.stalk x.1) :=
+      Stacks.NaiveCotangentAffineStalk.isScalarTower_appLE f hVU x.2
     haveI : IsScalarTower Γ(Y, U)
         ↑(TopCat.Presheaf.stalk ((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj
-          Y.sheaf).obj x.val) ↑(X.presheaf.stalk x.val) :=
-      Stacks.NaiveCotangentAffineStalk.isScalarTower_stalkInverseImage f hVU x.property (hVU
-          x.property)
+          Y.sheaf).obj x.1) ↑(X.presheaf.stalk x.1) :=
+      Stacks.NaiveCotangentAffineStalk.isScalarTower_stalkInverseImage f hVU x.2 (hVU x.2)
     vNegOne V x f
         (((AlgebraicGeometry.SheafOfModules.stalkFunctor V.toScheme.ringCatSheaf x).map
           ((comparisonMap f hVU).f (-1)))
           ((uNegOne V x f hVU).symm
             (stalkAlgEquiv V x ((V.toScheme.presheaf.germ W x hxW).hom s) ⊗ₜ[Γ(X, V)] m))) =
-      (show ToType (TopCat.Presheaf.stalk X.sheaf.obj x.val) from
+      (show ToType (TopCat.Presheaf.stalk X.sheaf.obj x.1) from
           stalkAlgEquiv V x ((V.toScheme.presheaf.germ W x hxW).hom s)) •
         (show (Algebra.Generators.self
             (ToType (TopCat.Presheaf.stalk ((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj
-              Y.sheaf).obj x.val))
-            (ToType (TopCat.Presheaf.stalk X.sheaf.obj x.val))).toExtension.Cotangent from
+              Y.sheaf).obj x.1))
+            (ToType (TopCat.Presheaf.stalk X.sheaf.obj x.1))).toExtension.Cotangent from
           Algebra.Extension.Cotangent.map
-            (Stacks.NaiveCotangentAffineComparison.canonicalStalkHom f hVU x.property
-                (hVU x.property)) m) := by
+            (Stacks.NaiveCotangentAffineComparison.canonicalStalkHom f hVU x.2 (hVU x.2)) m) := by
   let := Stacks.NaiveCotangentAffineComparison.algebraAppLE' f hVU
   let := Stacks.NaiveCotangentAffineComparison.algebraBaseSection f hVU
   let := Stacks.NaiveCotangentAffineSections.algebraSections f V
   have _ := Stacks.NaiveCotangentAffineComparison.isScalarTower_baseSection f hVU
   let := Stacks.NaiveCotangentAffineStalk.algebraAppLE f hVU
   let := stalkAlgebra V.toScheme.toRingedSpace (alpha (V := V)) x
-  let := Stacks.NaiveCotangentAffineStalk.algebraStalkInverseImage f (hVU x.property)
-  let := Stacks.NaiveCotangentAffineStalk.algebraStalkInverseImageStructureMap f (x := x.val)
-  let := Stacks.NaiveCotangentAffineStalk.algebraStalkOfAppLE f hVU x.property
+  let := Stacks.NaiveCotangentAffineStalk.algebraStalkInverseImage f (hVU x.2)
+  let := Stacks.NaiveCotangentAffineStalk.algebraStalkInverseImageStructureMap f (x := x.1)
+  let := Stacks.NaiveCotangentAffineStalk.algebraStalkOfAppLE f hVU x.2
   let _ : Algebra (ToType (TopCat.Presheaf.stalk
-        ((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj Y.sheaf).obj x.val))
-      (ToType (TopCat.Presheaf.stalk X.sheaf.obj x.val)) :=
+        ((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj Y.sheaf).obj x.1))
+      (ToType (TopCat.Presheaf.stalk X.sheaf.obj x.1)) :=
     Stacks.RelativeDifferentialStalk.algebraStalk
-      (AlgebraicGeometry.inverseImageStructureMap f).hom x.val
-  have _ : IsScalarTower Γ(Y, U) Γ(X, V) ↑(X.presheaf.stalk x.val) :=
-    Stacks.NaiveCotangentAffineStalk.isScalarTower_appLE f hVU x.property
+      (AlgebraicGeometry.inverseImageStructureMap f).hom x.1
+  have _ : IsScalarTower Γ(Y, U) Γ(X, V) ↑(X.presheaf.stalk x.1) :=
+    Stacks.NaiveCotangentAffineStalk.isScalarTower_appLE f hVU x.2
   have _ : IsScalarTower Γ(Y, U)
       ↑(TopCat.Presheaf.stalk ((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj
-        Y.sheaf).obj x.val) ↑(X.presheaf.stalk x.val) :=
-    Stacks.NaiveCotangentAffineStalk.isScalarTower_stalkInverseImage f hVU x.property (hVU
-        x.property)
+        Y.sheaf).obj x.1) ↑(X.presheaf.stalk x.1) :=
+    Stacks.NaiveCotangentAffineStalk.isScalarTower_stalkInverseImage f hVU x.2 (hVU x.2)
   refine Eq.trans (congrArg (vNegOne V x f) (congrArg
     (fun ψ : (associatedNaiveCotangentComplex f hVU).X (-1) ⟶
         (restrictedNaiveCotangentComplex f (V := V)).X (-1) =>
@@ -366,66 +364,65 @@ theorem hp_tmul (W : V.toScheme.Opens) (hxW : x ∈ W)
   refine Eq.trans (vNegOne_apply V x f _) ?_
   refine Eq.trans (congrArg (stalkLegNegOne ((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj
       Y.sheaf) X.sheaf
-      (AlgebraicGeometry.inverseImageStructureMap f) x.val)
+      (AlgebraicGeometry.inverseImageStructureMap f) x.1)
     (restrictTop_germ_smul V ((naiveCotangentModules f).X (-1)) x W hxW s
       (descDatumNegOne f hVU m))) ?_
   refine Eq.trans (stalkLegNegOne_germ_smul ((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj
       Y.sheaf) X.sheaf
-    (AlgebraicGeometry.inverseImageStructureMap f) x.val (V.ι ''ᵁ W)
+    (AlgebraicGeometry.inverseImageStructureMap f) x.1 (V.ι ''ᵁ W)
     (show (x : X) ∈ V.ι ''ᵁ W by simpa using hxW) s
     (((Scheme.Modules.restrictFunctor V.ι).obj ((naiveCotangentModules f).X (-1))).val.map
       (homOfLE (le_top (a := W))).op
       (restrictTop V ((naiveCotangentModules f).X (-1)) (descDatumNegOne f hVU m)))) ?_
-  refine Eq.trans ?_ (congrArg (fun r : ToType (TopCat.Presheaf.stalk X.sheaf.obj x.val) =>
+  refine Eq.trans ?_ (congrArg (fun r : ToType (TopCat.Presheaf.stalk X.sheaf.obj x.1) =>
       r • (show (Algebra.Generators.self
             (ToType (TopCat.Presheaf.stalk ((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj
-                Y.sheaf).obj x.val))
-            (ToType (TopCat.Presheaf.stalk X.sheaf.obj x.val))).toExtension.Cotangent from
+                Y.sheaf).obj x.1))
+            (ToType (TopCat.Presheaf.stalk X.sheaf.obj x.1))).toExtension.Cotangent from
         Algebra.Extension.Cotangent.map
-          (Stacks.NaiveCotangentAffineComparison.canonicalStalkHom f hVU x.property
-              (hVU x.property)) m))
+          (Stacks.NaiveCotangentAffineComparison.canonicalStalkHom f hVU x.2 (hVU x.2)) m))
     (stalkAlgEquiv_germ V x W hxW s)).symm
   refine congrArg (fun c : (Algebra.Generators.self
             (ToType (TopCat.Presheaf.stalk ((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj
-                Y.sheaf).obj x.val))
-            (ToType (TopCat.Presheaf.stalk X.sheaf.obj x.val))).toExtension.Cotangent =>
-    (show ToType (TopCat.Presheaf.stalk X.sheaf.obj x.val) from
-      (TopCat.Presheaf.germ X.sheaf.obj (V.ι ''ᵁ W) x.val
+                Y.sheaf).obj x.1))
+            (ToType (TopCat.Presheaf.stalk X.sheaf.obj x.1))).toExtension.Cotangent =>
+    (show ToType (TopCat.Presheaf.stalk X.sheaf.obj x.1) from
+      (TopCat.Presheaf.germ X.sheaf.obj (V.ι ''ᵁ W) x.1
         (show (x : X) ∈ V.ι ''ᵁ W by simpa using hxW)).hom s) • c) ?_
   refine Eq.trans (congrArg (stalkLegNegOne ((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj
       Y.sheaf) X.sheaf
-      (AlgebraicGeometry.inverseImageStructureMap f) x.val)
+      (AlgebraicGeometry.inverseImageStructureMap f) x.1)
     (Eq.trans (TopCat.Presheaf.germ_res_apply
         ((naiveCotangentModules f).X (-1)).val.presheaf
-        (V.ι.opensFunctor.map (homOfLE (le_top (a := W)))) x.val
+        (V.ι.opensFunctor.map (homOfLE (le_top (a := W)))) x.1
         (show (x : X) ∈ V.ι ''ᵁ W by simpa using hxW)
         (restrictTop V ((naiveCotangentModules f).X (-1)) (descDatumNegOne f hVU m)))
       (TopCat.Presheaf.germ_res_apply ((naiveCotangentModules f).X (-1)).val.presheaf
-        (eqToHom V.ι_image_top) x.val (show (x : X) ∈ V.ι ''ᵁ ⊤ by simp)
+        (eqToHom V.ι_image_top) x.1 (show (x : X) ∈ V.ι ''ᵁ ⊤ by simp)
         (descDatumNegOne f hVU m)))) ?_
   refine Eq.trans (congrArg (fun t : Γ((naiveCotangentModules f).X (-1), V) =>
       stalkLegNegOne ((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj Y.sheaf) X.sheaf
-        (AlgebraicGeometry.inverseImageStructureMap f) x.val
+        (AlgebraicGeometry.inverseImageStructureMap f) x.1
         ((TopCat.Presheaf.germ (C := AddCommGrpCat.{u})
-          ((naiveCotangentModules f).X (-1)).val.presheaf V x.val x.property).hom t))
+          ((naiveCotangentModules f).X (-1)).val.presheaf V x.1 x.2).hom t))
     (ConcreteCategory.congr_arg (legNegOne (V := V) f) (DFunLike.congr_fun
       (Stacks.NaiveCotangentAffineComparison.sectionsBaseComparison_f₁ f hVU) m))) ?_
   refine Eq.trans (stalkLegNegOne_germ_sectionsConormalComparison ((TopCat.Sheaf.pullback
       CommRingCat.{u} f.base).obj Y.sheaf) X.sheaf
-    (AlgebraicGeometry.inverseImageStructureMap f) x.val V x.property
+    (AlgebraicGeometry.inverseImageStructureMap f) x.1 V x.2
     (Algebra.Extension.Cotangent.map
       (Stacks.NaiveCotangentAffineComparison.baseChangeSelfHom
         (R := Γ(Y, U)) (R' := ↑(((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj
             Y.sheaf).obj.obj (op V)))
         (A := ↑(X.sheaf.obj.obj (op V)))) m)) ?_
   exact Stacks.NaiveCotangentAffineIso.cotangentMap_germSelfHom_eq_canonicalStalkHom
-    f hVU x.property (hVU x.property) m
+    f hVU x.2 (hVU x.2) m
 
 /-- The inverse of `uZero` is the inverse of `uLeg` followed by the inverse of the
 identification of the degree `0` term of the double complex. -/
 theorem uZero_symm_apply
     (ν : letI := Stacks.NaiveCotangentAffineStalk.algebraAppLE f hVU
-      ToType (X.presheaf.stalk x.val) ⊗[Γ(X, V)] nlSelfModZero f hVU) :
+      ToType (X.presheaf.stalk x.1) ⊗[Γ(X, V)] nlSelfModZero f hVU) :
     letI := Stacks.NaiveCotangentAffineStalk.algebraAppLE f hVU
     letI := stalkAlgebra V.toScheme.toRingedSpace (alpha (V := V)) x
     (uZero V x f hVU).symm ν =
@@ -440,10 +437,10 @@ theorem vZero_apply
     (ζ : ToType (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u})
       ((restrictedNaiveCotangentComplex f (V := V)).X 0).val.presheaf x)) :
     letI := Stacks.RelativeDifferentialStalk.algebraStalk
-      (AlgebraicGeometry.inverseImageStructureMap f).hom x.val
+      (AlgebraicGeometry.inverseImageStructureMap f).hom x.1
     vZero V x f ζ =
       stalkLegZero ((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj Y.sheaf) X.sheaf
-        (AlgebraicGeometry.inverseImageStructureMap f) x.val
+        (AlgebraicGeometry.inverseImageStructureMap f) x.1
         (restrictStalkAddEquiv V ((naiveCotangentModules f).X 0) x ζ) := rfl
 
 /-- In degree `0`, under `uZero` and `vZero`, the stalk of `comparisonMap f hVU` carries
@@ -452,58 +449,55 @@ theorem hq_tmul (W : V.toScheme.Opens) (hxW : x ∈ W)
     (s : V.toScheme.presheaf.obj (op W)) (m : nlSelfModZero f hVU) :
     letI := Stacks.NaiveCotangentAffineStalk.algebraAppLE f hVU
     letI := stalkAlgebra V.toScheme.toRingedSpace (alpha (V := V)) x
-    letI : DecidableEq (OrderDual (TopologicalSpace.OpenNhds x.val)) := Classical.decEq _
-    letI := Stacks.NaiveCotangentAffineStalk.algebraStalkInverseImage f (hVU x.property)
-    letI := Stacks.NaiveCotangentAffineStalk.algebraStalkInverseImageStructureMap f (x := x.val)
-    letI := Stacks.NaiveCotangentAffineStalk.algebraStalkOfAppLE f hVU x.property
+    letI : DecidableEq (OrderDual (TopologicalSpace.OpenNhds x.1)) := Classical.decEq _
+    letI := Stacks.NaiveCotangentAffineStalk.algebraStalkInverseImage f (hVU x.2)
+    letI := Stacks.NaiveCotangentAffineStalk.algebraStalkInverseImageStructureMap f (x := x.1)
+    letI := Stacks.NaiveCotangentAffineStalk.algebraStalkOfAppLE f hVU x.2
     letI : Algebra (ToType (TopCat.Presheaf.stalk
-          ((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj Y.sheaf).obj x.val))
-        (ToType (TopCat.Presheaf.stalk X.sheaf.obj x.val)) :=
+          ((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj Y.sheaf).obj x.1))
+        (ToType (TopCat.Presheaf.stalk X.sheaf.obj x.1)) :=
       Stacks.RelativeDifferentialStalk.algebraStalk
-        (AlgebraicGeometry.inverseImageStructureMap f).hom x.val
-    haveI : IsScalarTower Γ(Y, U) Γ(X, V) ↑(X.presheaf.stalk x.val) :=
-      Stacks.NaiveCotangentAffineStalk.isScalarTower_appLE f hVU x.property
+        (AlgebraicGeometry.inverseImageStructureMap f).hom x.1
+    haveI : IsScalarTower Γ(Y, U) Γ(X, V) ↑(X.presheaf.stalk x.1) :=
+      Stacks.NaiveCotangentAffineStalk.isScalarTower_appLE f hVU x.2
     haveI : IsScalarTower Γ(Y, U)
         ↑(TopCat.Presheaf.stalk ((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj
-          Y.sheaf).obj x.val) ↑(X.presheaf.stalk x.val) :=
-      Stacks.NaiveCotangentAffineStalk.isScalarTower_stalkInverseImage f hVU x.property (hVU
-          x.property)
+          Y.sheaf).obj x.1) ↑(X.presheaf.stalk x.1) :=
+      Stacks.NaiveCotangentAffineStalk.isScalarTower_stalkInverseImage f hVU x.2 (hVU x.2)
     vZero V x f
         (((AlgebraicGeometry.SheafOfModules.stalkFunctor V.toScheme.ringCatSheaf x).map
           ((comparisonMap f hVU).f 0))
           ((uZero V x f hVU).symm
             (stalkAlgEquiv V x ((V.toScheme.presheaf.germ W x hxW).hom s) ⊗ₜ[Γ(X, V)] m))) =
-      (show ToType (TopCat.Presheaf.stalk X.sheaf.obj x.val) from
+      (show ToType (TopCat.Presheaf.stalk X.sheaf.obj x.1) from
           stalkAlgEquiv V x ((V.toScheme.presheaf.germ W x hxW).hom s)) •
         (show (Algebra.Generators.self
             (ToType (TopCat.Presheaf.stalk ((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj
-              Y.sheaf).obj x.val))
-            (ToType (TopCat.Presheaf.stalk X.sheaf.obj x.val))).toExtension.CotangentSpace from
+              Y.sheaf).obj x.1))
+            (ToType (TopCat.Presheaf.stalk X.sheaf.obj x.1))).toExtension.CotangentSpace from
           Algebra.Extension.CotangentSpace.map
-            (Stacks.NaiveCotangentAffineComparison.canonicalStalkHom f hVU x.property
-                (hVU x.property)) m) := by
+            (Stacks.NaiveCotangentAffineComparison.canonicalStalkHom f hVU x.2 (hVU x.2)) m) := by
   let := Stacks.NaiveCotangentAffineComparison.algebraAppLE' f hVU
   let := Stacks.NaiveCotangentAffineComparison.algebraBaseSection f hVU
   let := Stacks.NaiveCotangentAffineSections.algebraSections f V
   have _ := Stacks.NaiveCotangentAffineComparison.isScalarTower_baseSection f hVU
   let := Stacks.NaiveCotangentAffineStalk.algebraAppLE f hVU
   let := stalkAlgebra V.toScheme.toRingedSpace (alpha (V := V)) x
-  let _ : DecidableEq (OrderDual (TopologicalSpace.OpenNhds x.val)) := Classical.decEq _
-  let := Stacks.NaiveCotangentAffineStalk.algebraStalkInverseImage f (hVU x.property)
-  let := Stacks.NaiveCotangentAffineStalk.algebraStalkInverseImageStructureMap f (x := x.val)
-  let := Stacks.NaiveCotangentAffineStalk.algebraStalkOfAppLE f hVU x.property
+  let _ : DecidableEq (OrderDual (TopologicalSpace.OpenNhds x.1)) := Classical.decEq _
+  let := Stacks.NaiveCotangentAffineStalk.algebraStalkInverseImage f (hVU x.2)
+  let := Stacks.NaiveCotangentAffineStalk.algebraStalkInverseImageStructureMap f (x := x.1)
+  let := Stacks.NaiveCotangentAffineStalk.algebraStalkOfAppLE f hVU x.2
   let _ : Algebra (ToType (TopCat.Presheaf.stalk
-        ((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj Y.sheaf).obj x.val))
-      (ToType (TopCat.Presheaf.stalk X.sheaf.obj x.val)) :=
+        ((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj Y.sheaf).obj x.1))
+      (ToType (TopCat.Presheaf.stalk X.sheaf.obj x.1)) :=
     Stacks.RelativeDifferentialStalk.algebraStalk
-      (AlgebraicGeometry.inverseImageStructureMap f).hom x.val
-  have _ : IsScalarTower Γ(Y, U) Γ(X, V) ↑(X.presheaf.stalk x.val) :=
-    Stacks.NaiveCotangentAffineStalk.isScalarTower_appLE f hVU x.property
+      (AlgebraicGeometry.inverseImageStructureMap f).hom x.1
+  have _ : IsScalarTower Γ(Y, U) Γ(X, V) ↑(X.presheaf.stalk x.1) :=
+    Stacks.NaiveCotangentAffineStalk.isScalarTower_appLE f hVU x.2
   have _ : IsScalarTower Γ(Y, U)
       ↑(TopCat.Presheaf.stalk ((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj
-        Y.sheaf).obj x.val) ↑(X.presheaf.stalk x.val) :=
-    Stacks.NaiveCotangentAffineStalk.isScalarTower_stalkInverseImage f hVU x.property (hVU
-        x.property)
+        Y.sheaf).obj x.1) ↑(X.presheaf.stalk x.1) :=
+    Stacks.NaiveCotangentAffineStalk.isScalarTower_stalkInverseImage f hVU x.2 (hVU x.2)
   refine Eq.trans (congrArg (vZero V x f) (congrArg
     (fun ψ : (associatedNaiveCotangentComplex f hVU).X 0 ⟶
         (restrictedNaiveCotangentComplex f (V := V)).X 0 =>
@@ -528,106 +522,102 @@ theorem hq_tmul (W : V.toScheme.Opens) (hxW : x ∈ W)
   refine Eq.trans (vZero_apply V x f _) ?_
   refine Eq.trans (congrArg (stalkLegZero ((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj
       Y.sheaf) X.sheaf
-      (AlgebraicGeometry.inverseImageStructureMap f) x.val)
+      (AlgebraicGeometry.inverseImageStructureMap f) x.1)
     (restrictTop_germ_smul V ((naiveCotangentModules f).X 0) x W hxW s
       (descDatumZero f hVU m))) ?_
   refine Eq.trans (stalkLegZero_germ_smul ((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj
       Y.sheaf) X.sheaf
-    (AlgebraicGeometry.inverseImageStructureMap f) x.val (V.ι ''ᵁ W)
+    (AlgebraicGeometry.inverseImageStructureMap f) x.1 (V.ι ''ᵁ W)
     (show (x : X) ∈ V.ι ''ᵁ W by simpa using hxW) s
     (((Scheme.Modules.restrictFunctor V.ι).obj ((naiveCotangentModules f).X 0)).val.map
       (homOfLE (le_top (a := W))).op
       (restrictTop V ((naiveCotangentModules f).X 0) (descDatumZero f hVU m)))) ?_
-  refine Eq.trans ?_ (congrArg (fun r : ToType (TopCat.Presheaf.stalk X.sheaf.obj x.val) =>
+  refine Eq.trans ?_ (congrArg (fun r : ToType (TopCat.Presheaf.stalk X.sheaf.obj x.1) =>
       r • (show (Algebra.Generators.self
             (ToType (TopCat.Presheaf.stalk ((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj
-                Y.sheaf).obj x.val))
-            (ToType (TopCat.Presheaf.stalk X.sheaf.obj x.val))).toExtension.CotangentSpace from
+                Y.sheaf).obj x.1))
+            (ToType (TopCat.Presheaf.stalk X.sheaf.obj x.1))).toExtension.CotangentSpace from
         Algebra.Extension.CotangentSpace.map
-          (Stacks.NaiveCotangentAffineComparison.canonicalStalkHom f hVU x.property
-              (hVU x.property)) m))
+          (Stacks.NaiveCotangentAffineComparison.canonicalStalkHom f hVU x.2 (hVU x.2)) m))
     (stalkAlgEquiv_germ V x W hxW s)).symm
   refine congrArg (fun c : (Algebra.Generators.self
             (ToType (TopCat.Presheaf.stalk ((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj
-                Y.sheaf).obj x.val))
-            (ToType (TopCat.Presheaf.stalk X.sheaf.obj x.val))).toExtension.CotangentSpace =>
-    (show ToType (TopCat.Presheaf.stalk X.sheaf.obj x.val) from
-      (TopCat.Presheaf.germ X.sheaf.obj (V.ι ''ᵁ W) x.val
+                Y.sheaf).obj x.1))
+            (ToType (TopCat.Presheaf.stalk X.sheaf.obj x.1))).toExtension.CotangentSpace =>
+    (show ToType (TopCat.Presheaf.stalk X.sheaf.obj x.1) from
+      (TopCat.Presheaf.germ X.sheaf.obj (V.ι ''ᵁ W) x.1
         (show (x : X) ∈ V.ι ''ᵁ W by simpa using hxW)).hom s) • c) ?_
   refine Eq.trans (congrArg (stalkLegZero ((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj
       Y.sheaf) X.sheaf
-      (AlgebraicGeometry.inverseImageStructureMap f) x.val)
+      (AlgebraicGeometry.inverseImageStructureMap f) x.1)
     (Eq.trans (TopCat.Presheaf.germ_res_apply
         ((naiveCotangentModules f).X 0).val.presheaf
-        (V.ι.opensFunctor.map (homOfLE (le_top (a := W)))) x.val
+        (V.ι.opensFunctor.map (homOfLE (le_top (a := W)))) x.1
         (show (x : X) ∈ V.ι ''ᵁ W by simpa using hxW)
         (restrictTop V ((naiveCotangentModules f).X 0) (descDatumZero f hVU m)))
       (TopCat.Presheaf.germ_res_apply ((naiveCotangentModules f).X 0).val.presheaf
-        (eqToHom V.ι_image_top) x.val (show (x : X) ∈ V.ι ''ᵁ ⊤ by simp)
+        (eqToHom V.ι_image_top) x.1 (show (x : X) ∈ V.ι ''ᵁ ⊤ by simp)
         (descDatumZero f hVU m)))) ?_
   refine Eq.trans (congrArg (fun t : Γ((naiveCotangentModules f).X 0, V) =>
       stalkLegZero ((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj Y.sheaf) X.sheaf
-        (AlgebraicGeometry.inverseImageStructureMap f) x.val
+        (AlgebraicGeometry.inverseImageStructureMap f) x.1
         ((TopCat.Presheaf.germ (C := AddCommGrpCat.{u})
-          ((naiveCotangentModules f).X 0).val.presheaf V x.val x.property).hom t))
+          ((naiveCotangentModules f).X 0).val.presheaf V x.1 x.2).hom t))
     (ConcreteCategory.congr_arg (legZero (V := V) f) (DFunLike.congr_fun
       (Stacks.NaiveCotangentAffineComparison.sectionsBaseComparison_f₀ f hVU) m))) ?_
   refine Eq.trans (stalkLegZero_germ_sectionsTensorComparison ((TopCat.Sheaf.pullback
       CommRingCat.{u} f.base).obj Y.sheaf) X.sheaf
-    (AlgebraicGeometry.inverseImageStructureMap f) x.val V x.property
+    (AlgebraicGeometry.inverseImageStructureMap f) x.1 V x.2
     (Algebra.Extension.CotangentSpace.map
       (Stacks.NaiveCotangentAffineComparison.baseChangeSelfHom
         (R := Γ(Y, U)) (R' := ↑(((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj
             Y.sheaf).obj.obj (op V)))
         (A := ↑(X.sheaf.obj.obj (op V)))) m)) ?_
   exact Stacks.NaiveCotangentAffineIso.cotangentSpaceMap_germSelfHom_eq_canonicalStalkHom
-    f hVU x.property (hVU x.property) m
+    f hVU x.2 (hVU x.2) m
 
 /-- In degree `-1`, under `uNegOne` and `vNegOne`, the stalk of `comparisonMap f hVU` is the
 degree `-1` component of `NaiveCotangent.nlExtensionBaseChangeMap canonicalStalkHom`. -/
 theorem hp_all
     (ζ : letI := Stacks.NaiveCotangentAffineStalk.algebraAppLE f hVU
-      ToType (X.presheaf.stalk x.val) ⊗[Γ(X, V)] nlSelfModNegOne f hVU) :
+      ToType (X.presheaf.stalk x.1) ⊗[Γ(X, V)] nlSelfModNegOne f hVU) :
     letI := Stacks.NaiveCotangentAffineStalk.algebraAppLE f hVU
-    letI := Stacks.NaiveCotangentAffineStalk.algebraStalkInverseImage f (hVU x.property)
-    letI := Stacks.NaiveCotangentAffineStalk.algebraStalkInverseImageStructureMap f (x := x.val)
-    letI := Stacks.NaiveCotangentAffineStalk.algebraStalkOfAppLE f hVU x.property
-    haveI : IsScalarTower Γ(Y, U) Γ(X, V) ↑(X.presheaf.stalk x.val) :=
-      Stacks.NaiveCotangentAffineStalk.isScalarTower_appLE f hVU x.property
+    letI := Stacks.NaiveCotangentAffineStalk.algebraStalkInverseImage f (hVU x.2)
+    letI := Stacks.NaiveCotangentAffineStalk.algebraStalkInverseImageStructureMap f (x := x.1)
+    letI := Stacks.NaiveCotangentAffineStalk.algebraStalkOfAppLE f hVU x.2
+    haveI : IsScalarTower Γ(Y, U) Γ(X, V) ↑(X.presheaf.stalk x.1) :=
+      Stacks.NaiveCotangentAffineStalk.isScalarTower_appLE f hVU x.2
     haveI : IsScalarTower Γ(Y, U)
         ↑(TopCat.Presheaf.stalk ((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj Y.sheaf).obj
-            x.val) ↑(X.presheaf.stalk x.val) :=
-      Stacks.NaiveCotangentAffineStalk.isScalarTower_stalkInverseImage f hVU x.property (hVU
-          x.property)
+            x.1) ↑(X.presheaf.stalk x.1) :=
+      Stacks.NaiveCotangentAffineStalk.isScalarTower_stalkInverseImage f hVU x.2 (hVU x.2)
     vNegOne V x f
         (((AlgebraicGeometry.SheafOfModules.stalkFunctor V.toScheme.ringCatSheaf x).map
           ((comparisonMap f hVU).f (-1))) ((uNegOne V x f hVU).symm ζ)) =
       (NaiveCotangent.nlExtensionBaseChangeMap
-        (Stacks.NaiveCotangentAffineComparison.canonicalStalkHom f hVU x.property
-          (hVU x.property))).f₁ ζ := by
+        (Stacks.NaiveCotangentAffineComparison.canonicalStalkHom f hVU x.2
+          (hVU x.2))).f₁ ζ := by
   let := Stacks.NaiveCotangentAffineComparison.algebraAppLE' f hVU
   let := Stacks.NaiveCotangentAffineComparison.algebraBaseSection f hVU
   let := Stacks.NaiveCotangentAffineSections.algebraSections f V
   have _ := Stacks.NaiveCotangentAffineComparison.isScalarTower_baseSection f hVU
   let := Stacks.NaiveCotangentAffineStalk.algebraAppLE f hVU
   let := stalkAlgebra V.toScheme.toRingedSpace (alpha (V := V)) x
-  let _ : DecidableEq (OrderDual (TopologicalSpace.OpenNhds x.val)) := Classical.decEq _
-  let := Stacks.NaiveCotangentAffineStalk.algebraStalkInverseImage f (hVU x.property)
-  let := Stacks.NaiveCotangentAffineStalk.algebraStalkInverseImageStructureMap f (x := x.val)
-  let := Stacks.NaiveCotangentAffineStalk.algebraStalkOfAppLE f hVU x.property
+  let _ : DecidableEq (OrderDual (TopologicalSpace.OpenNhds x.1)) := Classical.decEq _
+  let := Stacks.NaiveCotangentAffineStalk.algebraStalkInverseImage f (hVU x.2)
+  let := Stacks.NaiveCotangentAffineStalk.algebraStalkInverseImageStructureMap f (x := x.1)
+  let := Stacks.NaiveCotangentAffineStalk.algebraStalkOfAppLE f hVU x.2
   let _ : Algebra (ToType (TopCat.Presheaf.stalk ((TopCat.Sheaf.pullback CommRingCat.{u}
-      f.base).obj Y.sheaf).obj x.val))
-      (ToType (TopCat.Presheaf.stalk X.sheaf.obj x.val)) :=
+      f.base).obj Y.sheaf).obj x.1))
+      (ToType (TopCat.Presheaf.stalk X.sheaf.obj x.1)) :=
     Stacks.RelativeDifferentialStalk.algebraStalk
-      (AlgebraicGeometry.inverseImageStructureMap f).hom x.val
-  have _ : IsScalarTower Γ(Y, U) Γ(X, V) ↑(X.presheaf.stalk x.val) :=
-    Stacks.NaiveCotangentAffineStalk.isScalarTower_appLE f hVU x.property
+      (AlgebraicGeometry.inverseImageStructureMap f).hom x.1
+  have _ : IsScalarTower Γ(Y, U) Γ(X, V) ↑(X.presheaf.stalk x.1) :=
+    Stacks.NaiveCotangentAffineStalk.isScalarTower_appLE f hVU x.2
   have _ : IsScalarTower Γ(Y, U)
-      ↑(TopCat.Presheaf.stalk
-          ((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj Y.sheaf).obj x.val)
-          ↑(X.presheaf.stalk x.val) :=
-    Stacks.NaiveCotangentAffineStalk.isScalarTower_stalkInverseImage f hVU x.property (hVU
-        x.property)
+      ↑(TopCat.Presheaf.stalk ((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj Y.sheaf).obj x.1)
+          ↑(X.presheaf.stalk x.1) :=
+    Stacks.NaiveCotangentAffineStalk.isScalarTower_stalkInverseImage f hVU x.2 (hVU x.2)
   let Psi := (AlgebraicGeometry.SheafOfModules.stalkFunctor V.toScheme.ringCatSheaf x).map
     ((comparisonMap f hVU).f (-1))
   refine apply_symm_eq_of_forall_tmul (uNegOne V x f hVU) Psi.hom (vNegOne V x f) _ ?_ ζ
@@ -635,10 +625,10 @@ theorem hp_all
   obtain ⟨ξ, rfl⟩ := (stalkAlgEquiv V x).surjective t
   obtain ⟨W, hxW, sec, rfl⟩ := TopCat.Presheaf.exists_germ_eq V.toScheme.presheaf ξ
   exact Eq.trans (hp_tmul V x f hVU W hxW sec m)
-    (LinearMap.liftBaseChange_tmul (ToType (X.presheaf.stalk x.val))
+    (LinearMap.liftBaseChange_tmul (ToType (X.presheaf.stalk x.1))
       (Algebra.Extension.Cotangent.map
-        (Stacks.NaiveCotangentAffineComparison.canonicalStalkHom f hVU x.property
-          (hVU x.property))) _ _).symm
+        (Stacks.NaiveCotangentAffineComparison.canonicalStalkHom f hVU x.2
+          (hVU x.2))) _ _).symm
 
 /-- In degree `-1`, the stalk of `comparisonMap f hVU` is `vNegOne.symm` composed with the
 degree `-1` component of `NaiveCotangent.nlExtensionBaseChangeMap canonicalStalkHom` and
@@ -647,22 +637,21 @@ theorem hp
     (z : ToType (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u})
       ((associatedNaiveCotangentComplex f hVU).X (-1)).val.presheaf x)) :
     letI := Stacks.NaiveCotangentAffineStalk.algebraAppLE f hVU
-    letI := Stacks.NaiveCotangentAffineStalk.algebraStalkInverseImage f (hVU x.property)
-    letI := Stacks.NaiveCotangentAffineStalk.algebraStalkInverseImageStructureMap f (x := x.val)
-    letI := Stacks.NaiveCotangentAffineStalk.algebraStalkOfAppLE f hVU x.property
-    haveI : IsScalarTower Γ(Y, U) Γ(X, V) ↑(X.presheaf.stalk x.val) :=
-      Stacks.NaiveCotangentAffineStalk.isScalarTower_appLE f hVU x.property
+    letI := Stacks.NaiveCotangentAffineStalk.algebraStalkInverseImage f (hVU x.2)
+    letI := Stacks.NaiveCotangentAffineStalk.algebraStalkInverseImageStructureMap f (x := x.1)
+    letI := Stacks.NaiveCotangentAffineStalk.algebraStalkOfAppLE f hVU x.2
+    haveI : IsScalarTower Γ(Y, U) Γ(X, V) ↑(X.presheaf.stalk x.1) :=
+      Stacks.NaiveCotangentAffineStalk.isScalarTower_appLE f hVU x.2
     haveI : IsScalarTower Γ(Y, U)
         ↑(TopCat.Presheaf.stalk ((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj Y.sheaf).obj
-            x.val) ↑(X.presheaf.stalk x.val) :=
-      Stacks.NaiveCotangentAffineStalk.isScalarTower_stalkInverseImage f hVU x.property (hVU
-          x.property)
+            x.1) ↑(X.presheaf.stalk x.1) :=
+      Stacks.NaiveCotangentAffineStalk.isScalarTower_stalkInverseImage f hVU x.2 (hVU x.2)
     ((AlgebraicGeometry.SheafOfModules.stalkFunctor V.toScheme.ringCatSheaf x).map
         ((comparisonMap f hVU).f (-1))) z =
       (vNegOne V x f).symm
         ((NaiveCotangent.nlExtensionBaseChangeMap
-          (Stacks.NaiveCotangentAffineComparison.canonicalStalkHom f hVU x.property
-            (hVU x.property))).f₁ (uNegOne V x f hVU z)) := by
+          (Stacks.NaiveCotangentAffineComparison.canonicalStalkHom f hVU x.2
+            (hVU x.2))).f₁ (uNegOne V x f hVU z)) := by
   exact apply_eq_symm_of_forall (uNegOne V x f hVU) (vNegOne V x f) _ _
     (hp_all V x f hVU) z
 
@@ -670,47 +659,44 @@ theorem hp
 `0` component of `NaiveCotangent.nlExtensionBaseChangeMap canonicalStalkHom`. -/
 theorem hq_all
     (ζ : letI := Stacks.NaiveCotangentAffineStalk.algebraAppLE f hVU
-      ToType (X.presheaf.stalk x.val) ⊗[Γ(X, V)] nlSelfModZero f hVU) :
+      ToType (X.presheaf.stalk x.1) ⊗[Γ(X, V)] nlSelfModZero f hVU) :
     letI := Stacks.NaiveCotangentAffineStalk.algebraAppLE f hVU
-    letI := Stacks.NaiveCotangentAffineStalk.algebraStalkInverseImage f (hVU x.property)
-    letI := Stacks.NaiveCotangentAffineStalk.algebraStalkInverseImageStructureMap f (x := x.val)
-    letI := Stacks.NaiveCotangentAffineStalk.algebraStalkOfAppLE f hVU x.property
-    haveI : IsScalarTower Γ(Y, U) Γ(X, V) ↑(X.presheaf.stalk x.val) :=
-      Stacks.NaiveCotangentAffineStalk.isScalarTower_appLE f hVU x.property
+    letI := Stacks.NaiveCotangentAffineStalk.algebraStalkInverseImage f (hVU x.2)
+    letI := Stacks.NaiveCotangentAffineStalk.algebraStalkInverseImageStructureMap f (x := x.1)
+    letI := Stacks.NaiveCotangentAffineStalk.algebraStalkOfAppLE f hVU x.2
+    haveI : IsScalarTower Γ(Y, U) Γ(X, V) ↑(X.presheaf.stalk x.1) :=
+      Stacks.NaiveCotangentAffineStalk.isScalarTower_appLE f hVU x.2
     haveI : IsScalarTower Γ(Y, U)
         ↑(TopCat.Presheaf.stalk ((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj Y.sheaf).obj
-            x.val) ↑(X.presheaf.stalk x.val) :=
-      Stacks.NaiveCotangentAffineStalk.isScalarTower_stalkInverseImage f hVU x.property (hVU
-          x.property)
+            x.1) ↑(X.presheaf.stalk x.1) :=
+      Stacks.NaiveCotangentAffineStalk.isScalarTower_stalkInverseImage f hVU x.2 (hVU x.2)
     vZero V x f
         (((AlgebraicGeometry.SheafOfModules.stalkFunctor V.toScheme.ringCatSheaf x).map
           ((comparisonMap f hVU).f 0)) ((uZero V x f hVU).symm ζ)) =
       (NaiveCotangent.nlExtensionBaseChangeMap
-        (Stacks.NaiveCotangentAffineComparison.canonicalStalkHom f hVU x.property
-          (hVU x.property))).f₀ ζ := by
+        (Stacks.NaiveCotangentAffineComparison.canonicalStalkHom f hVU x.2
+          (hVU x.2))).f₀ ζ := by
   let := Stacks.NaiveCotangentAffineComparison.algebraAppLE' f hVU
   let := Stacks.NaiveCotangentAffineComparison.algebraBaseSection f hVU
   let := Stacks.NaiveCotangentAffineSections.algebraSections f V
   have _ := Stacks.NaiveCotangentAffineComparison.isScalarTower_baseSection f hVU
   let := Stacks.NaiveCotangentAffineStalk.algebraAppLE f hVU
   let := stalkAlgebra V.toScheme.toRingedSpace (alpha (V := V)) x
-  let _ : DecidableEq (OrderDual (TopologicalSpace.OpenNhds x.val)) := Classical.decEq _
-  let := Stacks.NaiveCotangentAffineStalk.algebraStalkInverseImage f (hVU x.property)
-  let := Stacks.NaiveCotangentAffineStalk.algebraStalkInverseImageStructureMap f (x := x.val)
-  let := Stacks.NaiveCotangentAffineStalk.algebraStalkOfAppLE f hVU x.property
+  let _ : DecidableEq (OrderDual (TopologicalSpace.OpenNhds x.1)) := Classical.decEq _
+  let := Stacks.NaiveCotangentAffineStalk.algebraStalkInverseImage f (hVU x.2)
+  let := Stacks.NaiveCotangentAffineStalk.algebraStalkInverseImageStructureMap f (x := x.1)
+  let := Stacks.NaiveCotangentAffineStalk.algebraStalkOfAppLE f hVU x.2
   let _ : Algebra (ToType (TopCat.Presheaf.stalk ((TopCat.Sheaf.pullback CommRingCat.{u}
-      f.base).obj Y.sheaf).obj x.val))
-      (ToType (TopCat.Presheaf.stalk X.sheaf.obj x.val)) :=
+      f.base).obj Y.sheaf).obj x.1))
+      (ToType (TopCat.Presheaf.stalk X.sheaf.obj x.1)) :=
     Stacks.RelativeDifferentialStalk.algebraStalk
-      (AlgebraicGeometry.inverseImageStructureMap f).hom x.val
-  have _ : IsScalarTower Γ(Y, U) Γ(X, V) ↑(X.presheaf.stalk x.val) :=
-    Stacks.NaiveCotangentAffineStalk.isScalarTower_appLE f hVU x.property
+      (AlgebraicGeometry.inverseImageStructureMap f).hom x.1
+  have _ : IsScalarTower Γ(Y, U) Γ(X, V) ↑(X.presheaf.stalk x.1) :=
+    Stacks.NaiveCotangentAffineStalk.isScalarTower_appLE f hVU x.2
   have _ : IsScalarTower Γ(Y, U)
-      ↑(TopCat.Presheaf.stalk
-          ((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj Y.sheaf).obj x.val)
-          ↑(X.presheaf.stalk x.val) :=
-    Stacks.NaiveCotangentAffineStalk.isScalarTower_stalkInverseImage f hVU x.property (hVU
-        x.property)
+      ↑(TopCat.Presheaf.stalk ((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj Y.sheaf).obj x.1)
+          ↑(X.presheaf.stalk x.1) :=
+    Stacks.NaiveCotangentAffineStalk.isScalarTower_stalkInverseImage f hVU x.2 (hVU x.2)
   let Psi := (AlgebraicGeometry.SheafOfModules.stalkFunctor V.toScheme.ringCatSheaf x).map
     ((comparisonMap f hVU).f 0)
   refine apply_symm_eq_of_forall_tmul (uZero V x f hVU) Psi.hom (vZero V x f) _ ?_ ζ
@@ -718,10 +704,10 @@ theorem hq_all
   obtain ⟨ξ, rfl⟩ := (stalkAlgEquiv V x).surjective t
   obtain ⟨W, hxW, sec, rfl⟩ := TopCat.Presheaf.exists_germ_eq V.toScheme.presheaf ξ
   exact Eq.trans (hq_tmul V x f hVU W hxW sec m)
-    (LinearMap.liftBaseChange_tmul (ToType (X.presheaf.stalk x.val))
+    (LinearMap.liftBaseChange_tmul (ToType (X.presheaf.stalk x.1))
       (Algebra.Extension.CotangentSpace.map
-        (Stacks.NaiveCotangentAffineComparison.canonicalStalkHom f hVU x.property
-          (hVU x.property))) _ _).symm
+        (Stacks.NaiveCotangentAffineComparison.canonicalStalkHom f hVU x.2
+          (hVU x.2))) _ _).symm
 
 /-- In degree `0`, the stalk of `comparisonMap f hVU` is `vZero.symm` composed with the degree
 `0` component of `NaiveCotangent.nlExtensionBaseChangeMap canonicalStalkHom` and `uZero`. -/
@@ -729,22 +715,21 @@ theorem hq
     (z : ToType (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u})
       ((associatedNaiveCotangentComplex f hVU).X 0).val.presheaf x)) :
     letI := Stacks.NaiveCotangentAffineStalk.algebraAppLE f hVU
-    letI := Stacks.NaiveCotangentAffineStalk.algebraStalkInverseImage f (hVU x.property)
-    letI := Stacks.NaiveCotangentAffineStalk.algebraStalkInverseImageStructureMap f (x := x.val)
-    letI := Stacks.NaiveCotangentAffineStalk.algebraStalkOfAppLE f hVU x.property
-    haveI : IsScalarTower Γ(Y, U) Γ(X, V) ↑(X.presheaf.stalk x.val) :=
-      Stacks.NaiveCotangentAffineStalk.isScalarTower_appLE f hVU x.property
+    letI := Stacks.NaiveCotangentAffineStalk.algebraStalkInverseImage f (hVU x.2)
+    letI := Stacks.NaiveCotangentAffineStalk.algebraStalkInverseImageStructureMap f (x := x.1)
+    letI := Stacks.NaiveCotangentAffineStalk.algebraStalkOfAppLE f hVU x.2
+    haveI : IsScalarTower Γ(Y, U) Γ(X, V) ↑(X.presheaf.stalk x.1) :=
+      Stacks.NaiveCotangentAffineStalk.isScalarTower_appLE f hVU x.2
     haveI : IsScalarTower Γ(Y, U)
         ↑(TopCat.Presheaf.stalk ((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj Y.sheaf).obj
-            x.val) ↑(X.presheaf.stalk x.val) :=
-      Stacks.NaiveCotangentAffineStalk.isScalarTower_stalkInverseImage f hVU x.property (hVU
-          x.property)
+            x.1) ↑(X.presheaf.stalk x.1) :=
+      Stacks.NaiveCotangentAffineStalk.isScalarTower_stalkInverseImage f hVU x.2 (hVU x.2)
     ((AlgebraicGeometry.SheafOfModules.stalkFunctor V.toScheme.ringCatSheaf x).map
         ((comparisonMap f hVU).f 0)) z =
       (vZero V x f).symm
         ((NaiveCotangent.nlExtensionBaseChangeMap
-          (Stacks.NaiveCotangentAffineComparison.canonicalStalkHom f hVU x.property
-            (hVU x.property))).f₀ (uZero V x f hVU z)) := by
+          (Stacks.NaiveCotangentAffineComparison.canonicalStalkHom f hVU x.2
+            (hVU x.2))).f₀ (uZero V x f hVU z)) := by
   exact apply_eq_symm_of_forall (uZero V x f hVU) (vZero V x f) _ _
     (hq_all V x f hVU) z
 
@@ -755,41 +740,37 @@ theorem quasiIso_comparisonMap (hU : IsAffineOpen U) (hV : IsAffineOpen V) :
     QuasiIso (comparisonMap f hVU) := by
   refine AlgebraicGeometry.SheafOfModules.quasiIso_of_forall_stalk_quasiIso _ _ fun x => ?_
   let := Stacks.NaiveCotangentAffineStalk.algebraAppLE f hVU
-  let _ : Algebra Γ(X, V) (ToType (X.presheaf.stalk x.val)) :=
-    X.presheaf.algebra_section_stalk (⟨x.val, x.property⟩ : V)
-  let := Stacks.NaiveCotangentAffineStalk.algebraStalkInverseImage f (hVU x.property)
-  let := Stacks.NaiveCotangentAffineStalk.algebraStalkInverseImageStructureMap f (x := x.val)
-  let := Stacks.NaiveCotangentAffineStalk.algebraStalkOfAppLE f hVU x.property
+  let _ : Algebra Γ(X, V) (ToType (X.presheaf.stalk x.1)) :=
+    X.presheaf.algebra_section_stalk (⟨x.1, x.2⟩ : V)
+  let := Stacks.NaiveCotangentAffineStalk.algebraStalkInverseImage f (hVU x.2)
+  let := Stacks.NaiveCotangentAffineStalk.algebraStalkInverseImageStructureMap f (x := x.1)
+  let := Stacks.NaiveCotangentAffineStalk.algebraStalkOfAppLE f hVU x.2
   let _ : Algebra (ToType (TopCat.Presheaf.stalk ((TopCat.Sheaf.pullback CommRingCat.{u}
-      f.base).obj Y.sheaf).obj x.val))
-      (ToType (TopCat.Presheaf.stalk X.sheaf.obj x.val)) :=
+      f.base).obj Y.sheaf).obj x.1))
+      (ToType (TopCat.Presheaf.stalk X.sheaf.obj x.1)) :=
     Stacks.RelativeDifferentialStalk.algebraStalk
-      (AlgebraicGeometry.inverseImageStructureMap f).hom x.val
-  have _ : IsScalarTower Γ(Y, U) Γ(X, V) ↑(X.presheaf.stalk x.val) :=
-    Stacks.NaiveCotangentAffineStalk.isScalarTower_appLE f hVU x.property
+      (AlgebraicGeometry.inverseImageStructureMap f).hom x.1
+  have _ : IsScalarTower Γ(Y, U) Γ(X, V) ↑(X.presheaf.stalk x.1) :=
+    Stacks.NaiveCotangentAffineStalk.isScalarTower_appLE f hVU x.2
   have _ : IsScalarTower Γ(Y, U)
-      ↑(TopCat.Presheaf.stalk
-          ((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj Y.sheaf).obj x.val)
-          ↑(X.presheaf.stalk x.val) :=
-    Stacks.NaiveCotangentAffineStalk.isScalarTower_stalkInverseImage f hVU x.property (hVU
-        x.property)
+      ↑(TopCat.Presheaf.stalk ((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj Y.sheaf).obj x.1)
+          ↑(X.presheaf.stalk x.1) :=
+    Stacks.NaiveCotangentAffineStalk.isScalarTower_stalkInverseImage f hVU x.2 (hVU x.2)
   have hqi :=
     Stacks.NaiveCotangentAffineComparison.isQuasiIso_nlExtensionBaseChangeMap_canonicalStalkHom
-      f hVU x.property (hVU x.property) hU hV
+      f hVU x.2 (hVU x.2) hU hV
   exact CochainComplex.quasiIso_of_isZero_X_of_addEquiv _
     (isZero_src V x f hVU)
     (isZero_tgt V x f)
     (uNegOne V x f hVU) (uZero V x f hVU) (vNegOne V x f) (vZero V x f)
-    (LinearMap.baseChange (ToType (X.presheaf.stalk x.val)) (nlSelfModD f hVU).hom)
+    (LinearMap.baseChange (ToType (X.presheaf.stalk x.1)) (nlSelfModD f hVU).hom)
     (Algebra.Generators.self (ToType (TopCat.Presheaf.stalk ((TopCat.Sheaf.pullback CommRingCat.{u}
-        f.base).obj Y.sheaf).obj x.val))
-      (ToType (TopCat.Presheaf.stalk X.sheaf.obj x.val))).toExtension.cotangentComplex
+        f.base).obj Y.sheaf).obj x.1))
+      (ToType (TopCat.Presheaf.stalk X.sheaf.obj x.1))).toExtension.cotangentComplex
     ((NaiveCotangent.nlExtensionBaseChangeMap
-      (Stacks.NaiveCotangentAffineComparison.canonicalStalkHom f hVU x.property
-          (hVU x.property))).f₁)
+      (Stacks.NaiveCotangentAffineComparison.canonicalStalkHom f hVU x.2 (hVU x.2))).f₁)
     ((NaiveCotangent.nlExtensionBaseChangeMap
-      (Stacks.NaiveCotangentAffineComparison.canonicalStalkHom f hVU x.property
-          (hVU x.property))).f₀)
+      (Stacks.NaiveCotangentAffineComparison.canonicalStalkHom f hVU x.2 (hVU x.2))).f₀)
     (fun z => Eq.symm (((uZero V x f hVU).symm_apply_eq).mpr (src_d V x f hVU z).symm))
     (fun z => Eq.symm (((vZero V x f).symm_apply_eq).mpr (tgt_d V x f z).symm))
     (hp V x f hVU) (hq V x f hVU)

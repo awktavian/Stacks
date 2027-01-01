@@ -104,7 +104,7 @@ private lemma exists_equal_section_stage
       apply AffineSpace.hom_ext
       · simp [f, Category.assoc]
       · intro k
-        change (pullback.snd X.hom p).appTop (p.appTop
+        show (pullback.snd X.hom p).appTop (p.appTop
           ((AffineSpace.homOfVector (𝟙 (D.obj i)) (fun _ : PUnit.{u + 1} => s)).appTop _)) =
           (pullback.snd X.hom p).appTop (p.appTop
           ((AffineSpace.homOfVector (𝟙 (D.obj i)) (fun _ : PUnit.{u + 1} => t)).appTop _))
@@ -458,7 +458,7 @@ private lemma relativeGlobalCompleteIntersection_isStableUnderCobaseChange :
   constructor
   intro R S R' S' f g f' g' hsq hf
   algebraize [f.hom, g.hom, f'.hom, g'.hom, f'.hom.comp g.hom]
-  have : IsScalarTower R S S' := .of_algebraMap_eq fun x => congr($(hsq.toCommSq.w).hom x)
+  have : IsScalarTower R S S' := .of_algebraMap_eq fun x => congr($(hsq.1.1).hom x)
   have : Algebra.IsPushout R S R' S' := (CommRingCat.isPushout_iff_isPushout.mp hsq).symm
   let : Algebra.IsRelativeGlobalCompleteIntersection R S := hf
   exact Algebra.IsRelativeGlobalCompleteIntersection.baseChange R S R' S'
@@ -507,7 +507,7 @@ private lemma exists_relativeGlobalCompleteIntersection_finiteType_model
     (fun i => algebraMap_base_ring_comp R₀ S₀ i)
     (base_jointly_surjective R₀)
     (fun i x h => ⟨i, le_rfl, by
-      change x = 0
+      show x = 0
       exact (algebraMap_base_injective R₀ i) (by simpa [baseToRing] using h)⟩)
     (ring_colimit R₀ S₀ (S := B)).1
     (fun i x h => by
@@ -519,7 +519,7 @@ private lemma exists_relativeGlobalCompleteIntersection_finiteType_model
     CommRingCat.ofHom (algebraMap (Ring R₀ S₀ i) B),
     Algebra.FinitePresentation.of_finiteType.mp inferInstance, ?_,
     CommRingCat.isPushout_iff_isPushout.mpr (ringToRing_isPushout R₀ S₀ (S := B) i)⟩
-  change @Algebra.IsRelativeGlobalCompleteIntersection (Base R₀ i) _ (Ring R₀ S₀ i) _
+  show @Algebra.IsRelativeGlobalCompleteIntersection (Base R₀ i) _ (Ring R₀ S₀ i) _
     (algebraMap (Base R₀ i) (Ring R₀ S₀ i)).toAlgebra
   convert hi using 1
   exact toAlgebra_algebraMap
@@ -603,7 +603,7 @@ private lemma iSup_basicOpen_eq_top_iff_span
     {X : Scheme.{u}} [IsAffine X] {J : Type w} (t : J → Γ(X, ⊤)) :
     (⨆ j, X.basicOpen (t j)) = ⊤ ↔ Ideal.span (Set.range t) = ⊤ := by
   have heq : (⨆ j, X.basicOpen (t j)) =
-      ⨆ j : Set.range t, X.basicOpen j.val := by
+      ⨆ j : Set.range t, X.basicOpen j.1 := by
     apply le_antisymm
     · apply iSup_le
       intro j
@@ -625,15 +625,15 @@ private lemma exists_stage_preimage_eq_top
   obtain ⟨s, hs, hsW⟩ :=
     isCompact_and_isOpen_iff_finite_and_eq_biUnion_basicOpen.mp ⟨hW, W.isOpen⟩
   let : Finite s := hs
-  have heq : W = ⨆ j : s, (D.obj i).basicOpen j.val := by
+  have heq : W = ⨆ j : s, (D.obj i).basicOpen j.1 := by
     apply TopologicalSpace.Opens.ext
     simpa only [TopologicalSpace.Opens.coe_iSup, Set.iUnion_subtype] using hsW
   have key {Y : Scheme.{u}} [IsAffine Y] (p : Y ⟶ D.obj i) :
-      p ⁻¹ᵁ W = ⊤ ↔ Ideal.span (Set.range fun j : s => p.appTop j.val) = ⊤ := by
+      p ⁻¹ᵁ W = ⊤ ↔ Ideal.span (Set.range fun j : s => p.appTop j.1) = ⊤ := by
     rw [heq, Scheme.Hom.preimage_iSup]
     simp only [Scheme.preimage_basicOpen_top]
     exact iSup_basicOpen_eq_top_iff_span _
-  obtain ⟨k, g, hg⟩ := exists_stage_span_eq_top D c hc i (fun j : s => j.val)
+  obtain ⟨k, g, hg⟩ := exists_stage_span_eq_top D c hc i (fun j : s => j.1)
     ((key (Y := c.pt) (c.π.app i)).mp h)
   exact ⟨k, g, (key (D.map g)).mpr hg⟩
 
@@ -698,7 +698,7 @@ private lemma exists_covering_of_models
     exact isCompact_range (Z j).hom.continuous
   have hWlim : (c.π.app k) ⁻¹ᵁ W = ⊤ := by
     apply TopologicalSpace.Opens.ext
-    change (c.π.app k) ⁻¹' (⋃ j, Set.range (Z j).hom) = Set.univ
+    show (c.π.app k) ⁻¹' (⋃ j, Set.range (Z j).hom) = Set.univ
     rw [Set.preimage_iUnion]
     simp_rw [← Scheme.Pullback.range_snd]
     rw [← hcover]
@@ -713,7 +713,7 @@ private lemma exists_covering_of_models
   · intro j
     let := hZ j
     exact hbase _ _ (hZP j)
-  · change (⋃ j, Set.range (pullback.snd (Z j).hom (D.map h))) = Set.univ
+  · show (⋃ j, Set.range (pullback.snd (Z j).hom (D.map h))) = Set.univ
     simp_rw [Scheme.Pullback.range_snd]
     rw [← Set.preimage_iUnion]
     exact congrArg (fun U : (D.obj l).Opens => (U : Set (D.obj l))) hh
@@ -796,7 +796,7 @@ theorem exists_standardZariskiCovering_of_isLimit
   have hsectionFinal (j : 𝒰.I₀) : (c.π.app iFinal).appTop (tFinal j) = s j :=
     (appTop_transport D c fFinal (t j)).trans (ht j)
   refine ⟨iFinal, 𝒰ᵢ, ⟨h𝒰.1, fun j => ⟨tFinal j, Iso.refl _, rfl⟩⟩, Equiv.refl _, fun j => ?_⟩
-  change Nonempty ((Over.pullback (c.π.app iFinal)).obj
+  show Nonempty ((Over.pullback (c.π.app iFinal)).obj
     (Over.mk (((D.obj iFinal).basicOpen (tFinal j)).ι)) ≅ Over.mk (𝒰.f j))
   exact nonempty_pullback_basicOpen_ι_iso (c.π.app iFinal) (tFinal j) (𝒰.f j)
     ((hrange j).trans (congrArg c.pt.basicOpen (hsectionFinal j).symm))

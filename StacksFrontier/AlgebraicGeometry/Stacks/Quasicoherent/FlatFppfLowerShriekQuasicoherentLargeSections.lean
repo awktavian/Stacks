@@ -158,7 +158,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 `y : (Sch/U) ⟶ 𝒳` to `y` lies over the identity of `U`, hence is an isomorphism. -/
 theorem isIso_primedSiteFunctorTerminalHom_hom (z : FlatFppf B S hS 𝒳) :
     IsIso (primedSiteFunctorTerminalHom B S hS 𝒳 z).hom := by
-  change IsIso (Functor.TwoYoneda.chosenLift 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids
+  show IsIso (Functor.TwoYoneda.chosenLift 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids
     (𝒳.val.val.p.obj z.obj) (Functor.Fiber.mk (a := z.obj) rfl) (Over.mk (𝟙 _))).φ
   have : IsIso (Over.mk (𝟙 (𝒳.val.val.p.obj z.obj))).hom :=
     inferInstanceAs (IsIso (𝟙 (𝒳.val.val.p.obj z.obj)))
@@ -237,7 +237,7 @@ theorem isQuasicoherentOnSite_moduleLowerShriekSucc
   let P : 𝒳.val.val.obj → Prop := fun z =>
     ∃ hz : flatObject B S hS 𝒳.val z, (H.over ⟨z, hz⟩).HasGlobalPresentation
   have hP : ∀ x, flatObject B S hS 𝒳.val x →
-      Sieve.ofObjects (fun z : {z // flatObject B S hS 𝒳.val z ∧ P z} => z.val) x ∈
+      Sieve.ofObjects (fun z : {z // flatObject B S hS 𝒳.val z ∧ P z} => z.1) x ∈
         AlgebraicGeometry.Stack.fppfTopology B S hS 𝒳.val x := by
     intro x hx
     obtain ⟨I, V, g, hcov, hpres⟩ := hH.locally_hasGlobalPresentation ⟨x, hx⟩

@@ -76,37 +76,37 @@ variable {B : BigEtaleSite.{u}} {X : B.Scheme} {ℓ : ℕ} [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [IsNoetherian X.obj]
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [IsNoetherian X.1]
 
 /-- A morphism of ℓ-adic sheaves, on the complexes concentrated in degree `0` of the `n`-th
 levels. -/
 public def LAdicSheaf.levelComplexMap {F G : LAdicSheaf.{u, u + 1} B X ℓ} (φ : F ⟶ G) (n : ℕ) :
     LAdicSheaf.levelComplex B X ℓ F n ⟶ LAdicSheaf.levelComplex B X ℓ G n :=
   ObjectProperty.homMk ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).map
-    ((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).functor.map
+    ((SmallEtale.sheafEquiv B X.1 X.property (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).functor.map
       (φ.app n)))
 
 end Levels
 
 variable {ℓ : ℕ} [Fact ℓ.Prime] {O : Type} [CommRing O] [Algebra ℤ_[ℓ] O] {d : ℕ}
   (b : Module.Basis (Fin d) ℤ_[ℓ] O) {m : ℕ}
-  (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
-  (σ : EtaleFundamentalGroup X.obj x →* GL (Fin m) O)
+  (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (x : GeometricPoint X.1)
+  (σ : EtaleFundamentalGroup X.1 x →* GL (Fin m) O)
   (hρ : Continuous ((Units.map (coefficientMatrixRingHom b m).toMonoidHom).comp σ))
   [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [IsNoetherian X.obj]
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [IsNoetherian X.1]
 
 local notation "e₀" => canonicalFiniteLocallyConstantAbelianSheafEquivalence B X x
 
 /-- The `n`-th level `G` as a complex of sheaves of `Λ'`-modules concentrated in degree `0`. -/
 public abbrev coeffLevelComplex (n : ℕ) :
-    CochainComplex.Plus (EtaleModules.{u, 0} (coeffLevelRing ℓ O (n + 1)) X.obj) :=
+    CochainComplex.Plus (EtaleModules.{u, 0} (coeffLevelRing ℓ O (n + 1)) X.1) :=
   ⟨(CochainComplex.singleFunctor _ 0).obj (coeffLevelEtaleSheaf b B X x e₀ σ hρ n),
     CochainComplex.plus_singleFunctor_obj _⟩
 
@@ -114,13 +114,13 @@ public abbrev coeffLevelComplex (n : ℕ) :
 concentrated in degree `0`. -/
 public def coeffLevelComplexRestrictIso (n : ℕ) :
     (etaleModuleRestrictScalars (algebraMap (ZMod (ℓ ^ (n + 1))) (coeffLevelRing ℓ O (n + 1)))
-        X.obj).mapCochainComplexPlus.obj (coeffLevelComplex b B X x σ hρ n) ≅
+        X.1).mapCochainComplexPlus.obj (coeffLevelComplex b B X x σ hρ n) ≅
       LAdicSheaf.levelComplex B X ℓ (representationLAdicSheaf B X x e₀
         ((Units.map (coefficientMatrixRingHom b m).toMonoidHom).comp σ) hρ) n :=
   ObjectProperty.isoMk _
     ((HomologicalComplex.singleMapHomologicalComplex
         (etaleModuleRestrictScalars (algebraMap (ZMod (ℓ ^ (n + 1))) (coeffLevelRing ℓ O (n + 1)))
-          X.obj) (ComplexShape.up ℤ) 0).app (coeffLevelEtaleSheaf b B X x e₀ σ hρ n) ≪≫
+          X.1) (ComplexShape.up ℤ) 0).app (coeffLevelEtaleSheaf b B X x e₀ σ hρ n) ≪≫
       (HomologicalComplex.single _ (ComplexShape.up ℤ) 0).mapIso
         (coeffLevelEtaleSheafRestrictIso b B X x e₀ σ hρ n))
 
@@ -140,27 +140,20 @@ public theorem coeffLevelComplexRestrictIso_smul (n : ℕ) (c : O) :
     coeffLevelEtaleSheafRestrictIso_smul b B X x e₀ σ hρ n (coeffLevelRing.of ℓ O (n + 1) c)
   rw [coeffLevelSheafMap_of] at h
   have h1 := natTrans_mapHomologicalComplex_comp_singleMapHomologicalComplex (ComplexShape.up ℤ)
-    (etaleModuleRestrictScalars
-        (algebraMap (ZMod (ℓ ^ (n + 1))) (coeffLevelRing ℓ O (n + 1))) X.obj)
+    (etaleModuleRestrictScalars (algebraMap (ZMod (ℓ ^ (n + 1))) (coeffLevelRing ℓ O (n + 1))) X.1)
     (etaleModuleRestrictScalarsNatTrans (algebraMap (ZMod (ℓ ^ (n + 1)))
       (coeffLevelRing ℓ O (n + 1)))
       (restrictScalarsSMulNatTrans _ (coeffLevelRing.of ℓ O (n + 1) c))
-        X.obj) 0 (coeffLevelEtaleSheaf b B X x e₀ σ hρ n)
-  have h2 := congrArg (HomologicalComplex.single (EtaleModules.{u, 0} (ZMod (ℓ ^ (n + 1))) X.obj)
+        X.1) 0 (coeffLevelEtaleSheaf b B X x e₀ σ hρ n)
+  have h2 := congrArg (HomologicalComplex.single (EtaleModules.{u, 0} (ZMod (ℓ ^ (n + 1))) X.1)
     (ComplexShape.up ℤ) 0).map h
   rw [Functor.map_comp, Functor.map_comp] at h2
   exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) h1).trans ((Category.assoc _ _ _).trans
     ((congrArg (_ ≫ ·) h2).trans (Category.assoc _ _ _).symm)))
 
-omit [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
-    ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
-      (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [AlgebraicGeometry.IsNoetherian X.obj] in
 /-- **The `Λ'`-sheaf `G`, placed in degree `0`, lies in `D_ctf(X, Λ')`.** -/
 public theorem isCtf_coeffLevelComplex [Module.Finite ℤ_[ℓ] O] (n : ℕ) :
-    IsCtf B (B.obj X.obj X.property) (coeffLevelRing ℓ O (n + 1))
+    IsCtf B (B.obj X.1 X.2) (coeffLevelRing ℓ O (n + 1))
       (DerivedCategory.Q.obj (coeffLevelComplex b B X x σ hρ n).obj) := by
   refine IsRepresentedByConstructibleFlatEtaleComplex.isCtf B _
     ⟨(coeffLevelComplex b B X x σ hρ n).obj, 0, 0, inferInstance, inferInstance, fun i => ?_,
@@ -172,7 +165,7 @@ public theorem isCtf_coeffLevelComplex [Module.Finite ℤ_[ℓ] O] (n : ℕ) :
   · exact isConstructibleFlatEtaleModule_of_isZero B _ X
       (HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) 0 _ i hi)
 
-variable {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶ Spec (.of k)) [LocallyOfFiniteType f]
+variable {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k)) [LocallyOfFiniteType f]
   [QuasiCompact f] [IsSeparated f] (J : CompactificationOf (Over.mk f)) (kbar : Type u)
   [Field kbar] [IsAlgClosed kbar] [Algebra k kbar] [Algebra.IsAlgebraic k kbar]
   (p q : ℕ) [Fact p.Prime] [CharP k p] [CharP kbar p] (hcard : Fintype.card k = p ^ q)
@@ -183,7 +176,7 @@ at most one over `k` and `ℓ ≠ p`, `RΓ_c(X_k̄, ℱ_{ρ,n})` is perfect and
 `= ∑_{x ∈ X(k)} Tr_{Λ'/(ℤ/ℓⁿ⁺¹)}((1 ⊗ c) · Tr_{Λ'}(π_x | G_x̄))`, `G` the `n`-th level as a
 sheaf of `Λ' = ℤ/ℓⁿ⁺¹ ⊗ O`-modules. -/
 public theorem coeffLevel_twistedTraceFormula [Module.Free ℤ_[ℓ] O] [Module.Finite ℤ_[ℓ] O]
-    (hℓp : ℓ ≠ p) (hdim : topologicalKrullDim X.obj ≤ 1) [Fintype (rationalPoints f)] (n : ℕ)
+    (hℓp : ℓ ≠ p) (hdim : topologicalKrullDim X.1 ≤ 1) [Fintype (rationalPoints f)] (n : ℕ)
     (c : O) :
     ∃ (hP : StacksDraft.Perfect.IsPerfect (DerivedCategory.Plus.ι.obj
         (compactSupportFrobeniusCohomology.{u, 0} (ZMod (ℓ ^ (n + 1))) f J kbar
@@ -203,9 +196,9 @@ public theorem coeffLevel_twistedTraceFormula [Module.Free ℤ_[ℓ] O] [Module.
           (coeffLevelRing.of ℓ O (n + 1) c *
             Stacks.Trace.commutativeAdditiveCommutatorQuotientEval (coeffLevelRing ℓ O (n + 1))
               (perfectDerivedTrace (coeffLevelRing ℓ O (n + 1))
-                ⟨_, hKs (rationalGeometricPoint kbar y.val)⟩
+                ⟨_, hKs (rationalGeometricPoint kbar y.1)⟩
                 (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, 0}
-                  (coeffLevelRing ℓ O (n + 1)) kbar p q hcard y.val
+                  (coeffLevelRing ℓ O (n + 1)) kbar p q hcard y.1
                   (coeffLevelComplex b B X x σ hρ n))))) := by
   have : NeZero (ℓ ^ (n + 1)) := ⟨pow_ne_zero _ (Fact.out : ℓ.Prime).ne_zero⟩
   have hΛ : (Nat.card (coeffLevelRing ℓ O (n + 1)) : k) ≠ 0 := by
@@ -218,7 +211,7 @@ public theorem coeffLevel_twistedTraceFormula [Module.Free ℤ_[ℓ] O] [Module.
   have hcore := curveTraceCore (coeffLevelRing ℓ O (n + 1)) k hΛ kbar p q hcard
   obtain ⟨hKs, hperf, htr⟩ := perfectDerivedTrace_canonicalCompactSupportFrobenius_eq_sum_of_isCtf
     (coeffLevelRing ℓ O (n + 1)) kbar p q hcard hcore B f hdim J
-    (coeffLevelComplex b B X x σ hρ n) X.property (isCtf_coeffLevelComplex b B X x σ hρ n)
+    (coeffLevelComplex b B X x σ hρ n) X.2 (isCtf_coeffLevelComplex b B X x σ hρ n)
   obtain ⟨hres, htw⟩ :=
     perfectDerivedTrace_canonicalCompactSupportFrobenius_comp_restrictScalarsEndo
       (algebraMap (ZMod (ℓ ^ (n + 1))) (coeffLevelRing ℓ O (n + 1)))
@@ -231,7 +224,7 @@ public theorem coeffLevel_twistedTraceFormula [Module.Free ℤ_[ℓ] O] [Module.
   have hcomm : DerivedCategory.Plus.ι.map
         (canonicalCompactSupportFrobenius.{u, 0} (ZMod (ℓ ^ (n + 1))) f J kbar p q hcard
             ((etaleModuleRestrictScalars (algebraMap (ZMod (ℓ ^ (n + 1)))
-              (coeffLevelRing ℓ O (n + 1))) X.obj).mapCochainComplexPlus.obj
+              (coeffLevelRing ℓ O (n + 1))) X.1).mapCochainComplexPlus.obj
               (coeffLevelComplex b B X x σ hρ n)) ≫
           (compactSupportFrobeniusFunctor.{u, 0} (ZMod (ℓ ^ (n + 1))) f J kbar).map
             (etaleModuleRestrictScalarsComplexEndo (algebraMap (ZMod (ℓ ^ (n + 1)))

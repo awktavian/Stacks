@@ -190,14 +190,16 @@ private def coeffZeroLinear : polynomialModule (R := R) →ₗ[R] R where
 
 private lemma mulX_eq_rTensor (M : ModuleCat.{u} R) (z : extend.obj M) :
     (mulX.app M) z = (mulXLinear (R := R)).rTensor M z := by
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => simp
   | add x y hx hy => simp [hx, hy]
   | tmul p m => rfl
 
 private lemma augmentation_eq_rTensor (M : ModuleCat.{u} R) (z : extend.obj M) :
     (augmentation.app M) z =
       TensorProduct.lid R M ((coeffZeroLinear (R := R)).rTensor M z) := by
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => simp
   | add x y hx hy => simp [hx, hy]
   | tmul p m =>
     change augmentation.app M ((p : Polynomial R) ⊗ₜ[R, Polynomial.C] m) = _
@@ -223,7 +225,8 @@ private lemma polynomial_mulX_injective :
     Function.Injective (mulXLinear (R := R)) := by
   intro p q h
   change Polynomial R at p q
-  refine AddMonoidAlgebra.ext <| Finsupp.ext fun n => ?_
+  apply Polynomial.ext
+  intro n
   have := congrArg (fun f : Polynomial R => f.coeff (n + 1)) h
   change (Polynomial.X * (p : Polynomial R)).coeff (n + 1) =
     (Polynomial.X * (q : Polynomial R)).coeff (n + 1) at this

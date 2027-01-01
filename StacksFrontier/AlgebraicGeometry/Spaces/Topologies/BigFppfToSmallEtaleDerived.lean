@@ -66,7 +66,7 @@ big étale slice at `X` with the big fppf slice at `X`. -/
 abbrev fppfToBigEtaleAbelianPushforward :
     Sheaf (BigFppfSpaceOver.topology T X) AddCommGrpCat.{u + 1} ⥤
       Sheaf (E.bigEtaleTopology (etaleSpace T E h X)) AddCommGrpCat.{u + 1} :=
-  (Over.postEquiv (canonicalSpaceEquivalence T E h).val (X := X)).inverse.sheafPushforwardContinuous
+  (Over.postEquiv (canonicalSpaceEquivalence T E h).1 (X := X)).inverse.sheafPushforwardContinuous
     AddCommGrpCat.{u + 1} (E.bigEtaleTopology (etaleSpace T E h X)) (BigFppfSpaceOver.topology T X)
 
 /-- The adjunction `ε_X⁻¹ ⊣ ε_{X,*}` on abelian sheaves. -/
@@ -80,7 +80,7 @@ def fppfToBigEtaleAbelianAdjunction :
       (Functor.preservesLimits_sheafPushforwardContinuous _ _ _ _)
   exact (ProEtale.mapAbelianSheafAdjunction ε.adj).ofNatIsoRight
     (ProEtale.mapAbelianSheafRestrictionIso.{u + 1, u + 1, u + 1, u + 1, u + 1}
-      (Over.postEquiv (canonicalSpaceEquivalence T E h).val (X := X)).inverse)
+      (Over.postEquiv (canonicalSpaceEquivalence T E h).1 (X := X)).inverse)
 
 /-- The direct image `a_{X,*}` on abelian sheaves: `ε_{X,*}` followed by restriction to the small
 étale site. -/
@@ -189,7 +189,7 @@ theorem isIso_fppfToSmallEtale_derivedUnits_of
   · exact (fppfToBigEtaleAbelianPushforward T E h X).rightAcyclic.prop_of_iso
       ((fppfToSmallEtale_abelianInverseImageCompIso T E h X).app F).symm
       (rightAcyclic_fppfToBigEtaleAbelianPushforward_of T E h X hsch F)
-  · have := CategoryTheory.Adjunction.isIso_unit_of_iso (fppfToSmallEtaleAbelianAdjunction T E h X)
+  · have := Stacks.Adjunction.isIso_unit_of_comp_iso_id (fppfToSmallEtaleAbelianAdjunction T E h X)
       (fppfToSmallEtale_abelianInverseImage_comp_restrictionIso T E h X)
     infer_instance
 

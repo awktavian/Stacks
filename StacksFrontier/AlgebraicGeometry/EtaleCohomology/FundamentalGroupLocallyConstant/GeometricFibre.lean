@@ -38,18 +38,18 @@ universe u
 
 namespace AlgebraicGeometry
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (x : GeometricPoint X.1)
 
 /-- **Tag 0DV5 (1), explicitly.** The finite locally constant sheaves of sets on `X_étale` are
 the finite continuous `π₁(X, x)`-sets, by representing a sheaf by a finite étale cover (Tag 03RV)
 and taking the geometric fibre of the cover at `x` with its monodromy action (Tag 0BND (1)). -/
 def geometricFibreSetEquivalence :
     (isFiniteLocallyConstantSetSheaf.{u, u + 1, u + 1}
-        (SmallEtale.topology B X.obj X.property)).FullSubcategory ≌
-      (ContinuousGSet.isFinite.{u + 1, u + 1} (EtaleFundamentalGroup X.obj x)).FullSubcategory :=
+        (SmallEtale.topology B X.1 X.2)).FullSubcategory ≌
+      (ContinuousGSet.isFinite.{u + 1, u + 1} (EtaleFundamentalGroup X.1 x)).FullSubcategory :=
   (finiteLocallyConstantFiniteEtaleEquivalence B X).trans
-    ((finiteEtaleEquivalenceOfIsGaloisCategory X.obj x).trans
-      ((contActionUniverseEquivalence.{u, u + 1} (EtaleFundamentalGroup X.obj x)).trans
+    ((finiteEtaleEquivalenceOfIsGaloisCategory X.1 x).trans
+      ((contActionUniverseEquivalence.{u, u + 1} (EtaleFundamentalGroup X.1 x)).trans
         finiteContinuousGSetEquivalence.symm))
 
 /-- **Tag 0DV5 (2), built from the explicit form of part (1).** The finite locally constant
@@ -58,11 +58,11 @@ abelian sheaves on `X_étale` are the finite discrete `π₁(X, x)`-modules; the
 representing its underlying sheaf of sets. -/
 def geometricFibreAbelianEquivalence :
     (isFiniteLocallyConstantAbelianSheaf.{u, u + 1, u + 1}
-        (SmallEtale.topology B X.obj X.property)).FullSubcategory ≌
+        (SmallEtale.topology B X.1 X.2)).FullSubcategory ≌
       (ContinuousGAddCommGrp.isFinite.{u + 1, u + 1}
-        (EtaleFundamentalGroup X.obj x)).FullSubcategory :=
+        (EtaleFundamentalGroup X.1 x)).FullSubcategory :=
   finiteLocallyConstantAbelianEquivalenceOfSetEquivalence
-    (SmallEtale.topology B X.obj X.property) (EtaleFundamentalGroup X.obj x)
+    (SmallEtale.topology B X.1 X.2) (EtaleFundamentalGroup X.1 x)
     (geometricFibreSetEquivalence B X x)
 
 /-- The equivalence of Tag 0DV5 (2) built from the explicit form of part (1) is additive. -/
@@ -71,7 +71,7 @@ instance additive_geometricFibreAbelianEquivalence :
   set e := geometricFibreAbelianEquivalence B X x
   let : HasZeroObject
       (ContinuousGAddCommGrp.isFinite.{u + 1, u + 1}
-        (EtaleFundamentalGroup X.obj x)).FullSubcategory :=
+        (EtaleFundamentalGroup X.1 x)).FullSubcategory :=
     ⟨⟨e.functor.obj 0, isZero_equivalence_functor_obj e (isZero_zero _)⟩⟩
   let : e.functor.PreservesZeroMorphisms :=
     Functor.preservesZeroMorphisms_of_map_zero_object
@@ -81,14 +81,14 @@ instance additive_geometricFibreAbelianEquivalence :
 /-- The finite étale cover representing a finite locally constant sheaf of sets. -/
 abbrev representingCover :
     (isFiniteLocallyConstantSetSheaf.{u, u + 1, u + 1}
-        (SmallEtale.topology B X.obj X.property)).FullSubcategory ⥤ FiniteEtaleOver X.obj :=
+        (SmallEtale.topology B X.1 X.2)).FullSubcategory ⥤ FiniteEtaleOver X.1 :=
   (finiteLocallyConstantFiniteEtaleEquivalence B X).functor
 
 /-- **The underlying set of the `π₁(X, x)`-set attached to a sheaf is the geometric fibre of its
 representing cover.** -/
 def geometricFibreSetEquiv
     (Y : (isFiniteLocallyConstantSetSheaf.{u, u + 1, u + 1}
-      (SmallEtale.topology B X.obj X.property)).FullSubcategory) :
+      (SmallEtale.topology B X.1 X.2)).FullSubcategory) :
     ((geometricFibreSetEquivalence B X x).functor.obj Y).obj.obj.obj.V ≃
       (finiteEtaleFiberFunctor x).obj ((representingCover B X).obj Y) :=
   FintypeCat.uSwitchEquiv _
@@ -98,20 +98,20 @@ def geometricFibreSetEquiv
 on its representing cover. -/
 theorem geometricFibreSetEquiv_smul
     (Y : (isFiniteLocallyConstantSetSheaf.{u, u + 1, u + 1}
-      (SmallEtale.topology B X.obj X.property)).FullSubcategory) (σ : EtaleFundamentalGroup X.obj x)
+      (SmallEtale.topology B X.1 X.2)).FullSubcategory) (σ : EtaleFundamentalGroup X.1 x)
     (a : ((geometricFibreSetEquivalence B X x).functor.obj Y).obj.obj.obj.V) :
     geometricFibreSetEquiv B X x Y
         (((geometricFibreSetEquivalence B X x).functor.obj Y).obj.obj.obj.ρ σ a) =
-      (σ.asIso.app ((representingCover B X).obj Y)).hom (geometricFibreSetEquiv B X x Y a) := by
+      (σ.app ((representingCover B X).obj Y)).hom (geometricFibreSetEquiv B X x Y a) := by
   refine (FintypeCat.uSwitchEquiv_naturality
-    (((finiteEtaleEquivalenceOfIsGaloisCategory X.obj x).functor.obj
-      ((representingCover B X).obj Y)).obj.ρ σ).asHom a).symm.trans ?_
-  exact finiteEtaleEquivalenceOfIsGaloisCategory_action X.obj x _ σ _
+    (((finiteEtaleEquivalenceOfIsGaloisCategory X.1 x).functor.obj
+      ((representingCover B X).obj Y)).obj.ρ σ) a).symm.trans ?_
+  exact finiteEtaleEquivalenceOfIsGaloisCategory_action X.1 x _ σ _
 
 /-- The equivalence `geometricFibreSetEquiv` is natural in the sheaf. -/
 theorem geometricFibreSetEquiv_naturality
     {Y Y' : (isFiniteLocallyConstantSetSheaf.{u, u + 1, u + 1}
-      (SmallEtale.topology B X.obj X.property)).FullSubcategory} (f : Y ⟶ Y')
+      (SmallEtale.topology B X.1 X.2)).FullSubcategory} (f : Y ⟶ Y')
     (a : ((geometricFibreSetEquivalence B X x).functor.obj Y).obj.obj.obj.V) :
     geometricFibreSetEquiv B X x Y'
         (((geometricFibreSetEquivalence B X x).functor.map f).hom.hom.hom a) =
@@ -136,7 +136,7 @@ instance subsingleton_finiteEtaleFiber_terminalCover :
     Subsingleton ((finiteEtaleFiberFunctor y).obj (terminalCover Y)) :=
   ⟨fun a b ↦ Subtype.ext (by
     have : Mono (terminalCover Y).hom := inferInstanceAs (Mono (𝟙 Y))
-    exact (cancel_mono (terminalCover Y).hom).mp (a.property.trans b.property.symm))⟩
+    exact (cancel_mono (terminalCover Y).hom).mp (a.2.trans b.2.symm))⟩
 
 /-- **The geometric fibre of the trivial cover `∐_{i : ι} Y` is `ι`, with trivial monodromy.**
 The fibre functor preserves the finite coproduct, and the fibre of each copy of `Y` is a single
@@ -144,7 +144,7 @@ point fixed by every natural automorphism. -/
 theorem card_finiteEtaleFiber_trivialCover_and_smul [ConnectedSpace Y] :
     Nat.card ((finiteEtaleFiberFunctor y).obj (trivialCover ι)) = Nat.card ι ∧
       ∀ (σ : EtaleFundamentalGroup Y y) (a : (finiteEtaleFiberFunctor y).obj (trivialCover ι)),
-        (σ.asIso.app (trivialCover ι)).hom a = a := by
+        (σ.app (trivialCover ι)).hom a = a := by
   classical
   have := Fintype.ofFinite ι
   have := Stacks.FundamentalGroup.preservesFiniteColimits_finiteEtaleFiberFunctor y
@@ -166,9 +166,9 @@ theorem card_finiteEtaleFiber_trivialCover_and_smul [ConnectedSpace Y] :
     Cofan.eq_of_inj_apply_eq_of_isColimit hc' p₀ p₀ h
   refine ⟨(Nat.card_congr (Equiv.ofBijective pts ⟨hinj, hsurj⟩)).symm, fun σ a ↦ ?_⟩
   obtain ⟨i, rfl⟩ := hsurj a
-  have hn := congrArg (fun f ↦ f p₀) (σ.asIso.hom.naturality (c.ι.app ⟨i⟩))
+  have hn := congrArg (fun f ↦ f p₀) (σ.hom.naturality (c.ι.app ⟨i⟩))
   simp only [types_comp_apply] at hn
-  change σ.asIso.hom.app (trivialCover ι) ((finiteEtaleFiberFunctor y).map (c.ι.app ⟨i⟩) p₀) =
+  show σ.hom.app (trivialCover ι) ((finiteEtaleFiberFunctor y).map (c.ι.app ⟨i⟩) p₀) =
     (finiteEtaleFiberFunctor y).map (c.ι.app ⟨i⟩) p₀
   refine hn.trans ?_
   congr 1

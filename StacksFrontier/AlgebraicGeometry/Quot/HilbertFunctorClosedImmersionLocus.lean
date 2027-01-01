@@ -61,6 +61,10 @@ canonical models, which exist for every morphism with nothing assumed.
 
 open CategoryTheory CategoryTheory.Limits
 
+-- Left in place, this instance is selected ahead of `SheafOfModules.instAbelian` and leaves the
+-- module universe of every subobject and cokernel below unsolved.
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+
 universe u
 
 namespace AlgebraicGeometry.Space
@@ -78,8 +82,8 @@ variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsFinitePresentation
 a closed subspace of `X_T` is contained in the one cut out by a second closed subspace exactly
 when the second closed subspace is contained in the first. -/
 theorem definingIdealSubobject_le_iff
-    (Z₁ Z₂ : ClosedSubspaces B S hS (baseChangeSpace f (structureSheafTestScheme T)).obj) :
-    definingIdealSubobject f hf T Z₁ ≤ definingIdealSubobject f hf T Z₂ ↔ Z₂.val ≤ Z₁.val := by
+    (Z₁ Z₂ : ClosedSubspaces B S hS (baseChangeSpace f (structureSheafTestScheme T)).1) :
+    definingIdealSubobject f hf T Z₁ ≤ definingIdealSubobject f hf T Z₂ ↔ Z₂.1 ≤ Z₁.1 := by
   have m₁ := mono_definingIdealArrow f hf T Z₁
   have m₂ := mono_definingIdealArrow f hf T Z₂
   constructor
@@ -112,11 +116,11 @@ theorem definingIdealSubobject_le_iff
 /-- The subobject of `F_T` cut out by a closed subspace of `X_T` is quasi-coherent, being
 isomorphic to the defining ideal sheaf of the closed subspace (Stacks 03MB). -/
 theorem isQuasicoherentOnSite_definingIdealSubobject
-    (Z : ClosedSubspaces B S hS (baseChangeSpace f (structureSheafTestScheme T)).obj) :
+    (Z : ClosedSubspaces B S hS (baseChangeSpace f (structureSheafTestScheme T)).1) :
     SheafOfModules.IsQuasicoherentOnSite
       ((definingIdealSubobject f hf T Z : Modules.{u, u} B S hS
-        ((structureSheafQuotSituation f hf).space (structureSheafTestScheme T)).obj
-        ((structureSheafQuotSituation f hf).space (structureSheafTestScheme T)).property)) :=
+        ((structureSheafQuotSituation f hf).space (structureSheafTestScheme T)).1
+        ((structureSheafQuotSituation f hf).space (structureSheafTestScheme T)).2)) :=
   SheafOfModules.IsQuasicoherentOnSite.of_iso
     (@Subobject.underlyingIso _ _ _ _ (definingIdealArrow f hf T Z)
       (mono_definingIdealArrow f hf T Z)).symm
@@ -137,7 +141,7 @@ include hπ hclosed
 /-- The range of the base change of `π`, as a closed subspace of `Y_T` spelled as the Quot
 situation of `𝒪_Y/Y/A` spells the base change. -/
 abbrev rangeClosedSubspace (T : SchemesOverPresheaf B S hS A) :
-    ClosedSubspaces B S hS (baseChangeSpace bY (structureSheafTestScheme T)).obj :=
+    ClosedSubspaces B S hS (baseChangeSpace bY (structureSheafTestScheme T)).1 :=
   ⟨Subfunctor.range (schemeBaseChangeOfMap hπ T),
     isClosedSubspace_range_schemeBaseChangeOfMap hπ hclosed T⟩
 
@@ -148,7 +152,7 @@ theorem preimageSubspace_rangeClosedSubspace {T T' : SchemesOverPresheaf B S hS 
         (rangeClosedSubspace hπ hclosed T) =
       rangeClosedSubspace hπ hclosed T' := by
   refine Subtype.ext ?_
-  change (Subfunctor.range (schemeBaseChangeOfMap hπ T)).preimage
+  show (Subfunctor.range (schemeBaseChangeOfMap hπ T)).preimage
       (baseChangeMap bY (structureSheafTestSchemeMap g)).hom =
     Subfunctor.range (schemeBaseChangeOfMap hπ T')
   rw [relativeMap_structureSheafTestSchemeMap bY g]
@@ -223,7 +227,7 @@ theorem isClosedImmersion_hilbertModelMapOfClosed (hfp : IsFinitePresentation B 
     ext U g
     have hqg : q.app U g = MY.presheaf.map (Quiver.Hom.op g) (yonedaEquiv q) := by
       simpa [yonedaEquiv_apply] using NatTrans.naturality_apply q (Quiver.Hom.op g) (𝟙 T)
-    change q.app U g ∈ Set.range ((hilbertModelMapOfClosed hπ hclosed MX MY).app U) ↔
+    show q.app U g ∈ Set.range ((hilbertModelMapOfClosed hπ hclosed MX MY).app U) ↔
       g ∈ W.obj U
     rw [hqg, mem_range_hilbertModelMapOfClosed_iff, HilbertPresheafModel.familyEquiv_map,
       Subfunctor.mem_yoneda_iff]

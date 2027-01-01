@@ -89,15 +89,15 @@ at that universe; the base ringed topos is unconstrained, as are the two bases o
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedSite RingedToposHom)
+open AlgebraicGeometry (RingedTopos RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor)
 
 universe v u v₂ u₂ vB uB wB vB' uB' wB' e
 
 namespace Deformation.ToposThickening
 
-variable {X : RingedSite.{u, v, max v₂ u₂}} {Y : RingedSite.{u₂, v₂, max v₂ u₂}}
-  {B : RingedSite.{uB, vB, wB}} {B' : RingedSite.{uB', vB', wB'}}
+variable {X : RingedTopos.{v, u, max v₂ u₂}} {Y : RingedTopos.{v₂, u₂, max v₂ u₂}}
+  {B : RingedTopos.{vB, uB, wB}} {B' : RingedTopos.{vB', uB', wB'}}
   [X.J.HasSheafCompose (forget RingCat.{max v₂ u₂})]
   [Y.J.HasSheafCompose (forget RingCat.{max v₂ u₂})]
   [B.J.HasSheafCompose (forget RingCat.{wB})] [B'.J.HasSheafCompose (forget RingCat.{wB'})]
@@ -134,7 +134,7 @@ variable (E₂ : Abelian.YonedaExtension
     ((structureRestrict (reshapeHom i S.lower.O₂ S.lower.fSharp₂)).obj
       (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i)).flip.obj F).obj S.lower.second.I))
           0)
-  (hE₂ : (extensionActionMap S.lower.second E₂).val =
+  (hE₂ : (extensionActionMap S.lower.second E₂).1 =
     𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i)).flip.obj F).obj S.lower.second.I))
 
 /-- **The module `h^*ℱ'₂`**: the extension of `ℱ` by `I₁ ⊗_O ℱ` over `O'₁` that the
@@ -238,13 +238,13 @@ theorem boundary_underlyingExtensionClass_eq_obstruction_pushout
     (commh : f₂.comp S.lowerHorizontalHom = T.lowerHorizontalHom.comp f₁)
     (commh₃₂ : f₃.comp S.upperHorizontalHom = T.upperHorizontalHom.comp f₂)
     (hF : IsFlatOverBase i f F) :
-    (extensionActionMap S.lower.first (S.coefficientExtensionOne F E₂ hE₂)).val =
+    (extensionActionMap S.lower.first (S.coefficientExtensionOne F E₂ hE₂)).1 =
         𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i)).flip.obj F).obj
             S.lower.first.I) ∧
       (extensionActionMap S.lower.first (trivialExtension S.lower.first π F
           (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i)).flip.obj F).obj S.lower.first.I)
           (𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i)).flip.obj F).obj
-              S.lower.first.I)))).val =
+              S.lower.first.I)))).1 =
         𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i)).flip.obj F).obj
             S.lower.first.I) ∧
       AlgebraicGeometry.SheafOfModules.IsFlat

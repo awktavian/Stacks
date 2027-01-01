@@ -148,10 +148,6 @@ one that does.
 * [Stacks Project, Remark 36.6.6 (Tag 0G7L)](https://stacks.math.columbia.edu/tag/0G7L)
 * [Stacks Project, Tag 08HY](https://stacks.math.columbia.edu/tag/08HY)
 -/
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
@@ -425,7 +421,7 @@ theorem derivedSupportedPushforwardPullbackIso_hom_comp_counit
   have htri := supportedPullbackMap_triangle f Z hZ
     (isClosed_closedSubsetPreimage f Z hZ) K
   rw [← supportedPullbackNatTrans_app] at htri
-  change ((derivedPullback f).map ((closedPushforwardComparison X Z).hom.app
+  show ((derivedPullback f).map ((closedPushforwardComparison X Z).hom.app
             ((derivedSupportedSectionsOnClosed X Z hZ).obj K)) ≫
           supportedPullbackBaseChangeMap f Z ((derivedSupportedSectionsOnClosed X Z hZ).obj K) ≫
           (closedPushforwardComparison X' (closedSubsetPreimage f Z)).inv.app

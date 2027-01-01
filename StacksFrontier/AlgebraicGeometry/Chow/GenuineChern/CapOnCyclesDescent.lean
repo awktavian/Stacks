@@ -123,7 +123,7 @@ the support of `β`, integral closed subschemes with generic point `i`, and `γ`
 the only nonzero ones, and the pushforward weights are one. -/
 private theorem properChowPushforward_mk_sigma_fundamentalCycle {X : Scheme.{u}} (sX : X ⟶ C.S)
     [LocallyOfFiniteType sX] (k : ℤ) (β : CycleGroup C sX k)
-    (Z : ↥(Function.support (β.val : X → ℤ)) → Scheme.{u}) [∀ i, IsIntegral (Z i)]
+    (Z : ↥(Function.support (β.1 : X → ℤ)) → Scheme.{u}) [∀ i, IsIntegral (Z i)]
     (v : ∀ i, Z i ⟶ X) [∀ i, IsClosedImmersion (v i)]
     (hv : ∀ i, (v i).base (genericPoint (Z i)) = (i : X))
     (P : (∐ Z : Scheme.{u}) ⟶ X) [IsProper P]
@@ -131,7 +131,7 @@ private theorem properChowPushforward_mk_sigma_fundamentalCycle {X : Scheme.{u}}
     (hres : ∀ x : (∐ Z : Scheme.{u}), Function.Bijective ((P.residueFieldMap x).hom))
     (γ : CycleGroup C (P ≫ sX) k)
     (hγ : ∀ i (z : Z i),
-      γ.val (Sigma.ι Z i z) = (β.val (i : X) • fundamentalCycle C (v i ≫ sX) k).val z) :
+      γ.1 (Sigma.ι Z i z) = (β.1 (i : X) • fundamentalCycle C (v i ≫ sX) k).1 z) :
     QuotientAddGroup.mk' (rationalEquivalences C sX k) β =
       properChowPushforward C (P ≫ sX) sX P rfl k
         (properPushforwardFactorsThroughRationalEquivalence_of_isProper C (P ≫ sX) sX P rfl k)
@@ -140,11 +140,11 @@ private theorem properChowPushforward_mk_sigma_fundamentalCycle {X : Scheme.{u}}
   have hdim : ∀ i, relativeDimension C.dimensionFunction (v i ≫ sX) (genericPoint (Z i)) = k :=
     fun i ↦ by
       rw [relativeDimension_comp_closedImmersion, hv i]
-      exact (mem_cyclesOfDimension_iff_forall_point C sX k β.val).1 β.property _ i.property
+      exact (mem_cyclesOfDimension_iff_forall_point C sX k β.1).1 β.2 _ i.2
   have hcoeff : ∀ i, ∀ z : Z i,
-      (β.val (i : X) • fundamentalCycle C (v i ≫ sX) k).val z =
-        if z = genericPoint (Z i) then β.val (i : X) else 0 := fun i z ↦ by
-    change β.val (i : X) • (fundamentalCycle C (v i ≫ sX) k).val z = _
+      (β.1 (i : X) • fundamentalCycle C (v i ≫ sX) k).1 z =
+        if z = genericPoint (Z i) then β.1 (i : X) else 0 := fun i z ↦ by
+    show β.1 (i : X) • (fundamentalCycle C (v i ≫ sX) k).1 z = _
     rw [fundamentalCycle_eq_single C (v i ≫ sX) genericPoints_eq_singleton (hdim i)
       (Field.toIsField _)]
     simp [Function.locallyFinsuppWithin.single_apply]
@@ -183,8 +183,8 @@ private theorem chernCap_mk_of_sigma {X : Scheme.{u}} (sX : X ⟶ C.S) [LocallyO
             (fundamentalCycle C (v i ≫ sX) k)) =
         QuotientAddGroup.mk' (rationalEquivalences C (v i ≫ sX) (k - (j : ℤ))) (rep i))
     (γ : CycleGroup C (P ≫ sX) k) (δ : CycleGroup C (P ≫ sX) (k - (j : ℤ)))
-    (hγ : ∀ i (z : Z i), γ.val (Sigma.ι Z i z) = (b i • fundamentalCycle C (v i ≫ sX) k).val z)
-    (hδ : ∀ i (z : Z i), δ.val (Sigma.ι Z i z) = (b i • rep i).val z) :
+    (hγ : ∀ i (z : Z i), γ.1 (Sigma.ι Z i z) = (b i • fundamentalCycle C (v i ≫ sX) k).1 z)
+    (hδ : ∀ i (z : Z i), δ.1 (Sigma.ι Z i z) = (b i • rep i).1 z) :
     chernCap C r (P ≫ sX) ((Scheme.Modules.pullback P).obj E) k j
         (QuotientAddGroup.mk' (rationalEquivalences C (P ≫ sX) k) γ) =
       QuotientAddGroup.mk' (rationalEquivalences C (P ≫ sX) (k - (j : ℤ))) δ := by
@@ -198,7 +198,7 @@ private theorem chernCap_mk_of_sigma {X : Scheme.{u}} (sX : X ⟶ C.S) [LocallyO
   rw [← sub_eq_zero]
   refine eq_zero_of_chowGroupRestrict_eq_zero C (P ≫ sX) (fun i ↦ v i ≫ sX) (Sigma.ι Z) ht
     (isClopenDecomposition_opensRange_sigmaι Z) (k - (j : ℤ)) _ fun i ↦ ?_
-  have hres : ∀ {d} (c) (w : CycleGroup C (v i ≫ sX) d), (∀ z, c.val (Sigma.ι Z i z) = w.val z) →
+  have hres : ∀ {d} (c) (w : CycleGroup C (v i ≫ sX) d), (∀ z, c.1 (Sigma.ι Z i z) = w.1 z) →
       cycleGroupRestrict C (P ≫ sX) (v i ≫ sX) (Sigma.ι Z i) (ht i) d c = w := fun c w h ↦
     Subtype.ext (Function.locallyFinsuppWithin.ext fun z ↦ by
       rw [cycleGroupRestrict_apply]; exact h z)
@@ -219,7 +219,7 @@ private theorem exists_proper_sigmaDesc_of_locallyFinite {X : Scheme.{u}} {I : T
     ∃ P : (∐ Z : Scheme.{u}) ⟶ X, IsProper P ∧ (∀ i, Sigma.ι Z i ≫ P = v i) ∧
       ∀ x : (∐ Z : Scheme.{u}), Function.Bijective ((P.residueFieldMap x).hom) := by
   have hsurj : SurjectiveOnStalks (Sigma.desc v) := surjectiveOnStalks_sigmaDesc Z v
-  exact ⟨Sigma.desc v, isProper_sigmaDesc_of_locallyFinite Z v hlf, fun i ↦ Sigma.ι_comp_desc v i,
+  exact ⟨Sigma.desc v, isProper_sigmaDesc_of_locallyFinite Z v hlf, fun i ↦ Sigma.ι_desc v i,
     fun x ↦ bijective_residueFieldMap_of_surjective_stalkMap (Sigma.desc v) x
       ((Sigma.desc v).stalkMap_surjective x)⟩
 
@@ -233,22 +233,22 @@ private theorem exists_indicator_fibre_eq_of_sigma {X : Scheme.{u}} (sX : X ⟶ 
     (P : (∐ Z : Scheme.{u}) ⟶ X) [IsProper P]
     (hPι : ∀ i (z : Z i), P.base (Sigma.ι Z i z) = (v i).base z)
     (d : ℤ) (b : I → ℤ) (rep : ∀ i, CycleGroup C (v i ≫ sX) d) (δ : CycleGroup C (P ≫ sX) d)
-    (hδ : ∀ i (z : Z i), δ.val (Sigma.ι Z i z) = (b i • rep i).val z) (y : X) :
+    (hδ : ∀ i (z : Z i), δ.1 (Sigma.ι Z i z) = (b i • rep i).1 z) (y : X) :
     ∃ g : (Σ i : I, Z i) → ℤ,
-      (∀ s, (P.base ⁻¹' {y}).indicator δ.val ((sigmaMk Z).toEquiv s) = g s) ∧
-      (∀ (i : I) (z : Z i), (v i).base z = y → g ⟨i, z⟩ = b i * (rep i).val z) ∧
+      (∀ s, (P.base ⁻¹' {y}).indicator δ.1 ((sigmaMk Z).toEquiv s) = g s) ∧
+      (∀ (i : I) (z : Z i), (v i).base z = y → g ⟨i, z⟩ = b i * (rep i).1 z) ∧
       (∀ (i : I) (z : Z i), (v i).base z ≠ y → g ⟨i, z⟩ = 0) ∧
       (Function.support g).Finite := by
   classical
-  refine ⟨fun s ↦ if (v s.1).base s.2 = y then b s.1 * (rep s.1).val s.2 else 0, ?_,
-    fun _ _ hz ↦ ite_eq_left hz, fun _ _ hz ↦ ite_eq_right hz, ?_⟩
+  refine ⟨fun s ↦ if (v s.1).base s.2 = y then b s.1 * (rep s.1).1 s.2 else 0, ?_,
+    fun _ _ hz ↦ if_pos hz, fun _ _ hz ↦ if_neg hz, ?_⟩
   · rintro ⟨i, z⟩
-    have hval : δ.val ((sigmaMk Z).toEquiv ⟨i, z⟩) = b i * (rep i).val z := by
-      change δ.val (sigmaMk Z ⟨i, z⟩) = _
+    have hval : δ.1 ((sigmaMk Z).toEquiv ⟨i, z⟩) = b i * (rep i).1 z := by
+      show δ.1 (sigmaMk Z ⟨i, z⟩) = _
       rw [sigmaMk_mk, hδ i]
       simp
     have hbase : P.base ((sigmaMk Z).toEquiv ⟨i, z⟩) = (v i).base z := by
-      change P.base (sigmaMk Z ⟨i, z⟩) = _
+      show P.base (sigmaMk Z ⟨i, z⟩) = _
       rw [sigmaMk_mk, hPι]
     by_cases hz : (v i).base z = y
     · rw [Set.indicator_of_mem (by rw [Set.mem_preimage, hbase]; exact hz), hval]
@@ -285,17 +285,17 @@ private theorem properPushforward_sigma_eq_of_components {X : Scheme.{u}} (sX : 
     (hPι : ∀ i (z : Z i), P.base (Sigma.ι Z i z) = (v i).base z)
     (hres : ∀ x : (∐ Z : Scheme.{u}), Function.Bijective ((P.residueFieldMap x).hom))
     (d : ℤ) (b : I → ℤ) (rep : ∀ i, CycleGroup C (v i ≫ sX) d) (cmp : I → X → ℤ)
-    (hcomp : ∀ i y, cmp i y = ∑ᶠ z ∈ (v i).base ⁻¹' {y}, (rep i).val z)
-    (β' : CycleGroup C sX d) (hβ' : ∀ y, β'.val y = ∑ᶠ i, b i * cmp i y)
+    (hcomp : ∀ i y, cmp i y = ∑ᶠ z ∈ (v i).base ⁻¹' {y}, (rep i).1 z)
+    (β' : CycleGroup C sX d) (hβ' : ∀ y, β'.1 y = ∑ᶠ i, b i * cmp i y)
     (δ : CycleGroup C (P ≫ sX) d)
-    (hδ : ∀ i (z : Z i), δ.val (Sigma.ι Z i z) = (b i • rep i).val z) :
+    (hδ : ∀ i (z : Z i), δ.1 (Sigma.ι Z i z) = (b i • rep i).1 z) :
     properPushforward C (P ≫ sX) sX P rfl d δ = β' := by
   classical
   -- weights of the pushforward along `P` are one
-  have hterm : ∀ (c : CycleGroup C (P ≫ sX) d) (x : (∐ Z : Scheme.{u})), c.val x *
+  have hterm : ∀ (c : CycleGroup C (P ≫ sX) d) (x : (∐ Z : Scheme.{u})), c.1 x *
       (if relativeDimension C.dimensionFunction (P ≫ sX) x =
           relativeDimension C.dimensionFunction sX (P.base x) then (P.residueDegree x : ℤ)
-        else 0) = c.val x := by
+        else 0) = c.1 x := by
     intro c x
     rw [relativeDimension_comp_of_bijective_residueFieldMap C.dimensionFunction P sX x (hres x),
       residueDegree_eq_one_of_bijective_residueFieldMap P x (hres x)]
@@ -303,7 +303,7 @@ private theorem properPushforward_sigma_eq_of_components {X : Scheme.{u}} (sX : 
   refine Subtype.ext ?_
   apply Function.locallyFinsuppWithin.ext
   intro y
-  change (properPushforward C (P ≫ sX) sX P rfl d δ).val y = β'.val y
+  show (properPushforward C (P ≫ sX) sX P rfl d δ).1 y = β'.1 y
   rw [hβ' y, properPushforward_apply, finsum_mem_congr rfl (fun x _ ↦ hterm δ x)]
   conv_rhs => arg 1; ext i; rw [hcomp i y]
   -- reindex the fibre of `P` over `y` by the sigma type
@@ -329,7 +329,7 @@ theorem chernCap_mk_eq_chernCapOnCycles (k : ℤ) (j : Fin (r + 1)) (β : CycleG
       chernCapOnCycles C sX E r k j β := by
   classical
   -- the integral components of `β` and the coproduct `W` of them
-  let I : Type u := ↥(Function.support (β.val : X → ℤ))
+  let I : Type u := ↥(Function.support (β.1 : X → ℤ))
   let Z : I → Scheme.{u} := fun i ↦ (integralComponentAt (i : X)).subscheme
   let v : ∀ i, Z i ⟶ X := fun i ↦ (integralComponentAt (i : X)).subschemeι
   have : ∀ i, IsIntegral (Z i) := fun i ↦ isIntegral_integralComponentAt (i : X)
@@ -353,28 +353,28 @@ theorem chernCap_mk_eq_chernCapOnCycles (k : ℤ) (j : Fin (r + 1)) (β : CycleG
       (integralComponentAt (i : X)) (isIntegral_integralComponentAt (i : X)) (hDim i)
   -- the cycle `∑ n_i [W_i]` on `W`
   obtain ⟨γ, hγ⟩ := exists_cycleGroup_of_sigma C Z (P ≫ sX) (fun i ↦ v i ≫ sX) ht k
-    (fun i ↦ β.val (i : X) • fundamentalCycle C (v i ≫ sX) k)
+    (fun i ↦ β.1 (i : X) • fundamentalCycle C (v i ≫ sX) k)
   -- the cycle on `W` restricting to `n_i` times the representative on `W_i`
   obtain ⟨δ, hδ⟩ := exists_cycleGroup_of_sigma C Z (P ≫ sX) (fun i ↦ v i ≫ sX) ht (k - (j : ℤ))
-    (fun i ↦ β.val (i : X) • rep i)
+    (fun i ↦ β.1 (i : X) • rep i)
   have : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
       ((Scheme.Modules.pullback P).obj E) r :=
     AlgebraicGeometry.isFiniteLocallyFreeOfRank_pullback P E r
   -- (A) the class of `β` is the pushforward of the class of `γ`
   have hmk := properChowPushforward_mk_sigma_fundamentalCycle C sX k β Z v hv P hPι hres γ hγ
   -- (B) the cap product of `[γ]`, computed on the pieces
-  have hC := chernCap_mk_of_sigma C sX E r k j Z v P ht hPcomp (fun i ↦ β.val (i : X)) rep
+  have hC := chernCap_mk_of_sigma C sX E r k j Z v P ht hPcomp (fun i ↦ β.1 (i : X)) rep
     (fun i ↦ (chernCap_fundamental C (v i ≫ sX) ((Scheme.Modules.pullback (v i)).obj E) r k
       j).trans (mk_chowRep C (v i ≫ sX) _).symm) γ δ hγ hδ
   -- (C) the pushforward of `δ` is the cycle defining `c_j(ℰ) ∩ β`
   obtain ⟨β', hβ'mk, hβ'⟩ := chernCapOnCycles_finsum C sX E r k j
     (fun i : I ↦ integralComponentAt (i : X)) (fun i ↦ isIntegral_integralComponentAt (i : X))
-    hDim (locallyFinite_support_integralComponentAt β) (fun i ↦ β.val (i : X)) β
+    hDim (locallyFinite_support_integralComponentAt β) (fun i ↦ β.1 (i : X)) β
     (cycle_eq_finsum_primeCycles β)
   have hA := properPushforward_sigma_eq_of_components C sX Z v hlf P hPι hres (k - (j : ℤ))
-    (fun i ↦ β.val (i : X)) rep
+    (fun i ↦ β.1 (i : X)) rep
     (fun i ↦ (chernClassComponentCycle C sX E r hrank k j (chernCycleRule C r)
-      (integralComponentAt (i : X)) (isIntegral_integralComponentAt (i : X)) (hDim i)).val)
+      (integralComponentAt (i : X)) (isIntegral_integralComponentAt (i : X)) (hDim i)).1)
     (fun i y ↦ properPushforward_apply_of_isClosedImmersion C (v i ≫ sX) sX (v i) rfl
       (k - (j : ℤ)) (rep i) y) β' hβ' δ hδ
   -- assemble

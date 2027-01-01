@@ -151,16 +151,16 @@ theorem exists_common_degree_affine_subcover [CompactSpace X]
   -- one common degree for the finitely many elements, then one multiple of `n`
   obtain ⟨N₀, b', hN₀, hb'⟩ :=
     Stacks.FinGenFromCover.exists_common_degree_family L (ι := {y : X // y ∈ F})
-      (fun i => e i.val) (fun i => he i.val) fun i => b i.val
+      (fun i => e i.1) (fun i => he i.1) fun i => b i.1
   have hN : 1 ≤ n * N₀ := Nat.one_le_iff_ne_zero.mpr (Nat.mul_ne_zero (by omega) (by omega))
   choose c hc using fun i : {y : X // y ∈ F} =>
     Stacks.AmpleAffineAvoidance.exists_pow_of_dvd L (b' i) (dvd_mul_left N₀ n) hN
-  have hcoe : ∀ i : {y : X // y ∈ F}, nvOpen L (c i) = nvOpen L (b i.val) := fun i =>
+  have hcoe : ∀ i : {y : X // y ∈ F}, nvOpen L (c i) = nvOpen L (b i.1) := fun i =>
     TopologicalSpace.Opens.ext (by rw [coe_nvOpen, coe_nvOpen, hc i, hb' i])
-  refine ⟨n * N₀, F, c, fun i => W i.val, hN, dvd_mul_right n N₀, fun i => ?_,
-    fun i => hWaff i.val, ?_⟩
+  refine ⟨n * N₀, F, c, fun i => W i.1, hN, dvd_mul_right n N₀, fun i => ?_,
+    fun i => hWaff i.1, ?_⟩
   · rw [hcoe i]
-    exact hWle i.val
+    exact hWle i.1
   · intro x _
     obtain ⟨y, hy, hxy⟩ := Set.mem_iUnion₂.mp (hF (Set.mem_univ x))
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨y, hy⟩, hxy⟩
@@ -216,8 +216,7 @@ cover `X` — and `X` quasi-compact, the canonical morphism `f : X ⟶ Proj Γ_*
 `Proj` of any graded ring is quasi-separated
 (`Stacks.AlgebraicGeometry.ProjQuasiSeparated.quasiSeparatedSpace_proj`), so this is
 `AlgebraicGeometry.quasiCompact_of_compactSpace`, which is Stacks Tag 01KO. -/
-@[stacks 01Q0 "the canonical morphism of 01PZ is quasi-compact, under (a) the X_s cover X \
-  and (b) X quasi-compact"]
+@[stacks 01Q0 "the canonical morphism of 01PZ is quasi-compact, under (a) the X_s cover X and (b) X quasi-compact"]
 theorem quasiCompact_projHomOfCovers [CompactSpace X]
     (hcov : Stacks.SectionRingProjMorphism.nvUnion L = ⊤) :
     QuasiCompact (Stacks.SectionRingProjMorphism.projHomOfCovers L hcov) :=
@@ -230,8 +229,7 @@ has dense image.
 A nonempty open of `Proj Γ_*(X, L)` missing the image would contain a nonempty `D₊(a)` with `a`
 homogeneous of positive degree, whose preimage `X_a` would then be empty; but then `a` is
 nilpotent and `D₊(a) = ∅`. -/
-@[stacks 01Q0 "the canonical morphism of 01PZ has dense image, under (a) the X_s cover X \
-  and (b) X quasi-compact"]
+@[stacks 01Q0 "the canonical morphism of 01PZ has dense image, under (a) the X_s cover X and (b) X quasi-compact"]
 theorem denseRange_projHomOfCovers [CompactSpace X]
     (hcov : Stacks.SectionRingProjMorphism.nvUnion L = ⊤) :
     DenseRange (Stacks.SectionRingProjMorphism.projHomOfCovers L hcov).base := by

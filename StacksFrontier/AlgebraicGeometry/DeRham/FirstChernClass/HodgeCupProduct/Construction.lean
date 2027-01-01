@@ -27,7 +27,8 @@ open Stacks.SheafOfModules.Tensor (sheafTensor)
 
 universe u
 
-attribute [local implicit_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
+  Stacks.SheafOfModules.Tensor.ringSheaf
 
 namespace AlgebraicGeometry.SheafOfModules
 
@@ -52,11 +53,11 @@ abbrev hodgeSingle (p : ℕ) :
 lemma isZero_hodgeSingleTensor_X (p q n : ℕ) (hn : n ≠ 0) :
     IsZero ((((tensorBifunctorNat (A := A)).obj (hodgeSingle B D p)).obj
       (hodgeSingle B D q)).X n) := by
-  change IsZero ((HomologicalComplex.mapBifunctor (hodgeSingle B D p)
+  show IsZero ((HomologicalComplex.mapBifunctor (hodgeSingle B D p)
     (hodgeSingle B D q) (sheafTensor.{u, u, u, u, u} A) (ComplexShape.up ℕ)).X n)
   refine HomologicalComplex₂.isZero_total_X_of_isZero _ _ n fun a b hab => ?_
   have hab' : a + b = n := hab
-  change IsZero (((sheafTensor.{u, u, u, u, u} A).obj ((hodgeSingle B D p).X a)).obj
+  show IsZero (((sheafTensor.{u, u, u, u, u} A).obj ((hodgeSingle B D p).X a)).obj
     ((hodgeSingle B D q).X b))
   by_cases ha : a = 0
   · exact isZero_tensorFunctor_obj_obj_of_right _
@@ -332,18 +333,17 @@ lemma gradedPieceShiftIso_hom_f (k : ℕ) :
     Functor.mapIso_hom, Iso.symm_hom, CochainComplex.shiftFunctor_map_f']
   rw [singleFunctors_shiftIso_inv_app_f _ _ _ _ _ _
     ((HomologicalComplex.single_obj_X_self (ComplexShape.up ℤ) (k : ℤ) _).trans (by
-      change _ = ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj
+      show _ = ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj
         ((deRhamComplex B D).X k)).X ((k : ℤ) + -(k : ℤ))
       rw [add_neg_cancel]
       exact (HomologicalComplex.single_obj_X_self (ComplexShape.up ℤ) 0 _).symm))]
-  · simp only [HomologicalComplex.extendSingleIso, HomologicalComplex.mkHomFromSingle,
-      HomologicalComplex.mkHomToSingle_f, dite_eq_left (show (k : ℤ) + -(k : ℤ) = 0 by omega),
+  simp only [HomologicalComplex.extendSingleIso, HomologicalComplex.mkHomFromSingle,
+    HomologicalComplex.mkHomToSingle_f, dif_pos (show (k : ℤ) + -(k : ℤ) = 0 by omega),
       HomologicalComplex.singleObjXSelf,
-      HomologicalComplex.singleObjXIsoOfEq, HomologicalComplex.extendXIso,
-      HomologicalComplex.extend.XIso, HomologicalComplex.XIsoOfEq, eqToIso.hom, eqToIso.inv,
-      Category.assoc]
-    repeat (first | exact ⟨_, rfl⟩ | apply exists_eqToHom_comp)
-  · omega
+    HomologicalComplex.singleObjXIsoOfEq, HomologicalComplex.extendXIso,
+    HomologicalComplex.extend.XIso, HomologicalComplex.XIsoOfEq, eqToIso.hom, eqToIso.inv,
+    Category.assoc]
+  repeat (first | exact ⟨_, rfl⟩ | apply exists_eqToHom_comp)
 
 /-- **The multiplications of the graded pieces and of the sheaves of forms in degree zero agree
 through the shifts.** The multiplication `Tot(Ω^a[-a] ⊗ Ω^b[-b]) ⟶ Ω^{a + b}[-(a + b)]`, extended
@@ -412,8 +412,9 @@ theorem multiplicationInt_gradedPieceWedge_shift (a b : ℕ) :
   refine IsEqToHomSandwich.eq (f := exteriorProductComponent B a b) ?_ ?_
   · refine IsEqToHomSandwich.pre (exists_eqToHom_app (exists_eqToHom_map _ ⟨_, rfl⟩) _) ?_
     refine IsEqToHomSandwich.pre (exists_eqToHom_map _ ⟨_, rfl⟩) ?_
-    refine IsEqToHomSandwich.assoc_post ?_ (exists_eqToHom_comp ⟨_, rfl⟩ ⟨_, rfl⟩)
-    refine IsEqToHomSandwich.assoc_post ?_ (exists_eqToHom_singleObjXSelf_inv _ _)
+    refine IsEqToHomSandwich.assoc_post ?_ (by exact ⟨_, rfl⟩)
+    refine IsEqToHomSandwich.assoc_post ?_ (by exact ⟨_, rfl⟩)
+    refine IsEqToHomSandwich.assoc_post ?_ (by exact exists_eqToHom_singleObjXSelf_inv _ _)
     refine IsEqToHomSandwich.of_eq hL ?_
     refine IsEqToHomSandwich.pre (exists_eqToHom_map _ (exists_eqToHom_singleObjXSelf_hom _ _)) ?_
     refine IsEqToHomSandwich.pre (exists_eqToHom_app
@@ -422,7 +423,8 @@ theorem multiplicationInt_gradedPieceWedge_shift (a b : ℕ) :
   · refine IsEqToHomSandwich.pre ⟨_, rfl⟩ ?_
     refine IsEqToHomSandwich.pre (exists_eqToHom_app (exists_eqToHom_map _ ⟨_, rfl⟩) _) ?_
     refine IsEqToHomSandwich.pre (exists_eqToHom_map _ ⟨_, rfl⟩) ?_
-    refine IsEqToHomSandwich.assoc_post ?_ (exists_eqToHom_comp ⟨_, rfl⟩ ⟨_, rfl⟩)
+    refine IsEqToHomSandwich.assoc_post ?_ (by exact ⟨_, rfl⟩)
+    refine IsEqToHomSandwich.assoc_post ?_ (by exact ⟨_, rfl⟩)
     refine IsEqToHomSandwich.of_eq (congrArg (_ ≫ ·) (HomologicalComplex.mkHomToSingle_f _ _)) ?_
     refine IsEqToHomSandwich.assoc_post ?_ (exists_eqToHom_singleObjXSelf_inv _ _)
     refine IsEqToHomSandwich.of_eq hR ?_

@@ -71,7 +71,7 @@ private theorem bijective_map_of_natIso {C D : Type*} [Category C] [Category D] 
       (Iso.homCongr (e.app A).symm (e.app B).symm) ∘ G.map := by
     funext a
     simp only [Function.comp_apply, Iso.homCongr_apply, Iso.symm_inv, Iso.symm_hom]
-    change F.map a = e.hom.app A ≫ G.map a ≫ e.inv.app B
+    show F.map a = e.hom.app A ≫ G.map a ≫ e.inv.app B
     rw [← e.hom.naturality_assoc]
     simp
   rw [heq]
@@ -159,7 +159,7 @@ private theorem unitToPushforwardObjUnit_isIso {C D : Type*} [Category C] [Categ
   rw [← isIso_iff_of_reflects_iso _ (SheafOfModules.toSheaf _),
     ← isIso_iff_of_reflects_iso _ (sheafToPresheaf _ _), NatTrans.isIso_iff_isIso_app]
   intro V
-  change IsIso ((forget₂ RingCat AddCommGrpCat).map (φ.hom.app V))
+  show IsIso ((forget₂ RingCat AddCommGrpCat).map (φ.hom.app V))
   infer_instance
 
 /-- A left adjoint is bijective on homomorphisms into an object at which the unit is an
@@ -185,7 +185,7 @@ theorem bijective_modulePullback_map_unit {X Y : Scheme.{u}} (f : X ⟶ Y)
         (Scheme.Modules.pullback f).obj (SheafOfModules.unit Y.ringCatSheaf))) := by
   have hφ : IsIso (structureSheafHom f.toLRSHom.toShHom) := by
     rw [← isIso_iff_of_reflects_iso _ (sheafToPresheaf _ _)]
-    change IsIso (Functor.whiskerRight f.toLRSHom.toHom.c (forget₂ CommRingCat RingCat))
+    show IsIso (Functor.whiskerRight f.toLRSHom.toHom.c (forget₂ CommRingCat RingCat))
     infer_instance
   have hfin : (opensMap f.toLRSHom.toShHom).Final := CategoryTheory.final_of_representablyFlat _
   have hpuu : IsIso (SheafOfModules.pullbackObjUnitToUnit
@@ -271,10 +271,10 @@ private def modulePullbackTensorLeftIso {X Y : Scheme.{u}} (g : X ⟶ Y) (L : Y.
 endomorphisms of an invertible module.** -/
 theorem bijective_sectionPullback_map_end {X Y : Scheme.{u}} (f : X ⟶ Y) (σ : Y ⟶ X)
     (hσ : σ ≫ f = 𝟙 Y) [IsIso f.toLRSHom.toHom.c] (L : X.Modules)
-    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] :
+    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
     Function.Bijective ((Scheme.Modules.pullback σ).map : (L ⟶ L) →
       ((Scheme.Modules.pullback σ).obj L ⟶ (Scheme.Modules.pullback σ).obj L)) := by
-  have hinv : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property
+  have hinv : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2
       ((Scheme.Modules.pullback σ).obj L) :=
     Stacks.RingedSpace.modulePullback_isInvertible σ.toLRSHom.toShHom L
   have h := bijective_map_of_tensor_comparison (Scheme.Modules.pullback σ)
@@ -282,22 +282,21 @@ theorem bijective_sectionPullback_map_end {X Y : Scheme.{u}} (f : X ⟶ Y) (σ :
     (((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} ⟨Y.presheaf, Y.IsSheaf⟩).obj
       (((Scheme.Modules.pullback σ).obj L))))
     (fullyFaithfulOfIsEquivalence _
-      (Stacks.SheafOfModules.tensorLeftFunctor_isEquivalence X.presheaf X.ringCatSheaf.property L))
+      (Stacks.SheafOfModules.tensorLeftFunctor_isEquivalence X.presheaf X.ringCatSheaf.2 L))
     (fullyFaithfulOfIsEquivalence _
-      (Stacks.SheafOfModules.tensorLeftFunctor_isEquivalence Y.presheaf Y.ringCatSheaf.property
+      (Stacks.SheafOfModules.tensorLeftFunctor_isEquivalence Y.presheaf Y.ringCatSheaf.2
         ((Scheme.Modules.pullback σ).obj L)))
     (modulePullbackTensorLeftIso σ L) (SheafOfModules.unit X.ringCatSheaf)
     (SheafOfModules.unit X.ringCatSheaf) (bijective_sectionPullback_map_unit f σ hσ)
   exact bijective_map_end_of_iso (Scheme.Modules.pullback σ)
-    (Stacks.SheafOfModules.Invertible.tensorProductRightUnitor X.presheaf
-        X.ringCatSheaf.property L) h
+    (Stacks.SheafOfModules.Invertible.tensorProductRightUnitor X.presheaf X.ringCatSheaf.2 L) h
 
 /-- **Pullback along a section of a morphism with invariant structure sheaf is bijective on the
 homomorphisms between two isomorphic invertible modules.** -/
 theorem bijective_sectionPullback_map {X Y : Scheme.{u}} (f : X ⟶ Y) (σ : Y ⟶ X)
     (hσ : σ ≫ f = 𝟙 Y) [IsIso f.toLRSHom.toHom.c] (L M : X.Modules)
-    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
-    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M] (e : L ≅ M) :
+    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M] (e : L ≅ M) :
     Function.Bijective ((Scheme.Modules.pullback σ).map : (L ⟶ M) →
       ((Scheme.Modules.pullback σ).obj L ⟶ (Scheme.Modules.pullback σ).obj M)) :=
   bijective_map_of_iso _ e (bijective_sectionPullback_map_end f σ hσ L)
@@ -306,8 +305,8 @@ theorem bijective_sectionPullback_map {X Y : Scheme.{u}} (f : X ⟶ Y) (σ : Y �
 comes from exactly one isomorphism upstairs.** -/
 theorem existsUnique_sectionPullback_mapIso {X Y : Scheme.{u}} (f : X ⟶ Y) (σ : Y ⟶ X)
     (hσ : σ ≫ f = 𝟙 Y) [IsIso f.toLRSHom.toHom.c] (L M : X.Modules)
-    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
-    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M] (e : L ≅ M)
+    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M] (e : L ≅ M)
     (a : (Scheme.Modules.pullback σ).obj L ≅ (Scheme.Modules.pullback σ).obj M) :
     ∃! b : L ≅ M, (Scheme.Modules.pullback σ).mapIso b = a :=
   existsUnique_iso_of_bijective_end (Scheme.Modules.pullback σ) e
@@ -317,8 +316,8 @@ theorem existsUnique_sectionPullback_mapIso {X Y : Scheme.{u}} (f : X ⟶ Y) (σ
 along the section.** -/
 theorem injective_sectionPullback_mapIso {X Y : Scheme.{u}} (f : X ⟶ Y) (σ : Y ⟶ X)
     (hσ : σ ≫ f = 𝟙 Y) [IsIso f.toLRSHom.toHom.c] (L M : X.Modules)
-    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
-    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M] (e : L ≅ M) :
+    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M] (e : L ≅ M) :
     Function.Injective (fun a : L ≅ M => (Scheme.Modules.pullback σ).mapIso a) := fun a _ hab =>
   (existsUnique_sectionPullback_mapIso f σ hσ L M e
     ((Scheme.Modules.pullback σ).mapIso a)).unique rfl hab.symm
@@ -329,16 +328,16 @@ theorem injective_sectionPullback_mapIso {X Y : Scheme.{u}} (f : X ⟶ Y) (σ : 
 the section is a prescribed isomorphism downstairs. -/
 def sectionNormalizedIso {X Y : Scheme.{u}} (f : X ⟶ Y) (σ : Y ⟶ X) (hσ : σ ≫ f = 𝟙 Y)
     [IsIso f.toLRSHom.toHom.c] (L M : X.Modules)
-    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
-    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M] (e : L ≅ M)
+    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M] (e : L ≅ M)
     (a : (Scheme.Modules.pullback σ).obj L ≅ (Scheme.Modules.pullback σ).obj M) : L ≅ M :=
   Classical.choose (existsUnique_sectionPullback_mapIso f σ hσ L M e a)
 
 /-- The normalised isomorphism restricts along the section to the prescribed isomorphism. -/
 theorem sectionNormalizedIso_spec {X Y : Scheme.{u}} (f : X ⟶ Y) (σ : Y ⟶ X) (hσ : σ ≫ f = 𝟙 Y)
     [IsIso f.toLRSHom.toHom.c] (L M : X.Modules)
-    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
-    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M] (e : L ≅ M)
+    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M] (e : L ≅ M)
     (a : (Scheme.Modules.pullback σ).obj L ≅ (Scheme.Modules.pullback σ).obj M) :
     (Scheme.Modules.pullback σ).mapIso (sectionNormalizedIso f σ hσ L M e a) = a :=
   (Classical.choose_spec (existsUnique_sectionPullback_mapIso f σ hσ L M e a)).1
@@ -346,9 +345,9 @@ theorem sectionNormalizedIso_spec {X Y : Scheme.{u}} (f : X ⟶ Y) (σ : Y ⟶ X
 /-- Three isomorphisms whose restrictions along the section compose, compose. -/
 private theorem sectionNormalizedIso_comp {X Y : Scheme.{u}} (f : X ⟶ Y) (σ : Y ⟶ X)
     (hσ : σ ≫ f = 𝟙 Y) [IsIso f.toLRSHom.toHom.c] (L M N : X.Modules)
-    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
-    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M]
-    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property N]
+    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M]
+    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N]
     (a : L ≅ M) (b : M ≅ N) (c : L ≅ N) {Q : Y.Modules}
     (α : (Scheme.Modules.pullback σ).obj L ≅ Q)
     (β : (Scheme.Modules.pullback σ).obj M ≅ Q)
@@ -366,9 +365,9 @@ private theorem sectionNormalizedIso_comp {X Y : Scheme.{u}} (f : X ⟶ Y) (σ :
 normalisations against a fixed family of trivialisations downstairs. -/
 theorem sectionNormalizedIso_trans {X Y : Scheme.{u}} (f : X ⟶ Y) (σ : Y ⟶ X)
     (hσ : σ ≫ f = 𝟙 Y) [IsIso f.toLRSHom.toHom.c] (L M N : X.Modules)
-    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
-    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M]
-    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property N]
+    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M]
+    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N]
     (a : L ≅ M) (b : M ≅ N) {Q : Y.Modules}
     (α : (Scheme.Modules.pullback σ).obj L ≅ Q)
     (β : (Scheme.Modules.pullback σ).obj M ≅ Q)
@@ -383,7 +382,7 @@ theorem sectionNormalizedIso_trans {X Y : Scheme.{u}} (f : X ⟶ Y) (σ : Y ⟶ 
 /-- Normalising the identity against one trivialisation gives the identity. -/
 theorem sectionNormalizedIso_refl {X Y : Scheme.{u}} (f : X ⟶ Y) (σ : Y ⟶ X) (hσ : σ ≫ f = 𝟙 Y)
     [IsIso f.toLRSHom.toHom.c] (L : X.Modules)
-    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] (e : L ≅ L) :
+    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] (e : L ≅ L) :
     sectionNormalizedIso f σ hσ L L e (Iso.refl _) = Iso.refl L := by
   apply injective_sectionPullback_mapIso f σ hσ L L e
   beta_reduce
@@ -393,8 +392,8 @@ theorem sectionNormalizedIso_refl {X Y : Scheme.{u}} (f : X ⟶ Y) (σ : Y ⟶ X
 /-- Normalisation commutes with inversion. -/
 theorem sectionNormalizedIso_symm {X Y : Scheme.{u}} (f : X ⟶ Y) (σ : Y ⟶ X) (hσ : σ ≫ f = 𝟙 Y)
     [IsIso f.toLRSHom.toHom.c] (L M : X.Modules)
-    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
-    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M] (e : L ≅ M)
+    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M] (e : L ≅ M)
     (a : (Scheme.Modules.pullback σ).obj L ≅ (Scheme.Modules.pullback σ).obj M) :
     (sectionNormalizedIso f σ hσ L M e a).symm =
       sectionNormalizedIso f σ hσ M L e.symm a.symm := by
@@ -432,16 +431,16 @@ at all. This is what determines such a homomorphism by its restriction along the
 theorem bijective_pullHom_section {Y Z₁ Z₂ V : Scheme.{u}} (p : Y ⟶ Z₁) (q : Y ⟶ Z₂)
     (f : Y ⟶ V) (σ : V ⟶ Y) (hσ : σ ≫ f = 𝟙 V) [IsIso f.toLRSHom.toHom.c]
     (L₁ : Z₁.Modules) (L₂ : Z₂.Modules)
-    [Stacks.SheafOfModules.IsInvertible Z₁.presheaf Z₁.ringCatSheaf.property L₁]
-    [Stacks.SheafOfModules.IsInvertible Z₂.presheaf Z₂.ringCatSheaf.property L₂]
+    [Stacks.SheafOfModules.IsInvertible Z₁.presheaf Z₁.ringCatSheaf.2 L₁]
+    [Stacks.SheafOfModules.IsInvertible Z₂.presheaf Z₂.ringCatSheaf.2 L₂]
     (e : (Scheme.Modules.pullback p).obj L₁ ≅ (Scheme.Modules.pullback q).obj L₂) :
     Function.Bijective (fun a : (Scheme.Modules.pullback p).obj L₁ ⟶
       (Scheme.Modules.pullback q).obj L₂ =>
         pullHom (F := modulePullbackPseudofunctor) a σ (σ ≫ p) (σ ≫ q) rfl rfl) := by
-  have h1 : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property
+  have h1 : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2
       ((modulePullbackPseudofunctor.map p.op.toLoc).toFunctor.obj L₁) :=
     Stacks.RingedSpace.modulePullback_isInvertible p.toLRSHom.toShHom L₁
-  have h2 : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property
+  have h2 : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2
       ((modulePullbackPseudofunctor.map q.op.toLoc).toFunctor.obj L₂) :=
     Stacks.RingedSpace.modulePullback_isInvertible q.toLRSHom.toShHom L₂
   exact bijective_pullHom (F := modulePullbackPseudofunctor) (M₁ := L₁) (M₂ := L₂)

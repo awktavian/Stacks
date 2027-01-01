@@ -53,9 +53,6 @@ a lift of each and the hypothesis that the two lifts agree as morphisms of schem
 * [Stacks Project, Tag 03Q1](https://stacks.math.columbia.edu/tag/03Q1)
 -/
 
-attribute [local instance high]
-  AlgebraicGeometry.hasSheafify_smallEtaleTopology
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -257,8 +254,8 @@ the point itself. -/
 public theorem geometricPointFiberBaseChangeEquiv_comp_fst
     (V : SmallEtale B S.obj S.property)
     (w : (geometricPointFiber B S.obj S.property (x.map (B.inclusion.map q))).obj V) :
-    (geometricPointFiberBaseChangeEquiv B q x V w).val ≫
-        B.inclusion.map (pullback.fst V.obj.hom q) = w.val := by
+    (geometricPointFiberBaseChangeEquiv B q x V w).1 ≫
+        B.inclusion.map (pullback.fst V.obj.hom q) = w.1 := by
   rw [geometricPointFiberBaseChangeEquiv_apply_val]
   exact (congrArg (fun k => k ≫ B.inclusion.map (pullback.fst V.obj.hom q))
       (Category.comp_id _)).trans
@@ -269,10 +266,10 @@ of the germ formula, with the identity as comparison morphism. -/
 public theorem geometricPointFiberBaseChangeEquiv_ha
     (V : SmallEtale B S.obj S.property)
     (w : (geometricPointFiber B S.obj S.property (x.map (B.inclusion.map q))).obj V) :
-    (geometricPointFiberBaseChangeEquiv B q x V w).val ≫
+    (geometricPointFiberBaseChangeEquiv B q x V w).1 ≫
         (SmallEtale.toScheme B T.obj T.property).map
           (𝟙 ((smallEtaleBaseChange B q).obj V)) ≫
-        B.inclusion.map (pullback.fst V.obj.hom q) = w.val := by
+        B.inclusion.map (pullback.fst V.obj.hom q) = w.1 := by
   have hid : (SmallEtale.toScheme B T.obj T.property).map
       (𝟙 ((smallEtaleBaseChange B q).obj V)) = 𝟙 _ :=
     CategoryTheory.Functor.map_id _ _
@@ -293,8 +290,8 @@ public theorem etaleGerm_pullbackSectionAlongHom
     (V : SmallEtale B S.obj S.property)
     (w : (geometricPointFiber B S.obj S.property (x.map (B.inclusion.map q))).obj V)
     (a : U ⟶ (smallEtaleBaseChange B q).obj V)
-    (ha : u.val ≫ (SmallEtale.toScheme B T.obj T.property).map a ≫
-      B.inclusion.map (pullback.fst V.obj.hom q) = w.val)
+    (ha : u.1 ≫ (SmallEtale.toScheme B T.obj T.property).map a ≫
+      B.inclusion.map (pullback.fst V.obj.hom q) = w.1)
     (τ : F.obj.obj (op V)) :
     (etaleStalkSmallEtalePullObjIso B q x AddCommGrpCat.{max (u + 1) v} F).hom
         (SmallEtale.etaleGerm B T.obj T.property x
@@ -303,13 +300,12 @@ public theorem etaleGerm_pullbackSectionAlongHom
             (SmallEtale.topology B T.obj T.property)).obj F).obj) U u
           (pullbackSectionAlongHom B q AddCommGrpCat.{max (u + 1) v} F V U a τ)) =
       SmallEtale.etaleGerm B S.obj S.property
-        (x.map (B.inclusion.map q)) F.obj V w τ :=
-  by
+        (x.map (B.inclusion.map q)) F.obj V w τ := by
   have h := ConcreteCategory.congr_hom
     (etaleStalkSmallEtalePullObjIso_germ B q x AddCommGrpCat.{max (u + 1) v} F
-      ((geometricPointFiber B T.obj T.property x).elementsMk U u)
-      ((geometricPointFiber B S.obj S.property
-        (x.map (B.inclusion.map q))).elementsMk V w) a ha) τ
+      (⟨U, u⟩ : (geometricPointFiber B T.obj T.property x).Elements)
+      (⟨V, w⟩ : (geometricPointFiber B S.obj S.property
+        (x.map (B.inclusion.map q))).Elements) a ha) τ
   simp only [ConcreteCategory.comp_apply] at h
   exact h
 
@@ -320,8 +316,8 @@ public theorem etaleGerm_etaleStalkSmallEtalePullObjIso_inv
     (V : SmallEtale B S.obj S.property)
     (w : (geometricPointFiber B S.obj S.property (x.map (B.inclusion.map q))).obj V)
     (a : U ⟶ (smallEtaleBaseChange B q).obj V)
-    (ha : u.val ≫ (SmallEtale.toScheme B T.obj T.property).map a ≫
-      B.inclusion.map (pullback.fst V.obj.hom q) = w.val)
+    (ha : u.1 ≫ (SmallEtale.toScheme B T.obj T.property).map a ≫
+      B.inclusion.map (pullback.fst V.obj.hom q) = w.1)
     (τ : F.obj.obj (op V)) :
     (etaleStalkSmallEtalePullObjIso B q x AddCommGrpCat.{max (u + 1) v} F).inv
         (SmallEtale.etaleGerm B S.obj S.property
@@ -330,8 +326,7 @@ public theorem etaleGerm_etaleStalkSmallEtalePullObjIso_inv
         ((((smallEtaleBaseChange B q).sheafPullback AddCommGrpCat.{max (u + 1) v}
           (SmallEtale.topology B S.obj S.property)
           (SmallEtale.topology B T.obj T.property)).obj F).obj) U u
-        (pullbackSectionAlongHom B q AddCommGrpCat.{max (u + 1) v} F V U a τ) :=
-  by
+        (pullbackSectionAlongHom B q AddCommGrpCat.{max (u + 1) v} F V U a τ) := by
   have h2 := ConcreteCategory.congr_hom
     (etaleStalkSmallEtalePullObjIso B q x AddCommGrpCat.{max (u + 1) v} F).hom_inv_id
     (SmallEtale.etaleGerm B T.obj T.property x
@@ -375,8 +370,9 @@ public theorem etaleStalkPresheafFunctor_map_etaleGerm (B : BigEtaleSite.{u}) (S
         (SmallEtale.etaleGerm B S hS t P W p σ) =
       SmallEtale.etaleGerm B S hS t Q W p (φ.app (op W) σ) := by
   have h := ConcreteCategory.congr_hom
-    (colimit.ι_map (Functor.whiskerLeft (Functor.Elements.π (geometricPointFiber B S hS t)).op φ)
-      (op ((geometricPointFiber B S hS t).elementsMk W p))) σ
+    (colimit.ι_map (Functor.whiskerLeft (CategoryOfElements.π (geometricPointFiber B S hS t)).op φ)
+      (op (⟨W, p⟩ : (geometricPointFiber B S hS t).Elements))) σ
+  simp only [ConcreteCategory.comp_apply] at h
   exact h
 
 end StalkFunctor
@@ -392,12 +388,12 @@ public theorem compIso_lift_compat (V : SmallEtale B Z.obj Z.property)
     (w : (geometricPointFiber B Z.obj Z.property
       ((x.map (B.inclusion.map f)).map (B.inclusion.map g))).obj V)
     (w' : (geometricPointFiber B Z.obj Z.property (x.map (B.inclusion.map fg))).obj V)
-    (hw : w.val = w'.val) :
+    (hw : w.1 = w'.1) :
     (geometricPointFiberBaseChangeEquiv B f x ((smallEtaleBaseChange B g).obj V)
-        (geometricPointFiberBaseChangeEquiv B g (x.map (B.inclusion.map f)) V w)).val ≫
+        (geometricPointFiberBaseChangeEquiv B g (x.map (B.inclusion.map f)) V w)).1 ≫
       (SmallEtale.toScheme B X.obj X.property).map
         ((smallEtaleBaseChange_factoredCompIso B X Y Z f g fg hfg).hom.app V) ≫
-      B.inclusion.map (pullback.fst V.obj.hom fg) = w'.val := by
+      B.inclusion.map (pullback.fst V.obj.hom fg) = w'.1 := by
   have hfst := smallEtaleBaseChange_factoredCompIso_hom_app_fst B X Y Z f g fg hfg V
   have h1 := geometricPointFiberBaseChangeEquiv_comp_fst B g (x.map (B.inclusion.map f)) V w
   have h2 := geometricPointFiberBaseChangeEquiv_comp_fst B f x
@@ -423,7 +419,7 @@ public theorem etaleGerm_smallEtaleSheafPullbackFactoredCompIso
     (w : (geometricPointFiber B Z.obj Z.property
       ((x.map (B.inclusion.map f)).map (B.inclusion.map g))).obj V)
     (w' : (geometricPointFiber B Z.obj Z.property (x.map (B.inclusion.map fg))).obj V)
-    (hw : w.val = w'.val) (τ : F.obj.obj (op V)) :
+    (hw : w.1 = w'.1) (τ : F.obj.obj (op V)) :
     ((etaleStalkPresheafFunctor B X.obj X.property x AddCommGrpCat.{max (u + 1) v}).map
         ((smallEtaleSheafPullbackFactoredCompIso B X Y Z f g fg hfg
           AddCommGrpCat.{max (u + 1) v}).hom.app F).hom)
@@ -437,8 +433,7 @@ public theorem etaleGerm_smallEtaleSheafPullbackFactoredCompIso
             ((x.map (B.inclusion.map f)).map (B.inclusion.map g)) F.obj V w τ))) =
       (etaleStalkSmallEtalePullObjIso B fg x AddCommGrpCat.{max (u + 1) v} F).inv
         (SmallEtale.etaleGerm B Z.obj Z.property
-          (x.map (B.inclusion.map fg)) F.obj V w' τ) :=
-  by
+          (x.map (B.inclusion.map fg)) F.obj V w' τ) := by
   have hg := etaleGerm_etaleStalkSmallEtalePullObjIso_inv_lift B g (x.map (B.inclusion.map f))
     F V w τ
   have hf := etaleGerm_etaleStalkSmallEtalePullObjIso_inv_lift B f x

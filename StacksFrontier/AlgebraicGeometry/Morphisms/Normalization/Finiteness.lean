@@ -96,7 +96,7 @@ theorem generic_residueField_essentiallyEtale {A : Type u} [CommRing A] [IsNoeth
   have : _root_.IsReduced T := isReduced_of_formallyUnramified_of_flat A T
   have hp : (hU.primeIdealOf ⟨x, hxU⟩).asIdeal ∈ minimalPrimes B := by
     rw [← genericPointsInOpenEquivMinimalPrimes_asIdeal hU ⟨⟨x, hx⟩, hxU⟩]
-    exact (genericPointsInOpenEquivMinimalPrimes hU ⟨⟨x, hx⟩, hxU⟩).property
+    exact (genericPointsInOpenEquivMinimalPrimes hU ⟨⟨x, hx⟩, hxU⟩).2
   have : Ring.KrullDimLE 0 T := Ring.KrullDimLE.of_isLocalization
     (hU.primeIdealOf ⟨x, hxU⟩).asIdeal hp T
   let : Field T := Ring.KrullDimLE.isField_of_isReduced.toField
@@ -104,7 +104,7 @@ theorem generic_residueField_essentiallyEtale {A : Type u} [CommRing A] [IsNoeth
     ⟨RingHom.injective _, X.residue_surjective x⟩
   have hφ : ((X.residue x).hom.comp (algebraMap A T)) =
       ((Scheme.ΓSpecIso (.of A)).inv ≫ f.appTop ≫ X.Γevaluation x).hom := by
-    change (((Scheme.ΓSpecIso (.of A)).inv ≫ f.appLE ⊤ U (by simp) ≫
+    show (((Scheme.ΓSpecIso (.of A)).inv ≫ f.appLE ⊤ U (by simp) ≫
       X.presheaf.germ U x hxU) ≫ X.residue x).hom = _
     rw [Category.assoc, Hom.appLE_top_germ]
     rfl
@@ -122,7 +122,7 @@ theorem finite_integralClosure_generic_sections {A : Type u} [CommRing A] [IsLoc
     [IsNoetherianRing A] {X : Scheme.{u}} (f : X ⟶ Spec (.of A)) [LocallyOfFiniteType f]
     (hA : IsAnalyticallyUnramified A)
     (hf : ∀ x : X, x ∈ genericPoints X → EtaleAt f x)
-    (U : X.Opens) (hU : IsAffineOpen U) [Finite {η : genericPoints X // η.val ∈ U}] :
+    (U : X.Opens) (hU : IsAffineOpen U) [Finite {η : genericPoints X // η.1 ∈ U}] :
     let g := fromGenericPointResidueFields X
     let _ := (g.app U).hom.toAlgebra
     Module.Finite Γ(X, U) (integralClosure Γ(X, U) Γ(genericPointResidueSpectrum X, g ⁻¹ᵁ U)) := by
@@ -144,18 +144,17 @@ theorem finite_integralClosure_generic_sections {A : Type u} [CommRing A] [IsLoc
       (by rw [IsLocalRing.ringJacobson_eq_maximalIdeal])
   have : _root_.IsReduced A := isReduced_of_injective (algebraMap A S)
     (FaithfulSMul.algebraMap_injective A S)
-  let ι := {η : genericPoints X // η.val ∈ U}
-  let K (i : ι) : Type u := X.residueField i.val.val
-  let (i : ι) : Algebra B (K i) := (X.evaluation U i.val.val i.property).hom.toAlgebra
+  let ι := {η : genericPoints X // η.1 ∈ U}
+  let K (i : ι) : Type u := X.residueField i.1.1
+  let (i : ι) : Algebra B (K i) := (X.evaluation U i.1.1 i.2).hom.toAlgebra
   let (i : ι) : Algebra A (K i) := Algebra.compHom (K i) α
   have (i : ι) : IsScalarTower A B (K i) := IsScalarTower.of_compHom A B (K i)
   have (i : ι) : Module.Finite B (integralClosure B (K i)) := by
-    have hi := generic_residueField_essentiallyEtale f i.val.val i.val.property (hf i.val.val
-        i.val.property)
+    have hi := generic_residueField_essentiallyEtale f i.1.1 i.1.2 (hf i.1.1 i.1.2)
     have hc : algebraMap A (K i) =
-        ((Scheme.ΓSpecIso (.of A)).inv ≫ f.appTop ≫ X.Γevaluation i.val.val).hom := by
-      change ((Scheme.ΓSpecIso (.of A)).inv ≫ f.appLE ⊤ U (by simp) ≫
-        X.evaluation U i.val.val i.property).hom = _
+        ((Scheme.ΓSpecIso (.of A)).inv ≫ f.appTop ≫ X.Γevaluation i.1.1).hom := by
+      show ((Scheme.ΓSpecIso (.of A)).inv ≫ f.appLE ⊤ U (by simp) ≫
+        X.evaluation U i.1.1 i.2).hom = _
       simp only [Scheme.evaluation, ← Category.assoc, Hom.appLE_top_germ]
       rfl
     rw [← hc] at hi
@@ -167,7 +166,7 @@ theorem finite_integralClosure_generic_sections {A : Type u} [CommRing A] [IsLoc
   let φ (i : ι) : L →ₐ[B] K i :=
     { toRingHom := (Pi.evalRingHom K i).comp e.toRingHom
       commutes' b := by
-        change e ((g.app U).hom b) i = (X.evaluation U i.val.val i.property).hom b
+        show e ((g.app U).hom b) i = (X.evaluation U i.1.1 i.2).hom b
         exact congrArg (fun h : B →+* K i ↦ h b)
           (congrArg CommRingCat.Hom.hom (genericPreimageSectionsRingEquiv_comp_app X U i)) }
   exact finite_integralClosure_of_finite_family K φ fun _ _ h ↦ e.injective h
@@ -193,12 +192,12 @@ theorem normalization_isFinite_of_etaleAt_genericPoints (A : Type u) [CommRing A
   let g := fromGenericPointResidueFields X
   have : QuasiCompact g := quasiCompactFromGenericPointResidueFields X hX
   have : QuasiSeparated g := quasiSeparatedFromGenericPointResidueFields X
-  change IsFinite g.fromNormalization
+  show IsFinite g.fromNormalization
   constructor
   intro U hU
   have : Finite (genericPoints (U : Set X)) :=
     (genericPoints.finite (hX U hU.isCompact)).to_subtype
-  have : Finite {η : genericPoints X // η.val ∈ U} :=
+  have : Finite {η : genericPoints X // η.1 ∈ U} :=
     Finite.of_injective (genericPointsInOpenEquiv X U) (genericPointsInOpenEquiv X U).injective
   let := (g.app U).hom.toAlgebra
   have := finite_integralClosure_generic_sections f hA hf U hU

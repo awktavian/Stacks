@@ -94,37 +94,37 @@ def homYonedaCocyclesEquiv (Y : CochainComplex B ℤ) (n : ℤ) :
     ↥((DGCategory.representableModule (dgCategory B) K Y).gradedCocycles n) ≃+
       ↥(DGCategory.RightModule.gradedCocycles
         (DGCategory.yonedaRightModule (dgCategory B) Y) K n) where
-  toFun z := ⟨homGradingEquiv B K Y n z.val, by
+  toFun z := ⟨homGradingEquiv B K Y n z.1, by
     rw [DGCategory.RightModule.mem_gradedCocycles,
       DGCategory.yonedaRightModule_d,
       dgCategory_d'_eq B (show n + 1 = n + 1 from rfl),
-      ← homGradingEquiv_delta B K Y (show n + 1 = n + 1 from rfl) z.val
-        ((DGCategory.representableModule (dgCategory B) K Y).gradedDifferential n z.val) rfl,
-      LinearMap.mem_ker.mp z.property, map_zero]⟩
-  invFun a := ⟨(homGradingEquiv B K Y n).symm a.val, by
+      ← homGradingEquiv_delta B K Y (show n + 1 = n + 1 from rfl) z.1
+        ((DGCategory.representableModule (dgCategory B) K Y).gradedDifferential n z.1) rfl,
+      LinearMap.mem_ker.mp z.2, map_zero]⟩
+  invFun a := ⟨(homGradingEquiv B K Y n).symm a.1, by
     refine LinearMap.mem_ker.mpr ((homGradingEquiv B K Y (n + 1)).injective ?_)
     rw [homGradingEquiv_delta B K Y (show n + 1 = n + 1 from rfl)
-        ((homGradingEquiv B K Y n).symm a.val)
+        ((homGradingEquiv B K Y n).symm a.1)
         ((DGCategory.representableModule (dgCategory B) K Y).gradedDifferential n
-          ((homGradingEquiv B K Y n).symm a.val)) rfl,
+          ((homGradingEquiv B K Y n).symm a.1)) rfl,
       map_zero, LinearEquiv.apply_symm_apply]
-    have ha := a.property
+    have ha := a.2
     rw [DGCategory.RightModule.mem_gradedCocycles,
       DGCategory.yonedaRightModule_d,
       dgCategory_d'_eq B (show n + 1 = n + 1 from rfl)] at ha
     exact ha⟩
-  left_inv z := Subtype.ext ((homGradingEquiv B K Y n).symm_apply_apply z.val)
-  right_inv a := Subtype.ext ((homGradingEquiv B K Y n).apply_symm_apply a.val)
-  map_add' z z' := Subtype.ext (map_add (homGradingEquiv B K Y n) z.val z'.val)
+  left_inv z := Subtype.ext ((homGradingEquiv B K Y n).symm_apply_apply z.1)
+  right_inv a := Subtype.ext ((homGradingEquiv B K Y n).apply_symm_apply a.1)
+  map_add' z z' := Subtype.ext (map_add (homGradingEquiv B K Y n) z.1 z'.1)
 
 /-- The cochain underlying the Yoneda-side cocycle attached to a cocycle of `Hom^•(K, Y)` is the
 cochain `CochainComplex.homGradingEquiv` attaches to its underlying homogeneous element. This is
 the characterisation every computation against the bridge should use. -/
 @[simp] theorem homYonedaCocyclesEquiv_coe (Y : CochainComplex B ℤ) (n : ℤ)
     (z : ↥((DGCategory.representableModule (dgCategory B) K Y).gradedCocycles n)) :
-    ((homYonedaCocyclesEquiv B K Y n z).val :
+    ((homYonedaCocyclesEquiv B K Y n z).1 :
         (DGCategory.yonedaRightModule (dgCategory B) Y).obj K n) =
-      homGradingEquiv B K Y n z.val :=
+      homGradingEquiv B K Y n z.1 :=
   rfl
 
 /-- **The bridge intertwines the two differentials-into-the-cocycles.** This is the single
@@ -139,7 +139,7 @@ theorem homYonedaCocyclesEquiv_gradedToCocycles (Y : CochainComplex B ℤ) {i n 
         (DGCategory.yonedaRightModule (dgCategory B) Y) K h
         (homGradingEquiv B K Y i w) :=
   Subtype.ext ((homGradingEquiv_delta B K Y h w
-      ((DGCategory.representableModule (dgCategory B) K Y).gradedToCocycles h w).val rfl).trans
+      ((DGCategory.representableModule (dgCategory B) K Y).gradedToCocycles h w).1 rfl).trans
     (dgCategory_d'_eq B h (homGradingEquiv B K Y i w)).symm)
 
 /-- **The coboundaries correspond.** The bridge carries the degree-`n` coboundaries of the

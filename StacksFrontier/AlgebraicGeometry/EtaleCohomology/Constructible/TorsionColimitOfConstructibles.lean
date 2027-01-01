@@ -8,19 +8,12 @@ public import StacksCore.Tactic.StacksAttribute
 
 Let `X` be a quasi-compact and quasi-separated scheme. Every *torsion* abelian sheaf on the small
 étale site of `X` is a filtered colimit of constructible abelian sheaves (Stacks 03SA, part (2)).
-This module carries the source's proof of that part over one input taken as a binder, the
-abelian spelling of Stacks 093C described below, and at the pointwise torsion condition
-`AlgebraicGeometry.IsTorsionAbelianSheaf`.
-
-Stacks 03SA (2) itself is
-`AlgebraicGeometry.exists_isFilteredColimit_isConstructibleAbelianSheaf_of_qcqs` of
-`LocalTorsionColimitOfConstructibles` of
-`StacksFrontier.AlgebraicGeometry.EtaleCohomology.Constructible`,
-with no binder beyond the tag's and at the local torsion condition of Stacks 0DD7,
-`Stacks.Torsion.torsionSheafProperty`, which the pointwise condition implies
-(`AlgebraicGeometry.torsionSheafProperty_of_isTorsionAbelianSheaf`). Parts (1) and (3) are
-`AlgebraicGeometry.exists_isFilteredColimit_isConstructibleSetSheaf_of_qcqs` and
-`AlgebraicGeometry.exists_isFilteredColimit_isConstructibleModuleSheaf_of_qcqs`.
+This is the part of that tag which
+`StacksFrontier.AlgebraicGeometry.EtaleCohomology.Constructible.ColimitOfConstructibles` does not
+carry: that module has part (1), for sheaves of sets
+(`AlgebraicGeometry.exists_isFilteredColimit_isConstructibleSetSheaf`), and part (3), for sheaves
+of modules over a Noetherian ring
+(`AlgebraicGeometry.exists_isFilteredColimit_isConstructibleModuleSheaf`).
 
 The source proves part (2) from part (3): a torsion abelian sheaf `F` is the union of its
 `n`-torsion subsheaves `F[n]`, each `F[n]` is a sheaf of `ℤ/nℤ`-modules, and `ℤ/nℤ` is
@@ -98,10 +91,6 @@ granted hypothesis.
 * [Stacks Project, Tag 03RZ](https://stacks.math.columbia.edu/tag/03RZ)
 * [Stacks Project, Tag 0F0M](https://stacks.math.columbia.edu/tag/0F0M)
 -/
-
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
 
 @[expose] public noncomputable section
 
@@ -199,13 +188,10 @@ public theorem exists_isFilteredColimit_isConstructibleAbelianSheaf
     (hXq : QuasiSeparatedSpace X.obj)
     (F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1})
     (hF : IsTorsionAbelianSheaf B X F) :
-    haveI := SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, 0} B
     ∃ (I : Type (u + 1)) (_ : SmallCategory I) (_ : IsFiltered I)
       (D : I ⥤ Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1})
       (ι : D ⟶ (Functor.const I).obj F), Nonempty (IsColimit (Cocone.mk F ι)) ∧
-        ∀ i, IsConstructibleAbelianSheaf B X (D.obj i) :=
-  haveI := SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, 0} B
-  by
+        ∀ i, IsConstructibleAbelianSheaf B X (D.obj i) := by
   obtain ⟨I, hI, hfilt, D, ι, hcolim, hD⟩ := h093C F hF
   exact ⟨I, hI, hfilt, D, ι, hcolim,
     fun i => isConstructibleAbelianSheaf_of_hasFiniteZModShriekPresentation B X h03S8 hXc hXq

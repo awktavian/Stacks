@@ -92,9 +92,8 @@ theorem spfMapLTRS_comp_spfMapLTRS_eq_id (I₀ : IdealsOfDefinition A) {φ ψ : 
   have hid : Continuous (RingHom.id A) := continuous_id
   have hsurj := surjective_spfGammaHom A hA
   have hΓ : ∀ {χ : A →+* A} (hχ : Continuous χ) (a : A),
-      ((spfMapC A A hχ I₀ hA.1).app (op ⊤)).val ((spfGammaHom A).val a) = (spfGammaHom
-          A).val (χ a) :=
-    fun hχ a => congrArg (fun k : TopCommRingCat.of A ⟶ (spfPresheaf A).obj (op ⊤) => k.val a)
+      ((spfMapC A A hχ I₀ hA.1).app (op ⊤)).1 ((spfGammaHom A).1 a) = (spfGammaHom A).1 (χ a) :=
+    fun hχ a => congrArg (fun k : TopCommRingCat.of A ⟶ (spfPresheaf A).obj (op ⊤) => k.1 a)
       (spfGammaHom_comp_spfMapGammaHom A A hχ hA.1 I₀)
   refine LocallyTopologicallyRingedSpace.Hom.ext' ?_
   rw [LocallyTopologicallyRingedSpace.comp_toHom, LocallyTopologicallyRingedSpace.id_toHom]
@@ -112,13 +111,13 @@ theorem spfMapLTRS_comp_spfMapLTRS_eq_id (I₀ : IdealsOfDefinition A) {φ ψ : 
       exact (hΓ hid a).symm
   · ext p
     exact Subtype.ext (PrimeSpectrum.ext (Ideal.ext fun a => by
-      change a ∈ p.val.asIdeal ↔ φ (ψ a) ∈ p.val.asIdeal
+      change a ∈ p.1.asIdeal ↔ φ (ψ a) ∈ p.1.asIdeal
       rw [h]))
   · refine Subtype.ext (RingHom.ext fun s => ?_)
     obtain ⟨a, rfl⟩ := hsurj s
-    change ((spfMapC A A hφ I₀ hA.1).app (op ⊤)).val
-        (((spfMapC A A hψ I₀ hA.1).app (op ⊤)).val ((spfGammaHom A).val a))
-      = ((spfMapC A A hid I₀ hA.1).app (op ⊤)).val ((spfGammaHom A).val a)
+    change ((spfMapC A A hφ I₀ hA.1).app (op ⊤)).1
+        (((spfMapC A A hψ I₀ hA.1).app (op ⊤)).1 ((spfGammaHom A).1 a))
+      = ((spfMapC A A hid I₀ hA.1).app (op ⊤)).1 ((spfGammaHom A).1 a)
     rw [hΓ hψ, hΓ hφ, hΓ hid, h]
     rfl
 
@@ -199,8 +198,8 @@ theorem mem_iff_C_constantCoeff_mem {I : Ideal (PowerSeries R)} (hX : X ∈ I)
 
 /-- Every open prime of `R⟦X⟧` contains `X`, because it contains the ideal of definition
 `(X)`. -/
-theorem X_mem_asIdeal (p : spfSpace (ring R).α) : (X : (ring R).α) ∈ p.val.asIdeal :=
-  (mem_openPrimes_iff_le (ring R).α (isIdealOfDefinition_span_X R) p.val).1 p.property
+theorem X_mem_asIdeal (p : spfSpace (ring R).α) : (X : (ring R).α) ∈ p.1.asIdeal :=
+  (mem_openPrimes_iff_le (ring R).α (isIdealOfDefinition_span_X R) p.1).1 p.2
     (Ideal.subset_span rfl)
 
 /-- The preimage under the constant coefficient of a prime of `R` is an open prime of `R⟦X⟧`:
@@ -218,7 +217,7 @@ theorem comap_constantCoeff_mem_openPrimes (q : PrimeSpectrum R) :
 `X`, so it is the preimage of the prime `p ∩ R` of `R ≅ R⟦X⟧/(X)`; this is a homeomorphism from the
 space of open primes onto `Spec R`. -/
 noncomputable def pointsEquiv : spfSpace (ring R).α ≃ₜ PrimeSpectrum R where
-  toFun p := PrimeSpectrum.comap (C : R →+* (ring R).α) p.val
+  toFun p := PrimeSpectrum.comap (C : R →+* (ring R).α) p.1
   invFun q := ⟨PrimeSpectrum.comap (constantCoeff : (ring R).α →+* R) q,
     comap_constantCoeff_mem_openPrimes q⟩
   left_inv p := Subtype.ext (PrimeSpectrum.ext (Ideal.ext fun a =>
@@ -231,12 +230,12 @@ noncomputable def pointsEquiv : spfSpace (ring R).α ≃ₜ PrimeSpectrum R wher
 
 /-- The point of `Spec R` attached to an open prime `p` of `R⟦X⟧` is `p ∩ R`. -/
 theorem pointsEquiv_apply (p : spfSpace (ring R).α) :
-    pointsEquiv p = PrimeSpectrum.comap (C : R →+* (ring R).α) p.val := rfl
+    pointsEquiv p = PrimeSpectrum.comap (C : R →+* (ring R).α) p.1 := rfl
 
 /-- The open prime of `R⟦X⟧` attached to a prime `q` of `R` is its preimage under the constant
 coefficient. -/
 theorem pointsEquiv_symm_apply (q : PrimeSpectrum R) :
-    (pointsEquiv.symm q).val = PrimeSpectrum.comap (constantCoeff : (ring R).α →+* R) q := rfl
+    (pointsEquiv.symm q).1 = PrimeSpectrum.comap (constantCoeff : (ring R).α →+* R) q := rfl
 
 /-- Under `pointsEquiv` the basic open `D(C r) ∩ Spf R⟦X⟧` corresponds to the basic open `D(r)` of
 `Spec R`. -/
@@ -359,10 +358,10 @@ theorem subst_sub_self_mem (r : R) (hr : IsNilpotent r) {I : Ideal (PowerSeries 
 /-- The substitution `X ↦ X - r` maps every open prime of `R⟦X⟧` onto itself: an open prime
 contains `X` and the nilpotent `r`, so it contains `subst r a - a` for every `a`. -/
 theorem subst_mem_iff (r : R) (hr : IsNilpotent r) (p : spfSpace (ring R).α) (a : (ring R).α) :
-    subst r hr a ∈ p.val.asIdeal ↔ a ∈ p.val.asIdeal := by
-  have hr' : (C r : (ring R).α) ∈ p.val.asIdeal := by
+    subst r hr a ∈ p.1.asIdeal ↔ a ∈ p.1.asIdeal := by
+  have hr' : (C r : (ring R).α) ∈ p.1.asIdeal := by
     obtain ⟨n, hn⟩ := hr
-    refine p.val.isPrime.mem_of_pow_mem n ?_
+    refine p.1.isPrime.mem_of_pow_mem n ?_
     rw [← map_pow, hn, map_zero]
     exact zero_mem _
   have hd := subst_sub_self_mem r hr (X_mem_asIdeal p) hr' a
@@ -412,9 +411,9 @@ attached to `a : R⟦X⟧` by the canonical map `A → Γ(Spf A, 𝒪_{Spf A})` 
 `AlgebraicGeometry.spfGammaIso`, by `AlgebraicGeometry.spfGammaIso_hom`) goes to the section
 attached to `subst r a`. -/
 theorem aut_hom_c_app_top (r : R) (hr : IsNilpotent r) (a : (ring R).α) :
-    ((aut r hr).hom.toHom.c.app (op ⊤)).val ((spfGammaHom (ring R).α).val a)
-      = (spfGammaHom (ring R).α).val (subst r hr a) :=
-  congrArg (fun k : TopCommRingCat.of (ring R).α ⟶ (spfPresheaf (ring R).α).obj (op ⊤) => k.val a)
+    ((aut r hr).hom.toHom.c.app (op ⊤)).1 ((spfGammaHom (ring R).α).1 a)
+      = (spfGammaHom (ring R).α).1 (subst r hr a) :=
+  congrArg (fun k : TopCommRingCat.of (ring R).α ⟶ (spfPresheaf (ring R).α).obj (op ⊤) => k.1 a)
     (spfGammaHom_comp_spfMapGammaHom (ring R).α (ring R).α (continuous_subst r hr)
       (isPreAdmissible R) (preAdmissibleSpfIndex _ (isPreAdmissible R)))
 
@@ -424,18 +423,18 @@ to the preimage of `V` (which is `V` itself by `map_aut_base_obj`), of the secti
 `subst r a`. -/
 theorem aut_hom_c_app_res (r : R) (hr : IsNilpotent r) (V : Opens (spfSpace (ring R).α))
     (a : (ring R).α) :
-    ((aut r hr).hom.toHom.c.app (op V)).val
-        (((spfPresheaf (ring R).α).map (homOfLE (le_top : V ≤ ⊤)).op).val
-          ((spfGammaHom (ring R).α).val a))
+    ((aut r hr).hom.toHom.c.app (op V)).1
+        (((spfPresheaf (ring R).α).map (homOfLE (le_top : V ≤ ⊤)).op).1
+          ((spfGammaHom (ring R).α).1 a))
       = ((spfPresheaf (ring R).α).map
-          (homOfLE (le_top : (Opens.map (aut r hr).hom.toHom.base).obj V ≤ ⊤)).op).val
-          ((spfGammaHom (ring R).α).val (subst r hr a)) := by
-  have hnat := congrArg (fun k => k.val ((spfGammaHom (ring R).α).val a))
+          (homOfLE (le_top : (Opens.map (aut r hr).hom.toHom.base).obj V ≤ ⊤)).op).1
+          ((spfGammaHom (ring R).α).1 (subst r hr a)) := by
+  have hnat := congrArg (fun k => k.1 ((spfGammaHom (ring R).α).1 a))
     ((aut r hr).hom.toHom.c.naturality (homOfLE (le_top : V ≤ ⊤)).op)
   refine hnat.trans ?_
   change ((spfPresheaf (ring R).α).map
-      (homOfLE (le_top : (Opens.map (aut r hr).hom.toHom.base).obj V ≤ ⊤)).op).val
-      (((aut r hr).hom.toHom.c.app (op ⊤)).val ((spfGammaHom (ring R).α).val a)) = _
+      (homOfLE (le_top : (Opens.map (aut r hr).hom.toHom.base).obj V ≤ ⊤)).op).1
+      (((aut r hr).hom.toHom.c.app (op ⊤)).1 ((spfGammaHom (ring R).α).1 a)) = _
   rw [aut_hom_c_app_top]
 
 /-- The form of `aut_hom_c_app_res` with target the sections over `V` itself: the image of the
@@ -444,14 +443,14 @@ attached to `subst r a`, transported along the identification `map_aut_base_obj`
 of `V` with `V`. -/
 theorem aut_hom_c_app_res_eqToHom (r : R) (hr : IsNilpotent r) (V : Opens (spfSpace (ring R).α))
     (a : (ring R).α) :
-    ((aut r hr).hom.toHom.c.app (op V)).val
-        (((spfPresheaf (ring R).α).map (homOfLE (le_top : V ≤ ⊤)).op).val
-          ((spfGammaHom (ring R).α).val a))
-      = ((spfPresheaf (ring R).α).map (eqToHom (map_aut_base_obj r hr V)).op).val
-          (((spfPresheaf (ring R).α).map (homOfLE (le_top : V ≤ ⊤)).op).val
-            ((spfGammaHom (ring R).α).val (subst r hr a))) := by
+    ((aut r hr).hom.toHom.c.app (op V)).1
+        (((spfPresheaf (ring R).α).map (homOfLE (le_top : V ≤ ⊤)).op).1
+          ((spfGammaHom (ring R).α).1 a))
+      = ((spfPresheaf (ring R).α).map (eqToHom (map_aut_base_obj r hr V)).op).1
+          (((spfPresheaf (ring R).α).map (homOfLE (le_top : V ≤ ⊤)).op).1
+            ((spfGammaHom (ring R).α).1 (subst r hr a))) := by
   rw [aut_hom_c_app_res]
-  exact congrArg (fun k => k.val ((spfGammaHom (ring R).α).val (subst r hr a)))
+  exact congrArg (fun k => k.1 ((spfGammaHom (ring R).α).1 (subst r hr a)))
     ((spfPresheaf (ring R).α).map_comp (homOfLE (le_top : V ≤ ⊤)).op
       (eqToHom (map_aut_base_obj r hr V)).op)
 
@@ -480,20 +479,19 @@ of the structure sheaf of `Spec (R⟦X⟧/(X))` over the basic open of `C f`, wh
 localization of `R⟦X⟧/(X) ≅ R` away from `f`, and the restriction of the section attached to `a`
 goes to the image of `a` there. -/
 theorem pointX_c_app_spfBasicOpen_res_eq_zero_iff (f : R) (a : (ring R).α) :
-    ((pointX R).toHom.c.app (op (spfBasicOpen (ring R).α (C f)))).val
+    ((pointX R).toHom.c.app (op (spfBasicOpen (ring R).α (C f)))).1
         (((spfPresheaf (ring R).α).map
-          (homOfLE (le_top : spfBasicOpen (ring R).α (C f) ≤ ⊤)).op).val
-            ((spfGammaHom (ring R).α).val a)) = 0
+          (homOfLE (le_top : spfBasicOpen (ring R).α (C f) ≤ ⊤)).op).1
+            ((spfGammaHom (ring R).α).1 a)) = 0
       ↔ algebraMap R (Localization.Away f) (constantCoeff a) = 0 := by
   change spfAwayResidue (ring R).α (idealX R) (C f)
       (((spfPresheaf (ring R).α).map
-        (homOfLE (le_top : spfBasicOpen (ring R).α (C f) ≤ ⊤)).op).val
-          ((spfGammaHom (ring R).α).val a)) = 0 ↔ _
+        (homOfLE (le_top : spfBasicOpen (ring R).α (C f) ≤ ⊤)).op).1
+          ((spfGammaHom (ring R).α).1 a)) = 0 ↔ _
   rw [spfAwayResidue_restrict_spfGammaHom,
-    IsLocalization.map_eq_zero_iff (Submonoid.powers (Ideal.Quotient.mk (idealX R).val (C f))),
+    IsLocalization.map_eq_zero_iff (Submonoid.powers (Ideal.Quotient.mk (idealX R).1 (C f))),
     IsLocalization.map_eq_zero_iff (Submonoid.powers f) (Localization.Away f)]
-  have key (n : ℕ) : Ideal.Quotient.mk (idealX R).val (C f) ^ n * Ideal.Quotient.mk (idealX
-      R).val a =
+  have key (n : ℕ) : Ideal.Quotient.mk (idealX R).1 (C f) ^ n * Ideal.Quotient.mk (idealX R).1 a =
       0 ↔ f ^ n * constantCoeff a = 0 := by
     rw [← map_pow, ← map_mul]
     exact (mk_span_X_eq_zero_iff _).trans (by rw [map_mul, map_pow, PowerSeries.constantCoeff_C])
@@ -501,17 +499,17 @@ theorem pointX_c_app_spfBasicOpen_res_eq_zero_iff (f : R) (a : (ring R).α) :
   · rintro ⟨⟨_, n, rfl⟩, h⟩
     exact ⟨⟨f ^ n, n, rfl⟩, (key n).1 h⟩
   · rintro ⟨⟨_, n, rfl⟩, h⟩
-    exact ⟨⟨Ideal.Quotient.mk (idealX R).val (C f) ^ n, n, rfl⟩, (key n).2 h⟩
+    exact ⟨⟨Ideal.Quotient.mk (idealX R).1 (C f) ^ n, n, rfl⟩, (key n).2 h⟩
 
 /-- The case `a = (X - ε)^M` of `pointX_c_app_spfBasicOpen_res_eq_zero_iff`: the image under
 `pointX` over `D(C f)` of the restriction of the section attached to `(X - ε)^M` is nonzero as
 soon as `ε^M` is nonzero in `R_f`. -/
 theorem pointX_c_app_spfBasicOpen_res_X_sub_C_pow_ne_zero (f ε : R) (M : ℕ)
     (h : algebraMap R (Localization.Away f) (ε ^ M) ≠ 0) :
-    ((pointX R).toHom.c.app (op (spfBasicOpen (ring R).α (C f)))).val
+    ((pointX R).toHom.c.app (op (spfBasicOpen (ring R).α (C f)))).1
         (((spfPresheaf (ring R).α).map
-          (homOfLE (le_top : spfBasicOpen (ring R).α (C f) ≤ ⊤)).op).val
-            ((spfGammaHom (ring R).α).val ((X - C ε) ^ M))) ≠ 0 := by
+          (homOfLE (le_top : spfBasicOpen (ring R).α (C f) ≤ ⊤)).op).1
+            ((spfGammaHom (ring R).α).1 ((X - C ε) ^ M))) ≠ 0 := by
   rwa [Ne, pointX_c_app_spfBasicOpen_res_eq_zero_iff, map_pow, map_sub,
     PowerSeries.constantCoeff_X, PowerSeries.constantCoeff_C, zero_sub, neg_pow, map_mul,
     IsUnit.mul_right_eq_zero (((isUnit_one.neg).pow M).map _)]

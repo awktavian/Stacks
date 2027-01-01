@@ -90,8 +90,8 @@ theorem exists_etaleSchemeSystem_of_stages
     (hEet : ∀ j, IsEtale B (⊤_ Scheme.{u}) hZ (p.app j))
     (c : (Functor.const (LimitTail I k)ᵒᵖ).obj (yoneda.obj W) ⟶ E)
     (hc : IsLimit (Cone.mk _ c))
-    (hcomp : ∀ j, c.app j ≫ p.app j = gW ≫ uπ.app (op j.unop.val))
-    (hcart : ∀ j, IsPullback (c.app j) gW (p.app j) (uπ.app (op j.unop.val))) :
+    (hcomp : ∀ j, c.app j ≫ p.app j = gW ≫ uπ.app (op j.unop.1))
+    (hcart : ∀ j, IsPullback (c.app j) gW (p.app j) (uπ.app (op j.unop.1))) :
     ∃ (Ws : (LimitTail I k)ᵒᵖ ⥤ BigFppfOver B (⊤_ Scheme.{u}) hZ)
       (g : Ws ⋙ yoneda ⟶ (Subtype.mono_coe fun i => k ≤ i).functor.op ⋙ D)
       (wπ : (Functor.const (LimitTail I k)ᵒᵖ).obj W ⟶ Ws),
@@ -103,8 +103,8 @@ theorem exists_etaleSchemeSystem_of_stages
         (terminal.from ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).obj (Ws.obj j)))) ∧
       (∀ {j j' : (LimitTail I k)ᵒᵖ} (e : j ⟶ j'), _root_.AlgebraicGeometry.IsAffineHom
         ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map (Ws.map e))) ∧
-      (∀ j, yoneda.map (wπ.app j) ≫ g.app j = gW ≫ uπ.app (op j.unop.val)) ∧
-      (∀ j, IsPullback (yoneda.map (wπ.app j)) gW (g.app j) (uπ.app (op j.unop.val))) ∧
+      (∀ j, yoneda.map (wπ.app j) ≫ g.app j = gW ≫ uπ.app (op j.unop.1)) ∧
+      (∀ j, IsPullback (yoneda.map (wπ.app j)) gW (g.app j) (uπ.app (op j.unop.1))) ∧
       Nonempty (IsLimit ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).mapCone
         (Cone.mk W wπ))) := by
   classical
@@ -156,7 +156,7 @@ theorem exists_etaleSchemeSystem_of_stages
     SiteContainsBaseChangeLimits.of_isPullback _ g hsq hAff hconv
   have hlimY : IsLimit (yoneda.mapCone (Cone.mk W wπ)) :=
     ((IsLimit.postcomposeInvEquiv α _).symm hc).ofIsoLimit
-      (Cone.ext (Iso.refl _) (fun j => by simp [hyw]))
+      (Cones.ext (Iso.refl _) (fun j => by simp [hyw]))
   refine ⟨Ws, g, wπ, het, hsq, fun j => ?_, fun j => ?_, hAffSch, fun j => ?_, fun j => ?_,
     ⟨isLimitMapConeToSchemeOfIsLimitMapConeYoneda Ws hAffSch hconvWs _ hlimY⟩⟩
   · exact compactSpace_of_isQuasiCompactSpace_yoneda_obj B (⊤_ Scheme.{u}) hZ
@@ -194,6 +194,7 @@ theorem exists_etaleSchemeSystem_of_isLimit
     (hDft : ∀ j, IsFiniteType B (⊤_ Scheme.{u}) hZ
       (terminal.from (viewOverIntegers B (⊤_ Scheme.{u}) hZ hZ (D.obj j))))
     {Y : (BigFppfOver B (⊤_ Scheme.{u}) hZ)ᵒᵖ ⥤ Type u}
+    (hY : IsAlgebraicSpace B (⊤_ Scheme.{u}) hZ Y)
     (uπ : (Functor.const Iᵒᵖ).obj Y ⟶ D) (huπ : IsLimit (Cone.mk Y uπ))
     (W : BigFppfOver B (⊤_ Scheme.{u}) hZ)
     (hWc : CompactSpace ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).obj W))
@@ -210,8 +211,8 @@ theorem exists_etaleSchemeSystem_of_isLimit
         (terminal.from ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).obj (Ws.obj j)))) ∧
       (∀ {j j' : (LimitTail I i₀)ᵒᵖ} (e : j ⟶ j'), _root_.AlgebraicGeometry.IsAffineHom
         ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map (Ws.map e))) ∧
-      (∀ j, yoneda.map (wπ.app j) ≫ g.app j = gW ≫ uπ.app (op j.unop.val)) ∧
-      (∀ j, IsPullback (yoneda.map (wπ.app j)) gW (g.app j) (uπ.app (op j.unop.val))) ∧
+      (∀ j, yoneda.map (wπ.app j) ≫ g.app j = gW ≫ uπ.app (op j.unop.1)) ∧
+      (∀ j, IsPullback (yoneda.map (wπ.app j)) gW (g.app j) (uπ.app (op j.unop.1))) ∧
       Nonempty (IsLimit ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).mapCone
         (Cone.mk W wπ))) := by
   classical
@@ -315,12 +316,12 @@ theorem exists_etaleSchemeSystem_of_isLimit
     isRepresentable_of_natIso (yoneda.obj W) hsq.flip.isoPullback
   obtain ⟨j₂, hj₂⟩ := DS.exists_isRepresentable_system_obj_of_siteContainsBaseChangeLimits
     (M.siteContainsBaseChangeLimits_stagesBaseChangeSystem hconv Y₀.hom) hX
-  obtain ⟨k, hk₁, hk₂⟩ := directed_of (· ≤ ·) i₁ j₂.val
+  obtain ⟨k, hk₁, hk₂⟩ := directed_of (· ≤ ·) i₁ j₂.1
   have hik : i₀.unop ≤ k := hi₁.trans hk₁
   -- the system `W_i = W₀ ×_{U₀} U_i` over the indices beyond `k`
   let G := (Subtype.mono_coe fun i => k ≤ i).functor.op ⋙ D
   let t : G ⟶ (Functor.const (LimitTail I k)ᵒᵖ).obj (D.obj i₀) :=
-    { app := fun j => D.map (homOfLE (hik.trans j.unop.property)).op
+    { app := fun j => D.map (homOfLE (hik.trans j.unop.2)).op
       naturality := fun j j' f => by
         simp only [G, Functor.comp_map, Functor.const_obj_map, ← D.map_comp]
         rfl }
@@ -332,14 +333,13 @@ theorem exists_etaleSchemeSystem_of_isLimit
       ((t.naturality f).trans (Category.comp_id _)) Y₀.hom
   have hrep : ∀ j, (E.obj j).IsRepresentable := by
     intro j
-    have _ : (pullback (M.baseAtToInitial j₂.val j₂.property) Y₀.hom).IsRepresentable := hj₂
-    have hcomm : D.map (homOfLE
-        (hk₂.trans j.unop.property)).op ≫ M.baseAtToInitial j₂.val j₂.property =
+    have _ : (pullback (M.baseAtToInitial j₂.1 j₂.2) Y₀.hom).IsRepresentable := hj₂
+    have hcomm : D.map (homOfLE (hk₂.trans j.unop.2)).op ≫ M.baseAtToInitial j₂.1 j₂.2 =
         t.app j := by
-      change D.map _ ≫ D.map _ = D.map _
+      show D.map _ ≫ D.map _ = D.map _
       rw [← D.map_comp]
       rfl
-    let f := baseChangeOverMap B (⊤_ Scheme.{u}) hZ (t.app j) (M.baseAtToInitial j₂.val j₂.property)
+    let f := baseChangeOverMap B (⊤_ Scheme.{u}) hZ (t.app j) (M.baseAtToInitial j₂.1 j₂.2)
       _ hcomm Y₀.hom
     exact isRepresentable_of_isAffineHom B (⊤_ Scheme.{u}) hZ f
       (isAlgebraicSpace_pullback B (⊤_ Scheme.{u}) hZ _ _ (hD _) hY₀alg (hD _))
@@ -351,9 +351,9 @@ theorem exists_etaleSchemeSystem_of_isLimit
       (hDqc _) hY₀qc (hDqs _)
   have hEet : ∀ j, IsEtale B (⊤_ Scheme.{u}) hZ (p.app j) := by
     intro j
-    have h := M.isEtale_mapAt_of_le hi₁ (hk₁.trans j.unop.property) hEt₁
-    have hfst := M.mapAt_fst j.unop.val (hi₁.trans (hk₁.trans j.unop.property))
-    change IsEtale B (⊤_ Scheme.{u}) hZ (pullback.fst (t.app j) Y₀.hom)
+    have h := M.isEtale_mapAt_of_le hi₁ (hk₁.trans j.unop.2) hEt₁
+    have hfst := M.mapAt_fst j.unop.1 (hi₁.trans (hk₁.trans j.unop.2))
+    show IsEtale B (⊤_ Scheme.{u}) hZ (pullback.fst (t.app j) Y₀.hom)
     change _ ≫ pullback.fst (t.app j) (𝟙 (D.obj i₀)) = pullback.fst (t.app j) Y₀.hom at hfst
     have _ : IsIso (𝟙 (D.obj i₀)) := inferInstance
     have _ : IsIso (pullback.fst (t.app j) (𝟙 (D.obj i₀))) :=
@@ -371,14 +371,14 @@ theorem exists_etaleSchemeSystem_of_isLimit
     (Functor.Initial.isLimitWhiskerEquiv _ _).symm huπ
   have hg : ∀ j, ((Cone.mk Y uπ).whisker (Subtype.mono_coe fun i => k ≤ i).functor.op).π.app j ≫
       t.app j = uπ.app i₀ := fun j => by
-    simpa using (uπ.naturality (homOfLE (hik.trans j.unop.property)).op).symm
+    simpa using (uπ.naturality (homOfLE (hik.trans j.unop.2)).op).symm
   let bc := baseChangeOverCone B (⊤_ Scheme.{u}) hZ G t Y₀.hom
     ((Cone.mk Y uπ).whisker (Subtype.mono_coe fun i => k ≤ i).functor.op) (uπ.app i₀) hg
   have hbc : IsLimit bc := isLimit_baseChangeOverCone B (⊤_ Scheme.{u}) hZ G t Y₀.hom _ _ hg hcG
   have hc : IsLimit (bc.extend hsq'.flip.isoPullback.hom) :=
     hbc.ofIsoLimit (Cone.extendIso bc hsq'.flip.isoPullback.symm)
   have hcart : ∀ j, IsPullback ((bc.extend hsq'.flip.isoPullback.hom).π.app j) gW (p.app j)
-      (uπ.app (op j.unop.val)) := fun j => by
+      (uπ.app (op j.unop.1)) := fun j => by
     have h := isPullback_baseChangeOverMap B (⊤_ Scheme.{u}) hZ (uπ.app i₀) (t.app j)
       (((Cone.mk Y uπ).whisker (Subtype.mono_coe fun i => k ≤ i).functor.op).π.app j) (hg j)
       Y₀.hom
@@ -391,7 +391,7 @@ theorem exists_etaleSchemeSystem_of_isLimit
   obtain ⟨Ws, g, wπ, h₁, h₂, h₃, h₄, h₅, h₆, h₈, h₇⟩ :=
     exists_etaleSchemeSystem_of_stages D hconv hD hAff hDft uπ W gW k E p hpb hrep hEqc hEet
       (bc.extend hsq'.flip.isoPullback.hom).π hc (fun j => by
-        change (hsq'.flip.isoPullback.hom ≫ baseChangeOverMap B (⊤_ Scheme.{u}) hZ _ _ _ (hg j)
+        show (hsq'.flip.isoPullback.hom ≫ baseChangeOverMap B (⊤_ Scheme.{u}) hZ _ _ _ (hg j)
           Y₀.hom) ≫ pullback.fst (t.app j) Y₀.hom = _
         rw [Category.assoc, baseChangeOverMap_fst, ← Category.assoc,
           IsPullback.isoPullback_hom_fst]

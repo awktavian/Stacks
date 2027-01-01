@@ -22,18 +22,10 @@ triangle of Stacks 08GV part (2) the first term and the `U`-summand of the secon
 in the direct-image triangle of Stacks 08GW part (2) the third term and the `U`-summand of the
 second vanish.  Both deductions are carried out below.
 
-For part (2) this file proves the passage from clauses (a) and (b), and from clause (1)(a) at
-the two objects `j_!F` and `Rj_*F`, to clause (c).
-
-The deductions here take their inputs (the Mayer–Vietoris statements, the vanishing of the
-restrictions of a supported object, the other clauses) as explicit arguments.  All of those
-inputs are theorems of the library, and every clause of Stacks 08GG is proved unconditionally,
-and registered, in
-`StacksFrontier/AlgebraicGeometry/Spaces/Perfect/SupportedOnComplementClauses.lean`
-(see `AlgebraicGeometry.Space.isIso_of_cohomologySupportedOn_edsEtale` there for all five
-clauses together), in
-`StacksFrontier/AlgebraicGeometry/Spaces/Perfect/SupportedExtensionByZero.lean`
-and in `StacksFrontier/AlgebraicGeometry/Spaces/Perfect/SupportedPushforwardPerfect.lean`.
+Of part (2) only clause (c) is obtained, and it is obtained from clauses (a) and (b) and from
+clause (1)(a) at the two objects `j_!F` and `Rj_*F`, all of which enter as hypotheses: the
+source's proof of (2)(a) and (2)(b) is a base change of the square to `V`, where `j` acquires
+a section, and that reduction is not available here.  See the implementation notes.
 
 ## Main definitions
 
@@ -106,12 +98,12 @@ adjunctions are taken on the unbounded derived categories, which is where the so
 comparison `j_!F ⟶ Rj_*F` lives; the source asserts it only for supported `F`, and indeed a
 normalized comparison on all of `D(𝒪_V)` need not exist for a nonseparated étale `j`.
 
-*Clauses (2)(a) and (2)(b).*  The source proves them by a base change of the square to `V`,
-where `j` acquires a section.  The library proves them without that reduction:
-`j_!F` is supported on `T` (Stacks 08HA), so clause (1)(b) at `j_!F`, the triangle identity
-and the conservativity of `j_!` give clause (2)(a), and clause (1)(a) at `j_!F` then gives
-clause (2)(b); see
-`StacksFrontier/AlgebraicGeometry/Spaces/Perfect/SupportedOnComplementClauses.lean`.
+*What is not proved.*  Clauses (2)(a) and (2)(b) are not proved and carry no attribute.  The
+source proves them by replacing `X` by `V`, `U` by `U ×_X V` and `V` by `V ×_X V` using Stacks
+08GN, 08GE and 08HA, observing that `V ×_X V ⟶ V` has a section, and running the two
+Mayer–Vietoris triangles on the resulting square; the stalkwise conservativity of Stacks 04K5
+is what turns the conclusion back into the original statement.  None of that base-change
+reduction is carried by the library.
 
 ## References
 
@@ -123,10 +115,6 @@ clause (2)(b); see
 * [Stacks Project, Tag 08HA](https://stacks.math.columbia.edu/tag/08HA)
 * [Stacks Project, Tag 04K5](https://stacks.math.columbia.edu/tag/04K5)
 -/
-
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 @[expose] public noncomputable section
 
@@ -213,14 +201,14 @@ def edsComplementPoints {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (Uo : Subfun
 section Square
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
+  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
 
 /-- The points of the open subspace of an elementary distinguished square are exactly the
 points of `W` outside `T = |W| \ |U|`: the map on points of `AlgebraicGeometry.Space.edsOpenHom`
 is the map on points of the inclusion `U.ι`. -/
 theorem range_pointsMap_edsOpenHom :
-    Set.range (pointsMap B S hS (edsOpen B S hS hsq).obj (edsOpenHom B S hS hsq).hom) =
+    Set.range (pointsMap B S hS (edsOpen B S hS hsq).1 (edsOpenHom B S hS hsq).hom) =
       Set.range (pointsMap B S hS Uo.toFunctor Uo.ι) :=
   rfl
 
@@ -228,7 +216,7 @@ theorem range_pointsMap_edsOpenHom :
 open subspace: its morphism to `W` factors through the open immersion by definition, and the
 map on points of a composite is the composite of the maps on points. -/
 theorem range_pointsMap_edsInterHom_subset :
-    Set.range (pointsMap B S hS (edsInter B S hS hsq).obj (edsInterHom B S hS hsq).hom) ⊆
+    Set.range (pointsMap B S hS (edsInter B S hS hsq).1 (edsInterHom B S hS hsq).hom) ⊆
       Set.range (pointsMap B S hS Uo.toFunctor Uo.ι) := by
   have h : (edsInterHom B S hS hsq).hom =
       (edsFst B S hS hsq).hom ≫ (edsOpenHom B S hS hsq).hom := rfl
@@ -240,16 +228,16 @@ end Square
 section ExtensionByZero
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
-  [HasSheafify (smallEtaleRingedSite B S hS W.obj W.property).J AddCommGrpCat.{u}]
-  [(smallEtaleRingedSite B S hS W.obj W.property).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  {shriekU : Modules.{u, u} B S hS (edsOpen B S hS hsq).obj (edsOpen B S hS hsq).property ⥤
-    Modules.{u, u} B S hS W.obj W.property}
-  {shriekV : Modules.{u, u} B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property ⥤
-    Modules.{u, u} B S hS W.obj W.property}
-  {shriekP : Modules.{u, u} B S hS (edsInter B S hS hsq).obj (edsInter B S hS hsq).property ⥤
-    Modules.{u, u} B S hS W.obj W.property}
+  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
+  [HasSheafify (smallEtaleRingedSite B S hS W.1 W.2).J AddCommGrpCat.{u}]
+  [(smallEtaleRingedSite B S hS W.1 W.2).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  {shriekU : Modules.{u, u} B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2 ⥤
+    Modules.{u, u} B S hS W.1 W.2}
+  {shriekV : Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2 ⥤
+    Modules.{u, u} B S hS W.1 W.2}
+  {shriekP : Modules.{u, u} B S hS (edsInter B S hS hsq).1 (edsInter B S hS hsq).2 ⥤
+    Modules.{u, u} B S hS W.1 W.2}
   (adjU : shriekU ⊣ etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
     (isEtale_edsOpenHom B S hS hsq))
   (adjV : shriekV ⊣ etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
@@ -265,11 +253,11 @@ itself vanishes: the derived functor of the composite is the composite of the de
 functors, and the derived functor of an exact functor is triangulated, hence additive. -/
 theorem isZero_mapDerivedCategory_comp_of_isZero
     {Y : AlgebraicSpaces B S hS} (g : Y ⟶ W) (hg : IsEtale B S hS g.hom)
-    (shriek : Modules.{u, u} B S hS Y.obj Y.property ⥤ Modules.{u, u} B S hS W.obj W.property)
+    (shriek : Modules.{u, u} B S hS Y.1 Y.2 ⥤ Modules.{u, u} B S hS W.1 W.2)
     [shriek.Additive] [PreservesFiniteLimits shriek] [PreservesFiniteColimits shriek]
-    [HasSheafify (smallEtaleRingedSite B S hS Y.obj Y.property).J AddCommGrpCat.{u}]
-    [(smallEtaleRingedSite B S hS Y.obj Y.property).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-    (E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
+    [HasSheafify (smallEtaleRingedSite B S hS Y.1 Y.2).J AddCommGrpCat.{u}]
+    [(smallEtaleRingedSite B S hS Y.1 Y.2).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+    (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
     (hE : IsZero ((etaleModulePullback.{u, u} B S hS g hg).mapDerivedCategory.obj E)) :
     IsZero ((etaleModulePullback.{u, u} B S hS g hg ⋙ shriek).mapDerivedCategory.obj E) :=
   IsZero.of_iso (shriek.mapDerivedCategory.map_isZero hE)
@@ -310,19 +298,19 @@ theorem isIso_counit_mapDerivedCategory_of_cohomologySupportedOn
       biprod.desc (adjU.counit.app F) (adjV.counit.app F) = 0)
     (hMV : ∀ F, (ShortComplex.mk (biprod.lift (a.app F) (-(b.app F)))
       (biprod.desc (adjU.counit.app F) (adjV.counit.app F)) (hzero F)).ShortExact)
-    [HasSheafify (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).obj
-      (edsOpen B S hS hsq).property).J AddCommGrpCat.{u}]
-    [(smallEtaleRingedSite B S hS (edsOpen B S hS hsq).obj
-      (edsOpen B S hS hsq).property).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-    [HasSheafify (smallEtaleRingedSite B S hS (edsInter B S hS hsq).obj
-      (edsInter B S hS hsq).property).J AddCommGrpCat.{u}]
-    [(smallEtaleRingedSite B S hS (edsInter B S hS hsq).obj
-      (edsInter B S hS hsq).property).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-    (E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
-    (hE : CohomologySupportedOn B S hS W.obj W.property (edsComplementPoints B S hS Uo) E)
-    (hvan : CohomologySupportedOn B S hS W.obj W.property (edsComplementPoints B S hS Uo) E →
+    [HasSheafify (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).1
+      (edsOpen B S hS hsq).2).J AddCommGrpCat.{u}]
+    [(smallEtaleRingedSite B S hS (edsOpen B S hS hsq).1
+      (edsOpen B S hS hsq).2).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+    [HasSheafify (smallEtaleRingedSite B S hS (edsInter B S hS hsq).1
+      (edsInter B S hS hsq).2).J AddCommGrpCat.{u}]
+    [(smallEtaleRingedSite B S hS (edsInter B S hS hsq).1
+      (edsInter B S hS hsq).2).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+    (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
+    (hE : CohomologySupportedOn B S hS W.1 W.2 (edsComplementPoints B S hS Uo) E)
+    (hvan : CohomologySupportedOn B S hS W.1 W.2 (edsComplementPoints B S hS Uo) E →
       ∀ {Y : AlgebraicSpaces B S hS} (g : Y ⟶ W) (hg : IsEtale B S hS g.hom),
-        Set.range (pointsMap B S hS Y.obj g.hom) ⊆
+        Set.range (pointsMap B S hS Y.1 g.hom) ⊆
             Set.range (pointsMap B S hS Uo.toFunctor Uo.ι) →
           IsZero ((etaleModulePullback.{u, u} B S hS g hg).mapDerivedCategory.obj E)) :
     IsIso ((NatTrans.mapDerivedCategory adjV.counit).app E) := by
@@ -343,7 +331,7 @@ theorem isIso_counit_mapDerivedCategory_of_cohomologySupportedOn
         ((NatTrans.mapDerivedCategory adjU.counit).app E)
         ((NatTrans.mapDerivedCategory adjV.counit).app E) ≫
       (Functor.mapDerivedCategoryIdIso
-        (Modules.{u, u} B S hS W.obj W.property)).hom.app E) :=
+        (C := Modules.{u, u} B S hS W.1 W.2)).hom.app E) :=
     (Triangle.isZero₁_iff_isIso₂ _ hδ).1 hPz
   have hinr := isIso_biprod_inr_of_isZero_fst
     ((etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
@@ -355,7 +343,7 @@ theorem isIso_counit_mapDerivedCategory_of_cohomologySupportedOn
   have hdesc := IsIso.of_isIso_comp_right (biprod.desc
     ((NatTrans.mapDerivedCategory adjU.counit).app E)
     ((NatTrans.mapDerivedCategory adjV.counit).app E))
-    ((Functor.mapDerivedCategoryIdIso (Modules.{u, u} B S hS W.obj W.property)).hom.app E)
+    ((Functor.mapDerivedCategoryIdIso (C := Modules.{u, u} B S hS W.1 W.2)).hom.app E)
   infer_instance
 
 end ExtensionByZero
@@ -363,10 +351,10 @@ end ExtensionByZero
 section Pushforward
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
-  [HasSheafify (smallEtaleRingedSite B S hS W.obj W.property).J AddCommGrpCat.{u}]
-  [(smallEtaleRingedSite B S hS W.obj W.property).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
+  [HasSheafify (smallEtaleRingedSite B S hS W.1 W.2).J AddCommGrpCat.{u}]
+  [(smallEtaleRingedSite B S hS W.1 W.2).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
 /-- **Stacks 08GG, clause (1)(a)**, in the existentially quantified form that the library's
 Stacks 08GW part (2) permits.  Let `(U ⊆ X, j : V ⟶ X)` be an elementary distinguished square
@@ -395,8 +383,8 @@ homology functors -- and (iii) hRUzero and hRPzero, the vanishing of the two der
 images at a vanishing restriction, which is Tag 08GE together with the fact that restriction
 needs no derivation"]
 theorem exists_isIso_derivedRestrictPush_of_cohomologySupportedOn
-    (RU RV RP : DerivedCategory (Modules.{u, u} B S hS W.obj W.property) ⥤
-      DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
+    (RU RV RP : DerivedCategory (Modules.{u, u} B S hS W.1 W.2) ⥤
+      DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
     (αU : (edsRestrictPushOpen B S hS hsq).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RU)
     (αV : (edsRestrictPushEtale B S hS hsq).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
@@ -404,24 +392,24 @@ theorem exists_isIso_derivedRestrictPush_of_cohomologySupportedOn
     (αP : (edsRestrictPushInter B S hS hsq).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RP)
     (hRU : RU.IsRightDerivedFunctor αU
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
     (hRV : RV.IsRightDerivedFunctor αV
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
     (hRP : RP.IsRightDerivedFunctor αP
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
-    (ηU : 𝟭 (Modules.{u, u} B S hS W.obj W.property) ⟶ edsRestrictPushOpen B S hS hsq)
-    (ηV : 𝟭 (Modules.{u, u} B S hS W.obj W.property) ⟶ edsRestrictPushEtale B S hS hsq)
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
+    (ηU : 𝟭 (Modules.{u, u} B S hS W.1 W.2) ⟶ edsRestrictPushOpen B S hS hsq)
+    (ηV : 𝟭 (Modules.{u, u} B S hS W.1 W.2) ⟶ edsRestrictPushEtale B S hS hsq)
     (dU : edsRestrictPushOpen B S hS hsq ⟶ edsRestrictPushInter B S hS hsq)
     (dV : edsRestrictPushEtale B S hS hsq ⟶ edsRestrictPushInter B S hS hsq)
     (hzero : ∀ M, biprod.lift (ηU.app M) (ηV.app M) ≫
       biprod.desc (dU.app M) (-(dV.app M)) = 0)
     (hMV : ∀ M, (ShortComplex.mk (biprod.lift (ηU.app M) (ηV.app M))
       (biprod.desc (dU.app M) (-(dV.app M))) (hzero M)).ShortExact)
-    (E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
-    (hE : CohomologySupportedOn B S hS W.obj W.property (edsComplementPoints B S hS Uo) E)
-    (hvan : CohomologySupportedOn B S hS W.obj W.property (edsComplementPoints B S hS Uo) E →
+    (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
+    (hE : CohomologySupportedOn B S hS W.1 W.2 (edsComplementPoints B S hS Uo) E)
+    (hvan : CohomologySupportedOn B S hS W.1 W.2 (edsComplementPoints B S hS Uo) E →
       ∀ {Y : AlgebraicSpaces B S hS} (g : Y ⟶ W) (hg : IsEtale B S hS g.hom),
-        Set.range (pointsMap B S hS Y.obj g.hom) ⊆
+        Set.range (pointsMap B S hS Y.1 g.hom) ⊆
             Set.range (pointsMap B S hS Uo.toFunctor Uo.ι) →
           IsZero ((etaleModulePullback.{u, u} B S hS g hg).mapDerivedCategory.obj E))
     (hRUzero : IsZero ((etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
@@ -449,16 +437,16 @@ end Pushforward
 section SupportedComparison
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
-  [HasSheafify (smallEtaleRingedSite B S hS W.obj W.property).J AddCommGrpCat.{u}]
-  [(smallEtaleRingedSite B S hS W.obj W.property).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [HasSheafify (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).obj
-    (edsEtale B S hS hsq).property).J AddCommGrpCat.{u}]
-  [(smallEtaleRingedSite B S hS (edsEtale B S hS hsq).obj
-    (edsEtale B S hS hsq).property).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  {shriekD RpushD : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj
-      (edsEtale B S hS hsq).property) ⥤ DerivedCategory (Modules.{u, u} B S hS W.obj W.property)}
+  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
+  [HasSheafify (smallEtaleRingedSite B S hS W.1 W.2).J AddCommGrpCat.{u}]
+  [(smallEtaleRingedSite B S hS W.1 W.2).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  [HasSheafify (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).1
+    (edsEtale B S hS hsq).2).J AddCommGrpCat.{u}]
+  [(smallEtaleRingedSite B S hS (edsEtale B S hS hsq).1
+    (edsEtale B S hS hsq).2).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  {shriekD RpushD : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1
+      (edsEtale B S hS hsq).2) ⥤ DerivedCategory (Modules.{u, u} B S hS W.1 W.2)}
   (adjShriek : shriekD ⊣ (etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
     (isEtale_edsEtaleHom B S hS hsq)).mapDerivedCategory)
   (adjPush : (etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
@@ -467,8 +455,8 @@ variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u
 /-- The set `j^{-1}T` of points of the étale algebraic space of an elementary distinguished
 square lying over `T = |X| \ |U|`. -/
 def edsEtalePreimageComplementPoints :
-    Set (points B S hS (edsEtale B S hS hsq).obj) :=
-  pointsMap B S hS (edsEtale B S hS hsq).obj (edsEtaleHom B S hS hsq).hom ⁻¹'
+    Set (points B S hS (edsEtale B S hS hsq).1) :=
+  pointsMap B S hS (edsEtale B S hS hsq).1 (edsEtaleHom B S hS hsq).hom ⁻¹'
     edsComplementPoints B S hS Uo
 
 /-- The comparison `j_!F ⟶ Rj_*F` of clause (2)(c) of Stacks 08GG, available at an object `F`
@@ -479,8 +467,8 @@ The source asserts the comparison only for `F` supported on `j^{-1}T`, and indee
 construction needs clause (2)(a); a normalized comparison on all of `D(𝒪_V)` need not exist
 for a nonseparated étale `j`. -/
 def supportedShriekToPushforward
-    (F : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj
-      (edsEtale B S hS hsq).property)) (h : IsIso (adjShriek.unit.app F)) :
+    (F : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1
+      (edsEtale B S hS hsq).2)) (h : IsIso (adjShriek.unit.app F)) :
     shriekD.obj F ⟶ RpushD.obj F :=
   letI := h
   adjPush.homEquiv (shriekD.obj F) F (inv (adjShriek.unit.app F))
@@ -509,21 +497,21 @@ unit that this statement uses. What IS proved here is the implication, which is 
 own passage to (2)(c). Derived extension by zero and derived direct image enter as the two
 adjunctions of derived restriction, as in Tag 08HA"]
 theorem isIso_supportedShriekToPushforward
-    (F : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj
-      (edsEtale B S hS hsq).property))
-    (h2a : CohomologySupportedOn B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property
+    (F : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1
+      (edsEtale B S hS hsq).2))
+    (h2a : CohomologySupportedOn B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2
         (edsEtalePreimageComplementPoints B S hS hsq) F →
       IsIso (adjShriek.unit.app F))
-    (h2b : CohomologySupportedOn B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property
+    (h2b : CohomologySupportedOn B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2
         (edsEtalePreimageComplementPoints B S hS hsq) F →
       IsIso (adjPush.counit.app F))
-    (h1aShriek : CohomologySupportedOn B S hS (edsEtale B S hS hsq).obj
-        (edsEtale B S hS hsq).property (edsEtalePreimageComplementPoints B S hS hsq) F →
+    (h1aShriek : CohomologySupportedOn B S hS (edsEtale B S hS hsq).1
+        (edsEtale B S hS hsq).2 (edsEtalePreimageComplementPoints B S hS hsq) F →
       IsIso (adjPush.unit.app (shriekD.obj F)))
-    (h1aPush : CohomologySupportedOn B S hS (edsEtale B S hS hsq).obj
-        (edsEtale B S hS hsq).property (edsEtalePreimageComplementPoints B S hS hsq) F →
+    (h1aPush : CohomologySupportedOn B S hS (edsEtale B S hS hsq).1
+        (edsEtale B S hS hsq).2 (edsEtalePreimageComplementPoints B S hS hsq) F →
       IsIso (adjPush.unit.app (RpushD.obj F)))
-    (hF : CohomologySupportedOn B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property
+    (hF : CohomologySupportedOn B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2
       (edsEtalePreimageComplementPoints B S hS hsq) F) :
     IsIso (supportedShriekToPushforward B S hS hsq adjShriek adjPush F (h2a hF)) := by
   have := h2a hF

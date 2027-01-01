@@ -64,13 +64,8 @@ universe `u + 1` of the objects of the site.
 The content is `AlgebraicGeometry.Space.moduleHasWeakSheafify`; that instance is stated at the
 coefficient universe `max (u + 1) z`, and instance search cannot solve the universe constraint
 `u + 1 =?= max (u + 1) ?z`, so the specialization has to be registered.  Being a `Prop`, it
-agrees with the general instance wherever both are available.
-
-Not an instance: instance search finds this through Mathlib's plus construction
-(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
-the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
-elaborated form; use it by name only where a term is wanted. -/
-theorem objUniverseHasWeakSheafify :
+agrees with the general instance wherever both are available. -/
+noncomputable instance objUniverseHasWeakSheafify :
     HasWeakSheafify (SmallEtale.topology B S hS F) AddCommGrpCat.{u + 1} :=
   moduleHasWeakSheafify.{u, u + 1} B S hS F
 
@@ -79,13 +74,8 @@ universe `u + 1` of the objects of the site, are exactly the locally bijective m
 
 As for `AlgebraicGeometry.Space.objUniverseHasWeakSheafify`, the content is
 `AlgebraicGeometry.Space.moduleWEqualsLocallyBijective` and only the universe specialization is
-new.
-
-Not an instance: instance search finds this through Mathlib's plus construction
-(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
-the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
-elaborated form; use it by name only where a term is wanted. -/
-theorem objUniverseWEqualsLocallyBijective :
+new. -/
+instance objUniverseWEqualsLocallyBijective :
     (SmallEtale.topology B S hS F).WEqualsLocallyBijective AddCommGrpCat.{u + 1} :=
   moduleWEqualsLocallyBijective.{u, u + 1} B S hS F
 

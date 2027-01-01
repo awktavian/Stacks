@@ -227,7 +227,7 @@ theorem _root_.Ideal.exists_span_singleton_eq_map_of_isDedekindDomain {A : Type 
     have h1 : P * P = P * 1 := by rw [← pow_two, h, mul_one]
     have h2 := mul_left_cancel₀ hP h1
     exact (Ideal.IsPrime.ne_top ‹_›) (by rw [h2, Ideal.one_eq_top])
-  obtain ⟨π, hπP, hπ2⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨π, hπP, hπ2⟩ := SetLike.exists_of_lt hlt
   obtain ⟨J, hJ⟩ : P ∣ Ideal.span {π} :=
     Ideal.dvd_iff_le.mpr ((Ideal.span_singleton_le_iff_mem P).mpr hπP)
   have hJP : ¬ J ≤ P := by
@@ -235,7 +235,7 @@ theorem _root_.Ideal.exists_span_singleton_eq_map_of_isDedekindDomain {A : Type 
     refine hπ2 ?_
     rw [pow_two]
     exact (Ideal.span_singleton_le_iff_mem _).mp (hJ ▸ Ideal.mul_mono_right hJP)
-  obtain ⟨τ, hτJ, hτP⟩ := IsConcreteLE.not_le_iff_exists.mp hJP
+  obtain ⟨τ, hτJ, hτP⟩ := SetLike.not_le_iff_exists.mp hJP
   refine ⟨π, τ, hπP, hτP, fun R _ _ _ ↦ ?_⟩
   have hJR : J.map (algebraMap A R) = ⊤ :=
     Ideal.eq_top_of_isUnit_mem _ (Ideal.mem_map_of_mem _ hτJ)
@@ -294,8 +294,8 @@ theorem IsDedekindChowBase.exists_zeroScheme_unit_eq (hS : IsDedekindChowBase C)
   set Ptop := (isAffineOpen_top (U : Scheme.{u})).primeIdealOf ⟨s', trivial⟩ with hPtop
   have hcomap : Ptop.asIdeal.comap (algebraMap Γ(C.S, U₀) Γ((U : Scheme.{u}), ⊤)) = P.asIdeal := by
     have h := IsAffineOpen.comap_primeIdealOf_appLE (f := U.ι) U₀ hU₀ ⊤ (isAffineOpen_top _)
-      (fun z _ ↦ C.S.basicOpen_le τ z.property) (x := s') trivial
-    have happ : U.ι.appLE U₀ ⊤ (fun z _ ↦ C.S.basicOpen_le τ z.property) =
+      (fun z _ ↦ C.S.basicOpen_le τ z.2) (x := s') trivial
+    have happ : U.ι.appLE U₀ ⊤ (fun z _ ↦ C.S.basicOpen_le τ z.2) =
         C.S.presheaf.map (homOfLE hUU₀).op := Scheme.Opens.ι_appLE U _ _ _
     rw [happ] at h
     exact congrArg PrimeSpectrum.asIdeal h
@@ -316,9 +316,9 @@ theorem IsDedekindChowBase.exists_zeroScheme_unit_eq (hS : IsDedekindChowBase C)
     rw [h, hPtop, (isAffineOpen_top (U : Scheme.{u})).fromSpec_primeIdealOf ⟨s', trivial⟩]
   have hmem : (⊤ : (U : Scheme.{u}).Opens) ∈ (U : Scheme.{u}).affineOpens :=
     isAffineOpen_top (U : Scheme.{u})
-  let : Module Γ((U : Scheme.{u}), (⟨⊤, hmem⟩ : (U : Scheme.{u}).affineOpens).val)
+  let : Module Γ((U : Scheme.{u}), (⟨⊤, hmem⟩ : (U : Scheme.{u}).affineOpens).1)
       Γ(SheafOfModules.unit (U : Scheme.{u}).ringCatSheaf,
-        (⟨⊤, hmem⟩ : (U : Scheme.{u}).affineOpens).val) :=
+        (⟨⊤, hmem⟩ : (U : Scheme.{u}).affineOpens).1) :=
     ((SheafOfModules.unit (U : Scheme.{u}).ringCatSheaf).val.obj (.op ⊤)).isModule
   have key := Stacks.Divisors.zeroScheme_ideal_of_trivialization (U : Scheme.{u})
     (SheafOfModules.unit (U : Scheme.{u}).ringCatSheaf)
@@ -333,7 +333,7 @@ theorem IsDedekindChowBase.exists_zeroScheme_unit_eq (hS : IsDedekindChowBase C)
   have hpre' : ((isAffineOpen_top (U : Scheme.{u})).fromSpec.base ⁻¹'
       (Closeds.closure ({s'} : Set (U : Scheme.{u})) : Set (U : Scheme.{u})) :
         Set (PrimeSpectrum Γ((U : Scheme.{u}), ⊤))) = {Ptop} := hpre
-  change _ = PrimeSpectrum.vanishingIdeal ((isAffineOpen_top (U : Scheme.{u})).fromSpec.base ⁻¹'
+  show _ = PrimeSpectrum.vanishingIdeal ((isAffineOpen_top (U : Scheme.{u})).fromSpec.base ⁻¹'
     (Closeds.closure ({s'} : Set (U : Scheme.{u})) : Set (U : Scheme.{u})))
   rw [hpre', PrimeSpectrum.vanishingIdeal_singleton, hspan]
 
@@ -360,16 +360,14 @@ theorem relativeDimension_of_flat_of_coheight {X' B : Scheme.{u}} [IsIntegral X'
   have _ : IsLocallyNoetherian B := LocallyOfFiniteType.isLocallyNoetherian sB
   have _ : IsLocallyNoetherian X' := LocallyOfFiniteType.isLocallyNoetherian (q ≫ sB)
   have hgen : ∀ W : irreducibleComponents X', relativeDimension C.dimensionFunction (q ≫ sB)
-      W.property.1.genericPoint = relativeDimension C.dimensionFunction (q ≫
-          sB) (genericPoint X') := by
+      W.2.1.genericPoint = relativeDimension C.dimensionFunction (q ≫ sB) (genericPoint X') := by
     intro W
     have hW : (W : Set X') = Set.univ := by
       obtain ⟨W, hW⟩ := W
       exact (irreducibleComponents_eq_singleton (X := X') ▸ hW : W ∈ ({Set.univ} : Set (Set X')))
-    have hη : IsGenericPoint W.property.1.genericPoint (Set.univ : Set X') := by
+    have hη : IsGenericPoint W.2.1.genericPoint (Set.univ : Set X') := by
       rw [← hW]
-      exact W.property.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents _
-          W.property)
+      exact W.2.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents _ W.2)
     rw [hη.eq (genericPoint_spec X')]
   have hloc : ∀ w : X', topologicalKrullDimAt (q.fiber (q.base w)) (q.asFiber w) =
       ((r : ℕ) : WithBot ℕ∞) := by
@@ -421,7 +419,7 @@ theorem relativeDimension_of_flat_of_coheight {X' B : Scheme.{u}} [IsIntegral X'
         rfl
   intro t ht
   have hFT : LocallyOfFiniteType (q.fiberToSpecResidueField t) := by
-    change LocallyOfFiniteType (pullback.snd q (B.fromSpecResidueField t))
+    show LocallyOfFiniteType (pullback.snd q (B.fromSpecResidueField t))
     infer_instance
   have hlocal : ∀ w : q.fiber t,
       topologicalKrullDimAt (q.fiber t) w = ((r : ℕ) : WithBot ℕ∞) := by
@@ -482,7 +480,7 @@ theorem IsDedekindChowBase.flat_of_mem_genericPoints (hS : IsDedekindChowBase C)
     let q : (p ⁻¹ᵁ U : Scheme.{u}) ⟶ Spec (.of Γ(C.S, U)) := (p ∣_ U) ≫ hU.isoSpec.hom
     have hq : Flat q := by
       refine flat_of_genericPoint_map_eq (A := Γ(C.S, U)) q ?_
-      change hU.isoSpec.hom.base ((p ∣_ U).base (genericPoint (p ⁻¹ᵁ U))) = _
+      show hU.isoSpec.hom.base ((p ∣_ U).base (genericPoint (p ⁻¹ᵁ U))) = _
       rw [hgenU]
       exact genericPoint_eq_of_isOpenImmersion hU.isoSpec.hom
     rw [show p ∣_ U = q ≫ hU.isoSpec.inv by simp [q]]
@@ -504,7 +502,7 @@ theorem IsDedekindChowBase.relativeDimension_integralComponentAt_comp (hS : IsDe
       (relativeDimension C.dimensionFunction f x - C.dimensionFunction (f.base x)).toNat := by
   have _ := isIntegral_integralComponentAt x
   have hδx : C.dimensionFunction (f.base x) ≤ relativeDimension C.dimensionFunction f x := by
-    change _ ≤ C.dimensionFunction (f.base x) + (Cardinal.toNat (residueTrdeg f x) : ℤ)
+    show _ ≤ C.dimensionFunction (f.base x) + (Cardinal.toNat (residueTrdeg f x) : ℤ)
     omega
   refine relativeDimension_of_flat_of_coheight C ((integralComponentAt x).subschemeι ≫ f)
     (𝟙 C.S) _ fun w ↦ ?_
@@ -568,12 +566,11 @@ theorem eq_of_closedSubschemeCycleCoeff_comap_integralComponentAt_ne_zero
     have _ := flat_comapRestrict I v
     have hrel := relativeDimension_comapRestrict I v hv
     set W := genericPoints.component ξ with hW
-    have hgen : W.property.1.genericPoint = ξ.val :=
-      (W.property.1.isGenericPoint_genericPoint
-          (isClosed_of_mem_irreducibleComponents _ W.property)).eq
+    have hgen : W.2.1.genericPoint = ξ.1 :=
+      (W.2.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents _ W.2)).eq
         (genericPoints.isGenericPoint ξ)
     have hδ := relativeDimension_comp_eq_add_trdeg C.dimensionFunction (I.subschemeι ≫ sF)
-      (comapRestrict I v) W.property.1.genericPoint
+      (comapRestrict I v) W.2.1.genericPoint
     rw [show comapRestrict I v ≫ I.subschemeι ≫ sF = (I.comap v).subschemeι ≫ sE by
         rw [← Category.assoc, comapRestrict_subschemeι, Category.assoc, hbase],
       toNat_residueTrdeg_genericPoint (comapRestrict I v) W r hrel,
@@ -616,7 +613,7 @@ theorem closedSubschemeCycleCoeff_exteriorProductIdeal_comap (x : X) (y : Y) (j 
       (integralComponentAt y).comap
         (((integralComponentAt x).comap (pullback.fst f g)).subschemeι ≫ pullback.snd f g) := by
     rw [exteriorProductIdeal, Scheme.IdealSheafData.comap_sup]
-    change ((integralComponentAt x).comap (pullback.fst f g)).comap
+    show ((integralComponentAt x).comap (pullback.fst f g)).comap
       ((integralComponentAt x).comap (pullback.fst f g)).subschemeι ⊔ _ = _
     rw [hkill, bot_sup_eq, ← Scheme.IdealSheafData.comap_comp]
     rfl
@@ -639,7 +636,7 @@ theorem exists_exteriorProductDedekindSummand_of_flat (α : CycleGroup C f n)
     (hcoeff : ∀ w : ((integralComponentAt x).comap (pullback.fst f g)).subscheme,
       ∑ᶠ y : Y, exteriorProductDedekindTerm C f g n m α β
           (((integralComponentAt x).comap (pullback.fst f g)).subschemeι.base w) (x, y) =
-        γ.val (v.base w) * flatPullbackWeight C
+        γ.1 (v.base w) * flatPullbackWeight C
           (((integralComponentAt x).comap (pullback.fst f g)).subschemeι ≫
             (pullback.fst f g ≫ f)) v (k + r) w) :
     ∃ a : CycleGroup C
@@ -652,7 +649,7 @@ theorem exists_exteriorProductDedekindSummand_of_flat (α : CycleGroup C f n)
           (properPushforward C
             (((integralComponentAt x).comap (pullback.fst f g)).subschemeι ≫
               (pullback.fst f g ≫ f)) (pullback.fst f g ≫ f)
-            ((integralComponentAt x).comap (pullback.fst f g)).subschemeι rfl (n + m - 1) a).val z =
+            ((integralComponentAt x).comap (pullback.fst f g)).subschemeι rfl (n + m - 1) a).1 z =
             ∑ᶠ y : Y, exteriorProductDedekindTerm C f g n m α β z (x, y) := by
   refine ⟨hk ▸ flatPullback C _ sE v hbase r hv k γ,
     mem_rationalEquivalences_cast C _ hk
@@ -670,7 +667,7 @@ theorem exists_exteriorProductDedekindSummand_of_flat (α : CycleGroup C f n)
     obtain ⟨h1, -⟩ := mem_closure_of_exteriorProductDedekindTerm_ne_zero C f g n m α β z (x, y) hne
     refine hz ?_
     rw [Scheme.IdealSheafData.range_subschemeι, Scheme.IdealSheafData.support_comap]
-    change (pullback.fst f g).base z ∈ ((integralComponentAt x).support : Set X)
+    show (pullback.fst f g).base z ∈ ((integralComponentAt x).support : Set X)
     rw [coe_support_integralComponentAt]
     exact h1
 
@@ -706,7 +703,7 @@ theorem exists_exteriorProductDedekindSummand_of_dominates (α : CycleGroup C f 
           (properPushforward C
             (((integralComponentAt x).comap (pullback.fst f g)).subschemeι ≫
               (pullback.fst f g ≫ f)) (pullback.fst f g ≫ f)
-            ((integralComponentAt x).comap (pullback.fst f g)).subschemeι rfl (n + m - 1) a).val z =
+            ((integralComponentAt x).comap (pullback.fst f g)).subschemeι rfl (n + m - 1) a).1 z =
             ∑ᶠ y : Y, exteriorProductDedekindTerm C f g n m α β z (x, y) := by
   classical
   set K : (pullback f g : Scheme.{u}).IdealSheafData :=
@@ -721,13 +718,12 @@ theorem exists_exteriorProductDedekindSummand_of_dominates (α : CycleGroup C f 
   -- the part of `α × β` at `x`, read on `closure {x} ×_S Y`
   have hsum : ∀ w : K.subscheme,
       ∑ᶠ y : Y, exteriorProductDedekindTerm C f g n m α β (K.subschemeι.base w) (x, y) =
-        α.val x * β.val (v.base w) * closedSubschemeCycleCoeff C (K.subschemeι ≫
-            (pullback.fst f g ≫ f))
+        α.1 x * β.1 (v.base w) * closedSubschemeCycleCoeff C (K.subschemeι ≫ (pullback.fst f g ≫ f))
           ((integralComponentAt (v.base w)).comap v).subschemeι (n + m - 1) w := by
     intro w
     have hterm : ∀ y : Y,
         exteriorProductDedekindTerm C f g n m α β (K.subschemeι.base w) (x, y) =
-          α.val x * β.val y * closedSubschemeCycleCoeff C (K.subschemeι ≫ (pullback.fst f g ≫ f))
+          α.1 x * β.1 y * closedSubschemeCycleCoeff C (K.subschemeι ≫ (pullback.fst f g ≫ f))
             ((integralComponentAt y).comap v).subschemeι (n + m - 1) w := by
       intro y
       rw [exteriorProductDedekindTerm, ite_eq_left (Or.inl hdom)]
@@ -737,21 +733,21 @@ theorem exists_exteriorProductDedekindSummand_of_dominates (α : CycleGroup C f 
       (Ne.symm hy), mul_zero]
   by_cases hk : m + r = n + m - 1
   · refine exists_exteriorProductDedekindSummand_of_flat C f g n m α β x g v hbase r hv m hk
-      (α.val x • β) ((rationalEquivalences C g m).zsmul_mem hβ (α.val x)) fun w ↦ ?_
+      (α.1 x • β) ((rationalEquivalences C g m).zsmul_mem hβ (α.1 x)) fun w ↦ ?_
     rw [hsum, hk,
-      show (α.val x • β : CycleGroup C g m).val (v.base w) = α.val x * β.val (v.base w) by simp]
+      show (α.1 x • β : CycleGroup C g m).1 (v.base w) = α.1 x * β.1 (v.base w) by simp]
     rfl
   · refine exists_exteriorProductDedekindSummand_of_flat C f g n m α β x g v hbase r hv
       (n + m - 1 - r) (by ring) 0 (rationalEquivalences C g _).zero_mem fun w ↦ ?_
     rw [hsum]
-    by_cases hβw : β.val (v.base w) = 0
+    by_cases hβw : β.1 (v.base w) = 0
     · simp [hβw]
     · have hcoeff : closedSubschemeCycleCoeff C (K.subschemeι ≫ (pullback.fst f g ≫ f))
           ((integralComponentAt (v.base w)).comap v).subschemeι (n + m - 1) w = 0 := by
         by_contra hne
         have hj := eq_of_closedSubschemeCycleCoeff_comap_integralComponentAt_ne_zero C _ g v
           hbase r hv _ _ hne
-        rw [(mem_cyclesOfDimension_iff_forall_point C g m β.val).1 β.property _ hβw] at hj
+        rw [(mem_cyclesOfDimension_iff_forall_point C g m β.1).1 β.2 _ hβw] at hj
         exact hk hj.symm
       simp [hcoeff]
 
@@ -774,10 +770,10 @@ theorem exists_gysinCycle_mem_rationalEquivalences {T : Scheme.{u}} (p : T ⟶ C
       ((Scheme.Modules.pullback (Stacks.Divisors.zeroScheme T L σ).subschemeι).obj L))
     (k : ℤ) (δ : CycleGroup C p (k + 1)) (hδ : δ ∈ rationalEquivalences C p (k + 1)) :
     ∃ γ : CycleGroup C (D.subschemeι ≫ p) k, γ ∈ rationalEquivalences C (D.subschemeι ≫ p) k ∧
-      ∀ d : D.subscheme, γ.val d = ∑ᶠ i : cycleSupportIndex δ, δ.val i.val *
-        (open Classical in if D ≤ integralComponentAt i.val then 0 else
+      ∀ d : D.subscheme, γ.1 d = ∑ᶠ i : cycleSupportIndex δ, δ.1 i.1 *
+        (open Classical in if D ≤ integralComponentAt i.1 then 0 else
           closedSubschemeCycleCoeff C (D.subschemeι ≫ p)
-            ((integralComponentAt i.val).comap D.subschemeι).subschemeι k d) := by
+            ((integralComponentAt i.1).comap D.subschemeι).subschemeι k d) := by
   classical
   subst hD
   refine ⟨gysinCycleMap C p k L σ htriv δ, ?_, fun d ↦ ?_⟩
@@ -786,11 +782,11 @@ theorem exists_gysinCycle_mem_rationalEquivalences {T : Scheme.{u}} (p : T ⟶ C
       (QuotientAddGroup.eq_zero_iff δ).mpr hδ
     rw [h0, map_zero] at h
     exact (QuotientAddGroup.eq_zero_iff _).mp h.symm
-  · change ((gysinCycleMapRule C p k L σ).extendCycleGroup δ).val d = _
+  · show ((gysinCycleMapRule C p k L σ).extendCycleGroup δ).1 d = _
     rw [GysinChernCap.extendCycleGroup_eq_finsum_cycle]
     refine finsum_congr fun i ↦ ?_
-    change (δ.val i.val • gysinCycleMapComponent C p k L σ _ (isIntegral_integralComponentAt i.val)
-      (schemeDeltaDimension_cycleSupportIndex δ i)).val d = _
+    show (δ.1 i.1 • gysinCycleMapComponent C p k L σ _ (isIntegral_integralComponentAt i.1)
+      (schemeDeltaDimension_cycleSupportIndex δ i)).1 d = _
     split_ifs with h
     · rw [gysinCycleMapComponent_of_le C p k L σ _ _ _ h]
       simp
@@ -820,7 +816,7 @@ at `x`: a component `Y'` of `β` dominating a component of the base contributes
 of the exterior product. -/
 theorem IsDedekindChowBase.exists_exteriorProductDedekindSummand_of_notMem_genericPoints
     (hS : IsDedekindChowBase C) (α : CycleGroup C f n) {β : CycleGroup C g m}
-    (hβ : β ∈ rationalEquivalences C g m) (x : X) (hx : α.val x ≠ 0)
+    (hβ : β ∈ rationalEquivalences C g m) (x : X) (hx : α.1 x ≠ 0)
     (hgen : f.base x ∉ genericPoints C.S) :
     ∃ a : CycleGroup C
         (((integralComponentAt x).comap (pullback.fst f g)).subschemeι ≫ (pullback.fst f g ≫ f))
@@ -832,7 +828,7 @@ theorem IsDedekindChowBase.exists_exteriorProductDedekindSummand_of_notMem_gener
           (properPushforward C
             (((integralComponentAt x).comap (pullback.fst f g)).subschemeι ≫
               (pullback.fst f g ≫ f)) (pullback.fst f g ≫ f)
-            ((integralComponentAt x).comap (pullback.fst f g)).subschemeι rfl (n + m - 1) a).val z =
+            ((integralComponentAt x).comap (pullback.fst f g)).subschemeι rfl (n + m - 1) a).1 z =
             ∑ᶠ y : Y, exteriorProductDedekindTerm C f g n m α β z (x, y) := by
   classical
   obtain ⟨hclosed, t, hts, hne⟩ := hS.exists_specializes_of_notMem_genericPoints hgen
@@ -846,11 +842,11 @@ theorem IsDedekindChowBase.exists_exteriorProductDedekindSummand_of_notMem_gener
   have _ : IsIntegral Dpt.subscheme := isIntegral_integralComponentAt s'
   -- the dimension of `x`
   have hδx : relativeDimension C.dimensionFunction f x = n :=
-    (mem_cyclesOfDimension_iff_forall_point C f n α.val).1 α.property x hx
+    (mem_cyclesOfDimension_iff_forall_point C f n α.1).1 α.2 x hx
   have hδs : C.dimensionFunction (f.base x) = 0 := hS.2.1 _ hclosed
   have hn : 0 ≤ n := by
     rw [← hδx]
-    change 0 ≤ C.dimensionFunction (f.base x) + (Cardinal.toNat (residueTrdeg f x) : ℤ)
+    show 0 ≤ C.dimensionFunction (f.base x) + (Cardinal.toNat (residueTrdeg f x) : ℤ)
     omega
   -- the closure of `x` lies over the reduced point `s`
   have hrange : ∀ w : I.subscheme, (I.subschemeι ≫ f).base w = f.base x := by
@@ -963,14 +959,14 @@ theorem IsDedekindChowBase.exists_exteriorProductDedekindSummand_of_notMem_gener
   have hδ₀mem : δ₀ ∈ rationalEquivalences C (T.ι ≫ g) (m - 1 + 1) :=
     mem_rationalEquivalences_cast C _ hdeg
       (flatPullbackFactorsThroughRationalEquivalence_of_opensι C g T m β hβ)
-  have hδ₀val : ∀ i : (T : Scheme.{u}), δ₀.val i = β.val (T.ι.base i) := by
+  have hδ₀val : ∀ i : (T : Scheme.{u}), δ₀.1 i = β.1 (T.ι.base i) := by
     intro i
     rw [hδ₀, val_cycleGroup_cast, flatPullback_opensι, opensRestrictCycle_apply]
   obtain ⟨γ, hγ, hγval⟩ := exists_gysinCycle_mem_rationalEquivalences C (T.ι ≫ g) LT σ hE
     htriv (m - 1) δ₀ hδ₀mem
   refine exists_exteriorProductDedekindSummand_of_flat C f g n m α β x
-    (Dbig.subschemeι ≫ (T.ι ≫ g)) u hbase n.toNat hurel (m - 1) (by omega) (α.val x • γ)
-    ((rationalEquivalences C _ _).zsmul_mem hγ (α.val x)) fun w ↦ ?_
+    (Dbig.subschemeι ≫ (T.ι ≫ g)) u hbase n.toNat hurel (m - 1) (by omega) (α.1 x • γ)
+    ((rationalEquivalences C _ _).zsmul_mem hγ (α.1 x)) fun w ↦ ?_
   -- the points of `D` are the points of `Y_U` over `s`
   have hDsupp : ∀ z : (T : Scheme.{u}),
       z ∈ (Dbig.support : Set (T : Scheme.{u})) ↔ g.base (T.ι.base z) = f.base x := by
@@ -987,40 +983,40 @@ theorem IsDedekindChowBase.exists_exteriorProductDedekindSummand_of_notMem_gener
   have hvw : v.base w = T.ι.base (Dbig.subschemeι.base (u.base w)) := by
     rw [← hu2, Scheme.Hom.comp_apply, Scheme.Hom.comp_apply]
   -- a component not lying over `s` meets `D` in delta-dimension at most `m - 1`
-  have hZdim : ∀ i : cycleSupportIndex δ₀, ¬ Dbig ≤ integralComponentAt i.val →
-      schemeDeltaDimension C (((integralComponentAt i.val).comap Dbig.subschemeι).subschemeι ≫
+  have hZdim : ∀ i : cycleSupportIndex δ₀, ¬ Dbig ≤ integralComponentAt i.1 →
+      schemeDeltaDimension C (((integralComponentAt i.1).comap Dbig.subschemeι).subschemeι ≫
         (Dbig.subschemeι ≫ (T.ι ≫ g))) ≤ ((m - 1 : ℤ) : EInt) := by
     intro i hi
     rw [le_integralComponentAt_iff_mem_support] at hi
-    have hδi : relativeDimension C.dimensionFunction (T.ι ≫ g) i.val = m - 1 + 1 :=
-      (mem_cyclesOfDimension_iff_forall_point C _ _ δ₀.val).1 δ₀.property i.val i.property
+    have hδi : relativeDimension C.dimensionFunction (T.ι ≫ g) i.1 = m - 1 + 1 :=
+      (mem_cyclesOfDimension_iff_forall_point C _ _ δ₀.1).1 δ₀.2 i.1 i.2
     obtain ⟨d, hd⟩ := relativeDimension_isDimensionFunction C.isUniversallyCatenary
       C.dimensionFunction (T.ι ≫ g)
     refine schemeDeltaDimension_le_of_forall_relativeDimension_le C _ _ fun z ↦ ?_
     rw [relativeDimension_comp_closedImmersion]
     set q := Dbig.subschemeι.base
-      (((integralComponentAt i.val).comap Dbig.subschemeι).subschemeι.base z) with hq
-    have hqcl : q ∈ closure ({i.val} : Set (T : Scheme.{u})) := by
-      have hz : ((integralComponentAt i.val).comap Dbig.subschemeι).subschemeι.base z ∈
-          (((integralComponentAt i.val).comap Dbig.subschemeι).support : Set _) := by
+      (((integralComponentAt i.1).comap Dbig.subschemeι).subschemeι.base z) with hq
+    have hqcl : q ∈ closure ({i.1} : Set (T : Scheme.{u})) := by
+      have hz : ((integralComponentAt i.1).comap Dbig.subschemeι).subschemeι.base z ∈
+          (((integralComponentAt i.1).comap Dbig.subschemeι).support : Set _) := by
         rw [← Scheme.IdealSheafData.range_subschemeι]
         exact ⟨z, rfl⟩
       rwa [coe_support_comap, Set.mem_preimage, coe_support_integralComponentAt] at hz
     have hqD : q ∈ (Dbig.support : Set (T : Scheme.{u})) := by
       rw [← Scheme.IdealSheafData.range_subschemeι]; exact ⟨_, rfl⟩
-    have hne' : i.val ≠ q := fun h ↦ hi (h ▸ hqD)
+    have hne' : i.1 ≠ q := fun h ↦ hi (h ▸ hqD)
     have hlt := d.strictAnti_specializes (specializes_iff_mem_closure.mpr hqcl) hne'
     rw [hd, hd, hδi] at hlt
     exact Int.le_sub_one_of_lt (by omega)
   -- the right-hand side as a sum over the components of the restriction of `β`
   set W := flatPullbackWeight C (K.subschemeι ≫ (pullback.fst f g ≫ f)) u (m - 1 + n.toNat) w
     with hW
-  have hrhs : (α.val x • γ).val (u.base w) * W = ∑ᶠ i : cycleSupportIndex δ₀,
-      α.val x * δ₀.val i.val * (if Dbig ≤ integralComponentAt i.val then 0 else
+  have hrhs : (α.1 x • γ).1 (u.base w) * W = ∑ᶠ i : cycleSupportIndex δ₀,
+      α.1 x * δ₀.1 i.1 * (if Dbig ≤ integralComponentAt i.1 then 0 else
         closedSubschemeCycleCoeff C (K.subschemeι ≫ (pullback.fst f g ≫ f))
-          (((integralComponentAt i.val).comap Dbig.subschemeι).comap u).subschemeι
+          (((integralComponentAt i.1).comap Dbig.subschemeι).comap u).subschemeι
           (m - 1 + n.toNat) w) := by
-    rw [show (α.val x • γ).val (u.base w) = α.val x * γ.val (u.base w) by simp, hγval, mul_assoc,
+    rw [show (α.1 x • γ).1 (u.base w) = α.1 x * γ.1 (u.base w) by simp, hγval, mul_assoc,
       finsum_mul, mul_finsum]
     refine finsum_congr fun i ↦ ?_
     split_ifs with hle
@@ -1029,14 +1025,14 @@ theorem IsDedekindChowBase.exists_exteriorProductDedekindSummand_of_notMem_gener
       ring
   rw [hrhs]
   -- the left-hand side is a sum over the same components, read in `Y`
-  set φ : cycleSupportIndex δ₀ → Y := fun i ↦ T.ι.base i.val with hφ
+  set φ : cycleSupportIndex δ₀ → Y := fun i ↦ T.ι.base i.1 with hφ
   have hφinj : Function.Injective φ := fun a b h ↦ Subtype.ext (T.ι.isOpenEmbedding.injective h)
   have hsupp : Function.support (fun y : Y ↦
       exteriorProductDedekindTerm C f g n m α β (K.subschemeι.base w) (x, y)) ⊆ Set.range φ := by
     intro y hy
     have hy' : exteriorProductDedekindTerm C f g n m α β (K.subschemeι.base w) (x, y) ≠ 0 := hy
     obtain ⟨-, h2⟩ := mem_closure_of_exteriorProductDedekindTerm_ne_zero C f g n m α β _ (x, y) hy'
-    have hβy : β.val y ≠ 0 := by
+    have hβy : β.1 y ≠ 0 := by
       unfold exteriorProductDedekindTerm at hy'
       split_ifs at hy' with hdom
       · exact (mul_ne_zero_iff.1 (mul_ne_zero_iff.1 hy').1).2
@@ -1047,23 +1043,23 @@ theorem IsDedekindChowBase.exists_exteriorProductDedekindSummand_of_notMem_gener
     have hyT : y ∈ (T : Set Y) := by
       refine h3.mem_open T.isOpen ?_
       rw [hvw]
-      exact (Dbig.subschemeι.base (u.base w)).property
+      exact (Dbig.subschemeι.base (u.base w)).2
     obtain ⟨i₀, hi₀⟩ : y ∈ Set.range T.ι.base := by rwa [Scheme.Opens.range_ι]
     refine ⟨⟨i₀, ?_⟩, hi₀⟩
     rwa [hδ₀val, hi₀]
   rw [← finsum_mem_univ, finsum_mem_inter_support_eq _ Set.univ (Set.range φ)
     (by rw [Set.univ_inter, Set.inter_eq_right.mpr hsupp]), finsum_mem_range hφinj]
   refine finsum_congr fun i ↦ ?_
-  change exteriorProductDedekindTerm C f g n m α β (K.subschemeι.base w) (x, T.ι.base i.val) = _
+  show exteriorProductDedekindTerm C f g n m α β (K.subschemeι.base w) (x, T.ι.base i.1) = _
   unfold exteriorProductDedekindTerm
   dsimp only
   rw [← hδ₀val]
-  by_cases hdg : DominatesBaseComponent C g (T.ι.base i.val)
-  · have hle : ¬ Dbig ≤ integralComponentAt i.val := by
+  by_cases hdg : DominatesBaseComponent C g (T.ι.base i.1)
+  · have hle : ¬ Dbig ≤ integralComponentAt i.1 := by
       rw [le_integralComponentAt_iff_mem_support, hDsupp]
       exact fun h ↦ hgen (h ▸ hdg)
-    have hideal : (integralComponentAt (T.ι.base i.val)).comap (K.subschemeι ≫ pullback.snd f g) =
-        ((integralComponentAt i.val).comap Dbig.subschemeι).comap u := by
+    have hideal : (integralComponentAt (T.ι.base i.1)).comap (K.subschemeι ≫ pullback.snd f g) =
+        ((integralComponentAt i.1).comap Dbig.subschemeι).comap u := by
       rw [← Scheme.IdealSheafData.comap_comp,
         show K.subschemeι ≫ pullback.snd f g = (u ≫ Dbig.subschemeι) ≫ T.ι by
           rw [Category.assoc, hu2],
@@ -1076,11 +1072,11 @@ theorem IsDedekindChowBase.exists_exteriorProductDedekindSummand_of_notMem_gener
     split_ifs with hle
     · simp
     · suffices h0 : closedSubschemeCycleCoeff C (K.subschemeι ≫ (pullback.fst f g ≫ f))
-          (((integralComponentAt i.val).comap Dbig.subschemeι).comap u).subschemeι
+          (((integralComponentAt i.1).comap Dbig.subschemeι).comap u).subschemeι
           (m - 1 + n.toNat) w = 0 by rw [h0, mul_zero]
       by_contra hne'
       have hmem : w ∈ Set.range
-          (((integralComponentAt i.val).comap Dbig.subschemeι).comap u).subschemeι.base :=
+          (((integralComponentAt i.1).comap Dbig.subschemeι).comap u).subschemeι.base :=
         support_cycleAssociatedToClosedSubscheme_subset C _ _ _ hne'
       rw [Scheme.IdealSheafData.range_subschemeι, coe_support_comap, Set.mem_preimage,
         coe_support_comap, Set.mem_preimage, coe_support_integralComponentAt] at hmem
@@ -1097,7 +1093,7 @@ omit [LocallyOfFiniteType g] in
 points in the support of a cycle on `X` form a locally finite family. -/
 theorem locallyFinite_support_comap_integralComponentAt {k : ℤ} (α : CycleGroup C f k) :
     LocallyFinite fun x : cycleSupportIndex α ↦
-      (((integralComponentAt x.val).comap (pullback.fst f g)).support :
+      (((integralComponentAt x.1).comap (pullback.fst f g)).support :
         Set (pullback f g : Scheme.{u})) := by
   refine ((locallyFinite_support_integralComponentAt α).preimage_continuous
     (pullback.fst f g).continuous).subset fun x ↦ ?_
@@ -1111,7 +1107,7 @@ equivalent to zero there, then `α × β` is rationally equivalent to zero. This
 the locally finite family `closure {x} ×_S Y`. -/
 theorem exteriorProductDedekindCycles_mem_rationalEquivalences_of_summands
     (α : CycleGroup C f n) (β : CycleGroup C g m)
-    (h : ∀ x : X, α.val x ≠ 0 → ∃ a : CycleGroup C
+    (h : ∀ x : X, α.1 x ≠ 0 → ∃ a : CycleGroup C
         (((integralComponentAt x).comap (pullback.fst f g)).subschemeι ≫ (pullback.fst f g ≫ f))
         (n + m - 1),
       a ∈ rationalEquivalences C
@@ -1121,19 +1117,19 @@ theorem exteriorProductDedekindCycles_mem_rationalEquivalences_of_summands
           (properPushforward C
             (((integralComponentAt x).comap (pullback.fst f g)).subschemeι ≫
               (pullback.fst f g ≫ f)) (pullback.fst f g ≫ f)
-            ((integralComponentAt x).comap (pullback.fst f g)).subschemeι rfl (n + m - 1) a).val z =
+            ((integralComponentAt x).comap (pullback.fst f g)).subschemeι rfl (n + m - 1) a).1 z =
             ∑ᶠ y : Y, exteriorProductDedekindTerm C f g n m α β z (x, y)) :
     exteriorProductDedekindCycles C f g n m α β ∈
       rationalEquivalences C (pullback.fst f g ≫ f) (n + m - 1) := by
   classical
-  choose a ha hpush using fun x : cycleSupportIndex α ↦ h x.val x.property
+  choose a ha hpush using fun x : cycleSupportIndex α ↦ h x.1 x.2
   refine rationallyEquivalentToZero_finsum_of_closedSupports C (pullback.fst f g ≫ f) (n + m - 1)
-    (fun x : cycleSupportIndex α ↦ (integralComponentAt x.val).comap (pullback.fst f g))
+    (fun x : cycleSupportIndex α ↦ (integralComponentAt x.1).comap (pullback.fst f g))
     (locallyFinite_support_comap_integralComponentAt C f g α) a ha fun z ↦ ?_
   simp_rw [hpush]
   rw [exteriorProductDedekindCycles_apply,
     finsum_curry _ (exteriorProductDedekindTerm_support_finite C f g n m α β z)]
-  have hzero : ∀ x : X, α.val x = 0 → ∀ y : Y,
+  have hzero : ∀ x : X, α.1 x = 0 → ∀ y : Y,
       exteriorProductDedekindTerm C f g n m α β z (x, y) = 0 := by
     intro x hx y
     unfold exteriorProductDedekindTerm
@@ -1142,7 +1138,7 @@ theorem exteriorProductDedekindCycles_mem_rationalEquivalences_of_summands
     · rfl
   refine Eq.trans ?_ (finsum_subtype_eq_finsum_cond
     (f := fun x : X ↦ ∑ᶠ y : Y, exteriorProductDedekindTerm C f g n m α β z (x, y))
-    (fun x : X ↦ α.val x ≠ 0)).symm
+    (fun x : X ↦ α.1 x ≠ 0)).symm
   refine finsum_congr fun x ↦ ?_
   rw [finsum_eq_if]
   split_ifs with hx

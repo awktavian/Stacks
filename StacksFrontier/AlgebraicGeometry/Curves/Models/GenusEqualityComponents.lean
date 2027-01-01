@@ -74,13 +74,13 @@ theorem smooth_and_not_forall_isSeparable_of_genus_equality
       Module.finrank S.k (cohomologyOverField S.k
         (S.specialFiber.reductionι ≫ S.specialFiberToSpec)
         (SheafOfModules.unit S.specialFiber.reduction.ringCatSheaf) 1)) :
-    ((∃! Z : irreducibleComponents S.specialFiber, x ∈ Z.val) ∧
-    (∀ Z : irreducibleComponents S.specialFiber, x ∈ Z.val →
+    ((∃! Z : irreducibleComponents S.specialFiber, x ∈ Z.1) ∧
+    (∀ Z : irreducibleComponents S.specialFiber, x ∈ Z.1 →
       Smooth (S.specialFiberComponentToSpec Z) ∧
         Stacks.HProjective.IsHProjective (S.specialFiberComponentToSpec Z) ∧
         GeometricallyIrreducible (S.specialFiberComponentToSpec Z) ∧
         IsCurve S.k (S.specialFiberComponentToSpec Z)) ∧
-    (∀ Z : irreducibleComponents S.specialFiber, x ∉ Z.val →
+    (∀ Z : irreducibleComponents S.specialFiber, x ∉ Z.1 →
       letI : Field Γ((S.specialFiberComponentIdeal Z).subscheme, ⊤) :=
         (S.isField_and_finite_globalSections_specialFiberComponent Z).1.toField
       letI : Algebra S.k Γ((S.specialFiberComponentIdeal Z).subscheme, ⊤) :=
@@ -100,7 +100,7 @@ theorem smooth_and_not_forall_isSeparable_of_genus_equality
         Module.finrank S'.k (cohomologyOverField S'.k
           (S'.specialFiber.reductionι ≫ S'.specialFiberToSpec)
           (SheafOfModules.unit S'.specialFiber.reduction.ringCatSheaf) 1))
-      (Z : irreducibleComponents S'.specialFiber), x' ∉ Z.val →
+      (Z : irreducibleComponents S'.specialFiber), x' ∉ Z.1 →
         letI : Field Γ((S'.specialFiberComponentIdeal Z).subscheme, ⊤) :=
           (S'.isField_and_finite_globalSections_specialFiberComponent Z).1.toField
         letI : Algebra S'.k Γ((S'.specialFiberComponentIdeal Z).subscheme, ⊤) :=

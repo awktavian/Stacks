@@ -64,7 +64,7 @@ variable (C : ChowSituation.{u}) {X : Scheme.{u}} (p : X ⟶ C.S) [LocallyOfFini
 (Stacks, Tag 0B8L), with the structure sheaf of `X'` spelled as `Scheme.presheaf` and its sheaf
 condition as `Scheme.ringCatSheaf.2`. -/
 theorem isInvertible_presheaf_modulePullback {X' : Scheme.{u}} (f : X' ⟶ X) :
-    AlgebraicGeometry.SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.property
+    AlgebraicGeometry.SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.2
       ((Scheme.Modules.pullback f).obj L) :=
   have : AlgebraicGeometry.SheafOfModules.IsInvertible X'.sheaf.obj X'.ringCatSheaf.property
       ((Scheme.Modules.pullback f).obj L) :=
@@ -108,7 +108,7 @@ determines it. -/
 theorem isFirstChernClassCap_firstChernClassCapOfInvertible :
     IsFirstChernClassCap C p k (firstChernComponentCycleRule C p k L)
       (firstChernClassCapOfInvertible C p k L) :=
-  (firstChernClassCapConstruction C p k (firstChernComponentCycleRule C p k L)).property
+  (firstChernClassCapConstruction C p k (firstChernComponentCycleRule C p k L)).2
 
 /-- On the fundamental cycle of a single integral closed subscheme `W ⊆ X` of delta-dimension
 `k + 1`, the cap product of an invertible module is the class of the pushforward to `X` of the
@@ -138,7 +138,7 @@ that determines it. -/
 theorem isGysinHomomorphism_gysinHomomorphismOfInvertible :
     IsGysinHomomorphism C p k L s (firstChernComponentClass C p k L)
       (gysinHomomorphismOfInvertible C p k L s) :=
-  (gysinHomomorphismConstruction C p k L s (firstChernComponentClass C p k L)).property
+  (gysinHomomorphismConstruction C p k L s (firstChernComponentClass C p k L)).2
 
 /-- The Gysin image of an integral closed subscheme not contained in the zero scheme is the class
 of its scheme-theoretic intersection with that zero scheme. -/

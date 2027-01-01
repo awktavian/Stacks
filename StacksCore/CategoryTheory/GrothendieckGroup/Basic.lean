@@ -34,11 +34,6 @@ quotient functor `𝒜 ⥤ 𝒜/𝒞` by a Serre subcategory `𝒞`.
   `lift_mk`. Everything after the section, starting with `induction_on`, uses this interface
   alone: it still compiles with `attribute [local irreducible] GrothendieckGroup mk lift`
   inserted right after the section.
-* Mathlib's `Set` is a structure, so the relations cannot be an inductive `Set`: they are the
-  inductive predicate `GrothendieckGroup.IsRelation C`, with one constructor `ofShortExact` per
-  short exact sequence, and `GrothendieckGroup.relations C` is the set `{x | IsRelation C x}` of
-  its elements. Membership in `relations C` unfolds to `IsRelation C`, so `cases`, `rcases` and
-  `rintro` patterns destructure it directly.
 * `mk_eq_zero_iff` is not `@[simp]` (unlike `QuotientAddGroup.eq_zero_iff`, like
   `PresentedGroup.mk_eq_one_iff`), so that `simp` never turns `of X = 0` into a statement about
   the closure of the relations.
@@ -56,8 +51,8 @@ quotient functor `𝒜 ⥤ 𝒜/𝒞` by a Serre subcategory `𝒞`.
 * The names `relations`, `of`, `additivity`, `of_biprod`, `of_eq_zero_of_isZero`, `of_zero` and
   `of_eq_of_iso` follow Joël Riou's `CategoryTheory.ExactCategory.GrothendieckGroup` (draft
   Mathlib PR #25848). There the relation is `[S.X₁] + [S.X₃] - [S.X₂]`, which generates the same
-  subgroup, and `S` in `relations.ofShortExact` (our `IsRelation.ofShortExact`) and
-  `additivity`, `X` in `of_eq_zero_of_isZero` and `C` in `of_zero` are explicit.
+  subgroup, and `S` in `relations.ofShortExact` and `additivity`, `X` in `of_eq_zero_of_isZero`
+  and `C` in `of_zero` are explicit.
 * Mathlib's unrelated `Algebra.GrothendieckGroup`, the group completion of a commutative monoid,
   shares the last component of the name and of `of` and `lift`: in a file that opens both
   `Algebra` and `CategoryTheory`, write `CategoryTheory.GrothendieckGroup` where a use is
@@ -74,24 +69,12 @@ open Limits ZeroObject
 
 variable (C : Type u) [Category.{v} C] [HasZeroMorphisms C]
 
-/-- `IsRelation C x` says that `x` is one of the relations `[S.X₂] - [S.X₁] - [S.X₃]` in the free
-abelian group on the objects of `C`, one for each short exact sequence `S`. -/
-inductive GrothendieckGroup.IsRelation : FreeAbelianGroup C → Prop
-  /-- The relation `[S.X₂] - [S.X₁] - [S.X₃]` of a short exact sequence `S`. -/
-  | ofShortExact {S : ShortComplex C} (hS : S.ShortExact) :
-      IsRelation (.of S.X₂ - .of S.X₁ - .of S.X₃)
-
 /-- The relations `[S.X₂] - [S.X₁] - [S.X₃]` in the free abelian group on the objects of `C`,
 one for each short exact sequence `S`. -/
-def GrothendieckGroup.relations : Set (FreeAbelianGroup C) :=
-  {x | GrothendieckGroup.IsRelation C x}
-
-variable {C} in
-/-- Membership in `relations C` is the predicate `IsRelation C`. -/
-@[simp]
-lemma GrothendieckGroup.mem_relations {x : FreeAbelianGroup C} :
-    x ∈ GrothendieckGroup.relations C ↔ GrothendieckGroup.IsRelation C x :=
-  Iff.rfl
+inductive GrothendieckGroup.relations : Set (FreeAbelianGroup C)
+  /-- The relation `[S.X₂] - [S.X₁] - [S.X₃]` of a short exact sequence `S`. -/
+  | ofShortExact {S : ShortComplex C} (hS : S.ShortExact) :
+      relations (.of S.X₂ - .of S.X₁ - .of S.X₃)
 
 /-- The Grothendieck group `K₀(C)`: the free abelian group on the objects of `C` modulo
 `[S.X₂] = [S.X₁] + [S.X₃]` for every short exact sequence `S`. -/
@@ -132,8 +115,9 @@ induces a homomorphism out of `K₀(C)`. -/
 def lift (f : C → G) (hf : ∀ ⦃S : ShortComplex C⦄, S.ShortExact → f S.X₂ = f S.X₁ + f S.X₃) :
     GrothendieckGroup C →+ G :=
   QuotientAddGroup.lift _ (FreeAbelianGroup.lift f) <| (AddSubgroup.closure_le _).2 <| by
-    rintro _ ⟨hS⟩
-    simp [hf hS]
+    rw [Set.subset_def]
+    intro x hx
+    cases hx with | ofShortExact hS => simp [hf hS]
 
 /-- `lift f hf` sends the class of a formal sum of objects `x` to `FreeAbelianGroup.lift f x`. -/
 @[simp]
@@ -144,7 +128,6 @@ lemma lift_mk {f : C → G}
 
 end Quotient
 
-/-- `K₀(C)` is inhabited by `0`. -/
 instance : Inhabited (GrothendieckGroup C) := ⟨0⟩
 
 /-- Induction on `mk`: a statement holds for every element of `K₀(C)` once it holds for the
@@ -161,7 +144,7 @@ abbrev of (X : C) : GrothendieckGroup C := mk (FreeAbelianGroup.of X)
 /-- The class of the middle term of a short exact sequence is the sum of the other two. -/
 @[stacks 02MU "the relation `[B] = [A] + [C]` of a short exact sequence"]
 lemma additivity {S : ShortComplex C} (hS : S.ShortExact) : of S.X₂ = of S.X₁ + of S.X₃ := by
-  have h := mk_eq_zero_iff.2 (AddSubgroup.mem_closure_of_mem (IsRelation.ofShortExact hS))
+  have h := mk_eq_zero_iff.2 (AddSubgroup.mem_closure_of_mem (relations.ofShortExact hS))
   rwa [map_sub, map_sub, sub_sub, sub_eq_zero] at h
 
 variable {D : Type u'} [Category.{v'} D] [HasZeroMorphisms D]

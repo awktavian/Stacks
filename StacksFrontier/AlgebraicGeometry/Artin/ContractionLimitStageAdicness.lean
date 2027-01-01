@@ -45,7 +45,6 @@ variable {I : Type u} [Category.{u} I] [IsCofiltered I]
   [hpt : IsAffine ((BigFppfOver.toScheme B S hS).obj κ.pt.obj)]
   (I₀ : Ideal Γ((BigFppfOver.toScheme B S hS).obj (D.obj k₀).obj, ⊤))
 
-omit hpt in
 include hκ in
 /-- If the image of `e ∈ A_k` in `A` lies in `I^m`, then its image in `A_{k'}` lies in `I_{k'}^m`
 for some later stage `k' ⟶ k`. -/
@@ -65,7 +64,7 @@ theorem exists_stage_res_mem_pow {k : Over k₀}
       obtain ⟨k', f, t, ht⟩ := exists_stage_appTop_eq_below hκ k (a i)
       exact ⟨k', f, t, ht⟩)
   choose t ht using fun i => hf₁ i (Finset.mem_univ i)
-  choose y hy hyg using fun i => (g i).property
+  choose y hy hyg using fun i => (g i).2
   have hzero : resL κ k₁ (res D f₁ e - ∑ i, t i * res D f₁ (y i)) = 0 := by
     rw [map_sub, map_sum, resL_res, ← hsum, sub_eq_zero]
     refine Finset.sum_congr rfl fun i _ => ?_
@@ -83,7 +82,6 @@ theorem exists_stage_res_mem_pow {k : Over k₀}
   rw [← stageIdeal_map I₀ (f₂ ≫ f₁), ← Ideal.map_pow]
   exact Ideal.mem_map_of_mem _ (hy i)
 
-omit [IsCofiltered I] hD in
 /-- For `φ : B → A_k^∧`, an ideal `J ⊆ B` and stages `k'' ⟶ k' ⟶ k`, the transition map
 `A_{k'}^∧ → A_{k''}^∧` sends `J A_{k'}^∧` into `J A_{k''}^∧`. -/
 theorem mem_map_comp_cres {Bt : Type u} [CommRing Bt] {k k' k'' : Over k₀}

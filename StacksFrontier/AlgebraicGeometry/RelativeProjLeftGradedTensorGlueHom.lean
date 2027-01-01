@@ -78,8 +78,7 @@ such crossings occur here: the identification of
 `Stacks.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection`, which is made on bare
 variables in `Stacks.RelativeProj.Situation.toTensorSheafSection_map`, and the decomposition of
 the chart member into its defining composite, which is made in
-`StacksFrontier/AlgebraicGeometry/RelativeProjLeftGradedTensorGlueChart.lean`. Making either
-inside a
+`StacksFrontier/AlgebraicGeometry/RelativeProjLeftGradedTensorGlueChart.lean`. Making either inside a
 statement about a relative projective spectrum exceeds the budget.
 
 `AlgebraicGeometry.ProjectiveSpectrum.isPrime` is installed as a local instance at file scope, as
@@ -111,6 +110,8 @@ open scoped TensorProduct
 universe u
 
 attribute [local instance] ProjectiveSpectrum.isPrime
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 namespace Stacks.RelativeProj.Situation
 
@@ -153,7 +154,7 @@ open. -/
 public theorem chartSectionsIso_moduleSheafChartIso_inv
     (𝒬 : SheafOfModules.LeftGradedModule.{u, u, u} s.algebra)
     [∀ n : ℤ, (𝒬.piece n).IsQuasicoherent] (W : s.base.affineOpens)
-    (U₁ : (AlgebraicGeometry.Proj (s.sectionRingGrading W.val)).Opens)
+    (U₁ : (AlgebraicGeometry.Proj (s.sectionRingGrading W.1)).Opens)
     (z : ToType ((moduleChart 𝒬 W).val.obj (op U₁))) :
     ((modulesDirectedGlueData 𝒬).chartSectionsIso W
           ((relativeProjChart s W).image_le_opensRange U₁)).hom
@@ -234,27 +235,27 @@ private theorem hom_inj_of_iso {R : Type u} [Ring R] {M N : ModuleCat.{u} R} (e 
 compatibility is checked in: the inverse chart identification of the target, applied to the chart
 comparison of the pure tensor of the chart readings. -/
 public theorem moduleSheafTensorChartMap_app_toTensorSheafSection_tmul (W : s.base.affineOpens)
-    (U₁ : (AlgebraicGeometry.Proj (s.sectionRingGrading W.val)).Opens)
+    (U₁ : (AlgebraicGeometry.Proj (s.sectionRingGrading W.1)).Opens)
     (a : ToType ((moduleSheaf ℳ).val.obj (op (relativeProjChart s W ''ᵁ U₁))))
     (b : ToType ((moduleSheaf 𝒩).val.obj (op (relativeProjChart s W ''ᵁ U₁)))) :
-    letI := tensorGrading_decomposition (S := s.sectionRing W.val) (s.sectionRingGrading W.val)
-      (sectionModuleGrading ℳ W.val) (sectionModuleGrading 𝒩 W.val)
-    letI := tensorGrading_gradedSMul (S := s.sectionRing W.val) (s.sectionRingGrading W.val)
-      (sectionModuleGrading ℳ W.val) (sectionModuleGrading 𝒩 W.val)
+    letI := tensorGrading_decomposition (S := s.sectionRing W.1) (s.sectionRingGrading W.1)
+      (sectionModuleGrading ℳ W.1) (sectionModuleGrading 𝒩 W.1)
+    letI := tensorGrading_gradedSMul (S := s.sectionRing W.1) (s.sectionRingGrading W.1)
+      (sectionModuleGrading ℳ W.1) (sectionModuleGrading 𝒩 W.1)
     ((moduleSheafTensorChartMap ℳ 𝒩 W).val.app (op U₁)).hom
         (toTensorSheafSection (relativeProj s).toRingedSpace
           (moduleSheaf ℳ) (moduleSheaf 𝒩) (op (relativeProjChart s W ''ᵁ U₁)) (a ⊗ₜ[_] b))
       = ((moduleSheafChartIso (s.leftGradedTensor ℳ 𝒩) W).inv.val.app (op U₁)).hom
           (((moduleChartTensorMap ℳ 𝒩 W).val.app (op U₁)).hom
             (toTensorSheafSection
-              (AlgebraicGeometry.Proj (s.sectionRingGrading W.val)).toRingedSpace
+              (AlgebraicGeometry.Proj (s.sectionRingGrading W.1)).toRingedSpace
               (moduleChart ℳ W) (moduleChart 𝒩 W) (op U₁)
               (((moduleSheafChartIso ℳ W).hom.val.app (op U₁)).hom a ⊗ₜ[_]
                 ((moduleSheafChartIso 𝒩 W).hom.val.app (op U₁)).hom b))) := by
-  let := tensorGrading_decomposition (S := s.sectionRing W.val) (s.sectionRingGrading W.val)
-    (sectionModuleGrading ℳ W.val) (sectionModuleGrading 𝒩 W.val)
-  let := tensorGrading_gradedSMul (S := s.sectionRing W.val) (s.sectionRingGrading W.val)
-    (sectionModuleGrading ℳ W.val) (sectionModuleGrading 𝒩 W.val)
+  let := tensorGrading_decomposition (S := s.sectionRing W.1) (s.sectionRingGrading W.1)
+    (sectionModuleGrading ℳ W.1) (sectionModuleGrading 𝒩 W.1)
+  let := tensorGrading_gradedSMul (S := s.sectionRing W.1) (s.sectionRingGrading W.1)
+    (sectionModuleGrading ℳ W.1) (sectionModuleGrading 𝒩 W.1)
   refine Eq.trans (iso_inv_hom_app (moduleSheafChartIso (s.leftGradedTensor ℳ 𝒩) W)
     (op U₁) _).symm ?_
   exact congrArg _ (moduleSheafChartIso_moduleSheafTensorChartMap_toTensorSheafSection_tmul
@@ -269,10 +270,10 @@ private theorem chartMap_app_map_eqToHom_toTensorSheafSection (W : s.base.affine
     (p : relativeProjChart s W ''ᵁ (relativeProjChart s W ⁻¹ᵁ V₀) = V₀)
     (a : ToType ((moduleSheaf ℳ).val.obj (op V₀)))
     (b : ToType ((moduleSheaf 𝒩).val.obj (op V₀))) :
-    letI := tensorGrading_decomposition (S := s.sectionRing W.val) (s.sectionRingGrading W.val)
-      (sectionModuleGrading ℳ W.val) (sectionModuleGrading 𝒩 W.val)
-    letI := tensorGrading_gradedSMul (S := s.sectionRing W.val) (s.sectionRingGrading W.val)
-      (sectionModuleGrading ℳ W.val) (sectionModuleGrading 𝒩 W.val)
+    letI := tensorGrading_decomposition (S := s.sectionRing W.1) (s.sectionRingGrading W.1)
+      (sectionModuleGrading ℳ W.1) (sectionModuleGrading 𝒩 W.1)
+    letI := tensorGrading_gradedSMul (S := s.sectionRing W.1) (s.sectionRingGrading W.1)
+      (sectionModuleGrading ℳ W.1) (sectionModuleGrading 𝒩 W.1)
     ((moduleSheafTensorChartMap ℳ 𝒩 W).val.app
           (op (relativeProjChart s W ⁻¹ᵁ V₀))).hom
         ((((((Stacks.SheafOfModules.Tensor.sheafTensor
@@ -286,7 +287,7 @@ private theorem chartMap_app_map_eqToHom_toTensorSheafSection (W : s.base.affine
           (((moduleChartTensorMap ℳ 𝒩 W).val.app
               (op (relativeProjChart s W ⁻¹ᵁ V₀))).hom
             (toTensorSheafSection
-              (AlgebraicGeometry.Proj (s.sectionRingGrading W.val)).toRingedSpace
+              (AlgebraicGeometry.Proj (s.sectionRingGrading W.1)).toRingedSpace
               (moduleChart ℳ W) (moduleChart 𝒩 W) (op (relativeProjChart s W ⁻¹ᵁ V₀))
               (((moduleSheafChartIso ℳ W).hom.val.app
                     (op (relativeProjChart s W ⁻¹ᵁ V₀))).hom
@@ -294,10 +295,10 @@ private theorem chartMap_app_map_eqToHom_toTensorSheafSection (W : s.base.affine
                 ((moduleSheafChartIso 𝒩 W).hom.val.app
                     (op (relativeProjChart s W ⁻¹ᵁ V₀))).hom
                   (((moduleSheaf 𝒩).val.presheaf.map (eqToHom p).op) b)))) := by
-  let := tensorGrading_decomposition (S := s.sectionRing W.val) (s.sectionRingGrading W.val)
-    (sectionModuleGrading ℳ W.val) (sectionModuleGrading 𝒩 W.val)
-  let := tensorGrading_gradedSMul (S := s.sectionRing W.val) (s.sectionRingGrading W.val)
-    (sectionModuleGrading ℳ W.val) (sectionModuleGrading 𝒩 W.val)
+  let := tensorGrading_decomposition (S := s.sectionRing W.1) (s.sectionRingGrading W.1)
+    (sectionModuleGrading ℳ W.1) (sectionModuleGrading 𝒩 W.1)
+  let := tensorGrading_gradedSMul (S := s.sectionRing W.1) (s.sectionRingGrading W.1)
+    (sectionModuleGrading ℳ W.1) (sectionModuleGrading 𝒩 W.1)
   refine Eq.trans (congrArg (fun z => ((moduleSheafTensorChartMap ℳ 𝒩 W).val.app
       (op (relativeProjChart s W ⁻¹ᵁ V₀))).hom z)
     (toTensorSheafSection_map (moduleSheaf ℳ) (moduleSheaf 𝒩) (eqToHom p).op a b)) ?_
@@ -313,10 +314,10 @@ public theorem chartSectionsIso_localApp_moduleSheafTensorChartMap (W : s.base.a
     (p : relativeProjChart s W ''ᵁ (relativeProjChart s W ⁻¹ᵁ V₀) = V₀)
     (a : ToType ((moduleSheaf ℳ).val.obj (op V₀)))
     (b : ToType ((moduleSheaf 𝒩).val.obj (op V₀))) :
-    letI := tensorGrading_decomposition (S := s.sectionRing W.val) (s.sectionRingGrading W.val)
-      (sectionModuleGrading ℳ W.val) (sectionModuleGrading 𝒩 W.val)
-    letI := tensorGrading_gradedSMul (S := s.sectionRing W.val) (s.sectionRingGrading W.val)
-      (sectionModuleGrading ℳ W.val) (sectionModuleGrading 𝒩 W.val)
+    letI := tensorGrading_decomposition (S := s.sectionRing W.1) (s.sectionRingGrading W.1)
+      (sectionModuleGrading ℳ W.1) (sectionModuleGrading 𝒩 W.1)
+    letI := tensorGrading_gradedSMul (S := s.sectionRing W.1) (s.sectionRingGrading W.1)
+      (sectionModuleGrading ℳ W.1) (sectionModuleGrading 𝒩 W.1)
     ((modulesDirectedGlueData (s.leftGradedTensor ℳ 𝒩)).chartSectionsIso W hV).hom
         (localApp (relativeProjChart s W) (moduleSheafTensorChartMap ℳ 𝒩 W) p
           (toTensorSheafSection (relativeProj s).toRingedSpace
@@ -324,14 +325,14 @@ public theorem chartSectionsIso_localApp_moduleSheafTensorChartMap (W : s.base.a
       = ((moduleChartTensorMap ℳ 𝒩 W).val.app
             (op (relativeProjChart s W ⁻¹ᵁ V₀))).hom
           (toTensorSheafSection
-            (AlgebraicGeometry.Proj (s.sectionRingGrading W.val)).toRingedSpace
+            (AlgebraicGeometry.Proj (s.sectionRingGrading W.1)).toRingedSpace
             (moduleChart ℳ W) (moduleChart 𝒩 W) (op (relativeProjChart s W ⁻¹ᵁ V₀))
             (((modulesDirectedGlueData ℳ).chartSectionsIso W hV).hom a ⊗ₜ[_]
               ((modulesDirectedGlueData 𝒩).chartSectionsIso W hV).hom b)) := by
-  let := tensorGrading_decomposition (S := s.sectionRing W.val) (s.sectionRingGrading W.val)
-    (sectionModuleGrading ℳ W.val) (sectionModuleGrading 𝒩 W.val)
-  let := tensorGrading_gradedSMul (S := s.sectionRing W.val) (s.sectionRingGrading W.val)
-    (sectionModuleGrading ℳ W.val) (sectionModuleGrading 𝒩 W.val)
+  let := tensorGrading_decomposition (S := s.sectionRing W.1) (s.sectionRingGrading W.1)
+    (sectionModuleGrading ℳ W.1) (sectionModuleGrading 𝒩 W.1)
+  let := tensorGrading_gradedSMul (S := s.sectionRing W.1) (s.sectionRingGrading W.1)
+    (sectionModuleGrading ℳ W.1) (sectionModuleGrading 𝒩 W.1)
   refine Eq.trans (congrArg _ (localApp_apply (relativeProjChart s W)
     (moduleSheafTensorChartMap ℳ 𝒩 W) p _)) ?_
   refine Eq.trans (congrArg (fun z => ((modulesDirectedGlueData
@@ -342,7 +343,7 @@ public theorem chartSectionsIso_localApp_moduleSheafTensorChartMap (W : s.base.a
     (s.leftGradedTensor ℳ 𝒩) W hV p _) ?_
   exact congrArg₂ (fun z w => ((moduleChartTensorMap ℳ 𝒩 W).val.app
       (op (relativeProjChart s W ⁻¹ᵁ V₀))).hom
-    (toTensorSheafSection (AlgebraicGeometry.Proj (s.sectionRingGrading W.val)).toRingedSpace
+    (toTensorSheafSection (AlgebraicGeometry.Proj (s.sectionRingGrading W.1)).toRingedSpace
       (moduleChart ℳ W) (moduleChart 𝒩 W) (op (relativeProjChart s W ⁻¹ᵁ V₀)) (z ⊗ₜ[_] w)))
     (moduleSheafChartIso_hom_map_eqToHom ℳ W hV p a)
     (moduleSheafChartIso_hom_map_eqToHom 𝒩 W hV p b)
@@ -378,10 +379,10 @@ public theorem localApp_moduleSheafTensorChartMap_eq_of_le {W W' : s.base.affine
   refine Eq.trans ?_ (modulePushforwardMap_moduleChartTensorMap ℳ 𝒩 h
     (((modulesDirectedGlueData ℳ).chartSectionsIso W' hV').hom a)
     (((modulesDirectedGlueData 𝒩).chartSectionsIso W' hV').hom b) x).symm
-  refine congrArg (fun q => q.val x) (congrArg₂
+  refine congrArg (fun q => q.1 x) (congrArg₂
     (fun z w => ((moduleChartTensorMap ℳ 𝒩 W).val.app
         (op (relativeProjChart s W ⁻¹ᵁ V₀))).hom
-      (toTensorSheafSection (AlgebraicGeometry.Proj (s.sectionRingGrading W.val)).toRingedSpace
+      (toTensorSheafSection (AlgebraicGeometry.Proj (s.sectionRingGrading W.1)).toRingedSpace
         (moduleChart ℳ W) (moduleChart 𝒩 W) (op (relativeProjChart s W ⁻¹ᵁ V₀)) (z ⊗ₜ[_] w)))
     (modulePushforwardMap_chartSectionsIso ℳ h hV a).symm
     (modulePushforwardMap_chartSectionsIso 𝒩 h hV b).symm)
@@ -394,8 +395,8 @@ pure-tensor case is
 tensor product sheaf is locally a finite sum of pure tensors. -/
 public theorem localApp_moduleSheafTensorChartMap_eq_of_nested {W W' : s.base.affineOpens}
     (h : W ≤ W') {V : (relativeProj s).Opens}
-    {U₁ : (AlgebraicGeometry.Proj (s.sectionRingGrading W.val)).Opens}
-    {U₂ : (AlgebraicGeometry.Proj (s.sectionRingGrading W'.val)).Opens}
+    {U₁ : (AlgebraicGeometry.Proj (s.sectionRingGrading W.1)).Opens}
+    {U₂ : (AlgebraicGeometry.Proj (s.sectionRingGrading W'.1)).Opens}
     (h₁ : relativeProjChart s W ''ᵁ U₁ = V) (h₂ : relativeProjChart s W' ''ᵁ U₂ = V) :
     localApp (relativeProjChart s W) (moduleSheafTensorChartMap ℳ 𝒩 W) h₁
       = localApp (relativeProjChart s W') (moduleSheafTensorChartMap ℳ 𝒩 W') h₂ :=
@@ -410,8 +411,8 @@ the relative projective spectrum seen by both charts. This is the hypothesis `h�
 obtained from the nested case by
 `Stacks.RelativeProj.Situation.localApp_relativeProjChart_eq_of_nested`. -/
 public theorem localApp_moduleSheafTensorChartMap_eq (W W' : s.base.affineOpens)
-    (U₁ : (AlgebraicGeometry.Proj (s.sectionRingGrading W.val)).Opens)
-    (U₂ : (AlgebraicGeometry.Proj (s.sectionRingGrading W'.val)).Opens)
+    (U₁ : (AlgebraicGeometry.Proj (s.sectionRingGrading W.1)).Opens)
+    (U₂ : (AlgebraicGeometry.Proj (s.sectionRingGrading W'.1)).Opens)
     (V : (relativeProj s).Opens)
     (h₁ : relativeProjChart s W ''ᵁ U₁ = V) (h₂ : relativeProjChart s W' ''ᵁ U₂ = V) :
     localApp (relativeProjChart s W) (moduleSheafTensorChartMap ℳ 𝒩 W) h₁

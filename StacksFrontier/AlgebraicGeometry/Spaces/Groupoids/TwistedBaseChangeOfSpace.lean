@@ -75,7 +75,7 @@ theorem twisted_hom_ext {T : BigFppfOver B S hS} {a b : T ⟶ twistedObject hU h
 /-- The scheme underlying `U ×_Y V` lies in the site. -/
 theorem contains_twistedObject :
     B.Contains ((siteToOver B hS).obj (twistedObject hU hY ψ v)).left :=
-  (twistedObject hU hY ψ v).left.property
+  (twistedObject hU hY ψ v).left.2
 
 /-- The projection `U ×_Y V ⟶ U`, read in schemes over `S`. -/
 def twistedProjOver : (siteToOver B hS).obj (twistedObject hU hY ψ v) ⟶ G.objects :=

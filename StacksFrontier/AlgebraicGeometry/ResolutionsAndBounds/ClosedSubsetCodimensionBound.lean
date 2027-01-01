@@ -46,7 +46,7 @@ theorem topologicalKrullDim_le_sub_of_le_ringKrullDim_stalk {X : Scheme.{u}} {d 
   have hηZ : η ∈ Z := by
     obtain ⟨z, -, hz⟩ : η ∈ (g C : Set X) :=
       ((g C).isIrreducible.isGenericPoint_genericPoint (g C).isClosed).mem
-    exact hz ▸ z.property
+    exact hz ▸ z.2
   have hc : (q : ℕ∞) ≤ coheight η :=
     WithBot.coe_le_coe.1 (by rw [← ringKrullDim_stalk_eq_coheight]; exact hq η hηZ)
   have hsum : ((height η + coheight η : ℕ∞) : WithBot ℕ∞) ≤ d := by

@@ -68,20 +68,20 @@ variable {X : AlgebraicSpaces B S hS}
 /-- An object `T` of the big fppf site with a point `x ∈ X(T)`, read as an algebraic space over
 `X`: the representable algebraic space of `T` with the morphism to `X` that `x` corresponds to
 under the Yoneda lemma. -/
-abbrev specPointOver (T : BigFppfOver B S hS) (x : X.obj.obj (op T)) : Over X :=
+abbrev specPointOver (T : BigFppfOver B S hS) (x : X.1.obj (op T)) : Over X :=
   Over.mk (ObjectProperty.homMk (yonedaEquiv.symm x) : yonedaSpace B S hS T ⟶ X)
 
 /-- The morphism over `X` induced by a morphism `g : T' ⟶ T` of the site, from `T'` with the
 pulled-back point `X(g)(x)` to `T` with the point `x`. -/
-def specPointOverMap {T T' : BigFppfOver B S hS} (g : T' ⟶ T) (x : X.obj.obj (op T)) :
-    specPointOver B S hS T' (X.obj.map g.op x) ⟶ specPointOver B S hS T x :=
+def specPointOverMap {T T' : BigFppfOver B S hS} (g : T' ⟶ T) (x : X.1.obj (op T)) :
+    specPointOver B S hS T' (X.1.map g.op x) ⟶ specPointOver B S hS T x :=
   Over.homMk (ObjectProperty.homMk (yoneda.map g))
     (ObjectProperty.hom_ext _ (yonedaEquiv_symm_map g.op x).symm)
 
 /-- The morphism of algebraic spaces underlying `specPointOverMap` is the representable map of
 `g`. -/
 @[simp]
-theorem specPointOverMap_left {T T' : BigFppfOver B S hS} (g : T' ⟶ T) (x : X.obj.obj (op T)) :
+theorem specPointOverMap_left {T T' : BigFppfOver B S hS} (g : T' ⟶ T) (x : X.1.obj (op T)) :
     (specPointOverMap B S hS g x).left = ObjectProperty.homMk (yoneda.map g) :=
   rfl
 
@@ -91,21 +91,21 @@ end Points
 
 section RelativeSpecPoint
 
-variable {X : AlgebraicSpaces B S hS} (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+variable {X : AlgebraicSpaces B S hS} (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
 
 /-- **The points of the relative spectrum of `𝒜` with values in `T`**: a point `x ∈ X(T)` together
 with a morphism of `𝒪_X`-algebras `𝒜 ⟶ x_* 𝒪_T` into the direct image of the structure sheaf of
 `T`. -/
 structure RelativeSpecPoint (T : BigFppfOver B S hS) : Type (u + 1) where
   /-- The underlying point of `X`. -/
-  pt : X.obj.obj (op T)
+  pt : X.1.obj (op T)
   /-- The morphism of `𝒪_X`-algebras into the direct image of the structure sheaf of `T`. -/
   hom : A ⟶ pushforwardAlgebra B S hS (specPointOver B S hS T pt)
 
 /-- The points of the relative spectrum with values in `T` are the pairs `(x, α)`. -/
 def RelativeSpecPoint.equivSigma (T : BigFppfOver B S hS) :
     RelativeSpecPoint B S hS A T ≃
-      Σ x : X.obj.obj (op T), (A ⟶ pushforwardAlgebra B S hS (specPointOver B S hS T x)) where
+      Σ x : X.1.obj (op T), (A ⟶ pushforwardAlgebra B S hS (specPointOver B S hS T x)) where
   toFun p := ⟨p.pt, p.hom⟩
   invFun p := ⟨p.1, p.2⟩
   left_inv _ := rfl
@@ -149,7 +149,7 @@ theorem compPushforwardAlgebraMap_comp {P Q R : Over X} (α : A ⟶ pushforwardA
 /-- **Two pullbacks of a point of the relative spectrum agree** as soon as the points of `X` agree
 and the two morphisms over `X` have the same underlying morphism of algebraic spaces. -/
 theorem RelativeSpecPoint.mk_comp_eq {T : BigFppfOver B S hS} {P : Over X}
-    (α : A ⟶ pushforwardAlgebra B S hS P) {x₁ x₂ : X.obj.obj (op T)} (h : x₁ = x₂)
+    (α : A ⟶ pushforwardAlgebra B S hS P) {x₁ x₂ : X.1.obj (op T)} (h : x₁ = x₂)
     (f₁ : specPointOver B S hS T x₁ ⟶ P) (f₂ : specPointOver B S hS T x₂ ⟶ P)
     (hf : f₁.left = f₂.left) :
     (⟨x₁, compPushforwardAlgebraMap B S hS α f₁⟩ : RelativeSpecPoint B S hS A T) =
@@ -163,19 +163,19 @@ the point of `X` is pulled back, and the morphism of algebras is composed with t
 images that `g` induces. -/
 def RelativeSpecPoint.map {T T' : BigFppfOver B S hS} (g : T' ⟶ T)
     (p : RelativeSpecPoint B S hS A T) : RelativeSpecPoint B S hS A T' :=
-  ⟨X.obj.map g.op p.pt, compPushforwardAlgebraMap B S hS p.hom (specPointOverMap B S hS g p.pt)⟩
+  ⟨X.1.map g.op p.pt, compPushforwardAlgebraMap B S hS p.hom (specPointOverMap B S hS g p.pt)⟩
 
 /-- The underlying point of `X` of a pulled-back point is the pulled-back point of `X`. -/
 @[simp]
 theorem RelativeSpecPoint.map_pt {T T' : BigFppfOver B S hS} (g : T' ⟶ T)
-    (p : RelativeSpecPoint B S hS A T) : (p.map B S hS g).pt = X.obj.map g.op p.pt :=
+    (p : RelativeSpecPoint B S hS A T) : (p.map B S hS g).pt = X.1.map g.op p.pt :=
   rfl
 
 /-- The pullback of the point `(x, α)` along `g` is `(X(g)(x), α ∘ g_*)`. -/
-theorem RelativeSpecPoint.map_mk {T T' : BigFppfOver B S hS} (g : T' ⟶ T) (x : X.obj.obj (op T))
+theorem RelativeSpecPoint.map_mk {T T' : BigFppfOver B S hS} (g : T' ⟶ T) (x : X.1.obj (op T))
     (α : A ⟶ pushforwardAlgebra B S hS (specPointOver B S hS T x)) :
     RelativeSpecPoint.map B S hS g (⟨x, α⟩ : RelativeSpecPoint B S hS A T) =
-      ⟨X.obj.map g.op x, compPushforwardAlgebraMap B S hS α (specPointOverMap B S hS g x)⟩ :=
+      ⟨X.1.map g.op x, compPushforwardAlgebraMap B S hS α (specPointOverMap B S hS g x)⟩ :=
   rfl
 
 /-- Pulling back a point along the identity does nothing. -/
@@ -184,7 +184,7 @@ theorem RelativeSpecPoint.map_id {T : BigFppfOver B S hS} (p : RelativeSpecPoint
   obtain ⟨x, α⟩ := p
   rw [RelativeSpecPoint.map_mk]
   have h := RelativeSpecPoint.mk_comp_eq B S hS α
-    (show X.obj.map (𝟙 T).op x = x from X.obj.map_id_apply _ x)
+    (show X.1.map (𝟙 T).op x = x from FunctorToTypes.map_id_apply X.1 x)
     (specPointOverMap B S hS (𝟙 T) x) (𝟙 _) (ObjectProperty.hom_ext _ (yoneda.map_id T))
   rwa [compPushforwardAlgebraMap_id] at h
 
@@ -196,8 +196,8 @@ theorem RelativeSpecPoint.map_comp {T T' T'' : BigFppfOver B S hS} (g : T' ⟶ T
   rw [RelativeSpecPoint.map_mk, RelativeSpecPoint.map_mk, RelativeSpecPoint.map_mk,
     ← compPushforwardAlgebraMap_comp]
   exact RelativeSpecPoint.mk_comp_eq B S hS α
-    (show X.obj.map (k ≫ g).op x = X.obj.map k.op (X.obj.map g.op x) from
-      X.obj.map_comp_apply g.op k.op x) _ _
+    (show X.1.map (k ≫ g).op x = X.1.map k.op (X.1.map g.op x) from
+      FunctorToTypes.map_comp_apply X.1 g.op k.op x) _ _
     (ObjectProperty.hom_ext _ (yoneda.map_comp k g))
 
 variable (A)
@@ -226,7 +226,7 @@ theorem relativeSpecPointsEquiv_map {T T' : BigFppfOver B S hS} (g : T' ⟶ T)
   (equivShrink _).symm_apply_apply _
 
 /-- **The projection of the relative spectrum to `X`**, forgetting the morphism of algebras. -/
-def relativeSpecPointsπ : relativeSpecPoints B S hS A ⟶ X.obj where
+def relativeSpecPointsπ : relativeSpecPoints B S hS A ⟶ X.1 where
   app T := ↾fun p => (relativeSpecPointsEquiv B S hS A T.unop p).pt
   naturality _ _ g := ConcreteCategory.hom_ext _ _ fun p =>
     congrArg RelativeSpecPoint.pt (relativeSpecPointsEquiv_map B S hS A g.unop p)

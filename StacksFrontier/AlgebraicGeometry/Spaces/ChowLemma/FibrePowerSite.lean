@@ -79,7 +79,7 @@ def overProdLift {T : Scheme.{u}} {n : ℕ} {Y : Fin n → Scheme.{u}} (g : ∀ 
 theorem overProdLift_comp_π {T : Scheme.{u}} {n : ℕ} {Y : Fin n → Scheme.{u}}
     (g : ∀ i, Y i ⟶ S) (t : T ⟶ S) (f : ∀ i, T ⟶ Y i) (hf : ∀ i, f i ≫ g i = t) (i : Fin n) :
     overProdLift g t f hf ≫ overProdπ g i = f i :=
-  congrArg Over.Hom.left (Pi.lift_comp_π _ i)
+  congrArg Over.Hom.left (Pi.lift_π _ i)
 
 /-- `Stacks.Chow.overProdLift` is a morphism over the base. -/
 @[simp]
@@ -112,7 +112,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 product `Stacks.Chow.overProd` of the structure morphisms of the factors. -/
 def overProdObj {n : ℕ} (Y : Fin n → BigFppfOver B S hS) : BigFppfOver B S hS :=
   BigFppfOver.mk B S hS
-    (Scheme.size_overProd_lt hS n (fun i ↦ B.inclusion.map (Y i).hom) fun i ↦ (Y i).left.property)
+    (Scheme.size_overProd_lt hS n (fun i ↦ B.inclusion.map (Y i).hom) fun i ↦ (Y i).left.2)
     (Stacks.Chow.overProd fun i ↦ B.inclusion.map (Y i).hom).hom
 
 /-- The underlying scheme of `AlgebraicGeometry.Space.overProdObj` is the product

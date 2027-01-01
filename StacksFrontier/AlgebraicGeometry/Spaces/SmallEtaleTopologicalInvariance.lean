@@ -175,22 +175,22 @@ chart given by any representing object, the chart being étale because it is an 
 followed by the étale structure morphism. -/
 theorem essImage_comparisonFunctor_iff (X : AlgebraicSpaces B S hS)
     (V : SpacesEtale B S hS X) :
-    (comparisonFunctor B S hS X).essImage V ↔ V.obj.left.obj.IsRepresentable := by
+    (comparisonFunctor B S hS X).essImage V ↔ V.1.left.1.IsRepresentable := by
   constructor
   · rintro ⟨U, ⟨e⟩⟩
     have hrep : ((spacesEtalePresheaf B S hS X).obj
         ((comparisonFunctor B S hS X).obj U)).IsRepresentable := by
-      change (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj U)).IsRepresentable
+      show (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj U)).IsRepresentable
       infer_instance
     exact isRepresentable_of_natIso _ ((spacesEtalePresheaf B S hS X).mapIso e)
   · intro hV
-    have _ : V.obj.left.obj.IsRepresentable := hV
-    set e : yoneda.obj V.obj.left.obj.reprX ≅ V.obj.left.obj := V.obj.left.obj.reprW with he
-    have hchart : IsEtaleChart B S hS X.obj
-        (CostructuredArrow.mk (e.hom ≫ V.obj.hom.hom)) :=
+    have _ : V.1.left.1.IsRepresentable := hV
+    set e : yoneda.obj V.1.left.1.reprX ≅ V.1.left.1 := V.1.left.1.reprW with he
+    have hchart : IsEtaleChart B S hS X.1
+        (CostructuredArrow.mk (e.hom ≫ V.1.hom.hom)) :=
       presheaf_etale_of_isEtale B S hS
-        (isEtale_comp B S hS (isEtale_of_isIso B S hS e.hom) V.property)
-    refine ⟨⟨CostructuredArrow.mk (e.hom ≫ V.obj.hom.hom), hchart⟩,
+        (isEtale_comp B S hS (isEtale_of_isIso B S hS e.hom) V.2)
+    refine ⟨⟨CostructuredArrow.mk (e.hom ≫ V.1.hom.hom), hchart⟩,
       ⟨ObjectProperty.isoMk _ (Over.isoMk (ObjectProperty.isoMk _ e) ?_)⟩⟩
     exact ObjectProperty.hom_ext _ rfl
 
@@ -206,7 +206,7 @@ theorem essImage_affineEtaleInclusion_iff (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Ty
   constructor
   · rintro ⟨V, ⟨e⟩⟩
     exact (IsAffine.iff_of_isIso
-      (((SmallEtale.toOver B S hS F ⋙ BigFppfOver.toScheme B S hS)).map e.hom)).mp V.property
+      (((SmallEtale.toOver B S hS F ⋙ BigFppfOver.toScheme B S hS)).map e.hom)).mp V.2
   · exact fun hU ↦ ⟨⟨U, hU⟩, ⟨Iso.refl _⟩⟩
 
 /-! ### The projection of a base change along `f` -/
@@ -218,7 +218,7 @@ spaces-étale site of `Y` as a fibre product over `f`. -/
 private theorem isPullback_spacesBaseChange_projection (f : X ⟶ Y)
     (V : SpacesEtale B S hS Y) :
     IsPullback ((spacesBaseChange B S hS f).projection.app V).hom
-      ((spacesBaseChange B S hS f).functor.obj V).obj.hom.hom V.obj.hom.hom f.hom :=
+      ((spacesBaseChange B S hS f).functor.obj V).1.hom.hom V.1.hom.hom f.hom :=
   AlgebraicSpaces.isPullback_hom B S hS ((spacesBaseChange B S hS f).isPullback V)
 
 /-- **The projection of a base change is integral**, by Stacks 03ZS. -/
@@ -234,12 +234,11 @@ private theorem bijective_pointsMap_spacesBaseChange_projection (f : X ⟶ Y)
     (hinj : UniversallyInjective B S hS f.hom) (hsurj : IsSurjective B S hS f.hom)
     (V : SpacesEtale B S hS Y) :
     Function.Bijective (pointsMap B S hS
-      ((spacesBaseChange B S hS f).functor.obj V).obj.left.obj
+      ((spacesBaseChange B S hS f).functor.obj V).1.left.1
       ((spacesBaseChange B S hS f).projection.app V).hom) := by
-  refine ⟨injective_pointsMap_of_universallyInjective B S hS V.obj.left.property ?_,
+  refine ⟨injective_pointsMap_of_universallyInjective B S hS V.1.left.2 ?_,
     isSurjective_of_isPullback B S hS ((spacesBaseChange B S hS f).isPullback V).flip hsurj⟩
-  exact universallyInjective_of_isPullback B S hS X.property V.obj.left.property Y.property f.hom
-    V.obj.hom.hom hinj
+  exact universallyInjective_of_isPullback B S hS X.2 V.1.left.2 Y.2 f.hom V.1.hom.hom hinj
     (isPullback_spacesBaseChange_projection B S hS f V)
 
 /-! ### Being a scheme passes both ways along the projection -/
@@ -265,10 +264,10 @@ private theorem isAffineSpace_of_iso {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type 
 from the target, which carries no hypothesis beyond integrality. -/
 private theorem isRepresentable_spacesBaseChange (f : X ⟶ Y)
     (hf : IsIntegralHom B S hS f.hom) (V : SpacesEtale B S hS Y)
-    (hV : V.obj.left.obj.IsRepresentable) :
-    ((spacesBaseChange B S hS f).functor.obj V).obj.left.obj.IsRepresentable :=
+    (hV : V.1.left.1.IsRepresentable) :
+    ((spacesBaseChange B S hS f).functor.obj V).1.left.1.IsRepresentable :=
   isRepresentable_of_isIntegralHom B S hS
-    ((spacesBaseChange B S hS f).functor.obj V).obj.left.property
+    ((spacesBaseChange B S hS f).functor.obj V).1.left.2
     ((spacesBaseChange B S hS f).projection.app V).hom
     (isIntegralHom_spacesBaseChange_projection B S hS f hf V) hV
 
@@ -276,7 +275,7 @@ private theorem isRepresentable_spacesBaseChange (f : X ⟶ Y)
 étale scheme charts of `Y` are carried by base change into the essential image of the comparison
 functor of `X`. -/
 theorem essImage_comparisonFunctor_spacesBaseChange (f : X ⟶ Y)
-    (hf : IsIntegralHom B S hS f.hom) (U : SmallEtale B S hS Y.obj) :
+    (hf : IsIntegralHom B S hS f.hom) (U : SmallEtale B S hS Y.1) :
     (comparisonFunctor B S hS X).essImage
       ((spacesBaseChange B S hS f).functor.obj ((comparisonFunctor B S hS Y).obj U)) :=
   (essImage_comparisonFunctor_iff B S hS X _).2
@@ -297,7 +296,7 @@ of a scheme étale over `Y` is a scheme, by the implication of Stacks 07VV from 
 @[stacks 07VW "the base-change functor on the étale schemes, which needs only integrality of \
 `f`; the two equivalences are stated separately"]
 noncomputable def smallEtalePullback (f : X ⟶ Y) (hf : IsIntegralHom B S hS f.hom) :
-    SmallEtale B S hS Y.obj ⥤ SmallEtale B S hS X.obj :=
+    SmallEtale B S hS Y.1 ⥤ SmallEtale B S hS X.1 :=
   letI := comparisonFunctor_full B S hS X
   letI := comparisonFunctor_faithful B S hS X
   Functor.essImage.liftFunctor
@@ -322,11 +321,11 @@ noncomputable def smallEtalePullbackComparisonIso (f : X ⟶ Y)
 /-- The presheaf underlying the base change of an étale chart is the presheaf underlying the
 base change of the algebraic space it represents, up to isomorphism. -/
 private theorem isAffineSpace_smallEtalePullback_iff (f : X ⟶ Y)
-    (hf : IsIntegralHom B S hS f.hom) (U : SmallEtale B S hS Y.obj) :
+    (hf : IsIntegralHom B S hS f.hom) (U : SmallEtale B S hS Y.1) :
     IsAffineSpace B S hS ((comparisonFunctor B S hS X).obj
-        ((smallEtalePullback B S hS f hf).obj U)).obj.left.obj ↔
+        ((smallEtalePullback B S hS f hf).obj U)).1.left.1 ↔
       IsAffineSpace B S hS ((spacesBaseChange B S hS f).functor.obj
-        ((comparisonFunctor B S hS Y).obj U)).obj.left.obj :=
+        ((comparisonFunctor B S hS Y).obj U)).1.left.1 :=
   let e := (spacesEtalePresheaf B S hS X).mapIso
     ((smallEtalePullbackComparisonIso B S hS f hf).app U)
   ⟨isAffineSpace_of_iso B S hS e, isAffineSpace_of_iso B S hS e.symm⟩
@@ -335,26 +334,26 @@ private theorem isAffineSpace_smallEtalePullback_iff (f : X ⟶ Y)
 space.** An affine étale chart represents an affine algebraic space, and a representable affine
 algebraic space has affine representing object. -/
 theorem isAffineSpace_comparisonFunctor_iff (X : AlgebraicSpaces B S hS)
-    (U : SmallEtale B S hS X.obj) :
-    IsAffineSpace B S hS ((comparisonFunctor B S hS X).obj U).obj.left.obj ↔
-      IsAffineChart B S hS X.obj U := by
+    (U : SmallEtale B S hS X.1) :
+    IsAffineSpace B S hS ((comparisonFunctor B S hS X).obj U).1.left.1 ↔
+      IsAffineChart B S hS X.1 U := by
   constructor
   · intro hU
     obtain ⟨T, hT, ⟨e⟩⟩ := hU
-    have e' : yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj U) ≅ yoneda.obj T := e
+    have e' : yoneda.obj ((SmallEtale.toOver B S hS X.1).obj U) ≅ yoneda.obj T := e
     exact (IsAffine.iff_of_isIso
       ((BigFppfOver.toScheme B S hS).map (yoneda.preimageIso e').hom)).mpr hT
   · intro hU
-    exact isAffineSpace_yoneda B S hS ((SmallEtale.toOver B S hS X.obj).obj U) hU
+    exact isAffineSpace_yoneda B S hS ((SmallEtale.toOver B S hS X.1).obj U) hU
 
 /-! ### Affineness passes both ways along the projection -/
 
 /-- **A base change of an affine étale chart is an affine étale chart.** The projection is
 integral, and an integral morphism with affine target has affine source. -/
 theorem isAffineChart_smallEtalePullback (f : X ⟶ Y)
-    (hf : IsIntegralHom B S hS f.hom) (U : SmallEtale B S hS Y.obj)
-    (hU : IsAffineChart B S hS Y.obj U) :
-    IsAffineChart B S hS X.obj ((smallEtalePullback B S hS f hf).obj U) := by
+    (hf : IsIntegralHom B S hS f.hom) (U : SmallEtale B S hS Y.1)
+    (hU : IsAffineChart B S hS Y.1 U) :
+    IsAffineChart B S hS X.1 ((smallEtalePullback B S hS f hf).obj U) := by
   refine (isAffineSpace_comparisonFunctor_iff B S hS X _).1
     ((isAffineSpace_smallEtalePullback_iff B S hS f hf U).2 ?_)
   exact isAffineSpace_of_isIntegralHom B S hS
@@ -371,10 +370,10 @@ projection is integral and an integral morphism with affine target has affine so
 @[stacks 07VW "the base-change functor on the affine étale schemes, which needs only \
 integrality of `f`; the two equivalences are stated separately"]
 noncomputable def affineEtalePullback (f : X ⟶ Y) (hf : IsIntegralHom B S hS f.hom) :
-    AffineEtale B S hS Y.obj ⥤ AffineEtale B S hS X.obj :=
-  (IsAffineChart B S hS X.obj).lift
-    (AffineEtale.inclusion B S hS Y.obj ⋙ smallEtalePullback B S hS f hf)
-    (fun U ↦ isAffineChart_smallEtalePullback B S hS f hf U.obj U.property)
+    AffineEtale B S hS Y.1 ⥤ AffineEtale B S hS X.1 :=
+  (IsAffineChart B S hS X.1).lift
+    (AffineEtale.inclusion B S hS Y.1 ⋙ smallEtalePullback B S hS f hf)
+    (fun U ↦ isAffineChart_smallEtalePullback B S hS f hf U.1 U.2)
 
 /-- **Stacks 07VW, canonicity of the base-change functor on the affine étale schemes.**
 `AlgebraicGeometry.Space.affineEtalePullback` is the restriction of
@@ -382,11 +381,11 @@ noncomputable def affineEtalePullback (f : X ⟶ Y) (hf : IsIntegralHom B S hS f
 @[stacks 07VW "the restriction to the affine étale schemes is the small étale base change"]
 noncomputable def affineEtalePullbackInclusionIso (f : X ⟶ Y)
     (hf : IsIntegralHom B S hS f.hom) :
-    affineEtalePullback B S hS f hf ⋙ AffineEtale.inclusion B S hS X.obj ≅
-      AffineEtale.inclusion B S hS Y.obj ⋙ smallEtalePullback B S hS f hf :=
-  ObjectProperty.liftCompιIso (IsAffineChart B S hS X.obj)
-    (AffineEtale.inclusion B S hS Y.obj ⋙ smallEtalePullback B S hS f hf)
-    (fun U ↦ isAffineChart_smallEtalePullback B S hS f hf U.obj U.property)
+    affineEtalePullback B S hS f hf ⋙ AffineEtale.inclusion B S hS X.1 ≅
+      AffineEtale.inclusion B S hS Y.1 ⋙ smallEtalePullback B S hS f hf :=
+  ObjectProperty.liftCompιIso (IsAffineChart B S hS X.1)
+    (AffineEtale.inclusion B S hS Y.1 ⋙ smallEtalePullback B S hS f hf)
+    (fun U ↦ isAffineChart_smallEtalePullback B S hS f hf U.1 U.2)
 
 /-! ### The two equivalences -/
 
@@ -421,7 +420,7 @@ theorem smallEtalePullback_isEquivalence (f : X ⟶ Y) (hf : IsIntegralHom B S h
     (smallEtalePullbackComparisonIso B S hS f hf) fun V hV ↦ ?_
   refine (essImage_comparisonFunctor_iff B S hS Y V).2 ?_
   exact isRepresentable_of_isIntegralHom_of_bijective B S hS
-    ((spacesBaseChange B S hS f).functor.obj V).obj.left.property V.obj.left.property
+    ((spacesBaseChange B S hS f).functor.obj V).1.left.2 V.1.left.2
     ((spacesBaseChange B S hS f).projection.app V).hom
     (isIntegralHom_spacesBaseChange_projection B S hS f hf V)
     (bijective_pointsMap_spacesBaseChange_projection B S hS f hinj hsurj V)

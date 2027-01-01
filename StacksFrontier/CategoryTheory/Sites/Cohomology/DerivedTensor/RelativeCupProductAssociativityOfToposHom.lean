@@ -71,7 +71,7 @@ attribute [local instance]
 
 section Instances
 
-variable {X Y : RingedSite.{u, u, u}}
+variable {X Y : RingedTopos.{u, u, u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -168,12 +168,12 @@ comparison of [Stacks, Tag 07A4] that the source's proof uses silently is
 `pullbackTensorComparisonAssociative`, proved above. -/
 @[stacks 0FPL "the whole tag, for an arbitrary morphism of ringed topoi in the two-field sense \
   of Tag 01D3, part (2) (a morphism of the underlying topoi with its structure map, no functor \
-  between the underlying sites and no morphism-of-sites hypothesis), at RingedSite.{u, u, u}, \
+  between the underlying sites and no morphism-of-sites hypothesis), at RingedTopos.{u, u, u}, \
   for all K, L, M in D(𝒪); the edges a are the associativity constraints derivedAssociator of \
   Tag 0FPT and the statement carries no hypothesis or class argument; the associativity law of \
   the comparison of Tag 07A4, which the source's proof uses silently, is \
   pullbackTensorComparisonAssociative"]
-theorem relativeCupProduct_assoc {X Y : RingedSite.{u, u, u}} (f : RingedToposHom X Y)
+theorem relativeCupProduct_assoc {X Y : RingedTopos.{u, u, u}} (f : RingedToposHom X Y)
     (K L M : DerivedModules X.O) :
     (uncurriedDerivedTensor Y).map
           (relativeCupProduct f K L ×ₘ 𝟙 ((derivedPushforward f).obj M)) ≫

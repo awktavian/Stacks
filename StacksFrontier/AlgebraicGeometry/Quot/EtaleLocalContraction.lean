@@ -149,7 +149,7 @@ theorem exists_affineOpen_fromSpecResidueField (S : Scheme.{u}) (s : S) :
 
 /-- A morphism of schemes between objects of the site is a morphism of the site: it automatically
 lies over the terminal base. -/
-private def siteHomMk {F G : BigFppfOver B integerBase hZ} (f : F.left.obj ⟶ G.left.obj) : F ⟶ G :=
+private def siteHomMk {F G : BigFppfOver B integerBase hZ} (f : F.left.1 ⟶ G.left.1) : F ⟶ G :=
   Over.homMk (ObjectProperty.homMk f) (ObjectProperty.hom_ext _ (specULiftZIsTerminal.hom_ext _ _))
 
 /-- The object of the site given by a field-valued point is the spectrum of its field over the
@@ -190,7 +190,7 @@ along the open immersion. The bounds `dim F ≤ 1` and `dim Y₀ ≤ 1` of the a
 family (`topologicalKrullDim_le_one_of_field`) and from `𝒪_{Y₀} ≅ h₀,*𝒪_F`
 (`topologicalKrullDim_le_of_isIso_unitToPushforwardUnit`). -/
 theorem hasEtaleLocalExtension_of_residueFieldValuedPoint (T : BigFppfOver B integerBase hZ)
-    (s : T.left.obj) {X : (BigFppfOver B integerBase hZ)ᵒᵖ ⥤ Type u}
+    (s : T.left.1) {X : (BigFppfOver B integerBase hZ)ᵒᵖ ⥤ Type u}
     (hX : IsAlgebraicSpace B integerBase hZ X) (f : X ⟶ yoneda.obj T)
     (hfl : Space.IsFlat B integerBase hZ f) (hpr : Space.IsProper B integerBase hZ f)
     (hfp : Space.IsFinitePresentation B integerBase hZ f)
@@ -266,16 +266,16 @@ theorem hasEtaleLocalExtension_of_residueFieldValuedPoint (T : BigFppfOver B int
 neighbourhood**: if `ū ≫ e` is the point `Spec κ(s) ⟶ T` of `s`, the image `u` of the point of
 `Spec κ(s)` in `U` lies over `s`, and `κ(s) ⟶ κ(u)` is an isomorphism. -/
 theorem exists_isIso_residueFieldMap_of_comp_eq (T : BigFppfOver B integerBase hZ)
-    (s : T.left.obj) {U : BigFppfOver B integerBase hZ} (e : U ⟶ T)
+    (s : T.left.1) {U : BigFppfOver B integerBase hZ} (e : U ⟶ T)
     (ū : (CurveFamily.residueFieldValuedPoint B hZ T s).siteObject ⟶ U)
     (hū : ū ≫ e = (CurveFamily.residueFieldValuedPoint B hZ T s).value) :
-    ∃ u : U.left.obj, (𝒯).map e u = s ∧ IsIso (((𝒯).map e).residueFieldMap u) := by
-  let pt : Spec (T.left.obj.residueField s) := IsLocalRing.closedPoint (T.left.obj.residueField s)
-  have h𝒯 : (𝒯).map ū ≫ (𝒯).map e = T.left.obj.fromSpecResidueField s := by
+    ∃ u : U.left.1, (𝒯).map e u = s ∧ IsIso (((𝒯).map e).residueFieldMap u) := by
+  let pt : Spec (T.left.1.residueField s) := IsLocalRing.closedPoint (T.left.1.residueField s)
+  have h𝒯 : (𝒯).map ū ≫ (𝒯).map e = T.left.1.fromSpecResidueField s := by
     rw [← Functor.map_comp, hū]
     rfl
   refine ⟨(𝒯).map ū pt, ?_, ?_⟩
-  · change ((𝒯).map ū ≫ (𝒯).map e) pt = s
+  · show ((𝒯).map ū ≫ (𝒯).map e) pt = s
     rw [h𝒯]
     exact Scheme.fromSpecResidueField_apply _ _
   · refine isIso_residueFieldMap_of_isIso_comp ((𝒯).map ū) ((𝒯).map e) pt ?_
@@ -294,7 +294,7 @@ of relative dimension at most one) and a morphism `h : X_U ⟶ Y` over `U` from 
 `κ(s)` and the fibre `a : V ⟶ G` of `h` over `ū` is `h₀` through this isomorphism. -/
 theorem _root_.AlgebraicGeometry.CurveFamily.exists_elementaryEtale_extension_of_fibre
     (X : CurveFamily B hZ)
-    (s : X.base.left.obj) {V : BigFppfOver B integerBase hZ}
+    (s : X.base.left.1) {V : BigFppfOver B integerBase hZ}
     (v : V ⟶ (CurveFamily.residueFieldValuedPoint B hZ X.base s).siteObject)
     (q : schemeSpace V ⟶ X.total)
     (hq : IsPullback q (schemeSpaceMap v) X.toBase
@@ -308,7 +308,7 @@ theorem _root_.AlgebraicGeometry.CurveFamily.exists_elementaryEtale_extension_of
     ∃ (U : BigFppfOver B integerBase hZ) (e : U ⟶ X.base)
       (ū : (CurveFamily.residueFieldValuedPoint B hZ X.base s).siteObject ⟶ U),
       Etale ((𝒯).map e) ∧ ū ≫ e = (CurveFamily.residueFieldValuedPoint B hZ X.base s).value ∧
-      (∃ u : U.left.obj, (𝒯).map e u = s ∧ IsIso (((𝒯).map e).residueFieldMap u)) ∧
+      (∃ u : U.left.1, (𝒯).map e u = s ∧ IsIso (((𝒯).map e).residueFieldMap u)) ∧
       ∃ (Y XU : (BigFppfOver B integerBase hZ)ᵒᵖ ⥤ Type u) (g : Y ⟶ yoneda.obj U)
         (pXU : XU ⟶ X.total.obj) (fXU : XU ⟶ yoneda.obj U) (h : XU ⟶ Y),
         IsAlgebraicSpace B integerBase hZ Y ∧ IsAlgebraicSpace B integerBase hZ XU ∧

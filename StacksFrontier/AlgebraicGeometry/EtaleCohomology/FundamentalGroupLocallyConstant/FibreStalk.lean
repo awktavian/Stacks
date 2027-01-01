@@ -52,20 +52,20 @@ public def uliftCompEtaleStalkPresheafFunctorIso :
         etaleStalkPresheafFunctor B S hS s (Type max u w) ≅
       etaleStalkPresheafFunctor B S hS s (Type u) ⋙ uliftFunctor.{w} :=
   Functor.isoWhiskerLeft ((Functor.whiskeringLeft _ _ _).obj
-    (Functor.Elements.π (geometricPointFiber B S hS s)).op)
+    (CategoryOfElements.π (geometricPointFiber B S hS s)).op)
     (preservesColimitNatIso uliftFunctor.{w}).symm
 
 /-- The comparison on germs: the germ of `⟨σ⟩` goes to `⟨germ of σ⟩`. -/
 @[reassoc]
 public theorem ι_uliftCompEtaleStalkPresheafFunctorIso_hom
     (P : (SmallEtale B S hS)ᵒᵖ ⥤ Type u) (U : (geometricPointFiber B S hS s).Elementsᵒᵖ) :
-    colimit.ι ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙
+    colimit.ι ((CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙
           P ⋙ uliftFunctor.{w}) U ≫
         (uliftCompEtaleStalkPresheafFunctorIso.{w} B S hS s).hom.app P =
       uliftFunctor.{w}.map
-        (colimit.ι ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙ P) U) :=
+        (colimit.ι ((CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙ P) U) :=
   ι_preservesColimitIso_inv uliftFunctor.{w}
-    ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙ P) U
+    ((CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙ P) U
 
 end ULift
 
@@ -83,7 +83,7 @@ public theorem geometricPointStalkMap_uliftCompEtaleStalkPresheafFunctorIso
         uliftFunctor.{w}.map ((geometricPointStalkMap B S hS a (Type u)).app P) := by
   refine colimit.hom_ext fun U => ?_
   dsimp only [geometricPointStalkMap]
-  refine (colimit.ι_pre_assoc ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙
+  refine (colimit.ι_pre_assoc ((CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙
     P ⋙ uliftFunctor.{w}) (neighborhoodFunctor B S hS a).op U _).trans ?_
   refine (ι_uliftCompEtaleStalkPresheafFunctorIso_hom.{w} B S hS s P _).trans ?_
   refine Eq.trans ?_ (Category.assoc _ _ _)
@@ -102,7 +102,7 @@ public theorem geometricPointStalkMap_yonedaCompEtaleStalkPresheafFunctorIso
         (geometricPointFiberMap B S hS a).app X := by
   refine colimit.hom_ext fun U => ?_
   dsimp only [geometricPointStalkMap]
-  refine (colimit.ι_pre_assoc ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙
+  refine (colimit.ι_pre_assoc ((CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙
     yoneda.obj X) (neighborhoodFunctor B S hS a).op U _).trans ?_
   refine (colimit_ι_comp_yonedaCompEtaleStalkPresheafFunctorIso_hom B S hS s X _).trans ?_
   refine Eq.trans ?_ (congrArg (· ≫ (geometricPointFiberMap B S hS a).app X)
@@ -141,7 +141,7 @@ public theorem geometricPointStalkMap_sheafifiedYonedaStalkIso (a : GeometricPoi
   have h3 := congrArg uliftFunctor.{u + 1}.map
     (geometricPointStalkMap_yonedaCompEtaleStalkPresheafFunctorIso B S hS a X)
   simp only [Functor.map_comp] at h3
-  change _ ≫ (A s ≫ (uliftCompEtaleStalkPresheafFunctorIso.{u + 1} B S hS s).hom.app
+  show _ ≫ (A s ≫ (uliftCompEtaleStalkPresheafFunctorIso.{u + 1} B S hS s).hom.app
       (yoneda.obj X) ≫ uliftFunctor.{u + 1}.map
         ((yonedaCompEtaleStalkPresheafFunctorIso B S hS s).hom.app X)) =
     (A t ≫ (uliftCompEtaleStalkPresheafFunctorIso.{u + 1} B S hS t).hom.app
@@ -190,9 +190,9 @@ public theorem map_pre_preservesColimitIso_hom {J K : Type*} [Category* J] [Cate
 public theorem geometricPointStalkMap_preservesColimitIso (a : GeometricPoint.Hom s t)
     (P : (SmallEtale B S hS)ᵒᵖ ⥤ A) :
     R.map ((geometricPointStalkMap B S hS a A).app P) ≫
-        (preservesColimitIso R ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙
+        (preservesColimitIso R ((CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙
           P)).hom =
-      (preservesColimitIso R ((Functor.Elements.π (geometricPointFiber B S hS t)).op ⋙
+      (preservesColimitIso R ((CategoryOfElements.π (geometricPointFiber B S hS t)).op ⋙
           P)).hom ≫ (geometricPointStalkMap B S hS a A').app (P ⋙ R) :=
   map_pre_preservesColimitIso_hom R _ (neighborhoodFunctor B S hS a).op
 
@@ -206,7 +206,7 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme)
 at `t̄` of the finite étale covers of `X` to those at `s̄`. -/
 public def finiteEtaleFiberMap {S : Scheme.{u}} {s t : GeometricPoint S}
     (a : GeometricPoint.Hom s t) : finiteEtaleFiberFunctor t ⟶ finiteEtaleFiberFunctor s where
-  app Y := ↾ (fun p => ⟨a.hom ≫ p.val, by rw [Category.assoc, p.property]; exact a.comm⟩)
+  app Y := ↾ (fun p => ⟨a.hom ≫ p.1, by rw [Category.assoc, p.2]; exact a.comm⟩)
   naturality Y Z f := by
     ext p
     exact Subtype.ext (Category.assoc _ _ _).symm
@@ -216,26 +216,26 @@ composite `a.hom ≫ p`. -/
 @[simp]
 public theorem finiteEtaleFiberMap_app_coe {S : Scheme.{u}} {s t : GeometricPoint S}
     (a : GeometricPoint.Hom s t) (Y : FiniteEtaleOver S) (p : finiteEtaleFiber t Y) :
-    ((finiteEtaleFiberMap a).app Y p).val = a.hom ≫ p.val :=
+    ((finiteEtaleFiberMap a).app Y p).1 = a.hom ≫ p.1 :=
   rfl
 
 /-- On a finite object of the small étale site, the fibre of the geometric point is the
 geometric fibre of the corresponding finite étale cover. -/
-public def geometricPointFiberFiniteEtaleIso (s : GeometricPoint X.obj) :
-    (finiteSmallEtaleObjects B X).ι ⋙ geometricPointFiber B X.obj X.property s ≅
+public def geometricPointFiberFiniteEtaleIso (s : GeometricPoint X.1) :
+    (finiteSmallEtaleObjects B X).ι ⋙ geometricPointFiber B X.1 X.2 s ≅
       finiteEtaleFromSmallEtale B X ⋙ finiteEtaleFiberFunctor s :=
   NatIso.ofComponents (fun _ => Iso.refl _) (fun _ => rfl)
 
 /-- **The stalk at a geometric point `s̄` of the finite locally constant sheaf of sets of a
 finite étale cover `Y` is the geometric fibre `Y_s̄`**, naturally in `Y` (Tag 03RV and the
 computation of the stalk of a representable sheaf). -/
-public def finiteEtaleStalkIso (s : GeometricPoint X.obj) :
+public def finiteEtaleStalkIso (s : GeometricPoint X.1) :
     finiteEtaleToFiniteLocallyConstant B X ⋙ ObjectProperty.ι _ ⋙
-        sheafToPresheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1)) ⋙
-          etaleStalkPresheafFunctor B X.obj X.property s (Type (u + 1)) ≅
+        sheafToPresheaf (SmallEtale.topology B X.1 X.2) (Type (u + 1)) ⋙
+          etaleStalkPresheafFunctor B X.1 X.2 s (Type (u + 1)) ≅
       finiteEtaleFiberFunctor s ⋙ uliftFunctor.{u + 1} :=
   Functor.isoWhiskerLeft ((finiteEtaleSiteEquivalence B X).inverse ⋙
-      (finiteSmallEtaleObjects B X).ι) (sheafifiedYonedaStalkIso B X.obj X.property s) ≪≫
+      (finiteSmallEtaleObjects B X).ι) (sheafifiedYonedaStalkIso B X.1 X.2 s) ≪≫
     Functor.isoWhiskerLeft (finiteEtaleSiteEquivalence B X).inverse
       (Functor.isoWhiskerRight (geometricPointFiberFiniteEtaleIso B X s) uliftFunctor.{u + 1}) ≪≫
     Functor.isoWhiskerRight (finiteEtaleSiteEquivalence B X).counitIso
@@ -243,19 +243,19 @@ public def finiteEtaleStalkIso (s : GeometricPoint X.obj) :
 
 /-- The identification of the stalk of the sheaf of a finite étale cover with its geometric
 fibre intertwines the map of Tag 04FN along `a : s̄ ⟶ t̄` with precomposition by `a`. -/
-public theorem geometricPointStalkMap_finiteEtaleStalkIso {s t : GeometricPoint X.obj}
-    (a : GeometricPoint.Hom s t) (Y : FiniteEtaleOver X.obj) :
-    (geometricPointStalkMap B X.obj X.property a (Type (u + 1))).app
+public theorem geometricPointStalkMap_finiteEtaleStalkIso {s t : GeometricPoint X.1}
+    (a : GeometricPoint.Hom s t) (Y : FiniteEtaleOver X.1) :
+    (geometricPointStalkMap B X.1 X.2 a (Type (u + 1))).app
           ((finiteEtaleToFiniteLocallyConstant B X).obj Y).obj.obj ≫
         (finiteEtaleStalkIso B X s).hom.app Y =
       (finiteEtaleStalkIso B X t).hom.app Y ≫
         uliftFunctor.{u + 1}.map ((finiteEtaleFiberMap a).app Y) := by
-  have h := geometricPointStalkMap_sheafifiedYonedaStalkIso B X.obj X.property a
-    ((finiteEtaleSiteEquivalence B X).inverse.obj Y).obj
-  change _ ≫ ((sheafifiedYonedaStalkIso B X.obj X.property s).hom.app _ ≫ 𝟙 _ ≫
+  have h := geometricPointStalkMap_sheafifiedYonedaStalkIso B X.1 X.2 a
+    ((finiteEtaleSiteEquivalence B X).inverse.obj Y).1
+  show _ ≫ ((sheafifiedYonedaStalkIso B X.1 X.2 s).hom.app _ ≫ 𝟙 _ ≫
       uliftFunctor.{u + 1}.map ((finiteEtaleFiberFunctor s).map
         ((finiteEtaleSiteEquivalence B X).counitIso.hom.app Y))) =
-    ((sheafifiedYonedaStalkIso B X.obj X.property t).hom.app _ ≫ 𝟙 _ ≫
+    ((sheafifiedYonedaStalkIso B X.1 X.2 t).hom.app _ ≫ 𝟙 _ ≫
       uliftFunctor.{u + 1}.map ((finiteEtaleFiberFunctor t).map
         ((finiteEtaleSiteEquivalence B X).counitIso.hom.app Y))) ≫ _
   simp only [Category.id_comp]
@@ -267,35 +267,34 @@ public theorem geometricPointStalkMap_finiteEtaleStalkIso {s t : GeometricPoint 
 
 /-- **The stalk at `s̄` of a finite locally constant sheaf of sets `G` is the geometric fibre at
 `s̄` of the finite étale cover representing `G`** (Tag 03RV), naturally in `G`. -/
-public def finiteLocallyConstantStalkIso (s : GeometricPoint X.obj) :
-    ObjectProperty.ι _ ⋙ sheafToPresheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1)) ⋙
-        etaleStalkPresheafFunctor B X.obj X.property s (Type (u + 1)) ≅
+public def finiteLocallyConstantStalkIso (s : GeometricPoint X.1) :
+    ObjectProperty.ι _ ⋙ sheafToPresheaf (SmallEtale.topology B X.1 X.2) (Type (u + 1)) ⋙
+        etaleStalkPresheafFunctor B X.1 X.2 s (Type (u + 1)) ≅
       (finiteLocallyConstantFiniteEtaleEquivalence B X).functor ⋙ finiteEtaleFiberFunctor s ⋙
         uliftFunctor.{u + 1} :=
   Functor.isoWhiskerRight (finiteLocallyConstantFiniteEtaleEquivalence B X).unitIso
-      (ObjectProperty.ι _ ⋙ sheafToPresheaf (SmallEtale.topology B X.obj X.property)
-          (Type (u + 1)) ⋙
-        etaleStalkPresheafFunctor B X.obj X.property s (Type (u + 1))) ≪≫
+      (ObjectProperty.ι _ ⋙ sheafToPresheaf (SmallEtale.topology B X.1 X.2) (Type (u + 1)) ⋙
+        etaleStalkPresheafFunctor B X.1 X.2 s (Type (u + 1))) ≪≫
     Functor.isoWhiskerLeft (finiteLocallyConstantFiniteEtaleEquivalence B X).functor
       (finiteEtaleStalkIso B X s)
 
 /-- The identification of the stalk of a finite locally constant sheaf of sets with the
 geometric fibre of its finite étale cover intertwines the map of Tag 04FN along `a : s̄ ⟶ t̄`
 with precomposition by `a`. -/
-public theorem geometricPointStalkMap_finiteLocallyConstantStalkIso {s t : GeometricPoint X.obj}
+public theorem geometricPointStalkMap_finiteLocallyConstantStalkIso {s t : GeometricPoint X.1}
     (a : GeometricPoint.Hom s t) (G : FiniteLocallyConstantSheaf B X) :
-    (geometricPointStalkMap B X.obj X.property a (Type (u + 1))).app G.obj.obj ≫
+    (geometricPointStalkMap B X.1 X.2 a (Type (u + 1))).app G.obj.obj ≫
         (finiteLocallyConstantStalkIso B X s).hom.app G =
       (finiteLocallyConstantStalkIso B X t).hom.app G ≫
         uliftFunctor.{u + 1}.map ((finiteEtaleFiberMap a).app
           ((finiteLocallyConstantFiniteEtaleEquivalence B X).functor.obj G)) := by
   have h := geometricPointStalkMap_finiteEtaleStalkIso B X a
     ((finiteLocallyConstantFiniteEtaleEquivalence B X).functor.obj G)
-  have hn := (geometricPointStalkMap B X.obj X.property a (Type (u + 1))).naturality
+  have hn := (geometricPointStalkMap B X.1 X.2 a (Type (u + 1))).naturality
     ((finiteLocallyConstantFiniteEtaleEquivalence B X).unitIso.hom.app G).hom.hom
-  change _ ≫ (etaleStalkPresheafFunctor B X.obj X.property s (Type (u + 1))).map
+  show _ ≫ (etaleStalkPresheafFunctor B X.1 X.2 s (Type (u + 1))).map
       ((finiteLocallyConstantFiniteEtaleEquivalence B X).unitIso.hom.app G).hom.hom ≫ _ =
-    ((etaleStalkPresheafFunctor B X.obj X.property t (Type (u + 1))).map
+    ((etaleStalkPresheafFunctor B X.1 X.2 t (Type (u + 1))).map
       ((finiteLocallyConstantFiniteEtaleEquivalence B X).unitIso.hom.app G).hom.hom ≫ _) ≫ _
   refine ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ _) hn.symm)).trans ?_
   exact (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) h).trans (Category.assoc _ _ _).symm)

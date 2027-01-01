@@ -99,7 +99,7 @@ open Polynomial IsLocalRing
 /-- A Noetherian normal domain is N-1: its integral closure is itself. -/
 theorem isN1_of_isIntegrallyClosed (R : Type*) [CommRing R] [IsDomain R] [IsNoetherianRing R]
     [IsIntegrallyClosed R] : IsN1 R := by
-  change Module.Finite R (integralClosure R (FractionRing R))
+  show Module.Finite R (integralClosure R (FractionRing R))
   rw [IsIntegrallyClosed.integralClosure_eq_bot (R := R) (FractionRing R)]
   exact Module.Finite.equiv
     (Algebra.botEquivOfInjective
@@ -122,7 +122,7 @@ theorem isN1_of_ringEquiv {R S : Type u} [CommRing R] [IsDomain R] [CommRing S] 
   have : IsLocalization (⊥ : Submonoid R) S := by
     rw [isLocalization_iff]
     refine ⟨fun y => ?_, fun z => ⟨⟨e.symm z, 1⟩, ?_⟩, fun {x y} hxy => ⟨1, ?_⟩⟩
-    · rw [show (y : R) = 1 from Submonoid.mem_bot.1 y.property, map_one]
+    · rw [show (y : R) = 1 from Submonoid.mem_bot.1 y.2, map_one]
       exact isUnit_one
     · simp [halg]
     · have hxy' : x = y := e.injective (by rw [← halg x, ← halg y]; exact hxy)
@@ -136,18 +136,18 @@ each prime quotient of `S` is isomorphic to a prime quotient of `R` — across u
 N-2 half is `IsJapaneseRing.of_ringEquiv`. -/
 theorem isNagataRing_of_ringEquiv {R : Type u} {S : Type v} [CommRing R] [CommRing S]
     (e : R ≃+* S) (hR : IsNagataRing R) : IsNagataRing S := by
-  have : IsNoetherianRing R := hR.isNoetherianRing
+  have : IsNoetherianRing R := hR.1
   refine ⟨isNoetherianRing_of_ringEquiv R e, fun q hq => ?_⟩
   have : (q.comap (e : R →+* S)).IsPrime := Ideal.comap_isPrime (e : R →+* S) q
   exact IsJapaneseRing.of_ringEquiv
     (Ideal.quotientEquiv _ q e
       (Ideal.map_comap_of_surjective (e : R →+* S) e.surjective q).symm)
-    (hR.isJapaneseRing_quotient _)
+    (hR.2 _)
 
 /-- A quotient of a Nagata ring is Nagata. -/
 theorem isNagataRing_quotient {R : Type u} [CommRing R] (hR : IsNagataRing R) (I : Ideal R) :
     IsNagataRing (R ⧸ I) := by
-  have : IsNoetherianRing R := hR.isNoetherianRing
+  have : IsNoetherianRing R := hR.1
   refine ⟨inferInstance, fun q hq => ?_⟩
   have : (q.comap (Ideal.Quotient.mk I)).IsPrime := Ideal.comap_isPrime _ q
   have hsurj : Function.Surjective (Ideal.quotientMap q (Ideal.Quotient.mk I) le_rfl) := by
@@ -156,13 +156,13 @@ theorem isNagataRing_quotient {R : Type u} [CommRing R] (hR : IsNagataRing R) (I
     obtain ⟨w, rfl⟩ := Ideal.Quotient.mk_surjective z
     exact ⟨Ideal.Quotient.mk _ w, Ideal.quotientMap_mk⟩
   exact IsJapaneseRing.of_ringEquiv
-    (RingEquiv.ofBijective _ ⟨Ideal.quotientMap_injective, hsurj⟩) (hR.isJapaneseRing_quotient _)
+    (RingEquiv.ofBijective _ ⟨Ideal.quotientMap_injective, hsurj⟩) (hR.2 _)
 
 /-- A Nagata domain is N-2. -/
 theorem isJapaneseRing_of_isNagataRing {R : Type u} [CommRing R] [IsDomain R]
     (hR : IsNagataRing R) : IsJapaneseRing R := by
   have : (⊥ : Ideal R).IsPrime := Ideal.isPrime_bot
-  exact IsJapaneseRing.of_ringEquiv (RingEquiv.quotientBot R) (hR.isJapaneseRing_quotient ⊥)
+  exact IsJapaneseRing.of_ringEquiv (RingEquiv.quotientBot R) (hR.2 ⊥)
 
 /-- Any realisation of the localization of `C` at a prime `𝔮` computes N-1 at `𝔮`. -/
 theorem isN1_atPrime_of_isLocalization {C T : Type u} [CommRing C] [IsDomain C] [CommRing T]
@@ -179,7 +179,7 @@ theorem isFractionRing_of_injective {A C K : Type u} [CommRing A] [IsDomain A] [
     (hinj : Function.Injective (algebraMap C K)) : IsFractionRing C K := by
   have : IsDomain C := Function.Injective.isDomain (algebraMap C K) hinj
   refine (isLocalization_iff (M := nonZeroDivisors C) (S := K)).2
-    ⟨fun y => isUnit_iff_ne_zero.2 fun hy => nonZeroDivisors.ne_zero y.property
+    ⟨fun y => isUnit_iff_ne_zero.2 fun hy => nonZeroDivisors.ne_zero y.2
       (hinj (by rw [hy, map_zero])), fun z => ?_, fun {x y} hxy => ⟨1, by rw [hinj hxy]⟩⟩
   obtain ⟨a, b, hb, hz⟩ := IsFractionRing.div_surjective (A := A) (K := K) z
   have hbK : algebraMap A K b ≠ 0 :=
@@ -188,7 +188,7 @@ theorem isFractionRing_of_injective {A C K : Type u} [CommRing A] [IsDomain A] [
     refine mem_nonZeroDivisors_of_ne_zero fun hc => hbK ?_
     rw [IsScalarTower.algebraMap_apply A C K, hc, map_zero]
   refine ⟨⟨algebraMap A C a, ⟨algebraMap A C b, hbC⟩⟩, ?_⟩
-  change z * algebraMap C K (algebraMap A C b) = algebraMap C K (algebraMap A C a)
+  show z * algebraMap C K (algebraMap A C b) = algebraMap C K (algebraMap A C a)
   rw [← IsScalarTower.algebraMap_apply A C K, ← IsScalarTower.algebraMap_apply A C K, ← hz,
     div_mul_cancel₀ _ hbK]
 
@@ -374,7 +374,7 @@ theorem surjective_and_ker_quotient_span_singleton {A B K : Type u} [CommRing A]
       simp only [map_sub, map_mul, Polynomial.aeval_X, Polynomial.aeval_C] at hcong
       linear_combination hcong
     refine ⟨f.coeff 0, ?_⟩
-    change Ideal.Quotient.mk (Ideal.span {y₀}) (algebraMap A B (f.coeff 0))
+    show Ideal.Quotient.mk (Ideal.span {y₀}) (algebraMap A B (f.coeff 0))
       = Ideal.Quotient.mk _ (Polynomial.aeval y₀ f)
     rw [heq, map_add, Ideal.Quotient.eq_zero_iff_mem.2
       (Ideal.mem_span_singleton.2 ⟨Polynomial.aeval y₀ g, rfl⟩), add_zero]
@@ -462,11 +462,11 @@ theorem isN1_of_forall_isN1_atPrime {A C D K : Type u} [CommRing A] [IsDomain A]
     exact not_isUnit_zero hx
   have : IsLocalization N E := by
     rw [isLocalization_iff]
-    refine ⟨fun w => (hmemN _).1 w.property, ?_, fun {x z} hxz => ⟨1, by rw [hAE hxz]⟩⟩
+    refine ⟨fun w => (hmemN _).1 w.2, ?_, fun {x z} hxz => ⟨1, by rw [hAE hxz]⟩⟩
     intro z
     -- Write `z = d / gⁿ`, `d = c / m`, `c = α / a ^ k` and `m = α' / a ^ k'`.
     obtain ⟨⟨d, gn⟩, hz⟩ := IsLocalization.surj (M := Submonoid.powers g) z
-    obtain ⟨n, hn⟩ := gn.property
+    obtain ⟨n, hn⟩ := gn.2
     have hn : g ^ n = (gn : D) := hn
     obtain ⟨⟨c, m⟩, hd⟩ := IsLocalization.surj (M := M) d
     obtain ⟨k, α, hk⟩ := exists_pow_mul_eq_algebraMap y hgen a b hab c
@@ -488,7 +488,7 @@ theorem isN1_of_forall_isN1_atPrime {A C D K : Type u} [CommRing A] [IsDomain A]
     refine ⟨⟨α * a ^ k', ⟨α' * a ^ (n + k), ?_⟩⟩, ?_⟩
     · rw [hmemN, map_mul, map_pow]
       exact hα'u.mul (hau.pow (n + k))
-    · change z * algebraMap A E (α' * a ^ (n + k)) = algebraMap A E (α * a ^ k')
+    · show z * algebraMap A E (α' * a ^ (n + k)) = algebraMap A E (α * a ^ k')
       simp only [map_mul, map_pow]
       linear_combination (-(z * algebraMap A E a ^ (n + k))) * hk2' +
         (algebraMap A E a ^ k * algebraMap A E a ^ k' * F (m : C)) * hz' +
@@ -555,7 +555,7 @@ theorem surjective_and_ker_of_isLocalization {A C K R : Type u} [CommRing A] [Is
     obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective z
     obtain ⟨⟨c, u⟩, hru⟩ := IsLocalization.surj (M := 𝔮.primeCompl) r
     obtain ⟨β, c', hc⟩ := hsplit c
-    obtain ⟨α, α', c'', hαα', hu⟩ := hden (u : C) (Ideal.mem_primeCompl_iff.1 u.property)
+    obtain ⟨α, α', c'', hαα', hu⟩ := hden (u : C) (Ideal.mem_primeCompl_iff.1 u.2)
     have h1 := hstep c β c' hc
     have h2 := hstep (u : C) α c'' hu
     have key : q r * q (algebraMap A R α) = q (algebraMap A R β) := by
@@ -573,7 +573,7 @@ theorem surjective_and_ker_of_isLocalization {A C K R : Type u} [CommRing A] [Is
     have heq : algebraMap A C α * (u : C) = y * c := by
       apply hCinj
       rw [map_mul, map_mul, ← IsScalarTower.algebraMap_apply A C R, hρ, mul_assoc, hcu]
-    obtain ⟨α₀, α₀', c'', hinv, hu⟩ := hden (u : C) (Ideal.mem_primeCompl_iff.1 u.property)
+    obtain ⟨α₀, α₀', c'', hinv, hu⟩ := hden (u : C) (Ideal.mem_primeCompl_iff.1 u.2)
     have hmem : algebraMap A C (α * α₀) ∈ Ideal.span ({y} : Set C) := by
       rw [map_mul]
       refine Ideal.mem_span_singleton.2 ⟨c - algebraMap A C α * c'', ?_⟩
@@ -616,7 +616,7 @@ theorem exists_mul_eq_of_height_eq_one {A C K : Type u} [CommRing A] [IsDomain A
   have hη0 : η ≠ 0 := fun h => hy0 (hinj (by rw [← hη, h, map_zero]))
   -- `K` is a fraction field of the local ring `V` of `A` at `𝔭`.
   have hunit : ∀ s : 𝔭.primeCompl, IsUnit (algebraMap A K (s : A)) := fun s =>
-    isUnit_iff_ne_zero.mpr ((map_ne_zero_iff _ hAinj).mpr fun h0 => s.property (h0 ▸ 𝔭.zero_mem))
+    isUnit_iff_ne_zero.mpr ((map_ne_zero_iff _ hAinj).mpr fun h0 => s.2 (h0 ▸ 𝔭.zero_mem))
   let _ : Algebra (Localization.AtPrime 𝔭) K :=
     (IsLocalization.lift (M := 𝔭.primeCompl) (g := algebraMap A K) hunit).toAlgebra
   have : IsScalarTower A (Localization.AtPrime 𝔭) K :=
@@ -643,12 +643,12 @@ theorem exists_mul_eq_of_height_eq_one {A C K : Type u} [CommRing A] [IsDomain A
   -- Either `η` or `η⁻¹` lies in `V`; the latter exhibits an element of `J` outside `𝔭`.
   obtain ⟨v, hv⟩ | ⟨v, hv⟩ := ValuationRing.isInteger_or_isInteger (Localization.AtPrime 𝔭) η
   · obtain ⟨a, s, key⟩ := hmk v η hv
-    refine ⟨a, (s : A), s.property, hinj ?_⟩
+    refine ⟨a, (s : A), s.2, hinj ?_⟩
     rw [map_mul, ← IsScalarTower.algebraMap_apply A C K, ← IsScalarTower.algebraMap_apply A C K,
       ← hη]
     linear_combination key
   · obtain ⟨a, s, key⟩ := hmk v η⁻¹ hv
-    have hsn : (s : A) ∉ 𝔭 := s.property
+    have hsn : (s : A) ∉ 𝔭 := s.2
     have key2 : algebraMap A K (s : A) = η * algebraMap A K a := by
       rw [← key, ← mul_assoc, mul_inv_cancel₀ hη0, one_mul]
     refine absurd (hJ ?_) hsn
@@ -689,14 +689,14 @@ theorem isLocalization_of_comap {A C T : Type u} [CommRing A] [CommRing C] [Comm
   rw [isLocalization_iff]
   refine ⟨?_, ?_, ?_⟩
   · intro t
-    have ht : algebraMap A C (t : A) ∈ q.primeCompl := t.property
+    have ht : algebraMap A C (t : A) ∈ q.primeCompl := t.2
     have := IsLocalization.map_units T (⟨algebraMap A C (t : A), ht⟩ : q.primeCompl)
     rwa [IsScalarTower.algebraMap_apply A C T]
   · intro z
     obtain ⟨⟨c, u⟩, hz⟩ := IsLocalization.surj q.primeCompl z
     obtain ⟨n, α, hn⟩ := exists_pow_mul_eq_algebraMap y hgen s a hs c
     obtain ⟨m, γ, hm⟩ := exists_pow_mul_eq_algebraMap y hgen s a hs (u : C)
-    have hγ : γ ∈ (q.comap (algebraMap A C)).primeCompl := key (u : C) u.property m γ hm
+    have hγ : γ ∈ (q.comap (algebraMap A C)).primeCompl := key (u : C) u.2 m γ hm
     have hsm : s ∈ (q.comap (algebraMap A C)).primeCompl := hsq
     refine ⟨⟨α * s ^ m, ⟨γ * s ^ n, mul_mem hγ (pow_mem hsm n)⟩⟩, ?_⟩
     have Hn : algebraMap C T (algebraMap A C s) ^ n * algebraMap C T c
@@ -705,7 +705,7 @@ theorem isLocalization_of_comap {A C T : Type u} [CommRing A] [CommRing C] [Comm
     have Hm : algebraMap C T (algebraMap A C s) ^ m * algebraMap C T (u : C)
         = algebraMap C T (algebraMap A C γ) := by
       rw [← map_pow, ← map_mul, hm]
-    change z * algebraMap A T (γ * s ^ n) = algebraMap A T (α * s ^ m)
+    show z * algebraMap A T (γ * s ^ n) = algebraMap A T (α * s ^ m)
     simp only [IsScalarTower.algebraMap_apply A C T, map_mul, map_pow]
     rw [← Hm, ← Hn, ← hz]
     ring
@@ -713,8 +713,8 @@ theorem isLocalization_of_comap {A C T : Type u} [CommRing A] [CommRing C] [Comm
     rw [IsScalarTower.algebraMap_apply A C T, IsScalarTower.algebraMap_apply A C T] at hxx
     obtain ⟨u, hu⟩ := IsLocalization.exists_of_eq (M := q.primeCompl) (S := T) hxx
     obtain ⟨m, γ, hm⟩ := exists_pow_mul_eq_algebraMap y hgen s a hs (u : C)
-    refine ⟨⟨γ, key (u : C) u.property m γ hm⟩, hAC ?_⟩
-    change algebraMap A C (γ * x) = algebraMap A C (γ * x')
+    refine ⟨⟨γ, key (u : C) u.2 m γ hm⟩, hAC ?_⟩
+    show algebraMap A C (γ * x) = algebraMap A C (γ * x')
     rw [map_mul, map_mul, ← hm, mul_assoc, mul_assoc, hu]
 
 /-- **The source's application of Tag 0330.** Let `A` be a normal Nagata domain with fraction
@@ -729,7 +729,7 @@ theorem isN1_atPrime_of_mem {A C K : Type u} [CommRing A] [IsDomain A] [IsIntegr
     (𝔮 : Ideal C) [𝔮.IsPrime] (hy𝔮 : y ∈ 𝔮)
     (hunit : ∀ α : A, algebraMap A C α ∉ 𝔮 → IsUnit α) :
     IsN1 (Localization.AtPrime 𝔮) := by
-  have : IsNoetherianRing A := hA.isNoetherianRing
+  have : IsNoetherianRing A := hA.1
   have : IsNoetherianRing C := isNoetherianRing_of_adjoin_singleton y hgen
   set R := Localization.AtPrime 𝔮
   have : IsNoetherianRing R := IsLocalization.isNoetherianRing 𝔮.primeCompl R inferInstance
@@ -760,8 +760,8 @@ theorem isN1_atPrime_of_mem {A C K : Type u} [CommRing A] [IsDomain A] [IsIntegr
   have key : ∀ p : Ideal R, p ∈ associatedPrimes R (R ⧸ Ideal.span {x}) →
       p.comap (algebraMap A R) ∈ associatedPrimes A (A ⧸ J) := by
     intro p hp
-    have : p.IsPrime := hp.toIsPrime
-    obtain ⟨m, hm⟩ := hp.eq_radical_colon
+    have : p.IsPrime := hp.1
+    obtain ⟨m, hm⟩ := hp.2
     refine (LinearEquiv.isAssociatedPrime_iff eAlg.toLinearEquiv).2 ⟨Ideal.comap_isPrime _ _, m, ?_⟩
     rw [hm, Ideal.comap_radical]
     congr 1
@@ -808,10 +808,10 @@ theorem isN1_atPrime_of_mem {A C K : Type u} [CommRing A] [IsDomain A] [IsIntegr
   refine (isAnalyticallyUnramified_iff_minimalPrimes_and_isN1 R).2
     (IsAnalyticallyUnramified.of_associatedPrimes_quotient_span_singleton hxnzd hxm ?_ ?_)
   · intro p hp
-    have : p.IsPrime := hp.toIsPrime
+    have : p.IsPrime := hp.1
     exact Stacks.AnalyticallyUnramified.NagataDomain.mem_minimalPrimes_of_height_eq_one hx0
       (Stacks.AnalyticallyUnramified.NagataDomain.le_of_mem_associatedPrimes hp
-        (Ideal.mem_span_singleton_self x)) (hmain p hp.toIsPrime hp).2
+        (Ideal.mem_span_singleton_self x)) (hmain p hp.1 hp).2
   · intro p hpp hploc hp
     refine ⟨(hmain p hpp hp).1, ?_⟩
     have : IsDomain (R ⧸ p) := Ideal.Quotient.isDomain p
@@ -857,7 +857,7 @@ theorem isN1_atPrime_reduce {A C K : Type u} [CommRing A] [IsDomain A] [IsIntegr
   -- (a) The localized base `A₁ = A_𝔫`, with `K` as its fraction field.
   have hunitsAK : ∀ t : 𝔫.primeCompl, IsUnit (algebraMap A K (t : A)) := by
     intro t
-    have ht0 : (t : A) ≠ 0 := fun h0 => t.property (by rw [h0]; exact 𝔫.zero_mem)
+    have ht0 : (t : A) ≠ 0 := fun h0 => t.2 (by rw [h0]; exact 𝔫.zero_mem)
     exact isUnit_iff_ne_zero.2 fun h => ht0 (IsFractionRing.injective A K (by rw [h, map_zero]))
   let A₁ := Localization.AtPrime 𝔫
   let : Algebra A₁ K :=
@@ -887,7 +887,7 @@ theorem isN1_atPrime_reduce {A C K : Type u} [CommRing A] [IsDomain A] [IsIntegr
   have : IsDomain C₁ := IsLocalization.isDomain_of_le_nonZeroDivisors C₁ hMnzd
   have hunitsCK : ∀ m : M, IsUnit (algebraMap C K (m : C)) := fun m =>
     isUnit_iff_ne_zero.2 fun h =>
-      mem_nonZeroDivisors_iff_ne_zero.1 (hMnzd m.property) (hinj (by rw [h, map_zero]))
+      mem_nonZeroDivisors_iff_ne_zero.1 (hMnzd m.2) (hinj (by rw [h, map_zero]))
   let : Algebra C₁ K :=
     (IsLocalization.lift (M := M) (S := C₁) (g := algebraMap C K) hunitsCK).toAlgebra
   have hCK : ∀ c : C, algebraMap C₁ K (algebraMap C C₁ c) = algebraMap C K c := fun c =>
@@ -897,7 +897,7 @@ theorem isN1_atPrime_reduce {A C K : Type u} [CommRing A] [IsDomain A] [IsIntegr
   have hinj₁ : Function.Injective (algebraMap C₁ K) := IsFractionRing.injective C₁ K
   have hunitsA₁C₁ : ∀ t : 𝔫.primeCompl,
       IsUnit (((algebraMap C C₁).comp (algebraMap A C)) (t : A)) := fun t =>
-    IsLocalization.map_units C₁ (⟨algebraMap A C (t : A), ⟨t, t.property, rfl⟩⟩ : M)
+    IsLocalization.map_units C₁ (⟨algebraMap A C (t : A), ⟨t, t.2, rfl⟩⟩ : M)
   let : Algebra A₁ C₁ :=
     (IsLocalization.lift (M := 𝔫.primeCompl) (S := A₁)
       (g := (algebraMap C C₁).comp (algebraMap A C)) hunitsA₁C₁).toAlgebra
@@ -926,7 +926,7 @@ theorem isN1_atPrime_reduce {A C K : Type u} [CommRing A] [IsDomain A] [IsIntegr
       | mul u v hu hv ihu ihv => rw [map_mul]; exact Subalgebra.mul_mem _ ihu ihv
     refine Algebra.eq_top_iff.2 fun z => ?_
     obtain ⟨⟨c, m⟩, hz⟩ := IsLocalization.surj M z
-    obtain ⟨t, ht, htm⟩ := hMout (m : C) m.property
+    obtain ⟨t, ht, htm⟩ := hMout (m : C) m.2
     obtain ⟨v, hv⟩ := (IsLocalization.map_units A₁ (⟨t, ht⟩ : 𝔫.primeCompl)).exists_right_inv
     have key : z = algebraMap C C₁ c * algebraMap A₁ C₁ v :=
       calc z = z * (algebraMap A₁ C₁ (algebraMap A A₁ t) * algebraMap A₁ C₁ v) := by
@@ -961,7 +961,7 @@ theorem isN1_atPrime_reduce {A C K : Type u} [CommRing A] [IsDomain A] [IsIntegr
       · exact hα h
       · rw [hAC₁] at h
         have h2 : algebraMap A C (t : A) ∈ 𝔮 := by rw [← hcomap]; exact h
-        exact t.property h2
+        exact t.2 h2
     have hunitA : IsUnit (algebraMap A A₁ a) :=
       (IsLocalization.AtPrime.isUnit_to_map_iff A₁ 𝔫 a).2 hanot
     rw [← hat] at hunitA
@@ -998,7 +998,7 @@ theorem isN1_atPrime_of_mem' {A C K : Type u} [CommRing A] [IsDomain A] [IsInteg
     rw [← hφy]; exact h
   by_cases hy₁0 : y₁ = 0
   · -- `C₁` is the image of `A₁`, so `C₁_𝔮₁` is a localization of the normal ring `A₁`.
-    have hnA₁ : IsNoetherianRing A₁ := hA₁.isNoetherianRing
+    have hnA₁ : IsNoetherianRing A₁ := hA₁.1
     have hone : algebraMap A₁ C₁ 1 ∉ 𝔮₁ := by
       rw [map_one]; exact 𝔮₁.primeCompl.one_mem
     have : IsLocalization (𝔮₁.comap (algebraMap A₁ C₁)).primeCompl (Localization.AtPrime 𝔮₁) :=
@@ -1156,7 +1156,7 @@ theorem isN1_atPrime_of_exists_monic {A C K : Type u} [CommRing A] [IsDomain A]
     (𝔪 : Ideal C) [𝔪.IsMaximal] (hf : ∃ f : A[X], f.Monic ∧ aeval y f ∈ 𝔪) :
     IsN1 (Localization.AtPrime 𝔪) := by
   obtain ⟨f, hfm, hfy⟩ := hf
-  have hnA : IsNoetherianRing A := hA.isNoetherianRing
+  have hnA : IsNoetherianRing A := hA.1
   have hnC : IsNoetherianRing C := isNoetherianRing_of_adjoin_singleton y hgen
   have : IsDomain (Localization.AtPrime 𝔪) :=
     IsLocalization.isDomain_of_le_nonZeroDivisors _ 𝔪.primeCompl_le_nonZeroDivisors
@@ -1186,7 +1186,7 @@ theorem isN1_atPrime_of_exists_monic {A C K : Type u} [CommRing A] [IsDomain A]
     have hunit : ∀ w : Algebra.algebraMapSubmonoid C' 𝔪.primeCompl,
         IsUnit (algebraMap C' L (w : C')) := by
       intro w
-      refine isUnit_iff_ne_zero.2 fun h0 => nonZeroDivisors.ne_zero (hM'le w.property) ?_
+      refine isUnit_iff_ne_zero.2 fun h0 => nonZeroDivisors.ne_zero (hM'le w.2) ?_
       exact hinjL (by rw [h0, map_zero])
     let : Algebra (Localization (Algebra.algebraMapSubmonoid C' 𝔪.primeCompl)) L :=
       (IsLocalization.lift (M := Algebra.algebraMapSubmonoid C' 𝔪.primeCompl) hunit).toAlgebra
@@ -1213,7 +1213,7 @@ theorem isN1_atPrime_of_exists_monic {A C K : Type u} [CommRing A] [IsDomain A]
         Algebra.IsIntegral.of_finite _ _
       have hmax : (𝔫.comap (algebraMap (Localization.AtPrime 𝔪)
           (Localization (Algebra.algebraMapSubmonoid C' 𝔪.primeCompl)))).IsMaximal :=
-        Ideal.isMaximal_under_of_isIntegral_of_isMaximal 𝔫
+        Ideal.isMaximal_comap_of_isIntegral_of_isMaximal 𝔫
       have hq𝔪 : (𝔫.comap (algebraMap C' (Localization (Algebra.algebraMapSubmonoid C'
           𝔪.primeCompl)))).comap (algebraMap C C') = 𝔪 := by
         rw [Ideal.comap_comap, hcomp, ← Ideal.comap_comap, IsLocalRing.eq_maximalIdeal hmax]
@@ -1249,7 +1249,7 @@ theorem isN1_atPrime_of_exists_monic {A C K : Type u} [CommRing A] [IsDomain A]
     let : Algebra C L := ((algebraMap K L).comp (algebraMap C K)).toAlgebra
     have : IsScalarTower C K L := IsScalarTower.of_algebraMap_eq fun _ => rfl
     have hACL : ∀ a : A, algebraMap A L a = algebraMap C L (algebraMap A C a) := fun a => by
-      change algebraMap K L (algebraMap A K a) = algebraMap K L (algebraMap C K (algebraMap A C a))
+      show algebraMap K L (algebraMap A K a) = algebraMap K L (algebraMap C K (algebraMap A C a))
       rw [← IsScalarTower.algebraMap_apply A C K]
     have : IsScalarTower A C L := IsScalarTower.of_algebraMap_eq hACL
     have hCLinj : Function.Injective (algebraMap C L) := fun a b hab =>
@@ -1279,16 +1279,6 @@ theorem isN1_atPrime_of_exists_monic {A C K : Type u} [CommRing A] [IsDomain A]
             ↥(integralClosure A L))
       | add u v _ _ hu hv => rw [map_add]; exact add_mem hu hv
       | mul u v _ _ hu hv => rw [map_mul]; exact mul_mem hu hv
-    -- On a subalgebra over a subalgebra, instance search for the scalar tower times out (in
-    -- Mathlib alone) and the one for the algebra costs about 4k heartbeats each time it is needed
-    -- below: give the algebra directly, and the scalar tower without a type ascription, so that
-    -- its actions are those of the algebras.
-    let : Algebra ↥(integralClosure A L)
-        ↥(Algebra.adjoin ↥(integralClosure A L) ({algebraMap C L y} : Set L)) :=
-      Subalgebra.algebra _
-    have := IsScalarTower.of_algebraMap_eq (R := ↥(integralClosure A L))
-      (S := ↥(Algebra.adjoin ↥(integralClosure A L) ({algebraMap C L y} : Set L))) (A := L)
-      fun _ => rfl
     let : Algebra C ↥(Algebra.adjoin ↥(integralClosure A L) ({algebraMap C L y} : Set L)) :=
       RingHom.toAlgebra
         { toFun := fun c => ⟨algebraMap C L c, hmemC' c⟩
@@ -1311,11 +1301,9 @@ theorem isN1_atPrime_of_exists_monic {A C K : Type u} [CommRing A] [IsDomain A]
           ({algebraMap C L y} : Set L)) y} :
           Set ↥(Algebra.adjoin ↥(integralClosure A L) ({algebraMap C L y} : Set L))) = ⊤ :=
       adjoin_singleton_top (algebraMap C L y)
-    -- No type ascription: elaborating `IsScalarTower A C _` would search for the actions of
-    -- `A` and `C` on the subalgebra, which is slow; the lemma takes them from the algebras.
-    have := IsScalarTower.of_algebraMap_eq (R := A) (S := C)
-      (A := ↥(Algebra.adjoin ↥(integralClosure A L) ({algebraMap C L y} : Set L)))
-      fun a => Subtype.ext (hACL a)
+    have : IsScalarTower A C
+        ↥(Algebra.adjoin ↥(integralClosure A L) ({algebraMap C L y} : Set L)) :=
+      IsScalarTower.of_algebraMap_eq fun a => Subtype.ext (hACL a)
     have : Module.Finite C
         ↥(Algebra.adjoin ↥(integralClosure A L) ({algebraMap C L y} : Set L)) :=
       module_finite_adjoin_singleton (A := A) y hgen'
@@ -1336,7 +1324,7 @@ theorem isN1_atPrime_of_exists_monic {A C K : Type u} [CommRing A] [IsDomain A]
         (fun r => algebraMap C ↥(Algebra.adjoin ↥(integralClosure A L)
             ({algebraMap C L y} : Set L)) y
           - algebraMap ↥(integralClosure A L) ↥(Algebra.adjoin ↥(integralClosure A L)
-            ({algebraMap C L y} : Set L)) ⟨r.val, hroot r.val r.property⟩), ?_, ?_⟩
+            ({algebraMap C L y} : Set L)) ⟨r.1, hroot r.1 r.2⟩), ?_, ?_⟩
     · intro z hz
       rw [Multiset.mem_map] at hz
       obtain ⟨r, -, rfl⟩ := hz
@@ -1344,7 +1332,7 @@ theorem isN1_atPrime_of_exists_monic {A C K : Type u} [CommRing A] [IsDomain A]
           ({algebraMap C ↥(Algebra.adjoin ↥(integralClosure A L)
               ({algebraMap C L y} : Set L)) y
             - algebraMap ↥(integralClosure A L) ↥(Algebra.adjoin ↥(integralClosure A L)
-              ({algebraMap C L y} : Set L)) ⟨r.val, hroot r.val r.property⟩} :
+              ({algebraMap C L y} : Set L)) ⟨r.1, hroot r.1 r.2⟩} :
             Set ↥(Algebra.adjoin ↥(integralClosure A L) ({algebraMap C L y} : Set L)))
           = Algebra.adjoin ↥(integralClosure A L)
             ({algebraMap C ↥(Algebra.adjoin ↥(integralClosure A L)
@@ -1358,8 +1346,8 @@ theorem isN1_atPrime_of_exists_monic {A C K : Type u} [CommRing A] [IsDomain A]
             (algebraMap C ↥(Algebra.adjoin ↥(integralClosure A L)
                 ({algebraMap C L y} : Set L)) y
               - algebraMap ↥(integralClosure A L) ↥(Algebra.adjoin ↥(integralClosure A L)
-                ({algebraMap C L y} : Set L)) ⟨r.val, hroot r.val r.property⟩))
-            (Subalgebra.algebraMap_mem _ (⟨r.val, hroot r.val r.property⟩ : ↥(integralClosure A L)))
+                ({algebraMap C L y} : Set L)) ⟨r.1, hroot r.1 r.2⟩))
+            (Subalgebra.algebraMap_mem _ (⟨r.1, hroot r.1 r.2⟩ : ↥(integralClosure A L)))
           simpa using h3
       rw [h1]
       exact hgen'
@@ -1369,10 +1357,10 @@ theorem isN1_atPrime_of_exists_monic {A C K : Type u} [CommRing A] [IsDomain A]
               (algebraMap C ↥(Algebra.adjoin ↥(integralClosure A L)
                   ({algebraMap C L y} : Set L)) y
                 - algebraMap ↥(integralClosure A L) ↥(Algebra.adjoin ↥(integralClosure A L)
-                  ({algebraMap C L y} : Set L)) ⟨r.val, hroot r.val r.property⟩)
-            = algebraMap C L y - r.val := by
+                  ({algebraMap C L y} : Set L)) ⟨r.1, hroot r.1 r.2⟩)
+            = algebraMap C L y - r.1 := by
         intro r
-        rw [RingHom.map_sub]
+        rw [map_sub]
         rfl
       calc algebraMap ↥(Algebra.adjoin ↥(integralClosure A L) ({algebraMap C L y} : Set L)) L
             (algebraMap C ↥(Algebra.adjoin ↥(integralClosure A L)
@@ -1387,7 +1375,7 @@ theorem isN1_atPrime_of_exists_monic {A C K : Type u} [CommRing A] [IsDomain A]
               (fun r => algebraMap C ↥(Algebra.adjoin ↥(integralClosure A L)
                   ({algebraMap C L y} : Set L)) y
                 - algebraMap ↥(integralClosure A L) ↥(Algebra.adjoin ↥(integralClosure A L)
-                  ({algebraMap C L y} : Set L)) ⟨r.val, hroot r.val r.property⟩)).prod) := by
+                  ({algebraMap C L y} : Set L)) ⟨r.1, hroot r.1 r.2⟩)).prod) := by
             rw [map_multiset_prod, Multiset.map_map]
             conv_lhs => rw [← Multiset.attach_map_val (f.map (algebraMap A L)).roots]
             rw [Multiset.map_map]
@@ -1405,13 +1393,13 @@ theorem module_finite_integralClosure {A C K : Type u} [CommRing A] [IsDomain A]
     (hA : IsNagataRing A) (hinj : Function.Injective (algebraMap C K))
     (y : C) (hgen : Algebra.adjoin A ({y} : Set C) = ⊤) :
     Module.Finite C (integralClosure C K) := by
-  have : IsNoetherianRing A := hA.isNoetherianRing
+  have : IsNoetherianRing A := hA.1
   have : IsFractionRing C K := isFractionRing_of_injective (A := A) hinj
   have : IsNoetherianRing C := isNoetherianRing_of_adjoin_singleton y hgen
   have : IsLocalization (⊥ : Submonoid C) C := by
     rw [isLocalization_iff]
     refine ⟨fun t => ?_, fun z => ⟨⟨z, 1⟩, by simp⟩, fun {x z} h => ⟨1, by simpa using h⟩⟩
-    rw [show (t : C) = 1 from Submonoid.mem_bot.1 t.property, map_one]
+    rw [show (t : C) = 1 from Submonoid.mem_bot.1 t.2, map_one]
     exact isUnit_one
   have hbot : (⊥ : Submonoid C) ≤ nonZeroDivisors C := by
     intro t ht

@@ -177,7 +177,7 @@ theorem sheafifiedYoneda_map_comp_weakIdealStagePoint {J K : WeakIdeals A} (f : 
           ((BigAffineFppf.inclusion B S hS).map (P.diagram.map f)) ≫
         weakIdealStagePoint B S hS A P K =
       weakIdealStagePoint B S hS A P J := by
-  change ((P.diagram ⋙ BigAffineFppf.inclusion B S hS ⋙
+  show ((P.diagram ⋙ BigAffineFppf.inclusion B S hS ⋙
       Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map f) ≫
     (colimit.ι _ K ≫ P.colimitIso.inv) = colimit.ι _ J ≫ P.colimitIso.inv
   rw [← Category.assoc, colimit.w]
@@ -209,12 +209,12 @@ theorem app_mapToScheme_comp_weakIdealStagePoint (K : WeakIdeals A) {W : BigFppf
         ((Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map b ≫
           weakIdealStagePoint B S hS A P K) =
       ((BigFppfOver.toScheme B S hS).map b ≫ (P.quotientIso K).hom) ≫
-        Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk K.val)) := by
+        Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk K.1)) := by
   have h := (mapToSchemeOfWeakIdealColimitPresentation B S hS A P).app_naturality
     ((BigAffineFppf.inclusion B S hS).obj (P.diagram.obj K)) W b
     (weakIdealStagePoint B S hS A P K)
   rw [h]
-  change (BigFppfOver.toScheme B S hS).map b ≫
+  show (BigFppfOver.toScheme B S hS).map b ≫
     (Sheaf.sectionEquiv (BigFppfOver.topology B S hS)
       (weakIdealStagePoint B S hS A P K ≫ weakIdealToSpecPoints B S hS A P)).down = _
   rw [weakIdealToSpecPoints_comp_stage]
@@ -225,8 +225,8 @@ the stage at `K`: the factorisation through `AlgebraicGeometry.FormalSpace.stage
 ring map attached to the corresponding point of `X`. -/
 def stageQuotientRingMap (K : WeakIdeals A) {W : BigFppfOver B S hS}
     (b : W ⟶ (BigAffineFppf.inclusion B S hS).obj (P.diagram.obj K)) :
-    (A ⧸ K.val) →+* Γ((BigFppfOver.toScheme B S hS).obj W, ⊤) :=
-  ((Scheme.ΓSpecIso (CommRingCat.of (A ⧸ K.val))).inv ≫
+    (A ⧸ K.1) →+* Γ((BigFppfOver.toScheme B S hS).obj W, ⊤) :=
+  ((Scheme.ΓSpecIso (CommRingCat.of (A ⧸ K.1))).inv ≫
     ((BigFppfOver.toScheme B S hS).map b ≫ (P.quotientIso K).hom).appTop).hom
 
 omit [IsTopologicalRing A] [IsLinearTopology A A] in
@@ -237,13 +237,13 @@ theorem pointRingMap_comp_weakIdealStagePoint (K : WeakIdeals A) {W : BigFppfOve
     pointRingMap B S hS A P W
         ((Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map b ≫
           weakIdealStagePoint B S hS A P K) a =
-      stageQuotientRingMap B S hS A X P K b (Ideal.Quotient.mk K.val a) := by
+      stageQuotientRingMap B S hS A X P K b (Ideal.Quotient.mk K.1 a) := by
   have hmap : (Scheme.ΓSpecIso (CommRingCat.of A)).inv ≫
         ((mapToSchemeOfWeakIdealColimitPresentation B S hS A P).app W
           ((Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map b ≫
             weakIdealStagePoint B S hS A P K)).appTop =
-      CommRingCat.ofHom (Ideal.Quotient.mk K.val) ≫
-        ((Scheme.ΓSpecIso (CommRingCat.of (A ⧸ K.val))).inv ≫
+      CommRingCat.ofHom (Ideal.Quotient.mk K.1) ≫
+        ((Scheme.ΓSpecIso (CommRingCat.of (A ⧸ K.1))).inv ≫
           ((BigFppfOver.toScheme B S hS).map b ≫ (P.quotientIso K).hom).appTop) := by
     rw [app_mapToScheme_comp_weakIdealStagePoint, Scheme.Hom.comp_appTop, ← Category.assoc,
       ← Scheme.ΓSpecIso_inv_naturality, Category.assoc]
@@ -260,7 +260,7 @@ theorem stageIdeal_comp_weakIdealStagePoint (K : WeakIdeals A) {W : BigFppfOver 
     stageIdeal B S hS A P W
         ((Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map b ≫
           weakIdealStagePoint B S hS A P K) =
-      Ideal.comap (Ideal.Quotient.mk K.val)
+      Ideal.comap (Ideal.Quotient.mk K.1)
         (RingHom.ker (stageQuotientRingMap B S hS A X P K b)) := by
   refine Ideal.ext fun a ↦ ?_
   rw [stageIdeal, RingHom.mem_ker, Ideal.mem_comap, RingHom.mem_ker,
@@ -272,7 +272,7 @@ theorem stageIdeal_comp_weakIdealStagePoint (K : WeakIdeals A) {W : BigFppfOver 
 definition: the stage at `K` is the spectrum of that quotient, and its points are the points of
 `X`. -/
 def stagePrimeMap (K : WeakIdeals A) :
-    PrimeSpectrum (A ⧸ K.val) → Space.pointsULift.{u + 1} B S hS X.obj :=
+    PrimeSpectrum (A ⧸ K.1) → Space.pointsULift.{u + 1} B S hS X.obj :=
   fun p ↦ stagePointsMap B S hS A X P K ((P.quotientIso K).inv.base p)
 
 /-- **The prime spectrum of `A ⧸ K` is the point space of `X`**, for every weak ideal of
@@ -289,26 +289,26 @@ omit [IsTopologicalRing A] [IsLinearTopology A A] in
 /-- The identification of the prime spectrum of `A ⧸ K` with the points of `X` is compatible
 with the transition maps: for `K ≤ J` the point named by a prime of `A ⧸ J` is the point named
 by its image in `A ⧸ K`. -/
-theorem stagePrimeMap_comap {J K : WeakIdeals A} (f : J ⟶ K) (p : PrimeSpectrum (A ⧸ J.val)) :
+theorem stagePrimeMap_comap {J K : WeakIdeals A} (f : J ⟶ K) (p : PrimeSpectrum (A ⧸ J.1)) :
     stagePrimeMap B S hS A X P J p =
       stagePrimeMap B S hS A X P K
-        (PrimeSpectrum.comap (Ideal.Quotient.factor (show (K.val : Ideal A) ≤ J.val from leOfHom f))
+        (PrimeSpectrum.comap (Ideal.Quotient.factor (show (K.1 : Ideal A) ≤ J.1 from leOfHom f))
           p) := by
   have hiso : (P.quotientIso J).inv ≫ (BigFppfOver.toScheme B S hS).map
         ((BigAffineFppf.inclusion B S hS).map (P.diagram.map f)) =
       Spec.map (CommRingCat.ofHom
-          (Ideal.Quotient.factor (show (K.val : Ideal A) ≤ J.val from leOfHom f))) ≫
+          (Ideal.Quotient.factor (show (K.1 : Ideal A) ≤ J.1 from leOfHom f))) ≫
         (P.quotientIso K).inv := by
     rw [Iso.inv_comp_eq, ← Category.assoc, Iso.eq_comp_inv]
     exact P.quotientIso_natural f
   rw [stagePrimeMap, stagePrimeMap, stagePointsMap_map B S hS A X P f]
   refine congrArg (stagePointsMap B S hS A X P K) ?_
-  change ((P.quotientIso J).inv ≫ (BigFppfOver.toScheme B S hS).map
+  show ((P.quotientIso J).inv ≫ (BigFppfOver.toScheme B S hS).map
       ((BigAffineFppf.inclusion B S hS).map (P.diagram.map f))).base p =
     (Spec.map (CommRingCat.ofHom
-        (Ideal.Quotient.factor (show (K.val : Ideal A) ≤ J.val from leOfHom f))) ≫
+        (Ideal.Quotient.factor (show (K.1 : Ideal A) ≤ J.1 from leOfHom f))) ≫
       (P.quotientIso K).inv).base p
-  exact congrArg (fun k : Spec (CommRingCat.of (A ⧸ J.val)) ⟶
+  exact congrArg (fun k : Spec (CommRingCat.of (A ⧸ J.1)) ⟶
     (BigFppfOver.toScheme B S hS).obj ((BigAffineFppf.inclusion B S hS).obj
       (P.diagram.obj K)) ↦ k.base p) hiso
 
@@ -320,7 +320,7 @@ def CutsOutAtStage (K : WeakIdeals A) (T : Set (Space.pointsULift.{u + 1} B S hS
     (𝔞 : Ideal A) : Prop :=
   stagePrimeMap B S hS A X P K ⁻¹' T =
     PrimeSpectrum.zeroLocus
-      ((Ideal.map (Ideal.Quotient.mk K.val) 𝔞 : Ideal (A ⧸ K.val)) : Set (A ⧸ K.val))
+      ((Ideal.map (Ideal.Quotient.mk K.1) 𝔞 : Ideal (A ⧸ K.1)) : Set (A ⧸ K.1))
 
 include B S hS X P in
 /-- The transition map of prime spectra attached to `L ≤ K` is a bijection: both spectra are the
@@ -328,7 +328,7 @@ point space of `X`, compatibly. -/
 theorem bijective_comap_factor (hA : TopologicalRing.IsWeaklyAdmissible A)
     {K L : WeakIdeals A} (f : K ⟶ L) :
     Function.Bijective (PrimeSpectrum.comap
-      (Ideal.Quotient.factor (show (L.val : Ideal A) ≤ K.val from leOfHom f))) := by
+      (Ideal.Quotient.factor (show (L.1 : Ideal A) ≤ K.1 from leOfHom f))) := by
   have hK := (isHomeomorph_stagePrimeMap B S hS A X P hA K).bijective
   have hL := (isHomeomorph_stagePrimeMap B S hS A X P hA L).bijective
   refine ⟨fun x y hxy ↦ hK.injective ?_, fun q ↦ ?_⟩
@@ -343,23 +343,23 @@ theorem cutsOutAtStage_iff_of_hom (hA : TopologicalRing.IsWeaklyAdmissible A)
     {K L : WeakIdeals A} (f : K ⟶ L)
     (T : Set (Space.pointsULift.{u + 1} B S hS X.obj)) (𝔞 : Ideal A) :
     CutsOutAtStage B S hS A X P K T 𝔞 ↔ CutsOutAtStage B S hS A X P L T 𝔞 := by
-  have hle : (L.val : Ideal A) ≤ K.val := leOfHom f
+  have hle : (L.1 : Ideal A) ≤ K.1 := leOfHom f
   have hpre : stagePrimeMap B S hS A X P K ⁻¹' T =
       PrimeSpectrum.comap (Ideal.Quotient.factor hle) ⁻¹'
         (stagePrimeMap B S hS A X P L ⁻¹' T) :=
     Set.ext fun p ↦ by
-      change stagePrimeMap B S hS A X P K p ∈ T ↔
+      show stagePrimeMap B S hS A X P K p ∈ T ↔
         stagePrimeMap B S hS A X P L (PrimeSpectrum.comap (Ideal.Quotient.factor hle) p) ∈ T
       rw [stagePrimeMap_comap B S hS A X P f]
-  have hmap : (Ideal.map (Ideal.Quotient.mk K.val) 𝔞 : Ideal (A ⧸ K.val)) =
+  have hmap : (Ideal.map (Ideal.Quotient.mk K.1) 𝔞 : Ideal (A ⧸ K.1)) =
       Ideal.span (Ideal.Quotient.factor hle ''
-        ((Ideal.map (Ideal.Quotient.mk L.val) 𝔞 : Ideal (A ⧸ L.val)) : Set (A ⧸ L.val))) := by
-    change _ = Ideal.map (Ideal.Quotient.factor hle) (Ideal.map (Ideal.Quotient.mk L.val) 𝔞)
+        ((Ideal.map (Ideal.Quotient.mk L.1) 𝔞 : Ideal (A ⧸ L.1)) : Set (A ⧸ L.1))) := by
+    show _ = Ideal.map (Ideal.Quotient.factor hle) (Ideal.map (Ideal.Quotient.mk L.1) 𝔞)
     rw [Ideal.map_map, Ideal.Quotient.factor_comp_mk]
   have hzl : PrimeSpectrum.zeroLocus
-        ((Ideal.map (Ideal.Quotient.mk K.val) 𝔞 : Ideal (A ⧸ K.val)) : Set (A ⧸ K.val)) =
+        ((Ideal.map (Ideal.Quotient.mk K.1) 𝔞 : Ideal (A ⧸ K.1)) : Set (A ⧸ K.1)) =
       PrimeSpectrum.comap (Ideal.Quotient.factor hle) ⁻¹' PrimeSpectrum.zeroLocus
-        ((Ideal.map (Ideal.Quotient.mk L.val) 𝔞 : Ideal (A ⧸ L.val)) : Set (A ⧸ L.val)) := by
+        ((Ideal.map (Ideal.Quotient.mk L.1) 𝔞 : Ideal (A ⧸ L.1)) : Set (A ⧸ L.1)) := by
     rw [PrimeSpectrum.preimage_comap_zeroLocus, hmap, PrimeSpectrum.zeroLocus_span]
   rw [CutsOutAtStage, CutsOutAtStage, hpre, hzl]
   exact ((bijective_comap_factor B S hS A X P hA f).surjective.preimage_injective).eq_iff
@@ -418,7 +418,7 @@ theorem exists_fg_cutsOutAtStage (hA : TopologicalRing.IsWeaklyAdmissible A) {I 
       exact hIfg
   · refine cutsOutAtStage_of_cutsOutAtStage B S hS A X P hA T _
       (K₀ := (⟨I, hw⟩ : WeakIdeals A)) ?_
-    change stagePrimeMap B S hS A X P (⟨I, hw⟩ : WeakIdeals A) ⁻¹' T =
+    show stagePrimeMap B S hS A X P (⟨I, hw⟩ : WeakIdeals A) ⁻¹' T =
       PrimeSpectrum.zeroLocus
         ((Ideal.map (Ideal.Quotient.mk I) (Ideal.comap (Ideal.Quotient.mk I) I') :
           Ideal (A ⧸ I)) : Set (A ⧸ I))
@@ -460,14 +460,14 @@ theorem le_radical_stageIdeal_of_range_subset (hA : TopologicalRing.IsWeaklyAdmi
       (stageQuotientRingMap B S hS A X P K ((BigAffineFppf.inclusion B S hS).map b)) := by
     intro y
     obtain ⟨a, ha⟩ := hsurjA y
-    exact ⟨Ideal.Quotient.mk K.val a,
+    exact ⟨Ideal.Quotient.mk K.1 a,
       (pointRingMap_comp_weakIdealStagePoint B S hS A X P K
         ((BigAffineFppf.inclusion B S hS).map b) a).symm.trans ha⟩
   -- the image of `V` in `Spec (A ⧸ K)` lies in the zero locus of the image of `𝔞`
   have hsub : Set.range (((BigFppfOver.toScheme B S hS).map
         ((BigAffineFppf.inclusion B S hS).map b) ≫ (P.quotientIso K).hom)).base ⊆
       PrimeSpectrum.zeroLocus
-        ((Ideal.map (Ideal.Quotient.mk K.val) 𝔞 : Ideal (A ⧸ K.val)) : Set (A ⧸ K.val)) := by
+        ((Ideal.map (Ideal.Quotient.mk K.1) 𝔞 : Ideal (A ⧸ K.1)) : Set (A ⧸ K.1)) := by
     rintro _ ⟨x, rfl⟩
     have hpt : (P.quotientIso K).inv.base
           (((BigFppfOver.toScheme B S hS).map ((BigAffineFppf.inclusion B S hS).map b) ≫
@@ -481,13 +481,13 @@ theorem le_radical_stageIdeal_of_range_subset (hA : TopologicalRing.IsWeaklyAdmi
     have hr := range_pointsMapULift_comp_weakIdealStagePoint B S hS A X P K
       ((BigAffineFppf.inclusion B S hS).map b)
     rw [← hcuts K]
-    change stagePointsMap B S hS A X P K ((P.quotientIso K).inv.base
+    show stagePointsMap B S hS A X P K ((P.quotientIso K).inv.base
       (((BigFppfOver.toScheme B S hS).map ((BigAffineFppf.inclusion B S hS).map b) ≫
         (P.quotientIso K).hom).base x)) ∈ T
     rw [hpt]
     exact hrange (hr.ge ⟨_, ⟨x, rfl⟩, rfl⟩)
   -- read that inclusion as an inclusion of ideals
-  have hideal : (Ideal.map (Ideal.Quotient.mk K.val) 𝔞 : Ideal (A ⧸ K.val)) ≤
+  have hideal : (Ideal.map (Ideal.Quotient.mk K.1) 𝔞 : Ideal (A ⧸ K.1)) ≤
       (RingHom.ker (stageQuotientRingMap B S hS A X P K
         ((BigAffineFppf.inclusion B S hS).map b))).radical := by
     refine (PrimeSpectrum.zeroLocus_subset_zeroLocus_iff _ _).mp ?_

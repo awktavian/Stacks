@@ -86,9 +86,9 @@ public theorem augmentation_natural {F G : X.Modules} (φ : F ⟶ G) :
           (HomologicalComplex.single X.Modules (ComplexShape.up ℤ) 0).map φ := by
     let e := ComplexShape.embeddingUpNat
     have hzero : e.f 0 = 0 := by
-      change ComplexShape.embeddingUpNat.f 0 = 0
+      show ComplexShape.embeddingUpNat.f 0 = 0
       rfl
-    change HomologicalComplex.extendMap ((CochainComplex.single₀ X.Modules).map φ) e ≫
+    show HomologicalComplex.extendMap ((CochainComplex.single₀ X.Modules).map φ) e ≫
           (HomologicalComplex.extendSingleIso e G 0 0 hzero).hom =
         (HomologicalComplex.extendSingleIso e F 0 0 hzero).hom ≫
           (HomologicalComplex.single X.Modules (ComplexShape.up ℤ) 0).map φ
@@ -103,7 +103,9 @@ public theorem augmentation_natural {F G : X.Modules} (φ : F ⟶ G) :
       rw [HomologicalComplex.extendSingleIso_hom_f e G 0 0 hzero]
       rw [HomologicalComplex.comp_f]
       rw [HomologicalComplex.extendSingleIso_hom_f e F 0 0 hzero]
-      simp only [Category.assoc, Iso.inv_hom_id_assoc, HomologicalComplex.single_map_f_self]
+      simp only [Category.assoc, Iso.inv_hom_id_assoc]
+      simp [CochainComplex.single₀, HomologicalComplex.singleObjXSelf,
+        HomologicalComplex.singleObjXIsoOfEq, HomologicalComplex.single_map_f_self]
     · exact (HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) 0 G n hn).eq_of_tgt _ _
   unfold augmentation
   change _ ≫ _ = _ ≫ DerivedCategory.Q.map

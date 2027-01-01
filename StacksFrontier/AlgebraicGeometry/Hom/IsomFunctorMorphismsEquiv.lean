@@ -65,7 +65,7 @@ from T into Isom(F, G), for any algebraic space T over S, with no hypothesis"]
 theorem bijective_isomMorOfSpaceIsom (T : AlgebraicSpaces B S hS) :
     Function.Bijective (fun p : (Σ h : T ⟶ s.base,
         {u : s.spaceHomAt (Over.mk h) // s.IsIsomOverAt u}) =>
-      s.isomMorOfSpaceIsom (modulePushforwardCoherence B S hS) p.1 p.2.val p.2.property) := by
+      s.isomMorOfSpaceIsom (modulePushforwardCoherence B S hS) p.1 p.2.1 p.2.2) := by
   constructor
   · rintro ⟨h, p⟩ ⟨h', p'⟩ e
     obtain rfl : h = h' := by

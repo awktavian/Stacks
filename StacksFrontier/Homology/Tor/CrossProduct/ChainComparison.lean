@@ -20,6 +20,10 @@ noncomputable section
 
 open HomologicalComplex
 
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
+set_option backward.defeqAttrib.useBackward true
+
 private theorem chain_exists_lift_of_quasiIso
     {C : Type*} [Category* C] [Abelian C]
     {P K L : ChainComplex C ℕ} [∀ n, Projective (P.X n)]
@@ -75,12 +79,12 @@ namespace TorCrossProduct
 
 private lemma projective_chainTensor
     {S : Type uA} [CommRing S]
-    (K L : ChainComplex (ModuleCat.{max uA w} S) ℕ)
+    (K L : ChainComplex (ModuleCat.{max uR uA v} S) ℕ)
     [∀ n, Projective (K.X n)] [∀ n, Projective (L.X n)] (n : ℕ) :
-    Projective ((chainTensor.{uA, w} K L).X n) := by
+    Projective ((chainTensor.{uR, uA, v} K L).X n) := by
   have (p q : ℕ) : Projective
-      (((ModuleCat.moduleTensorLarge.{uA, w} S).obj (K.X p)).obj (L.X q)) := by
-    change Projective (ModuleCat.of S (K.X p ⊗[S] L.X q))
+      (((ModuleCat.moduleTensorLarge.{uA, max uR v} S).obj (K.X p)).obj (L.X q)) := by
+    show Projective (ModuleCat.of S (K.X p ⊗[S] L.X q))
     infer_instance
   refine ⟨fun f e _ ↦ ⟨mapBifunctorDesc (fun p q h ↦
     Projective.factorThru (ιMapBifunctor K L _ _ p q n h ≫ f) e), ?_⟩⟩
@@ -110,9 +114,9 @@ private lemma zeroBaseChange_unit
 
 private def chainTensorZeroIso
     {S : Type uA} [CommRing S]
-    (K L : ChainComplex (ModuleCat.{max uA w} S) ℕ) :
-    (chainTensor.{uA, w} K L).X 0 ≅
-      ((ModuleCat.moduleTensorLarge.{uA, w} S).obj (K.X 0)).obj (L.X 0) where
+    (K L : ChainComplex (ModuleCat.{max uR uA v} S) ℕ) :
+    (chainTensor.{uR, uA, v} K L).X 0 ≅
+      ((ModuleCat.moduleTensorLarge.{uA, max uR v} S).obj (K.X 0)).obj (L.X 0) where
   hom := mapBifunctorDesc fun p q h ↦ by
     have hp : p = 0 := by change p + q = 0 at h; omega
     have hq : q = 0 := by change p + q = 0 at h; omega
@@ -130,15 +134,15 @@ private def chainTensorZeroIso
 
 private lemma chainTensorZeroIso_inv
     {S : Type uA} [CommRing S]
-    (K L : ChainComplex (ModuleCat.{max uA w} S) ℕ) :
-    (chainTensorZeroIso.{uA, w} K L).inv = ιMapBifunctor K L
-      (ModuleCat.moduleTensorLarge.{uA, w} S) (ComplexShape.down ℕ) 0 0 0 rfl := rfl
+    (K L : ChainComplex (ModuleCat.{max uR uA v} S) ℕ) :
+    (chainTensorZeroIso.{uR, uA, v} K L).inv = ιMapBifunctor K L
+      (ModuleCat.moduleTensorLarge.{uA, max uR v} S) (ComplexShape.down ℕ) 0 0 0 rfl := rfl
 
 private lemma moduleTensorMap_eq_tensorHom
     {S : Type uA} [CommRing S]
-    {M M' N N' : ModuleCat.{max uA w} S} (f : M ⟶ M') (g : N ⟶ N') :
-    let := ModuleCat.liftedModuleMonoidal.{uA, w} (R := S)
-    moduleTensorMap.{uA, w} f g = f ⊗ₘ g := by
+    {M M' N N' : ModuleCat.{max uR uA v} S} (f : M ⟶ M') (g : N ⟶ N') :
+    let := ModuleCat.liftedModuleMonoidal.{uA, max uR v} (R := S)
+    moduleTensorMap.{uR, uA, v} f g = f ⊗ₘ g := by
   apply ModuleCat.hom_ext
   apply TensorProduct.ext
   ext x y
@@ -146,13 +150,13 @@ private lemma moduleTensorMap_eq_tensorHom
 
 private lemma chainTensor_augmentation_zero
     {R : Type uR} [CommRing R]
-    {M N : ModuleCat.{max uR w} R}
+    {M N : ModuleCat.{max uR uA v} R}
     (P : ProjectiveResolution M) (Q : ProjectiveResolution N) :
-    (chainTensor.{uR, w} P.complex Q.complex).d 1 0 ≫
-      (chainTensorZeroIso.{uR, w} P.complex Q.complex).hom ≫
-      moduleTensorMap.{uR, w} (P.π.f 0) (Q.π.f 0) = 0 := by
-  let := ModuleCat.liftedModuleMonoidal.{uR, w} (R := R)
-  let := ModuleCat.liftedModuleMonoidalPreadditive.{uR, w} (R := R)
+    (chainTensor.{uA, uR, v} P.complex Q.complex).d 1 0 ≫
+      (chainTensorZeroIso.{uA, uR, v} P.complex Q.complex).hom ≫
+      moduleTensorMap.{uA, uR, v} (P.π.f 0) (Q.π.f 0) = 0 := by
+  let := ModuleCat.liftedModuleMonoidal.{uR, max uA v} (R := R)
+  let := ModuleCat.liftedModuleMonoidalPreadditive.{uR, max uA v} (R := R)
   apply mapBifunctor.hom_ext
   intro p q h
   change p + q = 1 at h
@@ -167,9 +171,9 @@ private lemma chainTensor_augmentation_zero
     rw [show ComplexShape.ε₂ (ComplexShape.down ℕ) (ComplexShape.down ℕ)
       (ComplexShape.down ℕ) (0, 1) = 1 from rfl]
     simp only [one_smul, zero_comp, comp_zero, zero_add, Category.assoc,
-      ← (chainTensorZeroIso_inv.{uR, w} P.complex Q.complex), Iso.inv_hom_id_assoc,
+      ← (chainTensorZeroIso_inv.{uA, uR, v} P.complex Q.complex), Iso.inv_hom_id_assoc,
       moduleTensorMap_eq_tensorHom]
-    change (P.complex.X 0 ◁ Q.complex.d 1 0) ≫ (P.π.f 0 ⊗ₘ Q.π.f 0) = 0
+    show (P.complex.X 0 ◁ Q.complex.d 1 0) ≫ (P.π.f 0 ⊗ₘ Q.π.f 0) = 0
     simp [MonoidalCategory.tensorHom_def', ← MonoidalCategory.whiskerLeft_comp_assoc]
   · rw [mapBifunctor.d₁_eq P.complex Q.complex _ (ComplexShape.down ℕ)
         (show (ComplexShape.down ℕ).Rel 1 0 by simp) 0 0 rfl,
@@ -178,64 +182,63 @@ private lemma chainTensor_augmentation_zero
     rw [show ComplexShape.ε₁ (ComplexShape.down ℕ) (ComplexShape.down ℕ)
       (ComplexShape.down ℕ) (1, 0) = 1 from rfl]
     simp only [one_smul, zero_comp, comp_zero, add_zero, Category.assoc,
-      ← (chainTensorZeroIso_inv.{uR, w} P.complex Q.complex), Iso.inv_hom_id_assoc,
+      ← (chainTensorZeroIso_inv.{uA, uR, v} P.complex Q.complex), Iso.inv_hom_id_assoc,
       moduleTensorMap_eq_tensorHom]
-    change (P.complex.d 1 0 ▷ Q.complex.X 0) ≫ (P.π.f 0 ⊗ₘ Q.π.f 0) = 0
+    show (P.complex.d 1 0 ▷ Q.complex.X 0) ≫ (P.π.f 0 ⊗ₘ Q.π.f 0) = 0
     simp [MonoidalCategory.tensorHom_def, ← MonoidalCategory.comp_whiskerRight_assoc]
 
 private def chainTensorAugmentation
     {R : Type uR} [CommRing R]
-    {M N : ModuleCat.{max uR w} R}
+    {M N : ModuleCat.{max uR uA v} R}
     (P : ProjectiveResolution M) (Q : ProjectiveResolution N) :
-    chainTensor.{uR, w} P.complex Q.complex ⟶
-      (ChainComplex.single₀ _).obj (((ModuleCat.moduleTensorLarge.{uR, w} R).obj M).obj N) :=
+    chainTensor.{uA, uR, v} P.complex Q.complex ⟶
+      (ChainComplex.single₀ _).obj (((ModuleCat.moduleTensorLarge.{uR, max uA v} R).obj M).obj N) :=
   (ChainComplex.toSingle₀Equiv _ _).symm
-    ⟨(chainTensorZeroIso.{uR, w} P.complex Q.complex).hom ≫
-      moduleTensorMap.{uR, w} (P.π.f 0) (Q.π.f 0),
-      chainTensor_augmentation_zero.{uR, w} P Q⟩
+    ⟨(chainTensorZeroIso.{uA, uR, v} P.complex Q.complex).hom ≫
+      moduleTensorMap.{uA, uR, v} (P.π.f 0) (Q.π.f 0),
+      chainTensor_augmentation_zero.{uR, uA, v} P Q⟩
 
 public section
 
 lemma exists_normalized_comparison
     {R : Type uR} [CommRing R]
-    {M N : ModuleCat.{max uR w} R}
+    {M N : ModuleCat.{max uR uA v} R}
     (P : ProjectiveResolution M) (Q : ProjectiveResolution N)
     (T : ProjectiveResolution
-      (((ModuleCat.moduleTensorLarge.{uR, w} R).obj M).obj N)) :
-    ∃ μ : chainTensor.{uR, w} P.complex Q.complex ⟶ T.complex,
-      ιMapBifunctor P.complex Q.complex (ModuleCat.moduleTensorLarge.{uR, w} R)
+      (((ModuleCat.moduleTensorLarge.{uR, max uA v} R).obj M).obj N)) :
+    ∃ μ : chainTensor.{uA, uR, v} P.complex Q.complex ⟶ T.complex,
+      ιMapBifunctor P.complex Q.complex (ModuleCat.moduleTensorLarge.{uR, max uA v} R)
         (ComplexShape.down ℕ) 0 0 0 rfl ≫ μ.f 0 ≫ T.π.f 0 =
-          moduleTensorMap.{uR, w} (P.π.f 0) (Q.π.f 0) ∧
-      ∀ ν : chainTensor.{uR, w} P.complex Q.complex ⟶ T.complex,
-        (ιMapBifunctor P.complex Q.complex (ModuleCat.moduleTensorLarge.{uR, w} R)
+          moduleTensorMap.{uA, uR, v} (P.π.f 0) (Q.π.f 0) ∧
+      ∀ ν : chainTensor.{uA, uR, v} P.complex Q.complex ⟶ T.complex,
+        (ιMapBifunctor P.complex Q.complex (ModuleCat.moduleTensorLarge.{uR, max uA v} R)
           (ComplexShape.down ℕ) 0 0 0 rfl ≫ ν.f 0 ≫ T.π.f 0 =
-            moduleTensorMap.{uR, w} (P.π.f 0) (Q.π.f 0)) → Nonempty (Homotopy μ ν) := by
-  have (n : ℕ) : Projective ((chainTensor.{uR, w} P.complex Q.complex).X n) :=
-    projective_chainTensor.{uR, w} P.complex Q.complex n
-  let γ := chainTensorAugmentation.{uR, w} P Q
+            moduleTensorMap.{uA, uR, v} (P.π.f 0) (Q.π.f 0)) → Nonempty (Homotopy μ ν) := by
+  have (n : ℕ) : Projective ((chainTensor.{uA, uR, v} P.complex Q.complex).X n) :=
+    projective_chainTensor.{uA, uR, v} P.complex Q.complex n
+  let γ := chainTensorAugmentation.{uR, uA, v} P Q
   obtain ⟨μ, hμ⟩ := chain_exists_lift_resolution _ T γ
-  have hγ : γ.f 0 = (chainTensorZeroIso.{uR, w} P.complex Q.complex).hom ≫
-      moduleTensorMap.{uR, w} (P.π.f 0) (Q.π.f 0) :=
+  have hγ : γ.f 0 = (chainTensorZeroIso.{uA, uR, v} P.complex Q.complex).hom ≫
+      moduleTensorMap.{uA, uR, v} (P.π.f 0) (Q.π.f 0) :=
     ChainComplex.toSingle₀Equiv_symm_apply_f_zero _ _
   have hμ₀ := congr_hom hμ 0
   change μ.f 0 ≫ T.π.f 0 = γ.f 0 at hμ₀
   refine ⟨μ, ?_, fun ν hν ↦ ?_⟩
-  · rw [hμ₀, hγ, ← (chainTensorZeroIso_inv.{uR, w} P.complex Q.complex),
-      Iso.inv_hom_id_assoc]
+  · rw [hμ₀, hγ, ← (chainTensorZeroIso_inv.{uA, uR, v} P.complex Q.complex), Iso.inv_hom_id_assoc]
   · have hν' : ν ≫ T.π = γ := by
       apply to_single_hom_ext
-      change ν.f 0 ≫ T.π.f 0 = γ.f 0
-      rw [hγ, ← cancel_epi (chainTensorZeroIso.{uR, w} P.complex Q.complex).inv,
-        Iso.inv_hom_id_assoc, (chainTensorZeroIso_inv.{uR, w} P.complex Q.complex)]
+      show ν.f 0 ≫ T.π.f 0 = γ.f 0
+      rw [hγ, ← cancel_epi (chainTensorZeroIso.{uA, uR, v} P.complex Q.complex).inv,
+        Iso.inv_hom_id_assoc, (chainTensorZeroIso_inv.{uA, uR, v} P.complex Q.complex)]
       exact hν
     exact chain_nonempty_homotopy_of_comp_quasiIso T.π (Homotopy.ofEq (hμ.trans hν'.symm))
 
 lemma moduleTensorMap_comp
     {S : Type uA} [CommRing S]
-    {M M' M'' N N' N'' : ModuleCat.{max uA w} S}
+    {M M' M'' N N' N'' : ModuleCat.{max uR uA v} S}
     (f : M ⟶ M') (f' : M' ⟶ M'') (g : N ⟶ N') (g' : N' ⟶ N'') :
-    moduleTensorMap.{uA, w} f g ≫ moduleTensorMap.{uA, w} f' g' =
-      moduleTensorMap.{uA, w} (f ≫ f') (g ≫ g') := by
+    moduleTensorMap.{uR, uA, v} f g ≫ moduleTensorMap.{uR, uA, v} f' g' =
+      moduleTensorMap.{uR, uA, v} (f ≫ f') (g ≫ g') := by
   apply ModuleCat.hom_ext
   apply TensorProduct.ext
   ext x y
@@ -243,28 +246,28 @@ lemma moduleTensorMap_comp
 
 lemma comparison_homotopy
     {R : Type uR} [CommRing R]
-    {M M' N N' : ModuleCat.{max uR w} R} (g : M ⟶ M') (h : N ⟶ N')
+    {M M' N N' : ModuleCat.{max uR uA v} R} (g : M ⟶ M') (h : N ⟶ N')
     {P : ProjectiveResolution M} {P' : ProjectiveResolution M'}
     {Q : ProjectiveResolution N} {Q' : ProjectiveResolution N'}
-    {T : ProjectiveResolution (((ModuleCat.moduleTensorLarge.{uR, w} R).obj M).obj N)}
-    {T' : ProjectiveResolution (((ModuleCat.moduleTensorLarge.{uR, w} R).obj M').obj N')}
+    {T : ProjectiveResolution (((ModuleCat.moduleTensorLarge.{uR, max uA v} R).obj M).obj N)}
+    {T' : ProjectiveResolution (((ModuleCat.moduleTensorLarge.{uR, max uA v} R).obj M').obj N')}
     (φ : P.complex ⟶ P'.complex) (hφ : φ.f 0 ≫ P'.π.f 0 = P.π.f 0 ≫ g)
     (ψ : Q.complex ⟶ Q'.complex) (hψ : ψ.f 0 ≫ Q'.π.f 0 = Q.π.f 0 ≫ h)
     (χ : T.complex ⟶ T'.complex)
-    (hχ : χ.f 0 ≫ T'.π.f 0 = T.π.f 0 ≫ moduleTensorMap.{uR, w} g h)
-    (μ : chainTensor.{uR, w} P.complex Q.complex ⟶ T.complex)
-    (hμ : ιMapBifunctor P.complex Q.complex (ModuleCat.moduleTensorLarge.{uR, w} R)
+    (hχ : χ.f 0 ≫ T'.π.f 0 = T.π.f 0 ≫ moduleTensorMap.{uA, uR, v} g h)
+    (μ : chainTensor.{uA, uR, v} P.complex Q.complex ⟶ T.complex)
+    (hμ : ιMapBifunctor P.complex Q.complex (ModuleCat.moduleTensorLarge.{uR, max uA v} R)
         (ComplexShape.down ℕ) 0 0 0 rfl ≫ μ.f 0 ≫ T.π.f 0 =
-      moduleTensorMap.{uR, w} (P.π.f 0) (Q.π.f 0))
-    (μ' : chainTensor.{uR, w} P'.complex Q'.complex ⟶ T'.complex)
-    (hμ' : ιMapBifunctor P'.complex Q'.complex (ModuleCat.moduleTensorLarge.{uR, w} R)
+      moduleTensorMap.{uA, uR, v} (P.π.f 0) (Q.π.f 0))
+    (μ' : chainTensor.{uA, uR, v} P'.complex Q'.complex ⟶ T'.complex)
+    (hμ' : ιMapBifunctor P'.complex Q'.complex (ModuleCat.moduleTensorLarge.{uR, max uA v} R)
         (ComplexShape.down ℕ) 0 0 0 rfl ≫ μ'.f 0 ≫ T'.π.f 0 =
-      moduleTensorMap.{uR, w} (P'.π.f 0) (Q'.π.f 0)) :
+      moduleTensorMap.{uA, uR, v} (P'.π.f 0) (Q'.π.f 0)) :
     Nonempty (Homotopy (μ ≫ χ)
-      (mapBifunctorMap φ ψ (ModuleCat.moduleTensorLarge.{uR, w} R)
+      (mapBifunctorMap φ ψ (ModuleCat.moduleTensorLarge.{uR, max uA v} R)
         (ComplexShape.down ℕ) ≫ μ')) := by
-  have (n : ℕ) : Projective ((chainTensor.{uR, w} P.complex Q.complex).X n) :=
-    projective_chainTensor.{uR, w} P.complex Q.complex n
+  have (n : ℕ) : Projective ((chainTensor.{uA, uR, v} P.complex Q.complex).X n) :=
+    projective_chainTensor.{uA, uR, v} P.complex Q.complex n
   refine chain_nonempty_homotopy_of_comp_quasiIso T'.π (Homotopy.ofEq ?_)
   apply to_single_hom_ext
   simp only [HomologicalComplex.comp_f, Category.assoc]
@@ -272,7 +275,7 @@ lemma comparison_homotopy
   intro p q hpq
   obtain ⟨rfl, rfl⟩ := Nat.add_eq_zero_iff.mp hpq
   rw [hχ, reassoc_of% hμ, ι_mapBifunctorMap_assoc]
-  change moduleTensorMap.{uR, w} _ _ ≫ _ = moduleTensorMap.{uR, w} (φ.f 0) (ψ.f 0) ≫
+  show moduleTensorMap.{uA, uR, v} _ _ ≫ _ = moduleTensorMap.{uA, uR, v} (φ.f 0) (ψ.f 0) ≫
     ιMapBifunctor P'.complex Q'.complex _ _ 0 0 0 rfl ≫ μ'.f 0 ≫ T'.π.f 0
   rw [hμ', moduleTensorMap_comp, moduleTensorMap_comp, hφ, hψ]
 
@@ -444,7 +447,7 @@ private lemma chainTensorHomology_naturality {K' L' : ChainComplex (ModuleCat.{m
   apply Cofork.IsColimit.hom_ext (CokernelCofork.isColimitTensor
     (K.homologyIsCokernel (n + 1) n (by simp))
     (L.homologyIsCokernel (m + 1) m (by simp)))
-  change (K.homologyπ n ⊗ₘ L.homologyπ m) ≫ _ = (K.homologyπ n ⊗ₘ L.homologyπ m) ≫ _
+  show (K.homologyπ n ⊗ₘ L.homologyπ m) ≫ _ = (K.homologyπ n ⊗ₘ L.homologyπ m) ≫ _
   rw [tensorHom_comp_tensorHom_assoc, homologyπ_naturality, homologyπ_naturality,
     ← tensorHom_comp_tensorHom_assoc, homologyπ_chainTensorHomology,
     ← Category.assoc, chainTensorCycles_naturality, Category.assoc, ← homologyπ_naturality,
@@ -456,25 +459,25 @@ public section
 
 /-- The homology cross product of two chain complexes, induced by tensoring cycles. -/
 noncomputable def chainHomologyProductOfCycles
-    (K L : ChainComplex (ModuleCat.{max uA w} A) ℕ) (n m : ℕ) :
-    TorCrossProduct.ChainHomologyProduct.{uA, w} A K L n m where
-  map := chainTensorHomology.{uA, w} K L n m
-  maps_cycles := ⟨chainTensorCycles.{uA, w} K L n m, by
-    rw [moduleTensorMap_eq_tensorHom.{uA, w}]
-    exact chainTensorCycles_i.{uA, w} K L n m, by
-    rw [moduleTensorMap_eq_tensorHom.{uA, w}]
-    exact homologyπ_chainTensorHomology.{uA, w} K L n m⟩
+    (K L : ChainComplex (ModuleCat.{max uR uA v} A) ℕ) (n m : ℕ) :
+    TorCrossProduct.ChainHomologyProduct.{uR, uA, v} A K L n m where
+  map := chainTensorHomology.{uA, max uR v} K L n m
+  maps_cycles := ⟨chainTensorCycles.{uA, max uR v} K L n m, by
+    rw [moduleTensorMap_eq_tensorHom.{uR, uA, v}]
+    exact chainTensorCycles_i.{uA, max uR v} K L n m, by
+    rw [moduleTensorMap_eq_tensorHom.{uR, uA, v}]
+    exact homologyπ_chainTensorHomology.{uA, max uR v} K L n m⟩
 
 lemma chainHomologyProductOfCycles_naturality
-    {K K' L L' : ChainComplex (ModuleCat.{max uA w} A) ℕ}
+    {K K' L L' : ChainComplex (ModuleCat.{max uR uA v} A) ℕ}
     (φ : K ⟶ K') (ψ : L ⟶ L') (n m : ℕ) :
-    moduleTensorMap.{uA, w} (homologyMap φ n) (homologyMap ψ m) ≫
-        (chainHomologyProductOfCycles.{uA, w} K' L' n m).map =
-      (chainHomologyProductOfCycles.{uA, w} K L n m).map ≫
-        homologyMap (mapBifunctorMap φ ψ (ModuleCat.moduleTensorLarge.{uA, w} A)
+    moduleTensorMap.{uR, uA, v} (homologyMap φ n) (homologyMap ψ m) ≫
+        (chainHomologyProductOfCycles.{uR, uA, v} K' L' n m).map =
+      (chainHomologyProductOfCycles.{uR, uA, v} K L n m).map ≫
+        homologyMap (mapBifunctorMap φ ψ (ModuleCat.moduleTensorLarge.{uA, max uR v} A)
           (ComplexShape.down ℕ)) (n + m) := by
-  rw [moduleTensorMap_eq_tensorHom.{uA, w}]
-  exact chainTensorHomology_naturality.{uA, w} φ ψ n m
+  rw [moduleTensorMap_eq_tensorHom.{uR, uA, v}]
+  exact chainTensorHomology_naturality.{uA, max uR v} φ ψ n m
 
 end
 

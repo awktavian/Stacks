@@ -69,11 +69,11 @@ variable {B A : Type u} [CommRing B] [TopologicalSpace B] [IsTopologicalRing B]
 /-- The kernels of the projections of the relative completion increase with the weak ideal of
 definition of the base. -/
 theorem kerProjectionIdeal_mono {J K : TopologicalRing.WeakIdealOfDefinitionIndex B}
-    (h : J.val ≤ K.val) : (kerProjectionIdeal f J).val ≤ (kerProjectionIdeal f K).val := by
+    (h : J.1 ≤ K.1) : (kerProjectionIdeal f J).1 ≤ (kerProjectionIdeal f K).1 := by
   intro x hx
-  change x.val J = 0 at hx
-  change x.val K = 0
-  rw [← x.property J K h, hx]
+  change x.1 J = 0 at hx
+  show x.1 K = 0
+  rw [← x.2 J K h, hx]
   simp
 
 /-- The diagram `J ↦ ker (A^∧ → A ⧸ JA)` of weak ideals of definition of the relative
@@ -90,7 +90,7 @@ def kerProjectionDiagram :
 projection of the relative completion to `A ⧸ JA`. -/
 @[simp]
 theorem kerProjectionDiagram_obj_coe (J : WeakIdeals B) :
-    ((kerProjectionDiagram f).obj J).val =
+    ((kerProjectionDiagram f).obj J).1 =
       RingHom.ker (TopologicalRing.CompletionOver.projection f (OrderDual.ofDual J)) := rfl
 
 /-- **The quotient stages of the relative completion indexed by the weak ideals of definition
@@ -105,7 +105,7 @@ theorem final_kerProjectionDiagram (hB : TopologicalRing.IsWeaklyPreAdmissible B
     (fun _ _ ↦ ⟨_, 𝟙 _, Subsingleton.elim _ _⟩)
   obtain ⟨J, hJ⟩ :=
     TopologicalRing.CompletionOver.exists_ker_projection_le_of_isWeakIdealOfDefinition f hB
-      (OrderDual.ofDual K).property
+      (OrderDual.ofDual K).2
   exact ⟨OrderDual.toDual J, ⟨homOfLE hJ⟩⟩
 
 section Colimit
@@ -142,7 +142,7 @@ theorem ι_colimitIsoFormalSpectrumOfCompletion_hom
 (`AlgebraicGeometry.FormalSpace.existsUnique_quotientCompletionEquiv`). -/
 noncomputable def quotientKerProjectionRingEquiv
     (J : TopologicalRing.WeakIdealOfDefinitionIndex B) :
-    (TopologicalRing.CompletionOver f ⧸ (kerProjectionIdeal f J).val) ≃+*
+    (TopologicalRing.CompletionOver f ⧸ (kerProjectionIdeal f J).1) ≃+*
       (A ⧸ TopologicalRing.extendedIdeal f J) :=
   RingHom.quotientKerEquivOfSurjective
     (TopologicalRing.CompletionOver.projection_surjective f J)

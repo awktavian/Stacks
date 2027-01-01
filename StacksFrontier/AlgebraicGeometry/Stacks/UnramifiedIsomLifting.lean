@@ -89,16 +89,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
-this shortcut). -/
-local instance hasPullbacks_presheaf_UnramifiedIsomLifting :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_UnramifiedIsomLifting
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- Two morphisms into a presheaf over `Z` whose relative diagonal is an open immersion are equal
 as soon as they agree at every field-valued point of their source. -/
 theorem eq_of_isOpenImmersion_diagonal_of_forall_fieldValuedPoint
@@ -133,7 +123,7 @@ theorem eq_of_isOpenImmersion_diagonal_of_forall_fieldValuedPoint
       let q : yoneda.obj p.siteObject ⟶ pullback τ (pullback.diagonal h) :=
         pullback.lift y (y ≫ σ₁) hy
       refine ⟨Quot.mk _ { p with value := yonedaEquiv q }, ?_⟩
-      change Quot.mk _ (FieldValuedPoint.map B S hS _ _ _) = Quot.mk _ p
+      show Quot.mk _ (FieldValuedPoint.map B S hS _ _ _) = Quot.mk _ p
       congr 1
       have hv : (pullback.fst τ (pullback.diagonal h)).app _ (yonedaEquiv q) = p.value := by
         rw [← yonedaEquiv_comp, pullback.lift_fst]
@@ -165,35 +155,34 @@ points.** Let `F` be an algebraic space over a scheme `T` of the big fppf site o
 structure morphism, read over `S`, is unramified. Two sections of `F` over `T` which agree after
 restriction to every field-valued point of `T` are equal. -/
 theorem eq_of_isUnramified_of_forall_fieldObject (T : BigFppfOver B S hS)
-    (F : (BigFppfOver B T.left.obj T.left.property)ᵒᵖ ⥤ Type u)
-    (hF : IsAlgebraicSpace B T.left.obj T.left.property F)
+    (F : (BigFppfOver B T.left.1 T.left.2)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace B T.left.1 T.left.2 F)
     (hu : Space.IsUnramified B S hS
       (algebraicSpaceMap B S hS T
-        ((spacesOverSmallerBaseFunctor B T.left.obj S T.left.property hS T.hom).obj ⟨F, hF⟩)).hom)
+        ((spacesOverSmallerBaseFunctor B T.left.1 S T.left.2 hS T.hom).obj ⟨F, hF⟩)).hom)
     (e₁ e₂ : F.obj (op (Over.mk (𝟙 T.left))))
     (hpt : ∀ (a : Over T.left), IsFieldObject B S hS ((Over.map T.hom).obj a) →
       ∀ t : a ⟶ Over.mk (𝟙 T.left), F.map t.op e₁ = F.map t.op e₂) :
     e₁ = e₂ := by
-  have hu' : Space.IsUnramified B T.left.obj T.left.property (Space.toYonedaId B T.left.obj
-      T.left.property F) :=
-    (Space.holdsOnEveryEtaleChart_relocalizeToYoneda_iff B T.left.obj S T.left.property hS T.hom
+  have hu' : Space.IsUnramified B T.left.1 T.left.2 (Space.toYonedaId B T.left.1 T.left.2 F) :=
+    (Space.holdsOnEveryEtaleChart_relocalizeToYoneda_iff B T.left.1 S T.left.2 hS T.hom
       (@AlgebraicGeometry.Unramified.{u}) F).mp
       ((prop_algebraicSpaceMap_iff B S hS (Space.unramifiedMorphismProperty B S hS) T F hF).mp hu)
-  have hΔ : Space.IsOpenImmersion B T.left.obj T.left.property
-      (pullback.diagonal (Space.toYonedaId B T.left.obj T.left.property F)) :=
-    Space.isOpenImmersion_diagonal_of_isUnramified B T.left.obj T.left.property hF
-      (isAlgebraicSpace_yoneda B T.left.obj T.left.property _) _ hu'
+  have hΔ : Space.IsOpenImmersion B T.left.1 T.left.2
+      (pullback.diagonal (Space.toYonedaId B T.left.1 T.left.2 F)) :=
+    Space.isOpenImmersion_diagonal_of_isUnramified B T.left.1 T.left.2 hF
+      (isAlgebraicSpace_yoneda B T.left.1 T.left.2 _) _ hu'
   let σ₁ : yoneda.obj (Over.mk (𝟙 T.left)) ⟶ F := yonedaEquiv.symm e₁
   let σ₂ : yoneda.obj (Over.mk (𝟙 T.left)) ⟶ F := yonedaEquiv.symm e₂
-  have hσ : σ₁ ≫ Space.toYonedaId B T.left.obj T.left.property F =
-      σ₂ ≫ Space.toYonedaId B T.left.obj T.left.property F := by
+  have hσ : σ₁ ≫ Space.toYonedaId B T.left.1 T.left.2 F =
+      σ₂ ≫ Space.toYonedaId B T.left.1 T.left.2 F := by
     apply yonedaEquiv.injective
     rw [yonedaEquiv_comp, yonedaEquiv_comp]
     exact Over.OverMorphism.ext rfl
   have heq : σ₁ = σ₂ := by
-    refine Space.eq_of_isOpenImmersion_diagonal_of_forall_fieldValuedPoint B T.left.obj
-      T.left.property _ hΔ σ₁ σ₂ hσ fun p => ?_
-    change F.map p.value.op e₁ = F.map p.value.op e₂
+    refine Space.eq_of_isOpenImmersion_diagonal_of_forall_fieldValuedPoint B T.left.1 T.left.2
+      _ hΔ σ₁ σ₂ hσ fun p => ?_
+    show F.map p.value.op e₁ = F.map p.value.op e₂
     exact hpt _ ⟨p.carrier, p.field, ⟨Iso.refl _⟩⟩ p.value
   simpa [σ₁, σ₂] using congrArg yonedaEquiv heq
 
@@ -367,8 +356,8 @@ theorem bijective_automorphismGroupMap_of_isFieldObject (f : 𝒳 ⟶ 𝒴)
 /-- An invertible endomorphism lying over an identity of the base is a vertical automorphism. -/
 private theorem asIso_mem_verticalAut {𝒞 𝒜 : Type*} [Category 𝒞] [Category 𝒜] {p : 𝒜 ⥤ 𝒞}
     {V : 𝒞} {s : 𝒜} (a : s ⟶ s) [IsIso a] (h : p.IsHomLift (𝟙 V) a) :
-    Aut.of (asIso a) ∈ p.verticalAut s := by
-  refine (Functor.mem_verticalAut_iff p (Aut.of (asIso a))).mpr ?_
+    (asIso a : Aut s) ∈ p.verticalAut s := by
+  refine (Functor.mem_verticalAut_iff p (asIso a)).mpr ?_
   change p.map a = _
   rw [IsHomLift.fac' p (𝟙 V) a]
   simp
@@ -384,11 +373,11 @@ private theorem eq_id_of_isFieldObject_of_map_eq_id (f : 𝒳 ⟶ 𝒴)
   have hV' : 𝒳.val.val.p.obj s = V := IsHomLift.domain_eq _ (𝟙 V) a
   have _ : IsIso a := Functor.isIso_of_fiber_isGroupoid
     (𝒳.val.isFiberedInGroupoids.fiber_isGroupoid V) a inferInstance
-  have hone : (⟨Aut.of (asIso a), asIso_mem_verticalAut a hav⟩ : 𝒳.val.val.p.verticalAut s) = 1 :=
+  have hone : (⟨asIso a, asIso_mem_verticalAut a hav⟩ : 𝒳.val.val.p.verticalAut s) = 1 :=
     (bijective_automorphismGroupMap_of_isFieldObject B S hS f hauto s (hV' ▸ hV)).1 <| by
       rw [map_one]
-      exact Subtype.ext (Aut.ext (Iso.ext ha))
-  exact congrArg (fun z : 𝒳.val.val.p.verticalAut s => (z : Aut s).asIso.hom) hone
+      exact Subtype.ext (Aut.ext ha)
+  exact congrArg (fun z : 𝒳.val.val.p.verticalAut s => (z : Aut s).hom) hone
 
 /-- If `f` induces isomorphisms between automorphism groups, the restriction to an object over a
 field of an endomorphism which `f` sends to an identity is an identity. -/
@@ -446,7 +435,7 @@ theorem eq_id_of_map_eq_id_of_isDM (f : 𝒳 ⟶ 𝒴) (hdm : IsDM B S hS f)
       ha := IsHomLift.id rfl
       hb := hav
       w := by
-        change F.map (𝟙 x) ≫ 𝟙 _ = 𝟙 _ ≫ F.map a
+        show F.map (𝟙 x) ≫ 𝟙 _ = 𝟙 _ ≫ F.map a
         rw [ha]
         simp [F] }
   have hφ : (twoFibreProduct B S hS 𝒴.val 𝒳.val 𝒳.val f.hom.hom f.hom.hom).val.p.IsHomLift
@@ -467,9 +456,9 @@ theorem eq_id_of_map_eq_id_of_isDM (f : 𝒳 ⟶ 𝒴) (hdm : IsDM B S hS f)
         eq_id_of_comp_eq_comp_of_isFieldObject B S hS f hauto hV (t := t) m₁ a ha a' ha'
       have _ : pX.IsHomLift (𝟙 V) δ := inferInstance
       refine ⟨δ, inferInstance, TwoFibreProductOver.Hom.ext' ?_ ?_⟩
-      · change δ ≫ m₂ = m₁ ≫ 𝟙 x
+      · show δ ≫ m₂ = m₁ ≫ 𝟙 x
         rw [hδ, Category.comp_id]
-      · change δ ≫ m₂ = m₁ ≫ a
+      · show δ ≫ m₂ = m₁ ≫ a
         rw [hδ, ← ha', ha'id, Category.id_comp])
   have h₁ : γ = 𝟙 x := congrArg TwoFibreProductOver.Hom.a hγ
   have h₂ : γ = a := congrArg TwoFibreProductOver.Hom.b hγ
@@ -553,17 +542,17 @@ theorem exists_map_eq_of_isUnramified_of_isRepresentable (f : 𝒳 ⟶ 𝒴)
   have hV' : pX.obj s₁' = V := IsHomLift.domain_eq pX t m₁
   have _ : IsIso β' := Functor.isIso_of_fiber_isGroupoid (hq.fiber_isGroupoid V) β' inferInstance
   obtain ⟨α', hα'⟩ := (bijective_automorphismGroupMap_of_isFieldObject B S hS f hauto s₁'
-    (hV' ▸ hV)).2 ⟨Aut.of (asIso β'), asIso_mem_verticalAut (V := V) β' inferInstance⟩
-  have hFα : F.map (α' : Aut s₁').asIso.hom = β' :=
-    congrArg (fun z : pY.verticalAut (F.obj s₁') => (z : Aut (F.obj s₁')).asIso.hom) hα'
-  have hα'v : pX.IsHomLift (𝟙 V) (α' : Aut s₁').asIso.hom := by
+    (hV' ▸ hV)).2 ⟨asIso β', asIso_mem_verticalAut (V := V) β' inferInstance⟩
+  have hFα : F.map (α' : Aut s₁').hom = β' :=
+    congrArg (fun z : pY.verticalAut (F.obj s₁') => (z : Aut (F.obj s₁')).hom) hα'
+  have hα'v : pX.IsHomLift (𝟙 V) (α' : Aut s₁').hom := by
     refine IsHomLift.of_fac' pX _ _ hV' hV' ?_
     rw [Functor.verticalAut.cond α']
     simp [pX]
   have _ : pX.IsHomLift (𝟙 V) δ := inferInstance
-  refine ⟨(α' : Aut s₁').asIso.hom ≫ δ, ?_, ?_⟩
-  · simpa using IsHomLift.comp pX (𝟙 V) (𝟙 V) (α' : Aut s₁').asIso.hom δ
-  · change F.map ((α' : Aut s₁').asIso.hom ≫ δ) ≫ F.map m₂ = F.map m₁ ≫ β
+  refine ⟨(α' : Aut s₁').hom ≫ δ, ?_, ?_⟩
+  · simpa using IsHomLift.comp pX (𝟙 V) (𝟙 V) (α' : Aut s₁').hom δ
+  · show F.map ((α' : Aut s₁').hom ≫ δ) ≫ F.map m₂ = F.map m₁ ≫ β
     rw [F.map_comp, Category.assoc, ← F.map_comp, hδ, hFα, hβ']
 
 end AlgebraicStacks

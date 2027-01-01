@@ -59,28 +59,28 @@ theorem compose_inverseArrow_self {J : Type u} [Category.{v} J] (K : GroupoidInF
   let := K.evaluationGroupoid J'
   have hq : (K.evaluationArrowEquiv J' (K.source.app J' a) (K.target.app J' a)
       ((K.evaluationArrowEquiv J' (K.source.app J' a) (K.target.app J' a)).symm
-        ⟨a, rfl, rfl⟩)).val = a :=
+        ⟨a, rfl, rfl⟩)).1 = a :=
     congrArg Subtype.val
       ((K.evaluationArrowEquiv J' (K.source.app J' a) (K.target.app J' a)).apply_symm_apply _)
   have hi : (K.evaluationArrowEquiv J' (K.target.app J' a) (K.source.app J' a)
       (Groupoid.inv ((K.evaluationArrowEquiv J' (K.source.app J' a)
-        (K.target.app J' a)).symm ⟨a, rfl, rfl⟩))).val = inverseArrow K J' a :=
+        (K.target.app J' a)).symm ⟨a, rfl, rfl⟩))).1 = inverseArrow K J' a :=
     ((inverseArrow_val K J'
       ((K.evaluationArrowEquiv J' (K.source.app J' a) (K.target.app J' a)).symm
         ⟨a, rfl, rfl⟩)).symm.trans (congrArg (inverseArrow K J') hq)).symm
   refine Eq.trans (GroupoidInFunctors.compose_eq_of_arrows_eq K J' w
     ((K.evaluationArrowEquiv J' (K.target.app J' a) (K.source.app J' a)
       (Groupoid.inv ((K.evaluationArrowEquiv J' (K.source.app J' a)
-        (K.target.app J' a)).symm ⟨a, rfl, rfl⟩))).property.1.trans
+        (K.target.app J' a)).symm ⟨a, rfl, rfl⟩))).2.1.trans
       ((K.evaluationArrowEquiv J' (K.source.app J' a) (K.target.app J' a)
         ((K.evaluationArrowEquiv J' (K.source.app J' a)
-          (K.target.app J' a)).symm ⟨a, rfl, rfl⟩)).property.2).symm) hi.symm hq.symm) ?_
+          (K.target.app J' a)).symm ⟨a, rfl, rfl⟩)).2.2).symm) hi.symm hq.symm) ?_
   refine (K.evaluationArrowEquiv_comp J'
     ((K.evaluationArrowEquiv J' (K.source.app J' a) (K.target.app J' a)).symm ⟨a, rfl, rfl⟩)
     (Groupoid.inv ((K.evaluationArrowEquiv J' (K.source.app J' a)
       (K.target.app J' a)).symm ⟨a, rfl, rfl⟩))).symm.trans ?_
   exact congrArg (fun e => (K.evaluationArrowEquiv J' (K.source.app J' a)
-    (K.source.app J' a) e).val)
+    (K.source.app J' a) e).1)
     (Groupoid.comp_inv ((K.evaluationArrowEquiv J' (K.source.app J' a)
       (K.target.app J' a)).symm ⟨a, rfl, rfl⟩))
 
@@ -114,9 +114,9 @@ theorem exists_eq_groupoidInverse_of_openFiniteSubgroupoid
       H.arrows.ι.app T (F.identity T z) = K.toGroupoidInFunctors.identity T z := by
     intro z
     have hs : K.source.hom.app T (H.arrows.ι.app T (F.identity T z)) = z :=
-      (F.evaluationArrowEquiv T z z (𝟙 z)).property.1
+      (F.evaluationArrowEquiv T z z (𝟙 z)).2.1
     have ht : K.target.hom.app T (H.arrows.ι.app T (F.identity T z)) = z :=
-      (F.evaluationArrowEquiv T z z (𝟙 z)).property.2
+      (F.evaluationArrowEquiv T z z (𝟙 z)).2.2
     have haa : F.compose T (F.identity T z) (F.identity T z) (hs.trans ht.symm) =
         F.identity T z := by
       have hh := F.evaluationArrowEquiv_comp T (𝟙 z) (𝟙 z)
@@ -266,7 +266,7 @@ theorem splittingInverseHom_comp_mapArrows :
       yoneda.map (schemeSiteMap C hS hRA hR
         (AlgebraicGeometry.restrictionArrowsToArrows G p ≫ G.inverse)) := by
     rw [← yoneda.map_comp, ← schemeSiteMap_comp, restrictionInverse_comp_arrowsToArrows]
-  change (yoneda.map (schemeSiteMap C hS hRA hRA (restrictionInverse G p)) ≫
+  show (yoneda.map (schemeSiteMap C hS hRA hRA (restrictionInverse G p)) ≫
       (restrictionArrowsSpaceIso G C hS hU hR hP hX p hA hB hRA Rs).hom) ≫
       Rs.hom.toGroupoidHom.mapArrows = _
   refine (Category.assoc _ _ _).trans ?_

@@ -85,7 +85,8 @@ attribute [local instance] HasDerivedCategory.standard
 -- unfolds at `implicit` transparency, but its reduct stops at an explicit-constructor
 -- projection and `Tensor.ringSheaf X.sheaf` reduces to `(sheafCompose _ _).obj X.sheaf`, so
 -- closing the gap needs these two Mathlib definitions unfoldable there as well.
--- Mathlib now marks these `@[implicit_reducible]` itself, so no local attribute is needed.
+attribute [local implicit_reducible] CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf
 
 noncomputable section
 

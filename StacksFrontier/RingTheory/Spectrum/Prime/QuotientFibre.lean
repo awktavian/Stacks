@@ -60,14 +60,14 @@ def quotientEquivSubtype (I : Ideal A) :
     change Ideal.Quotient.mk I x ∈ q.asIdeal
     rw [Ideal.Quotient.eq_zero_iff_mem.mpr hx]
     exact q.asIdeal.zero_mem⟩
-  invFun p := ⟨p.val.asIdeal.map (Ideal.Quotient.mk I),
+  invFun p := ⟨p.1.asIdeal.map (Ideal.Quotient.mk I),
     Ideal.map_isPrime_of_surjective Ideal.Quotient.mk_surjective (by
-      rw [Ideal.mk_ker]; exact p.property)⟩
+      rw [Ideal.mk_ker]; exact p.2)⟩
   left_inv q := PrimeSpectrum.ext
     (Ideal.map_comap_of_surjective _ Ideal.Quotient.mk_surjective q.asIdeal)
   right_inv p := Subtype.ext (PrimeSpectrum.ext (by
     rw [comap_asIdeal, Ideal.comap_map_quotientMk]
-    exact sup_eq_right.mpr p.property))
+    exact sup_eq_right.mpr p.2))
 
 /-- The prime of `A` underlying `quotientEquivSubtype I q` is the contraction of `q` along the
 quotient map. -/
@@ -80,14 +80,14 @@ theorem quotientEquivSubtype_apply_coe (I : Ideal A) (q : PrimeSpectrum (A ⧸ I
 /-- **Contraction along `φ`, restricted to the primes above `I'` and `I`.** -/
 def comapRestrict (φ : A →+* A') {I : Ideal A} {I' : Ideal A'} (hI : I ≤ I'.comap φ) :
     {q : PrimeSpectrum A' // I' ≤ q.asIdeal} → {p : PrimeSpectrum A // I ≤ p.asIdeal} :=
-  fun q => ⟨comap φ q.val, hI.trans (Ideal.comap_mono q.property)⟩
+  fun q => ⟨comap φ q.1, hI.trans (Ideal.comap_mono q.2)⟩
 
 /-- The prime of `A` underlying `comapRestrict φ hI q` is the contraction of `q` along `φ`. -/
 @[simp]
 theorem comapRestrict_coe (φ : A →+* A') {I : Ideal A} {I' : Ideal A'} (hI : I ≤ I'.comap φ)
     (q : {q : PrimeSpectrum A' // I' ≤ q.asIdeal}) :
     ((comapRestrict φ hI q : {p : PrimeSpectrum A // I ≤ p.asIdeal}) : PrimeSpectrum A) =
-      comap φ q.val :=
+      comap φ q.1 :=
   rfl
 
 /-- **The identification of the spectra of the quotients with the zero loci is natural**: the
@@ -166,9 +166,9 @@ theorem bijective_quotientMap_of_bijective_comapRestrict (φ : A →+* A') {I : 
   refine bijective_of_bijective_comap_of_forall_exists_sub_mem _ (fun p => ?_)
     ((PrimeSpectrum.bijective_comap_quotientMap_iff φ hI).mpr hfib) (fun q y => ?_)
   · exact isMaximal_of_isMaximal_comap_quotientMk p
-      (hmax _ (PrimeSpectrum.quotientEquivSubtype I p).property)
+      (hmax _ (PrimeSpectrum.quotientEquivSubtype I p).2)
   · obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective y
-    obtain ⟨x, hx⟩ := hsub _ (PrimeSpectrum.quotientEquivSubtype I' q).property a
+    obtain ⟨x, hx⟩ := hsub _ (PrimeSpectrum.quotientEquivSubtype I' q).2 a
     refine ⟨Ideal.Quotient.mk I x, ?_⟩
     rw [Ideal.quotientMap_mk, ← map_sub]
     exact hx

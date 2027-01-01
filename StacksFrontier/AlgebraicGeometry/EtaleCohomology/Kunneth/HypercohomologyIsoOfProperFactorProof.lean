@@ -47,10 +47,6 @@ sheaves as follows.
 * [Stacks Project, Tag 0F14](https://stacks.math.columbia.edu/tag/0F14)
 -/
 
-attribute [local instance]
-  Stacks.EtaleCohomology.EtaleCoefficients.additive_ringedToposHom_pushforwardTopos
-attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.enoughInjectives_ringedTopos
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -79,13 +75,13 @@ theorem isIso_homology_map_smallEtaleDerivedGlobalSections_map_of_isIso {T Z : S
     (Stacks.Cohomology.MayerVietoris.exists_quasiIso_isKInjective _)
   have h₁ : IsIso ((smallEtaleDerivedPushforwardAb c).map (DerivedCategory.Plus.ι.map φ)) :=
     (NatIso.isIso_map_iff e φ).1 (by
-      change IsIso (DerivedCategory.Plus.ι.map
+      show IsIso (DerivedCategory.Plus.ι.map
         ((smallEtalePushforwardAb c).rightDerivedFunctorPlus.map φ))
       infer_instance)
   have h₂ : IsIso ((smallEtaleDerivedGlobalSections T).map (DerivedCategory.Plus.ι.map φ)) :=
     (NatIso.isIso_map_iff (smallEtaleDerivedGlobalSectionsPushforwardIsoAb c) _).1
       (by
-        change IsIso ((smallEtaleDerivedGlobalSections Z).map _)
+        show IsIso ((smallEtaleDerivedGlobalSections Z).map _)
         infer_instance)
   infer_instance
 
@@ -142,7 +138,7 @@ theorem hypercohomologyIsoOfProperFactor : HypercohomologyIsoOfProperFactor.{u} 
     (smallEtaleDerivedBaseChangeAb (q sX sY) j (h sX (j ≫ sX) sY j rfl) (p (j ≫ sX) sY)
       (h_comp_q sX (j ≫ sX) sY j rfl))
     (smallEtalePushforwardAb (pullback.snd sY sX ≫ sX)).rightDerivedFunctorPlus) iK).1 ?_
-  change IsIso ((smallEtalePushforwardAb (pullback.snd sY sX ≫ sX)).rightDerivedFunctorPlus.map
+  show IsIso ((smallEtalePushforwardAb (pullback.snd sY sX ≫ sX)).rightDerivedFunctorPlus.map
     ((smallEtaleDerivedBaseChangeAb (q sX sY) j (h sX (j ≫ sX) sY j rfl) (p (j ≫ sX) sY)
       (h_comp_q sX (j ≫ sX) sY j rfl)).app _))
   rw [EtaleCoefficients.isIso_rightDerivedFunctorPlus_map_smallEtaleDerivedBaseChangeAb_app_iff]

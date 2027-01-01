@@ -92,7 +92,7 @@ public def rangeLofDecomposition :
   · refine DirectSum.linearMap_ext _ fun n => LinearMap.ext fun x => ?_
     simp [DirectSum.toModule_lof]
   · refine DirectSum.linearMap_ext _ fun n => LinearMap.ext fun x => ?_
-    obtain ⟨y, hy⟩ := x.property
+    obtain ⟨y, hy⟩ := x.2
     simp only [LinearMap.comp_apply, DirectSum.coeLinearMap_lof, LinearMap.id_apply]
     rw [← hy]
     simp only [DirectSum.toModule_lof]
@@ -353,8 +353,8 @@ public theorem exists_homogeneous_cycle_directSumClass_eq (n : ℕ) {z : DirectS
   obtain ⟨y, hy, rfl⟩ := exists_cycle_directSumClass_eq e z
   rw [directSumClass_mem_range_lof_iff e he, totalHomologyGrade_eq_range] at hz
   obtain ⟨w, hw⟩ := hz
-  refine ⟨((w : ↥(ℬ n)) : B), (w : ↥(gradeCycles ℬ dB n)).property, (w : ↥(ℬ n)).property, ?_⟩
-  have : (Submodule.Quotient.mk (⟨((w : ↥(ℬ n)) : B), (w : ↥(gradeCycles ℬ dB n)).property⟩ :
+  refine ⟨((w : ↥(ℬ n)) : B), (w : ↥(gradeCycles ℬ dB n)).2, (w : ↥(ℬ n)).2, ?_⟩
+  have : (Submodule.Quotient.mk (⟨((w : ↥(ℬ n)) : B), (w : ↥(gradeCycles ℬ dB n)).2⟩ :
       cycles dB) : Homology (𝒜 := ℬ) dB) = Submodule.Quotient.mk (⟨y, hy⟩ : cycles dB) := hw
   simpa using congrArg (fun t => e.symm t) this
 
@@ -493,14 +493,13 @@ public def cycleAlgHom :
     cycleSubalgebra (dB := dB) hcyc h1 →ₐ[R] DirectSum ℕ M :=
   letI := directSumRing e mulD oneD hcyc hmulD h1 h1D
   letI := directSumAlgebra e mulD oneD hcyc hmulD h1 h1D
-  { toFun := fun x => directSumClass e ⟨(x : B), x.property⟩
+  { toFun := fun x => directSumClass e ⟨(x : B), x.2⟩
     map_one' := h1D.symm
     map_mul' := fun x y => by
-      rw [directSumRing_mul e mulD oneD hcyc hmulD h1 h1D,
-        hmulD (x : B) (y : B) x.property y.property]
+      rw [directSumRing_mul e mulD oneD hcyc hmulD h1 h1D, hmulD (x : B) (y : B) x.2 y.2]
       exact congrArg (directSumClass e) (Subtype.ext rfl)
     map_zero' := map_zero (directSumClass e)
-    map_add' := fun x y => map_add (directSumClass e) ⟨(x : B), x.property⟩ ⟨(y : B), y.property⟩
+    map_add' := fun x y => map_add (directSumClass e) ⟨(x : B), x.2⟩ ⟨(y : B), y.2⟩
     commutes' := fun r => by
       have hr : ((algebraMap R (cycleSubalgebra (dB := dB) hcyc h1) r : _) : B) =
           r • (1 : B) := Algebra.algebraMap_eq_smul_one r
@@ -516,7 +515,7 @@ public def cycleAlgHom :
 @[simp]
 public theorem cycleAlgHom_apply (x : cycleSubalgebra (dB := dB) hcyc h1) :
     cycleAlgHom e mulD oneD hcyc hmulD h1 h1D x =
-      directSumClass e ⟨(x : B), x.property⟩ := rfl
+      directSumClass e ⟨(x : B), x.2⟩ := rfl
 
 /-- The class of a product of cycles is the product of their classes. -/
 public theorem directSumClass_mul_eq (a b : B) (ha : dB a = 0) (hb : dB b = 0)

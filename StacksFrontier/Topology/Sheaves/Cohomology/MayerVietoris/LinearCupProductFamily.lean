@@ -161,7 +161,7 @@ abbrev tensorUnit (F G : Modules X) :
     ((PresheafOfModules.tensorBifunctor X.presheaf).obj F.val).obj G.val ⟶
       (PresheafOfModules.restrictScalars (𝟙 (ringSheaf X.sheaf).obj)).obj
         ((SheafOfModules.forget _).obj (((sheafTensor X.sheaf).obj F).obj G)) :=
-  (Stacks.SheafOfModules.Tensor.sheafificationAdjunction X.sheaf).unit.app _
+  (PresheafOfModules.sheafificationAdjunction (𝟙 (ringSheaf X.sheaf).obj)).unit.app _
 
 variable {X}
 
@@ -248,7 +248,8 @@ theorem tmulSection_map_left {F' : Modules X} (f : F ⟶ F')
   (congrArg
     (fun k => (PresheafOfModules.Hom.app k (op W)).hom
       (s ⊗ₜ[(ringSheaf X.sheaf).obj.obj (op W)] t))
-    ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction X.sheaf).unit.naturality
+    ((PresheafOfModules.sheafificationAdjunction
+      (𝟙 (ringSheaf X.sheaf).obj)).unit.naturality
         (((PresheafOfModules.tensorBifunctor X.presheaf).map f.val).app G.val))).symm
 
 /-- The pairing of sections is natural in the second sheaf of modules. -/
@@ -259,7 +260,8 @@ theorem tmulSection_map_right {G' : Modules X} (g : G ⟶ G')
   (congrArg
     (fun k => (PresheafOfModules.Hom.app k (op W)).hom
       (s ⊗ₜ[(ringSheaf X.sheaf).obj.obj (op W)] t))
-    ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction X.sheaf).unit.naturality
+    ((PresheafOfModules.sheafificationAdjunction
+      (𝟙 (ringSheaf X.sheaf).obj)).unit.naturality
         (((PresheafOfModules.tensorBifunctor X.presheaf).obj F.val).map g.val))).symm
 
 /-- Restricting the pairing of two sections restricts the two sections. -/
@@ -386,7 +388,7 @@ theorem totalMap_naturality_functor :
         (NatTrans.mapHomologicalComplex η c).app (B.total c) := by
   refine HomologicalComplex.hom_ext _ _ (fun n => ?_)
   refine HomologicalComplex₂.total.hom_ext c (fun i₁ i₂ hi => ?_)
-  change (HomologicalComplex₂.mapBicomplex Φ B).ιTotal c i₁ i₂ n hi ≫
+  show (HomologicalComplex₂.mapBicomplex Φ B).ιTotal c i₁ i₂ n hi ≫
       ((HomologicalComplex₂.total.map (mapBicomplexNatTrans η B) c).f n ≫
         HomologicalComplex₂.totalMapf Φ' B n) =
     (HomologicalComplex₂.mapBicomplex Φ B).ιTotal c i₁ i₂ n hi ≫
@@ -563,7 +565,7 @@ theorem mapBifunctorMap_comp :
     HomologicalComplex.mapBifunctorMap f₁ f₂ Eb c ≫
         HomologicalComplex.mapBifunctorMap g₁ g₂ Eb c =
       HomologicalComplex.mapBifunctorMap (f₁ ≫ g₁) (f₂ ≫ g₂) Eb c := by
-  change HomologicalComplex₂.total.map _ c ≫ HomologicalComplex₂.total.map _ c =
+  show HomologicalComplex₂.total.map _ c ≫ HomologicalComplex₂.total.map _ c =
     HomologicalComplex₂.total.map _ c
   rw [← HomologicalComplex₂.total.map_comp,
     bifunctor_app_map_comp (Eb.mapBifunctorHomologicalComplex c₁ c₂) f₁ g₁ f₂ g₂]

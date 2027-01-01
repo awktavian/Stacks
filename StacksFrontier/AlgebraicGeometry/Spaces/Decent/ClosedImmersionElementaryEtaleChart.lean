@@ -63,7 +63,7 @@ private theorem isIso_residueFieldMap_of_surjective_stalkMap {T Q : Scheme.{u}} 
   refine (ConcreteCategory.isIso_iff_bijective _).mpr
     ⟨(g.residueFieldMap t).hom.injective, ?_⟩
   refine Function.Surjective.of_comp (g := (Q.residue (g t)).hom) ?_
-  change Function.Surjective (Q.residue (g t) ≫ g.residueFieldMap t).hom
+  show Function.Surjective (Q.residue (g t) ≫ g.residueFieldMap t).hom
   rw [Scheme.residue_residueFieldMap]
   exact IsLocalRing.residue_surjective.comp (hg t)
 
@@ -71,17 +71,17 @@ private theorem isIso_residueFieldMap_of_surjective_stalkMap {T Q : Scheme.{u}} 
 stalks is an isomorphism. -/
 private theorem isIso_pointedResidueFieldMap_of_surjective_stalkMap
     {V W : BigFppfOver B S hS} (g : V ⟶ W)
-    (hg : ∀ v, Function.Surjective (g.left.hom.stalkMap v))
-    (v : V.left.obj) (w : W.left.obj) (hgv : g.left.hom v = w)
-    (hv : B.Contains (Spec (.of (V.left.obj.residueField v))))
-    (hw : B.Contains (Spec (.of (W.left.obj.residueField w)))) :
+    (hg : ∀ v, Function.Surjective (g.left.1.stalkMap v))
+    (v : V.left.1) (w : W.left.1) (hgv : g.left.1 v = w)
+    (hv : B.Contains (Spec (.of (V.left.1.residueField v))))
+    (hw : B.Contains (Spec (.of (W.left.1.residueField w)))) :
     IsIso (pointedResidueFieldMap B S hS g v w hgv hv hw) := by
-  have : IsIso (g.left.hom.residueFieldMap v) :=
-    isIso_residueFieldMap_of_surjective_stalkMap g.left.hom hg v
+  have : IsIso (g.left.1.residueFieldMap v) :=
+    isIso_residueFieldMap_of_surjective_stalkMap g.left.1 hg v
   have : IsIso (B.inclusion.map ((Over.forget (B.obj hS)).map
       (pointedResidueFieldMap B S hS g v w hgv hv hw))) := by
-    change IsIso (Spec.map
-      ((W.left.obj.residueFieldCongr hgv).inv ≫ g.left.hom.residueFieldMap v))
+    show IsIso (Spec.map
+      ((W.left.1.residueFieldCongr hgv).inv ≫ g.left.1.residueFieldMap v))
     infer_instance
   have : IsIso ((Over.forget (B.obj hS)).map
       (pointedResidueFieldMap B S hS g v w hgv hv hw)) :=
@@ -90,8 +90,8 @@ private theorem isIso_pointedResidueFieldMap_of_surjective_stalkMap
 
 /-- Applying a composite of two morphisms of the site to a point of the source scheme. -/
 private theorem toScheme_map_comp_apply {T Q R : BigFppfOver B S hS} (a : T ⟶ Q) (b : Q ⟶ R)
-    (z : T.left.obj) : (a ≫ b).left.hom z = b.left.hom (a.left.hom z) := by
-  change ((BigFppfOver.toScheme B S hS).map (a ≫ b)) z = _
+    (z : T.left.1) : (a ≫ b).left.1 z = b.left.1 (a.left.1 z) := by
+  show ((BigFppfOver.toScheme B S hS).map (a ≫ b)) z = _
   rw [Functor.map_comp]
   exact Scheme.Hom.comp_apply _ _ z
 
@@ -100,19 +100,19 @@ a closed immersion is a closed immersion of schemes, hence surjective on Zariski
 theorem surjective_stalkMap_rep_snd {X X' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {hX : IsAlgebraicSpace B S hS X} {f : X' ⟶ X} (hf : IsClosedImmersion B S hS f)
     {x : points B S hS X} (V : ElementaryEtaleNeighborhood B S hS X hX x)
-    (z : (hf.rep.pullback V.toSpace).left.obj) :
-    Function.Surjective ((hf.rep.snd V.toSpace).left.hom.stalkMap z) := by
-  have : AlgebraicGeometry.IsClosedImmersion (hf.rep.snd V.toSpace).left.hom :=
+    (z : (hf.rep.pullback V.toSpace).left.1) :
+    Function.Surjective ((hf.rep.snd V.toSpace).left.1.stalkMap z) := by
+  have : AlgebraicGeometry.IsClosedImmersion (hf.rep.snd V.toSpace).left.1 :=
     hf.property_snd V.toSpace
-  exact (hf.rep.snd V.toSpace).left.hom.stalkMap_surjective z
+  exact (hf.rep.snd V.toSpace).left.1.stalkMap_surjective z
 
 /-- The residue-field point of the base change `V ×_X X'` at a point over the distinguished
 point of `V` is a monomorphism into `X'`. -/
 theorem mono_residueFieldMap_comp_rep_fst {X X' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {hX : IsAlgebraicSpace B S hS X} {f : X' ⟶ X} (hf : IsClosedImmersion B S hS f)
     {x : points B S hS X} (V : ElementaryEtaleNeighborhood B S hS X hX x)
-    (w : (hf.rep.pullback V.toSpace).left.obj)
-    (hpw : (hf.rep.snd V.toSpace).left.hom w = V.point) :
+    (w : (hf.rep.pullback V.toSpace).left.1)
+    (hpw : (hf.rep.snd V.toSpace).left.1 w = V.point) :
     Mono (yoneda.map (residueFieldMap B S hS (hf.rep.pullback V.toSpace) w
         (B.residueField_spec_contains (hf.rep.pullback V.toSpace).left.property w)) ≫
       hf.rep.fst V.toSpace) := by
@@ -120,7 +120,7 @@ theorem mono_residueFieldMap_comp_rep_fst {X X' : (BigFppfOver B S hS)ᵒᵖ ⥤
   let p : W ⟶ V.scheme := hf.rep.snd V.toSpace
   let q : yoneda.obj W ⟶ X' := hf.rep.fst V.toSpace
   have hwsq : q ≫ f = yoneda.map p ≫ V.toSpace := hf.rep.w V.toSpace
-  have hwcont : B.Contains (Spec (.of (W.left.obj.residueField w))) :=
+  have hwcont : B.Contains (Spec (.of (W.left.1.residueField w))) :=
     B.residueField_spec_contains W.left.property w
   let ν := pointedResidueFieldMap B S hS p w V.point hpw hwcont V.residueField_contained
   have hν : ν ≫ residueFieldMap B S hS V.scheme V.point V.residueField_contained =
@@ -151,11 +151,11 @@ def closedImmersionBaseChangeNeighborhood {X X' : (BigFppfOver B S hS)ᵒᵖ ⥤
     {hX : IsAlgebraicSpace B S hS X} (hX' : IsAlgebraicSpace B S hS X')
     {f : X' ⟶ X} (hf : IsClosedImmersion B S hS f)
     {x : points B S hS X} (V : ElementaryEtaleNeighborhood B S hS X hX x)
-    {ξ : points B S hS X'} (w : (hf.rep.pullback V.toSpace).left.obj)
+    {ξ : points B S hS X'} (w : (hf.rep.pullback V.toSpace).left.1)
     (hw : pointsMap B S hS (yoneda.obj (hf.rep.pullback V.toSpace)) (hf.rep.fst V.toSpace)
       (presheafPoint B S hS (hf.rep.pullback V.toSpace) w
         (B.residueField_spec_contains (hf.rep.pullback V.toSpace).left.property w)) = ξ)
-    (hpw : (hf.rep.snd V.toSpace).left.hom w = V.point) :
+    (hpw : (hf.rep.snd V.toSpace).left.1 w = V.point) :
     ElementaryEtaleNeighborhood B S hS X' hX' ξ where
   scheme := hf.rep.pullback V.toSpace
   point := w
@@ -178,11 +178,11 @@ theorem exists_point_closedImmersionBaseChangeNeighborhood
     (f : X' ⟶ X) (hf : IsClosedImmersion B S hS f) (ξ : points B S hS X')
     (x : points B S hS X) (hx : pointsMap B S hS X' f ξ = x)
     (V : ElementaryEtaleNeighborhood B S hS X hX x) :
-    ∃ w : (hf.rep.pullback V.toSpace).left.obj,
+    ∃ w : (hf.rep.pullback V.toSpace).left.1,
       pointsMap B S hS (yoneda.obj (hf.rep.pullback V.toSpace)) (hf.rep.fst V.toSpace)
           (presheafPoint B S hS (hf.rep.pullback V.toSpace) w
             (B.residueField_spec_contains (hf.rep.pullback V.toSpace).left.property w)) = ξ ∧
-        (hf.rep.snd V.toSpace).left.hom w = V.point := by
+        (hf.rep.snd V.toSpace).left.1 w = V.point := by
   subst hx
   obtain ⟨U₀, j₀, hj₀, hsq₀, -⟩ :=
     exists_elementaryEtaleNeighborhood_pullback_isLocalHom B S hS hX hX' hX'd f ξ V
@@ -192,7 +192,7 @@ theorem exists_point_closedImmersionBaseChangeNeighborhood
   let k : U₀.scheme ⟶ W := hf.rep.lift U₀.toSpace j₀ hsq₀.symm
   have hkq : yoneda.map k ≫ q = U₀.toSpace := hf.rep.lift_fst _ _ _
   have hkp : k ≫ p = j₀ := hf.rep.lift_snd _ _ _
-  refine ⟨k.left.hom U₀.point, ?_,
+  refine ⟨k.left.1 U₀.point, ?_,
     (toScheme_map_comp_apply B S hS k p U₀.point).symm.trans (by rw [hkp]; exact hj₀)⟩
   have hU := U₀.map_point
   rw [← hkq, pointsMap_comp, Function.comp_apply,
@@ -213,16 +213,16 @@ theorem exists_elementaryEtaleNeighborhood_surjective_stalkMap
     (f : X' ⟶ X) (hf : IsClosedImmersion B S hS f) (ξ : points B S hS X')
     (V : ElementaryEtaleNeighborhood B S hS X hX (pointsMap B S hS X' f ξ)) :
     ∃ (U : ElementaryEtaleNeighborhood B S hS X' hX' ξ) (j : U.scheme ⟶ V.scheme)
-      (hj : j.left.hom U.point = V.point),
+      (hj : j.left.1 U.point = V.point),
       yoneda.map j ≫ V.toSpace = U.toSpace ≫ f ∧
-        Function.Surjective ((V.scheme.left.obj.presheaf.stalkCongr (.of_eq hj.symm)).hom ≫
-          j.left.hom.stalkMap U.point).hom := by
+        Function.Surjective ((V.scheme.left.1.presheaf.stalkCongr (.of_eq hj.symm)).hom ≫
+          j.left.1.stalkMap U.point).hom := by
   obtain ⟨w, hw, hpw⟩ := exists_point_closedImmersionBaseChangeNeighborhood B S hS hX hX' hX'd
     f hf ξ _ rfl V
   refine ⟨closedImmersionBaseChangeNeighborhood B S hS hX' hf V w hw hpw,
     hf.rep.snd V.toSpace, hpw, (hf.rep.w V.toSpace).symm, ?_⟩
   have hb : Function.Bijective
-      ((V.scheme.left.obj.presheaf.stalkCongr (Inseparable.of_eq hpw.symm)).hom : _ ⟶ _).hom :=
+      ((V.scheme.left.1.presheaf.stalkCongr (Inseparable.of_eq hpw.symm)).hom : _ ⟶ _).hom :=
     ConcreteCategory.bijective_of_isIso _
   rw [CommRingCat.hom_comp]
   exact (surjective_stalkMap_rep_snd B S hS hf V w).comp hb.2

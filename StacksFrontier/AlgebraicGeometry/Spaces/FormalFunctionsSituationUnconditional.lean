@@ -36,13 +36,6 @@ and the cohomology of a lift is the lift of the cohomology, naturally
   is the isomorphism defined by the system of quotient maps.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -112,13 +105,6 @@ local instance isMulCommutative_ringSheaf' (X : RingedSite.{s, t, r}) :
 
 namespace SiteAdicCohomology
 
-/- The modules of this namespace live in universe `max s t r v`, above the universes of the site,
-where Mathlib's plus construction does not reach: sheafification and local bijectivity there are
-`Stacks.SheafOfModules.coefficientSheafification` and
-`Stacks.SheafOfModules.coefficientLocallyBijective`, installed as local instances. -/
-attribute [local instance high] Stacks.SheafOfModules.coefficientSheafification
-  Stacks.SheafOfModules.coefficientLocallyBijective
-
 variable {C : Type s} [Category.{t} C] {J : GrothendieckTopology C} (O : Sheaf J RingCat.{r})
   [∀ X : Cᵒᵖ, IsMulCommutative (O.obj.obj X)] {A : Type a} [CommRing A]
   (φ : A →+* ↥(GlobalSectionRing O)) (I : Ideal A)
@@ -153,9 +139,9 @@ theorem exists_adicQuotient_iso (n : ℕ) {Q : SheafOfModules.{max s t r v} O} (
   have h1 : idealSmulHom O (mapIdealPow O φ I n) F ≫ q = 0 := by
     refine Sigma.hom_ext _ _ fun b => ?_
     rw [← Category.assoc, comp_zero]
-    change (Sigma.ι _ b ≫ Sigma.desc fun a => globalSmul O a.down.val F) ≫ q = 0
-    rw [Sigma.ι_comp_desc]
-    exact globalSmul_comp_eq_zero_of_mem_map O φ q (I ^ n) hq b.down.property
+    show (Sigma.ι _ b ≫ Sigma.desc fun a => globalSmul O a.down.1 F) ≫ q = 0
+    rw [Sigma.ι_desc]
+    exact globalSmul_comp_eq_zero_of_mem_map O φ q (I ^ n) hq b.down.2
   let k₁ : adicQuotient O φ I F n ⟶ Q := cokernel.desc _ q h1
   have hk₁ : adicProj O φ I F n ≫ k₁ = q := cokernel.π_desc _ _ _
   obtain ⟨k₂, hk₂⟩ := hfac _ (adicProj O φ I F n) fun a ha =>
@@ -169,6 +155,8 @@ theorem exists_adicQuotient_iso (n : ℕ) {Q : SheafOfModules.{max s t r v} O} (
 /-! ### Transport along the universe lift of the sections -/
 
 section Lift
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable [HasSheafify J AddCommGrpCat.{max t r}] [J.WEqualsLocallyBijective AddCommGrpCat.{max t r}]
   [HasSeparator (SheafOfModules.{max t r} O)] [HasInjectiveResolutions (SheafOfModules.{max t r} O)]
@@ -264,15 +252,17 @@ theorem isAdicCohomologyBound_of_uliftForPresentation (p c : ℕ)
       ((ModuleCat.restrictScalars φ).map
         (((globalSectionsFunctor.{s, t, r, max t r} O).rightDerived p).map (π n))).hom (α x) := by
     intro n x
-    refine (LinearEquiv.trans_apply _).trans ?_
-    rw [Iso.toLinearEquiv_apply, Functor.mapIso_hom, Functor.mapIso_hom, hmap, hψ, ← hmap]
+    show ε (Q n) ((cohomologyResMap O φ p (ψ n).hom).hom
+      ((cohomologyResMap O φ p (adicProj O φ I F n)).hom x)) = _
+    rw [hmap, hψ, ← hmap]
     exact hε (π n) _
   have hT' : ∀ m n (h : m ≤ n) x, β m (cohomologyAdicTowerMap O φ I F p m n h x) =
       ((ModuleCat.restrictScalars φ).map
         (((globalSectionsFunctor.{s, t, r, max t r} O).rightDerived p).map (tr m n h))).hom
         (β n x) := fun m n h x => by
-    refine (LinearEquiv.trans_apply _).trans ?_
-    rw [Iso.toLinearEquiv_apply, Functor.mapIso_hom, Functor.mapIso_hom, hmap, hdrop, ← hmap]
+    show ε (Q m) ((cohomologyResMap O φ p (ψ m).hom).hom
+      ((cohomologyResMap O φ p (adicDrop O φ I F h)).hom x)) = _
+    rw [hmap, hdrop, ← hmap]
     exact hε (tr m n h) _
   exact ⟨ker_le_pow_smul_top_of_linearEquiv I _ _ α β hπ' c hlow1,
     range_eq_of_linearEquiv _ _ _ _ α β hπ' hT' hlow3⟩
@@ -285,6 +275,8 @@ end SiteAdicCohomology
 
 section SpaceLift
 
+attribute [local instance 5000] SheafOfModules.instAbelian
+
 variable {B : BigFppfSite.{u}} {A : Type u} [CommRing A] {hA : B.Contains (Spec (.of A))}
   (X : AlgebraicSpaces B (Spec (.of A)) hA)
 
@@ -292,37 +284,36 @@ variable {B : BigFppfSite.{u}} {A : Type u} [CommRing A] {hA : B.Contains (Spec 
 abbrev moduleLiftFunctor :=
   SheafOfModules.uliftForPresentationFunctor.{u + 1, u, u, u, max (u + 1) w}
     (R := Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B (Spec (.of A)) hA X.obj X.property).O)
+      (smallEtaleRingedSite B (Spec (.of A)) hA X.1 X.2).O)
 
 /-- The universe lift commutes with multiplication by global functions. -/
 theorem moduleLiftFunctor_map_globalSmul
     (a : ↥(GlobalSectionRing (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B (Spec (.of A)) hA X.obj X.property).O)))
-    (M : Modules.{u, u} B (Spec (.of A)) hA X.obj X.property) :
+      (smallEtaleRingedSite B (Spec (.of A)) hA X.1 X.2).O)))
+    (M : Modules.{u, u} B (Spec (.of A)) hA X.1 X.2) :
     (moduleLiftFunctor.{u, w} X).map (globalSmul _ a M) =
       globalSmul _ a ((moduleLiftFunctor.{u, w} X).obj M) := by
   ext U x
   rfl
 
-variable (M : Modules.{u, u} B (Spec (.of A)) hA X.obj X.property) (J : Ideal A)
+variable (M : Modules.{u, u} B (Spec (.of A)) hA X.1 X.2) (J : Ideal A)
 
 /-- After the universe lift, multiplication by `φ(a)` with `a ∈ J` composed with the lift of the
 quotient map `M ⟶ M / J M` is zero. -/
 theorem moduleLiftFunctor_globalSmul_comp_idealQuotientπ {a : A} (ha : a ∈ J) :
-    globalSmul _ (baseRingHom A B hA X.obj X.property a) ((moduleLiftFunctor.{u, w} X).obj M) ≫
-      (moduleLiftFunctor.{u, w} X).map (idealQuotientπ (baseRingHom A B hA X.obj X.property) M
-          J) = 0 := by
+    globalSmul _ (baseRingHom A B hA X.1 X.2 a) ((moduleLiftFunctor.{u, w} X).obj M) ≫
+      (moduleLiftFunctor.{u, w} X).map (idealQuotientπ (baseRingHom A B hA X.1 X.2) M J) = 0 := by
   rw [← moduleLiftFunctor_map_globalSmul, ← Functor.map_comp,
-    ← idealMultipleFactor_ι (baseRingHom A B hA X.obj X.property) M J ha, Category.assoc,
+    ← idealMultipleFactor_ι (baseRingHom A B hA X.1 X.2) M J ha, Category.assoc,
     idealMultipleι_idealQuotientπ, comp_zero, Functor.map_zero]
 
 /-- The universe lift of the sections preserves colimits of shapes in `Type u`. -/
 theorem preservesColimitsOfSize_moduleLiftFunctor :
     PreservesColimitsOfSize.{u, u} (moduleLiftFunctor.{u, w} X) := by
   have := site_hasSheafify_addCommGrp.{u + 1, u, w}
-    (J := (smallEtaleRingedSite B (Spec (.of A)) hA X.obj X.property).J)
+    (J := (smallEtaleRingedSite B (Spec (.of A)) hA X.1 X.2).J)
   have := site_wEqualsLocallyBijective_addCommGrp.{u + 1, u, w}
-    (J := (smallEtaleRingedSite B (Spec (.of A)) hA X.obj X.property).J)
+    (J := (smallEtaleRingedSite B (Spec (.of A)) hA X.1 X.2).J)
   exact SheafOfModules.preservesColimitsOfSize_uliftForPresentationFunctor.{u + 1, u, u, u,
     max (u + 1) w}
 
@@ -334,72 +325,66 @@ theorem preservesFiniteColimits_moduleLiftFunctor :
 
 /-- The universe lift of the quotient map `M ⟶ M / J M` is an epimorphism. -/
 theorem epi_moduleLiftFunctor_map_idealQuotientπ :
-    Epi ((moduleLiftFunctor.{u, w} X).map
-        (idealQuotientπ (baseRingHom A B hA X.obj X.property) M J)) := by
+    Epi ((moduleLiftFunctor.{u, w} X).map (idealQuotientπ (baseRingHom A B hA X.1 X.2) M J)) := by
   have := preservesFiniteColimits_moduleLiftFunctor.{u, w} X
   infer_instance
 
 /-- A morphism out of the universe lift of `M` which kills multiplication by the functions `φ(a)`,
 `a ∈ J`, factors through the universe lift of the quotient map `M ⟶ M / J M`. -/
 theorem exists_moduleLiftFunctor_map_idealQuotientπ_comp
-    {T : Modules.{u, max (u + 1) w} B (Spec (.of A)) hA X.obj X.property}
+    {T : Modules.{u, max (u + 1) w} B (Spec (.of A)) hA X.1 X.2}
     (h : (moduleLiftFunctor.{u, w} X).obj M ⟶ T)
-    (hh : ∀ a ∈ J, globalSmul _ (baseRingHom A B hA X.obj X.property a)
+    (hh : ∀ a ∈ J, globalSmul _ (baseRingHom A B hA X.1 X.2 a)
       ((moduleLiftFunctor.{u, w} X).obj M) ≫ h = 0) :
-    ∃ k, (moduleLiftFunctor.{u, w} X).map (idealQuotientπ (baseRingHom A B hA X.obj X.property)
-        M J) ≫ k =
+    ∃ k, (moduleLiftFunctor.{u, w} X).map (idealQuotientπ (baseRingHom A B hA X.1 X.2) M J) ≫ k =
       h := by
   let L := moduleLiftFunctor.{u, w} X
-  let φ := baseRingHom A B hA X.obj X.property
+  let φ := baseRingHom A B hA X.1 X.2
   have := preservesFiniteColimits_moduleLiftFunctor.{u, w} X
   have := preservesColimitsOfSize_moduleLiftFunctor.{u, w} X
   have h1 : L.map (idealMultipleHom φ M J) ≫ h = 0 := by
     have hc := isColimitOfPreserves L (coproductIsCoproduct fun _ : ↥J => M)
     refine hc.hom_ext fun j => ?_
     rcases j with ⟨a⟩
-    change L.map (Sigma.ι (fun _ : ↥J => M) a) ≫ L.map (idealMultipleHom φ M J) ≫ h =
+    show L.map (Sigma.ι (fun _ : ↥J => M) a) ≫ L.map (idealMultipleHom φ M J) ≫ h =
       L.map (Sigma.ι (fun _ : ↥J => M) a) ≫ 0
     rw [← Category.assoc, ← Functor.map_comp, ι_idealMultipleHom, moduleLiftFunctor_map_globalSmul,
-      hh a.val a.property, comp_zero]
+      hh a.1 a.2, comp_zero]
   have h2 : L.map (idealMultipleι φ M J) ≫ h = 0 := by
     refine (cancel_epi (L.map (Abelian.factorThruImage (idealMultipleHom φ M J)))).1 ?_
     rw [comp_zero, ← Category.assoc, ← Functor.map_comp]
     exact (congrArg (fun g => L.map g ≫ h) (Abelian.image.fac (idealMultipleHom φ M J))).trans h1
   exact ⟨_, (CokernelCofork.IsColimit.desc' (CokernelCofork.mapIsColimit _
-    (cokernelIsCokernel (idealMultipleι φ M J)) L) h h2).property⟩
+    (cokernelIsCokernel (idealMultipleι φ M J)) L) h (by simpa using h2)).2⟩
 
 /-- **Stacks 08AY, clauses (1) and (3), for a module that is the universe lift of one at the
 universe of the structure rings**, transported from the bounds of the latter. -/
 theorem isAdicCohomologyBound_of_moduleLift
-    (F : Modules.{u, max (u + 1) w} B (Spec (.of A)) hA X.obj X.property)
-    (M : Modules.{u, u} B (Spec (.of A)) hA X.obj X.property)
+    (F : Modules.{u, max (u + 1) w} B (Spec (.of A)) hA X.1 X.2)
+    (M : Modules.{u, u} B (Spec (.of A)) hA X.1 X.2)
     (e : (moduleLiftFunctor.{u, w} X).obj M ≅ F) (I : Ideal A) (p c : ℕ)
-    (h1 : ∀ n : ℕ,
-        c ≤ n → LinearMap.ker (adicCohomologyProj (baseRingHom A B hA X.obj X.property) M I p n) ≤
-        I ^ (n - c) • (⊤ : Submodule A (cohomologyRes (baseRingHom A B hA X.obj X.property) p M)))
+    (h1 : ∀ n : ℕ, c ≤ n → LinearMap.ker (adicCohomologyProj (baseRingHom A B hA X.1 X.2) M I p n) ≤
+        I ^ (n - c) • (⊤ : Submodule A (cohomologyRes (baseRingHom A B hA X.1 X.2) p M)))
     (h3 : ∀ n : ℕ, ∃ c₂ : ℕ, n ≤ c₂ ∧ ∀ (k : ℕ) (h : n ≤ k), c₂ ≤ k →
-        LinearMap.range (adicCohomologyMap (baseRingHom A B hA X.obj X.property) M I p n k h) =
-          LinearMap.range (adicCohomologyProj (baseRingHom A B hA X.obj X.property) M I p n)) :
+        LinearMap.range (adicCohomologyMap (baseRingHom A B hA X.1 X.2) M I p n k h) =
+          LinearMap.range (adicCohomologyProj (baseRingHom A B hA X.1 X.2) M I p n)) :
     SiteAdicCohomology.IsAdicCohomologyBound.{u + 1, u, u, max (u + 1) w}
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B (Spec (.of A)) hA X.obj X.property).O)
-      (baseRingHom A B hA X.obj X.property) I F p c := by
-  have := enoughInjectives_modules B (Spec (.of A)) hA X.obj X.property
-  have := hasSeparator_modules_ringUniverse B (Spec (.of A)) hA X.obj X.property
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B (Spec (.of A)) hA X.1 X.2).O)
+      (baseRingHom A B hA X.1 X.2) I F p c := by
+  have := enoughInjectives_modules B (Spec (.of A)) hA X.1 X.2
+  have := hasSeparator_modules_ringUniverse B (Spec (.of A)) hA X.1 X.2
   have := site_hasSheafify_addCommGrp.{u + 1, u, w}
-    (J := (smallEtaleRingedSite B (Spec (.of A)) hA X.obj X.property).J)
+    (J := (smallEtaleRingedSite B (Spec (.of A)) hA X.1 X.2).J)
   have := site_wEqualsLocallyBijective_addCommGrp.{u + 1, u, w}
-    (J := (smallEtaleRingedSite B (Spec (.of A)) hA X.obj X.property).J)
+    (J := (smallEtaleRingedSite B (Spec (.of A)) hA X.1 X.2).J)
   have := moduleSheavesEnoughInjectives.{u + 1, u, u, w}
-    (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B (Spec (.of A)) hA X.obj X.property).O)
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B (Spec (.of A)) hA X.1 X.2).O)
   exact SiteAdicCohomology.isAdicCohomologyBound_of_uliftForPresentation _
-    (baseRingHom A B hA X.obj X.property) I F p c M
-    (fun n => idealQuotient (baseRingHom A B hA X.obj X.property) M (I ^ n))
-    (fun n => idealQuotientπ (baseRingHom A B hA X.obj X.property) M (I ^ n))
-    (fun m n h => idealQuotientMap (baseRingHom A B hA X.obj X.property) M
-      (Ideal.pow_le_pow_right h))
-    (fun m n h => idealQuotientπ_idealQuotientMap (baseRingHom A B hA X.obj X.property) M
+    (baseRingHom A B hA X.1 X.2) I F p c M
+    (fun n => idealQuotient (baseRingHom A B hA X.1 X.2) M (I ^ n))
+    (fun n => idealQuotientπ (baseRingHom A B hA X.1 X.2) M (I ^ n))
+    (fun m n h => idealQuotientMap (baseRingHom A B hA X.1 X.2) M (Ideal.pow_le_pow_right h))
+    (fun m n h => idealQuotientπ_idealQuotientMap (baseRingHom A B hA X.1 X.2) M
       (Ideal.pow_le_pow_right h)) e
     (fun n => epi_moduleLiftFunctor_map_idealQuotientπ.{u, w} X M (I ^ n))
     (fun n a ha => moduleLiftFunctor_globalSmul_comp_idealQuotientπ.{u, w} X M (I ^ n) ha)
@@ -418,12 +403,13 @@ open SiteAdicCohomology
 proper in the form [Stacks, Tag 08AX] and the bounds of this file take. -/
 theorem isProper_toBase (S : FormalFunctionsSituation.{u, max (u + 1) w}) :
     IsProper S.site (Spec (.of S.ring)) S.containsBase
-      ((isTerminal_yoneda_obj_base S.site _ S.containsBase).from S.space.obj) := by
-  have h : (isTerminal_yoneda_obj_base S.site _ S.containsBase).from S.space.obj =
+      ((isTerminal_yoneda_obj_base S.site _ S.containsBase).from S.space.1) := by
+  have h : (isTerminal_yoneda_obj_base S.site _ S.containsBase).from S.space.1 =
       S.structureMorphism := (isTerminal_yoneda_obj_base _ _ _).hom_ext _ _
   rw [h]
   exact S.proper
 
+attribute [local instance 5000] SheafOfModules.instAbelian in
 /-- **Stacks 08AY**, clauses (1) and (3), in Situation 08AV: the hypothesis `Is08AYBound` of
 `AlgebraicGeometry.Space.FormalFunctionsSituation.formalFunctionsEquiv` holds for some `c`.
 
@@ -434,7 +420,7 @@ situation, transported by
 theorem exists_is08AYBound (S : FormalFunctionsSituation.{u, max (u + 1) w}) (p : ℕ) :
     ∃ c, Is08AYBound S p c := by
   obtain ⟨M, hM, ⟨e⟩⟩ := exists_iso_uliftForPresentation_of_isCoherent.{u, w} S.site
-    (Spec (.of S.ring)) S.containsBase S.space.obj S.space.property S.coefficients
+    (Spec (.of S.ring)) S.containsBase S.space.1 S.space.2 S.coefficients
   have := hM
   obtain ⟨c, h1, h3⟩ := exists_adicCohomology_bounds S.space (isProper_toBase S) M S.ideal p
   exact ⟨c, isAdicCohomologyBound_of_moduleLift.{u, w} S.space S.coefficients M e S.ideal p c h1 h3⟩

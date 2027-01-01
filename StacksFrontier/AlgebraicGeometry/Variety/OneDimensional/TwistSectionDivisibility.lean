@@ -120,7 +120,7 @@ extensionality principle, with no subtraction of internal-hom sections involved.
 theorem eq_of_dualEval_eq {U : C} (b : DualBasisOne 𝒪 h𝒪 L U)
     {σ τ : (dualSheaf 𝒪 h𝒪 L).val.obj (op U)} (h : dualEval σ b.e = dualEval τ b.e) : σ = τ := by
   refine PresheafOfModules.hom_ext fun V => ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
-  change dualApp σ V x = dualApp τ V x
+  show dualApp σ V x = dualApp τ V x
   rw [← b.span V x, dualApp_smul, dualApp_smul, dualApp_resSection, dualApp_resSection, h]
 
 /-- **Scaling a section of the dual scales its values.** -/
@@ -434,7 +434,7 @@ theorem dualAppLE_eq_zero_of_forall_dualAppLE_negativeTwistMap_eq_zero {W : X.Op
   obtain ⟨ep1, hep1⟩ :=
     exists_idealSheafSection_eq (D ^ (p + 1)) U (ideal_pow_eq_span D U hf (p + 1))
   have hfA : X.presheaf.map (homOfLE hAU).op f ∈ nonZeroDivisors Γ(X, A) :=
-    mem_nonZeroDivisors_res U.property hfnzd hAU
+    mem_nonZeroDivisors_res U.2 hfnzd hAU
   have hkey : dualAppLE (D ^ p) mu hAW (idealRes (D ^ p) hAU ep) = 0 := by
     have h0 := hmu A hAW (idealRes (D ^ (p + 1)) hAU ep1)
     rw [negativeTwistMap_eq_smul_of_idealSheafSection D

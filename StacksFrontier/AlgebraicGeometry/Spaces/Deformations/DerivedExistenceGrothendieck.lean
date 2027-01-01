@@ -48,17 +48,6 @@ composition isomorphisms (`conjugateEquiv_stageDerivedPullbackCompIso_hom`).
 * [Stacks Project, Tag 0DIM](https://stacks.math.columbia.edu/tag/0DIM)
 -/
 
-attribute [local instance]
-  AlgebraicGeometry.Space.SeparatedDerivedExistenceSystem.hasProduct_spaceTower
-attribute [local instance] AlgebraicGeometry.Space.additive_shiftFunctor_spaceDerivedCategory
-attribute [local instance]
-  AlgebraicGeometry.Space.derivedCategoryB_isQuasicoherentOnSite_isStableUnderShift
-attribute [local instance] AlgebraicGeometry.Space.isTriangulated_spaceQuasicoherentProp
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.pretriangulated_spaceDerivedCategory
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -68,7 +57,10 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-namespace SeparatedDerivedExistenceSystem
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+  Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+
+namespace DerivedExistenceSystem
 
 variable (D : DerivedExistenceSystem.{u})
 
@@ -86,9 +78,9 @@ of the isomorphism `qₙ^*(K|_U) ≅ jₙ^*(K|_{Xₙ})`, followed by `RΓ_{Aₙ}
 theorem isIso_etaleStageSections_map_of_isIso_etaleSectionsBaseChangeMap
     {U : AlgebraicSpaces D.B (limitBase D.system) D.containsLimitBase} (j : U ⟶ D.X.left)
     (hj : IsEtale D.B (limitBase D.system) D.containsLimitBase j.hom)
-    (hUqc : IsQuasiCompactSpace D.B (limitBase D.system) D.containsLimitBase U.obj)
+    (hUqc : IsQuasiCompactSpace D.B (limitBase D.system) D.containsLimitBase U.1)
     (hUqs : IsAbsolutelyQuasiSeparated D.B (limitBase D.system) D.containsLimitBase
-      D.B.contains_terminal U.obj) (n : ℕ)
+      D.B.contains_terminal U.1) (n : ℕ)
     (h : IsIso (D.etaleSectionsBaseChangeMap j DQ adj n)) :
     IsIso ((representedAffineDerivedSections D.B (limitBase D.system) D.containsLimitBase
         (baseObjectAt D.system D.B D.containsLimitBase D.containsBaseAt n)).map
@@ -117,7 +109,7 @@ quasi-compact and quasi-separated, so `RΓ_{Aₙ}(Uₙ, τₙ|_{Uₙ})` is inver
 theorem isIso_coheratorLimitPullbackMap_of_forall_isIso_etaleSectionsBaseChangeMap
     (h : ∀ (n : ℕ) (U : AlgebraicSpaces D.B (limitBase D.system) D.containsLimitBase)
       (j : U ⟶ D.X.left), IsEtale D.B (limitBase D.system) D.containsLimitBase j.hom →
-      IsAffineSpace D.B (limitBase D.system) D.containsLimitBase U.obj →
+      IsAffineSpace D.B (limitBase D.system) D.containsLimitBase U.1 →
       IsIso (D.etaleSectionsBaseChangeMap j DQ adj n))
     (n : ℕ) : IsIso (D.coheratorLimitPullbackMap DQ adj n) :=
   D.isIso_coheratorLimitPullbackMap_of_forall_isAffineSpace DQ adj (fun m U j hj hU =>

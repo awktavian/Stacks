@@ -141,7 +141,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (T : BigFppf
 public abbrev objScheme : Scheme.{u} := (toScheme B S hS).obj T
 
 /-- The scheme of an object of the big fppf category over `S` is one of the site. -/
-public theorem contains_objScheme : B.Contains (objScheme B S hS T) := T.left.property
+public theorem contains_objScheme : B.Contains (objScheme B S hS T) := T.left.2
 
 /-- The structure morphism `f : X ⟶ S` of an object of the big fppf category over `S`. -/
 public abbrev objHom : objScheme B S hS T ⟶ S := T.hom.hom
@@ -327,7 +327,7 @@ public theorem comparisonComp_objStarIso :
         (objSliceStructureMap B S hS T) := by
   ext : 2
   funext V
-  change (structureMap B S hS).hom.app V ≫
+  show (structureMap B S hS).hom.app V ≫
       (structureSheaf B S hS).obj.map
         (prod.snd : T ⨯ (opensToBig B S hS).obj V.unop ⟶ (opensToBig B S hS).obj V.unop).op ≫
       (structureSheaf B S hS).obj.map
@@ -359,7 +359,7 @@ public theorem comparisonComp_objStarIso :
     ((hom_hom_eq B S hS (homOfRangeLe B S hS V.unop
         (range_le_of_le_preimage B S hS T V.unop _ le_rfl))).symm.trans
       (objToBig_obj_left_hom_hom B S hS T _))
-  change (forget₂ CommRingCat RingCat.{u}).map (Scheme.Opens.topIso (X := S) V.unop).inv ≫
+  show (forget₂ CommRingCat RingCat.{u}).map (Scheme.Opens.topIso (X := S) V.unop).inv ≫
       (forget₂ CommRingCat RingCat.{u}).map
         ((homOfRangeLe B S hS V.unop
           (range_le_of_le_preimage B S hS T V.unop _ le_rfl)).left.hom).appTop =

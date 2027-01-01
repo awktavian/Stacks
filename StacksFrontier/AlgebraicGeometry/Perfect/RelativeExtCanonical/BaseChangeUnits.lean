@@ -45,7 +45,8 @@ open Stacks.Cohomology.RelativeExt
 
 attribute [local instance] HasDerivedCategory.standard
 
-attribute [local implicit_reducible] structureSheafRing Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] structureSheafRing TopCat.Sheaf TopCat.Presheaf.IsSheaf
+  Stacks.SheafOfModules.Tensor.ringSheaf AlgebraicGeometry.SheafedSpace.sheaf
 
 variable {X S S' X' : RingedSpace.{u, u}} (f : X ⟶ S) (g : S' ⟶ S) (f' : X' ⟶ S') (g' : X' ⟶ X)
   [HasSheafify (Opens.grothendieckTopology X.carrier) AddCommGrpCat.{u}]

@@ -48,13 +48,6 @@ underlying abelian sheaf of a sheaf of `Λ̲`-modules is killed by the additive 
 * [Stacks Project, Tag 03FD](https://stacks.math.columbia.edu/tag/03FD)
 -/
 
-attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.enoughInjectives_ringedTopos
-attribute [local instance]
-  Stacks.EtaleCohomology.EtaleCoefficients.isGrothendieckAbelian_pointRingedTopos
-attribute [local instance]
-  Stacks.EtaleCohomology.EtaleCoefficients.isGrothendieckAbelian_ringedTopos
-attribute [local instance] Stacks.PointRingedSite.ev_faithful
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
@@ -116,25 +109,29 @@ abbrev pushforwardToPoint :=
   pushforwardModules (X := ringedTopos Λ X) (Y := pointRingedTopos Λ) (toPoint Λ X)
 
 /-- The direct image to the point preserves finite limits. -/
-theorem preservesFiniteLimits_pushforwardToPoint : PreservesFiniteLimits (pushforwardToPoint Λ X) :=
+instance : PreservesFiniteLimits (pushforwardToPoint Λ X) :=
   pushforwardModules_preservesFiniteLimits (toPoint Λ X)
 
-attribute [local instance]
-  Stacks.EtaleCohomology.ProjectionFormulaConstant.preservesFiniteLimits_pushforwardToPoint
-
 /-- The direct image to the point is additive. -/
-theorem additive_pushforwardToPoint : (pushforwardToPoint Λ X).Additive :=
+instance : (pushforwardToPoint Λ X).Additive :=
   Functor.additive_of_preserves_binary_products _
 
-attribute [local instance]
-  Stacks.EtaleCohomology.ProjectionFormulaConstant.additive_pushforwardToPoint
+/-- Passing from a sheaf of modules over the étale ringed topos to its underlying abelian sheaf
+preserves finite colimits. -/
+instance : PreservesFiniteColimits (SheafOfModules.toSheaf.{u + 1} (etaleRing Λ X)) :=
+  ⟨fun _ _ _ => SheafOfModules.preservesColimitsOfShape_toSheaf _⟩
+
+/-- Sections over the point preserve finite colimits. -/
+instance : PreservesFiniteColimits (pointSections Λ) := by
+  have := ModuleCat.forget₂PreservesColimitsOfSize.{u + 1, u + 1, u + 1, u + 1} (pointScalars Λ)
+  exact comp_preservesFiniteColimits _ _
+
+/-- Sections over the point preserve finite limits. -/
+instance : PreservesFiniteLimits (pointSections Λ) :=
+  comp_preservesFiniteLimits _ _
 
 /-- Sections over the point preserve homology. -/
-theorem preservesHomology_pointSections :
-    (pointSections Λ).PreservesHomology := Functor.preservesHomologyOfExact _
-
-attribute [local instance]
-  Stacks.EtaleCohomology.ProjectionFormulaConstant.preservesHomology_pointSections
+instance : (pointSections Λ).PreservesHomology := Functor.preservesHomologyOfExact _
 
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
@@ -184,7 +181,7 @@ theorem nsmul_id_toSheaf_eq_zero {n : ℕ} (hn : (n : Λ) = 0)
     n • 𝟙 ((SheafOfModules.toSheaf.{u + 1} (etaleRing Λ X)).obj M) = 0 := by
   ext U x
   let y : M.val.obj U := x
-  change n • y = 0
+  show n • y = 0
   rw [← Nat.cast_smul_eq_nsmul ((etaleRing Λ X).obj.obj U), natCast_etaleRing_eq_zero Λ X hn,
     zero_smul]
 
@@ -194,6 +191,15 @@ theorem nsmul_id_toSheaf_eq_zero {n : ℕ} (hn : (n : Λ) = 0)
 theorem isZero_of_isZero_pointSections {M : SheafOfModules.{u + 1} (pointRing Λ)}
     (h : IsZero ((pointSections Λ).obj M)) : IsZero M :=
   (IsZero.iff_id_eq_zero _).2 ((pointSections Λ).map_injective (h.eq_of_src _ _))
+
+/-- Sections over the point preserve coproducts. -/
+instance (I : Type (u + 1)) : PreservesColimitsOfShape (Discrete I) (pointSections Λ) := by
+  have := ModuleCat.forget₂PreservesColimitsOfSize.{u + 1, u + 1, u + 1, u + 1} (pointScalars Λ)
+  infer_instance
+
+/-- Sections over the point reflect coproducts. -/
+instance (I : Type (u + 1)) : ReflectsColimitsOfShape (Discrete I) (pointSections Λ) :=
+  reflectsColimitsOfShape_of_reflectsIsomorphisms
 
 /-! ### Finite cohomological dimension and direct sums for the direct image to the point -/
 
@@ -215,7 +221,7 @@ theorem preservesColimitsOfShape_rightDerived_pushforwardToPoint (q : ℕ) (I : 
 /-- **Finite cohomological dimension of `X` and torsion coefficients bound the higher direct
 images to the point.** -/
 theorem exists_isZero_rightDerived_pushforwardToPoint
-    (hcd : Scheme.etaleCohomologicalDimension X < ⊤) (hΛ : IsAddTorsion Λ) :
+    (hcd : Scheme.etaleCohomologicalDimension X < ⊤) (hΛ : AddMonoid.IsTorsion Λ) :
     ∃ d : ℕ, ∀ q : ℕ, d ≤ q → ∀ M : SheafOfModules.{u + 1} (etaleRing Λ X),
       IsZero (((pushforwardToPoint Λ X).rightDerived q).obj M) := by
   obtain ⟨d, hd⟩ := exists_isZero_rightDerived_Γ_site X hcd
@@ -231,7 +237,7 @@ theorem exists_isZero_rightDerived_pushforwardToPoint
 with direct sums when `X` is quasi-compact and quasi-separated with `cd(X) < ∞` and `Λ` is a
 torsion ring. This is [Stacks, Tag 0F11] (2). -/
 theorem preservesColimitsOfShape_derivedPushforward_toPoint
-    (hcd : Scheme.etaleCohomologicalDimension X < ⊤) (hΛ : IsAddTorsion Λ)
+    (hcd : Scheme.etaleCohomologicalDimension X < ⊤) (hΛ : AddMonoid.IsTorsion Λ)
     (I : Type (u + 1)) :
     PreservesColimitsOfShape (Discrete I)
       (Stacks.Cohomology.DerivedPushforward.derivedPushforward (X := ringedTopos Λ X)

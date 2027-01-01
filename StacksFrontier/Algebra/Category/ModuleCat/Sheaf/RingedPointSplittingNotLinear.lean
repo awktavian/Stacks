@@ -143,10 +143,10 @@ theorem twistedSMul_eq_of_equivariant_of_evalOne (sm : R → (G → M) → (G �
     sm r f = twistedSMul G R M r f := by
   funext σ
   have h₁ : sm r f σ = translate G M σ (sm r f) 1 := by
-    change sm r f σ = sm r f (1 * σ)
+    show sm r f σ = sm r f (1 * σ)
     rw [one_mul]
   have h₂ : translate G M σ f 1 = f σ := by
-    change f (1 * σ) = f σ
+    show f (1 * σ) = f σ
     rw [one_mul]
   rw [h₁, hequiv σ r f, heval (σ • r) (translate G M σ f), h₂]
   rfl
@@ -178,22 +178,22 @@ def stalkRingEquiv : equivariantSubring G R (Action.leftRegular G) ≃+* R :=
 
 /-- The identification `𝒪_p = R` is evaluation at `1_G`. -/
 theorem stalkRingEquiv_apply (s : equivariantSubring G R (Action.leftRegular G)) :
-    stalkRingEquiv G R s = s.val (1 : G) := rfl
+    stalkRingEquiv G R s = s.1 (1 : G) := rfl
 
 /-- The section of `𝒪` over `{}_G G` that the identification `𝒪_p = R` attaches to `r` takes the
 value `r` at `1_G`. -/
-theorem coe_stalkRingEquiv_symm_one (r : R) : ((stalkRingEquiv G R).symm r).val (1 : G) = r :=
+theorem coe_stalkRingEquiv_symm_one (r : R) : ((stalkRingEquiv G R).symm r).1 (1 : G) = r :=
   (stalkRingEquiv_apply G R _).symm.trans ((stalkRingEquiv G R).apply_symm_apply r)
 
 /-- A section of `𝒪` over the regular `G`-set is determined by its value at `1_G`: equivariance
 gives `s(σ) = σ(s(1_G))`. This is where the twist of the source's formula comes from. -/
 theorem coe_equivariantSubring_apply (s : equivariantSubring G R (Action.leftRegular G))
-    (σ : G) : s.val σ = σ • s.val (1 : G) :=
-  (congrArg s.val (mul_one σ)).symm.trans (s.property σ (1 : G))
+    (σ : G) : s.1 σ = σ • s.1 (1 : G) :=
+  (congrArg s.1 (mul_one σ)).symm.trans (s.2 σ (1 : G))
 
 /-- The section of `𝒪` over `{}_G G` attached to `r` takes the value `σ(r)` at `σ`. -/
 private theorem coe_stalkRingEquiv_symm_apply (r : R) (σ : G) :
-    ((stalkRingEquiv G R).symm r).val σ = σ • r :=
+    ((stalkRingEquiv G R).symm r).1 σ = σ • r :=
   (coe_equivariantSubring_apply G R _ σ).trans
     (congrArg (fun x => σ • x) (coe_stalkRingEquiv_symm_one G R r))
 
@@ -204,7 +204,7 @@ sections through the structure map, so the action is the pointwise one. Over `X 
 sections compute the stalk (Stacks 05V9), this is the action of `𝒪_p` on
 `p⁻¹p_*M = Map(G, M)`. -/
 def sectionsSMul (s : equivariantSubring G R (Action.leftRegular G)) (f : G → M) : G → M :=
-  fun σ => s.val σ • f σ
+  fun σ => s.1 σ • f σ
 
 /-- The pointwise action of the stalk ring on `Map(G, M)` is a module structure. -/
 @[instance_reducible] def sectionsModule :
@@ -214,12 +214,12 @@ def sectionsSMul (s : equivariantSubring G R (Action.leftRegular G)) (f : G → 
     change ((1 : R)) • f σ = f σ
     rw [one_smul]
   mul_smul s s' f := funext fun σ => by
-    change (s.val σ * s'.val σ) • f σ = s.val σ • s'.val σ • f σ
+    change (s.1 σ * s'.1 σ) • f σ = s.1 σ • s'.1 σ • f σ
     rw [mul_smul]
-  smul_zero s := funext fun σ => smul_zero (s.val σ)
-  smul_add s f g := funext fun σ => smul_add (s.val σ) (f σ) (g σ)
+  smul_zero s := funext fun σ => smul_zero (s.1 σ)
+  smul_add s f g := funext fun σ => smul_add (s.1 σ) (f σ) (g σ)
   add_smul s s' f := funext fun σ => by
-    change (s.val σ + s'.val σ) • f σ = s.val σ • f σ + s'.val σ • f σ
+    change (s.1 σ + s'.1 σ) • f σ = s.1 σ • f σ + s'.1 σ • f σ
     rw [add_smul]
   zero_smul f := funext fun σ => by
     change ((0 : R)) • f σ = 0
@@ -240,8 +240,8 @@ translation of the argument (Stacks 05V9) and `p_*M` is a module over `𝒪`, so
 theorem translate_realSMul (g : G) (r : R) (f : G → M) :
     translate G M g (realSMul G R M r f) = realSMul G R M (g • r) (translate G M g f) :=
   funext fun σ => by
-    change ((stalkRingEquiv G R).symm r).val (σ * g) • f (σ * g) =
-      ((stalkRingEquiv G R).symm (g • r)).val σ • f (σ * g)
+    show ((stalkRingEquiv G R).symm r).1 (σ * g) • f (σ * g) =
+      ((stalkRingEquiv G R).symm (g • r)).1 σ • f (σ * g)
     rw [coe_stalkRingEquiv_symm_apply, coe_stalkRingEquiv_symm_apply, mul_smul]
 
 /-- **Evaluation at `1_G` is `R`-linear for the actual module structure on `p⁻¹p_*M`.** That map

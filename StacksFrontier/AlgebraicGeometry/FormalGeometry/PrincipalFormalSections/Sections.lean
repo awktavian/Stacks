@@ -55,17 +55,17 @@ variable {A : Type u} [CommRing A]
 
 /-- A locally fractional section is determined by its values at the points of the open. -/
 theorem ext_moduleSections {M : ModuleCat.{v} A} {U : Opens (PrimeSpectrum.Top A)}
-    {s t : moduleSections M U} (h : ∀ x : U, s.val x = t.val x) : s = t :=
+    {s t : moduleSections M U} (h : ∀ x : U, s.1 x = t.1 x) : s = t :=
   Subtype.ext (funext h)
 
 /-- The value of the image of a section under a module map is the localized map applied to the
 value. -/
 theorem moduleSectionsMap_apply_val {M N : ModuleCat.{v} A} (g : M ⟶ N)
     (U : Opens (PrimeSpectrum.Top A)) (s : moduleSections M U) (x : U) :
-    (moduleSectionsMap g U s).val x =
-      IsLocalizedModule.map x.val.asIdeal.primeCompl
+    (moduleSectionsMap g U s).1 x =
+      IsLocalizedModule.map x.1.asIdeal.primeCompl
         (LocalizedModule.mkLinearMap _ (M : Type v))
-        (LocalizedModule.mkLinearMap _ (N : Type v)) g.hom (s.val x) :=
+        (LocalizedModule.mkLinearMap _ (N : Type v)) g.hom (s.1 x) :=
   rfl
 
 /-! ### Modules annihilated by a scalar -/
@@ -77,7 +77,7 @@ theorem localizedModule_eq_zero_of_smul_eq_zero {M : Type v} [AddCommGroup M] [M
   induction z using LocalizedModule.induction_on with
   | _ m s =>
     refine Eq.trans (LocalizedModule.mk_eq.2 ⟨⟨a, hp⟩, ?_⟩) (LocalizedModule.zero_mk s)
-    change (a • (s • m) : M) = a • (s • (0 : M))
+    show (a • (s • m) : M) = a • (s • (0 : M))
     rw [smul_zero, smul_zero, smul_comm, hM, smul_zero]
 
 /-- A scalar annihilating a module annihilates every section of the associated module. -/
@@ -85,8 +85,8 @@ theorem smul_eq_zero_of_forall_smul_eq_zero {M : ModuleCat.{v} A} {a : A}
     (hM : ∀ m : M, a • m = 0) {U : Opens (PrimeSpectrum.Top A)} (s : moduleSections M U) :
     a • s = 0 := by
   refine ext_moduleSections fun x ↦ ?_
-  change a • s.val x = 0
-  induction (s.val x) using LocalizedModule.induction_on with
+  show a • s.1 x = 0
+  induction (s.1 x) using LocalizedModule.induction_on with
   | _ m t =>
     refine Eq.trans (LocalizedModule.smul'_mk a m t) ?_
     rw [hM]
@@ -97,7 +97,7 @@ theorem moduleSections_eq_zero_of_le_basicOpen {M : ModuleCat.{v} A} {a : A}
     (hM : ∀ m : M, a • m = 0) {U : Opens (PrimeSpectrum.Top A)} (hU : U ≤ basicOpen a)
     (s : moduleSections M U) : s = 0 :=
   ext_moduleSections fun x ↦
-    localizedModule_eq_zero_of_smul_eq_zero (hU x.property) hM (s.val x)
+    localizedModule_eq_zero_of_smul_eq_zero (hU x.2) hM (s.1 x)
 
 /-! ### Extension across the locus where the annihilating scalar is invertible -/
 
@@ -112,34 +112,33 @@ theorem bijective_moduleSectionsRestrict_of_smul_eq_zero {M : ModuleCat.{v} A} {
   constructor
   · intro s t hst
     refine ext_moduleSections fun x ↦ ?_
-    by_cases hx : x.val ∈ V
-    · exact congrFun (congrArg Subtype.val hst) ⟨x.val, hx⟩
-    · exact (localizedModule_eq_zero_of_smul_eq_zero (hcov x.val x.property hx) hM _).trans
-        (localizedModule_eq_zero_of_smul_eq_zero (hcov x.val x.property hx) hM _).symm
+    by_cases hx : x.1 ∈ V
+    · exact congrFun (congrArg Subtype.val hst) ⟨x.1, hx⟩
+    · exact (localizedModule_eq_zero_of_smul_eq_zero (hcov x.1 x.2 hx) hM _).trans
+        (localizedModule_eq_zero_of_smul_eq_zero (hcov x.1 x.2 hx) hM _).symm
   · intro t
-    set F : (x : U) → LocalizedModule x.val.asIdeal.primeCompl (M : Type v) :=
-      fun x ↦ if h : x.val ∈ V then t.val ⟨x.val, h⟩ else 0 with hFdef
+    set F : (x : U) → LocalizedModule x.1.asIdeal.primeCompl (M : Type v) :=
+      fun x ↦ if h : x.1 ∈ V then t.1 ⟨x.1, h⟩ else 0 with hFdef
     have hFV : ∀ (y : PrimeSpectrum A) (hyU : y ∈ U) (hyV : y ∈ V),
-        F ⟨y, hyU⟩ = t.val ⟨y, hyV⟩ := fun y hyU hyV ↦ dite_eq_left hyV
+        F ⟨y, hyU⟩ = t.1 ⟨y, hyV⟩ := fun y hyU hyV ↦ dif_pos hyV
     have hFzero : ∀ (y : PrimeSpectrum A) (hyU : y ∈ U), a ∉ y.asIdeal → F ⟨y, hyU⟩ = 0 := by
       intro y hyU hy
       by_cases hyV : y ∈ V
       · exact (hFV y hyU hyV).trans (localizedModule_eq_zero_of_smul_eq_zero hy hM _)
-      · exact dite_eq_right hyV
+      · exact dif_neg hyV
     have hmem : ((moduleIsFractionPrelocal M).sheafify).pred F := by
       intro x
-      by_cases hx : x.val ∈ V
-      · obtain ⟨W, hxW, i, m, b, hmb⟩ := t.property ⟨x.val, hx⟩
+      by_cases hx : x.1 ∈ V
+      · obtain ⟨W, hxW, i, m, b, hmb⟩ := t.2 ⟨x.1, hx⟩
         refine ⟨W, hxW, i ≫ homOfLE hVU, m, b, fun y ↦ ?_⟩
         obtain ⟨hby, hy⟩ := hmb y
-        exact ⟨hby, (hFV y.val ((i ≫ homOfLE hVU) y).property (i y).property).trans hy⟩
-      · refine ⟨U ⊓ basicOpen a, ⟨x.property, hcov x.val x.property hx⟩, homOfLE inf_le_left, 0, 1,
-          fun y ↦ ?_⟩
+        exact ⟨hby, (hFV y.1 ((i ≫ homOfLE hVU) y).2 (i y).2).trans hy⟩
+      · refine ⟨U ⊓ basicOpen a, ⟨x.2, hcov x.1 x.2 hx⟩, homOfLE inf_le_left, 0, 1, fun y ↦ ?_⟩
         refine ⟨by simp [Ideal.IsPrime.one_notMem], ?_⟩
-        exact (hFzero y.val ((inf_le_left : U ⊓ basicOpen a ≤ U) y.property) y.property.2).trans
+        exact (hFzero y.1 ((inf_le_left : U ⊓ basicOpen a ≤ U) y.2) y.2.2).trans
           (LocalizedModule.zero_mk 1).symm
     refine ⟨⟨F, hmem⟩, ext_moduleSections fun x ↦ ?_⟩
-    exact hFV x.val (hVU x.property) x.property
+    exact hFV x.1 (hVU x.2) x.2
 
 /-! ### Sections killed on a standard open -/
 
@@ -192,18 +191,18 @@ theorem exists_pow_smul_eq_zero_of_restrict_basicOpen_eq_zero {M : ModuleCat.{v}
         rw [map_pow]; exact hunit.pow _
       exact (Module.End.isUnit_iff _).1 this
     refine hpow.1 ?_
-    change (gs i ^ (e + n)) • (g ^ e • moduleSectionsRestrict M (hle i) s) =
+    show (gs i ^ (e + n)) • (g ^ e • moduleSectionsRestrict M (hle i) s) =
       (gs i ^ (e + n)) • (0 : moduleSections M (basicOpen (gs i)))
     rw [smul_zero, smul_smul]
     exact hc
   choose e he using key
   refine ⟨Finset.univ.sup e, ext_moduleSections fun x ↦ ?_⟩
-  obtain ⟨i, hi⟩ := Opens.mem_iSup.mp (hU.le x.property)
+  obtain ⟨i, hi⟩ := Opens.mem_iSup.mp (hU.le x.2)
   have hvan : (g ^ Finset.univ.sup e) • moduleSectionsRestrict M (hle i) s = 0 := by
     have hdvd : e i ≤ Finset.univ.sup e := Finset.le_sup (Finset.mem_univ i)
     rw [show Finset.univ.sup e = (Finset.univ.sup e - e i) + e i by omega, pow_add, mul_smul,
       he i, smul_zero]
-  have hval := congrFun (congrArg Subtype.val hvan) ⟨x.val, hi⟩
+  have hval := congrFun (congrArg Subtype.val hvan) ⟨x.1, hi⟩
   exact hval
 
 
@@ -240,7 +239,7 @@ theorem moduleSectionsRestrict_moduleSectionsMk {M : ModuleCat.{v} A}
 applied to the value of `s` at `x`. -/
 theorem moduleSectionsMap_apply_val' {M N : ModuleCat.{v} A} (u : M ⟶ N)
     (U : Opens (PrimeSpectrum.Top A)) (s : moduleSections M U) (x : U) :
-    (moduleSectionsMap u U s).val x = locMap u x.val (s.val x) :=
+    (moduleSectionsMap u U s).1 x = locMap u x.1 (s.1 x) :=
   rfl
 
 /-- A fraction vanishes exactly when its numerator is annihilated by the multiplicative set. -/
@@ -271,7 +270,7 @@ private theorem mk_eq_locMap_mk_of_smul_eq {M N : ModuleCat.{v} A} (u : M ⟶ N)
       locMap u p (LocalizedModule.mk m (⟨c, hc⟩ * ⟨b, hb⟩ : p.asIdeal.primeCompl)) := by
   rw [locMap_mk]
   refine (LocalizedModule.mk_eq).2 ⟨1, ?_⟩
-  change (1 : A) • (c * b) • z = (1 : A) • b • u m
+  show (1 : A) • (c * b) • z = (1 : A) • b • u m
   rw [one_smul, one_smul, ← hcm, mul_smul, smul_comm]
 
 /-- If every element of `M` killed by `u` is killed by an element outside `p`, then the
@@ -294,8 +293,8 @@ theorem injective_locMap {M N : ModuleCat.{v} A} (u : M ⟶ N) {p : PrimeSpectru
       exact hc
     obtain ⟨d, hd, hdm⟩ := hinj _ hum
     refine (localizedModule_mk_eq_zero_iff m t).2 ⟨⟨d * (c : A), ?_⟩, ?_⟩
-    · exact Submonoid.mul_mem _ hd c.property
-    · rw [show ((⟨d * (c : A), Submonoid.mul_mem _ hd c.property⟩ :
+    · exact Submonoid.mul_mem _ hd c.2
+    · rw [show ((⟨d * (c : A), Submonoid.mul_mem _ hd c.2⟩ :
           p.asIdeal.primeCompl) : A) = d * (c : A) from rfl, mul_smul]
       exact hdm
 
@@ -308,10 +307,10 @@ theorem surjective_locMap {M N : ModuleCat.{v} A} (u : M ⟶ N) {p : PrimeSpectr
   induction w using LocalizedModule.induction_on with
   | _ z t =>
     obtain ⟨c, hc, m, hcm⟩ := hsurj z
-    refine ⟨LocalizedModule.mk m ⟨c * (t : A), Submonoid.mul_mem _ hc t.property⟩, ?_⟩
+    refine ⟨LocalizedModule.mk m ⟨c * (t : A), Submonoid.mul_mem _ hc t.2⟩, ?_⟩
     rw [locMap_mk]
     refine (LocalizedModule.mk_eq).2 ⟨1, ?_⟩
-    change (1 : A) • (t : A) • u m = (1 : A) • (c * (t : A)) • z
+    show (1 : A) • (t : A) • u m = (1 : A) • (c * (t : A)) • z
     rw [one_smul, one_smul, ← hcm, mul_smul, smul_comm]
 
 /-- **A locally bijective module map is bijective on sections.** If at every point of `V` the
@@ -323,27 +322,27 @@ theorem bijective_moduleSectionsMap {M N : ModuleCat.{v} A} (u : M ⟶ N)
     (hsurj : ∀ p ∈ V, ∀ z : N, ∃ c ∈ p.asIdeal.primeCompl, ∃ m : M, c • z = u m) :
     Function.Bijective (moduleSectionsMap u V) := by
   classical
-  have hI : ∀ x : V, Function.Injective (locMap u x.val) := fun x ↦
-    injective_locMap u (hinj x.val x.property)
-  have hS : ∀ x : V, Function.Surjective (locMap u x.val) := fun x ↦
-    surjective_locMap u (hsurj x.val x.property)
+  have hI : ∀ x : V, Function.Injective (locMap u x.1) := fun x ↦
+    injective_locMap u (hinj x.1 x.2)
+  have hS : ∀ x : V, Function.Surjective (locMap u x.1) := fun x ↦
+    surjective_locMap u (hsurj x.1 x.2)
   constructor
   · intro s₁ s₂ h
     refine ext_moduleSections fun x ↦ hI x ?_
     exact congrFun (congrArg Subtype.val h) x
   · intro t
-    choose F hF using fun x : V ↦ hS x (t.val x)
+    choose F hF using fun x : V ↦ hS x (t.1 x)
     have hmem : ((moduleIsFractionPrelocal M).sheafify).pred F := by
       intro x
-      obtain ⟨W, hxW, i, z, b, hzb⟩ := t.property x
-      obtain ⟨c, hc, m, hcm⟩ := hsurj x.val x.property z
+      obtain ⟨W, hxW, i, z, b, hzb⟩ := t.2 x
+      obtain ⟨c, hc, m, hcm⟩ := hsurj x.1 x.2 z
       refine ⟨W ⊓ basicOpen c, ⟨hxW, hc⟩,
         homOfLE ((inf_le_left : W ⊓ basicOpen c ≤ W).trans i.le), m, c * b, fun y ↦ ?_⟩
-      have hby : b ∉ y.val.asIdeal := (hzb ⟨y.val, y.property.1⟩).1
-      have hcy : c ∉ y.val.asIdeal := y.property.2
-      refine ⟨fun hmem ↦ (y.val.isPrime.mem_or_mem hmem).elim hcy hby, hI _ ?_⟩
+      have hby : b ∉ y.1.asIdeal := (hzb ⟨y.1, y.2.1⟩).1
+      have hcy : c ∉ y.1.asIdeal := y.2.2
+      refine ⟨fun hmem ↦ (y.1.2.mem_or_mem hmem).elim hcy hby, hI _ ?_⟩
       rw [hF]
-      exact (hzb ⟨y.val, y.property.1⟩).2.trans (mk_eq_locMap_mk_of_smul_eq u hcy hby hcm)
+      exact (hzb ⟨y.1, y.2.1⟩).2.trans (mk_eq_locMap_mk_of_smul_eq u hcy hby hcm)
     refine ⟨⟨F, hmem⟩, ext_moduleSections fun x ↦ hF x⟩
 
 /-! ### Left exactness -/
@@ -362,29 +361,29 @@ theorem exists_moduleSectionsMap_eq_of_map_eq_zero {M N P : ModuleCat.{v} A}
       (LocalizedModule.mkLinearMap p.asIdeal.primeCompl (N : Type v)) a.hom hinj
   have hExa : ∀ p : PrimeSpectrum A, Function.Exact (locMap a p) (locMap b p) := fun p ↦
     LocalizedModule.map_exact _ a.hom b.hom hex
-  have hval : ∀ x : V, ∃ w, locMap a x.val w = s.val x := by
+  have hval : ∀ x : V, ∃ w, locMap a x.1 w = s.1 x := by
     intro x
-    refine (hExa x.val (s.val x)).1 ?_
+    refine (hExa x.1 (s.1 x)).1 ?_
     exact congrFun (congrArg Subtype.val hs) x
   choose T hT using hval
   have hmem : ((moduleIsFractionPrelocal M).sheafify).pred T := by
     intro x
-    obtain ⟨W, hxW, i, z, d, hzd⟩ := s.property x
-    have hzx : locMap b x.val (s.val x) = 0 := congrFun (congrArg Subtype.val hs) x
-    have hmkb : LocalizedModule.mk (b z) ((⟨d, (hzd ⟨x.val, hxW⟩).1⟩ :
-        x.val.asIdeal.primeCompl)) = 0 := by
-      rw [← locMap_mk b x.val z]
-      refine Eq.trans (congrArg (locMap b x.val) ?_) hzx
-      exact ((hzd ⟨x.val, hxW⟩).2).symm
+    obtain ⟨W, hxW, i, z, d, hzd⟩ := s.2 x
+    have hzx : locMap b x.1 (s.1 x) = 0 := congrFun (congrArg Subtype.val hs) x
+    have hmkb : LocalizedModule.mk (b z) ((⟨d, (hzd ⟨x.1, hxW⟩).1⟩ :
+        x.1.asIdeal.primeCompl)) = 0 := by
+      rw [← locMap_mk b x.1 z]
+      refine Eq.trans (congrArg (locMap b x.1) ?_) hzx
+      exact ((hzd ⟨x.1, hxW⟩).2).symm
     obtain ⟨c, hc⟩ := (localizedModule_mk_eq_zero_iff (b z) _).1 hmkb
     obtain ⟨m, hm⟩ := (hex ((c : A) • z)).1 (by rw [map_smul]; exact hc)
-    refine ⟨W ⊓ basicOpen (c : A), ⟨hxW, c.property⟩,
+    refine ⟨W ⊓ basicOpen (c : A), ⟨hxW, c.2⟩,
       homOfLE ((inf_le_left : W ⊓ basicOpen (c : A) ≤ W).trans i.le), m, (c : A) * d, fun y ↦ ?_⟩
-    have hdy : d ∉ y.val.asIdeal := (hzd ⟨y.val, y.property.1⟩).1
-    have hcy : (c : A) ∉ y.val.asIdeal := y.property.2
-    refine ⟨fun hmem ↦ (y.val.isPrime.mem_or_mem hmem).elim hcy hdy, hIa _ ?_⟩
+    have hdy : d ∉ y.1.asIdeal := (hzd ⟨y.1, y.2.1⟩).1
+    have hcy : (c : A) ∉ y.1.asIdeal := y.2.2
+    refine ⟨fun hmem ↦ (y.1.2.mem_or_mem hmem).elim hcy hdy, hIa _ ?_⟩
     rw [hT]
-    exact (hzd ⟨y.val, y.property.1⟩).2.trans (mk_eq_locMap_mk_of_smul_eq a hcy hdy hm.symm)
+    exact (hzd ⟨y.1, y.2.1⟩).2.trans (mk_eq_locMap_mk_of_smul_eq a hcy hdy hm.symm)
   exact ⟨⟨T, hmem⟩, ext_moduleSections fun x ↦ hT x⟩
 
 
@@ -402,7 +401,7 @@ theorem locMap_comp {M N P : ModuleCat.{v} A} (u : M ⟶ N) (v : N ⟶ P) (p : P
 theorem moduleSectionsMap_comp_apply {M N P : ModuleCat.{v} A} (u : M ⟶ N) (v : N ⟶ P)
     (U : Opens (PrimeSpectrum.Top A)) (s : moduleSections M U) :
     moduleSectionsMap (u ≫ v) U s = moduleSectionsMap v U (moduleSectionsMap u U s) :=
-  ext_moduleSections fun x ↦ locMap_comp u v x.val (s.val x)
+  ext_moduleSections fun x ↦ locMap_comp u v x.1 (s.1 x)
 
 /-- The localization at a prime of multiplication by `a` is multiplication by `a`. -/
 theorem locMap_lsmul {M : ModuleCat.{v} A} (a : A) (p : PrimeSpectrum A)
@@ -415,16 +414,16 @@ theorem locMap_lsmul {M : ModuleCat.{v} A} (a : A) (p : PrimeSpectrum A)
 theorem moduleSectionsMap_lsmul {M : ModuleCat.{v} A} (a : A)
     (U : Opens (PrimeSpectrum.Top A)) (s : moduleSections M U) :
     moduleSectionsMap (ModuleCat.ofHom (LinearMap.lsmul A (M : Type v) a)) U s = a • s :=
-  ext_moduleSections fun x ↦ locMap_lsmul a x.val (s.val x)
+  ext_moduleSections fun x ↦ locMap_lsmul a x.1 (s.1 x)
 
 /-- An injective module map induces an injective map on sections over any open. -/
 theorem injective_moduleSectionsMap {M N : ModuleCat.{v} A} (u : M ⟶ N)
     (hu : Function.Injective u.hom) (U : Opens (PrimeSpectrum.Top A)) :
     Function.Injective (moduleSectionsMap u U) := by
   intro s₁ s₂ h
-  refine ext_moduleSections fun x ↦ IsLocalizedModule.map_injective x.val.asIdeal.primeCompl
-    (LocalizedModule.mkLinearMap x.val.asIdeal.primeCompl (M : Type v))
-    (LocalizedModule.mkLinearMap x.val.asIdeal.primeCompl (N : Type v)) u.hom hu ?_
+  refine ext_moduleSections fun x ↦ IsLocalizedModule.map_injective x.1.asIdeal.primeCompl
+    (LocalizedModule.mkLinearMap x.1.asIdeal.primeCompl (M : Type v))
+    (LocalizedModule.mkLinearMap x.1.asIdeal.primeCompl (N : Type v)) u.hom hu ?_
   exact congrFun (congrArg Subtype.val h) x
 
 /-- The identity of `M` induces the identity on sections. -/
@@ -432,7 +431,7 @@ theorem moduleSectionsMap_id {M : ModuleCat.{v} A} (U : Opens (PrimeSpectrum.Top
     (s : moduleSections M U) : moduleSectionsMap (𝟙 M) U s = s := by
   refine ext_moduleSections fun x ↦ ?_
   rw [moduleSectionsMap_apply_val']
-  induction (s.val x) using LocalizedModule.induction_on with
+  induction (s.1 x) using LocalizedModule.induction_on with
   | _ m t => rw [locMap_mk]; rfl
 
 end Stacks.Algebraization.FormalSections

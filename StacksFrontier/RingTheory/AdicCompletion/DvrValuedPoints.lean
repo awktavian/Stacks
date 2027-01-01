@@ -82,7 +82,8 @@ theorem of_flat_adic_reductions {A C : Type*} [CommRing A] [CommRing C] [Algebra
     (fun P _ => LocalizedModule.mkLinearMap P.primeCompl C)
   intro P hP
   have hIP : I.map (algebraMap A C) ≤ P :=
-    (IsAdicComplete.le_jacobson (I.map (algebraMap A C))).trans (Ring.jacobson_le_of_isMaximal P)
+    (IsAdicComplete.le_jacobson_bot (I.map (algebraMap A C))).trans
+      (sInf_le ⟨bot_le, hP⟩)
   exact Module.Flat.of_flat_quotient_pow I C hquot P hIP
     (LocalizedModule P.primeCompl C) (LocalizedModule.mkLinearMap P.primeCompl C)
 
@@ -111,7 +112,7 @@ theorem of_faithfullyFlat_reduction {A C : Type*} [CommRing A] [CommRing C] [Alg
     exact (Submodule.restrictScalars_eq_top_iff _ _ _).mp htop
   have hmap : m₀.map (algebraMap (A ⧸ I) (C ⧸ J)) = ⊤ := by
     rw [Ideal.map_map]
-    change m.map ((Ideal.Quotient.mk J).comp (algebraMap A C)) = ⊤
+    show m.map ((Ideal.Quotient.mk J).comp (algebraMap A C)) = ⊤
     rw [← Ideal.map_map, hmC, Ideal.map_top]
   have hcomap := Ideal.comap_map_eq_self_of_faithfullyFlat (B := C ⧸ J) m₀
   rw [hmap, Ideal.comap_top] at hcomap
@@ -245,7 +246,7 @@ theorem exists_isDiscreteValuationRing_isExtension_of_flat
   have hinj : Function.Injective (algebraMap R (T ⧸ q)) := by
     rw [RingHom.injective_iff_ker_eq_bot, IsScalarTower.algebraMap_eq R T (T ⧸ q),
       ← RingHom.comap_ker]
-    change (RingHom.ker (Ideal.Quotient.mk q)).comap (algebraMap R T) = ⊥
+    show (RingHom.ker (Ideal.Quotient.mk q)).comap (algebraMap R T) = ⊥
     rw [Ideal.mk_ker, hqR']
   have : IsLocalRing (T ⧸ q) := IsLocalRing.of_surjective' (Ideal.Quotient.mk q)
     Ideal.Quotient.mk_surjective
@@ -345,7 +346,8 @@ theorem Cardinal.mk_tensorProduct_lt {A C R : Type u} [CommRing A] [CommRing C] 
   have hF : Function.Surjective
       (fun l : List (C × R) => (l.map fun x => x.1 ⊗ₜ[A] x.2).sum) := by
     intro x
-    induction x using TensorProduct.inductionOn with
+    induction x using TensorProduct.induction_on with
+    | zero => exact ⟨[], rfl⟩
     | tmul c r => exact ⟨[(c, r)], by simp⟩
     | add x y hx hy =>
       obtain ⟨lx, rfl⟩ := hx
@@ -391,8 +393,7 @@ theorem exists_isAdicComplete_isDiscreteValuationRing_ringHom
     Module.FaithfullyFlat.of_linearEquiv _ _
       (Algebra.TensorProduct.commRight A R C).symm.toLinearEquiv
   have hQff : Module.FaithfullyFlat R Q :=
-    Module.FaithfullyFlat.of_adicCompletion_map m
-      ((IsAdicComplete.le_jacobson m).trans Ideal.jacobson_bot.ge)
+    Module.FaithfullyFlat.of_adicCompletion_map m (IsAdicComplete.le_jacobson_bot m)
   have hQcard : #Q < kappa := AdicCompletion.mk_lt_of_isStrongPrelimit _ hk hsl
     (Cardinal.mk_tensorProduct_lt kappa hk hC hR)
   obtain ⟨W, hWring, hWdomain, hWdvr, hRW, hWext, hWcomplete, ⟨g⟩, hWcard⟩ :=
@@ -401,7 +402,7 @@ theorem exists_isAdicComplete_isDiscreteValuationRing_ringHom
     g.toRingHom.comp ((algebraMap P Q).comp
       (Algebra.TensorProduct.includeLeft : C →ₐ[A] P).toRingHom), ?_, hWcard⟩
   ext a
-  change g (algebraMap P Q (Algebra.TensorProduct.includeLeft (algebraMap A C a))) = _
+  show g (algebraMap P Q (Algebra.TensorProduct.includeLeft (algebraMap A C a))) = _
   have hin : (Algebra.TensorProduct.includeLeft : C →ₐ[A] P) (algebraMap A C a) =
       algebraMap R P (algebraMap A R a) :=
     congrArg (fun f : A →+* P => f a)

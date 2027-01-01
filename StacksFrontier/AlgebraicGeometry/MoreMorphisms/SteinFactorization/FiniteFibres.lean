@@ -11,7 +11,7 @@ public import Mathlib.RingTheory.Ideal.GoingUp
 
 Let `f : X ⟶ S` be universally closed, quasi-separated and locally of finite type, and let
 `X ⟶ f.normalization ⟶ S` be the factorization of
-`AlgebraicGeometry.Scheme.Hom.toNormalization_fromNormalization`.  Then every fibre of the integral
+`Stacks.SteinFactorization.toNormalization_fromNormalization`.  Then every fibre of the integral
 map `π = f.fromNormalization` is finite, and the residue field of `f.normalization` at a point is
 a finite extension of the residue field of `S` at its image.
 
@@ -57,7 +57,7 @@ public theorem krullDimLE_zero_of_isIntegral {R A : Type*} [CommRing R] [CommRin
   let := hR.toField
   refine Ring.KrullDimLE.mk₀ fun I hI ↦ ?_
   have : I.IsPrime := hI
-  refine Ideal.isMaximal_of_isIntegral_of_isMaximal_comap φ hφ I ?_
+  refine Ideal.isMaximal_of_isIntegral_of_isMaximal_comap' φ hφ I ?_
   have hp : (I.comap φ).IsPrime := Ideal.IsPrime.comap φ
   have : I.comap φ = ⊥ := (Ideal.eq_bot_or_top (I.comap φ)).resolve_right hp.ne_top
   rw [this]
@@ -79,7 +79,7 @@ public theorem t1Space_fiber_of_isIntegralHom {Y : Scheme.{u}} (g : Y ⟶ S) [Is
   have : Ring.KrullDimLE 0 Γ(g.fiber s, ⊤) :=
     krullDimLE_zero_of_isIntegral _ hint hR
   have : T1Space (Spec Γ(g.fiber s, ⊤)) :=
-    ⟨fun p ↦ (PrimeSpectrum.isClosed_singleton_iff_isMaximal p).2 p.isPrime.isMaximal'⟩
+    ⟨fun p ↦ (PrimeSpectrum.isClosed_singleton_iff_isMaximal p).2 p.2.isMaximal'⟩
   exact (g.fiber s).isoSpec.inv.homeomorph.t1Space
 
 /-- For a morphism locally of finite type, the residue field at a point that is closed in its

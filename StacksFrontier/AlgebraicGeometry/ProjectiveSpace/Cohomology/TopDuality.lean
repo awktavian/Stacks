@@ -133,14 +133,14 @@ instance instFiniteLaurentMonomialsEmpty (n : ℕ) (d : ℤ) :
 private theorem coe_supportedBasis_apply {α : Type*} (s : Set α) (j : s) :
     ((Finsupp.basisSingleOne.map
         (Finsupp.supportedEquivFinsupp (M := R) (R := R) s).symm) j : α →₀ R)
-      = Finsupp.single j.val 1 := by
+      = Finsupp.single j.1 1 := by
   classical
   rw [Module.Basis.map_apply]
   have h : (Finsupp.supportedEquivFinsupp (M := R) (R := R) s)
-      ⟨Finsupp.single j.val 1, Finsupp.single_mem_supported R 1 j.property⟩
+      ⟨Finsupp.single j.1 1, Finsupp.single_mem_supported R 1 j.2⟩
       = Finsupp.basisSingleOne (R := R) (ι := s) j := by
     ext k
-    change (Finsupp.single j.val (1 : R)) k.val = _
+    show (Finsupp.single j.1 (1 : R)) k.1 = _
     rw [Finsupp.coe_basisSingleOne, Finsupp.single_apply, Finsupp.single_apply]
     exact if_congr (by simp [Subtype.ext_iff]) rfl rfl
   rw [← h, LinearEquiv.symm_apply_apply]
@@ -150,7 +150,7 @@ private theorem supportedBasis_repr_apply {α : Type*} (s : Set α)
     (f : Finsupp.supported R R s) (j : s) :
     (Finsupp.basisSingleOne.map
         (Finsupp.supportedEquivFinsupp (M := R) (R := R) s).symm).repr f j
-      = (f : α →₀ R) j.val := by
+      = (f : α →₀ R) j.1 := by
   rw [Module.Basis.map_repr]; rfl
 
 /-- The Laurent monomial basis of the degree-`d` part of `R[T₀, …, Tₙ, 1/∏_{i ∈ S} Tᵢ]`. -/
@@ -160,13 +160,13 @@ def twistChartBasis (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) (S : Set (Fin 
 
 /-- A basis vector of a chart is the corresponding Laurent monomial. -/
 theorem coe_twistChartBasis_apply {S : Set (Fin (n + 1))} (e : laurentMonomials n d S) :
-    ((twistChartBasis R n d S) e : (Fin (n + 1) → ℤ) →₀ R) = Finsupp.single e.val 1 :=
+    ((twistChartBasis R n d S) e : (Fin (n + 1) → ℤ) →₀ R) = Finsupp.single e.1 1 :=
   coe_supportedBasis_apply _ e
 
 /-- The coordinates of a section of a chart are its Laurent coefficients. -/
 theorem twistChartBasis_repr_apply {S : Set (Fin (n + 1))} (f : twistChart R n d S)
     (e : laurentMonomials n d S) :
-    (twistChartBasis R n d S).repr f e = (f : (Fin (n + 1) → ℤ) →₀ R) e.val :=
+    (twistChartBasis R n d S).repr f e = (f : (Fin (n + 1) → ℤ) →₀ R) e.1 :=
   supportedBasis_repr_apply _ f e
 
 /-- The Laurent monomial basis of the degree-`d` part of
@@ -177,7 +177,7 @@ def negativeTwistPartBasis (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) :
 
 /-- A basis vector of the negative part is the corresponding negative Laurent monomial. -/
 theorem coe_negativeTwistPartBasis_apply (e : negativeLaurentMonomials n d) :
-    ((negativeTwistPartBasis R n d) e : (Fin (n + 1) → ℤ) →₀ R) = Finsupp.single e.val 1 :=
+    ((negativeTwistPartBasis R n d) e : (Fin (n + 1) → ℤ) →₀ R) = Finsupp.single e.1 1 :=
   coe_supportedBasis_apply _ e
 
 /-! ### The residue pairing -/
@@ -239,7 +239,7 @@ theorem topDualEquiv_toLinearMap (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) :
   refine (negativeTwistPartBasis R n d).ext fun e => ?_
   refine LinearMap.ext fun f => ?_
   rw [residueDual_apply, coe_negativeTwistPartBasis_apply, residuePairing_single, one_mul]
-  change ((twistChartBasis R n (-d - ((n : ℤ) + 1))
+  show ((twistChartBasis R n (-d - ((n : ℤ) + 1))
       (∅ : Set (Fin (n + 1)))).dualBasis.repr.symm
     (Finsupp.domLCongr (negativeLaurentMonomialsEquiv n d)
       ((negativeTwistPartBasis R n d).repr ((negativeTwistPartBasis R n d) e)))) f = _

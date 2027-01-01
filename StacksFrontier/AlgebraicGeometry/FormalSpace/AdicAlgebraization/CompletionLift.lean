@@ -72,7 +72,7 @@ theorem idealNeighbourhoodTransition_comp_ι {n m : ℕ} (h : n ≤ m) :
 instance isAffine_toScheme_idealNeighbourhood (n : ℕ) :
     IsAffine ((BigFppfOver.toScheme B S hS).obj
       (idealNeighbourhood (hS := hS) (hA := hA) (f := f) I n)) :=
-  (quotientOver B S hS f hA (I ^ (n + 1))).property
+  (quotientOver B S hS f hA (I ^ (n + 1))).2
 
 variable {I} {W : FppfSheaf B S hS}
   (x : ∀ n, W.obj.obj (op (idealNeighbourhood (hS := hS) (hA := hA) (f := f) I n)))
@@ -94,7 +94,7 @@ theorem map_eq_map_of_comp_ι_eq {U : BigFppfOver B S hS} {n₁ n₂ : ℕ}
     apply (cancel_mono (idealNeighbourhoodι I (max n₁ n₂))).1
     rw [Category.assoc, Category.assoc, idealNeighbourhoodTransition_comp_ι,
       idealNeighbourhoodTransition_comp_ι, h]
-  rw [← hx h₁, ← hx h₂, ← Functor.map_comp_apply, ← Functor.map_comp_apply,
+  rw [← hx h₁, ← hx h₂, ← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
     ← op_comp, ← op_comp, e]
 
 omit [IsNoetherianRing A] in
@@ -165,7 +165,7 @@ theorem completionValue_comp {U V : BigFppfOver B S hS}
   obtain ⟨n, l, hl⟩ := exists_factor_idealNeighbourhood φ hφ
   rw [completionValue_eq x hx hV φ hφ l hl,
     completionValue_eq x hx hU _ _ (g ≫ l) (by rw [Category.assoc, hl]),
-    op_comp, Functor.map_comp_apply]
+    op_comp, FunctorToTypes.map_comp_apply]
 
 include x hx in
 /-- The morphism `x̂` on the completion subfunctor, restricted to affine objects. -/
@@ -173,12 +173,12 @@ def completionValueTrans :
     (BigAffineFppf.inclusion B S hS).op ⋙ (Space.completionSubfunctor B S hS
       (yoneda.obj (affineOver B S hS hA f)) (zeroLocusPoints B S hS hA f I)).toFunctor ⟶
       (BigAffineFppf.inclusion B S hS).op ⋙ W.obj where
-  app U := TypeCat.ofHom fun φ => completionValue x U.unop.property φ.val.down φ.property
+  app U := TypeCat.ofHom fun φ => completionValue x U.unop.2 φ.1.down φ.2
   naturality U V g := by
     ext φ
-    exact completionValue_comp x hx V.unop.property U.unop.property g.unop.hom φ.val.down φ.property
+    exact completionValue_comp x hx V.unop.2 U.unop.2 g.unop.hom φ.1.down φ.2
       ((Space.completionSubfunctor B S hS (yoneda.obj (affineOver B S hS hA f))
-        (zeroLocusPoints B S hS hA f I)).map ((BigAffineFppf.inclusion B S hS).op.map g) φ.property)
+        (zeroLocusPoints B S hS hA f I)).map ((BigAffineFppf.inclusion B S hS).op.map g) φ.2)
 
 /-- **The morphism `x̂ : (Spec A)_{/V(I)} ⟶ W` attached to a compatible family
 `x_n ∈ W(Spec(A/I^(n+1)))`.** -/

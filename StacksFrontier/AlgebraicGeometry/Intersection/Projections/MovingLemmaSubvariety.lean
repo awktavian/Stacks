@@ -142,7 +142,7 @@ public theorem topologicalKrullDim_constantFamily_of_isLocallyClosed
     have hμ : μ ≠ 0 := fun h => hμw (by rw [h]; rfl)
     refine ⟨(lineSection k V L (linearFunctionalPoint k (lineSpace k V L) μ hμ)
       (linearFunctionalPoint_isClosed k (lineSpace k V L) μ hμ)).base x, ?_⟩
-    change (ambPoint k V L).base _ ∈ X
+    show (ambPoint k V L).base _ ∈ X
     rw [ambPoint_lineSection]
     exact hx
   rw [hconst, topologicalKrullDim_inter_isOpen_eq k (movingAmbientToSpec k V L)
@@ -201,7 +201,7 @@ public theorem topologicalKrullDim_criterion_movingFamilySet_of_isLocallyClosed 
     LocallyOfFiniteType.jacobsonSpace (movingAmbientToSpec k V L)
   by_cases hempty : (movingFamilySet k V L b C ∩ constantFamily k V L X) = ∅
   · exact topologicalKrullDim_add_le_of_eq_empty hempty _ _
-  obtain ⟨z, hz⟩ := Set.ne_empty_iff_nonempty.mp hempty
+  obtain ⟨z, hz⟩ := Set.nonempty_iff_ne_empty.mpr hempty
   obtain ⟨z', hz', hz'c⟩ := exists_isClosed_singleton_mem_of_isLocallyClosed ⟨z, hz⟩ hSlc
   have hlamz : IsClosed ({(ambLine k V L).base z'} : Set (movingLine k V L)) :=
     isClosed_singleton_image_of_isClosed_singleton (ambLine k V L)
@@ -489,7 +489,7 @@ private theorem exists_constantFamily_projectiveLine
   · refine closure_eq_univ_of_closedPoints_subset fun lam hlam => ?_
     refine mem_image_lineProductLine_of_lineProductFibre_nonempty k V (Fin 2 → k) lam
       (mem_closedPoints_iff.mp hlam) ?_
-    change (lineProductFibre k V (Fin 2 → k) lam _
+    show (lineProductFibre k V (Fin 2 → k) lam _
       (lineProductConstant k V (Fin 2 → k) (C : Set _))).Nonempty
     rw [lineProductFibre_lineProductConstant]
     exact C.isIrreducible'.nonempty
@@ -524,7 +524,7 @@ public theorem exists_movingFamily_of_subvariety
         topologicalKrullDim (projectiveSpaceOfModule k V) ≤
       topologicalKrullDim ↥(C : Set (projectiveSpaceOfModule k V)) + topologicalKrullDim ↥X)
     {ι : Type*} [Finite ι] (T : ι → Set (projectiveSpaceOfModule k V))
-    (hTX : ∀ i, T i ⊆ X) (hTc : ∀ i, IsClosed {x : X | x.val ∈ T i})
+    (hTX : ∀ i, T i ⊆ X) (hTc : ∀ i, IsClosed {x : X | x.1 ∈ T i})
     (hTirr : ∀ i, IsIrreducible (T i)) :
     ∃ (W : Type u) (_ : AddCommGroup W) (_ : Module k W) (_ : FiniteDimensional k W)
         (_ : Nontrivial W), Module.finrank k W = 2 ∧
@@ -589,7 +589,7 @@ public theorem exists_movingFamily_of_subvariety
     · intro i
       refine topologicalKrullDim_add_le_of_eq_empty ?_ _ _
       rw [hfibinf]
-      exact Set.eq_empty_of_subset (Set.inter_subset_inter_right _ (hTX i)) hCX0
+      exact Set.subset_eq_empty (Set.inter_subset_inter_right _ (hTX i)) hCX0
   -- `C` meets `X`: the family of translates over a general line through `[id_V]`
   set Tb : ι → IrreducibleCloseds (projectiveSpaceOfModule k V) :=
     fun i => ⟨closure (T i), (hTirr i).closure, isClosed_closure⟩ with hTb

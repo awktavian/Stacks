@@ -129,7 +129,7 @@ private theorem isLocalizedModule_of_exists_mul_mem {R : Type*} [CommRing R]
     {M N : Type*} [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
     (S T : Submonoid R) (hST : S ≤ T) (hdiv : ∀ x : T, ∃ m : R, m * (x : R) ∈ S)
     (f : M →ₗ[R] N) [IsLocalizedModule T f] : IsLocalizedModule S f where
-  map_units x := IsLocalizedModule.map_units f ⟨(x : R), hST x.property⟩
+  map_units x := IsLocalizedModule.map_units f ⟨(x : R), hST x.2⟩
   surj y := by
     obtain ⟨⟨x, t⟩, e⟩ := IsLocalizedModule.surj T f y
     obtain ⟨m, hm⟩ := hdiv t
@@ -192,7 +192,7 @@ private theorem depth_eq_of_semilinearEquiv_localization
     Module.depth A₁ (maximalIdeal A₁) W₁ = Module.depth A₂ (maximalIdeal A₂) W₂ := by
   have hsemi := smul_of_semilinear_localization (e : A →+* D) S (ε : A₁ →+* A₂) hε
     (fun s => IsLocalization.map_units A₂
-      ⟨e (s : A), show e (s : A) ∈ T from hST ▸ ⟨(s : A), s.property, rfl⟩⟩)
+      ⟨e (s : A), show e (s : A) ∈ T from hST ▸ ⟨(s : A), s.2, rfl⟩⟩)
     Φ.toAddMonoidHom hΦ
   rw [Module.depth_eq_of_semilinearEquiv ε (maximalIdeal A₁) Φ hsemi]
   congr 1
@@ -221,11 +221,11 @@ private theorem depth_localizedModule_eq_of_semilinearEquiv
       Module.depth (Localization.AtPrime P) (maximalIdeal (Localization.AtPrime P))
         (LocalizedModule P.primeCompl N) := by
   have hmem : ∀ s : p.primeCompl, e (s : A) ∈ P.primeCompl := fun s =>
-    hP ▸ ⟨(s : A), s.property, rfl⟩
+    hP ▸ ⟨(s : A), s.2, rfl⟩
   have hsurj : ∀ t : P.primeCompl, ∃ s : A, s ∈ p.primeCompl ∧ e s = (t : D) := fun t => by
     have ht : (t : D) ∈ Submonoid.map (e : A →* D) p.primeCompl := by
       rw [hP]
-      exact t.property
+      exact t.2
     exact ht
   let : Algebra A D := (e : A →+* D).toAlgebra
   let : Module A N := Module.compHom N (e : A →+* D)
@@ -325,9 +325,9 @@ private theorem depth_localizedModule_localization_atPrime
     rw [hmul]
     refine ⟨b, ?_, rfl⟩
     intro hbp
-    refine (x.property : (x : C) ∉ P) ?_
+    refine (x.2 : (x : C) ∉ P) ?_
     have hbP : algebraMap B C b ∈ P := hbp
-    exact (‹P.IsPrime›.mem_or_mem (hmul ▸ hbP)).resolve_left fun h => hcompl u.property h
+    exact (‹P.IsPrime›.mem_or_mem (hmul ▸ hbP)).resolve_left fun h => hcompl u.2 h
   have _ : IsLocalizedModule (Algebra.algebraMapSubmonoid C p.primeCompl)
       (LocalizedModule.mkLinearMap P.primeCompl (LocalizedModule 𝔮.primeCompl M)) :=
     isLocalizedModule_of_exists_mul_mem _ P.primeCompl hST hdiv _
@@ -670,7 +670,7 @@ private theorem semilinear_of_adicCompletion
     intro u x
     have h1 : (u : S) • x = algebraMap S (AdicCompletion Is S) u * x := (Algebra.smul_def _ _)
     have h2 : f u • e x = algebraMap C (AdicCompletion K C) (f u) * e x := Algebra.smul_def _ _
-    change e (u • x) = f u • e x
+    show e (u • x) = f u • e x
     rw [h1, h2, map_mul, he]
   have h1 : φ.toAddMonoidHom ((a - algebraMap S (AdicCompletion Is S) t) • m) ∈
       ((Is ^ n).map f) • (⊤ : Submodule C M₂) :=
@@ -980,7 +980,7 @@ public theorem completedStalkDepth_add_ringKrullDim_succ_eq_of_specializes
           (completedStalkPrime J y' q hq).asIdeal.comap
             (algebraMap (X.presheaf.stalk y') (completedLocalRing J y')) := hmem
       rw [comap_completedStalkPrime J y' q hq] at h1
-      exact (s.property : (s : X.presheaf.stalk y') ∉ q.asIdeal) h1
+      exact (s.2 : (s : X.presheaf.stalk y') ∉ q.asIdeal) h1
     have hu := IsLocalization.map_units (M := (completedStalkPrime J y' q hq).asIdeal.primeCompl)
       (completedStalkLocalization J y' q hq) ⟨_, hs⟩
     rwa [← IsScalarTower.algebraMap_apply (X.presheaf.stalk y') (completedLocalRing J y')
@@ -1010,7 +1010,7 @@ public theorem completedStalkDepth_add_ringKrullDim_succ_eq_of_specializes
     intro t x
     have hψ := semilinear_of_localization q.asIdeal.primeCompl f hf ψ.toLinearMap t x
     rw [hφdef]
-    change adicCompletionModuleCongr hKRB _ (ψ (t • x)) =
+    show adicCompletionModuleCongr hKRB _ (ψ (t • x)) =
       f t • adicCompletionModuleCongr hKRB _ (ψ x)
     rw [show ψ (t • x) = f t • ψ x from hψ, adicCompletionModuleCongr_smul]
   -- the ring isomorphism is compatible with `𝒪_{X,y} ⟶ C` as well

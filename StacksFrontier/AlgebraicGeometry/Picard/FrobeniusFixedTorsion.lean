@@ -39,10 +39,6 @@ finite, arranged so that no Brauer group appears:
   `hfix` hypothesis of `Stacks.Picard.eq_zero_of_smul_eigen_of_weilPairing`.
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory Limits AlgebraicGeometry
@@ -160,10 +156,10 @@ theorem finite_setOf_frobenius_fixed_isOfFinAddOrder :
     have key : schemePullbackClassHom pr (n • w) = schemePullbackClassHom pr 0 := by
       rw [map_nsmul, map_zero]
       exact (congrArg (n • ·) hw).trans h₂
-    change IsOfFinAddOrder w
+    show IsOfFinAddOrder w
     exact isOfFinAddOrder_iff_nsmul_eq_zero.2
       ⟨n, hn, hbij.injOn (Set.mem_univ _) (Set.mem_univ _) key⟩
-  · change schemePullbackClass e.hom (schemePullbackClass pr w) = z
+  · show schemePullbackClass e.hom (schemePullbackClass pr w) = z
     rw [hw, schemePullbackClass_comp, Iso.hom_inv_id, schemePullbackClass_id]
 
 /-- **The `σ`-fixed `ℓⁿ`-torsion of `Pic(Y_{k̄})` is bounded independently of `n`**, in the shape
@@ -176,15 +172,15 @@ theorem exists_natCard_ker_frobeniusPicardHom_sub_id_le (ℓ : ℕ) (hℓ : ℓ 
   have := (finite_setOf_frobenius_fixed_isOfFinAddOrder Y).to_subtype
   refine ⟨Nat.card {z | frobeniusPicardHom Y z = z ∧ IsOfFinAddOrder z}, fun n => ?_⟩
   refine Nat.card_le_card_of_injective
-    (fun a => ⟨(a.val : ofScheme (SchemeOver.baseChange k (AlgebraicClosure k) Y)), ?_, ?_⟩)
+    (fun a => ⟨(a.1 : ofScheme (SchemeOver.baseChange k (AlgebraicClosure k) Y)), ?_, ?_⟩)
     fun a b h => Subtype.ext (Subtype.ext (congrArg Subtype.val h :))
-  · have h := (AddMonoidHom.mem_ker).1 a.property
-    have h3 : torsionByRestrict (frobeniusPicardHom Y) ((ℓ : ℤ) ^ n) a.val = a.val :=
+  · have h := (AddMonoidHom.mem_ker).1 a.2
+    have h3 : torsionByRestrict (frobeniusPicardHom Y) ((ℓ : ℤ) ^ n) a.1 = a.1 :=
       sub_eq_zero.1 h
     exact congrArg Subtype.val h3
   · refine isOfFinAddOrder_iff_nsmul_eq_zero.2 ⟨ℓ ^ n, pow_pos (Nat.pos_of_ne_zero hℓ) n, ?_⟩
-    have h := (Submodule.mem_torsionBy_iff _ _).1 a.val.property
-    generalize ((a.val : Submodule.torsionBy ℤ
+    have h := (Submodule.mem_torsionBy_iff _ _).1 a.1.2
+    generalize ((a.1 : Submodule.torsionBy ℤ
         (ofScheme (SchemeOver.baseChange k (AlgebraicClosure k) Y)) ((ℓ : ℤ) ^ n)) :
           ofScheme (SchemeOver.baseChange k (AlgebraicClosure k) Y)) = x at h ⊢
     rwa [← Nat.cast_pow, natCast_zsmul] at h

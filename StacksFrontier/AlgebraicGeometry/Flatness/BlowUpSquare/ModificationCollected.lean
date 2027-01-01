@@ -158,7 +158,7 @@ theorem exists_isProper_modification (S : ComplexAndDivisorSituation.{u, d}) :
           IsPullback e (blowUpToBase C.blowupCentreIdealSheaf) b (C.U : S.X.Opens).ι) ∧
         (∀ C : AffineChart (S.pullback b hD'), (∀ i : ℤ, (C.determinantalIdeal i).IsPrincipal) →
           Nonempty ((RingedSpace.PseudoCoherence.restrictModules (S.pullback b hD').X.toRingedSpace
-              C.U.val).mapDerivedCategory.obj Q ≅ DerivedCategory.Q.obj C.specEtaComplex)) ∧
+              C.U.1).mapDerivedCategory.obj Q ≅ DerivedCategory.Q.obj C.specEtaComplex)) ∧
         ((∃ ℳ : CochainComplex (OXMod.{u, u} S.X.toRingedSpace) ℤ,
             Stacks.Chow.IsLocallyBoundedFiniteLocallyFree ℳ ∧
               Nonempty ((@DerivedCategory.Q _ _ _ S.hasDerivedCategory).obj ℳ ≅ S.M)) →

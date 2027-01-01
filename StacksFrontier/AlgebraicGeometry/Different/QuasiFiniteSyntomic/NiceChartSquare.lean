@@ -57,7 +57,7 @@ theorem Scheme.Hom.isOpenImmersion_lift_resLE {X Y : Scheme.{u}} (f : Y ⟶ X)
 private theorem IsAffineOpen.mem_basicOpen_of_notMem_primeIdealOf {X : Scheme.{u}}
     {V : X.Opens} (hV : IsAffineOpen V) (x : V) {r : Γ(X, V)}
     (hr : r ∉ (hV.primeIdealOf x).asIdeal) :
-    x.val ∈ X.basicOpen r := by
+    x.1 ∈ X.basicOpen r := by
   have h1 : hV.primeIdealOf x ∈ hV.fromSpec ⁻¹ᵁ X.basicOpen r := by
     rw [hV.fromSpec_preimage_basicOpen r]
     exact (PrimeSpectrum.mem_basicOpen r _).mpr hr
@@ -164,15 +164,15 @@ for which the square formed by `f.resLE`, `a`, `b` and `Spec B₀[1/h] ⟶ Spec 
 `V ≅ U ×_{Spec A₀} Spec B₀[1/h]`. -/
 theorem exists_niceChartSquare {X Y : Scheme.{u}} (f : Y ⟶ X)
     [LocallyQuasiFinite f] (hf : Syntomic f) (y : Y) :
-    ∃ (U : X.affineOpens) (V : Y.affineOpens) (e : V.val ≤ f ⁻¹ᵁ U.val) (σ B₀ : Type u)
+    ∃ (U : X.affineOpens) (V : Y.affineOpens) (e : V.1 ≤ f ⁻¹ᵁ U.1) (σ B₀ : Type u)
       (_ : CommRing B₀) (_ : Algebra (MvPolynomial σ ℤ) B₀) (n : ℕ)
       (P₀ : Algebra.Presentation (MvPolynomial σ ℤ) B₀ (Fin n) (Fin n)) (h : B₀)
-      (a : U.val.toScheme ⟶ Spec (.of (MvPolynomial σ ℤ)))
-      (b : V.val.toScheme ⟶ Spec (.of (Localization.Away h)))
+      (a : U.1.toScheme ⟶ Spec (.of (MvPolynomial σ ℤ)))
+      (b : V.1.toScheme ⟶ Spec (.of (Localization.Away h)))
       (w : b ≫ Spec.map (CommRingCat.ofHom
           (algebraMap (MvPolynomial σ ℤ) (Localization.Away h))) =
-        f.resLE U.val V.val e ≫ a),
-      y ∈ V.val ∧ IsOpenImmersion (pullback.lift b (f.resLE U.val V.val e) w) ∧
+        f.resLE U.1 V.1 e ≫ a),
+      y ∈ V.1 ∧ IsOpenImmersion (pullback.lift b (f.resLE U.1 V.1 e) w) ∧
       IsDomain (Localization.Away h) ∧
       algebraMap B₀ (Localization.Away h) P₀.relationJacobiMatrix.det ≠ 0 ∧
       Algebra.QuasiFinite (MvPolynomial σ ℤ) (Localization.Away h) ∧
@@ -181,39 +181,37 @@ theorem exists_niceChartSquare {X Y : Scheme.{u}} (f : Y ⟶ X)
   obtain ⟨V₁, U, hyV₁, hVU, n, -, hn, -, -, P, -⟩ :=
     exists_universalPolynomial_specialization
       (hasLocalSquareRelativeGlobalCompleteIntersection_of_locallyQuasiFinite_syntomic ‹_› hf) y
-  let _ : Algebra Γ(X, U.val) Γ(Y, V₁.val) := (f.appLE U.val V₁.val hVU).hom.toAlgebra
-  have : Algebra.QuasiFinite Γ(X, U.val) Γ(Y, V₁.val) :=
+  let _ : Algebra Γ(X, U.1) Γ(Y, V₁.1) := (f.appLE U.1 V₁.1 hVU).hom.toAlgebra
+  have : Algebra.QuasiFinite Γ(X, U.1) Γ(Y, V₁.1) :=
     (HasRingHomProperty.iff_appLE (P := @LocallyQuasiFinite) (Q := RingHom.QuasiFinite)).mp
       ‹_› U V₁ hVU
   -- the nice universal chart at the point of `Spec Γ(Y, V₁)` corresponding to `y`
   obtain ⟨σ, B₀, _, _, P₀, φ, hφ, h, hdom, hjac, hqf, hsyn, hq⟩ :=
-    exists_universalChart_of_quasiFiniteAt P (V₁.property.primeIdealOf ⟨y, hyV₁⟩).asIdeal
+    exists_universalChart_of_quasiFiniteAt P (V₁.2.primeIdealOf ⟨y, hyV₁⟩).asIdeal
   -- the cocartesian square of the base change `Γ(Y, V₁) = Γ(X, U) ⊗_{ℤ[σ]} B₀`
-  let _ : Algebra (MvPolynomial σ ℤ) Γ(X, U.val) := φ.toAlgebra
-  let _ : Algebra (MvPolynomial σ ℤ) Γ(Y, V₁.val) :=
-    ((algebraMap Γ(X, U.val) Γ(Y, V₁.val)).comp φ).toAlgebra
-  have : IsScalarTower (MvPolynomial σ ℤ) Γ(X, U.val) Γ(Y, V₁.val) := .of_algebraMap_eq fun _ ↦ rfl
+  let _ : Algebra (MvPolynomial σ ℤ) Γ(X, U.1) := φ.toAlgebra
+  let _ : Algebra (MvPolynomial σ ℤ) Γ(Y, V₁.1) :=
+    ((algebraMap Γ(X, U.1) Γ(Y, V₁.1)).comp φ).toAlgebra
+  have : IsScalarTower (MvPolynomial σ ℤ) Γ(X, U.1) Γ(Y, V₁.1) := .of_algebraMap_eq fun _ ↦ rfl
   let E := P₀.tensorEquivOfRelation P hφ
-  let _ : Algebra B₀ Γ(Y, V₁.val) := (E.toRingHom.comp (Algebra.TensorProduct.includeRight
-    (R := MvPolynomial σ ℤ) (A := Γ(X, U.val)) (B := B₀)).toRingHom).toAlgebra
-  have : IsScalarTower (MvPolynomial σ ℤ) B₀ Γ(Y, V₁.val) := .of_algebraMap_eq fun x ↦ by
-    change algebraMap (MvPolynomial σ ℤ) Γ(Y, V₁.val) x =
-      E ((1 : Γ(X, U.val)) ⊗ₜ[MvPolynomial σ ℤ] algebraMap (MvPolynomial σ ℤ) B₀ x)
-    refine (E.commutes (algebraMap (MvPolynomial σ ℤ) Γ(X, U.val) x)).symm.trans (congrArg E ?_)
+  let _ : Algebra B₀ Γ(Y, V₁.1) := (E.toRingHom.comp (Algebra.TensorProduct.includeRight
+    (R := MvPolynomial σ ℤ) (A := Γ(X, U.1)) (B := B₀)).toRingHom).toAlgebra
+  have : IsScalarTower (MvPolynomial σ ℤ) B₀ Γ(Y, V₁.1) := .of_algebraMap_eq fun x ↦ by
+    show algebraMap (MvPolynomial σ ℤ) Γ(Y, V₁.1) x =
+      E ((1 : Γ(X, U.1)) ⊗ₜ[MvPolynomial σ ℤ] algebraMap (MvPolynomial σ ℤ) B₀ x)
+    refine (E.commutes (algebraMap (MvPolynomial σ ℤ) Γ(X, U.1) x)).symm.trans (congrArg E ?_)
     exact (Algebra.TensorProduct.algebraMap_apply (R := MvPolynomial σ ℤ)
       (S := MvPolynomial σ ℤ) x).symm.trans (Algebra.TensorProduct.algebraMap_apply' x)
-  have hpo₁ : Algebra.IsPushout (MvPolynomial σ ℤ) B₀ Γ(X, U.val) Γ(Y, V₁.val) :=
+  have hpo₁ : Algebra.IsPushout (MvPolynomial σ ℤ) B₀ Γ(X, U.1) Γ(Y, V₁.1) :=
     (⟨IsBaseChange.of_equiv E.toLinearEquiv fun _ ↦ rfl⟩ :
-      Algebra.IsPushout (MvPolynomial σ ℤ) Γ(X, U.val) B₀ Γ(Y, V₁.val)).symm
+      Algebra.IsPushout (MvPolynomial σ ℤ) Γ(X, U.1) B₀ Γ(Y, V₁.1)).symm
   -- the basic open `V = D(h̄)`
-  let hb : Γ(Y, V₁.val) := algebraMap B₀ Γ(Y, V₁.val) h
-  have hyV : y ∈ Y.basicOpen hb := V₁.property.mem_basicOpen_of_notMem_primeIdealOf ⟨y, hyV₁⟩ hq
-  have e : Y.basicOpen hb ≤ f ⁻¹ᵁ U.val := (Y.basicOpen_le hb).trans hVU
-  obtain ⟨b,
-      hP⟩ := f.exists_isPullback_resLE_basicOpen (R := MvPolynomial σ ℤ) U.property V₁.property hVU
+  let hb : Γ(Y, V₁.1) := algebraMap B₀ Γ(Y, V₁.1) h
+  have hyV : y ∈ Y.basicOpen hb := V₁.2.mem_basicOpen_of_notMem_primeIdealOf ⟨y, hyV₁⟩ hq
+  have e : Y.basicOpen hb ≤ f ⁻¹ᵁ U.1 := (Y.basicOpen_le hb).trans hVU
+  obtain ⟨b, hP⟩ := f.exists_isPullback_resLE_basicOpen (R := MvPolynomial σ ℤ) U.2 V₁.2 hVU
     (by exact rfl) h e
-  refine ⟨U, ⟨Y.basicOpen hb, V₁.property.basicOpen hb⟩, e, σ, B₀, inferInstance,
-      inferInstance, n, P₀,
+  refine ⟨U, ⟨Y.basicOpen hb, V₁.2.basicOpen hb⟩, e, σ, B₀, inferInstance, inferInstance, n, P₀,
     h, _, b, hP.w, hyV, ?_, hdom, hjac, hqf, hsyn⟩
   have := hP.isIso_lift
   infer_instance

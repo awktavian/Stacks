@@ -60,6 +60,9 @@ the canonical one, together with the properties of `LQCoh^fbc(𝒪_𝒳)` they c
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits MonoidalCategory
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 universe u w
 
 namespace AlgebraicGeometry.Stack.AlgebraicStacks
@@ -267,7 +270,7 @@ theorem isIso_coherator_map_tensorHom_counit
       (isIso_app_of_isParasitic_kernel_cokernel B S hS _
         (isParasitic_kernel_tensorHom B S hS 𝒳 _ _ hF.1 hF.2 hG.1 hG.2)
         (isParasitic_cokernel_tensorHom B S hS 𝒳 _ _ hF.1 hF.2 hG.1 hG.2))
-  change IsIso ((coherator B S hS 𝒳).map (L.ι.map _))
+  show IsIso ((coherator B S hS 𝒳).map (L.ι.map _))
   rw [hι]
   exact isIso_map_of_isIso_modulePullback_map B S hS 𝒳 (coheratorAdjunction B S hS 𝒳) _
     (hrqc _ (lqcohSheafFbcFppfModules_sheafTensor B E h S hS 𝒳 _ _

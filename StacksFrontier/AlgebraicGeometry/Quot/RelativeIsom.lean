@@ -149,7 +149,7 @@ invertibility. -/
 theorem Functor.isIso_conjHom_iff {C D₁ D₂ : Type*} [Category* C] [Category* D₁]
     [Category* D₂] {P₁ : C ⥤ D₁} {P₂ : C ⥤ D₂} {L : D₁ ⥤ D₂} (e : P₂ ≅ P₁ ⋙ L) {M N : C}
     (α : P₁.obj M ⟶ P₁.obj N) : IsIso (Functor.conjHom e α) ↔ IsIso (L.map α) := by
-  change IsIso (e.hom.app M ≫ L.map α ≫ e.inv.app N) ↔ IsIso (L.map α)
+  show IsIso (e.hom.app M ≫ L.map α ≫ e.inv.app N) ↔ IsIso (L.map α)
   rw [isIso_comp_left_iff (e.hom.app M) (L.map α ≫ e.inv.app N),
     isIso_comp_right_iff (L.map α) (e.inv.app N)]
 
@@ -168,15 +168,15 @@ theorem Subfunctor.isSheafFor_of_local {C : Type*} [Category* C] {F : Cᵒᵖ �
       (∀ ⦃Y : C⦄ (f : Y ⟶ X), R f → F.map f.op x ∈ G.obj (op Y)) → x ∈ G.obj (op X)) :
     Presieve.IsSheafFor G.toFunctor R := by
   intro y hy
-  let x : Presieve.FamilyOfElements F R := fun _ f hf ↦ (y f hf).val
+  let x : Presieve.FamilyOfElements F R := fun _ f hf ↦ (y f hf).1
   have hxc : x.Compatible := fun _ _ _ g₁ g₂ _ _ h₁ h₂ e ↦
     congrArg Subtype.val (hy g₁ g₂ h₁ h₂ e)
   obtain ⟨t, ht, ht'⟩ := hF x hxc
   have htG : t ∈ G.obj (op X) := hloc t fun Y f hf ↦ by
     rw [ht f hf]
-    exact (y f hf).property
+    exact (y f hf).2
   refine ⟨⟨t, htG⟩, fun Y f hf ↦ Subtype.ext (ht f hf), fun z hz ↦ Subtype.ext ?_⟩
-  exact ht' z.val fun _ f hf ↦ congrArg Subtype.val (hz f hf)
+  exact ht' z.1 fun _ f hf ↦ congrArg Subtype.val (hz f hf)
 
 end CategoryTheory
 
@@ -187,19 +187,7 @@ namespace AlgebraicGeometry.Space
 section BaseChangeCovering
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance (priority := high) hasPullbacks_presheaf_relativeIsom :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-local instance (priority := high) hasPullback_presheaf_relativeIsom
-    {P Q R : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (a : P ⟶ R) (b : Q ⟶ R) :
-    HasLimit (cospan a b) :=
-  (hasPullbacks_presheaf_relativeIsom (B := B) (S := S) (hS := hS)).has_limit _
-
-variable {X Y : AlgebraicSpaces B S hS}
+    {X Y : AlgebraicSpaces B S hS}
 
 /-- **The base change of a test scheme is the chosen fibre product.**  The base change `X_U` of
 `f : X ⟶ Y` along a test scheme `U` over `Y` mapping to a test scheme `T` is identified with the
@@ -273,8 +261,7 @@ def ReflectsIsoAlongFpqcCovering (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.
     Prop :=
   ∀ {I : Type v} {W : AlgebraicSpaces B S hS} {Z : I → AlgebraicSpaces B S hS}
     (p : ∀ i, Z i ⟶ W), IsFpqcCovering B S hS (fun i ↦ (p i).hom) →
-    ∀ M N : Modules.{u, u} B S hS W.obj W.property,
-      M.IsQuasicoherentOnSite → N.IsQuasicoherentOnSite →
+    ∀ M N : Modules.{u, u} B S hS W.1 W.2, M.IsQuasicoherentOnSite → N.IsQuasicoherentOnSite →
     ∀ φ : M ⟶ N, (∀ i, IsIso ((modulePullback B S hS (p i)).map φ)) → IsIso φ
 
 namespace HomSituation

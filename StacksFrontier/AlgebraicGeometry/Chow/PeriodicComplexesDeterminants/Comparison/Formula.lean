@@ -47,8 +47,8 @@ private theorem exact_codRestrict_restrict_rangeRestrict
     [AddCommGroup M] [Module R M] [AddCommGroup M'] [Module R M']
     (α : M →ₗ[R] M') {p : Submodule R M} {q : Submodule R M'}
     (h : ∀ x ∈ p, α x ∈ q) (hK : LinearMap.ker α ≤ p) :
-    Function.Injective (LinearMap.codRestrict p (LinearMap.ker α).subtype fun k => hK k.property) ∧
-    Function.Exact (LinearMap.codRestrict p (LinearMap.ker α).subtype fun k => hK k.property)
+    Function.Injective (LinearMap.codRestrict p (LinearMap.ker α).subtype fun k => hK k.2) ∧
+    Function.Exact (LinearMap.codRestrict p (LinearMap.ker α).subtype fun k => hK k.2)
       (α.restrict h).rangeRestrict ∧
     Function.Surjective (α.restrict h).rangeRestrict := by
   refine ⟨fun x y hxy => Subtype.ext (congrArg (Subtype.val : p → M) hxy), ?_,
@@ -105,9 +105,9 @@ theorem periodicDeterminant_eq_det_connecting_mul
     periodicDeterminant φ ψ hφψ hψφ hM =
       determinantAutomorphism
         ((connectingEquivs φ ψ φ' ψ' α hφψ hψφ hφ'ψ' hψ'φ'
-          hαφ hαψ hKφ hKψ hQφ hQψ).val.2.trans
+          hαφ hαψ hKφ hKψ hQφ hQψ).1.2.trans
           (connectingEquivs φ ψ φ' ψ' α hφψ hψφ hφ'ψ' hψ'φ'
-            hαφ hαψ hKφ hKψ hQφ hQψ).val.1.symm)
+            hαφ hαψ hKφ hKψ hQφ hQψ).1.1.symm)
         (hM'.of_surjective (Submodule.mkQ_surjective (LinearMap.range α))) *
       periodicDeterminant φ' ψ' hφ'ψ' hψ'φ' hM' := by
   classical
@@ -118,8 +118,8 @@ theorem periodicDeterminant_eq_det_connecting_mul
     hM'.of_surjective (Submodule.mkQ_surjective (LinearMap.range α))
   let ePair := connectingEquivs φ ψ φ' ψ' α hφψ hψφ hφ'ψ' hψ'φ'
     hαφ hαψ hKφ hKψ hQφ hQψ
-  let e0 := ePair.val.1
-  let e1 := ePair.val.2
+  let e0 := ePair.1.1
+  let e1 := ePair.1.2
   let A := LinearMap.range φ
   let A' := LinearMap.range φ'
   let B := LinearMap.range ψ
@@ -136,8 +136,8 @@ theorem periodicDeterminant_eq_det_connecting_mul
     exact ⟨α x, (LinearMap.congr_fun hαψ x).symm⟩
   have hKA : LinearMap.ker α ≤ A := fun k hk => hφψ.linearMap_ker_eq.le (hKψ hk)
   have hKB : LinearMap.ker α ≤ B := fun k hk => hψφ.linearMap_ker_eq.le (hKφ hk)
-  let iKφ : K →ₗ[R] A := LinearMap.codRestrict A K.subtype fun k => hKA k.property
-  let iKψ : K →ₗ[R] B := LinearMap.codRestrict B K.subtype fun k => hKB k.property
+  let iKφ : K →ₗ[R] A := LinearMap.codRestrict A K.subtype fun k => hKA k.2
+  let iKψ : K →ₗ[R] B := LinearMap.codRestrict B K.subtype fun k => hKB k.2
   let αAφ := α.restrict hmapφ
   let αBψ := α.restrict hmapψ
   let Tφ := LinearMap.range αAφ
@@ -152,29 +152,29 @@ theorem periodicDeterminant_eq_det_connecting_mul
   obtain ⟨tφ, htφ, htφspan⟩ := exists_spanning_symbol hTφ
   obtain ⟨tψ, htψ, htψspan⟩ := exists_spanning_symbol hTψ
   let liftφ : Fin (moduleLength R Tφ) → A := fun j =>
-    Classical.choose (hpAφ (tφ.val j))
+    Classical.choose (hpAφ (tφ.1 j))
   have hliftφ (j : Fin (moduleLength R Tφ)) :
-      pAφ (liftφ j) = tφ.val j := Classical.choose_spec (hpAφ (tφ.val j))
+      pAφ (liftφ j) = tφ.1 j := Classical.choose_spec (hpAφ (tφ.1 j))
   let liftψ : Fin (moduleLength R Tψ) → B := fun j =>
-    Classical.choose (hpBψ (tψ.val j))
+    Classical.choose (hpBψ (tψ.1 j))
   have hliftψ (j : Fin (moduleLength R Tψ)) :
-      pBψ (liftψ j) = tψ.val j := Classical.choose_spec (hpBψ (tψ.val j))
+      pBψ (liftψ j) = tψ.1 j := Classical.choose_spec (hpBψ (tψ.1 j))
   have hαliftφ (i : Fin (moduleLength R Tφ)) :
-      α (liftφ i : M) = (Tφ.subtype (tφ.val i) : M') :=
+      α (liftφ i : M) = (Tφ.subtype (tφ.1 i) : M') :=
     congrArg (fun t : Tφ => ((t : A') : M')) (hliftφ i)
   have hαliftψ (i : Fin (moduleLength R Tψ)) :
-      α (liftψ i : M) = (Tψ.subtype (tψ.val i) : M') :=
+      α (liftψ i : M) = (Tψ.subtype (tψ.1 i) : M') :=
     congrArg (fun t : Tψ => ((t : B') : M')) (hliftψ i)
   obtain ⟨hlenφ, hadmφ, hspanφ⟩ := extend_generating_sequence
     iKφ pAφ hiKφ hpAφ hexAφ hK hA hTφ z hzspan tφ htφspan liftφ hliftφ
   obtain ⟨hlenψ, hadmψ, hspanψ⟩ := extend_generating_sequence
     iKψ pBψ hiKψ hpBψ hexBψ hK hB hTψ z hzspan tψ htψspan liftψ hliftψ
   let x : AdmissibleSequence R A :=
-    ⟨fun j ↦ Fin.append (fun i ↦ iKφ (z.val i)) liftφ (Fin.cast hlenφ j), hadmφ⟩
+    ⟨fun j ↦ Fin.append (fun i ↦ iKφ (z.1 i)) liftφ (Fin.cast hlenφ j), hadmφ⟩
   let y : AdmissibleSequence R B :=
-    ⟨fun j ↦ Fin.append (fun i ↦ iKψ (z.val i)) liftψ (Fin.cast hlenψ j), hadmψ⟩
-  have hxspan : Submodule.span R (Set.range x.val) = ⊤ := hspanφ
-  have hyspan : Submodule.span R (Set.range y.val) = ⊤ := hspanψ
+    ⟨fun j ↦ Fin.append (fun i ↦ iKψ (z.1 i)) liftψ (Fin.cast hlenψ j), hadmψ⟩
+  have hxspan : Submodule.span R (Set.range x.1) = ⊤ := hspanφ
+  have hyspan : Submodule.span R (Set.range y.1) = ⊤ := hspanψ
   let qα := (LinearMap.range α).mkQ
   have hkerφ' : LinearMap.ker φ' ≤ LinearMap.ker qα :=
     (hψ'φ'.linearMap_ker_eq.le.trans hQψ).trans (Submodule.ker_mkQ _).ge
@@ -183,66 +183,66 @@ theorem periodicDeterminant_eq_det_connecting_mul
   have hlenKQ : moduleLength R K = moduleLength R Q :=
     congrArg ENat.toNat e0.symm.length_eq
   have hzcast : IsAdmissibleSequence (R := R)
-      (fun j : Fin (moduleLength R Q) => z.val (Fin.cast hlenKQ.symm j)) :=
-    admissible_cast hlenKQ.symm z.val z.property
+      (fun j : Fin (moduleLength R Q) => z.1 (Fin.cast hlenKQ.symm j)) :=
+    admissible_cast hlenKQ.symm z.1 z.2
   have hzcastspan : Submodule.span R
       (Set.range (fun j : Fin (moduleLength R Q) =>
-        z.val (Fin.cast hlenKQ.symm j))) = ⊤ :=
-    span_top_sequence_cast hlenKQ.symm z.val hzspan
+        z.1 (Fin.cast hlenKQ.symm j))) = ⊤ :=
+    span_top_sequence_cast hlenKQ.symm z.1 hzspan
   let wφ : AdmissibleSequence R Q :=
-    ⟨fun j ↦ e0.symm (z.val (Fin.cast hlenKQ.symm j)),
+    ⟨fun j ↦ e0.symm (z.1 (Fin.cast hlenKQ.symm j)),
       map_admissible_sequence e0.symm.toLinearMap
-        (fun j ↦ z.val (Fin.cast hlenKQ.symm j)) hzcast⟩
-  have hwφspan : Submodule.span R (Set.range wφ.val) = ⊤ := by
-    change Submodule.span R
-      (Set.range (e0.symm ∘ fun j ↦ z.val (Fin.cast hlenKQ.symm j))) = ⊤
+        (fun j ↦ z.1 (Fin.cast hlenKQ.symm j)) hzcast⟩
+  have hwφspan : Submodule.span R (Set.range wφ.1) = ⊤ := by
+    show Submodule.span R
+      (Set.range (e0.symm ∘ fun j ↦ z.1 (Fin.cast hlenKQ.symm j))) = ⊤
     exact span_top_map_linearEquiv
-      (fun j ↦ z.val (Fin.cast hlenKQ.symm j)) hzcastspan e0.symm
+      (fun j ↦ z.1 (Fin.cast hlenKQ.symm j)) hzcastspan e0.symm
   let wrepφ : Fin (moduleLength R Q) → M' := fun j =>
-    Classical.choose (Submodule.mkQ_surjective (LinearMap.range α) (wφ.val j))
-  have hwrepφ (j : Fin (moduleLength R Q)) : qα (wrepφ j) = wφ.val j :=
-    Classical.choose_spec (Submodule.mkQ_surjective (LinearMap.range α) (wφ.val j))
+    Classical.choose (Submodule.mkQ_surjective (LinearMap.range α) (wφ.1 j))
+  have hwrepφ (j : Fin (moduleLength R Q)) : qα (wrepφ j) = wφ.1 j :=
+    Classical.choose_spec (Submodule.mkQ_surjective (LinearMap.range α) (wφ.1 j))
   let liftQφ : Fin (moduleLength R Q) → A' := fun j =>
     ⟨φ' (wrepφ j), LinearMap.mem_range_self φ' (wrepφ j)⟩
-  have hliftQφ (j : Fin (moduleLength R Q)) : pA' (liftQφ j) = wφ.val j := by
+  have hliftQφ (j : Fin (moduleLength R Q)) : pA' (liftQφ j) = wφ.1 j := by
     rw [show liftQφ j = ⟨φ' (wrepφ j), LinearMap.mem_range_self φ' (wrepφ j)⟩ from rfl,
       factorThroughRange_apply φ' qα hkerφ' (wrepφ j), hwrepφ]
   obtain ⟨hlenA', hadmA', hspanA'⟩ := extend_generating_sequence
     Tφ.subtype pA' Tφ.subtype_injective hpA' hexA' hTφ hA' hQ
     tφ htφspan wφ hwφspan liftQφ hliftQφ
   let x' : AdmissibleSequence R A' :=
-    ⟨fun j ↦ Fin.append (fun i ↦ Tφ.subtype (tφ.val i)) liftQφ
+    ⟨fun j ↦ Fin.append (fun i ↦ Tφ.subtype (tφ.1 i)) liftQφ
       (Fin.cast hlenA' j), hadmA'⟩
-  have hx'span : Submodule.span R (Set.range x'.val) = ⊤ := hspanA'
+  have hx'span : Submodule.span R (Set.range x'.1) = ⊤ := hspanA'
   have hkerψ' : LinearMap.ker ψ' ≤ LinearMap.ker qα :=
     (hφ'ψ'.linearMap_ker_eq.le.trans hQφ).trans (Submodule.ker_mkQ _).ge
   let pB' := factorThroughRange ψ' qα hkerψ'
   obtain ⟨hexB', hpB'⟩ := exact_range_restrict_factorThroughRange ψ ψ' α hαψ hmapψ hkerψ'
   let wψ : AdmissibleSequence R Q :=
-    ⟨fun j ↦ e1.symm (z.val (Fin.cast hlenKQ.symm j)),
+    ⟨fun j ↦ e1.symm (z.1 (Fin.cast hlenKQ.symm j)),
       map_admissible_sequence e1.symm.toLinearMap
-        (fun j ↦ z.val (Fin.cast hlenKQ.symm j)) hzcast⟩
-  have hwψspan : Submodule.span R (Set.range wψ.val) = ⊤ := by
-    change Submodule.span R
-      (Set.range (e1.symm ∘ fun j ↦ z.val (Fin.cast hlenKQ.symm j))) = ⊤
+        (fun j ↦ z.1 (Fin.cast hlenKQ.symm j)) hzcast⟩
+  have hwψspan : Submodule.span R (Set.range wψ.1) = ⊤ := by
+    show Submodule.span R
+      (Set.range (e1.symm ∘ fun j ↦ z.1 (Fin.cast hlenKQ.symm j))) = ⊤
     exact span_top_map_linearEquiv
-      (fun j ↦ z.val (Fin.cast hlenKQ.symm j)) hzcastspan e1.symm
+      (fun j ↦ z.1 (Fin.cast hlenKQ.symm j)) hzcastspan e1.symm
   let wrepψ : Fin (moduleLength R Q) → M' := fun j =>
-    Classical.choose (Submodule.mkQ_surjective (LinearMap.range α) (wψ.val j))
-  have hwrepψ (j : Fin (moduleLength R Q)) : qα (wrepψ j) = wψ.val j :=
-    Classical.choose_spec (Submodule.mkQ_surjective (LinearMap.range α) (wψ.val j))
+    Classical.choose (Submodule.mkQ_surjective (LinearMap.range α) (wψ.1 j))
+  have hwrepψ (j : Fin (moduleLength R Q)) : qα (wrepψ j) = wψ.1 j :=
+    Classical.choose_spec (Submodule.mkQ_surjective (LinearMap.range α) (wψ.1 j))
   let liftQψ : Fin (moduleLength R Q) → B' := fun j =>
     ⟨ψ' (wrepψ j), LinearMap.mem_range_self ψ' (wrepψ j)⟩
-  have hliftQψ (j : Fin (moduleLength R Q)) : pB' (liftQψ j) = wψ.val j := by
+  have hliftQψ (j : Fin (moduleLength R Q)) : pB' (liftQψ j) = wψ.1 j := by
     rw [show liftQψ j = ⟨ψ' (wrepψ j), LinearMap.mem_range_self ψ' (wrepψ j)⟩ from rfl,
       factorThroughRange_apply ψ' qα hkerψ' (wrepψ j), hwrepψ]
   obtain ⟨hlenB', hadmB', hspanB'⟩ := extend_generating_sequence
     Tψ.subtype pB' Tψ.subtype_injective hpB' hexB' hTψ hB' hQ
     tψ htψspan wψ hwψspan liftQψ hliftQψ
   let y' : AdmissibleSequence R B' :=
-    ⟨fun j ↦ Fin.append (fun i ↦ Tψ.subtype (tψ.val i)) liftQψ
+    ⟨fun j ↦ Fin.append (fun i ↦ Tψ.subtype (tψ.1 i)) liftQψ
       (Fin.cast hlenB' j), hadmB'⟩
-  have hy'span : Submodule.span R (Set.range y'.val) = ⊤ := hspanB'
+  have hy'span : Submodule.span R (Set.range y'.1) = ⊤ := hspanB'
   have hφQ (j : Fin (moduleLength R Q)) :
       φ' (wrepφ j) ∈ LinearMap.range α :=
     hQφ (LinearMap.mem_range_self φ' (wrepφ j))
@@ -251,14 +251,14 @@ theorem periodicDeterminant_eq_det_connecting_mul
   have hαzψpre (i : Fin (moduleLength R K)) :
       α (zψpre i) = φ' (wrepφ (Fin.cast hlenKQ i)) :=
     Classical.choose_spec (hφQ (Fin.cast hlenKQ i))
-  have hψzψpre (i : Fin (moduleLength R K)) : ψ (zψpre i) = (z.val i : M) := by
-    have hconn := ePair.property.1 (wrepφ (Fin.cast hlenKQ i)) (zψpre i) (hαzψpre i)
-    have he0 : e0 (qα (wrepφ (Fin.cast hlenKQ i))) = z.val i := by
+  have hψzψpre (i : Fin (moduleLength R K)) : ψ (zψpre i) = (z.1 i : M) := by
+    have hconn := ePair.2.1 (wrepφ (Fin.cast hlenKQ i)) (zψpre i) (hαzψpre i)
+    have he0 : e0 (qα (wrepφ (Fin.cast hlenKQ i))) = z.1 i := by
       rw [hwrepφ]
       simp [wφ]
     calc
       ψ (zψpre i) = (e0 (qα (wrepφ (Fin.cast hlenKQ i))) : M) := hconn.symm
-      _ = (z.val i : M) := congrArg Subtype.val he0
+      _ = (z.1 i : M) := congrArg Subtype.val he0
   have hψQ (j : Fin (moduleLength R Q)) :
       ψ' (wrepψ j) ∈ LinearMap.range α :=
     hQψ (LinearMap.mem_range_self ψ' (wrepψ j))
@@ -267,14 +267,14 @@ theorem periodicDeterminant_eq_det_connecting_mul
   have hαzφpre (i : Fin (moduleLength R K)) :
       α (zφpre i) = ψ' (wrepψ (Fin.cast hlenKQ i)) :=
     Classical.choose_spec (hψQ (Fin.cast hlenKQ i))
-  have hφzφpre (i : Fin (moduleLength R K)) : φ (zφpre i) = (z.val i : M) := by
-    have hconn := ePair.property.2 (wrepψ (Fin.cast hlenKQ i)) (zφpre i) (hαzφpre i)
-    have he1 : e1 (qα (wrepψ (Fin.cast hlenKQ i))) = z.val i := by
+  have hφzφpre (i : Fin (moduleLength R K)) : φ (zφpre i) = (z.1 i : M) := by
+    have hconn := ePair.2.2 (wrepψ (Fin.cast hlenKQ i)) (zφpre i) (hαzφpre i)
+    have he1 : e1 (qα (wrepψ (Fin.cast hlenKQ i))) = z.1 i := by
       rw [hwrepψ]
       simp [wψ]
     calc
       φ (zφpre i) = (e1 (qα (wrepψ (Fin.cast hlenKQ i))) : M) := hconn.symm
-      _ = (z.val i : M) := congrArg Subtype.val he1
+      _ = (z.1 i : M) := congrArg Subtype.val he1
   let tailPreφ : Fin (moduleLength R Tφ) → M := fun i =>
     Classical.choose (liftφ i).property
   have htailPreφ (i : Fin (moduleLength R Tφ)) :
@@ -285,12 +285,12 @@ theorem periodicDeterminant_eq_det_connecting_mul
       ψ (tailPreψ i) = (liftψ i : M) := Classical.choose_spec (liftψ i).property
   let xLift : Fin (moduleLength R A) → M := fun j =>
     Fin.append zφpre tailPreφ (Fin.cast hlenφ j)
-  have hxLift (j : Fin (moduleLength R A)) : φ (xLift j) = (x.val j : M) := by
+  have hxLift (j : Fin (moduleLength R A)) : φ (xLift j) = (x.1 j : M) := by
     let q := Fin.cast hlenφ j
     have hq : Fin.cast hlenφ.symm q = j := by simp [q]
     rw [← hq]
-    change φ (Fin.append zφpre tailPreφ q) =
-      (Fin.append (fun i ↦ iKφ (z.val i)) liftφ q : A)
+    show φ (Fin.append zφpre tailPreφ q) =
+      (Fin.append (fun i ↦ iKφ (z.1 i)) liftφ q : A)
     refine Fin.addCases ?_ ?_ q
     · intro i
       rw [Fin.append_left, Fin.append_left]
@@ -300,12 +300,12 @@ theorem periodicDeterminant_eq_det_connecting_mul
       exact htailPreφ i
   let yLift : Fin (moduleLength R B) → M := fun j =>
     Fin.append zψpre tailPreψ (Fin.cast hlenψ j)
-  have hyLift (j : Fin (moduleLength R B)) : ψ (yLift j) = (y.val j : M) := by
+  have hyLift (j : Fin (moduleLength R B)) : ψ (yLift j) = (y.1 j : M) := by
     let q := Fin.cast hlenψ j
     have hq : Fin.cast hlenψ.symm q = j := by simp [q]
     rw [← hq]
-    change ψ (Fin.append zψpre tailPreψ q) =
-      (Fin.append (fun i ↦ iKψ (z.val i)) liftψ q : B)
+    show ψ (Fin.append zψpre tailPreψ q) =
+      (Fin.append (fun i ↦ iKψ (z.1 i)) liftψ q : B)
     refine Fin.addCases ?_ ?_ q
     · intro i
       rw [Fin.append_left, Fin.append_left]
@@ -322,12 +322,12 @@ theorem periodicDeterminant_eq_det_connecting_mul
       hxsymspan hysymspan xLift yLift hxLift hyLift
   let xLift' : Fin (moduleLength R A') → M' := fun j =>
     Fin.append (fun i => α (tailPreφ i)) wrepφ (Fin.cast hlenA' j)
-  have hxLift' (j : Fin (moduleLength R A')) : φ' (xLift' j) = (x'.val j : M') := by
+  have hxLift' (j : Fin (moduleLength R A')) : φ' (xLift' j) = (x'.1 j : M') := by
     let q := Fin.cast hlenA' j
     have hq : Fin.cast hlenA'.symm q = j := by simp [q]
     rw [← hq]
-    change φ' (Fin.append (fun i => α (tailPreφ i)) wrepφ q) =
-      (Fin.append (fun i ↦ Tφ.subtype (tφ.val i)) liftQφ q : A')
+    show φ' (Fin.append (fun i => α (tailPreφ i)) wrepφ q) =
+      (Fin.append (fun i ↦ Tφ.subtype (tφ.1 i)) liftQφ q : A')
     refine Fin.addCases ?_ ?_ q
     · intro i
       rw [Fin.append_left, Fin.append_left]
@@ -338,12 +338,12 @@ theorem periodicDeterminant_eq_det_connecting_mul
       rw [Fin.append_right, Fin.append_right]
   let yLift' : Fin (moduleLength R B') → M' := fun j =>
     Fin.append (fun i => α (tailPreψ i)) wrepψ (Fin.cast hlenB' j)
-  have hyLift' (j : Fin (moduleLength R B')) : ψ' (yLift' j) = (y'.val j : M') := by
+  have hyLift' (j : Fin (moduleLength R B')) : ψ' (yLift' j) = (y'.1 j : M') := by
     let q := Fin.cast hlenB' j
     have hq : Fin.cast hlenB'.symm q = j := by simp [q]
     rw [← hq]
-    change ψ' (Fin.append (fun i => α (tailPreψ i)) wrepψ q) =
-      (Fin.append (fun i ↦ Tψ.subtype (tψ.val i)) liftQψ q : B')
+    show ψ' (Fin.append (fun i => α (tailPreψ i)) wrepψ q) =
+      (Fin.append (fun i ↦ Tψ.subtype (tψ.1 i)) liftQψ q : B')
     refine Fin.addCases ?_ ?_ q
     · intro i
       rw [Fin.append_left, Fin.append_left]
@@ -360,9 +360,9 @@ theorem periodicDeterminant_eq_det_connecting_mul
     periodicDeterminant_symbol_eq φ' ψ' hφ'ψ' hψ'φ' hM'
       x' y' hx'symspan hy'symspan xLift' yLift' hxLift' hyLift'
   let sourceLeft : AdmissibleSequence R M :=
-    ⟨fun j ↦ Fin.append (fun i ↦ (x.val i : M)) yLift (Fin.cast hsrcLlen j), hsrcLadm⟩
+    ⟨fun j ↦ Fin.append (fun i ↦ (x.1 i : M)) yLift (Fin.cast hsrcLlen j), hsrcLadm⟩
   let sourceRight : AdmissibleSequence R M :=
-    ⟨fun j ↦ Fin.append (fun i ↦ (y.val i : M)) xLift (Fin.cast hsrcRlen j), hsrcRadm⟩
+    ⟨fun j ↦ Fin.append (fun i ↦ (y.1 i : M)) xLift (Fin.cast hsrcRlen j), hsrcRadm⟩
   have hsrcEq' : symbol sourceLeft =
       (((-1 : IsLocalRing.ResidueField R) ^
         (moduleLength R A * moduleLength R B)) *
@@ -380,18 +380,18 @@ theorem periodicDeterminant_eq_det_connecting_mul
     hM'.of_injective (LinearMap.range α).subtype_injective
   obtain ⟨sN, hsN, hsNspan⟩ := exists_spanning_symbol hN
   let liftN : Fin (moduleLength R (LinearMap.range α)) → M := fun j =>
-    Classical.choose (hqN (sN.val j))
+    Classical.choose (hqN (sN.1 j))
   have hliftN (j : Fin (moduleLength R (LinearMap.range α))) :
-      qN (liftN j) = sN.val j := Classical.choose_spec (hqN (sN.val j))
+      qN (liftN j) = sN.1 j := Classical.choose_spec (hqN (sN.1 j))
   obtain ⟨hlenKMN, hadmKMN, hspecKMN⟩ :=
     (determinantExactSequenceMap_spec iK qN hiK hqN hexKMN hK hM hN) z
       sN hz hsN liftN hliftN
-  let preK : Fin (moduleLength R K) → M := fun i => K.subtype (z.val i)
+  let preK : Fin (moduleLength R K) → M := fun i => K.subtype (z.1 i)
   let tailLeft : Fin (moduleLength R (LinearMap.range α)) → M := fun j =>
-    sourceLeft.val (Fin.cast hlenKMN.symm (Fin.natAdd (moduleLength R K) j))
+    sourceLeft.1 (Fin.cast hlenKMN.symm (Fin.natAdd (moduleLength R K) j))
   let tailRight : Fin (moduleLength R (LinearMap.range α)) → M := fun j =>
-    sourceRight.val (Fin.cast hlenKMN.symm (Fin.natAdd (moduleLength R K) j))
-  have hdecompLeft : sourceLeft.val = fun j ↦
+    sourceRight.1 (Fin.cast hlenKMN.symm (Fin.natAdd (moduleLength R K) j))
+  have hdecompLeft : sourceLeft.1 = fun j ↦
       Fin.append preK tailLeft (Fin.cast hlenKMN j) := by
     funext j
     let q := Fin.cast hlenKMN j
@@ -417,7 +417,7 @@ theorem periodicDeterminant_eq_det_connecting_mul
       simp [sourceLeft, preK, x, Fin.append_left, iKφ, K]
     · intro i
       simp [tailLeft]
-  have hdecompRight : sourceRight.val = fun j ↦
+  have hdecompRight : sourceRight.1 = fun j ↦
       Fin.append preK tailRight (Fin.cast hlenKMN j) := by
     funext j
     let q := Fin.cast hlenKMN j
@@ -445,24 +445,24 @@ theorem periodicDeterminant_eq_det_connecting_mul
       simp [tailRight]
   have hprezero (i : Fin (moduleLength R K)) : qN (preK i) = 0 := by
     apply Subtype.ext
-    change α (K.subtype (z.val i)) = 0
-    exact LinearMap.mem_ker.mp (z.val i).property
+    show α (K.subtype (z.1 i)) = 0
+    exact LinearMap.mem_ker.mp (z.1 i).property
   have hadmTailLeft : IsAdmissibleSequence (R := R) (qN ∘ tailLeft) := by
     have hconcat : IsAdmissibleSequence (R := R) (Fin.append preK tailLeft) := by
-      have hcast := admissible_cast hlenKMN.symm sourceLeft.val sourceLeft.property
+      have hcast := admissible_cast hlenKMN.symm sourceLeft.1 sourceLeft.property
       simpa [hdecompLeft] using hcast
     exact admissible_tail_of_zero_prefix qN preK tailLeft
       (by intro i; exact hprezero i) hconcat
   have hadmTailRight : IsAdmissibleSequence (R := R) (qN ∘ tailRight) := by
     have hconcat : IsAdmissibleSequence (R := R) (Fin.append preK tailRight) := by
-      have hcast := admissible_cast hlenKMN.symm sourceRight.val sourceRight.property
+      have hcast := admissible_cast hlenKMN.symm sourceRight.1 sourceRight.property
       simpa [hdecompRight] using hcast
     exact admissible_tail_of_zero_prefix qN preK tailRight
       (by intro i; exact hprezero i) hconcat
   let nLeft : AdmissibleSequence R (LinearMap.range α) := ⟨qN ∘ tailLeft, hadmTailLeft⟩
   let nRight : AdmissibleSequence R (LinearMap.range α) := ⟨qN ∘ tailRight, hadmTailRight⟩
   have hsourceLeftRawSpan : Submodule.span R
-      (Set.range (Fin.append (fun i ↦ (x.val i : M)) yLift)) = ⊤ := by
+      (Set.range (Fin.append (fun i ↦ (x.1 i : M)) yLift)) = ⊤ := by
     let pψ := ψ.rangeRestrict
     have hip : Function.Injective A.subtype := A.subtype_injective
     have hpp : Function.Surjective pψ :=
@@ -471,13 +471,13 @@ theorem periodicDeterminant_eq_det_connecting_mul
       rw [LinearMap.exact_iff, LinearMap.ker_rangeRestrict, Submodule.range_subtype]
       exact hφψ.linearMap_ker_eq
     exact append_spans_of_exact A.subtype pψ hip hpp hex
-      x.val y.val yLift (by intro j; exact Subtype.ext (hyLift j)) hxspan hyspan
-  have hsourceLeftSpan : Submodule.span R (Set.range sourceLeft.val) = ⊤ := by
-    change Submodule.span R (Set.range
-      (fun j ↦ Fin.append (fun i ↦ (x.val i : M)) yLift (Fin.cast hsrcLlen j))) = ⊤
-    exact span_top_append_cast hsrcLlen (fun i ↦ (x.val i : M)) yLift hsourceLeftRawSpan
+      x.1 y.1 yLift (by intro j; exact Subtype.ext (hyLift j)) hxspan hyspan
+  have hsourceLeftSpan : Submodule.span R (Set.range sourceLeft.1) = ⊤ := by
+    show Submodule.span R (Set.range
+      (fun j ↦ Fin.append (fun i ↦ (x.1 i : M)) yLift (Fin.cast hsrcLlen j))) = ⊤
+    exact span_top_append_cast hsrcLlen (fun i ↦ (x.1 i : M)) yLift hsourceLeftRawSpan
   have hsourceRightRawSpan : Submodule.span R
-      (Set.range (Fin.append (fun i ↦ (y.val i : M)) xLift)) = ⊤ := by
+      (Set.range (Fin.append (fun i ↦ (y.1 i : M)) xLift)) = ⊤ := by
     let pφ := φ.rangeRestrict
     have hip : Function.Injective B.subtype := B.subtype_injective
     have hpp : Function.Surjective pφ :=
@@ -486,25 +486,25 @@ theorem periodicDeterminant_eq_det_connecting_mul
       rw [LinearMap.exact_iff, LinearMap.ker_rangeRestrict, Submodule.range_subtype]
       exact hψφ.linearMap_ker_eq
     exact append_spans_of_exact B.subtype pφ hip hpp hex
-      y.val x.val xLift (by intro j; exact Subtype.ext (hxLift j)) hyspan hxspan
-  have hsourceRightSpan : Submodule.span R (Set.range sourceRight.val) = ⊤ := by
-    change Submodule.span R (Set.range
-      (fun j ↦ Fin.append (fun i ↦ (y.val i : M)) xLift (Fin.cast hsrcRlen j))) = ⊤
-    exact span_top_append_cast hsrcRlen (fun i ↦ (y.val i : M)) xLift hsourceRightRawSpan
+      y.1 x.1 xLift (by intro j; exact Subtype.ext (hxLift j)) hyspan hxspan
+  have hsourceRightSpan : Submodule.span R (Set.range sourceRight.1) = ⊤ := by
+    show Submodule.span R (Set.range
+      (fun j ↦ Fin.append (fun i ↦ (y.1 i : M)) xLift (Fin.cast hsrcRlen j))) = ⊤
+    exact span_top_append_cast hsrcRlen (fun i ↦ (y.1 i : M)) xLift hsourceRightRawSpan
   have hkernelConcatLeftSpan : Submodule.span R
       (Set.range (Fin.append preK tailLeft)) = ⊤ := by
-    have hcast := span_top_sequence_cast hlenKMN.symm sourceLeft.val hsourceLeftSpan
+    have hcast := span_top_sequence_cast hlenKMN.symm sourceLeft.1 hsourceLeftSpan
     simpa [hdecompLeft] using hcast
   have hkernelConcatRightSpan : Submodule.span R
       (Set.range (Fin.append preK tailRight)) = ⊤ := by
-    have hcast := span_top_sequence_cast hlenKMN.symm sourceRight.val hsourceRightSpan
+    have hcast := span_top_sequence_cast hlenKMN.symm sourceRight.1 hsourceRightSpan
     simpa [hdecompRight] using hcast
-  have hnLeftSpan : Submodule.span R (Set.range nLeft.val) = ⊤ := by
-    change Submodule.span R (Set.range (qN ∘ tailLeft)) = ⊤
+  have hnLeftSpan : Submodule.span R (Set.range nLeft.1) = ⊤ := by
+    show Submodule.span R (Set.range (qN ∘ tailLeft)) = ⊤
     exact append_tail_spans_of_surjective qN hqN preK tailLeft
       hprezero hkernelConcatLeftSpan
-  have hnRightSpan : Submodule.span R (Set.range nRight.val) = ⊤ := by
-    change Submodule.span R (Set.range (qN ∘ tailRight)) = ⊤
+  have hnRightSpan : Submodule.span R (Set.range nRight.1) = ⊤ := by
+    show Submodule.span R (Set.range (qN ∘ tailRight)) = ⊤
     exact append_tail_spans_of_surjective qN hqN preK tailRight
       hprezero hkernelConcatRightSpan
   have hnLeft0 : symbol nLeft ≠ 0 := symbol_ne_zero_of_span_top hN nLeft hnLeftSpan
@@ -523,7 +523,7 @@ theorem periodicDeterminant_eq_det_connecting_mul
   have hγLeft : γN (symbol z ⊗ₜ symbol nLeft) = symbol sourceLeft := by
     rw [hhlenLeft] at hspecLeft
     calc
-      _ = symbol ⟨fun a => Fin.append (fun b => iK (z.val b)) tailLeft
+      _ = symbol ⟨fun a => Fin.append (fun b => iK (z.1 b)) tailLeft
             (Fin.cast hlenKMN a), hadmLeft⟩ := hspecLeft
       _ = symbol sourceLeft := by
         congr 1
@@ -531,7 +531,7 @@ theorem periodicDeterminant_eq_det_connecting_mul
   have hγRight : γN (symbol z ⊗ₜ symbol nRight) = symbol sourceRight := by
     rw [hhlenRight] at hspecRight
     calc
-      _ = symbol ⟨fun a => Fin.append (fun b => iK (z.val b)) tailRight
+      _ = symbol ⟨fun a => Fin.append (fun b => iK (z.1 b)) tailRight
             (Fin.cast hlenKMN a), hadmRight⟩ := hspecRight
       _ = symbol sourceRight := by
         congr 1
@@ -691,17 +691,17 @@ theorem periodicDeterminant_eq_det_connecting_mul
     (determinantExactSequenceMap_spec iN qQ hiN hqQ hexNQ hN hM' hQ) nRight wφ hnRight0 hwφ0
       wrepφ (by intro j; exact hwrepφ j)
   let targetLeft : AdmissibleSequence R M' :=
-    ⟨fun a ↦ Fin.append (fun b ↦ (x'.val b : M')) yLift' (Fin.cast htgtLlen a), htgtLadm⟩
+    ⟨fun a ↦ Fin.append (fun b ↦ (x'.1 b : M')) yLift' (Fin.cast htgtLlen a), htgtLadm⟩
   let targetRight : AdmissibleSequence R M' :=
-    ⟨fun a ↦ Fin.append (fun b ↦ (y'.val b : M')) xLift' (Fin.cast htgtRlen a), htgtRadm⟩
+    ⟨fun a ↦ Fin.append (fun b ↦ (y'.1 b : M')) xLift' (Fin.cast htgtRlen a), htgtRadm⟩
   have htargetLeftEq : symbol
-      ⟨fun a ↦ Fin.append (fun b ↦ iN (nLeft.val b)) wrepψ
+      ⟨fun a ↦ Fin.append (fun b ↦ iN (nLeft.1 b)) wrepψ
         (Fin.cast hlenTargetLeft a), hadmTargetLeft⟩ = symbol targetLeft := by
     apply congrArg symbol
     apply Subtype.ext
     funext a
-    change Fin.append (fun b ↦ α (tailLeft b)) wrepψ (Fin.cast hlenTargetLeft a) =
-      Fin.append (fun b ↦ (x'.val b : M')) yLift' (Fin.cast htgtLlen a)
+    show Fin.append (fun b ↦ α (tailLeft b)) wrepψ (Fin.cast hlenTargetLeft a) =
+      Fin.append (fun b ↦ (x'.1 b : M')) yLift' (Fin.cast htgtLlen a)
     rw [htailLeftDecomp]
     let q := Fin.cast hlenTargetLeft a
     have hq : Fin.cast hlenTargetLeft.symm q = a := by simp [q]
@@ -760,13 +760,13 @@ theorem periodicDeterminant_eq_det_connecting_mul
       rw [hidx]
       simp [x', liftQφ, yLift', Fin.append_right]
   have htargetRightEq : symbol
-      ⟨fun a ↦ Fin.append (fun b ↦ iN (nRight.val b)) wrepφ
+      ⟨fun a ↦ Fin.append (fun b ↦ iN (nRight.1 b)) wrepφ
         (Fin.cast hlenTargetRight a), hadmTargetRight⟩ = symbol targetRight := by
     apply congrArg symbol
     apply Subtype.ext
     funext a
-    change Fin.append (fun b ↦ α (tailRight b)) wrepφ (Fin.cast hlenTargetRight a) =
-      Fin.append (fun b ↦ (y'.val b : M')) xLift' (Fin.cast htgtRlen a)
+    show Fin.append (fun b ↦ α (tailRight b)) wrepφ (Fin.cast hlenTargetRight a) =
+      Fin.append (fun b ↦ (y'.1 b : M')) xLift' (Fin.cast htgtRlen a)
     rw [htailRightDecomp]
     let q := Fin.cast hlenTargetRight a
     have hq : Fin.cast hlenTargetRight.symm q = a := by simp [q]
@@ -832,7 +832,7 @@ theorem periodicDeterminant_eq_det_connecting_mul
             IsLocalRing.ResidueField R)) •
           γQ (symbol nRight ⊗ₜ symbol wφ) := by
     calc
-      _ = symbol ⟨fun a ↦ Fin.append (fun b ↦ iN (nLeft.val b)) wrepψ
+      _ = symbol ⟨fun a ↦ Fin.append (fun b ↦ iN (nLeft.1 b)) wrepψ
             (Fin.cast hlenTargetLeft a), hadmTargetLeft⟩ := hspecTargetLeft
       _ = symbol targetLeft := htargetLeftEq
       _ = (((-1 : IsLocalRing.ResidueField R) ^
@@ -881,7 +881,7 @@ theorem periodicDeterminant_eq_det_connecting_mul
   let F := determinantFunctor.{u, w} R
   have hmapSymbol := determinantFunctor_map_apply_symbol O fMor wψ
   have hmappedSeq :
-      (⟨fun i ↦ fMor.iso.hom.hom.hom (wψ.val (Fin.cast (F.map_length fMor).symm i)),
+      (⟨fun i ↦ fMor.iso.hom.hom.hom (wψ.1 (Fin.cast (F.map_length fMor).symm i)),
         F.map_admissible fMor wψ⟩ : AdmissibleSequence R Q) = wφ := by
     apply Subtype.ext
     funext i
@@ -906,12 +906,12 @@ theorem periodicDeterminant_eq_det_connecting_mul
     ring
   have hsign : ((-1 : κ) ^ (moduleLength R A' * moduleLength R B')) ≠ 0 := by simp
   have hcRatio : c'⁻¹ * c = (D' : κ)⁻¹ * (D : κ) := by
-    change (((-1 : κ) ^ (moduleLength R A' * moduleLength R B')) * (D' : κ))⁻¹ *
+    show (((-1 : κ) ^ (moduleLength R A' * moduleLength R B')) * (D' : κ))⁻¹ *
       (((-1 : κ) ^ (moduleLength R A * moduleLength R B)) * (D : κ)) =
         (D' : κ)⁻¹ * (D : κ)
     rw [hlenAB, mul_inv, mul_mul_mul_comm, inv_mul_cancel₀ hsign, one_mul]
   apply Units.ext
-  change (D : κ) = (determinantAutomorphism f hQ : κ) * (D' : κ)
+  show (D : κ) = (determinantAutomorphism f hQ : κ) * (D' : κ)
   rw [hdetScalar, hcRatio]
   field_simp
 

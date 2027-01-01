@@ -95,7 +95,7 @@ private theorem isOpenImmersion_yoneda_map_opensObjectι_comp
 cofiltered system of objects of the site, each an open subscheme of `T`. -/
 def affineNhdsSystem : AffineOpenNhds ((BigFppfOver.toScheme B S hS).obj T) t ⥤
     BigFppfOver B S hS where
-  obj W := opensObject B S hS T W.obj.val
+  obj W := opensObject B S hS T W.obj.1
   map f := GradedAlgebraRestriction.opensObjectHomOfLE T (leOfHom ((affineOpenNhds _ t).ι.map f))
   map_id W := BigFppfOver.map_toScheme_injective B S hS (by
     simp only [CategoryTheory.Functor.map_id, toScheme_map_opensObjectHomOfLE, Scheme.homOfLE_rfl]
@@ -108,21 +108,21 @@ def affineNhdsSystem : AffineOpenNhds ((BigFppfOver.toScheme B S hS).obj T) t �
 neighbourhood `W` of `t`. -/
 def residueFieldToOpen (W : AffineOpenNhds ((BigFppfOver.toScheme B S hS).obj T) t) :
     Spec (((BigFppfOver.toScheme B S hS).obj T).residueField t) ⟶
-      Scheme.Opens.toScheme (X := (BigFppfOver.toScheme B S hS).obj T) W.obj.val :=
+      Scheme.Opens.toScheme (X := (BigFppfOver.toScheme B S hS).obj T) W.obj.1 :=
   AlgebraicGeometry.IsOpenImmersion.lift
-    (Scheme.Opens.ι (X := (BigFppfOver.toScheme B S hS).obj T) W.obj.val)
+    (Scheme.Opens.ι (X := (BigFppfOver.toScheme B S hS).obj T) W.obj.1)
     (((BigFppfOver.toScheme B S hS).obj T).fromSpecResidueField t) (by
       intro z hz
       have hz' : z ∈ ({t} : Set ((BigFppfOver.toScheme B S hS).obj T)) :=
         (Scheme.range_fromSpecResidueField (X := (BigFppfOver.toScheme B S hS).obj T) t) ▸ hz
       rw [Set.mem_singleton_iff.1 hz']
-      exact ⟨⟨t, W.obj.property⟩, rfl⟩)
+      exact ⟨⟨t, W.obj.2⟩, rfl⟩)
 
 /-- The factorisation `AlgebraicGeometry.Space.residueFieldToOpen` composed with the inclusion of
 `W` is `Spec κ(t) ⟶ T`. -/
 theorem residueFieldToOpen_ι (W : AffineOpenNhds ((BigFppfOver.toScheme B S hS).obj T) t) :
     residueFieldToOpen B S hS T t W ≫
-        Scheme.Opens.ι (X := (BigFppfOver.toScheme B S hS).obj T) W.obj.val =
+        Scheme.Opens.ι (X := (BigFppfOver.toScheme B S hS).obj T) W.obj.1 =
       ((BigFppfOver.toScheme B S hS).obj T).fromSpecResidueField t :=
   AlgebraicGeometry.IsOpenImmersion.lift_fac _ _ _
 
@@ -153,12 +153,12 @@ theorem toScheme_map_residueToAffineNhds
 open neighbourhood is the canonical morphism `Spec κ(t) ⟶ T`. -/
 private theorem residueToAffineNhds_comp_opensObjectι
     (W : AffineOpenNhds ((BigFppfOver.toScheme B S hS).obj T) t) :
-    residueToAffineNhds B S hS T t W ≫ opensObjectι B S hS T W.obj.val =
+    residueToAffineNhds B S hS T t W ≫ opensObjectι B S hS T W.obj.1 =
       (schemePointRepresentative B S hS T t).siteHom :=
   BigFppfOver.map_toScheme_injective B S hS
     (((BigFppfOver.toScheme B S hS).map_comp _ _).trans
       ((congrArg₂ (· ≫ ·) (toScheme_map_residueToAffineNhds B S hS T t W)
-          (toScheme_map_opensObjectι B S hS T W.obj.val)).trans
+          (toScheme_map_opensObjectι B S hS T W.obj.1)).trans
         ((residueFieldToOpen_ι B S hS T t W).trans
           (toScheme_map_siteHom_schemePointRepresentative B S hS T t).symm)))
 
@@ -170,7 +170,7 @@ theorem residueToAffineNhds_comp_map
       residueToAffineNhds B S hS T t W' := by
   refine BigFppfOver.map_toScheme_injective B S hS ?_
   refine ((BigFppfOver.toScheme B S hS).map_comp _ _).trans ?_
-  refine (cancel_mono (Scheme.Opens.ι (X := (BigFppfOver.toScheme B S hS).obj T) W'.obj.val)).1 ?_
+  refine (cancel_mono (Scheme.Opens.ι (X := (BigFppfOver.toScheme B S hS).obj T) W'.obj.1)).1 ?_
   exact (Category.assoc _ _ _).trans ((congrArg _ (Scheme.homOfLE_ι _
     (leOfHom ((affineOpenNhds _ t).ι.map e)))).trans
     ((residueFieldToOpen_ι B S hS T t W).trans (residueFieldToOpen_ι B S hS T t W').symm))
@@ -207,7 +207,7 @@ def isLimitToSchemeResidueCone
       fun W => ?_)
   exact (Iso.eq_inv_comp (asIso (Spec.map (((BigFppfOver.toScheme B S hS).obj T).residue t)))).2
     ((cancel_mono (Scheme.Opens.ι
-    (X := (BigFppfOver.toScheme B S hS).obj T) W.obj.val)).1 (((Category.assoc _ _ _).trans
+    (X := (BigFppfOver.toScheme B S hS).obj T) W.obj.1)).1 (((Category.assoc _ _ _).trans
       (congrArg (Spec.map (((BigFppfOver.toScheme B S hS).obj T).residue t) ≫ ·)
         (Scheme.Opens.fromSpecStalkOfMem_ι _ _ _))).trans
       (residueFieldToOpen_ι B S hS T t W).symm))
@@ -243,7 +243,7 @@ theorem isFinitePresentationColimit_residueCone
         ((affineOpenNhdsDiagram ((BigFppfOver.toScheme B S hS).obj T) t).obj W)))
   · refine (Cardinal.mk_le_of_injective (f := fun W : AffineOpenNhds
         ((BigFppfOver.toScheme B S hS).obj T) t =>
-      (⟨W.obj.val, W.property⟩ : ((BigFppfOver.toScheme B S hS).obj T).affineOpens))
+      (⟨W.obj.1, W.property⟩ : ((BigFppfOver.toScheme B S hS).obj T).affineOpens))
       fun W W' h => ?_).trans_lt
       (((BigFppfOver.toScheme B S hS).obj T).mk_affineOpens_le_size.trans_lt T.left.property)
     obtain ⟨⟨V, hV⟩, hA⟩ := W
@@ -256,7 +256,7 @@ theorem isFinitePresentationColimit_residueCone
     have : Mono ((affineNhdsSystem B S hS T t).map e) := by
       have hoi : AlgebraicGeometry.IsOpenImmersion
           ((BigFppfOver.toScheme B S hS).map ((affineNhdsSystem B S hS T t).map e)) := by
-        change AlgebraicGeometry.IsOpenImmersion (Scheme.homOfLE _
+        show AlgebraicGeometry.IsOpenImmersion (Scheme.homOfLE _
           (leOfHom ((affineOpenNhds _ t).ι.map e)))
         infer_instance
       have hm : Mono ((BigFppfOver.toScheme B S hS).map ((affineNhdsSystem B S hS T t).map e)) :=
@@ -342,9 +342,10 @@ theorem isFinitePresentation_of_isQuasiCompact (sX : X ⟶ D.space) (hX : D.IsGo
 /-- The projection of a represented affine space over an affine object of the site is of finite
 presentation. -/
 theorem isFinitePresentation_yoneda_map_affineSpaceProj (r : ℕ)
-    (V : BigFppfOver D.site D.base D.base_mem) :
+    (V : BigFppfOver D.site D.base D.base_mem)
+    (hV : IsAffine ((BigFppfOver.toScheme D.site D.base D.base_mem).obj V)) :
     IsFinitePresentation D.site D.base D.base_mem
-      (yoneda.map (BigFppfOver.affineSpaceProj D.site D.base D.base_mem r V)) :=
+      (yoneda.map (BigFppfOver.affineSpaceProj D.site D.base D.base_mem r V hV)) :=
   ⟨(holdsOnEveryEtaleChart_yoneda_map_iff D.site D.base D.base_mem
       LocallyOfFinitePresentation.isEtaleLocalOnSourceAndTarget _).2
       (inferInstanceAs (LocallyOfFinitePresentation (𝔸(ULift.{u} (Fin r);
@@ -384,8 +385,10 @@ private theorem isPullback_yoneda_map_comp_inv {X Y : (BigFppfOver B S hS)ᵒᵖ
 
 /-- Affine space over a morphism of affine objects of the site: the morphism
 `𝐀^r_V ⟶ 𝐀^r_W` over `φ : V ⟶ W`, as a morphism of the site. -/
-def affineSpaceMap (r : ℕ) {V W : BigFppfOver B S hS} (φ : V ⟶ W) :
-    BigFppfOver.affineSpace B S hS r V ⟶ BigFppfOver.affineSpace B S hS r W :=
+def affineSpaceMap (r : ℕ) {V W : BigFppfOver B S hS} (φ : V ⟶ W)
+    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V))
+    (hW : IsAffine ((BigFppfOver.toScheme B S hS).obj W)) :
+    BigFppfOver.affineSpace B S hS r V hV ⟶ BigFppfOver.affineSpace B S hS r W hW :=
   BigFppfOver.homMk B S hS _ _ (AffineSpace.map (ULift.{u} (Fin r))
     ((BigFppfOver.toScheme B S hS).map φ)) (by
       have h1 : (BigFppfOver.toScheme B S hS).map φ ≫ B.inclusion.map W.hom =
@@ -398,21 +401,25 @@ def affineSpaceMap (r : ℕ) {V W : BigFppfOver B S hS} (φ : V ⟶ W) :
 
 /-- The morphism of schemes underlying `AlgebraicGeometry.Space.affineSpaceMap` is the induced
 morphism of affine spaces. -/
-theorem toScheme_map_affineSpaceMap (r : ℕ) {V W : BigFppfOver B S hS} (φ : V ⟶ W) :
-    (BigFppfOver.toScheme B S hS).map (affineSpaceMap B S hS r φ) =
+theorem toScheme_map_affineSpaceMap (r : ℕ) {V W : BigFppfOver B S hS} (φ : V ⟶ W)
+    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V))
+    (hW : IsAffine ((BigFppfOver.toScheme B S hS).obj W)) :
+    (BigFppfOver.toScheme B S hS).map (affineSpaceMap B S hS r φ hV hW) =
       AffineSpace.map (ULift.{u} (Fin r)) ((BigFppfOver.toScheme B S hS).map φ) :=
   rfl
 
 /-- Affine space over a morphism of affine objects of the site is cartesian over that morphism. -/
-theorem isPullback_affineSpaceMap (r : ℕ) {V W : BigFppfOver B S hS} (φ : V ⟶ W) :
-    IsPullback (affineSpaceMap B S hS r φ) (BigFppfOver.affineSpaceProj B S hS r V)
-      (BigFppfOver.affineSpaceProj B S hS r W) φ :=
+theorem isPullback_affineSpaceMap (r : ℕ) {V W : BigFppfOver B S hS} (φ : V ⟶ W)
+    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V))
+    (hW : IsAffine ((BigFppfOver.toScheme B S hS).obj W)) :
+    IsPullback (affineSpaceMap B S hS r φ hV hW) (BigFppfOver.affineSpaceProj B S hS r V hV)
+      (BigFppfOver.affineSpaceProj B S hS r W hW) φ :=
   IsPullback.of_map (BigFppfOver.toScheme B S hS)
     (BigFppfOver.map_toScheme_injective B S hS
-      (((BigFppfOver.toScheme B S hS).map_comp (affineSpaceMap B S hS r φ)
-          (BigFppfOver.affineSpaceProj B S hS r W)).trans
+      (((BigFppfOver.toScheme B S hS).map_comp (affineSpaceMap B S hS r φ hV hW)
+          (BigFppfOver.affineSpaceProj B S hS r W hW)).trans
         ((AffineSpace.map_over (n := ULift.{u} (Fin r)) ((BigFppfOver.toScheme B S hS).map φ)).trans
-          ((BigFppfOver.toScheme B S hS).map_comp (BigFppfOver.affineSpaceProj B S hS r V)
+          ((BigFppfOver.toScheme B S hS).map_comp (BigFppfOver.affineSpaceProj B S hS r V hV)
             φ).symm)))
     (AffineSpace.isPullback_map (n := ULift.{u} (Fin r)) ((BigFppfOver.toScheme B S hS).map φ))
 
@@ -421,14 +428,14 @@ theorem isPullback_affineSpaceMap (r : ℕ) {V W : BigFppfOver B S hS} (φ : V �
 `P ≅ Q`. -/
 private theorem exists_isPullback_affineSpaceProj_of_iso (r : ℕ)
     {Tf Q P V : BigFppfOver B S hS}
-    (b : Tf ⟶ Q) (g : P ⟶ Q) [IsIso g]
+    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V)) (b : Tf ⟶ Q) (g : P ⟶ Q) [IsIso g]
     (φ : P ⟶ V)
     (e : (BigFppfOver.toScheme B S hS).obj Tf ≅
       𝔸(ULift.{u} (Fin r); (BigFppfOver.toScheme B S hS).obj Q))
     (he : e.hom ≫ 𝔸(ULift.{u} (Fin r); (BigFppfOver.toScheme B S hS).obj Q) ↘
         (BigFppfOver.toScheme B S hS).obj Q = (BigFppfOver.toScheme B S hS).map b) :
-    ∃ ψ : Tf ⟶ BigFppfOver.affineSpace B S hS r V,
-      IsPullback ψ (b ≫ inv g) (BigFppfOver.affineSpaceProj B S hS r V) φ := by
+    ∃ ψ : Tf ⟶ BigFppfOver.affineSpace B S hS r V hV,
+      IsPullback ψ (b ≫ inv g) (BigFppfOver.affineSpaceProj B S hS r V hV) φ := by
   obtain ⟨ψs, hψsdef⟩ : ∃ ψs : (BigFppfOver.toScheme B S hS).obj Tf ⟶
       𝔸(ULift.{u} (Fin r); (BigFppfOver.toScheme B S hS).obj V),
       ψs = e.hom ≫ AffineSpace.map (ULift.{u} (Fin r))
@@ -451,7 +458,7 @@ private theorem exists_isPullback_affineSpaceProj_of_iso (r : ℕ)
       simp
     · simp
     · simp
-  let ψ : Tf ⟶ BigFppfOver.affineSpace B S hS r V :=
+  let ψ : Tf ⟶ BigFppfOver.affineSpace B S hS r V hV :=
     Over.homMk (ObjectProperty.homMk ψs) (ObjectProperty.hom_ext _
       ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ B.inclusion.map V.hom) hψs₁).trans
         ((B.inclusion.map_comp _ _).symm.trans (congrArg B.inclusion.map
@@ -459,7 +466,7 @@ private theorem exists_isPullback_affineSpaceProj_of_iso (r : ℕ)
   exact ⟨ψ, IsPullback.of_map (BigFppfOver.toScheme B S hS)
     (BigFppfOver.map_toScheme_injective B S hS
       ((((BigFppfOver.toScheme B S hS).map_comp ψ
-        (BigFppfOver.affineSpaceProj B S hS r V)).trans hψsq.w).trans
+        (BigFppfOver.affineSpaceProj B S hS r V hV)).trans hψsq.w).trans
         ((BigFppfOver.toScheme B S hS).map_comp (b ≫ inv g) φ).symm)) hψsq⟩
 
 end AffineSpace
@@ -490,10 +497,11 @@ def baseChangeFinitePresentation (sX : X ⟶ D.space) (hX : D.IsGood sX) (sY : Y
 
 /-- Affine `r`-space over an affine object `V` of the site, as an algebraic space of finite
 presentation over `V`. -/
-def affineSpaceFinitePresentation (r : ℕ) (V : BigFppfOver D.site D.base D.base_mem) :
+def affineSpaceFinitePresentation (r : ℕ) (V : BigFppfOver D.site D.base D.base_mem)
+    (hV : IsAffine ((BigFppfOver.toScheme D.site D.base D.base_mem).obj V)) :
     FinitePresentationSpacesOver D.site D.base D.base_mem V :=
-  ⟨Over.mk (yoneda.map (BigFppfOver.affineSpaceProj D.site D.base D.base_mem r V)),
-    isAlgebraicSpace_yoneda _ _ _ _, isFinitePresentation_yoneda_map_affineSpaceProj D r V⟩
+  ⟨Over.mk (yoneda.map (BigFppfOver.affineSpaceProj D.site D.base D.base_mem r V hV)),
+    isAlgebraicSpace_yoneda _ _ _ _, isFinitePresentation_yoneda_map_affineSpaceProj D r V hV⟩
 
 end Objects
 
@@ -511,19 +519,19 @@ private theorem nonempty_baseChange_iso_affineSpaceFinitePresentation (sX : X �
     (hX : D.IsGood sX) (sY : Y ⟶ D.space) (hY : D.IsGood sY) (f : X ⟶ Y) (hbase : f ≫ sY = sX)
     (r : ℕ) (hqc : IsQuasiCompact D.site D.base D.base_mem f)
     {Tf P V : BigFppfOver D.site D.base D.base_mem}
-    (p : P ⟶ V)
+    (hV : IsAffine ((BigFppfOver.toScheme D.site D.base D.base_mem).obj V)) (p : P ⟶ V)
     (j₀ : yoneda.obj V ⟶ Y) {a : yoneda.obj Tf ⟶ X} {b : Tf ⟶ P}
     (hpb : IsPullback a (yoneda.map b) f (yoneda.map p ≫ j₀))
-    {ψ : Tf ⟶ BigFppfOver.affineSpace D.site D.base D.base_mem r V}
-    (hψ : IsPullback ψ b (BigFppfOver.affineSpaceProj D.site D.base D.base_mem r V) p) :
+    {ψ : Tf ⟶ BigFppfOver.affineSpace D.site D.base D.base_mem r V hV}
+    (hψ : IsPullback ψ b (BigFppfOver.affineSpaceProj D.site D.base D.base_mem r V hV) p) :
     Nonempty ((FinitePresentationSpacesOver.baseChange D.site D.base D.base_mem p).obj
         (baseChangeFinitePresentation D sX hX sY hY f hbase hqc j₀) ≅
       (FinitePresentationSpacesOver.baseChange D.site D.base D.base_mem p).obj
-        (affineSpaceFinitePresentation D r V)) := by
+        (affineSpaceFinitePresentation D r V hV)) := by
   have hLX := (IsPullback.of_hasPullback (pullback.snd f j₀) (yoneda.map p)).paste_horiz
     (IsPullback.of_hasPullback f j₀)
   have hLA := IsPullback.of_hasPullback
-    (yoneda.map (BigFppfOver.affineSpaceProj D.site D.base D.base_mem r V)) (yoneda.map p)
+    (yoneda.map (BigFppfOver.affineSpaceProj D.site D.base D.base_mem r V hV)) (yoneda.map p)
   set isoX := hLX.isoIsPullback _ _ hpb
   set isoA := (hψ.map yoneda).isoIsPullback _ _ hLA
   have hθ : (isoX ≪≫ isoA).hom ≫ pullback.snd _ _ = pullback.snd _ _ := by
@@ -537,21 +545,21 @@ private theorem exists_isPullback_affineSpaceProj_of_baseChange_iso (sX : X ⟶ 
     (hX : D.IsGood sX) (sY : Y ⟶ D.space) (hY : D.IsGood sY) (f : X ⟶ Y) (hbase : f ≫ sY = sX)
     (r : ℕ) (hqc : IsQuasiCompact D.site D.base D.base_mem f)
     {V W : BigFppfOver D.site D.base D.base_mem}
-    (e' : W ⟶ V)
+    (hV : IsAffine ((BigFppfOver.toScheme D.site D.base D.base_mem).obj V))
+    (hW : IsAffine ((BigFppfOver.toScheme D.site D.base D.base_mem).obj W)) (e' : W ⟶ V)
     (j₀ : yoneda.obj V ⟶ Y)
     (Θ' : (FinitePresentationSpacesOver.baseChange D.site D.base D.base_mem e').obj
         (baseChangeFinitePresentation D sX hX sY hY f hbase hqc j₀) ≅
       (FinitePresentationSpacesOver.baseChange D.site D.base D.base_mem e').obj
-        (affineSpaceFinitePresentation D r V)) :
-    ∃ jX : yoneda.obj (BigFppfOver.affineSpace D.site D.base D.base_mem r W) ⟶ X,
-      IsPullback jX (yoneda.map (BigFppfOver.affineSpaceProj D.site D.base D.base_mem r W)) f
+        (affineSpaceFinitePresentation D r V hV)) :
+    ∃ jX : yoneda.obj (BigFppfOver.affineSpace D.site D.base D.base_mem r W hW) ⟶ X,
+      IsPullback jX (yoneda.map (BigFppfOver.affineSpaceProj D.site D.base D.base_mem r W hW)) f
         (yoneda.map e' ≫ j₀) := by
-  have hAsq := (isPullback_affineSpaceMap D.site D.base D.base_mem r e').map yoneda
-  obtain ⟨isoL, hisoL⟩ : ∃ isoL :
-      yoneda.obj (BigFppfOver.affineSpace D.site D.base D.base_mem r W) ≅
-        pullback (pullback.snd f j₀) (yoneda.map e'),
+  have hAsq := (isPullback_affineSpaceMap D.site D.base D.base_mem r e' hW hV).map yoneda
+  obtain ⟨isoL, hisoL⟩ : ∃ isoL : yoneda.obj (BigFppfOver.affineSpace D.site D.base D.base_mem r W
+      hW) ≅ pullback (pullback.snd f j₀) (yoneda.map e'),
       isoL.hom ≫ pullback.snd _ _ =
-        yoneda.map (BigFppfOver.affineSpaceProj D.site D.base D.base_mem r W) :=
+        yoneda.map (BigFppfOver.affineSpaceProj D.site D.base D.base_mem r W hW) :=
     ⟨hAsq.isoIsPullback _ _ (IsPullback.of_hasPullback _ _) ≪≫
       (ObjectProperty.ι _ ⋙ Over.forget _).mapIso Θ'.symm,
       (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) (Over.w Θ'.inv.hom)).trans
@@ -571,7 +579,8 @@ private theorem exists_isPullback_isAffineSpaceBundle_of_baseChange_iso
     (hqc : IsQuasiCompact D.site D.base D.base_mem f) {T : BigFppfOver D.site D.base D.base_mem}
     (t : (BigFppfOver.toScheme D.site D.base D.base_mem).obj T)
     {i jj : AffineOpenNhds ((BigFppfOver.toScheme D.site D.base D.base_mem).obj T) t}
-    (e' : jj ⟶ i)
+    (hV : IsAffine ((BigFppfOver.toScheme D.site D.base D.base_mem).obj
+      ((affineNhdsSystem D.site D.base D.base_mem T t).obj i))) (e' : jj ⟶ i)
     (j₀ : yoneda.obj ((affineNhdsSystem D.site D.base D.base_mem T t).obj i) ⟶ Y)
     (hj₀ : IsOpenImmersion D.site D.base D.base_mem j₀)
     (Θ' : (FinitePresentationSpacesOver.baseChange D.site D.base D.base_mem
@@ -579,7 +588,7 @@ private theorem exists_isPullback_isAffineSpaceBundle_of_baseChange_iso
         (baseChangeFinitePresentation D sX hX sY hY f hbase hqc j₀) ≅
       (FinitePresentationSpacesOver.baseChange D.site D.base D.base_mem
         ((affineNhdsSystem D.site D.base D.base_mem T t).map e')).obj
-        (affineSpaceFinitePresentation D r _)) :
+        (affineSpaceFinitePresentation D r _ hV)) :
     ∃ (V A : BigFppfOver D.site D.base D.base_mem) (jY : yoneda.obj V ⟶ Y)
       (jX : yoneda.obj A ⟶ X) (g : A ⟶ V),
       IsOpenImmersion D.site D.base D.base_mem jY ∧
@@ -591,8 +600,10 @@ private theorem exists_isPullback_isAffineSpaceBundle_of_baseChange_iso
           ((BigFppfOver.toScheme D.site D.base D.base_mem).map g) r ∧
         Stacks.Chow.IsAffineSpaceBundle
           ((BigFppfOver.toScheme D.site D.base D.base_mem).map g) r := by
+  have hVaff : IsAffine ((BigFppfOver.toScheme D.site D.base D.base_mem).obj
+      ((affineNhdsSystem D.site D.base D.base_mem T t).obj jj)) := jj.property
   obtain ⟨jX, hjX⟩ := exists_isPullback_affineSpaceProj_of_baseChange_iso D sX hX sY hY f hbase r
-    hqc ((affineNhdsSystem D.site D.base D.base_mem T t).map e') j₀ Θ'
+    hqc hV hVaff ((affineNhdsSystem D.site D.base D.base_mem T t).map e') j₀ Θ'
   have hιe : IsOpenImmersion D.site D.base D.base_mem
       (yoneda.map ((affineNhdsSystem D.site D.base D.base_mem T t).map e')) :=
     isOpenImmersion_yoneda_map_of_isOpenImmersion_map D.site D.base D.base_mem
@@ -600,12 +611,12 @@ private theorem exists_isPullback_isAffineSpaceBundle_of_baseChange_iso
         (Scheme.homOfLE ((BigFppfOver.toScheme D.site D.base D.base_mem).obj T)
           (leOfHom ((affineOpenNhds _ t).ι.map e')))))
   exact ⟨(affineNhdsSystem D.site D.base D.base_mem T t).obj jj,
-    BigFppfOver.affineSpace D.site D.base D.base_mem r _,
+    BigFppfOver.affineSpace D.site D.base D.base_mem r _ hVaff,
     yoneda.map ((affineNhdsSystem D.site D.base D.base_mem T t).map e') ≫ j₀, jX,
-    BigFppfOver.affineSpaceProj D.site D.base D.base_mem r _,
+    BigFppfOver.affineSpaceProj D.site D.base D.base_mem r _ hVaff,
     isOpenImmersion_comp D.site D.base D.base_mem _ _ hιe hj₀,
     ⟨_, Set.mem_range_self ((schemePointsHomeomorph D.site D.base D.base_mem
-      ((affineNhdsSystem D.site D.base D.base_mem T t).obj jj)).symm ⟨t, jj.obj.property⟩)⟩,
+      ((affineNhdsSystem D.site D.base D.base_mem T t).obj jj)).symm ⟨t, jj.obj.2⟩)⟩,
     hjX, inferInstanceAs (LocallyOfFiniteType (𝔸(ULift.{u} (Fin r);
       (BigFppfOver.toScheme D.site D.base D.base_mem).obj
         ((affineNhdsSystem D.site D.base D.base_mem T t).obj jj)) ↘ _)),
@@ -643,9 +654,12 @@ theorem exists_isPullback_isAffineSpaceBundle_of_isIntegralSpace
   have hcol := isFinitePresentationColimit_residueCone D.site D.base D.base_mem T t ht
   let i₀ : AffineOpenNhds ((BigFppfOver.toScheme D.site D.base D.base_mem).obj T) t :=
     ⟨⟨⊤, Set.mem_univ t⟩, isAffineOpen_top _⟩
+  have hV₀ : IsAffine ((BigFppfOver.toScheme D.site D.base D.base_mem).obj
+      ((affineNhdsSystem D.site D.base D.base_mem T t).obj i₀)) :=
+    isAffineOpen_top ((BigFppfOver.toScheme D.site D.base D.base_mem).obj T)
   obtain ⟨j₀, hj₀def⟩ :
       ∃ j₀ : yoneda.obj ((affineNhdsSystem D.site D.base D.base_mem T t).obj i₀) ⟶ Y,
-      j₀ = yoneda.map (opensObjectι D.site D.base D.base_mem T i₀.obj.val) ≫ j := ⟨_, rfl⟩
+      j₀ = yoneda.map (opensObjectι D.site D.base D.base_mem T i₀.obj.1) ≫ j := ⟨_, rfl⟩
   have hj₀ : IsOpenImmersion D.site D.base D.base_mem j₀ := by
     rw [hj₀def]
     exact isOpenImmersion_yoneda_map_opensObjectι_comp D.site D.base D.base_mem T _ hj
@@ -656,7 +670,7 @@ theorem exists_isPullback_isAffineSpaceBundle_of_isIntegralSpace
     D.site D.base D.base_mem hY.1 (D.isDecentSpace_of_isGood sY hY) T j
     (mono_of_isOpenImmersion D.site D.base D.base_mem j hj) t η hηdef.symm
   have : IsIso g := isIso_of_isIso_toScheme_map D.site D.base D.base_mem g (by
-    change IsIso (D.site.inclusion.map g.left)
+    show IsIso (D.site.inclusion.map g.left)
     rw [hgspec]
     have : IsIso (CommRingCat.ofHom φ.toRingHom) :=
       (ConcreteCategory.isIso_iff_bijective _).2 φ.bijective
@@ -670,15 +684,15 @@ theorem exists_isPullback_isAffineSpaceBundle_of_isIntegralSpace
       exact (Category.assoc _ _ _).symm.trans (congrArg (· ≫ j)
         ((yoneda.map_comp _ _).symm.trans (congrArg yoneda.map
           (residueToAffineNhds_comp_opensObjectι D.site D.base D.base_mem T t i₀)))))
-  obtain ⟨ψ, hψ⟩ := exists_isPullback_affineSpaceProj_of_iso D.site D.base D.base_mem r b g
+  obtain ⟨ψ, hψ⟩ := exists_isPullback_affineSpaceProj_of_iso D.site D.base D.base_mem r hV₀ b g
     (residueToAffineNhds D.site D.base D.base_mem T t i₀) e he
   obtain ⟨Θ⟩ := nonempty_baseChange_iso_affineSpaceFinitePresentation D sX hX sY hY f hbase r hqc
-    (residueToAffineNhds D.site D.base D.base_mem T t i₀) j₀ hpbT hψ
+    hV₀ (residueToAffineNhds D.site D.base D.base_mem T t i₀) j₀ hpbT hψ
   obtain ⟨jj, e', Θ', -⟩ := hcol.essIso i₀
     (baseChangeFinitePresentation D sX hX sY hY f hbase hqc j₀)
-    (affineSpaceFinitePresentation D r _) Θ
+    (affineSpaceFinitePresentation D r _ hV₀) Θ
   exact exists_isPullback_isAffineSpaceBundle_of_baseChange_iso D sX hX sY hY f hbase r hqc t
-    e' j₀ hj₀ Θ'
+    hV₀ e' j₀ hj₀ Θ'
 
 end SpreadOut
 

@@ -119,8 +119,7 @@ theorem isFiniteTypeLocallyConstant_rightDerivedConstantUnit_of_isUnit
       (rightDerivedConstantUnit f q (ZMod ℓ)) := by
   have h := isFiniteLocallyConstant_rightDerived_constantSheaf_of_isUnit f hdim ℓ q hℓ
   have : ∀ U : S.Etale, HasWeakSheafify (S.smallEtaleTopology.over U) AddCommGrpCat.{u + 1} :=
-    fun U => (Stacks.ModuleSheaf.hasSheafify_addCommGrpCat.{u + 1}
-      (S.smallEtaleTopology.over U)).isRightAdjoint
+    fun U => (Stacks.ModuleSheaf.hasSheafify_addCommGrpCat.{u + 1} (S.smallEtaleTopology.over U)).1
   have : ∀ U : S.Etale, (S.smallEtaleTopology.over U).PreservesSheafification
       (forget₂ (ModuleCat.{u + 1} (ZMod ℓ)) AddCommGrpCat.{u + 1}) := fun U =>
     Stacks.ModuleSheaf.preservesSheafification_forget₂.{u + 1} (ZMod ℓ) _
@@ -160,7 +159,7 @@ theorem isFiniteTypeLocallyConstant_homology_derivedDirectImage_inverseImage_uni
   let P : ObjectProperty (EtaleModules.{u, 0} (ZMod ℓ) S) :=
     Stacks.ConstantSheaf.IsFiniteTypeLocallyConstantModuleSheaf.{u, u + 1, 0}
       S.smallEtaleTopology (ZMod ℓ)
-  change P _
+  show P _
   let e := (etaleModuleInverseImageConstantIso.{u, 0} (ZMod ℓ) f).app
     (ModuleCat.of (ZMod ℓ) (ULift.{u + 1} (ZMod ℓ)))
   refine P.prop_of_iso ((DerivedCategory.Plus.homologyFunctor _ p).mapIso

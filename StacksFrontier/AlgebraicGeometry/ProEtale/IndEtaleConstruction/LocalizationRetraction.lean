@@ -59,11 +59,11 @@ private theorem localization_ideal_le_jacobson
     (M : Submonoid A) [Algebra A R] [IsLocalization M R]
     (hM : ∀ s : A, s ∈ M ↔
       IsUnit (locallyClosedCoordinateMap I 1 s)) :
-    Ideal.map (algebraMap A R) I ≤ Ring.jacobson R := by
+    Ideal.map (algebraMap A R) I ≤ Ideal.jacobson (⊥ : Ideal R) := by
   rw [Ideal.map_le_iff_le_comap]
   intro i hi
-  change algebraMap A R i ∈ Ring.jacobson R
-  rw [Ring.mem_jacobson_iff]
+  show algebraMap A R i ∈ Ideal.jacobson (⊥ : Ideal R)
+  rw [Ideal.mem_jacobson_bot]
   intro y
   obtain ⟨a, s, rfl⟩ := IsLocalization.exists_mk'_eq M y
   have hi0 : locallyClosedCoordinateMap I 1 i = 0 := by
@@ -71,7 +71,7 @@ private theorem localization_ideal_le_jacobson
       Ideal.Quotient.eq_zero_iff_mem.mpr hi]
   have hn : (s : A) + a * i ∈ M := (hM _).2 (by
     rw [map_add, map_mul, hi0, mul_zero, add_zero]
-    exact (hM _).1 s.property)
+    exact (hM _).1 s.2)
   have hprod : IsUnit
       ((algebraMap A R i * IsLocalization.mk' R a s + 1) *
         algebraMap A R (s : A)) := by
@@ -114,13 +114,13 @@ private theorem isLocalization_map_of_surjective {A A' R : Type*} [CommRing A] [
   rw [isLocalization_iff]
   refine ⟨?_, ?_, ?_⟩
   · rintro ⟨_, a, ha, rfl⟩
-    change IsUnit (algebraMap A' R (π a))
+    show IsUnit (algebraMap A' R (π a))
     rw [h]
     exact IsLocalization.map_units R ⟨a, ha⟩
   · intro z
     obtain ⟨⟨a, s⟩, hs⟩ := IsLocalization.surj M z
-    refine ⟨⟨π a, ⟨π s, s, s.property, rfl⟩⟩, ?_⟩
-    change z * algebraMap A' R (π s) = algebraMap A' R (π a)
+    refine ⟨⟨π a, ⟨π s, s, s.2, rfl⟩⟩, ?_⟩
+    show z * algebraMap A' R (π s) = algebraMap A' R (π a)
     rw [h, h]
     exact hs
   · intro x y hxy
@@ -128,8 +128,8 @@ private theorem isLocalization_map_of_surjective {A A' R : Type*} [CommRing A] [
     obtain ⟨b, rfl⟩ := hπ y
     rw [h, h] at hxy
     obtain ⟨s, hs⟩ := (IsLocalization.eq_iff_exists M R).mp hxy
-    refine ⟨⟨π s, s, s.property, rfl⟩, ?_⟩
-    change π s * π a = π s * π b
+    refine ⟨⟨π s, s, s.2, rfl⟩, ?_⟩
+    show π s * π a = π s * π b
     rw [← map_mul, ← map_mul, hs]
 
 /-- A finitely generated subalgebra of a localization `R` of `A'` at `M'`, with `A' → R`
@@ -154,7 +154,7 @@ private theorem exists_away_algHom_of_fg {A' R : Type*} [CommRing A'] [CommRing 
       rw [gT.commutes]
       simpa [Algebra.smul_def] using hb
     refine ⟨algebraMap A' _ b * ↑ud.unit⁻¹, ?_⟩
-    change gT (algebraMap A' _ b * ↑ud.unit⁻¹) = x
+    show gT (algebraMap A' _ b * ↑ud.unit⁻¹) = x
     rw [map_mul, gT.commutes, ← IsUnit.unit_inv_map gT ud, hb', mul_right_comm,
       IsUnit.mul_val_inv, one_mul]
   have hinjT : Function.Injective gT :=
@@ -207,7 +207,7 @@ private theorem mem_range_comap_localizationRing_of_le {A A' : Type u} [CommRing
   have hloc : pA ∈ Set.range (PrimeSpectrum.comap (algebraMap A (localizationRing I 1))) := by
     rw [localization_comap_range I (1 : A)]
     exact ⟨pA, ⟨hpA, fun h =>
-      pA.isPrime.ne_top (Ideal.eq_top_of_isUnit_mem (I := pA.asIdeal) h isUnit_one)⟩,
+      pA.2.ne_top (Ideal.eq_top_of_isUnit_mem (I := pA.asIdeal) h isUnit_one)⟩,
       specializes_refl pA⟩
   obtain ⟨q, hq⟩ := hloc
   rw [← h, PrimeSpectrum.comap_comp_apply] at hq
@@ -266,7 +266,7 @@ private theorem one_sub_single_mem_map_pi {A' ι : Type*} [CommRing A'] [Finite 
       Ideal.pi fun j => J.map (algebraMap A' (E j)) := by
     apply (Ideal.piOrderIso (R := E)).injective
     funext j
-    change (J.map _).map (Pi.evalRingHom E j) = (Ideal.pi _).map (Pi.evalRingHom E j)
+    show (J.map _).map (Pi.evalRingHom E j) = (Ideal.pi _).map (Pi.evalRingHom E j)
     rw [Ideal.map_evalRingHom_pi, hJ]
   rw [hpi, Ideal.mem_pi]
   rintro (_ | i)
@@ -277,7 +277,7 @@ private theorem one_sub_single_mem_map_pi {A' ι : Type*} [CommRing A'] [Finite 
 when `J R` lies in the Jacobson radical of `R`. -/
 private theorem algebraMap_apply_eq_one_of_idempotent {A' R D : Type*} [CommRing A'] [CommRing R]
     [CommRing D] [Algebra A' R] [Algebra A' D] {J : Ideal A'}
-    (hJ : J.map (algebraMap A' R) ≤ Ring.jacobson R) (r : D →ₐ[A'] A') {e : D}
+    (hJ : J.map (algebraMap A' R) ≤ Ideal.jacobson ⊥) (r : D →ₐ[A'] A') {e : D}
     (he : e * e = e) (h1e : 1 - e ∈ J.map (algebraMap A' D)) :
     algebraMap A' R (r e) = 1 := by
   have hrJ : r (1 - e) ∈ J := by
@@ -285,7 +285,7 @@ private theorem algebraMap_apply_eq_one_of_idempotent {A' R D : Type*} [CommRing
     rwa [Ideal.map_map, show (r : D →+* A').comp (algebraMap A' D) = RingHom.id A' from
       RingHom.ext r.commutes, Ideal.map_id] at hm
   have hu : IsUnit (algebraMap A' R (r e)) := by
-    refine Ideal.isUnit_of_sub_one_mem_jacobson _ ?_
+    refine Ideal.isUnit_of_sub_one_mem_jacobson_bot _ ?_
     convert neg_mem (hJ (Ideal.mem_map_of_mem (algebraMap A' R) hrJ)) using 1
     simp
   refine hu.mul_left_cancel ?_
@@ -295,12 +295,11 @@ private theorem algebraMap_apply_eq_one_of_idempotent {A' R D : Type*} [CommRing
 other than `E none`, gives an `A'`-algebra map `E none → R` when `J R` lies in the Jacobson
 radical of `R`. -/
 private theorem nonempty_algHom_of_retraction_pi {A' R ι : Type*} [CommRing A'] [CommRing R]
-    [Algebra A' R] [Finite ι] {J : Ideal A'}
-    (hJ : J.map (algebraMap A' R) ≤ Ring.jacobson R)
+    [Algebra A' R] [Finite ι] [DecidableEq ι] {J : Ideal A'}
+    (hJ : J.map (algebraMap A' R) ≤ Ideal.jacobson ⊥)
     (E : Option ι → Type*) [∀ j, CommRing (E j)] [∀ j, Algebra A' (E j)]
     (hE : ∀ i, J.map (algebraMap A' (E (some i))) = ⊤) (r : (∀ j, E j) →ₐ[A'] A') :
     Nonempty (E none →ₐ[A'] R) := by
-  classical
   have hu := algebraMap_apply_eq_one_of_idempotent hJ r (e := Pi.single none 1)
     (by rw [← Pi.single_mul, mul_one]) (one_sub_single_mem_map_pi E hE)
   have hsc (a : A') : Pi.single none (algebraMap A' (E none) a) =
@@ -314,7 +313,7 @@ private theorem nonempty_algHom_of_retraction_pi {A' R ι : Type*} [CommRing A']
       map_add' b c := by simp only [Pi.single_add, map_add]
       map_mul' b c := by simp only [Pi.single_mul, map_mul] }
   have hg (a : A') : g (algebraMap A' (E none) a) = algebraMap A' R a := by
-    change algebraMap A' R (r (Pi.single none (algebraMap A' (E none) a))) = _
+    show algebraMap A' R (r (Pi.single none (algebraMap A' (E none) a))) = _
     rw [hsc, map_mul, map_mul, hu, one_mul, AlgHom.commutes]
     rfl
   exact ⟨{ toRingHom := g, commutes' := hg }⟩
@@ -329,14 +328,14 @@ private theorem nonempty_algHom_of_tensorProduct {A' : Type u} {T R C : Type*} (
     [Algebra R C] [Module.FaithfullyFlat R C] (e : C ≃ₐ[R] R ⊗[T] B)
     (hquot : ∀ (D : Type u) [CommRing D] [Algebra A' D] [Algebra.Etale A' D]
       [Module.FaithfullyFlat A' D], Nonempty (D →ₐ[A'] A'))
-    {J : Ideal A'} (hJ : J.map (algebraMap A' R) ≤ Ring.jacobson R)
+    {J : Ideal A'} (hJ : J.map (algebraMap A' R) ≤ Ideal.jacobson ⊥)
     (hJR : ∀ p : PrimeSpectrum A', J ≤ p.asIdeal →
       p ∈ Set.range (PrimeSpectrum.comap (algebraMap A' R))) :
     Nonempty (B →ₐ[A'] R) := by
   classical
   obtain ⟨s, hs⟩ := exists_finset_basicOpen_cover J fun p hp =>
     range_comap_subset_of_algEquiv e (hJR p hp)
-  let f : s → J := fun i => i.val
+  let f : s → J := fun i => i.1
   let E : Option s → Type u := fun j =>
     match j with
     | none => B
@@ -364,7 +363,7 @@ private theorem nonempty_algHom_of_tensorProduct {A' : Type u} {T R C : Type*} (
       ⟨RingHom.flat_algebraMap_iff.mpr inferInstance, hDspec⟩
   obtain ⟨r⟩ := hquot D
   refine nonempty_algHom_of_retraction_pi hJ E (fun i => ?_) r
-  change J.map (algebraMap A' (Localization.Away (f i : A'))) = ⊤
+  show J.map (algebraMap A' (Localization.Away (f i : A'))) = ⊤
   exact Ideal.eq_top_of_isUnit_mem _
     (Ideal.mem_map_of_mem (algebraMap A' (Localization.Away (f i : A'))) (f i).property)
     (IsLocalization.Away.algebraMap_isUnit (f i : A'))
@@ -377,7 +376,7 @@ private theorem nonempty_algHom_of_isLocalization {A' R : Type u} [CommRing A'] 
     (hinj : Function.Injective (algebraMap A' R))
     (hquot : ∀ (D : Type u) [CommRing D] [Algebra A' D] [Algebra.Etale A' D]
       [Module.FaithfullyFlat A' D], Nonempty (D →ₐ[A'] A'))
-    {J : Ideal A'} (hJ : J.map (algebraMap A' R) ≤ Ring.jacobson R)
+    {J : Ideal A'} (hJ : J.map (algebraMap A' R) ≤ Ideal.jacobson ⊥)
     (hJR : ∀ p : PrimeSpectrum A', J ≤ p.asIdeal →
       p ∈ Set.range (PrimeSpectrum.comap (algebraMap A' R)))
     (C : Type v) [CommRing C] [Algebra R C] [Algebra.Etale R C] [Module.FaithfullyFlat R C] :

@@ -38,15 +38,14 @@ as `R`-modules, for every `i ≥ 0`.
 * [Stacks Project, Tag 03FD](https://stacks.math.columbia.edu/tag/03FD)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.spaceCohomology_linear
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite TensorProduct
 open Stacks.Cohomology.SiteModules
 open scoped IsMulCommutative
+
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -66,12 +65,11 @@ variable {X : AlgebraicSpaces B S hS}
 `𝒪_X`-module induces `H^i(X, 𝒢) ≅ H^i(X, M)`, the latter computed as cohomology of
 `𝒪_X`-modules. -/
 def cohomologyIsoOfAbelianSheafIso
-    {𝒢 : Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u + 1}}
-    {M : Modules.{u, u} B S hS X.obj X.property} (e : 𝒢 ≅
-        (moduleToAbelianSheaf B S hS X).obj M) (i : ℕ) :
-    ((Sheaf.Γ (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u + 1}).rightDerived i).obj 𝒢 ≅
+    {𝒢 : Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1}}
+    {M : Modules.{u, u} B S hS X.1 X.2} (e : 𝒢 ≅ (moduleToAbelianSheaf B S hS X).obj M) (i : ℕ) :
+    ((Sheaf.Γ (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1}).rightDerived i).obj 𝒢 ≅
       (forget₂ _ AddCommGrpCat.{u + 1}).obj ((spaceCohomology B S hS X i).obj M) :=
-  ((Sheaf.Γ (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u + 1}).rightDerived i).mapIso e ≪≫
+  ((Sheaf.Γ (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1}).rightDerived i).mapIso e ≪≫
     ((moduleCohomologyForgetIso B S hS X i).app M).symm
 
 /-- Naturality of a composite `e₁ ≪≫ e₂.symm` whose two factors are natural for the same `m`. -/
@@ -85,25 +83,23 @@ private theorem trans_symm_hom_naturality {C : Type*} [Category C] {P Q R : C} (
 /-- `AlgebraicGeometry.Space.cohomologyIsoOfAbelianSheafIso` carries an endomorphism of `𝒢` to
 the endomorphism of `M` it corresponds to. -/
 theorem cohomologyIsoOfAbelianSheafIso_hom_naturality
-    {𝒢 : Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u + 1}}
-    {M : Modules.{u, u} B S hS X.obj X.property} (e : 𝒢 ≅
-        (moduleToAbelianSheaf B S hS X).obj M) (i : ℕ)
+    {𝒢 : Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1}}
+    {M : Modules.{u, u} B S hS X.1 X.2} (e : 𝒢 ≅ (moduleToAbelianSheaf B S hS X).obj M) (i : ℕ)
     (w : 𝒢 ⟶ 𝒢) (g : M ⟶ M) (h : w ≫ e.hom = e.hom ≫ (moduleToAbelianSheaf B S hS X).map g) :
-    ((Sheaf.Γ (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u + 1}).rightDerived i).map w ≫
+    ((Sheaf.Γ (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1}).rightDerived i).map w ≫
         (cohomologyIsoOfAbelianSheafIso B S hS e i).hom =
       (cohomologyIsoOfAbelianSheafIso B S hS e i).hom ≫
         (forget₂ _ AddCommGrpCat.{u + 1}).map ((spaceCohomology B S hS X i).map g) := by
-  have h1 := congrArg ((Sheaf.Γ (SmallEtale.topology B S hS X.obj)
-      AddCommGrpCat.{u + 1}).rightDerived
+  have h1 := congrArg ((Sheaf.Γ (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1}).rightDerived
     i).map h
   rw [Functor.map_comp, Functor.map_comp] at h1
   exact trans_symm_hom_naturality _ _ _ _ _ h1
     ((moduleCohomologyForgetIso B S hS X i).hom.naturality g)
 
 /-- On cohomology of `𝒪_X`-modules, multiplication by a global function `s` is `s • -`. -/
-theorem spaceCohomology_map_globalSmul_apply (i : ℕ) (M : Modules.{u, u} B S hS X.obj X.property)
+theorem spaceCohomology_map_globalSmul_apply (i : ℕ) (M : Modules.{u, u} B S hS X.1 X.2)
     (s : GlobalSectionRing
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
     (y : (spaceCohomology B S hS X i).obj M) :
     ((spaceCohomology B S hS X i).map (globalSmul _ s M)).hom y = s • y := by
   have h' : (spaceCohomology B S hS X i).map (globalSmul _ s M) = s • 𝟙 _ :=
@@ -121,7 +117,7 @@ section Affine
 
 variable {V W : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).obj V)]
   [IsAffine ((BigFppfOver.toScheme B S hS).obj W)] (q : W ⟶ V) {X : AlgebraicSpaces B S hS}
-  (p : X ⟶ schemeSpace V) (F : Modules.{u, u} B S hS X.obj X.property)
+  (p : X ⟶ schemeSpace V) (F : Modules.{u, u} B S hS X.1 X.2)
 
 /-- The projection `pr : X' = W ×_V X ⟶ X` is affine. -/
 theorem isAffineHom_pullback_snd_schemeSpaceMap :
@@ -203,7 +199,8 @@ theorem smul_eq_map_baseChangeTensorModuleMul (r : Γ((BigFppfOver.toScheme B S 
       r • z = TensorProduct.map (baseChangeTensorModuleMul B S hS q r).hom LinearMap.id z := by
   let := ((BigFppfOver.toScheme B S hS).map q).appTop.hom.toAlgebra
   intro z
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => exact (smul_zero r).trans (map_zero _).symm
   | add x y hx hy =>
     exact (smul_add r x y).trans ((congrArg₂ (· + ·) hx hy).trans (map_add _ x y).symm)
   | tmul s x => exact TensorProduct.smul_tmul' r s x
@@ -248,11 +245,11 @@ def cohomologySectionsTensorFlatBaseChangeEquiv [Flat ((BigFppfOver.toScheme B S
   haveI : Module.Flat Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) (baseChangeTensorModule B S hS q) :=
     HasRingHomProperty.appTop @Flat ((BigFppfOver.toScheme B S hS).map q) inferInstance
   have hZ : B.Contains (⊤_ Scheme.{u}) := B.contains_terminal
-  have hqc : IsQuasiCompactSpace B S hS X.obj :=
+  have hqc : IsQuasiCompactSpace B S hS X.1 :=
     isQuasiCompactSpace_source_of_isQuasiCompact B S hS (isAlgebraicSpace_yoneda B S hS V)
       (isQuasiCompactSpace_yoneda_of_isAffine B S hS V inferInstance) hpc
-  have hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj :=
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ X.property
+  have hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1 :=
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ X.2
       (isAbsolutelyQuasiSeparated_of_isQuasiSeparatedScheme B S hS (yoneda.obj V) hZ
         ⟨V, inferInstance, ⟨Functor.RepresentableBy.yoneda V⟩⟩) hps
   AddEquiv.toLinearEquiv

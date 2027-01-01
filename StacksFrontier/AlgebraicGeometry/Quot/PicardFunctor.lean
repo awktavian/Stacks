@@ -175,43 +175,42 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- An `𝒪_Z`-module on the small étale site of an algebraic space `Z` is *invertible* when
 tensoring by it is an equivalence of the category of `𝒪_Z`-modules, which is Stacks 01CS at the
 structure sheaf of `Z`. -/
-abbrev IsInvertibleModule (Z : AlgebraicSpaces B S hS) (L : Modules.{u, u} B S hS Z.obj
-    Z.property) :
+abbrev IsInvertibleModule (Z : AlgebraicSpaces B S hS) (L : Modules.{u, u} B S hS Z.1 Z.2) :
     Prop :=
-  Stacks.SheafOfModules.IsInvertible (structureSheaf B S hS Z.obj Z.property).obj
-    (structureRingPresheaf_isSheaf B S hS Z.obj Z.property) L
+  Stacks.SheafOfModules.IsInvertible (structureSheaf B S hS Z.1 Z.2).obj
+    (structureRingPresheaf_isSheaf B S hS Z.1 Z.2) L
 
 /-- **Stacks 01CX for an algebraic space.**  The Picard group `Pic(Z)` of an algebraic space `Z`:
 the abelian group of isomorphism classes of invertible `𝒪_Z`-modules on the small étale site of
 `Z` under tensor product. -/
 abbrev picardGroup (Z : AlgebraicSpaces B S hS) :=
-  Stacks.SheafOfModules.PicardGroup (structureSheaf B S hS Z.obj Z.property).obj
-    (structureRingPresheaf_isSheaf B S hS Z.obj Z.property)
+  Stacks.SheafOfModules.PicardGroup (structureSheaf B S hS Z.1 Z.2).obj
+    (structureRingPresheaf_isSheaf B S hS Z.1 Z.2)
 
 /-- The category of invertible `𝒪_Z`-modules, whose isomorphism classes are the elements of
 `Pic(Z)`. -/
 abbrev InvertibleModules (Z : AlgebraicSpaces B S hS) :=
-  Stacks.SheafOfModules.InvertibleModules (structureSheaf B S hS Z.obj Z.property).obj
-    (structureRingPresheaf_isSheaf B S hS Z.obj Z.property)
+  Stacks.SheafOfModules.InvertibleModules (structureSheaf B S hS Z.1 Z.2).obj
+    (structureRingPresheaf_isSheaf B S hS Z.1 Z.2)
 
 /-- The class in `Pic(Z)` of an invertible `𝒪_Z`-module. -/
-abbrev picardClass (Z : AlgebraicSpaces B S hS) (L : Modules.{u, u} B S hS Z.obj Z.property)
+abbrev picardClass (Z : AlgebraicSpaces B S hS) (L : Modules.{u, u} B S hS Z.1 Z.2)
     (hL : IsInvertibleModule Z L) : picardGroup Z :=
-  Stacks.SheafOfModules.picardClass (structureSheaf B S hS Z.obj Z.property).obj
-    (structureRingPresheaf_isSheaf B S hS Z.obj Z.property) L hL
+  Stacks.SheafOfModules.picardClass (structureSheaf B S hS Z.1 Z.2).obj
+    (structureRingPresheaf_isSheaf B S hS Z.1 Z.2) L hL
 
 /-- Two invertible `𝒪_Z`-modules have the same class in `Pic(Z)` exactly when they are
 isomorphic. -/
 theorem picardClass_eq_picardClass_iff (Z : AlgebraicSpaces B S hS)
-    (L N : Modules.{u, u} B S hS Z.obj Z.property) (hL : IsInvertibleModule Z L)
+    (L N : Modules.{u, u} B S hS Z.1 Z.2) (hL : IsInvertibleModule Z L)
     (hN : IsInvertibleModule Z N) :
     picardClass Z L hL = picardClass Z N hN ↔ Nonempty (L ≅ N) :=
-  Stacks.SheafOfModules.picardClass_eq_iff (structureSheaf B S hS Z.obj Z.property).obj
-    (structureRingPresheaf_isSheaf B S hS Z.obj Z.property) L N hL hN
+  Stacks.SheafOfModules.picardClass_eq_iff (structureSheaf B S hS Z.1 Z.2).obj
+    (structureRingPresheaf_isSheaf B S hS Z.1 Z.2) L N hL hN
 
 /-- Every element of `Pic(Z)` is the class of an invertible `𝒪_Z`-module. -/
 theorem exists_picardClass (Z : AlgebraicSpaces B S hS) (x : picardGroup Z) :
-    ∃ (L : Modules.{u, u} B S hS Z.obj Z.property) (hL : IsInvertibleModule Z L),
+    ∃ (L : Modules.{u, u} B S hS Z.1 Z.2) (hL : IsInvertibleModule Z L),
       picardClass Z L hL = x :=
   Stacks.SheafOfModules.exists_picardClass_eq _ _ x
 
@@ -223,7 +222,7 @@ invertible `𝒪_W`-module.
 
 It is proved by `AlgebraicGeometry.Space.modulePullbackInvertible`. -/
 def ModulePullbackInvertible (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) : Prop :=
-  ∀ {V W : AlgebraicSpaces B S hS} (q : W ⟶ V) (L : Modules.{u, u} B S hS V.obj V.property),
+  ∀ {V W : AlgebraicSpaces B S hS} (q : W ⟶ V) (L : Modules.{u, u} B S hS V.1 V.2),
     IsInvertibleModule V L → IsInvertibleModule W ((modulePullback B S hS q).obj L)
 
 /-- **The inverse image of an invertible module along a morphism of algebraic spaces is
@@ -263,16 +262,16 @@ theorem picardSkeletonPullback_toSkeleton {V W : AlgebraicSpaces B S hS} (q : W 
 image. -/
 def picardPullback {V W : AlgebraicSpaces B S hS} (q : W ⟶ V) (x : picardGroup V) :
     picardGroup W :=
-  (Stacks.Picard.picardGroupData (structureSheaf B S hS W.obj W.property).obj
-      (structureRingPresheaf_isSheaf B S hS W.obj W.property)).classEquiv
+  (Stacks.Picard.picardGroupData (structureSheaf B S hS W.1 W.2).obj
+      (structureRingPresheaf_isSheaf B S hS W.1 W.2)).classEquiv
     (picardSkeletonPullback q
-      ((Stacks.Picard.picardGroupData (structureSheaf B S hS V.obj V.property).obj
-        (structureRingPresheaf_isSheaf B S hS V.obj V.property)).classEquiv.symm x))
+      ((Stacks.Picard.picardGroupData (structureSheaf B S hS V.1 V.2).obj
+        (structureRingPresheaf_isSheaf B S hS V.1 V.2)).classEquiv.symm x))
 
 /-- **Pullback of Picard classes sends the class of `L` to the class of the inverse image of
 `L`.** -/
 theorem picardPullback_picardClass {V W : AlgebraicSpaces B S hS} (q : W ⟶ V)
-    (L : Modules.{u, u} B S hS V.obj V.property) (hL : IsInvertibleModule V L) :
+    (L : Modules.{u, u} B S hS V.1 V.2) (hL : IsInvertibleModule V L) :
     picardPullback q (picardClass V L hL) =
       picardClass W ((modulePullback B S hS q).obj L) (modulePullbackInvertible q L hL) := by
   exact congrArg Additive.ofMul (picardSkeletonPullback_toSkeleton q ⟨L, hL⟩)
@@ -306,7 +305,7 @@ It is the first paragraph of the proof of Stacks 0D27 read on modules, and it is
 this development; see the implementation notes. -/
 def ModulePushforwardUnitIso (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) : Prop :=
   ∀ {V W : AlgebraicSpaces B S hS} (g : W ⟶ V), IsIso (structureSharp B S hS g) →
-    ∀ N : Modules.{u, u} B S hS V.obj V.property, IsInvertibleModule V N →
+    ∀ N : Modules.{u, u} B S hS V.1 V.2, IsInvertibleModule V N →
       IsIso ((modulePullbackAdjunction B S hS g).unit.app N)
 
 /-! ### The relative Picard functor -/
@@ -440,7 +439,7 @@ def basePicardPullback (T : s.SchemesOver) (x : s.basePicardAt T) : s.picardAt T
 /-- The first arrow sends the class of an invertible `𝒪_T`-module to the class of its inverse
 image along `f_T`. -/
 theorem basePicardPullback_picardClass (T : s.SchemesOver)
-    (N : Modules.{u, u} B S hS (s.baseSpaceAt T).obj (s.baseSpaceAt T).property)
+    (N : Modules.{u, u} B S hS (s.baseSpaceAt T).1 (s.baseSpaceAt T).2)
     (hN : IsInvertibleModule (s.baseSpaceAt T) N) :
     s.basePicardPullback T (picardClass _ N hN) =
       picardClass _ ((modulePullback B S hS (baseChangeInclusion s.f T)).obj N)

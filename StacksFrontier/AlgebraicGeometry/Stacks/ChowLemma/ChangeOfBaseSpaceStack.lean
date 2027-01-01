@@ -73,7 +73,7 @@ theorem changeBaseFibredCategoryHom_comp_inv (F : (BigFppfOver B S hS)ᵒᵖ ⥤
     rfl
   · intro Z W u
     refine PresheafOfCategories.elements_hom_ext _ _ (Over.OverMorphism.ext ?_)
-    change u.base.left = 𝟙 _ ≫ u.base.left ≫ 𝟙 _
+    show u.base.left = 𝟙 _ ≫ u.base.left ≫ 𝟙 _
     rw [Category.id_comp, Category.comp_id]
 
 /-- The comparison is an equivalence of the underlying categories. -/
@@ -90,17 +90,17 @@ followed by the comparison for `G`, is the comparison for `F` followed by the 1-
 to `Λ_g m`. -/
 theorem changeBaseFunctor_associatedMap_comp {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (m : F ⟶ G) :
-    BasedFunctor.comp (changeBaseFunctor B S S' hS hS' g (associatedMap B S hS m).val.hom)
+    BasedFunctor.comp (changeBaseFunctor B S S' hS hS' g (associatedMap B S hS m).1.hom)
         (changeBaseFibredCategoryHom B S S' hS hS' g G) =
       BasedFunctor.comp (changeBaseFibredCategoryHom B S S' hS hS' g F)
-        (associatedMap B S' hS' ((OverShriek.relocalizePresheafFunctor g).map m)).val.hom := by
+        (associatedMap B S' hS' ((OverShriek.relocalizePresheafFunctor g).map m)).1.hom := by
   refine BasedCategory.BasedFunctor.ext' ?_
   fapply CategoryTheory.Functor.ext
   · intro Z
     rfl
   · intro Z W u
     refine PresheafOfCategories.elements_hom_ext _ _ (Over.OverMorphism.ext ?_)
-    change u.base.left = 𝟙 _ ≫ u.base.left ≫ 𝟙 _
+    show u.base.left = 𝟙 _ ≫ u.base.left ≫ 𝟙 _
     rw [Category.id_comp, Category.comp_id]
 
 /-- The inverse comparison is an equivalence of the underlying categories. -/
@@ -116,17 +116,17 @@ instance isEquivalence_changeBaseFibredCategoryInv (F : (BigFppfOver B S hS)ᵒ�
 theorem associatedMap_relocalize_comp_inv {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (m : F ⟶ G) :
     BasedFunctor.comp
-        (associatedMap B S' hS' ((OverShriek.relocalizePresheafFunctor g).map m)).val.hom
+        (associatedMap B S' hS' ((OverShriek.relocalizePresheafFunctor g).map m)).1.hom
         (changeBaseFibredCategoryInv B S S' hS hS' g G) =
       BasedFunctor.comp (changeBaseFibredCategoryInv B S S' hS hS' g F)
-        (changeBaseFunctor B S S' hS hS' g (associatedMap B S hS m).val.hom) := by
+        (changeBaseFunctor B S S' hS hS' g (associatedMap B S hS m).1.hom) := by
   refine BasedCategory.BasedFunctor.ext' ?_
   fapply CategoryTheory.Functor.ext
   · intro Z
     rfl
   · intro Z W u
     refine PresheafOfCategories.elements_hom_ext _ _ (Over.OverMorphism.ext ?_)
-    change u.base.left = 𝟙 _ ≫ u.base.left ≫ 𝟙 _
+    show u.base.left = 𝟙 _ ≫ u.base.left ≫ 𝟙 _
     rw [Category.id_comp, Category.comp_id]
 
 /-- **Construction A of a 2-isomorphism.** A 2-isomorphism between two 1-morphisms of categories
@@ -204,7 +204,7 @@ def relocalizeElementsStructureHom (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :
     (fibredCategory B S' hS' ((OverShriek.relocalizePresheafFunctor g).obj F)).val ⥤ᵇ
       (schemeFibredCategory B S' hS' (Over.mk g)).val where
   toFunctor :=
-    { obj := fun P => Over.mk (Over.homMk P.fiber.as.val.1 P.fiber.as.property : P.base ⟶ Over.mk g)
+    { obj := fun P => Over.mk (Over.homMk P.fiber.as.1.1 P.fiber.as.2 : P.base ⟶ Over.mk g)
       map := fun {P Q} u => Over.homMk u.base (by
         apply Over.OverMorphism.ext
         exact PresheafOfCategories.relocalizeFactorOf_map g F u)
@@ -228,15 +228,15 @@ theorem associatedMap_comp_structureHom {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Ty
     (m : (OverShriek.relocalizePresheafFunctor g).obj F ⟶
       (OverShriek.relocalizePresheafFunctor g).obj G)
     (hm : m ≫ OverShriek.relocalizeToYoneda g G = OverShriek.relocalizeToYoneda g F) :
-    BasedFunctor.comp (associatedMap B S' hS' m).val.hom
+    BasedFunctor.comp (associatedMap B S' hS' m).1.hom
         (relocalizeElementsStructureHom B S S' hS hS' g G) =
       relocalizeElementsStructureHom B S S' hS hS' g F := by
   refine BasedCategory.BasedFunctor.ext' (Over.functor_ext_of_forget (fun P => ?_) rfl)
   have h := congrArg (fun k => (CommaMorphism.left (k.app (Opposite.op P.base) P.fiber.as)))
     hm
   simp only [NatTrans.comp_app, types_comp_apply] at h
-  change Over.mk (Over.homMk (m.app _ P.fiber.as).val.1 (m.app _ P.fiber.as).property :
-      P.base ⟶ Over.mk g) = Over.mk (Over.homMk P.fiber.as.val.1 P.fiber.as.property)
+  show Over.mk (Over.homMk (m.app _ P.fiber.as).1.1 (m.app _ P.fiber.as).2 :
+      P.base ⟶ Over.mk g) = Over.mk (Over.homMk P.fiber.as.1.1 P.fiber.as.2)
   congr 1
   exact Over.OverMorphism.ext h
 

@@ -101,7 +101,7 @@ theorem completionDPAlgHom_apply (b : B) :
 
 /-- The structure map `B → B̂` is a divided power morphism onto the completed divided powers. -/
 theorem completionDPAlgHom_isDPMorphism :
-    delta.IsDPMorphism (DividedPowers.completedDividedPowers J delta p hp).val
+    delta.IsDPMorphism (DividedPowers.completedDividedPowers J delta p hp).1
       (completionDPAlgHom (A := A) p).toRingHom :=
   (DividedPowers.completionDPMorphism J delta p hp).isDPMorphism
 
@@ -109,9 +109,9 @@ theorem completionDPAlgHom_isDPMorphism :
 noncomputable def completionDifferentialsMap :
     dividedPowerDifferentials (A := A) delta →+
       dividedPowerDifferentials (A := A)
-        (DividedPowers.completedDividedPowers J delta p hp).val :=
+        (DividedPowers.completedDividedPowers J delta p hp).1 :=
   mapDifferentialsOfDPMorphism (A := A) (J := J) (delta := delta)
-    (DividedPowers.completedDividedPowers J delta p hp).val (completionDPAlgHom (A := A) p)
+    (DividedPowers.completedDividedPowers J delta p hp).1 (completionDPAlgHom (A := A) p)
     (completionDPAlgHom_isDPMorphism J delta p hp)
 
 /-- `ν` carries `d b` to `d` of the image of `b`. -/
@@ -119,7 +119,7 @@ theorem completionDifferentialsMap_d (b : B) :
     completionDifferentialsMap (A := A) J delta p hp
         (dividedPowerDifferential (A := A) delta b) =
       dividedPowerDifferential (A := A)
-        (DividedPowers.completedDividedPowers J delta p hp).val
+        (DividedPowers.completedDividedPowers J delta p hp).1
         (AdicCompletion.of (pAdicIdeal (A := B) p) B b) := by
   rw [completionDifferentialsMap, mapDifferentialsOfDPMorphism_d,
     completionDPAlgHom_apply]
@@ -131,7 +131,7 @@ theorem completionDifferentialsMap_smul (b : B)
       AdicCompletion.of (pAdicIdeal (A := B) p) B b •
         completionDifferentialsMap (A := A) J delta p hp omega := by
   have h := mapDifferentialsOfDPMorphism_smul (A := A) (J := J) (delta := delta)
-    (DividedPowers.completedDividedPowers J delta p hp).val (completionDPAlgHom (A := A) p)
+    (DividedPowers.completedDividedPowers J delta p hp).1 (completionDPAlgHom (A := A) p)
     (completionDPAlgHom_isDPMorphism J delta p hp) b omega
   rw [completionDifferentialsMap, h, completionDPAlgHom_apply]
 
@@ -163,7 +163,7 @@ theorem bijective_levelMap_completionDifferentialsMap
       (completionDifferentialsModPowEquiv (A := A) J delta p k)
         (completedDifferentialsLevelEquiv (A := A) J delta p hp cmp e y) := fun _ ↦ rfl
   have hGd : ∀ b : B, G (Submodule.Quotient.mk (dividedPowerDifferential (A := A)
-        (DividedPowers.completedDividedPowers J delta p hp).val
+        (DividedPowers.completedDividedPowers J delta p hp).1
         (AdicCompletion.of (pAdicIdeal (A := B) p) B b))) =
       Submodule.Quotient.mk (dividedPowerDifferential (A := A) delta b) := fun b ↦ by
     rw [hGapp, completedDifferentialsLevelEquiv_d, completionDifferentialsModPowEquiv_mk_of]
@@ -236,19 +236,19 @@ noncomputable def completionDifferentialsBaseChange :
     AdicCompletion (pAdicIdeal (A := B) p) B ⊗[B] (dividedPowerDifferentials (A := A) delta)
       →ₗ[AdicCompletion (pAdicIdeal (A := B) p) B]
         dividedPowerDifferentials (A := A)
-          (DividedPowers.completedDividedPowers J delta p hp).val :=
+          (DividedPowers.completedDividedPowers J delta p hp).1 :=
   letI mb : Module B (dividedPowerDifferentials (A := A)
-      (DividedPowers.completedDividedPowers J delta p hp).val) :=
+      (DividedPowers.completedDividedPowers J delta p hp).1) :=
     Module.compHom _ (algebraMap B (AdicCompletion (pAdicIdeal (A := B) p) B))
   letI mt : IsScalarTower B (AdicCompletion (pAdicIdeal (A := B) p) B)
       (dividedPowerDifferentials (A := A)
-        (DividedPowers.completedDividedPowers J delta p hp).val) :=
+        (DividedPowers.completedDividedPowers J delta p hp).1) :=
     ⟨fun b c z ↦ by
       rw [Algebra.smul_def b c, mul_smul]
       rfl⟩
   @LinearMap.liftBaseChange B (dividedPowerDifferentials (A := A) delta)
     (dividedPowerDifferentials (A := A)
-      (DividedPowers.completedDividedPowers J delta p hp).val)
+      (DividedPowers.completedDividedPowers J delta p hp).1)
     (AdicCompletion (pAdicIdeal (A := B) p) B) _ _ _ _ _ _ mb _ mt
     { toFun := completionDifferentialsMap (A := A) J delta p hp
       map_add' := (completionDifferentialsMap (A := A) J delta p hp).map_add
@@ -274,7 +274,7 @@ theorem completionDifferentialsBaseChange_comp_tensorUnit :
           (X := dividedPowerDifferentials (A := A) delta)).toAddMonoidHom =
       completionDifferentialsMap (A := A) J delta p hp := by
   refine AddMonoidHom.ext fun omega ↦ ?_
-  change completionDifferentialsBaseChange (A := A) J delta p hp
+  show completionDifferentialsBaseChange (A := A) J delta p hp
     (tensorUnit (pAdicIdeal (A := B) p) omega) = _
   rw [tensorUnit_apply, completionDifferentialsBaseChange_tmul, one_smul]
 

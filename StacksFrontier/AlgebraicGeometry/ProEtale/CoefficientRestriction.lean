@@ -162,7 +162,7 @@ theorem whiskerRight_counit_constantCoefficientRingedSite :
           ((Functor.const X.ProEtᵒᵖ).obj (CommRingCat.of (ULift.{max (u + 1) w} Λ)))).app
         (op ((proetalePostcompose j).obj ((Scheme.proetaleBaseChange j).obj W.unop))) :=
     congr_app (toSheafify_comp_constantCoefficientRestrictionComparison.{u, r, w} j Λ) _
-  change (toSheafify (Scheme.ProEt.topology X)
+  show (toSheafify (Scheme.ProEt.topology X)
         ((Functor.const X.ProEtᵒᵖ).obj (CommRingCat.of (ULift.{max (u + 1) w} Λ)))).app W ≫
       (sheafify (Scheme.ProEt.topology X)
           ((Functor.const X.ProEtᵒᵖ).obj (CommRingCat.of (ULift.{max (u + 1) w} Λ)))).map
@@ -204,7 +204,7 @@ theorem comparison_comp_whiskerRight_unit_constantCoefficientRingedSite :
           ((Functor.const U.ProEtᵒᵖ).obj (CommRingCat.of (ULift.{max (u + 1) w} Λ)))).app
         (op ((Scheme.proetaleBaseChange j).obj ((proetalePostcompose j).obj V.unop))) :=
     congr_app (toSheafify_comp_constantCoefficientRingComparison.{u, r, w} j Λ) _
-  change (toSheafify (Scheme.ProEt.topology U)
+  show (toSheafify (Scheme.ProEt.topology U)
         ((Functor.const U.ProEtᵒᵖ).obj (CommRingCat.of (ULift.{max (u + 1) w} Λ)))).app V ≫
       (constantCoefficientRestrictionComparison.{u, r, w} j Λ).hom.app V ≫
         (constantCoefficientRingComparison.{u, r, w} Λ j).hom.app
@@ -257,21 +257,17 @@ def coefficientRestrictionAdjunction :
     simp only [NatTrans.comp_app, NatTrans.id_app, Functor.map_comp] at h
     exact h
 
-theorem coefficientRestriction_preservesFiniteLimits :
+instance coefficientRestriction_preservesFiniteLimits :
     PreservesFiniteLimits (coefficientRestriction.{u, r, w} j Λ) :=
   SheafOfModules.preservesFiniteLimits_pushforward _
-
-attribute [local instance] AlgebraicGeometry.ProEtale.coefficientRestriction_preservesFiniteLimits
 
 instance coefficientRestriction_preservesColimits :
     PreservesColimitsOfSize (coefficientRestriction.{u, r, w} j Λ) :=
   (coefficientRestrictionAdjunction.{u, r, w} j Λ).leftAdjoint_preservesColimits
 
-theorem coefficientRestriction_additive :
+instance coefficientRestriction_additive :
     (coefficientRestriction.{u, r, w} j Λ).Additive :=
   Functor.additive_of_preserves_binary_products _
-
-attribute [local instance] AlgebraicGeometry.ProEtale.coefficientRestriction_additive
 
 /-- **The restriction datum of a weakly étale morphism** `j : U ⟶ X`: restriction of
 coefficient modules along composition with `j`, which is exact and left adjoint to `j_*`. -/

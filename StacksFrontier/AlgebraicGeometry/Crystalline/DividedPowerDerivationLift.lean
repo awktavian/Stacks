@@ -59,7 +59,7 @@ public theorem Derivation.apply_dpow_succ (d : Derivation A B B) {z : B} (hz : z
     rw [show ((n : B) + 1) * (n.factorial : B) * (hJ.dpow n z * d z) =
       ((n : B) + 1) * (((n.factorial : B) * hJ.dpow n z) * d z) by ring,
       hJ.factorial_mul_dpow_eq_pow hz]
-  change ((n + 1).factorial : ℤ) • d (hJ.dpow (n + 1) z) =
+  show ((n + 1).factorial : ℤ) • d (hJ.dpow (n + 1) z) =
     ((n + 1).factorial : ℤ) • (hJ.dpow n z * d z)
   rw [h1, h2, Derivation.leibniz_pow]
   simp only [Nat.add_sub_cancel, smul_eq_mul, nsmul_eq_mul]
@@ -74,7 +74,7 @@ public theorem dividedPowerDifferentialRelations_le_ker_liftKaehlerDifferential
   rintro _ ⟨⟨z, n⟩, rfl⟩
   simp only [SetLike.mem_coe, LinearMap.mem_ker, dividedPowerDifferentialRelation, map_sub,
     map_smul, Derivation.liftKaehlerDifferential_comp_D, smul_eq_mul, sub_eq_zero]
-  exact Derivation.apply_dpow_succ hJ d z.property n
+  exact Derivation.apply_dpow_succ hJ d z.2 n
 
 /-- **The `B`-linear functional on `Ω¹_{B/A,δ}` attached to an `A`-derivation of a `ℤ`-torsion
 free ring.**  The divided power differentials are the Kähler differentials modulo the divided

@@ -110,7 +110,7 @@ private theorem exists_later_stage_factorization_of_locallyOfFinitePresentation
         exact Over.w α }
   have hcompat : c'.π ≫ t = (Functor.const E).map (a ≫ f) := by
     ext j
-    change c.π.app (p.obj j) ≫ D.map j.hom = a ≫ f
+    show c.π.app (p.obj j) ≫ D.map j.hom = a ≫ f
     exact (c.w j.hom).trans ha
   obtain ⟨j, u, hu, hu'⟩ :=
     Scheme.exists_π_app_comp_eq_of_locallyOfFinitePresentation D' t f c' hc' a hcompat
@@ -197,7 +197,7 @@ private theorem finitePresentation_of_spec_retract
   have hsr : sr ≫ r = 𝟙 A := by
     apply Under.UnderMorphism.ext
     apply Spec.map_injective
-    change Spec.map (s' ≫ r.right) = Spec.map (𝟙 A.right)
+    show Spec.map (s' ≫ r.right) = Spec.map (𝟙 A.right)
     rw [Spec.map_comp, hs', Spec.map_id]
     exact hr
   let re : Retract A T := { i := sr, r := r, retract := hsr }
@@ -248,16 +248,16 @@ private def liftOverConeToSite
 /-- An open subscheme of an object of the site, as an object of the site. -/
 private def openObjectOverSite
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (Z : BigFppfOver B S hS) (W : Z.left.obj.Opens) :
+    (Z : BigFppfOver B S hS) (W : Z.left.1.Opens) :
     BigFppfOver B S hS :=
   Over.mk (ObjectProperty.homMk
-    (X := B.obj (Scheme.size_lt_of_isOpenImmersion W.ι Z.left.property))
+    (X := B.obj (Scheme.size_lt_of_isOpenImmersion W.ι Z.left.2))
     (Y := B.obj hS) (W.ι ≫ B.inclusion.map Z.hom))
 
 /-- The inclusion of an open subscheme of an object of the site, in the site. -/
 private def openInclusionOverSite
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (Z : BigFppfOver B S hS) (W : Z.left.obj.Opens) :
+    (Z : BigFppfOver B S hS) (W : Z.left.1.Opens) :
     openObjectOverSite B S hS Z W ⟶ Z :=
   Over.homMk (ObjectProperty.homMk W.ι) (by rfl)
 
@@ -297,7 +297,7 @@ private theorem exists_later_stage_lift_etale
   have he : Etale (T.map (e.snd ξ)) := hp.property_snd ξ
   have : ∀ j, IsAffine ((D ⋙ T).obj j) := by
     intro j
-    change IsAffine ((BigFppfOver.toScheme B S hS).obj (D.obj j))
+    show IsAffine ((BigFppfOver.toScheme B S hS).obj (D.obj j))
     infer_instance
   have hπ : (T.mapCone c).π.app (Opposite.op i) = T.map aE ≫ T.map (e.snd ξ) := by
     rw [← T.map_comp]
@@ -369,7 +369,7 @@ theorem isLocallyOfFinitePresentation_of_affineLimit_surjective
   let a : U ⟶ V := e.fst' (p ≫ f)
   let b : U ⟶ W := e.snd (p ≫ f)
   have : PreservesLimitsOfShape WalkingCospan T := by
-    change PreservesLimitsOfShape WalkingCospan ((Over.forget (B.obj hS)) ⋙ B.inclusion)
+    show PreservesLimitsOfShape WalkingCospan ((Over.forget (B.obj hS)) ⋙ B.inclusion)
     have : PreservesLimitsOfShape WalkingCospan B.inclusion := inferInstance
     apply comp_preservesLimitsOfShape
   let QEtale := MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u}) T
@@ -379,7 +379,7 @@ theorem isLocallyOfFinitePresentation_of_affineLimit_surjective
       (@Surjective.{u} : MorphismProperty Scheme.{u}) := by
     refine ⟨?_⟩
     intro X Y Z g h hg hh
-    exact ⟨hh.surj.comp hg.surj⟩
+    exact ⟨hh.1.comp hg.1⟩
   have : QEtale.IsStableUnderBaseChange := by
     refine ⟨?_⟩
     intro X Y Y' Z g h g' h' sq hg
@@ -402,7 +402,7 @@ theorem isLocallyOfFinitePresentation_of_affineLimit_surjective
     presheaf_yoneda_map_comp_of_isPullback QSurjective hpb hqSurj hpSurj
   refine ⟨U, V, yoneda.map b ≫ p, q, a, hsrcEtale, hqEtale, hsrcSurj, ?_, ?_⟩
   · simpa only [a, b, e.map_fst', Functor.map_comp, Category.assoc] using e.w (p ≫ f)
-  · change LocallyOfFinitePresentation (T.map a)
+  · show LocallyOfFinitePresentation (T.map a)
     refine LocallyOfFinitePresentation.mk ?_
     intro V₀ hV₀ U₀ hU₀ hVU
     let R : CommRingCat := CommRingCat.of Γ(T.obj V, V₀)
@@ -412,16 +412,16 @@ theorem isLocallyOfFinitePresentation_of_affineLimit_surjective
     let cFP := pres.cocone
     have hcFP := pres.isColimit
     have hV₀small : V₀.toScheme.size < B.cutoff :=
-      Scheme.size_lt_of_isOpenImmersion V₀.ι V.left.property
+      Scheme.size_lt_of_isOpenImmersion V₀.ι V.left.2
     have hU₀small : U₀.toScheme.size < B.cutoff :=
-      Scheme.size_lt_of_isOpenImmersion U₀.ι U.left.property
+      Scheme.size_lt_of_isOpenImmersion U₀.ι U.left.2
     have hR : (Spec R).size < B.cutoff := by
       calc
         (Spec R).size = (Spec (CommRingCat.of Γ(T.obj V, V₀))).size := rfl
         _ = V₀.toScheme.size := (Scheme.size_congr hV₀.isoSpec).symm
         _ < B.cutoff := hV₀small
     have hA : (Spec A.right).size < B.cutoff := by
-      change (Spec (CommRingCat.of Γ(T.obj U, U₀))).size < B.cutoff
+      show (Spec (CommRingCat.of Γ(T.obj U, U₀))).size < B.cutoff
       calc
         (Spec (CommRingCat.of Γ(T.obj U, U₀))).size = U₀.toScheme.size :=
           (Scheme.size_congr hU₀.isoSpec).symm
@@ -438,14 +438,14 @@ theorem isLocallyOfFinitePresentation_of_affineLimit_surjective
       exact isLimitOfPreserves (Over.forget (Spec R)) hcSpec
     have hStages : ∀ j, B.Contains (D.obj j).left := by
       intro j
-      change (Spec (F.obj j.unop).right).size < B.cutoff
+      show (Spec (F.obj j.unop).right).size < B.cutoff
       exact spec_size_lt_cutoff_of_finitePresentation B hR (F.obj j.unop) (hFP j.unop)
     let Dsite := liftOverDiagramToSite B S hS D hStages
     let cSite := liftOverConeToSite B S hS cOver hStages hA
     let U₀site := openObjectOverSite B S hS U U₀
     have hlimU₀Scheme :
         hU₀.isoSpec.inv ≫ B.inclusion.map U₀site.hom = B.inclusion.map cSite.pt.hom := by
-      change hU₀.fromSpec ≫ B.inclusion.map U.hom =
+      show hU₀.fromSpec ≫ B.inclusion.map U.hom =
         (Spec.map ((T.map a).appLE V₀ U₀ hVU) ≫ hV₀.fromSpec) ≫ vToS
       rw [IsAffineOpen.SpecMap_appLE_fromSpec (T.map a) hV₀ hU₀ hVU, Category.assoc]
       congr 1
@@ -462,7 +462,7 @@ theorem isLocallyOfFinitePresentation_of_affineLimit_surjective
       (overSpec.obj oi₀).hom ≫ hV₀.fromSpec
     have hstageToV :
         stageToVScheme ≫ B.inclusion.map V.hom = B.inclusion.map (Dsite.obj oi₀).hom := by
-      change ((overSpec.obj oi₀).hom ≫ hV₀.fromSpec) ≫ vToS =
+      show ((overSpec.obj oi₀).hom ≫ hV₀.fromSpec) ≫ vToS =
         (overSpec.obj oi₀).hom ≫ toS
       simp [toS, Category.assoc]
     let stageToV : Dsite.obj oi₀ ⟶ V :=
@@ -472,7 +472,7 @@ theorem isLocallyOfFinitePresentation_of_affineLimit_surjective
     let y : colimit (Dsite.op ⋙ Y) :=
       colimit.ι (Dsite.op ⋙ Y) (Opposite.op oi₀) ystage
     have hcSiteScheme : IsLimit (T.mapCone cSite) := by
-      change IsLimit ((Over.forget S).mapCone cOver)
+      show IsLimit ((Over.forget S).mapCone cOver)
       exact isLimitOfPreserves (Over.forget S) hcOver
     have hchart : yoneda.map b ≫ p ≫ f = yoneda.map a ≫ q := by
       simpa only [a, b, e.map_fst', Functor.map_comp, Category.assoc] using
@@ -480,13 +480,13 @@ theorem isLocallyOfFinitePresentation_of_affineLimit_surjective
     have hlimToV : limToU ≫ a = cSite.π.app oi₀ ≫ stageToV := by
       apply Over.OverMorphism.ext
       apply ObjectProperty.hom_ext
-      change hU₀.fromSpec ≫ T.map a =
+      show hU₀.fromSpec ≫ T.map a =
         (cSpec.π.app oi₀).left ≫ (overSpec.obj oi₀).hom ≫ hV₀.fromSpec
       rw [← Category.assoc, (cSpec.π.app oi₀).w]
       exact (IsAffineOpen.SpecMap_appLE_fromSpec (T.map a) hV₀ hU₀ hVU).symm
     have hDsiteAffine : ∀ j, IsAffine (T.obj (Dsite.obj j)) := by
       intro j
-      change IsAffine (Spec (F.obj j.unop).right)
+      show IsAffine (Spec (F.obj j.unop).right)
       infer_instance
     have htarget : f.app (Opposite.op cSite.pt) x =
         colimit.desc (Dsite.op ⋙ Y) (Y.mapCocone cSite.op) y := by
@@ -505,7 +505,7 @@ theorem isLocallyOfFinitePresentation_of_affineLimit_surjective
       rw [hdesc, hxchart, hlimToV]
       simpa [ystage] using q.naturality_apply (cSite.π.app oi₀).op stageToV
     have hptAffine : IsAffine (T.obj cSite.pt) := by
-      change IsAffine (Spec A.right)
+      show IsAffine (Spec A.right)
       infer_instance
     obtain ⟨z, hzX, hzY⟩ :=
       hsurj Jᵒᵖ Dsite cSite hcSiteScheme hDsiteAffine hptAffine x y htarget
@@ -536,7 +536,7 @@ theorem isLocallyOfFinitePresentation_of_affineLimit_surjective
       rw [colimit.ι_desc] at hzX
       exact hzX
     have hzkAtLimit : X.map (cSite.π.app ok).op zik = x := by
-      change ((X.map (Dsite.map fik.unop).op ≫ X.map (cSite.π.app ok).op) zi) = x
+      show ((X.map (Dsite.map fik.unop).op ≫ X.map (cSite.π.app ok).op) zi) = x
       rw [← X.map_comp, ← op_comp, cSite.w fik.unop]
       exact hziAtLimit
     let ξk : yoneda.obj (Dsite.obj ok) ⟶ X := yonedaEquiv.symm zik
@@ -567,7 +567,7 @@ theorem isLocallyOfFinitePresentation_of_affineLimit_surjective
       · rw [Category.assoc, e.lift'_snd]
         exact hwj
     have hopen : QEtale chartToU := by
-      change Etale U₀.ι
+      show Etale U₀.ι
       infer_instance
     have hlimOpen : yoneda.map limU₀ ≫ yoneda.map chartToU =
         yoneda.map (cSite.π.app (Opposite.op j)) ≫ yoneda.map uj := by
@@ -580,7 +580,7 @@ theorem isLocallyOfFinitePresentation_of_affineLimit_surjective
       apply yoneda.map_injective
       simpa only [Functor.map_comp] using htlU
     have hvjBase : T.map vj = (overSpec.obj (Opposite.op j)).hom ≫ hV₀.fromSpec := by
-      change (overSpec.map g.op).left ≫ (overSpec.map fi₀k.unop).left ≫
+      show (overSpec.map g.op).left ≫ (overSpec.map fi₀k.unop).left ≫
         (overSpec.obj oi₀).hom ≫ hV₀.fromSpec = _
       rw [← Category.assoc (overSpec.map fi₀k.unop).left, (overSpec.map fi₀k.unop).w,
         ← Category.assoc, (overSpec.map g.op).w]
@@ -596,7 +596,7 @@ theorem isLocallyOfFinitePresentation_of_affineLimit_surjective
           rw [T.map_comp, Category.assoc, ← T.map_comp, hujV]
         _ = _ := by
           rw [hmap, hvjBase]
-          change (overSpec.map gjl.op).left ≫
+          show (overSpec.map gjl.op).left ≫
             (overSpec.obj (Opposite.op j)).hom ≫ hV₀.fromSpec =
             (overSpec.obj (Opposite.op l)).hom ≫ hV₀.fromSpec
           simpa only [Category.assoc] using

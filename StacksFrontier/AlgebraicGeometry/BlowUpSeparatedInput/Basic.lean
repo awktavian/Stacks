@@ -17,8 +17,7 @@ Separatedness of the structure morphism is proved elsewhere in the library only 
 separate notion `Stacks.AlgebraicGeometry.RelativeProj.RelativeProjData`
 (`Stacks.AlgebraicGeometry.RelativeProjSeparated.isSeparated_toBase`), which is a different
 constant from `Stacks.RelativeProj.Situation.relativeProjToBase`, the one the blowup is built
-from; the two are not bridged. The argument here is the same one, run over the situation's own
-charts.
+from; the two are not bridged. The argument here is the same one, run over the situation's own charts.
 
 ## Main results
 
@@ -106,7 +105,7 @@ public theorem _root_.Stacks.RelativeProj.Situation.isSeparated_relativeProjToBa
   have h₂ := Stacks.RelativeProj.Situation.relativeProjChart_isPullback s W
   refine (MorphismProperty.arrow_mk_iso_iff (P := @IsSeparated)
     (Arrow.isoMk (h₂.isoIsPullback _ _ h₁) (Iso.refl _) ?_)).mp
-    (isSeparated_projInclusionToOpen s (W : s.base.Opens) W.property)
+    (isSeparated_projInclusionToOpen s (W : s.base.Opens) W.2)
   exact h₂.isoIsPullback_hom_snd _ _ h₁
 
 /-- **The blowup morphism is separated.** The blowup of `X` in a quasi-coherent ideal is the

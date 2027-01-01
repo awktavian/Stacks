@@ -78,7 +78,7 @@ localization `Q' = (Q₁)_{z+1}`. The extension exists because `z + 1` goes to t
 def qBaseToQuotOmega : QBase →+* (PBase ⧸ Ideal.span {omegaP}) :=
   IsLocalization.lift (M := Submonoid.powers (zRoot + 1)) (g := qOneToQuotOmega) (by
     intro y
-    obtain ⟨k, hk⟩ := y.property
+    obtain ⟨k, hk⟩ := y.2
     rw [← hk, map_pow, qOneToQuotOmega_zRoot_add_one, one_pow]
     exact isUnit_one)
 

@@ -63,7 +63,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **The partner chart.** The functor `V ↦ V'` from the small étale site of `T₁` to that of
 `T₂`: base change along `i₁` followed by an inverse of base change along `i₂`, which is an
 equivalence by Stacks 05ZS. -/
-def thickeningChartTransfer : SmallEtale B S hS T₁.obj ⥤ SmallEtale B S hS T₂.obj :=
+def thickeningChartTransfer : SmallEtale B S hS T₁.1 ⥤ SmallEtale B S hS T₂.1 :=
   letI := isEquivalence_smallBaseChange_of_isThickeningHom B S hS i₂ hi₂
   smallBaseChange B S hS i₁ hi₁.isClosedImmersion.rep ⋙
     (smallBaseChange B S hS i₂ hi₂.isClosedImmersion.rep).inv
@@ -99,49 +99,49 @@ def thickeningChartRingHom :
 
 /-- The base change of an affine étale chart along a closed immersion is affine. -/
 theorem isAffine_smallBaseChange_of_isClosedImmersion {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hf : IsClosedImmersion B S hS f.hom) (V : SmallEtale B S hS Y.obj)
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V))] :
+    (hf : IsClosedImmersion B S hS f.hom) (V : SmallEtale B S hS Y.1)
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V))] :
     IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS X.obj).obj ((smallBaseChange B S hS f hf.rep).obj V))) := by
+      ((SmallEtale.toOver B S hS X.1).obj ((smallBaseChange B S hS f hf.rep).obj V))) := by
   have h : _root_.AlgebraicGeometry.IsClosedImmersion
-      ((BigFppfOver.toScheme B S hS).map (hf.rep.snd V.obj.hom)) := hf.property_snd V.obj.hom
+      ((BigFppfOver.toScheme B S hS).map (hf.rep.snd V.1.hom)) := hf.property_snd V.1.hom
   exact @_root_.AlgebraicGeometry.isAffine_of_isAffineHom _ _ _
     (isAffineHom_of_isInducing _ h.isClosedEmbedding.isInducing h.isClosedEmbedding.isClosed_range)
     (by assumption)
 
 /-- **The partner chart of an affine chart is affine**: `Z ×_{T₂} V' ⟶ V'` is a thickening of
 schemes and `Z ×_{T₂} V' ≅ Z ×_{T₁} V` is closed in the affine scheme `V`. -/
-theorem isAffine_thickeningChartTransfer (V : SmallEtale B S hS T₁.obj)
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T₁.obj).obj V))] :
-    IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T₂.obj).obj
+theorem isAffine_thickeningChartTransfer (V : SmallEtale B S hS T₁.1)
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T₁.1).obj V))] :
+    IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T₂.1).obj
       ((thickeningChartTransfer B S hS hi₁ hi₂).obj V))) := by
   let V' := (thickeningChartTransfer B S hS hi₁ hi₂).obj V
   have := isAffine_smallBaseChange_of_isClosedImmersion B S hS i₁ hi₁.isClosedImmersion V
-  have h₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Z.obj).obj
+  have h₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Z.1).obj
       ((smallBaseChange B S hS i₂ hi₂.isClosedImmersion.rep).obj V'))) :=
-    IsAffine.of_isIso ((BigFppfOver.toScheme B S hS).mapIso ((SmallEtale.toOver B S hS Z.obj).mapIso
+    IsAffine.of_isIso ((BigFppfOver.toScheme B S hS).mapIso ((SmallEtale.toOver B S hS Z.1).mapIso
       ((thickeningChartTransferIso B S hS hi₁ hi₂).app V))).hom
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      (hi₂.isClosedImmersion.rep.pullback V'.obj.hom)) := h₀
+      (hi₂.isClosedImmersion.rep.pullback V'.1.hom)) := h₀
   have hthick : Stacks.Thickenings.IsThickening
-      ((BigFppfOver.toScheme B S hS).map (hi₂.isClosedImmersion.rep.snd V'.obj.hom)) :=
-    ⟨hi₂.isClosedImmersion.property_snd V'.obj.hom, (hi₂.surjective.property_snd V'.obj.hom).surj⟩
+      ((BigFppfOver.toScheme B S hS).map (hi₂.isClosedImmersion.rep.snd V'.1.hom)) :=
+    ⟨hi₂.isClosedImmersion.property_snd V'.1.hom, (hi₂.surjective.property_snd V'.1.hom).surj⟩
   exact Stacks.Thickenings.isAffine_of_isThickening hthick
 
 /-- **The morphism of partner charts** `V ⟶ V'` for an affine étale chart `V` of `T₁`: the
 morphism into the affine scheme `V'` whose map of global regular functions is
 `AlgebraicGeometry.Space.thickeningChartRingHom`. -/
-def thickeningChartHom (V : SmallEtale B S hS T₁.obj)
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T₁.obj).obj V))] :
-    (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T₁.obj).obj V) ⟶
-      (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T₂.obj).obj
+def thickeningChartHom (V : SmallEtale B S hS T₁.1)
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T₁.1).obj V))] :
+    (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T₁.1).obj V) ⟶
+      (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T₂.1).obj
         ((thickeningChartTransfer B S hS hi₁ hi₂).obj V)) :=
   haveI := isAffine_thickeningChartTransfer B S hS hi₁ hi₂ V
   Stacks.Thickenings.homOfAppTop ((thickeningChartRingHom B S hS hi₁ hi₂ φ).app (op V))
 
 /-- The morphism of partner charts acts on global regular functions as the ring map. -/
-theorem thickeningChartHom_appTop (V : SmallEtale B S hS T₁.obj)
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T₁.obj).obj V))] :
+theorem thickeningChartHom_appTop (V : SmallEtale B S hS T₁.1)
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T₁.1).obj V))] :
     (thickeningChartHom B S hS hi₁ hi₂ φ V).appTop =
       (thickeningChartRingHom B S hS hi₁ hi₂ φ).app (op V) :=
   have := isAffine_thickeningChartTransfer B S hS hi₁ hi₂ V
@@ -150,12 +150,12 @@ theorem thickeningChartHom_appTop (V : SmallEtale B S hS T₁.obj)
 /-- **The chart morphisms commute with the morphisms of affine charts**: for `r : V₀ ⟶ V`, the
 two composites `V₀ ⟶ V'` agree, both having the map of regular functions given by naturality of
 `AlgebraicGeometry.Space.thickeningChartRingHom`. -/
-theorem thickeningChartHom_naturality {V₀ V : SmallEtale B S hS T₁.obj} (r : V₀ ⟶ V)
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T₁.obj).obj V₀))]
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T₁.obj).obj V))] :
+theorem thickeningChartHom_naturality {V₀ V : SmallEtale B S hS T₁.1} (r : V₀ ⟶ V)
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T₁.1).obj V₀))]
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T₁.1).obj V))] :
     thickeningChartHom B S hS hi₁ hi₂ φ V₀ ≫ (BigFppfOver.toScheme B S hS).map
-        ((SmallEtale.toOver B S hS T₂.obj).map ((thickeningChartTransfer B S hS hi₁ hi₂).map r)) =
-      (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS T₁.obj).map r) ≫
+        ((SmallEtale.toOver B S hS T₂.1).map ((thickeningChartTransfer B S hS hi₁ hi₂).map r)) =
+      (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS T₁.1).map r) ≫
         thickeningChartHom B S hS hi₁ hi₂ φ V := by
   have := isAffine_thickeningChartTransfer B S hS hi₁ hi₂ V
   refine ext_of_isAffine ?_
@@ -194,7 +194,7 @@ regular functions along the cartesian projection**: `𝒪_T(V) ≅ (i⁻¹𝒪_T
 Stacks 03G8, part (2),
 `AlgebraicGeometry.Space.fSharp_comp_smallEtaleRingedToposHom_representableRing`. -/
 theorem inverseImageRingChartIso_hom_app_comp_fSharpInverseImage {X Y : AlgebraicSpaces B S hS}
-    (i : X ⟶ Y) (hi : IsThickeningHom B S hS i) (V : SmallEtale B S hS Y.obj) :
+    (i : X ⟶ Y) (hi : IsThickeningHom B S hS i) (V : SmallEtale B S hS Y.1) :
     (inverseImageRingChartIso B S hS i hi.isClosedImmersion hi.surjective
         (smallEtaleRingedTopos B S hS Y).O).hom.app (op V) ≫
       (smallEtaleRingedToposHom B S hS i).fSharpInverseImage.hom.app
@@ -213,14 +213,14 @@ theorem inverseImageRingChartIso_hom_app_comp_fSharpInverseImage {X Y : Algebrai
 Γ(Z ×_{T₁} V)`. -/
 theorem thickeningChartRingHom_comp_appTop_cartesianProjection
     (hφ : φ ≫ (smallEtaleRingedToposHom B S hS i₁).fSharpInverseImage =
-      (smallEtaleRingedToposHom B S hS i₂).fSharpInverseImage) (V : SmallEtale B S hS T₁.obj) :
+      (smallEtaleRingedToposHom B S hS i₂).fSharpInverseImage) (V : SmallEtale B S hS T₁.1) :
     (thickeningChartRingHom B S hS hi₁ hi₂ φ).app (op V) ≫
         ((BigFppfOver.toScheme B S hS).map
           ((cartesianProjectionOver B S hS i₁ hi₁.isClosedImmersion.rep).app V)).appTop =
       ((BigFppfOver.toScheme B S hS).map
           ((cartesianProjectionOver B S hS i₂ hi₂.isClosedImmersion.rep).app
             ((thickeningChartTransfer B S hS hi₁ hi₂).obj V))).appTop ≫
-        ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS Z.obj).map
+        ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS Z.1).map
           ((thickeningChartTransferIso B S hS hi₁ hi₂).inv.app V))).appTop := by
   rw [← inverseImageRingChartIso_hom_app_comp_fSharpInverseImage B S hS i₁ hi₁ V,
     ← inverseImageRingChartIso_hom_app_comp_fSharpInverseImage B S hS i₂ hi₂
@@ -308,65 +308,65 @@ end Glue
 section Base
 
 variable {D : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).obj D)]
-  (p₁ : T₁.obj ⟶ yoneda.obj D) (p₂ : T₂.obj ⟶ yoneda.obj D)
-  (hbase : ∀ V : SmallEtale B S hS T₁.obj,
+  (p₁ : T₁.1 ⟶ yoneda.obj D) (p₂ : T₂.1 ⟶ yoneda.obj D)
+  (hbase : ∀ V : SmallEtale B S hS T₁.1,
     ((BigFppfOver.toScheme B S hS).map (yoneda.preimage
-        (((thickeningChartTransfer B S hS hi₁ hi₂).obj V).obj.hom ≫ p₂))).appTop ≫
+        (((thickeningChartTransfer B S hS hi₁ hi₂).obj V).1.hom ≫ p₂))).appTop ≫
       (thickeningChartRingHom B S hS hi₁ hi₂ φ).app (op V) =
-    ((BigFppfOver.toScheme B S hS).map (yoneda.preimage (V.obj.hom ≫ p₁))).appTop)
+    ((BigFppfOver.toScheme B S hS).map (yoneda.preimage (V.1.hom ≫ p₁))).appTop)
 
 include hbase in
 /-- **The chart morphism lies over the base**: `V ⟶ V' ⟶ D` is `V ⟶ D`, both being morphisms
 into the affine scheme `D` with the same map of regular functions. -/
-theorem thickeningChartHom_comp_base (V : SmallEtale B S hS T₁.obj)
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T₁.obj).obj V))] :
+theorem thickeningChartHom_comp_base (V : SmallEtale B S hS T₁.1)
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T₁.1).obj V))] :
     thickeningChartHom B S hS hi₁ hi₂ φ V ≫ (BigFppfOver.toScheme B S hS).map (yoneda.preimage
-        (((thickeningChartTransfer B S hS hi₁ hi₂).obj V).obj.hom ≫ p₂)) =
-      (BigFppfOver.toScheme B S hS).map (yoneda.preimage (V.obj.hom ≫ p₁)) := by
+        (((thickeningChartTransfer B S hS hi₁ hi₂).obj V).1.hom ≫ p₂)) =
+      (BigFppfOver.toScheme B S hS).map (yoneda.preimage (V.1.hom ≫ p₁)) := by
   refine ext_of_isAffine ?_
   rw [Scheme.Hom.comp_appTop, thickeningChartHom_appTop]
   exact hbase V
 
 include hbase in
 /-- The chart morphism commutes with the structure morphisms to `S`. -/
-theorem thickeningChartHom_comp_structureHom (V : SmallEtale B S hS T₁.obj)
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T₁.obj).obj V))] :
-    thickeningChartHom B S hS hi₁ hi₂ φ V ≫ B.inclusion.map ((SmallEtale.toOver B S hS T₂.obj).obj
+theorem thickeningChartHom_comp_structureHom (V : SmallEtale B S hS T₁.1)
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T₁.1).obj V))] :
+    thickeningChartHom B S hS hi₁ hi₂ φ V ≫ B.inclusion.map ((SmallEtale.toOver B S hS T₂.1).obj
         ((thickeningChartTransfer B S hS hi₁ hi₂).obj V)).hom =
-      B.inclusion.map ((SmallEtale.toOver B S hS T₁.obj).obj V).hom :=
+      B.inclusion.map ((SmallEtale.toOver B S hS T₁.1).obj V).hom :=
   calc _ = thickeningChartHom B S hS hi₁ hi₂ φ V ≫ ((BigFppfOver.toScheme B S hS).map
-          (yoneda.preimage (((thickeningChartTransfer B S hS hi₁ hi₂).obj V).obj.hom ≫ p₂)) ≫
+          (yoneda.preimage (((thickeningChartTransfer B S hS hi₁ hi₂).obj V).1.hom ≫ p₂)) ≫
             B.inclusion.map D.hom) :=
         congrArg _ (BigFppfOver.toScheme_map_comp_inclusion_map_structureHom B S hS _).symm
-    _ = (BigFppfOver.toScheme B S hS).map (yoneda.preimage (V.obj.hom ≫ p₁)) ≫
+    _ = (BigFppfOver.toScheme B S hS).map (yoneda.preimage (V.1.hom ≫ p₁)) ≫
           B.inclusion.map D.hom := by
         rw [← Category.assoc, thickeningChartHom_comp_base B S hS hi₁ hi₂ φ p₁ p₂ hbase V]
     _ = _ := BigFppfOver.toScheme_map_comp_inclusion_map_structureHom B S hS _
 
 /-- **The chart morphism `V ⟶ V'` as a morphism of the big fppf site of `S`.** -/
-def thickeningChartSiteHom (V : SmallEtale B S hS T₁.obj)
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T₁.obj).obj V))] :
-    (SmallEtale.toOver B S hS T₁.obj).obj V ⟶
-      (SmallEtale.toOver B S hS T₂.obj).obj ((thickeningChartTransfer B S hS hi₁ hi₂).obj V) :=
+def thickeningChartSiteHom (V : SmallEtale B S hS T₁.1)
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T₁.1).obj V))] :
+    (SmallEtale.toOver B S hS T₁.1).obj V ⟶
+      (SmallEtale.toOver B S hS T₂.1).obj ((thickeningChartTransfer B S hS hi₁ hi₂).obj V) :=
   Over.homMk (B.inclusion.preimage (thickeningChartHom B S hS hi₁ hi₂ φ V))
     (B.inclusion.map_injective (by
       rw [Functor.map_comp, Functor.map_preimage]
       exact thickeningChartHom_comp_structureHom B S hS hi₁ hi₂ φ p₁ p₂ hbase V))
 
 /-- The site morphism has the chart morphism as underlying morphism of schemes. -/
-theorem toScheme_map_thickeningChartSiteHom (V : SmallEtale B S hS T₁.obj)
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T₁.obj).obj V))] :
+theorem toScheme_map_thickeningChartSiteHom (V : SmallEtale B S hS T₁.1)
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T₁.1).obj V))] :
     (BigFppfOver.toScheme B S hS).map (thickeningChartSiteHom B S hS hi₁ hi₂ φ p₁ p₂ hbase V) =
       thickeningChartHom B S hS hi₁ hi₂ φ V :=
   B.inclusion.map_preimage _
 
 /-- The site morphisms commute with the morphisms of affine charts. -/
-theorem thickeningChartSiteHom_naturality {V₀ V : SmallEtale B S hS T₁.obj} (r : V₀ ⟶ V)
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T₁.obj).obj V₀))]
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T₁.obj).obj V))] :
+theorem thickeningChartSiteHom_naturality {V₀ V : SmallEtale B S hS T₁.1} (r : V₀ ⟶ V)
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T₁.1).obj V₀))]
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T₁.1).obj V))] :
     thickeningChartSiteHom B S hS hi₁ hi₂ φ p₁ p₂ hbase V₀ ≫
-        (SmallEtale.toOver B S hS T₂.obj).map ((thickeningChartTransfer B S hS hi₁ hi₂).map r) =
-      (SmallEtale.toOver B S hS T₁.obj).map r ≫
+        (SmallEtale.toOver B S hS T₂.1).map ((thickeningChartTransfer B S hS hi₁ hi₂).map r) =
+      (SmallEtale.toOver B S hS T₁.1).map r ≫
         thickeningChartSiteHom B S hS hi₁ hi₂ φ p₁ p₂ hbase V :=
   (BigFppfOver.toScheme B S hS).map_injective (by
     rw [Functor.map_comp, Functor.map_comp, toScheme_map_thickeningChartSiteHom,
@@ -374,13 +374,13 @@ theorem thickeningChartSiteHom_naturality {V₀ V : SmallEtale B S hS T₁.obj} 
     exact thickeningChartHom_naturality B S hS hi₁ hi₂ φ r)
 
 /-- The site morphism lies over the base `D`. -/
-theorem thickeningChartSiteHom_comp_base (V : SmallEtale B S hS T₁.obj)
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T₁.obj).obj V))] :
+theorem thickeningChartSiteHom_comp_base (V : SmallEtale B S hS T₁.1)
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T₁.1).obj V))] :
     yoneda.map (thickeningChartSiteHom B S hS hi₁ hi₂ φ p₁ p₂ hbase V) ≫
-        ((thickeningChartTransfer B S hS hi₁ hi₂).obj V).obj.hom ≫ p₂ = V.obj.hom ≫ p₁ := by
+        ((thickeningChartTransfer B S hS hi₁ hi₂).obj V).1.hom ≫ p₂ = V.1.hom ≫ p₁ := by
   have h : thickeningChartSiteHom B S hS hi₁ hi₂ φ p₁ p₂ hbase V ≫
-      yoneda.preimage (((thickeningChartTransfer B S hS hi₁ hi₂).obj V).obj.hom ≫ p₂) =
-        yoneda.preimage (V.obj.hom ≫ p₁) :=
+      yoneda.preimage (((thickeningChartTransfer B S hS hi₁ hi₂).obj V).1.hom ≫ p₂) =
+        yoneda.preimage (V.1.hom ≫ p₁) :=
     (BigFppfOver.toScheme B S hS).map_injective (by
       rw [Functor.map_comp, toScheme_map_thickeningChartSiteHom]
       exact thickeningChartHom_comp_base B S hS hi₁ hi₂ φ p₁ p₂ hbase V)
@@ -394,34 +394,34 @@ abbrev chartOfEtale {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (T : BigFppfOver
 /-- The local piece of the morphism `T₁ ⟶ T₂` over an affine étale chart `w : T ⟶ T₁`:
 `T ⟶ T' ⟶ T₂`. -/
 def thickeningChartLocalHom (T : BigFppfOver B S hS) (hT : IsAffineOver B S hS T)
-    (w : yoneda.obj T ⟶ T₁.obj) (hw : IsEtale B S hS w) : yoneda.obj T ⟶ T₂.obj :=
+    (w : yoneda.obj T ⟶ T₁.1) (hw : IsEtale B S hS w) : yoneda.obj T ⟶ T₂.1 :=
   haveI : IsAffine ((BigFppfOver.toScheme B S hS).obj
-    ((SmallEtale.toOver B S hS T₁.obj).obj (chartOfEtale B S hS T w hw))) := hT
+    ((SmallEtale.toOver B S hS T₁.1).obj (chartOfEtale B S hS T w hw))) := hT
   yoneda.map (thickeningChartSiteHom B S hS hi₁ hi₂ φ p₁ p₂ hbase
       (chartOfEtale B S hS T w hw)) ≫
-    ((thickeningChartTransfer B S hS hi₁ hi₂).obj (chartOfEtale B S hS T w hw)).obj.hom
+    ((thickeningChartTransfer B S hS hi₁ hi₂).obj (chartOfEtale B S hS T w hw)).1.hom
 
 /-- The local pieces are compatible with the morphisms of affine charts. -/
 theorem thickeningChartLocalHom_comp (T U : BigFppfOver B S hS) (hT : IsAffineOver B S hS T)
-    (hU : IsAffineOver B S hS U) (r : T ⟶ U) (w : yoneda.obj U ⟶ T₁.obj)
+    (hU : IsAffineOver B S hS U) (r : T ⟶ U) (w : yoneda.obj U ⟶ T₁.1)
     (hw : IsEtale B S hS w) (hrw : IsEtale B S hS (yoneda.map r ≫ w)) :
     yoneda.map r ≫ thickeningChartLocalHom B S hS hi₁ hi₂ φ p₁ p₂ hbase U hU w hw =
       thickeningChartLocalHom B S hS hi₁ hi₂ φ p₁ p₂ hbase T hT (yoneda.map r ≫ w) hrw := by
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj
-    ((SmallEtale.toOver B S hS T₁.obj).obj (chartOfEtale B S hS T _ hrw))) := hT
+    ((SmallEtale.toOver B S hS T₁.1).obj (chartOfEtale B S hS T _ hrw))) := hT
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj
-    ((SmallEtale.toOver B S hS T₁.obj).obj (chartOfEtale B S hS U w hw))) := hU
+    ((SmallEtale.toOver B S hS T₁.1).obj (chartOfEtale B S hS U w hw))) := hU
   let m : chartOfEtale B S hS T _ hrw ⟶ chartOfEtale B S hS U w hw :=
     ObjectProperty.homMk (CostructuredArrow.homMk r rfl)
   unfold thickeningChartLocalHom
-  calc _ = yoneda.map ((SmallEtale.toOver B S hS T₁.obj).map m ≫
+  calc _ = yoneda.map ((SmallEtale.toOver B S hS T₁.1).map m ≫
         thickeningChartSiteHom B S hS hi₁ hi₂ φ p₁ p₂ hbase (chartOfEtale B S hS U w hw)) ≫
-        ((thickeningChartTransfer B S hS hi₁ hi₂).obj (chartOfEtale B S hS U w hw)).obj.hom := by
+        ((thickeningChartTransfer B S hS hi₁ hi₂).obj (chartOfEtale B S hS U w hw)).1.hom := by
         rw [Functor.map_comp_assoc]; rfl
     _ = yoneda.map (thickeningChartSiteHom B S hS hi₁ hi₂ φ p₁ p₂ hbase
-          (chartOfEtale B S hS T _ hrw) ≫ (SmallEtale.toOver B S hS T₂.obj).map
+          (chartOfEtale B S hS T _ hrw) ≫ (SmallEtale.toOver B S hS T₂.1).map
             ((thickeningChartTransfer B S hS hi₁ hi₂).map m)) ≫
-        ((thickeningChartTransfer B S hS hi₁ hi₂).obj (chartOfEtale B S hS U w hw)).obj.hom := by
+        ((thickeningChartTransfer B S hS hi₁ hi₂).obj (chartOfEtale B S hS U w hw)).1.hom := by
         rw [thickeningChartSiteHom_naturality B S hS hi₁ hi₂ φ p₁ p₂ hbase m]
     _ = _ := by
         rw [Functor.map_comp_assoc]
@@ -430,41 +430,40 @@ theorem thickeningChartLocalHom_comp (T U : BigFppfOver B S hS) (hT : IsAffineOv
 /-- **The morphism `T₁ ⟶ T₂` attached to `φ` over the affine base `D`**: on every affine étale
 chart `V` of `T₁` it is `V ⟶ V' ⟶ T₂`. -/
 theorem exists_hom_of_thickeningChartSiteHom :
-    ∃ g : T₁ ⟶ T₂, ∀ (V : SmallEtale B S hS T₁.obj)
-      [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T₁.obj).obj V))],
-      V.obj.hom ≫ g.hom = yoneda.map (thickeningChartSiteHom B S hS hi₁ hi₂ φ p₁ p₂ hbase V) ≫
-        ((thickeningChartTransfer B S hS hi₁ hi₂).obj V).obj.hom := by
-  obtain ⟨l, hl⟩ := exists_hom_forall_chartHoms B S hS T₁.property T₂.property.isSheaf
+    ∃ g : T₁ ⟶ T₂, ∀ (V : SmallEtale B S hS T₁.1)
+      [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T₁.1).obj V))],
+      V.1.hom ≫ g.hom = yoneda.map (thickeningChartSiteHom B S hS hi₁ hi₂ φ p₁ p₂ hbase V) ≫
+        ((thickeningChartTransfer B S hS hi₁ hi₂).obj V).1.hom := by
+  obtain ⟨l, hl⟩ := exists_hom_forall_chartHoms B S hS T₁.2 T₂.2.isSheaf
     (thickeningChartLocalHom B S hS hi₁ hi₂ φ p₁ p₂ hbase)
     (thickeningChartLocalHom_comp B S hS hi₁ hi₂ φ p₁ p₂ hbase)
   refine ⟨ObjectProperty.homMk l, fun V hV => ?_⟩
-  exact hl V.obj.left hV V.obj.hom ((isEtale_iff_presheaf_of_yoneda B S hS _).2 V.property)
+  exact hl V.1.left hV V.1.hom ((isEtale_iff_presheaf_of_yoneda B S hS _).2 V.2)
 
 /-- **A morphism out of an algebraic space into a sheaf is determined on the affine étale
 charts.** -/
 theorem hom_ext_of_affineEtaleCharts {F : AlgebraicSpaces B S hS}
     {W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (hW : Presheaf.IsSheaf (BigFppfOver.topology B S hS) W) {a b : F.obj ⟶ W}
-    (hab : ∀ V : SmallEtale B S hS F.obj,
-      IsAffineOver B S hS ((SmallEtale.toOver B S hS F.obj).obj V) → V.obj.hom ≫ a =
-          V.obj.hom ≫ b) :
+    (hW : Presheaf.IsSheaf (BigFppfOver.topology B S hS) W) {a b : F.1 ⟶ W}
+    (hab : ∀ V : SmallEtale B S hS F.1,
+      IsAffineOver B S hS ((SmallEtale.toOver B S hS F.1).obj V) → V.1.hom ≫ a = V.1.hom ≫ b) :
     a = b := by
   have hY : yoneda.relativelyRepresentable (Over.mk (𝟙 F)).hom.hom :=
-    Functor.relativelyRepresentable.of_isIso (F := yoneda) (𝟙 F.obj)
+    Functor.relativelyRepresentable.of_isIso (F := yoneda) (𝟙 F.1)
   refine hom_ext_of_affineChartBaseChange B S hS (Over.mk (𝟙 F)) hY hW fun V hV => ?_
-  have hw : hY.fst V.obj.hom = yoneda.map (hY.snd V.obj.hom) ≫ V.obj.hom :=
-    (Category.comp_id _).symm.trans (hY.w V.obj.hom)
-  change hY.fst V.obj.hom ≫ a = hY.fst V.obj.hom ≫ b
+  have hw : hY.fst V.1.hom = yoneda.map (hY.snd V.1.hom) ≫ V.1.hom :=
+    (Category.comp_id _).symm.trans (hY.w V.1.hom)
+  show hY.fst V.1.hom ≫ a = hY.fst V.1.hom ≫ b
   rw [hw, Category.assoc, Category.assoc, hab V hV]
 
-variable (hred : ∀ V : SmallEtale B S hS T₁.obj,
+variable (hred : ∀ V : SmallEtale B S hS T₁.1,
     (thickeningChartRingHom B S hS hi₁ hi₂ φ).app (op V) ≫
         ((BigFppfOver.toScheme B S hS).map
           ((cartesianProjectionOver B S hS i₁ hi₁.isClosedImmersion.rep).app V)).appTop =
       ((BigFppfOver.toScheme B S hS).map
           ((cartesianProjectionOver B S hS i₂ hi₂.isClosedImmersion.rep).app
             ((thickeningChartTransfer B S hS hi₁ hi₂).obj V))).appTop ≫
-        ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS Z.obj).map
+        ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS Z.1).map
           ((thickeningChartTransferIso B S hS hi₁ hi₂).inv.app V))).appTop)
 
 include hred in
@@ -472,28 +471,27 @@ include hred in
 affine étale chart, `Z ×_{T₁} V ⟶ V ⟶ V'` and `Z ×_{T₁} V ≅ Z ×_{T₂} V' ⟶ V'` have the same
 map of regular functions, which is the hypothesis `hred`. -/
 theorem comp_eq_of_thickeningChartSiteHom (g : T₁ ⟶ T₂)
-    (hg : ∀ (V : SmallEtale B S hS T₁.obj)
-      [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T₁.obj).obj V))],
-      V.obj.hom ≫ g.hom = yoneda.map (thickeningChartSiteHom B S hS hi₁ hi₂ φ p₁ p₂ hbase V) ≫
-        ((thickeningChartTransfer B S hS hi₁ hi₂).obj V).obj.hom) :
+    (hg : ∀ (V : SmallEtale B S hS T₁.1)
+      [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T₁.1).obj V))],
+      V.1.hom ≫ g.hom = yoneda.map (thickeningChartSiteHom B S hS hi₁ hi₂ φ p₁ p₂ hbase V) ≫
+        ((thickeningChartTransfer B S hS hi₁ hi₂).obj V).1.hom) :
     i₁ ≫ g = i₂ := by
   refine ObjectProperty.hom_ext _ ?_
   have hY : yoneda.relativelyRepresentable (Over.mk i₁).hom.hom := hi₁.isClosedImmersion.rep
-  refine hom_ext_of_affineChartBaseChange B S hS (Over.mk i₁) hY T₂.property.isSheaf fun V hV => ?_
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T₁.obj).obj V)) :=
+  refine hom_ext_of_affineChartBaseChange B S hS (Over.mk i₁) hY T₂.2.isSheaf fun V hV => ?_
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T₁.1).obj V)) :=
     hV
   have := isAffine_thickeningChartTransfer B S hS hi₁ hi₂ V
   let rep₁ := hi₁.isClosedImmersion.rep
   let rep₂ := hi₂.isClosedImmersion.rep
   let V' := (thickeningChartTransfer B S hS hi₁ hi₂).obj V
   let e := (thickeningChartTransferIso B S hS hi₁ hi₂).inv.app V
-  let e' : rep₁.pullback V.obj.hom ⟶ rep₂.pullback V'.obj.hom :=
-    (SmallEtale.toOver B S hS Z.obj).map e
-  have hew : yoneda.map e' ≫ rep₂.fst V'.obj.hom = rep₁.fst V.obj.hom := CostructuredArrow.w e.hom
-  change rep₁.fst V.obj.hom ≫ i₁.hom ≫ g.hom = rep₁.fst V.obj.hom ≫ i₂.hom
-  have key : yoneda.map (rep₁.snd V.obj.hom) ≫
+  let e' : rep₁.pullback V.1.hom ⟶ rep₂.pullback V'.1.hom := (SmallEtale.toOver B S hS Z.1).map e
+  have hew : yoneda.map e' ≫ rep₂.fst V'.1.hom = rep₁.fst V.1.hom := CostructuredArrow.w e.hom
+  show rep₁.fst V.1.hom ≫ i₁.hom ≫ g.hom = rep₁.fst V.1.hom ≫ i₂.hom
+  have key : yoneda.map (rep₁.snd V.1.hom) ≫
       yoneda.map (thickeningChartSiteHom B S hS hi₁ hi₂ φ p₁ p₂ hbase V) =
-        yoneda.map e' ≫ yoneda.map (rep₂.snd V'.obj.hom) := by
+        yoneda.map e' ≫ yoneda.map (rep₂.snd V'.1.hom) := by
     rw [← Functor.map_comp, ← Functor.map_comp]
     refine congrArg yoneda.map ?_
     refine (BigFppfOver.toScheme B S hS).map_injective (ext_of_isAffine ?_)
@@ -507,14 +505,14 @@ theorem comp_eq_of_thickeningChartSiteHom (g : T₁ ⟶ T₂)
 include hbase in
 /-- **The glued morphism lies over the base `D`.** -/
 theorem comp_base_eq_of_thickeningChartSiteHom (g : T₁ ⟶ T₂)
-    (hg : ∀ (V : SmallEtale B S hS T₁.obj)
-      [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T₁.obj).obj V))],
-      V.obj.hom ≫ g.hom = yoneda.map (thickeningChartSiteHom B S hS hi₁ hi₂ φ p₁ p₂ hbase V) ≫
-        ((thickeningChartTransfer B S hS hi₁ hi₂).obj V).obj.hom) :
+    (hg : ∀ (V : SmallEtale B S hS T₁.1)
+      [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T₁.1).obj V))],
+      V.1.hom ≫ g.hom = yoneda.map (thickeningChartSiteHom B S hS hi₁ hi₂ φ p₁ p₂ hbase V) ≫
+        ((thickeningChartTransfer B S hS hi₁ hi₂).obj V).1.hom) :
     g.hom ≫ p₂ = p₁ := by
   refine hom_ext_of_affineEtaleCharts B S hS (isAlgebraicSpace_yoneda B S hS D).isSheaf
     fun V hV => ?_
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T₁.obj).obj V)) :=
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T₁.1).obj V)) :=
     hV
   rw [← Category.assoc, hg V, Category.assoc]
   exact thickeningChartSiteHom_comp_base B S hS hi₁ hi₂ φ p₁ p₂ hbase V

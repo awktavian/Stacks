@@ -78,6 +78,8 @@ universe u
 
 attribute [local instance] HasDerivedCategory.standard
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+
 variable (X : RingedSite.{u, u, u})
   [HasSheafify X.J AddCommGrpCat.{u}]
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]

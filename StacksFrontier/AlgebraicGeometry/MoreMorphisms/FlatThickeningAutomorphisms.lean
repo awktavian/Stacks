@@ -131,7 +131,7 @@ variable {X X' S S' : Scheme.{u}}
 theorem id_appLE_apply (W V : X'.Opens) (hA : V ≤ W) (g : Γ(X', W)) :
     ((𝟙 X' : X' ⟶ X').appLE W V hA).hom g = (X'.presheaf.map (homOfLE hA).op).hom g := by
   have h : (𝟙 X' : X' ⟶ X').appLE W V hA = X'.presheaf.map (homOfLE hA).op := by
-    change (𝟙 X' : X' ⟶ X').app W ≫ X'.presheaf.map (homOfLE hA).op = _
+    show (𝟙 X' : X' ⟶ X').app W ≫ X'.presheaf.map (homOfLE hA).op = _
     rw [Scheme.Hom.id_app]
     exact CommRingCat.hom_ext (RingHom.ext fun _ => rfl)
   exact congr($(h).hom g)
@@ -164,8 +164,7 @@ theorem hom_ext_universalRelativeDerivation {Z T : Scheme.{u}} (p : Z ⟶ T) {F 
         = (Scheme.Modules.Hom.app v W).hom ((Scheme.Hom.universalRelativeDerivation p).d x)) :
     u = v :=
   Scheme.Hom.eq_of_postcomp_eq_universalRelativeDerivation p
-    (PresheafOfModulesOfCommRing.Derivation.ext (funext fun W =>
-      AddMonoidHom.ext fun x => h W.unop x))
+    (PresheafOfModules.Derivation.ext (funext fun W => AddMonoidHom.ext fun x => h W.unop x))
 
 section Action
 
@@ -209,7 +208,7 @@ theorem derivationSection_pullbackCotangentComparison (W V : X'.Opens) (hA : V �
           ((Scheme.Hom.relativeDifferentials f).val.map (homOfLE (i.preimage_mono hA)).op
             ((Scheme.Hom.universalRelativeDerivation f).d ((i.app W).hom g)))) := by
   refine congrArg (conormalSection hsq V) ?_
-  change (Scheme.Modules.Hom.app α (i ⁻¹ᵁ V)).hom
+  show (Scheme.Modules.Hom.app α (i ⁻¹ᵁ V)).hom
       ((pullbackCotangentComparison i t f f' hw).val.app (op (i ⁻¹ᵁ V))
         (Stacks.Smooth.pullbackD (i ≫ f') (𝟙 X) (i ⁻¹ᵁ W) hU ((i.app W).hom g))) = _
   exact congrArg _ (pullbackCotangentComparison_pullbackD i t f f' hw (i ⁻¹ᵁ W) (i ⁻¹ᵁ V) _ _)
@@ -342,23 +341,6 @@ theorem conormalSection_injective (V : X'.Opens) :
     Function.Injective (conormalSection (i := i) hsq V) :=
   injective_firstOrderImmersionConormalSheafι_val_app i hsq V
 
-/-- **Restricting the perturbation of `α` to a smaller open.** Restricting
-`conormalSection (α(d_{X/S}(i^♯ g)))` from `W` to `V` gives the perturbation at the restricted
-differential: `Stacks.Thickenings.conormalSection_map` followed by the naturality of `α`.
-
-It is stated for the variable `α`: at a concrete map such as `Stacks.Thickenings.homOfAut` the
-same identity, proved by naturality in place, makes the kernel unfold that map's construction. -/
-theorem map_conormalSection_app_d {W V : X'.Opens} (hA : V ≤ W) (g : Γ(X', W)) :
-    (X'.presheaf.map (homOfLE hA).op).hom (conormalSection hsq W
-        ((Scheme.Modules.Hom.app α (i ⁻¹ᵁ W)).hom
-          ((Scheme.Hom.universalRelativeDerivation f).d ((i.app W).hom g))))
-      = conormalSection hsq V ((Scheme.Modules.Hom.app α (i ⁻¹ᵁ V)).hom
-          ((Scheme.Hom.relativeDifferentials f).val.map (homOfLE (i.preimage_mono hA)).op
-            ((Scheme.Hom.universalRelativeDerivation f).d ((i.app W).hom g)))) := by
-  rw [conormalSection_map hsq hA]
-  exact congrArg (conormalSection hsq V)
-    (PresheafOfModules.naturality_apply α.val (homOfLE (i.preimage_mono hA)).op _).symm
-
 end Action
 
 section Inverse
@@ -378,7 +360,7 @@ theorem homEquiv_relativeDifferentialsMap_comp_d
       = (Scheme.Modules.Hom.app β (i ⁻¹ᵁ W)).hom
           ((Scheme.Hom.universalRelativeDerivation f).d ((i.app W).hom g)) := by
   rw [Adjunction.homEquiv_naturality_right]
-  change (Scheme.Modules.Hom.app ((Scheme.Modules.pushforward i).map β) W).hom
+  show (Scheme.Modules.Hom.app ((Scheme.Modules.pushforward i).map β) W).hom
       ((Scheme.Modules.Hom.app ((Scheme.Modules.pullbackPushforwardAdjunction i).homEquiv
         (Scheme.Hom.relativeDifferentials f')
         (Scheme.Hom.relativeDifferentials f)
@@ -432,8 +414,13 @@ theorem autOfHom_homOfAut (φ : X' ⟶ X') (hq : 𝟙 X' ≫ f' = φ ≫ f') (cb
     rw [homOfAut_app_d hst sq φ hq cb W g,
       conormalSection_conormalClass_liftDiffSection hsq cb W hφ g]
     ring
+  have hnat := congr($((homOfAut hst sq φ hq cb).mapPresheaf.naturality
+      (homOfLE (i.preimage_mono hA)).op)
+    ((Scheme.Hom.universalRelativeDerivation f).d ((i.app W).hom g)))
   refine (map_appLE_apply φ hφ hA g).symm.trans ?_
-  rw [hW, map_add, map_conormalSection_app_d hsq (homOfAut hst sq φ hq cb) hA g]
+  rw [hW, map_add, conormalSection_map hsq hA]
+  exact congrArg (fun z => (X'.presheaf.map (homOfLE hA).op).hom g + conormalSection hsq V z)
+    hnat.symm
 
 /-- **The derivation attached to the automorphism attached to `α` is `α` again.** -/
 theorem homOfAut_autOfHom (α : Scheme.Hom.relativeDifferentials f ⟶ conormalModules i) :
@@ -474,11 +461,10 @@ def derivationAutEquiv :
       {φ : X' ≅ X' // i ≫ φ.hom = i ∧ φ.hom ≫ f' = f'} where
   toFun α := ⟨@asIso _ _ _ _ (autOfHom hsq sq.w α) (isIso_autOfHom hsq sq.w α),
     comm_autOfHom hsq sq.w α, comp_autOfHom hsq sq.w α⟩
-  invFun φ := homOfAut hst sq φ.val.hom ((Category.id_comp f').trans φ.property.2.symm)
-    φ.property.1
+  invFun φ := homOfAut hst sq φ.1.hom ((Category.id_comp f').trans φ.2.2.symm) φ.2.1
   left_inv α := homOfAut_autOfHom hsq hst sq α
   right_inv φ :=
-    Subtype.ext (CategoryTheory.Iso.ext (autOfHom_homOfAut hsq hst sq φ.val.hom _ φ.property.1))
+    Subtype.ext (CategoryTheory.Iso.ext (autOfHom_homOfAut hsq hst sq φ.1.hom _ φ.2.1))
 
 end Inverse
 
@@ -519,7 +505,7 @@ theorem flatThickeningAutEquiv_apply_appLE (i : X ⟶ X') (t : S ⟶ S')
     (sq : IsPullback i f f' t)
     (ξ : AlgebraicGeometry.Scheme.naiveCotangentExt f (pullbackConormalModule f t) 0)
     (W V : X'.Opens) (hA : V ≤ W) (g : Γ(X', W)) :
-    ((flatThickeningAutEquiv i t f f' hst sq ξ).val.hom.appLE W V hA).hom g
+    ((flatThickeningAutEquiv i t f f' hst sq ξ).1.hom.appLE W V hA).hom g
       = (X'.presheaf.map (homOfLE hA).op).hom g
         + conormalSection hsq V ((Scheme.Modules.Hom.app
             (flatThickeningActingGroupAddEquiv i t f f' sq ξ) (i ⁻¹ᵁ V)).hom

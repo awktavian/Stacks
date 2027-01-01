@@ -66,6 +66,7 @@ private def homologyMapFunctorIso {A : Type u} [CommRing A]
     (fun f => ShortComplex.mapHomologyIso_hom_naturality
       ((HomologicalComplex.shortComplexFunctor _ _ i).map f) G)
 
+set_option backward.isDefEq.respectTransparency false in
 private def leftDerivedCompIso {A : Type u} [CommRing A]
     (F G H : ModuleCat.{u} A ⥤ ModuleCat.{u} A)
     [F.Additive] [G.Additive] [H.Additive] [G.PreservesHomology]
@@ -109,6 +110,7 @@ private def torTensorFlatIso {A : Type u} [CommRing A]
         simp only [whiskerLeft_comp, Category.assoc])
   exact leftDerivedCompIso _ _ _ e i
 
+set_option backward.isDefEq.respectTransparency false in
 private theorem tor_tensor_flat_proZero
     (A : Type u) [CommRing A] [IsNoetherianRing A]
     (I : Ideal A) (M N : ModuleCat.{u} A)
@@ -133,32 +135,32 @@ private theorem isIso_difference_of_uniform_proZero
         Pi.π (fun n : ℕ ↦ F.obj (Opposite.op n)) (n + 1) ≫
           F.map (homOfLE (Nat.le_succ n)).op) := by
   let X := fun n : ℕ => F.obj (Opposite.op n)
-  let t : End (∏ᶜ X) := .of <| Pi.lift fun n => Pi.π X (n + 1) ≫
+  let t : End (∏ᶜ X) := Pi.lift fun n => Pi.π X (n + 1) ≫
     F.map (homOfLE (Nat.le_succ n)).op
-  have hp (k n : ℕ) : (t ^ k).asHom ≫ Pi.π X n =
+  have hp (k n : ℕ) : (t ^ k) ≫ Pi.π X n =
       Pi.π X (n + k) ≫ F.map (homOfLE (Nat.le_add_right n k)).op := by
     induction k generalizing n with
     | zero => simp [X]
     | succ k ih =>
-      rw [pow_succ, End.mul_asHom, Category.assoc, ih, ← Category.assoc,
-        show t.asHom ≫ Pi.π X (n + k) = Pi.π X (n + k + 1) ≫
-          F.map (homOfLE (Nat.le_succ (n + k))).op from Pi.lift_comp_π _ _,
+      rw [pow_succ, End.mul_def, Category.assoc, ih, ← Category.assoc,
+        show t ≫ Pi.π X (n + k) = Pi.π X (n + k + 1) ≫
+          F.map (homOfLE (Nat.le_succ (n + k))).op from Pi.lift_π _ _,
         Category.assoc, ← F.map_comp]
       rfl
   have hz : t ^ c = 0 := by
-    ext : 1
     apply Pi.hom_ext
     intro n
     rw [hp, hF]
     simp
-  have ht : IsIso ((1 : End (∏ᶜ X)) - t).asHom :=
+  have ht : IsIso ((1 : End (∏ᶜ X)) - t) :=
     (isUnit_iff_isIso _).mp (IsNilpotent.isUnit_one_sub ⟨c, hz⟩)
   have hd : (Pi.lift fun n : ℕ ↦ Pi.π X n - Pi.π X (n + 1) ≫
-      F.map (homOfLE (Nat.le_succ n)).op) = ((1 : End (∏ᶜ X)) - t).asHom := by
+      F.map (homOfLE (Nat.le_succ n)).op) = (1 : End (∏ᶜ X)) - t := by
     apply Pi.hom_ext
     intro n
-    rw [End.sub_asHom, End.one_asHom, Preadditive.sub_comp, Category.id_comp]
-    simp only [t, Pi.lift_comp_π]
+    show _ = (𝟙 _ - End.asHom t) ≫ Pi.π X n
+    rw [Preadditive.sub_comp, Category.id_comp]
+    simp only [t, Pi.lift_π]
   rwa [hd]
 
 private def adicCompletionCone {A : Type u} [CommRing A]

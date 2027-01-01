@@ -189,7 +189,7 @@ def coherentDerivedMinusComparisonIso [IsLocallyNoetherian X] :
         (DerivedCategory.Minus.ι ⋙ (coherentInQuasicoherent X).ι.mapDerivedCategory) ≅
       coherentDerivedMinusInclusion X :=
   Functor.isoWhiskerLeft DerivedCategory.Minus.ι
-    (Functor.mapDerivedCategoryCompIsoOfCompIso
+    (Functor.mapDerivedCategoryCompIso
       (F := (coherentToSerreSubcategoryEquivalence X).functor)
       (G := (coherentInQuasicoherent X).ι) (H := coherentToQuasicoherent X) (Iso.refl _))
 

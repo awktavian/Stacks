@@ -67,11 +67,11 @@ private theorem ringKrullDim_fiber_away_eq
   let eR := IsLocalization.orderIsoOfPrime (Submonoid.powers r) R'
   let eS := IsLocalization.orderIsoOfPrime (Submonoid.powers (algebraMap R S r)) S'
   have hrp : r ∉ p :=
-    (Ideal.disjoint_powers_iff_notMem_of_isPrime (I := p) r).mp (eR ⟨p', inferInstance⟩).property.2
+    (Ideal.disjoint_powers_iff_notMem_of_isPrime (I := p) r).mp (eR ⟨p', inferInstance⟩).2.2
   have hd (q : p.primesOver S) :
-      Disjoint (Submonoid.powers (algebraMap R S r) : Set S) q.val :=
-    (Ideal.disjoint_powers_iff_notMem _ q.property.1.isRadical).mpr fun hq =>
-      hrp ((Ideal.mem_of_liesOver q.val p r).mpr (by simpa using hq))
+      Disjoint (Submonoid.powers (algebraMap R S r) : Set S) q.1 :=
+    (Ideal.disjoint_powers_iff_notMem _ q.2.1.isRadical).mpr fun hq =>
+      hrp ((Ideal.mem_of_liesOver q.1 p r).mpr (by simpa using hq))
   let eOver : p.primesOver S ≃o p'.primesOver S' := by
     refine
       { toFun := fun q => ?_
@@ -79,26 +79,26 @@ private theorem ringKrullDim_fiber_away_eq
         left_inv := fun q => ?_
         right_inv := fun q' => ?_
         map_rel_iff' := ?_ }
-    · let q' := eS.symm ⟨q.val, q.property.1, hd q⟩
-      have : q'.val.IsPrime := q'.property
-      have hqR : q'.val.under R = p := by
-        rw [← Ideal.under_under (B := S), show q'.val.under S = q.val from
-          congrArg Subtype.val (eS.apply_symm_apply ⟨q.val, q.property.1, hd q⟩)]
-        exact (Ideal.over_def q.val p).symm
-      have heq : eR ⟨q'.val.under R', inferInstance⟩ = eR ⟨p', inferInstance⟩ :=
-        Subtype.ext ((Ideal.under_under (B := R') q'.val).trans hqR)
-      exact ⟨q'.val, q'.property, ⟨(congrArg Subtype.val (eR.injective heq)).symm⟩⟩
-    · let q := eS ⟨q'.val, q'.property.1⟩
+    · let q' := eS.symm ⟨q.1, q.2.1, hd q⟩
+      have : q'.1.IsPrime := q'.2
+      have hqR : q'.1.under R = p := by
+        rw [← Ideal.under_under (B := S), show q'.1.under S = q.1 from
+          congrArg Subtype.val (eS.apply_symm_apply ⟨q.1, q.2.1, hd q⟩)]
+        exact (Ideal.over_def q.1 p).symm
+      have heq : eR ⟨q'.1.under R', inferInstance⟩ = eR ⟨p', inferInstance⟩ :=
+        Subtype.ext ((Ideal.under_under (B := R') q'.1).trans hqR)
+      exact ⟨q'.1, q'.2, ⟨(congrArg Subtype.val (eR.injective heq)).symm⟩⟩
+    · let q := eS ⟨q'.1, q'.2.1⟩
       have : p'.LiesOver p := ⟨rfl⟩
-      have : q'.val.LiesOver p := Ideal.LiesOver.trans q'.val p' p
-      have : q'.val.LiesOver q.val := ⟨rfl⟩
-      exact ⟨q.val, q.property.1, Ideal.LiesOver.tower_bot q'.val q.val p⟩
+      have : q'.1.LiesOver p := Ideal.LiesOver.trans q'.1 p' p
+      have : q'.1.LiesOver q.1 := ⟨rfl⟩
+      exact ⟨q.1, q.2.1, Ideal.LiesOver.tower_bot q'.1 q.1 p⟩
     · ext1
       dsimp
-      exact congrArg Subtype.val (eS.apply_symm_apply ⟨q.val, q.property.1, hd q⟩)
+      exact congrArg Subtype.val (eS.apply_symm_apply ⟨q.1, q.2.1, hd q⟩)
     · ext1
       dsimp
-      exact congrArg Subtype.val (eS.symm_apply_apply ⟨q'.val, q'.property.1⟩)
+      exact congrArg Subtype.val (eS.symm_apply_apply ⟨q'.1, q'.2.1⟩)
     · exact eS.symm.map_rel_iff
   simpa [ringKrullDim, p] using Order.krullDim_eq_of_orderIso
     ((PrimeSpectrum.primesOverOrderIsoFiber R' S' p').symm.trans
@@ -132,7 +132,7 @@ theorem fiberDimensionLE_propertyIsLocal (n : ℕ) :
   let P : ∀ {R S : Type u} [CommRing R] [CommRing S], (R →+* S) → Prop := fun {R S} _ _ f =>
     let : Algebra R S := f.toAlgebra
     ∀ (p : Ideal R) [p.IsPrime], ringKrullDim (p.Fiber S) ≤ (n : WithBot ℕ∞)
-  change RingHom.StacksPropertyIsLocal P
+  show RingHom.StacksPropertyIsLocal P
   refine ⟨?_, ?_, ?_⟩
   · intro R S _ _ f r R' S' _ _ _ _ _ _ hf
     let : Algebra R S := f.toAlgebra
@@ -142,10 +142,10 @@ theorem fiberDimensionLE_propertyIsLocal (n : ℕ) :
     let : Algebra R S' := (f'.comp (algebraMap R R')).toAlgebra
     have : IsScalarTower R R' S' := .of_algebraMap_eq' (by simp [RingHom.algebraMap_toAlgebra])
     have : IsScalarTower R S S' := .of_algebraMap_eq' (by
-      change f'.comp (algebraMap R R') = (algebraMap S S').comp f
+      show f'.comp (algebraMap R R') = (algebraMap S S').comp f
       ext x
       simp [f', IsLocalization.Away.map])
-    change ringKrullDim (p'.Fiber S') ≤ (n : WithBot ℕ∞)
+    show ringKrullDim (p'.Fiber S') ≤ (n : WithBot ℕ∞)
     rw [ringKrullDim_fiber_away_eq (S := S) (S' := S') r p']
     exact hf _
   · intro R A Rf Aa _ _ _ _ f a _ _ _ _ g hg
@@ -179,12 +179,12 @@ theorem fiberDimensionLE_propertyIsLocal (n : ℕ) :
       exact bot_le
     · let eR := IsLocalization.orderIsoOfPrime (Submonoid.powers f) Rf
       let q' := eR.symm ⟨p, hp, (Ideal.disjoint_powers_iff_notMem_of_isPrime f).mpr hfp⟩
-      have : q'.val.IsPrime := q'.property
-      have hunder : q'.val.under R = p := congrArg Subtype.val (eR.apply_symm_apply _)
+      have : q'.1.IsPrime := q'.2
+      have hunder : q'.1.under R = p := congrArg Subtype.val (eR.apply_symm_apply _)
       exact (ringKrullDim_fiber_eq_of_primeSpectrum_eq ⟨p, hp⟩
         ⟨_, Ideal.IsPrime.comap (algebraMap R Rf)⟩
         (PrimeSpectrum.ext hunder.symm)).trans_le
-        ((ringKrullDim_fiber_away_eq (S := Aa) (S' := Aa) f q'.val).symm.trans_le (htarget q'.val))
+        ((ringKrullDim_fiber_away_eq (S := Aa) (S' := Aa) f q'.1).symm.trans_le (htarget q'.1))
   · intro R S _ _ f s hs hloc
     classical
     let : Algebra R S := f.toAlgebra

@@ -82,7 +82,7 @@ variable {B : Type u} [CommRing B] [IsDomain B] (V : ValuationSubring (FractionR
   (hV : ∀ b : B, algebraMap B (FractionRing B) b ∈ V)
 
 /-- The center ranges `A_Y ⊆ V`, as a monotone family of subrings. -/
-theorem centerRanges_monotone : Monotone fun a : centerRanges V hV => a.val :=
+theorem centerRanges_monotone : Monotone fun a : centerRanges V hV => a.1 :=
   fun _ _ h => h
 
 /-- **A center range system**: algebras `R_a` over the images `a = A_Y ⊆ V` of the local rings at
@@ -94,13 +94,13 @@ structure CenterRangeSystem where
   /-- The algebra over each `A_Y`. -/
   R : centerRanges V hV → Type u
   [commRing : ∀ a, CommRing (R a)]
-  [algebra : ∀ a, Algebra a.val (R a)]
+  [algebra : ∀ a, Algebra a.1 (R a)]
   /-- The transition maps. -/
   f : ∀ a b, a ≤ b → R a →+* R b
   directedSystem : DirectedSystem R fun a b h => f a b h
-  f_algebraMap : ∀ a b (hab : a ≤ b) (x : a.val), f a b hab (algebraMap a.val (R a) x) =
-    algebraMap b.val (R b)
-      (subringInclusion (fun a : centerRanges V hV => a.val) (centerRanges_monotone V hV) a b hab x)
+  f_algebraMap : ∀ a b (hab : a ≤ b) (x : a.1), f a b hab (algebraMap a.1 (R a) x) =
+    algebraMap b.1 (R b)
+      (subringInclusion (fun a : centerRanges V hV => a.1) (centerRanges_monotone V hV) a b hab x)
 
 attribute [instance] CenterRangeSystem.commRing CenterRangeSystem.algebra
 
@@ -113,14 +113,14 @@ abbrev colimit : Type u :=
   Ring.DirectLimit S.R fun a b h => S.f a b h
 
 /-- The inclusion `A_Y ⊆ V ⊆ K` of a center range. -/
-def toFractionRing (a : centerRanges V hV) : a.val →+* FractionRing B :=
-  (algebraMap V (FractionRing B)).comp a.val.subtype
+def toFractionRing (a : centerRanges V hV) : a.1 →+* FractionRing B :=
+  (algebraMap V (FractionRing B)).comp a.1.subtype
 
 /-- **The level** `X_a = η ×_{Spec A_Y} Spec R_a = Spec (K ⊗_{A_Y} R_a)` of a center range
 system. -/
 abbrev level (a : centerRanges V hV) : Scheme.{u} :=
   pullback (Spec.map (CommRingCat.ofHom (toFractionRing a)))
-    (Spec.map (CommRingCat.ofHom (algebraMap a.val (S.R a))))
+    (Spec.map (CommRingCat.ofHom (algebraMap a.1 (S.R a))))
 
 /-- The projection `X_a ⟶ η` of a level. -/
 def levelToGeneric (a : centerRanges V hV) : S.level a ⟶ Spec (.of (FractionRing B)) :=
@@ -131,7 +131,7 @@ def levelToGeneric (a : centerRanges V hV) : S.level a ⟶ Spec (.of (FractionRi
 def levelMap (a b : centerRanges V hV) (hab : a ≤ b) : S.level b ⟶ S.level a :=
   pullback.map _ _ _ _ (𝟙 _) (Spec.map (CommRingCat.ofHom (S.f a b hab)))
     (Spec.map (CommRingCat.ofHom
-      (subringInclusion (fun a : centerRanges V hV => a.val) (centerRanges_monotone V hV) a b hab)))
+      (subringInclusion (fun a : centerRanges V hV => a.1) (centerRanges_monotone V hV) a b hab)))
     (by
       rw [Category.id_comp, ← Spec.map_comp, ← CommRingCat.ofHom_comp]
       rfl)
@@ -172,8 +172,8 @@ def CenterLevelEventualVanishing : Prop :=
     (F : Sheaf (Spec (.of (FractionRing B))).smallEtaleTopology AddCommGrpCat.{u + 1}) (q : ℕ)
     (V : ValuationSubring (FractionRing B)) (hV : ∀ b : B, algebraMap B (FractionRing B) b ∈ V)
     (S : CenterRangeSystem V hV) [Algebra V S.colimit],
-    (∀ (a : centerRanges V hV) (x : a.val), algebraMap V S.colimit x =
-      Ring.DirectLimit.of S.R (fun a b h => S.f a b h) a (algebraMap a.val (S.R a) x)) →
+    (∀ (a : centerRanges V hV) (x : a.1), algebraMap V S.colimit x =
+      Ring.DirectLimit.of S.R (fun a b h => S.f a b h) a (algebraMap a.1 (S.R a) x)) →
     Subsingleton (Sheaf.H.{u + 1}
       ((etaleAbelianInverseImage.{u, 0} (tensorFractionRingToGeneric V S.colimit)).obj F) q) →
     ∀ (a : centerRanges V hV) (c : Sheaf.H.{u + 1} (S.levelSheaf F a) q),
@@ -188,8 +188,8 @@ def ProperModel.centerRangeMem {B : Type u} [CommRing B] [IsDomain B] (M : Prope
   ⟨M.centerRange V hV, M, rfl⟩
 
 /-- **Germs at the centers come from the levels** (Steps 0, 1 and 3
-of Gabber's proof, at an algebraically closed geometric point). Let `V` dominate the domain `B` and
-let `v̄ : Spec Ω ⟶ Spec V` be a geometric point at the closed point, `Ω` algebraically closed. There
+of Gabber's proof, at an algebraically closed geometric point). Let `V` dominate the domain `B` and let
+`v̄ : Spec Ω ⟶ Spec V` be a geometric point at the closed point, `Ω` algebraically closed. There
 are a center range system `S` and a `V`-algebra structure on its colimit, compatible with the
 maps `A_Y → R_a`, such that the colimit is strictly henselian, local and ind-étale over `V`, and:
 for every model `Y` and every germ `γ` of `R^q j_* F` at `v̄ ≫ c_Y` there is a class `c` on the
@@ -211,8 +211,8 @@ def CenterLevelStalkCompat : Prop :=
     ∀ (Ω : Type u) [Field Ω] [IsAlgClosed Ω] (v : Spec (.of Ω) ⟶ Spec (.of V)),
       v (default : Spec (.of Ω)) = IsLocalRing.closedPoint V →
       ∃ (S : CenterRangeSystem V hV) (_ : Algebra V S.colimit),
-        (∀ (a : centerRanges V hV) (x : a.val), algebraMap V S.colimit x =
-          Ring.DirectLimit.of S.R (fun a b h => S.f a b h) a (algebraMap a.val (S.R a) x)) ∧
+        (∀ (a : centerRanges V hV) (x : a.1), algebraMap V S.colimit x =
+          Ring.DirectLimit.of S.R (fun a b h => S.f a b h) a (algebraMap a.1 (S.R a) x)) ∧
         StrictlyHenselianLocalRing S.colimit ∧ IsLocalHom (algebraMap V S.colimit) ∧
         StacksDraft.IndEtale V S.colimit ∧
         ∀ (M : ProperModel B) (γ : (smallEtaleStalkAb (v ≫ M.center V hV)).obj
@@ -292,12 +292,12 @@ theorem centerLimitGermDeath_of_inputs (hlim : CenterLevelEventualVanishing.{u})
       ((etaleAbelianInverseImage.{u, 0} (tensorFractionRingToGeneric V S.colimit)).obj F) q) :=
     hvan S.colimit hind
   obtain ⟨b, -, hb⟩ := hlim B F q V hV S hpin hvanS (M.centerRangeMem V hV) c
-  obtain ⟨N, hN⟩ := b.property
+  obtain ⟨N, hN⟩ := b.2
   let P := ProperModel.prod M N
   let M' := P.closureModel
   let φ : ProperModel.Refinement M' M := P.closureRefinement.comp (ProperModel.prodFst M N)
   have hbM' : b ≤ M'.centerRangeMem V hV := by
-    change b.val ≤ M'.centerRange V hV
+    change b.1 ≤ M'.centerRange V hV
     rw [← hN, P.centerRange_closureModel V hV]
     exact (ProperModel.prodSnd M N).centerRange_mono hV
   have hkill := hc M' φ (P.centerStalkMap_closureModel_injective V hV)

@@ -29,10 +29,6 @@ isomorphism for every base change `f' : X' = X ×_Y Y' ⟶ Y'`. Then there is an
 * [Stacks Project, Tag 0D23](https://stacks.math.columbia.edu/tag/0D23)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Topology
@@ -46,6 +42,8 @@ namespace DescentStratum
 open BottomRankLocus
 
 attribute [local instance] pointTopology
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -89,14 +87,14 @@ theorem exists_fg_ideal_of_isEtaleLocallyConstructible {Q W : BigFppfOver B S hS
     rwa [schemePointsHomeomorph_symm_naturality]
   · rintro hh _ ⟨p, rfl⟩ hp
     refine hh ⟨schemePointsHomeomorph B S hS T p, rfl⟩ ?_
-    change φ.symm _ ∈ C
+    show φ.symm _ ∈ C
     rwa [← schemePointsHomeomorph_symm_naturality, Homeomorph.symm_apply_apply]
 
 /-! ### Descent forces the bottom rank stratum -/
 
 variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hP : IsProper B S hS f.hom)
   (hfp : IsFinitePresentation B S hS f.hom) (hfl : IsFlat B S hS f.hom)
-  (E : Modules.{u, u} B S hS X.obj X.property) (hE : SheafOfModules.IsFiniteLocallyFree E)
+  (E : Modules.{u, u} B S hS X.1 X.2) (hE : SheafOfModules.IsFiniteLocallyFree E)
   (hiso : ∀ {Y' : AlgebraicSpaces B S hS} (g : Y' ⟶ Y),
     IsIso (structureSharp B S hS (pullback.snd f g)))
 
@@ -105,7 +103,7 @@ include hP hfp hfl hE hiso in
 `r` for `Rf_*E` in degree `0`**: for every `g' : Y'' ⟶ Y'`,
 `H^0(L(g' ≫ g)^*Rf_*E) = f''_*E''` is finite locally free of rank `r`. -/
 theorem isUniversallyFreeBottom_of_hasDescentAt {r : ℕ} {Y' : AlgebraicSpaces B S hS}
-    (g : Y' ⟶ Y) (hg : Set.range (pointsMap B S hS Y'.obj g.hom) ⊆ rankFibreLocus f E r)
+    (g : Y' ⟶ Y) (hg : Set.range (pointsMap B S hS Y'.1 g.hom) ⊆ rankFibreLocus f E r)
     (hd : HasDescentAt f E g) :
     IsUniversallyFreeBottom (pushforwardComplex f E) 0 r g := by
   intro Y'' g'
@@ -121,25 +119,25 @@ theorem isUniversallyFreeBottom_of_hasDescentAt {r : ℕ} {Y' : AlgebraicSpaces 
 include hP hfp hfl hE hiso in
 /-- **On an affine chart over the rank `r` locus on which the bottom rank stratum is cut out by
 `I, J`, the descent locus is cut out by `I` and `J J₂` for a finitely generated `J₂`.** -/
-theorem exists_isCutOutBy_descentSubfunctor_of_isCutOutBy (W : SmallEtale B S hS Y.obj)
+theorem exists_isCutOutBy_descentSubfunctor_of_isCutOutBy (W : SmallEtale B S hS Y.1)
     (haff : IsAffine (chartScheme W)) {r : ℕ}
-    (hrange : Set.range (pointsMap B S hS (yoneda.obj W.obj.left) W.obj.hom) ⊆ rankFibreLocus f E r)
+    (hrange : Set.range (pointsMap B S hS (yoneda.obj W.1.left) W.1.hom) ⊆ rankFibreLocus f E r)
     {I J : Ideal Γ(chartScheme W, ⊤)} (hJ : J.FG)
-    (hcut : IsCutOutBy (bottomRankSubfunctor (pushforwardComplex f E) 0 r) W.obj.hom I J) :
+    (hcut : IsCutOutBy (bottomRankSubfunctor (pushforwardComplex f E) 0 r) W.1.hom I J) :
     ∃ J₂ : Ideal Γ(chartScheme W, ⊤), J₂.FG ∧
-      IsCutOutBy (descentSubfunctor f E) W.obj.hom I (J * J₂) := by
+      IsCutOutBy (descentSubfunctor f E) W.1.hom I (J * J₂) := by
   have := haff
   let c := chartToSpace B S hS Y W
   let L := Scheme.cutOutι I J
   have hLimm : AlgebraicGeometry.IsImmersion (Subobject.mk L).arrow := isImmersion_arrow_mk L
   let Q := subschemeObject B S hS (Subobject.mk L) hLimm
-  let qs : Q ⟶ W.obj.left := subschemeι B S hS (Subobject.mk L) hLimm
+  let qs : Q ⟶ W.1.left := subschemeι B S hS (Subobject.mk L) hLimm
   have hqs : (BigFppfOver.toScheme B S hS).map qs = (Subobject.mk L).arrow :=
     toScheme_map_subschemeι B S hS _ _
   have harrow : (Subobject.underlyingIso L).hom ≫ L = (Subobject.mk L).arrow :=
     Subobject.underlyingIso_hom_comp_eq_mk L
   have hfac : ∀ (T : BigFppfOver B S hS), IsAffine ((BigFppfOver.toScheme B S hS).obj T) →
-      ∀ t : T ⟶ W.obj.left,
+      ∀ t : T ⟶ W.1.left,
         (I.map ((BigFppfOver.toScheme B S hS).map t).appTop.hom = ⊥ ∧
           J.map ((BigFppfOver.toScheme B S hS).map t).appTop.hom = ⊤) ↔ ∃ h, h ≫ qs = t := by
     intro T hT t
@@ -158,29 +156,29 @@ theorem exists_isCutOutBy_descentSubfunctor_of_isCutOutBy (W : SmallEtale B S hS
       representedSpaceMap B S hS (h ≫ qs) =
         representedSpaceMap B S hS h ≫ representedSpaceMap B S hS qs :=
     fun h => InducedCategory.hom_ext (Functor.map_comp yoneda h qs)
-  have hsec : ∀ {T : BigFppfOver B S hS} (t : T ⟶ W.obj.left),
-      sectionMap T (Y.obj.map t.op (yonedaEquiv W.obj.hom)) = representedSpaceMap B S hS t ≫ c := by
+  have hsec : ∀ {T : BigFppfOver B S hS} (t : T ⟶ W.1.left),
+      sectionMap T (Y.1.map t.op (yonedaEquiv W.1.hom)) = representedSpaceMap B S hS t ≫ c := by
     intro T t
     rw [sectionMap_map, sectionMap_yonedaEquiv]
   let qY := representedSpaceMap B S hS qs ≫ c
   have hq : IsUniversallyFreeBottom (pushforwardComplex f E) 0 r qY := by
     obtain ⟨ι, V, π, hVaff, hπ, hcov⟩ := exists_affine_open_family Q
-    have hmem : Y.obj.map qs.op (yonedaEquiv W.obj.hom) ∈
+    have hmem : Y.1.map qs.op (yonedaEquiv W.1.hom) ∈
         (bottomRankSubfunctor (pushforwardComplex f E) 0 r).obj (op Q) := by
       refine isEtaleLocalOnSource_bottomRankSubfunctor.mem_of_family _ π
         (fun i => by have := hπ i; infer_instance) hcov fun i => ?_
-      have e : Y.obj.map (π i).op (Y.obj.map qs.op (yonedaEquiv W.obj.hom)) =
-          Y.obj.map (π i ≫ qs).op (yonedaEquiv W.obj.hom) := by
-        rw [op_comp, Functor.map_comp_apply]
+      have e : Y.1.map (π i).op (Y.1.map qs.op (yonedaEquiv W.1.hom)) =
+          Y.1.map (π i ≫ qs).op (yonedaEquiv W.1.hom) := by
+        rw [op_comp, FunctorToTypes.map_comp_apply]
       rw [e]
       exact (hcut (V i) (hVaff i) (π i ≫ qs)).2 ((hfac (V i) (hVaff i) _).2 ⟨π i, rfl⟩)
     have h' : IsUniversallyFreeBottom (pushforwardComplex f E) 0 r
-        (sectionMap Q (Y.obj.map qs.op (yonedaEquiv W.obj.hom))) := hmem
+        (sectionMap Q (Y.1.map qs.op (yonedaEquiv W.1.hom))) := hmem
     rwa [hsec] at h'
   have hqr : Set.range (pointsMap B S hS (yoneda.obj Q) qY.hom) ⊆ rankFibreLocus f E r := by
     rintro _ ⟨p, rfl⟩
     exact hrange ⟨pointsMap B S hS _ (yoneda.map qs) p,
-      (pointsMap_comp_apply B S hS (yoneda.map qs) W.obj.hom p).symm⟩
+      (pointsMap_comp_apply B S hS (yoneda.map qs) W.1.hom p).symm⟩
   have hH := isFiniteLocallyFreeOfIntRank_stratumPushforward f E qY hP hfp hfl hE hq
   have hmain := fun {T' : AlgebraicSpaces B S hS} (h : T' ⟶ _) =>
     hasDescentAt_comp_iff_range_subset f E qY hE hiso hqr hH
@@ -197,24 +195,24 @@ theorem exists_isCutOutBy_descentSubfunctor_of_isCutOutBy (W : SmallEtale B S hS
     rwa [hqs]
   have : QuasiSeparated ((BigFppfOver.toScheme B S hS).map qs) :=
     (inferInstance : QuasiSeparated (Subobject.mk L).arrow)
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj W.obj.left) := haff
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj W.1.left) := haff
   have : CompactSpace ((BigFppfOver.toScheme B S hS).obj Q) :=
     QuasiCompact.compactSpace_of_compactSpace ((BigFppfOver.toScheme B S hS).map qs)
   have : QuasiSeparatedSpace ((BigFppfOver.toScheme B S hS).obj Q) :=
     quasiSeparatedSpace_of_quasiSeparated ((BigFppfOver.toScheme B S hS).map qs)
   obtain ⟨J₂, hJ₂, hJ₂iff⟩ := exists_fg_ideal_of_isEtaleLocallyConstructible qs hC hCc
   refine ⟨J₂, hJ₂, fun T hT t => ?_⟩
-  change HasDescentAt f E (sectionMap T (Y.obj.map t.op (yonedaEquiv W.obj.hom))) ↔ _
+  show HasDescentAt f E (sectionMap T (Y.1.map t.op (yonedaEquiv W.1.hom))) ↔ _
   rw [hsec, Ideal.map_mul]
   constructor
   · intro hd
     have hb : IsUniversallyFreeBottom (pushforwardComplex f E) 0 r
-        (sectionMap T (Y.obj.map t.op (yonedaEquiv W.obj.hom))) := by
+        (sectionMap T (Y.1.map t.op (yonedaEquiv W.1.hom))) := by
       rw [hsec]
       refine isUniversallyFreeBottom_of_hasDescentAt f hP hfp hfl E hE hiso _ ?_ hd
       rintro _ ⟨p, rfl⟩
       exact hrange ⟨pointsMap B S hS _ (yoneda.map t) p,
-        (pointsMap_comp_apply B S hS (yoneda.map t) W.obj.hom p).symm⟩
+        (pointsMap_comp_apply B S hS (yoneda.map t) W.1.hom p).symm⟩
     obtain ⟨hI, hJt⟩ := (hcut T hT t).1 hb
     obtain ⟨h, rfl⟩ := (hfac T hT t).1 ⟨hI, hJt⟩
     rw [hrep] at hd
@@ -232,24 +230,24 @@ theorem exists_isCutOutBy_descentSubfunctor_of_isCutOutBy (W : SmallEtale B S hS
 include hP hfp hfl hE hiso in
 /-- **The descent locus is cut out by finitely generated ideals on affine charts through every
 point.** -/
-theorem exists_chart_isCutOutBy_descentSubfunctor (y : points B S hS Y.obj) :
-    ∃ V : SmallEtale B S hS Y.obj,
-      y ∈ Set.range (pointsMap B S hS (yoneda.obj V.obj.left) V.obj.hom) ∧
+theorem exists_chart_isCutOutBy_descentSubfunctor (y : points B S hS Y.1) :
+    ∃ V : SmallEtale B S hS Y.1,
+      y ∈ Set.range (pointsMap B S hS (yoneda.obj V.1.left) V.1.hom) ∧
       IsAffine (chartScheme V) ∧ ∃ I J : Ideal Γ(chartScheme V, ⊤),
-        IsCutOutBy (descentSubfunctor f E) V.obj.hom I J ∧ I.FG ∧ J.FG := by
+        IsCutOutBy (descentSubfunctor f E) V.1.hom I J ∧ I.FG ∧ J.FG := by
   obtain ⟨r, hyr⟩ := exists_mem_rankFibreLocus f hiso hE y
   have hK := isPerfect_pushforwardComplex f hP hfp hfl E hE
   obtain ⟨V₁, ⟨v₁, hv₁⟩, -, m, n, A, ⟨M⟩⟩ := exists_chart_bottomModel_of_vanishing hK
     (fun Y' g j hj => isZero_pullbackHomology_pushforwardComplex f hP hfp hfl E hE g j hj) y
   have hcut₁ := isCutOutBy_bottomRankSubfunctor (r := r) V₁ M
-  let ψ : chartScheme V₁ → points B S hS Y.obj := fun z =>
+  let ψ : chartScheme V₁ → points B S hS Y.1 := fun z =>
     pointsMap B S hS (yoneda.obj V₁.obj.left) V₁.obj.hom
       ((schemePointsHomeomorph B S hS V₁.obj.left).symm z)
   have hψ : Continuous ψ := (continuous_pointsMap B S hS V₁.obj.hom).comp
     (schemePointsHomeomorph B S hS V₁.obj.left).symm.continuous
   have hψp : ∀ p, ψ (pointsToScheme B S hS V₁.obj.left p) =
       pointsMap B S hS (yoneda.obj V₁.obj.left) V₁.obj.hom p := fun p => by
-    change pointsMap B S hS _ _ ((schemePointsHomeomorph B S hS V₁.obj.left).symm
+    show pointsMap B S hS _ _ ((schemePointsHomeomorph B S hS V₁.obj.left).symm
       (schemePointsHomeomorph B S hS V₁.obj.left p)) = _
     rw [Homeomorph.symm_apply_apply]
   have hOopen : IsOpen (ψ ⁻¹' rankFibreLocus f E r) :=
@@ -258,9 +256,9 @@ theorem exists_chart_isCutOutBy_descentSubfunctor (y : points B S hS Y.obj) :
     rwa [Set.mem_preimage, hψp, hv₁]
   obtain ⟨_, ⟨O, hO, rfl⟩, hzO, hOsub⟩ :=
     (chartScheme V₁).isBasis_affineOpens.exists_subset_of_mem_open hz hOopen
-  let W := openChart B S hS Y.obj V₁ O
-  have hWrange : Set.range (pointsMap B S hS (yoneda.obj W.obj.left) W.obj.hom) =
-      pointsMap B S hS (yoneda.obj V₁.obj.left) V₁.obj.hom ''
+  let W := openChart B S hS Y.1 V₁ O
+  have hWrange : Set.range (pointsMap B S hS (yoneda.obj W.1.left) W.1.hom) =
+      pointsMap B S hS (yoneda.obj V₁.obj.left) V₁.1.hom ''
         (pointsToScheme B S hS V₁.obj.left ⁻¹' (O : Set (chartScheme V₁))) :=
     range_pointsMap_openChart V₁ O
   have hcut := hcut₁.comp (openSubHom _ O)
@@ -296,7 +294,7 @@ through `j` exactly when there is a finite locally free `𝒪_{Y'}`-module `N` w
 theorem exists_isImmersion_isFinitePresentation_factorsThrough_iff_hasDescentAt
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hfl : IsFlat B S hS f.hom)
     (hP : IsProper B S hS f.hom) (hfp : IsFinitePresentation B S hS f.hom)
-    (E : Modules.{u, u} B S hS X.obj X.property) (hE : SheafOfModules.IsFiniteLocallyFree E)
+    (E : Modules.{u, u} B S hS X.1 X.2) (hE : SheafOfModules.IsFiniteLocallyFree E)
     (hiso : ∀ {Y' : AlgebraicSpaces B S hS} (g : Y' ⟶ Y),
       IsIso (structureSharp B S hS (pullback.snd f g))) :
     ∃ (Z : AlgebraicSpaces B S hS) (j : Z ⟶ Y),
@@ -305,11 +303,11 @@ theorem exists_isImmersion_isFinitePresentation_factorsThrough_iff_hasDescentAt
         (∃ h : Y' ⟶ Z, h ≫ j = g) ↔ HasDescentAt f E g := by
   have hchart := exists_chart_isCutOutBy_descentSubfunctor f hP hfp hfl E hE hiso
   have hloc := isEtaleLocalOnSource_descentSubfunctor f E hiso
-  obtain ⟨hZ, himm⟩ := isAlgebraicSpace_and_isImmersion_of_isCutOutBy Y.property hloc fun y => by
+  obtain ⟨hZ, himm⟩ := isAlgebraicSpace_and_isImmersion_of_isCutOutBy Y.2 hloc fun y => by
     obtain ⟨V, hV, haff, I, J, h, -⟩ := hchart y
     exact ⟨V, hV, haff, I, J, h⟩
   exact ⟨⟨_, hZ⟩, ObjectProperty.homMk (descentSubfunctor f E).ι, himm,
-    isFinitePresentation_ι_of_isCutOutBy Y.property hloc hchart,
+    isFinitePresentation_ι_of_isCutOutBy Y.2 hloc hchart,
     fun g => exists_comp_homMk_ι_descentSubfunctor_iff f E hiso hZ g⟩
 
 end AlgebraicGeometry.Space

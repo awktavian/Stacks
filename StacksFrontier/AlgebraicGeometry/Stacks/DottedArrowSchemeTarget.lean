@@ -59,12 +59,12 @@ variable {𝒳 : AlgebraicStacks.{u, w} B S hS} {V : BigFppfOver B S hS}
 of a 1-morphism `Spec R ⟶ 𝒳` restricting to the generic point `x` of the square, and restricting
 to the identity along the left edge `j` of the square, is the identity. -/
 theorem isSetoidCategory_dottedArrow_of_schemeTarget (q : ValuativeSquare B S hS f)
-    (hinj : ∀ (a : schemeFibredCategory B S hS (siteObject B S hS q.ring_mem q.base) ⟶ 𝒳.val),
+    (hinj : ∀ (a : schemeFibredCategory B S hS (siteObject B S hS q.ring_mem q.base) ⟶ 𝒳.1),
       (q.j ≫ a ⟶ q.x) → ∀ θ : a ⟶ a, q.j ◁ θ = 𝟙 (q.j ≫ a) → θ = 𝟙 a) :
     IsSetoidCategory (CategoryTheory.DottedArrow q.x q.j f.hom q.y q.γ) := by
   refine ⟨fun _ => inferInstance, fun a θ => ?_⟩
   apply CategoryTheory.DottedArrow.Hom.ext
-  change θ.θ = 𝟙 a.a
+  show θ.θ = 𝟙 a.a
   have hαiso : IsIso a.α := (CatFiberedInGroupoids.homGroupoid _ _).all_isIso a.α
   refine hinj a.a a.α θ.θ ?_
   apply (cancel_mono a.α).1
@@ -74,7 +74,7 @@ theorem isSetoidCategory_dottedArrow_of_schemeTarget (q : ValuativeSquare B S hS
 between the restrictions along the left edge `j` of two 1-morphisms `Spec R ⟶ 𝒳`, the first of
 which restricts to the generic point `x` of the square, is the restriction of a 2-morphism. -/
 theorem nonempty_iso_dottedArrow_of_schemeTarget (q : ValuativeSquare B S hS f)
-    (hext : ∀ (a a' : schemeFibredCategory B S hS (siteObject B S hS q.ring_mem q.base) ⟶ 𝒳.val),
+    (hext : ∀ (a a' : schemeFibredCategory B S hS (siteObject B S hS q.ring_mem q.base) ⟶ 𝒳.1),
       (q.j ≫ a ⟶ q.x) → ∀ e : q.j ≫ a ⟶ q.j ≫ a', ∃ θ : a ⟶ a', q.j ◁ θ = e)
     (d d' : CategoryTheory.DottedArrow q.x q.j f.hom q.y q.γ) : Nonempty (d ≅ d') := by
   have hαiso : IsIso d'.α := (CatFiberedInGroupoids.homGroupoid _ _).all_isIso d'.α
@@ -95,7 +95,7 @@ variable {𝒳' : AlgebraicStacks.{u, w} B S hS} {UK U : BigFppfOver B S hS} (g 
 /-- The image under a 1-morphism `a : U ⟶ 𝒳` of the canonical arrow `(Over.map g).obj 1 ⟶ 1` of
 the slice lies over `g`. -/
 private theorem isHomLift_map_mkIdTerminal_map
-    (a : schemeFibredCategory B S hS U ⟶ 𝒳'.val) :
+    (a : schemeFibredCategory B S hS U ⟶ 𝒳'.1) :
     𝒳'.val.val.p.IsHomLift g
       (a.hom.map (Over.mkIdTerminal.from ((Over.map g).obj (Over.mk (𝟙 UK))))) := by
   have hc := Functor.TwoYoneda.isHomLift_map_slice 𝒳'.val.val.p (G := a.hom)
@@ -108,11 +108,11 @@ endomorphism `t` over `𝟙` of an object `ξ` of `𝒳` over `U` with `c ≫ t 
 arrow over `𝟙`, is the identity, then a 2-endomorphism of a 1-morphism `U ⟶ 𝒳` restricting to `x`,
 and restricting to the identity along `j`, is the identity. -/
 theorem eq_id_of_whiskerLeft_eq_id_of_fibre (hj : j.hom.toFunctor = Over.map g)
-    (x : schemeFibredCategory B S hS UK ⟶ 𝒳'.val)
+    (x : schemeFibredCategory B S hS UK ⟶ 𝒳'.1)
     (hF : ∀ {ξ η : 𝒳'.val.val.obj} (c : η ⟶ ξ) (r : η ⟶ x.hom.toFunctor.obj (Over.mk (𝟙 UK))),
       𝒳'.val.val.p.IsHomLift g c → 𝒳'.val.val.p.IsHomLift (𝟙 UK) r →
       ∀ t : ξ ⟶ ξ, 𝒳'.val.val.p.IsHomLift (𝟙 U) t → c ≫ t = c → t = 𝟙 ξ)
-    (a : schemeFibredCategory B S hS U ⟶ 𝒳'.val) (α : j ≫ a ⟶ x)
+    (a : schemeFibredCategory B S hS U ⟶ 𝒳'.1) (α : j ≫ a ⟶ x)
     (θ : a ⟶ a) (hθ : j ◁ θ = 𝟙 (j ≫ a)) : θ = 𝟙 a := by
   obtain ⟨⟨F, w⟩⟩ := j
   change F = Over.map g at hj
@@ -135,13 +135,13 @@ an arrow over `𝟙`, there is an arrow `t : ξ ⟶ ξ'` over `𝟙` with `c ≫
 2-morphism between the restrictions along `j` of two 1-morphisms `U ⟶ 𝒳`, the first of which
 restricts to `x`, is the restriction of a 2-morphism. -/
 theorem exists_whiskerLeft_eq_of_fibre (hj : j.hom.toFunctor = Over.map g)
-    (x : schemeFibredCategory B S hS UK ⟶ 𝒳'.val)
+    (x : schemeFibredCategory B S hS UK ⟶ 𝒳'.1)
     (hF : ∀ {ξ ξ' η η' : 𝒳'.val.val.obj} (c : η ⟶ ξ) (c' : η' ⟶ ξ') (s : η ⟶ η')
       (r : η ⟶ x.hom.toFunctor.obj (Over.mk (𝟙 UK))),
       𝒳'.val.val.p.IsHomLift g c → 𝒳'.val.val.p.IsHomLift g c' →
       𝒳'.val.val.p.IsHomLift (𝟙 UK) s → 𝒳'.val.val.p.IsHomLift (𝟙 UK) r →
         ∃ t : ξ ⟶ ξ', 𝒳'.val.val.p.IsHomLift (𝟙 U) t ∧ c ≫ t = s ≫ c')
-    (a a' : schemeFibredCategory B S hS U ⟶ 𝒳'.val) (α : j ≫ a ⟶ x)
+    (a a' : schemeFibredCategory B S hS U ⟶ 𝒳'.1) (α : j ≫ a ⟶ x)
     (e : j ≫ a ⟶ j ≫ a') : ∃ θ : a ⟶ a', j ◁ θ = e := by
   obtain ⟨⟨F, w⟩⟩ := j
   change F = Over.map g at hj
@@ -158,7 +158,7 @@ theorem exists_whiskerLeft_eq_of_fibre (hj : j.hom.toFunctor = Over.map g)
   refine ⟨θ, ?_⟩
   apply (CatFiberedInGroupoids.homEquivBasedNatTrans _ _).injective
   refine Functor.TwoYoneda.hom_ext_of_app_unit 𝒳'.val.val.p 𝒳'.val.isFiberedInGroupoids _ _ ?_
-  change Functor.TwoYoneda.unitHomApp 𝒳'.val.val.p 𝒳'.val.isFiberedInGroupoids t ht
+  show Functor.TwoYoneda.unitHomApp 𝒳'.val.val.p 𝒳'.val.isFiberedInGroupoids t ht
     ((Over.map g).obj o) = e.hom.toNatTrans.app o
   have hcart := Functor.TwoYoneda.isStronglyCartesian_map_from_mkIdTerminal 𝒳'.val.val.p
     𝒳'.val.isFiberedInGroupoids _ a'.hom ((Over.map g).obj o)
@@ -189,7 +189,7 @@ theorem denseTestUniqueness_of_fibre {𝒰 : AlgebraicStacks.{u, w} B S hS} (h :
     (hinj : ∀ q : ValuativeSquare B S hS f, IsDiscreteValuationRing q.R →
       (∃ u : schemeFibredCategory B S hS
           (siteObject B S hS q.field_mem
-            (Spec.map (CommRingCat.ofHom (algebraMap q.R q.K)) ≫ q.base)) ⟶ 𝒰.val,
+            (Spec.map (CommRingCat.ofHom (algebraMap q.R q.K)) ≫ q.base)) ⟶ 𝒰.1,
         q.x = u ≫ h.hom) →
       ∀ {ξ η : 𝒳.val.val.obj} (c : η ⟶ ξ)
         (r : η ⟶ q.x.hom.toFunctor.obj (Over.mk (𝟙 (siteObject B S hS q.field_mem
@@ -202,7 +202,7 @@ theorem denseTestUniqueness_of_fibre {𝒰 : AlgebraicStacks.{u, w} B S hS} (h :
     (hext : ∀ q : ValuativeSquare B S hS f, IsDiscreteValuationRing q.R →
       (∃ u : schemeFibredCategory B S hS
           (siteObject B S hS q.field_mem
-            (Spec.map (CommRingCat.ofHom (algebraMap q.R q.K)) ≫ q.base)) ⟶ 𝒰.val,
+            (Spec.map (CommRingCat.ofHom (algebraMap q.R q.K)) ≫ q.base)) ⟶ 𝒰.1,
         q.x = u ≫ h.hom) →
       ∀ {ξ ξ' η η' : 𝒳.val.val.obj} (c : η ⟶ ξ) (c' : η' ⟶ ξ') (s : η ⟶ η')
         (r : η ⟶ q.x.hom.toFunctor.obj (Over.mk (𝟙 (siteObject B S hS q.field_mem

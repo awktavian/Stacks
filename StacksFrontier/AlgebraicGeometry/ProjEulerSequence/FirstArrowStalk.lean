@@ -53,6 +53,8 @@ open Stacks.AlgebraicGeometry.ProjTrivialization
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 attribute [local instance] ProjectiveSpectrum.isPrime
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable (R : Type u) [CommRing R] (n : ℕ)
 
@@ -68,17 +70,17 @@ def chartFracSection (j : Fin (n + 1)) :
     (ProjectiveSpectrum.Proj.structureSheaf (polyGrading R n)).obj.obj
       (op (ProjectiveSpectrum.basicOpen (polyGrading R n) (MvPolynomial.X i))) :=
   ⟨fun y => HomogeneousLocalization.mk
-      ⟨1, ⟨MvPolynomial.X j, X_mem_one R n j⟩, ⟨MvPolynomial.X i, X_mem_one R n i⟩, y.property⟩,
-    fun y => ⟨ProjectiveSpectrum.basicOpen (polyGrading R n) (MvPolynomial.X i), y.property, 𝟙 _, 1,
+      ⟨1, ⟨MvPolynomial.X j, X_mem_one R n j⟩, ⟨MvPolynomial.X i, X_mem_one R n i⟩, y.2⟩,
+    fun y => ⟨ProjectiveSpectrum.basicOpen (polyGrading R n) (MvPolynomial.X i), y.2, 𝟙 _, 1,
       ⟨MvPolynomial.X j, X_mem_one R n j⟩, ⟨MvPolynomial.X i, X_mem_one R n i⟩,
-      fun z => z.property, fun _ => rfl⟩⟩
+      fun z => z.2, fun _ => rfl⟩⟩
 
 /-- The value of `Tⱼ/Tᵢ` in the local ring at a point of `D₊(Tᵢ)` is the fraction `Tⱼ/Tᵢ`. -/
 theorem chartFracSection_val (j : Fin (n + 1))
     (y : ProjectiveSpectrum.basicOpen (polyGrading R n) (MvPolynomial.X i)) :
-    HomogeneousLocalization.val ((chartFracSection R n i j).val y) =
+    HomogeneousLocalization.val ((chartFracSection R n i j).1 y) =
       Localization.mk (MvPolynomial.X j : MvPolynomial (Fin (n + 1)) R)
-        ⟨MvPolynomial.X i, y.property⟩ :=
+        ⟨MvPolynomial.X i, y.2⟩ :=
   HomogeneousLocalization.val_mk _
 
 variable (hxb : x ∈ ProjectiveSpectrum.basicOpen (polyGrading R n) (MvPolynomial.X i))
@@ -103,7 +105,7 @@ private theorem stalkMap_eulerFirstArrow_chartDiffGerm (j : Fin (n + 1)) :
           (ProjectiveSpectrum.basicOpen (polyGrading R n) (MvPolynomial.X i)) x hxb).hom
         ((eulerDerivation R n).d (chartFracSection R n i j)) := by
   rw [chartDiffGerm, AlgebraicGeometry.SheafOfModules.stalkMap_germ]
-  exact congrArg _ (PresheafOfModulesOfCommRing.Derivation.congr_d
+  exact congrArg _ (PresheafOfModules.Derivation.congr_d
     (universalRelativeDerivation_postcomp_eulerFirstArrow R n) _)
 
 /-- The `k`-th component of the germ of the value of the Euler derivation on a section is the
@@ -218,7 +220,7 @@ theorem val_tw_stalkMap_π_eulerFirstArrow
       (germ_eq_associatedModuleSheafGerm R n x k _ hxb _)
   have hpd : (pderivApp R n k
         (ProjectiveSpectrum.basicOpen (polyGrading R n) (MvPolynomial.X i))
-        (chartFracSection R n i j)).val ⟨x, hxb⟩ =
+        (chartFracSection R n i j)).1 ⟨x, hxb⟩ =
       Localization.mk ((MvPolynomial.X i : MvPolynomial (Fin (n + 1)) R) *
             MvPolynomial.pderiv k (MvPolynomial.X j) -
           (MvPolynomial.X j : MvPolynomial (Fin (n + 1)) R) *

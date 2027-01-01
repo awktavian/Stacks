@@ -52,7 +52,7 @@ public theorem hasNodalQuadraticRelation_of_deltaInvariant_eq_one_of_two_branche
     (hdim : ringKrullDim A = 1) (hdelta : Ring.deltaInvariant A = 1)
     (hbr : numberOfGeometricBranchesOfLocalRing A = 2) :
     HasNodalQuadraticRelation A := by
-  let : IsNoetherianRing A := hNagata.isNoetherianRing
+  let : IsNoetherianRing A := hNagata.1
   obtain ⟨θ, hθm, hθnzd, hprinc⟩ :=
     exists_generator_map_maximalIdeal_of_deltaInvariant_eq_one A hNagata hdim hdelta
   exact hasNodalQuadraticRelation_of_deltaInvariant_eq_one_of_isPrincipal A hdelta
@@ -63,11 +63,11 @@ public theorem hasNodalQuadraticRelation_of_deltaInvariant_eq_one_of_two_branche
 residue extension, delta invariant one and two geometric branches, is nodal. -/
 public theorem isNodalAlgebra_of_deltaInvariant_eq_one_and_two_geometricBranches
     (k : Type u) (A : Type v) [Field k] [CommRing A] [IsLocalRing A] [Algebra k A]
-    (hNagata : IsNagataRing A) (hsep : Algebra.IsTranscendentalSeparable k (ResidueField A))
+    (hNagata : IsNagataRing A) (hsep : Algebra.IsSeparableExtension k (ResidueField A))
     (hred : IsReduced A) (hdim : ringKrullDim A = 1) (hdelta : Ring.deltaInvariant A = 1)
     (hbr : numberOfGeometricBranchesOfLocalRing A = 2) :
     IsNodalAlgebra k A := by
-  let : IsNoetherianRing A := hNagata.isNoetherianRing
+  let : IsNoetherianRing A := hNagata.1
   refine isNodalAlgebra_of_isNodalAlgebra_adicCompletion k A ?_
   let Ahat := AdicCompletion (maximalIdeal A) A
   let : IsLocalRing Ahat :=
@@ -83,8 +83,7 @@ public theorem isNodalAlgebra_of_deltaInvariant_eq_one_and_two_geometricBranches
       (strictHenselizationData A).carrier (strictHenselizationData Ahat).carrier
       (SeparableClosure (ResidueField A)) (SeparableClosure (ResidueField Ahat))
       hdim).2.symm.trans hbr
-  exact ⟨isTranscendentalSeparable_of_algEquiv (residueFieldAlgEquiv_adicCompletion k A) hsep,
-    hredHat,
+  exact ⟨isSeparableExtension_of_algEquiv (residueFieldAlgEquiv_adicCompletion k A) hsep, hredHat,
     hasNodalQuadraticRelation_of_deltaInvariant_eq_one_of_two_branches Ahat
       IsLocalRing.isNagataRing_adicCompletion_maximalIdeal
       (IsLocalRing.ringKrullDim_adicCompletion_maximalIdeal.trans hdim)
@@ -98,7 +97,7 @@ public theorem isNodalAlgebra_iff_deltaInvariant_eq_one_and_two_geometricBranche
     (k : Type u) (A : Type v) [Field k] [CommRing A] [IsLocalRing A] [Algebra k A]
     (hA : IsNagataRing A) :
     IsNodalAlgebra k A ↔
-      Algebra.IsTranscendentalSeparable k (ResidueField A) ∧
+      Algebra.IsSeparableExtension k (ResidueField A) ∧
         IsReduced A ∧
         ringKrullDim A = 1 ∧
         Ring.deltaInvariant A = 1 ∧

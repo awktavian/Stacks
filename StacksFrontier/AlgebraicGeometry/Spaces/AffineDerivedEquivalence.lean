@@ -107,6 +107,7 @@ of sections of `O` over `A`. -/
 def unitEndValue (ψ : SheafOfModules.unit O ⟶ SheafOfModules.unit O) : O.obj.obj (op A) :=
   ψ.val.app (op A) (1 : O.obj.obj (op A))
 
+include hA in
 /-- Precomposing with an endomorphism of the unit module multiplies the section by the value of
 that endomorphism at `1`. -/
 lemma comp_val_app_one (F : SheafOfModules.{u} O)
@@ -116,14 +117,9 @@ lemma comp_val_app_one (F : SheafOfModules.{u} O)
   have h : ψ.val.app (op A) (1 : O.obj.obj (op A)) =
       unitEndValue (A := A) ψ • (1 : O.obj.obj (op A)) :=
     (mul_one (unitEndValue (A := A) ψ)).symm
-  change φ.val.app (op A) (ψ.val.app (op A) (1 : O.obj.obj (op A))) = _
+  show φ.val.app (op A) (ψ.val.app (op A) (1 : O.obj.obj (op A))) = _
   rw [h]
   exact (φ.val.app (op A)).hom.map_smul _ _
-
-/-- The value at `1` of an endomorphism of the unit module is its image under
-`unitHomEquivOfIsTerminal`. -/
-lemma unitEndValue_eq (ψ : SheafOfModules.unit O ⟶ SheafOfModules.unit O) :
-    unitEndValue (A := A) ψ = unitHomEquivOfIsTerminal hA (SheafOfModules.unit O) ψ := rfl
 
 /-- The sections over an object, at module universe `u`. -/
 abbrev terminalSections (A : C) : SheafOfModules.{u} O ⥤ ModuleCat.{u} (O.obj.obj (op A)) :=
@@ -182,8 +178,7 @@ def scalarRingHom : R →+* O.obj.obj (op A) where
     rw [mul_comm r s, show unitScalarEnd e₀ (s * r) = unitScalarEnd e₀ r ≫ unitScalarEnd e₀ s by
       simp only [unitScalarEnd, scalarEnd_mul, Functor.map_comp, Category.assoc,
         Iso.hom_inv_id_assoc]]
-    rw [unitEndValue_eq hA, unitHomEquivOfIsTerminal_apply hA]
-    exact comp_val_app_one (A := A) _ _ _
+    exact comp_val_app_one hA _ _ _
   map_zero' := by
     have : L.Additive := additive_of_isLeftAdjoint adj
     simp only [unitScalarEnd, scalarEnd_zero, Functor.map_zero, Limits.zero_comp,
@@ -195,10 +190,16 @@ def scalarRingHom : R →+* O.obj.obj (op A) where
       Preadditive.comp_add]
     rfl
 
+/-- The value at `1` of an endomorphism of the unit module is its image under
+`unitHomEquivOfIsTerminal`. -/
+lemma unitEndValue_eq (ψ : SheafOfModules.unit O ⟶ SheafOfModules.unit O) :
+    unitEndValue (A := A) ψ = unitHomEquivOfIsTerminal hA (SheafOfModules.unit O) ψ := rfl
+
 /-- `scalarRingHom` sends `r` to the value at `1` of `unitScalarEnd e₀ r`. -/
 lemma scalarRingHom_apply (r : R) :
     scalarRingHom hA adj e₀ r = unitEndValue (A := A) (unitScalarEnd e₀ r) := rfl
 
+include adj in
 /-- Every endomorphism of the free module of rank one is multiplication by its value at `1`. -/
 lemma scalarEnd_hom_one_eq (f : ModuleCat.of R R ⟶ ModuleCat.of R R) :
     f = scalarEnd (f.hom (1 : R)) := by
@@ -220,7 +221,7 @@ lemma bijective_scalarRingHom [IsIso adj.unit] : Function.Bijective (scalarRingH
     let ψ := (unitHomEquivOfIsTerminal hA (SheafOfModules.unit O)).symm t
     let f := hL.preimage (e₀.hom ≫ ψ ≫ e₀.inv)
     refine ⟨f.hom (1 : R), ?_⟩
-    rw [scalarRingHom_apply, unitScalarEnd, ← scalarEnd_hom_one_eq f, unitEndValue_eq hA,
+    rw [scalarRingHom_apply, unitScalarEnd, ← scalarEnd_hom_one_eq adj f, unitEndValue_eq hA,
       show e₀.inv ≫ L.map f ≫ e₀.hom = ψ by simp [f]]
     exact (unitHomEquivOfIsTerminal hA (SheafOfModules.unit O)).apply_symm_apply t
 
@@ -265,7 +266,7 @@ lemma adjointSectionsEquiv_smul (F : SheafOfModules.{u} O) (r : R) (x : G.obj F)
       unitScalarEnd e₀ r ≫ (e₀.inv ≫ (adj.homEquiv _ _).symm
         (ModuleCat.ofHom (LinearMap.toSpanSingleton R _ x))) := by
     simp [unitScalarEnd]
-  rw [h', comp_val_app_one (A := A)]
+  rw [h', comp_val_app_one hA]
   rfl
 
 /-- `adjointSectionsEquiv` is natural in the module. -/
@@ -360,15 +361,15 @@ end SheafOfModules
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  (Y : AlgebraicSpaces B S hS) {A : SmallEtale B S hS Y.obj}
+  (Y : AlgebraicSpaces B S hS) {A : SmallEtale B S hS Y.1}
 
 /-- The inverse of the equivalence `Over A ≌ C` at a terminal object is cocontinuous. -/
 instance isCocontinuous_equivalenceOfIsTerminal_inverse (hA : IsTerminal A) :
     (Over.equivalenceOfIsTerminal hA).inverse.IsCocontinuous
-      (SmallEtale.topology B S hS Y.obj) ((SmallEtale.topology B S hS Y.obj).over A) where
+      (SmallEtale.topology B S hS Y.1) ((SmallEtale.topology B S hS Y.1).over A) where
   cover_lift {Z} T hT := by
     rw [GrothendieckTopology.mem_over_iff] at hT
-    refine (SmallEtale.topology B S hS Y.obj).superset_covering (fun W g hg ↦ ?_) hT
+    refine (SmallEtale.topology B S hS Y.1).superset_covering (fun W g hg ↦ ?_) hT
     have hg' := (Sieve.overEquiv_iff
       (Y := (Over.equivalenceOfIsTerminal hA).inverse.obj Z) T (Z := W) g).1 hg
     have h := T.downward_closed hg' (Over.homMk
@@ -381,18 +382,18 @@ instance isCocontinuous_equivalenceOfIsTerminal_inverse (hA : IsTerminal A) :
 /-- The functor of the equivalence `Over A ≌ C` at a terminal object is continuous. -/
 instance isContinuous_equivalenceOfIsTerminal_functor (hA : IsTerminal A) :
     (Over.equivalenceOfIsTerminal hA).functor.IsContinuous
-      ((SmallEtale.topology B S hS Y.obj).over A) (SmallEtale.topology B S hS Y.obj) :=
+      ((SmallEtale.topology B S hS Y.1).over A) (SmallEtale.topology B S hS Y.1) :=
   inferInstanceAs ((Over.forget A).IsContinuous _ _)
 
 /-- The inverse of the equivalence `Over A ≌ C` at a terminal object is continuous. -/
 instance isContinuous_equivalenceOfIsTerminal_inverse (hA : IsTerminal A) :
     (Over.equivalenceOfIsTerminal hA).inverse.IsContinuous
-      (SmallEtale.topology B S hS Y.obj) ((SmallEtale.topology B S hS Y.obj).over A) := by
+      (SmallEtale.topology B S hS Y.1) ((SmallEtale.topology B S hS Y.1).over A) := by
   have : (Over.equivalenceOfIsTerminal hA).functor.IsCocontinuous
-      ((SmallEtale.topology B S hS Y.obj).over A) (SmallEtale.topology B S hS Y.obj) :=
+      ((SmallEtale.topology B S hS Y.1).over A) (SmallEtale.topology B S hS Y.1) :=
     inferInstanceAs ((Over.forget A).IsCocontinuous _ _)
   have := Equivalence.isDenseSubsite_inverse_of_isCocontinuous
-    ((SmallEtale.topology B S hS Y.obj).over A) (SmallEtale.topology B S hS Y.obj)
+    ((SmallEtale.topology B S hS Y.1).over A) (SmallEtale.topology B S hS Y.1)
     (Over.equivalenceOfIsTerminal hA)
   infer_instance
 
@@ -400,8 +401,8 @@ instance isContinuous_equivalenceOfIsTerminal_inverse (hA : IsTerminal A) :
 def terminalChartOverEquivalence (hA : IsTerminal A) :
     SheafOfModules.{u} (structureRingSheaf B S hS Y) ≌
       SheafOfModules.{u} ((structureRingSheaf B S hS Y).over A) :=
-  Stacks.SheafOfModules.reindexEquivalence (J := SmallEtale.topology B S hS Y.obj)
-    (J' := (SmallEtale.topology B S hS Y.obj).over A) (Over.equivalenceOfIsTerminal hA)
+  Stacks.SheafOfModules.reindexEquivalence (J := SmallEtale.topology B S hS Y.1)
+    (J' := (SmallEtale.topology B S hS Y.1).over A) (Over.equivalenceOfIsTerminal hA)
     (structureRingSheaf B S hS Y)
 
 /-- The functor of `terminalChartOverEquivalence` is restriction to the slice. -/
@@ -506,8 +507,7 @@ def chartTildeFunctorUnitIso :
 space `Y`: a module over `𝒪_Y(A)` is sent to the associated quasi-coherent `𝒪_Y`-module
 (the tilde construction on the chart's affine scheme, made a sheaf on the small étale site). -/
 def affineChartTilde :
-    ModuleCat.{u} ((structureRingSheaf B S hS Y).obj.obj
-        (op A)) ⥤ Modules.{u, u} B S hS Y.obj Y.property :=
+    ModuleCat.{u} ((structureRingSheaf B S hS Y).obj.obj (op A)) ⥤ Modules.{u, u} B S hS Y.1 Y.2 :=
   SheafOfModules.terminalSectionsLeftAdjoint hA (chartTildeAdjunction B S hS Y hA)
     (chartTildeFunctorUnitIso B S hS Y hA)
 
@@ -515,12 +515,12 @@ def affineChartTilde :
 def affineChartTildeAdjunction :
     affineChartTilde B S hS Y hA ⊣
       (SheafOfModules.evaluation (structureRingSheaf B S hS Y) (op A) :
-        Modules.{u, u} B S hS Y.obj Y.property ⥤ _) :=
+        Modules.{u, u} B S hS Y.1 Y.2 ⥤ _) :=
   SheafOfModules.terminalSectionsAdjunction hA (chartTildeAdjunction B S hS Y hA)
     (chartTildeFunctorUnitIso B S hS Y hA)
 
 /-- The unit `M ⟶ Γ(A, Φ M)` is invertible. -/
-theorem isIso_affineChartTildeAdjunction_unit :
+instance isIso_affineChartTildeAdjunction_unit :
     IsIso (affineChartTildeAdjunction B S hS Y hA).unit :=
   SheafOfModules.isIso_terminalSectionsAdjunction_unit hA _ _
 

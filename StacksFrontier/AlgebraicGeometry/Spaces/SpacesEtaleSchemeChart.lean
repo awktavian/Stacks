@@ -6,7 +6,6 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionQC
 public import StacksFrontier.AlgebraicGeometry.Spaces.EtaleMorphisms
 public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleComparison
 public import StacksFrontier.AlgebraicGeometry.Spaces.Topologies.SpacesEtaleSite
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Computing a sheaf on the spaces-étale site from a scheme chart
@@ -50,7 +49,7 @@ objects of a slice category over a full subcategory is the `CategoryTheory.eqToH
 induced equality of ambient objects. -/
 theorem over_left_underlying_eqToHom {D : Type*} [Category D] {P : ObjectProperty D}
     (X : ObjectProperty.FullSubcategory P) {A C : Over X} (e : A = C) :
-    ((eqToHom e).left).hom = eqToHom (congrArg (fun Z : Over X => Z.left.obj) e) := by
+    ((eqToHom e).left).hom = eqToHom (congrArg (fun Z : Over X => Z.left.1) e) := by
   cases e; rfl
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -60,8 +59,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 again an étale scheme chart of `X`, with its canonical pullback projections. -/
 @[stacks 03H7 "the scheme self-intersection"]
 theorem exists_scheme_chart_self_intersection {U : SpacesEtale B S hS X}
-    {V : SmallEtale B S hS X.obj} (f : (comparisonFunctor B S hS X).obj V ⟶ U) :
-    ∃ (W : SmallEtale B S hS X.obj)
+    {V : SmallEtale B S hS X.1} (f : (comparisonFunctor B S hS X).obj V ⟶ U) :
+    ∃ (W : SmallEtale B S hS X.1)
       (p q : (comparisonFunctor B S hS X).obj W ⟶ (comparisonFunctor B S hS X).obj V),
       IsPullback p q f f := by
   classical
@@ -69,12 +68,12 @@ theorem exists_scheme_chart_self_intersection {U : SpacesEtale B S hS X}
   let Vover := chartOver B S hS X V
   let heqV := comparisonFunctor_obj B S hS X V
   let fOver : Vover ⟶ Uover := eqToHom heqV.symm ≫ (SpacesEtale.inclusion B S hS X).map f
-  let T := (SmallEtale.toOver B S hS X.obj).obj V
-  let a : yoneda.obj T ⟶ Uover.left.obj := fOver.left.hom
-  let b : yoneda.obj T ⟶ X.obj := V.obj.hom
-  let u : Uover.left.obj ⟶ X.obj := Uover.hom.hom
+  let T := (SmallEtale.toOver B S hS X.1).obj V
+  let a : yoneda.obj T ⟶ Uover.left.1 := fOver.left.hom
+  let b : yoneda.obj T ⟶ X.1 := V.1.hom
+  let u : Uover.left.1 ⟶ X.1 := Uover.hom.hom
   have hcompat : a ≫ u = b := by
-    change fOver.left.hom ≫ Uover.hom.hom = Vover.hom.hom
+    show fOver.left.hom ≫ Uover.hom.hom = Vover.hom.hom
     exact congrArg (fun g : Vover.left ⟶ X => g.hom) fOver.w
   have hb : IsEtale B S hS b := isEtale_of_presheaf_etale B S hS V.property
   have ha : IsEtale B S hS a :=
@@ -83,7 +82,7 @@ theorem exists_scheme_chart_self_intersection {U : SpacesEtale B S hS X}
   let : HasBinaryProducts (BigFppfOver B S hS) :=
     hasBinaryProducts_of_hasTerminal_and_pullbacks _
   have hrep : yoneda.relativelyRepresentable a :=
-    (Functor.relativelyRepresentable.diag_iff (F := yoneda) (X := Uover.left.obj)).mp
+    (Functor.relativelyRepresentable.diag_iff (F := yoneda) (X := Uover.left.1)).mp
       Uover.left.property.diagonal_representable a
   let T' := hrep.pullback a
   let p' := hrep.fst' a
@@ -95,8 +94,8 @@ theorem exists_scheme_chart_self_intersection {U : SpacesEtale B S hS X}
   let qsp : Wsp ⟶ Vsp := ObjectProperty.homMk (yoneda.map q')
   have hpbsp : IsPullback psp qsp fOver.left fOver.left :=
     IsPullback.of_map_of_faithful (ObjectProperty.ι (IsAlgebraicSpace B S hS)) hpullback
-  let b' : yoneda.obj T' ⟶ X.obj := yoneda.map p' ≫ b
-  let W : SmallEtale B S hS X.obj := ⟨CostructuredArrow.mk b', presheaf_etale_of_isEtale B S hS
+  let b' : yoneda.obj T' ⟶ X.1 := yoneda.map p' ≫ b
+  let W : SmallEtale B S hS X.1 := ⟨CostructuredArrow.mk b', presheaf_etale_of_isEtale B S hS
     (isEtale_comp B S hS
       (isEtale_of_isPullback B S hS qsp psp fOver.left fOver.left hpbsp.flip ha) hb)⟩
   let Wover := chartOver B S hS X W
@@ -104,7 +103,7 @@ theorem exists_scheme_chart_self_intersection {U : SpacesEtale B S hS X}
   let pOver : Wover ⟶ Vover := Over.homMk psp (ObjectProperty.hom_ext _ rfl)
   let qOver : Wover ⟶ Vover := Over.homMk qsp (by
     apply ObjectProperty.hom_ext
-    change yoneda.map q' ≫ b = b'
+    show yoneda.map q' ≫ b = b'
     dsimp [b']
     rw [← hcompat, ← Category.assoc, ← Category.assoc, ← hpullback.w])
   let toComparison (r : Wover ⟶ Vover) :
@@ -114,8 +113,8 @@ theorem exists_scheme_chart_self_intersection {U : SpacesEtale B S hS X}
   let q := toComparison qOver
   have hpbOver : IsPullback pOver qOver fOver fOver :=
     IsPullback.of_map_of_faithful (Over.forget X) hpbsp
-  let eW : Wover ≅ ((comparisonFunctor B S hS X).obj W).obj := eqToIso heqW.symm
-  let eV : Vover ≅ ((comparisonFunctor B S hS X).obj V).obj := eqToIso heqV.symm
+  let eW : Wover ≅ ((comparisonFunctor B S hS X).obj W).1 := eqToIso heqW.symm
+  let eV : Vover ≅ ((comparisonFunctor B S hS X).obj V).1 := eqToIso heqV.symm
   have hpbOver' : IsPullback
       ((SpacesEtale.inclusion B S hS X).map p) ((SpacesEtale.inclusion B S hS X).map q)
       ((SpacesEtale.inclusion B S hS X).map f) ((SpacesEtale.inclusion B S hS X).map f) := by
@@ -128,7 +127,7 @@ of the two restriction maps from a scheme chart covering `U` to the scheme self-
 that chart. -/
 @[stacks 03H7 "the equalizer diagram"]
 theorem sections_equalizer_of_scheme_chart {U : SpacesEtale B S hS X}
-    {V W : SmallEtale B S hS X.obj} (f : (comparisonFunctor B S hS X).obj V ⟶ U)
+    {V W : SmallEtale B S hS X.1} (f : (comparisonFunctor B S hS X).obj V ⟶ U)
     (p q : (comparisonFunctor B S hS X).obj W ⟶ (comparisonFunctor B S hS X).obj V)
     (hcover : Sieve.generate (Presieve.singleton f) ∈ SpacesEtale.topology B S hS X U)
     (hpullback : IsPullback p q f f)

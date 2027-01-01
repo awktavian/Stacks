@@ -313,7 +313,7 @@ public theorem affine_annihilator_restrict {X : Scheme.{u}} [IsAffine X]
   have hσ : σ = 0 := by
     apply affineQuasicoherentHom_ext
     ext (y : Γ(M, ⊤))
-    change X.presheaf.map (𝟙 (op ⊤)) a • y = 0
+    show X.presheaf.map (𝟙 (op ⊤)) a • y = 0
     rw [X.presheaf.map_id]
     exact ha y
   exact congrArg (fun f : M ⟶ M => f.val.app (op U) x) hσ
@@ -331,7 +331,7 @@ public theorem affine_idealPower_annihilates {X : Scheme.{u}} [IsAffine X]
     rw [Scheme.IdealSheafData.ofIdealTop_ideal, ← Ideal.map_pow,
       Ideal.map_le_iff_le_comap]
     intro a ha
-    refine Module.mem_annihilator.mpr fun x => affine_annihilator_restrict M a (fun y => ?_) U.val x
+    refine Module.mem_annihilator.mpr fun x => affine_annihilator_restrict M a (fun y => ?_) U.1 x
     simpa only [h, Submodule.mem_bot] using Submodule.smul_mem_smul ha (Submodule.mem_top (x := y))
   exact eq_bot_iff.mpr (Submodule.smul_le.mpr fun a ha x _ => Module.mem_annihilator.mp (hle ha) x)
 
@@ -356,10 +356,10 @@ public theorem idealPowerMultiple_le_kernelSubmodule {X : Scheme.{u}}
   apply Submodule.smul_le.mpr
   intro a ha x _
   rw [Stacks.Algebraization.kernelSubmodule_toSubmodule_obj]
-  change f.app U.val (a • x) = 0
+  show f.app U.1 (a • x) = 0
   rw [Scheme.Modules.Hom.app_smul]
   simpa only [h U, Submodule.mem_bot] using
-    Submodule.smul_mem_smul ha (Submodule.mem_top (x := f.app U.val x))
+    Submodule.smul_mem_smul ha (Submodule.mem_top (x := f.app U.1 x))
 
 /-- `affineTilde` carries annihilation by `I ^ n` from the module to the global sections of the
 sheaf. -/

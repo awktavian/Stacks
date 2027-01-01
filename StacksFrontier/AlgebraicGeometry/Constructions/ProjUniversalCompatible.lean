@@ -178,6 +178,10 @@ theorem unitorPow_hom_app_universalVeroneseSections (x : 𝒮 (1 * d)) (hx : (x 
 
 section ProjSide
 
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+  Stacks.SheafOfModules.TensorSheafification.structureSheaf
+attribute [local instance_reducible] ProjectiveSpectrum.top
+
 /-- **On `D₊(f)` the degree-`nd` section of `a` is the fraction `a/f^n` times the degree-`nd`
 section of `f ^ n`**, for `f` homogeneous of degree `d` and `a` homogeneous of degree `nd`.
 
@@ -198,17 +202,17 @@ theorem resTop_degreeSection_eq_smul_pow {f : S} (hf : f ∈ 𝒮 d) (n : ℕ) (
   refine Subtype.ext (funext fun z => ?_)
   have hs : ∀ c : 𝒮 (n * d),
       (resTop (twistDeg 𝒮 (d := n * d)) (degreeSection 𝒮 (n * d) c)
-        (AlgebraicGeometry.Proj.basicOpen 𝒮 f)).val z = Localization.mk (c : S) 1 :=
+        (AlgebraicGeometry.Proj.basicOpen 𝒮 f)).1 z = Localization.mk (c : S) 1 :=
     fun c => degreeSection_apply 𝒮 (n * d) c _
   have hR : ((AlgebraicGeometry.Proj.awayToSection 𝒮 f).hom (Away.mk 𝒮 hf n x hx) •
         resTop (twistDeg 𝒮 (d := n * d)) (degreeSection 𝒮 (n * d) b)
-          (AlgebraicGeometry.Proj.basicOpen 𝒮 f)).val z =
+          (AlgebraicGeometry.Proj.basicOpen 𝒮 f)).1 z =
       HomogeneousLocalization.val
-          (((AlgebraicGeometry.Proj.awayToSection 𝒮 f).hom (Away.mk 𝒮 hf n x hx)).val z) *
+          (((AlgebraicGeometry.Proj.awayToSection 𝒮 f).hom (Away.mk 𝒮 hf n x hx)).1 z) *
         (resTop (twistDeg 𝒮 (d := n * d)) (degreeSection 𝒮 (n * d) b)
-          (AlgebraicGeometry.Proj.basicOpen 𝒮 f)).val z := rfl
+          (AlgebraicGeometry.Proj.basicOpen 𝒮 f)).1 z := rfl
   have hval : HomogeneousLocalization.val
-      (((AlgebraicGeometry.Proj.awayToSection 𝒮 f).hom (Away.mk 𝒮 hf n x hx)).val z) =
+      (((AlgebraicGeometry.Proj.awayToSection 𝒮 f).hom (Away.mk 𝒮 hf n x hx)).1 z) =
       Localization.mk x ⟨f ^ n, _⟩ := rfl
   rw [hs a, hR, hval, hs b, Localization.mk_mul]
   exact Localization.mk_eq_mk_iff.mpr (Localization.r_of_eq (by simp [ha, hb]; ring))
@@ -274,11 +278,11 @@ theorem resTop_universalVeroneseSections_eq_smul (f : 𝒮 d)
     (n : ℕ) (y : S) (hy : y ∈ 𝒮 (n • d)) (a : 𝒮 (n * d)) (hay : (a : S) = y) :
     resTop (natTensorPow (universalTwist 𝒮 d) n) ((universalVeroneseSections 𝒮 d).toFun n a) V
       = (degreeOpen 𝒮 d).ι.appLE (AlgebraicGeometry.Proj.basicOpen 𝒮 (f : S)) V hV
-          ((AlgebraicGeometry.Proj.awayToSection 𝒮 (f : S)).hom (Away.mk 𝒮 f.property n y hy))
+          ((AlgebraicGeometry.Proj.awayToSection 𝒮 (f : S)).hom (Away.mk 𝒮 f.2 n y hy))
         • resTop (natTensorPow (universalTwist 𝒮 d) n)
-            ((universalVeroneseSections 𝒮 d).pow f.property n) V := by
+            ((universalVeroneseSections 𝒮 d).pow f.2 n) V := by
   have hfn : ((f : S) ^ n) ∈ 𝒮 (n * d) :=
-    Stacks.MorphismToProj.HomogeneousRatios.pow_mem f.property n
+    Stacks.MorphismToProj.HomogeneousRatios.pow_mem f.2 n
   have hT : ∀ c : 𝒮 (n * d),
       resTop (natTensorPow (universalTwist 𝒮 d) n) ((universalVeroneseSections 𝒮 d).toFun n c) V
         = (thetaNat 𝒮 d n).inv.app V
@@ -286,10 +290,10 @@ theorem resTop_universalVeroneseSections_eq_smul (f : 𝒮 d)
               (restrictedDegreeSection 𝒮 (degreeOpen 𝒮 d) (n * d) c) V) := fun c =>
     Stacks.TensorPowerTrivialize.resTop_app (thetaNat 𝒮 d n).inv _ V
   rw [hT a,
-    show (universalVeroneseSections 𝒮 d).pow f.property n
+    show (universalVeroneseSections 𝒮 d).pow f.2 n
         = (universalVeroneseSections 𝒮 d).toFun n ⟨(f : S) ^ n, hfn⟩ from rfl,
     hT ⟨(f : S) ^ n, hfn⟩,
-    resTop_restrictedDegreeSection_eq_smul 𝒮 d f.property n y hy a hay ⟨(f : S) ^ n, hfn⟩ rfl]
+    resTop_restrictedDegreeSection_eq_smul 𝒮 d f.2 n y hy a hay ⟨(f : S) ^ n, hfn⟩ rfl]
   exact Scheme.Modules.Hom.app_smul _ _ _
 
 /-! ### The universal family and the identity -/
@@ -306,7 +310,7 @@ theorem isCompatible_universalVeroneseSections :
     IsCompatible (A := S) 𝒮 (universalVeroneseSections 𝒮 d)
       ⟨𝟙 (degreeOpen 𝒮 d).toScheme, Iso.refl _⟩ :=
   ⟨fun x => by
-      have hx : (x : S) ∈ 𝒮 d := by simpa using x.property
+      have hx : (x : S) ∈ 𝒮 d := by simpa using x.2
       rw [twistCast_hom_app_psiPullbackHom 𝒮 (𝟙 (degreeOpen 𝒮 d).toScheme) x hx]
       exact (unitorPow_hom_app_universalVeroneseSections 𝒮 d x hx).symm,
     fun f V hV n y hy a hay =>

@@ -55,17 +55,17 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
 variable [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
   ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.obj S.property)
-    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+    (SmallEtale.topology B S.1 S.property)
+    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 variable [∀ n : ℕ, HasWeakSheafify
-  (SmallEtale.topology B X.obj X.property)
+  (SmallEtale.topology B X.1 X.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-variable [IsNoetherian X.obj] [Fact ℓ.Prime]
+variable [IsNoetherian X.1] [Fact ℓ.Prime]
 
-variable {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶ Spec (.of k))
+variable {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k))
   [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
   (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [Algebra k kbar]
   [IsAlgClosure k kbar] (p q : ℕ) [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ q)
@@ -88,11 +88,10 @@ theorem LAdicSheaf.traceFormula (hℓp : ℓ ≠ p) (F : LAdicSheaf.{u, u + 1} B
       (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B X ℓ f j kbar F i)) ∧
     (∀ i : ℤ, Nontrivial
         (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B X ℓ f j kbar F i) →
-      0 ≤ i ∧ ∃ d : ℕ, topologicalKrullDim X.obj = d ∧ i ≤ 2 * (d : ℤ)) ∧
-    ∑ᶠ (x : closedPoints X.obj) (_ : residueDegree f x.val = 1),
+      0 ≤ i ∧ ∃ d : ℕ, topologicalKrullDim X.1 = d ∧ i ≤ 2 * (d : ℤ)) ∧
+    ∑ᶠ (x : closedPoints X.1) (_ : residueDegree f x.1 = 1),
         LinearMap.trace ℚ_[ℓ] _
-          (LAdicSheaf.rationalStalkFrobenius B X ℓ F x.val
-              (finite_residueField f x.val x.property)) =
+          (LAdicSheaf.rationalStalkFrobenius B X ℓ F x.1 (finite_residueField f x.1 x.2)) =
       ∑ᶠ i : ℤ, (if Even i then (1 : ℚ_[ℓ]) else -1) *
         LinearMap.trace ℚ_[ℓ]
           (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B X ℓ f j kbar F i)
@@ -118,11 +117,11 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ) [Fact ℓ.Prime]
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
   [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶ Spec (.of k)) [LocallyOfFiniteType f]
+  {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k)) [LocallyOfFiniteType f]
   [QuasiCompact f] [IsSeparated f] (j : CompactificationOf (Over.mk f))
   (kbar : Type u) [Field kbar] [Algebra k kbar] [IsAlgClosure k kbar]
   (p q : ℕ) [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ q)
-  [IsNoetherian X.obj]
+  [IsNoetherian X.1]
 
 /-- **The L-function of a `ℚ_ℓ`-sheaf.** Let `X` be a separated scheme of finite type over a
 finite field `k` with `p ^ q` elements, `k̄` an algebraic closure of `k`, `ℓ` a prime with `ℓ ≠ p`
@@ -145,60 +144,6 @@ theorem LAdicSheaf.rationalLFunction_eq_gradedCharSeries_compactSupportFrobenius
     kbar p q hcard hℓp (fun _ => properDirectImageCtfInput B _) F
 
 end LFunction
-
-section LFunctionNagata
-
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ) [Fact ℓ.Prime]
-  [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
-    ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
-      (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
-      (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
-    (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶ Spec (.of k)) [LocallyOfFiniteType f]
-  [QuasiCompact f] [IsSeparated f]
-  (kbar : Type u) [Field kbar] [Algebra k kbar] [IsAlgClosure k kbar]
-  (p q : ℕ) [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ q)
-  [IsNoetherian X.obj]
-
-/-- **[Stacks, Tag 03V0]: the L-function of a `ℚ_ℓ`-sheaf.** Let `X` be a separated scheme of
-finite type over a finite field `k` with `p ^ q` elements, `k̄` an algebraic closure of `k`, `ℓ` a
-prime with `ℓ ≠ p` and `F` a `ℚ_ℓ`-sheaf on `X`. Then `X` has a compactification over `k`, and
-for every compactification `j : X ⟶ X̄`, through which `Hⁱ_c(X_k̄, F)` is defined,
-`L(X, F) = ∏ᵢ det(1 - π_X^* T | Hⁱ_c(X_k̄, F))^{(-1)^{i+1}}` in `ℚ_ℓ[[T]]`.
-
-A compactification exists by Nagata's theorem
-(`AlgebraicGeometry.hasCompactification_of_compactSpace_quasiSeparatedSpace`, Tag 0F41), since
-`Spec k` is quasi-compact and quasi-separated. The library compares compactly supported
-cohomology computed through two compactifications at a finite level
-(`Stacks.EtaleCohomology.compactSupportSheafCohomologyCompactificationIso`); the identity here
-is proved for every compactification, so it does not depend on that comparison.
-
-`X` is separated because `Hⁱ_c` is defined for separated schemes only (Definition 03UT).
-`ℓ ≠ p` is the chapter's standing convention; the statement is false for `ℓ = p`
-(`L(𝔸¹_k, ℚ_p) = 1/(1 - p ^ q T)` while the alternating product is `1`). -/
-@[stacks 03V0 "for a Q_l-sheaf with l invertible in k, X separated (where H^i_c is defined); \
-H^i_c through any compactification of X over k (one exists by 0F41)"]
-theorem LAdicSheaf.nonempty_compactificationOf_and_rationalLFunction_eq_gradedCharSeries
-    (hℓp : ℓ ≠ p) (F : LAdicSheaf.{u, u + 1} B X ℓ) :
-    Nonempty (CompactificationOf (Over.mk f)) ∧
-      ∀ j : CompactificationOf (Over.mk f),
-        LAdicSheaf.rationalLFunction B X ℓ F f =
-          gradedCharSeries
-            (fun i => LAdicSheaf.rationalGeometricCompactlySupportedCohomology B X ℓ f j kbar F i)
-            (fun i => (LAdicSheaf.rationalGeometricCompactlySupportedFrobenius B X ℓ f j kbar p q
-              hcard F i).hom) := by
-  refine ⟨?_, fun j => ?_⟩
-  · obtain ⟨j, -⟩ := hasCompactification_of_compactSpace_quasiSeparatedSpace f
-    exact ⟨j⟩
-  · exact LAdicSheaf.rationalLFunction_eq_gradedCharSeries_compactSupportFrobenius B X ℓ f j kbar
-      p q hcard hℓp F
-
-end LFunctionNagata
 
 end Stacks.EtaleCohomology
 

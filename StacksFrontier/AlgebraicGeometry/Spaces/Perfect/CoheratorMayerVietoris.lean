@@ -56,17 +56,15 @@ adjunctions: they are unique up to unique isomorphism, and the statement holds f
 * [Stacks Project, Tag 08GW](https://stacks.math.columbia.edu/tag/08GW)
 -/
 
-attribute [local instance]
-  AlgebraicGeometry.Space.isTriangulated_derivedCategoryB_isQuasicoherentOnSite
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open Stacks.SheafOfModules.Tensor (ringSheaf)
 open CategoryTheory.PushforwardMayerVietoris
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -135,32 +133,32 @@ variable {Y W : AlgebraicSpaces B S hS} (j : Y ⟶ W) (hj : IsEtale B S hS j.hom
 one functor are canonically isomorphic (`CategoryTheory.Functor.rightDerivedUnique`).  Here
 `Rj_*` is the chosen total right derived functor of the direct image. -/
 def restrictPushIsoDerivedPushforwardComp
-    (R : DerivedCategory (Modules.{u, u} B S hS W.obj W.property) ⥤
-      DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
+    (R : DerivedCategory (Modules.{u, u} B S hS W.1 W.2) ⥤
+      DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
     (αR : (etaleModulePullback.{u, u} B S hS j hj ⋙ modulePushforward B S hS j).mapHomotopyCategory
       (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ R)
     [R.IsRightDerivedFunctor αR
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ))] :
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ))] :
     R ≅ (etaleModulePullback.{u, u} B S hS j hj).mapDerivedCategory ⋙
       ((modulePushforward B S hS j).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         DerivedCategory.Qh).totalRightDerived DerivedCategory.Qh
-        (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ)) :=
+        (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ)) :=
   have := Stacks.DerivedFunctor.isRightDerivedFunctor_precompose
     (etaleModulePullback.{u, u} B S hS j hj) (modulePushforward B S hS j)
     (((modulePushforward B S hS j).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         DerivedCategory.Qh).totalRightDerived DerivedCategory.Qh
-        (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ)))
+        (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ)))
     (((modulePushforward B S hS j).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         DerivedCategory.Qh).totalRightDerivedUnit DerivedCategory.Qh
-        (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ)))
-    (exists_quasiIso_isKInjective_modules B S hS Y.obj Y.property)
-    (exists_quasiIso_isKInjective_modules B S hS W.obj W.property)
+        (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ)))
+    (exists_quasiIso_isKInjective_modules B S hS Y.1 Y.2)
+    (exists_quasiIso_isKInjective_modules B S hS W.1 W.2)
     (isKInjective_etaleModulePullback_mapHomologicalComplex B S hS j hj)
   Functor.rightDerivedUnique R _ αR (Stacks.DerivedFunctor.precomposeUnit _ _ _
     (((modulePushforward B S hS j).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
           DerivedCategory.Qh).totalRightDerivedUnit DerivedCategory.Qh
-          (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ))))
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ))
+          (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ))))
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ))
 
 /-- **The isomorphism `DQ_W(R(j_*(E|_Y))) ≅ Rj_* DQ_Y(E|_Y)` of Remark 0CR6 at one vertex**, for
 an étale quasi-compact quasi-separated `j : Y ⟶ W`: the coherator `DQ_W` applied to the canonical
@@ -170,24 +168,23 @@ isomorphism `R(j_*((-)|_Y)) ≅ Rj_* ∘ (-)|_Y`
 (`AlgebraicGeometry.Space.coheratorDerivedPushforwardIsoOfIsEtale`). -/
 def coheratorRestrictPushObjIso (hjqc : IsQuasiCompact B S hS j.hom)
     (hjqs : IsQuasiSeparated B S hS j.hom)
-    (R : DerivedCategory (Modules.{u, u} B S hS W.obj W.property) ⥤
-      DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
+    (R : DerivedCategory (Modules.{u, u} B S hS W.1 W.2) ⥤
+      DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
     (αR : (etaleModulePullback.{u, u} B S hS j hj ⋙ modulePushforward B S hS j).mapHomotopyCategory
       (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ R)
     [R.IsRightDerivedFunctor αR
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ))]
-    (DQW : DerivedCategory (Modules.{u, u} B S hS W.obj W.property) ⥤
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ))]
+    (DQW : DerivedCategory (Modules.{u, u} B S hS W.1 W.2) ⥤
       (qcohDerivedCategoryB B S hS W).FullSubcategory)
     (adjW : (qcohDerivedCategoryB B S hS W).ι ⊣ DQW)
-    (DQY : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) ⥤
+    (DQY : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) ⥤
       (qcohDerivedCategoryB B S hS Y).FullSubcategory)
     (adjY : (qcohDerivedCategoryB B S hS Y).ι ⊣ DQY)
-    (E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property)) :
+    (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2)) :
     (qcohDerivedCategoryB B S hS W).ι.obj (DQW.obj (R.obj E)) ≅
       (((modulePushforward B S hS j).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         DerivedCategory.Qh).totalRightDerived DerivedCategory.Qh
-        (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.obj Y.property)
-            (ComplexShape.up ℤ))).obj
+        (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ))).obj
         ((qcohDerivedCategoryB B S hS Y).ι.obj
           (DQY.obj ((etaleModulePullback.{u, u} B S hS j hj).mapDerivedCategory.obj E))) :=
   (qcohDerivedCategoryB B S hS W).ι.mapIso
@@ -196,18 +193,18 @@ def coheratorRestrictPushObjIso (hjqc : IsQuasiCompact B S hS j.hom)
       ((coheratorDerivedPushforwardIsoOfIsEtale B S hS j hj hjqc hjqs _
         (((modulePushforward B S hS j).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
           DerivedCategory.Qh).totalRightDerivedUnit DerivedCategory.Qh
-          (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ)))
+          (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ)))
         DQW adjW DQY adjY).app
         ((etaleModulePullback.{u, u} B S hS j hj).mapDerivedCategory.obj E)).symm ≪≫
     ((qcohDerivedCategoryB B S hS W).liftCompιIso ((qcohDerivedCategoryB B S hS Y).ι ⋙
       (((modulePushforward B S hS j).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         DerivedCategory.Qh).totalRightDerived DerivedCategory.Qh
-        (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ))))
+        (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ))))
       (fun E => derivedCategoryB_derivedPushforward_obj_of_isQuasiCompact_of_isQuasiSeparated
         B S hS j hjqc hjqs _
           (((modulePushforward B S hS j).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
           DerivedCategory.Qh).totalRightDerivedUnit DerivedCategory.Qh
-          (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ)))
+          (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ)))
         E.obj E.property)).app
       (DQY.obj ((etaleModulePullback.{u, u} B S hS j hj).mapDerivedCategory.obj E))
 
@@ -215,32 +212,25 @@ end Etale
 
 /-! ### The intersection of the square -/
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance (priority := high) hasPullback_presheaf_coheratorMayerVietoris
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 section Square
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
+  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
 
 /-- `j_{U ×_X V} : U ×_X V ⟶ X` is quasi-compact when `X` is quasi-separated and `U`, `V` are
 quasi-compact: it is the base change `U ×_X V ⟶ U` of the quasi-compact `j_V` (Stacks 03HF)
 followed by the quasi-compact `j_U` (Stacks 03HG), and `j_U`, `j_V` are quasi-compact by
 Stacks 073B. -/
 theorem isQuasiCompact_edsInterHom
-    (hWqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal W.obj)
+    (hWqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal W.1)
     (hUqc : IsQuasiCompactSpace B S hS Uo.toFunctor) (hVqc : IsQuasiCompactSpace B S hS V) :
     IsQuasiCompact B S hS (edsInterHom B S hS hsq).hom :=
-  IsQuasiCompact.comp B S hS (edsOpen B S hS hsq).property W.property
+  IsQuasiCompact.comp B S hS (edsOpen B S hS hsq).2 W.2
     (isQuasiCompact_of_isPullback B S hS
       (IsPullback.of_hasPullback (edsOpenHom B S hS hsq).hom (edsEtaleHom B S hS hsq).hom).flip
-      (isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal W.property hWqs hVqc _))
-    (isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal W.property hWqs hUqc _)
+      (isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal W.2 hWqs hVqc _))
+    (isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal W.2 hWqs hUqc _)
 
 /-- `j_{U ×_X V} : U ×_X V ⟶ X` is quasi-separated when `U` and `V` are quasi-separated: it is the
 base change `U ×_X V ⟶ U` of the quasi-separated `j_V` followed by the quasi-separated `j_U`
@@ -249,13 +239,13 @@ theorem isQuasiSeparated_edsInterHom
     (hUqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Uo.toFunctor)
     (hVqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal V) :
     IsQuasiSeparated B S hS (edsInterHom B S hS hsq).hom :=
-  isQuasiSeparated_comp B S hS (edsInter B S hS hsq).property (edsOpen B S hS hsq).property _ _
+  isQuasiSeparated_comp B S hS (edsInter B S hS hsq).2 (edsOpen B S hS hsq).2 _ _
     (isQuasiSeparated_of_isPullback B S hS
       (IsPullback.of_hasPullback (edsOpenHom B S hS hsq).hom (edsEtaleHom B S hS hsq).hom).flip
       (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal
-        (edsEtale B S hS hsq).property hVqs _))
+        (edsEtale B S hS hsq).2 hVqs _))
     (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal
-      (edsOpen B S hS hsq).property hUqs _)
+      (edsOpen B S hS hsq).2 hUqs _)
 
 end Square
 
@@ -264,8 +254,8 @@ end Square
 section Remark
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
+  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
 
 /-- **Stacks 0CR6.**  Let `S` be a scheme and `(U ⊆ X, j_V : V ⟶ X)` an elementary distinguished
 square of algebraic spaces over `S` (here `X = W`, `U = Uo`, `j_V = fV`) with `X`, `U` and `V`
@@ -299,8 +289,8 @@ quasi-separated, `hUqc`, `hUqs` that `U` is, and `hVqc`, `hVqs` that `V` is (qua
 the absolute sense, over `Spec ℤ`, as in Stacks 0CR4). -/
 @[stacks 0CR6]
 theorem coherator_edsMayerVietoris_triangle
-    (hWqc : IsQuasiCompactSpace B S hS W.obj)
-    (hWqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal W.obj)
+    (hWqc : IsQuasiCompactSpace B S hS W.1)
+    (hWqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal W.1)
     (hUqc : IsQuasiCompactSpace B S hS Uo.toFunctor)
     (hUqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Uo.toFunctor)
     (hVqc : IsQuasiCompactSpace B S hS V)
@@ -309,22 +299,22 @@ theorem coherator_edsMayerVietoris_triangle
       (qcohDerivedCategoryB B S hS (edsOpen B S hS hsq)).ι.IsLeftAdjoint ∧
       (qcohDerivedCategoryB B S hS (edsEtale B S hS hsq)).ι.IsLeftAdjoint ∧
       (qcohDerivedCategoryB B S hS (edsInter B S hS hsq)).ι.IsLeftAdjoint) ∧
-    ∀ (DQX : DerivedCategory (Modules.{u, u} B S hS W.obj W.property) ⥤
+    ∀ (DQX : DerivedCategory (Modules.{u, u} B S hS W.1 W.2) ⥤
         (qcohDerivedCategoryB B S hS W).FullSubcategory)
       (adjX : (qcohDerivedCategoryB B S hS W).ι ⊣ DQX)
-      (DQU : DerivedCategory (Modules.{u, u} B S hS (edsOpen B S hS hsq).obj
-          (edsOpen B S hS hsq).property) ⥤
+      (DQU : DerivedCategory (Modules.{u, u} B S hS (edsOpen B S hS hsq).1
+          (edsOpen B S hS hsq).2) ⥤
         (qcohDerivedCategoryB B S hS (edsOpen B S hS hsq)).FullSubcategory)
       (adjU : (qcohDerivedCategoryB B S hS (edsOpen B S hS hsq)).ι ⊣ DQU)
-      (DQV : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj
-          (edsEtale B S hS hsq).property) ⥤
+      (DQV : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1
+          (edsEtale B S hS hsq).2) ⥤
         (qcohDerivedCategoryB B S hS (edsEtale B S hS hsq)).FullSubcategory)
       (adjV : (qcohDerivedCategoryB B S hS (edsEtale B S hS hsq)).ι ⊣ DQV)
-      (DQP : DerivedCategory (Modules.{u, u} B S hS (edsInter B S hS hsq).obj
-          (edsInter B S hS hsq).property) ⥤
+      (DQP : DerivedCategory (Modules.{u, u} B S hS (edsInter B S hS hsq).1
+          (edsInter B S hS hsq).2) ⥤
         (qcohDerivedCategoryB B S hS (edsInter B S hS hsq)).FullSubcategory)
       (adjP : (qcohDerivedCategoryB B S hS (edsInter B S hS hsq)).ι ⊣ DQP)
-      (K : DerivedCategory (Modules.{u, u} B S hS W.obj W.property)),
+      (K : DerivedCategory (Modules.{u, u} B S hS W.1 W.2)),
       ∃ δ, Triangle.mk
         (biprod.lift
           ((qcohDerivedCategoryB B S hS W).ι.map (DQX.map
@@ -333,10 +323,9 @@ theorem coherator_edsMayerVietoris_triangle
               (edsTotalRightDerivedUnitOpen B S hS hsq)).app K)) ≫
             (coheratorRestrictPushObjIso B S hS (edsOpenHom B S hS hsq)
               (isEtale_edsOpenHom B S hS hsq)
-              (isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal W.property
-                  hWqs hUqc _)
+              (isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal W.2 hWqs hUqc _)
               (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal
-                (edsOpen B S hS hsq).property hUqs _)
+                (edsOpen B S hS hsq).2 hUqs _)
               (edsDerivedRestrictPushOpen B S hS hsq) (edsTotalRightDerivedUnitOpen B S hS hsq)
               DQX adjX DQU adjU K).hom)
           ((qcohDerivedCategoryB B S hS W).ι.map (DQX.map
@@ -345,19 +334,17 @@ theorem coherator_edsMayerVietoris_triangle
               (edsTotalRightDerivedUnitEtale B S hS hsq)).app K)) ≫
             (coheratorRestrictPushObjIso B S hS (edsEtaleHom B S hS hsq)
               (isEtale_edsEtaleHom B S hS hsq)
-              (isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal W.property
-                  hWqs hVqc _)
+              (isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal W.2 hWqs hVqc _)
               (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal
-                (edsEtale B S hS hsq).property hVqs _)
+                (edsEtale B S hS hsq).2 hVqs _)
               (edsDerivedRestrictPushEtale B S hS hsq) (edsTotalRightDerivedUnitEtale B S hS hsq)
               DQX adjX DQV adjV K).hom))
         (biprod.desc
           ((coheratorRestrictPushObjIso B S hS (edsOpenHom B S hS hsq)
               (isEtale_edsOpenHom B S hS hsq)
-              (isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal W.property
-                  hWqs hUqc _)
+              (isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal W.2 hWqs hUqc _)
               (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal
-                (edsOpen B S hS hsq).property hUqs _)
+                (edsOpen B S hS hsq).2 hUqs _)
               (edsDerivedRestrictPushOpen B S hS hsq) (edsTotalRightDerivedUnitOpen B S hS hsq)
               DQX adjX DQU adjU K).inv ≫
             (qcohDerivedCategoryB B S hS W).ι.map (DQX.map
@@ -365,8 +352,7 @@ theorem coherator_edsMayerVietoris_triangle
               (edsDerivedRestrictPushInter B S hS hsq)
               (edsTotalRightDerivedUnitOpen B S hS hsq)
               (edsTotalRightDerivedUnitInter B S hS hsq)
-              (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property)
-                  (ComplexShape.up ℤ))
+              (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ))
               (Functor.whiskerRight (NatTrans.mapHomotopyCategory
                 (conjugateEquiv ((edsAdjOpen B S hS hsq).comp
                     (edsLowerShriekAdjOpen B S hS hsq))
@@ -382,10 +368,9 @@ theorem coherator_edsMayerVietoris_triangle
               DQX adjX DQP adjP K).hom)
           ((coheratorRestrictPushObjIso B S hS (edsEtaleHom B S hS hsq)
               (isEtale_edsEtaleHom B S hS hsq)
-              (isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal W.property
-                  hWqs hVqc _)
+              (isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal W.2 hWqs hVqc _)
               (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal
-                (edsEtale B S hS hsq).property hVqs _)
+                (edsEtale B S hS hsq).2 hVqs _)
               (edsDerivedRestrictPushEtale B S hS hsq) (edsTotalRightDerivedUnitEtale B S hS hsq)
               DQX adjX DQV adjV K).inv ≫
             (qcohDerivedCategoryB B S hS W).ι.map (DQX.map
@@ -393,8 +378,7 @@ theorem coherator_edsMayerVietoris_triangle
               (edsDerivedRestrictPushInter B S hS hsq)
               (edsTotalRightDerivedUnitEtale B S hS hsq)
               (edsTotalRightDerivedUnitInter B S hS hsq)
-              (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property)
-                  (ComplexShape.up ℤ))
+              (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ))
               (Functor.whiskerRight (NatTrans.mapHomotopyCategory
                 (conjugateEquiv ((edsAdjEtale B S hS hsq).comp
                     (edsLowerShriekAdjEtale B S hS hsq))
@@ -408,7 +392,7 @@ theorem coherator_edsMayerVietoris_triangle
               (isQuasiSeparated_edsInterHom B S hS hsq hUqs hVqs)
               (edsDerivedRestrictPushInter B S hS hsq) (edsTotalRightDerivedUnitInter B S hS hsq)
               DQX adjX DQP adjP K).hom))
-        δ ∈ distTriang (DerivedCategory (Modules.{u, u} B S hS W.obj W.property)) := by
+        δ ∈ distTriang (DerivedCategory (Modules.{u, u} B S hS W.1 W.2)) := by
   refine ⟨⟨isLeftAdjoint_ι_derivedCategoryB_isQuasicoherentOnSite B S hS W hWqc hWqs
       (HasDerivedCategory.standard _),
     isLeftAdjoint_ι_derivedCategoryB_isQuasicoherentOnSite B S hS (edsOpen B S hS hsq) hUqc hUqs
@@ -416,10 +400,10 @@ theorem coherator_edsMayerVietoris_triangle
     isLeftAdjoint_ι_derivedCategoryB_isQuasicoherentOnSite B S hS (edsEtale B S hS hsq) hVqc hVqs
       (HasDerivedCategory.standard _),
     isLeftAdjoint_ι_derivedCategoryB_isQuasicoherentOnSite B S hS (edsInter B S hS hsq)
-      (isQuasiCompactSpace_of_isQuasiCompact B S hS W.property hWqc _
+      (isQuasiCompactSpace_of_isQuasiCompact B S hS W.2 hWqc _
         (isQuasiCompact_edsInterHom B S hS hsq hWqs hUqc hVqc))
       (isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal
-        (edsInter B S hS hsq).property hWqs (isQuasiSeparated_edsInterHom B S hS hsq hUqs hVqs))
+        (edsInter B S hS hsq).2 hWqs (isQuasiSeparated_edsInterHom B S hS hsq hUqs hVqs))
       (HasDerivedCategory.standard _)⟩, ?_⟩
   intro DQX adjX DQU adjU DQV adjV DQP adjP K
   let : DQX.CommShift ℤ := adjX.rightAdjointCommShift ℤ

@@ -65,9 +65,6 @@ finitely many sections of `ℐ_d` over `T` whose readings generate `ℱ'`.
 * [Stacks Project, Tag 085L](https://stacks.math.columbia.edu/tag/085L)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite TensorProduct
@@ -126,29 +123,29 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : Algebra
 of `G(V)`**, for `G` quasi-coherent: the unit section is the base-change comparison
 `Γ(T) ⊗_{𝒪(V)} G(V) ⟶ Γ(T, v^*G)` of Descent 03DX (2), whose coefficient map is bijective,
 precomposed with `g ↦ 1 ⊗ g`. -/
-theorem bijective_modulePullbackUnitSection_selfOpensChartDiagram_top (V : SmallEtale B S hS X.obj)
-    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left))
-    (G : Modules.{u, u} B S hS X.obj X.property) (hG : G.IsQuasicoherentOnSite) :
-    Function.Bijective (modulePullbackUnitSection B S hS (pointHom V.obj.hom) G
+theorem bijective_modulePullbackUnitSection_selfOpensChartDiagram_top (V : SmallEtale B S hS X.1)
+    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left))
+    (G : Modules.{u, u} B S hS X.1 X.2) (hG : G.IsQuasicoherentOnSite) :
+    Function.Bijective (modulePullbackUnitSection B S hS (pointHom V.1.hom) G
       (selfOpensChartDiagram V ⊤)) := by
-  let := chartDiagramAlgebra B S hS (pointHom V.obj.hom) (selfOpensChartDiagram V ⊤)
+  let := chartDiagramAlgebra B S hS (pointHom V.1.hom) (selfOpensChartDiagram V ⊤)
   have hbc := bijective_modulePullbackChartBaseChange_of_isQuasicoherentOnSite B S hS
-    (pointHom V.obj.hom) G hG (selfOpensChartDiagram V ⊤)
-    (isAffine_selfOpensTop V.obj.left) hV
+    (pointHom V.1.hom) G hG (selfOpensChartDiagram V ⊤)
+    (isAffine_selfOpensTop V.1.left) hV
   have h1 := TensorProduct.bijective_one_tmul_of_bijective_algebraMap
-    (R := chartRing B S hS X.obj X.property (selfOpensChartDiagram V ⊤).V)
-    (A := chartRing B S hS (yoneda.obj V.obj.left) (isAlgebraicSpace_yoneda B S hS V.obj.left)
+    (R := chartRing B S hS X.1 X.2 (selfOpensChartDiagram V ⊤).V)
+    (A := chartRing B S hS (yoneda.obj V.1.left) (isAlgebraicSpace_yoneda B S hS V.1.left)
       (selfOpensChartDiagram V ⊤).U)
     (M := G.val.obj (op (selfOpensChartDiagram V ⊤).V))
     (bijective_chartDiagramPullback_selfOpensChartDiagram_top V)
-  have e : modulePullbackUnitSection B S hS (pointHom V.obj.hom) G (selfOpensChartDiagram V ⊤) =
-      modulePullbackChartBaseChange B S hS (pointHom V.obj.hom) G
-        (selfOpensChartDiagram V ⊤) ∘ fun m => (1 : chartRing B S hS (yoneda.obj V.obj.left)
-          (isAlgebraicSpace_yoneda B S hS V.obj.left) (selfOpensChartDiagram V ⊤).U) ⊗ₜ[_] m := by
+  have e : modulePullbackUnitSection B S hS (pointHom V.1.hom) G (selfOpensChartDiagram V ⊤) =
+      modulePullbackChartBaseChange B S hS (pointHom V.1.hom) G
+        (selfOpensChartDiagram V ⊤) ∘ fun m => (1 : chartRing B S hS (yoneda.obj V.1.left)
+          (isAlgebraicSpace_yoneda B S hS V.1.left) (selfOpensChartDiagram V ⊤).U) ⊗ₜ[_] m := by
     funext m
     refine (modulePullbackUnitSection_eq_modulePullbackChartSection B S hS
-      (pointHom V.obj.hom) G (selfOpensChartDiagram V ⊤) m).trans ?_
-    exact ((modulePullbackChartBaseChange_tmul B S hS (pointHom V.obj.hom) G
+      (pointHom V.1.hom) G (selfOpensChartDiagram V ⊤) m).trans ?_
+    exact ((modulePullbackChartBaseChange_tmul B S hS (pointHom V.1.hom) G
       (selfOpensChartDiagram V ⊤) 1 m).trans (one_smul _ _)).symm
   rw [e]
   exact hbc.comp h1
@@ -158,11 +155,8 @@ theorem bijective_modulePullbackUnitSection_selfOpensChartDiagram_top (V : Small
 `g ∈ M(V)` to the unit section of `ψ(g)`, up to that identification.  This is the naturality of
 the unit of Stacks 03D7 in the module. -/
 theorem modulePullbackUnitSection_heq_of_comp_eqToHom {X' : AlgebraicSpaces B S hS}
-    (f : X' ⟶
-        X) (d : ChartDiagram B S hS X'.obj X.obj
-        f.hom) {M N : Modules.{u, u} B S hS X.obj X.property}
-    (ψ : M ⟶
-        N) {E : Modules.{u, u} B S hS X'.obj X'.property} (φ : (modulePullback B S hS f).obj M ⟶ E)
+    (f : X' ⟶ X) (d : ChartDiagram B S hS X'.1 X.1 f.hom) {M N : Modules.{u, u} B S hS X.1 X.2}
+    (ψ : M ⟶ N) {E : Modules.{u, u} B S hS X'.1 X'.2} (φ : (modulePullback B S hS f).obj M ⟶ E)
     (h : E = (modulePullback B S hS f).obj N)
     (hφ : φ ≫ eqToHom h = (modulePullback B S hS f).map ψ) (g : M.val.obj (op d.V)) :
     HEq (φ.val.app (op d.U) (modulePullbackUnitSection B S hS f M d g))
@@ -177,18 +171,19 @@ pullback of modules (`AlgebraicGeometry.Space.chartOpenReading` is that unit sec
 section of the Zariski reading of the pulled-back algebra). -/
 theorem chartOpenReading_heq_modulePullbackUnitSection
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X))
-    (V : SmallEtale B S hS X.obj) (O : (chartScheme (idEtaleChart B S hS V.obj.left)).Opens) (n : ℤ)
+    (V : SmallEtale B S hS X.1) (O : (chartScheme (idEtaleChart B S hS V.1.left)).Opens) (n : ℤ)
     (a : (A.piece n).val.obj (op V)) :
     HEq (chartOpenReading A V O n a)
-      (modulePullbackUnitSection B S hS (pointHom V.obj.hom) (A.piece n)
+      (modulePullbackUnitSection B S hS (pointHom V.1.hom) (A.piece n)
         (selfOpensChartDiagram V O) a) :=
   HEq.rfl
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck in
 /-- **The range of a monomorphism out of a quasi-coherent module of finite type is a
 quasi-coherent submodule of finite type** of the target: it is isomorphic to the source. -/
 theorem isQuasicoherentOnSite_and_isFiniteType_monoRangeSubmodule
-    {G P : Modules.{u, u} B S hS X.obj X.property} (φ : G ⟶
-        P) [Mono φ] (hq : G.IsQuasicoherentOnSite)
+    {G P : Modules.{u, u} B S hS X.1 X.2} (φ : G ⟶ P) [Mono φ] (hq : G.IsQuasicoherentOnSite)
     (hf : G.IsFiniteTypeOnSite) :
     SheafOfModules.IsQuasicoherentOnSite
         (Stacks.SheafOfModules.ImageSubsheaf.monoRangeSubmodule φ).toSheafOfModules ∧
@@ -252,7 +247,7 @@ namespace AlgebraicGeometry.Space.RelativeProjSituation
 open Stacks.AlgebraicGeometry.RelativeProjGradedIdeal
 
 variable (s : RelativeProjSituation.{u, u})
-  (V : SmallEtale s.shrink.site s.shrink.base s.shrink.containsBase s.shrink.space.obj)
+  (V : SmallEtale s.shrink.site s.shrink.base s.shrink.containsBase s.shrink.space.1)
 
 /-- The chart diagram `⊤ ⊆ T ⟶ V` of an étale chart, spelled through `s.site`. -/
 local notation "𝒹" => selfOpensChartDiagram (B := s.site) (S := s.base) (hS := s.containsBase)
@@ -264,18 +259,18 @@ theorem chartOpenReading_heq_pointImageMap_app_unitSection {d : ℤ}
     (ℱ : (s.algebra.piece d).Submodule) (g : ℱ.toSheafOfModules.val.obj (op V)) :
     HEq (chartOpenReading s.shrink.algebra V ⊤ d
         ((ℱ.ι ≫ (s.smallAlgebraPieceIso d).inv).val.app (op V) g))
-      ((s.pointImageMap (T := V.obj.left) V.obj.hom ℱ).val.app (op (𝒹).U)
-        (modulePullbackUnitSection s.site s.base s.containsBase (pointHom (X := s.space) V.obj.hom)
+      ((s.pointImageMap (T := V.1.left) V.1.hom ℱ).val.app (op (𝒹).U)
+        (modulePullbackUnitSection s.site s.base s.containsBase (pointHom (X := s.space) V.1.hom)
           ℱ.toSheafOfModules 𝒹 g)) := by
-  have e1 := modulePullbackUnitSection_heq_of_comp_eqToHom (pointHom (X := s.space) V.obj.hom) 𝒹
-    (ℱ.ι ≫ (s.smallAlgebraPieceIso d).inv) (s.pointImageMap (T := V.obj.left) V.obj.hom ℱ)
-    (s.etalePointAlgebra_shrink_piece_eq (T := V.obj.left) V.obj.hom d)
-    (s.pointImageMap_comp_eqToHom (T := V.obj.left) V.obj.hom ℱ) g
+  have e1 := modulePullbackUnitSection_heq_of_comp_eqToHom (pointHom (X := s.space) V.1.hom) 𝒹
+    (ℱ.ι ≫ (s.smallAlgebraPieceIso d).inv) (s.pointImageMap (T := V.1.left) V.1.hom ℱ)
+    (s.etalePointAlgebra_shrink_piece_eq (T := V.1.left) V.1.hom d)
+    (s.pointImageMap_comp_eqToHom (T := V.1.left) V.1.hom ℱ) g
   have e3 : HEq (modulePullbackUnitSection s.site s.base s.containsBase
-      (pointHom (X := s.space) V.obj.hom) (s.smallAlgebra.piece d) 𝒹
+      (pointHom (X := s.space) V.1.hom) (s.smallAlgebra.piece d) 𝒹
         ((ℱ.ι ≫ (s.smallAlgebraPieceIso d).inv).val.app (op (𝒹).V) g))
       (modulePullbackUnitSection s.shrink.site s.shrink.base s.shrink.containsBase
-        (pointHom (X := s.shrink.space) V.obj.hom) (s.shrink.algebra.piece d)
+        (pointHom (X := s.shrink.space) V.1.hom) (s.shrink.algebra.piece d)
         (selfOpensChartDiagram V ⊤)
         ((ℱ.ι ≫ (s.smallAlgebraPieceIso d).inv).val.app (op V) g)) := HEq.rfl
   exact ((chartOpenReading_heq_modulePullbackUnitSection s.shrink.algebra V ⊤ d
@@ -286,15 +281,15 @@ theorem chartOpenReading_heq_pointImageMap_app_unitSection {d : ℤ}
 sections, lies in `𝒢`. -/
 theorem mem_pointZariskiImageSubmodule_of_heq_chartOpenReading {d : ℤ}
     (ℱ : (s.algebra.piece d).Submodule) (g : ℱ.toSheafOfModules.val.obj (op V))
-    {x : ((s.shrink.pointAlgebra V.obj.left V.obj.hom).piece d).val.obj (op ⊤)}
+    {x : ((s.shrink.pointAlgebra V.1.left V.1.hom).piece d).val.obj (op ⊤)}
     (hx : HEq x (chartOpenReading s.shrink.algebra V ⊤ d
         ((ℱ.ι ≫ (s.smallAlgebraPieceIso d).inv).val.app (op V) g))) :
-    x ∈ (s.pointZariskiImageSubmodule (T := V.obj.left) V.obj.hom ℱ).toSubmodule.obj (op ⊤) :=
-  mem_of_heq_zariskiImage (B := s.site) (S := s.base) (hS := s.containsBase) V.obj.left
-    (s.pointImageMap (T := V.obj.left) V.obj.hom ℱ)
-    (s.pointAlgebra_shrink_piece_eq (T := V.obj.left) V.obj.hom d)
-    (s.pointZariskiImageSubmodule_heq (T := V.obj.left) (f := V.obj.hom) ℱ)
-    (modulePullbackUnitSection s.site s.base s.containsBase (pointHom (X := s.space) V.obj.hom)
+    x ∈ (s.pointZariskiImageSubmodule (T := V.1.left) V.1.hom ℱ).toSubmodule.obj (op ⊤) :=
+  mem_of_heq_zariskiImage (B := s.site) (S := s.base) (hS := s.containsBase) V.1.left
+    (s.pointImageMap (T := V.1.left) V.1.hom ℱ)
+    (s.pointAlgebra_shrink_piece_eq (T := V.1.left) V.1.hom d)
+    (s.pointZariskiImageSubmodule_heq (T := V.1.left) (f := V.1.hom) ℱ)
+    (modulePullbackUnitSection s.site s.base s.containsBase (pointHom (X := s.space) V.1.hom)
       ℱ.toSheafOfModules 𝒹 g)
     (hx.trans (s.chartOpenReading_heq_pointImageMap_app_unitSection V ℱ g))
 
@@ -302,22 +297,22 @@ theorem mem_pointZariskiImageSubmodule_of_heq_chartOpenReading {d : ℤ}
 are the readings of the sections of `ℱ` over `V`**, for `ℱ` quasi-coherent, up to the two
 spellings of the sections of `(v^*𝒜)_d`. -/
 theorem exists_heq_chartOpenReading_of_mem_pointZariskiImageSubmodule
-    (hV : IsAffine ((BigFppfOver.toScheme s.site s.base s.containsBase).obj V.obj.left)) {d : ℤ}
+    (hV : IsAffine ((BigFppfOver.toScheme s.site s.base s.containsBase).obj V.1.left)) {d : ℤ}
     (ℱ : (s.algebra.piece d).Submodule) (hℱ : ℱ.toSheafOfModules.IsQuasicoherentOnSite)
-    {x : ((s.shrink.pointAlgebra V.obj.left V.obj.hom).piece d).val.obj (op ⊤)}
-    (hx : x ∈ (s.pointZariskiImageSubmodule (T := V.obj.left) V.obj.hom ℱ).toSubmodule.obj
+    {x : ((s.shrink.pointAlgebra V.1.left V.1.hom).piece d).val.obj (op ⊤)}
+    (hx : x ∈ (s.pointZariskiImageSubmodule (T := V.1.left) V.1.hom ℱ).toSubmodule.obj
       (op ⊤)) :
     ∃ g : ℱ.toSheafOfModules.val.obj (op V),
       HEq x (chartOpenReading s.shrink.algebra V ⊤ d
         ((ℱ.ι ≫ (s.smallAlgebraPieceIso d).inv).val.app (op V) g)) := by
   obtain ⟨c, hc⟩ := exists_heq_of_mem_zariskiImage (B := s.site) (S := s.base)
-    (hS := s.containsBase) V.obj.left (s.pointImageMap (T := V.obj.left) V.obj.hom ℱ)
-    (s.pointAlgebra_shrink_piece_eq (T := V.obj.left) V.obj.hom d)
-    (s.pointZariskiImageSubmodule_heq (T := V.obj.left) (f := V.obj.hom) ℱ) hV
+    (hS := s.containsBase) V.1.left (s.pointImageMap (T := V.1.left) V.1.hom ℱ)
+    (s.pointAlgebra_shrink_piece_eq (T := V.1.left) V.1.hom d)
+    (s.pointZariskiImageSubmodule_heq (T := V.1.left) (f := V.1.hom) ℱ) hV
     (isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite s.site s.base
-      s.containsBase (pointHom (X := s.space) V.obj.hom) _ hℱ)
+      s.containsBase (pointHom (X := s.space) V.1.hom) _ hℱ)
     (isQuasicoherentOnSite_etalePointAlgebra_piece s.shrink.algebra s.shrink.isQuasicoherent
-      V.obj.hom d) hx
+      V.1.hom d) hx
   obtain ⟨g, rfl⟩ := (bijective_modulePullbackUnitSection_selfOpensChartDiagram_top (B := s.site)
     (X := s.space) V hV ℱ.toSheafOfModules hℱ).2 c
   exact ⟨g, hc.trans (s.chartOpenReading_heq_pointImageMap_app_unitSection V ℱ g).symm⟩
@@ -326,18 +321,18 @@ theorem exists_heq_chartOpenReading_of_mem_pointZariskiImageSubmodule
 `ℱ' ⊆ (v^*𝒜)_d` lies in the image `𝒢` of `v^*ℱ` as soon as a set generating its global sections
 consists of readings of sections of `ℱ` over `V`. -/
 theorem le_pointZariskiImageSubmodule_of_span_eq_top
-    (hV : IsAffine ((BigFppfOver.toScheme s.site s.base s.containsBase).obj V.obj.left)) {d : ℤ}
-    (ℱ' : ((s.shrink.pointAlgebra V.obj.left V.obj.hom).piece d).Submodule)
+    (hV : IsAffine ((BigFppfOver.toScheme s.site s.base s.containsBase).obj V.1.left)) {d : ℤ}
+    (ℱ' : ((s.shrink.pointAlgebra V.1.left V.1.hom).piece d).Submodule)
     (hℱ'q : ℱ'.toSheafOfModules.IsQuasicoherent) (ℱ : (s.algebra.piece d).Submodule)
     (gens : Set Γ((show ((BigFppfOver.toScheme s.shrink.site s.shrink.base
-      s.shrink.containsBase).obj V.obj.left).Modules from ℱ'.toSheafOfModules), ⊤))
+      s.shrink.containsBase).obj V.1.left).Modules from ℱ'.toSheafOfModules), ⊤))
     (hgens : Submodule.span Γ(((BigFppfOver.toScheme s.shrink.site s.shrink.base
-      s.shrink.containsBase).obj V.obj.left), ⊤) gens = ⊤)
+      s.shrink.containsBase).obj V.1.left), ⊤) gens = ⊤)
     (h : ∀ w ∈ gens, ∃ b ∈ ℱ.obj (op V),
       chartOpenReading s.shrink.algebra V ⊤ d
         ((s.smallAlgebraPieceIso d).inv.val.app (op V) b) = ℱ'.ι.val.app (op ⊤) w) :
-    ℱ' ≤ s.pointZariskiImageSubmodule (T := V.obj.left) V.obj.hom ℱ := by
-  have : IsAffine ((BigFppfOver.toScheme s.site s.base s.containsBase).obj V.obj.left) := hV
+    ℱ' ≤ s.pointZariskiImageSubmodule (T := V.1.left) V.1.hom ℱ := by
+  have : IsAffine ((BigFppfOver.toScheme s.site s.base s.containsBase).obj V.1.left) := hV
   have := hℱ'q
   refine Scheme.Modules.submodule_le_of_obj_top_le
     (obj_top_le_of_span_eq_top gens hgens fun w hw => ?_)
@@ -348,30 +343,30 @@ theorem le_pointZariskiImageSubmodule_of_span_eq_top
 finite type `ℱ' ⊆ (v^*𝒜)_d` has a finite set of global sections such that `ℱ'` lies in the image
 `𝒢` of `v^*ℱ` for every `ℱ` whose sections over `V` read to all of them. -/
 theorem exists_finset_le_pointZariskiImageSubmodule
-    (hV : IsAffine ((BigFppfOver.toScheme s.site s.base s.containsBase).obj V.obj.left)) {d : ℤ}
-    (ℱ' : ((s.shrink.pointAlgebra V.obj.left V.obj.hom).piece d).Submodule)
+    (hV : IsAffine ((BigFppfOver.toScheme s.site s.base s.containsBase).obj V.1.left)) {d : ℤ}
+    (ℱ' : ((s.shrink.pointAlgebra V.1.left V.1.hom).piece d).Submodule)
     (hℱ'q : ℱ'.toSheafOfModules.IsQuasicoherent)
     (hℱ'f : SheafOfModules.IsFiniteType.{u, u, u} ℱ'.toSheafOfModules) :
-    ∃ gens : Finset (((s.shrink.pointAlgebra V.obj.left V.obj.hom).piece d).val.obj (op ⊤)),
+    ∃ gens : Finset (((s.shrink.pointAlgebra V.1.left V.1.hom).piece d).val.obj (op ⊤)),
       (∀ w ∈ gens, w ∈ ℱ'.obj (op ⊤)) ∧
         ∀ ℱ : (s.algebra.piece d).Submodule, (∀ w ∈ gens, ∃ b ∈ ℱ.obj (op V),
           chartOpenReading s.shrink.algebra V ⊤ d
             ((s.smallAlgebraPieceIso d).inv.val.app (op V) b) = w) →
-          ℱ' ≤ s.pointZariskiImageSubmodule (T := V.obj.left) V.obj.hom ℱ := by
+          ℱ' ≤ s.pointZariskiImageSubmodule (T := V.1.left) V.1.hom ℱ := by
   classical
   have : IsAffine ((BigFppfOver.toScheme s.shrink.site s.shrink.base s.shrink.containsBase).obj
-    V.obj.left) := hV
+    V.1.left) := hV
   have hfin :=
     @Stacks.AlgebraicGeometry.FiniteTypeSubmodule.module_finite_sections_of_isFiniteType_restrict
-      ((BigFppfOver.toScheme s.shrink.site s.shrink.base s.shrink.containsBase).obj V.obj.left)
+      ((BigFppfOver.toScheme s.shrink.site s.shrink.base s.shrink.containsBase).obj V.1.left)
       (show ((BigFppfOver.toScheme s.shrink.site s.shrink.base s.shrink.containsBase).obj
-        V.obj.left).Modules from ℱ'.toSheafOfModules) hℱ'q ⊤ (isAffineOpen_top _)
+        V.1.left).Modules from ℱ'.toSheafOfModules) hℱ'q ⊤ (isAffineOpen_top _)
       (@Stacks.AlgebraicGeometry.CoherentTFAE.isFiniteType_restrict _ _ (⊤ : Scheme.Opens _).ι _
         ℱ'.toSheafOfModules hℱ'f)
   obtain ⟨S, hS⟩ := hfin.fg_top
   refine ⟨S.image (fun x => ℱ'.ι.val.app (op ⊤) x), fun w hw => ?_, fun ℱ h => ?_⟩
   · obtain ⟨x, -, rfl⟩ := Finset.mem_image.1 hw
-    exact x.property
+    exact x.2
   · exact s.le_pointZariskiImageSubmodule_of_span_eq_top V hV ℱ' hℱ'q ℱ (S : Set _) hS
       fun x hx => h _ (Finset.mem_image_of_mem _ hx)
 
@@ -381,26 +376,28 @@ carried into `ℐ_d` by the comparison of the re-presented algebra. -/
 theorem pointZariskiImageSubmodule_le_twistKer
     {Z : (BigFppfOver s.site s.base s.containsBase)ᵒᵖ ⥤ Type u} {i : Z ⟶ s.relativeProjFunctor}
     (hi : IsClosedImmersion s.site s.base s.containsBase i)
-    (hV : IsAffine ((BigFppfOver.toScheme s.site s.base s.containsBase).obj V.obj.left))
-    [_root_.AlgebraicGeometry.IsClosedImmersion (s.fibreClosedImmersion hi V.obj.left V.obj.hom)]
-    [QuasiCompact (relativeProj (s.shrink.pointAlgebra V.obj.left V.obj.hom)).toBase] {d : ℕ}
+    (hV : IsAffine ((BigFppfOver.toScheme s.site s.base s.containsBase).obj V.1.left))
+    [_root_.AlgebraicGeometry.IsClosedImmersion (s.fibreClosedImmersion hi V.1.left V.1.hom)]
+    [QuasiCompact (relativeProj (s.shrink.pointAlgebra V.1.left V.1.hom)).toBase] {d : ℕ}
     (ℱ : (s.algebra.piece (d : ℤ)).Submodule) (hℱ : ℱ.toSheafOfModules.IsQuasicoherentOnSite)
     (h : ∀ b ∈ ℱ.obj (op V), s.IsChartEquation hi d V
       ((s.smallAlgebraPieceIso (d : ℤ)).inv.val.app (op V) b)) :
-    s.pointZariskiImageSubmodule (T := V.obj.left) V.obj.hom ℱ ≤
-      (twistKerGradedIdeal (s.shrink.pointAlgebra V.obj.left V.obj.hom)
+    s.pointZariskiImageSubmodule (T := V.1.left) V.1.hom ℱ ≤
+      (twistKerGradedIdeal (s.shrink.pointAlgebra V.1.left V.1.hom)
         (Stacks.AlgebraicGeometry.GluedTwistAlgebra.twistDataOfGradedAlgebra _)
-        (s.fibreClosedImmersion hi V.obj.left V.obj.hom)).piece (d : ℤ) := by
-  have : IsAffine ((BigFppfOver.toScheme s.site s.base s.containsBase).obj V.obj.left) := hV
-  have := s.isQuasicoherent_pointZariskiImageSubmodule (T := V.obj.left) V.obj.hom ℱ hℱ
+        (s.fibreClosedImmersion hi V.1.left V.1.hom)).piece (d : ℤ) := by
+  have : IsAffine ((BigFppfOver.toScheme s.site s.base s.containsBase).obj V.1.left) := hV
+  have := s.isQuasicoherent_pointZariskiImageSubmodule (T := V.1.left) V.1.hom ℱ hℱ
   refine Scheme.Modules.submodule_le_of_obj_top_le fun x hx => ?_
   obtain ⟨g, hg⟩ := s.exists_heq_chartOpenReading_of_mem_pointZariskiImageSubmodule V hV ℱ hℱ hx
   refine (twistEquationSection_eq_zero_iff _ _ d x).1 ?_
-  exact (congrArg (twistEquationSection (s.shrink.pointAlgebra V.obj.left V.obj.hom)
-    (s.fibreClosedImmersion hi V.obj.left V.obj.hom) d) (eq_of_heq hg)).trans
-    (IsChartEquation.twistEquationSection_eq_zero s hi hV (h g.val g.property))
+  exact (congrArg (twistEquationSection (s.shrink.pointAlgebra V.1.left V.1.hom)
+    (s.fibreClosedImmersion hi V.1.left V.1.hom) d) (eq_of_heq hg)).trans
+    (IsChartEquation.twistEquationSection_eq_zero s hi hV (h g.1 g.2))
 
 omit V in
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck in
 /-- **The globalization step of Stacks 085N.**  Let `X` be quasi-compact and quasi-separated,
 `i : Z ⟶ P` a closed immersion with `π` quasi-compact, `V = (T, v)` an affine étale chart of `X`
 and `ℱ' ⊆ (v^*𝒜)_d` a quasi-coherent finite type submodule of equations of the fibre `Z_T`.  Then
@@ -414,32 +411,31 @@ The readings of finitely many generators of `ℱ'` over `T` are sections of the 
 them; `ℱ'` lies in `𝒢` because its generators do, and `𝒢` consists of equations because its
 global sections are readings of sections of `ℱ ⊆ ℐ_d`. -/
 theorem exists_finiteType_le_pointZariskiImageSubmodule
-    (hX : IsQuasiCompactSpace s.site s.base s.containsBase s.space.obj)
+    (hX : IsQuasiCompactSpace s.site s.base s.containsBase s.space.1)
     (hXqs : IsAbsolutelyQuasiSeparated s.site s.base s.containsBase s.site.contains_terminal
-      s.space.obj)
+      s.space.1)
     {Z : (BigFppfOver s.site s.base s.containsBase)ᵒᵖ ⥤ Type u} {i : Z ⟶ s.relativeProjFunctor}
     (hi : IsClosedImmersion s.site s.base s.containsBase i)
     (hπ : IsQuasiCompact s.site s.base s.containsBase s.relativeProjπ)
-    (V : SmallEtale s.shrink.site s.shrink.base s.shrink.containsBase s.shrink.space.obj)
-    (hV : IsAffine ((BigFppfOver.toScheme s.site s.base s.containsBase).obj V.obj.left))
-    [hiV : _root_.AlgebraicGeometry.IsClosedImmersion
-        (s.fibreClosedImmersion hi V.obj.left V.obj.hom)]
-    [hπV : QuasiCompact (relativeProj (s.shrink.pointAlgebra V.obj.left V.obj.hom)).toBase] {d : ℕ}
-    (ℱ' : ((s.shrink.pointAlgebra V.obj.left V.obj.hom).piece (d : ℤ)).Submodule)
+    (V : SmallEtale s.shrink.site s.shrink.base s.shrink.containsBase s.shrink.space.1)
+    (hV : IsAffine ((BigFppfOver.toScheme s.site s.base s.containsBase).obj V.1.left))
+    [hiV : _root_.AlgebraicGeometry.IsClosedImmersion (s.fibreClosedImmersion hi V.1.left V.1.hom)]
+    [hπV : QuasiCompact (relativeProj (s.shrink.pointAlgebra V.1.left V.1.hom)).toBase] {d : ℕ}
+    (ℱ' : ((s.shrink.pointAlgebra V.1.left V.1.hom).piece (d : ℤ)).Submodule)
     (hℱ'q : ℱ'.toSheafOfModules.IsQuasicoherent)
     (hℱ'f : SheafOfModules.IsFiniteType.{u, u, u} ℱ'.toSheafOfModules)
-    (hℱ'K : ℱ' ≤ (twistKerGradedIdeal (s.shrink.pointAlgebra V.obj.left V.obj.hom)
+    (hℱ'K : ℱ' ≤ (twistKerGradedIdeal (s.shrink.pointAlgebra V.1.left V.1.hom)
       (Stacks.AlgebraicGeometry.GluedTwistAlgebra.twistDataOfGradedAlgebra _)
-      (s.fibreClosedImmersion hi V.obj.left V.obj.hom)).piece (d : ℤ)) :
+      (s.fibreClosedImmersion hi V.1.left V.1.hom)).piece (d : ℤ)) :
     ∃ (ℱ : (s.algebra.piece (d : ℤ)).Submodule) (_ : ℱ.toSheafOfModules.IsQuasicoherentOnSite),
       SheafOfModules.IsFiniteType ℱ.toSheafOfModules ∧
-        ℱ' ≤ s.pointZariskiImageSubmodule (T := V.obj.left) V.obj.hom ℱ ∧
-          s.pointZariskiImageSubmodule (T := V.obj.left) V.obj.hom ℱ ≤
-            (twistKerGradedIdeal (s.shrink.pointAlgebra V.obj.left V.obj.hom)
+        ℱ' ≤ s.pointZariskiImageSubmodule (T := V.1.left) V.1.hom ℱ ∧
+          s.pointZariskiImageSubmodule (T := V.1.left) V.1.hom ℱ ≤
+            (twistKerGradedIdeal (s.shrink.pointAlgebra V.1.left V.1.hom)
               (Stacks.AlgebraicGeometry.GluedTwistAlgebra.twistDataOfGradedAlgebra _)
-              (s.fibreClosedImmersion hi V.obj.left V.obj.hom)).piece (d : ℤ) := by
+              (s.fibreClosedImmersion hi V.1.left V.1.hom)).piece (d : ℤ) := by
   classical
-  have : IsAffine ((BigFppfOver.toScheme s.site s.base s.containsBase).obj V.obj.left) := hV
+  have : IsAffine ((BigFppfOver.toScheme s.site s.base s.containsBase).obj V.1.left) := hV
   have := hℱ'q
   have := hℱ'f
   obtain ⟨gens, hgens, hgensle⟩ :=
@@ -447,15 +443,15 @@ theorem exists_finiteType_le_pointZariskiImageSubmodule
   have hρ := bijective_chartOpenReading_top s.shrink.algebra V hV (d : ℤ)
     (s.shrink.isQuasicoherent (d : ℤ))
   obtain ⟨a, hay⟩ : ∃ a : gens → (s.shrink.algebra.piece (d : ℤ)).val.obj (op V),
-      ∀ j, chartOpenReading s.shrink.algebra V ⊤ (d : ℤ) (a j) = j.val :=
-    ⟨fun j => Function.surjInv hρ.2 j.val, fun j => Function.surjInv_eq hρ.2 j.val⟩
+      ∀ j, chartOpenReading s.shrink.algebra V ⊤ (d : ℤ) (a j) = j.1 :=
+    ⟨fun j => Function.surjInv hρ.2 j.1, fun j => Function.surjInv_eq hρ.2 j.1⟩
   have ha : ∀ j, a j ∈ (s.chartIdeal hi hπ d).obj (op V) := fun j =>
     s.isChartEquation_of_twistEquationSection_eq_zero hi (a j)
-      ((congrArg (twistEquationSection (s.shrink.pointAlgebra V.obj.left V.obj.hom)
-        (s.fibreClosedImmersion hi V.obj.left V.obj.hom) d) (hay j)).trans
-        ((twistEquationSection_eq_zero_iff _ _ d j.val).2
+      ((congrArg (twistEquationSection (s.shrink.pointAlgebra V.1.left V.1.hom)
+        (s.fibreClosedImmersion hi V.1.left V.1.hom) d) (hay j)).trans
+        ((twistEquationSection_eq_zero_iff _ _ d j.1).2
           (PresheafOfModules.Submodule.le_iff.mp (SheafOfModules.Submodule.le_iff.mp hℱ'K)
-            (op ⊤) (hgens j.val j.property))))
+            (op ⊤) (hgens j.1 j.2))))
   obtain ⟨N, hNq, hNf, hNmem⟩ := exists_isFiniteType_submodule_mem_of_qcqs (B := s.site)
     (S := s.base) (hS := s.containsBase)
     s.site.contains_terminal s.space hX hXqs (s.chartIdeal hi hπ d).toSheafOfModules
@@ -463,17 +459,17 @@ theorem exists_finiteType_le_pointZariskiImageSubmodule
     (fun j => ⟨a j, ha j⟩)
   obtain ⟨φ0, hφ0app, hφ0⟩ : ∃ φ0 : N.toSheafOfModules ⟶ s.algebra.piece (d : ℤ),
       (∀ m : N.toSheafOfModules.val.obj (op V), (s.smallAlgebraPieceIso (d : ℤ)).inv.val.app
-        (op V) (φ0.val.app (op V) m) = m.val.val) ∧ Mono φ0 := by
+        (op V) (φ0.val.app (op V) m) = m.1.1) ∧ Mono φ0 := by
     let ιI : ((s.chartIdeal hi hπ d).toSheafOfModules :
-        Modules.{u, u} s.site s.base s.containsBase s.space.obj s.space.property) ⟶
+        Modules.{u, u} s.site s.base s.containsBase s.space.1 s.space.2) ⟶
         s.smallAlgebra.piece (d : ℤ) := (s.chartIdeal hi hπ d).ι
     exact ⟨N.ι ≫ ιI ≫ (s.smallAlgebraPieceIso (d : ℤ)).hom, fun m =>
       congrArg (fun χ : s.smallAlgebra.piece (d : ℤ) ⟶ s.smallAlgebra.piece (d : ℤ) =>
-        χ.val.app (op V) m.val.val) (s.smallAlgebraPieceIso (d : ℤ)).hom_inv_id,
+        χ.val.app (op V) m.1.1) (s.smallAlgebraPieceIso (d : ℤ)).hom_inv_id,
       @mono_comp _ _ _ _ _ N.ι (SheafOfModules.Submodule.mono_ι_via_forget N) _
         (@mono_comp _ _ _ _ _ ιI
           (SheafOfModules.Submodule.mono_ι_via_forget (s.chartIdeal hi hπ d)) _
-          (IsIso.mono_of_iso (s.smallAlgebraPieceIso (d : ℤ)).hom))⟩
+          (inferInstanceAs (Mono (s.smallAlgebraPieceIso (d : ℤ)).hom)))⟩
   obtain ⟨hℱq, hℱf⟩ := @isQuasicoherentOnSite_and_isFiniteType_monoRangeSubmodule s.site s.base
     s.containsBase s.space _ _ φ0 hφ0 hNq hNf
   obtain ⟨ℱ, hℱq, hℱf, hmem⟩ : ∃ ℱ : (s.algebra.piece (d : ℤ)).Submodule,
@@ -485,7 +481,7 @@ theorem exists_finiteType_le_pointZariskiImageSubmodule
   · exact ⟨φ0.val.app (op V) ⟨⟨a ⟨w, hw⟩, ha ⟨w, hw⟩⟩, hNmem ⟨w, hw⟩⟩, (hmem _).2 ⟨_, rfl⟩,
       (congrArg (chartOpenReading s.shrink.algebra V ⊤ (d : ℤ)) (hφ0app _)).trans (hay ⟨w, hw⟩)⟩
   · obtain ⟨m, rfl⟩ := (hmem b).1 hb
-    exact (congrArg (s.IsChartEquation hi d V) (hφ0app m)).mpr m.val.property
+    exact (congrArg (s.IsChartEquation hi d V) (hφ0app m)).mpr m.1.2
 
 end AlgebraicGeometry.Space.RelativeProjSituation
 

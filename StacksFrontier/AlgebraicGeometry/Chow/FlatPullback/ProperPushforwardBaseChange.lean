@@ -316,7 +316,7 @@ theorem flatPullback_properPushforward_of_finite_support
     (hf : f ≫ sY = sX) (hg : g ≫ sY = sY') (hg' : g' ≫ sX = sX')
     (r : ℕ) (hgr : AlgebraicGeometry.RelativeDimension g r)
     (k : ℤ) (α : CycleGroup C sX k)
-    (hfin : (Function.support (α.val : X → ℤ)).Finite) :
+    (hfin : (Function.support (α.1 : X → ℤ)).Finite) :
     letI : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian sX
     letI : IsProper f' := MorphismProperty.of_isPullback hsq inferInstance
     letI : LocallyOfFiniteType g' := MorphismProperty.of_isPullback hsq.flip inferInstance
@@ -345,17 +345,17 @@ theorem flatPullback_properPushforward_of_finite_support
     AlgebraicGeometry.RelativeDimension.of_isPullback hsq.flip hgr
   have hf' := comp_eq_of_isPullback hsq hf hg hg'
   have hdim : ∀ x ∈ hfin.toFinset, relativeDimension C.dimensionFunction sX x = k := fun x hx ↦
-    (mem_cyclesOfDimension_iff_forall_point C sX k α.val).mp α.property x (hfin.mem_toFinset.mp hx)
+    (mem_cyclesOfDimension_iff_forall_point C sX k α.1).mp α.2 x (hfin.mem_toFinset.mp hx)
   let L : CycleGroup C sX k →+ CycleGroup C sY' (k + (r : ℤ)) :=
     (flatPullback C sY' sY g hg r hgr k).comp (properPushforwardHom C sX sY f hf k)
   let R : CycleGroup C sX k →+ CycleGroup C sY' (k + (r : ℤ)) :=
     (properPushforwardHom C sX' sY' f' hf' (k + (r : ℤ))).comp
       (flatPullback C sX' sX g' hg' r hgr' k)
-  change L α = R α
+  show L α = R α
   rw [eq_finsetSum_cycleAssociatedToIntegralComponentAt C sX k α hfin, map_sum, map_sum]
   refine Finset.sum_congr rfl fun x hx ↦ ?_
   rw [map_zsmul, map_zsmul]
-  refine congrArg (fun z ↦ α.val x • z) ?_
+  refine congrArg (fun z ↦ α.1 x • z) ?_
   let : ((Scheme.Modules.pushforward f).obj
       ((Scheme.Modules.pushforward (integralComponentAt x).subschemeι).obj
         (Ample.unitModule (integralComponentAt x).subscheme))).IsCoherent := hcoh x
@@ -439,33 +439,33 @@ theorem flatPullback_properPushforward
     intro y
     -- the fibre of `f` over `g y` is compact, so it meets the support of `α` in a finite set
     obtain ⟨β, hβfin, hagree⟩ : ∃ β : CycleGroup C sX k,
-        (Function.support (β.val : X → ℤ)).Finite ∧
-          ∀ x ∈ f.base ⁻¹' {g.base y}, β.val x = α.val x := by
-      have hfibfin : (f.base ⁻¹' {g.base y} ∩ Function.support (α.val : X → ℤ)).Finite :=
-        α.val.locallyFiniteSupport.finite_inter_support_of_isCompact
+        (Function.support (β.1 : X → ℤ)).Finite ∧
+          ∀ x ∈ f.base ⁻¹' {g.base y}, β.1 x = α.1 x := by
+      have hfibfin : (f.base ⁻¹' {g.base y} ∩ Function.support (α.1 : X → ℤ)).Finite :=
+        α.1.locallyFiniteSupport.finite_inter_support_of_isCompact
           (f.isProperMap.isCompact_preimage (isCompact_singleton (x := g.base y)))
       refine ⟨cycleRestrict C sX k α
-        (f.base ⁻¹' {g.base y} ∩ Function.support (α.val : X → ℤ)), ?_, ?_⟩
+        (f.base ⁻¹' {g.base y} ∩ Function.support (α.1 : X → ℤ)), ?_, ?_⟩
       · refine hfibfin.subset fun x hx ↦ ?_
         by_contra hxs
         exact hx (cycleRestrict_apply_of_notMem C sX k α hxs)
       · intro x hx
-        by_cases hxs : x ∈ f.base ⁻¹' {g.base y} ∩ Function.support (α.val : X → ℤ)
+        by_cases hxs : x ∈ f.base ⁻¹' {g.base y} ∩ Function.support (α.1 : X → ℤ)
         · exact cycleRestrict_apply_of_mem C sX k α hxs
         · rw [cycleRestrict_apply_of_notMem C sX k α hxs]
           exact (not_not.mp fun h ↦ hxs ⟨hx, Ne.symm h⟩)
     -- the left-hand coefficient at `y` sees `α` only on that fibre
-    have hLHS : (flatPullback C sY' sY g hg r hgr k (properPushforward C sX sY f hf k α)).val y =
-        (flatPullback C sY' sY g hg r hgr k (properPushforward C sX sY f hf k β)).val y := by
+    have hLHS : (flatPullback C sY' sY g hg r hgr k (properPushforward C sX sY f hf k α)).1 y =
+        (flatPullback C sY' sY g hg r hgr k (properPushforward C sX sY f hf k β)).1 y := by
       rw [flatPullback_apply, flatPullback_apply, properPushforward_apply,
         properPushforward_apply]
       refine congrArg (· * flatPullbackWeight C sY' g (k + (r : ℤ)) y) ?_
       exact finsum_mem_congr rfl fun x hx ↦ by rw [hagree x hx]
     -- so does the right-hand coefficient, because `g'` carries `f'⁻¹(y)` into that fibre
     have hRHS : (properPushforward C sX' sY' f' hf' (k + (r : ℤ))
-          (flatPullback C sX' sX g' hg' r hgr' k α)).val y =
+          (flatPullback C sX' sX g' hg' r hgr' k α)).1 y =
         (properPushforward C sX' sY' f' hf' (k + (r : ℤ))
-          (flatPullback C sX' sX g' hg' r hgr' k β)).val y := by
+          (flatPullback C sX' sX g' hg' r hgr' k β)).1 y := by
       rw [properPushforward_apply, properPushforward_apply]
       refine finsum_mem_congr rfl fun x' hx' ↦ ?_
       have hmem : g'.base x' ∈ f.base ⁻¹' {g.base y} := by
@@ -473,7 +473,7 @@ theorem flatPullback_properPushforward
           Set.mem_singleton_iff.mp (Set.mem_preimage.mp hx')]
       rw [flatPullback_apply, flatPullback_apply, hagree _ hmem]
     rw [hLHS, hRHS]
-    exact congrArg (fun z : CycleGroup C sY' (k + (r : ℤ)) ↦ z.val y)
+    exact congrArg (fun z : CycleGroup C sY' (k + (r : ℤ)) ↦ z.1 y)
       (flatPullback_properPushforward_of_finite_support C sX sY sX' sY' f g g' f' hsq hf hg hg'
         r hgr k β hβfin hcoh hcoh' hbc)
   exact hmain

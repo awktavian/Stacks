@@ -57,7 +57,7 @@ private theorem essentiallySmall_isFiniteLocallyFreeOfRank (X : Scheme.{u}) (r :
       (fun M : X.Modules ↦ @SheafOfModules.IsFiniteType
         (Opens X.toPresheafedSpace) _
         (Opens.grothendieckTopology X.toPresheafedSpace) X.ringCatSheaf _ _ M) := by
-    change ObjectProperty.EssentiallySmall.{u}
+    show ObjectProperty.EssentiallySmall.{u}
       (fun M : SheafOfModules.{u}
         ((sheafCompose (Opens.grothendieckTopology
           X.toLocallyRingedSpace.toRingedSpace)
@@ -79,10 +79,10 @@ private theorem surjective_mk_structuredArrow (X : Scheme.{u}) (k n : ℕ)
       R.isoClosure) :
     Function.Surjective (fun a : {a : StructuredArrow
           (SheafOfModules.free (R := X.ringCatSheaf) (ULift.{u} (Fin n))) R.ι // Epi a.hom} ↦
-      (⟦{ target := R.ι.obj a.val.right
-          map := a.val.hom
-          map_epi := a.property
-          finiteLocallyFree := hRP _ a.val.right.property }⟧ : Points X k n)) := by
+      (⟦{ target := R.ι.obj a.1.right
+          map := a.1.hom
+          map_epi := a.2
+          finiteLocallyFree := hRP _ a.1.right.property }⟧ : Points X k n)) := by
   intro x
   obtain ⟨q, rfl⟩ := Quotient.exists_rep x
   obtain ⟨Y, hY, ⟨e⟩⟩ := hPR q.target q.finiteLocallyFree
@@ -113,14 +113,6 @@ public theorem small_points (X : Scheme.{u}) (k n : ℕ) :
   obtain ⟨R, _, hRP, hPR⟩ := ObjectProperty.EssentiallySmall.exists_small_le
     (fun M : X.Modules ↦
       SheafOfModules.IsFiniteLocallyFreeOfRank (R := X.ringCatSheaf) M (n - k))
-  have : Small.{u} (StructuredArrow
-      (SheafOfModules.free (R := X.ringCatSheaf) (ULift.{u} (Fin n))) R.ι) :=
-    small_of_surjective (f := fun (f : Σ (Y : R.FullSubcategory),
-        SheafOfModules.free (R := X.ringCatSheaf) (ULift.{u} (Fin n)) ⟶ R.ι.obj Y) ↦
-        StructuredArrow.mk f.2)
-      (fun f ↦ by
-        obtain ⟨Y, f, rfl⟩ := f.mk_surjective
-        exact ⟨⟨Y, f⟩, rfl⟩)
   exact small_of_surjective (surjective_mk_structuredArrow X k n R hRP hPR)
 
 end AlgebraicGeometry.Grassmannian

@@ -62,8 +62,8 @@ ascription forces the `resRing` spelling on the target.  This is the pattern of
 isomorphisms are composed.
 
 Naturality in the complex is automatic: every statement is an isomorphism of functors.
-Naturality in the open subspace IS recorded, in the module
-`StacksFrontier.Topology.Sheaves.Cohomology.DerivedPullback.OpenImmersionRestrictionNaturality`:
+Naturality in the open subspace IS recorded, in
+`StacksFrontier/Topology/Sheaves/Cohomology/DerivedPullback/OpenImmersionRestrictionNaturality.lean`:
 `derivedPullbackIsoMapDerivedCategory_comp` (line 402), `derivedPullbackOpenImmersionIso_comp`
 (line 466) and `derivedPullbackOpenImmersionIso_ofRestrict_comp` (line 491).  The composition
 coherence of Tag 0D5S it rests on is
@@ -77,10 +77,6 @@ coherence of Tag 0D5S it rests on is
 * [Stacks Project, Lemma 20.28.2 (Tag 06YJ)](https://stacks.math.columbia.edu/tag/06YJ)
 * [Stacks Project, Section 17.6 (Tag 00AB)](https://stacks.math.columbia.edu/tag/00AB)
 -/
-
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
 
 @[expose] public noncomputable section
 

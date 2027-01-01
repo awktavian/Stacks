@@ -35,6 +35,11 @@ In degree zero the identification holds with no hypothesis.  Under quasi-coheren
 
 ## Implementation notes
 
+The local priority raise of `SheafOfModules.instAbelian` is needed because instance search for
+`CategoryTheory.Abelian` on the modules at module universe `u` otherwise commits to the
+module-universe-`max u v r w` instances in the import closure and then fails on the universe
+constraint.
+
 ## References
 
 * [Stacks Project, Tag 08EX](https://stacks.math.columbia.edu/tag/08EX)
@@ -44,14 +49,12 @@ In degree zero the identification holds with no hypothesis.  Under quasi-coheren
 * [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 open Stacks.SheafOfModules.Tensor (ringSheaf)
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 noncomputable section
 
@@ -64,15 +67,14 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- **Over an affine chart, a quasi-coherent module is acyclic for the sections over that
 chart.** -/
-theorem acyclic_evaluation_of_isQuasicoherentOnSite (V : SmallEtale B S hS Y.obj)
-    (hV : IsAffineChart B S hS Y.obj V) (M : Modules.{u, u} B S hS Y.obj Y.property)
+theorem acyclic_evaluation_of_isQuasicoherentOnSite (V : SmallEtale B S hS Y.1)
+    (hV : IsAffineChart B S hS Y.1 V) (M : Modules.{u, u} B S hS Y.1 Y.2)
     (hM : M.IsQuasicoherentOnSite) :
-    have := enoughInjectives_modules B S hS Y.obj Y.property
+    have := enoughInjectives_modules B S hS Y.1 Y.2
     Stacks.RightDerivedComp.acyclic (SheafOfModules.evaluation
-      (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O) (op V)) M :=
-  have := enoughInjectives_modules B S hS Y.obj Y.property
-  fun p hp =>
-    isZero_rightDerived_evaluation_of_isQuasicoherentOnSite B S hS Y.obj Y.property V hV M hM p hp
+      (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O) (op V)) M :=
+  have := enoughInjectives_modules B S hS Y.1 Y.2
+  fun p hp => isZero_rightDerived_evaluation_of_isQuasicoherentOnSite B S hS Y.1 Y.2 V hV M hM p hp
 
 /-- **The sections over an affine chart of the degree-`n` higher direct image are the degree-`n`
 derived sections of the direct image**, granted quasi-coherence of the higher direct images in
@@ -81,28 +83,28 @@ the degrees strictly below `n`:
 `R^n (Γ(V, f_*−)) (F) ≅ Γ(V, R^n f_*F)`.
 
 At `n = 0` the hypothesis is vacuous. -/
-def chartEvaluationRightDerivedIso (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.obj X.property)
-    (V : SmallEtale B S hS Y.obj) (hV : IsAffineChart B S hS Y.obj V) (n : ℕ)
+def chartEvaluationRightDerivedIso (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
+    (V : SmallEtale B S hS Y.1) (hV : IsAffineChart B S hS Y.1 V) (n : ℕ)
     (hqc : ∀ q < n,
-      have := hasInjectiveResolutions_modules B S hS X.obj X.property
+      have := hasInjectiveResolutions_modules B S hS X.1 X.2
       (((modulePushforward B S hS f).rightDerived q).obj F).IsQuasicoherentOnSite) :
-    have := hasInjectiveResolutions_modules B S hS X.obj X.property
-    have := enoughInjectives_modules B S hS Y.obj Y.property
+    have := hasInjectiveResolutions_modules B S hS X.1 X.2
+    have := enoughInjectives_modules B S hS Y.1 Y.2
     ((modulePushforward B S hS f ⋙ SheafOfModules.evaluation
-          (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)
+          (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)
           (op V)).rightDerived n).obj F ≅
       (SheafOfModules.evaluation
-          (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O) (op V)).obj
+          (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O) (op V)).obj
         (((modulePushforward B S hS f).rightDerived n).obj F) :=
-  have := enoughInjectives_modules B S hS X.obj X.property
-  have := hasInjectiveResolutions_modules B S hS X.obj X.property
-  have := enoughInjectives_modules B S hS Y.obj Y.property
+  have := enoughInjectives_modules B S hS X.1 X.2
+  have := hasInjectiveResolutions_modules B S hS X.1 X.2
+  have := enoughInjectives_modules B S hS Y.1 Y.2
   (injectiveResolution F).isoRightDerivedObj (modulePushforward B S hS f ⋙
       SheafOfModules.evaluation
-        (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O) (op V)) n ≪≫
+        (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O) (op V)) n ≪≫
     Stacks.Cohomology.RightDerivedCoEdge.homologyIsoMapHomologyOfAcyclicLt
       (SheafOfModules.evaluation
-        (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O) (op V))
+        (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O) (op V))
       (Stacks.RightDerivedComp.mapCocomplex (modulePushforward B S hS f)
         (injectiveResolution F))
       (fun q => isZero_rightDerived_evaluation_modulePushforward_of_injective B S hS f _
@@ -112,7 +114,7 @@ def chartEvaluationRightDerivedIso (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.ob
         ((injectiveResolution F).isoRightDerivedObj (modulePushforward B S hS f) q)
         (acyclic_evaluation_of_isQuasicoherentOnSite B S hS V hV _ (hqc q hq))) ≪≫
     (SheafOfModules.evaluation
-        (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O) (op V)).mapIso
+        (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O) (op V)).mapIso
       ((injectiveResolution F).isoRightDerivedObj (modulePushforward B S hS f) n).symm
 
 end AlgebraicGeometry.Space

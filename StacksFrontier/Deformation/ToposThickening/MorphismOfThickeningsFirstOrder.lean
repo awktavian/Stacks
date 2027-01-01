@@ -106,7 +106,7 @@ independent, nothing below reading `t` as a closed immersion.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedSite RingedToposHom ClosedRingedImmersion)
+open AlgebraicGeometry (RingedTopos RingedToposHom ClosedRingedImmersion)
 open AlgebraicGeometry.RingedToposHom (pushforwardModules pullbackAdjPushforwardModules)
 open Stacks.Sheaves.RingedToposModules.RingedToposHom (pullbackModules)
 
@@ -116,7 +116,7 @@ namespace Deformation.ToposThickening
 
 section Thickening
 
-variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w}}
+variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -146,7 +146,7 @@ lemma IsThickening.structureMap_surjective {i : RingedToposHom X Y} (hi : IsThic
       (Functor.whiskerRight i.fSharp.hom (forget CommRingCat.{w})) := inferInstance
   have hsurj : Presheaf.IsLocallySurjective Y.J
       ((sheafToPresheaf Y.J (Type w)).map (Y.forgetRing.map i.fSharp)) := by
-    change Presheaf.IsLocallySurjective Y.J
+    show Presheaf.IsLocallySurjective Y.J
       (Functor.whiskerRight i.fSharp.hom (forget CommRingCat.{w}))
     exact h0
   exact (Sheaf.isLocallySurjective_sheafToPresheaf_map_iff _).1 hsurj
@@ -208,7 +208,7 @@ end Thickening
 
 section Unit
 
-variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w}}
+variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -255,8 +255,8 @@ namespace MorphismOfThickenings
 
 section FirstOrder
 
-variable {X : RingedSite.{u, v, w}} {X' : RingedSite.{u', v', w}}
-  {S : RingedSite.{u'', v'', w''}} {S' : RingedSite.{u''', v''', w'''}}
+variable {X : RingedTopos.{v, u, w}} {X' : RingedTopos.{v', u', w}}
+  {S : RingedTopos.{v'', u'', w''}} {S' : RingedTopos.{v''', u''', w'''}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [X'.J.HasSheafCompose (forget RingCat.{w})]
   [S.J.HasSheafCompose (forget RingCat.{w''})] [S'.J.HasSheafCompose (forget RingCat.{w'''})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -328,12 +328,12 @@ section universe, as the closed immersion carried by \
 AlgebraicGeometry.ClosedRingedImmersion requires, the two lower ones staying independent"]
 theorem firstOrderSurjection_epi (hi : IsFirstOrderThickening D.i)
     (_ht : IsFirstOrderThickening D.t) : Epi D.firstOrderSurjection := by
-  have h₁ : Epi ((pullbackAdjPushforwardModules D.i).unit.app
+  have : Epi ((pullbackAdjPushforwardModules D.i).unit.app
       ((pullbackModules D.f'.toModulesHom).obj D.idealJ.I)) :=
     hi.isThickening.epi_unit_app _
-  have h₂ : IsIso ((pushforwardModules D.i).map (D.pullbackComparison.app D.idealJ.I).hom) :=
+  have : IsIso ((pushforwardModules D.i).map (D.pullbackComparison.app D.idealJ.I).hom) :=
     ((pushforwardModules D.i).mapIso (D.pullbackComparison.app D.idealJ.I)).isIso_hom
-  exact epi_comp' h₁ (@IsIso.epi_of_iso _ _ _ _ _ h₂)
+  exact epi_comp _ _
 
 /-- **Stacks 08M7.** When both thickenings are first order the induced map of defining ideals
 `(f')^*J ⟶ I` factors uniquely through the canonical reduction `(f')^*J ⟶ f^*J`, giving the

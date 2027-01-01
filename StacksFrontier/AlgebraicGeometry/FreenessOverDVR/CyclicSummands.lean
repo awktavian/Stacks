@@ -96,10 +96,10 @@ which generates together with `π · N` is everything. -/
 private theorem eq_top_of_sup_smul_top_eq_top [IsDomain A] [IsDiscreteValuationRing A] {π : A}
     (hπ : Irreducible π) {N : Type*} [AddCommGroup N] [Module A N] [Module.Finite A N]
     {S : Submodule A N} (h : S ⊔ Ideal.span {π} • (⊤ : Submodule A N) = ⊤) : S = ⊤ := by
-  have hjac : Ideal.span {π} ≤ Ring.jacobson A := by
+  have hjac : Ideal.span {π} ≤ (⊥ : Ideal A).jacobson := by
     rw [← hπ.maximalIdeal_eq]
-    exact (IsLocalRing.ringJacobson_eq_maximalIdeal A).ge
-  exact top_le_iff.1 (Submodule.le_of_le_smul_of_le_jacobson Module.Finite.fg_top hjac
+    exact IsLocalRing.maximalIdeal_le_jacobson ⊥
+  exact top_le_iff.1 (Submodule.le_of_le_smul_of_le_jacobson_bot Module.Finite.fg_top hjac
     (h.ge.trans (sup_le le_sup_left le_sup_right)))
 
 /-- Over a discrete valuation ring with uniformizer `π`, a submodule `S` of the free module

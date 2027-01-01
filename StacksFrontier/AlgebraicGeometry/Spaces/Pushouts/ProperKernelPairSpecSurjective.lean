@@ -112,7 +112,7 @@ theorem schemeTheoreticImageSubfunctor_kernelPairSpecπ_eq_top (hg : IsProper B 
   have hℓι : ℓo ≫ ιWo = kernelPairSpecπOver hg := Over.OverMorphism.ext hℓ
   have heq : kernelPairFstOver g ≫ ℓo = kernelPairSndOver g ≫ ℓo :=
     Over.OverMorphism.ext (hmono _ _ (by
-      change (pullback.fst g g ≫ ℓ) ≫ ιW = (pullback.snd g g ≫ ℓ) ≫ ιW
+      show (pullback.fst g g ≫ ℓ) ≫ ιW = (pullback.snd g g ≫ ℓ) ≫ ιW
       rw [Category.assoc, Category.assoc, hℓ]
       exact kernelPairSpecπ_equalizes hg))
   have hsharp : pushforwardAlgebraMap B S hS ℓo ≫ kernelPairFstMap g =
@@ -127,7 +127,7 @@ theorem schemeTheoreticImageSubfunctor_kernelPairSpecπ_eq_top (hg : IsProper B 
   have hrι : r ≫ ιWo = 𝟙 _ := by
     refine eq_of_pushforwardAlgebraMap_eq B S hS X'o ?_
     rw [pushforwardAlgebraMap_comp, pushforwardAlgebraMap_id, hr]
-    change pushforwardAlgebraMap B S hS ιWo ≫ AlgebraSheaf.equalizerAlgebraLift _ _ _ hsharp ≫
+    show pushforwardAlgebraMap B S hS ιWo ≫ AlgebraSheaf.equalizerAlgebraLift _ _ _ hsharp ≫
       (kernelPairSpecIso hg).inv = _
     have key : pushforwardAlgebraMap B S hS ιWo ≫
         AlgebraSheaf.equalizerAlgebraLift _ _ _ hsharp = (kernelPairSpecIso hg).hom :=
@@ -144,7 +144,7 @@ theorem schemeTheoreticImageSubfunctor_kernelPairSpecπ_eq_top (hg : IsProper B 
 /-- **The quotient morphism `π : Y ⟶ X'` is proper** (clause (2) of Stacks 0AGG): `g = π ≫ ν`
 is proper and `ν : X' ⟶ X` is finite, hence separated, so `π` is proper by Stacks 04NX. -/
 theorem isProper_kernelPairSpecπ (hg : IsProper B S hS g.hom)
-    (hX : HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) :
+    (hX : HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) :
     IsProper B S hS (kernelPairSpecπ hg).hom :=
   isProper_of_comp_of_isSeparated B S hS Y.property (kernelPairSpec hg).obj.left.property
     X.property _ _
@@ -160,7 +160,7 @@ theorem isProper_kernelPairSpecπ (hg : IsProper B S hS g.hom)
 before the coequalizer property): it is scheme-theoretically dominant, so the image of `|π|` is
 dense (Stacks 082Z, `π` being quasi-compact), and closed because `π` is universally closed. -/
 theorem isSurjective_kernelPairSpecπ (hg : IsProper B S hS g.hom)
-    (hX : HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) :
+    (hX : HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) :
     IsSurjective B S hS (kernelPairSpecπ hg).hom := by
   have hπ := isProper_kernelPairSpecπ hg hX
   have hqc : IsQuasiCompact B S hS (kernelPairSpecπ hg).hom :=

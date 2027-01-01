@@ -103,8 +103,6 @@ to the structure sheaf on the nose, exactly as `SheafOfModules.overFunctorUnitIs
 * [Stacks Project, Tag 05YD](https://stacks.math.columbia.edu/tag/05YD)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.isContinuous_chartSchemeIdentification_functor
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -127,9 +125,9 @@ Modules on Sites, Lemma 03DM, applied to
 `AlgebraicGeometry.Space.isFinitePresentation_chartSchemeModule_iff`. -/
 @[stacks 03DM "finite locally free, at the chart-scheme identification"]
 theorem isFiniteLocallyFreeOnSite_chartSchemeModule_iff (U : AlgebraicSpaces B S hS)
-    (W : (smallEtaleRingedSite B S hS U.obj U.property).C)
+    (W : (smallEtaleRingedSite B S hS U.1 U.2).C)
     (M : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
-      ((smallEtaleRingedSite B S hS U.obj U.property).over W).O)) :
+      ((smallEtaleRingedSite B S hS U.1 U.2).over W).O)) :
     SheafOfModules.IsFiniteLocallyFreeOnSite (chartSchemeSiteModule B S hS U W M) ↔
       SheafOfModules.IsFiniteLocallyFreeOnSite M := by
   have := isContinuous_chartSchemeIdentification_functor B S hS U W
@@ -143,10 +141,10 @@ small étale site of the chart scheme.**  The identification of Stacks 04M0 has 
 its comparison of coefficients, so reindexing along it carries the structure sheaf of the slice
 to the structure sheaf of the chart scheme on the nose. -/
 noncomputable def chartSchemeSiteModuleUnitIso (U : AlgebraicSpaces B S hS)
-    (W : (smallEtaleRingedSite B S hS U.obj U.property).C) :
+    (W : (smallEtaleRingedSite B S hS U.1 U.2).C) :
     chartSchemeSiteModule B S hS U W
         (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-          ((smallEtaleRingedSite B S hS U.obj U.property).over W).O)) ≅
+          ((smallEtaleRingedSite B S hS U.1 U.2).over W).O)) ≅
       SheafOfModules.unit (chartSchemeSiteStructureSheaf B S hS U W) :=
   Iso.refl _
 
@@ -165,7 +163,7 @@ change along the cartesian square, Stacks 03WI; the passage to the underlying mo
 schemes is Stacks 03WG, (2) implies (1). -/
 theorem isAffineHom_baseChangeChartHom (f : X ⟶ Y)
     (hrep : yoneda.relativelyRepresentable f.hom) (haff : IsAffineHom B S hS f.hom)
-    (V : SmallEtale B S hS Y.obj) :
+    (V : SmallEtale B S hS Y.1) :
     _root_.AlgebraicGeometry.IsAffineHom
       ((BigFppfOver.toScheme B S hS).map (baseChangeChartHom B S hS f hrep V)) :=
   (presheaf_yoneda_map_iff B S hS
@@ -188,7 +186,7 @@ This is the comparison Stacks 03ZU leaves implicit; see the implementation notes
 chain. -/
 noncomputable def chartSchemePushforwardStructureModuleIso (f : X ⟶ Y)
     (hrep : yoneda.relativelyRepresentable f.hom)
-    (V : (smallEtaleRingedSite B S hS Y.obj Y.property).C) :
+    (V : (smallEtaleRingedSite B S hS Y.1 Y.2).C) :
     chartSchemeSiteModule B S hS Y V ((pushforwardStructureModule B S hS f).over V) ≅
       (SheafOfModules.pushforward.{u}
         (_root_.AlgebraicGeometry.SmallEtale.smallEtaleStructureMapRing (associatedBigEtaleSite B)
@@ -197,9 +195,9 @@ noncomputable def chartSchemePushforwardStructureModuleIso (f : X ⟶ Y)
           (baseChangeChart B S hS f hrep V))) :=
   (SheafOfModules.pushforward.{u}
       (R := Stacks.SheafOfModules.Tensor.ringSheaf
-        ((smallEtaleRingedSite B S hS Y.obj Y.property).over V).O)
+        ((smallEtaleRingedSite B S hS Y.1 Y.2).over V).O)
       (F := (chartSchemeIdentification B S hS Y V).functor) (𝟙 _)).mapIso
-      ((SheafOfModules.overFunctor (smallEtaleRingSheaf B S hS Y.obj Y.property) V).mapIso
+      ((SheafOfModules.overFunctor (smallEtaleRingSheaf B S hS Y.1 Y.2) V).mapIso
           ((modulePushforwardChartIso B S hS f hrep).app _) ≪≫
         eqToIso (over_smallBaseChangeModulePushforward_obj B S hS f hrep V _)) ≪≫
     chartSchemeSiteModulePushforwardIso B S hS f hrep V _ ≪≫
@@ -222,10 +220,10 @@ applies; its affineness hypothesis is
 `AlgebraicGeometry.Space.isAffineHom_baseChangeChartHom`. -/
 theorem isFiniteLocallyFree_baseChangeChartHom_of_isFiniteLocallyFreeOnSite (f : X ⟶ Y)
     (hrep : yoneda.relativelyRepresentable f.hom) (haff : IsAffineHom B S hS f.hom)
-    (V : (smallEtaleRingedSite B S hS Y.obj Y.property).C)
+    (V : (smallEtaleRingedSite B S hS Y.1 Y.2).C)
     (h : SheafOfModules.IsFiniteLocallyFreeOnSite
       (R := (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y.obj Y.property).O).over V)
+        (smallEtaleRingedSite B S hS Y.1 Y.2).O).over V)
       ((pushforwardStructureModule B S hS f).over V)) :
     Stacks.Morphisms.IsFiniteLocallyFree
       ((BigFppfOver.toScheme B S hS).map (baseChangeChartHom B S hS f hrep V)) := by
@@ -259,7 +257,7 @@ theorem presheaf_of_isFiniteLocallyFree (f : X ⟶ Y)
     (MorphismProperty.inverseImage
       (@Stacks.Morphisms.IsFiniteLocallyFree.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf f.hom := by
-  obtain ⟨V, hV⟩ := exists_surjective_smallEtale_chart B S hS Y.obj Y.property
+  obtain ⟨V, hV⟩ := exists_surjective_smallEtale_chart B S hS Y.1 Y.2
   exact presheaf_of_isFiniteLocallyFree_of_chartComparison_at B S hS f hrep V hV
     (isFiniteLocallyFree_baseChangeChartHom_of_isFiniteLocallyFreeOnSite B S hS f hrep h.1 V) h
 
@@ -268,7 +266,7 @@ a finite locally free morphism of schemes.**  This is
 `AlgebraicGeometry.Space.presheaf_of_isFiniteLocallyFree` read at one Cartesian square. -/
 theorem isFiniteLocallyFree_of_isPullback_of_isFiniteLocallyFree (f : X ⟶ Y)
     (hrep : yoneda.relativelyRepresentable f.hom) (h : IsFiniteLocallyFree B S hS f)
-    {a b : BigFppfOver B S hS} (g : yoneda.obj a ⟶ Y.obj) (fst : yoneda.obj b ⟶ X.obj)
+    {a b : BigFppfOver B S hS} (g : yoneda.obj a ⟶ Y.1) (fst : yoneda.obj b ⟶ X.1)
     (snd : b ⟶ a) (sq : IsPullback fst (yoneda.map snd) f.hom g) :
     Stacks.Morphisms.IsFiniteLocallyFree ((BigFppfOver.toScheme B S hS).map snd) :=
   (presheaf_of_isFiniteLocallyFree B S hS f hrep h).property g fst snd sq
@@ -277,7 +275,7 @@ theorem isFiniteLocallyFree_of_isPullback_of_isFiniteLocallyFree (f : X ⟶ Y)
 a finite morphism of schemes**, a finite locally free morphism of schemes being finite. -/
 theorem isFinite_of_isPullback_of_isFiniteLocallyFree (f : X ⟶ Y)
     (hrep : yoneda.relativelyRepresentable f.hom) (h : IsFiniteLocallyFree B S hS f)
-    {a b : BigFppfOver B S hS} (g : yoneda.obj a ⟶ Y.obj) (fst : yoneda.obj b ⟶ X.obj)
+    {a b : BigFppfOver B S hS} (g : yoneda.obj a ⟶ Y.1) (fst : yoneda.obj b ⟶ X.1)
     (snd : b ⟶ a) (sq : IsPullback fst (yoneda.map snd) f.hom g) :
     _root_.AlgebraicGeometry.IsFinite ((BigFppfOver.toScheme B S hS).map snd) :=
   have := isFiniteLocallyFree_of_isPullback_of_isFiniteLocallyFree B S hS f hrep h g fst snd sq
@@ -288,17 +286,6 @@ end ChartComparison
 /-! ### Stacks 05XQ at a base change of a finite locally free morphism -/
 
 section SectionSpaces
-
-/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
-times out under Lean v4.35.0. -/
-local instance (priority := high) hasPullbacks_presheaf_ChartComparisonAssembly :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-local instance (priority := high) hasPullback_presheaf_ChartComparisonAssembly
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  (hasPullbacks_presheaf_ChartComparisonAssembly B S hS).has_limit _
 
 /-- **Stacks 05XQ for the fibre data of Stacks 05YD.**  Let `z : Z ⟶ Q` be a finite locally free
 morphism of algebraic spaces over `S`, let `U` be an object of the big fppf category over `S`,
@@ -351,9 +338,9 @@ theorem isSurjective_restrictionOfScalars_projection_of_isPullback
   let c : pullback (yoneda.map τ) ζ.hom ⟶
       pullback (yoneda.map τ) (yoneda.map (hrep.snd a)) :=
     pullback.map (yoneda.map τ) ζ.hom (yoneda.map τ) (yoneda.map (hrep.snd a))
-      (𝟙 _) e.hom (𝟙 _) (by simp) (by rw [Category.comp_id, he])
+      (𝟙 _) e.hom (𝟙 _) (by simp) (by simpa using he.symm)
   have hliftover : (c ≫ σ') ≫ w.hom = pullback.snd (yoneda.map τ) ζ.hom := by
-    refine (Iso.cancel_iso_hom_right _ _ e).1 ?_
+    refine (cancel_mono e.hom).1 ?_
     calc ((c ≫ σ') ≫ w.hom) ≫ e.hom = c ≫ (σ' ≫ (w.hom ≫ e.hom)) := by simp
       _ = pullback.snd (yoneda.map τ) ζ.hom ≫ e.hom := by simp [hσ', c]
   let pr : RestrictionPair B S hS w ζ (yoneda.obj T) := ⟨yoneda.map τ, c ≫ σ', hliftover⟩
@@ -430,7 +417,7 @@ theorem isSurjective_restrictionOfScalarsMap_of_isFiniteLocallyFree
     (hg : g ≫ x = x') (z : Z ⟶ Q)
     (hg_etale : IsEtale B S hS g.hom) (hg_surjective : IsSurjective B S hS g.hom)
     (hz : IsFiniteLocallyFree B S hS z) :
-    IsSurjective B S hS (restrictionOfScalarsMap g hg z).val :=
+    IsSurjective B S hS (restrictionOfScalarsMap g hg z).1 :=
   isSurjective_restrictionOfScalarsMap g hg z hg_etale hg_surjective hz
     (isFibreSectionsSurjective B S hS g z)
 

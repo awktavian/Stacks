@@ -120,7 +120,7 @@ theorem exists_covering_localLifts {W : Opens X} (τ : ToType (ℱ₃.obj (op W)
         (U := op W) τ y hy
     refine ⟨V, leOfHom f, hyV, b, hb.trans ?_⟩
     rw [restr, Subsingleton.elim (homOfLE (leOfHom f)) f]
-  choose U₀ hU₀le hU₀mem using fun y : {y : X // y ∈ W} => hloc y.val y.property
+  choose U₀ hU₀le hU₀mem using fun y : {y : X // y ∈ W} => hloc y.1 y.2
   choose b hb using fun y => (hU₀mem y).2
   have hU₀ : W = ⨆ y : {y : X // y ∈ W}, U₀ y := by
     refine le_antisymm (fun z hz => ?_) (iSup_le fun y => hU₀le y)

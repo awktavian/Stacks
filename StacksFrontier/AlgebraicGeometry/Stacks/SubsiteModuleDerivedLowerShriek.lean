@@ -35,8 +35,7 @@ lower-shriek-on-modules development of
 universes together and therefore does not apply as stated.  What is used here instead is its
 generalization with the two universes separated (of which it is the case `m = r`),
 `StacksFrontier/CategoryTheory/Sites/Cohomology/LowerShriek/ModuleRingUniverseFree.lean` and
-`StacksFrontier/CategoryTheory/Sites/Cohomology/LowerShriek/ModuleRingUniverseFreeDerived.lean`;
-the structure sheaf is the one of Stacks 06TV on the
+`StacksFrontier/CategoryTheory/Sites/Cohomology/LowerShriek/ModuleRingUniverseFreeDerived.lean`; the structure sheaf is the one of Stacks 06TV on the
 nose, not a universe lift of it.
 
 ## Main results
@@ -80,9 +79,7 @@ because the total category of a category fibred in groupoids has pullbacks, are 
 that statement: abelian sheaves there, sheaves of modules here.
 
 `Stacks.Cohomology.SiteModules.moduleSheavesAbelian` and its two companions are switched off,
-for the reason recorded in
-`StacksFrontier/CategoryTheory/Sites/Cohomology/LowerShriek/ModuleRingUniverseFree.lean`:
-their module universe is a join of
+for the reason recorded in `StacksFrontier/CategoryTheory/Sites/Cohomology/LowerShriek/ModuleRingUniverseFree.lean`: their module universe is a join of
 four variables of which the arguments pin only three, so instance search against a category of
 modules at `u+1` leaves an unsolvable universe metavariable.  The replacements are
 `SheafOfModules.isGrothendieckAbelian_of_univLE` and `SheafOfModules.enoughInjectives_of_univLE`,
@@ -104,6 +101,10 @@ whose hypotheses are `UnivLE` and hold here.
 
 open CategoryTheory CategoryTheory.Limits Opposite CategoryTheory.Abelian
 open Stacks.Cohomology.DerivedLowerShriek
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
 
 namespace AlgebraicGeometry.Stack
 
@@ -205,21 +206,21 @@ theorem subsiteLowerShriekModulesAcyclic
   set ι := P.ι with hι
   set Cov : ∀ U : P.FullSubcategory,
       Set { E : PreZeroHypercover.{u + 1} U // E.sieve₀ ∈ J U } :=
-    fun U => { E | (∀ (j : E.val.I₀) ⦃W : P.FullSubcategory⦄ (g : W ⟶ U),
-        HasPullback (E.val.f j) g) ∧
-      (∀ (j : E.val.I₀) ⦃W : P.FullSubcategory⦄ (g : W ⟶ U),
-        PreservesLimit (cospan (E.val.f j) g) ι) } with hCov
+    fun U => { E | (∀ (j : E.1.I₀) ⦃W : P.FullSubcategory⦄ (g : W ⟶ U),
+        HasPullback (E.1.f j) g) ∧
+      (∀ (j : E.1.I₀) ⦃W : P.FullSubcategory⦄ (g : W ⟶ U),
+        PreservesLimit (cospan (E.1.f j) g) ι) } with hCov
   have hProducts : ∀ {U : P.FullSubcategory}
       (E : { E : PreZeroHypercover.{u + 1} U // E.sieve₀ ∈ J U }),
-      E ∈ Cov U → ∀ (q : ℕ) (i : Fin (q + 1) → E.val.I₀),
-        HasProduct (fun b ↦ Over.mk (E.val.f (i b))) :=
-    fun E hE q i => Stacks.Sites.hasProduct_fibreProducts E.val hE.1 q i
+      E ∈ Cov U → ∀ (q : ℕ) (i : Fin (q + 1) → E.1.I₀),
+        HasProduct (fun b ↦ Over.mk (E.1.f (i b))) :=
+    fun E hE q i => Stacks.Sites.hasProduct_fibreProducts E.1 hE.1 q i
   have hImageProducts : ∀ {U : P.FullSubcategory}
       (E : { E : PreZeroHypercover.{u + 1} U // E.sieve₀ ∈ J U }),
-      E ∈ Cov U → ∀ (q : ℕ) (i : Fin (q + 1) → (E.val.map ι).I₀),
-        HasProduct (fun b ↦ Over.mk ((E.val.map ι).f (i b))) :=
+      E ∈ Cov U → ∀ (q : ℕ) (i : Fin (q + 1) → (E.1.map ι).I₀),
+        HasProduct (fun b ↦ Over.mk ((E.1.map ι).f (i b))) :=
     fun E _ q i =>
-      Stacks.Sites.hasProduct_fibreProducts (E.val.map ι) (fun _ _ _ => inferInstance) q i
+      Stacks.Sites.hasProduct_fibreProducts (E.1.map ι) (fun _ _ _ => inferInstance) q i
   exact FreeRingUniverse.lowerShriekModules_acyclic_of_cech.{u} J
     (associatedTopology B S hS p τ) ι (structureSheaf B S hS p hp τ hτ)
     Cov hProducts hImageProducts
@@ -229,8 +230,8 @@ theorem subsiteLowerShriekModulesAcyclic
     (fun E hE q i => by
       let := hProducts E hE
       let := hImageProducts E hE
-      let := Stacks.Sites.preservesLimit_fibreProducts_overPost ι E.val hE.1 hE.2 q i
-      exact Stacks.CechSite.isIso_cechProductMapOfFunctor ι E.val q i)
+      let := Stacks.Sites.preservesLimit_fibreProducts_overPost ι E.1 hE.1 hE.2 q i
+      exact Stacks.CechSite.isIso_cechProductMapOfFunctor ι E.1 q i)
     a L hLE hLP hLac
 
 section Derived
@@ -368,9 +369,7 @@ the localization of the homotopy category of `Mod(𝒪_{𝒳_{flat,fppf}})`.
 
 The structure sheaf is the one of **Stacks 06TV**, with sections in `Type u`; the modules have
 sections in `Type (u+1)`, the universe the Čech computation of **Stacks 0D6X** forces, and that
-split is what
-`StacksFrontier/CategoryTheory/Sites/Cohomology/LowerShriek/ModuleRingUniverseFreeDerived.lean`
-provides.  The acyclicity statement of
+split is what `StacksFrontier/CategoryTheory/Sites/Cohomology/LowerShriek/ModuleRingUniverseFreeDerived.lean` provides.  The acyclicity statement of
 **Stacks 07AC** is `AlgebraicGeometry.Stack.subsiteLowerShriekModulesAcyclic`, a theorem here and
 not a hypothesis. -/
 theorem hasPointwiseLeftDerivedLowerShriekModules :

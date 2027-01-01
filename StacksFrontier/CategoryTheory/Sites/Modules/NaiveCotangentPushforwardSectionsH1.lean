@@ -78,7 +78,7 @@ theorem pushforwardFreeAlgebraMap_freeAlgebraSectionsMap (X : C₀ᵒᵖ)
       ((ψ.hom.app X).hom r)
     refine ((congrArg ((pushforwardFreeAlgebraMap J₀ J F A B).hom.app X).hom h₁).trans
       h₂).trans ?_
-    change _ = freeAlgebraSectionsMap J A B (op (F.obj X.unop))
+    show _ = freeAlgebraSectionsMap J A B (op (F.obj X.unop))
       (MvPolynomial.eval₂ (MvPolynomial.C.comp (ψ.hom.app X).hom)
         (fun s => MvPolynomial.X ((β.hom.app X).hom s)) (MvPolynomial.C r))
     rw [MvPolynomial.eval₂_C]
@@ -99,16 +99,16 @@ theorem pushforwardFreeAlgebraMap_freeAlgebraSectionsMap (X : C₀ᵒᵖ)
         (underlyingPresheafMap J₀ B₀ _ β))
     refine (congrArg ((pushforwardFreeAlgebraMap J₀ J F A B).hom.app X).hom h₄).trans
       (h₃.trans ?_)
-    change _ = freeAlgebraSectionsMap J A B (op (F.obj X.unop))
+    show _ = freeAlgebraSectionsMap J A B (op (F.obj X.unop))
       (MvPolynomial.eval₂ (MvPolynomial.C.comp (ψ.hom.app X).hom)
         (fun s => MvPolynomial.X ((β.hom.app X).hom s)) (MvPolynomial.X s))
     rw [MvPolynomial.eval₂_X]
     rfl
 
-variable [J₀.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] (a : A ⟶ B) (a₀ : A₀ ⟶ B₀)
+variable [J₀.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
+  [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] (a : A ⟶ B) (a₀ : A₀ ⟶ B₀)
   (hsq : a₀ ≫ β = ψ ≫ (F.sheafPushforwardContinuous CommRingCat.{w} J₀ J).map a)
 
-omit [J₀.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
 /-- In degree `-1`, `NL_{F_*B/F_*A} ⟶ F_*NL_{B/A}` is the map of conormal sheaves. -/
 theorem naiveCotangentComplexPushforwardMap_f_negOne :
     (naiveCotangentComplexPushforwardMap.{v₀, u₀, v, u, w, z} J₀ J F A B a).f (-1) =
@@ -134,7 +134,6 @@ theorem naiveCotangentComplexPushforwardMap_f_negOne :
   unfold naiveCotangentComplexPushforwardMap
   apply HomologicalComplex.mkHomFromDouble_f₀
 
-omit [J₀.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
 /-- In degree `0`, `NL_{F_*B/F_*A} ⟶ F_*NL_{B/A}` is the map of the terms
 `F_*B ⊗ Ω_{(F_*A)[F_*B]/F_*A} ⟶ F_*(B ⊗ Ω_{A[B]/A})`. -/
 theorem naiveCotangentComplexPushforwardMap_f_zero :
@@ -162,7 +161,8 @@ theorem naiveCotangentComplexPushforwardMap_f_zero :
   apply HomologicalComplex.mkHomFromDouble_f₁
 
 omit [HasWeakSheafify J₀ CommRingCat.{w}] [HasWeakSheafify J CommRingCat.{w}]
-  [J₀.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
+  [J₀.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
+  [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
 include hsq in
 /-- The square on sections over `X`: `A₀(X) → B₀(X) → B(F X)` is `A₀(X) → A(F X) → B(F X)`. -/
 theorem sectionsSquare_pushforward (X : C₀ᵒᵖ) (r : ToType (A₀.obj.obj X)) :
@@ -191,18 +191,18 @@ theorem pushforwardConormalMap_conormalMapOfSquare_sectionsH1Comparison (X : C�
           (sectionsSquare_pushforward J₀ J F A B A₀ B₀ ψ β a a₀ hsq X) z) := by
   let := algebraSections J₀ A₀ B₀ a₀ X
   let := algebraSections J A B a (op (F.obj X.unop))
-  obtain ⟨g, hg⟩ := Extension.Cotangent.mk_surjective z.val
+  obtain ⟨g, hg⟩ := Extension.Cotangent.mk_surjective z.1
   rw [sectionsH1Comparison_apply.{v₀, u₀, w, max u v z} J₀ A₀ B₀ a₀ X z g hg.symm]
   rw [sectionsH1Comparison_apply.{v, u, w, max u₀ v₀ z} J A B a (op (F.obj X.unop)) _
     ⟨selfRingHomOfSquare (R' := ToType (A.obj.obj (op (F.obj X.unop))))
-        (S' := ToType (B.obj.obj (op (F.obj X.unop)))) (ψ.hom.app X).hom (β.hom.app X).hom g.val,
+        (S' := ToType (B.obj.obj (op (F.obj X.unop)))) (ψ.hom.app X).hom (β.hom.app X).hom g.1,
       selfRingHomOfSquare_mem_ker (R' := ToType (A.obj.obj (op (F.obj X.unop))))
         (S' := ToType (B.obj.obj (op (F.obj X.unop)))) _ _
         (sectionsSquare_pushforward J₀ J F A B A₀ B₀ ψ β a a₀ hsq X) g⟩
     (by
-      change cotangentMapOfSquare (R' := ToType (A.obj.obj (op (F.obj X.unop))))
+      show cotangentMapOfSquare (R' := ToType (A.obj.obj (op (F.obj X.unop))))
         (S' := ToType (B.obj.obj (op (F.obj X.unop)))) (ψ.hom.app X).hom (β.hom.app X).hom
-        (sectionsSquare_pushforward J₀ J F A B A₀ B₀ ψ β a a₀ hsq X) z.val = _
+        (sectionsSquare_pushforward J₀ J F A B A₀ B₀ ψ β a a₀ hsq X) z.1 = _
       rw [← hg]
       exact cotangentMapOfSquare_mk (R' := ToType (A.obj.obj (op (F.obj X.unop))))
         (S' := ToType (B.obj.obj (op (F.obj X.unop)))) (ψ.hom.app X).hom (β.hom.app X).hom
@@ -211,7 +211,7 @@ theorem pushforwardConormalMap_conormalMapOfSquare_sectionsH1Comparison (X : C�
     (conormalSheafMapOfSquare_conormalClass _ _ _ _ _ _ _ _ _ _ _ _ _ _ X _)).trans ?_
   refine (pushforwardConormalMap_conormalClass.{v₀, u₀, v, u, w, z} J₀ J F A B a X _).trans ?_
   congr 2
-  exact pushforwardFreeAlgebraMap_freeAlgebraSectionsMap J₀ J F A B A₀ B₀ ψ β X g.val
+  exact pushforwardFreeAlgebraMap_freeAlgebraSectionsMap J₀ J F A B A₀ B₀ ψ β X g.1
 
 /-- The chain map `NL_{B₀/A₀} ⟶ F_*NL_{B/A}` of a square is, in each degree, the map of the square
 followed by the map of the pushforward. -/
@@ -345,7 +345,7 @@ theorem app_of_comp_eq_naiveCotangentComplexPushforwardSquareMap_f_negOne
             (algebraSections J A B a (op (F.obj X.unop))) (ψ.hom.app X).hom (β.hom.app X).hom
             (sectionsSquare_pushforward J₀ J F A B A₀ B₀ ψ β a a₀ hsq X) z)) := by
   refine (congrArg (fun g => g.val.app X m) hκ).trans ?_
-  change ((naiveCotangentComplexPushforwardSquareMap.{v₀, u₀, v, u, w, z} J₀ J F A B a A₀ B₀ a₀
+  show ((naiveCotangentComplexPushforwardSquareMap.{v₀, u₀, v, u, w, z} J₀ J F A B a A₀ B₀ a₀
     ψ β hsq).f (-1)).val.app X (ι₀.val.app X m) = _
   rw [hm]
   exact naiveCotangentComplexPushforwardSquareMap_f_negOne_sectionsH1Comparison J₀ J F A B A₀ B₀

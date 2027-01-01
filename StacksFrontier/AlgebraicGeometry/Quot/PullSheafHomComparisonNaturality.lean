@@ -37,8 +37,6 @@ for perfect `P` this gives the isomorphism of inverse systems
 * [Stacks Project, Tag 08JF](https://stacks.math.columbia.edu/tag/08JF)
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -235,6 +233,8 @@ end Adjunction
 
 end CategoryTheory
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+
 universe u
 
 attribute [local instance] AlgebraicGeometry.Space.inverseImageRingedSite_hasWeakSheafify_over
@@ -272,45 +272,22 @@ attribute [local instance 10000] HasDerivedCategory.standard
 internal-Hom variable, in the adjunction form. -/
 theorem smallEtaleModel_derivedTensorSheafHomAdjunction_dinaturality (X : AlgebraicSpaces B S hS)
     {b' b : DerivedCategory (SheafOfModules.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleModelRingedSite B S hS X.obj X.property).O))}
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleModelRingedSite B S hS X.1 X.2).O))}
     (v : b' ⟶ b) (a z : DerivedCategory (SheafOfModules.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleModelRingedSite B S hS X.obj X.property).O)))
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleModelRingedSite B S hS X.1 X.2).O)))
     (h : a ⟶ ((RingedSite.derivedSheafHomBifunctor
-      (smallEtaleModelRingedSite B S hS X.obj X.property)).obj (op b)).obj z) :
-    ((RingedSite.derivedTensorSheafHomAdjunction (smallEtaleModelRingedSite B S hS X.obj X.property)
+      (smallEtaleModelRingedSite B S hS X.1 X.2)).obj (op b)).obj z) :
+    ((RingedSite.derivedTensorSheafHomAdjunction (smallEtaleModelRingedSite B S hS X.1 X.2)
         b').homEquiv a z).symm
         (h ≫ ((RingedSite.derivedSheafHomBifunctor
-          (smallEtaleModelRingedSite B S hS X.obj X.property)).map v.op).app z) =
+          (smallEtaleModelRingedSite B S hS X.1 X.2)).map v.op).app z) =
       ((Stacks.SheafOfModules.derivedTensorProductFunctor
-          (smallEtaleModelRingedSite B S hS X.obj X.property)).obj a).map v ≫
-        ((RingedSite.derivedTensorSheafHomAdjunction
-            (smallEtaleModelRingedSite B S hS X.obj X.property)
+          (smallEtaleModelRingedSite B S hS X.1 X.2)).obj a).map v ≫
+        ((RingedSite.derivedTensorSheafHomAdjunction (smallEtaleModelRingedSite B S hS X.1 X.2)
           b).homEquiv a z).symm h := by
-  /- Stated over a ringed site with its sheafification data as hypotheses, so that the rewrite
-  runs at those hypotheses and the site applies it at the instances of this statement. -/
-  have key : ∀ (Y : RingedSite.{u, u, u}) [HasSheafify Y.J AddCommGrpCat.{u}]
-      [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-      [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).Additive]
-      [∀ A, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).obj A).Additive]
-      [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{u}
-          (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} Y.O)) (ComplexShape.up ℤ)),
-        HomologicalComplex.HasMapBifunctor K₁ K₂ (Stacks.SheafOfModules.Tensor.sheafTensor Y.O)
-          (ComplexShape.up ℤ)]
-      {b' b : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))}
-      (v : b' ⟶ b)
-      (a z : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)))
-      (h : a ⟶ ((RingedSite.derivedSheafHomBifunctor Y).obj (op b)).obj z),
-      ((RingedSite.derivedTensorSheafHomAdjunction Y b').homEquiv a z).symm
-          (h ≫ ((RingedSite.derivedSheafHomBifunctor Y).map v.op).app z) =
-        ((Stacks.SheafOfModules.derivedTensorProductFunctor Y).obj a).map v ≫
-          ((RingedSite.derivedTensorSheafHomAdjunction Y b).homEquiv a z).symm h := by
-    intro Y _ _ _ _ _ b' b v a z h
-    simp only [RingedSite.derivedTensorSheafHomAdjunction, Adjunction.mkOfHomEquiv_homEquiv,
-      Equiv.coe_fn_symm_mk]
-    rw [RingedSite.derivedCurryHomEquiv_dinaturality]
-  exact key _ v a z h
+  simp only [RingedSite.derivedTensorSheafHomAdjunction, Adjunction.mkOfHomEquiv_homEquiv,
+    Equiv.coe_fn_symm_mk]
+  rw [RingedSite.derivedCurryHomEquiv_dinaturality]
 
 /-- **Stacks 08J8 on an algebraic space, dinaturality in the internal-Hom variable.**  For
 `v : P' ⟶ P` and `h : A ⟶ R𝓗om(P, Z)`, the morphism `A ⊗^L P' ⟶ Z` matched with
@@ -326,17 +303,15 @@ theorem smallEtaleDerivedTensorSheafHomAdjunction_dinaturality (X : AlgebraicSpa
         ((smallEtaleDerivedTensorSheafHomAdjunction B S hS X P).homEquiv A Z).symm h := by
   rw [show ((smallEtaleDerivedSheafHom B S hS X).map v.op).app Z =
       (smallEtaleModelDerivedEquivalence B S hS X).inverse.map
-        (((RingedSite.derivedSheafHomBifunctor
-            (smallEtaleModelRingedSite B S hS X.obj X.property)).map
+        (((RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.1 X.2)).map
           ((smallEtaleModelDerivedEquivalence B S hS X).functor.map v).op).app
             ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj Z)) from rfl]
   exact Adjunction.homEquiv_symm_comp_map_transport' (smallEtaleModelDerivedEquivalence B S hS X)
     (smallEtaleDerivedTensor B S hS X)
-    (Stacks.SheafOfModules.derivedTensorProductFunctor
-        (smallEtaleModelRingedSite B S hS X.obj X.property))
-    (RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.obj X.property))
+    (Stacks.SheafOfModules.derivedTensorProductFunctor (smallEtaleModelRingedSite B S hS X.1 X.2))
+    (RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.1 X.2))
     (fun b => RingedSite.derivedTensorSheafHomAdjunction
-      (smallEtaleModelRingedSite B S hS X.obj X.property) b)
+      (smallEtaleModelRingedSite B S hS X.1 X.2) b)
     (fun v a z h => smallEtaleModel_derivedTensorSheafHomAdjunction_dinaturality X v a z h)
     (smallEtaleDerivedTensorRightIso B S hS X)
     (fun v X' => Functor.flipObjIsoOfUncurryIsoConj_naturality

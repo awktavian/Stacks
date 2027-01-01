@@ -705,6 +705,9 @@ theorem K0PrimeOfFinPres.mk_generates (x : K0PrimeOfFinPres R) :
     ∃ (z : FreeAbelianGroup (K0'Gen R)), QuotientAddGroup.mk' (K0'Rel R) z = x :=
   QuotientAddGroup.mk'_surjective (K0'Rel R) x
 
+-- needed: the `rw [hrz]`-style steps in `K0PrimeOfFinPres.eq_rankHom_smul_free1` match only
+-- when defeq unfolds `rankHom`/`K0'Gen.rankZ` past the default transparency
+set_option backward.isDefEq.respectTransparency false in
 /-- **D5 (every element of `K0'` is a `ℤ`-multiple of `[R]`).**  Combining D1 with
     the fact that the quotient map is additive and `of` generators span the free
     group: every `x : K0PrimeOfFinPres R` equals `(rankHom R x) • [R]`.  This is the
@@ -783,8 +786,7 @@ section K0Classes
 variable {R : Type u} [CommRing R]
 
 /-- `K0.mk` is additive across a short exact sequence of projective generators. -/
-theorem K0OfProjGen.mk_shortExact {p₁ p₂ p₃ : K0Gen R} (h : K0'Gen.ShortExact R p₁.val p₂.val
-    p₃.val) :
+theorem K0OfProjGen.mk_shortExact {p₁ p₂ p₃ : K0Gen R} (h : K0'Gen.ShortExact R p₁.1 p₂.1 p₃.1) :
     K0OfProjGen.mk R p₂ = K0OfProjGen.mk R p₁ + K0OfProjGen.mk R p₃ := by
   have hmem :
     (FreeAbelianGroup.of p₂ - FreeAbelianGroup.of p₁ - FreeAbelianGroup.of p₃) ∈
@@ -808,7 +810,7 @@ def K0Gen.zero (R : Type u) [CommRing R] : K0Gen R :=
     exact Module.Projective.of_equiv e.symm⟩
 
 /-- The module of the zero projective generator is trivial. -/
-instance : Subsingleton (K0'Gen.module R (K0Gen.zero R).val) := by
+instance : Subsingleton (K0'Gen.module R (K0Gen.zero R).1) := by
   change Subsingleton ((Fin 0 → R) ⧸ (⊥ : Submodule R (Fin 0 → R)))
   have : Subsingleton (Fin 0 → R) := by
     constructor
@@ -820,7 +822,7 @@ instance : Subsingleton (K0'Gen.module R (K0Gen.zero R).val) := by
 /-- The class of the zero generator is zero. -/
 theorem K0OfProjGen.mk_zero : K0OfProjGen.mk R (K0Gen.zero R) = 0 := by
   have h2 : K0OfProjGen.mk R (K0Gen.zero R) = _ + _ := K0OfProjGen.mk_shortExact
-    (K0'Gen.shortExact_of_equiv (p₃ := (K0Gen.zero R).val) (LinearEquiv.refl R _))
+    (K0'Gen.shortExact_of_equiv (p₃ := (K0Gen.zero R).1) (LinearEquiv.refl R _))
   have h4 :
     K0OfProjGen.mk R (K0Gen.zero R) -
         (K0OfProjGen.mk R (K0Gen.zero R) + K0OfProjGen.mk R (K0Gen.zero R)) =
@@ -830,16 +832,16 @@ theorem K0OfProjGen.mk_zero : K0OfProjGen.mk R (K0Gen.zero R) = 0 := by
 
 /-- Isomorphic projective generators have the same class. -/
 theorem K0OfProjGen.mk_iso {p₁ p₂ : K0Gen R}
-    (e : K0'Gen.module R p₁.val ≃ₗ[R] K0'Gen.module R p₂.val) :
+    (e : K0'Gen.module R p₁.1 ≃ₗ[R] K0'Gen.module R p₂.1) :
     K0OfProjGen.mk R p₁ = K0OfProjGen.mk R p₂ := by
-  have h2 := K0OfProjGen.mk_shortExact (K0'Gen.shortExact_of_equiv (p₃ := (K0Gen.zero R).val) e)
+  have h2 := K0OfProjGen.mk_shortExact (K0'Gen.shortExact_of_equiv (p₃ := (K0Gen.zero R).1) e)
   rw [K0OfProjGen.mk_zero, add_zero] at h2
   exact h2.symm
 
 /-- A finite projective module presents as a projective generator's module. -/
 theorem K0OfProjGen.exists_gen_of_iso (M : Type u) [AddCommGroup M] [Module R M]
     [Module.Finite R M] [Module.Projective R M] :
-    ∃ p : K0Gen R, Nonempty (K0'Gen.module R p.val ≃ₗ[R] M) := by
+    ∃ p : K0Gen R, Nonempty (K0'Gen.module R p.1 ≃ₗ[R] M) := by
   obtain ⟨n, f, hf⟩ := Module.Finite.exists_fin' R M
   refine ⟨⟨⟨n, LinearMap.ker f⟩, ?_⟩, ⟨?_⟩⟩
   · exact Module.Projective.of_equiv (f.quotKerEquivOfSurjective hf).symm
@@ -852,7 +854,7 @@ noncomputable def K0OfProjGen.mkM (R : Type u) [CommRing R] (M : Type u) [AddCom
 
 /-- A presenting isomorphism identifies the abstract class with a generator class. -/
 theorem K0OfProjGen.mkM_eq_mk_of_iso (M : Type u) [AddCommGroup M] [Module R M] [Module.Finite R M]
-    [Module.Projective R M] {p : K0Gen R} (e : K0'Gen.module R p.val ≃ₗ[R] M) :
+    [Module.Projective R M] {p : K0Gen R} (e : K0'Gen.module R p.1 ≃ₗ[R] M) :
     K0OfProjGen.mkM R M = K0OfProjGen.mk R p := by
   unfold K0OfProjGen.mkM
   have e2 := (K0OfProjGen.exists_gen_of_iso (R := R) M).choose_spec.some
@@ -918,7 +920,7 @@ theorem K0OfProjGen.mkM_free (n : ℕ) :
 /-- **The `K0`-side analogue of D1.**  Over a PID, every finite projective module is
     finite free, so the class of every projective generator is `(rankZ p.1) • [R]`. -/
 theorem K0OfProjGen.mk_eq_rankZ_smul_free1 [IsDomain R] [IsPrincipalIdealRing R] (p : K0Gen R) :
-    K0OfProjGen.mk R p = (K0'Gen.rankZ R p.val) • (K0OfProjGen.mk R (K0Gen.free1 R)) := by
+    K0OfProjGen.mk R p = (K0'Gen.rankZ R p.1) • (K0OfProjGen.mk R (K0Gen.free1 R)) := by
   have hproj : Module.Projective R (K0'Gen.module R p.val) := p.property
   have hfree : Module.Free R (K0'Gen.module R p.val) := by
     rw [Module.free_iff_isTorsionFree]; infer_instance
@@ -936,6 +938,9 @@ theorem K0OfProjGen.mk_eq_rankZ_smul_free1 [IsDomain R] [IsPrincipalIdealRing R]
 
 end K0Classes
 
+-- needed: same as D5 above, for `K0OfProjGen.eq_rankHomK0_smul_free1` — its rewrites need
+-- `rankHomK0`/`K0Gen.rankZ` unfolded past the default transparency
+set_option backward.isDefEq.respectTransparency false in
 /-- **D8 (`K0toK0'` is injective).**  Over a PID, every finite projective module is
     finite free.  A `K0`-generator `p` therefore has `module p ≅ R^(rankZ p)`, and
     the same structural collapse used for `K0'` shows every `K0`-class is a

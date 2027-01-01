@@ -67,25 +67,23 @@ lemma _root_.CategoryTheory.Functor.map_pullbackMap_comp_eq
     (β : pullbackFiber p x' i ≅ xF)
     (γ : (Fiber.mapOfComp p q F hF U).obj xF ≅ pullbackFiber q yF i)
     (γ' : (Fiber.mapOfComp p q F hF U').obj x' ≅ yF)
-    (h₁ : q.IsCartesian i
-        (IsPreFibered.pullbackMap ((Fiber.mapOfComp p q F hF U').obj x').property i))
-    (h₂ : q.IsCartesian i (F.map (IsPreFibered.pullbackMap x'.property i)))
+    (h₁ : q.IsCartesian i (IsPreFibered.pullbackMap ((Fiber.mapOfComp p q F hF U').obj x').2 i))
+    (h₂ : q.IsCartesian i (F.map (IsPreFibered.pullbackMap x'.2 i)))
     (heq : ((fiberIsoOfCartesian i
-        (IsPreFibered.pullbackMap ((Fiber.mapOfComp p q F hF U').obj x').property i)
-        (F.map (IsPreFibered.pullbackMap x'.property i)) h₁ h₂).hom ≫
+        (IsPreFibered.pullbackMap ((Fiber.mapOfComp p q F hF U').obj x').2 i)
+        (F.map (IsPreFibered.pullbackMap x'.2 i)) h₁ h₂).hom ≫
           (Fiber.mapOfComp p q F hF U).map β.hom) ≫ γ.hom = pullbackFiberHom γ'.hom i) :
-    F.map (Fiber.fiberInclusion.map β.inv ≫ IsPreFibered.pullbackMap x'.property i) ≫
+    F.map (Fiber.fiberInclusion.map β.inv ≫ IsPreFibered.pullbackMap x'.2 i) ≫
         Fiber.fiberInclusion.map γ'.hom =
-      Fiber.fiberInclusion.map γ.hom ≫ IsPreFibered.pullbackMap yF.property i := by
-  have e1 := congrArg (fun t => Fiber.fiberInclusion.map t ≫
-      IsPreFibered.pullbackMap yF.property i) heq
+      Fiber.fiberInclusion.map γ.hom ≫ IsPreFibered.pullbackMap yF.2 i := by
+  have e1 := congrArg (fun t => Fiber.fiberInclusion.map t ≫ IsPreFibered.pullbackMap yF.2 i) heq
   simp only [Functor.map_comp, Category.assoc, pullbackFiberHom_fac,
     Fiber.fiberInclusion_map_mapOfComp_map] at e1
-  have e2 := @fiberIsoOfCartesian_inv_fac _ _ _ _ q _ _ i (F.obj x'.val)
+  have e2 := @fiberIsoOfCartesian_inv_fac _ _ _ _ q _ _ i (F.obj x'.1)
         (pullbackFiber q ((Fiber.mapOfComp p q F hF U').obj x') i)
         ((Fiber.mapOfComp p q F hF U).obj (pullbackFiber p x' i))
-        (IsPreFibered.pullbackMap ((Fiber.mapOfComp p q F hF U').obj x').property i)
-        (F.map (IsPreFibered.pullbackMap x'.property i)) h₁ h₂
+        (IsPreFibered.pullbackMap ((Fiber.mapOfComp p q F hF U').obj x').2 i)
+        (F.map (IsPreFibered.pullbackMap x'.2 i)) h₁ h₂
   refine (congrArg (fun t => t ≫ Fiber.fiberInclusion.map γ'.hom) (F.map_comp _ _)).trans ?_
   exact comp_eq_of_section _ _
     ((Fiber.fiberInclusion.map_comp _ _).symm.trans
@@ -183,27 +181,27 @@ theorem IsFormallySmoothOnObjectsOn.exists_lift {C : BigFppfOver B S hS → Prop
   let π := IsPreFibered.pullbackMap hy' i
   have : 𝒴.val.p.IsHomLift i π := inferInstance
   let g₀ :=
-    𝒴.isFiberedInGroupoids.fill (a := (pullbackFiber 𝒴.val.p yF i).val) (f := i) (g := 𝟙 U)
+    𝒴.isFiberedInGroupoids.fill (a := (pullbackFiber 𝒴.val.p yF i).1) (f := i) (g := 𝟙 U)
       (f' := i) (by simp) π φ
   have : 𝒴.val.p.IsHomLift (𝟙 U) g₀ := 𝒴.isFiberedInGroupoids.fill_isHomLift _ _ _
   have eg₀ : g₀ ≫ π = φ := 𝒴.isFiberedInGroupoids.fill_fac _ _ _
   let γ : (Fiber.mapOfComp 𝒳.val.p 𝒴.val.p F hF U).obj xF ≅ pullbackFiber 𝒴.val.p yF i :=
     have : 𝒴.val.p.IsHomLift (𝟙 U)
-        (show ((Fiber.mapOfComp 𝒳.val.p 𝒴.val.p F hF U).obj xF).val ⟶
-          (pullbackFiber 𝒴.val.p yF i).val from g₀) := by assumption
+        (show ((Fiber.mapOfComp 𝒳.val.p 𝒴.val.p F hF U).obj xF).1 ⟶
+          (pullbackFiber 𝒴.val.p yF i).1 from g₀) := by assumption
     Deformation.Artin.fiberIsoOfIsHomLift 𝒴.isFiberedInGroupoids
-      (show ((Fiber.mapOfComp 𝒳.val.p 𝒴.val.p F hF U).obj xF).val ⟶
-          (pullbackFiber 𝒴.val.p yF i).val from g₀)
+      (show ((Fiber.mapOfComp 𝒳.val.p 𝒴.val.p F hF U).obj xF).1 ⟶
+          (pullbackFiber 𝒴.val.p yF i).1 from g₀)
   obtain ⟨x', β, γ', heq⟩ := hP U U' i hU hU' hCU' hi xF yF γ
   beta_reduce at heq
-  have hβ : 𝒳.val.p.IsHomLift (𝟙 U) (Fiber.fiberInclusion.map β.inv) := β.inv.property
-  let πx := IsPreFibered.pullbackMap x'.property i
+  have hβ : 𝒳.val.p.IsHomLift (𝟙 U) (Fiber.fiberInclusion.map β.inv) := β.inv.2
+  let πx := IsPreFibered.pullbackMap x'.2 i
   have hπx : 𝒳.val.p.IsHomLift i πx := inferInstance
-  have : 𝒴.val.p.IsHomLift (𝟙 U') (Fiber.fiberInclusion.map γ'.hom) := γ'.hom.property
-  refine ⟨x'.val, Fiber.fiberInclusion.map β.inv ≫ πx, Fiber.fiberInclusion.map γ'.hom,
-    @IsHomLift.comp_lift_id_left' _ _ _ _ _ _ _ _ U _ hβ _ _ i _ hπx, γ'.hom.property, ?_⟩
+  have : 𝒴.val.p.IsHomLift (𝟙 U') (Fiber.fiberInclusion.map γ'.hom) := γ'.hom.2
+  refine ⟨x'.1, Fiber.fiberInclusion.map β.inv ≫ πx, Fiber.fiberInclusion.map γ'.hom,
+    @IsHomLift.comp_lift_id_left' _ _ _ _ _ _ _ _ U _ hβ _ _ i _ hπx, γ'.hom.2, ?_⟩
   have h1 := map_pullbackMap_comp_eq F hF i x' xF yF β γ γ' _ _ heq
-  have h2 : Fiber.fiberInclusion.map γ.hom ≫ IsPreFibered.pullbackMap yF.property i = φ := eg₀
+  have h2 : Fiber.fiberInclusion.map γ.hom ≫ IsPreFibered.pullbackMap yF.2 i = φ := eg₀
   exact h1.trans h2
 
 /-- **Formal smoothness on objects, for a morphism over the thickening.** If `P` is formally
@@ -267,7 +265,7 @@ theorem nonempty_cocone_of_hasLiftsAlong
       isHomLift_my := hmy
       comm_α := emu.symm
       comm_β := by
-        change s.β ≫ my = mu ≫ F.map ψ
+        show s.β ≫ my = mu ≫ F.map ψ
         rw [← cancel_mono θ, Category.assoc, Category.assoc, hψθ, IsIso.inv_hom_id,
           Category.comp_id, IsIso.hom_inv_id_assoc] }
   obtain ⟨c', -⟩ := SquareSpan.exists_pull h𝒳 m (c.map hF)

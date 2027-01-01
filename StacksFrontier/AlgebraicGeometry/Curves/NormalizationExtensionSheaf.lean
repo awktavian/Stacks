@@ -173,10 +173,10 @@ public theorem exists_rawOp_normalization_preimage
             (((Scheme.normalization X hfin).app (i : X.Opens)).hom r)
           = ((Scheme.normalization X hfin).app (i : X.Opens)).hom (D.onSections r)) := by
   obtain ⟨E, hEmul, hEext⟩ :=
-    exists_leibniz_extension_normalizationSections k X hfin hdim hnodal D i.property
+    exists_leibniz_extension_normalizationSections k X hfin hdim hnodal D i.2
   obtain ⟨d, hnat, hmul, hext⟩ :=
     Stacks.AlgebraicGeometry.DifferentialsAffine.exists_rawOp_of_leibniz
-      (isAffineOpen_preimage_normalization hfin i.property) E hEmul
+      (isAffineOpen_preimage_normalization hfin i.2) E hEmul
   refine ⟨d, hnat, hmul, fun r => ?_⟩
   have h := hext (Over.mk (CategoryStruct.id
       (Scheme.normalization X hfin ⁻¹ᵁ (i : X.Opens))))
@@ -214,13 +214,12 @@ public theorem agreeOnCover_normalizationRawOps
   have haff : IsAffineOpen (Scheme.normalization X hfin ⁻¹ᵁ (i : X.Opens) ⊓
       Scheme.normalization X hfin ⁻¹ᵁ (j : X.Opens)) := by
     rw [← Scheme.Hom.preimage_inf]
-    exact isAffineOpen_preimage_normalization hfin (IsAffineOpen.inf i.property j.property)
+    exact isAffineOpen_preimage_normalization hfin (IsAffineOpen.inf i.2 j.2)
   refine Stacks.AlgebraicGeometry.DifferentialsAffine.rawOp_ext haff _ _
     (AlgebraicGeometry.AffineDiffOp.raw_slice_natural (hnat i) _)
     (AlgebraicGeometry.AffineDiffOp.raw_slice_natural (hnat j) _)
     (slice_unitOp_mul (hmul i) inf_le_left) (slice_unitOp_mul (hmul j) inf_le_right) ?_
-  exact rawOp_eq_of_extension_of_extension hfin D i.property j.property (d i) (hnat i) (hmul
-      i) (hdext i)
+  exact rawOp_eq_of_extension_of_extension hfin D i.2 j.2 (d i) (hnat i) (hmul i) (hdext i)
     (d j) (hnat j) (hmul j) (hdext j) inf_le_left inf_le_right
     (normalization_preimage_le hfin inf_le_left) (normalization_preimage_le hfin inf_le_right)
 
@@ -311,11 +310,11 @@ public theorem existsUnique_extend_normalization_of_hasAtWorstNodalSingularities
           = ((Scheme.normalization X hfin).app U).hom (D.onSections s) := by
     intro D₁ h₁ U s
     refine TopCat.Presheaf.IsSheaf.section_ext
-      (Scheme.normalizationScheme X hfin).sheaf.property fun q hq => ?_
+      (Scheme.normalizationScheme X hfin).sheaf.cond fun q hq => ?_
     obtain ⟨V, hVU, hqV⟩ := exists_affineOpen_le_mem_preimage hfin hq
     have hle := normalization_preimage_le hfin hVU
     refine ⟨Scheme.normalization X hfin ⁻¹ᵁ (V : X.Opens), hle, hqV, ?_⟩
-    change ((Scheme.normalizationScheme X hfin).presheaf.map (homOfLE hle).op).hom
+    show ((Scheme.normalizationScheme X hfin).presheaf.map (homOfLE hle).op).hom
           (D₁.onSections (((Scheme.normalization X hfin).app U).hom s))
         = ((Scheme.normalizationScheme X hfin).presheaf.map (homOfLE hle).op).hom
           (((Scheme.normalization X hfin).app U).hom (D.onSections s))
@@ -329,17 +328,17 @@ public theorem existsUnique_extend_normalization_of_hasAtWorstNodalSingularities
       D₂.onSections z = D'.onSections z := by
     intro i z
     refine section_eq_of_germ_eq hfin _ _ fun p hp => ?_
-    exact germ_eq_of_extension_of_extension hfin D i.property i.property
+    exact germ_eq_of_extension_of_extension hfin D i.2 i.2
       (AddMonoidHom.mk' (fun w => D₂.onSections w) fun a b => D₂.onSections_add a b)
       (fun a b => D₂.onSections_mul a b) (fun r => h₂ (i : X.Opens) r)
       (AddMonoidHom.mk' (fun w => D'.onSections w) fun a b => D'.onSections_add a b)
       (fun a b => D'.onSections_mul a b) (fun r => haffine i r) hp hp z z rfl
   refine SheafDerivationOf.ext' fun V z => ?_
   refine TopCat.Presheaf.IsSheaf.section_ext
-    (Scheme.normalizationScheme X hfin).sheaf.property (U := op V) fun q hq => ?_
+    (Scheme.normalizationScheme X hfin).sheaf.cond (U := op V) fun q hq => ?_
   obtain ⟨i, hqi⟩ := exists_mem_preimage_affineOpen hfin q
   have hstalk := eq_ownStalkFun_of_leibniz_of_germ D'
-    (isAffineOpen_preimage_normalization hfin i.property) hqi (ownStalkAddHom D₂ q)
+    (isAffineOpen_preimage_normalization hfin i.2) hqi (ownStalkAddHom D₂ q)
     (fun a b => ownStalkFun_mul D₂ a b) fun w => by
       rw [ownStalkAddHom_apply, ownStalkFun_germ, hsec i w]
   have hgerm : (Scheme.normalizationScheme X hfin).presheaf.germ V q hq (D₂.onSections z)

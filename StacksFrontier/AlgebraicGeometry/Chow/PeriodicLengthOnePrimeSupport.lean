@@ -95,7 +95,7 @@ injective map. -/
 theorem admissibleSequence_ext {R : Type u} {A B : Type v} [CommRing R] [IsLocalRing R]
     [AddCommGroup A] [Module R A] [AddCommGroup B] [Module R B] (ι : A →ₗ[R] B)
     (hι : Function.Injective ι) {as bs : AdmissibleSequence R A}
-    (h : ∀ i, ι (as.val i) = ι (bs.val i)) : as = bs :=
+    (h : ∀ i, ι (as.1 i) = ι (bs.1 i)) : as = bs :=
   Subtype.ext (funext fun i ↦ hι (h i))
 
 /-- Transporting a generating admissible sequence along an isomorphism of modules keeps it
@@ -103,17 +103,17 @@ generating. -/
 theorem span_range_admissibleSequenceMap_eq_top {R : Type u} {A B : Type v}
     [CommRing R] [IsLocalRing R] [AddCommGroup A] [Module R A] [AddCommGroup B] [Module R B]
     (E : A ≃ₗ[R] B) (hlen : moduleLength R A = moduleLength R B) (e : AdmissibleSequence R A)
-    (he : Submodule.span R (Set.range e.val) = ⊤) :
-    Submodule.span R (Set.range (admissibleSequenceMap E hlen e).val) = ⊤ := by
-  have hrange : Set.range (admissibleSequenceMap E hlen e).val =
-      (E : A →ₗ[R] B) '' Set.range e.val := by
+    (he : Submodule.span R (Set.range e.1) = ⊤) :
+    Submodule.span R (Set.range (admissibleSequenceMap E hlen e).1) = ⊤ := by
+  have hrange : Set.range (admissibleSequenceMap E hlen e).1 =
+      (E : A →ₗ[R] B) '' Set.range e.1 := by
     ext c
     constructor
     · rintro ⟨j, rfl⟩
-      exact ⟨e.val (Fin.cast hlen.symm j), Set.mem_range_self _, rfl⟩
+      exact ⟨e.1 (Fin.cast hlen.symm j), Set.mem_range_self _, rfl⟩
     · rintro ⟨d, ⟨i, rfl⟩, rfl⟩
       refine ⟨Fin.cast hlen i, ?_⟩
-      change E (e.val (Fin.cast hlen.symm (Fin.cast hlen i))) = E (e.val i)
+      show E (e.1 (Fin.cast hlen.symm (Fin.cast hlen i))) = E (e.1 i)
       rw [show Fin.cast hlen.symm (Fin.cast hlen i) = i from Fin.ext rfl]
   rw [hrange, ← Submodule.map_span, he, Submodule.map_top, LinearMap.range_eq_top]
   exact E.surjective
@@ -242,7 +242,7 @@ theorem isFiniteLength_map_mkQ {R : Type u} {M : Type v} [CommRing R] [AddCommGr
     intro c hc
     rw [LinearMap.mem_ker]
     refine Subtype.ext ?_
-    change W.mkQ (c : M) = (0 : M ⧸ W)
+    show W.mkQ (c : M) = (0 : M ⧸ W)
     rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
     exact hc
   refine h.of_surjective (f := Submodule.liftQ _ (W.mkQ.restrict hmem) hle) ?_
@@ -301,9 +301,9 @@ theorem exists_symbol_scalar_localized_span
       LocalizedModule.map q.primeCompl (Submodule.span R (Set.range w)).subtype c) :
     ∃ hlen : moduleLength (Localization.AtPrime q) N = n,
       ∃ vs ws : AdmissibleSequence (Localization.AtPrime q) N,
-        (∀ i, ι (vs.val i) = LocalizedModule.mk (v (Fin.cast hlen i)) 1) ∧
-          (∀ i, ι (ws.val i) = LocalizedModule.mk (w (Fin.cast hlen i)) 1) ∧
-          Submodule.span (Localization.AtPrime q) (Set.range ws.val) = ⊤ ∧
+        (∀ i, ι (vs.1 i) = LocalizedModule.mk (v (Fin.cast hlen i)) 1) ∧
+          (∀ i, ι (ws.1 i) = LocalizedModule.mk (w (Fin.cast hlen i)) 1) ∧
+          Submodule.span (Localization.AtPrime q) (Set.range ws.1) = ⊤ ∧
           ∃ f : q.ResidueField, ∃ hf : f ≠ 0, symbol vs = f • symbol ws ∧
             ((Module.length R (↥(Submodule.span R (Set.range w)) ⧸
                 (Submodule.span R (Set.range v)).submoduleOf
@@ -341,17 +341,17 @@ theorem exists_symbol_scalar_localized_span
   set Aw : AdmissibleSequence (Localization.AtPrime q)
       (LocalizedModule q.primeCompl ↥(Submodule.span R (Set.range w))) :=
     ⟨_, hadmw⟩ with hAw
-  have hAwspan : Submodule.span (Localization.AtPrime q) (Set.range Aw.val) = ⊤ :=
+  have hAwspan : Submodule.span (Localization.AtPrime q) (Set.range Aw.1) = ⊤ :=
     span_localized_mk_cast_eq_top hlenP q.primeCompl
       (fun i ↦ (⟨w i, hwP i⟩ : ↥(Submodule.span R (Set.range w)))) hwPspan
   refine ⟨hlenE.symm.trans hlenP, admissibleSequenceMap E hlenE Av,
     admissibleSequenceMap E hlenE Aw, fun i ↦ ?_, fun i ↦ ?_,
     span_range_admissibleSequenceMap_eq_top E hlenE Aw hAwspan, f, hf,
     symbol_admissibleSequenceMap_smul E hlenE Av Aw f hsym, ?_⟩
-  · change ι (E (LocalizedModule.mk _ 1)) = _
+  · show ι (E (LocalizedModule.mk _ 1)) = _
     rw [hE, LocalizedModule.map_mk, hcast i]
     rfl
-  · change ι (E (LocalizedModule.mk _ 1)) = _
+  · show ι (E (LocalizedModule.mk _ 1)) = _
     rw [hE, LocalizedModule.map_mk, hcast i]
     rfl
   · have hr : LinearMap.range (Submodule.inclusion hvw) =
@@ -456,7 +456,7 @@ theorem range_map_subtype_eq_ker_map_of_isFiniteLength_quotient
     induction v using LocalizedModule.induction_on with
     | h m s =>
       rw [LinearMap.mem_ker, LocalizedModule.map_mk, LocalizedModule.map_mk,
-        show φ (X.subtype m) = 0 from hXK m.property, LocalizedModule.zero_mk]
+        show φ (X.subtype m) = 0 from hXK m.2, LocalizedModule.zero_mk]
   · intro w hw
     induction w using LocalizedModule.induction_on with
     | h m s =>
@@ -491,11 +491,11 @@ theorem periodicGamma_symbol_tmul_symbol
     (hlenV : moduleLength (Localization.AtPrime q)
       ↥(LinearMap.range (LocalizedModule.map q.primeCompl φ)) = m)
     (hlenW : moduleLength (Localization.AtPrime q) (LocalizedModule q.primeCompl M) = Nn)
-    (hus : ∀ i, (LinearMap.range (LocalizedModule.map q.primeCompl ψ)).subtype (us.val i) =
+    (hus : ∀ i, (LinearMap.range (LocalizedModule.map q.primeCompl ψ)).subtype (us.1 i) =
       LocalizedModule.mk (u (Fin.cast hlenU i)) 1)
-    (hvs : ∀ i, (LinearMap.range (LocalizedModule.map q.primeCompl φ)).subtype (vs.val i) =
+    (hvs : ∀ i, (LinearMap.range (LocalizedModule.map q.primeCompl φ)).subtype (vs.1 i) =
       LocalizedModule.mk (φ (c (Fin.cast hlenV i))) 1)
-    (hws : ∀ j, ws.val j =
+    (hws : ∀ j, ws.1 j =
       LocalizedModule.mk (Fin.append u c (Fin.cast (hlenW.trans hNn) j)) 1)
     (hus0 : symbol us ≠ 0) (hvs0 : symbol vs ≠ 0) :
     periodicGamma (LocalizedModule.map q.primeCompl φ) (LocalizedModule.map q.primeCompl ψ)
@@ -517,12 +517,12 @@ theorem periodicGamma_symbol_tmul_symbol
       ↥(LinearMap.range (LocalizedModule.map q.primeCompl φ)) :=
     hMq.of_injective (Submodule.injective_subtype _)
   have hlifts : ∀ i, (LocalizedModule.map q.primeCompl φ).rangeRestrict
-      (LocalizedModule.mk (c (Fin.cast hlenV i)) 1) = vs.val i := by
+      (LocalizedModule.mk (c (Fin.cast hlenV i)) 1) = vs.1 i := by
     intro i
     refine Subtype.ext ?_
-    change (LocalizedModule.map q.primeCompl φ)
+    show (LocalizedModule.map q.primeCompl φ)
         (LocalizedModule.mk (c (Fin.cast hlenV i)) 1) =
-      (LinearMap.range (LocalizedModule.map q.primeCompl φ)).subtype (vs.val i)
+      (LinearMap.range (LocalizedModule.map q.primeCompl φ)).subtype (vs.1 i)
     rw [LocalizedModule.map_mk, hvs i]
   obtain ⟨hlength, hadm, heq⟩ :=
     determinantExactSequenceMap_spec
@@ -530,12 +530,12 @@ theorem periodicGamma_symbol_tmul_symbol
       (LocalizedModule.map q.primeCompl φ).rangeRestrict hinj hsurj hexact hK hMq hQ
       us vs hus0 hvs0 (fun i ↦ LocalizedModule.mk (c (Fin.cast hlenV i)) 1) hlifts
   refine heq.trans (congrArg symbol (Subtype.ext (funext fun j ↦ ?_)))
-  change Fin.append
-      (fun i ↦ (LinearMap.range (LocalizedModule.map q.primeCompl ψ)).subtype (us.val i))
+  show Fin.append
+      (fun i ↦ (LinearMap.range (LocalizedModule.map q.primeCompl ψ)).subtype (us.1 i))
       (fun i ↦ LocalizedModule.mk (c (Fin.cast hlenV i)) (1 : q.primeCompl))
-      (Fin.cast hlength j) = ws.val j
+      (Fin.cast hlength j) = ws.1 j
   calc Fin.append
-        (fun i ↦ (LinearMap.range (LocalizedModule.map q.primeCompl ψ)).subtype (us.val i))
+        (fun i ↦ (LinearMap.range (LocalizedModule.map q.primeCompl ψ)).subtype (us.1 i))
         (fun i ↦ LocalizedModule.mk (c (Fin.cast hlenV i)) (1 : q.primeCompl))
         (Fin.cast hlength j)
       = Fin.append
@@ -553,7 +553,7 @@ theorem periodicGamma_symbol_tmul_symbol
     _ = LocalizedModule.mk (Fin.append u c (Fin.cast (hlenW.trans hNn) j))
           (1 : q.primeCompl) :=
         (comp_fin_append (fun a ↦ LocalizedModule.mk a (1 : q.primeCompl)) u c _).symm
-    _ = ws.val j := (hws j).symm
+    _ = ws.1 j := (hws j).symm
 
 /-- Replacing a nonzero fraction by an equal one does not change its order. -/
 private theorem toAdd_unzero_ordFrac_congr {D : Type u} [CommRing D] [IsDomain D]
@@ -599,8 +599,8 @@ theorem neg_periodicLength_eq_toAdd_unzero_ordFrac_periodicDeterminant
       ↥(LinearMap.range (LocalizedModule.map q.primeCompl ψ)))
     (ts ys : AdmissibleSequence (Localization.AtPrime q)
       ↥(LinearMap.range (LocalizedModule.map q.primeCompl φ)))
-    (hxs : Submodule.span (Localization.AtPrime q) (Set.range xs.val) = ⊤)
-    (hts : Submodule.span (Localization.AtPrime q) (Set.range ts.val) = ⊤)
+    (hxs : Submodule.span (Localization.AtPrime q) (Set.range xs.1) = ⊤)
+    (hts : Submodule.span (Localization.AtPrime q) (Set.range ts.1) = ⊤)
     (g h fφ fψ : q.ResidueField) (hg : g ≠ 0) (hh : h ≠ 0) (hfφ : fφ ≠ 0) (hfψ : fψ ≠ 0)
     (hys : symbol ys = h • symbol ts) (hss : symbol ss = g • symbol xs)
     (hzz : fφ • periodicGamma (LocalizedModule.map q.primeCompl φ)
@@ -903,12 +903,12 @@ theorem neg_periodicLength_eq_toAdd_unzero_ordFrac_periodicDeterminant_of_sequen
   have hγφ := periodicGamma_symbol_tmul_symbol φ ψ q hMq hex2 (rfl : b + a = b + a) x xt
     xs ys wφs hlenU hlenV hlenWφ hxs (fun i ↦ by rw [hys i, hy])
     (fun j ↦ by
-      have hj : wφs.val j = LocalizedModule.mk (wφ (Fin.cast hlenWφ j)) 1 := hwφs j
+      have hj : wφs.1 j = LocalizedModule.mk (wφ (Fin.cast hlenWφ j)) 1 := hwφs j
       rw [hj, hwφ]) hxs0 hys0
   have hγψ := periodicGamma_symbol_tmul_symbol ψ φ q hMq hex1 (Nat.add_comm b a) t st
     ts ss wψs hlenV hlenU hlenWψ hts (fun i ↦ by rw [hss i, hs])
     (fun j ↦ by
-      have hj : wψs.val j = LocalizedModule.mk (wψ (Fin.cast hlenWψ j)) 1 := hwψs j
+      have hj : wψs.1 j = LocalizedModule.mk (wψ (Fin.cast hlenWψ j)) 1 := hwψs j
       rw [hj, hwψ, show Fin.cast (Nat.add_comm b a) (Fin.cast hlenWψ j) =
         Fin.cast (hlenWψ.trans (Nat.add_comm b a)) j from Fin.ext rfl]) hts0 hss0
   have hzz : fφ • periodicGamma (LocalizedModule.map q.primeCompl φ)

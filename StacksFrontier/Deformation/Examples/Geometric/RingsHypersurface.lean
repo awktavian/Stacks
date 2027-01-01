@@ -77,7 +77,7 @@ public theorem hypersurface_finiteDimensional_infinitesimalAutomorphisms_iff
       (g : residueFieldObject.{u, w, w} Λ k ⟶ Aε)
       (e : Aε ⟶ residueFieldObject.{u, w, w} Λ k)
       (hpair : IsCanonicalDualNumberPair g e)
-      (i : x₀.val ⟶ xε.val) (hi : (ringDeformationProjection Λ k P).IsHomLift g i),
+      (i : x₀.1 ⟶ xε.1) (hi : (ringDeformationProjection Λ k P).IsHomLift g i),
       let G := infinitesimalAutomorphismGroup hp g e hpair i hi
       ∃ hA : AddCommGroup G,
         letI := hA

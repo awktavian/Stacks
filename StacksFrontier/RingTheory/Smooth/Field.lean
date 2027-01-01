@@ -13,12 +13,9 @@ import StacksCore.Tactic.EgaSgaAttribute
 
 This file relates smoothness of algebras to separability of field extensions.
 
-* Stacks 07ND, formal-smoothness form. Let `R → S` be a finite type map of domains, let `K` and
-  `L` be the fraction fields of `R` and `S`, and let `L` carry the induced `K`-algebra structure.
-  Then `S_{(0)} = L` is formally smooth over `R` if and only if `L/K` is separable. Stacks 07ND
-  itself, with smoothness at `(0)` in the sense of Definition 00TB, is
-  `Algebra.smoothAt_bot_iff_isTranscendentalSeparable` in
-  `StacksFrontier.RingTheory.Smooth.GenericPoint`, derived from this one.
+* Stacks 07ND. Let `R → S` be a finite type map of domains, let `K` and `L` be the fraction
+  fields of `R` and `S`, and let `L` carry the induced `K`-algebra structure. Then `S` is smooth
+  over `R` at the generic point `𝔮 = (0)` of `Spec S` if and only if `L/K` is separable.
 * Stacks 037X. Let `K/k` be a finitely generated field extension. Then `K/k` is separable if and
   only if some smooth `k`-subalgebra of `K` has `K` as its fraction field, if and only if `K` is a
   localization of a smooth `k`-algebra.
@@ -31,36 +28,24 @@ is purely inseparable and `K → S` is smooth nowhere.
 
 ## Main results
 
-* `Algebra.isSmoothAt_bot_iff_isTranscendentalSeparable`: the formal-smoothness form of Stacks 07ND,
-  with Mathlib's `Algebra.IsSmoothAt R (⊥ : Ideal S)` (formal smoothness of `S_{(0)} = L` over
-  `R`) in place of Definition 00TB; Stacks 07ND proper is
-  `Algebra.smoothAt_bot_iff_isTranscendentalSeparable`
-  (`StacksFrontier.RingTheory.Smooth.GenericPoint`).
-* `Algebra.IsTranscendentalSeparable.tfae_exists_smooth`: Stacks 037X, for a finitely generated
-  field extension `K/k`, separability of `K/k`, the existence of a smooth `k`-subalgebra of `K`
-  having `K` as its fraction field, and the existence of a smooth `k`-algebra having `K` as a
+* `Algebra.isSmoothAt_bot_iff_isSeparableExtension`: Stacks 07ND, smoothness of a finite type
+  extension of domains at the zero ideal is separability of the induced extension of fraction
+  fields.
+* `Algebra.IsSeparableExtension.tfae_exists_smooth`: Stacks 037X, for a finitely generated field
+  extension `K/k`, separability of `K/k`, the existence of a smooth `k`-subalgebra of `K` having
+  `K` as its fraction field, and the existence of a smooth `k`-algebra having `K` as a
   localization, are all equivalent.
 
 ## Implementation notes
 
 ### Smoothness at the generic point
 
-Smoothness at a prime `𝔮` in the sense of Definition 00TB is `Algebra.SmoothAt R S 𝔮`: some
-`g ∉ 𝔮` has `S_g` smooth, hence of finite presentation, over `R`. Mathlib's
-`Algebra.IsSmoothAt R 𝔮` is only formal smoothness of `S_𝔮` over `R`; the first implies the second
-(`Algebra.isSmoothAt_of_smoothAt`), and the two agree once some `S_g`, `g ∉ 𝔮`, is of finite
-presentation over `R` (Lemma 00TA, `Algebra.IsSmoothAt.exists_notMem_smooth`). For `𝔮 = (0)` such
-a `g` exists by generic finite presentation (Lemma 00FG,
-`GenericFinitePresentation.generic_finite_presentation`), which is where `Algebra.FiniteType R S`
-and the injectivity of `R → S` are used. So Lemma 07ND is first proved for `Algebra.IsSmoothAt`
-(`Algebra.isSmoothAt_bot_iff_isTranscendentalSeparable`) and then transported to Definition 00TB
-(`Algebra.smoothAt_bot_iff_isTranscendentalSeparable`, in
-`StacksFrontier.RingTheory.Smooth.GenericPoint`); the converse direction of the source's proof makes
-the same reduction to finite presentation via Lemma 00FG.
-
-Any model of the local ring computes `Algebra.IsSmoothAt`, a localization being determined up to
-a canonical isomorphism of `S`-algebras. At `𝔮 = (0)` on a domain the local ring is the fraction
-field: the multiplicative complement of the prime `(0)` is the set of nonzero divisors
+Smoothness at a prime `𝔮` is `Algebra.IsSmoothAt R 𝔮`, formal smoothness of `S_𝔮` over `R`; for
+a finite type algebra this is Definition 00TB, the existence of `g ∉ 𝔮` with `S_g` smooth
+(Lemma 00TA, `Algebra.basicOpen_subset_smoothLocus_iff_smooth` with `Algebra.isOpen_smoothLocus`).
+Any model of the local ring computes it, a localization being determined up to a canonical
+isomorphism of `S`-algebras. At `𝔮 = (0)` on a domain the local ring is the fraction field: the
+multiplicative complement of the prime `(0)` is the set of nonzero divisors
 (`Ideal.primeCompl_bot`), so a fraction field of `S` *is* a localization of `S` at `(0)`. Both
 sides of Lemma 07ND are therefore statements about the single extension `L`, and the proof is the
 two-step chain
@@ -94,7 +79,7 @@ map of fields after the localization map of a domain at its nonzero divisors, an
 injective; conversely injectivity is what lets `IsFractionRing.lift` build the `K`-algebra
 structure on `L`.
 
-Separability of the possibly transcendental extension `L/K` is `Algebra.IsTranscendentalSeparable`,
+Separability of the possibly transcendental extension `L/K` is `Algebra.IsSeparableExtension`,
 Definition 030O (2) — every subextension of `L/K` finitely generated over `K` is separably
 generated — and not Mathlib's `Algebra.IsSeparable`, which is separability of an *algebraic*
 extension and would exclude the generic point of a positive-dimensional variety.
@@ -117,8 +102,8 @@ all nonzerodivisors gives the third. Conversely, if `K` is a localization of a s
 `R`, then `R` is formally smooth over `k` and `K` is formally smooth over `R`, a localization being
 formally smooth, so `K` is formally smooth over `k` and the equivalence returns separability. For a
 finitely generated extension this equivalence is a special case of Lemma 0321,
-`Algebra.FormallySmooth.iff_isTranscendentalSeparable`; it is derived here from Lemma 07ND,
-following the Stacks project.
+`Algebra.FormallySmooth.iff_isSeparableExtension`; it is derived here from Lemma 07ND, following
+the Stacks project.
 
 The cycle is proved as `1 → 2 → 3 → 1`. The step `2 → 3` is bookkeeping, a fraction field being
 the localization at the nonzerodivisors; the step `3 → 1` uses from the third item only that `K`
@@ -198,12 +183,12 @@ public theorem solution (R S K L : Type*)
     [Algebra R S] [Algebra.FiniteType R S] [Algebra R K] [IsFractionRing R K]
     [Algebra S L] [IsFractionRing S L] [Algebra R L] [Algebra K L]
     [IsScalarTower R S L] [IsScalarTower R K L] :
-    Algebra.IsSmoothAt R (⊥ : Ideal S) ↔ Algebra.IsTranscendentalSeparable K L :=
+    Algebra.IsSmoothAt R (⊥ : Ideal S) ↔ Algebra.IsSeparableExtension K L :=
   have := isLocalization_atPrime_bot S L
   have : Algebra.FormallyEtale R K := .of_isLocalization (nonZeroDivisors R)
   (isSmoothAt_iff_formallySmooth R L (⊥ : Ideal S)).trans
     (Algebra.FormallySmooth.iff_restrictScalars.trans
-      (Algebra.FormallySmooth.iff_isTranscendentalSeparable K L))
+      (Algebra.FormallySmooth.iff_isSeparableExtension K L))
 
 end Stacks.Smooth.GenericPointSeparability
 
@@ -211,21 +196,21 @@ end
 
 @[expose] public section
 
-/-- **Formal smoothness at the generic point is separability of the fraction field extension.**
-Let `R → S` be a finite type map of domains, let `K` and `L` be the fraction fields of `R` and `S`,
-and let `L` be a `K`-algebra compatibly with both towers — which forces `R → S` to be injective.
-Then `S_{(0)} = L` is formally smooth over `R` (Mathlib's `Algebra.IsSmoothAt R (⊥ : Ideal S)`)
-if and only if `L/K` is separable.
-
-This is the formal-smoothness form of Stacks 07ND: `Algebra.IsSmoothAt` is not Definition 00TB,
-which also asks for finite presentation of some `S_g`, `g ≠ 0`. The statement with Definition 00TB
-is `Algebra.smoothAt_bot_iff_isTranscendentalSeparable`. -/
-public theorem Algebra.isSmoothAt_bot_iff_isTranscendentalSeparable (R S K L : Type*)
+/-- **Smoothness at the generic point is separability of the fraction field extension**
+(Stacks 07ND). Let `R → S` be a finite type map of domains, let `K` and `L` be the fraction fields
+of `R` and `S`, and let `L` be a `K`-algebra compatibly with both towers — which forces `R → S` to
+be injective. Then `S` is smooth over `R` at `𝔮 = (0)` if and only if `L/K` is separable. -/
+@[stacks 07ND "Smoothness at `(0)` is `Algebra.IsSmoothAt R (⊥ : Ideal S)`, as in the sibling 00TV;
+separability of the possibly transcendental extension `L/K` is `Algebra.IsSeparableExtension`,
+Definition 030O (2), not `Algebra.IsSeparable`. The fraction fields are abstract, pinned by
+`IsFractionRing`, and the source's injectivity of `R → S` is implied by the compatible `K`-algebra
+structure on `L` rather than assumed. See the module docstring."]
+public theorem Algebra.isSmoothAt_bot_iff_isSeparableExtension (R S K L : Type*)
     [CommRing R] [CommRing S] [Field K] [Field L] [IsDomain R] [IsDomain S]
     [Algebra R S] [Algebra.FiniteType R S] [Algebra R K] [IsFractionRing R K]
     [Algebra S L] [IsFractionRing S L] [Algebra R L] [Algebra K L]
     [IsScalarTower R S L] [IsScalarTower R K L] :
-    Algebra.IsSmoothAt R (⊥ : Ideal S) ↔ Algebra.IsTranscendentalSeparable K L :=
+    Algebra.IsSmoothAt R (⊥ : Ideal S) ↔ Algebra.IsSeparableExtension K L :=
     by apply Stacks.Smooth.GenericPointSeparability.solution
 
 end
@@ -265,11 +250,11 @@ private theorem isSmoothAt_bot_iff_formallySmooth (A : Subalgebra k K) [IsFracti
 /-- **Lemma 07ND for a finitely generated field extension.** `K/k` is separable if and only if `K`
 is formally smooth over `k`: apply Lemma 07ND to `k` and a finite type `k`-subalgebra of `K` with
 fraction field `K`, the fraction field of the base field `k` being `k` itself. -/
-private theorem formallySmooth_iff_isTranscendentalSeparable [Algebra.EssFiniteType k K] :
-    Algebra.FormallySmooth k K ↔ Algebra.IsTranscendentalSeparable k K :=
+private theorem formallySmooth_iff_isSeparableExtension [Algebra.EssFiniteType k K] :
+    Algebra.FormallySmooth k K ↔ Algebra.IsSeparableExtension k K :=
   have := isFractionRing_essFiniteType_subalgebra k K
   (isSmoothAt_bot_iff_formallySmooth k K (Algebra.EssFiniteType.subalgebra k K)).symm.trans
-    (Algebra.isSmoothAt_bot_iff_isTranscendentalSeparable k _ k K)
+    (Algebra.isSmoothAt_bot_iff_isSeparableExtension k _ k K)
 
 /-- Inverting a nonzero `g` in a `k`-subalgebra `A` of `K` with fraction field `K`: if the
 localization `A_g` is smooth over `k`, then `A[1/g]` is a smooth `k`-subalgebra of `K`, again with
@@ -302,13 +287,13 @@ some smooth `k`-algebra has `K` as a localization. -/
 public theorem solution (k : Type*) (K : Type v) [Field k] [Field K] [Algebra k K]
     [Algebra.EssFiniteType k K] :
     List.TFAE
-      [Algebra.IsTranscendentalSeparable k K,
+      [Algebra.IsSeparableExtension k K,
         ∃ R : Subalgebra k K, Algebra.Smooth k R ∧ IsFractionRing R K,
         ∃ (R : Type v) (_ : CommRing R) (_ : Algebra k R) (_ : Algebra R K)
           (_ : IsScalarTower k R K) (S : Submonoid R),
           Algebra.Smooth k R ∧ IsLocalization S K] := by
   tfae_have 1 → 2 := fun hsep ↦
-    have := (formallySmooth_iff_isTranscendentalSeparable k K).2 hsep
+    have := (formallySmooth_iff_isSeparableExtension k K).2 hsep
     have := isFractionRing_essFiniteType_subalgebra k K
     exists_smooth_subalgebra k K (Algebra.EssFiniteType.subalgebra k K)
   tfae_have 2 → 3 := fun ⟨R, hsm, hfr⟩ ↦
@@ -316,7 +301,7 @@ public theorem solution (k : Type*) (K : Type v) [Field k] [Field K] [Algebra k 
   tfae_have 3 → 1 := fun ⟨R, _, _, _, _, S, hsm, _⟩ ↦
     have := hsm.formallySmooth
     have := Algebra.FormallySmooth.of_isLocalization (Rₘ := K) S
-    (formallySmooth_iff_isTranscendentalSeparable k K).1 (Algebra.FormallySmooth.comp k R K)
+    (formallySmooth_iff_isSeparableExtension k K).1 (Algebra.FormallySmooth.comp k R K)
   tfae_finish
 
 end Stacks.Smooth.SeparableLocalization
@@ -330,10 +315,10 @@ smooth algebra.** For a finitely generated field extension `K/k` the following a
 `K/k` is separable; some smooth `k`-subalgebra of `K` has `K` as its fraction field; some smooth
 `k`-algebra has `K` as a localization. -/
 @[stacks 037X, sga "1 II 5.7" "partial"]
-public theorem Algebra.IsTranscendentalSeparable.tfae_exists_smooth
+public theorem Algebra.IsSeparableExtension.tfae_exists_smooth
     (k : Type*) (K : Type v) [Field k] [Field K] [Algebra k K] [Algebra.EssFiniteType k K] :
     List.TFAE
-      [Algebra.IsTranscendentalSeparable k K,
+      [Algebra.IsSeparableExtension k K,
         ∃ R : Subalgebra k K, Algebra.Smooth k R ∧ IsFractionRing R K,
         ∃ (R : Type v) (_ : CommRing R) (_ : Algebra k R) (_ : Algebra R K)
           (_ : IsScalarTower k R K) (S : Submonoid R),

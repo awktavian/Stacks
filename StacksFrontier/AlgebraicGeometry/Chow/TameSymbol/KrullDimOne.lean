@@ -16,11 +16,7 @@ For a Noetherian local ring `(A, 𝔪)` of dimension one, the symbol of Stacks 0
 
 `∂_A : Q(A)^* × Q(A)^* → κ(𝔪)^*`
 
-satisfying the properties listed in Stacks 0EAH. (The section itself defines `∂_A` by the recipe
-Stacks 0EAQ; that this symbol is that recipe is
-`Stacks.Chow.tameSymbolOfKrullDimOne_eq_formulaTameSymbol`, and Stacks 0EAH is
-`Stacks.Chow.formulaTameSymbol_isTameSymbol`.) No assumption beyond "Noetherian local of dimension
-one" is made;
+in the sense of Stacks 0EAH. No assumption beyond "Noetherian local of dimension one" is made;
 in particular `A` need not be a domain or reduced.
 
 ## Main definitions
@@ -107,7 +103,7 @@ theorem moduleLength_quotient_range_lsmul (b : A) :
 /-- A nonzerodivisor of `A` is a regular element of the `A`-module `A`. -/
 private theorem isSMulRegular_of_mem_nonZeroDivisors (a : nonZeroDivisors A) :
     IsSMulRegular A (a : A) :=
-  (isRegular_iff_mem_nonZeroDivisors.mpr a.property).isSMulRegular
+  (isRegular_iff_mem_nonZeroDivisors.mpr a.2).isSMulRegular
 
 /-- If `A` has Krull dimension one, then the `A`-module `A` has support dimension one. -/
 private theorem supportDim_self_eq_one (hdim : ringKrullDim A = 1) : Module.supportDim A A = 1 :=
@@ -125,8 +121,8 @@ variable {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
 noncomputable def regularModuleSymbol (hdim : ringKrullDim A = 1) (a b : nonZeroDivisors A) :
     (ResidueField A)ˣ :=
   AlgebraicGeometry.moduleSymbol (M := A) a b
-    (isRegular_iff_mem_nonZeroDivisors.mpr a.property).isSMulRegular
-    (isRegular_iff_mem_nonZeroDivisors.mpr b.property).isSMulRegular
+    (isRegular_iff_mem_nonZeroDivisors.mpr a.2).isSMulRegular
+    (isRegular_iff_mem_nonZeroDivisors.mpr b.2).isSMulRegular
     ((Module.supportDim_self_eq_ringKrullDim A).trans hdim)
 
 variable (hdim : ringKrullDim A = 1)

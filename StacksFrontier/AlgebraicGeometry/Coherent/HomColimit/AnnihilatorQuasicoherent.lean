@@ -104,7 +104,7 @@ noncomputable def annihilatorModule (I : X.IdealSheafData) (F : X.Modules) (n : 
 /-- The underlying section of `F` of a section of the annihilator subsheaf. -/
 noncomputable def annihilatorVal {I : X.IdealSheafData} {F : X.Modules} {n : ℕ} {W : X.Opens}
     (z : Γ(annihilatorModule I F n, W)) : Γ(F, W) :=
-  z.val
+  z.1
 
 /-- An annihilated section of `F`, viewed as a section of the annihilator subsheaf. -/
 noncomputable def annihilatorMk (I : X.IdealSheafData) (F : X.Modules) (n : ℕ) {W : X.Opens}
@@ -117,7 +117,7 @@ noncomputable def annihilatorMk (I : X.IdealSheafData) (F : X.Modules) (n : ℕ)
 theorem annihilatorVal_mem {I : X.IdealSheafData} {F : X.Modules} {n : ℕ} {W : X.Opens}
     (z : Γ(annihilatorModule I F n, W)) :
     annihilatorVal z ∈ (idealPowerAnnihilator I.unitSubmodule F n).toSubmodule.obj (op W) :=
-  z.property
+  z.2
 
 /-- Sections of the annihilator subsheaf are determined by the underlying sections of `F`. -/
 theorem annihilatorVal_inj {I : X.IdealSheafData} {F : X.Modules} {n : ℕ} {W : X.Opens}
@@ -231,7 +231,7 @@ theorem isLocalizedModule_annihilatorModule (I : X.IdealSheafData) (F : X.Module
       | smul r p _ hp => rw [smul_eq_mul, mul_smul, hp, smul_zero]
     refine ⟨M + k, annihilatorMk I F n (a ^ M • x₀)
       ((mem_idealPowerAnnihilator_affineOpen I F n ⟨U, hU⟩ _).mpr hmem), annihilatorVal_inj ?_⟩
-    change a ^ (M + k) • annihilatorVal z = restrictₗ F (X.basicOpen_le a) (a ^ M • x₀)
+    show a ^ (M + k) • annihilatorVal z = restrictₗ F (X.basicOpen_le a) (a ^ M • x₀)
     rw [map_smul, ← hx₀, smul_smul, ← pow_add]
   · -- injectivity up to powers of `a`, inherited from `F`
     intro y hy
@@ -260,7 +260,7 @@ instance isQuasicoherent_idealPowerAnnihilator [IsLocallyNoetherian X] (I : X.Id
     (F : X.Modules) [F.IsQuasicoherent] (n : ℕ) :
     (idealPowerAnnihilator I.unitSubmodule F n).toSheafOfModules.IsQuasicoherent :=
   isQuasicoherent_annihilatorModule_of_fg I F n fun U ↦
-    letI : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+    letI : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
     IsNoetherian.noetherian _
 
 /-! ### Artin-Rees against the annihilator -/
@@ -279,17 +279,17 @@ statement above. -/
 theorem exists_idealPow_smul_inf_idealPowerAnnihilator_eq_bot [IsNoetherian X] (F : X.Modules)
     [F.IsCoherent] (I : X.IdealSheafData) (n : ℕ) :
     ∃ m : ℕ, n ≤ m ∧ ∀ U : X.affineOpens,
-      (I.ideal U ^ m • (⊤ : Submodule Γ(X, U.val) Γ(F, U.val))) ⊓
-          (idealPowerAnnihilator I.unitSubmodule F n).toSubmodule.obj (op U.val) = ⊥ := by
+      (I.ideal U ^ m • (⊤ : Submodule Γ(X, U.1) Γ(F, U.1))) ⊓
+          (idealPowerAnnihilator I.unitSubmodule F n).toSubmodule.obj (op U.1) = ⊥ := by
   have : F.IsQuasicoherent := _root_.isQuasicoherent_of_isCoherent F
   obtain ⟨c, hc⟩ :=
     exists_ideal_pow_smul_inf_eq_ideal F (idealPowerAnnihilator I.unitSubmodule F n) I
   refine ⟨n + c, Nat.le_add_right n c, fun U ↦ ?_⟩
   rw [← hc (n + c) (Nat.le_add_left c n) U, Nat.add_sub_cancel]
   refine le_antisymm (Submodule.smul_le.mpr fun a ha s hs ↦ ?_) bot_le
-  have hmem : a • s ∈ (I.ideal U ^ n : Ideal Γ(X, U.val)) •
-      (show Submodule Γ(X, U.val) Γ(F, U.val) from
-        (idealPowerAnnihilator I.unitSubmodule F n).toSubmodule.obj (op U.val)) :=
+  have hmem : a • s ∈ (I.ideal U ^ n : Ideal Γ(X, U.1)) •
+      (show Submodule Γ(X, U.1) Γ(F, U.1) from
+        (idealPowerAnnihilator I.unitSubmodule F n).toSubmodule.obj (op U.1)) :=
     Submodule.smul_mem_smul ha hs.2
   rwa [idealPow_smul_idealPowerAnnihilator_affineOpen I F n U] at hmem
 
@@ -324,9 +324,9 @@ No finiteness hypothesis is needed for this half: it is
 the ideal sheaf being annihilated with `I` rather than its first power. -/
 @[stacks 01PO "(2)"]
 theorem mem_idealAnnihilator_affineOpen (I : X.IdealSheafData) (F : X.Modules)
-    (V : X.affineOpens) (s : Γ(F, V.val)) :
-    s ∈ (idealPowerAnnihilator I.unitSubmodule F 1).toSubmodule.obj (op V.val) ↔
-      ∀ a ∈ (I.ideal V : Ideal Γ(X, V.val)), a • s = 0 := by
+    (V : X.affineOpens) (s : Γ(F, V.1)) :
+    s ∈ (idealPowerAnnihilator I.unitSubmodule F 1).toSubmodule.obj (op V.1) ↔
+      ∀ a ∈ (I.ideal V : Ideal Γ(X, V.1)), a • s = 0 := by
   refine (mem_idealPowerAnnihilator_affineOpen I F 1 V s).trans ?_
   rw [pow_one]
 

@@ -2,7 +2,8 @@ module
 
 public import Mathlib.AlgebraicGeometry.GammaSpecAdjunction
 public import Mathlib.CategoryTheory.Limits.Constructions.Over.Connected
-public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.CohomologicalDimension.QuasiFiniteSubalgebraSystem
+public import
+  StacksFrontier.AlgebraicGeometry.EtaleCohomology.CohomologicalDimension.QuasiFiniteSubalgebraSystem
 public import
   StacksFrontier.AlgebraicGeometry.EtaleCohomology.CohomologicalDimension.ResidueFieldIntegral
 
@@ -54,7 +55,7 @@ abbrev levelSchemeDiagram : (QFSubalgebras (R := Γ(T, ⊤)) T₀)ᵒᵖ ⥤ Sch
 
 /-- The structure maps `Spec B_D → T`. -/
 def levelStructure : levelSchemeDiagram T T₀ ψ ⟶ (Functor.const _).obj T where
-  app D := Spec.map (CommRingCat.ofHom (algebraMap Γ(T, ⊤) (levelAlg ψ D.unop.val))) ≫
+  app D := Spec.map (CommRingCat.ofHom (algebraMap Γ(T, ⊤) (levelAlg ψ D.unop.1))) ≫
     T.isoSpec.inv
   naturality D₁ D₂ h := by
     simp only [Functor.const_obj_obj, Functor.const_obj_map, Category.comp_id]
@@ -69,7 +70,7 @@ def levelSystem : (QFSubalgebras (R := Γ(T, ⊤)) T₀)ᵒᵖ ⥤ Over T :=
 /-- Each level `Spec B_D` of `AlgebraicGeometry.levelSystem` is an affine scheme. -/
 instance isAffine_levelSystem_obj (D : (QFSubalgebras (R := Γ(T, ⊤)) T₀)ᵒᵖ) :
     IsAffine ((levelSystem T T₀ ψ).obj D).left :=
-  inferInstanceAs (IsAffine (Spec (.of (levelAlg ψ D.unop.val))))
+  inferInstanceAs (IsAffine (Spec (.of (levelAlg ψ D.unop.1))))
 
 /-- The structure map of the vertex `Spec O → T`. -/
 abbrev levelVertexHom : Spec (.of O) ⟶ T :=
@@ -79,7 +80,7 @@ abbrev levelVertexHom : Spec (.of O) ⟶ T :=
 theorem levelStructure_fac (D : (QFSubalgebras (R := Γ(T, ⊤)) T₀)ᵒᵖ) :
     (Scheme.Spec.mapCone (levelRingCocone (R := Γ(T, ⊤)) (T₀ := T₀) ψ).op).π.app D ≫
       (levelStructure T T₀ ψ).app D = levelVertexHom T (O := O) := by
-  change Spec.map _ ≫ Spec.map _ ≫ _ = _
+  show Spec.map _ ≫ Spec.map _ ≫ _ = _
   rw [← Category.assoc, ← Spec.map_comp]
   rfl
 
@@ -113,13 +114,13 @@ hypothesis of `AlgebraicGeometry.isIntegral_residueFieldMap_levelAlg`. -/
 theorem isIntegral_residueFieldMap_levelSystem
     (hL : ∀ ℓ : L, ∃ p : O[X], (∀ n, p.coeff n ∈ Algebra.adjoin Γ(T, ⊤) T₀) ∧
       (∃ c : L, c ≠ 0 ∧ p.leadingCoeff = ψ c) ∧ p.eval (ψ ℓ) = 0)
-    (D : (QFSubalgebras (R := Γ(T, ⊤)) T₀)ᵒᵖ) (x : Spec (.of (levelAlg ψ D.unop.val))) :
+    (D : (QFSubalgebras (R := Γ(T, ⊤)) T₀)ᵒᵖ) (x : Spec (.of (levelAlg ψ D.unop.1))) :
     (((levelStructure T T₀ ψ).app D).residueFieldMap x).hom.IsIntegral := by
   have h₁ := isIntegral_residueFieldMap_Spec_map
-    (CommRingCat.ofHom (algebraMap Γ(T, ⊤) (levelAlg ψ D.unop.val)))
+    (CommRingCat.ofHom (algebraMap Γ(T, ⊤) (levelAlg ψ D.unop.1)))
     (fun P _ => isIntegral_residueFieldMap_levelAlg ψ hL D.unop P) x
   exact isIntegral_residueFieldMap_comp
-    (Spec.map (CommRingCat.ofHom (algebraMap Γ(T, ⊤) (levelAlg ψ D.unop.val)))) T.isoSpec.inv x h₁
+    (Spec.map (CommRingCat.ofHom (algebraMap Γ(T, ⊤) (levelAlg ψ D.unop.1)))) T.isoSpec.inv x h₁
     (isIntegral_residueFieldMap_of_isIso _ _)
 
 end AlgebraicGeometry

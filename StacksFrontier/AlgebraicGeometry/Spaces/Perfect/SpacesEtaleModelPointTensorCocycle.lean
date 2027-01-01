@@ -42,13 +42,6 @@ the site of `X''`, given by restriction along maps into a terminal object, hence
 * [Stacks Project, Tag 09RJ](https://stacks.math.columbia.edu/tag/09RJ)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance]
-  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleModelHom
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -75,7 +68,7 @@ universe u
 
 section Naturality
 
-variable {X Y : RingedSite.{u, u, u}}
+variable {X Y : RingedTopos.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}]
@@ -162,7 +155,7 @@ attribute [local instance] RingedSite.hasSheafCompose_forget₂_ringCat
 
 section
 
-variable {X Y : RingedSite.{u, u, u}}
+variable {X Y : RingedTopos.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasWeakSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -314,7 +307,7 @@ theorem spacesEtaleModelToPointPullbackCompIso_comp :
   let P : (SmallModel.{u} (SpacesEtale B S hS X''))ᵒᵖ ⥤ AddCommGrpCat.{u} := M.val.presheaf
   let T := spacesEtaleModelTerminal B S hS X
   let hT'' := isTerminal_spacesEtaleModelTerminal B S hS X''
-  change (P.map (hT''.from ((smallModelBaseChange B S hS g').obj
+  show (P.map (hT''.from ((smallModelBaseChange B S hS g').obj
         (spacesEtaleModelTerminal B S hS X'))).op ≫
       P.map ((smallModelBaseChange B S hS g').map
         ((isTerminal_spacesEtaleModelTerminal B S hS X').from
@@ -349,7 +342,7 @@ private theorem isIso_derivedPullbackComparison_app_pointTensor
       exact Functor.map_isZero (spacesEtaleModelPointTensor B S hS ψ)
         (CochainComplex.isZero_of_isStrictlyLE D d i hi)⟩
     (Stacks.SheafOfModules.isFlat_X_of_isStrictlyPerfect
-      (Y := (spacesEtaleModelRingedTopos B S hS X))
+      (Y := (spacesEtaleModelRingedTopos B S hS X).toRingedSite)
       (Stacks.SheafOfModules.isStrictlyPerfect_mapHomologicalComplex_of_finite_projective _
         (spacesEtaleModelPointTensorObjSelfIso B S hS ψ) hdz hdf hdp))
 

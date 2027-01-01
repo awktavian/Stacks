@@ -213,6 +213,8 @@ instance isCurve_structureMap : IsCurve k C.structureMap := by
     RingHom.finiteType_algebraMap.mpr inferInstance
   have hfinite : (algebraMap k A).FiniteType := by
     convert RingHom.FiniteType.comp_surjective hfinitePoly hq using 1
+    ext r
+    exact q.commutes' r
   have hvariety : IsVariety k C.structureMap :=
     { toIsIntegral := inferInstance
       toIsSeparated := inferInstance
@@ -235,10 +237,10 @@ private theorem pderiv_totalDegree_lt (f : MvPolynomial (Fin 2) k) (i : Fin 2)
     exact h rfl
   apply (Finset.sup_lt_iff hpos).mpr
   intro m hm
-  have hc : (MvPolynomial.pderiv i f).coeff m ≠ 0 :=
+  have hc : MvPolynomial.coeff m (MvPolynomial.pderiv i f) ≠ 0 :=
     MvPolynomial.mem_support_iff.mp hm
   rw [MvPolynomial.coeff_pderiv] at hc
-  have hc' : f.coeff (m + Finsupp.single i 1) ≠ 0 := by
+  have hc' : MvPolynomial.coeff (m + Finsupp.single i 1) f ≠ 0 := by
     intro hz
     simp [hz] at hc
   have hs : m + Finsupp.single i 1 ∈ f.support := MvPolynomial.mem_support_iff.mpr hc'
@@ -253,8 +255,8 @@ private theorem natCast_exponent_eq_zero_of_pderiv_eq_zero
     (hderiv : MvPolynomial.pderiv i f = 0) (m : Fin 2 →₀ ℕ)
     (hm : m ∈ f.support) : (m i : k) = 0 := by
   by_cases hpos : 0 < m i
-  · have hz : (MvPolynomial.pderiv i f).coeff
-        (m - Finsupp.single i 1) = 0 := by simp [hderiv]
+  · have hz : MvPolynomial.coeff (m - Finsupp.single i 1)
+        (MvPolynomial.pderiv i f) = 0 := by simp [hderiv]
     have hidx : m - Finsupp.single i 1 + Finsupp.single i 1 = m :=
       Finsupp.sub_add_single_one_cancel (ne_of_gt hpos)
     have hcastEq : ((m i - 1 : ℕ) : k) + 1 = (m i : k) := by
@@ -303,14 +305,14 @@ private theorem pderivs_not_both_zero [PerfectField k] {f : MvPolynomial (Fin 2)
       fin_cases i
       · exact exponent_eq_zero_of_pderiv_eq_zero f 0 hdx m hm
       · exact exponent_eq_zero_of_pderiv_eq_zero f 1 hdy m hm
-    have hfC : f = MvPolynomial.C (f.coeff 0) := by
+    have hfC : f = MvPolynomial.C (MvPolynomial.coeff 0 f) := by
       ext m
       by_cases hm0 : m = 0
       · subst m
         simp
       · rw [MvPolynomial.notMem_support_iff.mp fun hm => hm0 (hconstant m hm),
           MvPolynomial.coeff_C_of_ne_zero hm0]
-    have hc : f.coeff 0 ≠ 0 := fun hz => hf.ne_zero (by rw [hfC, hz, map_zero])
+    have hc : MvPolynomial.coeff 0 f ≠ 0 := fun hz => hf.ne_zero (by rw [hfC, hz, map_zero])
     exact hf.not_isUnit (by
       rw [hfC]
       exact (isUnit_iff_ne_zero.mpr hc).map (MvPolynomial.C : k →+* MvPolynomial (Fin 2) k))
@@ -322,7 +324,7 @@ private theorem pderivs_not_both_zero [PerfectField k] {f : MvPolynomial (Fin 2)
       fin_cases i
       · exact exponent_dvd_of_pderiv_eq_zero f 0 hdx m hm
       · exact exponent_dvd_of_pderiv_eq_zero f 1 hdy m hm
-    let root (m : Fin 2 →₀ ℕ) := (frobeniusEquiv k p).symm (f.coeff m)
+    let root (m : Fin 2 →₀ ℕ) := (frobeniusEquiv k p).symm (MvPolynomial.coeff m f)
     let g : MvPolynomial (Fin 2) k :=
       ∑ m ∈ f.support, MvPolynomial.monomial (divideExponent p m) (root m)
     have hg : g ^ p = f := by
@@ -379,9 +381,9 @@ private theorem D_coordinate_ne_zero :
   have hkill (q : P) (hq : φ q = 0) : φ (dP q) = 0 := by
     obtain ⟨r, rfl⟩ := (Ideal.mem_span_singleton.mp (Ideal.Quotient.eq_zero_iff_mem.mp hq))
     rw [dP.leibniz, hdf, smul_zero, add_zero]
-    change φ C.equation * φ (dP r) = 0
+    show φ C.equation * φ (dP r) = 0
     have hf : φ C.equation = 0 := by
-      change Ideal.Quotient.mk I C.equation = 0
+      show Ideal.Quotient.mk I C.equation = 0
       exact Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span (by simp))
     simp [hf]
   let dA : Derivation k A A :=
@@ -398,32 +400,32 @@ private theorem D_coordinate_ne_zero :
   let Ψ : Ω[K⁄k] →ₗ[K] K := Λ.comp e.symm.toLinearMap
   have hdAx : dA (Ideal.Quotient.mk I (MvPolynomial.X (0 : Fin 2))) =
       φ (MvPolynomial.pderiv 1 C.equation) := by
-    change dA (φ (MvPolynomial.X (0 : Fin 2))) = _
+    show dA (φ (MvPolynomial.X (0 : Fin 2))) = _
     rw [hdA_apply]
-    simp only [Fin.isValue, FunLike.coe_sub, FunLike.coe_smul, Pi.sub_apply,
+    simp only [Fin.isValue, Derivation.coe_sub, Derivation.coe_smul, Pi.sub_apply,
       Pi.smul_apply, smul_eq_mul, MvPolynomial.pderiv_X_of_ne (by decide : (0 : Fin 2) ≠ 1),
       mul_zero, sub_zero, map_mul, dP]
     rw [MvPolynomial.pderiv_X_self, map_one, mul_one]
   have hdAy : dA (Ideal.Quotient.mk I (MvPolynomial.X (1 : Fin 2))) =
       -φ (MvPolynomial.pderiv 0 C.equation) := by
-    change dA (φ (MvPolynomial.X (1 : Fin 2))) = _
+    show dA (φ (MvPolynomial.X (1 : Fin 2))) = _
     rw [hdA_apply]
-    simp only [Fin.isValue, FunLike.coe_sub, FunLike.coe_smul, Pi.sub_apply,
+    simp only [Fin.isValue, Derivation.coe_sub, Derivation.coe_smul, Pi.sub_apply,
       Pi.smul_apply, MvPolynomial.pderiv_X_of_ne (by decide : (1 : Fin 2) ≠ 0), smul_eq_mul,
       mul_zero, zero_sub, map_neg, map_mul, dP]
     rw [MvPolynomial.pderiv_X_self, map_one, mul_one]
   have hΛ (a : A) : Λ (1 ⊗ₜ[A] KaehlerDifferential.D k A a) = algebraMap A K (dA a) := by
     simp only [Λ, LinearMap.comp_apply, Algebra.TensorProduct.lmul'',
       LinearMap.baseChange_tmul, Lk, L, Derivation.liftKaehlerDifferential_comp_D]
-    change (1 : K) * algebraMap A K (dA a) = _
+    show (1 : K) * algebraMap A K (dA a) = _
     simp
   have hx : Ψ (KaehlerDifferential.D k K C.x) = C.partialY := by
-    change Λ (e.symm (KaehlerDifferential.D k K
+    show Λ (e.symm (KaehlerDifferential.D k K
       (algebraMap A K (Ideal.Quotient.mk I (MvPolynomial.X (0 : Fin 2)))))) = C.partialY
     rw [KaehlerDifferential.tensorKaehlerEquivOfFormallyEtale_symm_D_algebraMap, hΛ, hdAx]
     rfl
   have hy : Ψ (KaehlerDifferential.D k K C.y) = -C.partialX := by
-    change Λ (e.symm (KaehlerDifferential.D k K
+    show Λ (e.symm (KaehlerDifferential.D k K
       (algebraMap A K (Ideal.Quotient.mk I (MvPolynomial.X (1 : Fin 2)))))) = -C.partialX
     rw [KaehlerDifferential.tensorKaehlerEquivOfFormallyEtale_symm_D_algebraMap, hΛ, hdAy,
       map_neg]

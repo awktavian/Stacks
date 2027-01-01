@@ -48,9 +48,6 @@ faithful functor reflects epimorphisms.
 * [Stacks Project, Tag 09TR](https://stacks.math.columbia.edu/tag/09TR)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -135,7 +132,7 @@ theorem Functor.exists_conjSubobject_eq (e : P₂ ≅ P₁ ⋙ L) (hff : L.Fully
     simp
   refine ⟨kernelSubobject r, ?_,
     ⟨L.mapIso (Abelian.cokernelKernelSubobjectIso r) ≪≫ ψ⟩⟩
-  change kernelSubobject (Functor.conjQuotientProjection e (kernelSubobject r)) = K'
+  show kernelSubobject (Functor.conjQuotientProjection e (kernelSubobject r)) = K'
   exact (kernelSubobject_eq_of_comp_mono _ _ _ hkey).symm.trans (kernelSubobject_cokernel_π K')
 
 end Conjugation

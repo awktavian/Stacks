@@ -52,32 +52,17 @@ private lemmas of this file.
 * [Stacks Project, Tag 07W3](https://stacks.math.columbia.edu/tag/07W3)
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace AlgebraicGeometry.Space
 
 universe t₁ t₂ t₃ t₄ w₁ w₂ w₃ w₄ u
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
-without this shortcut). -/
-local instance hasPullbacks_presheaf_derivedPushoutRepresentedChart :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_derivedPushoutRepresentedChart
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
 
 section Pushout
 
@@ -122,7 +107,7 @@ private theorem isAffineHom_of_isThickeningHom_of_comp_eq {X X' Y Y' : Algebraic
   have hbig : IsPullback (pullback.fst i (pullback.fst a gs)).hom
       ((pullback.snd i (pullback.fst a gs)).hom ≫ (pullback.snd a gs).hom) (i ≫ a).hom g :=
     (AlgebraicSpaces.isPullback_hom B S hS hP).paste_vert (AlgebraicSpaces.isPullback_hom B S hS hQ)
-  have hPaff : IsAffineSpace B S hS (pullback i (pullback.fst a gs)).obj :=
+  have hPaff : IsAffineSpace B S hS (pullback i (pullback.fst a gs)).1 :=
     (isAffineSpace_yoneda B S hS _ W.property).of_iso (hpq.isoIsPullback _ _ hbig)
   -- the base change of `i` is a thickening, so the base change of `a` is affine
   have hth : IsThickeningHom B S hS (pullback.snd i (pullback.fst a gs)) :=
@@ -148,7 +133,7 @@ private theorem exists_iso_representedAlgebraicSpace_of_isAffineHom {P : Algebra
       Nonempty (representedAlgebraicSpace B S hS V ≅ P) := by
   obtain ⟨W, p', q, hpb⟩ := hp ⟨U, hU⟩ (𝟙 _)
   have : IsIso p' := by
-    have h₀ : IsPullback (𝟙 P.obj) p.hom p.hom (𝟙 _) := IsPullback.of_id_fst
+    have h₀ : IsPullback (𝟙 P.1) p.hom p.hom (𝟙 _) := IsPullback.of_id_fst
     rw [← hpb.isoIsPullback_hom_fst _ _ h₀, Category.comp_id]
     infer_instance
   exact ⟨(BigAffineFppf.inclusion B S hS).obj W, W.property,
@@ -156,9 +141,9 @@ private theorem exists_iso_representedAlgebraicSpace_of_isAffineHom {P : Algebra
 
 variable (B S hS) in
 /-- The object of the site underlying an étale chart. -/
-private abbrev chartObj {Y' : AlgebraicSpaces B S hS} (W : SmallEtale B S hS Y'.obj) :
+private abbrev chartObj {Y' : AlgebraicSpaces B S hS} (W : SmallEtale B S hS Y'.1) :
     BigFppfOver B S hS :=
-  (SmallEtale.toOver B S hS Y'.obj).obj W
+  (SmallEtale.toOver B S hS Y'.1).obj W
 
 /-- A morphism of the site is determined by the represented morphism it is a preimage of. -/
 private theorem representedSpaceMap_preimage {U V : BigFppfOver B S hS}
@@ -255,7 +240,7 @@ private theorem isPushout_chartSquare {X X' Y : AlgebraicSpaces B S hS} (i : X �
   obtain ⟨Epo, aY, bY, qm, hpush, hqm, hqmS, hqmE, haX', hbYc⟩ :=
     exists_pushout_chart_of_thickeningAffineAtlas B S hS A hi
   -- transport the chart of the pushout to `pushout i f`
-  let eP : Epo.obj ≅ (pushout i f).obj :=
+  let eP : Epo.1 ≅ (pushout i f).1 :=
     { hom := hpush.isoPushout.hom.hom
       inv := hpush.isoPushout.inv.hom
       hom_inv_id := congrArg (fun φ => φ.hom) hpush.isoPushout.hom_inv_id
@@ -276,17 +261,11 @@ private theorem isPushout_chartSquare {X X' Y : AlgebraicSpaces B S hS} (i : X �
       (BigFppfOver.toScheme B S hS))) (qm ≫ eP.hom) :=
     MorphismProperty.RespectsIso.postcomp _ eP.hom qm hqmE
   have haX'' : IsPullback (yoneda.map A.a) A.p' (qm ≫ eP.hom) (pushout.inl i f).hom :=
-    haX'.of_iso (Iso.refl _) (Iso.refl _) (Iso.refl _) eP
-      (by simp only [Iso.refl_hom, Category.comp_id, Category.id_comp])
-      (by simp only [Iso.refl_hom, Category.comp_id, Category.id_comp])
-      (by simp only [Iso.refl_hom, Category.id_comp])
-      (by simpa only [Iso.refl_hom, Category.id_comp] using hinl)
+    haX'.of_iso (Iso.refl _) (Iso.refl _) (Iso.refl _) eP (by simp) (by simp) (by simp)
+      (by simpa using hinl)
   have hbY'' : IsPullback (yoneda.map A.b) A.q (qm ≫ eP.hom) (pushout.inr i f).hom :=
-    hbYc.of_iso (Iso.refl _) (Iso.refl _) (Iso.refl _) eP
-      (by simp only [Iso.refl_hom, Category.comp_id, Category.id_comp])
-      (by simp only [Iso.refl_hom, Category.comp_id, Category.id_comp])
-      (by simp only [Iso.refl_hom, Category.id_comp])
-      (by simpa only [Iso.refl_hom, Category.id_comp] using hinr)
+    hbYc.of_iso (Iso.refl _) (Iso.refl _) (Iso.refl _) eP (by simp) (by simp) (by simp)
+      (by simpa using hinr)
   have hback : i.hom ≫ (pushout.inl i f).hom = f.hom ≫ (pushout.inr i f).hom :=
     congrArg (fun φ => φ.hom) (pushout.condition (f := i) (g := f))
   let h := chartToSpace B S hS (pushout i f) W
@@ -398,16 +377,14 @@ def PushoutGlueingIsIsoStepOnRepresentedAffine : Prop :=
         (ringedToposStructureRingSheaf B S hS (representedAlgebraicSpace B S hS UX'))))),
       (letI := HasDerivedCategory.standard (SheafOfModules.{u}
           (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-            (representedAlgebraicSpace B S hS UY).obj
-                (representedAlgebraicSpace B S hS UY).property).O));
-        (smallEtaleRingedSite B S hS (representedAlgebraicSpace B S hS UY).obj
-          (representedAlgebraicSpace B S hS UY).property).IsPseudoCoherent M) →
+            (representedAlgebraicSpace B S hS UY).1 (representedAlgebraicSpace B S hS UY).2).O));
+        (smallEtaleRingedSite B S hS (representedAlgebraicSpace B S hS UY).1
+          (representedAlgebraicSpace B S hS UY).2).IsPseudoCoherent M) →
       (letI := HasDerivedCategory.standard (SheafOfModules.{u}
           (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-            (representedAlgebraicSpace B S hS UX').obj
-                (representedAlgebraicSpace B S hS UX').property).O));
-        (smallEtaleRingedSite B S hS (representedAlgebraicSpace B S hS UX').obj
-          (representedAlgebraicSpace B S hS UX').property).IsPseudoCoherent K') →
+            (representedAlgebraicSpace B S hS UX').1 (representedAlgebraicSpace B S hS UX').2).O));
+        (smallEtaleRingedSite B S hS (representedAlgebraicSpace B S hS UX').1
+          (representedAlgebraicSpace B S hS UX').2).IsPseudoCoherent K') →
       ∀ α : (smallEtaleDerivedModulePullbackOfModels B S hS (representedSpaceMap B S hS gf)
           (HasDerivedCategory.standard _) (HasDerivedCategory.standard _)).obj M ≅
         (smallEtaleDerivedModulePullbackOfModels B S hS (representedSpaceMap B S hS gi)
@@ -493,7 +470,7 @@ theorem derivedPushoutGlueingIsIsoOnAffineChart_of_representedAffine
     (isPullback_hom_comp_id eY _ hgj)
     (IsPullback.of_horiz_isIso ⟨hgf⟩)
     (isPullback_hom_comp_id eX' _ hgf')
-    (isEtale_of_isIso B S hS (𝟙 (chartSpace B S hS (pushout i f) W).obj))
+    (isEtale_of_isIso B S hS (𝟙 (chartSpace B S hS (pushout i f) W).1))
     mW mYW mXW mX'W (HasDerivedCategory.standard _) (HasDerivedCategory.standard _)
     (HasDerivedCategory.standard _) (HasDerivedCategory.standard _) M K' α
     (fun αW ↦ hR gi gf gf' gj hw hring hsurj hnil _ _

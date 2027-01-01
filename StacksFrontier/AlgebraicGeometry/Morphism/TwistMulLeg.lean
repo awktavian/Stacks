@@ -101,6 +101,7 @@ namespace Stacks.AlgebraicGeometry.TwistMulLeg
 
 universe u
 
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 /-! ### The category algebra, at the level of variables
 

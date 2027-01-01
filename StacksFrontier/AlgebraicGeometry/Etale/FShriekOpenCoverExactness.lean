@@ -226,7 +226,6 @@ private theorem ι_comp_cechStalkSuccIso_hom (n : ℕ) (t : Fin (n + 1) → I)
         (cechStalkSuccIso.{u, v} B f U s F n).hom =
       Sigma.ι (cechStalkFamily.{u, v} B f U s F (n + 1))
         (coverFiberTupleEquiv.{u, v} B f s U (n + 1) ⟨t, y⟩) := by
-  have := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
   have hcol : HasColimitsOfShape (Discrete (Fin (n + 1) → I))
       (Sheaf (SmallEtale.topology B Y.obj Y.property) AddCommGrpCat.{max (u + 1) v}) :=
     Sheaf.instHasColimitsOfShape
@@ -272,7 +271,7 @@ private theorem ι_comp_cechStalkSuccIso_hom (n : ℕ) (t : Fin (n + 1) → I)
       Sigma.desc fun y' => Sigma.ι (fun p : Σ t' : Fin (n + 1) → I,
           GeometricFiberPoint B (openSchemeι B (coverOpen B U t') ≫ f) s =>
         cechSummandStalkFamily.{u, v} B f U s F p.1 p.2) ⟨t, y'⟩ :=
-    Sigma.ι_comp_desc _ t
+    Sigma.ι_desc _ t
   have h5 : Sigma.ι (fun p : Σ t' : Fin (n + 1) → I,
           GeometricFiberPoint B (openSchemeι B (coverOpen B U t') ≫ f) s =>
         cechSummandStalkFamily.{u, v} B f U s F p.1 p.2) ⟨t, y⟩ ≫
@@ -311,7 +310,7 @@ private theorem ι_comp_cechStalkSuccIso_hom (n : ℕ) (t : Fin (n + 1) → I)
       Sigma.ι (cechStalkFamily.{u, v} B f U s F (n + 1))
         (coverFiberTupleEquiv.{u, v} B f s U (n + 1) ⟨t, y⟩) := by
     rw [comp_assoc_eq h1, comp_assoc_eq h2, comp_assoc_eq₂ h3, Iso.inv_hom_id_assoc,
-      comp_assoc_eq h4, ← Category.assoc, Sigma.ι_comp_desc, h5]
+      comp_assoc_eq h4, ← Category.assoc, Sigma.ι_desc, h5]
   exact hchain
 
 /-- **Stacks 0F6S, part (1), on the Čech stalk decompositions.** The covariance map of an
@@ -352,12 +351,12 @@ private def cechStalkCoeff (n : ℕ) (x : GeometricFiberPoint B f s)
       ((geometricPointSitePoint B Y.obj Y.property s).sheafFiber
         (A := AddCommGrpCat.{max (u + 1) v})).obj
         ((openShriekPushforward.{u, v} B
-          (openSchemeι B (coverOpen B U fun k => (q k).val)) f).obj F) :=
+          (openSchemeι B (coverOpen B U fun k => (q k).1)) f).obj F) :=
   eqToHom (congrArg (fiberPointStalk.{u, v} B f s F)
       (openFiberPoint_coverFiberLift.{u, v} B f U s x q).symm) ≫
-    Sigma.ι (cechSummandStalkFamily.{u, v} B f U s F fun k => (q k).val)
+    Sigma.ι (cechSummandStalkFamily.{u, v} B f U s F fun k => (q k).1)
       (coverFiberLift.{u, v} B f U s x q) ≫
-    (cechSummandStalkIso.{u, v} B f U s F fun k => (q k).val).inv
+    (cechSummandStalkIso.{u, v} B f U s F fun k => (q k).1).inv
 
 /-- **Stacks 0F6S, part (1), summandwise.** The composite of the summand map of a tuple with the
 covariance map of the intersection it cuts out depends only on the point of the geometric fibre. -/
@@ -367,12 +366,12 @@ private theorem cechStalkCoeff_comp_covariance (n : ℕ) (x : GeometricFiberPoin
         ((geometricPointSitePoint B Y.obj Y.property s).sheafFiber
             (A := AddCommGrpCat.{max (u + 1) v})).map
           ((openCovarianceShriekMap.{u, v} B
-            (openSchemeι B (coverOpen B U fun k => (q k).val)) f).app F) =
+            (openSchemeι B (coverOpen B U fun k => (q k).1)) f).app F) =
       fiberPointStalkι.{u, v} B f s F x :=
   (Category.assoc _ _ _).trans
     ((comp_congr _ ((Category.assoc _ _ _).trans
         (ι_comp_cechSummandStalkIso_inv_comp_covariance.{u, v} B f U s F
-          (fun k => (q k).val) (coverFiberLift.{u, v} B f U s x q)))).trans
+          (fun k => (q k).1) (coverFiberLift.{u, v} B f U s x q)))).trans
       ((Category.assoc _ _ _).symm.trans
         (congrArg (fun z => z ≫ (AddCommGrpCat.directSumCoproductIso.{u, max (u + 1) v}
               (fiberStalkFamily.{u, v} B f s F)).inv ≫
@@ -390,7 +389,7 @@ private theorem ι_comp_cechStalkIso_hom (n : ℕ) (x : GeometricFiberPoint B f 
       cechStalkCoeff.{u, v} B f U s F n x q ≫
         ((geometricPointSitePoint B Y.obj Y.property s).sheafFiber
             (A := AddCommGrpCat.{max (u + 1) v})).map
-          (cechObjTermι.{u, v} B f U F n fun k => (q k).val) := by
+          (cechObjTermι.{u, v} B f U F n fun k => (q k).1) := by
   cases n with
   | zero =>
     exact (ι_comp_cechStalkZeroIso_inv.{u, v} B f U s F x q).trans
@@ -398,16 +397,16 @@ private theorem ι_comp_cechStalkIso_hom (n : ℕ) (x : GeometricFiberPoint B f 
   | succ m =>
     have hk : ((eqToHom (congrArg (fiberPointStalk.{u, v} B f s F)
               (openFiberPoint_coverFiberLift.{u, v} B f U s x q).symm) ≫
-            Sigma.ι (cechSummandStalkFamily.{u, v} B f U s F fun k => (q k).val)
+            Sigma.ι (cechSummandStalkFamily.{u, v} B f U s F fun k => (q k).1)
               (coverFiberLift.{u, v} B f U s x q) ≫
-            (cechSummandStalkIso.{u, v} B f U s F fun k => (q k).val).inv) ≫
+            (cechSummandStalkIso.{u, v} B f U s F fun k => (q k).1).inv) ≫
           ((geometricPointSitePoint B Y.obj Y.property s).sheafFiber
               (A := AddCommGrpCat.{max (u + 1) v})).map
-            (cechObjTermι.{u, v} B f U F (m + 1) fun k => (q k).val)) ≫
+            (cechObjTermι.{u, v} B f U F (m + 1) fun k => (q k).1)) ≫
         (cechStalkSuccIso.{u, v} B f U s F m).hom =
         Sigma.ι (cechStalkFamily.{u, v} B f U s F (m + 1)) ⟨x, q⟩ := by
       rw [Category.assoc, Category.assoc, Category.assoc,
-        ι_comp_cechStalkSuccIso_hom.{u, v} B f U s F m (fun k => (q k).val)
+        ι_comp_cechStalkSuccIso_hom.{u, v} B f U s F m (fun k => (q k).1)
           (coverFiberLift.{u, v} B f U s x q)]
       exact eqToHom_comp_ι (cechStalkFamily.{u, v} B f U s F (m + 1))
         (coverFiberTupleEquiv_coverFiberLift.{u, v} B f U s x q).symm

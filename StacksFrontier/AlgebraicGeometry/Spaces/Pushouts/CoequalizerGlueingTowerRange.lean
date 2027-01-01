@@ -98,31 +98,29 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- A morphism of sheaves of rings commutes with restriction, on elements. -/
 theorem sheafHom_app_map {Y : AlgebraicSpaces B S hS}
-    {C C' : Sheaf (SmallEtale.topology B S hS Y.obj) CommRingCat.{u}} (φ : C ⟶ C')
-    {V W : SmallEtale B S hS Y.obj} (g : W ⟶ V) (x : C.obj.obj (op V)) :
+    {C C' : Sheaf (SmallEtale.topology B S hS Y.1) CommRingCat.{u}} (φ : C ⟶ C')
+    {V W : SmallEtale B S hS Y.1} (g : W ⟶ V) (x : C.obj.obj (op V)) :
     φ.hom.app (op W) (C.obj.map g.op x) = C'.obj.map g.op (φ.hom.app (op V) x) := by
   simpa only [CommRingCat.comp_apply] using ConcreteCategory.congr_hom (φ.hom.naturality g.op) x
 
 /-- The map induced on direct images by a morphism over `X` respects the structure maps. -/
 theorem pushforwardRingMap_app_algebraMap {X : AlgebraicSpaces B S hS} {Y Z : Over X}
-    (h : Y ⟶
-        Z) (U : (SmallEtale B S hS X.obj)ᵒᵖ) (r : (structureSheaf B S hS X.obj
-        X.property).obj.obj U) :
+    (h : Y ⟶ Z) (U : (SmallEtale B S hS X.1)ᵒᵖ) (r : (structureSheaf B S hS X.1 X.2).obj.obj U) :
     (pushforwardRingMap B S hS h).hom.app U ((pushforwardAlgebra B S hS Z).algebraMap U r) =
       (pushforwardAlgebra B S hS Y).algebraMap U r :=
   (pushforwardAlgebraMap B S hS h).comm U r
 
 /-- A composite of morphisms of sheaves of rings, on elements. -/
 theorem sheafHom_comp_app_apply {Y : AlgebraicSpaces B S hS}
-    {C C' C'' : Sheaf (SmallEtale.topology B S hS Y.obj) CommRingCat.{u}} (φ : C ⟶ C')
-    (ψ : C' ⟶ C'') (V : (SmallEtale B S hS Y.obj)ᵒᵖ) (x : C.obj.obj V) :
+    {C C' C'' : Sheaf (SmallEtale.topology B S hS Y.1) CommRingCat.{u}} (φ : C ⟶ C')
+    (ψ : C' ⟶ C'') (V : (SmallEtale B S hS Y.1)ᵒᵖ) (x : C.obj.obj V) :
     (φ ≫ ψ).hom.app V x = ψ.hom.app V (φ.hom.app V x) :=
   rfl
 
 /-- Restriction along a composite, on elements. -/
 theorem sheaf_map_comp_apply {Y : AlgebraicSpaces B S hS}
-    (C : Sheaf (SmallEtale.topology B S hS Y.obj) CommRingCat.{u})
-    {V W W' : SmallEtale B S hS Y.obj} (g : W ⟶ V) (g' : W' ⟶ W) (x : C.obj.obj (op V)) :
+    (C : Sheaf (SmallEtale.topology B S hS Y.1) CommRingCat.{u})
+    {V W W' : SmallEtale B S hS Y.1} (g : W ⟶ V) (g' : W' ⟶ W) (x : C.obj.obj (op V)) :
     C.obj.map (g' ≫ g).op x = C.obj.map g'.op (C.obj.map g.op x) := by
   rw [op_comp, Functor.map_comp, CommRingCat.comp_apply]
 
@@ -130,30 +128,30 @@ theorem sheaf_map_comp_apply {Y : AlgebraicSpaces B S hS}
 every chart and a section `x` of `C` lies, locally on a covering sieve, in the image of `e`, then
 it lies in the image of `e`. -/
 theorem exists_eq_of_locally_mem_range {Y : AlgebraicSpaces B S hS}
-    {A C : Sheaf (SmallEtale.topology B S hS Y.obj) CommRingCat.{u}} (e : A ⟶ C)
-    (he : ∀ U, Function.Injective (e.hom.app U)) {V : SmallEtale B S hS Y.obj}
-    (x : C.obj.obj (op V)) (R : Sieve V) (hR : R ∈ SmallEtale.topology B S hS Y.obj V)
+    {A C : Sheaf (SmallEtale.topology B S hS Y.1) CommRingCat.{u}} (e : A ⟶ C)
+    (he : ∀ U, Function.Injective (e.hom.app U)) {V : SmallEtale B S hS Y.1}
+    (x : C.obj.obj (op V)) (R : Sieve V) (hR : R ∈ SmallEtale.topology B S hS Y.1 V)
     (h : ∀ ⦃W⦄ (g : W ⟶ V), R g → ∃ r, e.hom.app (op W) r = C.obj.map g.op x) :
     ∃ r, e.hom.app (op V) r = x := by
   choose r hr using h
-  have hA : Presieve.IsSheaf (SmallEtale.topology B S hS Y.obj) (A.obj ⋙ forget CommRingCat) :=
+  have hA : Presieve.IsSheaf (SmallEtale.topology B S hS Y.1) (A.obj ⋙ forget CommRingCat) :=
     (isSheaf_iff_isSheaf_of_type _ _).1
-      ((sheafCompose (SmallEtale.topology B S hS Y.obj) (forget CommRingCat)).obj A).property
-  have hC : Presieve.IsSheaf (SmallEtale.topology B S hS Y.obj) (C.obj ⋙ forget CommRingCat) :=
+      ((sheafCompose (SmallEtale.topology B S hS Y.1) (forget CommRingCat)).obj A).cond
+  have hC : Presieve.IsSheaf (SmallEtale.topology B S hS Y.1) (C.obj ⋙ forget CommRingCat) :=
     (isSheaf_iff_isSheaf_of_type _ _).1
-      ((sheafCompose (SmallEtale.topology B S hS Y.obj) (forget CommRingCat)).obj C).property
+      ((sheafCompose (SmallEtale.topology B S hS Y.1) (forget CommRingCat)).obj C).cond
   let fam : Presieve.FamilyOfElements (A.obj ⋙ forget CommRingCat) R.arrows :=
     fun W g hg => r g hg
   have hcomp : fam.Compatible := by
     intro W₁ W₂ Z g₁ g₂ f₁ f₂ h₁ h₂ hw
     apply he (op Z)
-    change e.hom.app (op Z) (A.obj.map g₁.op (r f₁ h₁)) =
+    show e.hom.app (op Z) (A.obj.map g₁.op (r f₁ h₁)) =
       e.hom.app (op Z) (A.obj.map g₂.op (r f₂ h₂))
     rw [sheafHom_app_map, sheafHom_app_map, hr, hr, ← sheaf_map_comp_apply,
       ← sheaf_map_comp_apply, hw]
   obtain ⟨t, ht, -⟩ := hA R hR fam hcomp
   refine ⟨t, (hC R hR).isSeparatedFor.ext fun W g hg => ?_⟩
-  change C.obj.map g.op (e.hom.app (op V) t) = C.obj.map g.op x
+  show C.obj.map g.op (e.hom.app (op V) t) = C.obj.map g.op x
   rw [← sheafHom_app_map]
   exact (congrArg (e.hom.app (op W)) (ht g hg)).trans (hr g hg)
 
@@ -222,7 +220,7 @@ theorem crossToModification_comp (k : ℕ) :
     T.crossToModification k ≫ T.neighbourhoodSystem.modificationToStage D k =
       T.crossToMember k ≫ T.neighbourhoodSystem.memberToStage D k := by
   refine Over.OverMorphism.ext ?_
-  change T.crossFst k ≫ coprod.inl ≫ (D k).π = T.crossSnd k ≫ coprod.inr ≫ (D k).π
+  show T.crossFst k ≫ coprod.inl ≫ (D k).π = T.crossSnd k ≫ coprod.inr ≫ (D k).π
   let L : T.crossSpace k ⟶ pullback (T.neighbourhoodSystem.glueMapAt k)
       (T.neighbourhoodSystem.glueMapAt k) :=
     pullback.lift (T.crossFst k ≫ coprod.inl) (T.crossSnd k ≫ coprod.inr) (by
@@ -244,7 +242,7 @@ theorem memberStep_comp_toTarget (n : ℕ) : ∀ m : ℕ,
   | 0 => Category.id_comp _
   | m + 1 => by
     rw [memberStep, Category.assoc]
-    change memberStep n m ≫ T.neighbourhoodSystem.step (n + m) ≫
+    show memberStep n m ≫ T.neighbourhoodSystem.step (n + m) ≫
       T.neighbourhoodSystem.toTarget (n + m + 1) = _
     rw [T.neighbourhoodSystem.step_comp_toTarget, memberStep_comp_toTarget n m]
 
@@ -255,7 +253,7 @@ theorem inl_π_towerTransition (n : ℕ) : ∀ m : ℕ,
       coprod.inl ≫ (D (n + m)).π
   | 0 => by rw [towerTransition, Category.comp_id]; rfl
   | m + 1 => by
-    change coprod.inl ≫ (D n).π ≫ (T.neighbourhoodSystem.towerTransition D n m ≫
+    show coprod.inl ≫ (D n).π ≫ (T.neighbourhoodSystem.towerTransition D n m ≫
       T.neighbourhoodSystem.towerMap D (n + m)) = _
     rw [← Category.assoc (D n).π, ← Category.assoc coprod.inl, inl_π_towerTransition n m,
       Category.assoc, π_comp_towerMap, sourceStep, coprod.inl_map_assoc, Category.id_comp]
@@ -268,11 +266,11 @@ theorem inr_π_towerTransition (n : ℕ) : ∀ m : ℕ,
       memberStep n m ≫ coprod.inr ≫ (D (n + m)).π
   | 0 => by rw [towerTransition, Category.comp_id, memberStep, Category.id_comp]; rfl
   | m + 1 => by
-    change coprod.inr ≫ (D n).π ≫ (T.neighbourhoodSystem.towerTransition D n m ≫
+    show coprod.inr ≫ (D n).π ≫ (T.neighbourhoodSystem.towerTransition D n m ≫
       T.neighbourhoodSystem.towerMap D (n + m)) = _
     rw [← Category.assoc (D n).π, ← Category.assoc coprod.inr, inr_π_towerTransition n m,
       Category.assoc, Category.assoc, π_comp_towerMap, sourceStep, coprod.inr_map_assoc]
-    change _ = (memberStep n m ≫ T.neighbourhoodSystem.step (n + m)) ≫ _
+    show _ = (memberStep n m ≫ T.neighbourhoodSystem.step (n + m)) ≫ _
     rw [Category.assoc]
     rfl
 
@@ -282,7 +280,7 @@ theorem modificationToStage_comp_towerTransitionOver (n m : ℕ) :
         T.neighbourhoodSystem.towerTransitionOver D n m =
       T.neighbourhoodSystem.modificationToStage D (n + m) :=
   Over.OverMorphism.ext (by
-    change (coprod.inl ≫ (D n).π) ≫ T.neighbourhoodSystem.towerTransition D n m = _
+    show (coprod.inl ≫ (D n).π) ≫ T.neighbourhoodSystem.towerTransition D n m = _
     rw [Category.assoc, inl_π_towerTransition]
     rfl)
 
@@ -296,7 +294,7 @@ theorem memberToStage_comp_towerTransitionOver (n m : ℕ) :
     T.neighbourhoodSystem.memberToStage D n ≫ T.neighbourhoodSystem.towerTransitionOver D n m =
       memberStepOver n m ≫ T.neighbourhoodSystem.memberToStage D (n + m) :=
   Over.OverMorphism.ext (by
-    change (coprod.inr ≫ (D n).π) ≫ T.neighbourhoodSystem.towerTransition D n m =
+    show (coprod.inr ≫ (D n).π) ≫ T.neighbourhoodSystem.towerTransition D n m =
       memberStep n m ≫ coprod.inr ≫ (D (n + m)).π
     rw [Category.assoc, inr_π_towerTransition])
 

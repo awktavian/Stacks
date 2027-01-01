@@ -320,9 +320,9 @@ private theorem fullSubcategory_isAlgebraicStack_of_local_representability
     (P : ObjectProperty 𝒳.val.val.obj)
     (hP : ∀ {x z}, (x ⟶ z) → P z → P x)
     (hlocal : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒳.val.val.obj)
+      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒳.val.val.obj)
       (_hy : y ⋙ 𝒳.val.val.p = Over.map U.hom),
-      IsAlgebraicSpace B U.left.obj U.left.property
+      IsAlgebraicSpace B U.left.1 U.left.2
         (propertyPresheaf.{u} (fun a => P (y.obj a)) (fun f => hP (y.map f)))) :
     Stack.IsAlgebraicStack.{u, w} B S hS (Stack.fullSubcategoryBased 𝒳 P) := by
   let hfib := fullSubcategory_isFiberedInGroupoids 𝒳.val.val.p 𝒳.val.property P hP
@@ -460,26 +460,26 @@ private theorem nodalPointSet_subset_of_iso (S : Scheme.{u}) (hS : B.Contains S)
       Space.pointsMap B S hS X e.hom ⁻¹' Space.nodalPointSet B S hS q := by
   intro x hx
   obtain ⟨W, hxW⟩ := Set.mem_iUnion.mp hx
-  have hiso : IsIso (W.val.fromPreimage e.inv) :=
-    (Subfunctor.isPullback_preimage e.inv W.val).isIso_fst_of_isIso
-  have hW' : Space.IsNodalOpen B S hS q (W.val.preimage e.inv) :=
-    isNodalOpen_preimage_of_iso B S hS hX hX₀ hY e q W.property
+  have hiso : IsIso (W.1.fromPreimage e.inv) :=
+    (Subfunctor.isPullback_preimage e.inv W.1).isIso_fst_of_isIso
+  have hW' : Space.IsNodalOpen B S hS q (W.1.preimage e.inv) :=
+    isNodalOpen_preimage_of_iso B S hS hX hX₀ hY e q W.2
   obtain ⟨wx, hwx⟩ := hxW
-  have hphi : Space.pointsMap B S hS (W.val.preimage e.inv).toFunctor
-      (W.val.fromPreimage e.inv)
-      (Space.pointsMap B S hS W.val.toFunctor (inv (W.val.fromPreimage e.inv)) wx) = wx := by
+  have hphi : Space.pointsMap B S hS (W.1.preimage e.inv).toFunctor
+      (W.1.fromPreimage e.inv)
+      (Space.pointsMap B S hS W.1.toFunctor (inv (W.1.fromPreimage e.inv)) wx) = wx := by
     rw [← Space.pointsMap_comp_apply, IsIso.inv_hom_id, Space.pointsMap_id, id_eq]
-  have hkey : Space.pointsMap B S hS (W.val.preimage e.inv).toFunctor
-      ((W.val.preimage e.inv).ι ≫ e.inv)
-      (Space.pointsMap B S hS W.val.toFunctor (inv (W.val.fromPreimage e.inv)) wx) = x := by
-    rw [← Subfunctor.fromPreimage_ι W.val e.inv, Space.pointsMap_comp_apply, hphi]
+  have hkey : Space.pointsMap B S hS (W.1.preimage e.inv).toFunctor
+      ((W.1.preimage e.inv).ι ≫ e.inv)
+      (Space.pointsMap B S hS W.1.toFunctor (inv (W.1.fromPreimage e.inv)) wx) = x := by
+    rw [← Subfunctor.fromPreimage_ι W.1 e.inv, Space.pointsMap_comp_apply, hphi]
     exact hwx
-  have hcomp : ((W.val.preimage e.inv).ι ≫ e.inv) ≫ e.hom = (W.val.preimage e.inv).ι := by
+  have hcomp : ((W.1.preimage e.inv).ι ≫ e.inv) ≫ e.hom = (W.1.preimage e.inv).ι := by
     rw [Category.assoc, e.inv_hom_id, Category.comp_id]
-  refine Set.mem_iUnion.mpr ⟨⟨W.val.preimage e.inv, hW'⟩, ?_⟩
-  refine ⟨Space.pointsMap B S hS W.val.toFunctor (inv (W.val.fromPreimage e.inv)) wx, ?_⟩
-  change Space.pointsMap B S hS (W.val.preimage e.inv).toFunctor (W.val.preimage e.inv).ι
-      (Space.pointsMap B S hS W.val.toFunctor (inv (W.val.fromPreimage e.inv)) wx) =
+  refine Set.mem_iUnion.mpr ⟨⟨W.1.preimage e.inv, hW'⟩, ?_⟩
+  refine ⟨Space.pointsMap B S hS W.1.toFunctor (inv (W.1.fromPreimage e.inv)) wx, ?_⟩
+  show Space.pointsMap B S hS (W.1.preimage e.inv).toFunctor (W.1.preimage e.inv).ι
+      (Space.pointsMap B S hS W.1.toFunctor (inv (W.1.fromPreimage e.inv)) wx) =
     Space.pointsMap B S hS X e.hom x
   rw [← hcomp, Space.pointsMap_comp_apply, hkey]
 
@@ -720,24 +720,6 @@ private theorem nodal_iff_of_curveFamily_iso {F G : CurveFamily B hZ} (e : F ≅
 
 /-! ### The locus over a scheme-valued point of the stack -/
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance (priority := high) hasPullbacks_presheaf_curvesNodal
-    {B' : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B'.Contains S} :
-    HasPullbacks ((BigFppfOver B' S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-local instance (priority := high) hasPullback_presheaf_curvesNodal
-    {B' : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B'.Contains S}
-    {X Y Z : (BigFppfOver B' S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  (hasPullbacks_presheaf_curvesNodal (B' := B') (S := S) (hS := hS)).has_limit _
-
-local instance (priority := high) hasLimitsOfShape_discrete_presheaf_curvesNodal
-    {B' : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B'.Contains S} (J : Type) :
-    HasLimitsOfShape (Discrete J) ((BigFppfOver B' S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
 /-- An open subspace of the algebraic space of a scheme of the site is represented by a scheme of
 the site with an open immersion to it, by part (1) of Stacks 03BZ. -/
 private theorem openSubspace_yoneda_representation
@@ -775,10 +757,10 @@ private def curveFamilyBaseIsoAt
     (E : CurveFamily B hZ ≌ 𝒳.val.val.obj)
     (hE : E.functor ⋙ 𝒳.val.val.p = curvesProjectionOver B hZ)
     (U : BigFppfOver B integerBase hZ)
-    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒳.val.val.obj)
+    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒳.val.val.obj)
     (hy : y ⋙ 𝒳.val.val.p = Over.map U.hom) :
     (E.inverse.obj (y.obj (Over.mk (𝟙 U.left)))).base ≅ U :=
-  let T₀ : BigFppfOver B U.left.obj U.left.property := Over.mk (𝟙 U.left)
+  let T₀ : BigFppfOver B U.left.1 U.left.2 := Over.mk (𝟙 U.left)
   have h₁ : 𝒳.val.val.p.obj (y.obj T₀) = (Over.map U.hom).obj T₀ :=
     Functor.congr_obj hy T₀
   have h₂ : (Over.map U.hom).obj T₀ = U := by
@@ -813,7 +795,7 @@ private theorem curveFamilyBaseIso_naturality
       eqToHom hx.symm ≫ 𝒳.val.val.p.map (E.functor.map (E.inverse.map φ)) := by
     rw [hm']
     simp [Category.assoc]
-  change (E.inverse.map φ).baseMap ≫ eqToHom hz.symm ≫
+  show (E.inverse.map φ).baseMap ≫ eqToHom hz.symm ≫
       𝒳.val.val.p.map (E.counitIso.app z).hom =
     eqToHom hx.symm ≫ 𝒳.val.val.p.map (E.counitIso.app x).hom ≫ 𝒳.val.val.p.map φ
   rw [← Category.assoc, hbase]
@@ -826,17 +808,17 @@ private theorem curveFamilyBaseMap_toTerminal
     (E : CurveFamily B hZ ≌ 𝒳.val.val.obj)
     (hE : E.functor ⋙ 𝒳.val.val.p = curvesProjectionOver B hZ)
     (U : BigFppfOver B integerBase hZ)
-    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒳.val.val.obj)
+    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒳.val.val.obj)
     (hy : y ⋙ 𝒳.val.val.p = Over.map U.hom)
-    (T : BigFppfOver B U.left.obj U.left.property) :
-    let T₀ : BigFppfOver B U.left.obj U.left.property := Over.mk (𝟙 U.left)
+    (T : BigFppfOver B U.left.1 U.left.2) :
+    let T₀ : BigFppfOver B U.left.1 U.left.2 := Over.mk (𝟙 U.left)
     let t : T ⟶ T₀ := Over.homMk T.hom rfl
     (E.inverse.map (y.map t)).baseMap ≫ (curveFamilyBaseIsoAt B hZ 𝒳 E hE U y hy).hom =
     (curveFamilyBaseIso B hZ 𝒳 E hE (y.obj T)).hom ≫
       eqToHom (Functor.congr_obj hy T) ≫
       (Over.homMk T.hom : (Over.map U.hom).obj T ⟶ U) := by
   dsimp only
-  let T₀ : BigFppfOver B U.left.obj U.left.property := Over.mk (𝟙 U.left)
+  let T₀ : BigFppfOver B U.left.1 U.left.2 := Over.mk (𝟙 U.left)
   let t : T ⟶ T₀ := Over.homMk T.hom rfl
   have hnat := curveFamilyBaseIso_naturality B hZ 𝒳 E hE (y.map t)
   have hhy := Functor.congr_hom hy t
@@ -854,7 +836,7 @@ private theorem curveFamilyBaseMap_toTerminal
       (Over.homMk T.hom : (Over.map U.hom).obj T ⟶ U) := by
     cases U
     rfl
-  change (E.inverse.map (y.map t)).baseMap ≫
+  show (E.inverse.map (y.map t)).baseMap ≫
       (curveFamilyBaseIso B hZ 𝒳 E hE (y.obj T₀)).hom ≫ eqToHom h₁ ≫ eqToHom h₂ =
     (curveFamilyBaseIso B hZ 𝒳 E hE (y.obj T)).hom ≫
       eqToHom hT ≫ (Over.homMk T.hom : (Over.map U.hom).obj T ⟶ U)
@@ -902,10 +884,10 @@ over that scheme is a morphism in the category over the scheme. -/
 private theorem factor_to_over_iff
     (S : Scheme.{u}) (hS : B.Contains S)
     (U V : BigFppfOver B S hS) (j : V ⟶ U)
-    (T : BigFppfOver B U.left.obj U.left.property) :
+    (T : BigFppfOver B U.left.1 U.left.2) :
     (∃ k : (Over.map U.hom).obj T ⟶ V,
       k ≫ j = (Over.homMk T.hom : (Over.map U.hom).obj T ⟶ U)) ↔
-      Nonempty (T ⟶ (Over.mk j.left : BigFppfOver B U.left.obj U.left.property)) := by
+      Nonempty (T ⟶ (Over.mk j.left : BigFppfOver B U.left.1 U.left.2)) := by
   constructor
   · rintro ⟨k, hk⟩
     exact ⟨Over.homMk k.left (congrArg (fun f : (Over.map U.hom).obj T ⟶ U => f.left) hk)⟩
@@ -926,9 +908,9 @@ private theorem nodal_y_iff_overFactor
     (E : CurveFamily B hZ ≌ 𝒳.val.val.obj)
     (hE : E.functor ⋙ 𝒳.val.val.p = curvesProjectionOver B hZ)
     (U : BigFppfOver B integerBase hZ)
-    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒳.val.val.obj)
+    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒳.val.val.obj)
     (hy : y ⋙ 𝒳.val.val.p = Over.map U.hom) :
-    let T₀ : BigFppfOver B U.left.obj U.left.property := Over.mk (𝟙 U.left)
+    let T₀ : BigFppfOver B U.left.1 U.left.2 := Over.mk (𝟙 U.left)
     let G := E.inverse.obj (y.obj T₀)
     ∀ (W : Subfunctor (yoneda.obj G.base))
       (_hWchar : ∀ (F : CurveFamily B hZ) (a : F ⟶ G),
@@ -938,14 +920,14 @@ private theorem nodal_y_iff_overFactor
       (V : BigFppfOver B integerBase hZ)
       (j : V ⟶ G.base) (eW : yoneda.obj V ≅ W.toFunctor)
       (_heW : eW.hom ≫ W.ι = yoneda.map j)
-      (T : BigFppfOver B U.left.obj U.left.property),
+      (T : BigFppfOver B U.left.1 U.left.2),
       Space.IsAtWorstNodalOfRelativeDimensionOne B integerBase hZ
         (E.inverse.obj (y.obj T)).toBase.hom ↔
         Nonempty (T ⟶ (Over.mk (j ≫ (curveFamilyBaseIsoAt B hZ 𝒳 E hE U y hy).hom).left :
-          BigFppfOver B U.left.obj U.left.property)) := by
+          BigFppfOver B U.left.1 U.left.2)) := by
   dsimp only
   intro W hWchar V j e he T
-  let T₀ : BigFppfOver B U.left.obj U.left.property := Over.mk (𝟙 U.left)
+  let T₀ : BigFppfOver B U.left.1 U.left.2 := Over.mk (𝟙 U.left)
   let t : T ⟶ T₀ := Over.homMk T.hom rfl
   let F := E.inverse.obj (y.obj T)
   let G := E.inverse.obj (y.obj T₀)
@@ -974,24 +956,24 @@ private theorem exists_nodal_open_over
     (E : CurveFamily B hZ ≌ 𝒳.val.val.obj)
     (hE : E.functor ⋙ 𝒳.val.val.p = curvesProjectionOver B hZ)
     (U : BigFppfOver B integerBase hZ)
-    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒳.val.val.obj)
+    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒳.val.val.obj)
     (hy : y ⋙ 𝒳.val.val.p = Over.map U.hom) :
-    ∃ V : BigFppfOver B U.left.obj U.left.property,
+    ∃ V : BigFppfOver B U.left.1 U.left.2,
       IsOpenImmersion (B.inclusion.map V.hom) ∧
-      ∀ T : BigFppfOver B U.left.obj U.left.property,
+      ∀ T : BigFppfOver B U.left.1 U.left.2,
         Space.IsAtWorstNodalOfRelativeDimensionOne B integerBase hZ
           (E.inverse.obj (y.obj T)).toBase.hom ↔ Nonempty (T ⟶ V) := by
   classical
-  let T₀ : BigFppfOver B U.left.obj U.left.property := Over.mk (𝟙 U.left)
+  let T₀ : BigFppfOver B U.left.1 U.left.2 := Over.mk (𝟙 U.left)
   let G := E.inverse.obj (y.obj T₀)
   obtain ⟨W, hW, hWchar⟩ := exists_nodal_baseOpen B hZ G
   obtain ⟨V, j, hj, e, he⟩ := openSubspace_yoneda_representation B
     integerBase hZ G.base W hW
   let β := curveFamilyBaseIsoAt B hZ 𝒳 E hE U y hy
   let j' : V ⟶ U := j ≫ β.hom
-  let V' : BigFppfOver B U.left.obj U.left.property := Over.mk j'.left
+  let V' : BigFppfOver B U.left.1 U.left.2 := Over.mk j'.left
   have hj' : IsOpenImmersion ((BigFppfOver.toScheme B integerBase hZ).map j') := by
-    change IsOpenImmersion ((BigFppfOver.toScheme B integerBase hZ).map (j ≫ β.hom))
+    show IsOpenImmersion ((BigFppfOver.toScheme B integerBase hZ).map (j ≫ β.hom))
     rw [Functor.map_comp]
     have : IsOpenImmersion ((BigFppfOver.toScheme B integerBase hZ).map j) := hj
     infer_instance
@@ -1019,12 +1001,12 @@ private def relocalizeYonedaEquivAt
           calc
             (q.left ≫ A.hom) ≫ f = q.left ≫ (A.hom ≫ f) := Category.assoc _ _ _
             _ = T.hom := q.w⟩
-        invFun := fun x => Over.homMk x.val.2.left (by
+        invFun := fun x => Over.homMk x.1.2.left (by
           calc
-            x.val.2.left ≫ A.hom ≫ f = (x.val.2.left ≫ A.hom) ≫ f :=
+            x.1.2.left ≫ A.hom ≫ f = (x.1.2.left ≫ A.hom) ≫ f :=
               (Category.assoc _ _ _).symm
-            _ = x.val.1 ≫ f := congrArg (fun t => t ≫ f) x.val.2.w
-            _ = T.hom := x.property)
+            _ = x.1.1 ≫ f := congrArg (fun t => t ≫ f) x.1.2.w
+            _ = T.hom := x.2)
         left_inv := fun q => by ext; rfl
         right_inv := by
           rintro ⟨⟨ψ, g⟩, hψ⟩
@@ -1058,37 +1040,37 @@ structure morphism is an open immersion has open structure morphism as an algebr
 the base of the site, through the equivalence of Stacks 04SG. -/
 private theorem algebraicSpaceMap_open_of_yonedaIso
     (U : BigFppfOver B integerBase hZ)
-    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-    (hF : IsAlgebraicSpace B U.left.obj U.left.property F)
-    (V : BigFppfOver B U.left.obj U.left.property)
+    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F)
+    (V : BigFppfOver B U.left.1 U.left.2)
     (hV : IsOpenImmersion (B.inclusion.map V.hom))
     (e : F ≅ yoneda.obj V) :
     Space.IsOpenImmersion B integerBase hZ
       (algebraicSpaceMap B integerBase hZ U
-        ((spacesOverSmallerBaseFunctor B U.left.obj integerBase U.left.property hZ U.hom).obj
+        ((spacesOverSmallerBaseFunctor B U.left.1 integerBase U.left.2 hZ U.hom).obj
           ⟨F, hF⟩)).hom := by
   classical
-  let i := spacesOverSmallerBaseFunctorForgetIso B U.left.obj integerBase U.left.property hZ U.hom
-  let K := spacesOverSmallerBaseFunctor B U.left.obj integerBase U.left.property hZ U.hom
+  let i := spacesOverSmallerBaseFunctorForgetIso B U.left.1 integerBase U.left.2 hZ U.hom
+  let K := spacesOverSmallerBaseFunctor B U.left.1 integerBase U.left.2 hZ U.hom
   let V' : BigFppfOver B integerBase hZ := Over.mk (V.hom ≫ U.hom)
   let j' : V' ⟶ Over.mk U.hom := Over.homMk V.hom rfl
-  let d : (K.obj ⟨F, hF⟩).obj.left ≅ yoneda.obj V' :=
+  let d : (K.obj ⟨F, hF⟩).1.left ≅ yoneda.obj V' :=
     i.app ⟨F, hF⟩ ≪≫
       (OverShriek.relocalizePresheafFunctor U.hom).mapIso e ≪≫
       relocalizeYonedaIsoOver U.hom V
-  have hd : (K.obj ⟨F, hF⟩).obj.hom = d.hom ≫ yoneda.map j' := by
+  have hd : (K.obj ⟨F, hF⟩).1.hom = d.hom ≫ yoneda.map j' := by
     ext W x
     let s := (i.hom.app ⟨F, hF⟩).app W x
     have hx : (i.inv.app ⟨F, hF⟩).app W s = x :=
       congrArg (fun t => t.app W x) (i.app ⟨F, hF⟩).hom_inv_id
     have hs := spacesOverSmallerBaseFunctor_hom_app_forgetIso_inv_app
-      B U.left.obj integerBase U.left.property hZ U.hom ⟨F, hF⟩ W s
+      B U.left.1 integerBase U.left.2 hZ U.hom ⟨F, hF⟩ W s
     rw [hx] at hs
     apply Over.OverMorphism.ext
-    change (((K.obj ⟨F, hF⟩).obj.hom).app W x).left = (d.hom.app W x).left ≫ V.hom
+    show (((K.obj ⟨F, hF⟩).1.hom).app W x).left = (d.hom.app W x).left ≫ V.hom
     rw [hs]
-    change s.val.1 = (d.hom.app W x).left ≫ V.hom
-    exact (Over.w (e.hom.app (Opposite.op (Over.mk s.val.1)) s.val.2)).symm
+    show s.1.1 = (d.hom.app W x).left ≫ V.hom
+    exact (Over.w (e.hom.app (Opposite.op (Over.mk s.1.1)) s.1.2)).symm
   have hj : Space.IsOpenImmersion B integerBase hZ (yoneda.map j') := by
     let Tf := BigFppfOver.toScheme B integerBase hZ
     let P₀ := MorphismProperty.inverseImage
@@ -1105,7 +1087,7 @@ private theorem algebraicSpaceMap_open_of_yonedaIso
         (@AlgebraicGeometry.IsOpenImmersion.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B integerBase hZ))
   have : P.RespectsIso := inferInstance
-  change P ((K.obj ⟨F, hF⟩).obj.hom)
+  show P ((K.obj ⟨F, hF⟩).1.hom)
   rw [hd]
   exact MorphismProperty.RespectsIso.precomp P d.hom (yoneda.map j') hj
 
@@ -1150,17 +1132,17 @@ def nodalCurvesOpenSubstack
         Stack.AlgebraicStacks.IsOpenImmersion B integerBase hZ
           (Stack.fullSubcategoryInclusion 𝒳 P hP) := by
     have hlocal : ∀ (U : BigFppfOver B integerBase hZ)
-        (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒳.val.val.obj)
+        (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒳.val.val.obj)
         (hy : y ⋙ 𝒳.val.val.p = Over.map U.hom),
-        IsAlgebraicSpace B U.left.obj U.left.property
+        IsAlgebraicSpace B U.left.1 U.left.2
           (propertyPresheaf.{u} (fun T => P (y.obj T)) (fun f => hpre (y.map f))) := by
       intro U y hy
       obtain ⟨V, hV, hchar⟩ := exists_nodal_open_over B hZ 𝒳 E hE U y hy
       let e := propertyPresheafIsoYoneda.{u} (fun T => P (y.obj T))
         (fun f => hpre (y.map f)) V hchar
-        (subsingleton_hom_of_openOver B U.left.obj U.left.property V hV)
-      exact isAlgebraicSpace_of_iso B U.left.obj U.left.property e
-        (isAlgebraicSpace_yoneda B U.left.obj U.left.property V)
+        (subsingleton_hom_of_openOver B U.left.1 U.left.2 V hV)
+      exact isAlgebraicSpace_of_iso B U.left.1 U.left.2 e
+        (isAlgebraicSpace_yoneda B U.left.1 U.left.2 V)
     let hP := fullSubcategory_isAlgebraicStack_of_local_representability
       B integerBase hZ 𝒳 P hpre hlocal
     refine ⟨hP, ?_⟩
@@ -1184,7 +1166,7 @@ def nodalCurvesOpenSubstack
       let e : F ≅ Q := presheafIsoOfEquivalenceOver hp F Q (Classical.choice heF) eQ
       let eV := propertyPresheafIsoYoneda.{u} (fun T => P (y.obj T))
         (fun f => hpre (y.map f)) V hchar
-        (subsingleton_hom_of_openOver B U.left.obj U.left.property V hV)
+        (subsingleton_hom_of_openOver B U.left.1 U.left.2 V hV)
       exact algebraicSpaceMap_open_of_yonedaIso B hZ U F hF V hV (e ≪≫ eV)
   exact ⟨⟨P, hstrict, hOpen.choose, hOpen.choose_spec⟩,
     fun F => (nodal_iff_of_curveFamily_iso B hZ (E.unitIso.app F)).symm⟩
@@ -1204,10 +1186,10 @@ theorem classifying_factors_nodalCurvesOpenSubstack_iff
     (E : CurveFamily B hZ ≌ 𝒳.val.val.obj)
     (hE : E.functor ⋙ 𝒳.val.val.p = curvesProjectionOver B hZ)
     (F : CurveFamily B hZ) :
-    (∃ Y : (nodalCurvesOpenSubstack B hZ 𝒳 E hE).val.property.FullSubcategory,
+    (∃ Y : (nodalCurvesOpenSubstack B hZ 𝒳 E hE).1.property.FullSubcategory,
       Y.obj = E.functor.obj F) ↔
       Space.IsAtWorstNodalOfRelativeDimensionOne B integerBase hZ F.toBase.hom := by
-  have hchar := (nodalCurvesOpenSubstack B hZ 𝒳 E hE).property F
+  have hchar := (nodalCurvesOpenSubstack B hZ 𝒳 E hE).2 F
   constructor
   · rintro ⟨Y, hY⟩
     exact hchar.mp (hY ▸ Y.property)

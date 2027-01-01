@@ -79,7 +79,7 @@ private lemma quotientSymbolMap_symbol
     (e : AdmissibleSequence R M) :
     quotientSymbolMap R M Q q f hf0 hqf hlen (symbol e) =
       quotientSymbol R M Q q f hf0 hqf hlen e := by
-  change quotientSymbolRaw R M Q q f hf0 hqf hlen (Finsupp.single e 1) = _
+  show quotientSymbolRaw R M Q q f hf0 hqf hlen (Finsupp.single e 1) = _
   exact quotientSymbolRaw_single R M Q q f hf0 hqf hlen e
 
 private lemma determinant_nontrivial_of_moduleLength_eq_zero
@@ -99,7 +99,7 @@ private lemma determinant_nontrivial_of_moduleLength_eq_zero
   let e : AdmissibleSequence R M :=
     ⟨fun i => (hfin i).elim, fun i => (hfin i).elim⟩
   have hφ : φ (symbol e) = 1 := by
-    change raw (Finsupp.single e 1) = 1
+    show raw (Finsupp.single e 1) = 1
     simp [raw]
   have hs : symbol e ≠ 0 := by
     intro hs
@@ -118,7 +118,7 @@ public theorem finrank_determinant_eq_one {R : Type u} {M : Type v} [CommRing R]
       IsFiniteLength R N → moduleLength R N = n → Nontrivial (determinant R N) := by
     intro n
     induction n using Nat.strong_induction_on with
-    | ind n ih =>
+    | h n ih =>
         intro N _ _ hN hn
         by_cases hn0 : n = 0
         · have hn' : moduleLength R N = 0 := by simpa [hn0] using hn
@@ -140,7 +140,7 @@ public theorem finrank_determinant_eq_one {R : Type u} {M : Type v} [CommRing R]
           have hQdet : Nontrivial (determinant R (N ⧸ S)) :=
             ih (moduleLength R (N ⧸ S)) hQlt (N ⧸ S) hQfin rfl
           have hqf : q f = 0 := by
-            change S.mkQ f = 0
+            show S.mkQ f = 0
             exact (Submodule.Quotient.mk_eq_zero S).2
               (Submodule.mem_span_singleton_self f)
           obtain ⟨e, he⟩ := exists_admissible_generator hN

@@ -60,7 +60,7 @@ private theorem closedSubschemeCyclePushforward_apply_sub_smul_aux (W : X.IdealS
   · obtain ⟨z, rfl⟩ := hx
     rw [closedSubschemeCyclePushforward_apply, closedSubschemeCyclePushforward_apply,
       closedSubschemeCyclePushforward_apply]
-    change a • c z - b • c' z = _
+    show a • c z - b • c' z = _
     simp
   · rw [closedSubschemeCyclePushforward_apply_of_notMem_range C p W _ hx,
       closedSubschemeCyclePushforward_apply_of_notMem_range C p W c hx,
@@ -136,15 +136,15 @@ theorem mk_eq_mk_of_keyFormula [LocallyOfFiniteType p] {k : ℤ} (D : KeyFormula
     (hdim : ∀ i : D.Index,
       schemeDeltaDimension C ((D.component i).subschemeι ≫ p) = ((k + 1 : ℤ) : EInt))
     (u v : CycleGroup C p k)
-    (hu : ∀ x : X, u.val x = ∑ᶠ i,
+    (hu : ∀ x : X, u.1 x = ∑ᶠ i,
       D.orderL i * closedSubschemeCyclePushforward C p (D.component i) (D.restrictedDivisorN i) x)
-    (hv : ∀ x : X, v.val x = ∑ᶠ i,
+    (hv : ∀ x : X, v.1 x = ∑ᶠ i,
       D.orderN i *
         closedSubschemeCyclePushforward C p (D.component i) (D.restrictedDivisorL i) x) :
     (QuotientAddGroup.mk u : chowGroup C p k) = QuotientAddGroup.mk v := by
   have hre : IsRationallyEquivalentToZero C p k (u - v) :=
     isRationallyEquivalentToZero_of_keyFormula C p D hKey k hdim (u - v) fun x ↦ by
-      change u.val x - v.val x = _
+      show u.1 x - v.1 x = _
       rw [hu x, hv x, D.leftCoeff_eq_sub C p x]
   have h0 : (QuotientAddGroup.mk' (rationalEquivalences C p k) (u - v)) = 0 :=
     (QuotientAddGroup.eq_zero_iff _).2 hre

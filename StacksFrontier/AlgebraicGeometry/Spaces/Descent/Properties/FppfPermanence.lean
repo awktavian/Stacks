@@ -10,7 +10,6 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.FinitePresentation
 public import StacksFrontier.AlgebraicGeometry.Spaces.Flat
 public import StacksFrontier.AlgebraicGeometry.Spaces.Smooth
 public import StacksFrontier.AlgebraicGeometry.Spaces.SurjectiveFpqcLocalAtTarget
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Permanence along a surjective flat morphism locally of finite presentation

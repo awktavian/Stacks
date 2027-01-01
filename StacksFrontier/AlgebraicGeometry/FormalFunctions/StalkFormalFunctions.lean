@@ -227,7 +227,7 @@ public theorem infinitesimalBaseRingHom_eq_zero (f : X ⟶ Y) (y : Y) (n : ℕ)
     infinitesimalBaseRingHom f y n r = 0 := by
   have h : (Ideal.Quotient.mk (stalkMaximalIdeal y ^ n)) r = 0 :=
     Ideal.Quotient.eq_zero_iff_mem.mpr hr
-  change (((Scheme.ΓSpecIso (stalkQuotient y n)).inv ≫
+  show (((Scheme.ΓSpecIso (stalkQuotient y n)).inv ≫
     (infinitesimalStructure f y n).appTop).hom) ((Ideal.Quotient.mk _) r) = 0
   rw [h, map_zero]
 
@@ -293,7 +293,7 @@ public theorem infinitesimalFunctionsMap_comp (f : X ⟶ Y) (y : Y) {k m n : ℕ
     (h₂ : m ≤ n) (h₃ : k ≤ n) (x : infinitesimalFunctions f y n) :
     infinitesimalFunctionsMap f y k m h₁ (infinitesimalFunctionsMap f y m n h₂ x) =
       infinitesimalFunctionsMap f y k n h₃ x := by
-  change (infinitesimalTransition f y h₁).appTop.hom
+  show (infinitesimalTransition f y h₁).appTop.hom
       ((infinitesimalTransition f y h₂).appTop.hom x) =
     (infinitesimalTransition f y h₃).appTop.hom x
   rw [← CommRingCat.comp_apply, ← Scheme.Hom.comp_appTop, infinitesimalTransition_comp]
@@ -301,7 +301,7 @@ public theorem infinitesimalFunctionsMap_comp (f : X ⟶ Y) (y : Y) {k m n : ℕ
 /-- The transition map at a reflexive inequality is the identity. -/
 public theorem infinitesimalFunctionsMap_refl (f : X ⟶ Y) (y : Y) (n : ℕ) (h : n ≤ n)
     (x : infinitesimalFunctions f y n) : infinitesimalFunctionsMap f y n n h x = x := by
-  change (infinitesimalTransition f y h).appTop.hom x = x
+  show (infinitesimalTransition f y h).appTop.hom x = x
   rw [infinitesimalTransition_refl, Scheme.Hom.id_appTop]
   rfl
 
@@ -361,7 +361,7 @@ public theorem top_le_preimage_infinitesimalι (f : X ⟶ Y) (y : Y) (n : ℕ) (
     (hy : y ∈ U) :
     (⊤ : (infinitesimalNeighbourhood f y n).Opens) ≤ infinitesimalι f y n ⁻¹ᵁ (f ⁻¹ᵁ U) := by
   intro x _
-  change f.base ((infinitesimalι f y n).base x) ∈ U
+  show f.base ((infinitesimalι f y n).base x) ∈ U
   have hmem : f.base ((infinitesimalι f y n).base x) ∈
       Set.range (infinitesimalBase y n).base := by
     refine ⟨(infinitesimalStructure f y n).base x, ?_⟩
@@ -423,7 +423,7 @@ public theorem infinitesimalRestrict_res (f : X ⟶ Y) (y : Y) (n : ℕ) {U V : 
     infinitesimalRestrict f y n V hyV
         ((X.presheaf.map ((Opens.map f.base).map (homOfLE hVU)).op).hom s) =
       infinitesimalRestrict f y n U (hVU hyV) s := by
-  change ((infinitesimalι f y n).appLE (f ⁻¹ᵁ V) ⊤
+  show ((infinitesimalι f y n).appLE (f ⁻¹ᵁ V) ⊤
       (top_le_preimage_infinitesimalι f y n V hyV)).hom
     ((X.presheaf.map ((Opens.map f.base).map (homOfLE hVU)).op).hom s) = _
   rw [← CommRingCat.comp_apply, Scheme.Hom.map_appLE]
@@ -435,13 +435,13 @@ public def infinitesimalRestrictCocone (f : X ⟶ Y) (y : Y) (n : ℕ) :
     Cocone ((OpenNhds.inclusion y).op ⋙ pushforwardStructurePresheaf f) where
   pt := Γ(infinitesimalNeighbourhood f y n, ⊤)
   ι :=
-    { app U := (infinitesimalι f y n).appLE (f ⁻¹ᵁ U.unop.val) ⊤
-        (top_le_preimage_infinitesimalι f y n U.unop.val U.unop.property)
+    { app U := (infinitesimalι f y n).appLE (f ⁻¹ᵁ U.unop.1) ⊤
+        (top_le_preimage_infinitesimalι f y n U.unop.1 U.unop.2)
       naturality := fun U V i => by
         refine (Category.comp_id _).symm.trans ?_ |>.symm
         exact CommRingCat.hom_ext (RingHom.ext fun s =>
-          (infinitesimalRestrict_res f y n (U := U.unop.val) (V := V.unop.val) i.unop.le
-            V.unop.property s).symm) }
+          (infinitesimalRestrict_res f y n (U := U.unop.1) (V := V.unop.1) i.unop.le
+            V.unop.2 s).symm) }
 
 /-- **The canonical restriction map `(f_* 𝒪_X)_y ⟶ Γ(X_n, 𝒪_{X_n})`**, as a ring map: the germ at
 `y` of a function on `f ⁻¹ U` goes to its restriction to the `n`-th infinitesimal neighbourhood
@@ -548,11 +548,11 @@ public theorem infinitesimalFunctionsMap_comp_infinitesimalStalkRestrict (f : X 
       infinitesimalStalkRestrict f y m := by
   refine LinearMap.ext fun a => ?_
   obtain ⟨U, hy, s, rfl⟩ := exists_pushforwardStalkGerm_eq f y a
-  change (infinitesimalTransition f y h).appTop.hom
+  show (infinitesimalTransition f y h).appTop.hom
       (infinitesimalStalkRestrict f y n (pushforwardStalkGerm f y U hy s)) =
     infinitesimalStalkRestrict f y m (pushforwardStalkGerm f y U hy s)
   rw [infinitesimalStalkRestrict_germ, infinitesimalStalkRestrict_germ]
-  change (infinitesimalTransition f y h).appTop.hom
+  show (infinitesimalTransition f y h).appTop.hom
       (((infinitesimalι f y n).appLE (f ⁻¹ᵁ U) ⊤
         (top_le_preimage_infinitesimalι f y n U hy)).hom s) = _
   rw [← CommRingCat.comp_apply, appLE_top_comp_appTop]
@@ -687,8 +687,8 @@ the term at `n = 0` is its restriction to the (empty) zeroth neighbourhood. -/
 public def infinitesimalIdempotentFamily (f : X ⟶ Y) (y : Y) (e : Γ(f.fiber y, ⊤))
     (he : IsIdempotentElem e) : (n : ℕ) → infinitesimalFunctions f y n
   | 0 => infinitesimalFunctionsMap f y 0 1 (Nat.zero_le 1)
-      (infinitesimalIdempotent f y e he 0).val
-  | n + 1 => (infinitesimalIdempotent f y e he n).val
+      (infinitesimalIdempotent f y e he 0).1
+  | n + 1 => (infinitesimalIdempotent f y e he n).1
 
 /-- The reindexed tower is compatible with the successor transitions. -/
 public theorem infinitesimalIdempotentFamily_restrict (f : X ⟶ Y) (y : Y) (e : Γ(f.fiber y, ⊤))
@@ -704,7 +704,7 @@ public theorem infinitesimalIdempotentFamily_restrict (f : X ⟶ Y) (y : Y) (e :
 public theorem top_le_preimage_fiberι (f : X ⟶ Y) (y : Y) (U : Y.Opens) (hy : y ∈ U) :
     (⊤ : (f.fiber y).Opens) ≤ f.fiberι y ⁻¹ᵁ (f ⁻¹ᵁ U) := by
   intro x _
-  change f.base ((f.fiberι y).base x) ∈ U
+  show f.base ((f.fiberι y).base x) ∈ U
   rw [← Scheme.Hom.comp_apply, Scheme.Hom.fiber_fac]
   simpa using hy
 
@@ -759,7 +759,7 @@ public theorem exists_section_appLE_fiber_eq_of_isFormalFunctionsStalk (f : X �
   obtain ⟨α, hα⟩ := exists_apply_eq_proj f y q hq w 1
   obtain ⟨U, hy, s, hs⟩ := exists_pushforwardStalkGerm_eq f y α
   refine ⟨U, hy, s, ?_⟩
-  have h1 : infinitesimalRestrict f y 1 U hy s = (infinitesimalIdempotent f y e he 0).val := by
+  have h1 : infinitesimalRestrict f y 1 U hy s = (infinitesimalIdempotent f y e he 0).1 := by
     rw [← hnorm 1 U hy s, hs, hα, hw, towerLimit.proj_apply, hz]
     rfl
   rw [← appTop_infinitesimalRestrict_one f y U hy s, h1,

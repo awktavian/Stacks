@@ -88,10 +88,6 @@ essentially small site.
 * [Stacks Project, Tag 070K](https://stacks.math.columbia.edu/tag/070K)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteColimits_abelianRestrictionFunctor
-attribute [local instance]
-  AlgebraicGeometry.Space.preservesFiniteColimits_pushforwardModules_projectionRingedToposHom
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -127,40 +123,34 @@ variable [EssentiallySmall.{u} 𝒳] (τ : SiteKind)
 
 /-- Abelian sheaves on the site inherited by an essentially small category fibred in groupoids
 have a sheafification. -/
-theorem hasSheafify_fibredSite_addCommGrpCat :
+instance hasSheafify_fibredSite_addCommGrpCat :
     HasSheafify (FibredSite.associatedRingedTopos B S hS p hp τ).J AddCommGrpCat.{u} :=
   haveI : EssentiallySmall.{u} (FibredSite.associatedRingedTopos B S hS p hp τ).C :=
     ‹EssentiallySmall.{u} 𝒳›
   GrothendieckTopology.hasSheafify_addCommGrpCat_of_essentiallySmall.{u} _
 
-attribute [local instance] AlgebraicGeometry.Space.hasSheafify_fibredSite_addCommGrpCat
-
 /-- On the site inherited by an essentially small category fibred in groupoids, a morphism of
 presheaves of abelian groups becomes invertible after sheafification exactly when it is locally
 bijective. -/
-theorem wEqualsLocallyBijective_fibredSite_addCommGrpCat :
+instance wEqualsLocallyBijective_fibredSite_addCommGrpCat :
     (FibredSite.associatedRingedTopos B S hS p hp τ).J.WEqualsLocallyBijective
       AddCommGrpCat.{u} :=
   haveI : EssentiallySmall.{u} (FibredSite.associatedRingedTopos B S hS p hp τ).C :=
     ‹EssentiallySmall.{u} 𝒳›
   GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall.{_, _, _, _, u} _
 
-attribute [local instance] AlgebraicGeometry.Space.wEqualsLocallyBijective_fibredSite_addCommGrpCat
-
 /-- Abelian sheaves on the site inherited by an essentially small category fibred in groupoids
 form a Grothendieck abelian category. -/
-theorem isGrothendieckAbelian_fibredSite_addCommGrpCat :
+instance isGrothendieckAbelian_fibredSite_addCommGrpCat :
     IsGrothendieckAbelian.{u}
       (Sheaf (FibredSite.associatedRingedTopos B S hS p hp τ).J AddCommGrpCat.{u}) :=
   haveI : EssentiallySmall.{u} (FibredSite.associatedRingedTopos B S hS p hp τ).C :=
     ‹EssentiallySmall.{u} 𝒳›
   Sheaf.isGrothendieckAbelian_of_essentiallySmall _ _
 
-attribute [local instance] AlgebraicGeometry.Space.isGrothendieckAbelian_fibredSite_addCommGrpCat
-
 /-- Sheaves of modules over the structure sheaf of the site inherited by an essentially small
 category fibred in groupoids form a Grothendieck abelian category. -/
-theorem isGrothendieckAbelian_fibredSite_modules :
+instance isGrothendieckAbelian_fibredSite_modules :
     IsGrothendieckAbelian.{u} (FibredSite.associatedRingedTopos B S hS p hp τ).Modules :=
   haveI : EssentiallySmall.{u} (FibredSite.associatedRingedTopos B S hS p hp τ).C :=
     ‹EssentiallySmall.{u} 𝒳›
@@ -168,43 +158,26 @@ theorem isGrothendieckAbelian_fibredSite_modules :
 
 end FibredSite
 
-attribute [local instance] AlgebraicGeometry.Space.hasSheafify_fibredSite_addCommGrpCat
-
-attribute [local instance] AlgebraicGeometry.Space.isGrothendieckAbelian_fibredSite_addCommGrpCat
-
-attribute [local instance] AlgebraicGeometry.Space.isGrothendieckAbelian_fibredSite_modules
-
-attribute [local instance] AlgebraicGeometry.Space.wEqualsLocallyBijective_fibredSite_addCommGrpCat
-
 section SmallEtale
 
 /-- Abelian sheaves on the small étale site of an algebraic space form a Grothendieck abelian
 category. -/
-theorem isGrothendieckAbelian_smallEtaleRingedTopos_addCommGrpCat :
+instance isGrothendieckAbelian_smallEtaleRingedTopos_addCommGrpCat :
     IsGrothendieckAbelian.{u}
       (Sheaf (smallEtaleRingedTopos B S hS ⟨F, hF⟩).J AddCommGrpCat.{u}) :=
   haveI : EssentiallySmall.{u} (smallEtaleRingedTopos B S hS ⟨F, hF⟩).C :=
     inferInstanceAs (EssentiallySmall.{u} (SmallEtale B S hS F))
   Sheaf.isGrothendieckAbelian_of_essentiallySmall _ _
 
-attribute [local instance]
-  AlgebraicGeometry.Space.isGrothendieckAbelian_smallEtaleRingedTopos_addCommGrpCat
-
 /-- Sheaves of `𝒪`-modules on the small étale site of an algebraic space form a Grothendieck
 abelian category. -/
-theorem isGrothendieckAbelian_smallEtaleRingedTopos_modules :
+instance isGrothendieckAbelian_smallEtaleRingedTopos_modules :
     IsGrothendieckAbelian.{u} (smallEtaleRingedTopos B S hS ⟨F, hF⟩).Modules :=
   haveI : EssentiallySmall.{u} (smallEtaleRingedTopos B S hS ⟨F, hF⟩).C :=
     inferInstanceAs (EssentiallySmall.{u} (SmallEtale B S hS F))
   SheafOfModules.isGrothendieckAbelian_of_essentiallySmall.{u} _
 
 end SmallEtale
-
-attribute [local instance]
-  AlgebraicGeometry.Space.isGrothendieckAbelian_smallEtaleRingedTopos_addCommGrpCat
-
-attribute [local instance]
-  AlgebraicGeometry.Space.isGrothendieckAbelian_smallEtaleRingedTopos_modules
 
 /-! ### The four total right derived direct images -/
 

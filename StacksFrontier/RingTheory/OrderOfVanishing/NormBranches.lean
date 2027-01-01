@@ -23,6 +23,7 @@ residue degrees.
 ## Main definitions
 
 * `branchNorm`: The norm `Nm_{Frac(D ⧸ P) / Frac(O ⧸ Q)}` along a branch.
+* `quotientDegree`: The residue degree of a prime of `D` over a prime of `O`.
 * `ordAtPrime`: The order of vanishing of a fraction of `C` at a prime of `C`.
 
 ## Main results
@@ -139,7 +140,7 @@ theorem finsum_subtype_eq_finsum_dite {α M : Type*} [AddCommMonoid M] (p : α �
     · rw [finsum_eq_dif, dite_eq_left ha, dite_eq_left ha]
     · rw [dite_eq_right ha, finsum_eq_dif, dite_eq_right ha]
   rw [finsum_congr h1, ← finsum_subtype_eq_finsum_cond p]
-  exact finsum_congr fun x => by rw [dite_eq_left x.property]
+  exact finsum_congr fun x => by rw [dite_eq_left x.2]
 
 /-! ### Quotients of localizations at a prime -/
 
@@ -163,9 +164,9 @@ theorem algebraMapSubmonoid_quotient_primeCompl (P m : Ideal D) [m.IsPrime] (hPm
   obtain ⟨d, rfl⟩ := Ideal.Quotient.mk_surjective x
   constructor
   · rintro ⟨d', hd', hdd'⟩
-    change ¬ _ ∈ _
+    show ¬ _ ∈ _
     rw [← hdd']
-    change ¬ Ideal.Quotient.mk P d' ∈ _
+    show ¬ Ideal.Quotient.mk P d' ∈ _
     rw [SetLike.mem_coe, Ideal.mem_quotient_iff_mem hPm]
     exact hd'
   · exact fun hd => ⟨d, (Ideal.mem_quotient_iff_mem hPm).not.mp hd, rfl⟩
@@ -210,6 +211,14 @@ def branchNorm (Q : Ideal O) [Q.IsPrime] (P : Ideal D) [P.IsPrime]
   letI := (branchFracMap Q P h).toAlgebra
   Algebra.norm (FractionRing (O ⧸ Q)) t
 
+/-- The residue degree `[D ⧸ P : O ⧸ p]` of a prime `P` of `D` over a prime `p` of `O`, and `0`
+off the fibre. -/
+def quotientDegree (p : Ideal O) (P : Ideal D) : ℕ :=
+  if h : P.comap (algebraMap O D) = p then
+    letI := Ideal.Quotient.algebraQuotientOfLEComap h.ge
+    Module.finrank (O ⧸ p) (D ⧸ P)
+  else 0
+
 /-- The Krull dimension of a localization at a prime is at most that of the ring. -/
 theorem krullDimLE_localization_atPrime {R : Type u} [CommRing R] [Ring.KrullDimLE 1 R]
     (m : Ideal R) [m.IsPrime] : Ring.KrullDimLE 1 (Localization.AtPrime m) := by
@@ -218,11 +227,11 @@ theorem krullDimLE_localization_atPrime {R : Type u} [CommRing R] [Ring.KrullDim
     (Ring.krullDimLE_iff.mp (inferInstance : Ring.KrullDimLE 1 R))
 
 /-- The minimal prime of `D_m` cut out by a minimal prime `P ⊆ m` of `D`. -/
-abbrev localizedMinimalPrime (P : minimalPrimes D) (m : Ideal D) [m.IsPrime] (hm : P.val ≤ m) :
+abbrev localizedMinimalPrime (P : minimalPrimes D) (m : Ideal D) [m.IsPrime] (hm : P.1 ≤ m) :
     minimalPrimes (Localization.AtPrime m) :=
-  ⟨P.val.map (algebraMap D (Localization.AtPrime m)),
+  ⟨P.1.map (algebraMap D (Localization.AtPrime m)),
     Stacks.MinimalPrimeResidueLocalization.map_mem_minimalPrimes D m.primeCompl
-      (Localization.AtPrime m) P.property (Set.disjoint_left.mpr fun _ hx hxP => hx (hm hxP))⟩
+      (Localization.AtPrime m) P.2 (Set.disjoint_left.mpr fun _ hx hxP => hx (hm hxP))⟩
 
 /-- The image of a fraction of `D` in the total ring of fractions of `D_m`. -/
 abbrev localizedFraction (m : Ideal D) [m.IsPrime] :
@@ -237,13 +246,15 @@ theorem maximalIdeal_quotient_eq_map [IsLocalRing O] (Q : Ideal O) [Q.IsPrime] :
   have : IsLocalRing (O ⧸ Q) := .of_surjective' _ Ideal.Quotient.mk_surjective
   exact (IsLocalRing.map_maximalIdeal_of_surjective _ Ideal.Quotient.mk_surjective).symm
 
-/-- The inertia degree of `m.map (D → D ⧸ P)` over `O ⧸ Q` is the inertia degree of `m` over
-`O`. -/
-theorem inertiaDeg_branch_eq [IsLocalRing O] (Q : Ideal O) [Q.IsPrime] (P : Ideal D)
+/-- The residue degree of `m.map (D → D ⧸ P)` over the maximal ideal of `O ⧸ Q` is the residue
+degree of `m` over the maximal ideal of `O`. -/
+theorem quotientDegree_branch_eq [IsLocalRing O] (Q : Ideal O) [Q.IsPrime] (P : Ideal D)
     [P.IsPrime] (h : P.comap (algebraMap O D) = Q) (m : Ideal D) [m.IsMaximal] (hPm : P ≤ m)
     (hm : m.comap (algebraMap O D) = maximalIdeal O) :
     letI := (branchQuotientMap Q P h).toAlgebra
-    (m.map (Ideal.Quotient.mk P)).inertiaDeg (O ⧸ Q) = m.inertiaDeg O := by
+    haveI : IsLocalRing (O ⧸ Q) := .of_surjective' _ Ideal.Quotient.mk_surjective
+    quotientDegree (maximalIdeal (O ⧸ Q)) (m.map (Ideal.Quotient.mk P)) =
+      quotientDegree (maximalIdeal O) m := by
   let := (branchQuotientMap Q P h).toAlgebra
   have : IsLocalRing (O ⧸ Q) := .of_surjective' _ Ideal.Quotient.mk_surjective
   have hQm : Q ≤ maximalIdeal O := IsLocalRing.le_maximalIdeal (Ideal.IsPrime.ne_top ‹_›)
@@ -254,15 +265,11 @@ theorem inertiaDeg_branch_eq [IsLocalRing O] (Q : Ideal O) [Q.IsPrime] (P : Idea
     ext x
     obtain ⟨o, rfl⟩ := Ideal.Quotient.mk_surjective x
     rw [Ideal.mem_comap, Ideal.mem_quotient_iff_mem hQm]
-    change Ideal.Quotient.mk P (algebraMap O D o) ∈ _ ↔ _
+    show Ideal.Quotient.mk P (algebraMap O D o) ∈ _ ↔ _
     rw [Ideal.mem_quotient_iff_mem hPm, ← Ideal.mem_comap, hm]
-  have : (m.map (Ideal.Quotient.mk P)).IsMaximal :=
-    (Ideal.map_eq_top_or_isMaximal_of_surjective _ Ideal.Quotient.mk_surjective ‹_›).resolve_left
-      (isPrime_map_quotient P m hPm).ne_top
-  have : (m.map (Ideal.Quotient.mk P)).LiesOver (maximalIdeal (O ⧸ Q)) := ⟨hc.symm⟩
-  have : m.LiesOver (maximalIdeal O) := ⟨hm.symm⟩
-  rw [Ideal.inertiaDeg_eq_of_isMaximal (maximalIdeal (O ⧸ Q)) (m.map (Ideal.Quotient.mk P)),
-    Ideal.inertiaDeg_eq_of_isMaximal (maximalIdeal O) m]
+  rw [quotientDegree, dite_eq_left hc, quotientDegree, dite_eq_left hm]
+  let := Ideal.Quotient.algebraQuotientOfLEComap hc.ge
+  let := Ideal.Quotient.algebraQuotientOfLEComap hm.ge
   refine Algebra.finrank_eq_of_equiv_equiv
     ((Ideal.quotEquivOfEq hmax).trans (DoubleQuot.quotQuotEquivQuotOfLE hQm))
     (DoubleQuot.quotQuotEquivQuotOfLE hPm) ?_
@@ -276,55 +283,55 @@ minimal prime `P ⊆ m` of `D`, the order of vanishing in the localization of `D
 of `m` of the image of a fraction `τ` of `D` is the order of vanishing of `τ` along the branch of
 `D_m` through `P`. -/
 theorem ordInt_localization_quotient_eq_minimalPrimeOrd [IsNoetherianRing D]
-    [Ring.KrullDimLE 1 D] (P : minimalPrimes D) (m : Ideal D) [m.IsPrime] (hPm : P.val ≤ m)
-    [(m.map (Ideal.Quotient.mk P.val)).IsPrime]
-    [Algebra (Localization.AtPrime (m.map (Ideal.Quotient.mk P.val))) (FractionRing (D ⧸ P.val))]
-    [IsScalarTower (D ⧸ P.val) (Localization.AtPrime (m.map (Ideal.Quotient.mk P.val)))
-      (FractionRing (D ⧸ P.val))]
-    [IsFractionRing (Localization.AtPrime (m.map (Ideal.Quotient.mk P.val)))
-      (FractionRing (D ⧸ P.val))]
-    [Ring.KrullDimLE 1 (Localization.AtPrime (m.map (Ideal.Quotient.mk P.val)))]
+    [Ring.KrullDimLE 1 D] (P : minimalPrimes D) (m : Ideal D) [m.IsPrime] (hPm : P.1 ≤ m)
+    [(m.map (Ideal.Quotient.mk P.1)).IsPrime]
+    [Algebra (Localization.AtPrime (m.map (Ideal.Quotient.mk P.1))) (FractionRing (D ⧸ P.1))]
+    [IsScalarTower (D ⧸ P.1) (Localization.AtPrime (m.map (Ideal.Quotient.mk P.1)))
+      (FractionRing (D ⧸ P.1))]
+    [IsFractionRing (Localization.AtPrime (m.map (Ideal.Quotient.mk P.1)))
+      (FractionRing (D ⧸ P.1))]
+    [Ring.KrullDimLE 1 (Localization.AtPrime (m.map (Ideal.Quotient.mk P.1)))]
     (τ : FractionRing D) (hτ : IsUnit τ) (hne : Ring.minimalPrimeFractionMap P τ ≠ 0) :
     haveI := krullDimLE_localization_atPrime m
-    haveI : P.val.IsPrime := P.property.1.1
-    ordInt (Localization.AtPrime (m.map (Ideal.Quotient.mk P.val)))
+    haveI : P.1.IsPrime := P.2.1.1
+    ordInt (Localization.AtPrime (m.map (Ideal.Quotient.mk P.1)))
         (Ring.minimalPrimeFractionMap P τ) hne =
       Ring.minimalPrimeOrd (localizedMinimalPrime P m hPm) (localizedFraction m τ)
         (hτ.map _) := by
   have := krullDimLE_localization_atPrime m
-  have : P.val.IsPrime := P.property.1.1
-  have : (P.val.map (algebraMap D (Localization.AtPrime m))).IsPrime :=
-    (localizedMinimalPrime P m hPm).property.1.1
+  have : P.1.IsPrime := P.2.1.1
+  have : (P.1.map (algebraMap D (Localization.AtPrime m))).IsPrime :=
+    (localizedMinimalPrime P m hPm).2.1.1
   have := Ring.krullDimLE_one_quotient (O := Localization.AtPrime m)
-    (P.val.map (algebraMap D (Localization.AtPrime m)))
-  have := isLocalization_atPrime_quotient_map P.val m hPm
-  let R₂ := Localization.AtPrime m ⧸ P.val.map (algebraMap D (Localization.AtPrime m))
-  have hinj : Function.Injective (algebraMap (D ⧸ P.val) R₂) :=
-    IsLocalization.injective (M := (m.map (Ideal.Quotient.mk P.val)).primeCompl) R₂
+    (P.1.map (algebraMap D (Localization.AtPrime m)))
+  have := isLocalization_atPrime_quotient_map P.1 m hPm
+  let R₂ := Localization.AtPrime m ⧸ P.1.map (algebraMap D (Localization.AtPrime m))
+  have hinj : Function.Injective (algebraMap (D ⧸ P.1) R₂) :=
+    IsLocalization.injective (M := (m.map (Ideal.Quotient.mk P.1)).primeCompl) R₂
       (Ideal.primeCompl_le_nonZeroDivisors _)
-  let ψ₂ : FractionRing (D ⧸ P.val) →+* FractionRing R₂ := IsFractionRing.map hinj
+  let ψ₂ : FractionRing (D ⧸ P.1) →+* FractionRing R₂ := IsFractionRing.map hinj
   have hψ : ψ₂ (Ring.minimalPrimeFractionMap P τ) =
       Ring.minimalPrimeFractionMap (localizedMinimalPrime P m hPm) (localizedFraction m τ) := by
     have hext : ψ₂.comp (Ring.minimalPrimeFractionMap (K := FractionRing D) P) =
         (Ring.minimalPrimeFractionMap (K := FractionRing (Localization.AtPrime m))
           (localizedMinimalPrime P m hPm)).comp (localizedFraction m) := by
       refine IsLocalization.ringHom_ext D⁰ (RingHom.ext fun d => ?_)
-      change ψ₂ (Ring.minimalPrimeFractionMap P (algebraMap D (FractionRing D) d)) =
+      show ψ₂ (Ring.minimalPrimeFractionMap P (algebraMap D (FractionRing D) d)) =
         Ring.minimalPrimeFractionMap (localizedMinimalPrime P m hPm)
           (localizedFraction m (algebraMap D (FractionRing D) d))
       rw [Ring.minimalPrimeFractionMap, Ring.minimalPrimeFractionMap, localizedFraction,
         IsLocalization.map_eq, IsLocalization.map_eq, IsLocalization.map_eq]
-      exact IsLocalization.map_eq (S := FractionRing (D ⧸ P.val)) (Q := FractionRing R₂)
+      exact IsLocalization.map_eq (S := FractionRing (D ⧸ P.1)) (Q := FractionRing R₂)
         (nonZeroDivisors_le_comap_nonZeroDivisors_of_injective _ hinj) _
     exact RingHom.congr_fun hext τ
   have hne₂ : ψ₂ (Ring.minimalPrimeFractionMap P τ) ≠ 0 := by
     rw [hψ]
     exact ((hτ.map (localizedFraction m)).map _).ne_zero
-  have key := ordInt_eq_of_isLocalization_atPrime (m.map (Ideal.Quotient.mk P.val))
-    (K := FractionRing (D ⧸ P.val)) (R₁ := Localization.AtPrime (m.map (Ideal.Quotient.mk P.val)))
-    (R₂ := R₂) (K₁ := FractionRing (D ⧸ P.val)) (K₂ := FractionRing R₂) (RingHom.id _) ψ₂
+  have key := ordInt_eq_of_isLocalization_atPrime (m.map (Ideal.Quotient.mk P.1))
+    (K := FractionRing (D ⧸ P.1)) (R₁ := Localization.AtPrime (m.map (Ideal.Quotient.mk P.1)))
+    (R₂ := R₂) (K₁ := FractionRing (D ⧸ P.1)) (K₂ := FractionRing R₂) (RingHom.id _) ψ₂
     (fun r => IsScalarTower.algebraMap_apply _ _ _ r)
-    (fun r => IsLocalization.map_eq (S := FractionRing (D ⧸ P.val)) (Q := FractionRing R₂)
+    (fun r => IsLocalization.map_eq (S := FractionRing (D ⧸ P.1)) (Q := FractionRing R₂)
       (nonZeroDivisors_le_comap_nonZeroDivisors_of_injective _ hinj) r)
     (Ring.minimalPrimeFractionMap P τ) hne hne₂
   refine key.trans ?_
@@ -339,19 +346,19 @@ def maximalSpectrumQuotientEquiv (P : Ideal D) :
     change Ideal.Quotient.mk P x ∈ v.asIdeal
     rw [Ideal.Quotient.eq_zero_iff_mem.mpr hx]
     exact v.asIdeal.zero_mem⟩
-  invFun m := ⟨m.val.asIdeal.map (Ideal.Quotient.mk P), by
+  invFun m := ⟨m.1.asIdeal.map (Ideal.Quotient.mk P), by
     refine (Ideal.map_eq_top_or_isMaximal_of_surjective _ Ideal.Quotient.mk_surjective
-      m.val.isMaximal).resolve_left fun htop => ?_
+      m.1.isMaximal).resolve_left fun htop => ?_
     have h1 := congrArg (Ideal.comap (Ideal.Quotient.mk P)) htop
     rw [Ideal.comap_map_of_surjective _ Ideal.Quotient.mk_surjective, Ideal.comap_top,
-      ← RingHom.ker_eq_comap_bot, Ideal.mk_ker, sup_eq_left.mpr m.property] at h1
-    exact m.val.isMaximal.ne_top h1⟩
+      ← RingHom.ker_eq_comap_bot, Ideal.mk_ker, sup_eq_left.mpr m.2] at h1
+    exact m.1.isMaximal.ne_top h1⟩
   left_inv v := MaximalSpectrum.ext
     (Ideal.map_comap_of_surjective _ Ideal.Quotient.mk_surjective v.asIdeal)
   right_inv m := Subtype.ext (MaximalSpectrum.ext (by
     change Ideal.comap _ (Ideal.map _ _) = _
     rw [Ideal.comap_map_of_surjective _ Ideal.Quotient.mk_surjective,
-      ← RingHom.ker_eq_comap_bot, Ideal.mk_ker, sup_eq_left.mpr m.property]))
+      ← RingHom.ker_eq_comap_bot, Ideal.mk_ker, sup_eq_left.mpr m.2]))
 
 /-- The finite `O`-algebra `D` gives a finite `O ⧸ Q`-algebra `D ⧸ P` along a branch. -/
 private theorem finite_quotient_branch [Module.Finite O D] (Q : Ideal O) (P : Ideal D)
@@ -395,10 +402,10 @@ theorem ordInt_branchNorm_eq_finsum [IsNoetherianRing D] [Ring.KrullDimLE 1 D] (
     haveI := Ring.krullDimLE_one_quotient (O := O) Q
     ordInt (O ⧸ Q) (branchNorm Q P h (Ring.minimalPrimeFractionMap ⟨P, hP⟩ τ)) hny =
       ∑ᶠ x : {m : MaximalSpectrum D // P ≤ m.asIdeal},
-        (x.val.asIdeal.inertiaDeg O : ℤ) *
-          (haveI := krullDimLE_localization_atPrime x.val.asIdeal
-          Ring.minimalPrimeOrd (localizedMinimalPrime ⟨P, hP⟩ x.val.asIdeal x.property)
-            (localizedFraction x.val.asIdeal τ) (hτ.map _)) := by
+        (quotientDegree (maximalIdeal O) x.1.asIdeal : ℤ) *
+          (haveI := krullDimLE_localization_atPrime x.1.asIdeal
+          Ring.minimalPrimeOrd (localizedMinimalPrime ⟨P, hP⟩ x.1.asIdeal x.2)
+            (localizedFraction x.1.asIdeal τ) (hτ.map _)) := by
   have := Ring.krullDimLE_one_quotient (O := O) Q
   let : Algebra (O ⧸ Q) (D ⧸ P) := (branchQuotientMap Q P h).toAlgebra
   have : IsLocalRing (O ⧸ Q) := .of_surjective' _ Ideal.Quotient.mk_surjective
@@ -432,24 +439,23 @@ theorem ordInt_branchNorm_eq_finsum [IsNoetherianRing D] [Ring.KrullDimLE 1 D] (
     (FractionRing (D ⧸ P)) (branchQuotientMap_injective Q P h) _ hy _ rfl hny).trans ?_
   rw [← finsum_eq_sum_of_fintype, ← finsum_comp_equiv (maximalSpectrumQuotientEquiv P).symm]
   refine finsum_congr fun x => ?_
-  have hxm : x.val.asIdeal.comap (algebraMap O D) = maximalIdeal O :=
-    Stacks.Length.comap_asIdeal_eq_maximalIdeal (A := O) x.val
-  have : (x.val.asIdeal.map (Ideal.Quotient.mk P)).IsPrime :=
-    isPrime_map_quotient P x.val.asIdeal x.property
+  have hxm : x.1.asIdeal.comap (algebraMap O D) = maximalIdeal O :=
+    Stacks.Length.comap_asIdeal_eq_maximalIdeal (A := O) x.1
+  have : (x.1.asIdeal.map (Ideal.Quotient.mk P)).IsPrime := isPrime_map_quotient P x.1.asIdeal x.2
   let v := (maximalSpectrumQuotientEquiv P).symm x
-  let : Algebra (Localization.AtPrime (x.val.asIdeal.map (Ideal.Quotient.mk P)))
+  let : Algebra (Localization.AtPrime (x.1.asIdeal.map (Ideal.Quotient.mk P)))
       (FractionRing (D ⧸ P)) := hLv v
-  have : IsScalarTower (D ⧸ P) (Localization.AtPrime (x.val.asIdeal.map (Ideal.Quotient.mk P)))
+  have : IsScalarTower (D ⧸ P) (Localization.AtPrime (x.1.asIdeal.map (Ideal.Quotient.mk P)))
       (FractionRing (D ⧸ P)) := (inferInstance : ∀ v : MaximalSpectrum (D ⧸ P),
         IsScalarTower (D ⧸ P) (Localization.AtPrime v.asIdeal) (FractionRing (D ⧸ P))) v
-  have : IsFractionRing (Localization.AtPrime (x.val.asIdeal.map (Ideal.Quotient.mk P)))
+  have : IsFractionRing (Localization.AtPrime (x.1.asIdeal.map (Ideal.Quotient.mk P)))
       (FractionRing (D ⧸ P)) := (inferInstance : ∀ v : MaximalSpectrum (D ⧸ P),
         IsFractionRing (Localization.AtPrime v.asIdeal) (FractionRing (D ⧸ P))) v
-  have : Ring.KrullDimLE 1 (Localization.AtPrime (x.val.asIdeal.map (Ideal.Quotient.mk P))) :=
+  have : Ring.KrullDimLE 1 (Localization.AtPrime (x.1.asIdeal.map (Ideal.Quotient.mk P))) :=
     krullDimLE_localization_atPrime _
   congr 1
-  · exact_mod_cast inertiaDeg_branch_eq Q P h x.val.asIdeal x.property hxm
-  · exact ordInt_localization_quotient_eq_minimalPrimeOrd ⟨P, hP⟩ x.val.asIdeal x.property τ hτ hy
+  · exact_mod_cast quotientDegree_branch_eq Q P h x.1.asIdeal x.2 hxm
+  · exact ordInt_localization_quotient_eq_minimalPrimeOrd ⟨P, hP⟩ x.1.asIdeal x.2 τ hτ hy
 
 omit [IsNoetherianRing O] in
 /-- The extension of fraction fields along a branch is finite. -/
@@ -490,7 +496,7 @@ open Classical in
 and `0` when `P ⊄ m`. -/
 def branchOrd (P : minimalPrimes D) (m : MaximalSpectrum D) (τ : FractionRing D)
     (hτ : IsUnit τ) : ℤ :=
-  if h : P.val ≤ m.asIdeal then
+  if h : P.1 ≤ m.asIdeal then
     haveI := krullDimLE_localization_atPrime m.asIdeal
     Ring.minimalPrimeOrd (localizedMinimalPrime P m.asIdeal h) (localizedFraction m.asIdeal τ)
       (hτ.map _)
@@ -499,11 +505,11 @@ def branchOrd (P : minimalPrimes D) (m : MaximalSpectrum D) (τ : FractionRing D
 open Classical in
 /-- The norm along the branch `P` over `Q`, and `1` when `P` does not lie over `Q`. -/
 def branchNormOf (Q : minimalPrimes O) (P : minimalPrimes D) (τ : FractionRing D) :
-    FractionRing (O ⧸ Q.val) :=
-  haveI := Q.property.1.1
-  haveI := P.property.1.1
-  if h : P.val.comap (algebraMap O D) = Q.val then
-    branchNorm Q.val P.val h (Ring.minimalPrimeFractionMap P τ)
+    FractionRing (O ⧸ Q.1) :=
+  haveI := Q.2.1.1
+  haveI := P.2.1.1
+  if h : P.1.comap (algebraMap O D) = Q.1 then
+    branchNorm Q.1 P.1 h (Ring.minimalPrimeFractionMap P τ)
   else 1
 
 variable [IsLocalRing O] [IsNoetherianRing O] [Ring.KrullDimLE 1 O] [Module.Finite O D]
@@ -512,38 +518,38 @@ omit [IsNoetherianRing D] [Ring.KrullDimLE 1 D] [IsNoetherianRing O] in
 /-- The norm along a branch of a unit of the total ring of fractions is nonzero. -/
 theorem branchNormOf_ne_zero (Q : minimalPrimes O) (P : minimalPrimes D) (τ : FractionRing D)
     (hτ : IsUnit τ) : branchNormOf Q P τ ≠ 0 := by
-  have := Q.property.1.1
-  have := P.property.1.1
+  have := Q.2.1.1
+  have := P.2.1.1
   unfold branchNormOf
   split_ifs with h
-  · exact branchNorm_ne_zero Q.val P.val h ((hτ.map _).ne_zero)
+  · exact branchNorm_ne_zero Q.1 P.1 h ((hτ.map _).ne_zero)
   · exact one_ne_zero
 
 /-- Stacks 02MJ along one branch, summed over all maximal ideals. -/
 theorem ordIntZ_branchNormOf (Q : minimalPrimes O) (P : minimalPrimes D) (τ : FractionRing D)
     (hτ : IsUnit τ) :
-    haveI := Q.property.1.1
-    haveI := Ring.krullDimLE_one_quotient (O := O) Q.val
-    ordIntZ (O ⧸ Q.val) (branchNormOf Q P τ) =
-      if P.val.comap (algebraMap O D) = Q.val then
-        ∑ᶠ m : MaximalSpectrum D, (m.asIdeal.inertiaDeg O : ℤ) *
+    haveI := Q.2.1.1
+    haveI := Ring.krullDimLE_one_quotient (O := O) Q.1
+    ordIntZ (O ⧸ Q.1) (branchNormOf Q P τ) =
+      if P.1.comap (algebraMap O D) = Q.1 then
+        ∑ᶠ m : MaximalSpectrum D, (quotientDegree (maximalIdeal O) m.asIdeal : ℤ) *
           branchOrd P m τ hτ
       else 0 := by
   classical
-  have := Q.property.1.1
-  have := P.property.1.1
-  have := Ring.krullDimLE_one_quotient (O := O) Q.val
-  by_cases h : P.val.comap (algebraMap O D) = Q.val
+  have := Q.2.1.1
+  have := P.2.1.1
+  have := Ring.krullDimLE_one_quotient (O := O) Q.1
+  by_cases h : P.1.comap (algebraMap O D) = Q.1
   · rw [ite_eq_left h, ordIntZ_of_ne _ (branchNormOf_ne_zero Q P τ hτ)]
-    have hb : branchNormOf Q P τ = branchNorm Q.val P.val h (Ring.minimalPrimeFractionMap P τ) := by
+    have hb : branchNormOf Q P τ = branchNorm Q.1 P.1 h (Ring.minimalPrimeFractionMap P τ) := by
       unfold branchNormOf
       rw [dite_eq_left h]
-    have hne := branchNorm_ne_zero Q.val P.val h ((hτ.map (Ring.minimalPrimeFractionMap P)).ne_zero)
-    rw [show ordInt (O ⧸ Q.val) (branchNormOf Q P τ) (branchNormOf_ne_zero Q P τ hτ) =
-      ordInt (O ⧸ Q.val) (branchNorm Q.val P.val h (Ring.minimalPrimeFractionMap P τ)) hne by
+    have hne := branchNorm_ne_zero Q.1 P.1 h ((hτ.map (Ring.minimalPrimeFractionMap P)).ne_zero)
+    rw [show ordInt (O ⧸ Q.1) (branchNormOf Q P τ) (branchNormOf_ne_zero Q P τ hτ) =
+      ordInt (O ⧸ Q.1) (branchNorm Q.1 P.1 h (Ring.minimalPrimeFractionMap P τ)) hne by
         congr 1]
-    rw [ordInt_branchNorm_eq_finsum Q.val P.val P.property h τ hτ hne,
-      finsum_subtype_eq_finsum_dite (fun m : MaximalSpectrum D => P.val ≤ m.asIdeal)]
+    rw [ordInt_branchNorm_eq_finsum Q.1 P.1 P.2 h τ hτ hne,
+      finsum_subtype_eq_finsum_dite (fun m : MaximalSpectrum D => P.1 ≤ m.asIdeal)]
     refine finsum_congr fun m => ?_
     unfold branchOrd
     split_ifs with hm
@@ -574,12 +580,12 @@ theorem ordTotalFracInt_localization_eq_finsum_branchOrd [IsReduced D] (m : Maxi
     finsum_subtype_eq_finsum_dite]
   refine finsum_congr fun P => ?_
   have hiff : Disjoint (m.asIdeal.primeCompl : Set D) ((P : Ideal D) : Set D) ↔
-      P.val ≤ m.asIdeal := by
+      P.1 ≤ m.asIdeal := by
     refine ⟨fun hd x hx => ?_, fun hle => Set.disjoint_left.mpr fun _ hx hxP => hx (hle hxP)⟩
     by_contra hxm
     exact Set.disjoint_left.mp hd hxm hx
   unfold branchOrd
-  by_cases hP : P.val ≤ m.asIdeal
+  by_cases hP : P.1 ≤ m.asIdeal
   · rw [dite_eq_left (hiff.mpr hP), dite_eq_left hP]
     rfl
   · rw [dite_eq_right (fun h => hP (hiff.mp h)), dite_eq_right hP]
@@ -593,7 +599,7 @@ theorem ringKrullDim_localization_eq_one (hO : ringKrullDim O = 1)
   have : Algebra.IsIntegral O D := Algebra.IsIntegral.of_finite _ _
   have hcomap : m.asIdeal.comap (algebraMap O D) = maximalIdeal O :=
     IsLocalRing.eq_maximalIdeal
-      (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := O) m.asIdeal)
+      (Ideal.isMaximal_comap_of_isIntegral_of_isMaximal (R := O) m.asIdeal)
   rw [IsLocalization.AtPrime.ringKrullDim_eq_height m.asIdeal]
   have hle : (m.asIdeal.height : WithBot ℕ∞) ≤ 1 :=
     le_trans Ideal.height_le_ringKrullDim_of_isPrime
@@ -625,7 +631,7 @@ theorem ordTotalFracInt_eq_finsum_maximalSpectrum [IsReduced O] [IsReduced D]
     (hnorm : ∀ Q : minimalPrimes O,
       Ring.minimalPrimeFractionMap Q σ = ∏ᶠ P : minimalPrimes D, branchNormOf Q P τ) :
     Ring.ordTotalFracInt O σ hσ =
-      ∑ᶠ m : MaximalSpectrum D, (m.asIdeal.inertiaDeg O : ℤ) *
+      ∑ᶠ m : MaximalSpectrum D, (quotientDegree (maximalIdeal O) m.asIdeal : ℤ) *
         (haveI := krullDimLE_localization_atPrime m.asIdeal
         Ring.ordTotalFracInt (Localization.AtPrime m.asIdeal) (localizedFraction m.asIdeal τ)
           (hτ.map _)) := by
@@ -637,14 +643,14 @@ theorem ordTotalFracInt_eq_finsum_maximalSpectrum [IsReduced O] [IsReduced D]
   let := Fintype.ofFinite (minimalPrimes D)
   let := Fintype.ofFinite (MaximalSpectrum D)
   have hQ : ∀ Q : minimalPrimes O, Ring.minimalPrimeOrd Q σ hσ =
-      ∑ P : minimalPrimes D, if P.val.comap (algebraMap O D) = Q.val then
-        ∑ m : MaximalSpectrum D, (m.asIdeal.inertiaDeg O : ℤ) *
+      ∑ P : minimalPrimes D, if P.1.comap (algebraMap O D) = Q.1 then
+        ∑ m : MaximalSpectrum D, (quotientDegree (maximalIdeal O) m.asIdeal : ℤ) *
           branchOrd P m τ hτ else 0 := by
     intro Q
-    have := Q.property.1.1
-    have := Ring.krullDimLE_one_quotient (O := O) Q.val
+    have := Q.2.1.1
+    have := Ring.krullDimLE_one_quotient (O := O) Q.1
     have h1 : Ring.minimalPrimeOrd Q σ hσ =
-        ordIntZ (O ⧸ Q.val) (Ring.minimalPrimeFractionMap Q σ) := by
+        ordIntZ (O ⧸ Q.1) (Ring.minimalPrimeFractionMap Q σ) := by
       rw [ordIntZ_of_ne _ (hσ.map (Ring.minimalPrimeFractionMap Q)).ne_zero]
       rfl
     rw [h1, hnorm Q, ordIntZ_finprod _ _ fun P => branchNormOf_ne_zero Q P τ hτ,
@@ -654,14 +660,13 @@ theorem ordTotalFracInt_eq_finsum_maximalSpectrum [IsReduced O] [IsReduced D]
   rw [Ring.ordTotalFracInt_eq_finsum_minimalPrimeOrd hO, finsum_eq_sum_of_fintype,
     Finset.sum_congr rfl fun Q _ => hQ Q, Finset.sum_comm, finsum_eq_sum_of_fintype]
   have hP : ∀ P : minimalPrimes D, (∑ Q : minimalPrimes O,
-      if P.val.comap (algebraMap O D) = Q.val then
-        ∑ m : MaximalSpectrum D, (m.asIdeal.inertiaDeg O : ℤ) *
+      if P.1.comap (algebraMap O D) = Q.1 then
+        ∑ m : MaximalSpectrum D, (quotientDegree (maximalIdeal O) m.asIdeal : ℤ) *
           branchOrd P m τ hτ else 0) =
-      ∑ m : MaximalSpectrum D, (m.asIdeal.inertiaDeg O : ℤ) *
+      ∑ m : MaximalSpectrum D, (quotientDegree (maximalIdeal O) m.asIdeal : ℤ) *
           branchOrd P m τ hτ := by
     intro P
-    rw [Finset.sum_eq_single_of_mem
-        (⟨P.val.comap (algebraMap O D), htf P.val P.property⟩ : minimalPrimes O)
+    rw [Finset.sum_eq_single_of_mem (⟨P.1.comap (algebraMap O D), htf P.1 P.2⟩ : minimalPrimes O)
       (Finset.mem_univ _), ite_eq_left rfl]
     exact fun Q _ hQne => ite_eq_right fun hc => hQne (Subtype.ext hc.symm)
   rw [Finset.sum_congr rfl fun P _ => hP P, Finset.sum_comm]
@@ -703,7 +708,7 @@ theorem quotientToAtPrime_injective {R : Type u} [CommRing R] [IsReduced R] {p :
   obtain ⟨s, hs⟩ := (IsLocalization.map_eq_zero_iff p.primeCompl _ x).mp hy
   rw [Ideal.Quotient.eq_zero_iff_mem]
   have : (s : R) * x ∈ p := by simp [hs]
-  exact (‹p.IsPrime›.mem_or_mem this).resolve_left s.property
+  exact (‹p.IsPrime›.mem_or_mem this).resolve_left s.2
 
 /-- **The localization of a reduced ring at a minimal prime `p` is the fraction field of
 `R ⧸ p`.** -/
@@ -719,7 +724,7 @@ theorem isFractionRing_quotient_atPrime {R : Type u} [CommRing R] [IsReduced R] 
   refine IsFractionRing.of_field (R ⧸ p) (Localization.AtPrime p) fun z => ?_
   obtain ⟨x, hx⟩ := IsLocalization.surj p.primeCompl z
   have hsm : algebraMap (R ⧸ p) (Localization.AtPrime p) (Ideal.Quotient.mk p (x.2 : R)) ≠ 0 :=
-    fun h => x.2.property (Ideal.Quotient.eq_zero_iff_mem.mp
+    fun h => x.2.2 (Ideal.Quotient.eq_zero_iff_mem.mp
       (quotientToAtPrime_injective hp (h.trans (map_zero _).symm)))
   exact ⟨Ideal.Quotient.mk p x.1, Ideal.Quotient.mk p (x.2 : R), (eq_div_iff hsm).2 hx⟩
 
@@ -748,16 +753,15 @@ variable {O D : Type u} [CommRing O] [CommRing D] [Algebra O D] [Module.Finite O
 
 /-- The image in `D` of the complement of a minimal prime `Q` of `O`. -/
 abbrev fibreSubmonoid : Submonoid D :=
-  haveI := Q.property.1.1
-  Algebra.algebraMapSubmonoid D Q.val.primeCompl
+  haveI := Q.2.1.1
+  Algebra.algebraMapSubmonoid D Q.1.primeCompl
 
 omit [Module.Finite O D] in
 /-- A prime of `D` is disjoint from the image of `O ∖ Q` exactly when it contracts into `Q`. -/
 theorem disjoint_algebraMapSubmonoid_iff (P : Ideal D) :
-    haveI := Q.property.1.1
-    Disjoint (fibreSubmonoid (D := D) Q : Set D) (P : Set D) ↔ P.comap (algebraMap O
-        D) ≤ Q.val := by
-  have := Q.property.1.1
+    haveI := Q.2.1.1
+    Disjoint (fibreSubmonoid (D := D) Q : Set D) (P : Set D) ↔ P.comap (algebraMap O D) ≤ Q.1 := by
+  have := Q.2.1.1
   refine ⟨fun hd o ho => ?_, fun hle => Set.disjoint_left.mpr ?_⟩
   · by_contra hoQ
     exact Set.disjoint_left.mp hd ⟨o, hoQ, rfl⟩ ho
@@ -768,20 +772,19 @@ theorem disjoint_algebraMapSubmonoid_iff (P : Ideal D) :
 the minimal primes of `D` lie over minimal primes of `O`. -/
 theorem comap_eq_and_mem_minimalPrimes
     (_htf : ∀ P ∈ minimalPrimes D, P.comap (algebraMap O D) ∈ minimalPrimes O)
-    (P : Ideal D) [P.IsPrime] (hle : P.comap (algebraMap O D) ≤ Q.val) :
-    P.comap (algebraMap O D) = Q.val ∧ P ∈ minimalPrimes D := by
+    (P : Ideal D) [P.IsPrime] (hle : P.comap (algebraMap O D) ≤ Q.1) :
+    P.comap (algebraMap O D) = Q.1 ∧ P ∈ minimalPrimes D := by
   have : Algebra.IsIntegral O D := Algebra.IsIntegral.of_finite _ _
-  have hQ : P.comap (algebraMap O D) = Q.val :=
-    le_antisymm hle (Q.property.2 ⟨Ideal.IsPrime.comap _, bot_le⟩ hle)
+  have hQ : P.comap (algebraMap O D) = Q.1 :=
+    le_antisymm hle (Q.2.2 ⟨Ideal.IsPrime.comap _, bot_le⟩ hle)
   refine ⟨hQ, ?_⟩
   obtain ⟨P₀, hP₀, hle₀⟩ := Ideal.exists_minimalPrimes_le (bot_le : (⊥ : Ideal D) ≤ P)
   have : P₀.IsPrime := hP₀.1.1
-  have hc₀ : P₀.comap (algebraMap O D) = Q.val :=
+  have hc₀ : P₀.comap (algebraMap O D) = Q.1 :=
     le_antisymm ((Ideal.comap_mono hle₀).trans hle)
-      (Q.property.2 ⟨Ideal.IsPrime.comap _, bot_le⟩ ((Ideal.comap_mono hle₀).trans hle))
+      (Q.2.2 ⟨Ideal.IsPrime.comap _, bot_le⟩ ((Ideal.comap_mono hle₀).trans hle))
   rcases hle₀.lt_or_eq with hlt | heq
-  · have : P₀.comap (algebraMap O D) < P.comap (algebraMap O D) :=
-      Ideal.IsIntegral.under_lt_under (R := O) hlt
+  · have := Ideal.IsIntegral.comap_lt_comap (R := O) hlt
     rw [hc₀, hQ] at this
     exact absurd this (lt_irrefl _)
   · rw [← heq]
@@ -791,27 +794,27 @@ variable (htf : ∀ P ∈ minimalPrimes D, P.comap (algebraMap O D) ∈ minimalP
 include htf
 
 /-- The expansion to `D_Q` of a minimal prime of `D` over `Q` is maximal. -/
-theorem isMaximal_map_fibre (P : minimalPrimes D) (hP : P.val.comap (algebraMap O D) = Q.val) :
-    (P.val.map (algebraMap D (Localization (fibreSubmonoid (D := D) Q)))).IsMaximal := by
-  have := P.property.1.1
-  have hd : Disjoint (fibreSubmonoid (D := D) Q : Set D) (P.val : Set D) :=
-    (disjoint_algebraMapSubmonoid_iff Q P.val).mpr hP.le
+theorem isMaximal_map_fibre (P : minimalPrimes D) (hP : P.1.comap (algebraMap O D) = Q.1) :
+    (P.1.map (algebraMap D (Localization (fibreSubmonoid (D := D) Q)))).IsMaximal := by
+  have := P.2.1.1
+  have hd : Disjoint (fibreSubmonoid (D := D) Q : Set D) (P.1 : Set D) :=
+    (disjoint_algebraMapSubmonoid_iff Q P.1).mpr hP.le
   have hprime := IsLocalization.isPrime_of_isPrime_disjoint (fibreSubmonoid (D := D) Q)
-    (Localization (fibreSubmonoid (D := D) Q)) P.val P.property.1.1 hd
+    (Localization (fibreSubmonoid (D := D) Q)) P.1 P.2.1.1 hd
   obtain ⟨m, hm, hle⟩ := Ideal.exists_le_maximal _ hprime.ne_top
   have hmd := (IsLocalization.isPrime_iff_isPrime_disjoint (fibreSubmonoid (D := D) Q)
     (Localization (fibreSubmonoid (D := D) Q)) m).mp hm.isPrime
   have := hmd.1
   have hmc := comap_eq_and_mem_minimalPrimes Q htf (m.under D)
     ((disjoint_algebraMapSubmonoid_iff Q _).mp hmd.2)
-  have hPm : P.val ≤ m.under D := fun _ hx => hle (Ideal.mem_map_of_mem _ hx)
-  have heq : m.under D = P.val := le_antisymm (hmc.2.2 ⟨P.property.1.1, bot_le⟩ hPm) hPm
+  have hPm : P.1 ≤ m.under D := fun _ hx => hle (Ideal.mem_map_of_mem _ hx)
+  have heq : m.under D = P.1 := le_antisymm (hmc.2.2 ⟨P.2.1.1, bot_le⟩ hPm) hPm
   rwa [← heq, IsLocalization.map_under (fibreSubmonoid (D := D) Q)]
 
 /-- **The maximal ideals of the generic fibre `D_Q` are the minimal primes of `D` over `Q`.** -/
 def maximalSpectrumFibreEquiv :
     MaximalSpectrum (Localization (fibreSubmonoid (D := D) Q)) ≃
-      {P : minimalPrimes D // P.val.comap (algebraMap O D) = Q.val} where
+      {P : minimalPrimes D // P.1.comap (algebraMap O D) = Q.1} where
   toFun q :=
     haveI := ((IsLocalization.isPrime_iff_isPrime_disjoint (fibreSubmonoid (D := D) Q)
       (Localization (fibreSubmonoid (D := D) Q)) q.asIdeal).mp q.isMaximal.isPrime).1
@@ -820,43 +823,43 @@ def maximalSpectrumFibreEquiv :
         ((IsLocalization.isPrime_iff_isPrime_disjoint (fibreSubmonoid (D := D) Q)
           (Localization (fibreSubmonoid (D := D) Q)) q.asIdeal).mp q.isMaximal.isPrime).2)
     ⟨⟨q.asIdeal.under D, h.2⟩, h.1⟩
-  invFun P := ⟨P.val.val.map (algebraMap D _), isMaximal_map_fibre Q htf P.val P.property⟩
+  invFun P := ⟨P.1.1.map (algebraMap D _), isMaximal_map_fibre Q htf P.1 P.2⟩
   left_inv _ := MaximalSpectrum.ext (IsLocalization.map_under (fibreSubmonoid (D := D) Q) _ _)
   right_inv P := Subtype.ext (Subtype.ext (IsLocalization.under_map_of_isPrime_disjoint
-    (fibreSubmonoid (D := D) Q) _ P.val.property.1.1
-    ((disjoint_algebraMapSubmonoid_iff Q P.val.val).mpr P.property.le)))
+    (fibreSubmonoid (D := D) Q) _ P.1.2.1.1
+    ((disjoint_algebraMapSubmonoid_iff Q P.1.1).mpr P.2.le)))
 
 /-- **The residue field of the generic fibre `D_Q` at a branch `P` is `Frac(D ⧸ P)`.** -/
 theorem isFractionRing_quotient_fibre (P : minimalPrimes D)
-    (hP : P.val.comap (algebraMap O D) = Q.val) :
-    haveI := P.property.1.1
+    (hP : P.1.comap (algebraMap O D) = Q.1) :
+    haveI := P.2.1.1
     haveI := isMaximal_map_fibre Q htf P hP
     letI := Ideal.Quotient.field
-      (P.val.map (algebraMap D (Localization (fibreSubmonoid (D := D) Q))))
-    IsFractionRing (D ⧸ P.val) (Localization (fibreSubmonoid (D := D) Q) ⧸
-      P.val.map (algebraMap D (Localization (fibreSubmonoid (D := D) Q)))) := by
-  have := P.property.1.1
+      (P.1.map (algebraMap D (Localization (fibreSubmonoid (D := D) Q))))
+    IsFractionRing (D ⧸ P.1) (Localization (fibreSubmonoid (D := D) Q) ⧸
+      P.1.map (algebraMap D (Localization (fibreSubmonoid (D := D) Q)))) := by
+  have := P.2.1.1
   have := isMaximal_map_fibre Q htf P hP
   let := Ideal.Quotient.field
-    (P.val.map (algebraMap D (Localization (fibreSubmonoid (D := D) Q))))
+    (P.1.map (algebraMap D (Localization (fibreSubmonoid (D := D) Q))))
   set T := Localization (fibreSubmonoid (D := D) Q)
-  have hM : Algebra.algebraMapSubmonoid (D ⧸ P.val) (fibreSubmonoid (D := D) Q) ≤
-      (D ⧸ P.val)⁰ := by
+  have hM : Algebra.algebraMapSubmonoid (D ⧸ P.1) (fibreSubmonoid (D := D) Q) ≤
+      (D ⧸ P.1)⁰ := by
     rintro _ ⟨_, ⟨o, ho, rfl⟩, rfl⟩
     refine mem_nonZeroDivisors_of_ne_zero fun h0 => ho ?_
     rw [← hP, SetLike.mem_coe, Ideal.mem_comap]
     exact Ideal.Quotient.eq_zero_iff_mem.mp h0
-  have hinj : Function.Injective (algebraMap (D ⧸ P.val) (T ⧸ P.val.map (algebraMap D T))) :=
-    IsLocalization.injective (M := Algebra.algebraMapSubmonoid (D ⧸ P.val)
+  have hinj : Function.Injective (algebraMap (D ⧸ P.1) (T ⧸ P.1.map (algebraMap D T))) :=
+    IsLocalization.injective (M := Algebra.algebraMapSubmonoid (D ⧸ P.1)
       (fibreSubmonoid (D := D) Q)) _ hM
-  have : FaithfulSMul (D ⧸ P.val) (T ⧸ P.val.map (algebraMap D T)) :=
+  have : FaithfulSMul (D ⧸ P.1) (T ⧸ P.1.map (algebraMap D T)) :=
     (faithfulSMul_iff_algebraMap_injective _ _).mpr hinj
-  refine IsFractionRing.of_field (D ⧸ P.val) _ fun z => ?_
-  obtain ⟨⟨x, s⟩, hx⟩ := IsLocalization.surj (Algebra.algebraMapSubmonoid (D ⧸ P.val)
+  refine IsFractionRing.of_field (D ⧸ P.1) _ fun z => ?_
+  obtain ⟨⟨x, s⟩, hx⟩ := IsLocalization.surj (Algebra.algebraMapSubmonoid (D ⧸ P.1)
     (fibreSubmonoid (D := D) Q)) z
-  have hs : algebraMap (D ⧸ P.val) (T ⧸ P.val.map (algebraMap D T)) (s : D ⧸ P.val) ≠ 0 := by
-    rw [Ne, ← map_zero (algebraMap (D ⧸ P.val) (T ⧸ P.val.map (algebraMap D T)))]
-    exact fun h => nonZeroDivisors.ne_zero (hM s.property) (hinj h)
+  have hs : algebraMap (D ⧸ P.1) (T ⧸ P.1.map (algebraMap D T)) (s : D ⧸ P.1) ≠ 0 := by
+    rw [Ne, ← map_zero (algebraMap (D ⧸ P.1) (T ⧸ P.1.map (algebraMap D T)))]
+    exact fun h => nonZeroDivisors.ne_zero (hM s.2) (hinj h)
   exact ⟨x, s, (eq_div_iff hs).2 hx⟩
 
 end Fibre
@@ -871,7 +874,7 @@ theorem finprod_subtype_eq_finprod_dite {α M : Type*} [CommMonoid M] (p : α �
     · rw [finprod_eq_dif, dite_eq_left ha, dite_eq_left ha]
     · rw [dite_eq_right ha, finprod_eq_dif, dite_eq_right ha]
   rw [finprod_congr h1, ← finprod_subtype_eq_finprod_cond p]
-  exact finprod_congr fun x => by rw [dite_eq_left x.property]
+  exact finprod_congr fun x => by rw [dite_eq_left x.2]
 
 section NormFibre
 
@@ -881,18 +884,18 @@ variable {O D : Type u} [CommRing O] [CommRing D] [Algebra O D] [Module.Finite O
 
 /-- The field `O_Q` at a minimal prime `Q` of `O`. -/
 abbrev fibreField (Q : minimalPrimes O) : Type u :=
-  haveI := Q.property.1.1
-  Localization.AtPrime Q.val
+  haveI := Q.2.1.1
+  Localization.AtPrime Q.1
 
 /-- The generic fibre `D_Q` of `D` over a minimal prime `Q` of `O`. -/
 abbrev fibreRing (Q : minimalPrimes O) : Type u := Localization (fibreSubmonoid (D := D) Q)
 
 /-- The map `Q(O) → O_Q`. -/
 def locFracO (Q : minimalPrimes O) : FractionRing O →+* fibreField Q :=
-  haveI := Q.property.1.1
+  haveI := Q.2.1.1
   IsLocalization.lift (M := O⁰) (g := algebraMap O (fibreField Q)) fun y =>
-    IsLocalization.map_units (M := Q.val.primeCompl) (fibreField Q)
-      ⟨(y : O), fun hy => notMem_nonZeroDivisors_of_mem_mem_minimalPrimes hy Q.property y.property⟩
+    IsLocalization.map_units (M := Q.1.primeCompl) (fibreField Q)
+      ⟨(y : O), fun hy => notMem_nonZeroDivisors_of_mem_mem_minimalPrimes hy Q.2 y.2⟩
 
 omit [IsReduced O] in
 /-- `locFracO` sends the image of `o ∈ O` to the image of `o` in `O_Q`. -/
@@ -909,7 +912,7 @@ theorem isUnit_algebraMap_fibreRing (Q : minimalPrimes O) (y : D⁰) :
   obtain ⟨m, hm, hym⟩ := exists_max_ideal_of_mem_nonunits (show
     algebraMap D (fibreRing (D := D) Q) y ∈ nonunits _ from hy)
   exact notMem_nonZeroDivisors_of_mem_mem_minimalPrimes (show (y : D) ∈ m.under D from hym)
-    (maximalSpectrumFibreEquiv Q htf ⟨m, hm⟩).val.property y.property
+    (maximalSpectrumFibreEquiv Q htf ⟨m, hm⟩).1.2 y.2
 
 /-- The map `Q(D) → D_Q`. -/
 def locFracD (Q : minimalPrimes O) : FractionRing D →+* fibreRing (D := D) Q :=
@@ -924,31 +927,31 @@ theorem locFracD_algebraMap (Q : minimalPrimes O) (d : D) :
 
 /-- The identification `Frac(O ⧸ Q) ≃ O_Q` at a minimal prime. -/
 def fracQuotEquivFibreField (Q : minimalPrimes O) :
-    haveI := Q.property.1.1
-    FractionRing (O ⧸ Q.val) ≃+* fibreField Q :=
-  haveI := Q.property.1.1
-  letI := (quotientToAtPrime Q.property).toAlgebra
-  letI := (isField_localizationAtPrime_of_minimal O Q.val Q.property).toField
-  haveI := isFractionRing_quotient_atPrime Q.property
-  (FractionRing.algEquiv (O ⧸ Q.val) (fibreField Q)).toRingEquiv
+    haveI := Q.2.1.1
+    FractionRing (O ⧸ Q.1) ≃+* fibreField Q :=
+  haveI := Q.2.1.1
+  letI := (quotientToAtPrime Q.2).toAlgebra
+  letI := (isField_localizationAtPrime_of_minimal O Q.1 Q.2).toField
+  haveI := isFractionRing_quotient_atPrime Q.2
+  (FractionRing.algEquiv (O ⧸ Q.1) (fibreField Q)).toRingEquiv
 
 /-- `fracQuotEquivFibreField` sends the class of `o ∈ O` to the image of `o` in `O_Q`. -/
 theorem fracQuotEquivFibreField_algebraMap (Q : minimalPrimes O) (o : O) :
-    haveI := Q.property.1.1
-    fracQuotEquivFibreField Q (algebraMap (O ⧸ Q.val) (FractionRing (O ⧸ Q.val))
-      (Ideal.Quotient.mk Q.val o)) = algebraMap O (fibreField Q) o := by
-  have := Q.property.1.1
-  let := (quotientToAtPrime Q.property).toAlgebra
-  let := (isField_localizationAtPrime_of_minimal O Q.val Q.property).toField
-  have := isFractionRing_quotient_atPrime Q.property
-  exact (FractionRing.algEquiv (O ⧸ Q.val) (fibreField Q)).commutes _
+    haveI := Q.2.1.1
+    fracQuotEquivFibreField Q (algebraMap (O ⧸ Q.1) (FractionRing (O ⧸ Q.1))
+      (Ideal.Quotient.mk Q.1 o)) = algebraMap O (fibreField Q) o := by
+  have := Q.2.1.1
+  let := (quotientToAtPrime Q.2).toAlgebra
+  let := (isField_localizationAtPrime_of_minimal O Q.1 Q.2).toField
+  have := isFractionRing_quotient_atPrime Q.2
+  exact (FractionRing.algEquiv (O ⧸ Q.1) (fibreField Q)).commutes _
 
 /-- The image of a fraction of `O` in `Frac(O ⧸ Q)` corresponds to its image in `O_Q`. -/
 theorem fracQuotEquivFibreField_minimalPrimeFractionMap (Q : minimalPrimes O)
     (σ : FractionRing O) :
     fracQuotEquivFibreField Q (Ring.minimalPrimeFractionMap Q σ) = locFracO Q σ := by
-  have := Q.property.1.1
-  have h : ((fracQuotEquivFibreField Q : FractionRing (O ⧸ Q.val) →+* fibreField Q).comp
+  have := Q.2.1.1
+  have h : ((fracQuotEquivFibreField Q : FractionRing (O ⧸ Q.1) →+* fibreField Q).comp
       (Ring.minimalPrimeFractionMap (K := FractionRing O) Q)) = locFracO Q := by
     refine IsLocalization.ringHom_ext O⁰ (RingHom.ext fun o => ?_)
     simp only [RingHom.comp_apply, RingHom.coe_coe]
@@ -959,42 +962,42 @@ theorem fracQuotEquivFibreField_minimalPrimeFractionMap (Q : minimalPrimes O)
 include htf in
 /-- The identification `Frac(D ⧸ P) ≃ D_Q ⧸ P D_Q` at a minimal prime `P` of `D` over `Q`. -/
 def fracQuotEquivFibreQuot (Q : minimalPrimes O) (P : minimalPrimes D)
-    (hP : P.val.comap (algebraMap O D) = Q.val) :
-    haveI := P.property.1.1
-    FractionRing (D ⧸ P.val) ≃+* fibreRing (D := D) Q ⧸
-      P.val.map (algebraMap D (fibreRing (D := D) Q)) :=
-  haveI := P.property.1.1
+    (hP : P.1.comap (algebraMap O D) = Q.1) :
+    haveI := P.2.1.1
+    FractionRing (D ⧸ P.1) ≃+* fibreRing (D := D) Q ⧸
+      P.1.map (algebraMap D (fibreRing (D := D) Q)) :=
+  haveI := P.2.1.1
   haveI := isMaximal_map_fibre Q htf P hP
-  letI := Ideal.Quotient.field (P.val.map (algebraMap D (fibreRing (D := D) Q)))
+  letI := Ideal.Quotient.field (P.1.map (algebraMap D (fibreRing (D := D) Q)))
   haveI := isFractionRing_quotient_fibre Q htf P hP
-  (FractionRing.algEquiv (D ⧸ P.val) _).toRingEquiv
+  (FractionRing.algEquiv (D ⧸ P.1) _).toRingEquiv
 
 omit [IsReduced O] [IsReduced D] [IsNoetherianRing D] [Ring.KrullDimLE 1 D] in
 /-- `fracQuotEquivFibreQuot` sends the class of `d ∈ D` to the class of the image of `d` in
 `D_Q ⧸ P D_Q`. -/
 theorem fracQuotEquivFibreQuot_algebraMap (Q : minimalPrimes O) (P : minimalPrimes D)
-    (hP : P.val.comap (algebraMap O D) = Q.val) (d : D) :
-    haveI := P.property.1.1
-    fracQuotEquivFibreQuot htf Q P hP (algebraMap (D ⧸ P.val) (FractionRing (D ⧸ P.val))
-      (Ideal.Quotient.mk P.val d)) =
+    (hP : P.1.comap (algebraMap O D) = Q.1) (d : D) :
+    haveI := P.2.1.1
+    fracQuotEquivFibreQuot htf Q P hP (algebraMap (D ⧸ P.1) (FractionRing (D ⧸ P.1))
+      (Ideal.Quotient.mk P.1 d)) =
         Ideal.Quotient.mk _ (algebraMap D (fibreRing (D := D) Q) d) := by
-  have := P.property.1.1
+  have := P.2.1.1
   have := isMaximal_map_fibre Q htf P hP
-  let := Ideal.Quotient.field (P.val.map (algebraMap D (fibreRing (D := D) Q)))
+  let := Ideal.Quotient.field (P.1.map (algebraMap D (fibreRing (D := D) Q)))
   have := isFractionRing_quotient_fibre Q htf P hP
-  exact (FractionRing.algEquiv (D ⧸ P.val) _).commutes _
+  exact (FractionRing.algEquiv (D ⧸ P.1) _).commutes _
 
 omit [IsReduced O] [IsReduced D] [IsNoetherianRing D] [Ring.KrullDimLE 1 D] in
 /-- The image of a fraction `τ` of `D` in `Frac(D ⧸ P)` corresponds to the class in
 `D_Q ⧸ P D_Q` of its image in `D_Q`. -/
 theorem fracQuotEquivFibreQuot_minimalPrimeFractionMap (Q : minimalPrimes O)
-    (P : minimalPrimes D) (hP : P.val.comap (algebraMap O D) = Q.val) (τ : FractionRing D) :
+    (P : minimalPrimes D) (hP : P.1.comap (algebraMap O D) = Q.1) (τ : FractionRing D) :
     fracQuotEquivFibreQuot htf Q P hP (Ring.minimalPrimeFractionMap P τ) =
       Ideal.Quotient.mk _ (locFracD htf Q τ) := by
-  have := P.property.1.1
+  have := P.2.1.1
   have h : ((fracQuotEquivFibreQuot htf Q P hP).toRingHom.comp
       (Ring.minimalPrimeFractionMap (K := FractionRing D) P)) =
-      (Ideal.Quotient.mk (P.val.map (algebraMap D (fibreRing (D := D) Q)))).comp
+      (Ideal.Quotient.mk (P.1.map (algebraMap D (fibreRing (D := D) Q)))).comp
         (locFracD htf Q) := by
     refine IsLocalization.ringHom_ext D⁰ (RingHom.ext fun d => ?_)
     simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingHom.coe_coe]
@@ -1005,27 +1008,27 @@ theorem fracQuotEquivFibreQuot_minimalPrimeFractionMap (Q : minimalPrimes O)
 omit [IsReduced D] [IsNoetherianRing D] [Ring.KrullDimLE 1 D] in
 /-- **The norm along a branch, read in the generic fibre.** -/
 theorem branchNorm_eq_fibre (Q : minimalPrimes O) (P : minimalPrimes D)
-    (hP : P.val.comap (algebraMap O D) = Q.val) (t : FractionRing (D ⧸ P.val)) :
-    haveI := Q.property.1.1
-    haveI := P.property.1.1
-    letI := (isField_localizationAtPrime_of_minimal O Q.val Q.property).toField
-    branchNorm Q.val P.val hP t = (fracQuotEquivFibreField Q).symm
+    (hP : P.1.comap (algebraMap O D) = Q.1) (t : FractionRing (D ⧸ P.1)) :
+    haveI := Q.2.1.1
+    haveI := P.2.1.1
+    letI := (isField_localizationAtPrime_of_minimal O Q.1 Q.2).toField
+    branchNorm Q.1 P.1 hP t = (fracQuotEquivFibreField Q).symm
       (Algebra.norm (fibreField Q) (fracQuotEquivFibreQuot htf Q P hP t)) := by
-  have := Q.property.1.1
-  have := P.property.1.1
-  let := (isField_localizationAtPrime_of_minimal O Q.val Q.property).toField
-  let := (branchFracMap Q.val P.val hP).toAlgebra
+  have := Q.2.1.1
+  have := P.2.1.1
+  let := (isField_localizationAtPrime_of_minimal O Q.1 Q.2).toField
+  let := (branchFracMap Q.1 P.1 hP).toAlgebra
   refine Algebra.norm_eq_of_equiv_equiv (fracQuotEquivFibreField Q)
     (fracQuotEquivFibreQuot htf Q P hP) ?_ t
-  refine IsLocalization.ringHom_ext (O ⧸ Q.val)⁰
+  refine IsLocalization.ringHom_ext (O ⧸ Q.1)⁰
     (Ideal.Quotient.ringHom_ext (RingHom.ext fun o => ?_))
   simp only [RingHom.comp_apply, RingHom.coe_coe]
   rw [fracQuotEquivFibreField_algebraMap]
-  change _ = fracQuotEquivFibreQuot htf Q P hP (branchFracMap Q.val P.val hP
-    (algebraMap (O ⧸ Q.val) (FractionRing (O ⧸ Q.val)) (Ideal.Quotient.mk Q.val o)))
+  show _ = fracQuotEquivFibreQuot htf Q P hP (branchFracMap Q.1 P.1 hP
+    (algebraMap (O ⧸ Q.1) (FractionRing (O ⧸ Q.1)) (Ideal.Quotient.mk Q.1 o)))
   rw [branchFracMap, IsFractionRing.map, IsLocalization.map_eq]
-  change _ = fracQuotEquivFibreQuot htf Q P hP (algebraMap (D ⧸ P.val) (FractionRing (D ⧸ P.val))
-    (Ideal.Quotient.mk P.val (algebraMap O D o)))
+  show _ = fracQuotEquivFibreQuot htf Q P hP (algebraMap (D ⧸ P.1) (FractionRing (D ⧸ P.1))
+    (Ideal.Quotient.mk P.1 (algebraMap O D o)))
   rw [fracQuotEquivFibreQuot_algebraMap, ← Ideal.Quotient.mk_algebraMap,
     ← IsScalarTower.algebraMap_apply O (fibreField Q) (fibreRing (D := D) Q),
     IsScalarTower.algebraMap_apply O D (fibreRing (D := D) Q)]
@@ -1046,8 +1049,8 @@ theorem minimalPrimeFractionMap_eq_finprod_branchNormOf (Q : minimalPrimes O) (K
     (hσt : locFracO Q σ = κ (Algebra.norm K t)) (hτt : locFracD htf Q τ = lam t) :
     Ring.minimalPrimeFractionMap Q σ = ∏ᶠ P : minimalPrimes D, branchNormOf Q P τ := by
   classical
-  have := Q.property.1.1
-  let : Field (fibreField Q) := (isField_localizationAtPrime_of_minimal O Q.val Q.property).toField
+  have := Q.2.1.1
+  let : Field (fibreField Q) := (isField_localizationAtPrime_of_minimal O Q.1 Q.2).toField
   let : Algebra K (fibreField Q) := κ.toAlgebra
   let : Algebra L (fibreRing (D := D) Q) := lam.toAlgebra
   let : Algebra K (fibreRing (D := D) Q) :=
@@ -1067,13 +1070,13 @@ theorem minimalPrimeFractionMap_eq_finprod_branchNormOf (Q : minimalPrimes O) (K
   have hcore := algebraMap_norm_eq_prod_norm_quotient K L (fibreField Q) (fibreRing (D := D) Q) t
   rw [← (fracQuotEquivFibreField Q).symm_apply_apply (Ring.minimalPrimeFractionMap Q σ),
     fracQuotEquivFibreField_minimalPrimeFractionMap, hσt]
-  change (fracQuotEquivFibreField Q).symm (algebraMap K (fibreField Q) (Algebra.norm K t)) = _
+  show (fracQuotEquivFibreField Q).symm (algebraMap K (fibreField Q) (Algebra.norm K t)) = _
   rw [hcore, map_prod, ← finprod_eq_prod_of_fintype,
     ← finprod_comp_equiv (maximalSpectrumFibreEquiv Q htf).symm, finprod_subtype_eq_finprod_dite]
   refine finprod_congr fun P => ?_
-  have := P.property.1.1
+  have := P.2.1.1
   unfold branchNormOf
-  by_cases hP : P.val.comap (algebraMap O D) = Q.val
+  by_cases hP : P.1.comap (algebraMap O D) = Q.1
   · rw [dite_eq_left hP, dite_eq_left hP, branchNorm_eq_fibre htf Q P hP,
       fracQuotEquivFibreQuot_minimalPrimeFractionMap, hτt]
     rfl
@@ -1114,7 +1117,7 @@ theorem ordTotalFracInt_eq_finsum_of_isPushout (hO : ringKrullDim O = 1)
     (hσt : ∀ Q : minimalPrimes O, locFracO Q σ = κ Q (Algebra.norm K t))
     (hτt : ∀ Q : minimalPrimes O, locFracD htf Q τ = lam Q t) :
     Ring.ordTotalFracInt O σ hσ =
-      ∑ᶠ m : MaximalSpectrum D, (m.asIdeal.inertiaDeg O : ℤ) *
+      ∑ᶠ m : MaximalSpectrum D, (quotientDegree (maximalIdeal O) m.asIdeal : ℤ) *
         (haveI := krullDimLE_localization_atPrime m.asIdeal
         Ring.ordTotalFracInt (Localization.AtPrime m.asIdeal) (localizedFraction m.asIdeal τ)
           (hτ.map _)) :=
@@ -1225,21 +1228,21 @@ local notation "Aₚ" => Localization.AtPrime 𝔭
 local notation "Cₚ" => Localization (Algebra.algebraMapSubmonoid C 𝔭.primeCompl)
 
 omit [IsNoetherianRing A] [IsNoetherianRing C] [IsReduced A] [IsReduced C] in
-/-- The inertia degree of a maximal ideal of `C_𝔭` over `A_𝔭` is the residue degree of its
+/-- The residue degree of a maximal ideal of `C_𝔭` over `A_𝔭` is the residue degree of its
 contraction to `C` over `𝔭`. -/
-theorem inertiaDeg_eq_primeResidueDegree (m : MaximalSpectrum Cₚ) :
-    m.asIdeal.inertiaDeg Aₚ =
+theorem quotientDegree_eq_primeResidueDegree (m : MaximalSpectrum Cₚ) :
+    quotientDegree (maximalIdeal Aₚ) m.asIdeal =
       Stacks.Length.primeResidueDegree (algebraMap A C) 𝔭
         (m.asIdeal.comap (algebraMap C Cₚ)) := by
   have := Stacks.Length.isLocalHom_algebraMap_localization (A := Aₚ) m
   rw [← Stacks.Length.finrank_residueField_eq_primeResidueDegree 𝔭 m.asIdeal
     (Stacks.Length.comap_comap_asIdeal_eq 𝔭 m).symm]
-  have : m.asIdeal.LiesOver (maximalIdeal Aₚ) :=
-    ⟨(Stacks.Length.comap_asIdeal_eq_maximalIdeal m).symm⟩
-  rw [Ideal.inertiaDeg_eq_of_isMaximal (maximalIdeal Aₚ) m.asIdeal]
+  have hc : m.asIdeal.comap (algebraMap Aₚ Cₚ) = maximalIdeal Aₚ :=
+    Stacks.Length.comap_asIdeal_eq_maximalIdeal m
+  rw [quotientDegree, dite_eq_left hc]
+  let := Ideal.Quotient.algebraQuotientOfLEComap hc.ge
   refine Algebra.finrank_eq_of_equiv_equiv (RingEquiv.refl _)
-    (IsLocalization.AtPrime.equivQuotMaximalIdeal m.asIdeal
-      (Localization.AtPrime m.asIdeal)).toRingEquiv ?_
+    (IsLocalization.AtPrime.equivQuotMaximalIdeal m.asIdeal (Localization.AtPrime m.asIdeal)) ?_
   refine RingHom.ext fun x => ?_
   obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective x
   rfl
@@ -1317,22 +1320,22 @@ theorem ordTotalFracInt_atPrime_eq_finsum (hdim : ringKrullDim Aₚ = 1)
     ← Stacks.Length.image_comap_maximalSpectrum 𝔭,
     finsum_mem_image (Stacks.Length.injOn_comap_maximalSpectrum 𝔭), finsum_mem_univ]
   refine finsum_congr fun m => ?_
-  rw [inertiaDeg_eq_primeResidueDegree 𝔭 m, ordTotalFracInt_localization_eq_ordAtPrime 𝔭 m τ hτ]
+  rw [quotientDegree_eq_primeResidueDegree 𝔭 m, ordTotalFracInt_localization_eq_ordAtPrime 𝔭 m τ hτ]
 
 omit [Module.Finite A C] [IsNoetherianRing A] [IsNoetherianRing C] [IsReduced A] [IsReduced C] in
 /-- **The generic fibre of `C_𝔭` over a minimal prime `Q` of `A_𝔭` is the localization of `C`
 at the complement of the contraction of `Q`.** -/
 theorem isLocalization_fibreRing (Q : minimalPrimes Aₚ) :
-    haveI := Q.property.1.1
-    IsLocalization (Algebra.algebraMapSubmonoid C (Q.val.comap (algebraMap A Aₚ)).primeCompl)
+    haveI := Q.2.1.1
+    IsLocalization (Algebra.algebraMapSubmonoid C (Q.1.comap (algebraMap A Aₚ)).primeCompl)
       (fibreRing (D := Cₚ) Q) := by
-  have := Q.property.1.1
-  set Q' : Ideal A := Q.val.comap (algebraMap A Aₚ) with hQ'
+  have := Q.2.1.1
+  set Q' : Ideal A := Q.1.comap (algebraMap A Aₚ) with hQ'
   have hQ'p : Q' ≤ 𝔭 := by
     intro a ha
     by_contra hap
     have hu : IsUnit (algebraMap A Aₚ a) := IsLocalization.map_units Aₚ (⟨a, hap⟩ : 𝔭.primeCompl)
-    exact Q.property.1.1.ne_top (Ideal.eq_top_of_isUnit_mem _ ha hu)
+    exact Q.2.1.1.ne_top (Ideal.eq_top_of_isUnit_mem _ ha hu)
   set M := Algebra.algebraMapSubmonoid C 𝔭.primeCompl
   set N := fibreSubmonoid (D := Cₚ) Q
   have := IsLocalization.localization_localization_isLocalization M N (fibreRing (D := Cₚ) Q)
@@ -1351,7 +1354,7 @@ theorem isLocalization_fibreRing (Q : minimalPrimes Aₚ) :
       intro haQ
       apply ho
       rw [IsLocalization.mk'_eq_mul_mk'_one]
-      exact Q.val.mul_mem_right _ haQ
+      exact Q.1.mul_mem_right _ haQ
     have e2 : algebraMap C Cₚ x = algebraMap Aₚ Cₚ (IsLocalization.mk' Aₚ a s') *
         algebraMap C Cₚ (algebraMap A C s) := e
     have hAC : ∀ b : A, algebraMap C Cₚ (algebraMap A C b) = algebraMap Aₚ Cₚ (algebraMap A Aₚ b) :=

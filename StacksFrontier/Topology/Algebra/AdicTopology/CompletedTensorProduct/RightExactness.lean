@@ -75,7 +75,7 @@ public theorem tensorProductSubmodule_map_lTensor (g : N →ₗ[R] N')
     (tensorProductSubmodule P Q).map (TensorProduct.map LinearMap.id g) =
       tensorProductSubmodule P (Q.map g) := by
   have hQ : Function.Surjective ((g ∘ₗ Q.subtype).codRestrict (Q.map g)
-      (fun x => Submodule.mem_map_of_mem x.property)) := by
+      (fun x => Submodule.mem_map_of_mem x.2)) := by
     rintro ⟨_, q, hq, rfl⟩
     exact ⟨⟨q, hq⟩, rfl⟩
   unfold tensorProductSubmodule
@@ -110,9 +110,9 @@ private theorem isOpen_map_of_isOpen_submodule (g : N →ₗ[R] N')
   obtain ⟨i, -, hi⟩ := (hasBasis_tensorProductTopology (R := R) (M := M) (N := N)).mem_iff.mp
     (hL.mem_nhds L.zero_mem)
   let j : TensorProductSubmoduleIndex (R := R) (M := M) (N := N') :=
-    (i.1, ⟨i.2.val.map g, by simpa [Submodule.map_coe] using hgopen _ i.2.property⟩)
+    (i.1, ⟨i.2.1.map g, by simpa [Submodule.map_coe] using hgopen _ i.2.2⟩)
   have hle : tensorProductSubmoduleBasis j ≤ L.map (TensorProduct.map LinearMap.id g) := by
-    change tensorProductSubmodule i.1.val (i.2.val.map g) ≤ _
+    show tensorProductSubmodule i.1.1 (i.2.1.map g) ≤ _
     rw [← tensorProductSubmodule_map_lTensor g hg]
     exact Submodule.map_mono (show tensorProductSubmoduleBasis i ≤ L from fun y hy => hi hy)
   exact AddSubgroup.isOpen_mono

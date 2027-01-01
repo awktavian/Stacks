@@ -164,10 +164,10 @@ noncomputable def doubledPointProjection :
 theorem doubledPointChart_comp_projection (i : Fin 2) :
     doubledPointChart p i ≫ doubledPointProjection p = 𝟙 (space (ZMod 2)) := by
   have hJ : Fintype (doubledPointGlueData p).toGlueData.J := by
-    change Fintype (Fin 2); infer_instance
+    show Fintype (Fin 2); infer_instance
   have hJd : DecidableEq (doubledPointGlueData p).toGlueData.J := by
-    change DecidableEq (Fin 2); infer_instance
-  change CategoryTheory.Limits.Multicoequalizer.π
+    show DecidableEq (Fin 2); infer_instance
+  show CategoryTheory.Limits.Multicoequalizer.π
       (doubledPointGlueData p).toGlueData.diagram i ≫
     CategoryTheory.Limits.Multicoequalizer.desc (doubledPointGlueData p).toGlueData.diagram
       (space (ZMod 2)) (fun _ ↦ 𝟙 (space (ZMod 2))) _ = 𝟙 (space (ZMod 2))
@@ -290,7 +290,7 @@ private theorem doubledPoint_mem_chart_range_union (x : doubledPoint.source) :
 @[stacks 03HY "generic point of an irreducible component"]
 theorem doubledPoint_genericPoint :
     doubledPoint.point ∈ genericPoints (space (ZMod 2)) := by
-  change closure {doubledPoint.point} ∈ irreducibleComponents (space (ZMod 2))
+  show closure {doubledPoint.point} ∈ irreducibleComponents (space (ZMod 2))
   rw [doubledPoint.closed_point.closure_eq]
   refine ⟨isIrreducible_singleton, fun t ht hst y hy ↦ ?_⟩
   have hpt : doubledPoint.point ∈ t := hst (Set.mem_singleton _)
@@ -320,7 +320,7 @@ theorem doubledPoint_locallyOfFiniteType : LocallyOfFiniteType doubledPoint.proj
     HasRingHomProperty.instIsZariskiLocalAtSource (P := @LocallyOfFiniteType)
   rw [IsZariskiLocalAtSource.iff_of_openCover (P := @LocallyOfFiniteType) C]
   intro i
-  change LocallyOfFiniteType (doubledPoint.chart i ≫ doubledPoint.projection)
+  show LocallyOfFiniteType (doubledPoint.chart i ≫ doubledPoint.projection)
   rw [doubledPoint.chart_projection i]
   infer_instance
 
@@ -349,15 +349,15 @@ private theorem doubledPoint_puncture_not_isCompact (p : space (ZMod 2))
     obtain ⟨s, hs, hqs, hsp⟩ :=
       (isTopologicalBasis_isClopen (ZMod 2)).exists_subset_of_mem_open hq hclosed.isOpen_compl
     exact Set.mem_iUnion.mpr ⟨⟨s, hs, hsp⟩, hqs⟩
-  obtain ⟨t, ht⟩ := hcompact.elim_finite_subcover (fun s : C ↦ s.val)
-    (fun s ↦ s.property.1.isOpen) hcover
-  have hFclosed : IsClosed (⋃ s ∈ t, (s.val : Set (space (ZMod 2)))) :=
-    isClosed_biUnion_finset fun s _ ↦ s.property.1.isClosed
-  have hFsub : (⋃ s ∈ t, (s.val : Set (space (ZMod 2)))) ⊆ ({p}ᶜ : Set (space (ZMod 2))) := by
+  obtain ⟨t, ht⟩ := hcompact.elim_finite_subcover (fun s : C ↦ s.1)
+    (fun s ↦ s.2.1.isOpen) hcover
+  have hFclosed : IsClosed (⋃ s ∈ t, (s.1 : Set (space (ZMod 2)))) :=
+    isClosed_biUnion_finset fun s _ ↦ s.2.1.isClosed
+  have hFsub : (⋃ s ∈ t, (s.1 : Set (space (ZMod 2)))) ⊆ ({p}ᶜ : Set (space (ZMod 2))) := by
     intro q hq
     obtain ⟨s, -, hqs⟩ := Set.mem_iUnion₂.mp hq
-    exact s.property.2 hqs
-  have hcompl : (⋃ s ∈ t, (s.val : Set (space (ZMod 2))))ᶜ = ({p} : Set (space (ZMod 2))) := by
+    exact s.2.2 hqs
+  have hcompl : (⋃ s ∈ t, (s.1 : Set (space (ZMod 2))))ᶜ = ({p} : Set (space (ZMod 2))) := by
     ext q
     constructor
     · intro hq
@@ -389,13 +389,13 @@ theorem doubledPoint_noAffinePreimage (U : (space (ZMod 2)).Opens)
   intro hAffine
   classical
   obtain ⟨Vset, hVclopen, hpV, hVU⟩ :=
-    (isTopologicalBasis_isClopen (ZMod 2)).exists_subset_of_mem_open hU U.is_open'
+    (isTopologicalBasis_isClopen (ZMod 2)).exists_subset_of_mem_open hU U.2
   have hWaff : IsAffineOpen (doubledPoint.projection ⁻¹ᵁ U) := hAffine
   have hsub (i : Fin 2) : (doubledPoint.chart i).base '' Vset ⊆
       ((doubledPoint.projection ⁻¹ᵁ U : doubledPoint.source.Opens) :
         Set doubledPoint.source) := by
     rintro _ ⟨z, hz, rfl⟩
-    change doubledPoint.projection.base ((doubledPoint.chart i).base z) ∈ U
+    show doubledPoint.projection.base ((doubledPoint.chart i).base z) ∈ U
     rw [doubledPoint_projection_chart]
     exact hVU hz
   have hopen (i : Fin 2) : IsOpen ((doubledPoint.chart i).base '' Vset) := by
@@ -447,65 +447,65 @@ theorem doubledPoint_notQuasiSeparated : ¬ QuasiSeparated doubledPoint.projecti
 @[stacks 03HY "failure of condition (3) of Tag 02NW"]
 theorem doubledPoint_noAffineOpenContainingFibre :
     ¬ ∃ (V : (space (ZMod 2)).affineOpens) (U : doubledPoint.source.affineOpens)
-      (hUV : U.val ≤ doubledPoint.projection ⁻¹ᵁ V.val),
-        doubledPoint.point ∈ V.val ∧
-        doubledPoint.projection ⁻¹' {doubledPoint.point} ⊆ U.val ∧
-        IsFinite (doubledPoint.projection.resLE V.val U.val hUV) := by
+      (hUV : U.1 ≤ doubledPoint.projection ⁻¹ᵁ V.1),
+        doubledPoint.point ∈ V.1 ∧
+        doubledPoint.projection ⁻¹' {doubledPoint.point} ⊆ U.1 ∧
+        IsFinite (doubledPoint.projection.resLE V.1 U.1 hUV) := by
   rintro ⟨V, U, hUV, hpV, hfibre, hfinite⟩
   classical
   let N : (space (ZMod 2)).Opens :=
-    ((doubledPoint.chart 0 ⁻¹ᵁ U.val) ⊓ (doubledPoint.chart 1 ⁻¹ᵁ U.val)) ⊓ V.val
+    ((doubledPoint.chart 0 ⁻¹ᵁ U.1) ⊓ (doubledPoint.chart 1 ⁻¹ᵁ U.1)) ⊓ V.1
   have hmemFibre (i : Fin 2) :
-      (doubledPoint.chart i).base doubledPoint.point ∈ U.val := by
+      (doubledPoint.chart i).base doubledPoint.point ∈ U.1 := by
     refine hfibre ?_
     rw [Set.mem_preimage, Set.mem_singleton_iff]
     exact doubledPoint_projection_chart i doubledPoint.point
   have hNp : doubledPoint.point ∈ N := ⟨⟨hmemFibre 0, hmemFibre 1⟩, hpV⟩
   obtain ⟨-, ⟨W, hWaff, rfl⟩, hpW, hWN⟩ :=
-    (space (ZMod 2)).isBasis_affineOpens.exists_subset_of_mem_open hNp N.is_open'
-  have hWV : W ≤ V.val := hWN.trans inf_le_right
-  have hWchart (i : Fin 2) : W ≤ doubledPoint.chart i ⁻¹ᵁ U.val := by
+    (space (ZMod 2)).isBasis_affineOpens.exists_subset_of_mem_open hNp N.2
+  have hWV : W ≤ V.1 := hWN.trans inf_le_right
+  have hWchart (i : Fin 2) : W ≤ doubledPoint.chart i ⁻¹ᵁ U.1 := by
     intro z hz
     have hzN := hWN hz
     fin_cases i
     · exact hzN.1.1
     · exact hzN.1.2
-  have hpreimage_le : doubledPoint.projection ⁻¹ᵁ W ≤ U.val := by
+  have hpreimage_le : doubledPoint.projection ⁻¹ᵁ W ≤ U.1 := by
     intro y hy
     rcases doubledPoint_mem_chart_range_union y with ⟨z, rfl⟩ | ⟨z, rfl⟩ <;>
       exact hWchart _ (by simpa [Set.mem_preimage, doubledPoint_projection_chart] using hy)
-  let Wv : V.val.toScheme.Opens := V.val.ι ⁻¹ᵁ W
-  have hWimage : V.val.ι ''ᵁ Wv = W := by
+  let Wv : V.1.toScheme.Opens := V.1.ι ⁻¹ᵁ W
+  have hWimage : V.1.ι ''ᵁ Wv = W := by
     dsimp only [Wv]
     rw [Scheme.Hom.image_preimage_eq_opensRange_inf]
     simp [hWV]
   have hWvAffine : IsAffineOpen Wv := by
-    refine V.val.ι.isAffineOpen_iff_of_isOpenImmersion.mp ?_
+    refine V.1.ι.isAffineOpen_iff_of_isOpenImmersion.mp ?_
     rwa [hWimage]
-  have hQaff : IsAffineOpen (doubledPoint.projection.resLE V.val U.val hUV ⁻¹ᵁ Wv) :=
+  have hQaff : IsAffineOpen (doubledPoint.projection.resLE V.1 U.1 hUV ⁻¹ᵁ Wv) :=
     hWvAffine.preimage _
-  have hQimage : U.val.ι ''ᵁ (doubledPoint.projection.resLE V.val U.val hUV ⁻¹ᵁ Wv) =
+  have hQimage : U.1.ι ''ᵁ (doubledPoint.projection.resLE V.1 U.1 hUV ⁻¹ᵁ Wv) =
       doubledPoint.projection ⁻¹ᵁ W := by
     rw [Scheme.Hom.resLE_preimage, hWimage, Scheme.Hom.image_preimage_eq_opensRange_inf,
       Scheme.Opens.opensRange_ι]
     exact inf_eq_right.mpr hpreimage_le
   have hWpreAffine : IsAffineOpen (doubledPoint.projection ⁻¹ᵁ W) := by
     rw [← hQimage]
-    exact U.val.ι.isAffineOpen_iff_of_isOpenImmersion.mpr hQaff
+    exact U.1.ι.isAffineOpen_iff_of_isOpenImmersion.mpr hQaff
   exact doubledPoint_noAffinePreimage W hpW hWpreAffine
 
 /-- There is no affine open neighbourhood of the doubled point above which the canonical
 projection is finite. -/
 @[stacks 03HY "failure of condition (4) of Tag 02NW"]
 theorem doubledPoint_noFiniteRestriction :
-    ¬ ∃ V : (space (ZMod 2)).affineOpens, doubledPoint.point ∈ V.val ∧
-      IsFinite (doubledPoint.projection ∣_ V.val) := by
+    ¬ ∃ V : (space (ZMod 2)).affineOpens, doubledPoint.point ∈ V.1 ∧
+      IsFinite (doubledPoint.projection ∣_ V.1) := by
   rintro ⟨V, hp, hfinite⟩
-  have hpre : IsAffineOpen ((doubledPoint.projection ∣_ V.val) ⁻¹ᵁ
-      (⊤ : V.val.toScheme.Opens)) :=
-    (isAffineOpen_top V.val.toScheme).preimage (doubledPoint.projection ∣_ V.val)
-  have : IsAffine (⊤ : ((doubledPoint.projection ⁻¹ᵁ V.val).toScheme).Opens) := hpre
-  exact doubledPoint_noAffinePreimage V.val hp (IsAffine.of_isIso (Scheme.topIso _).inv)
+  have hpre : IsAffineOpen ((doubledPoint.projection ∣_ V.1) ⁻¹ᵁ
+      (⊤ : V.1.toScheme.Opens)) :=
+    (isAffineOpen_top V.1.toScheme).preimage (doubledPoint.projection ∣_ V.1)
+  have : IsAffine (⊤ : ((doubledPoint.projection ⁻¹ᵁ V.1).toScheme).Opens) := hpre
+  exact doubledPoint_noAffinePreimage V.1 hp (IsAffine.of_isIso (Scheme.topIso _).inv)
 
 end AlgebraicGeometry
 

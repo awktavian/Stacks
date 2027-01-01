@@ -39,9 +39,10 @@ of the full subcategory of the derived category cut out by a property of all coh
 Direct sums are represented by categorical coproducts.
 
 That the degree-`n` cohomology functor preserves coproducts is assembled from two facts: the
-localization functor `Q` preserves them (Stacks 07D9), and cohomology of a cochain complex
-commutes with colimits of any shape whose colimits are exact
-(`Stacks.HomologyColimit.preservesColimitsOfShape_homologyFunctor`).
+localization functor `Q` preserves them (Stacks 07D9), and cohomology of a cochain complex is
+computed by a colimit-preserving functor in any abelian category with exact colimits of that
+shape. The latter is proved here degreewise, through the short complex around a degree and the
+homology of short complexes.
 
 ## References
 
@@ -57,6 +58,56 @@ attribute [local instance] HasDerivedCategory.standard
 universe u
 
 namespace AlgebraicGeometry
+
+/-- Homology of short complexes commutes with colimits of a shape for which colimits are
+exact. -/
+private lemma shortComplexHomology_preservesColimitsOfShape
+    {A : Type*} [Category A] [Abelian A] {J : Type*} [Category J]
+    [HasColimitsOfShape J A] [HasExactColimitsOfShape J A] :
+    PreservesColimitsOfShape J (ShortComplex.homologyFunctor A) := by
+  refine ⟨fun {E} => preservesColimit_of_preserves_colimit_cocone
+    (ShortComplex.isColimitColimitCocone E) ?_⟩
+  refine IsColimit.ofIsoColimit
+    ((IsColimit.precomposeHomEquiv (Stacks.HomologyColimit.compHomologyFunctorIso E)
+      (colimit.cocone ((ShortComplex.FunctorEquivalence.inverse J A).obj E).homology)).symm
+      (colimit.isColimit _))
+    (Cocone.ext (((ShortComplex.FunctorEquivalence.inverse J A).obj E).mapHomologyIso
+      (colim : (J ⥤ A) ⥤ A)).symm (fun j => ?_))
+  set T := (ShortComplex.FunctorEquivalence.inverse J A).obj E
+  let ι : (evaluation J A).obj j ⟶ (colim : (J ⥤ A) ⥤ A) :=
+    { app := fun X => colimit.ι X j
+      naturality := fun X Y f => by simp }
+  have key : ι.app T.homology = (T.mapHomologyIso ((evaluation J A).obj j)).inv ≫
+      ShortComplex.homologyMap (T.mapNatTrans ι) ≫ (T.mapHomologyIso colim).hom :=
+    NatTrans.app_homology ι T
+  show ((T.mapHomologyIso ((evaluation J A).obj j)).hom ≫ ι.app T.homology) ≫
+      (T.mapHomologyIso (colim : (J ⥤ A) ⥤ A)).inv =
+    ShortComplex.homologyMap (T.mapNatTrans ι)
+  rw [key]
+  simp
+
+/-- The short complex around a degree of a cochain complex preserves colimits, because it is
+computed from three evaluations. -/
+private lemma complexShortComplex_preservesColimitsOfShape
+    {A : Type*} [Category A] [Abelian A] {J : Type*} [Category J]
+    [HasColimitsOfShape J A] (i : ℤ) :
+    PreservesColimitsOfShape J
+      (HomologicalComplex.shortComplexFunctor A (ComplexShape.up ℤ) i) :=
+  ⟨fun {_} => ⟨fun hs =>
+    have h := fun k => isColimitOfPreserves (HomologicalComplex.eval A (ComplexShape.up ℤ) k) hs
+    ⟨ShortComplex.isColimitOfIsColimitπ _ (h _) (h _) (h _)⟩⟩⟩
+
+/-- Cohomology of cochain complexes in a degree commutes with colimits of a shape for which
+colimits are exact. -/
+private lemma complexHomology_preservesColimitsOfShape
+    {A : Type*} [Category A] [Abelian A] {J : Type*} [Category J]
+    [HasColimitsOfShape J A] [HasExactColimitsOfShape J A] (i : ℤ) :
+    PreservesColimitsOfShape J
+      (HomologicalComplex.homologyFunctor A (ComplexShape.up ℤ) i) :=
+  have := complexShortComplex_preservesColimitsOfShape (A := A) (J := J) i
+  have := shortComplexHomology_preservesColimitsOfShape (A := A) (J := J)
+  preservesColimitsOfShape_of_natIso
+    (HomologicalComplex.homologyFunctorIso A (ComplexShape.up ℤ) i).symm
 
 /-- The full subcategory of the derived category of `𝒪_X`-modules consisting of objects whose
 cohomology sheaves are quasi-coherent in every degree. -/
@@ -77,8 +128,8 @@ instance hasCoproducts_quasicoherentDerivedCategory (X : Scheme.{u}) :
       PreservesColimitsOfShape (Discrete I) (DerivedCategory.homologyFunctor A n) := by
     let : PreservesColimitsOfShape (Discrete I) (DerivedCategory.Q (C := A)) :=
       Stacks.Injectives.derivedCategoryQ_preservesCoproducts A I
-    let := Stacks.HomologyColimit.preservesColimitsOfShape_homologyFunctor
-      (A := A) (J := Discrete I) (ComplexShape.up ℤ) n
+    let := complexHomology_preservesColimitsOfShape
+      (A := A) (J := Discrete I) n
     have : PreservesColimitsOfShape (Discrete I)
         (DerivedCategory.Q (C := A) ⋙ DerivedCategory.homologyFunctor A n) :=
       preservesColimitsOfShape_of_natIso (DerivedCategory.homologyFunctorFactors A n).symm
@@ -92,10 +143,7 @@ instance hasCoproducts_quasicoherentDerivedCategory (X : Scheme.{u}) :
         (isColimitOfPreserves (DerivedCategory.homologyFunctor A n) c.isColimit)
         (fun j ↦ c.prop_diag_obj j n)⟩
   change HasCoproducts.{u} Q.FullSubcategory
-  refine ⟨fun I ↦ ?_⟩
-  have : HasColimitsOfShape (Discrete I) (DerivedCategory A) :=
-    (Stacks.Injectives.hasCoproducts_derivedCategory A).hasColimitsOfShape_discrete I
-  exact hasColimitsOfShape_of_closedUnderColimits (Discrete I) Q
+  infer_instance
 
 end AlgebraicGeometry
 

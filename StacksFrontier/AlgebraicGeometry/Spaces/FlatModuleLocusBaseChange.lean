@@ -131,13 +131,13 @@ docstring, and for the other places in the tree that carry the same assertion. -
 def IsFlatAtPointStableUnderBaseChange : Prop :=
   ∀ {X Y X' Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'} {g' : X' ⟶ X},
     IsPullback g'.hom f'.hom f.hom g.hom →
-      ∀ F : Modules.{u, u} B S hS X.obj X.property, IsQuasicoherentOnCharts B S hS X.property F →
-        ∀ x' : points B S hS X'.obj,
-          (pointsMap B S hS X'.obj g'.hom x' ∈ flatLocus B S hS X.property f.hom F →
-              x' ∈ flatLocus B S hS X'.property f'.hom ((modulePullback B S hS g').obj F)) ∧
-            (IsFlatAt B S hS g.hom (pointsMap B S hS X'.obj f'.hom x') →
-              x' ∈ flatLocus B S hS X'.property f'.hom ((modulePullback B S hS g').obj F) →
-                pointsMap B S hS X'.obj g'.hom x' ∈ flatLocus B S hS X.property f.hom F)
+      ∀ F : Modules.{u, u} B S hS X.1 X.2, IsQuasicoherentOnCharts B S hS X.2 F →
+        ∀ x' : points B S hS X'.1,
+          (pointsMap B S hS X'.1 g'.hom x' ∈ flatLocus B S hS X.2 f.hom F →
+              x' ∈ flatLocus B S hS X'.2 f'.hom ((modulePullback B S hS g').obj F)) ∧
+            (IsFlatAt B S hS g.hom (pointsMap B S hS X'.1 f'.hom x') →
+              x' ∈ flatLocus B S hS X'.2 f'.hom ((modulePullback B S hS g').obj F) →
+                pointsMap B S hS X'.1 g'.hom x' ∈ flatLocus B S hS X.2 f.hom F)
 
 /-! ### The flat locus of the base change -/
 
@@ -161,10 +161,10 @@ through Stacks 05WV in flatLocus_modulePullback_eq_preimage_and_isOpen"]
 theorem flatLocus_modulePullback_eq_preimage
     (h05VW : IsFlatAtPointStableUnderBaseChange B S hS) {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'}
     {g' : X' ⟶ X} (sq : IsPullback g'.hom f'.hom f.hom g.hom)
-    (F : Modules.{u, u} B S hS X.obj X.property) (hqc : IsQuasicoherentOnCharts B S hS X.property F)
+    (F : Modules.{u, u} B S hS X.1 X.2) (hqc : IsQuasicoherentOnCharts B S hS X.2 F)
     (hg : IsFlat B S hS g.hom) :
-    flatLocus B S hS X'.property f'.hom ((modulePullback B S hS g').obj F) =
-      pointsMap B S hS X'.obj g'.hom ⁻¹' flatLocus B S hS X.property f.hom F :=
+    flatLocus B S hS X'.2 f'.hom ((modulePullback B S hS g').obj F) =
+      pointsMap B S hS X'.1 g'.hom ⁻¹' flatLocus B S hS X.2 f.hom F :=
   Set.ext fun x' =>
     ⟨fun hx' => (h05VW sq F hqc x').2
       ((isFlat_iff_forall_isFlatAt B S hS g.hom).1 hg _) hx',
@@ -187,18 +187,17 @@ Stacks 05WV, hence open; Stacks 05VW at a point is carried as the hypothesis `h0
 theorem flatLocus_modulePullback_eq_preimage_and_isOpen
     (h05VW : IsFlatAtPointStableUnderBaseChange B S hS) {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'}
     {g' : X' ⟶ X} (sq : IsPullback g'.hom f'.hom f.hom g.hom)
-    (F : Modules.{u, u} B S hS X.obj X.property) (hg : IsFlat B S hS g.hom)
+    (F : Modules.{u, u} B S hS X.1 X.2) (hg : IsFlat B S hS g.hom)
     (hf : IsLocallyOfFinitePresentation B S hS f.hom)
-    (hqc : IsQuasicoherentOnCharts B S hS X.property F)
-    (hfp : IsFinitePresentationOnCharts B S hS X.property F) :
-    flatLocus B S hS X'.property f'.hom ((modulePullback B S hS g').obj F) =
-        pointsMap B S hS X'.obj g'.hom ⁻¹' flatLocus B S hS X.property f.hom F ∧
-      IsOpen (flatLocus B S hS X'.property f'.hom ((modulePullback B S hS g').obj F)) := by
+    (hqc : IsQuasicoherentOnCharts B S hS X.2 F)
+    (hfp : IsFinitePresentationOnCharts B S hS X.2 F) :
+    flatLocus B S hS X'.2 f'.hom ((modulePullback B S hS g').obj F) =
+        pointsMap B S hS X'.1 g'.hom ⁻¹' flatLocus B S hS X.2 f.hom F ∧
+      IsOpen (flatLocus B S hS X'.2 f'.hom ((modulePullback B S hS g').obj F)) := by
   have heq := flatLocus_modulePullback_eq_preimage B S hS h05VW sq F hqc hg
   refine ⟨heq, ?_⟩
   rw [heq]
-  exact (isOpen_flatLocus_of_isFinitePresentationOnCharts B S hS X.property f.hom F hf hqc
-      hfp).preimage
+  exact (isOpen_flatLocus_of_isFinitePresentationOnCharts B S hS X.2 f.hom F hf hqc hfp).preimage
     (continuous_pointsMap B S hS g'.hom)
 
 end AlgebraicGeometry.Space

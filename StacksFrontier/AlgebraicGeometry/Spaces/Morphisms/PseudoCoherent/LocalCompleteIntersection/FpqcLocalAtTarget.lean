@@ -70,16 +70,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance hasPullbacks_presheaf_lciFpqcLocalAtTarget :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_lciFpqcLocalAtTarget
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- The base change along `w` of the scheme morphism `h` of a commuting square of étale charts
 `a`, `b` of `f : X ⟶ Y` is Koszul, when `w` is the first projection of a square identifying it
 with a morphism `yoneda.obj T ⟶ Y'.obj ⟶ Y.obj` through a relatively étale `ei` and the base

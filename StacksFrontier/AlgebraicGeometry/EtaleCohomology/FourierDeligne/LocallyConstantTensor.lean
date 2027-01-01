@@ -83,7 +83,7 @@ theorem isLocallyConstantWith_inverseImage (Q : ModuleCat.{u + 1} Λ → Prop) {
   · obtain ⟨E, hE, ⟨e⟩⟩ := htriv i
     refine ⟨E, hE, ⟨overPullbackIsoConstantOfEtaleModuleInverseImage Λ (W i) _ E ?_⟩⟩
     have hsq : (W i).hom ≫ a = pullback.snd (V.hom ≫ a) (Vs i).hom ≫ (Vs i).hom := by
-      change (pullback.fst (V.hom ≫ a) (Vs i).hom ≫ V.hom) ≫ a = _
+      show (pullback.fst (V.hom ≫ a) (Vs i).hom ≫ V.hom) ≫ a = _
       rw [Category.assoc]
       exact pullback.condition
     exact (etaleModuleInverseImageCompIso.{u, 0} Λ (W i).hom a).symm.app N ≪≫
@@ -109,7 +109,7 @@ theorem isLocallyConstantWith_tensor (Q₁ Q₂ : ModuleCat.{u + 1} Λ → Prop)
     rw [Scheme.ofArrows_mem_smallEtaleTopology_iff] at hi
     obtain ⟨j, w, hw⟩ := Set.mem_iUnion.1 (hi ▸ Set.mem_univ v)
     refine Set.mem_iUnion.2 ⟨⟨i, j⟩, w, ?_⟩
-    change ((g i j).left ≫ (f i).left) w = x
+    show ((g i j).left ≫ (f i).left) w = x
     rw [Scheme.Hom.comp_apply, hw, hv]
   · obtain ⟨i, j⟩ := p
     obtain ⟨E, hE, ⟨eA⟩⟩ := htriv i

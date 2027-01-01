@@ -53,6 +53,7 @@ open AlgebraicGeometry.ProjectiveSpectrum.Proj
 
 universe u
 
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 namespace Stacks.ProjTwistComparison
 
@@ -75,8 +76,8 @@ variable {R : Type u} {ν : Type u} [CommRing R] [SetLike ν R] [AddSubgroupClas
 def restrictTwistSections {U V : Opens (ProjectiveSpectrum.top ℛ)} (hVU : V ≤ U)
     (a : moduleSections ℛ (twistGrading (S := R) ℛ n) U) :
     moduleSections ℛ (twistGrading (S := R) ℛ n) V :=
-  ⟨fun x => a.val ⟨x.val, hVU x.property⟩,
-    (locallyModuleFraction ℛ (twistGrading (S := R) ℛ n)).res (homOfLE hVU) a.val a.property⟩
+  ⟨fun x => a.1 ⟨x.1, hVU x.2⟩,
+    (locallyModuleFraction ℛ (twistGrading (S := R) ℛ n)).res (homOfLE hVU) a.1 a.2⟩
 
 end Restrict
 
@@ -89,16 +90,16 @@ a dependent function into the module fibres, and the comparison applies the fibr
 each point; so if every point of the open is the image of a point of `Proj ℬ` and the fibre
 comparison is injective there, two sections with the same image agree pointwise. -/
 theorem injective_sectionsMap_of_pointwise (U : Opens (ProjectiveSpectrum.top 𝒜))
-    (hpt : ∀ x : U, ∃ y : ProjectiveSpectrum ℬ, ProjectiveSpectrum.comapFun φ hφ y = x.val)
+    (hpt : ∀ x : U, ∃ y : ProjectiveSpectrum ℬ, ProjectiveSpectrum.comapFun φ hφ y = x.1)
     (hfib : ∀ y : ProjectiveSpectrum ℬ, Function.Injective (fibreMap φ hφ y)) :
     Function.Injective (sectionsMap φ hφ n U) := by
   intro a a' hyp
   refine Subtype.ext (funext fun x => ?_)
   obtain ⟨y, hy⟩ := hpt x
   have hyU : y ∈ U.comap (ProjectiveSpectrum.comap φ hφ) := by
-    change ProjectiveSpectrum.comapFun φ hφ y ∈ U
+    show ProjectiveSpectrum.comapFun φ hφ y ∈ U
     rw [hy]
-    exact x.property
+    exact x.2
   have hval := congrFun (congrArg Subtype.val hyp) ⟨y, hyU⟩
   rw [sectionsMap_apply, sectionsMap_apply] at hval
   have hx : (⟨ProjectiveSpectrum.comapFun φ hφ y, hyU⟩ : U) = x := Subtype.ext hy
@@ -119,8 +120,8 @@ is by definition checked in a neighbourhood of each point, and near each point t
 agrees with one of the preimages. -/
 theorem bijective_sectionsMap_of_cover (U : Opens (ProjectiveSpectrum.top 𝒜))
     {ι : Type*} (V : ι → Opens (ProjectiveSpectrum.top 𝒜))
-    (hVU : ∀ i, V i ≤ U) (hcov : ∀ x : U, ∃ i, x.val ∈ V i)
-    (hpt : ∀ x : U, ∃ y : ProjectiveSpectrum ℬ, ProjectiveSpectrum.comapFun φ hφ y = x.val)
+    (hVU : ∀ i, V i ≤ U) (hcov : ∀ x : U, ∃ i, x.1 ∈ V i)
+    (hpt : ∀ x : U, ∃ y : ProjectiveSpectrum ℬ, ProjectiveSpectrum.comapFun φ hφ y = x.1)
     (hfib : ∀ y : ProjectiveSpectrum ℬ, Function.Injective (fibreMap φ hφ y))
     (hsurj : ∀ i, Function.Surjective (sectionsMap φ hφ n (V i))) :
     Function.Bijective (sectionsMap φ hφ n U) := by
@@ -132,31 +133,31 @@ theorem bijective_sectionsMap_of_cover (U : Opens (ProjectiveSpectrum.top 𝒜))
   have key : ∀ (i : ι) (y : ProjectiveSpectrum ℬ)
       (hyi : ProjectiveSpectrum.comapFun φ hφ y ∈ V i)
       (hyU : ProjectiveSpectrum.comapFun φ hφ y ∈ U),
-      fibreMap φ hφ y ((a i).val ⟨ProjectiveSpectrum.comapFun φ hφ y, hyi⟩) = b.val ⟨y, hyU⟩ :=
+      fibreMap φ hφ y ((a i).1 ⟨ProjectiveSpectrum.comapFun φ hφ y, hyi⟩) = b.1 ⟨y, hyU⟩ :=
     fun i y hyi _ => congrFun (congrArg Subtype.val (ha i)) ⟨y, hyi⟩
   -- the local preimages agree wherever two members of the covering meet
   have hagree : ∀ (i j : ι) (p : ProjectiveSpectrum.top 𝒜) (hpU : p ∈ U)
-      (hpi : p ∈ V i) (hpj : p ∈ V j), (a i).val ⟨p, hpi⟩ = (a j).val ⟨p, hpj⟩ := by
+      (hpi : p ∈ V i) (hpj : p ∈ V j), (a i).1 ⟨p, hpi⟩ = (a j).1 ⟨p, hpj⟩ := by
     intro i j p hpU hpi hpj
     obtain ⟨y, hy⟩ := hpt ⟨p, hpU⟩
     subst hy
     exact hfib y ((key i y hpi hpU).trans (key j y hpj hpU).symm)
   choose idx hidx using hcov
   have hval : ∀ (p : ProjectiveSpectrum.top 𝒜) (hpU : p ∈ U) (i : ι) (hpi : p ∈ V i),
-      (a (idx ⟨p, hpU⟩)).val ⟨p, hidx ⟨p, hpU⟩⟩ = (a i).val ⟨p, hpi⟩ :=
+      (a (idx ⟨p, hpU⟩)).1 ⟨p, hidx ⟨p, hpU⟩⟩ = (a i).1 ⟨p, hpi⟩ :=
     fun p hpU i hpi => hagree _ i p hpU _ hpi
-  refine ⟨⟨fun x => (a (idx x)).val ⟨x.val, hidx x⟩, fun x => ?_⟩, ?_⟩
-  · obtain ⟨W, hxW, iW, hfrac⟩ := (a (idx x)).property ⟨x.val, hidx x⟩
+  refine ⟨⟨fun x => (a (idx x)).1 ⟨x.1, hidx x⟩, fun x => ?_⟩, ?_⟩
+  · obtain ⟨W, hxW, iW, hfrac⟩ := (a (idx x)).2 ⟨x.1, hidx x⟩
     refine ⟨W, hxW, iW ≫ homOfLE (hVU (idx x)), ?_⟩
-    have heq : (fun w : W => (a (idx ((iW ≫ homOfLE (hVU (idx x))) w))).val
-          ⟨((iW ≫ homOfLE (hVU (idx x))) w).val, hidx _⟩)
-        = fun w : W => (a (idx x)).val (iW w) :=
-      funext fun w => hval w.val _ (idx x) (iW w).property
+    have heq : (fun w : W => (a (idx ((iW ≫ homOfLE (hVU (idx x))) w))).1
+          ⟨((iW ≫ homOfLE (hVU (idx x))) w).1, hidx _⟩)
+        = fun w : W => (a (idx x)).1 (iW w) :=
+      funext fun w => hval w.1 _ (idx x) (iW w).2
     rw [heq]
     exact hfrac
   · exact Subtype.ext (funext fun y =>
-      key (idx ⟨ProjectiveSpectrum.comapFun φ hφ y.val, y.property⟩) y.val
-        (hidx ⟨ProjectiveSpectrum.comapFun φ hφ y.val, y.property⟩) y.property)
+      key (idx ⟨ProjectiveSpectrum.comapFun φ hφ y.1, y.2⟩) y.1
+        (hidx ⟨ProjectiveSpectrum.comapFun φ hφ y.1, y.2⟩) y.2)
 
 /-! ### Transfer along a factorization -/
 

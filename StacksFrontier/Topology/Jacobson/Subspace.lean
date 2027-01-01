@@ -156,7 +156,7 @@ theorem starProperty_of_iUnion_isLocallyClosed
   obtain ⟨E, hEloc, hEpre⟩ := hInd.isLocallyClosed_iff.mp hAlc
   -- Pick a point `a ∈ A`; it lies in `L i` for some `i`.
   obtain ⟨a, haA⟩ := hAne
-  have haTX : (a : X) ∈ (⋃ i, L i : Set X) := a.property
+  have haTX : (a : X) ∈ (⋃ i, L i : Set X) := a.2
   rw [Set.mem_iUnion] at haTX
   obtain ⟨i, haLi⟩ := haTX
   -- `(a : X) ∈ E` since `a ∈ Subtype.val ⁻¹' E`.

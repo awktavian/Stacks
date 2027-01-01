@@ -76,7 +76,7 @@ namespace AlgebraicGeometry
 private lemma exists_open_extension_of_isInducing {A A' : Scheme.{u}}
     (j : A ⟶ A') (hj : Topology.IsInducing j.base) (V : A.Opens) :
     ∃ W : A'.Opens, j ⁻¹ᵁ W = V := by
-  obtain ⟨W, hW, hpre⟩ := hj.isOpen_iff.mp V.is_open'
+  obtain ⟨W, hW, hpre⟩ := hj.isOpen_iff.mp V.2
   exact ⟨⟨W, hW⟩, TopologicalSpace.Opens.ext hpre⟩
 
 namespace Space
@@ -99,71 +99,71 @@ The chart `W` is an open subscheme of `U ×_X U'` containing the image of the gr
 theorem exists_isIso_smallBaseChange_map_of_isInducing
     {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hrep : yoneda.relativelyRepresentable f.hom)
-    (hind : ∀ {A : BigFppfOver B S hS} (g : yoneda.obj A ⟶ X.obj),
+    (hind : ∀ {A : BigFppfOver B S hS} (g : yoneda.obj A ⟶ X.1),
       Topology.IsInducing ((BigFppfOver.toScheme B S hS).map (hrep.snd g)).base)
-    (U U' : SmallEtale B S hS X.obj)
+    (U U' : SmallEtale B S hS X.1)
     (φ : (smallBaseChange B S hS f hrep).obj U ⟶ (smallBaseChange B S hS f hrep).obj U') :
-    ∃ (W : SmallEtale B S hS X.obj) (a : W ⟶ U),
+    ∃ (W : SmallEtale B S hS X.1) (a : W ⟶ U),
       IsIso ((smallBaseChange B S hS f hrep).map a) ∧
         ((smallBaseChange B S hS f hrep).imageSieve φ).arrows a := by
   -- the étale chart `U ×_X U'` of `X`
-  let M := U.property.rep.pullback U'.obj.hom
-  let prU : M ⟶ U.obj.left := U.property.rep.fst' U'.obj.hom
-  let prU' : M ⟶ U'.obj.left := U.property.rep.snd U'.obj.hom
-  have hMw : yoneda.map prU ≫ U.obj.hom = yoneda.map prU' ≫ U'.obj.hom :=
-    (U.property.rep.isPullback' U'.obj.hom).w
+  let M := U.property.rep.pullback U'.1.hom
+  let prU : M ⟶ U.1.left := U.property.rep.fst' U'.1.hom
+  let prU' : M ⟶ U'.1.left := U.property.rep.snd U'.1.hom
+  have hMw : yoneda.map prU ≫ U.1.hom = yoneda.map prU' ≫ U'.1.hom :=
+    (U.property.rep.isPullback' U'.1.hom).w
   have hprU : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf (yoneda.map prU) :=
     (MorphismProperty.relative_isStableUnderBaseChange _).of_isPullback
-      (U.property.rep.isPullback' U'.obj.hom).flip U'.property
+      (U.property.rep.isPullback' U'.1.hom).flip U'.property
   have hprUetale : AlgebraicGeometry.Etale
       ((BigFppfOver.toScheme B S hS).map prU) :=
     (presheaf_yoneda_map_iff B S hS
       (P := @AlgebraicGeometry.Etale.{u}) inferInstance prU).1 hprU
-  let mChart : yoneda.obj M ⟶ X.obj := yoneda.map prU ≫ U.obj.hom
-  have hM : IsEtaleChart B S hS X.obj (CostructuredArrow.mk mChart) :=
-    etale_comp_of_scheme B S hS prU U.obj.hom hprUetale U.property
-  let Mc : SmallEtale B S hS X.obj := ⟨CostructuredArrow.mk mChart, hM⟩
+  let mChart : yoneda.obj M ⟶ X.1 := yoneda.map prU ≫ U.1.hom
+  have hM : IsEtaleChart B S hS X.1 (CostructuredArrow.mk mChart) :=
+    etale_comp_of_scheme B S hS prU U.1.hom hprUetale U.property
+  let Mc : SmallEtale B S hS X.1 := ⟨CostructuredArrow.mk mChart, hM⟩
   let kU : Mc ⟶ U := ObjectProperty.homMk (CostructuredArrow.homMk prU rfl)
   let kU' : Mc ⟶ U' := ObjectProperty.homMk (CostructuredArrow.homMk prU' hMw.symm)
   -- the projections of the base-changed charts, and the embedding above `U ×_X U'`
-  let π : hrep.pullback mChart ⟶ hrep.pullback U.obj.hom :=
+  let π : hrep.pullback mChart ⟶ hrep.pullback U.1.hom :=
     ((smallBaseChange B S hS f hrep).map kU).hom.left
-  let π' : hrep.pullback mChart ⟶ hrep.pullback U'.obj.hom :=
+  let π' : hrep.pullback mChart ⟶ hrep.pullback U'.1.hom :=
     ((smallBaseChange B S hS f hrep).map kU').hom.left
   let c : hrep.pullback mChart ⟶ M := hrep.snd mChart
-  have hπw : yoneda.map π ≫ hrep.fst U.obj.hom = hrep.fst mChart :=
+  have hπw : yoneda.map π ≫ hrep.fst U.1.hom = hrep.fst mChart :=
     CostructuredArrow.w ((smallBaseChange B S hS f hrep).map kU).hom
-  have hπsnd : π ≫ hrep.snd U.obj.hom = c ≫ prU :=
+  have hπsnd : π ≫ hrep.snd U.1.hom = c ≫ prU :=
     smallBaseChange_map_snd B S hS f hrep kU
-  have hπ'w : yoneda.map π' ≫ hrep.fst U'.obj.hom = hrep.fst mChart :=
+  have hπ'w : yoneda.map π' ≫ hrep.fst U'.1.hom = hrep.fst mChart :=
     CostructuredArrow.w ((smallBaseChange B S hS f hrep).map kU').hom
-  have hπ'snd : π' ≫ hrep.snd U'.obj.hom = c ≫ prU' :=
+  have hπ'snd : π' ≫ hrep.snd U'.1.hom = c ≫ prU' :=
     smallBaseChange_map_snd B S hS f hrep kU'
   have hπetale : AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map π) :=
     MorphismProperty.IsStableUnderBaseChange.of_isPullback
       (representablePullbackMap_isPullback_scheme B S hS f hrep kU).flip hprUetale
   -- the graph of `φ`
-  let ϕ : hrep.pullback U.obj.hom ⟶ hrep.pullback U'.obj.hom := φ.hom.left
-  have hφw : yoneda.map ϕ ≫ hrep.fst U'.obj.hom = hrep.fst U.obj.hom :=
+  let ϕ : hrep.pullback U.1.hom ⟶ hrep.pullback U'.1.hom := φ.hom.left
+  have hφw : yoneda.map ϕ ≫ hrep.fst U'.1.hom = hrep.fst U.1.hom :=
     CostructuredArrow.w φ.hom
-  have hγcond : yoneda.map (hrep.snd U.obj.hom) ≫ U.obj.hom =
-      yoneda.map (ϕ ≫ hrep.snd U'.obj.hom) ≫ U'.obj.hom := by
-    rw [Functor.map_comp, Category.assoc, ← hrep.w U'.obj.hom, ← Category.assoc, hφw,
-      hrep.w U.obj.hom]
-  let γ : hrep.pullback U.obj.hom ⟶ M :=
-    U.property.rep.lift' (hrep.snd U.obj.hom) (ϕ ≫ hrep.snd U'.obj.hom) hγcond
-  have hγfst : γ ≫ prU = hrep.snd U.obj.hom := U.property.rep.lift'_fst _ _ _
-  have hγsnd : γ ≫ prU' = ϕ ≫ hrep.snd U'.obj.hom := U.property.rep.lift'_snd _ _ _
+  have hγcond : yoneda.map (hrep.snd U.1.hom) ≫ U.1.hom =
+      yoneda.map (ϕ ≫ hrep.snd U'.1.hom) ≫ U'.1.hom := by
+    rw [Functor.map_comp, Category.assoc, ← hrep.w U'.1.hom, ← Category.assoc, hφw,
+      hrep.w U.1.hom]
+  let γ : hrep.pullback U.1.hom ⟶ M :=
+    U.property.rep.lift' (hrep.snd U.1.hom) (ϕ ≫ hrep.snd U'.1.hom) hγcond
+  have hγfst : γ ≫ prU = hrep.snd U.1.hom := U.property.rep.lift'_fst _ _ _
+  have hγsnd : γ ≫ prU' = ϕ ≫ hrep.snd U'.1.hom := U.property.rep.lift'_snd _ _ _
   -- the graph is a section of the projection `(U ×_X U') ×_X Y ⟶ U ×_X Y`
-  have hδcond : hrep.fst U.obj.hom ≫ f.hom = yoneda.map γ ≫ mChart := by
-    rw [hrep.w U.obj.hom, ← hγfst, Functor.map_comp, Category.assoc]
-  let δ : hrep.pullback U.obj.hom ⟶ hrep.pullback mChart :=
-    hrep.lift (hrep.fst U.obj.hom) γ hδcond
-  have hδfst : yoneda.map δ ≫ hrep.fst mChart = hrep.fst U.obj.hom := hrep.lift_fst _ _ _
+  have hδcond : hrep.fst U.1.hom ≫ f.hom = yoneda.map γ ≫ mChart := by
+    rw [hrep.w U.1.hom, ← hγfst, Functor.map_comp, Category.assoc]
+  let δ : hrep.pullback U.1.hom ⟶ hrep.pullback mChart :=
+    hrep.lift (hrep.fst U.1.hom) γ hδcond
+  have hδfst : yoneda.map δ ≫ hrep.fst mChart = hrep.fst U.1.hom := hrep.lift_fst _ _ _
   have hδsnd : δ ≫ c = γ := hrep.lift_snd _ _ _
-  have hδπ : δ ≫ π = 𝟙 (hrep.pullback U.obj.hom) := by
+  have hδπ : δ ≫ π = 𝟙 (hrep.pullback U.1.hom) := by
     refine hrep.hom_ext ?_ ?_
     · rw [Functor.map_comp, Category.assoc, hπw, hδfst, CategoryTheory.Functor.map_id,
         Category.id_comp]
@@ -194,11 +194,11 @@ theorem exists_isIso_smallBaseChange_map_of_isInducing
   have hιOrange : Set.range ((BigFppfOver.toScheme B S hS).map ιO) = (O : Set _) := by
     rw [hιOmap]
     exact Scheme.Opens.range_ι O
-  let oChart : yoneda.obj MO ⟶ X.obj := yoneda.map ιO ≫ mChart
+  let oChart : yoneda.obj MO ⟶ X.1 := yoneda.map ιO ≫ mChart
   have hoChart : oChart = yoneda.map ιO ≫ mChart := rfl
-  have hWc : IsEtaleChart B S hS X.obj (CostructuredArrow.mk oChart) :=
+  have hWc : IsEtaleChart B S hS X.1 (CostructuredArrow.mk oChart) :=
     etale_comp_of_scheme B S hS ιO mChart hιOetale hM
-  let Wc : SmallEtale B S hS X.obj := ⟨CostructuredArrow.mk oChart, hWc⟩
+  let Wc : SmallEtale B S hS X.1 := ⟨CostructuredArrow.mk oChart, hWc⟩
   let kO : Wc ⟶ Mc := ObjectProperty.homMk (CostructuredArrow.homMk ιO rfl)
   let ρ : hrep.pullback oChart ⟶ hrep.pullback mChart :=
     ((smallBaseChange B S hS f hrep).map kO).hom.left
@@ -246,18 +246,18 @@ theorem exists_isIso_smallBaseChange_map_of_isInducing
     rw [Functor.map_comp, Functor.map_comp]
     exact comp_retraction_eq_of_range_subset ((BigFppfOver.toScheme B S hS).map δ)
       ((BigFppfOver.toScheme B S hS).map π) ((BigFppfOver.toScheme B S hS).map ρ) hδπmap hOρ
-  have hαw : yoneda.map (ρ ≫ π) ≫ hrep.fst U.obj.hom = hrep.fst oChart := by
+  have hαw : yoneda.map (ρ ≫ π) ≫ hrep.fst U.1.hom = hrep.fst oChart := by
     rw [Functor.map_comp, Category.assoc, hπw, hρw]
-  have hαsnd : (ρ ≫ π) ≫ hrep.snd U.obj.hom = hrep.snd oChart ≫ ιO ≫ prU := by
+  have hαsnd : (ρ ≫ π) ≫ hrep.snd U.1.hom = hrep.snd oChart ≫ ιO ≫ prU := by
     rw [Category.assoc, hπsnd, ← Category.assoc, hρsnd, Category.assoc]
   have hαδ : (ρ ≫ π) ≫ δ = ρ := by rw [Category.assoc, hρδ]
   have hαγ : (ρ ≫ π) ≫ γ = hrep.snd oChart ≫ ιO := by
     rw [← hδsnd, ← Category.assoc, hαδ, hρsnd]
-  have hψcond : hrep.fst U.obj.hom ≫ f.hom = yoneda.map σ ≫ oChart := by
+  have hψcond : hrep.fst U.1.hom ≫ f.hom = yoneda.map σ ≫ oChart := by
     rw [hoChart, hδcond, ← hσ, Functor.map_comp, Category.assoc]
-  let ψ : hrep.pullback U.obj.hom ⟶ hrep.pullback oChart :=
-    hrep.lift (hrep.fst U.obj.hom) σ hψcond
-  have hψfst : yoneda.map ψ ≫ hrep.fst oChart = hrep.fst U.obj.hom := hrep.lift_fst _ _ _
+  let ψ : hrep.pullback U.1.hom ⟶ hrep.pullback oChart :=
+    hrep.lift (hrep.fst U.1.hom) σ hψcond
+  have hψfst : yoneda.map ψ ≫ hrep.fst oChart = hrep.fst U.1.hom := hrep.lift_fst _ _ _
   have hψsnd : ψ ≫ hrep.snd oChart = σ := hrep.lift_snd _ _ _
   have hασ : (ρ ≫ π) ≫ σ = hrep.snd oChart :=
     (BigFppfOver.toScheme B S hS).map_injective <|
@@ -269,40 +269,40 @@ theorem exists_isIso_smallBaseChange_map_of_isInducing
       𝟙 ((smallBaseChange B S hS f hrep).obj Wc) := by
     rw [Functor.map_comp]
     refine ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ (hrep.hom_ext ?_ ?_))
-    · change yoneda.map ((ρ ≫ π) ≫ ψ) ≫ hrep.fst oChart =
+    · show yoneda.map ((ρ ≫ π) ≫ ψ) ≫ hrep.fst oChart =
         yoneda.map (𝟙 (hrep.pullback oChart)) ≫ hrep.fst oChart
       rw [Functor.map_comp, Category.assoc, hψfst, hαw, CategoryTheory.Functor.map_id,
         Category.id_comp]
-    · change ((ρ ≫ π) ≫ ψ) ≫ hrep.snd oChart =
+    · show ((ρ ≫ π) ≫ ψ) ≫ hrep.snd oChart =
         𝟙 (hrep.pullback oChart) ≫ hrep.snd oChart
       rw [Category.assoc, hψsnd, hασ, Category.id_comp]
   have htwo : ψc ≫ (smallBaseChange B S hS f hrep).map (kO ≫ kU) =
       𝟙 ((smallBaseChange B S hS f hrep).obj U) := by
     rw [Functor.map_comp]
     refine ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ (hrep.hom_ext ?_ ?_))
-    · change yoneda.map (ψ ≫ ρ ≫ π) ≫ hrep.fst U.obj.hom =
-        yoneda.map (𝟙 (hrep.pullback U.obj.hom)) ≫ hrep.fst U.obj.hom
+    · show yoneda.map (ψ ≫ ρ ≫ π) ≫ hrep.fst U.1.hom =
+        yoneda.map (𝟙 (hrep.pullback U.1.hom)) ≫ hrep.fst U.1.hom
       rw [Functor.map_comp, Category.assoc, hαw, hψfst, CategoryTheory.Functor.map_id,
         Category.id_comp]
-    · change (ψ ≫ ρ ≫ π) ≫ hrep.snd U.obj.hom =
-        𝟙 (hrep.pullback U.obj.hom) ≫ hrep.snd U.obj.hom
+    · show (ψ ≫ ρ ≫ π) ≫ hrep.snd U.1.hom =
+        𝟙 (hrep.pullback U.1.hom) ≫ hrep.snd U.1.hom
       rw [Category.assoc, hαsnd, ← Category.assoc, hψsnd, ← Category.assoc, hσ, hγfst,
         Category.id_comp]
   have hsieve : (smallBaseChange B S hS f hrep).map (kO ≫ kU') =
       (smallBaseChange B S hS f hrep).map (kO ≫ kU) ≫ φ := by
     rw [Functor.map_comp, Functor.map_comp]
     refine ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ (hrep.hom_ext ?_ ?_))
-    · change yoneda.map (ρ ≫ π') ≫ hrep.fst U'.obj.hom =
-        yoneda.map ((ρ ≫ π) ≫ ϕ) ≫ hrep.fst U'.obj.hom
-      have hL : yoneda.map (ρ ≫ π') ≫ hrep.fst U'.obj.hom = hrep.fst oChart := by
+    · show yoneda.map (ρ ≫ π') ≫ hrep.fst U'.1.hom =
+        yoneda.map ((ρ ≫ π) ≫ ϕ) ≫ hrep.fst U'.1.hom
+      have hL : yoneda.map (ρ ≫ π') ≫ hrep.fst U'.1.hom = hrep.fst oChart := by
         rw [Functor.map_comp, Category.assoc, hπ'w, hρw]
-      have hR : yoneda.map ((ρ ≫ π) ≫ ϕ) ≫ hrep.fst U'.obj.hom = hrep.fst oChart := by
+      have hR : yoneda.map ((ρ ≫ π) ≫ ϕ) ≫ hrep.fst U'.1.hom = hrep.fst oChart := by
         rw [Functor.map_comp, Category.assoc, hφw, hαw]
       rw [hL, hR]
-    · change (ρ ≫ π') ≫ hrep.snd U'.obj.hom = ((ρ ≫ π) ≫ ϕ) ≫ hrep.snd U'.obj.hom
-      have hL : (ρ ≫ π') ≫ hrep.snd U'.obj.hom = hrep.snd oChart ≫ ιO ≫ prU' := by
+    · show (ρ ≫ π') ≫ hrep.snd U'.1.hom = ((ρ ≫ π) ≫ ϕ) ≫ hrep.snd U'.1.hom
+      have hL : (ρ ≫ π') ≫ hrep.snd U'.1.hom = hrep.snd oChart ≫ ιO ≫ prU' := by
         rw [Category.assoc, hπ'snd, ← Category.assoc, hρsnd, Category.assoc]
-      have hR : ((ρ ≫ π) ≫ ϕ) ≫ hrep.snd U'.obj.hom = hrep.snd oChart ≫ ιO ≫ prU' := by
+      have hR : ((ρ ≫ π) ≫ ϕ) ≫ hrep.snd U'.1.hom = hrep.snd oChart ≫ ιO ≫ prU' := by
         rw [Category.assoc, ← hγsnd, ← Category.assoc, hαγ, Category.assoc]
       rw [hL, hR]
   exact ⟨Wc, kO ≫ kU, ⟨ψc, hone, htwo⟩, kO ≫ kU', hsieve⟩
@@ -318,9 +318,9 @@ embeddings, which is the only property of them the argument uses. -/
 theorem exists_isIso_smallBaseChange_map_of_isIntegralHom_of_universallyInjective
     {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hrep : yoneda.relativelyRepresentable f.hom) (hint : IsIntegralHom B S hS f.hom)
-    (hui : UniversallyInjective B S hS f.hom) (U U' : SmallEtale B S hS X.obj)
+    (hui : UniversallyInjective B S hS f.hom) (U U' : SmallEtale B S hS X.1)
     (φ : (smallBaseChange B S hS f hrep).obj U ⟶ (smallBaseChange B S hS f hrep).obj U') :
-    ∃ (W : SmallEtale B S hS X.obj) (a : W ⟶ U),
+    ∃ (W : SmallEtale B S hS X.1) (a : W ⟶ U),
       IsIso ((smallBaseChange B S hS f hrep).map a) ∧
         ((smallBaseChange B S hS f hrep).imageSieve φ).arrows a :=
   exists_isIso_smallBaseChange_map_of_isInducing B S hS f hrep
@@ -343,14 +343,14 @@ theorem smallBaseChange_isLocallyFull_of_isIntegralHom_of_universallyInjective
     {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hrep : yoneda.relativelyRepresentable f.hom) (hint : IsIntegralHom B S hS f.hom)
     (hui : UniversallyInjective B S hS f.hom) :
-    (smallBaseChange B S hS f hrep).IsLocallyFull (SmallEtale.topology B S hS Y.obj) := by
+    (smallBaseChange B S hS f hrep).IsLocallyFull (SmallEtale.topology B S hS Y.1) := by
   refine ⟨fun {U U'} φ => ?_⟩
   obtain ⟨W, a, hiso, ha⟩ :=
     exists_isIso_smallBaseChange_map_of_isIntegralHom_of_universallyInjective B S hS f hrep
       hint hui U U' φ
   have := hiso
   exact functorPushforward_imageSieve_mem (smallBaseChange B S hS f hrep)
-    (SmallEtale.topology B S hS Y.obj) φ a ha
+    (SmallEtale.topology B S hS Y.1) φ a ha
 
 end Space
 

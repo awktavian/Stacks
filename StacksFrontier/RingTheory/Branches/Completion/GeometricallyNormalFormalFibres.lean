@@ -112,21 +112,21 @@ public lemma isReduced_tensor_completion_iff
   let : IsLocalization.AtPrime A (maximalIdeal A) :=
     IsLocalization.of_le_isUnit fun a ha => (notMem_maximalIdeal (R := A)).mp ha
   obtain ⟨e⟩ := AdicCompletion.nonempty_algEquiv_pi_primesOver (S := S)
-    (maximalIdeal A) A (fun q => Localization.AtPrime q.val)
+    (maximalIdeal A) A (fun q => Localization.AtPrime q.1)
   constructor
   · intro h q hq
     let q' : (maximalIdeal A).primesOver S := ⟨q, inferInstance, by
       rw [Ideal.liesOver_iff]
       exact (eq_maximalIdeal (inferInstance : (q.under A).IsMaximal)).symm⟩
     have : IsReduced (∀ q : (maximalIdeal A).primesOver S,
-        AdicCompletion (maximalIdeal (Localization.AtPrime q.val)) (Localization.AtPrime q.val)) :=
+        AdicCompletion (maximalIdeal (Localization.AtPrime q.1)) (Localization.AtPrime q.1)) :=
       isReduced_of_injective e.symm e.symm.injective
     exact isReduced_pi_component (R := fun q : (maximalIdeal A).primesOver S =>
-      AdicCompletion (maximalIdeal (Localization.AtPrime q.val)) (Localization.AtPrime q.val)) q'
+      AdicCompletion (maximalIdeal (Localization.AtPrime q.1)) (Localization.AtPrime q.1)) q'
   · intro h
     have : ∀ q : (maximalIdeal A).primesOver S,
-        IsReduced (AdicCompletion (maximalIdeal (Localization.AtPrime q.val))
-          (Localization.AtPrime q.val)) := fun q => h q.val
+        IsReduced (AdicCompletion (maximalIdeal (Localization.AtPrime q.1))
+          (Localization.AtPrime q.1)) := fun q => h q.1
     exact isReduced_of_injective e e.injective
 
 /-- If every formal fibre of a Noetherian local ring `A` is geometrically reduced, then
@@ -207,11 +207,11 @@ private theorem isNormalRing_tensorProduct_of_geometricallyNormal_fibers
 private theorem finite_integralClosure_fractionRing_reduction
     (R : Type u) [CommRing R] (hR : IsNagataRing R) :
     Module.Finite R (integralClosure R (FractionRing (R ⧸ nilradical R))) := by
-  let : IsNoetherianRing R := hR.isNoetherianRing
+  let : IsNoetherianRing R := hR.1
   let : IsReduced (R ⧸ nilradical R) :=
     (Ideal.isRadical_iff_quotient_reduced _).mp (Ideal.radical_isRadical _)
   exact IsIntegralClosure.finite_of_essFiniteType_of_isReduced
-    (S := FractionRing (R ⧸ nilradical R)) hR.isJapaneseRing_quotient
+    (S := FractionRing (R ⧸ nilradical R)) hR.2
 
 /-- Mutually unique incidence identifies two sets. -/
 private theorem encard_eq_of_unique_relation {α : Type u} {β : Type v}
@@ -219,7 +219,7 @@ private theorem encard_eq_of_unique_relation {α : Type u} {β : Type v}
     (hs : ∀ a ∈ s, ∃! b, b ∈ t ∧ r a b)
     (ht : ∀ b ∈ t, ∃! a, a ∈ s ∧ r a b) : s.encard = t.encard := by
   classical
-  choose f hf using fun a : s => (hs a.val a.property).exists
+  choose f hf using fun a : s => (hs a.1 a.2).exists
   let F : s → t := fun a => ⟨f a, (hf a).1⟩
   apply ENat.card_congr (Equiv.ofBijective F ?_)
   constructor
@@ -227,13 +227,13 @@ private theorem encard_eq_of_unique_relation {α : Type u} {β : Type v}
     apply Subtype.ext
     have he := congrArg Subtype.val hab
     obtain ⟨c, hc, hcu⟩ := ht (f a) (hf a).1
-    exact (hcu a.val ⟨a.property, (hf a).2⟩).trans
-      (hcu b.val ⟨b.property, by change f a = f b at he; simpa only [he] using (hf b).2⟩).symm
+    exact (hcu a.1 ⟨a.2, (hf a).2⟩).trans
+      (hcu b.1 ⟨b.2, by change f a = f b at he; simpa only [he] using (hf b).2⟩).symm
   · intro b
-    obtain ⟨a, ha, _⟩ := ht b.val b.property
+    obtain ⟨a, ha, _⟩ := ht b.1 b.2
     refine ⟨⟨a, ha.1⟩, Subtype.ext ?_⟩
     obtain ⟨c, hc, hcu⟩ := hs a ha.1
-    exact (hcu _ (hf ⟨a, ha.1⟩)).trans (hcu b.val ⟨b.property, ha.2⟩).symm
+    exact (hcu _ (hf ⟨a, ha.1⟩)).trans (hcu b.1 ⟨b.2, ha.2⟩).symm
 
 /-- In a normal integral algebra over a henselian local ring, minimal and maximal primes
 are in bijection by containment. -/
@@ -422,10 +422,10 @@ private theorem nonempty_residueFieldAlgEquiv_strictHenselizations
   obtain ⟨eD, heD⟩ := IsHenselization.exists_residueFieldEquiv (R := B) (L := M) (Rh := D)
   refine ⟨{ eC.symm.trans (E.toRingEquiv.trans eD) with commutes' := ?_ }⟩
   intro r
-  change eD (E (eC.symm (residue C (algebraMap R C r)))) =
+  show eD (E (eC.symm (residue C (algebraMap R C r)))) =
     residue D (algebraMap R D r)
   rw [← heC r, eC.symm_apply_apply, E.commutes]
-  change eD (algebraMap (ResidueField B) M (e (residue R r))) = _
+  show eD (algebraMap (ResidueField B) M (e (residue R r))) = _
   rw [show e (residue R r) = residue B (algebraMap R B r) from e.commutes r,
     heD, ← IsScalarTower.algebraMap_apply R B D]
 

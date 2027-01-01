@@ -87,13 +87,12 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 morphism `f : Y ⟶ X` of algebraic spaces, as a closed subspace of `Y`.  This is the fibre
 product `Z ×_X Y`. -/
 def preimageClosedSubspace {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (Z : ClosedSubspaces B S hS X.obj) : ClosedSubspaces B S hS Y.obj :=
-  ⟨Z.val.preimage f.hom,
-      isClosedSubspace_preimage B S hS f.hom Z.val X.property Y.property Z.property⟩
+    (Z : ClosedSubspaces B S hS X.1) : ClosedSubspaces B S hS Y.1 :=
+  ⟨Z.1.preimage f.hom, isClosedSubspace_preimage B S hS f.hom Z.1 X.2 Y.2 Z.2⟩
 
 /-- Effective Cartier-ness of a closed subspace depends only on its underlying subfunctor. -/
 theorem isEffectiveCartierDivisor_of_subfunctor_eq {W : AlgebraicSpaces B S hS}
-    {D D' : ClosedSubspaces B S hS W.obj} (h : D.val = D'.val)
+    {D D' : ClosedSubspaces B S hS W.1} (h : D.1 = D'.1)
     (hD : IsEffectiveCartierDivisor B S hS W D') :
     IsEffectiveCartierDivisor B S hS W D := by
   have he : D = D' := Subtype.ext h
@@ -102,18 +101,18 @@ theorem isEffectiveCartierDivisor_of_subfunctor_eq {W : AlgebraicSpaces B S hS}
 
 /-- The inverse image of a closed subspace along a composite is the iterated inverse image. -/
 private theorem preimageClosedSubspace_comp {X Y W : AlgebraicSpaces B S hS}
-    (a : W ⟶ Y) (u : Y ⟶ X) (Z : ClosedSubspaces B S hS X.obj) :
-    (preimageClosedSubspace (a ≫ u) Z).val =
-      (preimageClosedSubspace a (preimageClosedSubspace u Z)).val :=
-  Subfunctor.preimage_comp Z.val a.hom u.hom
+    (a : W ⟶ Y) (u : Y ⟶ X) (Z : ClosedSubspaces B S hS X.1) :
+    (preimageClosedSubspace (a ≫ u) Z).1 =
+      (preimageClosedSubspace a (preimageClosedSubspace u Z)).1 :=
+  Subfunctor.preimage_comp Z.1 a.hom u.hom
 
 /-- Taking inverse images of a closed subspace along the two legs of a commuting square gives
 the same closed subspace of the corner. -/
 private theorem preimage_eq_preimage_of_comp_eq {X W : AlgebraicSpaces B S hS}
-    {Y Y' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
+    {Y Y' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
     {a : W ⟶ Y} {u : Y ⟶ X} {a' : W ⟶ Y'} {u' : Y' ⟶ X} (h : a ≫ u = a' ≫ u') :
-    (preimageClosedSubspace a (preimageClosedSubspace u Z)).val =
-      (preimageClosedSubspace a' (preimageClosedSubspace u' Z)).val := by
+    (preimageClosedSubspace a (preimageClosedSubspace u Z)).1 =
+      (preimageClosedSubspace a' (preimageClosedSubspace u' Z)).1 := by
   rw [← preimageClosedSubspace_comp, ← preimageClosedSubspace_comp, h]
 
 /-- **Stacks 085S.** Let `g : X₁ ⟶ X₂` be a flat morphism of algebraic spaces over `S`, let
@@ -130,7 +129,7 @@ universal property of `q` holds for an arbitrary `g`. -/
 @[stacks 085S]
 theorem isBlowupAlong_preimage_of_isPullback_of_isFlat
     {X₁ X₂ X₂' W : AlgebraicSpaces B S hS} {g : X₁ ⟶ X₂} (hg : IsFlat B S hS g.hom)
-    {Z₂ : ClosedSubspaces B S hS X₂.obj} {b₂ : X₂' ⟶ X₂}
+    {Z₂ : ClosedSubspaces B S hS X₂.1} {b₂ : X₂' ⟶ X₂}
     (hb₂ : IsBlowupAlong B S hS Z₂ b₂) {q : W ⟶ X₁} {r : W ⟶ X₂'}
     (sq : IsPullback q r g b₂) :
     IsBlowupAlong B S hS (preimageClosedSubspace g Z₂) q := by
@@ -150,7 +149,7 @@ theorem isBlowupAlong_preimage_of_isPullback_of_isFlat
     · rw [sq.lift_fst, hm]
     · rw [sq.lift_snd]
       refine hlu (m ≫ r) ?_
-      change (m ≫ r) ≫ b₂ = y ≫ g
+      show (m ≫ r) ≫ b₂ = y ≫ g
       rw [Category.assoc, ← sq.w, ← Category.assoc, hm]
 
 /-- **Stacks 085S for the chosen fibre product.** The first projection of the fibre product
@@ -159,7 +158,7 @@ closed subspace `Z₂` is the blowup of `X₁` in the inverse image of `Z₂`. -
 @[stacks 085S]
 theorem isBlowupAlong_pullbackFst_of_isFlat
     {X₁ X₂ X₂' : AlgebraicSpaces B S hS} {g : X₁ ⟶ X₂} (hg : IsFlat B S hS g.hom)
-    {Z₂ : ClosedSubspaces B S hS X₂.obj} {b₂ : X₂' ⟶ X₂}
+    {Z₂ : ClosedSubspaces B S hS X₂.1} {b₂ : X₂' ⟶ X₂}
     (hb₂ : IsBlowupAlong B S hS Z₂ b₂) :
     IsBlowupAlong B S hS (preimageClosedSubspace g Z₂) (pullback.fst g b₂) :=
   isBlowupAlong_preimage_of_isPullback_of_isFlat hg hb₂ (IsPullback.of_hasPullback g b₂)
@@ -183,7 +182,7 @@ The fibre product `X₁ ×_{X₂} X₂'` is a blowup of `X₁` in `Z₁` by
 @[stacks 085S]
 theorem exists_isPullback_blowup_of_isFlat
     {X₁ X₂ X₁' X₂' : AlgebraicSpaces B S hS} {g : X₁ ⟶ X₂} (hg : IsFlat B S hS g.hom)
-    {Z₂ : ClosedSubspaces B S hS X₂.obj} {b₂ : X₂' ⟶ X₂}
+    {Z₂ : ClosedSubspaces B S hS X₂.1} {b₂ : X₂' ⟶ X₂}
     (hb₂ : IsBlowupAlong B S hS Z₂ b₂) {b₁ : X₁' ⟶ X₁}
     (hb₁ : IsBlowupAlong B S hS (preimageClosedSubspace g Z₂) b₁) :
     ∃ m : X₁' ⟶ X₂', IsPullback b₁ m g b₂ := by

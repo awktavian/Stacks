@@ -5,7 +5,8 @@ public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.MethodeDeLa.Galoi
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.MethodeDeLa.ConstantModuleFiltration
 public import
   StacksFrontier.AlgebraicGeometry.EtaleCohomology.FiniteLocallyConstant.GaloisTrivializationExists
-public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.FiniteLocallyConstant.GaloisTrivializationInverseImage
+public import
+  StacksFrontier.AlgebraicGeometry.EtaleCohomology.FiniteLocallyConstant.GaloisTrivializationInverseImage
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.ExtensionByZero.CoverTriangleModules
 public import StacksCore.Tactic.StacksAttribute
 
@@ -123,7 +124,7 @@ def stableSubmoduleRep {Λ : Type r} [Ring Λ] {P : Type*} [Group P] {N : Type*}
     simp [LinearMap.restrict_apply]
   map_mul' a b := by
     ext x
-    simp [LinearMap.restrict_apply, mul_apply_eq_comp]
+    simp [LinearMap.restrict_apply, Module.End.mul_apply]
 
 variable {T : Scheme.{u}} {P : Type u} [Group P] (G : EtaleGaloisCovering T P)
   [ConnectedSpace G.cover.left] {Λ : Type r} [CommRing Λ] {N : Type (max (u + 1) r)}
@@ -160,9 +161,9 @@ theorem descentSubmoduleMap_mem_constantFiniteModuleStep [IsNoetherianRing Λ]
   let q := K.mkQ
   have hq : ∀ g x, q (stableSubmoduleRep ρ N₂ h₂ g x) = (1 : P →* Module.End Λ Q) g (q x) := by
     intro g x
-    change K.mkQ _ = K.mkQ x
+    show K.mkQ _ = K.mkQ x
     rw [← sub_eq_zero, ← map_sub, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
-    exact htriv g x x.property
+    exact htriv g x x.2
   let w := G.descentSheafMap φ hφ
   have hw : w ≫ descentSubmoduleMap G ρ ι N₂ h₂ = descentSubmoduleMap G ρ ι N₁ h₁ := by
     rw [descentSubmoduleMap, descentSubmoduleMap, ← Category.assoc]
@@ -178,7 +179,6 @@ theorem descentSubmoduleMap_mem_constantFiniteModuleStep [IsNoetherianRing Λ]
   exact ⟨hmk, ModuleCat.of Λ Q, inferInstanceAs (Module.Finite Λ Q),
     ⟨iso₁ ≪≫ iso₂ ≪≫ iso₃⟩⟩
 
-omit [ConnectedSpace G.cover.left] in
 /-- The zero submodule gives the zero subobject. -/
 theorem isZero_underlying_descentSubmoduleMap {N₁ : Submodule Λ N}
     (h : ∀ g, ∀ x ∈ N₁, ρ g x ∈ N₁) (hbot : N₁ = ⊥) :
@@ -193,7 +193,6 @@ theorem isZero_underlying_descentSubmoduleMap {N₁ : Submodule Λ N}
     exact Subtype.ext (LocallyConstant.ext fun z ↦ Subsingleton.elim _ _)
   exact IsZero.of_iso hz (Subobject.underlyingIso _)
 
-omit [ConnectedSpace G.cover.left] in
 /-- The whole module gives the whole sheaf. -/
 theorem isIso_arrow_descentSubmoduleMap {N₁ : Submodule Λ N}
     (h : ∀ g, ∀ x ∈ N₁, ρ g x ∈ N₁) (htop : N₁ = ⊤) :
@@ -315,7 +314,7 @@ theorem exists_finiteEtale_primeToEll_constantModuleFiltration {ℓ n : ℕ} (h�
     exact hann _ _
   let ρ : Representation Λ P N := G.coverRep F'
   obtain ⟨Xs, hhead, hlast⟩ := Module.exists_relSeries_trivial_action_subquotient Λ P
-    ρ.asModule ℓ n hℓ Pₛ.isPGroup (fun y ↦ hNann y)
+    ρ.asModule ℓ n hℓ Pₛ.isPGroup' (fun y ↦ hNann y)
   let Nsub := fun W ↦ groupRingSubmodule ρ W
   have hstep : ∀ j : Fin Xs.length,
       (Subobject.mk (descentSubmoduleMap G ρ ι (Nsub (Xs j.castSucc))
@@ -335,12 +334,12 @@ theorem exists_finiteEtale_primeToEll_constantModuleFiltration {ℓ n : ℕ} (h�
     ⟨Xs.length, fun i ↦ Subobject.mk (descentSubmoduleMap G ρ ι (Nsub (Xs i))
       (groupRingSubmodule_stable ρ _)), hstep⟩, ?_, ?_⟩
   · refine isZero_underlying_descentSubmoduleMap G ρ ι _ ?_
-    change Nsub Xs.head = ⊥
+    show Nsub Xs.head = ⊥
     rw [hhead]
     ext y
     simp [Nsub, mem_groupRingSubmodule]
   · refine isIso_arrow_descentSubmoduleMap G ρ ι _ ?_
-    change Nsub Xs.last = ⊤
+    show Nsub Xs.last = ⊤
     rw [hlast]
     ext y
     simp [Nsub, mem_groupRingSubmodule]

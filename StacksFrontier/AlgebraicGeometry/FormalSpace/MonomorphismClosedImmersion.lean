@@ -170,7 +170,7 @@ theorem surjective_algebraMap_of_isLocallyNilpotent {R A : Type u} [CommRing R] 
     obtain ⟨r, hr⟩ := hquot (Ideal.Quotient.mk (J.map (algebraMap R A)) a)
     refine ⟨r, ?_⟩
     have hmem : algebraMap R A r - a ∈ J.map (algebraMap R A) := Ideal.Quotient.eq.mp hr
-    change Submodule.Quotient.mk (algebraMap R A r) = Submodule.Quotient.mk a
+    show Submodule.Quotient.mk (algebraMap R A r) = Submodule.Quotient.mk a
     rw [Submodule.Quotient.eq, Ideal.smul_top_eq_map]
     exact hmem
 
@@ -276,7 +276,7 @@ private theorem mono_hom_of_mono {V W : FppfSheaf B S hS} (p : V ⟶ W) (hp : Mo
     have hx : (⟨uliftYonedaEquiv.{u + 1}.symm x⟩ : yonedaSheaf B S hS U.unop ⟶ V) ≫ p =
         (⟨uliftYonedaEquiv.{u + 1}.symm y⟩ : yonedaSheaf B S hS U.unop ⟶ V) ≫ p := by
       refine Sheaf.hom_ext ?_
-      change uliftYonedaEquiv.{u + 1}.symm x ≫ p.hom =
+      show uliftYonedaEquiv.{u + 1}.symm x ≫ p.hom =
         uliftYonedaEquiv.{u + 1}.symm y ≫ p.hom
       rw [uliftYonedaEquiv_symm_comp, uliftYonedaEquiv_symm_comp]
       exact congrArg uliftYonedaEquiv.{u + 1}.symm hxy
@@ -434,11 +434,7 @@ theorem Space.isClosedImmersion_of_mono_of_thickening_factors_of_isNoetherianRin
   have hmonoq : Mono q := by
     refine yoneda.mono_of_mono_map (f := q) ?_
     rw [hq]
-    have heF : Mono eF.inv :=
-      ⟨fun g h w ↦ by
-        have w' := congrArg (· ≫ eF.hom) w
-        rwa [Category.assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id,
-          Category.comp_id] at w'⟩
+    have heF : Mono eF.inv := inferInstance
     exact CategoryTheory.mono_comp' heF hmono
   have hcart : IsPullback c' (𝟙 b) q m := by
     have hwq : c' ≫ q = (𝟙 b) ≫ m := by rw [Category.id_comp]; exact hfac
@@ -523,7 +519,7 @@ theorem isClosedImmersion_pullback_snd_of_isReduction' {X Y : FppfSheaf B S hS} 
       (⟨(uliftYoneda.{u + 1}).map m⟩ : yonedaSheaf B S hS b ⟶ yonedaSheaf B S hS T) ≫ t := by
     refine Sheaf.hom_ext ?_
     have hrh : r.hom ≫ f.hom = iY.hom := congrArg (fun k : Yred ⟶ Y ↦ k.hom) hr
-    change (fst ≫ r.hom) ≫ f.hom = (uliftYoneda.{u + 1}).map m ≫ t.hom
+    show (fst ≫ r.hom) ≫ f.hom = (uliftYoneda.{u + 1}).map m ≫ t.hom
     rw [Category.assoc, hrh]
     exact sq.w
   obtain ⟨w, hw⟩ : ∃ w : yonedaSheaf B S hS b ⟶ pullback f t,
@@ -664,7 +660,7 @@ theorem isLocallySurjective_sigmaDesc_affineSchemePoints {Z : FppfSheaf B S hS}
       Sigma.desc (fun p : AffineSchemePoints B S hS Z ↦ p.2) =
       Sigma.desc (fun l : Λ ↦ colimit.ι K l ≫ eD.inv) := by
     refine Sigma.hom_ext _ _ fun l ↦ ?_
-    simp only [Sigma.ι_comp_desc_assoc, Sigma.ι_comp_desc]
+    simp only [Sigma.ι_desc_assoc, Sigma.ι_desc]
     rfl
   have _ : Epi (Sigma.desc (fun l : Λ ↦ Sigma.ι A (σ l)) ≫
       Sigma.desc (fun p : AffineSchemePoints B S hS Z ↦ p.2)) := by
@@ -696,7 +692,7 @@ theorem hasNoetherianAffineSchemeCover_of_isLocallyNoetherian {Y : FppfSheaf B S
         Sigma.desc (fun p : Σ i : I, AffineSchemePoints B S hS (Yi i) ↦
           p.2.2 ≫ Sigma.ι Yi p.1) ≫ Sigma.desc c := by
       refine Sigma.hom_ext _ _ fun p ↦ ?_
-      simp only [Category.assoc, Sigma.ι_comp_desc_assoc, Sigma.ι_comp_desc]
+      simp only [Category.assoc, Sigma.ι_desc_assoc, Sigma.ι_desc]
     rw [h]
     have _ : Epi (Sigma.desc (fun p : Σ i : I, AffineSchemePoints B S hS (Yi i) ↦
         p.2.2 ≫ Sigma.ι Yi p.1)) := (Sheaf.isLocallySurjective_iff_epi _).1 hbig
@@ -705,8 +701,8 @@ theorem hasNoetherianAffineSchemeCover_of_isLocallyNoetherian {Y : FppfSheaf B S
   have hfactor : ∀ p : Σ i : I, AffineSchemePoints B S hS (Yi i),
       ∃ (q : NoetherianAffineSchemePoints B S hS Y)
         (v : (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).obj
-              ((BigAffineFppf.inclusion B S hS).obj p.2.1) ⟶ yonedaSheaf B S hS q.val.1),
-        v ≫ q.val.2 = p.2.2 ≫ c p.1 := by
+              ((BigAffineFppf.inclusion B S hS).obj p.2.1) ⟶ yonedaSheaf B S hS q.1.1),
+        v ≫ q.1.2 = p.2.2 ≫ c p.1 := by
     rintro ⟨i, W, a⟩
     obtain ⟨-, Λ, pre, hne, hdir, D, hD, ⟨eD⟩, hN⟩ :=
       isAdicStar_and_hasNoetherianAffinePresentation_of_isNoetherian B S hS (hnoethI i)
@@ -729,24 +725,24 @@ theorem hasNoetherianAffineSchemeCover_of_isLocallyNoetherian {Y : FppfSheaf B S
     rw [Category.assoc, Iso.inv_hom_id_assoc, ← hg]
     simp only [Category.assoc]
   choose q v hv using hfactor
-  refine ⟨NoetherianAffineSchemePoints B S hS Y, fun p ↦ p.val.1, fun p ↦ p.val.2,
-    fun p ↦ p.property.1, fun p ↦ p.property.2, ?_⟩
+  refine ⟨NoetherianAffineSchemePoints B S hS Y, fun p ↦ p.1.1, fun p ↦ p.1.2,
+    fun p ↦ p.2.1, fun p ↦ p.2.2, ?_⟩
   rw [Sheaf.isLocallySurjective_iff_epi]
   have hcomp : Sigma.desc (fun p : Σ i : I, AffineSchemePoints B S hS (Yi i) ↦
       v p ≫ Sigma.ι (fun r : NoetherianAffineSchemePoints B S hS Y ↦
-        yonedaSheaf B S hS r.val.1) (q p)) ≫
-      Sigma.desc (fun r : NoetherianAffineSchemePoints B S hS Y ↦ r.val.2) =
+        yonedaSheaf B S hS r.1.1) (q p)) ≫
+      Sigma.desc (fun r : NoetherianAffineSchemePoints B S hS Y ↦ r.1.2) =
       Sigma.desc (fun p : Σ i : I, AffineSchemePoints B S hS (Yi i) ↦ p.2.2 ≫ c p.1) := by
     refine Sigma.hom_ext _ _ fun p ↦ ?_
-    simp only [Category.assoc, Sigma.ι_comp_desc_assoc, Sigma.ι_comp_desc, hv p]
+    simp only [Category.assoc, Sigma.ι_desc_assoc, Sigma.ι_desc, hv p]
   have _ : Epi (Sigma.desc (fun p : Σ i : I, AffineSchemePoints B S hS (Yi i) ↦
       v p ≫ Sigma.ι (fun r : NoetherianAffineSchemePoints B S hS Y ↦
-        yonedaSheaf B S hS r.val.1) (q p)) ≫
-      Sigma.desc (fun r : NoetherianAffineSchemePoints B S hS Y ↦ r.val.2)) := by
+        yonedaSheaf B S hS r.1.1) (q p)) ≫
+      Sigma.desc (fun r : NoetherianAffineSchemePoints B S hS Y ↦ r.1.2)) := by
     rw [hcomp]; exact hepi
   exact epi_of_epi (Sigma.desc (fun p : Σ i : I, AffineSchemePoints B S hS (Yi i) ↦
     v p ≫ Sigma.ι (fun r : NoetherianAffineSchemePoints B S hS Y ↦
-      yonedaSheaf B S hS r.val.1) (q p))) _
+      yonedaSheaf B S hS r.1.1) (q p))) _
 
 /-! ### Stacks 0GHZ -/
 

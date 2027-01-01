@@ -141,9 +141,9 @@ reaches the same equation through the dévissage of [Stacks, Tag 01YH] and [Stac
 rank-general tag is proved outright, and the invertible case is read off it. -/
 public theorem invertibleCurveDegree_tensorSheaf_eq_add_of_topologicalKrullDim_le_one [IsProper f]
     (hdim : topologicalKrullDim X ≤ 1) (M N : X.Modules)
-    (hM : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M)
-    (hN : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property N)
-    (hMN : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
+    (hM : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M)
+    (hN : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N)
+    (hMN : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
       ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨X.toRingedSpace.presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ (X.toRingedSpace.presheaf)
           (forget₂ CommRingCat RingCat)
@@ -159,8 +159,7 @@ public theorem invertibleCurveDegree_tensorSheaf_eq_add_of_topologicalKrullDim_l
   have := hN
   have := hMN
   have h := curveDegree_tensorSheaf_eq_add_of_topologicalKrullDim_le_one k f hdim M N 1 1
-  have e : ∀ (P : X.Modules)
-      (hP : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property P),
+  have e : ∀ (P : X.Modules) (hP : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 P),
       @invertibleCurveDegree k _ X f _ hdim P hP = curveDegree k f hdim P 1 := fun P hP =>
     have := hP
     have := SheafOfModules.isFiniteLocallyFreeOfRank_one_of_isInvertible X P
@@ -215,7 +214,7 @@ The restriction `𝓛|_C` is ample by [Stacks, Tag 01PU],
 public theorem invertibleCurveDegree_pullback_pos_of_isAmple [IsProper f] {C : Scheme.{u}}
     (i : C ⟶ X) [IsClosedImmersion i] [IsCurve k (i ≫ f)]
     (hdim : topologicalKrullDim C ≤ 1) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
     (hL : Scheme.Modules.IsAmple X L) :
     0 < @invertibleCurveDegree k _ C (i ≫ f) inferInstance hdim
       ((Scheme.Modules.pullback i).obj L)
@@ -246,7 +245,7 @@ hypothesis. So this is the tag's own family `C₁, …, C_t` and its own conclus
   `isAmple_iff_forall_invertibleCurveDegree_reducedComponent_pos`"]
 public theorem invertibleCurveDegree_reducedComponent_pos_of_isAmple [IsProper f]
     (hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
     (hL : Scheme.Modules.IsAmple X L) (ξ : genericPointsOne X) :
     0 < @invertibleCurveDegree k _ (reducedComponent X ξ) (reducedComponentι X ξ ≫ f)
       (isProper_reducedComponentι_comp k f ξ)

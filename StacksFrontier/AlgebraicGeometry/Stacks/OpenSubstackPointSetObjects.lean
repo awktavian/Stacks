@@ -63,8 +63,8 @@ theorem property_of_pointsWithin (U : OpenSubstack 𝒳) {x : 𝒳.val.val.obj}
   set Sub := fullSubcategoryBaseChangeSubfunctor 𝒳 hP y with hSubdef
   obtain ⟨E⟩ := nonempty_equivalenceOver_fullSubcategoryBaseChange 𝒳 hP y hy
   obtain ⟨F, hF, ⟨eF⟩⟩ := U.isOpenImmersion.1 T y hy
-  have hSub : IsAlgebraicSpace B T.left.obj T.left.property Sub.toFunctor :=
-    isAlgebraicSpace_of_iso B T.left.obj T.left.property
+  have hSub : IsAlgebraicSpace B T.left.1 T.left.2 Sub.toFunctor :=
+    isAlgebraicSpace_of_iso B T.left.1 T.left.2
       (PresheafOfCategories.isoOfEquivalenceOver E eF) hF
   have hOI := U.isOpenImmersion.2 T y hy Sub.toFunctor hSub ⟨E⟩
   have _ : (Space.openImmersionProperty B S hS).RespectsIso :=
@@ -75,10 +75,10 @@ theorem property_of_pointsWithin (U : OpenSubstack 𝒳) {x : 𝒳.val.val.obj}
   set Range := Subfunctor.range (OverShriek.relocalizeToYoneda T.hom Sub.toFunctor)
   have hRange : Space.IsOpenSubspace B S hS Range :=
     Space.isOpenSubspace_range_of_isOpenImmersion_of_isAlgebraicSpace B S hS _
-      (isAlgebraicSpace_viewOver B T.left.obj S T.left.property hS T.hom Sub.toFunctor hSub) hOI'
+      (isAlgebraicSpace_viewOver B T.left.1 S T.left.2 hS T.hom Sub.toFunctor hSub) hOI'
   have hx' : pointsWithin 𝒳 (U.pointSet B S hS) (y.obj (Over.mk (𝟙 T.left))) :=
     pointsWithin_of_hom 𝒳 _ ξ.hom hx
-  have hlift : ∀ (c : BigFppfOver B T.left.obj T.left.property) (t : c ⟶ Over.mk (𝟙 T.left)),
+  have hlift : ∀ (c : BigFppfOver B T.left.1 T.left.2) (t : c ⟶ Over.mk (𝟙 T.left)),
       p.IsHomLift ((Over.map T.hom).map t ≫ eqToHom hT') (y.map t ≫ ξ.hom) := fun c t => by
     have : p.IsHomLift ((Over.map T.hom).map t) (y.map t) :=
       Functor.isHomLift_map_of_comp_eq hy ((Over.map T.hom).map t) t
@@ -89,7 +89,7 @@ theorem property_of_pointsWithin (U : OpenSubstack 𝒳) {x : 𝒳.val.val.obj}
     intro v
     obtain ⟨pv, hpv⟩ := Space.exists_fieldValuedPoint_schemePoint_eq B S hS T
       (Space.pointsToScheme B S hS T v)
-    let a : BigFppfOver B T.left.obj T.left.property := Over.mk pv.value.left
+    let a : BigFppfOver B T.left.1 T.left.2 := Over.mk pv.value.left
     let ta0 : a ⟶ Over.mk (𝟙 T.left) := Over.homMk pv.value.left (Category.comp_id _)
     let r0 : FieldValuedPoint B S hS 𝒳.val.val :=
       { carrier := pv.carrier
@@ -104,10 +104,10 @@ theorem property_of_pointsWithin (U : OpenSubstack 𝒳) {x : 𝒳.val.val.obj}
     have hr : U.property r.obj := hP m1 hq'
     let m' : r.obj ⟶ x := m ≫ y.map ta0 ≫ ξ.hom
     let tt : p.obj r.obj ⟶ T := p.map m'
-    let a' : BigFppfOver B T.left.obj T.left.property := Over.mk tt.left
+    let a' : BigFppfOver B T.left.1 T.left.2 := Over.mk tt.left
     let ta : a' ⟶ Over.mk (𝟙 T.left) := Over.homMk tt.left (Category.comp_id _)
     let e : (Over.map T.hom).obj a' ⟶ p.obj r.obj := Over.homMk (𝟙 _) (by
-      change 𝟙 _ ≫ _ = tt.left ≫ T.hom
+      show 𝟙 _ ≫ _ = tt.left ≫ T.hom
       rw [Category.id_comp, Over.w tt])
     have he : (Over.map T.hom).map ta ≫ eqToHom hT' = e ≫ tt := by
       ext
@@ -126,7 +126,7 @@ theorem property_of_pointsWithin (U : OpenSubstack 𝒳) {x : 𝒳.val.val.obj}
       ext Z f
       rfl
     have hne : Nonempty ((BigFppfOver.toScheme B S hS).obj W'') := by
-      change Nonempty ((BigFppfOver.toScheme B S hS).obj (p.obj r.obj))
+      show Nonempty ((BigFppfOver.toScheme B S hS).obj (p.obj r.obj))
       rw [r.over]
       exact ⟨r.isSpec.inv (Classical.arbitrary _)⟩
     obtain ⟨w0⟩ := hne
@@ -147,11 +147,11 @@ theorem property_of_pointsWithin (U : OpenSubstack 𝒳) {x : 𝒳.val.val.obj}
       have := IsHomLift.fac' p ((p.map m ≫ eqToHom (Functor.congr_obj hy a)) ≫
         ((Over.map T.hom).map ta0 ≫ eqToHom hT')) m'
       simpa using this
-    change B.inclusion.map tt.left w0 = B.inclusion.map pv.value.left _
+    show B.inclusion.map tt.left w0 = B.inclusion.map pv.value.left _
     rw [htt]
     simp only [Over.comp_left, Functor.map_comp, Scheme.Hom.comp_apply]
     have hsub : Subsingleton (B.inclusion.obj a.left) := by
-      change Subsingleton (Spec (.of pv.carrier))
+      show Subsingleton (Spec (.of pv.carrier))
       infer_instance
     exact congrArg (fun z => (B.inclusion.map pv.value.left) z) (@Subsingleton.elim _ hsub _ _)
   have hle : (⊤ : Subfunctor (yoneda.obj T)) ≤ Range :=
@@ -162,7 +162,7 @@ theorem property_of_pointsWithin (U : OpenSubstack 𝒳) {x : 𝒳.val.val.obj}
   obtain ⟨⟨ψ, s⟩, hψ⟩ := e
   have hψ1 : ψ = 𝟙 T.left := congrArg CommaMorphism.left he
   subst hψ1
-  exact s.property
+  exact s.2
 
 /-- The objects of an open substack are exactly the objects every point seen by which lies in its
 point set. -/
@@ -182,12 +182,12 @@ point of `|𝒳|` seen by `y T` lies in `Ω`. -/
 theorem exists_isOpen_mem_iff_and_pointsWithin_iff (𝒳 : AlgebraicStacks.{u, w} B S hS)
     (Ω : Set (points B S hS 𝒳.val.val 𝒳.val.property))
     (hΩ : @IsOpen _ (pointTopology B S hS 𝒳.val) Ω) (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒳.val.val.obj)
+    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒳.val.val.obj)
     (hy : y ⋙ 𝒳.val.val.p = Over.map U.hom) :
     ∃ V : Set ((BigFppfOver.toScheme B S hS).obj U), IsOpen V ∧
       (∀ z, pointsMap B S hS (schemeSlice B S hS U).val (schemeSlice B S hS U).property
           𝒳.val.property ⟨y, hy⟩ z ∈ Ω ↔ schemeSlicePoint U z ∈ V) ∧
-      ∀ T : BigFppfOver B U.left.obj U.left.property,
+      ∀ T : BigFppfOver B U.left.1 U.left.2,
         pointsWithin 𝒳 Ω (y.obj T) ↔ Set.range (B.inclusion.map T.hom) ⊆ V := by
   let F : (schemeSlice B S hS U).val ⥤ᵇ 𝒳.val.val := ⟨y, hy⟩
   let := pointTopology B S hS (schemeSlice B S hS U)
@@ -205,14 +205,13 @@ seen by `y T` lies in `⋃ᵢ |𝒰ᵢ|`. Then every point of `T` lies in an ope
 that `y V` is an object of one of the `𝒰ᵢ`. -/
 theorem exists_isOpenImmersion_property_of_pointsWithin_iUnion {I : Type*}
     (𝒰 : I → OpenSubstack 𝒳) (T : BigFppfOver B S hS)
-    (y : BigFppfOver B T.left.obj T.left.property ⥤ 𝒳.val.val.obj)
+    (y : BigFppfOver B T.left.1 T.left.2 ⥤ 𝒳.val.val.obj)
     (hy : y ⋙ 𝒳.val.val.p = Over.map T.hom)
     (hW : pointsWithin 𝒳 (⋃ i, (𝒰 i).pointSet B S hS) (y.obj (Over.mk (𝟙 T.left))))
     (t : (BigFppfOver.toScheme B S hS).obj T) :
-    ∃ (V : BigFppfOver B T.left.obj T.left.property) (j : V ⟶ Over.mk (𝟙 T.left)),
-      _root_.AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B T.left.obj
-          T.left.property).map j) ∧
-      t ∈ Set.range ((BigFppfOver.toScheme B T.left.obj T.left.property).map j) ∧
+    ∃ (V : BigFppfOver B T.left.1 T.left.2) (j : V ⟶ Over.mk (𝟙 T.left)),
+      _root_.AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B T.left.1 T.left.2).map j) ∧
+      t ∈ Set.range ((BigFppfOver.toScheme B T.left.1 T.left.2).map j) ∧
       ∃ i, (𝒰 i).property (y.obj V) := by
   let F : (schemeSlice B S hS T).val ⥤ᵇ 𝒳.val.val := ⟨y, hy⟩
   obtain ⟨z, hz⟩ : ∃ z, schemeSlicePoint T z = t := by
@@ -227,7 +226,7 @@ theorem exists_isOpenImmersion_property_of_pointsWithin_iUnion {I : Type*}
     ((𝒰 i).isOpen_pointSet B S hS) T y hy
   have htV : t ∈ Vi := hz ▸ (hΩVi z).1 hi
   obtain ⟨V, j, hj, hjrange, -⟩ := exists_restrict_bigFppfOver
-    (Over.mk (𝟙 (B.obj T.left.property)) : BigFppfOver B T.left.obj T.left.property) ⟨Vi, hVi⟩
+    (Over.mk (𝟙 (B.obj T.left.2)) : BigFppfOver B T.left.1 T.left.2) ⟨Vi, hVi⟩
   refine ⟨V, j, hj, hjrange ▸ htV, i, ?_⟩
   refine (𝒰 i).property_of_pointsWithin ((hVT V).2 ?_)
   have hVhom : V.hom = j.left := by simpa using (Over.w j).symm

@@ -110,7 +110,7 @@ theorem exists_pointsMap_eq_of_twoCommSq {ι : Type v} {𝒳 : AlgebraicStacks.{
     (Mi : ι → AlgebraicSpaces B S hS)
     (fi : ∀ i, 𝒳i i ⟶ algebraicSpaceStack.{u, w} B S hS (Mi i).obj (Mi i).property)
     (b : ∀ i, Mi i ⟶ M)
-    (hcomm : ∀ i, Nonempty ((fi i).hom ≫ (associatedMap B S hS (b i).hom).val ≅ (g i).hom ≫ f.hom))
+    (hcomm : ∀ i, Nonempty ((fi i).hom ≫ (associatedMap B S hS (b i).hom).1 ≅ (g i).hom ≫ f.hom))
     (z : Space.points B S hS M.obj) :
     ∃ i y, Space.pointsMap B S hS (Mi i).obj (b i).hom y = z := by
   obtain ⟨x, hx⟩ := hf (spacePointsEquiv B S hS M.obj z)
@@ -148,7 +148,7 @@ theorem isLocallyOfFiniteType_of_wellNighAffine_etale_moduli_cover {ι : Type v}
     (hp : AlgebraicStacks.IsLocallyOfFiniteType B S hS p) {M : AlgebraicSpaces B S hS}
     (f : 𝒳 ⟶ algebraicSpaceStack.{u, w} B S hS M.obj M.property)
     (hf : Function.Surjective (AlgebraicStacks.pointsMap B S hS f)) (q : M ⟶ Y)
-    (hq : Nonempty (f.hom ≫ (associatedMap B S hS q.hom).val ≅ p.hom))
+    (hq : Nonempty (f.hom ≫ (associatedMap B S hS q.hom).1 ≅ p.hom))
     (𝒳i : ι → AlgebraicStacks.{u, w} B S hS) (h𝒳i : ∀ i, IsWellNighAffine.{u, w} B S hS (𝒳i i))
     (g : ∀ i, 𝒳i i ⟶ 𝒳) (hgrep : ∀ i, IsRepresentableByAlgebraicSpaces B S hS (g i).hom.hom)
     (hget : ∀ i, IsEtale B S hS (g i))
@@ -158,8 +158,7 @@ theorem isLocallyOfFiniteType_of_wellNighAffine_etale_moduli_cover {ι : Type v}
     (fi : ∀ i, 𝒳i i ⟶ algebraicSpaceStack.{u, w} B S hS (Mi i).obj (Mi i).property)
     (hfi : ∀ i, IsCategoricalModuliSpace B S hS (Mi i) (fi i).hom) (b : ∀ i, Mi i ⟶ M)
     (hb : ∀ i, Space.IsEtale B S hS (b i).hom)
-    (hcomm : ∀ i,
-        Nonempty ((fi i).hom ≫ (associatedMap B S hS (b i).hom).val ≅ (g i).hom ≫ f.hom)) :
+    (hcomm : ∀ i, Nonempty ((fi i).hom ≫ (associatedMap B S hS (b i).hom).1 ≅ (g i).hom ≫ f.hom)) :
     Space.IsLocallyOfFiniteType B S hS q.hom := by
   refine Space.isLocallyOfFiniteType_of_isEtale_cover B S hS Mi b hb
     (exists_pointsMap_eq_of_twoCommSq B S hS f hf 𝒳i g hg Mi fi b hcomm) q (fun i => ?_)
@@ -169,7 +168,7 @@ theorem isLocallyOfFiniteType_of_wellNighAffine_etale_moduli_cover {ι : Type v}
     (AlgebraicStacks.isLocallyOfFiniteType_of_isEtale B S hS (g i) (hgrep i) (hget i)) hp
   refine isLocallyOfFiniteType_of_isWellNighAffine_of_isCategoricalModuliSpace B S hS (𝒳i i)
     (h𝒳i i) hY (g i ≫ p) hpi (fi i) (hfi i) (b i ≫ q) ⟨?_⟩
-  change (fi i).hom ≫ (associatedMap B S hS ((b i).hom ≫ q.hom)).val ≅ (g i).hom ≫ p.hom
+  show (fi i).hom ≫ (associatedMap B S hS ((b i).hom ≫ q.hom)).1 ≅ (g i).hom ≫ p.hom
   rw [associatedMap_comp]
   exact comp_iso_of_comp_isos ε η
 
@@ -185,7 +184,7 @@ theorem isLocallyOfFiniteType_of_wellNighAffine_etale_moduli_squares {ι : Type 
     (hp : AlgebraicStacks.IsLocallyOfFiniteType B S hS p) {M : AlgebraicSpaces B S hS}
     (f : 𝒳 ⟶ algebraicSpaceStack.{u, w} B S hS M.obj M.property)
     (hf : IsCategoricalModuliSpace B S hS M f.hom) (hUH : UniversalHomeomorphism B S hS f)
-    (q : M ⟶ Y) (hq : Nonempty (f.hom ≫ (associatedMap B S hS q.hom).val ≅ p.hom))
+    (q : M ⟶ Y) (hq : Nonempty (f.hom ≫ (associatedMap B S hS q.hom).1 ≅ p.hom))
     (𝒳i : ι → AlgebraicStacks.{u, w} B S hS) (h𝒳i : ∀ i, IsWellNighAffine.{u, w} B S hS (𝒳i i))
     (g : ∀ i, 𝒳i i ⟶ 𝒳) (hgrep : ∀ i, IsRepresentableByAlgebraicSpaces B S hS (g i).hom.hom)
     (hget : ∀ i, IsEtale B S hS (g i))
@@ -194,12 +193,12 @@ theorem isLocallyOfFiniteType_of_wellNighAffine_etale_moduli_squares {ι : Type 
     (hsq : ∀ i, ∃ (M₀ M' : AlgebraicSpaces B S hS)
       (f₀ : 𝒳 ⟶ algebraicSpaceStack.{u, w} B S hS M₀.obj M₀.property)
       (f' : 𝒳i i ⟶ algebraicSpaceStack.{u, w} B S hS M'.obj M'.property) (g' : M' ⟶ M₀),
-      f'.hom ≫ (associatedMap B S hS g'.hom).val = (g i).hom ≫ f₀.hom ∧
+      f'.hom ≫ (associatedMap B S hS g'.hom).1 = (g i).hom ≫ f₀.hom ∧
         Space.IsEtale B S hS g'.hom ∧ IsUniformCategoricalModuliSpace B S hS M₀ f₀.hom ∧
           IsUniformCategoricalModuliSpace B S hS M' f'.hom) :
     Space.IsLocallyOfFiniteType B S hS q.hom := by
   choose M₀ M' f₀ f' g' hcomm hg' hu₀ hu' using hsq
-  have he : ∀ i, ∃ e : M₀ i ≅ M, (f₀ i).hom ≫ (associatedMap B S hS e.hom.hom).val = f.hom :=
+  have he : ∀ i, ∃ e : M₀ i ≅ M, (f₀ i).hom ≫ (associatedMap B S hS e.hom.hom).1 = f.hom :=
     fun i => exists_iso_of_isCategoricalModuliSpace B S hS
       (isCategoricalModuliSpace_of_isUniformCategoricalModuliSpace B S hS (hu₀ i)) hf
   choose e he using he
@@ -214,7 +213,7 @@ theorem isLocallyOfFiniteType_of_wellNighAffine_etale_moduli_squares {ι : Type 
     (fun i => Space.isEtale_comp B S hS (hg' i)
       (Space.isEtale_of_isIso B S hS ((ObjectProperty.ι _).map (e i).hom)))
     (fun i => ⟨?_⟩)
-  change (f' i).hom ≫ (associatedMap B S hS ((g' i).hom ≫ (e i).hom.hom)).val ≅ (g i).hom ≫ f.hom
+  show (f' i).hom ≫ (associatedMap B S hS ((g' i).hom ≫ (e i).hom.hom)).1 ≅ (g i).hom ≫ f.hom
   rw [associatedMap_comp]
   exact comp_iso_of_comp_isos (eqToIso (hcomm i)) (eqToIso (he i))
 

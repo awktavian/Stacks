@@ -110,7 +110,7 @@ private lemma isPurelyInseparable_comp_algebraMap_of_splits
   let : Algebra L M := χ.toAlgebra
   have hχ : χ.comp (algebraMap K L) = ψ.comp (algebraMap K E) := by
     ext a
-    change θ (algebraMap L T (algebraMap K L a)) =
+    show θ (algebraMap L T (algebraMap K L a)) =
       θ (algebraMap E T (algebraMap K E a))
     rw [← IsScalarTower.algebraMap_apply K L T, ← IsScalarTower.algebraMap_apply K E T]
   let R : IntermediateField L M := IntermediateField.adjoin L (Set.range ψ)
@@ -119,10 +119,11 @@ private lemma isPurelyInseparable_comp_algebraMap_of_splits
     intro z hz
     clear hz
     obtain ⟨t, rfl⟩ := hθ z
-    induction t using TensorProduct.inductionOn with
+    induction t using TensorProduct.induction_on with
+    | zero => simpa only [map_zero] using R.zero_mem
     | tmul a b =>
         have hab : (a ⊗ₜ[K] b : T) = algebraMap L T a * algebraMap E T b := by
-          change (a ⊗ₜ[K] b : T) = (a ⊗ₜ[K] (1 : E)) * ((1 : L) ⊗ₜ[K] b)
+          show (a ⊗ₜ[K] b : T) = (a ⊗ₜ[K] (1 : E)) * ((1 : L) ⊗ₜ[K] b)
           simp [Algebra.TensorProduct.tmul_mul_tmul]
         rw [hab, map_mul]
         exact R.mul_mem (R.algebraMap_mem a) (IntermediateField.subset_adjoin L _ ⟨b, rfl⟩)
@@ -157,7 +158,7 @@ private lemma isIsolatedPoint_asFiber_pullback_snd
     dsimp [qW]
     infer_instance
   have he : IsOpenImmersion e := by
-    change IsOpenImmersion (pullback.map (W.ι ≫ f) g f g W.ι (𝟙 Y) (𝟙 S) _ _)
+    show IsOpenImmersion (pullback.map (W.ι ≫ f) g f g W.ι (𝟙 Y) (𝟙 S) _ _)
     infer_instance
   have hrange : Set.range e = pullback.fst f g ⁻¹' Set.range W.ι ∩
       pullback.snd f g ⁻¹' Set.range (𝟙 Y) :=
@@ -178,7 +179,7 @@ private lemma isIsolatedPoint_asFiber_pullback_snd
         (x := yW)).mp hq'
     simpa [hyW] using hq''
   have : LocallyOfFiniteType q := inferInstance
-  change IsOpen ({q.asFiber y} : Set (q.fiber (q y)))
+  show IsOpen ({q.asFiber y} : Set (q.fiber (q y)))
   exact Scheme.Hom.quasiFiniteAt_iff_isOpen_singleton_asFiber.mp hq
 
 /-- **A pushout of commutative rings over a module-finite leg is module-finite.** Transporting
@@ -305,7 +306,7 @@ private lemma injOn_pullback_fst_fiber_of_isIso_residueFieldMap {X S U : Scheme.
   obtain ⟨a', rfl⟩ := (q.range_fiberι u).ge ha
   obtain ⟨b', rfl⟩ := (q.range_fiberι u).ge hb
   have : l a' = l b' := (f.fiberι (g u)).isEmbedding.injective (by
-    change (l ≫ f.fiberι (g u)) a' = (l ≫ f.fiberι (g u)) b'
+    show (l ≫ f.fiberι (g u)) a' = (l ≫ f.fiberι (g u)) b'
     rwa [← hfac])
   exact congrArg (q.fiberι u) (l.isEmbedding.injective this)
 
@@ -421,24 +422,24 @@ theorem exists_etale_finite_opens_of_isolated_fiber_points
       point := U'.point
       toBase := U'.toBase ≫ U.toBase
       map_point := by
-        change U.toBase (U'.toBase U'.point) = s
+        show U.toBase (U'.toBase U'.point) = s
         exact congrArg U.toBase U'.map_point |>.trans U.map_point }
   let β := {z : ↥(pullback f U.toBase) // z ∈ Set.range y}
   have : Finite β := (Set.finite_range y).to_subtype
   let : Fintype β := Fintype.ofFinite β
-  let pick : β → Fin N := fun z => Classical.choose z.property
-  have pick_spec : ∀ z : β, y (pick z) = z.val := fun z => Classical.choose_spec z.property
+  let pick : β → Fin N := fun z => Classical.choose z.2
+  have pick_spec : ∀ z : β, y (pick z) = z.1 := fun z => Classical.choose_spec z.2
   let loc : β → Fin n := fun z => (eFin (pick z)).1
-  have loc_image : ∀ z : β, (pullback.fst f U.toBase) z.val = x (loc z) := by
+  have loc_image : ∀ z : β, (pullback.fst f U.toBase) z.1 = x (loc z) := by
     intro z
     rw [← pick_spec z]
     exact hxfst (pick z)
   let J : Fin n → Type u := fun i => {z : β // loc z = i}
   let m : Fin n → ℕ := fun i => Fintype.card (J i)
   let eJ : ∀ i, Fin (m i) ≃ J i := fun i => (Fintype.equivFin (J i)).symm
-  let beta : ∀ i, Fin (m i) → β := fun i j => (eJ i j).val
+  let beta : ∀ i, Fin (m i) → β := fun i j => (eJ i j).1
   let idx : ∀ i, Fin (m i) → Fin N := fun i j => pick (beta i j)
-  have idx_mem : ∀ i j, (eFin (idx i j)).1 = i := fun i j => (eJ i j).property
+  have idx_mem : ∀ i j, (eFin (idx i j)).1 = i := fun i j => (eJ i j).2
   let eAssoc := pullbackLeftPullbackSndIso f U.toBase U'.toBase
   let r : ∀ k, (V' k).toScheme ⟶ pullback f W.toBase :=
     fun k => (V' k).ι ≫ eAssoc.hom
@@ -449,11 +450,11 @@ theorem exists_etale_finite_opens_of_isolated_fiber_points
   let v : ∀ i j, V i j := fun i j => (eV i j).hom (v' (idx i j))
   have hAssocSnd : eAssoc.hom ≫ pullback.snd f W.toBase =
       pullback.snd q U'.toBase := by
-    change eAssoc.hom ≫ pullback.snd f (U'.toBase ≫ U.toBase) = _
+    show eAssoc.hom ≫ pullback.snd f (U'.toBase ≫ U.toBase) = _
     exact pullbackLeftPullbackSndIso_hom_snd f U.toBase U'.toBase
   have hAssocFst : eAssoc.hom ≫ pullback.fst f W.toBase =
       pullback.fst q U'.toBase ≫ pullback.fst f U.toBase := by
-    change eAssoc.hom ≫ pullback.fst f (U'.toBase ≫ U.toBase) = _
+    show eAssoc.hom ≫ pullback.fst f (U'.toBase ≫ U.toBase) = _
     exact pullbackLeftPullbackSndIso_hom_fst f U.toBase U'.toBase
   have hyRange : ∀ i (z : ↥(pullback f U.toBase)),
       q z = U.point → (pullback.fst f U.toBase) z = x i → z ∈ Set.range y := by
@@ -462,11 +463,11 @@ theorem exists_etale_finite_opens_of_isolated_fiber_points
     let z' := (pullbackSymmetry U.toBase f).inv z
     let t := e z'
     have hz'fst : pullback.fst U.toBase f z' = U.point := by
-      change pullback.fst U.toBase f ((pullbackSymmetry U.toBase f).inv z) = _
+      show pullback.fst U.toBase f ((pullbackSymmetry U.toBase f).inv z) = _
       rw [← Scheme.Hom.comp_apply, pullbackSymmetry_inv_comp_fst]
       exact hzu
     have hz'snd : pullback.snd U.toBase f z' = x i := by
-      change pullback.snd U.toBase f ((pullbackSymmetry U.toBase f).inv z) = _
+      show pullback.snd U.toBase f ((pullbackSymmetry U.toBase f).inv z) = _
       rw [← Scheme.Hom.comp_apply, pullbackSymmetry_inv_comp_snd]
       exact hzx
     have hT : t.1 = T i := by
@@ -485,18 +486,18 @@ theorem exists_etale_finite_opens_of_isolated_fiber_points
       have htc := Scheme.Pullback.tensorCongr_SpecTensorTo hT
       have htc' := congrArg (fun a => a p) htc
       have hmap : (Spec.map eTensor.hom) p = t.2 := by
-        change (Spec.map eTensor.inv ≫ Spec.map eTensor.hom) t.2 = t.2
+        show (Spec.map eTensor.inv ≫ Spec.map eTensor.hom) t.2 = t.2
         rw [← Spec.map_comp]
         simp
       calc
         (T i).SpecTensorTo p = t.1.SpecTensorTo ((Spec.map eTensor.hom) p) := htc'.symm
         _ = t.1.SpecTensorTo t.2 := by rw [hmap]
         _ = z' := by
-          change e.symm (e z') = z'
+          show e.symm (e z') = z'
           exact e.symm_apply_apply z'
     obtain ⟨k, hk⟩ := eFin.surjective ⟨i, p⟩
     refine ⟨k, ?_⟩
-    change (pullbackSymmetry U.toBase f).hom
+    show (pullbackSymmetry U.toBase f).hom
       ((T (eFin k).1).SpecTensorTo (eFin k).2) = z
     rw [hk]
     have hh := congrArg (pullbackSymmetry U.toBase f).hom hSpec
@@ -553,11 +554,11 @@ theorem exists_etale_finite_opens_of_isolated_fiber_points
         ((V i j).ι ≫ pullback.fst f W.toBase) (v i j) =
             ((V' k).ι ≫ pullback.fst q U'.toBase ≫ pullback.fst f U.toBase)
               (v' k) := by
-                change ((V i j).ι ≫ pullback.fst f W.toBase)
+                show ((V i j).ι ≫ pullback.fst f W.toBase)
                   ((eV i j).hom (v' k)) = _
                 exact congrArg (fun a => a (v' k)) hproj'
         _ = (pullback.fst f U.toBase) (y k) := by
-          change pullback.fst f U.toBase
+          show pullback.fst f U.toBase
             (pullback.fst q U'.toBase ((V' k).ι (v' k))) = _
           exact congrArg (pullback.fst f U.toBase) (hfst k)
         _ = x ((eFin k).1) := hxfst k
@@ -573,7 +574,7 @@ theorem exists_etale_finite_opens_of_isolated_fiber_points
     have hpg' : (g'.residueFieldMap (v' k)).hom.IsPurelyInseparable := by
       let t := (V' k).ι ≫ pullback.fst q U'.toBase
       have ht : (q.residueFieldMap (t (v' k))).hom.IsPurelyInseparable := by
-        change RingHom.IsPurelyInseparable
+        show RingHom.IsPurelyInseparable
           (q.residueFieldMap (((V' k).ι ≫ pullback.fst q U'.toBase) (v' k))).hom
         rw [hfst k]
         exact hypure k
@@ -608,11 +609,10 @@ theorem exists_etale_finite_opens_of_isolated_fiber_points
         simp only [← Scheme.Hom.comp_apply, Iso.hom_inv_id, Category.id_comp]
         exact hfst (idx i j)
       calc
-        (beta i j).val = y (idx i j) := (pick_spec (beta i j)).symm
+        (beta i j).1 = y (idx i j) := (pick_spec (beta i j)).symm
         _ = y (idx i' j') := by rw [← hb, ← hb, hcenters]
-        _ = (beta i' j').val := pick_spec (beta i' j')
-    have hi : i = i' := (eJ i j).property.symm.trans ((congrArg loc hbeta).trans
-        (eJ i' j').property)
+        _ = (beta i' j').1 := pick_spec (beta i' j')
+    have hi : i = i' := (eJ i j).2.symm.trans ((congrArg loc hbeta).trans (eJ i' j').2)
     apply Sigma.ext hi
     subst i'
     exact ((eJ i).injective (Subtype.ext hbeta)).heq
@@ -632,9 +632,9 @@ theorem exists_etale_finite_opens_of_isolated_fiber_points
         _ = pullback.fst f W.toBase z := congrArg (pullback.fst f W.toBase) hez
         _ = x i := hzx
     have hbase : q (pullback.fst q U'.toBase z') = U.point := by
-      change (pullback.fst q U'.toBase ≫ q) z' = U.point
+      show (pullback.fst q U'.toBase ≫ q) z' = U.point
       rw [pullback.condition]
-      change U'.toBase (pullback.snd q U'.toBase z') = U.point
+      show U'.toBase (pullback.snd q U'.toBase z') = U.point
       rw [hz'snd, U'.map_point]
     let b : β := ⟨pullback.fst q U'.toBase z', hyRange i _ hbase hz'fst⟩
     have hb : loc b = i := hx_injective ((loc_image b).symm.trans hz'fst)

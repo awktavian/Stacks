@@ -44,9 +44,6 @@ along the filtration.
 * [Stacks Project, Tag 0EQZ](https://stacks.math.columbia.edu/tag/0EQZ)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory MonoidalCategory

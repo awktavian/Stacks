@@ -62,8 +62,9 @@ open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite Topological
 open RingedSpaceModuleAdjunction Stacks.DeRhamDirectImage AlgebraicGeometry.ProperSmoothDeRham
 open scoped Stacks.Topology.SheafTensorAdditiveOnOpens CategoryTheory.Prod
 
-attribute [local implicit_reducible] StacksDraft.KFlat.modulePullback
-  StacksDraft.KFlat.modulePushforward Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] TopCat.Sheaf StacksDraft.KFlat.modulePullback
+  StacksDraft.KFlat.modulePushforward CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.Tensor.ringSheaf
 
 universe u
 
@@ -260,7 +261,8 @@ abbrev unitTensor (p : X ⟶ S)
     (U : (Opens X.carrier)ᵒᵖ) (x : F.val.obj U) (y : G.val.obj U) :
     (((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (inverseImageBase p).sheaf).obj
       F).obj G).val.obj U :=
-  ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction (inverseImageBase p).sheaf).unit.app
+  ((PresheafOfModules.sheafificationAdjunction
+    (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (inverseImageBase p).sheaf).obj)).unit.app
       (F.val.tensorObj G.val)).app U (x ⊗ₜ[(inverseImageBase p).sheaf.obj.obj U] y)
 
 /-- The wedge product on the `(a, b)` summand, on a local pure tensor. -/

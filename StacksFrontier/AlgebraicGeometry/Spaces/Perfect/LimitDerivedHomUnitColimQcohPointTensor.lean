@@ -69,12 +69,6 @@ none is proved here.
 * [Stacks Project, Tag 09RJ](https://stacks.math.columbia.edu/tag/09RJ)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.additive_representedTildeOfIso
-attribute [local instance] AlgebraicGeometry.Space.additive_spacesEtaleModelModulesEquiv_functor
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -82,6 +76,8 @@ open CategoryTheory CategoryTheory.Limits Opposite
 universe u
 
 namespace AlgebraicGeometry.Space
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance] RingedSite.hasSheafCompose_forget₂_ringCat
 
@@ -128,8 +124,7 @@ theorem exists_representedTilde_iso_of_isQuasicoherentOnSite
   have : PreservesFiniteLimits ε := preservesFiniteLimits_representedAssociatedModule B S hS T _
   refine ⟨DerivedCategory.Q.objPreimage M, ⟨?_⟩⟩
   exact DerivedCategory.Q.mapIso
-      ((Functor.mapHomologicalComplexCompIso (F := tilde.functor (CommRingCat.of A)) (G := ε)
-        (Iso.refl (representedTilde B S hS hA p))
+      ((Functor.mapHomologicalComplexCompIso (Iso.refl (representedTilde B S hS hA p))
         (ComplexShape.up ℤ)).app _).symm ≪≫
     (ε.mapDerivedCategoryFactors.app _).symm ≪≫
     ε.mapDerivedCategory.mapIso
@@ -153,7 +148,7 @@ no boundedness, finiteness or projectivity — and the point-tensor engine of
 theorem exists_pointTensor_iso_of_isQuasicoherentOnSite_of_iso
     (E : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
       (spacesEtaleModelRingedTopos B S hS X).O)))
-    (hE : ∀ n : ℤ, ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) n).obj
+    (hE : ∀ n : ℤ, ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) n).obj
       ((spacesEtaleModelDerivedEquiv B S hS X).functor.obj E)).IsQuasicoherentOnSite) :
     ∃ C : CochainComplex (ModuleCat.{u} A) ℤ,
       Nonempty (E ≅ DerivedCategory.Q.obj (((spacesEtaleModelPointTensor B S hS
@@ -181,7 +176,7 @@ theorem exists_pointTensor_iso_of_isQuasicoherentOnSite_of_iso
   have : Eq.inverse.Additive := Functor.additive_of_preserves_binary_products _
   let K := eX.functor.mapDerivedCategory.obj E
   have hK : ∀ n : ℤ, ((DerivedCategory.homologyFunctor
-      (Modules.{u, u} B S hS X.obj X.property) n).obj K).IsQuasicoherentOnSite := hE
+      (Modules.{u, u} B S hS X.1 X.2) n).obj K).IsQuasicoherentOnSite := hE
   have hK' := (derivedQuasicoherentPullback_iff B S hS g.inv
     (isEtale_hom_of_iso B S hS g.symm) K).2 fun n =>
       isQuasicoherentOnSite_etaleModulePullback B S hS _ _ _ (hK n)
@@ -216,8 +211,8 @@ theorem exists_pointTensor_iso_of_isQuasicoherentOnSite_of_iso
 `AlgebraicGeometry.Space.spacesEtaleModelDerivedEquiv`, which is the side the quasi-coherence
 hypothesis of Stacks 09RI is given on. -/
 theorem exists_pointTensor_iso_of_isQuasicoherentOnSite
-    (K : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
-    (hK : ∀ n : ℤ, ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) n).obj
+    (K : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (hK : ∀ n : ℤ, ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) n).obj
       K).IsQuasicoherentOnSite) :
     ∃ C : CochainComplex (ModuleCat.{u} A) ℤ,
       Nonempty (K ≅ (spacesEtaleModelDerivedEquiv B S hS X).functor.obj
@@ -227,7 +222,7 @@ theorem exists_pointTensor_iso_of_isQuasicoherentOnSite
   let e := spacesEtaleModelDerivedEquiv B S hS X
   obtain ⟨C, ⟨eC⟩⟩ := exists_pointTensor_iso_of_isQuasicoherentOnSite_of_iso B S hS hA p g
     (e.inverse.obj K) fun n => (SheafOfModules.isQuasicoherentOnSite _).prop_of_iso
-      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) n).mapIso
+      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) n).mapIso
         (e.counitIso.app K)).symm (hK n)
   exact ⟨C, ⟨(e.counitIso.app K).symm ≪≫ e.functor.mapIso eC⟩⟩
 
@@ -241,8 +236,8 @@ functions, which the site contains
 This is the form the affine leaf of Stacks 09RI needs — the hypothesis there is `IsAffineSpace`
 on the base of the base-changed system together with quasi-coherence of the second argument. -/
 theorem exists_pointTensor_iso_of_isQuasicoherentOnSite_of_isAffineSpace
-    (hX : IsAffineSpace B S hS X.obj) (K : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
-    (hK : ∀ n : ℤ, ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) n).obj
+    (hX : IsAffineSpace B S hS X.1) (K : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (hK : ∀ n : ℤ, ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) n).obj
       K).IsQuasicoherentOnSite) :
     ∃ (A : Type u) (_ : CommRing A) (hA : B.Contains (Spec (CommRingCat.of A)))
       (p : Spec (CommRingCat.of A) ⟶ S)

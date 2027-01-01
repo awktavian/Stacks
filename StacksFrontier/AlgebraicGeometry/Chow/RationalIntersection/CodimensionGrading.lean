@@ -105,15 +105,15 @@ its support, `Z_x` being the integral closed subscheme with generic point `x`. -
 theorem eq_sum_cycleAssociatedToClosedSubscheme_integralComponentAt [CompactSpace X] {k : ℤ}
     (α : CycleGroup C q k) :
     α = ∑ x ∈ (finite_support_cycleGroup C q k α).toFinset,
-      α.val x • cycleAssociatedToClosedSubscheme C q (integralComponentAt x).subschemeι k := by
+      α.1 x • cycleAssociatedToClosedSubscheme C q (integralComponentAt x).subschemeι k := by
   classical
   apply Subtype.ext
   apply Function.locallyFinsuppWithin.ext
   intro y
-  change cycleCoeffHom C q k y α = cycleCoeffHom C q k y (∑ x ∈ _, _)
+  show cycleCoeffHom C q k y α = cycleCoeffHom C q k y (∑ x ∈ _, _)
   rw [map_sum]
   simp only [map_zsmul, cycleCoeffHom_apply, smul_eq_mul]
-  by_cases hy : α.val y = 0
+  by_cases hy : α.1 y = 0
   · rw [hy, eq_comm]
     refine Finset.sum_eq_zero fun x hx ↦ ?_
     have hxy : y ≠ x := fun h ↦ (Set.Finite.mem_toFinset _).1 hx (h ▸ hy)
@@ -130,7 +130,7 @@ theorem mk_mem_closure_integralComponentAt [CompactSpace X] {k : ℤ} (α : Cycl
     QuotientAddGroup.mk' (rationalEquivalences C q k) α ∈ AddSubgroup.closure
       ((fun x ↦ QuotientAddGroup.mk' (rationalEquivalences C q k)
         (cycleAssociatedToClosedSubscheme C q (integralComponentAt x).subschemeι k)) ''
-          Function.support α.val) := by
+          Function.support α.1) := by
   rw [congrArg (QuotientAddGroup.mk' (rationalEquivalences C q k))
     (eq_sum_cycleAssociatedToClosedSubscheme_integralComponentAt C q α), map_sum]
   refine sum_mem fun x hx ↦ ?_
@@ -191,8 +191,8 @@ open Classical in
 /-- Restricting a cycle to an open and closed subscheme `V` and pushing it forward again keeps
 the coefficients at the points of `V` and kills those outside `V`. -/
 theorem properPushforward_cycleGroupOpensRestrict_apply (k : ℤ) (c : CycleGroup C q k) (y : X) :
-    (properPushforward C (V.ι ≫ q) q V.ι rfl k (cycleGroupOpensRestrict C q V k c)).val y =
-      if y ∈ V then c.val y else 0 := by
+    (properPushforward C (V.ι ≫ q) q V.ι rfl k (cycleGroupOpensRestrict C q V k c)).1 y =
+      if y ∈ V then c.1 y else 0 := by
   split_ifs with hy
   · exact properPushforward_opensRestrict_apply_self C q V k c ⟨y, hy⟩
   · have hVc : IsOpen (V : Set X)ᶜ := by
@@ -230,7 +230,7 @@ theorem clopenChowProjection_mk_integralComponentAt (k : ℤ) (x : X) :
         (cycleAssociatedToClosedSubscheme C q (integralComponentAt x).subschemeι k) else 0 := by
   rw [clopenChowProjection_mk]
   have hne : ∀ y, y ≠ x →
-      (cycleAssociatedToClosedSubscheme C q (integralComponentAt x).subschemeι k).val y = 0 :=
+      (cycleAssociatedToClosedSubscheme C q (integralComponentAt x).subschemeι k).1 y = 0 :=
     fun y hy ↦ cycleAssociatedToClosedSubscheme_integralComponentAt_of_ne C q k x hy
   split_ifs with hx
   on_goal 2 => rw [← map_zero (QuotientAddGroup.mk' (rationalEquivalences C q k))]
@@ -345,7 +345,7 @@ theorem codimensionProjection_integralComponentRationalClass (hX : IsCohenMacaul
   have hmem : x ∈ fibreOpens (isLocallyConstant_relativeDimension_sub_negativeLocalRingDimension
       C sX hX) (relativeDimension C.dimensionFunction sX x + i) ↔
       ringKrullDim (X.presheaf.stalk x) = i := by
-    change relativeDimension C.dimensionFunction sX x - negativeLocalRingDimension X x =
+    show relativeDimension C.dimensionFunction sX x - negativeLocalRingDimension X x =
       relativeDimension C.dimensionFunction sX x + i ↔ _
     rw [negativeLocalRingDimension_eq_neg hj, hj]
     refine ⟨fun h ↦ congrArg _ (by omega : j = i), fun h ↦ ?_⟩
@@ -355,8 +355,8 @@ theorem codimensionProjection_integralComponentRationalClass (hX : IsCohenMacaul
     DirectSum.lmap_lof, LinearMap.baseChange_tmul, AddMonoidHom.coe_toIntLinearMap,
     clopenChowProjection_mk_integralComponentAt]
   by_cases hx : ringKrullDim (X.presheaf.stalk x) = i
-  · rw [ite_eq_left (hmem.2 hx), ite_eq_left hx, DirectSum.lof_eq_of]
-  · rw [ite_eq_right (fun h ↦ hx (hmem.1 h)), ite_eq_right hx, TensorProduct.tmul_zero, map_zero]
+  · rw [if_pos (hmem.2 hx), if_pos hx, DirectSum.lof_eq_of]
+  · rw [if_neg (fun h ↦ hx (hmem.1 h)), if_neg hx, TensorProduct.tmul_zero, map_zero]
 
 /-- The projection onto `CH^i(X) ⊗ 𝐐` is the identity on `CH^i(X) ⊗ 𝐐`. -/
 theorem codimensionProjection_apply_of_mem (hX : IsCohenMacaulay X) {i : ℕ}
@@ -365,8 +365,8 @@ theorem codimensionProjection_apply_of_mem (hX : IsCohenMacaulay X) {i : ℕ}
   refine (Submodule.span_le (p := LinearMap.eqLocus (codimensionProjection C hX i)
     LinearMap.id)).2 ?_ hv
   rintro _ ⟨x, hx, rfl⟩
-  change codimensionProjection C hX i _ = _
-  rw [codimensionProjection_integralComponentRationalClass, ite_eq_left (Set.mem_ofPred_eq.mp hx)]
+  show codimensionProjection C hX i _ = _
+  rw [codimensionProjection_integralComponentRationalClass, if_pos (Set.mem_setOf_eq.mp hx)]
   rfl
 
 /-- The projection onto `CH^i(X) ⊗ 𝐐` kills `CH^j(X) ⊗ 𝐐` for `j ≠ i`. -/
@@ -376,8 +376,8 @@ theorem codimensionProjection_apply_of_mem_of_ne (hX : IsCohenMacaulay X) {i j :
   refine (Submodule.span_le (p := LinearMap.ker (codimensionProjection C hX i))).2 ?_ hv
   rintro _ ⟨x, hx, rfl⟩
   rw [SetLike.mem_coe, LinearMap.mem_ker, codimensionProjection_integralComponentRationalClass,
-    ite_eq_right]
-  rw [Set.mem_ofPred_eq.mp hx]
+    if_neg]
+  rw [Set.mem_setOf_eq.mp hx]
   exact fun h ↦ hji (by exact_mod_cast h)
 
 /-- **Stacks 0FE2 for rational Chow groups: `CH_*(X) ⊗ 𝐐 = ⨁_i CH^i(X) ⊗ 𝐐`** for `X`
@@ -421,9 +421,9 @@ theorem directSumRight_one_tmul_totalFundamentalClass_mem_codimensionChowSubmodu
   rw [totalFundamentalClass, TensorProduct.tmul_sum, map_sum]
   refine Submodule.sum_mem _ fun n _ ↦ ?_
   rw [← DirectSum.lof_eq_of ℤ, TensorProduct.directSumRight_tmul_lof, DirectSum.lof_eq_of]
-  have hsupp : ∀ x ∈ Function.support (fundamentalCycle C sX n).val,
+  have hsupp : ∀ x ∈ Function.support (fundamentalCycle C sX n).1,
       relativeDimension C.dimensionFunction sX x = n := fun x hx ↦
-    (mem_cyclesOfDimension_iff_forall_point C sX n _).1 (fundamentalCycle C sX n).property x hx
+    (mem_cyclesOfDimension_iff_forall_point C sX n _).1 (fundamentalCycle C sX n).2 x hx
   refine Submodule.span_mono (Set.image_mono fun x hx ↦ ?_)
     (of_tmul_mem_span_integralComponentRationalClass C sX 1 hsupp
       (mk_mem_closure_integralComponentAt C sX (fundamentalCycle C sX n)))
@@ -431,7 +431,7 @@ theorem directSumRight_one_tmul_totalFundamentalClass_mem_codimensionChowSubmodu
   refine hx (cycleAssociatedToClosedSubscheme_apply_eq_zero C sX (𝟙 X) n x ?_)
   rintro ⟨ξ, hξ, -⟩
   refine h ?_
-  rw [Set.mem_ofPred_eq, ← hξ]
+  rw [Set.mem_setOf_eq, ← hξ]
   exact ringKrullDim_stalk_eq_zero_of_mem_genericPoints ξ
 
 end FundamentalClass
@@ -455,7 +455,7 @@ theorem properChowPushforward_mem_closure_integralComponentAt [CompactSpace X] {
           {y | y ∈ Set.range g.base ∧ relativeDimension C.dimensionFunction sX y = k}) := by
   induction β using QuotientAddGroup.induction_on with
   | H b =>
-    change properChowPushforward C sW sX g hg k hfac
+    show properChowPushforward C sW sX g hg k hfac
       (QuotientAddGroup.mk' (rationalEquivalences C sW k) b) ∈ _
     rw [properChowPushforward_mk]
     refine AddSubgroup.closure_mono (Set.image_mono ?_)
@@ -465,7 +465,7 @@ theorem properChowPushforward_mem_closure_integralComponentAt [CompactSpace X] {
     · by_contra h
       exact hy (properPushforward_apply_eq_zero_of_notMem_range C sW sX g hg k b y h)
     · exact (mem_cyclesOfDimension_iff_forall_point C sX k _).1
-        (properPushforward C sW sX g hg k b).property y hy
+        (properPushforward C sW sX g hg k b).2 y hy
 
 variable (G : GysinSystem C)
 
@@ -592,7 +592,7 @@ theorem of_baseChange_chowCohomologyCap_mem_codimensionChowSubmodule [IsNoetheri
     DirectSum.lof ℚ ℤ (fun j ↦ TensorProduct ℤ ℚ (chowGroup C sX j)) (k - p) ∘ₗ
       (chowCohomologyCap C G sX p c k).toIntLinearMap.baseChange ℚ ∘ₗ
         DirectSum.component ℚ ℤ (fun j ↦ TensorProduct ℤ ℚ (chowGroup C sX j)) k
-  change Φ v ∈ _
+  show Φ v ∈ _
   refine (Submodule.span_le (p := (codimensionChowSubmodule C sX (i + p)).comap Φ)).2 ?_ hv
   rintro _ ⟨x, hx, rfl⟩
   rw [SetLike.mem_coe, Submodule.mem_comap]

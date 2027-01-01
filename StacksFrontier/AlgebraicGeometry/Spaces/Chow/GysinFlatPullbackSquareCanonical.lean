@@ -84,7 +84,7 @@ section ClosedSubspaceImage
 variable (D : BaseSpaceDimensionSituation.{u})
     {X : (BigFppfOver D.site D.base D.base_mem)ᵒᵖ ⥤ Type u} (sX : X ⟶ D.space)
     (hX : D.IsGood sX) (E : ClosedSubspaces D.site D.base D.base_mem X)
-    (T₀ : IntegralClosedSubspace D.site D.base D.base_mem E.val.toFunctor)
+    (T₀ : IntegralClosedSubspace D.site D.base D.base_mem E.1.toFunctor)
 
 variable (N : Modules.{u, u} D.site D.base D.base_mem X hX.1)
     (hN : IsInvertibleModule (⟨X, hX.1⟩ : AlgebraicSpaces D.site D.base D.base_mem) N)
@@ -93,7 +93,7 @@ variable (N : Modules.{u, u} D.site D.base D.base_mem X hX.1)
 include hN in
 /-- The restriction `𝒩|_E` of an invertible module to a closed subspace is invertible. -/
 theorem isInvertibleModule_closedSubspaceRestrictSheaf :
-    IsInvertibleModule (⟨E.val.toFunctor, (isGood_closedSubspace D sX hX E).1⟩ :
+    IsInvertibleModule (⟨E.1.toFunctor, (isGood_closedSubspace D sX hX E).1⟩ :
       AlgebraicSpaces D.site D.base D.base_mem) (closedSubspaceRestrictSheaf D sX hX N E) :=
   modulePullbackInvertible (closedSubspaceInclusion D.site D.base D.base_mem ⟨X, hX.1⟩ E) N hN
 
@@ -111,12 +111,12 @@ variable (D : BaseSpaceDimensionSituation.{u})
     (L : Modules.{u, u} D.site D.base D.base_mem X hp.1) (s : L.sections)
     (hL : IsInvertibleSheaf D p hp L)
     {g : (vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp' (ObjectProperty.homMk f) L)
-        (pullbackGlobalSection D p hp p' hp' (ObjectProperty.homMk f) L s)).val.toFunctor ⟶
-      (vanishingLocus D p hp L s).val.toFunctor}
+        (pullbackGlobalSection D p hp p' hp' (ObjectProperty.homMk f) L s)).1.toFunctor ⟶
+      (vanishingLocus D p hp L s).1.toFunctor}
     (hsq : IsPullback g (vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp'
         (ObjectProperty.homMk f) L)
-        (pullbackGlobalSection D p hp p' hp' (ObjectProperty.homMk f) L s)).val.ι
-      (vanishingLocus D p hp L s).val.ι f)
+        (pullbackGlobalSection D p hp p' hp' (ObjectProperty.homMk f) L s)).1.ι
+      (vanishingLocus D p hp L s).1.ι f)
 
 include hfbase hflat hr hsq in
 /-- **Remark 0ER3: the projection `g : E' ⟶ E` is flat of relative dimension `r`**, being the base
@@ -157,8 +157,7 @@ theorem properCycleDegree_id (V : IntegralClosedSubspace D.site D.base D.base_me
     IntegralClosedSubspace.degreeOverClosureImage_eq_one_of_isClosedImmersion D.site D.base
       D.base_mem hX.1 (D.isDecentSpace_of_isGood sX hX) (D.isDecentSpace_of_isGood sX hX)
       (isClosedImmersion_of_isIso D.site D.base D.base_mem (𝟙 X)) V
-  rw [properCycleDegree, ite_eq_left (by rw [closureImage_id_eq_self D sX hX V]), hone,
-    Nat.cast_one]
+  rw [properCycleDegree, if_pos (by rw [closureImage_id_eq_self D sX hX V]), hone, Nat.cast_one]
 
 open scoped Classical in
 /-- The multiplicity of Stacks 0EP1 along the identity is the indicator of the diagonal. -/
@@ -173,10 +172,10 @@ theorem properCyclePushforward_id (hqc : IsQuasiCompact D.site D.base D.base_mem
     properCyclePushforward D sX hX sX hX (f := 𝟙 X) (Category.id_comp sX) hqc k α = α := by
   classical
   refine Subtype.ext (funext fun Z => ?_)
-  change properCyclePushforwardCoeff D sX hX sX hX (𝟙 X) α.val Z = α.val Z
+  show properCyclePushforwardCoeff D sX hX sX hX (𝟙 X) α.1 Z = α.1 Z
   rw [properCyclePushforwardCoeff, finsum_eq_single _ Z fun V hV => by
-      rw [properCycleMult_id D sX hX V Z, ite_eq_right hV, mul_zero],
-    properCycleMult_id D sX hX Z Z, ite_eq_left rfl, mul_one]
+      rw [properCycleMult_id D sX hX V Z, if_neg hV, mul_zero],
+    properCycleMult_id D sX hX Z Z, if_pos rfl, mul_one]
 
 /-- **Pushing forward along an isomorphism undoes a flat pullback.**  Let `e : P ⟶ Q` be an
 isomorphism over a good `T`, i.e. `e ≫ b = a` for flat morphisms `a : P ⟶ T` and `b : Q ⟶ T` of
@@ -225,10 +224,10 @@ and `f` cartesian.  This is the cartesian square
 identification `f^{-1}(E) = E'` of `AlgebraicGeometry.Space.pullbackDivisor_eq_vanishingLocus`. -/
 theorem exists_isPullback_vanishingLocus_pullbackSheaf (hL : IsInvertibleSheaf D p hp L) :
     ∃ g : (vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp' f L)
-        (pullbackGlobalSection D p hp p' hp' f L s)).val.toFunctor ⟶
-        (vanishingLocus D p hp L s).val.toFunctor,
+        (pullbackGlobalSection D p hp p' hp' f L s)).1.toFunctor ⟶
+        (vanishingLocus D p hp L s).1.toFunctor,
       IsPullback g (vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp' f L)
-        (pullbackGlobalSection D p hp p' hp' f L s)).val.ι (vanishingLocus D p hp L s).val.ι
+        (pullbackGlobalSection D p hp p' hp' f L s)).1.ι (vanishingLocus D p hp L s).1.ι
         f.hom := by
   rw [← pullbackDivisor_eq_vanishingLocus D p hp p' hp' f L s hL]
   exact ⟨_, pullbackDivisor_isPullback D p hp p' hp' f L s⟩
@@ -274,12 +273,12 @@ variable (D : BaseSpaceDimensionSituation.{u})
     (L : Modules.{u, u} D.site D.base D.base_mem X hp.1) (s : L.sections)
     (hL : IsInvertibleSheaf D p hp L)
     {g : (vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp' (ObjectProperty.homMk f) L)
-        (pullbackGlobalSection D p hp p' hp' (ObjectProperty.homMk f) L s)).val.toFunctor ⟶
-      (vanishingLocus D p hp L s).val.toFunctor}
+        (pullbackGlobalSection D p hp p' hp' (ObjectProperty.homMk f) L s)).1.toFunctor ⟶
+      (vanishingLocus D p hp L s).1.toFunctor}
     (hsq : IsPullback g (vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp'
         (ObjectProperty.homMk f) L)
-        (pullbackGlobalSection D p hp p' hp' (ObjectProperty.homMk f) L s)).val.ι
-      (vanishingLocus D p hp L s).val.ι f)
+        (pullbackGlobalSection D p hp p' hp' (ObjectProperty.homMk f) L s)).1.ι
+      (vanishingLocus D p hp L s).1.ι f)
 
 local notation "𝔼" => vanishingLocus D p hp L s
 local notation "𝕃'" => pullbackSheaf D p hp p' hp' (ObjectProperty.homMk f) L
@@ -306,15 +305,15 @@ with the target degree a second integer, which is how the degree `(k + 1) - p` o
 class of degree `p = -r` is written. -/
 theorem chowClassCanonical_gysinCycleMap_flatPullbackMap_of_isPullback (k m : ℤ)
     (hm : k + (r : ℤ) = m) (hkm : k + 1 + (r : ℤ) = m + 1) (α : CycleGroup D p (k + 1)) :
-    chowClassCanonical.{u + 1} D ((𝔼').val.ι ≫ p') h𝔼' m
+    chowClassCanonical.{u + 1} D ((𝔼').1.ι ≫ p') h𝔼' m
         (gysinCycleMap D p' 𝔼' h𝔼' m (sectionGysinRule D p' hp' 𝕃' 𝕤' m h𝕃')
           (flatPullbackMap D p' hp' p hp f hfbase r hflat hr (k + 1) (m + 1) hkm α)) =
-      chowClassCanonical.{u + 1} D ((𝔼').val.ι ≫ p') h𝔼' m
-        (flatPullbackMap D ((𝔼').val.ι ≫ p') h𝔼' ((𝔼).val.ι ≫ p) h𝔼 g hgbase r (hgfr).1 (hgfr).2 k
+      chowClassCanonical.{u + 1} D ((𝔼').1.ι ≫ p') h𝔼' m
+        (flatPullbackMap D ((𝔼').1.ι ≫ p') h𝔼' ((𝔼).1.ι ≫ p) h𝔼 g hgbase r (hgfr).1 (hgfr).2 k
           m hm (gysinCycleMap D p 𝔼 h𝔼 k (sectionGysinRule D p hp L s k hL) α)) := by
   subst hm
   have hg : g = pullbackVanishingLocusProjection D p hp p' hp' (ObjectProperty.homMk f) L s hL :=
-    (cancel_mono (vanishingLocus D p hp L s).val.ι).1 (hsq.w.trans
+    (cancel_mono (vanishingLocus D p hp L s).1.ι).1 (hsq.w.trans
       (pullbackVanishingLocusProjection_comm D p hp p' hp' (ObjectProperty.homMk f) L s hL).symm)
   subst hg
   exact chowClassCanonical_gysinCycleMap_flatPullbackMap D p hp p' hp' (ObjectProperty.homMk f)

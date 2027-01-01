@@ -35,10 +35,6 @@ to `q`, by the Kummer sequence `𝒪^*(Y_K) →δ H¹(Y_K, μ_n) →ι Pic(Y_K)[
 * `Stacks.Kummer.exists_forall_encard_eigen_h1RootsOfUnity_le`: the bound.
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
@@ -63,7 +59,7 @@ theorem galoisTwist_appTop_baseRingMap (τ : K ≃ₐ[R] K) (c : K) :
   set σ := Stacks.Picard.galoisTwist R K X τ
   set fS := pullback.snd X.hom (spectrumMap R K)
   have hsnd : σ ≫ fS = fS ≫ specMapAlgAut R K τ := Stacks.Picard.galoisTwist_comp_snd R K X τ
-  change ((Scheme.ΓSpecIso (.of K)).inv ≫ fS.appTop ≫
+  show ((Scheme.ΓSpecIso (.of K)).inv ≫ fS.appTop ≫
       Scheme.Hom.appTop (𝟙 (pullback X.hom (spectrumMap R K))) ≫ σ.appTop).hom c =
     ((Scheme.ΓSpecIso (.of K)).inv ≫ fS.appTop ≫
       Scheme.Hom.appTop (𝟙 (pullback X.hom (spectrumMap R K)))).hom (τ c)
@@ -151,7 +147,7 @@ theorem encard_eigen_h1RootsOfUnity_le {n : ℕ} (hn0 : n ≠ 0) (hS : IsUnit ((
       rw [← map_nsmul, ← ofMul_pow, hv]
       exact e.symm_apply_apply x
     have hσ' : ∀ x, (φ.comp e.toAddMonoidHom) (σU x) = (φ.comp e.toAddMonoidHom) x := fun x => by
-      change φ (e (σU x)) = φ (e x)
+      show φ (e (σU x)) = φ (e x)
       rw [sheafHZeroMultiplicativeAddEquiv_multiplicativeRestriction]
       exact hσφ (Additive.toMul (e x))
     have h := Stacks.EigenvectorCount.encard_image_eigen_le_of_ker_le δ hn0 hδn hδ0
@@ -172,14 +168,14 @@ theorem encard_eigen_h1RootsOfUnity_le_of_isOpenImmersion {K : Type u} [Field K]
     [IsLocallyNoetherian C] [AlgebraicGeometry.IsNoetherian C] [IsLocallyNoetherian S]
     [AlgebraicGeometry.IsNoetherian S] (σ' : C ⟶ C) [IsIso σ'] [IsIso σ]
     (hcomm : σ ≫ jK = jK ≫ σ')
-    (hfix : ∀ b : closedPoints C, b.val ∉ Set.range jK.base → σ'.base b.val = b.val)
+    (hfix : ∀ b : closedPoints C, b.1 ∉ Set.range jK.base → σ'.base b.1 = b.1)
     {n : ℕ} (hn0 : n ≠ 0) (hnK : IsUnit (n : K)) (Q : ℤ) :
     {c : Sheaf.H.{u + 1} (rootsOfUnitySheaf.{u, 0} S n) 1 |
         rootsOfUnityPullbackMap.{u, 0, u + 1} σ n 1 c = Q • c}.encard ≤
       {w : Stacks.Picard.ofScheme C | (n : ℤ) • w = 0 ∧
           Stacks.Picard.schemePullbackClassHom σ' w = Q • w}.encard *
-        ((Set.univ : Set (({b : closedPoints C // b.val ∉ Set.range jK.base} →₀ ℤ) ⧸
-            (zsmulAddGroupHom (α := {b : closedPoints C // b.val ∉ Set.range jK.base} →₀ ℤ)
+        ((Set.univ : Set (({b : closedPoints C // b.1 ∉ Set.range jK.base} →₀ ℤ) ⧸
+            (zsmulAddGroupHom (α := {b : closedPoints C // b.1 ∉ Set.range jK.base} →₀ ℤ)
               (Q - 1)).range)).encard *
           {w : Stacks.Picard.ofScheme C | (Q - 1) • w = 0}.encard) *
         (Set.univ : Set ((boundaryUnitDivisor jK).range ⧸
@@ -258,10 +254,10 @@ these finitely many points. -/
 theorem exists_galoisTwist_frobenius_pow_fixed :
     ∃ m : ℕ, 0 < m ∧ ∀ b : closedPoints ↥(pullback r (spectrumMap K₀ (AlgebraicClosure K₀)) :
       Scheme.{u}),
-      b.val ∉ Set.range (openBaseChange r j (AlgebraicClosure K₀)).base →
+      b.1 ∉ Set.range (openBaseChange r j (AlgebraicClosure K₀)).base →
         (Stacks.Picard.galoisTwist K₀ (AlgebraicClosure K₀) (Over.mk r)
-          (FiniteField.frobeniusAlgEquivOfAlgebraic K₀ (AlgebraicClosure K₀) ^ m)).base b.val =
-          b.val := by
+          (FiniteField.frobeniusAlgEquivOfAlgebraic K₀ (AlgebraicClosure K₀) ^ m)).base b.1 =
+          b.1 := by
   classical
   set K := AlgebraicClosure K₀
   set F := FiniteField.frobeniusAlgEquivOfAlgebraic K₀ K
@@ -274,12 +270,12 @@ theorem exists_galoisTwist_frobenius_pow_fixed :
   have hcomm : ∀ τ, σS τ ≫ jK = jK ≫ σ τ := fun τ =>
     galoisTwist_comp_baseChangeMap K₀ K (X := Over.mk (j ≫ r)) (Y := Over.mk r) (Over.homMk j rfl) τ
   have hinv : ∀ τ (x : C), (σ τ⁻¹).base ((σ τ).base x) = x := fun τ x => by
-    change (σ τ ≫ σ τ⁻¹).base x = x
+    show (σ τ ≫ σ τ⁻¹).base x = x
     simp only [σ]
     rw [← Stacks.Picard.galoisTwist_mul, mul_inv_cancel, Stacks.Picard.galoisTwist_one]
     rfl
   -- the closed points at infinity
-  set B := {b : closedPoints C | b.val ∉ Set.range jK.base}
+  set B := {b : closedPoints C | b.1 ∉ Set.range jK.base}
   have : IsCurve K₀ (Over.mk r).hom := ‹IsCurve K₀ r›
   have : Smooth (Over.mk r).hom := ‹Smooth r›
   have : GeometricallyIrreducible (Over.mk r).hom := ‹GeometricallyIrreducible r›
@@ -304,26 +300,24 @@ theorem exists_galoisTwist_frobenius_pow_fixed :
   have : Finite B := hBfin.to_subtype
   have : ∀ τ, IsIso (σ τ) := fun τ => isIso_galoisTwist_of_algEquiv K₀ K (Over.mk r) τ
   -- `σ F` permutes `B`
-  have hmapB : ∀ τ, ∀ b ∈ B, IsClosed ({(σ τ).base b.val} : Set C) ∧
-      (σ τ).base b.val ∉ Set.range jK.base := by
+  have hmapB : ∀ τ, ∀ b ∈ B, IsClosed ({(σ τ).base b.1} : Set C) ∧
+      (σ τ).base b.1 ∉ Set.range jK.base := by
     intro τ b hb
     refine ⟨?_, ?_⟩
-    · simpa [Set.image_singleton] using (σ τ).homeomorph.isClosedMap _ b.property
+    · simpa [Set.image_singleton] using (σ τ).homeomorph.isClosedMap _ b.2
     · rintro ⟨y, hy⟩
       refine hb ⟨(σS τ⁻¹).base y, ?_⟩
-      change (σS τ⁻¹ ≫ jK).base y = b.val
+      show (σS τ⁻¹ ≫ jK).base y = b.1
       rw [hcomm]
-      change (σ τ⁻¹).base (jK.base y) = b.val
+      show (σ τ⁻¹).base (jK.base y) = b.1
       rw [hy, hinv]
-  let f : B → B := fun b =>
-    ⟨⟨(σ F).base b.val.val, (hmapB F b.val b.property).1⟩, (hmapB F b.val b.property).2⟩
+  let f : B → B := fun b => ⟨⟨(σ F).base b.1.1, (hmapB F b.1 b.2).1⟩, (hmapB F b.1 b.2).2⟩
   have hfinj : Function.Injective f := by
     intro b₁ b₂ h
-    exact Subtype.ext (Subtype.ext
-        ((σ F).homeomorph.injective (congrArg (fun b : B => b.val.val) h)))
+    exact Subtype.ext (Subtype.ext ((σ F).homeomorph.injective (congrArg (fun b : B => b.1.1) h)))
   let π : Equiv.Perm B := Equiv.ofBijective f (Finite.injective_iff_bijective.1 hfinj)
   refine ⟨orderOf π, orderOf_pos π, fun b hb => ?_⟩
-  have hiter : ∀ k : ℕ, (σ (F ^ k)).base b.val = ((π ^ k) ⟨b, hb⟩).val.val := by
+  have hiter : ∀ k : ℕ, (σ (F ^ k)).base b.1 = ((π ^ k) ⟨b, hb⟩).1.1 := by
     intro k
     induction k with
     | zero =>
@@ -331,9 +325,9 @@ theorem exists_galoisTwist_frobenius_pow_fixed :
       rfl
     | succ k ih =>
       rw [pow_succ, pow_succ', Equiv.Perm.mul_apply]
-      change (Stacks.Picard.galoisTwist K₀ K (Over.mk r) (F ^ k * F)).base b.val = _
+      show (Stacks.Picard.galoisTwist K₀ K (Over.mk r) (F ^ k * F)).base b.1 = _
       rw [Stacks.Picard.galoisTwist_mul]
-      change (σ F).base ((σ (F ^ k)).base b.val) = _
+      show (σ F).base ((σ (F ^ k)).base b.1) = _
       rw [ih]
       rfl
   rw [show Stacks.Picard.galoisTwist K₀ (AlgebraicClosure K₀) (Over.mk r) (F ^ orderOf π) =
@@ -352,10 +346,10 @@ theorem exists_forall_encard_eigen_h1RootsOfUnity_le {ℓ : ℕ} (hℓ : ℓ.Pri
       AddCommGrpCat.{u + 1})]
     (m : ℕ) (hm : 0 < m)
     (hfix : ∀ b : closedPoints ↥(pullback r (spectrumMap K₀ (AlgebraicClosure K₀)) : Scheme.{u}),
-      b.val ∉ Set.range (openBaseChange r j (AlgebraicClosure K₀)).base →
+      b.1 ∉ Set.range (openBaseChange r j (AlgebraicClosure K₀)).base →
         (Stacks.Picard.galoisTwist K₀ (AlgebraicClosure K₀) (Over.mk r)
-          (FiniteField.frobeniusAlgEquivOfAlgebraic K₀ (AlgebraicClosure K₀) ^ m)).base b.val =
-          b.val) :
+          (FiniteField.frobeniusAlgEquivOfAlgebraic K₀ (AlgebraicClosure K₀) ^ m)).base b.1 =
+          b.1) :
     ∃ C : ℕ, ∀ e : ℕ,
       {c : Sheaf.H.{u + 1} (rootsOfUnitySheaf.{u, 0}
           (pullback (j ≫ r) (spectrumMap K₀ (AlgebraicClosure K₀))) (ℓ ^ e)) 1 |
@@ -408,7 +402,7 @@ theorem exists_forall_encard_eigen_h1RootsOfUnity_le {ℓ : ℕ} (hℓ : ℓ.Pri
   have : CompactSpace S := QuasiCompact.compactSpace_of_compactSpace gS
   have : AlgebraicGeometry.IsNoetherian S := {}
   -- the points at infinity
-  have hBfin : {b : closedPoints C | b.val ∉ Set.range jK.base}.Finite := by
+  have hBfin : {b : closedPoints C | b.1 ∉ Set.range jK.base}.Finite := by
     have hZ : IsClosed (Set.range jK.base)ᶜ := jK.isOpenMap.isOpen_range.isClosed_compl
     have hgen : genericPoint C ∉ (Set.range jK.base)ᶜ := by
       obtain ⟨y⟩ := nonempty_pullback_spectrumMap (j ≫ r) K
@@ -419,14 +413,14 @@ theorem exists_forall_encard_eigen_h1RootsOfUnity_le {ℓ : ℕ} (hℓ : ℓ.Pri
     intro b hb
     exact ⟨hb, IsCurve.coheight_eq_one (f := gC)
       (ne_genericPoint_of_mem_closedPoints_of_isCurve gC b)⟩
-  have : Finite {b : closedPoints C // b.val ∉ Set.range jK.base} := hBfin.to_subtype
+  have : Finite {b : closedPoints C // b.1 ∉ Set.range jK.base} := hBfin.to_subtype
   -- constants
   have hq0 : ((Fintype.card K₀ : ℕ) : K₀) = 0 := FiniteField.cast_card_eq_zero K₀
   have hq1 : 1 < Fintype.card K₀ := Fintype.one_lt_card
   have hqm : 1 ≤ Fintype.card K₀ ^ m := Nat.one_le_pow _ _ (by omega)
   have hd0 : q ^ m - 1 ≠ 0 := by
     have h2 : (1 : ℤ) < q ^ m := by
-      change (1 : ℤ) < (Fintype.card K₀ : ℤ) ^ m
+      show (1 : ℤ) < (Fintype.card K₀ : ℤ) ^ m
       exact_mod_cast Nat.one_lt_pow hm.ne' hq1
     omega
   have hdunit : IsUnit (((Fintype.card K₀ ^ m - 1 : ℕ) : K₀)) := by
@@ -437,16 +431,16 @@ theorem exists_forall_encard_eigen_h1RootsOfUnity_le {ℓ : ℕ} (hℓ : ℓ.Pri
     push_cast
     rfl
   -- the three factors independent of `e`
-  have : AddGroup.FG ({b : closedPoints C // b.val ∉ Set.range jK.base} → ℤ) :=
+  have : AddGroup.FG ({b : closedPoints C // b.1 ∉ Set.range jK.base} → ℤ) :=
     Module.Finite.iff_addGroup_fg.1 inferInstance
   have : AddGroup.FG (boundaryUnitDivisor jK).range :=
     Stacks.EigenvectorCount.addGroupFG_addSubgroup _
   have hQ₃ := Stacks.EigenvectorCount.finite_quotient_range_zsmulAddGroupHom
     (G := (boundaryUnitDivisor jK).range) hd0
-  have : AddGroup.FG ({b : closedPoints C // b.val ∉ Set.range jK.base} →₀ ℤ) :=
+  have : AddGroup.FG ({b : closedPoints C // b.1 ∉ Set.range jK.base} →₀ ℤ) :=
     Module.Finite.iff_addGroup_fg.1 inferInstance
   have hQ₂ := Stacks.EigenvectorCount.finite_quotient_range_zsmulAddGroupHom
-    (G := {b : closedPoints C // b.val ∉ Set.range jK.base} →₀ ℤ) hd0
+    (G := {b : closedPoints C // b.1 ∉ Set.range jK.base} →₀ ℤ) hd0
   have hT : Finite (Submodule.torsionBy ℤ (Stacks.Picard.ofScheme C)
       (((Fintype.card K₀ ^ m - 1 : ℕ) : ℤ) ^ 1)) :=
     Stacks.Picard.finite_torsionBy_ofScheme_baseChange_algebraicClosure (Over.mk r) hdunit 1
@@ -482,8 +476,8 @@ theorem exists_forall_encard_eigen_h1RootsOfUnity_le {ℓ : ℕ} (hℓ : ℓ.Pri
     (Over.mk r) ℓ hℓ0 (Stacks.Picard.finite_torsionBy_ofScheme_baseChange_algebraicClosure
       (Over.mk r) hℓK₀) hunit
     (Stacks.Picard.exists_weilPairing_frobeniusPicardHom hℓ K₀ (Over.mk r) hℓK₀) m
-  refine ⟨C₁ * (Nat.card (({b : closedPoints C // b.val ∉ Set.range jK.base} →₀ ℤ) ⧸
-        (zsmulAddGroupHom (α := {b : closedPoints C // b.val ∉ Set.range jK.base} →₀ ℤ)
+  refine ⟨C₁ * (Nat.card (({b : closedPoints C // b.1 ∉ Set.range jK.base} →₀ ℤ) ⧸
+        (zsmulAddGroupHom (α := {b : closedPoints C // b.1 ∉ Set.range jK.base} →₀ ℤ)
           (q ^ m - 1)).range) *
       Nat.card (Submodule.torsionBy ℤ (Stacks.Picard.ofScheme C)
         (((Fintype.card K₀ ^ m - 1 : ℕ) : ℤ) ^ 1))) *

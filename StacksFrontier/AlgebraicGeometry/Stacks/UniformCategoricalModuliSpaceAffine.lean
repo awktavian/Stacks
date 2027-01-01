@@ -108,21 +108,21 @@ This is a reducible abbreviation rather than a definition: every consumer below 
 apex and its two projections, and the proofs that transport a factorization across it need those
 to compute. -/
 abbrev presheafBaseChangeSquare (c : F ⟶ H) (f : 𝒳 ⟶ fibredCategory B S hS H) :
-    Bicategory.TwoCommSq (associatedMap B S hS c).val f :=
-  CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} (associatedMap B S hS c).val f
+    Bicategory.TwoCommSq (associatedMap B S hS c).1 f :=
+  CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} (associatedMap B S hS c).1 f
 
 /-- **A 2-commutative square over the 1-morphism attached to a composite `b ≫ a`, read as one
 over the 1-morphism attached to `a`.** The apex and the second leg are unchanged; the first leg
 is composed with the 1-morphism attached to `b`, and the filling 2-cell is the same one, since
 `AlgebraicGeometry.Stack.associatedMap` is functorial. -/
 def baseChangeSquareOfComp (a : G ⟶ H) (b : F ⟶ G) (f : 𝒳 ⟶ fibredCategory B S hS H)
-    (Q : Bicategory.TwoCommSq (associatedMap B S hS (b ≫ a)).val f) :
-    Bicategory.TwoCommSq (associatedMap B S hS a).val f where
+    (Q : Bicategory.TwoCommSq (associatedMap B S hS (b ≫ a)).1 f) :
+    Bicategory.TwoCommSq (associatedMap B S hS a).1 f where
   pt := Q.pt
-  fst := Q.fst ≫ (associatedMap B S hS b).val
+  fst := Q.fst ≫ (associatedMap B S hS b).1
   snd := Q.snd
   iso := by
-    change Q.fst ≫ ((associatedMap B S hS b).val ≫ (associatedMap B S hS a).val) ≅ Q.snd ≫ f
+    change Q.fst ≫ ((associatedMap B S hS b).1 ≫ (associatedMap B S hS a).1) ≅ Q.snd ≫ f
     rw [← associatedMap_comp]
     exact Q.iso
 
@@ -136,18 +136,18 @@ category attached to a presheaf of sets, between which there is at most one
 (`AlgebraicGeometry.Stack.subsingleton_hom₂`). -/
 def preHomOfBaseChangeSquareOfComp (a : G ⟶ H) (b : F ⟶ G) (r : F' ⟶ F)
     (f : 𝒳 ⟶ fibredCategory B S hS H)
-    (P : Bicategory.TwoCommSq (associatedMap B S hS a).val f)
-    (Q : Bicategory.TwoCommSq (associatedMap B S hS (b ≫ a)).val f)
-    (Q' : Bicategory.TwoCommSq (associatedMap B S hS (r ≫ b ≫ a)).val f)
+    (P : Bicategory.TwoCommSq (associatedMap B S hS a).1 f)
+    (Q : Bicategory.TwoCommSq (associatedMap B S hS (b ≫ a)).1 f)
+    (Q' : Bicategory.TwoCommSq (associatedMap B S hS (r ≫ b ≫ a)).1 f)
     (N : Bicategory.TwoCommSq.PreHom
       (baseChangeSquareOfComp B S hS (b ≫ a) r f Q') Q)
     (L : Bicategory.TwoCommSq.PreHom (baseChangeSquareOfComp B S hS a b f Q) P) :
     Bicategory.TwoCommSq.PreHom (baseChangeSquareOfComp B S hS a (r ≫ b) f Q') P where
   hom := N.hom ≫ L.hom
   isoFst := by
-    change Q'.fst ≫ (associatedMap B S hS (r ≫ b)).val ≅ (N.hom ≫ L.hom) ≫ P.fst
+    change Q'.fst ≫ (associatedMap B S hS (r ≫ b)).1 ≅ (N.hom ≫ L.hom) ≫ P.fst
     exact eqToIso (congrArg (fun k => Q'.fst ≫ k) (associatedMap_comp B S hS r b)) ≪≫
-      Bicategory.whiskerRightIso N.isoFst (associatedMap B S hS b).val ≪≫
+      Bicategory.whiskerRightIso N.isoFst (associatedMap B S hS b).1 ≪≫
       Bicategory.whiskerLeftIso N.hom L.isoFst
   isoSnd := N.isoSnd ≪≫ Bicategory.whiskerLeftIso N.hom L.isoSnd
   compat := (subsingleton_hom₂ B S hS _ _).elim _ _
@@ -156,12 +156,12 @@ def preHomOfBaseChangeSquareOfComp (a : G ⟶ H) (b : F ⟶ G) (r : F' ⟶ F)
 projection followed by the 1-morphism attached to `b ≫ m` is `M.hom ≫ P.fst ≫ associatedMap m`. -/
 private def restrict_iso_of_comp {W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (a : G ⟶ H) (b : F ⟶ G)
     (m : G ⟶ W) (f : 𝒳 ⟶ fibredCategory B S hS H)
-    (P : Bicategory.TwoCommSq (associatedMap B S hS a).val f)
-    (Q : Bicategory.TwoCommSq (associatedMap B S hS (b ≫ a)).val f)
+    (P : Bicategory.TwoCommSq (associatedMap B S hS a).1 f)
+    (Q : Bicategory.TwoCommSq (associatedMap B S hS (b ≫ a)).1 f)
     (M : Bicategory.TwoCommSq.PreHom (baseChangeSquareOfComp B S hS a b f Q) P) :
-    Q.fst ≫ (associatedMap B S hS (b ≫ m)).val ≅ M.hom ≫ P.fst ≫ (associatedMap B S hS m).val :=
+    Q.fst ≫ (associatedMap B S hS (b ≫ m)).1 ≅ M.hom ≫ P.fst ≫ (associatedMap B S hS m).1 :=
   eqToIso (congrArg (fun z => Q.fst ≫ z) (associatedMap_comp B S hS b m)) ≪≫
-    Bicategory.whiskerRightIso M.isoFst (associatedMap B S hS m).val
+    Bicategory.whiskerRightIso M.isoFst (associatedMap B S hS m).1
 
 end BaseChangeSquare
 
@@ -181,17 +181,17 @@ theorem categoricalFactorization_baseChange_naturality
     {𝒳 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS)}
     (a : G ⟶ H) (b : F ⟶ G) (r : F' ⟶ F)
     (f : 𝒳 ⟶ fibredCategory B S hS H.obj)
-    (P : Bicategory.TwoCommSq (associatedMap B S hS a.hom).val f)
+    (P : Bicategory.TwoCommSq (associatedMap B S hS a.hom).1 f)
     (hP : Bicategory.IsTwoFibreProduct P)
-    (Q : Bicategory.TwoCommSq (associatedMap B S hS (b.hom ≫ a.hom)).val f)
+    (Q : Bicategory.TwoCommSq (associatedMap B S hS (b.hom ≫ a.hom)).1 f)
     (hQ : Bicategory.IsTwoFibreProduct Q)
-    (Q' : Bicategory.TwoCommSq (associatedMap B S hS (r.hom ≫ b.hom ≫ a.hom)).val f)
+    (Q' : Bicategory.TwoCommSq (associatedMap B S hS (r.hom ≫ b.hom ≫ a.hom)).1 f)
     (hQ' : IsCategoricalModuliSpace B S hS F' Q'.fst)
     (g : P.pt ⟶ fibredCategory B S hS W.obj) (k : F ⟶ W) (k' : F' ⟶ W)
-    (hk : Nonempty (Q.fst ≫ (associatedMap B S hS k.hom).val ≅
+    (hk : Nonempty (Q.fst ≫ (associatedMap B S hS k.hom).1 ≅
       (Bicategory.twoFibreProductPreHom hP
         (baseChangeSquareOfComp B S hS a.hom b.hom f Q)).hom ≫ g))
-    (hk' : Nonempty (Q'.fst ≫ (associatedMap B S hS k'.hom).val ≅
+    (hk' : Nonempty (Q'.fst ≫ (associatedMap B S hS k'.hom).1 ≅
       (Bicategory.twoFibreProductPreHom hP
         (baseChangeSquareOfComp B S hS a.hom (r.hom ≫ b.hom) f Q')).hom ≫ g)) :
     r ≫ k = k' := by
@@ -222,20 +222,20 @@ theorem exists_preimage_preHomTwoFibreProductSquare_obj
       (presheafBaseChangeSquare B S hS a f).fst.hom.w x = b.app (Opposite.op x.base) t) :
     ∃ y : (presheafBaseChangeSquare B S hS (b ≫ a) f).pt.val.obj,
       (CatFiberedInGroupoids.preHomTwoFibreProductSquare.{u, u, u + 1, u + 1}
-        (associatedMap B S hS a).val f (baseChangeSquareOfComp B S hS a b f
+        (associatedMap B S hS a).1 f (baseChangeSquareOfComp B S hS a b f
           (presheafBaseChangeSquare B S hS (b ≫ a) f))).hom.hom.obj y = x := by
   have hfaith : (fibredCategory B S hS H).val.p.Faithful := faithful_discreteProjection
   let z : (fibredCategory B S hS (yoneda.obj T)).val.obj := ⟨x.base, Discrete.mk t⟩
-  have hz : (associatedMap B S hS b).val.hom.obj z = x.x := by
+  have hz : (associatedMap B S hS b).1.hom.obj z = x.x := by
     rw [associatedMap_obj]
     have he := obj_eq_mk_section B S hS (presheafBaseChangeSquare B S hS a f).fst x
     change x.x = ⟨x.base, Discrete.mk _⟩ at he
     rw [ht] at he
     exact he.symm
-  have hza : (associatedMap B S hS (b ≫ a)).val.hom.obj z =
-      (associatedMap B S hS a).val.hom.obj x.x := by
+  have hza : (associatedMap B S hS (b ≫ a)).1.hom.obj z =
+      (associatedMap B S hS a).1.hom.obj x.x := by
     rw [associatedMap_comp]
-    change (associatedMap B S hS a).val.hom.obj ((associatedMap B S hS b).val.hom.obj z) = _
+    show (associatedMap B S hS a).1.hom.obj ((associatedMap B S hS b).1.hom.obj z) = _
     rw [hz]
   refine ⟨⟨x.base, z, x.y, rfl, x.hy, eqToIso hza ≪≫ x.iso, ?_⟩,
     TwoFibreProductOver.obj_ext_of_faithful rfl hz rfl⟩
@@ -253,7 +253,7 @@ variable {𝒳 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS)
   (T : BigFppfOver B S hS) (b : yoneda.obj T ⟶ Y'.obj)
   (k : (schemeSpace T : AlgebraicSpaces B S hS) ⟶ W)
   (hk : Nonempty ((presheafBaseChangeSquare B S hS (b ≫ a.hom) f).fst ≫
-      (associatedMap B S hS k.hom).val ≅
+      (associatedMap B S hS k.hom).1 ≅
     (Bicategory.twoFibreProductPreHom hP₀ (baseChangeSquareOfComp B S hS a.hom b f
       (presheafBaseChangeSquare B S hS (b ≫ a.hom) f))).hom ≫ g))
 
@@ -271,13 +271,13 @@ theorem section_eq_of_chart_factorization (m : Y'.obj ⟶ W.obj) (hm : b ≫ m =
       (presheafBaseChangeSquare B S hS a.hom f).fst.hom.w x = b.app (Opposite.op x.base) t) :
     sectionOfBasedFunctor
         ((presheafBaseChangeSquare B S hS a.hom f).fst ≫
-          (associatedMap B S hS m).val).hom.toFunctor
+          (associatedMap B S hS m).1).hom.toFunctor
         ((presheafBaseChangeSquare B S hS a.hom f).fst ≫
-          (associatedMap B S hS m).val).hom.w x =
+          (associatedMap B S hS m).1).hom.w x =
       sectionOfBasedFunctor g.hom.toFunctor g.hom.w x := by
   classical
   let M := CatFiberedInGroupoids.preHomTwoFibreProductSquare.{u, u, u + 1, u + 1}
-    (associatedMap B S hS a.hom).val f
+    (associatedMap B S hS a.hom).1 f
     (baseChangeSquareOfComp B S hS a.hom b f (presheafBaseChangeSquare B S hS (b ≫ a.hom) f))
   obtain ⟨y, hy⟩ := exists_preimage_preHomTwoFibreProductSquare_obj B S hS a.hom f T b x t ht
   change M.hom.hom.obj y = x at hy
@@ -285,15 +285,15 @@ theorem section_eq_of_chart_factorization (m : Y'.obj ⟶ W.obj) (hm : b ≫ m =
     (Bicategory.twoFibreProductPreHom hP₀ (baseChangeSquareOfComp B S hS a.hom b f
       (presheafBaseChangeSquare B S hS (b ≫ a.hom) f)))
   have he : M.hom ≫ ((presheafBaseChangeSquare B S hS a.hom f).fst ≫
-      (associatedMap B S hS m).val) = M.hom ≫ g :=
+      (associatedMap B S hS m).1) = M.hom ≫ g :=
     hom_eq_of_hom₂ B S hS
       ((restrict_iso_of_comp B S hS a.hom b m f _ _ M).symm ≪≫
         eqToIso (congrArg (fun z => (presheafBaseChangeSquare B S hS (b ≫ a.hom) f).fst ≫
-          (associatedMap B S hS z).val) hm) ≪≫
+          (associatedMap B S hS z).1) hm) ≪≫
         hk.some ≪≫ Bicategory.whiskerRightIso e.symm g).hom
   have hx := congrArg (fun z => z.hom.obj y) he
   change ((presheafBaseChangeSquare B S hS a.hom f).fst ≫
-      (associatedMap B S hS m).val).hom.obj (M.hom.hom.obj y) =
+      (associatedMap B S hS m).1).hom.obj (M.hom.hom.obj y) =
     g.hom.obj (M.hom.hom.obj y) at hx
   rw [hy] at hx
   exact section_eq_of_obj_eq B S hS _ _ x hx
@@ -306,7 +306,7 @@ theorem chart_eq_of_factorization
     (hc : IsCategoricalModuliSpace B S hS (schemeSpace T)
       (presheafBaseChangeSquare B S hS (b ≫ a.hom) f).fst)
     (m : Y'.obj ⟶ W.obj)
-    (hm : (presheafBaseChangeSquare B S hS a.hom f).fst ≫ (associatedMap B S hS m).val ≅ g) :
+    (hm : (presheafBaseChangeSquare B S hS a.hom f).fst ≫ (associatedMap B S hS m).1 ≅ g) :
     b ≫ m = k.hom :=
   congrArg (fun z => z.hom) (eq_of_isCategoricalModuliSpace B S hS hc _
     (ObjectProperty.homMk (b ≫ m)) k
@@ -333,7 +333,7 @@ theorem isUniformCategoricalModuliSpace_of_affineFlatBaseChange
     (h : ∀ T : BigFppfOver B S hS, IsAffine ((BigFppfOver.toScheme B S hS).obj T) →
       ∀ a : (schemeSpace T : AlgebraicSpaces B S hS) ⟶ Y,
         Space.IsFlat B S hS a.hom →
-          ∀ P : Bicategory.TwoCommSq (associatedMap B S hS a.hom).val f,
+          ∀ P : Bicategory.TwoCommSq (associatedMap B S hS a.hom).1 f,
             Bicategory.IsTwoFibreProduct P →
               IsCategoricalModuliSpace B S hS
                 (schemeSpace T : AlgebraicSpaces B S hS)
@@ -349,7 +349,7 @@ theorem isUniformCategoricalModuliSpace_of_affineFlatBaseChange
   let A : BigFppfOver B S hS → AlgebraicSpaces B S hS :=
     fun T => schemeSpace T
   let Q : ∀ (T : BigFppfOver B S hS) (b : yoneda.obj T ⟶ Y'.obj),
-      Bicategory.TwoCommSq (associatedMap B S hS (b ≫ a.hom)).val f :=
+      Bicategory.TwoCommSq (associatedMap B S hS (b ≫ a.hom)).1 f :=
     fun T b => presheafBaseChangeSquare B S hS (b ≫ a.hom) f
   have hQ (T : BigFppfOver B S hS) (b : yoneda.obj T ⟶ Y'.obj) :
       Bicategory.IsTwoFibreProduct (Q T b) :=
@@ -369,7 +369,7 @@ theorem isUniformCategoricalModuliSpace_of_affineFlatBaseChange
     fun T hT b hb => (hc T hT b hb W ((L T b).hom ≫ g)).choose
   have hk (T : BigFppfOver B S hS) (hT : IsAffineOver B S hS T)
       (b : yoneda.obj T ⟶ Y'.obj) (hb : Space.IsEtale B S hS b) :
-      Nonempty ((Q T b).fst ≫ (associatedMap B S hS (k T hT b hb).hom).val ≅
+      Nonempty ((Q T b).fst ≫ (associatedMap B S hS (k T hT b hb).hom).1 ≅
         (L T b).hom ≫ g) := (hc T hT b hb W ((L T b).hom ≫ g)).choose_spec.1
   have knat (T U : BigFppfOver B S hS) (hT : IsAffineOver B S hS T)
       (hU : IsAffineOver B S hS U) (r : T ⟶ U) (b : yoneda.obj U ⟶ Y'.obj)
@@ -395,7 +395,7 @@ theorem isUniformCategoricalModuliSpace_of_affineFlatBaseChange
     refine ObjectProperty.hom_ext _ (Space.hom_ext_of_etale_atlas B S hS Y'.property.isSheaf
       W.property.isSheaf b hsurj hb (Space.hom_ext_of_cover B S hS W.property.isSheaf U V π hcover
         fun i => ?_))
-    change yoneda.map (π i) ≫ b ≫ l'.hom = yoneda.map (π i) ≫ b ≫ l
+    show yoneda.map (π i) ≫ b ≫ l'.hom = yoneda.map (π i) ≫ b ≫ l
     rw [hl (V i) (hV i) (π i) (hbi i), ← Category.assoc]
     exact chart_eq_of_factorization B S hS f a hP₀ g (V i) _ (k (V i) (hV i) _ (hbi i))
       (hk (V i) (hV i) _ (hbi i)) (hc (V i) (hV i) _ (hbi i)) l'.hom hl'

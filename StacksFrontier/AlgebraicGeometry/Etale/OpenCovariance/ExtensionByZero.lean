@@ -64,7 +64,7 @@ section TargetOpenMap
 
 variable (f : X ⟶ Y) (V : SmallEtale B Y.obj Y.property)
   (E : FiniteSupport B (j ≫ f) V) (D : FiniteSupport B f V)
-  (hD : D.val = (openBaseChangeHom B j f V).base '' E.val)
+  (hD : D.1 = (openBaseChangeHom B j f V).base '' E.1)
 
 /-- The canonical open of the original support, viewed over `X`, maps to the canonical open of
 the image support: it is the factorization of the induced open immersion through that open. -/
@@ -152,29 +152,29 @@ support. -/
 public theorem covarianceTargetOpenMap_support_preimage :
     ((SmallEtale.toScheme B X.obj X.property).map
       (covarianceTargetOpenMap B j f V E D hD)).base ⁻¹'
-        ((openCovarianceSupportOpen B f V D).ι.base ⁻¹' D.val) =
-      (openCovarianceSupportOpen B (j ≫ f) V E).ι.base ⁻¹' E.val := by
-  have himage : (openBaseChangeHom B j f V).base ⁻¹' D.val = E.val := by
+        ((openCovarianceSupportOpen B f V D).ι.base ⁻¹' D.1) =
+      (openCovarianceSupportOpen B (j ≫ f) V E).ι.base ⁻¹' E.1 := by
+  have himage : (openBaseChangeHom B j f V).base ⁻¹' D.1 = E.1 := by
     rw [hD]
     exact Set.preimage_image_eq _ (openBaseChangeHom B j f V).isOpenEmbedding.injective
   ext x
   change (openCovarianceSupportOpen B f V D).ι.base
       (((SmallEtale.toScheme B X.obj X.property).map
-        (covarianceTargetOpenMap B j f V E D hD)).base x) ∈ D.val ↔
-    (openCovarianceSupportOpen B (j ≫ f) V E).ι.base x ∈ E.val
-  exact (Iff.of_eq (congrArg (· ∈ D.val) (covarianceTargetOpenMap_ι_apply B j f V E D hD x))).trans
+        (covarianceTargetOpenMap B j f V E D hD)).base x) ∈ D.1 ↔
+    (openCovarianceSupportOpen B (j ≫ f) V E).ι.base x ∈ E.1
+  exact (Iff.of_eq (congrArg (· ∈ D.1) (covarianceTargetOpenMap_ι_apply B j f V E D hD x))).trans
     (Set.ext_iff.mp himage _)
 
 /-- The image support inside its canonical open is covered by the canonical map. -/
 public theorem covarianceTargetOpenMap_support_subset_range :
-    (openCovarianceSupportOpen B f V D).ι.base ⁻¹' D.val ⊆
+    (openCovarianceSupportOpen B f V D).ι.base ⁻¹' D.1 ⊆
       Set.range ((SmallEtale.toScheme B X.obj X.property).map
         (covarianceTargetOpenMap B j f V E D hD)).base := by
-  have hE : E.val ⊆ openCovarianceSupportOpen B (j ≫ f) V E :=
-    subset_supportOpen B X'.obj X'.property (baseChange B (j ≫ f) V) E.val
+  have hE : E.1 ⊆ openCovarianceSupportOpen B (j ≫ f) V E :=
+    subset_supportOpen B X'.obj X'.property (baseChange B (j ≫ f) V) E.1
       (finiteSupport_isLocallyClosed B (j ≫ f) V E)
   intro t ht
-  have htD : (openCovarianceSupportOpen B f V D).ι.base t ∈ D.val := ht
+  have htD : (openCovarianceSupportOpen B f V D).ι.base t ∈ D.1 := ht
   rw [hD] at htD
   obtain ⟨x, hxE, hxφ⟩ := htD
   refine ⟨⟨x, hE hxE⟩, ?_⟩
@@ -186,8 +186,8 @@ support. -/
 public theorem covarianceTargetOpenMap_support_image :
     ((SmallEtale.toScheme B X.obj X.property).map
       (covarianceTargetOpenMap B j f V E D hD)).base ''
-        ((openCovarianceSupportOpen B (j ≫ f) V E).ι.base ⁻¹' E.val) =
-      (openCovarianceSupportOpen B f V D).ι.base ⁻¹' D.val :=
+        ((openCovarianceSupportOpen B (j ≫ f) V E).ι.base ⁻¹' E.1) =
+      (openCovarianceSupportOpen B f V D).ι.base ⁻¹' D.1 :=
   (congrArg (Set.image ((SmallEtale.toScheme B X.obj X.property).map
       (covarianceTargetOpenMap B j f V E D hD)).base)
     (covarianceTargetOpenMap_support_preimage B j f V E D hD).symm).trans
@@ -197,8 +197,8 @@ public theorem covarianceTargetOpenMap_support_image :
 /-- The original support, as a closed subset of its own canonical open. -/
 public abbrev covarianceSupportCloseds :
     TopologicalSpace.Closeds (↑(openCovarianceSupportOpen B (j ≫ f) V E) : Scheme) :=
-  ⟨(openCovarianceSupportOpen B (j ≫ f) V E).ι.base ⁻¹' E.val,
-    isClosed_supportOpen_preimage B X'.obj X'.property (baseChange B (j ≫ f) V) E.val
+  ⟨(openCovarianceSupportOpen B (j ≫ f) V E).ι.base ⁻¹' E.1,
+    isClosed_supportOpen_preimage B X'.obj X'.property (baseChange B (j ≫ f) V) E.1
       (finiteSupport_isLocallyClosed B (j ≫ f) V E)⟩
 
 omit [IsOpenImmersion (B.inclusion.map j)] in
@@ -207,7 +207,7 @@ image. -/
 public theorem covarianceSupportCloseds_range :
     Set.range (Scheme.IdealSheafData.vanishingIdeal
         (covarianceSupportCloseds B j f V E)).subschemeι.base =
-      (openCovarianceSupportOpen B (j ≫ f) V E).ι.base ⁻¹' E.val := by
+      (openCovarianceSupportOpen B (j ≫ f) V E).ι.base ⁻¹' E.1 := by
   rw [Scheme.IdealSheafData.range_subschemeι,
     Scheme.IdealSheafData.coe_support_vanishingIdeal]
   rfl
@@ -219,12 +219,12 @@ public theorem covarianceTargetOpenMap_subscheme_range :
           (covarianceSupportCloseds B j f V E)).subschemeι ≫
         (SmallEtale.toScheme B X.obj X.property).map
           (covarianceTargetOpenMap B j f V E D hD)).base =
-      (openCovarianceSupportOpen B f V D).ι.base ⁻¹' D.val := by
+      (openCovarianceSupportOpen B f V D).ι.base ⁻¹' D.1 := by
   let i := (Scheme.IdealSheafData.vanishingIdeal (covarianceSupportCloseds B j f V E)).subschemeι
   let q : (↑(openCovarianceSupportOpen B (j ≫ f) V E) : Scheme) ⟶
       (↑(openCovarianceSupportOpen B f V D) : Scheme) :=
     (SmallEtale.toScheme B X.obj X.property).map (covarianceTargetOpenMap B j f V E D hD)
-  change Set.range (i ≫ q).base = _
+  show Set.range (i ≫ q).base = _
   rw [Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp,
     covarianceSupportCloseds_range B j f V E]
   exact covarianceTargetOpenMap_support_image B j f V E D hD
@@ -240,8 +240,8 @@ public theorem covarianceTargetOpenMap_closedSupport :
   let q : (↑(openCovarianceSupportOpen B (j ≫ f) V E) : Scheme) ⟶
       (↑(openCovarianceSupportOpen B f V D) : Scheme) :=
     (SmallEtale.toScheme B X.obj X.property).map (covarianceTargetOpenMap B j f V E D hD)
-  have hclosed : IsClosed ((openCovarianceSupportOpen B f V D).ι.base ⁻¹' D.val) :=
-    isClosed_supportOpen_preimage B X.obj X.property (baseChange B f V) D.val
+  have hclosed : IsClosed ((openCovarianceSupportOpen B f V D).ι.base ⁻¹' D.1) :=
+    isClosed_supportOpen_preimage B X.obj X.property (baseChange B f V) D.1
       (finiteSupport_isLocallyClosed B f V D)
   have : IsOpenImmersion q := covarianceTargetOpenMap_isOpenImmersion B j f V E D hD
   have : IsImmersion (i ≫ q) := inferInstance
@@ -297,7 +297,7 @@ public theorem supportSection_subset_iff_zero_on_open {W' W : SmallEtale B S hS}
     supportSection B S hS F W s ⊆ Z ↔ F.obj.map i.op s = 0 := by
   rw [map_eq_zero_iff_le_zeroOpen B S hS F W s _ i]
   simp only [supportSection, Set.compl_subset_comm]
-  change Zᶜ ⊆ (zeroOpen B S hS F W s : Set _) ↔
+  show Zᶜ ⊆ (zeroOpen B S hS F W s : Set _) ↔
     (Scheme.Hom.opensRange ((SmallEtale.toScheme B S hS).map i) :
       Set ((SmallEtale.toScheme B S hS).obj W)) ⊆ _
   rw [Scheme.Hom.coe_opensRange, hRange]
@@ -405,12 +405,12 @@ public def openRestrictionSupportedSectionsMap (W : SmallEtale B X'.obj X'.prope
 original support which are supported there. -/
 public def covarianceClosedSupportEquiv (V : SmallEtale B Y.obj Y.property)
     (E : FiniteSupport B (j ≫ f) V) (D : FiniteSupport B f V)
-    (hD : D.val = (openBaseChangeHom B j f V).base '' E.val) :
-    {e : supportedSections B X.obj X.property F (baseChange B f V) D.val
+    (hD : D.1 = (openBaseChangeHom B j f V).base '' E.1) :
+    {e : supportedSections B X.obj X.property F (baseChange B f V) D.1
           (finiteSupport_isLocallyClosed B f V D) ≃+
         sectionsSupportedOn B X.obj X.property F
           ((openPostcompose B j).obj (openCovarianceSupportObject B (j ≫ f) V E))
-          ((openCovarianceSupportOpen B (j ≫ f) V E).ι.base ⁻¹' E.val) //
+          ((openCovarianceSupportOpen B (j ≫ f) V E).ι.base ⁻¹' E.1) //
       ∀ s, (e s).val = F.obj.map (covarianceTargetOpenMap B j f V E D hD).op s.val} := by
   refine @closedSupportedSectionsRestriction B X.obj X.property F
     (openCovarianceSupportObject B f V D)
@@ -427,21 +427,21 @@ public def covarianceClosedSupportEquiv (V : SmallEtale B Y.obj Y.property)
 /-- Extension by zero through the comparison of canonical support opens. -/
 public def covarianceClosedSupportExtension (V : SmallEtale B Y.obj Y.property)
     (E : FiniteSupport B (j ≫ f) V) (D : FiniteSupport B f V)
-    (hD : D.val = (openBaseChangeHom B j f V).base '' E.val) :
+    (hD : D.1 = (openBaseChangeHom B j f V).base '' E.1) :
     sectionsSupportedOn B X.obj X.property F
         ((openPostcompose B j).obj (openCovarianceSupportObject B (j ≫ f) V E))
-        ((openCovarianceSupportOpen B (j ≫ f) V E).ι.base ⁻¹' E.val) →+
-      supportedSections B X.obj X.property F (baseChange B f V) D.val
+        ((openCovarianceSupportOpen B (j ≫ f) V E).ι.base ⁻¹' E.1) →+
+      supportedSections B X.obj X.property F (baseChange B f V) D.1
         (finiteSupport_isLocallyClosed B f V D) :=
   (covarianceClosedSupportEquiv B j f F V E D hD).val.symm.toAddMonoidHom
 
 /-- Extension by zero restricts back to the original section. -/
 public theorem covarianceClosedSupportExtension_restrict (V : SmallEtale B Y.obj Y.property)
     (E : FiniteSupport B (j ≫ f) V) (D : FiniteSupport B f V)
-    (hD : D.val = (openBaseChangeHom B j f V).base '' E.val)
+    (hD : D.1 = (openBaseChangeHom B j f V).base '' E.1)
     (s : sectionsSupportedOn B X.obj X.property F
       ((openPostcompose B j).obj (openCovarianceSupportObject B (j ≫ f) V E))
-      ((openCovarianceSupportOpen B (j ≫ f) V E).ι.base ⁻¹' E.val)) :
+      ((openCovarianceSupportOpen B (j ≫ f) V E).ι.base ⁻¹' E.1)) :
     F.obj.map (covarianceTargetOpenMap B j f V E D hD).op
       (covarianceClosedSupportExtension B j f F V E D hD s).val = s.val := by
   rw [← (covarianceClosedSupportEquiv B j f F V E D hD).property]
@@ -452,8 +452,8 @@ public theorem covarianceClosedSupportExtension_restrict (V : SmallEtale B Y.obj
 supported on the image support. -/
 public theorem covarianceTargetOpenMap_restrict_injective (V : SmallEtale B Y.obj Y.property)
     (E : FiniteSupport B (j ≫ f) V) (D : FiniteSupport B f V)
-    (hD : D.val = (openBaseChangeHom B j f V).base '' E.val) :
-    Function.Injective (fun s : supportedSections B X.obj X.property F (baseChange B f V) D.val
+    (hD : D.1 = (openBaseChangeHom B j f V).base '' E.1) :
+    Function.Injective (fun s : supportedSections B X.obj X.property F (baseChange B f V) D.1
       (finiteSupport_isLocallyClosed B f V D) =>
         F.obj.map (covarianceTargetOpenMap B j f V E D hD).op s.val) := by
   intro s t h
@@ -465,23 +465,23 @@ public theorem covarianceTargetOpenMap_restrict_injective (V : SmallEtale B Y.ob
 on a finite support as a section on the whole source supported on the image of that support. -/
 public def covarianceSectionMap (V : SmallEtale B Y.obj Y.property)
     (E : FiniteSupport B (j ≫ f) V) (D : FiniteSupport B f V)
-    (hD : D.val = (openBaseChangeHom B j f V).base '' E.val) :
+    (hD : D.1 = (openBaseChangeHom B j f V).base '' E.1) :
     supportedSections B X'.obj X'.property ((openRestriction B j).obj F)
-        (baseChange B (j ≫ f) V) E.val (finiteSupport_isLocallyClosed B (j ≫ f) V E) →+
-      supportedSections B X.obj X.property F (baseChange B f V) D.val
+        (baseChange B (j ≫ f) V) E.1 (finiteSupport_isLocallyClosed B (j ≫ f) V E) →+
+      supportedSections B X.obj X.property F (baseChange B f V) D.1
         (finiteSupport_isLocallyClosed B f V D) :=
   (covarianceClosedSupportExtension B j f F V E D hD).comp
     (openRestrictionSupportedSectionsMap B j F _ _
-      (isClosed_supportOpen_preimage B X'.obj X'.property (baseChange B (j ≫ f) V) E.val
+      (isClosed_supportOpen_preimage B X'.obj X'.property (baseChange B (j ≫ f) V) E.1
         (finiteSupport_isLocallyClosed B (j ≫ f) V E)))
 
 /-- The canonical map on supported sections restricts back, through the comparison of the two
 descriptions of restriction, to the original section. -/
 public theorem covarianceSectionMap_restrict (V : SmallEtale B Y.obj Y.property)
     (E : FiniteSupport B (j ≫ f) V) (D : FiniteSupport B f V)
-    (hD : D.val = (openBaseChangeHom B j f V).base '' E.val)
+    (hD : D.1 = (openBaseChangeHom B j f V).base '' E.1)
     (s : supportedSections B X'.obj X'.property ((openRestriction B j).obj F)
-      (baseChange B (j ≫ f) V) E.val (finiteSupport_isLocallyClosed B (j ≫ f) V E)) :
+      (baseChange B (j ≫ f) V) E.1 (finiteSupport_isLocallyClosed B (j ≫ f) V E)) :
     F.obj.map (covarianceTargetOpenMap B j f V E D hD).op
         (covarianceSectionMap B j f F V E D hD s).val =
       ((openRestrictionIso.{u, v} B j).inv.app F).hom.app _ s.val :=
@@ -492,8 +492,8 @@ objects. -/
 public theorem covarianceTargetOpenMap_square {V V' : SmallEtale B Y.obj Y.property}
     (g : V' ⟶ V) (E : FiniteSupport B (j ≫ f) V) (E' : FiniteSupport B (j ≫ f) V')
     (D : FiniteSupport B f V) (D' : FiniteSupport B f V')
-    (hD : D.val = (openBaseChangeHom B j f V).base '' E.val)
-    (hD' : D'.val = (openBaseChangeHom B j f V').base '' E'.val)
+    (hD : D.1 = (openBaseChangeHom B j f V).base '' E.1)
+    (hD' : D'.1 = (openBaseChangeHom B j f V').base '' E'.1)
     (a : openCovarianceSupportObject B (j ≫ f) V' E' ⟶
       openCovarianceSupportObject B (j ≫ f) V E)
     (b : openCovarianceSupportObject B f V' D' ⟶ openCovarianceSupportObject B f V D)
@@ -538,20 +538,20 @@ compatible with the canonical maps of supported opens. -/
 public theorem covarianceSectionMap_map (V V' : SmallEtale B Y.obj Y.property)
     (E : FiniteSupport B (j ≫ f) V) (E' : FiniteSupport B (j ≫ f) V')
     (D : FiniteSupport B f V) (D' : FiniteSupport B f V')
-    (hD : D.val = (openBaseChangeHom B j f V).base '' E.val)
-    (hD' : D'.val = (openBaseChangeHom B j f V').base '' E'.val)
+    (hD : D.1 = (openBaseChangeHom B j f V).base '' E.1)
+    (hD' : D'.1 = (openBaseChangeHom B j f V').base '' E'.1)
     (a : openCovarianceSupportObject B (j ≫ f) V' E' ⟶
       openCovarianceSupportObject B (j ≫ f) V E)
     (b : openCovarianceSupportObject B f V' D' ⟶ openCovarianceSupportObject B f V D)
     (hcomm : covarianceTargetOpenMap B j f V' E' D' hD' ≫ b =
       (openPostcompose B j).map a ≫ covarianceTargetOpenMap B j f V E D hD)
     (k : supportedSections B X'.obj X'.property ((openRestriction B j).obj F)
-        (baseChange B (j ≫ f) V) E.val (finiteSupport_isLocallyClosed B (j ≫ f) V E) →+
+        (baseChange B (j ≫ f) V) E.1 (finiteSupport_isLocallyClosed B (j ≫ f) V E) →+
       supportedSections B X'.obj X'.property ((openRestriction B j).obj F)
-        (baseChange B (j ≫ f) V') E'.val (finiteSupport_isLocallyClosed B (j ≫ f) V' E'))
-    (l : supportedSections B X.obj X.property F (baseChange B f V) D.val
+        (baseChange B (j ≫ f) V') E'.1 (finiteSupport_isLocallyClosed B (j ≫ f) V' E'))
+    (l : supportedSections B X.obj X.property F (baseChange B f V) D.1
         (finiteSupport_isLocallyClosed B f V D) →+
-      supportedSections B X.obj X.property F (baseChange B f V') D'.val
+      supportedSections B X.obj X.property F (baseChange B f V') D'.1
         (finiteSupport_isLocallyClosed B f V' D'))
     (hk : ∀ s, (k s).val = ((openRestriction B j).obj F).obj.map a.op s.val)
     (hl : ∀ s, (l s).val = F.obj.map b.op s.val) :
@@ -560,7 +560,7 @@ public theorem covarianceSectionMap_map (V V' : SmallEtale B Y.obj Y.property)
   apply AddMonoidHom.ext
   intro s
   apply covarianceTargetOpenMap_restrict_injective B j f F V' E' D' hD'
-  change F.obj.map (covarianceTargetOpenMap B j f V' E' D' hD').op
+  show F.obj.map (covarianceTargetOpenMap B j f V' E' D' hD').op
     (l (covarianceSectionMap B j f F V E D hD s)).val =
       F.obj.map (covarianceTargetOpenMap B j f V' E' D' hD').op
         (covarianceSectionMap B j f F V' E' D' hD' (k s)).val
@@ -579,22 +579,22 @@ public theorem covarianceSectionMap_sheaf
     (G : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{max (u + 1) v})
     (φ : F ⟶ G) (V : SmallEtale B Y.obj Y.property)
     (E : FiniteSupport B (j ≫ f) V) (D : FiniteSupport B f V)
-    (hD : D.val = (openBaseChangeHom B j f V).base '' E.val) :
-    (supportedSectionsSheafMap B X.obj X.property φ (baseChange B f V) D.val
+    (hD : D.1 = (openBaseChangeHom B j f V).base '' E.1) :
+    (supportedSectionsSheafMap B X.obj X.property φ (baseChange B f V) D.1
       (finiteSupport_isLocallyClosed B f V D)).comp
         (covarianceSectionMap B j f F V E D hD) =
     (covarianceSectionMap B j f G V E D hD).comp
       (supportedSectionsSheafMap B X'.obj X'.property ((openRestriction B j).map φ)
-        (baseChange B (j ≫ f) V) E.val (finiteSupport_isLocallyClosed B (j ≫ f) V E)) := by
+        (baseChange B (j ≫ f) V) E.1 (finiteSupport_isLocallyClosed B (j ≫ f) V E)) := by
   apply AddMonoidHom.ext
   intro s
   apply covarianceTargetOpenMap_restrict_injective B j f G V E D hD
-  change G.obj.map (covarianceTargetOpenMap B j f V E D hD).op
+  show G.obj.map (covarianceTargetOpenMap B j f V E D hD).op
     (φ.hom.app _ (covarianceSectionMap B j f F V E D hD s).val) =
     G.obj.map (covarianceTargetOpenMap B j f V E D hD).op
       (covarianceSectionMap B j f G V E D hD
         (supportedSectionsSheafMap B X'.obj X'.property ((openRestriction B j).map φ)
-          (baseChange B (j ≫ f) V) E.val
+          (baseChange B (j ≫ f) V) E.1
           (finiteSupport_isLocallyClosed B (j ≫ f) V E) s)).val
   rw [← ConcreteCategory.comp_apply, ← φ.hom.naturality,
     ConcreteCategory.comp_apply, covarianceSectionMap_restrict,

@@ -45,24 +45,24 @@ theorem finite_fieldValuedPoints : Finite (fieldValuedPoints f K) := by
   classical
   have hpos : 0 < Module.finrank k K := Module.finrank_pos
   set S := (closedPointsDegreeLE f (Module.finrank k K)).filter
-    (fun x => residueDegree f x.val ∣ Module.finrank k K)
+    (fun x => residueDegree f x.1 ∣ Module.finrank k K)
   have hmem : ∀ (x : X) (σ : residueEmbeddings f K x),
       ∃ h : IsClosed ({x} : Set X), (⟨x, h⟩ : closedPoints X) ∈ S := by
     intro x σ
     obtain ⟨hc, hd⟩ := isClosed_and_dvd_of_residueEmbeddings f K x σ
     refine ⟨hc, Finset.mem_filter.2 ⟨?_, hd⟩⟩
-    simp only [closedPointsDegreeLE, Set.Finite.mem_toFinset, Set.mem_ofPred_eq]
+    simp only [closedPointsDegreeLE, Set.Finite.mem_toFinset, Set.mem_setOf_eq]
     exact Nat.le_of_dvd hpos hd
-  let e : (Σ x : X, residueEmbeddings f K x) ≃ Σ y : S, residueEmbeddings f K y.val.val :=
+  let e : (Σ x : X, residueEmbeddings f K x) ≃ Σ y : S, residueEmbeddings f K y.1.1 :=
     { toFun := fun c => ⟨⟨⟨c.1, (hmem c.1 c.2).1⟩, (hmem c.1 c.2).2⟩, c.2⟩
-      invFun := fun c => ⟨c.1.val.val, c.2⟩
+      invFun := fun c => ⟨c.1.1.1, c.2⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
-  have hfin : ∀ y : S, Finite (residueEmbeddings f K y.val.val) := by
+  have hfin : ∀ y : S, Finite (residueEmbeddings f K y.1.1) := by
     intro y
     refine Nat.finite_of_card_ne_zero ?_
-    have hd := (Finset.mem_filter.1 y.property).2
-    rw [natCard_residueEmbeddings, ite_eq_left hd]
+    have hd := (Finset.mem_filter.1 y.2).2
+    rw [natCard_residueEmbeddings, if_pos hd]
     intro h0
     rw [h0, zero_dvd_iff] at hd
     omega
@@ -139,9 +139,9 @@ def RegularDescentTraceFormulaConclusion {k : Type u} [Field k] [Fintype k]
             (groupRingRightAction ℓ M H))))) =
       ∑ s : rationalPoints (pullback.snd fZ (specAlgebraMap k k')),
     perfectDerivedTrace (MonoidAlgebra (ZMod (ℓ ^ M)) H)
-      ⟨_, hKs (rationalGeometricPoint kbar s.val)⟩ (DerivedCategory.Q.map
+      ⟨_, hKs (rationalGeometricPoint kbar s.1)⟩ (DerivedCategory.Q.map
         (rationalPointStalkFrobenius.{u, 0} (MonoidAlgebra (ZMod (ℓ ^ M)) H) kbar p
-          (q * m) hcard' s.val
+          (q * m) hcard' s.1
           (baseChangeSingle (MonoidAlgebra (ZMod (ℓ ^ M)) H) fZ k'
             (C.descentSheaf.{u, 0, 0, 0} (MonoidAlgebra (ZMod (ℓ ^ M)) H)
               (ULift.{u + 1} (MonoidAlgebra (ZMod (ℓ ^ M)) H))
@@ -190,9 +190,9 @@ def GroupRingCtfTraceFormula (B : BigEtaleSite.{u}) (kbar : Type u) [Field kbar]
             (canonicalCompactSupportFrobenius.{u, 0} (MonoidAlgebra (ZMod (ℓ ^ M)) H) f J kbar
               p q' hcard K)) =
         ∑ s : rationalPoints f, perfectDerivedTrace (MonoidAlgebra (ZMod (ℓ ^ M)) H)
-          ⟨_, hKs (rationalGeometricPoint kbar s.val)⟩ (DerivedCategory.Q.map
+          ⟨_, hKs (rationalGeometricPoint kbar s.1)⟩ (DerivedCategory.Q.map
             (rationalPointStalkFrobenius.{u, 0} (MonoidAlgebra (ZMod (ℓ ^ M)) H) kbar p q'
-              hcard s.val K))
+              hcard s.1 K))
 
 /-- **The trace formula for the regular descent sheaves from the trace formula for complexes in
 `D_ctf`.** The hypothesis `hTF` is the trace formula of [Stacks, Tag 03V3] with coefficients

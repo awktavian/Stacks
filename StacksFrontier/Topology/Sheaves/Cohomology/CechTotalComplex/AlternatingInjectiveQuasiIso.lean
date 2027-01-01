@@ -86,7 +86,7 @@ theorem isZero_alternatingSubgroup_of_card_lt {Y : TopCat.{u}} {J : Type v} [Fin
     absurd (Nat.card_le_card_of_injective i hi) (by simpa using hp)
   rw [AddCommGrpCat.isZero_iff_subsingleton]
   exact ⟨fun s t ↦ Subtype.ext (funext fun i ↦ by
-    rw [s.property.1 i (hnotinj i), t.property.1 i (hnotinj i)])⟩
+    rw [s.2.1 i (hnotinj i), t.2.1 i (hnotinj i)])⟩
 
 /-! ### Transport of a kernel-form augmentation -/
 
@@ -172,9 +172,9 @@ theorem globalSectionsAlternatingCechRestriction_comp (ℱ : TopCat.Presheaf Ab.
     rw [cechπ_eq, ← Category.assoc]
     have hlift : globalSectionsCechRestriction X U ℱ 0 ≫
         _root_.Stacks.CategoryTheory.CechComplex.π U ℱ 0 x =
-        ℱ.map (homOfLE le_top).op := Pi.lift_comp_π _ x
+        ℱ.map (homOfLE le_top).op := Pi.lift_π _ x
     rw [hlift, interSectionsIso, Functor.mapIso_hom]
-    change _ = ℱ.map (homOfLE (le_top : CechCochains.inter U x ≤ ⊤)).op
+    show _ = ℱ.map (homOfLE (le_top : CechCochains.inter U x ≤ ⊤)).op
     rw [← ℱ.map_comp]
     exact congrArg ℱ.map (Subsingleton.elim _ _)
   rw [alternatingCechToCech, HomologicalComplex.comp_f, cechComplexIso_hom_f,
@@ -242,7 +242,7 @@ noncomputable def globalSectionsToAlternatingCechRowZero
 theorem isZero_alternatingCechBicomplex_flip_X_X_of_neg
     (L : CochainComplex ((Opens X)ᵒᵖ ⥤ AddCommGrpCat.{u}) ℤ) (p q : ℤ) (hq : q < 0) :
     IsZero ((((alternatingCechBicomplexFunctor U).obj L).flip.X p).X q) := by
-  change IsZero (((alternatingCechComplex U (L.X p)).extend embeddingUpNat).X q)
+  show IsZero (((alternatingCechComplex U (L.X p)).extend embeddingUpNat).X q)
   refine HomologicalComplex.isZero_extend_X _ _ _ fun i hi ↦ ?_
   change (i : ℤ) = q at hi
   omega
@@ -292,7 +292,7 @@ theorem quasiIso_globalSectionsToAlternatingCech_of_injective
       have hC : (alternatingCechComplex U (L.X p)).ExactAt q.toNat := by
         rw [HomologicalComplex.exactAt_iff_isZero_homology]
         exact isZero_alternatingCechHomology_of_injective U (K.X p) q.toNat (by omega)
-      change ((alternatingCechComplex U (L.X p)).extend embeddingUpNat).ExactAt q
+      show ((alternatingCechComplex U (L.X p)).extend embeddingUpNat).ExactAt q
       exact ((alternatingCechComplex U (L.X p)).extend_exactAt_iff embeddingUpNat hq').mpr hC
   have hkernel (p : ℤ) :
       ∃ hα : α.f p ≫ ((DA.flip).X p).d 0 1 = 0,
@@ -304,7 +304,7 @@ theorem quasiIso_globalSectionsToAlternatingCech_of_injective
         (globalSectionsAlternatingCechRestriction X U (L.X p)) hr) :=
       isIso_globalSectionsAlternatingCechRestriction_kernelLift X U hU (K.X p)
     refine ⟨globalSectionsAlternatingCechRestrictionInt_d X U (L.X p), ?_⟩
-    change IsIso (kernel.lift
+    show IsIso (kernel.lift
       (((alternatingCechComplex U (L.X p)).extend embeddingUpNat).d 0 1)
       (globalSectionsAlternatingCechRestriction X U (L.X p) ≫
         ((alternatingCechComplex U (L.X p)).extendXIso embeddingUpNat

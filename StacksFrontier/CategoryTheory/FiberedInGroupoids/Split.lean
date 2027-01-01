@@ -58,12 +58,9 @@ groupoids, and the source's construction of `𝒮_F` is verbatim the same; accor
 `presheafOfGroupoids F` is `presheafOfCategories (F ⋙ Grpd.forgetToCat)`, with `Grpd.forgetToCat`
 the inclusion of groupoids into categories. Its being a fibred category is Mathlib's
 `Pseudofunctor.CoGrothendieck.instIsFiberedForget`; that its fibre categories are groupoids, so
-that it is fibred in groupoids, is the extra content of Stacks 0049. That is proved downstream of
-this file, as `CategoryTheory.isFiberedInGroupoids_presheafOfGroupoids` in
-`StacksFrontier.CategoryTheory.FiberedInGroupoids.OfPresheaf`, which imports this one; the
-definition
-below carries the source's hypothesis that `p` is fibred in groupoids as an explicit conjunct, as
-Stacks 04TL states it, rather than deriving it.
+that it is fibred in groupoids, is the extra content of Stacks 0049 and is not proved here, which
+is why the definition below carries the source's hypothesis that `p` is fibred in groupoids as an
+explicit conjunct rather than deriving it.
 
 See `StacksFrontier/CategoryTheory/FiberedCategory/Split.lean` for the universe conventions, which
 are the same here.

@@ -72,12 +72,12 @@ variable (f f')
 same subgroup of the group of cycles of `X`. -/
 def cycleGroupEquivOfRelativeDimension (h : SameRelativeDimension f f') (k : ℤ) :
     CycleGroup C f k ≃+ CycleGroup D f' k where
-  toFun z := ⟨z.val, by
+  toFun z := ⟨z.1, by
     rw [mem_cyclesOfDimension_iff_forall_point, h.apply]
-    exact (mem_cyclesOfDimension_iff_forall_point C f k z.val).1 z.property⟩
-  invFun z := ⟨z.val, by
+    exact (mem_cyclesOfDimension_iff_forall_point C f k z.1).1 z.2⟩
+  invFun z := ⟨z.1, by
     rw [mem_cyclesOfDimension_iff_forall_point, ← h.apply]
-    exact (mem_cyclesOfDimension_iff_forall_point D f' k z.val).1 z.property⟩
+    exact (mem_cyclesOfDimension_iff_forall_point D f' k z.1).1 z.2⟩
   left_inv _ := rfl
   right_inv _ := rfl
   map_add' _ _ := rfl
@@ -85,7 +85,7 @@ def cycleGroupEquivOfRelativeDimension (h : SameRelativeDimension f f') (k : ℤ
 /-- The isomorphism `cycleGroupEquivOfRelativeDimension` is the identity on underlying cycles. -/
 @[simp]
 theorem cycleGroupEquivOfRelativeDimension_apply_coe (h : SameRelativeDimension f f') (k : ℤ)
-    (z : CycleGroup C f k) : (cycleGroupEquivOfRelativeDimension f f' h k z).val = z.val :=
+    (z : CycleGroup C f k) : (cycleGroupEquivOfRelativeDimension f f' h k z).1 = z.1 :=
   rfl
 
 /-- With the same relative dimensions, a cycle is rationally equivalent to zero for one
@@ -133,7 +133,7 @@ theorem cycleGroupEquivOfRelativeDimension_cycleAssociatedToClosedSubscheme
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun x ↦ ?_)
   simp only [cycleGroupEquivOfRelativeDimension_apply_coe, cycleAssociatedToClosedSubscheme,
     closedSubschemeCycle]
-  change closedSubschemeCycleCoeff C f i k x = closedSubschemeCycleCoeff D f' i k x
+  show closedSubschemeCycleCoeff C f i k x = closedSubschemeCycleCoeff D f' i k x
   have hx : relativeDimension D.dimensionFunction f' x =
       relativeDimension C.dimensionFunction f x := congrFun h.apply x
   unfold closedSubschemeCycleCoeff

@@ -104,10 +104,9 @@ consumer needs is found.
 Hom complex of a ringed site is stated over the canonical
 `Stacks.SheafOfModules.Tensor.ringSheaf X.O`, while the complexes here live in
 `StructureSheafModules Rc`, whose ring sheaf goes through `CategoryTheory.sheafCompose`. The two
-are the same sheaf of rings by `rfl`, but each goes through a definition, so a goal written in
-one matches a lemma written in the other at the transparency a rewrite uses only when both
-definitions unfold there: `CategoryTheory.sheafCompose` is `@[implicit_reducible]` in Mathlib, and
-`Stacks.SheafOfModules.Tensor.ringSheaf` is made `implicit_reducible` for the file, as in
+are the same sheaf of rings by `rfl`, but each goes through a plain definition, so a goal written
+in one does not match a lemma written in the other at the transparency a rewrite uses; both are
+made `implicit_reducible` for the file, as in
 `StacksFrontier.Topology.Sheaves.Cohomology.InternalHom.ExtFromStrictlyPerfectResolution`. That
 transparency is not available to instance search, which cannot be raised to it in the same file,
 so `quasiIso_homAug` hands `quasiIso_augSingle` to Stacks 08I5 positionally rather than leaving
@@ -128,7 +127,8 @@ open Stacks.ChainComplex Stacks.SheafOfModules
 
 universe u
 
-attribute [local implicit_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] CategoryTheory.sheafCompose
+  Stacks.SheafOfModules.Tensor.ringSheaf
 
 namespace Stacks.RegularSequence.KoszulChainData
 
@@ -618,7 +618,7 @@ instance isLocallySurjective_extGenerator [QuasiIso K.augmentation] :
     PresheafOfModules.IsLocallySurjective (Opens.grothendieckTopology ↥X)
       (R := (structureSheaf Rc).obj) (extGenerator Rc K).val where
   imageSieve_mem {U} t := by
-    have hπ : Presheaf.IsLocallySurjective (Opens.grothendieckTopology ↥X)
+    haveI hπ : Presheaf.IsLocallySurjective (Opens.grothendieckTopology ↥X)
         ((PresheafOfModules.toPresheaf (structureSheaf Rc).obj).map
           ((endComplex Rc (cochain Rc K)).homologyπ 1).val) :=
       ImageSubsheaf.isLocallySurjective_of_epi ((endComplex Rc (cochain Rc K)).homologyπ 1)

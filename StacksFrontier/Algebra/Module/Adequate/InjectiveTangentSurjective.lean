@@ -189,7 +189,7 @@ lemma surjective_tangentFunctorAt_map_of_injective
     have hstep := moduleValueMap_comp A I (squareZeroMap A q) (squareZeroAugmentation A Y) y
     rw [hcomm, hy] at hstep
     have hz : moduleValueMap A I (squareZeroAugmentation A Y)
-        (z : extensionValue A I Y) = 0 := z.property
+        (z : extensionValue A I Y) = 0 := z.2
     rw [hstep, hz]
   refine ⟨⟨y, hker⟩, Subtype.ext ?_⟩
   rwa [(tangentFunctor A I).map_coe q ⟨y, hker⟩]

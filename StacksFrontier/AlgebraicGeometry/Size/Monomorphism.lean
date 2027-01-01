@@ -115,10 +115,10 @@ opens each of which `g` maps into an affine open of `Y`. -/
 private theorem exists_finite_subordinate_affine_cover {X Y : Scheme.{u}} (g : X ⟶ Y)
     [CompactSpace X] :
     ∃ (n : ℕ) (U : Fin n → X.affineOpens) (V : Fin n → Y.affineOpens),
-      (⨆ k, (U k).val) = ⊤ ∧ ∀ k, (U k).val ≤ g ⁻¹ᵁ (V k).val := by
+      (⨆ k, (U k).1) = ⊤ ∧ ∀ k, (U k).1 ≤ g ⁻¹ᵁ (V k).1 := by
   classical
   have hpt : ∀ x : X, ∃ (U : X.affineOpens) (V : Y.affineOpens),
-      x ∈ U.val ∧ U.val ≤ g ⁻¹ᵁ V.val := fun x => by
+      x ∈ U.1 ∧ U.1 ≤ g ⁻¹ᵁ V.1 := fun x => by
     obtain ⟨V₀, hV, hxV, -⟩ :=
       exists_isAffineOpen_mem_and_subset (X := Y) (x := g.base x) (U := (⊤ : Y.Opens)) trivial
     obtain ⟨U₀, hU, hxU, hsub⟩ :=
@@ -126,37 +126,37 @@ private theorem exists_finite_subordinate_affine_cover {X Y : Scheme.{u}} (g : X
     exact ⟨⟨U₀, hU⟩, ⟨V₀, hV⟩, hxU, hsub⟩
   choose U V hmem hsub using hpt
   obtain ⟨t, ht⟩ := (isCompact_univ : IsCompact (Set.univ : Set X)).elim_finite_subcover
-    (fun x : X => ((U x).val.carrier : Set X)) (fun x => (U x).val.isOpen)
+    (fun x : X => ((U x).1.carrier : Set X)) (fun x => (U x).1.isOpen)
     fun x _ => Set.mem_iUnion.mpr ⟨x, hmem x⟩
-  refine ⟨t.card, fun k => U (t.equivFin.symm k).val, fun k => V (t.equivFin.symm k).val,
+  refine ⟨t.card, fun k => U (t.equivFin.symm k).1, fun k => V (t.equivFin.symm k).1,
     eq_top_iff.mpr fun x _ => ?_, fun k => hsub _⟩
   obtain ⟨y, hyt, hxU⟩ := Set.mem_iUnion₂.mp (ht (Set.mem_univ x))
   exact Opens.mem_iSup.mpr ⟨t.equivFin ⟨y, hyt⟩, by simpa using hxU⟩
 
 /-- For a monomorphism `f : X ⟶ Y` and an affine open `W ⊆ X`, `#Γ(X, W) ≤ size Y`. -/
 private theorem mk_sections_le_size_of_mono {X Y : Scheme.{u}} (f : X ⟶ Y) [Mono f]
-    (W : X.affineOpens) : #Γ(X, W.val) ≤ Y.size := by
-  have : IsAffine (↑W.val : Scheme.{u}) := W.property
-  have : Mono (W.val.ι ≫ f) := mono_comp _ _
-  obtain ⟨n, U, V, hcov, hsub⟩ := exists_finite_subordinate_affine_cover (W.val.ι ≫ f)
-  have hsize : (↑W.val : Scheme.{u}).size ≤ Y.size := by
+    (W : X.affineOpens) : #Γ(X, W.1) ≤ Y.size := by
+  have : IsAffine (↑W.1 : Scheme.{u}) := W.2
+  have : Mono (W.1.ι ≫ f) := mono_comp _ _
+  obtain ⟨n, U, V, hcov, hsub⟩ := exists_finite_subordinate_affine_cover (W.1.ι ≫ f)
+  have hsize : (↑W.1 : Scheme.{u}).size ≤ Y.size := by
     refine Scheme.size_le_of_finite_affine_cover U hcov Y.size (Scheme.aleph0_le_size Y)
       fun k => ?_
-    have : IsAffine (↑(U k).val : Scheme.{u}) := (U k).property
-    have : IsAffine (↑(V k).val : Scheme.{u}) := (V k).property
-    have : Mono ((W.val.ι ≫ f).resLE (V k).val (U k).val (hsub k)) := by
-      have : Mono ((W.val.ι ≫ f).resLE (V k).val (U k).val (hsub k) ≫ (V k).val.ι) := by
+    have : IsAffine (↑(U k).1 : Scheme.{u}) := (U k).2
+    have : IsAffine (↑(V k).1 : Scheme.{u}) := (V k).2
+    have : Mono ((W.1.ι ≫ f).resLE (V k).1 (U k).1 (hsub k)) := by
+      have : Mono ((W.1.ι ≫ f).resLE (V k).1 (U k).1 (hsub k) ≫ (V k).1.ι) := by
         rw [Scheme.Hom.resLE_comp_ι]; exact mono_comp _ _
-      exact mono_of_mono _ (V k).val.ι
-    rw [← Scheme.mk_sections_coe_opens (↑W.val : Scheme.{u}) (U k).val]
+      exact mono_of_mono _ (V k).1.ι
+    rw [← Scheme.mk_sections_coe_opens (↑W.1 : Scheme.{u}) (U k).1]
     refine (mk_le_of_epi_ofHom _ (epi_appTop_of_mono
-      ((W.val.ι ≫ f).resLE (V k).val (U k).val (hsub k)))).trans
+      ((W.1.ι ≫ f).resLE (V k).1 (U k).1 (hsub k)))).trans
       (max_le (Scheme.aleph0_le_size Y) ?_)
-    rw [Scheme.mk_sections_coe_opens Y (V k).val]
+    rw [Scheme.mk_sections_coe_opens Y (V k).1]
     exact Scheme.mk_sections_le_size Y (V k)
-  rw [← Scheme.mk_sections_coe_opens X W.val]
-  exact (Scheme.mk_sections_le_size (↑W.val : Scheme.{u})
-    ⟨⊤, isAffineOpen_top (↑W.val : Scheme.{u})⟩).trans hsize
+  rw [← Scheme.mk_sections_coe_opens X W.1]
+  exact (Scheme.mk_sections_le_size (↑W.1 : Scheme.{u})
+    ⟨⊤, isAffineOpen_top (↑W.1 : Scheme.{u})⟩).trans hsize
 
 /-- A quasi-compact monomorphism into an affine scheme does not increase size. -/
 private theorem size_le_of_mono_quasiCompact_of_isAffine
@@ -185,19 +185,19 @@ private theorem opens_eq_of_iso_over {X Y : Scheme.{u}} (f : X ⟶ Y) [Mono f]
 `f : X ⟶ Y` is a monomorphism into an affine scheme. -/
 private theorem affineOpens_eq_of_appTop_iso {X Y : Scheme.{u}} (f : X ⟶ Y) [IsAffine Y]
     [Mono f] (V W : X.affineOpens)
-    (θ : Γ((↑V.val : Scheme.{u}), ⊤) ≅ Γ((↑W.val : Scheme.{u}), ⊤))
-    (hθ : (V.val.ι ≫ f).appTop ≫ θ.hom = (W.val.ι ≫ f).appTop) :
-    V.val = W.val := by
-  have : IsAffine (↑V.val : Scheme.{u}) := V.property
-  have : IsAffine (↑W.val : Scheme.{u}) := W.property
-  set gV : (↑V.val : Scheme.{u}) ⟶ Y := V.val.ι ≫ f
-  set gW : (↑W.val : Scheme.{u}) ⟶ Y := W.val.ι ≫ f
-  let α : (↑W.val : Scheme.{u}) ≅ (↑V.val : Scheme.{u}) :=
-    (↑W.val : Scheme.{u}).isoSpec ≪≫ asIso (Spec.map θ.hom) ≪≫
-      (↑V.val : Scheme.{u}).isoSpec.symm
-  have hαhom : α.hom = (↑W.val : Scheme.{u}).isoSpec.hom ≫
-      Spec.map θ.hom ≫ (↑V.val : Scheme.{u}).isoSpec.inv := by simp [α]
-  refine opens_eq_of_iso_over f V.val W.val α ?_
+    (θ : Γ((↑V.1 : Scheme.{u}), ⊤) ≅ Γ((↑W.1 : Scheme.{u}), ⊤))
+    (hθ : (V.1.ι ≫ f).appTop ≫ θ.hom = (W.1.ι ≫ f).appTop) :
+    V.1 = W.1 := by
+  have : IsAffine (↑V.1 : Scheme.{u}) := V.2
+  have : IsAffine (↑W.1 : Scheme.{u}) := W.2
+  set gV : (↑V.1 : Scheme.{u}) ⟶ Y := V.1.ι ≫ f
+  set gW : (↑W.1 : Scheme.{u}) ⟶ Y := W.1.ι ≫ f
+  let α : (↑W.1 : Scheme.{u}) ≅ (↑V.1 : Scheme.{u}) :=
+    (↑W.1 : Scheme.{u}).isoSpec ≪≫ asIso (Spec.map θ.hom) ≪≫
+      (↑V.1 : Scheme.{u}).isoSpec.symm
+  have hαhom : α.hom = (↑W.1 : Scheme.{u}).isoSpec.hom ≫
+      Spec.map θ.hom ≫ (↑V.1 : Scheme.{u}).isoSpec.inv := by simp [α]
+  refine opens_eq_of_iso_over f V.1 W.1 α ?_
   change α.hom ≫ gV = gW
   rw [hαhom, ← cancel_mono Y.isoSpec.hom, Category.assoc, Category.assoc, Category.assoc,
     ← Scheme.isoSpec_hom_naturality gV, Iso.inv_hom_id_assoc, ← Spec.map_comp, hθ,
@@ -213,20 +213,20 @@ comes with a presentation of `Γ(X, V)` as a quotient of a polynomial ring over 
 finitely many variables by a finitely generated ideal. -/
 private theorem exists_mvPolynomial_presentation {X Y : Scheme.{u}} (f : X ⟶ Y)
     [IsAffine Y] [Mono f] [LocallyOfFinitePresentation f] (V : X.affineOpens) :
-    ∃ (n : ℕ) (π : MvPolynomial (Fin n) Γ(Y, ⊤) →+* Γ((↑V.val : Scheme.{u}), ⊤)),
+    ∃ (n : ℕ) (π : MvPolynomial (Fin n) Γ(Y, ⊤) →+* Γ((↑V.1 : Scheme.{u}), ⊤)),
       Function.Surjective π ∧
-      π.comp (MvPolynomial.C) = (V.val.ι ≫ f).appTop.hom ∧
+      π.comp (MvPolynomial.C) = (V.1.ι ≫ f).appTop.hom ∧
       (RingHom.ker π).FG := by
-  have : IsAffine (↑V.val : Scheme.{u}) := V.property
-  set gV : (↑V.val : Scheme.{u}) ⟶ Y := V.val.ι ≫ f
+  have : IsAffine (↑V.1 : Scheme.{u}) := V.2
+  set gV : (↑V.1 : Scheme.{u}) ⟶ Y := V.1.ι ≫ f
   have hlfp : LocallyOfFinitePresentation gV := locallyOfFinitePresentation_comp _ _
   have hfp : gV.appTop.hom.FinitePresentation := by
     rw [appTop_eq_appLE]
     exact LocallyOfFinitePresentation.finitePresentation_appLE gV (U := ⊤)
-      (isAffineOpen_top Y) (V := ⊤) (isAffineOpen_top (↑V.val : Scheme.{u})) le_top
+      (isAffineOpen_top Y) (V := ⊤) (isAffineOpen_top (↑V.1 : Scheme.{u})) le_top
   let := gV.appTop.hom.toAlgebra
   have hAFP : Algebra.FinitePresentation (Γ(Y, ⊤) : Type u)
-      (Γ((↑V.val : Scheme.{u}), ⊤) : Type u) := hfp
+      (Γ((↑V.1 : Scheme.{u}), ⊤) : Type u) := hfp
   obtain ⟨n, π, hsurj, hker⟩ := hAFP.out
   refine ⟨n, π.toRingHom, hsurj, ?_, hker⟩
   ext b
@@ -237,36 +237,36 @@ private theorem exists_mvPolynomial_presentation {X Y : Scheme.{u}} (f : X ⟶ Y
 kernel are equal, when `f : X ⟶ Y` is a monomorphism into an affine scheme. -/
 private theorem affineOpens_eq_of_ker_eq {X Y : Scheme.{u}} (f : X ⟶ Y) [IsAffine Y]
     [Mono f] (V W : X.affineOpens) (n : ℕ)
-    (πV : MvPolynomial (Fin n) Γ(Y, ⊤) →+* Γ((↑V.val : Scheme.{u}), ⊤))
-    (πW : MvPolynomial (Fin n) Γ(Y, ⊤) →+* Γ((↑W.val : Scheme.{u}), ⊤))
+    (πV : MvPolynomial (Fin n) Γ(Y, ⊤) →+* Γ((↑V.1 : Scheme.{u}), ⊤))
+    (πW : MvPolynomial (Fin n) Γ(Y, ⊤) →+* Γ((↑W.1 : Scheme.{u}), ⊤))
     (hsV : Function.Surjective πV) (hsW : Function.Surjective πW)
-    (hcV : πV.comp MvPolynomial.C = (V.val.ι ≫ f).appTop.hom)
-    (hcW : πW.comp MvPolynomial.C = (W.val.ι ≫ f).appTop.hom)
-    (hker : RingHom.ker πV = RingHom.ker πW) : V.val = W.val := by
+    (hcV : πV.comp MvPolynomial.C = (V.1.ι ≫ f).appTop.hom)
+    (hcW : πW.comp MvPolynomial.C = (W.1.ι ≫ f).appTop.hom)
+    (hker : RingHom.ker πV = RingHom.ker πW) : V.1 = W.1 := by
   set B : Type u := (Γ(Y, ⊤) : Type u)
-  let : Algebra B (Γ((↑V.val : Scheme.{u}), ⊤) : Type u) := (V.val.ι ≫ f).appTop.hom.toAlgebra
-  let : Algebra B (Γ((↑W.val : Scheme.{u}), ⊤) : Type u) := (W.val.ι ≫ f).appTop.hom.toAlgebra
+  let : Algebra B (Γ((↑V.1 : Scheme.{u}), ⊤) : Type u) := (V.1.ι ≫ f).appTop.hom.toAlgebra
+  let : Algebra B (Γ((↑W.1 : Scheme.{u}), ⊤) : Type u) := (W.1.ι ≫ f).appTop.hom.toAlgebra
   have hcommV (b : B) : πV (algebraMap B (MvPolynomial (Fin n) B) b) =
-      algebraMap B (Γ((↑V.val : Scheme.{u}), ⊤) : Type u) b := by
+      algebraMap B (Γ((↑V.1 : Scheme.{u}), ⊤) : Type u) b := by
     rw [MvPolynomial.algebraMap_eq, RingHom.algebraMap_toAlgebra]
     exact DFunLike.congr_fun hcV b
   have hcommW (b : B) : πW (algebraMap B (MvPolynomial (Fin n) B) b) =
-      algebraMap B (Γ((↑W.val : Scheme.{u}), ⊤) : Type u) b := by
+      algebraMap B (Γ((↑W.1 : Scheme.{u}), ⊤) : Type u) b := by
     rw [MvPolynomial.algebraMap_eq, RingHom.algebraMap_toAlgebra]
     exact DFunLike.congr_fun hcW b
-  let πVa : MvPolynomial (Fin n) B →ₐ[B] (Γ((↑V.val : Scheme.{u}), ⊤) : Type u) :=
+  let πVa : MvPolynomial (Fin n) B →ₐ[B] (Γ((↑V.1 : Scheme.{u}), ⊤) : Type u) :=
     { πV with commutes' := hcommV }
-  let πWa : MvPolynomial (Fin n) B →ₐ[B] (Γ((↑W.val : Scheme.{u}), ⊤) : Type u) :=
+  let πWa : MvPolynomial (Fin n) B →ₐ[B] (Γ((↑W.1 : Scheme.{u}), ⊤) : Type u) :=
     { πW with commutes' := hcommW }
   have hkerA : RingHom.ker πVa.toRingHom = RingHom.ker πWa.toRingHom := hker
-  let Θ : (Γ((↑V.val : Scheme.{u}), ⊤) : Type u) ≃ₐ[B]
-      (Γ((↑W.val : Scheme.{u}), ⊤) : Type u) :=
+  let Θ : (Γ((↑V.1 : Scheme.{u}), ⊤) : Type u) ≃ₐ[B]
+      (Γ((↑W.1 : Scheme.{u}), ⊤) : Type u) :=
     (Ideal.quotientKerAlgEquivOfSurjective (f := πVa) hsV).symm.trans
       ((Ideal.quotientEquivAlgOfEq B hkerA).trans
         (Ideal.quotientKerAlgEquivOfSurjective (f := πWa) hsW))
   refine affineOpens_eq_of_appTop_iso f V W Θ.toRingEquiv.toCommRingCatIso ?_
   ext x
-  change Θ (algebraMap B _ x) = (W.val.ι ≫ f).appTop.hom x
+  change Θ (algebraMap B _ x) = (W.1.ι ≫ f).appTop.hom x
   rw [AlgEquiv.commutes, RingHom.algebraMap_toAlgebra]
 
 /-- Two affine opens of `X` presented over `Γ(Y, ⊤)` by equal numbers of variables and
@@ -274,12 +274,12 @@ heterogeneously equal kernels are equal, when `f : X ⟶ Y` is a monomorphism in
 scheme. -/
 private theorem affineOpens_eq_of_ker_heq {X Y : Scheme.{u}} (f : X ⟶ Y) [IsAffine Y]
     [Mono f] (V W : X.affineOpens) (nV nW : ℕ)
-    (πV : MvPolynomial (Fin nV) Γ(Y, ⊤) →+* Γ((↑V.val : Scheme.{u}), ⊤))
-    (πW : MvPolynomial (Fin nW) Γ(Y, ⊤) →+* Γ((↑W.val : Scheme.{u}), ⊤))
+    (πV : MvPolynomial (Fin nV) Γ(Y, ⊤) →+* Γ((↑V.1 : Scheme.{u}), ⊤))
+    (πW : MvPolynomial (Fin nW) Γ(Y, ⊤) →+* Γ((↑W.1 : Scheme.{u}), ⊤))
     (hsV : Function.Surjective πV) (hsW : Function.Surjective πW)
-    (hcV : πV.comp MvPolynomial.C = (V.val.ι ≫ f).appTop.hom)
-    (hcW : πW.comp MvPolynomial.C = (W.val.ι ≫ f).appTop.hom)
-    (hn : nV = nW) (hker : HEq (RingHom.ker πV) (RingHom.ker πW)) : V.val = W.val := by
+    (hcV : πV.comp MvPolynomial.C = (V.1.ι ≫ f).appTop.hom)
+    (hcW : πW.comp MvPolynomial.C = (W.1.ι ≫ f).appTop.hom)
+    (hn : nV = nW) (hker : HEq (RingHom.ker πV) (RingHom.ker πW)) : V.1 = W.1 := by
   subst hn
   exact affineOpens_eq_of_ker_eq f V W nV πV πW hsV hsW hcV hcW (eq_of_heq hker)
 
@@ -315,7 +315,7 @@ private theorem size_le_of_mono_locallyOfFinitePresentation_of_isAffine
   have : Algebra.FiniteType Γ(Y, ⊤) Γ(X, ↑U) :=
     RingHom.FiniteType.of_finitePresentation
       (LocallyOfFinitePresentation.finitePresentation_appLE f (U := ⊤) (isAffineOpen_top Y)
-        U.property le_top)
+        U.2 le_top)
   exact mk_le_of_algebra_finiteType Γ(Y, ⊤) Γ(X, ↑U)
 
 /-! ### Reduction from an affine target to a general target -/
@@ -323,14 +323,14 @@ private theorem size_le_of_mono_locallyOfFinitePresentation_of_isAffine
 /-- If `size (f ⁻¹ᵁ V) ≤ size V` for every affine open `V` of `Y`, then `size X ≤ size Y`. -/
 private theorem size_le_of_affine_target_reduction {X Y : Scheme.{u}} (f : X ⟶ Y)
     (H : ∀ V : Y.affineOpens,
-      (↑((Opens.map f.base).obj V.val) : Scheme.{u}).size ≤ (V.val : Scheme.{u}).size) :
+      (↑((Opens.map f.base).obj V.1) : Scheme.{u}).size ≤ (V.1 : Scheme.{u}).size) :
     X.size ≤ Y.size := by
   have : Nonempty Y.affineOpens := ⟨⟨⊥, isAffineOpen_bot Y⟩⟩
-  set S : Y.affineOpens → X.Opens := fun i => (Opens.map f.base).obj i.val
+  set S : Y.affineOpens → X.Opens := fun i => (Opens.map f.base).obj i.1
   have hcov : ⨆ i, S i = ⊤ := f.iSup_preimage_eq_top (iSup_affineOpens_eq_top Y)
   exact (Scheme.size_le_of_iSup_eq_top S hcov).trans
     (max_le (Scheme.mk_affineOpens_le_size Y)
-      (ciSup_le' fun i => (H i).trans (Scheme.size_coe_opens_le Y i.val)))
+      (ciSup_le' fun i => (H i).trans (Scheme.size_coe_opens_le Y i.1)))
 
 /-- The restriction of a monomorphism to an open of the target is a monomorphism. -/
 private theorem mono_restrict {X Y : Scheme.{u}} (f : X ⟶ Y) [Mono f] (V : Y.Opens) :
@@ -346,9 +346,9 @@ theorem Scheme.size_le_of_mono_quasiCompact
     {X Y : Scheme.{u}} (f : X ⟶ Y) [Mono f] [QuasiCompact f] :
     X.size ≤ Y.size := by
   refine size_le_of_affine_target_reduction f fun V => ?_
-  have : IsAffine (↑V.val : Scheme.{u}) := V.property
-  have := mono_restrict f V.val
-  exact size_le_of_mono_quasiCompact_of_isAffine (f ∣_ V.val)
+  have : IsAffine (↑V.1 : Scheme.{u}) := V.2
+  have := mono_restrict f V.1
+  exact size_le_of_mono_quasiCompact_of_isAffine (f ∣_ V.1)
 
 /-- If `f : X ⟶ Y` is a monomorphism of schemes which is locally of finite presentation, then
 `size X ≤ size Y`. -/
@@ -357,35 +357,35 @@ theorem Scheme.size_le_of_mono_locallyOfFinitePresentation
     {X Y : Scheme.{u}} (f : X ⟶ Y) [Mono f] [LocallyOfFinitePresentation f] :
     X.size ≤ Y.size := by
   refine size_le_of_affine_target_reduction f fun V => ?_
-  have : IsAffine (↑V.val : Scheme.{u}) := V.property
-  have := mono_restrict f V.val
-  exact size_le_of_mono_locallyOfFinitePresentation_of_isAffine (f ∣_ V.val)
+  have : IsAffine (↑V.1 : Scheme.{u}) := V.2
+  have := mono_restrict f V.1
+  exact size_le_of_mono_locallyOfFinitePresentation_of_isAffine (f ∣_ V.1)
 
 /-! ### Counting the points of a scheme -/
 
 /-- The affine opens of `X` number at most `2 ^ #X`. -/
 theorem Scheme.mk_affineOpens_le_two_pow (X : Scheme.{u}) :
     #X.affineOpens ≤ 2 ^ #(X : Type u) :=
-  (mk_le_of_injective (f := fun U : X.affineOpens => ((U.val : X.Opens) : Set X))
+  (mk_le_of_injective (f := fun U : X.affineOpens => ((U.1 : X.Opens) : Set X))
     fun _ _ h => Subtype.ext (Opens.ext h)).trans_eq mk_set
 
 /-- An affine open `U` of `X` has at most `2 ^ #Γ(X, U)` points. -/
 private theorem mk_coe_affineOpen_le {X : Scheme.{u}} (U : X.affineOpens) :
-    #(↑U.val : Scheme.{u}) ≤ 2 ^ #Γ(X, U.val) :=
-  (mk_le_of_injective U.property.isoSpec.hom.injective).trans
-    ((mk_le_of_injective (f := fun p : PrimeSpectrum Γ(X, U.val) => (p.asIdeal : Set Γ(X, U.val)))
+    #(↑U.1 : Scheme.{u}) ≤ 2 ^ #Γ(X, U.1) :=
+  (mk_le_of_injective U.2.isoSpec.hom.injective).trans
+    ((mk_le_of_injective (f := fun p : PrimeSpectrum Γ(X, U.1) => (p.asIdeal : Set Γ(X, U.1)))
       fun _ _ h => PrimeSpectrum.ext (SetLike.coe_injective h)).trans_eq mk_set)
 
 /-- A scheme `X` has at most `2 ^ size X` points. -/
 theorem Scheme.mk_le_two_pow_size (X : Scheme.{u}) : #(X : Type u) ≤ 2 ^ X.size := by
   classical
-  have hex : ∀ x : X, ∃ U : X.affineOpens, x ∈ U.val := fun x =>
+  have hex : ∀ x : X, ∃ U : X.affineOpens, x ∈ U.1 := fun x =>
     Opens.mem_iSup.mp (by rw [iSup_affineOpens_eq_top X]; trivial)
   choose A hA using hex
   have hinj : Function.Injective
-      (fun x : X => (⟨A x, ⟨x, hA x⟩⟩ : Σ U : X.affineOpens, (↑U.val : Scheme.{u}))) :=
+      (fun x : X => (⟨A x, ⟨x, hA x⟩⟩ : Σ U : X.affineOpens, (↑U.1 : Scheme.{u}))) :=
     fun _ _ h => by
-      simpa using congrArg (fun p : Σ U : X.affineOpens, (↑U.val : Scheme.{u}) => p.2.val) h
+      simpa using congrArg (fun p : Σ U : X.affineOpens, (↑U.1 : Scheme.{u}) => p.2.1) h
   refine (mk_le_of_injective hinj).trans ?_
   rw [mk_sigma]
   refine (sum_le_sum _ (fun _ => 2 ^ X.size) fun U =>

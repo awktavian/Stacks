@@ -73,7 +73,7 @@ theorem Scheme.Hom.isClosed_image_fiberι {X Y : Scheme.{u}} (f : X ⟶ Y) {y : 
     IsClosed (f.fiberι y '' A) := by
   have himg : f.fiberι y '' A = Subtype.val '' (f.fiberHomeo y '' A) := by
     rw [Set.image_image]
-    exact Set.image_congr fun a _ => (f.fiberHomeo_apply y a).symm
+    exact Set.image_congr' fun a => (f.fiberHomeo_apply y a).symm
   rw [himg]
   exact (hy.preimage f.continuous).isClosedMap_subtype_val _ ((f.fiberHomeo y).isClosedMap _ hA)
 

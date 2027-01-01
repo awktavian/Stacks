@@ -399,9 +399,8 @@ private lemma one_of_three_neighbors_is_leaf (T : NumericalType)
   have hn : 7 < T.componentCount := by omega
   apply not_exists_seven_minusTwoIndices_with_affineE6_edges T hn
   exact ⟨d.val, a.val, x.val, e.val, b.val, f.val, c.val, hpair,
-    hminus _ d.property, hminus _ a.property, hminus _ x.property, hminus _ e.property,
-        hminus _ b.property, hminus _ f.property,
-    hminus _ c.property, had.symm.2, hxa.symm.2, hbe.symm.2, hxb.symm.2, hcf.symm.2, hxc.symm.2⟩
+    hminus _ d.2, hminus _ a.2, hminus _ x.2, hminus _ e.2, hminus _ b.2, hminus _ f.2,
+    hminus _ c.2, had.symm.2, hxa.symm.2, hbe.symm.2, hxb.symm.2, hcf.symm.2, hxc.symm.2⟩
 
 private lemma exists_adj_across_of_connected {V : Type*} [Fintype V]
     (G : SimpleGraph V) (hconn : G.Connected) (S : Finset V)
@@ -537,7 +536,7 @@ private lemma minusTwoGraph_spanning_path (T : NumericalType)
     exists_neighbor_of_connected T I hcard hconnected i hi
   let y : {i // i ∈ I} := ⟨j, hj⟩
   have hxy : (minusTwoGraph T I).Adj x y := by
-    change i ≠ j ∧ T.intersection i j ≠ 0
+    show i ≠ j ∧ T.intersection i j ≠ 0
     exact ⟨hji.symm, he⟩
   let q := hxy.toWalk
   have hq : q.IsPath := hxy.isPath_toWalk
@@ -585,7 +584,7 @@ private lemma fin_ordering_of_spanning_walk (T : NumericalType)
     · simpa [f] using hn
   refine ⟨f, hinj, hrange, ?_⟩
   intro r s hrs
-  change (minusTwoGraph T I).Adj (p.getVert r.val) (p.getVert s.val)
+  show (minusTwoGraph T I).Adj (p.getVert r.val) (p.getVert s.val)
   rw [hrs]
   apply p.adj_getVert_succ
   have hslt : r.val + 1 < I.card := by rw [← hrs]; exact s.isLt

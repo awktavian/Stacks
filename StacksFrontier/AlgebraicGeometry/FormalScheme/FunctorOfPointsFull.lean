@@ -161,11 +161,11 @@ noncomputable def liftToRestrict {Z X : LTRS.{u}} (V : Opens X) (g : Z ⟶ X)
       set j := (X.ofRestrict V).toHom with hj
       set l := PresheafedSpace.IsOpenImmersion.lift j g.toHom hg with hl
       have hfac : l ≫ j = g.toHom := PresheafedSpace.IsOpenImmersion.lift_fac _ _ _
-      have h1 : IsLocalHom ((l ≫ j).stalkMap q).val := by
+      have h1 : IsLocalHom ((l ≫ j).stalkMap q).1 := by
         rw [hfac]; exact g.isLocalHom q
       rw [PresheafedSpace.stalkMap.comp] at h1
       have : IsIso (j.stalkMap (l.base q)) := PresheafedSpace.IsOpenImmersion.stalk_iso j _
-      have h2 : IsLocalHom (inv (j.stalkMap (l.base q))).val :=
+      have h2 : IsLocalHom (inv (j.stalkMap (l.base q))).1 :=
         TopCommRingCat.isLocalHom_val_of_isIso _
       have h3 : l.stalkMap q
           = inv (j.stalkMap (l.base q)) ≫ (j.stalkMap (l.base q) ≫ l.stalkMap q) := by
@@ -266,7 +266,7 @@ theorem range_chartPointOn (I : IdealsOfDefinition A) :
     Set.range (chartPointOn U A e V I).toHom.base
       ⊆ Set.range (X.ofRestrict V).toHom.base := by
   rintro _ ⟨q, rfl⟩
-  exact ⟨⟨_, q.property⟩, rfl⟩
+  exact ⟨⟨_, q.2⟩, rfl⟩
 
 /-- **The chart point of `𝔛` over the preimage of an open `𝔙`, as a morphism into `𝔛|_𝔙`.** -/
 noncomputable def chartPointRestrict (I : IdealsOfDefinition A) :
@@ -281,11 +281,11 @@ noncomputable def chartPointRestrict (I : IdealsOfDefinition A) :
         (range_chartPointOn U A e V I) with hl
       have hfac : l ≫ j = (chartPointOn U A e V I).toHom :=
         PresheafedSpace.IsOpenImmersion.lift_fac _ _ _
-      have h1 : IsLocalHom ((l ≫ j).stalkMap q).val := by
+      have h1 : IsLocalHom ((l ≫ j).stalkMap q).1 := by
         rw [hfac]; exact (chartPointOn U A e V I).isLocalHom q
       rw [PresheafedSpace.stalkMap.comp] at h1
       have : IsIso (j.stalkMap (l.base q)) := PresheafedSpace.IsOpenImmersion.stalk_iso j _
-      have h2 : IsLocalHom (inv (j.stalkMap (l.base q))).val :=
+      have h2 : IsLocalHom (inv (j.stalkMap (l.base q))).1 :=
         TopCommRingCat.isLocalHom_val_of_isIso _
       have h3 : l.stalkMap q
           = inv (j.stalkMap (l.base q)) ≫ (j.stalkMap (l.base q) ≫ l.stalkMap q) := by
@@ -312,10 +312,10 @@ affine formal chart `𝔛|_𝔘 ≅ Spf A`, every point of `𝔙` is in the imag
 theorem exists_chartPointRestrict_base_eq (hVU : V ≤ U) (I : IdealsOfDefinition A)
     (x : ↥(X.restrict V)) :
     ∃ y, (chartPointRestrict U A e V I).toHom.base y = x := by
-  obtain ⟨y, hy⟩ := exists_formalChartPointOn_base_eq U A e I (hVU x.property)
+  obtain ⟨y, hy⟩ := exists_formalChartPointOn_base_eq U A e I (hVU x.2)
   have hyQ : y ∈ chartPointPreimage U A e V I := by
-    change (formalChartPointOn U A e I).toHom.base y ∈ V
-    rw [hy]; exact x.property
+    show (formalChartPointOn U A e I).toHom.base y ∈ V
+    rw [hy]; exact x.2
   refine ⟨⟨y, hyQ⟩, Subtype.ext ?_⟩
   have hbase := congrArg (fun m : (schemeToLTRSObj (Spec (spfQuotientOn A I))).restrict
       (chartPointPreimage U A e V I) ⟶ X => m.toHom.base)
@@ -339,7 +339,7 @@ theorem restrict_hom_ext_of_chart (hA : IsPreAdmissible A) (hVU : V ≤ U) {Y : 
     (fun I => congrArg LocallyTopologicallyRingedSpace.Hom.toHom (h I)))
   intro W R a b hab
   set WX : Opens X := V.isOpenEmbedding.isOpenMap.functor.obj W with hWXdef
-  have hWXV : WX ≤ V := by rintro _ ⟨z, _, rfl⟩; exact z.property
+  have hWXV : WX ≤ V := by rintro _ ⟨z, _, rfl⟩; exact z.2
   have hW : (Opens.map (X.ofRestrict V).toHom.base).obj WX = W :=
     Opens.ext (Set.preimage_image_eq _ Subtype.val_injective)
   have hcV : IsIso ((X.ofRestrict V).toHom.c.app (op WX)) :=
@@ -381,7 +381,7 @@ theorem restrict_hom_ext_of_chart (hA : IsPreAdmissible A) (hVU : V ≤ U) {Y : 
     intro z
     rw [Category.assoc _ m3 mm,
       Category.assoc _ ((formalChartPointOn U A e I).toHom.c.app (op WX)) (m3 ≫ mm), hptc]
-    change (z ≫ (m1 ≫ inv ((X.ofRestrict V).toHom.c.app (op WX))))
+    show (z ≫ (m1 ≫ inv ((X.ofRestrict V).toHom.c.app (op WX))))
           ≫ ((X.ofRestrict V).toHom.c.app (op WX)
             ≫ (chartPointRestrict U A e V I).toHom.c.app
                 (op ((Opens.map (X.ofRestrict V).toHom.base).obj WX)))
@@ -409,7 +409,7 @@ noncomputable def spfFormalSchemePoint (I : IdealsOfDefinition A) :
 /-- The points of the formal spectrum are compatible with the transition maps of the system of
 quotients. -/
 theorem schemeToFormalScheme_map_comp_spfFormalSchemePoint {I J : IdealsOfDefinition A}
-    (h : I.val ≤ J.val) :
+    (h : I.1 ≤ J.1) :
     schemeToFormalScheme.map (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h)))
           ≫ spfFormalSchemePoint A hA I
       = spfFormalSchemePoint A hA J :=
@@ -450,12 +450,12 @@ theorem spfQuotientTransition_comp_spfTransValue
     (hsize : ∀ I : IdealsOfDefinition A, (Spec (spfQuotient A I)).size < κ)
     (φ : (formalSchemeFunctorOfPoints κ).obj (spfFormalScheme A hA) ⟶
       (formalSchemeFunctorOfPoints κ).obj Y)
-    (I J : IdealsOfDefinition A) (h : I.val ≤ J.val) :
+    (I J : IdealsOfDefinition A) (h : I.1 ≤ J.1) :
     spfQuotientTransition A h ≫ (spfTransValue A hA hsize φ I).hom
       = (spfTransValue A hA hsize φ J).hom := by
   have key : schemeToFormalScheme.map (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h)))
         ≫ spfTransValue A hA hsize φ I = spfTransValue A hA hsize φ J := by
-    change schemeToFormalScheme.map (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h)))
+    show schemeToFormalScheme.map (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h)))
         ≫ φ.app (op (spfCutoffQuotient A hsize I)) (spfFormalSchemePoint A hA I)
       = φ.app (op (spfCutoffQuotient A hsize J)) (spfFormalSchemePoint A hA J)
     rw [← schemeToFormalScheme_map_comp_spfFormalSchemePoint A hA h]
@@ -484,7 +484,7 @@ theorem exists_formalSchemeFunctorOfPoints_map_eq_spf
   refine ⟨f, ?_⟩
   ext S s
   obtain ⟨S⟩ := S
-  change s ≫ f = φ.app (op S) s
+  show s ≫ f = φ.app (op S) s
   set V : S.obj.affineCover.I₀ → S.obj.Opens := fun i => (S.obj.affineCover.f i).opensRange
   have hV : iSup V = ⊤ := S.obj.affineCover.iSup_opensRange
   have hVaff : ∀ i, IsAffine (V i).toScheme := fun i =>
@@ -493,7 +493,7 @@ theorem exists_formalSchemeFunctorOfPoints_map_eq_spf
     Scheme.size_lt_of_isOpenImmersion (V i).ι S.property
   refine (isSheafFor_opensCover_formalSchemePoints Y V hV).isSeparatedFor.ext ?_
   rintro Z t ⟨i⟩
-  change schemeToFormalScheme.map (V i).ι ≫ (s ≫ f)
+  show schemeToFormalScheme.map (V i).ι ≫ (s ≫ f)
     = schemeToFormalScheme.map (V i).ι ≫ φ.app (op S) s
   have := hVaff i
   obtain ⟨I, a, ha⟩ := exists_factor_spfQuotientPointOn A (preAdmissibleSpfIndex A hA.1)
@@ -543,7 +543,7 @@ theorem exists_hom_restrict_of_chart {κ : Cardinal.{u}} {X Y : FormalScheme.{u}
   have hwι : w ≫ ι = (ObjectProperty.homMk (t ≫ X.obj.ofRestrict U) :
       schemeToFormalScheme.obj S.obj ⟶ X) := by
     refine InducedCategory.hom_ext ?_
-    change (t ≫ χ.hom) ≫ (χ.inv ≫ X.obj.ofRestrict U) = t ≫ X.obj.ofRestrict U
+    show (t ≫ χ.hom) ≫ (χ.inv ≫ X.obj.ofRestrict U) = t ≫ X.obj.ofRestrict U
     rw [Category.assoc, Iso.hom_inv_id_assoc]
   have key := congrFun (congrArg (fun η => (ConcreteCategory.hom (η.app (op S)) : _ → _)) hf') w
   have h2 : (φ.app (op S) (w ≫ ι)).hom
@@ -609,7 +609,7 @@ theorem exists_formalSchemeFunctorOfPoints_map_eq {κ : Cardinal.{u}} {X Y : For
   refine ⟨fglue, ?_⟩
   ext S s
   obtain ⟨S⟩ := S
-  change s ≫ fglue = φ.app (op S) s
+  show s ≫ fglue = φ.app (op S) s
   set O : ↥X.obj → S.obj.Opens := fun x => (Opens.map s.hom.toHom.base).obj (U x) with hOdef
   have hOcover : iSup O = ⊤ :=
     Opens.ext (Set.eq_univ_iff_forall.2 fun z =>
@@ -618,13 +618,13 @@ theorem exists_formalSchemeFunctorOfPoints_map_eq {κ : Cardinal.{u}} {X Y : For
     Scheme.size_lt_of_isOpenImmersion (O x).ι S.property
   refine (isSheafFor_opensCover_formalSchemePoints Y O hOcover).isSeparatedFor.ext ?_
   rintro Z τ ⟨x⟩
-  change schemeToFormalScheme.map (O x).ι ≫ (s ≫ fglue)
+  show schemeToFormalScheme.map (O x).ι ≫ (s ≫ fglue)
     = schemeToFormalScheme.map (O x).ι ≫ φ.app (op S) s
   set g : schemeToLTRSObj (O x).toScheme ⟶ X.obj :=
     (schemeToFormalScheme.map (O x).ι ≫ s).hom with hg
   have hrange : Set.range g.toHom.base ⊆ Set.range (X.obj.ofRestrict (U x)).toHom.base := by
     rintro _ ⟨z, rfl⟩
-    exact ⟨⟨_, z.property⟩, rfl⟩
+    exact ⟨⟨_, z.2⟩, rfl⟩
   have hchar := hfU' x ⟨(O x).toScheme, hOsize x⟩ _ g
     (liftToRestrict_comp_ofRestrict (U x) g hrange)
   have hgmk : (ObjectProperty.homMk g : schemeToFormalScheme.obj (O x).toScheme ⟶ X)
@@ -634,7 +634,7 @@ theorem exists_formalSchemeFunctorOfPoints_map_eq {κ : Cardinal.{u}} {X Y : For
       (φ.app (op ⟨(O x).toScheme, hOsize x⟩) w).hom) hgmk)).trans (congrArg InducedCategory.Hom.hom
     (app_comp_of_natTrans φ (S := ⟨(O x).toScheme, hOsize x⟩) (T := S) (O x).ι s))
   refine InducedCategory.hom_ext (Eq.trans ?_ hchar3)
-  change (schemeToFormalScheme.map (O x).ι).hom ≫ (s.hom ≫ f₀)
+  show (schemeToFormalScheme.map (O x).ι).hom ≫ (s.hom ≫ f₀)
     = liftToRestrict (U x) g hrange ≫ fU x
   conv_rhs => rw [← hf₀ x]
   exact (Category.assoc _ _ _).symm.trans

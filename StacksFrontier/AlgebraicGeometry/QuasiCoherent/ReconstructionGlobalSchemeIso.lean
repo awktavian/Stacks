@@ -169,8 +169,9 @@ an invertibility hypothesis spelled with `ringCatSheaf.2` does not deliver
 `Stacks.SheafOfModules.tensorLeftFunctor_isEquivalence`.  The same list is declared in
 `StacksFrontier/AlgebraicGeometry/QuasiCoherent/AffineReconstruction.lean`. -/
 attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
-  AlgebraicGeometry.Scheme.Modules AlgebraicGeometry.Scheme.Modules.Hom
-  AlgebraicGeometry.Scheme.Modules.instCategory
+  AlgebraicGeometry.SheafedSpace.sheaf AlgebraicGeometry.Scheme.Modules
+  AlgebraicGeometry.Scheme.Modules.Hom AlgebraicGeometry.Scheme.Modules.instCategory
+  CategoryTheory.sheafCompose TopCat.Sheaf
 
 /-! ### The mirror of a chart -/
 
@@ -189,11 +190,11 @@ theorem exists_isInvertible_inverseCompIotaIso {X Y : Scheme.{u}} {V : Y.Opens} 
     (G : (SheafOfModules.isQuasicoherent U.toScheme.ringCatSheaf).FullSubcategory ≌
       (SheafOfModules.isQuasicoherent V.toScheme.ringCatSheaf).FullSubcategory)
     (f : V.toScheme ≅ U.toScheme) (L : SheafOfModules.{u} V.toScheme.ringCatSheaf)
-    (hL : Stacks.SheafOfModules.IsInvertible V.toScheme.presheaf V.toScheme.ringCatSheaf.property L)
+    (hL : Stacks.SheafOfModules.IsInvertible V.toScheme.presheaf V.toScheme.ringCatSheaf.2 L)
     (β : G.functor ⋙ ObjectProperty.ι (SheafOfModules.isQuasicoherent V.toScheme.ringCatSheaf) ≅
       pullbackTensorFunctor f.hom L) :
     ∃ L' : SheafOfModules.{u} U.toScheme.ringCatSheaf,
-      Stacks.SheafOfModules.IsInvertible U.toScheme.presheaf U.toScheme.ringCatSheaf.property L' ∧
+      Stacks.SheafOfModules.IsInvertible U.toScheme.presheaf U.toScheme.ringCatSheaf.2 L' ∧
         Nonempty (G.inverse ⋙
             ObjectProperty.ι (SheafOfModules.isQuasicoherent U.toScheme.ringCatSheaf) ≅
           pullbackTensorFunctor f.inv L') := by
@@ -250,7 +251,7 @@ theorem exists_isOpenCover_schemeIso_mirrorOverlapCompatible_of_isAffineOpenCove
         pullbackTensorFunctor (f i).hom (L i)),
       IsOpenCover V ∧ (∀ i, IsAffineOpen (V i)) ∧
         (∀ i, Stacks.SheafOfModules.IsInvertible (V i).toScheme.presheaf
-          (V i).toScheme.ringCatSheaf.property (L i)) ∧
+          (V i).toScheme.ringCatSheaf.2 (L i)) ∧
         (∀ i j, Y.homOfLE (inf_le_left : V i ⊓ V j ≤ V i) ≫ (f i).hom ≫ (U i).ι =
           Y.homOfLE (inf_le_right : V i ⊓ V j ≤ V j) ≫ (f j).hom ≫ (U j).ι) ∧
         ∀ i j, X.homOfLE (inf_le_left : U i ⊓ U j ≤ U i) ≫ (f i).inv ≫ (V i).ι =
@@ -274,7 +275,7 @@ theorem exists_isOpenCover_schemeIso_mirrorOverlapCompatible_of_isAffineOpenCove
       pullbackTensorFunctor (f i).hom (L i)) := fun i => by rw [hG i]; exact hβ i
   have hmirror : ∀ i, ∃ L' : SheafOfModules.{u} (U i).toScheme.ringCatSheaf,
       Stacks.SheafOfModules.IsInvertible (U i).toScheme.presheaf
-          (U i).toScheme.ringCatSheaf.property L' ∧
+          (U i).toScheme.ringCatSheaf.2 L' ∧
         Nonempty ((G i).inverse ⋙
             ObjectProperty.ι (SheafOfModules.isQuasicoherent (U i).toScheme.ringCatSheaf) ≅
           pullbackTensorFunctor (f i).inv L') := fun i =>
@@ -336,7 +337,7 @@ theorem exists_schemeIso_of_quasicoherentEquivalence_of_isAffineOpenCover {X Y :
         pullbackTensorFunctor (f i).hom (L i)),
       IsOpenCover V ∧ (∀ i, IsAffineOpen (V i)) ∧
         (∀ i, Stacks.SheafOfModules.IsInvertible (V i).toScheme.presheaf
-          (V i).toScheme.ringCatSheaf.property (L i)) ∧
+          (V i).toScheme.ringCatSheaf.2 (L i)) ∧
         ∀ i, (V i).ι ≫ g.hom = (f i).hom ≫ (U i).ι := by
   obtain ⟨V, G, f, L, α, β, hVcover, hVaff, hLinv, hVcompat, hUcompat⟩ :=
     exists_isOpenCover_schemeIso_mirrorOverlapCompatible_of_isAffineOpenCover e U hUaff hUcover
@@ -371,7 +372,7 @@ theorem exists_schemeIso_of_quasicoherentEquivalence {X Y : Scheme.{u}} [Compact
       (SheafOfModules.isQuasicoherent Y.ringCatSheaf).FullSubcategory) :
     Nonempty (Y ≅ X) := by
   obtain ⟨g, -⟩ := exists_schemeIso_of_quasicoherentEquivalence_of_isAffineOpenCover e
-    (fun i : X.affineOpens => (i : X.Opens)) (fun i => i.property) (iSup_affineOpens_eq_top X)
+    (fun i : X.affineOpens => (i : X.Opens)) (fun i => i.2) (iSup_affineOpens_eq_top X)
   exact ⟨g⟩
 
 end AlgebraicGeometry

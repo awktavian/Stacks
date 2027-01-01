@@ -24,12 +24,6 @@ coherator `RQ_X : D(𝒪_X) ⥤ D(QCoh(𝒪_X))` of Stacks 08GZ, restricted to t
 * [Stacks Project, Tag 08F1](https://stacks.math.columbia.edu/tag/08F1)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.derivedCoherator_isRightDerivedFunctor
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

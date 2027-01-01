@@ -66,28 +66,28 @@ Both the morphism and the projections are read off the two cartesian squares of 
 part (4) over `V` and over `W`; the square in question is the left half of their horizontal
 pasting, so it is cartesian. -/
 theorem isPullback_smallBaseChange_map (b : X ⟶ Y)
-    (hb : yoneda.relativelyRepresentable b.hom) {V W : SmallEtale B S hS Y.obj} (k : V ⟶ W) :
+    (hb : yoneda.relativelyRepresentable b.hom) {V W : SmallEtale B S hS Y.1} (k : V ⟶ W) :
     IsPullback
       ((BigFppfOver.toScheme B S hS).map ((smallBaseChange B S hS b hb).map k).hom.left)
-      ((BigFppfOver.toScheme B S hS).map (hb.snd V.obj.hom))
-      ((BigFppfOver.toScheme B S hS).map (hb.snd W.obj.hom))
+      ((BigFppfOver.toScheme B S hS).map (hb.snd V.1.hom))
+      ((BigFppfOver.toScheme B S hS).map (hb.snd W.1.hom))
       ((BigFppfOver.toScheme B S hS).map k.hom.left) := by
-  have hw : yoneda.map ((smallBaseChange B S hS b hb).map k).hom.left ≫ hb.fst W.obj.hom =
-      hb.fst V.obj.hom := CostructuredArrow.w ((smallBaseChange B S hS b hb).map k).hom
-  have hk : yoneda.map k.hom.left ≫ W.obj.hom = V.obj.hom := CostructuredArrow.w k.hom
+  have hw : yoneda.map ((smallBaseChange B S hS b hb).map k).hom.left ≫ hb.fst W.1.hom =
+      hb.fst V.1.hom := CostructuredArrow.w ((smallBaseChange B S hS b hb).map k).hom
+  have hk : yoneda.map k.hom.left ≫ W.1.hom = V.1.hom := CostructuredArrow.w k.hom
   have hp : yoneda.map ((smallBaseChange B S hS b hb).map k).hom.left ≫
-        yoneda.map (hb.snd W.obj.hom) =
-      yoneda.map (hb.snd V.obj.hom) ≫ yoneda.map k.hom.left :=
+        yoneda.map (hb.snd W.1.hom) =
+      yoneda.map (hb.snd V.1.hom) ≫ yoneda.map k.hom.left :=
     (yoneda.map_comp _ _).symm.trans
       ((congrArg (fun q => yoneda.map q) (smallBaseChange_map_snd B S hS b hb k)).trans
         (yoneda.map_comp _ _))
   have hs : IsPullback
-      (yoneda.map ((smallBaseChange B S hS b hb).map k).hom.left ≫ hb.fst W.obj.hom)
-      (yoneda.map (hb.snd V.obj.hom)) b.hom (yoneda.map k.hom.left ≫ W.obj.hom) := by
+      (yoneda.map ((smallBaseChange B S hS b hb).map k).hom.left ≫ hb.fst W.1.hom)
+      (yoneda.map (hb.snd V.1.hom)) b.hom (yoneda.map k.hom.left ≫ W.1.hom) := by
     rw [hw, hk]
-    exact hb.isPullback V.obj.hom
+    exact hb.isPullback V.1.hom
   exact (IsPullback.of_map_of_faithful yoneda
-    (IsPullback.of_right hs hp (hb.isPullback W.obj.hom))).map (BigFppfOver.toScheme B S hS)
+    (IsPullback.of_right hs hp (hb.isPullback W.1.hom))).map (BigFppfOver.toScheme B S hS)
 
 /-- **Stacks 04M6 for a representable morphism.** Two *representable* morphisms `a, b : X ⟶ Y`
 of algebraic spaces over `S` whose morphisms of small étale ringed topoi are 2-isomorphic are
@@ -101,9 +101,9 @@ theorem eq_of_twoIso_representable (a b : X ⟶ Y)
   let := isContinuous_smallBaseChange B S hS b hb
   obtain ⟨e, hcompat⟩ := exists_smallBaseChange_iso_projection_affine B S hS a b ha hb t
   obtain ⟨U, f, I, W, j, eco, hsurj, hetale, haff, hι, hopen, hetj, -⟩ :=
-    IsAlgebraicSpace.exists_affine_coproduct_atlas B S hS Y.obj Y.property
-  set UC : SmallEtale B S hS Y.obj := ⟨CostructuredArrow.mk f, hetale⟩ with hUC
-  set VC : I → SmallEtale B S hS Y.obj :=
+    IsAlgebraicSpace.exists_affine_coproduct_atlas B S hS Y.1 Y.property
+  set UC : SmallEtale B S hS Y.1 := ⟨CostructuredArrow.mk f, hetale⟩ with hUC
+  set VC : I → SmallEtale B S hS Y.1 :=
     fun i => ⟨CostructuredArrow.mk (yoneda.map (j i) ≫ f), hetj i⟩ with hVC
   set kk : ∀ i, VC i ⟶ UC :=
     fun i => ObjectProperty.homMk (CostructuredArrow.homMk (j i) rfl) with hkk
@@ -132,32 +132,32 @@ theorem eq_of_twoIso_representable (a b : X ⟶ Y)
       (e.hom.app (VC i)).hom.left ≫ ((smallBaseChange B S hS a ha).map (kk i)).hom.left :=
     fun i => congrArg (fun φ => φ.hom.left) (e.hom.naturality (kk i))
   have hA : ∀ i, ((smallBaseChange B S hS b hb).map (kk i)).hom.left ≫
-        ((e.hom.app UC).hom.left ≫ ha.snd UC.obj.hom) =
-      ((smallBaseChange B S hS b hb).map (kk i)).hom.left ≫ hb.snd UC.obj.hom := by
+        ((e.hom.app UC).hom.left ≫ ha.snd UC.1.hom) =
+      ((smallBaseChange B S hS b hb).map (kk i)).hom.left ≫ hb.snd UC.1.hom := by
     intro i
     erw [← Category.assoc, hnat i, Category.assoc, smallBaseChange_map_snd B S hS a ha (kk i),
       ← Category.assoc, hcompat (VC i) (haff i), smallBaseChange_map_snd B S hS b hb (kk i)]
     rfl
   apply (BigFppfOver.toScheme B S hS).map_injective
   let 𝒰 : Scheme.OpenCover.{u} ((BigFppfOver.toScheme B S hS).obj
-      ((smallBaseChange B S hS b hb).obj UC).obj.left) :=
+      ((smallBaseChange B S hS b hb).obj UC).1.left) :=
     Scheme.Cover.mkOfCovers I
       (fun i => (BigFppfOver.toScheme B S hS).obj
-        ((smallBaseChange B S hS b hb).obj (VC i)).obj.left)
+        ((smallBaseChange B S hS b hb).obj (VC i)).1.left)
       (fun i => (BigFppfOver.toScheme B S hS).map
         ((smallBaseChange B S hS b hb).map (kk i)).hom.left)
       (fun z => by
-        obtain ⟨i, y, hy⟩ := hjsurj ((BigFppfOver.toScheme B S hS).map (hb.snd UC.obj.hom) z)
+        obtain ⟨i, y, hy⟩ := hjsurj ((BigFppfOver.toScheme B S hS).map (hb.snd UC.1.hom) z)
         obtain ⟨w, hw⟩ := exists_preimage_of_isPullback (hpb i) z y hy.symm
         exact ⟨i, w, hw⟩)
       (fun i => MorphismProperty.IsStableUnderBaseChange.of_isPullback (hpb i).flip (hopen i))
   refine 𝒰.hom_ext _ _ fun i => ?_
-  change (BigFppfOver.toScheme B S hS).map
+  show (BigFppfOver.toScheme B S hS).map
         ((smallBaseChange B S hS b hb).map (kk i)).hom.left ≫
-      (BigFppfOver.toScheme B S hS).map ((e.hom.app UC).hom.left ≫ ha.snd UC.obj.hom) =
+      (BigFppfOver.toScheme B S hS).map ((e.hom.app UC).hom.left ≫ ha.snd UC.1.hom) =
     (BigFppfOver.toScheme B S hS).map
         ((smallBaseChange B S hS b hb).map (kk i)).hom.left ≫
-      (BigFppfOver.toScheme B S hS).map (hb.snd UC.obj.hom)
+      (BigFppfOver.toScheme B S hS).map (hb.snd UC.1.hom)
   erw [← Functor.map_comp, ← Functor.map_comp, hA i]
 
 /-- **Stacks 04M6.** Let `S` be a scheme and let `X, Y` be algebraic spaces over `S`. Two

@@ -71,12 +71,12 @@ theorem subsingleton_tensor_h1Cotangent_of_subsingleton_ker_baseChange {R A T : 
     exact congrArg Subtype.val (Subsingleton.elim (⟨z, hz⟩ : LinearMap.ker _) 0)
   have hι : Function.Injective (LinearMap.baseChange T (Algebra.Extension.h1Cotangentι
       (P := (Algebra.Generators.self R A).toExtension))) := by
-    simpa [LinearMap.baseChange_eq_lTensor] using
+    simpa [LinearMap.baseChange_eq_ltensor] using
       Module.Flat.lTensor_preserves_injective_linearMap (M := T)
         (Algebra.Extension.h1Cotangentι (P := (Algebra.Generators.self R A).toExtension))
         Algebra.Extension.h1Cotangentι_injective
   have hcomp : (Algebra.Generators.self R A).toExtension.cotangentComplex ∘ₗ
-      Algebra.Extension.h1Cotangentι = 0 := LinearMap.ext fun z => z.property
+      Algebra.Extension.h1Cotangentι = 0 := LinearMap.ext fun z => z.2
   refine subsingleton_of_forall_eq 0 fun z => hι (hd ?_)
   rw [map_zero, map_zero, ← LinearMap.comp_apply, ← LinearMap.baseChange_comp, hcomp]
   simp
@@ -128,7 +128,7 @@ theorem subsingleton_ker_baseChange_cotangentComplex_stalk
       (Algebra.Generators.self
         ↑(((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj Y.sheaf).presheaf.stalk x)
         ↑(X.presheaf.stalk x)).toExtension)) :=
-    ⟨fun a b => Subtype.ext (hinj (a.property.trans b.property.symm))⟩
+    ⟨fun a b => Subtype.ext (hinj (a.2.trans b.2.symm))⟩
   exact ⟨fun a b => hq.1.1 (Subsingleton.elim _ _)⟩
 
 /-- For affine opens `U ⊆ X` and `V ⊆ Y` with `f(U) ⊆ V`, the vanishing `H⁻¹(NL_{X/Y}) = 0`
@@ -147,11 +147,11 @@ theorem subsingleton_h1Cotangent_appLE_of_isZero_homology_negOne
   subst hp
   let := X.presheaf.algebra_section_stalk x
   have := hU.isLocalization_stalk x
-  have : Module.Flat Γ(X, U) ↑(X.presheaf.stalk x.val) :=
+  have : Module.Flat Γ(X, U) ↑(X.presheaf.stalk x.1) :=
     IsLocalization.flat _ (hU.primeIdealOf x).asIdeal.primeCompl
-  exact notMem_support_of_subsingleton_tensor (T := ↑(X.presheaf.stalk x.val)) _
+  exact notMem_support_of_subsingleton_tensor (T := ↑(X.presheaf.stalk x.1)) _
     (subsingleton_tensor_h1Cotangent_of_subsingleton_ker_baseChange
-      (subsingleton_ker_baseChange_cotangentComplex_stalk f hneg hU hV hUV x.property))
+      (subsingleton_ker_baseChange_cotangentComplex_stalk f hneg hU hV hUV x.2))
 
 /-- For affine opens `U ⊆ X` and `V ⊆ Y` with `f(U) ⊆ V`, local projectivity of `H⁰(NL_{X/Y})`
 implies that `Ω[Γ(X,U)⁄Γ(Y,V)]` is a projective `Γ(X, U)`-module. -/

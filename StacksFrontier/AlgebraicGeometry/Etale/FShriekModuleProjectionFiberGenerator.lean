@@ -130,7 +130,7 @@ public def fiberBaseLift (s : GeometricPoint Y.obj) (x : GeometricFiberPoint B f
     (u : (geometricPointFiber B Y.obj Y.property s).obj V) :
     (geometricPointFiber B Y.obj Y.property
       ((x.toGeometricPoint B f s).map (B.inclusion.map f))).obj V :=
-  ⟨u.val, u.property.trans x.property.symm⟩
+  ⟨u.1, u.2.trans x.2.symm⟩
 
 /-- The two spellings of a lift of a geometric point of `Y` agree. -/
 public theorem heq_fiberBaseLift (s : GeometricPoint Y.obj) (x : GeometricFiberPoint B f s)
@@ -138,8 +138,7 @@ public theorem heq_fiberBaseLift (s : GeometricPoint Y.obj) (x : GeometricFiberP
     (u : (geometricPointFiber B Y.obj Y.property s).obj V) :
     HEq u (fiberBaseLift B f s x V u) :=
   (Subtype.heq_iff_coe_eq (fun p => by
-    rw [show ((x.toGeometricPoint B f s).map (B.inclusion.map f)).hom =
-      s.hom from x.property])).2 rfl
+    rw [show ((x.toGeometricPoint B f s).map (B.inclusion.map f)).hom = s.hom from x.2])).2 rfl
 
 /-- **Stacks 03Q1 above a point of the geometric fibre, on germs.** The comparison identifying
 the stalk of `G` at `ȳ` with the stalk of `f^{-1}G` at a point `x̄` of the geometric fibre carries
@@ -151,21 +150,21 @@ public theorem stalkPullbackFiberIso_germ (s : GeometricPoint Y.obj)
     (V : SmallEtale B Y.obj Y.property)
     (u : (geometricPointFiber B Y.obj Y.property s).obj V)
     (W : (geometricPointFiber B X.obj X.property (x.toGeometricPoint B f s)).Elements)
-    (c : W.obj ⟶ baseChange B f V)
-    (hc : W.val.val ≫ (SmallEtale.toScheme B X.obj X.property).map c ≫
-      B.inclusion.map (pullback.fst V.obj.hom f) = u.val) :
+    (c : W.1 ⟶ baseChange B f V)
+    (hc : W.2.1 ≫ (SmallEtale.toScheme B X.obj X.property).map c ≫
+      B.inclusion.map (pullback.fst V.obj.hom f) = u.1) :
     (geometricPointSitePoint B Y.obj Y.property s).toPresheafFiber V u G.obj ≫
         (stalkPullbackFiberIso.{u, v} B Λ f s G x).hom =
       (modPullbackUnitSection B Λ f G V ≫
           ((modPullback.{u, v, max (u + 1) v} B Λ f).obj G).obj.map c.op) ≫
         (geometricPointSitePoint B X.obj X.property
-            (x.toGeometricPoint B f s)).toPresheafFiber W.obj W.val
+            (x.toGeometricPoint B f s)).toPresheafFiber W.1 W.2
           ((modPullback.{u, v, max (u + 1) v} B Λ f).obj G).obj :=
   Stacks.comp_comp_cancel_right _ _ _ _ _ _ _
     (toPresheafFiber_eqToHom B Y.obj Y.property (toGeometricPoint_map B f s x).symm G.obj V u
       (fiberBaseLift B f s x V u) (heq_fiberBaseLift B f s x V u))
     (modPullbackUnitSection_comp_toPresheafFiber B Λ f G (x.toGeometricPoint B f s) W
-      (Functor.elementsMk _ V (fiberBaseLift B f s x V u)) c hc)
+      ⟨V, fiberBaseLift B f s x V u⟩ c hc)
     (((modPullbackStalkIso.{u, v, max (u + 1) v} B Λ f
       (x.toGeometricPoint B f s)).app G).hom_inv_id)
 
@@ -275,17 +274,17 @@ public theorem germTensor_comp_modProjectionFiberSummandIso (s : GeometricPoint 
     (V : SmallEtale B Y.obj Y.property)
     (u : (geometricPointFiber B Y.obj Y.property s).obj V)
     (W : (geometricPointFiber B X.obj X.property (x.toGeometricPoint B f s)).Elements)
-    (c : W.obj ⟶ baseChange B f V)
-    (hc : W.val.val ≫ (SmallEtale.toScheme B X.obj X.property).map c ≫
-      B.inclusion.map (pullback.fst V.obj.hom f) = u.val) :
+    (c : W.1 ⟶ baseChange B f V)
+    (hc : W.2.1 ≫ (SmallEtale.toScheme B X.obj X.property).map c ≫
+      B.inclusion.map (pullback.fst V.obj.hom f) = u.1) :
     ((geometricPointSitePoint B X.obj X.property
-            (x.toGeometricPoint B f s)).toPresheafFiber W.obj W.val F.obj ⊗ₘ
+            (x.toGeometricPoint B f s)).toPresheafFiber W.1 W.2 F.obj ⊗ₘ
           (geometricPointSitePoint B Y.obj Y.property s).toPresheafFiber V u G.obj) ≫
         (modProjectionFiberSummandIso.{u, v} B Λ f s F G x).hom =
-      (𝟙 (F.obj.obj (op W.obj)) ⊗ₘ (modPullbackUnitSection B Λ f G V ≫
+      (𝟙 (F.obj.obj (op W.1)) ⊗ₘ (modPullbackUnitSection B Λ f G V ≫
             ((modPullback.{u, v, max (u + 1) v} B Λ f).obj G).obj.map c.op)) ≫
         (geometricPointSitePoint B X.obj X.property
-            (x.toGeometricPoint B f s)).toPresheafFiber W.obj W.val
+            (x.toGeometricPoint B f s)).toPresheafFiber W.1 W.2
             (F.obj ⊗ ((modPullback.{u, v, max (u + 1) v} B Λ f).obj G).obj) ≫
           (geometricPointSitePoint B X.obj X.property
               (x.toGeometricPoint B f s)).presheafFiber.map
@@ -297,7 +296,7 @@ public theorem germTensor_comp_modProjectionFiberSummandIso (s : GeometricPoint 
     (stalkPullbackFiberIso_germ B Λ f s G x V u W c hc) y
   have hm := ConcreteCategory.congr_hom
     ((geometricPointSitePoint B X.obj X.property
-        (x.toGeometricPoint B f s)).tensorHom_comp_toPresheafFiber_μ W.obj W.val F.obj
+        (x.toGeometricPoint B f s)).tensorHom_comp_toPresheafFiber_μ W.1 W.2 F.obj
       ((modPullback.{u, v, max (u + 1) v} B Λ f).obj G).obj)
     (z ⊗ₜ[Λ] (((modPullback.{u, v, max (u + 1) v} B Λ f).obj G).obj.map c.op
       (modPullbackUnitSection B Λ f G V y)))
@@ -312,7 +311,7 @@ public theorem germTensor_comp_modProjectionFiberSummandIso (s : GeometricPoint 
             (x.toGeometricPoint B f s)).presheafFiber) F.obj
           ((modPullback.{u, v, max (u + 1) v} B Λ f).obj G).obj
         ((geometricPointSitePoint B X.obj X.property
-            (x.toGeometricPoint B f s)).toPresheafFiber W.obj W.val F.obj z ⊗ₜ[Λ] w)) hp).trans hm)
+            (x.toGeometricPoint B f s)).toPresheafFiber W.1 W.2 F.obj z ⊗ₜ[Λ] w)) hp).trans hm)
 
 omit [LocallyOfFiniteType (B.inclusion.map f)] [LocallyQuasiFinite (B.inclusion.map f)] in
 /-- **The summandwise identity behind the projection formula.** At a point `x̄` of the geometric
@@ -330,17 +329,17 @@ public theorem modProjectionFiberSummandIso_germ (s : GeometricPoint Y.obj)
           (geometricPointSitePoint B Y.obj Y.property s).toPresheafFiber V u G.obj t) =
       modFiberComponent B Λ f (F ⊗ (modPullback.{u, v, max (u + 1) v} B Λ f).obj G) s V u E
         (tensorSupportedSectionsHom B Λ F ((modPullback.{u, v, max (u + 1) v} B Λ f).obj G)
-          (baseChange B f V) (modPullbackUnitSection B Λ f G V t) E.val
+          (baseChange B f V) (modPullbackUnitSection B Λ f G V t) E.1
           (finiteSupport_isLocallyClosed B f V E) a) x := by
   by_cases h : HasFiberLift B f s V u E x
   · let W : (geometricPointFiber B X.obj X.property (x.toGeometricPoint B f s)).Elements :=
-      Functor.elementsMk _ (finiteSupportOpenObject B f V E) (openObjectLift B X.obj X.property
+      ⟨finiteSupportOpenObject B f V E, openObjectLift B X.obj X.property
         (x.toGeometricPoint B f s) (baseChange B f V) (fiberPointElement B f s V u x)
-        (finiteSupportOpen B f V E) h)
+        (finiteSupportOpen B f V E) h⟩
     let c := openObjectι B X.obj X.property (baseChange B f V) (finiteSupportOpen B f V E)
-    have hc : W.val.val ≫ (SmallEtale.toScheme B X.obj X.property).map c ≫
-        B.inclusion.map (pullback.fst V.obj.hom f) = u.val := by
-      have hlift : W.val.val ≫ (SmallEtale.toScheme B X.obj X.property).map c =
+    have hc : W.2.1 ≫ (SmallEtale.toScheme B X.obj X.property).map c ≫
+        B.inclusion.map (pullback.fst V.obj.hom f) = u.1 := by
+      have hlift : W.2.1 ≫ (SmallEtale.toScheme B X.obj X.property).map c =
           fiberPointLift B f s V u x :=
         congrArg Subtype.val (openObjectLift_map B X.obj X.property
           (x.toGeometricPoint B f s) (baseChange B f V) (fiberPointElement B f s V u x)
@@ -351,21 +350,21 @@ public theorem modProjectionFiberSummandIso_germ (s : GeometricPoint Y.obj)
       (stalkPullbackFiberIso_germ B Λ f s G x V u W c hc) t
     have hmu := ConcreteCategory.congr_hom
       ((geometricPointSitePoint B X.obj X.property
-          (x.toGeometricPoint B f s)).tensorHom_comp_toPresheafFiber_μ W.obj W.val
+          (x.toGeometricPoint B f s)).tensorHom_comp_toPresheafFiber_μ W.1 W.2
         F.obj ((modPullback.{u, v, max (u + 1) v} B Λ f).obj G).obj)
-      ((show ↥(F.obj.obj (op W.obj)) from a.val) ⊗ₜ[Λ]
+      ((show ↥(F.obj.obj (op W.1)) from a.val) ⊗ₜ[Λ]
         ((modPullback.{u, v, max (u + 1) v} B Λ f).obj G).obj.map c.op
           (modPullbackUnitSection B Λ f G V t))
     refine Eq.trans ?_ (modFiberComponent_of_hasFiberLift B Λ f _ s V u E _ x h).symm
     rw [modFiberComponent_of_hasFiberLift B Λ f F s V u E a x h,
       toPresheafFiber_tensorSupportedSectionsHom_val B Λ X F
         ((modPullback.{u, v, max (u + 1) v} B Λ f).obj G) (x.toGeometricPoint B f s)
-        (baseChange B f V) (modPullbackUnitSection B Λ f G V t) E.val
+        (baseChange B f V) (modPullbackUnitSection B Λ f G V t) E.1
         (finiteSupport_isLocallyClosed B f V E) a _,
       modProjectionFiberSummandIso_hom]
     exact ConcreteCategory.congr_hom
       (germTensor_comp_modProjectionFiberSummandIso B Λ f s F G x V u W c hc)
-      ((show ↥(F.obj.obj (op W.obj)) from a.val) ⊗ₜ[Λ] t)
+      ((show ↥(F.obj.obj (op W.1)) from a.val) ⊗ₜ[Λ] t)
   · refine Eq.trans ?_ (modFiberComponent_of_not_hasFiberLift B Λ f _ s V u E _ x h).symm
     rw [modFiberComponent_of_not_hasFiberLift B Λ f F s V u E a x h]
     exact Eq.trans (congrArg _ (TensorProduct.zero_tmul _ _)) (map_zero _)

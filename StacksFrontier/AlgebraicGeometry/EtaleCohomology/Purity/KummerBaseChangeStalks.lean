@@ -199,7 +199,7 @@ theorem isIsoStalksOver_torsionSectionSheafHom_of_isPullback [Smooth f']
   have : IsIso (rootsOfUnityInverseImageComparison.{u, 0} e N) :=
     isIso_rootsOfUnityInverseImageComparison e N hNT
   have : IsIso (kummerSequencePullbackMap e N).τ₁ := by
-    change IsIso (((smallEtalePullbackAbIsoEtaleAbelianInverseImage e).hom.app _) ≫
+    show IsIso (((smallEtalePullbackAbIsoEtaleAbelianInverseImage e).hom.app _) ≫
       rootsOfUnityInverseImageComparison.{u, 0} e N)
     infer_instance
   have : IsIso (kummerBaseChangeMap f' g h e sq.w N) := by

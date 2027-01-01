@@ -323,15 +323,14 @@ theorem chart_preimage_degreeOpen (U : S.Opens) (hU : IsAffineOpen U) (d : ℕ) 
     have hb : ∀ (V : S.Opens) (hV : IsAffineOpen V) (y), P.toBase (P.chart V hV y) ∈ V := by
       intro V hV y
       rw [P.toBase_chart_apply V hV y]
-      exact (projInclusionToOpen A V hV y).property
+      exact (projInclusionToOpen A V hV y).2
     have hbU := hb U hU x
     have hbV : P.toBase (P.chart U hU x) ∈ V := by
       rw [← hyx]
       exact hb V hV y
     obtain ⟨-, ⟨W, hWmem, rfl⟩, hbW, hWUV⟩ :=
       S.isBasis_affineOpens.exists_subset_of_mem_open
-        (show P.toBase (P.chart U hU x) ∈ ((U ⊓ V : S.Opens) : Set S) from ⟨hbU, hbV⟩) (U ⊓
-            V).is_open'
+        (show P.toBase (P.chart U hU x) ∈ ((U ⊓ V : S.Opens) : Set S) from ⟨hbU, hbV⟩) (U ⊓ V).2
     have hW : IsAffineOpen W := hWmem
     have hWU : W ≤ U := fun z hz => (hWUV hz).1
     have hWV : W ≤ V := fun z hz => (hWUV hz).2
@@ -346,7 +345,7 @@ theorem chart_preimage_degreeOpen (U : S.Opens) (hU : IsAffineOpen U) (d : ℕ) 
     -- the two transitions pull the degree-`d` opens of `V` and of `U` back to that of `W`
     have hzW : z ∈ AlgebraicGeometry.Proj.degreeOpen (A.grading W) d := by
       rw [← projInclusionMap_preimage_degreeOpen A W V hWV hW hV d]
-      change projInclusionMap A W V hWV hW hV z ∈
+      show projInclusionMap A W V hWV hW hV z ∈
         AlgebraicGeometry.Proj.degreeOpen (A.grading V) d
       rw [hzy]
       exact hy
@@ -453,7 +452,7 @@ theorem iSup_degreeOpen_eq_top : (⨆ d : ℕ, ⨆ _ : 0 < d, P.degreeOpen d) = 
     rwa [chart_image_top P U hU] at h
   refine top_le_iff.mp ?_
   rw [← iSup_toBase_preimage_eq_top P]
-  exact iSup_le fun U => key U.val U.property
+  exact iSup_le fun U => key U.1 U.2
 
 /-- The nesting clause of residue (iii) in the `ℤ`-indexed spelling the hypothesis bundle of
 Tag 01NY uses. -/
@@ -465,7 +464,7 @@ theorem degreeOpen_toNat_le_of_dvd {d e : ℤ} (hd : 0 < d) (he : 0 < e) (hdvd :
 /-- **Residue (iii) of Tag 01NY, in the spelling its hypothesis bundle uses**: the opens `U_d`
 indexed by the positive integers are an open cover of the relative homogeneous spectrum. -/
 theorem isOpenCover_degreeOpen :
-    IsOpenCover fun d : {d : ℤ // 0 < d} => P.degreeOpen d.val.toNat := by
+    IsOpenCover fun d : {d : ℤ // 0 < d} => P.degreeOpen d.1.toNat := by
   refine IsOpenCover.mk (top_le_iff.mp ?_)
   rw [← P.iSup_degreeOpen_eq_top]
   refine iSup₂_le fun d hd => ?_

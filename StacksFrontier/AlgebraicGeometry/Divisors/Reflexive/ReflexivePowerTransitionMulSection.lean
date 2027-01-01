@@ -97,7 +97,8 @@ first section.
 
 @[expose] public section
 
-attribute [local implicit_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] TopCat.Presheaf.IsSheaf TopCat.Sheaf
+  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.Tensor.ringSheaf
 
 noncomputable section
 
@@ -313,7 +314,7 @@ private theorem homEquiv_restrictFunctorIsoPullback_comp_pullbackObjUnitIso :
       (SheafOfModules.unit Y.ringCatSheaf))) ?_
   refine Eq.trans (Adjunction.homEquiv_unit
     (Scheme.Modules.pullbackPushforwardAdjunction f) _ _ _).symm ?_
-  have : (SheafOfModules.pushforward f.toRingCatSheafHom).IsRightAdjoint :=
+  haveI : (SheafOfModules.pushforward f.toRingCatSheafHom).IsRightAdjoint :=
     inferInstanceAs (Scheme.Modules.pushforward f).IsRightAdjoint
   exact SheafOfModules.pullbackPushforwardAdjunction_homEquiv_pullbackObjUnitToUnit
     f.toRingCatSheafHom

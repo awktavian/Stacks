@@ -47,10 +47,10 @@ section GenericPoint
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS}
-    (hXdec : IsDecentSpace B S hS X.obj) (hXint : IsIntegralSpace B S hS X.obj)
-    (hXN : HasEtaleLocalProperty B S hS X.obj (fun W : Scheme.{u} ↦ IsLocallyNoetherian W))
-    (hYint : IsIntegralSpace B S hS Y.obj)
-    (hYN : HasEtaleLocalProperty B S hS Y.obj (fun W : Scheme.{u} ↦ IsLocallyNoetherian W))
+    (hXdec : IsDecentSpace B S hS X.1) (hXint : IsIntegralSpace B S hS X.1)
+    (hXN : HasEtaleLocalProperty B S hS X.1 (fun W : Scheme.{u} ↦ IsLocallyNoetherian W))
+    (hYint : IsIntegralSpace B S hS Y.1)
+    (hYN : HasEtaleLocalProperty B S hS Y.1 (fun W : Scheme.{u} ↦ IsLocallyNoetherian W))
 
 include hXdec hXint hXN hYN in
 /-- **A pulled-back meromorphic section has order zero along a prime divisor over the generic
@@ -60,41 +60,39 @@ let `ℒ` be an invertible `𝒪_Y`-module with a regular meromorphic section `s
 a prime divisor whose generic point is carried to the generic point of `Y`. Then
 `ord_{Z, f^*ℒ}(f^*s) = 0`, the order being read at the canonical ratio of Stacks 0EPR. -/
 theorem orderOfVanishingSection_pullbackMeromorphicSection_eq_zero_of_genericPoint (f : X ⟶ Y)
-    (hfm : PullbacksMeromorphicSections B S hS f.hom) (Z : PrimeDivisor B S hS X.obj)
-    (hZ : pointsMap B S hS X.obj f.hom (Z.genericPoint B S hS X.obj) =
-      genericPoint B S hS Y.property hYint)
-    (L : Modules.{u, u} B S hS Y.obj Y.property) (hL : IsInvertibleModule Y L)
-    (s : MeromorphicSection.{u, u} B S hS Y.obj Y.property L)
-    (hs : IsRegularMeromorphicSection.{u, u} B S hS Y.obj Y.property L s) :
-    haveI : ∀ W : PrimeDivisor B S hS X.obj,
-        Nontrivial ↥(W.genericHenselianLocalRing B S hS X.property hXdec) := fun W =>
-      W.nontrivial_genericHenselianLocalRing B S hS X.property hXdec hXint hXN
-    haveI : ∀ W : PrimeDivisor B S hS X.obj,
-        IsNoetherianRing ↥(W.genericHenselianLocalRing B S hS X.property hXdec) := fun W =>
-      W.isNoetherianRing_genericHenselianLocalRing B S hS X.property hXdec hXint hXN
-    haveI : ∀ W : PrimeDivisor B S hS X.obj,
-        Ring.KrullDimLE 1 ↥(W.genericHenselianLocalRing B S hS X.property hXdec) := fun W =>
-      W.krullDimLE_genericHenselianLocalRing B S hS X.property hXdec hXint hXN
-    orderOfVanishingSection.{u, u} B S hS X.property hXdec Z
+    (hfm : PullbacksMeromorphicSections B S hS f.hom) (Z : PrimeDivisor B S hS X.1)
+    (hZ : pointsMap B S hS X.1 f.hom (Z.genericPoint B S hS X.1) =
+      genericPoint B S hS Y.2 hYint)
+    (L : Modules.{u, u} B S hS Y.1 Y.2) (hL : IsInvertibleModule Y L)
+    (s : MeromorphicSection.{u, u} B S hS Y.1 Y.2 L)
+    (hs : IsRegularMeromorphicSection.{u, u} B S hS Y.1 Y.2 L s) :
+    haveI : ∀ W : PrimeDivisor B S hS X.1,
+        Nontrivial ↥(W.genericHenselianLocalRing B S hS X.2 hXdec) := fun W =>
+      W.nontrivial_genericHenselianLocalRing B S hS X.2 hXdec hXint hXN
+    haveI : ∀ W : PrimeDivisor B S hS X.1,
+        IsNoetherianRing ↥(W.genericHenselianLocalRing B S hS X.2 hXdec) := fun W =>
+      W.isNoetherianRing_genericHenselianLocalRing B S hS X.2 hXdec hXint hXN
+    haveI : ∀ W : PrimeDivisor B S hS X.1,
+        Ring.KrullDimLE 1 ↥(W.genericHenselianLocalRing B S hS X.2 hXdec) := fun W =>
+      W.krullDimLE_genericHenselianLocalRing B S hS X.2 hXdec hXint hXN
+    orderOfVanishingSection.{u, u} B S hS X.2 hXdec Z
         ((modulePullback B S hS f).obj L) (pullbackMeromorphicSection B S hS f L hfm s)
-        (Z.canonicalLocalRatio B S hS X.property hXdec ((modulePullback B S hS f).obj L)
+        (Z.canonicalLocalRatio B S hS X.2 hXdec ((modulePullback B S hS f).obj L)
           (modulePullbackInvertible f L hL) hXint hXN) = 0 := by
   have hwaY := localRingDimension_eq_zero_of_mem_weaklyAssociatedPointsOfSpace_of_isIntegralSpace
-    B S hS Y.property hYint
-  have hfinY :=
-    hasLocallyFiniteIrreducibleComponents_of_isLocallyNoetherian B S hS Y.obj Y.property hYN
+    B S hS Y.2 hYint
+  have hfinY := hasLocallyFiniteIrreducibleComponents_of_isLocallyNoetherian B S hS Y.1 Y.2 hYN
   obtain ⟨d, u, hU, hV, hu, e, hecompat, hefree⟩ :=
     exists_affine_chartDiagram_generator_through B S hS f L
-      (Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ _ hL) (Z.genericPoint B S
-          hS X.obj)
+      (Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ _ hL) (Z.genericPoint B S hS X.1)
   set g := (BigFppfOver.toScheme B S hS).map d.g with hgdef
   set v := g.base u with hvdef
-  have hv : chartSchemeToPoints B S hS Y.obj d.V v = genericPoint B S hS Y.property hYint := by
+  have hv : chartSchemeToPoints B S hS Y.1 d.V v = genericPoint B S hS Y.2 hYint := by
     rw [hvdef, hgdef, chartSchemeToPoints_map_chartDiagram B S hS d u, hu, hZ]
   have hvgen : v ∈ genericPoints (chartScheme d.V) :=
-    (chartSchemeToPoints_eq_genericPoint_iff B S hS Y.property hYint d.V v).1 hv
+    (chartSchemeToPoints_eq_genericPoint_iff B S hS Y.2 hYint d.V v).1 hv
   have : _root_.IsReduced ((chartScheme d.V).presheaf.stalk v) :=
-    isReduced_stalk_chartScheme_of_isIntegralSpace Y.property hYint d.V v
+    isReduced_stalk_chartScheme_of_isIntegralSpace Y.2 hYint d.V v
   have : Ring.KrullDimLE 0 ((chartScheme d.V).presheaf.stalk v) :=
     Ring.krullDimLE_iff.mpr (by
       rw [(ringKrullDim_stalk_eq_zero_iff_mem_genericPoints (chartScheme d.V) v).2 hvgen]
@@ -111,13 +109,13 @@ theorem orderOfVanishingSection_pullbackMeromorphicSection_eq_zero_of_genericPoi
   have : IsLocallyNoetherian (chartScheme d.U) :=
     isLocallyNoetherian_chartScheme B S hS (X := X) hXN d.U
   have : Ring.KrullDimLE 1 ((chartScheme d.U).presheaf.stalk u) :=
-    Z.krullDimLE_chartStalk B S hS X.property hXdec d.U u hu
+    Z.krullDimLE_chartStalk B S hS X.2 hXdec d.U u hu
   obtain ⟨hc, hord⟩ := orderOfVanishingSection_pullbackMeromorphicSection_eq_ordTotalFracInt_map
     B S hS hXdec hXint hXN f hfm hwaY hfinY Z L hL s hs d hU hV e hecompat hefree u hu hφ
   refine hord.trans ?_
   set cv := chartPointMeromorphicMap B S hS Y d.V hV
     (isFractionRing_meromorphicFunctionSheaf_obj B S hS Y hwaY hfinY d.V hV) v
-    (chartRatio B S hS Y.obj Y.property L d.V e hecompat hefree s) with hcvdef
+    (chartRatio B S hS Y.1 Y.2 L d.V e hecompat hefree s) with hcvdef
   have hcvu : IsUnit cv := (isUnit_chartRatio_of_isRegularMeromorphicSection B S hS Y hwaY hfinY
     L d.V hV e hecompat hefree s hs).map _
   obtain ⟨w, hw⟩ := (IsFractionRing.surjective_iff_isField
@@ -185,7 +183,7 @@ theorem properCyclePushforward_canonicalDivisorCycleAt_pullback_eq_zero_of_delta
     (pullbackMeromorphicSection D.site D.base D.base_mem g M hfm t) hgt hk with hcdef
   refine Subtype.ext (funext fun Z' => ?_)
   rw [properPushforward_apply]
-  change (∑ᶠ Z, (c : IntegralClosedSubspace D.site D.base D.base_mem W → ℤ) Z *
+  show (∑ᶠ Z, (c : IntegralClosedSubspace D.site D.base D.base_mem W → ℤ) Z *
     properCycleMult D sW hW sW' hW' g.hom Z Z') = 0
   refine finsum_eq_zero_of_forall_eq_zero fun Z => ?_
   by_contra hZ
@@ -193,7 +191,7 @@ theorem properCyclePushforward_canonicalDivisorCycleAt_pullback_eq_zero_of_delta
   obtain ⟨himg, hdeg⟩ := (properCycleMult_ne_zero_iff D sW hW sW' hW' g.hom Z Z').1
     (right_ne_zero_of_mul hZ)
   have hδeq := deltaDimension_closureImage_of_properCycleDegree_ne_zero D sW hW sW' hW' g.hom hdeg
-  have hδZ : deltaDimension D sW Z = k := c.property.2 Z hcZ
+  have hδZ : deltaDimension D sW Z = k := c.2.2 Z hcZ
   have hζ : Z'.ambientGenericPoint D.site D.base D.base_mem =
       pointsMap D.site D.base D.base_mem W g.hom
         (Z.ambientGenericPoint D.site D.base D.base_mem) := by
@@ -203,7 +201,7 @@ theorem properCyclePushforward_canonicalDivisorCycleAt_pullback_eq_zero_of_delta
   have hδζ : D.deltaValue sW' (pointsMap D.site D.base D.base_mem W g.hom
       (Z.ambientGenericPoint D.site D.base D.base_mem)) = k := by
     rw [← hζ]
-    change deltaDimension D sW' Z' = k
+    show deltaDimension D sW' Z' = k
     rw [← himg, hδeq, hδZ]
   have _ : T0Space (points D.site D.base D.base_mem W') :=
     t0Space_points_of_isDecentSpace D.site D.base D.base_mem hW'.1 hdec'
@@ -237,7 +235,7 @@ theorem properCyclePushforward_canonicalDivisorCycleAt_pullback_eq_zero_of_delta
     D.site D.base D.base_mem (X := ⟨W, hW.1⟩) (Y := ⟨W', hW'.1⟩) hdec hWint hN hW'int hN' g hfm
     Z'' (by rw [hgenZ'']; exact hqz) M hM t ht
   refine hcZ ?_
-  change divisorCycleCoefficients D sW hW hdec _ _ _ Z = 0
+  show divisorCycleCoefficients D sW hW hdec _ _ _ Z = 0
   rw [divisorCycleCoefficients_of_codimension_eq_one D sW hW hdec _ _ _ hcod]
   exact hord
 

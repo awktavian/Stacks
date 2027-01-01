@@ -129,7 +129,8 @@ namespace Stacks.AlgebraicGeometry.ProjTwistedSections
 universe u w
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local implicit_reducible] AlgebraicGeometry.Proj
+attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
 
 /-! ### Tensoring an identity with a sum of morphisms
 
@@ -146,9 +147,13 @@ public theorem tensorSheafMap_id_zero {X : RingedSpace.{u, u}}
   intro U x y
   obtain ⟨U⟩ := U
   rw [tensorSheafMap_app_toTensorSheafSection X A B A B' (𝟙 A) (0 : B ⟶ B') U x y]
-  change toTensorSheafSection X A B' (op U) (x ⊗ₜ (0 : B'.val.obj (op U))) = _
-  simp only [TensorProduct.tmul_zero, toTensorSheafSection]
-  exact (map_zero _).trans rfl
+  show toTensorSheafSection X A B' (op U) (x ⊗ₜ (0 : B'.val.obj (op U))) = _
+  rw [TensorProduct.tmul_zero]
+  show ((Stacks.SheafOfModules.TensorStalkRingedSpace.sheafifyUnit X
+    ((PresheafOfModules.tensorObj (O := (X).presheaf) (A.val) (B'.val)))).app
+      (op U)).hom 0 = _
+  rw [map_zero]
+  rfl
 
 /-- Tensoring an identity with a sum of morphisms gives the sum of the tensors. -/
 public theorem tensorSheafMap_id_add {X : RingedSpace.{u, u}}
@@ -208,11 +213,11 @@ degree-`j + k` pieces of `S`. -/
 public theorem homogeneousMul_mem_twistGrading (i : ℕ) (n k : ℤ) (hk : (i : ℤ) + n = k)
     (a : 𝒮 i) (j : ℤ) (m : S) (hm : m ∈ twistGrading (S := S) 𝒮 n j) :
     LinearMap.mul S S (a : S) m ∈ twistGrading (S := S) 𝒮 k j := by
-  have h := SetLike.GradedSMul.smul_mem (A := 𝒮) (B := twistGrading (S := S) 𝒮 n) a.property hm
+  have h := SetLike.GradedSMul.smul_mem (A := 𝒮) (B := twistGrading (S := S) 𝒮 n) a.2 hm
   have hdeg : twistGrading (S := S) 𝒮 n ((i : ℕ) +ᵥ j) = twistGrading (S := S) 𝒮 k j := by
-    change integerGrading (S := S) 𝒮 (((i : ℕ) +ᵥ j) + n) = integerGrading (S := S) 𝒮 (j + k)
+    show integerGrading (S := S) 𝒮 (((i : ℕ) +ᵥ j) + n) = integerGrading (S := S) 𝒮 (j + k)
     congr 1
-    change (i : ℤ) + j + n = j + k
+    show (i : ℤ) + j + n = j + k
     omega
   rw [hdeg] at h
   simpa only [smul_eq_mul, LinearMap.mul_apply'] using h
@@ -258,7 +263,7 @@ private theorem associatedModuleSheafMap_twist_add (n k : ℤ) (φ ψ : S →ₗ
   ext s
   apply Subtype.ext
   funext x
-  change LocalizedModule.map x.val.asHomogeneousIdeal.toIdeal.primeCompl (φ + ψ) (s.val x) = _
+  show LocalizedModule.map x.1.asHomogeneousIdeal.toIdeal.primeCompl (φ + ψ) (s.1 x) = _
   rw [map_add]
   rfl
 
@@ -276,7 +281,7 @@ public theorem twistScalarSheafMap_mul (i j : ℕ) (n k : ℤ)
     (hk : ((i + j : ℕ) : ℤ) + n = k) (hik : (i : ℤ) + ((j : ℤ) + n) = k)
     (a : 𝒮 i) (b : 𝒮 j) :
     twistScalarSheafMap 𝒮 (i + j) n k hk
-        ⟨(a : S) * (b : S), SetLike.mul_mem_graded a.property b.property⟩ =
+        ⟨(a : S) * (b : S), SetLike.mul_mem_graded a.2 b.2⟩ =
       twistScalarSheafMap 𝒮 j n ((j : ℤ) + n) rfl b ≫
         twistScalarSheafMap 𝒮 i ((j : ℤ) + n) k hik a := by
   rw [twistScalarSheafMap_eq 𝒮 (i + j) n k hk _
@@ -334,7 +339,7 @@ public theorem twistSheafScalarMap_mul (i j : ℕ) (n k : ℤ)
     (hk : ((i + j : ℕ) : ℤ) + n = k) (hik : (i : ℤ) + ((j : ℤ) + n) = k)
     (a : 𝒮 i) (b : 𝒮 j) :
     twistSheafScalarMap 𝒮 F (i + j) n k hk
-        ⟨(a : S) * (b : S), SetLike.mul_mem_graded a.property b.property⟩ =
+        ⟨(a : S) * (b : S), SetLike.mul_mem_graded a.2 b.2⟩ =
       twistSheafScalarMap 𝒮 F j n ((j : ℤ) + n) rfl b ≫
         twistSheafScalarMap 𝒮 F i ((j : ℤ) + n) k hik a := by
   unfold twistSheafScalarMap
@@ -410,7 +415,7 @@ public theorem homogeneousScalarTwistedSections_add_left (i : ℕ) (n : ℤ) (a 
     homogeneousScalarTwistedSections 𝒮 F i n (a + b) s =
       homogeneousScalarTwistedSections 𝒮 F i n a s +
         homogeneousScalarTwistedSections 𝒮 F i n b s := by
-  change ((twistSheafScalarMap 𝒮 F i n ((i : ℤ) + n) rfl (a + b)).val.app (op ⊤)).hom s = _
+  show ((twistSheafScalarMap 𝒮 F i n ((i : ℤ) + n) rfl (a + b)).val.app (op ⊤)).hom s = _
   rw [twistSheafScalarMap_add 𝒮 F i n ((i : ℤ) + n) rfl a b]
   rfl
 
@@ -418,7 +423,7 @@ public theorem homogeneousScalarTwistedSections_add_left (i : ℕ) (n : ℤ) (a 
 public theorem homogeneousScalarTwistedSections_zero_left (i : ℕ) (n : ℤ)
     (s : twistedSectionsComponent 𝒮 F n) :
     homogeneousScalarTwistedSections 𝒮 F i n 0 s = 0 := by
-  change ((twistSheafScalarMap 𝒮 F i n ((i : ℤ) + n) rfl 0).val.app (op ⊤)).hom s = _
+  show ((twistSheafScalarMap 𝒮 F i n ((i : ℤ) + n) rfl 0).val.app (op ⊤)).hom s = _
   rw [twistSheafScalarMap_zero 𝒮 F i n ((i : ℤ) + n) rfl]
   rfl
 
@@ -439,11 +444,11 @@ public theorem homogeneousScalarTwistedSections_mul (i j : ℕ) (n : ℤ) (a : �
     cast (congrArg (twistedSectionsComponent 𝒮 F)
           (show ((i + j : ℕ) : ℤ) + n = (i : ℤ) + ((j : ℤ) + n) by omega))
         (homogeneousScalarTwistedSections 𝒮 F (i + j) n
-          ⟨(a : S) * (b : S), SetLike.mul_mem_graded a.property b.property⟩ s) =
+          ⟨(a : S) * (b : S), SetLike.mul_mem_graded a.2 b.2⟩ s) =
       homogeneousScalarTwistedSections 𝒮 F i ((j : ℤ) + n) a
         (homogeneousScalarTwistedSections 𝒮 F j n b s) := by
   rw [cast_homogeneousScalarTwistedSections 𝒮 F (i + j) n ((i : ℤ) + ((j : ℤ) + n))
-      (by omega) ⟨(a : S) * (b : S), SetLike.mul_mem_graded a.property b.property⟩ s,
+      (by omega) ⟨(a : S) * (b : S), SetLike.mul_mem_graded a.2 b.2⟩ s,
     twistSheafScalarMap_mul 𝒮 F i j n ((i : ℤ) + ((j : ℤ) + n)) (by omega) rfl a b]
   rfl
 

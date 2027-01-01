@@ -91,7 +91,7 @@ theorem algebraMap_chartAlgebra {T Y : Scheme.{u}} (p : Y ⟶ T) {T₀ : T.Opens
     letI := chartAlgebra p hUT eC
     algebraMap C Γ(Y, U) (eC x) = (p.appLE T₀ U hUT).hom x := by
   let := chartAlgebra p hUT eC
-  change ((p.appLE T₀ U hUT).hom.comp (eC.symm : C →+* Γ(T, T₀))) (eC x) = _
+  show ((p.appLE T₀ U hUT).hom.comp (eC.symm : C →+* Γ(T, T₀))) (eC x) = _
   simp
 
 /-- **The chart algebra is of finite type over `C`** when `p` is locally of finite type: the map
@@ -220,13 +220,13 @@ def pullbackChart (hT₀ : IsAffineOpen T₀) (hW₀ : IsAffineOpen W₀) (hU : 
 so that the containment carried by `AlgebraicGeometry.Scheme.Hom.appLE` is always the same term. -/
 theorem pullbackChart_le_right (hT₀ : IsAffineOpen T₀) (hW₀ : IsAffineOpen W₀)
     (hU : IsAffineOpen U) (hW₀T : W₀ ≤ b ⁻¹ᵁ T₀) (hUT : U ≤ p ⁻¹ᵁ T₀) :
-    (pullbackChart p b hT₀ hW₀ hU hW₀T hUT).val ≤ pullback.snd p b ⁻¹ᵁ W₀ :=
+    (pullbackChart p b hT₀ hW₀ hU hW₀T hUT).1 ≤ pullback.snd p b ⁻¹ᵁ W₀ :=
   inf_le_right
 
 /-- The chart lies over the affine open of `Y`. -/
 theorem pullbackChart_le_left (hT₀ : IsAffineOpen T₀) (hW₀ : IsAffineOpen W₀)
     (hU : IsAffineOpen U) (hW₀T : W₀ ≤ b ⁻¹ᵁ T₀) (hUT : U ≤ p ⁻¹ᵁ T₀) :
-    (pullbackChart p b hT₀ hW₀ hU hW₀T hUT).val ≤ pullback.fst p b ⁻¹ᵁ U :=
+    (pullbackChart p b hT₀ hW₀ hU hW₀T hUT).1 ≤ pullback.fst p b ⁻¹ᵁ U :=
   inf_le_left
 
 /-- **Shrinking the affine open of `Y` shrinks the chart of the base change.** This is the
@@ -236,14 +236,14 @@ shrinking the open it cuts out in the fibre. -/
 theorem pullbackChart_mono {U' : Y.Opens} (hT₀ : IsAffineOpen T₀) (hW₀ : IsAffineOpen W₀)
     (hU : IsAffineOpen U) (hU' : IsAffineOpen U') (hW₀T : W₀ ≤ b ⁻¹ᵁ T₀) (hUT : U ≤ p ⁻¹ᵁ T₀)
     (hU'T : U' ≤ p ⁻¹ᵁ T₀) (hUU : U' ≤ U) :
-    (pullbackChart p b hT₀ hW₀ hU' hW₀T hU'T).val ≤ (pullbackChart p b hT₀ hW₀ hU hW₀T hUT).val :=
+    (pullbackChart p b hT₀ hW₀ hU' hW₀T hU'T).1 ≤ (pullbackChart p b hT₀ hW₀ hU hW₀T hUT).1 :=
   inf_le_inf_right _ ((pullback.fst p b).preimage_mono hUU)
 
 /-- The underlying open of `Stacks.ConormalApproximation.pullbackChart` is `pr₁⁻¹U ⊓ pr₂⁻¹W₀`. -/
 @[simp]
 theorem pullbackChart_coe (hT₀ : IsAffineOpen T₀) (hW₀ : IsAffineOpen W₀) (hU : IsAffineOpen U)
     (hW₀T : W₀ ≤ b ⁻¹ᵁ T₀) (hUT : U ≤ p ⁻¹ᵁ T₀) :
-    (pullbackChart p b hT₀ hW₀ hU hW₀T hUT).val =
+    (pullbackChart p b hT₀ hW₀ hU hW₀T hUT).1 =
       pullback.fst p b ⁻¹ᵁ U ⊓ pullback.snd p b ⁻¹ᵁ W₀ :=
   rfl
 
@@ -293,13 +293,13 @@ theorem exists_affineOpen_le_preimage_fiberι {T₀ : T.Opens} (ht : t ∈ T₀)
     (x : p.fiber t) (hx : x ∈ p.fiberι t ⁻¹ᵁ O) :
     ∃ U : Y.Opens, IsAffineOpen U ∧ U ≤ p ⁻¹ᵁ T₀ ∧ U ≤ O ∧ x ∈ p.fiberι t ⁻¹ᵁ U := by
   have hxT : p.fiberι t x ∈ (p ⁻¹ᵁ T₀ : Set Y) := by
-    change p (p.fiberι t x) ∈ T₀
+    show p (p.fiberι t x) ∈ T₀
     rw [base_fiberι p t x]
     exact ht
   obtain ⟨V, ⟨A, hA, rfl⟩, hxA, hAO⟩ :=
     Y.isBasis_affineOpens.exists_subset_of_mem_open
       (show p.fiberι t x ∈ (O : Set Y) ∩ (p ⁻¹ᵁ T₀ : Set Y) from ⟨hx, hxT⟩)
-      (O.is_open'.inter (p ⁻¹ᵁ T₀).is_open')
+      (O.2.inter (p ⁻¹ᵁ T₀).2)
   exact ⟨A, hA, fun z hz => (hAO hz).2, fun z hz => (hAO hz).1, hxA⟩
 
 /-- **Every point of an open of the fibre has an affine open of `Y` above `T₀` around it whose
@@ -310,7 +310,7 @@ theorem exists_affineOpen_preimage_fiberι {T₀ : T.Opens} (ht : t ∈ T₀) (�
     (x : p.fiber t) (hx : x ∈ Ω) :
     ∃ U : Y.Opens, IsAffineOpen U ∧ U ≤ p ⁻¹ᵁ T₀ ∧ x ∈ p.fiberι t ⁻¹ᵁ U ∧
       p.fiberι t ⁻¹ᵁ U ≤ Ω := by
-  obtain ⟨O, hO, hpre⟩ := (p.fiberι t).isEmbedding.isInducing.isOpen_iff.mp Ω.is_open'
+  obtain ⟨O, hO, hpre⟩ := (p.fiberι t).isEmbedding.isInducing.isOpen_iff.mp Ω.2
   have hxO : x ∈ p.fiberι t ⁻¹ᵁ (⟨O, hO⟩ : Y.Opens) := by
     have : (x : p.fiber t) ∈ p.fiberι t ⁻¹' O := by rwa [hpre]
     exact this
@@ -465,9 +465,9 @@ identifies with it, pulled back. -/
 theorem toSourceHom_chartPresentationOfHom_C (a : PresentedChart p T₀ C eC) (d : D) :
     (chartPresentationOfHom p t b hr hfst hsnd hT₀ hW₀ hW₀T hrW eC sigma eD hD I hI hsurj
           a).toSourceHom (MvPolynomial.C d) =
-      (j.app (pullbackChart p b hT₀ hW₀ a.isAffineOpen hW₀T a.le_preimage).val).hom
+      (j.app (pullbackChart p b hT₀ hW₀ a.isAffineOpen hW₀T a.le_preimage).1).hom
         (((pullback.snd p b).appLE W₀
-            (pullbackChart p b hT₀ hW₀ a.isAffineOpen hW₀T a.le_preimage).val
+            (pullbackChart p b hT₀ hW₀ a.isAffineOpen hW₀T a.le_preimage).1
             (pullbackChart_le_right p b hT₀ hW₀ a.isAffineOpen hW₀T a.le_preimage)).hom
           (eD.symm d)) := by
   let := chartAlgebra p a.le_preimage eC
@@ -484,9 +484,9 @@ names, pulled back. -/
 theorem toSourceHom_chartPresentationOfHom_X (a : PresentedChart p T₀ C eC) (i : Fin a.n) :
     (chartPresentationOfHom p t b hr hfst hsnd hT₀ hW₀ hW₀T hrW eC sigma eD hD I hI hsurj
           a).toSourceHom (MvPolynomial.X i) =
-      (j.app (pullbackChart p b hT₀ hW₀ a.isAffineOpen hW₀T a.le_preimage).val).hom
+      (j.app (pullbackChart p b hT₀ hW₀ a.isAffineOpen hW₀T a.le_preimage).1).hom
         (((pullback.fst p b).appLE a.U
-            (pullbackChart p b hT₀ hW₀ a.isAffineOpen hW₀T a.le_preimage).val
+            (pullbackChart p b hT₀ hW₀ a.isAffineOpen hW₀T a.le_preimage).1
             (pullbackChart_le_left p b hT₀ hW₀ a.isAffineOpen hW₀T a.le_preimage)).hom
           (a.val i)) := by
   let := chartAlgebra p a.le_preimage eC
@@ -518,14 +518,14 @@ chosen point `r` of `W`.** The second projection restricted to the fibre factors
 `Y_t ⟶ Spec κ(t) ⟶ W`, which is the whole reason the two base changes present the same functions
 on the fibre: the chart of `W` enters only through `Γ(W, W₀) ⟶ κ(t)`. -/
 theorem appLE_chart_right :
-    (pullback.snd p b).appLE W₀ (pullbackChart p b hT₀ hW₀ hU hW₀T hUT).val
+    (pullback.snd p b).appLE W₀ (pullbackChart p b hT₀ hW₀ hU hW₀T hUT).1
           (pullbackChart_le_right p b hT₀ hW₀ hU hW₀T hUT) ≫
-        j.app (pullbackChart p b hT₀ hW₀ hU hW₀T hUT).val =
+        j.app (pullbackChart p b hT₀ hW₀ hU hW₀T hUT).1 =
       r.appLE W₀ ⊤ hrW ≫
         (p.fiberToSpecResidueField t).appLE ⊤
-          (j ⁻¹ᵁ (pullbackChart p b hT₀ hW₀ hU hW₀T hUT).val)
+          (j ⁻¹ᵁ (pullbackChart p b hT₀ hW₀ hU hW₀T hUT).1)
           le_top := by
-  have e : j ⁻¹ᵁ (pullbackChart p b hT₀ hW₀ hU hW₀T hUT).val ≤
+  have e : j ⁻¹ᵁ (pullbackChart p b hT₀ hW₀ hU hW₀T hUT).1 ≤
       (j ≫ pullback.snd p b) ⁻¹ᵁ W₀ :=
     j.preimage_mono (pullbackChart_le_right p b hT₀ hW₀ hU hW₀T hUT)
   rw [appLE_comp_app_of_comp_eq j _ _ hsnd _ _ _ (hsnd ▸ e)]
@@ -535,11 +535,11 @@ include hfst in
 /-- **A section of the affine open of `Y`, pulled back to the fibre chart, is pulled back along
 `Y_t ⟶ Y`**, the first projection restricted to the fibre being that map. -/
 theorem appLE_chart_left
-    (hle : j ⁻¹ᵁ (pullbackChart p b hT₀ hW₀ hU hW₀T hUT).val ≤ p.fiberι t ⁻¹ᵁ U) :
-    (pullback.fst p b).appLE U (pullbackChart p b hT₀ hW₀ hU hW₀T hUT).val
+    (hle : j ⁻¹ᵁ (pullbackChart p b hT₀ hW₀ hU hW₀T hUT).1 ≤ p.fiberι t ⁻¹ᵁ U) :
+    (pullback.fst p b).appLE U (pullbackChart p b hT₀ hW₀ hU hW₀T hUT).1
           (pullbackChart_le_left p b hT₀ hW₀ hU hW₀T hUT) ≫
-        j.app (pullbackChart p b hT₀ hW₀ hU hW₀T hUT).val =
-      (p.fiberι t).appLE U (j ⁻¹ᵁ (pullbackChart p b hT₀ hW₀ hU hW₀T hUT).val) hle := by
+        j.app (pullbackChart p b hT₀ hW₀ hU hW₀T hUT).1 =
+      (p.fiberι t).appLE U (j ⁻¹ᵁ (pullbackChart p b hT₀ hW₀ hU hW₀T hUT).1) hle := by
   exact appLE_comp_app_of_comp_eq j _ _ hfst _ _ _ hle
 
 end AppLE
@@ -595,13 +595,13 @@ theorem toSourceHom_cast_eq (a : PresentedChart p T₀ C eC) (z : MvPolynomial (
           I hI' hsurj' a).toSourceHom z) =
       (chartPresentationOfHom p t b hr hfst hsnd hT₀ hW₀ hW₀T hrW eC sigma eD hD I hI hsurj
         a).toSourceHom z := by
-  have hpre : j' ⁻¹ᵁ (pullbackChart p b' hT₀ hW₀' a.isAffineOpen hW₀'T a.le_preimage).val =
-      j ⁻¹ᵁ (pullbackChart p b hT₀ hW₀ a.isAffineOpen hW₀T a.le_preimage).val :=
+  have hpre : j' ⁻¹ᵁ (pullbackChart p b' hT₀ hW₀' a.isAffineOpen hW₀'T a.le_preimage).1 =
+      j ⁻¹ᵁ (pullbackChart p b hT₀ hW₀ a.isAffineOpen hW₀T a.le_preimage).1 :=
     (commonChartOfPresentedChart p t b b' hfst hsnd hfst' hsnd' hT₀ hW₀ hW₀' hW₀T hW₀'T
       hrW hrW' eC a).preimage_eq.symm
-  have hleL : j ⁻¹ᵁ (pullbackChart p b hT₀ hW₀ a.isAffineOpen hW₀T a.le_preimage).val ≤
+  have hleL : j ⁻¹ᵁ (pullbackChart p b hT₀ hW₀ a.isAffineOpen hW₀T a.le_preimage).1 ≤
       p.fiberι t ⁻¹ᵁ a.U := le_of_eq (preimage_pullbackChart p t b hfst hsnd hrW)
-  have hleR : j' ⁻¹ᵁ (pullbackChart p b' hT₀ hW₀' a.isAffineOpen hW₀'T a.le_preimage).val ≤
+  have hleR : j' ⁻¹ᵁ (pullbackChart p b' hT₀ hW₀' a.isAffineOpen hW₀'T a.le_preimage).1 ≤
       p.fiberι t ⁻¹ᵁ a.U := le_of_eq (preimage_pullbackChart p t b' hfst' hsnd' hrW')
   have key : ((p.fiber t).presheaf.map (homOfLE hpre.ge).op).hom.comp
         ((chartPresentationOfHom p t b' hr' hfst' hsnd' hT₀ hW₀' hW₀'T hrW' eC sigma' eD' hD'
@@ -609,18 +609,18 @@ theorem toSourceHom_cast_eq (a : PresentedChart p T₀ C eC) (z : MvPolynomial (
       (chartPresentationOfHom p t b hr hfst hsnd hT₀ hW₀ hW₀T hrW eC sigma eD hD I hI hsurj
         a).toSourceHom := by
     refine MvPolynomial.ringHom_ext (fun d => ?_) (fun i => ?_)
-    · change ((p.fiber t).presheaf.map (homOfLE hpre.ge).op).hom
+    · show ((p.fiber t).presheaf.map (homOfLE hpre.ge).op).hom
           ((chartPresentationOfHom p t b' hr' hfst' hsnd' hT₀ hW₀' hW₀'T hrW' eC sigma' eD' hD'
             I hI' hsurj' a).toSourceHom (MvPolynomial.C d)) = _
       have hmorR :
           ((pullback.snd p b').appLE W₀'
-                (pullbackChart p b' hT₀ hW₀' a.isAffineOpen hW₀'T a.le_preimage).val
+                (pullbackChart p b' hT₀ hW₀' a.isAffineOpen hW₀'T a.le_preimage).1
                 (pullbackChart_le_right p b' hT₀ hW₀' a.isAffineOpen hW₀'T a.le_preimage) ≫
-              j'.app (pullbackChart p b' hT₀ hW₀' a.isAffineOpen hW₀'T a.le_preimage).val ≫
+              j'.app (pullbackChart p b' hT₀ hW₀' a.isAffineOpen hW₀'T a.le_preimage).1 ≫
                 (p.fiber t).presheaf.map (homOfLE hpre.ge).op) =
             r'.appLE W₀' ⊤ hrW' ≫
               (p.fiberToSpecResidueField t).appLE ⊤
-                (j ⁻¹ᵁ (pullbackChart p b hT₀ hW₀ a.isAffineOpen hW₀T a.le_preimage).val)
+                (j ⁻¹ᵁ (pullbackChart p b hT₀ hW₀ a.isAffineOpen hW₀T a.le_preimage).1)
                   le_top := by
         rw [← Category.assoc,
           appLE_chart_right p t b' hsnd' hT₀ hW₀' a.isAffineOpen hW₀'T a.le_preimage hrW',
@@ -629,7 +629,7 @@ theorem toSourceHom_cast_eq (a : PresentedChart p T₀ C eC) (z : MvPolynomial (
             ((chartPresentationOfHom p t b' hr' hfst' hsnd' hT₀ hW₀' hW₀'T hrW' eC sigma' eD' hD'
               I hI' hsurj' a).toSourceHom (MvPolynomial.C d)) =
           ((p.fiberToSpecResidueField t).appLE ⊤
-              (j ⁻¹ᵁ (pullbackChart p b hT₀ hW₀ a.isAffineOpen hW₀T a.le_preimage).val)
+              (j ⁻¹ᵁ (pullbackChart p b hT₀ hW₀ a.isAffineOpen hW₀T a.le_preimage).1)
                 le_top).hom
             ((r'.appLE W₀' ⊤ hrW').hom (eD'.symm d)) := by
         rw [toSourceHom_chartPresentationOfHom_C, ← CommRingCat.comp_apply,
@@ -637,24 +637,24 @@ theorem toSourceHom_cast_eq (a : PresentedChart p T₀ C eC) (z : MvPolynomial (
       have hL : (chartPresentationOfHom p t b hr hfst hsnd hT₀ hW₀ hW₀T hrW eC sigma eD hD
               I hI hsurj a).toSourceHom (MvPolynomial.C d) =
           ((p.fiberToSpecResidueField t).appLE ⊤
-              (j ⁻¹ᵁ (pullbackChart p b hT₀ hW₀ a.isAffineOpen hW₀T a.le_preimage).val)
+              (j ⁻¹ᵁ (pullbackChart p b hT₀ hW₀ a.isAffineOpen hW₀T a.le_preimage).1)
                 le_top).hom
             ((r.appLE W₀ ⊤ hrW).hom (eD.symm d)) := by
         rw [toSourceHom_chartPresentationOfHom_C, ← CommRingCat.comp_apply,
           appLE_chart_right p t b hsnd hT₀ hW₀ a.isAffineOpen hW₀T a.le_preimage hrW,
           CommRingCat.comp_apply]
       rw [hR, hL, hsource d]
-    · change ((p.fiber t).presheaf.map (homOfLE hpre.ge).op).hom
+    · show ((p.fiber t).presheaf.map (homOfLE hpre.ge).op).hom
           ((chartPresentationOfHom p t b' hr' hfst' hsnd' hT₀ hW₀' hW₀'T hrW' eC sigma' eD' hD'
             I hI' hsurj' a).toSourceHom (MvPolynomial.X i)) = _
       have hmorR :
           ((pullback.fst p b').appLE a.U
-                (pullbackChart p b' hT₀ hW₀' a.isAffineOpen hW₀'T a.le_preimage).val
+                (pullbackChart p b' hT₀ hW₀' a.isAffineOpen hW₀'T a.le_preimage).1
                 (pullbackChart_le_left p b' hT₀ hW₀' a.isAffineOpen hW₀'T a.le_preimage) ≫
-              j'.app (pullbackChart p b' hT₀ hW₀' a.isAffineOpen hW₀'T a.le_preimage).val ≫
+              j'.app (pullbackChart p b' hT₀ hW₀' a.isAffineOpen hW₀'T a.le_preimage).1 ≫
                 (p.fiber t).presheaf.map (homOfLE hpre.ge).op) =
             (p.fiberι t).appLE a.U
-              (j ⁻¹ᵁ (pullbackChart p b hT₀ hW₀ a.isAffineOpen hW₀T a.le_preimage).val) hleL := by
+              (j ⁻¹ᵁ (pullbackChart p b hT₀ hW₀ a.isAffineOpen hW₀T a.le_preimage).1) hleL := by
         rw [← Category.assoc,
           appLE_chart_left p t b' hfst' hT₀ hW₀' a.isAffineOpen hW₀'T a.le_preimage hleR,
           Scheme.Hom.appLE_map]
@@ -728,6 +728,8 @@ def chartQuotientPresentationHomOfPresentedCharts (a k : PresentedChart p T₀ C
     (fun z => by
       let := sigma.toAlgebra
       exact equiv_restrict_chartQuotientPresentationOfPullbackChart p t b r j hr hfst hsnd
+        hT₀ hW₀ a.isAffineOpen hW₀T a.le_preimage hrW
+        (pullbackChart p b hT₀ hW₀ a.isAffineOpen hW₀T a.le_preimage) rfl
         hT₀ hW₀ a.isAffineOpen k.isAffineOpen hW₀T a.le_preimage k.le_preimage hrW
         (pullbackChart p b hT₀ hW₀ a.isAffineOpen hW₀T a.le_preimage)
         (pullbackChart p b hT₀ hW₀ k.isAffineOpen hW₀T k.le_preimage) rfl rfl hUU
@@ -741,6 +743,8 @@ def chartQuotientPresentationHomOfPresentedCharts (a k : PresentedChart p T₀ C
     (fun z => by
       let := sigma'.toAlgebra
       exact equiv_restrict_chartQuotientPresentationOfPullbackChart p t b' r' j' hr' hfst' hsnd'
+        hT₀ hW₀' a.isAffineOpen hW₀'T a.le_preimage hrW'
+        (pullbackChart p b' hT₀ hW₀' a.isAffineOpen hW₀'T a.le_preimage) rfl
         hT₀ hW₀' a.isAffineOpen k.isAffineOpen hW₀'T a.le_preimage k.le_preimage hrW'
         (pullbackChart p b' hT₀ hW₀' a.isAffineOpen hW₀'T a.le_preimage)
         (pullbackChart p b' hT₀ hW₀' k.isAffineOpen hW₀'T k.le_preimage) rfl rfl hUU

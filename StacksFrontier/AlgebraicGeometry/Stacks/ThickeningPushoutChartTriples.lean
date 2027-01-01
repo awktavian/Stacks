@@ -71,13 +71,13 @@ abbrev Trip.obj {T : 𝒞} (τ : Trip p f₀ P T) : ChartProduct p f₀ P where
   y := Over.mk τ.2.1
   hx := rfl
   hy := rfl
-  iso := τ.2.2.val
-  vertical := τ.2.2.property
+  iso := τ.2.2.1
+  vertical := τ.2.2.2
 
 /-- Two triples with the same morphisms and the same isomorphism are equal. -/
 lemma Trip.ext {T : 𝒞} {τ τ' : Trip p f₀ P T} (ht : τ.1 = τ'.1) (hs : τ.2.1 = τ'.2.1)
-    (hγ : τ.2.2.val.hom ≫ eqToHom (by rw [hs]) =
-      eqToHom (by rw [ht]) ≫ τ'.2.2.val.hom) : τ = τ' := by
+    (hγ : τ.2.2.1.hom ≫ eqToHom (by rw [hs]) =
+      eqToHom (by rw [ht]) ≫ τ'.2.2.1.hom) : τ = τ' := by
   obtain ⟨t, s, γ, hγv⟩ := τ
   obtain ⟨t', s', γ', hγv'⟩ := τ'
   dsimp only at ht hs hγ
@@ -90,11 +90,11 @@ lemma Trip.ext {T : 𝒞} {τ τ' : Trip p f₀ P T} (ht : τ.1 = τ'.1) (hs : �
 private lemma isHomLift_P_homMk_comp (hP : P ⋙ p = Over.forget A) {T T' : 𝒞} (g : T' ⟶ T)
     (τ : Trip p f₀ P T) :
     p.IsHomLift g (P.map
-      (Over.homMk g rfl : Over.mk (g ≫ τ.1) ⟶ Over.mk τ.1) ≫ τ.2.2.val.hom) :=
+      (Over.homMk g rfl : Over.mk (g ≫ τ.1) ⟶ Over.mk τ.1) ≫ τ.2.2.1.hom) :=
   have : (Over.forget A).IsHomLift g (Over.homMk g rfl : Over.mk (g ≫ τ.1) ⟶ Over.mk τ.1) :=
     IsHomLift.of_fac' _ g _ rfl rfl (by simp)
   have := isHomLift_map_of_comp_eq hP g (Over.homMk g rfl : Over.mk (g ≫ τ.1) ⟶ Over.mk τ.1)
-  have : p.IsHomLift (𝟙 T) τ.2.2.val.hom := τ.2.2.property
+  have : p.IsHomLift (𝟙 T) τ.2.2.1.hom := τ.2.2.2
   IsHomLift.comp_lift_id_right' p g _ T _
 
 section Restrict
@@ -151,23 +151,23 @@ noncomputable def Trip.restrictHom {T T' : 𝒞} (g : T' ⟶ T) (τ : Trip p f�
     P.obj (Over.mk (g ≫ τ.1)) ⟶ f₀.obj (Over.mk (g ≫ τ.2.1)) :=
   have := isStronglyCartesian_f₀_homMk hp hf₀ g τ.2.1
   have := isHomLift_P_homMk hP g τ.1
-  have : p.IsHomLift (𝟙 T) τ.2.2.val.hom := τ.2.2.property
+  have : p.IsHomLift (𝟙 T) τ.2.2.1.hom := τ.2.2.2
   have : p.IsHomLift g (P.map
-      (Over.homMk g rfl : Over.mk (g ≫ τ.1) ⟶ Over.mk τ.1) ≫ τ.2.2.val.hom) :=
+      (Over.homMk g rfl : Over.mk (g ≫ τ.1) ⟶ Over.mk τ.1) ≫ τ.2.2.1.hom) :=
     IsHomLift.comp_lift_id_right' p g _ T _
   IsStronglyCartesian.map p g (f₀.map (Over.homMk g rfl : Over.mk (g ≫ τ.2.1) ⟶ Over.mk τ.2.1))
     (f' := g) (g := 𝟙 T') (Category.id_comp g).symm
     (P.map
-      (Over.homMk g rfl : Over.mk (g ≫ τ.1) ⟶ Over.mk τ.1) ≫ τ.2.2.val.hom)
+      (Over.homMk g rfl : Over.mk (g ≫ τ.1) ⟶ Over.mk τ.1) ≫ τ.2.2.1.hom)
 
 /-- The restricted comparison `Trip.restrictHom` is vertical. -/
 lemma Trip.isHomLift_restrictHom {T T' : 𝒞} (g : T' ⟶ T) (τ : Trip p f₀ P T) :
     p.IsHomLift (𝟙 T') (Trip.restrictHom hp hf₀ hP g τ) := by
   have := isStronglyCartesian_f₀_homMk hp hf₀ g τ.2.1
   have := isHomLift_P_homMk hP g τ.1
-  have : p.IsHomLift (𝟙 T) τ.2.2.val.hom := τ.2.2.property
+  have : p.IsHomLift (𝟙 T) τ.2.2.1.hom := τ.2.2.2
   have : p.IsHomLift g (P.map
-      (Over.homMk g rfl : Over.mk (g ≫ τ.1) ⟶ Over.mk τ.1) ≫ τ.2.2.val.hom) :=
+      (Over.homMk g rfl : Over.mk (g ≫ τ.1) ⟶ Over.mk τ.1) ≫ τ.2.2.1.hom) :=
     IsHomLift.comp_lift_id_right' p g _ T _
   unfold Trip.restrictHom
   infer_instance
@@ -179,7 +179,7 @@ lemma Trip.restrictHom_fac {T T' : 𝒞} (g : T' ⟶ T) (τ : Trip p f₀ P T) :
     Trip.restrictHom hp hf₀ hP g τ ≫
         f₀.map (Over.homMk g rfl : Over.mk (g ≫ τ.2.1) ⟶ Over.mk τ.2.1) =
       P.map
-        (Over.homMk g rfl : Over.mk (g ≫ τ.1) ⟶ Over.mk τ.1) ≫ τ.2.2.val.hom := by
+        (Over.homMk g rfl : Over.mk (g ≫ τ.1) ⟶ Over.mk τ.1) ≫ τ.2.2.1.hom := by
   have := isStronglyCartesian_f₀_homMk hp hf₀ g τ.2.1
   have := isHomLift_P_homMk_comp hP g τ
   exact IsStronglyCartesian.fac p g _ (f' := g) (g := 𝟙 T') (Category.id_comp g).symm _
@@ -203,7 +203,7 @@ noncomputable abbrev Trip.restrict {T T' : 𝒞} (g : T' ⟶ T) (τ : Trip p f�
 
 /-- The comparison of the restriction of `τ` along `g` is `Trip.restrictHom`. -/
 @[simp] lemma Trip.restrict_iso_hom {T T' : 𝒞} (g : T' ⟶ T) (τ : Trip p f₀ P T) :
-    (Trip.restrict hp hf₀ hP g τ).2.2.val.hom = Trip.restrictHom hp hf₀ hP g τ := rfl
+    (Trip.restrict hp hf₀ hP g τ).2.2.1.hom = Trip.restrictHom hp hf₀ hP g τ := rfl
 
 /-- The morphism of the 2-fibre product from the object named by the restriction of a triple to
 the object named by the triple; it lies over `g`. -/
@@ -244,12 +244,12 @@ lemma map_tripSection {T T' : 𝒞} (g : T' ⟶ T) (τ : Trip p f₀ P T) :
 lemma exists_hom_of_tripSection_eq {T : 𝒞} (τ τ' : Trip p f₀ P T)
     (hs : tripSection e τ' = tripSection e τ) :
     ∃ (ht : τ.1 = τ'.1) (hs : τ.2.1 = τ'.2.1),
-      P.map (Over.homMk (𝟙 T) (by simp [ht]) : Over.mk τ'.1 ⟶ Over.mk τ.1) ≫ τ.2.2.val.hom =
-        τ'.2.2.val.hom ≫ f₀.map (Over.homMk (𝟙 T) (by simp [hs]) :
+      P.map (Over.homMk (𝟙 T) (by simp [ht]) : Over.mk τ'.1 ⟶ Over.mk τ.1) ≫ τ.2.2.1.hom =
+        τ'.2.2.1.hom ≫ f₀.map (Over.homMk (𝟙 T) (by simp [hs]) :
           Over.mk τ'.2.1 ⟶ Over.mk τ.2.1) := by
   obtain ⟨φ, hφ⟩ := PresheafOfCategories.exists_hom_of_sectionOfObj_map e (z := τ.obj)
     (z' := τ'.obj) (W := T) (W' := T) rfl rfl (𝟙 T) (by
-      change tripSection e τ' = F.map (𝟙 T).op (tripSection e τ)
+      show tripSection e τ' = F.map (𝟙 T).op (tripSection e τ)
       rw [hs, op_id, F.map_id]
       rfl)
   have hb : φ.hbase = 𝟙 T :=
@@ -267,7 +267,7 @@ lemma exists_hom_of_tripSection_eq {T : 𝒞} (τ τ' : Trip p f₀ P T)
     Over.OverMorphism.ext hal
   have hb1 : φ.b = (Over.homMk (𝟙 T) (by simp [hs']) : Over.mk τ'.2.1 ⟶ Over.mk τ.2.1) :=
     Over.OverMorphism.ext hbl
-  have hw : P.map φ.a ≫ τ.2.2.val.hom = τ'.2.2.val.hom ≫ f₀.map φ.b := φ.w
+  have hw : P.map φ.a ≫ τ.2.2.1.hom = τ'.2.2.1.hom ≫ f₀.map φ.b := φ.w
   rwa [ha1, hb1] at hw
 
 /-- Distinct triples name distinct sections: the fibres of the two slices are discrete. -/
@@ -328,15 +328,15 @@ noncomputable abbrev Trip.mk' {T : 𝒞} (t : T ⟶ A) (s : T ⟶ U₀)
 /-- The comparison of `Trip.mk' hp t s γ hγ` has forward morphism `γ`. -/
 @[simp] lemma Trip.mk'_iso_hom {T : 𝒞} (t : T ⟶ A) (s : T ⟶ U₀)
     (γ : P.obj (Over.mk t) ⟶ f₀.obj (Over.mk s)) (hγ : p.IsHomLift (𝟙 T) γ) :
-    (Trip.mk' hp t s γ hγ).2.2.val.hom = γ := rfl
+    (Trip.mk' hp t s γ hγ).2.2.1.hom = γ := rfl
 
 /-- **Restriction of sections, from a morphism of triples.** If `g : T' ⟶ T` carries the two
 morphisms of `τ'` to those of `τ` and the comparisons are compatible with the images of `g`, the
 section named by `τ'` is the restriction along `g` of the section named by `τ`. -/
 lemma tripSection_eq_map_of_hom {T T' : 𝒞} (g : T' ⟶ T) (τ : Trip p f₀ P T)
     (τ' : Trip p f₀ P T') (ht : g ≫ τ.1 = τ'.1) (hs : g ≫ τ.2.1 = τ'.2.1)
-    (hw : P.map (Over.homMk g ht : Over.mk τ'.1 ⟶ Over.mk τ.1) ≫ τ.2.2.val.hom =
-      τ'.2.2.val.hom ≫ f₀.map (Over.homMk g hs : Over.mk τ'.2.1 ⟶ Over.mk τ.2.1)) :
+    (hw : P.map (Over.homMk g ht : Over.mk τ'.1 ⟶ Over.mk τ.1) ≫ τ.2.2.1.hom =
+      τ'.2.2.1.hom ≫ f₀.map (Over.homMk g hs : Over.mk τ'.2.1 ⟶ Over.mk τ.2.1)) :
     tripSection e τ' = F.map g.op (tripSection e τ) := by
   let φ : τ'.obj ⟶ τ.obj :=
     { hbase := g
@@ -351,8 +351,8 @@ lemma tripSection_eq_map_of_hom {T T' : 𝒞} (g : T' ⟶ T) (τ : Trip p f₀ P
 /-- Two triples over `T` related by a vertical compatibility name the same section. -/
 lemma tripSection_eq_of_hom {T : 𝒞} (τ τ' : Trip p f₀ P T) (ht : τ.1 = τ'.1)
     (hs : τ.2.1 = τ'.2.1)
-    (hw : P.map (Over.homMk (𝟙 T) (by simp [ht]) : Over.mk τ'.1 ⟶ Over.mk τ.1) ≫ τ.2.2.val.hom =
-      τ'.2.2.val.hom ≫ f₀.map (Over.homMk (𝟙 T) (by simp [hs]) : Over.mk τ'.2.1 ⟶ Over.mk τ.2.1)) :
+    (hw : P.map (Over.homMk (𝟙 T) (by simp [ht]) : Over.mk τ'.1 ⟶ Over.mk τ.1) ≫ τ.2.2.1.hom =
+      τ'.2.2.1.hom ≫ f₀.map (Over.homMk (𝟙 T) (by simp [hs]) : Over.mk τ'.2.1 ⟶ Over.mk τ.2.1)) :
     tripSection e τ' = tripSection e τ := by
   rw [tripSection_eq_map_of_hom e (𝟙 T) τ τ' (by simp [ht]) (by simp [hs]) hw, op_id,
     F.map_id]

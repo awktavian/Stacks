@@ -38,8 +38,6 @@ topoi and `D(𝒪_{X_0})` at the standard model.
   `Rf_* ⋙ Rε_{T,*} ≅ Rε_{T',*} ⋙ Rg_{0,*}`.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.isGrothendieckAbelian_representedSpaceModules
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -47,6 +45,9 @@ open Stacks.Cohomology.DerivedPullbackOfToposHom
 open Stacks.Cohomology.DerivedPullbackCompositionOfToposHom
 
 universe u
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -108,8 +109,21 @@ section Derived
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
+/-- The derived pullback along `g_0`, read as a morphism of Zariski ringed topoi, exists. -/
+instance hasLeftDerivedFunctor_pullbackOnHomotopy_representedSchemeMap :
+    (pullbackOnHomotopy
+      (X := (representedSchemeRepresentedZariskiRingedToposHom B S hS T').zariskiRingedTopos)
+      (Y := (representedSchemeRepresentedZariskiRingedToposHom B S hS T).zariskiRingedTopos)
+      (B.inclusion.map g.left).zariskiRingedToposHom).HasLeftDerivedFunctor
+      (quasiIsoTarget
+        (Y := (representedSchemeRepresentedZariskiRingedToposHom B S hS T).zariskiRingedTopos)) :=
+  hasLeftDerivedFunctor_pullbackOnHomotopy
+    (X := (representedSchemeRepresentedZariskiRingedToposHom B S hS T').zariskiRingedTopos)
+    (Y := (representedSchemeRepresentedZariskiRingedToposHom B S hS T).zariskiRingedTopos)
+    (B.inclusion.map g.left).zariskiRingedToposHom
+
 /-- The derived pullback along the composite `ε_T ∘ f` exists. -/
-theorem hasLeftDerivedFunctor_pullbackOnHomotopy_representedZariskiCompSmallEtaleHom :
+instance hasLeftDerivedFunctor_pullbackOnHomotopy_representedZariskiCompSmallEtaleHom :
     (pullbackOnHomotopy (X := smallEtaleRingedTopos B S hS (representedSpace T'))
       (Y := (representedSchemeRepresentedZariskiRingedToposHom B S hS T).zariskiRingedTopos)
       (representedZariskiCompSmallEtaleHom B S hS g)).HasLeftDerivedFunctor
@@ -120,11 +134,8 @@ theorem hasLeftDerivedFunctor_pullbackOnHomotopy_representedZariskiCompSmallEtal
     (Y := (representedSchemeRepresentedZariskiRingedToposHom B S hS T).zariskiRingedTopos)
     (representedZariskiCompSmallEtaleHom B S hS g)
 
-attribute [local instance]
-  hasLeftDerivedFunctor_pullbackOnHomotopy_representedZariskiCompSmallEtaleHom
-
 /-- The derived pullback along the composite `g_0 ∘ ε_{T'}` exists. -/
-theorem hasLeftDerivedFunctor_pullbackOnHomotopy_zariskiCompRepresentedZariskiHom :
+instance hasLeftDerivedFunctor_pullbackOnHomotopy_zariskiCompRepresentedZariskiHom :
     (pullbackOnHomotopy (X := smallEtaleRingedTopos B S hS (representedSpace T'))
       (Y := (representedSchemeRepresentedZariskiRingedToposHom B S hS T).zariskiRingedTopos)
       (zariskiCompRepresentedZariskiHom B S hS g)).HasLeftDerivedFunctor
@@ -134,9 +145,6 @@ theorem hasLeftDerivedFunctor_pullbackOnHomotopy_zariskiCompRepresentedZariskiHo
     (X := smallEtaleRingedTopos B S hS (representedSpace T'))
     (Y := (representedSchemeRepresentedZariskiRingedToposHom B S hS T).zariskiRingedTopos)
     (zariskiCompRepresentedZariskiHom B S hS g)
-
-attribute [local instance]
-  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_zariskiCompRepresentedZariskiHom
 
 /-- The derived pullbacks along the two composites of the square agree. -/
 def representedZariskiCompDerivedPullbackIso :

@@ -77,8 +77,8 @@ theorem exists_epsilon_of_isCanonicalDualNumberPair
 
 /-- The inverse image of modules along an isomorphism of algebraic spaces is an equivalence. -/
 def modulePullbackEquivalenceOfIso {X Y : AlgebraicSpaces B (Spec (.of Λ)) hΛ} (e : X ≅ Y) :
-    Space.Modules.{u, u} B (Spec (.of Λ)) hΛ Y.obj Y.property ≌
-      Space.Modules.{u, u} B (Spec (.of Λ)) hΛ X.obj X.property :=
+    Space.Modules.{u, u} B (Spec (.of Λ)) hΛ Y.1 Y.2 ≌
+      Space.Modules.{u, u} B (Spec (.of Λ)) hΛ X.1 X.2 :=
   CategoryTheory.Equivalence.mk (modulePullback B (Spec (.of Λ)) hΛ e.hom)
     (modulePullback B (Spec (.of Λ)) hΛ e.inv)
     ((modulePullbackIdIso B (Spec (.of Λ)) hΛ Y).symm ≪≫
@@ -90,7 +90,7 @@ def modulePullbackEquivalenceOfIso {X Y : AlgebraicSpaces B (Spec (.of Λ)) hΛ}
 
 /-- Hom groups out of and into inverse images along an isomorphism, additively. -/
 def modulePullbackHomAddEquivOfIso {X Y : AlgebraicSpaces B (Spec (.of Λ)) hΛ} (e : X ≅ Y)
-    (M N : Space.Modules.{u, u} B (Spec (.of Λ)) hΛ Y.obj Y.property) :
+    (M N : Space.Modules.{u, u} B (Spec (.of Λ)) hΛ Y.1 Y.2) :
     (M ⟶ N) ≃+ ((modulePullback B (Spec (.of Λ)) hΛ e.hom).obj M ⟶
       (modulePullback B (Spec (.of Λ)) hΛ e.hom).obj N) :=
   haveI := modulePullback_additive (B := B) (S := Spec (.of Λ)) (hS := hΛ) e.hom
@@ -112,13 +112,13 @@ def homAddEquivOfIso {C : Type*} [Category C] [Preadditive C] {M M' N N' : C} (a
 
 /-- The structure sheaf `𝒪_Y` of an algebraic space, as an `𝒪_Y`-module. -/
 def spaceStructureModule (Y : AlgebraicSpaces B (Spec (.of Λ)) hΛ) :
-    Space.Modules.{u, u} B (Spec (.of Λ)) hΛ Y.obj Y.property :=
+    Space.Modules.{u, u} B (Spec (.of Λ)) hΛ Y.1 Y.2 :=
   SheafOfModules.unit (structureRingSheaf B (Spec (.of Λ)) hΛ Y)
 
 /-- **`Der_k(𝒪_X, 𝒪_X)`**: the derivations of `𝒪_Y` over `f⁻¹𝒪_Z` with values in `𝒪_Y`, for a
 morphism `f : Y ⟶ Z` of algebraic spaces. -/
 def SpaceDerivations {Y Z : AlgebraicSpaces B (Spec (.of Λ)) hΛ} (f : Y ⟶ Z) : Type _ :=
-  PresheafOfModulesOfCommRing.Derivation' (spaceStructureModule B hΛ Y).val
+  (spaceStructureModule B hΛ Y).val.Derivation'
     (structureSharpInverseImage B (Spec (.of Λ)) hΛ f).hom
 
 /-- The derivations of `𝒪_Y` over `f⁻¹𝒪_Z` form an additive commutative group. -/
@@ -138,20 +138,20 @@ variable {Aε : ArtinianLocalAlgCat.{u, u, u} Λ k}
   {xε : (spaceDeformationProjection B hΛ hSpec X hX toK).Fiber Aε}
   {g : residueFieldObject.{u, u, u} Λ k ⟶ Aε} {e : Aε ⟶ residueFieldObject.{u, u, u} Λ k}
   (hpair : IsCanonicalDualNumberPair g e)
-  (i : x₀.val ⟶ xε.val)
+  (i : x₀.1 ⟶ xε.1)
 
 include hpair in
 /-- The base of `xε` has an element `ε` generating the kernel of the residue map and equal to
 its own annihilator. -/
 theorem exists_epsilon_spacePoint :
-    ∃ εA : xε.val.left.base, RingHom.ker xε.val.hom.base.hom.toRingHom = Ideal.span {εA} ∧
-      ∀ a : xε.val.left.base, εA * a = 0 ↔ a ∈ Ideal.span {εA} := by
+    ∃ εA : xε.1.left.base, RingHom.ker xε.1.hom.base.hom.toRingHom = Ideal.span {εA} ∧
+      ∀ a : xε.1.left.base, εA * a = 0 ↔ a ∈ Ideal.span {εA} := by
   have hQ : ∀ (A : ArtinianLocalAlgCat.{u, u, u} Λ k), A = Aε →
       ∀ f : A ⟶ residueFieldBase Λ k, ∃ εA : A, RingHom.ker f.hom.toRingHom = Ideal.span {εA} ∧
         ∀ a : A, εA * a = 0 ↔ a ∈ Ideal.span {εA} := by
     rintro A rfl f
     exact exists_epsilon_of_isCanonicalDualNumberPair hpair f
-  exact hQ _ xε.property _
+  exact hQ _ xε.2 _
 
 /-- The equality `π|_G = e₀ ≫ (X ⊂ X)`. -/
 theorem spaceSpecialIso_hom_eq :
@@ -208,11 +208,11 @@ def spaceLiftHomAddEquiv :
       (sheafOfDifferentials B (Spec (.of Λ)) hΛ (spaceStructureMap B hΛ hSpec X hX toK))).symm ≪≫
     (modulePullback B (Spec (.of Λ)) hΛ (spaceRetractionSpecial B hΛ hSpec X hX toK i)).mapIso
       (asIso (topDifferentialsMap B hΛ hSpec X hX toK))
-  let tgt : conormalModule B (Spec (.of Λ)) hΛ (spaceTotalSpace B hΛ hSpec xε.val.left)
-      (spacePointSpecial B hΛ hSpec X hX toK xε.val) ≅
+  let tgt : conormalModule B (Spec (.of Λ)) hΛ (spaceTotalSpace B hΛ hSpec xε.1.left)
+      (spacePointSpecial B hΛ hSpec X hX toK xε.1) ≅
       (modulePullback B (Spec (.of Λ)) hΛ α.hom).obj
         (spaceStructureModule B hΛ (spaceOf B hΛ X hX)) :=
-    spaceSpecialConormalIsoUnit B hΛ hSpec xε.val.left xε.val.hom.base εA hε.1 hε.2
+    spaceSpecialConormalIsoUnit B hΛ hSpec xε.1.left xε.1.hom.base εA hε.1 hε.2
       (isFirstOrderThickening_spacePointSpecial B hΛ hSpec X hX toK hpair) ≪≫
     (modulePullbackUnitIso B (Spec (.of Λ)) hΛ α.hom).symm
   (homAddEquivOfIso src.symm tgt).trans

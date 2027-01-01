@@ -90,7 +90,7 @@ generic point of the part of that subset lying in the open subset. -/
 private theorem isGenericPoint_val_preimage {α : Type*} [TopologicalSpace α] (U : Opens α)
     {Z : Set α} {ξ : α} (hξ : IsGenericPoint ξ Z) (hξU : ξ ∈ U) :
     IsGenericPoint (⟨ξ, hξU⟩ : U) (Subtype.val ⁻¹' Z) := by
-  change closure ({(⟨ξ, hξU⟩ : U)} : Set U) = Subtype.val ⁻¹' Z
+  show closure ({(⟨ξ, hξU⟩ : U)} : Set U) = Subtype.val ⁻¹' Z
   ext z
   rw [closure_subtype]
   simp [Set.image_singleton, hξ.def]
@@ -157,15 +157,14 @@ theorem HasDimensionDecomposition.of_isLocallyEquidimensional {X : Scheme.{u}}
       g x = g y := by
     intro C x hx y hy
     have hη := genericPoints.isGenericPoint_ofComponent C
-    exact (hg x C C.property hx _ hη).symm.trans (hg y C C.property hy _ hη)
+    exact (hg x C C.2 hx _ hη).symm.trans (hg y C C.2 hy _ hη)
   have hfinite : LocallyFinite fun C : irreducibleComponents X ↦ (C : Set X) := by
     simpa using locallyFinite_irreducibleComponents_image (𝟙 X)
   have hcontinuous : Continuous g := by
-    refine hfinite.continuous ?_
-        (fun C ↦ isClosed_of_mem_irreducibleComponents (C : Set X) C.property)
+    refine hfinite.continuous ?_ (fun C ↦ isClosed_of_mem_irreducibleComponents (C : Set X) C.2)
       fun C ↦ ?_
     · simpa [Set.sUnion_eq_biUnion] using sUnion_irreducibleComponents (X := X)
-    · obtain ⟨y, hy⟩ := C.property.1.1
+    · obtain ⟨y, hy⟩ := C.2.1.1
       exact continuousOn_const.congr fun x hx ↦ hconst C x hx y hy
   refine ⟨fun n ↦ ⟨g ⁻¹' {n}, (isOpen_discrete {n}).preimage hcontinuous⟩, ⟨?_, ?_⟩, ?_⟩
   · intro m n hmn

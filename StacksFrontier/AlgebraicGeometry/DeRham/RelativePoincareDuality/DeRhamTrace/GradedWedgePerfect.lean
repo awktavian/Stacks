@@ -15,10 +15,6 @@ Rham complex in the proof of [Stacks, Tag 0G8K] from that of the wedge product o
 zero.
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -31,7 +27,9 @@ universe u
 
 namespace AlgebraicGeometry.RelativeDualitySituation
 
-attribute [local implicit_reducible] structureSheafRing StacksDraft.KFlat.modulePullback
+attribute [local implicit_reducible] structureSheafRing
+  StacksDraft.KFlat.modulePullback TopCat.Sheaf CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf
 
 variable (D : RelativeDualitySituation.{u})
 

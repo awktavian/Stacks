@@ -155,7 +155,7 @@ theorem topologicalKrullDim_subscheme_vanishingIdeal_component_eq_one {F : Type 
     topologicalKrullDim (vanishingIdeal (Closeds.closure Z)).subscheme = 1 := by
   have hZclosed : IsClosed Z := isClosed_of_mem_irreducibleComponents Z hZ
   have hrange : Set.range (vanishingIdeal (Closeds.closure Z)).subschemeι.base = Z := by
-    simp
+    simpa [hZclosed.closure_eq] using range_subschemeι_vanishingIdeal (Closeds.closure Z)
   have hemb : Topology.IsEmbedding
       (vanishingIdeal (Closeds.closure Z)).subschemeι.base :=
     IsPreimmersion.isEmbedding (vanishingIdeal (Closeds.closure Z)).subschemeι
@@ -183,7 +183,7 @@ private theorem exists_finset_mem_iff_irreducibleComponents_subset {Y : Scheme.{
     [IsNoetherian Y] (T : Set Y) :
     ∃ Λ : Finset (Set Y), ∀ Z : Set Y, Z ∈ Λ ↔ Z ∈ irreducibleComponents Y ∧ Z ⊆ T :=
   ⟨((finite_irreducibleComponents_of_isNoetherian (X := Y)).subset
-    (Set.sep_subset _ (· ⊆ T))).toFinset, fun _ => Set.Finite.mem_toFinset _⟩
+    fun _ hZ => hZ.1).toFinset, fun _ => Set.Finite.mem_toFinset _⟩
 
 /-- An irreducible component with its reduced induced structure is equidimensional. -/
 private theorem equidimensional_subscheme_vanishingIdeal_component {Y : Scheme.{u}} {Z : Set Y}
@@ -219,52 +219,51 @@ theorem genus_eq_zero_of_support_subset {k : Type u} [Field k] {X : Scheme.{u}}
   have hJun := eq_union_irreducibleComponents hX_equidimensional hX_dimension hX_nodal J
     hJ_equidimensional hJ_dimension
   have hsup : (⨆ D : {D : Set X // D ∈ irreducibleComponents X ∧ D ⊆ (J.support : Set X)},
-        Closeds.closure D.val) ⊔
+        Closeds.closure D.1) ⊔
       (⨆ D : {D : Set X // D ∈ irreducibleComponents X ∧ D ⊆ (I.support : Set X) ∧
-        ¬ D ⊆ (J.support : Set X)}, Closeds.closure D.val)
+        ¬ D ⊆ (J.support : Set X)}, Closeds.closure D.1)
       = ⨆ D : {D : Set X // D ∈ irreducibleComponents X ∧ D ⊆ (I.support : Set X)},
-        Closeds.closure D.val := by
+        Closeds.closure D.1 := by
     refine le_antisymm (sup_le (iSup_le fun D => ?_) (iSup_le fun D => ?_)) (iSup_le fun D => ?_)
     · exact le_iSup (fun D : {D : Set X // D ∈ irreducibleComponents X ∧
-        D ⊆ (I.support : Set X)} => Closeds.closure D.val)
-        ⟨D.val, D.property.1, D.property.2.trans hJ_support⟩
+        D ⊆ (I.support : Set X)} => Closeds.closure D.1)
+        ⟨D.1, D.2.1, D.2.2.trans hJ_support⟩
     · exact le_iSup (fun D : {D : Set X // D ∈ irreducibleComponents X ∧
-        D ⊆ (I.support : Set X)} => Closeds.closure D.val) ⟨D.val, D.property.1, D.property.2.1⟩
-    · by_cases hD : D.val ⊆ (J.support : Set X)
+        D ⊆ (I.support : Set X)} => Closeds.closure D.1) ⟨D.1, D.2.1, D.2.2.1⟩
+    · by_cases hD : D.1 ⊆ (J.support : Set X)
       · exact le_sup_of_le_left (le_iSup
           (fun D : {D : Set X // D ∈ irreducibleComponents X ∧
-            D ⊆ (J.support : Set X)} => Closeds.closure D.val) ⟨D.val, D.property.1, hD⟩)
+            D ⊆ (J.support : Set X)} => Closeds.closure D.1) ⟨D.1, D.2.1, hD⟩)
       · exact le_sup_of_le_right (le_iSup
           (fun D : {D : Set X // D ∈ irreducibleComponents X ∧ D ⊆ (I.support : Set X) ∧
-            ¬ D ⊆ (J.support : Set X)} => Closeds.closure D.val)
-                ⟨D.val, D.property.1, D.property.2, hD⟩)
+            ¬ D ⊆ (J.support : Set X)} => Closeds.closure D.1) ⟨D.1, D.2.1, D.2.2, hD⟩)
   have hIJ : J ⊓ vanishingIdeal
       (⨆ D : {D : Set X // D ∈ irreducibleComponents X ∧ D ⊆ (I.support : Set X) ∧
-        ¬ D ⊆ (J.support : Set X)}, Closeds.closure D.val) = I := by
+        ¬ D ⊆ (J.support : Set X)}, Closeds.closure D.1) = I := by
     refine Eq.trans (congrArg (fun T => T ⊓ vanishingIdeal
       (⨆ D : {D : Set X // D ∈ irreducibleComponents X ∧ D ⊆ (I.support : Set X) ∧
-        ¬ D ⊆ (J.support : Set X)}, Closeds.closure D.val)) hJun) ?_
+        ¬ D ⊆ (J.support : Set X)}, Closeds.closure D.1)) hJun) ?_
     rw [← vanishingIdeal_sup, hsup, ← hIun]
   have hJc : complementaryCurveIdeal J = vanishingIdeal
       (⨆ D : {D : Set X // D ∈ irreducibleComponents X ∧ ¬ D ⊆ (J.support : Set X)},
-        Closeds.closure D.val) :=
+        Closeds.closure D.1) :=
     complementaryCurveIdeal_eq_union_irreducibleComponents hX_nodal J
   have hcomp : complementaryCurveIdeal J ≤ vanishingIdeal
       (⨆ D : {D : Set X // D ∈ irreducibleComponents X ∧ D ⊆ (I.support : Set X) ∧
-        ¬ D ⊆ (J.support : Set X)}, Closeds.closure D.val) := by
+        ¬ D ⊆ (J.support : Set X)}, Closeds.closure D.1) := by
     rw [hJc]
     refine vanishingIdeal_antimono (iSup_le fun D => le_iSup
       (fun D : {D : Set X // D ∈ irreducibleComponents X ∧ ¬ D ⊆ (J.support : Set X)} =>
-        Closeds.closure D.val) ⟨D.val, D.property.1, D.property.2.2⟩)
+        Closeds.closure D.1) ⟨D.1, D.2.1, D.2.2.2⟩)
   have hint := isZero_structureSheafCohomology_of_intersection_le hX_equidimensional
     hX_dimension hX_nodal J hJ_equidimensional hJ_dimension
     (J ⊔ vanishingIdeal
       (⨆ D : {D : Set X // D ∈ irreducibleComponents X ∧ D ⊆ (I.support : Set X) ∧
-        ¬ D ⊆ (J.support : Set X)}, Closeds.closure D.val))
+        ¬ D ⊆ (J.support : Set X)}, Closeds.closure D.1))
     (sup_le_sup_left hcomp J) 1 one_pos
   have hle := genus_add_le_genus_union k (X ↘ Spec (.of k)) J (vanishingIdeal
     (⨆ D : {D : Set X // D ∈ irreducibleComponents X ∧ D ⊆ (I.support : Set X) ∧
-      ¬ D ⊆ (J.support : Set X)}, Closeds.closure D.val)) hint
+      ¬ D ⊆ (J.support : Set X)}, Closeds.closure D.1)) hint
   rw [hIJ, hI_genus] at hle
   omega
 
@@ -413,7 +412,7 @@ theorem finrank_sup_complementaryCurveIdeal_component_eq_two_of_isRationalBridge
   let s : Y ⟶ Spec (.of Ω) := pullback.snd (X ↘ Spec (.of k)) g
   let _ : Y.Over (Spec (.of Ω)) := ⟨s⟩
   have : IsProper (Y ↘ Spec (.of Ω)) := by
-    change IsProper (pullback.snd (X ↘ Spec (.of k)) g); infer_instance
+    show IsProper (pullback.snd (X ↘ Spec (.of k)) g); infer_instance
   have : LocallyOfFiniteType (Y ↘ Spec (.of Ω)) := inferInstance
   have hsq : IsPullback p s (X ↘ Spec (.of k)) g := IsPullback.of_hasPullback _ _
   have : IsNoetherian X := isNoetherian_of_isProper_field (X ↘ Spec (.of k))
@@ -621,7 +620,7 @@ theorem isRationalBridge_vanishingIdeal_component_baseChange
     have hmem := hW_subset hy
     rw [Scheme.IdealSheafData.support_comap] at hmem ⊢
     change pK.base (b.base y) ∈ (C.support : Set X) at hmem
-    change pΩ.base y ∈ (C.support : Set X)
+    show pΩ.base y ∈ (C.support : Set X)
     rwa [← hbp]
   have hΩsub : ((vanishingIdeal (Closeds.closure (b.base ⁻¹' W))).support : Set YΩ)
       ⊆ ((C.comap pΩ).support : Set YΩ) := by
@@ -766,7 +765,7 @@ theorem isRationalBridge_vanishingIdeal_component_baseChange
     let U : X.Opens := C.support.compl
     let u : U.toScheme ⟶ X := U.ι
     by_contra hU
-    have : IsEmpty U.toScheme := ⟨fun x => hU ⟨x.val, x.property⟩⟩
+    have : IsEmpty U.toScheme := ⟨fun x => hU ⟨x.1, x.2⟩⟩
     obtain ⟨z⟩ : Nonempty u.image := by
       simpa [u, U, complementaryCurve] using hC.complementaryCurve_nonempty
     have hz := (IsDominant.denseRange : DenseRange u.toImage.base) z
@@ -857,7 +856,7 @@ theorem exists_finset_isRationalBridge_baseChange
   let sK : YK ⟶ Spec (.of K) := pullback.snd (X ↘ Spec (.of k)) gK
   let _ : YK.Over (Spec (.of K)) := ⟨sK⟩
   have : IsProper (YK ↘ Spec (.of K)) := by
-    change IsProper (pullback.snd (X ↘ Spec (.of k)) gK); infer_instance
+    show IsProper (pullback.snd (X ↘ Spec (.of k)) gK); infer_instance
   have : LocallyOfFiniteType (YK ↘ Spec (.of K)) := inferInstance
   have hsqK : IsPullback pK sK (X ↘ Spec (.of k)) gK := IsPullback.of_hasPullback _ _
   have hXeq : TopologicalSpace.Equidimensional X :=

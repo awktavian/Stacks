@@ -57,10 +57,10 @@ instance (n : ℕ) : Fintype (Idx n) :=
   Fintype.subtype (Finset.antidiagonal n) fun _ => Finset.mem_antidiagonal
 
 /-- The pair `(p + 1, q)`. -/
-def Idx.succFst {n : ℕ} (pq : Idx n) : Idx (n + 1) := ⟨(pq.val.1 + 1, pq.val.2), by omega⟩
+def Idx.succFst {n : ℕ} (pq : Idx n) : Idx (n + 1) := ⟨(pq.1.1 + 1, pq.1.2), by omega⟩
 
 /-- The pair `(p, q + 1)`. -/
-def Idx.succSnd {n : ℕ} (pq : Idx n) : Idx (n + 1) := ⟨(pq.val.1, pq.val.2 + 1), by omega⟩
+def Idx.succSnd {n : ℕ} (pq : Idx n) : Idx (n + 1) := ⟨(pq.1.1, pq.1.2 + 1), by omega⟩
 
 /-- The map `(p, q) ↦ (p + 1, q)` is injective. -/
 theorem Idx.succFst_injective (n : ℕ) : Function.Injective (Idx.succFst (n := n)) :=
@@ -97,7 +97,7 @@ variable {k : Type u} [Field k] {L₁ L₂ : Type u} [CompleteLattice L₁] [Com
 along the first coordinates of `σ`. -/
 theorem fst_inter_prodCover {n : ℕ} (σ : Fin (n + 1) → ι₁ × ι₂) :
     (inter (prodCover U V) σ).fst = inter U (Prod.fst ∘ σ) := by
-  change Prod.fst (⨅ j, ((U (σ j).1, V (σ j).2) : L₁ × L₂)) = _
+  show Prod.fst (⨅ j, ((U (σ j).1, V (σ j).2) : L₁ × L₂)) = _
   rw [Prod.fst_iInf]
   rfl
 
@@ -105,7 +105,7 @@ theorem fst_inter_prodCover {n : ℕ} (σ : Fin (n + 1) → ι₁ × ι₂) :
 along the second coordinates of `σ`. -/
 theorem snd_inter_prodCover {n : ℕ} (σ : Fin (n + 1) → ι₁ × ι₂) :
     (inter (prodCover U V) σ).snd = inter V (Prod.snd ∘ σ) := by
-  change Prod.snd (⨅ j, ((U (σ j).1, V (σ j).2) : L₁ × L₂)) = _
+  show Prod.snd (⨅ j, ((U (σ j).1, V (σ j).2) : L₁ × L₂)) = _
   rw [Prod.snd_iInf]
   rfl
 
@@ -160,17 +160,17 @@ section Src
 variable (P : L₁ᵒᵖ ⥤ ModuleCat.{u} k) (Q : L₂ᵒᵖ ⥤ ModuleCat.{u} k)
 
 /-- **The source of the Künneth map**, `∏_{p + q = n} Ȟ^p(U, P) ⊗_k Ȟ^q(V, Q)`. -/
-abbrev Src (n : ℕ) : Type u := ∀ pq : Idx n, H P U pq.val.1 ⊗[k] H Q V pq.val.2
+abbrev Src (n : ℕ) : Type u := ∀ pq : Idx n, H P U pq.1.1 ⊗[k] H Q V pq.1.2
 
 /-- **The Künneth map** `∏_{p + q = n} Ȟ^p(U, P) ⊗_k Ȟ^q(V, Q) ⟶ Ȟ^n(U × V, P ⊠ Q)`, the sum of the
 Alexander–Whitney products. -/
 def kunnethMap (n : ℕ) : Src U V P Q n →ₗ[k] H (extTensor P Q) (prodCover U V) n :=
-  ∑ pq : Idx n, HcupT pq.property ∘ₗ LinearMap.proj pq
+  ∑ pq : Idx n, HcupT pq.2 ∘ₗ LinearMap.proj pq
 
 /-- The Künneth map sends `x` to the sum over `p + q = n` of the Alexander–Whitney products of
 its components. -/
 theorem kunnethMap_apply (n : ℕ) (x : Src U V P Q n) :
-    kunnethMap U V P Q n x = ∑ pq : Idx n, HcupT pq.property (x pq) := by
+    kunnethMap U V P Q n x = ∑ pq : Idx n, HcupT pq.2 (x pq) := by
   simp only [kunnethMap, LinearMap.sum_apply, LinearMap.comp_apply, LinearMap.proj_apply]
 
 end Src
@@ -183,13 +183,13 @@ variable {U V} {P P' P'' : L₁ᵒᵖ ⥤ ModuleCat.{u} k} (Q : L₂ᵒᵖ ⥤ M
 
 /-- The map of sources induced by a morphism in the first variable. -/
 def srcMapLeft (f : P ⟶ P') (n : ℕ) : Src U V P Q n →ₗ[k] Src U V P' Q n :=
-  LinearMap.pi fun pq => (Hmap U f pq.val.1).rTensor _ ∘ₗ LinearMap.proj pq
+  LinearMap.pi fun pq => (Hmap U f pq.1.1).rTensor _ ∘ₗ LinearMap.proj pq
 
 variable {f : P ⟶ P'} {g : P' ⟶ P''} (h : IsNerveSES U f g)
 
 /-- The components of the connecting map of sources in the first variable. -/
 def srcδLeftComp (n : ℕ) :
-    (pq : Idx (n + 1)) → (Src U V P'' Q n →ₗ[k] H P U pq.val.1 ⊗[k] H Q V pq.val.2)
+    (pq : Idx (n + 1)) → (Src U V P'' Q n →ₗ[k] H P U pq.1.1 ⊗[k] H Q V pq.1.2)
   | ⟨⟨0, _⟩, _⟩ => 0
   | ⟨⟨a + 1, b⟩, hab⟩ =>
     (h.δ a).rTensor (H Q V b) ∘ₗ LinearMap.proj (⟨⟨a, b⟩, by simp only at hab ⊢; omega⟩ : Idx n)
@@ -201,7 +201,7 @@ def srcδLeft (n : ℕ) : Src U V P'' Q n →ₗ[k] Src U V P Q (n + 1) :=
 /-- The component of `srcδLeft` at `(p + 1, q)` is the connecting map in degree `p`, tensored
 with `Ȟ^q(V, Q)`, applied to the component at `(p, q)`. -/
 theorem srcδLeft_succFst (n : ℕ) (y : Src U V P'' Q n) (pq : Idx n) :
-    srcδLeft Q h n y pq.succFst = (h.δ pq.val.1).rTensor _ (y pq) :=
+    srcδLeft Q h n y pq.succFst = (h.δ pq.1.1).rTensor _ (y pq) :=
   rfl
 
 /-- The component of `srcδLeft` at `(0, q)` vanishes. -/
@@ -213,7 +213,7 @@ include h in
 /-- The maps of sources induced by `f` and `g` form an exact sequence. -/
 theorem exact_srcMapLeft (n : ℕ) :
     Function.Exact (srcMapLeft Q f n) (srcMapLeft (U := U) (V := V) Q g n) :=
-  exact_pi _ _ fun pq => Module.Flat.rTensor_exact _ (h.exact₁ pq.val.1)
+  exact_pi _ _ fun pq => Module.Flat.rTensor_exact _ (h.exact₁ pq.1.1)
 
 /-- The map of sources induced by `g` and the connecting map `srcδLeft` form an exact
 sequence. -/
@@ -223,7 +223,7 @@ theorem exact_srcMapLeft_srcδLeft (n : ℕ) :
   constructor
   · intro hy
     choose x hx using fun pq : Idx n =>
-      ((Module.Flat.rTensor_exact _ (h.exact₂ pq.val.1)) (y pq)).1
+      ((Module.Flat.rTensor_exact _ (h.exact₂ pq.1.1)) (y pq)).1
         ((srcδLeft_succFst Q h n y pq).symm.trans (congrFun hy pq.succFst))
     exact ⟨x, funext hx⟩
   · rintro ⟨x, rfl⟩
@@ -241,7 +241,7 @@ theorem exact_srcδLeft_srcMapLeft (n : ℕ) :
   constructor
   · intro hx
     choose y hy using fun pq : Idx n =>
-      ((Module.Flat.rTensor_exact _ (h.exact₃ pq.val.1)) _).1 (congrFun hx pq.succFst)
+      ((Module.Flat.rTensor_exact _ (h.exact₃ pq.1.1)) _).1 (congrFun hx pq.succFst)
     refine ⟨y, funext fun ⟨⟨a, b⟩, hab⟩ => ?_⟩
     cases a with
     | zero =>
@@ -272,7 +272,8 @@ variable. -/
 theorem HcupT_rTensor_Hmap {a b n : ℕ} (hn : a + b = n) (z : H P U a ⊗[k] H Q V b) :
     HcupT hn ((Hmap U f a).rTensor _ z) =
       Hmap (prodCover U V) (extTensorMapLeft f) n (HcupT hn z) := by
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => simp only [map_zero]
   | add z z' hz hz' => simp only [map_add, hz, hz']
   | tmul x y =>
     obtain ⟨c, hc, rfl⟩ := Hmk_surjective P U x
@@ -285,13 +286,14 @@ theorem kunnethMap_srcMapLeft (n : ℕ) (x : Src U V P Q n) :
     kunnethMap U V P' Q n (srcMapLeft Q f n x) =
       Hmap (prodCover U V) (extTensorMapLeft f) n (kunnethMap U V P Q n x) := by
   rw [kunnethMap_apply, kunnethMap_apply, map_sum]
-  exact Finset.sum_congr rfl fun pq _ => HcupT_rTensor_Hmap Q pq.property (x pq)
+  exact Finset.sum_congr rfl fun pq _ => HcupT_rTensor_Hmap Q pq.2 (x pq)
 
 /-- The Alexander–Whitney product commutes with the connecting maps in the first variable. -/
 theorem HcupT_rTensor_δ {a b n : ℕ} (hn : a + b = n) (z : H P'' U a ⊗[k] H Q V b) :
     HcupT (show a + 1 + b = n + 1 by omega) ((h.δ a).rTensor _ z) =
       (h.extTensorLeft Q).δ n (HcupT hn z) := by
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => simp only [map_zero]
   | add z z' hz hz' => simp only [map_add, hz, hz']
   | tmul x y =>
     obtain ⟨c, hc, rfl⟩ := Hmk_surjective P'' U x
@@ -314,7 +316,7 @@ theorem kunnethMap_srcδLeft (n : ℕ) (y : Src U V P'' Q n) :
     | zero => exact (congrArg (HcupT hab) (srcδLeft_zero Q h n y b hab)).trans (map_zero _)
     | succ a => exact absurd ⟨⟨⟨a, b⟩, by omega⟩, rfl⟩ hpq
   · intro pq
-    exact (HcupT_rTensor_δ Q h pq.property (y pq)).symm
+    exact (HcupT_rTensor_δ Q h pq.2 (y pq)).symm
 
 /-- **The morphism of long exact sequences in the first variable.** -/
 def lesLeft : LESMorphism (S := fun P n => Src U V P Q n)
@@ -348,14 +350,14 @@ variable {U V} (P : L₁ᵒᵖ ⥤ ModuleCat.{u} k) {Q Q' Q'' : L₂ᵒᵖ ⥤ M
 
 /-- The map of sources induced by a morphism in the second variable. -/
 def srcMapRight (f : Q ⟶ Q') (n : ℕ) : Src U V P Q n →ₗ[k] Src U V P Q' n :=
-  LinearMap.pi fun pq => (Hmap V f pq.val.2).lTensor _ ∘ₗ LinearMap.proj pq
+  LinearMap.pi fun pq => (Hmap V f pq.1.2).lTensor _ ∘ₗ LinearMap.proj pq
 
 variable {f : Q ⟶ Q'} {g : Q' ⟶ Q''} (h : IsNerveSES V f g)
 
 /-- The components of the connecting map of sources in the second variable, with the Koszul sign
 `(-1)^p`. -/
 def srcδRightComp (n : ℕ) :
-    (pq : Idx (n + 1)) → (Src U V P Q'' n →ₗ[k] H P U pq.val.1 ⊗[k] H Q V pq.val.2)
+    (pq : Idx (n + 1)) → (Src U V P Q'' n →ₗ[k] H P U pq.1.1 ⊗[k] H Q V pq.1.2)
   | ⟨⟨_, 0⟩, _⟩ => 0
   | ⟨⟨a, b + 1⟩, hab⟩ => ((-1 : ℤ) ^ a) •
     ((h.δ b).lTensor (H P U a) ∘ₗ LinearMap.proj (⟨⟨a, b⟩, by simp only at hab ⊢; omega⟩ : Idx n))
@@ -367,7 +369,7 @@ def srcδRight (n : ℕ) : Src U V P Q'' n →ₗ[k] Src U V P Q (n + 1) :=
 /-- The component of `srcδRight` at `(p, q + 1)` is `(-1) ^ p` times `Ȟ^p(U, P)` tensored with
 the connecting map in degree `q`, applied to the component at `(p, q)`. -/
 theorem srcδRight_succSnd (n : ℕ) (y : Src U V P Q'' n) (pq : Idx n) :
-    srcδRight P h n y pq.succSnd = ((-1 : ℤ) ^ pq.val.1) • (h.δ pq.val.2).lTensor _ (y pq) :=
+    srcδRight P h n y pq.succSnd = ((-1 : ℤ) ^ pq.1.1) • (h.δ pq.1.2).lTensor _ (y pq) :=
   rfl
 
 /-- The component of `srcδRight` at `(p, 0)` vanishes. -/
@@ -386,7 +388,7 @@ include h in
 /-- The maps of sources induced by `f` and `g` form an exact sequence. -/
 theorem exact_srcMapRight (n : ℕ) :
     Function.Exact (srcMapRight P f n) (srcMapRight (U := U) (V := V) P g n) :=
-  exact_pi _ _ fun pq => Module.Flat.lTensor_exact _ (h.exact₁ pq.val.2)
+  exact_pi _ _ fun pq => Module.Flat.lTensor_exact _ (h.exact₁ pq.1.2)
 
 /-- The map of sources induced by `g` and the connecting map `srcδRight` form an exact
 sequence. -/
@@ -395,11 +397,11 @@ theorem exact_srcMapRight_srcδRight (n : ℕ) :
   intro y
   constructor
   · intro hy
-    have : ∀ pq : Idx n, ∃ x, (Hmap V g pq.val.2).lTensor (H P U pq.val.1) x = y pq := fun pq => by
-      refine ((Module.Flat.lTensor_exact _ (h.exact₂ pq.val.2)) (y pq)).1 ?_
-      have h1 : ((-1 : ℤ) ^ pq.val.1) • (h.δ pq.val.2).lTensor (H P U pq.val.1) (y pq) = 0 :=
+    have : ∀ pq : Idx n, ∃ x, (Hmap V g pq.1.2).lTensor (H P U pq.1.1) x = y pq := fun pq => by
+      refine ((Module.Flat.lTensor_exact _ (h.exact₂ pq.1.2)) (y pq)).1 ?_
+      have h1 : ((-1 : ℤ) ^ pq.1.1) • (h.δ pq.1.2).lTensor (H P U pq.1.1) (y pq) = 0 :=
         (srcδRight_succSnd P h n y pq).symm.trans (congrFun hy pq.succSnd)
-      rw [← neg_one_pow_smul_smul pq.val.1 ((h.δ pq.val.2).lTensor _ (y pq)), h1, smul_zero]
+      rw [← neg_one_pow_smul_smul pq.1.1 ((h.δ pq.1.2).lTensor _ (y pq)), h1, smul_zero]
     choose x hx using this
     exact ⟨x, funext hx⟩
   · rintro ⟨x, rfl⟩
@@ -419,13 +421,13 @@ theorem exact_srcδRight_srcMapRight (n : ℕ) :
   intro x
   constructor
   · intro hx
-    have : ∀ pq : Idx n, ∃ y, (h.δ pq.val.2).lTensor (H P U pq.val.1) y =
-        ((-1 : ℤ) ^ pq.val.1) • (x pq.succSnd : H P U pq.val.1 ⊗[k] H Q V (pq.val.2 + 1)) := by
+    have : ∀ pq : Idx n, ∃ y, (h.δ pq.1.2).lTensor (H P U pq.1.1) y =
+        ((-1 : ℤ) ^ pq.1.1) • (x pq.succSnd : H P U pq.1.1 ⊗[k] H Q V (pq.1.2 + 1)) := by
       intro pq
-      have hx' : (Hmap V f (pq.val.2 + 1)).lTensor (H P U pq.val.1) (x pq.succSnd) = 0 :=
+      have hx' : (Hmap V f (pq.1.2 + 1)).lTensor (H P U pq.1.1) (x pq.succSnd) = 0 :=
         congrFun hx pq.succSnd
-      refine ((Module.Flat.lTensor_exact _ (h.exact₃ pq.val.2)) _).1 ?_
-      exact (map_zsmul ((Hmap V f (pq.val.2 + 1)).lTensor (H P U pq.val.1)) ((-1 : ℤ) ^ pq.val.1)
+      refine ((Module.Flat.lTensor_exact _ (h.exact₃ pq.1.2)) _).1 ?_
+      exact (map_zsmul ((Hmap V f (pq.1.2 + 1)).lTensor (H P U pq.1.1)) ((-1 : ℤ) ^ pq.1.1)
         (x pq.succSnd)).trans ((congrArg _ hx').trans (smul_zero _))
     choose y hy using this
     refine ⟨y, funext fun ⟨⟨a, b⟩, hab⟩ => ?_⟩
@@ -466,7 +468,8 @@ variable. -/
 theorem HcupT_lTensor_Hmap {a b n : ℕ} (hn : a + b = n) (z : H P U a ⊗[k] H Q V b) :
     HcupT hn ((Hmap V f b).lTensor _ z) =
       Hmap (prodCover U V) (extTensorMapRight f) n (HcupT hn z) := by
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => simp only [map_zero]
   | add z z' hz hz' => simp only [map_add, hz, hz']
   | tmul x y =>
     obtain ⟨c, hc, rfl⟩ := Hmk_surjective P U x
@@ -479,14 +482,15 @@ theorem kunnethMap_srcMapRight (n : ℕ) (x : Src U V P Q n) :
     kunnethMap U V P Q' n (srcMapRight P f n x) =
       Hmap (prodCover U V) (extTensorMapRight f) n (kunnethMap U V P Q n x) := by
   rw [kunnethMap_apply, kunnethMap_apply, map_sum]
-  exact Finset.sum_congr rfl fun pq _ => HcupT_lTensor_Hmap P pq.property (x pq)
+  exact Finset.sum_congr rfl fun pq _ => HcupT_lTensor_Hmap P pq.2 (x pq)
 
 /-- The Alexander–Whitney product, twisted by the Koszul sign `(-1) ^ a`, commutes with the
 connecting maps in the second variable. -/
 theorem HcupT_lTensor_δ {a b n : ℕ} (hn : a + b = n) (z : H P U a ⊗[k] H Q'' V b) :
     HcupT (show a + (b + 1) = n + 1 by omega) (((-1 : ℤ) ^ a) • (h.δ b).lTensor _ z) =
       (h.extTensorRight P).δ n (HcupT hn z) := by
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => simp only [map_zero, smul_zero]
   | add z z' hz hz' => simp only [map_add, smul_add, hz, hz']
   | tmul x y =>
     obtain ⟨c, hc, rfl⟩ := Hmk_surjective P U x
@@ -511,7 +515,7 @@ theorem kunnethMap_srcδRight (n : ℕ) (y : Src U V P Q'' n) :
     | zero => exact (congrArg (HcupT hab) (srcδRight_zero P h n y a hab)).trans (map_zero _)
     | succ b => exact absurd ⟨⟨⟨a, b⟩, by omega⟩, rfl⟩ hpq
   · intro pq
-    exact (HcupT_lTensor_δ P h pq.property (y pq)).symm
+    exact (HcupT_lTensor_δ P h pq.2 (y pq)).symm
 
 /-- **The morphism of long exact sequences in the second variable.** -/
 def lesRight : LESMorphism (S := fun Q n => Src U V P Q n)
@@ -578,7 +582,10 @@ theorem bijective_kunnethMap_of_contraction {R : L₁ᵒᵖ ⥤ ModuleCat.{u} k}
         HcupT (rfl : 0 + 0 = 0) (TensorProduct.map (Hε R U) (Hε S V) z) =
           Hε (extTensor R S) (prodCover U V) z := by
       intro z
-      induction z using TensorProduct.inductionOn with
+      induction z using TensorProduct.induction_on with
+      | zero =>
+        rw [map_zero, map_zero]
+        exact (map_zero (Hε (extTensor R S) (prodCover U V))).symm
       | add z z' hz hz' =>
         rw [map_add, map_add, hz, hz']
         exact (map_add (Hε (extTensor R S) (prodCover U V)) z z').symm
@@ -605,15 +612,15 @@ theorem bijective_kunnethMap_of_contraction {R : L₁ᵒᵖ ⥤ ModuleCat.{u} k}
     rw [show ⇑(kunnethMap U V R S 0) = HcupT (rfl : 0 + 0 = 0) ∘ Equiv.piUnique _ from funext hψ]
     exact hcup.comp (Equiv.piUnique _).bijective
 
-omit [Fintype ι₂] in
+variable [DecidableEq ι₁] [DecidableEq ι₂]
+
+omit [DecidableEq ι₁] in
 /-- **The Künneth formula when the first presheaf has a contraction**, by dévissage in the second
 variable. -/
-theorem bijective_kunnethMap_of_contraction_left [Finite ι₂] {R : L₁ᵒᵖ ⥤ ModuleCat.{u} k}
+theorem bijective_kunnethMap_of_contraction_left {R : L₁ᵒᵖ ⥤ ModuleCat.{u} k}
     (C₁ : Contraction R U) (Q : L₂ᵒᵖ ⥤ ModuleCat.{u} k) (n : ℕ) :
-    Function.Bijective (kunnethMap U V R Q n) := by
-  have := Fintype.ofFinite ι₂
-  classical
-  exact LESMorphism.bijective (S := fun Q n => Src U V R Q n)
+    Function.Bijective (kunnethMap U V R Q n) :=
+  LESMorphism.bijective (S := fun Q n => Src U V R Q n)
     (T := fun Q n => H (extTensor R Q) (prodCover U V) n)
     (ψ := fun Q n => (kunnethMap U V R Q n).toAddMonoidHom) (fun Q => piRestr Q V)
     (fun Q => coker (toPiRestr Q V)) (fun Q => lesRight R (isNerveSES_toPiRestr Q V))
@@ -621,16 +628,12 @@ theorem bijective_kunnethMap_of_contraction_left [Finite ι₂] {R : L₁ᵒᵖ 
 
 variable (U V)
 
-omit [Fintype ι₁] [Fintype ι₂] in
 /-- **The Künneth formula for Čech cohomology over a field.** For presheaves `P` on `L₁` and `Q`
 on `L₂` of vector spaces over a field `k`, and finite families `U`, `V`, the Alexander–Whitney
 product `∏_{p + q = n} Ȟ^p(U, P) ⊗_k Ȟ^q(V, Q) ⟶ Ȟ^n(U × V, P ⊠ Q)` is bijective. -/
-theorem bijective_kunnethMap [Finite ι₁] [Finite ι₂] (P : L₁ᵒᵖ ⥤ ModuleCat.{u} k)
-    (Q : L₂ᵒᵖ ⥤ ModuleCat.{u} k) (n : ℕ) : Function.Bijective (kunnethMap U V P Q n) := by
-  have := Fintype.ofFinite ι₁
-  have := Fintype.ofFinite ι₂
-  classical
-  exact LESMorphism.bijective (S := fun P n => Src U V P Q n)
+theorem bijective_kunnethMap (P : L₁ᵒᵖ ⥤ ModuleCat.{u} k) (Q : L₂ᵒᵖ ⥤ ModuleCat.{u} k)
+    (n : ℕ) : Function.Bijective (kunnethMap U V P Q n) :=
+  LESMorphism.bijective (S := fun P n => Src U V P Q n)
     (T := fun P n => H (extTensor P Q) (prodCover U V) n)
     (ψ := fun P n => (kunnethMap U V P Q n).toAddMonoidHom) (fun P => piRestr P U)
     (fun P => coker (toPiRestr P U)) (fun P => lesLeft Q (isNerveSES_toPiRestr P U))

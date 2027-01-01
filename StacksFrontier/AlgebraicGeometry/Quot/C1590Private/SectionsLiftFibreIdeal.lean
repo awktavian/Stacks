@@ -28,12 +28,14 @@ killed by `𝔪`.
   is annihilated by the ideal of the fibre.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 open Stacks.Cohomology.SiteModules
+
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 universe u
 
@@ -41,7 +43,7 @@ namespace AlgebraicGeometry.C1590Private
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   (Vb : BigFppfOver B S hS) {X : AlgebraicSpaces B S hS} (f : X ⟶ schemeSpace Vb)
-  {T W : BigFppfOver B S hS} (p : T ⟶ Vb) (v : W ⟶ T) (q : yoneda.obj W ⟶ X.obj)
+  {T W : BigFppfOver B S hS} (p : T ⟶ Vb) (v : W ⟶ T) (q : yoneda.obj W ⟶ X.1)
   (hpb : IsPullback q (yoneda.map v) f.hom (yoneda.map p))
 
 /-- The ideal `𝔪 = ker (Γ(V) ⟶ Γ(T))` of a morphism of schemes `p : T ⟶ V`. -/
@@ -63,7 +65,7 @@ theorem isClosedImmersion_fibre
 include hpb in
 /-- The ideal `𝔪` kills the direct image along `q` of every module on the fibre. -/
 theorem isKilledBy_modulePushforward_fibre
-    (N : Space.Modules.{u, u} B S hS (schemeSpace W).obj (schemeSpace W).property) :
+    (N : Space.Modules.{u, u} B S hS (schemeSpace W).1 (schemeSpace W).2) :
     IsKilledBy (Space.pullbackRingHom B Vb f) (fibreIdeal Vb p)
       ((Space.modulePushforward B S hS (fibrePresentationMap q)).obj N) := by
   intro a ha
@@ -75,8 +77,7 @@ theorem isKilledBy_modulePushforward_fibre
   have h4 : Space.pullbackToGlobalFunctions B S hS (schemeSpace W) T (schemeSpaceMap v)
       (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map p).op a) =
         (0 : ↥(GlobalSectionRing (Stacks.SheafOfModules.Tensor.ringSheaf
-          (Space.smallEtaleRingedSite B S hS (schemeSpace W).obj
-              (schemeSpace W).property).O))) := by
+          (Space.smallEtaleRingedSite B S hS (schemeSpace W).1 (schemeSpace W).2).O))) := by
     rw [h3]; exact map_zero _
   rw [h2, Space.pullbackToGlobalFunctions_comp_schemeSpaceMap, h4, globalSmul_zero,
     Functor.map_zero] at h1
@@ -140,26 +141,26 @@ theorem adicQuotientToFibreBase_comp
     exact adicQuotientToFibreBaseScheme_comp Vb p hp)
 
 /-- The closed subspace `X ×_V Spec (A / 𝔪)` of `X`. -/
-abbrev fibreSubspace : Space.ClosedSubspaces B S hS X.obj :=
+abbrev fibreSubspace : Space.ClosedSubspaces B S hS X.1 :=
   Space.fibreThickening Vb (fibreIdeal Vb p) f 1
 
 include hpb in
 /-- The inclusion of `X ×_V Spec (A / 𝔪)` into `X` factors through `q`. -/
 theorem exists_fibreSubspace_ι_eq
     (hp : AlgebraicGeometry.IsClosedImmersion ((BigFppfOver.toScheme B S hS).map p)) :
-    ∃ h : (fibreSubspace Vb f p).val.toFunctor ⟶ yoneda.obj W,
-      h ≫ q = (fibreSubspace Vb f p).val.ι := by
+    ∃ h : (fibreSubspace Vb f p).1.toFunctor ⟶ yoneda.obj W,
+      h ≫ q = (fibreSubspace Vb f p).1.ι := by
   let j := Space.adicCompletionQuotientObjHom B S hS Vb (fibreIdeal Vb p) 1
   have : Mono j := (BigFppfOver.toScheme B S hS).mono_of_mono_map inferInstance
   let R := Subfunctor.range (yoneda.map j)
-  let fh : X.obj ⟶ yoneda.obj Vb := f.hom
-  let k : (fibreSubspace Vb f p).val.toFunctor ⟶ yoneda.obj T :=
+  let fh : X.1 ⟶ yoneda.obj Vb := f.hom
+  let k : (fibreSubspace Vb f p).1.toFunctor ⟶ yoneda.obj T :=
     R.fromPreimage fh ≫ inv (Subfunctor.toRange (yoneda.map j)) ≫
       yoneda.map (adicQuotientToFibreBase Vb p hp)
   have hr : inv (Subfunctor.toRange (yoneda.map j)) ≫ yoneda.map j = R.ι := by
     rw [IsIso.inv_comp_eq, Subfunctor.toRange_ι]
-  have hk : (fibreSubspace Vb f p).val.ι ≫ f.hom = k ≫ yoneda.map p := by
-    change _ = (R.fromPreimage fh ≫ inv (Subfunctor.toRange (yoneda.map j)) ≫
+  have hk : (fibreSubspace Vb f p).1.ι ≫ f.hom = k ≫ yoneda.map p := by
+    show _ = (R.fromPreimage fh ≫ inv (Subfunctor.toRange (yoneda.map j)) ≫
       yoneda.map (adicQuotientToFibreBase Vb p hp)) ≫ yoneda.map p
     rw [Category.assoc, Category.assoc, ← Functor.map_comp, adicQuotientToFibreBase_comp, hr,
       Subfunctor.fromPreimage_ι]
@@ -171,37 +172,37 @@ include hpb in
 `𝒪_X ⟶ 𝒪_X / 𝔪 𝒪_X`. -/
 theorem mem_idealKernel_of_mem_kerIdeal
     (hp : AlgebraicGeometry.IsClosedImmersion ((BigFppfOver.toScheme B S hS).map p))
-    (U : Space.SmallEtale B S hS X.obj)
+    (U : Space.SmallEtale B S hS X.1)
     (s : ToType ((Space.structureRingSheaf B S hS X).obj.obj (op U)))
     (hs : s ∈ (SheafOfModules.kerIdeal
       (Space.structureSharp B S hS (fibrePresentationMap q))).obj (op U)) :
     s ∈ (Space.idealKernel (Space.pullbackRingHom B Vb f) (fibreIdeal Vb p ^ 1)).obj (op U) := by
   have hq := isClosedImmersion_fibre Vb f p v q hpb hp
   obtain ⟨h, hh⟩ := exists_fibreSubspace_ι_eq Vb f p v q hpb hp
-  have hZ := (fibreSubspace Vb f p).property.2.rep
+  have hZ := (fibreSubspace Vb f p).2.2.rep
   rw [Space.mem_kerIdeal_structureSharp_iff B S hS (fibrePresentationMap q) hq.rep U] at hs
   rw [← Space.definingIdealSheaf_fibreThickening]
-  change s ∈ Space.definingIdealAt B S hS X (fibreSubspace Vb f p) (op U)
+  show s ∈ Space.definingIdealAt B S hS X (fibreSubspace Vb f p) (op U)
   rw [Space.definingIdealAt_eq_ker]
-  have hw : (hZ.fst U.obj.hom ≫ h) ≫ q = yoneda.map (hZ.snd U.obj.hom) ≫ U.obj.hom := by
+  have hw : (hZ.fst U.1.hom ≫ h) ≫ q = yoneda.map (hZ.snd U.1.hom) ≫ U.1.hom := by
     rw [Category.assoc, hh]
-    exact hZ.w U.obj.hom
-  have hws : hq.rep.lift (hZ.fst U.obj.hom ≫ h) (hZ.snd U.obj.hom) hw ≫ hq.rep.snd U.obj.hom =
-      hZ.snd U.obj.hom := hq.rep.lift_snd _ _ hw
-  change (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (hZ.snd U.obj.hom)).op).hom s = 0
+    exact hZ.w U.1.hom
+  have hws : hq.rep.lift (hZ.fst U.1.hom ≫ h) (hZ.snd U.1.hom) hw ≫ hq.rep.snd U.1.hom =
+      hZ.snd U.1.hom := hq.rep.lift_snd _ _ hw
+  show (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (hZ.snd U.1.hom)).op).hom s = 0
   rw [← hws, Functor.map_comp, op_comp, Functor.map_comp, CommRingCat.hom_comp]
   exact (congrArg (fun z => (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-    (hq.rep.lift (hZ.fst U.obj.hom ≫ h) (hZ.snd U.obj.hom) hw)).op).hom z) hs).trans (map_zero _)
+    (hq.rep.lift (hZ.fst U.1.hom ≫ h) (hZ.snd U.1.hom) hw)).op).hom z) hs).trans (map_zero _)
 
 include hpb in
 /-- An `𝒪_X`-module killed by `𝔪` is annihilated by the ideal sheaf of the fibre. -/
 theorem annihilatedByKerIdeal_of_isKilledBy
     (hp : AlgebraicGeometry.IsClosedImmersion ((BigFppfOver.toScheme B S hS).map p))
-    (G : Space.Modules.{u, u} B S hS X.obj X.property)
+    (G : Space.Modules.{u, u} B S hS X.1 X.2)
     (hG : IsKilledBy (Space.pullbackRingHom B Vb f) (fibreIdeal Vb p) G) :
     Space.AnnihilatedByKerIdeal B S hS (fibrePresentationMap q) G := by
   intro U a ha m
-  refine Stacks.eq_of_isSeparated G (Space.generate_isAffine_mem_topology B S hS X.obj U.unop)
+  refine Stacks.eq_of_isSeparated G (Space.generate_isAffine_mem_topology B S hS X.1 U.unop)
     fun W g hg => ?_
   obtain ⟨Z, h, k', hk', rfl⟩ := hg
   let : Module ((Space.structureRingSheaf B S hS X).obj.obj (op Z)) (G.val.obj (op Z)) :=

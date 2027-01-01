@@ -951,6 +951,8 @@ section
 
 @[expose] public section
 
+set_option backward.isDefEq.respectTransparency false
+
 open CategoryTheory
 
 variable {𝒜 : Type*} [Category 𝒜] [Preadditive 𝒜]
@@ -1053,6 +1055,8 @@ end
 section
 
 @[expose] public section
+
+set_option backward.isDefEq.respectTransparency false
 
 open CategoryTheory CochainComplex Limits Pretriangulated
 
@@ -1169,7 +1173,7 @@ theorem pShift_eq_homOf_leftShift_fst {C : Type*} [Category C] [Preadditive C]
       ((mappingCone.fst g).leftShift (-1) 0 (by omega)) := by
   ext p
   simp [pShift, mappingCone.triangle, HomComplex.Cocycle.leftShift_coe,
-    HomComplex.Cochain.leftShift_v (mappingCone.fst g).val (-1) 0 (by omega) p p (add_zero p)
+    HomComplex.Cochain.leftShift_v (mappingCone.fst g).1 (-1) 0 (by omega) p p (add_zero p)
       (p + -1) (by omega),
     HomComplex.Cochain.rightShift_v _ _ _ _ _ _ _ _ rfl,
     HomComplex.Cochain.v_comp_XIsoOfEq_hom,

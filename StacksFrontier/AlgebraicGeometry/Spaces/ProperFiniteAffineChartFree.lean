@@ -48,7 +48,7 @@ theorem chartSchemeToPoints_openChart {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u
       g := openSubHom _ O
       comm := Category.comp_id _ }
   have hx : ((BigFppfOver.toScheme B S hS).map d'.g).base x = O.ι.base x := by
-    change ((BigFppfOver.toScheme B S hS).map (openSubHom _ O)).base x = _
+    show ((BigFppfOver.toScheme B S hS).map (openSubHom _ O)).base x = _
     rw [toScheme_map_openSubHom]
     rfl
   rw [← hx, chartSchemeToPoints_map_chartDiagram B S hS d' x, pointsMap_id]
@@ -69,7 +69,7 @@ theorem mono_fieldMorphism_openChart {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
       g := openSubHom _ O
       comm := Category.comp_id _ }
   have hx : ((BigFppfOver.toScheme B S hS).map d'.g).base x = O.ι.base x := by
-    change ((BigFppfOver.toScheme B S hS).map (openSubHom _ O)).base x = _
+    show ((BigFppfOver.toScheme B S hS).map (openSubHom _ O)).base x = _
     rw [toScheme_map_openSubHom]
     rfl
   obtain ⟨k, hk, -, hk₂⟩ := exists_siteHom_chartSchemeFieldValuedPoint B S hS d' x
@@ -79,11 +79,11 @@ theorem mono_fieldMorphism_openChart {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     exact hmono
   have hkmono : Mono k := by
     have : Mono ((BigFppfOver.toScheme B S hS).map k) := by
-      change Mono (B.inclusion.map k.left)
+      show Mono (B.inclusion.map k.left)
       rw [hk]
       have : _root_.AlgebraicGeometry.IsOpenImmersion
           ((BigFppfOver.toScheme B S hS).map d'.g) := by
-        change _root_.AlgebraicGeometry.IsOpenImmersion
+        show _root_.AlgebraicGeometry.IsOpenImmersion
           ((BigFppfOver.toScheme B S hS).map (openSubHom _ O))
         rw [toScheme_map_openSubHom]
         exact Scheme.Opens.instIsOpenImmersionι _
@@ -97,49 +97,49 @@ theorem mono_fieldMorphism_openChart {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 /-- **A finite affine chart diagram at a point with finite fibre, over which a given invertible
 module is free.** -/
 theorem exists_finite_affine_chartDiagram_free {Z Y : AlgebraicSpaces B S hS}
-    (hZdec : IsDecentSpace B S hS Z.obj) (hYdec : IsDecentSpace B S hS Y.obj)
-    (g : Z ⟶ Y) (hg : IsProper B S hS g.hom) (η : points B S hS Y.obj)
-    (hfin : {z : points B S hS Z.obj | pointsMap B S hS Z.obj g.hom z = η}.Finite)
-    (L : Modules.{u, u} B S hS Y.obj Y.property) (hL : IsInvertibleModule (B := B) Y L) :
-    ∃ (d : ChartDiagram B S hS Z.obj Y.obj g.hom) (e : chartScheme d.V),
-      IsPullback d.U.obj.hom (yoneda.map d.g) g.hom d.V.obj.hom ∧
+    (hZdec : IsDecentSpace B S hS Z.1) (hYdec : IsDecentSpace B S hS Y.1)
+    (g : Z ⟶ Y) (hg : IsProper B S hS g.hom) (η : points B S hS Y.1)
+    (hfin : {z : points B S hS Z.1 | pointsMap B S hS Z.1 g.hom z = η}.Finite)
+    (L : Modules.{u, u} B S hS Y.1 Y.2) (hL : IsInvertibleModule (B := B) Y L) :
+    ∃ (d : ChartDiagram B S hS Z.1 Y.1 g.hom) (e : chartScheme d.V),
+      IsPullback d.U.1.hom (yoneda.map d.g) g.hom d.V.1.hom ∧
       IsAffine (chartScheme d.V) ∧ IsAffine (chartScheme d.U) ∧
       _root_.AlgebraicGeometry.IsFinite ((BigFppfOver.toScheme B S hS).map d.g) ∧
-      chartSchemeToPoints B S hS Y.obj d.V e = η ∧
-      (∀ e' : chartScheme d.V, chartSchemeToPoints B S hS Y.obj d.V e' = η → e' = e) ∧
-      Mono (fieldMorphism B S hS Y.obj (chartSchemeFieldValuedPoint B S hS Y.obj d.V e)) ∧
-      ∃ eM : (W : SmallEtale B S hS Y.obj) → (W ⟶ d.V) → L.val.obj (op W),
-        (∀ (W W' : SmallEtale B S hS Y.obj) (k : W ⟶ d.V) (h : W' ⟶ W),
+      chartSchemeToPoints B S hS Y.1 d.V e = η ∧
+      (∀ e' : chartScheme d.V, chartSchemeToPoints B S hS Y.1 d.V e' = η → e' = e) ∧
+      Mono (fieldMorphism B S hS Y.1 (chartSchemeFieldValuedPoint B S hS Y.1 d.V e)) ∧
+      ∃ eM : (W : SmallEtale B S hS Y.1) → (W ⟶ d.V) → L.val.obj (op W),
+        (∀ (W W' : SmallEtale B S hS Y.1) (k : W ⟶ d.V) (h : W' ⟶ W),
           (L.val.map h.op).hom (eM W k) = eM W' (h ≫ k)) ∧
-        ∀ (W : SmallEtale B S hS Y.obj) (k : W ⟶ d.V),
-          Function.Bijective fun r : chartRing B S hS Y.obj Y.property W ↦ r • eM W k := by
+        ∀ (W : SmallEtale B S hS Y.1) (k : W ⟶ d.V),
+          Function.Bijective fun r : chartRing B S hS Y.1 Y.2 W ↦ r • eM W k := by
   obtain ⟨d₀, e₀, hpb₀, hV₀, hU₀, hfin₀, he₀, huniq₀, hmono₀⟩ :=
     exists_finite_affine_chartDiagram B S hS hZdec hYdec g hg η hfin
   obtain ⟨h, heh, eM, hcompat, hbij⟩ := exists_basicOpen_freeGenerator B S hS Y L hL d₀.V hV₀ e₀
   let O := (chartScheme d₀.V).basicOpen h
   let O' := (BigFppfOver.toScheme B S hS).map d₀.g ⁻¹ᵁ O
   have hsq := isPullback_openSubHomOfRestrict d₀.g O
-  let d : ChartDiagram B S hS Z.obj Y.obj g.hom :=
-    { U := openChart B S hS Z.obj d₀.U O'
-      V := openChart B S hS Y.obj d₀.V O
+  let d : ChartDiagram B S hS Z.1 Y.1 g.hom :=
+    { U := openChart B S hS Z.1 d₀.U O'
+      V := openChart B S hS Y.1 d₀.V O
       g := openSubHomOfRestrict d₀.g O
       comm := by
-        change (yoneda.map (openSubHom _ O') ≫ d₀.U.obj.hom) ≫ g.hom =
-          yoneda.map (openSubHomOfRestrict d₀.g O) ≫ (yoneda.map (openSubHom _ O) ≫ d₀.V.obj.hom)
+        show (yoneda.map (openSubHom _ O') ≫ d₀.U.1.hom) ≫ g.hom =
+          yoneda.map (openSubHomOfRestrict d₀.g O) ≫ (yoneda.map (openSubHom _ O) ≫ d₀.V.1.hom)
         rw [Category.assoc, d₀.comm, ← Category.assoc, ← Functor.map_comp, hsq.w,
           Functor.map_comp, Category.assoc] }
-  have hpb : IsPullback d.U.obj.hom (yoneda.map d.g) g.hom d.V.obj.hom :=
+  have hpb : IsPullback d.U.1.hom (yoneda.map d.g) g.hom d.V.1.hom :=
     (hsq.map yoneda).paste_horiz hpb₀
   have hpts : ∀ x : chartScheme d.V,
-      chartSchemeToPoints B S hS Y.obj d.V x = chartSchemeToPoints B S hS Y.obj d₀.V (O.ι.base x) :=
+      chartSchemeToPoints B S hS Y.1 d.V x = chartSchemeToPoints B S hS Y.1 d₀.V (O.ι.base x) :=
     chartSchemeToPoints_openChart B S hS d₀.V O
   let e : chartScheme d.V := ⟨e₀, heh⟩
-  refine ⟨d, e, hpb, isAffine_chartScheme_openChart_basicOpen B S hS Y.obj d₀.V hV₀ h, ?_, ?_,
+  refine ⟨d, e, hpb, isAffine_chartScheme_openChart_basicOpen B S hS Y.1 d₀.V hV₀ h, ?_, ?_,
     ?_, ?_, mono_fieldMorphism_openChart B S hS d₀.V O e hmono₀, ⟨eM, hcompat, hbij⟩⟩
   · have hO' : O' = (chartScheme d₀.U).basicOpen
         (((BigFppfOver.toScheme B S hS).map d₀.g).appTop h) := Scheme.preimage_basicOpen _ _
     exact (show IsAffineOpen O' from hO' ▸ (isAffineOpen_top _).basicOpen _)
-  · change _root_.AlgebraicGeometry.IsFinite (B.inclusion.map (openSubSchemeHomOfRestrict d₀.g O))
+  · show _root_.AlgebraicGeometry.IsFinite (B.inclusion.map (openSubSchemeHomOfRestrict d₀.g O))
     rw [inclusion_map_openSubSchemeHomOfRestrict]
     have key : ∀ {X' Y' : Scheme.{u}} (f : X' ⟶ Y') [_root_.AlgebraicGeometry.IsFinite f]
         (U : Y'.Opens), _root_.AlgebraicGeometry.IsFinite (f ∣_ U) := fun _ _ => inferInstance

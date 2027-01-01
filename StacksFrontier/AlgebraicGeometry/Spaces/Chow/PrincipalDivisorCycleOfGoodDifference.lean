@@ -121,24 +121,24 @@ theorem isPrincipalDivisorCycleOfGood_zsmul_canonicalDivisorCycleAt_sub
   refine ⟨((g ^ a : (rationalFunctions D.site D.base D.base_mem hY.1)ˣ) :
     rationalFunctions D.site D.base D.base_mem hY.1), (g ^ a).isUnit, ?_⟩
   funext W
-  change a • ((canonicalDivisorCycle D sY hY hint M hM τ hτ hk).val W -
-      (canonicalDivisorCycle D sY hY hint M hM τ' hτ' hk).val W) = _
+  show a • ((canonicalDivisorCycle D sY hY hint M hM τ hτ hk).1 W -
+      (canonicalDivisorCycle D sY hY hint M hM τ' hτ' hk).1 W) = _
   by_cases hcod : codimension
       (integralClosedSubspaceSupport D.site D.base D.base_mem hY.1 W) = 1
-  · rw [show (canonicalDivisorCycle D sY hY hint M hM τ hτ hk).val W = _ from
+  · rw [show (canonicalDivisorCycle D sY hY hint M hM τ hτ hk).1 W = _ from
         divisorCycleCoefficients_of_codimension_eq_one D sY hY _ M τ _ hcod,
-      show (canonicalDivisorCycle D sY hY hint M hM τ' hτ' hk).val W = _ from
+      show (canonicalDivisorCycle D sY hY hint M hM τ' hτ' hk).1 W = _ from
         divisorCycleCoefficients_of_codimension_eq_one D sY hY _ M τ' _ hcod]
     unfold divisorCoefficients
     rw [hg, add_sub_cancel_left]
-    simp only [principalDivisorCycleCoefficients, dite_eq_left hcod]
+    simp only [principalDivisorCycleCoefficients, dif_pos hcod]
     have hz := congrFun (E.ord_zpow g a) (W.toPrimeDivisor D.site D.base D.base_mem hY.1 hcod)
     exact hz.symm
-  · rw [show (canonicalDivisorCycle D sY hY hint M hM τ hτ hk).val W = 0 from
+  · rw [show (canonicalDivisorCycle D sY hY hint M hM τ hτ hk).1 W = 0 from
         divisorCycleCoefficients_of_codimension_ne_one D sY hY _ M τ _ hcod,
-      show (canonicalDivisorCycle D sY hY hint M hM τ' hτ' hk).val W = 0 from
+      show (canonicalDivisorCycle D sY hY hint M hM τ' hτ' hk).1 W = 0 from
         divisorCycleCoefficients_of_codimension_ne_one D sY hY _ M τ' _ hcod]
-    simp only [principalDivisorCycleCoefficients, dite_eq_right hcod, sub_self, smul_zero]
+    simp only [principalDivisorCycleCoefficients, dif_neg hcod, sub_self, smul_zero]
 
 /-- **Stacks 0EPV at the canonical embeddings of Stacks 0ENK.**  For invertible `ℒ`, `𝒩` with
 regular meromorphic sections `s`, `t` and any regular meromorphic section `u` of `ℒ ⊗ 𝒩`, every
@@ -224,24 +224,24 @@ theorem isPrincipalDivisorCycleOfGood_zsmul_canonicalDivisorCycleAt_picardTensor
         canonicalDivisorCycleAt D sY hY hint N hN t ht hk := by
     refine Subtype.ext (funext fun Z => ?_)
     have hadd : (canonicalDivisorCycleAt D sY hY hint L hL s hs hk +
-        canonicalDivisorCycleAt D sY hY hint N hN t ht hk).val Z =
-        (canonicalDivisorCycleAt D sY hY hint L hL s hs hk).val Z +
-          (canonicalDivisorCycleAt D sY hY hint N hN t ht hk).val Z := rfl
+        canonicalDivisorCycleAt D sY hY hint N hN t ht hk).1 Z =
+        (canonicalDivisorCycleAt D sY hY hint L hL s hs hk).1 Z +
+          (canonicalDivisorCycleAt D sY hY hint N hN t ht hk).1 Z := rfl
     rw [hadd]
     by_cases hcod : codimension
         (integralClosedSubspaceSupport D.site D.base D.base_mem hY.1 Z) = 1
-    · rw [show (canonicalDivisorCycleAt D sY hY hint _ _ st hstreg hk).val Z = _ from
+    · rw [show (canonicalDivisorCycleAt D sY hY hint _ _ st hstreg hk).1 Z = _ from
         divisorCycleCoefficients_of_codimension_eq_one D sY hY _ _ st _ hcod,
-        show (canonicalDivisorCycleAt D sY hY hint L hL s hs hk).val Z = _ from
+        show (canonicalDivisorCycleAt D sY hY hint L hL s hs hk).1 Z = _ from
         divisorCycleCoefficients_of_codimension_eq_one D sY hY _ L s _ hcod,
-        show (canonicalDivisorCycleAt D sY hY hint N hN t ht hk).val Z = _ from
+        show (canonicalDivisorCycleAt D sY hY hint N hN t ht hk).1 Z = _ from
         divisorCycleCoefficients_of_codimension_eq_one D sY hY _ N t _ hcod]
       exact hcoeff _
-    · rw [show (canonicalDivisorCycleAt D sY hY hint _ _ st hstreg hk).val Z = 0 from
+    · rw [show (canonicalDivisorCycleAt D sY hY hint _ _ st hstreg hk).1 Z = 0 from
         divisorCycleCoefficients_of_codimension_ne_one D sY hY _ _ st _ hcod,
-        show (canonicalDivisorCycleAt D sY hY hint L hL s hs hk).val Z = 0 from
+        show (canonicalDivisorCycleAt D sY hY hint L hL s hs hk).1 Z = 0 from
         divisorCycleCoefficients_of_codimension_ne_one D sY hY _ L s _ hcod,
-        show (canonicalDivisorCycleAt D sY hY hint N hN t ht hk).val Z = 0 from
+        show (canonicalDivisorCycleAt D sY hY hint N hN t ht hk).1 Z = 0 from
         divisorCycleCoefficients_of_codimension_ne_one D sY hY _ N t _ hcod,
         add_zero]
   rw [← hsum]

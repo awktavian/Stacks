@@ -75,7 +75,7 @@ which `∐_{i ∈ T} G i ⟶ F` is still locally surjective. -/
 def IsQuasiCompact (F : Sheaf J (Type max v u)) : Prop :=
   ∀ (I : Type max v u) (G : I → Sheaf J (Type max v u)) (f : ∀ i, G i ⟶ F),
     Sheaf.IsLocallySurjective (Sigma.desc f) →
-      ∃ T : Set I, T.Finite ∧ Sheaf.IsLocallySurjective (Sigma.desc fun j : T => f j.val)
+      ∃ T : Set I, T.Finite ∧ Sheaf.IsLocallySurjective (Sigma.desc fun j : T => f j.1)
 
 end CategoryTheory.Sheaf
 

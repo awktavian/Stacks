@@ -140,3 +140,12 @@ noncomputable def fullyFaithful_R_of_counit_app_isIso
 faithful. -/
 lemma faithful_R_of_fullyFaithful (hRff : R.FullyFaithful) : R.Faithful :=
   hRff.faithful
+
+/-- **Stacks 04D6 (b).** If each component of the counit is an epimorphism,
+then the right adjoint is faithful. This wraps
+`Adjunction.faithful_R_of_epi_counit_app`. -/
+@[sga "4 I 6.4" "partial"]
+lemma faithful_R_of_counit_app_epi
+    (hepi : ∀ X, Epi (h.counit.app X)) : R.Faithful :=
+  h.faithful_R_of_epi_counit_app
+

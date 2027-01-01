@@ -44,12 +44,12 @@ lemma sigmaDesc_comp_hom {I : Type u} (V : I → BigFppfOver B S hS)
     {Z : BigFppfOver B S hS} (r : ∀ i, V i ⟶ Z) :
     (Sigma.desc fun i => (BigFppfOver.toScheme B S hS).map (r i)) ≫ B.inclusion.map Z.hom =
       B.inclusion.map (BigFppfOver.sigmaOver B S hS V hsum).hom := by
-  change _ = B.inclusion.map (B.inclusion.preimage (X := B.obj hsum) (Y := B.obj hS)
+  show _ = B.inclusion.map (B.inclusion.preimage (X := B.obj hsum) (Y := B.obj hS)
     (Sigma.desc fun i => B.inclusion.map (V i).hom))
   rw [B.inclusion.map_preimage]
   refine Sigma.hom_ext _ _ fun i ↦ ?_
-  rw [Sigma.ι_comp_desc_assoc, Sigma.ι_comp_desc]
-  change B.inclusion.map (r i).left ≫ B.inclusion.map Z.hom = _
+  rw [Sigma.ι_desc_assoc, Sigma.ι_desc]
+  show B.inclusion.map (r i).left ≫ B.inclusion.map Z.hom = _
   rw [← Functor.map_comp, Over.w]
 
 /-- The morphism out of a coproduct of objects of the site given by a family of morphisms. -/
@@ -74,7 +74,7 @@ lemma sigmaOverInj_sigmaDescOver {I : Type u} (V : I → BigFppfOver B S hS)
     BigFppfOver.sigmaOverInj B S hS V hsum i ≫ sigmaDescOver B S hS V hsum r = r i := by
   apply (BigFppfOver.toScheme B S hS).map_injective
   rw [Functor.map_comp, toScheme_map_sigmaDescOver, BigFppfOver.toScheme_map_sigmaOverInj]
-  exact Sigma.ι_comp_desc _ _
+  exact Sigma.ι_desc _ _
 
 /-- **A finite affine étale refinement over a quasi-compact base.** -/
 theorem exists_affine_etale_refinement {Z W T : BigFppfOver B S hS} (wZ : W ⟶ Z) (wT : W ⟶ T)
@@ -94,8 +94,8 @@ theorem exists_affine_etale_refinement {Z W T : BigFppfOver B S hS} (wZ : W ⟶ 
   have hopen := isOpenMap_of_etale ψ hwT
   -- the open sets of `T` swept out by the affine opens of `Z`
   let Uo : Zs.affineOpens → Set ((BigFppfOver.toScheme B S hS).obj T) :=
-    fun O ↦ ψ '' (φ ⁻¹' (O.val : Set Zs))
-  have hUo : ∀ O, IsOpen (Uo O) := fun O ↦ hopen _ (O.val.is_open'.preimage φ.continuous)
+    fun O ↦ ψ '' (φ ⁻¹' (O.1 : Set Zs))
+  have hUo : ∀ O, IsOpen (Uo O) := fun O ↦ hopen _ (O.1.2.preimage φ.continuous)
   have hcov : Set.univ ⊆ ⋃ O, Uo O := by
     intro t _
     obtain ⟨w, rfl⟩ := hsurj t
@@ -104,13 +104,13 @@ theorem exists_affine_etale_refinement {Z W T : BigFppfOver B S hS} (wZ : W ⟶ 
     obtain ⟨O, hO⟩ := TopologicalSpace.Opens.mem_iSup.1 hx
     exact Set.mem_iUnion.2 ⟨O, w, hO, rfl⟩
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover Uo hUo hcov
-  choose V r hoi hrange haff using fun O : s ↦ BigFppfOver.exists_affineOpen_restrict B S hS Z O.val
+  choose V r hoi hrange haff using fun O : s ↦ BigFppfOver.exists_affineOpen_restrict B S hS Z O.1
   have hsum : B.Contains (∐ fun O : s => (BigFppfOver.toScheme B S hS).obj (V O)) :=
     BigFppfSite.contains_sigma_of_lt_cof B (Cardinal.mk_lt_aleph0.trans B.aleph0_lt_cutoff_cof) _
       fun O ↦ (V O).left.property
   have : ∀ O, IsAffine ((BigFppfOver.toScheme B S hS).obj (V O)) := haff
   refine ⟨BigFppfOver.sigmaOver B S hS V hsum, sigmaDescOver B S hS V hsum r, ?_, ?_, ?_⟩
-  · change IsAffine (∐ fun O : s => (BigFppfOver.toScheme B S hS).obj (V O))
+  · show IsAffine (∐ fun O : s => (BigFppfOver.toScheme B S hS).obj (V O))
     infer_instance
   · rw [toScheme_map_sigmaDescOver]
     exact IsZariskiLocalAtSource.sigmaDesc fun O ↦ by
@@ -123,7 +123,7 @@ theorem exists_affine_etale_refinement {Z W T : BigFppfOver B S hS} (wZ : W ⟶ 
       rwa [hrange]
     refine ⟨w, Sigma.ι (fun O : s => (BigFppfOver.toScheme B S hS).obj (V O)) ⟨O, hO⟩ v, rfl, ?_⟩
     rw [toScheme_map_sigmaDescOver, ← hv]
-    have h := Sigma.ι_comp_desc (fun O : s ↦ (BigFppfOver.toScheme B S hS).map (r O)) ⟨O, hO⟩
+    have h := Sigma.ι_desc (fun O : s ↦ (BigFppfOver.toScheme B S hS).map (r O)) ⟨O, hO⟩
     exact (congrArg (fun g ↦ g v) h).symm
 
 /-- The image in schemes of a composite of morphisms with étale images is étale. -/
@@ -163,7 +163,7 @@ theorem exists_affine_etale_cover_through {Z W T : BigFppfOver B S hS} (wZ : W �
     obtain ⟨w, e, hw, he⟩ := hEcov t
     obtain ⟨z, hz₁, -⟩ := Scheme.Pullback.exists_preimage_pullback w e he
     refine ⟨hsq.isoPullback.inv z, ?_⟩
-    change (BigFppfOver.toScheme B S hS).map wT
+    show (BigFppfOver.toScheme B S hS).map wT
       ((BigFppfOver.toScheme B S hS).map (pullback.fst wZ eZ) (hsq.isoPullback.inv z)) = t
     have h1 := congrArg (fun g ↦ g z) hsq.isoPullback_inv_fst
     simp only [Scheme.Hom.comp_apply] at h1

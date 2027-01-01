@@ -49,14 +49,6 @@ sections, `AlgebraicGeometry.BigFppfSpaceSite.affinePointHom`.
 * [Stacks Project, Tag 0G7E](https://stacks.math.columbia.edu/tag/0G7E)
 -/
 
-attribute [local instance] AlgebraicGeometry.BigFppfSpaceSite.affinePointHom_hasLeftDerivedFunctor
-attribute [local instance]
-  AlgebraicGeometry.BigFppfSpaceSite.preservesFiniteColimits_affinePointHom_pullbackTopos
-
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
@@ -84,7 +76,7 @@ universe w
 
 attribute [local instance] Stacks.hasSheafCompose_forget₂_commRingCat
 
-variable {X Y : AlgebraicGeometry.RingedSite.{w, w, w}}
+variable {X Y : AlgebraicGeometry.RingedTopos.{w, w, w}}
   [HasSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   (f : AlgebraicGeometry.RingedToposSiteHom X Y) (hmos : f.u.IsMorphismOfSites Y.J X.J)
@@ -153,11 +145,11 @@ theorem SpacesEtale.mem_affineChartImages_of_isAffineScheme {U : SpacesEtale B S
   obtain ⟨W, hW, ⟨e⟩⟩ := hU
   have het : IsEtale B S hS (e.hom.hom ≫ U.obj.hom.hom) :=
     isEtale_comp B S hS (isEtale_of_isIso B S hS e.hom.hom) U.property
-  let Wc : SmallEtale B S hS Y.obj :=
+  let Wc : SmallEtale B S hS Y.1 :=
     ⟨CostructuredArrow.mk (e.hom.hom ≫ U.obj.hom.hom), isEtaleChart_of_isEtale B S hS _ het⟩
   refine ⟨Wc, hW, ⟨ObjectProperty.isoMk _ (Over.isoMk e.symm ?_)⟩⟩
   apply ObjectProperty.hom_ext
-  change e.inv.hom ≫ e.hom.hom ≫ U.obj.hom.hom = U.obj.hom.hom
+  show e.inv.hom ≫ e.hom.hom ≫ U.obj.hom.hom = U.obj.hom.hom
   rw [← Category.assoc]
   have h : e.inv.hom ≫ e.hom.hom = 𝟙 _ := congrArg (fun k ↦ k.hom) e.inv_hom_id
   rw [h, Category.id_comp]
@@ -165,10 +157,10 @@ theorem SpacesEtale.mem_affineChartImages_of_isAffineScheme {U : SpacesEtale B S
 /-- **Every object of the spaces-étale site is covered by images of affine charts.** -/
 theorem SpacesEtale.exists_preZeroHypercover_affineChartImages (U : SpacesEtale B S hS Y) :
     ∃ 𝒰 : PreZeroHypercover.{u + 1} U, 𝒰.sieve₀ ∈ SpacesEtale.topology B S hS Y U ∧
-      ∀ i, 𝒰.X i ∈ SpacesEtale.affineChartImages B S hS Y := by
+      ∀ i, SpacesEtale.affineChartImages B S hS Y (𝒰.X i) := by
   refine ⟨⟨Σ V : SpacesEtale B S hS Y, {g : V ⟶ U // SpacesEtale.IsAffineScheme B S hS Y V},
-    fun i ↦ i.1, fun i ↦ i.2.val⟩, ?_,
-    fun i ↦ SpacesEtale.mem_affineChartImages_of_isAffineScheme B S hS Y i.2.property⟩
+    fun i ↦ i.1, fun i ↦ i.2.1⟩, ?_,
+    fun i ↦ SpacesEtale.mem_affineChartImages_of_isAffineScheme B S hS Y i.2.2⟩
   refine GrothendieckTopology.superset_covering _ ?_
     (SpacesEtale.generate_affineSchemePresieve_mem B S hS Y U)
   rw [Sieve.generate_le_iff]

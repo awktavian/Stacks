@@ -110,12 +110,12 @@ def kernelFunctor : C ⥤ ModuleCat.{u} R where
     rw [q.naturality, ModuleCat.comp_apply, show (q.app G).hom x = 0 from hx, map_zero])
   map_id G := by
     ext x
-    change (F.map (𝟙 G)).hom x.val = x.val
+    change (F.map (𝟙 G)).hom x.1 = x.1
     rw [F.map_id]
     rfl
   map_comp f g := by
     ext x
-    change (F.map (f ≫ g)).hom x.val = (F.map g).hom ((F.map f).hom x.val)
+    change (F.map (f ≫ g)).hom x.1 = (F.map g).hom ((F.map f).hom x.1)
     rw [F.map_comp]
     rfl
 
@@ -124,7 +124,7 @@ instance [Preadditive C] [F.Additive] : (kernelFunctor q).Additive where
   map_add {G G' f g} := by
     ext x
     refine Subtype.ext ?_
-    change (F.map (f + g)).hom x.val = (F.map f).hom x.val + (F.map g).hom x.val
+    change (F.map (f + g)).hom x.1 = (F.map f).hom x.1 + (F.map g).hom x.1
     rw [F.map_add]
     rfl
 
@@ -136,7 +136,7 @@ def kernelFunctorι : kernelFunctor q ⟶ F where
 /-- The inclusion of the kernel functor composed with `q` is zero. -/
 theorem kernelFunctorι_comp : kernelFunctorι q ≫ q = 0 := by
   ext G x
-  exact x.property
+  exact x.2
 
 /-- The kernel functor sits in a short exact sequence at every object at which `q` is
 surjective. -/
@@ -145,7 +145,7 @@ theorem shortExact_kernelFunctor (G : C) (hq : Function.Surjective (q.app G)) :
   refine ShortComplex.ShortExact.mk' ?_ ?_ ?_
   · rw [ShortComplex.ShortExact.moduleCat_exact_iff_function_exact]
     intro y
-    exact ⟨fun hy => ⟨⟨y, hy⟩, rfl⟩, fun ⟨x, hx⟩ => hx ▸ x.property⟩
+    exact ⟨fun hy => ⟨⟨y, hy⟩, rfl⟩, fun ⟨x, hx⟩ => hx ▸ x.2⟩
   · exact (ModuleCat.mono_iff_injective _).2 Subtype.val_injective
   · exact (ModuleCat.epi_iff_surjective _).2 hq
 
@@ -160,13 +160,13 @@ def kernelFunctorMap {F' H' : C ⥤ ModuleCat.{u} R} {q' : F' ⟶ H'} (α : F �
   naturality G G' f := by
     ext x
     refine Subtype.ext ?_
-    change (F.map f ≫ α.app G').hom x.val = (α.app G ≫ F'.map f).hom x.val
+    change (F.map f ≫ α.app G').hom x.1 = (α.app G ≫ F'.map f).hom x.1
     rw [α.naturality]
 
 /-- On elements, `kernelFunctorMap` is the restriction of `α` to the kernels. -/
 theorem kernelFunctorMap_app_apply {F' H' : C ⥤ ModuleCat.{u} R} {q' : F' ⟶ H'} (α : F ⟶ F')
     (β : H ⟶ H') (comm : q ≫ β = α ≫ q') (G : C) (x : (kernelFunctor q).obj G) :
-    ((kernelFunctorMap q α β comm).app G x).val = α.app G x.val :=
+    ((kernelFunctorMap q α β comm).app G x).1 = α.app G x.1 :=
   rfl
 
 end Kernel
@@ -193,23 +193,23 @@ theorem isIso_kernelFunctorMap_restriction {V W : Opens X} (hVW : V ⊔ W = ⊤)
   have hsup : (⊤ : Opens X) ≤ iSup U := by rw [iSup_bool_eq]; exact hVW.ge
   let iUT : ∀ b, U b ⟶ ⊤ := fun b => homOfLE le_top
   refine ⟨fun x y hxy => ?_, fun y => ?_⟩
-  · refine Subtype.ext (𝒢.eq_of_locally_eq' U ⊤ iUT hsup x.val y.val fun b => ?_)
+  · refine Subtype.ext (𝒢.eq_of_locally_eq' U ⊤ iUT hsup x.1 y.1 fun b => ?_)
     rcases b with _ | _
     · exact congrArg Subtype.val hxy
-    · exact (x.property.trans y.property.symm : _)
-  · have h0 : G.val.presheaf.map (homOfLE (inf_le_right : V ⊓ W ≤ W)).op y.val = 0 := y.property
+    · exact (x.2.trans y.2.symm : _)
+  · have h0 : G.val.presheaf.map (homOfLE (inf_le_right : V ⊓ W ≤ W)).op y.1 = 0 := y.2
     have hy : ∀ {O : Opens X} (h₁ : O ≤ W) (h₂ : O ≤ V ⊓ W),
-        G.val.presheaf.map (homOfLE h₁).op y.val = 0 := by
+        G.val.presheaf.map (homOfLE h₁).op y.1 = 0 := by
       intro O h₁ h₂
       have e : (homOfLE h₁).op = (homOfLE (inf_le_right : V ⊓ W ≤ W)).op ≫ (homOfLE h₂).op :=
         rfl
-      let z : G.val.presheaf.obj (op W) := y.val
-      change G.val.presheaf.map (homOfLE h₁).op z = 0
+      let z : G.val.presheaf.obj (op W) := y.1
+      show G.val.presheaf.map (homOfLE h₁).op z = 0
       rw [e, Functor.map_comp, ConcreteCategory.comp_apply]
-      change G.val.presheaf.map (homOfLE h₂).op (G.val.presheaf.map _ y.val) = 0
+      show G.val.presheaf.map (homOfLE h₂).op (G.val.presheaf.map _ y.1) = 0
       rw [h0, map_zero]
     obtain ⟨g, hg, -⟩ := 𝒢.existsUnique_gluing' U ⊤ iUT hsup
-      (fun b => Bool.rec y.val 0 b) (by
+      (fun b => Bool.rec y.1 0 b) (by
         intro i j
         rcases i with _ | _ <;> rcases j with _ | _
         · rfl

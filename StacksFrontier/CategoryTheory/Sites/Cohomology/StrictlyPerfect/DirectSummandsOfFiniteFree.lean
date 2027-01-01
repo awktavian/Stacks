@@ -14,6 +14,8 @@ import StacksCore.Tactic.EgaSgaAttribute
 
 @[expose] public section
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # Tensor products of strictly perfect complexes
 
@@ -153,7 +155,7 @@ theorem tensorObj_X_iso_biproduct (E F : CochainComplex (ModuleCat R) ℤ)
       ⨁ (fun (j : T) => E.X (j : ℤ × ℤ).1 ⊗ F.X (j : ℤ × ℤ).2)) := by
   have hmemsum : ∀ j : T, ((j : ℤ × ℤ).1 + (j : ℤ × ℤ).2 = n) := by
     intro j
-    have h := j.property
+    have h := j.2
     simp only [hT, Finset.mem_filter] at h
     exact h.2
   have hzero : ∀ (i₁ i₂ : ℤ), i₁ + i₂ = n → (i₁, i₂) ∉ T → IsZero (E.X i₁ ⊗ F.X i₂) := by
@@ -187,7 +189,7 @@ theorem tensorObj_X_iso_biproduct (E F : CochainComplex (ModuleCat R) ℤ)
         intro j
         rw [← Category.assoc, biproduct.ι_desc, GradedObject.Monoidal.ι_tensorObjDesc,
           Category.comp_id]
-        rw [he _ _ (hmemsum j) j.property] }
+        rw [he _ _ (hmemsum j) j.2] }
   exact ⟨iso'⟩
 
 /-- If `E` and `F` vanish outside finite sets `sE` and `sF`, then `(E ⊗ F).X n` is a zero object

@@ -38,7 +38,7 @@ theorem appTop_puncturedFunction_eq_appLE {U₀ U Z : Scheme.{u}} (j : U₀ ⟶ 
       (φ ≫ pullback.fst O.ι j ≫ O.ι).appLE O ⊤ (by
         intro p _
         change O.ι ((pullback.fst O.ι j) (φ p)) ∈ O
-        exact ((pullback.fst O.ι j) (φ p)).property) t := by
+        exact ((pullback.fst O.ι j) (φ p)).2) t := by
   rw [← Stacks.AlgebraicGeometry.GlobalSectionsBaseChange.appLE_top_top _ le_top]
   exact congrArg (fun ψ => ψ.hom t)
     (Scheme.Hom.appLE_comp_appLE φ (puncturedOpenHom j O) O ⊤ ⊤ _ _)
@@ -67,7 +67,7 @@ theorem map_homEquiv_kummerBaseChangeMap_localKummerClass (O : S.Opens) (t : Γ(
   refine (NatTrans.naturality_apply (kummerDirectImageδ h hN0 hNY).hom m.op _).symm.trans ?_
   refine congrArg (ConcreteCategory.hom ((kummerDirectImageδ h hN0 hNY).hom.app
     (op ((opensToEtale X').obj O')))) ?_
-  change ofUnit.{u, 0} (X := Y) (U := (smallEtaleBaseChange h).obj ((opensToEtale X').obj O'))
+  show ofUnit.{u, 0} (X := Y) (U := (smallEtaleBaseChange h).obj ((opensToEtale X').obj O'))
       (Units.map ((smallEtaleBaseChange h).map m).left.appTop.hom.toMonoidHom
         (Units.map ((smallEtaleBaseChangeComp' h f' (h ≫ f') rfl).inv.app
             ((opensToEtale S).obj O)).left.appTop.hom.toMonoidHom

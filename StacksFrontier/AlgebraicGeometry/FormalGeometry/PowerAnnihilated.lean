@@ -167,7 +167,7 @@ public lemma ideal_smul_top_eq_bot_iff {R : Type*} [CommRing R] {M : Type*} [Add
     [Module R M] (J : Ideal R) :
     J • (⊤ : Submodule R M) = ⊥ ↔ ∀ r ∈ J, ∀ x : M, r • x = 0 := by
   rw [← Submodule.le_annihilator_iff, Submodule.annihilator_top]
-  simp [IsConcreteLE.le_iff, Module.mem_annihilator]
+  simp [SetLike.le_def, Module.mem_annihilator]
 
 /-- The sections of the zero subsheaf of a module on a scheme vanish over every open.
 
@@ -236,7 +236,7 @@ topology; the conclusion is then the sheaf condition for the zero subsheaf of `M
 vanish over every open. -/
 public theorem eq_zero_of_affine_cover {X : Scheme.{u}} {M : X.Modules} {V : X.Opens}
     (s : Γ(M, V)) {J : Type v} (U : J → X.Opens) (hU : iSup U = ⊤)
-    (hs : ∀ (A : X.affineOpens) (j : J) (hAV : A.val ≤ V), A.val ≤ U j →
+    (hs : ∀ (A : X.affineOpens) (j : J) (hAV : A.1 ≤ V), A.1 ≤ U j →
       M.val.map (homOfLE hAV).op s = 0) :
     s = 0 := by
   have hmem : s ∈ (⊥ : M.Submodule).toSubmodule.obj (op V) := by
@@ -247,7 +247,7 @@ public theorem eq_zero_of_affine_cover {X : Scheme.{u}} {M : X.Modules} {V : X.O
     obtain ⟨j, hj⟩ := TopologicalSpace.Opens.mem_iSup.mp hxU
     obtain ⟨_, ⟨A, hA, rfl⟩, hxA, hAV⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open
-        (show x ∈ (V ⊓ U j : X.Opens) from ⟨hx, hj⟩) (V ⊓ U j).is_open'
+        (show x ∈ (V ⊓ U j : X.Opens) from ⟨hx, hj⟩) (V ⊓ U j).2
     refine ⟨A, homOfLE (le_trans hAV inf_le_left), ?_, hxA⟩
     have hz := hs ⟨A, hA⟩ j (le_trans hAV inf_le_left) (le_trans hAV inf_le_right)
     exact Eq.mpr (congrArg (fun y => y ∈ (⊥ : M.Submodule).toSubmodule.obj (op A)) hz)
@@ -275,17 +275,17 @@ public theorem affine_sections_annihilated_of_idealPowerMultiple_comap_eq_bot
     {X Y : Scheme.{u}} (f : Y ⟶ X) [IsOpenImmersion f] {I : X.IdealSheafData} {n : ℕ}
     {M : X.Modules}
     (h : idealPowerMultiple (I.comap f) n ((Scheme.Modules.restrictFunctor f).obj M) = ⊥)
-    (W : Y.affineOpens) {r : Γ(X, f ''ᵁ W.val)}
-    (hr : r ∈ I.ideal ⟨f ''ᵁ W.val, W.property.image_of_isOpenImmersion f⟩ ^ n)
-    (x : Γ(M, f ''ᵁ W.val)) : r • x = 0 := by
-  let e := (f.appIso W.val).commRingCatIsoToRingEquiv
+    (W : Y.affineOpens) {r : Γ(X, f ''ᵁ W.1)}
+    (hr : r ∈ I.ideal ⟨f ''ᵁ W.1, W.2.image_of_isOpenImmersion f⟩ ^ n)
+    (x : Γ(M, f ''ᵁ W.1)) : r • x = 0 := by
+  let e := (f.appIso W.1).commRingCatIsoToRingEquiv
   have ha : e r ∈ (I.comap f).ideal W ^ n := by
     refine apply_mem_pow_of_map_eq ?_ hr
     rw [Scheme.IdealSheafData.ideal_comap_of_isOpenImmersion]
     exact (Ideal.comap_symm e).symm
-  have h0 : (f.appIso W.val).inv (e r) • x = 0 :=
+  have h0 : (f.appIso W.1).inv (e r) • x = 0 :=
     affine_sections_annihilated_of_idealPowerMultiple_eq_bot h W ha x
-  rwa [show (f.appIso W.val).inv (e r) = r from e.symm_apply_apply r] at h0
+  rwa [show (f.appIso W.1).inv (e r) = r from e.symm_apply_apply r] at h0
 
 /-- A fixed power of `I|_U` annihilating `M|_U` annihilates the sections of `M` over every affine
 open contained in `U`.
@@ -295,12 +295,12 @@ Such an affine open is the image of its preimage in `U`, and that preimage is an
 public theorem affine_sections_annihilated_of_idealPowerMultiple_restrict_eq_bot
     {X : Scheme.{u}} {I : X.IdealSheafData} {n : ℕ} {M : X.Modules} {U : X.Opens}
     (h : idealPowerMultiple (I.comap U.ι) n ((Scheme.Modules.restrictFunctor U.ι).obj M) = ⊥)
-    {V : X.affineOpens} (hVU : V.val ≤ U) {r : Γ(X, V.val)} (hr : r ∈ I.ideal V ^ n)
-    (x : Γ(M, V.val)) : r • x = 0 := by
+    {V : X.affineOpens} (hVU : V.1 ≤ U) {r : Γ(X, V.1)} (hr : r ∈ I.ideal V ^ n)
+    (x : Γ(M, V.1)) : r • x = 0 := by
   obtain ⟨W, rfl⟩ : ∃ W : U.toScheme.affineOpens,
-      (⟨U.ι ''ᵁ W.val, W.property.image_of_isOpenImmersion U.ι⟩ : X.affineOpens) = V :=
-    ⟨⟨U.ι ⁻¹ᵁ V.val,
-      V.property.preimage_of_isOpenImmersion U.ι (by rwa [Scheme.Opens.opensRange_ι])⟩,
+      (⟨U.ι ''ᵁ W.1, W.2.image_of_isOpenImmersion U.ι⟩ : X.affineOpens) = V :=
+    ⟨⟨U.ι ⁻¹ᵁ V.1,
+      V.2.preimage_of_isOpenImmersion U.ι (by rwa [Scheme.Opens.opensRange_ι])⟩,
       Subtype.ext (by simpa [Scheme.Hom.image_preimage_eq_opensRange_inf] using hVU)⟩
   exact affine_sections_annihilated_of_idealPowerMultiple_comap_eq_bot U.ι h W hr x
 
@@ -335,14 +335,14 @@ annihilates each member by `Stacks.Algebraization.idealPowerMultiple_eq_bot_of_l
 Stacks 0889 is stated for a Noetherian rather than a locally Noetherian scheme. -/
 public theorem isPowerAnnihilated_of_restrict {X : Scheme.{u}} [IsNoetherian X]
     (I : X.IdealSheafData) (M : X.Modules)
-    (h : ∀ U : X.affineOpens, IsPowerAnnihilated (I.comap U.val.ι)
-      ((Scheme.Modules.restrictFunctor U.val.ι).obj M)) :
+    (h : ∀ U : X.affineOpens, IsPowerAnnihilated (I.comap U.1.ι)
+      ((Scheme.Modules.restrictFunctor U.1.ι).obj M)) :
     IsPowerAnnihilated I M := by
-  have hbasis : TopologicalSpace.Opens.IsBasis (Set.range fun A : X.affineOpens => A.val) := by
+  have hbasis : TopologicalSpace.Opens.IsBasis (Set.range fun A : X.affineOpens => A.1) := by
     simpa using X.isBasis_affineOpens
   obtain ⟨κ, hκ, a, heq⟩ := hbasis.exists_iSup_eq_of_isCompact (⊤ : X.Opens) isCompact_univ
   obtain ⟨N, hN⟩ := Finite.exists_le fun k : κ => (h (a k)).choose
-  exact ⟨N, idealPowerMultiple_eq_bot_of_restrict I N M (fun k : κ => (a k).val) heq.symm
+  exact ⟨N, idealPowerMultiple_eq_bot_of_restrict I N M (fun k : κ => (a k).1) heq.symm
     fun k => idealPowerMultiple_eq_bot_of_le (h (a k)).choose_spec (hN k)⟩
 
 /-- **Tag 0888.** A sheaf of modules is annihilated by a power of `I` exactly when, for some

@@ -47,8 +47,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- If the inverse image of global sections along `h_U ⟶ X_V` is surjective, so is the
 restriction `AlgebraicGeometry.Space.restrictSectionAlong` to the fibre. -/
 theorem exists_restrictSectionAlong_eq_of_surjective {X XV : AlgebraicSpaces B S hS}
-    (pV : XV ⟶ X) (U : BigFppfOver B S hS) (jV : yoneda.obj U ⟶ XV.obj) (p : yoneda.obj U ⟶ X.obj)
-    (h : jV ≫ pV.hom = p) (G : Modules.{u, u} B S hS X.obj X.property)
+    (pV : XV ⟶ X) (U : BigFppfOver B S hS) (jV : yoneda.obj U ⟶ XV.1) (p : yoneda.obj U ⟶ X.1)
+    (h : jV ≫ pV.hom = p) (G : Modules.{u, u} B S hS X.1 X.2)
     (hs : Function.Surjective (globalSectionsPullbackMap B S hS (representedPointHom U jV)
       ((modulePullback B S hS pV).obj G)).hom)
     (t : spaceModuleSections (representedAlgebraicSpace B S hS U)
@@ -88,7 +88,7 @@ theorem openSiteObjectHomOfLE_comp {V W : ((BigFppfOver.toScheme B S hS).obj Y).
     (h : V ≤ W) :
     openSiteObjectHomOfLE Y h ≫ openSiteObjectHom B S hS Y W = openSiteObjectHom B S hS Y V := by
   refine Over.OverMorphism.ext (ObjectProperty.hom_ext _ ?_)
-  change ((BigFppfOver.toScheme B S hS).obj Y).homOfLE h ≫ W.ι = V.ι
+  show ((BigFppfOver.toScheme B S hS).obj Y).homOfLE h ≫ W.ι = V.ι
   exact Scheme.homOfLE_ι _ h
 
 /-- Morphisms into an open subscheme agree once composed with its inclusion. -/
@@ -141,7 +141,7 @@ def stalkPointToOpen : stalkPointObject Y y ⟶ openSiteObject B S hS Y W :=
 theorem stalkPointToOpen_comp_openSiteObjectHom :
     stalkPointToOpen Y W hy ≫ openSiteObjectHom B S hS Y W = stalkPointHom Y y := by
   refine Over.OverMorphism.ext (ObjectProperty.hom_ext _ ?_)
-  change W.fromSpecStalkOfMem y hy ≫ W.ι = _
+  show W.fromSpecStalkOfMem y hy ≫ W.ι = _
   exact Scheme.Opens.fromSpecStalkOfMem_ι W y hy
 
 /-- `Spec 𝒪_{Y,y} ⟶ V` followed by the inclusion `V ⊆ W` is `Spec 𝒪_{Y,y} ⟶ W`. -/
@@ -163,12 +163,12 @@ include hy in
 `V ⊆ W` of `y`, read on the algebraic spaces the two schemes represent. -/
 theorem exists_le_forall_globalSectionsRingHomSite_stalkPointToOpen_eq {ι : Type*}
     (s : Finset ι) (c : ι → RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS
-      (representedAlgebraicSpace B S hS (stalkPointObject Y y)).obj
-      (representedAlgebraicSpace B S hS (stalkPointObject Y y)).property).O).obj) :
+      (representedAlgebraicSpace B S hS (stalkPointObject Y y)).1
+      (representedAlgebraicSpace B S hS (stalkPointObject Y y)).2).O).obj) :
     ∃ (V : ((BigFppfOver.toScheme B S hS).obj Y).Opens) (_ : V ≤ W) (hyV : y ∈ V)
       (a : ι → RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS
-        (representedAlgebraicSpace B S hS (openSiteObject B S hS Y V)).obj
-        (representedAlgebraicSpace B S hS (openSiteObject B S hS Y V)).property).O).obj),
+        (representedAlgebraicSpace B S hS (openSiteObject B S hS Y V)).1
+        (representedAlgebraicSpace B S hS (openSiteObject B S hS Y V)).2).O).obj),
       ∀ i ∈ s, globalSectionsRingHomSite B S hS
         (representedSpaceMap B S hS (stalkPointToOpen Y V hyV)) (a i) = c i := by
   let T := stalkPointObject Y y

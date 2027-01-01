@@ -81,20 +81,20 @@ variable {X Y : AlgebraicSpaces B S hS}
 /-- On underlying sheaves of sets, the direct image of a map of sheaves of commutative rings is
 the direct image of the underlying map of sheaves of sets. -/
 theorem forgetRing_map_pushforwardCommRingFunctor_map
-    {R R' : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}} (φ : R ⟶ R') :
+    {R R' : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}} (φ : R ⟶ R') :
     (smallEtaleRingedTopos B S hS Y).forgetRing.map
         ((pushforwardCommRingFunctor t.toToposHom).map φ) =
       t.toToposHom.pushforward.map ((smallEtaleRingedTopos B S hS X).forgetRing.map φ) := by
   ext V y
   exact congrArg (fun m => (m.hom.app V).hom y)
     (Stacks.Sheaves.ToposPullback.forgetCommRingSheaf_map_pullbackCommRingSheafMap
-      (SmallEtale.topology B S hS Y.obj) t.toToposHom.pushforward φ)
+      (SmallEtale.topology B S hS Y.1) t.toToposHom.pushforward φ)
 
 /-- A map of sheaves of commutative rings on a small étale site is locally surjective exactly
 when its underlying map of sheaves of sets is an epimorphism. -/
 theorem isLocallySurjective_iff_epi_forgetRing_map {W : AlgebraicSpaces B S hS}
-    {R R' : Sheaf (SmallEtale.topology B S hS W.obj) CommRingCat.{u}} (φ : R ⟶ R') :
-    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS W.obj) φ.hom ↔
+    {R R' : Sheaf (SmallEtale.topology B S hS W.1) CommRingCat.{u}} (φ : R ⟶ R') :
+    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS W.1) φ.hom ↔
       Epi ((smallEtaleRingedTopos B S hS W).forgetRing.map φ) := by
   rw [← Sheaf.isLocallySurjective_iff_epi, Presheaf.isLocallySurjective_iff_whisker_forget]
   rfl
@@ -102,10 +102,10 @@ theorem isLocallySurjective_iff_epi_forgetRing_map {W : AlgebraicSpaces B S hS}
 /-- The direct image along an equivalence of topoi preserves and reflects surjective maps of
 sheaves of commutative rings. -/
 private theorem isLocallySurjective_pushforward_iff [t.toToposHom.pushforward.IsEquivalence]
-    {R R' : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}} (φ : R ⟶ R') :
-    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS Y.obj)
+    {R R' : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}} (φ : R ⟶ R') :
+    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS Y.1)
         ((pushforwardCommRingFunctor t.toToposHom).map φ).hom ↔
-      Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.obj) φ.hom := by
+      Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.1) φ.hom := by
   rw [isLocallySurjective_iff_epi_forgetRing_map, isLocallySurjective_iff_epi_forgetRing_map,
     forgetRing_map_pushforwardCommRingFunctor_map]
   exact t.toToposHom.pushforward.epi_map_iff_epi _
@@ -113,25 +113,25 @@ private theorem isLocallySurjective_pushforward_iff [t.toToposHom.pushforward.Is
 /-- The direct image along an equivalence of topoi preserves surjective maps of sheaves of
 commutative rings. -/
 theorem isLocallySurjective_pushforward [t.toToposHom.pushforward.IsEquivalence]
-    {R R' : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}} {φ : R ⟶ R'}
-    (hφ : Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.obj) φ.hom) :
-    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS Y.obj)
+    {R R' : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}} {φ : R ⟶ R'}
+    (hφ : Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.1) φ.hom) :
+    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS Y.1)
       ((pushforwardCommRingFunctor t.toToposHom).map φ).hom :=
   (isLocallySurjective_pushforward_iff t φ).2 hφ
 
 /-- The direct image along an equivalence of topoi reflects surjective maps of sheaves of
 commutative rings. -/
 theorem isLocallySurjective_of_pushforward [t.toToposHom.pushforward.IsEquivalence]
-    {R R' : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}} {φ : R ⟶ R'}
-    (hφ : Presheaf.IsLocallySurjective (SmallEtale.topology B S hS Y.obj)
+    {R R' : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}} {φ : R ⟶ R'}
+    (hφ : Presheaf.IsLocallySurjective (SmallEtale.topology B S hS Y.1)
       ((pushforwardCommRingFunctor t.toToposHom).map φ).hom) :
-    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.obj) φ.hom :=
+    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.1) φ.hom :=
   (isLocallySurjective_pushforward_iff t φ).1 hφ
 
 /-- The direct image along an equivalence of topoi reflects injective maps of sheaves of
 commutative rings. -/
 theorem injective_of_pushforward [t.toToposHom.pushforward.IsEquivalence]
-    {R R' : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}} {φ : R ⟶ R'}
+    {R R' : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}} {φ : R ⟶ R'}
     (hφ : ∀ V, Function.Injective
       (((pushforwardCommRingFunctor t.toToposHom).map φ).hom.app V)) (U) :
     Function.Injective (φ.hom.app U) := by
@@ -153,34 +153,32 @@ section Reduction
 
 /-- The reduction of an algebraic space (Stacks 047X), as an algebraic space. -/
 abbrev spaceReduction (X : AlgebraicSpaces B S hS) : AlgebraicSpaces B S hS :=
-  ⟨(reduction B S hS X.obj X.property).toFunctor,
-    (isAlgebraicSpaceStructure_reduction B S hS X.obj X.property).isClosedSubspace.1⟩
+  ⟨(reduction B S hS X.1 X.2).toFunctor,
+    (isAlgebraicSpaceStructure_reduction B S hS X.1 X.2).isClosedSubspace.1⟩
 
 /-- The inclusion of the reduction of an algebraic space. -/
 abbrev spaceReductionι (X : AlgebraicSpaces B S hS) : spaceReduction X ⟶ X :=
-  ObjectProperty.homMk (reduction B S hS X.obj X.property).ι
+  ObjectProperty.homMk (reduction B S hS X.1 X.2).ι
 
 /-- **The inclusion of the reduction is a thickening** (Stacks 05ZK): the reduction is a closed
 subspace with all the points of the space. -/
 theorem isThickeningHom_spaceReductionι (X : AlgebraicSpaces B S hS) :
     IsThickeningHom B S hS (spaceReductionι X) := by
-  have : Mono (spaceReductionι X).hom :=
-    inferInstanceAs (Mono (reduction B S hS X.obj X.property).ι)
+  have : Mono (spaceReductionι X).hom := inferInstanceAs (Mono (reduction B S hS X.1 X.2).ι)
   rw [isThickeningHom_iff_of_mono]
-  change IsThickening B S hS X (Subfunctor.range (reduction B S hS X.obj X.property).ι)
+  show IsThickening B S hS X (Subfunctor.range (reduction B S hS X.1 X.2).ι)
   rw [Subfunctor.range_ι]
-  exact ⟨(isAlgebraicSpaceStructure_reduction B S hS X.obj X.property).isClosedSubspace,
-    surjective_pointsMap_ι_reduction B S hS X.obj X.property⟩
+  exact ⟨(isAlgebraicSpaceStructure_reduction B S hS X.1 X.2).isClosedSubspace,
+    surjective_pointsMap_ι_reduction B S hS X.1 X.2⟩
 
 /-- A morphism of algebraic spaces restricts to the reductions (Stacks 03JJ: the reduction of the
 source is reduced, and the reduction of the target has every point). -/
 theorem exists_spaceReductionMap {Z Z' : AlgebraicSpaces B S hS} (i : Z ⟶ Z') :
-    ∃ g : (spaceReduction Z).obj ⟶ (reduction B S hS Z'.obj Z'.property).toFunctor,
-      g ≫ (reduction B S hS Z'.obj Z'.property).ι = (reduction B S hS Z.obj Z.property).ι ≫ i.hom :=
-  (exists_lift_closedSubspace_iff_pointsMap_range_subset B S hS Z'.property
-      (spaceReduction Z).property
-    _ (isAlgebraicSpaceStructure_reduction B S hS Z'.obj Z'.property).isClosedSubspace
-    (hasEtaleLocalProperty_isReduced_reduction B S hS Z.obj Z.property) _).2
+    ∃ g : (spaceReduction Z).1 ⟶ (reduction B S hS Z'.1 Z'.2).toFunctor,
+      g ≫ (reduction B S hS Z'.1 Z'.2).ι = (reduction B S hS Z.1 Z.2).ι ≫ i.hom :=
+  (exists_lift_closedSubspace_iff_pointsMap_range_subset B S hS Z'.2 (spaceReduction Z).2
+    _ (isAlgebraicSpaceStructure_reduction B S hS Z'.1 Z'.2).isClosedSubspace
+    (hasEtaleLocalProperty_isReduced_reduction B S hS Z.1 Z.2) _).2
       (by simp [range_pointsMap_ι_reduction])
 
 /-- The morphism of reductions induced by a morphism of algebraic spaces. -/
@@ -195,11 +193,11 @@ theorem spaceReductionMap_comp {Z Z' : AlgebraicSpaces B S hS} (i : Z ⟶ Z') :
 
 /-- The étale charts of the reduction are reduced schemes. -/
 theorem isReduced_chartSch_spaceReduction (X : AlgebraicSpaces B S hS)
-    (W : SmallEtale B S hS (spaceReduction X).obj) : IsReduced (chartSch W) :=
-  (exists_atlas_iff_forall_etale B S hS (spaceReduction X).obj
-    (fun T : Scheme.{u} => IsReduced T) (spaceReduction X).property).1
-      (hasEtaleLocalProperty_isReduced_reduction B S hS X.obj X.property)
-    W.obj.left W.obj.hom W.property
+    (W : SmallEtale B S hS (spaceReduction X).1) : IsReduced (chartSch W) :=
+  (exists_atlas_iff_forall_etale B S hS (spaceReduction X).1
+    (fun T : Scheme.{u} => IsReduced T) (spaceReduction X).2).1
+      (hasEtaleLocalProperty_isReduced_reduction B S hS X.1 X.2)
+    W.obj.left W.obj.hom W.2
 
 end Reduction
 
@@ -256,12 +254,12 @@ theorem isLocallySurjective_fSharp_of_comp_eq {Z Z' Zr Zr' : AlgebraicSpaces B S
       (smallEtaleRingedToposHom B S hS r))
     (hr' : Deformation.ToposThickening.IsThickening.{u, u + 1, u, u, u + 1, u}
       (smallEtaleRingedToposHom B S hS r')) :
-    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS Zr'.obj)
+    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS Zr'.1)
       (smallEtaleRingedToposHom B S hS c).fSharp.hom := by
   have := hi.1
   have := hr'.1
   have hp := isLocallySurjective_pushforward (smallEtaleRingedToposHom B S hS i) hr.2.1
-  have h2 : Presheaf.IsLocallySurjective (SmallEtale.topology B S hS Z'.obj)
+  have h2 : Presheaf.IsLocallySurjective (SmallEtale.topology B S hS Z'.1)
       (smallEtaleRingedToposHom B S hS (c ≫ r')).fSharp.hom := by
     rw [hc, smallEtaleRingedToposHom_fSharp_comp_eq r i]
     have := hi.2.1
@@ -295,10 +293,10 @@ theorem kernelIsLocallyNilpotent_pushforward_fSharp_of_comp_eq
       (smallEtaleRingedToposHom B S hS r))
     (hr' : Deformation.ToposThickening.IsThickening.{u, u + 1, u, u, u + 1, u}
       (smallEtaleRingedToposHom B S hS r')) :
-    KernelIsLocallyNilpotent (SmallEtale.topology B S hS Z'.obj)
+    KernelIsLocallyNilpotent (SmallEtale.topology B S hS Z'.1)
       ((pushforwardCommRingFunctor (smallEtaleRingedToposHom B S hS r').toToposHom).map
         (smallEtaleRingedToposHom B S hS c).fSharp) := by
-  have hk : KernelIsLocallyNilpotent (SmallEtale.topology B S hS Z'.obj)
+  have hk : KernelIsLocallyNilpotent (SmallEtale.topology B S hS Z'.1)
       (smallEtaleRingedToposHom B S hS (c ≫ r')).fSharp := by
     have := hi.1
     rw [hc, smallEtaleRingedToposHom_fSharp_comp_eq r i]
@@ -322,13 +320,13 @@ theorem isEquivalence_and_isIso_of_comp_eq {Z Z' Zr Zr' : AlgebraicSpaces B S hS
       (smallEtaleRingedToposHom B S hS r))
     (hr' : Deformation.ToposThickening.IsThickening.{u, u + 1, u, u, u + 1, u}
       (smallEtaleRingedToposHom B S hS r'))
-    (hred : ∀ W : SmallEtale B S hS Zr'.obj, IsReduced (chartSch W)) :
+    (hred : ∀ W : SmallEtale B S hS Zr'.1, IsReduced (chartSch W)) :
     (smallEtaleRingedToposHom B S hS c).toToposHom.pushforward.IsEquivalence ∧
       IsIso (smallEtaleRingedToposHom B S hS c).fSharp := by
   refine ⟨isEquivalence_pushforward_of_comp_eq hc hi hr hr', ?_⟩
   have hsurj := isLocallySurjective_fSharp_of_comp_eq hc hi hr hr'
   have hk3 := kernelIsLocallyNilpotent_pushforward_fSharp_of_comp_eq hc hi hr hr'
-  have hredsec : ∀ (V : SmallEtale B S hS Z'.obj)
+  have hredsec : ∀ (V : SmallEtale B S hS Z'.1)
       (x : ToType (((pushforwardCommRingFunctor (smallEtaleRingedToposHom B S hS r').toToposHom).obj
         (smallEtaleRingedTopos B S hS Zr').O).obj.obj (op V))),
       IsNilpotent x → x = 0 := by
@@ -347,7 +345,7 @@ theorem isEquivalence_and_isIso_of_comp_eq {Z Z' Zr Zr' : AlgebraicSpaces B S hS
     have hsep := ((isSheaf_iff_isSheaf_of_type _ _).mp
       ((smallEtaleRingedTopos B S hS Z').forgetRing.obj
         ((pushforwardCommRingFunctor (smallEtaleRingedToposHom B S hS r').toToposHom).obj
-          (smallEtaleRingedTopos B S hS Zr').O)).property).isSeparated T hT
+          (smallEtaleRingedTopos B S hS Zr').O)).cond).isSeparated T hT
     refine hsep.ext fun W p hp => ?_
     refine (hredsec W _ (hTx p hp)).trans ?_
     exact (map_zero ((((pushforwardCommRingFunctor

@@ -126,7 +126,7 @@ private lemma mem_of_isColimit {J : Type*} [Category J] {G : J ⥤ AddCommGrpCat
   have h' := ConcreteCategory.congr_hom h a
   simp only [ConcreteCategory.comp_apply, AddCommGrpCat.hom_ofHom,
     AddMonoidHom.id_apply] at h'
-  exact h' ▸ (ConcreteCategory.hom (hc.desc d) a).property
+  exact h' ▸ (ConcreteCategory.hom (hc.desc d) a).2
 
 private lemma preservesColimitsOfShape_discrete_nat_of_compact {D : Type u}
     [Category.{v} D] [Preadditive D] [HasCountableCoproducts D] (K : D)
@@ -158,7 +158,7 @@ private lemma preservesColimitsOfShape_discrete_nat_of_compact {D : Type u}
     intro i f
     have heq : eDS (DirectSum.of _ i f) = DirectSum.of _ (ULift.up i) f :=
       DirectSum.equivCongrLeft_of (β := fun j : ℕ => (K ⟶ E j)) eIdx (ULift.up i) f
-    change (DirectSum.toAddMonoid
+    show (DirectSum.toAddMonoid
         (fun j : ℕ => Preadditive.rightComp K (Limits.Sigma.ι E j)))
         (DirectSum.of (fun j : ℕ => (K ⟶ E j)) i f) =
       (CategoryTheory.cofanMap K (fun j : ULift.{w} ℕ => Limits.Sigma.ι E j.down))
@@ -184,7 +184,7 @@ private lemma preservesColimitsOfShape_discrete_nat_of_compact {D : Type u}
       (sigmaComparison (preadditiveCoyoneda.obj (Opposite.op K)) E).hom (ι₀ i g)
         = g ≫ Limits.Sigma.ι E i := by
     intro i g
-    change ((Limits.Sigma.ι (fun i => (preadditiveCoyoneda.obj (Opposite.op K)).obj (E i)) i) ≫
+    show ((Limits.Sigma.ι (fun i => (preadditiveCoyoneda.obj (Opposite.op K)).obj (E i)) i) ≫
       sigmaComparison (preadditiveCoyoneda.obj (Opposite.op K)) E).hom g = _
     rw [ι_comp_sigmaComparison]
     rfl
@@ -272,7 +272,7 @@ private lemma exists_upper_cohomology_bound_of_compact
   let H := DerivedCategory.homologyFunctor A i
   have hFn : IsZero (H.obj (DerivedCategory.Q.obj (F₀.obj n))) := by
     have : (DerivedCategory.Q.obj (F₀.obj n)).IsLE (n : ℤ) := by
-      change (DerivedCategory.Q.obj (K₀.truncLE (n : ℤ))).IsLE (n : ℤ)
+      show (DerivedCategory.Q.obj (K₀.truncLE (n : ℤ))).IsLE (n : ℤ)
       rw [DerivedCategory.isLE_Q_obj_iff]
       infer_instance
     exact DerivedCategory.isZero_of_isLE _ (n : ℤ) i hi
@@ -568,7 +568,7 @@ private lemma exists_retract_finite_term
   have : PreservesColimitsOfShape (Discrete {i // ¬ p i}) (DerivedCategory.Q (C := A)) :=
     CochainComplex.KFlat.CoproductBridge.preservesCoproducts_Q_of_grothendieck _
   have hco : IsColimit (Cofan.mk (G.obj (∐ E')) (fun i => G.map (Limits.Sigma.ι E' i))) :=
-    (isColimitMapCoconeCofanMkEquiv G E' (Limits.Sigma.ι E')).toFun
+    (isColimitMapCoconeCofanMkEquiv G E' (Limits.Sigma.ι E')).1
       (isColimitOfPreserves G (coproductIsCoproduct E'))
   obtain ⟨t, ht⟩ := exists_finite_support_of_compact _ hco (r.i ≫ DerivedCategory.Q.map π₀)
   let s' : Finset I := s ∪ t.image Subtype.val
@@ -577,10 +577,10 @@ private lemma exists_retract_finite_term
     (fun i hi => Finset.mem_union_left _ hi)
   let π : L ⟶ T.obj (∐ fun i : {i // ¬ q i} => E i) := π₀ ≫ T.map ρ
   have hπ : r.i ≫ DerivedCategory.Q.map π = 0 := by
-    change r.i ≫ DerivedCategory.Q.map (π₀ ≫ T.map ρ) = 0
+    show r.i ≫ DerivedCategory.Q.map (π₀ ≫ T.map ρ) = 0
     rw [CategoryTheory.Functor.map_comp, ← Category.assoc]
     refine ht _ _ fun i hi => ?_
-    change G.map (Limits.Sigma.ι E' i) ≫ G.map ρ = 0
+    show G.map (Limits.Sigma.ι E' i) ≫ G.map ρ = 0
     rw [← G.map_comp, hρzero i (Finset.mem_union_right _ (Finset.mem_image.mpr ⟨i, hi, rfl⟩)),
       G.map_zero]
   have hπc : π.f c = e.hom ≫ summandProjection E (fun i => ¬ q i) ≫

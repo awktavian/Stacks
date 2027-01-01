@@ -975,7 +975,7 @@ theorem isAssociativeIntersectionProduct_of_field
     IsAssociativeIntersectionProduct (fieldChowSituation k) (fun _ _ ↦ rfl)
       (gysinSystemOfInvertible (fieldChowSituation k)) sX a b g d Dc n m l hpp :=
   isAssociativeIntersectionProduct k (gysinSystemOfInvertible (fieldChowSituation k))
-    hpp sX a b g d Dc n m l
+    (flatPullbackDescends _) hpp sX a b g d Dc n m l
     (commutesDiagonalCapExteriorFirst_of_field k hpp sX a b g d Dc n m l)
     (commutesDiagonalCapExteriorSecond_of_field k hpp sX a b g d Dc n m l) hcommute
 

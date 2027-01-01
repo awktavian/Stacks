@@ -70,24 +70,21 @@ the abelian complex underlying a K-injective complex of modules.**  This is the 
 `etaleAbelianExtendForgetAdj` transported to homotopy categories: on the other side of it the
 statement is about extension of coefficients, which is exact on torsion-free complexes. -/
 theorem forgetToAbelian_precomp_bijective_of_isTorsionFree
-    {K L : CochainComplex (EtaleAbelianSheaves.{u, r} X) ℤ} (q : K ⟶ L)
-    [haveI := etaleAbelianSheaves_hasSheafify.{u, r} X; QuasiIso q]
+    {K L : CochainComplex (EtaleAbelianSheaves.{u, r} X) ℤ} (q : K ⟶ L) [QuasiIso q]
     (hK : ∀ i V, Module.IsTorsionFree ℤ ((K.X i).obj.obj V))
     (hL : ∀ i V, Module.IsTorsionFree ℤ ((L.X i).obj.obj V))
     (I : CochainComplex (EtaleModules.{u, r} Λ X) ℤ) [I.IsKInjective] :
     let Q := HomotopyCategory.quotient (EtaleAbelianSheaves.{u, r} X) (.up ℤ)
     let V := (etaleModuleForgetToAbelian.{u, r} Λ X).mapHomotopyCategory (.up ℤ)
     Function.Bijective (fun a : Q.obj L ⟶ V.obj
-      ((HomotopyCategory.quotient _ (.up ℤ)).obj I) => Q.map q ≫ a) :=
-  haveI := etaleAbelianSheaves_hasSheafify.{u, r} X
-  by
+      ((HomotopyCategory.quotient _ (.up ℤ)).obj I) => Q.map q ≫ a) := by
   let F := (etaleAbelianSheafExtend.{u, r} Λ X).mapHomotopyCategory (.up ℤ)
   let Q := HomotopyCategory.quotient (EtaleAbelianSheaves.{u, r} X) (.up ℤ)
   apply adjunction_precomp_bijective
     ((etaleAbelianExtendForgetAdj.{u, r} Λ X).mapHomotopyCategory (.up ℤ))
   have hiso : IsIso (DerivedCategory.Qh.map (F.map (Q.map q))) := by
     apply Localization.inverts DerivedCategory.Qh (HomotopyCategory.quasiIso _ (.up ℤ))
-    change HomotopyCategory.quasiIso _ (.up ℤ)
+    show HomotopyCategory.quasiIso _ (.up ℤ)
       ((HomotopyCategory.quotient _ (.up ℤ)).map
         (((etaleAbelianSheafExtend.{u, r} Λ X).mapHomologicalComplex (.up ℤ)).map q))
     rw [HomotopyCategory.quotient_map_mem_quasiIso_iff]
@@ -102,17 +99,13 @@ the homotopy category.**  The right calculus of fractions is refined away using 
 resolution: any quasi-isomorphism onto the source is refined by one out of a torsion-free
 complex, where the previous lemma applies. -/
 theorem qh_map_bijective_of_isLE_of_isTorsionFree
-    (K : CochainComplex (EtaleAbelianSheaves.{u, r} X) ℤ) (n : ℤ)
-    [haveI := etaleAbelianSheaves_hasSheafify.{u, r} X; K.IsLE n]
+    (K : CochainComplex (EtaleAbelianSheaves.{u, r} X) ℤ) (n : ℤ) [K.IsLE n]
     (hK : ∀ i V, Module.IsTorsionFree ℤ ((K.X i).obj.obj V))
     (I : CochainComplex (EtaleModules.{u, r} Λ X) ℤ) [I.IsKInjective] :
-    haveI := etaleAbelianSheaves_hasSheafify.{u, r} X
     let Q := HomotopyCategory.quotient (EtaleAbelianSheaves.{u, r} X) (.up ℤ)
     let G := (etaleModuleForgetToAbelian.{u, r} Λ X).mapHomologicalComplex (.up ℤ)
     Function.Bijective (DerivedCategory.Qh.map :
-      (Q.obj K ⟶ Q.obj (G.obj I)) → _) :=
-  haveI := etaleAbelianSheaves_hasSheafify.{u, r} X
-  by
+      (Q.obj K ⟶ Q.obj (G.obj I)) → _) := by
   let Q := HomotopyCategory.quotient (EtaleAbelianSheaves.{u, r} X) (.up ℤ)
   apply localization_map_bijective_of_refinements (HomotopyCategory.quasiIso _ (.up ℤ))
   intro Z s hs

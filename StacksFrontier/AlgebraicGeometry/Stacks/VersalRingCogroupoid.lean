@@ -112,8 +112,8 @@ def IsCogroupoid {A B : C} (s t : A ⟶ B) [HasPushout s t] (c : B ⟶ pushout s
   ∀ T : C, Nonempty (PointwiseGroupoid.{max w v}
     (fun a : ULift.{w} (B ⟶ T) => (ULift.up (s ≫ a.down) : ULift.{w} (A ⟶ T)))
     (fun a : ULift.{w} (B ⟶ T) => (ULift.up (t ≫ a.down) : ULift.{w} (A ⟶ T)))
-    (fun q => ULift.up (c ≫ pushout.desc q.val.1.down q.val.2.down
-      (show s ≫ q.val.1.down = t ≫ q.val.2.down from congrArg ULift.down q.property))))
+    (fun q => ULift.up (c ≫ pushout.desc q.1.1.down q.1.2.down
+      (show s ≫ q.1.1.down = t ≫ q.1.2.down from congrArg ULift.down q.2))))
 
 end Cogroupoid
 
@@ -151,23 +151,24 @@ theorem comp_app_down (P : RepresentablePresentation.{u, v, w} C) {T : C}
         (uliftCoyoneda.{w}.map P.source.op)
         (uliftCoyoneda.{w}.map P.target.op)).obj T) :
     (P.comp.app T q).down =
-      P.comultiplication ≫ pushout.desc q.val.1.down q.val.2.down
-        (show P.source ≫ q.val.1.down = P.target ≫ q.val.2.down from
-          congrArg ULift.down q.property) := by
-  have hq : P.source ≫ q.val.1.down = P.target ≫ q.val.2.down := congrArg ULift.down q.property
+      P.comultiplication ≫ pushout.desc q.1.1.down q.1.2.down
+        (show P.source ≫ q.1.1.down = P.target ≫ q.1.2.down from
+          congrArg ULift.down q.2) := by
+  have hq : P.source ≫ q.1.1.down = P.target ≫ q.1.2.down := congrArg ULift.down q.2
   have hpair : (composableArrows (uliftCoyoneda.{w}.obj (op P.objects))
       (uliftCoyoneda.{w}.obj (op P.arrows))
       (uliftCoyoneda.{w}.map P.source.op)
       (uliftCoyoneda.{w}.map P.target.op)).map
-      (pushout.desc q.val.1.down q.val.2.down hq) P.pushoutPair = q := by
+      (pushout.desc q.1.1.down q.1.2.down hq) P.pushoutPair = q := by
     apply Subtype.ext
-    change (ULift.up (pushout.inl P.source P.target ≫
-          pushout.desc q.val.1.down q.val.2.down hq),
+    show (ULift.up (pushout.inl P.source P.target ≫
+          pushout.desc q.1.1.down q.1.2.down hq),
         ULift.up (pushout.inr P.source P.target ≫
-          pushout.desc q.val.1.down q.val.2.down hq)) = q.val
+          pushout.desc q.1.1.down q.1.2.down hq)) = q.1
     rw [pushout.inl_desc, pushout.inr_desc]
+    rfl
   have hnat := NatTrans.naturality_apply P.comp
-    (pushout.desc q.val.1.down q.val.2.down hq) P.pushoutPair
+    (pushout.desc q.1.1.down q.1.2.down hq) P.pushoutPair
   rw [hpair] at hnat
   rw [hnat]
   rfl
@@ -192,7 +193,7 @@ theorem source_comp_comultiplication (P : RepresentablePresentation.{u, v, w} C)
     P.source ≫ P.comultiplication =
       P.source ≫ pushout.inr P.source P.target := by
   obtain ⟨H⟩ := P.pointwiseGroupoid (pushout P.source P.target)
-  exact congrArg ULift.down (H.source_comp _ _ P.pushoutPair.property)
+  exact congrArg ULift.down (H.source_comp _ _ P.pushoutPair.2)
 
 /-- The target of a composite is the target of its first factor: the cogroupoid identity
 `t ≫ c = t ≫ inl`. -/
@@ -200,7 +201,7 @@ theorem target_comp_comultiplication (P : RepresentablePresentation.{u, v, w} C)
     P.target ≫ P.comultiplication =
       P.target ≫ pushout.inl P.source P.target := by
   obtain ⟨H⟩ := P.pointwiseGroupoid (pushout P.source P.target)
-  exact congrArg ULift.down (H.target_comp _ _ P.pushoutPair.property)
+  exact congrArg ULift.down (H.target_comp _ _ P.pushoutPair.2)
 
 end RepresentablePresentation
 

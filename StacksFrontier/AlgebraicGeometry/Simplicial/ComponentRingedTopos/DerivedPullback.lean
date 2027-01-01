@@ -95,7 +95,7 @@ noncomputable def derivedTransitionComparison {m n : SimplexCategory} (φ : m �
 
 /-- The derived pullback along a simplex map is a left derived functor of degreewise pullback,
 with the canonical comparison as its counit. -/
-theorem isLeftDerivedFunctor_derivedTransitionPullback {m n : SimplexCategory} (φ : m ⟶ n) :
+instance isLeftDerivedFunctor_derivedTransitionPullback {m n : SimplexCategory} (φ : m ⟶ n) :
     (S.derivedTransitionPullback O φ).IsLeftDerivedFunctor (S.derivedTransitionComparison O φ)
       (targetQuasiIso (S.componentRingedTopos O m)) :=
   inferInstanceAs
@@ -106,9 +106,6 @@ theorem isLeftDerivedFunctor_derivedTransitionPullback {m n : SimplexCategory} (
           (S.transitionRingedToposHom O φ)).totalLeftDerivedCounit DerivedCategory.Qh
         (targetQuasiIso (S.componentRingedTopos O m)))
       (targetQuasiIso (S.componentRingedTopos O m)))
-
-attribute [local instance]
-  CategoryTheory.SimplicialSiteSituation.isLeftDerivedFunctor_derivedTransitionPullback
 
 /-- The comparison from the composite of the two derived pullbacks to degreewise pullback along
 the transition of the composite simplex map. Its three factors are the comparison for

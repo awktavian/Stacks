@@ -145,7 +145,7 @@ private theorem cechLeg_zero_surjective :
     apply Arrow.cech_hom_ext
     intro i
     have hi : i = Fin.last 0 := by
-      change i = (0 : Fin 1)
+      show i = (0 : Fin 1)
       exact @Subsingleton.elim (Fin 1) (inferInstance : Subsingleton (Fin 1)) i 0
     subst hi
     rw [← Category.assoc, cechι_comp_cechLegRetraction, Category.id_comp, Category.comp_id]
@@ -170,17 +170,18 @@ private theorem cechGeneratorRetraction_generator (N : ModuleCat.{w} A)
     (n : SimplexCategory) (i : Fin (n.len + 1))
     (x : ModuleCat.restrictModule R A N) :
     cechGeneratorRetraction R A N n i (ModuleCat.cechGenerator R A N n i x) = x := by
-  change cechAugmentation R A n 1 • (x : N) = x
+  show cechAugmentation R A n 1 • (x : N) = x
   simp
 
 private theorem cechGenerator_zero_bijective (N : ModuleCat.{w} A) :
     Function.Bijective (ModuleCat.cechGenerator R A N ⟨0⟩ (Fin.last 0)) := by
   refine ⟨fun x y h => ?_, fun x => ?_⟩
   · have := congrArg (cechGeneratorRetraction R A N ⟨0⟩ (Fin.last 0)) h
-    change (x : N) = (y : N)
+    show (x : N) = (y : N)
     exact (cechGeneratorRetraction_generator R A N ⟨0⟩ (Fin.last 0) x).symm.trans
       (this.trans (cechGeneratorRetraction_generator R A N ⟨0⟩ (Fin.last 0) y))
-  · induction x using TensorProduct.inductionOn with
+  · induction x using TensorProduct.induction_on with
+    | zero => exact ⟨0, map_zero _⟩
     | add x y hx hy =>
       obtain ⟨a, rfl⟩ := hx
       obtain ⟨b, rfl⟩ := hy
@@ -274,7 +275,8 @@ private noncomputable def cechDegreeOneRetraction :
 private theorem cechDegreeOneRetraction_transitionGen
     (z : A ⊗[R] ModuleCat.restrictModule R A D.module) :
     cechDegreeOneRetraction R A D (ModuleCat.transitionGen D ⟨1⟩ 0 (Fin.last 1) z) = z := by
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => rw [map_zero, map_zero]
   | add x y hx hy => simp only [map_add, hx, hy]
   | tmul a n =>
     rw [ModuleCat.transitionGen_tmul]
@@ -283,7 +285,7 @@ private theorem cechDegreeOneRetraction_transitionGen
         (M := ModuleCat.liftedModule A D.module)
         (ModuleCat.cechLeg R A ⟨1⟩ 0 (ULift.up a)) (ULift.up (n : D.module)) _
         (ModuleCat.cechGenerator_eq_tmul R A D.module ⟨1⟩ (Fin.last 1) n))).trans ?_
-    change cechTensorRingMap R A (ModuleCat.cechLeg R A ⟨1⟩ 0 (ULift.up a)) •
+    show cechTensorRingMap R A (ModuleCat.cechLeg R A ⟨1⟩ 0 (ULift.up a)) •
       ((1 : A) ⊗ₜ[R] n) = _
     rw [cechTensorRingMap_leg]
     simp only [ite_true, ModuleCat.targetTensor_smul_tmul, mul_one]
@@ -363,7 +365,7 @@ private theorem coface_equalizer_iff (x : ModuleCat.restrictModule R A D.module)
   have he : ModuleCat.transitionGen D ⟨1⟩ 0 (Fin.last 1) ((1 : A) ⊗ₜ[R] x) =
       ModuleCat.cechGenerator R A D.module ⟨1⟩ (Fin.last 1) x := by
     rw [ModuleCat.transitionGen_tmul]
-    change ModuleCat.cechLeg R A ⟨1⟩ 0 1 • _ = _
+    show ModuleCat.cechLeg R A ⟨1⟩ 0 1 • _ = _
     rw [map_one, one_smul]
   refine ⟨fun h => ?_, fun h => ?_⟩
   · have hh := eq_of_heq (h₀.symm.trans (h.trans h₁))
@@ -374,7 +376,7 @@ private theorem coface_equalizer_iff (x : ModuleCat.restrictModule R A D.module)
   · change D.transitionRestrictScalars R A (x ⊗ₜ[R] (1 : A)) = (1 : A) ⊗ₜ[R] x at h
     have hh : ModuleCat.transitionBase D ⟨1⟩ 0 (Fin.last 1) x =
         ModuleCat.cechGenerator R A D.module ⟨1⟩ (Fin.last 1) x := by
-      change ModuleCat.transitionGen D ⟨1⟩ 0 (Fin.last 1)
+      show ModuleCat.transitionGen D ⟨1⟩ 0 (Fin.last 1)
         (D.transitionRestrictScalars R A (x ⊗ₜ[R] (1 : A))) = _
       rw [h, he]
     exact h₀.trans ((heq_of_eq hh.symm).trans h₁.symm)
@@ -480,26 +482,26 @@ private theorem descentComparisonLinearIso_spec
 private theorem transition_smul_tmul_invariant (a b : A)
     (m : ModuleCat.invariantSubmodule R A D) :
     D.transitionRestrictScalars R A
-      (((a • (m.val : D.module) : D.module) :
+      (((a • (m.1 : D.module) : D.module) :
         ModuleCat.restrictModule R A D.module) ⊗ₜ[R] b) =
-    a ⊗ₜ[R] ((b • (m.val : D.module) : D.module) :
+    a ⊗ₜ[R] ((b • (m.1 : D.module) : D.module) :
       ModuleCat.restrictModule R A D.module) := by
   have hsource :
-      (((a • (m.val : D.module) : D.module) :
+      (((a • (m.1 : D.module) : D.module) :
         ModuleCat.restrictModule R A D.module) ⊗ₜ[R] b) =
         (a ⊗ₜ[R] b : A ⊗[R] A) •
-          ((m.val : ModuleCat.restrictModule R A D.module) ⊗ₜ[R] (1 : A)) := by
+          ((m.1 : ModuleCat.restrictModule R A D.module) ⊗ₜ[R] (1 : A)) := by
     rw [ModuleCat.sourceTensor_smul_tmul, mul_one]
     congr 1
-  have hinv₀ := m.property
+  have hinv₀ := m.2
   change D.transitionRestrictScalars R A
-      (m.val ⊗ₜ[R] (1 : A)) = (1 : A) ⊗ₜ[R] m.val at hinv₀
-  have hinv : D.transition (m.val ⊗ₜ[R] (1 : A)) =
-      (1 : A) ⊗ₜ[R] m.val := by
+      (m.1 ⊗ₜ[R] (1 : A)) = (1 : A) ⊗ₜ[R] m.1 at hinv₀
+  have hinv : D.transition (m.1 ⊗ₜ[R] (1 : A)) =
+      (1 : A) ⊗ₜ[R] m.1 := by
     simpa only [DescentData.transitionRestrictScalars_apply] using hinv₀
   rw [hsource]
-  change D.transition ((a ⊗ₜ[R] b : A ⊗[R] A) •
-      ((m.val : ModuleCat.restrictModule R A D.module) ⊗ₜ[R] (1 : A))) = _
+  show D.transition ((a ⊗ₜ[R] b : A ⊗[R] A) •
+      ((m.1 : ModuleCat.restrictModule R A D.module) ⊗ₜ[R] (1 : A))) = _
   rw [D.transition.map_smul, hinv, ModuleCat.targetTensor_smul_tmul, mul_one]
   congr 1
 
@@ -508,15 +510,15 @@ private theorem descentCounitLinearEquiv_tmul
       (Algebra.linearMap R A))
     (D : DescentData.{u, v, w} R A)
     (a : A) (m : ModuleCat.invariantSubmodule R A D) :
-    descentCounitLinearEquiv R A h D (a ⊗ₜ[R] m) = a • (m.val : D.module) := by
+    descentCounitLinearEquiv R A h D (a ⊗ₜ[R] m) = a • (m.1 : D.module) := by
   have hcmp₁ : ModuleCat.DescentData.descentComparisonHom R A D
       (ULift.up (descentCounitLinearEquiv R A h D (a ⊗ₜ[R] m))) =
-      a ⊗ₜ[R] (m.val : ModuleCat.restrictModule R A D.module) :=
+      a ⊗ₜ[R] (m.1 : ModuleCat.restrictModule R A D.module) :=
     descentComparisonLinearIso_spec R A h D (a ⊗ₜ[R] m)
   have hcmp₂ : ModuleCat.DescentData.descentComparisonHom R A D
-      (ULift.up (a • (m.val : D.module))) =
-      a ⊗ₜ[R] (m.val : ModuleCat.restrictModule R A D.module) := by
-    rw [ModuleCat.DescentData.descentComparisonHom_apply R A D (a • (m.val : D.module))]
+      (ULift.up (a • (m.1 : D.module))) =
+      a ⊗ₜ[R] (m.1 : ModuleCat.restrictModule R A D.module) := by
+    rw [ModuleCat.DescentData.descentComparisonHom_apply R A D (a • (m.1 : D.module))]
     exact (transition_smul_tmul_invariant R A D a 1 m).trans (by rw [one_smul])
   exact congrArg ULift.down (descentComparisonHom_injective R A D (hcmp₁.trans hcmp₂.symm))
 
@@ -533,10 +535,11 @@ private theorem canonicalMap_bijective_of_faithfullyFlat
       (descentCounitLinearEquiv R A h D).toLinearMap := by
     apply LinearMap.ext
     intro x
-    induction x using TensorProduct.inductionOn with
+    induction x using TensorProduct.induction_on with
+    | zero => simp
     | add x y hx hy => simp [map_add, hx, hy]
     | tmul a m =>
-      change a • (show D.module from m.val) =
+      show a • (show D.module from m.val) =
         descentCounitLinearEquiv R A h D (a ⊗ₜ[R] m)
       exact (descentCounitLinearEquiv_tmul R A h D a
         (show ModuleCat.invariantSubmodule R A D from m)).symm

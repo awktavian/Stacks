@@ -22,16 +22,6 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance] pointTopology
 
-/- Instance search for pullbacks of presheaves on `BigFppfOver B S hS` times out under Lean
-v4.35.0; supply the functor-category instance. -/
-local instance (priority := high) {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  functorCategoryHasLimitsOfShape
-
-local instance (priority := high) {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-    {Y Z W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : Y ⟶ W) (g : Z ⟶ W) : HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit (cospan f g)
-
 /-! ### Enlarging a quasi-compact open subspace
 
 The induction principle of Stacks 09IT: a property of the quasi-compact open subspaces of a
@@ -51,7 +41,7 @@ theorem isOpenImmersion_id (B : BigFppfSite.{u}) (S : Scheme.{u})
   have hIso : IsIso f' :=
     Functor.FullyFaithful.isIso_of_isIso_map Yoneda.fullyFaithful f'
   let : IsIso f' := hIso
-  change AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map f')
+  show AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map f')
   infer_instance
 
 /-- Every open set of points of an algebraic space is the point set of an open subspace. -/
@@ -62,8 +52,8 @@ private theorem exists_openSubspace_of_isOpen
     ∃ (G : Subfunctor F) (_hG : IsOpenSubspace B S hS G),
       Set.range (pointsMap B S hS G.toFunctor G.ι) = T := by
   let : TopologicalSpace (points B S hS F) := pointTopology B S hS F
-  refine ⟨((openSubspacesOrderIso B S hS F hF).symm ⟨T, hT⟩).val,
-    ((openSubspacesOrderIso B S hS F hF).symm ⟨T, hT⟩).property, ?_⟩
+  refine ⟨((openSubspacesOrderIso B S hS F hF).symm ⟨T, hT⟩).1,
+    ((openSubspacesOrderIso B S hS F hF).symm ⟨T, hT⟩).2, ?_⟩
   rw [← openSubspacesOrderIso_apply B S hS F hF
     ((openSubspacesOrderIso B S hS F hF).symm ⟨T, hT⟩)]
   simp
@@ -128,7 +118,7 @@ private theorem open_le_of_points
     pointTopology B S hS X
   let e := openSubspacesOrderIso B S hS X hX
   have hle : e ⟨U, hU⟩ ≤ e ⟨V, hV⟩ := by
-    change (e ⟨U, hU⟩).carrier ⊆ (e ⟨V, hV⟩).carrier
+    change (e ⟨U, hU⟩).1 ⊆ (e ⟨V, hV⟩).1
     simpa only [e, openSubspacesOrderIso_apply] using hpoints
   exact e.le_iff_le.mp hle
 
@@ -261,7 +251,7 @@ private theorem isElementaryDistinguishedSquare_openEnlargement
     apply isClosed_compl_iff.mpr
     rw [← openSubspacesOrderIso_apply
       B S hS D.toFunctor hD.1 ⟨Left, hLeft⟩]
-    exact (eD ⟨Left, hLeft⟩).is_open'
+    exact (eD ⟨Left, hLeft⟩).2
   let CD := reducedClosedSubspace B S hS D.toFunctor hD.1
     (Set.range (pointsMap B S hS Left.toFunctor Left.ι))ᶜ hclosed
   have hCDclosed : IsClosedSubspace B S hS CD :=
@@ -539,7 +529,7 @@ theorem enlargement_step
         (Set.range (pointsMap B S hS W.toFunctor W.ι) ∩
           Set.range (pointsMap B S hS Wp gW)))
     (D : Subfunctor X) (hDopen : IsOpenSubspace B S hS D)
-    (hDqc : IsQuasiCompactSpace B S hS D.toFunctor)
+    (hDqc : IsQuasiCompactSpace B S hS D.toFunctor) (hWD : W ≤ D)
     (hDrange : Set.range (pointsMap B S hS D.toFunctor D.ι) =
       Set.range (pointsMap B S hS W.toFunctor W.ι) ∪
         Set.range (pointsMap B S hS Wp gW)) :

@@ -100,8 +100,8 @@ variable {X : Scheme.{u}}
 private theorem fromSpecStalk_eq_fromSpec_comap_germ {U : X.affineOpens} {ξ : X}
     (hξU : ξ ∈ (U : X.Opens)) (r : PrimeSpectrum (X.presheaf.stalk ξ)) :
     X.fromSpecStalk ξ r =
-      U.property.fromSpec (PrimeSpectrum.comap (X.presheaf.germ (U : X.Opens) ξ hξU).hom r) := by
-  conv_lhs => rw [← U.property.fromSpecStalk_eq_fromSpecStalk hξU]
+      U.2.fromSpec (PrimeSpectrum.comap (X.presheaf.germ (U : X.Opens) ξ hξU).hom r) := by
+  conv_lhs => rw [← U.2.fromSpecStalk_eq_fromSpecStalk hξU]
   rfl
 
 /-- The preimage of the support of an ideal sheaf `Z` under the canonical morphism from the
@@ -115,11 +115,11 @@ theorem preimage_fromSpecStalk_support_eq_zeroLocus (Z : X.IdealSheafData) (ξ :
       PrimeSpectrum.zeroLocus (IdealSheafData.stalk Z ξ : Set (X.presheaf.stalk ξ)) := by
   obtain ⟨U, hξU⟩ := Stacks.Divisors.exists_affineOpens_mem ξ
   set g := (X.presheaf.germ (U : X.Opens) ξ hξU).hom with hg
-  have haff : ⇑U.property.fromSpec ⁻¹' (Z.support : Set X) =
+  have haff : ⇑U.2.fromSpec ⁻¹' (Z.support : Set X) =
       PrimeSpectrum.zeroLocus (Z.ideal U : Set Γ(X, (U : X.Opens))) := by
-    rw [← Set.preimage_inter_range (f := ⇑U.property.fromSpec) (s := (Z.support : Set X)),
-      U.property.range_fromSpec, Z.coe_support_inter U, ← U.property.range_fromSpec,
-      Set.preimage_inter_range, U.property.fromSpec_preimage_zeroLocus]
+    rw [← Set.preimage_inter_range (f := ⇑U.2.fromSpec) (s := (Z.support : Set X)),
+      U.2.range_fromSpec, Z.coe_support_inter U, ← U.2.range_fromSpec,
+      Set.preimage_inter_range, U.2.fromSpec_preimage_zeroLocus]
   have hstalk : PrimeSpectrum.comap g ⁻¹'
         PrimeSpectrum.zeroLocus (Z.ideal U : Set Γ(X, (U : X.Opens))) =
       PrimeSpectrum.zeroLocus (IdealSheafData.stalk Z ξ : Set (X.presheaf.stalk ξ)) := by
@@ -165,7 +165,7 @@ theorem fromSpecStalk_mem_componentGenericPointsThrough_iff (Z : X.IdealSheafDat
   have hgen : X.fromSpecStalk ξ q ⤳ ξ := X.range_fromSpecStalk.subset ⟨q, rfl⟩
   constructor
   · rintro ⟨hqZ, -, hmax⟩
-    refine ⟨⟨q.isPrime, (le_iff_fromSpecStalk_mem_support Z ξ q).mpr hqZ⟩, fun p hp hple => ?_⟩
+    refine ⟨⟨q.2, (le_iff_fromSpecStalk_mem_support Z ξ q).mpr hqZ⟩, fun p hp hple => ?_⟩
     have heq : X.fromSpecStalk ξ ⟨p, hp.1⟩ = X.fromSpecStalk ξ q :=
       hmax _ ((le_iff_fromSpecStalk_mem_support Z ξ ⟨p, hp.1⟩).mp hp.2)
         ((fromSpecStalk_specializes_iff ⟨p, hp.1⟩ q).mpr hple)
@@ -177,7 +177,7 @@ theorem fromSpecStalk_mem_componentGenericPointsThrough_iff (Z : X.IdealSheafDat
       exact hη'q.trans hgen
     have hle : q'.asIdeal ≤ q.asIdeal := (fromSpecStalk_specializes_iff q' q).mp hη'q
     exact congrArg ⇑(X.fromSpecStalk ξ) (PrimeSpectrum.ext (hle.antisymm
-        (hmin.2 ⟨q'.isPrime, (le_iff_fromSpecStalk_mem_support Z ξ q').mpr hη'⟩ hle)))
+        (hmin.2 ⟨q'.2, (le_iff_fromSpecStalk_mem_support Z ξ q').mpr hη'⟩ hle)))
 
 /-- **The index correspondence of Stacks Tag 02S5, as a bijection.** The canonical morphism from
 the spectrum of the local ring at `ξ` restricts to a bijection from the minimal primes over the
@@ -223,10 +223,10 @@ theorem maximal_isIrreducible_closure_of_mem_componentGenericPointsThrough
       (closure ({η} : Set X)) := by
   obtain ⟨hηZ, -, hmax⟩ := hη
   have hsub : closure ({η} : Set X) ⊆ (Z.support : Set X) :=
-    Z.support.isClosed'.closure_subset_iff.mpr (Set.singleton_subset_iff.mpr hηZ)
+    Z.support.2.closure_subset_iff.mpr (Set.singleton_subset_iff.mpr hηZ)
   refine ⟨⟨isIrreducible_singleton.closure, hsub⟩, fun T hT hTle => ?_⟩
   obtain ⟨w, hw⟩ := QuasiSober.sober hT.1.closure isClosed_closure
-  obtain rfl : w = η := hmax w (Z.support.isClosed'.closure_subset_iff.mpr hT.2 hw.mem)
+  obtain rfl : w = η := hmax w (Z.support.2.closure_subset_iff.mpr hT.2 hw.mem)
     (hw.specializes (subset_closure (hTle (subset_closure rfl))))
   exact subset_closure.trans hw.symm.subset
 
@@ -259,47 +259,45 @@ theorem isLocalization_stalk_of_specializes {ξ η : X} (h : η ⤳ ξ)
   let _ : Algebra (X.presheaf.stalk ξ) (X.presheaf.stalk η) :=
     (X.presheaf.stalkSpecializes h).hom.toAlgebra
   obtain ⟨U, hξU⟩ := Stacks.Divisors.exists_affineOpens_mem ξ
-  have hηU : η ∈ (U : X.Opens) := h.mem_open (U : X.Opens).is_open' hξU
+  have hηU : η ∈ (U : X.Opens) := h.mem_open (U : X.Opens).2 hξU
   let _ : Algebra Γ(X, (U : X.Opens)) (X.presheaf.stalk ξ) :=
     X.presheaf.algebra_section_stalk ⟨ξ, hξU⟩
   let _ : Algebra Γ(X, (U : X.Opens)) (X.presheaf.stalk η) :=
     X.presheaf.algebra_section_stalk ⟨η, hηU⟩
-  have := U.property.isLocalization_stalk ⟨ξ, hξU⟩
-  have := U.property.isLocalization_stalk ⟨η, hηU⟩
-  have := U.property.isOpenImmersion_fromSpec
+  have := U.2.isLocalization_stalk ⟨ξ, hξU⟩
+  have := U.2.isLocalization_stalk ⟨η, hηU⟩
+  have := U.2.isOpenImmersion_fromSpec
   have hcomap : Ideal.comap (X.presheaf.germ (U : X.Opens) ξ hξU).hom q.asIdeal =
-      (U.property.primeIdealOf ⟨η, hηU⟩).asIdeal :=
-    congrArg PrimeSpectrum.asIdeal (U.property.fromSpec.isOpenEmbedding.injective
+      (U.2.primeIdealOf ⟨η, hηU⟩).asIdeal :=
+    congrArg PrimeSpectrum.asIdeal (U.2.fromSpec.isOpenEmbedding.injective
       ((fromSpecStalk_eq_fromSpec_comap_germ hξU q).symm.trans
-        (hq.trans (U.property.fromSpec_primeIdealOf ⟨η, hηU⟩).symm)))
-  have hpp : (U.property.primeIdealOf ⟨η, hηU⟩).asIdeal ≤
-      (U.property.primeIdealOf ⟨ξ, hξU⟩).asIdeal := by
-    rw [← hcomap, U.property.primeIdealOf_eq_map_closedPoint ⟨ξ, hξU⟩]
-    exact Ideal.comap_mono (IsLocalRing.le_maximalIdeal q.isPrime.ne_top)
+        (hq.trans (U.2.fromSpec_primeIdealOf ⟨η, hηU⟩).symm)))
+  have hpp : (U.2.primeIdealOf ⟨η, hηU⟩).asIdeal ≤ (U.2.primeIdealOf ⟨ξ, hξU⟩).asIdeal := by
+    rw [← hcomap, U.2.primeIdealOf_eq_map_closedPoint ⟨ξ, hξU⟩]
+    exact Ideal.comap_mono (IsLocalRing.le_maximalIdeal q.2.ne_top)
   have : IsScalarTower Γ(X, (U : X.Opens)) (X.presheaf.stalk ξ) (X.presheaf.stalk η) := by
     refine IsScalarTower.of_algebraMap_eq' ?_
-    change (X.presheaf.germ (U : X.Opens) η hηU).hom =
+    show (X.presheaf.germ (U : X.Opens) η hηU).hom =
       (X.presheaf.stalkSpecializes h).hom.comp (X.presheaf.germ (U : X.Opens) ξ hξU).hom
     rw [← CommRingCat.hom_comp, X.presheaf.germ_stalkSpecializes hξU h]
   have := IsLocalization.isLocalization_of_submonoid_le
     (R := Γ(X, (U : X.Opens))) (X.presheaf.stalk ξ) (X.presheaf.stalk η)
-    (U.property.primeIdealOf ⟨ξ, hξU⟩).asIdeal.primeCompl
-    (U.property.primeIdealOf ⟨η, hηU⟩).asIdeal.primeCompl fun x hx hx' => hx (hpp hx')
+    (U.2.primeIdealOf ⟨ξ, hξU⟩).asIdeal.primeCompl
+    (U.2.primeIdealOf ⟨η, hηU⟩).asIdeal.primeCompl fun x hx hx' => hx (hpp hx')
   refine IsLocalization.of_le
     (Submonoid.map (algebraMap Γ(X, (U : X.Opens)) (X.presheaf.stalk ξ))
-      (U.property.primeIdealOf ⟨η, hηU⟩).asIdeal.primeCompl) q.asIdeal.primeCompl ?_ ?_
+      (U.2.primeIdealOf ⟨η, hηU⟩).asIdeal.primeCompl) q.asIdeal.primeCompl ?_ ?_
   · rintro x ⟨r, hr, rfl⟩
-    change (X.presheaf.germ (U : X.Opens) ξ hξU).hom r ∉ q.asIdeal
+    show (X.presheaf.germ (U : X.Opens) ξ hξU).hom r ∉ q.asIdeal
     exact fun hmem => hr (hcomap ▸ (Ideal.mem_comap.mpr hmem))
   · intro a ha
     obtain ⟨⟨r, s⟩, hrs⟩ :=
-      IsLocalization.surj (M := (U.property.primeIdealOf ⟨ξ, hξU⟩).asIdeal.primeCompl) a
+      IsLocalization.surj (M := (U.2.primeIdealOf ⟨ξ, hξU⟩).asIdeal.primeCompl) a
     have hsA : algebraMap Γ(X, (U : X.Opens)) (X.presheaf.stalk ξ) (s : _) ∉ q.asIdeal :=
-      fun hmem =>
-          q.isPrime.ne_top (q.asIdeal.eq_top_of_isUnit_mem hmem (IsLocalization.map_units _ s))
+      fun hmem => q.2.ne_top (q.asIdeal.eq_top_of_isUnit_mem hmem (IsLocalization.map_units _ s))
     have hrA : algebraMap Γ(X, (U : X.Opens)) (X.presheaf.stalk ξ) r ∉ q.asIdeal := fun hmem =>
-      (q.isPrime.mem_or_mem (by rwa [← hrs] at hmem)).elim ha hsA
-    have hrp : r ∈ (U.property.primeIdealOf ⟨η, hηU⟩).asIdeal.primeCompl := fun hmem =>
+      (q.2.mem_or_mem (by rwa [← hrs] at hmem)).elim ha hsA
+    have hrp : r ∈ (U.2.primeIdealOf ⟨η, hηU⟩).asIdeal.primeCompl := fun hmem =>
       hrA (hcomap ▸ hmem : r ∈ Ideal.comap _ q.asIdeal)
     have hrunit : IsUnit (algebraMap Γ(X, (U : X.Opens)) (X.presheaf.stalk η) r) :=
       IsLocalization.map_units _ ⟨r, hrp⟩
@@ -317,7 +315,7 @@ theorem idealStalk_eq_map_stalkSpecializes (Z : X.IdealSheafData) {ξ η : X} (h
     IdealSheafData.stalk Z η =
       (IdealSheafData.stalk Z ξ).map (X.presheaf.stalkSpecializes h).hom := by
   obtain ⟨U, hξU⟩ := Stacks.Divisors.exists_affineOpens_mem ξ
-  have hηU : η ∈ (U : X.Opens) := h.mem_open (U : X.Opens).is_open' hξU
+  have hηU : η ∈ (U : X.Opens) := h.mem_open (U : X.Opens).2 hξU
   rw [IdealSheafData.stalk_eq_map_germ Z η U hηU, IdealSheafData.stalk_eq_map_germ Z ξ U hξU,
     Ideal.map_map]
   congr 1
@@ -410,13 +408,13 @@ theorem length_localizedModule_quotient_idealStalk_eq_length_stalk (Z : X.IdealS
 component of `Z` through the point, which is how Stacks Tag 02S5 states its comparison. -/
 theorem length_localizedModule_quotient_idealStalk_eq_componentMultiplicity
     (Z : X.IdealSheafData) {ξ : X} (q : PrimeSpectrum (X.presheaf.stalk ξ))
-    (y : genericPoints Z.subscheme) (hq : X.fromSpecStalk ξ q = Z.subschemeι y.val) :
+    (y : genericPoints Z.subscheme) (hq : X.fromSpecStalk ξ q = Z.subschemeι y.1) :
     ((Module.length (Localization.AtPrime q.asIdeal)
           (LocalizedModule q.asIdeal.primeCompl
             (X.presheaf.stalk ξ ⧸ IdealSheafData.stalk Z ξ))).toNat : ℤ) =
       componentMultiplicity Z.subschemeι y := by
   rw [componentMultiplicity_eq_length_stalk,
-    length_localizedModule_quotient_idealStalk_eq_length_stalk Z q y.val hq]
+    length_localizedModule_quotient_idealStalk_eq_length_stalk Z q y.1 hq]
 
 /-! ### The component through a prime, as a closed subscheme -/
 
@@ -468,7 +466,7 @@ theorem idealStalk_vanishingIdeal_closure_fromSpecStalk (ξ : X)
   have hrad : (IdealSheafData.stalk W ξ).radical = q.asIdeal.radical := by
     rw [← PrimeSpectrum.vanishingIdeal_zeroLocus_eq_radical,
       ← PrimeSpectrum.vanishingIdeal_zeroLocus_eq_radical, hzl]
-  rwa [hprime.radical, q.isPrime.radical] at hrad
+  rwa [hprime.radical, q.2.radical] at hrad
 
 end Stacks.Chow
 

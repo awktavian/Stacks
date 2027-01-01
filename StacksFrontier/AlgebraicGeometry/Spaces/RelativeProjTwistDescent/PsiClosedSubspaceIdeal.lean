@@ -68,7 +68,7 @@ abbrev psiClosedSubspaceIdeal (d : ℕ) : (s.algebra.piece (d : ℤ)).Submodule 
 
 /-- A local section of `𝒜_d` lies in `ℐ_d` exactly when the canonical map kills it. -/
 theorem mem_psiClosedSubspaceIdeal (d : ℕ)
-    (U : (SmallEtale s.site s.base s.containsBase s.space.obj)ᵒᵖ)
+    (U : (SmallEtale s.site s.base s.containsBase s.space.1)ᵒᵖ)
     (x : (s.algebra.piece (d : ℤ)).val.obj U) :
     x ∈ (psiClosedSubspaceIdeal s Px i d).obj U ↔
       (closedSubspaceSectionMap (psiTwistSections s Px) i d).val.app U x = 0 :=
@@ -85,7 +85,7 @@ theorem isQuasicoherentOnSite_psiTwistedStructureDirectImage
     isQuasicoherentOnSite_structureSheafPushforward s.site s.base s.containsBase i hi
   exact isQuasicoherentOnSite_modulePushforward_of_qcqs s.site s.base s.containsBase s.π hπ
     (isQuasiSeparated_of_isSeparated s.site s.base s.containsBase s.isSeparated_relativeProjπ)
-    _ (isQuasicoherentOnSite_tensorObj s.site s.base s.containsBase s.Proj.obj s.Proj.property _ _)
+    _ (isQuasicoherentOnSite_tensorObj s.site s.base s.containsBase s.Proj.1 s.Proj.2 _ _)
 
 /-- **`ℐ` is quasi-coherent** (Stacks 085L): for `π` quasi-compact and `i` a closed immersion,
 every homogeneous piece `ℐ_d` is a quasi-coherent `𝒪_X`-module. -/

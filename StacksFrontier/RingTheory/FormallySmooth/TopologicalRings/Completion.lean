@@ -321,7 +321,7 @@ theorem isLocalHom_mapRingHom {R S : Type*} [CommRing R] [CommRing S]
   let : WithIdeal S := ⟨IsLocalRing.maximalIdeal S⟩
   let := isLocalRing_uniformCompletion hR
   let := isLocalRing_uniformCompletion hS
-  apply ((IsLocalRing.local_hom_tfae (Completion.mapRingHom f hf)).out 3 1).mp
+  apply ((IsLocalRing.local_hom_TFAE (Completion.mapRingHom f hf)).out 3 1).mp
   rw [maximalIdeal_uniformCompletion_eq_map hR, maximalIdeal_uniformCompletion_eq_map hS,
     Ideal.map_map]
   have hfactor : (Completion.mapRingHom f hf).comp Completion.coeRingHom =

@@ -139,7 +139,7 @@ private lemma iso_unique_of_local (A B : D.Realization)
   apply Iso.ext
   refine hom_ext_of_chart_pullbacks _ _ fun i => ?_
   apply (cancel_epi (A.localIso i).hom).1
-  change (A.localIso i).hom ≫
+  show (A.localIso i).hom ≫
       (Scheme.Modules.pullback (colimit.ι d.functor i)).map e.hom =
     (A.localIso i).hom ≫
       (Scheme.Modules.pullback (colimit.ι d.functor i)).map e'.hom
@@ -294,12 +294,12 @@ theorem exists_hom_of_chartHom (hc : IsChartCompatible c) :
   obtain ⟨ψ, hψ, -⟩ := existsUnique_hom_of_cover_app (M := M) (N := N)
     (U := fun a : {V : d.glued.Opens //
       ∃ i : 𝒰.I₀, V ≤ (colimit.ι d.functor i).opensRange} => (a : d.glued.Opens)) hcovT
-    (fun a V hV => chartHom c a.property.choose V (hV.trans a.property.choose_spec))
-    (fun a V hV => chartHom_smul c a.property.choose V (hV.trans a.property.choose_spec))
+    (fun a V hV => chartHom c a.2.choose V (hV.trans a.2.choose_spec))
+    (fun a V hV => chartHom_smul c a.2.choose V (hV.trans a.2.choose_spec))
     (fun a V W hV hWV s =>
-      chartHom_map c a.property.choose V W (hV.trans a.property.choose_spec) hWV s)
-    (fun a b V hVa hVb => chartHom_agree c hc a.property.choose b.property.choose V
-      (hVa.trans a.property.choose_spec) (hVb.trans b.property.choose_spec))
+      chartHom_map c a.2.choose V W (hV.trans a.2.choose_spec) hWV s)
+    (fun a b V hVa hVb => chartHom_agree c hc a.2.choose b.2.choose V
+      (hVa.trans a.2.choose_spec) (hVb.trans b.2.choose_spec))
   refine ⟨ψ, fun i => ?_⟩
   have hres : (Scheme.Modules.restrictFunctor (colimit.ι d.functor i)).map ψ =
       chartRestrictHom c i := by

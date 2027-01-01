@@ -141,13 +141,13 @@ restricts back to the `h U`, and `k` is the only such morphism. -/
 public theorem existsUnique_hom_of_compatible (hB : Opens.IsBasis B) (D D' : BasisGluingData S B)
     {X Y : Scheme.{u}} {f : X ⟶ S} {g : Y ⟶ S}
     {i : ∀ U : B, D.obj U ⟶ X} {j : ∀ U : B, D'.obj U ⟶ Y}
-    (hi : ∀ U : B, IsPullback (D.proj U) (i U) U.val.ι f)
-    (hj : ∀ U : B, IsPullback (D'.proj U) (j U) U.val.ι g)
-    (hires : ∀ {V U : B} (h : V.val ≤ U.val), D.res h ≫ i U = i V)
-    (hjres : ∀ {V U : B} (h : V.val ≤ U.val), D'.res h ≫ j U = j V)
+    (hi : ∀ U : B, IsPullback (D.proj U) (i U) U.1.ι f)
+    (hj : ∀ U : B, IsPullback (D'.proj U) (j U) U.1.ι g)
+    (hires : ∀ {V U : B} (h : V.1 ≤ U.1), D.res h ≫ i U = i V)
+    (hjres : ∀ {V U : B} (h : V.1 ≤ U.1), D'.res h ≫ j U = j V)
     (h : ∀ U : B, D.obj U ⟶ D'.obj U)
     (hover : ∀ U : B, h U ≫ D'.proj U = D.proj U)
-    (hcompat : ∀ {V U : B} (hVU : V.val ≤ U.val), D.res hVU ≫ h U = h V ≫ D'.res hVU) :
+    (hcompat : ∀ {V U : B} (hVU : V.1 ≤ U.1), D.res hVU ≫ h U = h V ≫ D'.res hVU) :
     ∃! k : X ⟶ Y, (∀ U : B, i U ≫ k = h U ≫ j U) ∧ k ≫ g = f := by
   let G : D.Gluing := ⟨X, f, i, hi, hires⟩
   let G' : D'.Gluing := ⟨Y, g, j, hj, hjres⟩

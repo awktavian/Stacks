@@ -35,11 +35,6 @@ sides of the identity are computed separately: the right-hand side by
   `AlgebraicGeometry.Space.representedModulePullbackIso`.
 -/
 
-attribute [local instance]
-  AlgebraicGeometry.Space.isContinuous_representedSchemeBaseChange_ringedSite
-attribute [local instance]
-  AlgebraicGeometry.Space.isContinuous_representedSmallEtaleEquivalence_inverse_ringedSite
-
 @[expose] public noncomputable section
 
 open CategoryTheory
@@ -51,10 +46,10 @@ namespace Stacks.SheafOfModules
 
 universe wX vX uX wZ vZ uZ wA vA uA wB vB uB
 
-variable {X : AlgebraicGeometry.RingedSite.{uX, vX, wX}}
-    {Z : AlgebraicGeometry.RingedSite.{uZ, vZ, wZ}}
-    {Y₁ : AlgebraicGeometry.RingedSite.{uA, vA, wA}}
-    {Y₂ : AlgebraicGeometry.RingedSite.{uB, vB, wB}}
+variable {X : AlgebraicGeometry.RingedTopos.{vX, uX, wX}}
+    {Z : AlgebraicGeometry.RingedTopos.{vZ, uZ, wZ}}
+    {Y₁ : AlgebraicGeometry.RingedTopos.{vA, uA, wA}}
+    {Y₂ : AlgebraicGeometry.RingedTopos.{vB, uB, wB}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{wX} RingCat.{wX})]
   [Z.J.HasSheafCompose (forget₂ CommRingCat.{wZ} RingCat.{wZ})]
   [Y₁.J.HasSheafCompose (forget₂ CommRingCat.{wA} RingCat.{wA})]
@@ -140,7 +135,7 @@ variable {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
 
 /-- Base change of schemes along `g` is continuous, with both topologies spelled as the
 projections of the small étale ringed sites. -/
-theorem isContinuous_representedSchemeBaseChange_smallEtaleRingedSite :
+instance isContinuous_representedSchemeBaseChange_smallEtaleRingedSite :
     (representedSchemeBaseChange B S hS g).IsContinuous
       (_root_.AlgebraicGeometry.smallEtaleRingedSite (associatedBigEtaleSite B) T.left.obj
         T.left.property).J
@@ -148,13 +143,10 @@ theorem isContinuous_representedSchemeBaseChange_smallEtaleRingedSite :
         T'.left.property).J :=
   isContinuous_representedSchemeBaseChange B S hS g
 
-attribute [local instance]
-  AlgebraicGeometry.Space.isContinuous_representedSchemeBaseChange_smallEtaleRingedSite
-
 /-- Base change of schemes along `g` followed by the inverse of the comparison of Stacks 04M0 for
 `T'` is continuous, with the topology of `T` spelled as the projection of its small étale ringed
 site. -/
-theorem isContinuous_representedSchemeBaseChange_comp_inverse_smallEtaleRingedSite :
+instance isContinuous_representedSchemeBaseChange_comp_inverse_smallEtaleRingedSite :
     (representedSchemeBaseChange B S hS g ⋙
         (representedSmallEtaleEquivalence B S hS T').inverse).IsContinuous
       (_root_.AlgebraicGeometry.smallEtaleRingedSite (associatedBigEtaleSite B) T.left.obj
@@ -164,17 +156,11 @@ theorem isContinuous_representedSchemeBaseChange_comp_inverse_smallEtaleRingedSi
 
 end AlgebraicGeometry.Space
 
-attribute [local instance]
-  AlgebraicGeometry.Space.isContinuous_representedSchemeBaseChange_comp_inverse_smallEtaleRingedSite
-
-attribute [local instance]
-  AlgebraicGeometry.Space.isContinuous_representedSchemeBaseChange_smallEtaleRingedSite
-
 open Opposite
 
 namespace AlgebraicGeometry.RingedToposHom
 
-variable {X Y : AlgebraicGeometry.RingedSite}
+variable {X Y : AlgebraicGeometry.RingedTopos}
   [X.J.HasSheafCompose (CategoryTheory.forget RingCat)]
   [Y.J.HasSheafCompose (CategoryTheory.forget RingCat)]
   [X.J.HasSheafCompose (CategoryTheory.forget₂ CommRingCat RingCat)]
@@ -256,9 +242,9 @@ open CategoryTheory
 
 universe wc vc₁ uc₁ vc₂ uc₂ vc₃ uc₃
 
-variable {X : AlgebraicGeometry.RingedSite.{uc₁, vc₁, wc}}
-  {Y : AlgebraicGeometry.RingedSite.{uc₂, vc₂, wc}} {Z :
-      AlgebraicGeometry.RingedSite.{uc₃, vc₃, wc}}
+variable {X : AlgebraicGeometry.RingedTopos.{vc₁, uc₁, wc}}
+  {Y : AlgebraicGeometry.RingedTopos.{vc₂, uc₂, wc}} {Z :
+      AlgebraicGeometry.RingedTopos.{vc₃, uc₃, wc}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{wc} RingCat.{wc})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{wc} RingCat.{wc})]
   [Z.J.HasSheafCompose (forget₂ CommRingCat.{wc} RingCat.{wc})]
@@ -346,13 +332,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 attribute [local implicit_reducible] AlgebraicGeometry.Space.smallEtaleRingedSite
 
-/-- The comparison functor of Stacks 04M0 is continuous, for the topology of the small étale ringed
-site of the scheme underlying `U`. The continuity of the functor,
-`AlgebraicGeometry.Space.isContinuous_representedSmallEtaleEquivalence_functor`, is stated with
-that scheme written `(BigFppfOver.toScheme B S hS).obj U`, while the ringed site writes it
-`U.left.obj`; the two are equal by `rfl` but not reducibly, so instance search does not find the
-one at the other's spelling. -/
-theorem isContinuous_representedSmallEtaleEquivalence_functor_toRingedTopos
+/-- The comparison functor of Stacks 04M0 is continuous, at the ringed-topos spellings. -/
+instance isContinuous_representedSmallEtaleEquivalence_functor_toRingedTopos
     (U : BigFppfOver B S hS) :
     (representedSmallEtaleEquivalence B S hS U).functor.IsContinuous
       (AlgebraicGeometry.RingedSite.toRingedTopos
@@ -364,8 +345,18 @@ theorem isContinuous_representedSmallEtaleEquivalence_functor_toRingedTopos
   inferInstanceAs ((representedSmallEtaleEquivalence B S hS U).functor.IsContinuous
     (SmallEtale.topology B S hS (yoneda.obj U)) (representedSchemeSmallEtaleTopology B S hS U))
 
-attribute [local instance]
-  AlgebraicGeometry.Space.isContinuous_representedSmallEtaleEquivalence_functor_toRingedTopos
+/-- The inverse comparison functor of Stacks 04M0 is continuous, at the ringed-topos spellings. -/
+instance isContinuous_representedSmallEtaleEquivalence_inverse_toRingedTopos
+    (U : BigFppfOver B S hS) :
+    (representedSmallEtaleEquivalence B S hS U).inverse.IsContinuous
+      (_root_.AlgebraicGeometry.smallEtaleRingedSite (associatedBigEtaleSite B) U.left.obj
+          U.left.property).toRingedTopos.J
+      (AlgebraicGeometry.RingedSite.toRingedTopos
+        (AlgebraicGeometry.RingedSite.mk.{u + 1, u, u} (SmallEtale B S hS (yoneda.obj U))
+          (SmallEtale.topology B S hS (yoneda.obj U))
+          (structureSheaf B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U)))).J :=
+  inferInstanceAs ((representedSmallEtaleEquivalence B S hS U).inverse.IsContinuous
+    (representedSchemeSmallEtaleTopology B S hS U) (SmallEtale.topology B S hS (yoneda.obj U)))
 
 /-- The structure map of the functor of the native comparison of Stacks 04M0: the identity of
 the structure sheaf of `yoneda.obj U`, typed at the two ringed-site spellings. -/
@@ -545,9 +536,6 @@ theorem representedSquareRightAdjointCompat_of_pushforward
     HEq.rfl HEq.rfl HEq.rfl H
 
 end AlgebraicGeometry.Space
-
-attribute [local instance]
-  AlgebraicGeometry.Space.isContinuous_representedSmallEtaleEquivalence_functor_toRingedTopos
 
 namespace Stacks.ReindexSquare
 
@@ -1026,13 +1014,11 @@ theorem sections_pushforward_map_homGeneralPushforwardInverseIso_hom_app (N : Sh
       (HomGeneral.mk (X := XD') (Y := YA') e'.inverse hm' fs') N (@Opposite.op (𝒯 YA').C
         (g₀.toRingedToposSiteHom.u.obj W)) x)
 
-omit hc₃ hc₄ hc₅ fs' in
+omit hc₃ in
 /-- The comparison of the two pushforwards along `g₀`, at a pushforward along the morphism of
 ringed sites of `e'`, is the cast of sections. -/
-theorem sections_pushforwardModulesIsoPushforward_hom_app
-    (fs' : letI : e'.inverse.IsContinuous YA'.J XD'.J := hm'.toIsContinuous
-      YA'.O ⟶ (e'.inverse.sheafPushforwardContinuous CommRingCat.{w} YA'.J XD'.J).obj XD'.O)
-    (N : SheafOfModules.{w} (𝒪 (𝒯 XD').O)) (W : (𝒯 YA).C)
+theorem sections_pushforwardModulesIsoPushforward_hom_app (N : SheafOfModules.{w} (𝒪 (𝒯 XD').O)) (W
+    : (𝒯 YA).C)
     (x : (Sheaf.sectionsFunctor (𝒯 YA).J (@Opposite.op (𝒯 YA).C W)).obj ((Sheaf.moduleSheafFunctor
       (𝒪 (𝒯 YA).O)).obj (((pushforwardModules (HomGeneral.mk (X := XD') (Y := YA') e'.inverse hm'
       fs').toRingedToposHom.toRingedToposModulesHom) ⋙ (pushforwardModules
@@ -1229,7 +1215,6 @@ theorem sections_lhs_first_two (hμ : SectionsInvApp (μ := μ) (Rμ := Rμ)) (N
       φe) (H₁ := H₁) (H₂ := H₂) (φ₂r.obj N) W (Rμ N (e.inverse.obj W) (castSectionsInverse (e := e)
       (hm := hm) (fs := fs) (φe := φe) (H₁ := H₁) (H₂ := H₂) (Φm.obj N) W x))))
 
-omit hc₅ in
 /-- The last three factors of the left-hand side of `Stacks.Mates.RightAdjointSquareCompat` on
 sections: `τ₁⁻¹`, then the casts of sections. -/
 theorem sections_lhs_last_three (N : SheafOfModules.{w} (𝒪 (𝒯 XD').O)) (W : (𝒯 YA).C) (y : _) :
@@ -1250,8 +1235,6 @@ theorem sections_lhs_last_three (N : SheafOfModules.{w} (𝒪 (𝒯 XD').O)) (W 
         fs').toRingedToposHom.toRingedToposModulesHom).obj N) W ((Sheaf.sectionsFunctor (𝒯 YA).J
         (@Opposite.op (𝒯 YA).C W)).map ((Sheaf.moduleSheafFunctor (𝒪 (𝒯 YA).O)).map (τ₁.inv.app N))
         y)) :=
-  have : g₀.toRingedToposSiteHom.u.IsContinuous (𝒯 YA).J (𝒯 YA').J :=
-    g₀.toRingedToposSiteHom.isContinuous
   (congrArg (fun z => ((Sheaf.sectionsFunctor (𝒯 YA).J (@Opposite.op (𝒯 YA).C W)).map
       ((Sheaf.moduleSheafFunctor (𝒪 (𝒯 YA).O)).map ((SheafOfModules.pushforward.{w}
       g₀.toRingedToposSiteHom.fSharpRing).map ((homGeneralPushforwardInverseIso (e := e') (hm :=
@@ -1262,7 +1245,6 @@ theorem sections_lhs_last_three (N : SheafOfModules.{w} (𝒪 (𝒯 XD').O)) (W 
     (sections_pushforward_map_homGeneralPushforwardInverseIso_hom_app (e' := e') (hm' := hm') (fs'
       := fs') (H₁' := H₁') (H₂' := H₂') (φe' := φe') (g₀ := g₀) N W _)
 
-omit hc₅ in
 /-- The left-hand side of `Stacks.Mates.RightAdjointSquareCompat` on sections, up to its last
 factor, when the three comparisons of pushforwards are those of morphisms of ringed sites. -/
 theorem sections_lhs_eq_of_homGeneral (hμ : SectionsInvApp (μ := μ) (Rμ := Rμ))
@@ -1294,8 +1276,6 @@ theorem sections_lhs_eq_of_homGeneral (hμ : SectionsInvApp (μ := μ) (Rμ := R
         e) (hm := hm) (fs := fs) (φe := φe) (H₁ := H₁) (H₂ := H₂) (φ₂r.obj N) W (Rμ N
         (e.inverse.obj W) (castSectionsInverse (e := e) (hm := hm) (fs := fs) (φe := φe) (H₁ := H₁)
         (H₂ := H₂) (Φm.obj N) W x)))))))) :=
-  have : g₀.toRingedToposSiteHom.u.IsContinuous (𝒯 YA).J (𝒯 YA').J :=
-    g₀.toRingedToposSiteHom.isContinuous
   sections_comp₆_eq (M₅ := ((pushforwardModules (HomGeneral.mk (X := XD') (Y := YA') e'.inverse hm'
       fs').toRingedToposHom.toRingedToposModulesHom) ⋙ (pushforwardModules
       g₀.toRingedToposHom.toRingedToposModulesHom)).obj N) _ _ _ _ _ _ x
@@ -1328,7 +1308,6 @@ theorem sections_lhs_eq_of_homGeneral (hμ : SectionsInvApp (μ := μ) (Rμ := R
       := H₁) (H₂ := H₂) (φ₂r.obj N) W (Rμ N (e.inverse.obj W) (castSectionsInverse (e := e) (hm :=
       hm) (fs := fs) (φe := φe) (H₁ := H₁) (H₂ := H₂) (Φm.obj N) W x))))))
 
-omit hc₅ in
 /-- The left-hand side of `Stacks.Mates.RightAdjointSquareCompat` on sections when the three
 comparisons of pushforwards are those of morphisms of ringed sites. -/
 theorem sections_lhs_of_homGeneral (hμ : SectionsInvApp (μ := μ) (Rμ := Rμ))
@@ -1358,13 +1337,10 @@ theorem sections_lhs_of_homGeneral (hμ : SectionsInvApp (μ := μ) (Rμ := Rμ)
           e'.unitIso.inv.app (sbc.obj (e.inverse.obj W))).op
         ((Sheaf.sectionsFunctor (𝒯 XD).J (@Opposite.op (𝒯 XD).C (e.inverse.obj W))).map
           ((Sheaf.moduleSheafFunctor (𝒪 (𝒯 XD).O)).map (χ.hom.app N)) x) :=
-  have : g₀.toRingedToposSiteHom.u.IsContinuous (𝒯 YA).J (𝒯 YA').J :=
-    g₀.toRingedToposSiteHom.isContinuous
   (sections_lhs_eq_of_homGeneral (e := e) (hm := hm) (fs := fs) (φe := φe) (H₁ := H₁) (H₂ := H₂)
       (e' := e') (hm' := hm') (fs' := fs') (φe' := φe') (H₁' := H₁') (H₂' := H₂') (g₀ := g₀) (μ :=
       μ) (τ₁ := τ₁) (τ₂ := τ₂) (Rμ := Rμ) hμ N W x).trans (h₇ N W x)
 
-omit hc₅ in
 /-- `Stacks.ReindexSquare.LHSSections` when the three comparisons of pushforwards are those of
 morphisms of ringed sites, from `μ` on sections and the value of the remaining composite. -/
 theorem lhsSections_of_homGeneral (hμ : SectionsInvApp (μ := μ) (Rμ := Rμ))
@@ -1384,13 +1360,10 @@ theorem lhsSections_of_homGeneral (hμ : SectionsInvApp (μ := μ) (Rμ := Rμ))
       (homGeneralPushforwardInverseIso (e := e') (hm := hm') (fs := fs') (φe := φe') (H₁ := H₁')
         (H₂ := H₂')) (homGeneralPushforwardInverseIso (e := e) (hm := hm) (fs := fs) (φe := φe) (H₁
         := H₁) (H₂ := H₂)) :=
-  have : g₀.toRingedToposSiteHom.u.IsContinuous (𝒯 YA).J (𝒯 YA').J :=
-    g₀.toRingedToposSiteHom.isContinuous
   fun N W x => sections_lhs_of_homGeneral (e := e) (hm := hm) (fs := fs) (φe := φe) (H₁ := H₁) (H₂
       := H₂) (e' := e') (hm' := hm') (fs' := fs') (φe' := φe') (H₁' := H₁') (H₂' := H₂') (g₀ := g₀)
       (s := s) (χ := χ) (μ := μ) (τ₁ := τ₁) (τ₂ := τ₂) (Rμ := Rμ) hμ h₇ N W x
 
-omit hc₅ in
 /-- `Stacks.Mates.RightAdjointSquareCompat` for the two equivalences of pushforwards of morphisms
 of ringed sites `e` and `e'`, the three comparisons of pushforwards along morphisms of ringed
 sites, and a square `Sg` of right adjoints satisfying `Stacks.ReindexSquare.SectionsSquareInv`,
@@ -1415,8 +1388,6 @@ theorem rightAdjointSquareCompat_of_homGeneral
       (homGeneralPushforwardInverseIso (e := e) (hm := hm) (fs := fs) (φe := φe) (H₁ := H₁)
         (H₂ := H₂))
       Sg :=
-  have : g₀.toRingedToposSiteHom.u.IsContinuous (𝒯 YA).J (𝒯 YA').J :=
-    g₀.toRingedToposSiteHom.isContinuous
   rightAdjointSquareCompat_of_sections (s := s) (χ := χ) (μ := μ)
     (hSg := hSg)
     (hL := lhsSections_of_homGeneral (e := e) (hm := hm) (fs := fs) (φe := φe) (H₁ := H₁)
@@ -1452,6 +1423,28 @@ topos of its small étale site. -/
 noncomputable abbrev representedSchemeRing (U : BigFppfOver B S hS) :=
   Stacks.SheafOfModules.Tensor.ringSheaf (_root_.AlgebraicGeometry.smallEtaleRingedSite
     (associatedBigEtaleSite B) U.left.obj U.left.property).toRingedTopos.O
+
+/-- Base change of schemes along `g` is continuous, at the ringed-topos spellings. -/
+instance isContinuous_representedSchemeBaseChange_toRingedTopos :
+    (representedSchemeBaseChange B S hS g).IsContinuous
+      (_root_.AlgebraicGeometry.smallEtaleRingedSite (associatedBigEtaleSite B) T.left.obj
+        T.left.property).toRingedTopos.J
+      (_root_.AlgebraicGeometry.smallEtaleRingedSite (associatedBigEtaleSite B) T'.left.obj
+        T'.left.property).toRingedTopos.J :=
+  isContinuous_representedSchemeBaseChange B S hS g
+
+/-- Base change of charts along `φ` is continuous, at the ringed-topos spellings. -/
+instance isContinuous_representedSmallBaseChange_toRingedTopos :
+    (smallBaseChange B S hS (representedSpaceMap B S hS g) hg).IsContinuous
+      (AlgebraicGeometry.RingedSite.toRingedTopos
+        (AlgebraicGeometry.RingedSite.mk.{u + 1, u, u} (SmallEtale B S hS (yoneda.obj T))
+          (SmallEtale.topology B S hS (yoneda.obj T))
+          (structureSheaf B S hS (yoneda.obj T) (isAlgebraicSpace_yoneda B S hS T)))).J
+      (AlgebraicGeometry.RingedSite.toRingedTopos
+        (AlgebraicGeometry.RingedSite.mk.{u + 1, u, u} (SmallEtale B S hS (yoneda.obj T'))
+          (SmallEtale.topology B S hS (yoneda.obj T'))
+          (structureSheaf B S hS (yoneda.obj T') (isAlgebraicSpace_yoneda B S hS T')))).J :=
+  isContinuous_smallBaseChange B S hS (representedSpaceMap B S hS g) hg
 
 /-- `AlgebraicGeometry.Space.representedModulePushforwardSquareIso` on sections. -/
 theorem sectionsSquareInv_representedModulePushforwardSquareIso :
@@ -1626,7 +1619,7 @@ open CategoryTheory Opposite
 universe w uX vX uY vY
 
 variable {X : RingedSite.{uX, vX, w}} {Y : RingedSite.{uY, vY, w}}
-  {Z : AlgebraicGeometry.RingedSite}
+  {Z : AlgebraicGeometry.RingedTopos}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -1715,24 +1708,14 @@ theorem sections_representedSquareDirectImageIso_compIso_hom_app
       ((Sheaf.moduleSheafFunctor (representedToposRing B S hS T')).obj N) W x)
 
 /-- The functor of the morphism of ringed sites of Stacks 070R (2) for the morphism underlying
-`g` is continuous, for the topologies of the small étale ringed sites of `T` and `T'`. Instance
-search finds this by neither of the two routes: `AlgebraicGeometry.smallEtaleRingedSiteHom` and
-`AlgebraicGeometry.RingedSite.HomGeneral.toRingedToposSiteHom` are definitions, so the functor is
-not reduced to small étale base change, whose continuity is an instance; and the generic
-`AlgebraicGeometry.RingedToposSiteHom.isContinuous` states continuity for the topology fields of
-variable ringed topoi, which stay projections in its discrimination-tree key, while the topology
-of `AlgebraicGeometry.smallEtaleRingedSite`, an abbreviation, reduces to
-`AlgebraicGeometry.SmallEtale.topology` in the key of the goal. -/
-theorem isContinuous_smallEtaleRingedSiteHom_u_toRingedTopos :
+`g` is continuous, at the ringed-topos spellings. -/
+instance isContinuous_smallEtaleRingedSiteHom_u_toRingedTopos :
     (smallEtaleRingedSiteHom (associatedBigEtaleSite B) g.left).toRingedToposSiteHom.u.IsContinuous
       (_root_.AlgebraicGeometry.smallEtaleRingedSite (associatedBigEtaleSite B) T.left.obj
         T.left.property).toRingedTopos.J
       (_root_.AlgebraicGeometry.smallEtaleRingedSite (associatedBigEtaleSite B) T'.left.obj
         T'.left.property).toRingedTopos.J :=
   (smallEtaleRingedSiteHom (associatedBigEtaleSite B) g.left).toRingedToposSiteHom.isContinuous
-
-attribute [local instance]
-  AlgebraicGeometry.Space.isContinuous_smallEtaleRingedSiteHom_u_toRingedTopos
 
 /-- The comparison of the two direct images along base change of schemes is the identity on
 sections. -/
@@ -2162,20 +2145,20 @@ def RepresentedLHSSectionsTail : Prop :=
     (associatedBigEtaleSite B) T'.left.obj T'.left.property))
     (e := representedSmallEtaleEquivalence B S hS T)
     (hc₁ := isContinuous_representedSmallEtaleEquivalence_functor_toRingedTopos B S hS T)
-    (hc₂ := isContinuous_representedSmallEtaleEquivalence_inverse_ringedSite B S hS T)
+    (hc₂ := isContinuous_representedSmallEtaleEquivalence_inverse_toRingedTopos B S hS T)
     (hm := (representedReindexSiteHom B S hS T).isMorphismOfSites)
     (fs := (representedReindexSiteHom B S hS T).fsharp)
     (φe := representedReindexRingHom B S hS T)
     (H₁ := representedReindexRing_counit B S hS T) (H₂ := representedReindexRing_unit B S hS T)
     (e' := representedSmallEtaleEquivalence B S hS T')
     (hc₃ := isContinuous_representedSmallEtaleEquivalence_functor_toRingedTopos B S hS T')
-    (hc₄ := isContinuous_representedSmallEtaleEquivalence_inverse_ringedSite B S hS T')
+    (hc₄ := isContinuous_representedSmallEtaleEquivalence_inverse_toRingedTopos B S hS T')
     (hm' := (representedReindexSiteHom B S hS T').isMorphismOfSites)
     (fs' := (representedReindexSiteHom B S hS T').fsharp)
     (φe' := representedReindexRingHom B S hS T')
     (H₁' := representedReindexRing_counit B S hS T') (H₂' := representedReindexRing_unit B S hS T')
     (g₀ := smallEtaleRingedSiteHom (associatedBigEtaleSite B) g.left)
-    (hc₆ := isContinuous_representedSmallBaseChange B S hS g hg)
+    (hc₆ := isContinuous_representedSmallBaseChange_toRingedTopos B S hS g hg)
     (s := representedSmallEtaleBaseChangeIso B S hS g hg)
     (χ := modulePushforwardChartIso B S hS (representedSpaceMap B S hS g) hg)
     (τ₁ := (pushforwardModulesCompIso (representedReindexHom B S hS T')
@@ -2205,20 +2188,20 @@ theorem representedLHSSectionsTail : RepresentedLHSSectionsTail B S hS g hg := b
       (associatedBigEtaleSite B) T'.left.obj T'.left.property))
     (e := representedSmallEtaleEquivalence B S hS T)
     (hc₁ := isContinuous_representedSmallEtaleEquivalence_functor_toRingedTopos B S hS T)
-    (hc₂ := isContinuous_representedSmallEtaleEquivalence_inverse_ringedSite B S hS T)
+    (hc₂ := isContinuous_representedSmallEtaleEquivalence_inverse_toRingedTopos B S hS T)
     (hm := (representedReindexSiteHom B S hS T).isMorphismOfSites)
     (fs := (representedReindexSiteHom B S hS T).fsharp)
     (φe := representedReindexRingHom B S hS T)
     (H₁ := representedReindexRing_counit B S hS T) (H₂ := representedReindexRing_unit B S hS T)
     (e' := representedSmallEtaleEquivalence B S hS T')
     (hc₃ := isContinuous_representedSmallEtaleEquivalence_functor_toRingedTopos B S hS T')
-    (hc₄ := isContinuous_representedSmallEtaleEquivalence_inverse_ringedSite B S hS T')
+    (hc₄ := isContinuous_representedSmallEtaleEquivalence_inverse_toRingedTopos B S hS T')
     (hm' := (representedReindexSiteHom B S hS T').isMorphismOfSites)
     (fs' := (representedReindexSiteHom B S hS T').fsharp)
     (φe' := representedReindexRingHom B S hS T')
     (H₁' := representedReindexRing_counit B S hS T') (H₂' := representedReindexRing_unit B S hS T')
     (g₀ := smallEtaleRingedSiteHom (associatedBigEtaleSite B) g.left)
-    (hc₆ := isContinuous_representedSmallBaseChange B S hS g hg)
+    (hc₆ := isContinuous_representedSmallBaseChange_toRingedTopos B S hS g hg)
     (s := representedSmallEtaleBaseChangeIso B S hS g hg)
     (χ := modulePushforwardChartIso B S hS (representedSpaceMap B S hS g) hg)
     (τ₁ := _) (τ₂ := _) (Rμ := representedSpaceMapSectionsCast B S hS g) (Gχ := ?Gχ) (hG := ?hG)
@@ -2251,20 +2234,21 @@ def RepresentedRightAdjointCompatGeneral : Prop :=
     (associatedBigEtaleSite B) T'.left.obj T'.left.property))
     (e := representedSmallEtaleEquivalence B S hS T)
     (hc₁ := isContinuous_representedSmallEtaleEquivalence_functor_toRingedTopos B S hS T)
-    (hc₂ := isContinuous_representedSmallEtaleEquivalence_inverse_ringedSite B S hS T)
+    (hc₂ := isContinuous_representedSmallEtaleEquivalence_inverse_toRingedTopos B S hS T)
     (hm := (representedReindexSiteHom B S hS T).isMorphismOfSites)
     (fs := (representedReindexSiteHom B S hS T).fsharp)
     (φe := representedReindexRingHom B S hS T)
     (H₁ := representedReindexRing_counit B S hS T) (H₂ := representedReindexRing_unit B S hS T)
     (e' := representedSmallEtaleEquivalence B S hS T')
     (hc₃ := isContinuous_representedSmallEtaleEquivalence_functor_toRingedTopos B S hS T')
-    (hc₄ := isContinuous_representedSmallEtaleEquivalence_inverse_ringedSite B S hS T')
+    (hc₄ := isContinuous_representedSmallEtaleEquivalence_inverse_toRingedTopos B S hS T')
     (hm' := (representedReindexSiteHom B S hS T').isMorphismOfSites)
     (fs' := (representedReindexSiteHom B S hS T').fsharp)
     (φe' := representedReindexRingHom B S hS T')
     (H₁' := representedReindexRing_counit B S hS T') (H₂' := representedReindexRing_unit B S hS T')
     (g₀ := smallEtaleRingedSiteHom (associatedBigEtaleSite B) g.left)
-    (hc₆ := isContinuous_representedSmallBaseChange B S hS g hg)
+    (hc₅ := isContinuous_smallEtaleRingedSiteHom_u_toRingedTopos B S hS g)
+    (hc₆ := isContinuous_representedSmallBaseChange_toRingedTopos B S hS g hg)
     (s := representedSmallEtaleBaseChangeIso B S hS g hg)
     (χ := modulePushforwardChartIso B S hS (representedSpaceMap B S hS g) hg)
     (μ := modulePushforwardIso B S hS (representedSpaceMap B S hS g))
@@ -2298,20 +2282,21 @@ theorem representedRightAdjointCompatGeneral :
       (associatedBigEtaleSite B) T'.left.obj T'.left.property))
     (e := representedSmallEtaleEquivalence B S hS T)
     (hc₁ := isContinuous_representedSmallEtaleEquivalence_functor_toRingedTopos B S hS T)
-    (hc₂ := isContinuous_representedSmallEtaleEquivalence_inverse_ringedSite B S hS T)
+    (hc₂ := isContinuous_representedSmallEtaleEquivalence_inverse_toRingedTopos B S hS T)
     (hm := (representedReindexSiteHom B S hS T).isMorphismOfSites)
     (fs := (representedReindexSiteHom B S hS T).fsharp)
     (φe := representedReindexRingHom B S hS T)
     (H₁ := representedReindexRing_counit B S hS T) (H₂ := representedReindexRing_unit B S hS T)
     (e' := representedSmallEtaleEquivalence B S hS T')
     (hc₃ := isContinuous_representedSmallEtaleEquivalence_functor_toRingedTopos B S hS T')
-    (hc₄ := isContinuous_representedSmallEtaleEquivalence_inverse_ringedSite B S hS T')
+    (hc₄ := isContinuous_representedSmallEtaleEquivalence_inverse_toRingedTopos B S hS T')
     (hm' := (representedReindexSiteHom B S hS T').isMorphismOfSites)
     (fs' := (representedReindexSiteHom B S hS T').fsharp)
     (φe' := representedReindexRingHom B S hS T')
     (H₁' := representedReindexRing_counit B S hS T') (H₂' := representedReindexRing_unit B S hS T')
     (g₀ := smallEtaleRingedSiteHom (associatedBigEtaleSite B) g.left)
-    (hc₆ := isContinuous_representedSmallBaseChange B S hS g hg)
+    (hc₅ := isContinuous_smallEtaleRingedSiteHom_u_toRingedTopos B S hS g)
+    (hc₆ := isContinuous_representedSmallBaseChange_toRingedTopos B S hS g hg)
     (s := representedSmallEtaleBaseChangeIso B S hS g hg)
     (χ := modulePushforwardChartIso B S hS (representedSpaceMap B S hS g) hg)
     (μ := modulePushforwardIso B S hS (representedSpaceMap B S hS g))

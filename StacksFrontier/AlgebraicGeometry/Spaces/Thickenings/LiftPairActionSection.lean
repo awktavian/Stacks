@@ -174,7 +174,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X' Y' Bb : AlgebraicSpaces B S hS} {G : Subfunctor X'.obj}
+  {X' Y' Bb : AlgebraicSpaces B S hS} {G : Subfunctor X'.1}
   (hG : IsThickening B S hS X' G) (a' b' : X' ⟶ Y')
 
 /-! ### The two spellings of the coefficients -/
@@ -182,7 +182,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The structure map of `b'` in inverse-image form, read on sheaves of rings.  This is the map
 along which the defining ideal of the thickening is read as a `(b')^{-1}𝒪_{Y'}`-module. -/
 abbrev liftPairSecondSharp :=
-  (sheafCompose (SmallEtale.topology B S hS X'.obj)
+  (sheafCompose (SmallEtale.topology B S hS X'.1)
     (forget₂ CommRingCat.{u} RingCat.{u})).map (structureSharpInverseImage B S hS b')
 
 /-- The base ring sheaf map of the derivation: the inverse image along `b'` of the structure map
@@ -219,8 +219,8 @@ of `Ω_{Y'/Bb}` of [Stacks Project, Tag 04CT] and the adjunction `(b')^* ⊣ (b'
 [Stacks Project, Tag 03LU].  The fourth bijection there, the only one needing an étale morphism,
 plays no part, so `b'` is arbitrary. -/
 def definingIdealHomOfDerivation (q : Y' ⟶ Bb)
-    (D : PresheafOfModulesOfCommRing.Derivation' (liftDifferenceCoefficients B S hS ⟨G, hG.1⟩
-      (liftPairSecondSharp B S hS b')) (liftPairBaseMap B S hS b' q).hom) :
+    (D : (liftDifferenceCoefficients B S hS ⟨G, hG.1⟩
+      (liftPairSecondSharp B S hS b')).Derivation' (liftPairBaseMap B S hS b' q).hom) :
     (modulePullback B S hS b').obj (sheafOfDifferentials B S hS q) ⟶
       (definingIdealSheaf B S hS X' ⟨G, hG.1⟩).toSheafOfModules :=
   (etaleSourceAdjEquiv B S hS b' q
@@ -239,8 +239,8 @@ It is the previous morphism with `modulePullback i` applied to it — whose valu
 ideal is the conormal module by `AlgebraicGeometry.Space.conormalModule_eq` — precomposed with
 the inverse of the composition comparison of [Stacks Project, Tag 03LU]. -/
 def liftPairActionSectionOfDerivation (q : Y' ⟶ Bb)
-    (D : PresheafOfModulesOfCommRing.Derivation' (liftDifferenceCoefficients B S hS ⟨G, hG.1⟩
-      (liftPairSecondSharp B S hS b')) (liftPairBaseMap B S hS b' q).hom) :
+    (D : (liftDifferenceCoefficients B S hS ⟨G, hG.1⟩
+      (liftPairSecondSharp B S hS b')).Derivation' (liftPairBaseMap B S hS b' q).hom) :
     (modulePullback B S hS (IsThickening.inclusion B S hS hG ≫ b')).obj
         (sheafOfDifferentials B S hS q) ⟶
       conormalModule B S hS X' ⟨G, hG.1⟩ :=
@@ -253,8 +253,8 @@ def liftPairActionSectionOfDerivation (q : Y' ⟶ Bb)
 [Stacks Project, Tag 061D].**  The global sections of the internal hom are the morphisms, by
 `AlgebraicGeometry.Space.smallEtaleInternalHomSectionsEquiv`. -/
 def liftPairGlobalSectionOfDerivation (q : Y' ⟶ Bb)
-    (D : PresheafOfModulesOfCommRing.Derivation' (liftDifferenceCoefficients B S hS ⟨G, hG.1⟩
-      (liftPairSecondSharp B S hS b')) (liftPairBaseMap B S hS b' q).hom) :
+    (D : (liftDifferenceCoefficients B S hS ⟨G, hG.1⟩
+      (liftPairSecondSharp B S hS b')).Derivation' (liftPairBaseMap B S hS b' q).hom) :
     (liftActionSheaf B S hS ⟨G, hG.1⟩ q
       (IsThickening.inclusion B S hS hG ≫ b')).sections :=
   (smallEtaleInternalHomSectionsEquiv B S hS G.toFunctor hG.1.1
@@ -276,31 +276,31 @@ The hypothesis `hφ` is hypothesis (1) of the source: both morphisms are morphis
 both structure maps agree on `(b')^{-1}q^{-1}𝒪_{Bb}`.  See the module documentation for what
 deriving it from `a' ≫ q = b' ≫ q` would need. -/
 def liftPairDerivationSecond (q : Y' ⟶ Bb) (hZ : IsFirstOrderThickening B S hS X' G)
-    (hφ : (sheafCompose (SmallEtale.topology B S hS X'.obj)
+    (hφ : (sheafCompose (SmallEtale.topology B S hS X'.1)
             (forget₂ CommRingCat.{u} RingCat.{u})).map (liftPairBaseMap B S hS b' q) ≫
           liftPairSecondSharp B S hS b' =
-        (sheafCompose (SmallEtale.topology B S hS X'.obj)
+        (sheafCompose (SmallEtale.topology B S hS X'.1)
             (forget₂ CommRingCat.{u} RingCat.{u})).map (liftPairBaseMap B S hS b' q) ≫
-          (sheafCompose (SmallEtale.topology B S hS X'.obj)
+          (sheafCompose (SmallEtale.topology B S hS X'.1)
             (forget₂ CommRingCat.{u} RingCat.{u})).map
             (inverseImageStructureSharpOfRestrictEq B S hS hG a' b' h)) :
-    PresheafOfModulesOfCommRing.Derivation' (liftDifferenceCoefficients B S hS ⟨G, hG.1⟩
-      (liftPairSecondSharp B S hS b')) (liftPairBaseMap B S hS b' q).hom :=
+    (liftDifferenceCoefficients B S hS ⟨G, hG.1⟩
+      (liftPairSecondSharp B S hS b')).Derivation' (liftPairBaseMap B S hS b' q).hom :=
   liftDifferenceDerivation B S hS ⟨G, hG.1⟩ (liftPairBaseMap B S hS b' q)
     (liftPairSecondSharp B S hS b')
-    ((sheafCompose (SmallEtale.topology B S hS X'.obj)
+    ((sheafCompose (SmallEtale.topology B S hS X'.1)
       (forget₂ CommRingCat.{u} RingCat.{u})).map
       (inverseImageStructureSharpOfRestrictEq B S hS hG a' b' h)) hZ
     (inverseImageStructureSharpOfRestrictEq_comp_structureSharp B S hS hG a' b' h).symm hφ
 
 /-- **The difference of two lifts, as a morphism `a^*Ω_{Y'/Bb} ⟶ 𝒞_{X/X'}`.** -/
 def liftPairActionSection (q : Y' ⟶ Bb) (hZ : IsFirstOrderThickening B S hS X' G)
-    (hφ : (sheafCompose (SmallEtale.topology B S hS X'.obj)
+    (hφ : (sheafCompose (SmallEtale.topology B S hS X'.1)
             (forget₂ CommRingCat.{u} RingCat.{u})).map (liftPairBaseMap B S hS b' q) ≫
           liftPairSecondSharp B S hS b' =
-        (sheafCompose (SmallEtale.topology B S hS X'.obj)
+        (sheafCompose (SmallEtale.topology B S hS X'.1)
             (forget₂ CommRingCat.{u} RingCat.{u})).map (liftPairBaseMap B S hS b' q) ≫
-          (sheafCompose (SmallEtale.topology B S hS X'.obj)
+          (sheafCompose (SmallEtale.topology B S hS X'.1)
             (forget₂ CommRingCat.{u} RingCat.{u})).map
             (inverseImageStructureSharpOfRestrictEq B S hS hG a' b' h)) :
     (modulePullback B S hS (IsThickening.inclusion B S hS hG ≫ b')).obj
@@ -314,12 +314,12 @@ Tag 061D].**  This is the chart-free difference which a glueing of the chartwise
 `StacksFrontier.AlgebraicGeometry.Spaces.Thickenings.LiftingSheafAction` would use as its uniqueness
 criterion: it is defined without reference to any chart presentation. -/
 def liftPairGlobalSection (q : Y' ⟶ Bb) (hZ : IsFirstOrderThickening B S hS X' G)
-    (hφ : (sheafCompose (SmallEtale.topology B S hS X'.obj)
+    (hφ : (sheafCompose (SmallEtale.topology B S hS X'.1)
             (forget₂ CommRingCat.{u} RingCat.{u})).map (liftPairBaseMap B S hS b' q) ≫
           liftPairSecondSharp B S hS b' =
-        (sheafCompose (SmallEtale.topology B S hS X'.obj)
+        (sheafCompose (SmallEtale.topology B S hS X'.1)
             (forget₂ CommRingCat.{u} RingCat.{u})).map (liftPairBaseMap B S hS b' q) ≫
-          (sheafCompose (SmallEtale.topology B S hS X'.obj)
+          (sheafCompose (SmallEtale.topology B S hS X'.1)
             (forget₂ CommRingCat.{u} RingCat.{u})).map
             (inverseImageStructureSharpOfRestrictEq B S hS hG a' b' h)) :
     (liftActionSheaf B S hS ⟨G, hG.1⟩ q

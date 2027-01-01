@@ -118,9 +118,9 @@ private noncomputable def rangeSheafifyPresheaf
     {F G : Cᵒᵖ ⥤ AddCommGrpCat.{b}} (η : F ⟶ G) : Cᵒᵖ ⥤ AddCommGrpCat.{b} where
   obj X := AddCommGrpCat.of (rangeSheafifySubgroup J η X)
   map {X Y} i := AddCommGrpCat.ofHom
-    { toFun := fun x => ⟨G.map i x.val,
+    { toFun := fun x => ⟨G.map i x.1,
         (Subfunctor.range
-          (Functor.whiskerRight η (forget (AddCommGrpCat.{b})))).sheafify J |>.map i x.property⟩
+          (Functor.whiskerRight η (forget (AddCommGrpCat.{b})))).sheafify J |>.map i x.2⟩
       map_zero' := by ext; simp
       map_add' := by intro x y; ext; simp }
   map_id := by

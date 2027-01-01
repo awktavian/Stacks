@@ -54,11 +54,14 @@ statement is very slow to elaborate.
 open CategoryTheory CategoryTheory.Limits
 open Stacks.Sheaves.RingedToposModules (pullbackModulesObjUnitIso)
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 attribute [local instance 2000] CategoryTheory.instHasWeakSheafifyOfHasSheafify
 
 namespace Deformation.ToposThickening
 
-open AlgebraicGeometry (RingedSite RingedToposHom)
+open AlgebraicGeometry (RingedTopos RingedToposHom)
 open AlgebraicGeometry.RingedToposHom (unitStructureMap pullbackUnitStructureMap
   pushforwardModules pullbackAdjPushforwardModules)
 
@@ -66,8 +69,8 @@ universe v u' w v' u'' w' v'' u''' w''
 
 section IdealMapOfComp
 
-variable {X : RingedSite.{u', v, w}} {Y₁ : RingedSite.{u'', v', w'}}
-  {Y₂ : RingedSite.{u''', v'', w''}}
+variable {X : RingedTopos.{v, u', w}} {Y₁ : RingedTopos.{v', u'', w'}}
+  {Y₂ : RingedTopos.{v'', u''', w''}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y₁.J.HasSheafCompose (forget RingCat.{w'})]
   [Y₂.J.HasSheafCompose (forget RingCat.{w''})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -221,7 +224,7 @@ theorem generic_map_smul_conj {R R' : Type u} [CommRing R] [CommRing R'] (ρ : R
   simp only [Category.assoc]
   rw [hQ, reassoc_of% hn, ← F'.map_comp_assoc,
     ModuleCat.ExtendScalars.map_smul_id_comp_objSelfIso_hom, F'.map_comp_assoc, reassoc_of% hP]
-  simp only [Iso.inv_hom_id_map_assoc, Iso.hom_inv_id_assoc]
+  simp only [Iso.map_inv_hom_id_assoc, Iso.hom_inv_id_assoc]
 
 end GenericSmul
 

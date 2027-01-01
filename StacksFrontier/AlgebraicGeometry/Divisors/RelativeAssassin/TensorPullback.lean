@@ -196,7 +196,8 @@ private lemma maximalIdeal_eq_of_maximalIdeal_associated_quotient
   have hTinj : Function.Injective (g.lTensor N) :=
     Module.Flat.lTensor_preserves_injective_linearMap g hginj
   have hgt (t : N ⊗[R] (R ⧸ p)) : (g.lTensor N) t = r • t := by
-    refine TensorProduct.inductionOn t ?_ ?_
+    refine TensorProduct.induction_on t ?_ ?_ ?_
+    · simp
     · intro n a
       change n ⊗ₜ[R] (rbar * a) = (r • n) ⊗ₜ[R] a
       rw [TensorProduct.smul_tmul]
@@ -284,7 +285,7 @@ private lemma maximalIdeal_mem_exactAssPrimes_tensor_iff
     obtain ⟨p, hp, hq⟩ := h
     have hprime : p.IsPrime := by
       rw [AssociatedPrimes.mem_iff] at hp
-      exact hp.toIsPrime
+      exact hp.1
     have hpmax : p ≤ IsLocalRing.maximalIdeal R :=
       IsLocalRing.le_maximalIdeal hprime.ne_top
     have hp_eq : p = IsLocalRing.maximalIdeal R :=
@@ -375,8 +376,7 @@ typeclass resolution finds on the stalk of the latter is the Stacks 01CB one and
 beyond `instances` transparency. -/
 @[ega "I 9.1.12" "special case"]
 noncomputable def tensorSheafStalkEquiv {X : Scheme.{u}} (F G T : X.Modules)
-    (hT : T = (((Stacks.SheafOfModules.Tensor.sheafTensor
-        ⟨((X.toRingedSpace)).presheaf, ((X.toRingedSpace)).IsSheaf⟩).obj (F)).obj (G))) (x : X)
+    (hT : T = (((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf, ((X.toRingedSpace)).IsSheaf⟩).obj (F)).obj (G))) (x : X)
       :
     TopCat.Presheaf.stalk (C := Ab.{u}) T.val.presheaf x ≃ₗ[X.presheaf.stalk x]
       (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x ⊗[X.presheaf.stalk x]
@@ -384,9 +384,7 @@ noncomputable def tensorSheafStalkEquiv {X : Scheme.{u}} (F G T : X.Modules)
   subst hT
   exact transportLinearEquivTensor
     (stalkModule_eq_moduleStalk
-      ((((Stacks.SheafOfModules.Tensor.sheafTensor
-        ⟨((X.toRingedSpace)).presheaf, ((X.toRingedSpace)).IsSheaf⟩).obj (F)).obj (G)) :
-          X.Modules) x)
+      ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf, ((X.toRingedSpace)).IsSheaf⟩).obj (F)).obj (G)) : X.Modules) x)
     (stalkModule_eq_moduleStalk F x) (stalkModule_eq_moduleStalk G x)
     (Stacks.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso X.toRingedSpace x F G)
 
@@ -455,9 +453,7 @@ fibre is associated to the restriction of `F`; over a Noetherian base stalk the 
 as well. -/
 private lemma mem_associatedPoints_tensor_criterion {X S : Scheme.{u}}
     (f : X ⟶ S) (F : X.Modules) (G : S.Modules) (T : X.Modules)
-    (hT : T = (((Stacks.SheafOfModules.Tensor.sheafTensor
-        ⟨((X.toRingedSpace)).presheaf, ((X.toRingedSpace)).IsSheaf⟩).obj (F)).obj
-          (((Scheme.Modules.pullback f).obj G))))
+    (hT : T = (((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf, ((X.toRingedSpace)).IsSheaf⟩).obj (F)).obj (((Scheme.Modules.pullback f).obj G))))
     (hF : IsFlatOver f.toLRSHom.toShHom F) (x : X) :
     ((f x ∈ Stacks.Divisors.associatedPoints G ∧
         f.asFiber x ∈ Stacks.Divisors.associatedPoints
@@ -534,10 +530,7 @@ theorem relativeAssassin_subset_associatedPoints_tensor_pullback
         Stacks.Divisors.associatedPoints
           ((Scheme.Modules.pullback (f.fiberι s)).obj F)) ⊆
     Stacks.Divisors.associatedPoints
-        ((((Stacks.SheafOfModules.Tensor.sheafTensor
-          ⟨((X.toLocallyRingedSpace.toRingedSpace)).presheaf,
-            ((X.toLocallyRingedSpace.toRingedSpace)).IsSheaf⟩).obj (F)).obj
-              (((Scheme.Modules.pullback f).obj G)))) := by
+        ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X.toLocallyRingedSpace.toRingedSpace)).presheaf, ((X.toLocallyRingedSpace.toRingedSpace)).IsSheaf⟩).obj (F)).obj (((Scheme.Modules.pullback f).obj G)))) := by
   intro x hx
   simp only [Set.mem_iUnion, Set.mem_image] at hx
   obtain ⟨s, hsG, y, hy, hxy⟩ := hx
@@ -567,10 +560,7 @@ theorem associatedPoints_tensor_pullback_eq_relativeAssassin
     (hF : IsFlatOver f.toLRSHom.toShHom F)
     [IsLocallyNoetherian S] :
     Stacks.Divisors.associatedPoints
-        ((((Stacks.SheafOfModules.Tensor.sheafTensor
-          ⟨((X.toLocallyRingedSpace.toRingedSpace)).presheaf,
-            ((X.toLocallyRingedSpace.toRingedSpace)).IsSheaf⟩).obj (F)).obj
-              (((Scheme.Modules.pullback f).obj G)))) =
+        ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X.toLocallyRingedSpace.toRingedSpace)).presheaf, ((X.toLocallyRingedSpace.toRingedSpace)).IsSheaf⟩).obj (F)).obj (((Scheme.Modules.pullback f).obj G)))) =
       ⋃ s ∈ Stacks.Divisors.associatedPoints G,
         f.fiberι s ''
           Stacks.Divisors.associatedPoints

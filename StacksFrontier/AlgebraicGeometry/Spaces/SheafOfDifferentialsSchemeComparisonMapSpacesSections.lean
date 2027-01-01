@@ -18,12 +18,11 @@ which must end at the same place for the square to close.
 
 The spaces side needs both readings of the comparison of the two composite right adjoints round
 the square of Stacks 03LC (1), and those live in
-`StacksFrontier/AlgebraicGeometry/Spaces/RepresentedModuleSiteEquivalenceInverse.lean`, which
-imports
-`StacksFrontier/AlgebraicGeometry/Spaces/SheafOfDifferentialsSchemeComparisonMapMate.lean`,
-which imports the Zariski-side module.  So the spaces side cannot be written beside the Zariski
-side: that is an import cycle, and the implementation notes of the Zariski-side module record
-it.  It has to be written downstream of the leaf instead, which is here.
+`StacksFrontier/AlgebraicGeometry/Spaces/RepresentedModuleSiteEquivalenceInverse.lean`, which imports
+`StacksFrontier/AlgebraicGeometry/Spaces/SheafOfDifferentialsSchemeComparisonMapMate.lean`, which
+imports the Zariski-side module.  So the spaces side cannot be written beside the Zariski side:
+that is an import cycle, and the implementation notes of the Zariski-side module record it.  It
+has to be written downstream of the leaf instead, which is here.
 
 ## Main results
 
@@ -95,8 +94,8 @@ with its right-hand side *inferred* rather than transcribed.  That term costs **
 heartbeats, over the budget of one declaration, and the three results above are what replaces it.
 The figures in the paragraphs that follow are `#count_heartbeats` counts, with the budget raised
 only to let the failing variants finish; where a figure decides something, it holds at the
-standard budget with no option override as well, which matters because `#count_heartbeats` runs
-at `maxHeartbeats 0` and over-reports wherever a budget would cut a speculative `whnf` short.
+standard budget with no option override as well, which matters because `#count_heartbeats` runs at `maxHeartbeats 0` and over-reports wherever a
+budget would cut a speculative `whnf` short.
 
 **The one crossing, and why it must sit in a proof and not in a statement.**  `γ` is *declared*
 with `AlgebraicGeometry.Space.representedModuleSiteEquivalence` and
@@ -216,7 +215,7 @@ inferred form is what the Zariski-side module records as dying at `whnf`.
 Elaboration cost: 3,162 heartbeats. -/
 theorem app_homEquiv_representedAssociatedModuleAdjunction (C : BigFppfOver B S hS)
     (M : ((BigFppfOver.toScheme B S hS).obj C).Modules)
-    {N : Modules.{u, u} B S hS (schemeSpace C).obj (schemeSpace C).property}
+    {N : Modules.{u, u} B S hS (schemeSpace C).1 (schemeSpace C).2}
     (h : (representedAssociatedModule B S hS C (schemeSpace C).property).obj M ⟶ N)
     (P : ((BigFppfOver.toScheme B S hS).obj C).Opens) (y : Γ(M, P)) :
     ((representedAssociatedModuleAdjunction B S hS C).homEquiv M N h).app P y =
@@ -245,7 +244,7 @@ the spelling the previous link leaves its right-hand side in; the bridge between
 
 Elaboration cost: 89,241 heartbeats. -/
 theorem representedRestrictModule_map_app_apply (C : BigFppfOver B S hS)
-    {N N' : Modules.{u, u} B S hS (schemeSpace C).obj (schemeSpace C).property} (h : N ⟶ N')
+    {N N' : Modules.{u, u} B S hS (schemeSpace C).1 (schemeSpace C).2} (h : N ⟶ N')
     (P : ((BigFppfOver.toScheme B S hS).obj C).Opens)
     (z : Γ(((representedModuleSiteEquivalence B S hS C).inverse ⋙
       _root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)

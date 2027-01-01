@@ -28,9 +28,6 @@ is an isomorphism for every `L`.
 * [Stacks Project, Tag 07A4](https://stacks.math.columbia.edu/tag/07A4)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 attribute [-instance] SheafOfModules.hasBinBiprod
 
 @[expose] public noncomputable section
@@ -45,21 +42,21 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
   (hZ : B.Contains (⊤_ Scheme.{u})) (f : X ⟶ Y)
-  (hXqc : IsQuasiCompactSpace B S hS X.obj) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
-  (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj)
+  (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+  (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
 
 /-- **The map of Stacks 0E5P is invertible at a dualizable object**, for a monoidal structure on
 derived pullback whose tensor structure maps are those of Stacks 07A4. -/
 theorem isIso_quasicoherentDerivedCompareWithPullbackTensor_of_exactPairing
     (hF : @Functor.Monoidal _ _ (quasicoherentDerivedMonoidal Y) _ _
       (quasicoherentDerivedMonoidal X) (quasicoherentDerivedModulePullback f))
-    (hδ : ∀ K L : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property,
+    (hδ : ∀ K L : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2,
       @Functor.OplaxMonoidal.δ _ _ (quasicoherentDerivedMonoidal Y) _ _
         (quasicoherentDerivedMonoidal X) _ hF.toOplaxMonoidal K L =
           (quasicoherentDerivedPullbackTensorComparison f).app (L, K))
-    (K K' : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property)
+    (K K' : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2)
     (p : @ExactPairing _ _ (quasicoherentDerivedMonoidal Y) K K')
-    (L : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property) :
+    (L : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
     IsIso (quasicoherentDerivedCompareWithPullbackTensor hZ f hXqc hXqs hYqs K L) := by
   let := quasicoherentDerivedMonoidal X
   let := quasicoherentDerivedMonoidal Y
@@ -69,15 +66,16 @@ theorem isIso_quasicoherentDerivedCompareWithPullbackTensor_of_exactPairing
   let D := quasicoherentDualityData hZ f hXqc hXqs hYqs
   have hπ : ∀ K₀, D.projectionFormulaTwoSquare K₀ =
       ProjectionFormula.projection (quasicoherentDerivedModulePullback f) D.adj K₀ := fun K₀ =>
-    NatTrans.ext (funext fun E =>
+    (TwoSquare.equivNatTrans _ _ _ _).injective (NatTrans.ext (funext fun E =>
       ProjectionFormula.adjunctionTensorMap_eq_projection_app _ D.adj
-        D.tensorPullbackComparison (fun X K => (hδ K X).symm) E K₀)
+        D.tensorPullbackComparison (fun X K => (hδ K X).symm) E K₀))
   refine D.isIso_compareWithPullbackTensor_of_mateEquiv
     (quasicoherentDualityAdjunction hZ f hXqc hXqs hYqs)
     (tensorLeftAdjunction ((quasicoherentDerivedModulePullback f).obj K)
       ((quasicoherentDerivedModulePullback f).obj K'))
     (tensorLeftAdjunction K K') ?_ L
-  change _ = inv (D.projectionFormulaTwoSquare K)
+  apply (TwoSquare.equivNatTrans _ _ _ _).injective
+  show _ = inv (D.projectionFormulaTwoSquare K).natTrans
   apply IsIso.eq_inv_of_inv_hom_id
   rw [hπ K, hπ K']
   exact ProjectionFormula.mateEquiv_projection_comp_projection _ D.adj K K'
@@ -86,9 +84,9 @@ theorem isIso_quasicoherentDerivedCompareWithPullbackTensor_of_exactPairing
 `D_QCoh(𝒪_Y)`, then `Lf^*K ⊗^L a(L) ⟶ a(K ⊗^L L)` is an isomorphism for every `L`, derived
 pullback being monoidal on `D_QCoh` with the structure maps of Stacks 07A4. -/
 theorem isIso_quasicoherentDerivedCompareWithPullbackTensor_of_exactPairing'
-    (K K' : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property)
+    (K K' : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2)
     (p : @ExactPairing _ _ (quasicoherentDerivedMonoidal Y) K K')
-    (L : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property) :
+    (L : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
     IsIso (quasicoherentDerivedCompareWithPullbackTensor hZ f hXqc hXqs hYqs K L) :=
   isIso_quasicoherentDerivedCompareWithPullbackTensor_of_exactPairing hZ f hXqc hXqs hYqs
     (quasicoherentDerivedPullbackMonoidal f (smallEtaleDerivedPullbackTensorIso_associativity f))

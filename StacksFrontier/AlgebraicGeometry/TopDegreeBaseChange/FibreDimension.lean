@@ -78,15 +78,15 @@ private noncomputable def fiberHomeoOfEq {X Y : Scheme.{u}} (f : X ⟶ Y) {s : Y
     (Homeomorph.setCongr (by rw [hx])).trans (f.fiberHomeo s).symm
 
 private lemma fiberHomeoOfEq_asFiber {X Y : Scheme.{u}} (f : X ⟶ Y) {s : Y} {x : X}
-    (hx : f x = s) (z : f.fiber s) (hz : (f.fiberHomeo s z).val = x) :
+    (hx : f x = s) (z : f.fiber s) (hz : (f.fiberHomeo s z).1 = x) :
     fiberHomeoOfEq f hx (f.asFiber x) = z := by
   apply (f.fiberHomeo s).injective
   apply Subtype.ext
-  change f.fiberι s ((f.fiberHomeo s).symm ((Homeomorph.setCongr (by rw [hx]))
+  show f.fiberι s ((f.fiberHomeo s).symm ((Homeomorph.setCongr (by rw [hx]))
     (f.fiberHomeo (f x) (f.asFiber x)))) = f.fiberι s z
   rw [Scheme.Hom.fiberι_fiberHomeo_symm]
-  change ((Set.equivOfEq (by rw [hx])) (f.fiberHomeo (f x) (f.asFiber x))).val =
-    (f.fiberHomeo s z).val
+  show ((Set.equivOfEq (by rw [hx])) (f.fiberHomeo (f x) (f.asFiber x))).1 =
+    (f.fiberHomeo s z).1
   simp only [Set.equivOfEq_apply, Scheme.Hom.fiberHomeo_apply, Scheme.Hom.fiberι_asFiber]
   exact hz.symm
 
@@ -100,9 +100,9 @@ private lemma topologicalKrullDim_fiber_le_of_forall_fiberDimensionAt_le
   rw [TopologicalSpace.topologicalKrullDim_eq_iSup_localKrullDim]
   refine iSup_le fun z ↦ ?_
   rw [← topologicalKrullDimAt_eq_localKrullDim]
-  have hx : f (f.fiberHomeo s z).val = s := Set.mem_singleton_iff.mp (f.fiberHomeo s z).property
+  have hx : f (f.fiberHomeo s z).1 = s := Set.mem_singleton_iff.mp (f.fiberHomeo s z).2
   have he := topologicalKrullDimAt_eq_of_homeomorph (fiberHomeoOfEq f hx)
-    (f.asFiber (f.fiberHomeo s z).val)
+    (f.asFiber (f.fiberHomeo s z).1)
   rw [fiberHomeoOfEq_asFiber f hx z rfl] at he
   exact he ▸ h _ hx
 
@@ -153,7 +153,7 @@ theorem topologicalKrullDim_fiber_morphismRestrict_le
     topologicalKrullDim ((f ∣_ V).fiber s) ≤ (d : WithBot ℕ∞) := by
   refine topologicalKrullDim_fiber_le_of_forall_fiberDimensionAt_le (f ∣_ V) s d fun x _ ↦ ?_
   rw [topologicalKrullDimAt_fiber_eq_of_isPullback (isPullback_morphismRestrict f V).flip x]
-  exact (topologicalKrullDimAt_le_topologicalKrullDim _).trans (hdim _ x.property)
+  exact (topologicalKrullDimAt_le_topologicalKrullDim _).trans (hdim _ x.2)
 
 end AlgebraicGeometry
 

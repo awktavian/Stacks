@@ -55,8 +55,6 @@ is that it is unique and that it changes by a unit of `𝒪_F(V)` when the gener
 * [Stacks Project, Tag 0ENB](https://stacks.math.columbia.edu/tag/0ENB)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_commRingCat
-
 @[expose] public section
 
 open CategoryTheory Opposite

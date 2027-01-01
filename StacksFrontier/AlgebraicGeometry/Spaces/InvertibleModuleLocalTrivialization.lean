@@ -55,86 +55,81 @@ factors; these local coefficients are unique by injectivity over the members, so
 compatible and glue, and the glued coefficient multiplies the generator to `m` because `ℳ` is
 separated. -/
 theorem bijective_smul_chartRestrictLinear_of_isAffine (X : AlgebraicSpaces B S hS)
-    (M : Modules.{u, u} B S hS X.obj X.property) (hM : IsCartesianOnAffineCharts M)
-    {D : SmallEtale B S hS X.obj} (hD : IsAffine (chartScheme D)) {s : M.val.obj (op D)}
-    (hs : Function.Bijective fun b : chartRing B S hS X.obj X.property D => b • s)
-    (W : SmallEtale B S hS X.obj) (k : W ⟶ D) :
-    Function.Bijective fun r : chartRing B S hS X.obj X.property W ↦
-      r • chartRestrictLinear M k s := by
+    (M : Modules.{u, u} B S hS X.1 X.2) (hM : IsCartesianOnAffineCharts M)
+    {D : SmallEtale B S hS X.1} (hD : IsAffine (chartScheme D)) {s : M.val.obj (op D)}
+    (hs : Function.Bijective fun b : chartRing B S hS X.1 X.2 D => b • s)
+    (W : SmallEtale B S hS X.1) (k : W ⟶ D) :
+    Function.Bijective fun r : chartRing B S hS X.1 X.2 W ↦ r • chartRestrictLinear M k s := by
   classical
-  have haff : ∀ (V : SmallEtale B S hS X.obj) (hV : IsAffine (chartScheme V)) (k' : V ⟶ D),
-      Function.Bijective fun b : chartRing B S hS X.obj X.property V =>
-        b • chartRestrictLinear M k' s :=
+  have haff : ∀ (V : SmallEtale B S hS X.1) (hV : IsAffine (chartScheme V)) (k' : V ⟶ D),
+      Function.Bijective fun b : chartRing B S hS X.1 X.2 V => b • chartRestrictLinear M k' s :=
     fun V hV k' => bijective_smul_map_of_bijective_smul M hM hD hV k' hs
-  have hinj : ∀ (W : SmallEtale B S hS X.obj) (k : W ⟶ D),
-      Function.Injective fun r : chartRing B S hS X.obj X.property W ↦
-        r • chartRestrictLinear M k s := by
+  have hinj : ∀ (W : SmallEtale B S hS X.1) (k : W ⟶ D),
+      Function.Injective fun r : chartRing B S hS X.1 X.2 W ↦ r • chartRestrictLinear M k s := by
     intro W k r r' hrr
-    have key : ∀ ⦃W' : SmallEtale B S hS X.obj⦄ (a : W' ⟶ W),
-        (Sieve.generate (fun (V : SmallEtale B S hS X.obj) (_ : V ⟶ W) =>
-          IsAffine
-              ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj V))).arrows a →
-        chartRestrict (hF := X.property) a r = chartRestrict (hF := X.property) a r' := by
+    have key : ∀ ⦃W' : SmallEtale B S hS X.1⦄ (a : W' ⟶ W),
+        (Sieve.generate (fun (V : SmallEtale B S hS X.1) (_ : V ⟶ W) =>
+          IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj V))).arrows a →
+        chartRestrict (hF := X.2) a r = chartRestrict (hF := X.2) a r' := by
       rintro W' a ⟨V, t, k'', hV, rfl⟩
-      have hV' : chartRestrict (hF := X.property) k'' r = chartRestrict (hF :=
-          X.property) k'' r' := by
+      have hV' : chartRestrict (hF := X.2) k'' r = chartRestrict (hF := X.2) k'' r' := by
         apply (haff V hV (k'' ≫ k)).1
-        change chartRestrict (hF := X.property) k'' r • chartRestrictLinear M (k'' ≫ k) s =
-          chartRestrict (hF := X.property) k'' r' • chartRestrictLinear M (k'' ≫ k) s
+        show chartRestrict (hF := X.2) k'' r • chartRestrictLinear M (k'' ≫ k) s =
+          chartRestrict (hF := X.2) k'' r' • chartRestrictLinear M (k'' ≫ k) s
         rw [chartRestrictLinear_comp M k k'' s, ← chartRestrictLinear_smul M k'' r,
           ← chartRestrictLinear_smul M k'' r']
         exact congrArg (chartRestrictLinear M k'') hrr
       rw [chartRestrict_comp, RingHom.comp_apply, RingHom.comp_apply, hV']
-    exact (isSheaf_globalSections B S hS X.obj _
-      (affineChartSieve_mem_topology B S hS X.obj W)).isSeparatedFor.ext fun _ a ha ↦ key a ha
+    exact (isSheaf_globalSections B S hS X.1 _
+      (affineChartSieve_mem_topology B S hS X.1 W)).isSeparatedFor.ext fun _ a ha ↦ key a ha
   refine ⟨hinj W k, fun m ↦ ?_⟩
-  let T : Sieve W := Sieve.generate (fun (V : SmallEtale B S hS X.obj) (_ : V ⟶ W) =>
-    IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj V))
-  have hT : T ∈ SmallEtale.topology B S hS X.obj W := affineChartSieve_mem_topology B S hS X.obj W
-  have hex : ∀ ⦃W' : SmallEtale B S hS X.obj⦄ (a : W' ⟶ W), T.arrows a →
-      ∃ c : chartRing B S hS X.obj X.property W',
+  let T : Sieve W := Sieve.generate (fun (V : SmallEtale B S hS X.1) (_ : V ⟶ W) =>
+    IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj V))
+  have hT : T ∈ SmallEtale.topology B S hS X.1 W := affineChartSieve_mem_topology B S hS X.1 W
+  have hex : ∀ ⦃W' : SmallEtale B S hS X.1⦄ (a : W' ⟶ W), T.arrows a →
+      ∃ c : chartRing B S hS X.1 X.2 W',
         c • chartRestrictLinear M (a ≫ k) s = chartRestrictLinear M a m := by
     rintro W' a ⟨V, t, k'', hV, rfl⟩
     obtain ⟨c, hc⟩ := (haff V hV (k'' ≫ k)).2 (chartRestrictLinear M k'' m)
-    refine ⟨chartRestrict (hF := X.property) t c, ?_⟩
+    refine ⟨chartRestrict (hF := X.2) t c, ?_⟩
     rw [Category.assoc, chartRestrictLinear_comp M (k'' ≫ k) t s, ← chartRestrictLinear_smul M t c,
       chartRestrictLinear_comp M k'' t m]
     exact congrArg (chartRestrictLinear M t) hc
   choose c hcspec using hex
-  have hc : ∀ ⦃W₁ W₂ : SmallEtale B S hS X.obj⦄ (a : W₁ ⟶ W) (g : W₂ ⟶ W₁) (ha : T.arrows a),
-      c (g ≫ a) (T.downward_closed ha g) = chartRestrict (hF := X.property) g (c a ha) := by
+  have hc : ∀ ⦃W₁ W₂ : SmallEtale B S hS X.1⦄ (a : W₁ ⟶ W) (g : W₂ ⟶ W₁) (ha : T.arrows a),
+      c (g ≫ a) (T.downward_closed ha g) = chartRestrict (hF := X.2) g (c a ha) := by
     intro W₁ W₂ a g ha
     apply hinj W₂ (g ≫ a ≫ k)
-    change c (g ≫ a) (T.downward_closed ha g) • chartRestrictLinear M (g ≫ a ≫ k) s =
-      chartRestrict (hF := X.property) g (c a ha) • chartRestrictLinear M (g ≫ a ≫ k) s
+    show c (g ≫ a) (T.downward_closed ha g) • chartRestrictLinear M (g ≫ a ≫ k) s =
+      chartRestrict (hF := X.2) g (c a ha) • chartRestrictLinear M (g ≫ a ≫ k) s
     rw [← Category.assoc, hcspec (g ≫ a) (T.downward_closed ha g), Category.assoc,
       chartRestrictLinear_comp M (a ≫ k) g s, ← chartRestrictLinear_smul M g (c a ha),
       hcspec a ha, chartRestrictLinear_comp M a g m]
   obtain ⟨r, hr⟩ := exists_chartRestrict_eq_of_sieve B S hS X W T hT c hc
   refine ⟨r, eq_of_modules_map_eq_of_sieve B S hS X M W T hT _ m fun {W'} a ha ↦ ?_⟩
-  change chartRestrictLinear M a (r • chartRestrictLinear M k s) = chartRestrictLinear M a m
+  show chartRestrictLinear M a (r • chartRestrictLinear M k s) = chartRestrictLinear M a m
   rw [chartRestrictLinear_smul M a r, hr a ha, ← chartRestrictLinear_comp M k a s, hcspec a ha]
 
 /-- **An invertible module is free on a basic open neighbourhood of every point of an affine
 chart.** -/
 theorem exists_basicOpen_freeGenerator (X : AlgebraicSpaces B S hS)
-    (L : Modules.{u, u} B S hS X.obj X.property) (hL : IsInvertibleModule (B := B) X L)
-    (C : SmallEtale B S hS X.obj) (hC : IsAffine (chartScheme C)) (x : chartScheme C) :
+    (L : Modules.{u, u} B S hS X.1 X.2) (hL : IsInvertibleModule (B := B) X L)
+    (C : SmallEtale B S hS X.1) (hC : IsAffine (chartScheme C)) (x : chartScheme C) :
     ∃ g : Γ(chartScheme C, ⊤), x ∈ (chartScheme C).basicOpen g ∧
-      ∃ e : (W : SmallEtale B S hS X.obj) →
-          (W ⟶ openChart B S hS X.obj C ((chartScheme C).basicOpen g)) → L.val.obj (op W),
-        (∀ (W W' : SmallEtale B S hS X.obj)
-            (k : W ⟶ openChart B S hS X.obj C ((chartScheme C).basicOpen g)) (h : W' ⟶ W),
+      ∃ e : (W : SmallEtale B S hS X.1) →
+          (W ⟶ openChart B S hS X.1 C ((chartScheme C).basicOpen g)) → L.val.obj (op W),
+        (∀ (W W' : SmallEtale B S hS X.1)
+            (k : W ⟶ openChart B S hS X.1 C ((chartScheme C).basicOpen g)) (h : W' ⟶ W),
           (L.val.map h.op).hom (e W k) = e W' (h ≫ k)) ∧
-        ∀ (W : SmallEtale B S hS X.obj)
-          (k : W ⟶ openChart B S hS X.obj C ((chartScheme C).basicOpen g)),
-          Function.Bijective fun r : chartRing B S hS X.obj X.property W ↦ r • e W k := by
+        ∀ (W : SmallEtale B S hS X.1)
+          (k : W ⟶ openChart B S hS X.1 C ((chartScheme C).basicOpen g)),
+          Function.Bijective fun r : chartRing B S hS X.1 X.2 W ↦ r • e W k := by
   have hL' := Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ _ hL
-  have hLc := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property L
+  have hLc := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 L
     (isQuasicoherentOnSite_of_isInvertible B S hS X L hL')
-  have hflf := isFiniteLocallyFreeOfRank_one_sections X.property L hLc
+  have hflf := isFiniteLocallyFreeOfRank_one_sections X.2 L hLc
     (isFiniteLocallyFreeOfRank_one_of_isInvertible B S hS X L hL') C hC
-  let p : Ideal (chartRing B S hS X.obj X.property C) :=
+  let p : Ideal (chartRing B S hS X.1 X.2 C) :=
     Ideal.comap ((chartScheme C).presheaf.germ ⊤ x trivial).hom
       (IsLocalRing.maximalIdeal ((chartScheme C).presheaf.stalk x))
   have : p.IsPrime := Ideal.comap_isPrime _ _
@@ -144,17 +139,17 @@ theorem exists_basicOpen_freeGenerator (X : AlgebraicSpaces B S hS)
       by_contra h
       exact hg ((IsLocalRing.mem_maximalIdeal _).mpr h))
   refine ⟨g, hxg, ?_⟩
-  let D := openChart B S hS X.obj C ((chartScheme C).basicOpen g)
-  let ι := openChartInclusion B S hS X.obj C ((chartScheme C).basicOpen g)
+  let D := openChart B S hS X.1 C ((chartScheme C).basicOpen g)
+  let ι := openChartInclusion B S hS X.1 C ((chartScheme C).basicOpen g)
   have hDaff : IsAffine (chartScheme D) :=
-    isAffine_chartScheme_openChart_basicOpen B S hS X.obj C hC g
+    isAffine_chartScheme_openChart_basicOpen B S hS X.1 C hC g
   let s : L.val.obj (op D) := L.val.map ι.op m
-  have hs : Function.Bijective fun b : chartRing B S hS X.obj X.property D => b • s := by
-    let _ := chartAlgebra (hF := X.property) ι
+  have hs : Function.Bijective fun b : chartRing B S hS X.1 X.2 D => b • s := by
+    let _ := chartAlgebra (hF := X.2) ι
     let _ := chartSectionsModule L ι
     have := chartSections_isScalarTower L ι
-    have := isLocalization_away_chartRing_openChart_basicOpen B S hS X.property C hC g
-    have := isLocalizedModule_chartRestrictLinear_openChart_basicOpen B S hS X.property L hLc C hC g
+    have := isLocalization_away_chartRing_openChart_basicOpen B S hS X.2 C hC g
+    have := isLocalizedModule_chartRestrictLinear_openChart_basicOpen B S hS X.2 L hLc C hC g
     exact Module.isFreeGeneratorAway_bijective_smul (chartRestrictLinear L ι) hm
   exact ⟨fun W k => (L.val.map k.op).hom s,
     fun W W' k h => (PresheafOfModules.map_comp_apply L.val k.op h.op s).symm,

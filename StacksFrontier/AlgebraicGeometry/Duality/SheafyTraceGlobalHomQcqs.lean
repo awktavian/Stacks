@@ -263,9 +263,9 @@ public theorem bijective_comp_sheafyTrace_structureSheaf_of_qcqs
         (Stacks.RingedSpace.pullbackShiftedUnitTensorIso f.toLRSHom.toShHom L.obj n).symm)
       (DerivedCategoryB.derivedCategoryB_shift_mem _
         (Stacks.AlgebraicGeometry.QuasicoherentWeakSerre.isQuasicoherent_isWeakSerre X)
-        (-n) L.property i))
+        (-n) L.2 i))
     (isIso_pullbackProjectionFormulaMap f (derivedStructureSheafInDegree Y n).obj L.obj
-      (derivedStructureSheafInDegree Y n).property L.property)
+      (derivedStructureSheafInDegree Y n).2 L.2)
 
 /-- **The bijection of [Stacks, Tag 0B6I] with its source on `X`.** Composing the bijection of
 `Stacks.Duality.bijective_comp_sheafyTrace_structureSheaf_of_qcqs` with the adjunction

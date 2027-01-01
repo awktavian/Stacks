@@ -213,7 +213,7 @@ theorem gysinComponentCycleAt_base_eq_firstChernComponentCycleAt
         ((integralComponentAt x).map (Stacks.Divisors.zeroScheme X L s).subschemeι)
         hW hDimW := by
     apply Subtype.ext
-    change (gysinRule C p k L s (firstChernComponentClass C p k L)).totalize
+    show (gysinRule C p k L s (firstChernComponentClass C p k L)).totalize
       (integralComponentAt ((Stacks.Divisors.zeroScheme X L s).subschemeι.base x)) = _
     rw [ChernCap42.integralComponentAt_comp (Stacks.Divisors.zeroScheme X L s).subschemeι x]
     exact (gysinRule C p k L s (firstChernComponentClass C p k L)).totalize_eq _ _ _
@@ -263,31 +263,31 @@ theorem gysinRule_extendCycleGroup_properPushforward_eq
   have hcpt : IsCompact (i.base ⁻¹' {i.base y}) :=
     i.isProperMap.isCompact_preimage isCompact_singleton
   have hLHS : ((gysinRule C p k L s (firstChernComponentClass C p k L)).extendCycleGroup
-      (properPushforward C (i ≫ p) p i rfl (k + 1) α)).val y =
-      ∑ᶠ x : (Stacks.Divisors.zeroScheme X L s).subscheme, α.val x *
+      (properPushforward C (i ≫ p) p i rfl (k + 1) α)).1 y =
+      ∑ᶠ x : (Stacks.Divisors.zeroScheme X L s).subscheme, α.1 x *
         pushforwardWeight C (i ≫ p) p i x *
-        (gysinComponentCycleAt C p k L s (firstChernComponentClass C p k L) (i.base x)).val y := by
+        (gysinComponentCycleAt C p k L s (firstChernComponentClass C p k L) (i.base x)).1 y := by
     rw [show ((gysinRule C p k L s (firstChernComponentClass C p k L)).extendCycleGroup
-        (properPushforward C (i ≫ p) p i rfl (k + 1) α)).val y =
+        (properPushforward C (i ≫ p) p i rfl (k + 1) α)).1 y =
       (gysinRule C p k L s (firstChernComponentClass C p k L)).toComponentRule.extendCoeff
         (Function.locallyFinsupp.map i.base (pushforwardWeight C (i ≫ p) p i)
-          i.isSpectralMap α.val) y from rfl,
+          i.isSpectralMap α.1) y from rfl,
       ComponentRule.extendCoeff_map_apply _ i.isSpectralMap i.isProperMap.isClosedMap _ _ y hcpt]
     exact finsum_congr fun _ ↦ rfl
   have hRHS : ((firstChernCapRule C (i ≫ p) k
       (pullbackComponentRule C (i ≫ p) p i rfl k
-        (gysinOutComponentCycleRule C p k L))).extendCycleGroup α).val y =
-      ∑ᶠ x : (Stacks.Divisors.zeroScheme X L s).subscheme, α.val x *
+        (gysinOutComponentCycleRule C p k L))).extendCycleGroup α).1 y =
+      ∑ᶠ x : (Stacks.Divisors.zeroScheme X L s).subscheme, α.1 x *
         (firstChernComponentCycleAt C (i ≫ p) k
           (pullbackComponentRule C (i ≫ p) p i rfl k
-            (gysinOutComponentCycleRule C p k L)) x).val y := rfl
+            (gysinOutComponentCycleRule C p k L)) x).1 y := rfl
   rw [hLHS, hRHS]
   refine finsum_congr fun x ↦ ?_
-  by_cases hx : α.val x = 0
+  by_cases hx : α.1 x = 0
   · simp [hx]
   · rw [pushforwardWeight_eq_one_of_isClosedImmersion C (i ≫ p) p i rfl x, mul_one,
       gysinComponentCycleAt_base_eq_firstChernComponentCycleAt C p k L s x
-        ((mem_cyclesOfDimension_iff_forall_point C (i ≫ p) (k + 1) α.val).1 α.property x hx)]
+        ((mem_cyclesOfDimension_iff_forall_point C (i ≫ p) (k + 1) α.1).1 α.2 x hx)]
 
 /-! ### The comparison of the transported rule with the component rule of `L|_D` -/
 

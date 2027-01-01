@@ -112,7 +112,8 @@ end Stacks.CategoryTheory
 
 namespace Stacks.AlgebraicGeometry.ProjInvertibleLocus
 
-attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+  Stacks.SheafOfModules.TensorSheafification.structureSheaf
 
 variable {X : Scheme.{u}} (U : X.Opens)
 
@@ -188,7 +189,8 @@ namespace Stacks.RelativeProj
 open Stacks.AlgebraicGeometry.ProjF1Dehomogenization
 open Stacks.AlgebraicGeometry.ProjInvertibleLocus
 
-attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+  Stacks.SheafOfModules.TensorSheafification.structureSheaf
 
 variable {X : Scheme.{u}} {F L : X.Modules}
 

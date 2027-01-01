@@ -115,7 +115,7 @@ theorem basisRes_refCochain_pullbackCochain (n : ℕ) {m : ℕ}
       (Scheme.Hom.relativeDifferentialForms f' (n : ℤ)).presheaf.map (homOfLE h').op
         (Scheme.Hom.relativeDifferentialFormsPullback g' f f' g w (n : ℤ)
           (CechCochains.inter U (r ∘ t)) (c (r ∘ t))) := by
-  change CechCochains.restr (abSections (deRhamTerm (formsAlgebras f') n)) h
+  show CechCochains.restr (abSections (deRhamTerm (formsAlgebras f') n)) h
       (CechCochains.restr (abSections (deRhamTerm (formsAlgebras f') n))
         (Stacks.CechKunneth.inter_le_inter_refine (fun i => g' ⁻¹ᵁ U i) V r hr t)
         (CechCochains.restr (abSections (deRhamTerm (formsAlgebras f') n))
@@ -201,8 +201,8 @@ theorem hodgeSchemeKunnethMap_lof_hodgeCechMap {a b c d : ℕ}
         (hodgeBidegreeAdd ((a, b), (c, d)))
         (DirectSum.lof k
           {x : (ℕ × ℕ) × (ℕ × ℕ) // hodgeBidegreeAdd x = hodgeBidegreeAdd ((a, b), (c, d))}
-          (fun x => hodgeCohomologyComponent (formsAlgebras f) x.val.1.1 (x.val.1.2 : ℤ) ⊗[k]
-            hodgeCohomologyComponent (formsAlgebras g) x.val.2.1 (x.val.2.2 : ℤ))
+          (fun x => hodgeCohomologyComponent (formsAlgebras f) x.1.1.1 (x.1.1.2 : ℤ) ⊗[k]
+            hodgeCohomologyComponent (formsAlgebras g) x.1.2.1 (x.1.2.2 : ℤ))
           ⟨((a, b), (c, d)), rfl⟩
           (hodgeCechMap f a CX.U CX.iSup_eq b (Hmk _ _ γ hγ) ⊗ₜ
             hodgeCechMap g c CY.U CY.iSup_eq d (Hmk _ _ ε hε))) =
@@ -210,8 +210,8 @@ theorem hodgeSchemeKunnethMap_lof_hodgeCechMap {a b c d : ℕ}
         (hodgeBidegreeAdd ((a, b), (c, d)))
         (DirectSum.lof k
           {x : (ℕ × ℕ) × (ℕ × ℕ) // hodgeBidegreeAdd x = hodgeBidegreeAdd ((a, b), (c, d))}
-          (fun x => H (hodgeSectionsK f (hodgeScalarsOverField f) x.val.1.1) CX.U x.val.1.2 ⊗[k]
-            H (hodgeSectionsK g (hodgeScalarsOverField g) x.val.2.1) CY.U x.val.2.2)
+          (fun x => H (hodgeSectionsK f (hodgeScalarsOverField f) x.1.1.1) CX.U x.1.1.2 ⊗[k]
+            H (hodgeSectionsK g (hodgeScalarsOverField g) x.1.2.1) CY.U x.1.2.2)
           ⟨((a, b), (c, d)), rfl⟩ (Hmk _ _ γ hγ ⊗ₜ Hmk _ _ ε hε)) := by
   have hU' : (⊤ : (pullback f g).Opens) = ⨆ i, pullback.fst f g ⁻¹ᵁ CX.U i := by
     rw [← Scheme.Hom.preimage_iSup, ← CX.iSup_eq, Scheme.Hom.preimage_top]
@@ -268,20 +268,20 @@ theorem hodgeSchemeKunnethMap_lof_hodgeCechMap {a b c d : ℕ}
 `(-1)^{b c}` on the summand of bidegrees `((a, b), (c, d))`. -/
 abbrev hodgeKunnethSign (rs : ℕ × ℕ) :
     (DirectSum {x : (ℕ × ℕ) × (ℕ × ℕ) // hodgeBidegreeAdd x = rs} fun x =>
-      H (hodgeSectionsK f (hodgeScalarsOverField f) x.val.1.1) CX.U x.val.1.2 ⊗[k]
-        H (hodgeSectionsK g (hodgeScalarsOverField g) x.val.2.1) CY.U x.val.2.2) →ₗ[k]
+      H (hodgeSectionsK f (hodgeScalarsOverField f) x.1.1.1) CX.U x.1.1.2 ⊗[k]
+        H (hodgeSectionsK g (hodgeScalarsOverField g) x.1.2.1) CY.U x.1.2.2) →ₗ[k]
       (DirectSum {x : (ℕ × ℕ) × (ℕ × ℕ) // hodgeBidegreeAdd x = rs} fun x =>
-        H (hodgeSectionsK f (hodgeScalarsOverField f) x.val.1.1) CX.U x.val.1.2 ⊗[k]
-          H (hodgeSectionsK g (hodgeScalarsOverField g) x.val.2.1) CY.U x.val.2.2) :=
-  DirectSum.lmap fun x => (((x.val.1.2 : ℤ) * x.val.2.1).negOnePow : ℤ) • LinearMap.id
+        H (hodgeSectionsK f (hodgeScalarsOverField f) x.1.1.1) CX.U x.1.1.2 ⊗[k]
+          H (hodgeSectionsK g (hodgeScalarsOverField g) x.1.2.1) CY.U x.1.2.2) :=
+  DirectSum.lmap fun x => (((x.1.1.2 : ℤ) * x.1.2.1).negOnePow : ℤ) • LinearMap.id
 
 /-- **The Künneth map read on Čech classes**: the Künneth map composed with the class maps of `𝒰`
 and `𝒱` is the Čech Künneth map composed with the sign `Stacks.HodgeWeil.hodgeKunnethSign`. -/
 theorem hodgeSchemeKunnethMap_comp_lmap_hodgeCechMap (rs : ℕ × ℕ) :
     hodgeSchemeKunnethMap f g (pullback.fst f g) (pullback.snd f g) pullback.condition rs ∘ₗ
         DirectSum.lmap (fun x => TensorProduct.map
-          (hodgeCechMap f x.val.1.1 CX.U CX.iSup_eq x.val.1.2)
-          (hodgeCechMap g x.val.2.1 CY.U CY.iSup_eq x.val.2.2)) =
+          (hodgeCechMap f x.1.1.1 CX.U CX.iSup_eq x.1.1.2)
+          (hodgeCechMap g x.1.2.1 CY.U CY.iSup_eq x.1.2.2)) =
       hodgeCechKunnethMap f g CX CY rs ∘ₗ hodgeKunnethSign f g CX CY rs := by
   refine DirectSum.linearMap_ext k fun x => TensorProduct.ext' fun ξ ζ => ?_
   obtain ⟨⟨⟨a, b⟩, ⟨c, d⟩⟩, hx⟩ := x

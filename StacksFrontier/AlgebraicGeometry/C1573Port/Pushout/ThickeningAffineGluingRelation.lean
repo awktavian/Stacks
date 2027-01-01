@@ -108,7 +108,7 @@ theorem C1573.isPullback_of_isPushout_of_isPullback {X X' Y P E₀ E₁ E₂ W :
     rw [hLeftInv]
     simp [leftRestriction, rightRestriction, Over.isoMk]
   have hsource : hcart₁.isoPullback.hom ≫ gluingSourceMap i f Tglue = fE := by
-    change hcart₁.isoPullback.hom ≫
+    show hcart₁.isoPullback.hom ≫
       (inv Tglue.obj.hom).left ≫ pullback.fst Tglue.obj.left.hom f = fE
     rw [← Category.assoc, hcompat]
     exact hcart₂.isoPullback_hom_fst
@@ -118,7 +118,7 @@ theorem C1573.isPullback_of_isPushout_of_isPullback {X X' Y P E₀ E₁ E₂ W :
     refine (IsPushout.of_hasPushout (pullback.fst Tglue.obj.right.hom i)
       (gluingSourceMap i f Tglue)).of_iso hcart₁.isoPullback.symm
       (Iso.refl _) (Iso.refl _) (Iso.refl _) ?_ ?_ ?_ ?_
-    · change pullback.fst p₁ i ≫ 𝟙 _ = hcart₁.isoPullback.inv ≫ iE
+    · show pullback.fst p₁ i ≫ 𝟙 _ = hcart₁.isoPullback.inv ≫ iE
       rw [Category.comp_id]
       exact hcart₁.isoPullback_inv_fst.symm
     · simp only [Iso.refl_hom, Category.comp_id, Iso.symm_hom]
@@ -257,32 +257,32 @@ theorem C1573.size_le_of_isPushout {X X' Y P : Scheme.{u}} {i : X ⟶ X'} {f : X
   have : IsClosedImmersion b := hb.1
   have h0 : ℵ₀ ≤ max X'.size Y.size := (Scheme.aleph0_le_size Y).trans (le_max_right _ _)
   refine Scheme.size_le_of_bounds h0 ?_ ?_
-  · let φ : P.affineOpens → Y.affineOpens := fun U ↦ ⟨b ⁻¹ᵁ U.val, U.property.preimage b⟩
+  · let φ : P.affineOpens → Y.affineOpens := fun U ↦ ⟨b ⁻¹ᵁ U.1, U.2.preimage b⟩
     have hφ : Function.Injective φ := by
       intro U V h
       apply Subtype.ext
       ext p
       obtain ⟨y, rfl⟩ := hb.2 p
-      have hpre : b ⁻¹ᵁ U.val = b ⁻¹ᵁ V.val := congrArg Subtype.val h
-      change y ∈ (b ⁻¹ᵁ U.val : Set Y) ↔ y ∈ (b ⁻¹ᵁ V.val : Set Y)
+      have hpre : b ⁻¹ᵁ U.1 = b ⁻¹ᵁ V.1 := congrArg Subtype.val h
+      show y ∈ (b ⁻¹ᵁ U.1 : Set Y) ↔ y ∈ (b ⁻¹ᵁ V.1 : Set Y)
       rw [hpre]
     exact (Cardinal.mk_le_of_injective hφ).trans
       ((Scheme.mk_affineOpens_le_size Y).trans (le_max_right _ _))
   · intro U
     let hPB := (AlgebraicGeometry.ThickeningAffinePushoutSituation.sections_isPullback_of_isPushout
-      hi hP U.val).map (forget CommRingCat)
-    let g : Γ(P, U.val) → Γ(Y, b ⁻¹ᵁ U.val) × Γ(X', a ⁻¹ᵁ U.val) := fun x ↦
-      (b.app U.val x, a.app U.val x)
+      hi hP U.1).map (forget CommRingCat)
+    let g : Γ(P, U.1) → Γ(Y, b ⁻¹ᵁ U.1) × Γ(X', a ⁻¹ᵁ U.1) := fun x ↦
+      (b.app U.1 x, a.app U.1 x)
     have hg : Function.Injective g := fun x y hxy ↦
       PullbackCone.IsLimit.type_ext hPB.isLimit (congrArg Prod.fst hxy) (congrArg Prod.snd hxy)
-    have hY : #Γ(Y, b ⁻¹ᵁ U.val) ≤ max X'.size Y.size :=
-      (Scheme.mk_sections_le_size Y ⟨b ⁻¹ᵁ U.val, U.property.preimage b⟩).trans (le_max_right _ _)
-    have hX : #Γ(X', a ⁻¹ᵁ U.val) ≤ max X'.size Y.size :=
-      (Scheme.mk_sections_le_size X' ⟨a ⁻¹ᵁ U.val, U.property.preimage a⟩).trans (le_max_left _ _)
-    calc #(Γ(P, U.val)) ≤ #(Γ(Y, b ⁻¹ᵁ U.val) × Γ(X', a ⁻¹ᵁ U.val)) :=
+    have hY : #Γ(Y, b ⁻¹ᵁ U.1) ≤ max X'.size Y.size :=
+      (Scheme.mk_sections_le_size Y ⟨b ⁻¹ᵁ U.1, U.2.preimage b⟩).trans (le_max_right _ _)
+    have hX : #Γ(X', a ⁻¹ᵁ U.1) ≤ max X'.size Y.size :=
+      (Scheme.mk_sections_le_size X' ⟨a ⁻¹ᵁ U.1, U.2.preimage a⟩).trans (le_max_left _ _)
+    calc #(Γ(P, U.1)) ≤ #(Γ(Y, b ⁻¹ᵁ U.1) × Γ(X', a ⁻¹ᵁ U.1)) :=
           Cardinal.mk_le_of_injective hg
-      _ = #Γ(Y, b ⁻¹ᵁ U.val) * #Γ(X', a ⁻¹ᵁ U.val) := by simp [Cardinal.mk_prod]
-      _ ≤ max (max #Γ(Y, b ⁻¹ᵁ U.val) #Γ(X', a ⁻¹ᵁ U.val)) ℵ₀ := Cardinal.mul_le_max _ _
+      _ = #Γ(Y, b ⁻¹ᵁ U.1) * #Γ(X', a ⁻¹ᵁ U.1) := by simp [Cardinal.mk_prod]
+      _ ≤ max (max #Γ(Y, b ⁻¹ᵁ U.1) #Γ(X', a ⁻¹ᵁ U.1)) ℵ₀ := Cardinal.mul_le_max _ _
       _ ≤ max X'.size Y.size := max_le (max_le hY hX) h0
 
 /-! ### Gluing an equivalence relation across the pushout -/

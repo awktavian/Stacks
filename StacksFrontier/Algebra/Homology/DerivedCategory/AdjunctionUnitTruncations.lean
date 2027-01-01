@@ -414,7 +414,7 @@ theorem isIso_unit_app_of_isGE_of_isLE (k : ℕ) :
     have hZ : IsIso (adj.unit.app T.obj₃) :=
       isIso_unit_app_of_isGE_of_isLE_self adj P hη T.obj₃ (a + k + 1)
         (hX.truncTriangle_obj₃ _)
-    change IsIso (adj.unit.app T.obj₂)
+    show IsIso (adj.unit.app T.obj₂)
     rw [DerivedCategory.isIso_iff]
     intro q
     by_cases hq : q ≤ a + k
@@ -447,7 +447,7 @@ theorem isIso_unit_app_of_isGE
   rw [DerivedCategory.isIso_iff]
   intro q
   let n := max q a
-  change IsIso ((H q).map (adj.unit.app (truncTriangle X n).obj₂))
+  show IsIso ((H q).map (adj.unit.app (truncTriangle X n).obj₂))
   let T := truncTriangle X n
   have hT' : (F ⋙ G).mapTriangle.obj T ∈ distTriang _ :=
     (F ⋙ G).map_distinguished T (truncTriangle_distinguished X n)
@@ -530,7 +530,7 @@ theorem truncGETowerCone_π (E : _root_.DerivedCategory C)
     truncGETowerCone E ≫ Pi.π (fun n : ℕ ↦ (Stacks.DerivedLimit.truncGETower C E).obj ⟨n⟩) n =
       ((DerivedCategory.TStructure.t.truncGEπ (-(n : ℤ))).app E :
         E ⟶ (Stacks.DerivedLimit.truncGETower C E).obj ⟨n⟩) :=
-  Pi.lift_comp_π _ _
+  Pi.lift_π _ _
 
 /-- The truncation maps are compatible with the transition maps of the tower. -/
 theorem truncGEπ_comp_truncGETower_map_succ (E : _root_.DerivedCategory C) (n : ℕ) :
@@ -564,7 +564,7 @@ theorem isDerivedLimit_truncGETower_of_forall_isIso (E : _root_.DerivedCategory 
         Pi.π (fun n : ℕ ↦ (Stacks.DerivedLimit.truncGETower C E).obj ⟨n⟩) (n + 1) ≫
           (Stacks.DerivedLimit.truncGETower C E).map (homOfLE (Nat.le_succ n)).op) = 0 := by
     refine Pi.hom_ext _ _ fun n ↦ ?_
-    rw [assoc, Pi.lift_comp_π, zero_comp, Preadditive.comp_sub, ← assoc, truncGETowerCone_π,
+    rw [assoc, Pi.lift_π, zero_comp, Preadditive.comp_sub, ← assoc, truncGETowerCone_π,
       truncGETowerCone_π]
     exact sub_eq_zero.mpr (truncGEπ_comp_truncGETower_map_succ E n).symm
   obtain ⟨c, hc⟩ := Triangle.coyoneda_exact₂ _ hT (truncGETowerCone E) hzero
@@ -674,7 +674,7 @@ theorem isDerivedLimit_map_truncGETower (E : _root_.DerivedCategory A)
   dsimp only [asIso_hom, Functor.comp_map]
   rw [Stacks.DerivedLimit.truncGETower_map_homOfLE_succ,
     Stacks.DerivedLimit.truncGETower_map_homOfLE_succ]
-  change (DerivedCategory.TStructure.t.natTransTruncGEOfLE (-((n + 1 : ℕ) : ℤ)) (-(n : ℤ))
+  show (DerivedCategory.TStructure.t.natTransTruncGEOfLE (-((n + 1 : ℕ) : ℤ)) (-(n : ℤ))
       (by omega)).app (F.obj E) ≫ truncGEComparison F hFGE E (-(n : ℤ)) =
     truncGEComparison F hFGE E (-((n + 1 : ℕ) : ℤ)) ≫
       F.map ((DerivedCategory.TStructure.t.natTransTruncGEOfLE (-((n + 1 : ℕ) : ℤ)) (-(n : ℤ))
@@ -759,7 +759,7 @@ theorem isIso_unit_app (E : _root_.DerivedCategory A) (hE : HomologyIn P E) :
   rw [DerivedCategory.isIso_iff]
   intro q
   let T := truncTriangle E (q - 1)
-  change IsIso ((H q).map (adj.unit.app T.obj₂))
+  show IsIso ((H q).map (adj.unit.app T.obj₂))
   have hT : T ∈ distTriang _ := truncTriangle_distinguished E (q - 1)
   have hT' : (F ⋙ G).mapTriangle.obj T ∈ distTriang _ := (F ⋙ G).map_distinguished T hT
   have : T.obj₃.IsGE q := by

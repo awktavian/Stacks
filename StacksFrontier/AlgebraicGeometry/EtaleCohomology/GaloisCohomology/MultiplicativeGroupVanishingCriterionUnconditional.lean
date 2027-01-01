@@ -63,7 +63,7 @@ theorem isProfiniteTop_galoisGroup :
 /-- The Galois action on `Stacks.GaloisCohomology.unitsContinuousGModule` is the action on the
 units, written additively. -/
 @[simp] theorem unitsContinuousGModule_ρ_hom (g : Gal(Ω/K)) (a : Additive Ωˣ) :
-    (((unitsContinuousGModule K Ω).obj.obj.ρ g).asHom.hom a : Additive Ωˣ) =
+    (((unitsContinuousGModule K Ω).obj.obj.ρ g).hom a : Additive Ωˣ) =
       Additive.ofMul (g • a.toMul) := rfl
 
 /-- **Hilbert's theorem 90 for an infinite Galois extension, written additively.** Every locally
@@ -99,11 +99,9 @@ theorem exists_isLocallyConstant_sub_eq_of_isCocycle₂_additive_units
     have h1 := congrArg (fun z : Additive Ωˣ ↦ z.toMul) (hdcoc g h j)
     simp only [toMul_add, toMul_ofMul] at h1
     exact h1
-  have H : ∀ (L : FiniteGaloisIntermediateField K Ω) (F : Gal(↥L/K) × Gal(↥L/K) → Lˣ),
-      IsMulCocycle₂ F → IsMulCoboundary₂ F := fun _ F hF ↦
-    isMulCoboundary₂_of_brauer (fun y _ ↦ hBr y) F hF
   obtain ⟨x, hxloc, hx⟩ :=
-    exists_isLocallyConstant_isMulCoboundary₂_of_forall_finiteGalois H f hfloc hfcoc
+    exists_isLocallyConstant_isMulCoboundary₂_of_forall_finiteGalois
+      (fun _ F hF ↦ isMulCoboundary₂_of_brauer (fun y _ ↦ hBr y) F hF) f hfloc hfcoc
   refine ⟨fun g ↦ Additive.ofMul (x g), hxloc.comp Additive.ofMul,
     fun g₁ g₂ ↦ ?_⟩
   have h2 := congrArg (fun u : Ωˣ ↦ Additive.ofMul u) (hx g₁ g₂)
@@ -181,7 +179,7 @@ theorem isZero_continuousGroupCohomology_units_of_fourTerm (hBr : ∀ y : Brauer
     (S₁ S₂ : ShortComplex (ContinuousGModule.{u, u} Gal(Ω/K)))
     (hS₁ : S₁.ShortExact) (hS₂ : S₂.ShortExact)
     (hmid : S₁.X₂ ≅ unitsContinuousGModule K Ω) (e : S₁.X₃ ≅ S₂.X₁)
-    (hrat : Module ℚ S₂.X₂.obj.obj.V)
+    (hrat : Module ℚ S₂.X₂.1.1.V)
     (h03R8₂sub : ∀ q : ℕ, 2 ≤ q →
       IsZero (continuousGroupCohomology.{u, u} Gal(Ω/K) q S₁.X₁))
     (h03R8₂quot : ∀ q : ℕ, 2 ≤ q →

@@ -113,7 +113,7 @@ def isLimitConeCharts (hP : Presheaf.IsSheaf (SpacesEtale.topology B S hS X) P) 
   { lift := fun s => (e s).symm (coneSections B S hS X P s)
     fac := fun s W =>
       congrArg (fun σ : ((comparisonFunctor B S hS X).op ⋙
-          (P ⋙ coyoneda.obj (op s.pt))).sections => σ.val W)
+          (P ⋙ coyoneda.obj (op s.pt))).sections => σ.1 W)
         ((e s).apply_symm_apply (coneSections B S hS X P s))
     uniq := fun s _ hm => (e s).eq_symm_apply.2 (Subtype.ext (funext hm)) }
 
@@ -130,14 +130,14 @@ that object.**  If `g : U ⟶ V` is a morphism of the spaces-étale site from an
 chart `U`, surjective on points, and the sections of `P` at `U` are a zero object, then so are
 the sections of `P` at `V`. -/
 theorem isZero_obj_of_isZero_chart (P : Sheaf (SpacesEtale.topology B S hS X) A)
-    {V : SpacesEtale B S hS X} {U : SmallEtale B S hS X.obj}
+    {V : SpacesEtale B S hS X} {U : SmallEtale B S hS X.1}
     (g : (comparisonFunctor B S hS X).obj U ⟶ V)
     (hg : IsSurjective B S hS ((SpacesEtale.toSpaces B S hS X).map g).hom)
     (hU : Limits.IsZero (P.obj.obj (op ((comparisonFunctor B S hS X).obj U)))) :
     Limits.IsZero (P.obj.obj (op V)) :=
   have hpb := IsPullback.of_hasPullback g g
   (IsZero.iff_id_eq_zero _).2 <| Fork.IsLimit.hom_ext
-    (isLimitForkOfSurjectiveSingleton B S hS P.obj P.property hg hpb
+    (isLimitForkOfSurjectiveSingleton B S hS P.obj P.cond hg hpb
       (Presheaf.fork_condition_of_isPullback P.obj hpb)) (hU.eq_of_tgt _ _)
 
 end Vanishing
@@ -149,12 +149,12 @@ coefficient category: a sheaf on the spaces-étale site of `X` read on the étal
 For sheaves of sets this is the equivalence
 `AlgebraicGeometry.Space.smallEtaleToposEquiv`. -/
 abbrev spacesEtaleChartRestriction :
-    Sheaf (SpacesEtale.topology B S hS X) A ⥤ Sheaf (SmallEtale.topology B S hS X.obj) A :=
+    Sheaf (SpacesEtale.topology B S hS X) A ⥤ Sheaf (SmallEtale.topology B S hS X.1) A :=
   (comparisonFunctor B S hS X).sheafPushforwardContinuous A
-    (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)
+    (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)
 
-variable [HasWeakSheafify (SmallEtale.topology B S hS X.obj) A]
-    [HasGlobalSectionsFunctor (SmallEtale.topology B S hS X.obj) A]
+variable [HasWeakSheafify (SmallEtale.topology B S hS X.1) A]
+    [HasGlobalSectionsFunctor (SmallEtale.topology B S hS X.1) A]
 
 /-- `AlgebraicGeometry.Space.coneCharts` at a sheaf, with its vertex written as the value of the
 sections functor at the terminal object of the spaces-étale site. -/
@@ -167,14 +167,14 @@ abbrev coneChartsSheaf (G : Sheaf (SpacesEtale.topology B S hS X) A) :
 /-- `AlgebraicGeometry.Space.coneChartsSheaf` is a limit cone. -/
 abbrev isLimitConeChartsSheaf (G : Sheaf (SpacesEtale.topology B S hS X) A) :
     IsLimit (coneChartsSheaf B S hS X G) :=
-  isLimitConeCharts B S hS X G.obj G.property
+  isLimitConeCharts B S hS X G.obj G.cond
 
 /-- The global-sections cone of the restriction of `G` to the charts, as a cone over the
 composite of `G` with the opposite of the comparison functor, with its vertex written as the
 value of the composite functor. -/
 abbrev coneΓSheaf (G : Sheaf (SpacesEtale.topology B S hS X) A) :
     Cone ((comparisonFunctor B S hS X).op ⋙ G.obj) where
-  pt := (spacesEtaleChartRestriction B S hS X ⋙ Sheaf.Γ (SmallEtale.topology B S hS X.obj) A).obj G
+  pt := (spacesEtaleChartRestriction B S hS X ⋙ Sheaf.Γ (SmallEtale.topology B S hS X.1) A).obj G
   π := ((spacesEtaleChartRestriction B S hS X (A := A)).obj G).coneΓ.π
 
 /-- `AlgebraicGeometry.Space.coneΓSheaf` is a limit cone. -/
@@ -188,7 +188,7 @@ object.**  For a sheaf `P` on the spaces-étale site of `X`, the global sections
 terminal object `X` of the spaces-étale site, naturally in `P`. -/
 def ΓTerminalNatIso :
     (sheafSections (SpacesEtale.topology B S hS X) A).obj (op (SpacesEtale.idObj B S hS X)) ≅
-      spacesEtaleChartRestriction B S hS X ⋙ Sheaf.Γ (SmallEtale.topology B S hS X.obj) A :=
+      spacesEtaleChartRestriction B S hS X ⋙ Sheaf.Γ (SmallEtale.topology B S hS X.1) A :=
   NatIso.ofComponents
     (fun G => (isLimitConeChartsSheaf B S hS X G).conePointUniqueUpToIso
       (isLimitConeΓSheaf B S hS X G))

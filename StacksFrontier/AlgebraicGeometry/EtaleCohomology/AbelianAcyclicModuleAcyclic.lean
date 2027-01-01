@@ -27,10 +27,6 @@ compute the cohomology of the locally constant sheaf.
   global sections, for an injective sheaf `I` of `R`-modules.
 -/
 
-attribute [local instance high]
-  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
-  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Abelian AlgebraicGeometry

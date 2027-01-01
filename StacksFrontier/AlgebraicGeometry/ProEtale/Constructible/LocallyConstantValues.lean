@@ -103,16 +103,16 @@ theorem isFiniteTypeLocallyConstantModuleSheaf_of_isLocallyConstant [IsNoetheria
   obtain ⟨I, V, f, hf, hc⟩ := hl.exists_cover T
   -- keep the members with a point; the empty ones are covered by the empty sieve
   let I' := {i : I // Nonempty (V i).left}
-  have hf' : Sieve.ofArrows (fun i : I' => V i.val) (fun i => f i.val) ∈ J T :=
+  have hf' : Sieve.ofArrows (fun i : I' => V i.1) (fun i => f i.1) ∈ J T :=
     mem_proEt_topology_of_forall_nonempty hf _ fun i Z q ⟨z⟩ =>
       Sieve.downward_closed _ (Sieve.ofArrows_mk
-        (fun i : I' => V i.val) (fun i => f i.val) ⟨i, ⟨q.left z⟩⟩) q
+        (fun i : I' => V i.1) (fun i => f i.1) ⟨i, ⟨q.left z⟩⟩) q
   refine isFinitePresentationLocallyConstantModuleSheaf_of_cover J Λ (isTerminalProEtId X) G hf'
     fun i => ?_
-  obtain ⟨y⟩ := i.property
-  obtain ⟨N, ⟨c⟩⟩ := (hc i.val).mem_essImage
+  obtain ⟨y⟩ := i.2
+  obtain ⟨N, ⟨c⟩⟩ := (hc i.1).mem_essImage
   -- a stratum through the image of `y`
-  let x : X := (V i.val).hom.base y
+  let x : X := (V i.1).hom.base y
   obtain ⟨U, hU, hxU, -⟩ := (TopologicalSpace.Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens)
     (show x ∈ (⊤ : X.Opens) from trivial)
   obtain ⟨s, hs⟩ := hG ⟨U, hU⟩
@@ -127,14 +127,14 @@ theorem isFiniteTypeLocallyConstantModuleSheaf_of_isLocallyConstant [IsNoetheria
   -- `H` restricted to `V ×_X P` is the constant sheaf on `N`
   have (U : (s.piece k).ProEt) : HasSheafify (K.over U) A :=
     hasSheafify_moduleCat.{u + 1, u, max v w, v} _ _
-  let c' : (constantSheaf (K.over (bc.obj (V i.val))) A).obj N ≅
-      (K.overPullback A (bc.obj (V i.val))).obj H :=
-    constantIsoOverPullbackSheafPullback J K A bc (V i.val) G N c ≪≫
-      (K.overPullback A (bc.obj (V i.val))).mapIso
+  let c' : (constantSheaf (K.over (bc.obj (V i.1))) A).obj N ≅
+      (K.overPullback A (bc.obj (V i.1))).obj H :=
+    constantIsoOverPullbackSheafPullback J K A bc (V i.1) G N c ≪≫
+      (K.overPullback A (bc.obj (V i.1))).mapIso
         ((proetaleModuleInverseImageIsoSheafPullback.{u, v, w} Λ ι).app G).symm
   -- a point of `V ×_X P`
   obtain ⟨z, -, -⟩ := Scheme.Pullback.exists_preimage_pullback y p hp.symm
-  obtain ⟨I₂, Z, g, hg, hZ⟩ := hH (bc.obj (V i.val))
+  obtain ⟨I₂, Z, g, hg, hZ⟩ := hH (bc.obj (V i.1))
   obtain ⟨Z', g', hg', hz⟩ := Scheme.ProEt.exists_mem_range_of_mem_topology hg z
   obtain ⟨m, h, rfl⟩ := (Sieve.mem_ofArrows_iff _ _ _).mp hg'
   obtain ⟨z', -⟩ := hz
@@ -262,12 +262,12 @@ theorem isZero_of_isZero_overPullback_of_connectedSpace [ConnectedSpace X]
     intro U
     obtain ⟨I, W, f, hW, hc⟩ := hF U
     rw [IsZero.iff_id_eq_zero]
-    refine ((F.property (F.obj.obj (op U))) _ hW).isSeparatedFor.ext fun W' g hg => ?_
+    refine ((F.cond (F.obj.obj (op U))) _ hW).isSeparatedFor.ext fun W' g hg => ?_
     refine IsZero.eq_of_tgt ?_ _ _
     obtain ⟨_, a, _, ⟨i⟩, rfl⟩ := hg
     rcases isEmpty_or_nonempty (W i).left with he | hne
     · rw [IsZero.iff_id_eq_zero]
-      exact ((F.property (F.obj.obj (op W'))) _ (Scheme.ProEt.bot_mem_topology_of_isEmpty W'
+      exact ((F.cond (F.obj.obj (op W'))) _ (Scheme.ProEt.bot_mem_topology_of_isEmpty W'
         ⟨fun w' => he.false (a.left w')⟩)).isSeparatedFor.ext fun _ _ h => h.elim
     · obtain ⟨wi⟩ := hne
       obtain ⟨E, hE, ⟨c⟩⟩ := hc i

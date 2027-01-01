@@ -81,15 +81,14 @@ attribute [local instance] pointTopology
 carried by that geometric point lies in the largest open on which the representing section
 vanishes. -/
 theorem geometricModuleStalkGerm_eq_zero_iff_mem_largestOpenZeroLocus
-    (F : Modules.{u, m} B S hS X.obj X.property) (x : GeometricPoint B S hS X.obj)
+    (F : Modules.{u, m} B S hS X.1 X.2) (x : GeometricPoint B S hS X.1)
     (N : SmallEtaleNeighborhood x) (s : F.val.obj (op N.chart)) :
     geometricModuleStalkGerm B S hS X x F N s = 0 ↔
-      (neighborhoodPoint B S hS X.obj N).image ∈
-        (largestOpenZeroLocus B S hS X.obj ((SheafOfModules.toSheaf _).obj F) N.chart
-            s).carrier := by
-  have := isCofiltered_smallEtaleNeighborhood B S hS X.obj X.property x
+      (neighborhoodPoint B S hS X.1 N).image ∈
+        (largestOpenZeroLocus B S hS X.1 ((SheafOfModules.toSheaf _).obj F) N.chart s).1 := by
+  have := isCofiltered_smallEtaleNeighborhood B S hS X.1 X.2 x
   refine (geometricModuleStalkGerm_eq_zero_iff B S hS X x F N s).trans
-    (Iff.trans ?_ (germ_eq_zero_iff B S hS X.obj X.property ((SheafOfModules.toSheaf _).obj F) N s))
+    (Iff.trans ?_ (germ_eq_zero_iff B S hS X.1 X.2 ((SheafOfModules.toSheaf _).obj F) N s))
   refine Iff.trans ?_ (Functor.ιColimitType_eq_iff_of_isFiltered'
     (F := SmallEtaleNeighborhood.sections (x := x)
       (((SheafOfModules.toSheaf _).obj F).obj ⋙ CategoryTheory.forget AddCommGrpCat.{m}))
@@ -97,7 +96,7 @@ theorem geometricModuleStalkGerm_eq_zero_iff_mem_largestOpenZeroLocus
   constructor
   · rintro ⟨M, f, hf⟩
     refine ⟨op M, f.op, ?_⟩
-    change F.val.map f.hom.op s = F.val.map f.hom.op 0
+    show F.val.map f.hom.op s = F.val.map f.hom.op 0
     simpa using hf
   · rintro ⟨M, f, hf⟩
     refine ⟨M.unop, f.unop, ?_⟩
@@ -108,9 +107,9 @@ theorem geometricModuleStalkGerm_eq_zero_iff_mem_largestOpenZeroLocus
 `𝒪_X`-module exactly when, at some geometric point above it, some section over some small étale
 neighbourhood has a nonzero germ. -/
 theorem mem_supportOfSheaf_iff_exists_geometricModuleStalkGerm_ne_zero
-    (F : Modules.{u, m} B S hS X.obj X.property) (x : points B S hS X.obj) :
-    x ∈ supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F) ↔
-      ∃ xbar : GeometricPoint B S hS X.obj, xbar.LiesOver x ∧
+    (F : Modules.{u, m} B S hS X.1 X.2) (x : points B S hS X.1) :
+    x ∈ supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) ↔
+      ∃ xbar : GeometricPoint B S hS X.1, xbar.LiesOver x ∧
         ∃ (N : SmallEtaleNeighborhood xbar) (s : F.val.obj (op N.chart)),
           geometricModuleStalkGerm B S hS X xbar F N s ≠ 0 := by
   rw [mem_supportOfSheaf_iff_exists]
@@ -119,22 +118,22 @@ theorem mem_supportOfSheaf_iff_exists_geometricModuleStalkGerm_ne_zero
   · intro hn
     by_contra hc
     push Not at hc
-    exact hn ((subsingleton_stalkSet_iff B S hS X.obj X.property ((SheafOfModules.toSheaf _).obj F)
+    exact hn ((subsingleton_stalkSet_iff B S hS X.1 X.2 ((SheafOfModules.toSheaf _).obj F)
       xbar).mpr fun N σ =>
         (geometricModuleStalkGerm_eq_zero_iff_mem_largestOpenZeroLocus B S hS X F xbar N σ).mp
           (hc N σ))
   · rintro ⟨N, s, hs⟩ hsub
     exact hs ((geometricModuleStalkGerm_eq_zero_iff_mem_largestOpenZeroLocus B S hS X F xbar N
-      s).mpr ((subsingleton_stalkSet_iff B S hS X.obj X.property
+      s).mpr ((subsingleton_stalkSet_iff B S hS X.1 X.2
         ((SheafOfModules.toSheaf _).obj F) xbar).mp hsub N s))
 
 /-- **Stacks 04KA.** A point lies in the support of the abelian sheaf underlying an
 `𝒪_X`-module exactly when the geometric stalk of the module at some geometric point above it is
 nonzero. -/
 theorem mem_supportOfSheaf_iff_nontrivial_geometricModuleStalk
-    (F : Modules.{u, m} B S hS X.obj X.property) (x : points B S hS X.obj) :
-    x ∈ supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F) ↔
-      ∃ xbar : GeometricPoint B S hS X.obj, xbar.LiesOver x ∧
+    (F : Modules.{u, m} B S hS X.1 X.2) (x : points B S hS X.1) :
+    x ∈ supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) ↔
+      ∃ xbar : GeometricPoint B S hS X.1, xbar.LiesOver x ∧
         Nontrivial (geometricModuleStalk B S hS X xbar F) :=
   (mem_supportOfSheaf_iff_exists_geometricModuleStalkGerm_ne_zero B S hS X F x).trans
     (exists_congr fun xbar => and_congr_right fun _ =>
@@ -144,7 +143,7 @@ theorem mem_supportOfSheaf_iff_nontrivial_geometricModuleStalk
 
 /-- The refinement of a small étale neighbourhood along an open immersion into its chart through
 which the chart's geometric point lifts. -/
-private noncomputable def openImmersionRefinement {x : GeometricPoint B S hS X.obj}
+private noncomputable def openImmersionRefinement {x : GeometricPoint B S hS X.1}
     (N : SmallEtaleNeighborhood x) {W : Scheme.{u}} (j : W ⟶ chartScheme N.chart)
     [_root_.AlgebraicGeometry.IsOpenImmersion j] (q : (chartGeometricPoint N).source ⟶ W)
     (hq : q ≫ j = (chartGeometricPoint N).hom) : Over N :=
@@ -173,10 +172,10 @@ theorem isUnit_appTop_basicOpen (T : Scheme.{u}) (r : Γ(T, ⊤)) :
 point carried by the geometric point has a germ which is a unit of the étale local ring: the
 chart may be shrunk to the nonvanishing locus of the function, where the function is a unit
 already. -/
-theorem isUnit_etaleLocalRingGerm_of_mem_basicOpen (x : GeometricPoint B S hS X.obj)
+theorem isUnit_etaleLocalRingGerm_of_mem_basicOpen (x : GeometricPoint B S hS X.1)
     (N : SmallEtaleNeighborhood x) (a : Γ(chartScheme N.chart, ⊤))
-    (ha : chartPoint B S hS X.obj N ∈ (chartScheme N.chart).basicOpen a) :
-    IsUnit (etaleLocalRingGerm B S hS X.obj x (op N) a) := by
+    (ha : chartPoint B S hS X.1 N ∈ (chartScheme N.chart).basicOpen a) :
+    IsUnit (etaleLocalRingGerm B S hS X.1 x (op N) a) := by
   let T := chartScheme N.chart
   let V := T.basicOpen a
   have hrange : Set.range (chartGeometricPoint N).hom ⊆ Set.range V.ι := by
@@ -187,10 +186,10 @@ theorem isUnit_etaleLocalRingGerm_of_mem_basicOpen (x : GeometricPoint B S hS X.
   let M := openImmersionRefinement B S hS X N V.ι
     (IsOpenImmersion.lift V.ι (chartGeometricPoint N).hom hrange)
     (IsOpenImmersion.lift_fac V.ι (chartGeometricPoint N).hom hrange)
-  have heq : etaleLocalRingGerm B S hS X.obj x (op M.left) (V.ι.appTop a) =
-      etaleLocalRingGerm B S hS X.obj x (op N) a :=
+  have heq : etaleLocalRingGerm B S hS X.1 x (op M.left) (V.ι.appTop a) =
+      etaleLocalRingGerm B S hS X.1 x (op N) a :=
     DFunLike.congr_fun (spaceGerm_naturality (x := x) M.hom.op) a
-  exact heq ▸ IsUnit.map (etaleLocalRingGerm B S hS X.obj x (op M.left))
+  exact heq ▸ IsUnit.map (etaleLocalRingGerm B S hS X.1 x (op M.left))
     (isUnit_appTop_basicOpen T a)
 
 /-! ### Affine refinements of a neighbourhood -/
@@ -198,7 +197,7 @@ theorem isUnit_etaleLocalRingGerm_of_mem_basicOpen (x : GeometricPoint B S hS X.
 /-- Every small étale neighbourhood of a geometric point is refined by one whose chart is an
 affine scheme: the chosen lift factors through an affine open of the chart, which is again an
 étale chart of the algebraic space. -/
-theorem exists_smallEtaleNeighborhoodHom_isAffine (x : GeometricPoint B S hS X.obj)
+theorem exists_smallEtaleNeighborhoodHom_isAffine (x : GeometricPoint B S hS X.1)
     (N : SmallEtaleNeighborhood x) :
     ∃ (M : SmallEtaleNeighborhood x) (_ : M ⟶ N), IsAffine (chartScheme M.chart) := by
   obtain ⟨R, j, hj, q, hq⟩ := exists_affine_point_refinement (chartGeometricPoint N)
@@ -216,14 +215,14 @@ annihilates: the annihilator of that element lies in the maximal ideal because t
 and a prime below the maximal ideal containing the annihilator then contains every non-unit. -/
 @[stacks 0CTX "weak association from a stalk element killed by powers of the non-units"]
 theorem isWeaklyAssociatedPoint_of_forall_exists_pow_smul_eq_zero
-    (F : Modules.{u, m} B S hS X.obj X.property) (x : points B S hS X.obj)
-    (xbar : GeometricPoint B S hS X.obj) (hxbar : xbar.LiesOver x)
+    (F : Modules.{u, m} B S hS X.1 X.2) (x : points B S hS X.1)
+    (xbar : GeometricPoint B S hS X.1) (hxbar : xbar.LiesOver x)
     (t : geometricModuleStalk B S hS X xbar F) (ht : t ≠ 0)
-    (hpow : ∀ a : etaleLocalRing B S hS X.obj xbar, ¬ IsUnit a → ∃ n : ℕ, a ^ n • t = 0) :
+    (hpow : ∀ a : etaleLocalRing B S hS X.1 xbar, ¬ IsUnit a → ∃ n : ℕ, a ^ n • t = 0) :
     IsWeaklyAssociatedPoint B S hS X F x := by
   refine ⟨xbar, hxbar, ?_⟩
-  let _ : IsLocalRing (etaleLocalRing B S hS X.obj xbar) :=
-    isLocalRing_etaleLocalRing B S hS X.obj X.property xbar
+  let _ : IsLocalRing (etaleLocalRing B S hS X.1 xbar) :=
+    isLocalRing_etaleLocalRing B S hS X.1 X.2 xbar
   refine ⟨t, ⟨inferInstance, fun a ha => ?_⟩, fun q hq _ a ha => ?_⟩
   · exact (IsLocalRing.mem_maximalIdeal a).mpr fun hu =>
       ht (hu.smul_eq_zero.mp ((Submodule.mem_annihilator_span_singleton t a).mp ha))

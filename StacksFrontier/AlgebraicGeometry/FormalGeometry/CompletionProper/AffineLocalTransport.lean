@@ -38,8 +38,8 @@ is `Stacks.Coherent.restrictDirectImageIso` below.
 
 * `Stacks.Coherent.completionRestrictMorphismRestrictIso` — **the completion of `𝓕` restricted to
   `π ⁻¹ V`, as a system over the ideal sheaf `(𝒥|_V)|_{π ⁻¹ V}` that `π ∣_ V` lives over.** The
-  isomorphism `Stacks.Algebraization.completionRestrictOpenIso` identifies `(𝓕 ^∧)|_{π ⁻¹ V}` with
-  the completion of `𝓕|_{π ⁻¹ V}` along `(π^{-1}𝒥)|_{π ⁻¹ V}`, and
+  isomorphism `Stacks.Algebraization.completionRestrictOpenIso` identifies `(𝓕 ^∧)|_{π ⁻¹ V}` with the
+  completion of `𝓕|_{π ⁻¹ V}` along `(π^{-1}𝒥)|_{π ⁻¹ V}`, and
   `Stacks.Coherent.comap_comap_morphismRestrict` says that ideal sheaf is `(𝒥|_V)|_{π ⁻¹ V}`;
   the transport along that equality is `Stacks.Algebraization.completionCongrIso`.
 * `Stacks.Coherent.restrictDirectImageIso` — **the restriction `β'` of `β`**, as an isomorphism
@@ -430,7 +430,7 @@ section Delta
 variable [𝓕.obj.IsQuasicoherent]
   [((Scheme.Modules.pushforward π).obj 𝓕.obj).IsQuasicoherent]
 
-omit [𝓕.obj.IsQuasicoherent] [AlgebraicGeometry.IsNoetherian (π ⁻¹ᵁ V).toScheme] in
+omit [𝓕.obj.IsQuasicoherent] in
 /-- The level-`n` component of `Stacks.Coherent.completedDirectImageRestrictIso`, read against
 the object formula of Stacks 0880 at the base `V`. -/
 private theorem completedDirectImageRestrictIso_hom_app_comp_eqToHom (n : ℕ) :
@@ -469,7 +469,6 @@ private theorem completedDirectImageRestrictIso_hom_app_comp_eqToHom (n : ℕ) :
     (directImageQuotientRestrictSourceIso π V J (n + 1) 𝓕.obj).hom ≫ z) hid) ?_
   exact Category.comp_id (obj := V.toScheme.Modules) _
 
-omit [AlgebraicGeometry.IsNoetherian (π ⁻¹ᵁ V).toScheme] in
 /-- **The inverse of `Stacks.Coherent.completedDirectImageRestrictIso` carries the restricted `δ`
 to the `δ` of `π ∣_ V`.** -/
 private theorem completedDirectImageRestrictIso_inv_app_comp (n : ℕ) :
@@ -649,22 +648,22 @@ public theorem hasAffineLocalDirectImageSolution_of_morphismRestrict
       (β : (coherentAdicPullback π J).obj G ≅ (completionFunctor X' (J.comap π)).obj 𝓕),
       IsIso (π ∣_ K.support.compl) →
         ∀ V : X.affineOpens,
-          ∃ ψ : ((Stacks.Coherent.restrictFunctor J V.val.ι).obj G).obj ⟶
-            ((completionFunctor V.val.toScheme (J.comap V.val.ι)).obj
-              (properPushforwardCoherent (π ∣_ V.val)
-                (restrictCoherentModules (π ⁻¹ᵁ V.val).ι 𝓕))).obj,
-            IsDirectImageCharacterized (π ∣_ V.val) (J.comap V.val.ι)
-                ((Stacks.Coherent.restrictFunctor J V.val.ι).obj G)
-                (restrictCoherentModules (π ⁻¹ᵁ V.val).ι 𝓕)
-                (restrictDirectImageIso π V.val J G 𝓕 β) ψ ∧
-              IsKernelCokernelAnnihilatedByPower (K.comap V.val.ι) ψ) :
+          ∃ ψ : ((Stacks.Coherent.restrictFunctor J V.1.ι).obj G).obj ⟶
+            ((completionFunctor V.1.toScheme (J.comap V.1.ι)).obj
+              (properPushforwardCoherent (π ∣_ V.1)
+                (restrictCoherentModules (π ⁻¹ᵁ V.1).ι 𝓕))).obj,
+            IsDirectImageCharacterized (π ∣_ V.1) (J.comap V.1.ι)
+                ((Stacks.Coherent.restrictFunctor J V.1.ι).obj G)
+                (restrictCoherentModules (π ⁻¹ᵁ V.1).ι 𝓕)
+                (restrictDirectImageIso π V.1 J G 𝓕 β) ψ ∧
+              IsKernelCokernelAnnihilatedByPower (K.comap V.1.ι) ψ) :
     HasAffineLocalDirectImageSolution.{u} := by
   intro X' X _ _ π _ J K G 𝓕 β hiso V
   obtain ⟨ψ, hchar, hann⟩ := h π J K G 𝓕 β hiso V
-  exact ⟨ψ ≫ (completedDirectImageRestrictIso π V.val J 𝓕).inv,
-    fun n => restrictedCharacterization_of_isDirectImageCharacterized π V.val J G 𝓕 β ψ hchar n,
-    (isKernelCokernelAnnihilatedByPower_comp_iso_iff (K.comap V.val.ι) ψ
-      (completedDirectImageRestrictIso π V.val J 𝓕).symm).2 hann⟩
+  exact ⟨ψ ≫ (completedDirectImageRestrictIso π V.1 J 𝓕).inv,
+    fun n => restrictedCharacterization_of_isDirectImageCharacterized π V.1 J G 𝓕 β ψ hchar n,
+    (isKernelCokernelAnnihilatedByPower_comp_iso_iff (K.comap V.1.ι) ψ
+      (completedDirectImageRestrictIso π V.1 J 𝓕).symm).2 hann⟩
 
 end Stacks.Algebraization
 

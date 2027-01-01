@@ -67,7 +67,7 @@ theorem symmetricAlgebraSheafι_comp_symmetricAlgebraSheafMap {G : SheafOfModule
       f ≫ symmetricAlgebraSheafι G := by
   apply SheafOfModules.hom_ext
   refine PresheafOfModules.hom_ext fun W => ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
-  change ((symmetricAlgebraSheafMap X f).right.hom.app W).hom
+  show ((symmetricAlgebraSheafMap X f).right.hom.app W).hom
       ((symmetricAlgebra X F).ungradedIncl 1 ((symmetricAlgebraGen X F).val.app W x)) =
     (symmetricAlgebra X G).ungradedIncl 1 ((symmetricAlgebraGen X G).val.app W (f.val.app W x))
   rw [symmetricAlgebraSheafMap_ungradedIncl]
@@ -87,18 +87,6 @@ theorem vectorBundleClassifyingMap_vectorBundleMap {G : SheafOfModules.{u} X.rin
   exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _)
     (symmetricAlgebraSheafι_comp_symmetricAlgebraSheafMap F f)).trans (Category.assoc _ _ _))
 
-/-- `AlgebraicGeometry.pushforwardAlgebraMap_relativeSpecMapOfAlgebraHom` for the morphism into
-the vector bundle `𝐕(ℱ)`, with `𝐕(ℱ)` written as `vectorBundleOver X` and the identification
-`(𝐕(ℱ) ⟶ X)_* 𝒪 ≅ Sym(ℱ)` written as `vectorBundlePushforwardIso X`, the forms in which
-`vectorBundleClassifyingMap` states them. -/
-private theorem pushforwardAlgebraMap_relativeSpecMapOfAlgebraHom_vectorBundleOver
-    (B : Stacks.RelativeSpec.AlgebraSheaf X) [Stacks.RelativeSpec.AlgebraSheaf.IsQuasicoherent B]
-    (ψ : symmetricAlgebraSheaf X F ⟶ B) :
-    pushforwardAlgebraMap (X := Over.mk (relativeSpecToBase B)) (Y := vectorBundleOver X (F := F))
-        (relativeSpecMapOfAlgebraHom (symmetricAlgebraSheaf X F) B ψ) =
-      (vectorBundlePushforwardIso X (F := F)).hom ≫ ψ ≫ (pushforwardAlgebraIso B).inv :=
-  pushforwardAlgebraMap_relativeSpecMapOfAlgebraHom _ _ ψ
-
 /-- The classifying module map of the morphism of relative spectra induced by a morphism of
 algebras `ψ : Sym(ℱ) ⟶ 𝓑`. -/
 theorem vectorBundleClassifyingMap_relativeSpecMapOfAlgebraHom
@@ -108,8 +96,8 @@ theorem vectorBundleClassifyingMap_relativeSpecMapOfAlgebraHom
       symmetricAlgebraSheafι F ≫ underlyingModuleMap (ψ ≫ (pushforwardAlgebraIso B).inv) :=
   congrArg (fun k => symmetricAlgebraSheafι F ≫ underlyingModuleMap k)
     ((congrArg ((vectorBundlePushforwardIso X (F := F)).inv ≫ ·)
-      (pushforwardAlgebraMap_relativeSpecMapOfAlgebraHom_vectorBundleOver F B ψ)).trans
-      (Iso.inv_hom_id_assoc (vectorBundlePushforwardIso X (F := F)) _))
+      (pushforwardAlgebraMap_relativeSpecMapOfAlgebraHom _ _ ψ)).trans
+      (Iso.inv_hom_id_assoc (pushforwardAlgebraIso (symmetricAlgebraSheaf X F)) _))
 
 /-- The classifying module map of a morphism followed by a morphism of vector bundles. -/
 theorem vectorBundleClassifyingMap_comp_vectorBundleMap {G : SheafOfModules.{u} X.ringCatSheaf}

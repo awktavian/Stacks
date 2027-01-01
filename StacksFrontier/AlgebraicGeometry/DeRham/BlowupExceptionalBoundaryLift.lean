@@ -45,10 +45,6 @@ equality. The derived categories are the standard models, which is where the map
 * [Stacks Project, Tag 0FU7](https://stacks.math.columbia.edu/tag/0FU7)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory AlgebraicGeometry Stacks.DeRhamDirectImage
@@ -61,7 +57,8 @@ attribute [-instance] CategoryTheory.catToReflQuiver
 
 -- The statements mix the `Modules` and `ModuleSheaves` spellings of the categories of modules,
 -- which agree only at default transparency; these make them agree for unification.
-attribute [local implicit_reducible] AlgebraicGeometry.RingedSpace.inverseImage
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose SheafedSpace.sheaf
+  AlgebraicGeometry.RingedSpace.inverseImage
 
 namespace Stacks.DeRham.BlowupTriangle
 
@@ -170,7 +167,7 @@ theorem smooth_blowupMap_comp_and_exceptional [Smooth f] [Smooth (i ≫ f)] :
     infer_instance
   have hK : Stacks.Blowup.exceptionalIdeal i.ker =
       (AlgebraicGeometry.exceptionalIdeal i.ker).comap (Stacks.Blowup.blowUpIso i.ker).hom := by
-    change i.ker.comap (blowupMap i) = _
+    show i.ker.comap (blowupMap i) = _
     rw [hb, Scheme.IdealSheafData.comap_comp]
   refine ⟨?_, ?_⟩
   · rw [hb, Category.assoc]

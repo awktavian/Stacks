@@ -166,7 +166,7 @@ include L in
 lemma map_comp_map_ι_eq_zero : (map L).comp (map P.ι) = 0 :=
   hom_ext fun X => by
     simpa using mk_eq_zero_of_isZero
-      ((ObjectProperty.SerreClassLocalization.isZero_obj_iff L P X.obj).2 X.property)
+      ((ObjectProperty.SerreClassLocalization.isZero_obj_iff L P X.obj).2 X.2)
 
 include P in
 /-- **Stacks 02MX, part (1), surjectivity.** The quotient functor `L : C ⥤ C/P` induces a
@@ -376,13 +376,13 @@ private lemma mem_realizable_of (Y : P.FullSubcategory) :
   let e := (ShortComplex.HomologyData.ofZeros
     (ShortComplex.mk (0 : (0 : C) ⟶ Y.obj) (0 : Y.obj ⟶ 0) comp_zero) rfl rfl).left.homologyIso
   have h₀ : P (ShortComplex.mk (0 : (0 : C) ⟶ Y.obj) (0 : Y.obj ⟶ 0) comp_zero).homology :=
-    P.prop_of_iso e.symm Y.property
+    P.prop_of_iso e.symm Y.2
   have hZ := ShortComplex.isZero_homology_of_isZero_X₂
     (ShortComplex.mk (0 : Y.obj ⟶ 0) (0 : (0 : C) ⟶ Y.obj) comp_zero) (isZero_zero C)
   refine ⟨Y.obj, 0, 0, 0, comp_zero, comp_zero, h₀, P.prop_of_isZero hZ, [Y.obj], [],
     ⟨isoBiprodZero (isZero_zero C)⟩, ⟨Iso.refl _⟩, ?_⟩
   rw [mk_eq_zero_of_isZero_obj P (X := ⟨_, P.prop_of_isZero hZ⟩) hZ,
-    mk_eq_of_iso_prop P e h₀ Y.property]
+    mk_eq_of_iso_prop P e h₀ Y.2]
   simp
 
 /-- For an exact short complex `S`, the complex `X₁ ⊞ X₃ → X₂ → X₁ ⊞ X₃` is exact at `X₂`. -/

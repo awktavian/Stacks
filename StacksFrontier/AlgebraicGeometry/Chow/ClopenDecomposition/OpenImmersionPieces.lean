@@ -107,7 +107,7 @@ original cycle at the point corresponding under the inverse. -/
 private theorem properPushforward_apply_of_iso {A B : Scheme.{u}} (sA : A ⟶ C.S)
     [LocallyOfFiniteType sA] (sB : B ⟶ C.S) [LocallyOfFiniteType sB] (i : A ≅ B)
     (hi : i.hom ≫ sB = sA) (k : ℤ) (c : CycleGroup C sA k) (b : B) :
-    (properPushforward C sA sB i.hom hi k c).val b = c.val (i.inv b) := by
+    (properPushforward C sA sB i.hom hi k c).1 b = c.1 (i.inv b) := by
   have hpt : i.hom (i.inv b) = b := by simp [← Scheme.Hom.comp_apply]
   have h := properPushforward_apply_of_isIso C sA sB i.hom hi k c (i.inv b)
   rwa [hpt] at h
@@ -209,7 +209,7 @@ theorem chowGroupRestrict_eq_chowPushforwardOfIso :
   refine AddMonoidHom.ext fun α ↦ ?_
   induction α using QuotientAddGroup.induction_on with
   | H c =>
-    change chowGroupRestrict C sX sU j hj k (QuotientAddGroup.mk' _ c) = _
+    show chowGroupRestrict C sX sU j hj k (QuotientAddGroup.mk' _ c) = _
     rw [chowGroupRestrict_mk, cycleGroupRestrict_eq_properPushforward]
     rfl
 
@@ -342,7 +342,7 @@ theorem chowGroupClopenRestrictEquiv_apply (α : chowGroup C sX k) (i : I) :
       chowGroupRestrict C sX (s i) (m i) (hm i) k α := by
   induction α using QuotientAddGroup.induction_on with
   | H c =>
-    change chowPushforwardOfIso C ((m i).opensRange.ι ≫ sX) (s i) (m i).isoOpensRange.inv
+    show chowPushforwardOfIso C ((m i).opensRange.ι ≫ sX) (s i) (m i).isoOpensRange.inv
         (isoOpensRange_inv_comp_base C sX (s i) (m i) (hm i)) k
         (chowGroupClopenEquiv C sX h k
           (rationalEquivalenceDecomposes_of_isClopenDecomposition C sX h k)

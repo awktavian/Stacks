@@ -61,7 +61,7 @@ theorem slice_smul (b : ℕ) (W : Over (⊤ : X.Opens)) (r : Γ(S, ⊤))
     r • x = (show ((overComplex p.sectionsDeRhamComplex).X b).obj (op W) from
       letI := baseModule p (Scheme.Hom.relativeDifferentialForms p (b : ℤ)) W.left
       (r • (show Γ(Scheme.Hom.relativeDifferentialForms p (b : ℤ), W.left) from x))) := by
-  change (show Γ(X, W.left) from (inverseImageStructureMap p).hom.app (op W.left)
+  show (show Γ(X, W.left) from (inverseImageStructureMap p).hom.app (op W.left)
       ((baseSheaf p).obj.map (homOfLE (le_top : W.left ≤ ⊤)).op
         (Scheme.Hom.inverseImageGlobalSections p r))) •
       (show Γ(Scheme.Hom.relativeDifferentialForms p (b : ℤ), W.left) from x) = _
@@ -185,7 +185,7 @@ theorem acyclic_deRhamPlus [IsAffineHom (pullback.diagonal (terminal.from X))]
     (hUaff : ∀ i, IsAffineOpen (U i)) (q : ℤ) (r : ℕ) (s : Fin (r + 1) → ι) (m : ℕ)
     (hm : 0 < m) :
     IsZero (((SheafOfModules.evaluation.{u} (ringSheaf (baseSheaf p))
-      (op (⨅ k, U (s k)))).rightDerived m).obj ((deRhamPlus p).obj.X q)) := by
+      (op (⨅ k, U (s k)))).rightDerived m).obj ((deRhamPlus p).1.X q)) := by
   by_cases hq : 0 ≤ q
   · obtain ⟨n, rfl⟩ := Int.eq_ofNat_of_zero_le hq
     have := Scheme.Hom.isQuasicoherent_relativeDifferentialForms p n
@@ -193,7 +193,7 @@ theorem acyclic_deRhamPlus [IsAffineHom (pullback.diagonal (terminal.from X))]
       Stacks.Cech.Hypercohomology.isZero_rightDerived_singlePlus_restrictScalars_of_isAffineOpen
         X (SheafOfModules.underlyingRingHom (φ := inverseImageStructureMap p)) U hUaff
         (Scheme.Hom.relativeDifferentialForms p (n : ℤ)) 0 r s m hm
-    change IsZero (((SheafOfModules.evaluation.{u} (ringSheaf (baseSheaf p))
+    show IsZero (((SheafOfModules.evaluation.{u} (ringSheaf (baseSheaf p))
       (op (⨅ k, U (s k)))).rightDerived m).obj ((SheafOfModules.deRhamComplexInt
         (Scheme.Hom.deRhamAlgebras p)
           (SheafOfModules.deRhamDifferential (Scheme.Hom.deRhamAlgebras p))).X (n : ℤ)))
@@ -201,7 +201,7 @@ theorem acyclic_deRhamPlus [IsAffineHom (pullback.diagonal (terminal.from X))]
     exact h0.of_iso (((SheafOfModules.evaluation.{u} (ringSheaf (baseSheaf p))
       (op (⨅ k, U (s k)))).rightDerived m).mapIso
         (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 _)).symm
-  · have hz : IsZero ((deRhamPlus p).obj.X q) := isZero_deRhamComplex_extend_X_of_neg p q (by omega)
+  · have hz : IsZero ((deRhamPlus p).1.X q) := isZero_deRhamComplex_extend_X_of_neg p q (by omega)
     have := Stacks.Cohomology.FlasqueAcyclic.evaluation_additive.{u, u} (ringSheaf (baseSheaf p))
       (op (⨅ k, U (s k)))
     exact Functor.map_isZero _ hz

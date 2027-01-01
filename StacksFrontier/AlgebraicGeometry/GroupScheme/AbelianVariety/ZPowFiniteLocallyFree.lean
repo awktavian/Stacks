@@ -134,7 +134,7 @@ ring being trivial, and pulling back carries the structure sheaf to the structur
 @[ega "I 2.4.8" "special case"]
 noncomputable def modulePullbackIsoUnitOfSpecField {K : Type u} [Field K]
     {X Y : Scheme.{u}} (p : X ⟶ Spec (.of K)) (s : Spec (.of K) ⟶ Y) (N : Y.Modules)
-    [Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property N] :
+    [Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 N] :
     (modulePullback (p ≫ s).toLRSHom.toShHom).obj N ≅ SheafOfModules.unit X.ringCatSheaf :=
   have : Stacks.SheafOfModules.IsInvertible (Spec (.of K)).presheaf
       (structureSheafRing (Spec (.of K)).toRingedSpace).property
@@ -157,7 +157,7 @@ it. Every fibre being finite, `f` is locally quasi-finite, and a proper locally 
 morphism is finite. -/
 theorem isFinite_of_isProper_of_isAmple_modulePullback {X Y : Scheme.{u}} (f : X ⟶ Y)
     [IsProper f] (hY : ∀ y : Y, IsAffineHom (Y.fromSpecResidueField y)) (N : Y.Modules)
-    [Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property N]
+    [Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 N]
     (hN : Stacks.Ample.IsAmple X ((modulePullback f.toLRSHom.toShHom).obj N)) :
     IsFinite f := by
   have hfib : ∀ y : Y, LocallyQuasiFinite (f.fiberToSpecResidueField y) := by
@@ -172,7 +172,7 @@ theorem isFinite_of_isProper_of_isAmple_modulePullback {X Y : Scheme.{u}} (f : X
     have : Stacks.Ample.IsInvertibleModule (f.fiber y)
         ((modulePullback (f.fiberι y).toLRSHom.toShHom).obj
           ((modulePullback f.toLRSHom.toShHom).obj N)) :=
-      have : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
+      have : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
           ((modulePullback f.toLRSHom.toShHom).obj N) := modulePullback_isInvertible_scheme f N
       modulePullback_isInvertible_scheme (f.fiberι y) _
     have : IsQuasiAffineHom (f.fiberι y) := isQuasiAffineHom_of_isAffineHom _
@@ -221,9 +221,9 @@ theorem ringKrullDim_quotient_map_maximalIdeal_eq_zero_of_quasiFinite {R S : Typ
         (IsLocalRing.le_maximalIdeal hP'.ne_top)
         ((hunder _ hP' hIP).trans hcomap.symm)
     have hmax : (P.comap (algebraMap S (S ⧸ I))).IsMaximal := by
-      change (P.comap (Ideal.Quotient.mk I)).IsMaximal
+      show (P.comap (Ideal.Quotient.mk I)).IsMaximal
       rw [heq]; exact IsLocalRing.maximalIdeal.isMaximal S
-    exact Ideal.IsIntegral.isMaximal_of_isMaximal_under (R := S) P hmax
+    exact Ideal.IsIntegral.isMaximal_of_isMaximal_comap (R := S) P hmax
   exact le_antisymm (by exact_mod_cast (Ring.krullDimLE_iff (n := 0)).mp ‹_›)
     ringKrullDim_nonneg_of_nontrivial
 
@@ -334,19 +334,19 @@ private noncomputable abbrev slotFamily (M M' : X.Modules) (s : Finset (Fin d)) 
     Fin d → X.Modules := fun j => if j ∈ s then M' else M
 
 private theorem isInvertible_slotFamily (M M' : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M]
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M'] (s : Finset (Fin d))
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M'] (s : Finset (Fin d))
     (j : Fin d) :
-    SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (slotFamily d M M' s j) := by
+    SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (slotFamily d M M' s j) := by
   by_cases h : j ∈ s
-  · simp only [slotFamily, ite_eq_left h]; infer_instance
-  · simp only [slotFamily, ite_eq_right h]; infer_instance
+  · simp only [slotFamily, if_pos h]; infer_instance
+  · simp only [slotFamily, if_neg h]; infer_instance
 
 /-- **The self-intersection number depends only on the isomorphism class of the module.** Each
 of the `d` slots is replaced in turn, by `AlgebraicGeometry.intersectionNumber_eq_of_iso_at`. -/
 theorem selfIntersectionNumber_eq_of_iso (M M' : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M]
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M'] (e : M ≅ M') :
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M'] (e : M ≅ M') :
     selfIntersectionNumber k f i d hd M = selfIntersectionNumber k f i d hd M' := by
   have := isInvertible_slotFamily d M M'
   have key : ∀ s : Finset (Fin d), intersectionNumber k f i d hd (slotFamily d M M' ∅) =
@@ -368,20 +368,19 @@ theorem selfIntersectionNumber_eq_of_iso (M M' : X.Modules)
 /-- The tensor power of a module equal to `M` is the tensor power of `M`, whatever the
 invertibility instances. -/
 private theorem tensorPower_eq_of_eq {M N : X.Modules}
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M]
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property N] (h : N = M) (n : ℤ) :
-    tensorPower X.presheaf X.ringCatSheaf.property N n =
-      tensorPower X.presheaf X.ringCatSheaf.property M n := by
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N] (h : N = M) (n : ℤ) :
+    tensorPower X.presheaf X.ringCatSheaf.2 N n = tensorPower X.presheaf X.ringCatSheaf.2 M n := by
   subst h; rfl
 
 /-- **The self-intersection number of a tensor power.** `((𝓛^{⊗ n})^d · Z) = n^d (𝓛^d · Z)`:
 each of the `d` slots is replaced in turn, by
 `AlgebraicGeometry.intersectionNumber_update_tensorPower`. -/
 theorem selfIntersectionNumber_tensorPower (M : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M] (n : ℕ) :
-    selfIntersectionNumber k f i d hd (tensorPower X.presheaf X.ringCatSheaf.property M (n : ℤ)) =
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M] (n : ℕ) :
+    selfIntersectionNumber k f i d hd (tensorPower X.presheaf X.ringCatSheaf.2 M (n : ℤ)) =
       (n : ℤ) ^ d * selfIntersectionNumber k f i d hd M := by
-  set T := tensorPower X.presheaf X.ringCatSheaf.property M (n : ℤ) with hT
+  set T := tensorPower X.presheaf X.ringCatSheaf.2 M (n : ℤ) with hT
   have := isInvertible_slotFamily d M T
   have key : ∀ s : Finset (Fin d),
       intersectionNumber k f i d hd (slotFamily d M T s) =
@@ -391,24 +390,24 @@ theorem selfIntersectionNumber_tensorPower (M : X.Modules)
     | empty => simp
     | insert a s has ih =>
       have h := intersectionNumber_update_tensorPower k f i d hd (slotFamily d M T s) a n
-      have : ∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
+      have : ∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
           (Function.update (slotFamily d M T s) a
-            (tensorPower X.presheaf X.ringCatSheaf.property (slotFamily d M T s a) (n : ℤ)) q) :=
+            (tensorPower X.presheaf X.ringCatSheaf.2 (slotFamily d M T s a) (n : ℤ)) q) :=
         isInvertible_update (slotFamily d M T s) a _
       have hiso := intersectionNumber_eq_of_iso_at k f i d hd
         (Function.update (slotFamily d M T s) a
-          (tensorPower X.presheaf X.ringCatSheaf.property (slotFamily d M T s a) (n : ℤ)))
+          (tensorPower X.presheaf X.ringCatSheaf.2 (slotFamily d M T s a) (n : ℤ)))
         (slotFamily d M T (insert a s)) a
         (fun q hq => (Function.update_of_ne hq _ _).symm ▸ (by simp [slotFamily, hq]))
         (eqToIso (Function.update_self _ _ _) ≪≫
           eqToIso (tensorPower_eq_of_eq (N := slotFamily d M T s a) (M := M)
             (by simp [slotFamily, has]) _) ≪≫
-          eqToIso (ite_eq_left (Finset.mem_insert_self a s)).symm)
+          eqToIso (if_pos (Finset.mem_insert_self a s)).symm)
       rw [← hiso, h, ih, Finset.card_insert_of_notMem has, pow_succ]
       ring
   have h0 : slotFamily d M T ∅ = fun _ => M := funext fun j => by simp [slotFamily]
   have h1 : slotFamily d M T Finset.univ = fun _ => T :=
-    funext fun j => ite_eq_left (Finset.mem_univ j)
+    funext fun j => if_pos (Finset.mem_univ j)
   have h := key Finset.univ
   rwa [intersectionNumber_congr_family k f i d hd h0,
     intersectionNumber_congr_family k f i d hd h1, Finset.card_univ, Fintype.card_fin] at h
@@ -605,7 +604,7 @@ theorem topologicalKrullDim_eq_abelianVarietyDimension [AlgebraicGeometry.IsAbel
 private theorem selfIntersectionNumber_congr_structure {X : Scheme.{u}} {p p' : X ⟶ Spec (.of k)}
     (h : p = p') [IsProper p] [IsProper p'] (d : ℕ)
     (hd : topologicalKrullDim X ≤ (d : WithBot ℕ∞)) (M : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M] :
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M] :
     selfIntersectionNumber k p (𝟙 X) d hd M = selfIntersectionNumber k p' (𝟙 X) d hd M := by
   subst h; rfl
 
@@ -631,18 +630,18 @@ theorem degreeOver_zpow_id_left [AlgebraicGeometry.IsAbelianVariety k A]
   have hdim := topologicalKrullDim_eq_abelianVarietyDimension A
   obtain ⟨N, hN, hNa, ⟨e⟩⟩ := exists_isAmple_symmetric A
   obtain ⟨e₁⟩ := nonempty_zpowId_pullback_iso_of_symmetric A hcube N hN e d
-  have : SheafOfModules.IsInvertible A.left.presheaf A.left.ringCatSheaf.property N := hN
+  have : SheafOfModules.IsInvertible A.left.presheaf A.left.ringCatSheaf.2 N := hN
   have hfp : f ≫ A.hom = A.hom := zpow_id_left_comp_hom A d
   have : IsVariety k (f ≫ A.hom) := by rw [hfp]; infer_instance
   have : IsProper (f ≫ A.hom) := by rw [hfp]; infer_instance
   have h0BEX := selfIntersectionNumber_pullback_of_isFinite k A.hom f g hdim N
   rw [selfIntersectionNumber_congr_structure hfp] at h0BEX
-  have : SheafOfModules.IsInvertible A.left.presheaf A.left.ringCatSheaf.property
+  have : SheafOfModules.IsInvertible A.left.presheaf A.left.ringCatSheaf.2
       ((Scheme.Modules.pullback f).obj N) := modulePullback_isInvertible_scheme f N
   set m := d.natAbs * d.natAbs with hm
   have hcast : ((m : ℕ) : ℤ) = d * d := Int.natAbs_mul_self
   have e₂ : (Scheme.Modules.pullback f).obj N ≅
-      Stacks.SheafOfModules.Invertible.tensorPower A.left.presheaf A.left.ringCatSheaf.property N
+      Stacks.SheafOfModules.Invertible.tensorPower A.left.presheaf A.left.ringCatSheaf.2 N
         ((m : ℕ) : ℤ) :=
     e₁ ≪≫ eqToIso (by rw [hcast]; rfl)
   rw [selfIntersectionNumber_eq_of_iso k A.hom (𝟙 A.left) g _ _ _ e₂,

@@ -158,13 +158,12 @@ theorem mem_range_subschemeι_cycleSupportIndex_componentDivisorPushforward (ξ 
     (hmt : ¬ Stacks.Divisors.zeroScheme X L s ≤ integralComponentAt ξ →
       m = L.presheaf.germ ⊤ ξ trivial s)
     (x : cycleSupportIndex (componentDivisorPushforward C p k L ξ hDim m)) :
-    genericPointOf (integralComponentAt x.val) (isIntegral_integralComponentAt x.val) ∈
+    genericPointOf (integralComponentAt x.1) (isIntegral_integralComponentAt x.1) ∈
       Set.range (Stacks.Divisors.zeroScheme X L s).subschemeι.base := by
   rw [genericPointOf_integralComponentAt]
   by_contra hr
-  exact x.property
-      (properPushforward_chernCycleOfRestrictedStalk_apply_eq_zero_of_notMem C p (k + 1) L s
-    ξ hDim hmt x.val hr)
+  exact x.2 (properPushforward_chernCycleOfRestrictedStalk_apply_eq_zero_of_notMem C p (k + 1) L s
+    ξ hDim hmt x.1 hr)
 
 /-- **The outer Gysin cycle of the descended divisor, presented by the components of `D` above
 the members of the divisor's presentation.** At a point `z` of `D ∩ D'`, the outer Gysin cycle
@@ -179,32 +178,32 @@ theorem extendCycleGroup_descendedComponentDivisorCycle_apply (ξ : X)
       m = L.presheaf.germ ⊤ ξ trivial s)
     (z : (zeroSchemeInter L L' s s').subscheme) :
     ((gysinRuleInter C p k L L' s s').extendCycleGroup
-        (descendedComponentDivisorCycle C p k L s ξ hDim m)).val z =
+        (descendedComponentDivisorCycle C p k L s ξ hDim m)).1 z =
       ∑ᶠ x : cycleSupportIndex (componentDivisorPushforward C p k L ξ hDim m),
-        (componentDivisorPushforward C p k L ξ hDim m).val x.val *
+        (componentDivisorPushforward C p k L ξ hDim m).1 x.1 *
           ((gysinRuleInter C p k L L' s s').cycle
             (integralComponentAbove (Stacks.Divisors.zeroScheme X L s).subschemeι
-              (integralComponentAt x.val) (isIntegral_integralComponentAt x.val)
+              (integralComponentAt x.1) (isIntegral_integralComponentAt x.1)
               (mem_range_subschemeι_cycleSupportIndex_componentDivisorPushforward C p k L s ξ hDim
                 hmt x))
             (isIntegral_integralComponentAbove _ _ _ _)
             (schemeDeltaDimension_integralComponentAbove C p
               ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p)
-              (Stacks.Divisors.zeroScheme X L s).subschemeι rfl (integralComponentAt x.val)
-              (isIntegral_integralComponentAt x.val) _
+              (Stacks.Divisors.zeroScheme X L s).subschemeι rfl (integralComponentAt x.1)
+              (isIntegral_integralComponentAt x.1) _
               (schemeDeltaDimension_cycleSupportIndex
-                (componentDivisorPushforward C p k L ξ hDim m) x))).val z :=
+                (componentDivisorPushforward C p k L ξ hDim m) x))).1 z :=
   extendCycleGroup_cyclePullbackAlongClosedImmersion_apply_of_presentation C p
     ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p)
     (Stacks.Divisors.zeroScheme X L s).subschemeι rfl (gysinRuleInter C p k L L' s s')
     (fun x : cycleSupportIndex (componentDivisorPushforward C p k L ξ hDim m) ↦
-      integralComponentAt x.val)
-    (fun x ↦ isIntegral_integralComponentAt x.val)
+      integralComponentAt x.1)
+    (fun x ↦ isIntegral_integralComponentAt x.1)
     (fun x ↦ schemeDeltaDimension_cycleSupportIndex
       (componentDivisorPushforward C p k L ξ hDim m) x)
     (mem_range_subschemeι_cycleSupportIndex_componentDivisorPushforward C p k L s ξ hDim hmt)
     (locallyFinite_support_integralComponentAt (componentDivisorPushforward C p k L ξ hDim m))
-    (fun x ↦ (componentDivisorPushforward C p k L ξ hDim m).val x.val) _
+    (fun x ↦ (componentDivisorPushforward C p k L ξ hDim m).1 x.1) _
     (cycle_eq_finsum_primeCycles (componentDivisorPushforward C p k L ξ hDim m)) z
 
 /-! ### The outer Gysin cycle of a single component of `D`, compared on the ambient scheme -/

@@ -146,9 +146,9 @@ The chart section is the unit of Stacks 03D7 followed by the chart projection
 of sheaves of *sets*; so the morphism passes through it, and the unit followed by the direct
 image of the morphism is the adjunct, which is
 `CategoryTheory.Adjunction.homEquiv_unit`. -/
-theorem val_app_modulePullbackChartSection (f : Y ⟶ X) (M : Modules.{u, u} B S hS X.obj X.property)
-    (N : Modules.{u, u} B S hS Y.obj Y.property) (ψ : (modulePullback B S hS f).obj M ⟶ N)
-    (d : ChartDiagram B S hS Y.obj X.obj f.hom) (s : M.val.obj (op d.V)) :
+theorem val_app_modulePullbackChartSection (f : Y ⟶ X) (M : Modules.{u, u} B S hS X.1 X.2)
+    (N : Modules.{u, u} B S hS Y.1 Y.2) (ψ : (modulePullback B S hS f).obj M ⟶ N)
+    (d : ChartDiagram B S hS Y.1 X.1 f.hom) (s : M.val.obj (op d.V)) :
     ψ.val.app (op d.U) (modulePullbackChartSection B S hS f M d s) =
       (moduleChartProjection B S hS f d.V (indexOfChartDiagram B S hS f d)).app
           (moduleSetSheaf B S hS Y N)
@@ -173,33 +173,24 @@ theorem val_app_modulePullbackChartSection (f : Y ⟶ X) (M : Modules.{u, u} B S
 /-- The inverse image of `A` as a sheaf of commutative `f⁻¹𝒪_X`-algebras, in the shape
 `CategoryTheory.Under` that `Stacks.SheafOfModules.AlgebraPushoutAnyUniverse` takes an algebra
 sheaf in. -/
-def algebraPullbackUnder (f : Y ⟶ X) (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) :
-    Under ((ringSheafPullback B S hS f).obj (structureSheaf B S hS X.obj X.property)) :=
+def algebraPullbackUnder (f : Y ⟶ X) (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) :
+    Under ((ringSheafPullback B S hS f).obj (structureSheaf B S hS X.1 X.2)) :=
   Under.mk ((ringSheafPullback B S hS f).map A.hom)
-
-/-- Small products of presheaves of types (instance search times out without this shortcut). -/
-local instance (priority := high)
-    hasLimitsOfShape_discrete_presheaf_AlgebraPullbackChartSectionModule
-    {C : Type*} [Category.{u} C] (J : Type u) :
-    HasLimitsOfShape (Discrete J) (Cᵒᵖ ⥤ Type u) :=
-  @functorCategoryHasLimitsOfShape _ _ _ _ _ _ inferInstance
 
 /-- **The identification of the inverse image of the `𝒪_X`-module underlying `A` with the
 `f⁻¹𝒪_X`-module underlying `f⁻¹A`.**  This is
 `Stacks.Sheaves.ToposPullback.AnyUniverse.pullbackRestrictUnitIso`, which is the identity on the
 common underlying sheaf of sets, with its type written in the spelling of the small étale site. -/
-def inverseImageUnderlyingModuleIso (f : Y ⟶ X) (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) :
+def inverseImageUnderlyingModuleIso (f : Y ⟶ X) (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) :
     (inverseImageModules (smallEtaleRingedToposModulesHom B S hS f).toToposHom
           (structureRingSheaf B S hS X)).obj (AlgebraSheaf.underlyingModule A) ≅
       underlyingModule.{u, u, u + 1} (algebraPullbackUnder B S hS f A) :=
-  haveI : PreservesFiniteLimits (smallEtaleRingedToposHom B S hS f).toToposHom.inverseImage :=
-    (smallEtaleRingedToposHom B S hS f).toToposHom.preservesFiniteLimits
-  Stacks.Sheaves.ToposPullback.AnyUniverse.pullbackRestrictUnitIso.{u, u, u + 1, u, u + 1}
+  Stacks.Sheaves.ToposPullback.AnyUniverse.pullbackRestrictUnitIso
     (smallEtaleRingedToposHom B S hS f).toToposHom.inverseImage A.hom
 
 /-- The leg `pushout.inl` of the pushout which defines `f^*A`, read as a morphism of
 `f⁻¹𝒪_X`-modules from the module underlying `f⁻¹A` to the module underlying `f^*A`. -/
-def algebraPullbackInlModuleMap (f : Y ⟶ X) (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) :
+def algebraPullbackInlModuleMap (f : Y ⟶ X) (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) :
     underlyingModule.{u, u, u + 1} (algebraPullbackUnder B S hS f A) ⟶
       (SheafOfModules.restrictScalars
           (smallEtaleRingedToposModulesHom B S hS f).fSharpInverseImage).obj
@@ -210,7 +201,7 @@ def algebraPullbackInlModuleMap (f : Y ⟶ X) (A : AlgebraSheaf.{u, u} B S hS X.
 /-- The composite of the two: the morphism of `f⁻¹𝒪_X`-modules from the inverse image of the
 module underlying `A` to the module underlying `f^*A`, read over `f⁻¹𝒪_X`. -/
 def inverseImageToAlgebraPullbackModule (f : Y ⟶ X)
-    (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) :
+    (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) :
     (inverseImageModules (smallEtaleRingedToposModulesHom B S hS f).toToposHom
           (structureRingSheaf B S hS X)).obj (AlgebraSheaf.underlyingModule A) ⟶
       (SheafOfModules.restrictScalars
@@ -224,7 +215,7 @@ def inverseImageToAlgebraPullbackModule (f : Y ⟶ X)
 `A` to the direct image of the module underlying `f^*A` adjunct, across the Stacks 03D3
 adjunction for the inverse image of modules, to
 `AlgebraicGeometry.Space.inverseImageToAlgebraPullbackModule`. -/
-def algebraPullbackModuleTranspose (f : Y ⟶ X) (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) :
+def algebraPullbackModuleTranspose (f : Y ⟶ X) (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) :
     AlgebraSheaf.underlyingModule A ⟶
       (pushforwardModules (smallEtaleRingedToposModulesHom B S hS f)).obj
         (AlgebraSheaf.underlyingModule ((algebraPullback B S hS f).obj A)) :=
@@ -235,7 +226,7 @@ def algebraPullbackModuleTranspose (f : Y ⟶ X) (A : AlgebraSheaf.{u, u} B S hS
 /-- **The canonical comparison of the module pullback of the module underlying `A` with the
 `𝒪_Y`-module underlying the algebra pullback `f^*A`**: the morphism adjunct, across the
 Stacks 03D7 adjunction, to `AlgebraicGeometry.Space.algebraPullbackModuleTranspose`. -/
-def algebraPullbackModuleComparison (f : Y ⟶ X) (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) :
+def algebraPullbackModuleComparison (f : Y ⟶ X) (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) :
     (modulePullback B S hS f).obj (AlgebraSheaf.underlyingModule A) ⟶
       AlgebraSheaf.underlyingModule ((algebraPullback B S hS f).obj A) :=
   ((pullbackAdjPushforwardModules (smallEtaleRingedToposModulesHom B S hS f)).homEquiv _ _).symm
@@ -243,7 +234,7 @@ def algebraPullbackModuleComparison (f : Y ⟶ X) (A : AlgebraSheaf.{u, u} B S h
 
 /-- The transpose across Stacks 03D7 of the comparison is the chart-section transpose. -/
 theorem homEquiv_algebraPullbackModuleComparison (f : Y ⟶ X)
-    (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) :
+    (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) :
     ((pullbackAdjPushforwardModules (smallEtaleRingedToposModulesHom B S hS f)).homEquiv
         (AlgebraSheaf.underlyingModule A)
         (AlgebraSheaf.underlyingModule ((algebraPullback B S hS f).obj A)))
@@ -265,7 +256,7 @@ the inverse image of the module underlying `A` with the module underlying `f⁻�
 across Stacks 03D3; and transposing back across Stacks 03D7.  Each of the two transposes is
 natural in the morphism, which is what turns the chain into composition with the comparison. -/
 theorem comp_algebraPullbackModuleComparison (f : Y ⟶ X)
-    (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) (T : Modules.{u, u} B S hS Y.obj Y.property)
+    (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) (T : Modules.{u, u} B S hS Y.1 Y.2)
     (v : AlgebraSheaf.underlyingModule ((algebraPullback B S hS f).obj A) ⟶ T) :
     algebraPullbackModuleComparison B S hS f A ≫ v =
       ((pullbackAdjPushforwardModules
@@ -319,7 +310,7 @@ factors: composition with `pushout.inl` is
 with the identification of the inverse images is composition with an isomorphism, and the two
 transposes are bijections by construction. -/
 theorem isIso_algebraPullbackModuleComparison (f : Y ⟶ X)
-    (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) :
+    (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) :
     IsIso (algebraPullbackModuleComparison B S hS f A) := by
   refine isIso_of_coyoneda_map_bijective _ fun T ↦ ?_
   have key : (fun v : AlgebraSheaf.underlyingModule ((algebraPullback B S hS f).obj A) ⟶ T ↦
@@ -349,7 +340,7 @@ theorem isIso_algebraPullbackModuleComparison (f : Y ⟶ X)
 
 /-- **The comparison, as an isomorphism** of the module pullback of the `𝒪_X`-module underlying
 `A` with the `𝒪_Y`-module underlying the algebra pullback `f^*A`. -/
-def algebraPullbackModuleIso (f : Y ⟶ X) (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) :
+def algebraPullbackModuleIso (f : Y ⟶ X) (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) :
     (modulePullback B S hS f).obj (AlgebraSheaf.underlyingModule A) ≅
       AlgebraSheaf.underlyingModule ((algebraPullback B S hS f).obj A) :=
   have := isIso_algebraPullbackModuleComparison B S hS f A
@@ -361,7 +352,7 @@ def algebraPullbackModuleIso (f : Y ⟶ X) (A : AlgebraSheaf.{u, u} B S hS X.obj
 sets underlying the algebra sheaf: the module is the algebra's own sections with the scalar
 action induced by the structure-algebra maps, so the two differ only in how `Type` is reached
 from `CommRingCat`. -/
-theorem moduleSetSheaf_underlyingModule (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) :
+theorem moduleSetSheaf_underlyingModule (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) :
     moduleSetSheaf B S hS X (AlgebraSheaf.underlyingModule A) =
       commRingSetSheaf B S hS X A.right :=
   rfl
@@ -373,7 +364,7 @@ the map on sections of `pushout.inl` by
 `Stacks.SheafOfModules.AlgebraPushoutAnyUniverse.moduleMapOver`, whose action on sections is
   the action of the given morphism of sheaves of rings by `rfl`. -/
 theorem moduleSheafFunctor_map_inverseImageToAlgebraPullbackModule (f : Y ⟶ X)
-    (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) :
+    (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) :
     (Sheaf.moduleSheafFunctor
           (Stacks.Sheaves.ToposPushforward.inverseImageRingSheaf.{u, u, u, u + 1, u, u + 1}
             (smallEtaleRingedToposModulesHom B S hS f).toToposHom
@@ -399,8 +390,8 @@ the common underlying sheaf of sets, by
 
 Stated at an abstract object of the small étale site of `X`: the chart diagram is a cost
 variable and nothing here needs it. -/
-theorem inverseImageUnit_val_app (f : Y ⟶ X) (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
-    (W : (SmallEtale B S hS X.obj)ᵒᵖ) (a : A.right.obj.obj W) :
+theorem inverseImageUnit_val_app (f : Y ⟶ X) (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
+    (W : (SmallEtale B S hS X.1)ᵒᵖ) (a : A.right.obj.obj W) :
     (((inverseImageAdjDirectImageModules
             (smallEtaleRingedToposModulesHom B S hS f).toToposHom
             (structureRingSheaf B S hS X)).unit.app
@@ -427,7 +418,7 @@ The transpose is the unit of Stacks 03D3 followed by the direct image of
 underlying sheaves of sets by
 `AlgebraicGeometry.Space.moduleSheafFunctor_map_inverseImageToAlgebraPullbackModule`. -/
 theorem algebraPullbackModuleTranspose_val_app (f : Y ⟶ X)
-    (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) (W : (SmallEtale B S hS X.obj)ᵒᵖ)
+    (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) (W : (SmallEtale B S hS X.1)ᵒᵖ)
     (a : A.right.obj.obj W) :
     (algebraPullbackModuleTranspose B S hS f A).val.app W a =
       ((smallEtaleDirectImage B S hS f).map
@@ -476,7 +467,7 @@ the direct image of `pushout.inl`.**  This is the definition of
 projection, then `pushout.inl` — with the chart projection moved past `pushout.inl` by its
 naturality in the sheaf of sets. -/
 theorem algebraPullbackChartSection_eq (f : Y ⟶ X)
-    (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) (d : ChartDiagram B S hS Y.obj X.obj f.hom)
+    (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) (d : ChartDiagram B S hS Y.1 X.1 f.hom)
     (a : A.right.obj.obj (op d.V)) :
     algebraPullbackChartSection B S hS f A d a =
       (moduleChartProjection B S hS f d.V (indexOfChartDiagram B S hS f d)).app
@@ -502,7 +493,7 @@ transpose is the unit of Stacks 00YV followed by the direct image of `pushout.in
 *that* is the algebra chart section
 (`AlgebraicGeometry.Space.algebraPullbackChartSection_eq`). -/
 theorem algebraPullbackModuleComparison_modulePullbackChartSection (f : Y ⟶ X)
-    (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) (d : ChartDiagram B S hS Y.obj X.obj f.hom)
+    (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) (d : ChartDiagram B S hS Y.1 X.1 f.hom)
     (a : A.right.obj.obj (op d.V)) :
     (algebraPullbackModuleComparison B S hS f A).val.app (op d.U)
         (modulePullbackChartSection B S hS f (AlgebraSheaf.underlyingModule A) d a) =
@@ -546,10 +537,10 @@ statements of
 is the sections form for algebra sheaves, read off through an identification, and not a second
 proof of the tag. -/
 theorem bijective_algebraPullbackChartComparison_affine (f : Y ⟶ X)
-    (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) (hA : A.IsQuasicoherent)
-    (d : ChartDiagram B S hS Y.obj X.obj f.hom)
-    (hU : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (hV : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
+    (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) (hA : A.IsQuasicoherent)
+    (d : ChartDiagram B S hS Y.1 X.1 f.hom)
+    (hU : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (hV : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
     letI := chartDiagramAlgebra B S hS f d
     letI := chartSectionsAlgebra A d.V
     letI := chartSectionsAlgebra ((algebraPullback B S hS f).obj A) d.U

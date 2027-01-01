@@ -206,24 +206,24 @@ private lemma hasCentredDominatingTail_of_transcendental_residue (n : ℕ)
       ∀ (l : T ⟶ S) [IsProper l], IsBirational l → topologicalKrullDim T ≤ 2 →
       ∀ W : S.Opens, IsIso (l ∣_ W) →
       (contractedPoints l).ncard < n → HasCentredDominatingTail W l) :
-    ∀ m {S T : Scheme.{u}} [IsNoetherian S] [IsNoetherian T] [IsNormal S] [IsNormal T],
-      IsNagataScheme S → topologicalKrullDim S ≤ 2 →
-      (∀ x : S, ∃ U : S.Opens, x ∈ U ∧ IsIntegral U.toScheme) →
-      ∀ (l : T ⟶ S) [IsProper l], IsBirational l →
-      topologicalKrullDim T ≤ 2 → ∀ (W : S.Opens), IsIso (l ∣_ W) →
-      ∀ (y : T), ¬ IsClosed ({y} : Set T) → IsClosed ({l y} : Set S) →
-      ∀ (e : T.presheaf.stalk y ≃+* R) (a b : S.presheaf.stalk (l y)),
-      e ((l.stalkMap y).hom b) ≠ 0 →
-      e ((l.stalkMap y).hom a) = u * e ((l.stalkMap y).hom b) →
-      (letI := (IsLocalRing.ResidueField.map
+    ∀ m {S T : Scheme.{u}} [IsNoetherian S] [IsNoetherian T] [IsNormal S] [IsNormal T]
+      (hNagataS : IsNagataScheme S) (hdimS : topologicalKrullDim S ≤ 2)
+      (hlocalS : ∀ x : S, ∃ U : S.Opens, x ∈ U ∧ IsIntegral U.toScheme)
+      (l : T ⟶ S) [IsProper l] (hl : IsBirational l)
+      (hdimT : topologicalKrullDim T ≤ 2) (W : S.Opens) (hW : IsIso (l ∣_ W))
+      (y : T) (hy : ¬ IsClosed ({y} : Set T)) (hly : IsClosed ({l y} : Set S))
+      (e : T.presheaf.stalk y ≃+* R) (a b : S.presheaf.stalk (l y))
+      (hb : e ((l.stalkMap y).hom b) ≠ 0)
+      (hab : e ((l.stalkMap y).hom a) = u * e ((l.stalkMap y).hom b))
+      (hu : letI := (IsLocalRing.ResidueField.map
         (e.toRingHom.comp (l.stalkMap y).hom)).toAlgebra;
         Transcendental (IsLocalRing.ResidueField (S.presheaf.stalk (l y)))
-          (IsLocalRing.residue R u)) →
+          (IsLocalRing.residue R u)),
       (IsDiscreteValuationRing.addVal R (e ((l.stalkMap y).hom b))).toNat = m →
       (contractedPoints l).ncard ≤ n → HasCentredDominatingTail W l := by
   intro m
   induction m using Nat.strong_induction_on with
-  | ind m ihm =>
+  | h m ihm =>
     intro S T _ _ _ _ hNagataS hdimS hlocalS l _ hl hdimT W hW y hy hly e a b hb hab hu hm hcard
     obtain ⟨S', q, _, _, _, hNagataS', hlocalS', hqbir, hdimS', hs, hprincipal⟩ :=
       exists_normalizedBlowUpOutside_at_closed_point hNagataS hdimS hlocalS (l y) hly
@@ -269,7 +269,7 @@ private theorem hasCentredDominatingTail_of_normal
   classical
   generalize hn : (contractedPoints f).ncard = n
   induction n using Nat.strong_induction_on generalizing X Y with
-  | ind n ih =>
+  | h n ih =>
     by_cases hbad : (contractedPoints f).Nonempty
     · obtain ⟨y, hy, hfy⟩ := hbad
       have hycodim := codimension_eq_one_of_nonclosed_of_not_generic hdimY y hy

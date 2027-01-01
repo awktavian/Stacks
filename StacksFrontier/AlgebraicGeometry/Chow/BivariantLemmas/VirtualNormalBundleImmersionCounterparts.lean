@@ -336,9 +336,9 @@ theorem range_base_subset_range_preimage_ι {Y Z' : Scheme.{u}} {g : Y ⟶ X} {i
     Set.range i₂.base ⊆ Set.range (g ⁻¹ᵁ U).ι.base := by
   rintro _ ⟨z, rfl⟩
   rw [Scheme.Opens.range_ι]
-  change (i₂ ≫ g).base z ∈ U
+  show (i₂ ≫ g).base z ∈ U
   rw [w]
-  exact ((g' ≫ i').base z).property
+  exact ((g' ≫ i').base z).2
 
 /-- For a cartesian square `i₂ ≫ g = g' ≫ i' ≫ ι_U`, the factor `Z' ⟶ g⁻¹(U)` of `i₂` and `g'`
 form a cartesian square over `g|_U` and `i'`. -/
@@ -1021,7 +1021,7 @@ theorem virtualNormalGysinClassOfOpen_cap_fundamentalChowClass_of_isCohenMacaula
     {n : ℤ} {Y : Scheme.{u}} (g : Y ⟶ X) [LocallyOfFiniteType g]
     (hY : ∀ W : irreducibleComponents Y,
       deltaDimension C (g ≫ sX)
-        ⟨W, W.property.1, isClosed_of_mem_irreducibleComponents (W : Set Y) W.property⟩ = n)
+        ⟨W, W.2.1, isClosed_of_mem_irreducibleComponents (W : Set Y) W.2⟩ = n)
     (hZY : schemeDeltaDimension C (pullback.snd i g ≫ (g ≫ sX)) ≤ ((n - r : ℤ) : EInt))
     (hCM : ∀ ξ : (pullback i g : Scheme.{u}),
       relativeDimension C.dimensionFunction (g ≫ sX) ((pullback.snd i g).base ξ) = n - r →
@@ -1046,8 +1046,7 @@ theorem virtualNormalGysinClassOfOpen_cap_fundamentalChowClass_of_isCohenMacaula
   have hstr : g ∣_ U ≫ (U.ι ≫ sX) = (g ⁻¹ᵁ U).ι ≫ (g ≫ sX) := by rw [reassoc_of% hh]
   have hYV' : ∀ W : irreducibleComponents (g ⁻¹ᵁ U).toScheme,
       deltaDimension C (g ∣_ U ≫ (U.ι ≫ sX))
-        ⟨W, W.property.1,
-            isClosed_of_mem_irreducibleComponents (W : Set (g ⁻¹ᵁ U).toScheme) W.property⟩ = n :=
+        ⟨W, W.2.1, isClosed_of_mem_irreducibleComponents (W : Set (g ⁻¹ᵁ U).toScheme) W.2⟩ = n :=
     fun W ↦ by convert hYV W using 2
   have hZV : schemeDeltaDimension C (pullback.snd i' (g ∣_ U) ≫ (g ∣_ U ≫ (U.ι ≫ sX))) ≤
       ((n - r : ℤ) : EInt) :=

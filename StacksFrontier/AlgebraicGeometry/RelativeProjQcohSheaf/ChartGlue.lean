@@ -56,7 +56,7 @@ variable {S : Scheme.{u}} (A : SheafGradedAlgebra S) (P : RelativeProjData A) {k
 
 /-- The preimages of the affine opens of the base cover a test scheme. -/
 theorem exists_mem_preimage_affineOpen {W : Scheme.{u}} (g : W ⟶ S) (x : W) :
-    ∃ a : {U : S.Opens // IsAffineOpen U}, x ∈ g ⁻¹ᵁ a.val := by
+    ∃ a : {U : S.Opens // IsAffineOpen U}, x ∈ g ⁻¹ᵁ a.1 := by
   obtain ⟨_, ⟨U, hU, rfl⟩, hx, -⟩ :=
     S.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (g.base x)) isOpen_univ
   exact ⟨⟨U, hU⟩, hx⟩
@@ -91,17 +91,17 @@ theorem Fd.existsUnique_hom_of_chartHom (hk : 0 < k) (W : Scheme.{u})
     rw [Fd.chartClassInv_pullback, Fd.chartClassInv_pullback, hη U, hη V,
       ← Fd.pullback_comp, ← Fd.pullback_comp, hjU, hjV]
   obtain ⟨φ, hφ, huniq⟩ := Scheme.existsUnique_hom_of_opens_cover
-    (fun a : {U : S.Opens // IsAffineOpen U} => ξ.1 ⁻¹ᵁ a.val)
+    (fun a : {U : S.Opens // IsAffineOpen U} => ξ.1 ⁻¹ᵁ a.1)
     (fun x => exists_mem_preimage_affineOpen ξ.1 x)
-    (fun a => Fd.chartHom A a.val P a.property hk _ (η a.val))
-    (fun a b => key a.val b.val a.property b.property _ _ _ (W.homOfLE_ι _) (W.homOfLE_ι _))
+    (fun a => Fd.chartHom A a.1 P a.2 hk _ (η a.1))
+    (fun a b => key a.1 b.1 a.2 b.2 _ _ _ (W.homOfLE_ι _) (W.homOfLE_ι _))
   refine ⟨φ, ?_, ?_⟩
   · intro U hU ηU hηU
     refine (hφ ⟨U, hU⟩).trans ?_
     refine Fd.chartHom_eq_of_chartClassInv_eq A U P hU hU hk _ _ ?_
     rw [hη U, hηU]
   · intro φ' hφ'
-    exact huniq φ' fun a => hφ' a.val a.property (η a.val) (hη a.val)
+    exact huniq φ' fun a => hφ' a.1 a.2 (η a.1) (hη a.1)
 
 /-! ### The glued morphism lands in the relative degree-`d` open -/
 
@@ -111,7 +111,7 @@ theorem Fd.chartHom_range_le (U : S.Opens) (hU : IsAffineOpen U) (hk : 0 < k) (T
     Set.range (Fd.chartHom A U P hU hk T η).base ⊆ (P.degreeOpen k : Set P.scheme) := by
   have h1 : Set.range (Fd.chartHom A U P hU hk T η).base
       ⊆ Set.range ((P.toBase ⁻¹ᵁ U ⊓ P.degreeOpen k).ι).base := by
-    change Set.range ((Fd.chartRelativeEquiv A U P hU hk T η
+    show Set.range ((Fd.chartRelativeEquiv A U P hU hk T η
       ≫ (P.toBase ⁻¹ᵁ U ⊓ P.degreeOpen k).ι)).base ⊆ _
     simp only [Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp]
     exact Set.image_subset_range _ _
@@ -134,9 +134,9 @@ theorem Fd.existsUnique_hom_degreeOpen (hk : 0 < k) (W : Scheme.{u})
     rw [Scheme.Opens.range_ι]
     rintro x ⟨y, rfl⟩
     obtain ⟨a, ha⟩ := exists_mem_preimage_affineOpen ξ.1 y
-    refine Fd.chartHom_range_le A P a.val a.property hk _ (η a.val)
-      ⟨(⟨y, ha⟩ : (ξ.1 ⁻¹ᵁ a.val).toScheme), ?_⟩
-    rw [← hφ a.val a.property (η a.val) (hη a.val)]
+    refine Fd.chartHom_range_le A P a.1 a.2 hk _ (η a.1)
+      ⟨(⟨y, ha⟩ : (ξ.1 ⁻¹ᵁ a.1).toScheme), ?_⟩
+    rw [← hφ a.1 a.2 (η a.1) (hη a.1)]
     rfl
   refine ⟨IsOpenImmersion.lift (P.degreeOpen k).ι φ hrange, ?_, ?_⟩
   · intro U hU ηU hηU

@@ -101,7 +101,7 @@ theorem neighborhoodPoint_image {p : GeometricPoint B S hS X}
         N.chart.obj.hom (neighborhoodPoint B S hS X N).image = p.image := by
   rw [pointsMap_class]
   congr 1
-  change (⟨p.val.carrier, p.val.contained, p.val.toBase,
+  show (⟨p.val.carrier, p.val.contained, p.val.toBase,
     N.chart.obj.hom.app (op p.val.siteObject) N.point⟩ : FieldValuedPoint B S hS X) = p.val
   rw [N.point_comp]
 
@@ -115,7 +115,7 @@ theorem neighborhoodPoint_image_map {p : GeometricPoint B S hS X}
       (neighborhoodPoint B S hS X N).image := by
   rw [pointsMap_class]
   congr 1
-  change (⟨p.val.carrier, p.val.contained, p.val.toBase,
+  show (⟨p.val.carrier, p.val.contained, p.val.toBase,
       M.point ≫ (SmallEtale.toOver B S hS X).map f.hom⟩ :
     FieldValuedPoint B S hS (yoneda.obj ((SmallEtale.toOver B S hS X).obj N.chart))) = _
   rw [f.point_comp]
@@ -167,18 +167,18 @@ theorem exists_neighborhood_imageInOpen {p : GeometricPoint B S hS X}
   let g : C ⟶ N.chart := ObjectProperty.homMk (CostructuredArrow.homMk jOver rfl)
   let qOver : p.val.siteObject ⟶ V := Over.homMk (ObjectProperty.homMk q) (by
     apply ObjectProperty.hom_ext
-    change q ≫ B.inclusion.map V.hom = B.inclusion.map p.val.siteObject.hom
+    show q ≫ B.inclusion.map V.hom = B.inclusion.map p.val.siteObject.hom
     rw [show B.inclusion.map V.hom = j ≫ B.inclusion.map A.hom from rfl, ← Category.assoc, hq]
     exact congrArg B.inclusion.map N.point.w)
   have hqOver : qOver ≫ jOver = N.point := Over.OverMorphism.ext (ObjectProperty.hom_ext _ hq)
   let M : SmallEtaleNeighborhood p :=
     ⟨C, qOver, by
-      change N.chart.obj.hom.app (op p.val.siteObject) (qOver ≫ jOver) = _
+      show N.chart.obj.hom.app (op p.val.siteObject) (qOver ≫ jOver) = _
       rw [hqOver]
       exact N.point_comp⟩
   refine ⟨M, ⟨g, hqOver⟩, fun z ↦ (hmem _).2 ?_⟩
   rw [pointsToScheme_pointsMap_yoneda B S hS ((SmallEtale.toOver B S hS X).map g) z]
-  change T.map jOver (pointsToScheme B S hS V z) ∈ O
+  show T.map jOver (pointsToScheme B S hS V z) ∈ O
   exact hsubset ⟨pointsToScheme B S hS V z, rfl⟩
 
 /-! ### Vanishing of a germ -/
@@ -200,13 +200,13 @@ theorem germ_eq_zero_iff
         (F.obj ⋙ CategoryTheory.forget AddCommGrpCat.{v})).ιColimitType (op N)
           (0 : F.obj.obj (op N.chart)) ↔
       (neighborhoodPoint B S hS X N).image ∈
-        (largestOpenZeroLocus B S hS X F N.chart σ).carrier := by
+        (largestOpenZeroLocus B S hS X F N.chart σ).1 := by
   have := isCofiltered_smallEtaleNeighborhood B S hS X hX p
   set D := SmallEtaleNeighborhood.sections (x := p)
     (F.obj ⋙ CategoryTheory.forget AddCommGrpCat.{v})
   have key (M : SmallEtale B S hS X) (f : M ⟶ N.chart) :
       F.obj.map f.op σ = F.obj.map f.op 0 ↔
-        ImageInOpen B S hS X (largestOpenZeroLocus B S hS X F N.chart σ).carrier f := by
+        ImageInOpen B S hS X (largestOpenZeroLocus B S hS X F N.chart σ).1 f := by
     rw [map_zero]
     exact largestOpenZeroLocus_restrict_iff B S hS X F N.chart σ M f
   refine (Functor.ιColimitType_eq_iff_of_isFiltered' (F := D) σ
@@ -215,7 +215,7 @@ theorem germ_eq_zero_iff
   · have hm := (key M.unop.chart f.unop.hom).mp hf (neighborhoodPoint B S hS X M.unop).image
     rwa [neighborhoodPoint_image_map] at hm
   · obtain ⟨M, f, hf⟩ := exists_neighborhood_imageInOpen B S hS X N _
-      (largestOpenZeroLocus B S hS X F N.chart σ).is_open' hp
+      (largestOpenZeroLocus B S hS X F N.chart σ).2 hp
     exact ⟨op M, f.op, (key M.chart f.hom).mpr hf⟩
 
 /-- A geometric stalk of an abelian sheaf vanishes exactly when every section on every small
@@ -226,7 +226,7 @@ theorem subsingleton_stalkSet_iff
     Subsingleton (stalkSet p (F.obj ⋙ CategoryTheory.forget AddCommGrpCat.{v})) ↔
       ∀ (N : SmallEtaleNeighborhood p) (σ : F.obj.obj (op N.chart)),
         (neighborhoodPoint B S hS X N).image ∈
-          (largestOpenZeroLocus B S hS X F N.chart σ).carrier := by
+          (largestOpenZeroLocus B S hS X F N.chart σ).1 := by
   have := isCofiltered_smallEtaleNeighborhood B S hS X hX p
   set D := SmallEtaleNeighborhood.sections (x := p)
     (F.obj ⋙ CategoryTheory.forget AddCommGrpCat.{v})
@@ -239,7 +239,7 @@ theorem subsingleton_stalkSet_iff
   rw [h0 N σ, h0 M τ]
   obtain ⟨L, f, g, -⟩ := IsFilteredOrEmpty.cocone_objs N M
   refine (D.ιColimitType_eq_iff_of_isFiltered _ _).mpr ⟨L, f, g, ?_⟩
-  change F.obj.map f.unop.hom.op 0 = F.obj.map g.unop.hom.op 0
+  show F.obj.map f.unop.hom.op 0 = F.obj.map g.unop.hom.op 0
   simp
 
 /-! ### The support of a sheaf through its sections -/
@@ -266,7 +266,7 @@ theorem supportOfSheaf_eq_iUnion_image_supportOfSection
   · rintro ⟨p, hp, hn⟩
     obtain ⟨N, σ, hσ⟩ : ∃ (N : SmallEtaleNeighborhood p) (σ : F.obj.obj (op N.chart)),
         (neighborhoodPoint B S hS X N).image ∉
-          (largestOpenZeroLocus B S hS X F N.chart σ).carrier := by
+          (largestOpenZeroLocus B S hS X F N.chart σ).1 := by
       by_contra! h
       exact hn ((subsingleton_stalkSet_iff B S hS X hX F p).mpr h)
     exact ⟨N.chart, σ, (neighborhoodPoint B S hS X N).image, hσ,
@@ -278,13 +278,13 @@ theorem supportOfSheaf_eq_iUnion_image_supportOfSection
       ⟨FieldValuedPoint.map B S hS _ U.obj.hom r.val, r.property⟩
     let N : SmallEtaleNeighborhood p := ⟨U, r.val.value, rfl⟩
     refine ⟨p, ?_, ?_⟩
-    · change (FieldValuedPoint.map B S hS _ U.obj.hom r.val).class B S hS X =
+    · show (FieldValuedPoint.map B S hS _ U.obj.hom r.val).class B S hS X =
         pointsMap B S hS _ U.obj.hom y
       rw [← hr]
       exact (pointsMap_class B S hS _ U.obj.hom r.val).symm
     · intro hn
       have hz := (subsingleton_stalkSet_iff B S hS X hX F p).mp hn N σ
-      change r.image ∈ (largestOpenZeroLocus B S hS X F U σ).carrier at hz
+      change r.image ∈ (largestOpenZeroLocus B S hS X F U σ).1 at hz
       exact hy (hr ▸ hz)
 
 /-! ### The support of a sheaf under a surjection -/

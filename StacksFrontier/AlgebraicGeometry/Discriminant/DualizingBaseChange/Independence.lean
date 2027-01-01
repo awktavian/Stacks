@@ -60,7 +60,7 @@ private theorem finiteOpen_baseChange_algebraMap_tmul
   let : Algebra A F.middle := F.algebraMiddle
   let : Algebra F.middle B := F.algebraTarget
   let : IsScalarTower A F.middle B := F.scalarTower
-  change (Algebra.TensorProduct.map (AlgHom.id A A₁)
+  show (Algebra.TensorProduct.map (AlgHom.id A A₁)
     (IsScalarTower.toAlgHom A F.middle B)) (a ⊗ₜ[A] c) = _
   simp [Algebra.TensorProduct.map_tmul]
 
@@ -89,7 +89,7 @@ private theorem baseChange_kernel_pow_torsion
     toRingHom := Localization.awayMap f.toRingHom g
     commutes' := by
       intro a
-      change Localization.awayMap f.toRingHom g (algebraMap A Cg a) = _
+      show Localization.awayMap f.toRingHom g (algebraMap A Cg a) = _
       rw [IsScalarTower.algebraMap_apply A C Cg, hmap, f.commutes,
         ← IsScalarTower.algebraMap_apply A B Bg] }
   let e := AlgEquiv.ofBijective f' hg
@@ -102,14 +102,14 @@ private theorem baseChange_kernel_pow_torsion
   have hcomm : eS.toAlgHom.comp lC =
       lB.comp (Algebra.TensorProduct.map (AlgHom.id S S) f) := by
     ext c
-    change (1 : S) ⊗ₜ[A] f' (algebraMap C Cg c) = (1 : S) ⊗ₜ[A] algebraMap B Bg (f c)
+    show (1 : S) ⊗ₜ[A] f' (algebraMap C Cg c) = (1 : S) ⊗ₜ[A] algebraMap B Bg (f c)
     rw [show f' (algebraMap C Cg c) = algebraMap B Bg (f c) from hmap c]
   have hlC : lC z = 0 := by
     apply eS.injective
     rw [map_zero]
-    change (eS.toAlgHom.comp lC) z = 0
+    show (eS.toAlgHom.comp lC) z = 0
     rw [hcomm]
-    change lB (Algebra.TensorProduct.map (AlgHom.id S S) f z) = 0
+    show lB (Algebra.TensorProduct.map (AlgHom.id S S) f z) = 0
     rw [hz, map_zero]
   let eL := IsLocalization.Away.tensorProductEquivTMulRight A S g Cg
   have hloc : eL.toAlgHom.comp lC =
@@ -117,9 +117,9 @@ private theorem baseChange_kernel_pow_torsion
     ext c
     exact IsLocalization.Away.tensorProductEquivTMulRight_tmul (R := A) (S := S) C g Cg 1 c
   have hzero : algebraMap (S ⊗[A] C) (Localization.Away ((1 : S) ⊗ₜ[A] g)) z = 0 := by
-    change (IsScalarTower.toAlgHom S (S ⊗[A] C) _ ) z = 0
+    show (IsScalarTower.toAlgHom S (S ⊗[A] C) _ ) z = 0
     rw [← hloc]
-    change eL (lC z) = 0
+    show eL (lC z) = 0
     rw [hlC, map_zero]
   obtain ⟨n, hn⟩ := IsLocalization.Away.exists_of_eq ((1 : S) ⊗ₜ[A] g)
     (hzero.trans (map_zero _).symm)
@@ -199,16 +199,22 @@ private theorem baseChange_refinement
         (IsScalarTower.toAlgHom A H.middle B) r) c
     rw [hcomp] at hh
     exact hh.symm
-  induction ω using TensorProduct.inductionOn with
+  induction ω using TensorProduct.induction_on with
+  | zero =>
+    show dualizingModuleEquiv H₁ F₁
+      (dualizingModule.baseChange H S (0 : dualizingModule H)) =
+      dualizingModule.baseChange F S
+        (dualizingModuleEquiv H F (0 : dualizingModule H))
+    simp only [map_zero]
   | add ω η hω hη =>
     change dualizingModule H at ω η
-    change dualizingModuleEquiv H₁ F₁
+    show dualizingModuleEquiv H₁ F₁
       (dualizingModule.baseChange H S (ω + η)) =
       dualizingModule.baseChange F S (dualizingModuleEquiv H F (ω + η))
     simp only [map_add]
     exact congrArg₂ (· + ·) hω hη
   | tmul φ b =>
-    change dualizingModuleEquiv H₁ F₁
+    show dualizingModuleEquiv H₁ F₁
       (dualizingModule.baseChange H S (dualizingModule.tmul H φ b)) =
       dualizingModule.baseChange F S
         (dualizingModuleEquiv H F (dualizingModule.tmul H φ b))
@@ -220,7 +226,7 @@ private theorem baseChange_refinement
       dualizingModule.baseChange_tmul]
     have hdual : (φ.baseChange S).comp r₁.toLinearMap =
         Module.Dual.baseChange S (φ.comp r.toLinearMap) := by
-      change (φ.baseChange S).comp
+      show (φ.baseChange S).comp
           (Algebra.TensorProduct.map (AlgHom.id S S) r).toLinearMap = _
       ext s
       simp [Module.Dual.baseChange_apply_tmul]

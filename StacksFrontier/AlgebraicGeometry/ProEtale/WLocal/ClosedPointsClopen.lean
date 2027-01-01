@@ -75,7 +75,7 @@ lemma isClopen_preimage_closedPoints_of_isConstructible
       WLocalSpace.isClosed_closedPoints.isClosed_constructibleTopology
   have : T1Space (closedPoints X) := ⟨fun x => by
     refine (isClosed_induced_iff).2 ⟨{(x : X)},
-      mem_closedPoints_iff.mp x.property, ?_⟩
+      mem_closedPoints_iff.mp x.2, ?_⟩
     ext y
     simp [Subtype.ext_iff]⟩
   have hval : IsSpectralMap (Subtype.val : closedPoints X → X) :=
@@ -98,11 +98,11 @@ noncomputable def closedPointsHomeoConnectedComponents
   letI : SpectralSpace (closedPoints X) :=
     spectralSpace_of_isClosed_constructibleTopology _
       WLocalSpace.isClosed_closedPoints.isClosed_constructibleTopology
-  have huniq : ∀ x : X, ∃! x₀ : closedPoints X, Specializes x x₀.val := by
+  have huniq : ∀ x : X, ∃! x₀ : closedPoints X, Specializes x x₀.1 := by
     intro x
     obtain ⟨c, ⟨hc, hxc⟩, hunique⟩ :=
       WLocalSpace.existsUnique_closedPoint_specializes x
-    exact ⟨⟨c, hc⟩, hxc, fun c' hc' => Subtype.ext (hunique c'.val ⟨c'.property, hc'⟩)⟩
+    exact ⟨⟨c, hc⟩, hxc, fun c' hc' => Subtype.ext (hunique c'.1 ⟨c'.2, hc'⟩)⟩
   have hbij :=
     closedPoints_to_connectedComponents_bijective_of_unique_specialization
       WLocalSpace.isClosed_closedPoints huniq
@@ -116,7 +116,7 @@ theorem mem_closedPointsClopenLift_iff
     {X : Type*} [TopologicalSpace X] [WLocalSpace X]
     (S : Clopens (closedPoints X)) (x : X) :
     x ∈ closedPointsClopenLift S ↔
-      ∃ c : closedPoints X, Specializes x c.val ∧ c ∈ S :=
+      ∃ c : closedPoints X, Specializes x c.1 ∧ c ∈ S :=
   mem_closedPointsClopenLift_iff_specialization S x
 
 end AlgebraicGeometry.ProEtale

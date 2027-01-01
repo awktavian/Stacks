@@ -213,7 +213,7 @@ theorem relative_isAffineHom_formalSpectrumMap_of_isTaut
     MorphismProperty.IsStableUnderBaseChange.respectsIso
   have _ : FunctorToTypes.Small.{u} (formalSpectrum E).obj := small_sections_formalSpectrum hC E
   set Y : { K : Ideal C // TopologicalRing.IsWeakIdealOfDefinition K } → Scheme.{u} :=
-    fun K ↦ Spec (.of (C ⧸ K.val))
+    fun K ↦ Spec (.of (C ⧸ K.1))
   have hκ : (∐ Y).size < B.cutoff := hE
   have hstage : ∀ K : { K : Ideal C // TopologicalRing.IsWeakIdealOfDefinition K },
       ((BigAffineFppf.toScheme B S hS).obj (E.stage K)).size ≤ (∐ Y).size := fun K ↦

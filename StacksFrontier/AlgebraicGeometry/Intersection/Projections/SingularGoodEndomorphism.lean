@@ -123,7 +123,7 @@ public theorem topologicalKrullDim_inter_add_one_le_of_not_subset {T : Type*}
   have hAnd : IsNowhereDense A := by
     rw [IsNowhereDense, hAclosed.closure_eq]
     by_contra hne
-    obtain ⟨a, ha⟩ := Set.ne_empty_iff_nonempty.mp hne
+    obtain ⟨a, ha⟩ := Set.nonempty_iff_ne_empty.mpr hne
     obtain ⟨b, hb⟩ := hAcompl
     obtain ⟨c, -, hc⟩ := (IrreducibleSpace.isIrreducible_univ ↥Y).isPreirreducible
       (interior A) Aᶜ isOpen_interior hAclosed.isOpen_compl ⟨a, Set.mem_univ a, ha⟩
@@ -146,7 +146,7 @@ private theorem symAlgMap_smul_eq_lift (c : k) (g : V →ₗ[k] V) :
     SymPow.symAlgMap (c • g) =
       SymmetricAlgebra.lift (c • ((SymmetricAlgebra.ι k V).comp g)) := by
   refine SymmetricAlgebra.algHom_ext (LinearMap.ext fun v => ?_)
-  change SymPow.symAlgMap (c • g) (SymmetricAlgebra.ι k V v) =
+  show SymPow.symAlgMap (c • g) (SymmetricAlgebra.ι k V v) =
     SymmetricAlgebra.lift (c • ((SymmetricAlgebra.ι k V).comp g)) (SymmetricAlgebra.ι k V v)
   rw [SymPow.symAlgMap_ι, SymmetricAlgebra.lift_ι_apply, LinearMap.smul_apply,
     LinearMap.smul_apply, LinearMap.comp_apply, map_smul]
@@ -191,7 +191,7 @@ public theorem mem_endProjectionImage_iff (g : V →ₗ[k] V)
         endProjection k V g ⟨x, hx⟩ = z := by
   constructor
   · rintro ⟨y, hyS, rfl⟩
-    exact ⟨y.val, y.property, hyS, rfl⟩
+    exact ⟨y.val, y.2, hyS, rfl⟩
   · rintro ⟨x, hx, hxS, rfl⟩
     exact ⟨⟨x, hx⟩, hxS, rfl⟩
 
@@ -270,7 +270,7 @@ public theorem endProjectionImage_subset_projectionCone {f : Module.Dual k V} (h
     have hu : f (u : V) = 0 := by
       refine LinearMap.mem_ker.mp ?_
       rw [← hWker]
-      exact u.property
+      exact u.2
     exact hyperplaneProjection_apply_of_apply_eq_zero k V f w hu
   have hpH : p ∉ linearSubspace k V (Submodule.span k {w}) := by
     rw [hp]
@@ -378,7 +378,7 @@ public theorem exists_det_eq_zero_isGoodEndomorphism [Nontrivial V]
       ((hUopen.isClosed_compl.union hXc).union hHc) ?_
     refine union_ne_univ_of_ne_univ (hUopen.isClosed_compl.union hXc) hHc ?_ hHne
     exact union_ne_univ_of_ne_univ hUopen.isClosed_compl hXc
-      (fun h => (Set.ne_empty_iff_nonempty.mpr hUne) (Set.compl_univ_iff.mp h)) hXne
+      (fun h => (Set.nonempty_iff_ne_empty.mp hUne) (Set.compl_univ_iff.mp h)) hXne
   have hf₀U : linearFunctionalPoint k V f₀ hf₀ ∈ U := by
     by_contra h
     exact hf₀mem (Or.inl (Or.inl h))

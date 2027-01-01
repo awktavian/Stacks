@@ -18,8 +18,8 @@ is pseudo-coherent and `K₀` lies in `D_QCoh(𝒪_{X₀})` and has finite Tor d
 
 The source proves clause (1) by the induction principle of Stacks 08GP, which reduces it to the
 case of an affine object `U` étale over `X₀`, and settles that case by the scheme-level
-Stacks 09RE.  The induction is, in the namespace `AlgebraicGeometry.Space.DescentSituation`,
-`isHomColimit_canonicalDerivedPullbackSystem_of_isPerfect_or_isPseudoCoherent_of_qcohUnit`,
+Stacks 09RE.  The induction is
+`AlgebraicGeometry.Space.DescentSituation.isHomColimit_canonicalDerivedPullbackSystem_of_isPerfect_or_isPseudoCoherent_of_qcohUnit`,
 whose remaining input is the colimit statement on the base-changed system `U_i = X_i ×_{X₀} U`
 for the pair `(𝒪_U, L)` at every shift of `𝒪_U`, `L` in `D_QCoh(𝒪_U)`.  This file proves that
 input — for every affine algebraic space over `X₀`, étale or not — and with it the tag.
@@ -34,20 +34,12 @@ base ring.
 
 ## Main results
 
-Both in the namespace `AlgebraicGeometry.Space.DescentSituation`:
-
-* `shiftedIsColim_baseChangeSystem_unit_of_isQuasicoherentOnSite`:
+* `AlgebraicGeometry.Space.DescentSituation.shiftedIsColim_baseChangeSystem_unit_of_isQuasicoherentOnSite`:
   **the affine leaf of Stacks 09RI**: on the base-changed system of an affine algebraic space
   over `X₀`, the colimit statement for `(𝒪_U⟦n⟧, L)` for every `n` and every `L` in
   `D_QCoh(𝒪_U)`.
-* `isHomColimit_canonicalDerivedPullbackSystem_of_isPerfect_or_isPseudoCoherent_of_mk_lt_cof_ord`:
-  both clauses of Stacks 09RI, with the Tor condition of clause (2) read along any derived
-  tensor product `T` on the site.
-
-The statement with the Tor condition read along the derived tensor product `⊗^L_{𝒪_{X₀}}` of
-Stacks 06YU is
-`isHomColimit_canonicalDerivedPullbackSystem_of_isPerfect_or_isPseudoCoherent_smallEtale`
-of `StacksFrontier/AlgebraicGeometry/Spaces/Perfect/LimitDerivedHomSmallEtaleTensor.lean`.
+* `AlgebraicGeometry.Space.DescentSituation.isHomColimit_canonicalDerivedPullbackSystem_of_isPerfect_or_isPseudoCoherent_of_mk_lt_cof_ord`:
+  **Stacks 09RI**, both clauses.
 
 ## References
 
@@ -56,17 +48,6 @@ of `StacksFrontier/AlgebraicGeometry/Spaces/Perfect/LimitDerivedHomSmallEtaleTen
 * [Stacks Project, Lemma 36.29.2 (Tag 09RE)](https://stacks.math.columbia.edu/tag/09RE)
 * [Stacks Project, Tag 08GP](https://stacks.math.columbia.edu/tag/08GP)
 -/
-
-attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
 
 @[expose] public noncomputable section
 
@@ -93,12 +74,12 @@ cutoff, let `g : U ⟶ X₀` be a morphism from an affine algebraic space and le
 is bijective.  No étaleness of `g` is needed. -/
 theorem shiftedIsColim_baseChangeSystem_unit_of_isQuasicoherentOnSite
     (hI : Cardinal.mk I < B.cutoff.ord.cof) {V : AlgebraicSpaces B S hS}
-    (g : V ⟶ D.stage D.base) (hV : IsAffineSpace B S hS V.obj) (L : derivedModules B S hS V)
-    (hL : ∀ n : ℤ, ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS V.obj V.property) n).obj
+    (g : V ⟶ D.stage D.base) (hV : IsAffineSpace B S hS V.1) (L : derivedModules B S hS V)
+    (hL : ∀ n : ℤ, ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS V.1 V.2) n).obj
       L).IsQuasicoherentOnSite) :
     PullbackData.LimitSystem.ShiftedIsColim (baseChangeSystem g)
       (smallEtaleDerivedPullbackData B S hS)
-      ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS V.obj V.property) 0).obj
+      ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS V.1 V.2) 0).obj
         (SheafOfModules.unit _)) L :=
   shiftedIsColim_baseChangeSystem_unit_of_representedAffine (D := D) hI g hV L hL
     fun Sys hring hid p N => Sys.isColim_unitObj_derivedAssociated hid hring p N
@@ -125,8 +106,8 @@ The two restrictions beyond the tag are counterexample-forced for this formaliza
 `StacksFrontier/AlgebraicGeometry/Spaces/Limits/SectionsColimitLargeIndexCounterexample.lean`.  `T`
 is the derived tensor product the Tor condition of clause (2) is predicated on, not an added
 assumption. -/
-theorem
-    isHomColimit_canonicalDerivedPullbackSystem_of_isPerfect_or_isPseudoCoherent_of_mk_lt_cof_ord
+@[stacks 09RI "both clauses, at the tag's own hypotheses"]
+theorem isHomColimit_canonicalDerivedPullbackSystem_of_isPerfect_or_isPseudoCoherent_of_mk_lt_cof_ord
     (E₀ K₀ : derivedModules B S hS (D.stage D.base))
     (hI : Cardinal.mk I < B.cutoff.ord.cof)
     (T : Stacks.SheafOfModules.DerivedTensorProduct

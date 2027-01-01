@@ -29,13 +29,6 @@ with `K = R(f|_V)_* RSheafHom(P, 𝒢^•|_V)`.
 * [Stacks Project, Tag 08JR](https://stacks.math.columbia.edu/tag/08JR)
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -81,6 +74,7 @@ theorem AddCommGrpCat.isIso_ofHom_mk'_of_bijective.{v} {A B : Type v} [AddCommGr
 
 namespace AlgebraicGeometry.Space
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance] pointTopology
 
@@ -90,8 +84,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) {X Y : Algeb
 
 /-- **The group `Ext^i_{𝒪_X}(E, 𝒢^• ⊗ f^*ℱ) = Hom(E, (𝒢^• ⊗ f^*ℱ)[i])`**, for an `𝒪_Y`-module `ℱ`
 placed in degree `0`. -/
-abbrev tensorPullbackExtGroup (E : DerivedCategory
-    (Modules.{u, u} B S hS X.obj X.property)) (f : X ⟶ Y)
+abbrev tensorPullbackExtGroup (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (f : X ⟶ Y)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
     (F : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) (i : ℤ) :
     AddCommGrpCat.{u + 1} :=
@@ -100,8 +93,7 @@ abbrev tensorPullbackExtGroup (E : DerivedCategory
       (ComplexShape.up ℤ) 0).obj F))⟦i⟧)
 
 /-- **The map `Ext^i(E, 𝒢^• ⊗ f^*ℱ) ⟶ Ext^i(E, 𝒢^• ⊗ f^*ℱ')` induced by `ℱ ⟶ ℱ'`.** -/
-abbrev tensorPullbackExtGroupMap (E : DerivedCategory
-    (Modules.{u, u} B S hS X.obj X.property)) (f : X ⟶ Y)
+abbrev tensorPullbackExtGroupMap (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (f : X ⟶ Y)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
     {F F' : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)} (q : F ⟶ F') (i : ℤ) :
     tensorPullbackExtGroup B S hS E f G F i ⟶ tensorPullbackExtGroup B S hS E f G F' i :=
@@ -113,7 +105,7 @@ abbrev tensorPullbackExtGroupMap (E : DerivedCategory
 sequence `0 ⟶ 𝒢^• ⊗ f^*ℱ₁ ⟶ 𝒢^• ⊗ f^*ℱ₂ ⟶ 𝒢^• ⊗ f^*ℱ₃ ⟶ 0` of complexes (the image of
 `ℱ₁[0] ⟶ ℱ₂[0] ⟶ ℱ₃[0]` under `𝒢^• ⊗ f^*(-)`): composition with the boundary map of its
 distinguished triangle in `D(𝒪_X)`. -/
-abbrev tensorPullbackExtGroupDelta (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+abbrev tensorPullbackExtGroupDelta (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
     (f : X ⟶ Y)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
     (T : ShortComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
@@ -133,11 +125,10 @@ abbrev tensorPullbackExtGroupDelta (E : DerivedCategory (Modules.{u, u} B S hS X
 
 section Approximation
 
-variable {Z : Set (points B S hS X.obj)} {V : Subfunctor X.obj}
-  (hsq : IsElementaryDistinguishedSquare B S hS X.property
-      (openSubspaceOfPoints B S hS X.obj Zᶜ) V.ι)
+variable {Z : Set (points B S hS X.1)} {V : Subfunctor X.1}
+  (hsq : IsElementaryDistinguishedSquare B S hS X.2 (openSubspaceOfPoints B S hS X.1 Zᶜ) V.ι)
   (f : X ⟶ Y) (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
-  (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+  (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
 
 /-- `x ≫ (𝒢^•|_V ⊗ f|_V^*q)[i]` for `x : E|_V ⟶ (𝒢^•|_V ⊗ f|_V^*ℱ)[i]`, read in the two spellings
 of `D(𝒪_V)`. -/
@@ -178,8 +169,8 @@ theorem shiftedHom_comp_extPerfectCoefficientDelta_eq
       ((pullbackComplexSmallEtale (edsEtaleHom B S hS hsq)).obj G) T hT') (add_comm 1 i) :
         ((edsEtaleRestrict B S hS hsq).obj E : smallEtaleModulesDerived B S hS
           (edsEtale B S hS hsq)) ⟶ _) =
-      (ShiftedHom.comp (C := DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj
-          (edsEtale B S hS hsq).property)) (X := (edsEtaleRestrict B S hS hsq).obj E)
+      (ShiftedHom.comp (C := DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1
+          (edsEtale B S hS hsq).2)) (X := (edsEtaleRestrict B S hS hsq).obj E)
         (Y := tensorPullbackComplexDerived (edsEtaleHom B S hS hsq ≫ f)
           ((pullbackComplexSmallEtale (edsEtaleHom B S hS hsq)).obj G)
           ((HomologicalComplex.single (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))
@@ -391,8 +382,8 @@ is supported in the complement of `X ∖ Z` (so that restriction to `V` is bijec
 and composition with `αP` is bijective. -/
 theorem bijective_edsApproxExt
     (F : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))
-    (hN : CohomologySupportedOn B S hS X.obj X.property
-      (edsComplementPoints B S hS (openSubspaceOfPoints B S hS X.obj Zᶜ))
+    (hN : CohomologySupportedOn B S hS X.1 X.2
+      (edsComplementPoints B S hS (openSubspaceOfPoints B S hS X.1 Zᶜ))
       (tensorPullbackComplexDerived f G ((HomologicalComplex.single
         (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) (ComplexShape.up ℤ) 0).obj
         F))) (i : ℤ)
@@ -453,32 +444,28 @@ end Approximation
 
 section Spelling
 
-variable {Z : Set (points B S hS X.obj)} {V : Subfunctor X.obj}
-  (hsq : IsElementaryDistinguishedSquare B S hS X.property
-      (openSubspaceOfPoints B S hS X.obj Zᶜ) V.ι)
-  (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+variable {Z : Set (points B S hS X.1)} {V : Subfunctor X.1}
+  (hsq : IsElementaryDistinguishedSquare B S hS X.2 (openSubspaceOfPoints B S hS X.1 Zᶜ) V.ι)
+  (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
 
 /-- An object of `D(𝒪_V)` in the spelling `AlgebraicGeometry.Space.Modules`, read in the spelling
 `AlgebraicGeometry.Space.smallEtaleModulesDerived`. -/
 abbrev edsSmallEtaleObj
-    (P : DerivedCategory
-        (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property)) :
+    (P : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2)) :
     smallEtaleModulesDerived B S hS (edsEtale B S hS hsq) :=
   P
 
 /-- A morphism `P ⟶ E|_V` of `D(𝒪_V)`, read in the spelling
 `AlgebraicGeometry.Space.smallEtaleModulesDerived`. -/
 abbrev edsSmallEtaleHom
-    {P : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj
-        (edsEtale B S hS hsq).property)}
+    {P : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2)}
     (αP : P ⟶ (edsEtaleRestrict B S hS hsq).obj E) :
     edsSmallEtaleObj B S hS hsq P ⟶ edsEtaleRestrictSmallEtale B S hS hsq E :=
   αP
 
 /-- Composition with `αP`, read in the two spellings of `D(𝒪_V)`. -/
 theorem edsSmallEtaleHom_comp
-    {P : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj
-        (edsEtale B S hS hsq).property)}
+    {P : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2)}
     (αP : P ⟶ (edsEtaleRestrict B S hS hsq).obj E) {W : smallEtaleModulesDerived B S hS
       (edsEtale B S hS hsq)}
     (x : edsEtaleRestrictSmallEtale B S hS hsq E ⟶ W) :
@@ -490,8 +477,7 @@ theorem edsSmallEtaleHom_comp
 `𝒢^•|_V ⊗ f|_V^*ℱ` when `αP` is. -/
 theorem bijective_edsSmallEtaleHom_comp (f : X ⟶ Y)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
-    {P : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj
-        (edsEtale B S hS hsq).property)}
+    {P : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2)}
     (αP : P ⟶ (edsEtaleRestrict B S hS hsq).obj E)
     (F : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) (i : ℤ)
     (hb : Function.Bijective (fun e : (edsEtaleRestrict B S hS hsq).obj E ⟶
@@ -513,10 +499,10 @@ end Spelling
 /-- `𝒢^• ⊗ f^*ℱ` is supported in a set containing the supports of the `𝒢ⁿ`. -/
 theorem cohomologySupportedOn_tensorPullbackComplexDerived_single (f : X ⟶ Y)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
-    (T : Set (points B S hS X.obj))
-    (hG : ∀ n : ℤ, supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj (G.X n)) ⊆ T)
+    (T : Set (points B S hS X.1))
+    (hG : ∀ n : ℤ, supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj (G.X n)) ⊆ T)
     (F : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) :
-    CohomologySupportedOn B S hS X.obj X.property T (tensorPullbackComplexDerived f G
+    CohomologySupportedOn B S hS X.1 X.2 T (tensorPullbackComplexDerived f G
       ((HomologicalComplex.single (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))
       (ComplexShape.up ℤ) 0).obj F)) :=
   cohomologySupportedOn_Q_obj_tensorPullbackComplex_single f G T hG F
@@ -541,10 +527,8 @@ groups. -/
 theorem exists_isPerfect_tensorPullbackExtGroup_smallEtaleTensorCohomology
     (hTop : B.Contains (⊤_ Scheme.{u}))
     (f : X ⟶ Y) (hf : IsLocallyOfFiniteType B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (hY : IsNoetherian B S hS hTop Y.obj) (E : DerivedCategory
-        (Modules.{u, u} B S hS X.obj X.property))
-    (hEcoh : ∀ q : ℤ,
-        IsCoherent B S hS X.obj X.property ((DerivedCategory.homologyFunctor _ q).obj E))
+    (hY : IsNoetherian B S hS hTop Y.1) (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (hEcoh : ∀ q : ℤ, IsCoherent B S hS X.1 X.2 ((DerivedCategory.homologyFunctor _ q).obj E))
     (hEb : DerivedCategoryB.IsBoundedAbove E)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
     (hG : FlatProperSupportComplex B S hS f hf G) (m : ℤ) :
@@ -575,7 +559,7 @@ theorem exists_isPerfect_tensorPullbackExtGroup_smallEtaleTensorCohomology
   have hEV := isPseudoCoherent_edsEtaleRestrict_of_isCoherent_homology B S hS hsq hTop hN E hEcoh
     hEb
   obtain ⟨P, hP, αP, hαP⟩ := exists_isPerfect_bijective_comp_shiftedHom hTop
-    (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property hN.1 hN.2.1 _ hEV m a
+    (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2 hN.1 hN.2.1 _ hEV m a
   have hP' : SmallEtaleIsPerfect B S hS (edsSmallEtaleObj B S hS hsq P) := hP
   have hfV := isLocallyOfFiniteType_edsEtaleHom_comp B S hS hsq f hf
   have hfVqs := isQuasiSeparated_edsEtaleHom_comp B S hS hsq f hfqs

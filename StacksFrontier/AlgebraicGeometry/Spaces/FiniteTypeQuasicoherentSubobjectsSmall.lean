@@ -17,9 +17,6 @@ category needs.
 * [Stacks Project, Tag 0829](https://stacks.math.columbia.edu/tag/0829)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public section
 
 open CategoryTheory
@@ -36,6 +33,13 @@ theorem essentiallySmall_fullSubcategory_subobject.{v, w} {C : Type v} [Category
   have : ObjectProperty.Small.{u} P := inferInstance
   infer_instance
 
+/- The global instance `Abelian (SheafOfModules.{max u v r w} O)` of the cohomology of modules
+leaves a stuck universe constraint against `Modules.{u, u}`; the abelian structure used here is the
+one at the pinned universes, as in
+`StacksFrontier.AlgebraicGeometry.Spaces.FiniteTypeQuasicoherentSubobjectsQcqs`. -/
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hX : IsAlgebraicSpace B S hS X)
 
@@ -44,7 +48,7 @@ category.** -/
 theorem essentiallySmall_finiteTypeQuasicoherentSubobject (F : Modules.{u, u} B S hS X hX) :
     EssentiallySmall.{u} (FiniteTypeQuasicoherentSubobject B S hS X hX F) := by
   have hes : EssentiallySmall.{u} (smallEtaleRingedSite B S hS X hX).C := by
-    change EssentiallySmall.{u} (SmallEtale B S hS X)
+    show EssentiallySmall.{u} (SmallEtale B S hS X)
     infer_instance
   have _ : IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS X hX) :=
     SheafOfModules.isGrothendieckAbelian_of_essentiallySmall _

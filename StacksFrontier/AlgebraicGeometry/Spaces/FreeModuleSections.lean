@@ -82,8 +82,6 @@ needs in order to exist.
 * [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite SheafOfModules
@@ -185,13 +183,10 @@ The content is `AlgebraicGeometry.Space.SmallEtale.instHasSheafify`; this restat
 projection `.J` of `AlgebraicGeometry.Space.smallEtaleRingedSite`, which instance search does not
 unfold.  It is the unsliced companion of
 `AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over`. -/
-theorem smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat :
+instance smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat :
     HasWeakSheafify (smallEtaleRingedSite B S hS F hF).J AddCommGrpCat.{u} := by
   change HasWeakSheafify (SmallEtale.topology B S hS F) AddCommGrpCat.{u}
   infer_instance
-
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
 
 /-- **An étale chart of an algebraic space whose underlying scheme is affine is a quasi-compact
 object of the small étale site.**

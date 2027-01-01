@@ -48,8 +48,8 @@ universe w v₁ u₁ v₂ u₂ v₃ u₃
 
 namespace Stacks.Sheaves.RingedToposModules.RingedToposHom
 
-variable {X : AlgebraicGeometry.RingedSite.{u₁, v₁, w}}
-  {Y : AlgebraicGeometry.RingedSite.{u₂, v₂, w}} {Z : AlgebraicGeometry.RingedSite.{u₃, v₃, w}}
+variable {X : AlgebraicGeometry.RingedTopos.{v₁, u₁, w}}
+  {Y : AlgebraicGeometry.RingedTopos.{v₂, u₂, w}} {Z : AlgebraicGeometry.RingedTopos.{v₃, u₃, w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Z.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -156,13 +156,13 @@ open DifferentialGradedModule
 
 attribute [local instance] Stacks.TensorSheafWorld.monoidalCategory
 
-variable {Y : AlgebraicGeometry.RingedSite.{u₂, v₂, w}}
+variable {Y : AlgebraicGeometry.RingedTopos.{v₂, u₂, w}}
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (CategoryTheory.forget RingCat.{w})]
   [Y.J.HasSheafCompose (CategoryTheory.forget AddCommGrpCat.{w})]
   [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasSheafify Y.J AddCommGrpCat.{w}]
   [HasSheafify Y.J (Type w)]
-  {X : AlgebraicGeometry.RingedSite.{u₁, v₁, w}}
+  {X : AlgebraicGeometry.RingedTopos.{v₁, u₁, w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X.J.HasSheafCompose (CategoryTheory.forget RingCat.{w})]
   [X.J.HasSheafCompose (CategoryTheory.forget AddCommGrpCat.{w})]
@@ -173,7 +173,6 @@ variable {Y : AlgebraicGeometry.RingedSite.{u₂, v₂, w}}
   {B : DifferentialGradedAlgebra.{w, w} (toRingCat X.J X.O)}
   (ψ : A ⟶ toposPushforwardAlgebra (toposDirectImageModules f) B) (hψ : ψ.IsUnital)
 
-omit [HasSheafify Y.J (Type w)] in
 /-- **The pullback of a good module is good, across universes.** Every pullback `T` of a right
 differential graded module `P` along a base change `(f, B, ψ)` is good at the base changes of
 universe level `(v₃, u₃)`, as soon as `P` is good at those of level `(v₁, u₁)` (the level of `f`)
@@ -196,7 +195,6 @@ theorem isGoodToposBaseChange_of_toposCorepresentableBy_of_univ
   exact ⟨⟨T', ⟨Functor.CorepresentableBy.ofCompSymm eT α e'⟩⟩,
     fun T'' e'' => hT' T'' (Functor.CorepresentableBy.ofComp eT α e'')⟩
 
-omit [HasSheafify Y.J (Type w)] in
 /-- **The goodness half of Tag 0FSI (2).** Let `f : (Sh(C'), O') ⟶ (Sh(C), O)` be a morphism of
 ringed topoi, `B` a sheaf of differential graded `O'`-algebras and `ψ : A ⟶ f_*B` a unital
 homomorphism. Every pullback `T` of a good right differential graded `A`-module `P` along
@@ -210,7 +208,6 @@ theorem isGoodToposBaseChange_of_toposCorepresentableBy
     IsGoodToposBaseChange.{w, v₁, u₁} T :=
   isGoodToposBaseChange_of_toposCorepresentableBy_of_univ f ψ hψ hP hP eT
 
-omit [HasSheafify Y.J (Type w)] in
 /-- **The pullback `f^*P` of a good right differential graded module is good**, as a right
 differential graded `f^*A`-module. -/
 theorem isGoodToposBaseChange_toposPullbackModule

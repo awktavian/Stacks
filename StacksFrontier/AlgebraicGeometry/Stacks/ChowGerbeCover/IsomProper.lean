@@ -75,7 +75,7 @@ theorem fibredCategory_hom_eq_of_isHomLift {F : (BigFppfOver B S hS)ᵒᵖ ⥤ T
     (m m' : a ⟶ b) (hm : (fibredCategory B S hS F).val.p.IsHomLift c m)
     (hm' : (fibredCategory B S hS F).val.p.IsHomLift c m') : m = m' := by
   refine Pseudofunctor.CoGrothendieck.Hom.ext _ _ ?_ (by apply Discrete.hom_eq)
-  change (fibredCategory B S hS F).val.p.map m = (fibredCategory B S hS F).val.p.map m'
+  show (fibredCategory B S hS F).val.p.map m = (fibredCategory B S hS F).val.p.map m'
   rw [IsHomLift.fac' (fibredCategory B S hS F).val.p c m,
     IsHomLift.fac' (fibredCategory B S hS F).val.p c m']
 
@@ -100,8 +100,8 @@ noncomputable def isomStackObjOfSection (x₁ x₂ : algebraicSpaceStack.{u, w} 
      y := spacePoint.{u, w} B S hS Z hZ W s.1
      hx := rfl
      hy := rfl
-     iso := fiberInclusion.mapIso (@asIso _ _ _ _ s.2.val s.2.property)
-     vertical := s.2.val.property }, rfl⟩
+     iso := fiberInclusion.mapIso (@asIso _ _ _ _ s.2.1 s.2.2)
+     vertical := s.2.1.2 }, rfl⟩
 
 /-- The comparison square of a morphism of the category attached to the isomorphism sheaf: it is
 the equation defining the restriction of a section, `AlgebraicGeometry.Stack.pointRestrict_fac`. -/
@@ -111,11 +111,11 @@ theorem isomStackObjOfSection_w (x₁ x₂ : algebraicSpaceStack.{u, w} B S hS Z
     (hs : s' = (isomSpaceOverSpace B S hS Z hZ x₁ x₂).map g s) :
     x₁.hom.hom.toFunctor.map
         (spacePointHom.{u, w} B S hS Z hZ g s.1 s'.1 (congrArg Sigma.fst hs)) ≫
-        fiberInclusion.map s.2.val =
-      fiberInclusion.map s'.2.val ≫ x₂.hom.hom.toFunctor.map
+        fiberInclusion.map s.2.1 =
+      fiberInclusion.map s'.2.1 ≫ x₂.hom.hom.toFunctor.map
         (spacePointHom.{u, w} B S hS Z hZ g s.1 s'.1 (congrArg Sigma.fst hs)) := by
   subst hs
-  exact (pointRestrict_fac B S hS Z hZ x₁ x₂ g s.1 _ rfl s.2.val).symm
+  exact (pointRestrict_fac B S hS Z hZ x₁ x₂ g s.1 _ rfl s.2.1).symm
 
 /-- **The isomorphism sheaf, read as a category fibred in groupoids.** The based functor from the
 category attached to the presheaf `Isom_𝒳(x₁, x₂)` of Stacks 06PP to the category fibred in
@@ -176,8 +176,8 @@ instance full_isomStackOfSpace (x₁ x₂ : algebraicSpaceStack.{u, w} B S hS Z 
     have hs : P.fiber.as =
         (isomSpaceOverSpace B S hS Z hZ x₁ x₂).map k.hom.hbase.op Q.fiber.as := by
       refine isomSection_eq_of_pointHomCongr B S hS Z hZ x₁ x₂ _ _ P.fiber.as.1 rfl hz.symm ?_
-      change P.fiber.as.2.val = pointHomCongr B S hS Z hZ x₁ x₂ hz.symm
-        (pointRestrict B S hS Z hZ x₁ x₂ k.hom.hbase.op Q.fiber.as.1 _ rfl Q.fiber.as.2.val)
+      change P.fiber.as.2.1 = pointHomCongr B S hS Z hZ x₁ x₂ hz.symm
+        (pointRestrict B S hS Z hZ x₁ x₂ k.hom.hbase.op Q.fiber.as.1 _ rfl Q.fiber.as.2.1)
       refine Eq.trans ?_
         (pointHomCongr_pointRestrict B S hS Z hZ x₁ x₂ _ _ rfl hz hz.symm _).symm
       refine pointRestrict_uniq B S hS Z hZ x₁ x₂ _ _ _ hz _ _ ?_
@@ -224,16 +224,16 @@ abbrev RelativePropertyHolds (P : MorphismProperty (AlgebraicSpaces B S hS))
     {𝒜 𝒞 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS)} (c : 𝒜 ⟶ 𝒞) :
     Prop :=
   ∀ (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒞.val.obj)
+    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒞.val.obj)
     (_hy : y ⋙ 𝒞.val.p = Over.map U.hom)
-    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-    (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
+    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒜.val.p 𝒞.val.p y
           (CatFiberedInGroupoids.homFunctor c))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       P (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩))
+        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩))
 
 /-- An isomorphism of two objects of `Isom_𝒵(z₁, z₂)` over the same point whose comparison
 isomorphisms have the same underlying morphism; its components are identities. -/
@@ -326,7 +326,7 @@ fibre with the same source and target are equal. -/
 theorem algebraicSpaceStack_fiber_hom_eq {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hY : IsAlgebraicSpace B S hS Y) {W : BigFppfOver B S hS}
     {a b : (algebraicSpaceStack.{u, w} B S hS Y hY).val.val.p.Fiber W} (φ ψ : a ⟶ b) : φ = ψ :=
-  Subtype.ext (fibredCategory_hom_eq_of_isHomLift B S hS (𝟙 W) _ _ φ.property ψ.property)
+  Subtype.ext (fibredCategory_hom_eq_of_isHomLift B S hS (𝟙 W) _ _ φ.2 ψ.2)
 
 section SpaceTarget
 
@@ -342,7 +342,7 @@ theorem isomSpaceOverSpaceProj_comp_twistedSection (α : x₁ ≫ f ⟶ x₂ ≫
     isomSpaceOverSpaceProj B S hS Z hZ (x₁ ≫ f) (x₂ ≫ f) ≫
         twistedSection B S hS Z hZ f x₁ x₂ α = 𝟙 _ :=
   Functor.presheafHom_ext fun _ s =>
-    (isomSection_mk_eq_iff B S hS Z hZ (x₁ ≫ f) (x₂ ≫ f) s.1 _ s.2.property).mpr
+    (isomSection_mk_eq_iff B S hS Z hZ (x₁ ≫ f) (x₂ ≫ f) s.1 _ s.2.2).mpr
       (algebraicSpaceStack_fiber_hom_eq.{u, w} B S hS hY _ _)
 
 /-- Over an algebraic space, the section of the isomorphism sheaf named by a 2-morphism

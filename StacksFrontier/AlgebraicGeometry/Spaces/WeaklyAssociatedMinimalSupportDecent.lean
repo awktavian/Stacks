@@ -44,8 +44,7 @@ the unproved Stacks 03JV, so the hypothesis is carried in the weaker form. The t
 the source, that a quasi-separated and that a locally separated algebraic space is decent, are
 Stacks 03I7 and Stacks 088J and are not part of the statement.
 
-The remaining input of the source proof is proved. `hqc` is quasi-coherence of the restriction of
-`F` to the *Zariski* site of an
+The remaining input of the source proof is proved. `hqc` is quasi-coherence of the restriction of `F` to the *Zariski* site of an
 étale scheme chart, which Stacks 05AQ needs. It was never an extra assumption of the source:
 Stacks 03M0 reads quasi-coherence on an algebraic space off exactly that restriction, so the
 source has it for free. What is needed is its comparison with
@@ -149,54 +148,54 @@ version below,
 which assumes only the source's hypotheses. -/
 theorem
     isWeaklyAssociatedPoint_of_mem_supportOfSheaf_of_specializes_of_isQuasicoherent_restrictToChart
-    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite]
-    (hdecent : HasFiniteChartFibersAtEveryPoint B S hS X.obj)
-    (hqc : ∀ U : SmallEtale B S hS X.obj, (restrictToChart B S hS X.property F U).IsQuasicoherent)
-    (x : points B S hS X.obj)
-    (hx : x ∈ supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F))
-    (hmin : ∀ y, y ∈ supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F) →
+    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite]
+    (hdecent : HasFiniteChartFibersAtEveryPoint B S hS X.1)
+    (hqc : ∀ U : SmallEtale B S hS X.1, (restrictToChart B S hS X.2 F U).IsQuasicoherent)
+    (x : points B S hS X.1)
+    (hx : x ∈ supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F))
+    (hmin : ∀ y, y ∈ supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) →
       y ⤳ x → y = x) :
     IsWeaklyAssociatedPoint B S hS X F x := by
-  obtain ⟨xbar, hxbar⟩ := exists_geometricRepresentative B S hS X.obj x
-  obtain ⟨V⟩ := nonempty_smallEtaleNeighborhood X.property xbar
-  set A : BigFppfOver B S hS := (SmallEtale.toOver B S hS X.obj).obj V.chart with hA
+  obtain ⟨xbar, hxbar⟩ := exists_geometricRepresentative B S hS X.1 x
+  obtain ⟨V⟩ := nonempty_smallEtaleNeighborhood X.2 xbar
+  set A : BigFppfOver B S hS := (SmallEtale.toOver B S hS X.1).obj V.chart with hA
   set e := pointsEquivScheme B S hS A with he
   -- The point of the chart underlying `V` is the image of the geometric point `V` carries.
-  have hpt : e.symm (chartPoint B S hS X.obj V) = (neighborhoodPoint B S hS X.obj V).image := by
-    rw [show chartPoint B S hS X.obj V = e ((neighborhoodPoint B S hS X.obj V).image) from rfl]
+  have hpt : e.symm (chartPoint B S hS X.1 V) = (neighborhoodPoint B S hS X.1 V).image := by
+    rw [show chartPoint B S hS X.1 V = e ((neighborhoodPoint B S hS X.1 V).image) from rfl]
     exact e.symm_apply_apply _
   have himg : pointsMap B S hS (yoneda.obj A) V.chart.obj.hom
-      (e.symm (chartPoint B S hS X.obj V)) = x :=
-    hpt ▸ (neighborhoodPoint_image B S hS X.obj V).trans hxbar
+      (e.symm (chartPoint B S hS X.1 V)) = x :=
+    hpt ▸ (neighborhoodPoint_image B S hS X.1 V).trans hxbar
   -- Stacks 07TY: the support on the chart is the inverse image of the support on `X`.
   have hsupp := supp_restrictToChart_eq_preimage_supportOfSheaf_of_isQuasicoherent
     B S hS X V.chart F
-  have hu : chartPoint B S hS X.obj V ∈
-      SheafOfModules.supp (restrictToChart B S hS X.property F V.chart) := by
+  have hu : chartPoint B S hS X.1 V ∈
+      SheafOfModules.supp (restrictToChart B S hS X.2 F V.chart) := by
     rw [hsupp, Set.mem_preimage]
     exact himg ▸ hx
   -- Minimality transfers to the chart: Stacks 03K5 collapses a specialization in a fibre.
   have hminU : ∀ w : chartScheme V.chart,
-      w ∈ SheafOfModules.supp (restrictToChart B S hS X.property F V.chart) →
-      w ⤳ chartPoint B S hS X.obj V → w = chartPoint B S hS X.obj V := by
+      w ∈ SheafOfModules.supp (restrictToChart B S hS X.2 F V.chart) →
+      w ⤳ chartPoint B S hS X.1 V → w = chartPoint B S hS X.1 V := by
     intro w hw hspec
-    have hspec' : e.symm w ⤳ e.symm (chartPoint B S hS X.obj V) :=
+    have hspec' : e.symm w ⤳ e.symm (chartPoint B S hS X.1 V) :=
       hspec.map (schemePointsHomeomorph B S hS A).symm.continuous
     have hwsupp : pointsMap B S hS (yoneda.obj A) V.chart.obj.hom (e.symm w) ∈
-        supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F) := by
+        supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) := by
       rw [hsupp, Set.mem_preimage] at hw
       exact hw
     have hwspec := hspec'.map
-      (continuous_pointsMap B S hS (F := yoneda.obj A) (G := X.obj) V.chart.obj.hom)
+      (continuous_pointsMap B S hS (F := yoneda.obj A) (G := X.1) V.chart.obj.hom)
     rw [himg] at hwspec
     refine (e.symm.injective (eq_of_specializes_of_pointsMap_eq_of_hasFiniteChartFibers
-      B S hS X.property hdecent A V.chart.obj.hom V.chart.property _ _ ?_ hspec')).symm
+      B S hS X.2 hdecent A V.chart.obj.hom V.chart.property _ _ ?_ hspec')).symm
     rw [himg, hmin _ hwsupp hwspec]
   -- Stacks 05AQ on the chart, then (1) ⟹ (3) of Stacks 0CTW back to `X`.
-  have _ : (restrictToChart B S hS X.property F V.chart).IsQuasicoherent := hqc V.chart
+  have _ : (restrictToChart B S hS X.2 F V.chart).IsQuasicoherent := hqc V.chart
   exact isWeaklyAssociatedPoint_of_isWeaklyAssociatedPoint_restrictToChart B S hS X F x hxbar V
     (mem_weaklyAssociatedPoints_of_mem_supp_of_specializes (chartScheme V.chart)
-      (restrictToChart B S hS X.property F V.chart) (chartPoint B S hS X.obj V) hu hminU)
+      (restrictToChart B S hS X.2 F V.chart) (chartPoint B S hS X.1 V) hu hminU)
 
 /-- **Stacks 0CUM.** Let `X` be an algebraic space over `S` all of whose chart fibres are
 finite — in particular a decent one — and let `F` be a quasi-coherent `𝒪_X`-module. A point of
@@ -205,11 +204,11 @@ support is weakly associated to `F`. -/
 @[stacks 0CUM "with decency read as condition (α) of Stacks 03JX, which is all Stacks 03K5 \
 needs, and with no assumed inputs"]
 theorem isWeaklyAssociatedPoint_of_mem_supportOfSheaf_of_specializes
-    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite]
-    (hdecent : HasFiniteChartFibersAtEveryPoint B S hS X.obj)
-    (x : points B S hS X.obj)
-    (hx : x ∈ supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F))
-    (hmin : ∀ y, y ∈ supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F) →
+    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite]
+    (hdecent : HasFiniteChartFibersAtEveryPoint B S hS X.1)
+    (x : points B S hS X.1)
+    (hx : x ∈ supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F))
+    (hmin : ∀ y, y ∈ supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) →
       y ⤳ x → y = x) :
     IsWeaklyAssociatedPoint B S hS X F x :=
   isWeaklyAssociatedPoint_of_mem_supportOfSheaf_of_specializes_of_isQuasicoherent_restrictToChart

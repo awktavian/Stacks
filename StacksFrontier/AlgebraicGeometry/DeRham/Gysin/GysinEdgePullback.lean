@@ -48,10 +48,6 @@ and Lemma [Stacks, Tag 0G79] contribute to [Stacks, Tag 0G8D]: that lemma's proo
 * [Stacks Project, Tag 01F8](https://stacks.math.columbia.edu/tag/01F8)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Opposite
@@ -120,7 +116,7 @@ theorem singleHomologyToOfIsGE_comp_truncGEIsoSingleHomology (K : DerivedCategor
   rw [Functor.map_comp, homologyFunctor_map_singleHomologyToOfIsGE, CategoryTheory.Functor.map_id]
   rw [← cancel_mono ((singleFunctorCompHomologyFunctorIso C c).hom.app
     ((homologyFunctor C c).obj K)), Category.assoc]
-  change _ ≫ (homologyFunctor C c).map ((TStructure.t.truncGEπ c).app K ≫
+  show _ ≫ (homologyFunctor C c).map ((TStructure.t.truncGEπ c).app K ≫
     (TStructure.t.truncGE c).map (asIso ((TStructure.t.truncLTι (c + 1)).app K)).inv ≫
       (truncGELTIsoHomologyFunctorCompSingleFunctor c).hom.app K) ≫ _ = _
   rw [hκ]
@@ -235,7 +231,7 @@ theorem homEquiv_derivedToOrdinaryPullbackSingle (a : ℤ)
     simp only [Category.assoc, Iso.hom_inv_id_app]
     exact (Category.comp_id _).symm
   rw [Functor.map_comp, ← reassoc_of% hn1, ← Functor.map_comp_assoc]
-  change DerivedCategory.Qh.map (_ ≫ _) ≫ _ = _
+  show DerivedCategory.Qh.map (_ ≫ _) ≫ _ = _
   rw [hu', Functor.map_comp, Category.assoc]
 
 /-- **The derived `g`-map of [Stacks, Tag 01F8] is the transpose of the comparison followed by
@@ -351,7 +347,7 @@ theorem supportedGysinEdgeFrontHomology_eq {Y : RingedSpace.{u, u}} (Z : Set Y.c
   have key : supportedGysinEdgeFrontHomology Z hZ c K hvan ≫
       E.hom.app
         ((derivedSupportedSectionsOnClosed Y Z hZ).obj K) = 𝟙 _ := by
-    change ((singleFunctorCompHomologyFunctorIso (RModules Y) c).inv.app (Fp.obj L) ≫
+    show ((singleFunctorCompHomologyFunctorIso (RModules Y) c).inv.app (Fp.obj L) ≫
       (homologyFunctor (RModules Y) c).map
         ((Fp.mapDerivedCategorySingleFunctor c).inv.app L ≫
           Fp.mapDerivedCategory.map (localCohomologySingleToDerived Z hZ c K hvan))) ≫ _ = _
@@ -406,36 +402,28 @@ theorem supportedGysinEdgeFront_pullback (Z : Set X.carrier) (hZ : IsClosed Z)
   calc (derivedPullback g).map (supportedGysinEdgeFront Z hZ (c : ℤ) _ hvan) ≫ θ
       = (derivedPullback g).map ((singleFunctor _ (c : ℤ)).map
             (supportedGysinEdgeFrontHomology Z hZ (c : ℤ) _ hvan)) ≫
-          ((derivedPullback g).map (singleHomologyToOfIsGE _ _ hGE) ≫ θ) :=
-        (congrArg (fun t => (derivedPullback g).map t ≫ θ)
-            (supportedGysinEdgeFront_eq Z hZ (c : ℤ) _ hvan)).trans
-          ((congrArg (· ≫ θ) ((derivedPullback g).map_comp _ _)).trans (Category.assoc _ _ _))
+          ((derivedPullback g).map (singleHomologyToOfIsGE _ _ hGE) ≫ θ) := by
+        rw [supportedGysinEdgeFront_eq Z hZ (c : ℤ) _ hvan, Functor.map_comp, Category.assoc]
     _ = (derivedPullback g).map ((singleFunctor _ (c : ℤ)).map
             (supportedGysinEdgeFrontHomology Z hZ (c : ℤ) _ hvan)) ≫
           derivedToOrdinaryPullbackSingle g _ (c : ℤ) ≫
             (singleFunctor _ (c : ℤ)).map ((derivedPullbackTopDegreeIsoPullback g _ (c : ℤ)
               hLE).inv ≫ (homologyFunctor _ (c : ℤ)).map θ) ≫
-            singleHomologyToOfIsGE _ _ hGE' :=
-        congrArg (fun t => (derivedPullback g).map ((singleFunctor _ (c : ℤ)).map
-            (supportedGysinEdgeFrontHomology Z hZ (c : ℤ) _ hvan)) ≫ t)
-          (derivedPullback_map_singleHomologyToOfIsGE_comp g (c : ℤ) _ hGE hLE _ hGE' θ)
+            singleHomologyToOfIsGE _ _ hGE' := by
+        rw [derivedPullback_map_singleHomologyToOfIsGE_comp g (c : ℤ) _ hGE hLE _ hGE' θ]
     _ = derivedToOrdinaryPullbackSingle g _ (c : ℤ) ≫
           (singleFunctor _ (c : ℤ)).map
             ((modulePullback g).map (supportedGysinEdgeFrontHomology Z hZ (c : ℤ) _ hvan) ≫
               (derivedPullbackTopDegreeIsoPullback g _ (c : ℤ) hLE).inv ≫
                 (homologyFunctor _ (c : ℤ)).map θ) ≫
-            singleHomologyToOfIsGE _ _ hGE' :=
-        ((reassoc_of% (derivedToOrdinaryPullbackSingle_naturality g
-            (supportedGysinEdgeFrontHomology Z hZ (c : ℤ) _ hvan) (c : ℤ))) _).trans
-          (congrArg (fun t => derivedToOrdinaryPullbackSingle g _ (c : ℤ) ≫ t)
-            (Functor.map_comp_assoc _ _ _ _).symm)
+            singleHomologyToOfIsGE _ _ hGE' := by
+        rw [reassoc_of% (derivedToOrdinaryPullbackSingle_naturality g
+          (supportedGysinEdgeFrontHomology Z hZ (c : ℤ) _ hvan) (c : ℤ)), ← Functor.map_comp_assoc]
     _ = derivedToOrdinaryPullbackSingle g _ (c : ℤ) ≫
           (singleFunctor _ (c : ℤ)).map
             (((modulePullbackPushforwardAdjunction g).homEquiv _ _).symm tgtHom ≫
               supportedGysinEdgeFrontHomology Z' hZ' (c : ℤ) _ hvan') ≫
-            singleHomologyToOfIsGE _ _ hGE' :=
-        congrArg (fun t => derivedToOrdinaryPullbackSingle g _ (c : ℤ) ≫
-          (singleFunctor _ (c : ℤ)).map t ≫ singleHomologyToOfIsGE _ _ hGE') htgt
+            singleHomologyToOfIsGE _ _ hGE' := by rw [htgt]
     _ = derivedToOrdinaryPullbackSingle g _ (c : ℤ) ≫
           (singleFunctor _ (c : ℤ)).map
             (((modulePullbackPushforwardAdjunction g).homEquiv _ _).symm tgtHom) ≫

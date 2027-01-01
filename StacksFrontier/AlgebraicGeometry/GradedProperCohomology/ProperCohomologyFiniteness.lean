@@ -21,12 +21,9 @@ transport of scalars from `Γ(Spec R, ⊤)` to `R` along `Stacks.Scheme.ΓSpecIs
 **[Stacks, Tag 0897] part (1) is therefore stated here rather than in
 `StacksFrontier.AlgebraicGeometry.GradedProperCohomology.Basic`**: it is the one implication of that
 tag whose cohomological input is [Stacks, Tag 02O6], and here that input is a theorem, so the
-statement carries no `Tag02O6` hypothesis. Its remaining arguments are the base change
-`X' = Spec(B) ×_{Spec(A)} X` of the source's own proof, supplied by the caller. The tag
-itself, with that base change constructed, is
-`moduleFinite_gradedCohomologySum_and_exists_isZero_pieceTwistCohomology` in
-`StacksFrontier.AlgebraicGeometry.GradedProperCohomology.FiniteGradedCohomology`; the vocabulary
-(`cohomologyOf`, `specAlgebraRingHom`, `pieceModule`, `gradedCohomologySum`) and
+statement carries no `Tag02O6` hypothesis. Its remaining hypotheses are the base change
+`X' = Spec(B) ×_{Spec(A)} X` of the source's own proof, which the library cannot yet build;
+the vocabulary (`cohomologyOf`, `specAlgebraRingHom`, `pieceModule`, `gradedCohomologySum`) and
 part (2) are in `Basic`.
 
 ## Main results
@@ -71,7 +68,7 @@ theorem tag02O6 : Tag02O6.{u} := by
     { toFun := id
       map_add' := fun _ _ => rfl
       map_smul' := fun a x => by
-        change g.appTop.hom a • (show cohomologyOf Y i G from x)
+        show g.appTop.hom a • (show cohomologyOf Y i G from x)
           = specAlgebraRingHom R g ((Scheme.ΓSpecIso (.of R)).hom a) •
             (show cohomologyOf Y i G from x)
         rw [key] }
@@ -79,8 +76,7 @@ theorem tag02O6 : Tag02O6.{u} := by
 
 /-! ### Tag 0897 part (1) -/
 
-/-- **Part (1) of [Stacks, Tag 0897], read off a given base change.** Let `A` be a Noetherian ring,
-`B` a
+/-- **[Stacks, Tag 0897] part (1), granted the base change.** Let `A` be a Noetherian ring, `B` a
 finitely generated graded `A`-algebra, `f : X ⟶ Spec A` proper and `F` a quasi-coherent graded
 `𝓑`-module of finite type. Then the graded `B`-module `⨁ₙ H^p(X, Fₙ)` is a finite `B`-module,
 for every `p`.

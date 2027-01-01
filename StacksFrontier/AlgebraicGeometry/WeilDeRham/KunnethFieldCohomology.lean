@@ -81,7 +81,7 @@ theorem isKProjective_of_d_eq_zero (E : CochainComplex (ModuleCat.{u} R) ℤ)
       have hex : (L.sc' (i - 1) i (i + 1)).Exact :=
         (L.exactAt_iff' (i - 1) i (i + 1) (by simp) (by simp)).1 (hL i)
       have hw : f.f i ≫ (L.sc' (i - 1) i (i + 1)).g = 0 := by
-        change f.f i ≫ L.d i (i + 1) = 0
+        show f.f i ≫ L.d i (i + 1) = 0
         rw [f.comm, hd, zero_comp]
       have := hE i
       exact ⟨hex.liftFromProjective (f.f i) hw, hex.liftFromProjective_comp (f.f i) hw⟩
@@ -89,18 +89,18 @@ theorem isKProjective_of_d_eq_zero (E : CochainComplex (ModuleCat.{u} R) ℤ)
     refine ⟨{
       hom := fun i j => if hij : i = j + 1 then
         h i ≫ (L.XIsoOfEq (show i - 1 = j by omega)).hom else 0
-      zero := fun i j hij => dite_eq_right (fun h' => hij (by simp [ComplexShape.up_Rel]; omega))
+      zero := fun i j hij => dif_neg (fun h' => hij (by simp [ComplexShape.up_Rel]; omega))
       comm := fun i => ?_ }⟩
     rw [dNext_eq _ (show (ComplexShape.up ℤ).Rel i (i + 1) by simp),
       prevD_eq _ (show (ComplexShape.up ℤ).Rel (i - 1) i by simp), hd, zero_comp, zero_add,
-      HomologicalComplex.zero_f, add_zero, dite_eq_left (show i = i - 1 + 1 by omega),
+      HomologicalComplex.zero_f, add_zero, dif_pos (show i = i - 1 + 1 by omega),
       HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom, Category.comp_id, hh]
 
 /-- The tensor product of two complexes with zero differentials has zero differentials. -/
 theorem tensorObj_d_eq_zero (C D : CochainComplex (ModuleCat.{u} R) ℤ)
     (hC : ∀ i j, C.d i j = 0) (hD : ∀ i j, D.d i j = 0) (i j : ℤ) :
     (HomologicalComplex.tensorObj C D).d i j = 0 := by
-  change (HomologicalComplex.mapBifunctor C D
+  show (HomologicalComplex.mapBifunctor C D
       (MonoidalCategory.curriedTensor (ModuleCat.{u} R)) (ComplexShape.up ℤ)).d i j = 0
   rw [HomologicalComplex.mapBifunctor.d_eq]
   have h₁ : HomologicalComplex.mapBifunctor.D₁ C D
@@ -134,20 +134,20 @@ theorem tensorObj_d_eq_zero (C D : CochainComplex (ModuleCat.{u} R) ℤ)
 /-- The inclusions of the summands `Eⁱ ⊗ Gʲ`, `i + j = n`, into the degree-`n` term of the total
 tensor complex, assembled on the direct sum. -/
 def tensorObjSum (E G : CochainComplex (ModuleCat.{u} R) ℤ) (n : ℤ) :
-    (⨁ ij : {ij : ℤ × ℤ // ij.1 + ij.2 = n}, TensorProduct R (E.X ij.val.1) (G.X ij.val.2)) →ₗ[R]
+    (⨁ ij : {ij : ℤ × ℤ // ij.1 + ij.2 = n}, TensorProduct R (E.X ij.1.1) (G.X ij.1.2)) →ₗ[R]
       (HomologicalComplex.tensorObj E G).X n :=
   DirectSum.toModule R _ _ fun ij =>
-    (HomologicalComplex.ιTensorObj E G ij.val.1 ij.val.2 n ij.property).hom
+    (HomologicalComplex.ιTensorObj E G ij.1.1 ij.1.2 n ij.2).hom
 
 /-- The inverse of `tensorObjSum`: the map out of the degree-`n` term of the total tensor complex
 whose component on the summand `Eⁱ ⊗ Gʲ` is the inclusion into the direct sum. -/
 def tensorObjSumInv (E G : CochainComplex (ModuleCat.{u} R) ℤ) (n : ℤ) :
     (HomologicalComplex.tensorObj E G).X n ⟶
       ModuleCat.of R (⨁ ij : {ij : ℤ × ℤ // ij.1 + ij.2 = n},
-        TensorProduct R (E.X ij.val.1) (G.X ij.val.2)) :=
+        TensorProduct R (E.X ij.1.1) (G.X ij.1.2)) :=
   HomologicalComplex.mapBifunctorDesc (fun i j h =>
     ModuleCat.ofHom (DirectSum.lof R {ij : ℤ × ℤ // ij.1 + ij.2 = n}
-      (fun ij => TensorProduct R (E.X ij.val.1) (G.X ij.val.2)) ⟨(i, j), h⟩))
+      (fun ij => TensorProduct R (E.X ij.1.1) (G.X ij.1.2)) ⟨(i, j), h⟩))
 
 /-- On the summand `Eⁱ ⊗ Gʲ`, `tensorObjSumInv` is the inclusion of that summand into the
 direct sum. -/
@@ -155,7 +155,7 @@ theorem ι_tensorObjSumInv (E G : CochainComplex (ModuleCat.{u} R) ℤ) (n i j :
     (h : i + j = n) :
     HomologicalComplex.ιTensorObj E G i j n h ≫ tensorObjSumInv E G n =
       ModuleCat.ofHom (DirectSum.lof R {ij : ℤ × ℤ // ij.1 + ij.2 = n}
-        (fun ij => TensorProduct R (E.X ij.val.1) (G.X ij.val.2)) ⟨(i, j), h⟩) :=
+        (fun ij => TensorProduct R (E.X ij.1.1) (G.X ij.1.2)) ⟨(i, j), h⟩) :=
   HomologicalComplex.ι_mapBifunctorDesc _ i j h
 
 /-- **The degree-`n` term of a total tensor complex is the direct sum of the `Eⁱ ⊗ Gʲ` with
@@ -179,7 +179,7 @@ theorem bijective_tensorObjSum (E G : CochainComplex (ModuleCat.{u} R) ℤ) (n :
       rw [Category.comp_id, ← Category.assoc]
       refine (congrArg (· ≫ ModuleCat.ofHom (tensorObjSum E G n)) e).trans ?_
       ext z
-      change tensorObjSum E G n (DirectSum.lof R _ _ ⟨(i, j), h⟩ z) = _
+      show tensorObjSum E G n (DirectSum.lof R _ _ ⟨(i, j), h⟩ z) = _
       rw [tensorObjSum, DirectSum.toModule_lof]
     exact ConcreteCategory.congr_hom this y
   exact ⟨Function.LeftInverse.injective h₁, Function.RightInverse.surjective h₂⟩
@@ -223,30 +223,30 @@ theorem crossProductCast_rfl (K L : @DObj R _ (HasDerivedCategory.standard _)) (
 def kunnethSum (K L : @DObj R _ (HasDerivedCategory.standard _)) (n : ℤ) :
     letI := @HasDerivedCategory.standard.{u, u + 1}
     (⨁ ij : {ij : ℤ × ℤ // ij.1 + ij.2 = n},
-        TensorProduct R ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) ij.val.1).obj K)
-          ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) ij.val.2).obj L)) →ₗ[R]
+        TensorProduct R ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) ij.1.1).obj K)
+          ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) ij.1.2).obj L)) →ₗ[R]
       (DerivedCategory.homologyFunctor (ModuleCat.{u} R) n).obj
         (((canonicalDerivedTensorProductFunctor R).obj K).obj L) :=
   letI := @HasDerivedCategory.standard.{u, u + 1}
-  DirectSum.toModule R _ _ fun ij => (crossProductCast K L ij.val.1 ij.val.2 n ij.property).hom
+  DirectSum.toModule R _ _ fun ij => (crossProductCast K L ij.1.1 ij.1.2 n ij.2).hom
 
 /-- The sum of the cohomology products on a summand. -/
 theorem kunnethSum_of (K L : @DObj R _ (HasDerivedCategory.standard _))
     (n : ℤ) (ij : {ij : ℤ × ℤ // ij.1 + ij.2 = n})
     (x : letI := @HasDerivedCategory.standard.{u, u + 1};
-        TensorProduct R ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) ij.val.1).obj K)
-      ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) ij.val.2).obj L)) :
+        TensorProduct R ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) ij.1.1).obj K)
+      ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) ij.1.2).obj L)) :
     letI := @HasDerivedCategory.standard.{u, u + 1}
     kunnethSum K L n (DirectSum.lof R {ij : ℤ × ℤ // ij.1 + ij.2 = n}
         (fun ij => TensorProduct R
-          ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) ij.val.1).obj K)
-          ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) ij.val.2).obj L)) ij x) =
-      (crossProductCast K L ij.val.1 ij.val.2 n ij.property).hom x := by
+          ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) ij.1.1).obj K)
+          ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) ij.1.2).obj L)) ij x) =
+      (crossProductCast K L ij.1.1 ij.1.2 n ij.2).hom x := by
   let := @HasDerivedCategory.standard.{u, u + 1}
   unfold kunnethSum
   exact DirectSum.toModule_lof R (M := fun ij : {ij : ℤ × ℤ // ij.1 + ij.2 = n} =>
-    TensorProduct R ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) ij.val.1).obj K)
-      ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) ij.val.2).obj L)) ij x
+    TensorProduct R ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) ij.1.1).obj K)
+      ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) ij.1.2).obj L)) ij x
 
 /-- Precomposing the sum of a family of maps out of a direct sum with the direct sum of a family
 of maps of the summands is the sum of the composites. -/
@@ -259,12 +259,12 @@ theorem toModule_comp_mapRange {ι : Type*} [DecidableEq ι] {M N : ι → Type*
   refine DirectSum.linearMap_ext R fun i => LinearMap.ext fun x => ?_
   simp only [LinearMap.comp_apply]
   rw [DirectSum.toModule_lof]
-  change DirectSum.toModule R ι P f (DFinsupp.mapRange.linearMap e (DFinsupp.single i x)) = _
+  show DirectSum.toModule R ι P f (DFinsupp.mapRange.linearMap e (DFinsupp.single i x)) = _
   rw [DFinsupp.mapRange.linearMap_apply, DFinsupp.mapRange_single]
   exact DirectSum.toModule_lof R i (e i x)
 
 /-- The direct sum of a family of bijective linear maps is bijective. -/
-theorem bijective_mapRange {ι : Type*} {M N : ι → Type*}
+theorem bijective_mapRange {ι : Type*} [DecidableEq ι] {M N : ι → Type*}
     [∀ i, AddCommGroup (M i)] [∀ i, Module R (M i)] [∀ i, AddCommGroup (N i)]
     [∀ i, Module R (N i)] (e : ∀ i, M i →ₗ[R] N i) (he : ∀ i, Function.Bijective (e i)) :
     Function.Bijective (DFinsupp.mapRange.linearMap e) :=
@@ -459,11 +459,11 @@ theorem bijective_kunnethSum_of_d_eq_zero (n : ℤ) :
     Function.Bijective (kunnethSum (DerivedCategory.Q.obj E) (DerivedCategory.Q.obj G) n) := by
   let := @HasDerivedCategory.standard.{u, u + 1}
   let e := fun ij : {ij : ℤ × ℤ // ij.1 + ij.2 = n} =>
-    TensorProduct.map (zeroDifferentialXIso E hE ij.val.1).hom.hom
-      (zeroDifferentialXIso G hG ij.val.2).hom.hom
+    TensorProduct.map (zeroDifferentialXIso E hE ij.1.1).hom.hom
+      (zeroDifferentialXIso G hG ij.1.2).hom.hom
   have he : ∀ ij, Function.Bijective (e ij) := fun ij =>
-    (TensorProduct.congr (zeroDifferentialXIso E hE ij.val.1).toLinearEquiv
-      (zeroDifferentialXIso G hG ij.val.2).toLinearEquiv).bijective
+    (TensorProduct.congr (zeroDifferentialXIso E hE ij.1.1).toLinearEquiv
+      (zeroDifferentialXIso G hG ij.1.2).toLinearEquiv).bijective
   let g := ((zeroDifferentialXHomologyIso _ (tensorObj_d_eq_zero E G hE hG) n).hom ≫
     (derivedTensorHomologyIso E G n).inv).hom
   have hg : Function.Bijective g :=
@@ -472,7 +472,7 @@ theorem bijective_kunnethSum_of_d_eq_zero (n : ℤ) :
   refine bijective_toModule_of_comp_mapRange _ _ e g he hg (bijective_tensorObjSum E G n)
     fun ij x => ?_
   have := congrArg ModuleCat.Hom.hom
-    (zeroDifferentialXIso_tensorHom_crossProductCast E G hE hG ij.val.1 ij.val.2 n ij.property)
+    (zeroDifferentialXIso_tensorHom_crossProductCast E G hE hG ij.1.1 ij.1.2 n ij.2)
   rw [ModuleCat.hom_comp, ModuleCat.hom_comp, ModuleCat.hom_tensorHom] at this
   exact LinearMap.congr_fun this x
 
@@ -524,12 +524,12 @@ theorem bijective_kunnethSum (K L : @DObj R _ (HasDerivedCategory.standard _)) (
   obtain ⟨E, hE, ⟨eK⟩⟩ := exists_zeroDifferential_iso K
   obtain ⟨G, hG, ⟨eL⟩⟩ := exists_zeroDifferential_iso L
   let e := fun ij : {ij : ℤ × ℤ // ij.1 + ij.2 = n} =>
-    TensorProduct.map ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) ij.val.1).map eK.hom).hom
-      ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) ij.val.2).map eL.hom).hom
+    TensorProduct.map ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) ij.1.1).map eK.hom).hom
+      ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) ij.1.2).map eL.hom).hom
   have he : ∀ ij, Function.Bijective (e ij) := fun ij =>
     (TensorProduct.congr
-      ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) ij.val.1).mapIso eK).toLinearEquiv
-      ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) ij.val.2).mapIso
+      ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) ij.1.1).mapIso eK).toLinearEquiv
+      ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) ij.1.2).mapIso
         eL).toLinearEquiv).bijective
   let w := ((canonicalDerivedTensorProductFunctor R).map eK.hom).app (DerivedCategory.Q.obj G) ≫
     ((canonicalDerivedTensorProductFunctor R).obj K).map eL.hom
@@ -541,8 +541,7 @@ theorem bijective_kunnethSum (K L : @DObj R _ (HasDerivedCategory.standard _)) (
   refine bijective_toModule_of_comp_mapRange _ _ e _ he hw
     (bijective_kunnethSum_of_d_eq_zero E G hE hG n) fun ij x => ?_
   have := congrArg ModuleCat.Hom.hom
-    (crossProductCast_naturality_of_d_eq_zero E G hE hG eK.hom eL.hom ij.val.1 ij.val.2 n
-        ij.property)
+    (crossProductCast_naturality_of_d_eq_zero E G hE hG eK.hom eL.hom ij.1.1 ij.1.2 n ij.2)
   rw [ModuleCat.hom_comp, ModuleCat.hom_comp, ModuleCat.hom_tensorHom] at this
   exact LinearMap.congr_fun this x
 

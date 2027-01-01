@@ -62,7 +62,11 @@ open CategoryTheory CategoryTheory.Limits
 
 universe u
 
-attribute [local instance 1] Sheaf.hasWeakSheafifyCommRingCat
+attribute [local instance 1]
+  Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Sheaf.hasWeakSheafifyCommRingCat
+  Sheaf.hasSheafifyAddCommGrpCat
+  Sheaf.wEqualsLocallyBijectiveAddCommGrpCat
 
 namespace AlgebraicGeometry.Space
 

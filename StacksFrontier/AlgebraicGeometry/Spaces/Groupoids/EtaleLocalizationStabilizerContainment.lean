@@ -148,17 +148,6 @@ namespace AlgebraicGeometry.Space
 
 open GroupoidInAlgebraicSpaces
 
-local instance (priority := high) hasPullbacks_presheaf_etaleLocalizationStabilizerContainment
-    {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S} :
-    HasPullbacks ((BigFppfOver C S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-local instance (priority := high) hasPullback_presheaf_etaleLocalizationStabilizerContainment
-    {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S}
-    {X Y Z : (BigFppfOver C S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  hasPullbacks_presheaf_etaleLocalizationStabilizerContainment.has_limit _
-
 section Generic
 
 variable {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S}
@@ -547,7 +536,7 @@ theorem stabilizerFibrePoint_comp_objectsInclusion :
         F.objectsInclusion =
       (finiteOpenSubspaceEquiv C S hS (G.realization C hS hU hR hP).source
         (AlgebraicGeometry.schemeSpace
-          (schemeSiteObject C hS (X := residueOver G u) hK))).val.symm
+          (schemeSiteObject C hS (X := residueOver G u) hK))).1.symm
         (fibreFiniteOpenSubspace G C hS hU hR u hK hP W hWfin) := by
   apply yonedaEquiv.injective
   rw [yonedaEquiv_comp, Equiv.apply_symm_apply]
@@ -594,20 +583,20 @@ theorem objectsPair_restrict_stabilizerFibrePoint_isBaseChange
               (G.realization C hS hU hR hP).source.hom := by
   have hp : (finiteOpenSubspaceEquiv C S hS (G.realization C hS hU hR hP).source
         (AlgebraicGeometry.schemeSpace
-          (schemeSiteObject C hS (X := residueOver G u) hK))).val
+          (schemeSiteObject C hS (X := residueOver G u) hK))).1
         (yonedaEquiv.symm (etaleLocalStabilizerFibrePoint G C hS hU hR u hK hP W hWfin
             hWstab F) ≫ F.objectsInclusion) =
       fibreFiniteOpenSubspace G C hS hU hR u hK hP W hWfin :=
     (congrArg (fun v => (finiteOpenSubspaceEquiv C S hS
           (G.realization C hS hU hR hP).source
           (AlgebraicGeometry.schemeSpace
-            (schemeSiteObject C hS (X := residueOver G u) hK))).val v)
+            (schemeSiteObject C hS (X := residueOver G u) hK))).1 v)
         (stabilizerFibrePoint_comp_objectsInclusion G C hS hU hR u hK hP W hWfin
           hWstab F)).trans
       (Equiv.apply_symm_apply _ _)
   have spec := (finiteOpenSubspaceEquiv C S hS (G.realization C hS hU hR hP).source
       (AlgebraicGeometry.schemeSpace
-        (schemeSiteObject C hS (X := residueOver G u) hK))).property
+        (schemeSiteObject C hS (X := residueOver G u) hK))).2
       (yonedaEquiv.symm (etaleLocalStabilizerFibrePoint G C hS hU hR u hK hP W hWfin
           hWstab F) ≫ F.objectsInclusion)
       V (yoneda.map h)

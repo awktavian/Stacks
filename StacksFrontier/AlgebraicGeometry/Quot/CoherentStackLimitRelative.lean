@@ -69,8 +69,8 @@ theorem exists_stage_module_of_stage (A₀ : CoherentObject D)
     (hA₀ : A₀.T.left = ((BigAffineFppf.inclusion B S hS).mapCone c).pt) {i : I}
     (g : (schemeSpaceFunctor B S hS).obj ((BigAffineFppf.inclusion B S hS).obj (E.obj i)) ⟶ D.Y)
     (v : A₀.T ≅ (D.stageTestCone E c g).pt) (hv : v.hom.left = eqToHom hA₀) :
-    ∃ (j : Over i) (Q : Modules.{u, u} B S hS (D.space ((D.stageTestSystem E g).obj j)).obj
-        (D.space ((D.stageTestSystem E g).obj j)).property),
+    ∃ (j : Over i) (Q : Modules.{u, u} B S hS (D.space ((D.stageTestSystem E g).obj j)).1
+        (D.space ((D.stageTestSystem E g).obj j)).2),
       Q.IsFinitePresentationOnSite ∧ D.IsFlatWithProperSupport ((D.stageTestSystem E g).obj j) Q ∧
         Nonempty ((modulePullback B S hS
           (D.relativeMap (((D.stageTestCone E c g).extend v.hom).π.app j))).obj Q ≅ A₀.F) := by
@@ -85,7 +85,7 @@ theorem exists_stage_module_of_stage (A₀ : CoherentObject D)
   obtain ⟨k, Q, hQ, ⟨α⟩⟩ := hES A₀.F A₀.finitePresentation
   have hβ : (cT.π.app k).left =
       eqToHom hA₀ ≫ ((BigAffineFppf.inclusion B S hS).mapCone c).π.app k.left := by
-    change v.hom.left ≫ (BigAffineFppf.inclusion B S hS).map (c.π.app k.left) = _
+    show v.hom.left ≫ (BigAffineFppf.inclusion B S hS).map (c.π.app k.left) = _
     rw [hv]
     rfl
   obtain ⟨j, e, hfps⟩ :=
@@ -112,7 +112,7 @@ theorem exists_coherentHom_stage_of_stage (A₀ : CoherentObject D)
       δ.base.left = eqToHom hA₀ ≫ (BigAffineFppf.inclusion B S hS).map (c.π.app j.left) ≫
         eqToHom (congrArg CostructuredArrow.left hxi).symm := by
   let v : A₀.T ≅ (D.stageTestCone E c g).pt := CostructuredArrow.isoMk (eqToIso hA₀) (by
-    change (schemeSpaceFunctor B S hS).map (eqToHom hA₀) ≫
+    show (schemeSpaceFunctor B S hS).map (eqToHom hA₀) ≫
       ((schemeSpaceFunctor B S hS).map ((BigAffineFppf.inclusion B S hS).map (c.π.app i)) ≫ g) =
         A₀.T.hom
     rw [hg, Functor.map_comp, Category.assoc])

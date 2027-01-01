@@ -35,6 +35,9 @@ The registered statements are their instances at the canonical coherator, in
 
 open CategoryTheory CategoryTheory.Limits
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 universe u w
 
 namespace AlgebraicGeometry.Stack

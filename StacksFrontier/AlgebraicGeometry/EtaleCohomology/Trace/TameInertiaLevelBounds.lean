@@ -156,7 +156,7 @@ theorem averagingCorrection_spec {E T : Matrix n n R} (hE : E * E = E) (hTE : T 
 
 /-- With `A = E (T - 1) E + (1 - E)` as in `Stacks.EtaleCohomology.averagingCorrection_spec`,
 `det A` kills every `v` with `E v = v` and `T v = v`. -/
-theorem det_smul_eq_zero_of_averaging {E T : Matrix n n R}
+theorem det_smul_eq_zero_of_averaging {E T : Matrix n n R} (hE : E * E = E)
     {v : n → R} (hv : E *ᵥ v = v) (hTv : T *ᵥ v = v) :
     (E * (T - 1) * E + (1 - E)).det • v = 0 := by
   have hAv : (E * (T - 1) * E + (1 - E)) *ᵥ v = 0 := by
@@ -192,8 +192,8 @@ theorem finite_map_and_coprime_natCard_map {G : Type*} [Group G] [TopologicalSpa
     let red : J.map ρ → Matrix (Fin r) (Fin r) (ZMod (ℓ ^ 1)) := fun γ =>
       (PadicInt.toZModPow 1).mapMatrix ((γ : GL (Fin r) ℤ_[ℓ]) : Matrix (Fin r) (Fin r) ℤ_[ℓ])
     refine Finite.of_injective red fun γ₁ γ₂ h => ?_
-    obtain ⟨σ₁, h₁, e₁⟩ := Subgroup.mem_map.1 γ₁.property
-    obtain ⟨σ₂, h₂, e₂⟩ := Subgroup.mem_map.1 γ₂.property
+    obtain ⟨σ₁, h₁, e₁⟩ := Subgroup.mem_map.1 γ₁.2
+    obtain ⟨σ₂, h₂, e₂⟩ := Subgroup.mem_map.1 γ₂.2
     have hdvd : ∀ i j, (ℓ : ℤ_[ℓ]) ^ 1 ∣ (((ρ σ₂ : GL (Fin r) ℤ_[ℓ]) :
         Matrix (Fin r) (Fin r) ℤ_[ℓ]) - (ρ σ₁ : GL (Fin r) ℤ_[ℓ])) i j := fun i j => by
       have hij := congrFun (congrFun h i) j
@@ -214,7 +214,7 @@ theorem finite_map_and_coprime_natCard_map {G : Type*} [Group G] [TopologicalSpa
     rw [map_mul, map_inv, inv_mul_eq_one] at this
     exact Subtype.ext (e₁.symm.trans (this.trans e₂))
   refine ⟨hfin, coprime_natCard_of_forall_exists_coprime_pow_eq_one fun γ => ?_⟩
-  obtain ⟨σ, hσ, e⟩ := Subgroup.mem_map.1 γ.property
+  obtain ⟨σ, hσ, e⟩ := Subgroup.mem_map.1 γ.2
   let U : OpenSubgroup G :=
     { toSubgroup := (congruenceSubgroup ℓ r 1).comap ρ
       isOpen' := (isOpen_congruenceSubgroup 1).preimage hρ }
@@ -266,12 +266,12 @@ theorem exists_averaging_idempotent (S : Subgroup (GL (Fin r) ℤ_[ℓ])) [Finit
         = a • ∑ γ : S, a • Ssum * ((γ : GL (Fin r) ℤ_[ℓ]) : Matrix _ _ _) := by
           rw [Matrix.mul_smul, Finset.mul_sum]
       _ = a • ∑ _γ : S, a • Ssum := by
-          congr 1; exact Finset.sum_congr rfl fun γ _ => hre γ γ.property
+          congr 1; exact Finset.sum_congr rfl fun γ _ => hre γ γ.2
       _ = a • Ssum := by
           rw [Finset.sum_const, Finset.card_univ, ← Nat.cast_smul_eq_nsmul ℤ_[ℓ], smul_smul,
             smul_smul, ha, one_mul]
   · -- conjugation by `g` permutes `S`
-    let c : S → S := fun γ => ⟨g * γ * g⁻¹, hg γ γ.property⟩
+    let c : S → S := fun γ => ⟨g * γ * g⁻¹, hg γ γ.2⟩
     have hcinj : Function.Injective c := fun γ₁ γ₂ h => by
       have := congrArg (fun x : S => (g⁻¹ * (x : GL (Fin r) ℤ_[ℓ]) * g)) h
       exact Subtype.ext (by simpa [c, mul_assoc] using this)
@@ -295,7 +295,7 @@ theorem exists_averaging_idempotent (S : Subgroup (GL (Fin r) ℤ_[ℓ])) [Finit
       ext i j
       simp [Ssum, Matrix.sum_apply, map_sum]
     rw [hmap, Matrix.smul_mulVec, Matrix.sum_mulVec,
-      Finset.sum_congr rfl fun (γ : S) _ => hv (γ : GL (Fin r) ℤ_[ℓ]) γ.property, Finset.sum_const,
+      Finset.sum_congr rfl fun (γ : S) _ => hv (γ : GL (Fin r) ℤ_[ℓ]) γ.2, Finset.sum_const,
       Finset.card_univ,
       ← Nat.cast_smul_eq_nsmul R, smul_smul, ← map_natCast φ, ← map_mul, ha, map_one, one_smul]
 
@@ -326,8 +326,6 @@ theorem exists_eq_coboundary_of_forall_exists_coprime_pow_mem {G : Type*} [Group
   have h1O : (1 : G) ∈ O := by
     have : (1 : I) ∈ Subtype.val ⁻¹' O := by rw [hOeq]; exact hc1
     exact this
-  have : T1Space G := ⟨fun x => connectedComponent_eq_singleton x ▸ isClosed_connectedComponent⟩
-  have : ZeroDimensionalSpace G := inferInstance
   obtain ⟨Nn, hNn⟩ := ProfiniteGrp.exist_openNormalSubgroup_sub_open_nhds_of_one (hO.inter hW)
     ⟨h1O, h1W⟩
   have : Nn.toSubgroup.Normal := Nn.isNormal'
@@ -345,13 +343,13 @@ theorem exists_eq_coboundary_of_forall_exists_coprime_pow_mem {G : Type*} [Group
   have hH : ℓ.Coprime (Fintype.card H) := by
     rw [← Nat.card_eq_fintype_card]
     refine coprime_natCard_of_forall_exists_coprime_pow_eq_one fun h => ?_
-    obtain ⟨σ, hσ, e⟩ := Subgroup.mem_map.1 h.property
+    obtain ⟨σ, hσ, e⟩ := Subgroup.mem_map.1 h.2
     obtain ⟨m, hm, hmN⟩ := hJ σ hσ Nn.toOpenSubgroup
     refine ⟨m, hm, Subtype.ext ?_⟩
     have : π (σ ^ m) = 1 := (hπ _).2 (by rw [SubgroupClass.coe_pow]; exact hmN)
     rw [map_pow, e] at this
     simpa using this
-  choose s hsJ hsπ using fun h : H => Subgroup.mem_map.1 h.property
+  choose s hsJ hsπ using fun h : H => Subgroup.mem_map.1 h.2
   let Sm : Fin r → ZMod (ℓ ^ N) := ∑ h : H, c (s h)
   have key : ∀ g ∈ J, Sm = act g *ᵥ Sm + Fintype.card H • c g := fun g hg => by
     let gH : H := ⟨π g, Subgroup.mem_map_of_mem π hg⟩
@@ -359,7 +357,7 @@ theorem exists_eq_coboundary_of_forall_exists_coprime_pow_mem {G : Type*} [Group
       let ν : I := (g * s h)⁻¹ * s (gH * h)
       have hν : π ν = 1 := by
         simp only [ν, map_mul, map_inv, hsπ]
-        change (π g * (h : G ⧸ Nn.toSubgroup))⁻¹ * ((gH : G ⧸ Nn.toSubgroup) * h) = 1
+        show (π g * (h : G ⧸ Nn.toSubgroup))⁻¹ * ((gH : G ⧸ Nn.toSubgroup) * h) = 1
         exact inv_mul_cancel _
       obtain ⟨hcν, -⟩ := hNc ν ((hπ ν).1 hν)
       have hs : s (gH * h) = g * s h * ν := (mul_inv_cancel_left _ _).symm
@@ -427,7 +425,7 @@ theorem exists_forall_levelInvariants_and_levelCocycles_killed {G : Type*} [Grou
     rintro _ ⟨_, ⟨τ, hτ, rfl⟩, rfl⟩
     refine ⟨I.subtype (σ * τ * σ⁻¹), Subgroup.mem_map_of_mem I.subtype ?_, by simp⟩
     have hτ' : t τ = 1 := hτ
-    change t (σ * τ * σ⁻¹) = 1
+    show t (σ * τ * σ⁻¹) = 1
     rw [map_mul, map_mul, hτ', mul_one, map_inv, mul_inv_cancel])
   obtain ⟨T, hT⟩ := exists_forall_isClosed_subgroup_eq_top_of_ker_le t ht
   set A : Matrix (Fin r) (Fin r) ℤ_[ℓ] := e * ((ρ T : Matrix (Fin r) (Fin r) ℤ_[ℓ]) - 1) * e +
@@ -441,11 +439,11 @@ theorem exists_forall_levelInvariants_and_levelCocycles_killed {G : Type*} [Grou
         one_mem' := by simp
         mul_mem' := by
           intro a b ha hb
-          simp only [Set.mem_ofPred_eq] at ha hb ⊢
+          simp only [Set.mem_setOf_eq] at ha hb ⊢
           rw [Subgroup.coe_mul, map_mul, Units.val_mul, ← mulVec_mulVec, hb, ha]
         inv_mem' := by
           intro a ha
-          simp only [Set.mem_ofPred_eq] at ha ⊢
+          simp only [Set.mem_setOf_eq] at ha ⊢
           rw [InvMemClass.coe_inv, map_inv]
           calc (((ρ a)⁻¹ : GL (Fin r) ℤ_[ℓ]) : Matrix (Fin r) (Fin r) ℤ_[ℓ]) *ᵥ x =
               (((ρ a)⁻¹ : GL (Fin r) ℤ_[ℓ]) : Matrix (Fin r) (Fin r) ℤ_[ℓ]) *ᵥ
@@ -456,7 +454,7 @@ theorem exists_forall_levelInvariants_and_levelCocycles_killed {G : Type*} [Grou
       isClosed_eq ((Units.continuous_val.comp (hρ.comp continuous_subtype_val)).matrix_mulVec
         continuous_const) continuous_const
     have hZ := hT Z hZc (fun σ hσ => by
-      change (ρ σ : Matrix (Fin r) (Fin r) ℤ_[ℓ]) *ᵥ x = x
+      show (ρ σ : Matrix (Fin r) (Fin r) ℤ_[ℓ]) *ᵥ x = x
       rw [← hex, mulVec_mulVec, hJe σ hσ]) hTx
     refine hx0 (hinv x fun σ hσ => ?_)
     have : (⟨σ, hσ⟩ : I) ∈ Z := hZ ▸ Subgroup.mem_top _
@@ -492,16 +490,16 @@ theorem exists_forall_levelInvariants_and_levelCocycles_killed {G : Type*} [Grou
     rw [← Nat.cast_smul_eq_nsmul (ZMod (ℓ ^ (n + 1))), Nat.cast_pow]
     exact this
   refine ⟨fun v hv => hkill v ?_, fun c hc hcoc => ?_⟩
-  · have hvJ : En *ᵥ v = v := hJinv v fun σ _ => hv σ σ.property
+  · have hvJ : En *ᵥ v = v := hJinv v fun σ _ => hv σ σ.2
     rw [← hdetn]
-    exact det_smul_eq_zero_of_averaging hvJ (hv T T.property)
+    exact det_smul_eq_zero_of_averaging hE2 hvJ (hv T T.2)
   let act : G →* Matrix (Fin r) (Fin r) (ZMod (ℓ ^ (n + 1))) :=
     φ.mapMatrix.toMonoidHom.comp ((Units.coeHom _).comp ρ)
   have hact : ∀ σ : G, act σ = φ.mapMatrix (ρ σ : Matrix (Fin r) (Fin r) ℤ_[ℓ]) := fun _ => rfl
   let W : Set G := ρ ⁻¹' (congruenceSubgroup ℓ r (n + 1) : Set (GL (Fin r) ℤ_[ℓ]))
   have hW : IsOpen W := (isOpen_congruenceSubgroup _).preimage hρ
   have h1W : (1 : G) ∈ W := by
-    change ρ 1 ∈ congruenceSubgroup ℓ r (n + 1)
+    show ρ 1 ∈ congruenceSubgroup ℓ r (n + 1)
     rw [map_one]
     exact (congruenceSubgroup ℓ r (n + 1)).one_mem
   have hWact : ∀ σ ∈ W, act σ = 1 := fun σ hσ => by
@@ -521,14 +519,14 @@ theorem exists_forall_levelInvariants_and_levelCocycles_killed {G : Type*} [Grou
     simp only [c', hcoc' σ τ, Subgroup.coe_mul, map_mul, mulVec_sub, ← mulVec_mulVec]
     abel
   have hc'J : ∀ g : I, g ∈ J → c' g = 0 := fun g hg => by
-    change c g - (act g *ᵥ m' - m') = 0
+    show c g - (act g *ᵥ m' - m') = 0
     rw [← hm' g hg, sub_self]
   have hc'inv : ∀ σ g : I, g ∈ J → act g *ᵥ c' σ = c' σ := fun σ g hg => by
     have h1 := hc'coc g σ
     rw [hc'J g hg, add_zero] at h1
     have hconj : σ⁻¹ * g * σ ∈ J := by
       have hg' : t g = 1 := hg
-      change t (σ⁻¹ * g * σ) = 1
+      show t (σ⁻¹ * g * σ) = 1
       rw [map_mul, map_mul, hg', mul_one, map_inv, inv_mul_cancel]
     have h2 := hc'coc σ (σ⁻¹ * g * σ)
     rw [hc'J _ hconj, mulVec_zero, zero_add, show σ * (σ⁻¹ * g * σ) = g * σ by group] at h2
@@ -541,7 +539,7 @@ theorem exists_forall_levelInvariants_and_levelCocycles_killed {G : Type*} [Grou
   have hdetn' : (En * (φ.mapMatrix (ρ T : Matrix (Fin r) (Fin r) ℤ_[ℓ]) - 1) * En +
       (1 - En)).det = φ w * (ℓ : ZMod (ℓ ^ (n + 1))) ^ K := hdetn
   have hz'T : (Tn - 1) *ᵥ z' = ℓ ^ K • c' T := by
-    change (φ.mapMatrix (ρ T : Matrix (Fin r) (Fin r) ℤ_[ℓ]) - 1) *ᵥ
+    show (φ.mapMatrix (ρ T : Matrix (Fin r) (Fin r) ℤ_[ℓ]) - 1) *ᵥ
       (φ ((w⁻¹ : ℤ_[ℓ]ˣ) : ℤ_[ℓ]) • z) = _
     rw [mulVec_smul, hzT, hdetn', smul_smul, ← mul_assoc, hwu, one_mul,
       ← Nat.cast_smul_eq_nsmul (ZMod (ℓ ^ (n + 1))), Nat.cast_pow]
@@ -562,11 +560,11 @@ theorem exists_forall_levelInvariants_and_levelCocycles_killed {G : Type*} [Grou
       one_mem' := hd1
       mul_mem' := by
         intro a b ha hb
-        simp only [Set.mem_ofPred_eq] at ha hb ⊢
+        simp only [Set.mem_setOf_eq] at ha hb ⊢
         rw [hdcoc, ha, hb, mulVec_zero, add_zero]
       inv_mem' := by
         intro a ha
-        simp only [Set.mem_ofPred_eq] at ha ⊢
+        simp only [Set.mem_setOf_eq] at ha ⊢
         have h := hdcoc a⁻¹ a
         rw [inv_mul_cancel, hd1, ha, mulVec_zero, zero_add] at h
         exact h.symm }
@@ -579,13 +577,13 @@ theorem exists_forall_levelInvariants_and_levelCocycles_killed {G : Type*} [Grou
     · obtain ⟨hcσ, hσW⟩ := hσ
       have hcσ' : c σ = 0 := hcσ
       have haσ := hWact _ hσW
-      change ℓ ^ K • (c σ - (act σ *ᵥ m' - m')) - (act σ *ᵥ z' - z') = 0
+      show ℓ ^ K • (c σ - (act σ *ᵥ m' - m')) - (act σ *ᵥ z' - z') = 0
       rw [hcσ', haσ]
       simp
   have hZ := hT Z (Subgroup.isClosed_of_isOpen Z hZo) (fun g hg => by
-      change ℓ ^ K • c' g - (act g *ᵥ z' - z') = 0
+      show ℓ ^ K • c' g - (act g *ᵥ z' - z') = 0
       rw [hc'J g hg, hz'J g hg, smul_zero, sub_self, sub_self]) (by
-      change ℓ ^ K • c' T - (act T *ᵥ z' - z') = 0
+      show ℓ ^ K • c' T - (act T *ᵥ z' - z') = 0
       rw [← hz'T, sub_mulVec, one_mulVec, hact, sub_self])
   refine ⟨z' + ℓ ^ K • m', fun σ => ?_⟩
   have hσ : σ ∈ Z := hZ ▸ Subgroup.mem_top σ

@@ -157,7 +157,7 @@ public theorem exists_factorsAsPointBlowups_of_birationalOver_unconditional
         FactorsAsPointBlowups A Set.univ B g)
     {S X Y : Scheme.{u}} [AlgebraicGeometry.IsNoetherian S] [X.Over S] [Y.Over S]
     [IsProper (X ↘ S)] [IsProper (Y ↘ S)]
-    (reduction : ∀ f : X.PartialMap Y, f.IsOver (X ↘ S) (Y ↘ S) →
+    (reduction : ∀ f : X.PartialMap Y, f.IsOver S →
       ∃ (T : Finset X) (V : X.Opens) (hle : f.domain ≤ V) (g : (V : Scheme.{u}) ⟶ Y),
         (V : Set X) = (T : Set X)ᶜ ∧
         (∀ x ∈ T, IsClosed ({x} : Set X)) ∧
@@ -180,9 +180,9 @@ public theorem exists_factorsAsPointBlowups_of_birationalOver_unconditional
       ((isRegular_tfae X).out 1 2).mp hX.isRegular
     exact hstalks.2
   set pIso := hbirational.partialIso (X ↘ S) (Y ↘ S)
-  have hpmOver : pIso.toPartialMap.IsOver (X ↘ S) (Y ↘ S) := by
+  have hpmOver : pIso.toPartialMap.IsOver S := by
     refine ⟨?_⟩
-    change (pIso.iso.hom ≫ pIso.target.ι) ≫ (Y ↘ S) = pIso.source.ι ≫ (X ↘ S)
+    show (pIso.iso.hom ≫ pIso.target.ι) ≫ (Y ↘ S) = pIso.source.ι ≫ (X ↘ S)
     rw [Category.assoc]
     exact hbirational.partialIso_isOver (X ↘ S) (Y ↘ S)
   obtain ⟨Z, p, q, hchain, hqS, hagree⟩ :=
@@ -232,7 +232,7 @@ public theorem birationalOver_iff_exists_factorsAsPointBlowups_unconditional
         FactorsAsPointBlowups A Set.univ B g)
     {S X Y : Scheme.{u}} [AlgebraicGeometry.IsNoetherian S] [X.Over S] [Y.Over S]
     [IsProper (X ↘ S)] [IsProper (Y ↘ S)]
-    (reduction : ∀ f : X.PartialMap Y, f.IsOver (X ↘ S) (Y ↘ S) →
+    (reduction : ∀ f : X.PartialMap Y, f.IsOver S →
       ∃ (T : Finset X) (V : X.Opens) (hle : f.domain ≤ V) (g : (V : Scheme.{u}) ⟶ Y),
         (V : Set X) = (T : Set X)ᶜ ∧
         (∀ x ∈ T, IsClosed ({x} : Set X)) ∧

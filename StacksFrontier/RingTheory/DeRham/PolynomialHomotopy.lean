@@ -656,8 +656,8 @@ def kerDeRhamDifferentialPolynomialZeroEquiv :
       simpa [Algebra.linearMap_apply] using
         (exteriorPower.zeroEquiv A[X] (Ω[A[X]⁄A])).symm.injective hab',
      fun ξ ↦ by
-      obtain ⟨a, ha⟩ := (deRhamDifferential_polynomial_zero_eq_zero_iff A ξ.val).mp
-        (LinearMap.mem_ker.mp ξ.property)
+      obtain ⟨a, ha⟩ := (deRhamDifferential_polynomial_zero_eq_zero_iff A ξ.1).mp
+        (LinearMap.mem_ker.mp ξ.2)
       exact ⟨a, Subtype.ext (by
         simp only [LinearMap.codRestrict_apply, LinearMap.coe_comp, Function.comp_apply,
           LinearMap.coe_restrictScalars, LinearEquiv.coe_coe, Algebra.linearMap_apply,

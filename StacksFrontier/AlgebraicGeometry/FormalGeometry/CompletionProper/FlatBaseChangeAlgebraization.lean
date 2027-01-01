@@ -212,7 +212,7 @@ public theorem includeRight_eq_quotientMap (B : Type u) [CommRing B] (J : Ideal 
           (algebraMap B (AdicCompletion J B)) Ideal.le_comap_map x) := by
   obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective x
   rw [Ideal.quotientMap_mk, Algebra.TensorProduct.quotIdealMapEquivTensorQuot_mk]
-  change (1 : AdicCompletion J B) ⊗ₜ[B] (algebraMap B (B ⧸ J) a) = _
+  show (1 : AdicCompletion J B) ⊗ₜ[B] (algebraMap B (B ⧸ J) a) = _
   rw [Algebra.algebraMap_eq_smul_one, Algebra.algebraMap_eq_smul_one, TensorProduct.smul_tmul]
 
 /-- **The closed fibre of `Spec B ^∧ ⟶ Spec B` over `V(J)` is `V(J)`.** The inclusion of
@@ -301,7 +301,7 @@ public def coherentIdealPowerTorsionPullback {X Y : Scheme.{u}} [IsLocallyNoethe
   ObjectProperty.lift _ (ObjectProperty.ι _ ⋙ Scheme.Modules.pullback f)
     (fun M => by
       obtain ⟨n, hcoh, hann⟩ := M.property
-      have : M.obj.IsCoherent := hcoh
+      haveI : M.obj.IsCoherent := hcoh
       exact ⟨n, AlgebraicGeometry.isCoherent_pullback f M.obj,
         Stacks.Coherent.idealPowerMultiple_eq_bot_pullback f J (n + 1) M.obj hann⟩)
 
@@ -607,7 +607,7 @@ public theorem exists_primaryComponent_baseChange_equiv_adicCompletion (B : Type
         Ideal.primaryComponent (TensorProduct B (AdicCompletion J B) M)
           (J.map (algebraMap B (AdicCompletion J B))),
       ∀ x, (e x : TensorProduct B (AdicCompletion J B) M) =
-        (1 : AdicCompletion J B) ⊗ₜ[B] x.val :=
+        (1 : AdicCompletion J B) ⊗ₜ[B] x.1 :=
   (IPowerTorsion.baseChange_equiv_of_quotientMap_bijective.{u, u, u} B (AdicCompletion J B) J
       (Ideal.fg_of_isNoetherianRing J) (AdicCompletion.flat_of_isNoetherian J)
       (AdicCompletion.quotientMap_bijective J (Ideal.fg_of_isNoetherianRing J))).1

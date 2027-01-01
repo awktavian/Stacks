@@ -73,15 +73,8 @@ instance AppSmallProetale.essentiallySmall (S : Scheme.{u}) :
     EssentiallySmall.{max (u + 1) v} (AppSmallProetale S) :=
   essentiallySmall_of_small_of_locallySmall _
 
-/-- Abelian presheaves on `S_app` admit sheafification for the induced topology.
-
-Not an instance, and instance search does not find it in this file's imports: Mathlib's plus
-construction
-(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover`) does
-not reach the coefficient universe `max (u + 1) v`, as it needs the forgetful functor of
-`AddCommGrpCat` to preserve filtered colimits of a smaller size, which Mathlib does not provide.
-The declarations below that need it name it, with its universes written. -/
-theorem AppSmallProetale.hasSheafify_addCommGrp (S : Scheme.{u}) :
+/-- Abelian presheaves on `S_app` admit sheafification for the induced topology. -/
+instance AppSmallProetale.hasSheafify_addCommGrp (S : Scheme.{u}) :
     HasSheafify (AppSmallProetale.inducedTopology S) AddCommGrpCat.{max (u + 1) v} :=
   hasSheafifyEssentiallySmallSite _ _
 
@@ -143,7 +136,7 @@ theorem appSheafAdjunction_unit_app_hom_app (G : Sheaf (AppSmallProetale.induced
     sheafificationAdjunction_unit_app, Functor.whiskeringLeft_obj_map, Functor.comp_map,
     ObjectProperty.ι_map, ObjectProperty.FullSubcategory.id_hom, Functor.whiskerLeft_id',
     Category.comp_id, NatTrans.comp_app, Functor.op_obj, Adjunction.whiskerLeft_unit_app_app,
-    Adjunction.op_unit_app, Functor.id_obj, Functor.whiskerLeft_app]
+    Adjunction.op_unit, NatTrans.op_app, Functor.id_obj, Functor.whiskerLeft_app]
   exact Category.comp_id _
 
 end Adjunction
@@ -183,15 +176,12 @@ by `appSheafPullback`, are left adjoint to the same functor up to the isomorphis
 isomorphism between the two left adjoints that this produces intertwines the units. -/
 theorem isIso_proetaleUnit_app_of_isIso_appSheafAdjunction_unit
     (F : Sheaf (Scheme.ProEt.topology X) AddCommGrpCat.{max (u + 1) v}) (U : AppSmallProetale X)
-    (h : haveI := AppSmallProetale.hasSheafify_addCommGrp.{u, v} Z
-      IsIso (((appSheafAdjunction i AddCommGrpCat.{max (u + 1) v}).unit.app
+    (h : IsIso (((appSheafAdjunction i AddCommGrpCat.{max (u + 1) v}).unit.app
       (((AppSmallProetale.inclusion X).sheafPushforwardContinuous AddCommGrpCat.{max (u + 1) v}
         (AppSmallProetale.inducedTopology X) (Scheme.ProEt.topology X)).obj F)).hom.app
           (op U))) :
     IsIso (((Abelian.proetaleInverseImageDirectImageAdj.{u, v} i).unit.app F).hom.app
-      (op ((AppSmallProetale.inclusion X).obj U))) :=
-  haveI := AppSmallProetale.hasSheafify_addCommGrp.{u, v} Z
-  by
+      (op ((AppSmallProetale.inclusion X).obj U))) := by
   let A := AddCommGrpCat.{max (u + 1) v}
   let RX := (AppSmallProetale.inclusion X).sheafPushforwardContinuous A
     (AppSmallProetale.inducedTopology X) (Scheme.ProEt.topology X)
@@ -221,7 +211,7 @@ theorem isIso_proetaleUnit_app_of_isIso_appSheafAdjunction_unit
     Adjunction.comp_unit_app, Functor.map_comp, Category.assoc, Equivalence.toAdjunction_unit]
     at hE
   have hd : IsIso (E.map (eX.inverse.map (adjA.unit.app (eX.functor.obj F)))) := by
-    change IsIso (((sheafSections (AppSmallProetale.inducedTopology X) A).obj (op U)).map
+    show IsIso (((sheafSections (AppSmallProetale.inducedTopology X) A).obj (op U)).map
       (eX.functor.map (eX.inverse.map (adjA.unit.app (eX.functor.obj F)))))
     rw [Equivalence.fun_inv_map, Functor.map_comp, Functor.map_comp]
     have : IsIso (((sheafSections (AppSmallProetale.inducedTopology X) A).obj (op U)).map
@@ -335,12 +325,9 @@ theorem isIso_toSheafify_app_appProetaleBaseChange_top
     (hA : ProetaleWContractible.IsWContractible.{u, u} Γ(X, ⊤))
     (hI : appTopKer i ≤ Ring.jacobson Γ(X, ⊤))
     (G : Sheaf (AppSmallProetale.inducedTopology X) AddCommGrpCat.{max (u + 1) v}) :
-    haveI := AppSmallProetale.hasSheafify_addCommGrp.{u, v} Z
     IsIso ((toSheafify (AppSmallProetale.inducedTopology Z)
       ((appProetaleLift i).op ⋙ G.obj)).app
-        (op ((appProetaleBaseChange i).obj (AppSmallProetale.top X)))) :=
-  haveI := AppSmallProetale.hasSheafify_addCommGrp.{u, v} Z
-  by
+        (op ((appProetaleBaseChange i).obj (AppSmallProetale.top X)))) := by
   classical
   let JX := AppSmallProetale.inducedTopology X
   let JZ := AppSmallProetale.inducedTopology Z
@@ -499,7 +486,7 @@ theorem isIso_toSheafify_app_appProetaleBaseChange_top
       P.map (uf.map (tm m)).op (G.obj.map (adj.counit.app top).op y) =
         G.obj.map (adj.counit.app (piece m)).op (G.obj.map (tm m).op y) := by
     have hnat := adj.counit.naturality (tm m)
-    change (G.obj.map (adj.counit.app top).op ≫ G.obj.map (vf.map (uf.map (tm m))).op) y =
+    show (G.obj.map (adj.counit.app top).op ≫ G.obj.map (vf.map (uf.map (tm m))).op) y =
       (G.obj.map (tm m).op ≫ G.obj.map (adj.counit.app (piece m)).op) y
     rw [← G.obj.map_comp, ← G.obj.map_comp, ← op_comp, ← op_comp]
     exact congrArg (fun q ↦ G.obj.map q.op y) hnat
@@ -533,9 +520,7 @@ theorem isIso_proetaleUnit_app_top
     (hI : appTopKer i ≤ Ring.jacobson Γ(X, ⊤))
     (F : Sheaf (Scheme.ProEt.topology X) AddCommGrpCat.{max (u + 1) v}) :
     IsIso (((Abelian.proetaleInverseImageDirectImageAdj.{u, v} i).unit.app F).hom.app
-      (op ((AppSmallProetale.inclusion X).obj (AppSmallProetale.top X)))) :=
-  haveI := AppSmallProetale.hasSheafify_addCommGrp.{u, v} Z
-  by
+      (op ((AppSmallProetale.inclusion X).obj (AppSmallProetale.top X)))) := by
   refine isIso_proetaleUnit_app_of_isIso_appSheafAdjunction_unit i F _ ?_
   rw [appSheafAdjunction_unit_app_hom_app]
   have := isIso_counit_app_top i hA hI

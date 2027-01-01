@@ -192,13 +192,13 @@ of the source chart above a geometric point is flatness of the geometric stalk o
 local ring of the target. This is Stacks 05VU read at an arbitrary point of an arbitrary square
 rather than at the chosen lift of the geometric point. -/
 private theorem isFlatOverAtOnChartDiagram_iff_of_chartPoint (f : X ⟶ Y)
-    (Fm : Modules.{u, u} B S hS X.obj X.property) [Fm.IsQuasicoherentOnSite]
-    (xbar : GeometricPoint B S hS X.obj) (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+    (Fm : Modules.{u, u} B S hS X.1 X.2) [Fm.IsQuasicoherentOnSite]
+    (xbar : GeometricPoint B S hS X.1) (d : ChartDiagram B S hS X.1 Y.1 f.hom)
     (u : etaleChartScheme B S hS d.U)
     (hcp : ChartPoint B S hS d.U.obj.left d.U.obj.hom u xbar.image) :
-    IsFlatOverAtOnChartDiagram B S hS X.property Fm d u ↔
+    IsFlatOverAtOnChartDiagram B S hS X.2 Fm d u ↔
       IsFlatOverAtGeometricPoint B S hS f Fm xbar := by
-  obtain ⟨q, hq, hqu⟩ := exists_chartLift_of_chartPoint B S hS X.property xbar d.U u hcp
+  obtain ⟨q, hq, hqu⟩ := exists_chartLift_of_chartPoint B S hS X.2 xbar d.U u hcp
   subst hqu
   exact isFlatOverAtOnChartDiagram_iff_isFlatOverAtGeometricPoint B S hS f Fm
     ⟨d.U, q, hq⟩ d.V d.g d.comm
@@ -206,10 +206,9 @@ private theorem isFlatOverAtOnChartDiagram_iff_of_chartPoint (f : X ⟶ Y)
 /-- The relative flat locus of a chart is the set of points of that chart at which the
 restricted module is flat over the target chart. -/
 theorem mem_chartFlatLocus_iff_isFlatOverAtOnChartDiagram {f : X ⟶ Y}
-    (Fm : Modules.{u, u} B S hS X.obj X.property) (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+    (Fm : Modules.{u, u} B S hS X.1 X.2) (d : ChartDiagram B S hS X.1 Y.1 f.hom)
     (u : etaleChartScheme B S hS d.U) :
-    u ∈ chartFlatLocus B S hS X.property Fm d ↔
-      IsFlatOverAtOnChartDiagram B S hS X.property Fm d u :=
+    u ∈ chartFlatLocus B S hS X.2 Fm d ↔ IsFlatOverAtOnChartDiagram B S hS X.2 Fm d u :=
   Iff.rfl
 
 /-- **Chart independence of flatness over the target at a point.** On every commuting square of
@@ -222,12 +221,12 @@ Stacks 05VU itself — the equivalence of that some-chart condition with flatnes
 stalk over the étale local ring of the target — is
 `AlgebraicGeometry.Space.isFlatOverAt_exists_chartDiagram_iff_isFlatOverAtGeometricPoint`. -/
 theorem isFlatOverAtOnChartDiagram_iff_mem_flatLocus (f : X ⟶ Y)
-    (Fm : Modules.{u, u} B S hS X.obj X.property) [Fm.IsQuasicoherentOnSite]
-    (d : ChartDiagram B S hS X.obj Y.obj f.hom) (u : etaleChartScheme B S hS d.U) :
-    IsFlatOverAtOnChartDiagram B S hS X.property Fm d u ↔
-      pointOfEtaleChart B S hS d.U u ∈ flatLocus B S hS X.property f.hom Fm := by
+    (Fm : Modules.{u, u} B S hS X.1 X.2) [Fm.IsQuasicoherentOnSite]
+    (d : ChartDiagram B S hS X.1 Y.1 f.hom) (u : etaleChartScheme B S hS d.U) :
+    IsFlatOverAtOnChartDiagram B S hS X.2 Fm d u ↔
+      pointOfEtaleChart B S hS d.U u ∈ flatLocus B S hS X.2 f.hom Fm := by
   obtain ⟨xbar, hxbar⟩ :=
-    exists_geometricRepresentative B S hS X.obj (pointOfEtaleChart B S hS d.U u)
+    exists_geometricRepresentative B S hS X.1 (pointOfEtaleChart B S hS d.U u)
   have hcp : ChartPoint B S hS d.U.obj.left d.U.obj.hom u xbar.image := by
     rw [hxbar]
     exact chartPoint_pointOfEtaleChart B S hS d.U u
@@ -255,18 +254,18 @@ source lying over `V` whose points cover the set-theoretic fibre over the image 
 
 The chart is a surjective étale atlas of the source based changed along `V`, and the covering
 assertion is Tag 03H4. -/
-theorem exists_etaleChart_covering_setFibre (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
+theorem exists_etaleChart_covering_setFibre (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     (v : etaleChartScheme B S hS V) :
-    ∃ (U : BigFppfOver B S hS) (p : yoneda.obj U ⟶ X.obj)
+    ∃ (U : BigFppfOver B S hS) (p : yoneda.obj U ⟶ X.1)
       (_ : (MorphismProperty.inverseImage
         (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS)).presheaf p) (α : U ⟶ V.obj.left),
       p ≫ f.hom = yoneda.map α ≫ V.obj.hom ∧
-        ∀ x : points B S hS X.obj,
-          pointsMap B S hS X.obj f.hom x = pointOfEtaleChart B S hS V v →
+        ∀ x : points B S hS X.1,
+          pointsMap B S hS X.1 f.hom x = pointOfEtaleChart B S hS V v →
           ∃ w : points B S hS (yoneda.obj U), pointsMap B S hS (yoneda.obj U) p w = x := by
-  obtain ⟨W, t, htSurj, htEtale⟩ := X.property.exists_atlas
-  set g : yoneda.obj W ⟶ Y.obj := t ≫ f.hom with hg
+  obtain ⟨W, t, htSurj, htEtale⟩ := X.2.exists_atlas
+  set g : yoneda.obj W ⟶ Y.1 := t ≫ f.hom with hg
   set hrep := V.property.rep with hrepdef
   have hsq : IsPullback (yoneda.map (hrep.fst' g)) (yoneda.map (hrep.snd g))
       V.obj.hom g := hrep.isPullback' g
@@ -279,7 +278,7 @@ theorem exists_etaleChart_covering_setFibre (f : X ⟶ Y) (V : SmallEtale B S hS
     exact hsq.w.symm
   · intro x hx
     obtain ⟨w₀, hw₀⟩ :=
-      (surjective_iff_surjective_pointsMap B S hS X.obj X.property W t).mp htSurj x
+      (surjective_iff_surjective_pointsMap B S hS X.1 X.2 W t).mp htSurj x
     have hmatch : pointsMap B S hS (yoneda.obj V.obj.left) V.obj.hom
         ((pointsEquivScheme B S hS V.obj.left).symm v) =
         pointsMap B S hS (yoneda.obj W) g w₀ := by
@@ -325,7 +324,7 @@ theorem HasQuasiCompactFieldRepresentative.hasUniquePointInSomeChart
     rw [← hpy]
     simpa only [Set.mem_preimage, Set.mem_singleton_iff] using this
   refine ⟨⟨CostructuredArrow.mk ψ, hψ⟩, pointsEquivScheme B S hS V v, ?_, fun v' hv' => ?_⟩
-  · change pointsMap B S hS (yoneda.obj V) ψ
+  · show pointsMap B S hS (yoneda.obj V) ψ
       ((pointsEquivScheme B S hS V).symm (pointsEquivScheme B S hS V v)) = y
     rw [(pointsEquivScheme B S hS V).symm_apply_apply]
     exact (key v).2 rfl
@@ -342,30 +341,30 @@ an open subset.
 Flatness at a point is `AlgebraicGeometry.Space.flatLocus`, the some-chart form of Stacks 05VV
 part (1), which Stacks 05VU shows is independent of the chart. -/
 theorem isOpen_flatLocus_setFibre_of_hasUniquePointInSomeChart (f : X ⟶ Y)
-    (Fm : Modules.{u, u} B S hS X.obj X.property) [Fm.IsQuasicoherentOnSite]
+    (Fm : Modules.{u, u} B S hS X.1 X.2) [Fm.IsQuasicoherentOnSite]
     (hf : IsLocallyOfFiniteType B S hS f.hom)
-    (hft : IsFiniteTypeOnCharts B S hS X.property Fm)
-    (y : points B S hS Y.obj) (hy : HasUniquePointInSomeChart B S hS Y.obj y) :
-    IsOpen {x : (pointsMap B S hS X.obj f.hom ⁻¹' {y} : Set (points B S hS X.obj)) |
-      (x : points B S hS X.obj) ∈ flatLocus B S hS X.property f.hom Fm} := by
+    (hft : IsFiniteTypeOnCharts B S hS X.2 Fm)
+    (y : points B S hS Y.1) (hy : HasUniquePointInSomeChart B S hS Y.1 y) :
+    IsOpen {x : (pointsMap B S hS X.1 f.hom ⁻¹' {y} : Set (points B S hS X.1)) |
+      (x : points B S hS X.1) ∈ flatLocus B S hS X.2 f.hom Fm} := by
   obtain ⟨V, v, hv, hvuniq⟩ := hy
   obtain ⟨U, p, hp, α, hcomm, hcov⟩ := exists_etaleChart_covering_setFibre B S hS f V v
-  set d : ChartDiagram B S hS X.obj Y.obj f.hom :=
+  set d : ChartDiagram B S hS X.1 Y.1 f.hom :=
     { U := ⟨CostructuredArrow.mk p, hp⟩, V := V, g := α, comm := hcomm } with hd
   set τ := (BigFppfOver.toScheme B S hS).map α with hτ
   -- The square of charts is compatible with the maps on points.
   have hcompat : ∀ u : etaleChartScheme B S hS d.U,
-      pointsMap B S hS X.obj f.hom (pointOfEtaleChart B S hS d.U u) =
+      pointsMap B S hS X.1 f.hom (pointOfEtaleChart B S hS d.U u) =
         pointOfEtaleChart B S hS V (τ u) := by
     intro u
-    change pointsMap B S hS X.obj f.hom (pointsMap B S hS (yoneda.obj U) p
+    show pointsMap B S hS X.1 f.hom (pointsMap B S hS (yoneda.obj U) p
       ((pointsEquivScheme B S hS U).symm u)) = _
     rw [← pointsMap_comp_apply, hcomm, pointsMap_comp_apply,
       pointsMap_yoneda_map_symm B S hS α u]
     rfl
   -- The preimage of the fibre in the chart is the scheme-theoretic fibre over `v`.
   have hpre : ∀ u : etaleChartScheme B S hS d.U,
-      pointsMap B S hS X.obj f.hom (pointOfEtaleChart B S hS d.U u) = y ↔ τ u = v := by
+      pointsMap B S hS X.1 f.hom (pointOfEtaleChart B S hS d.U u) = y ↔ τ u = v := by
     intro u
     rw [hcompat u]
     exact ⟨fun h => hvuniq _ h, fun h => by rw [h]; exact hv⟩
@@ -374,11 +373,11 @@ theorem isOpen_flatLocus_setFibre_of_hasUniquePointInSomeChart (f : X ⟶ Y)
   have hftU := hft d.U
   have hftτ : LocallyOfFiniteType τ := locallyOfFiniteType_chartDiagram B S hS hf d
   have h05M9 : IsOpen {w : τ.fiber v |
-      IsFlatOverAt τ.toLRSHom.toShHom (chartModule B S hS X.property Fm d.U) (τ.fiberι v w)} :=
-    isOpen_isFlatOverAt_fiber_of_locallyOfFiniteType τ (chartModule B S hS X.property Fm d.U) v
+      IsFlatOverAt τ.toLRSHom.toShHom (chartModule B S hS X.2 Fm d.U) (τ.fiberι v w)} :=
+    isOpen_isFlatOverAt_fiber_of_locallyOfFiniteType τ (chartModule B S hS X.2 Fm d.U) v
   -- Read it as openness in the subspace `τ ⁻¹' {v}`.
   have hsub : IsOpen (Subtype.val ⁻¹'
-      chartFlatLocus B S hS X.property Fm d : Set ↥(τ ⁻¹' {v})) := by
+      chartFlatLocus B S hS X.2 Fm d : Set ↥(τ ⁻¹' {v})) := by
     refine (τ.fiberHomeo v).isOpen_preimage.mp ?_
     convert h05M9 using 1
     ext w
@@ -387,34 +386,33 @@ theorem isOpen_flatLocus_setFibre_of_hasUniquePointInSomeChart (f : X ⟶ Y)
   obtain ⟨O, hO, hOeq⟩ := isOpen_induced_iff.mp hsub
   -- `O` cuts out the flat locus on the fibre of the chart.
   have hOfib : ∀ u : etaleChartScheme B S hS d.U, τ u = v →
-      (u ∈ O ↔ u ∈ chartFlatLocus B S hS X.property Fm d) := by
+      (u ∈ O ↔ u ∈ chartFlatLocus B S hS X.2 Fm d) := by
     intro u hu
     have := Set.ext_iff.mp hOeq ⟨u, hu⟩
     simpa only [Set.mem_preimage] using this
   -- The flat locus in the fibre is cut out by the image of `O`, which is open.
   have himg : IsOpen (pointOfEtaleChart B S hS d.U '' O) :=
     isOpen_image_pointOfEtaleChart B S hS d.U hO
-  have hset : {x : (pointsMap B S hS X.obj f.hom ⁻¹' {y} : Set (points B S hS X.obj)) |
-      (x : points B S hS X.obj) ∈ flatLocus B S hS X.property f.hom Fm} =
+  have hset : {x : (pointsMap B S hS X.1 f.hom ⁻¹' {y} : Set (points B S hS X.1)) |
+      (x : points B S hS X.1) ∈ flatLocus B S hS X.2 f.hom Fm} =
       Subtype.val ⁻¹' (pointOfEtaleChart B S hS d.U '' O) := by
     ext x
     simp only [Set.mem_ofPred_eq, Set.mem_preimage]
     constructor
     · intro hx
-      obtain ⟨w, hw⟩ := hcov x.val (by rw [hv]; exact x.property)
-      have hux : pointOfEtaleChart B S hS d.U (pointsEquivScheme B S hS U w) = x.val := by
-        change pointsMap B S hS (yoneda.obj U) p
-          ((pointsEquivScheme B S hS U).symm ((pointsEquivScheme B S hS U) w)) = x.val
+      obtain ⟨w, hw⟩ := hcov x.1 (by rw [hv]; exact x.2)
+      have hux : pointOfEtaleChart B S hS d.U (pointsEquivScheme B S hS U w) = x.1 := by
+        show pointsMap B S hS (yoneda.obj U) p
+          ((pointsEquivScheme B S hS U).symm ((pointsEquivScheme B S hS U) w)) = x.1
         rw [(pointsEquivScheme B S hS U).symm_apply_apply, hw]
-      refine ⟨pointsEquivScheme B S hS U w,
-          (hOfib _ ((hpre _).1 (by rw [hux]; exact x.property))).2 ?_,
+      refine ⟨pointsEquivScheme B S hS U w, (hOfib _ ((hpre _).1 (by rw [hux]; exact x.2))).2 ?_,
         hux⟩
       refine (mem_chartFlatLocus_iff_isFlatOverAtOnChartDiagram B S hS Fm d _).2 ?_
       refine (isFlatOverAtOnChartDiagram_iff_mem_flatLocus B S hS f Fm d _).2 ?_
       rw [hux]
       exact hx
     · rintro ⟨u, huO, hux⟩
-      have hufib : τ u = v := (hpre u).1 (by rw [hux]; exact x.property)
+      have hufib : τ u = v := (hpre u).1 (by rw [hux]; exact x.2)
       have hflat := (hOfib u hufib).1 huO
       have := (isFlatOverAtOnChartDiagram_iff_mem_flatLocus B S hS f Fm d u).1
         ((mem_chartFlatLocus_iff_isFlatOverAtOnChartDiagram B S hS Fm d u).1 hflat)
@@ -453,14 +451,14 @@ that way, refuted by the theorem \
 Stacks.Examples.NonOpenFlatLocusSpace.not_isOpen_flatLocus_setFibre_of_free_shift of \
 StacksFrontier/Examples/Flatness/NonOpenFlatLocusSpace.lean"]
 theorem isOpen_flatLocus_setFibre (f : X ⟶ Y)
-    (Fm : Modules.{u, u} B S hS X.obj X.property) [Fm.IsQuasicoherentOnSite]
+    (Fm : Modules.{u, u} B S hS X.1 X.2) [Fm.IsQuasicoherentOnSite]
     (hf : IsLocallyOfFiniteType B S hS f.hom)
-    (hft : IsFiniteTypeOnCharts B S hS X.property Fm)
-    (y : points B S hS Y.obj) (hy : HasQuasiCompactFieldRepresentative B S hS Y.obj y) :
-    IsOpen {x : (pointsMap B S hS X.obj f.hom ⁻¹' {y} : Set (points B S hS X.obj)) |
-      (x : points B S hS X.obj) ∈ flatLocus B S hS X.property f.hom Fm} :=
+    (hft : IsFiniteTypeOnCharts B S hS X.2 Fm)
+    (y : points B S hS Y.1) (hy : HasQuasiCompactFieldRepresentative B S hS Y.1 y) :
+    IsOpen {x : (pointsMap B S hS X.1 f.hom ⁻¹' {y} : Set (points B S hS X.1)) |
+      (x : points B S hS X.1) ∈ flatLocus B S hS X.2 f.hom Fm} :=
   isOpen_flatLocus_setFibre_of_hasUniquePointInSomeChart B S hS f Fm hf hft y
-    (hy.hasUniquePointInSomeChart B S hS Y.property)
+    (hy.hasUniquePointInSomeChart B S hS Y.2)
 
 /-- **Stacks 0CWK for a decent target.** For a morphism of algebraic spaces locally of finite
 type with decent target and a quasi-coherent module of finite type on the source, the flat
@@ -469,14 +467,14 @@ locus is open in every set-theoretic fibre.
 Decency, Stacks 03I8, is condition (4) of Stacks 03JV at every point, which gives condition (5)
 at the point in question. -/
 theorem isOpen_flatLocus_setFibre_of_isDecentSpace (f : X ⟶ Y)
-    (Fm : Modules.{u, u} B S hS X.obj X.property) [Fm.IsQuasicoherentOnSite]
+    (Fm : Modules.{u, u} B S hS X.1 X.2) [Fm.IsQuasicoherentOnSite]
     (hf : IsLocallyOfFiniteType B S hS f.hom)
-    (hft : IsFiniteTypeOnCharts B S hS X.property Fm)
-    (hY : IsDecentSpace B S hS Y.obj) (y : points B S hS Y.obj) :
-    IsOpen {x : (pointsMap B S hS X.obj f.hom ⁻¹' {y} : Set (points B S hS X.obj)) |
-      (x : points B S hS X.obj) ∈ flatLocus B S hS X.property f.hom Fm} :=
+    (hft : IsFiniteTypeOnCharts B S hS X.2 Fm)
+    (hY : IsDecentSpace B S hS Y.1) (y : points B S hS Y.1) :
+    IsOpen {x : (pointsMap B S hS X.1 f.hom ⁻¹' {y} : Set (points B S hS X.1)) |
+      (x : points B S hS X.1) ∈ flatLocus B S hS X.2 f.hom Fm} :=
   isOpen_flatLocus_setFibre B S hS f Fm hf hft y
-    ((hY y).hasQuasiCompactFieldRepresentative B S hS Y.obj)
+    ((hY y).hasQuasiCompactFieldRepresentative B S hS Y.1)
 
 end AlgebraicGeometry.Space
 

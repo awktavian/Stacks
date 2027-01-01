@@ -5,7 +5,6 @@ public import StacksFrontier.AlgebraicGeometry.Different.DedekindDifferent.Diffe
 public import StacksFrontier.AlgebraicGeometry.Different.GeneralizationDifferent.DedekindCase
 public import Mathlib.RingTheory.Etale.StandardEtale
 public import Mathlib.RingTheory.Flat.TorsionFree
-public import Mathlib.Algebra.MvPolynomial.Division
 public import Mathlib.RingTheory.Localization.Away.Basic
 public import Mathlib.RingTheory.Localization.BaseChange
 public import Mathlib.RingTheory.Localization.FractionRing
@@ -222,7 +221,8 @@ lemma node_coordinate_syzygy (a b : nodeRing k)
     (h : x k * a + y k * b = 0) :
     ∃ c d : nodeRing k, a = y k * c ∧ b = x k * d := by
   classical
-  let I := Ideal.span {(MvPolynomial.X 0 : MvPolynomial (Fin 2) k) * MvPolynomial.X 1}
+  let I := Ideal.span {(MvPolynomial.X 0 : MvPolynomial (Fin 2) k) *
+    MvPolynomial.X 1}
   obtain ⟨p, rfl⟩ := Ideal.Quotient.mk_surjective a
   obtain ⟨q, rfl⟩ := Ideal.Quotient.mk_surjective b
   have hmem : p * MvPolynomial.X 0 + q * MvPolynomial.X 1 ∈ I := by
@@ -254,9 +254,9 @@ lemma node_coordinate_syzygy (a b : nodeRing k)
         rw [hrel]
       _ = MvPolynomial.X 0 * (r * MvPolynomial.X 1 - p) := by ring
   have hp : MvPolynomial.X 1 ∣ p :=
-    (MvPolynomial.prime_X.dvd_mul.mp hdivp).resolve_right (not_X_dvd_X (by decide))
+    (MvPolynomial.X_prime.dvd_mul.mp hdivp).resolve_right (not_X_dvd_X (by decide))
   have hq : MvPolynomial.X 0 ∣ q :=
-    (MvPolynomial.prime_X.dvd_mul.mp hdivq).resolve_right (not_X_dvd_X (by decide))
+    (MvPolynomial.X_prime.dvd_mul.mp hdivq).resolve_right (not_X_dvd_X (by decide))
   obtain ⟨c, rfl⟩ := hp
   obtain ⟨d, rfl⟩ := hq
   refine ⟨Ideal.Quotient.mk I c, Ideal.Quotient.mk I d, ?_, ?_⟩
@@ -429,9 +429,9 @@ private lemma branch_etale (k : Type*) [Field k] (d : Bool → ℕ)
     apply P.hom_ext
     change φ (ψ P.X) = P.X
     simp only [ψ, StandardEtalePair.lift_X]
-    rw [hφ, hg, ite_eq_left rfl]
+    rw [hφ, hg, if_pos rfl]
   have hψφ : ψ.comp φ = AlgHom.id A T := by
-    apply AlgHom.toRingHom_injective
+    apply AlgHom.coe_ringHom_injective
     apply IsLocalization.ringHom_ext (Submonoid.powers (branchCoord k i))
     apply Ideal.Quotient.ringHom_ext
     apply MvPolynomial.ringHom_ext
@@ -451,7 +451,7 @@ private lemma branch_etale (k : Type*) [Field k] (d : Bool → ℕ)
       · subst j
         simp [ψ]
       · have hj : j = !i := by cases j <;> cases i <;> simp_all
-        rw [ite_eq_right hji, map_zero, hj]
+        rw [if_neg hji, map_zero, hj]
         apply ((IsLocalization.Away.algebraMap_isUnit (branchCoord k i)).mul_left_cancel)
         rw [mul_zero, ← map_mul, branchCoord_mul_not]
         simp
@@ -527,6 +527,7 @@ private lemma node_etale_localized (k : Type*) [Field k] (d : Bool → ℕ)
   have : IsLocalization.Away (branchCoord k i) U :=
     away_of_pow (branchCoord k i) (d i + 1) (Nat.succ_pos _)
   convert branch_etale k d hd f hf hk i U using 1
+  exact RingHom.ext fun a => (IsScalarTower.algebraMap_apply B S U (f a)).symm
 
 end
 
@@ -585,20 +586,20 @@ lemma nodal_pow_sum_regular {k σ : Type*} [Field k]
     intro h
     have hpow : (MvPolynomial.X i : MvPolynomial σ k) ∣ (MvPolynomial.X j) ^ m :=
       (dvd_add_right (dvd_pow_self _ (Nat.ne_of_gt hn))).mp h
-    exact not_X_dvd_X hij (MvPolynomial.prime_X.dvd_of_dvd_pow hpow)
+    exact not_X_dvd_X hij (MvPolynomial.X_prime.dvd_of_dvd_pow hpow)
   have hnotj : ¬ (MvPolynomial.X j : MvPolynomial σ k) ∣
       (MvPolynomial.X i) ^ n + (MvPolynomial.X j) ^ m := by
     intro h
     have hpow : (MvPolynomial.X j : MvPolynomial σ k) ∣ (MvPolynomial.X i) ^ n :=
       (dvd_add_left (dvd_pow_self _ (Nat.ne_of_gt hm))).mp h
-    exact not_X_dvd_X hij.symm (MvPolynomial.prime_X.dvd_of_dvd_pow hpow)
+    exact not_X_dvd_X hij.symm (MvPolynomial.X_prime.dvd_of_dvd_pow hpow)
   have hip : MvPolynomial.X i ∣ p :=
-    (MvPolynomial.prime_X.dvd_mul.mp ((dvd_mul_right _ _).trans hdiv)).resolve_right hnoti
+    (MvPolynomial.X_prime.dvd_mul.mp ((dvd_mul_right _ _).trans hdiv)).resolve_right hnoti
   have hjp : MvPolynomial.X j ∣ p :=
-    (MvPolynomial.prime_X.dvd_mul.mp ((dvd_mul_left _ _).trans hdiv)).resolve_right hnotj
+    (MvPolynomial.X_prime.dvd_mul.mp ((dvd_mul_left _ _).trans hdiv)).resolve_right hnotj
   obtain ⟨q, rfl⟩ := hip
   have hjq : MvPolynomial.X j ∣ q :=
-    (MvPolynomial.prime_X.dvd_mul.mp hjp).resolve_left (not_X_dvd_X hij.symm)
+    (MvPolynomial.X_prime.dvd_mul.mp hjp).resolve_left (not_X_dvd_X hij.symm)
   obtain ⟨r, rfl⟩ := hjq
   exact Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_span_singleton.mpr ⟨r, by ring⟩)
 

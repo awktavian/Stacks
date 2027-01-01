@@ -141,10 +141,10 @@ theorem bijective_pullbackPiece_prod (i : X ⟶ Z) (j : Y ⟶ Z)
         (AlgebraicGeometry.SheafOfModules.deRhamDifferential
           (Scheme.Hom.deRhamAlgebras ((U b).ι ≫ Z.obj.hom))) n) b0 a0 b)
     refine ⟨z, Prod.ext ?_ ?_⟩
-    · change pullbackPiece i n z = ab.1
+    · show pullbackPiece i n z = ab.1
       rw [pullbackPiece_eq_isoOpensRange, ← ha0]
       exact congrArg _ (congrFun hz true)
-    · change pullbackPiece j n z = ab.2
+    · show pullbackPiece j n z = ab.2
       rw [pullbackPiece_eq_isoOpensRange, ← hb0]
       exact congrArg _ (congrFun hz false)
 
@@ -159,12 +159,12 @@ theorem bijective_pullback_prod (i : X ⟶ Z) (j : Y ⟶ Z)
   · simp only [Prod.mk.injEq] at hab
     ext n
     apply (Φ n).injective
-    change (pullbackPiece i n (a n), pullbackPiece j n (a n)) =
+    show (pullbackPiece i n (a n), pullbackPiece j n (a n)) =
       (pullbackPiece i n (b n), pullbackPiece j n (b n))
     rw [← pullback_apply_component, ← pullback_apply_component, ← pullback_apply_component,
       ← pullback_apply_component, hab.1, hab.2]
   · let z : cohomology Z := DFinsupp.mk (xy.1.support ∪ xy.2.support)
-      (fun n => (Φ n.val).symm (xy.1 n.val, xy.2 n.val))
+      (fun n => (Φ n.1).symm (xy.1 n.1, xy.2 n.1))
     have hz : ∀ n, (pullbackPiece i n (z n), pullbackPiece j n (z n)) = (xy.1 n, xy.2 n) := by
       intro n
       by_cases hn : n ∈ xy.1.support ∪ xy.2.support

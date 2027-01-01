@@ -56,7 +56,7 @@ lemma resHom_resHom {W V U : X.Opens} (h : V ≤ W) (h' : U ≤ V) (s : Γ(X, W)
 
 /-- Restriction from an open to itself is the identity. -/
 lemma resHom_self {W : X.Opens} (s : Γ(X, W)) : resHom (le_refl W) s = s := by
-  change (X.presheaf.map (homOfLE (le_refl W)).op).hom s = s
+  show (X.presheaf.map (homOfLE (le_refl W)).op).hom s = s
   rw [show (homOfLE (le_refl W)).op = 𝟙 (op W) from rfl, X.presheaf.map_id]
   rfl
 
@@ -112,18 +112,18 @@ def denomSnd (W : X.Opens) : denomPairs u W →ₗ[Γ(X, W)] Γ(X, W) :=
 
 omit [IsReduced X] in
 /-- `denomFst` sends a denominator pair to its first component. -/
-@[simp] lemma denomFst_apply {W : X.Opens} (p : denomPairs u W) : denomFst u W p = p.val.1 := rfl
+@[simp] lemma denomFst_apply {W : X.Opens} (p : denomPairs u W) : denomFst u W p = p.1.1 := rfl
 
 omit [IsReduced X] in
 /-- `denomSnd` sends a denominator pair to its second component. -/
-@[simp] lemma denomSnd_apply {W : X.Opens} (p : denomPairs u W) : denomSnd u W p = p.val.2 := rfl
+@[simp] lemma denomSnd_apply {W : X.Opens} (p : denomPairs u W) : denomSnd u W p = p.1.2 := rfl
 
 /-- A denominator pair is determined by its first component. -/
 lemma injective_denomFst (hΩ : Dense (Ω : Set X)) (W : X.Opens) :
     Function.Injective (denomFst u W) := by
   intro p q h
   refine Subtype.ext (Prod.ext h (injective_resHom_inf hΩ W ?_))
-  rw [(mem_denomPairs_iff u _).mp p.property, (mem_denomPairs_iff u _).mp q.property]
+  rw [(mem_denomPairs_iff u _).mp p.2, (mem_denomPairs_iff u _).mp q.2]
   exact congrArg _ (congrArg _ h)
 
 /-- The symmetry `(u * f) * g = (u * g) * f` of the form on denominator pairs: both sides
@@ -133,7 +133,7 @@ lemma denomSnd_mul_denomFst_comm (hΩ : Dense (Ω : Set X)) (W : X.Opens)
     denomSnd u W p * denomFst u W q = denomSnd u W q * denomFst u W p := by
   refine injective_resHom_inf hΩ W ?_
   simp only [denomSnd_apply, denomFst_apply, map_mul]
-  rw [(mem_denomPairs_iff u _).mp p.property, (mem_denomPairs_iff u _).mp q.property]
+  rw [(mem_denomPairs_iff u _).mp p.2, (mem_denomPairs_iff u _).mp q.2]
   ring
 
 /-- The quadratic datum of the denominators of `u` over `W`: the module of denominator pairs
@@ -146,7 +146,7 @@ def denomDatum (hΩ : Dense (Ω : Set X)) (W : X.Opens) :
 /-- The form of `denomDatum` sends `(p, q)` to `p.2 * q.1`. -/
 @[simp] lemma denomDatum_form_apply (hΩ : Dense (Ω : Set X)) (W : X.Opens)
     (p q : denomPairs u W) :
-    (denomDatum u hΩ W).form p q = p.val.2 * q.val.1 := rfl
+    (denomDatum u hΩ W).form p q = p.1.2 * q.1.1 := rfl
 
 /-- The algebra of denominators of `u` over `W`: the ring `Γ(X, W) ⊕ ℐ(W)` with the
 multiplication `(a, f) * (b, g) = (a * b + (u * f) * g, a • g + b • f)`. -/
@@ -158,8 +158,8 @@ abbrev denomExt (hΩ : Dense (Ω : Set X)) (W : X.Opens) : Type u :=
 /-- Restriction of denominator pairs along an inclusion of opens: both components are
 restricted, and the defining equation restricts with them. -/
 def denomPairsRes {W W' : X.Opens} (h : W' ≤ W) : denomPairs u W →+ denomPairs u W' where
-  toFun p := ⟨(resHom h p.val.1, resHom h p.val.2), by
-    have hp := congrArg (resHom (inf_le_inf h (le_refl Ω))) ((mem_denomPairs_iff u _).mp p.property)
+  toFun p := ⟨(resHom h p.1.1, resHom h p.1.2), by
+    have hp := congrArg (resHom (inf_le_inf h (le_refl Ω))) ((mem_denomPairs_iff u _).mp p.2)
     rw [map_mul] at hp
     simpa only [mem_denomPairs_iff, resHom_resHom] using hp⟩
   map_zero' := by apply Subtype.ext; simp
@@ -168,7 +168,7 @@ def denomPairsRes {W W' : X.Opens} (h : W' ≤ W) : denomPairs u W →+ denomPai
 omit [IsReduced X] in
 /-- The restriction of a denominator pair is the pair of restrictions of its components. -/
 @[simp] lemma denomPairsRes_coe {W W' : X.Opens} (h : W' ≤ W) (p : denomPairs u W) :
-    (denomPairsRes u h p).val = (resHom h p.val.1, resHom h p.val.2) := rfl
+    (denomPairsRes u h p).1 = (resHom h p.1.1, resHom h p.1.2) := rfl
 
 /-- Restriction in the algebra of denominators of `u`, as a ring homomorphism. -/
 def denomExtRes (hΩ : Dense (Ω : Set X)) {W W' : X.Opens} (h : W' ≤ W) :
@@ -283,8 +283,8 @@ lemma exists_pow_mul_eq_denomExtRes (z : denomExt u hΩ (X.basicOpen r)) :
         (resHom (X.basicOpen_le r) r) ^ n = denomExtRes u hΩ (X.basicOpen_le r) y := by
   have := hU.isLocalization_basicOpen r
   obtain ⟨b, hb⟩ := IsLocalization.exist_integer_multiples_of_finite (Submonoid.powers r)
-    (fun i : Fin 3 => ![z.fst, z.snd.val.1, z.snd.val.2] i)
-  obtain ⟨n, hn⟩ := Submonoid.mem_powers_iff (b : Γ(X, U)) r |>.mp b.property
+    (fun i : Fin 3 => ![z.fst, z.snd.1.1, z.snd.1.2] i)
+  obtain ⟨n, hn⟩ := Submonoid.mem_powers_iff (b : Γ(X, U)) r |>.mp b.2
   obtain ⟨a', ha'⟩ := hb 0
   obtain ⟨f', hf'⟩ := hb 1
   obtain ⟨s', hs'⟩ := hb 2
@@ -299,7 +299,7 @@ lemma exists_pow_mul_eq_denomExtRes (z : denomExt u hΩ (X.basicOpen r)) :
     ring
   have hmem : (r * f', r * s') ∈ denomPairs u U := by
     rw [mem_denomPairs_iff]
-    have hp := (mem_denomPairs_iff u z.snd.val).mp z.snd.property
+    have hp := (mem_denomPairs_iff u z.snd.1).mp z.snd.2
     have h1 := congrArg (resHom (inf_le_left : X.basicOpen r ⊓ Ω ≤ X.basicOpen r)) hf'
     have h2 := congrArg (resHom (inf_le_left : X.basicOpen r ⊓ Ω ≤ X.basicOpen r)) hs'
     rw [map_mul, map_pow] at h1 h2
@@ -326,7 +326,7 @@ lemma exists_pow_mul_eq_denomExtRes (z : denomExt u hΩ (X.basicOpen r)) :
     exact (key z.fst a' ha').symm
   · rw [Ext.snd_mul_algebraMap, snd_denomExtRes, Ext.snd_mk, denomPairsRes_coe,
       Submodule.coe_smul]
-    exact Prod.ext (key z.snd.val.1 f' hf').symm (key z.snd.val.2 s' hs').symm
+    exact Prod.ext (key z.snd.1.1 f' hf').symm (key z.snd.1.2 s' hs').symm
 
 include hU in
 /-- **The algebra of denominators is quasi-coherent**: its sections over the basic open set of
@@ -343,7 +343,7 @@ theorem isLocalization_away_denomExt :
         (resHom (X.basicOpen_le r) a) := denomExtRes_algebraMap u hΩ _
   refine ⟨?_, ?_, ?_⟩
   · rintro ⟨-, n, rfl⟩
-    change IsUnit (denomExtRes u hΩ (X.basicOpen_le r)
+    show IsUnit (denomExtRes u hΩ (X.basicOpen_le r)
       (algebraMap Γ(X, U) (denomExt u hΩ U) r ^ n))
     rw [map_pow, hx]
     exact ((IsLocalization.map_units Γ(X, X.basicOpen r)
@@ -352,7 +352,7 @@ theorem isLocalization_away_denomExt :
   · intro z
     obtain ⟨n, y, hy⟩ := exists_pow_mul_eq_denomExtRes u hΩ hU r z
     refine ⟨⟨y, ⟨algebraMap Γ(X, U) (denomExt u hΩ U) r ^ n, n, rfl⟩⟩, ?_⟩
-    change z * denomExtRes u hΩ (X.basicOpen_le r)
+    show z * denomExtRes u hΩ (X.basicOpen_le r)
         (algebraMap Γ(X, U) (denomExt u hΩ U) r ^ n)
       = denomExtRes u hΩ (X.basicOpen_le r) y
     rw [map_pow, hx]
@@ -364,9 +364,9 @@ theorem isLocalization_away_denomExt :
       IsLocalization.exists_of_eq (M := Submonoid.powers r) (S := Γ(X, X.basicOpen r))
         (by rwa [algebraMap_basicOpen_apply, algebraMap_basicOpen_apply])
     obtain ⟨c₁, h₁⟩ := ex _ _ (congrArg Ext.fst h)
-    obtain ⟨c₂, h₂⟩ := ex _ _ (congrArg (fun p => (Ext.snd p).val.1) h)
-    obtain ⟨c₃, h₃⟩ := ex _ _ (congrArg (fun p => (Ext.snd p).val.2) h)
-    obtain ⟨N, hN⟩ := mul_mem (mul_mem c₁.property c₂.property) c₃.property
+    obtain ⟨c₂, h₂⟩ := ex _ _ (congrArg (fun p => (Ext.snd p).1.1) h)
+    obtain ⟨c₃, h₃⟩ := ex _ _ (congrArg (fun p => (Ext.snd p).1.2) h)
+    obtain ⟨N, hN⟩ := mul_mem (mul_mem c₁.2 c₂.2) c₃.2
     replace hN : r ^ N = (c₁ : Γ(X, U)) * c₂ * c₃ := hN
     refine ⟨⟨algebraMap Γ(X, U) (denomExt u hΩ U) r ^ N, N, rfl⟩, ?_⟩
     have hrN : ∀ w : denomExt u hΩ U,
@@ -377,7 +377,7 @@ theorem isLocalization_away_denomExt :
       rw [← map_pow, hN, mul_comm]
       exact Ext.ext' ((Ext.fst_mul_algebraMap w _).trans (mul_comm _ _))
         (Ext.snd_mul_algebraMap w _)
-    change (algebraMap Γ(X, U) (denomExt u hΩ U) r ^ N : denomExt u hΩ U) * y
+    show (algebraMap Γ(X, U) (denomExt u hΩ U) r ^ N : denomExt u hΩ U) * y
       = (algebraMap Γ(X, U) (denomExt u hΩ U) r ^ N : denomExt u hΩ U) * y'
     rw [hrN, hrN]
     refine Ext.ext' ?_ (Subtype.ext ?_)
@@ -385,9 +385,9 @@ theorem isLocalization_away_denomExt :
       linear_combination ((c₂ : Γ(X, U)) * c₃) * h₁
     · simp only [Ext.snd_mk, Submodule.coe_smul]
       refine Prod.ext ?_ ?_
-      · change ((c₁ : Γ(X, U)) * c₂ * c₃) * y.snd.val.1 = ((c₁ : Γ(X, U)) * c₂ * c₃) * y'.snd.val.1
+      · show ((c₁ : Γ(X, U)) * c₂ * c₃) * y.snd.1.1 = ((c₁ : Γ(X, U)) * c₂ * c₃) * y'.snd.1.1
         linear_combination ((c₁ : Γ(X, U)) * c₃) * h₂
-      · change ((c₁ : Γ(X, U)) * c₂ * c₃) * y.snd.val.2 = ((c₁ : Γ(X, U)) * c₂ * c₃) * y'.snd.val.2
+      · show ((c₁ : Γ(X, U)) * c₂ * c₃) * y.snd.1.2 = ((c₁ : Γ(X, U)) * c₂ * c₃) * y'.snd.1.2
         linear_combination ((c₁ : Γ(X, U)) * c₂) * h₃
 
 end Localization
@@ -411,7 +411,7 @@ lemma coequifibered_denomAffineStructureMap :
     (denomAffineStructureMap u hΩ).Coequifibered := by
   rw [Scheme.AffineZariskiSite.coequifibered_iff_forall_isLocalizationAway]
   intro U r
-  exact isLocalization_away_denomExt u hΩ U.property r
+  exact isLocalization_away_denomExt u hΩ U.2 r
 
 /-- The relative gluing datum of the algebra of denominators of `u`. -/
 def denomGluingData : (Scheme.AffineZariskiSite.directedCover X).RelativeGluingData :=
@@ -431,14 +431,14 @@ def denomSpecToBase : denomSpec u hΩ ⟶ X := (denomGluingData u hΩ).toBase
 /-- The chart of the relative spectrum over an affine open `U` of the base: the spectrum of the
 sections of the algebra over `U`. -/
 def denomChart (U : X.AffineZariskiSite) :
-    Spec ((denomPresheaf u hΩ).obj (op U.val)) ⟶ denomSpec u hΩ :=
+    Spec ((denomPresheaf u hΩ).obj (op U.1)) ⟶ denomSpec u hΩ :=
   colimit.ι (denomGluingData u hΩ).functor U
 
 /-- The chart over `U` followed by the structure morphism is the spectrum of the structure map
 over `U` followed by the inclusion of `U`. -/
 lemma denomChart_comp_toBase (U : X.AffineZariskiSite) :
     denomChart u hΩ U ≫ denomSpecToBase u hΩ
-      = Spec.map ((denomStructureMap u hΩ).app (op U.val)) ≫ U.property.fromSpec := by
+      = Spec.map ((denomStructureMap u hΩ).app (op U.1)) ≫ U.2.fromSpec := by
   refine ((denomGluingData u hΩ).ι_toBase U).trans ?_
   rw [IsAffineOpen.fromSpec, ← Category.assoc]
   rfl
@@ -450,9 +450,9 @@ instance isOpenImmersion_denomChart (U : X.AffineZariskiSite) :
 
 /-- The image of the chart over `U` is the preimage of `U` under the structure morphism. -/
 lemma opensRange_denomChart (U : X.AffineZariskiSite) :
-    (denomChart u hΩ U).opensRange = denomSpecToBase u hΩ ⁻¹ᵁ U.val :=
+    (denomChart u hΩ U).opensRange = denomSpecToBase u hΩ ⁻¹ᵁ U.1 :=
   (((denomGluingData u hΩ).toBase_preimage_eq_opensRange_ι U).symm.trans
-    (congrArg _ (Scheme.Opens.opensRange_ι U.val)))
+    (congrArg _ (Scheme.Opens.opensRange_ι U.1)))
 
 /-- Transfer of a property respecting isomorphisms from an arbitrary cartesian square to the
 canonical pullback of the same cospan. -/
@@ -478,9 +478,9 @@ instance isIntegralHom_denomSpecToBase : IsIntegralHom (denomSpecToBase u hΩ) :
     (Scheme.AffineZariskiSite.directedCover X)).mpr fun U => ?_
   refine prop_pullback_snd_of_isPullback
     ((denomGluingData u hΩ).isPullback_natTrans_ι_toBase U).flip ?_
-  have h1 : IsIntegralHom (Spec.map ((denomStructureMap u hΩ).app (op U.val))) :=
+  have h1 : IsIntegralHom (Spec.map ((denomStructureMap u hΩ).app (op U.1))) :=
     IsIntegralHom.SpecMap_iff.mpr fun y => Ext.isIntegral_elem y
-  change IsIntegralHom (Spec.map ((denomStructureMap u hΩ).app (op U.val)) ≫ U.property.isoSpec.inv)
+  change IsIntegralHom (Spec.map ((denomStructureMap u hΩ).app (op U.1)) ≫ U.2.isoSpec.inv)
   infer_instance
 
 /-- **The relative spectrum of the algebra of denominators is surjective over the base**: the
@@ -490,10 +490,10 @@ instance surjective_denomSpecToBase : Surjective (denomSpecToBase u hΩ) := by
     (Scheme.AffineZariskiSite.directedCover X)).mpr fun U => ?_
   refine prop_pullback_snd_of_isPullback
     ((denomGluingData u hΩ).isPullback_natTrans_ι_toBase U).flip ?_
-  have h1 : Surjective (Spec.map ((denomStructureMap u hΩ).app (op U.val))) :=
+  have h1 : Surjective (Spec.map ((denomStructureMap u hΩ).app (op U.1))) :=
     surjective_specMap_of_exists_isPrime_comap_eq _ fun 𝔮 h𝔮 =>
-      Ext.exists_isPrime_comap_eq (d := denomDatum u hΩ U.val) 𝔮
-  change Surjective (Spec.map ((denomStructureMap u hΩ).app (op U.val)) ≫ U.property.isoSpec.inv)
+      Ext.exists_isPrime_comap_eq (d := denomDatum u hΩ U.1) 𝔮
+  change Surjective (Spec.map ((denomStructureMap u hΩ).app (op U.1)) ≫ U.2.isoSpec.inv)
   infer_instance
 
 /-! ### The square root above `Ω` -/
@@ -534,14 +534,14 @@ lemma app_specMap_comp_fromSpec {R : CommRingCat.{u}} {V : X.Opens} (hV : IsAffi
 /-- **The square root above `Ω`.** If the image of a section `s` over `W` in the algebra of
 denominators over an affine open `U ≤ W` of the base is a square, then the image of `s` in the
 local ring of the relative spectrum at every point above `U` is a square. -/
-lemma isSquare_germ_denomSpecToBase (U : X.AffineZariskiSite) {W : X.Opens} (hUW : U.val ≤ W)
-    (s : Γ(X, W)) (hs : IsSquare ((denomStructureMap u hΩ).app (op U.val) (resHom hUW s)))
-    (p : denomSpec u hΩ) (hp : denomSpecToBase u hΩ p ∈ U.val) :
+lemma isSquare_germ_denomSpecToBase (U : X.AffineZariskiSite) {W : X.Opens} (hUW : U.1 ≤ W)
+    (s : Γ(X, W)) (hs : IsSquare ((denomStructureMap u hΩ).app (op U.1) (resHom hUW s)))
+    (p : denomSpec u hΩ) (hp : denomSpecToBase u hΩ p ∈ U.1) :
     IsSquare ((denomSpec u hΩ).presheaf.germ (denomSpecToBase u hΩ ⁻¹ᵁ W) p (hUW hp)
       ((denomSpecToBase u hΩ).app W s)) := by
   have hgsq : IsSquare ((denomChart u hΩ U ≫ denomSpecToBase u hΩ).app W s) := by
     rw [denomChart_comp_toBase,
-      app_specMap_comp_fromSpec U.property ((denomStructureMap u hΩ).app (op U.val)) hUW]
+      app_specMap_comp_fromSpec U.2 ((denomStructureMap u hΩ).app (op U.1)) hUW]
     simp only [CommRingCat.comp_apply]
     exact (hs.map _).map _
   obtain ⟨z, rfl⟩ : p ∈ Set.range (denomChart u hΩ U) := by
@@ -551,7 +551,7 @@ lemma isSquare_germ_denomSpecToBase (U : X.AffineZariskiSite) {W : X.Opens} (hUW
   have hgs := Scheme.Hom.germ_stalkMap_apply (f := denomChart u hΩ U)
     (denomSpecToBase u hΩ ⁻¹ᵁ W) z (hUW hp) ((denomSpecToBase u hΩ).app W s)
   rw [hgs]
-  exact hgsq.map ((Spec ((denomPresheaf u hΩ).obj (op U.val))).presheaf.germ
+  exact hgsq.map ((Spec ((denomPresheaf u hΩ).obj (op U.1))).presheaf.germ
     (denomChart u hΩ U ⁻¹ᵁ (denomSpecToBase u hΩ ⁻¹ᵁ W)) z (hUW hp)).hom
 
 include hΩ in

@@ -34,10 +34,6 @@ pro-isomorphic towers are isomorphic ([Stacks, Tag 0H9L]).
 * [Stacks Project, Tag 0H9L](https://stacks.math.columbia.edu/tag/0H9L)
 -/
 
-attribute [local instance]
-  AlgebraicGeometry.RingedSite.isRightAdjoint_objectProperty_isDerivedComplete
-attribute [local instance] MorphismOfTopoi.commShift_constantDerivedPullback
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite AlgebraicGeometry
@@ -67,7 +63,7 @@ theorem isDerivedComplete_shift
   let A := SheafOfModules.{u} R
   let : Linear (CatCenter A) A := Linear.ofRingMorphism (RingHom.id (CatCenter A))
   let : ∀ V : (Over U)ᵒᵖ, IsMulCommutative (R.obj.obj V) := fun V ↦ by
-    change IsMulCommutative (X.O.obj.obj (Opposite.op V.unop.left))
+    show IsMulCommutative (X.O.obj.obj (Opposite.op V.unop.left))
     infer_instance
   let F := SheafOfModules.overFunctor.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)) U
   obtain ⟨hAdd, hLim, hColim, hProducts, hComplete⟩ := hK U f hf
@@ -294,16 +290,13 @@ instance isRightAdjoint_constantDerivedPushforward :
     (constantRingedToposHom Λ f)).isRightAdjoint
 
 /-- The derived pushforward `Rf_*` along `constantRingedToposHom Λ f` commutes with shifts. -/
-@[instance_reducible]
-def commShift_constantDerivedPushforward :
+instance commShift_constantDerivedPushforward :
     (constantDerivedPushforward Λ f).CommShift ℤ :=
   (Stacks.Cohomology.DerivedPullbackOfToposHom.derivedAdjunction
     (constantRingedToposHom Λ f)).rightAdjointCommShift ℤ
 
-attribute [local instance] commShift_constantDerivedPushforward
-
 /-- The derived pushforward `Rf_*` along `constantRingedToposHom Λ f` is a triangulated functor. -/
-theorem isTriangulated_constantDerivedPushforward :
+instance isTriangulated_constantDerivedPushforward :
     (constantDerivedPushforward Λ f).IsTriangulated :=
   letI : (constantDerivedPullback Λ f).IsTriangulated :=
     Stacks.Cohomology.DerivedPullbackOfToposHom.derivedPullback_isTriangulated
@@ -315,17 +308,15 @@ theorem isTriangulated_constantDerivedPushforward :
   (Stacks.Cohomology.DerivedPullbackOfToposHom.derivedAdjunction
     (constantRingedToposHom Λ f)).isTriangulated_rightAdjoint
 
-attribute [local instance] MorphismOfTopoi.isTriangulated_constantDerivedPushforward
-
 /-- **[Stacks, Tag 0A07] along `MorphismOfTopoi.constantRingedToposHom`**: `Rf_*` carries a derived
 limit of a tower to a derived limit of the image tower. -/
 theorem isDerivedLimit_map_constantDerivedPushforward
     (T : ℕᵒᵖ ⥤ DerivedCategory (SheafOfModules.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (RingedSite.constant K Λ).O)))
+      (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.constant K Λ).O)))
     [HasProduct fun n : ℕ ↦ T.obj ⟨n⟩]
     [HasProduct fun n : ℕ ↦ (T ⋙ constantDerivedPushforward Λ f).obj ⟨n⟩]
     (L : DerivedCategory (SheafOfModules.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (RingedSite.constant K Λ).O)))
+      (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.constant K Λ).O)))
     (hL : IsDerivedLimit T L) :
     IsDerivedLimit (T ⋙ constantDerivedPushforward Λ f)
       ((constantDerivedPushforward Λ f).obj L) := by
@@ -339,9 +330,9 @@ variable [IsNoetherianRing Λ] (I : Ideal Λ)
 derived limit of `n ↦ Rf_*(E ⊗^𝐋_Λ (Λ/Iⁿ)̲)`**: the two towers are pro-isomorphic. -/
 theorem isDerivedLimit_constantAdicTower_derivedPushforward_of_isDerivedLimit
     (E : DerivedCategory (SheafOfModules.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (RingedSite.constant K Λ).O)))
+      (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.constant K Λ).O)))
     (L : DerivedCategory (SheafOfModules.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (RingedSite.constant J Λ).O)))
+      (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.constant J Λ).O)))
     (hL : IsDerivedLimit (RingedSite.constantAdicTower K Λ I E ⋙ constantDerivedPushforward Λ f)
       L) :
     IsDerivedLimit (RingedSite.constantAdicTower J Λ I ((constantDerivedPushforward Λ f).obj E))
@@ -358,7 +349,7 @@ is `Rf_*E` in `D(𝒞, Λ)`. -/
 @[stacks 099N "(1)"]
 theorem isDerivedComplete_constantDerivedPushforward
     (E : DerivedCategory (SheafOfModules.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (RingedSite.constant K Λ).O)))
+      (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.constant K Λ).O)))
     (hE : RingedSite.IsDerivedComplete.{u, u, u, u} (RingedSite.constant K Λ)
       (RingedSite.constantIdealSheaf K Λ I) E) :
     RingedSite.IsDerivedComplete.{u, u, u, u} (RingedSite.constant J Λ)
@@ -372,7 +363,7 @@ theorem isDerivedComplete_constantDerivedPushforward
 every `E` in `D(𝒟, Λ)`. Both sides are derived limits of pro-isomorphic towers. -/
 theorem nonempty_iso_derivedCompletion_constantDerivedPushforward
     (E : DerivedCategory (SheafOfModules.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (RingedSite.constant K Λ).O))) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.constant K Λ).O))) :
     Nonempty ((RingedSite.derivedCompletion (RingedSite.constant J Λ)
         (RingedSite.constantIdealSheaf J Λ I)).obj ((constantDerivedPushforward Λ f).obj E) ≅
       (constantDerivedPushforward Λ f).obj ((RingedSite.derivedCompletion
@@ -389,7 +380,7 @@ theorem nonempty_iso_derivedCompletion_constantDerivedPushforward
 completion. -/
 private theorem isZero_derivedCompletion_constantDerivedPushforward
     {E : DerivedCategory (SheafOfModules.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (RingedSite.constant K Λ).O))}
+      (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.constant K Λ).O))}
     (hE : IsZero ((RingedSite.derivedCompletion (RingedSite.constant K Λ)
       (RingedSite.constantIdealSheaf K Λ I)).obj E)) :
     IsZero ((RingedSite.derivedCompletion (RingedSite.constant J Λ)
@@ -408,7 +399,7 @@ that precomposition with `Rf_*(E ⟶ E^∧)` is bijective on maps into derived-c
 which characterizes the derived completion. -/
 theorem isIso_derivedCompletionComparisonApp_constantDerivedPushforward
     (E : DerivedCategory (SheafOfModules.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (RingedSite.constant K Λ).O))) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.constant K Λ).O))) :
     IsIso (RingedSite.derivedCompletionComparisonApp (RingedSite.constantIdealSheaf K Λ I)
       (RingedSite.constantIdealSheaf J Λ I) (constantDerivedPushforward Λ f)
       (fun L hL => isDerivedComplete_constantDerivedPushforward Λ f I L hL) E) := by

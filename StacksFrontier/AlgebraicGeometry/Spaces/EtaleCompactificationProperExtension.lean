@@ -86,25 +86,24 @@ is the inverse image under `b` of the range of `j`; this is Stacks 085T part (1)
 isomorphism over the complement of `Zc`. -/
 theorem exists_lift_range_eq_preimage_of_isBlowupAlong {Y Y' : AlgebraicSpaces B S hS}
     {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hV : IsAlgebraicSpace B S hS V)
-    {Zc : ClosedSubspaces B S hS Y.obj} {b : Y' ⟶ Y} (hbl : IsBlowupAlong B S hS Zc b)
-    (j : V ⟶ Y.obj)
-    (hdisj : Disjoint (subspacePointSet B S hS Y.obj (Subfunctor.range j))
-      (subspacePointSet B S hS Y.obj Zc.val)) :
-    ∃ jl : V ⟶ Y'.obj, jl ≫ b.hom = j ∧
+    {Zc : ClosedSubspaces B S hS Y.1} {b : Y' ⟶ Y} (hbl : IsBlowupAlong B S hS Zc b)
+    (j : V ⟶ Y.1)
+    (hdisj : Disjoint (subspacePointSet B S hS Y.1 (Subfunctor.range j))
+      (subspacePointSet B S hS Y.1 Zc.1)) :
+    ∃ jl : V ⟶ Y'.1, jl ≫ b.hom = j ∧
       Subfunctor.range jl = (Subfunctor.range j).preimage b.hom := by
   set O := openComplementOfClosedSubspace B S hS Y Zc
   have hiso := isIso_fromPreimage_openComplement hbl
   -- `j` factors through the complement of the centre.
-  obtain ⟨k, hk⟩ := (factorsThrough_openSubspace_iff_points B S hS Y.property hV O.val
-      O.property j).2 (by
+  obtain ⟨k, hk⟩ := (factorsThrough_openSubspace_iff_points B S hS Y.2 hV O.1 O.2 j).2 (by
     rintro _ ⟨v, rfl⟩
-    have hmem : pointsMap B S hS V j v ∈ subspacePointSet B S hS Y.obj (Subfunctor.range j) :=
+    have hmem : pointsMap B S hS V j v ∈ subspacePointSet B S hS Y.1 (Subfunctor.range j) :=
       ⟨pointsMap B S hS V (Subfunctor.toRange j) v, by
         rw [← pointsMap_comp_apply, Subfunctor.toRange_ι]⟩
-    change _ ∈ subspacePointSet B S hS Y.obj O.val
+    show _ ∈ subspacePointSet B S hS Y.1 O.1
     rw [subspacePointSet_openComplement]
     exact fun h => Set.disjoint_left.1 hdisj hmem h)
-  set jl : V ⟶ Y'.obj := k ≫ inv (O.val.fromPreimage b.hom) ≫ (O.val.preimage b.hom).ι with hjl
+  set jl : V ⟶ Y'.1 := k ≫ inv (O.1.fromPreimage b.hom) ≫ (O.1.preimage b.hom).ι with hjl
   have hjlb : jl ≫ b.hom = j := by
     rw [hjl, Category.assoc, Category.assoc, ← Subfunctor.fromPreimage_ι, IsIso.inv_hom_id_assoc,
       hk]
@@ -112,18 +111,18 @@ theorem exists_lift_range_eq_preimage_of_isBlowupAlong {Y Y' : AlgebraicSpaces B
   · rintro W _ ⟨v, rfl⟩
     exact ⟨v, (CategoryTheory.congr_fun (NatTrans.congr_app hjlb W) v).symm⟩
   · rintro W y ⟨v, hv⟩
-    have hyO : b.hom.app W y ∈ O.val.obj W := by
+    have hyO : b.hom.app W y ∈ O.1.obj W := by
       rw [← hv, ← CategoryTheory.congr_fun (NatTrans.congr_app hk W) v]
-      exact (k.app W v).property
-    have hfp : (O.val.fromPreimage b.hom).app W ⟨y, hyO⟩ = k.app W v := by
+      exact (k.app W v).2
+    have hfp : (O.1.fromPreimage b.hom).app W ⟨y, hyO⟩ = k.app W v := by
       apply Subtype.ext
-      change b.hom.app W y = (k ≫ O.val.ι).app W v
+      show b.hom.app W y = (k ≫ O.1.ι).app W v
       rw [hk, hv]
     refine ⟨v, ?_⟩
-    change (k ≫ inv (O.val.fromPreimage b.hom) ≫ (O.val.preimage b.hom).ι).app W v = y
+    show (k ≫ inv (O.1.fromPreimage b.hom) ≫ (O.1.preimage b.hom).ι).app W v = y
     simp only [NatTrans.comp_app, types_comp_apply]
     rw [← hfp]
-    have := Iso.hom_inv_id_app_apply (asIso (O.val.fromPreimage b.hom)) W ⟨y, hyO⟩
+    have := Iso.hom_inv_id_app_apply (asIso (O.1.fromPreimage b.hom)) W ⟨y, hyO⟩
     rw [asIso_hom, asIso_inv] at this
     rw [this]
     rfl
@@ -138,23 +137,22 @@ over `T`. -/
 @[stacks 0F4A]
 theorem exists_isAdmissibleBlowup_isProper_extension_of_isEtale
     (hZ : B.Contains (⊤_ Scheme.{u})) {T U V Y : AlgebraicSpaces B S hS}
-    (hTqc : IsQuasiCompactSpace B S hS T.obj) (hTqs : IsAbsolutelyQuasiSeparated B S hS hZ T.obj)
-    (g : U.obj ⟶ T.obj) (hgft : IsFiniteType B S hS g) (hgsep : IsSeparated B S hS g)
-    (f : V.obj ⟶ U.obj) (_hf : IsEtale B S hS f)
-    (j : V.obj ⟶ Y.obj) (p : Y.obj ⟶ T.obj) (hj : IsOpenImmersion B S hS j)
+    (hTqc : IsQuasiCompactSpace B S hS T.1) (hTqs : IsAbsolutelyQuasiSeparated B S hS hZ T.1)
+    (g : U.1 ⟶ T.1) (hgft : IsFiniteType B S hS g) (hgsep : IsSeparated B S hS g)
+    (f : V.1 ⟶ U.1) (_hf : IsEtale B S hS f)
+    (j : V.1 ⟶ Y.1) (p : Y.1 ⟶ T.1) (hj : IsOpenImmersion B S hS j)
     (hjqc : IsQuasiCompact B S hS j) (hp : IsProper B S hS p) (hcomm : j ≫ p = f ≫ g) :
     ∃ (Y' : AlgebraicSpaces B S hS) (b : Y' ⟶ Y),
       IsAdmissibleBlowup B S hS
-        ⟨Subfunctor.range j, isOpenSubspace_subfunctorRange B S hS V.property hj⟩ b ∧
-      ∃ (V' : OpenSubspaces B S hS Y'.obj) (e : V.obj ⟶
-          V'.val.toFunctor) (q : V'.val.toFunctor ⟶ U.obj),
-        Subfunctor.range (e ≫ V'.val.ι) = (Subfunctor.range j).preimage b.hom ∧
-          e ≫ V'.val.ι ≫ b.hom = j ∧ IsProper B S hS q ∧ e ≫ q = f ∧
-            q ≫ g = V'.val.ι ≫ b.hom ≫ p := by
+        ⟨Subfunctor.range j, isOpenSubspace_subfunctorRange B S hS V.2 hj⟩ b ∧
+      ∃ (V' : OpenSubspaces B S hS Y'.1) (e : V.1 ⟶ V'.1.toFunctor) (q : V'.1.toFunctor ⟶ U.1),
+        Subfunctor.range (e ≫ V'.1.ι) = (Subfunctor.range j).preimage b.hom ∧
+          e ≫ V'.1.ι ≫ b.hom = j ∧ IsProper B S hS q ∧ e ≫ q = f ∧
+            q ≫ g = V'.1.ι ≫ b.hom ≫ p := by
   classical
   have _ : Mono j := mono_of_presheaf_isOpenImmersion hj
-  set Vo : OpenSubspaces B S hS Y.obj :=
-    ⟨Subfunctor.range j, isOpenSubspace_subfunctorRange B S hS V.property hj⟩ with hVo
+  set Vo : OpenSubspaces B S hS Y.1 :=
+    ⟨Subfunctor.range j, isOpenSubspace_subfunctorRange B S hS V.2 hj⟩ with hVo
   let pB : Y ⟶ T := ObjectProperty.homMk p
   let gB : U ⟶ T := ObjectProperty.homMk g
   let P := AlgebraicSpaces.fiberProduct B S hS pB gB
@@ -164,51 +162,49 @@ theorem exists_isAdmissibleBlowup_isProper_extension_of_isEtale
   have hγfst : γ.hom ≫ fstB.hom = j := pullback.lift_fst _ _ _
   have hγsnd : γ.hom ≫ sndB.hom = f := pullback.lift_snd _ _ _
   -- `Y` is quasi-compact and quasi-separated.
-  have hYqc : IsQuasiCompactSpace B S hS Y.obj :=
-    (hp.isFiniteType.2 T.obj T.property hTqc (𝟙 T.obj)).of_iso B S hS (asIso
-        (pullback.snd (𝟙 T.obj) p))
-  have hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj :=
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ Y.property hTqs
+  have hYqc : IsQuasiCompactSpace B S hS Y.1 :=
+    (hp.isFiniteType.2 T.1 T.2 hTqc (𝟙 T.1)).of_iso B S hS (asIso (pullback.snd (𝟙 T.1) p))
+  have hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1 :=
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ Y.2 hTqs
       (isQuasiSeparated_of_isSeparated B S hS hp.isSeparated)
   -- `V ⊆ Y` is quasi-compact.
-  have hVqc : IsQuasiCompactSpace B S hS V.obj :=
-    (hjqc Y.obj Y.property hYqc (𝟙 Y.obj)).of_iso B S hS (asIso (pullback.snd (𝟙 Y.obj) j))
-  have hVoqc : IsQuasiCompactSpace B S hS Vo.val.toFunctor :=
+  have hVqc : IsQuasiCompactSpace B S hS V.1 :=
+    (hjqc Y.1 Y.2 hYqc (𝟙 Y.1)).of_iso B S hS (asIso (pullback.snd (𝟙 Y.1) j))
+  have hVoqc : IsQuasiCompactSpace B S hS Vo.1.toFunctor :=
     hVqc.of_iso B S hS (asIso (Subfunctor.toRange j))
-  have hVoι : IsQuasiCompact B S hS Vo.val.ι :=
+  have hVoι : IsQuasiCompact B S hS Vo.1.ι :=
     (isQuasiCompact_iff_isQuasiCompactSpace_openSubspace B S hS hZ Y hYqc hYqs Vo).2 hVoqc
   -- The projection `Y ×_T U ⟶ Y` is separated and of finite type.
   have hfstsep : IsSeparated B S hS fstB.hom :=
     isSeparated_pullback_fst_of_snd B S hS g p (isSeparated_pullback B S hS g p hgsep)
   have hfstft : IsFiniteType B S hS fstB.hom :=
-    IsFiniteType.of_isPullback B S hS (IsPullback.of_hasPullback p g) U.property T.property hgft
+    IsFiniteType.of_isPullback B S hS (IsPullback.of_hasPullback p g) U.2 T.2 hgft
   -- The scheme-theoretic image `Z` of the graph, and Stacks 0CP3.
-  let Z := schemeTheoreticImage B S hS γ.hom P.property
-  have hZι : toSchemeTheoreticImage B S hS γ.hom ≫ Z.val.ι = γ.hom :=
+  let Z := schemeTheoreticImage B S hS γ.hom P.2
+  have hZι : toSchemeTheoreticImage B S hS γ.hom ≫ Z.1.ι = γ.hom :=
     toSchemeTheoreticImage_ι B S hS γ.hom
-  let s : Vo.val.toFunctor ⟶ P.obj := inv (Subfunctor.toRange j) ≫ γ.hom
-  have hs : s ≫ fstB.hom = Vo.val.ι := by
-    change (inv (Subfunctor.toRange j) ≫ γ.hom) ≫ fstB.hom = (Subfunctor.range j).ι
+  let s : Vo.1.toFunctor ⟶ P.1 := inv (Subfunctor.toRange j) ≫ γ.hom
+  have hs : s ≫ fstB.hom = Vo.1.ι := by
+    show (inv (Subfunctor.toRange j) ≫ γ.hom) ≫ fstB.hom = (Subfunctor.range j).ι
     rw [Category.assoc, hγfst]
     exact (IsIso.inv_comp_eq _).2 (Subfunctor.toRange_ι j).symm
   have hsrange : Subfunctor.range s = Subfunctor.range γ.hom := by
     refine le_antisymm (Subfunctor.range_comp_le _ _) ?_
     rw [show γ.hom = Subfunctor.toRange j ≫ s by
-      change γ.hom = Subfunctor.toRange j ≫ inv (Subfunctor.toRange j) ≫ γ.hom
+      show γ.hom = Subfunctor.toRange j ≫ inv (Subfunctor.toRange j) ≫ γ.hom
       rw [IsIso.hom_inv_id_assoc]]
     exact Subfunctor.range_comp_le _ _
   have hsimage : schemeTheoreticImageSubfunctor B S hS s =
       schemeTheoreticImageSubfunctor B S hS γ.hom := by
     simp only [schemeTheoreticImageSubfunctor, hsrange]
-  have h0CP3 := isIso_pullback_snd_schemeTheoreticImageSubfunctor_comp_of_section B S hS P.property
-    Y.property fstB.hom hfstsep Vo.val Vo.property hVoι s hs
+  have h0CP3 := isIso_pullback_snd_schemeTheoreticImageSubfunctor_comp_of_section B S hS P.2 Y.2
+    fstB.hom hfstsep Vo.1 Vo.2 hVoι s hs
   rw [hsimage] at h0CP3
   -- `Z ⟶ Y` is separated and of finite type.
   have hzYsep : IsSeparated B S hS (closedSubspaceFirst B S hS pB gB Z).hom :=
-    isSeparated_comp B S hS _ _ (isSeparated_of_isClosedImmersion B S hS _ Z.property.2) hfstsep
+    isSeparated_comp B S hS _ _ (isSeparated_of_isClosedImmersion B S hS _ Z.2.2) hfstsep
   have hzYft : IsFiniteType B S hS (closedSubspaceFirst B S hS pB gB Z).hom :=
-    isFiniteType_comp' B S hS _ _ P.property Y.property (isFiniteType_of_isClosedImmersion B S hS _
-        Z.property.2)
+    isFiniteType_comp' B S hS _ _ P.2 Y.2 (isFiniteType_of_isClosedImmersion B S hS _ Z.2.2)
       hfstft
   -- Stacks 087F.
   obtain ⟨Y', b, Zc, hfp, hdisj, hbl, -, hopen⟩ :=
@@ -224,23 +220,22 @@ theorem exists_isAdmissibleBlowup_isProper_extension_of_isEtale
   have hbp : IsProper B S hS b.hom :=
     isProper_of_isBlowupAlong_of_isFinitePresentation B S hS Zc b hfp hbl
   -- The lift of `j` to the blowup.
-  obtain ⟨jl, hjlb, hjlrange⟩ :=
-    exists_lift_range_eq_preimage_of_isBlowupAlong V.property hbl j hdisj
-  let v' : V.obj ⟶ (strictTransformPullback B S hS fstB b).obj :=
+  obtain ⟨jl, hjlb, hjlrange⟩ := exists_lift_range_eq_preimage_of_isBlowupAlong V.2 hbl j hdisj
+  let v' : V.1 ⟶ (strictTransformPullback B S hS fstB b).1 :=
     pullback.lift γ.hom jl (by rw [hjlb]; exact hγfst)
   have hv'fst : v' ≫ pullback.fst fstB.hom b.hom = γ.hom := pullback.lift_fst _ _ _
   have hv'snd : v' ≫ (strictTransformPullbackToBlowUp B S hS fstB b).hom = jl :=
     pullback.lift_snd _ _ _
-  have hvU : Subfunctor.range (γ.hom ≫ fstB.hom) ≤ Vo.val := by
+  have hvU : Subfunctor.range (γ.hom ≫ fstB.hom) ≤ Vo.1 := by
     rw [hγfst]
   -- The lift factors through the strict transform (the first half of Stacks 0F49).
   obtain ⟨w₀, hw₁, hw₂, hw₃⟩ := exists_lift_strictTransformPullback B S hS pB gB Vo Zc b hdisj Z
     γ (toSchemeTheoreticImage B S hS γ.hom) hZι v' hv'fst hvU
   have hle := hw₃.trans (preimage_openComplement_le_strictTransform_of_isBlowupAlong B S hS
     (closedSubspaceFirst B S hS pB gB Z) b Zc hbl)
-  let St := strictTransform B S hS (closedSubspaceFirst B S hS pB gB Z) b (Zc.val.preimage b.hom)
-  let w : V.obj ⟶ St.val.toFunctor := Subfunctor.lift w₀ hle
-  have hwι : w ≫ St.val.ι = w₀ := Subfunctor.lift_ι _ _
+  let St := strictTransform B S hS (closedSubspaceFirst B S hS pB gB Z) b (Zc.1.preimage b.hom)
+  let w : V.1 ⟶ St.1.toFunctor := Subfunctor.lift w₀ hle
+  have hwι : w ≫ St.1.ι = w₀ := Subfunctor.lift_ι _ _
   have hamb : strictTransformToAmbient B S hS pB gB b Z ≫
       (strictTransformPullbackToBlowUp B S hS fstB b).hom =
       (strictTransformPullbackToBlowUp B S hS (closedSubspaceFirst B S hS pB gB Z) b).hom :=
@@ -250,49 +245,49 @@ theorem exists_isAdmissibleBlowup_isProper_extension_of_isEtale
     rw [← hamb, ← Category.assoc, hw₁, hv'snd]
   -- The open subspace `V'` and the proper extension.
   let σ := strictTransformSpaceToBlowUp B S hS (closedSubspaceFirst B S hS pB gB Z) b
-    (Zc.val.preimage b.hom)
+    (Zc.1.preimage b.hom)
   have _ : Mono σ.hom := mono_of_presheaf_isOpenImmersion hopen
-  have hSt' : IsAlgebraicSpace B S hS St.val.toFunctor := St.property.1
-  let V' : OpenSubspaces B S hS Y'.obj :=
+  have hSt' : IsAlgebraicSpace B S hS St.1.toFunctor := St.2.1
+  let V' : OpenSubspaces B S hS Y'.1 :=
     ⟨Subfunctor.range σ.hom, isOpenSubspace_subfunctorRange B S hS hSt' hopen⟩
   have hwσ : w ≫ σ.hom = jl := by
-    change w ≫ St.val.ι ≫
+    show w ≫ St.1.ι ≫
       (strictTransformPullbackToBlowUp B S hS (closedSubspaceFirst B S hS pB gB Z) b).hom = jl
     rw [← Category.assoc, hwι, hw₀snd]
-  have hwe : (w ≫ Subfunctor.toRange σ.hom) ≫ V'.val.ι = jl := by
+  have hwe : (w ≫ Subfunctor.toRange σ.hom) ≫ V'.1.ι = jl := by
     rw [Category.assoc]
-    change w ≫ Subfunctor.toRange σ.hom ≫ (Subfunctor.range σ.hom).ι = jl
+    show w ≫ Subfunctor.toRange σ.hom ≫ (Subfunctor.range σ.hom).ι = jl
     rw [Subfunctor.toRange_ι, hwσ]
   refine ⟨Y', b, isAdmissibleBlowup_of_isBlowupAlong hfp hdisj hbl, V',
     w ≫ Subfunctor.toRange σ.hom,
-    inv (Subfunctor.toRange σ.hom) ≫ St.val.ι ≫
+    inv (Subfunctor.toRange σ.hom) ≫ St.1.ι ≫
       (strictTransformPullbackToSource B S hS (closedSubspaceFirst B S hS pB gB Z) b).hom ≫
-        Z.val.ι ≫ sndB.hom, ?_, ?_, ?_, ?_, ?_⟩
+        Z.1.ι ≫ sndB.hom, ?_, ?_, ?_, ?_, ?_⟩
   · rw [hwe, hjlrange]
   · rw [← Category.assoc, hwe, hjlb]
-  · have hPb := (strictTransformPullback B S hS (closedSubspaceFirst B S hS pB gB Z) b).property
-    have hZsp : IsAlgebraicSpace B S hS Z.val.toFunctor := Z.property.1
-    refine isProper_comp' B S hS _ _ hSt' U.property (isProper_of_isIso B S hS _) ?_
-    refine isProper_comp' B S hS _ _ hPb U.property
-      (isProper_of_isClosedImmersion B S hS hSt' hPb _ St.property.2) ?_
-    refine isProper_comp' B S hS _ _ hZsp U.property
-      (isProper_pullback_fst B S hS Y'.property Y.property hZsp b.hom _ hbp) ?_
-    refine isProper_comp' B S hS _ _ P.property U.property
-      (isProper_of_isClosedImmersion B S hS hZsp P.property _ Z.property.2) ?_
+  · have hPb := (strictTransformPullback B S hS (closedSubspaceFirst B S hS pB gB Z) b).2
+    have hZsp : IsAlgebraicSpace B S hS Z.1.toFunctor := Z.2.1
+    refine isProper_comp' B S hS _ _ hSt' U.2 (isProper_of_isIso B S hS _) ?_
+    refine isProper_comp' B S hS _ _ hPb U.2
+      (isProper_of_isClosedImmersion B S hS hSt' hPb _ St.2.2) ?_
+    refine isProper_comp' B S hS _ _ hZsp U.2
+      (isProper_pullback_fst B S hS Y'.2 Y.2 hZsp b.hom _ hbp) ?_
+    refine isProper_comp' B S hS _ _ P.2 U.2
+      (isProper_of_isClosedImmersion B S hS hZsp P.2 _ Z.2.2) ?_
     exact (isProper_isStableUnderBaseChange B S hS).of_isPullback
       (AlgebraicSpaces.isPullback_fiberProduct B S hS pB gB) hp
   · rw [Category.assoc, IsIso.hom_inv_id_assoc, ← Category.assoc w, hwι, ← Category.assoc, hw₂]
     exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ sndB.hom) hZι).trans hγsnd)
   · have h1 : sndB.hom ≫ g = fstB.hom ≫ p := pullback.condition.symm
     have h2 : (strictTransformPullbackToSource B S hS (closedSubspaceFirst B S hS pB gB Z) b).hom ≫
-        Z.val.ι ≫ fstB.hom =
+        Z.1.ι ≫ fstB.hom =
         (strictTransformPullbackToBlowUp B S hS (closedSubspaceFirst B S hS pB gB Z) b).hom ≫
           b.hom := pullback.condition
     have h3 : (Subfunctor.range σ.hom).ι = inv (Subfunctor.toRange σ.hom) ≫ σ.hom := by
       rw [IsIso.eq_inv_comp, Subfunctor.toRange_ι]
-    change (inv (Subfunctor.toRange σ.hom) ≫ St.val.ι ≫
+    show (inv (Subfunctor.toRange σ.hom) ≫ St.1.ι ≫
       (strictTransformPullbackToSource B S hS (closedSubspaceFirst B S hS pB gB Z) b).hom ≫
-        Z.val.ι ≫ sndB.hom) ≫ g = (Subfunctor.range σ.hom).ι ≫ b.hom ≫ p
+        Z.1.ι ≫ sndB.hom) ≫ g = (Subfunctor.range σ.hom).ι ≫ b.hom ≫ p
     rw [h3]
     simp only [Category.assoc, h1]
     rw [reassoc_of% h2]

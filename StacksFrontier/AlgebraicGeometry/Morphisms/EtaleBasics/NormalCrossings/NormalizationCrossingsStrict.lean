@@ -341,7 +341,7 @@ private theorem isRegularLocalRing_and_stalk_eq_prod_take
     obtain ⟨j, z, hz⟩ := hcover y
     refine ⟨j, (hmemS j).2 (Scheme.Hom.range_subset_ker_support _ ⟨z, ?_⟩)⟩
     rw [Scheme.Hom.comp_apply, hz]
-    change (divisorNormalization E ≫ E.subschemeι).base y = x
+    show (divisorNormalization E ≫ E.subschemeι).base y = x
     rw [Scheme.Hom.comp_apply, hy]
     exact hy₀
   obtain ⟨n, hn⟩ : ∃ n, S.card = n + 1 :=
@@ -350,7 +350,7 @@ private theorem isRegularLocalRing_and_stalk_eq_prod_take
   set t : Fin (n + 1) → Fin m := fun k => (S.orderIsoOfFin hn k : Fin m) with hT
   have ht : Function.Injective t := fun a b hab =>
     (S.orderIsoOfFin hn).injective (Subtype.ext hab)
-  have htS : ∀ k, t k ∈ S := fun k => (S.orderIsoOfFin hn k).property
+  have htS : ∀ k, t k ∈ S := fun k => (S.orderIsoOfFin hn k).2
   have htsurj : ∀ j ∈ S, ∃ k, t k = j := by
     intro j hj
     obtain ⟨k, hk⟩ := (S.orderIsoOfFin hn).surjective ⟨j, hj⟩

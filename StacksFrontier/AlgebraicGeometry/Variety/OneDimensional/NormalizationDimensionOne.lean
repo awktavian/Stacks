@@ -102,7 +102,7 @@ theorem isFiniteProductOfDedekindDomains_sections_preimage_normalization {X : Sc
   · -- The empty affine open: both rings are zero.
     have hempty : IsEmpty (minimalPrimes Γ(X, U)) := by
       refine ⟨fun p => ?_⟩
-      have hp : (p : Ideal Γ(X, U)).IsPrime := p.property.1.1
+      have hp : (p : Ideal Γ(X, U)).IsPrime := p.2.1.1
       have h1 : (1 : Γ(X, U)) ∈ (p : Ideal Γ(X, U)) := by
         rw [Subsingleton.elim (1 : Γ(X, U)) 0]
         exact Ideal.zero_mem _
@@ -142,14 +142,14 @@ theorem isLocallyNoetherian_normalizationScheme {X : Scheme.{u}} [IsLocallyNoeth
     (hfin : ∀ V : X.Opens, IsCompact (V : Set X) → (irreducibleComponents V).Finite) :
     IsLocallyNoetherian (Scheme.normalizationScheme X hfin) := by
   have haff : ∀ U : X.affineOpens, IsAffine ((normalizationAffineCover X hfin).X U) := fun U =>
-    U.property.preimage (Scheme.normalization X hfin)
+    U.2.preimage (Scheme.normalization X hfin)
   refine (@isLocallyNoetherian_iff_of_affine_openCover _
     (normalizationAffineCover X hfin) haff).mpr ?_
-  change ∀ U : X.affineOpens, IsNoetherianRing
+  show ∀ U : X.affineOpens, IsNoetherianRing
     Γ((Scheme.normalization X hfin ⁻¹ᵁ (U : X.Opens)).toScheme, ⊤)
   intro U
   have hprod := isFiniteProductOfDedekindDomains_sections_preimage_normalization hdim hfin
-    (U : X.Opens) U.property
+    (U : X.Opens) U.2
   have : IsNoetherianRing
       Γ(Scheme.normalizationScheme X hfin, Scheme.normalization X hfin ⁻¹ᵁ (U : X.Opens)) :=
     hprod.isNoetherianRing

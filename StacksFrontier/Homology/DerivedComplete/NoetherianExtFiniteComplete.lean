@@ -141,7 +141,7 @@ private theorem hausdorff_of_complete_cover {A : Type u} [CommRing A] [IsNoether
     refine ⟨?_, fun hx => ⟨AdicCompletion.of I q.ker ⟨e.symm x, hx⟩, ?_⟩⟩
     · rintro ⟨y, rfl⟩
       obtain ⟨z, rfl⟩ := AdicCompletion.of_surjective I q.ker y
-      change q (e.symm (AdicCompletion.map I q.ker.subtype (AdicCompletion.of I q.ker z))) = 0
+      show q (e.symm (AdicCompletion.map I q.ker.subtype (AdicCompletion.of I q.ker z))) = 0
       simp [AdicCompletion.map_of, e]
     · rw [AdicCompletion.map_of]
       exact e.apply_symm_apply x
@@ -151,10 +151,11 @@ private theorem hausdorff_of_complete_cover {A : Type u} [CommRing A] [IsNoether
   have : Module.Finite B (AdicCompletion I N) := finite_completion I.fg_of_isNoetherianRing N hfin
   have : IsAdicComplete J B := AdicCompletion.isAdicComplete_self I I.fg_of_isNoetherianRing
   have : IsHausdorff J (AdicCompletion I N ⧸ K) :=
-    IsHausdorff.of_le_jacobson J _ (IsAdicComplete.le_jacobson J)
+    IsHausdorff.of_le_jacobson J _ (IsAdicComplete.le_jacobson_bot J)
   have : IsHausdorff I (AdicCompletion I N ⧸ K) := IsHausdorff.map_algebraMap_iff.mp ‹_›
   exact hausdorff_of_linearEquiv I E
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Finiteness of the reduction transports to the universe enlargement. -/
 private theorem finite_quotient_ulift {A : Type u} [CommRing A] (I : Ideal A)
     {M : Type v} [AddCommGroup M] [Module A M]
@@ -162,7 +163,9 @@ private theorem finite_quotient_ulift {A : Type u} [CommRing A] (I : Ideal A)
     Module.Finite (ULift.{v} A)
       (ULift.{u} M ⧸ (I.comap (ULift.ringEquiv : ULift.{v} A ≃+* A).toRingHom •
         ⊤ : Submodule (ULift.{v} A) (ULift.{u} M))) := by
-  let hTower : IsScalarTower A (ULift.{v} A) (ULift.{u} M) := ⟨fun r a m => by
+  let R := ULift.{v} A
+  let : Algebra A R := (ULift.ringEquiv.symm : A ≃+* R).toRingHom.toAlgebra
+  let hTower : IsScalarTower A R (ULift.{u} M) := ⟨fun r a m => by
     apply ULift.ext
     exact mul_smul r a.down m.down⟩
   have he : (I • (⊤ : Submodule A (ULift.{u} M))).map
@@ -171,9 +174,9 @@ private theorem finite_quotient_ulift {A : Type u} [CommRing A] (I : Ideal A)
     simp
   have h₀ : Module.Finite A (ULift.{u} M ⧸ (I • ⊤ : Submodule A (ULift.{u} M))) :=
     hfin.equiv (Submodule.Quotient.equiv _ _ ULift.moduleEquiv he).symm
-  have hj : I.comap (ULift.ringEquiv : ULift.{v} A ≃+* A).toRingHom =
-      I.map (algebraMap A (ULift.{v} A)) :=
-    (Ideal.map_comap_of_equiv (I := I) (ULift.ringEquiv.symm : A ≃+* ULift.{v} A)).symm
+  have hj : I.comap (ULift.ringEquiv : R ≃+* A).toRingHom =
+      I.map (algebraMap A R) :=
+    (Ideal.map_comap_of_equiv (I := I) (ULift.ringEquiv.symm : A ≃+* R)).symm
   rw [hj]
   let := hTower
   exact finite_quotient_map_smul_top I h₀
@@ -203,7 +206,7 @@ private theorem surjective_of_derivedComplete_of_surjective_mod
     change (I • (⊤ : Submodule A M)).mkQ (q n) = _ at hn
     have hd : m - q n ∈ I • (⊤ : Submodule A M) := by
       apply (Submodule.Quotient.mk_eq_zero _).mp
-      change (I • (⊤ : Submodule A M)).mkQ (m - q n) = 0
+      show (I • (⊤ : Submodule A M)).mkQ (m - q n) = 0
       rw [map_sub, hn, sub_self]
     have hm : q.range.mkQ (m - q n) ∈
         (I • (⊤ : Submodule A M)).map q.range.mkQ := ⟨m - q n, hd, rfl⟩
@@ -275,7 +278,7 @@ private theorem exists_complete_cover (A : Type u) [CommRing A] [IsNoetherianRin
     have hcat : (ε.app F).inv ≫ H.map (adj.unit.app (s.obj F)) ≫
         H.map qD.hom ≫ (ε.app M).hom = ModuleCat.ofHom g := by
       rw [← Functor.map_comp_assoc, h, hn, Iso.inv_hom_id_assoc]
-    change ((ε.app F).inv ≫ H.map (adj.unit.app (s.obj F)) ≫ c'.hom ≫
+    show ((ε.app F).inv ≫ H.map (adj.unit.app (s.obj F)) ≫ c'.hom ≫
       c'.inv ≫ H.map qD.hom ≫ (ε.app M).hom).hom = g
     simpa only [Iso.hom_inv_id_assoc, ModuleCat.hom_ofHom] using congrArg ModuleCat.Hom.hom hcat
   have hNc : IsAdicComplete I N := AdicCompletion.isAdicComplete I.fg_of_isNoetherianRing
@@ -364,7 +367,7 @@ public theorem exists_finite_adicCompletionModule_of_isDerivedCompleteModule
           ∀ m, e m = AdicCompletion.of I M m := by
   have hfinA : Module.Finite A (M ⧸ (I • ⊤ : Submodule A M)) := by
     rw [Module.finite_def]
-    exact hfin.fg_top.restrictScalars_of_surjective Ideal.Quotient.mk_surjective
+    exact hfin.1.restrictScalars_of_surjective Ideal.Quotient.mk_surjective
   have hsep := separated_of_derivedComplete_finite_quotient A I M hM hfinA
   have hcomplete : IsAdicComplete I M :=
     (isAdicComplete_iff_isDerivedCompleteModule_and_iInf_pow_smul_top_eq_bot

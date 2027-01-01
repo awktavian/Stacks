@@ -33,11 +33,6 @@ Statements (4) and (5) are applied at the coefficients `AddCommGrpCat.{u + 1}`, 
 universe lift (`Stacks.EtaleCohomology.finite_sheafH_of_etaleUlift_iso`).
 -/
 
-attribute [local instance high]
-  AlgebraicGeometry.hasSheafify_smallEtaleTopology
-  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
-  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -57,7 +52,7 @@ site. -/
 def extensionByZeroUliftIso :
     etaleUlift.{r} U ⋙ extensionByZero.{u, r} j ≅ extensionByZero.{u, 0} j ⋙ etaleUlift.{r} X :=
   asIso (coefficientPullbackTwoSquare (Scheme.Etale.smallEtaleCompose j) U.smallEtaleTopology
-    X.smallEtaleTopology AddCommGrpCat.uliftFunctor.{r, u + 1})
+    X.smallEtaleTopology AddCommGrpCat.uliftFunctor.{r, u + 1}).natTrans
 
 /-- The universe lift of `j_!(A̲)` is `j_!` of the constant sheaf on the universe lift of `A`. -/
 def etaleAbelianShriekConstantUliftIso :
@@ -91,21 +86,21 @@ def sheafEquivInverseAbelianShriekConstantIso (A : AddCommGrpCat.{u + 1}) :
     (SmallEtale.sheafEquiv B X.obj X.property AddCommGrpCat.{u + 1}).inverse.obj
         ((etaleAbelianShriekConstant.{u, 0} (B.inclusion.map U.obj.hom)).obj A) ≅
       (abelianExtensionByZero B X.obj X.property U).obj
-        ((constantSheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
+        ((constantSheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
           AddCommGrpCat.{u + 1}).obj A) := by
   haveI : Etale (B.inclusion.map U.obj.hom) := U.property
   let E := SmallEtale.sheafEquiv B X.obj X.property AddCommGrpCat.{u + 1}
-  let EU := SmallEtale.sheafEquiv B U.obj.left.obj U.obj.left.property AddCommGrpCat.{u + 1}
+  let EU := SmallEtale.sheafEquiv B U.obj.left.1 U.obj.left.property AddCommGrpCat.{u + 1}
   let iT := SmallEtale.sheafEquivExtensionByZeroIso B X.obj X.property U AddCommGrpCat.{u + 1}
     (extensionByZeroAdj.{u, 0} (B.inclusion.map U.obj.hom))
     (abelianExtensionByZeroAdjunction B X.obj X.property U)
   let rc := (Stacks.Cohomology.DenseSubsiteGlobal.constantSheafRestrictionIso
-    (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
-    U.obj.left.obj.smallEtaleTopology
-    (SmallEtale.toEtaleSite B U.obj.left.obj U.obj.left.property) AddCommGrpCat.{u + 1}).app A
-  let d : EU.functor.obj ((constantSheaf (SmallEtale.topology B U.obj.left.obj
+    (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+    U.obj.left.1.smallEtaleTopology
+    (SmallEtale.toEtaleSite B U.obj.left.1 U.obj.left.property) AddCommGrpCat.{u + 1}).app A
+  let d : EU.functor.obj ((constantSheaf (SmallEtale.topology B U.obj.left.1
         U.obj.left.property) AddCommGrpCat.{u + 1}).obj A) ≅
-      (constantSheaf U.obj.left.obj.smallEtaleTopology AddCommGrpCat.{u + 1}).obj A :=
+      (constantSheaf U.obj.left.1.smallEtaleTopology AddCommGrpCat.{u + 1}).obj A :=
     EU.functor.mapIso rc.symm ≪≫ EU.counitIso.app _
   exact E.inverse.mapIso ((extensionByZero.{u, 0} (B.inclusion.map U.obj.hom)).mapIso d.symm ≪≫
       iT.app _) ≪≫ E.unitIso.symm.app _
@@ -161,7 +156,7 @@ theorem finite_rightDerived_etaleAbelianShriekConstant_zmod {k : Type u} [Field 
   have hA : ((ℓ : ℤ) • 𝟙 A₀) = 0 := by
     refine AddCommGrpCat.ext fun x => ?_
     apply ULift.ext
-    change (ℓ : ℤ) • x.down = 0
+    show (ℓ : ℤ) • x.down = 0
     rw [zsmul_eq_mul, Int.cast_natCast, ZMod.natCast_self, zero_mul]
   have hG : ((ℓ : ℤ) • 𝟙 G₀) = 0 := by
     rw [← CategoryTheory.Functor.map_id, ← Functor.map_zsmul, hA, Functor.map_zero]

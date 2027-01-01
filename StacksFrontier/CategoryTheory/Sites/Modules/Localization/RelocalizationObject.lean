@@ -19,31 +19,31 @@ commutes, both on inverse images and on the three structure maps.
 
 ## Main definitions
 
-* `AlgebraicGeometry.RingedSite.relocalizationObject`: the object `G/F` of the localization of
+* `AlgebraicGeometry.RingedTopos.relocalizationObject`: the object `G/F` of the localization of
   `X` at `F`, namely the object `s : G ⟶ F` of the slice topos read through Stacks 04IE.
-* `AlgebraicGeometry.RingedSite.relocalizationSliceEquivalence`: slices at `G/F` are slices at
+* `AlgebraicGeometry.RingedTopos.relocalizationSliceEquivalence`: slices at `G/F` are slices at
   `G`, by the iterated slice equivalence.
-* `AlgebraicGeometry.RingedSite.relocalizationStarIso`: taking the product with `G/F` and
+* `AlgebraicGeometry.RingedTopos.relocalizationStarIso`: taking the product with `G/F` and
   transporting the result to `Sh(C)/G` is base change along `s`.
-* `AlgebraicGeometry.RingedSite.relocalizationObjectEquivalence`: the identification of the
+* `AlgebraicGeometry.RingedTopos.relocalizationObjectEquivalence`: the identification of the
   topos of the localization at `G/F` with the topos of the localization of `X` at `G`.
-* `AlgebraicGeometry.RingedSite.relocalizationShriekAdjunction`: the lower shriek of the
+* `AlgebraicGeometry.RingedTopos.relocalizationShriekAdjunction`: the lower shriek of the
   relocalization along `s`, obtained from the lower shriek of the localization at `G/F`.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSite.localizationAtRelocalizationObjectInverseImageIso`:
+* `AlgebraicGeometry.RingedTopos.localizationAtRelocalizationObjectInverseImageIso`:
   **Stacks 04J4** for the localization at `G/F`. The inverse image of the localization morphism
   of `(Sh(C)/F, O_F)` at `G/F`, read through the two identifications with slice topoi, is base
   change along `s`.
-* `AlgebraicGeometry.RingedSite.relocalizationObjectTriangleInverseImageIso`: **Stacks 04J4**,
+* `AlgebraicGeometry.RingedTopos.relocalizationObjectTriangleInverseImageIso`: **Stacks 04J4**,
   the triangle whose upper edge is the localization at `G/F` commutes on inverse images: the
   composite of that localization with `j_F`, read through
   `relocalizationObjectEquivalence`, is `j_G`.
-* `AlgebraicGeometry.RingedSite.relocalizationObjectTriangle_fSharpInverseImage`:
+* `AlgebraicGeometry.RingedTopos.relocalizationObjectTriangle_fSharpInverseImage`:
   **Stacks 04J4**, it commutes on structure maps, both of them being the identity on underlying
   sheaves of sets.
-* `AlgebraicGeometry.RingedSite.relocalizationObjectInverseImageIso`: **Stacks 04J4**, the
+* `AlgebraicGeometry.RingedTopos.relocalizationObjectInverseImageIso`: **Stacks 04J4**, the
   inverse image of the localization at `G/F`, read through `relocalizationObjectEquivalence`, is
   the inverse image of the relocalization along `s`.
 
@@ -72,7 +72,7 @@ identification, on the nose — that is `relocalizationForgetIso`, which is `Iso
 Universes follow the localization: site objects, site morphisms and sections of `O` are all
 taken in one universe `u`, which is what Stacks 0791 needs in order to return a sheaf
 equivalence, and which is what keeps the localization of the localization inside
-`RingedSite.{u, u, u}`.
+`RingedTopos.{u, u, u}`.
 
 ## References
 
@@ -87,9 +87,9 @@ open CategoryTheory CategoryTheory.Limits
 
 universe u
 
-namespace AlgebraicGeometry.RingedSite
+namespace AlgebraicGeometry.RingedTopos
 
-variable (X : RingedSite.{u, u, u}) {G F : X.Topos}
+variable (X : RingedTopos.{u, u, u}) {G F : X.Topos}
 
 /-- The object `G/F` of the localization of `X` at `F`: the object `s : G ⟶ F` of the slice
 topos `Sh(C)/F`, read through the identification of Stacks 04IE. -/
@@ -139,7 +139,7 @@ object is the product with that object (`localizationInverseImageIso`), and the 
 @[stacks 04J4 "the localization at `G/F` has base change along `s` as its inverse image",
   sga "4 IV 5.2"]
 noncomputable def localizationAtRelocalizationObjectInverseImageIso (s : G ⟶ F) :
-    (sheafLocalizationMorphism (X.localizedRingedTopos F)
+    (localizationMorphism (X.localizedRingedTopos F)
             (X.relocalizationObject s)).toToposHom.inverseImage ⋙
         ((localizationEquivalence (X.localizedRingedTopos F)
             (X.relocalizationObject s)).functor ⋙
@@ -171,12 +171,12 @@ product with `F` followed by base change along `s` is the product with `G`. -/
 @[stacks 04J4 "the triangle whose upper edge is the localization at `G/F` commutes on inverse
   images"]
 noncomputable def relocalizationObjectTriangleInverseImageIso (s : G ⟶ F) :
-    ((X.sheafLocalizationMorphism F).comp
-          (sheafLocalizationMorphism (X.localizedRingedTopos F)
+    ((X.localizationMorphism F).comp
+          (localizationMorphism (X.localizedRingedTopos F)
             (X.relocalizationObject s))).toToposHom.inverseImage ⋙
         (X.relocalizationObjectEquivalence s).functor ≅
-      (X.sheafLocalizationMorphism G).toToposHom.inverseImage :=
-  Functor.isoWhiskerLeft (X.sheafLocalizationMorphism F).toToposHom.inverseImage
+      (X.localizationMorphism G).toToposHom.inverseImage :=
+  Functor.isoWhiskerLeft (X.localizationMorphism F).toToposHom.inverseImage
       (Functor.isoWhiskerRight (X.localizationAtRelocalizationObjectInverseImageIso s)
         (localizationEquivalence X G).inverse) ≪≫
     Functor.isoWhiskerRight (localizationInverseImageIso X F)
@@ -184,7 +184,7 @@ noncomputable def relocalizationObjectTriangleInverseImageIso (s : G ⟶ F) :
     Functor.isoWhiskerRight (toOverCompPullbackIso s) (localizationEquivalence X G).inverse ≪≫
     Functor.isoWhiskerRight (localizationInverseImageIso X G).symm
       (localizationEquivalence X G).inverse ≪≫
-    Functor.isoWhiskerLeft (X.sheafLocalizationMorphism G).toToposHom.inverseImage
+    Functor.isoWhiskerLeft (X.localizationMorphism G).toToposHom.inverseImage
       (localizationEquivalence X G).unitIso.symm
 
 /-- The relocalization triangle with the localization at `G/F` as its upper edge, on structure
@@ -199,30 +199,30 @@ first factor's followed by the second factor's. -/
 theorem relocalizationObjectTriangle_fSharpInverseImage (s : G ⟶ F) :
     ((X.localizedRingedTopos F).localizedRingedTopos
           (X.relocalizationObject s)).forgetRing.map
-        ((X.sheafLocalizationMorphism F).comp (sheafLocalizationMorphism (X.localizedRingedTopos F)
+        ((X.localizationMorphism F).comp (localizationMorphism (X.localizedRingedTopos F)
           (X.relocalizationObject s))).fSharpInverseImage =
       𝟙 (((X.localizedRingedTopos F).localizedRingedTopos
             (X.relocalizationObject s)).forgetRing.obj
           ((X.localizedRingedTopos F).localizedRingedTopos (X.relocalizationObject s)).O) ∧
-      (X.localizedRingedTopos G).forgetRing.map (X.sheafLocalizationMorphism G).fSharpInverseImage =
+      (X.localizedRingedTopos G).forgetRing.map (X.localizationMorphism G).fSharpInverseImage =
         𝟙 ((X.localizedRingedTopos G).forgetRing.obj (X.localizedRingedTopos G).O) := by
-  refine ⟨?_, RingedToposHom.forgetRing_sheafLocalizationMorphism_fSharpInverseImage X G⟩
-  have hF := RingedToposHom.forgetRing_sheafLocalizationMorphism_fSharpInverseImage X F
-  have hW := RingedToposHom.forgetRing_sheafLocalizationMorphism_fSharpInverseImage
+  refine ⟨?_, RingedToposHom.forgetRing_localizationMorphism_fSharpInverseImage X G⟩
+  have hF := RingedToposHom.forgetRing_localizationMorphism_fSharpInverseImage X F
+  have hW := RingedToposHom.forgetRing_localizationMorphism_fSharpInverseImage
     (X.localizedRingedTopos F) (X.relocalizationObject s)
   refine Eq.trans (RingedToposHom.comp_fSharpInverseImage_forget
     (X := (X.localizedRingedTopos F).localizedRingedTopos (X.relocalizationObject s))
     (Y := X.localizedRingedTopos F) (Z := X)
-    (X.sheafLocalizationMorphism F)
-    (sheafLocalizationMorphism (X.localizedRingedTopos F) (X.relocalizationObject s))) ?_
-  exact (congrArg (fun z ↦ (sheafLocalizationMorphism (X.localizedRingedTopos F)
+    (X.localizationMorphism F)
+    (localizationMorphism (X.localizedRingedTopos F) (X.relocalizationObject s))) ?_
+  exact (congrArg (fun z ↦ (localizationMorphism (X.localizedRingedTopos F)
           (X.relocalizationObject s)).toToposHom.inverseImage.map
             ((X.localizedRingedTopos F).forgetRing.map
-              (X.sheafLocalizationMorphism F).fSharpInverseImage) ≫ z) hW).trans
+              (X.localizationMorphism F).fSharpInverseImage) ≫ z) hW).trans
     ((Category.comp_id _).trans
-      ((congrArg (fun z ↦ (sheafLocalizationMorphism (X.localizedRingedTopos F)
+      ((congrArg (fun z ↦ (localizationMorphism (X.localizedRingedTopos F)
             (X.relocalizationObject s)).toToposHom.inverseImage.map z) hF).trans
-        ((sheafLocalizationMorphism (X.localizedRingedTopos F)
+        ((localizationMorphism (X.localizedRingedTopos F)
           (X.relocalizationObject s)).toToposHom.inverseImage.map_id _)))
 
 /-- **The two relocalizations have the same inverse image.** Read through
@@ -235,19 +235,19 @@ Both are base change along `s` on slice topoi — the first by
 cancelled. -/
 @[stacks 04J4 "the localization at `G/F` and the relocalization have the same inverse image"]
 noncomputable def relocalizationObjectInverseImageIso (s : G ⟶ F) :
-    (sheafLocalizationMorphism (X.localizedRingedTopos F)
+    (localizationMorphism (X.localizedRingedTopos F)
           (X.relocalizationObject s)).toToposHom.inverseImage ⋙
         (X.relocalizationObjectEquivalence s).functor ≅
-      (X.sheafRelocalizationMorphism s).toToposHom.inverseImage :=
+      (X.relocalizationMorphism s).toToposHom.inverseImage :=
   (Functor.isoWhiskerLeft
-        (sheafLocalizationMorphism (X.localizedRingedTopos F)
+        (localizationMorphism (X.localizedRingedTopos F)
           (X.relocalizationObject s)).toToposHom.inverseImage
         (Functor.associator
           (localizationEquivalence (X.localizedRingedTopos F) (X.relocalizationObject s)).functor
           (X.relocalizationSliceEquivalence s).functor
           (localizationEquivalence X G).inverse)).symm ≪≫
     (Functor.associator
-      (sheafLocalizationMorphism (X.localizedRingedTopos F)
+      (localizationMorphism (X.localizedRingedTopos F)
         (X.relocalizationObject s)).toToposHom.inverseImage
       ((localizationEquivalence (X.localizedRingedTopos F)
           (X.relocalizationObject s)).functor ⋙ (X.relocalizationSliceEquivalence s).functor)
@@ -256,9 +256,9 @@ noncomputable def relocalizationObjectInverseImageIso (s : G ⟶ F) :
       (localizationEquivalence X G).inverse ≪≫
     Functor.isoWhiskerRight (X.relocalizationInverseImageSliceIso s).symm
       (localizationEquivalence X G).inverse ≪≫
-    Functor.associator (X.sheafRelocalizationMorphism s).toToposHom.inverseImage
+    Functor.associator (X.relocalizationMorphism s).toToposHom.inverseImage
       (localizationEquivalence X G).functor (localizationEquivalence X G).inverse ≪≫
-    Functor.isoWhiskerLeft (X.sheafRelocalizationMorphism s).toToposHom.inverseImage
+    Functor.isoWhiskerLeft (X.relocalizationMorphism s).toToposHom.inverseImage
       (localizationEquivalence X G).unitIso.symm ≪≫
     Functor.rightUnitor _
 
@@ -271,12 +271,12 @@ noncomputable def relocalizationShriekAdjunction (s : G ⟶ F) :
         ((localizationEquivalence (X.localizedRingedTopos F)
             (X.relocalizationObject s)).functor ⋙
           Over.forget (X.relocalizationObject s)) ⊣
-      (X.sheafRelocalizationMorphism s).toToposHom.inverseImage :=
+      (X.relocalizationMorphism s).toToposHom.inverseImage :=
   ((X.relocalizationObjectEquivalence s).symm.toAdjunction.comp
       (localizationShriekAdjunction (X.localizedRingedTopos F)
         (X.relocalizationObject s))).ofNatIsoRight
     (X.relocalizationObjectInverseImageIso s)
 
-end AlgebraicGeometry.RingedSite
+end AlgebraicGeometry.RingedTopos
 
 end

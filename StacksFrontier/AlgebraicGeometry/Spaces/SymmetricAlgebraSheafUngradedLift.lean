@@ -87,8 +87,7 @@ scheme level, where `Stacks.SymAlgSheaf.algebraLift` is likewise not unique.
 **Quasi-coherence of `Sym(ℱ)`.**  Still absent at the algebraic-space level, and not needed by
 anything here: `algebraLift` is a morphism of `AlgebraicGeometry.Space.AlgebraSheaf`, which
 asserts no quasi-coherence of either side.  See
-`StacksFrontier.AlgebraicGeometry.Spaces.SymmetricAlgebraSheafMap` for what the remaining
-obstruction
+`StacksFrontier.AlgebraicGeometry.Spaces.SymmetricAlgebraSheafMap` for what the remaining obstruction
 to it is.
 
 ## References
@@ -107,7 +106,7 @@ universe u
 namespace AlgebraicGeometry.Space.SymAlgSheaf
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (W : AlgebraicSpaces B S hS) (𝒜 : AlgebraSheaf.{u, u} B S hS W.obj W.property)
+    (W : AlgebraicSpaces B S hS) (𝒜 : AlgebraSheaf.{u, u} B S hS W.1 W.2)
 
 /-! ### An algebra sheaf as a degenerately graded algebra -/
 
@@ -115,45 +114,45 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 spelling on which the ring operations are available; the sections of
 `AlgebraicGeometry.Space.AlgebraSheaf.underlyingModule` are the same type with the same
 addition. -/
-abbrev algSections (V : (SmallEtale B S hS W.obj)ᵒᵖ) : CommRingCat.{u} := 𝒜.right.obj.obj V
+abbrev algSections (V : (SmallEtale B S hS W.1)ᵒᵖ) : CommRingCat.{u} := 𝒜.right.obj.obj V
 
 /-- Multiplication by the image `𝒜.algebraMap V r` of a section `r` of the structure sheaf
 associates with the multiplication of the sections of `𝒜`. -/
-theorem mul_assoc_algSections (V : (SmallEtale B S hS W.obj)ᵒᵖ)
-    (r : (structureSheaf B S hS W.obj W.property).obj.obj V) (x y : algSections B S hS W 𝒜 V) :
+theorem mul_assoc_algSections (V : (SmallEtale B S hS W.1)ᵒᵖ)
+    (r : (structureSheaf B S hS W.1 W.2).obj.obj V) (x y : algSections B S hS W 𝒜 V) :
     𝒜.algebraMap V r * x * y = 𝒜.algebraMap V r * (x * y) :=
   mul_assoc _ _ _
 
 /-- Left-commutativity of multiplication by `𝒜.algebraMap V r` in the sections of `𝒜`. -/
-theorem mul_left_comm_algSections (V : (SmallEtale B S hS W.obj)ᵒᵖ)
-    (r : (structureSheaf B S hS W.obj W.property).obj.obj V) (x y : algSections B S hS W 𝒜 V) :
+theorem mul_left_comm_algSections (V : (SmallEtale B S hS W.1)ᵒᵖ)
+    (r : (structureSheaf B S hS W.1 W.2).obj.obj V) (x y : algSections B S hS W 𝒜 V) :
     x * (𝒜.algebraMap V r * y) = 𝒜.algebraMap V r * (x * y) :=
   mul_left_comm _ _ _
 
 /-- Restriction of sections of `𝒜` along `f : V ⟶ V'` is multiplicative. -/
-theorem map_mul_algSections {V V' : (SmallEtale B S hS W.obj)ᵒᵖ} (f : V ⟶ V')
+theorem map_mul_algSections {V V' : (SmallEtale B S hS W.1)ᵒᵖ} (f : V ⟶ V')
     (x y : algSections B S hS W 𝒜 V) :
     (𝒜.right.obj.map f).hom (x * y) =
       (𝒜.right.obj.map f).hom x * (𝒜.right.obj.map f).hom y :=
   map_mul _ x y
 
 /-- Associativity of multiplication in the sections of `𝒜` over `V`. -/
-theorem assoc_algSections (V : (SmallEtale B S hS W.obj)ᵒᵖ)
+theorem assoc_algSections (V : (SmallEtale B S hS W.1)ᵒᵖ)
     (x y z : algSections B S hS W 𝒜 V) : x * y * z = x * (y * z) :=
   mul_assoc x y z
 
 /-- The unit is a left identity for multiplication in the sections of `𝒜` over `V`. -/
-theorem one_mul_algSections (V : (SmallEtale B S hS W.obj)ᵒᵖ) (x : algSections B S hS W 𝒜 V) :
+theorem one_mul_algSections (V : (SmallEtale B S hS W.1)ᵒᵖ) (x : algSections B S hS W 𝒜 V) :
     1 * x = x :=
   one_mul x
 
 /-- The unit is a right identity for multiplication in the sections of `𝒜` over `V`. -/
-theorem mul_one_algSections (V : (SmallEtale B S hS W.obj)ᵒᵖ) (x : algSections B S hS W 𝒜 V) :
+theorem mul_one_algSections (V : (SmallEtale B S hS W.1)ᵒᵖ) (x : algSections B S hS W 𝒜 V) :
     x * 1 = x :=
   mul_one x
 
 /-- Commutativity of multiplication in the sections of `𝒜` over `V`. -/
-theorem mul_comm_algSections (V : (SmallEtale B S hS W.obj)ᵒᵖ)
+theorem mul_comm_algSections (V : (SmallEtale B S hS W.1)ᵒᵖ)
     (x y : algSections B S hS W 𝒜 V) : x * y = y * x :=
   mul_comm x y
 
@@ -224,20 +223,20 @@ theorem symmetricAlgebraGen_comp_descHom :
 
 /-- The degree-`n` component of the comparison on sections, as an additive map into the ring of
 sections of `𝒜`. -/
-def psiAdd (n : ℤ) (V : (SmallEtale B S hS W.obj)ᵒᵖ) :
+def psiAdd (n : ℤ) (V : (SmallEtale B S hS W.1)ᵒᵖ) :
     (((symmetricAlgebra B S hS W F).piece n).val.obj V : Type u) →+ algSections B S hS W 𝒜 V :=
   AddMonoidHom.mk' (fun x => ((descHom B S hS W 𝒜 F φ).app n).val.app V x)
     (fun x y => map_add (((descHom B S hS W 𝒜 F φ).app n).val.app V).hom x y)
 
 /-- **The comparison on sections of the ungraded realization**: a section of `⨁ₙ Symⁿ(F)(V)` is
 sent to the sum of the images of its homogeneous components. -/
-def psiTotal (V : (SmallEtale B S hS W.obj)ᵒᵖ) :
+def psiTotal (V : (SmallEtale B S hS W.1)ᵒᵖ) :
     (symPre B S hS W F).Total V →+ algSections B S hS W 𝒜 V :=
   DirectSum.toAddMonoid fun n => psiAdd B S hS W 𝒜 F φ n V
 
 /-- On a homogeneous section `x` of degree `n`, the comparison `psiTotal` is the degree-`n`
 component `psiAdd` applied to `x`. -/
-theorem psiTotal_incl (n : ℤ) (V : (SmallEtale B S hS W.obj)ᵒᵖ)
+theorem psiTotal_incl (n : ℤ) (V : (SmallEtale B S hS W.1)ᵒᵖ)
     (x : ((symmetricAlgebra B S hS W F).piece n).val.obj V) :
     psiTotal B S hS W 𝒜 F φ V ((symPre B S hS W F).incl n x) =
       psiAdd B S hS W 𝒜 F φ n V x :=
@@ -245,7 +244,7 @@ theorem psiTotal_incl (n : ℤ) (V : (SmallEtale B S hS W.obj)ᵒᵖ)
 
 /-- The comparison is unital: the unit of the ungraded realization is the degree-zero graded
 unit. -/
-theorem psiTotal_one (V : (SmallEtale B S hS W.obj)ᵒᵖ) : psiTotal B S hS W 𝒜 F φ V 1 = 1 := by
+theorem psiTotal_one (V : (SmallEtale B S hS W.1)ᵒᵖ) : psiTotal B S hS W 𝒜 F φ V 1 = 1 := by
   rw [(symPre B S hS W F).one_eq_incl, psiTotal_incl]
   exact (descHom B S hS W 𝒜 F φ).map_one V
 
@@ -253,7 +252,7 @@ theorem psiTotal_one (V : (SmallEtale B S hS W.obj)ᵒᵖ) : psiTotal B S hS W �
 multiplication of the realization is determined on homogeneous sections by the graded one
 (`Stacks.GradedAlgebra.incl_mul_incl`) and is biadditive, so the `map_mul` law of the unital
 homomorphism suffices. -/
-theorem psiTotal_mul (V : (SmallEtale B S hS W.obj)ᵒᵖ) (a b : (symPre B S hS W F).Total V) :
+theorem psiTotal_mul (V : (SmallEtale B S hS W.1)ᵒᵖ) (a b : (symPre B S hS W F).Total V) :
     psiTotal B S hS W 𝒜 F φ V (a * b) =
       psiTotal B S hS W 𝒜 F φ V a * psiTotal B S hS W 𝒜 F φ V b := by
   induction a using Stacks.GradedAlgebra.incl_induction with
@@ -268,7 +267,7 @@ theorem psiTotal_mul (V : (SmallEtale B S hS W.obj)ᵒᵖ) (a b : (symPre B S hS
   | add a a' ha ha' => rw [add_mul, map_add, ha, ha', map_add, add_mul]
 
 /-- The comparison commutes with restriction. -/
-theorem psiTotal_naturality {V V' : (SmallEtale B S hS W.obj)ᵒᵖ} (f : V ⟶ V')
+theorem psiTotal_naturality {V V' : (SmallEtale B S hS W.1)ᵒᵖ} (f : V ⟶ V')
     (a : (symPre B S hS W F).Total V) :
     psiTotal B S hS W 𝒜 F φ V' ((symPre B S hS W F).totalRestrict f a) =
       (𝒜.right.obj.map f).hom (psiTotal B S hS W 𝒜 F φ V a) := by
@@ -283,7 +282,7 @@ theorem psiTotal_naturality {V V' : (SmallEtale B S hS W.obj)ᵒᵖ} (f : V ⟶ 
         map_add (psiTotal B S hS W 𝒜 F φ V), map_add (𝒜.right.obj.map f).hom]
 
 /-- The comparison on sections of the ungraded realization, as a ring homomorphism. -/
-def psiRingHom (V : (SmallEtale B S hS W.obj)ᵒᵖ) :
+def psiRingHom (V : (SmallEtale B S hS W.1)ᵒᵖ) :
     (symPre B S hS W F).Total V →+* (AlgebraSheaf.ringSheafOfSite 𝒜).obj.obj V where
   toFun := psiTotal B S hS W 𝒜 F φ V
   map_one' := psiTotal_one B S hS W 𝒜 F φ V
@@ -301,7 +300,7 @@ def psiPresheafHom :
 
 /-- The degree-`n` component of the comparison is linear over the structure sheaf: it carries
 `r • x` to `𝒜.algebraMap V r * psiAdd x`. -/
-theorem psiAdd_smul (n : ℤ) (V : (SmallEtale B S hS W.obj)ᵒᵖ)
+theorem psiAdd_smul (n : ℤ) (V : (SmallEtale B S hS W.1)ᵒᵖ)
     (r : (structureRingSheaf B S hS W).obj.obj V)
     (x : ((symmetricAlgebra B S hS W F).piece n).val.obj V) :
     psiAdd B S hS W 𝒜 F φ n V (r • x) =
@@ -310,7 +309,7 @@ theorem psiAdd_smul (n : ℤ) (V : (SmallEtale B S hS W.obj)ᵒᵖ)
 
 /-- The comparison on sections of the ungraded realization carries `r • a` to
 `𝒜.algebraMap V r * psiTotal a`. -/
-theorem psiTotal_smul (V : (SmallEtale B S hS W.obj)ᵒᵖ)
+theorem psiTotal_smul (V : (SmallEtale B S hS W.1)ᵒᵖ)
     (r : (structureRingSheaf B S hS W).obj.obj V) (a : (symPre B S hS W F).Total V) :
     psiTotal B S hS W 𝒜 F φ V (r • a) =
       𝒜.algebraMap V r * psiTotal B S hS W 𝒜 F φ V a := by
@@ -324,7 +323,7 @@ theorem psiTotal_smul (V : (SmallEtale B S hS W.obj)ᵒᵖ)
 
 /-- **The comparison carries the structure map `r ↦ r • 1` of the ungraded realization to the
 structure-algebra map of `𝒜`.**  This is what makes the lift a morphism of algebra sheaves. -/
-theorem psiTotal_structureMap (V : (SmallEtale B S hS W.obj)ᵒᵖ)
+theorem psiTotal_structureMap (V : (SmallEtale B S hS W.1)ᵒᵖ)
     (r : (structureRingSheaf B S hS W).obj.obj V) :
     psiTotal B S hS W 𝒜 F φ V ((symPre B S hS W F).structureMap V r) = 𝒜.algebraMap V r := by
   have h : psiTotal B S hS W 𝒜 F φ V (r • (1 : (symPre B S hS W F).Total V)) =
@@ -336,20 +335,20 @@ theorem psiTotal_structureMap (V : (SmallEtale B S hS W.obj)ᵒᵖ)
 presheaf-level comparison descended across the sheafification by
 `Stacks.GradedAlgebra.totalSheafLift`. -/
 def ungradedLift :
-    (symPre B S hS W F).totalSheaf (SmallEtale.topology B S hS W.obj) ⟶
+    (symPre B S hS W F).totalSheaf (SmallEtale.topology B S hS W.1) ⟶
       AlgebraSheaf.ringSheafOfSite 𝒜 :=
-  (symPre B S hS W F).totalSheafLift (SmallEtale.topology B S hS W.obj)
+  (symPre B S hS W F).totalSheafLift (SmallEtale.topology B S hS W.1)
     (AlgebraSheaf.ringSheafOfSite 𝒜) (psiPresheafHom B S hS W 𝒜 F φ)
 
 /-- The defining property of the lift: it agrees with the presheaf-level comparison on the image
 of the sheafification unit. -/
-theorem ungradedLift_totalUnit (V : (SmallEtale B S hS W.obj)ᵒᵖ)
+theorem ungradedLift_totalUnit (V : (SmallEtale B S hS W.1)ᵒᵖ)
     (z : (symPre B S hS W F).Total V) :
     ((ungradedLift B S hS W 𝒜 F φ).hom.app V).hom
-        ((symPre B S hS W F).totalUnit (SmallEtale.topology B S hS W.obj) V z) =
+        ((symPre B S hS W F).totalUnit (SmallEtale.topology B S hS W.1) V z) =
       psiTotal B S hS W 𝒜 F φ V z :=
   congrArg (fun t : (symPre B S hS W F).totalPresheaf ⟶ _ => RingCat.Hom.hom (t.app V) z)
-    ((symPre B S hS W F).toTotalSheaf_totalSheafLift (SmallEtale.topology B S hS W.obj)
+    ((symPre B S hS W F).toTotalSheaf_totalSheafLift (SmallEtale.topology B S hS W.1)
       (AlgebraSheaf.ringSheafOfSite 𝒜) (psiPresheafHom B S hS W 𝒜 F φ))
 
 /-- The lift, as a morphism of sheaves of commutative rings.  The underlying morphism of sheaves
@@ -380,7 +379,7 @@ def algebraLift : symmetricAlgebraSheaf B S hS W F ⟶ 𝒜 where
 /-- **The lift restricts to `φ` in degree one**: on the image in the ungraded ring sheaf of a
 degree-one local section of `Sym(F)` coming from a local section `s` of `F`, the lift takes the
 value `φ s`. -/
-theorem algebraLift_ungradedIncl_gen (V : (SmallEtale B S hS W.obj)ᵒᵖ) (s : F.val.obj V) :
+theorem algebraLift_ungradedIncl_gen (V : (SmallEtale B S hS W.1)ᵒᵖ) (s : F.val.obj V) :
     ((algebraLift B S hS W 𝒜 F φ).right.hom.app V).hom
         ((symmetricAlgebra B S hS W F).ungradedIncl 1
           ((symmetricAlgebraGen B S hS W F).val.app V s)) =

@@ -48,7 +48,7 @@ theorem enatToEInt_le_intCast_iff (e : ℕ∞) (s : ℤ) :
     enatToEInt e ≤ (s : EInt) ↔ ∃ n : ℕ, e = (n : ℕ∞) ∧ (n : ℤ) ≤ s := by
   cases e using ENat.recTopCoe with
   | top =>
-      change (⊤ : EInt) ≤ (s : EInt) ↔ _
+      show (⊤ : EInt) ≤ (s : EInt) ↔ _
       simp
   | coe n => simp [enatToEInt]
 
@@ -57,7 +57,7 @@ private theorem intCast_lt_enatToEInt_iff (n : ℕ) (e : ℕ∞) :
     ((n : ℤ) : EInt) < enatToEInt e ↔ (n : ℕ∞) < e := by
   induction e using ENat.recTopCoe with
   | top =>
-      change ((n : ℤ) : EInt) < ⊤ ↔ (n : ℕ∞) < ⊤
+      show ((n : ℤ) : EInt) < ⊤ ↔ (n : ℕ∞) < ⊤
       exact iff_of_true (lt_top_iff_ne_top.mpr (WithBotTop.coe_ne_top _))
         (ENat.natCast_lt_top n)
   | coe d => simp [enatToEInt]
@@ -78,10 +78,10 @@ private theorem intCast_lt_enatToEInt_of_neg (e : ℕ∞) {s : ℤ} (hs : s < 0)
     (s : EInt) < enatToEInt e := by
   cases e using ENat.recTopCoe with
   | top =>
-      change (s : EInt) < ⊤
+      show (s : EInt) < ⊤
       exact lt_top_iff_ne_top.mpr (WithBotTop.coe_ne_top _)
   | coe n =>
-      change (s : EInt) < ((n : ℤ) : EInt)
+      show (s : EInt) < ((n : ℤ) : EInt)
       exact WithBotTop.coe_lt_coe.mpr (by omega)
 
 /-- A relative dimension is never negative: for `𝔭 ⊆ 𝔮` the ring `(A/𝔭)_𝔮` is nonzero, so its
@@ -206,7 +206,7 @@ private theorem exists_nontrivial_ext_ge_iff_depth_le
       have hj' : -(((-j).toNat : ℕ) : ℤ) = j := by omega
       have hnle : n ≤ (-j).toNat := by
         refine hn.2 ?_
-        change Nontrivial (DerivedCategory.Ext _ omega (-(((-j).toNat : ℕ) : ℤ)))
+        show Nontrivial (DerivedCategory.Ext _ omega (-(((-j).toNat : ℕ) : ℤ)))
         rwa [hj']
       exact ⟨n, hdepth, by omega⟩
     · rintro ⟨m, hm, hmc⟩
@@ -399,9 +399,9 @@ private theorem nat_lt_of_mem_closure_of_bounded_depth
       (LocalizedModule p.asIdeal.primeCompl M) = (e : ℕ∞))
     (s : ℤ) (B : Set ↑(PrimeSpectrum.zeroLocus (p.asIdeal : Set A)))
     (hB : ∀ q ∈ B, enatToEInt
-      (Module.depth (Localization.AtPrime q.val.asIdeal)
-        (maximalIdeal (Localization.AtPrime q.val.asIdeal))
-        (LocalizedModule q.val.asIdeal.primeCompl M)) ≤ (s : EInt))
+      (Module.depth (Localization.AtPrime q.1.asIdeal)
+        (maximalIdeal (Localization.AtPrime q.1.asIdeal))
+        (LocalizedModule q.1.asIdeal.primeCompl M)) ≤ (s : EInt))
     (hp : (⟨p, fun _ hx => hx⟩ : ↑(PrimeSpectrum.zeroLocus
       (p.asIdeal : Set A))) ∈ closure B)
     (hpB : (⟨p, fun _ hx => hx⟩ : ↑(PrimeSpectrum.zeroLocus
@@ -412,7 +412,7 @@ private theorem nat_lt_of_mem_closure_of_bounded_depth
     rw [specializes_iff_mem_closure,
       Topology.IsEmbedding.subtypeVal.closure_eq_preimage_closure_image]
     simpa only [Set.image_singleton, PrimeSpectrum.closure_singleton,
-      Set.mem_preimage, η] using q.property
+      Set.mem_preimage, η] using q.2
   obtain ⟨U, hU, hUne, -, hfinite⟩ :=
     Module.exists_open_depth_localization_ge_and_finite_exceptional p e he
   have hηU : η ∈ U := by
@@ -437,9 +437,9 @@ theorem depth_lt_of_mem_closure_of_bounded_depth
     (p : PrimeSpectrum A) (s : ℤ)
     (B : Set ↑(PrimeSpectrum.zeroLocus (p.asIdeal : Set A)))
     (hB : ∀ q ∈ B, enatToEInt
-      (Module.depth (Localization.AtPrime q.val.asIdeal)
-        (maximalIdeal (Localization.AtPrime q.val.asIdeal))
-        (LocalizedModule q.val.asIdeal.primeCompl M)) ≤ (s : EInt))
+      (Module.depth (Localization.AtPrime q.1.asIdeal)
+        (maximalIdeal (Localization.AtPrime q.1.asIdeal))
+        (LocalizedModule q.1.asIdeal.primeCompl M)) ≤ (s : EInt))
     (hp : (⟨p, fun _ hx => hx⟩ : ↑(PrimeSpectrum.zeroLocus
       (p.asIdeal : Set A))) ∈ closure B)
     (hpB : (⟨p, fun _ hx => hx⟩ : ↑(PrimeSpectrum.zeroLocus
@@ -481,7 +481,7 @@ theorem closure_subset_of_generic_mem
     exact Set.mem_iUnion₂.mpr ⟨r, hr, hb, hrb⟩
   intro q hq
   have hKq : K ≤ q.asIdeal := by
-    change q ∈ PrimeSpectrum.zeroLocus (K : Set A)
+    show q ∈ PrimeSpectrum.zeroLocus (K : Set A)
     rwa [PrimeSpectrum.zeroLocus_vanishingIdeal_eq_closure]
   obtain ⟨p₀, hp₀, hpq⟩ := Ideal.exists_minimalPrimes_le hKq
   let p : PrimeSpectrum A := ⟨p₀, hp₀.1.1⟩
@@ -504,10 +504,10 @@ theorem closure_subset_of_generic_mem
       ext b
       constructor
       · rintro ⟨b, hb, rfl⟩
-        exact ⟨hb, b.property⟩
+        exact ⟨hb, b.2⟩
       · rintro ⟨hb, hbp⟩
         exact ⟨⟨b, hbp⟩, hb, rfl⟩
-    change p ∈ closure _
+    show p ∈ closure _
     rwa [himage]
   exact hT ((PrimeSpectrum.le_iff_specializes p q).mp hpq) (hgeneric p hpSub)
 

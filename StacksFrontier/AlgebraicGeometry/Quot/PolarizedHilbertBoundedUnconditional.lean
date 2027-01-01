@@ -59,7 +59,7 @@ theorem ker_app_le_of_pushforwardUnit_hom {Z W : Scheme.{u}} (i : Z ⟶ X) (j : 
   have hkill : ∀ s, x • s =
       (0 : Γ((Scheme.Modules.pushforward i).obj (Scheme.unitModule Z), U)) := by
     intro s
-    change (show Γ((Scheme.Modules.pushforward i).obj (Scheme.unitModule Z), U) from
+    show (show Γ((Scheme.Modules.pushforward i).obj (Scheme.unitModule Z), U) from
       i.app U x * (show Γ(Z, i ⁻¹ᵁ U) from s)) = 0
     rw [hx0]
     show (show Γ((Scheme.Modules.pushforward i).obj (Scheme.unitModule Z), U) from
@@ -88,12 +88,12 @@ theorem hom_ker_eq_of_pushforwardUnit_iso {Z : Scheme.{u}} (i : Z ⟶ X) [QuasiC
   refine Scheme.IdealSheafData.ext (funext fun U => ?_)
   rw [Scheme.Hom.ker_apply i U, ← Scheme.IdealSheafData.ker_subschemeι_app J U]
   refine le_antisymm
-    (ker_app_le_of_pushforwardUnit_hom i J.subschemeι e.hom U.val fun t => ⟨e.inv.app U.val t, ?_⟩)
-    (ker_app_le_of_pushforwardUnit_hom J.subschemeι i e.inv U.val fun t => ⟨e.hom.app U.val t, ?_⟩)
-  · have h := congrArg (fun φ => Scheme.Modules.Hom.app φ U.val) e.inv_hom_id
+    (ker_app_le_of_pushforwardUnit_hom i J.subschemeι e.hom U.1 fun t => ⟨e.inv.app U.1 t, ?_⟩)
+    (ker_app_le_of_pushforwardUnit_hom J.subschemeι i e.inv U.1 fun t => ⟨e.hom.app U.1 t, ?_⟩)
+  · have h := congrArg (fun φ => Scheme.Modules.Hom.app φ U.1) e.inv_hom_id
     simp only [Scheme.Modules.Hom.comp_app, Scheme.Modules.Hom.id_app] at h
     exact congrArg (fun f => AddCommGrpCat.Hom.hom f t) h
-  · have h := congrArg (fun φ => Scheme.Modules.Hom.app φ U.val) e.hom_inv_id
+  · have h := congrArg (fun φ => Scheme.Modules.Hom.app φ U.1) e.hom_inv_id
     simp only [Scheme.Modules.Hom.comp_app, Scheme.Modules.Hom.id_app] at h
     exact congrArg (fun f => AddCommGrpCat.Hom.hom f t) h
 
@@ -144,7 +144,7 @@ theorem exists_universalPolarizedFamily_hilbertFunctor (hT : IsTerminal (B.obj h
   intro U k _ e Z i _ hfl hfp hP
   obtain ⟨K, hK, ⟨eQ⟩⟩ := hilbertFamilies_of_polarizedHilbertFunction B U k e i hfl hfp P hP
   obtain ⟨g, hg⟩ : ∃ g : (Over.mk (hT.from U) : BigFppfOver B S hS) ⟶ U₀,
-      (eH.hom.app (op (Over.mk (hT.from U))) (ULift.up g)).val = K := by
+      (eH.hom.app (op (Over.mk (hT.from U))) (ULift.up g)).1 = K := by
     have h2 := CategoryTheory.comp_apply (eH.inv.app (op (Over.mk (hT.from U))))
       (eH.hom.app (op (Over.mk (hT.from U)))) (⟨K, hK⟩ : _)
     rw [eH.inv_hom_id_app] at h2
@@ -158,7 +158,7 @@ theorem exists_universalPolarizedFamily_hilbertFunctor (hT : IsTerminal (B.obj h
       eH.hom.naturality_apply _ _
     have hup : (yoneda.obj U₀ ⋙ uliftFunctor.{u + 1}).map (Quiver.Hom.op g)
         (ULift.up (𝟙 U₀)) = ULift.up g := by
-      change ULift.up (g ≫ 𝟙 U₀) = _
+      show ULift.up (g ≫ 𝟙 U₀) = _
       rw [Category.comp_id]
     rw [hup] at hnat
     rw [hK₀]

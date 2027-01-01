@@ -55,7 +55,7 @@ abbrev residueFieldModule {R : Type u} [CommRing R] [IsLocalRing R]
     Module (IsLocalRing.ResidueField R) M :=
   Module.IsTorsionBySet.module (I := IsLocalRing.maximalIdeal R) (by
     intro x a
-    exact hM a a.property x)
+    exact hM a a.2 x)
 
 /-- The residue-field structure of a module annihilated by the maximal ideal is compatible
 with its `R`-module structure. -/
@@ -431,7 +431,7 @@ public theorem DeterminantTheory.existsUnique_comparison {R : Type u} [CommRing 
     intro η
     refine and_congr Iff.rfl (and_congr Iff.rfl (forall_congr' fun M ↦ forall_congr' fun hM ↦ ?_))
     let := residueFieldModule hM
-    change η M = (D.residueComparison M hM).trans
+    show η M = (D.residueComparison M hM).trans
         ((DeterminantTheory.canonical R).residueComparison M hM).symm ↔
       (η M).trans ((DeterminantTheory.canonical R).residueComparison M hM) =
         D.residueComparison M hM

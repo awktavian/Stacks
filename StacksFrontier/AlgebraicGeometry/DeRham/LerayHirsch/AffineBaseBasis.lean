@@ -44,10 +44,10 @@ theorem bijective_dite_pi {J A : Type*} (p : J → Prop) [DecidablePred p] {M : 
       if h : p j then b j h (v ⟨j, h⟩) else (0 : M j)) := by
   refine ⟨fun v w hvw => ?_, fun x => ?_⟩
   · funext ⟨j, h⟩
-    exact (hb j h).injective (by simpa only [dite_eq_left h] using congrFun hvw j)
-  · refine ⟨fun i => ((hb i.val i.property).surjective (x i.val)).choose, funext fun j => ?_⟩
+    exact (hb j h).injective (by simpa only [dif_pos h] using congrFun hvw j)
+  · refine ⟨fun i => ((hb i.1 i.2).surjective (x i.1)).choose, funext fun j => ?_⟩
     by_cases h : p j
-    · simpa only [dite_eq_left h] using ((hb j h).surjective (x j)).choose_spec
+    · simpa only [dif_pos h] using ((hb j h).surjective (x j)).choose_spec
     · exact @Subsingleton.elim _ (hz j h) _ _
 
 end Function
@@ -60,7 +60,7 @@ variable {X Y : Scheme.{u}} (f : X ⟶ Y)
 abbrev castClass {N : ℕ} (n : Fin N → ℕ)
     (ξ : ∀ i : Fin N, ToType (Scheme.Hom.deRhamCohomology f (n i : ℤ))) (q : ℤ)
     (i : {i : Fin N // (n i : ℤ) = q}) : ToType (Scheme.Hom.deRhamCohomology f q) :=
-  (eqToHom (congrArg (Scheme.Hom.deRhamCohomology f) i.property)).hom (ξ i.val)
+  (eqToHom (congrArg (Scheme.Hom.deRhamCohomology f) i.2)).hom (ξ i.1)
 
 /-- A class of the module realization of `H^q_{dR}(X/Y)`, read in the `Γ(Y, 𝒪_Y)`-module
 `H^q_{dR}(X/Y)`. -/
@@ -73,8 +73,8 @@ equal degree `q`. -/
 def summandι {N : ℕ} (n : Fin N → ℕ) (q : ℤ) (i : {i : Fin N // (n i : ℤ) = q}) :
     DerivedCategory.Q.obj (unitComplex Y.toRingedSpace q) ⟶
       ⨁ fun i => DerivedCategory.Q.obj (unitComplex Y.toRingedSpace (n i : ℤ)) :=
-  eqToHom (by rw [i.property]) ≫ biproduct.ι (fun i => DerivedCategory.Q.obj
-    (unitComplex Y.toRingedSpace (n i : ℤ))) i.val
+  eqToHom (by rw [i.2]) ≫ biproduct.ι (fun i => DerivedCategory.Q.obj
+    (unitComplex Y.toRingedSpace (n i : ℤ))) i.1
 
 /-- **The classes are the values at the unit of the summands of the Leray–Hirsch morphism**, read
 through the Leray identification. -/
@@ -113,7 +113,7 @@ theorem bijective_sum_smul_evalUnit [IsAffine Y] {N : ℕ} (n : Fin N → ℕ) (
     intro j h
     subst h
     have e : u j rfl = unitCycleClass Y.toRingedSpace (n j) := by
-      change ((DerivedCategory.homologyFunctor _ _).map ((baseSections _).map (eqToHom rfl))).hom
+      show ((DerivedCategory.homologyFunctor _ _).map ((baseSections _).map (eqToHom rfl))).hom
         _ = _
       rw [eqToHom_refl, CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id]
       rfl

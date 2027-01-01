@@ -87,30 +87,30 @@ theorem evaluation_norm_ne_zero_of_no_zero_in_fibre (f : X ⟶ Y) [IsFinite f]
   let aZ : Γ(Z, ⊤) := B.topIso.inv a
   let D : Z.Opens := Z.basicOpen aZ
   let C : Set Z := (D : Set Z)ᶜ
-  have hC : IsClosed C := D.is_open'.isClosed_compl
+  have hC : IsClosed C := D.2.isClosed_compl
   have hCimg : IsClosed (g '' C) := g.isClosedMap _ hC
   let W : U.toScheme.Opens := ⟨(g '' C)ᶜ, hCimg.isOpen_compl⟩
   let V : Y.Opens := U.ι ''ᵁ W
-  have hD : ∀ z : Z, z ∈ D ↔ z.val ∈ X.basicOpen a := fun z => by
+  have hD : ∀ z : Z, z ∈ D ↔ z.1 ∈ X.basicOpen a := fun z => by
     rw [← B.ι_image_basicOpen_topIso_inv]
     exact ⟨fun h => ⟨z, h, rfl⟩, fun ⟨z', hz', h⟩ => by rwa [← Subtype.ext h]⟩
   have hyW : (⟨y, hy⟩ : U.toScheme) ∈ W := by
-    change (⟨y, hy⟩ : U.toScheme) ∉ g '' C
+    show (⟨y, hy⟩ : U.toScheme) ∉ g '' C
     rintro ⟨z, hzC, hzy⟩
-    have hfy : f z.val = y :=
-      calc f z.val = U.ι (g z) := (morphismRestrict_base_coe f U z).symm
+    have hfy : f z.1 = y :=
+      calc f z.1 = U.ι (g z) := (morphismRestrict_base_coe f U z).symm
         _ = U.ι ⟨y, hy⟩ := congrArg (fun q : U.toScheme => U.ι q) hzy
         _ = y := rfl
-    have hne : X.evaluation B z.val z.property a ≠ 0 := hzero z.val z.property hfy
-    have hxD : z.val ∈ X.basicOpen a :=
-      (X.evaluation_ne_zero_iff_mem_basicOpen z.val z.property a).mp hne
+    have hne : X.evaluation B z.1 z.2 a ≠ 0 := hzero z.1 z.2 hfy
+    have hxD : z.1 ∈ X.basicOpen a :=
+      (X.evaluation_ne_zero_iff_mem_basicOpen z.1 z.2 a).mp hne
     exact hzC ((hD z).2 hxD)
   have hyV : y ∈ V := ⟨⟨y, hy⟩, hyW, rfl⟩
   have hVU : V ≤ U := by
     intro y' hy'
     change y' ∈ U.ι ''ᵁ W at hy'
     obtain ⟨z, -, rfl⟩ := hy'
-    exact z.property
+    exact z.2
   let i : V ⟶ U := homOfLE hVU
   let BV : X.Opens := f ⁻¹ᵁ V
   have hBV : BV ≤ B := fun x hx => hVU hx

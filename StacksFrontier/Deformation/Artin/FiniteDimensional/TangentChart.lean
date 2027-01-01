@@ -45,7 +45,7 @@ universe u
 
 namespace Deformation.Artin
 
-attribute [local implicit_reducible]
+attribute [local implicit_reducible] CategoryTheory.Over.post
   CategoryTheory.Functor.Fiber CategoryTheory.Functor.Fiber.mk
   CategoryTheory.Functor.Fiber.fiberInclusion
 
@@ -105,16 +105,16 @@ theorem finiteDimensional_tangentModuleAt_of_smoothChart [IsLocallyNoetherian S]
     (V : BigFppfOver B S hS) (f : Stack.schemeFibredCategory B S hS V ⟶ 𝒳)
     (hf : Stack.IsRepresentableByAlgebraicSpaces B S hS f.hom)
     (hprop : ∀ (W : BigFppfOver B S hS)
-      (yv : BigFppfOver B W.left.obj W.left.property ⥤ 𝒳.val.obj)
+      (yv : BigFppfOver B W.left.1 W.left.2 ⥤ 𝒳.val.obj)
       (_hyv : yv ⋙ 𝒳.val.p = Over.map W.hom)
-      (F : (BigFppfOver B W.left.obj W.left.property)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B W.left.obj W.left.property F),
+      (F : (BigFppfOver B W.left.1 W.left.2)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B W.left.1 W.left.2 F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map W.hom) (Stack.schemeFibredCategory B S hS V).val.p
           𝒳.val.p yv (CatFiberedInGroupoids.homFunctor f))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       (let h := (algebraicSpaceMap B S hS W
-        ((spacesOverSmallerBaseFunctor B W.left.obj S W.left.property hS W.hom).obj ⟨F, hF⟩)).hom
+        ((spacesOverSmallerBaseFunctor B W.left.1 S W.left.2 hS W.hom).obj ⟨F, hF⟩)).hom
        Space.IsSurjective B S hS h ∧ Space.IsSmooth B S hS h))
     [LocallyOfFiniteType (B.inclusion.map V.hom)]
     {Λ k : Type u} [CommRing Λ] [Field k] [Algebra Λ k] [Module.Finite Λ k]

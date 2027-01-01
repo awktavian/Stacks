@@ -43,6 +43,8 @@ The constructions used to build that isomorphism live in the `Stacks.WeaklyEtale
 
 @[expose] public section
 
+set_option backward.isDefEq.respectTransparency false
+
 open scoped TensorProduct
 
 namespace Stacks.WeaklyEtale.Flat
@@ -102,10 +104,10 @@ noncomputable def actPAlg : B →ₐ[A] Module.End A (N ⊗[A] P) where
 /-- The actions `actNAlg` and `actPAlg` commute. -/
 lemma actNAlg_commute_actPAlg (x y : B) :
     Commute (actNAlg A B N P x) (actPAlg A B N P y) := by
-  change actNAlg A B N P x * actPAlg A B N P y = actPAlg A B N P y * actNAlg A B N P x
+  show actNAlg A B N P x * actPAlg A B N P y = actPAlg A B N P y * actNAlg A B N P x
   refine LinearMap.ext fun t => ?_
   simp only [actNAlg, actPAlg, AlgHom.coe_mk, RingHom.coe_mk, MonoidHom.coe_mk,
-    OneHom.coe_mk, mul_apply_eq_comp]
+    OneHom.coe_mk, Module.End.mul_apply]
   induction t with
   | tmul n p => simp [LinearMap.rTensor_tmul, LinearMap.lTensor_tmul, Algebra.lsmul_coe]
   | add s t hs ht => simp [hs, ht]
@@ -155,7 +157,7 @@ noncomputable def qmap : N ⊗[A] P →ₗ[A] N ⊗[B] P :=
     actAlg A B N P (b₁ ⊗ₜ[A] b₂) (n ⊗ₜ[A] p) = (b₁ • n) ⊗ₜ[A] (b₂ • p) := by
   unfold actAlg
   rw [Algebra.TensorProduct.lift_tmul]
-  simp only [mul_apply_eq_comp, actNAlg, actPAlg, AlgHom.coe_mk, RingHom.coe_mk,
+  simp only [Module.End.mul_apply, actNAlg, actPAlg, AlgHom.coe_mk, RingHom.coe_mk,
     MonoidHom.coe_mk, OneHom.coe_mk]
   rw [LinearMap.lTensor_tmul, LinearMap.rTensor_tmul]
   simp [Algebra.lsmul_coe]
@@ -204,7 +206,7 @@ lemma qmap_actAlg (r : B ⊗[A] B) (x : N ⊗[A] P) :
     | add x₁ x₂ hx₁ hx₂ => simp [map_add, hx₁, hx₂, smul_add]
     | tmul n p =>
       rw [actAlg_tmul, qmap_tmul, qmap_tmul, hμ]
-      change (b₁ • n) ⊗ₜ[B] (b₂ • p) = (b₁ * b₂) • (n ⊗ₜ[B] p)
+      show (b₁ • n) ⊗ₜ[B] (b₂ • p) = (b₁ * b₂) • (n ⊗ₜ[B] p)
       rw [← TensorProduct.smul_tmul' b₁ n (b₂ • p), TensorProduct.tmul_smul b₂ n p,
         smul_smul]
 
@@ -329,7 +331,7 @@ lemma psiAdd_phiAdd (z : (letI := alg; letI := moduleBB A B N P; (N ⊗[A] P) �
     | tmul n p =>
       rw [qmap_tmul, ← TensorProduct.tmul_smul, psiAdd_tmul A B alg hμ N P n (b • p)]
       rw [tmul_smul_eq_one_tmul_smul A B N P, TensorProduct.smul_tmul]
-      change (n ⊗ₜ[A] p) ⊗ₜ[B ⊗[A] B] (((1:B) ⊗ₜ[A] b) • (1:B)) = (n ⊗ₜ[A] p) ⊗ₜ[B ⊗[A] B] b
+      show (n ⊗ₜ[A] p) ⊗ₜ[B ⊗[A] B] (((1:B) ⊗ₜ[A] b) • (1:B)) = (n ⊗ₜ[A] p) ⊗ₜ[B ⊗[A] B] b
       rw [tmul_smul_one_eq_mul A B alg hμ, one_mul]
 
 end Maps
@@ -369,7 +371,7 @@ lemma lTensorBB_tmul (n : N) (n' : N') :
     (letI := moduleBB A B N N'; letI := moduleBB A B N N'';
       lTensorBB A B N N' N'' f (n ⊗ₜ[A] n')) = n ⊗ₜ[A] (f n') := by
   let := moduleBB A B N N'; let := moduleBB A B N N''
-  change LinearMap.lTensor N (f.restrictScalars A) (n ⊗ₜ[A] n') = _
+  show LinearMap.lTensor N (f.restrictScalars A) (n ⊗ₜ[A] n') = _
   rw [LinearMap.lTensor_tmul]
   rfl
 

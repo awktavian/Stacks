@@ -99,10 +99,9 @@ private theorem isInvertible_pullback_relativeDualizingSheaf
     (hd : ∀ x : X, topologicalKrullDimAt (f.fiber (f x)) (f.asFiber x) = ((1 : ℕ) : WithBot ℕ∞))
     (hfib : ∀ (K : Type u) [Field K] (X' : Scheme.{u}) (y : Spec (CommRingCat.of K) ⟶ S)
       (g' : X' ⟶ X) (f' : X' ⟶ Spec (CommRingCat.of K)) [IsProper f'], IsPullback g' f' f y →
-        SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.property
-            (dualizingSheafOverField f'))
+        SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.2 (dualizingSheafOverField f'))
     (s : S) :
-    SheafOfModules.IsInvertible (f.fiber s).presheaf (f.fiber s).ringCatSheaf.property
+    SheafOfModules.IsInvertible (f.fiber s).presheaf (f.fiber s).ringCatSheaf.2
       ((Scheme.Modules.pullback (f.fiberι s)).obj (relativeDualizingSheaf (ftsHomToBase f)
         (properCompactification (ftsHomToBase f)) 1)) := by
   have sq : IsPullback (f.fiberι s) (f.fiberToSpecResidueField s :
@@ -122,8 +121,7 @@ private theorem nonempty_stalk_linearEquiv_relativeDualizingSheaf
     (hd : ∀ x : X, topologicalKrullDimAt (f.fiber (f x)) (f.asFiber x) = ((1 : ℕ) : WithBot ℕ∞))
     (hfib : ∀ (K : Type u) [Field K] (X' : Scheme.{u}) (y : Spec (CommRingCat.of K) ⟶ S)
       (g' : X' ⟶ X) (f' : X' ⟶ Spec (CommRingCat.of K)) [IsProper f'], IsPullback g' f' f y →
-        SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.property
-            (dualizingSheafOverField f'))
+        SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.2 (dualizingSheafOverField f'))
     (x : X) :
     letI : Module (X.presheaf.stalk x) (ToType ((relativeDualizingSheaf (ftsHomToBase f)
         (properCompactification (ftsHomToBase f)) 1).presheaf.stalk x)) :=
@@ -185,8 +183,7 @@ theorem isInvertibleModule_relativeDualizingSheaf
     (hd : ∀ x : X, topologicalKrullDimAt (f.fiber (f x)) (f.asFiber x) = ((1 : ℕ) : WithBot ℕ∞))
     (hfib : ∀ (K : Type u) [Field K] (X' : Scheme.{u}) (y : Spec (CommRingCat.of K) ⟶ S)
       (g' : X' ⟶ X) (f' : X' ⟶ Spec (CommRingCat.of K)) [IsProper f'], IsPullback g' f' f y →
-        SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.property
-            (dualizingSheafOverField f')) :
+        SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.2 (dualizingSheafOverField f')) :
     Stacks.Ample.IsInvertibleModule X
       (relativeDualizingSheaf (ftsHomToBase f) (properCompactification (ftsHomToBase f)) 1) := by
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f

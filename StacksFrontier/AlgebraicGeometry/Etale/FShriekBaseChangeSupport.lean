@@ -83,9 +83,6 @@ inverse image of `coborder Z`, which is an admissible open for `Z'` because `Z` 
 * [Stacks Project, Tag 03Q1](https://stacks.math.columbia.edu/tag/03Q1)
 -/
 
-attribute [local instance high]
-  AlgebraicGeometry.hasSheafify_smallEtaleTopology
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -258,8 +255,6 @@ variable (B : BigEtaleSite.{u}) {X X' : B.Scheme} (p : X' ⟶ X)
 to the sections of `p⁻¹F` over the base change of `W`: the unit of the inverse-image
 adjunction. -/
 public abbrev abPullbackUnit (W : SmallEtale B X.obj X.property) :
-    haveI :=
-      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj X'.property
     F.obj.obj (op W) ⟶
       ((abPullback.{u, v} B p).obj F).obj.obj (op ((smallEtaleBaseChange B p).obj W)) :=
   (((smallEtaleBaseChange B p).sheafAdjunctionContinuous AddCommGrpCat.{max (u + 1) v}
@@ -269,8 +264,6 @@ public abbrev abPullbackUnit (W : SmallEtale B X.obj X.property) :
 /-- The unit of the inverse-image adjunction is natural in the object of the small étale site. -/
 private theorem abPullbackUnit_map {W₁ W : SmallEtale B X.obj X.property} (i : W₁ ⟶ W)
     (s : F.obj.obj (op W)) :
-    haveI :=
-      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj X'.property
     abPullbackUnit.{u, v} B p F W₁ (F.obj.map i.op s) =
       ((abPullback.{u, v} B p).obj F).obj.map ((smallEtaleBaseChange B p).map i).op
         (abPullbackUnit.{u, v} B p F W s) :=
@@ -283,8 +276,6 @@ private theorem abPullbackUnit_map {W₁ W : SmallEtale B X.obj X.property} (i :
 private theorem pullbackSectionAlongHom_eq_map_unit (W : SmallEtale B X.obj X.property)
     (T : SmallEtale B X'.obj X'.property) (a : T ⟶ (smallEtaleBaseChange B p).obj W)
     (s : F.obj.obj (op W)) :
-    haveI :=
-      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj X'.property
     pullbackSectionAlongHom B p AddCommGrpCat.{max (u + 1) v} F W T a s =
       ((abPullback.{u, v} B p).obj F).obj.map a.op (abPullbackUnit.{u, v} B p F W s) :=
   ConcreteCategory.comp_apply _ _ _
@@ -319,14 +310,11 @@ base change does not enlarge its support. -/
 public theorem supportSection_pullbackSectionAlongHom_subset
     (W : SmallEtale B X.obj X.property) (T : SmallEtale B X'.obj X'.property)
     (a : T ⟶ (smallEtaleBaseChange B p).obj W) (s : F.obj.obj (op W)) :
-    haveI :=
-      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj X'.property
     supportSection B X'.obj X'.property ((abPullback.{u, v} B p).obj F) T
         (pullbackSectionAlongHom B p AddCommGrpCat.{max (u + 1) v} F W T a s) ⊆
       ((SmallEtale.toScheme B X'.obj X'.property).map a ≫
           B.inclusion.map (baseChangeObjProjection B p W)).base ⁻¹'
-        supportSection B X.obj X.property F W s :=
-  by
+        supportSection B X.obj X.property F W s := by
   rw [pullbackSectionAlongHom_eq_map_unit, Scheme.Hom.comp_base]
   refine (supportSection_restrict_subset_preimage B X'.obj X'.property
     ((abPullback.{u, v} B p).obj F) _ T a _).trans ?_
@@ -338,12 +326,9 @@ composite arrow. -/
 public theorem pullbackSectionAlongHom_restrict (W : SmallEtale B X.obj X.property)
     {T T' : SmallEtale B X'.obj X'.property} (a : T ⟶ (smallEtaleBaseChange B p).obj W)
     (b : T' ⟶ T) (s : F.obj.obj (op W)) :
-    haveI :=
-      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj X'.property
     ((abPullback.{u, v} B p).obj F).obj.map b.op
         (pullbackSectionAlongHom B p AddCommGrpCat.{max (u + 1) v} F W T a s) =
-      pullbackSectionAlongHom B p AddCommGrpCat.{max (u + 1) v} F W T' (b ≫ a) s :=
-  by
+      pullbackSectionAlongHom B p AddCommGrpCat.{max (u + 1) v} F W T' (b ≫ a) s := by
   rw [pullbackSectionAlongHom_eq_map_unit, pullbackSectionAlongHom_eq_map_unit, op_comp,
     Functor.map_comp, ConcreteCategory.comp_apply]
 
@@ -352,12 +337,9 @@ composite arrow. -/
 public theorem pullbackSectionAlongHom_map {W₁ W : SmallEtale B X.obj X.property} (i : W₁ ⟶ W)
     (T : SmallEtale B X'.obj X'.property) (a : T ⟶ (smallEtaleBaseChange B p).obj W₁)
     (s : F.obj.obj (op W)) :
-    haveI :=
-      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj X'.property
     pullbackSectionAlongHom B p AddCommGrpCat.{max (u + 1) v} F W₁ T a (F.obj.map i.op s) =
       pullbackSectionAlongHom B p AddCommGrpCat.{max (u + 1) v} F W T
-        (a ≫ (smallEtaleBaseChange B p).map i) s :=
-  by
+        (a ≫ (smallEtaleBaseChange B p).map i) s := by
   rw [pullbackSectionAlongHom_eq_map_unit, pullbackSectionAlongHom_eq_map_unit,
     abPullbackUnit_map, op_comp, Functor.map_comp, ConcreteCategory.comp_apply]
 
@@ -367,12 +349,9 @@ public theorem pullbackSectionAlongHom_sheafMap
     (φ : F ⟶ G) (W : SmallEtale B X.obj X.property)
     (T : SmallEtale B X'.obj X'.property) (a : T ⟶ (smallEtaleBaseChange B p).obj W)
     (s : F.obj.obj (op W)) :
-    haveI :=
-      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj X'.property
     pullbackSectionAlongHom B p AddCommGrpCat.{max (u + 1) v} G W T a (φ.hom.app (op W) s) =
       ((abPullback.{u, v} B p).map φ).hom.app (op T)
-        (pullbackSectionAlongHom B p AddCommGrpCat.{max (u + 1) v} F W T a s) :=
-  by
+        (pullbackSectionAlongHom B p AddCommGrpCat.{max (u + 1) v} F W T a s) := by
   have hunit : abPullbackUnit.{u, v} B p G W (φ.hom.app (op W) s) =
       ((abPullback.{u, v} B p).map φ).hom.app (op ((smallEtaleBaseChange B p).obj W))
         (abPullbackUnit.{u, v} B p F W s) := by
@@ -449,7 +428,7 @@ over `V'`: it is the base change of the given one along `V' ⟶ V`. -/
 public theorem isFiniteSupport_fiberBaseChange_preimage (sq : IsPullback p f' f g)
     (V : SmallEtale B Y.obj Y.property) (E : FiniteSupport B f V) :
     IsFiniteSupport B f' (baseChange B g V)
-      ((fiberBaseChangeScheme B p f' f g sq V).base ⁻¹' E.val) := by
+      ((fiberBaseChangeScheme B p f' f g sq V).base ⁻¹' E.1) := by
   obtain ⟨Z, i, hi, hfin, hrange⟩ := E.property
   let _ : IsImmersion i := hi
   have houter : IsPullback (fiberBaseChangeScheme B p f' f g sq V)
@@ -482,7 +461,7 @@ again a support finite over `V'`. -/
 public def fiberBaseChangeSupport (sq : IsPullback p f' f g)
     (V : SmallEtale B Y.obj Y.property) (E : FiniteSupport B f V) :
     FiniteSupport B f' (baseChange B g V) :=
-  ⟨(fiberBaseChangeScheme B p f' f g sq V).base ⁻¹' E.val,
+  ⟨(fiberBaseChangeScheme B p f' f g sq V).base ⁻¹' E.1,
     isFiniteSupport_fiberBaseChange_preimage B p f' f g sq V E⟩
 
 /-- The open of `X'_{V'}` on which the base change of a section supported on `E` lives: the
@@ -492,24 +471,24 @@ public abbrev fiberBaseChangeSupportOpen (sq : IsPullback p f' f g)
     ((SmallEtale.toScheme B X'.obj X'.property).obj
       (baseChange B f' (baseChange B g V))).Opens :=
   fiberBaseChangeScheme B p f' f g sq V ⁻¹ᵁ
-    supportOpen B X.obj X.property (baseChange B f V) E.val
+    supportOpen B X.obj X.property (baseChange B f V) E.1
       (finiteSupport_isLocallyClosed B f V E)
 
 /-- The base-changed support lies in the inverse image of the canonical open of the support. -/
 public theorem fiberBaseChangeSupport_subset_open (sq : IsPullback p f' f g)
     (V : SmallEtale B Y.obj Y.property) (E : FiniteSupport B f V) :
-    (fiberBaseChangeSupport B p f' f g sq V E).val ⊆
+    (fiberBaseChangeSupport B p f' f g sq V E).1 ⊆
       (fiberBaseChangeSupportOpen B p f' f g sq V E :
         Set ((SmallEtale.toScheme B X'.obj X'.property).obj
           (baseChange B f' (baseChange B g V)))) :=
-  Set.preimage_mono (subset_supportOpen B X.obj X.property (baseChange B f V) E.val
+  Set.preimage_mono (subset_supportOpen B X.obj X.property (baseChange B f V) E.1
     (finiteSupport_isLocallyClosed B f V E))
 
 /-- The base-changed support is the inverse image of the support. -/
 public theorem fiberBaseChangeSupport_coe (sq : IsPullback p f' f g)
     (V : SmallEtale B Y.obj Y.property) (E : FiniteSupport B f V) :
-    (fiberBaseChangeSupport B p f' f g sq V E).val =
-      (fiberBaseChangeScheme B p f' f g sq V).base ⁻¹' E.val :=
+    (fiberBaseChangeSupport B p f' f g sq V E).1 =
+      (fiberBaseChangeScheme B p f' f g sq V).base ⁻¹' E.1 :=
   rfl
 
 /-- The inclusion of the open on which the base change of a supported section lives, followed
@@ -519,9 +498,9 @@ public theorem fiberBaseChangeSupportOpen_ι_comp (sq : IsPullback p f' f g)
     (fiberBaseChangeSupportOpen B p f' f g sq V E).ι ≫
         fiberBaseChangeScheme B p f' f g sq V =
       (fiberBaseChangeScheme B p f' f g sq V ∣_
-          supportOpen B X.obj X.property (baseChange B f V) E.val
+          supportOpen B X.obj X.property (baseChange B f V) E.1
             (finiteSupport_isLocallyClosed B f V E)) ≫
-        (supportOpen B X.obj X.property (baseChange B f V) E.val
+        (supportOpen B X.obj X.property (baseChange B f V) E.1
           (finiteSupport_isLocallyClosed B f V E)).ι :=
   (morphismRestrict_ι _ _).symm
 
@@ -530,20 +509,20 @@ base-changed support: the latter is closed in it. -/
 public theorem isClosed_fiberBaseChangeSupport_preimage (sq : IsPullback p f' f g)
     (V : SmallEtale B Y.obj Y.property) (E : FiniteSupport B f V) :
     IsClosed ((fiberBaseChangeSupportOpen B p f' f g sq V E).ι.base ⁻¹'
-      (fiberBaseChangeSupport B p f' f g sq V E).val) := by
+      (fiberBaseChangeSupport B p f' f g sq V E).1) := by
   have hpre : (fiberBaseChangeSupportOpen B p f' f g sq V E).ι.base ⁻¹'
-      (fiberBaseChangeSupport B p f' f g sq V E).val =
+      (fiberBaseChangeSupport B p f' f g sq V E).1 =
       (fiberBaseChangeScheme B p f' f g sq V ∣_
-        supportOpen B X.obj X.property (baseChange B f V) E.val
+        supportOpen B X.obj X.property (baseChange B f V) E.1
           (finiteSupport_isLocallyClosed B f V E)).base ⁻¹'
-        ((supportOpen B X.obj X.property (baseChange B f V) E.val
-          (finiteSupport_isLocallyClosed B f V E)).ι.base ⁻¹' E.val) := by
+        ((supportOpen B X.obj X.property (baseChange B f V) E.1
+          (finiteSupport_isLocallyClosed B f V E)).ι.base ⁻¹' E.1) := by
     rw [fiberBaseChangeSupport_coe, ← Set.preimage_comp, ← Set.preimage_comp]
     exact congrArg (fun k : (fiberBaseChangeSupportOpen B p f' f g sq V E).toScheme ⟶
-        (SmallEtale.toScheme B X.obj X.property).obj (baseChange B f V) => k.base ⁻¹' E.val)
+        (SmallEtale.toScheme B X.obj X.property).obj (baseChange B f V) => k.base ⁻¹' E.1)
       (fiberBaseChangeSupportOpen_ι_comp B p f' f g sq V E)
   rw [hpre]
-  exact (isClosed_supportOpen_preimage B X.obj X.property (baseChange B f V) E.val
+  exact (isClosed_supportOpen_preimage B X.obj X.property (baseChange B f V) E.1
     (finiteSupport_isLocallyClosed B f V E)).preimage (Scheme.Hom.continuous _)
 
 /-- The restriction of the comparison of the two étale base changes to the canonical open of
@@ -553,10 +532,10 @@ public def fiberBaseChangeOpenMap (sq : IsPullback p f' f g)
     (openObject B X'.obj X'.property (baseChange B f' (baseChange B g V))
         (fiberBaseChangeSupportOpen B p f' f g sq V E)).obj.left ⟶
       (openObject B X.obj X.property (baseChange B f V)
-        (supportOpen B X.obj X.property (baseChange B f V) E.val
+        (supportOpen B X.obj X.property (baseChange B f V) E.1
           (finiteSupport_isLocallyClosed B f V E))).obj.left :=
   B.inclusion.preimage (fiberBaseChangeScheme B p f' f g sq V ∣_
-    supportOpen B X.obj X.property (baseChange B f V) E.val
+    supportOpen B X.obj X.property (baseChange B f V) E.1
       (finiteSupport_isLocallyClosed B f V E))
 
 /-- The underlying morphism of schemes of `fiberBaseChangeOpenMap` is the restriction of
@@ -566,7 +545,7 @@ public theorem fiberBaseChangeOpenMap_map (sq : IsPullback p f' f g)
     (V : SmallEtale B Y.obj Y.property) (E : FiniteSupport B f V) :
     B.inclusion.map (fiberBaseChangeOpenMap B p f' f g sq V E) =
       fiberBaseChangeScheme B p f' f g sq V ∣_
-        supportOpen B X.obj X.property (baseChange B f V) E.val
+        supportOpen B X.obj X.property (baseChange B f V) E.1
           (finiteSupport_isLocallyClosed B f V E) :=
   B.inclusion.map_preimage _
 
@@ -578,7 +557,7 @@ public def fiberBaseChangeSupportArrow (sq : IsPullback p f' f g)
     openObject B X'.obj X'.property (baseChange B f' (baseChange B g V))
         (fiberBaseChangeSupportOpen B p f' f g sq V E) ⟶
       (smallEtaleBaseChange B p).obj (openObject B X.obj X.property (baseChange B f V)
-        (supportOpen B X.obj X.property (baseChange B f V) E.val
+        (supportOpen B X.obj X.property (baseChange B f V) E.1
           (finiteSupport_isLocallyClosed B f V E))) :=
   baseChangeObjLift B p _ _ (fiberBaseChangeOpenMap B p f' f g sq V E)
     (by
@@ -593,7 +572,7 @@ public theorem fiberBaseChangeSupportArrow_proj (sq : IsPullback p f' f g)
     (V : SmallEtale B Y.obj Y.property) (E : FiniteSupport B f V) :
     (fiberBaseChangeSupportArrow B p f' f g sq V E).hom.left ≫
         baseChangeObjProjection B p (openObject B X.obj X.property (baseChange B f V)
-          (supportOpen B X.obj X.property (baseChange B f V) E.val
+          (supportOpen B X.obj X.property (baseChange B f V) E.1
             (finiteSupport_isLocallyClosed B f V E))) =
       fiberBaseChangeOpenMap B p f' f g sq V E :=
   baseChangeObjLift_proj B p _ _ _ _
@@ -607,9 +586,9 @@ public theorem fiberBaseChangeSupportArrow_comp (sq : IsPullback p f' f g)
           (fiberBaseChangeSupportArrow B p f' f g sq V E) ≫
         B.inclusion.map (baseChangeObjProjection B p
           (openObject B X.obj X.property (baseChange B f V)
-            (supportOpen B X.obj X.property (baseChange B f V) E.val
+            (supportOpen B X.obj X.property (baseChange B f V) E.1
               (finiteSupport_isLocallyClosed B f V E))))) ≫
-        (supportOpen B X.obj X.property (baseChange B f V) E.val
+        (supportOpen B X.obj X.property (baseChange B f V) E.1
           (finiteSupport_isLocallyClosed B f V E)).ι =
       (fiberBaseChangeSupportOpen B p f' f g sq V E).ι ≫
         fiberBaseChangeScheme B p f' f g sq V := by
@@ -617,12 +596,12 @@ public theorem fiberBaseChangeSupportArrow_comp (sq : IsPullback p f' f g)
         (fiberBaseChangeSupportArrow B p f' f g sq V E) ≫
       B.inclusion.map (baseChangeObjProjection B p
         (openObject B X.obj X.property (baseChange B f V)
-          (supportOpen B X.obj X.property (baseChange B f V) E.val
+          (supportOpen B X.obj X.property (baseChange B f V) E.1
             (finiteSupport_isLocallyClosed B f V E)))) =
       fiberBaseChangeScheme B p f' f g sq V ∣_
-        supportOpen B X.obj X.property (baseChange B f V) E.val
+        supportOpen B X.obj X.property (baseChange B f V) E.1
           (finiteSupport_isLocallyClosed B f V E) := by
-    change B.inclusion.map ((fiberBaseChangeSupportArrow B p f' f g sq V E).hom.left) ≫
+    show B.inclusion.map ((fiberBaseChangeSupportArrow B p f' f g sq V E).hom.left) ≫
       B.inclusion.map _ = _
     rw [← Functor.map_comp, fiberBaseChangeSupportArrow_proj, fiberBaseChangeOpenMap_map]
   rw [h1]
@@ -635,18 +614,14 @@ of `p⁻¹F` supported on the base change of `E`. -/
 public def fiberBaseChangeSectionsMap (sq : IsPullback p f' f g)
     (V : SmallEtale B Y.obj Y.property) (E : FiniteSupport B f V)
     (F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{max (u + 1) v}) :
-    haveI :=
-      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj X'.property
-    haveI :=
-      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y'.obj Y'.property
-    supportedSections B X.obj X.property F (baseChange B f V) E.val
+    supportedSections B X.obj X.property F (baseChange B f V) E.1
         (finiteSupport_isLocallyClosed B f V E) →+
       supportedSections B X'.obj X'.property ((abPullback.{u, v} B p).obj F)
-        (baseChange B f' (baseChange B g V)) (fiberBaseChangeSupport B p f' f g sq V E).val
+        (baseChange B f' (baseChange B g V)) (fiberBaseChangeSupport B p f' f g sq V E).1
         (finiteSupport_isLocallyClosed B f' (baseChange B g V)
           (fiberBaseChangeSupport B p f' f g sq V E)) :=
   (supportedSectionsOpenEquiv B X'.obj X'.property ((abPullback.{u, v} B p).obj F)
-      (baseChange B f' (baseChange B g V)) (fiberBaseChangeSupport B p f' f g sq V E).val
+      (baseChange B f' (baseChange B g V)) (fiberBaseChangeSupport B p f' f g sq V E).1
       (finiteSupport_isLocallyClosed B f' (baseChange B g V)
         (fiberBaseChangeSupport B p f' f g sq V E))
       (fiberBaseChangeSupportOpen B p f' f g sq V E)
@@ -660,7 +635,7 @@ public def fiberBaseChangeSectionsMap (sq : IsPullback p f' f g)
           rw [fiberBaseChangeSupport_coe, ← Set.preimage_comp, ← Set.preimage_comp]
           exact congrArg (fun k : (fiberBaseChangeSupportOpen B p f' f g sq V E).toScheme ⟶
               (SmallEtale.toScheme B X.obj X.property).obj (baseChange B f V) =>
-            k.base ⁻¹' E.val) (fiberBaseChangeSupportArrow_comp B p f' f g sq V E)⟩
+            k.base ⁻¹' E.1) (fiberBaseChangeSupportArrow_comp B p f' f g sq V E)⟩
       map_zero' := Subtype.ext (pullbackSectionAlongHom B p AddCommGrpCat.{max (u + 1) v} F _ _
         (fiberBaseChangeSupportArrow B p f' f g sq V E)).hom.map_zero
       map_add' := fun s t => Subtype.ext
@@ -673,24 +648,20 @@ public theorem fiberBaseChangeSupportOpen_le (sq : IsPullback p f' f g)
     (V : SmallEtale B Y.obj Y.property) (E : FiniteSupport B f V) :
     fiberBaseChangeSupportOpen B p f' f g sq V E ≤
       supportOpen B X'.obj X'.property (baseChange B f' (baseChange B g V))
-        (fiberBaseChangeSupport B p f' f g sq V E).val
+        (fiberBaseChangeSupport B p f' f g sq V E).1
         (finiteSupport_isLocallyClosed B f' (baseChange B g V)
           (fiberBaseChangeSupport B p f' f g sq V E)) :=
-  preimage_coborder_subset (Scheme.Hom.continuous _) E.val
+  preimage_coborder_subset (Scheme.Hom.continuous _) E.1
 
 /-- The pullback map on supported sections is, on the inverse image of the canonical open of
 the support, the pullback of the section along the unit of the inverse-image adjunction. -/
 public theorem fiberBaseChangeSectionsMap_val (sq : IsPullback p f' f g)
     (V : SmallEtale B Y.obj Y.property) (E : FiniteSupport B f V)
     (F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{max (u + 1) v})
-    (s : supportedSections B X.obj X.property F (baseChange B f V) E.val
+    (s : supportedSections B X.obj X.property F (baseChange B f V) E.1
       (finiteSupport_isLocallyClosed B f V E)) :
-    haveI :=
-      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj X'.property
-    haveI :=
-      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y'.obj Y'.property
     ((supportedSectionsOpenEquiv B X'.obj X'.property ((abPullback.{u, v} B p).obj F)
-        (baseChange B f' (baseChange B g V)) (fiberBaseChangeSupport B p f' f g sq V E).val
+        (baseChange B f' (baseChange B g V)) (fiberBaseChangeSupport B p f' f g sq V E).1
         (finiteSupport_isLocallyClosed B f' (baseChange B g V)
           (fiberBaseChangeSupport B p f' f g sq V E))
         (fiberBaseChangeSupportOpen B p f' f g sq V E)
@@ -707,12 +678,8 @@ restriction being injective. -/
 public theorem fiberBaseChangeSectionsMap_restrict (sq : IsPullback p f' f g)
     (V : SmallEtale B Y.obj Y.property) (E : FiniteSupport B f V)
     (F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{max (u + 1) v})
-    (s : supportedSections B X.obj X.property F (baseChange B f V) E.val
+    (s : supportedSections B X.obj X.property F (baseChange B f V) E.1
       (finiteSupport_isLocallyClosed B f V E)) :
-    haveI :=
-      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj X'.property
-    haveI :=
-      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y'.obj Y'.property
     ((abPullback.{u, v} B p).obj F).obj.map (openObjectHomOfLE B X'.obj X'.property
           (baseChange B f' (baseChange B g V))
           (fiberBaseChangeSupportOpen_le B p f' f g sq V E)).op
@@ -720,19 +687,19 @@ public theorem fiberBaseChangeSectionsMap_restrict (sq : IsPullback p f' f g)
       pullbackSectionAlongHom B p AddCommGrpCat.{max (u + 1) v} F _ _
         (fiberBaseChangeSupportArrow B p f' f g sq V E) s.val :=
   (locallyClosedSupportEquiv_restrict B X'.obj X'.property ((abPullback.{u, v} B p).obj F)
-      (baseChange B f' (baseChange B g V)) (fiberBaseChangeSupport B p f' f g sq V E).val
+      (baseChange B f' (baseChange B g V)) (fiberBaseChangeSupport B p f' f g sq V E).1
       (supportOpen B X'.obj X'.property (baseChange B f' (baseChange B g V))
-        (fiberBaseChangeSupport B p f' f g sq V E).val
+        (fiberBaseChangeSupport B p f' f g sq V E).1
         (finiteSupport_isLocallyClosed B f' (baseChange B g V)
           (fiberBaseChangeSupport B p f' f g sq V E)))
       (fiberBaseChangeSupportOpen B p f' f g sq V E)
       (subset_supportOpen B X'.obj X'.property (baseChange B f' (baseChange B g V))
-        (fiberBaseChangeSupport B p f' f g sq V E).val
+        (fiberBaseChangeSupport B p f' f g sq V E).1
         (finiteSupport_isLocallyClosed B f' (baseChange B g V)
           (fiberBaseChangeSupport B p f' f g sq V E)))
       (fiberBaseChangeSupport_subset_open B p f' f g sq V E)
       (isClosed_supportOpen_preimage B X'.obj X'.property (baseChange B f' (baseChange B g V))
-        (fiberBaseChangeSupport B p f' f g sq V E).val
+        (fiberBaseChangeSupport B p f' f g sq V E).1
         (finiteSupport_isLocallyClosed B f' (baseChange B g V)
           (fiberBaseChangeSupport B p f' f g sq V E)))
       (isClosed_fiberBaseChangeSupport_preimage B p f' f g sq V E)
@@ -746,7 +713,7 @@ public theorem fiberBaseChangeSupportOpen_antitone (sq : IsPullback p f' f g)
     fiberBaseChangeSupportOpen B p f' f g sq V E₁ ≤
       fiberBaseChangeSupportOpen B p f' f g sq V E := by
   intro x hx
-  exact supportOpen_antitone B X.obj X.property (baseChange B f V) E.val E₁.val
+  exact supportOpen_antitone B X.obj X.property (baseChange B f V) E.1 E₁.1
     (finiteSupport_isLocallyClosed B f V E) (finiteSupport_isLocallyClosed B f V E₁) hle
     (finiteSupport_closedWithin B f V E E₁ hle) hx
 
@@ -759,7 +726,7 @@ public theorem fiberBaseChangeOpenMap_transition (sq : IsPullback p f' f g)
         fiberBaseChangeOpenMap B p f' f g sq V E =
       fiberBaseChangeOpenMap B p f' f g sq V E₁ ≫
         (openObjectHomOfLE B X.obj X.property (baseChange B f V)
-          (supportOpen_antitone B X.obj X.property (baseChange B f V) E.val E₁.val
+          (supportOpen_antitone B X.obj X.property (baseChange B f V) E.1 E₁.1
             (finiteSupport_isLocallyClosed B f V E)
             (finiteSupport_isLocallyClosed B f V E₁) hle
             (finiteSupport_closedWithin B f V E E₁ hle))).hom.left := by
@@ -772,16 +739,16 @@ public theorem fiberBaseChangeOpenMap_transition (sq : IsPullback p f' f g)
       Scheme.homOfLE _ (fiberBaseChangeSupportOpen_antitone B p f' f g sq V hle) from
       openObjectHomOfLE_map B X'.obj X'.property (baseChange B f' (baseChange B g V)) _,
     show B.inclusion.map (openObjectHomOfLE B X.obj X.property (baseChange B f V)
-        (supportOpen_antitone B X.obj X.property (baseChange B f V) E.val E₁.val
+        (supportOpen_antitone B X.obj X.property (baseChange B f V) E.1 E₁.1
           (finiteSupport_isLocallyClosed B f V E)
           (finiteSupport_isLocallyClosed B f V E₁) hle
           (finiteSupport_closedWithin B f V E E₁ hle))).hom.left =
-      Scheme.homOfLE _ (supportOpen_antitone B X.obj X.property (baseChange B f V) E.val E₁.val
+      Scheme.homOfLE _ (supportOpen_antitone B X.obj X.property (baseChange B f V) E.1 E₁.1
         (finiteSupport_isLocallyClosed B f V E)
         (finiteSupport_isLocallyClosed B f V E₁) hle
         (finiteSupport_closedWithin B f V E E₁ hle)) from
       openObjectHomOfLE_map B X.obj X.property (baseChange B f V) _,
-    ← cancel_mono (supportOpen B X.obj X.property (baseChange B f V) E.val
+    ← cancel_mono (supportOpen B X.obj X.property (baseChange B f V) E.1
       (finiteSupport_isLocallyClosed B f V E)).ι,
     Category.assoc, Category.assoc, morphismRestrict_ι, Scheme.homOfLE_ι,
     ← Category.assoc, Scheme.homOfLE_ι, morphismRestrict_ι]
@@ -797,18 +764,18 @@ public theorem fiberBaseChangeSupportArrow_transition (sq : IsPullback p f' f g)
       fiberBaseChangeSupportArrow B p f' f g sq V E₁ ≫
         (smallEtaleBaseChange B p).map (openObjectHomOfLE B X.obj X.property
           (baseChange B f V)
-          (supportOpen_antitone B X.obj X.property (baseChange B f V) E.val E₁.val
+          (supportOpen_antitone B X.obj X.property (baseChange B f V) E.1 E₁.1
             (finiteSupport_isLocallyClosed B f V E)
             (finiteSupport_isLocallyClosed B f V E₁) hle
             (finiteSupport_closedWithin B f V E E₁ hle))) := by
   refine baseChangeObj_hom_ext B p ?_
-  change ((openObjectHomOfLE B X'.obj X'.property (baseChange B f' (baseChange B g V))
+  show ((openObjectHomOfLE B X'.obj X'.property (baseChange B f' (baseChange B g V))
           (fiberBaseChangeSupportOpen_antitone B p f' f g sq V hle)).hom.left ≫
         (fiberBaseChangeSupportArrow B p f' f g sq V E).hom.left) ≫ _ =
       ((fiberBaseChangeSupportArrow B p f' f g sq V E₁).hom.left ≫
         ((smallEtaleBaseChange B p).map (openObjectHomOfLE B X.obj X.property
           (baseChange B f V)
-          (supportOpen_antitone B X.obj X.property (baseChange B f V) E.val E₁.val
+          (supportOpen_antitone B X.obj X.property (baseChange B f V) E.1 E₁.1
             (finiteSupport_isLocallyClosed B f V E)
             (finiteSupport_isLocallyClosed B f V E₁) hle
             (finiteSupport_closedWithin B f V E E₁ hle)))).hom.left) ≫ _
@@ -830,13 +797,13 @@ public theorem fiberBaseChangeSectionsMap_transition (sq : IsPullback p f' f g)
     (V : SmallEtale B Y.obj Y.property) {E E₁ : FiniteSupport B f V} (hle : E ≤ E₁)
     (F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{max (u + 1) v}) :
     (fiberBaseChangeSectionsMap B p f' f g sq V E₁ F).comp
-        (supportedSectionsMap B X.obj X.property F (baseChange B f V) E.val E₁.val
+        (supportedSectionsMap B X.obj X.property F (baseChange B f V) E.1 E₁.1
           (finiteSupport_isLocallyClosed B f V E) (finiteSupport_isLocallyClosed B f V E₁) hle
           (finiteSupport_closedWithin B f V E E₁ hle)) =
       (supportedSectionsMap B X'.obj X'.property ((abPullback.{u, v} B p).obj F)
           (baseChange B f' (baseChange B g V))
-          (fiberBaseChangeSupport B p f' f g sq V E).val
-          (fiberBaseChangeSupport B p f' f g sq V E₁).val
+          (fiberBaseChangeSupport B p f' f g sq V E).1
+          (fiberBaseChangeSupport B p f' f g sq V E₁).1
           (finiteSupport_isLocallyClosed B f' (baseChange B g V)
             (fiberBaseChangeSupport B p f' f g sq V E))
           (finiteSupport_isLocallyClosed B f' (baseChange B g V)
@@ -849,7 +816,7 @@ public theorem fiberBaseChangeSectionsMap_transition (sq : IsPullback p f' f g)
         (fiberBaseChangeSectionsMap B p f' f g sq V E F) := by
   refine AddMonoidHom.ext fun s => ?_
   refine supportedSections_ext B X'.obj X'.property ((abPullback.{u, v} B p).obj F)
-    (baseChange B f' (baseChange B g V)) (fiberBaseChangeSupport B p f' f g sq V E₁).val
+    (baseChange B f' (baseChange B g V)) (fiberBaseChangeSupport B p f' f g sq V E₁).1
     (finiteSupport_isLocallyClosed B f' (baseChange B g V)
       (fiberBaseChangeSupport B p f' f g sq V E₁))
     (fiberBaseChangeSupportOpen B p f' f g sq V E₁)
@@ -886,27 +853,27 @@ public theorem fiberBaseChangeSectionsMap_sheafMap (sq : IsPullback p f' f g)
     {F G : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{max (u + 1) v}}
     (φ : F ⟶ G) :
     (fiberBaseChangeSectionsMap B p f' f g sq V E G).comp
-        (supportedSectionsSheafMap B X.obj X.property φ (baseChange B f V) E.val
+        (supportedSectionsSheafMap B X.obj X.property φ (baseChange B f V) E.1
           (finiteSupport_isLocallyClosed B f V E)) =
       (supportedSectionsSheafMap B X'.obj X'.property ((abPullback.{u, v} B p).map φ)
           (baseChange B f' (baseChange B g V))
-          (fiberBaseChangeSupport B p f' f g sq V E).val
+          (fiberBaseChangeSupport B p f' f g sq V E).1
           (finiteSupport_isLocallyClosed B f' (baseChange B g V)
             (fiberBaseChangeSupport B p f' f g sq V E))).comp
         (fiberBaseChangeSectionsMap B p f' f g sq V E F) := by
   refine AddMonoidHom.ext fun s => ?_
   refine supportedSections_ext B X'.obj X'.property ((abPullback.{u, v} B p).obj G)
-    (baseChange B f' (baseChange B g V)) (fiberBaseChangeSupport B p f' f g sq V E).val
+    (baseChange B f' (baseChange B g V)) (fiberBaseChangeSupport B p f' f g sq V E).1
     (finiteSupport_isLocallyClosed B f' (baseChange B g V)
       (fiberBaseChangeSupport B p f' f g sq V E))
     (fiberBaseChangeSupportOpen B p f' f g sq V E)
     (fiberBaseChangeSupport_subset_open B p f' f g sq V E)
     (isClosed_fiberBaseChangeSupport_preimage B p f' f g sq V E)
     (fiberBaseChangeSupportOpen_le B p f' f g sq V E) ?_
-  have hval : (supportedSectionsSheafMap B X.obj X.property φ (baseChange B f V) E.val
+  have hval : (supportedSectionsSheafMap B X.obj X.property φ (baseChange B f V) E.1
       (finiteSupport_isLocallyClosed B f V E) s).val =
       φ.hom.app (op (openObject B X.obj X.property (baseChange B f V)
-        (supportOpen B X.obj X.property (baseChange B f V) E.val
+        (supportOpen B X.obj X.property (baseChange B f V) E.1
           (finiteSupport_isLocallyClosed B f V E)))) s.val := rfl
   rw [AddMonoidHom.coe_comp, Function.comp_apply, AddMonoidHom.coe_comp, Function.comp_apply,
     fiberBaseChangeSectionsMap_restrict, hval]

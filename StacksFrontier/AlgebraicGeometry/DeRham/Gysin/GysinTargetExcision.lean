@@ -114,8 +114,7 @@ Its proof consists of the following steps:
   `…supportedPullbackNatTrans_eq_derivedSupportedSectionsOnClosedPullbackNatIso` identifying the
   two factors of the fold-in. The degree-zero half was **not** missing: it is
   `Stacks.Cohomology.SupportedComplexes.closedSubsetPushforwardPullbackNatIso_comp_map_eq`, proved
-  in `LocalCohomologyExcisionCounit.lean` of
-  `StacksFrontier/Topology/Sheaves/Cohomology/SupportedComplexes/`.
+  in `StacksFrontier/Topology/Sheaves/Cohomology/SupportedComplexes/LocalCohomologyExcisionCounit.lean`.
 * `Stacks.Gysin.supportCohomologyOnIso_hom_app_eq_bridge` of
   `GysinSupportCohomologyOnBridge.lean`: `β` **is** the derived/classical bridge
   `Stacks.DerivedFunctor.singleCompDerivedCompHomologyIsoRightDerived` for `H_T^{on T} ⋙ i_*`,
@@ -155,10 +154,6 @@ implementation notes of `GysinTargetExcisionComp.lean`.
 * [Stacks Project, Tag 0G86](https://stacks.math.columbia.edu/tag/0G86)
 * [Stacks Project, Tag 0D5S](https://stacks.math.columbia.edu/tag/0D5S)
 -/
-
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
 
 @[expose] public noncomputable section
 

@@ -43,8 +43,9 @@ open Stacks.Cohomology.FilteredComplex (higherDirectImage)
 universe u
 
 attribute [local instance 2000] HasDerivedCategory.standard
-attribute [local implicit_reducible] structureSheafRing
+attribute [local implicit_reducible] structureSheafRing CategoryTheory.sheafCompose
   Stacks.SheafOfModules.Tensor.ringSheaf StrictlyPerfect.structureSheafOfRings
+attribute [local instance_reducible] AlgebraicGeometry.SheafedSpace.sheaf
 
 namespace Stacks.DeRhamSmooth
 

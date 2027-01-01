@@ -46,24 +46,24 @@ variable (D : BaseSpaceDimensionSituation.{u})
 section Generator
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {A A' : AlgebraicSpaces B S hS} (f : A ⟶ A') (M : Modules.{u, u} B S hS A'.obj A'.property)
+    {A A' : AlgebraicSpaces B S hS} (f : A ⟶ A') (M : Modules.{u, u} B S hS A'.1 A'.2)
     (hM : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS A')
       (structureRingSheaf B S hS A').property M)
-    (d : ChartDiagram B S hS A.obj A'.obj f.hom)
-    (e : (W : SmallEtale B S hS A'.obj) → (W ⟶ d.V) → M.val.obj (op W))
-    (hcompat : ∀ (W W' : SmallEtale B S hS A'.obj) (k : W ⟶ d.V) (g : W' ⟶ W),
+    (d : ChartDiagram B S hS A.1 A'.1 f.hom)
+    (e : (W : SmallEtale B S hS A'.1) → (W ⟶ d.V) → M.val.obj (op W))
+    (hcompat : ∀ (W W' : SmallEtale B S hS A'.1) (k : W ⟶ d.V) (g : W' ⟶ W),
       (M.val.map g.op).hom (e W k) = e W' (g ≫ k))
-    (hbij : ∀ (W : SmallEtale B S hS A'.obj) (k : W ⟶ d.V),
-      Function.Bijective fun r : chartRing B S hS A'.obj A'.property W ↦ r • e W k)
+    (hbij : ∀ (W : SmallEtale B S hS A'.1) (k : W ⟶ d.V),
+      Function.Bijective fun r : chartRing B S hS A'.1 A'.2 W ↦ r • e W k)
 
 include hM hcompat hbij in
 /-- **Two morphisms out of `f^*M` agreeing on the inverse image of a free generator agree over
 every chart over the source chart.** -/
-theorem modulePullback_val_app_eq_of_generator {N : Modules.{u, u} B S hS A.obj A.property}
+theorem modulePullback_val_app_eq_of_generator {N : Modules.{u, u} B S hS A.1 A.2}
     (φ ψ : (modulePullback B S hS f).obj M ⟶ N)
     (h : φ.val.app (op d.U) (modulePullbackChartGenerator B S hS f M d e d.U (𝟙 d.U)) =
       ψ.val.app (op d.U) (modulePullbackChartGenerator B S hS f M d e d.U (𝟙 d.U)))
-    (W : SmallEtale B S hS A.obj) (k : W ⟶ d.U)
+    (W : SmallEtale B S hS A.1) (k : W ⟶ d.U)
     (x : ((modulePullback B S hS f).obj M).val.obj (op W)) :
     φ.val.app (op W) x = ψ.val.app (op W) x := by
   obtain ⟨r, rfl⟩ := (bijective_smul_modulePullbackChartGenerator B S hS f M hM d e hcompat hbij
@@ -105,7 +105,7 @@ private theorem bijective_iso_inv_app {C : Type*} [Category C] {J : Grothendieck
 
 /-- A morphism `f^*M ⟶ N` read on the chart diagram `d` at the free generator `e` is its value on
 the inverse image of that generator. -/
-private theorem modulePullbackHomFMap_app_generator {N : Modules.{u, u} B S hS A.obj A.property}
+private theorem modulePullbackHomFMap_app_generator {N : Modules.{u, u} B S hS A.1 A.2}
     (χ : (modulePullback B S hS f).obj M ⟶ N) :
     (modulePullbackHomFMap B S hS f M N χ).app d (e d.V (𝟙 d.V)) =
       χ.val.app (op d.U) (modulePullbackChartGenerator B S hS f M d e d.U (𝟙 d.U)) :=
@@ -118,22 +118,21 @@ include hM hcompat hbij in
 /-- **An isomorphism `f^*M ≅ 𝒪` sends the inverse image of a free generator to a unit.** -/
 theorem isUnit_iso_hom_modulePullbackChartGenerator
     (β : (modulePullback B S hS f).obj M ≅ SheafOfModules.unit (structureRingSheaf B S hS A)) :
-    IsUnit (show chartRing B S hS A.obj A.property d.U from β.hom.val.app (op d.U)
+    IsUnit (show chartRing B S hS A.1 A.2 d.U from β.hom.val.app (op d.U)
       (modulePullbackChartGenerator B S hS f M d e d.U (𝟙 d.U))) := by
   obtain ⟨r, hr⟩ := (bijective_smul_modulePullbackChartGenerator B S hS f M hM d e hcompat hbij
-    d.U (𝟙 d.U)).2 (β.inv.val.app (op d.U) (1 : chartRing B S hS A.obj A.property d.U))
+    d.U (𝟙 d.U)).2 (β.inv.val.app (op d.U) (1 : chartRing B S hS A.1 A.2 d.U))
   refine isUnit_iff_exists_inv.2 ⟨r, ?_⟩
   rw [mul_comm]
   have h1 := congrArg (β.hom.val.app (op d.U)) hr
-  have h2 : β.hom.val.app (op d.U) (β.inv.val.app (op d.U)
-      (1 : chartRing B S hS A.obj A.property d.U)) =
-      (1 : chartRing B S hS A.obj A.property d.U) := iso_hom_app_inv_app_apply β _ _
+  have h2 : β.hom.val.app (op d.U) (β.inv.val.app (op d.U) (1 : chartRing B S hS A.1 A.2 d.U)) =
+      (1 : chartRing B S hS A.1 A.2 d.U) := iso_hom_app_inv_app_apply β _ _
   rwa [h2, (β.hom.val.app (op d.U)).hom.map_smul] at h1
 
 /-- **A point of a relative spectrum over an affine chart is determined by its chart reading.** -/
 theorem relativeSpecPoint_eq_of_chartEval {Xs : AlgebraicSpaces B S hS}
-    {Al : AlgebraSheaf.{u, u} B S hS Xs.obj Xs.property} (hAq : Al.IsQuasicoherent)
-    (V : SmallEtale B S hS Xs.obj) [IsAffine (chartScheme V)] {T : BigFppfOver B S hS}
+    {Al : AlgebraSheaf.{u, u} B S hS Xs.1 Xs.2} (hAq : Al.IsQuasicoherent)
+    (V : SmallEtale B S hS Xs.1) [IsAffine (chartScheme V)] {T : BigFppfOver B S hS}
     (v : T ⟶ V.obj.left) (P P' : RelativeSpecPoint B S hS Al T) (hpt : P.pt = P'.pt)
     (h : yonedaEquiv.symm P.pt = yoneda.map v ≫ V.obj.hom)
     (h' : yonedaEquiv.symm P'.pt = yoneda.map v ≫ V.obj.hom)
@@ -147,7 +146,7 @@ theorem relativeSpecPoint_eq_of_chartEval {Xs : AlgebraicSpaces B S hS}
 
 /-- The chart reading of a point is compatible with the structure maps, as morphisms. -/
 theorem chartAlgebraMap_comp_chartEval {Xs : AlgebraicSpaces B S hS}
-    (Al : AlgebraSheaf.{u, u} B S hS Xs.obj Xs.property) (V : SmallEtale B S hS Xs.obj)
+    (Al : AlgebraSheaf.{u, u} B S hS Xs.1 Xs.2) (V : SmallEtale B S hS Xs.1)
     {T : BigFppfOver B S hS} (v : T ⟶ V.obj.left) (P : RelativeSpecPoint B S hS Al T)
     (h : yonedaEquiv.symm P.pt = yoneda.map v ≫ V.obj.hom) :
     chartAlgebraMap B S hS Al V ≫ P.chartEval B S hS V v h =
@@ -159,7 +158,7 @@ theorem chartAlgebraMap_comp_chartEval {Xs : AlgebraicSpaces B S hS}
 chart diagram `d`, as a function on the source chart. -/
 def modulePullbackGeneratorValue
     (u : (modulePullback B S hS f).obj M ⟶ SheafOfModules.unit
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS A.obj A.property).O)) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS A.1 A.2).O)) :
     (structureRingSheaf B S hS A).obj.obj (op d.U) :=
   (modulePullbackHomFMap B S hS f M _ u).app d (e d.V (𝟙 d.V))
 
@@ -167,7 +166,7 @@ include hM hcompat hbij in
 /-- **An isomorphism `f^*M ≅ 𝒪` takes the free generator to a unit.** -/
 theorem isUnit_modulePullbackGeneratorValue
     (β : (modulePullback B S hS f).obj M ≅ SheafOfModules.unit
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS A.obj A.property).O)) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS A.1 A.2).O)) :
     IsUnit (modulePullbackGeneratorValue B S hS f M d e β.hom) := by
   have h := isUnit_iso_hom_modulePullbackChartGenerator B S hS f M hM d e hcompat hbij β
   rwa [modulePullbackGeneratorValue, modulePullbackHomFMap_app_generator]
@@ -175,11 +174,11 @@ theorem isUnit_modulePullbackGeneratorValue
 include hM hcompat hbij in
 /-- **A morphism out of `f^*M` is determined by its value on the free generator** when every
 chart of the source maps to the source chart of `d`. -/
-theorem modulePullback_hom_ext_of_generator {N : Modules.{u, u} B S hS A.obj A.property}
+theorem modulePullback_hom_ext_of_generator {N : Modules.{u, u} B S hS A.1 A.2}
     (φ ψ : (modulePullback B S hS f).obj M ⟶ N)
     (h : (modulePullbackHomFMap B S hS f M N φ).app d (e d.V (𝟙 d.V)) =
       (modulePullbackHomFMap B S hS f M N ψ).app d (e d.V (𝟙 d.V)))
-    (hU : ∀ W : SmallEtale B S hS A.obj, Nonempty (W ⟶ d.U)) : φ = ψ := by
+    (hU : ∀ W : SmallEtale B S hS A.1, Nonempty (W ⟶ d.U)) : φ = ψ := by
   have hgen := (modulePullbackHomFMap_app_generator B S hS f M d e φ).symm.trans
     (h.trans (modulePullbackHomFMap_app_generator B S hS f M d e ψ))
   apply SheafOfModules.hom_ext
@@ -190,20 +189,20 @@ theorem modulePullback_hom_ext_of_generator {N : Modules.{u, u} B S hS A.obj A.p
 /-- **The restriction of a trivialization `β : x^*M ≅ 𝒪` along `g`**, as a trivialization of
 `(g ≫ x)^*M`. -/
 def modulePullbackRestrictIso {Z Z' X₀ : AlgebraicSpaces B S hS} (g : Z' ⟶ Z) (x : Z ⟶ X₀)
-    (M₀ : Modules.{u, u} B S hS X₀.obj X₀.property)
+    (M₀ : Modules.{u, u} B S hS X₀.1 X₀.2)
     (β : (modulePullback B S hS x).obj M₀ ≅ SheafOfModules.unit
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.obj Z.property).O)) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O)) :
     (modulePullback B S hS (g ≫ x)).obj M₀ ≅ SheafOfModules.unit
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z'.obj Z'.property).O) :=
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z'.1 Z'.2).O) :=
   ((modulePullbackCompIso B S hS g x).app M₀).symm ≪≫ (modulePullback B S hS g).mapIso β ≪≫
     modulePullbackUnitIso B S hS g
 
 /-- The forward map of `modulePullbackRestrictIso` is the inverse of the composition isomorphism,
 followed by `g^*β` and the identification `g^*𝒪 ≅ 𝒪`. -/
 theorem modulePullbackRestrictIso_hom {Z Z' X₀ : AlgebraicSpaces B S hS} (g : Z' ⟶ Z)
-    (x : Z ⟶ X₀) (M₀ : Modules.{u, u} B S hS X₀.obj X₀.property)
+    (x : Z ⟶ X₀) (M₀ : Modules.{u, u} B S hS X₀.1 X₀.2)
     (β : (modulePullback B S hS x).obj M₀ ≅ SheafOfModules.unit
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.obj Z.property).O)) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O)) :
     (modulePullbackRestrictIso B S hS g x M₀ β).hom =
       (modulePullbackCompIso B S hS g x).inv.app M₀ ≫
         ((modulePullback B S hS g).map β.hom ≫ (modulePullbackUnitIso B S hS g).hom) :=
@@ -218,8 +217,8 @@ include hL in
 whose chart of `X` is affine and trivializes `ℒ`.** -/
 theorem exists_trivial_affine_chartDiagram_at_point {Z : AlgebraicSpaces D.site D.base D.base_mem}
     (f : Z ⟶ (⟨X, hp.1⟩ : AlgebraicSpaces D.site D.base D.base_mem))
-    (U₀ : SmallEtale D.site D.base D.base_mem Z.obj) (z : chartScheme U₀) :
-    ∃ (d : ChartDiagram D.site D.base D.base_mem Z.obj X f.hom) (k : d.U ⟶ U₀),
+    (U₀ : SmallEtale D.site D.base D.base_mem Z.1) (z : chartScheme U₀) :
+    ∃ (d : ChartDiagram D.site D.base D.base_mem Z.1 X f.hom) (k : d.U ⟶ U₀),
       IsAffine (chartScheme d.V) ∧
       Nonempty (L.over d.V ≅ SheafOfModules.unit ((tensorStructureSheaf D p hp).over d.V)) ∧
         z ∈ Set.range ((BigFppfOver.toScheme D.site D.base D.base_mem).map
@@ -236,7 +235,7 @@ theorem exists_trivial_affine_chartDiagram_at_point {Z : AlgebraicSpaces D.site 
     openChartInclusion D.site D.base D.base_mem _ d₀.U O ≫ k₀,
     isAffine_chartScheme_openChart_basicOpen D.site D.base D.base_mem X d₀.V hV₀ g,
     nonempty_iso_unit_of_freeFamily D p hp L _ e hcompat hbij, ⟨⟨z₀, hvg⟩, ?_⟩⟩
-  change ((BigFppfOver.toScheme D.site D.base D.base_mem).map
+  show ((BigFppfOver.toScheme D.site D.base D.base_mem).map
       ((SmallEtale.toOver D.site D.base D.base_mem _).map (openChartInclusion D.site D.base
         D.base_mem _ d₀.U O)) ≫ (BigFppfOver.toScheme D.site D.base D.base_mem).map
       ((SmallEtale.toOver D.site D.base D.base_mem _).map k₀)) ⟨z₀, hvg⟩ = z
@@ -336,7 +335,7 @@ omit [IsAffine (chartScheme V)] in
 theorem laurentChartRingEquiv_T :
     laurentChartRingEquiv D p hp L hL e hV (LaurentPolynomial.T 1) =
       laurentPieceOneIncl D p hp L hL V (laurentChartGenerator D p hp L hL e 1) := by
-  change ((laurentCommUnit D p hp L hL).app (op V)).hom
+  show ((laurentCommUnit D p hp L hL).app (op V)).hom
       (LaurentPolynomial.eval₂ (laurentChartStructureMap D p hp L hL (V := V))
         (laurentChartUnit D p hp L hL e) (LaurentPolynomial.T 1)) = _
   rw [LaurentPolynomial.eval₂_T, zpow_one]
@@ -361,7 +360,7 @@ theorem localTorsorRingMap_comm
       localTorsorRingMap D p hp L hL e hV v w =
         ((BigFppfOver.toScheme D.site D.base D.base_mem).map v).appTop := by
   ext r
-  change LaurentPolynomial.eval₂ _ w ((laurentChartRingEquiv D p hp L hL e hV).symm
+  show LaurentPolynomial.eval₂ _ w ((laurentChartRingEquiv D p hp L hL e hV).symm
     ((laurentAlgebraSheaf D p hp L hL).algebraMap (op V) r)) = _
   have h1 : (laurentChartRingEquiv D p hp L hL e hV).symm
       ((laurentAlgebraSheaf D p hp L hL).algebraMap (op V) r) = LaurentPolynomial.C r :=
@@ -374,7 +373,7 @@ theorem localTorsorRingMap_generator
     (w : (Γ((BigFppfOver.toScheme D.site D.base D.base_mem).obj U, ⊤))ˣ) :
     localTorsorRingMap D p hp L hL e hV v w
         (laurentPieceOneIncl D p hp L hL V (laurentChartGenerator D p hp L hL e 1)) = w := by
-  change LaurentPolynomial.eval₂ _ w ((laurentChartRingEquiv D p hp L hL e hV).symm
+  show LaurentPolynomial.eval₂ _ w ((laurentChartRingEquiv D p hp L hL e hV).symm
     (laurentPieceOneIncl D p hp L hL V (laurentChartGenerator D p hp L hL e 1))) = _
   have h1 : (laurentChartRingEquiv D p hp L hL e hV).symm
       (laurentPieceOneIncl D p hp L hL V (laurentChartGenerator D p hp L hL e 1)) =
@@ -419,7 +418,7 @@ theorem chartEval_eq_of_generator {V : SmallEtale D.site D.base D.base_mem X}
     congrArg CommRingCat.Hom.hom (hφ.trans hψ.symm)
   have key : φ.comp ε.toRingHom = ψ.comp ε.toRingHom := by
     refine LaurentPolynomial.ringHom_ext_of_T (fun r => RingHom.congr_fun hC r) ?_
-    · change φ (ε (LaurentPolynomial.T 1)) = ψ (ε (LaurentPolynomial.T 1))
+    · show φ (ε (LaurentPolynomial.T 1)) = ψ (ε (LaurentPolynomial.T 1))
       rw [laurentChartRingEquiv_T D p hp L hL e hqc]
       exact hgen
   apply CommRingCat.hom_ext
@@ -433,7 +432,7 @@ theorem torsorPointAt_eq_of_generator {Z : AlgebraicSpaces D.site D.base D.base_
     (t t' : Z ⟶ torsorOfInvertibleSpace D p hp L hL)
     (hq : t ≫ torsorOfInvertibleProjection D p hp L hL =
       t' ≫ torsorOfInvertibleProjection D p hp L hL)
-    (d : ChartDiagram D.site D.base D.base_mem Z.obj X
+    (d : ChartDiagram D.site D.base D.base_mem Z.1 X
       (t ≫ torsorOfInvertibleProjection D p hp L hL).hom) [IsAffine (chartScheme d.V)]
     (e : L.over d.V ≅ SheafOfModules.unit ((tensorStructureSheaf D p hp).over d.V))
     (h : (torsorPointAt D p hp L hL t d.U).chartEval D.site D.base D.base_mem d.V d.g
@@ -502,7 +501,7 @@ theorem torsorHom_eq_of_chartEval (t t' : representedAlgebraicSpace D.site D.bas
   have hpt : yonedaEquiv t.hom = yonedaEquiv t'.hom := by
     refine hsep.ext ?_
     rintro Y g ⟨Z', p', q', ⟨z⟩, rfl⟩
-    rw [op_comp, Functor.map_comp_apply, Functor.map_comp_apply, hf z t, hf z t']
+    rw [op_comp, FunctorToTypes.map_comp_apply, FunctorToTypes.map_comp_apply, hf z t, hf z t']
     congr 1
     have := hP z
     unfold torsorPointAt at this
@@ -554,7 +553,7 @@ variable {U : BigFppfOver D.site D.base D.base_mem}
       SheafOfModules.unit (structureRingSheaf D.site D.base D.base_mem
         (representedAlgebraicSpace D.site D.base D.base_mem U)))
     (d : ChartDiagram D.site D.base D.base_mem
-      (representedAlgebraicSpace D.site D.base D.base_mem U).obj X x.hom)
+      (representedAlgebraicSpace D.site D.base D.base_mem U).1 X x.hom)
 
 /-- The inclusion of the source chart of a chart diagram over `x`, as a morphism of represented
 algebraic spaces. -/
@@ -571,8 +570,8 @@ theorem isEtale_chartDiagramSourceInclusion :
 /-- The chart diagram over `ι ≫ x` on the identity chart of the source of `d`. -/
 def chartDiagramSelf :
     ChartDiagram D.site D.base D.base_mem
-      (representedAlgebraicSpace D.site D.base D.base_mem d.U.obj.left).obj
-      (⟨X, hp.1⟩ : AlgebraicSpaces D.site D.base D.base_mem).obj
+      (representedAlgebraicSpace D.site D.base D.base_mem d.U.obj.left).1
+      (⟨X, hp.1⟩ : AlgebraicSpaces D.site D.base D.base_mem).1
       (chartDiagramSourceInclusion D p hp x d ≫ x).hom where
   U := selfChart D.site D.base D.base_mem d.U.obj.left
   V := d.V
@@ -582,7 +581,7 @@ def chartDiagramSelf :
 /-- The chart diagram over `x` obtained from `chartDiagramSelf` by reading its chart as a chart of
 `U`. -/
 abbrev chartDiagramSelfPostcomp : ChartDiagram D.site D.base D.base_mem
-      (representedAlgebraicSpace D.site D.base D.base_mem U).obj X x.hom :=
+      (representedAlgebraicSpace D.site D.base D.base_mem U).1 X x.hom :=
   ChartDiagram.postcompSource D.site D.base D.base_mem (chartDiagramSourceInclusion D p hp x d) x
     (isEtale_chartDiagramSourceInclusion D p hp x d) _ rfl (chartDiagramSelf D p hp x d)
 
@@ -594,8 +593,8 @@ obtained by pulling `β` back along `ι`. -/
 def restrictedTrivialization :
     (modulePullback D.site D.base D.base_mem (chartDiagramSourceInclusion D p hp x d ≫ x)).obj L ≅
       SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite D.site
-        D.base D.base_mem (representedAlgebraicSpace D.site D.base D.base_mem d.U.obj.left).obj
-          (representedAlgebraicSpace D.site D.base D.base_mem d.U.obj.left).property).O) :=
+        D.base D.base_mem (representedAlgebraicSpace D.site D.base D.base_mem d.U.obj.left).1
+          (representedAlgebraicSpace D.site D.base D.base_mem d.U.obj.left).2).O) :=
   modulePullbackRestrictIso D.site D.base D.base_mem (chartDiagramSourceInclusion D p hp x d) x L β
 
 omit [IsAffine (chartScheme d.V)] in
@@ -670,7 +669,7 @@ theorem torsorPointAt_localTorsorHom :
     torsorPointAt D p hp L hL (localTorsorHom D p hp L hL x β d e)
         (selfChart D.site D.base D.base_mem d.U.obj.left) =
       localTorsorRelativePoint D p hp L hL x β d e := by
-  change relativeSpecPointsEquiv D.site D.base D.base_mem (X := ⟨X, hp.1⟩) _ d.U.obj.left
+  show relativeSpecPointsEquiv D.site D.base D.base_mem (X := ⟨X, hp.1⟩) _ d.U.obj.left
       (yonedaEquiv (yonedaEquiv.symm ((relativeSpecPointsEquiv D.site D.base D.base_mem
         (X := ⟨X, hp.1⟩) _ d.U.obj.left).symm (localTorsorRelativePoint D p hp L hL x β d e)))) = _
   rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply]
@@ -727,7 +726,7 @@ theorem localTorsorHom_chartEval_generator :
     (isQuasiCompactObject_of_isAffine D.site D.base D.base_mem X d.V
       (inferInstance : IsAffine (chartScheme d.V))) d.g (trivializationUnit D p hp L hL x β d e)
   have e1 := localTorsorHom_chartEval D p hp L hL x β d e
-  change ((torsorPointAt D p hp L hL (localTorsorHom D p hp L hL x β d e)
+  show ((torsorPointAt D p hp L hL (localTorsorHom D p hp L hL x β d e)
       (chartDiagramSelf D p hp x d).U).chartEval D.site D.base D.base_mem d.V d.g
       (torsorPointAt_pt_of_eq D p hp L hL _ (localTorsorHom_comp D p hp L hL x β d e)
         (chartDiagramSelf D p hp x d))).hom

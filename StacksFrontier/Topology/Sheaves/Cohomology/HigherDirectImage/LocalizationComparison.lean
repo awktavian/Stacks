@@ -156,7 +156,7 @@ ringed spaces: it sends a point `x ∈ f⁻¹(V)` to `f(x)`, viewed as a point o
 noncomputable def restrictedMorphismBase :
     (Opens.toTopCat (X : TopCat)).obj (preimageOpen f V) ⟶
       (Opens.toTopCat (Y : TopCat)).obj V :=
-  TopCat.ofHom ⟨fun x => ⟨f.hom.base x.val, x.property⟩,
+  TopCat.ofHom ⟨fun x => ⟨f.hom.base x.1, x.2⟩,
     Continuous.subtype_mk (f.hom.base.hom.continuous.comp continuous_subtype_val) _⟩
 
 /-- On points, the restriction of `f` followed by the inclusion of `V` is the inclusion of
@@ -170,7 +170,7 @@ theorem restrictedMorphismBase_comp_inclusion :
 theorem isOpenEmbeddingFunctor_obj_le (W : Opens ((Opens.toTopCat (Y : TopCat)).obj V)) :
     V.isOpenEmbedding.functor.obj W ≤ V := by
   rintro z ⟨y, -, rfl⟩
-  exact y.property
+  exact y.2
 
 /-- For an open `W ⊆ V`, the inverse image of `W` under the restricted morphism, viewed as an
 open of `X`, is the inverse image under `f` of `W` viewed as an open of `Y`.  This is the

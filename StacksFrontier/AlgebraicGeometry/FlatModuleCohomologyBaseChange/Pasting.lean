@@ -96,6 +96,7 @@ open Stacks.SheafOfModules.TensorStalkRingedSpace
 namespace Stacks.AlgebraicGeometry.ModuleBaseChange
 
 attribute [local instance_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
+  AlgebraicGeometry.SheafedSpace.sheaf
 
 attribute [local instance] HasDerivedCategory.standard
 

@@ -171,8 +171,8 @@ inside the proof. See the module docstring. -/
 def HasEtaleDiagonalTriangle (R : Type u) [CommRing R] : Prop :=
   ∀ (P : Type u) [CommRing P] [Algebra R P], Algebra.Etale R P →
     ∃ (α : fundamentalVertex₁.{u, u} P (P ⊗[R] P) P ⟶ fundamentalVertex₂.{u, u} P P)
-      (β : fundamentalVertex₂.{u, u} P P ⟶ fundamentalVertex₃.{u} (P ⊗[R] P) P)
-      (γ : fundamentalVertex₃.{u} (P ⊗[R] P) P ⟶
+      (β : fundamentalVertex₂.{u, u} P P ⟶ fundamentalVertex₃.{u, u} (P ⊗[R] P) P)
+      (γ : fundamentalVertex₃.{u, u} (P ⊗[R] P) P ⟶
         (fundamentalVertex₁.{u, u} P (P ⊗[R] P) P)⟦(1 : ℤ)⟧),
       Triangle.mk α β γ ∈ distTriang (DerivedCategory (ModuleCat.{u} P))
 
@@ -325,10 +325,10 @@ theorem nonempty_fundamentalVertex₂_iso_fundamentalVertex₃_henselization [Is
     (C : Type u) [CommRing C] [Algebra A C] [Algebra Ah C] [IsScalarTower A Ah C]
     (hQX : HasEtaleDiagonalTriangle.{u} A)
     {α : fundamentalVertex₁.{u, u} A Ah C ⟶ fundamentalVertex₂.{u, u} A C}
-    {β : fundamentalVertex₂.{u, u} A C ⟶ fundamentalVertex₃.{u} Ah C}
-    {γ : fundamentalVertex₃.{u} Ah C ⟶ (fundamentalVertex₁.{u, u} A Ah C)⟦(1 : ℤ)⟧}
+    {β : fundamentalVertex₂.{u, u} A C ⟶ fundamentalVertex₃.{u, u} Ah C}
+    {γ : fundamentalVertex₃.{u, u} Ah C ⟶ (fundamentalVertex₁.{u, u} A Ah C)⟦(1 : ℤ)⟧}
     (hT : Triangle.mk α β γ ∈ distTriang (DerivedCategory (ModuleCat.{u} C))) :
-    Nonempty (fundamentalVertex₂.{u, u} A C ≅ fundamentalVertex₃.{u} Ah C) :=
+    Nonempty (fundamentalVertex₂.{u, u} A C ≅ fundamentalVertex₃.{u, u} Ah C) :=
   have hzero : IsZero (fundamentalVertex₁.{u, u} A Ah C) :=
     Functor.map_isZero _ (IsHenselization.isZero_cotangentComplexDerived L hQX)
   have hβ : IsIso β := (Triangle.isZero₁_iff_isIso₂ _ hT).1 hzero
@@ -359,8 +359,8 @@ theorem nonempty_fundamentalVertex₁_iso_fundamentalVertex₂_henselization
     (Bh : Type u) [CommRing Bh] [IsLocalRing Bh] [Algebra B Bh] [IsHenselization B L Bh]
     [Algebra A Bh] [IsScalarTower A B Bh] (hQX : HasEtaleDiagonalTriangle.{u} B)
     {α : fundamentalVertex₁.{u, u} A B Bh ⟶ fundamentalVertex₂.{u, u} A Bh}
-    {β : fundamentalVertex₂.{u, u} A Bh ⟶ fundamentalVertex₃.{u} B Bh}
-    {γ : fundamentalVertex₃.{u} B Bh ⟶ (fundamentalVertex₁.{u, u} A B Bh)⟦(1 : ℤ)⟧}
+    {β : fundamentalVertex₂.{u, u} A Bh ⟶ fundamentalVertex₃.{u, u} B Bh}
+    {γ : fundamentalVertex₃.{u, u} B Bh ⟶ (fundamentalVertex₁.{u, u} A B Bh)⟦(1 : ℤ)⟧}
     (hT : Triangle.mk α β γ ∈ distTriang (DerivedCategory (ModuleCat.{u} Bh))) :
     Nonempty (fundamentalVertex₁.{u, u} A B Bh ≅ fundamentalVertex₂.{u, u} A Bh) :=
   nonempty_fundamentalVertex₁_iso_fundamentalVertex₂_of_isZero.{u, u} A B Bh hT
@@ -395,14 +395,14 @@ theorem nonempty_fundamentalVertex₁_iso_fundamentalVertex₃_henselization [Is
     [Algebra A Bh] [IsScalarTower A B Bh] [Algebra Ah Bh] [IsScalarTower A Ah Bh]
     (hQXA : HasEtaleDiagonalTriangle.{u} A) (hQXB : HasEtaleDiagonalTriangle.{u} B)
     {α₁ : fundamentalVertex₁.{u, u} A B Bh ⟶ fundamentalVertex₂.{u, u} A Bh}
-    {β₁ : fundamentalVertex₂.{u, u} A Bh ⟶ fundamentalVertex₃.{u} B Bh}
-    {γ₁ : fundamentalVertex₃.{u} B Bh ⟶ (fundamentalVertex₁.{u, u} A B Bh)⟦(1 : ℤ)⟧}
+    {β₁ : fundamentalVertex₂.{u, u} A Bh ⟶ fundamentalVertex₃.{u, u} B Bh}
+    {γ₁ : fundamentalVertex₃.{u, u} B Bh ⟶ (fundamentalVertex₁.{u, u} A B Bh)⟦(1 : ℤ)⟧}
     (hT₁ : Triangle.mk α₁ β₁ γ₁ ∈ distTriang (DerivedCategory (ModuleCat.{u} Bh)))
     {α₂ : fundamentalVertex₁.{u, u} A Ah Bh ⟶ fundamentalVertex₂.{u, u} A Bh}
-    {β₂ : fundamentalVertex₂.{u, u} A Bh ⟶ fundamentalVertex₃.{u} Ah Bh}
-    {γ₂ : fundamentalVertex₃.{u} Ah Bh ⟶ (fundamentalVertex₁.{u, u} A Ah Bh)⟦(1 : ℤ)⟧}
+    {β₂ : fundamentalVertex₂.{u, u} A Bh ⟶ fundamentalVertex₃.{u, u} Ah Bh}
+    {γ₂ : fundamentalVertex₃.{u, u} Ah Bh ⟶ (fundamentalVertex₁.{u, u} A Ah Bh)⟦(1 : ℤ)⟧}
     (hT₂ : Triangle.mk α₂ β₂ γ₂ ∈ distTriang (DerivedCategory (ModuleCat.{u} Bh))) :
-    Nonempty (fundamentalVertex₁.{u, u} A B Bh ≅ fundamentalVertex₃.{u} Ah Bh) := by
+    Nonempty (fundamentalVertex₁.{u, u} A B Bh ≅ fundamentalVertex₃.{u, u} Ah Bh) := by
   obtain ⟨e₁⟩ :=
     nonempty_fundamentalVertex₁_iso_fundamentalVertex₂_henselization A B LB Bh hQXB hT₁
   obtain ⟨e₂⟩ :=

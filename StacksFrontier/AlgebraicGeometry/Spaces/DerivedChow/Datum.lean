@@ -43,12 +43,6 @@ a point `w ∈ |W|`; its image in `|Z|` is the `z` of the source.
 * [Stacks Project, Tag 0CTR](https://stacks.math.columbia.edu/tag/0CTR)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -57,17 +51,11 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 attribute [local instance 10000] HasDerivedCategory.standard
-
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
-this shortcut). -/
-local instance hasPullbacks_presheaf_Datum (B : BigFppfSite.{u}) (S : Scheme.{u})
-    (hS : B.Contains S) : HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_Datum {B : BigFppfSite.{u}}
-    {S : Scheme.{u}} {hS : B.Contains S} {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (f : X ⟶ Z) (g : Y ⟶ Z) : HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
 
 namespace DerivedChow
 
@@ -76,7 +64,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The structure morphism of an algebraic space over `S`, to the representable algebraic space
 of the base. -/
 abbrev toBase (X : AlgebraicSpaces B S hS) : X ⟶ schemeSpace (baseSiteObj B S hS) :=
-  ObjectProperty.homMk ((isTerminal_yoneda_obj_base B S hS).from X.obj)
+  ObjectProperty.homMk ((isTerminal_yoneda_obj_base B S hS).from X.1)
 
 /-- The algebraic space `X ×_S ℙⁿ_S`. -/
 abbrev product (X : AlgebraicSpaces B S hS) (n : ℕ) (hP : B.Contains (projectiveSpaceOver n S)) :
@@ -142,7 +130,7 @@ open `V ⊂ ℙⁿ_S` and an object `E` of `D(𝒪_{X ×_S ℙⁿ_S})` such that
 3. the restriction of `b = p ∘ i : Z ⟶ X` to `W` is étale and sends `w` to `x`;
 4. `E|_{X ×_S V} ≅ (b, c)_*𝒪_Z|_{X ×_S V}`;
 5. `E` is pseudo-coherent and supported on `Z`. -/
-structure DerivedChowDatum (X : AlgebraicSpaces B S hS) (x : points B S hS X.obj) where
+structure DerivedChowDatum (X : AlgebraicSpaces B S hS) (x : points B S hS X.1) where
   /-- The dimension of the projective space. -/
   n : ℕ
   /-- `ℙⁿ_S` lies in the site. -/
@@ -161,22 +149,22 @@ structure DerivedChowDatum (X : AlgebraicSpaces B S hS) (x : points B S hS X.obj
   isClosedImmersion_overOpenToOpen : IsClosedImmersion B S hS (overOpenToOpen i v).hom
   isEtale_overOpen : IsEtale B S hS (overOpenι i v ≫ i ≫ productFst X n contains).hom
   /-- The point `w ∈ W`. -/
-  w : points B S hS (overOpen i v).obj
+  w : points B S hS (overOpen i v).1
   pointsMap_w : pointsMap B S hS _ (overOpenι i v ≫ i ≫ productFst X n contains).hom w = x
   /-- The object `E` of `D(𝒪_{X ×_S ℙⁿ_S})`. -/
-  E : DerivedCategory (Modules.{u, u} B S hS (product B S hS X n contains).obj
-    (product B S hS X n contains).property)
+  E : DerivedCategory (Modules.{u, u} B S hS (product B S hS X n contains).1
+    (product B S hS X n contains).2)
   restrictIso : Nonempty
     ((smallEtaleDerivedModulePullback B S hS (productOverι X n contains v)).obj E ≅
       (smallEtaleDerivedModulePullback B S hS (productOverι X n contains v)).obj
         ((DerivedCategory.singleFunctor _ 0).obj (structureSheafPushforward B S hS i)))
   /-- `E` is pseudo-coherent. -/
   isPseudoCoherent_E :
-    (smallEtaleRingedSite B S hS (product B S hS X n contains).obj
-      (product B S hS X n contains).property).IsPseudoCoherent E
+    (smallEtaleRingedSite B S hS (product B S hS X n contains).1
+      (product B S hS X n contains).2).IsPseudoCoherent E
   /-- The cohomology sheaves of `E` are supported on the image of `Z`. -/
-  cohomologySupportedOn_E : CohomologySupportedOn B S hS (product B S hS X n contains).obj
-    (product B S hS X n contains).property (Set.range (pointsMap B S hS Z.obj i.hom)) E
+  cohomologySupportedOn_E : CohomologySupportedOn B S hS (product B S hS X n contains).1
+    (product B S hS X n contains).2 (Set.range (pointsMap B S hS Z.1 i.hom)) E
 
 end AlgebraicGeometry.Space
 

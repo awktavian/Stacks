@@ -349,15 +349,14 @@ theorem chartPoint_yonedaIdentityNeighborhood_mem (xb : GeometricPoint B S hS (y
     (U : SmallEtale B S hS (yoneda.obj T)) (s : GeometricFiber B S hS (yoneda.obj T) xb U) :
     chartPoint B S hS (yoneda.obj T) (yonedaIdentityNeighborhood T xb) ∈
       (representedImageOpenFunctor B S hS T).obj U := by
-  refine ⟨(BigFppfOver.toScheme B S hS).map s.val (IsLocalRing.closedPoint xb.val.carrier), ?_⟩
+  refine ⟨(BigFppfOver.toScheme B S hS).map s.1 (IsLocalRing.closedPoint xb.val.carrier), ?_⟩
   have key : ∀ {A Z : BigFppfOver B S hS} (α : yoneda.obj A ⟶ yoneda.obj T) (f : Z ⟶ A),
       α.app (op Z) f = f ≫ yonedaEquiv α := by
     intro A Z α f
     conv_lhs => rw [← yonedaEquiv.symm_apply_apply α]
     rfl
-  have h : s.val ≫ yonedaEquiv U.obj.hom = xb.val.value := (key U.obj.hom
-      s.val).symm.trans s.property
-  change ((BigFppfOver.toScheme B S hS).map s.val ≫
+  have h : s.1 ≫ yonedaEquiv U.obj.hom = xb.val.value := (key U.obj.hom s.1).symm.trans s.2
+  change ((BigFppfOver.toScheme B S hS).map s.1 ≫
     (BigFppfOver.toScheme B S hS).map (yonedaEquiv U.obj.hom)) _ = _
   rw [← Functor.map_comp, h]
   rfl
@@ -367,27 +366,26 @@ For an algebraic space `X` and a geometric point `x̄`, the fibre of
 `AlgebraicGeometry.Space.smallEtaleStructureSheafULift` at the universe lift of the point of the
 small étale site attached to `x̄` is `𝒪_{X, x̄}`. -/
 noncomputable def smallEtaleStructureSheafULiftStalkEquiv (X : AlgebraicSpaces B S hS)
-    (x : GeometricPoint B S hS X.obj) :
-    (((etaleSitePoint B S hS X.obj x X.property).ulift.{u + 1}).presheafFiber
+    (x : GeometricPoint B S hS X.1) :
+    (((etaleSitePoint B S hS X.1 x X.2).ulift.{u + 1}).presheafFiber
         (A := CommRingCat.{u + 1})).obj (smallEtaleStructureSheafULift B S hS X).obj ≃+*
-      etaleLocalRing B S hS X.obj x :=
-  (Stacks.uliftRingFiberIso' (etaleSitePoint B S hS X.obj x X.property)
+      etaleLocalRing B S hS X.1 x :=
+  (Stacks.uliftRingFiberIso' (etaleSitePoint B S hS X.1 x X.2)
       (smallEtaleRingedTopos B S hS X).O.obj).commRingCatIsoToRingEquiv.trans
     (ULift.ringEquiv.trans (pointStalkRingEquiv B S hS X x))
 
 /-- `AlgebraicGeometry.Space.smallEtaleStructureSheafULiftStalkEquiv` sends the germ at a lift
 of `x̄` of a lifted regular function to its germ in the étale local ring. -/
 theorem smallEtaleStructureSheafULiftStalkEquiv_germ (X : AlgebraicSpaces B S hS)
-    (x : GeometricPoint B S hS X.obj) (U : SmallEtale B S hS X.obj)
-    (p : GeometricFiber B S hS X.obj x U)
-    (a : (structurePresheaf B S hS X.obj).obj (op U)) :
+    (x : GeometricPoint B S hS X.1) (U : SmallEtale B S hS X.1)
+    (p : GeometricFiber B S hS X.1 x U)
+    (a : (structurePresheaf B S hS X.1).obj (op U)) :
     smallEtaleStructureSheafULiftStalkEquiv B S hS X x
-        (((etaleSitePoint B S hS X.obj x X.property).ulift.{u + 1}).toPresheafFiber U (ULift.up p)
+        (((etaleSitePoint B S hS X.1 x X.2).ulift.{u + 1}).toPresheafFiber U (ULift.up p)
           (smallEtaleStructureSheafULift B S hS X).obj (ULift.up a)) =
-      etaleLocalRingGerm B S hS X.obj x (op ⟨U, p.val, p.property⟩) a := by
+      etaleLocalRingGerm B S hS X.1 x (op ⟨U, p.1, p.2⟩) a := by
   have h := ConcreteCategory.congr_hom (Stacks.uliftRingFiberIso'_germ
-    (etaleSitePoint B S hS X.obj x X.property) (smallEtaleRingedTopos B S hS X).O.obj U
-        p) (ULift.up a)
+    (etaleSitePoint B S hS X.1 x X.2) (smallEtaleRingedTopos B S hS X).O.obj U p) (ULift.up a)
   refine Eq.trans ?_ (pointStalkRingEquiv_germ B S hS X x U p a)
   exact congrArg (fun z => pointStalkRingEquiv B S hS X x (ULift.ringEquiv z)) h
 
@@ -407,21 +405,20 @@ noncomputable abbrev smallBaseChangeInverseImageAdjunction {X Y : AlgebraicSpace
 ring of `Y` at `f(x̄)`**, for a representable morphism `f : X ⟶ Y` of algebraic spaces: the
 stalk of `f⁻¹𝒪_Y` at `x̄` is the stalk of `𝒪_Y` at `f(x̄)` (Stacks 04K2 (4)). -/
 noncomputable def smallEtaleInverseImageStructureSheafULiftStalkEquiv {X Y : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (hf : yoneda.relativelyRepresentable f.hom) (x : GeometricPoint B S hS X.obj) :
-    (((etaleSitePoint B S hS X.obj x X.property).ulift.{u + 1}).presheafFiber
+    (f : X ⟶ Y) (hf : yoneda.relativelyRepresentable f.hom) (x : GeometricPoint B S hS X.1) :
+    (((etaleSitePoint B S hS X.1 x X.2).ulift.{u + 1}).presheafFiber
         (A := CommRingCat.{u + 1})).obj
-        ((SheafOfModules.sheafULift.{u, u + 1, u} (SmallEtale.topology B S hS X.obj)).obj
+        ((SheafOfModules.sheafULift.{u, u + 1, u} (SmallEtale.topology B S hS X.1)).obj
           ((inverseImageCommRingFunctor (smallEtaleRingedToposHom B S hS f).toToposHom).obj
             (smallEtaleRingedTopos B S hS Y).O)).obj ≃+*
-      etaleLocalRing B S hS Y.obj (geometricPointMap f.hom x) :=
-  (Stacks.uliftRingFiberIso' (etaleSitePoint B S hS X.obj x X.property)
+      etaleLocalRing B S hS Y.1 (geometricPointMap f.hom x) :=
+  (Stacks.uliftRingFiberIso' (etaleSitePoint B S hS X.1 x X.2)
       ((inverseImageCommRingFunctor (smallEtaleRingedToposHom B S hS f).toToposHom).obj
         (smallEtaleRingedTopos B S hS Y).O).obj).commRingCatIsoToRingEquiv.trans
     (ULift.ringEquiv.trans
-      ((Stacks.SitePointFiberIso.sheafFiberObjIsoOfLeftAdjoint
-          (etaleSitePoint B S hS X.obj x X.property)
+      ((Stacks.SitePointFiberIso.sheafFiberObjIsoOfLeftAdjoint (etaleSitePoint B S hS X.1 x X.2)
         (smallBaseChange B S hS f hf) (smallBaseChangeInverseImageAdjunction B S hS f hf)
-        (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property)
+        (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2)
         (smallBaseChangeFiberIso B S hS f hf x).symm
         (smallEtaleRingedTopos B S hS Y).O).symm.commRingCatIsoToRingEquiv.trans
       (pointStalkRingEquiv B S hS Y (geometricPointMap f.hom x))))
@@ -430,23 +427,22 @@ noncomputable def smallEtaleInverseImageStructureSheafULiftStalkEquiv {X Y : Alg
 lift of `x̄` determined by a lift `q` of `f(x̄)`. -/
 private theorem smallEtaleInverseImageStructureSheafULiftStalkEquiv_germ_aux
     {X Y : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (hf : yoneda.relativelyRepresentable f.hom) (x : GeometricPoint B S hS X.obj)
-    (V : SmallEtale B S hS Y.obj)
-    (q : GeometricFiber B S hS Y.obj (geometricPointMap f.hom x) V)
-    (t : (structurePresheaf B S hS Y.obj).obj (op V)) :
+    (f : X ⟶ Y) (hf : yoneda.relativelyRepresentable f.hom) (x : GeometricPoint B S hS X.1)
+    (V : SmallEtale B S hS Y.1)
+    (q : GeometricFiber B S hS Y.1 (geometricPointMap f.hom x) V)
+    (t : (structurePresheaf B S hS Y.1).obj (op V)) :
     smallEtaleInverseImageStructureSheafULiftStalkEquiv B S hS f hf x
-        (((etaleSitePoint B S hS X.obj x X.property).ulift.{u + 1}).toPresheafFiber
+        (((etaleSitePoint B S hS X.1 x X.2).ulift.{u + 1}).toPresheafFiber
           ((smallBaseChange B S hS f hf).obj V)
           (ULift.up ((smallBaseChangeFiberIso B S hS f hf x).inv.app V q))
-          ((SheafOfModules.sheafULift.{u, u + 1, u} (SmallEtale.topology B S hS X.obj)).obj
+          ((SheafOfModules.sheafULift.{u, u + 1, u} (SmallEtale.topology B S hS X.1)).obj
             ((inverseImageCommRingFunctor (smallEtaleRingedToposHom B S hS f).toToposHom).obj
               (smallEtaleRingedTopos B S hS Y).O)).obj
           (ULift.up ((((smallBaseChangeInverseImageAdjunction B S hS f hf).homEquiv _ _
             (𝟙 _)).hom.app (op V)) t))) =
-      etaleLocalRingGerm B S hS Y.obj (geometricPointMap f.hom x) (op
-          ⟨V, q.val, q.property⟩) t := by
-  let Φ := etaleSitePoint B S hS X.obj x X.property
-  let Ψ := etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property
+      etaleLocalRingGerm B S hS Y.1 (geometricPointMap f.hom x) (op ⟨V, q.1, q.2⟩) t := by
+  let Φ := etaleSitePoint B S hS X.1 x X.2
+  let Ψ := etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2
   let N := (inverseImageCommRingFunctor (smallEtaleRingedToposHom B S hS f).toToposHom).obj
     (smallEtaleRingedTopos B S hS Y).O
   let I := Stacks.SitePointFiberIso.sheafFiberObjIsoOfLeftAdjoint Φ
@@ -474,30 +470,30 @@ private theorem smallEtaleInverseImageStructureSheafULiftStalkEquiv_germ_aux
 germ at a lift `p` of `x̄` into `X ×_Y V` of the image of a function `t` on `V` under the unit of
 `f⁻¹ ⊣ f_*` is the germ of `t` at `V` with the lift of `f(x̄)` obtained by projecting `p`. -/
 theorem smallEtaleInverseImageStructureSheafULiftStalkEquiv_germ {X Y : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (hf : yoneda.relativelyRepresentable f.hom) (x : GeometricPoint B S hS X.obj)
-    (V : SmallEtale B S hS Y.obj)
-    (p : GeometricFiber B S hS X.obj x ((smallBaseChange B S hS f hf).obj V))
-    (t : (structurePresheaf B S hS Y.obj).obj (op V)) :
+    (f : X ⟶ Y) (hf : yoneda.relativelyRepresentable f.hom) (x : GeometricPoint B S hS X.1)
+    (V : SmallEtale B S hS Y.1)
+    (p : GeometricFiber B S hS X.1 x ((smallBaseChange B S hS f hf).obj V))
+    (t : (structurePresheaf B S hS Y.1).obj (op V)) :
     smallEtaleInverseImageStructureSheafULiftStalkEquiv B S hS f hf x
-        (((etaleSitePoint B S hS X.obj x X.property).ulift.{u + 1}).toPresheafFiber
+        (((etaleSitePoint B S hS X.1 x X.2).ulift.{u + 1}).toPresheafFiber
           ((smallBaseChange B S hS f hf).obj V) (ULift.up p)
-          ((SheafOfModules.sheafULift.{u, u + 1, u} (SmallEtale.topology B S hS X.obj)).obj
+          ((SheafOfModules.sheafULift.{u, u + 1, u} (SmallEtale.topology B S hS X.1)).obj
             ((inverseImageCommRingFunctor (smallEtaleRingedToposHom B S hS f).toToposHom).obj
               (smallEtaleRingedTopos B S hS Y).O)).obj
           (ULift.up ((((smallBaseChangeInverseImageAdjunction B S hS f hf).homEquiv _ _
             (𝟙 _)).hom.app (op V)) t))) =
-      etaleLocalRingGerm B S hS Y.obj (geometricPointMap f.hom x)
-        (op ⟨V, ((smallBaseChangeFiberMap B S hS f hf x).app V p).val,
-          ((smallBaseChangeFiberMap B S hS f hf x).app V p).property⟩) t := by
+      etaleLocalRingGerm B S hS Y.1 (geometricPointMap f.hom x)
+        (op ⟨V, ((smallBaseChangeFiberMap B S hS f hf x).app V p).1,
+          ((smallBaseChangeFiberMap B S hS f hf x).app V p).2⟩) t := by
   have hp : (smallBaseChangeFiberIso B S hS f hf x).inv.app V
       ((smallBaseChangeFiberMap B S hS f hf x).app V p) = p :=
     ConcreteCategory.congr_hom ((smallBaseChangeFiberIso B S hS f hf x).hom_inv_id_app V) p
   refine Eq.trans ?_ (smallEtaleInverseImageStructureSheafULiftStalkEquiv_germ_aux B S hS f hf x V
     ((smallBaseChangeFiberMap B S hS f hf x).app V p) t)
   exact congrArg (fun p' => smallEtaleInverseImageStructureSheafULiftStalkEquiv B S hS f hf x
-    (((etaleSitePoint B S hS X.obj x X.property).ulift.{u + 1}).toPresheafFiber
+    (((etaleSitePoint B S hS X.1 x X.2).ulift.{u + 1}).toPresheafFiber
       ((smallBaseChange B S hS f hf).obj V) (ULift.up p')
-      ((SheafOfModules.sheafULift.{u, u + 1, u} (SmallEtale.topology B S hS X.obj)).obj
+      ((SheafOfModules.sheafULift.{u, u + 1, u} (SmallEtale.topology B S hS X.1)).obj
         ((inverseImageCommRingFunctor (smallEtaleRingedToposHom B S hS f).toToposHom).obj
           (smallEtaleRingedTopos B S hS Y).O)).obj
       (ULift.up ((((smallBaseChangeInverseImageAdjunction B S hS f hf).homEquiv _ _
@@ -510,18 +506,18 @@ neighbourhood of the point `x` of `X₀` under `x̄`. -/
 noncomputable def representedNeighborhoodFunctor :
     (etaleSitePoint B S hS (yoneda.obj T) xb (isAlgebraicSpace_yoneda B S hS T)).fiber.Elements ⥤
       OpenNhds (chartPoint B S hS (yoneda.obj T) (yonedaIdentityNeighborhood T xb)) where
-  obj e := ⟨(representedImageOpenFunctor B S hS T).obj e.obj,
-    chartPoint_yonedaIdentityNeighborhood_mem B S hS T xb e.obj e.val⟩
-  map f := homOfLE (leOfHom ((representedImageOpenFunctor B S hS T).map f.hom))
+  obj e := ⟨(representedImageOpenFunctor B S hS T).obj e.1,
+    chartPoint_yonedaIdentityNeighborhood_mem B S hS T xb e.1 e.2⟩
+  map f := homOfLE (leOfHom ((representedImageOpenFunctor B S hS T).map f.1))
 
 /-- The image opens of the lifts of `x̄` are cofinal among the open neighbourhoods of `x`: every
 open `W ∋ x` contains the image of the lift of `x̄` into `W` itself. -/
 instance : (representedNeighborhoodFunctor B S hS T xb).Initial := by
   apply Functor.initial_of_exists_of_isCofiltered
   · intro W
-    let N := chartOpenNeighborhood B S hS (yonedaIdentityNeighborhood T xb) W.val W.property
-    refine ⟨Functor.elementsMk _ N.chart ⟨N.point, N.point_comp⟩, ⟨homOfLE ?_⟩⟩
-    exact leOfHom ((representedImageOpenAdjunction B S hS T).counit.app W.val)
+    let N := chartOpenNeighborhood B S hS (yonedaIdentityNeighborhood T xb) W.1 W.2
+    refine ⟨⟨N.chart, ⟨N.point, N.point_comp⟩⟩, ⟨homOfLE ?_⟩⟩
+    exact leOfHom ((representedImageOpenAdjunction B S hS T).counit.app W.1)
   · intro W e s s'
     exact ⟨e, 𝟙 e, Subsingleton.elim _ _⟩
 
@@ -551,7 +547,7 @@ theorem toPresheafFiber_representedImagePresheafFiberIso_hom
         ((representedImageOpenFunctor B S hS T).obj U) _
         (chartPoint_yonedaIdentityNeighborhood_mem B S hS T xb U s) :=
   Functor.Final.ι_colimitIso_hom (representedNeighborhoodFunctor B S hS T xb).op
-    ((OpenNhds.inclusion _).op ⋙ P) (op (Functor.elementsMk _ U s))
+    ((OpenNhds.inclusion _).op ⋙ P) (op ⟨U, s⟩)
 
 /-- **The stalk of `ε⁻¹` at a geometric point (Stacks 05V1).**  For a sheaf of commutative
 rings `N` on `X₀`, lifted to the universe of the étale site, the stalk of `ε⁻¹N` at the universe
@@ -674,7 +670,7 @@ private theorem geometricFiber_representedOpensToSmallEtale_eq_aux
     (W : ((BigFppfOver.toScheme B S hS).obj T).Opens)
     (hw : chartPoint B S hS (yoneda.obj T) (yonedaIdentityNeighborhood T xb) ∈ W)
     (q : GeometricFiber B S hS (yoneda.obj T) xb ((representedOpensToSmallEtale B S hS T).obj W)) :
-    q.val = (chartOpenNeighborhood B S hS (yonedaIdentityNeighborhood T xb) W hw).point := by
+    q.1 = (chartOpenNeighborhood B S hS (yonedaIdentityNeighborhood T xb) W hw).point := by
   let V₀ := yonedaIdentityNeighborhood T xb
   have hmono : ∀ p p' : xb.val.siteObject ⟶ chartOpenOver B S hS V₀.chart W,
       p ≫ chartOpenOverι B S hS V₀.chart W = p' ≫ chartOpenOverι B S hS V₀.chart W → p = p' := by
@@ -682,7 +678,7 @@ private theorem geometricFiber_representedOpensToSmallEtale_eq_aux
     apply Over.OverMorphism.ext
     apply ObjectProperty.hom_ext
     exact (cancel_mono W.ι).1 (congrArg (fun k => k.left.hom) h)
-  exact hmono _ _ (q.property.trans (chartOpenNeighborhood_point_comp B S hS V₀ W hw).symm)
+  exact hmono _ _ (q.2.trans (chartOpenNeighborhood_point_comp B S hS V₀ W hw).symm)
 
 /-- Transporting a lift of `x̄` into an étale chart `U` along the unit `U ⟶ ε(image of U)`
 gives the lift of `x̄` into the Zariski open `image of U ⊆ X₀` used by
@@ -690,7 +686,7 @@ gives the lift of `x̄` into the Zariski open `image of U ⊆ X₀` used by
 theorem geometricFiber_map_representedImageOpenAdjunction_unit
     (U : SmallEtale B S hS (yoneda.obj T)) (s : GeometricFiber B S hS (yoneda.obj T) xb U) :
     ((etaleSitePoint B S hS (yoneda.obj T) xb (isAlgebraicSpace_yoneda B S hS T)).fiber.map
-        ((representedImageOpenAdjunction B S hS T).unit.app U) s).val =
+        ((representedImageOpenAdjunction B S hS T).unit.app U) s).1 =
       (chartOpenNeighborhood B S hS (yonedaIdentityNeighborhood T xb)
         ((representedImageOpenFunctor B S hS T).obj U)
         (chartPoint_yonedaIdentityNeighborhood_mem B S hS T xb U s)).point :=
@@ -704,7 +700,7 @@ theorem geometricFiber_representedOpensToSmallEtale_eq
     (W : ((BigFppfOver.toScheme B S hS).obj T).Opens)
     (hw : chartPoint B S hS (yoneda.obj T) (yonedaIdentityNeighborhood T xb) ∈ W)
     (q : GeometricFiber B S hS (yoneda.obj T) xb ((representedOpensToSmallEtale B S hS T).obj W)) :
-    q.val = (chartOpenNeighborhood B S hS (yonedaIdentityNeighborhood T xb) W hw).point :=
+    q.1 = (chartOpenNeighborhood B S hS (yonedaIdentityNeighborhood T xb) W hw).point :=
   geometricFiber_representedOpensToSmallEtale_eq_aux B S hS T xb W hw q
 
 /-- The germ in the étale local ring at a lift of `x̄` into the chart given by an open `W ∋ x`
@@ -715,7 +711,7 @@ theorem etaleLocalRingGerm_representedOpensToSmallEtale
     (q : GeometricFiber B S hS (yoneda.obj T) xb ((representedOpensToSmallEtale B S hS T).obj W))
     (a : (structurePresheaf B S hS (yoneda.obj T)).obj
       (op ((representedOpensToSmallEtale B S hS T).obj W))) :
-    etaleLocalRingGerm B S hS (yoneda.obj T) xb (op ⟨_, q.val, q.property⟩) a =
+    etaleLocalRingGerm B S hS (yoneda.obj T) xb (op ⟨_, q.1, q.2⟩) a =
       etaleLocalRingGerm B S hS (yoneda.obj T) xb
         (op (chartOpenNeighborhood B S hS (yonedaIdentityNeighborhood T xb) W hw)) a := by
   have hq := geometricFiber_representedOpensToSmallEtale_eq B S hS T xb W hw q
@@ -731,8 +727,7 @@ theorem chartLocalRingToEtaleLocalRing_germ_representedOpens
     (hw : chartPoint B S hS (yoneda.obj T) (yonedaIdentityNeighborhood T xb) ∈ W)
     (b : Γ((BigFppfOver.toScheme B S hS).obj T, W))
     (q : GeometricFiber B S hS (yoneda.obj T) xb ((representedOpensToSmallEtale B S hS T).obj W)) :
-    etaleLocalRingGerm B S hS (yoneda.obj T) xb (op
-        ⟨_, q.val, q.property⟩) ((Scheme.Opens.topIso W).inv b) =
+    etaleLocalRingGerm B S hS (yoneda.obj T) xb (op ⟨_, q.1, q.2⟩) ((Scheme.Opens.topIso W).inv b) =
       chartLocalRingToEtaleLocalRing B S hS (yoneda.obj T) (isAlgebraicSpace_yoneda B S hS T)
         (yonedaIdentityNeighborhood T xb)
         (TopCat.Presheaf.germ (X := ((BigFppfOver.toScheme B S hS).obj T).toTopCat)
@@ -1317,7 +1312,7 @@ theorem representedBaseMap_stalk_isHenselization :
       ((BigFppfOver.toScheme B S hS).obj T₂).presheaf (e₀ z).down
     have hz : e₀ z = ULift.up (TopCat.Presheaf.germ
         (X := ((BigFppfOver.toScheme B S hS).obj T₂).toTopCat)
-        ((BigFppfOver.toScheme B S hS).obj T₂).presheaf V _ hy b) := ULift.ext hb.symm
+        ((BigFppfOver.toScheme B S hS).obj T₂).presheaf V _ hy b) := ULift.ext _ _ hb.symm
     have hz' : z = representedBaseMapSourceGerm B S hS h xb V hy b :=
       (e₀.symm_apply_apply z).symm.trans (e₀.symm_apply_eq.mpr
         (hz.trans (representedBaseMapSourceStalkEquiv_germ B S hS h xb V hy b).symm))

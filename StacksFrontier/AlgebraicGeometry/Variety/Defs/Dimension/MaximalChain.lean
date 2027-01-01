@@ -96,7 +96,7 @@ private lemma exists_maximalRelSeries_extending {α : Type*} [PartialOrder α]
     have hqr : Set.range q ⊆ Set.range r := by
       rintro x ⟨i, rfl⟩
       refine ⟨Fin.cast (congrArg Nat.succ hrlen.symm) i.succ, ?_⟩
-      change (q.cons a haq) (Fin.cast (congrArg Nat.succ hrlen.symm) i.succ) = q i
+      show (q.cons a haq) (Fin.cast (congrArg Nat.succ hrlen.symm) i.succ) = q i
       simpa using RelSeries.cons_cast_succ q a haq i
     have hr := hlong r hqr
     omega
@@ -109,7 +109,7 @@ private lemma exists_maximalRelSeries_extending {α : Type*} [PartialOrder α]
     have hqr : Set.range q ⊆ Set.range r := by
       rintro x ⟨i, rfl⟩
       refine ⟨Fin.castSucc i, ?_⟩
-      change (q.snoc a hqa) (Fin.castSucc i) = q i
+      show (q.snoc a hqa) (Fin.castSucc i) = q i
       exact RelSeries.snoc_castSucc q a hqa i
     have hr := hlong r hqr
     omega
@@ -137,22 +137,22 @@ lemma exists_maximalChain_extending
       (Field.toIsField k)).toField
   let : Algebra (Γ(Spec (.of k), ⊤)) (Γ(X, U')) := (f.appLE ⊤ U' (by simp)).hom.toAlgebra
   have : Algebra.FiniteType (Γ(Spec (.of k), ⊤)) (Γ(X, U')) :=
-    RingHom.finiteType_algebraMap.mp (f.finiteType_appLE (isAffineOpen_top _) U'.property (by simp))
+    RingHom.finiteType_algebraMap.mp (f.finiteType_appLE (isAffineOpen_top _) U'.2 (by simp))
   have hdimU : topologicalKrullDim (U' : Set X) = ringKrullDim Γ(X, U') := by
     calc
       topologicalKrullDim (U' : Set X) = topologicalKrullDim (Spec Γ(X, U')) :=
-        IsHomeomorph.topologicalKrullDim_eq _ U'.property.isoSpec.hom.homeomorph.isHomeomorph
+        IsHomeomorph.topologicalKrullDim_eq _ U'.2.isoSpec.hom.homeomorph.isHomeomorph
       _ = ringKrullDim Γ(X, U') := by
-        change topologicalKrullDim (PrimeSpectrum Γ(X, U')) = ringKrullDim Γ(X, U')
+        show topologicalKrullDim (PrimeSpectrum Γ(X, U')) = ringKrullDim Γ(X, U')
         exact PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim Γ(X, U')
   have hdimXne : topologicalKrullDim X ≠ ⊤ := by
-    rw [topologicalKrullDim_eq_of_isOpen k X f (U' : Set X) U'.val.is_open' hU'nonempty, hdimU]
+    rw [topologicalKrullDim_eq_of_isOpen k X f (U' : Set X) U'.1.2 hU'nonempty, hdimU]
     exact ringKrullDim_ne_top_of_finiteType_aux
       (κ := Γ(Spec (.of k), ⊤)) (A := Γ(X, U'))
   have : FiniteDimensionalOrder α := by
     rw [Order.finiteDimensionalOrder_iff_krullDim_ne_bot_and_top]
     refine ⟨Order.krullDim_ne_bot_iff.mpr hαnonempty, ?_⟩
-    change topologicalKrullDim X ≠ ⊤
+    show topologicalKrullDim X ≠ ⊤
     exact hdimXne
   exact exists_maximalRelSeries_extending p
 
@@ -241,10 +241,10 @@ private lemma maximalChain_length_eq_ringKrullDim_of_irreducible
   let t : RelSeries {p : PrimeSpectrum (R ⧸ I) × PrimeSpectrum (R ⧸ I) | p.1 ⋖ p.2} :=
     s.map ⟨e.symm, fun h ↦ (apply_covBy_apply_iff e.symm).mpr h⟩
   have htmin : IsMin t.head := by
-    change IsMin (e.symm s.head)
+    show IsMin (e.symm s.head)
     exact e.symm.isMin_apply.mpr hmin
   have htmax : IsMax t.last := by
-    change IsMax (e.symm s.last)
+    show IsMax (e.symm s.last)
     exact e.symm.isMax_apply.mpr hmax
   exact ((Algebra.FiniteType.ringKrullDim_eq_height_of_isMaximal_and_length_eq_ringKrullDim
     k (R ⧸ I)).2 t htmin htmax).trans (Order.krullDim_eq_of_orderIso e)
@@ -265,7 +265,7 @@ theorem maximalChain_length_eq_topologicalKrullDim
   have hmeet : (s.head.carrier ∩ U).Nonempty := ⟨x, hx, hxU⟩
   have hle : s.head ≤ s.last := p.monotone (Fin.zero_le _)
   obtain ⟨q, hq, hq_len⟩ := CatenaryTopologicalSpace.map_restrictToOpen_maximal
-    U U.is_open' s.head s.last hle hmeet p ⟨rfl, rfl, fun i ↦ s.step i⟩
+    U U.2 s.head s.last hle hmeet p ⟨rfl, rfl, fun i ↦ s.step i⟩
   let e : IrreducibleCloseds U ≃o (PrimeSpectrum Γ(X, U))ᵒᵈ :=
     (irreducibleClosedsOrderIsoOfHomeomorph hU.isoSpec.hom.homeomorph).trans
       (PrimeSpectrum.pointsEquivIrreducibleCloseds Γ(X, U)).symm.dual
@@ -281,7 +281,7 @@ theorem maximalChain_length_eq_topologicalKrullDim
   have : Nonempty (U : Set X) := ⟨⟨x, hxU⟩⟩
   have : IrreducibleSpace (U : Set X) := U.isOpen.isOpenEmbedding_subtypeVal.irreducibleSpace
   have hUirr : IrreducibleSpace U := by
-    change IrreducibleSpace (U : Set X)
+    show IrreducibleSpace (U : Set X)
     exact inferInstance
   have : IrreducibleSpace (PrimeSpectrum Γ(X, U)) :=
     hU.isoSpec.hom.homeomorph.irreducibleSpace_iff.mp hUirr
@@ -300,15 +300,15 @@ theorem maximalChain_length_eq_topologicalKrullDim
     exact isMax_restrictToOpen U U.isOpen s.last
       (CatenaryTopologicalSpace.meets_open_of_ge U s.head hmeet s.last hle) hmax
   have htmin : IsMin t.head := by
-    change IsMin (OrderDual.ofDual (e q.last))
+    show IsMin (OrderDual.ofDual (e q.last))
     exact e.isMax_apply.mpr hqmax
   have htmax : IsMax t.last := by
-    change IsMax (OrderDual.ofDual td.reverse.last)
+    show IsMax (OrderDual.ofDual td.reverse.last)
     rw [RelSeries.last_reverse, RelSeries.head_map]
     exact e.isMin_apply.mpr hqmin
   calc
     (s.length : WithBot ℕ∞) = (t.length : WithBot ℕ∞) := by
-      change (s.length : WithBot ℕ∞) = (q.length : WithBot ℕ∞)
+      show (s.length : WithBot ℕ∞) = (q.length : WithBot ℕ∞)
       rw [hq_len]
       rfl
     _ = ringKrullDim Γ(X, U) :=

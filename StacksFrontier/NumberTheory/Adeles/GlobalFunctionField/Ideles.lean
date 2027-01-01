@@ -119,11 +119,11 @@ public theorem ordC_inv_idele (c : (AdeleRing K)ˣ) (v : Place K) :
 /-- An idele has order `0` at all but finitely many places. -/
 public theorem finite_setOf_ordC_ne_zero (c : (AdeleRing K)ˣ) :
     {v : Place K | v.ordC ((c : AdeleRing K) v) ≠ 0}.Finite := by
-  refine ((Filter.eventually_cofinite.1 (c : AdeleRing K).property).union
-    (Filter.eventually_cofinite.1 ((c⁻¹ : (AdeleRing K)ˣ) : AdeleRing K).property)).subset ?_
+  refine ((Filter.eventually_cofinite.1 (c : AdeleRing K).2).union
+    (Filter.eventually_cofinite.1 ((c⁻¹ : (AdeleRing K)ˣ) : AdeleRing K).2)).subset ?_
   intro v hv
   by_contra hmem
-  simp only [Set.mem_union, Set.mem_ofPred_eq, not_or, not_not] at hmem
+  simp only [Set.mem_union, Set.mem_setOf_eq, not_or, not_not] at hmem
   have h1 := (Place.mem_ball_iff_ordC (isDiscrete k v) (m := 0)).1
     (Place.mem_ball_zero_iff.2 hmem.1)
   have h2 := (Place.mem_ball_iff_ordC (isDiscrete k v) (m := 0)).1
@@ -210,12 +210,12 @@ variable (K) in
 /-- An idele with divisor `D`: `ϖ_v ^ D(v)` at every place. -/
 public def idelOfDiv (D : Place K →₀ ℤ) : (AdeleRing K)ˣ where
   val := ⟨fun v => v.coeRingHom (v.unif ^ D v), Filter.eventually_cofinite.2
-    ((show (Function.support D).Finite from D.hasFiniteSupport).subset fun v hv => by
+    (D.finite_support.subset fun v hv => by
       by_contra h
       have hD : D v = 0 := Function.notMem_support.1 h
       exact hv (by simp only [hD, zpow_zero, map_one]; exact v.integers.one_mem))⟩
   inv := ⟨fun v => v.coeRingHom (v.unif ^ (-D v)), Filter.eventually_cofinite.2
-    ((show (Function.support D).Finite from D.hasFiniteSupport).subset fun v hv => by
+    (D.finite_support.subset fun v hv => by
       by_contra h
       have hD : D v = 0 := Function.notMem_support.1 h
       exact hv (by simp only [hD, neg_zero, zpow_zero, map_one]; exact v.integers.one_mem))⟩
@@ -253,9 +253,9 @@ public theorem idelDiv_unifInvIdele (v : Place K) :
   simp only [idelDiv_apply, Finsupp.coe_neg, Pi.neg_apply, Finsupp.single_apply]
   by_cases hw : w = v
   · subst hw
-    rw [unifInvIdele, localIdele_apply_self, ite_eq_left rfl,
-      ← _root_.zpow_neg_one, ← map_zpow₀, ordC_coeRingHom_unif_zpow k w]
-  · rw [unifInvIdele, localIdele_apply_ne hw, ite_eq_right (Ne.symm hw), ordC_one k, neg_zero]
+    rw [unifInvIdele, localIdele_apply_self, if_pos rfl,
+      ← zpow_neg_one, ← map_zpow₀, ordC_coeRingHom_unif_zpow k w]
+  · rw [unifInvIdele, localIdele_apply_ne hw, if_neg (Ne.symm hw), ordC_one k, neg_zero]
 
 /-- The scalar matrix of the inverse uniformizer at `v` is central data for `U_v`. -/
 public theorem isCentralDataAt_scalarGL_unifInvIdele (v : Place K) :

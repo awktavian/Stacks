@@ -244,23 +244,23 @@ def closedToHomotopy (n : ℤ) :
       ((toHomotopyCategory A).obj L ⟶ (toHomotopyCategory A).obj (shift M n)) :=
   AddMonoidHom.mk'
     (fun f => (toHomotopyCategory A).map
-      (homOfClosed A L M (scX₂ A L M n f.val) ((homSc_g_eq_zero_iff A L M n f.val).mp f.property)))
+      (homOfClosed A L M (scX₂ A L M n f.1) ((homSc_g_eq_zero_iff A L M n f.1).mp f.2)))
     (by
       intro f g
-      have hsum : homOfClosed A L M (scX₂ A L M n (f + g).val)
-            ((homSc_g_eq_zero_iff A L M n (f + g).val).mp (f + g).property) =
-          homOfClosed A L M (scX₂ A L M n f.val)
-              ((homSc_g_eq_zero_iff A L M n f.val).mp f.property) +
-            homOfClosed A L M (scX₂ A L M n g.val)
-              ((homSc_g_eq_zero_iff A L M n g.val).mp g.property) := by
+      have hsum : homOfClosed A L M (scX₂ A L M n (f + g).1)
+            ((homSc_g_eq_zero_iff A L M n (f + g).1).mp (f + g).2) =
+          homOfClosed A L M (scX₂ A L M n f.1)
+              ((homSc_g_eq_zero_iff A L M n f.1).mp f.2) +
+            homOfClosed A L M (scX₂ A L M n g.1)
+              ((homSc_g_eq_zero_iff A L M n g.1).mp g.2) := by
         refine (eq_homOfClosed A L M _ _ _ ?_).symm
-        change (homOfClosed A L M (scX₂ A L M n f.val) _).toFun +
-          (homOfClosed A L M (scX₂ A L M n g.val) _).toFun = _
+        change (homOfClosed A L M (scX₂ A L M n f.1) _).toFun +
+          (homOfClosed A L M (scX₂ A L M n g.1) _).toFun = _
         rw [homOfClosed_toFun, homOfClosed_toFun]
-        rw [show (f + g).val = f.val + g.val from rfl, map_add]
+        rw [show (f + g).1 = f.1 + g.1 from rfl, map_add]
         rfl
       change (toHomotopyCategory A).map
-        (homOfClosed A L M (scX₂ A L M n (f + g).val) _) = _
+        (homOfClosed A L M (scX₂ A L M n (f + g).1) _) = _
       rw [hsum]
       rfl)
 
@@ -270,8 +270,7 @@ theorem closedToHomotopy_apply (n : ℤ)
     (f : ↥(AddCommGrpCat.Hom.hom (homSc A L M n).g).ker) :
     closedToHomotopy A L M n f =
       (toHomotopyCategory A).map
-        (homOfClosed A L M (scX₂ A L M n f.val)
-            ((homSc_g_eq_zero_iff A L M n f.val).mp f.property)) :=
+        (homOfClosed A L M (scX₂ A L M n f.1) ((homSc_g_eq_zero_iff A L M n f.1).mp f.2)) :=
   rfl
 
 /-- **Every homotopy class is the class of a closed homogeneous map.** The homotopy quotient
@@ -301,8 +300,8 @@ theorem ker_closedToHomotopy (n : ℤ) :
   ext f
   simp only [AddMonoidHom.mem_ker, AddMonoidHom.mem_range]
   rw [closedToHomotopy_apply]
-  set f₀ := scX₂ A L M n f.val with hf₀
-  set hcl := (homSc_g_eq_zero_iff A L M n f.val).mp f.property
+  set f₀ := scX₂ A L M n f.1 with hf₀
+  set hcl := (homSc_g_eq_zero_iff A L M n f.1).mp f.2
   have hF := homOfClosed_toFun A L M f₀ hcl
   have hzero : (toHomotopyCategory A).map (homOfClosed A L M f₀ hcl) = 0 ↔
       Homotopic (homOfClosed A L M f₀ hcl) 0 := by

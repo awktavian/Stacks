@@ -137,9 +137,9 @@ lemma bilinearEquivPresheafTensorHom_naturality
         moduleSheaf (commRingSheaf J O hO) B ⟶ moduleSheaf (commRingSheaf J O hO) N //
       IsBilinearPairing (commRingSheaf J O hO) q }) (k : N ⟶ N') :
     bilinearEquivPresheafTensorHom
-        ⟨q.val ≫ (moduleSheafFunctor (commRingSheaf J O hO)).map k, q.property.comp k⟩ =
+        ⟨q.1 ≫ (moduleSheafFunctor (commRingSheaf J O hO)).map k, q.2.comp k⟩ =
       bilinearEquivPresheafTensorHom q ≫ k.val :=
-  tensorHomOfPairing_comp q.property k
+  tensorHomOfPairing_comp q.2 k
 
 end PresheafTensor
 
@@ -163,7 +163,8 @@ lemma tensorHomEquivPresheafTensorHom_naturality
     (t : ((Stacks.SheafOfModules.Tensor.sheafTensor O).obj A).obj B ⟶ N) (k : N ⟶ N') :
     tensorHomEquivPresheafTensorHom (t ≫ k) =
       tensorHomEquivPresheafTensorHom t ≫ k.val :=
-  (Stacks.SheafOfModules.Tensor.sheafificationAdjunction O).homEquiv_naturality_right t k
+  (PresheafOfModules.sheafificationAdjunction
+    (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf O).obj)).homEquiv_naturality_right t k
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [J.HasSheafCompose (forget RingCat.{w})] [J.HasSheafCompose (forget AddCommGrpCat.{w})] in
@@ -185,12 +186,11 @@ lemma bilinearEquivTensorHom_naturality
           moduleSheaf (Stacks.SheafOfModules.Tensor.ringSheaf O) N //
       IsBilinearPairing (Stacks.SheafOfModules.Tensor.ringSheaf O) q }) (k : N ⟶ N') :
     bilinearEquivTensorHom
-        ⟨q.val ≫ (moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf O)).map k,
-            q.property.comp k⟩ =
+        ⟨q.1 ≫ (moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf O)).map k, q.2.comp k⟩ =
       bilinearEquivTensorHom q ≫ k :=
   (congrArg (fun t ↦ (tensorHomEquivPresheafTensorHom (A := A) (B := B) (N := N')).symm t)
       (tensorHomOfPairing_comp (hO := (Stacks.SheafOfModules.Tensor.ringSheaf O).property)
-        q.property k)).trans
+        q.2 k)).trans
     (tensorHomEquivPresheafTensorHom_symm_naturality _ k)
 
 end SheafTensor
@@ -238,10 +238,10 @@ lemma inverseImageBilinearEquiv_naturality
           moduleSheaf (inverseImageRingSheaf f O) N //
       IsBilinearPairing (inverseImageRingSheaf f O) q }) (k : N ⟶ N') :
     (inverseImageBilinearEquiv f O F G N'
-          ⟨q.val ≫ (moduleSheafFunctor (inverseImageRingSheaf f O)).map k, q.property.comp k⟩).val =
-      (inverseImageBilinearEquiv f O F G N q).val ≫
+          ⟨q.1 ≫ (moduleSheafFunctor (inverseImageRingSheaf f O)).map k, q.2.comp k⟩).1 =
+      (inverseImageBilinearEquiv f O F G N q).1 ≫
         (moduleSheafFunctor O).map ((directImageModules f O).map k) :=
-  inverseImagePairingEquiv_naturality f O F G q.val k
+  inverseImagePairingEquiv_naturality f O F G q.1 k
 
 end InverseImage
 

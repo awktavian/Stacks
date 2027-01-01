@@ -111,7 +111,7 @@ noncomputable def unitSec (L : X.Modules) : powSections L 0 := 𝟙 (𝟙_ X.Mod
 theorem nvOpen_unitSec : nvOpen L (unitSec L) = ⊤ := by
   refine TopologicalSpace.Opens.ext (Set.eq_univ_of_forall fun x => ?_)
   rw [Stacks.AmpleFiniteAvoidance.coe_nvOpen]
-  change x ∈ Stacks.Ample.nonvanishingLocus (natTensorPow L 0) _
+  show x ∈ Stacks.Ample.nonvanishingLocus (natTensorPow L 0) _
   rw [Stacks.Ample.mem_nonvanishingLocus_iff]
   exact Stacks.NonvanishingOpen.notMem_maximalSmul_germ_basis (unitTrivialization X) trivial
 
@@ -122,14 +122,14 @@ theorem le_nvOpen_unitSec {V : X.Opens} : V ≤ nvOpen L (unitSec L) :=
 omit [Stacks.Ample.IsInvertibleModule X L] in
 /-- Restricting a global section to `⊤` changes nothing. -/
 theorem resTop_top {M : X.Modules} (u : Γ(M, ⊤)) : resTop M u ⊤ = u := by
-  change M.presheaf.map _ u = u
+  show M.presheaf.map _ u = u
   rw [Subsingleton.elim (homOfLE (le_top : (⊤ : X.Opens) ≤ ⊤)) (𝟙 _)]
   simp
 
 omit [Stacks.Ample.IsInvertibleModule X L] in
 /-- The unit section is idempotent for the product of the section ring. -/
 theorem mul_unitSec : Stacks.GradedSections.mul (unitSec L) (unitSec L) = unitSec L := by
-  change unitSec L ≫ Stacks.GradedSections.mulMap (unitSec L) 0 = unitSec L
+  show unitSec L ≫ Stacks.GradedSections.mulMap (unitSec L) 0 = unitSec L
   rw [Stacks.GradedSections.mulMap_zero]
   exact Category.comp_id _
 
@@ -137,14 +137,14 @@ omit [Stacks.Ample.IsInvertibleModule X L] in
 /-- The unit section is a right unit for the product of the section ring. -/
 theorem mul_unitSec_right {d : ℕ} (a : powSections L d) :
     Stacks.GradedSections.mul a (unitSec L) = a := by
-  change unitSec L ≫ Stacks.GradedSections.mulMap a 0 = a
+  show unitSec L ≫ Stacks.GradedSections.mulMap a 0 = a
   rw [Stacks.GradedSections.mulMap_zero]
   exact Category.id_comp _
 
 omit [Stacks.Ample.IsInvertibleModule X L] in
 /-- The unit section names the unit of the section ring. -/
 theorem of_unitSec : DirectSum.of (powSections L) 0 (unitSec L) = 1 := by
-  change _ = DirectSum.of (powSections L) 0 GradedMonoid.GOne.one
+  show _ = DirectSum.of (powSections L) 0 GradedMonoid.GOne.one
   rw [Stacks.GradedSections.gOne_def]
   rfl
 
@@ -162,7 +162,7 @@ noncomputable def degZeroRingHom : (grading L 0) →+* Γ(X, ⊤) where
     rw [show (((c * c' : grading L 0)) : sectionRing L)
         = (c : sectionRing L) * (c' : sectionRing L) from rfl,
       ← ratioR_mul L (unitSec L) (unitSec L) (le_nvOpen_unitSec L) (le_nvOpen_unitSec L)
-        (le_nvOpen_unitSec L) c.property c'.property]
+        (le_nvOpen_unitSec L) c.2 c'.2]
     exact ratioR_congr L rfl (Stacks.GradedSections.mul (unitSec L) (unitSec L)) (unitSec L) _ _
       (congrArg (DirectSum.of (powSections L) 0) (mul_unitSec L)) _
   map_zero' := map_zero _
@@ -175,9 +175,9 @@ theorem bijective_degZeroRingHom : Function.Bijective (degZeroRingHom L) := by
         (globalSection X (natTensorPow L 0)) ∘
         ⇑(Stacks.ExternalGrading.summandEquiv (powSections L) 0).symm := by
     funext c
-    change ratioR L (unitSec L) (le_nvOpen_unitSec L) (c : sectionRing L) = _
+    show ratioR L (unitSec L) (le_nvOpen_unitSec L) (c : sectionRing L) = _
     rw [ratioR_apply]
-    change (trivEquiv _ _ _).symm (resTop _ (globalSection X _ ((c : sectionRing L) 0)) ⊤) = _
+    show (trivEquiv _ _ _).symm (resTop _ (globalSection X _ ((c : sectionRing L) 0)) ⊤) = _
     rw [resTop_top]
     rfl
   rw [key]
@@ -206,14 +206,14 @@ theorem chartRingMap_fromZero {d : ℕ} (a : powSections L d) (c : grading L 0) 
         (HomogeneousLocalization.fromZeroRingHom (grading L)
           (Submonoid.powers (DirectSum.of (powSections L) d a)) c)
       = X.presheaf.map (homOfLE (le_top : nvOpen L a ≤ ⊤)).op (degZeroRingHom L c) := by
-  have h0 : ((c : sectionRing L)) ∈ grading L (0 • d) := by simpa only [zero_smul] using c.property
+  have h0 : ((c : sectionRing L)) ∈ grading L (0 • d) := by simpa only [zero_smul] using c.2
   have hmk : HomogeneousLocalization.fromZeroRingHom (grading L)
         (Submonoid.powers (DirectSum.of (powSections L) d a)) c
       = HomogeneousLocalization.Away.mk (grading L)
           (Stacks.ExternalGrading.of_mem_summand d a) 0 (c : sectionRing L) h0 := by
     apply HomogeneousLocalization.val_injective
     rw [HomogeneousLocalization.Away.val_mk]
-    change Localization.mk (c : sectionRing L) 1 = _
+    show Localization.mk (c : sectionRing L) 1 = _
     congr 1
   rw [hmk, chartRingMap_mk, chartFamily_apply, numMapR_def]
   have hof : DirectSum.of (powSections L) (d * 1) (powSec L a 1)
@@ -227,7 +227,7 @@ theorem chartRingMap_fromZero {d : ℕ} (a : powSections L d) (c : grading L 0) 
       ratioR_congr L rfl (Stacks.GradedSections.mul a (unitSec L)) a _ (le_refl (nvOpen L a))
         (congrArg (DirectSum.of (powSections L) d) (mul_unitSec_right L a)) z
   rw [← hmulcongr, ratioR_mul L a (unitSec L) (le_refl (nvOpen L a)) (le_nvOpen_unitSec L) _
-    (Stacks.ExternalGrading.of_mem_summand d a) c.property, ratioR_of_self, one_mul, ratioR_apply,
+    (Stacks.ExternalGrading.of_mem_summand d a) c.2, ratioR_of_self, one_mul, ratioR_apply,
     ← res_ratio L (unitSec L) (le_nvOpen_unitSec L) (le_nvOpen_unitSec L) le_top]
   rfl
 
@@ -243,7 +243,7 @@ theorem projHomOfIsAmple_toSpecZero (hL : Stacks.Ample.IsAmple X L) :
   refine (X.openCoverOfIsOpenCover (fun c : PosSection L => nvOpen L c.val)
       (nvUnion_eq_top_of_isAmple L hL)).hom_ext _ _ fun c => ?_
   obtain ⟨d, hd, a⟩ := c
-  change (nvOpen L a).ι ≫ _ = (nvOpen L a).ι ≫ _
+  show (nvOpen L a).ι ≫ _ = (nvOpen L a).ι ≫ _
   rw [← Category.assoc, Stacks.SectionRingProjImmersion.ι_comp_projHomOfIsAmple L hL a hd,
     ← Stacks.SectionRingChartOpen.chartHomOn_self L a hd,
     Stacks.SectionRingChartOpen.chartHomOn_val L a hd (le_refl _), Category.assoc,

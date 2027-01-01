@@ -73,7 +73,7 @@ private lemma dualRangeEps_span (k : Type u) [Field k] (a : kˣ) :
   refine Submodule.eq_top_iff'.2 fun x ↦ ?_
   have hxIdeal : (x : DualNumber k) ∈ Ideal.span ({DualNumber.eps} : Set (DualNumber k)) := by
     rw [← range_unitMulT]
-    exact x.property
+    exact x.2
   obtain ⟨c, hc⟩ := Ideal.mem_span_singleton'.mp hxIdeal
   have hmul : c * DualNumber.eps = (c.fst : k) • DualNumber.eps := by
     rw [← c.inl_fst_add_inr_snd_eq]
@@ -93,13 +93,13 @@ private lemma moduleLength_dualRange (k : Type u) [Field k] (a : kˣ) :
   have hinj : Function.Injective e := fun x y hxy ↦ by
     simpa [e, LinearMap.toSpanSingleton_apply, dualRangeEps] using
       congrArg (fun z : V ↦ (z : DualNumber k).snd) hxy
-  change (Module.length k V).toNat = 1
+  show (Module.length k V).toNat = 1
   rw [← (LinearEquiv.ofBijective e ⟨hinj, hsurj⟩).length_eq]
   simp
 
 /-- The canonical admissible sequence spans that image. -/
 private lemma dualRangeGenerator_span (k : Type u) [Field k] (a : kˣ) :
-    Submodule.span k (Set.range (dualRangeGenerator k a).val) = ⊤ := by
+    Submodule.span k (Set.range (dualRangeGenerator k a).1) = ⊤ := by
   have hlen := moduleLength_dualRange k a
   let j : Fin (moduleLength k (LinearMap.range ((unitMulT k a).restrictScalars k))) :=
     Fin.cast hlen.symm ⟨0, by decide⟩
@@ -143,28 +143,28 @@ private lemma periodicGamma_unitMulT_formula
     (hM.of_surjective hp)
   let lift : Fin (moduleLength k N) → DualNumber k := fun _ ↦
     algebraMap k (DualNumber k) (a⁻¹ : k)
-  have hlift : ∀ j, p (lift j) = (dualRangeGenerator k a).val j := by
+  have hlift : ∀ j, p (lift j) = (dualRangeGenerator k a).1 j := by
     intro j
     apply Subtype.ext
-    change unitMulT k a (algebraMap k (DualNumber k) (a⁻¹ : k)) = DualNumber.eps
+    show unitMulT k a (algebraMap k (DualNumber k) (a⁻¹ : k)) = DualNumber.eps
     simp [unitMulT, mul_comm, ← map_mul]
   obtain ⟨hlen, hadm, heq⟩ := hspec (dualRangeGenerator k b)
     (dualRangeGenerator k a) hKsym hNsym lift hlift
   change AlgebraicGeometry.periodicGamma φ ψ hba hM
       (symbol (dualRangeGenerator k b) ⊗ₜ[IsLocalRing.ResidueField k]
         symbol (dualRangeGenerator k a)) =
-      symbol ⟨fun j ↦ Fin.append (fun q ↦ i ((dualRangeGenerator k b).val q))
+      symbol ⟨fun j ↦ Fin.append (fun q ↦ i ((dualRangeGenerator k b).1 q))
         lift (Fin.cast hlen j), hadm⟩ at heq
   let iOne : Fin (moduleLength k (DualNumber k)) :=
     Fin.cast (dualNumberModuleLength k).symm ⟨1, by decide⟩
-  have hentry : (dualGenerator k).val iOne = 1 := by
+  have hentry : (dualGenerator k).1 iOne = 1 := by
     simp [iOne, dualGenerator, dualGeneratorEntries]
     rfl
   let hKzero : Fin (moduleLength k K) := Fin.cast hlenK.symm ⟨0, by decide⟩
   let hNzero : Fin (moduleLength k N) := Fin.cast hlenN.symm ⟨0, by decide⟩
   have hfun : (fun j : Fin (moduleLength k (DualNumber k)) ↦
-      Fin.append (fun q ↦ i ((dualRangeGenerator k b).val q)) lift (Fin.cast hlen j)) =
-      Function.update (dualGenerator k).val iOne
+      Fin.append (fun q ↦ i ((dualRangeGenerator k b).1 q)) lift (Fin.cast hlen j)) =
+      Function.update (dualGenerator k).1 iOne
         (algebraMap k (DualNumber k) (a⁻¹ : k)) := by
     funext j
     let j2 : Fin 2 := Fin.cast (dualNumberModuleLength k) j
@@ -182,7 +182,7 @@ private lemma periodicGamma_unitMulT_formula
         intro h
         have hv := congrArg Fin.val h
         simp [iOne] at hv
-      change DualNumber.eps = Function.update (dualGenerator k).val iOne
+      show DualNumber.eps = Function.update (dualGenerator k).1 iOne
         (algebraMap k (DualNumber k) (a⁻¹ : k))
           (Fin.cast (dualNumberModuleLength k).symm ⟨0, by decide⟩)
       rw [Function.update_of_ne hne]
@@ -196,10 +196,10 @@ private lemma periodicGamma_unitMulT_formula
           Fin (moduleLength k (DualNumber k))) = iOne := Fin.ext (by simp [iOne])
       rw [heqOne, Function.update_self]
   have hadm' : IsAdmissibleSequence (R := k)
-      (Function.update (dualGenerator k).val iOne
+      (Function.update (dualGenerator k).1 iOne
         (algebraMap k (DualNumber k) (a⁻¹ : k))) := hfun ▸ hadm
   let updated : AdmissibleSequence k (DualNumber k) :=
-    ⟨Function.update (dualGenerator k).val iOne
+    ⟨Function.update (dualGenerator k).1 iOne
       (algebraMap k (DualNumber k) (a⁻¹ : k)), hadm'⟩
   have hsymbolChange := symbol_unitChange (dualGenerator k) iOne a
     (algebraMap k (DualNumber k) (a⁻¹ : k)) 0 (by
@@ -210,7 +210,7 @@ private lemma periodicGamma_unitMulT_formula
       simp) (by simp)
     hadm'
   have hconcat : (⟨fun j : Fin (moduleLength k (DualNumber k)) ↦
-      Fin.append (fun q ↦ i ((dualRangeGenerator k b).val q)) lift (Fin.cast hlen j),
+      Fin.append (fun q ↦ i ((dualRangeGenerator k b).1 q)) lift (Fin.cast hlen j),
       hadm⟩ : AdmissibleSequence k (DualNumber k)) = updated := Subtype.ext hfun
   have hscalar : IsLocalRing.residue k a⁻¹ * IsLocalRing.residue k a = 1 := by simp
   have hchange : symbol updated = IsLocalRing.residue k a⁻¹ • symbol (dualGenerator k) := by

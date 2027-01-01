@@ -1,5 +1,6 @@
 module
 
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.SheafificationHomMono
 public import StacksFrontier.Deformation.ToposThickening.FinitePresentationFlatLift
 public import StacksFrontier.AlgebraicGeometry.Topologies.FinitePresentationOnSiteUniverses
 
@@ -39,7 +40,7 @@ kernel (`kernelSectionEquiv`).
 @[expose] public section
 
 open CategoryTheory Opposite
-open AlgebraicGeometry (RingedSite RingedToposHom)
+open AlgebraicGeometry (RingedTopos RingedToposHom)
 open Stacks.SheafOfModules.Tensor (ringSheaf)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor pushforwardModuleFunctor)
 open Stacks.Sheaves.LocalGeneration
@@ -52,7 +53,7 @@ namespace Deformation.ToposThickening
 
 section Kernel
 
-variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w}}
+variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -64,7 +65,7 @@ def kernelRestr (i : RingedToposHom X Y) {U V : Y.Cᵒᵖ} (g : U ⟶ V)
     rw [RingHom.mem_ker]
     have h := congrArg (fun φ => φ a) (congrArg CommRingCat.Hom.hom (i.fSharp.hom.naturality g))
     simp only [CommRingCat.hom_comp, RingHom.coe_comp, Function.comp_apply] at h
-    rw [h, a.property, map_zero]⟩
+    rw [h, a.2, map_zero]⟩
 
 /-- The underlying section of `kernelRestr i g a` is the restriction of `a` along `g`. -/
 @[simp]
@@ -100,7 +101,7 @@ noncomputable def kernelSectionEquiv {i : RingedToposHom X Y} (hi : FirstOrderTh
       RingHom.ker (i.fSharp.hom.app U).hom :=
   LinearEquiv.ofBijective (kernelSectionMap hi U)
     ⟨fun a b h => hi.injective U (congrArg Subtype.val h), fun c => by
-      obtain ⟨a, ha⟩ := (hi.kernel U (c : Y.O.obj.obj U)).1 c.property
+      obtain ⟨a, ha⟩ := (hi.kernel U (c : Y.O.obj.obj U)).1 c.2
       exact ⟨a, Subtype.ext ha⟩⟩
 
 /-- The underlying section of `kernelSectionEquiv hi U a` is the image of `a` under the inclusion
@@ -123,64 +124,9 @@ lemma kernelSectionEquiv_restr {i : RingedToposHom X Y} (hi : FirstOrderThickeni
 
 end Kernel
 
-section SealedMono
-
-variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
-  [J.HasSheafCompose (forget AddCommGrpCat.{w})]
-
-/-- A morphism `L P ⟶ F` induced by `t : P ⟶ F` through a left adjoint `L` of the forgetful
-functor from sheaves of modules, whose unit at `P` is locally surjective, is a monomorphism as
-soon as every section of `P` killed by `t` vanishes on a covering sieve. -/
-private theorem mono_homEquiv_symm_of_locally_eq_zero {R : Sheaf J RingCat.{w}}
-    {L : PresheafOfModules.{w} R.obj ⥤ SheafOfModules.{w} R}
-    (adj : L ⊣ SheafOfModules.forget R) {P : PresheafOfModules.{w} R.obj}
-    {F : SheafOfModules.{w} R} [PresheafOfModules.IsLocallySurjective J (adj.unit.app P)]
-    (t : P ⟶ F.val)
-    (ht : ∀ (U : Cᵒᵖ) (x : P.obj U), t.app U x = 0 →
-      ∃ S : Sieve U.unop, S ∈ J U.unop ∧ ∀ (V : C) (g : V ⟶ U.unop), S g → P.map g.op x = 0) :
-    Mono ((adj.homEquiv P F).symm t) := by
-  have hfac := (PresheafOfModules.toPresheaf R.obj).congr_map
-    ((adj.homEquiv_unit P F _).symm.trans ((adj.homEquiv P F).apply_symm_apply t))
-  rw [Functor.map_comp] at hfac
-  have : Presheaf.IsLocallyInjective J
-      ((PresheafOfModules.toPresheaf R.obj).map (adj.unit.app P) ≫
-        (PresheafOfModules.toPresheaf R.obj).map
-          ((SheafOfModules.forget R).map ((adj.homEquiv P F).symm t))) := by
-    rw [hfac]
-    refine ⟨fun {U} x y hxy => ?_⟩
-    let x' : P.obj U := x
-    let y' : P.obj U := y
-    have hxy' : t.app U x' = t.app U y' := hxy
-    obtain ⟨S, hS, hS'⟩ := ht U (x' - y') (by rw [map_sub, hxy', sub_self])
-    refine J.superset_covering (fun V g hg => ?_) hS
-    have h0 := hS' V g hg
-    rw [map_sub, sub_eq_zero] at h0
-    exact h0
-  have : Sheaf.IsLocallyInjective ((SheafOfModules.toSheaf R).map ((adj.homEquiv P F).symm t)) :=
-    Presheaf.isLocallyInjective_of_isLocallyInjective_of_isLocallySurjective J
-      ((PresheafOfModules.toPresheaf R.obj).map (adj.unit.app P))
-      ((PresheafOfModules.toPresheaf R.obj).map
-        ((SheafOfModules.forget R).map ((adj.homEquiv P F).symm t)))
-  exact (SheafOfModules.toSheaf R).mono_of_mono_map (Sheaf.mono_of_isLocallyInjective _)
-
-/-- A morphism out of the sealed sheafification of `P` induced by `t : P ⟶ F` is a monomorphism as
-soon as every section of `P` killed by `t` vanishes on a covering sieve. -/
-private theorem mono_sheafificationForgetAdjunction_homEquiv_symm
-    [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
-    (R : Sheaf J CommRingCat.{w})
-    {P : PresheafOfModules.{w} (ringSheaf R).obj} {F : SheafOfModules.{w} (ringSheaf R)}
-    (t : P ⟶ F.val)
-    (ht : ∀ (U : Cᵒᵖ) (x : P.obj U), t.app U x = 0 →
-      ∃ S : Sieve U.unop, S ∈ J U.unop ∧ ∀ (V : C) (g : V ⟶ U.unop), S g → P.map g.op x = 0) :
-    Mono (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction R).homEquiv P F).symm t) :=
-  have := isLocallySurjective_sheafificationForgetAdjunction_unit_app R P
-  mono_homEquiv_symm_of_locally_eq_zero _ t ht
-
-end SealedMono
-
 section Main
 
-variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w}}
+variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -302,7 +248,7 @@ theorem mono_multiplicationMap_of_idealTensor {i : RingedToposHom X Y}
     (hloc : IdealTensorLocallyVanishes i F') :
     Mono (multiplicationMap i.fSharp hi.I F' hi.incl) := by
   unfold multiplicationMap
-  apply mono_sheafificationForgetAdjunction_homEquiv_symm
+  apply PresheafOfModules.mono_sheafificationHomEquiv_symm_of_locally_eq_zero
   intro U x hx
   obtain ⟨n, a, s, hxs⟩ := TensorProduct.exists_sum_tmul_eq x
   let ε : Fin n → RingHom.ker (i.fSharp.hom.app U).hom := fun j => kernelSectionEquiv hi U (a j)
@@ -316,7 +262,7 @@ theorem mono_multiplicationMap_of_idealTensor {i : RingedToposHom X Y}
     (kernelSectionEquiv hi (op V)).symm.toLinearMap) (hR' V g hg)
   rw [map_zero, map_sum] at h0
   rw [hxs]
-  refine (map_sum (((PresheafOfModulesOfCommRing.Monoidal.tensorObj
+  refine (map_sum (((PresheafOfModules.Monoidal.tensorObj
     ((SheafOfModules.restrictScalars (ringMap i.fSharp)).obj hi.I).val F'.val).map g.op).hom)
       (fun j => a j ⊗ₜ s j) Finset.univ).trans ?_
   refine Eq.trans (Finset.sum_congr rfl fun j _ => ?_) h0
@@ -403,12 +349,12 @@ theorem isFinitePresentationOnSite_of_pullbackModules_of_idealTensor
   have hU := inhabitedSieve_mem_of_pullbackModules_of_idealTensor hi F' hloc hF U
   refine ⟨Σ V : Y.C, {g : V ⟶ U //
       Stacks.Topos.inhabitedSieve Y.J (fun q : ℕ × ℕ => presDataSheaf F' q.1 q.2) U g},
-    fun j => j.1, fun j => j.2.val, ?_, fun j => ?_⟩
+    fun j => j.1, fun j => j.2.1, ?_, fun j => ?_⟩
   · refine Y.J.superset_covering (fun W g hg => ?_) hU
     exact (Sieve.mem_ofArrows_iff _ _ _).2 ⟨⟨W, g, hg⟩, 𝟙 W, (Category.id_comp g).symm⟩
   · let : ∀ V : Y.C, HasSheafify (Y.J.over V) AddCommGrpCat.{w} :=
       fun _ => AlgebraicGeometry.SheafOfModules.hasSheafify_of_locallyBijective
-    obtain ⟨q, ⟨p⟩⟩ := j.2.property
+    obtain ⟨q, ⟨p⟩⟩ := j.2.2
     obtain ⟨P, hP⟩ := Stacks.SheafOfModules.exists_isFinite_presentation_over_of_isPresentationData
       F' _ _ p.property
     exact SheafOfModules.HasFiniteGlobalPresentation.of_presentation' P hP

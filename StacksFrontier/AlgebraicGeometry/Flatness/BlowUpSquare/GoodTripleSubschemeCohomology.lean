@@ -87,10 +87,6 @@ chart of `(X, D, M)` inside `W` already has finite projective cohomology.
 * [Stacks Project, Tag 0GTV](https://stacks.math.columbia.edu/tag/0GTV)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory StrictlyPerfect
@@ -112,13 +108,11 @@ namespace AffineChart
 /-- Pulling back along `U ≅ Spec A` the direct image along `Spec A ≅ U` is the identity. -/
 def pushforwardPullbackIsoSpec (C : AffineChart S) :
     (RingedSpace.PseudoCoherence.moduleEquivOfIso C.specIso).functor ⋙
-      Scheme.Modules.pullback C.U.property.isoSpec.inv ≅ 𝟭 _ :=
-  Functor.isoWhiskerRight (Stacks.Morphisms.pushforwardIsoRestrictInv
-      C.U.property.isoSpec.symm) _ ≪≫
-    Functor.isoWhiskerLeft _ (Scheme.Modules.restrictFunctorIsoPullback
-        C.U.property.isoSpec.inv).symm ≪≫
-    (Scheme.Modules.restrictFunctorComp C.U.property.isoSpec.inv C.U.property.isoSpec.hom).symm ≪≫
-    Scheme.Modules.restrictFunctorCongr C.U.property.isoSpec.inv_hom_id ≪≫
+      Scheme.Modules.pullback C.U.2.isoSpec.inv ≅ 𝟭 _ :=
+  Functor.isoWhiskerRight (Stacks.Morphisms.pushforwardIsoRestrictInv C.U.2.isoSpec.symm) _ ≪≫
+    Functor.isoWhiskerLeft _ (Scheme.Modules.restrictFunctorIsoPullback C.U.2.isoSpec.inv).symm ≪≫
+    (Scheme.Modules.restrictFunctorComp C.U.2.isoSpec.inv C.U.2.isoSpec.hom).symm ≪≫
+    Scheme.Modules.restrictFunctorCongr C.U.2.isoSpec.inv_hom_id ≪≫
     Scheme.Modules.restrictFunctorId
 
 /-- **An object restricting on a chart to the décalage of the chart, pulled back to
@@ -128,33 +122,32 @@ along `Spec Γ(X, U) ⟶ X` is the complex of sheaves `(η_f M^•)^~` on `Spec 
 def derivedPullbackFromSpecEtaIso (C : AffineChart S)
     (hI : ∀ i : ℤ, (C.determinantalIdeal i).IsPrincipal) (K : DerivedCategory S.X.Modules)
     (e : (RingedSpace.PseudoCoherence.restrictModules S.X.toRingedSpace
-        C.U.val).mapDerivedCategory.obj K ≅ DerivedCategory.Q.obj C.specEtaComplex) :
-    (derivedPullback C.U.property.fromSpec.toLRSHom.toShHom).obj K ≅
+        C.U.1).mapDerivedCategory.obj K ≅ DerivedCategory.Q.obj C.specEtaComplex) :
+    (derivedPullback C.U.2.fromSpec.toLRSHom.toShHom).obj K ≅
       DerivedCategory.Q.obj (((tilde.functor Γ(S.X, C.U)).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj C.etaComplex) := by
   have hK := RingedSpace.KFlatDerivedPullback.kFlat_of_isStrictlyPerfect _
     (C.isStrictlyPerfect_specEtaComplex hI)
   let F := DerivedCategory.Q.objPreimage K
   let eF : DerivedCategory.Q.obj F ≅ K := DerivedCategory.Q.objObjPreimageIso K
-  let R := RingedSpace.PseudoCoherence.restrictModules S.X.toRingedSpace C.U.val
-  let ρ := RingedSpace.restrictModulesIsoRestrictFunctor S.X C.U.val
-  let eC : ((Scheme.Modules.restrictFunctor (C.U.val : S.X.Opens).ι).mapHomologicalComplex
+  let R := RingedSpace.PseudoCoherence.restrictModules S.X.toRingedSpace C.U.1
+  let ρ := RingedSpace.restrictModulesIsoRestrictFunctor S.X C.U.1
+  let eC : ((Scheme.Modules.restrictFunctor (C.U.1 : S.X.Opens).ι).mapHomologicalComplex
       (ComplexShape.up ℤ)).obj F ≅ (R.mapHomologicalComplex (ComplexShape.up ℤ)).obj F :=
     HomologicalComplex.Hom.isoOfComponents
       (fun i => (ρ.app (F.X i)).symm) (fun i j _ => (ρ.inv.naturality (F.d i j)).symm)
-  let eR : (Scheme.Modules.restrictFunctor (C.U.val : S.X.Opens).ι).mapDerivedCategory.obj K ≅
+  let eR : (Scheme.Modules.restrictFunctor (C.U.1 : S.X.Opens).ι).mapDerivedCategory.obj K ≅
       R.mapDerivedCategory.obj K :=
-    (Scheme.Modules.restrictFunctor (C.U.val : S.X.Opens).ι).mapDerivedCategory.mapIso eF.symm ≪≫
-      (Scheme.Modules.restrictFunctor (C.U.val : S.X.Opens).ι).mapDerivedCategoryFactors.app F ≪≫
+    (Scheme.Modules.restrictFunctor (C.U.1 : S.X.Opens).ι).mapDerivedCategory.mapIso eF.symm ≪≫
+      (Scheme.Modules.restrictFunctor (C.U.1 : S.X.Opens).ι).mapDerivedCategoryFactors.app F ≪≫
       DerivedCategory.Q.mapIso eC ≪≫
       (R.mapDerivedCategoryFactors.app F).symm ≪≫ R.mapDerivedCategory.mapIso eF
   exact ((Stacks.DerivedPullback.Composition.derivedPullbackCompIsoCanonical
-      C.U.property.isoSpec.inv.toLRSHom.toShHom (C.U.val : S.X.Opens).ι.toLRSHom.toShHom).app
-          K).symm ≪≫
-    (derivedPullback C.U.property.isoSpec.inv.toLRSHom.toShHom).mapIso
-      ((Scheme.Modules.derivedRestrictIsoDerivedPullback (C.U.val : S.X.Opens).ι).app K).symm ≪≫
-    (derivedPullback C.U.property.isoSpec.inv.toLRSHom.toShHom).mapIso eR ≪≫
-    (derivedPullback C.U.property.isoSpec.inv.toLRSHom.toShHom).mapIso e ≪≫
+      C.U.2.isoSpec.inv.toLRSHom.toShHom (C.U.1 : S.X.Opens).ι.toLRSHom.toShHom).app K).symm ≪≫
+    (derivedPullback C.U.2.isoSpec.inv.toLRSHom.toShHom).mapIso
+      ((Scheme.Modules.derivedRestrictIsoDerivedPullback (C.U.1 : S.X.Opens).ι).app K).symm ≪≫
+    (derivedPullback C.U.2.isoSpec.inv.toLRSHom.toShHom).mapIso eR ≪≫
+    (derivedPullback C.U.2.isoSpec.inv.toLRSHom.toShHom).mapIso e ≪≫
     Stacks.Cohomology.derivedPullbackIsoPullbackOfKFlat _ _ hK ≪≫
     DerivedCategory.Q.mapIso (HomologicalComplex.Hom.isoOfComponents
       (fun i => C.pushforwardPullbackIsoSpec.app ((tilde.functor Γ(S.X, C.U)).obj
@@ -171,9 +164,9 @@ exact. -/
 def homologyDerivedPullbackSpecIso (C : AffineChart S)
     (hI : ∀ i : ℤ, (C.determinantalIdeal i).IsPrincipal) (K : DerivedCategory S.X.Modules)
     (e : (RingedSpace.PseudoCoherence.restrictModules S.X.toRingedSpace
-        C.U.val).mapDerivedCategory.obj K ≅ DerivedCategory.Q.obj C.specEtaComplex)
+        C.U.1).mapDerivedCategory.obj K ≅ DerivedCategory.Q.obj C.specEtaComplex)
     {R : CommRingCat.{u}} (ψ : Γ(S.X, C.U) ⟶ R) (g : Spec R ⟶ S.X)
-    (hg : g = Spec.map ψ ≫ C.U.property.fromSpec) (n : ℤ) :
+    (hg : g = Spec.map ψ ≫ C.U.2.fromSpec) (n : ℤ) :
     (DerivedCategory.homologyFunctor (Spec R).Modules n).obj
         ((derivedPullback g.toLRSHom.toShHom).obj K) ≅
       (tilde.functor R).obj ((((ModuleCat.extendScalars ψ.hom).mapHomologicalComplex
@@ -188,7 +181,7 @@ def homologyDerivedPullbackSpecIso (C : AffineChart S)
       (C.finite_projective_etaComplex_X hI))
   exact (DerivedCategory.homologyFunctor (Spec R).Modules n).mapIso
       (((Stacks.DerivedPullback.Composition.derivedPullbackCompIsoCanonical
-        (Spec.map ψ).toLRSHom.toShHom C.U.property.fromSpec.toLRSHom.toShHom).app K).symm ≪≫
+        (Spec.map ψ).toLRSHom.toShHom C.U.2.fromSpec.toLRSHom.toShHom).app K).symm ≪≫
       (derivedPullback (Spec.map ψ).toLRSHom.toShHom).mapIso
         (C.derivedPullbackFromSpecEtaIso hI K e) ≪≫
       Stacks.Cohomology.derivedPullbackIsoPullbackOfKFlat _ _ hK ≪≫
@@ -237,7 +230,7 @@ open Stacks.Decalage.DirectSumIdeal in
 chart by the obstruction ideal. -/
 def subschemeSectionsIso (C : AffineChart S)
     (hT : T.ideal C.divisorAffineOpen = C.obstructionIdeal) :
-    Γ(T.subscheme, (C.subschemeAffineOpen T).val) ≅ C.obstructionQuotient :=
+    Γ(T.subscheme, (C.subschemeAffineOpen T).1) ≅ C.obstructionQuotient :=
   T.subschemeObjIso C.divisorAffineOpen ≪≫
     (Ideal.quotientEquiv (T.ideal C.divisorAffineOpen) (etaTotalDirectSumIdeal C.complex C.f)
       C.divisorQuotEquiv (by
@@ -249,17 +242,17 @@ def subschemeSectionsIso (C : AffineChart S)
 compatible with the restriction of sections along `T ⟶ X`. -/
 theorem appLE_comp_subschemeSectionsIso (C : AffineChart S)
     (hT : T.ideal C.divisorAffineOpen = C.obstructionIdeal) :
-    (T.subschemeι ≫ S.D.subschemeι).appLE C.U.val (C.subschemeAffineOpen T).val
+    (T.subschemeι ≫ S.D.subschemeι).appLE C.U.1 (C.subschemeAffineOpen T).1
         (C.subschemeAffineOpen_le T) ≫ (C.subschemeSectionsIso T hT).hom =
       C.toObstructionQuotient := by
-  have h1 : (T.subschemeι ≫ S.D.subschemeι).appLE C.U.val (C.subschemeAffineOpen T).val
+  have h1 : (T.subschemeι ≫ S.D.subschemeι).appLE C.U.1 (C.subschemeAffineOpen T).1
       (C.subschemeAffineOpen_le T) =
-        S.D.subschemeι.app C.U.val ≫ T.subschemeι.app C.divisorAffineOpen.val := by
+        S.D.subschemeι.app C.U.1 ≫ T.subschemeι.app C.divisorAffineOpen.1 := by
     rw [Scheme.Hom.comp_appLE]
-    exact congrArg (S.D.subschemeι.app C.U.val ≫ ·) (Scheme.Hom.appLE_eq_app _)
+    exact congrArg (S.D.subschemeι.app C.U.1 ≫ ·) (Scheme.Hom.appLE_eq_app _)
   rw [h1]
   ext a
-  change (Ideal.quotientEquiv (T.ideal C.divisorAffineOpen)
+  show (Ideal.quotientEquiv (T.ideal C.divisorAffineOpen)
       (Stacks.Decalage.DirectSumIdeal.etaTotalDirectSumIdeal C.complex C.f) C.divisorQuotEquiv
       (by
         rw [hT]
@@ -267,10 +260,10 @@ theorem appLE_comp_subschemeSectionsIso (C : AffineChart S)
           (I := Stacks.Decalage.DirectSumIdeal.etaTotalDirectSumIdeal C.complex C.f)
           C.divisorQuotEquiv.symm).symm)).toCommRingCatIso.hom.hom
         ((T.subschemeObjIso C.divisorAffineOpen).hom.hom
-          ((T.subschemeι.app C.divisorAffineOpen.val).hom ((S.D.subschemeι.app C.U.val).hom a))) = _
+          ((T.subschemeι.app C.divisorAffineOpen.1).hom ((S.D.subschemeι.app C.U.1).hom a))) = _
   have h2 : (T.subschemeObjIso C.divisorAffineOpen).hom.hom
-      ((T.subschemeι.app C.divisorAffineOpen.val).hom ((S.D.subschemeι.app C.U.val).hom a)) =
-        Ideal.Quotient.mk (T.ideal C.divisorAffineOpen) ((S.D.subschemeι.app C.U.val).hom a) :=
+      ((T.subschemeι.app C.divisorAffineOpen.1).hom ((S.D.subschemeι.app C.U.1).hom a)) =
+        Ideal.Quotient.mk (T.ideal C.divisorAffineOpen) ((S.D.subschemeι.app C.U.1).hom a) :=
     RingHom.congr_fun
       (Stacks.ClosedImmersion.subschemeObjIso_hom_comp_subschemeι_app T C.divisorAffineOpen) _
   rw [h2]
@@ -282,13 +275,13 @@ theorem appLE_comp_subschemeSectionsIso (C : AffineChart S)
 def subschemeChartι (C : AffineChart S)
     (hT : T.ideal C.divisorAffineOpen = C.obstructionIdeal) :
     Spec C.obstructionQuotient ⟶ T.subscheme :=
-  Spec.map (C.subschemeSectionsIso T hT).hom ≫ (C.subschemeAffineOpen T).property.fromSpec
+  Spec.map (C.subschemeSectionsIso T hT).hom ≫ (C.subschemeAffineOpen T).2.fromSpec
 
 /-- The morphism `subschemeChartι` is an open immersion. -/
 instance (C : AffineChart S)
     (hT : T.ideal C.divisorAffineOpen = C.obstructionIdeal) :
     IsOpenImmersion (C.subschemeChartι T hT) :=
-  haveI := IsAffineOpen.isOpenImmersion_fromSpec (C.subschemeAffineOpen T).property
+  haveI := IsAffineOpen.isOpenImmersion_fromSpec (C.subschemeAffineOpen T).2
   inferInstanceAs (IsOpenImmersion (_ ≫ _))
 
 /-- The open immersion onto `T ∩ U`, followed by `T ⟶ X`, is `Spec` of the quotient map
@@ -296,24 +289,24 @@ followed by `Spec A ⟶ X`. -/
 theorem subschemeChartι_comp (C : AffineChart S)
     (hT : T.ideal C.divisorAffineOpen = C.obstructionIdeal) :
     C.subschemeChartι T hT ≫ T.subschemeι ≫ S.D.subschemeι =
-      Spec.map C.toObstructionQuotient ≫ C.U.property.fromSpec := by
+      Spec.map C.toObstructionQuotient ≫ C.U.2.fromSpec := by
   rw [subschemeChartι, Category.assoc, ← IsAffineOpen.SpecMap_appLE_fromSpec
-    (T.subschemeι ≫ S.D.subschemeι) C.U.property (C.subschemeAffineOpen T).property
+    (T.subschemeι ≫ S.D.subschemeι) C.U.2 (C.subschemeAffineOpen T).2
     (C.subschemeAffineOpen_le T), ← Category.assoc, ← Spec.map_comp,
     C.appLE_comp_subschemeSectionsIso T hT]
 
 /-- Every point of `T` over `U` lies in `T ∩ U`. -/
 theorem mem_range_subschemeChartι (C : AffineChart S)
     (hT : T.ideal C.divisorAffineOpen = C.obstructionIdeal) {t : T.subscheme}
-    (ht : T.subschemeι t ∈ S.D.subschemeι ⁻¹ᵁ C.U.val) :
+    (ht : T.subschemeι t ∈ S.D.subschemeι ⁻¹ᵁ C.U.1) :
     t ∈ Set.range (C.subschemeChartι T hT) := by
-  have hA : IsAffineOpen (T.subschemeι ⁻¹ᵁ C.divisorAffineOpen.val) :=
+  have hA : IsAffineOpen (T.subschemeι ⁻¹ᵁ C.divisorAffineOpen.1) :=
     T.isAffineOpen_preimage_subschemeι C.divisorAffineOpen
   obtain ⟨z, rfl⟩ : t ∈ Set.range hA.fromSpec := by
     rw [hA.range_fromSpec]
     exact ht
   refine ⟨Spec.map (C.subschemeSectionsIso T hT).inv z, ?_⟩
-  change hA.fromSpec ((Spec.map (C.subschemeSectionsIso T hT).inv ≫
+  show hA.fromSpec ((Spec.map (C.subschemeSectionsIso T hT).inv ≫
     Spec.map (C.subschemeSectionsIso T hT).hom) z) = _
   rw [← Spec.map_comp, Iso.hom_inv_id, Spec.map_id]
   rfl
@@ -324,7 +317,7 @@ end Subscheme
 
 private theorem isoSpec_hom_isoSpec_inv_apply {X : Scheme.{u}} {U : X.Opens}
     (hU : IsAffineOpen U) (x : Spec Γ(X, U)) : hU.isoSpec.hom (hU.isoSpec.inv x) = x := by
-  change (hU.isoSpec.inv ≫ hU.isoSpec.hom) x = x
+  show (hU.isoSpec.inv ≫ hU.isoSpec.hom) x = x
   rw [Iso.inv_hom_id]
   rfl
 
@@ -380,17 +373,17 @@ projective.  Every point of `D ∩ U₂` lies in a chart `(U, A, f, M^•)` with
 ideals and `U ⊆ U₂`, whose cohomology is the base change of that of `M₂^•`. -/
 theorem exists_principal_chart_homology_iso (hS : S.IsGoodTriple) (C₂ : AffineChart S)
     (hproj : ∀ k, Module.Projective Γ(S.X, C₂.U) (C₂.complex.toCochainComplex.homology k))
-    {y : S.X} (hyD : y ∈ S.D.supportSet) (hy : y ∈ (C₂.U.val : Set S.X)) :
+    {y : S.X} (hyD : y ∈ S.D.supportSet) (hy : y ∈ (C₂.U.1 : Set S.X)) :
     ∃ (C : AffineChart S) (_ : ∀ i, (C.determinantalIdeal i).IsPrincipal)
-      (hle : (C.U.val : S.X.Opens) ≤ C₂.U.val), y ∈ (C.U.val : Set S.X) ∧
+      (hle : (C.U.1 : S.X.Opens) ≤ C₂.U.1), y ∈ (C.U.1 : Set S.X) ∧
       ∀ k, Nonempty (C.complex.toCochainComplex.homology k ≅
         (ModuleCat.extendScalars (S.X.presheaf.map (homOfLE hle).op).hom).obj
           (C₂.complex.toCochainComplex.homology k)) := by
   obtain ⟨C', hyC', hI'⟩ := hS y hyD
-  obtain ⟨g, hgle, hyg⟩ := C'.U.property.exists_basicOpen_le (V := C₂.U.val) ⟨y, hy⟩ hyC'
+  obtain ⟨g, hgle, hyg⟩ := C'.U.2.exists_basicOpen_le (V := C₂.U.1) ⟨y, hy⟩ hyC'
   refine ⟨C'.restrictBasicOpen g, fun i => C'.isPrincipal_restrict_determinantalIdeal _
     (S.X.basicOpen_le g) (hI' i), hgle, hyg, fun k => ?_⟩
-  obtain ⟨e⟩ := Stacks.Duality.nonempty_iso_of_nonempty_iso_tilde (S.X.affineBasicOpen g).property
+  obtain ⟨e⟩ := Stacks.Duality.nonempty_iso_of_nonempty_iso_tilde (S.X.affineBasicOpen g).2
     (representsDerivedIso (C'.restrictBasicOpen g))
     (representsDerivedIso (C₂.restrict (S.X.affineBasicOpen g) hgle))
   exact ⟨((DerivedCategory.homologyFunctorFactors _ k).app _).symm ≪≫
@@ -400,10 +393,10 @@ theorem exists_principal_chart_homology_iso (hS : S.IsGoodTriple) (C₂ : Affine
 
 /-- The fibre rank of a cohomology sheaf of `M` at a point of a chart is the fibre rank there of
 the sheaf associated with the corresponding cohomology module of the chart's complex. -/
-theorem fiberRank_cohomologySheaf (C : AffineChart S) (n : ℤ) (u : C.U.val.toScheme) :
-    Scheme.Modules.fiberRank (S.cohomologySheaf n) (C.U.val.ι u) =
+theorem fiberRank_cohomologySheaf (C : AffineChart S) (n : ℤ) (u : C.U.1.toScheme) :
+    Scheme.Modules.fiberRank (S.cohomologySheaf n) (C.U.1.ι u) =
       Scheme.Modules.fiberRank (tilde (C.complex.toCochainComplex.homology n))
-        (C.U.property.isoSpec.hom u) :=
+        (C.U.2.isoSpec.hom u) :=
   (Stacks.FiniteLocallyFree.Reduced.fiberRank_restrict _ _ u).symm.trans
     ((Scheme.Modules.fiberRank_eq_of_iso (C.chartHomologyIso n) u).trans
       (Stacks.FiniteLocallyFree.Reduced.fiberRank_restrict _ _ u))
@@ -413,7 +406,7 @@ complex are finite projective**: they are free at every prime, and a bounded com
 projective modules whose cohomology is free at every maximal ideal has finite projective
 cohomology. -/
 theorem finite_projective_homology_of_le_locallyFreeLocus (C : AffineChart S)
-    (hW : (C.U.val : S.X.Opens) ≤ S.locallyFreeLocus) (k : ℤ) :
+    (hW : (C.U.1 : S.X.Opens) ≤ S.locallyFreeLocus) (k : ℤ) :
     Module.Finite Γ(S.X, C.U) (C.complex.toCochainComplex.homology k) ∧
       Module.Projective Γ(S.X, C.U) (C.complex.toCochainComplex.homology k) := by
   obtain ⟨bd, hbd, -⟩ := C.exists_isStrictlyLE
@@ -421,9 +414,8 @@ theorem finite_projective_homology_of_le_locallyFreeLocus (C : AffineChart S)
     (fun i m hm => ?_) k
   · rw [BoundedComplex.toCochainComplex_X]
     exact ⟨inferInstance, inferInstance⟩
-  · let x : C.U.val.toScheme := C.U.property.isoSpec.inv ⟨m, hm.isPrime⟩
-    have hx : C.U.property.primeIdealOf x = ⟨m,
-        hm.isPrime⟩ := isoSpec_hom_isoSpec_inv_apply C.U.property _
+  · let x : C.U.1.toScheme := C.U.2.isoSpec.inv ⟨m, hm.isPrime⟩
+    have hx : C.U.2.primeIdealOf x = ⟨m, hm.isPrime⟩ := isoSpec_hom_isoSpec_inv_apply C.U.2 _
     have := C.free_localizedModule_homology_of_subset_cohomologyFiniteFreeLocus
       (fun y hy ↦ hW hy) x i
     rwa [hx] at this
@@ -482,7 +474,7 @@ end AffineChart
 /-- Every point of the locally free locus lies in a chart contained in it. -/
 theorem exists_chart_le_locallyFreeLocus (S : ComplexAndDivisorSituation.{u, d}) {x : S.X}
     (hx : x ∈ S.locallyFreeLocus) :
-    ∃ C : AffineChart S, x ∈ (C.U.val : Set S.X) ∧ (C.U.val : S.X.Opens) ≤ S.locallyFreeLocus := by
+    ∃ C : AffineChart S, x ∈ (C.U.1 : Set S.X) ∧ (C.U.1 : S.X.Opens) ≤ S.locallyFreeLocus := by
   obtain ⟨C₀, hx₀⟩ := S.exists_chart_mem x
   exact C₀.exists_mem_le hx₀ hx
 
@@ -526,18 +518,17 @@ theorem isFiniteLocallyFree_locallyFreeLocusCohomologySheaf
     AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u}
       (S.locallyFreeLocusCohomologySheaf n) := by
   choose C hxC hCW using fun w : S.locallyFreeLocus.toScheme =>
-    S.exists_chart_le_locallyFreeLocus w.property
+    S.exists_chart_le_locallyFreeLocus w.2
   refine (Scheme.Modules.isFiniteLocallyFree_iff _).mp
     (Stacks.Modules.isFiniteLocallyFree_of_openCover _
-      (Scheme.Cover.mkOfCovers S.locallyFreeLocus.toScheme (fun w => (C w).U.val.toScheme)
+      (Scheme.Cover.mkOfCovers S.locallyFreeLocus.toScheme (fun w => (C w).U.1.toScheme)
         (fun w => S.X.homOfLE (hCW w))
-        (fun w => ⟨w, ⟨w.val, hxC w⟩, by rw [Scheme.homOfLE_apply']; rfl⟩)
+        (fun w => ⟨w, ⟨w.1, hxC w⟩, by rw [Scheme.homOfLE_apply']; rfl⟩)
         fun w => inferInstance) fun w => ?_)
   obtain ⟨hfin, hproj⟩ := (C w).finite_projective_homology_of_le_locallyFreeLocus (hCW w) n
   have h₁ := (Stacks.Modules.tilde_isFiniteLocallyFree_iff_module _ _).mpr
     ((Module.isFiniteLocallyFree_iff_finite_projective _ _).mpr ⟨hfin, hproj⟩)
-  have h₂ := ((Scheme.Modules.isFiniteLocallyFree_iff _).mpr h₁).restrict (C
-      w).U.property.isoSpec.hom
+  have h₂ := ((Scheme.Modules.isFiniteLocallyFree_iff _).mpr h₁).restrict (C w).U.2.isoSpec.hom
   refine (Scheme.Modules.isFiniteLocallyFree_iff _).mpr
     (SheafOfModules.IsFiniteLocallyFree.of_iso ?_
       (h := (Scheme.Modules.isFiniteLocallyFree_iff _).mp h₂))
@@ -713,12 +704,11 @@ theorem finiteLocallyFreeRank_etaDerivedPullbackRestrictHomology_eq_fiberRank
   obtain ⟨_, _⟩ := C.finite_projective_homology_of_le_locallyFreeLocus hCW n
   have hpt : (T.subschemeι ≫ (S.pullback b hb).D.subschemeι)
       (C.subschemeChartι T (hT C hI) z) =
-        C.U.val.ι (C.U.property.isoSpec.inv
-            (PrimeSpectrum.comap C.toObstructionQuotient.hom z)) := by
+        C.U.1.ι (C.U.2.isoSpec.inv (PrimeSpectrum.comap C.toObstructionQuotient.hom z)) := by
     rw [← Scheme.Hom.comp_apply, C.subschemeChartι_comp]
     rfl
   rw [hpt, C.fiberRank_cohomologySheaf n,
-    isoSpec_hom_isoSpec_inv_apply C.U.property (PrimeSpectrum.comap C.toObstructionQuotient.hom z)]
+    isoSpec_hom_isoSpec_inv_apply C.U.2 (PrimeSpectrum.comap C.toObstructionQuotient.hom z)]
   refine (@Stacks.Chow.fiberRank_eq_moduleRank _ _
     (S.isFiniteLocallyFree_etaDerivedPullbackRestrictHomology hS hT n) _).symm.trans ?_
   rw [fiberRank_etaDerivedPullbackRestrictHomology_eq C hI (hT C hI)
@@ -734,10 +724,10 @@ theorem exists_principal_chart_homology_iso_extendScalars (hS : (S.pullback b hb
     ∃ (C₁ : AffineChart S) (V' : X'.affineOpens)
       (hVle' : (V' : X'.Opens) ≤ b ⁻¹ᵁ (C₁.U : S.X.Opens))
       (C : AffineChart (S.pullback b hb)) (_ : ∀ i, (C.determinantalIdeal i).IsPrincipal)
-      (hle : (C.U.val : X'.Opens) ≤ V'.val),
+      (hle : (C.U.1 : X'.Opens) ≤ V'.1),
       (∀ k, Module.Finite Γ(S.X, C₁.U) (C₁.complex.toCochainComplex.homology k) ∧
         Module.Projective Γ(S.X, C₁.U) (C₁.complex.toCochainComplex.homology k)) ∧
-      y ∈ (C.U.val : Set (S.pullback b hb).X) ∧
+      y ∈ (C.U.1 : Set (S.pullback b hb).X) ∧
       ∀ k, Nonempty (C.complex.toCochainComplex.homology k ≅
         (ModuleCat.extendScalars (C₁.pullbackRingHom b V' hVle' ≫
           (S.pullback b hb).X.presheaf.map (homOfLE hle).op).hom).obj
@@ -745,7 +735,7 @@ theorem exists_principal_chart_homology_iso_extendScalars (hS : (S.pullback b hb
   obtain ⟨C₁, hxC₁, hC₁W⟩ := S.exists_chart_le_locallyFreeLocus hx
   have hproj₁ := C₁.finite_projective_homology_of_le_locallyFreeLocus hC₁W
   obtain ⟨_, ⟨V, hV, rfl⟩, hyV, hVle⟩ := X'.isBasis_affineOpens.exists_subset_of_mem_open
-    (show y ∈ (b ⁻¹ᵁ C₁.U.val : Set X') from hxC₁) (b ⁻¹ᵁ C₁.U.val).isOpen
+    (show y ∈ (b ⁻¹ᵁ C₁.U.1 : Set X') from hxC₁) (b ⁻¹ᵁ C₁.U.1).isOpen
   let V' : X'.affineOpens := ⟨V, hV⟩
   have hVle' : (V' : X'.Opens) ≤ b ⁻¹ᵁ (C₁.U : S.X.Opens) := hVle
   obtain ⟨C, hI, hle, hyC, hiso⟩ := AffineChart.exists_principal_chart_homology_iso hS
@@ -787,22 +777,21 @@ theorem finiteLocallyFreeRank_etaDerivedPullbackRestrictHomology_eq_fiberRank_co
       (C.complex.toCochainComplex.homology k) := fun k =>
     (finite_projective_of_iso_extendScalars _ (hproj₁ k) (eC k)).2
   have h1 : (T.subschemeι ≫ (S.pullback b hb).D.subschemeι)
-      (C.subschemeChartι T (hT C hI) z) = C.U.property.fromSpec (Spec.map ψ z) := by
+      (C.subschemeChartι T (hT C hI) z) = C.U.2.fromSpec (Spec.map ψ z) := by
     rw [← Scheme.Hom.comp_apply, C.subschemeChartι_comp, Scheme.Hom.comp_apply]
-  have h2 : C.U.property.fromSpec (Spec.map ψ z) = V'.property.fromSpec (Spec.map ρ
-      (Spec.map ψ z)) :=
+  have h2 : C.U.2.fromSpec (Spec.map ψ z) = V'.2.fromSpec (Spec.map ρ (Spec.map ψ z)) :=
     (congrArg (fun f => f (Spec.map ψ z))
-      (IsAffineOpen.map_fromSpec V'.property C.U.property (homOfLE hle).op)).symm
-  have h3 : b (V'.property.fromSpec (Spec.map ρ (Spec.map ψ z))) =
-      C₁.U.property.fromSpec (Spec.map φ (Spec.map ρ (Spec.map ψ z))) :=
+      (IsAffineOpen.map_fromSpec V'.2 C.U.2 (homOfLE hle).op)).symm
+  have h3 : b (V'.2.fromSpec (Spec.map ρ (Spec.map ψ z))) =
+      C₁.U.2.fromSpec (Spec.map φ (Spec.map ρ (Spec.map ψ z))) :=
     (congrArg (fun f => f (Spec.map ρ (Spec.map ψ z)))
-      (IsAffineOpen.SpecMap_appLE_fromSpec b C₁.U.property V'.property hVle')).symm
+      (IsAffineOpen.SpecMap_appLE_fromSpec b C₁.U.2 V'.2 hVle')).symm
   have hpt : ((T.subschemeι ≫ (S.pullback b hb).D.subschemeι) ≫ b)
       (C.subschemeChartι T (hT C hI) z) =
-      C₁.U.val.ι (C₁.U.property.isoSpec.inv (PrimeSpectrum.comap (φ ≫ ρ ≫ ψ).hom z)) :=
+      C₁.U.1.ι (C₁.U.2.isoSpec.inv (PrimeSpectrum.comap (φ ≫ ρ ≫ ψ).hom z)) :=
     (congrArg b (h1.trans h2)).trans h3
   rw [hpt, C₁.fiberRank_cohomologySheaf n,
-    isoSpec_hom_isoSpec_inv_apply C₁.U.property (PrimeSpectrum.comap (φ ≫ ρ ≫ ψ).hom z)]
+    isoSpec_hom_isoSpec_inv_apply C₁.U.2 (PrimeSpectrum.comap (φ ≫ ρ ≫ ψ).hom z)]
   refine (@Stacks.Chow.fiberRank_eq_moduleRank _ _
     (S.isFiniteLocallyFree_etaDerivedPullbackRestrictHomology hS hT n) _).symm.trans ?_
   rw [fiberRank_etaDerivedPullbackRestrictHomology_eq C hI (hT C hI) hprojC n z]
@@ -817,7 +806,7 @@ theorem exists_principal_chart_finite_projective (hS : (S.pullback b hb).IsGoodT
     {y : (S.pullback b hb).X}
     (hyD : y ∈ (S.pullback b hb).D.supportSet) (hx : b y ∈ S.locallyFreeLocus) :
     ∃ (C : AffineChart (S.pullback b hb)) (_ : ∀ i, (C.determinantalIdeal i).IsPrincipal),
-      y ∈ (C.U.val : Set (S.pullback b hb).X) ∧ ∀ k,
+      y ∈ (C.U.1 : Set (S.pullback b hb).X) ∧ ∀ k,
         Module.Finite Γ((S.pullback b hb).X, C.U) (C.complex.toCochainComplex.homology k) ∧
         Module.Projective Γ((S.pullback b hb).X, C.U) (C.complex.toCochainComplex.homology k) := by
   obtain ⟨C₁, V', hVle', C, hI, hle, hproj₁, hyC, hiso⟩ :=
@@ -832,7 +821,7 @@ theorem comap_preimage_locallyFreeLocus_eq_bot (hS : (S.pullback b hb).IsGoodTri
       T.ideal C.divisorAffineOpen = C.obstructionIdeal) :
     T.comap ((S.pullback b hb).D.subschemeι ⁻¹ᵁ (b ⁻¹ᵁ S.locallyFreeLocus)).ι = ⊥ := by
   have hV : ∀ V : (S.pullback b hb).D.subscheme.affineOpens,
-      (V.val : (S.pullback b hb).D.subscheme.Opens) ≤
+      (V.1 : (S.pullback b hb).D.subscheme.Opens) ≤
         (S.pullback b hb).D.subschemeι ⁻¹ᵁ (b ⁻¹ᵁ S.locallyFreeLocus) → T.ideal V = ⊥ := by
     intro V hVW
     refine T.ideal_eq_bot_of_cover_eq_bot
@@ -840,19 +829,18 @@ theorem comap_preimage_locallyFreeLocus_eq_bot (hS : (S.pullback b hb).IsGoodTri
           (∀ i : ℤ, (C.determinantalIdeal i).IsPrincipal) ∧ ∀ k,
             Module.Finite Γ((S.pullback b hb).X, C.U) (C.complex.toCochainComplex.homology k) ∧
             Module.Projective Γ((S.pullback b hb).X, C.U)
-              (C.complex.toCochainComplex.homology k)} ↦ C.val.divisorAffineOpen) V
+              (C.complex.toCochainComplex.homology k)} ↦ C.1.divisorAffineOpen) V
       (fun z ↦ ?_) fun C ↦ ?_
     · obtain ⟨C, hI, hyC, hproj⟩ := exists_principal_chart_finite_projective hS
-        ((S.pullback b hb).D.mem_supportSet_subschemeι z.val) (hVW z.property)
+        ((S.pullback b hb).D.mem_supportSet_subschemeι z.1) (hVW z.2)
       exact ⟨⟨C, hI, hproj⟩, hyC⟩
-    · exact (hT C.val C.property.1).trans (C.val.obstructionIdeal_eq_bot_of_finite_projective
-        C.property.1 C.property.2)
+    · exact (hT C.1 C.2.1).trans (C.1.obstructionIdeal_eq_bot_of_finite_projective C.2.1 C.2.2)
   refine Scheme.IdealSheafData.ext (funext fun V ↦ ?_)
   rw [Scheme.IdealSheafData.ideal_comap_of_isOpenImmersion,
-    hV _ (Scheme.Opens.ι_image_le _ V.val), ← RingHom.ker_eq_comap_bot]
+    hV _ (Scheme.Opens.ι_image_le _ V.1), ← RingHom.ker_eq_comap_bot]
   exact RingHom.ker_coe_equiv
     ((((S.pullback b hb).D.subschemeι ⁻¹ᵁ (b ⁻¹ᵁ S.locallyFreeLocus)).ι.appIso
-      V.val).symm).commRingCatIsoToRingEquiv
+      V.1).symm).commRingCatIsoToRingEquiv
 
 end EtaDerivedPullback
 

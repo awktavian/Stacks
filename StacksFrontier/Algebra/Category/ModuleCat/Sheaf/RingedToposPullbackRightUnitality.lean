@@ -87,7 +87,7 @@ modules is used, and the factoring of `ν` through
 `Stacks.SheafOfModules.ChangeOfRings.baseChangeUnitor` is not needed: the section formula for `ν`
 enters only as that one black box.
 
-**Universes.** `X : RingedSite.{u, v, w}` and `Y : RingedSite.{u', v', w'}`: throughout, the
+**Universes.** `X : RingedTopos.{v, u, w}` and `Y : RingedTopos.{v', u', w'}`: throughout, the
 two sites and the two coefficient universes are **independent**, as in
 `Stacks.SheafOfModules.RingedToposPullback.PullbackCoherence` itself. The adjunction of Tag 03CZ
 is named by `Stacks.SheafOfModules.RingedToposPullback.structureAdjunction` as well as
@@ -183,7 +183,7 @@ lemma pairingApp_flipSMul (R : Sheaf J₃ RingCat.{w})
 
 end Abstract
 
-variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
+variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
@@ -267,14 +267,13 @@ theorem step1_rightUnitor (F : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O)
   ((pullbackAdjPushforwardModules f).homEquiv_unit _ _ _).trans
     ((pullbackAdjPushforwardModules f).unit.naturality (rightUnitorHom F)).symm
 
-omit [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}] in
 open Stacks.SheafOfModules in
 /-- The pairing of the right unitor followed by a morphism is `(a, r) ↦ r · a` followed by it. -/
 theorem step2_rightUnitor (F : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O))
     (N : _root_.SheafOfModules.{w} (Tensor.ringSheaf X.O))
     (m : F ⟶ (pushforwardModules f).obj N) :
     (pullbackTensorStep2 f F (𝟙_ (_root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O))) N
-        (rightUnitorHom F ≫ m)).val =
+        (rightUnitorHom F ≫ m)).1 =
       smulUnitHom F ≫ (Sheaf.moduleSheafFunctor (Tensor.ringSheaf Y.O)).map m :=
   pairing_ext (Tensor.ringSheaf Y.O) fun U a r ↦
     (pairingApp_step2 f F _ N (rightUnitorHom F ≫ m) U a r).trans
@@ -364,7 +363,7 @@ theorem step3_rightUnitor (F : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O)
             (f.pullbackModules.obj F)
             (pullbackTensorStep1 f F (𝟙_ (_root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O)))
               (f.pullbackModules.obj F)
-              (f.pullbackModules.map (rightUnitorHom F))))).val =
+              (f.pullbackModules.map (rightUnitorHom F))))).1 =
       smulUnitHomInvImage f F ≫
         (Sheaf.moduleSheafFunctor
             (inverseImageRingSheaf f.toToposHom (Tensor.ringSheaf Y.O))).map
@@ -374,7 +373,7 @@ theorem step3_rightUnitor (F : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O)
       (𝟙_ (_root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O)))
       (f.pullbackModules.obj F)
       (pullbackTensorStep2 f F (𝟙_ (_root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O)))
-        (f.pullbackModules.obj F) z)).val)
+        (f.pullbackModules.obj F) z)).1)
     (step1_rightUnitor f F)) ?_
   refine Eq.trans (inverseImageBilinearEquiv_symm_apply_coe_eq_comp_counit f.toToposHom
     (Tensor.ringSheaf Y.O) F (𝟙_ (_root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O))) _ _) ?_
@@ -420,7 +419,7 @@ theorem rightUnitality_of_residual (F : _root_.SheafOfModules.{w'} (Tensor.ringS
               ((pullbackTensorStep6 f F (𝟙_ (_root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O)))
                   (f.pullbackModules.obj F)).symm
                 ((f.pullbackModules.obj F ◁ (pullbackUnitComparison f).hom) ≫
-                  (ρ_ (f.pullbackModules.obj F)).hom)))).val) :
+                  (ρ_ (f.pullbackModules.obj F)).hom)))).1) :
     f.pullbackModules.map (ρ_ F).hom =
       pullbackTensorComparison f F (𝟙_ (_root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O))) ≫
         (f.pullbackModules.obj F ◁ (pullbackUnitComparison f).hom) ≫
@@ -431,7 +430,7 @@ theorem rightUnitality_of_residual (F : _root_.SheafOfModules.{w'} (Tensor.ringS
 
 section Residual
 
-variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
+variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
@@ -441,29 +440,25 @@ variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [HasWeakSheafify Y.J AddCommGrpCat.{w'}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}]
   (f : Stacks.Sheaves.RingedToposModules.RingedToposHom X Y)
 
-omit [X.J.HasSheafCompose (forget RingCat.{w})]
-  [X.J.HasSheafCompose (forget AddCommGrpCat.{w})] in
 /-- Left whiskering of the monoidal structure of Tag 01CA on a local pure tensor: it acts in the
 **second** factor. This is the mirror of
 `Stacks.SheafOfModules.RingedToposPullback.whiskerRight_val_app_toSheafify`, which is what the
-left unitor needs; the right unitor whiskers on the other side. The local pure tensor is carried
-into the tensor product sheaf by the unit of the sealed sheafification,
-`Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction`. -/
+left unitor needs; the right unitor whiskers on the other side. -/
 theorem whiskerLeft_val_app_toSheafify
     {A B B' : _root_.SheafOfModules.{w} (Tensor.ringSheaf X.O)} (b : B ⟶ B') (U : X.Cᵒᵖ)
     (x : A.val.obj U) (y : B.val.obj U) :
     (A ◁ b).val.app U
-        (((Tensor.sheafificationForgetAdjunction X.O).unit.app (A.val ⊗ B.val)).app U (x ⊗ₜ y)) =
-      ((Tensor.sheafificationForgetAdjunction X.O).unit.app (A.val ⊗ B'.val)).app U
-        (x ⊗ₜ b.val.app U y) :=
+        ((Stacks.SheafOfModules.TensorSheafification.toSheafify X.O.obj
+          (Tensor.ringSheaf X.O).property (A.val ⊗ B.val)).app U (x ⊗ₜ y)) =
+      (Stacks.SheafOfModules.TensorSheafification.toSheafify X.O.obj
+        (Tensor.ringSheaf X.O).property (A.val ⊗ B'.val)).app U (x ⊗ₜ b.val.app U y) :=
   (congrArg (fun m : A ⊗ B ⟶ A ⊗ B' ↦ m.val.app U
-        (((Tensor.sheafificationForgetAdjunction X.O).unit.app (A.val ⊗ B.val)).app U (x ⊗ₜ y)))
+        ((Stacks.SheafOfModules.TensorSheafification.toSheafify X.O.obj
+          (Tensor.ringSheaf X.O).property (A.val ⊗ B.val)).app U (x ⊗ₜ y)))
       (Stacks.SheafOfModules.whiskerLeft_eq_sheafify_map X.O.obj
         (Tensor.ringSheaf X.O).property A b)).trans
-    (((congrArg (((Tensor.sheafification X.O).map (A.val ◁ b.val)).val.app U)
-          (Tensor.sheafificationForgetAdjunction_unit_app_app_apply X.O _ U (x ⊗ₜ y))).trans
-        (Tensor.unit_naturality_apply (A.val ◁ b.val) U (x ⊗ₜ y))).trans
-      (Tensor.sheafificationForgetAdjunction_unit_app_app_apply X.O _ U _).symm)
+    (Stacks.SheafOfModules.sheafify_map_toSheafify_app X.O.obj
+      (Tensor.ringSheaf X.O).property (A.val ◁ b.val) U (x ⊗ₜ y))
 
 open Stacks.SheafOfModules in
 /-- **Steps 4 to 6 of the chain of Tag 03EL, inverted, on `(f^*F ◁ ν) ≫ ρ`**, read on a pair of
@@ -492,7 +487,7 @@ theorem step456_rightUnitor_pairingApp (F : _root_.SheafOfModules.{w'} (Tensor.r
                   (𝟙_ (_root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O)))
                   (f.pullbackModules.obj F)).symm
                 ((f.pullbackModules.obj F ◁ (pullbackUnitComparison f).hom) ≫
-                  (ρ_ (f.pullbackModules.obj F)).hom)))).val U a t =
+                  (ρ_ (f.pullbackModules.obj F)).hom)))).1 U a t =
       Sheaf.moduleSMulObj (Tensor.ringSheaf X.O) (f.pullbackModules.obj F)
         (Sheaf.sectionsFunctor X.J U)
         ((Sheaf.sectionsFunctor X.J U).map
@@ -517,8 +512,7 @@ theorem step456_rightUnitor_pairingApp (F : _root_.SheafOfModules.{w'} (Tensor.r
             ((inverseImageModules f.toToposHom (Tensor.ringSheaf Y.O)).obj
               (𝟙_ (_root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O)))) U a t)).trans
         ((congrArg (fun z ↦ (ρ_ (f.pullbackModules.obj F)).hom.val.app U z)
-              ((whiskerLeft_val_app_toSheafify (pullbackUnitComparison f).hom U _ _).trans
-                (Tensor.sheafificationForgetAdjunction_unit_app_app_apply X.O _ U _))).trans
+              (whiskerLeft_val_app_toSheafify (pullbackUnitComparison f).hom U _ _)).trans
           ((Stacks.SheafOfModules.rightUnitor_hom_val_app_tmul X.O.obj _
                 (f.pullbackModules.obj F) U _ _).trans
             ((Sheaf.sectionsFunctor_map_moduleSMulHom (Tensor.ringSheaf X.O)
@@ -581,7 +575,7 @@ theorem residual_rightUnitality (F : _root_.SheafOfModules.{w'} (Tensor.ringShea
               ((pullbackTensorStep6 f F (𝟙_ (_root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O)))
                   (f.pullbackModules.obj F)).symm
                 ((f.pullbackModules.obj F ◁ (pullbackUnitComparison f).hom) ≫
-                  (ρ_ (f.pullbackModules.obj F)).hom)))).val :=
+                  (ρ_ (f.pullbackModules.obj F)).hom)))).1 :=
   pairing_ext (inverseImageRingSheaf f.toToposHom (Tensor.ringSheaf Y.O))
     fun U a t ↦ (step123_rightUnitor_pairingApp f F U a t).trans
       (step456_rightUnitor_pairingApp f F U a t).symm

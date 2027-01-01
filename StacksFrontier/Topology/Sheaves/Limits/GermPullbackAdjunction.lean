@@ -102,27 +102,27 @@ def toPushforwardPresheaf :
       (abelianPresheaf (ConcreteCategory.hom f) 𝒢) where
   app V := AddCommGrpCat.ofHom
     (ofSectionAddHom (g := ConcreteCategory.hom f) 𝒢
-      (W := (Opens.map f).obj V.unop) (V := V.unop) (fun z => z.property))
+      (W := (Opens.map f).obj V.unop) (V := V.unop) (fun z => z.2))
   naturality {V V'} i := by
     refine ConcreteCategory.hom_ext _ _ fun s => ?_
     refine GermPullback.ext fun z => ?_
-    exact congrArg (fun t => (⟨ConcreteCategory.hom f z.val, t⟩ : Germs (typePresheaf 𝒢)))
-      ((typePresheaf 𝒢).germ_res_apply i.unop _ z.property s)
+    exact congrArg (fun t => (⟨ConcreteCategory.hom f z.1, t⟩ : Germs (typePresheaf 𝒢)))
+      ((typePresheaf 𝒢).germ_res_apply i.unop _ z.2 s)
 
 /-- The unit sends a section to its family of germs, i.e. to `GermPullback.ofSection`. -/
 lemma toPushforwardPresheaf_app_apply (V : Opens Y) (s : 𝒢.obj (op V)) :
     ConcreteCategory.hom ((toPushforwardPresheaf f 𝒢).app (op V)) s =
       ofSection (g := ConcreteCategory.hom f) (𝒢 := typePresheaf 𝒢)
-        (W := (Opens.map f).obj V) (V := V) (fun z => z.property) s :=
+        (W := (Opens.map f).obj V) (V := V) (fun z => z.2) s :=
   rfl
 
 /-- The unit sends `s ∈ 𝒢(V)` to the germ-model section whose value at `z ∈ f⁻¹V` is the germ of
 `s` at `f z`. -/
 lemma toPushforwardPresheaf_app_apply_val (V : Opens Y) (s : 𝒢.obj (op V))
     (z : (Opens.map f).obj V) :
-    (ConcreteCategory.hom ((toPushforwardPresheaf f 𝒢).app (op V)) s).val z =
-      ⟨ConcreteCategory.hom f z.val,
-        (typePresheaf 𝒢).germ V (ConcreteCategory.hom f z.val) z.property s⟩ :=
+    (ConcreteCategory.hom ((toPushforwardPresheaf f 𝒢).app (op V)) s).1 z =
+      ⟨ConcreteCategory.hom f z.1,
+        (typePresheaf 𝒢).germ V (ConcreteCategory.hom f z.1) z.2 s⟩ :=
   rfl
 
 /-- **The unit of the germ model, for sheaves of abelian groups.**  An abelian sheaf on `Y` maps
@@ -148,7 +148,7 @@ variable {𝒢} {H : Z.Presheaf AddCommGrpCat.{u}}
 
 /-- Restriction of a germwise pullback is the germwise pullback of the same section. -/
 lemma map_ofSection {A B : Opens Z} (j : B ⟶ A) {V : Opens Y}
-    (hV : ∀ z : A, (ConcreteCategory.hom f) z.val ∈ V) (s : 𝒢.obj (op V)) :
+    (hV : ∀ z : A, (ConcreteCategory.hom f) z.1 ∈ V) (s : 𝒢.obj (op V)) :
     (sheaf (ConcreteCategory.hom f) (typePresheaf 𝒢)).presheaf.map j.op
         (ofSection.{u, u} (𝒢 := typePresheaf 𝒢) hV s) =
       ofSection.{u, u} (𝒢 := typePresheaf 𝒢) (fun z ↦ hV (j z)) s :=
@@ -159,9 +159,9 @@ both `V₁` and `V₂`, the sum of the germwise pullbacks of `s₁ ∈ 𝒢(V₁
 germwise pullback of `resAdd 𝒢 s₁ s₂ ∈ 𝒢(V₁ ⊓ V₂)`, because the germ maps of `𝒢` are additive
 (`germ_resAdd`). -/
 lemma ofSection_add_eq {C : Opens Z} {V₁ V₂ : Opens Y}
-    (h₁ : ∀ z : C, (ConcreteCategory.hom f) z.val ∈ V₁)
-    (h₂ : ∀ z : C, (ConcreteCategory.hom f) z.val ∈ V₂)
-    (h₁₂ : ∀ z : C, (ConcreteCategory.hom f) z.val ∈ V₁ ⊓ V₂)
+    (h₁ : ∀ z : C, (ConcreteCategory.hom f) z.1 ∈ V₁)
+    (h₂ : ∀ z : C, (ConcreteCategory.hom f) z.1 ∈ V₂)
+    (h₁₂ : ∀ z : C, (ConcreteCategory.hom f) z.1 ∈ V₁ ⊓ V₂)
     (s₁ : 𝒢.obj (op V₁)) (s₂ : 𝒢.obj (op V₂)) :
     ofSection.{u, u} (𝒢 := typePresheaf 𝒢) h₁ s₁ + ofSection.{u, u} (𝒢 := typePresheaf 𝒢) h₂ s₂ =
       ofSection.{u, u} (𝒢 := typePresheaf 𝒢) h₁₂ (resAdd 𝒢 s₁ s₂) := by
@@ -171,8 +171,7 @@ lemma ofSection_add_eq {C : Opens Z} {V₁ V₂ : Opens Y}
 
 /-- The zero section of the germ model is the germwise pullback of the zero section of `𝒢` over
 the whole of `Y`. -/
-lemma zero_eq_ofSection {W : Opens Z} (hT : ∀ z : W,
-    (ConcreteCategory.hom f) z.val ∈ (⊤ : Opens Y)) :
+lemma zero_eq_ofSection {W : Opens Z} (hT : ∀ z : W, (ConcreteCategory.hom f) z.1 ∈ (⊤ : Opens Y)) :
     (0 : (sheaf (ConcreteCategory.hom f) (typePresheaf 𝒢)).presheaf.obj (op W)) =
       ofSection.{u, u} (𝒢 := typePresheaf 𝒢) hT (0 : 𝒢.obj (op (⊤ : Opens Y))) := by
   refine ext fun z ↦ ?_
@@ -185,8 +184,8 @@ meeting at `x` forces equality of the germs at `f x` of the two generating secti
 lemma germ_eq_of_restrict_eq {W : Opens Z}
     (σ : (sheaf (ConcreteCategory.hom f) (typePresheaf 𝒢)).presheaf.obj (op W))
     {W₁ W₂ : Opens Z} (i₁ : W₁ ⟶ W) (i₂ : W₂ ⟶ W) {V₁ V₂ : Opens Y}
-    (h₁ : ∀ z : W₁, (ConcreteCategory.hom f) z.val ∈ V₁)
-    (h₂ : ∀ z : W₂, (ConcreteCategory.hom f) z.val ∈ V₂)
+    (h₁ : ∀ z : W₁, (ConcreteCategory.hom f) z.1 ∈ V₁)
+    (h₂ : ∀ z : W₂, (ConcreteCategory.hom f) z.1 ∈ V₂)
     (s₁ : 𝒢.obj (op V₁)) (s₂ : 𝒢.obj (op V₂))
     (e₁ : (sheaf (ConcreteCategory.hom f) (typePresheaf 𝒢)).presheaf.map i₁.op σ =
       ofSection.{u, u} (𝒢 := typePresheaf 𝒢) h₁ s₁)
@@ -195,16 +194,16 @@ lemma germ_eq_of_restrict_eq {W : Opens Z}
     {x : Z} (hx₁ : x ∈ W₁) (hx₂ : x ∈ W₂) :
     (typePresheaf 𝒢).germ V₁ ((ConcreteCategory.hom f) x) (h₁ ⟨x, hx₁⟩) s₁ =
       (typePresheaf 𝒢).germ V₂ ((ConcreteCategory.hom f) x) (h₂ ⟨x, hx₂⟩) s₂ := by
-  have k₁ : σ.val (i₁ ⟨x, hx₁⟩) =
+  have k₁ : σ.1 (i₁ ⟨x, hx₁⟩) =
       ⟨(ConcreteCategory.hom f) x,
         (typePresheaf 𝒢).germ V₁ ((ConcreteCategory.hom f) x) (h₁ ⟨x, hx₁⟩) s₁⟩ :=
-    congrArg (fun τ ↦ τ.val ⟨x, hx₁⟩) e₁
-  have k₂ : σ.val (i₂ ⟨x, hx₂⟩) =
+    congrArg (fun τ ↦ τ.1 ⟨x, hx₁⟩) e₁
+  have k₂ : σ.1 (i₂ ⟨x, hx₂⟩) =
       ⟨(ConcreteCategory.hom f) x,
         (typePresheaf 𝒢).germ V₂ ((ConcreteCategory.hom f) x) (h₂ ⟨x, hx₂⟩) s₂⟩ :=
-    congrArg (fun τ ↦ τ.val ⟨x, hx₂⟩) e₂
+    congrArg (fun τ ↦ τ.1 ⟨x, hx₂⟩) e₂
   have hi : i₁ ⟨x, hx₁⟩ = i₂ ⟨x, hx₂⟩ := Subtype.ext rfl
-  exact snd_eq_of_mk_eq 𝒢 ((k₁.symm.trans (congrArg σ.val hi)).trans k₂)
+  exact snd_eq_of_mk_eq 𝒢 ((k₁.symm.trans (congrArg σ.1 hi)).trans k₂)
 
 /-- Restricting twice along `a` then `b` is restricting along any `c : C ⟶ A`. -/
 private theorem map_op_map_op_apply {D : Type*} [Category D] {FD : D → D → Type*}
@@ -220,7 +219,7 @@ over any open mapping into the source of `i`. -/
 private theorem map_comp_ofSection {W W₁ W₂ : Opens Z}
     (σ : (sheaf (ConcreteCategory.hom f) (typePresheaf 𝒢)).presheaf.obj (op W))
     (i : W₁ ⟶ W) (j : W₂ ⟶ W₁) (c : W₂ ⟶ W) {V : Opens Y}
-    {h : ∀ z : W₁, (ConcreteCategory.hom f) z.val ∈ V} {s : 𝒢.obj (op V)}
+    {h : ∀ z : W₁, (ConcreteCategory.hom f) z.1 ∈ V} {s : 𝒢.obj (op V)}
     (e : (sheaf (ConcreteCategory.hom f) (typePresheaf 𝒢)).presheaf.map i.op σ =
       ofSection.{u, u} (𝒢 := typePresheaf 𝒢) h s) :
     (sheaf (ConcreteCategory.hom f) (typePresheaf 𝒢)).presheaf.map c.op σ =
@@ -234,7 +233,7 @@ private theorem exists_map_eq_ofSection {W : Opens Z}
     (σ : (sheaf (ConcreteCategory.hom f) (typePresheaf 𝒢)).presheaf.obj (op W)) {z : Z}
     (hz : z ∈ W) :
     ∃ (A : Opens Z) (_ : z ∈ A) (i : A ⟶ W) (V : Opens Y)
-      (hV : ∀ x : A, (ConcreteCategory.hom f) x.val ∈ V) (s : 𝒢.obj (op V)),
+      (hV : ∀ x : A, (ConcreteCategory.hom f) x.1 ∈ V) (s : 𝒢.obj (op V)),
       (sheaf (ConcreteCategory.hom f) (typePresheaf 𝒢)).presheaf.map i.op σ =
         ofSection.{u, u} (𝒢 := typePresheaf 𝒢) hV s := by
   obtain ⟨A, hA, i, V, hV, s, hs⟩ := exists_repr σ hz
@@ -254,40 +253,40 @@ open `V` of `Y`, then `φ` sends `s ∈ 𝒢(V)` into `H(f⁻¹V)`, and restrict
 `H(W)`.  This is the only possible value of a mapping-out morphism at the germwise pullback
 `ofSection hV s`, which is what forces uniqueness. -/
 def localValue {W : Opens Z} {V : Opens Y}
-    (hV : ∀ z : W, (ConcreteCategory.hom f) z.val ∈ V) (s : 𝒢.obj (op V)) : H.obj (op W) :=
+    (hV : ∀ z : W, (ConcreteCategory.hom f) z.1 ∈ V) (s : 𝒢.obj (op V)) : H.obj (op W) :=
   H.map (homOfLE (fun z hz ↦ hV ⟨z, hz⟩) : W ⟶ (Opens.map f).obj V).op (φ.app (op V) s)
 
 /-- The local value is compatible with restriction of the open of `Z`. -/
 lemma localValue_map {W W' : Opens Z} (j : W' ⟶ W) {V : Opens Y}
-    (hV : ∀ z : W, (ConcreteCategory.hom f) z.val ∈ V) (s : 𝒢.obj (op V)) :
+    (hV : ∀ z : W, (ConcreteCategory.hom f) z.1 ∈ V) (s : 𝒢.obj (op V)) :
     H.map j.op (localValue f φ hV s) = localValue f φ (fun z ↦ hV (j z)) s := by
   rw [localValue, localValue]
   exact map_op_map_op_apply H _ _ _ _
 
 /-- The local value is additive in the section of `𝒢`. -/
 lemma localValue_add {W : Opens Z} {V : Opens Y}
-    (hV : ∀ z : W, (ConcreteCategory.hom f) z.val ∈ V) (s t : 𝒢.obj (op V)) :
+    (hV : ∀ z : W, (ConcreteCategory.hom f) z.1 ∈ V) (s t : 𝒢.obj (op V)) :
     localValue f φ hV (s + t) = localValue f φ hV s + localValue f φ hV t := by
   simp only [localValue, map_add]
 
 /-- The local value of the zero section is zero. -/
 lemma localValue_zero {W : Opens Z} {V : Opens Y}
-    (hV : ∀ z : W, (ConcreteCategory.hom f) z.val ∈ V) :
+    (hV : ∀ z : W, (ConcreteCategory.hom f) z.1 ∈ V) :
     localValue f φ hV (0 : 𝒢.obj (op V)) = 0 := by
   simp only [localValue, map_zero]
 
 /-- Over the full inverse image `f⁻¹V`, the local value of `s` is `φ s` itself. -/
 lemma localValue_self {V : Opens Y} (s : 𝒢.obj (op V)) :
-    localValue f φ (fun z : (Opens.map f).obj V ↦ z.property) s = φ.app (op V) s := by
+    localValue f φ (fun z : (Opens.map f).obj V ↦ z.2) s = φ.app (op V) s := by
   simp only [localValue]
-  rw [show (homOfLE (fun z hz ↦ (fun z : (Opens.map f).obj V ↦ z.property) ⟨z, hz⟩) :
+  rw [show (homOfLE (fun z hz ↦ (fun z : (Opens.map f).obj V ↦ z.2) ⟨z, hz⟩) :
       (Opens.map f).obj V ⟶ (Opens.map f).obj V) = 𝟙 _ from Subsingleton.elim _ _,
     op_id, H.map_id, ConcreteCategory.id_apply]
 
 /-- Restricting the generating section of `𝒢` does not change the local value. -/
 lemma localValue_map_section {W : Opens Z} {V V' : Opens Y} (k : V' ⟶ V)
-    (hV' : ∀ z : W, (ConcreteCategory.hom f) z.val ∈ V')
-    (hV : ∀ z : W, (ConcreteCategory.hom f) z.val ∈ V) (s : 𝒢.obj (op V)) :
+    (hV' : ∀ z : W, (ConcreteCategory.hom f) z.1 ∈ V')
+    (hV : ∀ z : W, (ConcreteCategory.hom f) z.1 ∈ V) (s : 𝒢.obj (op V)) :
     localValue f φ hV' (𝒢.map k.op s) = localValue f φ hV s := by
   rw [localValue, localValue, app_map_apply f φ k s]
   exact map_op_map_op_apply H _ _ _ _
@@ -295,9 +294,9 @@ lemma localValue_map_section {W : Opens Z} {V V' : Opens Y} (k : V' ⟶ V)
 /-- **The local value of a sum.**  Over an open mapping into both `V₁` and `V₂`, the local value of
 `resAdd 𝒢 s₁ s₂` is the sum of the local values of `s₁` and `s₂`. -/
 lemma localValue_resAdd {C : Opens Z} {V₁ V₂ : Opens Y}
-    (h₁ : ∀ z : C, (ConcreteCategory.hom f) z.val ∈ V₁)
-    (h₂ : ∀ z : C, (ConcreteCategory.hom f) z.val ∈ V₂)
-    (h₁₂ : ∀ z : C, (ConcreteCategory.hom f) z.val ∈ V₁ ⊓ V₂)
+    (h₁ : ∀ z : C, (ConcreteCategory.hom f) z.1 ∈ V₁)
+    (h₂ : ∀ z : C, (ConcreteCategory.hom f) z.1 ∈ V₂)
+    (h₁₂ : ∀ z : C, (ConcreteCategory.hom f) z.1 ∈ V₁ ⊓ V₂)
     (s₁ : 𝒢.obj (op V₁)) (s₂ : 𝒢.obj (op V₂)) :
     localValue f φ h₁₂ (resAdd 𝒢 s₁ s₂) = localValue f φ h₁ s₁ + localValue f φ h₂ s₂ := by
   rw [resAdd, localValue_add,
@@ -307,7 +306,7 @@ lemma localValue_resAdd {C : Opens Z} {V₁ V₂ : Opens Y}
 /-- The germ of a local value at a point is the germ there of the `φ`-image of the generating
 section, taken over the full inverse image `f⁻¹V`. -/
 lemma germ_localValue {W : Opens Z} {V : Opens Y}
-    (hV : ∀ z : W, (ConcreteCategory.hom f) z.val ∈ V) (s : 𝒢.obj (op V))
+    (hV : ∀ z : W, (ConcreteCategory.hom f) z.1 ∈ V) (s : 𝒢.obj (op V))
     {x : Z} (hx : x ∈ W) :
     H.germ W x hx (localValue f φ hV s) =
       H.germ ((Opens.map f).obj V) x (hV ⟨x, hx⟩) (φ.app (op V) s) :=
@@ -321,8 +320,8 @@ the same germ at `x`.
 The sheaf condition on `H` is not used here: the statement is about germs, and it is `section_ext`
 that turns germwise agreement into equality. -/
 lemma germ_localValue_eq {W₁ W₂ : Opens Z} {V₁ V₂ : Opens Y}
-    (h₁ : ∀ z : W₁, (ConcreteCategory.hom f) z.val ∈ V₁)
-    (h₂ : ∀ z : W₂, (ConcreteCategory.hom f) z.val ∈ V₂)
+    (h₁ : ∀ z : W₁, (ConcreteCategory.hom f) z.1 ∈ V₁)
+    (h₂ : ∀ z : W₂, (ConcreteCategory.hom f) z.1 ∈ V₂)
     (s₁ : 𝒢.obj (op V₁)) (s₂ : 𝒢.obj (op V₂))
     {x : Z} (hx₁ : x ∈ W₁) (hx₂ : x ∈ W₂)
     (he : (typePresheaf 𝒢).germ V₁ ((ConcreteCategory.hom f) x) (h₁ ⟨x, hx₁⟩) s₁ =
@@ -344,15 +343,15 @@ lemma germ_localValue_eq {W₁ W₂ : Opens Z} {V₁ V₂ : Opens Y}
 /-- Local values generated by equal germwise pullbacks over the same open are equal. -/
 lemma localValue_eq_of_ofSection_eq (hH : TopCat.Presheaf.IsSheaf H) {W : Opens Z}
     {V₁ V₂ : Opens Y}
-    (h₁ : ∀ z : W, (ConcreteCategory.hom f) z.val ∈ V₁)
-    (h₂ : ∀ z : W, (ConcreteCategory.hom f) z.val ∈ V₂)
+    (h₁ : ∀ z : W, (ConcreteCategory.hom f) z.1 ∈ V₁)
+    (h₂ : ∀ z : W, (ConcreteCategory.hom f) z.1 ∈ V₂)
     (s₁ : 𝒢.obj (op V₁)) (s₂ : 𝒢.obj (op V₂))
     (e : ofSection.{u, u} (𝒢 := typePresheaf 𝒢) h₁ s₁ =
       ofSection.{u, u} (𝒢 := typePresheaf 𝒢) h₂ s₂) :
     localValue f φ h₁ s₁ = localValue f φ h₂ s₂ := by
   refine TopCat.Presheaf.section_ext (⟨H, hH⟩ : Z.Sheaf AddCommGrpCat.{u}) W _ _ fun x hx ↦ ?_
   refine germ_localValue_eq f φ h₁ h₂ s₁ s₂ hx hx ?_
-  exact snd_eq_of_mk_eq 𝒢 (congrArg (fun τ ↦ τ.val ⟨x, hx⟩) e)
+  exact snd_eq_of_mk_eq 𝒢 (congrArg (fun τ ↦ τ.1 ⟨x, hx⟩) e)
 
 /-! #### The value of the mapping-out morphism -/
 
@@ -365,7 +364,7 @@ def IsAppValue {W : Opens Z}
     (σ : (sheaf (ConcreteCategory.hom f) (typePresheaf 𝒢)).presheaf.obj (op W))
     (t : H.obj (op W)) : Prop :=
   ∀ ⦃W₀ : Opens Z⦄ (i : W₀ ⟶ W) ⦃V : Opens Y⦄
-    (hV : ∀ z : W₀, (ConcreteCategory.hom f) z.val ∈ V) (s : 𝒢.obj (op V)),
+    (hV : ∀ z : W₀, (ConcreteCategory.hom f) z.1 ∈ V) (s : 𝒢.obj (op V)),
     (sheaf (ConcreteCategory.hom f) (typePresheaf 𝒢)).presheaf.map i.op σ =
         ofSection.{u, u} (𝒢 := typePresheaf 𝒢) hV s →
       H.map i.op t = localValue f φ hV s
@@ -380,7 +379,7 @@ theorem existsUnique_isAppValue (hH : TopCat.Presheaf.IsSheaf H) {W : Opens Z}
     (σ : (sheaf (ConcreteCategory.hom f) (typePresheaf 𝒢)).presheaf.obj (op W)) :
     ∃! t : H.obj (op W), IsAppValue f φ σ t := by
   classical
-  choose A hmem ii V hV s hres using fun z : W ↦ exists_map_eq_ofSection f σ z.property
+  choose A hmem ii V hV s hres using fun z : W ↦ exists_map_eq_ofSection f σ z.2
   have hcover : W ≤ iSup A := fun x hx ↦ Opens.mem_iSup.2 ⟨⟨x, hx⟩, hmem ⟨x, hx⟩⟩
   have huniq : ∀ t t' : H.obj (op W), IsAppValue f φ σ t → IsAppValue f φ σ t' → t = t' := by
     intro t t' ht ht'
@@ -426,7 +425,7 @@ lemma appValue_unique (hH : TopCat.Presheaf.IsSheaf H) {W : Opens Z}
 
 /-- **`appValue` at a germwise pullback is the local value.** -/
 lemma appValue_ofSection (hH : TopCat.Presheaf.IsSheaf H) {W : Opens Z} {V : Opens Y}
-    (hV : ∀ z : W, (ConcreteCategory.hom f) z.val ∈ V) (s : 𝒢.obj (op V)) :
+    (hV : ∀ z : W, (ConcreteCategory.hom f) z.1 ∈ V) (s : 𝒢.obj (op V)) :
     appValue f φ hH (ofSection.{u, u} (𝒢 := typePresheaf 𝒢) hV s) = localValue f φ hV s := by
   refine (appValue_unique f φ hH ?_).symm
   intro W₀ i V₀ hV₀ s₀ he
@@ -466,8 +465,8 @@ lemma appValue_add (hH : TopCat.Presheaf.IsSheaf H) {W : Opens Z}
     (σ τ : (sheaf (ConcreteCategory.hom f) (typePresheaf 𝒢)).presheaf.obj (op W)) :
     appValue f φ hH (σ + τ) = appValue f φ hH σ + appValue f φ hH τ := by
   classical
-  choose A hmemA iA VA hVA sA hresA using fun z : W ↦ exists_map_eq_ofSection f σ z.property
-  choose B hmemB iB VB hVB sB hresB using fun z : W ↦ exists_map_eq_ofSection f τ z.property
+  choose A hmemA iA VA hVA sA hresA using fun z : W ↦ exists_map_eq_ofSection f σ z.2
+  choose B hmemB iB VB hVB sB hresB using fun z : W ↦ exists_map_eq_ofSection f τ z.2
   set C : W → Opens Z := fun z ↦ A z ⊓ B z with hC
   have hjA : ∀ z : W, C z ⟶ A z := fun z ↦ homOfLE inf_le_left
   have hjB : ∀ z : W, C z ⟶ B z := fun z ↦ homOfLE inf_le_right
@@ -484,11 +483,11 @@ lemma appValue_add (hH : TopCat.Presheaf.IsSheaf H) {W : Opens Z}
   have hsum : (sheaf (ConcreteCategory.hom f) (typePresheaf 𝒢)).presheaf.map (hiC z).op (σ + τ) =
       ofSection.{u, u} (𝒢 := typePresheaf 𝒢)
         (fun x ↦ (⟨hVA z (hjA z x), hVB z (hjB z x)⟩ :
-          (ConcreteCategory.hom f) x.val ∈ VA z ⊓ VB z)) (resAdd 𝒢 (sA z) (sB z)) := by
+          (ConcreteCategory.hom f) x.1 ∈ VA z ⊓ VB z)) (resAdd 𝒢 (sA z) (sB z)) := by
     rw [presheafMap_add, hrA, hrB]
     exact ofSection_add_eq f (fun x ↦ hVA z (hjA z x)) (fun x ↦ hVB z (hjB z x)) _
       (sA z) (sB z)
-  change H.map (hiC z).op (appValue f φ hH (σ + τ)) =
+  show H.map (hiC z).op (appValue f φ hH (σ + τ)) =
     H.map (hiC z).op (appValue f φ hH σ + appValue f φ hH τ)
   have eA : H.map (hiC z).op (appValue f φ hH σ) =
       localValue f φ (fun x ↦ hVA z (hjA z x)) (sA z) :=
@@ -498,7 +497,7 @@ lemma appValue_add (hH : TopCat.Presheaf.IsSheaf H) {W : Opens Z}
     appValue_spec f φ hH τ (hiC z) _ (sB z) hrB
   have eS : H.map (hiC z).op (appValue f φ hH (σ + τ)) =
       localValue f φ (fun x ↦ (⟨hVA z (hjA z x), hVB z (hjB z x)⟩ :
-        (ConcreteCategory.hom f) x.val ∈ VA z ⊓ VB z)) (resAdd 𝒢 (sA z) (sB z)) :=
+        (ConcreteCategory.hom f) x.1 ∈ VA z ⊓ VB z)) (resAdd 𝒢 (sA z) (sB z)) :=
     appValue_spec f φ hH (σ + τ) (hiC z) _ (resAdd 𝒢 (sA z) (sB z)) hsum
   rw [map_add, eA, eB, eS]
   exact localValue_resAdd f φ (fun x ↦ hVA z (hjA z x)) (fun x ↦ hVB z (hjB z x)) _
@@ -536,7 +535,7 @@ lemma toPushforwardPresheaf_comp_eq_iff
       ∀ (V : Opens Y) (s : 𝒢.obj (op V)),
         ψ.app (op ((Opens.map f).obj V))
             (ofSection (g := ConcreteCategory.hom f) (𝒢 := typePresheaf 𝒢)
-              (W := (Opens.map f).obj V) (V := V) (fun z ↦ z.property) s) =
+              (W := (Opens.map f).obj V) (V := V) (fun z ↦ z.2) s) =
           φ.app (op V) s := by
   refine ⟨fun h V s ↦ ?_, fun h ↦ NatTrans.ext (funext fun V ↦
     ConcreteCategory.hom_ext _ _ fun s ↦ ?_)⟩
@@ -553,7 +552,7 @@ lemma toPushforwardPresheaf_comp_mapOut (hH : TopCat.Presheaf.IsSheaf H) :
       (TopCat.Presheaf.pushforward AddCommGrpCat.{u} f).map (mapOut f φ hH) = φ :=
   (toPushforwardPresheaf_comp_eq_iff f φ _).2 fun V s ↦
     (appValue_ofSection f φ hH (W := (Opens.map f).obj V)
-      (fun z : (Opens.map f).obj V ↦ z.property) s).trans (localValue_self f φ s)
+      (fun z : (Opens.map f).obj V ↦ z.2) s).trans (localValue_self f φ s)
 
 /-- **`mapOut` is the only solution of the mapping-out problem.**  A morphism whose composite with
 the unit is `φ` sends every germwise pullback to the corresponding local value, and by
@@ -573,13 +572,11 @@ lemma mapOut_unique (hH : TopCat.Presheaf.IsSheaf H)
         = ψ.app (op W₀) ((sheaf (ConcreteCategory.hom f) (typePresheaf 𝒢)).presheaf.map i.op σ) :=
           (NatTrans.naturality_apply ψ i.op σ).symm
       _ = ψ.app (op W₀) ((sheaf (ConcreteCategory.hom f) (typePresheaf 𝒢)).presheaf.map k.op
-            (ofSection.{u, u} (𝒢 := typePresheaf 𝒢) (fun z : (Opens.map f).obj V₀ ↦ z.property)
-                s₀)) := by
+            (ofSection.{u, u} (𝒢 := typePresheaf 𝒢) (fun z : (Opens.map f).obj V₀ ↦ z.2) s₀)) := by
           rw [he]
           exact congrArg _ (map_ofSection f k _ s₀).symm
       _ = H.map k.op (ψ.app (op ((Opens.map f).obj V₀))
-            (ofSection.{u, u} (𝒢 := typePresheaf 𝒢)
-                (fun z : (Opens.map f).obj V₀ ↦ z.property) s₀)) :=
+            (ofSection.{u, u} (𝒢 := typePresheaf 𝒢) (fun z : (Opens.map f).obj V₀ ↦ z.2) s₀)) :=
           NatTrans.naturality_apply ψ k.op _
       _ = localValue f φ hV₀ s₀ := by
           rw [(toPushforwardPresheaf_comp_eq_iff f φ ψ).1 hψ V₀ s₀]

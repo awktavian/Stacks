@@ -24,11 +24,9 @@ import Mathlib.CategoryTheory.CodiscreteCategory
 import Mathlib.CategoryTheory.FiberedCategory.BasedCategory
 import Mathlib.CategoryTheory.FiberedCategory.Fiber
 import Mathlib.CategoryTheory.FiberedCategory.Fibered
-import Mathlib.CategoryTheory.Functor.TypeValuedFlat
 import Mathlib.CategoryTheory.Galois.EssSurj
 import Mathlib.CategoryTheory.Limits.FormalCoproducts.ExtraDegeneracy
 import Mathlib.CategoryTheory.MorphismProperty.Representable
-import Mathlib.CategoryTheory.Presentable.Finite
 import Mathlib.CategoryTheory.Presentable.Presheaf
 import Mathlib.CategoryTheory.RegularCategory.Basic
 import Mathlib.CategoryTheory.Sites.Coherent.SheafComparison
@@ -198,7 +196,7 @@ add_to_sga "4 V 2.4.3" "more general" CategoryTheory.cechComplexFunctor
 add_to_sga "4 V 2.4.5" "special case" CategoryTheory.GrothendieckTopology.plusFunctor
 add_to_sga "4 V 2.4.5" "special case" CategoryTheory.GrothendieckTopology.plusObj
 add_to_sga "4 V 2.4.5" "special case"
-  CategoryTheory.GrothendieckTopology.preservesFiniteLimits_plusFunctor
+  CategoryTheory.GrothendieckTopology.preserveFiniteLimits_plusFunctor
 add_to_sga "4 V 2.4.5" "special case"
   CategoryTheory.GrothendieckTopology.preservesLimitsOfShape_plusFunctor
 add_to_sga "4 V 2.5.1" "special case" Module.injective_iff_ulift_injective
@@ -260,6 +258,7 @@ add_to_sga "4 V 7.2.0" "partial" AddCommGrpCat.free
 add_to_sga "4 V 7.2.0" "partial" AlgebraicTopology.AlternatingFaceMapComplex.obj
 add_to_sga "4 V 7.2.0" "partial" AlgebraicTopology.AlternatingFaceMapComplex.objD
 add_to_sga "4 V 7.2.0" "partial" AlgebraicTopology.AlternatingFaceMapComplex.obj_d_eq
+add_to_sga "4 V 7.2.0" "special case" AlgebraicTopology.SSet.singularChainComplexFunctor
 add_to_sga "4 V 7.2.0" "partial" AlgebraicTopology.alternatingFaceMapComplex
 add_to_sga "4 V 7.2.0" "partial" AlgebraicTopology.alternatingFaceMapComplex_obj_d
 add_to_sga "4 V 7.2.0" "partial" Condensed.freeAb
@@ -321,12 +320,12 @@ add_to_sga "4 V 8.1.12" "more general"
   CategoryTheory.Functor.sheafInducedTopologyEquivOfIsCoverDense
 add_to_sga "4 V 8.2.2" "special case" CategoryTheory.Limits.instIsLeftAdjointFunctorColim
 add_to_sga "4 V 8.2.2" "special case" CategoryTheory.Sheaf.instHasColimitsOfShape
-open CategoryTheory.Sheaf in
 add_to_sga "4 V 8.2.2" "special case"
-instHasExactColimitsOfShapeOfHasFiniteLimitsOfPreservesColimitsOfShapeFunctorOppositeSheafToPresheaf
+  CategoryTheory.Sheaf.instHasExactColimitsOfShapeOfHasFiniteLimitsOfPreservesColimitsOfShapeFunctorOppositeSheafToPresheaf
 add_to_sga "4 V 8.2.4" "special case" TensorProduct.directLimitLeft
 add_to_sga "4 V 8.2.4" "special case" TensorProduct.directLimitRight
 add_to_sga "4 V 8.2.11" "special case" Module.Flat.exists_factorization_of_finitePresentation
+add_to_sga "4 V 8.2.11" "special case" Module.Flat.exists_factorization_of_isFinitelyPresented
 add_to_sga "4 V 8.2.11" "(f), special case" Module.Flat.iff_forall_exists_factorization
 add_to_sga "4 VI 1.3" "Zariski case" AlgebraicGeometry.Scheme.OpenCover.compactSpace
 add_to_sga "4 VI 1.8" "(ii), special case"
@@ -415,7 +414,7 @@ add_to_sga "4 VI 1.33" "partial" MulAction.selfEquivSigmaOrbits'
 add_to_sga "4 VI 1.33" "the orbits cover E" MulAction.univ_eq_iUnion_orbit
 add_to_sga "4 VI 2.4.7" "partial" AlgebraicGeometry.instPrespectralSpaceCarrierCarrierCommRingCat
 add_to_sga "4 VI 2.15" "partial" TopologicalSpace.NoetherianSpace.isCompact
-add_to_sga "4 VI 2.15" "more general" TopologicalSpace.noetherianSpace_tfae
+add_to_sga "4 VI 2.15" "more general" TopologicalSpace.noetherianSpace_TFAE
 add_to_sga "4 VI 2.15" TopologicalSpace.noetherianSpace_iff_opens
 add_to_sga "4 VI 2.16" "more general" IsQuasiSeparated
 add_to_sga "4 VI 2.16" QuasiSeparatedSpace
@@ -432,6 +431,7 @@ add_to_sga "4 VI 2.17" LowerSet
 add_to_sga "4 VI 3.10" "Site part of 3.10" AlgebraicGeometry.Scheme.overGrothendieckTopology
 add_to_sga "4 VI 3.10" "partial" AlgebraicGeometry.Scheme.smallEtaleTopology
 add_to_sga "4 VI 3.10" "partial" AlgebraicGeometry.Scheme.smallGrothendieckTopology
+add_to_sga "4 VI 3.10" "partial" AlgebraicGeometry.Scheme.smallGrothendieckTopologyOfLE
 add_to_sga "4 VI 3.11" "b)" CategoryTheory.GrothendieckTopology.fullyFaithfulUliftYoneda
 add_to_sga "4 VI 3.11" "a)(1)" CategoryTheory.Limits.HasFiniteLimits
 add_to_sga "4 VI 3.11" "more general" CategoryTheory.Regular.hasStrongEpiMonoFactorisations
@@ -494,9 +494,8 @@ add_to_sga "4 VI 6.6" "clause (a), special case" CategoryTheory.IsCofiltered.ove
 add_to_sga "4 VI 7.1.3" "partial" CategoryTheory.Functor.IsFibered.pullbackPullbackIso
 add_to_sga "4 VI 7.1.7" "special case" CategoryTheory.conjugateEquiv
 add_to_sga "4 VI 7.3.2" "partial" CategoryTheory.Arrow
-open CategoryTheory.Functor.sheafPullbackConstruction in
 add_to_sga "4 VI 7.4.13.4" "more general"
-  instIsRightAdjointSheafSheafPushforwardContinuousOfHasWeakSheafify
+  CategoryTheory.Functor.sheafPullbackConstruction.instIsRightAdjointSheafSheafPushforwardContinuousOfHasWeakSheafify
 add_to_sga "4 VI 7.4.13.4"
   CategoryTheory.Functor.sheafPullbackConstruction.sheafAdjunctionContinuous
 add_to_sga "4 VI 7.4.13.5" "special case" CategoryTheory.Functor.isTerminal
@@ -516,9 +515,8 @@ add_to_sga "4 VI 9.0" "special case"
 add_to_sga "4 VII 1.1" AlgebraicGeometry.Scheme
 add_to_sga "4 VII 1.1" AlgebraicGeometry.Scheme.instCategory
 add_to_sga "4 VII 1.2" "more general" AlgebraicGeometry.Etale.instHasOfPostcompPropertyScheme
-open AlgebraicGeometry.Etale in
 add_to_sga "4 VII 1.2" "more general"
-  instHasOfPostcompPropertySchemeMinMorphismPropertyLocallyOfFiniteTypeFormallyUnramified
+  AlgebraicGeometry.Etale.instHasOfPostcompPropertySchemeMinMorphismPropertyLocallyOfFiniteTypeFormallyUnramified
 add_to_sga "4 VII 1.2" "more general" AlgebraicGeometry.Etale.of_comp
 add_to_sga "4 VII 1.2" AlgebraicGeometry.Scheme.Cover.mkOfCovers
 add_to_sga "4 VII 1.2" AlgebraicGeometry.Scheme.Etale
@@ -543,9 +541,8 @@ add_to_sga "4 VII 1.4" "special case" Algebra.Etale.baseChange
 add_to_sga "4 VII 1.4" "partial" AlgebraicGeometry.Etale.instFstScheme
 add_to_sga "4 VII 1.4" "special case" AlgebraicGeometry.Etale.instMorphismRestrict
 add_to_sga "4 VII 1.4" "special case" AlgebraicGeometry.Etale.instResLE
-open AlgebraicGeometry.Scheme in
 add_to_sga "4 VII 1.4" "partial"
-  instIsStableUnderBaseChangePrecoverageOfIsJointlySurjectivePreservingOfIsStableUnderBaseChange
+  AlgebraicGeometry.Scheme.instIsStableUnderBaseChangePrecoverageOfIsJointlySurjectivePreservingOfIsStableUnderBaseChange
 add_to_sga "4 VII 1.6" AlgebraicGeometry.Scheme.Etale.mk
 add_to_sga "4 VII 1.7" "partial" AlgebraicGeometry.Scheme.AffineEtale.instEssentiallySmall
 add_to_sga "4 VII 1.7" "partial"
@@ -560,9 +557,10 @@ add_to_sga "4 VII 3.1" "special case"
 add_to_sga "4 VII 3.1" "special case"
   AlgebraicGeometry.Scheme.AffineEtale.instIsOneHypercoverDenseEtaleSpecTopologySmallEtaleTopology
 add_to_sga "4 VII 3.1" "special case" AlgebraicGeometry.Scheme.AffineEtale.sheafEquiv
-open AlgebraicGeometry.Scheme in
 add_to_sga "4 VII 3.1" "special case"
-  instIsEquivalenceSheafEtaleSmallEtaleTopologyAffineEtaleTopologySheafPushforwardContinuousSpec
+  AlgebraicGeometry.Scheme.instIsEquivalenceSheafEtaleSmallEtaleTopologyAffineEtaleTopologySheafPushforwardContinuousSpec
+add_to_sga "4 VII 3.1" "special case"
+  AlgebraicGeometry.Scheme.instIsEquivalenceSheafEtaleSmallEtaleTopologyAffineEtaleTopologySheafPushforwardContinuousSpec_1
 add_to_sga "4 VII 4.0" "partial" AlgebraicGeometry.Scheme.instPreservesFiniteLimitsEtaleOverForget
 add_to_sga "4 VII 4.2" AlgebraicGeometry.Scheme.fpqcPrecoverage
 add_to_sga "4 VII 4.2" AlgebraicGeometry.Scheme.fpqcTopology
@@ -613,14 +611,14 @@ add_to_sga "4 VIII 3.4" "more general" AlgebraicGeometry.Scheme.pointSmallEtale
 add_to_sga "4 VIII 3.5" AlgebraicGeometry.Scheme.isConservativeFamilyOfPoints_pointSmallEtale'
 add_to_sga "4 VIII 3.5" "more general" AlgebraicGeometry.Scheme.isConservative_pointSmallEtale
 add_to_sga "4 VIII 3.5" CategoryTheory.ObjectProperty.IsConservativeFamilyOfPoints
-open AlgebraicGeometry.Scheme in
 add_to_sga "4 VIII 3.9" "more general"
-  instIsCofilteredElementsEtaleCompOverForgetObjOppositeFunctorTypeCoyonedaOpMk
+  AlgebraicGeometry.Scheme.instIsCofilteredElementsEtaleCompOverForgetObjOppositeFunctorTypeCoyonedaOpMk
 add_to_sga "4 VIII 3.9" "more general"
   CategoryTheory.GrothendieckTopology.Point.instIsIsoMapFunctorOppositePresheafFiberToSheafify
-open CategoryTheory.GrothendieckTopology.Point in
 add_to_sga "4 VIII 3.9" "more general"
-  instLiftingFunctorOppositeSheafPresheafToSheafWPresheafFiberSheafFiber
+  CategoryTheory.GrothendieckTopology.Point.instLiftingFunctorOppositeSheafPresheafToSheafWPresheafFiberSheafFiber
+add_to_sga "4 VIII 3.9" "more general"
+  CategoryTheory.GrothendieckTopology.Point.presheafToSheafCompSheafFiber
 add_to_sga "4 VIII 3.9" "more general"
   CategoryTheory.GrothendieckTopology.Point.presheafToSheafCompSheafFiberIso
 add_to_sga "4 VIII 3.11" AlgebraicGeometry.Scheme.fromSpecResidueField
@@ -639,7 +637,7 @@ add_to_sga "4 VIII 5.4" "special case" RingHom.finite_isStableUnderBaseChange
 add_to_sga "4 VIII 7.9" AlgebraicGeometry.Scheme.pointSmallEtale
 add_to_sga "4 VIII 7.9.1" CategoryTheory.Functor.Elements
 add_to_sga "4 VIII 7.9.1" "partial" CategoryTheory.Functor.isCofiltered_elements
-add_to_sga "4 VIII 7.9.1" CategoryTheory.Functor.Elements.instCategory
+add_to_sga "4 VIII 7.9.1" CategoryTheory.categoryOfElements
 add_to_sga "4 VIII 7.9.3" "partial" AlgebraicGeometry.instQuasiSoberCarrierCarrierCommRingCat
 add_to_sga "4 VIII 7.9.3" CategoryTheory.GrothendieckTopology.Point.presheafFiber
 add_to_sga "4 VIII 7.9.3" "more general"
@@ -785,8 +783,13 @@ add_to_sga "4 Vbis 3.0.2.2" "E = simplicial sets" SSet.Homotopy
 add_to_sga "4 Vbis 3.0.2.2" "special case" SSet.RelativeMorphism.Homotopy
 add_to_sga "4 Vbis 3.0.2.3" "E = simplicial sets"
   CategoryTheory.SimplicialObject.Homotopy.sSetChainComplexMap
+add_to_sga "4 Vbis 3.0.2.3" "E = simplicial sets"
+  CategoryTheory.SimplicialObject.Homotopy.singularChainComplexFunctorObjMap
 add_to_sga "4 Vbis 3.0.2.3" "Case E = C" CategoryTheory.SimplicialObject.Homotopy.toChainHomotopy
 add_to_sga "4 Vbis 3.0.2.3" "E = simplicial sets" SSet.Homotopy.chainComplexMap
+add_to_sga "4 Vbis 3.0.2.3" "E = simplicial sets" SSet.Homotopy.singularChainComplexFunctorObjMap
+add_to_sga "4 Vbis 3.0.2.3" "E = simplicial sets"
+  singularChainComplexFunctor_mapHomotopy_of_simplicialHomotopy
 add_to_sga "4 Vbis 3.2.3" CategoryTheory.Functor.const
 add_to_sga "4 Vbis 3.2.3" CategoryTheory.SimplicialObject.const
 add_to_sga "4 Vbis 3.3" "special case" CommRingCat.instIsStableUnderCobaseChangeFlat

@@ -29,8 +29,7 @@ subcategories of any equivalence normalized as the equivalence of Stacks 06WT is
 `e` of `AlgebraicGeometry.Stack.coherentPresentationEquivalence`, together with the normalization
 `he` of its forward functor.  The equivalence `QCoh(𝒪_𝒳) ≅ QCoh(𝒪_{[U/R]}) ≅ QCoh(U, R, s, t, c)`
 and its normalization are constructed in
-`StacksFrontier/AlgebraicGeometry/Stacks/CoherentFlatPresentationEquivalence.lean`, where
-Stacks 0GRC
+`StacksFrontier/AlgebraicGeometry/Stacks/CoherentFlatPresentationEquivalence.lean`, where Stacks 0GRC
 is registered on `AlgebraicGeometry.Stack.SelfIntersection.coherentFlatPresentationEquivalence`.
 
 ## Main definitions
@@ -102,7 +101,7 @@ that the underlying `𝒪_U`-module be coherent, and `α` is an isomorphism for 
 `AlgebraicGeometry.Space.QuasicoherentModule.isIso_alpha`, which derives it from the cocycle and
 unit laws that Stacks 0441 imposes. -/
 def coherentModules : ObjectProperty (QuasicoherentModule B S hS G) :=
-  fun M ↦ IsCoherent B S hS G.objects.obj G.objects.property M.F.obj
+  fun M ↦ IsCoherent B S hS G.objects.1 G.objects.2 M.F.obj
 
 /-- The category `Coh(U, R, s, t, c)` of coherent modules on a groupoid in algebraic spaces: the
 full subcategory of `QCoh(U, R, s, t, c)` cut out by
@@ -111,7 +110,7 @@ abbrev Coh := (coherentModules B S hS G).FullSubcategory
 
 /-- An object of `Coh(U, R, s, t, c)` has coherent underlying `𝒪_U`-module. -/
 theorem isCoherent_of_mem_coh (M : Coh B S hS G) :
-    IsCoherent B S hS G.objects.obj G.objects.property M.obj.F.obj :=
+    IsCoherent B S hS G.objects.1 G.objects.2 M.obj.F.obj :=
   M.property
 
 /-- Coherence of a module on a groupoid in algebraic spaces is invariant under isomorphism: an
@@ -120,7 +119,7 @@ isomorphism of quasi-coherent modules on the groupoid has an isomorphism of the 
 coherence of a module on an algebraic space is invariant under isomorphism by
 `AlgebraicGeometry.Space.isCoherent_of_iso`. -/
 instance : (coherentModules B S hS G).IsClosedUnderIsomorphisms where
-  of_iso e hM := isCoherent_of_iso B S hS G.objects.property ((forget G).mapIso e) hM
+  of_iso e hM := isCoherent_of_iso B S hS G.objects.2 ((forget G).mapIso e) hM
 
 end AlgebraicGeometry.Space.QuasicoherentModule
 
@@ -203,21 +202,21 @@ finite presentation from the algebraic stack of the object space `U` of the grou
 Then `e.functor.obj ℱ` lies in `Coh(U, R, s, t, c)` exactly when `ℱ` is coherent. -/
 theorem inverseImage_coherentModules_eq_quasicoherentCoherentModules
     (h𝒳 : HasPropertyOnSomeSchemeAtlas B S hS (fun T : Scheme.{u} ↦ IsLocallyNoetherian T) 𝒳)
-    (f : algebraicSpaceStack.{u, t} B S hS G.objects.obj G.objects.property ⟶ 𝒳)
+    (f : algebraicSpaceStack.{u, t} B S hS G.objects.1 G.objects.2 ⟶ 𝒳)
     (hlfp : AlgebraicStacks.IsLocallyOfFinitePresentation B S hS f)
     (hflat : AlgebraicStacks.IsFlat B S hS f) (hsurj : IsSurjective B S hS f)
     (e : quasicoherentModules B S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids ≌
       Space.QuasicoherentModule B S hS G)
     (he : ∀ ℱ : quasicoherentModules B S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids,
       (e.functor.obj ℱ).F.obj ≅
-        spaceChartRestriction B S hS 𝒳 G.objects.obj G.objects.property f ℱ.obj) :
+        spaceChartRestriction B S hS 𝒳 G.objects.1 G.objects.2 f ℱ.obj) :
     (Space.QuasicoherentModule.coherentModules B S hS G).inverseImage e.functor =
       quasicoherentCoherentModules B S hS 𝒳 := by
   funext ℱ
   have hiff := isCoherent_iff_isCoherent_spaceChartRestriction B S hS 𝒳 h𝒳 _ _ f hlfp hflat hsurj
     ℱ.obj ℱ.property
-  exact propext ⟨fun h ↦ hiff.mpr (Space.isCoherent_of_iso B S hS G.objects.property (he ℱ) h),
-    fun h ↦ Space.isCoherent_of_iso B S hS G.objects.property (he ℱ).symm (hiff.mp h)⟩
+  exact propext ⟨fun h ↦ hiff.mpr (Space.isCoherent_of_iso B S hS G.objects.2 (he ℱ) h),
+    fun h ↦ Space.isCoherent_of_iso B S hS G.objects.2 (he ℱ).symm (hiff.mp h)⟩
 
 /-- **The restriction of a presentation equivalence to the coherent subcategories.**  In the
 situation of Stacks 0GRC, an equivalence `e : QCoh(𝒪_𝒳) ≌ QCoh(U, R, s, t, c)` whose forward
@@ -231,14 +230,14 @@ carries no tag; Stacks 0GRC is registered on
 the constructed equivalence. -/
 noncomputable def coherentPresentationEquivalence
     (h𝒳 : HasPropertyOnSomeSchemeAtlas B S hS (fun T : Scheme.{u} ↦ IsLocallyNoetherian T) 𝒳)
-    (f : algebraicSpaceStack.{u, t} B S hS G.objects.obj G.objects.property ⟶ 𝒳)
+    (f : algebraicSpaceStack.{u, t} B S hS G.objects.1 G.objects.2 ⟶ 𝒳)
     (hlfp : AlgebraicStacks.IsLocallyOfFinitePresentation B S hS f)
     (hflat : AlgebraicStacks.IsFlat B S hS f) (hsurj : IsSurjective B S hS f)
     (e : quasicoherentModules B S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids ≌
       Space.QuasicoherentModule B S hS G)
     (he : ∀ ℱ : quasicoherentModules B S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids,
       (e.functor.obj ℱ).F.obj ≅
-        spaceChartRestriction B S hS 𝒳 G.objects.obj G.objects.property f ℱ.obj) :
+        spaceChartRestriction B S hS 𝒳 G.objects.1 G.objects.2 f ℱ.obj) :
     Coh.{u, u, t} B S hS 𝒳 ≌ Space.QuasicoherentModule.Coh B S hS G :=
   (cohEquivQuasicoherentCoherent B S hS 𝒳).trans
     (e.congrFullSubcategory (inverseImage_coherentModules_eq_quasicoherentCoherentModules
@@ -261,7 +260,7 @@ The inverse image is the one of Stacks 03LU, which is the functor the forward fu
 Stacks 03M3 is built from. -/
 def chartCoherentQuasicoherentSheaves :
     ObjectProperty (QuasicoherentSheaves.{u, u} B S hS X.obj X.property) :=
-  fun ℱ ↦ IsCoherent B S hS G.objects.obj G.objects.property ((modulePullback B S hS φ).obj ℱ.obj)
+  fun ℱ ↦ IsCoherent B S hS G.objects.1 G.objects.2 ((modulePullback B S hS φ).obj ℱ.obj)
 
 /-- The category `Coh(𝒪_X)` read at a chart: the full subcategory of `QCoh(𝒪_X)` cut out by
 `AlgebraicGeometry.Space.chartCoherentQuasicoherentSheaves`. -/
@@ -280,8 +279,8 @@ theorem inverseImage_coherentModules_eq_chartCoherentQuasicoherentSheaves
         (quasicoherentFromSpaceBase B S hS G φ hφ) =
       chartCoherentQuasicoherentSheaves B S hS G φ := by
   funext ℱ
-  change IsCoherent B S hS G.objects.obj G.objects.property (spaceBaseObj B S hS G φ hφ ℱ).F.obj =
-    IsCoherent B S hS G.objects.obj G.objects.property ((modulePullback B S hS φ).obj ℱ.obj)
+  show IsCoherent B S hS G.objects.1 G.objects.2 (spaceBaseObj B S hS G φ hφ ℱ).F.obj =
+    IsCoherent B S hS G.objects.1 G.objects.2 ((modulePullback B S hS φ).obj ℱ.obj)
   rw [spaceBaseObj_F_obj]
 
 /-- **Stacks 0GRC for the equivalence of Stacks 03M3, with nothing carried.**  Let
@@ -301,7 +300,7 @@ algebraic stack and the equivalence of Stacks 06WT, whereas the base here is an 
 space. -/
 noncomputable def coherentFromSpaceBaseEquivalence (hφet : IsEtale B S hS φ.hom)
     (hφ : G.target ≫ φ = G.source ≫ φ)
-    (hcov : IsEtaleCovering B S hS (fun _ : Unit => G.objects.obj) (fun _ => φ.hom))
+    (hcov : IsEtaleCovering B S hS (fun _ : Unit => G.objects.1) (fun _ => φ.hom))
     (hrep : yoneda.relativelyRepresentable φ.hom)
     (hpb : IsPullback G.target.hom G.source.hom φ.hom φ.hom) :
     CohAtChart B S hS G φ ≌ QuasicoherentModule.Coh B S hS G :=

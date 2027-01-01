@@ -497,18 +497,17 @@ private theorem isFinite_representingMap_of_relativeFinite
     (eG : StacksRepresentableCFG.EquivalenceOver 𝒞.val.p
       (presheafOfCategories (G ⋙ typeToCat)).p)
     (hfin : ∀ (Z : BigFppfOver B S hS)
-      (y : BigFppfOver B Z.left.obj Z.left.property ⥤ 𝒞.val.obj)
+      (y : BigFppfOver B Z.left.1 Z.left.2 ⥤ 𝒞.val.obj)
       (_hy : y ⋙ 𝒞.val.p = Over.map Z.hom)
-      (T : (BigFppfOver B Z.left.obj Z.left.property)ᵒᵖ ⥤ Type u)
-      (hT : IsAlgebraicSpace B Z.left.obj Z.left.property T),
+      (T : (BigFppfOver B Z.left.1 Z.left.2)ᵒᵖ ⥤ Type u)
+      (hT : IsAlgebraicSpace B Z.left.1 Z.left.2 T),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map Z.hom) 𝒜.val.p 𝒞.val.p y
           (CatFiberedInGroupoids.homFunctor a))
         (presheafOfCategories (T ⋙ typeToCat)).p) →
       Space.IsFinite B S hS
         (algebraicSpaceMap B S hS Z
-          ((spacesOverSmallerBaseFunctor B Z.left.obj S Z.left.property hS Z.hom).obj
-              ⟨T, hT⟩)).hom) :
+          ((spacesOverSmallerBaseFunctor B Z.left.1 S Z.left.2 hS Z.hom).obj ⟨T, hT⟩)).hom) :
     Space.IsFinite B S hS (representingMap B S hS 𝒜 𝒞 F G eF eG a) := by
   intro Z hZ ξ
   obtain ⟨T, hT, ⟨eT⟩⟩ := ha Z
@@ -532,15 +531,14 @@ private theorem isFinite_representingMap_of_relativeFinite
       (ObjectProperty.ι _).mapIso (Arrow.rightFunc.mapIso e.symm),
       congrArg InducedCategory.Hom.hom (Arrow.w e.inv)⟩
   -- the structural morphism of that extension is the morphism Stacks 03YK tests
-  set j := (spacesOverSmallerBaseFunctorForgetIso B Z.left.obj S Z.left.property hS
-      Z.hom).app ⟨T, hT⟩
+  set j := (spacesOverSmallerBaseFunctorForgetIso B Z.left.1 S Z.left.2 hS Z.hom).app ⟨T, hT⟩
   have hstruct : j.hom ≫ OverShriek.relocalizeToYoneda Z.hom T =
       (algebraicSpaceMap B S hS Z
-        ((spacesOverSmallerBaseFunctor B Z.left.obj S Z.left.property hS Z.hom).obj
-            ⟨T, hT⟩)).hom := by
-    rw [← Iso.eq_inv_comp]
+        ((spacesOverSmallerBaseFunctor B Z.left.1 S Z.left.2 hS Z.hom).obj ⟨T, hT⟩)).hom := by
+    apply (cancel_epi j.inv).mp
+    simp only [Iso.inv_hom_id_assoc]
     ext W s
-    exact (spacesOverSmallerBaseFunctor_hom_app_forgetIso_inv_app B Z.left.obj S Z.left.property hS
+    exact (spacesOverSmallerBaseFunctor_hom_app_forgetIso_inv_app B Z.left.1 S Z.left.2 hS
       Z.hom ⟨T, hT⟩ W s).symm
   obtain ⟨V, p, i₀, hVaff, hpfin, hpb0⟩ :=
     hfin Z (CatFiberedInGroupoids.homFunctor (schemePointMap B S hS Z G eG ξ))
@@ -550,12 +548,12 @@ private theorem isFinite_representingMap_of_relativeFinite
     pullback.snd ξ (representingMap B S hS 𝒜 𝒞 F G eF eG a), hVaff, hpfin, ?_⟩
   have hcomm : (j.hom ≫ iL.hom) ≫ pullback.fst ξ (representingMap B S hS 𝒜 𝒞 F G eF eG a) =
       (algebraicSpaceMap B S hS Z
-        ((spacesOverSmallerBaseFunctor B Z.left.obj S Z.left.property hS Z.hom).obj
+        ((spacesOverSmallerBaseFunctor B Z.left.1 S Z.left.2 hS Z.hom).obj
           ⟨T, hT⟩)).hom ≫ iR.hom := by
     rw [Category.assoc, hw, ← hstruct, Category.assoc]
   have hisosq : IsPullback (j.hom ≫ iL.hom)
       (algebraicSpaceMap B S hS Z
-        ((spacesOverSmallerBaseFunctor B Z.left.obj S Z.left.property hS Z.hom).obj ⟨T, hT⟩)).hom
+        ((spacesOverSmallerBaseFunctor B Z.left.1 S Z.left.2 hS Z.hom).obj ⟨T, hT⟩)).hom
       (pullback.fst ξ (representingMap B S hS 𝒜 𝒞 F G eF eG a)) iR.hom :=
     IsPullback.of_horiz_isIso ⟨hcomm⟩
   have hchain := (hpb0.paste_horiz hisosq).paste_horiz
@@ -581,18 +579,17 @@ private theorem isLocallyOfFinitePresentation_representingMap_of_relativeFiniteP
     (eG : StacksRepresentableCFG.EquivalenceOver 𝒞.val.p
       (presheafOfCategories (G ⋙ typeToCat)).p)
     (hfp : ∀ (Z : BigFppfOver B S hS)
-      (y : BigFppfOver B Z.left.obj Z.left.property ⥤ 𝒞.val.obj)
+      (y : BigFppfOver B Z.left.1 Z.left.2 ⥤ 𝒞.val.obj)
       (_hy : y ⋙ 𝒞.val.p = Over.map Z.hom)
-      (T : (BigFppfOver B Z.left.obj Z.left.property)ᵒᵖ ⥤ Type u)
-      (hT : IsAlgebraicSpace B Z.left.obj Z.left.property T),
+      (T : (BigFppfOver B Z.left.1 Z.left.2)ᵒᵖ ⥤ Type u)
+      (hT : IsAlgebraicSpace B Z.left.1 Z.left.2 T),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map Z.hom) 𝒜.val.p 𝒞.val.p y
           (CatFiberedInGroupoids.homFunctor a))
         (presheafOfCategories (T ⋙ typeToCat)).p) →
       Space.IsFinitePresentation B S hS
         (algebraicSpaceMap B S hS Z
-          ((spacesOverSmallerBaseFunctor B Z.left.obj S Z.left.property hS Z.hom).obj
-              ⟨T, hT⟩)).hom) :
+          ((spacesOverSmallerBaseFunctor B Z.left.1 S Z.left.2 hS Z.hom).obj ⟨T, hT⟩)).hom) :
     Space.IsLocallyOfFinitePresentation B S hS
       (representingMap B S hS 𝒜 𝒞 F G eF eG a) := by
   have hbase := Space.isLocallyOfFinitePresentation_isStableUnderBaseChange B S hS

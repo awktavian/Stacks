@@ -88,7 +88,7 @@ universe of the schemes.
 
 The content is `AlgebraicGeometry.SmallEtale.essentiallySmall`; this restates it for the
 projection of `AlgebraicGeometry.smallEtaleRingedSite`, which instance search does not unfold. -/
-public theorem smallEtaleRingedSite_essentiallySmall :
+public instance smallEtaleRingedSite_essentiallySmall :
     EssentiallySmall.{u} (smallEtaleRingedSite B S hS).C := by
   change EssentiallySmall.{u} (SmallEtale B S hS)
   infer_instance
@@ -98,7 +98,7 @@ small étale ringed site of `S`.
 
 The content is `AlgebraicGeometry.SmallEtale.hasSheafify`; this restates it for the projections of
 `AlgebraicGeometry.smallEtaleRingedSite`, which instance search does not unfold. -/
-public theorem smallEtaleRingedSite_hasSheafify :
+public instance smallEtaleRingedSite_hasSheafify :
     HasSheafify (smallEtaleRingedSite B S hS).J AddCommGrpCat.{u} := by
   change HasSheafify (SmallEtale.topology B S hS) AddCommGrpCat.{u}
   infer_instance
@@ -110,7 +110,7 @@ bijective ones.
 The content is `AlgebraicGeometry.SmallEtale.wEqualsLocallyBijective`; this restates it for the
 projections of `AlgebraicGeometry.smallEtaleRingedSite`, which instance search does not
 unfold. -/
-public theorem smallEtaleRingedSite_wEqualsLocallyBijective :
+public instance smallEtaleRingedSite_wEqualsLocallyBijective :
     (smallEtaleRingedSite B S hS).J.WEqualsLocallyBijective AddCommGrpCat.{u} := by
   change (SmallEtale.topology B S hS).WEqualsLocallyBijective AddCommGrpCat.{u}
   infer_instance
@@ -122,7 +122,7 @@ sheaves-of-modules API consumes.
 A slice of an essentially small category is essentially small
 (`Stacks.essentiallySmall_over`), so this is again
 `CategoryTheory.hasSheafifyEssentiallySmallSite`. -/
-public theorem smallEtaleRingedSite_hasSheafify_over :
+public instance smallEtaleRingedSite_hasSheafify_over :
     ∀ U : (smallEtaleRingedSite B S hS).C,
       HasSheafify ((smallEtaleRingedSite B S hS).J.over U) AddCommGrpCat.{u} := by
   change ∀ U : SmallEtale B S hS,
@@ -131,12 +131,10 @@ public theorem smallEtaleRingedSite_hasSheafify_over :
   have : EssentiallySmall.{u} (Over U) := Stacks.essentiallySmall_over.{u} U
   exact hasSheafifyEssentiallySmallSite.{u} _ _
 
-attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_hasSheafify_over
-
 /-- On every slice of the small étale ringed site of `S`, the morphisms of presheaves of abelian
 groups with sections in the universe of the schemes which sheafification inverts are exactly the
 locally bijective ones, in the `∀`-quantified form that the sheaves-of-modules API consumes. -/
-public theorem smallEtaleRingedSite_wEqualsLocallyBijective_over :
+public instance smallEtaleRingedSite_wEqualsLocallyBijective_over :
     ∀ U : (smallEtaleRingedSite B S hS).C,
       ((smallEtaleRingedSite B S hS).J.over U).WEqualsLocallyBijective AddCommGrpCat.{u} := by
   change ∀ U : SmallEtale B S hS,
@@ -144,8 +142,6 @@ public theorem smallEtaleRingedSite_wEqualsLocallyBijective_over :
   intro U
   have : EssentiallySmall.{u} (Over U) := Stacks.essentiallySmall_over.{u} U
   exact .ofEssentiallySmall.{u} _
-
-attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_wEqualsLocallyBijective_over
 
 namespace SmallEtale
 

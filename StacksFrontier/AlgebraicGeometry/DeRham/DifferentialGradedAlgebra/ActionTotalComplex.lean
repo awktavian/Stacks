@@ -6,6 +6,8 @@ public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.GradedForgetColimi
 
 @[expose] public section
 
+attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf
 
 open CategoryTheory Opposite TopologicalSpace
 open scoped TensorProduct
@@ -30,31 +32,34 @@ noncomputable def dgActionPresheafMap (n i : ℤ) :
 right differential graded module, on the tensor product of sheaves of modules. -/
 noncomputable def dgActionComponent (n i : ℤ) :
     ((sheafTensor A).obj (M.complex.X n)).obj (𝒜.complex.X i) ⟶ M.complex.X (n + i) :=
-  ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction A).homEquiv _ _).symm
+  (PresheafOfModules.sheafificationHomEquiv (𝟙 (ringSheaf A).obj)).symm
     (dgActionPresheafMap M n i)
 
 /-- The action on a local pure tensor is the action of the module. -/
 theorem dgActionComponent_unit_apply (n i : ℤ) (U : (Opens X.carrier)ᵒᵖ)
     (x : (M.complex.X n).val.obj U) (y : (𝒜.complex.X i).val.obj U) :
     (dgActionComponent M n i).val.app U
-        (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction A).unit.app
+        (((PresheafOfModules.sheafificationAdjunction (R := ringSheaf A)
+          (𝟙 (ringSheaf A).obj)).unit.app
           (PresheafOfModules.tensorObj (M.complex.X n).val (𝒜.complex.X i).val)).app U
             (x ⊗ₜ[A.obj.obj U] y)) =
       (M.mul n i).app U x y :=
-  PresheafOfModules.hom_congr_apply'
-    (Stacks.SheafOfModules.Tensor.sheafificationAdjunction_unit_comp_homEquiv_symm (R := A)
-      (N := M.complex.X (n + i)) (dgActionPresheafMap M n i)) U _
+  lift_unit_apply (Opens.grothendieckTopology X.carrier) (𝟙 (ringSheaf A).obj)
+    (PresheafOfModules.tensorObj (O := A.obj) (M.complex.X n).val (𝒜.complex.X i).val)
+    (M.complex.X (n + i)) (dgActionPresheafMap M n i) U (x ⊗ₜ[A.obj.obj U] y)
 
 /-- Two morphisms out of a tensor product of sheaves of modules agree as soon as they agree on
 the sheafification-unit images of local pure tensors. -/
 theorem sheafTensor_hom_ext {P Q N : _root_.SheafOfModules.{u} (ringSheaf A)}
     {f g : ((sheafTensor A).obj P).obj Q ⟶ N}
     (h : ∀ (U : (Opens X.carrier)ᵒᵖ) (x : P.val.obj U) (y : Q.val.obj U),
-      f.val.app U (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction A).unit.app
-          (PresheafOfModules.tensorObj P.val Q.val)).app U (x ⊗ₜ[A.obj.obj U] y)) =
-        g.val.app U (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction A).unit.app
-          (PresheafOfModules.tensorObj P.val Q.val)).app U (x ⊗ₜ[A.obj.obj U] y))) : f = g := by
-  refine ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction A).homEquiv _ _).injective ?_
+      f.val.app U (((PresheafOfModules.sheafificationAdjunction (R := ringSheaf A)
+          (𝟙 (ringSheaf A).obj)).unit.app (PresheafOfModules.tensorObj P.val Q.val)).app U
+            (x ⊗ₜ[A.obj.obj U] y)) =
+        g.val.app U (((PresheafOfModules.sheafificationAdjunction (R := ringSheaf A)
+          (𝟙 (ringSheaf A).obj)).unit.app (PresheafOfModules.tensorObj P.val Q.val)).app U
+            (x ⊗ₜ[A.obj.obj U] y))) : f = g := by
+  refine (PresheafOfModules.sheafificationHomEquiv (𝟙 (ringSheaf A).obj)).injective ?_
   refine PresheafOfModules.hom_ext fun U => ModuleCat.MonoidalCategory.tensor_ext fun x y => ?_
   exact (sheafificationHomEquiv_apply _ U _).trans
     ((h U x y).trans (sheafificationHomEquiv_apply _ U _).symm)
@@ -86,7 +91,7 @@ theorem dgActionComponent_d (n i : ℤ) :
           (𝒜.complex.d i (i + 1)) ≫ dgActionComponent M n (i + 1) ≫
             (M.complex.XIsoOfEq (show n + (i + 1) = n + i + 1 by omega)).hom) := by
   refine sheafTensor_hom_ext fun U x y => ?_
-  change homEvalAt (N := M.complex.X (n + i + 1)) U _
+  show homEvalAt (N := M.complex.X (n + i + 1)) U _
       (dgActionComponent M n i ≫ M.complex.d (n + i) (n + i + 1)) =
     homEvalAt (P := ((sheafTensor A).obj (M.complex.X n)).obj (𝒜.complex.X i))
       (N := M.complex.X (n + i + 1)) U _
@@ -97,7 +102,7 @@ theorem dgActionComponent_d (n i : ℤ) :
           (𝒜.complex.d i (i + 1)) ≫ dgActionComponent M n (i + 1) ≫
             (M.complex.XIsoOfEq (show n + (i + 1) = n + i + 1 by omega)).hom))
   rw [map_add, map_zsmul]
-  change (M.complex.d (n + i) (n + i + 1)).val.app U ((dgActionComponent M n i).val.app U _) =
+  show (M.complex.d (n + i) (n + i + 1)).val.app U ((dgActionComponent M n i).val.app U _) =
     (M.complex.XIsoOfEq _).hom.val.app U ((dgActionComponent M (n + 1) i).val.app U
         ((((sheafTensor A).map (M.complex.d n (n + 1))).app (𝒜.complex.X i)).val.app U _)) +
       (Int.negOnePow n : ℤ) • (M.complex.XIsoOfEq _).hom.val.app U
@@ -148,7 +153,7 @@ private theorem ι_d_dgActionDesc (n i : ℤ) :
       (show (ComplexShape.up ℤ).Rel n (n + 1) from rfl) i (n + i + 1) hπ₁,
     HomologicalComplex.mapBifunctor.d₂_eq _ _ _ _ n
       (show (ComplexShape.up ℤ).Rel i (i + 1) from rfl) (n + i + 1) hπ₂,
-    Linear.units_smul_comp, ι_dgActionDesc]
+    Linear.units_smul_comp, ι_dgActionDesc, ι_dgActionDesc_assoc]
   have e₁ : ComplexShape.ε₁ (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ) (n, i) =
     1 := rfl
   have e₂ : ComplexShape.ε₂ (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ) (n, i) =
@@ -166,7 +171,7 @@ noncomputable def dgAction : dgActionSource M ⟶ M.complex where
     obtain rfl : n + i = k := hni
     refine ((ι_dgActionDesc_assoc M n i (n + i) rfl _).trans ?_).trans
       (ι_d_dgActionDesc M n i).symm
-    simp only [HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom]
+    simp only [HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom, Category.comp_id]
     exact dgActionComponent_d M n i
 
 /-- The degree-`k` component of `dgAction M` is `dgActionDesc M k`. -/
@@ -181,7 +186,7 @@ theorem dgActionComponent_naturality
         dgActionComponent N n i =
       dgActionComponent M n i ≫ f.toHomologicalComplex.f (n + i) := by
   refine sheafTensor_hom_ext fun U x y => ?_
-  change (dgActionComponent N n i).val.app U
+  show (dgActionComponent N n i).val.app U
       ((((sheafTensor A).map (f.toHomologicalComplex.f n)).app (𝒜.complex.X i)).val.app U _) =
     (f.toHomologicalComplex.f (n + i)).val.app U ((dgActionComponent M n i).val.app U _)
   rw [tensorFunctor_map_unit_apply (A := A), dgActionComponent_unit_apply,
@@ -232,7 +237,7 @@ theorem dgAction_shift (n : ℤ) (N : _root_.SheafOfModules.DifferentialGradedMo
     p q k hpq (p + n) (k + n) rfl rfl
   rw [dgAction_f, ι_dgActionDesc, HomologicalComplex.comp_f, ← Category.assoc, eR]
   simp only [CochainComplex.shiftFunctorObjXIso, HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom,
-    Iso.refl_inv, Category.id_comp,
+    Iso.refl_inv, CategoryTheory.Functor.map_id, NatTrans.id_app, Category.id_comp,
     Category.assoc, CochainComplex.shiftFunctor_map_f', dgAction_f, ι_dgActionDesc]
   have hid : ((sheafTensor A).map (𝟙 (M.complex.X (p + n)))).app (𝒜.complex.X q) = 𝟙 _ := by
     rw [CategoryTheory.Functor.map_id, NatTrans.id_app]

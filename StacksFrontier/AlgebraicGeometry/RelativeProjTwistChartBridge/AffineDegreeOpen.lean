@@ -60,8 +60,7 @@ not done.
 
 The morphism is not shown here to lie over the base either, and that is a limitation of this
 file and **not** of the repository: there is something to feed
-`Stacks.AlgebraicGeometry.RelativeProjTwistChartBridge.pullbackTwistIso_over_base`.
-`MorphismToProjUniversal.IsCompatible`, the strict equivalence
+`Stacks.AlgebraicGeometry.RelativeProjTwistChartBridge.pullbackTwistIso_over_base`. `MorphismToProjUniversal.IsCompatible`, the strict equivalence
 `existsUnique_hom_toDegreeOpen` delivers, is indeed a condition on sections only and says nothing
 about `φ` composed with the structure morphism; but
 `Stacks.AlgebraicGeometry.RelativeProjQcohSheaf.Quadruple.toProj_classifyingHom_comp_toSpecZero`
@@ -139,7 +138,7 @@ theorem mem_degreeOpen_toProj_topChart
     (toProj (A.grading (⊤ : S.Opens)) φ ≫ topChart A hS).base t ∈
       (relativeProj A).degreeOpen d := by
   refine (relativeProj A).chart_image_degreeOpen_le (⊤ : S.Opens) hS d ?_
-  exact ⟨(φ.base t).val, (φ.base t).property, rfl⟩
+  exact ⟨(φ.base t).1, (φ.base t).2, rfl⟩
 
 /-! ### The degree-one datum, absolute to relative -/
 

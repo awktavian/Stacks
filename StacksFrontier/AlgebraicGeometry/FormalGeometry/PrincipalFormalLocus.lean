@@ -85,8 +85,7 @@ constructed comparison map of locally fractional sections, and
 `Stacks.Algebraization.isIso_comparisonMap_principalTilde` for the map defined here.
 
 The injectivity half needs no associated-point hypothesis, such as the one of
-`isIso_principalComparisonMap_of_associatedPoints_of_realized`: the hypothesis is unnecessary, and
-it is not even available under 0EIH's own
+`isIso_principalComparisonMap_of_associatedPoints_of_realized`: the hypothesis is unnecessary, and it is not even available under 0EIH's own
 hypotheses — take `𝔞 = (f)`, so that `U ∩ V(f) = ∅` and no associated point of a nonzero
 `M̃|_U` specializes into the formal locus. Injectivity of a colimit over *shrinking*
 neighbourhoods never needed a section to vanish on the neighbourhood it started on: the locus
@@ -121,15 +120,15 @@ point of `U` whose prime contains `(f)` exactly when it contains every point of 
 contains `f`. -/
 theorem contains_vanishing_span_singleton_iff (A : Type u) [CommRing A] (a : Ideal A) (f : A)
     (W : (complementZeroLocus A a : Scheme).Opens) :
-    (∀ x : (complementZeroLocus A a : Scheme), Ideal.span {f} ≤ x.val.asIdeal → x ∈ W) ↔
-      ∀ x : (complementZeroLocus A a : Scheme), f ∈ x.val.asIdeal → x ∈ W := by
+    (∀ x : (complementZeroLocus A a : Scheme), Ideal.span {f} ≤ x.1.asIdeal → x ∈ W) ↔
+      ∀ x : (complementZeroLocus A a : Scheme), f ∈ x.1.asIdeal → x ∈ W := by
   simp only [Ideal.span_singleton_le_iff_mem]
 
 /-- A neighbourhood of the formal locus of a principal ideal, built from an open of
 `U = Spec(A) ∖ V(𝔞)` containing every point of `U` at which `f` vanishes. -/
 def OpensNearVanishing.ofSpanSingleton {A : Type u} [CommRing A] {a : Ideal A} (f : A)
     (W : (complementZeroLocus A a : Scheme).Opens)
-    (hW : ∀ x : (complementZeroLocus A a : Scheme), f ∈ x.val.asIdeal → x ∈ W) :
+    (hW : ∀ x : (complementZeroLocus A a : Scheme), f ∈ x.1.asIdeal → x ∈ W) :
     OpensNearVanishing A (Ideal.span {f}) a where
   openSet := W
   contains_vanishing := (contains_vanishing_span_singleton_iff A a f W).2 hW
@@ -138,7 +137,7 @@ def OpensNearVanishing.ofSpanSingleton {A : Type u} [CommRing A] {a : Ideal A} (
 @[simp]
 theorem OpensNearVanishing.ofSpanSingleton_openSet {A : Type u} [CommRing A] {a : Ideal A}
     (f : A) (W : (complementZeroLocus A a : Scheme).Opens)
-    (hW : ∀ x : (complementZeroLocus A a : Scheme), f ∈ x.val.asIdeal → x ∈ W) :
+    (hW : ∀ x : (complementZeroLocus A a : Scheme), f ∈ x.1.asIdeal → x ∈ W) :
     (OpensNearVanishing.ofSpanSingleton f W hW).openSet = W :=
   rfl
 
@@ -179,7 +178,7 @@ morphism of abelian groups is an isomorphism. -/
 theorem isIso_comparisonMap_of_associatedPoints_of_realized [IsNoetherianRing A] [F.IsCoherent]
     (hAss : ∀ x : (complementZeroLocus A a : Scheme),
       x ∈ Stacks.Divisors.associatedPoints F →
-      ∃ y : (complementZeroLocus A a : Scheme), x ⤳ y ∧ I ≤ y.val.asIdeal)
+      ∃ y : (complementZeroLocus A a : Scheme), x ⤳ y ∧ I ≤ y.1.asIdeal)
     (hreal : ∀ s : ToType (limit (formalSections A I a F)),
       ∃ (V : OpensNearVanishing A I a) (t : ToType ((sectionsNearVanishing A I a F).obj V)),
         ConcreteCategory.hom (comparisonAt A I a F V) t = s) :
@@ -210,7 +209,7 @@ theorem isIso_principalComparisonMap_of_associatedPoints_of_realized (A : Type u
     [(complementTilde A a M).IsCoherent]
     (hAss : ∀ x : (complementZeroLocus A a : Scheme),
       x ∈ Stacks.Divisors.associatedPoints (complementTilde A a M) →
-      ∃ y : (complementZeroLocus A a : Scheme), x ⤳ y ∧ f ∈ y.val.asIdeal)
+      ∃ y : (complementZeroLocus A a : Scheme), x ⤳ y ∧ f ∈ y.1.asIdeal)
     (hreal : ∀ s : ToType (limit (formalSections A (Ideal.span {f}) a (complementTilde A a M))),
       ∃ (V : OpensNearVanishing A (Ideal.span {f}) a)
         (t : ToType ((sectionsNearVanishing A (Ideal.span {f}) a

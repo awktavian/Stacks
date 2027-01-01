@@ -105,9 +105,9 @@ theorem ord_eq_ringOrd_germ {Y : Scheme.{u}} [IsIntegral Y] [IsLocallyNoetherian
   have hff : Y.germToFunctionField V t ≠ 0 := fun h =>
     ht (Scheme.germToFunctionField_injective Y V (by simpa using h))
   rw [Scheme.ord_eq_iff hco hff]
-  change (Ring.ordFrac (Y.presheaf.stalk ξ)) _ = _
+  show (Ring.ordFrac (Y.presheaf.stalk ξ)) _ = _
   rw [← Scheme.algebraMap_germ_eq_germToFunctionField Y hξV t,
-    Ring.ordFrac_eq_ord _,
+    Ring.ordFrac_eq_ord _ hgerm,
     Ring.ordMonoidWithZeroHom_eq_coe _ (mem_nonZeroDivisors_of_ne_zero hgerm) hn]
 
 /-- The order of vanishing at a codimension-one point of a local equation for a closed subscheme
@@ -117,25 +117,25 @@ The hypothesis `hZt` is that the stalk of the ideal sheaf of `Z` at the point is
 the germ of `t`, which is what it means for `t` to be a local equation for `Z` there. -/
 theorem ord_eq_componentMultiplicity {Y : Scheme.{u}} [IsIntegral Y] [IsLocallyNoetherian Y]
     (Z : Y.IdealSheafData) (ξ : genericPoints Z.subscheme)
-    (hco : coheight (Z.subschemeι ξ.val) = 1)
-    {V : Y.Opens} [Nonempty V] (hξV : Z.subschemeι ξ.val ∈ V) (t : Γ(Y, V)) (ht : t ≠ 0)
-    (hZt : IdealSheafData.stalk Z (Z.subschemeι ξ.val) =
-      Ideal.span {(Y.presheaf.germ V (Z.subschemeι ξ.val) hξV).hom t}) :
-    Y.ord (Y.germToFunctionField V t) (Z.subschemeι ξ.val) =
+    (hco : coheight (Z.subschemeι ξ.1) = 1)
+    {V : Y.Opens} [Nonempty V] (hξV : Z.subschemeι ξ.1 ∈ V) (t : Γ(Y, V)) (ht : t ≠ 0)
+    (hZt : IdealSheafData.stalk Z (Z.subschemeι ξ.1) =
+      Ideal.span {(Y.presheaf.germ V (Z.subschemeι ξ.1) hξV).hom t}) :
+    Y.ord (Y.germToFunctionField V t) (Z.subschemeι ξ.1) =
       componentMultiplicity Z.subschemeι ξ := by
-  have : Ring.KrullDimLE 1 (Y.presheaf.stalk (Z.subschemeι ξ.val)) :=
+  have : Ring.KrullDimLE 1 (Y.presheaf.stalk (Z.subschemeι ξ.1)) :=
     krullDimLE_of_coheight_le hco.le
   have hgerm := germ_hom_ne_zero hξV ht
-  have htop : Ring.ord (Y.presheaf.stalk (Z.subschemeι ξ.val))
-      ((Y.presheaf.germ V (Z.subschemeι ξ.val) hξV).hom t) ≠ ⊤ :=
+  have htop : Ring.ord (Y.presheaf.stalk (Z.subschemeι ξ.1))
+      ((Y.presheaf.germ V (Z.subschemeι ξ.1) hξV).hom t) ≠ ⊤ :=
     Ring.ord_ne_top (mem_nonZeroDivisors_of_ne_zero hgerm)
-  have hlen : Module.length (Y.presheaf.stalk (Z.subschemeι ξ.val))
-      (Y.presheaf.stalk (Z.subschemeι ξ.val) ⧸ IdealSheafData.stalk Z (Z.subschemeι ξ.val)) =
-      Ring.ord (Y.presheaf.stalk (Z.subschemeι ξ.val))
-        ((Y.presheaf.germ V (Z.subschemeι ξ.val) hξV).hom t) := by
+  have hlen : Module.length (Y.presheaf.stalk (Z.subschemeι ξ.1))
+      (Y.presheaf.stalk (Z.subschemeι ξ.1) ⧸ IdealSheafData.stalk Z (Z.subschemeι ξ.1)) =
+      Ring.ord (Y.presheaf.stalk (Z.subschemeι ξ.1))
+        ((Y.presheaf.germ V (Z.subschemeι ξ.1) hξV).hom t) := by
     rw [hZt]; rfl
   rw [componentMultiplicity_eq_length_stalk,
-    ← Stacks.Blowup.Colength.length_idealStalk_quotient_eq_subschemeStalk Z ξ.val, hlen,
+    ← Stacks.Blowup.Colength.length_idealStalk_quotient_eq_subschemeStalk Z ξ.1, hlen,
     ord_eq_ringOrd_germ hco hξV t ht (ENat.natCast_toNat htop).symm]
 
 /-- A locally principal closed subscheme of an irreducible scheme whose generic point it misses
@@ -156,7 +156,7 @@ theorem exists_germ_span_eq_stalk_of_isLocallyPrincipal {Y : Scheme.{u}} [Irredu
   refine ⟨U, hxU, t, ?_, ?_⟩
   · intro h0
     have hηU : genericPoint Y ∈ (U : Set Y) :=
-      ((genericPoint_spec Y).mem_open_set_iff (U : Y.Opens).is_open').mpr (by simpa using ⟨x, hxU⟩)
+      ((genericPoint_spec Y).mem_open_set_iff (U : Y.Opens).2).mpr (by simpa using ⟨x, hxU⟩)
     refine hgen ((Scheme.IdealSheafData.mem_support_iff_of_mem hηU).mpr ?_)
     rw [hspan, Scheme.zeroLocus_span, h0]
     simp
@@ -168,9 +168,9 @@ coefficients are supported on the images of the generic points of the components
 theorem cycleAssociatedToClosedSubscheme_apply_eq_zero_of_notMem_range (C : ChowSituation.{u})
     {Y Z : Scheme.{u}} (p : Y ⟶ C.S) [LocallyOfFiniteType p] (i : Z ⟶ Y)
     [IsClosedImmersion i] (k : ℤ) {x : Y} (hx : x ∉ Set.range i.base) :
-    (cycleAssociatedToClosedSubscheme C p i k).val x = 0 :=
+    (cycleAssociatedToClosedSubscheme C p i k).1 x = 0 :=
   cycleAssociatedToClosedSubscheme_apply_eq_zero C p i k x
-    fun ⟨ξ, hξ, _⟩ => hx ⟨ξ.val, hξ⟩
+    fun ⟨ξ, hξ, _⟩ => hx ⟨ξ.1, hξ⟩
 
 /-- At a codimension-one point of a closed subscheme `Z` of an integral scheme `Y` of
 delta-dimension `n` whose generic point avoids `Z`, the principal divisor of a local equation for
@@ -191,7 +191,7 @@ theorem principalDivisorCycle_apply_eq_cycleAssociatedToClosedSubscheme_apply
     {V : Y.Opens} [Nonempty V] (hξV : ξ ∈ V) (t : Γ(Y, V)) (ht : t ≠ 0)
     (hZt : IdealSheafData.stalk Z ξ = Ideal.span {(Y.presheaf.germ V ξ hξV).hom t}) :
     (principalDivisorCycle C p hn (Y.germToFunctionField V t) : AlgebraicCycle Y ℤ) ξ =
-      (cycleAssociatedToClosedSubscheme C p Z.subschemeι (n - 1)).val ξ := by
+      (cycleAssociatedToClosedSubscheme C p Z.subschemeι (n - 1)).1 ξ := by
   obtain ⟨η, hη, hδ⟩ :=
     exists_genericPoints_of_coheight_one C p Z.subschemeι hn hgen hco hξZ
   subst hη

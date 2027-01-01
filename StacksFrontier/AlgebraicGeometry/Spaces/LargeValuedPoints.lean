@@ -298,7 +298,7 @@ theorem schemePointULift_map_uliftYoneda {U V : BigFppfOver B S hS} (h : U ⟶ V
         (FieldValuedPointULift.map B S hS ((uliftYoneda.{w}).obj U)
           ((uliftYoneda.{w}).map h) p) =
       (BigFppfOver.toScheme B S hS).map h (schemePointULift B S hS U p) := by
-  change (BigFppfOver.toScheme B S hS).map (p.value.down ≫ h) _ = _
+  show (BigFppfOver.toScheme B S hS).map (p.value.down ≫ h) _ = _
   rw [Functor.map_comp]
   rfl
 
@@ -333,14 +333,14 @@ def pointTopologyULift (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type (max w u)) :
     exact and_congr (hmem₁ p) (hmem₂ p)
   isOpen_sUnion := by
     intro s hs U a
-    choose V hVopen hVmem using fun W : s ↦ hs W.val W.property U a
+    choose V hVopen hVmem using fun W : s ↦ hs W.1 W.2 U a
     refine ⟨⋃ W : s, V W, isOpen_iUnion hVopen, fun p ↦ ?_⟩
     simp only [Set.mem_preimage, Set.mem_sUnion, Set.mem_iUnion] at hVmem ⊢
     constructor
     · rintro ⟨W, hW, hpW⟩
       exact ⟨⟨W, hW⟩, (hVmem ⟨W, hW⟩ p).mp hpW⟩
     · rintro ⟨W, hpW⟩
-      exact ⟨W.val, W.property, (hVmem W p).mpr hpW⟩
+      exact ⟨W.1, W.2, (hVmem W p).mpr hpW⟩
 
 /-- The open sets of `AlgebraicGeometry.Space.pointTopologyULift` are exactly those whose
 preimage under every universe-lifted scheme-valued point is scheme open. -/

@@ -45,8 +45,7 @@ obligation the two comparisons of [Stacks, Tag 079U] share.
 The second comparison's two one-variable halves and the reduction of
 `Stacks.Cohomology.DerivedPullbackTensor.RightComparisonCommShift₂` to exactly them live beside
 that statement, in
-`StacksFrontier/Topology/Sheaves/Cohomology/DerivedPullback/`
-`PullbackTensorCommShiftComparisons.lean`;
+`StacksFrontier/Topology/Sheaves/Cohomology/DerivedPullback/PullbackTensorCommShiftComparisons.lean`;
 the note there explains why.
 
 ## Implementation notes
@@ -82,8 +81,7 @@ the wall.
 `rightComparisonCommShift₂_of` is `CategoryTheory.NatTrans.CommShift₂.mk` applied to the two
 one-variable halves and nothing else, and written in this file it is a kernel deterministic
 timeout in every spelling; the spellings, and the cure, are in the docstring of that reduction in
-`StacksFrontier/Topology/Sheaves/Cohomology/DerivedPullback/`
-`PullbackTensorCommShiftComparisons.lean`,
+`StacksFrontier/Topology/Sheaves/Cohomology/DerivedPullback/PullbackTensorCommShiftComparisons.lean`,
 where it and the two halves live beside `RightComparisonCommShift₂` itself.  The figures for
 *this* file: `mk` takes seventeen arguments before
 its two fields -- three types, three `Category`, the shift monoid and its `AddCommMonoid`, three
@@ -196,7 +194,7 @@ theorem thetaFirst_app (K : (kFlatComplexesOn Z).FullSubcategory) :
           (DerivedCategory.Q.obj ((kFlatComplexesOn Z).ι.obj P))).inv ≫
         (CochainComplex.KFlatBifunctor.comparison (tensorOn Z)
           ((kFlatComplexesOn Z).ι.obj K) ((kFlatComplexesOn Z).ι.obj P)
-          (Stacks.DerivedTensor.RingedSite.kFlatLeft_of_kFlat Z.sheaf K.property) P.property).hom :=
+          (Stacks.DerivedTensor.RingedSite.kFlatLeft_of_kFlat Z.sheaf K.2) P.2).hom :=
   (congrArg (fun t ↦ t.app K) (thetaFirst_def Z P)).trans
     ((NatTrans.comp_app (thetaFirstLegOne Z P) (thetaFirstLegTwo Z P) K).trans
       ((congrArg₂ (fun x y ↦ x ≫ y) (thetaFirstLegOne_app_factors Z P K)
@@ -204,7 +202,7 @@ theorem thetaFirst_app (K : (kFlatComplexesOn Z).FullSubcategory) :
         (chainFourLiftCompEq
           (CochainComplex.KFlatBifunctor.kFlatComplexesLeft (tensorOn Z))
           (kFlatComplexesOn Z).ι
-          (fun P ↦ Stacks.DerivedTensor.RingedSite.kFlatLeft_of_kFlat Z.sheaf P.property)
+          (fun P ↦ Stacks.DerivedTensor.RingedSite.kFlatLeft_of_kFlat Z.sheaf P.2)
           (DerivedCategory.Q ⋙
             (CochainComplex.KFlatBifunctor.derivedBifunctor (tensorOn Z)).flip.obj
               (DerivedCategory.Q.obj ((kFlatComplexesOn Z).ι.obj P)))
@@ -214,7 +212,7 @@ theorem thetaFirst_app (K : (kFlatComplexesOn Z).FullSubcategory) :
             (DerivedCategory.Q.obj ((kFlatComplexesOn Z).ι.obj P))
             (DerivedCategory.Q.obj ((kFlatComplexesOn Z).ι.obj K)))
           (CochainComplex.KFlatBifunctor.comparisonFirst_hom_app (tensorOn Z)
-            ((kFlatComplexesOn Z).ι.obj P) P.property ((kFlatToLeftOn Z).obj K)))))
+            ((kFlatComplexesOn Z).ι.obj P) P.2 ((kFlatToLeftOn Z).obj K)))))
 
 /-- **The transformation of the second condition is the conjugate of `thetaFirst`.**  Both
 reassociations are the identity on every object, so this is `thetaFirst_app` against
@@ -228,7 +226,7 @@ theorem thetaFirst_eq :
   NatTrans.ext (funext fun K ↦
     ((whiskerLeft_curry_flipApp Z P K).trans
         (derivedToTensorNatTrans_app_eq_comparison Z ((kFlatComplexesOn Z).ι.obj K)
-          ((kFlatComplexesOn Z).ι.obj P) K.property P.property)).trans
+          ((kFlatComplexesOn Z).ι.obj P) K.2 P.2)).trans
       (((conjFirst_app_factors Z P K).trans
           ((Category.id_comp _).trans (Category.comp_id _))).trans
         (thetaFirst_app Z P K)).symm)
@@ -285,8 +283,8 @@ name, and they cost 1.2 s and 31.1 s.  `curryComplexesDerivedTensorIso` is a han
 `tensorComplexBifunctorOn`, which is an `abbrev`, hence reducible, so every kernel defeq through
 it unfolds `Stacks.SheafOfModules.Tensor.sheafTensor`.  With the other side of
 `curryComplexesTotalIso`, `totalComplexPair`, a reducible `def` of
-`CategoryTheory.Functor.map₂HomologicalComplex`, these two declarations cost the figures at the
-top of this note. -/
+`CategoryTheory.Functor.map₂HomologicalComplexReg`, these two declarations cost the figures at
+the top of this note. -/
 theorem commShift_flipApp_of_kFlat :
     NatTrans.CommShift (Functor.whiskerLeft (kFlatComplexesOn Z).ι
       ((Functor.curry.map (derivedToTensorNatTrans Z)).flipApp

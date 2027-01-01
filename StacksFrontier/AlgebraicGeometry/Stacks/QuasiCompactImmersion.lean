@@ -113,10 +113,10 @@ theorem hasRelativeProperty_quasiCompact_of_isImmersion
     (Over.iteratedSliceEquiv V).symm.isEquivalence_functor
   have hb : Functor.IsEquivalence (BasedFunctor.id 𝒴.val.val).toFunctor :=
     inferInstanceAs (Functor.IsEquivalence (𝟭 𝒴.val.val.obj))
-  let y : BigFppfOver B V.left.obj V.left.property ⥤ 𝒴.val.val.obj :=
+  let y : BigFppfOver B V.left.1 V.left.2 ⥤ 𝒴.val.val.obj :=
     a.toFunctor ⋙ g.hom.hom.toFunctor
   have hy : y ⋙ 𝒴.val.val.p = Over.map V.hom := by
-    change (a.toFunctor ⋙ g.hom.hom.toFunctor) ⋙ 𝒴.val.val.p = Over.map V.hom
+    show (a.toFunctor ⋙ g.hom.hom.toFunctor) ⋙ 𝒴.val.val.p = Over.map V.hom
     rw [Functor.assoc, g.hom.hom.w]
     exact a.w
   have hg'rep : IsRepresentableByAlgebraicSpaces B S hS
@@ -149,7 +149,7 @@ theorem hasRelativeProperty_quasiCompact_of_isImmersion
     (CatFiberedInGroupoids.isTwoFibreProduct_twoFibreProductSquare.{u, u, u + 1, u + 1}
       (schemeSliceMap B S hS V y hy) j.hom)
     ((OverShriek.relocalizePresheafFunctor V.hom).obj T) (yoneda.obj V)
-    (isAlgebraicSpace_viewOver B V.left.obj S V.left.property hS V.hom T hT)
+    (isAlgebraicSpace_viewOver B V.left.1 S V.left.2 hS V.hom T hT)
     (isAlgebraicSpace_yoneda B S hS V)
     (relocalizeFibreEquivalence B S hS V j.hom y T eT)
     (schemeSliceEquivalenceOver B S hS V) ?_

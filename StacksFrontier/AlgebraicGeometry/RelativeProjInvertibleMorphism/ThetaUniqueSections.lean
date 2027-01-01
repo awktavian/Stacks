@@ -170,14 +170,13 @@ theorem eq_thetaPush_app_of_laws
     (n : ℤ) (O : (relativeProj A).scheme.Opens) (s : Γ(Otw A n, O)) :
     F n O s = (P.thetaPush n).app O s := by
   let ι := {k : (V : S.affineOpens) ×
-      Stacks.AlgebraicGeometry.ProjChartGradedThetaBuild.Idx (A.grading V.val) //
-    (relativeProj A).chart k.1.val k.1.property ''ᵁ
-      AlgebraicGeometry.Proj.basicOpen (A.grading k.1.val) (k.2.val.2 : A.sectionRing k.1.val) ≤ O}
+      Stacks.AlgebraicGeometry.ProjChartGradedThetaBuild.Idx (A.grading V.1) //
+    (relativeProj A).chart k.1.1 k.1.2 ''ᵁ
+      AlgebraicGeometry.Proj.basicOpen (A.grading k.1.1) (k.2.1.2 : A.sectionRing k.1.1) ≤ O}
   let U : ι → (relativeProj A).scheme.Opens := fun k =>
-    (relativeProj A).chart k.val.1.val k.val.1.property ''ᵁ
-      AlgebraicGeometry.Proj.basicOpen (A.grading k.val.1.val) (k.val.2.val.2 : A.sectionRing
-          k.val.1.val)
-  have hUO : ∀ k, U k ≤ O := fun k => k.property
+    (relativeProj A).chart k.1.1.1 k.1.1.2 ''ᵁ
+      AlgebraicGeometry.Proj.basicOpen (A.grading k.1.1.1) (k.1.2.1.2 : A.sectionRing k.1.1.1)
+  have hUO : ∀ k, U k ≤ O := fun k => k.2
   have hcov : O ≤ ⨆ k, U k := by
     intro z hz
     obtain ⟨V, hV, hzV, -⟩ := exists_isAffineOpen_mem_and_subset
@@ -199,15 +198,13 @@ theorem eq_thetaPush_app_of_laws
   refine (hnat n O (U k) (hUO k) s).symm.trans ?_
   refine Eq.trans ?_ (Stacks.AlgebraicGeometry.ModuleLimits.Hom_app_presheaf_map
     (P.thetaPush n) (hUO k) s).symm
-  refine Eq.trans ?_ (P.thetaPush_app_eq_localApp k.val.1.val k.val.1.property n rfl _).symm
-  refine P.eq_localApp_of_laws_pos k.val.1.val k.val.1.property k.val.2.val.2.property
-    k.val.2.property (fun m => F m (U k))
+  refine Eq.trans ?_ (P.thetaPush_app_eq_localApp k.1.1.1 k.1.1.2 n rfl _).symm
+  refine P.eq_localApp_of_laws_pos k.1.1.1 k.1.1.2 k.1.2.1.2.2 k.1.2.2 (fun m => F m (U k))
     (fun i j s t => hM i j (U k) s t) (fun d hd p => ?_) n _
-  have hle : U k ≤ (relativeProj
-      A).toBase ⁻¹ᵁ k.val.1.val := chart_image_le k.val.1.val k.val.1.property _
+  have hle : U k ≤ (relativeProj A).toBase ⁻¹ᵁ k.1.1.1 := chart_image_le k.1.1.1 k.1.1.2 _
   refine (hnat d _ _ hle _).trans ?_
   refine (congrArg ((P.pushK d).presheaf.map (homOfLE hle).op)
-    (hP k.val.1.val k.val.1.property d hd _)).trans ?_
+    (hP k.1.1.1 k.1.1.2 d hd _)).trans ?_
   refine (pushforward_restrict_map P.coveringOpen.ι (P.globalMorphism (relativeProj A))
     (tensorPowerModule T P.L d) (homOfLE hle) _).trans ?_
   exact map_map _ _ _ _ _
@@ -325,7 +322,7 @@ theorem eq_of_unitApp_laws (hcov : P.coveringOpen = ⊤) (r : T ⟶ (relativePro
         (homOfLE (hle O)).op ((Φ n).app (r ⁻¹ᵁ O)
           (Stacks.AlgebraicGeometry.SectionRingBaseChange.unitApp r (Otw A n) O s)))
       (fun n O O' h s => ?_) (fun i j O s t => ?_) (fun V hV d hd a => ?_) n O s
-    · change _ = (tensorPowerModule T P.L n).presheaf.map
+    · show _ = (tensorPowerModule T P.L n).presheaf.map
         (homOfLE (P.coveringOpen.ι.image_mono
           ((P.globalMorphism (relativeProj A)).preimage_mono h))).op _
       rw [Stacks.AlgebraicGeometry.SectionRingBaseChange.unitApp_map,
@@ -336,7 +333,7 @@ theorem eq_of_unitApp_laws (hcov : P.coveringOpen = ⊤) (r : T ⟶ (relativePro
           (P.coveringOpen.ι.image_mono ((P.globalMorphism (relativeProj A)).preimage_mono h))
           (hle O) ((P.coveringOpen.ι.image_mono
             ((P.globalMorphism (relativeProj A)).preimage_mono h)).trans (hle O))]
-    · change (tensorPowerModule T P.L (i + j)).presheaf.map (homOfLE (hle O)).op _ = _
+    · show (tensorPowerModule T P.L (i + j)).presheaf.map (homOfLE (hle O)).op _ = _
       rw [hM i j O s t, Stacks.TensorPowerDivision.map_localMul]
       rfl
     · refine (congrArg ((tensorPowerModule T P.L d).presheaf.map

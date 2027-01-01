@@ -68,7 +68,7 @@ lemma preimage_incl_le_iff (k : ℕ) (U V : (Xn k).Opens) :
   exact h hx
 
 /-- The chart `X₀ ⊇ (X₀ ⟶ Xₖ)⁻¹ U` attached to an affine open `U` of `Xₖ`. -/
-abbrev chartOpen (k : ℕ) (U : (Xn k).affineOpens) : (Xn 0).Opens := incl t k ⁻¹ᵁ U.val
+abbrev chartOpen (k : ℕ) (U : (Xn k).affineOpens) : (Xn 0).Opens := incl t k ⁻¹ᵁ U.1
 
 include hcart in
 /-- **The charts form a basis of `X₀`.** `X₀ ⟶ Xₖ` is a surjective closed immersion, hence a
@@ -207,18 +207,18 @@ omit hci in
 /-- The ideal of `X₀` in `Xₖ₊₁` on an affine chart is the preimage of the ideal of `X₀` in `Xₖ`. -/
 lemma chartIdeal_succ_eq_comap (k : ℕ) (V : (Xn (k + 1)).affineOpens) :
     Stacks.Conormal.chartIdeal (incl t (k + 1)) V =
-      (Stacks.Conormal.chartIdeal (incl t k) ⟨t k ⁻¹ᵁ V.val, V.property.preimage _⟩).comap
-        ((t k).app V.val).hom := by
-  change RingHom.ker (((incl t k).app (t k ⁻¹ᵁ V.val)).hom.comp ((t k).app V.val).hom) = _
+      (Stacks.Conormal.chartIdeal (incl t k) ⟨t k ⁻¹ᵁ V.1, V.2.preimage _⟩).comap
+        ((t k).app V.1).hom := by
+  show RingHom.ker (((incl t k).app (t k ⁻¹ᵁ V.1)).hom.comp ((t k).app V.1).hom) = _
   exact (RingHom.comap_ker _ _).symm
 
 include hcart in
 /-- The kernel of `Γ(Xₖ₊₁, V) ⟶ Γ(Xₖ, V)` is `I^{k+1}𝒪`, inside the `(k+1)`-st power of the
 ideal of `X₀`. -/
 lemma ker_app_transition_le (k : ℕ) (V : (Xn (k + 1)).affineOpens) :
-    RingHom.ker ((t k).app V.val).hom ≤
+    RingHom.ker ((t k).app V.1).hom ≤
       Stacks.Conormal.chartIdeal (incl t (k + 1)) V ^ (k + 1) := by
-  have h1 : RingHom.ker ((t k).app V.val).hom =
+  have h1 : RingHom.ker ((t k).app V.1).hom =
       (towerIdealPow q (k + 1) (k + 1) (by omega)).ideal V := by
     rw [towerIdealPow_self q t hcart k, Scheme.Hom.ker_apply]
   have h2 : Stacks.Conormal.chartIdeal (incl t (k + 1)) V =
@@ -231,32 +231,31 @@ lemma ker_app_transition_le (k : ℕ) (V : (Xn (k + 1)).affineOpens) :
 of `a ∈ 𝒥ₖ₊₁ʲ` goes to the class of its image in `Γ(Xₖ, V)`. -/
 lemma stepApp_localMap (k j : ℕ) (V : (Xn (k + 1)).affineOpens)
     (a : ↥(Stacks.Conormal.chartIdeal (incl t (k + 1)) V ^ j))
-    (b : ↥(Stacks.Conormal.chartIdeal (incl t k) ⟨t k ⁻¹ᵁ V.val, V.property.preimage _⟩ ^ j))
-    (hab : (b : Γ(Xn k, t k ⁻¹ᵁ V.val)) = ((t k).app V.val).hom a) :
+    (b : ↥(Stacks.Conormal.chartIdeal (incl t k) ⟨t k ⁻¹ᵁ V.1, V.2.preimage _⟩ ^ j))
+    (hab : (b : Γ(Xn k, t k ⁻¹ᵁ V.1)) = ((t k).app V.1).hom a) :
     (stepApp t k j).val.app (op (chartOpen t (k + 1) V))
         ((Stacks.Conormal.conormalAlgebra (incl t (k + 1))).localMap V
-          (isClosedImmersion_resLE_incl t (k + 1) V.val) j a) =
-      (Stacks.Conormal.conormalAlgebra (incl t k)).localMap ⟨t k ⁻¹ᵁ V.val, V.property.preimage _⟩
+          (isClosedImmersion_resLE_incl t (k + 1) V.1) j a) =
+      (Stacks.Conormal.conormalAlgebra (incl t k)).localMap ⟨t k ⁻¹ᵁ V.1, V.2.preimage _⟩
         (isClosedImmersion_resLE_incl t k _) j b :=
   (conormalAlgebraHom (incl t k) (incl t (k + 1)) (𝟙 _) (t k) (incl_comm t k)).chart
-    ⟨t k ⁻¹ᵁ V.val, V.property.preimage _⟩ V le_rfl _ _ le_rfl j a b
+    ⟨t k ⁻¹ᵁ V.1, V.2.preimage _⟩ V le_rfl _ _ le_rfl j a b
     (by rw [hab, AlgebraicGeometry.presheaf_map_homOfLE_self])
 
 include hcart in
 /-- **The canonical map `Cₖ₊₁ ⟶ Cₖ` is bijective in degree `j ≤ k` on every chart.** -/
 lemma bijective_stepApp_chart (k j : ℕ) (hj : j ≤ k) (V : (Xn (k + 1)).affineOpens) :
     Function.Bijective ((stepApp t k (j : ℤ)).val.app (op (chartOpen t (k + 1) V))).hom := by
-  let U : (Xn k).affineOpens := ⟨t k ⁻¹ᵁ V.val, V.property.preimage _⟩
-  have hU := isClosedImmersion_resLE_incl t k U.val
-  have hV := isClosedImmersion_resLE_incl t (k + 1) V.val
-  have hsurjφ : Function.Surjective ((t k).app
-      V.val).hom := Scheme.Hom.app_surjective _ _ V.property
-  obtain ⟨hs, hi, hm⟩ := pow_surj_inj_aux ((t k).app V.val).hom hsurjφ _ _
+  let U : (Xn k).affineOpens := ⟨t k ⁻¹ᵁ V.1, V.2.preimage _⟩
+  have hU := isClosedImmersion_resLE_incl t k U.1
+  have hV := isClosedImmersion_resLE_incl t (k + 1) V.1
+  have hsurjφ : Function.Surjective ((t k).app V.1).hom := Scheme.Hom.app_surjective _ _ V.2
+  obtain ⟨hs, hi, hm⟩ := pow_surj_inj_aux ((t k).app V.1).hom hsurjφ _ _
     (chartIdeal_succ_eq_comap t k V) j
     ((ker_app_transition_le q t hcart k V).trans (Ideal.pow_le_pow_right (by omega)))
   have hcan : ∀ (a : ↥(Stacks.Conormal.chartIdeal (incl t (k + 1)) V ^ j))
       (b : ↥(Stacks.Conormal.chartIdeal (incl t k) U ^ j)),
-      (b : Γ(Xn k, U.val)) = ((t k).app V.val).hom a →
+      (b : Γ(Xn k, U.1)) = ((t k).app V.1).hom a →
       (stepApp t k j).val.app (op (chartOpen t (k + 1) V))
           ((Stacks.Conormal.conormalAlgebra (incl t (k + 1))).localMap V hV j a) =
         (Stacks.Conormal.conormalAlgebra (incl t k)).localMap U hU j b :=
@@ -268,15 +267,15 @@ lemma bijective_stepApp_chart (k j : ℕ) (hj : j ≤ k) (V : (Xn (k + 1)).affin
       V hV j x'
     rw [← sub_eq_zero, ← map_sub,
       (Stacks.Conormal.conormalAlgebra (incl t (k + 1))).localMap_eq_zero_iff]
-    have hmem := hm _ (a - a').property
+    have hmem := hm _ (a - a').2
     have h0 : (Stacks.Conormal.conormalAlgebra (incl t k)).localMap U hU j
         ⟨_, hmem⟩ = 0 := by
       rw [← hcan (a - a') ⟨_, hmem⟩ rfl, map_sub, map_sub]
       exact sub_eq_zero.mpr hxx
     rw [(Stacks.Conormal.conormalAlgebra (incl t k)).localMap_eq_zero_iff] at h0
-    exact hi _ (a - a').property h0
+    exact hi _ (a - a').2 h0
   · obtain ⟨b, rfl⟩ := (Stacks.Conormal.conormalAlgebra (incl t k)).localMap_surjective U hU j y
-    obtain ⟨a, ha, hab⟩ := hs b b.property
+    obtain ⟨a, ha, hab⟩ := hs b b.2
     exact ⟨(Stacks.Conormal.conormalAlgebra (incl t (k + 1))).localMap V hV j ⟨a, ha⟩,
       hcan ⟨a, ha⟩ b hab.symm⟩
 
@@ -313,7 +312,7 @@ lemma baseSectionHom_comp_specMap {R : CommRingCat.{u}} {Y : Scheme.{u}} (g : Y 
     apply (ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso R).hom).1
     refine hn.trans ?_
     simp
-  change Y.presheaf.map _ (((Scheme.ΓSpecIso (CommRingCat.of A)).inv ≫ (Spec.map φ).appTop ≫
+  show Y.presheaf.map _ (((Scheme.ΓSpecIso (CommRingCat.of A)).inv ≫ (Spec.map φ).appTop ≫
     g.appTop).hom x) = _
   rw [CommRingCat.comp_apply, CommRingCat.comp_apply, hx]
 
@@ -363,7 +362,7 @@ include hcart in
 omit hci hct in
 /-- The image of `x ∈ I` in the sections of `Xₖ` over an affine open lies in the ideal of `X₀`. -/
 lemma genElt_mem (k : ℕ) (U : (Xn k).affineOpens) (x : A) (hx : x ∈ I) :
-    genElt q k U.val x ∈ Stacks.Conormal.chartIdeal (incl t k) U := by
+    genElt q k U.1 x ∈ Stacks.Conormal.chartIdeal (incl t k) U := by
   rw [RingHom.mem_ker, app_baseSectionHom, incl_towerHom q t hcart k]
   exact genElt_zero_of_mem q _ x hx
 

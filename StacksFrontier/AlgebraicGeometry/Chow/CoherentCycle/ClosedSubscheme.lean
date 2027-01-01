@@ -242,11 +242,11 @@ instance isCoherent_pushforwardStructureSheaf (i : Z ⟶ X) [IsClosedImmersion i
 multiplicity of that component in `Z`. -/
 theorem sheafMultiplicity_pushforwardStructureSheaf (i : Z ⟶ X) [IsClosedImmersion i]
     (ξ : genericPoints Z) :
-    sheafMultiplicity ((Scheme.Modules.pushforward i).obj (Ample.unitModule Z)) (i ξ.val) =
+    sheafMultiplicity ((Scheme.Modules.pushforward i).obj (Ample.unitModule Z)) (i ξ.1) =
       componentMultiplicity i ξ := by
   unfold sheafMultiplicity componentMultiplicity
   congr 2
-  exact length_stalk_pushforwardStructureSheaf i ξ.val
+  exact length_stalk_pushforwardStructureSheaf i ξ.1
     (IsClosedImmersion.isClosedEmbedding i).isInducing
 
 /-! ### The delta-dimension of the support -/
@@ -290,7 +290,7 @@ theorem cycleAssociatedToClosedSubscheme_eq_cycleAssociatedToCoherentSheaf
   apply Function.locallyFinsuppWithin.ext
   intro x
   by_cases hk : relativeDimension C.dimensionFunction f x = k
-  · by_cases hgen : ∃ ξ : genericPoints Z, i ξ.val = x
+  · by_cases hgen : ∃ ξ : genericPoints Z, i ξ.1 = x
     · obtain ⟨ξ, rfl⟩ := hgen
       rw [cycleAssociatedToClosedSubscheme_apply C f i k ξ hk,
         cycleAssociatedToCoherentSheaf_apply_of_relativeDimension_eq C f _ k _ hk,
@@ -301,8 +301,7 @@ theorem cycleAssociatedToClosedSubscheme_eq_cycleAssociatedToCoherentSheaf
       by_cases hrange : x ∈ Set.range (ConcreteCategory.hom i.base)
       · obtain ⟨z, rfl⟩ := hrange
         obtain ⟨W, hW⟩ := isGenericPoint_component_of_relativeDimension_eq C f i hZ z hk
-        exact absurd
-            ⟨⟨z, show closure {z} ∈ irreducibleComponents Z from hW ▸ W.property⟩, rfl⟩ hgen
+        exact absurd ⟨⟨z, show closure {z} ∈ irreducibleComponents Z from hW ▸ W.2⟩, rfl⟩ hgen
       · exact (sheafMultiplicity_eq_zero_of_notMem_supp _
           (by rw [supp_pushforwardStructureSheaf i]; exact hrange)).symm
   · rw [cycleAssociatedToClosedSubscheme_apply_eq_zero C f i k x (fun ⟨ξ, _, h⟩ => hk h),

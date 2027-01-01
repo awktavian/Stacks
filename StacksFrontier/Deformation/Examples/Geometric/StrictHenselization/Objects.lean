@@ -131,8 +131,8 @@ private theorem isNilpotent_of_le {R : Type*} [CommRing R] {I J : Ideal R}
 /-- The maximal ideal of an Artinian local ring is nilpotent. -/
 private theorem isNilpotent_maximalIdeal_of_isArtinianRing (A : Type*) [CommRing A]
     [IsLocalRing A] [IsArtinianRing A] : IsNilpotent (maximalIdeal A) := by
-  rw [← IsLocalRing.ringJacobson_eq_maximalIdeal]
-  exact IsArtinianRing.isNilpotent_jacobson A
+  rw [← IsLocalRing.jacobson_eq_maximalIdeal (⊥ : Ideal A) bot_ne_top]
+  exact IsArtinianRing.isNilpotent_jacobson_bot
 
 omit [IsLocalRing P] in
 /-- The kernel of the map from a deformation to its special fibre is nilpotent: it is contained
@@ -775,10 +775,12 @@ private noncomputable def fiberStrictSpecializationHom
     (CommRingCat.ofHom (algebraMap k Psh))
   convert X.hom.cartesian.paste_horiz
     (fiberSpecialization_isPushout Psh X hsh).flip using 1
-  apply CommRingCat.hom_ext
-  ext x
-  change algebraMap k Psh x = algebraMap P Psh (algebraMap k P x)
-  exact IsScalarTower.algebraMap_apply k P Psh x
+  all_goals first
+    | rfl
+    | apply CommRingCat.hom_ext
+      ext x
+      change algebraMap k Psh x = algebraMap P Psh (algebraMap k P x)
+      exact IsScalarTower.algebraMap_apply k P Psh x
 
 /-- The value of the strict henselization functor on a deformation. -/
 private noncomputable def fiberStrictOver

@@ -131,7 +131,7 @@ theorem mapAlgHom_coneMap_mem_segre {p : MvPolynomial (Fin 2) (Cone k)} (hp : p 
 /-- The map of Segre products `Γ_k → Γ_{k'}` induced by `k → k'`. -/
 noncomputable def segreMap : segre k →ₐ[k] segre k' :=
   ((mapAlgHom (coneMap k k')).comp (segre k).val).codRestrict ((segre k').restrictScalars k)
-    fun x ↦ mapAlgHom_coneMap_mem_segre k k' x.property
+    fun x ↦ mapAlgHom_coneMap_mem_segre k k' x.2
 
 /-- As an element of `G_{k'}[s, t]`, the image of `x` under `segreMap` is the image of `x` under
 the map `G_k[s, t] → G_{k'}[s, t]` induced by `coneMap`. -/
@@ -173,7 +173,8 @@ theorem segreBaseChangeHom_injective [Module.Flat k k'] :
     Module.Flat.lTensor_preserves_injective_linearMap _ Subtype.val_injective
   have key (x : k' ⊗[k] segre k) : (segreBaseChangeHom k k' x : MvPolynomial (Fin 2) (Cone k')) =
       polyBaseChange k k' (((segre k).val.toLinearMap).lTensor k' x) := by
-    induction x using TensorProduct.inductionOn with
+    induction x using TensorProduct.induction_on with
+    | zero => simp
     | tmul a b => simp [segreBaseChangeHom, polyBaseChange]
     | add x y hx hy => simp only [map_add, Subalgebra.coe_add, hx, hy]
   intro x y h

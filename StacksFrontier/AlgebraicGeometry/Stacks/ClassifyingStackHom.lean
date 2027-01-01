@@ -334,7 +334,7 @@ theorem pointwiseObjectInclusion_comp_trivialActionPointwiseMap (φ : G₁ ⟶ G
     pointwiseObjectInclusion (trivialActionGroupoid G₁) ⋙
         (quotientPointwiseMap (trivialActionGroupoidHom φ)).toFunctor =
       pointwiseObjectInclusion (trivialActionGroupoid G₂) := by
-  have h : (associatedMap C S hS (trivialActionGroupoidHom φ).toGroupoidHom.mapObjects).val =
+  have h : (associatedMap C S hS (trivialActionGroupoidHom φ).toGroupoidHom.mapObjects).1 =
       𝟙 _ :=
     hom_ext_of_obj C S hS (fun x => by rw [associatedMap_obj]; rfl)
   rw [pointwiseObjectInclusion_comp_quotientPointwiseMap, objectSpaceMap, h]
@@ -520,7 +520,7 @@ theorem isSeparated_of_isSeparatedOver_classifyingAlgebraicStack
         (classifyingAlgebraicStack.{u, w} G hG) (Space.properProperty C S hS)).mpr hsep)
   have hiso : IsIso ((GroupoidInAlgebraicSpaces.objectPairsTarget
       (trivialActionGroupoid G)).hom ≫ (trivialActionGroupoid G).objectsToBase.hom) := by
-    change IsIso (pullback.fst (𝟙 (Space.terminalSpace C S hS).obj)
+    show IsIso (pullback.fst (𝟙 (Space.terminalSpace C S hS).obj)
       (𝟙 (Space.terminalSpace C S hS).obj) ≫ 𝟙 (Space.terminalSpace C S hS).obj)
     infer_instance
   have hR : Space.IsSeparated C S hS (trivialActionGroupoid G).arrowsToBase.hom := by
@@ -587,7 +587,7 @@ theorem classifyingAtlas_comp_classifyingMap_fppf (φ : G₁ ⟶ G₂) :
       (classifyingAtlasCompIsoHom.{u, w} h₁ h₂ φ)).2 hflat,
     (AlgebraicStacks.isLocallyOfFinitePresentation_iff_of_twoIso C S hS _ _
       (classifyingAtlasCompIsoHom.{u, w} h₁ h₂ φ)).2 hlfp⟩
-  change Function.Surjective (AlgebraicStacks.pointsMap C S hS _)
+  show Function.Surjective (AlgebraicStacks.pointsMap C S hS _)
   rw [AlgebraicStacks.pointsMap_eq_of_hom₂ C S hS (classifyingAtlasCompIso.{u, w} h₁ h₂ φ).hom]
   exact hsurj
 

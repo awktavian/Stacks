@@ -57,8 +57,8 @@ the source.
 ## What this is not
 
 The model of a meromorphic section used here is the one of
-`StacksFrontier.AlgebraicGeometry.Chow.MeromorphicOrder`: on an integral scheme the sheaf `𝒦_X(L)`
-of meromorphic sections is the constant sheaf with value the generic stalk `L_η`, so a meromorphic
+`StacksFrontier.AlgebraicGeometry.Chow.MeromorphicOrder`: on an integral scheme the sheaf `𝒦_X(L)` of
+meromorphic sections is the constant sheaf with value the generic stalk `L_η`, so a meromorphic
 section is an element of `L_η` and regularity is nonvanishing. Identifying that model with the
 source's sheaf of meromorphic sections is Stacks 01X5 (2), which this repository does not have, so
 **no declaration here carries a Stacks attribute for Tag 02SJ**; composing with Stacks 01X5 (2) is
@@ -117,7 +117,7 @@ theorem isRationallyEquivalentToZero_of_eq_principalCycle [IsLocallyNoetherian X
   have hDim : schemeDeltaDimension C (I.subschemeι ≫ p) = ((k + 1 : ℤ) : EInt) := by
     rw [← schemeDeltaDimension_of_iso C (I.subschemeι ≫ p) p φ (by rw [hφhom]), hk]
   -- the rational function, transported to the trivial closed subscheme
-  set e := (rationalFunctionsEquivFunctionField X).val with hedef
+  set e := (rationalFunctionsEquivFunctionField X).1 with hedef
   have hune : e.symm f ≠ 0 := fun h ↦ hf (by rw [← e.apply_symm_apply f, h, map_zero])
   set u : (rationalFunctions X)ˣ := Units.mk0 (e.symm f) hune with hudef
   set g : (rationalFunctions I.subscheme)ˣ := (rationalFunctionsUnitsMulEquivOfIso φ).symm u
@@ -137,7 +137,7 @@ theorem isRationallyEquivalentToZero_of_eq_principalCycle [IsLocallyNoetherian X
     exact h
   refine ⟨PUnit.{u + 1}, fun _ ↦ I, fun _ ↦ hI, fun _ ↦ hDim,
     fun x ↦ ⟨Set.univ, Filter.univ_mem, Set.toFinite _⟩, fun _ ↦ g, fun x ↦ ?_⟩
-  change (α : AlgebraicCycle X ℤ) x = ∑ᶠ _ : PUnit.{u + 1}, _
+  show (α : AlgebraicCycle X ℤ) x = ∑ᶠ _ : PUnit.{u + 1}, _
   rw [finsum_unique, hα, ← hpush]
 
 /-- **Stacks 02RW for a principal divisor on `X` itself.** On an integral scheme of
@@ -169,7 +169,7 @@ theorem mk_eq_mk_of_coe_eq_add_principalCycle (C : ChowSituation.{u}) {X : Schem
     (QuotientAddGroup.mk α : chowGroup C p k) = QuotientAddGroup.mk β := by
   refine QuotientAddGroup.eq_iff_sub_mem.2 ?_
   refine isRationallyEquivalentToZero_of_eq_principalCycle C p hk hf (α - β) ?_
-  change (α : AlgebraicCycle X ℤ) - (β : AlgebraicCycle X ℤ) = principalCycle X f
+  show (α : AlgebraicCycle X ℤ) - (β : AlgebraicCycle X ℤ) = principalCycle X f
   rw [h, add_sub_cancel_left]
 
 /-! ### The cycle form of Stacks 02SH -/
@@ -192,7 +192,7 @@ theorem weilDivisorAlgebraicCycle_meromorphic_eq_add (hL : ∀ x : X, IsTriviali
       weilDivisorAlgebraicCycle (weilDivisorOfMeromorphicSection hL s') + principalCycle X f := by
   apply Function.locallyFinsuppWithin.ext
   intro x
-  change weilDivisorAlgebraicCycle (weilDivisorOfMeromorphicSection hL s) x =
+  show weilDivisorAlgebraicCycle (weilDivisorOfMeromorphicSection hL s) x =
     weilDivisorAlgebraicCycle (weilDivisorOfMeromorphicSection hL s') x + principalCycle X f x
   rw [weilDivisorAlgebraicCycle_apply, weilDivisorAlgebraicCycle_apply, principalCycle_apply]
   by_cases hx : ∃ Z : PrimeDivisor X, Z.genericPoint = x
@@ -253,7 +253,7 @@ theorem mk_meromorphicDivisorCycle_eq {n : ℤ} (hn : schemeDeltaDimension C p =
 No Stacks attribute is attached; see the module documentation. -/
 theorem mk_meromorphicDivisorCycleOfInvertible_eq {n : ℤ}
     (hn : schemeDeltaDimension C p = (n : EInt)) (L : X.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
+    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
     {s s' : L.presheaf.stalk (genericPoint X)} (hs : s ≠ 0) (hs' : s' ≠ 0) :
     (QuotientAddGroup.mk (meromorphicDivisorCycleOfInvertible C p hn L s).val :
         chowGroup C p (n - 1)) =

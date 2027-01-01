@@ -83,15 +83,14 @@ public theorem finite_homology_derivedSections_of_isPseudoCoherent (X : Scheme.{
     [IsLocallyNoetherian X] (K : DerivedCategory X.Modules)
     (hK : RingedSpace.IsPseudoCoherent (X := X.toRingedSpace) K)
     (U : X.affineOpens) (p : ℤ) :
-    Module.Finite Γ(X, U.val)
-      ((DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.val)) p).obj
-        ((derivedSections (structureSheafRing X.toRingedSpace) U.val).obj K)) := by
+    Module.Finite Γ(X, U.1)
+      ((DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.1)) p).obj
+        ((derivedSections (structureSheafRing X.toRingedSpace) U.1).obj K)) := by
   obtain ⟨P, hP, e⟩ := hK
   have hqc : ∀ q : ℤ, ((DerivedCategory.homologyFunctor X.Modules q).obj K).IsQuasicoherent :=
     AlgebraicGeometry.isQuasicoherentDerived_of_isPseudoCoherent X K ⟨P, hP, e⟩
   have hac : ∀ V ∈ X.affineOpens, ∀ r : ℕ, 0 < r → ∀ q : ℤ,
-      IsZero (((SheafOfModules.evaluation (structureSheafRing X.toRingedSpace)
-          (op V)).rightDerived r).obj
+      IsZero (((SheafOfModules.evaluation (structureSheafRing X.toRingedSpace) (op V)).rightDerived r).obj
         ((DerivedCategory.homologyFunctor
           (SheafOfModules.{u} (structureSheafRing X.toRingedSpace)) q).obj K)) := by
     intro V hV r hr q
@@ -99,19 +98,19 @@ public theorem finite_homology_derivedSections_of_isPseudoCoherent (X : Scheme.{
     exact (Stacks.Cohomology.CechAcyclic.isZero_rightDerived_evaluation_iff_isZero_Hgroup
       X.ringCatSheaf V r ((DerivedCategory.homologyFunctor X.Modules q).obj K)).2
       (Stacks.Cohomology.Cech.isZero_hgroup_of_isAffineOpen X _ V hV r hr)
-  have hedge : (DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.val)) p).obj
-        ((derivedSections (structureSheafRing X.toRingedSpace) U.val).obj K) ≅
-      ModuleCat.of Γ(X, U.val) Γ((DerivedCategory.homologyFunctor X.Modules p).obj K, U.val) :=
+  have hedge : (DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.1)) p).obj
+        ((derivedSections (structureSheafRing X.toRingedSpace) U.1).obj K) ≅
+      ModuleCat.of Γ(X, U.1) Γ((DerivedCategory.homologyFunctor X.Modules p).obj K, U.1) :=
     Stacks.Cohomology.AcyclicOpen.hypercohomologyIso X.toRingedSpace K
-      X.affineOpens X.isBasis_affineOpens hac U.val U.property p
+      X.affineOpens X.isBasis_affineOpens hac U.1 U.2 p
   have hcoh := AlgebraicGeometry.isCoherent_homology_of_isPseudoCoherentFrom X K p hqc
     ⟨P, hP p, e⟩ p le_rfl
   have := hqc p
   have := hcoh.isFiniteType
-  have hfin : Module.Finite Γ(X, U.val)
-      Γ((DerivedCategory.homologyFunctor X.Modules p).obj K, U.val) :=
+  have hfin : Module.Finite Γ(X, U.1)
+      Γ((DerivedCategory.homologyFunctor X.Modules p).obj K, U.1) :=
     Stacks.AlgebraicGeometry.CoherentFinite.finite_sections
-      ((DerivedCategory.homologyFunctor X.Modules p).obj K) U.property
+      ((DerivedCategory.homologyFunctor X.Modules p).obj K) U.2
   exact Module.Finite.equiv hedge.toLinearEquiv.symm
 
 /-! ### The second equality of the theorem on formal functions -/
@@ -154,33 +153,33 @@ public theorem adicCompletion_homology_derivedSections_iso_derivedCompletion
     (K : DerivedCategory X.Modules)
     (hK : RingedSpace.IsPseudoCoherent (X := X.toRingedSpace) K)
     (U : X.affineOpens)
-    (C : DerivedCategory (ModuleCat.{u} Γ(X, U.val)) ⥤
-      (show ObjectProperty (DerivedCategory (ModuleCat.{u} Γ(X, U.val))) from
+    (C : DerivedCategory (ModuleCat.{u} Γ(X, U.1)) ⥤
+      (show ObjectProperty (DerivedCategory (ModuleCat.{u} Γ(X, U.1))) from
         fun L ↦ IsDerivedComplete (𝓘.ideal U) L).FullSubcategory)
-    (adj : C ⊣ (show ObjectProperty (DerivedCategory (ModuleCat.{u} Γ(X, U.val))) from
+    (adj : C ⊣ (show ObjectProperty (DerivedCategory (ModuleCat.{u} Γ(X, U.1))) from
       fun L ↦ IsDerivedComplete (𝓘.ideal U) L).ι)
     (p : ℤ) :
     Nonempty
-      (ModuleCat.of Γ(X, U.val) (AdicCompletion (𝓘.ideal U)
-          ((DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.val)) p).obj
-            ((derivedSections (structureSheafRing X.toRingedSpace) U.val).obj K))) ≅
-        (DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.val)) 0).obj
-          ((C ⋙ (show ObjectProperty (DerivedCategory (ModuleCat.{u} Γ(X, U.val))) from
+      (ModuleCat.of Γ(X, U.1) (AdicCompletion (𝓘.ideal U)
+          ((DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.1)) p).obj
+            ((derivedSections (structureSheafRing X.toRingedSpace) U.1).obj K))) ≅
+        (DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.1)) 0).obj
+          ((C ⋙ (show ObjectProperty (DerivedCategory (ModuleCat.{u} Γ(X, U.1))) from
               fun L ↦ IsDerivedComplete (𝓘.ideal U) L).ι).obj
-            ((DerivedCategory.singleFunctor (ModuleCat.{u} Γ(X, U.val)) 0).obj
-              ((DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.val)) p).obj
-                ((derivedSections (structureSheafRing X.toRingedSpace) U.val).obj K))))) := by
-  have : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+            ((DerivedCategory.singleFunctor (ModuleCat.{u} Γ(X, U.1)) 0).obj
+              ((DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.1)) p).obj
+                ((derivedSections (structureSheafRing X.toRingedSpace) U.1).obj K))))) := by
+  have : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
   have hfin := finite_homology_derivedSections_of_isPseudoCoherent X K hK U p
   obtain ⟨e⟩ := AdicCompletionCohomology.derivedCompletion_homology_iso_adicCompletion
-    Γ(X, U.val) (𝓘.ideal U)
-    ((DerivedCategory.singleFunctor (ModuleCat.{u} Γ(X, U.val)) 0).obj
-      ((DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.val)) p).obj
-        ((derivedSections (structureSheafRing X.toRingedSpace) U.val).obj K)))
+    Γ(X, U.1) (𝓘.ideal U)
+    ((DerivedCategory.singleFunctor (ModuleCat.{u} Γ(X, U.1)) 0).obj
+      ((DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.1)) p).obj
+        ((derivedSections (structureSheafRing X.toRingedSpace) U.1).obj K)))
     (fun n ↦ finite_homology_single_of_finite _ n) C adj 0
   exact ⟨(e ≪≫ ((AdicCompletion.congr (𝓘.ideal U)
-    ((DerivedCategory.singleFunctorCompHomologyFunctorIso (ModuleCat.{u} Γ(X, U.val))
-      0).app _).toLinearEquiv).restrictScalars Γ(X, U.val)).toModuleIso).symm⟩
+    ((DerivedCategory.singleFunctorCompHomologyFunctorIso (ModuleCat.{u} Γ(X, U.1))
+      0).app _).toLinearEquiv).restrictScalars Γ(X, U.1)).toModuleIso).symm⟩
 
 end Stacks.Algebraization
 

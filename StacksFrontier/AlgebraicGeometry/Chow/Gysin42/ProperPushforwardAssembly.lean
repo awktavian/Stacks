@@ -20,8 +20,8 @@ Stacks Project, let `f : X' ⟶ X` be proper over `S`, let `L` be an invertible 
 This file proves the rational equivalence of the two cycles underlying those classes, with no
 hypothesis beyond the properness of `f` and the commutativity of `f` over `S`. The tag itself is
 carried by `Stacks.Chow.gysinHomomorphismOfInvertible_properPushforward_of_gysinCompatible` in
-`StacksFrontier.AlgebraicGeometry.Chow.Gysin42.ProperPushforwardInvertible`, which is this result
-read on Chow groups.
+`StacksFrontier.AlgebraicGeometry.Chow.Gysin42.ProperPushforwardInvertible`, which is this result read
+on Chow groups.
 
 ## Main results
 
@@ -149,14 +149,14 @@ theorem properChowPushforward_firstChernComponentClass_eq_zero (C : ChowSituatio
     (Scheme.Modules.pullback W'.subschemeι).obj ((Scheme.Modules.pullback f).obj L) with hQdef
   set R : W'.subscheme.Modules := (Scheme.Modules.pullback π).obj M with hRdef
   have hMinv : AlgebraicGeometry.SheafOfModules.IsInvertible W.subscheme.presheaf
-      W.subscheme.ringCatSheaf.property M := isInvertible_presheaf_modulePullback L W.subschemeι
+      W.subscheme.ringCatSheaf.2 M := isInvertible_presheaf_modulePullback L W.subschemeι
   have hMinv' : AlgebraicGeometry.SheafOfModules.IsInvertible W.subscheme.sheaf.obj
       W.subscheme.ringCatSheaf.property M := hMinv
   have hQinv : AlgebraicGeometry.SheafOfModules.IsInvertible W'.subscheme.presheaf
-      W'.subscheme.ringCatSheaf.property Q :=
+      W'.subscheme.ringCatSheaf.2 Q :=
     isInvertible_presheaf_modulePullback ((Scheme.Modules.pullback f).obj L) W'.subschemeι
   have hRinv : AlgebraicGeometry.SheafOfModules.IsInvertible W'.subscheme.presheaf
-      W'.subscheme.ringCatSheaf.property R := isInvertible_presheaf_modulePullback M π
+      W'.subscheme.ringCatSheaf.2 R := isInvertible_presheaf_modulePullback M π
   have hMtriv : ∀ x : W.subscheme, IsTrivializedNear M x := fun x =>
     isTrivializedNear_of_isInvertible M x
   have hQtriv : ∀ x : W'.subscheme, IsTrivializedNear Q x := fun x =>
@@ -227,7 +227,7 @@ theorem support_gysinComponentCycleAt_subset (C : ChowSituation.{u}) {X : Scheme
     (p : X ⟶ C.S) [LocallyOfFiniteType p] (k : ℤ) (L : X.Modules)
     [AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
     (s : Γ(L, ⊤)) (chern : FirstChernComponentClassRule C p k) (x : X) :
-    Function.support (gysinComponentCycleAt C p k L s chern x).val ⊆
+    Function.support (gysinComponentCycleAt C p k L s chern x).1 ⊆
       (Divisors.zeroScheme X L s).subschemeι.base ⁻¹' closure {x} := by
   have h := (gysinRule C p k L s chern).support_totalize_subset (integralComponentAt x)
   rw [coe_support_integralComponentAt] at h
@@ -336,7 +336,7 @@ theorem support_properPushforward_gysinComponentCycleAt_subset
         ((Divisors.zeroScheme X L s).subschemeι ≫ p) (zeroSchemePullbackMap f L s)
         (zeroSchemePullbackMap_comp_structureMorphism f L s p p' hf) k
         (gysinComponentCycleAt C p' k ((Scheme.Modules.pullback f).obj L)
-          (AlgebraicGeometry.pullbackGlobalSections f L s) chern' x')).val ⊆
+          (AlgebraicGeometry.pullbackGlobalSections f L s) chern' x')).1 ⊆
       (Divisors.zeroScheme X L s).subschemeι.base ⁻¹' closure {f.base x'} := by
   intro y hy
   by_contra hny
@@ -599,7 +599,7 @@ theorem isRationallyEquivalentToZeroWithin_gysinRule_extendCycleGroup_properPush
   classical
   -- the difference of the two component cycles at a point of `X'`, weighted by `α'`
   set Δ : X' → CycleGroup C ((Divisors.zeroScheme X L s).subschemeι ≫ p) k := fun x' ↦
-    α.val x' • (pushforwardWeight C p' p f x' •
+    α.1 x' • (pushforwardWeight C p' p f x' •
         gysinComponentCycleAt C p k L s (firstChernComponentClass C p k L) (f.base x') -
       properPushforward C ((pullbackZeroScheme f L s).subschemeι ≫ p')
         ((Divisors.zeroScheme X L s).subschemeι ≫ p) (zeroSchemePullbackMap f L s)
@@ -608,24 +608,24 @@ theorem isRationallyEquivalentToZeroWithin_gysinRule_extendCycleGroup_properPush
           (AlgebraicGeometry.pullbackGlobalSections f L s)
           (firstChernComponentClass C p' k ((Scheme.Modules.pullback f).obj L)) x')) with hΔ
   -- the carriers: the parts of the zero scheme lying over the integral components of `α'`
-  have hE : LocallyFinite fun i : ↥(Function.support (α.val : X' → ℤ)) ↦
+  have hE : LocallyFinite fun i : ↥(Function.support (α.1 : X' → ℤ)) ↦
       (Divisors.zeroScheme X L s).subschemeι.base ⁻¹' closure {f.base (i : X')} := by
     refine LocallyFinite.preimage_continuous ?_ (Divisors.zeroScheme X L s).subschemeι.continuous
     refine (locallyFinite_closure_image_of_isSpectralMap f.base f.isSpectralMap
-      (fun i : ↥(Function.support (α.val : X' → ℤ)) ↦ closure {(i : X')})
-      (locallyFinite_closure_support α.val.locallyFiniteSupport)).subset fun i ↦ ?_
+      (fun i : ↥(Function.support (α.1 : X' → ℤ)) ↦ closure {(i : X')})
+      (locallyFinite_closure_support α.1.locallyFiniteSupport)).subset fun i ↦ ?_
     exact closure_mono (Set.singleton_subset_iff.2 ⟨(i : X'), subset_closure rfl, rfl⟩)
   -- each term is rationally equivalent to zero inside its carrier
-  have hD : ∀ i : ↥(Function.support (α.val : X' → ℤ)),
+  have hD : ∀ i : ↥(Function.support (α.1 : X' → ℤ)),
       IsRationallyEquivalentToZeroWithin C ((Divisors.zeroScheme X L s).subschemeι ≫ p) k
         (Δ (i : X'))
         ((Divisors.zeroScheme X L s).subschemeι.base ⁻¹' closure {f.base (i : X')}) := fun i ↦
     isRationallyEquivalentToZeroWithin_gysinComponentDifference C p p' f hf L s k
-      (α.val (i : X')) (i : X')
-      ((mem_cyclesOfDimension_iff_forall_point C p' (k + 1) α.val).1 α.property (i : X') i.property)
+      (α.1 (i : X')) (i : X')
+      ((mem_cyclesOfDimension_iff_forall_point C p' (k + 1) α.1).1 α.2 (i : X') i.2)
   refine IsRationallyEquivalentToZeroWithin.mono
     (rationallyEquivalentToZeroWithin_finsum C ((Divisors.zeroScheme X L s).subschemeι ≫ p) k
-      (fun i : ↥(Function.support (α.val : X' → ℤ)) ↦ Δ (i : X'))
+      (fun i : ↥(Function.support (α.1 : X' → ℤ)) ↦ Δ (i : X'))
       (fun i ↦ (Divisors.zeroScheme X L s).subschemeι.base ⁻¹' closure {f.base (i : X')}) hE hD
       fun y ↦ ?_)
     (Set.iUnion_subset fun i ↦ Set.preimage_mono
@@ -634,13 +634,13 @@ theorem isRationallyEquivalentToZeroWithin_gysinRule_extendCycleGroup_properPush
   have hcptf : IsCompact (f.base ⁻¹' {(Divisors.zeroScheme X L s).subschemeι.base y}) :=
     f.isProperMap.isCompact_preimage isCompact_singleton
   have hLHS : ((gysinRule C p k L s (firstChernComponentClass C p k L)).extendCycleGroup
-      (properPushforward C p' p f hf (k + 1) α)).val y =
-      ∑ᶠ x' : X', α.val x' * pushforwardWeight C p' p f x' *
-        (gysinComponentCycleAt C p k L s (firstChernComponentClass C p k L) (f.base x')).val y := by
+      (properPushforward C p' p f hf (k + 1) α)).1 y =
+      ∑ᶠ x' : X', α.1 x' * pushforwardWeight C p' p f x' *
+        (gysinComponentCycleAt C p k L s (firstChernComponentClass C p k L) (f.base x')).1 y := by
     rw [show ((gysinRule C p k L s (firstChernComponentClass C p k L)).extendCycleGroup
-        (properPushforward C p' p f hf (k + 1) α)).val y =
+        (properPushforward C p' p f hf (k + 1) α)).1 y =
       (gysinRule C p k L s (firstChernComponentClass C p k L)).toComponentRule.extendCoeff
-        (Function.locallyFinsupp.map f.base (pushforwardWeight C p' p f) f.isSpectralMap α.val)
+        (Function.locallyFinsupp.map f.base (pushforwardWeight C p' p f) f.isSpectralMap α.1)
         y from rfl,
       ComponentRule.extendCoeff_map_apply _ f.isSpectralMap f.isProperMap.isClosedMap _ _ y hcptf]
     exact finsum_congr fun _ ↦ rfl
@@ -653,42 +653,42 @@ theorem isRationallyEquivalentToZeroWithin_gysinRule_extendCycleGroup_properPush
       ((gysinRule C p' k ((Scheme.Modules.pullback f).obj L)
         (AlgebraicGeometry.pullbackGlobalSections f L s)
         (firstChernComponentClass C p' k ((Scheme.Modules.pullback f).obj L))).extendCycleGroup
-          α)).val y =
-      ∑ᶠ x' : X', α.val x' *
+          α)).1 y =
+      ∑ᶠ x' : X', α.1 x' *
         (properPushforward C ((pullbackZeroScheme f L s).subschemeι ≫ p')
           ((Divisors.zeroScheme X L s).subschemeι ≫ p) (zeroSchemePullbackMap f L s)
           (zeroSchemePullbackMap_comp_structureMorphism f L s p p' hf) k
           (gysinComponentCycleAt C p' k ((Scheme.Modules.pullback f).obj L)
             (AlgebraicGeometry.pullbackGlobalSections f L s)
-            (firstChernComponentClass C p' k ((Scheme.Modules.pullback f).obj L)) x')).val y := by
+            (firstChernComponentClass C p' k ((Scheme.Modules.pullback f).obj L)) x')).1 y := by
     rw [properPushforward_apply_eq_map,
       show ((gysinRule C p' k ((Scheme.Modules.pullback f).obj L)
           (AlgebraicGeometry.pullbackGlobalSections f L s)
           (firstChernComponentClass C p' k ((Scheme.Modules.pullback f).obj L))).extendCycleGroup
-            α).val =
+            α).1 =
         (gysinRule C p' k ((Scheme.Modules.pullback f).obj L)
           (AlgebraicGeometry.pullbackGlobalSections f L s)
           (firstChernComponentClass C p' k
             ((Scheme.Modules.pullback f).obj L))).toComponentRule.extendCycle
-          (pullbackZeroScheme f L s).subschemeι.continuous α.val from rfl,
+          (pullbackZeroScheme f L s).subschemeι.continuous α.1 from rfl,
       ComponentRule.map_extendCycle_apply _ _ _ _ _ hcptg]
     exact finsum_congr fun _ ↦ rfl
   -- both sums have finite support at `y`, so they may be subtracted termwise
-  have hfu : (Function.support fun i : ↥(Function.support (α.val : X' → ℤ)) ↦
-      α.val (i : X') * pushforwardWeight C p' p f (i : X') *
+  have hfu : (Function.support fun i : ↥(Function.support (α.1 : X' → ℤ)) ↦
+      α.1 (i : X') * pushforwardWeight C p' p f (i : X') *
         (gysinComponentCycleAt C p k L s (firstChernComponentClass C p k L)
-          (f.base (i : X'))).val y).Finite :=
+          (f.base (i : X'))).1 y).Finite :=
     (hE.point_finite y).subset fun i hi ↦
       support_gysinComponentCycleAt_subset C p k L s (firstChernComponentClass C p k L)
         (f.base (i : X')) (right_ne_zero_of_mul (Function.mem_support.1 hi))
-  have hfv : (Function.support fun i : ↥(Function.support (α.val : X' → ℤ)) ↦
-      α.val (i : X') * (properPushforward C ((pullbackZeroScheme f L s).subschemeι ≫ p')
+  have hfv : (Function.support fun i : ↥(Function.support (α.1 : X' → ℤ)) ↦
+      α.1 (i : X') * (properPushforward C ((pullbackZeroScheme f L s).subschemeι ≫ p')
         ((Divisors.zeroScheme X L s).subschemeι ≫ p) (zeroSchemePullbackMap f L s)
         (zeroSchemePullbackMap_comp_structureMorphism f L s p p' hf) k
         (gysinComponentCycleAt C p' k ((Scheme.Modules.pullback f).obj L)
           (AlgebraicGeometry.pullbackGlobalSections f L s)
           (firstChernComponentClass C p' k ((Scheme.Modules.pullback f).obj L))
-          (i : X'))).val y).Finite :=
+          (i : X'))).1 y).Finite :=
     (hE.point_finite y).subset fun i hi ↦
       support_properPushforward_gysinComponentCycleAt_subset C p p' f hf L s k
         (firstChernComponentClass C p' k ((Scheme.Modules.pullback f).obj L)) (i : X')
@@ -701,19 +701,19 @@ theorem isRationallyEquivalentToZeroWithin_gysinRule_extendCycleGroup_properPush
         ((gysinRule C p' k ((Scheme.Modules.pullback f).obj L)
           (AlgebraicGeometry.pullbackGlobalSections f L s)
           (firstChernComponentClass C p' k
-            ((Scheme.Modules.pullback f).obj L))).extendCycleGroup α)).val y =
+            ((Scheme.Modules.pullback f).obj L))).extendCycleGroup α)).1 y =
       ((gysinRule C p k L s (firstChernComponentClass C p k L)).extendCycleGroup
-        (properPushforward C p' p f hf (k + 1) α)).val y -
+        (properPushforward C p' p f hf (k + 1) α)).1 y -
       (properPushforward C ((pullbackZeroScheme f L s).subschemeι ≫ p')
         ((Divisors.zeroScheme X L s).subschemeι ≫ p) (zeroSchemePullbackMap f L s)
         (zeroSchemePullbackMap_comp_structureMorphism f L s p p' hf) k
         ((gysinRule C p' k ((Scheme.Modules.pullback f).obj L)
           (AlgebraicGeometry.pullbackGlobalSections f L s)
           (firstChernComponentClass C p' k
-            ((Scheme.Modules.pullback f).obj L))).extendCycleGroup α)).val y from rfl,
+            ((Scheme.Modules.pullback f).obj L))).extendCycleGroup α)).1 y from rfl,
     hLHS, hRHS,
-    ← finsum_subtype_support_eq (α.val : X' → ℤ) _ (fun z hz ↦ by rw [hz, zero_mul, zero_mul]),
-    ← finsum_subtype_support_eq (α.val : X' → ℤ) _ (fun z hz ↦ by rw [hz, zero_mul]),
+    ← finsum_subtype_support_eq (α.1 : X' → ℤ) _ (fun z hz ↦ by rw [hz, zero_mul, zero_mul]),
+    ← finsum_subtype_support_eq (α.1 : X' → ℤ) _ (fun z hz ↦ by rw [hz, zero_mul]),
     ← finsum_sub_distrib hfu hfv]
   refine finsum_congr fun i ↦ ?_
   rw [hΔ]

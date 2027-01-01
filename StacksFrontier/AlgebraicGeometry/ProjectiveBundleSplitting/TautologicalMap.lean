@@ -79,14 +79,9 @@ def tautologicalTwistMap (n : ℕ) :
 /-- **The degree-one twist `𝒪_{𝐏(ℰ)}(1)` as a module on the bundle.** The graded algebra of a
 twist datum is indexed by the ringed site of the relative `Proj`; this names its degree-one
 piece in the scheme's own category of modules, which is the category
-`Stacks.Divisors.BundleSplittingDatum` states its fields in.
-
-The degree is written `((1 : ℕ) : ℤ)`, as in the codomains of `TwistData.ψ 1` and of
-`tautologicalTwistMap E hqc 1`, so that a section of this twist and a value of `ψ 1` have the same
-type once this definition is unfolded. Written `(1 : ℤ)`, the two types agree only after the
-kernel evaluates the glued twist under `.val.obj`, which exceeds its budget. -/
+`Stacks.Divisors.BundleSplittingDatum` states its fields in. -/
 def tautologicalTwist : (relativeProj (schemeSheafGradedAlgebra E hqc)).scheme.Modules :=
-  (projectiveBundleTwistData E hqc).algebra.piece ((1 : ℕ) : ℤ)
+  (projectiveBundleTwistData E hqc).algebra.piece 1
 
 /-- **The tautological map `π^*ℰ ⟶ 𝒪_{𝐏(ℰ)}(1)`**: the canonical map `ℰ ⟶ Sym¹(ℰ)` pulled back
 to the bundle, followed by the transpose of the degree-one homogeneous-section map. -/
@@ -101,9 +96,9 @@ def tautologicalMap :
 theorem isInvertible_tautologicalTwist [E.IsQuasicoherent] :
     AlgebraicGeometry.SheafOfModules.IsInvertible
       (relativeProj (schemeSheafGradedAlgebra E hqc)).scheme.presheaf
-      (relativeProj (schemeSheafGradedAlgebra E hqc)).scheme.ringCatSheaf.property
+      (relativeProj (schemeSheafGradedAlgebra E hqc)).scheme.ringCatSheaf.2
       (tautologicalTwist E hqc) :=
-  isInvertible_projectiveBundleTwist E hqc ((1 : ℕ) : ℤ)
+  isInvertible_projectiveBundleTwist E hqc 1
 
 end Stacks.ProjectiveBundleSplitting
 

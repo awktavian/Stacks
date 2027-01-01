@@ -77,7 +77,7 @@ namespace AlgebraicGeometry.RingedToposHom
 
 section Pullback
 
-variable (X : RingedSite.{u, v, w})
+variable (X : RingedTopos.{v, u, w})
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]
@@ -98,12 +98,23 @@ section Ideal
 
 open Stacks.SheafOfModules.ImageSubsheaf
 
-variable (X : RingedSite.{u, u, u})
+variable (X : RingedTopos.{u, u, u})
   [X.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [X.J.HasSheafCompose (forget AddCommGrpCat.{u})]
   [HasWeakSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   (I : SheafOfModules.Submodule (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
+
+/-- The sections of the structure sheaf of a ringed topos commute, read at the `Stacks.ringSheaf`
+spelling in which the sheaves of ideals below are stated. It is the same sheaf of rings as
+`(Stacks.SheafOfModules.Tensor.ringSheaf X.toRingedSite.O)`, whose commutativity is
+`AlgebraicGeometry.RingedSite.instIsMulCommutativeRingSheafObj`, but
+`AlgebraicGeometry.RingedTopos.toRingedSite` is a reducible abbreviation for a structure literal
+and instance search does not see through it; this is the usual gap, keyed around.
+`Stacks.SheafOfModules.ImageSubsheaf.imageSubmodule_comp_unitIso` needs it. -/
+local instance isMulCommutative_ringSheaf_obj (U : X.Cᵒᵖ) :
+    IsMulCommutative ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.obj U) :=
+  ⟨⟨fun a b ↦ mul_comm (G := X.O.obj.obj U) a b⟩⟩
 
 /-- The automorphism of `𝒪` by which the comparison `id^*𝒪 ⟶ 𝒪` of the identity morphism differs
 from `AlgebraicGeometry.RingedToposHom.pullbackModulesIdIso` at the unit object. Both are
@@ -138,7 +149,7 @@ is `AlgebraicGeometry.RingedToposHom.pullbackUnitStructureMap_id`. -/
 theorem inverseImageIdealMap_id :
     inverseImageIdealMap.{u} (RingedToposHom.id X) I =
       (pullbackModulesIdIso X).hom.app I.toSheafOfModules ≫ I.ι ≫ (idUnitDiscrepancy X).hom := by
-  change ((RingedToposHom.id X).toModulesHom.pullbackModules).map I.ι ≫
+  show ((RingedToposHom.id X).toModulesHom.pullbackModules).map I.ι ≫
       pullbackUnitStructureMap (RingedToposHom.id X) =
     (pullbackModulesIdIso X).hom.app I.toSheafOfModules ≫
       ((𝟭 (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))).map I.ι ≫

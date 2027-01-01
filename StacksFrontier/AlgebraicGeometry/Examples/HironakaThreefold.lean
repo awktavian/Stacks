@@ -10,8 +10,7 @@ public import StacksFrontier.AlgebraicGeometry.ProjNoetherian.Basic
 
 Let `k` be a field, `Y = ℙ³_k`, and let `C = {xy = z², w = 0}` and `D = {xy = w², z = 0}` be the
 two conics of Hironaka's example, which meet in the two points `P = [1 : 0 : 0 : 0]` and
-`Q = [0 : 1 : 0 : 0]` (see
-`StacksFrontier/AlgebraicGeometry/Examples/HironakaConicIdealSheaf.lean`).
+`Q = [0 : 1 : 0 : 0]` (see `StacksFrontier/AlgebraicGeometry/Examples/HironakaConicIdealSheaf.lean`).
 This file builds the threefold `V` of [Stacks, Tag 08J1] and its morphism `f : V ⟶ Y`:
 
 * over `Y - {Q}`, blow up `C` and then the strict transform of `D`
@@ -111,7 +110,7 @@ theorem range_ι_preimage_comp_ι {Y : Scheme.{u}} (U U' : Y.Opens) :
   ext x
   constructor
   · rintro ⟨y, rfl⟩
-    exact ⟨y.val.property, y.property⟩
+    exact ⟨y.1.2, y.2⟩
   · intro hx
     exact ⟨⟨⟨x, hx.1⟩, hx.2⟩, rfl⟩
 

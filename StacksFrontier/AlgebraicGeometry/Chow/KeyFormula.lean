@@ -198,7 +198,7 @@ def componentDifference (i : D.Index) : AlgebraicCycle (D.component i).subscheme
 theorem componentDifference_apply (i : D.Index) (z : (D.component i).subscheme) :
     D.componentDifference i z =
       D.orderL i * D.restrictedDivisorN i z - D.orderN i * D.restrictedDivisorL i z := by
-  change D.orderL i • D.restrictedDivisorN i z - D.orderN i • D.restrictedDivisorL i z = _
+  show D.orderL i • D.restrictedDivisorN i z - D.orderN i • D.restrictedDivisorL i z = _
   simp
 
 variable (C : ChowSituation.{u}) (p : X ⟶ C.S)
@@ -348,7 +348,7 @@ theorem isRationallyEquivalentToZero_of_keyFormula (C : ChowSituation.{u}) {X : 
     (p : X ⟶ C.S) [LocallyOfFiniteType p] (D : KeyFormulaData X) (hKey : D.KeyFormula C p)
     (k : ℤ) (hdim : ∀ i : D.Index,
       schemeDeltaDimension C ((D.component i).subschemeι ≫ p) = ((k + 1 : ℤ) : EInt))
-    (α : CycleGroup C p k) (hα : ∀ x : X, α.val x = D.leftCoeff C p x) :
+    (α : CycleGroup C p k) (hα : ∀ x : X, α.1 x = D.leftCoeff C p x) :
     IsRationallyEquivalentToZero C p k α := by
   refine ⟨D.Index, D.component, D.isIntegral_component, hdim,
     D.locallyFinite_support_component, D.tameSymbol, fun x ↦ ?_⟩
@@ -366,7 +366,7 @@ theorem isRationallyEquivalentToZero_leftCycle (C : ChowSituation.{u}) {X : Sche
     (p : X ⟶ C.S) [LocallyOfFiniteType p] [IsIntegral X] (D : KeyFormulaData X)
     (hKey : D.KeyFormula C p) {n : ℤ} (hn : schemeDeltaDimension C p = (n : EInt))
     {d : DimensionFunction X} (hd : ∀ y, d y = relativeDimension C.dimensionFunction p y)
-    (α : CycleGroup C p (n - 2)) (hα : ∀ x : X, α.val x = D.leftCoeff C p x) :
+    (α : CycleGroup C p (n - 2)) (hα : ∀ x : X, α.1 x = D.leftCoeff C p x) :
     IsRationallyEquivalentToZero C p (n - 2) α :=
   isRationallyEquivalentToZero_of_keyFormula C p D hKey (n - 2)
     (fun i ↦ by

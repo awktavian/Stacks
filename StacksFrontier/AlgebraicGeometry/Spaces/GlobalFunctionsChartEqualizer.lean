@@ -149,15 +149,15 @@ theorem bijective_globalFunctionsToEqualizer (X : AlgebraicSpaces B S hS)
         globalFunctionsChartRestriction B S hS X U s := by
     intro s
     rw [CategoryTheory.Presheaf.globalSectionsEval_def]
-    change ((CategoryTheory.Presheaf.globalSectionsEquivSections P)
-      ((CategoryTheory.Presheaf.globalSectionsEquivSections P).symm s)).val (op U) = _
+    show ((CategoryTheory.Presheaf.globalSectionsEquivSections P)
+      ((CategoryTheory.Presheaf.globalSectionsEquivSections P).symm s)).1 (op U) = _
     rw [Equiv.apply_symm_apply]
     rfl
   refine ⟨fun s t hst => ?_, fun y => ?_⟩
   · exact ε.injective (CategoryTheory.Presheaf.globalSectionsEval_injective P hsheaf hcov
       ((hev s).trans ((congrArg Subtype.val hst).trans (hev t).symm)))
   · obtain ⟨g, hg⟩ := CategoryTheory.Presheaf.exists_globalSectionsEval_eq P hsheaf hcov hrel
-      (y : Γ(chartScheme U, ⊤)) y.property
+      (y : Γ(chartScheme U, ⊤)) y.2
     exact ⟨ε.symm g, Subtype.ext <| (hev (ε.symm g)).symm.trans <| by
       rw [Equiv.apply_symm_apply, hg]⟩
 

@@ -122,18 +122,6 @@ open Stacks.Thickenings
 
 universe u
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance hasPullbacks_presheaf_FiniteOrderMorphismMonomorphism
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_FiniteOrderMorphismMonomorphism
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 namespace AlgebraicGeometry.Space.CartesianFiniteOrderMorphismOfThickenings
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -144,7 +132,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- The self-fibre-product `X' ×_{Y'} X'` of the ambient morphism is an algebraic space over
 `S`, by Stacks 02X2. -/
 theorem isAlgebraicSpace_selfPullback : IsAlgebraicSpace B S hS (pullback M.f' M.f') :=
-  isAlgebraicSpace_pullback B S hS M.f' M.f' M.X'.property M.X'.property M.Y'.property
+  isAlgebraicSpace_pullback B S hS M.f' M.f' M.X'.2 M.X'.2 M.Y'.2
 
 /-- The self-fibre-product `X' ×_{Y'} X'` of the ambient morphism, as an algebraic space
 over `S`. -/
@@ -157,7 +145,7 @@ abbrev selfPullbackFst : M.selfPullbackSpace ⟶ M.X' :=
 
 /-- The inverse image of the smaller source `X ⊆ X'` along the first projection of
 `X' ×_{Y'} X'`: the smaller source of the derived diagram. -/
-abbrev preimageFst : Subfunctor M.selfPullbackSpace.obj :=
+abbrev preimageFst : Subfunctor M.selfPullbackSpace.1 :=
   M.X.preimage (pullback.fst M.f' M.f')
 
 /-- **Stacks 09ZX.** The inverse image of the source thickening along the first projection of
@@ -276,7 +264,7 @@ of algebraic spaces is a monomorphism by Stacks 04CH. -/
 theorem mono_pullback_fst (hf : Mono M.f) : Mono (pullback.fst M.f' M.f') := by
   have := M.isIso_fromPreimage_fst hf
   refine mono_of_isClosedImmersion B S hS _ (M.firstProjection.isClosedImmersion_iff.mp ?_)
-  change IsClosedImmersion B S hS (M.X.fromPreimage (pullback.fst M.f' M.f'))
+  show IsClosedImmersion B S hS (M.X.fromPreimage (pullback.fst M.f' M.f'))
   exact isClosedImmersion_of_isIso B S hS _
 
 /-- **Stacks 09ZZ, part (9).** Being a monomorphism is invariant under a cartesian morphism of

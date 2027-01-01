@@ -60,9 +60,9 @@ which a consumer reads off the cocone over `(Kᵒᵈ)ᵒᵖ` by taking the index
 
 ## Universe situation
 
-The stages, the rings and the index of pairs are in the single universe `u`, as the fibre-product
-index requires.  The filteredness of the index of pairs is not assumed: it comes from nonemptiness
-and directedness, which `Stacks.StageSubalgebra.nonempty` and `Stacks.StageSubalgebra.isDirected`
+The stages, the rings and the index of pairs are in the single universe `u`, as the fibre-product index
+requires.  The filteredness of the index of pairs is not assumed: it comes from nonemptiness and
+directedness, which `Stacks.StageSubalgebra.nonempty` and `Stacks.StageSubalgebra.isDirected`
 supply from the two hypotheses on the distinguished subalgebras.
 
 ## Transparency gotchas
@@ -176,9 +176,9 @@ lemma nonempty_isColimit_ringCocone [Nonempty K] [IsDirected K (· ≤ ·)]
   · have h' : τ.app (stage j) ((sub j).val a) = τ.app (stage j) ((sub j).val a') := h
     obtain ⟨k', v, hv⟩ := hsep (stage j) ((sub j).val a) ((sub j).val a') h'
     obtain ⟨A', hA', hle⟩ := hcof k' (transport (leOfHom v) (sub j))
-      ((hfg _ _ j.2.property).map _)
+      ((hfg _ _ j.2.2).map _)
     have hjk : j ≤ (⟨k', A', hA'⟩ : StageSubalgebra F P) := ⟨leOfHom v, hle⟩
-    have key : ∀ x : sub j, (inclusionAlgHom hjk x).val = F.map v x.val := fun x ↦ by
+    have key : ∀ x : sub j, (inclusionAlgHom hjk x).1 = F.map v x.1 := fun x ↦ by
       rw [Subsingleton.elim v (homOfLE (le_stage hjk))]
       rfl
     exact ⟨⟨k', A', hA'⟩, homOfLE hjk,

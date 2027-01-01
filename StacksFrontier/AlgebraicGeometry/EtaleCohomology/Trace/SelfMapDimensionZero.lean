@@ -172,11 +172,11 @@ lemma sum_selfMapBlockRestriction_comp_selfMapBlockInclusion [IsFinite f] :
     (eq_toPullbackTop f _).trans (eq_toPullbackTop f _).symm
   have hsum := sum_etaleSections_restrict_inclusion Λ f ((etaleModuleInverseImage.{u, r} Λ f).obj C)
   rw [NatTrans.app_sum]
-  change ∑ y, G.map (toPullbackTop f (etaleSectionObj f y)).op ≫
+  show ∑ y, G.map (toPullbackTop f (etaleSectionObj f y)).op ≫
     (etaleSectionsInclusion Λ f _ y ≫ G.map (pullbackTopToTop f).op) = 𝟙 _
   simp_rw [h₁, op_comp, Functor.map_comp, Category.assoc, ← Preadditive.comp_sum,
     ← Category.assoc, ← Preadditive.sum_comp]
-  change G.map (toPullbackTop f _).op ≫ (∑ y, G.map (etaleSectionToTop f y).op ≫
+  show G.map (toPullbackTop f _).op ≫ (∑ y, G.map (etaleSectionToTop f y).op ≫
     etaleSectionsInclusion Λ f _ y) ≫ G.map (pullbackTopToTop f).op = 𝟙 _
   rw [hsum, Category.id_comp, ← Functor.map_comp, ← op_comp, h₂, op_id,
     CategoryTheory.Functor.map_id]
@@ -212,16 +212,16 @@ def selfMapSectionsTwistEndo :
 
 /-- The `Ω`-point `ȳ ≫ φ`. -/
 abbrev selfMapSection (y : EtaleSections f) : EtaleSections f :=
-  ⟨y.val ≫ φ, by rw [Category.assoc, w, y.property]⟩
+  ⟨y.1 ≫ φ, by rw [Category.assoc, w, y.2]⟩
 
 /-- The morphism `ȳ ⟶ φ^* ȳ₂` of étale `W`-schemes attached to `ȳ₂ = ȳ ≫ φ`. -/
-def selfMapSectionLift {y y₂ : EtaleSections f} (h : y₂.val = y.val ≫ φ) :
+def selfMapSectionLift {y y₂ : EtaleSections f} (h : y₂.1 = y.1 ≫ φ) :
     etaleSectionObj f y ⟶ (smallEtaleBaseChange φ).obj (etaleSectionObj f y₂) :=
-  MorphismProperty.Over.homMk (pullback.lift (𝟙 _) y.val ((Category.id_comp _).trans h))
+  MorphismProperty.Over.homMk (pullback.lift (𝟙 _) y.1 ((Category.id_comp _).trans h))
     (pullback.lift_snd _ _ _)
 
 /-- The twist at the `Ω`-point `ȳ₂` followed by restriction along `ȳ ⟶ φ^* ȳ₂`. -/
-def selfMapPointTwist {y y₂ : EtaleSections f} (h : y₂.val = y.val ≫ φ) :
+def selfMapPointTwist {y y₂ : EtaleSections f} (h : y₂.1 = y.1 ≫ φ) :
     selfMapSections Λ f (etaleSectionObj f y₂) ⟶ selfMapSections Λ f (etaleSectionObj f y) :=
   Functor.whiskerRight τ (sheafToPresheaf _ (ModuleCat.{max (u + 1) r} Λ) ⋙
       (CategoryTheory.evaluation W.Etaleᵒᵖ (ModuleCat.{max (u + 1) r} Λ)).obj
@@ -231,7 +231,7 @@ def selfMapPointTwist {y y₂ : EtaleSections f} (h : y₂.val = y.val ≫ φ) :
 /-- Restricting along `toPullbackTop` at `ȳ` after `pullbackTopSelfMap` is restricting along
 `ȳ ⟶ φ^* ȳ₂` after `φ^*` of `toPullbackTop` at `ȳ₂`. -/
 private lemma pullbackTopSelfMap_map_comp {Ω : Type u} [Field Ω] (f : W ⟶ Spec (.of Ω))
-    [Etale f] (φ : W ⟶ W) (w : φ ≫ f = f) {y y₂ : EtaleSections f} (h : y₂.val = y.val ≫ φ)
+    [Etale f] (φ : W ⟶ W) (w : φ ≫ f = f) {y y₂ : EtaleSections f} (h : y₂.1 = y.1 ≫ φ)
     {D : Type*} [Category D] (G : W.Etaleᵒᵖ ⥤ D) :
     G.map (pullbackTopSelfMap f φ w).op ≫ G.map (toPullbackTop f (etaleSectionObj f y)).op =
       G.map ((smallEtaleBaseChange φ).map (toPullbackTop f (etaleSectionObj f y₂))).op ≫
@@ -246,14 +246,14 @@ omit [IsSepClosed Ω] in
 /-- **The twisted endomorphism permutes the blocks**: followed by restriction to `ȳ`, it is
 restriction to `ȳ₂ = ȳ ≫ φ` followed by the twist at `ȳ₂`. -/
 lemma selfMapSectionsTwistEndo_comp_selfMapBlockRestriction {y y₂ : EtaleSections f}
-    (h : y₂.val = y.val ≫ φ) :
+    (h : y₂.1 = y.1 ≫ φ) :
     selfMapSectionsTwistEndo Λ f φ w τ ≫ selfMapBlockRestriction Λ f y =
       selfMapBlockRestriction Λ f y₂ ≫ selfMapPointTwist Λ f φ τ h := by
   ext C : 2
   set G := ((etaleModuleInverseImage.{u, r} Λ f).obj C).obj
   set t := (τ.app C).hom
   have hτ := t.naturality (toPullbackTop f (etaleSectionObj f y₂)).op
-  change (t.app _ ≫ G.map (pullbackTopSelfMap f φ w).op) ≫
+  show (t.app _ ≫ G.map (pullbackTopSelfMap f φ w).op) ≫
       G.map (toPullbackTop f (etaleSectionObj f y)).op =
     G.map (toPullbackTop f (etaleSectionObj f y₂)).op ≫ t.app _ ≫
       G.map (selfMapSectionLift f φ h).op
@@ -267,7 +267,7 @@ lemma selfMapSectionsTwistEndo_comp_selfMapBlockRestriction {y y₂ : EtaleSecti
 
 /-- **The diagonal block at a point not fixed by `φ` vanishes.** -/
 lemma selfMapBlockInclusion_comp_selfMapSectionsTwistEndo_comp_selfMapBlockRestriction_of_ne
-    (y : EtaleSections f) (hy : y.val ≫ φ ≠ y.val) :
+    (y : EtaleSections f) (hy : y.1 ≫ φ ≠ y.1) :
     selfMapBlockInclusion Λ f y ≫ selfMapSectionsTwistEndo Λ f φ w τ ≫
       selfMapBlockRestriction Λ f y = 0 := by
   rw [selfMapSectionsTwistEndo_comp_selfMapBlockRestriction Λ f φ w τ
@@ -277,7 +277,7 @@ lemma selfMapBlockInclusion_comp_selfMapSectionsTwistEndo_comp_selfMapBlockRestr
 
 /-- **The diagonal block at a point fixed by `φ` is the twist there.** -/
 lemma selfMapBlockInclusion_comp_selfMapSectionsTwistEndo_comp_selfMapBlockRestriction_of_eq
-    (y : EtaleSections f) (hy : y.val = y.val ≫ φ) :
+    (y : EtaleSections f) (hy : y.1 = y.1 ≫ φ) :
     selfMapBlockInclusion Λ f y ≫ selfMapSectionsTwistEndo Λ f φ w τ ≫
       selfMapBlockRestriction Λ f y = selfMapPointTwist Λ f φ τ hy := by
   rw [selfMapSectionsTwistEndo_comp_selfMapBlockRestriction Λ f φ w τ hy,
@@ -300,7 +300,7 @@ variable (Λ : Type r) [Ring Λ] {Ω : Type u} [Field Ω] [IsSepClosed Ω] {W : 
 instance (V : W.Etale) : (selfMapSections Λ f V).Additive := inferInstance
 
 /-- The `Ω`-points of `W` fixed by `φ`. -/
-abbrev SelfMapFixedSections : Type u := {y : EtaleSections f // y.val = y.val ≫ φ}
+abbrev SelfMapFixedSections : Type u := {y : EtaleSections f // y.1 = y.1 ≫ φ}
 
 open scoped Classical in
 /-- **The trace of the twisted endomorphism in dimension zero, block form.**  The trace of the
@@ -315,21 +315,21 @@ theorem perfectDerivedTrace_selfMapSectionsTwistEndo_eq_sum
         (ComplexShape.up ℤ)).obj C))) :
     perfectDerivedTrace Λ ⟨_, hC⟩ (DerivedCategory.Q.map
         ((NatTrans.mapHomologicalComplex (selfMapSectionsTwistEndo Λ f φ w τ) _).app C)) =
-      ∑ y : SelfMapFixedSections f φ, perfectDerivedTrace Λ ⟨_, hP y.val⟩
+      ∑ y : SelfMapFixedSections f φ, perfectDerivedTrace Λ ⟨_, hP y.1⟩
         (DerivedCategory.Q.map
-          ((NatTrans.mapHomologicalComplex (selfMapPointTwist Λ f φ τ y.property) _).app C)) := by
+          ((NatTrans.mapHomologicalComplex (selfMapPointTwist Λ f φ τ y.2) _).app C)) := by
   rw [perfectDerivedTrace_mapHomologicalComplex_eq_sum
     (selfMapSections Λ f (pullbackTop f)) Finset.univ
     (fun y => selfMapSections Λ f (etaleSectionObj f y)) (selfMapBlockRestriction Λ f)
     (selfMapBlockInclusion Λ f) (sum_selfMapBlockRestriction_comp_selfMapBlockInclusion Λ f) _ C
-    hC hP, ← Fintype.sum_subtype_add_sum_subtype (fun y : EtaleSections f => y.val = y.val ≫ φ)]
+    hC hP, ← Fintype.sum_subtype_add_sum_subtype (fun y : EtaleSections f => y.1 = y.1 ≫ φ)]
   rw [Fintype.sum_eq_zero (fun y : {y // ¬ _} => _) (fun y => ?_), add_zero]
   · refine Fintype.sum_congr _ _ fun y => ?_
     simp only
       [selfMapBlockInclusion_comp_selfMapSectionsTwistEndo_comp_selfMapBlockRestriction_of_eq
-        Λ f φ w τ y.val y.property]
+        Λ f φ w τ y.1 y.2]
   · rw [selfMapBlockInclusion_comp_selfMapSectionsTwistEndo_comp_selfMapBlockRestriction_of_ne
-      Λ f φ w τ y.val (fun h => y.property h.symm)]
+      Λ f φ w τ y.1 (fun h => y.2 h.symm)]
     convert perfectDerivedTrace_zero Λ _
     rw [← DerivedCategory.Q.map_zero]
     congr 1
@@ -402,9 +402,9 @@ theorem perfectDerivedTrace_selfMapCohomologyEndo_eq_sum_of_etale
         (ComplexShape.up ℤ)).obj C.obj))) :
     perfectDerivedTrace Λ ⟨_, hperf⟩
         (DerivedCategory.Plus.ι.map (selfMapCohomologyEndo.{u, r} Λ f φ w C)) =
-      ∑ y : SelfMapFixedSections f φ, perfectDerivedTrace Λ ⟨_, hP y.val⟩
+      ∑ y : SelfMapFixedSections f φ, perfectDerivedTrace Λ ⟨_, hP y.1⟩
         (DerivedCategory.Q.map ((NatTrans.mapHomologicalComplex
-          (selfMapPointTwist Λ f φ (selfMapTwist.{u, r} Λ f φ w) y.property) _).app C.obj)) := by
+          (selfMapPointTwist Λ f φ (selfMapTwist.{u, r} Λ f φ w) y.2) _).app C.obj)) := by
   have hM := (Functor.isPerfect_twist_iff_of_exact (etaleModuleDirectImage.{u, r} Λ f)
     (etaleModuleGlobalSections.{u, r} Λ (Spec (.of Ω)))
     ((etaleModuleInverseImage.{u, r} Λ f).mapCochainComplexPlus.obj C)).1 hperf
@@ -460,8 +460,7 @@ private lemma pointChase {D : Type*} [Category D] {X₀ X₁ X₂ X₃ X₄ : D}
 omit [IsSepClosed Ω] in
 /-- **The self-map twist fixes pulled back sections**: at a point `ȳ` fixed by `φ`, the twist at
 `ȳ` followed by restriction along `ȳ ⟶ φ^* ȳ` fixes the sections pulled back from `Spec Ω`. -/
-lemma selfMapPointRestriction_comp_selfMapPointTwist {y : EtaleSections f} (hy : y.val =
-    y.val ≫ φ) :
+lemma selfMapPointRestriction_comp_selfMapPointTwist {y : EtaleSections f} (hy : y.1 = y.1 ≫ φ) :
     selfMapPointRestriction Λ f y ≫ selfMapPointTwist Λ f φ (selfMapTwist.{u, r} Λ f φ w) hy =
       selfMapPointRestriction Λ f y := by
   ext C : 2
@@ -485,23 +484,23 @@ lemma selfMapPointRestriction_comp_selfMapPointTwist {y : EtaleSections f} (hy :
 /-- The `Ω`-point `ȳ ≫ f = 𝟙` of `Spec Ω`, as a morphism of étale `Spec Ω`-schemes to the final
 object; it is an isomorphism. -/
 abbrev selfMapPointBaseHom (y : EtaleSections f) :
-    haveI : Etale (y.val ≫ f) := by rw [y.property]; infer_instance
-    Scheme.Etale.mk (y.val ≫ f) ⟶ Scheme.Etale.mk (𝟙 (Spec (.of Ω))) :=
-  haveI : Etale (y.val ≫ f) := by rw [y.property]; infer_instance
-  MorphismProperty.Over.homMk (y.val ≫ f) (Category.comp_id _)
+    haveI : Etale (y.1 ≫ f) := by rw [y.2]; infer_instance
+    Scheme.Etale.mk (y.1 ≫ f) ⟶ Scheme.Etale.mk (𝟙 (Spec (.of Ω))) :=
+  haveI : Etale (y.1 ≫ f) := by rw [y.2]; infer_instance
+  MorphismProperty.Over.homMk (y.1 ≫ f) (Category.comp_id _)
 
 /-- `selfMapPointBaseHom` is an isomorphism. -/
 instance (y : EtaleSections f) : IsIso (selfMapPointBaseHom f y) := by
-  have : Etale (y.val ≫ f) := by rw [y.property]; infer_instance
+  have : Etale (y.1 ≫ f) := by rw [y.2]; infer_instance
   refine ⟨⟨MorphismProperty.Over.homMk (𝟙 _) (by
-    change 𝟙 _ ≫ (y.val ≫ f) = 𝟙 _
-    rw [y.property, Category.comp_id]), ?_, ?_⟩⟩
+    change 𝟙 _ ≫ (y.1 ≫ f) = 𝟙 _
+    rw [y.2, Category.comp_id]), ?_, ?_⟩⟩
   · apply MorphismProperty.Over.Hom.ext
-    change (y.val ≫ f) ≫ 𝟙 _ = 𝟙 _
-    rw [y.property, Category.comp_id]
+    change (y.1 ≫ f) ≫ 𝟙 _ = 𝟙 _
+    rw [y.2, Category.comp_id]
   · apply MorphismProperty.Over.Hom.ext
-    change 𝟙 _ ≫ (y.val ≫ f) = 𝟙 _
-    rw [y.property, Category.comp_id]
+    change 𝟙 _ ≫ (y.1 ≫ f) = 𝟙 _
+    rw [y.2, Category.comp_id]
 
 private lemma germChase {D : Type*} [Category D] {X₀ X₀' X₁ X₂ X₄ X₅ : D} (r : X₀ ⟶ X₄)
     (a : X₀ ⟶ X₀') (g : X₀' ⟶ X₁) (g' : X₀ ⟶ X₁) (p : X₁ ⟶ X₂) (s : X₂ ⟶ X₄) (u : X₀ ⟶ X₅)
@@ -513,31 +512,31 @@ private lemma germChase {D : Type*} [Category D] {X₀ X₀' X₁ X₂ X₄ X₅
 `C(Spec Ω) ≅ C_{ȳ ≫ f} ≅ (f^{-1} C)_ȳ ≅ (f^{-1} C)(ȳ)`. -/
 lemma selfMapPointRestriction_app_eq (y : EtaleSections f)
     (C : EtaleModules.{u, r} Λ (Spec (.of Ω))) :
-    haveI : Etale (y.val ≫ f) := by rw [y.property]; infer_instance
-    haveI : Etale y.val := etale_of_section f y.val y.property
+    haveI : Etale (y.1 ≫ f) := by rw [y.2]; infer_instance
+    haveI : Etale y.1 := etale_of_section f y.1 y.2
     (selfMapPointRestriction Λ f y).app C =
       C.obj.map (selfMapPointBaseHom f y).op ≫
-        (presheafFiberSelfIso (y.val ≫ f) (ModuleCat.{max (u + 1) r} Λ)).hom.app C.obj ≫
-        (etaleModuleStalkPullbackIso Λ f y.val).inv.app C ≫
-        (presheafFiberSelfIso y.val (ModuleCat.{max (u + 1) r} Λ)).inv.app
+        (presheafFiberSelfIso (y.1 ≫ f) (ModuleCat.{max (u + 1) r} Λ)).hom.app C.obj ≫
+        (etaleModuleStalkPullbackIso Λ f y.1).inv.app C ≫
+        (presheafFiberSelfIso y.1 (ModuleCat.{max (u + 1) r} Λ)).inv.app
           ((etaleModuleInverseImage.{u, r} Λ f).obj C).obj := by
-  have : Etale (y.val ≫ f) := by rw [y.property]; infer_instance
-  have : Etale y.val := etale_of_section f y.val y.property
-  have h1 := (pointSmallEtale (y.val ≫ f)).toPresheafFiber_w (selfMapPointBaseHom f y)
-    (pointSmallEtaleSelfElement (y.val ≫ f)) C.obj
-  have hb := toPresheafFiber_comp_etaleModuleStalkPullbackIso_inv Λ f y.val C
+  have : Etale (y.1 ≫ f) := by rw [y.2]; infer_instance
+  have : Etale y.1 := etale_of_section f y.1 y.2
+  have h1 := (pointSmallEtale (y.1 ≫ f)).toPresheafFiber_w (selfMapPointBaseHom f y)
+    (pointSmallEtaleSelfElement (y.1 ≫ f)) C.obj
+  have hb := toPresheafFiber_comp_etaleModuleStalkPullbackIso_inv Λ f y.1 C
     (Scheme.Etale.mk (𝟙 (Spec (.of Ω))))
-    ((pointSmallEtale (y.val ≫ f)).fiber.map (selfMapPointBaseHom f y)
-      (pointSmallEtaleSelfElement (y.val ≫ f)))
-  have hc := toPresheafFiber_comp_presheafFiberSelfIso_inv y.val (ModuleCat.{max (u + 1) r} Λ)
+    ((pointSmallEtale (y.1 ≫ f)).fiber.map (selfMapPointBaseHom f y)
+      (pointSmallEtaleSelfElement (y.1 ≫ f)))
+  have hc := toPresheafFiber_comp_presheafFiberSelfIso_inv y.1 (ModuleCat.{max (u + 1) r} Λ)
     ((etaleModuleInverseImage.{u, r} Λ f).obj C).obj _
-    ((pointSmallEtaleComapFiberIso f y.val).hom.app (Scheme.Etale.mk (𝟙 (Spec (.of Ω))))
-      ((pointSmallEtale (y.val ≫ f)).fiber.map (selfMapPointBaseHom f y)
-        (pointSmallEtaleSelfElement (y.val ≫ f))))
-  have hm : toPullbackTop f (etaleSectionObj f y) = pointSmallEtaleSelfHom y.val
-      ((pointSmallEtaleComapFiberIso f y.val).hom.app (Scheme.Etale.mk (𝟙 (Spec (.of Ω))))
-        ((pointSmallEtale (y.val ≫ f)).fiber.map (selfMapPointBaseHom f y)
-          (pointSmallEtaleSelfElement (y.val ≫ f)))) := (eq_toPullbackTop f _).symm
+    ((pointSmallEtaleComapFiberIso f y.1).hom.app (Scheme.Etale.mk (𝟙 (Spec (.of Ω))))
+      ((pointSmallEtale (y.1 ≫ f)).fiber.map (selfMapPointBaseHom f y)
+        (pointSmallEtaleSelfElement (y.1 ≫ f))))
+  have hm : toPullbackTop f (etaleSectionObj f y) = pointSmallEtaleSelfHom y.1
+      ((pointSmallEtaleComapFiberIso f y.1).hom.app (Scheme.Etale.mk (𝟙 (Spec (.of Ω))))
+        ((pointSmallEtale (y.1 ≫ f)).fiber.map (selfMapPointBaseHom f y)
+          (pointSmallEtaleSelfElement (y.1 ≫ f)))) := (eq_toPullbackTop f _).symm
   have hr := selfMapPointRestriction_app Λ f y C
   rw [hm] at hr
   exact germChase _ _ _ _ _ _ _ _ _ hr h1 hb hc
@@ -545,17 +544,17 @@ lemma selfMapPointRestriction_app_eq (y : EtaleSections f)
 /-- Pulling back a section of `C` over `Spec Ω` to an `Ω`-point is an isomorphism. -/
 lemma isIso_selfMapPointRestriction_app (y : EtaleSections f)
     (C : EtaleModules.{u, r} Λ (Spec (.of Ω))) : IsIso ((selfMapPointRestriction Λ f y).app C) := by
-  have : Etale (y.val ≫ f) := by rw [y.property]; infer_instance
-  have : Etale y.val := etale_of_section f y.val y.property
+  have : Etale (y.1 ≫ f) := by rw [y.2]; infer_instance
+  have : Etale y.1 := etale_of_section f y.1 y.2
   rw [selfMapPointRestriction_app_eq]
   exact (asIso (C.obj.map (selfMapPointBaseHom f y).op) ≪≫
-    (presheafFiberSelfIso (y.val ≫ f) (ModuleCat.{max (u + 1) r} Λ)).app C.obj ≪≫
-    ((etaleModuleStalkPullbackIso Λ f y.val).app C).symm ≪≫
-    ((presheafFiberSelfIso y.val (ModuleCat.{max (u + 1) r} Λ)).app
+    (presheafFiberSelfIso (y.1 ≫ f) (ModuleCat.{max (u + 1) r} Λ)).app C.obj ≪≫
+    ((etaleModuleStalkPullbackIso Λ f y.1).app C).symm ≪≫
+    ((presheafFiberSelfIso y.1 (ModuleCat.{max (u + 1) r} Λ)).app
       ((etaleModuleInverseImage.{u, r} Λ f).obj C).obj).symm).isIso_hom
 
 /-- **The self-map twist is the identity at a fixed point.** -/
-theorem selfMapPointTwist_selfMapTwist_app {y : EtaleSections f} (hy : y.val = y.val ≫ φ)
+theorem selfMapPointTwist_selfMapTwist_app {y : EtaleSections f} (hy : y.1 = y.1 ≫ φ)
     (C : EtaleModules.{u, r} Λ (Spec (.of Ω))) :
     (selfMapPointTwist.{u, r} Λ f φ (selfMapTwist.{u, r} Λ f φ w) hy).app C =
       𝟙 ((selfMapSections.{u, r} Λ f (etaleSectionObj f y)).obj C) := by
@@ -621,14 +620,13 @@ theorem perfectDerivedTrace_selfMapCohomologyEndo_eq_card_smul
     Nat.card_eq_fintype_card, ← Finset.card_univ, ← Finset.sum_const]
   refine Finset.sum_congr rfl fun y _ => ?_
   have h1 : (NatTrans.mapHomologicalComplex
-      (selfMapPointTwist Λ f φ (selfMapTwist.{u, r} Λ f φ w) y.property)
-          (ComplexShape.up ℤ)).app C.obj =
+      (selfMapPointTwist Λ f φ (selfMapTwist.{u, r} Λ f φ w) y.2) (ComplexShape.up ℤ)).app C.obj =
         𝟙 _ := by
     ext n : 1
-    exact selfMapPointTwist_selfMapTwist_app Λ f φ w y.property (C.obj.X n)
+    exact selfMapPointTwist_selfMapTwist_app Λ f φ w y.2 (C.obj.X n)
   rw [h1, CategoryTheory.Functor.map_id]
   exact (perfectDerivedTrace_congr Λ _ _
-    (DerivedCategory.Q.mapIso (selfMapPointRestrictionComplexIso Λ f y.val C.obj)) _ _
+    (DerivedCategory.Q.mapIso (selfMapPointRestrictionComplexIso Λ f y.1 C.obj)) _ _
     (by rw [Category.id_comp, Category.comp_id])).symm
 
 end Count

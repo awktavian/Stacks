@@ -23,10 +23,6 @@ exactly when `Q` is flat over `T` in the sense of Stacks 05VV.
 * `AlgebraicGeometry.ProjectiveQuot.isFlatOver_iff_siteReading`.
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -59,8 +55,8 @@ def representedZariskiRestrictionIsoModule (W : BigFppfOver B integerBase B.cont
           B.contains_integerBase W N hN))
 
 variable (T : Space.SchemesOver (quotSituation B n r).Y)
-  (Q : Space.Modules.{u, u} B integerBase B.contains_integerBase ((quotSituation B n r).space T).obj
-    ((quotSituation B n r).space T).property)
+  (Q : Space.Modules.{u, u} B integerBase B.contains_integerBase ((quotSituation B n r).space T).1
+    ((quotSituation B n r).space T).2)
 
 /-- The pullback of a module on `X_T` to `h_{ℙⁿ_T}`. -/
 abbrev siteChartModule := ((siteSpaceEquivalence r T).functor.obj Q :
@@ -113,7 +109,7 @@ the representing scheme `ℙⁿ_T` on the identity chart
 (`AlgebraicGeometry.Space.isFlatOverAtPoint_iff_isFlatOverAt_representedZariskiRestriction`), where
 it is the flatness of Stacks 08KT of the Zariski reading. -/
 theorem isFlatOver_iff_siteReading (hQ : Q.IsQuasicoherentOnSite) :
-    Space.IsFlatOver B integerBase B.contains_integerBase ((quotSituation B n r).space T).property
+    Space.IsFlatOver B integerBase B.contains_integerBase ((quotSituation B n r).space T).2
         ((quotSituation B n r).projection T).hom Q ↔
       AlgebraicGeometry.IsFlatOver ((𝒯).map (projectiveSiteStructure B n T.left)).toLRSHom.toShHom
         ((siteReading r T).obj Q) := by

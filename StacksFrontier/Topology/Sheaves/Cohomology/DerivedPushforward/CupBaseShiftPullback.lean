@@ -70,7 +70,7 @@ def basePointRestrictBaseIso :
         ↥((structureSheafRing (basePoint X)).obj.obj (op ⊤)) :=
   restrictScalarsSelfIso (basePointRingEquiv X)
 
-attribute [local implicit_reducible] structureSheafRing
+attribute [local implicit_reducible] TopCat.Sheaf structureSheafRing
 
 variable [HasSheafify (Opens.grothendieckTopology X.carrier) AddCommGrpCat.{u}]
   [(Opens.grothendieckTopology X.carrier).WEqualsLocallyBijective AddCommGrpCat.{u}]

@@ -137,7 +137,7 @@ public noncomputable def relabelPicardEquiv (T : NumericalType)
     change (∑ i, T.intersection (e.symm i) j / T.weight j * x i) =
       ∑ i, T.intersection i j / T.weight j * x (e i)
     convert Equiv.sum_comp e.symm (fun i => T.intersection i j / T.weight j * x (e i)) using 1
-    simp [mul_comm]
+    all_goals simp [mul_comm]
   have hrange : (LinearMap.range (picardRelationMap (relabelType T e))).map
       r.toLinearMap = LinearMap.range (picardRelationMap T) := by
     rw [← LinearMap.range_comp (picardRelationMap (relabelType T e)) r.toLinearMap, hcomm,
@@ -209,7 +209,7 @@ private theorem picardGroup_equiv_int_of_genus_nonpos_aux (n : ℕ) :
     ∀ (T : NumericalType), T.componentCount = n → genus T ≤ 0 →
       Nonempty (picardGroup T ≃+ ℤ) := by
   induction n using Nat.strong_induction_on with
-  | ind n ih =>
+  | h n ih =>
     intro T hcount hgen
     by_cases hn : n = 1
     · exact picardGroup_equiv_int_of_componentCount_eq_one T (hcount.trans hn)

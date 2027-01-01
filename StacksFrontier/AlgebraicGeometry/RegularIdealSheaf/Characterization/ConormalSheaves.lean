@@ -36,6 +36,13 @@ open Stacks.RingTheory.QuasiRegular
 open scoped BigOperators
 universe u v
 
+/- The structure sheaf of a `RingedSpace` is packaged as a `TopCat.Sheaf`, while every
+sheafification and every `sheafCompose` below speaks of
+`Sheaf (Opens.grothendieckTopology _)`.  The two are the same definition, so unification is
+allowed to see through these abbreviations. -/
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+attribute [local implicit_reducible] SheafOfModules.toSheaf PresheafOfModules.presheaf
+
 namespace Stacks.AlgebraicGeometry.RegularIdealSheaf
 
 /-- A section generating an ideal sheaf over `U` is a section of that ideal sheaf. -/
@@ -63,7 +70,7 @@ abbrev GradedPiece (n : ℕ) := ↥(I ^ n) ⧸ (Submodule.comap (I ^ n).subtype 
 lemma gradedPiece_torsion (n : ℕ) : Module.IsTorsionBySet R (GradedPiece I n) (I : Set R) := by
   rw [Module.isTorsionBySet_quotient_iff]
   intro x r hr
-  change r * (x : R) ∈ I ^ (n + 1)
+  show r * (x : R) ∈ I ^ (n + 1)
   rw [pow_succ']
   exact Ideal.mul_mem_mul hr x.property
 
@@ -124,7 +131,7 @@ instance (n : ℕ) : IsScalarTower R (R ⧸ I) (SymmetricPower I n) :=
   (symmetricPower_torsion I n).isScalarTower
 
 /-- The product of `n` elements of `I`, as an element of `Iⁿ`. -/
-noncomputable def product (n : ℕ) : (Fin n → I) →ₘₗ[R] ↥(I ^ n) :=
+noncomputable def product (n : ℕ) : MultilinearMap R (fun _ : Fin n => I) ↥(I ^ n) :=
   ((MultilinearMap.mkPiAlgebra R (Fin n) R).compLinearMap (fun _ => I.subtype)).codRestrict
     (I ^ n) (fun a => by
       change (∏ i, (a i : R)) ∈ I ^ n
@@ -133,7 +140,7 @@ noncomputable def product (n : ℕ) : (Fin n → I) →ₘₗ[R] ↥(I ^ n) :=
 
 /-- The product of `n` elements of `I`, read modulo `Iⁿ⁺¹`. -/
 noncomputable def productClass (n : ℕ) :
-    (Fin n → I) →ₘₗ[R] GradedPiece I n :=
+    MultilinearMap R (fun _ : Fin n => I) (GradedPiece I n) :=
   (Submodule.mkQ _).compMultilinearMap (product I n)
 
 /-- The `R`-linear extension of the product of letters to all words. -/
@@ -149,7 +156,7 @@ noncomputable def productMap (n : ℕ) : Words I n →ₗ[R] GradedPiece I n :=
 lemma relations_le_ker_productMap (n : ℕ) : relations I n ≤ (productMap I n).ker := by
   rw [relations, Submodule.span_le]
   intro z hz
-  change productMap I n z = 0
+  show productMap I n z = 0
   cases hz with
   | add a i x y => simp [MultilinearMap.map_update_add]
   | smul a i r x => simp [MultilinearMap.map_update_smul]
@@ -164,7 +171,7 @@ lemma relations_le_ker_productMap (n : ℕ) : relations I n ≤ (productMap I n)
   | square a i hi =>
     simp only [productMap_word]
     apply (Submodule.Quotient.mk_eq_zero _).2
-    change (∏ j, (a j : R)) ∈ I ^ (n + 1)
+    show (∏ j, (a j : R)) ∈ I ^ (n + 1)
     rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ i)]
     have hrest : (∏ j ∈ Finset.univ.erase i, (a j : R)) ∈
         I ^ (Finset.univ.erase i).card := by
@@ -234,7 +241,7 @@ lemma relations_map (n : ℕ) :
     relations I n ≤ (relations K n).comap (wordsMap I K φ h n) := by
   rw [relations, Submodule.span_le]
   intro z hz
-  change wordsMap I K φ h n z ∈ relations K n
+  show wordsMap I K φ h n z ∈ relations K n
   cases hz with
   | add a i x y =>
     simp only [map_sub, wordsMap_word, map_update, map_add]
@@ -289,7 +296,7 @@ lemma canonicalMap_naturality (n : ℕ) (z : SymmetricPower I n) :
   | smul_word r a =>
     simp only [map_smulₛₗ]
     congr 1
-    change productMap K n (wordsMap I K φ h n (word I a)) =
+    show productMap K n (wordsMap I K φ h n (word I a)) =
       gradedMap I K φ h n (productMap I n (word I a))
     simp only [wordsMap_word, productMap_word]
     apply congrArg (Submodule.Quotient.mk)
@@ -372,6 +379,14 @@ wholesale. Naming them here is what makes the three local constructions as trans
 Mathlib abbreviations they expand into. -/
 open Stacks.AlgebraicGeometry.RegularIdealSheaf.Conormal in
 attribute [local implicit_reducible] quotientPresheaf quotientSheaf gradedPresheaf
+/- The remaining chain runs through Mathlib's free-module and sheaf-pullback machinery:
+`PresheafOfModules.freeObj F` has `obj V := (ModuleCat.free (R.obj V)).obj (F.obj V)`, and
+`Sheaf.over`/`overPullback` bottom out in `Functor.sheafPushforwardContinuous`. Those three are
+the only `def`s in it -- every other step is already an `abbrev` -- so naming them lets
+unification reach the `Finsupp` module structure that the free presheaf of modules is built
+from, and the sections functor that `Sheaf.over` is. -/
+attribute [local implicit_reducible] PresheafOfModules.freeObj ModuleCat.free
+  CategoryTheory.Functor.sheafPushforwardContinuous
 
 namespace Stacks.AlgebraicGeometry.RegularIdealSheaf.Conormal
 variable (X : RingedSpace.{u})
@@ -496,7 +511,7 @@ private lemma canonicalMap_bijective_of_inverse (n : ℕ)
   | smul_word r a =>
     rw [map_smul, map_smul]
     congr 1
-    change g (productMap I n (word I a)) = _
+    show g (productMap I n (word I a)) = _
     rw [productMap_word]
     exact hg a
 
@@ -529,7 +544,7 @@ private noncomputable def degreeOneInverse : GradedPiece I 1 →ₗ[R] Symmetric
 
 private lemma degreeOneInverse_productClass (a : Fin 1 → I) :
     degreeOneInverse I (productClass I 1 a) = Submodule.Quotient.mk (word I a) := by
-  change Submodule.Quotient.mk (word I (fun _ => _)) = _
+  show Submodule.Quotient.mk (word I (fun _ => _)) = _
   congr 2
   funext i
   apply Subtype.ext
@@ -540,7 +555,7 @@ private lemma degreeOneInverse_productClass (a : Fin 1 → I) :
 private lemma canonicalMap_degreeOneInverse (x : GradedPiece I 1) :
     canonicalMap I 1 (degreeOneInverse I x) = x := by
   induction x using Submodule.Quotient.induction_on with | _ x =>
-  change productMap I 1 (word I (fun _ => _)) = Submodule.Quotient.mk x
+  show productMap I 1 (word I (fun _ => _)) = Submodule.Quotient.mk x
   rw [productMap_word]
   apply congrArg Submodule.Quotient.mk
   apply Subtype.ext
@@ -569,7 +584,7 @@ lemma canonicalMap_surjective (n : ℕ) : Function.Surjective (canonicalMap I n)
   induction x using Submodule.Quotient.induction_on with | _ x =>
   obtain ⟨w, hw⟩ := hr x.property
   refine ⟨Submodule.Quotient.mk w, ?_⟩
-  change productMap I n w = Submodule.Quotient.mk x
+  show productMap I n w = Submodule.Quotient.mk x
   rw [productMap_eq]
   apply congrArg Submodule.Quotient.mk
   exact Subtype.ext hw
@@ -591,18 +606,18 @@ private lemma degreeZeroInverse_productClass (a : Fin 0 → I) :
     degreeZeroInverse I (productClass I 0 a) = Submodule.Quotient.mk (word I a) := by
   have ha : a = Fin.elim0 := funext (fun i => i.elim0)
   subst a
-  change (∏ i : Fin 0, (Fin.elim0 i : I).val) •
+  show (∏ i : Fin 0, (Fin.elim0 i : I).val) •
     (Submodule.Quotient.mk (word I Fin.elim0) : SymmetricPower I 0) = _
   simp
 
 private lemma canonicalMap_degreeZeroInverse (x : GradedPiece I 0) :
     canonicalMap I 0 (degreeZeroInverse I x) = x := by
   induction x using Submodule.Quotient.induction_on with | _ x =>
-  change canonicalMap I 0 ((x : R) • Submodule.Quotient.mk (word I Fin.elim0)) = _
+  show canonicalMap I 0 ((x : R) • Submodule.Quotient.mk (word I Fin.elim0)) = _
   rw [map_smul]
-  change (x : R) • productMap I 0 (word I Fin.elim0) = _
+  show (x : R) • productMap I 0 (word I Fin.elim0) = _
   rw [productMap_word]
-  change (x : R) • Submodule.Quotient.mk (product I 0 Fin.elim0) = _
+  show (x : R) • Submodule.Quotient.mk (product I 0 Fin.elim0) = _
   rw [← Submodule.Quotient.mk_smul]
   apply congrArg Submodule.Quotient.mk
   apply Subtype.ext
@@ -662,7 +677,7 @@ private lemma conormalSymmetricToGradedMap_epi (X : RingedSpace.{u})
   have hB : Epi ((PresheafOfModules.toPresheaf (quotientPresheaf X J)).map
     (canonicalPresheafMap X J n)) := inferInstance
   apply (SheafOfModules.toSheaf _).epi_of_epi_map
-  change Epi ((presheafToSheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}).map
+  show Epi ((presheafToSheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}).map
     ((PresheafOfModules.toPresheaf _).map (canonicalPresheafMap X J n)))
   infer_instance
 
@@ -773,7 +788,7 @@ lemma hom_eq_zero_of_generators (X : RingedSpace.{u})
     apply generatedIdealOn_le
     intro i
     refine ⟨⟨f i, mem_of_isGeneratedByOn X J U f hgen i⟩, ?_, rfl⟩
-    change τ.val.app (op U) _ = 0
+    show τ.val.app (op U) _ = 0
     exact hf i (op ((Over.star U).obj U))
   have hτ : τ.over U = 0 := by
     ext V s

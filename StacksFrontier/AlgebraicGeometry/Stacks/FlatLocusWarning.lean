@@ -254,17 +254,17 @@ theorem isOpen_setOf_isFlatNear (hX : IsAlgebraicSpace B S hS X) (f : X ⟶ Y) :
   have hEq : {x : points B S hS X | IsFlatNear B S hS f x} =
       ⋃ V : {V : Subfunctor X //
           IsOpenSubspace B S hS V ∧ IsFlat B S hS (V.ι ≫ f)},
-        Set.range (pointsMap B S hS V.val.toFunctor V.val.ι) := by
+        Set.range (pointsMap B S hS V.1.toFunctor V.1.ι) := by
     ext x
     refine ⟨fun hx ↦ ?_, fun hx ↦ ?_⟩
     · obtain ⟨V, hV, p, hp, hVf⟩ := hx
       exact Set.mem_iUnion.mpr ⟨⟨V, hV, hVf⟩, ⟨p, hp⟩⟩
     · obtain ⟨V, p, hp⟩ := Set.mem_iUnion.mp hx
-      exact ⟨V.val, V.property.1, p, hp, V.property.2⟩
+      exact ⟨V.1, V.2.1, p, hp, V.2.2⟩
   rw [hEq]
   refine isOpen_iUnion fun V ↦ ?_
-  rw [← openSubspacesOrderIso_apply B S hS X hX ⟨V.val, V.property.1⟩]
-  exact (openSubspacesOrderIso B S hS X hX ⟨V.val, V.property.1⟩).is_open'
+  rw [← openSubspacesOrderIso_apply B S hS X hX ⟨V.1, V.2.1⟩]
+  exact (openSubspacesOrderIso B S hS X hX ⟨V.1, V.2.1⟩).2
 
 /-! ### The largest open subspace of the source on which a morphism is flat -/
 
@@ -453,7 +453,7 @@ private theorem not_isOpen_setOf_isFlatAt_of_isGreatest {X₀ Y₀ : Scheme.{u}}
       (_root_.AlgebraicGeometry.Scheme.Opens.ι (X := X₀) ⟨_, hopen⟩ ≫ f₀) := by
     refine _root_.AlgebraicGeometry.Flat.of_stalkMap _ fun x ↦ ?_
     rw [Scheme.Hom.stalkMap_comp]
-    exact RingHom.Flat.comp x.property (_root_.AlgebraicGeometry.Flat.stalkMap _ x)
+    exact RingHom.Flat.comp x.2 (_root_.AlgebraicGeometry.Flat.stalkMap _ x)
   exact hlt.2 (hW.2 hV)
 
 /-- **Stacks 06M4, the warning, in its literal form.** There is a morphism of algebraic spaces

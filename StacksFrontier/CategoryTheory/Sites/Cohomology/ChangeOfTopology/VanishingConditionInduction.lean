@@ -6,7 +6,6 @@ public import StacksFrontier.Algebra.Homology.RightDerivedEdgeIso
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.ChangeOfTopology.Cohomology
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.ChangeOfTopology.HigherDirectImages
 public import StacksFrontier.Homology.DerivedIndexing.Composite
-public import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-!
 # The comparison of higher direct images under a change of topology
@@ -92,8 +91,7 @@ missing for abelian sheaves.
    object `L` whose cohomology sheaves lie in `𝒜'` in the degrees `0, …, n`, as
    `Stacks.ComparingTopologies.isIso_homology_derivedCohomologyComparison`
    (`ChangeOfTopology/ComparingCohomology.lean:405`, tagged `@[stacks 0EZB]`). The paragraphs
-   below describe the ingredients of that proof. The dévissage along the truncation triangles of
-   such an `L` is
+   below describe the ingredients of that proof. The dévissage along the truncation triangles of such an `L` is
    available --
    the hypercohomology of a bounded below complex of abelian sheaves, with its long exact
    sequence, is available in

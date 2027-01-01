@@ -498,7 +498,7 @@ theorem cocycleOfHom_homotopic_iff (D : DGCategoryData.{u, v, w} A)
       rw [hn]
       congr 1
       rw [Category.assoc, bridgeCochain_v_comp_eqToHom]
-      omega
+      all_goals omega
   · rintro ⟨h⟩
     exact bridgeHomotopyMap_homotopic A D B h
 

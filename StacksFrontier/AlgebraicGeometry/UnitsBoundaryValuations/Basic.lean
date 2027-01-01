@@ -63,7 +63,7 @@ def boundaryPoints {Y : Scheme.{u}} (V : Y.Opens) : Set Y :=
 the sections over `V` read as an element of the function field. -/
 noncomputable def boundaryOrd {Y : Scheme.{u}} [IsIntegral Y] [IsLocallyNoetherian Y]
     (V : Y.Opens) [Nonempty V] (u : Γ(Y, V)ˣ) (b : boundaryPoints V) : ℤ :=
-  Scheme.ord (Y.germToFunctionField V u.val) b.val
+  Scheme.ord (Y.germToFunctionField V u.1) b.1
 
 /-- The constants of `k` as sections over an open subscheme `V` of a scheme over `Spec k`: the
 structural ring map `k →+* Γ(Y, ⊤)` followed by restriction to `V`. -/
@@ -76,12 +76,12 @@ section Basic
 variable {Y : Scheme.{u}} [IsIntegral Y] (V : Y.Opens) [Nonempty V]
 
 /-- A unit of the sections over a nonempty open has invertible image in the function field. -/
-theorem isUnit_germToFunctionField (u : Γ(Y, V)ˣ) : IsUnit (Y.germToFunctionField V u.val) := by
-  refine IsUnit.of_mul_eq_one (Y.germToFunctionField V (u⁻¹ : Γ(Y, V)ˣ).val) ?_
+theorem isUnit_germToFunctionField (u : Γ(Y, V)ˣ) : IsUnit (Y.germToFunctionField V u.1) := by
+  refine IsUnit.of_mul_eq_one (Y.germToFunctionField V (u⁻¹ : Γ(Y, V)ˣ).1) ?_
   rw [← map_mul, Units.mul_inv, map_one]
 
 /-- A unit of the sections over a nonempty open has nonzero image in the function field. -/
-theorem germToFunctionField_ne_zero (u : Γ(Y, V)ˣ) : Y.germToFunctionField V u.val ≠ 0 :=
+theorem germToFunctionField_ne_zero (u : Γ(Y, V)ˣ) : Y.germToFunctionField V u.1 ≠ 0 :=
   (isUnit_germToFunctionField V u).ne_zero
 
 variable [IsLocallyNoetherian Y]
@@ -96,7 +96,8 @@ theorem boundaryOrd_mul (u v : Γ(Y, V)ˣ) :
 /-- The boundary orders of the unit `1` all vanish. -/
 theorem boundaryOrd_one : boundaryOrd V (1 : Γ(Y, V)ˣ) = 0 := by
   funext b
-  simp only [boundaryOrd, Units.val_one, map_one, Scheme.ord_one, Pi.zero_apply]
+  simp only [boundaryOrd, Units.val_one, map_one, Pi.zero_apply]
+  exact (Scheme.ord_eq_iff b.2.1 one_ne_zero).mpr (by simp)
 
 /-- The boundary orders of an inverse are the negatives of the boundary orders. -/
 theorem boundaryOrd_inv (u : Γ(Y, V)ˣ) : boundaryOrd V u⁻¹ = -boundaryOrd V u := by
@@ -107,7 +108,7 @@ theorem boundaryOrd_inv (u : Γ(Y, V)ˣ) : boundaryOrd V u⁻¹ = -boundaryOrd V
 /-- A unit whose boundary orders all vanish has order of vanishing zero at *every* point of
 codimension one. -/
 theorem ord_eq_zero_of_boundaryOrd_eq_zero {u : Γ(Y, V)ˣ} (hu : boundaryOrd V u = 0) (y : Y)
-    (hy : coheight y = 1) : Scheme.ord (Y.germToFunctionField V u.val) y = 0 := by
+    (hy : coheight y = 1) : Scheme.ord (Y.germToFunctionField V u.1) y = 0 := by
   by_cases hyV : y ∈ (V : Set Y)
   · exact Scheme.ord_of_isUnit u.isUnit hyV
   · exact congrFun hu ⟨y, hy, hyV⟩
@@ -163,12 +164,12 @@ theorem boundaryOrd_eq_zero_iff [IsLocallyNoetherian Y] (V : Y.Opens) [Nonempty 
       rw [map_zero] at hc
       exact (IsUnit.of_mul_eq_one b hab).ne_zero hc.symm
     refine ⟨Units.mk0 c hc0, Units.ext ?_⟩
-    change structMapOpen k g V c = u.val
+    show structMapOpen k g V c = u.1
     rw [structMapOpen_apply, hc]
     exact Y.germToFunctionField_injective V (by rw [hres, ha])
   · rintro ⟨c, rfl⟩
     funext b
-    change Scheme.ord (Y.germToFunctionField V (structMapOpen k g V (c : k))) b.val = 0
+    show Scheme.ord (Y.germToFunctionField V (structMapOpen k g V (c : k))) b.1 = 0
     rw [structMapOpen_apply, hres]
     exact Scheme.ord_of_isUnit (U := ⊤) (c.isUnit.map (structMap k g)) trivial
 

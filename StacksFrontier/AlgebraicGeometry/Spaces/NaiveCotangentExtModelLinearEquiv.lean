@@ -24,15 +24,6 @@ the bounded below object `𝒪[i]`. Every step is `R`-linear.
 * `AlgebraicGeometry.Space.modelHomLinearEquivNaiveCotangentExt`
 -/
 
-attribute [local instance high] AlgebraicGeometry.Space.modelWEqualsLocallyBijectiveULift
-
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-  AlgebraicGeometry.Space.modelHasSheafifyULift
-
-attribute [local instance] AlgebraicGeometry.Space.modules_enoughInjectives
-
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(R)` for sheaves of modules on a small site.
@@ -44,23 +35,23 @@ open CategoryTheory CategoryTheory.Limits Opposite Stacks.Cohomology.SiteModules
 
 universe w u
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.DerivedTensor.ResolutionByExtensionsByZero.instAbelian
+
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) {R : Type*} [CommRing R]
   (φ : R →+* GlobalSectionRing
-    (Stacks.SheafOfModules.Tensor.ringSheaf (structureSheaf B S hS X.obj X.property)))
+    (Stacks.SheafOfModules.Tensor.ringSheaf (structureSheaf B S hS X.1 X.2)))
 
-set_option maxHeartbeats 800000 in
--- elaboration under several local `Linear R` instances on sheaves of modules is slow
 /-- **`Ext^i(NL_{X/Y}, 𝒪_X)` is `Hom(NL_model, 𝒪_model[i])`, `R`-linearly.** -/
 def modelHomLinearEquivNaiveCotangentExt
     [HasDerivedCategory.{w}
       (SheafOfModules.{u + 1}
-        (Stacks.SheafOfModules.Tensor.ringSheaf
-            (structureSheaf B S hS X.obj X.property)))] (i : ℤ) :
+        (Stacks.SheafOfModules.Tensor.ringSheaf (structureSheaf B S hS X.1 X.2)))] (i : ℤ) :
     letI : Linear R (SheafOfModules.{u + 1} (Stacks.SheafOfModules.Tensor.ringSheaf
-      (structureSheaf B S hS X.obj X.property))) := Stacks.SheafOfModules.linearOver _ φ
+      (structureSheaf B S hS X.1 X.2))) := Stacks.SheafOfModules.linearOver _ φ
     letI : Linear R (SheafOfModules.{u} (modelRingSheaf B S hS X)) :=
       Stacks.SheafOfModules.linearOver _ ((modelRestrictGlobalSections B S hS X).comp φ)
     (DerivedCategory.Q.obj (modelNaiveCotangentComplex B S hS f) ⟶
@@ -68,11 +59,11 @@ def modelHomLinearEquivNaiveCotangentExt
           (SheafOfModules.unit (modelRingSheaf B S hS X)))⟦i⟧) ≃ₗ[R]
       DerivedCategory.Ext (DerivedCategory.Q.obj (naiveCotangentComplex B S hS f))
         ((DerivedCategory.singleFunctor _ 0).obj (Stacks.SheafOfModules.uliftUnit.{u + 1}
-          (Stacks.SheafOfModules.Tensor.ringSheaf (structureSheaf B S hS X.obj X.property)))) i :=
+          (Stacks.SheafOfModules.Tensor.ringSheaf (structureSheaf B S hS X.1 X.2)))) i :=
   letI := HasDerivedCategory.standard (SheafOfModules.{u + 1} (modelRingSheaf B S hS X))
   let φm := (modelRestrictGlobalSections B S hS X).comp φ
   letI L1 : Linear R (SheafOfModules.{u + 1} (Stacks.SheafOfModules.Tensor.ringSheaf
-    (structureSheaf B S hS X.obj X.property))) := Stacks.SheafOfModules.linearOver _ φ
+    (structureSheaf B S hS X.1 X.2))) := Stacks.SheafOfModules.linearOver _ φ
   letI L2 : Linear R (SheafOfModules.{u + 1} (modelRingSheaf B S hS X)) :=
     Stacks.SheafOfModules.linearOver _ φm
   letI L3 : Linear R (SheafOfModules.{u} (modelRingSheaf B S hS X)) :=
@@ -87,7 +78,7 @@ def modelHomLinearEquivNaiveCotangentExt
   let NL := naiveCotangentComplex B S hS f
   let NLm := modelNaiveCotangentComplex B S hS f
   let uX := Stacks.SheafOfModules.uliftUnit.{u + 1}
-    (Stacks.SheafOfModules.Tensor.ringSheaf (structureSheaf B S hS X.obj X.property))
+    (Stacks.SheafOfModules.Tensor.ringSheaf (structureSheaf B S hS X.1 X.2))
   let Om := SheafOfModules.unit (modelRingSheaf B S hS X)
   -- raising the universe of the sections on the model
   let UD := U.mapDerivedCategory

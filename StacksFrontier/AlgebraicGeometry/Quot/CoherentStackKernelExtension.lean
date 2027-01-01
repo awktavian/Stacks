@@ -25,12 +25,13 @@ the class of the deformation in Stacks 08W8.
   with trivial base.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Deformation Deformation.Artin
+
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 universe u
 
@@ -62,13 +63,12 @@ def residueRingEquiv : k ≃+* D.testRing x₀.T :=
 
 /-- The scalars `k ⟶ Γ(X₀, 𝒪)` of `X₀ = X ×_Y Spec k`. -/
 abbrev residueScalars : k →+* Stacks.Cohomology.SiteModules.GlobalSectionRing
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS (D.space x₀.T).obj
-      (D.space x₀.T).property).O) :=
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS (D.space x₀.T).1
+      (D.space x₀.T).2).O) :=
   D.splitScalars₀ (D.residueRingEquiv iΛ x₀ hx₀).toRingHom
 
 /-- The `k`-linear structure on the modules of `X₀`. -/
-abbrev residueLinear : Linear k (Modules.{u, u} B S hS (D.space x₀.T).obj
-    (D.space x₀.T).property) :=
+abbrev residueLinear : Linear k (Modules.{u, u} B S hS (D.space x₀.T).1 (D.space x₀.T).2) :=
   retractionLinear B S hS (X₀ := D.space x₀.T) (D.residueScalars iΛ x₀ hx₀)
 
 variable (M : FGModuleCat.{u} k) (d : DeformationObject iΛ D.cohQ x₀ hx₀)
@@ -242,6 +242,7 @@ theorem kernel_isSplitThickeningBy (π : d.point.T ⟶ x₀.T)
   D.isSplitThickeningBy π _ (D.fiberSection_comp_trivialBase iΛ x₀ hx₀ M d hd π hπ) M
     (D.residueRingEquiv iΛ x₀ hx₀).toRingHom (D.fiberFunctions iΛ x₀ hx₀ M d hd)
     (D.isAffine_basePoint iΛ x₀ hx₀) (D.isAffine_fiberPoint iΛ x₀ hx₀ M d hd)
+    (D.siteΓ_fiberSection_fiberFunctions iΛ x₀ hx₀ M d hd)
     (D.ker_siteΓ_fiberSection iΛ x₀ hx₀ M d hd) (D.fiberFunctions_mul iΛ x₀ hx₀ M d hd)
     (fun c v => by
       change D.fiberRingEquiv iΛ x₀ hx₀ M d hd (TrivSqZeroExt.inr (c • v)) =
@@ -267,15 +268,15 @@ theorem kernel_flat (π : d.point.T ⟶ x₀.T)
       eqToHom (D.toScheme_defPoint iΛ x₀ hx₀ M d hd) ≫
         Spec.map (CommRingCat.ofHom (algebraMap k (TrivSqZeroExt k M))) ≫
           eqToHom (D.toScheme_basePoint (k := k) iΛ x₀ hx₀).symm)
-    (U : SmallEtale B S hS (D.space x₀.T).obj)
-    (hU : IsAffine ((SmallEtale.toOver B S hS (D.space x₀.T).obj ⋙
+    (U : SmallEtale B S hS (D.space x₀.T).1)
+    (hU : IsAffine ((SmallEtale.toOver B S hS (D.space x₀.T).1 ⋙
       BigFppfOver.toScheme B S hS).obj U))
     (n : Fin (Module.finrank k M) → d.point.F.val.obj (op (retractionChartDiagram B S hS
       (D.relativeMap π) (D.splitRep π) (D.relativeMap (D.homOf d.arrow).base)
       (D.relativeMap_comp_relativeMap_eq_id π _
         (D.fiberSection_comp_trivialBase iΛ x₀ hx₀ M d hd π hπ)) U).V))
     (hn : ∑ j, (D.splitFunctions M (D.fiberFunctions iΛ x₀ hx₀ M d hd)
-        (ModuleDeformation.stdBasis M j)).val
+        (ModuleDeformation.stdBasis M j)).1
         (op (retractionChartDiagram B S hS (D.relativeMap π) (D.splitRep π)
           (D.relativeMap (D.homOf d.arrow).base)
           (D.relativeMap_comp_relativeMap_eq_id π _
@@ -287,7 +288,7 @@ theorem kernel_flat (π : d.point.T ⟶ x₀.T)
           (D.relativeMap (D.homOf d.arrow).base)
           (D.relativeMap_comp_relativeMap_eq_id π _
             (D.fiberSection_comp_trivialBase iΛ x₀ hx₀ M d hd π hπ)) U))) •
-      (⊤ : Submodule (chartRing B S hS (D.space d.point.T).obj (D.space d.point.T).property
+      (⊤ : Submodule (chartRing B S hS (D.space d.point.T).1 (D.space d.point.T).2
           (retractionChartDiagram B S hS (D.relativeMap π) (D.splitRep π)
             (D.relativeMap (D.homOf d.arrow).base)
             (D.relativeMap_comp_relativeMap_eq_id π _

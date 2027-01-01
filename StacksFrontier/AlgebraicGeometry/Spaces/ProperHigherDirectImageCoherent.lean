@@ -51,13 +51,11 @@ witness, `AlgebraicGeometry.Space.hasFiniteCohomologyOver_of_isProper`.
 * [Stacks Project, Tag 08EX](https://stacks.math.columbia.edu/tag/08EX)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -87,35 +85,33 @@ so `AlgebraicGeometry.Space.hasFiniteCohomologyOver_of_isProper` applies. -/
 @[stacks 08AR, ega "III 3.2.1" "more general"]
 theorem isCoherent_higherDirectImage_of_isProper {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (hf : IsProper B S hS f.hom)
-    (hY : HasEtaleLocalProperty B S hS Y.obj (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
-    (F : Modules.{u, u} B S hS X.obj X.property) (hF : IsCoherent B S hS X.obj X.property
-        F) (i : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS X.obj X.property
-    IsCoherent B S hS Y.obj Y.property (((modulePushforward B S hS f).rightDerived i).obj F) := by
-  have := hasInjectiveResolutions_modules B S hS X.obj X.property
+    (hY : HasEtaleLocalProperty B S hS Y.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
+    (F : Modules.{u, u} B S hS X.1 X.2) (hF : IsCoherent B S hS X.1 X.2 F) (i : ℕ) :
+    have := hasInjectiveResolutions_modules B S hS X.1 X.2
+    IsCoherent B S hS Y.1 Y.2 (((modulePushforward B S hS f).rightDerived i).obj F) := by
+  have := hasInjectiveResolutions_modules B S hS X.1 X.2
   have : F.IsQuasicoherentOnSite := hF.toIsQuasicoherentOnSite
   have hfqs := isQuasiSeparated_of_isSeparated B S hS hf.1
-  refine isCoherent_of_isQuasicoherentOnSite_of_forall_affine_moduleFinite B S hS Y.obj
-    Y.property hY _
+  refine isCoherent_of_isQuasicoherentOnSite_of_forall_affine_moduleFinite B S hS Y.1 Y.2 hY _
     (isQuasicoherentOnSite_rightDerived_modulePushforward' B S hS f hf.2.1.2 hfqs F i)
     (fun V hV ↦ ?_)
-  have := hasInjectiveResolutions_modules B S hS (chartBaseChangeSpace B S hS f V).obj
-    (chartBaseChangeSpace B S hS f V).property
+  have := hasInjectiveResolutions_modules B S hS (chartBaseChangeSpace B S hS f V).1
+    (chartBaseChangeSpace B S hS f V).2
   have : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS Y.obj).obj V)) := isLocallyNoetherian_chart B S hS hY V
+      ((SmallEtale.toOver B S hS Y.1).obj V)) := isLocallyNoetherian_chart B S hS hY V
   have hV' : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS Y.obj).obj V)) := hV
+      ((SmallEtale.toOver B S hS Y.1).obj V)) := hV
   have hf' : IsProper B S hS (chartBaseChangeProjection B S hS f V).hom :=
-    isProper_of_isPullback B S hS (chartBaseChangeSpace B S hS f V).property X.property
-      (isAlgebraicSpace_yoneda B S hS ((SmallEtale.toOver B S hS Y.obj).obj V)) Y.property
+    isProper_of_isPullback B S hS (chartBaseChangeSpace B S hS f V).2 X.2
+      (isAlgebraicSpace_yoneda B S hS ((SmallEtale.toOver B S hS Y.1).obj V)) Y.2
       (isPullback_chartBaseChangeProjection B S hS f V).flip hf
-  have hX' : HasEtaleLocalProperty B S hS (chartBaseChangeSpace B S hS f V).obj
+  have hX' : HasEtaleLocalProperty B S hS (chartBaseChangeSpace B S hS f V).1
       (fun T : Scheme.{u} ↦ IsLocallyNoetherian T) :=
-    isLocallyNoetherian_of_isLocallyOfFiniteType B S hS (chartBaseChangeSpace B S hS f V).property
-      (isAlgebraicSpace_yoneda B S hS ((SmallEtale.toOver B S hS Y.obj).obj V))
+    isLocallyNoetherian_of_isLocallyOfFiniteType B S hS (chartBaseChangeSpace B S hS f V).2
+      (isAlgebraicSpace_yoneda B S hS ((SmallEtale.toOver B S hS Y.1).obj V))
       (chartBaseChangeProjection B S hS f V).hom hf'.2.1.1
       (hasEtaleLocalProperty_of_representable B S hS _ _ _ (Iso.refl _) inferInstance)
-  have : Fact (HasEtaleLocalProperty B S hS (chartBaseChangeSpace B S hS f V).obj
+  have : Fact (HasEtaleLocalProperty B S hS (chartBaseChangeSpace B S hS f V).1
       (fun T : Scheme.{u} ↦ IsLocallyNoetherian T)) := ⟨hX'⟩
   have hG : IsCoherent B S hS _ _ ((chartBaseChangeModulePullback B S hS f V).obj F) :=
     isCoherent_of_iso B S hS _
@@ -124,48 +120,48 @@ theorem isCoherent_higherDirectImage_of_isProper {X Y : AlgebraicSpaces B S hS}
       (isCoherent_modulePullback B S hS (chartBaseChangeInclusion B S hS f V) F hF)
   have : ((chartBaseChangeModulePullback B S hS f V).obj F).IsQuasicoherentOnSite :=
     hG.toIsQuasicoherentOnSite
-  have hfin := hasFiniteCohomologyOver_of_isProper B S hS ((SmallEtale.toOver B S hS Y.obj).obj V)
+  have hfin := hasFiniteCohomologyOver_of_isProper B S hS ((SmallEtale.toOver B S hS Y.1).obj V)
     hV' (chartBaseChangeProjection B S hS f V) hf'
     ((chartBaseChangeModulePullback B S hS f V).obj F) hG i
   have e₁ := evaluationRightDerivedIso B S hS
-    (isTerminalIdEtaleChart B S hS ((SmallEtale.toOver B S hS Y.obj).obj V))
+    (isTerminalIdEtaleChart B S hS ((SmallEtale.toOver B S hS Y.1).obj V))
     (chartBaseChangeProjection B S hS f V) ((chartBaseChangeModulePullback B S hS f V).obj F)
     (fun q n hn ↦ isZero_rightDerived_evaluation_of_isAffineChart B S hS _ _ _
       (isQuasicoherentOnSite_rightDerived_modulePushforward' B S hS
         (chartBaseChangeProjection B S hS f V) hf'.2.1.2
         (isQuasiSeparated_of_isSeparated B S hS hf'.1) _ q)
-      (idEtaleChart B S hS ((SmallEtale.toOver B S hS Y.obj).obj V)) hV' n hn) i
+      (idEtaleChart B S hS ((SmallEtale.toOver B S hS Y.1).obj V)) hV' n hn) i
   have e₂ := (SheafOfModules.evaluation (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS (yoneda.obj ((SmallEtale.toOver B S hS Y.obj).obj V))
-        (isAlgebraicSpace_yoneda B S hS ((SmallEtale.toOver B S hS Y.obj).obj V))).O)
-      (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS Y.obj).obj V)))).mapIso
+      (smallEtaleRingedSite B S hS (yoneda.obj ((SmallEtale.toOver B S hS Y.1).obj V))
+        (isAlgebraicSpace_yoneda B S hS ((SmallEtale.toOver B S hS Y.1).obj V))).O)
+      (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS Y.1).obj V)))).mapIso
     ((moduleHigherPushforwardEtaleBaseChangeIso B S hS (chartBaseChangeInclusion B S hS f V)
       (chartBaseChangeProjection B S hS f V) f (chartToSpace B S hS Y V)
       (isPullback_chartBaseChangeInclusion B S hS f V) (isEtale_chartToSpace B S hS Y V) i).app F)
   have := modulePushforward_additive B S hS
-    (Y := (⟨yoneda.obj ((SmallEtale.toOver B S hS Y.obj).obj V),
-      isAlgebraicSpace_yoneda B S hS ((SmallEtale.toOver B S hS Y.obj).obj V)⟩ :
+    (Y := (⟨yoneda.obj ((SmallEtale.toOver B S hS Y.1).obj V),
+      isAlgebraicSpace_yoneda B S hS ((SmallEtale.toOver B S hS Y.1).obj V)⟩ :
         AlgebraicSpaces B S hS))
     (chartBaseChangeProjection B S hS f V)
   have : (SheafOfModules.evaluation (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS (yoneda.obj ((SmallEtale.toOver B S hS Y.obj).obj V))
-        (isAlgebraicSpace_yoneda B S hS ((SmallEtale.toOver B S hS Y.obj).obj V))).O)
-      (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS Y.obj).obj V)))).Additive :=
+      (smallEtaleRingedSite B S hS (yoneda.obj ((SmallEtale.toOver B S hS Y.1).obj V))
+        (isAlgebraicSpace_yoneda B S hS ((SmallEtale.toOver B S hS Y.1).obj V))).O)
+      (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS Y.1).obj V)))).Additive :=
     ⟨fun {_ _ _ _} ↦ rfl⟩
   have e : ((modulePushforward B S hS
-      (Y := (⟨yoneda.obj ((SmallEtale.toOver B S hS Y.obj).obj V),
-        isAlgebraicSpace_yoneda B S hS ((SmallEtale.toOver B S hS Y.obj).obj V)⟩ :
+      (Y := (⟨yoneda.obj ((SmallEtale.toOver B S hS Y.1).obj V),
+        isAlgebraicSpace_yoneda B S hS ((SmallEtale.toOver B S hS Y.1).obj V)⟩ :
           AlgebraicSpaces B S hS))
       (chartBaseChangeProjection B S hS f V) ⋙
       SheafOfModules.evaluation (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS (yoneda.obj ((SmallEtale.toOver B S hS Y.obj).obj V))
-            (isAlgebraicSpace_yoneda B S hS ((SmallEtale.toOver B S hS Y.obj).obj V))).O)
-        (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS Y.obj).obj V)))).rightDerived i).obj
+          (smallEtaleRingedSite B S hS (yoneda.obj ((SmallEtale.toOver B S hS Y.1).obj V))
+            (isAlgebraicSpace_yoneda B S hS ((SmallEtale.toOver B S hS Y.1).obj V))).O)
+        (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS Y.1).obj V)))).rightDerived i).obj
         ((chartBaseChangeModulePullback B S hS f V).obj F) ≅
       (SheafOfModules.evaluation (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS (yoneda.obj ((SmallEtale.toOver B S hS Y.obj).obj V))
-            (isAlgebraicSpace_yoneda B S hS ((SmallEtale.toOver B S hS Y.obj).obj V))).O)
-        (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS Y.obj).obj V)))).obj
+          (smallEtaleRingedSite B S hS (yoneda.obj ((SmallEtale.toOver B S hS Y.1).obj V))
+            (isAlgebraicSpace_yoneda B S hS ((SmallEtale.toOver B S hS Y.1).obj V))).O)
+        (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS Y.1).obj V)))).obj
         ((etaleModulePullback B S hS (chartToSpace B S hS Y V)
             (isEtale_chartToSpace B S hS Y V)).obj
           (((modulePushforward B S hS f).rightDerived i).obj F)) := e₁ ≪≫ e₂

@@ -43,7 +43,8 @@ private lemma baseChange_proj_piRight {A : Type u} [CommRing A]
     (N : Type w) [AddCommGroup N] [Module A N] (a : ι) (x : R ⊗[A] (ι → N)) :
     (LinearMap.proj a : (ι → N) →ₗ[A] N).baseChange R x =
       TensorProduct.piRight A R R (fun _ : ι ↦ N) x a := by
-  induction x using TensorProduct.inductionOn with
+  induction x using TensorProduct.induction_on with
+  | zero => simp
   | tmul r n => rfl
   | add x y hx hy => simp [hx, hy]
 
@@ -55,7 +56,8 @@ private lemma rTensor_baseChange {A : Type u} [CommRing A]
     (f : R →ₐ[A] S) (g : M →ₗ[A] N) (x : R ⊗[A] M) :
     g.baseChange S (LinearMap.rTensor M f.toLinearMap x) =
       LinearMap.rTensor N f.toLinearMap (g.baseChange R x) := by
-  induction x using TensorProduct.inductionOn with
+  induction x using TensorProduct.induction_on with
+  | zero => simp
   | tmul r m => rfl
   | add x y hx hy => simp [hx, hy]
 
@@ -101,7 +103,7 @@ private theorem exists_baseChange_family_eq
     ext m
     apply (TensorProduct.piRight A R R (fun _ : ι ↦ N)).injective
     ext a
-    change (1 : R) ⊗ₜ[A] u a m = (1 : R) ⊗ₜ[A] u' a m
+    show (1 : R) ⊗ₜ[A] u a m = (1 : R) ⊗ₜ[A] u' a m
     exact LinearMap.congr_fun (hu a) ((1 : R) ⊗ₜ[A] m)
   obtain ⟨j, hj⟩ := h _ _ hpi
   refine ⟨j, fun a ↦ ?_⟩
@@ -116,7 +118,8 @@ private lemma cancelBaseChange_tmul_eq_smul_rTensor
     {M : Type t} [AddCommGroup M] [Module A M] (r : R) (x : S ⊗[A] M) :
     TensorProduct.AlgebraTensorModule.cancelBaseChange A S R R M (r ⊗ₜ[S] x) =
       r • LinearMap.rTensor M (IsScalarTower.toAlgHom A S R).toLinearMap x := by
-  induction x using TensorProduct.inductionOn with
+  induction x using TensorProduct.induction_on with
+  | zero => simp
   | tmul s m => simp [TensorProduct.smul_tmul', Algebra.smul_def, mul_comm]
   | add x y hx hy => simp [TensorProduct.tmul_add, hx, hy]
 
@@ -237,7 +240,7 @@ private theorem flat_range_of_isIdempotentElem {S R M : Type*} [CommRing R] [Com
     (by
       ext x
       exact congrArg Subtype.val (Subtype.ext
-        ((LinearMap.IsIdempotentElem.mem_range_iff he).1 x.property) : e.rangeRestrict x = x))
+        ((LinearMap.IsIdempotentElem.mem_range_iff he).1 x.2) : e.rangeRestrict x = x))
 
 /-- The cochain complex with terms the ranges of idempotents `eₙ` of `M` and differential
 induced by an endomorphism `d` with `d ∘ eₙ = eₙ₊₁ ∘ d` and `d ∘ d = 0`. -/
@@ -286,8 +289,8 @@ private def complexOfIdempotentsCongr.{u, v} {S : Type u} [Ring S]
       apply Subtype.ext
       change d' ((f.ofSubmodules _ _ (map_range_eq_of_intertwines f (e n) (e' n) (he n))) x : N) =
         ((f.ofSubmodules _ _ (map_range_eq_of_intertwines f (e (n + 1)) (e' (n + 1)) (he (n + 1))))
-          ⟨d x.val, _⟩ : N)
-      simpa only [LinearEquiv.ofSubmodules_apply] using (hf x.val).symm)
+          ⟨d x.1, _⟩ : N)
+      simpa only [LinearEquiv.ofSubmodules_apply] using (hf x.1).symm)
 
 
 private lemma isZero_complexOfIdempotents_X.{u, v} {S : Type u} [Ring S]
@@ -297,7 +300,7 @@ private lemma isZero_complexOfIdempotents_X.{u, v} {S : Type u} [Ring S]
     (n : ℤ) (hn : e n = 0) :
     Limits.IsZero ((complexOfIdempotents M e d hd hdd).X n) := by
   apply ModuleCat.isZero_iff_subsingleton.mpr
-  change Subsingleton (LinearMap.range (e n))
+  show Subsingleton (LinearMap.range (e n))
   rw [hn, LinearMap.range_zero]
   infer_instance
 
@@ -334,7 +337,8 @@ private def baseChangeRange.{u, v} {S : Type u} [CommRing S] (T : Type*) [CommRi
     [Algebra S T] {M : Type v} [AddCommGroup M] [Module S M] (e : M →ₗ[S] M) :
     T ⊗[S] LinearMap.range e →ₗ[T] LinearMap.range (e.baseChange T) :=
   (((LinearMap.range e).subtype.baseChange T)).codRestrict _ (fun x ↦ by
-    induction x using TensorProduct.inductionOn with
+    induction x using TensorProduct.induction_on with
+    | zero => simp
     | tmul t y =>
       obtain ⟨_, z, rfl⟩ := y
       exact ⟨t ⊗ₜ z, by simp⟩
@@ -348,7 +352,8 @@ private theorem bijective_baseChangeRange.{u, v} {S : Type u} [CommRing S]
   let r : T ⊗[S] M →ₗ[T] T ⊗[S] LinearMap.range e := e.rangeRestrict.baseChange T
   have hleft : ∀ x, r (LinearMap.range e |>.subtype.baseChange T x) = x := by
     intro x
-    induction x using TensorProduct.inductionOn with
+    induction x using TensorProduct.induction_on with
+    | zero => simp
     | tmul t y =>
       obtain ⟨_, z, rfl⟩ := y
       simp only [r, LinearMap.baseChange_tmul, Submodule.coe_subtype]
@@ -357,7 +362,7 @@ private theorem bijective_baseChangeRange.{u, v} {S : Type u} [CommRing S]
     | add x y hx hy => simp only [map_add, hx, hy]
   constructor
   · intro x y hxy
-    have := congrArg (fun z ↦ r z.val) hxy
+    have := congrArg (fun z ↦ r z.1) hxy
     simpa [baseChangeRange, hleft] using this
   · rintro ⟨_, w, rfl⟩
     refine ⟨r w, Subtype.ext ?_⟩
@@ -541,13 +546,13 @@ private lemma totalInc_totalPr_of_mem_range (hs : ∀ n ∉ s, Subsingleton (P.X
 /-- The range of the `n`-th idempotent is the `n`-th term of the complex. -/
 private def rangeTotalIdemEquiv (hs : ∀ n ∉ s, Subsingleton (P.X n)) (n : ℤ) :
     LinearMap.range (totalIdem P s n) ≃ₗ[S] P.X n where
-  toFun x := totalPr P s n x.val
+  toFun x := totalPr P s n x.1
   map_add' x y := by simp
   map_smul' r x := by simp
   invFun y := ⟨totalInc P s n y, totalInc P s n y, by
     simp only [totalIdem, LinearMap.comp_apply]
     rw [totalPr_totalInc_apply hs]⟩
-  left_inv x := Subtype.ext (totalInc_totalPr_of_mem_range hs x.property)
+  left_inv x := Subtype.ext (totalInc_totalPr_of_mem_range hs x.2)
   right_inv y := totalPr_totalInc_apply hs y
 
 /-- The complex rebuilt from the total module, its differential and its idempotents is
@@ -560,7 +565,7 @@ private def complexOfIdempotentsTotalIso (hs : ∀ n ∉ s, Subsingleton (P.X n)
       rintro n _ rfl
       ext x
       simp only [complexOfIdempotents, CochainComplex.of_d]
-      change P.d n (n + 1) (totalPr P s n x.val) = totalPr P s (n + 1) (totalDiff P s x.val)
+      change P.d n (n + 1) (totalPr P s n x.1) = totalPr P s (n + 1) (totalDiff P s x.1)
       rw [← LinearMap.comp_apply (totalPr P s (n + 1)), totalPr_comp_totalDiff hs]
       rfl)
 
@@ -643,7 +648,8 @@ private def tensorProductMapSemilinear {A S T : Type*} [CommRing A] [CommRing S]
   map_smul' r x := by
     change LinearMap.rTensor M f.toLinearMap (r • x) =
       f r • LinearMap.rTensor M f.toLinearMap x
-    induction x using TensorProduct.inductionOn with
+    induction x using TensorProduct.induction_on with
+    | zero => simp
     | tmul s m => simp [TensorProduct.smul_tmul']
     | add x y hx hy => simpa only [smul_add, map_add] using congrArg₂ (· + ·) hx hy
 
@@ -672,9 +678,9 @@ private theorem exists_stage_flat_baseChange {R₀ : Type uR} [CommRing R₀]
   let := isDirectedOrder_upperSet k
   let J := {l : K // k ≤ l}
   let : Nonempty J := ⟨⟨k, le_rfl⟩⟩
-  let A : J → Type uR := fun l ↦ F.obj (G.obj l.val)
-  let B := fun l : J ↦ stageAlgebra F A₀ (G.obj l.val)
-  let := fun l : J ↦ (stageDirectedMap F A₀ G k l.val l.property).toRingHom.toAlgebra
+  let A : J → Type uR := fun l ↦ F.obj (G.obj l.1)
+  let B := fun l : J ↦ stageAlgebra F A₀ (G.obj l.1)
+  let := fun l : J ↦ (stageDirectedMap F A₀ G k l.1 l.2).toRingHom.toAlgebra
   obtain ⟨f, hf₀, hsys, g, hg₀, hfg, hbij⟩ := stage_above_directLimit_lift_bijective hc A₀ G k
   let := hsys
   let : ∀ l : J, Algebra (B l) R := fun l ↦ (g l).toRingHom.toAlgebra
@@ -688,7 +694,7 @@ private theorem exists_stage_flat_baseChange {R₀ : Type uR} [CommRing R₀]
   let n := fun (i j : J) (h : i ≤ j) ↦ tensorProductMapSemilinear (f i j h) M
   let ν : ∀ i : J, N i →+ R ⊗[Bk] M := fun i ↦
     (tensorProductMapSemilinear (g i) M).toAddMonoidHom
-  let ρ : ∀ i : J, A i →+* c.pt := fun i ↦ (c.ι.app (G.obj i.val)).hom.toRingHom
+  let ρ : ∀ i : J, A i →+* c.pt := fun i ↦ (c.ι.app (G.obj i.1)).hom.toRingHom
   let σ := fun i : J ↦ (g i).toRingHom
   let γ := fun i : J ↦ (Algebra.TensorProduct.includeLeftRingHom : A i →+* B i)
   have ha : DirectedSystem A (fun i j h ↦ a i j h) := by
@@ -696,7 +702,7 @@ private theorem exists_stage_flat_baseChange {R₀ : Type uR} [CommRing R₀]
     · intro i x
       simp [a]
     · intro i j l hij hjl x
-      change (F.map (G.map (homOfLE hjl))).hom ((F.map (G.map (homOfLE hij))).hom x) = _
+      show (F.map (G.map (homOfLE hjl))).hom ((F.map (G.map (homOfLE hij))).hom x) = _
       rw [← CommAlgCat.comp_apply, ← F.map_comp, ← G.map_comp]
       rfl
   have hg : ∀ i j (h : i ≤ j), (γ j).comp (a i j h) = (b i j h).comp (γ i) := by
@@ -729,15 +735,15 @@ private theorem exists_stage_flat_baseChange {R₀ : Type uR} [CommRing R₀]
     a b ha hsys γ n ρ σ ν hg
     (by
       intro i x
-      change LinearMap.rTensor M (f i i le_rfl).toLinearMap x = x
+      show LinearMap.rTensor M (f i i le_rfl).toLinearMap x = x
       have hf : f i i le_rfl = AlgHom.id Bk (B i) := AlgHom.ext fun x ↦
         DirectedSystem.map_self (f := fun i j h ↦ ⇑(f i j h)) x
       rw [hf]
-      change LinearMap.rTensor M (LinearMap.id : B i →ₗ[Bk] B i) x = x
+      show LinearMap.rTensor M (LinearMap.id : B i →ₗ[Bk] B i) x = x
       simp)
     (by
       intro i j l hij hjl x
-      change LinearMap.rTensor M (f j l hjl).toLinearMap
+      show LinearMap.rTensor M (f j l hjl).toLinearMap
         (LinearMap.rTensor M (f i j hij).toLinearMap x) =
           LinearMap.rTensor M (f i l (hij.trans hjl)).toLinearMap x
       exact rTensor_rTensor_of_comp_eq M _ _ _
@@ -745,11 +751,11 @@ private theorem exists_stage_flat_baseChange {R₀ : Type uR} [CommRing R₀]
     (by
       intro i j h
       funext x
-      exact congrArg (fun q : F.obj (G.obj i.val) ⟶ c.pt ↦ q.hom x) (c.w (G.map (homOfLE h))))
+      exact congrArg (fun q : F.obj (G.obj i.1) ⟶ c.pt ↦ q.hom x) (c.w (G.map (homOfLE h))))
     (by intro i j h; funext x; exact hfg i j h x)
     (by
       intro i j h x
-      change LinearMap.rTensor M (g j).toLinearMap (LinearMap.rTensor M (f i j h).toLinearMap x) =
+      show LinearMap.rTensor M (g j).toLinearMap (LinearMap.rTensor M (f i j h).toLinearMap x) =
         LinearMap.rTensor M (g i).toLinearMap x
       exact rTensor_rTensor_of_comp_eq M _ _ _ (hfg i j h) x)
     hσγ
@@ -769,7 +775,7 @@ private theorem exists_stage_flat_baseChange {R₀ : Type uR} [CommRing R₀]
     (by
       intro i y hy
       obtain ⟨j, hij, hj⟩ := exists_directed_stage_eq_zero hc G y hy
-      exact ⟨⟨j, i.property.trans hij⟩, hij, hj⟩)
+      exact ⟨⟨j, i.2.trans hij⟩, hij, hj⟩)
     hBsurj hBinj
     (by intro x; obtain ⟨i, y, hy⟩ := hN.jointly_surjective x; exact ⟨i, y, (hν i y).symm.trans hy⟩)
     (by
@@ -786,16 +792,17 @@ private theorem exists_stage_flat_baseChange {R₀ : Type uR} [CommRing R₀]
       let := (b i j h).toAlgebra
       have ht : IsScalarTower (A i) (B i) (B j) :=
         IsScalarTower.of_algebraMap_eq fun x ↦ by
-          change (algebraMap (A i) (B j)) x = b i j h ((algebraMap (A i) (B i)) x)
-          change (a i j h x) ⊗ₜ[R₀] 1 = b i j h (x ⊗ₜ[R₀] 1)
+          show (algebraMap (A i) (B j)) x = b i j h ((algebraMap (A i) (B i)) x)
+          show (a i j h x) ⊗ₜ[R₀] 1 = b i j h (x ⊗ₜ[R₀] 1)
           exact RingHom.congr_fun (hg i j h) x
       let := ht
       have hp := @Algebra.IsPushout.tensorProduct_tensorProduct R₀ A₀ (A i) (A j)
         _ _ _ _ _ _ _ _ _ ((b i j h).toAlgebra) ht (by
         ext x
-        change f i j h (1 ⊗ₜ[R₀] x) = 1 ⊗ₜ[R₀] x
+        show f i j h (1 ⊗ₜ[R₀] x) = 1 ⊗ₜ[R₀] x
         simp [hf₀, stageDirectedMap])
       convert! hp using 1 <;> first
+      | rfl
       | (apply Algebra.algebra_ext; intro x; rfl))
     (by
       intro i j h
@@ -807,13 +814,14 @@ private theorem exists_stage_flat_baseChange {R₀ : Type uR} [CommRing R₀]
         IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
       let u : N i →ₗ[B i] N j :=
         ⟨(n i j h).toAddHom, fun x y ↦ (n i j h).map_smul' x y⟩
-      change @IsBaseChange (B i) (N i) (N j) (B j) _ _ _ _ _ _ _ _ htN u
+      show @IsBaseChange (B i) (N i) (N j) (B j) _ _ _ _ _ _ _ _ htN u
       refine @IsBaseChange.of_equiv (B i) (N i) (N j) (B j) _ _ _ _ _ _ _ _ htN u
         (TensorProduct.AlgebraTensorModule.cancelBaseChange Bk (B i) (B j) (B j) M) ?_
       intro x
-      induction x using TensorProduct.inductionOn with
+      induction x using TensorProduct.induction_on with
+      | zero => simp
       | tmul r m =>
-        change (TensorProduct.AlgebraTensorModule.cancelBaseChange Bk (B i) (B j) (B j) M)
+        show (TensorProduct.AlgebraTensorModule.cancelBaseChange Bk (B i) (B j) (B j) M)
           (1 ⊗ₜ[B i] (r ⊗ₜ[Bk] m)) = f i j h r ⊗ₜ[Bk] m
         simp only [TensorProduct.AlgebraTensorModule.cancelBaseChange_tmul, Algebra.smul_def,
           mul_one]
@@ -825,7 +833,7 @@ private theorem exists_stage_flat_baseChange {R₀ : Type uR} [CommRing R₀]
     exact IsScalarTower.algebraMap_smul (B i) r x
   have hfi := hi i le_rfl
   rw [hm] at hfi
-  exact ⟨i.val, i.property, hfi⟩
+  exact ⟨i.1, i.2, hfi⟩
 
 
 end EventualFlatness

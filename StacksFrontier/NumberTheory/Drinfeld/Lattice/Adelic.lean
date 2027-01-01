@@ -48,7 +48,7 @@ public structure AdelicLattice where
   /-- The component `Λ_v ⊆ K_v^n` at the place `v`. -/
   lattice : ∀ v : Place K, Submodule v.integers (Fin n → v.completion)
   /-- Each `Λ_v` is an `O_v`-lattice: finitely generated, spanning `K_v^n`. -/
-  isFullLattice : ∀ v, (lattice v).IsFullLattice v.completion
+  isLattice : ∀ v, (lattice v).IsLattice v.completion
   /-- `Λ_v = O_v^n` for all but finitely many places `v`. -/
   finite_ne : {v | lattice v ≠ stdLattice v n}.Finite
 
@@ -64,8 +64,8 @@ variable {K n}
 public theorem finite_setOf_not_integral (g : GL (Fin n) (AdeleRing K)) :
     {v : Place K | ¬ ∀ i j, (glAt K n v g).val i j ∈ v.integers}.Finite := by
   refine (Set.finite_iUnion fun i => Set.finite_iUnion fun j =>
-    Filter.eventually_cofinite.1 (g.val i j).property).subset fun v hv => ?_
-  simp only [Set.mem_ofPred_eq, not_forall] at hv
+    Filter.eventually_cofinite.1 (g.val i j).2).subset fun v hv => ?_
+  simp only [Set.mem_setOf_eq, not_forall] at hv
   obtain ⟨i, j, h⟩ := hv
   exact Set.mem_iUnion.2 ⟨i, Set.mem_iUnion.2 ⟨j, h⟩⟩
 
@@ -75,7 +75,7 @@ variable (K n) in
 /-- The standard adelic lattice `(O_v^n)_v`. -/
 public def standard : AdelicLattice K n where
   lattice v := stdLattice v n
-  isFullLattice v := isFullLattice_stdLattice v n
+  isLattice v := isLattice_stdLattice v n
   finite_ne := by simp
 
 @[simp]
@@ -85,12 +85,12 @@ public theorem standard_lattice : (standard K n).lattice v = stdLattice v n := r
 public instance : SMul (GL (Fin n) (AdeleRing K)) (AdelicLattice K n) where
   smul g Λ :=
     { lattice := fun v => translate (glAt K n v g) (Λ.lattice v)
-      isFullLattice := fun v => isFullLattice_translate _ (Λ.isFullLattice v)
+      isLattice := fun v => isLattice_translate _ (Λ.isLattice v)
       finite_ne := by
         refine (Λ.finite_ne.union ((finite_setOf_not_integral g).union
           (finite_setOf_not_integral g⁻¹))).subset fun v hv => ?_
         by_contra h
-        simp only [Set.mem_union, Set.mem_ofPred_eq, not_or, not_not] at h
+        simp only [Set.mem_union, Set.mem_setOf_eq, not_or, not_not] at h
         obtain ⟨h₀, h₁, h₂⟩ := h
         apply hv
         rw [h₀, translate_stdLattice_eq_iff]
@@ -141,9 +141,9 @@ public theorem stabilizer_standard :
       kM kI g (by ext i j; rfl) (by ext i j; rfl)
     exact ⟨κ, hκ⟩
   · rintro ⟨κ, rfl⟩ w
-    refine ⟨fun i j => ((κ.val i j).property w), fun i j => ?_⟩
+    refine ⟨fun i j => ((κ.val i j).2 w), fun i j => ?_⟩
     rw [← map_inv]
-    exact (κ⁻¹.val i j).property w
+    exact (κ⁻¹.val i j).2 w
 
 section FunctionField
 
@@ -156,19 +156,19 @@ field, every adelic lattice is `g (O_v^n)_v` for some `g ∈ GL_n(A)`. -/
 public theorem exists_smul_standard (Λ : AdelicLattice K n) :
     ∃ g : GL (Fin n) (AdeleRing K), g • standard K n = Λ := by
   classical
-  have hloc := fun v => exists_eq_translate_stdLattice (isDiscrete k v) (Λ.isFullLattice v)
+  have hloc := fun v => exists_eq_translate_stdLattice (isDiscrete k v) (Λ.isLattice v)
   let h : ∀ v : Place K, GL (Fin n) v.completion := fun v =>
     if Λ.lattice v = stdLattice v n then 1 else (hloc v).choose
   have hh : ∀ v, Λ.lattice v = translate (h v) (stdLattice v n) := by
     intro v
     by_cases hv : Λ.lattice v = stdLattice v n
-    · simp only [h, ite_eq_left hv, translate_one, hv]
-    · simp only [h, ite_eq_right hv]
+    · simp only [h, if_pos hv, translate_one, hv]
+    · simp only [h, if_neg hv]
       exact (hloc v).choose_spec
   have hh1 : ∀ v, v ∉ {v | Λ.lattice v ≠ stdLattice v n} → h v = 1 := by
     intro v hv
-    simp only [Set.mem_ofPred_eq, not_not] at hv
-    simp only [h, ite_eq_left hv]
+    simp only [Set.mem_setOf_eq, not_not] at hv
+    simp only [h, if_pos hv]
   have hfin : ∀ (A : ∀ v : Place K, Matrix (Fin n) (Fin n) v.completion),
       (∀ v, v ∉ {v | Λ.lattice v ≠ stdLattice v n} → A v = 1) → ∀ i j,
       ∀ᶠ v in Filter.cofinite, A v i j ∈ v.integers := by
@@ -176,7 +176,7 @@ public theorem exists_smul_standard (Λ : AdelicLattice K n) :
     refine Filter.eventually_cofinite.2 (Λ.finite_ne.subset fun v hv => ?_)
     by_contra hvS
     apply hv
-    rw [hA v hvS, Matrix.one_apply]
+    rw [hA v hvS, one_apply]
     split_ifs
     · exact v.integers.one_mem
     · exact v.integers.zero_mem
@@ -222,7 +222,7 @@ public theorem equivQuotient_symm_mk (g : GL (Fin n) (AdeleRing K)) :
 /-- `equivQuotient` sends `g (O_v^n)_v` to the coset `g GL_n(O)`. -/
 public theorem equivQuotient_smul_standard (g : GL (Fin n) (AdeleRing K)) :
     equivQuotient K n k (g • standard K n) = QuotientGroup.mk g := by
-  rw [← Equiv.eq_symm_apply, equivQuotient_symm_mk]
+  rw [Equiv.apply_eq_iff_eq_symm_apply, equivQuotient_symm_mk]
 
 end FunctionField
 

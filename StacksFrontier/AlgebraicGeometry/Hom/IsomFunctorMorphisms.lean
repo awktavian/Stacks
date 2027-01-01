@@ -318,7 +318,7 @@ abstract comparison `AlgebraicGeometry.Space.HomSituation.spaceBaseChangeCompari
 `CategoryTheory.Functor.conjHom_injective`, so the concrete Hom set is never unfolded. -/
 theorem spaceConjHom_injective {U T : Over s.base} (g : U ⟶ T)
     (hsurj : IsSurjective B S hS g.left.hom) (hetale : IsEtale B S hS g.left.hom)
-    (M N : Modules.{u, u} B S hS s.X.obj s.X.property) :
+    (M N : Modules.{u, u} B S hS s.X.1 s.X.2) :
     Function.Injective
       (Functor.conjHom (s.spaceBaseChangeComparison g) (M := M) (N := N)) := by
   have hcov := s.isEtaleCovering_overBaseChangeMap g hsurj hetale
@@ -452,14 +452,14 @@ kernel pair are morphisms of algebraic spaces over the base; the descent is then
 `AlgebraicGeometry.Space.HomSituation.isIsomOverAt_of_isIsomOverAt_homOverSpaceMap`. -/
 theorem isIsomOverAt_of_chart (hc : ModulePushforwardCoherence B S hS)
     (hd : s.EtaleReverseHomDescent) {T : AlgebraicSpaces B S hS} (h : T ⟶ s.base)
-    {U : BigFppfOver B S hS} {a : yoneda.obj U ⟶ T.obj}
+    {U : BigFppfOver B S hS} {a : yoneda.obj U ⟶ T.1}
     (hasurj : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf a)
     (haetale : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf a)
-    {x : T.obj.obj (Opposite.op U)} (hx : yonedaEquiv.symm x = a)
+    {x : T.1.obj (Opposite.op U)} (hx : yonedaEquiv.symm x = a)
     (α : s.spaceHomAt (Over.mk h))
     (hα : s.IsIsomOverAt (s.homOverSpaceMap (s.pointOver h x) α)) : s.IsIsomOverAt α := by
   have hL : (s.pointOver h x).left.hom = a := hx
@@ -529,24 +529,24 @@ theorem isomSitePresheaf_obj (hc : ModulePushforwardCoherence B S hS)
 composing with the inclusion of the subfunctor.  This is the inclusion of the left-hand side of
 Stacks 0D3T into the left-hand side of Stacks 0D3S. -/
 def isomMorToHom (hc : ModulePushforwardCoherence B S hS) {T : AlgebraicSpaces B S hS}
-    (v : T.obj ⋙ uliftFunctor.{u + 1, u} ⟶ s.isomSitePresheaf hc) :
-    T.obj ⋙ uliftFunctor.{u + 1, u} ⟶ s.homSitePresheaf hc :=
+    (v : T.1 ⋙ uliftFunctor.{u + 1, u} ⟶ s.isomSitePresheaf hc) :
+    T.1 ⋙ uliftFunctor.{u + 1, u} ⟶ s.homSitePresheaf hc :=
   v ≫ (s.isomSubpresheaf hc).ι
 
 /-- **The morphism to the base underlying a morphism of presheaves into the Isom presheaf**:
 the morphism to the base underlying the morphism into the Hom presheaf it is. -/
 def baseOfIsomMor (hc : ModulePushforwardCoherence B S hS) {T : AlgebraicSpaces B S hS}
-    (v : T.obj ⋙ uliftFunctor.{u + 1, u} ⟶ s.isomSitePresheaf hc) : T ⟶ s.base :=
+    (v : T.1 ⋙ uliftFunctor.{u + 1, u} ⟶ s.isomSitePresheaf hc) : T ⟶ s.base :=
   s.baseOfMor hc (s.isomMorToHom hc v)
 
 /-- The pair that a morphism of presheaves into the Isom presheaf cuts out at a scheme-valued
 point is the pair the underlying morphism into the Hom presheaf cuts out, and it is
 invertible. -/
 theorem isIsomOverAt_morApp_isomMorToHom (hc : ModulePushforwardCoherence B S hS)
-    {T : AlgebraicSpaces B S hS} (v : T.obj ⋙ uliftFunctor.{u + 1, u} ⟶ s.isomSitePresheaf hc)
-    {V : (BigFppfOver B S hS)ᵒᵖ} (x : T.obj.obj V) :
+    {T : AlgebraicSpaces B S hS} (v : T.1 ⋙ uliftFunctor.{u + 1, u} ⟶ s.isomSitePresheaf hc)
+    {V : (BigFppfOver B S hS)ᵒᵖ} (x : T.1.obj V) :
     s.IsIsomOverAt (s.morApp hc (s.isomMorToHom hc v) x).hom :=
-  (ConcreteCategory.hom (v.app V) (ULift.up x)).property
+  (ConcreteCategory.hom (v.app V) (ULift.up x)).2
 
 /-! ### The identification of Stacks 0D3T -/
 
@@ -559,7 +559,7 @@ through the subfunctor is `CategoryTheory.Subfunctor.liftOfMem`. -/
 def isomMorOfSpaceIsom (hc : ModulePushforwardCoherence B S hS)
     {T : AlgebraicSpaces B S hS} (h : T ⟶ s.base) (u : s.spaceHomAt (Over.mk h))
     (hu : s.IsIsomOverAt u) :
-    T.obj ⋙ uliftFunctor.{u + 1, u} ⟶ s.isomSitePresheaf hc :=
+    T.1 ⋙ uliftFunctor.{u + 1, u} ⟶ s.isomSitePresheaf hc :=
   (s.isomSubpresheaf hc).liftOfMem (s.morOfSpaceHom hc ⟨h, u⟩) fun V y => by
     change s.IsIsomOverAt (s.homOverOfPair (⟨h, u⟩ : s.SpaceHomPair T) y.down).hom
     rw [s.homOverOfPair_eq_mk h u y.down]
@@ -597,10 +597,9 @@ the proof that it lies over `h`; that proof is
 `AlgebraicGeometry.Space.HomSituation.baseOfIsomMor_isomMorOfSpaceIsom`. -/
 def isomMorOver (hc : ModulePushforwardCoherence B S hS) {T : AlgebraicSpaces B S hS}
     (h : T ⟶ s.base) (p : {u : s.spaceHomAt (Over.mk h) // s.IsIsomOverAt u}) :
-    {v : T.obj ⋙ uliftFunctor.{u + 1, u} ⟶ s.isomSitePresheaf hc //
+    {v : T.1 ⋙ uliftFunctor.{u + 1, u} ⟶ s.isomSitePresheaf hc //
       s.baseOfIsomMor hc v = h} :=
-  ⟨s.isomMorOfSpaceIsom hc h p.val p.property,
-      s.baseOfIsomMor_isomMorOfSpaceIsom hc h p.val p.property⟩
+  ⟨s.isomMorOfSpaceIsom hc h p.1 p.2, s.baseOfIsomMor_isomMorOfSpaceIsom hc h p.1 p.2⟩
 
 /-- **The second component of the pair is determined by the morphism of presheaves.**  The
 inclusion of the Isom presheaf into the Hom presheaf is a monomorphism, so two isomorphisms
@@ -612,13 +611,12 @@ theorem injective_isomMorOver (hc : ModulePushforwardCoherence B S hS)
     {T : AlgebraicSpaces B S hS} (h : T ⟶ s.base) :
     Function.Injective (s.isomMorOver hc h) := by
   intro p p' e
-  have e₁ : s.isomMorOfSpaceIsom hc h p.val p.property =
-      s.isomMorOfSpaceIsom hc h p'.val p'.property :=
+  have e₁ : s.isomMorOfSpaceIsom hc h p.1 p.2 = s.isomMorOfSpaceIsom hc h p'.1 p'.2 :=
     congrArg Subtype.val e
-  have e₂ : s.morOfSpaceHom hc (⟨h, p.val⟩ : s.SpaceHomPair T) =
-      s.morOfSpaceHom hc ⟨h, p'.val⟩ := by
-    rw [← s.isomMorToHom_isomMorOfSpaceIsom hc h p.val p.property,
-      ← s.isomMorToHom_isomMorOfSpaceIsom hc h p'.val p'.property, isomMorToHom, isomMorToHom, e₁]
+  have e₂ : s.morOfSpaceHom hc (⟨h, p.1⟩ : s.SpaceHomPair T) =
+      s.morOfSpaceHom hc ⟨h, p'.1⟩ := by
+    rw [← s.isomMorToHom_isomMorOfSpaceIsom hc h p.1 p.2,
+      ← s.isomMorToHom_isomMorOfSpaceIsom hc h p'.1 p'.2, isomMorToHom, isomMorToHom, e₁]
   exact Subtype.ext (s.injective_morOver hc h (Subtype.ext e₂))
 
 /-- **Every morphism of presheaves `T ⟶ Isom(F, G)` lying over `h` comes from an isomorphism
@@ -637,7 +635,7 @@ theorem surjective_isomMorOver (hc : ModulePushforwardCoherence B S hS)
     Function.Surjective (s.isomMorOver hc h) := by
   rintro ⟨v, hv⟩
   obtain ⟨U, a, hasurj, haetale⟩ := T.property.exists_atlas
-  obtain ⟨x, hx⟩ : ∃ x : T.obj.obj (Opposite.op U), yonedaEquiv.symm x = a :=
+  obtain ⟨x, hx⟩ : ∃ x : T.1.obj (Opposite.op U), yonedaEquiv.symm x = a :=
     ⟨yonedaEquiv a, Equiv.symm_apply_apply _ _⟩
   obtain ⟨u, hu⟩ := s.surjective_morOver hc hd h ⟨s.isomMorToHom hc v, hv⟩
   have hmor : s.morOfSpaceHom hc (⟨h, u⟩ : s.SpaceHomPair T) = s.isomMorToHom hc v :=
@@ -691,7 +689,7 @@ Its forward direction is the source's construction
 def isomMorOverEquiv (hc : ModulePushforwardCoherence B S hS) (hd : s.EtaleHomDescent)
     (hd' : s.EtaleReverseHomDescent) {T : AlgebraicSpaces B S hS} (h : T ⟶ s.base) :
     {u : s.spaceHomAt (Over.mk h) // s.IsIsomOverAt u} ≃
-      {v : T.obj ⋙ uliftFunctor.{u + 1, u} ⟶ s.isomSitePresheaf hc //
+      {v : T.1 ⋙ uliftFunctor.{u + 1, u} ⟶ s.isomSitePresheaf hc //
         s.baseOfIsomMor hc v = h} :=
   Equiv.ofBijective (s.isomMorOver hc h) (s.bijective_isomMorOver hc hd hd' h)
 

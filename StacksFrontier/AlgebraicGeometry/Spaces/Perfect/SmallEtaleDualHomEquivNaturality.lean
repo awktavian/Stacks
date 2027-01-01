@@ -29,12 +29,6 @@ Let `X` be an algebraic space.  The identification
 * [Stacks Project, Tag 08J8](https://stacks.math.columbia.edu/tag/08J8)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -43,6 +37,9 @@ namespace AlgebraicGeometry.Space
 
 universe u
 
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance] hasMapBifunctor_sheafTensor_smallEtaleModel
 
@@ -56,8 +53,7 @@ theorem smallEtaleDerivedSheafHom_map_app
     (M : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) :
     ((smallEtaleDerivedSheafHom B S hS X).map u.op).app M =
       (smallEtaleModelDerivedEquivalence B S hS X).inverse.map
-        (((RingedSite.derivedSheafHomBifunctor
-            (smallEtaleModelRingedSite B S hS X.obj X.property)).map
+        (((RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.1 X.2)).map
           ((smallEtaleModelDerivedEquivalence B S hS X).functor.map u).op).app
             ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj M)) := rfl
 
@@ -81,8 +77,7 @@ theorem smallEtaleModelDerivedDualIso_hom
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) :
     (smallEtaleModelDerivedDualIso B S hS X E).hom =
       (smallEtaleModelDerivedEquivalence B S hS X).counit.app _ ≫
-        ((RingedSite.derivedSheafHomBifunctor
-            (smallEtaleModelRingedSite B S hS X.obj X.property)).obj
+        ((RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.1 X.2)).obj
           (op ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj E))).map
             (smallEtaleModelDerivedStructureSheafIso B S hS X).hom :=
   rfl
@@ -98,36 +93,33 @@ theorem smallEtaleModelDerivedDualIso_naturality
               (SheafOfModules.unit (ringedToposStructureRingSheaf B S hS X)))) ≫
         (smallEtaleModelDerivedDualIso B S hS X E).hom =
       (smallEtaleModelDerivedDualIso B S hS X E').hom ≫
-        ((RingedSite.derivedSheafHomBifunctor
-            (smallEtaleModelRingedSite B S hS X.obj X.property)).map
+        ((RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.1 X.2)).map
           ((smallEtaleModelDerivedEquivalence B S hS X).functor.map u).op).app
-            (RingedSite.derivedStructureSheaf
-                (smallEtaleModelRingedSite B S hS X.obj X.property)) :=
+            (RingedSite.derivedStructureSheaf (smallEtaleModelRingedSite B S hS X.1 X.2)) :=
   Equivalence.transportDual_naturality (smallEtaleModelDerivedEquivalence B S hS X)
-    (RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.obj X.property))
+    (RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.1 X.2))
     (smallEtaleModelDerivedStructureSheafIso B S hS X) u
 
 /-- The component of `smallEtaleDerivedSheafHomTensorDualNatIso` at `M`, spelled out. -/
 theorem smallEtaleDerivedSheafHomTensorDualNatIso_hom_app
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E)
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E)
     (M : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) :
     (smallEtaleDerivedSheafHomTensorDualNatIso B S hS X E hE).hom.app M =
       (smallEtaleModelDerivedEquivalence B S hS X).inverse.map
-          ((RingedSite.derivedDualTensorSheafHomIso
-              (smallEtaleModelRingedSite B S hS X.obj X.property)
+          ((RingedSite.derivedDualTensorSheafHomIso (smallEtaleModelRingedSite B S hS X.1 X.2)
               ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj E)
               ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj M)
               (isPerfect_smallEtaleModelDerivedEquivalence_functor_obj B S hS X E hE)).inv ≫
             ((Stacks.DerivedTensor.RingedSite.DerivedTensorProduct.braidingNatIso
-              (smallEtaleModelRingedSite B S hS X.obj X.property)
+              (smallEtaleModelRingedSite B S hS X.1 X.2)
               (RingedSite.canonicalRingedSiteDerivedTensorProduct
-                (smallEtaleModelRingedSite B S hS X.obj X.property))).inv.app
-                (RingedSite.derivedDual (smallEtaleModelRingedSite B S hS X.obj X.property)
+                (smallEtaleModelRingedSite B S hS X.1 X.2))).inv.app
+                (RingedSite.derivedDual (smallEtaleModelRingedSite B S hS X.1 X.2)
                   ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj E))).app
               ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj M) ≫
             ((Stacks.SheafOfModules.derivedTensorProductFunctor
-              (smallEtaleModelRingedSite B S hS X.obj X.property)).map
+              (smallEtaleModelRingedSite B S hS X.1 X.2)).map
                 (smallEtaleModelDerivedDualIso B S hS X E).inv).app
               ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj M)) ≫
         (smallEtaleModelDerivedEquivalence B S hS X).inverse.map
@@ -194,60 +186,56 @@ theorem _root_.CategoryTheory.Equivalence.transportTensorObj_naturality_aux {C D
 /-- The model half of the naturality in `E` of `RSheafHom(E, -) ≅ E^∨ ⊗^L -`. -/
 theorem smallEtaleModelSheafHomTensorDual_naturality
     {E E' : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))}
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E)
-    (hE' : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E')
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E)
+    (hE' : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E')
     (u : E ⟶ E')
     (G : DerivedCategory (SheafOfModules.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleModelRingedSite B S hS X.obj X.property).O))) :
-    ((RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.obj X.property)).map
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleModelRingedSite B S hS X.1 X.2).O))) :
+    ((RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.1 X.2)).map
           ((smallEtaleModelDerivedEquivalence B S hS X).functor.map u).op).app G ≫
-        (RingedSite.derivedDualTensorSheafHomIso (smallEtaleModelRingedSite B S hS X.obj X.property)
+        (RingedSite.derivedDualTensorSheafHomIso (smallEtaleModelRingedSite B S hS X.1 X.2)
             ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj E) G
             (isPerfect_smallEtaleModelDerivedEquivalence_functor_obj B S hS X E hE)).inv ≫
           ((Stacks.DerivedTensor.RingedSite.DerivedTensorProduct.braidingNatIso
-            (smallEtaleModelRingedSite B S hS X.obj X.property)
+            (smallEtaleModelRingedSite B S hS X.1 X.2)
             (RingedSite.canonicalRingedSiteDerivedTensorProduct
-              (smallEtaleModelRingedSite B S hS X.obj X.property))).inv.app
-              (RingedSite.derivedDual (smallEtaleModelRingedSite B S hS X.obj X.property)
+              (smallEtaleModelRingedSite B S hS X.1 X.2))).inv.app
+              (RingedSite.derivedDual (smallEtaleModelRingedSite B S hS X.1 X.2)
                 ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj E))).app G ≫
           ((Stacks.SheafOfModules.derivedTensorProductFunctor
-            (smallEtaleModelRingedSite B S hS X.obj X.property)).map
+            (smallEtaleModelRingedSite B S hS X.1 X.2)).map
               (smallEtaleModelDerivedDualIso B S hS X E).inv).app G =
-      ((RingedSite.derivedDualTensorSheafHomIso (smallEtaleModelRingedSite B S hS X.obj X.property)
+      ((RingedSite.derivedDualTensorSheafHomIso (smallEtaleModelRingedSite B S hS X.1 X.2)
             ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj E') G
             (isPerfect_smallEtaleModelDerivedEquivalence_functor_obj B S hS X E' hE')).inv ≫
           ((Stacks.DerivedTensor.RingedSite.DerivedTensorProduct.braidingNatIso
-            (smallEtaleModelRingedSite B S hS X.obj X.property)
+            (smallEtaleModelRingedSite B S hS X.1 X.2)
             (RingedSite.canonicalRingedSiteDerivedTensorProduct
-              (smallEtaleModelRingedSite B S hS X.obj X.property))).inv.app
-              (RingedSite.derivedDual (smallEtaleModelRingedSite B S hS X.obj X.property)
+              (smallEtaleModelRingedSite B S hS X.1 X.2))).inv.app
+              (RingedSite.derivedDual (smallEtaleModelRingedSite B S hS X.1 X.2)
                 ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj E'))).app G ≫
           ((Stacks.SheafOfModules.derivedTensorProductFunctor
-            (smallEtaleModelRingedSite B S hS X.obj X.property)).map
+            (smallEtaleModelRingedSite B S hS X.1 X.2)).map
               (smallEtaleModelDerivedDualIso B S hS X E').inv).app G) ≫
         ((Stacks.SheafOfModules.derivedTensorProductFunctor
-            (smallEtaleModelRingedSite B S hS X.obj X.property)).map
+            (smallEtaleModelRingedSite B S hS X.1 X.2)).map
           ((smallEtaleModelDerivedEquivalence B S hS X).functor.map
             (smallEtaleDerivedDualMap B S hS X u))).app G :=
   Functor.sheafHomTensorDual_naturality_aux
-    (Stacks.SheafOfModules.derivedTensorProductFunctor
-        (smallEtaleModelRingedSite B S hS X.obj X.property))
-    (RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.obj X.property))
-    (RingedSite.derivedStructureSheaf (smallEtaleModelRingedSite B S hS X.obj X.property))
+    (Stacks.SheafOfModules.derivedTensorProductFunctor (smallEtaleModelRingedSite B S hS X.1 X.2))
+    (RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.1 X.2))
+    (RingedSite.derivedStructureSheaf (smallEtaleModelRingedSite B S hS X.1 X.2))
     (Stacks.DerivedTensor.RingedSite.DerivedTensorProduct.braidingNatIso
-      (smallEtaleModelRingedSite B S hS X.obj X.property)
+      (smallEtaleModelRingedSite B S hS X.1 X.2)
       (RingedSite.canonicalRingedSiteDerivedTensorProduct
-        (smallEtaleModelRingedSite B S hS X.obj X.property)))
+        (smallEtaleModelRingedSite B S hS X.1 X.2)))
     ((smallEtaleModelDerivedEquivalence B S hS X).functor.map u)
-    (fun G =>
-        RingedSite.derivedDualTensorSheafHomIso (smallEtaleModelRingedSite B S hS X.obj X.property)
+    (fun G => RingedSite.derivedDualTensorSheafHomIso (smallEtaleModelRingedSite B S hS X.1 X.2)
       _ G (isPerfect_smallEtaleModelDerivedEquivalence_functor_obj B S hS X E hE))
-    (fun G =>
-        RingedSite.derivedDualTensorSheafHomIso (smallEtaleModelRingedSite B S hS X.obj X.property)
+    (fun G => RingedSite.derivedDualTensorSheafHomIso (smallEtaleModelRingedSite B S hS X.1 X.2)
       _ G (isPerfect_smallEtaleModelDerivedEquivalence_functor_obj B S hS X E' hE'))
     (fun G => RingedSite.derivedDualTensorSheafHomIso_naturality_dual
-      (smallEtaleModelRingedSite B S hS X.obj X.property)
+      (smallEtaleModelRingedSite B S hS X.1 X.2)
       (isPerfect_smallEtaleModelDerivedEquivalence_functor_obj B S hS X E' hE')
       (isPerfect_smallEtaleModelDerivedEquivalence_functor_obj B S hS X E hE) G
       ((smallEtaleModelDerivedEquivalence B S hS X).functor.map u))
@@ -258,8 +246,8 @@ theorem smallEtaleModelSheafHomTensorDual_naturality
 `RSheafHom(u, M)` corresponds to `u^∨ ⊗^L M`. -/
 theorem smallEtaleDerivedSheafHomTensorDualNatIso_naturality_left
     {E E' : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))}
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E)
-    (hE' : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E')
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E)
+    (hE' : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E')
     (u : E ⟶ E')
     (M : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) :
     ((smallEtaleDerivedSheafHom B S hS X).map u.op).app M ≫
@@ -271,8 +259,7 @@ theorem smallEtaleDerivedSheafHomTensorDualNatIso_naturality_left
   have h3 := smallEtaleDerivedSheafHom_map_app B S hS X u M
   have key := Equivalence.transportTensorObj_naturality_aux
     (smallEtaleModelDerivedEquivalence B S hS X) (smallEtaleDerivedTensor B S hS X)
-    (Stacks.SheafOfModules.derivedTensorProductFunctor
-        (smallEtaleModelRingedSite B S hS X.obj X.property))
+    (Stacks.SheafOfModules.derivedTensorProductFunctor (smallEtaleModelRingedSite B S hS X.1 X.2))
     (smallEtaleModelDerivedTensorIso B S hS X) (smallEtaleDerivedDualMap B S hS X u) M _ _ _
     (smallEtaleModelSheafHomTensorDual_naturality B S hS X hE hE' u
       ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj M))
@@ -285,8 +272,8 @@ theorem smallEtaleDerivedSheafHomTensorDualNatIso_naturality_left
 `u^∨ ⊗^L M`. -/
 theorem smallEtaleHomAddEquivUnitTensorDual_naturality_left
     {E E' : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))}
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E)
-    (hE' : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E')
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E)
+    (hE' : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E')
     (u : E ⟶ E') {M : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))}
     (g : E' ⟶ M) :
     smallEtaleHomAddEquivUnitTensorDual B S hS X E hE M (u ≫ g) =
@@ -312,7 +299,7 @@ theorem smallEtaleHomAddEquivUnitTensorDual_naturality_left
         ((smallEtaleDerivedSheafHom B S hS X).map u.op).app M :=
     (congrArg ((smallEtaleDerivedTensorSheafHomAdjunction B S hS X E).homEquiv
       (structureDerived X) M) (hl.trans hd'.symm)).trans (Equiv.apply_symm_apply _ _)
-  change ((smallEtaleDerivedTensorSheafHomAdjunction B S hS X E).homEquiv (structureDerived X) M)
+  show ((smallEtaleDerivedTensorSheafHomAdjunction B S hS X E).homEquiv (structureDerived X) M)
         (((smallEtaleDerivedTensorProduct B S hS X).leftUnitor.app E).hom ≫ u ≫ g) ≫
       (smallEtaleDerivedSheafHomTensorDualNatIso B S hS X E hE).hom.app M =
     (((smallEtaleDerivedTensorSheafHomAdjunction B S hS X E').homEquiv (structureDerived X) M)
@@ -325,8 +312,8 @@ theorem smallEtaleHomAddEquivUnitTensorDual_naturality_left
 /-- **`Ext^i(E, M) ≃+ Hom(𝒪_X, (E^∨ ⊗^L M)[i])` is natural in the perfect object `E`.** -/
 theorem smallEtaleExtAddEquivUnitTensorDual_naturality_left
     {E E' : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))}
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E)
-    (hE' : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E')
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E)
+    (hE' : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E')
     (u : E ⟶ E') (M : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     (i : ℤ) (g : E' ⟶ M⟦i⟧) :
     smallEtaleExtAddEquivUnitTensorDual B S hS X E hE M i (u ≫ g) =
@@ -336,7 +323,7 @@ theorem smallEtaleExtAddEquivUnitTensorDual_naturality_left
   have : NatTrans.CommShift ((smallEtaleDerivedTensor B S hS X).map
       (smallEtaleDerivedDualMap B S hS X u)) ℤ :=
     (smallEtaleDerivedTensorProduct B S hS X).commShift₂.commShift_map _
-  change smallEtaleHomAddEquivUnitTensorDual B S hS X E hE (M⟦i⟧) (u ≫ g) ≫ _ =
+  show smallEtaleHomAddEquivUnitTensorDual B S hS X E hE (M⟦i⟧) (u ≫ g) ≫ _ =
     (smallEtaleHomAddEquivUnitTensorDual B S hS X E' hE' (M⟦i⟧) g ≫ _) ≫ _
   rw [smallEtaleHomAddEquivUnitTensorDual_naturality_left B S hS X hE hE' u g, Category.assoc,
     Category.assoc]

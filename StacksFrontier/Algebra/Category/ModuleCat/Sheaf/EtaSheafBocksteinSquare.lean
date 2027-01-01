@@ -75,6 +75,10 @@ Nothing here carries `@[stacks 0GT9]`.  Tag 0GT9 asserts that
 
 @[expose] public section
 
+attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf
+  Stacks.SheafOfModules.TensorSheafification.structureSheaf
+
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 
 open Stacks.SheafOfModules.TensorStalkRingedSpace (ringStalk grpStalk)

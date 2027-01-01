@@ -152,8 +152,8 @@ theorem isLocallyConstructible_of_open_dichotomy {Y : Scheme.{u}} [IsLocallyNoet
     IsLocallyConstructible E := by
   rw [isLocallyConstructible_iff_forall_affineOpens]
   intro U
-  have : IsNoetherianRing Γ(Y, U.val) := IsLocallyNoetherian.component_noetherian U
-  have : NoetherianSpace (U.val : Set Y) := noetherianSpace_of_isAffineOpen U.val U.property
+  have : IsNoetherianRing Γ(Y, U.1) := IsLocallyNoetherian.component_noetherian U
+  have : NoetherianSpace (U.1 : Set Y) := noetherianSpace_of_isAffineOpen U.1 U.2
   exact Topology.isConstructible_preimage_val_of_open_dichotomy h
 
 /-- The generic-point form of the criterion, which is the shape in which spreading-out lemmas

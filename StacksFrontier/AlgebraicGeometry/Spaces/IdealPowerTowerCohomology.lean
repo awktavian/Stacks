@@ -24,10 +24,6 @@ injectives and any tower of short exact sequences.
 * `AlgebraicGeometry.Space.idealPowTowerShortComplex`: the tower of `F/IⁿF`, and its exactness.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -67,14 +63,16 @@ end Stacks.Cohomology.RightDerivedDelta
 
 namespace AlgebraicGeometry.Space
 
+attribute [local instance 5000] SheafOfModules.instAbelian
+
 universe u
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-  (I : IdealSheaves B S hS X.obj X.property) (M : Modules.{u, u} B S hS X.obj X.property)
+  (I : IdealSheaves B S hS X.1 X.2) (M : Modules.{u, u} B S hS X.1 X.2)
 
 /-- **The tower `0 → IⁿM/Iⁿ⁺¹M → M/Iⁿ⁺¹M → M/IⁿM → 0`**, as the third-isomorphism short
 complex of `Iⁿ⁺¹M ⊆ IⁿM ⊆ M`. -/
-abbrev idealPowTowerShortComplex (n : ℕ) : ShortComplex (Modules.{u, u} B S hS X.obj X.property) :=
+abbrev idealPowTowerShortComplex (n : ℕ) : ShortComplex (Modules.{u, u} B S hS X.1 X.2) :=
   Stacks.Abelian.cokernelCompShortComplex
     (Stacks.SheafOfModules.Submodule.homOfLE (idealPowSubmodule_succ_le I n M))
     (idealPowSubmodule I n M).ι

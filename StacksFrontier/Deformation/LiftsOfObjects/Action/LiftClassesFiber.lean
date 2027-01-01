@@ -77,9 +77,9 @@ public theorem residueFieldMorphism_surjective
   obtain ⟨a, ha⟩ := residue_surjective
     (B.residueEquiv.symm (ULift.algEquiv (R := Λ) (A := k) y))
   refine ⟨a, ?_⟩
-  change ULift.up (B.residueEquiv (residue B a)) = y
+  show ULift.up (B.residueEquiv (residue B a)) = y
   apply ULift.ext
-  change B.residueEquiv (residue B a) = y.down
+  show B.residueEquiv (residue B a) = y.down
   rw [ha]
   exact B.residueEquiv.apply_symm_apply y.down
 
@@ -114,29 +114,29 @@ public theorem homLift_unique_to_specialFiber
     {A : ArtinianLocalAlgCat.{u, max v w, w} Λ k}
     (r : A ⟶ residueFieldObject.{u, v, w} Λ k)
     (x₀ : p.Fiber (residueFieldObject.{u, v, w} Λ k))
-    {y : F} (a b : y ⟶ x₀.val)
+    {y : F} (a b : y ⟶ x₀.1)
     (ha : p.IsHomLift r a) (hb : p.IsHomLift r b) : a = b := by
   classical
   let := ha
   let := hb
   let : Subsingleton (x₀ ⟶ x₀) := specialFiber_hom_subsingleton p hp
-  have hbase : 𝟙 (Opposite.op (p.obj x₀.val)) ≫ p.op.map a.op = p.op.map b.op := by
-    change (𝟙 (Opposite.op (p.obj x₀.val))) ≫ Opposite.op (p.map a) =
+  have hbase : 𝟙 (Opposite.op (p.obj x₀.1)) ≫ p.op.map a.op = p.op.map b.op := by
+    show (𝟙 (Opposite.op (p.obj x₀.1))) ≫ Opposite.op (p.map a) =
       Opposite.op (p.map b)
     have hab : p.map a = p.map b := by
       rw [CategoryTheory.IsHomLift.fac' p r a, CategoryTheory.IsHomLift.fac' p r b]
     rw [hab]
     simp
   obtain ⟨j, hj, _⟩ := hp.cofibered.unique_lift a.op b.op
-    (𝟙 (Opposite.op (p.obj x₀.val))) hbase
-  have hj' : j = 𝟙 (Opposite.op x₀.val) := by
+    (𝟙 (Opposite.op (p.obj x₀.1))) hbase
+  have hj' : j = 𝟙 (Opposite.op x₀.1) := by
     apply Opposite.unop_injective
-    have hmap : p.map j.unop = 𝟙 (p.obj x₀.val) := by
+    have hmap : p.map j.unop = 𝟙 (p.obj x₀.1) := by
       have h := congrArg Quiver.Hom.unop hj.1
       simpa using h
     have hjLift : p.IsHomLift (𝟙 (residueFieldObject.{u, v, w} Λ k)) j.unop :=
       CategoryTheory.IsHomLift.of_fac p (𝟙 (residueFieldObject.{u, v, w} Λ k))
-        j.unop x₀.property x₀.property (by simp [hmap])
+        j.unop x₀.2 x₀.2 (by simp [hmap])
     let := hjLift
     let jF : x₀ ⟶ x₀ := CategoryTheory.Functor.Fiber.homMk p
       (residueFieldObject.{u, v, w} Λ k) j.unop
@@ -269,7 +269,7 @@ public noncomputable def liftClassesEquivFiber
   have hsurj : Function.Surjective e := by
     intro q
     obtain ⟨y, rfl⟩ := Quotient.exists_rep q
-    obtain ⟨y₀, φ, hy₀, hφ⟩ := exists_pushforward_codomain hp.cofibered y.property r
+    obtain ⟨y₀, φ, hy₀, hφ⟩ := exists_pushforward_codomain hp.cofibered y.2 r
     let y₀' : p.Fiber (residueFieldObject.{u, v, w} Λ k) := ⟨y₀, hy₀⟩
     obtain ⟨E⟩ := hp.specialFiber
     let i : y₀' ≅ x₀ :=
@@ -278,7 +278,7 @@ public noncomputable def liftClassesEquivFiber
     let : p.IsHomLift r φ := hφ
     let : p.IsHomLift
       (𝟙 (residueFieldObject.{u, v, w} Λ k)) i.hom.val := i.hom.property
-    let z : Lift p r x₀ := ⟨y.val, φ ≫ i.hom.val, inferInstance⟩
+    let z : Lift p r x₀ := ⟨y.1, φ ≫ i.hom.val, inferInstance⟩
     refine ⟨ThinSkeleton.mk z, ?_⟩
     change Quotient.mk _ (Fforget.obj z) = Quotient.mk _ y
     exact Quotient.sound ⟨Iso.refl y⟩
@@ -297,13 +297,13 @@ public noncomputable def residuePushforwardLift
       Lift p (residueFieldMorphism (B := A) :
         A ⟶ residueFieldObject.{u, v, w} Λ k) x₀ := by
   classical
-  let h := exists_pushforward_codomain hp x.property
+  let h := exists_pushforward_codomain hp x.2
     (residueFieldMorphism (B := A) : A ⟶ residueFieldObject.{u, v, w} Λ k)
   let y := Classical.choose h
   let hyφ := Classical.choose_spec h
   let φ := Classical.choose hyφ
   let hspec := Classical.choose_spec hyφ
-  exact ⟨⟨y, hspec.1⟩, ⟨x.val, φ, hspec.2⟩⟩
+  exact ⟨⟨y, hspec.1⟩, ⟨x.1, φ, hspec.2⟩⟩
 
 end
 

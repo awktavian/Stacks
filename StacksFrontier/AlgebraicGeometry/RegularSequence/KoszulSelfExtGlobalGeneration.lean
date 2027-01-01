@@ -146,7 +146,7 @@ theorem mem_of_mem_presheafRangeSubmodule_overFunctor_ι (W : (Over U)ᵒᵖ)
       ((_root_.SheafOfModules.overFunctor.{u} (structureSheafRing X) U).map J.ι).val).obj W) :
     x ∈ J.obj (op W.unop.left) := by
   obtain ⟨m, rfl⟩ := hx
-  exact m.property
+  exact m.2
 
 /-- **The restrictions of `f₁, …, f_r` to a slice object are sections of `𝓘` there.**  Each `fᵢ`
 is a section of `𝓘` over `U` — that is the generation hypothesis read at `U` itself — and a sheaf
@@ -176,7 +176,7 @@ theorem sliceIdealOfSections_eq_idealOfHom (hJ : IsGeneratedByOn X J U f) :
   · have hxJ : x ∈ (generatedIdealOn X U f).obj (op W.unop.left) := by
       rw [← hJ W.unop.left (leOfHom W.unop.hom)]
       exact mem_of_mem_presheafRangeSubmodule_overFunctor_ι U J W x hx
-    change x ∈ (localClosure (_root_.SheafOfModules.unit (sliceRingSheaf U))
+    show x ∈ (localClosure (_root_.SheafOfModules.unit (sliceRingSheaf U))
       (spanSections (_root_.SheafOfModules.unit (sliceRingSheaf U)).val
         (sliceSections U f))).obj W
     rw [mem_localClosure_obj, GrothendieckTopology.mem_over_iff,

@@ -138,11 +138,11 @@ private lemma hom_eq_constantCoeff {R S : Type*} [CommRing R] [CommRing S]
     let e := MvPowerSeries.finSuccEquiv R n
     let h' := h.comp e.symm.toRingHom
     have hx : h' PowerSeries.X = 0 := by
-      change h (e.symm PowerSeries.X) = 0
+      show h (e.symm PowerSeries.X) = 0
       rw [← MvPowerSeries.finSuccEquiv_X_zero, AlgEquiv.symm_apply_apply]
       exact hX 0
     have hc (i : Fin n) : (h'.comp PowerSeries.C) (MvPowerSeries.X i) = 0 := by
-      change h (e.symm (PowerSeries.C (MvPowerSeries.X i))) = 0
+      show h (e.symm (PowerSeries.C (MvPowerSeries.X i))) = 0
       rw [← MvPowerSeries.finSuccEquiv_X_succ, AlgEquiv.symm_apply_apply]
       exact hX i.succ
     have hcc : MvPowerSeries.constantCoeff (PowerSeries.constantCoeff (e f)) =
@@ -160,7 +160,7 @@ private lemma hom_eq_constantCoeff {R S : Type*} [CommRing R] [CommRing S]
         simpa only [RingHom.comp_apply, hcc] using
           ih (h'.comp PowerSeries.C) hc (PowerSeries.constantCoeff (e f))
       _ = h (MvPowerSeries.C (MvPowerSeries.constantCoeff f)) := by
-        change h (e.symm _) = _
+        show h (e.symm _) = _
         rw [← MvPowerSeries.finSuccEquiv_C, AlgEquiv.symm_apply_apply]
 
 /-- **Coordinates on a power series ring can be centred at an augmentation.**  Let `A` be an
@@ -205,9 +205,9 @@ lemma exists_centered_coordinates {R A : Type*}
   have hq (f : MvPowerSeries (Fin n) R) :
       q (negShift f) = MvPowerSeries.constantCoeff f := by
     have hx (i : Fin n) : (q.comp negShift) (MvPowerSeries.X i) = 0 := by
-      change q (negShift (MvPowerSeries.X i)) = 0
+      show q (negShift (MvPowerSeries.X i)) = 0
       rw [ShiftConstr.shiftAlgHom_X, map_add]
-      change d i + q (MvPowerSeries.C (-d i)) = 0
+      show d i + q (MvPowerSeries.C (-d i)) = 0
       rw [show q (MvPowerSeries.C (-d i)) = -d i from q.commutes _]
       exact add_neg_cancel _
     exact (hom_eq_constantCoeff n (q.comp negShift).toRingHom hx f).trans
@@ -259,7 +259,7 @@ theorem formallyHomotopic_of_powerSeriesArrow
   refine ⟨n, h, l, hlocal, llocal, hconst, ?_, ?_⟩
   · intro a
     rw [← hf]
-    change (s ≫ arrow).hom a = l (MvPowerSeries.C a)
+    show (s ≫ arrow).hom a = l (MvPowerSeries.C a)
     dsimp [l]
     rw [← show e (s.hom a) = MvPowerSeries.C a from e.commutes a, AlgEquiv.symm_apply_apply]
   · intro a
@@ -349,7 +349,7 @@ theorem smooth_of_representing_iso
   refine ⟨e.inv.app B₀ zB, ?_, ?_⟩
   · rw [← NatTrans.naturality_apply e.inv q zB, hzmap]
     exact (e.app A₀).hom_inv_id_apply xA
-  · change (π.app B₀ (e.hom.app B₀ (e.inv.app B₀ zB))).down = yB
+  · show (π.app B₀ (e.hom.app B₀ (e.inv.app B₀ zB))).down = yB
     have hid : e.hom.app B₀ (e.inv.app B₀ zB) = zB := (e.app B₀).inv_hom_id_apply zB
     rw [hid]
     exact ULift.up_injective hzπ
@@ -397,10 +397,10 @@ private theorem comp_representableSectionEquiv_symm
   apply (representableSectionEquiv R S).injective
   apply AdicSection.ext
   intro n
-  change (restrictedCoyonedaMap m).app (AdicTruncation.obj S n)
+  show (restrictedCoyonedaMap m).app (AdicTruncation.obj S n)
     ((restrictedCoyonedaMap arrow).app (AdicTruncation.obj S n) (quotientProjection S n)) = _
   rw [hval, hm]
-  change (ψ.app (AdicTruncation.obj S n)
+  show (ψ.app (AdicTruncation.obj S n)
     (e.hom.app (AdicTruncation.obj S n) (e.inv.app (AdicTruncation.obj S n) (σ.value n)))).down = _
   rw [hcancel]
   exact hz n
@@ -412,7 +412,7 @@ universe uU uF2 vF2
 
 variable {C : Type uC} [Category.{vC} C] {F : Type uF2} [Category.{vF2} F]
   {p : F ⥤ C} {U : C ⥤ Type uU} {f : U.Elements ⥤ F}
-  {hOver : f ⋙ p = Functor.Elements.π U}
+  {hOver : f ⋙ p = CategoryOfElements.π U}
 
 /-- A transport cancels against its inverse in the middle of a composite. -/
 private lemma eqToHom_cancel_mid {A : Type*} [Category A] {X Y Z W V : A}
@@ -426,46 +426,46 @@ private lemma eqToHom_cancel_mid {A : Type*} [Category A] {X Y Z W V : A}
 product produces an object of the former whose base is only propositionally equal to the base of
 the given object; the counit of the equivalence transports the point along that identification. -/
 noncomputable def presentationPoint (P : PresentationGroupoid p U f hOver)
-    (q : TwoFibreProductOver (Functor.Elements.π U) (Functor.Elements.π U) p f f) :
+    (q : TwoFibreProductOver (CategoryOfElements.π U) (CategoryOfElements.π U) p f f) :
     P.arrows.obj q.base :=
   let E := P.fibreProductEquivalence
   let j := E.inverse.obj q
   let h := Functor.congr_obj P.fibreProductOverBase j
-  P.arrows.map (eqToHom h.symm ≫ (E.counitIso.hom.app q).hbase) j.val
+  P.arrows.map (eqToHom h.symm ≫ (E.counitIso.hom.app q).hbase) j.2
 
 /-- The points attached to objects of the two-fibre product are compatible with its morphisms:
 transporting the point of the source along the base map of a morphism gives the point of the
 target. -/
 lemma presentationPoint_naturality (P : PresentationGroupoid p U f hOver)
-    {q r : TwoFibreProductOver (Functor.Elements.π U) (Functor.Elements.π U) p f f}
+    {q r : TwoFibreProductOver (CategoryOfElements.π U) (CategoryOfElements.π U) p f f}
     (a : q ⟶ r) :
     P.arrows.map a.hbase (presentationPoint P q) = presentationPoint P r := by
   let E := P.fibreProductEquivalence
   let j := E.inverse.map a
-  have hj := j.map_val
+  have hj := j.2
   have hn := congrArg TwoFibreProductOver.Hom.hbase (E.counitIso.hom.naturality a)
   have ho := Functor.congr_hom P.fibreProductOverBase j
-  dsimp only [Functor.comp_map, Functor.Elements.π_map] at ho
+  dsimp only [Functor.comp_map, CategoryOfElements.π_map] at ho
   change (E.functor.map j).hbase = _ at ho
   change (E.functor.map j).hbase ≫ (E.counitIso.hom.app r).hbase =
     (E.counitIso.hom.app q).hbase ≫ a.hbase at hn
-  let hq : (E.functor.obj (E.inverse.obj q)).base = (E.inverse.obj q).obj :=
+  let hq : (E.functor.obj (E.inverse.obj q)).base = (E.inverse.obj q).1 :=
     Functor.congr_obj P.fibreProductOverBase _
-  let hr : (E.functor.obj (E.inverse.obj r)).base = (E.inverse.obj r).obj :=
+  let hr : (E.functor.obj (E.inverse.obj r)).base = (E.inverse.obj r).1 :=
     Functor.congr_obj P.fibreProductOverBase _
-  let kq : (E.inverse.obj q).obj ⟶ q.base := eqToHom hq.symm ≫ (E.counitIso.hom.app q).hbase
-  let kr : (E.inverse.obj r).obj ⟶ r.base := eqToHom hr.symm ≫ (E.counitIso.hom.app r).hbase
-  have hk : kq ≫ a.hbase = j.hom ≫ kr := by
+  let kq : (E.inverse.obj q).1 ⟶ q.base := eqToHom hq.symm ≫ (E.counitIso.hom.app q).hbase
+  let kr : (E.inverse.obj r).1 ⟶ r.base := eqToHom hr.symm ≫ (E.counitIso.hom.app r).hbase
+  have hk : kq ≫ a.hbase = j.1 ≫ kr := by
     dsimp [kq, kr]
     rw [Category.assoc, ← hn, ho]
     apply eqToHom_cancel_mid (A := C)
-  change P.arrows.map a.hbase (P.arrows.map kq (E.inverse.obj q).val) =
-    P.arrows.map kr (E.inverse.obj r).val
+  show P.arrows.map a.hbase (P.arrows.map kq (E.inverse.obj q).2) =
+    P.arrows.map kr (E.inverse.obj r).2
   calc
-    _ = P.arrows.map (kq ≫ a.hbase) (E.inverse.obj q).val :=
+    _ = P.arrows.map (kq ≫ a.hbase) (E.inverse.obj q).2 :=
       (Functor.map_comp_apply _ _ _ _).symm
-    _ = P.arrows.map (j.hom ≫ kr) (E.inverse.obj q).val := congrArg (fun l => P.arrows.map l _) hk
-    _ = P.arrows.map kr (P.arrows.map j.hom (E.inverse.obj q).val) :=
+    _ = P.arrows.map (j.1 ≫ kr) (E.inverse.obj q).2 := congrArg (fun l => P.arrows.map l _) hk
+    _ = P.arrows.map kr (P.arrows.map j.1 (E.inverse.obj q).2) :=
       Functor.map_comp_apply _ _ _ _
     _ = _ := congrArg (P.arrows.map kr) hj
 
@@ -473,64 +473,62 @@ lemma presentationPoint_naturality (P : PresentationGroupoid p U f hOver)
 the value of the projection at the original point, provided the transports of the two points of
 `U` involved are compatible. -/
 private lemma projection_map_eq {A : C ⥤ Type (max vF2 uU)}
-    (N : A ⟶ U ⋙ uliftFunctor.{vF2, uU}) {j : A.Elements} {T B V : C} (kk : j.obj ⟶ T)
-    (ι : V ⟶ j.obj) (b : V ⟶ B) (h : B ⟶ T) (y : U.obj V)
-    (hs : U.map ι y = (N.app j.obj j.val).down) (hk : ι ≫ kk = b ≫ h) :
-    (N.app T (A.map kk j.val)).down = U.map h (U.map b y) := by
-  have hn := NatTrans.naturality_apply N kk j.val
-  change N.app T (A.map kk j.val) = _ at hn
+    (N : A ⟶ U ⋙ uliftFunctor.{vF2, uU}) {j : A.Elements} {T B V : C} (kk : j.1 ⟶ T)
+    (ι : V ⟶ j.1) (b : V ⟶ B) (h : B ⟶ T) (y : U.obj V)
+    (hs : U.map ι y = (N.app j.1 j.2).down) (hk : ι ≫ kk = b ≫ h) :
+    (N.app T (A.map kk j.2)).down = U.map h (U.map b y) := by
+  have hn := NatTrans.naturality_apply N kk j.2
+  change N.app T (A.map kk j.2) = _ at hn
   rw [hn, ← Functor.map_comp_apply, ← hk, Functor.map_comp_apply, hs]
   rfl
 
 /-- The source of the point attached to an object of the two-fibre product is the second of the
 two elements of `U` that object consists of. -/
 lemma presentationPoint_source (P : PresentationGroupoid p U f hOver)
-    (q : TwoFibreProductOver (Functor.Elements.π U) (Functor.Elements.π U) p f f) :
-    (P.source.app q.base (presentationPoint P q)).down = U.map (eqToHom q.hy) q.y.val := by
+    (q : TwoFibreProductOver (CategoryOfElements.π U) (CategoryOfElements.π U) p f f) :
+    (P.source.app q.base (presentationPoint P q)).down = U.map (eqToHom q.hy) q.y.2 := by
   let E := P.fibreProductEquivalence
   let j := E.inverse.obj q
   let c := E.counitIso.hom.app q
   let h := Functor.congr_obj P.fibreProductOverBase j
   let kk := eqToHom h.symm ≫ c.hbase
   have hsv := P.sourceProjectionIso_vertical j
-  change (P.sourceProjectionIso.hom.app j).hom = _ at hsv
+  change (P.sourceProjectionIso.hom.app j).1 = _ at hsv
   have := c.hb
-  have hfac := IsHomLift.fac' (Functor.Elements.π U) c.hbase c.b
-  change c.b.hom = _ at hfac
-  have hk : (P.sourceProjectionIso.hom.app j).hom ≫ kk = c.b.hom ≫ eqToHom q.hy := by
+  have hfac := IsHomLift.fac' (CategoryOfElements.π U) c.hbase c.b
+  change c.b.1 = _ at hfac
+  have hk : (P.sourceProjectionIso.hom.app j).1 ≫ kk = c.b.1 ≫ eqToHom q.hy := by
     rw [hsv, hfac]
     dsimp [kk]
     simp only [← Category.assoc]
     simp only [Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
     exact eqToHom_trans_assoc _ _ _
-  exact (projection_map_eq P.source kk _ c.b.hom (eqToHom q.hy) (E.functor.obj j).y.val
-    (P.sourceProjectionIso.hom.app j).map_val hk).trans (congrArg (U.map (eqToHom q.hy))
-        c.b.map_val)
+  exact (projection_map_eq P.source kk _ c.b.1 (eqToHom q.hy) (E.functor.obj j).y.2
+    (P.sourceProjectionIso.hom.app j).2 hk).trans (congrArg (U.map (eqToHom q.hy)) c.b.2)
 
 /-- The target of the point attached to an object of the two-fibre product is the first of the
 two elements of `U` that object consists of. -/
 lemma presentationPoint_target (P : PresentationGroupoid p U f hOver)
-    (q : TwoFibreProductOver (Functor.Elements.π U) (Functor.Elements.π U) p f f) :
-    (P.target.app q.base (presentationPoint P q)).down = U.map (eqToHom q.hx) q.x.val := by
+    (q : TwoFibreProductOver (CategoryOfElements.π U) (CategoryOfElements.π U) p f f) :
+    (P.target.app q.base (presentationPoint P q)).down = U.map (eqToHom q.hx) q.x.2 := by
   let E := P.fibreProductEquivalence
   let j := E.inverse.obj q
   let c := E.counitIso.hom.app q
   let h := Functor.congr_obj P.fibreProductOverBase j
   let kk := eqToHom h.symm ≫ c.hbase
   have hsv := P.targetProjectionIso_vertical j
-  change (P.targetProjectionIso.hom.app j).hom = _ at hsv
+  change (P.targetProjectionIso.hom.app j).1 = _ at hsv
   have := c.ha
-  have hfac := IsHomLift.fac' (Functor.Elements.π U) c.hbase c.a
-  change c.a.hom = _ at hfac
-  have hk : (P.targetProjectionIso.hom.app j).hom ≫ kk = c.a.hom ≫ eqToHom q.hx := by
+  have hfac := IsHomLift.fac' (CategoryOfElements.π U) c.hbase c.a
+  change c.a.1 = _ at hfac
+  have hk : (P.targetProjectionIso.hom.app j).1 ≫ kk = c.a.1 ≫ eqToHom q.hx := by
     rw [hsv, hfac]
     dsimp [kk]
     simp only [← Category.assoc]
     simp only [Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
     exact eqToHom_trans_assoc _ _ _
-  exact (projection_map_eq P.target kk _ c.a.hom (eqToHom q.hx) (E.functor.obj j).x.val
-    (P.targetProjectionIso.hom.app j).map_val hk).trans (congrArg (U.map (eqToHom q.hx))
-        c.a.map_val)
+  exact (projection_map_eq P.target kk _ c.a.1 (eqToHom q.hx) (E.functor.obj j).x.2
+    (P.targetProjectionIso.hom.app j).2 hk).trans (congrArg (U.map (eqToHom q.hx)) c.a.2)
 
 end PresentationPoints
 
@@ -548,7 +546,7 @@ series coordinates. -/
 private theorem hasPowerSeriesCoordinates_of_presentation
     {p : F ⥤ ArtinianLocalAlgCat.{u, max v v₃ w, w} Λ k}
     {R B : CompleteLocalAlgCat.{u, max v v₃ w, w} Λ k} {f : (restrictedCoyoneda R).Elements ⥤ F}
-    {hOver : f ⋙ p = Functor.Elements.π (restrictedCoyoneda R)}
+    {hOver : f ⋙ p = CategoryOfElements.π (restrictedCoyoneda R)}
     (P : PresentationGroupoid p (restrictedCoyoneda R) f hOver)
     (hP : GroupoidInFunctors.IsSmooth P.toGroupoidInFunctors)
     (e : restrictedCoyoneda B ≅ P.toGroupoidInFunctors.arrows) {s t : R ⟶ B}
@@ -573,13 +571,13 @@ private theorem hasPowerSeriesCoordinates_of_presentation
         let T := AdicTruncation.obj R n
         let x : G.Evaluation T := ULift.up (quotientProjection R n)
         let : Groupoid (G.Evaluation T) := G.evaluationGroupoid T
-        exact congrArg ULift.down (G.evaluationArrowEquiv T x x (𝟙 x)).property.1)
+        exact congrArg ULift.down (G.evaluationArrowEquiv T x x (𝟙 x)).2.1)
     (comp_representableSectionEquiv_symm e identitySection G.target t (𝟙 R)
       ht fun n => by
         let T := AdicTruncation.obj R n
         let x : G.Evaluation T := ULift.up (quotientProjection R n)
         let : Groupoid (G.Evaluation T) := G.evaluationGroupoid T
-        exact congrArg ULift.down (G.evaluationArrowEquiv T x x (𝟙 x)).property.2)
+        exact congrArg ULift.down (G.evaluationArrowEquiv T x x (𝟙 x)).2.2)
 
 /-- The object of the two-fibre product `U ×_ℱ U` over the `n`-th adic truncation of `η.base`
 given by two isomorphisms `f_*ξ ≅ η ≅ g_*ξ` of associated morphisms. -/
@@ -592,12 +590,12 @@ private noncomputable def twoFibreProductObjOfIsos {p : F ⥤ ArtinianLocalAlgCa
     (τb : BasedFunctor.comp (restrictedRepresentableMap b.base)
       (associatedMorphism hp ξ pushforwards).toBasedFunctor ≅
         (associatedMorphism hp η pushforwards).toBasedFunctor) (n : ℕ) :
-    TwoFibreProductOver (Functor.Elements.π (restrictedCoyoneda ξ.base))
-      (Functor.Elements.π (restrictedCoyoneda ξ.base)) p
+    TwoFibreProductOver (CategoryOfElements.π (restrictedCoyoneda ξ.base))
+      (CategoryOfElements.π (restrictedCoyoneda ξ.base)) p
       (associatedMorphism hp ξ pushforwards).toBasedFunctor.toFunctor
       (associatedMorphism hp ξ pushforwards).toBasedFunctor.toFunctor := by
   let α : (restrictedCoyoneda η.base).Elements :=
-    Functor.elementsMk _ (AdicTruncation.obj η.base n) (quotientProjection η.base n)
+    ⟨AdicTruncation.obj η.base n, quotientProjection η.base n⟩
   let ib := ((BasedNatTrans.forgetful _ _).mapIso τb).app α
   let ia := ((BasedNatTrans.forgetful _ _).mapIso τa).app α
   refine ⟨AdicTruncation.obj η.base n, (restrictedRepresentableMap b.base).toFunctor.obj α,
@@ -633,19 +631,19 @@ private theorem exists_adicSection_presentationGroupoid
   obtain ⟨τb, -⟩ := associatedMorphism_map hp b pushforwards
   let U := restrictedCoyoneda ξ.base
   let α : ∀ n : ℕ, (restrictedCoyoneda η.base).Elements :=
-    fun n => Functor.elementsMk _ (AdicTruncation.obj η.base n) (quotientProjection η.base n)
+    fun n => ⟨AdicTruncation.obj η.base n, quotientProjection η.base n⟩
   let αstep : ∀ n : ℕ, α (n + 1) ⟶ α n := fun n =>
-    Functor.Elements.homMk (AdicTruncation.transition η.base n)
+    CategoryOfElements.homMk (α (n + 1)) (α n) (AdicTruncation.transition η.base n)
       (restrictedCoyoneda_map_quotientProjection η.base n)
   let fa := restrictedRepresentableMap a.base
   let fb := restrictedRepresentableMap b.base
   let Y := (associatedMorphism hp η pushforwards).toBasedFunctor.toFunctor
   let Q := twoFibreProductObjOfIsos hp pushforwards τa τb
   let : Category.{max v v₃ w}
-      (TwoFibreProductOver (Functor.Elements.π U) (Functor.Elements.π U) p X.toFunctor
+      (TwoFibreProductOver (CategoryOfElements.π U) (CategoryOfElements.π U) p X.toFunctor
         X.toFunctor) :=
-    CategoryTheory.TwoFibreProductOver.instCategory (p𝒳 := Functor.Elements.π U)
-      (p𝒴 := Functor.Elements.π U) (p𝒮 := p) (F := X.toFunctor) (G := X.toFunctor)
+    CategoryTheory.TwoFibreProductOver.instCategory (p𝒳 := CategoryOfElements.π U)
+      (p𝒴 := CategoryOfElements.π U) (p𝒮 := p) (F := X.toFunctor) (G := X.toFunctor)
   have hQstep (n : ℕ) : ∃ φ : Q (n + 1) ⟶ Q n, φ.hbase = AdicTruncation.transition η.base n := by
     have hstep : (restrictedRepresentable η.base).p.IsHomLift
         (AdicTruncation.transition η.base n) (αstep n) :=
@@ -661,7 +659,7 @@ private theorem exists_adicSection_presentationGroupoid
     have han : Y.map (αstep n) ≫ τa.inv.app (α n) =
         τa.inv.app (α (n + 1)) ≫ X.toFunctor.map (fa.toFunctor.map (αstep n)) :=
       τa.inv.toNatTrans.naturality (αstep n)
-    change X.toFunctor.map (fb.toFunctor.map (αstep n)) ≫
+    show X.toFunctor.map (fb.toFunctor.map (αstep n)) ≫
         (τb.hom.app (α n) ≫ τa.inv.app (α n)) =
       (τb.hom.app (α (n + 1)) ≫ τa.inv.app (α (n + 1))) ≫
         X.toFunctor.map (fa.toFunctor.map (αstep n))
@@ -674,10 +672,10 @@ private theorem exists_adicSection_presentationGroupoid
     rwa [hφ] at h
   · refine (presentationPoint_source P (Q n)).trans ?_
     exact congrArg (fun l : U.obj (AdicTruncation.obj η.base n) ⟶
-      U.obj (AdicTruncation.obj η.base n) => l ((Q n).y.val)) (U.map_id _)
+      U.obj (AdicTruncation.obj η.base n) => l ((Q n).y.2)) (U.map_id _)
   · refine (presentationPoint_target P (Q n)).trans ?_
     exact congrArg (fun l : U.obj (AdicTruncation.obj η.base n) ⟶
-      U.obj (AdicTruncation.obj η.base n) => l ((Q n).x.val)) (U.map_id _)
+      U.obj (AdicTruncation.obj η.base n) => l ((Q n).x.2)) (U.map_id _)
 
 end RepresentingAlgebra
 
@@ -719,8 +717,7 @@ theorem formallyHomotopic_of_isVersal
     isSmooth_presentationGroupoid p U associated.toBasedFunctor hp.predeformation.cofibered
       hassociated
   have hU : IsProrepresentable U := ⟨ξ.base, ⟨Iso.refl _⟩⟩
-  let y₀ : U.Elements :=
-    U.elementsMk (residueFieldObject.{u, max v v₃, w} Λ k) (residuePoint ξ.base)
+  let y₀ : U.Elements := ⟨residueFieldObject.{u, max v v₃, w} Λ k, residuePoint ξ.base⟩
   let PF := chosenPushforwardsAtOfCofibered hp.predeformation.cofibered
     (associated.toBasedFunctor.toFunctor.obj y₀)
   have hGprorepresentable : GroupoidInFunctors.IsProrepresentable G :=

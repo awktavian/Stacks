@@ -22,8 +22,7 @@ multiplications `Ωᵖ ⊗_A Ωᵠ ⟶ Ωᵖ⁺ᵠ` to assemble into a single mo
 out of the total complex of the tensor-product bicomplex. This file assembles it.
 
 The components and the Leibniz rule they satisfy are supplied by
-`StacksFrontier.AlgebraicGeometry.DeRham.CupProduct.Basic`; what is added here is the descent of
-that
+`StacksFrontier.AlgebraicGeometry.DeRham.CupProduct.Basic`; what is added here is the descent of that
 family to the total complex, together with the identification of the resulting morphism on local
 pure tensors, which is what pins it down as the wedge product rather than some other morphism of
 complexes.
@@ -67,6 +66,9 @@ and there is only one (`AlgebraicGeometry.SheafOfModules.DeRhamDifferential.eq`)
 -/
 
 @[expose] public section
+
+attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf
 
 open CategoryTheory Opposite TopologicalSpace
 open scoped TensorProduct DirectSum
@@ -248,13 +250,17 @@ theorem wedgeProduct_summand_unit_apply (p q : ℕ) (U : (Opens X.carrier)ᵒᵖ
             (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} A) (ComplexShape.up ℕ) p q
               (p + q) rfl ≫
           (wedgeProduct B D).f (p + q)).val.app U
-        (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction A).unit.app
+        (((PresheafOfModules.sheafificationAdjunction
+          (R := Stacks.SheafOfModules.Tensor.ringSheaf A)
+          (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf A).obj)).unit.app
           (PresheafOfModules.tensorObj ((deRhamTerm B p)).val ((deRhamTerm B q)).val)).app U
             (ω ⊗ₜ[A.obj.obj U] η)))
       ((B.exterior.mul (p : ℤ) (q : ℤ)).app U ω η) := by
   refine heq_of_eq (Eq.trans ?_ (exteriorProductComponent_unit_apply B p q U ω η))
   exact congrArg (fun k => k.val.app U
-    (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction A).unit.app
+    (((PresheafOfModules.sheafificationAdjunction
+      (R := Stacks.SheafOfModules.Tensor.ringSheaf A)
+      (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf A).obj)).unit.app
       (PresheafOfModules.tensorObj ((deRhamTerm B p)).val ((deRhamTerm B q)).val)).app U
         (ω ⊗ₜ[A.obj.obj U] η))) (ι_wedgeProductDesc_add B D p q)
 

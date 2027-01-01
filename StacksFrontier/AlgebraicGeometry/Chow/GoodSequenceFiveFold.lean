@@ -128,9 +128,8 @@ theorem isFiniteLength_quotient_submoduleOf_of_smul_mem
     {d : R} (hdq : d ∉ Q.asIdeal) (hd : ∀ m ∈ A, d • m ∈ B) :
     IsFiniteLength R (↥A ⧸ B.submoduleOf A) :=
   isFiniteLength_quotient_of_smul_mem (M := ↥A) Q
-    ((Module.support_subset_of_injective A.subtype A.injective_subtype).trans hsupp)
-    (B.submoduleOf A) hdq
-    (fun m ↦ hd (m : M) m.property)
+    ((support_submodule_subset A).trans hsupp) (B.submoduleOf A) hdq
+    (fun m ↦ hd (m : M) m.2)
 
 /-! ### Transport of a filtration with prime successive quotients -/
 
@@ -299,7 +298,7 @@ def subquotSpanSingletonEquiv {R : Type u} {M : Type v} [CommRing R] [AddCommGro
     intro v
     induction v using Submodule.Quotient.induction_on with
     | H w =>
-      obtain ⟨p, hp, w₂, hw₂, hsum⟩ := Submodule.mem_sup.mp w.property
+      obtain ⟨p, hp, w₂, hw₂, hsum⟩ := Submodule.mem_sup.mp w.2
       obtain ⟨r, hr⟩ := Submodule.mem_span_singleton.mp hw₂
       refine ⟨r, ?_⟩
       rw [hg, LinearMap.comp_apply, Submodule.mkQ_apply, Submodule.Quotient.eq,
@@ -448,7 +447,7 @@ theorem ringKrullDim_quotient_eq_one_of_supportDim_eq_one {R : Type u} [CommRing
   have hlt : Q < IsLocalRing.closedPoint R :=
     lt_of_le_of_ne (IsLocalRing.le_maximalIdeal Q.isPrime.ne_top) hQ
   refine le_antisymm ((supportDim_le_of_support_subset hsub).trans hM.le) ?_
-  change (1 : WithBot ℕ∞) ≤ Order.krullDim (Module.support R (R ⧸ Q.asIdeal))
+  show (1 : WithBot ℕ∞) ≤ Order.krullDim (Module.support R (R ⧸ Q.asIdeal))
   exact Order.one_le_krullDim_iff.mpr
     ⟨⟨Q, hQQ⟩, ⟨IsLocalRing.closedPoint R, Module.mem_support_mono hlt.le hQQ⟩, hlt⟩
 
@@ -472,7 +471,7 @@ theorem exists_primeFiltration_submodule {R : Type u} [CommRing R] [IsNoetherian
       ∃ d : R, d ∉ Q.asIdeal ∧ ∀ w ∈ P, d • w ∈ Submodule.span R (Set.range x) := by
   have hqm : Q.asIdeal ≠ IsLocalRing.maximalIdeal R := fun h ↦ hQ (PrimeSpectrum.ext h)
   have hsuppP : Module.support R ↥P ⊆ {IsLocalRing.closedPoint R, Q} :=
-    (Module.support_subset_of_injective P.subtype P.injective_subtype).trans hsupp
+    (support_submodule_subset P).trans hsupp
   obtain ⟨l, x₀, hnot, hx₀f, -⟩ :=
     exists_sequence_with_successive_quotients_of_support_subset (N := ↥P) Q hsuppP
   have hfin : IsFiniteLength R (↥P ⧸ Submodule.span R (Set.range x₀)) :=
@@ -480,7 +479,7 @@ theorem exists_primeFiltration_submodule {R : Type u} [CommRing R] [IsNoetherian
       ((Module.support_subset_of_surjective _
         (Submodule.mkQ_surjective _)).trans hsuppP) hnot
   obtain ⟨d, hdq, hd⟩ := exists_notMem_smul_mem_of_isFiniteLength_quotient Q.asIdeal hqm _ hfin
-  refine ⟨l, fun i ↦ (x₀ i : M), fun i ↦ (x₀ i).property, ?_, d, hdq, fun w hw ↦ ?_⟩
+  refine ⟨l, fun i ↦ (x₀ i : M), fun i ↦ (x₀ i).2, ?_, d, hdq, fun w hw ↦ ?_⟩
   · exact primeFiltration_map_of_injective P.subtype (Submodule.subtype_injective P)
       Q.asIdeal x₀ _ (fun _ ↦ rfl) hx₀f
   · have hmap : Submodule.span R (Set.range (fun i ↦ ((x₀ i : M)))) =
@@ -513,7 +512,7 @@ theorem exists_primeFiltration_quotient {R : Type u} [CommRing R] [IsNoetherianR
   classical
   have hqm : Q.asIdeal ≠ IsLocalRing.maximalIdeal R := fun h ↦ hQ (PrimeSpectrum.ext h)
   have hsuppP : Module.support R ↥P ⊆ {IsLocalRing.closedPoint R, Q} :=
-    (Module.support_subset_of_injective P.subtype P.injective_subtype).trans hsupp
+    (support_submodule_subset P).trans hsupp
   have hsuppN : Module.support R (↥P ⧸ U.submoduleOf P) ⊆ {IsLocalRing.closedPoint R, Q} :=
     (Module.support_subset_of_surjective _ (Submodule.mkQ_surjective _)).trans hsuppP
   obtain ⟨l, c₀, hnot, hc₀f, -⟩ :=
@@ -535,7 +534,7 @@ theorem exists_primeFiltration_quotient {R : Type u} [CommRing R] [IsNoetherianR
       rw [Submodule.Quotient.mk_eq_zero] at h
       rw [Submodule.mem_bot, Submodule.Quotient.mk_eq_zero]
       exact h
-  refine ⟨l, fun i ↦ ((c₁ i : M)), fun i ↦ (c₁ i).property, ?_, d, hdq, fun w hw ↦ ?_⟩
+  refine ⟨l, fun i ↦ ((c₁ i : M)), fun i ↦ (c₁ i).2, ?_, d, hdq, fun w hw ↦ ?_⟩
   · refine primeFiltration_map_of_injective _ hfinj Q.asIdeal c₀ _ (fun j ↦ ?_) hc₀f
     rw [← hc₁ j]
     rfl

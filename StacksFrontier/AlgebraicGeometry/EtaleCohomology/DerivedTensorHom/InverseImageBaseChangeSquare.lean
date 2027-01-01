@@ -7,7 +7,8 @@ public import StacksFrontier.CategoryTheory.Adjunction.TransportedBaseChangeSqua
 public import
   StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.BraidingIsoEqCanonicalBraiding
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.RelativeCupProductBaseChange
-public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedPullback.DerivedPullbackTensorSquareCompatible
+public import
+  StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedPullback.DerivedPullbackTensorSquareCompatible
 
 /-!
 # Base change squares on `D(X_étale, Λ)`
@@ -46,10 +47,6 @@ the étale derived categories only.
 * [Stacks Project, Tag 0F0C](https://stacks.math.columbia.edu/tag/0F0C)
 * [Stacks Project, Tag 0FPT](https://stacks.math.columbia.edu/tag/0FPT)
 -/
-
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
 
 @[expose] public noncomputable section
 

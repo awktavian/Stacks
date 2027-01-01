@@ -58,9 +58,9 @@ private theorem pointsMap_fibreThickening_ι_pointsMap_fibreTransition {V₁ : B
     [IsAffine ((BigFppfOver.toScheme B S hS).obj V₁)]
     (I₁ : Ideal Γ((BigFppfOver.toScheme B S hS).obj V₁, ⊤)) {X₁ : AlgebraicSpaces B S hS}
     (f₁ : X₁ ⟶ schemeSpace V₁) {m n : ℕ} (h : m ≤ n) (x) :
-    pointsMap B S hS _ (fibreThickening V₁ I₁ f₁ n).val.ι
+    pointsMap B S hS _ (fibreThickening V₁ I₁ f₁ n).1.ι
         (pointsMap B S hS _ (fibreTransition V₁ I₁ f₁ h).hom x) =
-      pointsMap B S hS _ (fibreThickening V₁ I₁ f₁ m).val.ι x := by
+      pointsMap B S hS _ (fibreThickening V₁ I₁ f₁ m).1.ι x := by
   rw [← pointsMap_comp_apply]
   exact congrArg (fun k => pointsMap B S hS _ k x)
     (fibreTransition_hom_comp_fibreInclusion_hom I₁ f₁ h)
@@ -70,8 +70,8 @@ omit [_root_.AlgebraicGeometry.IsLocallyNoetherian ((BigFppfOver.toScheme B S hS
 `X ×_V Spec (A / Iⁿ)` lies, in `|X|`, in the image of `X ×_V Spec (A / Iᵐ)`: the closed
 subschemes `Spec (A / Iⁿ)` and `Spec (A / Iᵐ)` of `V` have the same points when `0 < n`. -/
 theorem range_pointsMap_fibreThickening_ι_subset_of_pos {m : ℕ} (hm : 0 < m) (n : ℕ) :
-    Set.range (pointsMap B S hS _ (fibreThickening V I f n).val.ι) ⊆
-      Set.range (pointsMap B S hS _ (fibreThickening V I f m).val.ι) := by
+    Set.range (pointsMap B S hS _ (fibreThickening V I f n).1.ι) ⊆
+      Set.range (pointsMap B S hS _ (fibreThickening V I f m).1.ι) := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · rintro _ ⟨x, rfl⟩
     exact ⟨_, pointsMap_fibreThickening_ι_pointsMap_fibreTransition I f (Nat.zero_le m) x⟩
@@ -79,7 +79,7 @@ theorem range_pointsMap_fibreThickening_ι_subset_of_pos {m : ℕ} (hm : 0 < m) 
       (BigFppfOver.toScheme B S hS).mono_of_mono_map inferInstance
     rw [range_pointsMap_preimage_ι, range_pointsMap_preimage_ι]
     refine Set.preimage_mono ?_
-    change Set.range (pointsMap B S hS
+    show Set.range (pointsMap B S hS
         (Subfunctor.range (yoneda.map (adicCompletionQuotientObjHom B S hS V I n))).toFunctor
         (Subfunctor.range (yoneda.map (adicCompletionQuotientObjHom B S hS V I n))).ι) ⊆
       Set.range (pointsMap B S hS
@@ -100,7 +100,7 @@ theorem surjective_pointsMap_fibreTransition {m n : ℕ} (hm : 0 < m) (h : m ≤
     Function.Surjective (pointsMap B S hS _ (fibreTransition V I f h).hom) := by
   intro x
   obtain ⟨y, hy⟩ := range_pointsMap_fibreThickening_ι_subset_of_pos V I f hm n ⟨x, rfl⟩
-  refine ⟨y, pointsMap_injective_of_mono B S hS (fibreThickening V I f n).val.ι ?_⟩
+  refine ⟨y, pointsMap_injective_of_mono B S hS (fibreThickening V I f n).1.ι ?_⟩
   rw [← hy]
   exact pointsMap_fibreThickening_ι_pointsMap_fibreTransition I f h y
 
@@ -124,10 +124,10 @@ theorem isFinitePresentation_fibreInclusion (n : ℕ) :
 /-- **The transitions between the fibres are of finite presentation.** -/
 theorem isFinitePresentation_fibreTransition {m n : ℕ} (h : m ≤ n) :
     IsFinitePresentation B S hS (fibreTransition V I f h).hom := by
-  refine isFinitePresentation_of_comp_of_isClosedImmersion B S hS (fibreSpace V I f m).property
-    (fibreSpace V I f n).property X.property _ (fibreInclusion V I f n).hom
+  refine isFinitePresentation_of_comp_of_isClosedImmersion B S hS (fibreSpace V I f m).2
+    (fibreSpace V I f n).2 X.2 _ (fibreInclusion V I f n).hom
     (isClosedImmersion_fibreTransition V I f h)
-    (isLocallyOfFiniteType_of_isClosedImmersion B S hS _ (fibreThickening V I f n).property.2) ?_
+    (isLocallyOfFiniteType_of_isClosedImmersion B S hS _ (fibreThickening V I f n).2.2) ?_
   rw [fibreTransition_hom_comp_fibreInclusion_hom I f]
   exact isFinitePresentation_fibreInclusion V I f m
 
@@ -153,9 +153,8 @@ theorem isClosedImmersion_of_isClosedImmersion_one
           (pullback.snd (j (n + 1)).hom (fibreTransition V I f (Nat.le_succ n)).hom)
           (j n).hom (𝟙 _) := IsPullback.of_horiz_isIso ⟨by simp⟩
       exact (isClosedImmersion_isStableUnderBaseChange B S hS).of_isPullback sq ih
-    exact isClosedImmersion_of_isClosedImmersion_pullback_snd_of_bijective B S hS (Z
-        (n + 1)).property
-      (fibreSpace V I f (n + 1)).property _ _ (isClosedImmersion_fibreTransition V I f _)
+    exact isClosedImmersion_of_isClosedImmersion_pullback_snd_of_bijective B S hS (Z (n + 1)).2
+      (fibreSpace V I f (n + 1)).2 _ _ (isClosedImmersion_fibreTransition V I f _)
       ⟨@pointsMap_injective_of_mono B S hS _ _ _
         (mono_of_isClosedImmersion B S hS _ (isClosedImmersion_fibreTransition V I f _)),
         surjective_pointsMap_fibreTransition V I f hm _⟩ hbc
@@ -179,8 +178,8 @@ theorem exists_closedSubspace_of_isClosedImmersion_one (h08B9 : CompletionBiject
     (hj : IsClosedImmersion B S hS (j 1).hom)
     (hp : IsProper B S hS ((j 1).hom ≫ (fibreInclusion V I f 1).hom ≫ f.hom)) :
     (∀ n, 1 ≤ n → IsClosedImmersion B S hS (j n).hom) ∧
-    ∃ W : ClosedSubspaces B S hS X.obj, IsProper B S hS (subspaceInclusion B S hS X W ≫ f).hom ∧
-      ∀ n, 1 ≤ n → W.val ⊓ (thickeningSubspace V I f n).val =
+    ∃ W : ClosedSubspaces B S hS X.1, IsProper B S hS (subspaceInclusion B S hS X W ≫ f).hom ∧
+      ∀ n, 1 ≤ n → W.1 ⊓ (thickeningSubspace V I f n).1 =
         Subfunctor.range ((j n).hom ≫ (fibreInclusion V I f n).hom) := by
   have hjn := isClosedImmersion_of_isClosedImmersion_one V I f Z j k hsq hj
   obtain ⟨W, hW, hWn⟩ := exists_closedSubspace_of_closedImmersion_tower V I f h08B9 h08BE hcomp

@@ -66,7 +66,7 @@ theorem specMap_residueField_eq_closedPoint (pt : Spec (.of S.k)) :
   have := pt.isPrime
   refine PrimeSpectrum.ext ?_
   rw [Spec.map_apply]
-  change Ideal.comap (algebraMap S.R S.k) pt.asIdeal = IsLocalRing.maximalIdeal S.R
+  show Ideal.comap (algebraMap S.R S.k) pt.asIdeal = IsLocalRing.maximalIdeal S.R
   rw [Ideal.eq_bot_of_prime pt.asIdeal, ← RingHom.ker_eq_comap_bot]
   ext r
   rw [RingHom.mem_ker]
@@ -94,7 +94,7 @@ theorem exists_mem_nonvanishingLocus_of_forall_specialFiber {ι : Type*} (F : S.
   have hc : IsLocalRing.closedPoint S.R ∈ S.X_to_R.base '' Z :=
     (hfZ.closure_subset_iff.mpr (Set.singleton_subset_iff.mpr ⟨x, hxZ, rfl⟩))
       ((PrimeSpectrum.le_iff_mem_closure _ _).mp
-        (IsLocalRing.le_maximalIdeal (S.X_to_R.base x).isPrime.ne_top))
+        (IsLocalRing.le_maximalIdeal (S.X_to_R.base x).2.ne_top))
   obtain ⟨y, hyZ, hy⟩ := hc
   have hrange : y ∈ Set.range S.specialFiberι.base := by
     rw [Scheme.Pullback.range_fst S.X_to_R (Spec.map (CommRingCat.ofHom (algebraMap S.R S.k)))]

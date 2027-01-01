@@ -2,12 +2,9 @@ module
 
 public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 public import Mathlib.Algebra.Homology.HomologySequence
-public import Mathlib.CategoryTheory.Abelian.FunctorCategory
 public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Basic
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
 public import StacksFrontier.CategoryTheory.Sites.CechComplex
 import StacksCore.Tactic.EgaSgaAttribute
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # The long exact sequence of Čech cohomology

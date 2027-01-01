@@ -128,14 +128,14 @@ private theorem comp_pair_cancel {Cc : Type*} [Category Cc] {A Bb D : Cc} (a : A
   rw [Category.assoc, ← Category.assoc b, hb, Category.id_comp, ha]
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X W : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
+  {X W : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
 
 /-! ### The comparison of the two targets -/
 
 /-- **The unit `η : 𝒪_X ⟶ i_*i^{-1}𝒪_X` of a thickening, as an isomorphism.**  It is invertible
 by `AlgebraicGeometry.Space.isIso_thickeningRingUnit`, which is the equivalence of the two small
 étale topoi of a thickening read at the structure sheaf. -/
-noncomputable def thickeningRingUnitIso (hZ : IsThickening B S hS X Z.val) :
+noncomputable def thickeningRingUnitIso (hZ : IsThickening B S hS X Z.1) :
     structureRingSheaf B S hS X ≅
       (pushforwardRingFunctor (smallToposMorphismTypeU B S hS
         (subspaceInclusion B S hS X Z))).obj
@@ -143,7 +143,7 @@ noncomputable def thickeningRingUnitIso (hZ : IsThickening B S hS X Z.val) :
   @asIso _ _ _ _ (thickeningRingUnit B S hS Z) (isIso_thickeningRingUnit B S hS Z hZ)
 
 /-- `AlgebraicGeometry.Space.thickeningRingUnitIso` is the unit. -/
-theorem thickeningRingUnitIso_hom (hZ : IsThickening B S hS X Z.val) :
+theorem thickeningRingUnitIso_hom (hZ : IsThickening B S hS X Z.1) :
     (thickeningRingUnitIso B S hS Z hZ).hom = thickeningRingUnit B S hS Z := rfl
 
 /-- **The comparison `c_*𝒪_X ⟶ (i ≫ c)_*(i^{-1}𝒪_X)` of the target of the ordinary comorphism
@@ -168,7 +168,7 @@ theorem structureSharpThroughThickening_eq_comp (c : X ⟶ W) :
 /-- **The inverse of the comparison of the two targets, for a thickening:** the comparison of
 iterated direct images in the other direction, followed by the inverse of the direct image of the
 unit. -/
-noncomputable def thickeningLiftComparisonInv (c : X ⟶ W) (hZ : IsThickening B S hS X Z.val) :
+noncomputable def thickeningLiftComparisonInv (c : X ⟶ W) (hZ : IsThickening B S hS X Z.1) :
     thickeningLiftRingSheaf B S hS Z c ⟶ structureRingSheafDirectImage B S hS c :=
   pushforwardRingSheafCompInv B S hS (subspaceInclusion B S hS X Z) c
       (structureRingSheafInverseImage B S hS (subspaceInclusion B S hS X Z)) ≫
@@ -176,7 +176,7 @@ noncomputable def thickeningLiftComparisonInv (c : X ⟶ W) (hZ : IsThickening B
       (thickeningRingUnitIso B S hS Z hZ)).inv
 
 /-- **The comparison of the two targets is invertible for a thickening**, first round trip. -/
-theorem thickeningLiftComparison_comp_inv (c : X ⟶ W) (hZ : IsThickening B S hS X Z.val) :
+theorem thickeningLiftComparison_comp_inv (c : X ⟶ W) (hZ : IsThickening B S hS X Z.1) :
     thickeningLiftComparison B S hS Z c ≫ thickeningLiftComparisonInv B S hS Z c hZ = 𝟙 _ :=
   comp_pair_cancel _ _ _ _
     (pushforwardRingSheafCompHom_comp_inv B S hS (subspaceInclusion B S hS X Z) c
@@ -185,7 +185,7 @@ theorem thickeningLiftComparison_comp_inv (c : X ⟶ W) (hZ : IsThickening B S h
       (thickeningRingUnitIso B S hS Z hZ)).hom_inv_id)
 
 /-- **The comparison of the two targets is invertible for a thickening**, second round trip. -/
-theorem thickeningLiftComparisonInv_comp_hom (c : X ⟶ W) (hZ : IsThickening B S hS X Z.val) :
+theorem thickeningLiftComparisonInv_comp_hom (c : X ⟶ W) (hZ : IsThickening B S hS X Z.1) :
     thickeningLiftComparisonInv B S hS Z c hZ ≫ thickeningLiftComparison B S hS Z c = 𝟙 _ :=
   comp_pair_cancel _ _ _ _
     (((pushforwardRingFunctor (smallToposMorphismTypeU B S hS c)).mapIso
@@ -197,7 +197,7 @@ theorem thickeningLiftComparisonInv_comp_hom (c : X ⟶ W) (hZ : IsThickening B 
 thickening.**  So no information is lost in reading the comorphism in the common target of the
 morphisms agreeing on the thickening. -/
 theorem structureSharpThroughThickening_comp_comparisonInv (c : X ⟶ W)
-    (hZ : IsThickening B S hS X Z.val) :
+    (hZ : IsThickening B S hS X Z.1) :
     structureSharpThroughThickening B S hS Z c ≫ thickeningLiftComparisonInv B S hS Z c hZ =
       structureSharp B S hS c :=
   comp_cancel_right (structureSharp B S hS c) (thickeningLiftComparison B S hS Z c)
@@ -225,7 +225,7 @@ theorem structureSharpThroughThickening_comp_pushforwardRingSheafCompInv (c : X 
 iterated direct images, read on a section.**  Both readings of the chart projection below are
 this equation followed by the chart-level computation of the ordinary comorphism. -/
 theorem app_pushforwardRingSheafCompInv_structureSharpThroughThickening (c : X ⟶ W)
-    (V : (SmallEtale B S hS W.obj)ᵒᵖ)
+    (V : (SmallEtale B S hS W.1)ᵒᵖ)
     (b : ToType ((structureRingSheaf B S hS W).obj.obj V)) :
     (pushforwardRingSheafCompInv B S hS (subspaceInclusion B S hS X Z) c
           (structureRingSheafInverseImage B S hS
@@ -234,7 +234,7 @@ theorem app_pushforwardRingSheafCompInv_structureSharpThroughThickening (c : X �
       ((pushforwardRingFunctor (smallToposMorphismTypeU B S hS c)).map
           (thickeningRingUnit B S hS Z)).hom.app V
         ((structureSharp B S hS c).hom.app V b) := by
-  change (structureSharpThroughThickening B S hS Z c ≫
+  show (structureSharpThroughThickening B S hS Z c ≫
       pushforwardRingSheafCompInv B S hS (subspaceInclusion B S hS X Z) c
         (structureRingSheafInverseImage B S hS (subspaceInclusion B S hS X Z))).hom.app V b =
     (structureSharp B S hS c ≫
@@ -258,12 +258,12 @@ thickening — the chart projection of the comorphism read through the thickenin
 regular functions along `d.g`, exactly as the chart projection of the ordinary comorphism is by
 `AlgebraicGeometry.Space.directImageChartProjection_structureSharpSet_chartDiagram`. -/
 theorem directImageChartProjection_structureSharpThroughThickening (c : X ⟶ W)
-    (d : ChartDiagram B S hS X.obj W.obj c.hom)
+    (d : ChartDiagram B S hS X.1 W.1 c.hom)
     (b : (structureSetSheaf B S hS W).obj.obj (op d.V)) :
     (directImageChartProjection B S hS c d.V
           (StructuredArrow.mk (Y := op d.U)
             (baseChangeArrowOfChartDiagram B S hS c d).op)).app
-        ((sheafCompose (SmallEtale.topology B S hS X.obj)
+        ((sheafCompose (SmallEtale.topology B S hS X.1)
           (CategoryTheory.forget RingCat.{u})).obj
           ((pushforwardRingFunctor (smallToposMorphismTypeU B S hS
             (subspaceInclusion B S hS X Z))).obj
@@ -284,14 +284,14 @@ under the unit is that chart projection is the pullback of `b` along the vertica
 of the diagram: the unit is injective on the sections over every étale chart of a thickening, by
 `AlgebraicGeometry.Space.bijective_thickeningRingUnit_app`. -/
 theorem chartDiagramPullback_eq_of_directImageChartProjection (c : X ⟶ W)
-    (hZ : IsThickening B S hS X Z.val) (d : ChartDiagram B S hS X.obj W.obj c.hom)
+    (hZ : IsThickening B S hS X Z.1) (d : ChartDiagram B S hS X.1 W.1 c.hom)
     (b : (structureSetSheaf B S hS W).obj.obj (op d.V))
     (x : ToType ((structureRingSheaf B S hS X).obj.obj (op d.U)))
     (hx : (thickeningRingUnit B S hS Z).hom.app (op d.U) x =
       (directImageChartProjection B S hS c d.V
             (StructuredArrow.mk (Y := op d.U)
               (baseChangeArrowOfChartDiagram B S hS c d).op)).app
-          ((sheafCompose (SmallEtale.topology B S hS X.obj)
+          ((sheafCompose (SmallEtale.topology B S hS X.1)
             (CategoryTheory.forget RingCat.{u})).obj
             ((pushforwardRingFunctor (smallToposMorphismTypeU B S hS
               (subspaceInclusion B S hS X Z))).obj
@@ -311,11 +311,11 @@ of the limit of chart sections**, rather than at one coming from a diagram of é
 charts: it is the unit at the chartwise pullback of the regular function.  This is the form in
 which the joint injectivity of the chart projections consumes the computation. -/
 theorem directImageChartProjection_structureSharpThroughThickening_chartPullback (c : X ⟶ W)
-    (V : SmallEtale B S hS W.obj)
+    (V : SmallEtale B S hS W.1)
     (j : StructuredArrow (op (chartBaseChange B S hS c V)) (comparisonFunctor B S hS X).op)
     (b : (structureSetSheaf B S hS W).obj.obj (op V)) :
     (directImageChartProjection B S hS c V j).app
-        ((sheafCompose (SmallEtale.topology B S hS X.obj)
+        ((sheafCompose (SmallEtale.topology B S hS X.1)
           (CategoryTheory.forget RingCat.{u})).obj
           ((pushforwardRingFunctor (smallToposMorphismTypeU B S hS
             (subspaceInclusion B S hS X Z))).obj
@@ -344,12 +344,12 @@ charts: it is the unique morphism whose chart projections are the unit at pullba
 functions. -/
 theorem eq_structureSharpThroughThickening_of_directImageChartProjection (c : X ⟶ W)
     (a : structureRingSheaf B S hS W ⟶ thickeningLiftRingSheaf B S hS Z c)
-    (h : ∀ (V : SmallEtale B S hS W.obj)
+    (h : ∀ (V : SmallEtale B S hS W.1)
         (j : StructuredArrow (op (chartBaseChange B S hS c V))
           (comparisonFunctor B S hS X).op)
         (b : ToType ((structureRingSheaf B S hS W).obj.obj (op V))),
       (directImageChartProjection B S hS c V j).app
-          ((sheafCompose (SmallEtale.topology B S hS X.obj)
+          ((sheafCompose (SmallEtale.topology B S hS X.1)
             (CategoryTheory.forget RingCat.{u})).obj
             ((pushforwardRingFunctor (smallToposMorphismTypeU B S hS
               (subspaceInclusion B S hS X Z))).obj

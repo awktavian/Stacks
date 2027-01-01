@@ -175,8 +175,8 @@ theorem pullbackSquareObjIso_factor {Zi Zj U' M' N' : C} {jUi : U' ⟶ Zi} {jMi 
   rw [Over.comp_left, Over.comp_left]
   apply (isPullback_pullback_snd_pullback_snd_pullback_of_comp (f := im) (g := jMj) (k := ez)
     rfl rfl A).hom_ext
-  · simp
-  · simp
+  · simp [pullback.lift_fst_assoc]
+  · simp [pullback.lift_snd]
 
 end CategoryTheory.Over
 

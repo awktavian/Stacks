@@ -32,31 +32,31 @@ namespace Stacks.EtaleCohomology
 
 variable {ℓ : ℕ} [Fact ℓ.Prime]
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] {x x' : GeometricPoint X.obj}
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] {x x' : GeometricPoint X.1}
   [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [IsNoetherian X.obj] (t : finiteEtaleFiberFunctor x ≅ finiteEtaleFiberFunctor x')
+  [IsNoetherian X.1] (t : finiteEtaleFiberFunctor x ≅ finiteEtaleFiberFunctor x')
 
 /-- **The isomorphism `ℱ_τ ≅ ℱ_{τ ∘ φ_t}` commutes with the actions of `O`.** -/
 public theorem representationCoefficientSheafBasePointIso_hom_act {r : ℕ}
-    {τ : EtaleFundamentalGroup X.obj x →* GL (Fin r) ℤ_[ℓ]} (hτ : Continuous τ) {O : Type}
+    {τ : EtaleFundamentalGroup X.1 x →* GL (Fin r) ℤ_[ℓ]} (hτ : Continuous τ) {O : Type}
     [CommRing O] [Algebra ℤ_[ℓ] O] (μ : O →+* Matrix (Fin r) (Fin r) ℤ_[ℓ])
     (hμ : ∀ o g, μ o * (τ g).val = (τ g).val * μ o)
     (hμ' : ∀ o g, μ o * ((τ.comp (etaleFundamentalGroupBasePointHom t).toMonoidHom) g).val =
       ((τ.comp (etaleFundamentalGroupBasePointHom t).toMonoidHom) g).val * μ o) (o : O) :
     (representationLAdicSheafBasePointIso B X t hτ).hom ≫
-        ((representationCoefficientSheaf B X x'
+        (representationCoefficientSheaf B X x'
           (τ.comp (etaleFundamentalGroupBasePointHom t).toMonoidHom)
-          (hτ.comp (etaleFundamentalGroupBasePointHom t).continuous) μ hμ').act o).asHom =
-      ((representationCoefficientSheaf B X x τ hτ μ hμ).act o).asHom ≫
+          (hτ.comp (etaleFundamentalGroupBasePointHom t).continuous) μ hμ').act o =
+      (representationCoefficientSheaf B X x τ hτ μ hμ).act o ≫
         (representationLAdicSheafBasePointIso B X t hτ).hom :=
   representationLAdicSheafResIso_hom_naturality B X _ _ (etaleFundamentalGroupBasePointHom t)
     (canonicalFiniteLocallyConstantAbelianSheafEquivalenceBasePointInverseIso B X t) hτ hτ (μ o)
@@ -64,7 +64,7 @@ public theorem representationCoefficientSheafBasePointIso_hom_act {r : ℕ}
 
 section Commutant
 
-variable {r : ℕ} (ρ : EtaleFundamentalGroup X.obj x →* GL (Fin r) ℚ_[ℓ])
+variable {r : ℕ} (ρ : EtaleFundamentalGroup X.1 x →* GL (Fin r) ℚ_[ℓ])
   (hρ : Continuous ρ) {E : Type} [Field E] [Algebra ℚ_[ℓ] E]
   (α : E →ₐ[ℚ_[ℓ]] Matrix (Fin r) (Fin r) ℚ_[ℓ])
   (hα : ∀ e g, α e * (ρ g).val = (ρ g).val * α e)
@@ -88,25 +88,25 @@ public theorem exists_basePoint_representationSheafCommutantCoefficientSheaf_iso
           (ρ.comp (etaleFundamentalGroupBasePointHom t).toMonoidHom)
           (hρ.comp (etaleFundamentalGroupBasePointHom t).continuous)) α),
         algebraMap _ E o₁ = algebraMap _ E o₂ →
-        φ ≫ ((representationSheafCommutantCoefficientSheaf B X x'
+        φ ≫ (representationSheafCommutantCoefficientSheaf B X x'
           (ρ.comp (etaleFundamentalGroupBasePointHom t).toMonoidHom)
-          (hρ.comp (etaleFundamentalGroupBasePointHom t).continuous) α hα').act o₂).asHom =
-          ((representationSheafCommutantCoefficientSheaf B X x ρ hρ α hα).act o₁).asHom ≫ φ := by
-  have := compactSpace_etaleFundamentalGroup X.obj x
-  have := compactSpace_etaleFundamentalGroup X.obj x'
+          (hρ.comp (etaleFundamentalGroupBasePointHom t).continuous) α hα').act o₂ =
+          (representationSheafCommutantCoefficientSheaf B X x ρ hρ α hα).act o₁ ≫ φ := by
+  have := compactSpace_etaleFundamentalGroup X.1 x
+  have := compactSpace_etaleFundamentalGroup X.1 x'
   set φ₀ := (etaleFundamentalGroupBasePointHom t).toMonoidHom
   have hφ₀ : Continuous φ₀ := (etaleFundamentalGroupBasePointHom t).continuous
   set ρ' := ρ.comp φ₀
   have hρ' : Continuous ρ' := hρ.comp hφ₀
   set P := representationSheafConj B X x ρ hρ
   set P' := representationSheafConj B X x' ρ' hρ'
-  have hP : ∀ (z : GeometricPoint X.obj)
-      (τ : EtaleFundamentalGroup X.obj z →* GL (Fin r) ℚ_[ℓ]) (hτ : Continuous τ) g,
-      have := compactSpace_etaleFundamentalGroup X.obj z
+  have hP : ∀ (z : GeometricPoint X.1)
+      (τ : EtaleFundamentalGroup X.1 z →* GL (Fin r) ℚ_[ℓ]) (hτ : Continuous τ) g,
+      have := compactSpace_etaleFundamentalGroup X.1 z
       (PadicInt.Coe.ringHom (p := ℓ)).mapMatrix (integralModel τ hτ g).val =
         (representationSheafConj B X z τ hτ)⁻¹.val * (τ g).val *
           (representationSheafConj B X z τ hτ).val := fun z τ hτ g => by
-    have := compactSpace_etaleFundamentalGroup X.obj z
+    have := compactSpace_etaleFundamentalGroup X.1 z
     have h := congrArg Units.val (map_integralModel τ hτ g)
     simp only [Units.val_mul] at h
     exact h
@@ -122,7 +122,7 @@ public theorem exists_basePoint_representationSheafCommutantCoefficientSheaf_iso
       (P⁻¹ * P')⁻¹.val * (PadicInt.Coe.ringHom (p := ℓ)).mapMatrix (τ₁ g).val * (P⁻¹ * P').val := by
     intro g
     rw [hP x' ρ' hρ' g]
-    change _ = _ * (PadicInt.Coe.ringHom (p := ℓ)).mapMatrix (integralModel ρ hρ (φ₀ g)).val * _
+    show _ = _ * (PadicInt.Coe.ringHom (p := ℓ)).mapMatrix (integralModel ρ hρ (φ₀ g)).val * _
     rw [hP x ρ hρ (φ₀ g), conj_inv_mul_conj]
     rfl
   have hMμ : ∀ (o₁ : conjIntegralSubring P α) (o₂ : conjIntegralSubring P' α),
@@ -147,7 +147,7 @@ end Commutant
 section RestrictScalars
 
 variable {E : Type} [Field E] [Algebra ℚ_[ℓ] E] {d : ℕ} (b : Module.Basis (Fin d) ℚ_[ℓ] E)
-  {m : ℕ} (σ : EtaleFundamentalGroup X.obj x →* GL (Fin m) E)
+  {m : ℕ} (σ : EtaleFundamentalGroup X.1 x →* GL (Fin m) E)
   (hσ : Continuous (restrictScalarsRep b σ))
   (hσ' : Continuous (restrictScalarsRep b
     (σ.comp (etaleFundamentalGroupBasePointHom t).toMonoidHom)))
@@ -170,9 +170,9 @@ public theorem exists_basePoint_restrictScalarsRepCoefficientSheaf_isogeny :
             (restrictScalarsRep b (σ.comp (etaleFundamentalGroupBasePointHom t).toMonoidHom)) hσ')
           (restrictScalarsScalarAlgHom b m)),
         algebraMap _ E o₁ = algebraMap _ E o₂ →
-        φ ≫ ((restrictScalarsRepCoefficientSheaf B X x' b
-          (σ.comp (etaleFundamentalGroupBasePointHom t).toMonoidHom) hσ').act o₂).asHom =
-          ((restrictScalarsRepCoefficientSheaf B X x b σ hσ).act o₁).asHom ≫ φ :=
+        φ ≫ (restrictScalarsRepCoefficientSheaf B X x' b
+          (σ.comp (etaleFundamentalGroupBasePointHom t).toMonoidHom) hσ').act o₂ =
+          (restrictScalarsRepCoefficientSheaf B X x b σ hσ).act o₁ ≫ φ :=
   exists_basePoint_representationSheafCommutantCoefficientSheaf_isogeny B X t
     (restrictScalarsRep b σ) hσ (restrictScalarsScalarAlgHom b m)
     (restrictScalarsScalarAlgHom_commute b σ)

@@ -171,7 +171,7 @@ def derivedSectionsWithSupportInPlusAugmentation :
     derivedSectionsWithSupportInPlus.{w, w₂} C T ⟶ 𝟭 _ :=
   letI : EnoughInjectives (ModuleCat.{max w w₂} C) := ModuleCat.enoughInjectives C
   (sectionsWithSupportInFunctor.{w, w₂} C T).rightDerivedFunctorPlus.rightDerivedDesc
-    (sectionsWithSupportInFunctor.{w, w₂} C T).rightDerivedFunctorPlusUnith
+    (sectionsWithSupportInFunctor.{w, w₂} C T).rightDerivedFunctorPlusUnit
     (HomotopyCategory.Plus.quasiIso (ModuleCat.{max w w₂} C)) (𝟭 _)
     (whiskerRight (homotopySectionsWithSupportInPlusSubtype.{w, w₂} C T) DerivedCategory.Plus.Qh)
 
@@ -187,7 +187,7 @@ private def plusSectionsUnit : plusSectionsWithSupportToUnbounded.{w, w₂} C T 
     DerivedCategory.Plus.Qh ⋙
       (derivedSectionsWithSupportInPlus.{w, w₂} C T ⋙ DerivedCategory.Plus.ι) :=
   letI : EnoughInjectives (ModuleCat.{max w w₂} C) := ModuleCat.enoughInjectives C
-  whiskerRight (sectionsWithSupportInFunctor.{w, w₂} C T).rightDerivedFunctorPlusUnith
+  whiskerRight (sectionsWithSupportInFunctor.{w, w₂} C T).rightDerivedFunctorPlusUnit
     DerivedCategory.Plus.ι
 
 /-- The unit of the unbounded derived functor, restricted to bounded-below objects. -/
@@ -261,18 +261,18 @@ theorem derivedSectionsWithSupportInPlusIso_augmentation :
         (unboundedSectionsUnit.{w, w₂} C T)
         (HomotopyCategory.Plus.quasiIso (ModuleCat.{max w w₂} C)) (𝟙 _) from rfl,
     Functor.rightDerivedNatTrans_app_assoc, NatTrans.id_app, Category.id_comp]
-  have hfac : (sectionsWithSupportInFunctor.{w, w₂} C T).rightDerivedFunctorPlusUnith.app X ≫
+  have hfac : (sectionsWithSupportInFunctor.{w, w₂} C T).rightDerivedFunctorPlusUnit.app X ≫
       (derivedSectionsWithSupportInPlusAugmentation.{w, w₂} C T).app
         (DerivedCategory.Plus.Qh.obj X) =
       (whiskerRight (homotopySectionsWithSupportInPlusSubtype.{w, w₂} C T)
         DerivedCategory.Plus.Qh).app X :=
     Functor.rightDerived_fac_app _ _
       (HomotopyCategory.Plus.quasiIso (ModuleCat.{max w w₂} C)) _ _ X
-  change (derivedSectionsWithSupportInUnit.{w, w₂} C T).app X.obj ≫
+  show (derivedSectionsWithSupportInUnit.{w, w₂} C T).app X.obj ≫
       (derivedSectionsWithSupportInAugmentation.{w, w₂} C T).app
         (DerivedCategory.Qh.obj X.obj) =
     DerivedCategory.Plus.ι.map
-        ((sectionsWithSupportInFunctor.{w, w₂} C T).rightDerivedFunctorPlusUnith.app X) ≫
+        ((sectionsWithSupportInFunctor.{w, w₂} C T).rightDerivedFunctorPlusUnit.app X) ≫
       DerivedCategory.Plus.ι.map
         ((derivedSectionsWithSupportInPlusAugmentation.{w, w₂} C T).app
           (DerivedCategory.Plus.Qh.obj X))
@@ -322,7 +322,7 @@ private lemma compIso_inv_comp_powerTorsionHomotopyInclusion
       (homotopySectionsWithSupportInSubtype.{u, v} A
         (PrimeSpectrum.zeroLocus (I : Set A))).app K := by
   obtain ⟨L⟩ := K
-  change (HomotopyCategory.quotient (ModuleCat.{max u v} A) (ComplexShape.up ℤ)).map _ ≫
+  show (HomotopyCategory.quotient (ModuleCat.{max u v} A) (ComplexShape.up ℤ)).map _ ≫
       (HomotopyCategory.quotient (ModuleCat.{max u v} A) (ComplexShape.up ℤ)).map _ =
     (HomotopyCategory.quotient (ModuleCat.{max u v} A) (ComplexShape.up ℤ)).map _
   rw [← Functor.map_comp]
@@ -410,7 +410,7 @@ theorem bijective_comp_derivedSectionsWithSupportInAugmentation
     refine ⟨fun a b h ↦ (cancel_mono _).1 h, fun h ↦
       ⟨h ≫ CategoryTheory.inv ((compareSectionsWithSupportLocalCohomology.{u, v}
         A I hfg).app X), ?_⟩⟩
-    change (h ≫ CategoryTheory.inv _) ≫ _ = h
+    show (h ≫ CategoryTheory.inv _) ≫ _ = h
     rw [Category.assoc, IsIso.inv_hom_id, Category.comp_id]
   have h2 := counit_bijective (Dualizing.derivedPowerTorsionProperty A I hfg)
     (Dualizing.localCohomologyAdjunction.{u, max u v} A I hfg) X ⟨W, hW⟩
@@ -449,10 +449,10 @@ lemma isIso_of_universal {X Y Y' : C} (c : Y ⟶ X) (c' : Y' ⟶ X) (m : Y ⟶ Y
   change n ≫ c = c' at hn
   refine ⟨n, ?_, ?_⟩
   · refine hcY ?_
-    change (m ≫ n) ≫ c = (𝟙 Y) ≫ c
+    show (m ≫ n) ≫ c = (𝟙 Y) ≫ c
     rw [Category.assoc, hn, hm, Category.id_comp]
   · refine hc'Y' ?_
-    change (n ≫ m) ≫ c' = (𝟙 Y') ≫ c'
+    show (n ≫ m) ≫ c' = (𝟙 Y') ≫ c'
     rw [Category.assoc, hm, hn, Category.id_comp]
 
 end AbstractUniversal

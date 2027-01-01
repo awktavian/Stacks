@@ -134,7 +134,7 @@ theorem isLocalCompleteIntersectionMorphism_isLocalAtTarget_fpqc :
     obtain ⟨_, ⟨W, hW, rfl⟩, hxW, -⟩ :=
       S.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f x)) isOpen_univ
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVW⟩ :=
-      X.isBasis_affineOpens.exists_subset_of_mem_open hxW (f ⁻¹ᵁ W).is_open'
+      X.isBasis_affineOpens.exists_subset_of_mem_open hxW (f ⁻¹ᵁ W).2
     have _ : IsAffine (Scheme.Opens.toScheme V) := hV
     have _ : IsAffine (Scheme.Opens.toScheme W) := hW
     let g : Scheme.Opens.toScheme V ⟶ Scheme.Opens.toScheme W := f.resLE W V hVW
@@ -182,7 +182,7 @@ theorem isLocalCompleteIntersectionMorphism_isLocalAtTarget_fpqc :
         have _ : IsImmersion j0 := by infer_instance
         have hjbar : jbar ≫ pullback.snd π c = fVk := by
           simp [jbar, e, fVk, fV, pullback.congrHom, pullback.map, Category.assoc,
-            pullbackRightPullbackFstIso_inv_snd_snd]
+            pullbackRightPullbackFstIso_inv_snd_snd, pullback.lift_snd]
         have hj0 : top.ι ≫ fVk = j0 ≫ pullback.snd π c := by
           simp [j0, Category.assoc, hjbar]
         have hkos : IsKoszulRegularImmersion j0 :=

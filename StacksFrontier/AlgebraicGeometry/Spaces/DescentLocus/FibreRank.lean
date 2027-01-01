@@ -34,9 +34,6 @@ These are private, unregistered helpers for Stacks 0D23.
 * `AlgebraicGeometry.Space.DescentStratum.isFiniteLocallyFreeOfIntRank_pushforward_of_hasDescentAt`
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -56,15 +53,15 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- Finite local freeness of a natural rank, in the integer form, is the rank form of the ringed
 site. -/
 theorem isFiniteLocallyFreeOfIntRank_iff_ringedSite {Y : AlgebraicSpaces B S hS}
-    (M : Modules.{u, u} B S hS Y.obj Y.property) (r : ℕ) :
+    (M : Modules.{u, u} B S hS Y.1 Y.2) (r : ℕ) :
     SheafOfModules.IsFiniteLocallyFreeOfIntRank M (r : ℤ) ↔
-      RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Y.obj Y.property) M r :=
+      RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Y.1 Y.2) M r :=
   (SheafOfModules.isFiniteLocallyFreeOfIntRank_natCast_iff _ r).trans
     (RingedSite.isFiniteLocallyFreeOfRank_iff_sheafOfModules _ _ r).symm
 
 /-- A module finite locally free of rank `r` is finite locally free. -/
 theorem isFiniteLocallyFree_of_isFiniteLocallyFreeOfIntRank {Y : AlgebraicSpaces B S hS}
-    {M : Modules.{u, u} B S hS Y.obj Y.property} {r : ℕ}
+    {M : Modules.{u, u} B S hS Y.1 Y.2} {r : ℕ}
     (h : SheafOfModules.IsFiniteLocallyFreeOfIntRank M (r : ℤ)) :
     SheafOfModules.IsFiniteLocallyFree M := by
   have := (SheafOfModules.isFiniteLocallyFreeOfIntRank_natCast_iff _ r).1 h
@@ -74,18 +71,17 @@ theorem isFiniteLocallyFree_of_isFiniteLocallyFreeOfIntRank {Y : AlgebraicSpaces
 `a : X ⟶ Y`, the pullback `a^*M` has rank `r` exactly when `|a|` lands in the rank locus of `r`
 of `M`. -/
 theorem isFiniteLocallyFreeOfIntRank_modulePullback_iff {X Y : AlgebraicSpaces B S hS}
-    (a : X ⟶
-        Y) {M : Modules.{u, u} B S hS Y.obj Y.property} (hM : SheafOfModules.IsFiniteLocallyFree M)
+    (a : X ⟶ Y) {M : Modules.{u, u} B S hS Y.1 Y.2} (hM : SheafOfModules.IsFiniteLocallyFree M)
     (r : ℕ) :
     SheafOfModules.IsFiniteLocallyFreeOfIntRank ((modulePullback B S hS a).obj M) (r : ℤ) ↔
-      Set.range (pointsMap B S hS X.obj a.hom) ⊆ rankLocus M r := by
+      Set.range (pointsMap B S hS X.1 a.hom) ⊆ rankLocus M r := by
   rw [isFiniteLocallyFreeOfIntRank_iff_ringedSite]
   exact isFiniteLocallyFreeOfRank_modulePullback_iff a
     (Stacks.SheafOfModules.isFiniteLocallyFreeOnSite_of_isFiniteLocallyFree M hM) r
 
 /-- **The pullback of a module of rank `r` has rank `r`.** -/
 theorem isFiniteLocallyFreeOfIntRank_modulePullback {X Y : AlgebraicSpaces B S hS} (a : X ⟶ Y)
-    {M : Modules.{u, u} B S hS Y.obj Y.property} {r : ℕ}
+    {M : Modules.{u, u} B S hS Y.1 Y.2} {r : ℕ}
     (hM : SheafOfModules.IsFiniteLocallyFreeOfIntRank M (r : ℤ)) :
     SheafOfModules.IsFiniteLocallyFreeOfIntRank ((modulePullback B S hS a).obj M) (r : ℤ) := by
   refine (isFiniteLocallyFreeOfIntRank_modulePullback_iff a
@@ -96,8 +92,8 @@ theorem isFiniteLocallyFreeOfIntRank_modulePullback {X Y : AlgebraicSpaces B S h
 
 /-- **A rank is detected after pullback along a morphism surjective on points.** -/
 theorem isFiniteLocallyFreeOfIntRank_of_modulePullback {X Y : AlgebraicSpaces B S hS}
-    (a : X ⟶ Y) (ha : Function.Surjective (pointsMap B S hS X.obj a.hom))
-    {M : Modules.{u, u} B S hS Y.obj Y.property} (hM : SheafOfModules.IsFiniteLocallyFree M) {r : ℕ}
+    (a : X ⟶ Y) (ha : Function.Surjective (pointsMap B S hS X.1 a.hom))
+    {M : Modules.{u, u} B S hS Y.1 Y.2} (hM : SheafOfModules.IsFiniteLocallyFree M) {r : ℕ}
     (h : SheafOfModules.IsFiniteLocallyFreeOfIntRank ((modulePullback B S hS a).obj M) (r : ℤ)) :
     SheafOfModules.IsFiniteLocallyFreeOfIntRank M (r : ℤ) := by
   have h₁ := (isFiniteLocallyFreeOfIntRank_modulePullback_iff a hM r).1 h
@@ -106,7 +102,7 @@ theorem isFiniteLocallyFreeOfIntRank_of_modulePullback {X Y : AlgebraicSpaces B 
     refine (isFiniteLocallyFreeOfIntRank_modulePullback_iff (𝟙 Y) hM r).2 ?_
     rintro _ ⟨y, rfl⟩
     obtain ⟨x, rfl⟩ := ha y
-    have : (𝟙 Y : Y ⟶ Y).hom = 𝟙 Y.obj := rfl
+    have : (𝟙 Y : Y ⟶ Y).hom = 𝟙 Y.1 := rfl
     rw [this, pointsMap_id]
     exact h₁ ⟨x, rfl⟩
   exact isFiniteLocallyFreeOfIntRank_of_iso B S hS ((modulePullbackIdIso B S hS Y).app M) h₂
@@ -123,7 +119,7 @@ theorem surjective_pointsMap_snd
     (hiso : ∀ {Y' : AlgebraicSpaces B S hS} (g : Y' ⟶ Y),
       IsIso (structureSharp B S hS (pullback.snd f g)))
     {Y' : AlgebraicSpaces B S hS} (g : Y' ⟶ Y) :
-    Function.Surjective (pointsMap B S hS (pullback f g).obj (pullback.snd f g).hom) := by
+    Function.Surjective (pointsMap B S hS (pullback f g).1 (pullback.snd f g).hom) := by
   intro y
   obtain ⟨p, rfl⟩ := Quot.exists_rep y
   let T := p.siteObject
@@ -136,9 +132,9 @@ theorem surjective_pointsMap_snd
     (((BigFppfOver.toScheme B S hS).obj T).presheaf.germ ⊤ t trivial).hom.domain_nontrivial
   have : Nontrivial (globalFunctions B S hS (yoneda.obj T)) :=
     (reprGlobalFunctionsEquiv B S hS T).toEquiv.nontrivial
-  have : Nontrivial (globalFunctions B S hS (pullback f (s ≫ g)).obj) :=
+  have : Nontrivial (globalFunctions B S hS (pullback f (s ≫ g)).1) :=
     ⟨⟨_, _, fun h => zero_ne_one (hb.1 ((map_zero _).trans (h.trans (map_one _).symm)))⟩⟩
-  obtain ⟨w⟩ := nonempty_points_of_nontrivial_globalFunctions (F := (pullback f (s ≫ g)).obj)
+  obtain ⟨w⟩ := nonempty_points_of_nontrivial_globalFunctions (F := (pullback f (s ≫ g)).1)
   let φ : pullback f (s ≫ g) ⟶ pullback f g :=
     pullback.lift (pullback.fst f (s ≫ g)) (pullback.snd f (s ≫ g) ≫ s)
       (by rw [pullback.condition, Category.assoc])
@@ -149,25 +145,24 @@ theorem surjective_pointsMap_snd
   have : Subsingleton ((BigFppfOver.toScheme B S hS).obj T) :=
     inferInstanceAs (Subsingleton (PrimeSpectrum p.carrier))
   rw [show pointsMap B S hS _ (pullback.snd f (s ≫ g)).hom w =
-      (p.tautologicalPoint B S hS Y'.obj).class B S hS (yoneda.obj p.siteObject) from
+      (p.tautologicalPoint B S hS Y'.1).class B S hS (yoneda.obj p.siteObject) from
     injective_pointsToScheme B S hS T (Subsingleton.elim _ _)]
-  exact pointsMap_fieldMorphism_tautologicalPoint B S hS Y'.obj p
+  exact pointsMap_fieldMorphism_tautologicalPoint B S hS Y'.1 p
 
 /-! ### The rank of `E` over the points of `Y` -/
 
 /-- **The points of `|Y|` over which `E` has rank `r`.** -/
-def rankFibreLocus (E : Modules.{u, u} B S hS X.obj X.property) (r : ℕ) : Set (points B S hS
-    Y.obj) :=
-  {y | ∀ x, pointsMap B S hS X.obj f.hom x = y → x ∈ rankLocus E r}
+def rankFibreLocus (E : Modules.{u, u} B S hS X.1 X.2) (r : ℕ) : Set (points B S hS Y.1) :=
+  {y | ∀ x, pointsMap B S hS X.1 f.hom x = y → x ∈ rankLocus E r}
 
 /-- **The locus over which `E` has rank `r` is open**, `|f|` being closed. -/
 theorem isOpen_rankFibreLocus (hf : UniversallyClosed B S hS f.hom)
-    (E : Modules.{u, u} B S hS X.obj X.property) (r : ℕ) : IsOpen (rankFibreLocus f E r) := by
-  have hclosed : IsClosedMap (pointsMap B S hS X.obj f.hom) :=
-    isClosedMap_pointsMap_of_pullback_fst_id B S hS f.hom (hf Y.obj Y.property (𝟙 Y.obj))
-  have e : rankFibreLocus f E r = (pointsMap B S hS X.obj f.hom '' (rankLocus E r)ᶜ)ᶜ := by
+    (E : Modules.{u, u} B S hS X.1 X.2) (r : ℕ) : IsOpen (rankFibreLocus f E r) := by
+  have hclosed : IsClosedMap (pointsMap B S hS X.1 f.hom) :=
+    isClosedMap_pointsMap_of_pullback_fst_id B S hS f.hom (hf Y.1 Y.2 (𝟙 Y.1))
+  have e : rankFibreLocus f E r = (pointsMap B S hS X.1 f.hom '' (rankLocus E r)ᶜ)ᶜ := by
     ext y
-    simp only [rankFibreLocus, Set.mem_ofPred_eq, Set.mem_compl_iff, Set.mem_image, not_exists,
+    simp only [rankFibreLocus, Set.mem_setOf_eq, Set.mem_compl_iff, Set.mem_image, not_exists,
       not_and]
     exact ⟨fun h x hx hxy => hx (h x hxy), fun h x hxy => by_contra fun hx => h x hx hxy⟩
   rw [e]
@@ -177,11 +172,11 @@ theorem isOpen_rankFibreLocus (hf : UniversallyClosed B S hS f.hom)
 theorem exists_mem_rankFibreLocus
     (hiso : ∀ {Y' : AlgebraicSpaces B S hS} (g : Y' ⟶ Y),
       IsIso (structureSharp B S hS (pullback.snd f g)))
-    {E : Modules.{u, u} B S hS X.obj X.property} (hE : SheafOfModules.IsFiniteLocallyFree E)
-    (y : points B S hS Y.obj) : ∃ r, y ∈ rankFibreLocus f E r := by
+    {E : Modules.{u, u} B S hS X.1 X.2} (hE : SheafOfModules.IsFiniteLocallyFree E)
+    (y : points B S hS Y.1) : ∃ r, y ∈ rankFibreLocus f E r := by
   have hE' : SheafOfModules.IsFiniteLocallyFreeOnSite E :=
     Stacks.SheafOfModules.isFiniteLocallyFreeOnSite_of_isFiniteLocallyFree E hE
-  by_cases hy : ∃ x, pointsMap B S hS X.obj f.hom x = y
+  by_cases hy : ∃ x, pointsMap B S hS X.1 f.hom x = y
   · obtain ⟨x₀, hx₀⟩ := hy
     obtain ⟨r, hr⟩ := exists_mem_rankLocus hE' x₀
     exact ⟨r, fun x hx =>
@@ -190,9 +185,9 @@ theorem exists_mem_rankFibreLocus
 
 /-- **Over the rank `r` locus the pullback of `E` has rank `r`.** -/
 theorem isFiniteLocallyFreeOfIntRank_fst_of_range_subset
-    {E : Modules.{u, u} B S hS X.obj X.property} (hE : SheafOfModules.IsFiniteLocallyFree E) {r : ℕ}
+    {E : Modules.{u, u} B S hS X.1 X.2} (hE : SheafOfModules.IsFiniteLocallyFree E) {r : ℕ}
     {Y' : AlgebraicSpaces B S hS} (g : Y' ⟶ Y)
-    (hg : Set.range (pointsMap B S hS Y'.obj g.hom) ⊆ rankFibreLocus f E r) :
+    (hg : Set.range (pointsMap B S hS Y'.1 g.hom) ⊆ rankFibreLocus f E r) :
     SheafOfModules.IsFiniteLocallyFreeOfIntRank
       ((modulePullback B S hS (pullback.fst f g)).obj E) (r : ℤ) := by
   refine (isFiniteLocallyFreeOfIntRank_modulePullback_iff _ hE r).2 ?_
@@ -209,9 +204,9 @@ rank `r`, the module `N` with `(f')^*N ≅ E'` has rank `r` because `|f'|` is su
 theorem isFiniteLocallyFreeOfIntRank_pushforward_of_hasDescentAt
     (hiso : ∀ {Y' : AlgebraicSpaces B S hS} (g : Y' ⟶ Y),
       IsIso (structureSharp B S hS (pullback.snd f g)))
-    {E : Modules.{u, u} B S hS X.obj X.property} (hE : SheafOfModules.IsFiniteLocallyFree E) {r : ℕ}
+    {E : Modules.{u, u} B S hS X.1 X.2} (hE : SheafOfModules.IsFiniteLocallyFree E) {r : ℕ}
     {Y' : AlgebraicSpaces B S hS} (g : Y' ⟶ Y)
-    (hg : Set.range (pointsMap B S hS Y'.obj g.hom) ⊆ rankFibreLocus f E r)
+    (hg : Set.range (pointsMap B S hS Y'.1 g.hom) ⊆ rankFibreLocus f E r)
     (hd : HasDescentAt f E g) :
     SheafOfModules.IsFiniteLocallyFreeOfIntRank
       ((modulePushforward B S hS (pullback.snd f g)).obj

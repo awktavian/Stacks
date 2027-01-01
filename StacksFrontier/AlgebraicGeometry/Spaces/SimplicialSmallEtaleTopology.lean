@@ -91,7 +91,7 @@ theorem functorPullback_pullback_degreeInclusion {n : SimplexCategory}
     (R.functorPullback (degreeInclusion X n)).pullback g =
       (R.pullback ((degreeInclusion X n).map g)).functorPullback (degreeInclusion X n) := by
   ext Z h
-  change R ((degreeInclusion X n).map (h ≫ g)) ↔ R ((degreeInclusion X n).map h ≫ _)
+  show R ((degreeInclusion X n).map (h ≫ g)) ↔ R ((degreeInclusion X n).map h ≫ _)
   rw [Functor.map_comp]
 
 /-- A covering sieve of `X_{spaces,étale}` on an object of degree `n` restricts to a covering
@@ -136,12 +136,12 @@ theorem compatiblePreserving_degreeInclusion (n : SimplexCategory) :
           (whisker_eq _ (Over.w g₁.hom)))))))
     let ℓ : W ⟶ (degreeInclusion X n).obj P :=
       ⟨f₁.base, pullback.lift f₁.hom f₂.hom e',
-        (pullback.lift_fst_assoc f₁.hom f₂.hom e' Y₁.obj.hom).trans f₁.w⟩
+        (pullback.lift_fst_assoc f₁.hom f₂.hom e' Y₁.1.hom).trans f₁.w⟩
     have h₁ : f₁ = ℓ ≫ (degreeInclusion X n).map q₁ :=
       Hom.ext (Category.id_comp _).symm (pullback.lift_fst _ _ _).symm
     have h₂ : f₂ = ℓ ≫ (degreeInclusion X n).map q₂ :=
       Hom.ext (hb.symm.trans (Category.id_comp _).symm) (pullback.lift_snd _ _ _).symm
-    rw [h₁, h₂, op_comp, op_comp, Functor.map_comp_apply, Functor.map_comp_apply]
+    rw [h₁, h₂, op_comp, op_comp, FunctorToTypes.map_comp_apply, FunctorToTypes.map_comp_apply]
     exact congrArg (ℱ.obj.map ℓ.op)
       (hx q₁ q₂ hg₁ hg₂ (ObjectProperty.hom_ext _ (Over.OverMorphism.ext pullback.condition)))
 
@@ -298,7 +298,7 @@ variable (X)
 /-- The objects `U/X_n` of `X_{spaces,étale}` with `U` a scheme: the objects of the small étale
 site `X_étale`. -/
 def IsScheme : ObjectProperty (SimplicialSpacesEtaleSite B S hS X) :=
-  fun U ↦ IsRepresentableSpace B S hS U.obj.obj.left
+  fun U ↦ IsRepresentableSpace B S hS U.obj.1.left
 
 /-- The objects `U/X_n` of `X_{spaces,étale}` with `U` affine: the objects of the affine étale
 site `X_{affine,étale}`. -/

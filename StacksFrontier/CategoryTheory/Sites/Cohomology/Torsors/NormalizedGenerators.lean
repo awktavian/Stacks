@@ -93,7 +93,7 @@ variable (X : RingedSite.{u, v, w})
 /-- The value of a trivialization of the `n`-th tensor power on the `n`-th tensor power of a
 section, read as a section of the structure sheaf. -/
 noncomputable abbrev trivValue (L : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L] (n : ℕ)
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L] (n : ℕ)
     (al : tpow X L n ≅ SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) (U : X.C)
     (s : L.val.obj (op U)) : (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op U) :=
   unitVal X U ((al.hom.val.app (op U)).hom (powerSection X L U s n))
@@ -101,7 +101,7 @@ noncomputable abbrev trivValue (L : SheafOfModules.{w} (Stacks.SheafOfModules.Te
 /-- The trivialization unit of a local generator is its trivialization value. -/
 theorem trivUnit_val_eq_trivValue
     (L : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L] (n : ℕ)
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L] (n : ℕ)
     (al : tpow X L n ≅ SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) (U : X.C)
     (s : GeneratorSections' X L U) :
     (trivUnit X L n al U s).val = trivValue X L n al U s.val :=
@@ -109,7 +109,7 @@ theorem trivUnit_val_eq_trivValue
 
 /-- The trivialization value commutes with restriction. -/
 theorem trivValue_restrict (L : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L] (n : ℕ)
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L] (n : ℕ)
     (al : tpow X L n ≅ SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
     {U V : X.C} (f : V ⟶ U)
     (s : L.val.obj (op U)) :
@@ -122,7 +122,7 @@ theorem trivValue_restrict (L : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor
 /-- The local generators of an invertible module on which a trivialization of the `n`-th tensor
 power takes the value one, as a subfunctor of the underlying presheaf of sets. -/
 def normalizedSubfunctor (L : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L] (n : ℕ)
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L] (n : ℕ)
     (al : tpow X L n ≅ SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) :
     Subfunctor (L.val.presheaf ⋙ forget AddCommGrpCat) where
   obj U := {s | (∀ (V : X.C) (f : V ⟶ U.unop), Function.Bijective
@@ -152,7 +152,7 @@ def normalizedSubfunctor (L : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.r
 trivialization takes the value one on its tensor power. -/
 theorem mem_normalizedSubfunctor_iff
     (L : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L] (n : ℕ)
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L] (n : ℕ)
     (al : tpow X L n ≅ SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) (U : X.Cᵒᵖ)
     (s : L.val.obj U) :
     s ∈ (normalizedSubfunctor X L n al).obj U ↔
@@ -164,7 +164,7 @@ theorem mem_normalizedSubfunctor_iff
 /-- The sheaf of normalized local generators: a section which is locally a normalized local
 generator is one, because generating is local and the structure sheaf is separated. -/
 def normalizedSheaf (L : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L] (n : ℕ)
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L] (n : ℕ)
     (al : tpow X L n ≅ SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) :
     Sheaf X.J (Type w) := by
   let G := normalizedSubfunctor X L n al
@@ -231,7 +231,7 @@ theorem mem_generatorSieve_iff (L : SheafOfModules.{w} (Stacks.SheafOfModules.Te
 /-- On a locally ringed site the generator sieve of an invertible module covers. -/
 theorem generatorSieve_mem (hX : RingedSite.IsLocallyRinged X)
     (L : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    (hL : IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L) (U : X.C) :
+    (hL : IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L) (U : X.C) :
     generatorSieve X L U ∈ X.J U := by
   obtain ⟨I, W, w, hcov, hgen⟩ := exists_cover_generatorSections' X hX L hL U
   refine X.J.superset_covering ((Sieve.generate_le_iff _ _).2 ?_) hcov
@@ -243,7 +243,7 @@ object of a locally ringed site is covered by objects over which the pair has a 
 generator. -/
 theorem exists_cover_normalized (hX : RingedSite.IsLocallyRinged X)
     (L : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    (hL : IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L) (n : ℕ)
+    (hL : IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L) (n : ℕ)
     (al : tpow X L n ≅ SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
     (hroot : LocalRoots X n) (U : X.C) :
     ∃ S : Sieve U, S ∈ X.J U ∧ ∀ ⦃V : X.C⦄ ⦃f : V ⟶ U⦄, S.arrows f →
@@ -305,25 +305,25 @@ theorem localRoots_of_isLocallySurjective (n : ℕ)
         (a⁻¹ : ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op U) : Type w)ˣ).val :=
     congrArg (fun z => (unitsAddUnit X V z).val) h1
   rw [h3]
-  change ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.map f.op) ((a⁻¹).val) *
+  show ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.map f.op) ((a⁻¹).val) *
     ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.map f.op) a.val = 1
   rw [← map_mul, Units.inv_mul, map_one]
 
 /-- The inclusion of the normalized local generators into the local generators. -/
 def normalizedToGenerator (L : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L] (n : ℕ)
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L] (n : ℕ)
     (al : tpow X L n ≅ SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) :
     (normalizedSheaf X L n al).obj ⟶ (generatorSectionsSheaf' X L).obj where
-  app U := ↾(fun s : (normalizedSubfunctor X L n al).obj U => ⟨s.val, s.property.1⟩)
+  app U := ↾(fun s : (normalizedSubfunctor X L n al).obj U => ⟨s.1, s.2.1⟩)
   naturality _ _ _ := rfl
 
 /-- The inclusion does not change the underlying section. -/
 theorem normalizedToGenerator_val
     (L : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L] (n : ℕ)
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L] (n : ℕ)
     (al : tpow X L n ≅ SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) (U : X.Cᵒᵖ)
     (s : (normalizedSheaf X L n al).obj.obj U) :
-    ((normalizedToGenerator X L n al).app U s).val = s.val := rfl
+    ((normalizedToGenerator X L n al).app U s).1 = s.1 := rfl
 
 end Stacks.Cohomology.Torsors.Generators
 

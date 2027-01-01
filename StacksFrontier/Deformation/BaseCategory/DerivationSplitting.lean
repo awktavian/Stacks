@@ -237,7 +237,7 @@ include hDt in
 /-- The restricted retraction is surjective. -/
 public theorem retractionRestrict_surjective :
     Function.Surjective (retractionRestrict hA q hq D hD ht hDt) := fun a' =>
-  ⟨(a' : A), Subtype.ext (retraction_eq_self hA q hq D hD ht (a' : A) a'.property)⟩
+  ⟨(a' : A), Subtype.ext (retraction_eq_self hA q hq D hD ht (a' : A) a'.2)⟩
 
 /-- The augmentation of the kernel subalgebra. -/
 public noncomputable def kernelAug : kernelSubalgebra q D hD →ₐ[Λ] k :=
@@ -248,7 +248,7 @@ include hA hq ht hDt in
 public theorem kernelAug_surjective : Function.Surjective (kernelAug q D hD) := by
   intro c
   refine ⟨retractionRestrict hA q hq D hD ht hDt (sec q hq c), ?_⟩
-  change q (retraction hA q hq D hD ht (sec q hq c)) = c
+  show q (retraction hA q hq D hD ht (sec q hq c)) = c
   rw [aug_retraction hA q hq D hD ht, aug_sec]
 
 end
@@ -310,11 +310,11 @@ public theorem exists_derivationSplitting {Λ : Type u} {k : Type w} [CommRing �
         rw [hq]
         exact (hres a').symm }
   have hρS : ∀ a' : S, ρ a' = a' := fun a' =>
-    Subtype.ext (retraction_eq_self hA q hq D hD ht (a' : A) a'.property)
+    Subtype.ext (retraction_eq_self hA q hq D hD ht (a' : A) a'.2)
   have hDprod : ∀ c : k, D (sec q hq c * t) = c := fun c => by
     rw [hD, aug_sec, aug_eq_zero q hq ht, hDt]
     ring
-  refine ⟨A', ψ, j, ?_, hρ, Subtype.val_injective, fun a' => a'.property, ?_, ?_⟩
+  refine ⟨A', ψ, j, ?_, hρ, Subtype.val_injective, fun a' => a'.2, ?_, ?_⟩
   · apply ArtinianLocalAlgCat.hom_ext
     apply AlgHom.ext
     intro a'
@@ -323,11 +323,11 @@ public theorem exists_derivationSplitting {Λ : Type u} {k : Type w} [CommRing �
     refine ⟨(a' : A) + sec q hq c * t, ⟨?_, ?_⟩, ?_⟩
     · have h3 : ρ (sec q hq c * t) = 0 := by
         refine Subtype.ext ?_
-        change retraction hA q hq D hD ht (sec q hq c * t) = 0
+        show retraction hA q hq D hD ht (sec q hq c * t) = 0
         rw [retraction_apply, hDprod, sub_self]
-      change ρ ((a' : A) + sec q hq c * t) = a'
+      show ρ ((a' : A) + sec q hq c * t) = a'
       rw [map_add, hρS, h3, add_zero]
-    · rw [map_add, hDprod, a'.property, zero_add]
+    · rw [map_add, hDprod, a'.2, zero_add]
     · intro b hb
       have hb1 : retraction hA q hq D hD ht b = ((a' : S) : A) :=
         congrArg (fun z : S => (z : A)) hb.1
@@ -343,7 +343,7 @@ public theorem exists_derivationSplitting {Λ : Type u} {k : Type w} [CommRing �
         ArtinianLocalAlgCat.id_hom, AlgHom.id_apply] using h
     have ht0 : ρ t = 0 := by
       refine Subtype.ext ?_
-      change retraction hA q hq D hD ht t = 0
+      show retraction hA q hq D hD ht t = 0
       exact retraction_eq_zero hA q hq D hD ht hDt
     have ha'0 : a' = 0 := by
       have h := hψσ a'

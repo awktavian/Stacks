@@ -76,17 +76,16 @@ theorem bijective_onH₁_nlExtensionMap_of_formallySmooth (f : P.Hom P')
     rw [← Extension.H1Cotangent.equivOfFormallySmooth_toLinearMap f]
     exact (Extension.H1Cotangent.equivOfFormallySmooth P P').bijective
   have hmk : ∀ (x : P.Cotangent) (hx : x ∈ LinearMap.ker P.cotangentComplex),
-      (Extension.H1Cotangent.map f (show P.H1Cotangent from ⟨x, hx⟩)).val =
+      (Extension.H1Cotangent.map f (show P.H1Cotangent from ⟨x, hx⟩)).1 =
         Extension.Cotangent.map f x := fun _ _ ↦ rfl
   refine bijective_onH₁_of_bijOn _ ⟨fun x hx ↦ ?_, fun x hx y hy hxy ↦ ?_, fun y hy ↦ ?_⟩
-  · exact (hmk x hx) ▸ (Extension.H1Cotangent.map f (show P.H1Cotangent from ⟨x, hx⟩)).property
+  · exact (hmk x hx) ▸ (Extension.H1Cotangent.map f (show P.H1Cotangent from ⟨x, hx⟩)).2
   · have h := hb.1 (a₁ := show P.H1Cotangent from ⟨x, hx⟩)
       (a₂ := show P.H1Cotangent from ⟨y, hy⟩)
       (Subtype.ext (((hmk x hx).trans hxy).trans (hmk y hy).symm))
-    exact congrArg (fun t : P.H1Cotangent ↦ t.val) h
+    exact congrArg (fun t : P.H1Cotangent ↦ t.1) h
   · obtain ⟨x, hx⟩ := hb.2 (show P'.H1Cotangent from ⟨y, hy⟩)
-    exact ⟨x.val, x.property,
-        (hmk x.val x.property).symm.trans (congrArg (fun t : P'.H1Cotangent ↦ t.val) hx)⟩
+    exact ⟨x.1, x.2, (hmk x.1 x.2).symm.trans (congrArg (fun t : P'.H1Cotangent ↦ t.1) hx)⟩
 
 /-- **The map induced on `H₀` by a morphism of extensions is bijective.**  No hypothesis is
 needed: the cokernel of the differential of `NL(P)` is `Ω[S⁄R]` for every extension `P`, and the

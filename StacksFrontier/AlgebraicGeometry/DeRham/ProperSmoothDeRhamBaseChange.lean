@@ -26,10 +26,6 @@ Rham complex is descended with the five lemma for comparisons
 (`isIso_derivedBaseChangeMap_forms`).
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
@@ -210,14 +206,14 @@ theorem deRhamPullbackInt_f (p : ℕ) :
         ((deRhamComplexNat f).extendXIso ComplexShape.embeddingUpNat (i := p) rfl).symm) hi
   have he := HomologicalComplex.extendMap_f (deRhamPullbackChain g' f' f g w)
     ComplexShape.embeddingUpNat (i := p) (i' := (p : ℤ)) rfl
-  change _ = ((HomologicalComplex.mapHomologicalComplexExtendIso
+  show _ = ((HomologicalComplex.mapHomologicalComplexExtendIso
       (modulePullback (inverseImageBaseMap g' f' f g w))
       (deRhamComplexNat f) ComplexShape.embeddingUpNat).inv.f p ≫
     (HomologicalComplex.extendMap (deRhamPullbackChain g' f' f g w)
       ComplexShape.embeddingUpNat).f p) ≫
         ((deRhamComplexNat f').extendXIso ComplexShape.embeddingUpNat (i := p) rfl).hom
   rw [hinv, he]
-  change _ = ((modulePullback (inverseImageBaseMap g' f' f g w)).map
+  show _ = ((modulePullback (inverseImageBaseMap g' f' f g w)).map
           ((deRhamComplexNat f).extendXIso ComplexShape.embeddingUpNat (i := p) rfl).hom ≫
         ((((modulePullback (inverseImageBaseMap g' f' f g w)).mapHomologicalComplex
           (ComplexShape.up ℕ)).obj (deRhamComplexNat f)).extendXIso
@@ -397,7 +393,7 @@ theorem isZero_modulePullback_stupidTrunc_deRhamComplexInt_X (V : S.Opens) {N : 
 open Stacks.CategoryTheory.ComparisonFiveLemma StacksDraft.StupidTruncation in
 /-- The base change comparison over an open `W'` of `S'` vanishes at the top of the stupid
 filtration of the de Rham complex, above a degree bound for the vanishing of the forms. -/
-theorem allShifts_stupidTruncGEMapOfHom_of_vanishing (hsq : IsPullback g' f' f g) (V : S.Opens)
+theorem allShifts_stupidTruncGELift_of_vanishing (hsq : IsPullback g' f' f g) (V : S.Opens)
     (W' : S'.Opens) (hWV : W' ≤ g ⁻¹ᵁ V) (N : ℕ)
     (hN₁ : ∀ p : ℕ, N < p → ∀ W : X.Opens, W ≤ f ⁻¹ᵁ V →
       Subsingleton ((Scheme.Hom.relativeDifferentialForms f (p : ℤ)).val.obj (Opposite.op W)))
@@ -405,7 +401,7 @@ theorem allShifts_stupidTruncGEMapOfHom_of_vanishing (hsq : IsPullback g' f' f g
       Subsingleton ((Scheme.Hom.relativeDifferentialForms f' (p : ℤ)).val.obj (Opposite.op W))) :
     AllShifts (whiskerComparison (deRhamBaseChangeTrans g' f' f g hsq.w)
       (derivedPullback (S'.toRingedSpace.ofRestrict W'.isOpenEmbedding)))
-      (stupidTruncGEMapOfHom (modulePullback (inverseImageBaseMap g' f' f g hsq.w))
+      (stupidTruncGELift (modulePullback (inverseImageBaseMap g' f' f g hsq.w))
         (deRhamPullbackInt g' f' f g hsq.w) ((N : ℤ) + 1)) := by
   have := additive_derivedPushforward (inverseImageBaseProjection f)
   have := additive_derivedPushforward (inverseImageBaseProjection f')
@@ -426,15 +422,15 @@ open Stacks.CategoryTheory.ComparisonFiveLemma StacksDraft.StupidTruncation in
 /-- One step of the descent along the stupid filtration of the de Rham complex: over an open `W'`
 of `S'`, the base change comparison is invertible at every shift on `σ_{≥ q}` as soon as it is
 on `σ_{≥ q + 1}`. -/
-theorem allShifts_stupidTruncGEMapOfHom_of_succ (hsq : IsPullback g' f' f g) [IsProper f] [Smooth f]
+theorem allShifts_stupidTruncGELift_of_succ (hsq : IsPullback g' f' f g) [IsProper f] [Smooth f]
     (W' : S'.Opens) (q : ℤ)
     (hq : AllShifts (whiskerComparison (deRhamBaseChangeTrans g' f' f g hsq.w)
       (derivedPullback (S'.toRingedSpace.ofRestrict W'.isOpenEmbedding)))
-      (stupidTruncGEMapOfHom (modulePullback (inverseImageBaseMap g' f' f g hsq.w))
+      (stupidTruncGELift (modulePullback (inverseImageBaseMap g' f' f g hsq.w))
         (deRhamPullbackInt g' f' f g hsq.w) (q + 1))) :
     AllShifts (whiskerComparison (deRhamBaseChangeTrans g' f' f g hsq.w)
       (derivedPullback (S'.toRingedSpace.ofRestrict W'.isOpenEmbedding)))
-      (stupidTruncGEMapOfHom (modulePullback (inverseImageBaseMap g' f' f g hsq.w))
+      (stupidTruncGELift (modulePullback (inverseImageBaseMap g' f' f g hsq.w))
         (deRhamPullbackInt g' f' f g hsq.w) q) := by
   let := derivedPushforwardCommShift (inverseImageBaseProjection f)
   let := derivedPushforwardCommShift (inverseImageBaseProjection f')
@@ -490,14 +486,14 @@ theorem allShifts_deRhamPullbackInt_restrict (hsq : IsPullback g' f' f g) [IsPro
       (derivedPullback (S'.toRingedSpace.ofRestrict W'.isOpenEmbedding))
   let G₀ := modulePullback (inverseImageBaseMap g' f' f g hsq.w)
   let ψ := deRhamPullbackInt g' f' f g hsq.w
-  have hall (m : ℕ) : AllShifts α (stupidTruncGEMapOfHom G₀ ψ ((N₁ + N₂ : ℕ) + 1 - m)) := by
+  have hall (m : ℕ) : AllShifts α (stupidTruncGELift G₀ ψ ((N₁ + N₂ : ℕ) + 1 - m)) := by
     induction m with
     | zero =>
       rw [Nat.cast_zero, sub_zero]
-      exact allShifts_stupidTruncGEMapOfHom_of_vanishing hsq V W' hWV (N₁ + N₂)
+      exact allShifts_stupidTruncGELift_of_vanishing hsq V W' hWV (N₁ + N₂)
         (fun p hp => hN₁ p (by omega)) (fun p hp => hN₂ p (by omega))
     | succ m ih =>
-      have := allShifts_stupidTruncGEMapOfHom_of_succ hsq W' ((N₁ + N₂ : ℕ) + 1 - (m + 1 : ℕ))
+      have := allShifts_stupidTruncGELift_of_succ hsq W' ((N₁ + N₂ : ℕ) + 1 - (m + 1 : ℕ))
       rw [show ((N₁ + N₂ : ℕ) : ℤ) + 1 - ((m + 1 : ℕ) : ℤ) + 1 = (N₁ + N₂ : ℕ) + 1 - m by
         omega] at this
       exact this ih
@@ -507,7 +503,9 @@ theorem allShifts_deRhamPullbackInt_restrict (hsq : IsPullback g' f' f g) [IsPro
     inferInstanceAs ((deRhamCochainComplex f).IsStrictlyGE 0)
   have : (deRhamComplexInt f').IsStrictlyGE 0 :=
     inferInstanceAs ((deRhamCochainComplex f').IsStrictlyGE 0)
-  exact (allShifts_iff_of_hom α _ _ _ _ (stupidTruncGEMapOfHom_ι G₀ ψ 0).symm).1 h0
+  have := StacksDraft.StupidFiltration.isIso_ιStupidTruncGE (deRhamComplexInt f) 0
+  have := StacksDraft.StupidFiltration.isIso_ιStupidTruncGE (deRhamComplexInt f') 0
+  exact (allShifts_iff_of_hom α _ _ _ _ (stupidTruncGELift_ι G₀ ψ 0).symm).1 h0
 
 variable (g' f' f g) in
 /-- **The canonical comparison `Lg₀^*Ω^•_{X/S} ⟶ Ω^•_{X'/S'}`** attached to a commutative square of
@@ -560,8 +558,8 @@ theorem isIso_derivedBaseChangeMap_deRhamComplex (hsq : IsPullback g' f' f g) [I
           (deRhamComplexInt f))) ≫
       (derivedPushforward (inverseImageBaseProjection f')).map
         (deRhamBaseChangeComparison g' f' f g hsq.w)) := by
-  let I := {W' : S'.affineOpens // ∃ V : S.Opens, IsAffineOpen V ∧ W'.val ≤ g ⁻¹ᵁ V}
-  have hU : iSup (fun i : I => (i.val.val : S'.Opens)) = ⊤ := by
+  let I := {W' : S'.affineOpens // ∃ V : S.Opens, IsAffineOpen V ∧ W'.1 ≤ g ⁻¹ᵁ V}
+  have hU : iSup (fun i : I => (i.1.1 : S'.Opens)) = ⊤ := by
     refine eq_top_iff.2 fun s' _ => ?_
     obtain ⟨V, hV, hgV, -⟩ := exists_isAffineOpen_mem_and_subset (x := g s') (U := ⊤) trivial
     obtain ⟨W, hW, hsW, hWV⟩ := exists_isAffineOpen_mem_and_subset (x := s') (U := g ⁻¹ᵁ V) hgV
@@ -569,17 +567,16 @@ theorem isIso_derivedBaseChangeMap_deRhamComplex (hsq : IsPullback g' f' f g) [I
   have key : IsIso (comparison (deRhamBaseChangeTrans g' f' f g hsq.w)
       (deRhamPullbackInt g' f' f g hsq.w)) := by
     have hloc : ∀ i : I, IsIso ((derivedPullback (S'.toRingedSpace.ofRestrict
-        (i.val.val : S'.Opens).isOpenEmbedding)).map
-            (comparison (deRhamBaseChangeTrans g' f' f g hsq.w)
+        (i.1.1 : S'.Opens).isOpenEmbedding)).map (comparison (deRhamBaseChangeTrans g' f' f g hsq.w)
           (deRhamPullbackInt g' f' f g hsq.w))) := by
       rintro ⟨⟨W, hW⟩, V, hV, hWV⟩
       have := (allShifts_deRhamPullbackInt_restrict hsq V hV W hW hWV).isIso
       rwa [comparison_whiskerComparison] at this
     exact Stacks.Cohomology.isIso_of_isIso_jStar_mapDerivedCategory_map
-      (structureSheafRing S'.toRingedSpace) (fun i : I => (i.val.val : S'.Opens)) hU _ fun i =>
+      (structureSheafRing S'.toRingedSpace) (fun i : I => (i.1.1 : S'.Opens)) hU _ fun i =>
         (NatIso.isIso_map_iff
           (Stacks.Cohomology.DerivedOpenImmersion.derivedPullbackOpenRestrictionIso
-            S'.toRingedSpace (i.val.val : S'.Opens)) _).mp (hloc i)
+            S'.toRingedSpace (i.1.1 : S'.Opens)) _).mp (hloc i)
   simp only [comparison, deRhamBaseChangeTrans, derivedBaseChangeComplexTrans_app,
     Functor.comp_map] at key
   rwa [deRhamBaseChangeComparison, Functor.map_comp, ← Category.assoc]

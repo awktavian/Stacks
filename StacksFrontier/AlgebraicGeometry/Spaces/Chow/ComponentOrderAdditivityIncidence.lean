@@ -75,10 +75,10 @@ theorem natCast_ord_sub_eq_finsum_components_mul_of_le_iff
     (hdimI : ∀ i, ringKrullDim (A ⧸ I i) = 1)
     (c : {q : PrimeSpectrum A // q.asIdeal ∈ minimalPrimes A} → ι)
     (hinc : ∀ (i : ι) (q : {q : PrimeSpectrum A // q.asIdeal ∈ minimalPrimes A}),
-      I i ≤ q.val.asIdeal ↔ c q = i)
+      I i ≤ q.1.asIdeal ↔ c q = i)
     (m : ι → ℤ)
-    (hm : ∀ q, ((Module.length (Localization.AtPrime q.val.asIdeal)
-      (Localization.AtPrime q.val.asIdeal)).toNat : ℤ) = m (c q)) :
+    (hm : ∀ q, ((Module.length (Localization.AtPrime q.1.asIdeal)
+      (Localization.AtPrime q.1.asIdeal)).toNat : ℤ) = m (c q)) :
     ((Ring.ord A a).toNat : ℤ) - ((Ring.ord A b).toNat : ℤ) =
       ∑ᶠ i : ι, m i * (((Ring.ord (A ⧸ I i) (Ideal.Quotient.mk (I i) a)).toNat : ℤ) -
         ((Ring.ord (A ⧸ I i) (Ideal.Quotient.mk (I i) b)).toNat : ℤ)) := by
@@ -87,7 +87,7 @@ theorem natCast_ord_sub_eq_finsum_components_mul_of_le_iff
   · rw [← zero_le_ringKrullDim_iff_nontrivial, hdimI i]
     norm_num
   · rw [Ideal.minimalPrimes_eq_setOf_mem_minimalPrimes_of_ringKrullDim_eq_one hdim (I i)
-      (hdimI i), Set.mem_ofPred_eq]
+      (hdimI i), Set.mem_setOf_eq]
     exact ⟨fun h => ⟨h.1, (hinc i ⟨q, h.1⟩).mp h.2⟩,
       fun h => ⟨h.choose, (hinc i ⟨q, h.choose⟩).mpr h.choose_spec⟩⟩
 

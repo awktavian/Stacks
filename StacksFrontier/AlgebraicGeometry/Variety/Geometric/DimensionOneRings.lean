@@ -1,7 +1,6 @@
 module
 
-public import Mathlib.RingTheory.DedekindDomain.AdicValuation.Completion
-public import Mathlib.RingTheory.DedekindDomain.AdicValuation.Valuation
+public import Mathlib.RingTheory.DedekindDomain.AdicValuation
 public import Mathlib.RingTheory.Ideal.MinimalPrime.Basic
 public import Mathlib.RingTheory.Ideal.MinimalPrime.Noetherian
 public import Mathlib.RingTheory.IntegralClosure.IsIntegral.Defs
@@ -62,7 +61,7 @@ private lemma finite_minimalPrimePoints (A : Type*) [CommRing A] [IsNoetherianRi
   have := (minimalPrimes.finite_of_isNoetherianRing A).to_subtype
   exact Finite.of_injective
     (fun p : {q : PrimeSpectrum A // q.asIdeal ∈ minimalPrimes A} =>
-      (⟨p.val.asIdeal, p.property⟩ : minimalPrimes A))
+      (⟨p.1.asIdeal, p.2⟩ : minimalPrimes A))
     (fun p q h => Subtype.ext (PrimeSpectrum.ext (congrArg Subtype.val h)))
 
 /-- A nontrivial valuation on an algebraic field extension restricts to a nontrivial
@@ -77,7 +76,7 @@ private lemma valuation_comap_isNontrivial_of_algebraic {K L : Type*} [Field K] 
   have hEq : (v.comap (algebraMap K L)).valuationSubring =
       intersectionSubring B := by
     ext x
-    change v (algebraMap K L x) ≤ 1 ↔ algebraMap K L x ∈ B
+    show v (algebraMap K L x) ≤ 1 ↔ algebraMap K L x ∈ B
     rw [← ValuationSubring.valuation_le_one_iff B]
     simp [B]
   have hnot : (v.comap (algebraMap K L)).valuationSubring ≠ ⊤ := by
@@ -182,18 +181,18 @@ private lemma minimalLocalizationToFractionRing_surjective {A : Type*} [CommRing
 quotients. -/
 private abbrev minimalFractionProduct (A : Type*) [CommRing A] :=
   ∀ p : {q : PrimeSpectrum A // q.asIdeal ∈ minimalPrimes A},
-    FractionRing (A ⧸ p.val.asIdeal)
+    FractionRing (A ⧸ p.1.asIdeal)
 
 /-- The product of the canonical surjections, from the product of the localizations at the
 minimal primes onto the product of the fraction fields of the quotients. -/
 private noncomputable def minimalLocalizationProductToFractionProduct (A : Type*)
     [CommRing A] :
     (∀ p : {q : PrimeSpectrum A // q.asIdeal ∈ minimalPrimes A},
-      Localization.AtPrime p.val.asIdeal) →+* minimalFractionProduct A :=
+      Localization.AtPrime p.1.asIdeal) →+* minimalFractionProduct A :=
   RingHom.pi (fun p : {q : PrimeSpectrum A // q.asIdeal ∈ minimalPrimes A} =>
-    (minimalLocalizationToFractionRing p.val.asIdeal).comp
+    (minimalLocalizationToFractionRing p.1.asIdeal).comp
       (Pi.evalRingHom (fun p : {q : PrimeSpectrum A // q.asIdeal ∈ minimalPrimes A} =>
-        Localization.AtPrime p.val.asIdeal) p))
+        Localization.AtPrime p.1.asIdeal) p))
 
 /-- That product of canonical surjections is surjective. -/
 private lemma minimalLocalizationProductToFractionProduct_surjective (A : Type*)
@@ -201,17 +200,17 @@ private lemma minimalLocalizationProductToFractionProduct_surjective (A : Type*)
   classical
   intro y
   choose x hx using fun p : {q : PrimeSpectrum A // q.asIdeal ∈ minimalPrimes A} =>
-    minimalLocalizationToFractionRing_surjective p.val.asIdeal (y p)
+    minimalLocalizationToFractionRing_surjective p.1.asIdeal (y p)
   exact ⟨x, funext hx⟩
 
 /-- The canonical surjection sends the image of a ring element to the image of its class in
 the quotient. -/
 private lemma minimalLocalizationToFractionRing_algebraMap {A : Type*} [CommRing A]
     (p : {q : PrimeSpectrum A // q.asIdeal ∈ minimalPrimes A}) (a : A) :
-    minimalLocalizationToFractionRing p.val.asIdeal
-        (algebraMap A (Localization.AtPrime p.val.asIdeal) a) =
-      algebraMap (A ⧸ p.val.asIdeal) (FractionRing (A ⧸ p.val.asIdeal))
-        (Ideal.Quotient.mk p.val.asIdeal a) := by
+    minimalLocalizationToFractionRing p.1.asIdeal
+        (algebraMap A (Localization.AtPrime p.1.asIdeal) a) =
+      algebraMap (A ⧸ p.1.asIdeal) (FractionRing (A ⧸ p.1.asIdeal))
+        (Ideal.Quotient.mk p.1.asIdeal a) := by
   simp [minimalLocalizationToFractionRing]
 
 /-- Finitely many valuations, each taking some value greater than one, take a value greater
@@ -287,7 +286,7 @@ private lemma exists_inverse_small_in_integral_range
   let φ := WithZeroMulInt.toNNReal (by norm_num : (2 : ℝ≥0) ≠ 0)
   have hφ : StrictMono φ := WithZeroMulInt.toNNReal_strictMono (by norm_num : 1 < (2 : ℝ≥0))
   let w : (Σ i, J i) → Valuation E ℝ≥0 := fun s =>
-    ((v s.1 s.2).comap ((Pi.evalRingHom F s.1).comp g)).map ⟨φ, hφ.monotone⟩
+    ((v s.1 s.2).comap ((Pi.evalRingHom F s.1).comp g)).map φ hφ.monotone
   have hw : ∀ s, ∃ x, 1 < w s x := by
     rintro ⟨i, j⟩
     have := hv i j
@@ -359,7 +358,7 @@ private lemma exists_pow_in_maximalIdeal_of_valuations_lt_one
     IsIntegralClosure.exists_pow_mul_mem_range B F C c hc0 hcj c
   have hb' : algebraMap B C b = c ^ (n + 1) := by simpa [pow_succ] using hb
   have hbm : b ∈ IsLocalRing.maximalIdeal B := by
-    change ¬ IsUnit b
+    show ¬ IsUnit b
     intro hbu
     have hu := hbu.map (algebraMap B C)
     rw [hb'] at hu
@@ -376,19 +375,19 @@ private lemma exists_fractional_parameter
     (hdim : ringKrullDim A = 1)
     {K : Type*} [CommRing K] (f : K →+* minimalFractionProduct A) (hf : f.IsIntegral) :
     ∃ x : K, (∀ p, f x p ≠ 0) ∧ ∀ p,
-      ∃ n : ℕ, 0 < n ∧ ∃ b : A ⧸ p.val.asIdeal, ¬ IsUnit b ∧
-        algebraMap (A ⧸ p.val.asIdeal) (FractionRing (A ⧸ p.val.asIdeal)) b = f x p ^ n := by
+      ∃ n : ℕ, 0 < n ∧ ∃ b : A ⧸ p.1.asIdeal, ¬ IsUnit b ∧
+        algebraMap (A ⧸ p.1.asIdeal) (FractionRing (A ⧸ p.1.asIdeal)) b = f x p ^ n := by
   classical
   let P := {q : PrimeSpectrum A // q.asIdeal ∈ minimalPrimes A}
   have : Finite P := finite_minimalPrimePoints A
-  let B := fun p : P => A ⧸ p.val.asIdeal
+  let B := fun p : P => A ⧸ p.1.asIdeal
   let F := fun p : P => FractionRing (B p)
   let C := fun p : P => integralClosure (B p) (F p)
-  have : ∀ p, IsDomain (B p) := fun p => Ideal.Quotient.isDomain p.val.asIdeal
+  have : ∀ p, IsDomain (B p) := fun p => Ideal.Quotient.isDomain p.1.asIdeal
   have : ∀ p, IsDedekindDomain (C p) := fun p =>
-    (integralClosure_quotient_dedekind_semilocal A hdim p.val.asIdeal).1
+    (integralClosure_quotient_dedekind_semilocal A hdim p.1.asIdeal).1
   have : ∀ p, Finite (MaximalSpectrum (C p)) := fun p =>
-    (integralClosure_quotient_dedekind_semilocal A hdim p.val.asIdeal).2
+    (integralClosure_quotient_dedekind_semilocal A hdim p.1.asIdeal).2
   have : ∀ p, IsFractionRing (C p) (F p) := fun p =>
     IsIntegralClosure.isFractionRing_of_finite_extension (B p) (F p) (F p) (C p)
   obtain ⟨a, ha, har⟩ := IsLocalRing.exists_radical_span_eq_maximalIdeal (A := A) hdim
@@ -396,18 +395,18 @@ private lemma exists_fractional_parameter
   have hC : ∀ p, ¬ IsField (C p) := by
     intro p
     apply integralClosure_not_field_of_nonzero_maximal_element (B p) (F p) (C p)
-      (Ideal.Quotient.mk p.val.asIdeal a)
-    · have : IsLocalHom (Ideal.Quotient.mk p.val.asIdeal) :=
+      (Ideal.Quotient.mk p.1.asIdeal a)
+    · have : IsLocalHom (Ideal.Quotient.mk p.1.asIdeal) :=
         IsLocalHom.of_surjective _ Ideal.Quotient.mk_surjective
-      rwa [← IsLocalRing.maximalIdeal_comap (Ideal.Quotient.mk p.val.asIdeal)] at ha
-    · exact fun h => han _ p.property (Ideal.Quotient.eq_zero_iff_mem.mp h)
+      rwa [← IsLocalRing.maximalIdeal_comap (Ideal.Quotient.mk p.1.asIdeal)] at ha
+    · exact fun h => han _ p.2 (Ideal.Quotient.eq_zero_iff_mem.mp h)
   let J := fun p => IsDedekindDomain.HeightOneSpectrum (C p)
   have : ∀ p, Finite (J p) := fun p => finite_heightOneSpectrum (C p)
   have : ∀ p, Nonempty (J p) := fun p => nonempty_heightOneSpectrum (C p) (hC p)
   obtain ⟨x, hx, hxv⟩ := exists_inverse_small_in_integral_range F J
     (fun p q => q.valuation (F p)) (fun _ _ => inferInstance) f hf
   refine ⟨x, hx, fun p => ?_⟩
-  have := krullDimLE_one_quotient hdim p.val.asIdeal
+  have := krullDimLE_one_quotient hdim p.1.asIdeal
   have : Ring.DimensionLEOne (B p) := ⟨fun h hp => hp.isMaximal_of_ne_bot h⟩
   exact exists_pow_in_maximalIdeal_of_valuations_lt_one (B p) (F p) (C p)
     (hC p) (f x p) (hx p) (hxv p)
@@ -436,21 +435,21 @@ other minimal prime. -/
 private lemma exists_minimalPrime_separator
     (A : Type*) [CommRing A] [IsNoetherianRing A]
     (i : {q : PrimeSpectrum A // q.asIdeal ∈ minimalPrimes A}) :
-    ∃ t : A, t ∉ i.val.asIdeal ∧ ∀ j : {q : PrimeSpectrum A // q.asIdeal ∈ minimalPrimes A},
-      j ≠ i → t ∈ j.val.asIdeal := by
+    ∃ t : A, t ∉ i.1.asIdeal ∧ ∀ j : {q : PrimeSpectrum A // q.asIdeal ∈ minimalPrimes A},
+      j ≠ i → t ∈ j.1.asIdeal := by
   classical
   let P := {q : PrimeSpectrum A // q.asIdeal ∈ minimalPrimes A}
   have : Finite P := finite_minimalPrimePoints A
   let := Fintype.ofFinite P
   let s := Finset.univ.erase i
-  have hn : ¬ s.inf (fun p : P => p.val.asIdeal) ≤ i.val.asIdeal := by
-    rw [i.property.isPrime.inf_le']
+  have hn : ¬ s.inf (fun p : P => p.1.asIdeal) ≤ i.1.asIdeal := by
+    rw [i.2.isPrime.inf_le']
     rintro ⟨j, hj, hji⟩
-    have hij : i.val.asIdeal ≤ j.val.asIdeal := i.property.2 ⟨j.property.isPrime, bot_le⟩ hji
+    have hij : i.1.asIdeal ≤ j.1.asIdeal := i.2.2 ⟨j.2.isPrime, bot_le⟩ hji
     exact (Finset.mem_erase.mp hj).1 (Subtype.ext (PrimeSpectrum.ext (le_antisymm hji hij)))
-  obtain ⟨t, ht, hti⟩ := IsConcreteLE.not_le_iff_exists.mp hn
+  obtain ⟨t, ht, hti⟩ := SetLike.not_le_iff_exists.mp hn
   refine ⟨t, hti, fun j hji => ?_⟩
-  have hle : s.inf (fun p : P => p.val.asIdeal) ≤ j.val.asIdeal :=
+  have hle : s.inf (fun p : P => p.1.asIdeal) ≤ j.1.asIdeal :=
     Finset.inf_le (Finset.mem_erase.mpr ⟨hji, Finset.mem_univ j⟩)
   exact hle ht
 
@@ -459,31 +458,31 @@ at every other minimal prime, after passing to a further power. -/
 private lemma exists_pow_mem_maximalIdeal_of_nonunit_pow
     (A : Type*) [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
     (hdim : ringKrullDim A = 1) (p : {q : PrimeSpectrum A // q.asIdeal ∈ minimalPrimes A})
-    (y : FractionRing (A ⧸ p.val.asIdeal))
-    (hz : ∃ n : ℕ, 0 < n ∧ ∃ b : A ⧸ p.val.asIdeal, ¬ IsUnit b ∧
-      algebraMap (A ⧸ p.val.asIdeal) (FractionRing (A ⧸ p.val.asIdeal)) b = y ^ n) :
+    (y : FractionRing (A ⧸ p.1.asIdeal))
+    (hz : ∃ n : ℕ, 0 < n ∧ ∃ b : A ⧸ p.1.asIdeal, ¬ IsUnit b ∧
+      algebraMap (A ⧸ p.1.asIdeal) (FractionRing (A ⧸ p.1.asIdeal)) b = y ^ n) :
     ∃ d : ℕ, 0 < d ∧ ∃ a ∈ IsLocalRing.maximalIdeal A,
-      algebraMap (A ⧸ p.val.asIdeal) (FractionRing (A ⧸ p.val.asIdeal))
-        (Ideal.Quotient.mk p.val.asIdeal a) = y ^ d ∧
+      algebraMap (A ⧸ p.1.asIdeal) (FractionRing (A ⧸ p.1.asIdeal))
+        (Ideal.Quotient.mk p.1.asIdeal a) = y ^ d ∧
       ∀ q : {q : PrimeSpectrum A // q.asIdeal ∈ minimalPrimes A}, q ≠ p →
-        algebraMap (A ⧸ q.val.asIdeal) (FractionRing (A ⧸ q.val.asIdeal))
-          (Ideal.Quotient.mk q.val.asIdeal a) = 0 := by
+        algebraMap (A ⧸ q.1.asIdeal) (FractionRing (A ⧸ q.1.asIdeal))
+          (Ideal.Quotient.mk q.1.asIdeal a) = 0 := by
   obtain ⟨n, hn, b, hb, hbz⟩ := hz
   obtain ⟨t, htp, ht⟩ := exists_minimalPrime_separator A p
-  let B := A ⧸ p.val.asIdeal
-  have := krullDimLE_one_quotient hdim p.val.asIdeal
+  let B := A ⧸ p.1.asIdeal
+  have := krullDimLE_one_quotient hdim p.1.asIdeal
   obtain ⟨r, hr, c, hc⟩ := exists_pow_dvd_of_nonunit
-    (show (Ideal.Quotient.mk p.val.asIdeal t : B) ≠ 0 from
+    (show (Ideal.Quotient.mk p.1.asIdeal t : B) ≠ 0 from
       fun h => htp (Ideal.Quotient.eq_zero_iff_mem.mp h)) hb
   obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective c
   have hta : t * a ∈ IsLocalRing.maximalIdeal A := by
-    change ¬ IsUnit (t * a)
+    show ¬ IsUnit (t * a)
     intro hu
-    have hu' := hu.map (Ideal.Quotient.mk p.val.asIdeal)
+    have hu' := hu.map (Ideal.Quotient.mk p.1.asIdeal)
     rw [map_mul, ← hc] at hu'
     exact hb ((isUnit_pow_iff hr.ne').mp hu')
   refine ⟨n * r, Nat.mul_pos hn hr, t * a, hta, ?_, ?_⟩
-  · change algebraMap B (FractionRing B) (Ideal.Quotient.mk p.val.asIdeal (t * a)) = _
+  · show algebraMap B (FractionRing B) (Ideal.Quotient.mk p.1.asIdeal (t * a)) = _
     rw [map_mul, ← hc, map_pow, hbz, pow_mul]
   · intro q hqp
     rw [map_mul, Ideal.Quotient.eq_zero_iff_mem.mpr (ht q hqp), zero_mul, map_zero]
@@ -493,17 +492,17 @@ ideal, after passing to a common power. -/
 private lemma exists_pow_lift_of_fractional_parameters
     (A : Type*) [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
     (hdim : ringKrullDim A = 1) (z : minimalFractionProduct A)
-    (hz : ∀ p, ∃ n : ℕ, 0 < n ∧ ∃ b : A ⧸ p.val.asIdeal, ¬ IsUnit b ∧
-      algebraMap (A ⧸ p.val.asIdeal) (FractionRing (A ⧸ p.val.asIdeal)) b = z p ^ n) :
+    (hz : ∀ p, ∃ n : ℕ, 0 < n ∧ ∃ b : A ⧸ p.1.asIdeal, ¬ IsUnit b ∧
+      algebraMap (A ⧸ p.1.asIdeal) (FractionRing (A ⧸ p.1.asIdeal)) b = z p ^ n) :
     ∃ n : ℕ, 0 < n ∧ ∃ a ∈ IsLocalRing.maximalIdeal A,
-      ∀ p, algebraMap (A ⧸ p.val.asIdeal) (FractionRing (A ⧸ p.val.asIdeal))
-        (Ideal.Quotient.mk p.val.asIdeal a) = z p ^ n := by
+      ∀ p, algebraMap (A ⧸ p.1.asIdeal) (FractionRing (A ⧸ p.1.asIdeal))
+        (Ideal.Quotient.mk p.1.asIdeal a) = z p ^ n := by
   classical
   let P := {q : PrimeSpectrum A // q.asIdeal ∈ minimalPrimes A}
   have : Finite P := finite_minimalPrimePoints A
   let := Fintype.ofFinite P
-  let ψ := fun p : P => (algebraMap (A ⧸ p.val.asIdeal) (FractionRing (A ⧸ p.val.asIdeal))).comp
-    (Ideal.Quotient.mk p.val.asIdeal)
+  let ψ := fun p : P => (algebraMap (A ⧸ p.1.asIdeal) (FractionRing (A ⧸ p.1.asIdeal))).comp
+    (Ideal.Quotient.mk p.1.asIdeal)
   have hs : ∀ p : P, ∃ d : ℕ, 0 < d ∧ ∃ a ∈ IsLocalRing.maximalIdeal A,
       ψ p a = z p ^ d ∧ ∀ q : P, q ≠ p → ψ q a = 0 := fun p =>
     exists_pow_mem_maximalIdeal_of_nonunit_pow A hdim p (z p) (hz p)
@@ -517,7 +516,7 @@ private lemma exists_pow_lift_of_fractional_parameters
   refine ⟨N, hN, ∑ p : P, a p ^ k p,
     (IsLocalRing.maximalIdeal A).sum_mem (fun p _ =>
       (IsLocalRing.maximalIdeal A).pow_mem_of_mem (ha p) (k p) (hkpos p)), fun p => ?_⟩
-  change ψ p (∑ q : P, a q ^ k q) = _
+  show ψ p (∑ q : P, a q ^ k q) = _
   rw [map_sum, Finset.sum_eq_single p]
   · rw [map_pow, haz p, ← pow_mul, ← hk p]
   · intro q _ hqp
@@ -529,7 +528,7 @@ product of the fraction fields of the quotients is nilpotent. -/
 private lemma isNilpotent_of_fractional_image_eq_zero
     (A : Type*) [CommRing A] [IsNoetherianRing A]
     (z : ∀ p : {q : PrimeSpectrum A // q.asIdeal ∈ minimalPrimes A},
-      Localization.AtPrime p.val.asIdeal)
+      Localization.AtPrime p.1.asIdeal)
     (hz : minimalLocalizationProductToFractionProduct A z = 0) : IsNilpotent z := by
   classical
   let P := {q : PrimeSpectrum A // q.asIdeal ∈ minimalPrimes A}
@@ -537,11 +536,11 @@ private lemma isNilpotent_of_fractional_image_eq_zero
   let := Fintype.ofFinite P
   have hnil : ∀ p : P, IsNilpotent (z p) := by
     intro p
-    have : Ring.KrullDimLE 0 (Localization.AtPrime p.val.asIdeal) :=
-      Ring.KrullDimLE.of_isLocalization p.val.asIdeal p.property _
+    have : Ring.KrullDimLE 0 (Localization.AtPrime p.1.asIdeal) :=
+      Ring.KrullDimLE.of_isLocalization p.1.asIdeal p.2 _
     refine Ring.KrullDimLE.isNilpotent_iff_mem_nonunits.mpr fun hu => ?_
-    have hu' := hu.map (minimalLocalizationToFractionRing p.val.asIdeal)
-    have hz' : minimalLocalizationToFractionRing p.val.asIdeal (z p) = 0 := congrFun hz p
+    have hu' := hu.map (minimalLocalizationToFractionRing p.1.asIdeal)
+    have hz' : minimalLocalizationToFractionRing p.1.asIdeal (z p) = 0 := congrFun hz p
     rw [hz'] at hu'
     exact not_isUnit_zero hu'
   choose n hn using hnil
@@ -556,24 +555,24 @@ private lemma nilpotent_mem_nilradical_map
     (A : Type*) [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
     (hdim : ringKrullDim A = 1)
     (z : ∀ p : {q : PrimeSpectrum A // q.asIdeal ∈ minimalPrimes A},
-      Localization.AtPrime p.val.asIdeal) (hz : IsNilpotent z) :
+      Localization.AtPrime p.1.asIdeal) (hz : IsNilpotent z) :
     z ∈ (nilradical A).map (algebraMap A _) := by
   classical
   let P := {q : PrimeSpectrum A // q.asIdeal ∈ minimalPrimes A}
-  let L := ∀ p : P, Localization.AtPrime p.val.asIdeal
+  let L := ∀ p : P, Localization.AtPrime p.1.asIdeal
   obtain ⟨g, hg, hrad⟩ := IsLocalRing.exists_radical_span_eq_maximalIdeal (A := A) hdim
   have hav := (IsLocalRing.radical_span_eq_maximalIdeal_iff_notMem_minimalPrimes hdim hg).mp hrad
   obtain ⟨e₀⟩ :=
     (IsLocalRing.notMem_minimalPrimes_iff_localizationAway_equiv_pi_localizationAtPrime
       hdim hg).mp hav
   let idx : minimalPrimes A ≃ P :=
-    { toFun := fun p => ⟨⟨p.val, p.property.isPrime⟩, by simp⟩
-      invFun := fun p => ⟨p.val.asIdeal, p.property⟩
+    { toFun := fun p => ⟨⟨p.1, p.2.isPrime⟩, by simp⟩
+      invFun := fun p => ⟨p.1.asIdeal, p.2⟩
       left_inv _ := rfl
       right_inv _ := rfl }
   let S := Localization.Away g
   let e : S ≃ₐ[A] L := e₀.trans
-    (AlgEquiv.piCongrLeft A (fun p : P => Localization.AtPrime p.val.asIdeal) idx)
+    (AlgEquiv.piCongrLeft A (fun p : P => Localization.AtPrime p.1.asIdeal) idx)
   have hy : e.symm z ∈ nilradical S := mem_nilradical.mpr (hz.map e.symm.toRingEquiv.toRingHom)
   have hmap : (nilradical A).map (algebraMap A S) = nilradical S := by
     simpa only [nilradical, Ideal.zero_eq_bot, Ideal.map_bot] using
@@ -591,8 +590,8 @@ private lemma nilpotent_mem_nilradical_map
 private lemma mem_nilradical_of_fractional_images_eq_zero
     (A : Type*) [CommRing A] (a : A)
     (ha : ∀ p : {q : PrimeSpectrum A // q.asIdeal ∈ minimalPrimes A},
-      algebraMap (A ⧸ p.val.asIdeal) (FractionRing (A ⧸ p.val.asIdeal))
-        (Ideal.Quotient.mk p.val.asIdeal a) = 0) : a ∈ nilradical A := by
+      algebraMap (A ⧸ p.1.asIdeal) (FractionRing (A ⧸ p.1.asIdeal))
+        (Ideal.Quotient.mk p.1.asIdeal a) = 0) : a ∈ nilradical A := by
   rw [nilradical_eq_sInf_minimalPrimes, Ideal.mem_sInf]
   intro p hp
   have : p.IsPrime := hp.isPrime
@@ -610,7 +609,7 @@ public theorem exists_mem_maximalIdeal_radical_span_eq_of_isIntegral
     (A : Type u) [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
     (hdim : ringKrullDim A = 1) :
     let L := ∀ p : {q : PrimeSpectrum A // q.asIdeal ∈ minimalPrimes A},
-      Localization.AtPrime p.val.asIdeal
+      Localization.AtPrime p.1.asIdeal
     ∀ (K : Type v) [CommRing K] (f : K →+* L), f.IsIntegral →
       ∃ a : A, a ∈ IsLocalRing.maximalIdeal A ∧
         (∃ x : K, f x = algebraMap A L a) ∧
@@ -619,7 +618,7 @@ public theorem exists_mem_maximalIdeal_radical_span_eq_of_isIntegral
   dsimp only
   intro K _ f hf
   let P := {q : PrimeSpectrum A // q.asIdeal ∈ minimalPrimes A}
-  let L := ∀ p : P, Localization.AtPrime p.val.asIdeal
+  let L := ∀ p : P, Localization.AtPrime p.1.asIdeal
   let ρ := minimalLocalizationProductToFractionProduct A
   let f' := ρ.comp f
   have hf' : f'.IsIntegral := hf.trans f ρ
@@ -629,8 +628,8 @@ public theorem exists_mem_maximalIdeal_radical_span_eq_of_isIntegral
   have hρ : ρ (f (x ^ n) - algebraMap A L a) = 0 := by
     rw [map_sub]
     ext p
-    change ρ (f (x ^ n)) p - minimalLocalizationToFractionRing p.val.asIdeal
-      (algebraMap A (Localization.AtPrime p.val.asIdeal) a) = 0
+    show ρ (f (x ^ n)) p - minimalLocalizationToFractionRing p.1.asIdeal
+      (algebraMap A (Localization.AtPrime p.1.asIdeal) a) = 0
     rw [minimalLocalizationToFractionRing_algebraMap, hea p]
     simp only [f', RingHom.comp_apply, map_pow, Pi.pow_apply, sub_self]
   have hnil := isNilpotent_of_fractional_image_eq_zero A _ hρ
@@ -639,12 +638,12 @@ public theorem exists_mem_maximalIdeal_radical_span_eq_of_isIntegral
   obtain ⟨k, hk, b, hb⟩ :=
     IsLocalRing.exists_pow_mem_range_of_sub_mem_nilradical_map A hdim (f (x ^ n)) a ha hmem
   have hbp : ∀ p : P,
-      algebraMap (A ⧸ p.val.asIdeal) (FractionRing (A ⧸ p.val.asIdeal))
-        (Ideal.Quotient.mk p.val.asIdeal b) = f' x p ^ (n * k) := by
+      algebraMap (A ⧸ p.1.asIdeal) (FractionRing (A ⧸ p.1.asIdeal))
+        (Ideal.Quotient.mk p.1.asIdeal b) = f' x p ^ (n * k) := by
     intro p
     have h := congrArg (fun y : L => ρ y p) hb
-    change minimalLocalizationToFractionRing p.val.asIdeal
-      (algebraMap A (Localization.AtPrime p.val.asIdeal) b) = _ at h
+    change minimalLocalizationToFractionRing p.1.asIdeal
+      (algebraMap A (Localization.AtPrime p.1.asIdeal) b) = _ at h
     rw [minimalLocalizationToFractionRing_algebraMap] at h
     simpa only [f', RingHom.comp_apply, map_pow, Pi.pow_apply, ← pow_mul] using h
   have hba : b - a ^ k ∈ nilradical A :=
@@ -662,7 +661,7 @@ public theorem exists_mem_maximalIdeal_radical_span_eq_of_isIntegral
     have : p.IsPrime := hp.isPrime
     let q : P := ⟨⟨p, hp.isPrime⟩, hp⟩
     have he := hbp q
-    rw [show Ideal.Quotient.mk q.val.asIdeal b = 0 from
+    rw [show Ideal.Quotient.mk q.1.asIdeal b = 0 from
       Ideal.Quotient.eq_zero_iff_mem.mpr hbp', map_zero] at he
     exact pow_ne_zero (n * k) (hxn q) he.symm
 

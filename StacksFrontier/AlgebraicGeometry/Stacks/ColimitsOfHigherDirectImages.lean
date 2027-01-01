@@ -54,20 +54,28 @@ it to statements about its values at the objects of `𝒴` is
 of presheaves being exact, the value at `y` of the derived presheaf direct image is the derived
 functor of `AlgebraicGeometry.Stack.fibreSections` at `y`.
 
-**The second step is the hypothesis `h` of the results below.** It is discharged, for `f`
-quasi-compact and quasi-separated, in
-`StacksFrontier/AlgebraicGeometry/Stacks/ColimitsOfHigherDirectImagesQcqs.lean`: the value half of
-Stacks 075G (`AlgebraicGeometry.Stack.rightDerivedFibreSectionsIso`, using Stacks 06X1 for the
-pullback along the first projection of the 2-fibre product) and Stacks 0GQV for the
-quasi-compact and quasi-separated 2-fibre products over affine objects. That file proves
-**Stacks 0GQW** at the source's hypotheses, as
-`AlgebraicGeometry.Stack.preservesColimitsOfShape_rightDerived_abelianDirectImage_fppf_of_qcqs`
-and
-`AlgebraicGeometry.Stack.preservesColimitsOfShape_rightDerived_abelianDirectImage_etale_of_qcqs`,
-and carries the tag.
+**The second step is the hypothesis `h` of the results below**, and is not available. It needs
+two things this library does not have.
 
-The results below take `h` for every object of `𝒴` and are stated for an arbitrary diagram
-shape; they are the reduction lemmas, not the tag.
+* The *value* half of Stacks 075G: that `AlgebraicGeometry.Stack.fibreSections` at `y` is global
+  sections on the 2-fibre product `(Sch/V)_τ ×_{y, 𝒴} 𝒳` composed with the pullback along its
+  first projection, and that the derived functors therefore agree. As recorded in the module
+  docstring of
+  `StacksFrontier/AlgebraicGeometry/Stacks/Sheaves/HigherDirectImageSheafification.lean`, that needs
+  the preservation of injective abelian sheaves by that pullback, which is Stacks 06X1 and is not
+  in this library.
+* Stacks 0GQV for the 2-fibre product. The library's form, `AlgebraicGeometry.Stack`
+  `.isIso_colimit_post_rightDerived_globalSections_fppf_of_isQuasiCompactStack`,
+  still assumes conditions (3) and (4) of Stacks 0GN4; so even with the value half of Stacks 075G
+  in hand, `h` would not follow. Quasi-separatedness of `f` enters the source exactly through
+  those two conditions, by way of Stacks 075S.
+
+So Stacks 0GQW does genuinely rest on Stacks 0GQV: the local statement `h` is the cohomology of
+a 2-fibre product of `f`, and there is no route to it from the sheafification formula alone.
+
+Because quasi-compactness and quasi-separatedness of `f` are used by the source only to derive
+`h`, they appear in no statement below; the hypothesis `h` stands in for them, and the results
+are correspondingly stated for an arbitrary diagram shape rather than only a filtered one.
 
 ## Implementation notes
 

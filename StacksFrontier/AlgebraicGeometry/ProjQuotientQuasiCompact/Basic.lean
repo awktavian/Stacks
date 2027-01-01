@@ -114,7 +114,7 @@ theorem exists_finite_degreeOne_cover [CompactSpace (AlgebraicGeometry.Proj 𝒮
     (hgen : Algebra.adjoin (𝒮 0) ((𝒮 1 : Set S)) = ⊤) :
     ∃ t : Finset (𝒮 1),
       ⨆ j : {x : 𝒮 1 // x ∈ t}, Proj.basicOpen 𝒮 ((j : 𝒮 1) : S) = ⊤ := by
-  obtain ⟨t, ht⟩ := IsCompactElement.exists_finset_of_le_iSup
+  obtain ⟨t, ht⟩ := CompleteLattice.IsCompactElement.exists_finset_of_le_iSup _
     ((TopologicalSpace.Opens.isCompactElement_iff (⊤ : (AlgebraicGeometry.Proj 𝒮).Opens)).2
       isCompact_univ) _
     (Stacks.AlgebraicGeometry.ProjDegreeOne.iSup_basicOpen_degreeOne_eq_top 𝒮 hgen).ge
@@ -145,7 +145,7 @@ theorem saturationIdentification_of_compactSpace [CompactSpace (AlgebraicGeometr
     SaturationIdentification 𝒮 i :=
   Stacks.ProjQuotientFiniteCover.saturationIdentification_of_cover 𝒮 hgen
     (fun j : {x : 𝒮 1 // x ∈ degreeOneCover 𝒮 hgen} => ((j : 𝒮 1) : S))
-    (fun j => (j : 𝒮 1).property) (degreeOneCover_spec 𝒮 hgen) i
+    (fun j => (j : 𝒮 1).2) (degreeOneCover_spec 𝒮 hgen) i
 
 /-- `Z` and `Proj (𝒮 / I(Z))` cut out the same ideal sheaf of `Proj 𝒮`. -/
 theorem ker_eq_ker_ambientHom_of_compactSpace [CompactSpace (AlgebraicGeometry.Proj 𝒮)]
@@ -154,7 +154,7 @@ theorem ker_eq_ker_ambientHom_of_compactSpace [CompactSpace (AlgebraicGeometry.P
     i.ker = (ambientHom 𝒮 i).ker :=
   Stacks.ProjQuotientFiniteCover.ker_eq_ker_ambientHom_of_cover 𝒮 hgen
     (fun j : {x : 𝒮 1 // x ∈ degreeOneCover 𝒮 hgen} => ((j : 𝒮 1) : S))
-    (fun j => (j : 𝒮 1).property) (degreeOneCover_spec 𝒮 hgen) i
+    (fun j => (j : 𝒮 1).2) (degreeOneCover_spec 𝒮 hgen) i
 
 /-- **The isomorphism `Z ≅ Proj (𝒮 / I(Z))`** for a quasi-compact `Proj 𝒮` over a graded ring
 generated in degree one. It is the lift of `i` through the closed immersion
@@ -167,7 +167,7 @@ def projQuotientIso [CompactSpace (AlgebraicGeometry.Proj 𝒮)]
     Z ≅ projQuotient 𝒮 i :=
   Stacks.ProjQuotientFiniteCover.projQuotientIso_of_cover 𝒮 hgen
     (fun j : {x : 𝒮 1 // x ∈ degreeOneCover 𝒮 hgen} => ((j : 𝒮 1) : S))
-    (fun j => (j : 𝒮 1).property) (degreeOneCover_spec 𝒮 hgen) i
+    (fun j => (j : 𝒮 1).2) (degreeOneCover_spec 𝒮 hgen) i
 
 /-- **The isomorphism is canonical**: it is compatible with the two morphisms to `Proj 𝒮`, so it
 is an equality of closed subschemes of `Proj 𝒮` and not merely an abstract isomorphism. -/
@@ -178,7 +178,7 @@ theorem projQuotientIso_hom_comp_ambientHom [CompactSpace (AlgebraicGeometry.Pro
     (projQuotientIso 𝒮 hgen i).hom ≫ ambientHom 𝒮 i = i :=
   Stacks.ProjQuotientFiniteCover.projQuotientIso_of_cover_hom_comp_ambientHom 𝒮 hgen
     (fun j : {x : 𝒮 1 // x ∈ degreeOneCover 𝒮 hgen} => ((j : 𝒮 1) : S))
-    (fun j => (j : 𝒮 1).property) (degreeOneCover_spec 𝒮 hgen) i
+    (fun j => (j : 𝒮 1).2) (degreeOneCover_spec 𝒮 hgen) i
 
 /-- **Every clause of the presentation of a closed subscheme of `Proj 𝒮` as a `Proj`**, for a
 quasi-compact `Proj 𝒮` over a graded ring generated in degree one. -/

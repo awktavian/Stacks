@@ -47,13 +47,13 @@ holds as an equality of functors, and its derived form is the isomorphism
 * [Stacks Project, Tag 071N](https://stacks.math.columbia.edu/tag/071N)
 -/
 
-attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 namespace AlgebraicGeometry.SmallEtale
 
@@ -149,20 +149,20 @@ public def rightDerivedPushforwardOverFunctorObjIso
       ((localizedPushforwardBaseChange B a V).rightDerived n).obj
         ((SheafOfModules.overFunctor.{u} (structureSheaf B X.obj X.property)
           ((smallEtaleBaseChange B a).obj V)).obj 𝓕) :=
-  haveI : PreservesFiniteLimits
+  haveI hYlim : PreservesFiniteLimits
       (SheafOfModules.overFunctor.{u} (structureSheaf B Y.obj Y.property) V) :=
     (Stacks.Cohomology.Localization.OfEssentiallySmall.restriction_exact
       (topology B Y.obj Y.property) (structureSheaf B Y.obj Y.property) V).1
-  haveI : PreservesFiniteColimits
+  haveI hYcol : PreservesFiniteColimits
       (SheafOfModules.overFunctor.{u} (structureSheaf B Y.obj Y.property) V) :=
     (Stacks.Cohomology.Localization.OfEssentiallySmall.restriction_exact
       (topology B Y.obj Y.property) (structureSheaf B Y.obj Y.property) V).2
-  haveI : PreservesFiniteLimits
+  haveI hXlim : PreservesFiniteLimits
       (SheafOfModules.overFunctor.{u} (structureSheaf B X.obj X.property)
         ((smallEtaleBaseChange B a).obj V)) :=
     (Stacks.Cohomology.Localization.OfEssentiallySmall.restriction_exact
       (topology B X.obj X.property) (structureSheaf B X.obj X.property) _).1
-  haveI : (SheafOfModules.overFunctor.{u} (structureSheaf B X.obj X.property)
+  haveI hXinj : (SheafOfModules.overFunctor.{u} (structureSheaf B X.obj X.property)
       ((smallEtaleBaseChange B a).obj V)).PreservesInjectiveObjects :=
     Stacks.Cohomology.Localization.preservesInjectiveObjects_overFunctor_of_essentiallySmall
       (topology B X.obj X.property) (structureSheaf B X.obj X.property) _

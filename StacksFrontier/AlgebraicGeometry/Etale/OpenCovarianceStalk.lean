@@ -80,9 +80,9 @@ variable (B : BigEtaleSite.{u}) {X' X Y : B.Scheme} (j : X' ⟶ X) (f : X ⟶ Y)
 /-- A point of the geometric fibre of `j ≫ f` gives a point of the geometric fibre of `f`, by
 composing with the open immersion. -/
 public def openFiberPoint (x : GeometricFiberPoint B (j ≫ f) s) : GeometricFiberPoint B f s :=
-  ⟨x.val ≫ B.inclusion.map j, by
+  ⟨x.1 ≫ B.inclusion.map j, by
     rw [Category.assoc, ← Functor.map_comp]
-    exact x.property⟩
+    exact x.2⟩
 
 /-- The inclusion of geometric fibres is injective, an open immersion being a monomorphism. -/
 public theorem openFiberPoint_injective : Function.Injective (openFiberPoint B j f s) :=
@@ -132,7 +132,7 @@ public theorem fiberPointLift_openBaseChangeHom (V : SmallEtale B Y.obj Y.proper
             B.inclusion.map (pullback.fst V.obj.hom (j ≫ f)) :=
           congrArg (fun m => fiberPointLift B (j ≫ f) s V u x ≫ m)
             (openBaseChangeHom_comp B j f V)
-      _ = u.val := fiberPointLift_comp_fst B (j ≫ f) s V u x
+      _ = u.1 := fiberPointLift_comp_fst B (j ≫ f) s V u x
       _ = fiberPointLift B f s V u (openFiberPoint B j f s x) ≫
             B.inclusion.map (pullback.fst V.obj.hom f) :=
           (fiberPointLift_comp_fst B f s V u (openFiberPoint B j f s x)).symm
@@ -147,7 +147,7 @@ public theorem fiberPointLift_openBaseChangeHom (V : SmallEtale B Y.obj Y.proper
       _ = (fiberPointLift B (j ≫ f) s V u x ≫
             B.inclusion.map (pullback.snd V.obj.hom (j ≫ f))) ≫ B.inclusion.map j :=
           (Category.assoc _ _ _).symm
-      _ = x.val ≫ B.inclusion.map j :=
+      _ = x.1 ≫ B.inclusion.map j :=
           congrArg (fun m => m ≫ B.inclusion.map j)
             (fiberPointLift_comp_snd B (j ≫ f) s V u x)
       _ = fiberPointLift B f s V u (openFiberPoint B j f s x) ≫
@@ -159,7 +159,7 @@ when its image lifts into the canonical open of the image support. -/
 public theorem hasFiberLift_openFiberPoint_iff (V : SmallEtale B Y.obj Y.property)
     (u : (geometricPointFiber B Y.obj Y.property s).obj V)
     (E : FiniteSupport B (j ≫ f) V) (D : FiniteSupport B f V)
-    (hD : D.val = (openBaseChangeHom B j f V).base '' E.val)
+    (hD : D.1 = (openBaseChangeHom B j f V).base '' E.1)
     (x : GeometricFiberPoint B (j ≫ f) s) :
     HasFiberLift B f s V u D (openFiberPoint B j f s x) ↔
       HasFiberLift B (j ≫ f) s V u E x := by
@@ -168,7 +168,7 @@ public theorem hasFiberLift_openFiberPoint_iff (V : SmallEtale B Y.obj Y.propert
     congrArg (fun m => m.base (default : ↥s.source))
       (fiberPointLift_openBaseChangeHom B j f s V u x).symm
   have hpre := openBaseChangeHom_supportOpen_preimage B j f V E D hD
-  change (fiberPointLift B f s V u (openFiberPoint B j f s x)).base default ∈
+  show (fiberPointLift B f s V u (openFiberPoint B j f s x)).base default ∈
       (finiteSupportOpen B f V D : Set _) ↔
     (fiberPointLift B (j ≫ f) s V u x).base default ∈
       (finiteSupportOpen B (j ≫ f) V E : Set _)
@@ -191,22 +191,18 @@ public theorem etaleGerm_pullbackSectionAlongHom (t : GeometricPoint X'.obj)
     (W' : SmallEtale B X'.obj X'.property)
     (q' : (geometricPointFiber B X'.obj X'.property t).obj W')
     (b : W' ⟶ (smallEtaleBaseChange B j).obj W)
-    (hb : q'.val ≫ (SmallEtale.toScheme B X'.obj X'.property).map b ≫
-      B.inclusion.map (pullback.fst W.obj.hom j) = q.val)
+    (hb : q'.1 ≫ (SmallEtale.toScheme B X'.obj X'.property).map b ≫
+      B.inclusion.map (pullback.fst W.obj.hom j) = q.1)
     (τ : F.obj.obj (op W)) :
-    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj
-      X'.property
     (etaleStalkSmallEtalePullObjIso B j t AddCommGrpCat.{max (u + 1) v} F).hom
         (etaleGerm B X'.obj X'.property t ((openRestriction.{u, v} B j).obj F).obj W' q'
           (pullbackSectionAlongHom B j AddCommGrpCat.{max (u + 1) v} F W W' b τ)) =
-      etaleGerm B X.obj X.property (t.map (B.inclusion.map j)) F.obj W q τ :=
-  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj X'.property
-  by
+      etaleGerm B X.obj X.property (t.map (B.inclusion.map j)) F.obj W q τ := by
   have h := ConcreteCategory.congr_hom
     (etaleStalkSmallEtalePullObjIso_germ B j t AddCommGrpCat.{max (u + 1) v} F
-      ((geometricPointFiber B X'.obj X'.property t).elementsMk W' q')
-      ((geometricPointFiber B X.obj X.property
-        (t.map (B.inclusion.map j))).elementsMk W q) b hb) τ
+      (⟨W', q'⟩ : (geometricPointFiber B X'.obj X'.property t).Elements)
+      (⟨W, q⟩ : (geometricPointFiber B X.obj X.property
+        (t.map (B.inclusion.map j))).Elements) b hb) τ
   simp only [ConcreteCategory.comp_apply] at h
   exact h
 
@@ -222,12 +218,9 @@ variable (B : BigEtaleSite.{u}) {X' X Y : B.Scheme} (j : X' ⟶ X) (f : X ⟶ Y)
 /-- The identification of the stalk of the restriction `F|_{X'}` at a point of the geometric fibre
 of `j ≫ f` with the stalk of `F` at its image in the geometric fibre of `f`. -/
 public abbrev openFiberStalkIso (x : GeometricFiberPoint B (j ≫ f) s) :
-    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj
-      X'.property
     etaleStalk B X'.obj X'.property (x.toGeometricPoint B (j ≫ f) s)
         ((openRestriction.{u, v} B j).obj F).obj ≅
       etaleStalk B X.obj X.property ((openFiberPoint B j f s x).toGeometricPoint B f s) F.obj :=
-  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj X'.property
   etaleStalkSmallEtalePullObjIso B j (x.toGeometricPoint B (j ≫ f) s)
     AddCommGrpCat.{max (u + 1) v} F
 
@@ -237,44 +230,44 @@ open of the image support. -/
 public theorem openObjectLift_covarianceOpenMap (V : SmallEtale B Y.obj Y.property)
     (u : (geometricPointFiber B Y.obj Y.property s).obj V)
     (E : FiniteSupport B (j ≫ f) V) (D : FiniteSupport B f V)
-    (hD : D.val = (openBaseChangeHom B j f V).base '' E.val)
+    (hD : D.1 = (openBaseChangeHom B j f V).base '' E.1)
     (x : GeometricFiberPoint B (j ≫ f) s)
     (h' : HasFiberLift B (j ≫ f) s V u E x)
     (h : HasFiberLift B f s V u D (openFiberPoint B j f s x)) :
     (openObjectLift B X'.obj X'.property (x.toGeometricPoint B (j ≫ f) s)
           (baseChange B (j ≫ f) V) (fiberPointElement B (j ≫ f) s V u x)
-          (finiteSupportOpen B (j ≫ f) V E) h').val ≫
+          (finiteSupportOpen B (j ≫ f) V E) h').1 ≫
         (SmallEtale.toScheme B X'.obj X'.property).map (covarianceOpenMap B j f V E D hD) ≫
           B.inclusion.map (pullback.fst ((finiteSupportOpenObject B f V D).obj.hom) j) =
       (openObjectLift B X.obj X.property ((openFiberPoint B j f s x).toGeometricPoint B f s)
         (baseChange B f V) (fiberPointElement B f s V u (openFiberPoint B j f s x))
-        (finiteSupportOpen B f V D) h).val := by
+        (finiteSupportOpen B f V D) h).1 := by
   refine (cancel_mono (finiteSupportOpen B f V D).ι).1 ?_
   calc ((openObjectLift B X'.obj X'.property (x.toGeometricPoint B (j ≫ f) s)
           (baseChange B (j ≫ f) V) (fiberPointElement B (j ≫ f) s V u x)
-          (finiteSupportOpen B (j ≫ f) V E) h').val ≫
+          (finiteSupportOpen B (j ≫ f) V E) h').1 ≫
         (SmallEtale.toScheme B X'.obj X'.property).map (covarianceOpenMap B j f V E D hD) ≫
           B.inclusion.map (pullback.fst ((finiteSupportOpenObject B f V D).obj.hom) j)) ≫
         (finiteSupportOpen B f V D).ι
       = (openObjectLift B X'.obj X'.property (x.toGeometricPoint B (j ≫ f) s)
           (baseChange B (j ≫ f) V) (fiberPointElement B (j ≫ f) s V u x)
-          (finiteSupportOpen B (j ≫ f) V E) h').val ≫
+          (finiteSupportOpen B (j ≫ f) V E) h').1 ≫
           ((SmallEtale.toScheme B X'.obj X'.property).map (covarianceOpenMap B j f V E D hD) ≫
             B.inclusion.map (pullback.fst ((finiteSupportOpenObject B f V D).obj.hom) j) ≫
             (finiteSupportOpen B f V D).ι) := by
         simp only [Category.assoc]
     _ = (openObjectLift B X'.obj X'.property (x.toGeometricPoint B (j ≫ f) s)
           (baseChange B (j ≫ f) V) (fiberPointElement B (j ≫ f) s V u x)
-          (finiteSupportOpen B (j ≫ f) V E) h').val ≫
+          (finiteSupportOpen B (j ≫ f) V E) h').1 ≫
           ((finiteSupportOpen B (j ≫ f) V E).ι ≫ openBaseChangeHom B j f V) :=
         congrArg (fun m => (openObjectLift B X'.obj X'.property
             (x.toGeometricPoint B (j ≫ f) s) (baseChange B (j ≫ f) V)
             (fiberPointElement B (j ≫ f) s V u x)
-            (finiteSupportOpen B (j ≫ f) V E) h').val ≫ m)
+            (finiteSupportOpen B (j ≫ f) V E) h').1 ≫ m)
           (covarianceOpenMap_commutes B j f V E D hD)
     _ = ((openObjectLift B X'.obj X'.property (x.toGeometricPoint B (j ≫ f) s)
           (baseChange B (j ≫ f) V) (fiberPointElement B (j ≫ f) s V u x)
-          (finiteSupportOpen B (j ≫ f) V E) h').val ≫
+          (finiteSupportOpen B (j ≫ f) V E) h').1 ≫
           (finiteSupportOpen B (j ≫ f) V E).ι) ≫ openBaseChangeHom B j f V :=
         (Category.assoc _ _ _).symm
     _ = fiberPointLift B (j ≫ f) s V u x ≫ openBaseChangeHom B j f V :=
@@ -287,7 +280,7 @@ public theorem openObjectLift_covarianceOpenMap (V : SmallEtale B Y.obj Y.proper
     _ = (openObjectLift B X.obj X.property
           ((openFiberPoint B j f s x).toGeometricPoint B f s) (baseChange B f V)
           (fiberPointElement B f s V u (openFiberPoint B j f s x))
-          (finiteSupportOpen B f V D) h).val ≫ (finiteSupportOpen B f V D).ι :=
+          (finiteSupportOpen B f V D) h).1 ≫ (finiteSupportOpen B f V D).ι :=
         (openObjectLift_comp_ι B X.obj X.property
           ((openFiberPoint B j f s x).toGeometricPoint B f s) (baseChange B f V)
           (fiberPointElement B f s V u (openFiberPoint B j f s x))
@@ -303,18 +296,14 @@ public theorem fiberStalkComponent_covarianceSectionMap
     (u : (geometricPointFiber B Y.obj Y.property s).obj V)
     (E : FiniteSupport B (j ≫ f) V)
     (a : supportedSections B X'.obj X'.property ((openRestriction.{u, v} B j).obj F)
-      (baseChange B (j ≫ f) V) E.val (finiteSupport_isLocallyClosed B (j ≫ f) V E))
+      (baseChange B (j ≫ f) V) E.1 (finiteSupport_isLocallyClosed B (j ≫ f) V E))
     (x : GeometricFiberPoint B (j ≫ f) s) :
-    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj
-      X'.property
     fiberStalkComponent.{u, max (u + 1) v} B f s F V u (imageFiniteSupport B j f V E)
         (covarianceSectionMap B j f F V E _ (imageFiniteSupport_coe B j f V E) a)
         (openFiberPoint B j f s x) =
       (openFiberStalkIso.{u, v} B j f F s x).hom
         (fiberStalkComponent.{u, max (u + 1) v} B (j ≫ f) s
-          ((openRestriction.{u, v} B j).obj F) V u E a x) :=
-  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj X'.property
-  by
+          ((openRestriction.{u, v} B j).obj F) V u E a x) := by
   by_cases h' : HasFiberLift B (j ≫ f) s V u E x
   · have h : HasFiberLift B f s V u (imageFiniteSupport B j f V E)
         (openFiberPoint B j f s x) :=
@@ -370,7 +359,7 @@ public theorem exists_openFiberPoint_of_mem_image (V : SmallEtale B Y.obj Y.prop
   set g := IsOpenImmersion.lift (openBaseChangeHom B j f V) (fiberPointLift B f s V u y) hr
   have hfac : g ≫ openBaseChangeHom B j f V = fiberPointLift B f s V u y :=
     IsOpenImmersion.lift_fac _ _ hr
-  have hfst : g ≫ B.inclusion.map (pullback.fst V.obj.hom (j ≫ f)) = u.val :=
+  have hfst : g ≫ B.inclusion.map (pullback.fst V.obj.hom (j ≫ f)) = u.1 :=
     calc g ≫ B.inclusion.map (pullback.fst V.obj.hom (j ≫ f))
         = g ≫ (openBaseChangeHom B j f V ≫
             B.inclusion.map (pullback.fst V.obj.hom f)) :=
@@ -379,7 +368,7 @@ public theorem exists_openFiberPoint_of_mem_image (V : SmallEtale B Y.obj Y.prop
             B.inclusion.map (pullback.fst V.obj.hom f) := (Category.assoc _ _ _).symm
       _ = fiberPointLift B f s V u y ≫ B.inclusion.map (pullback.fst V.obj.hom f) :=
           congrArg (fun m => m ≫ B.inclusion.map (pullback.fst V.obj.hom f)) hfac
-      _ = u.val := fiberPointLift_comp_fst B f s V u y
+      _ = u.1 := fiberPointLift_comp_fst B f s V u y
   refine ⟨⟨g ≫ B.inclusion.map (pullback.snd V.obj.hom (j ≫ f)), ?_⟩, Subtype.ext ?_⟩
   · calc (g ≫ B.inclusion.map (pullback.snd V.obj.hom (j ≫ f))) ≫
           B.inclusion.map (j ≫ f)
@@ -391,9 +380,9 @@ public theorem exists_openFiberPoint_of_mem_image (V : SmallEtale B Y.obj Y.prop
             (((IsPullback.of_hasPullback V.obj.hom (j ≫ f)).map B.inclusion).w).symm
       _ = (g ≫ B.inclusion.map (pullback.fst V.obj.hom (j ≫ f))) ≫
             B.inclusion.map V.obj.hom := (Category.assoc _ _ _).symm
-      _ = u.val ≫ B.inclusion.map V.obj.hom :=
+      _ = u.1 ≫ B.inclusion.map V.obj.hom :=
           congrArg (fun m => m ≫ B.inclusion.map V.obj.hom) hfst
-      _ = s.hom := u.property
+      _ = s.hom := u.2
   · calc (g ≫ B.inclusion.map (pullback.snd V.obj.hom (j ≫ f))) ≫ B.inclusion.map j
         = g ≫ (B.inclusion.map (pullback.snd V.obj.hom (j ≫ f)) ≫ B.inclusion.map j) :=
           Category.assoc _ _ _
@@ -404,7 +393,7 @@ public theorem exists_openFiberPoint_of_mem_image (V : SmallEtale B Y.obj Y.prop
             B.inclusion.map (pullback.snd V.obj.hom f) := (Category.assoc _ _ _).symm
       _ = fiberPointLift B f s V u y ≫ B.inclusion.map (pullback.snd V.obj.hom f) :=
           congrArg (fun m => m ≫ B.inclusion.map (pullback.snd V.obj.hom f)) hfac
-      _ = y.val := fiberPointLift_comp_snd B f s V u y
+      _ = y.1 := fiberPointLift_comp_snd B f s V u y
 
 /-- **Stacks Project, Tag 0F6S part (1)** on a colimit generator, in a summand outside the image
 of the geometric fibre of `j ≫ f`: the germ of the extended section vanishes there, the extended
@@ -414,9 +403,9 @@ public theorem fiberStalkComponent_covarianceSectionMap_eq_zero
     (V : SmallEtale B Y.obj Y.property)
     (u : (geometricPointFiber B Y.obj Y.property s).obj V)
     (E : FiniteSupport B (j ≫ f) V) (D : FiniteSupport B f V)
-    (hD : D.val = (openBaseChangeHom B j f V).base '' E.val)
+    (hD : D.1 = (openBaseChangeHom B j f V).base '' E.1)
     (a : supportedSections B X'.obj X'.property ((openRestriction.{u, v} B j).obj F)
-      (baseChange B (j ≫ f) V) E.val (finiteSupport_isLocallyClosed B (j ≫ f) V E))
+      (baseChange B (j ≫ f) V) E.1 (finiteSupport_isLocallyClosed B (j ≫ f) V E))
     (y : GeometricFiberPoint B f s)
     (hy : ∀ x : GeometricFiberPoint B (j ≫ f) s, openFiberPoint B j f s x ≠ y) :
     fiberStalkComponent.{u, max (u + 1) v} B f s F V u D
@@ -440,12 +429,12 @@ public def finiteSupportStalkGenerator {S T : B.Scheme} (g : S ⟶ T)
     [LocallyOfFiniteType (B.inclusion.map g)] [LocallyQuasiFinite (B.inclusion.map g)]
     (G : Sheaf (SmallEtale.topology B S.obj S.property) AddCommGrpCat.{max (u + 1) v})
     (t : GeometricPoint T.obj)
-    (U : (geometricPointFiber B T.obj T.property t).Elements) (E : FiniteSupport B g U.obj) :
-    (finiteSupportDiagram B g G U.obj).obj E ⟶
+    (U : (geometricPointFiber B T.obj T.property t).Elements) (E : FiniteSupport B g U.1) :
+    (finiteSupportDiagram B g G U.1).obj E ⟶
       etaleStalk B T.obj T.property t
         ((finiteSupportPushforward.{u, max (u + 1) v} B g
           (fun _ => inferInstance)).val.obj G) :=
-  finiteSupportPushforwardGenerator B g G U.obj E ≫
+  finiteSupportPushforwardGenerator B g G U.1 E ≫
     colimit.ι (etaleStalkDiagram B T.obj T.property t
       ((finiteSupportPushforward.{u, max (u + 1) v} B g
         (fun _ => inferInstance)).val.obj G)) (op U)
@@ -456,9 +445,9 @@ public theorem finiteSupportStalkGenerator_def {S T : B.Scheme} (g : S ⟶ T)
     [LocallyOfFiniteType (B.inclusion.map g)] [LocallyQuasiFinite (B.inclusion.map g)]
     (G : Sheaf (SmallEtale.topology B S.obj S.property) AddCommGrpCat.{max (u + 1) v})
     (t : GeometricPoint T.obj)
-    (U : (geometricPointFiber B T.obj T.property t).Elements) (E : FiniteSupport B g U.obj) :
+    (U : (geometricPointFiber B T.obj T.property t).Elements) (E : FiniteSupport B g U.1) :
     finiteSupportStalkGenerator.{u, v} B g G t U E =
-      finiteSupportPushforwardGenerator B g G U.obj E ≫
+      finiteSupportPushforwardGenerator B g G U.1 E ≫
         colimit.ι (etaleStalkDiagram B T.obj T.property t
           ((finiteSupportPushforward.{u, max (u + 1) v} B g
             (fun _ => inferInstance)).val.obj G)) (op U) :=
@@ -495,7 +484,7 @@ public def openCovarianceStalkMap :
         ((finiteSupportPushforward.{u, max (u + 1) v} B f
           (fun _ => inferInstance)).val.obj F) :=
   colim.map (Functor.whiskerLeft
-    (Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op
+    (CategoryOfElements.π (geometricPointFiber B Y.obj Y.property s)).op
     ((openCovariancePresheafMap.{u, v} B j f).val.app F))
 
 /-- On a generator of the stalk the covariance map of Stacks 0F6S is extension by zero of the

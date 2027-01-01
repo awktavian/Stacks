@@ -278,7 +278,7 @@ theorem cechLocalizationTriangle_distinguished (M : ModuleCat.{max u v} R) :
     (DerivedCategory.mappingCone_triangle_distinguished (extendedCechAugmentation f M)) _ ?_
   refine Triangle.isoMk _ _ (cechComparisonIso.{v} f I hI hIf M) (singleIsoQ.{v} (R := R) M)
     (Iso.refl _) ?_ ?_ ?_
-  · change (Dualizing.localCohomologyAdjunction R I hI).counit.app
+  · show (Dualizing.localCohomologyAdjunction R I hI).counit.app
         ((DerivedCategory.singleFunctor (ModuleCat.{max u v} R) 0).obj M) ≫
         (singleIsoQ.{v} (R := R) M).hom =
       (cechComparisonIso.{v} f I hI hIf M).hom ≫
@@ -287,16 +287,16 @@ theorem cechLocalizationTriangle_distinguished (M : ModuleCat.{max u v} R) :
     exact (congrArg (fun x => x ≫ (singleIsoQ.{v} (R := R) M).hom)
       (cechComparisonIso_hom_comp_augmentation f I hI hIf M)).symm.trans
       (Category.assoc _ _ _)
-  · change (cechRestriction.{v} f).app M ≫ (Iso.refl _).hom =
+  · show (cechRestriction.{v} f).app M ≫ (Iso.refl _).hom =
       (singleIsoQ.{v} (R := R) M).hom ≫ DerivedCategory.Q.map (cechConeInr.{v} f M)
     rw [Iso.refl_hom, Category.comp_id]
     rfl
-  · change (cechBoundary.{v} f I hI hIf).app M ≫
+  · show (cechBoundary.{v} f I hI hIf).app M ≫
         ((cechComparisonIso.{v} f I hI hIf M).hom)⟦(1 : ℤ)⟧' =
       (Iso.refl _).hom ≫ DerivedCategory.Q.map (cechConeDelta.{v} f M) ≫
         (DerivedCategory.Q.commShiftIso (1 : ℤ)).hom.app (extendedCechComplex f M)
     rw [Iso.refl_hom, Category.id_comp]
-    change (DerivedCategory.Q.map (cechConeDelta.{v} f M) ≫
+    show (DerivedCategory.Q.map (cechConeDelta.{v} f M) ≫
         (DerivedCategory.Q.commShiftIso (1 : ℤ)).hom.app (extendedCechComplex f M) ≫
           ((cechComparisonIso.{v} f I hI hIf M).inv)⟦(1 : ℤ)⟧') ≫
         ((cechComparisonIso.{v} f I hI hIf M).hom)⟦(1 : ℤ)⟧' = _
@@ -332,8 +332,8 @@ def localizationTriangleDataOfSectionsIso
         ((cechRestriction.{v} f).app M)
           ((DerivedCategory.singleFunctorCompHomologyFunctorIso
             (ModuleCat.{max u v} R) 0).inv.app M m)) =
-        ⟨fun x ↦ LocalizedModule.mk m (1 : x.val.asIdeal.primeCompl),
-          fun x ↦ ⟨_, x.property, 𝟙 _, m, 1, fun y ↦ ⟨by simp [Ideal.IsPrime.one_notMem], rfl⟩⟩⟩) :
+        ⟨fun x ↦ LocalizedModule.mk m (1 : x.1.asIdeal.primeCompl),
+          fun x ↦ ⟨_, x.2, 𝟙 _, m, 1, fun y ↦ ⟨by simp [Ideal.IsPrime.one_notMem], rfl⟩⟩⟩) :
     LocalizationTriangleData.{u, max u v} R I hI where
   complement := cechComplementFunctor.{v} f
   restriction := cechRestriction.{v} f

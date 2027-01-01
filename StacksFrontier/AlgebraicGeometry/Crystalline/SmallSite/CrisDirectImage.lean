@@ -157,14 +157,12 @@ What is **not** proved:
   `StacksFrontier/AlgebraicGeometry/Crystalline/SmallSite/CrisModuleDirectImage.lean`, which also
   states [Stacks, Tag 07MP] and [Stacks, Tag 07MQ] about it; neither tag is stated here and no
   declaration in this file carries either attribute.
-* **The displayed formula (07MK) is not proved here**: it is proved downstream, in
-  `StacksFrontier/AlgebraicGeometry/Crystalline/SmallSite/Formula07MKProof.lean`,
-  which computes `Rf_{cris, *}F` on an object of `Cris(X'/S')` as `R(T ⟶ T')_*(Rτ_{U/T, *}F_U)`.
-  The data of that recipe — the
+* **The displayed formula (07MK) is not proved**, so nothing here computes `Rf_{cris, *}F` on an
+  object of `Cris(X'/S')` as `R(T ⟶ T')_*(Rτ_{U/T, *}F_U)`.  The data of that recipe — the
   situation `U/T`, the morphism `(U/T)_cris ⟶ (X/S)_cris`, the structure morphism `τ_{U/T}` and the
   pullback `F_U` — are in
-  `StacksFrontier/AlgebraicGeometry/Crystalline/SmallSite/HigherDirectImage.lean`.  The limit formula
-  `crisDirectImageObjObjIsoLimit` is the
+  `StacksFrontier/AlgebraicGeometry/Crystalline/SmallSite/HigherDirectImage.lean`, and the source
+  states the formula without proof.  The limit formula `crisDirectImageObjObjIsoLimit` is the
   underived statement that is available, and it is not (07MK).  What that limit *is* in the terms
   of (07MK) is identified in
   `StacksFrontier/AlgebraicGeometry/Crystalline/SmallSite/Formula07MKBaseCase.lean`: the sections of
@@ -202,25 +200,11 @@ variable (S S' : GlobalCrystallineSituation.{u}) (fS : S.S ⟶ S'.S) (fX : S.X �
 
 /-- Abelian sheaves on the big crystalline site admit sheafification at the coefficient universe
 `u + 1` of the small crystalline side.  The objects of `CRIS(X/S)` form a `Type (u + 1)` and its
-morphisms a `Type u`, exactly as for `Cris(X/S)`, so `u + 1` is the universe of the site, as for
-`Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat`: Mathlib's plus
-construction applies there, and the proof is that instance (`inferInstance`).
-
-Not an instance.  The crystalline files install it with `attribute [local instance high]`, together
-with the theorems of the small and Zariski sites they see, as the one spelling of these instances in
-the crystalline family; see
+morphisms a `Type u`, exactly as for `Cris(X/S)`, so this is
+`CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat` at the same universes as
 `Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat`. -/
-theorem instHasSheafifyBigAddCommGrpCat : HasSheafify (topology S) AddCommGrpCat.{u + 1} :=
-  inferInstance
-
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
+instance instHasSheafifyBigAddCommGrpCat : HasSheafify (topology S) AddCommGrpCat.{u + 1} :=
+  GrothendieckTopology.hasSheafify_addCommGrpCat.{u + 1, u, u + 1} _
 
 /-- The limits that compute the right Kan extension along the inclusion
 `Cris(X/S) ⥤ CRIS(X/S)` exist at any coefficients with limits of the relevant size: they are

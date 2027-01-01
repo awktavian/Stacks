@@ -47,6 +47,8 @@ universe u
 
 namespace Stacks.Chow
 
+open Stacks.Divisors
+
 /-- The dimension function on `X` induced by the dimension function of the base along a locally
 finite-type morphism `p : X ⟶ C.S`, whose values are the relative dimensions. -/
 def deltaDimensionFunction (C : ChowSituation.{u}) {X : Scheme.{u}} (p : X ⟶ C.S)

@@ -8,8 +8,7 @@ public import StacksFrontier.AlgebraicGeometry.Perfect.SupportClosedSubset.Affin
 
 Let `A` be a commutative ring, let `f₁, …, f_c ∈ A` be a finite nonempty family and let `M` be an
 `A`-module.  `StacksFrontier/AlgebraicGeometry/Perfect/SupportClosedSubset/AffineFractionClass\
-StacksFrontier/AlgebraicGeometry/Perfect/PerfectApproximation/Comparison.lean` reduces clause 3 of
-Tag 0G7R to the existence of a **target comparison**: an
+StacksFrontier/AlgebraicGeometry/Perfect/PerfectApproximation/Comparison.lean` reduces clause 3 of Tag 0G7R to the existence of a **target comparison**: an
 `A`-linear map
 
 `M_{f₁⋯f_c}/im(⨁ᵢ M_{f₁⋯f̂ᵢ⋯f_c}) ⟶ Γ(Spec A, Coker(lastDif))`
@@ -203,13 +202,13 @@ public theorem awayLift_cechι (f : Fin (d + 1) → R) (M : ModuleCat.{u} R)
 inverts. -/
 public theorem inter_le_basicOpen (f : Fin (d + 1) → R) {p : ℕ}
     (q : CechCochains.OrdIndex (I := Fin (d + 1)) p) (i : Fin (d + 1)) (k : Fin (p + 1))
-    (hk : q.val k = i) :
+    (hk : q.1 k = i) :
     CechCochains.inter
-        (fun j => (⊤ : (Spec R).Opens) ⊓ (Spec R).basicOpen (specFun f j)) q.val ≤
+        (fun j => (⊤ : (Spec R).Opens) ⊓ (Spec R).basicOpen (specFun f j)) q.1 ≤
       PrimeSpectrum.basicOpen (f i) := by
   have h1 : CechCochains.inter
-      (fun j => (⊤ : (Spec R).Opens) ⊓ (Spec R).basicOpen (specFun f j)) q.val ≤
-      (⊤ : (Spec R).Opens) ⊓ (Spec R).basicOpen (specFun f (q.val k)) := iInf_le _ k
+      (fun j => (⊤ : (Spec R).Opens) ⊓ (Spec R).basicOpen (specFun f j)) q.1 ≤
+      (⊤ : (Spec R).Opens) ⊓ (Spec R).basicOpen (specFun f (q.1 k)) := iInf_le _ k
   rw [hk] at h1
   refine h1.trans (inf_le_right.trans (le_of_eq ?_))
   exact AlgebraicGeometry.basicOpen_eq_of_affine (f i)
@@ -218,9 +217,9 @@ public theorem inter_le_basicOpen (f : Fin (d + 1) → R) {p : ℕ}
 it inverts. -/
 public theorem inter_le_basicOpen_prod (f : Fin (d + 1) → R) {p : ℕ}
     (q : CechCochains.OrdIndex (I := Fin (d + 1)) p) (s : Finset (Fin (d + 1)))
-    (hs : ∀ j ∈ s, ∃ k, q.val k = j) :
+    (hs : ∀ j ∈ s, ∃ k, q.1 k = j) :
     CechCochains.inter
-        (fun j => (⊤ : (Spec R).Opens) ⊓ (Spec R).basicOpen (specFun f j)) q.val ≤
+        (fun j => (⊤ : (Spec R).Opens) ⊓ (Spec R).basicOpen (specFun f j)) q.1 ≤
       PrimeSpectrum.basicOpen (∏ j ∈ s, f j) :=
   le_basicOpen_prod f s fun j hj => by
     obtain ⟨k, hk⟩ := hs j hj
@@ -229,7 +228,7 @@ public theorem inter_le_basicOpen_prod (f : Fin (d + 1) → R) {p : ℕ}
 /-- The intersection of all the principal opens inverts every product of equations. -/
 public theorem interTop_le (f : Fin (d + 1) → R) (s : Finset (Fin (d + 1))) :
     CechCochains.inter
-        (fun j => (⊤ : (Spec R).Opens) ⊓ (Spec R).basicOpen (specFun f j)) (topIndex d).val ≤
+        (fun j => (⊤ : (Spec R).Opens) ⊓ (Spec R).basicOpen (specFun f j)) (topIndex d).1 ≤
       PrimeSpectrum.basicOpen (∏ j ∈ s, f j) :=
   inter_le_basicOpen_prod f (topIndex d) s fun j _ => ⟨j, rfl⟩
 
@@ -238,7 +237,7 @@ equations except `f i`. -/
 public theorem interFace_le {e : ℕ} (f : Fin (e + 2) → R) (i : Fin (e + 2)) :
     CechCochains.inter
         (fun j => (⊤ : (Spec R).Opens) ⊓ (Spec R).basicOpen (specFun f j))
-          (faceIndex e i).val ≤
+          (faceIndex e i).1 ≤
       PrimeSpectrum.basicOpen (∏ j ∈ Finset.univ.erase i, f j) :=
   inter_le_basicOpen_prod f (faceIndex e i) _ fun _ hj =>
     Fin.exists_succAbove_eq (Finset.ne_of_mem_erase hj)
@@ -248,9 +247,9 @@ public theorem interFace_le {e : ℕ} (f : Fin (e + 2) → R) (i : Fin (e + 2)) 
 public theorem interEqLe (f : Fin (d + 1) → R) {p : ℕ}
     (q q₀ : CechCochains.OrdIndex (I := Fin (d + 1)) p) (h : q = q₀) :
     CechCochains.inter
-        (fun j => (⊤ : (Spec R).Opens) ⊓ (Spec R).basicOpen (specFun f j)) q.val ≤
+        (fun j => (⊤ : (Spec R).Opens) ⊓ (Spec R).basicOpen (specFun f j)) q.1 ≤
       CechCochains.inter
-        (fun j => (⊤ : (Spec R).Opens) ⊓ (Spec R).basicOpen (specFun f j)) q₀.val :=
+        (fun j => (⊤ : (Spec R).Opens) ⊓ (Spec R).basicOpen (specFun f j)) q₀.1 :=
   le_of_eq (by rw [h])
 
 /-- The sectionwise identification of a positive-degree term with the ordered Čech cochains is
@@ -269,7 +268,7 @@ public theorem secIso_smulR (f : Fin (d + 1) → R) (M : ModuleCat.{u} R) (p : �
     ringMap_collapse (homOfLE (show (⊤ : (Spec R).Opens) ≤ ⊤ from le_top))
       (homOfLE (interLe (specFun f) p q ⊤))
       (homOfLE (show CechCochains.inter
-        (fun j => (⊤ : (Spec R).Opens) ⊓ (Spec R).basicOpen (specFun f j)) q.val ≤ ⊤
+        (fun j => (⊤ : (Spec R).Opens) ⊓ (Spec R).basicOpen (specFun f j)) q.1 ≤ ⊤
           from le_top))]
 
 
@@ -287,7 +286,7 @@ public theorem secIso_symm_apply (f : Fin (d + 1) → R) (M : ModuleCat.{u} R) (
 public def atIndexCochain (f : Fin (d + 1) → R) (M : ModuleCat.{u} R) (p : ℕ)
     (q₀ : CechCochains.OrdIndex (I := Fin (d + 1)) p)
     (y : Γ(tilde M, CechCochains.inter
-      (fun j => (⊤ : (Spec R).Opens) ⊓ (Spec R).basicOpen (specFun f j)) q₀.val)) :
+      (fun j => (⊤ : (Spec R).Opens) ⊓ (Spec R).basicOpen (specFun f j)) q₀.1)) :
     CechCochains.OrdCochain (fun j => (⊤ : (Spec R).Opens) ⊓ (Spec R).basicOpen (specFun f j))
       (Scheme.Modules.presheaf (tilde M)) p :=
   fun q => if h : q = q₀ then resL (tilde M) (interEqLe f q q₀ h) y else 0
@@ -296,7 +295,7 @@ public def atIndexCochain (f : Fin (d + 1) → R) (M : ModuleCat.{u} R) (p : ℕ
 public theorem atIndexCochain_apply (f : Fin (d + 1) → R) (M : ModuleCat.{u} R) (p : ℕ)
     (q₀ : CechCochains.OrdIndex (I := Fin (d + 1)) p)
     (y : Γ(tilde M, CechCochains.inter
-      (fun j => (⊤ : (Spec R).Opens) ⊓ (Spec R).basicOpen (specFun f j)) q₀.val))
+      (fun j => (⊤ : (Spec R).Opens) ⊓ (Spec R).basicOpen (specFun f j)) q₀.1))
     (q : CechCochains.OrdIndex (I := Fin (d + 1)) p) :
     atIndexCochain f M p q₀ y q =
       if h : q = q₀ then resL (tilde M) (interEqLe f q q₀ h) y else 0 := rfl
@@ -305,7 +304,7 @@ public theorem atIndexCochain_apply (f : Fin (d + 1) → R) (M : ModuleCat.{u} R
 public def atIndexL (f : Fin (d + 1) → R) (M : ModuleCat.{u} R) (p : ℕ)
     (q₀ : CechCochains.OrdIndex (I := Fin (d + 1)) p) :
     Γ(tilde M, CechCochains.inter
-        (fun j => (⊤ : (Spec R).Opens) ⊓ (Spec R).basicOpen (specFun f j)) q₀.val) →ₗ[R]
+        (fun j => (⊤ : (Spec R).Opens) ⊓ (Spec R).basicOpen (specFun f j)) q₀.1) →ₗ[R]
       Γ(prodTerm (specFun f) (tilde M) p, ⊤) where
   toFun y := (secIso (specFun f) (tilde M) p ⊤).symm (atIndexCochain f M p q₀ y)
   map_add' y z := by
@@ -313,21 +312,21 @@ public def atIndexL (f : Fin (d + 1) → R) (M : ModuleCat.{u} R) (p : ℕ)
     rw [map_add, CechCochains.OrdCochain.add_apply, secIso_symm_apply, secIso_symm_apply,
       secIso_symm_apply, atIndexCochain_apply, atIndexCochain_apply, atIndexCochain_apply]
     by_cases hq : q = q₀
-    · simp only [dite_eq_left hq]; exact map_add _ _ _
-    · simp only [dite_eq_right hq]; exact (add_zero 0).symm
+    · simp only [dif_pos hq]; exact map_add _ _ _
+    · simp only [dif_neg hq]; exact (add_zero 0).symm
   map_smul' r y := by
     refine (secIso (specFun f) (tilde M) p ⊤).injective (funext fun q => ?_)
     rw [RingHom.id_apply, secIso_smulR, secIso_symm_apply, secIso_symm_apply,
       atIndexCochain_apply, atIndexCochain_apply]
     by_cases hq : q = q₀
-    · simp only [dite_eq_left hq]; exact map_smul _ _ _
-    · simp only [dite_eq_right hq]; exact (smul_zero r).symm
+    · simp only [dif_pos hq]; exact map_smul _ _ _
+    · simp only [dif_neg hq]; exact (smul_zero r).symm
 
 /-- The components of `atIndexL`. -/
 public theorem secIso_atIndexL (f : Fin (d + 1) → R) (M : ModuleCat.{u} R) (p : ℕ)
     (q₀ : CechCochains.OrdIndex (I := Fin (d + 1)) p)
     (y : Γ(tilde M, CechCochains.inter
-      (fun j => (⊤ : (Spec R).Opens) ⊓ (Spec R).basicOpen (specFun f j)) q₀.val))
+      (fun j => (⊤ : (Spec R).Opens) ⊓ (Spec R).basicOpen (specFun f j)) q₀.1))
     (q : CechCochains.OrdIndex (I := Fin (d + 1)) p) :
     secIso (specFun f) (tilde M) p ⊤ (atIndexL f M p q₀ y) q =
       if h : q = q₀ then resL (tilde M) (interEqLe f q q₀ h) y else 0 :=
@@ -337,17 +336,17 @@ public theorem secIso_atIndexL (f : Fin (d + 1) → R) (M : ModuleCat.{u} R) (p 
 public def topTransfer (f : Fin (d + 1) → R) (M : ModuleCat.{u} R) :
     Cech.cechTerm f (M : Type u) (d + 1) →ₗ[R] Γ(prodTerm (specFun f) (tilde M) d, ⊤) :=
   DirectSum.toModule R _ _ fun t =>
-    (atIndexL f M d (topIndex d)).comp (awayLift f M t.val (interTop_le f t.val))
+    (atIndexL f M d (topIndex d)).comp (awayLift f M t.1 (interTop_le f t.1))
 
 /-- `topTransfer` on a single summand of the top Čech term. -/
 public theorem topTransfer_lof (f : Fin (d + 1) → R) (M : ModuleCat.{u} R)
-    (t : {w : Finset (Fin (d + 1)) // w.card = d + 1}) (x : Cech.cechMod f (M : Type u) t.val) :
+    (t : {w : Finset (Fin (d + 1)) // w.card = d + 1}) (x : Cech.cechMod f (M : Type u) t.1) :
     topTransfer f M
         (DirectSum.lof R {w : Finset (Fin (d + 1)) // w.card = d + 1}
-          (fun w => Cech.cechMod f (M : Type u) w.val) t x) =
-      atIndexL f M d (topIndex d) (awayLift f M t.val (interTop_le f t.val) x) :=
+          (fun w => Cech.cechMod f (M : Type u) w.1) t x) =
+      atIndexL f M d (topIndex d) (awayLift f M t.1 (interTop_le f t.1) x) :=
   DirectSum.toModule_lof
-    (M := fun w : {w : Finset (Fin (d + 1)) // w.card = d + 1} => Cech.cechMod f (M : Type u) w.val)
+    (M := fun w : {w : Finset (Fin (d + 1)) // w.card = d + 1} => Cech.cechMod f (M : Type u) w.1)
     R t x
 
 /-- For a single equation, a fraction whose denominator is empty is the image under the
@@ -360,7 +359,7 @@ public theorem lastDif_preimage_zero (f : Fin 1 → R) (M : ModuleCat.{u} R)
       atIndexL f M 0 (topIndex 0) (awayLift f M s (interTop_le f s) x) := by
   refine (secIso (specFun f) (tilde M) 0 ⊤).injective (funext fun q => ?_)
   obtain rfl := topIndex_unique q
-  rw [secIso_difZero, secIso_atIndexL, dite_eq_left rfl]
+  rw [secIso_difZero, secIso_atIndexL, dif_pos rfl]
   exact (resL_awayLift f M s htop (interTop_le f s) _ x).trans
     (resL_awayLift f M s (interTop_le f s) (interTop_le f s) _ x).symm
 
@@ -370,7 +369,7 @@ face. -/
 public theorem lastDif_preimage_succ {e : ℕ} (f : Fin (e + 2) → R) (M : ModuleCat.{u} R)
     (s : Finset (Fin (e + 2))) (i : Fin (e + 2))
     (hface : CechCochains.inter
-        (fun j => (⊤ : (Spec R).Opens) ⊓ (Spec R).basicOpen (specFun f j)) (faceIndex e i).val ≤
+        (fun j => (⊤ : (Spec R).Opens) ⊓ (Spec R).basicOpen (specFun f j)) (faceIndex e i).1 ≤
       PrimeSpectrum.basicOpen (∏ j ∈ s, f j))
     (x : Cech.cechMod f (M : Type u) s) :
     (difSucc (specFun f) (tilde M) e).app ⊤
@@ -380,29 +379,29 @@ public theorem lastDif_preimage_succ {e : ℕ} (f : Fin (e + 2) → R) (M : Modu
   refine (secIso (specFun f) (tilde M) (e + 1) ⊤).injective (funext fun t => ?_)
   obtain rfl := topIndex_unique t
   have hidx : ∀ j : Fin (e + 2),
-      (⟨(topIndex (e + 1)).val ∘ j.succAbove,
-        CechCochains.strictMono_omit (topIndex (e + 1)).property j⟩ :
+      (⟨(topIndex (e + 1)).1 ∘ j.succAbove,
+        CechCochains.strictMono_omit (topIndex (e + 1)).2 j⟩ :
           CechCochains.OrdIndex (I := Fin (e + 2)) e) = faceIndex e j := fun _ => rfl
   have hzero : ∀ j ∈ (Finset.univ : Finset (Fin (e + 2))), j ≠ i →
       ((-1 : ℤ) ^ (j : ℕ)) • CechCochains.restr (Scheme.Modules.presheaf (tilde M))
           (CechCochains.inter_le_omit
             (fun k => (⊤ : (Spec R).Opens) ⊓ (Spec R).basicOpen (specFun f k))
-            (topIndex (e + 1)).val j)
+            (topIndex (e + 1)).1 j)
           (secIso (specFun f) (tilde M) e ⊤
             (atIndexL f M e (faceIndex e i)
               (((-1 : ℤ) ^ (i : ℕ)) • awayLift f M s hface x))
-            ⟨(topIndex (e + 1)).val ∘ j.succAbove,
-              CechCochains.strictMono_omit (topIndex (e + 1)).property j⟩) = 0 := by
+            ⟨(topIndex (e + 1)).1 ∘ j.succAbove,
+              CechCochains.strictMono_omit (topIndex (e + 1)).2 j⟩) = 0 := by
     intro j _ hj
-    rw [secIso_atIndexL, dite_eq_right fun h => hj (faceIndex_injective ((hidx j).symm.trans h)),
+    rw [secIso_atIndexL, dif_neg fun h => hj (faceIndex_injective ((hidx j).symm.trans h)),
       map_zero, smul_zero]
   rw [secIso_difSucc, ordD_apply, Finset.sum_eq_single_of_mem i (Finset.mem_univ i) hzero,
-    secIso_atIndexL, dite_eq_left (hidx i), map_zsmul, map_zsmul, sign_smul_sign, restr_eq,
-    secIso_atIndexL, dite_eq_left rfl]
+    secIso_atIndexL, dif_pos (hidx i), map_zsmul, map_zsmul, sign_smul_sign, restr_eq,
+    secIso_atIndexL, dif_pos rfl]
   exact ((congrArg (fun z => resL (tilde M)
       (CechCochains.inter_le_omit
         (fun k => (⊤ : (Spec R).Opens) ⊓ (Spec R).basicOpen (specFun f k))
-        (topIndex (e + 1)).val i) z)
+        (topIndex (e + 1)).1 i) z)
       (resL_awayLift f M s hface hface _ x)).trans
     (resL_awayLift f M s hface (interTop_le f s) _ x)).trans
       (resL_awayLift f M s (interTop_le f s) (interTop_le f s) _ x).symm
@@ -453,7 +452,7 @@ public theorem exists_lastDif_preimage (f : Fin (d + 1) → R) (M : ModuleCat.{u
         rw [← Finset.compl_singleton, ← hi, compl_compl]
       have hface : CechCochains.inter
           (fun j => (⊤ : (Spec R).Opens) ⊓ (Spec R).basicOpen (specFun f j))
-            (faceIndex e i).val ≤ PrimeSpectrum.basicOpen (∏ j ∈ s, f j) := by
+            (faceIndex e i).1 ≤ PrimeSpectrum.basicOpen (∏ j ∈ s, f j) := by
         rw [hsi]; exact interFace_le f i
       exact ⟨atIndexL f M e (faceIndex e i) (((-1 : ℤ) ^ (i : ℕ)) • awayLift f M s hface x),
         lastDif_preimage_succ f M s i hface x⟩
@@ -473,7 +472,7 @@ public theorem topTransfer_lof_of_card (f : Fin (d + 1) → R) (M : ModuleCat.{u
     (T : Finset (Fin (d + 1))) (hT : T.card = d + 1) (x : Cech.cechMod f (M : Type u) T) :
     topTransfer f M
         (DirectSum.lof R {w : Finset (Fin (d + 1)) // w.card = d + 1}
-          (fun w => Cech.cechMod f (M : Type u) w.val) ⟨T, hT⟩ x) =
+          (fun w => Cech.cechMod f (M : Type u) w.1) ⟨T, hT⟩ x) =
       atIndexL f M d (topIndex d) (awayLift f M T (interTop_le f T) x) :=
   topTransfer_lof f M ⟨T, hT⟩ x
 
@@ -484,7 +483,7 @@ public theorem piL_topTransfer_lof_cechι (f : Fin (d + 1) → R) (M : ModuleCat
     (y : Cech.cechMod f (M : Type u) s) :
     piL f M (topTransfer f M
         (DirectSum.lof R {w : Finset (Fin (d + 1)) // w.card = d + 1}
-          (fun w => Cech.cechMod f (M : Type u) w.val) ⟨T, hT⟩
+          (fun w => Cech.cechMod f (M : Type u) w.1) ⟨T, hT⟩
           (Cech.cechι f (M : Type u) h y))) = 0 := by
   rw [topTransfer_lof_of_card f M T hT, awayLift_cechι f M h (interTop_le f s) (interTop_le f T) y,
     piL_atIndexL_eq_zero f M s hs]
@@ -501,8 +500,7 @@ public theorem piL_topTransfer_cechD (f : Fin (d + 1) → R) (M : ModuleCat.{u} 
     rw [Cech.cechD_lof, map_sum, map_sum]
     refine Finset.sum_eq_zero fun i _ => ?_
     rw [map_zsmul, map_zsmul,
-      piL_topTransfer_lof_cechι f M t.val (insert i.val t.val) t.property _
-          (Finset.subset_insert i.val t.val) y,
+      piL_topTransfer_lof_cechι f M t.1 (insert i.1 t.1) t.2 _ (Finset.subset_insert i.1 t.1) y,
       smul_zero]
   exact LinearMap.congr_fun key z
 
@@ -510,7 +508,7 @@ public theorem piL_topTransfer_cechD (f : Fin (d + 1) → R) (M : ModuleCat.{u} 
 /-- The product of the global functions belonging to the full tuple is the global function of the
 product. -/
 public theorem prod_specFun_topIndex (f : Fin (d + 1) → R) :
-    (∏ k, specFun f ((topIndex d).val k)) = (Scheme.ΓSpecIso R).inv (∏ i, f i) := by
+    (∏ k, specFun f ((topIndex d).1 k)) = (Scheme.ΓSpecIso R).inv (∏ i, f i) := by
   simp only [specFun, topIndex, id]
   exact (map_prod _ f Finset.univ).symm
 
@@ -520,11 +518,11 @@ public theorem awayLift_univ_eq_fraction (f : Fin (d + 1) → R) (M : ModuleCat.
     awayLift f M Finset.univ (interTop_le f Finset.univ)
         (LocalizedModule.mk m ⟨∏ i, f i, Submonoid.mem_powers _⟩) =
       Ring.inverse ((Spec R).presheaf.map (homOfLE (show CechCochains.inter
-          (fun j => (⊤ : (Spec R).Opens) ⊓ (Spec R).basicOpen (specFun f j)) (topIndex d).val ≤ ⊤
-            from le_top)).op (∏ k, specFun f ((topIndex d).val k))) •
+          (fun j => (⊤ : (Spec R).Opens) ⊓ (Spec R).basicOpen (specFun f j)) (topIndex d).1 ≤ ⊤
+            from le_top)).op (∏ k, specFun f ((topIndex d).1 k))) •
         toOpenL M (CechCochains.inter
           (fun j => (⊤ : (Spec R).Opens) ⊓ (Spec R).basicOpen (specFun f j))
-          (topIndex d).val) m := by
+          (topIndex d).1) m := by
   have hunit := isUnit_prodEquations (specFun f) (⊤ : (Spec R).Opens) d (topIndex d)
   refine Scheme.Modules.isSMulRegular_of_le_basicOpen (M := tilde M)
     (f := ∏ i, f i) (interTop_le f Finset.univ) ?_
@@ -532,28 +530,28 @@ public theorem awayLift_univ_eq_fraction (f : Fin (d + 1) → R) (M : ModuleCat.
         (LocalizedModule.mk m ⟨∏ i, f i, Submonoid.mem_powers _⟩) =
       toOpenL M (CechCochains.inter
         (fun j => (⊤ : (Spec R).Opens) ⊓ (Spec R).basicOpen (specFun f j))
-        (topIndex d).val) m := by
+        (topIndex d).1) m := by
     rw [← map_smul, LocalizedModule.smul'_mk,
       show ((∏ i, f i) • m : (M : Type u)) =
         (⟨∏ i, f i, Submonoid.mem_powers _⟩ : Cech.cechSub f Finset.univ) • m from rfl,
       LocalizedModule.mk_cancel, ← LocalizedModule.mkLinearMap_apply, awayLift_mk]
   have hR : (∏ i, f i) •
         (Ring.inverse ((Spec R).presheaf.map (homOfLE (show CechCochains.inter
-            (fun j => (⊤ : (Spec R).Opens) ⊓ (Spec R).basicOpen (specFun f j)) (topIndex d).val ≤ ⊤
-              from le_top)).op (∏ k, specFun f ((topIndex d).val k))) •
+            (fun j => (⊤ : (Spec R).Opens) ⊓ (Spec R).basicOpen (specFun f j)) (topIndex d).1 ≤ ⊤
+              from le_top)).op (∏ k, specFun f ((topIndex d).1 k))) •
           toOpenL M (CechCochains.inter
             (fun j => (⊤ : (Spec R).Opens) ⊓ (Spec R).basicOpen (specFun f j))
-            (topIndex d).val) m) =
+            (topIndex d).1) m) =
       toOpenL M (CechCochains.inter
         (fun j => (⊤ : (Spec R).Opens) ⊓ (Spec R).basicOpen (specFun f j))
-        (topIndex d).val) m := by
+        (topIndex d).1) m := by
     rw [Scheme.Modules.smul_Spec_def,
       show (Spec R).presheaf.map (CechCochains.inter
           (fun j => (⊤ : (Spec R).Opens) ⊓ (Spec R).basicOpen (specFun f j))
-          (topIndex d).val).leTop.op ((Scheme.ΓSpecIso R).inv (∏ i, f i)) =
+          (topIndex d).1).leTop.op ((Scheme.ΓSpecIso R).inv (∏ i, f i)) =
         (Spec R).presheaf.map (homOfLE (show CechCochains.inter
-            (fun j => (⊤ : (Spec R).Opens) ⊓ (Spec R).basicOpen (specFun f j)) (topIndex d).val ≤ ⊤
-              from le_top)).op (∏ k, specFun f ((topIndex d).val k)) from by
+            (fun j => (⊤ : (Spec R).Opens) ⊓ (Spec R).basicOpen (specFun f j)) (topIndex d).1 ≤ ⊤
+              from le_top)).op (∏ k, specFun f ((topIndex d).1 k)) from by
           rw [prod_specFun_topIndex]
           congr 2]
     exact smul_ringInverse_smul hunit _
@@ -568,7 +566,7 @@ public theorem atIndexL_awayLift_univ (f : Fin (d + 1) → R) (M : ModuleCat.{u}
       (fractionHom (specFun f) (tilde M) d).app ⊤ (toOpenL M ⊤ m) := by
   refine (secIso (specFun f) (tilde M) d ⊤).injective (funext fun q => ?_)
   obtain rfl := topIndex_unique q
-  rw [secIso_atIndexL, dite_eq_left rfl, fractionHom_secIso, fractionCochain_apply,
+  rw [secIso_atIndexL, dif_pos rfl, fractionHom_secIso, fractionCochain_apply,
     resL_awayLift f M Finset.univ (interTop_le f Finset.univ) (interTop_le f Finset.univ) _ _,
     awayLift_univ_eq_fraction]
   rfl
@@ -589,7 +587,7 @@ public theorem targetComparison_mk (f : Fin (d + 1) → R) (M : ModuleCat.{u} R)
     targetComparison f M (Submodule.Quotient.mk (Cech.topFraction f (M : Type u) m)) =
       (cokernel.π (lastDif (specFun f) (tilde M))).app ⊤
         ((fractionHom (specFun f) (tilde M) d).app ⊤ ((tilde.isoTop M).hom m)) := by
-  change piL f M (topTransfer f M (Cech.topFraction f (M : Type u) m)) = _
+  show piL f M (topTransfer f M (Cech.topFraction f (M : Type u) m)) = _
   rw [Cech.topFraction_apply, topTransfer_lof_of_card f M Finset.univ (Finset.card_fin _),
     atIndexL_awayLift_univ]
   rfl

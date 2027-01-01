@@ -76,7 +76,7 @@ theorem subsingleton_colimit_of_subsingleton {J : Type u} [Category.{u} J] [IsFi
 restriction is trivial exactly when `φ ≫ θ = φ`. -/
 theorem eq_id_iff_of_comp_eq {C : Type*} [Category C] {X : Type*} [Category X] (p : X ⥤ C)
     (hp : p.IsFiberedInGroupoids) {R T : C} (f : R ⟶ T) {z x : X} (φ : z ⟶ x)
-    (hφ : p.IsHomLift f φ) (θ : x ⟶ x) (θ' : z ⟶ z)
+    (hφ : p.IsHomLift f φ) (θ : x ⟶ x) (hθ : p.IsHomLift (𝟙 T) θ) (θ' : z ⟶ z)
     (hθ' : p.IsHomLift (𝟙 R) θ') (h : φ ≫ θ = θ' ≫ φ) : θ' = 𝟙 z ↔ φ ≫ θ = φ := by
   have : p.IsStronglyCartesian f φ := hp.isStronglyCartesian_homLift f φ
   constructor
@@ -123,7 +123,7 @@ theorem exists_mono_locallyOfFiniteType_trivialLocus
   have hG : 𝒳.val.p ⋙ 𝟭 _ = 𝒳.val.p := Functor.comp_id _
   have : 𝒳.val.p.IsHomLift (𝟙 P) θ := IsHomLift.of_fac' 𝒳.val.p _ θ rfl rfl (by simpa using hθ)
   have : IsIso θ := isIso_of_isHomLift_of_isIso 𝒳.val.p hp (𝟙 P) θ
-  let A : RelativeInertia 𝒳.val.p := ⟨x, Aut.of (asIso θ), hθ⟩
+  let A : RelativeInertia 𝒳.val.p := ⟨x, asIso θ, hθ⟩
   let pt : DiagonalFibreProduct hG := (ofRelativeInertia hG).obj A
   let pZ := RelativeDiagonalFibre.RelProdP 𝒳.val.p (CatFiberedInGroupoids.product 𝒳 𝒳).val.p
     (diagonalBasedFunctor B S hS 𝒳).toFunctor
@@ -138,7 +138,7 @@ theorem exists_mono_locallyOfFiniteType_trivialLocus
   let Y := Over.iteratedSliceBackward P ⋙ Functor.pullbackSliceFunctor pZ pt'
   have hY : Y ⋙ pZ = Over.map P.hom := Functor.backward_pullbackSliceFunctor_comp pZ P pt'
   -- `Y` sends a morphism of the site to an arrow of `𝒳` lying over its image
-  have hYa : ∀ {T T' : BigFppfOver B P.left.obj P.left.property} (f : T ⟶ T'),
+  have hYa : ∀ {T T' : BigFppfOver B P.left.1 P.left.2} (f : T ⟶ T'),
       𝒳.val.p.IsHomLift ((Over.map P.hom).map f) (Y.map f).a := by
     intro T T' f
     have h₁ := (Y.map f).ha
@@ -151,17 +151,17 @@ theorem exists_mono_locallyOfFiniteType_trivialLocus
   obtain ⟨F, hF, hFsub, hFsupp⟩ :=
     (isRepresentableByAlgebraicSpaces_secondDiagonal_iff_automorphism B S hS 𝒳).mp h1 P Y hY
   -- the automorphism attached to the point `pt` is `θ`
-  have hdpt : (diagonalAut hG pt).asIso.hom = θ := by
+  have hdpt : (diagonalAut hG pt).hom = θ := by
     simp [pt, ofRelativeInertia, A]
   -- the canonical arrow from `Y T` to `pt`
-  let g : ∀ T : BigFppfOver B P.left.obj P.left.property, (Over.map P.hom).obj T ⟶ P := fun T =>
+  let g : ∀ T : BigFppfOver B P.left.1 P.left.2, (Over.map P.hom).obj T ⟶ P := fun T =>
     ((Over.iteratedSliceBackward P).obj T).hom
-  let π : ∀ T : BigFppfOver B P.left.obj P.left.property, Y.obj T ⟶ pt := fun T =>
-    Functor.IsPreFibered.pullbackMap pt'.property (g T)
+  let π : ∀ T : BigFppfOver B P.left.1 P.left.2, Y.obj T ⟶ pt := fun T =>
+    Functor.IsPreFibered.pullbackMap pt'.2 (g T)
   have hπ (T) : pZ.IsHomLift (g T) (π T) := by
-    change pZ.IsHomLift (g T) (Functor.IsPreFibered.pullbackMap pt'.property (g T))
+    show pZ.IsHomLift (g T) (Functor.IsPreFibered.pullbackMap pt'.2 (g T))
     infer_instance
-  have hπa (T : BigFppfOver B P.left.obj P.left.property) : 𝒳.val.p.IsHomLift (g T) (π T).a := by
+  have hπa (T : BigFppfOver B P.left.1 P.left.2) : 𝒳.val.p.IsHomLift (g T) (π T).a := by
     have h₁ := (π T).ha
     have := hπ T
     have h₂ : (π T).hbase = eqToHom (Functor.congr_obj hY T) ≫ g T ≫ eqToHom rfl := by
@@ -169,26 +169,25 @@ theorem exists_mono_locallyOfFiniteType_trivialLocus
     rw [h₂] at h₁
     exact (IsHomLift.lift_comp_eqToHom_iff (p := 𝒳.val.p) _ _ _).mp
       ((IsHomLift.lift_eqToHom_comp_iff (p := 𝒳.val.p) _ _ _).mp h₁)
-  have hvert : ∀ T : BigFppfOver B P.left.obj P.left.property,
-      𝒳.val.p.IsHomLift (𝟙 ((Over.map P.hom).obj T)) (diagonalAut hG (Y.obj T)).asIso.hom := by
+  have hvert : ∀ T : BigFppfOver B P.left.1 P.left.2,
+      𝒳.val.p.IsHomLift (𝟙 ((Over.map P.hom).obj T)) (diagonalAut hG (Y.obj T)).hom := by
     intro T
     refine IsHomLift.of_fac' 𝒳.val.p _ _ ?_ ?_ ?_
     · exact (Y.obj T).hx.trans (Functor.congr_obj hY T)
     · exact (Y.obj T).hx.trans (Functor.congr_obj hY T)
     · exact (map_diagonalAut_hom hG (Y.obj T)).trans (by simp)
   -- the support of `F` is the locus where the restriction of `θ` is trivial
-  have hsupp (T : BigFppfOver B P.left.obj P.left.property) :
+  have hsupp (T : BigFppfOver B P.left.1 P.left.2) :
       Nonempty (F.obj (op T)) ↔ (π T).a ≫ θ = (π T).a := by
     rw [hFsupp T]
     have hc := comp_diagonalAut_hom hG (π T)
     rw [hdpt] at hc
-    exact eq_id_iff_of_comp_eq 𝒳.val.p hp (g T) (π T).a (hπa T) θ _ (hvert T) hc
+    exact eq_id_iff_of_comp_eq 𝒳.val.p hp (g T) (π T).a (hπa T) θ ‹_› _ (hvert T) hc
   -- local finite presentation of the support over the base
-  have hlfp : Space.IsLocallyOfFinitePresentation B P.left.obj P.left.property
-      (Space.toYonedaId B P.left.obj P.left.property F) := by
-    refine Space.isLocallyOfFinitePresentation_of_affineLimit_surjective B P.left.obj
-      P.left.property hF
-      (isAlgebraicSpace_yoneda B P.left.obj P.left.property _) _ ?_
+  have hlfp : Space.IsLocallyOfFinitePresentation B P.left.1 P.left.2
+      (Space.toYonedaId B P.left.1 P.left.2 F) := by
+    refine Space.isLocallyOfFinitePresentation_of_affineLimit_surjective B P.left.1 P.left.2 hF
+      (isAlgebraicSpace_yoneda B P.left.1 P.left.2 _) _ ?_
     intro I _ _ D c hc hDaff hcaff xx yy _
     have : Nonempty I := IsCofiltered.nonempty
     obtain ⟨i₀⟩ := this
@@ -202,7 +201,7 @@ theorem exists_mono_locallyOfFiniteType_trivialLocus
           { app := fun i => ObjectProperty.homMk ((Over.map P.hom).map (c.π.app i))
             naturality := fun i j f => by
               apply ObjectProperty.hom_ext
-              change 𝟙 _ ≫ (Over.map P.hom).map (c.π.app j) =
+              show 𝟙 _ ≫ (Over.map P.hom).map (c.π.app j) =
                 (Over.map P.hom).map (c.π.app i) ≫ (Over.map P.hom).map (D.map f)
               rw [Category.id_comp, ← Functor.map_comp, c.w f] } }
     have hc' : IsLimit ((BigAffineFppf.toScheme B S hS).mapCone c') := hc
@@ -213,7 +212,7 @@ theorem exists_mono_locallyOfFiniteType_trivialLocus
       Deformation.Artin.descentEq_of_faithful 𝒳.val.p hp (D' ⋙ BigAffineFppf.inclusion B S hS)
         ((BigAffineFppf.inclusion B S hS).mapCone c')
     -- the restriction of `θ` is trivial at the cone point
-    have hθpt : (diagonalAut hG (Y.obj c.pt)).asIso.hom = 𝟙 _ :=
+    have hθpt : (diagonalAut hG (Y.obj c.pt)).hom = 𝟙 _ :=
       (hFsupp c.pt).mp ⟨xx⟩
     -- descend the equality to a stage
     let xi : 𝒳.val.p.Fiber ((D ⋙ Over.map P.hom).obj i₀) :=
@@ -222,16 +221,16 @@ theorem exists_mono_locallyOfFiniteType_trivialLocus
       ⟨(Y.obj c.pt).x, (Y.obj c.pt).hx.trans (Functor.congr_obj hY _)⟩
     have hδ : 𝒳.val.p.IsHomLift (((Over.map P.hom).mapCone c).π.app i₀) (Y.map (c.π.app i₀)).a :=
       hYa (c.π.app i₀)
-    have hid : ∀ T : BigFppfOver B P.left.obj P.left.property,
+    have hid : ∀ T : BigFppfOver B P.left.1 P.left.2,
         𝒳.val.p.IsHomLift (𝟙 ((Over.map P.hom).obj T)) (𝟙 (Y.obj T).x) := fun T =>
       IsHomLift.id ((Y.obj T).hx.trans (Functor.congr_obj hY T))
     obtain ⟨k, s, xk, dx, hdx, hdxe⟩ := hdesc i₀ xi xi xc (Y.map (c.π.app i₀)).a hδ
-      (diagonalAut hG (Y.obj (D.obj i₀))).asIso.hom (𝟙 _) (hvert _) (hid _) (by
+      (diagonalAut hG (Y.obj (D.obj i₀))).hom (𝟙 _) (hvert _) (hid _) (by
         have hc := comp_diagonalAut_hom hG (Y.map (c.π.app i₀))
         refine hc.trans ?_
-        change (diagonalAut hG (Y.obj c.pt)).asIso.hom ≫ _ = _
+        show (diagonalAut hG (Y.obj c.pt)).hom ≫ _ = _
         rw [hθpt, Category.id_comp, Category.comp_id])
-    have hθk : (diagonalAut hG (Y.obj (D.obj k))).asIso.hom = 𝟙 _ := by
+    have hθk : (diagonalAut hG (Y.obj (D.obj k))).hom = 𝟙 _ := by
       have hmap : 𝒳.val.p.IsHomLift ((D ⋙ Over.map P.hom).map s) (Y.map (D.map s)).a :=
         hYa (D.map s)
       have := hmap
@@ -246,53 +245,53 @@ theorem exists_mono_locallyOfFiniteType_trivialLocus
       have hv : v ≫ (Y.map (D.map s)).a = dx := Functor.IsStronglyCartesian.fac 𝒳.val.p _ _ _ dx
       have : IsIso v := isIso_of_isHomLift_of_isIso 𝒳.val.p hp
         (𝟙 ((D ⋙ Over.map P.hom).obj k)) v
-      have hres : (Y.map (D.map s)).a ≫ (diagonalAut hG (Y.obj (D.obj i₀))).asIso.hom =
+      have hres : (Y.map (D.map s)).a ≫ (diagonalAut hG (Y.obj (D.obj i₀))).hom =
           (Y.map (D.map s)).a := by
         apply (cancel_epi v).mp
         rw [← Category.assoc, hv, hdxe, Category.comp_id]
       exact (eq_id_iff_of_comp_eq 𝒳.val.p hp ((D ⋙ Over.map P.hom).map s) (Y.map (D.map s)).a hmap
-        (diagonalAut hG (Y.obj (D.obj i₀))).asIso.hom _ (hvert _)
+        (diagonalAut hG (Y.obj (D.obj i₀))).hom (hvert _) _ (hvert _)
         (comp_diagonalAut_hom hG (Y.map (D.map s)))).mpr hres
     obtain ⟨w⟩ := (hFsupp (D.obj k)).mpr hθk
     refine ⟨colimit.ι (D.op ⋙ F) (op k) w, ?_, ?_⟩
     · rw [colimit.ι_desc_apply]
       exact (hFsub _).elim _ _
-    · have : Subsingleton (colimit (D.op ⋙ yoneda.obj (Over.mk (𝟙 (B.obj P.left.property))))) := by
+    · have : Subsingleton (colimit (D.op ⋙ yoneda.obj (Over.mk (𝟙 (B.obj P.left.2))))) := by
         refine subsingleton_colimit_of_subsingleton _ (fun j => ?_)
         exact ⟨fun a b => Over.mkIdTerminal.hom_ext a b⟩
       exact this.elim _ _
   -- the support is a monomorphism locally of finite type, hence a scheme
-  have hmono : Mono (Space.toYonedaId B P.left.obj P.left.property F) := by
-    have : ∀ T, Mono ((Space.toYonedaId B P.left.obj P.left.property F).app T) := fun T =>
+  have hmono : Mono (Space.toYonedaId B P.left.1 P.left.2 F) := by
+    have : ∀ T, Mono ((Space.toYonedaId B P.left.1 P.left.2 F).app T) := fun T =>
       (mono_iff_injective _).mpr (fun a b _ => (hFsub T).elim a b)
     exact NatTrans.mono_of_mono_app _
-  have hlft : Space.IsLocallyOfFiniteType B P.left.obj P.left.property
-      (Space.toYonedaId B P.left.obj P.left.property F) :=
-    Space.isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B P.left.obj P.left.property hlfp
-  have hlqf := Space.isLocallyQuasiFinite_of_mono B P.left.obj P.left.property hF
-    (isAlgebraicSpace_yoneda B P.left.obj P.left.property _) _ hmono hlft
-  have hsep := Space.isSeparated_of_mono B P.left.obj P.left.property _ hmono
+  have hlft : Space.IsLocallyOfFiniteType B P.left.1 P.left.2
+      (Space.toYonedaId B P.left.1 P.left.2 F) :=
+    Space.isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B P.left.1 P.left.2 hlfp
+  have hlqf := Space.isLocallyQuasiFinite_of_mono B P.left.1 P.left.2 hF
+    (isAlgebraicSpace_yoneda B P.left.1 P.left.2 _) _ hmono hlft
+  have hsep := Space.isSeparated_of_mono B P.left.1 P.left.2 _ hmono
   have hrep : F.IsRepresentable :=
-    Space.isRepresentable_of_locallyQuasiFinite_separated B P.left.obj P.left.property F _ hF
-      (isAlgebraicSpace_yoneda B P.left.obj P.left.property _) _ inferInstance hlqf hsep
+    Space.isRepresentable_of_locallyQuasiFinite_separated B P.left.1 P.left.2 F _ hF
+      (isAlgebraicSpace_yoneda B P.left.1 P.left.2 _) _ inferInstance hlqf hsep
   let Zo := F.reprX
   let e : yoneda.obj Zo ≅ F := F.reprW
-  let ι : Zo.left.obj ⟶ Vs.obj P := B.inclusion.map Zo.hom
+  let ι : Zo.left.1 ⟶ Vs.obj P := B.inclusion.map Zo.hom
   -- a morphism into `Zo` over the base exists exactly on the support
-  have hrepr (T : BigFppfOver B P.left.obj P.left.property) :
+  have hrepr (T : BigFppfOver B P.left.1 P.left.2) :
       Nonempty (T ⟶ Zo) ↔ Nonempty (F.obj (op T)) :=
     ⟨fun ⟨m⟩ => ⟨e.hom.app (op T) m⟩, fun ⟨m⟩ => ⟨e.inv.app (op T) m⟩⟩
-  refine ⟨Zo.left.obj, ι, ?_, ?_, Zo.left.property, ?_⟩
+  refine ⟨Zo.left.1, ι, ?_, ?_, Zo.left.2, ?_⟩
   · -- `ι` is a monomorphism: the two projections of `Z ×_U Z` agree
-    have hsub : ∀ T : BigFppfOver B P.left.obj P.left.property, Subsingleton (T ⟶ Zo) := fun T =>
+    have hsub : ∀ T : BigFppfOver B P.left.1 P.left.2, Subsingleton (T ⟶ Zo) := fun T =>
       ⟨fun m m' => by
         have := (hFsub (op T)).elim (e.hom.app (op T) m) (e.hom.app (op T) m')
         have h := congrArg (e.inv.app (op T)) this
         simpa using h⟩
     have hPc : B.Contains (pullback ι ι) :=
-      Scheme.size_pullback_lt ι ι Zo.left.property Zo.left.property
-    let T₀ : BigFppfOver B P.left.obj P.left.property :=
-      Over.mk (ObjectProperty.homMk (X := B.obj hPc) (Y := B.obj P.left.property)
+      Scheme.size_pullback_lt ι ι Zo.left.2 Zo.left.2
+    let T₀ : BigFppfOver B P.left.1 P.left.2 :=
+      Over.mk (ObjectProperty.homMk (X := B.obj hPc) (Y := B.obj P.left.2)
         (pullback.fst ι ι ≫ ι))
     let m₁ : T₀ ⟶ Zo := Over.homMk (ObjectProperty.homMk (pullback.fst ι ι)) (by
       apply ObjectProperty.hom_ext; rfl)
@@ -302,22 +301,22 @@ theorem exists_mono_locallyOfFiniteType_trivialLocus
       congrArg (fun m : T₀ ⟶ Zo => B.inclusion.map m.left) ((hsub T₀).elim m₁ m₂)
     exact (mono_iff_fst_eq_snd (pullbackIsPullback ι ι)).mpr h12
   · -- `ι` is locally of finite type
-    have h : Space.IsLocallyOfFiniteType B P.left.obj P.left.property
-        (yoneda.map (Over.homMk Zo.hom (by simp) : Zo ⟶ Over.mk (𝟙 (B.obj P.left.property)))) := by
+    have h : Space.IsLocallyOfFiniteType B P.left.1 P.left.2
+        (yoneda.map (Over.homMk Zo.hom (by simp) : Zo ⟶ Over.mk (𝟙 (B.obj P.left.2)))) := by
       have heq : yoneda.map (Over.homMk Zo.hom (by simp) :
-          Zo ⟶ Over.mk (𝟙 (B.obj P.left.property))) =
-          e.hom ≫ Space.toYonedaId B P.left.obj P.left.property F := by
+          Zo ⟶ Over.mk (𝟙 (B.obj P.left.2))) =
+          e.hom ≫ Space.toYonedaId B P.left.1 P.left.2 F := by
         ext T m
         apply Over.OverMorphism.ext
-        change m.left ≫ Zo.hom = T.unop.hom
+        show m.left ≫ Zo.hom = T.unop.hom
         exact Over.w m
       rw [heq]
-      have := Space.isLocallyOfFiniteType_respectsIso B P.left.obj P.left.property
+      have := Space.isLocallyOfFiniteType_respectsIso B P.left.1 P.left.2
       exact MorphismProperty.RespectsIso.precomp _ e.hom _ hlft
-    exact (Space.isLocallyOfFiniteType_yoneda_map_iff B P.left.obj P.left.property _).mp h
+    exact (Space.isLocallyOfFiniteType_yoneda_map_iff B P.left.1 P.left.2 _).mp h
   · intro a c
     -- the object of the site of `U` given by `c`
-    let T : BigFppfOver B P.left.obj P.left.property := Over.mk (𝒳.val.p.map c).left
+    let T : BigFppfOver B P.left.1 P.left.2 := Over.mk (𝒳.val.p.map c).left
     have hTa : (Over.map P.hom).obj T = 𝒳.val.p.obj a := congrArg Over.mk (Over.w (𝒳.val.p.map c))
     have hgT : 𝒳.val.p.map c = eqToHom hTa.symm ≫ g T := by
       apply Over.OverMorphism.ext

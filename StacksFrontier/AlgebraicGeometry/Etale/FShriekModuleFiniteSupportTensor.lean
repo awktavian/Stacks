@@ -77,19 +77,19 @@ the identification of the values of `f_{p!}` with those colimits. -/
 public theorem finiteSupportPushforward_map_app
     {F G : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{v}} (φ : F ⟶ G)
     (V : SmallEtale B Y.obj Y.property) :
-    ((finiteSupportPushforward.{u, v} B f hsmall).val.map φ).app (op V) =
+    ((finiteSupportPushforward.{u, v} B f hsmall).1.map φ).app (op V) =
       letI := hsmall V
-      eqToHom ((finiteSupportPushforward.{u, v} B f hsmall).property.obj_eq F V) ≫
+      eqToHom ((finiteSupportPushforward.{u, v} B f hsmall).2.obj_eq F V) ≫
         colim.map (finiteSupportDiagramMap B f φ V) ≫
-          eqToHom ((finiteSupportPushforward.{u, v} B f hsmall).property.obj_eq G V).symm := by
+          eqToHom ((finiteSupportPushforward.{u, v} B f hsmall).2.obj_eq G V).symm := by
   let := hsmall V
   have h :
-      eqToHom ((finiteSupportPushforward.{u, v} B f hsmall).property.obj_eq F V).symm ≫
-          ((finiteSupportPushforward.{u, v} B f hsmall).val.map φ).app (op V) ≫
-            eqToHom ((finiteSupportPushforward.{u, v} B f hsmall).property.obj_eq G V) =
+      eqToHom ((finiteSupportPushforward.{u, v} B f hsmall).2.obj_eq F V).symm ≫
+          ((finiteSupportPushforward.{u, v} B f hsmall).1.map φ).app (op V) ≫
+            eqToHom ((finiteSupportPushforward.{u, v} B f hsmall).2.obj_eq G V) =
         colim.map (finiteSupportDiagramMap B f φ V) := by
     refine colimit.hom_ext fun E => ?_
-    rw [(finiteSupportPushforward.{u, v} B f hsmall).property.map_sheaf φ V E, colimit.ι_map]
+    rw [(finiteSupportPushforward.{u, v} B f hsmall).2.map_sheaf φ V E, colimit.ι_map]
     rfl
   rw [← h]
   simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
@@ -113,12 +113,12 @@ public theorem tensorSupportedSectionsHom_comp_scalar
     (hZ : IsLocallyClosed Z) (a : Λ) :
     (supportedSectionsSheafMap B X.obj X.property
           (Stacks.ModuleCatLift.sheafScalarEnd Λ
-            (SmallEtale.topology B X.obj X.property) (F ⊗ H) a).asHom W Z hZ).comp
+            (SmallEtale.topology B X.obj X.property) (F ⊗ H) a) W Z hZ).comp
         (tensorSupportedSectionsHom B Λ F H W h Z hZ) =
       (tensorSupportedSectionsHom B Λ F H W h Z hZ).comp
         (supportedSectionsSheafMap B X.obj X.property
           (Stacks.ModuleCatLift.sheafScalarEnd Λ
-            (SmallEtale.topology B X.obj X.property) F a).asHom W Z hZ) :=
+            (SmallEtale.topology B X.obj X.property) F a) W Z hZ) :=
   AddMonoidHom.ext fun s => Subtype.ext
     (((tensorSectionHom B Λ F H W h
       (supportOpen B X.obj X.property W Z hZ)).hom.map_smul a s.val).symm)
@@ -136,10 +136,10 @@ public theorem finiteSupportTensorSectionsHom_scalar
         colim.map (finiteSupportDiagramMap B f
           (Stacks.ModuleCatLift.sheafScalarEnd Λ
             (SmallEtale.topology B X.obj X.property)
-            (F ⊗ (modPullback.{u, v, max (u + 1) v} B Λ f).obj G) a).asHom V) =
+            (F ⊗ (modPullback.{u, v, max (u + 1) v} B Λ f).obj G) a) V) =
       colim.map (finiteSupportDiagramMap B f
           (Stacks.ModuleCatLift.sheafScalarEnd Λ
-            (SmallEtale.topology B X.obj X.property) F a).asHom V) ≫
+            (SmallEtale.topology B X.obj X.property) F a) V) ≫
         finiteSupportTensorSectionsHom B Λ f F G V t := by
   have hΘ :
       (tensorOpenSectionMap B Λ F ((modPullback.{u, v, max (u + 1) v} B Λ f).obj G)
@@ -148,19 +148,19 @@ public theorem finiteSupportTensorSectionsHom_scalar
         finiteSupportDiagramMap B f
           (Stacks.ModuleCatLift.sheafScalarEnd Λ
             (SmallEtale.topology B X.obj X.property)
-            (F ⊗ (modPullback.{u, v, max (u + 1) v} B Λ f).obj G) a).asHom V =
+            (F ⊗ (modPullback.{u, v, max (u + 1) v} B Λ f).obj G) a) V =
       finiteSupportDiagramMap B f
           (Stacks.ModuleCatLift.sheafScalarEnd Λ
-            (SmallEtale.topology B X.obj X.property) F a).asHom V ≫
+            (SmallEtale.topology B X.obj X.property) F a) V ≫
         (tensorOpenSectionMap B Λ F ((modPullback.{u, v, max (u + 1) v} B Λ f).obj G)
           (baseChange B f V) (modPullbackUnitSection B Λ f G V t)).finiteSupportDiagramHom
             B f :=
     NatTrans.ext (funext fun E => AddCommGrpCat.hom_ext
       (tensorSupportedSectionsHom_comp_scalar B Λ F
         ((modPullback.{u, v, max (u + 1) v} B Λ f).obj G) (baseChange B f V)
-        (modPullbackUnitSection B Λ f G V t) E.val
+        (modPullbackUnitSection B Λ f G V t) E.1
         (finiteSupport_isLocallyClosed B f V E) a))
-  change colim.map _ ≫ colim.map _ = colim.map _ ≫ colim.map _
+  show colim.map _ ≫ colim.map _ = colim.map _ ≫ colim.map _
   rw [← CategoryTheory.Functor.map_comp, ← CategoryTheory.Functor.map_comp, hΘ]
 
 /-- The projection-formula recipe, transported into the values of `f_{p!}`, commutes with the
@@ -172,26 +172,26 @@ public theorem finiteSupportTensorSectionsHom_eqToHom_scalar
     (G : ModuleSheaf.{u, v, max (u + 1) v} B Y Λ) (V : SmallEtale B Y.obj Y.property)
     (t : G.obj.obj (op V)) (a : Λ) :
     (eqToHom ((finiteSupportPushforward.{u, max (u + 1) v} B f
-            (fun _ => inferInstance)).property.obj_eq
+            (fun _ => inferInstance)).2.obj_eq
             ((forgetModuleSheaf.{u, v, max (u + 1) v} B X Λ).obj F) V) ≫
           finiteSupportTensorSectionsHom B Λ f F G V t ≫
           eqToHom ((finiteSupportPushforward.{u, max (u + 1) v} B f
-            (fun _ => inferInstance)).property.obj_eq
+            (fun _ => inferInstance)).2.obj_eq
             ((forgetModuleSheaf.{u, v, max (u + 1) v} B X Λ).obj
               (F ⊗ (modPullback.{u, v, max (u + 1) v} B Λ f).obj G)) V).symm) ≫
-        ((finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).val.map
+        ((finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).1.map
           (Stacks.ModuleCatLift.sheafScalarEnd Λ
             (SmallEtale.topology B X.obj X.property)
-            (F ⊗ (modPullback.{u, v, max (u + 1) v} B Λ f).obj G) a).asHom).app (op V) =
-      ((finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).val.map
+            (F ⊗ (modPullback.{u, v, max (u + 1) v} B Λ f).obj G) a)).app (op V) =
+      ((finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).1.map
           (Stacks.ModuleCatLift.sheafScalarEnd Λ
-            (SmallEtale.topology B X.obj X.property) F a).asHom).app (op V) ≫
+            (SmallEtale.topology B X.obj X.property) F a)).app (op V) ≫
         (eqToHom ((finiteSupportPushforward.{u, max (u + 1) v} B f
-            (fun _ => inferInstance)).property.obj_eq
+            (fun _ => inferInstance)).2.obj_eq
             ((forgetModuleSheaf.{u, v, max (u + 1) v} B X Λ).obj F) V) ≫
           finiteSupportTensorSectionsHom B Λ f F G V t ≫
           eqToHom ((finiteSupportPushforward.{u, max (u + 1) v} B f
-            (fun _ => inferInstance)).property.obj_eq
+            (fun _ => inferInstance)).2.obj_eq
             ((forgetModuleSheaf.{u, v, max (u + 1) v} B X Λ).obj
               (F ⊗ (modPullback.{u, v, max (u + 1) v} B Λ f).obj G)) V).symm) := by
   rw [finiteSupportPushforward_map_app.{u, max (u + 1) v} B f (fun _ => inferInstance) _ V,
@@ -210,11 +210,11 @@ public def modFiniteSupportTensorHom (F : ModuleSheaf.{u, v, max (u + 1) v} B X 
         (F ⊗ (modPullback.{u, v, max (u + 1) v} B Λ f).obj G)).obj (op V) :=
   ModuleCat.homMk
     (eqToHom ((finiteSupportPushforward.{u, max (u + 1) v} B f
-          (fun _ => inferInstance)).property.obj_eq
+          (fun _ => inferInstance)).2.obj_eq
           ((forgetModuleSheaf.{u, v, max (u + 1) v} B X Λ).obj F) V) ≫
         finiteSupportTensorSectionsHom B Λ f F G V t ≫
         eqToHom ((finiteSupportPushforward.{u, max (u + 1) v} B f
-          (fun _ => inferInstance)).property.obj_eq
+          (fun _ => inferInstance)).2.obj_eq
           ((forgetModuleSheaf.{u, v, max (u + 1) v} B X Λ).obj
             (F ⊗ (modPullback.{u, v, max (u + 1) v} B Λ f).obj G)) V).symm)
     (finiteSupportTensorSectionsHom_eqToHom_scalar B Λ f F G V t)

@@ -55,7 +55,7 @@ variable (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsPro
 `AlgebraicGeometry.invertibleCurveDegree` is written over. -/
 theorem isInvertible_ringCatSheaf_of_isInvertible (L : X.Modules)
     (hL : Stacks.SheafOfModules.IsInvertible X.presheaf (structureIsSheaf X.toRingedSpace) L) :
-    AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L :=
+    AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L :=
   (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ L).1 hL
 
 /-- The degree of the chosen representative of a Picard class. -/
@@ -93,8 +93,7 @@ def ofSchemeDegree : ofScheme X →+ ℤ :=
         ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf,
           Presheaf.isSheaf_of_isSheaf_comp _ (X.presheaf) (forget₂ CommRingCat RingCat)
             ((structureIsSheaf X.toRingedSpace))⟩).obj (Lx.obj)).obj (Ly.obj))) :=
-      @Stacks.SheafOfModules.isInvertible_tensorSheaf _ _ _ X.presheaf
-        (structureIsSheaf X.toRingedSpace) _ _ _ _ Lx.property Ly.property
+      @Stacks.SheafOfModules.isInvertible_tensorSheaf _ _ _ _ _ _ _ _ _ Lx.property Ly.property
     have hsum : x + y = Stacks.SheafOfModules.picardClass X.presheaf
         (structureIsSheaf X.toRingedSpace) _ hLxy := by
       conv_lhs => rw [← classOf_picardRepresentative X.toRingedSpace x,
@@ -134,11 +133,11 @@ theorem torsionBy_le_ofSchemeDegreeZero {m : ℤ} (hm : m ≠ 0) :
 def torsionByOfSchemeDegreeZeroAddEquiv {m : ℤ} (hm : m ≠ 0) :
     AddSubgroup.torsionBy (ofScheme X) m ≃+
       AddSubgroup.torsionBy (ofSchemeDegreeZero k f hdim) m where
-  toFun x := ⟨⟨x.val, torsionBy_le_ofSchemeDegreeZero k f hdim hm x.property⟩,
-    Subtype.ext x.property⟩
-  invFun y := ⟨y.val.val, by
-    change m • y.val.val = 0
-    exact congrArg Subtype.val (y.property : m • y.val = 0)⟩
+  toFun x := ⟨⟨x.1, torsionBy_le_ofSchemeDegreeZero k f hdim hm x.2⟩,
+    Subtype.ext (by simp)⟩
+  invFun y := ⟨y.1.1, by
+    change m • y.1.1 = 0
+    exact congrArg Subtype.val (y.2 : m • y.1 = 0)⟩
   left_inv _ := rfl
   right_inv _ := rfl
   map_add' _ _ := rfl

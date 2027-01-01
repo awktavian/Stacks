@@ -98,7 +98,7 @@ theorem mem_homogeneousIdealOfClosedSubscheme_iff (d : ℕ)
     Stacks.ClosedSubschemeProjQuotient.quotientMk_coe_eq_zero_iff
       (Stacks.AlgebraicGeometry.ProjPolyChart.polyGrading k n) (projModelEmbedding φ) d b,
     ← canonicalTwistGammaTopIso_hom_formsLinearEquivTwistOverSections k n d b]
-  change pullbackGlobalSections (projModelEmbedding φ) _
+  show pullbackGlobalSections (projModelEmbedding φ) _
       ((Scheme.Modules.gammaTopIsoOfPullbackIso (Stacks.ProjectiveCohomology.projModelIso k n).hom
         (Stacks.ProjectiveCohomology.canonicalPullbackProjModelIsoHomTwistOverIso k n d)).hom
           (formsLinearEquivTwistOverSections k n d b)) = 0 ↔ _
@@ -136,7 +136,7 @@ theorem mem_span_equationsOfDegree_of_isMRegular (m : ℕ)
     have h := mem_span_mul_of_isMRegular φ d (hreg d hmd) ⟨b, hb⟩ hb0
     refine Submodule.span_le.2 ?_ (Submodule.span_subset_span k _ _ h)
     rintro _ ⟨p, c, hp, hc, rfl⟩
-    exact Ideal.mul_mem_left _ p (ih c ⟨c.property, hc⟩)
+    exact Ideal.mul_mem_left _ p (ih c ⟨c.2, hc⟩)
 
 /-- **Every set of forms of degree `m` spans the same ideal as a family of `M` forms of degree
 `m`**, `M = dim_k k[T₀, …, Tₙ]_m`. -/
@@ -161,7 +161,7 @@ private theorem exists_fin_isHomogeneous_span_eq (m : ℕ) {T : Set (MvPolynomia
   have hsV : ∀ j, s j ∈ V := fun j => by
     simp only [s]
     split_ifs
-    · exact (bV _).property
+    · exact (bV _).2
     · exact V.zero_mem
   refine ⟨s, fun j => hVle (hsV j), le_antisymm ?_ ?_⟩
   · refine Ideal.span_le.2 ?_
@@ -174,8 +174,8 @@ private theorem exists_fin_isHomogeneous_span_eq (m : ℕ) {T : Set (MvPolynomia
     refine Submodule.span_le (p := ((Ideal.span (Set.range s)).restrictScalars k).comap
       V.subtype) |>.2 ?_ hbV
     rintro _ ⟨i, rfl⟩
-    refine Ideal.subset_span ⟨⟨i, i.isLt.trans_le hr⟩, ?_⟩
-    simp only [s, dite_eq_left i.isLt]
+    refine Ideal.subset_span ⟨⟨i, i.2.trans_le hr⟩, ?_⟩
+    simp only [s, dite_eq_left i.2]
     rfl
 
 /-- The comparison of the two models of `ℙⁿ_k` commutes with their structure morphisms to
@@ -207,14 +207,14 @@ theorem exists_iso_proj_formsGrading_of_isMRegular (m : ℕ)
   obtain ⟨s, hs, hspan⟩ := exists_fin_isHomogeneous_span_eq (T := equationsOfDegree φ m) m
     fun _ ⟨hb, _⟩ => hb
   have h_le : Stacks.UniversalForms.formsIdeal k s hs ≤ IX := by
-    change Ideal.span (Set.range s) ≤ IX.toIdeal
+    show Ideal.span (Set.range s) ≤ IX.toIdeal
     rw [hspan]
     exact Ideal.span_le.2 fun b ⟨hb, hb0⟩ =>
       (mem_homogeneousIdealOfClosedSubscheme_iff φ m ⟨b, hb⟩).2 hb0
   have hm : ∀ d, m ≤ d → ∀ a ∈ 𝒮 d, a ∈ IX.toIdeal →
       a ∈ (Stacks.UniversalForms.formsIdeal k s hs).toIdeal := by
     intro d hd a ha haX
-    change a ∈ Ideal.span (Set.range s)
+    show a ∈ Ideal.span (Set.range s)
     rw [hspan]
     exact mem_span_equationsOfDegree_of_isMRegular φ m hreg d hd a
       ⟨ha, (mem_homogeneousIdealOfClosedSubscheme_iff φ d ⟨a, ha⟩).1 haX⟩

@@ -66,7 +66,7 @@ theorem transportSections_rfl {X : Under A} (U : Cᵒᵖ) (x : X.right.obj.obj U
 theorem transportSections_trans {X Y Z : Under A} (h : X = Y) (h' : Y = Z) (U : Cᵒᵖ)
     (x : X.right.obj.obj U) :
     transportSections h' U (transportSections h U x) = transportSections (h.trans h') U x := by
-  change (((eqToHom h : X ⟶ Y) ≫ (eqToHom h' : Y ⟶ Z)).right.hom.app U) x = _
+  show (((eqToHom h : X ⟶ Y) ≫ (eqToHom h' : Y ⟶ Z)).right.hom.app U) x = _
   rw [eqToHom_trans]
   rfl
 
@@ -209,14 +209,14 @@ noncomputable def augLift (U : Cᵒᵖ) (p : (resolutionTerm J f (op ⦋0⦌)).o
 /-- The canonical section is a section of the augmentation. -/
 theorem augSections_augSection (U : Cᵒᵖ) (b : B.obj.obj U) :
     augSections J f U (augSection J f U b) = b := by
-  change ((standardResolution J f).hom.app (op ⦋0⦌)).right.hom.app U (augSection J f U b) = b
+  show ((standardResolution J f).hom.app (op ⦋0⦌)).right.hom.app U (augSection J f U b) = b
   rw [show ((standardResolution J f).hom.app (op ⦋0⦌)) =
       eqToHom (resObjEq J f 0) ≫ (standardResolutionComonad J A).ε.app (Under.mk f) from
     augmentation_eq J f]
-  change ((eqToHom (resObjEq J f 0) ≫
+  show ((eqToHom (resObjEq J f 0) ≫
     (standardResolutionComonad J A).ε.app (Under.mk f)).right.hom.app U) _ = b
   rw [comp_sections]
-  change ((standardResolutionComonad J A).ε.app (Under.mk f)).right.hom.app U
+  show ((standardResolutionComonad J A).ε.app (Under.mk f)).right.hom.app U
       (transportSections (resObjEq J f 0) U (augSection J f U b)) = b
   rw [augSection, transportSections_symm']
   exact counit_variableSections J (Under.mk f) U b
@@ -228,7 +228,7 @@ theorem faceSections_zero_augLift (U : Cᵒᵖ)
   rw [show faceSections J f 0 U (augLift J f U p) =
       ((standardResolution J f).left.δ (0 : Fin 2)).right.hom.app U (augLift J f U p) from rfl,
     delta_zero_eq J f, comp_sections, comp_sections]
-  change transportSections (resObjEq J f 0).symm U
+  show transportSections (resObjEq J f 0).symm U
       (((standardResolutionComonad J A).ε.app
         ((standardResolutionComonad J A).obj (Under.mk f))).right.hom.app U
           (transportSections (resObjEq J f 1) U (augLift J f U p))) = p
@@ -243,7 +243,7 @@ theorem faceSections_one_augLift (U : Cᵒᵖ)
   rw [show faceSections J f 1 U (augLift J f U p) =
       ((standardResolution J f).left.δ (1 : Fin 2)).right.hom.app U (augLift J f U p) from rfl,
     delta_one_eq J f, comp_sections, comp_sections]
-  change transportSections (resObjEq J f 0).symm U
+  show transportSections (resObjEq J f 0).symm U
       ((((standardResolutionComonad J A : Comonad (Under A)) : Under A ⥤ Under A).map
         ((standardResolutionComonad J A).ε.app (Under.mk f))).right.hom.app U
           (transportSections (resObjEq J f 1) U (augLift J f U p))) = _
@@ -286,9 +286,9 @@ variable {J f} {M : targetModules J B} (D : resolutionDerivations J f (op ⦋0�
 /-- A derivation of `P₀` with values in a `B`-module `M`, as a derivation with values in the
 restriction of scalars of `M` along the augmentation `P₀ ⟶ B`. -/
 noncomputable def restrictedDerivation :
-    PresheafOfModulesOfCommRing.Derivation' ((PresheafOfModules.restrictScalars
+    ((PresheafOfModules.restrictScalars
       (Functor.whiskerRight (resolutionAugmentation J f (op ⦋0⦌)).hom
-        (forget₂ CommRingCat.{max u v w} RingCat.{max u v w}))).obj M.val)
+        (forget₂ CommRingCat.{max u v w} RingCat.{max u v w}))).obj M.val).Derivation'
       (resolutionBase J f (op ⦋0⦌)).hom := D
 
 /-- The derivation `restrictedDerivation D` has the same underlying map as `D`. -/
@@ -320,7 +320,7 @@ noncomputable def descendHom (U : Cᵒᵖ) : B.obj.obj U →+ M.val.obj U where
     rw [augSections_add, augSections_augSection, augSections_augSection]
 
 /-- A derivation of `P₀` equalising the two faces descends along the augmentation `P₀ ⟶ B`. -/
-noncomputable def descendDerivation : PresheafOfModulesOfCommRing.Derivation' M.val f.hom where
+noncomputable def descendDerivation : M.val.Derivation' f.hom where
   d {U} := descendHom D hD U
   d_mul {U} a b := by
     have e₁ := presheafRestrictScalars_smul (resolutionAugmentation J f (op ⦋0⦌)).hom M.val U
@@ -357,11 +357,10 @@ theorem descendDerivation_aug (U : Cᵒᵖ) (p : (resolutionTerm J f (op ⦋0⦌
 end Descent
 
 /-- Two derivations of `B` agreeing after the augmentation `P₀ ⟶ B` are equal. -/
-theorem derivation_ext_of_aug {M : targetModules J B}
-    (D₁ D₂ : PresheafOfModulesOfCommRing.Derivation' M.val f.hom)
+theorem derivation_ext_of_aug {M : targetModules J B} (D₁ D₂ : M.val.Derivation' f.hom)
     (h : ∀ (U : Cᵒᵖ) (p : (resolutionTerm J f (op ⦋0⦌)).obj.obj U),
       D₁.d (augSections J f U p) = D₂.d (augSections J f U p)) : D₁ = D₂ := by
-  refine PresheafOfModulesOfCommRing.Derivation.ext (funext fun U => AddMonoidHom.ext fun b => ?_)
+  refine PresheafOfModules.Derivation.ext (funext fun U => AddMonoidHom.ext fun b => ?_)
   simpa only [augSections_augSection] using h U (augSection J f U b)
 
 
@@ -374,21 +373,13 @@ theorem cotangentComplex_d_zero_one : (cotangentComplex J f).d 0 1 = 0 :=
 /-- The zeroth homology is the opcycles in degree zero, the cotangent complex vanishing in
 positive degrees. -/
 noncomputable def homologyZeroIsoOpcycles :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     (cotangentComplex J f).homology 0 ≅ (cotangentComplex J f).opcycles 0 :=
-  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   (cotangentComplex J f).isoHomologyι 0 1 (by simp) (cotangentComplex_d_zero_one J f)
 
 /-- The canonical map from the degree-zero term of the base-changed simplicial module to the
 zeroth homology of the cotangent complex. -/
 noncomputable def homologyZeroProj :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     (cotangentSimplicialModule J f).object.obj (op ⦋0⦌) ⟶ (cotangentComplex J f).homology 0 :=
-  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   (cotangentComplex_degreeIso J f 0).inv ≫ (cotangentComplex J f).pOpcycles 0 ≫
     (homologyZeroIsoOpcycles J f).inv
 
@@ -406,8 +397,6 @@ theorem objD_zero :
 theorem objD_zero_comp_homologyZeroProj :
     AlgebraicTopology.AlternatingFaceMapComplex.objD
         (cotangentSimplicialModule J f).object 0 ≫ homologyZeroProj J f = 0 := by
-  have := hasSheafifyAddCommGrpCat.{u, v, w} J
-  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   have h : (cotangentComplex_degreeIso J f 1).hom ≫
       AlgebraicTopology.AlternatingFaceMapComplex.objD
         (cotangentSimplicialModule J f).object 0 ≫
@@ -429,8 +418,6 @@ theorem delta_comp_homologyZeroProj :
 
 /-- The projection to the zeroth homology is an epimorphism. -/
 instance epi_homologyZeroProj : Epi (homologyZeroProj J f) := by
-  have := hasSheafifyAddCommGrpCat.{u, v, w} J
-  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   rw [homologyZeroProj]
   infer_instance
 
@@ -450,11 +437,7 @@ theorem existsUnique_homologyZeroDesc {F : targetModules J B}
     (g : (cotangentSimplicialModule J f).object.obj (op ⦋0⦌) ⟶ F)
     (hg : (cotangentSimplicialModule J f).object.δ 0 ≫ g =
       (cotangentSimplicialModule J f).object.δ 1 ≫ g) :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     ∃! φ : (cotangentComplex J f).homology 0 ⟶ F, homologyZeroProj J f ≫ φ = g := by
-  have := hasSheafifyAddCommGrpCat.{u, v, w} J
-  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   have hobjD : AlgebraicTopology.AlternatingFaceMapComplex.objD
       (cotangentSimplicialModule J f).object 0 ≫ g = 0 := by
     rw [objD_zero, Preadditive.sub_comp, hg, sub_self]
@@ -501,22 +484,19 @@ theorem derivationEquiv_faceSections (M : targetModules J B) (k : Fin 2)
   (cotangentSimplicialModule J f).simplex_naturality (SimplexCategory.δ k).op M h U x
 
 /-- An `A`-derivation of `B` restricts along the augmentation to an `A`-derivation of `P₀`. -/
-noncomputable def precompAug {F : targetModules J B}
-    (D : PresheafOfModulesOfCommRing.Derivation' F.val f.hom) :
+noncomputable def precompAug {F : targetModules J B} (D : F.val.Derivation' f.hom) :
     resolutionDerivations J f (op ⦋0⦌) F :=
-  PresheafOfModules.Derivation'.precomp (resolutionAugmentation J f (op ⦋0⦌)).hom D
+  D.precomp (resolutionAugmentation J f (op ⦋0⦌)).hom
     (congrArg (fun (t : A ⟶ B) => t.hom) ((standardResolution J f).hom.app (op ⦋0⦌)).w)
 
 /-- The restricted derivation differentiates a local section of `P₀` through the augmentation. -/
 @[simp]
-theorem precompAug_d {F : targetModules J B}
-    (D : PresheafOfModulesOfCommRing.Derivation' F.val f.hom) (U : Cᵒᵖ)
+theorem precompAug_d {F : targetModules J B} (D : F.val.Derivation' f.hom) (U : Cᵒᵖ)
     (p : (resolutionTerm J f (op ⦋0⦌)).obj.obj U) :
     (precompAug J f D).d p = D.d (augSections J f U p) := rfl
 
 /-- A derivation restricted along the augmentation equalises the two faces. -/
-theorem precompAug_faceSections {F : targetModules J B}
-    (D : PresheafOfModulesOfCommRing.Derivation' F.val f.hom)
+theorem precompAug_faceSections {F : targetModules J B} (D : F.val.Derivation' f.hom)
     (U : Cᵒᵖ) (x : (resolutionTerm J f (op ⦋1⦌)).obj.obj U) :
     (precompAug J f D).d (faceSections J f 0 U x) =
       (precompAug J f D).d (faceSections J f 1 U x) := by
@@ -525,11 +505,7 @@ theorem precompAug_faceSections {F : targetModules J B}
 /-- The universal `A`-derivation of `B` with values in the zeroth homology of the cotangent
 complex. -/
 noncomputable def homologyZeroDerivation :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
-    PresheafOfModulesOfCommRing.Derivation' ((cotangentComplex J f).homology 0).val f.hom :=
-  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
+    ((cotangentComplex J f).homology 0).val.Derivation' f.hom :=
   descendDerivation
     ((cotangentSimplicialModule J f).derivationEquiv (op ⦋0⦌)
       ((cotangentComplex J f).homology 0) (homologyZeroProj J f))
@@ -541,27 +517,19 @@ noncomputable def homologyZeroDerivation :
 derivation corepresented by the projection. -/
 theorem homologyZeroDerivation_aug (U : Cᵒᵖ)
     (p : (resolutionTerm J f (op ⦋0⦌)).obj.obj U) :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     (homologyZeroDerivation J f).d (augSections J f U p) =
       ((cotangentSimplicialModule J f).derivationEquiv (op ⦋0⦌)
         ((cotangentComplex J f).homology 0) (homologyZeroProj J f)).d p :=
-  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   descendDerivation_aug _ _ U p
 
 /-- Postcomposing the universal derivation with a morphism out of the zeroth homology, then
 restricting along the augmentation, gives the derivation corepresented by the composite. -/
 theorem postcomp_homologyZeroDerivation_aug {F : targetModules J B}
-    (ψ : haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-      haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
-      (cotangentComplex J f).homology 0 ⟶ F) (U : Cᵒᵖ)
+    (ψ : (cotangentComplex J f).homology 0 ⟶ F) (U : Cᵒᵖ)
     (p : (resolutionTerm J f (op ⦋0⦌)).obj.obj U) :
     ((homologyZeroDerivation J f).postcomp ψ.val).d (augSections J f U p) =
       ((cotangentSimplicialModule J f).derivationEquiv (op ⦋0⦌) F
         (homologyZeroProj J f ≫ ψ)).d p := by
-  have := hasSheafifyAddCommGrpCat.{u, v, w} J
-  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   rw [(cotangentSimplicialModule J f).naturality (op ⦋0⦌) (homologyZeroProj J f) ψ]
   exact congrArg (fun (m : ((cotangentComplex J f).homology 0).val.obj U) =>
     (ψ.val.app U) m) (homologyZeroDerivation_aug J f U p)
@@ -569,13 +537,9 @@ theorem postcomp_homologyZeroDerivation_aug {F : targetModules J B}
 /-- Every `A`-derivation of `B` factors uniquely through `homologyZeroDerivation`, the universal
 derivation with values in the zeroth homology of the cotangent complex. -/
 theorem homologyZeroDerivation_universal (F : targetModules J B)
-    (D : PresheafOfModulesOfCommRing.Derivation' F.val f.hom) :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
+    (D : F.val.Derivation' f.hom) :
     ∃! φ : (cotangentComplex J f).homology 0 ⟶ F,
       (homologyZeroDerivation J f).postcomp φ.val = D := by
-  have := hasSheafifyAddCommGrpCat.{u, v, w} J
-  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   set g := ((cotangentSimplicialModule J f).derivationEquiv (op ⦋0⦌) F).symm
     (precompAug J f D) with hgdef
   have hgd : ((cotangentSimplicialModule J f).derivationEquiv (op ⦋0⦌) F) g =
@@ -583,7 +547,7 @@ theorem homologyZeroDerivation_universal (F : targetModules J B)
   have hg : (cotangentSimplicialModule J f).object.δ 0 ≫ g =
       (cotangentSimplicialModule J f).object.δ 1 ≫ g := by
     refine ((cotangentSimplicialModule J f).derivationEquiv (op ⦋1⦌) F).injective
-      (PresheafOfModulesOfCommRing.Derivation.ext (funext fun U => AddMonoidHom.ext fun x => ?_))
+      (PresheafOfModules.Derivation.ext (funext fun U => AddMonoidHom.ext fun x => ?_))
     rw [derivationEquiv_faceSections, derivationEquiv_faceSections, hgd]
     exact precompAug_faceSections J f D U x
   obtain ⟨φ, hφ, huniq⟩ := existsUnique_homologyZeroDesc J f g hg
@@ -591,7 +555,7 @@ theorem homologyZeroDerivation_universal (F : targetModules J B)
   · refine derivation_ext_of_aug J f _ _ (fun U p => ?_)
     rw [postcomp_homologyZeroDerivation_aug, hφ, hgd, precompAug_d]
   · refine huniq ψ (((cotangentSimplicialModule J f).derivationEquiv (op ⦋0⦌) F).injective ?_)
-    refine Eq.trans (PresheafOfModulesOfCommRing.Derivation.ext
+    refine Eq.trans (PresheafOfModules.Derivation.ext
       (funext fun U => AddMonoidHom.ext fun p => ?_)) hgd.symm
     rw [← postcomp_homologyZeroDerivation_aug, hψ]
     rfl
@@ -599,12 +563,8 @@ theorem homologyZeroDerivation_universal (F : targetModules J B)
 /-- The zeroth homology of the cotangent complex corepresents the functor of relative
 derivations. -/
 noncomputable def derivationsFunctor_corepresentableBy :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     (AlgebraicGeometry.SheafOfModules.derivationsFunctor.{max u v w} A B f).CorepresentableBy
       ((cotangentComplex J f).homology 0) :=
-  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   AlgebraicGeometry.SheafOfModules.universalDerivationCorepresentableBy A B f
     (homologyZeroDerivation J f) (homologyZeroDerivation_universal J f)
 
@@ -613,12 +573,8 @@ commutative rings on a site is its sheaf of relative differentials, the sheaf of
 corepresenting the relative derivations. -/
 @[stacks 08UR]
 noncomputable def cotangentComplex_homologyZeroIso :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     (cotangentComplex J f).homology 0 ≅
       (AlgebraicGeometry.SheafOfModules.derivationsFunctor.{max u v w} A B f).coreprX :=
-  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   (derivationsFunctor_corepresentableBy J f).isoCoreprX
 
 

@@ -49,8 +49,11 @@ The degree runs over `ℕ`, in the injective-resolution convention
 `CategoryTheory.Functor.rightDerived`. The isomorphisms are not identified with the canonical
 base-change comparison map.
 
-The local priority raise of `CategoryTheory.IsGrothendieckAbelian.enoughInjectives` sends
-instance search for enough injectives at module universe `u` through that instance.
+The instances `Stacks.Cohomology.SiteModules.moduleSheavesAbelian` and
+`Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives` are stated at module universe
+`max u v r w`, and instance search at module universe `u` commits to them and then fails on the
+universe constraint; the local priority raises of `SheafOfModules.instAbelian` and
+`CategoryTheory.IsGrothendieckAbelian.enoughInjectives` send it through the applicable instances.
 
 ## References
 
@@ -64,13 +67,11 @@ instance search for enough injectives at module universe `u` through that instan
 * [Stacks Project, Tag 079H](https://stacks.math.columbia.edu/tag/079H)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 
@@ -86,7 +87,7 @@ theorem hasInjectiveResolutions_modules (W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type
     (hW : IsAlgebraicSpace B S hS W) :
     HasInjectiveResolutions (Modules.{u, u} B S hS W hW) := by
   have hes : EssentiallySmall.{u} (smallEtaleRingedSite B S hS W hW).C := by
-    change EssentiallySmall.{u} (SmallEtale B S hS W)
+    show EssentiallySmall.{u} (SmallEtale B S hS W)
     infer_instance
   have : IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS W hW) :=
     SheafOfModules.isGrothendieckAbelian_of_essentiallySmall _
@@ -107,13 +108,13 @@ noncomputable def moduleHigherPushforwardEtaleBaseChangeIso_of_preservesInjectiv
     (h03F3 : (etaleModulePullback B S hS i
       (isEtale_of_isPullback B S hS f' i g f sq.flip hg)).PreservesInjectiveObjects)
     (n : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS X.obj X.property
-    have := hasInjectiveResolutions_modules B S hS X'.obj X'.property
+    have := hasInjectiveResolutions_modules B S hS X.1 X.2
+    have := hasInjectiveResolutions_modules B S hS X'.1 X'.2
     etaleModulePullback B S hS i (isEtale_of_isPullback B S hS f' i g f sq.flip hg) ⋙
         (modulePushforward B S hS f').rightDerived n ≅
       (modulePushforward B S hS f).rightDerived n ⋙ etaleModulePullback B S hS g hg := by
-  have := hasInjectiveResolutions_modules B S hS X.obj X.property
-  have := hasInjectiveResolutions_modules B S hS X'.obj X'.property
+  have := hasInjectiveResolutions_modules B S hS X.1 X.2
+  have := hasInjectiveResolutions_modules B S hS X'.1 X'.2
   have := etaleModulePullback_additive B S hS i
     (isEtale_of_isPullback B S hS f' i g f sq.flip hg)
   have := etaleModulePullback_additive B S hS g hg
@@ -145,8 +146,8 @@ representable, quasi-compact or quasi-separated, and `F` is not assumed quasi-co
 @[stacks 03LX "the higher direct images"]
 noncomputable def moduleHigherPushforwardEtaleBaseChangeIso (sq : IsPullback i f' f g)
     (hg : IsEtale B S hS g.hom) (n : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS X.obj X.property
-    have := hasInjectiveResolutions_modules B S hS X'.obj X'.property
+    have := hasInjectiveResolutions_modules B S hS X.1 X.2
+    have := hasInjectiveResolutions_modules B S hS X'.1 X'.2
     etaleModulePullback B S hS i (isEtale_of_isPullback B S hS f' i g f sq.flip hg) ⋙
         (modulePushforward B S hS f').rightDerived n ≅
       (modulePushforward B S hS f).rightDerived n ⋙ etaleModulePullback B S hS g hg :=
@@ -161,17 +162,17 @@ variable {X Y : AlgebraicSpaces B S hS}
 /-- The base change of a representable morphism `f : X ⟶ Y` of algebraic spaces to an étale
 scheme chart `V` of `Y`: the morphism from the chart `V ×_Y X` of `X` to the chart `V`. -/
 noncomputable def smallBaseChangeChartMap (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj) :
+    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1) :
     chartSpace B S hS X ((smallBaseChange B S hS f hf).obj V) ⟶ chartSpace B S hS Y V :=
-  ObjectProperty.homMk (yoneda.map (hf.snd V.obj.hom))
+  ObjectProperty.homMk (yoneda.map (hf.snd V.1.hom))
 
 /-- The chart `V ×_Y X` of `X`, the chart `V` of `Y` and `f` form a cartesian square of
 algebraic spaces. -/
 theorem isPullback_smallBaseChangeChart (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj) :
+    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1) :
     IsPullback (chartToSpace B S hS X ((smallBaseChange B S hS f hf).obj V))
       (smallBaseChangeChartMap B S hS f hf V) f (chartToSpace B S hS Y V) :=
-  IsPullback.of_map_of_faithful (ObjectProperty.ι _) (hf.isPullback V.obj.hom)
+  IsPullback.of_map_of_faithful (ObjectProperty.ι _) (hf.isPullback V.1.hom)
 
 /-- For a representable morphism `f : X ⟶ Y` of algebraic
 spaces and an étale scheme chart `V` of `Y`, the higher direct images of `𝒪_X`-modules commute
@@ -184,11 +185,11 @@ naturally in the `𝒪_X`-module `F`, where `U = V ×_Y X` is the pullback chart
 quasi-separated, `V ⟶ Y` is not assumed surjective and `F` is not assumed quasi-coherent. -/
 @[stacks 071Z]
 noncomputable def moduleHigherPushforwardChartBaseChangeIso (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj) (n : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS X.obj X.property
+    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1) (n : ℕ) :
+    have := hasInjectiveResolutions_modules B S hS X.1 X.2
     have := hasInjectiveResolutions_modules B S hS
-      (chartSpace B S hS X ((smallBaseChange B S hS f hf).obj V)).obj
-      (chartSpace B S hS X ((smallBaseChange B S hS f hf).obj V)).property
+      (chartSpace B S hS X ((smallBaseChange B S hS f hf).obj V)).1
+      (chartSpace B S hS X ((smallBaseChange B S hS f hf).obj V)).2
     etaleModulePullback B S hS
           (chartToSpace B S hS X ((smallBaseChange B S hS f hf).obj V))
           (isEtale_chartToSpace B S hS X ((smallBaseChange B S hS f hf).obj V)) ⋙

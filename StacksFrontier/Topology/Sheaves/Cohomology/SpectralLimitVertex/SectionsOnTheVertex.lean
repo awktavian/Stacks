@@ -148,8 +148,8 @@ states it only for the open `pᵢ⁻¹U` and with the `f_a`-map followed by a re
 one description the naturality of the comparison needs, so that it can be read beside
 `SheafedSpaceLimit.trans_ofSection` and `GermPullback.comap_ofSection`. -/
 lemma pullbackMap_ofSection {j i : J} (a : j ⟶ i) {W : Opens (S.invLim)}
-    {V : Opens (S.E.obj i)} (hV : ∀ z : W, S.proj i z.val ∈ V)
-    (hV' : ∀ z : W, S.proj j z.val ∈ (Opens.map (S.E.map a).hom.base).obj V)
+    {V : Opens (S.E.obj i)} (hV : ∀ z : W, S.proj i z.1 ∈ V)
+    (hV' : ∀ z : W, S.proj j z.1 ∈ (Opens.map (S.E.map a).hom.base).obj V)
     (s : (S.stagePresheaf i).obj (op V)) :
     S.pullbackMap a (GermPullback.ofSection (g := S.proj i)
         (𝒢 := GermPullback.typePresheaf (S.stagePresheaf i)) hV s) =
@@ -169,10 +169,10 @@ lemma pullback_hom_ext {i : J} {H : (S.invLim : TopCat.{u}).Presheaf AddCommGrpC
     (h : ∀ (V : Opens (S.E.obj i)) (s : (S.stagePresheaf i).obj (op V)),
       ψ₁.app (op ((Opens.map (S.typeSystem.diagram.proj i)).obj V))
           (GermPullback.ofSection (g := S.proj i)
-            (𝒢 := GermPullback.typePresheaf (S.stagePresheaf i)) (fun z ↦ z.property) s) =
+            (𝒢 := GermPullback.typePresheaf (S.stagePresheaf i)) (fun z ↦ z.2) s) =
         ψ₂.app (op ((Opens.map (S.typeSystem.diagram.proj i)).obj V))
           (GermPullback.ofSection (g := S.proj i)
-            (𝒢 := GermPullback.typePresheaf (S.stagePresheaf i)) (fun z ↦ z.property) s)) :
+            (𝒢 := GermPullback.typePresheaf (S.stagePresheaf i)) (fun z ↦ z.2) s)) :
     ψ₁ = ψ₂ := by
   set φ := GermPullback.toPushforwardPresheaf (S.typeSystem.diagram.proj i) (S.stagePresheaf i) ≫
     (TopCat.Presheaf.pushforward AddCommGrpCat.{u}
@@ -249,7 +249,7 @@ def pullCompare (k : J) :
       (TopCat.Presheaf.pushforward AddCommGrpCat.{u} (conePointIso S c hc).hom).obj
         (SheafedSpaceLimit.pullSheaf c k).presheaf where
   app W := AddCommGrpCat.ofHom (GermPullback.comapAddHom (S.stagePresheaf k)
-    (conePointIso_continuous S c hc) (projFun_eq_proj S c hc k) (fun z ↦ z.property))
+    (conePointIso_continuous S c hc) (projFun_eq_proj S c hc k) (fun z ↦ z.2))
   naturality := by
     intro W₁ W₂ m
     refine ConcreteCategory.hom_ext _ _ fun σ ↦ GermPullback.ext fun z ↦ ?_
@@ -262,7 +262,7 @@ def pullCompareInv (k : J) :
   app W := AddCommGrpCat.ofHom (GermPullback.comapAddHom (S.stagePresheaf k)
     (conePointIso_inv_continuous S c hc) (proj_eq_projFun S c hc k)
     (fun z ↦ Eq.mpr (congrArg (fun y ↦ y ∈ W.unop)
-      (ConcreteCategory.congr_hom (conePointIso S c hc).inv_hom_id z.val)) z.property))
+      (ConcreteCategory.congr_hom (conePointIso S c hc).inv_hom_id z.1)) z.2))
   naturality := by
     intro W₁ W₂ m
     refine ConcreteCategory.hom_ext _ _ fun σ ↦ GermPullback.ext fun z ↦ ?_
@@ -275,8 +275,8 @@ lemma pullCompare_comp_pullCompareInv (k : J) :
   refine NatTrans.ext (funext fun W ↦ ConcreteCategory.hom_ext _ _ fun σ ↦ ?_)
   refine GermPullback.ext (g := S.proj k)
     (𝒢 := GermPullback.typePresheaf (S.stagePresheaf k)) fun y ↦ ?_
-  exact congrArg σ.val
-    (Subtype.ext (ConcreteCategory.congr_hom (conePointIso S c hc).inv_hom_id y.val))
+  exact congrArg σ.1
+    (Subtype.ext (ConcreteCategory.congr_hom (conePointIso S c hc).inv_hom_id y.1))
 
 /-- The two comparisons are mutually inverse, the other composite. -/
 lemma pullCompareInv_comp_pullCompare (k : J) :
@@ -284,16 +284,16 @@ lemma pullCompareInv_comp_pullCompare (k : J) :
   refine NatTrans.ext (funext fun W ↦ ConcreteCategory.hom_ext _ _ fun τ ↦ ?_)
   refine GermPullback.ext (g := SheafedSpaceLimit.projFun c k)
     (𝒢 := GermPullback.typePresheaf (S.stagePresheaf k)) fun z ↦ ?_
-  exact congrArg τ.val
-    (Subtype.ext (ConcreteCategory.congr_hom (conePointIso S c hc).hom_inv_id z.val))
+  exact congrArg τ.1
+    (Subtype.ext (ConcreteCategory.congr_hom (conePointIso S c hc).hom_inv_id z.1))
 
 /-- **The comparison on a germwise pullback.**  It carries the germwise pullback along `pₖ` of a
 section of `𝒜ₖ` to the germwise pullback of the same section along the `k`-th cone leg; the two
 base points agree by `projFun_eq_proj`, which is all `GermPullback.Germs.mk_eq_mk` needs. -/
 lemma pullCompare_ofSection (k : J) {W : Opens (S.invLim)} {V : Opens (S.E.obj k)}
-    (hV : ∀ z : W, S.proj k z.val ∈ V) (s : (S.stagePresheaf k).obj (op V))
+    (hV : ∀ z : W, S.proj k z.1 ∈ V) (s : (S.stagePresheaf k).obj (op V))
     (hV' : ∀ z : (Opens.map (conePointIso S c hc).hom).obj W,
-      SheafedSpaceLimit.projFun c k z.val ∈ V) :
+      SheafedSpaceLimit.projFun c k z.1 ∈ V) :
     ConcreteCategory.hom ((S.pullCompare c hc k).app (op W))
         (GermPullback.ofSection (g := S.proj k)
           (𝒢 := GermPullback.typePresheaf (S.stagePresheaf k)) hV s) =
@@ -303,7 +303,7 @@ lemma pullCompare_ofSection (k : J) {W : Opens (S.invLim)} {V : Opens (S.E.obj k
     (𝒢 := GermPullback.typePresheaf (S.stagePresheaf k)) fun z ↦ ?_
   exact GermPullback.Germs.mk_eq_mk
     (𝒢 := GermPullback.typePresheaf (S.stagePresheaf k)) (V := V) s
-    (projFun_eq_proj S c hc k z.val).symm _ _
+    (projFun_eq_proj S c hc k z.1).symm _ _
 
 /-- **The naturality of the comparison in the stage.** -/
 lemma pullCompare_comp_trans {j i : J} (a : j ⟶ i) :
@@ -313,28 +313,27 @@ lemma pullCompare_comp_trans {j i : J} (a : j ⟶ i) :
       (S.abelianPullbackSystem.map a.op).hom ≫ S.pullCompare c hc j := by
   refine S.pullback_hom_ext
     ((TopCat.Sheaf.pushforward AddCommGrpCat.{u} (conePointIso S c hc).hom).obj
-      (SheafedSpaceLimit.pullSheaf c j)).property ?_
+      (SheafedSpaceLimit.pullSheaf c j)).2 ?_
   intro V s
   have hV' : ∀ z : (Opens.map (conePointIso S c hc).hom).obj
       ((Opens.map (S.typeSystem.diagram.proj i)).obj V),
-      SheafedSpaceLimit.projFun c i z.val ∈ V := fun z ↦ projFun_mem_of_proj_mem S c hc i z.property
+      SheafedSpaceLimit.projFun c i z.1 ∈ V := fun z ↦ projFun_mem_of_proj_mem S c hc i z.2
   have hV'' : ∀ z : (Opens.map (conePointIso S c hc).hom).obj
       ((Opens.map (S.typeSystem.diagram.proj i)).obj V),
-      SheafedSpaceLimit.projFun c j z.val ∈ (Opens.map (S.E.map a).hom.base).obj V :=
-    fun z ↦ SheafedSpaceLimit.mem_stageOpen c a V ⟨z.val, hV' z⟩
+      SheafedSpaceLimit.projFun c j z.1 ∈ (Opens.map (S.E.map a).hom.base).obj V :=
+    fun z ↦ SheafedSpaceLimit.mem_stageOpen c a V ⟨z.1, hV' z⟩
   have hX : ∀ z : (Opens.map (S.typeSystem.diagram.proj i)).obj V,
-      S.proj j z.val ∈ (Opens.map (S.E.map a).hom.base).obj V := fun z ↦
-    Eq.mpr (congrArg (fun y ↦ y ∈ V)
-        (S.typeSystem.diagram.projFun_eq_mapFun a z.val).symm) z.property
+      S.proj j z.1 ∈ (Opens.map (S.E.map a).hom.base).obj V := fun z ↦
+    Eq.mpr (congrArg (fun y ↦ y ∈ V) (S.typeSystem.diagram.projFun_eq_mapFun a z.1).symm) z.2
   refine Eq.trans (congrArg (fun t ↦ ConcreteCategory.hom
       ((SheafedSpaceLimit.trans c a).app (op ((Opens.map (conePointIso S c hc).hom).obj
         ((Opens.map (S.typeSystem.diagram.proj i)).obj V)))) t)
-    (S.pullCompare_ofSection c hc i (fun z ↦ z.property) s hV')) ?_
+    (S.pullCompare_ofSection c hc i (fun z ↦ z.2) s hV')) ?_
   refine Eq.trans (SheafedSpaceLimit.trans_ofSection c a hV' hV'' s) ?_
   refine Eq.trans (S.pullCompare_ofSection c hc j hX (S.pushSection a s) hV'').symm ?_
   exact congrArg (fun t ↦ ConcreteCategory.hom ((S.pullCompare c hc j).app
       (op ((Opens.map (S.typeSystem.diagram.proj i)).obj V))) t)
-    (S.pullbackMap_ofSection a (fun z ↦ z.property) hX s).symm
+    (S.pullbackMap_ofSection a (fun z ↦ z.2) hX s).symm
 
 /-! ### Identifying the two vertices -/
 
@@ -445,7 +444,7 @@ lemma colimit_ι_comp_stageSectionsVertexIso (j : J) (Z : Opens (S.E.obj j))
         (SheafedSpaceLimit.coleg c k).app
             (op ((Opens.map (conePointIso S c hc).hom).obj (S.limOpen Z))) ≫
           (S.legOpenIso c hc j Z).hom := by
-  rw [stageSectionsVertexIso_hom, HasColimit.ι_isoOfNatIso_hom_assoc, colimit.ι_post_assoc]
+  rw [stageSectionsVertexIso_hom, HasColimit.isoOfNatIso_ι_hom_assoc, colimit.ι_post_assoc]
   refine congrArg (fun z ↦ (S.sectionsCompareIso c hc j Z).hom.app (op k) ≫ z) ?_
   refine Eq.trans (Category.assoc _ _ _).symm ?_
   exact congrArg (fun z ↦ z ≫ (S.legOpenIso c hc j Z).hom)
@@ -465,11 +464,11 @@ theorem abelianStageSectionsCocone_ι_comp (j : J) (Z : Opens (S.E.obj j))
     (S.colimit_ι_comp_stageSectionsVertexIso c hc j Z hZ A.unop.left)) ?_
   refine ConcreteCategory.hom_ext _ _ fun t ↦ ?_
   have hVa : ∀ z : (Opens.map (conePointIso S c hc).hom).obj (S.limOpen Z),
-      SheafedSpaceLimit.projFun c A.unop.left z.val ∈
+      SheafedSpaceLimit.projFun c A.unop.left z.1 ∈
         (Opens.map (S.E.map A.unop.hom).hom.base).obj Z :=
     fun z ↦ projFun_mem_of_proj_mem S c hc A.unop.left
       (S.typeSystem.projFun_mem_stageOpen Z A.unop
-        ⟨ConcreteCategory.hom (conePointIso S c hc).hom z.val, z.property⟩)
+        ⟨ConcreteCategory.hom (conePointIso S c hc).hom z.1, z.2⟩)
   rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
     show ConcreteCategory.hom (S.abelianStageToPullback Z A.unop) t =
       GermPullback.ofSection (g := S.proj A.unop.left)

@@ -76,7 +76,7 @@ theorem exists_dual_apply_ne_zero {V : Type*} [AddCommGroup V] [Module (ZMod (�
       apply hm
       have hc' : (w : ZMod (ℓ ^ M)) • m = 0 := by simpa [f] using hc
       simpa using congrArg (fun x => ((w⁻¹ : (ZMod (ℓ ^ M))ˣ) : ZMod (ℓ ^ M)) • x) hc'
-    · change (ℓ : ZMod (ℓ ^ M)) ^ a * w * (ℓ : ZMod (ℓ ^ M)) ^ (M - 1) = 0
+    · show (ℓ : ZMod (ℓ ^ M)) ^ a * w * (ℓ : ZMod (ℓ ^ M)) ^ (M - 1) = 0
       rw [mul_right_comm, ← pow_add, show a + (M - 1) = M + (a - 1) by omega, pow_add, hpow,
         zero_mul, zero_mul]
   let ι := (LinearMap.range f).subtype ∘ₗ (f.quotKerEquivRange).toLinearMap
@@ -88,7 +88,7 @@ theorem exists_dual_apply_ne_zero {V : Type*} [AddCommGroup V] [Module (ZMod (�
   have := congrArg (fun φ => φ (Submodule.Quotient.mk 1)) hh
   simp only [LinearMap.coe_comp, Function.comp_apply, Submodule.liftQ_apply] at this
   have hm1 : ι (Submodule.Quotient.mk 1) = m := by
-    change (f.quotKerEquivRange (Submodule.Quotient.mk 1) : V) = m
+    show (f.quotKerEquivRange (Submodule.Quotient.mk 1) : V) = m
     rw [LinearMap.quotKerEquivRange_apply_mk]
     exact one_smul _ m
   rw [← hm1, this]
@@ -175,7 +175,7 @@ lemma twistFunctorGroupRingCoinductionEquiv_apply
     (d : TwistDual (ZMod (ℓ ^ M)) G Λ E ρ) :
     ((twistFunctorGroupRingCoinductionEquiv ℓ M G Λ E ρ φ).toLinearMap d).down =
       (φ.toLinearMap d).down.coeff 1 := by
-  change (1 * (φ.toLinearMap d).down).coeff 1 * 1 = _
+  show (1 * (φ.toLinearMap d).down).coeff 1 * 1 = _
   rw [one_mul, mul_one]
 
 /-- `Hom_{k₀}(E^∨, k₀) ≅ E`, by duality for finite `k₀`-modules. -/
@@ -246,7 +246,7 @@ theorem twistFunctorGroupRingEquiv_map_rightMulHom (g : G)
       ρ g (twistFunctorGroupRingEquiv ℓ M G Λ E ρ φ) := by
   refine (LinearEquiv.ofBijective _ (bijective_dual_eval (ℓ := ℓ) (M := M) E)).injective
     (LinearMap.ext fun ξ => ?_)
-  change ξ _ = ξ (ρ g _)
+  show ξ _ = ξ (ρ g _)
   rw [dual_eval_twistFunctorGroupRingEquiv,
     show ξ (ρ g (twistFunctorGroupRingEquiv ℓ M G Λ E ρ φ)) =
       (ξ ∘ₗ (ρ g).restrictScalars (ZMod (ℓ ^ M)))
@@ -257,7 +257,7 @@ theorem twistFunctorGroupRingEquiv_map_rightMulHom (g : G)
     rw [TwistDual.single_smul, one_smul]
     exact TwistDual.ext fun e => by simp
   rw [hξ, map_smul]
-  change ((φ.toLinearMap ⟨ξ⟩).down * MonoidAlgebra.single g⁻¹ 1).coeff 1 =
+  show ((φ.toLinearMap ⟨ξ⟩).down * MonoidAlgebra.single g⁻¹ 1).coeff 1 =
     (MonoidAlgebra.single g⁻¹ 1 * (φ.toLinearMap ⟨ξ⟩).down).coeff 1
   rw [MonoidAlgebra.coeff_mul_single_apply, MonoidAlgebra.coeff_single_mul_apply]
   simp
@@ -278,13 +278,12 @@ def descentSheafCongr {A : Type} [Ring A] {N₁ N₂ : Type (u + 1)} [AddCommGro
       EtaleGaloisCovering.descentSheaf.{u, 0, _, 0} C A N₂ ρ₂ :=
   (fullyFaithfulSheafToPresheaf _ _).preimageIso
     (NatIso.ofComponents (fun W => LinearEquiv.toModuleIso
-      ({ toFun := fun f => ⟨f.val.map e, fun h z => by
-            change e (f.val _) = ρ₂ h (e (f.val z))
-            rw [f.property h z, he]⟩
-         invFun := fun f => ⟨f.val.map e.symm, fun h z => by
-            change e.symm (f.val _) = ρ₁ h (e.symm (f.val z))
-            rw [f.property h z, ← e.symm_apply_apply (ρ₁ h (e.symm (f.val z))), he,
-                e.apply_symm_apply]⟩
+      ({ toFun := fun f => ⟨f.1.map e, fun h z => by
+            change e (f.1 _) = ρ₂ h (e (f.1 z))
+            rw [f.2 h z, he]⟩
+         invFun := fun f => ⟨f.1.map e.symm, fun h z => by
+            change e.symm (f.1 _) = ρ₁ h (e.symm (f.1 z))
+            rw [f.2 h z, ← e.symm_apply_apply (ρ₁ h (e.symm (f.1 z))), he, e.apply_symm_apply]⟩
          map_add' := fun _ _ => Subtype.ext (LocallyConstant.ext fun _ => map_add e _ _)
          map_smul' := fun _ _ => Subtype.ext (LocallyConstant.ext fun _ => map_smul e _ _)
          left_inv := fun f => Subtype.ext (LocallyConstant.ext fun _ => e.symm_apply_apply _)
@@ -317,15 +316,15 @@ def sourceHomEquivariantMapsEquiv (W : X.Etale) :
       ((LocallyConstant.evalₗ A z) ∘ₗ (Submodule.subtype _) ∘ₗ φ.toLinearMap),
       ((isLocallyConstant_evalₗ_comp ((Submodule.subtype _) ∘ₗ φ.toLinearMap)).comp
         (SourceHom.ofLinearMap (Λ := Λ)))⟩, fun h z => SourceHom.ext fun d =>
-      (φ.toLinearMap d).property h z⟩
+      (φ.toLinearMap d).2 h z⟩
   invFun f := SourceHom.ofLinearMap
-    { toFun := fun d => ⟨f.val.map fun ψ => ψ.toLinearMap d, fun h z => by
-        change (f.val _).toLinearMap d = ρ' h ((f.val z).toLinearMap d)
-        rw [f.property h z]; rfl⟩
+    { toFun := fun d => ⟨f.1.map fun ψ => ψ.toLinearMap d, fun h z => by
+        change (f.1 _).toLinearMap d = ρ' h ((f.1 z).toLinearMap d)
+        rw [f.2 h z]; rfl⟩
       map_add' := fun d d' => Subtype.ext (LocallyConstant.ext fun z =>
-        map_add (f.val z).toLinearMap d d')
+        map_add (f.1 z).toLinearMap d d')
       map_smul' := fun a d => Subtype.ext (LocallyConstant.ext fun z =>
-        map_smul (f.val z).toLinearMap a d) }
+        map_smul (f.1 z).toLinearMap a d) }
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
   left_inv _ := rfl

@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Algebra.Category.Grp.AB
 public import Mathlib.Algebra.Category.Grp.Adjunctions
-public import Mathlib.Algebra.Category.Grp.EpiMono
-public import Mathlib.Algebra.Category.Grp.FilteredColimits
 public import Mathlib.Algebra.Module.CharacterModule
 public import Mathlib.Analysis.Normed.Field.Lemmas
 public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Sheaf
@@ -117,7 +115,7 @@ private noncomputable def baseEmb : 𝟭 AddCommGrpCat.{u} ⟶ baseFunc where
 private theorem baseInjective_obj (M : AddCommGrpCat.{u}) : Injective (baseFunc.obj M) := by
   have instInjQ : Module.Injective ℤ (AddCircle (1:ℚ)) :=
     Module.Baer.injective (Module.Baer.of_divisible (AddCircle (1:ℚ)))
-  change Injective (AddCommGrpCat.of (CharacterModule (↑M : Type u) → AddCircle (1:ℚ)))
+  show Injective (AddCommGrpCat.of (CharacterModule (↑M : Type u) → AddCircle (1:ℚ)))
   rw [← AddCommGrpCat.injective_as_module_iff]
   exact Module.injective_object_of_injective_module ℤ _
 
@@ -364,9 +362,9 @@ theorem mono_towerIota (β : Ordinal.{u}) {α α' : Set.Iic β} (h : α ≤ α')
   have hle : (towerSucc J).prop ≤ (monomorphisms (AbSheaf J)).inverseImage E := by
     rw [towerSucc, SuccStruct.prop, ofHoms_le_iff]
     intro G0
-    change Mono (E.map (SuccStruct.toSucc _ G0))
+    show Mono (E.map (SuccStruct.toSucc _ G0))
     rw [hE, evaluation_obj_map, SuccStruct.ofNatTrans_toSucc]
-    change Mono ((uNat J).app (G0.obj F))
+    show Mono ((uNat J).app (G0.obj F))
     exact mono_uNat_app J (G0.obj F)
   have := mono_stableOfShape J (↑(Set.Ici (⟨α, leOfHom (homOfLE h)⟩ : Set.Iic α')))
   -- Push the iteration's transfinite-composition structure through `E` and read off
@@ -463,18 +461,18 @@ theorem factor_set_map_through_stage_of_lt_cof
   classical
   have hsurj : ∀ s : S, ∃ (k : Set.Iio (⟨β, le_refl β⟩ : Set.Iic β))
       (z : T.obj (k : Set.Iic β)),
-      T.map (homOfLE (le_of_lt (Set.mem_Iio.mp k.property))) z = f s := by
+      T.map (homOfLE (le_of_lt (Set.mem_Iio.mp k.2))) z = f s := by
     intro s
     obtain ⟨k, z, hz⟩ := Types.jointly_surjective _ hcolim (f s)
     rw [PrincipalSeg.cocone_ι_app] at hz
     exact ⟨k, z, hz⟩
   choose j y hy using hsurj
-  have hlt : ∀ s, ((j s).val : Ordinal) < β := fun s => (j s).property
-  set μ : Ordinal.{u} := ⨆ s, ((j s).val : Ordinal) with hμ
+  have hlt : ∀ s, ((j s).1 : Ordinal) < β := fun s => (j s).2
+  set μ : Ordinal.{u} := ⨆ s, ((j s).1 : Ordinal) with hμ
   have hμβ : μ < β := Ordinal.iSup_lt_of_lt_cof hcard hlt
-  have hle : ∀ s, (j s).val ≤ (⟨μ, le_of_lt hμβ⟩ : Set.Iic β) := by
+  have hle : ∀ s, (j s).1 ≤ (⟨μ, le_of_lt hμβ⟩ : Set.Iic β) := by
     intro s
-    change ((j s).val : Ordinal) ≤ μ
+    show ((j s).1 : Ordinal) ≤ μ
     exact Ordinal.le_iSup _ s
   refine ⟨⟨μ, le_of_lt hμβ⟩, hμβ, fun s => T.map (homOfLE (hle s)) (y s), ?_⟩
   funext s
@@ -534,7 +532,7 @@ group on the (linearized) covering-sieve inclusions, indexed by the `u`-small se
 `(X, S)` with `S ∈ J X`. -/
 noncomputable def smallGeneratingFamily : MorphismProperty (Cᵒᵖ ⥤ AddCommGrpCat.{u}) :=
   MorphismProperty.ofHoms (fun i : (Σ X : C, {S : Sieve X // S ∈ J X}) =>
-    (freePresheaf (C := C)).map (Sieve.shrinkFunctor.{u, u, u} i.2.val).ι)
+    (freePresheaf (C := C)).map (Sieve.shrinkFunctor.{u, u, u} i.2.1).ι)
 
 /-- `smallGeneratingFamily` is `u`-small (it is an `ofHoms` over a `u`-small index). -/
 theorem smallGeneratingFamily_isSmall :
@@ -589,9 +587,9 @@ theorem smallGeneratingFamily_isLocal_iff_isSheaf (F : Cᵒᵖ ⥤ AddCommGrpCat
     exact hbij
   · intro h _ _ m hm
     obtain ⟨i⟩ := hm
-    rw [transfer (Sieve.shrinkFunctor.{u,u,u} i.2.val).ι,
+    rw [transfer (Sieve.shrinkFunctor.{u,u,u} i.2.1).ι,
       ← Presieve.isSheafFor_iff_bijective_shrinkFunctor_ι_comp]
-    exact h i.2.val i.2.property
+    exact h i.2.1 i.2.2
 
 /-- There is a `u`-small morphism property of abelian presheaves with the same local objects as
 `J.W`. -/
@@ -626,7 +624,7 @@ theorem exists_regular_isCardinalPresentable_endpoints
   choose κfun κreg κpres using hpres_obj
   have hsm : Small.{u} ↑W₀.toSet := hsmall.small_toSet
   set g : ↑W₀.toSet → Cardinal.{u} :=
-    fun a => max (κfun a.val.left) (κfun a.val.right) with hg
+    fun a => max (κfun a.1.left) (κfun a.1.right) with hg
   have hbdd : BddAbove (Set.range g) := Cardinal.bddAbove_of_small
   set s : Cardinal.{u} := ⨆ a, g a with hs
   set κ : Cardinal.{u} := Order.succ (max Cardinal.aleph0.{u} s) with hκdef
@@ -680,7 +678,7 @@ theorem sheafToPresheaf_isCardinalAccessible_of_isLocal_ι
     refine ⟨fun Y => ?_⟩
     set adj := sheafificationAdjunction J AddCommGrpCat.{u}
     have hiso : IsIso (adj.unit.app Y.obj) :=
-      (ObjectProperty.isLocal_iff_isIso _ _ Y.property (hF _)).1
+      (ObjectProperty.isLocal_iff_isIso _ _ Y.2 (hF _)).1
         (MorphismProperty.le_isLocal_isLocal _ _ (J.W_adj_unit_app adj Y.obj))
     exact ⟨_, ⟨(J.W (A := AddCommGrpCat.{u})).isLocal.ι.preimageIso
       (asIso (adj.unit.app Y.obj)).symm⟩⟩
@@ -755,7 +753,7 @@ theorem hom_colimit_of_isCardinalPresentable (G₀ : AbSheaf J)
     set s' : K' → K := fun k => (orderIsoShrink.{u} K).symm (s k) with hs'
     have hlt : ∀ k, ((s' k : Set.Iic β) : Ordinal) < β := by
       intro k
-      have h2 : (s' k : Set.Iic β) < m := (s' k).property
+      have h2 : (s' k : Set.Iic β) < m := (s' k).2
       exact h2
     set μ : Ordinal.{u} := ⨆ k, ((s' k : Set.Iic β) : Ordinal) with hμ
     have hμβ : μ < β := Ordinal.iSup_lt_of_lt_cof (lt_trans hcard hκcof) hlt
@@ -763,7 +761,7 @@ theorem hom_colimit_of_isCardinalPresentable (G₀ : AbSheaf J)
     refine ⟨orderIsoShrink.{u} K ⟨⟨μ, le_of_lt hμβ⟩, hmem⟩, ?_⟩
     intro k
     have hle : s' k ≤ (⟨⟨μ, le_of_lt hμβ⟩, hmem⟩ : K) := by
-      change ((s' k : Set.Iic β) : Ordinal) ≤ μ
+      show ((s' k : Set.Iic β) : Ordinal) ≤ μ
       exact Ordinal.le_iSup _ k
     calc s k = orderIsoShrink.{u} K (s' k) := by
               rw [hs']; exact ((orderIsoShrink.{u} K).apply_symm_apply (s k)).symm
@@ -776,12 +774,12 @@ theorem hom_colimit_of_isCardinalPresentable (G₀ : AbSheaf J)
     refine ⟨?_, ?_⟩
     · rw [not_isMin_iff]
       refine ⟨⟨0, bot_le.trans (le_refl β)⟩, ?_⟩
-      change (0 : Ordinal) < β
-      obtain ⟨x, hx⟩ := not_isMin_iff.mp hβlim.not_isMin
+      show (0 : Ordinal) < β
+      obtain ⟨x, hx⟩ := not_isMin_iff.mp hβlim.1
       exact lt_of_le_of_lt (bot_le : (0:Ordinal) ≤ x) hx
     · intro b hb
       rw [covBy_iff_lt_and_eq_or_eq] at hb
-      refine hβlim.isSuccPrelimit (b : Ordinal) ?_
+      refine hβlim.2 (b : Ordinal) ?_
       rw [covBy_iff_lt_and_eq_or_eq]
       refine ⟨Subtype.coe_lt_coe.mpr hb.1, ?_⟩
       intro c hbc hcβ
@@ -826,7 +824,7 @@ theorem exists_ordinal_towerFactorsThrough_single (G₀ : AbSheaf J) :
     (S := PUnit.{u+1}) hcard (fun _ => (hfval ▸ φ))
   refine ⟨α, hα, g PUnit.unit, ?_⟩
   have hgu := congrFun hg PUnit.unit
-  change φ = g PUnit.unit ≫ towerIota J β _ F
+  show φ = g PUnit.unit ≫ towerIota J β _ F
   exact hgu.symm
 
 /-- Let `{G i}_{i : I}` be a set of abelian sheaves on `C`. There is an ordinal `β`, depending

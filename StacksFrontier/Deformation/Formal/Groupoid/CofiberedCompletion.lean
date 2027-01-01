@@ -81,41 +81,41 @@ public noncomputable def cofiberedCompletion :
   obj F := {
     obj := fun S => completedSections F S
     map := fun {S T} f => ↾fun x : completedSections F S =>
-      ⟨fun n => F.map ((AdicTruncation.functor (Λ := Λ) (k := k) n).map f) (x.val n), by
+      ⟨fun n => F.map ((AdicTruncation.functor (Λ := Λ) (k := k) n).map f) (x.1 n), by
         intro n
         rw [← Functor.map_comp_apply,
           (AdicTruncation.transitionNat (Λ := Λ) (k := k) n).naturality f,
-          Functor.map_comp_apply, x.property n]⟩
+          Functor.map_comp_apply, x.2 n]⟩
     map_id := by
       intro S
       ext x
       apply Subtype.ext
       funext n
-      change F.map ((AdicTruncation.functor (Λ := Λ) (k := k) n).map (𝟙 S)) (x.val n) = x.val n
+      change F.map ((AdicTruncation.functor (Λ := Λ) (k := k) n).map (𝟙 S)) (x.1 n) = x.1 n
       simp
     map_comp := by
       intro S T U f g
       ext x
       apply Subtype.ext
       funext n
-      change F.map ((AdicTruncation.functor (Λ := Λ) (k := k) n).map (f ≫ g)) (x.val n) =
+      change F.map ((AdicTruncation.functor (Λ := Λ) (k := k) n).map (f ≫ g)) (x.1 n) =
         F.map ((AdicTruncation.functor (Λ := Λ) (k := k) n).map g)
-          (F.map ((AdicTruncation.functor (Λ := Λ) (k := k) n).map f) (x.val n))
+          (F.map ((AdicTruncation.functor (Λ := Λ) (k := k) n).map f) (x.1 n))
       rw [(AdicTruncation.functor (Λ := Λ) (k := k) n).map_comp]
-      exact Functor.map_comp_apply F _ _ (x.val n)
+      exact Functor.map_comp_apply F _ _ (x.1 n)
   }
   map := fun {F G} α => {
     app := fun S => ↾fun x : completedSections F S =>
-      ⟨fun n => α.app ((AdicTruncation.functor (Λ := Λ) (k := k) n).obj S) (x.val n), by
+      ⟨fun n => α.app ((AdicTruncation.functor (Λ := Λ) (k := k) n).obj S) (x.1 n), by
         intro n
-        rw [← NatTrans.naturality_apply, x.property n]⟩
+        rw [← NatTrans.naturality_apply, x.2 n]⟩
     naturality := by
       intro S T f
       ext x
       apply Subtype.ext
       funext n
       exact NatTrans.naturality_apply α
-        ((AdicTruncation.functor (Λ := Λ) (k := k) n).map f) (x.val n)
+        ((AdicTruncation.functor (Λ := Λ) (k := k) n).map f) (x.1 n)
   }
   map_id := by
     intro F
@@ -150,9 +150,9 @@ public theorem artinianSequence_eval_adjacent
     (n : ℕ)
     (hn : AdicTruncation.ideal (artinianToComplete.obj A) n = ⊥)
     (hn1 : AdicTruncation.ideal (artinianToComplete.obj A) (n + 1) = ⊥) :
-    F.map (artinianTruncationIso (Λ := Λ) (k := k) A n hn).inv (x.val n) =
+    F.map (artinianTruncationIso (Λ := Λ) (k := k) A n hn).inv (x.1 n) =
       F.map (artinianTruncationIso (Λ := Λ) (k := k) A (n + 1) hn1).inv
-        (x.val (n + 1)) := by
+        (x.1 (n + 1)) := by
   let e0 := artinianTruncationIso (Λ := Λ) (k := k) A n hn
   let e1 := artinianTruncationIso (Λ := Λ) (k := k) A (n + 1) hn1
   have hq : e1.hom ≫ AdicTruncation.transition
@@ -168,16 +168,16 @@ public theorem artinianSequence_eval_adjacent
         rw [hq]
         simp
   calc
-    F.map e0.inv (x.val n) = F.map e0.inv
+    F.map e0.inv (x.1 n) = F.map e0.inv
         (F.map (AdicTruncation.transition (artinianToComplete.obj A) n)
-          (x.val (n + 1))) := by
+          (x.1 (n + 1))) := by
             congr 1
             simpa [AdicTruncation.transitionNat, AdicTruncation.transition] using
-              (x.property n).symm
+              (x.2 n).symm
     _ = F.map (AdicTruncation.transition
-        (artinianToComplete.obj A) n ≫ e0.inv) (x.val (n + 1)) := by
+        (artinianToComplete.obj A) n ≫ e0.inv) (x.1 (n + 1)) := by
           rw [← Functor.map_comp_apply]
-    _ = F.map e1.inv (x.val (n + 1)) := by rw [ht]
+    _ = F.map e1.inv (x.1 (n + 1)) := by rw [ht]
 
 /-- Pulling a compatible family back along the identification with a truncation is
 independent of the stable level used. -/
@@ -189,8 +189,8 @@ public theorem artinianSequence_eval_eq_of_le
       (artinianToComplete.obj A) n = ⊥)
     (hm : AdicTruncation.ideal
       (artinianToComplete.obj A) m = ⊥) (h : n ≤ m) :
-    F.map (artinianTruncationIso (Λ := Λ) (k := k) A n hn).inv (x.val n) =
-      F.map (artinianTruncationIso (Λ := Λ) (k := k) A m hm).inv (x.val m) := by
+    F.map (artinianTruncationIso (Λ := Λ) (k := k) A n hn).inv (x.1 n) =
+      F.map (artinianTruncationIso (Λ := Λ) (k := k) A m hm).inv (x.1 m) := by
   induction h with
   | refl => rfl
   | @step m h ih =>
@@ -226,7 +226,7 @@ public theorem artinianTruncationIso_inv_comp_map
     calc
       e.inv.hom (Ideal.Quotient.mk I r) = e.inv.hom (e.hom.hom r) := rfl
       _ = r := congrArg (fun f : A ⟶ A => f.hom r) e.hom_inv_id
-  change (artinianAdicQuotient (Λ := Λ) (k := k) A n).hom
+  show (artinianAdicQuotient (Λ := Λ) (k := k) A n).hom
       (e.inv.hom (Ideal.Quotient.mk I r)) =
     (truncationMapLE (artinianToComplete.obj A) h).hom
       (Ideal.Quotient.mk I r)
@@ -239,14 +239,14 @@ public theorem completedSections_eval_truncationMapLE
     (F : ArtinianLocalAlgCat.{u, v, w} Λ k ⥤ Type (max v z))
     (S : CompleteLocalAlgCat.{u, v, w} Λ k) (x : completedSections F S)
     {n m : ℕ} (h : n ≤ m) :
-    F.map (truncationMapLE S h) (x.val m) = x.val n := by
+    F.map (truncationMapLE S h) (x.1 m) = x.1 n := by
   induction h with
   | refl =>
       rw [truncationMapLE_refl]
       simp
   | @step m h ih =>
       rw [truncationMapLE_transition (S := S) h, Functor.map_comp_apply, ← ih]
-      exact congrArg (F.map _) (x.property m)
+      exact congrArg (F.map _) (x.2 m)
 
 /-- The quotient maps of a complete local algebra are compatible with the adjacent
 transition maps of its truncations. -/
@@ -294,49 +294,49 @@ public noncomputable def sectionsToFormalObject
     (F : ArtinianLocalAlgCat.{u, v, w} Λ k ⥤ Type (max v z))
     (S : CompleteLocalAlgCat.{u, v, w} Λ k)
     (x : completedSections F S) :
-    FormalObject (Functor.Elements.π F) where
+    FormalObject (CategoryOfElements.π F) where
   base := S
   level n := CategoryTheory.Functor.elementsMk F
-    ((AdicTruncation.functor (Λ := Λ) (k := k) n).obj S) (x.val n)
+    ((AdicTruncation.functor (Λ := Λ) (k := k) n).obj S) (x.1 n)
   level_eq n := rfl
-  transition n := Functor.Elements.homMk
-    ((AdicTruncation.transitionNat (Λ := Λ) (k := k) n).app S) (x.property n)
+  transition n := CategoryOfElements.homMk _ _
+    ((AdicTruncation.transitionNat (Λ := Λ) (k := k) n).app S) (x.2 n)
   transition_lift n := by
-    apply IsHomLift.of_fac (Functor.Elements.π F) _ _ rfl rfl
+    apply IsHomLift.of_fac (CategoryOfElements.π F) _ _ rfl rfl
     rfl
 
 /-- The compatible family of values determined by a formal object of the category of
 elements of `F`. -/
 public noncomputable def formalObjectToSections
     (F : ArtinianLocalAlgCat.{u, v, w} Λ k ⥤ Type (max v z))
-    (X : FormalObject (Functor.Elements.π F)) :
+    (X : FormalObject (CategoryOfElements.π F)) :
     completedSections F X.base := by
   let θ (n : ℕ) := eqToHom (X.level_eq n)
-  refine ⟨fun n => F.map (θ n) (X.level n).val, ?_⟩
+  refine ⟨fun n => F.map (θ n) (X.level n).2, ?_⟩
   intro n
   let := X.transition_lift n
-  let p := Functor.Elements.π F
+  let p := CategoryOfElements.π F
   let tr := (AdicTruncation.transitionNat (Λ := Λ) (k := k) n).app X.base
   have htheta : θ (n + 1) ≫ tr = p.map (X.transition n) ≫ θ n := by
     have hcomm := IsHomLift.commSq p tr (X.transition n)
     simpa [θ, tr, X.level_eq] using hcomm.w.symm
   calc
-    F.map tr (F.map (θ (n + 1)) (X.level (n + 1)).val) =
-        F.map (θ (n + 1) ≫ tr) (X.level (n + 1)).val := by
-          exact (F.map_comp_apply _ _ _).symm
-    _ = F.map (p.map (X.transition n) ≫ θ n) (X.level (n + 1)).val := by
+    F.map tr (F.map (θ (n + 1)) (X.level (n + 1)).2) =
+        F.map (θ (n + 1) ≫ tr) (X.level (n + 1)).2 := by
+          rw [← Functor.map_comp_apply]
+    _ = F.map (p.map (X.transition n) ≫ θ n) (X.level (n + 1)).2 := by
           rw [htheta]
-    _ = F.map (θ n) (F.map (p.map (X.transition n)) (X.level (n + 1)).val) := by
-          exact F.map_comp_apply _ _ _
-    _ = F.map (θ n) (F.map (X.transition n).hom (X.level (n + 1)).val) := rfl
-    _ = F.map (θ n) (X.level n).val :=
-          congrArg (F.map (θ n)) (X.transition n).map_val
+    _ = F.map (θ n) (F.map (p.map (X.transition n)) (X.level (n + 1)).2) := by
+          rw [Functor.map_comp_apply]
+    _ = F.map (θ n) (F.map (X.transition n).val (X.level (n + 1)).2) := rfl
+    _ = F.map (θ n) (X.level n).2 :=
+          congrArg (F.map (θ n)) (CategoryOfElements.map_snd (X.transition n))
 
 /-- Two formal objects of a category of elements with the same base and the same
 levels are equal. -/
 public theorem formalObject_ext
     (F : ArtinianLocalAlgCat.{u, v, w} Λ k ⥤ Type (max v z))
-    {X Y : FormalObject (Functor.Elements.π F)}
+    {X Y : FormalObject (CategoryOfElements.π F)}
     (hbase : X.base = Y.base) (hlevel : ∀ n, X.level n = Y.level n) : X = Y := by
   cases X with
   | mk baseX levelX levelEqX transitionX transitionLiftX =>
@@ -348,9 +348,9 @@ public theorem formalObject_ext
       subst levelY
       have htransition : transitionX = transitionY := by
         funext n
-        apply Functor.Elements.hom_ext
+        apply CategoryOfElements.ext
         let q := AdicTruncation.transitionNat (Λ := Λ) (k := k) n
-        let p := Functor.Elements.π F
+        let p := CategoryOfElements.π F
         let : p.IsHomLift (q.app baseX) (transitionX n) := transitionLiftX n
         let : p.IsHomLift (q.app baseX) (transitionY n) := transitionLiftY n
         have h₁ := IsHomLift.commSq p (q.app baseX) (transitionX n)
@@ -358,7 +358,7 @@ public theorem formalObject_ext
         have hmap : p.map (transitionX n) = p.map (transitionY n) := by
           apply (cancel_mono (eqToHom (levelEqX n))).1
           simpa [q, Category.assoc, levelEqX, levelEqY] using h₁.w.trans h₂.w.symm
-        simpa [p, Functor.Elements.π] using hmap
+        simpa [p, CategoryOfElements.π] using hmap
       subst transitionY
       congr 1
 
@@ -369,7 +369,7 @@ public theorem sectionsFormalObjectRoundTrip
     formalObjectToSections F (sectionsToFormalObject F S x) = x := by
   apply Subtype.ext
   funext n
-  change F.map (𝟙 ((AdicTruncation.functor (Λ := Λ) (k := k) n).obj S)) (x.val n) = x.val n
+  show F.map (𝟙 ((AdicTruncation.functor (Λ := Λ) (k := k) n).obj S)) (x.1 n) = x.1 n
   simp
 
 /-- Compatible families of values over `S` correspond to formal objects of the
@@ -378,10 +378,10 @@ public noncomputable def sectionsFormalObjectEquiv
     (F : ArtinianLocalAlgCat.{u, v, w} Λ k ⥤ Type (max v z))
     (S : CompleteLocalAlgCat.{u, v, w} Λ k) :
     completedSections F S ≃
-      {X : FormalObject (Functor.Elements.π F) // X.base = S} where
+      {X : FormalObject (CategoryOfElements.π F) // X.base = S} where
   toFun x := ⟨sectionsToFormalObject F S x, rfl⟩
-  invFun X := (congrArg (completedSections F) X.property).mp
-    (formalObjectToSections F X.val)
+  invFun X := (congrArg (completedSections F) X.2).mp
+    (formalObjectToSections F X.1)
   left_inv x := by
     change (formalObjectToSections F (sectionsToFormalObject F S x)) = x
     exact sectionsFormalObjectRoundTrip F S x
@@ -395,11 +395,10 @@ public noncomputable def sectionsFormalObjectEquiv
     dsimp [sectionsToFormalObject, formalObjectToSections]
     change CategoryTheory.Functor.elementsMk F
       ((AdicTruncation.functor (Λ := Λ) (k := k) n).obj X.base)
-      (F.map (eqToHom (X.level_eq n)) (X.level n).val) = X.level n
+      (F.map (eqToHom (X.level_eq n)) (X.level n).2) = X.level n
     refine Functor.Elements.ext _ _
-      (by simpa [Functor.Elements.π] using (X.level_eq n).symm) ?_
-    exact (F.map_comp_apply _ _ _).symm.trans (by
-      simp only [eqToHom_trans]; exact F.map_id_apply _ _)
+      (by simpa [CategoryOfElements.π] using (X.level_eq n).symm) ?_
+    simp
 
 /-- The compatible family of images of an element under the quotient maps of its
 base. -/
@@ -483,7 +482,7 @@ public noncomputable def cofiberedCompletionCounitValue
   F.map (artinianTruncationIso (Λ := Λ) (k := k) A
     (vanishingIndex (Λ := Λ) (k := k) A)
     (vanishingIndex_spec (Λ := Λ) (k := k) A)).inv
-    (x.val (vanishingIndex (Λ := Λ) (k := k) A))
+    (x.1 (vanishingIndex (Λ := Λ) (k := k) A))
 
 /-- The compatible family of images of a value of `F` at `A` under the quotient maps
 of `A`. -/
@@ -539,8 +538,8 @@ public noncomputable def cofiberedCompletionCounitApp
     (vanishingIndex_spec (Λ := Λ) (k := k) A) hA hmA]
   change F.map eB.inv
       (F.map ((AdicTruncation.functor (Λ := Λ) (k := k) m).map
-        (artinianToComplete.map f)) (x.val m)) =
-    F.map f (F.map eA.inv (x.val m))
+        (artinianToComplete.map f)) (x.1 m)) =
+    F.map f (F.map eA.inv (x.1 m))
   rw [← Functor.map_comp_apply, ← Functor.map_comp_apply, he']
 
 /-- The counit of the restriction--completion adjunction. -/
@@ -561,7 +560,7 @@ public noncomputable def cofiberedCompletionCounit :
     (artinianTruncationIso (Λ := Λ) (k := k) A
       (vanishingIndex (Λ := Λ) (k := k) A)
       (vanishingIndex_spec (Λ := Λ) (k := k) A)).inv
-    (x.val (vanishingIndex (Λ := Λ) (k := k) A))).symm
+    (x.1 (vanishingIndex (Λ := Λ) (k := k) A))).symm
 
 /-- The truncation of a quotient map, followed by the inverse identification at a
 stable level, is the comparison between the two truncations. -/
@@ -606,7 +605,7 @@ public theorem quotientProjection_map_artinianTruncationIso_inv
         (AdicTruncation.ideal S m) r) =
       e.hom.hom (t.hom (Ideal.Quotient.mk (AdicTruncation.ideal S m) r)) at hpt
     exact hpt
-  change τ ≫ e.inv = t
+  show τ ≫ e.inv = t
   rw [ht]
   simp
 
@@ -657,24 +656,24 @@ public noncomputable def cofiberedCompletionAdjunction :
       have hmA : AdicTruncation.ideal
           (artinianToComplete.obj A) m = ⊥ :=
         artinianTruncation_stable_of_le (Λ := Λ) (k := k) A hkA hkAm
-      change cofiberedCompletionCounitValue F A y = x.val n
+      change cofiberedCompletionCounitValue F A y = x.1 n
       unfold cofiberedCompletionCounitValue
       calc
         F.map (artinianTruncationIso (Λ := Λ) (k := k) A kA hkA).inv
-            (y.val kA) =
+            (y.1 kA) =
           F.map (artinianTruncationIso (Λ := Λ) (k := k) A m hmA).inv
-            (y.val m) :=
+            (y.1 m) :=
               artinianSequence_eval_eq_of_le (Λ := Λ) (k := k) F A y
                 hkA hmA hkAm
-        _ = F.map (truncationMapLE S hnm) (x.val m) := by
+        _ = F.map (truncationMapLE S hnm) (x.1 m) := by
               dsimp [y, cofiberedCompletion]
               change F.map
                   (artinianTruncationIso (Λ := Λ) (k := k) A m hmA).inv
                   (F.map ((AdicTruncation.functor (Λ := Λ) (k := k) m).map q)
-                    (x.val m)) = _
+                    (x.1 m)) = _
               rw [← Functor.map_comp_apply,
                 quotientProjection_map_artinianTruncationIso_inv S hnm hmA]
-        _ = x.val n :=
+        _ = x.1 n :=
               completedSections_eval_truncationMapLE (Λ := Λ) (k := k)
                 F S x hnm
   }
@@ -704,7 +703,7 @@ public theorem cofiberedCompletion_isRightKanExtension
   · intro X f
     apply CostructuredArrow.hom_ext
     let γ : X.left ⟶ R.obj F := (adj.homEquiv X.left F) X.hom
-    change f.left = γ
+    show f.left = γ
     apply (adj.homEquiv X.left F).symm.injective
     calc
       (adj.homEquiv X.left F).symm f.left =
@@ -722,7 +721,7 @@ public noncomputable def cofiberedCompletion_obj_equiv_formalObject
     (F : ArtinianLocalAlgCat.{u, v, w} Λ k ⥤ Type (max v z))
     (S : CompleteLocalAlgCat.{u, v, w} Λ k) :
     (cofiberedCompletion.obj F).obj S ≃
-      {X : FormalObject (Functor.Elements.π F) // X.base = S} :=
+      {X : FormalObject (CategoryOfElements.π F) // X.base = S} :=
   sectionsFormalObjectEquiv F S
 
 /-- The canonical map from the restriction of a completion to the original
@@ -734,14 +733,14 @@ public theorem cofiberedCompletion_restriction_isIso
   rw [NatTrans.isIso_iff_isIso_app]
   intro A
   rw [CategoryTheory.isIso_iff_bijective]
-  change Function.Bijective (cofiberedCompletionCounitValue F A)
+  show Function.Bijective (cofiberedCompletionCounitValue F A)
   let inv := cofiberedCompletionCounitInverseValue (Λ := Λ) (k := k) F A
   have hleft : ∀ y, cofiberedCompletionCounitValue F A (inv y) = y := by
     intro y
     let n := vanishingIndex (Λ := Λ) (k := k) A
     let hn := vanishingIndex_spec (Λ := Λ) (k := k) A
     let e := artinianTruncationIso (Λ := Λ) (k := k) A n hn
-    change F.map e.inv (F.map (artinianAdicQuotient (Λ := Λ) (k := k) A n) y) = y
+    show F.map e.inv (F.map (artinianAdicQuotient (Λ := Λ) (k := k) A n) y) = y
     rw [← Functor.map_comp_apply]
     have he : artinianAdicQuotient (Λ := Λ) (k := k) A n = e.hom := rfl
     rw [he]
@@ -759,25 +758,25 @@ public theorem cofiberedCompletion_restriction_isIso
     have hm : AdicTruncation.ideal
         (artinianToComplete.obj A) m = ⊥ :=
       artinianTruncation_stable_of_le (Λ := Λ) (k := k) A hs hsm
-    change F.map (artinianAdicQuotient (Λ := Λ) (k := k) A n)
-        (cofiberedCompletionCounitValue F A x) = x.val n
+    show F.map (artinianAdicQuotient (Λ := Λ) (k := k) A n)
+        (cofiberedCompletionCounitValue F A x) = x.1 n
     unfold cofiberedCompletionCounitValue
     calc
       F.map (artinianAdicQuotient (Λ := Λ) (k := k) A n)
           (F.map (artinianTruncationIso (Λ := Λ) (k := k) A s hs).inv
-            (x.val s)) =
+            (x.1 s)) =
         F.map (artinianAdicQuotient (Λ := Λ) (k := k) A n)
           (F.map (artinianTruncationIso (Λ := Λ) (k := k) A m hm).inv
-            (x.val m)) :=
+            (x.1 m)) :=
               congrArg (F.map (artinianAdicQuotient (Λ := Λ) (k := k) A n))
                 (artinianSequence_eval_eq_of_le (Λ := Λ) (k := k) F A x hs hm hsm)
       _ = F.map ((artinianTruncationIso (Λ := Λ) (k := k) A m hm).inv ≫
-            artinianAdicQuotient (Λ := Λ) (k := k) A n) (x.val m) := by
+            artinianAdicQuotient (Λ := Λ) (k := k) A n) (x.1 m) := by
               rw [← Functor.map_comp_apply]
-      _ = F.map (truncationMapLE (artinianToComplete.obj A) hnm) (x.val m) := by
+      _ = F.map (truncationMapLE (artinianToComplete.obj A) hnm) (x.1 m) := by
               rw [artinianTruncationIso_inv_comp_map (Λ := Λ) (k := k)
                 A hnm hm]
-      _ = x.val n :=
+      _ = x.1 n :=
             completedSections_eval_truncationMapLE (Λ := Λ) (k := k)
               F (artinianToComplete.obj A) x hnm
   exact ⟨Function.LeftInverse.injective hright, Function.RightInverse.surjective hleft⟩

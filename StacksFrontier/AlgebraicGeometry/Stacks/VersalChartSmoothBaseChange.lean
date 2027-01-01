@@ -115,7 +115,7 @@ theorem locallyOfFiniteType_of_isSmooth_schemeStack (𝒳 : AlgebraicStacks.{u, 
     (structureMorphism B S hS (schemeStack.{u, w} B S hS U)) hchain
   have hgU : g.left = U.hom := by simpa using Over.w g
   have : (BigFppfOver.toScheme B S hS).map g = B.inclusion.map U.hom := by
-    change B.inclusion.map g.left = _
+    show B.inclusion.map g.left = _
     rw [hgU]
   rw [this] at hg
   exact hg
@@ -129,19 +129,19 @@ theorem isLocallyOfFiniteType_of_iso_isomPresheaf
     (h𝒳 : IsAlgebraicStack.{u, w} B S hS 𝒳.val) :
     letI : 𝒳.val.p.IsFibered := 𝒳.isFiberedInGroupoids.isFibered
     ∀ (T : BigFppfOver B S hS) (a b : 𝒳.val.p.Fiber T)
-      (G : (BigFppfOver B T.left.obj T.left.property)ᵒᵖ ⥤ Type u),
-      IsAlgebraicSpace B T.left.obj T.left.property G →
+      (G : (BigFppfOver B T.left.1 T.left.2)ᵒᵖ ⥤ Type u),
+      IsAlgebraicSpace B T.left.1 T.left.2 G →
       Nonempty (G ⋙ uliftFunctor.{u, u} ≅
         ((Over.iteratedSliceBackward T).op ⋙ 𝒳.val.p.isomPresheaf a b) ⋙
           uliftFunctor.{u, u}) →
-      Space.IsLocallyOfFiniteType B T.left.obj T.left.property
+      Space.IsLocallyOfFiniteType B T.left.1 T.left.2
         (terminal.from G : G ⟶
-          ⊤_ ((BigFppfOver B T.left.obj T.left.property)ᵒᵖ ⥤ Type u)) := by
+          ⊤_ ((BigFppfOver B T.left.1 T.left.2)ᵒᵖ ⥤ Type u)) := by
   let : 𝒳.val.p.IsFibered := 𝒳.isFiberedInGroupoids.isFibered
   intro T a b G _ ⟨e⟩
   have hiso : G ≅ (Over.iteratedSliceBackward T).op ⋙ 𝒳.val.p.isomPresheaf a b :=
     ((Functor.whiskeringRight _ _ _).obj uliftFunctor.{u, u}).preimageIso e
-  exact (Space.isLocallyOfFiniteType_terminal_iff_of_iso B T.left.obj T.left.property hiso).mpr
+  exact (Space.isLocallyOfFiniteType_terminal_iff_of_iso B T.left.1 T.left.2 hiso).mpr
     (isLocallyOfFiniteType_isomPresheaf.{u, w} B S hS 𝒳 h𝒳 T a b)
 
 /-- The inverse functor of an equivalence over the site transported along an equality of
@@ -182,11 +182,11 @@ theorem toScheme_map_apply_eq_of_eq {T W A : BigFppfOver B S hS} {O₁ O₂ : Ov
 
 section LiftPoint
 
-variable {P : BigFppfOver B S hS} {G : (BigFppfOver B P.left.obj P.left.property)ᵒᵖ ⥤ Type u}
+variable {P : BigFppfOver B S hS} {G : (BigFppfOver B P.left.1 P.left.2)ᵒᵖ ⥤ Type u}
 
 /-- A field-valued point of a presheaf on the big fppf site of `P`, read as a field-valued point of
 its lower-shriek extension to the big fppf site of `S`. -/
-def liftFieldValuedPoint (p : Space.FieldValuedPoint B P.left.obj P.left.property G) :
+def liftFieldValuedPoint (p : Space.FieldValuedPoint B P.left.1 P.left.2 G) :
     Space.FieldValuedPoint B S hS ((OverShriek.relocalizePresheafFunctor P.hom).obj G) where
   carrier := p.carrier
   contained := p.contained
@@ -196,8 +196,8 @@ def liftFieldValuedPoint (p : Space.FieldValuedPoint B P.left.obj P.left.propert
     (⟨p.toBase⟩ : B.obj p.contained ⟶ P.left) p.value rfl
 
 /-- Lifting field-valued points preserves domination. -/
-theorem dominates_liftFieldValuedPoint {p q : Space.FieldValuedPoint B P.left.obj P.left.property G}
-    (h : Space.FieldValuedPoint.Dominates B P.left.obj P.left.property G p q) :
+theorem dominates_liftFieldValuedPoint {p q : Space.FieldValuedPoint B P.left.1 P.left.2 G}
+    (h : Space.FieldValuedPoint.Dominates B P.left.1 P.left.2 G p q) :
     Space.FieldValuedPoint.Dominates B S hS _ (liftFieldValuedPoint B S hS p)
       (liftFieldValuedPoint B S hS q) := by
   obtain ⟨f, hf⟩ := h
@@ -205,7 +205,7 @@ theorem dominates_liftFieldValuedPoint {p q : Space.FieldValuedPoint B P.left.ob
   refine ⟨Over.homMk f.left
     (ObjectProperty.hom_ext _ (congrArg (fun k => k.hom ≫ P.hom.hom) hw)), ?_⟩
   apply Subtype.ext
-  change (⟨f.left ≫ ⟨q.toBase⟩, G.map (Over.homMk f.left rfl :
+  show (⟨f.left ≫ ⟨q.toBase⟩, G.map (Over.homMk f.left rfl :
       Over.mk (f.left ≫ (⟨q.toBase⟩ : B.obj q.contained ⟶ P.left)) ⟶ Over.mk ⟨q.toBase⟩).op
         q.value⟩ : Σ χ : B.obj p.contained ⟶ P.left, G.obj (Opposite.op (Over.mk χ))) =
     ⟨⟨p.toBase⟩, p.value⟩
@@ -214,54 +214,53 @@ theorem dominates_liftFieldValuedPoint {p q : Space.FieldValuedPoint B P.left.ob
 
 /-- The lift of field-valued points, on points. -/
 noncomputable def liftPoints :
-    Space.points B P.left.obj P.left.property G →
+    Space.points B P.left.1 P.left.2 G →
       Space.points B S hS ((OverShriek.relocalizePresheafFunctor P.hom).obj G) :=
   Quot.map (liftFieldValuedPoint B S hS) (fun _ _ ⟨r, h₁, h₂⟩ =>
     ⟨liftFieldValuedPoint B S hS r, dominates_liftFieldValuedPoint B S hS h₁,
       dominates_liftFieldValuedPoint B S hS h₂⟩)
 
 /-- The lift of the class of a field-valued point is the class of its lift. -/
-theorem liftPoints_class (p : Space.FieldValuedPoint B P.left.obj P.left.property G) :
-    liftPoints B S hS (p.class B P.left.obj P.left.property G) =
+theorem liftPoints_class (p : Space.FieldValuedPoint B P.left.1 P.left.2 G) :
+    liftPoints B S hS (p.class B P.left.1 P.left.2 G) =
       (liftFieldValuedPoint B S hS p).class B S hS _ := rfl
 
 /-- The lift of points is natural in the presheaf. -/
-theorem pointsMap_liftPoints {F : (BigFppfOver B P.left.obj P.left.property)ᵒᵖ ⥤ Type u} (ι : G ⟶ F)
-    (g : Space.points B P.left.obj P.left.property G) :
+theorem pointsMap_liftPoints {F : (BigFppfOver B P.left.1 P.left.2)ᵒᵖ ⥤ Type u} (ι : G ⟶ F)
+    (g : Space.points B P.left.1 P.left.2 G) :
     Space.pointsMap B S hS _ ((OverShriek.relocalizePresheafFunctor P.hom).map ι)
         (liftPoints B S hS g) =
-      liftPoints B S hS (Space.pointsMap B P.left.obj P.left.property G ι g) := by
+      liftPoints B S hS (Space.pointsMap B P.left.1 P.left.2 G ι g) := by
   induction g using Quot.inductionOn with
   | h p => rfl
 
 /-- A field-valued point of the lower-shriek extension, read over `P`. -/
 def descendFieldValuedPoint
     (q : Space.FieldValuedPoint B S hS ((OverShriek.relocalizePresheafFunctor P.hom).obj G)) :
-    Space.FieldValuedPoint B P.left.obj P.left.property G where
+    Space.FieldValuedPoint B P.left.1 P.left.2 G where
   carrier := q.carrier
   contained := q.contained
-  toBase := q.value.val.1.hom
-  value := q.value.val.2
+  toBase := q.value.1.1.hom
+  value := q.value.1.2
 
 /-- Descending a field-valued point of the lower-shriek extension and lifting it back gives the
 same point. -/
 theorem liftPoints_descend
     (q : Space.FieldValuedPoint B S hS ((OverShriek.relocalizePresheafFunctor P.hom).obj G)) :
-    liftPoints B S hS ((descendFieldValuedPoint B S hS q).class B P.left.obj P.left.property G) =
+    liftPoints B S hS ((descendFieldValuedPoint B S hS q).class B P.left.1 P.left.2 G) =
       q.class B S hS _ := by
   rw [liftPoints_class]
-  have hq : q.value.val.1 ≫ P.hom = ⟨q.toBase⟩ := q.value.property
+  have hq : q.value.1.1 ≫ P.hom = ⟨q.toBase⟩ := q.value.2
   refine Space.FieldValuedPoint.class_eq_class_of_hasCommonExtension B S hS _ ⟨q, ?_,
     Space.FieldValuedPoint.dominates_refl B S hS _ q⟩
   refine ⟨Over.homMk (𝟙 _)
     (ObjectProperty.hom_ext _ ((Category.id_comp _).trans (congrArg (fun k => k.hom) hq))), ?_⟩
   apply Subtype.ext
-  change (⟨𝟙 _ ≫ (⟨q.value.val.1.hom⟩ : B.obj q.contained ⟶ P.left),
-      G.map (Over.homMk (𝟙 _) rfl : Over.mk
-          (𝟙 _ ≫ (⟨q.value.val.1.hom⟩ : B.obj q.contained ⟶ P.left))
-        ⟶ Over.mk (⟨q.value.val.1.hom⟩ : B.obj q.contained ⟶ P.left)).op q.value.val.2⟩ :
-      Σ χ : B.obj q.contained ⟶ P.left, G.obj (Opposite.op (Over.mk χ))) = q.value.val
-  exact OverShriek.sigmaMk_eq_self G q.value.val.2 _ rfl
+  show (⟨𝟙 _ ≫ (⟨q.value.1.1.hom⟩ : B.obj q.contained ⟶ P.left),
+      G.map (Over.homMk (𝟙 _) rfl : Over.mk (𝟙 _ ≫ (⟨q.value.1.1.hom⟩ : B.obj q.contained ⟶ P.left))
+        ⟶ Over.mk (⟨q.value.1.1.hom⟩ : B.obj q.contained ⟶ P.left)).op q.value.1.2⟩ :
+      Σ χ : B.obj q.contained ⟶ P.left, G.obj (Opposite.op (Over.mk χ))) = q.value.1
+  exact OverShriek.sigmaMk_eq_self G q.value.1.2 _ rfl
 
 end LiftPoint
 
@@ -274,7 +273,7 @@ variable (𝒳 : AlgebraicStacks.{u, w} B S hS) {P : BigFppfOver B S hS}
 
 /-- A 1-morphism `a : (Sch/P) ⟶ 𝒳`, read as a scheme-valued point of `𝒳` with values in `P`: a
 functor out of the big fppf site of `P`. -/
-abbrev versalChartPoint : BigFppfOver B P.left.obj P.left.property ⥤ 𝒳.val.val.obj :=
+abbrev versalChartPoint : BigFppfOver B P.left.1 P.left.2 ⥤ 𝒳.val.val.obj :=
   Over.iteratedSliceBackward P ⋙ a.hom.hom.toFunctor
 
 /-- `versalChartPoint` lies over the structure functor of the big fppf site of `P`. -/
@@ -336,7 +335,7 @@ abbrev versalChartSquare : Bicategory.TwoCommSq (versalChartSliceMap B S hS 𝒳
   twoFibreProductSquareAlgebraicStacks B S hS (versalChartSliceMap B S hS 𝒳 a) (objectStackMap B S
       hS 𝒳 x)
 
-variable (F : (BigFppfOver B P.left.obj P.left.property)ᵒᵖ ⥤ Type u)
+variable (F : (BigFppfOver B P.left.1 P.left.2)ᵒᵖ ⥤ Type u)
   (e : Deformation.Artin.BaseChange.BaseChangeEquivalence B S hS 𝒳.val (𝒳.val.val.p.obj x) P x rfl
     (versalChartPoint B S hS 𝒳 a) F)
 
@@ -349,7 +348,7 @@ abbrev versalChartBaseChangeEquivalence :=
   relocalizeFibreEquivalence B S hS P (objectMorphism B S hS 𝒳.val (Functor.Fiber.mk (a := x) rfl))
     (versalChartPoint B S hS 𝒳 a) F e
 
-variable (hF : IsAlgebraicSpace B P.left.obj P.left.property F)
+variable (hF : IsAlgebraicSpace B P.left.1 P.left.2 F)
 
 /-- The base change of `x` along the chart, as an algebraic stack over `S`. -/
 abbrev versalChartSpaceStack : AlgebraicStacks.{u, w} B S hS :=
@@ -453,8 +452,8 @@ theorem representingMap_versalChartEquivMap_fst :
     (objectMorphism B S hS 𝒳.val (Functor.Fiber.mk (a := x) rfl)) (versalChartPoint B S hS 𝒳 a) F e
     (versalChartPoint_comp B S hS 𝒳 a)
 
-variable {G : (BigFppfOver B P.left.obj P.left.property)ᵒᵖ ⥤ Type u}
-  (hG : IsAlgebraicSpace B P.left.obj P.left.property G) (ι : G ⟶ F)
+variable {G : (BigFppfOver B P.left.1 P.left.2)ᵒᵖ ⥤ Type u}
+  (hG : IsAlgebraicSpace B P.left.1 P.left.2 G) (ι : G ⟶ F)
 
 /-- The 1-morphism to `(Sch/U)` from the algebraic stack of a space `G` over the chart mapping to
 the base change `F`. -/
@@ -468,15 +467,14 @@ abbrev versalChartSubMap :
     versalChartProj B S hS 𝒳 a x F e hF
 
 /-- The lower-shriek extension of a smooth morphism of presheaves over `P` is smooth over `S`. -/
-theorem isSmooth_relocalizeMap_of_isSmooth {X Y : (BigFppfOver B P.left.obj
-    P.left.property)ᵒᵖ ⥤ Type u}
-    (k : X ⟶ Y) (hk : Space.IsSmooth B P.left.obj P.left.property k) :
+theorem isSmooth_relocalizeMap_of_isSmooth {X Y : (BigFppfOver B P.left.1 P.left.2)ᵒᵖ ⥤ Type u}
+    (k : X ⟶ Y) (hk : Space.IsSmooth B P.left.1 P.left.2 k) :
     Space.IsSmooth B S hS ((OverShriek.relocalizePresheafFunctor P.hom).map k) :=
-  (Space.holdsOnEveryEtaleChart_relocalizeMap_iff B P.left.obj S P.left.property hS P.hom _ k).2 hk
+  (Space.holdsOnEveryEtaleChart_relocalizeMap_iff B P.left.1 S P.left.2 hS P.hom _ k).2 hk
 
 /-- `versalChartSubMap` is smooth when `ι` is. -/
 theorem isSmooth_versalChartSubMap (ha : AlgebraicStacks.IsSmooth B S hS a)
-    (hι : Space.IsSmooth B P.left.obj P.left.property ι) :
+    (hι : Space.IsSmooth B P.left.1 P.left.2 ι) :
     AlgebraicStacks.IsSmooth B S hS (versalChartSubMap B S hS 𝒳 a x F e hF hG ι) :=
   AlgebraicStacks.isSmooth_comp B S hS _ _
     ((isSmooth_algebraicSpaceStackMap_iff.{u, w} B S hS _ _ _).2
@@ -486,7 +484,7 @@ theorem isSmooth_versalChartSubMap (ha : AlgebraicStacks.IsSmooth B S hS a)
 /-- The first projection of the chart square, restricted along `ι`, is smooth when `G` is smooth
 over the chart. -/
 theorem isSmooth_versalChartSubMap_fst
-    (hιF : Space.IsSmooth B P.left.obj P.left.property (ι ≫ terminal.from F)) :
+    (hιF : Space.IsSmooth B P.left.1 P.left.2 (ι ≫ terminal.from F)) :
     AlgebraicStacks.IsSmooth B S hS
       (algebraicSpaceStackMap.{u, w} B S hS (Space.isAlgebraicSpace_relocalizePresheaf B S hS P G
           hG)
@@ -495,11 +493,10 @@ theorem isSmooth_versalChartSubMap_fst
         versalChartEquivMap B S hS 𝒳 a x F e hF ≫ (versalChartSquare B S hS 𝒳 a x).fst) := by
   have hGs := Space.isAlgebraicSpace_relocalizePresheaf B S hS P G hG
   have hh₀ : Space.IsSmooth B S hS (OverShriek.relocalizeToYoneda P.hom G) := by
-    refine (Space.holdsOnEveryEtaleChart_relocalizeToYoneda_iff B P.left.obj S
-        P.left.property hS P.hom
+    refine (Space.holdsOnEveryEtaleChart_relocalizeToYoneda_iff B P.left.1 S P.left.2 hS P.hom
       _ G).2 ?_
-    exact Space.holdsOnEveryEtaleChart_of_isTerminal B P.left.obj P.left.property terminalIsTerminal
-      (Over.mkIdTerminal.isTerminalObj yoneda (Over.mk (𝟙 (B.obj P.left.property)))) _ _ hιF
+    exact Space.holdsOnEveryEtaleChart_of_isTerminal B P.left.1 P.left.2 terminalIsTerminal
+      (Over.mkIdTerminal.isTerminalObj yoneda (Over.mk (𝟙 (B.obj P.left.2)))) _ _ hιF
   refine (hasPropertyOnSomeSmoothDiagram_iff_represented.{u, w} B S hS _
     (Space.isSmoothLocalOnSourceAndTarget_smooth B S hS)
     (algebraicSpaceStack.{u, w} B S hS _ hGs).property
@@ -512,7 +509,7 @@ theorem isSmooth_versalChartSubMap_fst
     _ (versalChartBaseChange B S hS F) (yoneda.obj P)
     (StacksRepresentableCFG.EquivalenceOver.refl _)
     (StacksRepresentableCFG.EquivalenceOver.refl _) (schemeSliceEquivalenceOver B S hS P)
-    (associatedMap B S hS ((OverShriek.relocalizePresheafFunctor P.hom).map ι)).val
+    (associatedMap B S hS ((OverShriek.relocalizePresheafFunctor P.hom).map ι)).1
     (equivalenceOverInvMap B S hS (versalChartBaseChange B S hS F)
           (versalChartBaseChangeEquivalence B S hS 𝒳 a x F e) ≫
         (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
@@ -526,7 +523,7 @@ theorem isSmooth_versalChartSubMap_fst
 2-cell of
 the chart square it is the smooth first projection followed by the smooth chart. -/
 theorem isSmooth_versalChartSubMap_comp (ha : AlgebraicStacks.IsSmooth B S hS a)
-    (hιF : Space.IsSmooth B P.left.obj P.left.property (ι ≫ terminal.from F)) :
+    (hιF : Space.IsSmooth B P.left.1 P.left.2 (ι ≫ terminal.from F)) :
     AlgebraicStacks.IsSmooth B S hS
       (versalChartSubMap B S hS 𝒳 a x F e hF hG ι ≫ objectStackMap B S hS 𝒳 x) := by
   refine AlgebraicStacks.isSmooth_of_twoIso B S hS ?_
@@ -574,8 +571,8 @@ include hG in
 smooth and `G` is smooth over the chart, the image in `|(Sch/U)|` of the points of `G` is an open
 set on which `x` is smooth, and it contains the image of every point of `G`. -/
 theorem exists_isOpen_isSmooth_versalChartSub (ha : AlgebraicStacks.IsSmooth B S hS a)
-    (hι : Space.IsSmooth B P.left.obj P.left.property ι)
-    (hιF : Space.IsSmooth B P.left.obj P.left.property (ι ≫ terminal.from F))
+    (hι : Space.IsSmooth B P.left.1 P.left.2 ι)
+    (hιF : Space.IsSmooth B P.left.1 P.left.2 (ι ≫ terminal.from F))
     (g : Space.points B S hS ((OverShriek.relocalizePresheafFunctor P.hom).obj G)) :
     ∃ (Ω : Set (points B S hS (schemeFibredCategory B S hS (𝒳.val.val.p.obj x)).val
         (schemeFibredCategory B S hS (𝒳.val.val.p.obj x)).property))
@@ -603,7 +600,7 @@ theorem exists_isOpen_isSmooth_versalChartSub (ha : AlgebraicStacks.IsSmooth B S
   have h1 := spacePointMap_representing_naturality B S hS Gs Fs (fibredCategory B S hS Gs)
     (fibredCategory B S hS Fs) (StacksRepresentableCFG.EquivalenceOver.refl _)
     (StacksRepresentableCFG.EquivalenceOver.refl _)
-    (associatedMap B S hS ((OverShriek.relocalizePresheafFunctor P.hom).map ι)).val g
+    (associatedMap B S hS ((OverShriek.relocalizePresheafFunctor P.hom).map ι)).1 g
   rw [representingMap_associatedMap] at h1
   have h2 := spacePointMap_representing_naturality B S hS Fs
     (yoneda.obj (𝒳.val.val.p.obj x)) (fibredCategory B S hS Fs)
@@ -632,8 +629,8 @@ theorem isFiniteTypePoint_descendFieldValuedPoint
     (ha : AlgebraicStacks.IsSmooth B S hS a)
     (q : Space.FieldValuedPoint B S hS (versalChartBaseChange B S hS F))
     (hq : Space.IsLocallyOfFiniteType B S hS (yonedaEquiv.symm q.value)) :
-    Space.IsFiniteTypePoint B P.left.obj P.left.property F
-      ((descendFieldValuedPoint B S hS q).class B P.left.obj P.left.property F) := by
+    Space.IsFiniteTypePoint B P.left.1 P.left.2 F
+      ((descendFieldValuedPoint B S hS q).class B P.left.1 P.left.2 F) := by
   refine ⟨descendFieldValuedPoint B S hS q, rfl, ?_⟩
   have hΛ := Space.isAlgebraicSpace_relocalizePresheaf B S hS P F hF
   let φ := yonedaEquiv.symm q.value ≫ versalChartProjMap B S hS 𝒳 a x F e hF
@@ -648,25 +645,22 @@ theorem isFiniteTypePoint_descendFieldValuedPoint
   have hscheme : (BigFppfOver.toScheme B S hS).map g ≫ B.inclusion.map (𝒳.val.val.p.obj x).hom =
       q.toBase :=
     (B.inclusion.map_comp _ _).symm.trans (congrArg B.inclusion.map (Over.w g))
-  have hψ : q.toBase = q.value.val.1.hom ≫ P.hom.hom :=
-    (congrArg (fun k => k.hom) q.value.property).symm
-  have : LocallyOfFiniteType (q.value.val.1.hom ≫ P.hom.hom) := by
+  have hψ : q.toBase = q.value.1.1.hom ≫ P.hom.hom := (congrArg (fun k => k.hom) q.value.2).symm
+  have : LocallyOfFiniteType (q.value.1.1.hom ≫ P.hom.hom) := by
     rw [← hψ, ← hscheme]
     infer_instance
-  have hψlft : LocallyOfFiniteType q.value.val.1.hom := locallyOfFiniteType_of_comp _ P.hom.hom
-  let k : (descendFieldValuedPoint B S hS q).siteObject B P.left.obj P.left.property F ⟶
-      Over.mk (𝟙 (B.obj P.left.property)) := Over.homMk ⟨q.value.val.1.hom⟩ (Category.comp_id _)
-  have hk : Space.IsLocallyOfFiniteType B P.left.obj P.left.property (yoneda.map k) :=
-    (Space.isLocallyOfFiniteType_yoneda_map_iff B P.left.obj P.left.property k).2 hψlft
-  have hcomp : Space.IsLocallyOfFiniteType B P.left.obj P.left.property
+  have hψlft : LocallyOfFiniteType q.value.1.1.hom := locallyOfFiniteType_of_comp _ P.hom.hom
+  let k : (descendFieldValuedPoint B S hS q).siteObject B P.left.1 P.left.2 F ⟶
+      Over.mk (𝟙 (B.obj P.left.2)) := Over.homMk ⟨q.value.1.1.hom⟩ (Category.comp_id _)
+  have hk : Space.IsLocallyOfFiniteType B P.left.1 P.left.2 (yoneda.map k) :=
+    (Space.isLocallyOfFiniteType_yoneda_map_iff B P.left.1 P.left.2 k).2 hψlft
+  have hcomp : Space.IsLocallyOfFiniteType B P.left.1 P.left.2
       (yonedaEquiv.symm (descendFieldValuedPoint B S hS q).value ≫ terminal.from F) :=
-    Space.holdsOnEveryEtaleChart_of_isTerminal B P.left.obj P.left.property
-      (Over.mkIdTerminal.isTerminalObj yoneda
-          (Over.mk (𝟙 (B.obj P.left.property)))) terminalIsTerminal
+    Space.holdsOnEveryEtaleChart_of_isTerminal B P.left.1 P.left.2
+      (Over.mkIdTerminal.isTerminalObj yoneda (Over.mk (𝟙 (B.obj P.left.2)))) terminalIsTerminal
       (yoneda.map k) _ hk
-  exact Space.isLocallyOfFiniteType_of_comp B P.left.obj P.left.property
-    (isAlgebraicSpace_yoneda B _ _ _)
-    hF (Space.isAlgebraicSpace_terminal B P.left.obj P.left.property) _ _ hcomp
+  exact Space.isLocallyOfFiniteType_of_comp B P.left.1 P.left.2 (isAlgebraicSpace_yoneda B _ _ _)
+    hF (Space.isAlgebraicSpace_terminal B P.left.1 P.left.2) _ _ hcomp
 
 include hF in
 /-- **The point of `U` under the descended point is `u₀`**, in the form Stacks 0CXM asks for: the
@@ -771,7 +765,7 @@ theorem exists_isRelativelySmooth_restrict_of_openSubstackOfPoints
     refine hasRelativeProperty_schemeFibredCategoryMap.{u, u} B S hS _ g ?_
     refine (Space.holdsOnEveryEtaleChart_yoneda_map_iff B S hS
       Smooth.isEtaleLocalOnSourceAndTarget g).2 ?_
-    change Smooth V.ι
+    show Smooth V.ι
     infer_instance
   have hfac : ∀ o, (openSubstackOfPoints (schemeStack.{u, w} B S hS (𝒳.val.val.p.obj x)) Ω
       hΩ).property (gs.hom.hom.toFunctor.obj o) := by
@@ -785,7 +779,7 @@ theorem exists_isRelativelySmooth_restrict_of_openSubstackOfPoints
           (schemeFibredCategory B S hS _).property (schemeFibredCategoryMap B S hS g).hom
           (pointClass B S hS _ (schemeFibredCategory B S hS _).property r)) ∈ V := by
       rw [hnat]
-      change V.ι _ ∈ V
+      show V.ι _ ∈ V
       exact (V.ι_apply _).symm ▸ Subtype.property _
     have h2 := Homeomorph.symm_apply_apply (pointsHomeomorphScheme B S hS (𝒳.val.val.p.obj x))
       (pointsMap B S hS _ (schemeFibredCategory B S hS _).property
@@ -858,9 +852,9 @@ theorem exists_isRelativelySmooth_restrict_of_isVersalAt (D : VersalSituation.{u
       (versalChartPoint_comp D.B D.S D.hS D.𝒳 a) F hF e (descendFieldValuedPoint D.B D.S D.hS q)
           hz₀ hzu
       hversal
-  have hι : Space.IsSmooth D.B P.left.obj P.left.property W.ι :=
-    Space.isSmooth_of_isEtale D.B P.left.obj P.left.property hF
-      (Space.isEtale_of_isOpenImmersion D.B P.left.obj P.left.property hW.2)
+  have hι : Space.IsSmooth D.B P.left.1 P.left.2 W.ι :=
+    Space.isSmooth_of_isEtale D.B P.left.1 P.left.2 hF
+      (Space.isEtale_of_isOpenImmersion D.B P.left.1 P.left.2 hW.2)
   obtain ⟨Ω, hΩ, hZsm, hmem⟩ := exists_isOpen_isSmooth_versalChartSub D.B D.S D.hS D.𝒳 a x F e hF
     hW.1 W.ι ha hι hWsm (liftPoints D.B D.S D.hS w₀)
   rw [pointsMap_liftPoints, hw₀, liftPoints_descend, hqT] at hmem

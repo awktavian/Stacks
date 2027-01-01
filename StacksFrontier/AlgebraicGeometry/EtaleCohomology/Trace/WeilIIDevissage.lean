@@ -61,12 +61,12 @@ variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
   {k : Type u} [Field k] [Fintype k] (kbar : Type u) [Field kbar] [Algebra k kbar]
   (p q : ℕ) [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ q) (ι : ℚ_[ℓ] →+* ℂ)
@@ -74,8 +74,8 @@ variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
 /-- **Finiteness of compactly supported ℓ-adic cohomology on `X`** (Tag 03V3 and its ℓ-adic
 consequence): for every compactification and every ℓ-adic sheaf, the groups `Hⁱ_c(X_k̄, Fₙ)` at
 the finite levels are finite and `Hⁱ_c(X_k̄, F ⊗ ℚ_ℓ)` is finite dimensional. -/
-def LAdicSheaf.HasFiniteCompactSupportCohomology (X : B.Scheme) [IsNoetherian X.obj]
-    (f : X.obj ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] : Prop :=
+def LAdicSheaf.HasFiniteCompactSupportCohomology (X : B.Scheme) [IsNoetherian X.1]
+    (f : X.1 ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] : Prop :=
   ∀ (j : CompactificationOf (Over.mk f)) (F : LAdicSheaf.{u, u + 1} B X ℓ) (i : ℤ),
     FiniteDimensional ℚ_[ℓ]
         (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B X ℓ f j kbar F i) ∧
@@ -87,8 +87,8 @@ compactification `j` of `X`, every lisse ℓ-adic sheaf `F` on `X` which is poin
 weights `≤ w` and `ι`-realizable, and every `i`, the complex roots of the characteristic
 polynomial of the geometric Frobenius on `Hⁱ_c(X_k̄, F ⊗ ℚ_ℓ)`, read along `ι`, have absolute
 values `q ^ (w' / 2)` with `w' ≤ w + i`. -/
-def LAdicSheaf.SatisfiesWeightBound (X : B.Scheme) [IsNoetherian X.obj]
-    (f : X.obj ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] : Prop :=
+def LAdicSheaf.SatisfiesWeightBound (X : B.Scheme) [IsNoetherian X.1]
+    (f : X.1 ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] : Prop :=
   ∀ (j : CompactificationOf (Over.mk f)) (F : LAdicSheaf.{u, u + 1} B X ℓ) (w : ℤ), F.IsLisse →
     LAdicSheaf.IsPointwiseMixedOfWeightLE B X ℓ f F (p ^ q) ι w →
     LAdicSheaf.IsIotaRealizable B X ℓ f F ι →
@@ -100,8 +100,8 @@ def LAdicSheaf.SatisfiesWeightBound (X : B.Scheme) [IsNoetherian X.obj]
 variable {B ℓ kbar p q hcard ι}
 
 /-- The weight bound only depends on the structure morphism. -/
-theorem LAdicSheaf.SatisfiesWeightBound.congr {X : B.Scheme} [IsNoetherian X.obj]
-    {f g : X.obj ⟶ Spec (.of k)} [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
+theorem LAdicSheaf.SatisfiesWeightBound.congr {X : B.Scheme} [IsNoetherian X.1]
+    {f g : X.1 ⟶ Spec (.of k)} [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
     [LocallyOfFiniteType g] [QuasiCompact g] [IsSeparated g] (h : f = g)
     (hf : LAdicSheaf.SatisfiesWeightBound B ℓ kbar p q hcard ι X f) :
     LAdicSheaf.SatisfiesWeightBound B ℓ kbar p q hcard ι X g := by
@@ -109,8 +109,8 @@ theorem LAdicSheaf.SatisfiesWeightBound.congr {X : B.Scheme} [IsNoetherian X.obj
   exact hf
 
 /-- On an empty scheme the weight bound holds. -/
-theorem LAdicSheaf.satisfiesWeightBound_of_isEmpty (X : B.Scheme) [IsNoetherian X.obj]
-    [IsEmpty X.obj] (f : X.obj ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f]
+theorem LAdicSheaf.satisfiesWeightBound_of_isEmpty (X : B.Scheme) [IsNoetherian X.1]
+    [IsEmpty X.1] (f : X.1 ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f]
     [IsSeparated f] : LAdicSheaf.SatisfiesWeightBound B ℓ kbar p q hcard ι X f :=
   fun j F _ _ _ _ i _ =>
     LAdicSheaf.isCharpolyNormMixedOfWeightLE_rationalGeometricCompactlySupportedFrobenius_of_isEmpty
@@ -121,31 +121,30 @@ omit [Fintype k] in
 over the field into which it immerses openly (a Jacobson scheme). -/
 theorem mem_closedPoints_of_isOpenImmersion {U X : Scheme.{u}} (g : U ⟶ X)
     [IsOpenImmersion g] (f : X ⟶ Spec (.of k)) [LocallyOfFiniteType f] (y : closedPoints U) :
-    g.base y.val ∈ closedPoints X := by
+    g.base y.1 ∈ closedPoints X := by
   have : JacobsonSpace X := LocallyOfFiniteType.jacobsonSpace f
-  have h : y.val ∈ g.base ⁻¹' closedPoints X := by
+  have h : y.1 ∈ g.base ⁻¹' closedPoints X := by
     rw [g.isOpenEmbedding.preimage_closedPoints]
-    exact y.property
+    exact y.2
   exact h
 
 /-- A closed immersion sends closed points to closed points. -/
 theorem mem_closedPoints_of_isClosedImmersion {Z X : Scheme.{u}} (g : Z ⟶ X)
-    [IsClosedImmersion g] (y : closedPoints Z) : g.base y.val ∈ closedPoints X := by
-  have h := g.isClosedEmbedding.isClosedMap _ y.property
+    [IsClosedImmersion g] (y : closedPoints Z) : g.base y.1 ∈ closedPoints X := by
+  have h := g.isClosedEmbedding.isClosedMap _ y.2
   rwa [Set.image_singleton] at h
 
 /-- Every ideal sheaf on a noetherian `B`-scheme cuts out a noetherian `B`-scheme with a closed
 immersion into it, with the range of the ideal sheaf's subscheme. -/
-private theorem exists_closedSubscheme (X : B.Scheme) [IsNoetherian X.obj]
-    (I : X.obj.IdealSheafData) : ∃ (Z : B.Scheme) (_ : IsNoetherian Z.obj) (iZ : Z ⟶ X)
+private theorem exists_closedSubscheme (X : B.Scheme) [IsNoetherian X.1]
+    (I : X.1.IdealSheafData) : ∃ (Z : B.Scheme) (_ : IsNoetherian Z.1) (iZ : Z ⟶ X)
       (_ : IsClosedImmersion (B.inclusion.map iZ)),
       Set.range (B.inclusion.map iZ).base = Set.range I.subschemeι.base ∧
-        (IsReduced I.subscheme → IsReduced Z.obj) := by
+        (IsReduced I.subscheme → IsReduced Z.1) := by
   have hZB : B.Contains I.subscheme :=
     Scheme.size_lt_of_mono_of_isStrongPrelimit B.cutoff_isStrongPrelimit I.subschemeι X.property
   have hIc : IsClosedImmersion I.subschemeι := inferInstance
-  have hXl : IsLocallyNoetherian X.obj :=
-    ‹AlgebraicGeometry.IsNoetherian X.obj›.toIsLocallyNoetherian
+  have hXl : IsLocallyNoetherian X.1 := ‹AlgebraicGeometry.IsNoetherian X.1›.toIsLocallyNoetherian
   have hIl : IsLocallyNoetherian I.subscheme :=
     @isLocallyNoetherian_of_isClosedImmersion _ _ I.subschemeι hIc hXl
   have hIq : CompactSpace I.subscheme := I.subschemeι.isClosedEmbedding.compactSpace
@@ -155,9 +154,9 @@ private theorem exists_closedSubscheme (X : B.Scheme) [IsNoetherian X.obj]
 /-- **Excision for the weight bound**: for `X = U ⊔ Z` with `U` open and `Z` closed, the weight
 bound on `U` and on `Z` gives the weight bound on `X`, given the finiteness of the cohomology of
 `U` and `Z`. -/
-theorem LAdicSheaf.satisfiesWeightBound_of_openClosed {X : B.Scheme} [IsNoetherian X.obj]
-    (f : X.obj ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
-    {U Z : B.Scheme} [IsNoetherian U.obj] [IsNoetherian Z.obj] (jU : U ⟶ X) (iZ : Z ⟶ X)
+theorem LAdicSheaf.satisfiesWeightBound_of_openClosed {X : B.Scheme} [IsNoetherian X.1]
+    (f : X.1 ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
+    {U Z : B.Scheme} [IsNoetherian U.1] [IsNoetherian Z.1] (jU : U ⟶ X) (iZ : Z ⟶ X)
     [IsOpenImmersion (B.inclusion.map jU)] [IsClosedImmersion (B.inclusion.map iZ)]
     [QuasiCompact (B.inclusion.map jU ≫ f)]
     (hij : Set.range (B.inclusion.map jU).base = (Set.range (B.inclusion.map iZ).base)ᶜ)
@@ -169,9 +168,9 @@ theorem LAdicSheaf.satisfiesWeightBound_of_openClosed {X : B.Scheme} [IsNoetheri
   intro j F w hl hm hr i _
   set jU' := B.inclusion.map jU
   set iZ' := B.inclusion.map iZ
-  have hgU : ∀ y : closedPoints U.obj, jU'.base y.val ∈ closedPoints X.obj :=
+  have hgU : ∀ y : closedPoints U.1, jU'.base y.1 ∈ closedPoints X.1 :=
     mem_closedPoints_of_isOpenImmersion jU' f
-  have hgZ : ∀ y : closedPoints Z.obj, iZ'.base y.val ∈ closedPoints X.obj :=
+  have hgZ : ∀ y : closedPoints Z.1, iZ'.base y.1 ∈ closedPoints X.1 :=
     mem_closedPoints_of_isClosedImmersion iZ'
   obtain ⟨hU1, hU2⟩ := hfinU (j.restrictOpen jU') (LAdicSheaf.inverseImage jU F) i
   obtain ⟨hZ1, -⟩ := hfinZ (j.restrictClosed iZ') (LAdicSheaf.inverseImage iZ F) i
@@ -199,22 +198,22 @@ theorem LAdicSheaf.satisfiesWeightBound_of_openClosed {X : B.Scheme} [IsNoetheri
 has a nonempty open subscheme `U` satisfying the weight bound, then `X` satisfies the weight
 bound, given the finiteness of compactly supported cohomology: removing `U` from `Z` leaves a
 closed subscheme with strictly smaller underlying closed set, and excision glues. -/
-theorem LAdicSheaf.satisfiesWeightBound_of_forall_exists_open (X : B.Scheme) [IsNoetherian X.obj]
-    (f : X.obj ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
-    (hfin : ∀ (Y : B.Scheme) [IsNoetherian Y.obj] (g : Y.obj ⟶ Spec (.of k)) [LocallyOfFiniteType g]
-      [QuasiCompact g] [IsSeparated g], topologicalKrullDim Y.obj ≤ topologicalKrullDim X.obj →
+theorem LAdicSheaf.satisfiesWeightBound_of_forall_exists_open (X : B.Scheme) [IsNoetherian X.1]
+    (f : X.1 ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
+    (hfin : ∀ (Y : B.Scheme) [IsNoetherian Y.1] (g : Y.1 ⟶ Spec (.of k)) [LocallyOfFiniteType g]
+      [QuasiCompact g] [IsSeparated g], topologicalKrullDim Y.1 ≤ topologicalKrullDim X.1 →
         LAdicSheaf.HasFiniteCompactSupportCohomology B ℓ kbar Y g)
-    (hloc : ∀ (Z : B.Scheme) [IsNoetherian Z.obj] (iZ : Z ⟶ X)
+    (hloc : ∀ (Z : B.Scheme) [IsNoetherian Z.1] (iZ : Z ⟶ X)
         [IsClosedImmersion (B.inclusion.map iZ)],
-      Nonempty Z.obj → ∃ (U : B.Scheme) (_ : IsNoetherian U.obj) (jU : U ⟶ Z)
+      Nonempty Z.1 → ∃ (U : B.Scheme) (_ : IsNoetherian U.1) (jU : U ⟶ Z)
         (_ : IsOpenImmersion (B.inclusion.map jU))
-        (_ : QuasiCompact (B.inclusion.map jU ≫ B.inclusion.map iZ ≫ f)), Nonempty U.obj ∧
+        (_ : QuasiCompact (B.inclusion.map jU ≫ B.inclusion.map iZ ≫ f)), Nonempty U.1 ∧
         LAdicSheaf.SatisfiesWeightBound B ℓ kbar p q hcard ι U
           (B.inclusion.map jU ≫ B.inclusion.map iZ ≫ f)) :
     LAdicSheaf.SatisfiesWeightBound B ℓ kbar p q hcard ι X f := by
-  suffices H : ∀ (C : TopologicalSpace.Closeds X.obj) (Z : B.Scheme) [IsNoetherian Z.obj]
+  suffices H : ∀ (C : TopologicalSpace.Closeds X.1) (Z : B.Scheme) [IsNoetherian Z.1]
       (iZ : Z ⟶ X) [IsClosedImmersion (B.inclusion.map iZ)],
-      Set.range (B.inclusion.map iZ).base = (C : Set X.obj) →
+      Set.range (B.inclusion.map iZ).base = (C : Set X.1) →
       LAdicSheaf.SatisfiesWeightBound B ℓ kbar p q hcard ι Z (B.inclusion.map iZ ≫ f) by
     have : IsClosedImmersion (B.inclusion.map (𝟙 X)) := by
       rw [CategoryTheory.Functor.map_id]
@@ -226,12 +225,12 @@ theorem LAdicSheaf.satisfiesWeightBound_of_forall_exists_open (X : B.Scheme) [Is
   | _ C ih =>
   intro Z _ iZ _ hC
   set iZ' := B.inclusion.map iZ
-  rcases isEmpty_or_nonempty Z.obj with hZ | hZ
+  rcases isEmpty_or_nonempty Z.1 with hZ | hZ
   · exact LAdicSheaf.satisfiesWeightBound_of_isEmpty Z _
   obtain ⟨U, _, jU, _, _, hUne, hUw⟩ := hloc Z iZ hZ
   set jU' := B.inclusion.map jU
   -- the complement of `U` in `Z`, with its reduced structure
-  let C' : TopologicalSpace.Closeds Z.obj :=
+  let C' : TopologicalSpace.Closeds Z.1 :=
     ⟨(Set.range jU'.base)ᶜ, jU'.isOpenEmbedding.isOpen_range.isClosed_compl⟩
   let I := Scheme.IdealSheafData.vanishingIdeal C'
   obtain ⟨Z', _, iZZ', _, hrange, -⟩ := exists_closedSubscheme Z I
@@ -248,15 +247,15 @@ theorem LAdicSheaf.satisfiesWeightBound_of_forall_exists_open (X : B.Scheme) [Is
     rfl
   have hlt : (⟨Set.range (B.inclusion.map (iZZ' ≫ iZ)).base,
       (B.inclusion.map (iZZ' ≫ iZ)).isClosedEmbedding.isClosed_range⟩ :
-        TopologicalSpace.Closeds X.obj) < C := by
+        TopologicalSpace.Closeds X.1) < C := by
     refine lt_of_le_of_ne ?_ ?_
-    · change Set.range (B.inclusion.map (iZZ' ≫ iZ)).base ⊆ (C : Set X.obj)
+    · show Set.range (B.inclusion.map (iZZ' ≫ iZ)).base ⊆ (C : Set X.1)
       rw [← hC]
       rintro _ ⟨z, rfl⟩
       exact ⟨(B.inclusion.map iZZ').base z, hcomp z⟩
     · intro heq
       obtain ⟨u⟩ := hUne
-      have hz : iZ'.base (jU'.base u) ∈ (C : Set X.obj) := hC ▸ Set.mem_range_self _
+      have hz : iZ'.base (jU'.base u) ∈ (C : Set X.1) := hC ▸ Set.mem_range_self _
       rw [← heq] at hz
       obtain ⟨z', hz'⟩ := hz
       rw [← hcomp z'] at hz'
@@ -267,7 +266,7 @@ theorem LAdicSheaf.satisfiesWeightBound_of_forall_exists_open (X : B.Scheme) [Is
       exact hmem (Set.mem_range_self _)
   have hZ'w := (ih _ hlt Z' (iZZ' ≫ iZ) rfl).congr
     (g := B.inclusion.map iZZ' ≫ iZ' ≫ f) (by rw [CategoryTheory.Functor.map_comp, Category.assoc])
-  have hdZ : topologicalKrullDim Z.obj ≤ topologicalKrullDim X.obj :=
+  have hdZ : topologicalKrullDim Z.1 ≤ topologicalKrullDim X.1 :=
     iZ'.isClosedEmbedding.isInducing.topologicalKrullDim_le
   exact LAdicSheaf.satisfiesWeightBound_of_openClosed (iZ' ≫ f) jU iZZ'
     (by rw [hrange, compl_compl])
@@ -280,21 +279,21 @@ theorem LAdicSheaf.satisfiesWeightBound_of_forall_exists_open (X : B.Scheme) [Is
 finite over `k`, and its reduction is finite étale; the weight bound holds, given finite
 dimensionality of the cohomology of the reduction. -/
 theorem LAdicSheaf.satisfiesWeightBound_of_topologicalKrullDim_le_zero [IsAlgClosed kbar]
-    [CharP kbar p] (X : B.Scheme) [IsNoetherian X.obj] (f : X.obj ⟶ Spec (.of k))
+    [CharP kbar p] (X : B.Scheme) [IsNoetherian X.1] (f : X.1 ⟶ Spec (.of k))
     [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
-    (hdim : topologicalKrullDim X.obj ≤ 0)
-    (hfin : ∀ (Y : B.Scheme) [IsNoetherian Y.obj] (g : Y.obj ⟶ Spec (.of k)) [LocallyOfFiniteType g]
-      [QuasiCompact g] [IsSeparated g], topologicalKrullDim Y.obj ≤ topologicalKrullDim X.obj →
+    (hdim : topologicalKrullDim X.1 ≤ 0)
+    (hfin : ∀ (Y : B.Scheme) [IsNoetherian Y.1] (g : Y.1 ⟶ Spec (.of k)) [LocallyOfFiniteType g]
+      [QuasiCompact g] [IsSeparated g], topologicalKrullDim Y.1 ≤ topologicalKrullDim X.1 →
         LAdicSheaf.HasFiniteCompactSupportCohomology B ℓ kbar Y g) :
     LAdicSheaf.SatisfiesWeightBound B ℓ kbar p q hcard ι X f := by
-  have hX : (Set.univ : Set X.obj).Finite :=
+  have hX : (Set.univ : Set X.1).Finite :=
     Stacks.Topology.Dimension.finite_of_topologicalKrullDim_le_zero hdim
   have : LocallyQuasiFinite f :=
     .of_finite_preimage_singleton f fun _ => hX.subset (Set.subset_univ _)
   have : IsFinite f := IsFinite.of_locallyQuasiFinite f
-  let I := X.obj.nilradical
+  let I := X.1.nilradical
   obtain ⟨Z, _, iZ, _, hrange, hred⟩ := exists_closedSubscheme X I
-  have : IsReduced Z.obj := hred (isReduced_nilradical_subscheme X.obj)
+  have : IsReduced Z.1 := hred (isReduced_nilradical_subscheme X.1)
   have hsurj : Function.Surjective (B.inclusion.map iZ).base := by
     rw [← Set.range_eq_univ, hrange, Scheme.IdealSheafData.range_subschemeι]
     rfl

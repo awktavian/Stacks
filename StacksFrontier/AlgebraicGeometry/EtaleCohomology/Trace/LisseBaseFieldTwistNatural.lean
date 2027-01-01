@@ -65,7 +65,7 @@ theorem exists_iso_rationalPointSections_lisseEtaleSheaf_natural :
       (rationalPointFrobeniusEndo (ZMod m) (Over.mk (𝟙 (Spec (.of k)))) kbar (𝟙 _)
           (baseFieldOver_id_comp_hom k) p q hcard).app
             ((lisseEtaleSheaf B (BigEtaleSite.specField B U k) z' (ZMod m)).obj P) ≫ W.hom =
-        W.hom ≫ (P.obj.obj.obj.ρ (finiteFieldFrobenius p q hcard z')⁻¹).asHom ∧
+        W.hom ≫ P.obj.obj.obj.ρ (finiteFieldFrobenius p q hcard z')⁻¹ ∧
       ∀ g : P ⟶ P, (etaleModuleInverseImage.{u, 0} (ZMod m)
           (fieldBaseChangeProj (Over.mk (𝟙 (Spec (.of k)))) kbar) ⋙
           sheafToPresheaf _ (ModuleCat.{u + 1} (ZMod m)) ⋙
@@ -330,12 +330,12 @@ end Twist
 
 section Lisse
 
-variable (B : BigEtaleSite.{u}) (U : B.Scheme) [ConnectedSpace U.obj] {k : Type u} [Field k]
-  [Fintype k] (f : U.obj ⟶ Spec (.of k)) (kbar : Type u) [Field kbar] [Algebra k kbar]
+variable (B : BigEtaleSite.{u}) (U : B.Scheme) [ConnectedSpace U.1] {k : Type u} [Field k]
+  [Fintype k] (f : U.1 ⟶ Spec (.of k)) (kbar : Type u) [Field kbar] [Algebra k kbar]
   [IsAlgClosed kbar] (m : ℕ) [NeZero m] (p q : ℕ) [Fact p.Prime] [CharP k p]
-  (hcard : Fintype.card k = p ^ q) (x : GeometricPoint U.obj)
+  (hcard : Fintype.card k = p ^ q) (x : GeometricPoint U.1)
   (hs : Function.Surjective (etaleFundamentalGroupMap f x))
-  (Q : FiniteTypeContinuousModule.{0, u + 1, u + 1} (ZMod m) (EtaleFundamentalGroup U.obj x))
+  (Q : FiniteTypeContinuousModule.{0, u + 1, u + 1} (ZMod m) (EtaleFundamentalGroup U.1 x))
   (hQ : ∀ g, etaleFundamentalGroupMap f x g = 1 → Q.obj.obj.obj.ρ g = 1)
 
 /-- **The endomorphism of the descended module `Q₀` given by an endomorphism `g` of `Q`**: the same
@@ -351,9 +351,9 @@ def lisseBaseFieldModuleMap (g : Q ⟶ Q) :
         have hc := ConcreteCategory.congr_hom (g.hom.hom.hom.comm a) v
         change g.hom.hom.hom.hom.hom
             (((lisseBaseFieldModule B U k f x hs (ZMod m) Q hQ).obj.obj.obj.ρ
-              (etaleFundamentalGroupMap f x a)).asHom.hom v) =
+              (etaleFundamentalGroupMap f x a)).hom v) =
           ((lisseBaseFieldModule B U k f x hs (ZMod m) Q hQ).obj.obj.obj.ρ
-            (etaleFundamentalGroupMap f x a)).asHom.hom (g.hom.hom.hom.hom.hom v)
+            (etaleFundamentalGroupMap f x a)).hom (g.hom.hom.hom.hom.hom v)
         exact (congrArg g.hom.hom.hom.hom.hom
           (lisseBaseFieldModule_ρ_apply B U k f x hs (ZMod m) Q hQ a v)).trans
           (hc.trans (lisseBaseFieldModule_ρ_apply B U k f x hs (ZMod m) Q hQ a _).symm) }))
@@ -362,7 +362,7 @@ def lisseBaseFieldModuleMap (g : Q ⟶ Q) :
 naturally in `Q`**: the identification of
 `Stacks.EtaleCohomology.exists_isIso_twist_lisseEtaleSheaf_baseField` can be chosen to intertwine
 the maps induced by every endomorphism of `Q`. -/
-theorem exists_isIso_twist_lisseEtaleSheaf_baseField_natural (φ : EtaleFundamentalGroup U.obj x)
+theorem exists_isIso_twist_lisseEtaleSheaf_baseField_natural (φ : EtaleFundamentalGroup U.1 x)
     (hφ : etaleFundamentalGroupMap f x φ = (finiteFieldFrobenius p q hcard (x.map f))⁻¹) :
     ∃ (u₀ : (etaleModuleInverseImage.{u, 0} (ZMod m)
         (fieldBaseChangeProj (Over.mk (𝟙 (Spec (.of k)))) kbar)).obj
@@ -381,7 +381,7 @@ theorem exists_isIso_twist_lisseEtaleSheaf_baseField_natural (φ : EtaleFundamen
           ((etaleModuleInverseImage.{u, 0} (ZMod m)
             (fieldBaseChangeProj (Over.mk (𝟙 (Spec (.of k)))) kbar)).map
             ((constantSheaf (Spec (.of k)).smallEtaleTopology (ModuleCat.{u + 1} (ZMod m))).map
-              (Q.obj.obj.obj.ρ φ).asHom)) ≫
+              (Q.obj.obj.obj.ρ φ))) ≫
         (etaleModuleDirectImage.{u, 0} (ZMod m)
           (geometricFrobeniusBaseChange (Over.mk (𝟙 (Spec (.of k)))) kbar p q hcard)).map u₀ ∧
       ∀ g : Q ⟶ Q,
@@ -398,7 +398,7 @@ theorem exists_isIso_twist_lisseEtaleSheaf_baseField_natural (φ : EtaleFundamen
     hcard (x.map f) (lisseBaseFieldModule B U k f x hs (ZMod m) Q hQ)
   have hB : (lisseBaseFieldModule B U k f x hs (ZMod m) Q hQ).obj.obj.obj.ρ
       (finiteFieldFrobenius p q hcard (x.map f))⁻¹ = Q.obj.obj.obj.ρ φ := by
-    refine End.ext (ModuleCat.hom_ext (LinearMap.ext fun v => ?_))
+    refine ModuleCat.hom_ext (LinearMap.ext fun v => ?_)
     rw [← hφ]
     exact lisseBaseFieldModule_ρ_apply B U k f x hs (ZMod m) Q hQ φ v
   rw [hB] at hW

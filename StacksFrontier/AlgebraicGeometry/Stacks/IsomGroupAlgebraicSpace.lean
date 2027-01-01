@@ -52,18 +52,18 @@ theorem isomSpaceOver_isGroupAlgebraicSpace (B : BigFppfSite.{u})
     (h𝒳 : IsAlgebraicStack.{u, w} B S hS 𝒳.val)
     (U : BigFppfOver B S hS) (y : 𝒳.val.p.Fiber U) :
     letI : GrpObj (isomSpaceOver B S hS 𝒳 U y y) := isomSpaceOverGrpObj B S hS 𝒳 U y
-    (∃ G : Space.GroupAlgebraicSpace B U.left.obj U.left.property (siteTerminalSpace B S hS U)
-        (isAlgebraicSpace_yoneda B U.left.obj U.left.property
-          (⊤_ (BigFppfOver B U.left.obj U.left.property))),
+    (∃ G : Space.GroupAlgebraicSpace B U.left.1 U.left.2 (siteTerminalSpace B S hS U)
+        (isAlgebraicSpace_yoneda B U.left.1 U.left.2
+          (⊤_ (BigFppfOver B U.left.1 U.left.2))),
         G.obj = Grp.mk (isomSpaceOver B S hS 𝒳 U y y)) ∧
       ∀ (Q : Over (siteTerminalSpace B S hS U)) (a b : Q ⟶ isomSpaceOver B S hS 𝒳 U y y)
-        (V : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ) (t : Q.left.obj V),
+        (V : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ) (t : Q.left.obj V),
         ((CartesianMonoidalCategory.lift a b ≫
           MonObj.mul (X := isomSpaceOver B S hS 𝒳 U y y)).left.app V) t =
           isomSpaceComp B S hS 𝒳 U y V ((a.left.app V) t) ((b.left.app V) t) := by
   let : GrpObj (isomSpaceOver B S hS 𝒳 U y y) := isomSpaceOverGrpObj B S hS 𝒳 U y
   refine ⟨⟨⟨Grp.mk (isomSpaceOver B S hS 𝒳 U y y), ?_⟩, rfl⟩, ?_⟩
-  · change IsAlgebraicSpace B U.left.obj U.left.property (isomSpace B S hS 𝒳 U y y)
+  · show IsAlgebraicSpace B U.left.1 U.left.2 (isomSpace B S hS 𝒳 U y y)
     exact isAlgebraicSpace_isomSpace B S hS 𝒳 h𝒳 U y y
   · intro Q a b V t
     exact isomSpaceOverGrpObj_mul B S hS 𝒳 U y Q a b V t

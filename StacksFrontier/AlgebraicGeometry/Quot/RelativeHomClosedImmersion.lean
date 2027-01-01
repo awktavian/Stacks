@@ -313,8 +313,8 @@ def baseChangeSourceOver (p : X ⟶ Y) (i : X' ⟶ X) :
 
 /-- Postcomposition with the inverse image of an isomorphism of the target module, as an
 isomorphism of the two Hom sets over an algebraic space over `X`. -/
-def moduleHomOverTargetIso (F : Modules.{u, u} B S hS X.obj X.property)
-    {G G₂ : Modules.{u, u} B S hS X.obj X.property} (b : G ≅ G₂) (Z : Over X) :
+def moduleHomOverTargetIso (F : Modules.{u, u} B S hS X.1 X.2)
+    {G G₂ : Modules.{u, u} B S hS X.1 X.2} (b : G ≅ G₂) (Z : Over X) :
     moduleHomOverObj F G Z ≅ moduleHomOverObj F G₂ Z where
   hom := ↾fun α : (modulePullback B S hS Z.hom).obj F ⟶
       (modulePullback B S hS Z.hom).obj G ↦ α ≫ (modulePullback B S hS Z.hom).map b.hom
@@ -333,8 +333,7 @@ a composite with the iterated inverse image, which is a field of that natural tr
 so, unlike `AlgebraicGeometry.Space.moduleHomOverPullback`, this consumes no coherence of
 Stacks 03LU beyond the one the functors themselves carry. -/
 def moduleHomOverCongrTarget (hc : ModulePushforwardCoherence B S hS)
-    (F : Modules.{u, u} B S hS X.obj
-        X.property) {G G₂ : Modules.{u, u} B S hS X.obj X.property} (b : G ≅ G₂) :
+    (F : Modules.{u, u} B S hS X.1 X.2) {G G₂ : Modules.{u, u} B S hS X.1 X.2} (b : G ≅ G₂) :
     moduleHomOver hc F G ≅ moduleHomOver hc F G₂ :=
   NatIso.ofComponents (fun Z ↦ moduleHomOverTargetIso F b Z.unop)
     (fun {Z Z'} m ↦ ofHom_comp_eq_comp
@@ -355,8 +354,8 @@ It is unconditional apart from the coherence the two functors carry: the target 
 identified by the counit isomorphism `i^*i_*G' ≅ G'` of Stacks 04CJ, part (2), and the two
 sides are then the two sides of `AlgebraicGeometry.Space.moduleHomOverPullback` at `i`. -/
 def moduleHomOverClosedImmersion (hc : ModulePushforwardCoherence B S hS) (i : X' ⟶ X)
-    (hi : IsClosedImmersion B S hS i.hom) (F : Modules.{u, u} B S hS X.obj X.property)
-    (G' : Modules.{u, u} B S hS X'.obj X'.property) :
+    (hi : IsClosedImmersion B S hS i.hom) (F : Modules.{u, u} B S hS X.1 X.2)
+    (G' : Modules.{u, u} B S hS X'.1 X'.2) :
     moduleHomOver hc ((modulePullback B S hS i).obj F) G' ≅
       (Over.map i).op ⋙ moduleHomOver hc F ((modulePushforward B S hS i).obj G') :=
   moduleHomOverCongrTarget hc ((modulePullback B S hS i).obj F)
@@ -368,7 +367,7 @@ def moduleHomOverClosedImmersion (hc : ModulePushforwardCoherence B S hS) (i : X
 /-- The action of the relative Hom functor over the algebraic spaces over `X` on a morphism,
 written out: it is conjugation by the comparison of the inverse images. -/
 theorem moduleHomOver_map (hc : ModulePushforwardCoherence B S hS)
-    (F G : Modules.{u, u} B S hS X.obj X.property) {Z Z' : (Over X)ᵒᵖ} (m : Z ⟶ Z') :
+    (F G : Modules.{u, u} B S hS X.1 X.2) {Z Z' : (Over X)ᵒᵖ} (m : Z ⟶ Z') :
     (moduleHomOver hc F G).map m =
       ↾Functor.conjHom (modulePullbackTriangle B S hS (Over.w m.unop)) :=
   rfl
@@ -388,7 +387,7 @@ which does not apply to a test scheme.
 It is stated as `Nonempty` of an isomorphism because only the existence of the isomorphism is
 used, and only in the proof of a proposition. -/
 def TestSchemePushforwardBaseChange (p : X ⟶ Y) (i : X' ⟶ X)
-    (G' : Modules.{u, u} B S hS X'.obj X'.property) : Prop :=
+    (G' : Modules.{u, u} B S hS X'.1 X'.2) : Prop :=
   ∀ T : SchemesOver Y,
     Nonempty
       ((modulePullback B S hS (baseChangeProjection p T)).obj
@@ -400,7 +399,7 @@ def TestSchemePushforwardBaseChange (p : X ⟶ Y) (i : X' ⟶ X)
 isomorphism of Hom sets as soon as the inverse image along that morphism is bijective on the
 Hom set in question. -/
 theorem isIso_moduleHomOver_map (hc : ModulePushforwardCoherence B S hS)
-    (F G : Modules.{u, u} B S hS X.obj X.property) {Z Z' : (Over X)ᵒᵖ} (m : Z ⟶ Z')
+    (F G : Modules.{u, u} B S hS X.1 X.2) {Z Z' : (Over X)ᵒᵖ} (m : Z ⟶ Z')
     (h : Function.Bijective
       (fun α : (modulePullback B S hS (Opposite.unop Z).hom).obj F ⟶
           (modulePullback B S hS (Opposite.unop Z).hom).obj G ↦
@@ -420,8 +419,8 @@ isomorphism, which holds for `Bb = j_*N` because the direct image along a closed
 fully faithful, Stacks 04CJ, part (2). -/
 theorem bijective_modulePullback_map_of_isPushforward {W W' : AlgebraicSpaces B S hS}
     (j : W' ⟶ W) (hj : IsClosedImmersion B S hS j.hom)
-    (A : Modules.{u, u} B S hS W.obj W.property) {Bb : Modules.{u, u} B S hS W.obj W.property}
-    {N : Modules.{u, u} B S hS W'.obj W'.property}
+    (A : Modules.{u, u} B S hS W.1 W.2) {Bb : Modules.{u, u} B S hS W.1 W.2}
+    {N : Modules.{u, u} B S hS W'.1 W'.2}
     (e : Bb ≅ (modulePushforward B S hS j).obj N) :
     Function.Bijective (fun α : A ⟶ Bb ↦ (modulePullback B S hS j).map α) := by
   have := (fullyFaithfulModulePushforward B S hS j hj).full
@@ -446,7 +445,7 @@ equal only after unfolding, which does not terminate; postponing it to a goal le
 comparison of inverse images, where no Hom set is unfolded. -/
 theorem isIso_moduleHomOver_map_baseChangeSourceOver (hc : ModulePushforwardCoherence B S hS)
     (p : X ⟶ Y) (i : X' ⟶ X) (hi : IsClosedImmersion B S hS i.hom)
-    (F : Modules.{u, u} B S hS X.obj X.property) (G' : Modules.{u, u} B S hS X'.obj X'.property)
+    (F : Modules.{u, u} B S hS X.1 X.2) (G' : Modules.{u, u} B S hS X'.1 X'.2)
     (hbc : TestSchemePushforwardBaseChange p i G') (T : SchemesOver Y) :
     IsIso ((moduleHomOver hc F ((modulePushforward B S hS i).obj G')).map
       ((baseChangeSourceOver p i).app T).op) := by
@@ -465,7 +464,7 @@ Its naturality in the test scheme is the functoriality of
 `AlgebraicGeometry.Space.baseChangeSourceOver`, so nothing is proved here. -/
 def homFunctorClosedImmersionMap (hc : ModulePushforwardCoherence B S hS) (p : X ⟶ Y)
     (i : X' ⟶ X) (hi : IsClosedImmersion B S hS i.hom)
-    (F : Modules.{u, u} B S hS X.obj X.property) (G' : Modules.{u, u} B S hS X'.obj X'.property) :
+    (F : Modules.{u, u} B S hS X.1 X.2) (G' : Modules.{u, u} B S hS X'.1 X'.2) :
     (baseChangeOver p).op ⋙ moduleHomOver hc F ((modulePushforward B S hS i).obj G') ⟶
       (baseChangeOver (i ≫ p)).op ⋙
         moduleHomOver hc ((modulePullback B S hS i).obj F) G' :=
@@ -479,7 +478,7 @@ def homFunctorClosedImmersionMap (hc : ModulePushforwardCoherence B S hS) (p : X
 test schemes over `Y`. -/
 def homFunctorClosedImmersionIso (hc : ModulePushforwardCoherence B S hS) (p : X ⟶ Y)
     (i : X' ⟶ X) (hi : IsClosedImmersion B S hS i.hom)
-    (F : Modules.{u, u} B S hS X.obj X.property) (G' : Modules.{u, u} B S hS X'.obj X'.property)
+    (F : Modules.{u, u} B S hS X.1 X.2) (G' : Modules.{u, u} B S hS X'.1 X'.2)
     (hbc : TestSchemePushforwardBaseChange p i G') :
     (baseChangeOver p).op ⋙ moduleHomOver hc F ((modulePushforward B S hS i).obj G') ≅
       (baseChangeOver (i ≫ p)).op ⋙
@@ -499,10 +498,11 @@ def homFunctorClosedImmersionIso (hc : ModulePushforwardCoherence B S hS) (p : X
 `p : X ⟶ Y`, the module `F` and the direct image `i_*G'`.
 
 Quasi-coherence of `i_*G'` is a field of `AlgebraicGeometry.Space.HomSituation` and is taken as
-a hypothesis: it is Stacks 03M9 for the closed immersion `i`,
-`AlgebraicGeometry.Space.isQuasicoherentOnSite_modulePushforward_of_isClosedImmersion`. -/
-def pushforwardHomSituation (p : X ⟶ Y) (i : X' ⟶ X) (F : Modules.{u, u} B S hS X.obj X.property)
-    (G' : Modules.{u, u} B S hS X'.obj X'.property) (hF : F.IsQuasicoherentOnSite)
+a hypothesis: it is Stacks 03M9 for the closed immersion `i`, equivalently the quasi-coherence
+clause of Stacks 07U8 for the affine morphism `i`, which this development has only granted
+`AlgebraicGeometry.Space.SchemeTargetAffinePushforwardQuasicoherent`. -/
+def pushforwardHomSituation (p : X ⟶ Y) (i : X' ⟶ X) (F : Modules.{u, u} B S hS X.1 X.2)
+    (G' : Modules.{u, u} B S hS X'.1 X'.2) (hF : F.IsQuasicoherentOnSite)
     (hiG : ((modulePushforward B S hS i).obj G').IsQuasicoherentOnSite) :
     HomSituation B S hS where
   X := X
@@ -517,10 +517,10 @@ def pushforwardHomSituation (p : X ⟶ Y) (i : X' ⟶ X) (F : Modules.{u, u} B S
 `i ≫ p : X' ⟶ Y`, the inverse image `i^*F` and the module `G'`.
 
 Quasi-coherence of `i^*F` is a field of `AlgebraicGeometry.Space.HomSituation` and is taken as a
-hypothesis: it is Stacks 03GA along a closed immersion,
-`AlgebraicGeometry.Space.isQuasicoherentOnSite_modulePullback_of_isClosedImmersion`. -/
-def pullbackHomSituation (p : X ⟶ Y) (i : X' ⟶ X) (F : Modules.{u, u} B S hS X.obj X.property)
-    (G' : Modules.{u, u} B S hS X'.obj X'.property)
+hypothesis: it is Stacks 03GA, which this development has only granted
+`AlgebraicGeometry.Space.HasLocalInverseImagePresentations`. -/
+def pullbackHomSituation (p : X ⟶ Y) (i : X' ⟶ X) (F : Modules.{u, u} B S hS X.1 X.2)
+    (G' : Modules.{u, u} B S hS X'.1 X'.2)
     (hiF : ((modulePullback B S hS i).obj F).IsQuasicoherentOnSite)
     (hG' : G'.IsQuasicoherentOnSite) :
     HomSituation B S hS where
@@ -559,7 +559,7 @@ quasi-coherence of i_*G' (Stacks 03M9) and of i^*F (Stacks 03GA), and on the bas
 clause of Stacks 07U8 for i"]
 def homFunctorClosedImmersion (hc : ModulePushforwardCoherence B S hS) (p : X ⟶ Y)
     (i : X' ⟶ X) (hi : IsClosedImmersion B S hS i.hom)
-    (F : Modules.{u, u} B S hS X.obj X.property) (G' : Modules.{u, u} B S hS X'.obj X'.property)
+    (F : Modules.{u, u} B S hS X.1 X.2) (G' : Modules.{u, u} B S hS X'.1 X'.2)
     (hF : F.IsQuasicoherentOnSite)
     (hiG : ((modulePushforward B S hS i).obj G').IsQuasicoherentOnSite)
     (hiF : ((modulePullback B S hS i).obj F).IsQuasicoherentOnSite)

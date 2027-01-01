@@ -49,10 +49,9 @@ def ChainArrowLocallyFinite : Prop :=
 open Classical in
 /-- The contribution of `x` to the coefficient at `x'`. -/
 def chainArrowTerm (j : ℤ) (ξ : DimMilnorChainGroup X δ (j + 1) (i + 1))
-    (x : {x : X | δ x = j + 1}) (x' : {x : X | δ x = j}) : MilnorKTheory
-        ↥(X.residueField x'.val) i :=
-  if h : (x.val : X) ⤳ (x'.val : X) then
-    Φ x.val x'.val h (by rw [x.property, x'.property]) (ξ.val x)
+    (x : {x : X | δ x = j + 1}) (x' : {x : X | δ x = j}) : MilnorKTheory ↥(X.residueField x'.1) i :=
+  if h : (x.1 : X) ⤳ (x'.1 : X) then
+    Φ x.1 x'.1 h (by rw [x.2, x'.2]) (ξ.1 x)
   else 0
 
 variable {δ i Φ}
@@ -60,22 +59,21 @@ variable {δ i Φ}
 open Classical in
 /-- If `x ⤳ x'`, the contribution of `x` at `x'` is `Φ_{x, x'}(ξ_x)`. -/
 theorem chainArrowTerm_of_specializes (j : ℤ) (ξ : DimMilnorChainGroup X δ (j + 1) (i + 1))
-    (x : {x : X | δ x = j + 1}) (x' : {x : X | δ x = j}) (h : (x.val : X) ⤳ (x'.val : X)) :
-    chainArrowTerm δ i Φ j ξ x x' =
-        Φ x.val x'.val h (by rw [x.property, x'.property]) (ξ.val x) := by
-  rw [chainArrowTerm, dite_eq_left h]
+    (x : {x : X | δ x = j + 1}) (x' : {x : X | δ x = j}) (h : (x.1 : X) ⤳ (x'.1 : X)) :
+    chainArrowTerm δ i Φ j ξ x x' = Φ x.1 x'.1 h (by rw [x.2, x'.2]) (ξ.1 x) := by
+  rw [chainArrowTerm, dif_pos h]
 
 open Classical in
 /-- If `x` does not specialize to `x'`, the contribution of `x` at `x'` is zero. -/
 theorem chainArrowTerm_of_not_specializes (j : ℤ) (ξ : DimMilnorChainGroup X δ (j + 1) (i + 1))
-    (x : {x : X | δ x = j + 1}) (x' : {x : X | δ x = j}) (h : ¬(x.val : X) ⤳ (x'.val : X)) :
+    (x : {x : X | δ x = j + 1}) (x' : {x : X | δ x = j}) (h : ¬(x.1 : X) ⤳ (x'.1 : X)) :
     chainArrowTerm δ i Φ j ξ x x' = 0 := by
-  rw [chainArrowTerm, dite_eq_right h]
+  rw [chainArrowTerm, dif_neg h]
 
 open Classical in
 /-- If the component `ξ_x` vanishes, the contribution of `x` at every `x'` is zero. -/
 theorem chainArrowTerm_of_eq_zero (j : ℤ) (ξ : DimMilnorChainGroup X δ (j + 1) (i + 1))
-    {x : {x : X | δ x = j + 1}} (hx : ξ.val x = 0) (x' : {x : X | δ x = j}) :
+    {x : {x : X | δ x = j + 1}} (hx : ξ.1 x = 0) (x' : {x : X | δ x = j}) :
     chainArrowTerm δ i Φ j ξ x x' = 0 := by
   rw [chainArrowTerm]
   split
@@ -90,14 +88,14 @@ theorem chainArrowTerm_add (j : ℤ) (ξ η : DimMilnorChainGroup X δ (j + 1) (
       chainArrowTerm δ i Φ j ξ x x' + chainArrowTerm δ i Φ j η x x' := by
   rw [chainArrowTerm, chainArrowTerm, chainArrowTerm]
   split
-  · rw [show (ξ + η).val x = ξ.val x + η.val x from rfl, map_add]
+  · rw [show (ξ + η).1 x = ξ.1 x + η.1 x from rfl, map_add]
   · rw [add_zero]
 
 /-- If `x` contributes nontrivially at `x'`, then `ξ_x ≠ 0` and `x ⤳ x'`. -/
 private theorem ne_zero_and_specializes_of_chainArrowTerm_ne_zero (j : ℤ)
     (ξ : DimMilnorChainGroup X δ (j + 1) (i + 1)) {x : {x : X | δ x = j + 1}}
     {x' : {x : X | δ x = j}} (hx : chainArrowTerm δ i Φ j ξ x x' ≠ 0) :
-    ξ.val x ≠ 0 ∧ (x.val : X) ⤳ (x'.val : X) :=
+    ξ.1 x ≠ 0 ∧ (x.1 : X) ⤳ (x'.1 : X) :=
   ⟨fun h ↦ hx (chainArrowTerm_of_eq_zero j ξ h x'),
     by_contra fun hnot ↦ hx (chainArrowTerm_of_not_specializes j ξ x x' hnot)⟩
 
@@ -105,17 +103,16 @@ private theorem ne_zero_and_specializes_of_chainArrowTerm_ne_zero (j : ℤ)
 theorem finite_support_chainArrowTerm (j : ℤ) (ξ : DimMilnorChainGroup X δ (j + 1) (i + 1))
     (x' : {x : X | δ x = j}) :
     (Function.support fun x : {x : X | δ x = j + 1} ↦ chainArrowTerm δ i Φ j ξ x x').Finite := by
-  obtain ⟨t, ht, hfin⟩ := locallyFinite_closure_support_of_mem_locallyFiniteDirectSum _ _ ξ x'.val
-  refine (Set.Finite.image (fun q : {x : {x : X | δ x = j + 1} // ξ.val x ≠ 0} ↦ q.val)
-      hfin).subset ?_
+  obtain ⟨t, ht, hfin⟩ := locallyFinite_closure_support_of_mem_locallyFiniteDirectSum _ _ ξ x'.1
+  refine (Set.Finite.image (fun q : {x : {x : X | δ x = j + 1} // ξ.1 x ≠ 0} ↦ q.1) hfin).subset ?_
   intro x hx
   obtain ⟨hax, hspec⟩ := ne_zero_and_specializes_of_chainArrowTerm_ne_zero j ξ hx
-  exact ⟨⟨x, hax⟩, ⟨x'.val, specializes_iff_mem_closure.mp hspec, mem_of_mem_nhds ht⟩, rfl⟩
+  exact ⟨⟨x, hax⟩, ⟨x'.1, specializes_iff_mem_closure.mp hspec, mem_of_mem_nhds ht⟩, rfl⟩
 
 variable (δ i Φ) in
 /-- The coefficient at `x'`: the sum over `x` of the contributions of `x` at `x'`. -/
 def chainArrowCoeff (j : ℤ) (ξ : DimMilnorChainGroup X δ (j + 1) (i + 1))
-    (x' : {x : X | δ x = j}) : MilnorKTheory ↥(X.residueField x'.val) i :=
+    (x' : {x : X | δ x = j}) : MilnorKTheory ↥(X.residueField x'.1) i :=
   ∑ᶠ x : {x : X | δ x = j + 1}, chainArrowTerm δ i Φ j ξ x x'
 
 /-- The coefficient at `x'` is additive in the chain. -/
@@ -139,12 +136,12 @@ theorem finite_chainArrowTerm_ne_zero (hΦ : ChainArrowLocallyFinite δ i Φ) (j
     (ξ : DimMilnorChainGroup X δ (j + 1) (i + 1)) (x : {x : X | δ x = j + 1}) (U : X.Opens)
     (hU : IsCompact (U : Set X)) :
     {x' : {x : X | δ x = j} |
-      (x'.val : X) ∈ (U : Set X) ∧ chainArrowTerm δ i Φ j ξ x x' ≠ 0}.Finite := by
-  refine Set.Finite.of_finite_image (f := fun x' : {x : X | δ x = j} ↦ (x'.val : X))
-    ((hΦ x.val (ξ.val x) U hU).subset ?_) (Set.injOn_of_injective Subtype.val_injective)
+      (x'.1 : X) ∈ (U : Set X) ∧ chainArrowTerm δ i Φ j ξ x x' ≠ 0}.Finite := by
+  refine Set.Finite.of_finite_image (f := fun x' : {x : X | δ x = j} ↦ (x'.1 : X))
+    ((hΦ x.1 (ξ.1 x) U hU).subset ?_) (Set.injOn_of_injective Subtype.val_injective)
   rintro _ ⟨x', ⟨hx'U, hx'ne⟩, rfl⟩
-  by_cases hspec : (x.val : X) ⤳ (x'.val : X)
-  · refine ⟨hx'U, hspec, by rw [x.property, x'.property], ?_⟩
+  by_cases hspec : (x.1 : X) ⤳ (x'.1 : X)
+  · refine ⟨hx'U, hspec, by rw [x.2, x'.2], ?_⟩
     rwa [chainArrowTerm_of_specializes j ξ x x' hspec] at hx'ne
   · exact absurd (chainArrowTerm_of_not_specializes j ξ x x' hspec) hx'ne
 
@@ -152,10 +149,9 @@ theorem finite_chainArrowTerm_ne_zero (hΦ : ChainArrowLocallyFinite δ i Φ) (j
 theorem finite_chainArrowCoeff_ne_zero (hΦ : ChainArrowLocallyFinite δ i Φ) (j : ℤ)
     (ξ : DimMilnorChainGroup X δ (j + 1) (i + 1)) (U : X.Opens) (hU : IsCompact (U : Set X)) :
     {x' : {x : X | δ x = j} |
-      (x'.val : X) ∈ (U : Set X) ∧ chainArrowCoeff δ i Φ j ξ x' ≠ 0}.Finite := by
+      (x'.1 : X) ∈ (U : Set X) ∧ chainArrowCoeff δ i Φ j ξ x' ≠ 0}.Finite := by
   classical
-  have hF : {x : {x : X | δ x = j + 1} | (x.val : X) ∈ (U : Set X) ∧ ξ.val x ≠ 0}.Finite :=
-      ξ.property U hU
+  have hF : {x : {x : X | δ x = j + 1} | (x.1 : X) ∈ (U : Set X) ∧ ξ.1 x ≠ 0}.Finite := ξ.2 U hU
   refine (hF.biUnion (fun x _ ↦ finite_chainArrowTerm_ne_zero hΦ j ξ x U hU)).subset ?_
   rintro x' ⟨hx'U, hx'ne⟩
   have hsupp : ∃ x : {x : X | δ x = j + 1}, chainArrowTerm δ i Φ j ξ x x' ≠ 0 := by
@@ -165,14 +161,14 @@ theorem finite_chainArrowCoeff_ne_zero (hΦ : ChainArrowLocallyFinite δ i Φ) (
     exact finsum_zero
   obtain ⟨x, hx⟩ := hsupp
   obtain ⟨hax, hspec⟩ := ne_zero_and_specializes_of_chainArrowTerm_ne_zero j ξ hx
-  have hxU : (x.val : X) ∈ (U : Set X) := by
+  have hxU : (x.1 : X) ∈ (U : Set X) := by
     obtain ⟨v, hvU, hv⟩ := mem_closure_iff.mp (specializes_iff_mem_closure.mp hspec)
-      (U : Set X) U.is_open' hx'U
+      (U : Set X) U.2 hx'U
     rw [← Set.mem_singleton_iff.mp hv]
     exact hvU
-  exact Set.mem_biUnion (show x ∈ {y : {x : X | δ x = j + 1} | (y.val : X) ∈ (U : Set X) ∧
-    ξ.val y ≠ 0} from ⟨hxU, hax⟩) (show x' ∈ {y' : {x : X | δ x = j} |
-      (y'.val : X) ∈ (U : Set X) ∧ chainArrowTerm δ i Φ j ξ x y' ≠ 0} from ⟨hx'U, hx⟩)
+  exact Set.mem_biUnion (show x ∈ {y : {x : X | δ x = j + 1} | (y.1 : X) ∈ (U : Set X) ∧
+    ξ.1 y ≠ 0} from ⟨hxU, hax⟩) (show x' ∈ {y' : {x : X | δ x = j} |
+      (y'.1 : X) ∈ (U : Set X) ∧ chainArrowTerm δ i Φ j ξ x y' ≠ 0} from ⟨hx'U, hx⟩)
 
 variable (δ i Φ) in
 /-- **The arrow `⨁_{δ(x) = j + 1} K^M_{i+1}(κ(x)) → ⨁_{δ(x) = j} K^M_i(κ(x))` built from a locally
@@ -188,7 +184,7 @@ def chainArrow (hΦ : ChainArrowLocallyFinite δ i Φ) (j : ℤ) :
 @[simp]
 theorem chainArrow_apply (hΦ : ChainArrowLocallyFinite δ i Φ) (j : ℤ)
     (ξ : DimMilnorChainGroup X δ (j + 1) (i + 1)) (x' : {x : X | δ x = j}) :
-    (chainArrow δ i Φ hΦ j ξ).val x' = chainArrowCoeff δ i Φ j ξ x' := rfl
+    (chainArrow δ i Φ hΦ j ξ).1 x' = chainArrowCoeff δ i Φ j ξ x' := rfl
 
 end Stacks.Chow
 

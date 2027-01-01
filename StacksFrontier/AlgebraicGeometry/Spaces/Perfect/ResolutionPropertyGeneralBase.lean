@@ -102,7 +102,7 @@ theorem exists_relocalizeHom_iso {A : AlgebraicSpaces B T hT} {Y : AlgebraicSpac
   obtain ⟨F, e, q, he⟩ := exists_relocalize_map_iso B hT hS g p.hom
   have hF : IsAlgebraicSpace B T hT F :=
     (isAlgebraicSpace_viewOver_iff B T S hT hS g F).1
-      (isAlgebraicSpace_of_iso B S hS e.symm Y.property)
+      (isAlgebraicSpace_of_iso B S hS e.symm Y.2)
   exact ⟨⟨F, hF⟩, ObjectProperty.isoMk _ e, ObjectProperty.homMk q,
     ObjectProperty.hom_ext _ he⟩
 
@@ -182,8 +182,8 @@ theorem isFiniteLocallyFree_of_isIso {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y
 /-- **The resolution property of Stacks 0GUS is invariant under an isomorphism of algebraic
 spaces.** -/
 theorem hasResolutionProperty_of_iso {X Y : AlgebraicSpaces B S hS} (e : X ≅ Y)
-    (hX : HasResolutionProperty.{u, u} B S hS X.obj X.property) :
-    HasResolutionProperty.{u, u} B S hS Y.obj Y.property := by
+    (hX : HasResolutionProperty.{u, u} B S hS X.1 X.2) :
+    HasResolutionProperty.{u, u} B S hS Y.1 Y.2 := by
   have _ : IsIso e.hom.hom :=
     ⟨⟨e.inv.hom, congrArg (fun φ : X ⟶ X => φ.hom) e.hom_inv_id,
       congrArg (fun φ : Y ⟶ Y => φ.hom) e.inv_hom_id⟩⟩
@@ -236,49 +236,48 @@ The hypothesis `h0GV5` is the conclusion of Stacks 0GV5 over the terminal scheme
 algebraic space. -/
 theorem exists_closedFiltration_admissibleBlowups_resolutionProperty
     (h0GV5 : ∀ X : AlgebraicSpaces B (⊤_ Scheme.{u}) B.contains_terminal,
-      IsQuasiCompactSpace B (⊤_ Scheme.{u}) B.contains_terminal X.obj →
-      IsAbsolutelyQuasiSeparated B (⊤_ Scheme.{u}) B.contains_terminal B.contains_terminal X.obj →
-      (irreducibleComponents (points B (⊤_ Scheme.{u}) B.contains_terminal X.obj)).Finite →
-      ∃ U : OpenSubspaces B (⊤_ Scheme.{u}) B.contains_terminal X.obj,
-        IsQuasiCompactSpace B (⊤_ Scheme.{u}) B.contains_terminal U.val.toFunctor ∧
-        Dense (subspacePointSet B (⊤_ Scheme.{u}) B.contains_terminal X.obj U.val) ∧
+      IsQuasiCompactSpace B (⊤_ Scheme.{u}) B.contains_terminal X.1 →
+      IsAbsolutelyQuasiSeparated B (⊤_ Scheme.{u}) B.contains_terminal B.contains_terminal X.1 →
+      (irreducibleComponents (points B (⊤_ Scheme.{u}) B.contains_terminal X.1)).Finite →
+      ∃ U : OpenSubspaces B (⊤_ Scheme.{u}) B.contains_terminal X.1,
+        IsQuasiCompactSpace B (⊤_ Scheme.{u}) B.contains_terminal U.1.toFunctor ∧
+        Dense (subspacePointSet B (⊤_ Scheme.{u}) B.contains_terminal X.1 U.1) ∧
           ∃ (X' : AlgebraicSpaces B (⊤_ Scheme.{u}) B.contains_terminal) (b : X' ⟶ X),
             IsAdmissibleBlowup B (⊤_ Scheme.{u}) B.contains_terminal U b ∧
-            HasResolutionProperty.{u, u} B (⊤_ Scheme.{u}) B.contains_terminal X'.obj X'.property)
+            HasResolutionProperty.{u, u} B (⊤_ Scheme.{u}) B.contains_terminal X'.1 X'.2)
     (X : AlgebraicSpaces B S hS)
-    (hqc : IsQuasiCompactSpace B S hS X.obj)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj) :
-    ∃ (t : ℕ) (Z : ℕ → Subfunctor X.obj) (hZ : ∀ i, IsClosedSubspace B S hS (Z i)),
+    (hqc : IsQuasiCompactSpace B S hS X.1)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1) :
+    ∃ (t : ℕ) (Z : ℕ → Subfunctor X.1) (hZ : ∀ i, IsClosedSubspace B S hS (Z i)),
       (∀ i, IsFinitePresentation B S hS (Z i).ι) ∧
       (∀ i, Z (i + 1) ≤ Z i) ∧
       IsThickening B S hS X (Z 0) ∧
       IsEmpty (points B S hS (Z t).toFunctor) ∧
       ∀ i < t, ∃ (U : OpenSubspaces B S hS (Z i).toFunctor) (Y : AlgebraicSpaces B S hS)
           (f : Y ⟶ (⟨(Z i).toFunctor, (hZ i).1⟩ : AlgebraicSpaces B S hS)),
-        Set.range (pointsMap B S hS U.val.toFunctor (U.val.ι ≫ (Z i).ι)) =
-            subspacePointSet B S hS X.obj (Z i) \ subspacePointSet B S hS X.obj (Z (i + 1)) ∧
+        Set.range (pointsMap B S hS U.1.toFunctor (U.1.ι ≫ (Z i).ι)) =
+            subspacePointSet B S hS X.1 (Z i) \ subspacePointSet B S hS X.1 (Z (i + 1)) ∧
           IsAdmissibleBlowup B S hS U f ∧
-          HasResolutionProperty.{u, u} B S hS Y.obj Y.property := by
+          HasResolutionProperty.{u, u} B S hS Y.1 Y.2 := by
   have hblowiso : ∀ (P P' Y : AlgebraicSpaces B (⊤_ Scheme.{u}) B.contains_terminal)
-      (α : P ≅ P') (U : OpenSubspaces B (⊤_ Scheme.{u}) B.contains_terminal P.obj)
-      (U' : OpenSubspaces B (⊤_ Scheme.{u}) B.contains_terminal P'.obj) (f : Y ⟶ P'),
-      U.val = U'.val.preimage α.hom.hom →
+      (α : P ≅ P') (U : OpenSubspaces B (⊤_ Scheme.{u}) B.contains_terminal P.1)
+      (U' : OpenSubspaces B (⊤_ Scheme.{u}) B.contains_terminal P'.1) (f : Y ⟶ P'),
+      U.1 = U'.1.preimage α.hom.hom →
       IsAdmissibleBlowup B (⊤_ Scheme.{u}) B.contains_terminal U' f →
       IsAdmissibleBlowup B (⊤_ Scheme.{u}) B.contains_terminal U (f ≫ α.inv) := by
     intro P P' Y α U U' f hU h
-    obtain rfl : U = ⟨U'.val.preimage α.hom.hom,
-        isOpenSubspace_preimage B (⊤_ Scheme.{u}) B.contains_terminal α.hom.hom U'.val P'.property
-          P.property
-          U'.property⟩ := Subtype.ext hU
+    obtain rfl : U = ⟨U'.1.preimage α.hom.hom,
+        isOpenSubspace_preimage B (⊤_ Scheme.{u}) B.contains_terminal α.hom.hom U'.1 P'.2 P.2
+          U'.2⟩ := Subtype.ext hU
     exact IsAdmissibleBlowup.comp_inv α U' h
   set g : B.obj hS ⟶ B.obj B.contains_terminal := integersMap B S hS B.contains_terminal
   obtain ⟨t, Z', hZ'c, hfp', hmono', hthick', hempty', hblow'⟩ :=
     exists_closedFiltration_admissibleBlowups_resolutionProperty_overIntegers B h0GV5
       (relocalizeSpace B hS B.contains_terminal g X)
-      ((isQuasiCompactSpace_relocalize_iff B S hS (⊤_ Scheme.{u}) B.contains_terminal g X.obj).2
+      ((isQuasiCompactSpace_relocalize_iff B S hS (⊤_ Scheme.{u}) B.contains_terminal g X.1).2
         hqc)
-      ((isAbsolutelyQuasiSeparated_viewOverIntegers_iff B S hS B.contains_terminal X.obj).2 hqs)
-  obtain ⟨Z, rfl⟩ : ∃ Z : ℕ → Subfunctor X.obj,
+      ((isAbsolutelyQuasiSeparated_viewOverIntegers_iff B S hS B.contains_terminal X.1).2 hqs)
+  obtain ⟨Z, rfl⟩ : ∃ Z : ℕ → Subfunctor X.1,
       Z' = fun i => relocalizeSubfunctor B hS B.contains_terminal g (Z i) :=
     ⟨fun i => OverShriek.relocalizeSubfunctorPreimage g (Z' i),
       funext fun i =>
@@ -303,15 +302,15 @@ theorem exists_closedFiltration_admissibleBlowups_resolutionProperty
         (⟨(relocalizeSubfunctor B hS B.contains_terminal g (Z i)).toFunctor,
           (hZ'c i).1⟩ : AlgebraicSpaces B (⊤_ Scheme.{u}) B.contains_terminal) :=
       ObjectProperty.isoMk _ εp
-    obtain ⟨U0, hU0⟩ : ∃ U0 : Subfunctor A.obj,
-        relocalizeSubfunctor B hS B.contains_terminal g U0 = U'.val.preimage εp.hom :=
-      ⟨OverShriek.relocalizeSubfunctorPreimage g (U'.val.preimage εp.hom),
+    obtain ⟨U0, hU0⟩ : ∃ U0 : Subfunctor A.1,
+        relocalizeSubfunctor B hS B.contains_terminal g U0 = U'.1.preimage εp.hom :=
+      ⟨OverShriek.relocalizeSubfunctorPreimage g (U'.1.preimage εp.hom),
         OverShriek.range_map_ι_relocalizeSubfunctorPreimage g _⟩
     have hU0open : IsOpenSubspace B S hS U0 :=
       (isOpenSubspace_relocalizeSubfunctor_iff B hS B.contains_terminal g U0).1
-        (by rw [hU0]; exact isOpenSubspace_preimage_of_iso B B.contains_terminal εp U'.property)
+        (by rw [hU0]; exact isOpenSubspace_preimage_of_iso B B.contains_terminal εp U'.2)
     have hadm'' : IsAdmissibleBlowup B (⊤_ Scheme.{u}) B.contains_terminal
-        (openSubspacesRelocalizeEquiv B hS B.contains_terminal g A.obj ⟨U0, hU0open⟩)
+        (openSubspacesRelocalizeEquiv B hS B.contains_terminal g A.1 ⟨U0, hU0open⟩)
         (f' ≫ α.inv) :=
       hblowiso _ _ _ α _ U' f' hU0 hadm'
     obtain ⟨Y₀, e, q, he⟩ :=
@@ -319,12 +318,12 @@ theorem exists_closedFiltration_admissibleBlowups_resolutionProperty
     refine ⟨⟨U0, hU0open⟩, Y₀, q, ?_,
       isAdmissibleBlowup_of_viewOverIntegers_iso B S hS B.contains_terminal ⟨U0, hU0open⟩ q
         (f' ≫ α.inv) e he hadm'',
-      (hasResolutionProperty_relocalize_iff B hS B.contains_terminal g Y₀.obj Y₀.property).1
+      (hasResolutionProperty_relocalize_iff B hS B.contains_terminal g Y₀.1 Y₀.2).1
         (hasResolutionProperty_of_iso B B.contains_terminal e.symm hres')⟩
-    have hbij := pointsRelocalize_bijective B S (⊤_ Scheme.{u}) hS B.contains_terminal g X.obj
+    have hbij := pointsRelocalize_bijective B S (⊤_ Scheme.{u}) hS B.contains_terminal g X.1
     refine hbij.1.image_injective ?_
     simp only [subspacePointSet] at hrange' ⊢
-    rw [Set.image_sdiff hbij.1,
+    rw [Set.image_diff hbij.1,
       ← range_pointsMap_relocalizeSubfunctor_ι B hS B.contains_terminal g (Z i),
       ← range_pointsMap_relocalizeSubfunctor_ι B hS B.contains_terminal g (Z (i + 1)),
       ← hrange',
@@ -335,10 +334,10 @@ theorem exists_closedFiltration_admissibleBlowups_resolutionProperty
     simp only [Category.assoc]
     rw [range_pointsMap_isIso_comp B B.contains_terminal
         (relocalizeSubfunctorIso B hS B.contains_terminal g U0) _, hU0, ← Category.assoc,
-      ← Subfunctor.fromPreimage_ι U'.val εp.hom, Category.assoc]
-    have _ := isIso_fromPreimage_of_iso B B.contains_terminal εp U'.val
+      ← Subfunctor.fromPreimage_ι U'.1 εp.hom, Category.assoc]
+    have _ := isIso_fromPreimage_of_iso B B.contains_terminal εp U'.1
     exact range_pointsMap_isIso_comp B B.contains_terminal
-      (asIso (U'.val.fromPreimage εp.hom)) _
+      (asIso (U'.1.fromPreimage εp.hom)) _
 
 end GeneralBase
 

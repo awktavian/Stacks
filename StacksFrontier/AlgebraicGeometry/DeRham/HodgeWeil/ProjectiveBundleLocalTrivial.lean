@@ -31,10 +31,6 @@ The affine opens contained in an open on which `ℰ` is free form a basis of the
 * [Stacks Project, Tag 01OE](https://stacks.math.columbia.edu/tag/01OE)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite TopologicalSpace
@@ -105,8 +101,8 @@ section TwistComparison
 pullback of `L`. -/
 private theorem pullbackPicardHom_picardClassOf_eq_of_iso {X Y : Scheme.{u}} (f : X ⟶ Y)
     {L : Y.Modules} {L' : X.Modules}
-    {hL : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L}
-    {hL' : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L'}
+    {hL : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L}
+    {hL' : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L'}
     (e : (Scheme.Modules.pullback f).obj L ≅ L') :
     pullbackPicardHom f (Stacks.WeilCohomology.picardClassOf Y L hL) =
       Stacks.WeilCohomology.picardClassOf X L' hL' :=

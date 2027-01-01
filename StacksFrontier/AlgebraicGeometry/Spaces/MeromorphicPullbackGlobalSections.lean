@@ -112,7 +112,7 @@ noncomputable abbrev regularSectionsLocalizationModuleSheafSet
 
 section GlobalMap
 
-variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (M : Modules.{u, u} B S hS Y.obj Y.property)
+variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (M : Modules.{u, u} B S hS Y.1 Y.2)
 
 /-- **Stacks 0ENC, part (1), for the sheafification of the sectionwise localizations.**  When
 pullbacks of meromorphic functions are defined for `f`, there is a canonical map on global
@@ -147,21 +147,21 @@ AlgebraicGeometry.Space.IsRegularMeromorphicSection and proved for an invertible
 AlgebraicGeometry.Space.isRegularMeromorphicSection_pullbackMeromorphicSection"]
 noncomputable def pullbackSheafifiedRegularSections
     (hf : PullbacksMeromorphicSections B S hS f.hom) :
-    (regularSectionsLocalizationModuleSheafSet B S hS Y.obj Y.property M).obj.sections →
-      (regularSectionsLocalizationModuleSheafSet B S hS X.obj X.property
+    (regularSectionsLocalizationModuleSheafSet B S hS Y.1 Y.2 M).obj.sections →
+      (regularSectionsLocalizationModuleSheafSet B S hS X.1 X.2
         ((modulePullback B S hS f).obj M)).obj.sections :=
-  let FX := regularSectionsLocalizationModuleSheafSet B S hS X.obj X.property
+  let FX := regularSectionsLocalizationModuleSheafSet B S hS X.1 X.2
     ((modulePullback B S hS f).obj M)
   let H := (comparisonRestriction B S hS X).objPreimage FX
   let i := ((comparisonRestriction B S hS X).objObjPreimageIso FX).symm
-  let α : regularSectionsLocalizationModuleSetUp B S hS X.obj X.property
+  let α : regularSectionsLocalizationModuleSetUp B S hS X.1 X.2
       ((modulePullback B S hS f).obj M) ⟶ FX.obj :=
-    Functor.whiskerRight (toSheafify (SmallEtale.topology B S hS X.obj)
-      (regularSectionsLocalizationModuleUp B S hS X.obj X.property
+    Functor.whiskerRight (toSheafify (SmallEtale.topology B S hS X.1)
+      (regularSectionsLocalizationModuleUp B S hS X.1 X.2
         ((modulePullback B S hS f).obj M)))
       (CategoryTheory.forget AddCommGrpCat.{u + 1})
-  let Ψ := (sheafifyForgetHomEquiv B S hS Y.obj
-      (regularSectionsLocalizationModuleUp B S hS Y.obj Y.property M)
+  let Ψ := (sheafifyForgetHomEquiv B S hS Y.1
+      (regularSectionsLocalizationModuleUp B S hS Y.1 Y.2 M)
       ((spacesDirectImageRestriction B S hS f).obj H)).symm
     (meromorphicSectionsDescendedHom B S hS f M hf FX H i α)
   fun s ↦

@@ -51,7 +51,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 section Chart
 
 variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hrep : yoneda.relativelyRepresentable f.hom)
-  (U : SmallEtale B S hS Y.obj)
+  (U : SmallEtale B S hS Y.1)
 
 /-- **The base-changed chart is cartesian over `f`**: the represented space of the chart
 `U ×_Y X` of `X`, mapping to `X` by its structure morphism and to the represented space of `U` by
@@ -68,12 +68,12 @@ theorem isPullback_chartToSpace_baseChangeChart :
 restriction of `f_*𝒢` to an étale scheme chart `U` of `Y` is the scheme-level direct image, along
 the cartesian projection `U ×_Y X ⟶ U`, of the restriction of `𝒢` to the chart `U ×_Y X` of
 `X`. -/
-def restrictToChartSchemeModulePushforwardIso (G : Modules.{u, u} B S hS X.obj X.property) :
-    restrictToChartScheme B S hS Y.obj Y.property ((modulePushforward B S hS f).obj G) U ≅
+def restrictToChartSchemeModulePushforwardIso (G : Modules.{u, u} B S hS X.1 X.2) :
+    restrictToChartScheme B S hS Y.1 Y.2 ((modulePushforward B S hS f).obj G) U ≅
       (Scheme.Modules.pushforward
           (_root_.AlgebraicGeometry.SmallEtale.schemeHom (associatedBigEtaleSite B)
             (baseChangeChartHom B S hS f hrep U).left)).obj
-        (restrictToChartScheme B S hS X.obj X.property G (baseChangeChart B S hS f hrep U)) := by
+        (restrictToChartScheme B S hS X.1 X.2 G (baseChangeChart B S hS f hrep U)) := by
   rw [restrictToChartScheme_eq_atIdEtaleChart B S hS Y U,
     restrictToChartScheme_eq_atIdEtaleChart B S hS X (baseChangeChart B S hS f hrep U)]
   exact (restrictToChartSchemeFunctor B S hS _ _ _).mapIso
@@ -89,32 +89,32 @@ end Chart
 `φ : Z ⟶ Y` be finite, `g : Y ⟶ T` and `𝒢` a quasi-coherent `𝒪_Z`-module flat over `T` along
 `φ ≫ g`.  Then `φ_*𝒢` is flat over `T` along `g`. -/
 theorem isFlatOver_modulePushforward_of_isFinite {Z Y T : AlgebraicSpaces B S hS} (φ : Z ⟶ Y)
-    (hφ : IsFinite B S hS φ.hom) (g : Y ⟶ T) (G : Modules.{u, u} B S hS Z.obj Z.property)
-    (hG : G.IsQuasicoherentOnSite) (hflat : IsFlatOver B S hS Z.property (φ ≫ g).hom G) :
-    IsFlatOver B S hS Y.property g.hom ((modulePushforward B S hS φ).obj G) := by
+    (hφ : IsFinite B S hS φ.hom) (g : Y ⟶ T) (G : Modules.{u, u} B S hS Z.1 Z.2)
+    (hG : G.IsQuasicoherentOnSite) (hflat : IsFlatOver B S hS Z.2 (φ ≫ g).hom G) :
+    IsFlatOver B S hS Y.2 g.hom ((modulePushforward B S hS φ).obj G) := by
   intro d
   let hrep := relativelyRepresentable_hom_of_isFinite B S hS φ hφ
   let W := baseChangeChart B S hS φ hrep d.U
   let p := baseChangeChartHom B S hS φ hrep d.U
   have hp : _root_.AlgebraicGeometry.IsFinite ((BigFppfOver.toScheme B S hS).map p) :=
     isFinite_baseChangeChartHom B S hS φ hrep hφ d.U
-  let e : ChartDiagram B S hS Z.obj T.obj (φ ≫ g).hom :=
+  let e : ChartDiagram B S hS Z.1 T.1 (φ ≫ g).hom :=
     { U := W
       V := d.V
       g := p ≫ d.g
       comm := by
-        change hrep.fst d.U.obj.hom ≫ φ.hom ≫ g.hom = yoneda.map (p ≫ d.g) ≫ d.V.obj.hom
+        show hrep.fst d.U.obj.hom ≫ φ.hom ≫ g.hom = yoneda.map (p ≫ d.g) ≫ d.V.obj.hom
         rw [Functor.map_comp, Category.assoc, ← d.comm, ← Category.assoc, ← Category.assoc]
         exact congrArg (· ≫ g.hom) (isPullback_baseChangeChartHom B S hS φ hrep d.U).w }
   have hW := hflat e
-  change AlgebraicGeometry.IsFlatOver _ (restrictToChart B S hS Z.property G W) at hW
-  have : SheafOfModules.IsQuasicoherent (restrictToChart B S hS Z.property G W) :=
+  change AlgebraicGeometry.IsFlatOver _ (restrictToChart B S hS Z.2 G W) at hW
+  have : SheafOfModules.IsQuasicoherent (restrictToChart B S hS Z.2 G W) :=
     isQuasicoherent_restrictToChart B S hS Z G hG W
-  change AlgebraicGeometry.IsFlatOver _ (restrictToChart B S hS Y.property _ d.U)
+  show AlgebraicGeometry.IsFlatOver _ (restrictToChart B S hS Y.2 _ d.U)
   rw [restrictToChart_eq_restrictToChartScheme] at hW ⊢
   refine (AlgebraicGeometry.isFlatOver_iff_of_moduleIso _
     (restrictToChartSchemeModulePushforwardIso B S hS φ hrep d.U G)).2 ?_
-  have : SheafOfModules.IsQuasicoherent (restrictToChartScheme B S hS Z.obj Z.property G W) := by
+  have : SheafOfModules.IsQuasicoherent (restrictToChartScheme B S hS Z.1 Z.2 G W) := by
     rw [← restrictToChart_eq_restrictToChartScheme]; infer_instance
   have : _root_.AlgebraicGeometry.IsAffineHom
       (_root_.AlgebraicGeometry.SmallEtale.schemeHom (associatedBigEtaleSite B)

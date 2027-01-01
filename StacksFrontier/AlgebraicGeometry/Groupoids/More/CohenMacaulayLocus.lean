@@ -66,7 +66,7 @@ private theorem cohenMacaulay_on_open_iff {X Y : Scheme.{u}}
         (isLocallyNoetherian_fiber_of_locallyOfFinitePresentation U.ι) hf _
         xU (Scheme.Hom.isCohenMacaulayAt_of_isOpenImmersion U.ι
           (isLocallyNoetherian_fiber_of_locallyOfFinitePresentation U.ι) xU)
-        (h xU.val xU.property)⟩
+        (h xU.1 xU.2)⟩
 
 /-- Every morphism locally of finite presentation has a greatest Cohen–Macaulay open: the union
 of all of them. -/
@@ -79,29 +79,29 @@ private theorem exists_greatest_cohenMacaulay_open {X Y : Scheme.{u}}
   classical
   let I := {U : X.Opens // ∃ hf : ∀ y : Y,
     IsLocallyNoetherian ((U.ι ≫ f).fiber y), Scheme.Hom.IsCohenMacaulay (U.ι ≫ f) hf}
-  let V : X.Opens := ⨆ U : I, U.val
+  let V : X.Opens := ⨆ U : I, U.1
   have hfV : ∀ y : Y, IsLocallyNoetherian ((V.ι ≫ f).fiber y) :=
     isLocallyNoetherian_fiber_of_locallyOfFinitePresentation (V.ι ≫ f)
   have hV : Scheme.Hom.IsCohenMacaulay (V.ι ≫ f) hfV := by
     intro xV
-    obtain ⟨U, hxU⟩ := TopologicalSpace.Opens.mem_iSup.mp xV.property
-    obtain ⟨hfU, hCMU⟩ := U.property
-    have hUV : U.val ≤ V := le_iSup (fun T : I => T.val) U
-    let j : U.val.toScheme ⟶ V.toScheme := X.homOfLE hUV
-    let xU : U.val.toScheme := ⟨xV.val, hxU⟩
+    obtain ⟨U, hxU⟩ := TopologicalSpace.Opens.mem_iSup.mp xV.2
+    obtain ⟨hfU, hCMU⟩ := U.2
+    have hUV : U.1 ≤ V := le_iSup (fun T : I => T.1) U
+    let j : U.1.toScheme ⟶ V.toScheme := X.homOfLE hUV
+    let xU : U.1.toScheme := ⟨xV.1, hxU⟩
     have hxj : j xU = xV := by
       apply Subtype.ext
-      change (j ≫ V.ι) xU = V.ι xV
+      show (j ≫ V.ι) xU = V.ι xV
       rw [Scheme.homOfLE_ι]
       rfl
-    have hcomp : j ≫ V.ι ≫ f = U.val.ι ≫ f := by simp [j]
+    have hcomp : j ≫ V.ι ≫ f = U.1.ι ≫ f := by simp [j]
     have hfComp : ∀ y : Y, IsLocallyNoetherian ((j ≫ V.ι ≫ f).fiber y) := by
       simpa only [hcomp] using hfU
     have hsource : Scheme.Hom.IsCohenMacaulayAt (j ≫ V.ι ≫ f) hfComp xU := by
       simpa only [hcomp] using hCMU xU
     simpa only [hxj] using isCohenMacaulayAt_right_of_comp_of_flatAt
       j (V.ι ≫ f) hfV hfComp xU hsource ((Flat.iff_flat_stalkMap j).mp inferInstance xU)
-  exact ⟨V, ⟨hfV, hV⟩, fun U hU => le_iSup (fun T : I => T.val) ⟨U, hU⟩⟩
+  exact ⟨V, ⟨hfV, hV⟩, fun U hU => le_iSup (fun T : I => T.1) ⟨U, hU⟩⟩
 
 /-- For a pullback square, Cohen–Macaulayness at `x'` of the base change `f'` is equivalent to
 Cohen–Macaulayness of the canonical projection at the corresponding point of the pullback. -/
@@ -212,7 +212,7 @@ public theorem exists_open_with_preimage_maximal_cohenMacaulayLocus
     refine ⟨(cohenMacaulay_on_open_iff f' _).2 fun x' hx' =>
       cohenMacaulayAt_pullback_forward f q p f' hp hf hf' x'
         ((cohenMacaulay_on_open_iff f V).mp hV.1 _ hx'), fun W' hW' => ?_⟩
-    let A : X.Opens := ⟨p '' (W' : Set X'), p.isOpenMap (W' : Set X') W'.is_open'⟩
+    let A : X.Opens := ⟨p '' (W' : Set X'), p.isOpenMap (W' : Set X') W'.2⟩
     have hAP : P (A.ι ≫ f) := by
       refine (cohenMacaulay_on_open_iff f A).2 ?_
       rintro _ ⟨x', hxW', rfl⟩

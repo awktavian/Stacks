@@ -80,9 +80,9 @@ The inclusion `G.ι` is a closed immersion, injective on points because it is a 
 and surjective on points by the definition of a thickening, so Stacks 07VV applies in the
 direction that goes from the source, in its closed-immersion form. -/
 theorem isRepresentable_of_isThickening_of_isRepresentable {X' : AlgebraicSpaces B S hS}
-    {G : Subfunctor X'.obj} (hG : IsThickening B S hS X' G)
+    {G : Subfunctor X'.1} (hG : IsThickening B S hS X' G)
     (hGrep : G.toFunctor.IsRepresentable) :
-    X'.obj.IsRepresentable :=
+    X'.1.IsRepresentable :=
   isRepresentable_of_isClosedImmersion_of_bijective B S hS hG.1.1 X'.property G.ι
     hG.1.2 ⟨pointsMap_injective_of_mono B S hS G.ι, hG.2⟩ hGrep
 
@@ -96,8 +96,8 @@ A thickening is a closed immersion, it is a monomorphism and therefore injective
 and it is surjective on points, so Stacks 07VV applies in the direction that goes from the
 source, in its closed-immersion form. -/
 theorem isRepresentable_of_isThickeningHom_of_isRepresentable {X X' : AlgebraicSpaces B S hS}
-    (i : X ⟶ X') (hi : IsThickeningHom B S hS i) (hXrep : X.obj.IsRepresentable) :
-    X'.obj.IsRepresentable := by
+    (i : X ⟶ X') (hi : IsThickeningHom B S hS i) (hXrep : X.1.IsRepresentable) :
+    X'.1.IsRepresentable := by
   have := hi.mono
   exact isRepresentable_of_isClosedImmersion_of_bijective B S hS X.property X'.property i.hom
     hi.isClosedImmersion

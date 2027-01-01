@@ -142,7 +142,7 @@ public theorem isSheafFor_frobeniusLimit {C : Type*} [Category* C] {X : C} (p : 
   have hstep (n : ℕ) : glued (n + 1) ^ p = glued n := by
     apply (hG (coord n) (hcoord n)).choose_spec.2
     intro Y f hf
-    change (G.map f.op).hom (glued (n + 1) ^ p) = _
+    show (G.map f.op).hom (glued (n + 1) ^ p) = _
     rw [map_pow, show (G.map f.op).hom (glued (n + 1)) = coord (n + 1) f hf from
       hglued (n + 1) f hf]
     exact Perfection.coeffMonoidHom_pow_p' (x f hf) n
@@ -177,32 +177,31 @@ public theorem bijective_mapMonoidHom_of_surjective_of_pow_eq_zero {p : ℕ} (hp
     · intro a b hab
       apply Subtype.ext
       funext n
-      have hn : φ (a.val (n + N)) = φ (b.val (n + N)) :=
+      have hn : φ (a.1 (n + N)) = φ (b.1 (n + N)) :=
         congrArg (Perfection.coeffMonoidHom S p (n + N)) hab
-      have hzero : (a.val (n + N) - b.val (n + N)) ^ p ^ N = 0 :=
+      have hzero : (a.1 (n + N) - b.1 (n + N)) ^ p ^ N = 0 :=
         pow_eq_zero_of_le hN (hm _ (by rw [map_sub, hn, sub_self]))
       rw [sub_pow_char_pow,
-        show a.val (n + N) ^ p ^ N = a.val n from Perfection.coeffMonoidHom_pow_p_pow' a n N,
-        show b.val (n + N) ^ p ^ N = b.val n from
-            Perfection.coeffMonoidHom_pow_p_pow' b n N] at hzero
+        show a.1 (n + N) ^ p ^ N = a.1 n from Perfection.coeffMonoidHom_pow_p_pow' a n N,
+        show b.1 (n + N) ^ p ^ N = b.1 n from Perfection.coeffMonoidHom_pow_p_pow' b n N] at hzero
       exact sub_eq_zero.mp hzero
     · intro b
       classical
-      let root : ℕ → R := fun n => Classical.choose (hφ (b.val (n + N)))
-      have hroot (n : ℕ) : φ (root n) = b.val (n + N) :=
-        Classical.choose_spec (hφ (b.val (n + N)))
+      let root : ℕ → R := fun n => Classical.choose (hφ (b.1 (n + N)))
+      have hroot (n : ℕ) : φ (root n) = b.1 (n + N) :=
+        Classical.choose_spec (hφ (b.1 (n + N)))
       refine ⟨⟨fun n => root n ^ (p ^ N), ?_⟩, ?_⟩
       · intro n
         have hd : φ (root (n + 1) ^ p - root n) = 0 := by
           simp only [map_sub, map_pow, hroot]
-          rw [show n + 1 + N = n + N + 1 by omega, b.property (n + N), sub_self]
-        change (root (n + 1) ^ p ^ N) ^ p = _
+          rw [show n + 1 + N = n + N + 1 by omega, b.2 (n + N), sub_self]
+        show (root (n + 1) ^ p ^ N) ^ p = _
         rw [← pow_mul, Nat.mul_comm, pow_mul, ← sub_eq_zero,
           ← sub_pow_char_pow (R := R) (root (n + 1) ^ p) (root n) N]
         exact pow_eq_zero_of_le hN (hm _ hd)
       · apply Subtype.ext
         funext n
-        change φ (root n ^ p ^ N) = b.val n
+        show φ (root n ^ p ^ N) = b.1 n
         rw [map_pow, hroot]
         exact Perfection.coeffMonoidHom_pow_p_pow' b n N
   · have : Subsingleton R := not_nontrivial_iff_subsingleton.mp hR
@@ -225,7 +224,7 @@ public theorem isPullback_of_bijective_snd_of_injective_fst {P X Y Z : Type u}
   refine ⟨by ext x; exact hcomm x, fun x y h => hb.1 h.2, fun x₂ x₃ h => ?_⟩
   obtain ⟨x₁, hx₁⟩ := hb.2 x₃
   refine ⟨x₁, hf ?_, hx₁⟩
-  change f (a x₁) = f x₂
+  show f (a x₁) = f x₂
   rw [hcomm x₁, hx₁]
   exact h.symm
 
@@ -259,17 +258,17 @@ public theorem isPullback_mapMonoidHom_of_isPushout (p : ℕ) (hp : p.Prime)
       map_one' := by apply Subtype.ext; simp
       map_add' := by intro x y; apply Subtype.ext; simp
       map_mul' := by intro x y; apply Subtype.ext; simp }
-  have hliftfst (x : ToType R) : (lift x).val.1 = f.hom x := rfl
-  have hliftsnd (x : ToType R) : (lift x).val.2 = g.hom x := rfl
+  have hliftfst (x : ToType R) : (lift x).1.1 = f.hom x := rfl
+  have hliftsnd (x : ToType R) : (lift x).1.2 = g.hom x := rfl
   -- the lift is surjective, by the universal property of the pushout
   let K := RingHom.ker f.hom ⊔ RingHom.ker g.hom
   let qf := RingHom.liftOfSurjective f.hom hf
     ⟨Ideal.Quotient.mk K, by
-      change RingHom.ker f.hom ≤ RingHom.ker (Ideal.Quotient.mk K)
+      show RingHom.ker f.hom ≤ RingHom.ker (Ideal.Quotient.mk K)
       rw [Ideal.mk_ker]; exact le_sup_left⟩
   let qg := RingHom.liftOfSurjective g.hom hg
     ⟨Ideal.Quotient.mk K, by
-      change RingHom.ker g.hom ≤ RingHom.ker (Ideal.Quotient.mk K)
+      show RingHom.ker g.hom ≤ RingHom.ker (Ideal.Quotient.mk K)
       rw [Ideal.mk_ker]; exact le_sup_right⟩
   have hq : f ≫ CommRingCat.ofHom qf = g ≫ CommRingCat.ofHom qg := by
     ext x
@@ -286,47 +285,46 @@ public theorem isPullback_mapMonoidHom_of_isPushout (p : ℕ) (hp : p.Prime)
     rw [← hqf x, ← hk]
   have hlift : Function.Surjective lift := by
     intro a
-    obtain ⟨x, hx⟩ := hf a.val.1
-    obtain ⟨y, hy⟩ := hg a.val.2
+    obtain ⟨x, hx⟩ := hf a.1.1
+    obtain ⟨y, hy⟩ := hg a.1.2
     have hxy : x - y ∈ K := by
       apply hmem
       simp only [map_sub]
       rw [hx, hcomm y, hy]
-      exact sub_eq_zero.mpr a.property
+      exact sub_eq_zero.mpr a.2
     obtain ⟨xf, hxf, xg, hxg, heq⟩ := Submodule.mem_sup.mp hxy
     refine ⟨x - xf, Subtype.ext (Prod.ext ?_ ?_)⟩
-    · change f.hom (x - xf) = a.val.1
+    · show f.hom (x - xf) = a.1.1
       simpa [map_sub, RingHom.mem_ker.mp hxf] using hx
-    · change g.hom (x - xf) = a.val.2
+    · show g.hom (x - xf) = a.1.2
       have hdiff : x - xf = y + xg := by linear_combination -heq
       rw [hdiff, map_add, RingHom.mem_ker.mp hxg, add_zero, hy]
   obtain ⟨m, hm⟩ := hnil
   have hbij := Perfection.bijective_mapMonoidHom_of_surjective_of_pow_eq_zero hp lift hlift hcast
     ⟨m, fun x hx => by
       have hpow := Ideal.pow_mem_pow (show x ∈ RingHom.ker f.hom ⊓ RingHom.ker g.hom from
-        ⟨congrArg (fun a : P => a.val.1) hx, congrArg (fun a : P => a.val.2) hx⟩) m
+        ⟨congrArg (fun a : P => a.1.1) hx, congrArg (fun a : P => a.1.2) hx⟩) m
       rw [hm] at hpow
       exact Ideal.mem_bot.mp hpow⟩
   rw [Types.isPullback_iff]
   refine ⟨?_, ?_, ?_⟩
   · ext a n
-    exact hcomm (a.val n)
+    exact hcomm (a.1 n)
   · rintro a b ⟨h₁, h₂⟩
     exact hbij.1 (Perfection.extMonoid fun n => Subtype.ext
       (Prod.ext (congrArg (Perfection.coeffMonoidHom (ToType S) p n) h₁)
         (congrArg (Perfection.coeffMonoidHom (ToType T) p n) h₂)))
   · intro α β hαβ
-    have hcompat (n : ℕ) : i.hom (α.val n) = j.hom (β.val n) :=
+    have hcompat (n : ℕ) : i.hom (α.1 n) = j.hom (β.1 n) :=
       congrArg (Perfection.coeffMonoidHom (ToType U) p n) hαβ
     let γ : Perfection P p :=
-      ⟨fun n => ⟨(α.val n, β.val n), hcompat n⟩,
-        fun n => Subtype.ext (Prod.ext (α.property n) (β.property n))⟩
+      ⟨fun n => ⟨(α.1 n, β.1 n), hcompat n⟩, fun n => Subtype.ext (Prod.ext (α.2 n) (β.2 n))⟩
     obtain ⟨a, ha⟩ := hbij.2 γ
     refine ⟨a, Perfection.extMonoid fun n => ?_, Perfection.extMonoid fun n => ?_⟩
-    · change f.hom (a.val n) = α.val n
-      exact congrArg (fun c : P => c.val.1) (congrFun (congrArg Subtype.val ha) n)
-    · change g.hom (a.val n) = β.val n
-      exact congrArg (fun c : P => c.val.2) (congrFun (congrArg Subtype.val ha) n)
+    · show f.hom (a.1 n) = α.1 n
+      exact congrArg (fun c : P => c.1.1) (congrFun (congrArg Subtype.val ha) n)
+    · show g.hom (a.1 n) = β.1 n
+      exact congrArg (fun c : P => c.1.2) (congrFun (congrArg Subtype.val ha) n)
 
 /-! ### The Frobenius limit of global functions on schemes -/
 
@@ -522,10 +520,10 @@ public theorem exists_section_exceptionalToCenter (A : Type u) [CommRing A] (f�
       (Stacks.AlmostBlowUp.twoGeneratorSquare A f₁ f₂).centerMap =
       (Scheme.ΓSpecIso (.of (Stacks.AlmostBlowUp.centerRing A f₁ f₂))).inv.hom := by
     ext a
-    change ev ((Stacks.AlmostBlowUp.twoGeneratorSquare A f₁ f₂).centerMap a) = _
+    show ev ((Stacks.AlmostBlowUp.twoGeneratorSquare A f₁ f₂).centerMap a) = _
     rw [(Stacks.AlmostBlowUp.twoGeneratorSquare A f₁ f₂).centerMap_apply]
     exact MvPolynomial.eval₂_C _ _ _
-  change Proj.fromOfGlobalSections grading ev hev ≫
+  show Proj.fromOfGlobalSections grading ev hev ≫
     Proj.toSpecZero grading ≫
       Spec.map (CommRingCat.ofHom
         (Stacks.AlmostBlowUp.twoGeneratorSquare A f₁ f₂).centerMap) = 𝟙 _

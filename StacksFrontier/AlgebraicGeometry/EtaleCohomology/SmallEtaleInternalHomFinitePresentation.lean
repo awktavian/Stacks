@@ -208,11 +208,9 @@ def objRestrictStructureMap :
   𝟙 _
 
 /-- The structure map of the localization comparison is invertible: it is the identity. -/
-theorem isIso_objRestrictStructureMap : IsIso (objRestrictStructureMap B S hS V) := by
+instance isIso_objRestrictStructureMap : IsIso (objRestrictStructureMap B S hS V) := by
   change IsIso (𝟙 _)
   infer_instance
-
-attribute [local instance] AlgebraicGeometry.SmallEtale.isIso_objRestrictStructureMap
 
 variable
   (F G : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
@@ -336,8 +334,8 @@ theorem isQuasicoherentOnSite_internalHomSheaf (hF : F.IsFinitePresentationOnSit
     obtain ⟨i⟩ := hg
     exact ⟨⟨Vs i, hVs i⟩, ⟨𝟙 _⟩⟩
   · intro i
-    exact isQuasicoherentOnSite_internalHomSheaf_of_hasFiniteGlobalPresentation B S hS i.val F G
-      i.property hG
+    exact isQuasicoherentOnSite_internalHomSheaf_of_hasFiniteGlobalPresentation B S hS i.1 F G
+      i.2 hG
 
 end AlgebraicGeometry.SmallEtale
 

@@ -70,8 +70,8 @@ abbrev puncturedOpenHom (V : U.Opens) : pullback V.ι j ⟶ U :=
 theorem top_le_preimage_puncturedOpenHom (V : U.Opens) :
     ⊤ ≤ puncturedOpenHom j V ⁻¹ᵁ V := by
   intro p _
-  change V.ι ((pullback.fst V.ι j) p) ∈ V
-  exact ((pullback.fst V.ι j) p).property
+  show V.ι ((pullback.fst V.ι j) p) ∈ V
+  exact ((pullback.fst V.ι j) p).2
 
 /-- **A function on `V`, pulled back to `V ×_U U₀`.** -/
 def puncturedFunction (V : U.Opens) (t : Γ(U, V)) : Γ(pullback V.ι j, ⊤) :=
@@ -194,7 +194,7 @@ theorem localKummerClass_restrict {V W : U.Opens} (h : W ≤ V) (t : Γ(U, V))
   refine congrArg (fun x => ConcreteCategory.hom
     ((kummerDirectImageδ j hN0 hN).hom.app (op ((opensToEtale U).obj W)))
       (ofUnit.{u, 0} (X := U₀) (U := puncturedOpen j W) x)) (Units.ext ?_)
-  change ((smallEtaleBaseChange j).map ((opensToEtale U).map (homOfLE h))).left.appTop
+  show ((smallEtaleBaseChange j).map ((opensToEtale U).map (homOfLE h))).left.appTop
     (puncturedFunction j V t) = puncturedFunction j W (U.presheaf.map (homOfLE h).op t)
   rw [smallEtaleBaseChange_map_opensToEtale_left]
   exact appTop_puncturedFunction j h t
@@ -277,11 +277,11 @@ theorem localKummerClass_eq_of_isLocalEquation (hNU : IsUnit ((N : ℕ) : Γ(U, 
     (h₁ : IsLocalEquation i V t₁) (h₂ : IsLocalEquation i V t₂)
     (ht₁ : IsUnit (puncturedFunction j V t₁)) (ht₂ : IsUnit (puncturedFunction j V t₂)) :
     localKummerClass j hN0 hN V t₁ ht₁ = localKummerClass j hN0 hN V t₂ ht₂ := by
-  choose O hOV hxO hO using fun x : V => h₁.exists_eq_unit_mul_or_eq_zero h₂ x.property
+  choose O hOV hxO hO using fun x : V => h₁.exists_eq_unit_mul_or_eq_zero h₂ x.2
   refine TopCat.Sheaf.eq_of_locally_eq' (kummerTargetZariski j N) O V
     (fun x => homOfLE (hOV x)) (fun y hy => Opens.mem_iSup.2 ⟨⟨y, hy⟩, hxO ⟨y, hy⟩⟩) _ _ ?_
   intro x
-  change (kummerTarget j N).obj.map ((opensToEtale U).map (homOfLE (hOV x))).op _ =
+  show (kummerTarget j N).obj.map ((opensToEtale U).map (homOfLE (hOV x))).op _ =
     (kummerTarget j N).obj.map ((opensToEtale U).map (homOfLE (hOV x))).op _
   rw [map_localKummerClass_restrict j hN0 hN (hOV x) t₁ ht₁,
     map_localKummerClass_restrict j hN0 hN (hOV x) t₂ ht₂]
@@ -302,25 +302,25 @@ theorem existsUnique_section_restrict_eq_localKummerClass (hNU : IsUnit ((N : �
           localKummerClass j hN0 hN V t
             (isUnit_puncturedFunction j hj ht.diff_range_subset_basicOpen) := by
   let ι := {p : Σ V : U.Opens, Γ(U, V) // IsLocalEquation i p.1 p.2}
-  let O : ι → U.Opens := fun p => p.val.1
-  let sf : ∀ p : ι, ToType ((kummerTargetZariski j N).obj.obj (op (O p))) := fun p =>
-    localKummerClass j hN0 hN p.val.1 p.val.2
-      (isUnit_puncturedFunction j hj p.property.diff_range_subset_basicOpen)
+  let O : ι → U.Opens := fun p => p.1.1
+  let sf : ∀ p : ι, ToType ((kummerTargetZariski j N).1.obj (op (O p))) := fun p =>
+    localKummerClass j hN0 hN p.1.1 p.1.2
+      (isUnit_puncturedFunction j hj p.2.diff_range_subset_basicOpen)
   have hcover : (⊤ : U.Opens) ≤ iSup O := by
     intro x _
     obtain ⟨V, t, hx, ht⟩ := hcov x
     exact Opens.mem_iSup.2 ⟨⟨⟨V, t⟩, ht⟩, hx⟩
-  have hcompat : TopCat.Presheaf.IsCompatible (kummerTargetZariski j N).obj O sf := by
+  have hcompat : TopCat.Presheaf.IsCompatible (kummerTargetZariski j N).1 O sf := by
     intro p q
-    change (kummerTarget j N).obj.map ((opensToEtale U).map (homOfLE inf_le_left)).op (sf p) =
+    show (kummerTarget j N).obj.map ((opensToEtale U).map (homOfLE inf_le_left)).op (sf p) =
       (kummerTarget j N).obj.map ((opensToEtale U).map (homOfLE inf_le_right)).op (sf q)
-    rw [map_localKummerClass_restrict j hN0 hN inf_le_left p.val.2,
-      map_localKummerClass_restrict j hN0 hN inf_le_right q.val.2]
-    exact localKummerClass_eq_of_isLocalEquation j hN0 hN hNU (p.property.restrict inf_le_left)
-      (q.property.restrict inf_le_right) _ _
+    rw [map_localKummerClass_restrict j hN0 hN inf_le_left p.1.2,
+      map_localKummerClass_restrict j hN0 hN inf_le_right q.1.2]
+    exact localKummerClass_eq_of_isLocalEquation j hN0 hN hNU (p.2.restrict inf_le_left)
+      (q.2.restrict inf_le_right) _ _
   obtain ⟨s, hs, huniq⟩ := TopCat.Sheaf.existsUnique_gluing' (kummerTargetZariski j N) O ⊤
     (fun _ => homOfLE le_top) hcover sf hcompat
-  exact ⟨s, fun V t ht => hs ⟨⟨V, t⟩, ht⟩, fun s' hs' => huniq s' fun p => hs' _ _ p.property⟩
+  exact ⟨s, fun V t ht => hs ⟨⟨V, t⟩, ht⟩, fun s' hs' => huniq s' fun p => hs' _ _ p.2⟩
 
 /-- **The fundamental class of `Z` in `R¹ j_* μ_N`**: the unique global section of `R¹ j_* μ_N`
 whose restriction to every open `V` with a local equation `t` of `Z` is the local Kummer class

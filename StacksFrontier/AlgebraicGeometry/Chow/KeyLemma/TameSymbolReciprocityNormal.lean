@@ -62,7 +62,7 @@ theorem units_map_fractionRing_algEquiv_symm (f : (FractionRing A)ˣ) :
   have h : (FractionRing.algEquiv A (FractionRing A)).symm.toAlgHom = AlgHom.id A _ :=
     @Subsingleton.elim _ (IsLocalization.algHom_subsingleton (nonZeroDivisors A)) _ _
   refine Units.ext ?_
-  change (FractionRing.algEquiv A (FractionRing A)).symm.toAlgHom ((f : FractionRing A)) = _
+  show (FractionRing.algEquiv A (FractionRing A)).symm.toAlgHom ((f : FractionRing A)) = _
   rw [h]
   rfl
 
@@ -75,21 +75,21 @@ determinants of two-periodic complexes is the classical tame symbol
 fraction field factors through the localization. -/
 theorem normalHeightOneSymbol_eq_localTameSymbol (p : HeightOnePrime A)
     (a b : nonZeroDivisors A) :
-    normalHeightOneSymbol p (toLocalizationNonZeroDivisor p.val.asIdeal a)
-        (toLocalizationNonZeroDivisor p.val.asIdeal b) =
+    normalHeightOneSymbol p (toLocalizationNonZeroDivisor p.1.asIdeal a)
+        (toLocalizationNonZeroDivisor p.1.asIdeal b) =
       localTameSymbol (A := A) (K := FractionRing A) (heightOnePrimeEquivIdeal p)
         (regularFractionUnit a) (regularFractionUnit b) := by
-  have hdvr : IsDiscreteValuationRing (Localization.AtPrime p.val.asIdeal) :=
-    isDiscreteValuationRing_localization_of_height_eq_one p.val.asIdeal p.property
-  have hone : ringKrullDim (Localization.AtPrime p.val.asIdeal) = 1 :=
+  have hdvr : IsDiscreteValuationRing (Localization.AtPrime p.1.asIdeal) :=
+    isDiscreteValuationRing_localization_of_height_eq_one p.1.asIdeal p.2
+  have hone : ringKrullDim (Localization.AtPrime p.1.asIdeal) = 1 :=
     IsDiscreteValuationRing.ringKrullDim_eq_one _
   have hnorm : normalHeightOneSymbol p =
-      dvrRegularTameSymbol (A := Localization.AtPrime p.val.asIdeal)
+      dvrRegularTameSymbol (A := Localization.AtPrime p.1.asIdeal)
         (Classical.choose_spec (IsDiscreteValuationRing.exists_irreducible
-          (Localization.AtPrime p.val.asIdeal))) := rfl
+          (Localization.AtPrime p.1.asIdeal))) := rfl
   have hloc : localTameSymbol (A := A) (K := FractionRing A)
         (heightOnePrimeEquivIdeal p) (regularFractionUnit a) (regularFractionUnit b) =
-      AlgebraicGeometry.tameSymbol (A := Localization.AtPrime p.val.asIdeal)
+      AlgebraicGeometry.tameSymbol (A := Localization.AtPrime p.1.asIdeal)
         (K := FractionRing A) hone
         (Units.map (FractionRing.algEquiv A (FractionRing A)).symm.toRingHom.toMonoidHom
           (regularFractionUnit a))
@@ -98,8 +98,8 @@ theorem normalHeightOneSymbol_eq_localTameSymbol (p : HeightOnePrime A)
   rw [hnorm, hloc, units_map_fractionRing_algEquiv_symm,
     units_map_fractionRing_algEquiv_symm,
     dvrRegularTameSymbol_eq_tameSymbol (K := FractionRing A) hone _
-      (toLocalizationNonZeroDivisor p.val.asIdeal a)
-      (toLocalizationNonZeroDivisor p.val.asIdeal b),
+      (toLocalizationNonZeroDivisor p.1.asIdeal a)
+      (toLocalizationNonZeroDivisor p.1.asIdeal b),
     regularFractionUnit_toLocalizationNonZeroDivisor p a,
     regularFractionUnit_toLocalizationNonZeroDivisor p b]
 

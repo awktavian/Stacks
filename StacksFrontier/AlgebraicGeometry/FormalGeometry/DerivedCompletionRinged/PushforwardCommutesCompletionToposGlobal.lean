@@ -67,14 +67,6 @@ so `CategoryTheory.Functor.preimageIso` brings it back.
 * [Stacks Project, Tag 0A0I](https://stacks.math.columbia.edu/tag/0A0I)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance] AlgebraicGeometry.RingedToposHom.isFiniteType_denseReplacementIdeal
-attribute [local instance]
-  AlgebraicGeometry.RingedToposHom.isRightAdjoint_ι_isDerivedComplete_denseReplacementIdeal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Stacks.Cohomology
@@ -92,16 +84,16 @@ keyed on the structure literal that `AlgebraicGeometry.RingedToposHom.denseRepla
 reducible abbreviation for. `AlgebraicGeometry.RingedToposHom.pushforwardModules_additive` is a
 global instance, but instance search does not find it at a target whose fields reduce away in the
 discrimination tree. -/
-local instance additive_pushforwardModules_denseSquare {A B : RingedSite.{u, u, u}}
+local instance additive_pushforwardModules_denseSquare {A B : RingedTopos.{u, u, u}}
     (k : RingedToposHom.{u, u, u, u, u, u} A B) :
     (pushforwardModules.{u, u, u, u, u, u} k).Additive :=
   pushforwardModules_additive.{u, u, u, u, u, u} k
 
 section Display
 
-variable {X Y : RingedSite.{u, u, u}} (f : RingedToposHom.{u, u, u, u, u, u} X Y)
+variable {X Y : RingedTopos.{u, u, u}} (f : RingedToposHom.{u, u, u, u, u, u} X Y)
   (I : SheafOfModules.Submodule
-    (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf Y.O))))
+    (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf Y.toRingedSite.O))))
   [I.toSheafOfModules.IsFiniteType]
 
 /-- **The display of [Stacks, Tag 0A0G] at the level of objects, for a morphism of ringed
@@ -115,11 +107,11 @@ makes the transport across the 2-isomorphism of [Stacks, Tag 03CR] possible.
 upgrades it to invertibility of the canonical map. See the module documentation for the chain. -/
 theorem nonempty_iso_derivedPushforward_derivedCompletion_inverseImageIdealSheaf
     (M : DerivedCategory
-      (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)))) :
+      (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.toRingedSite.O)))) :
     Nonempty ((DerivedPushforward.derivedPushforward.{u, u, u, u, u, u} f).obj
-        ((RingedSite.derivedCompletion X
+        ((RingedSite.derivedCompletion X.toRingedSite
           (inverseImageIdealSheaf.{u} f I)).obj M) ≅
-      (RingedSite.derivedCompletion Y I).obj
+      (RingedSite.derivedCompletion Y.toRingedSite I).obj
         ((DerivedPushforward.derivedPushforward.{u, u, u, u, u, u} f).obj M)) := by
   -- the square of Tag 03CR
   obtain ⟨C', instC', J', D', instD', K', v, w, uu, instv, instw, -, -, -, -, -, -, -, hu, hsq⟩ :=
@@ -129,8 +121,8 @@ theorem nonempty_iso_derivedPushforward_derivedCompletion_inverseImageIdealSheaf
   change h₀ = hu.morphismOfTopoi at hh
   subst hh
   have := hu.isContinuous
-  let hs : RingedSite.Hom (denseReplacement X J' v)
-      (denseReplacement Y K' w) :=
+  let hs : RingedSite.Hom (denseReplacement X J' v).toRingedSite
+      (denseReplacement Y K' w).toRingedSite :=
     { u := uu
       isMorphismOfSites := hu
       fsharp := hsh ≫ (restrictionCommRingIso K' J' uu (denseReplacement X J' v).O).hom }
@@ -168,15 +160,15 @@ theorem nonempty_iso_derivedPushforward_derivedCompletion_inverseImageIdealSheaf
   -- builds a motive that does not typecheck. With the ideal a variable, `subst` does the work and
   -- proof irrelevance identifies the two reflector instances.
   have hmid : ∀ (Q : SheafOfModules.Submodule (SheafOfModules.unit
-        (Stacks.SheafOfModules.Tensor.ringSheaf (denseReplacement X J' v).O)))
+        (Stacks.SheafOfModules.Tensor.ringSheaf (denseReplacement X J' v).toRingedSite.O)))
       [(ObjectProperty.ι (RingedSite.IsDerivedComplete.{u, u, u, u}
-        (denseReplacement X J' v) Q)).IsRightAdjoint],
+        (denseReplacement X J' v).toRingedSite Q)).IsRightAdjoint],
       RingedSite.inverseImageIdealSheaf.{u} hs (denseReplacementIdeal Y K' w I) = Q →
       ∀ E : DerivedCategory (SheafOfModules.{u}
-        (Stacks.SheafOfModules.Tensor.ringSheaf (denseReplacement X J' v).O)),
+        (Stacks.SheafOfModules.Tensor.ringSheaf (denseReplacement X J' v).toRingedSite.O)),
       Nonempty (Rhs.obj ((RingedSite.derivedCompletion
-            (denseReplacement X J' v) Q).obj E) ≅
-        (RingedSite.derivedCompletion (denseReplacement Y K' w)
+            (denseReplacement X J' v).toRingedSite Q).obj E) ≅
+        (RingedSite.derivedCompletion (denseReplacement Y K' w).toRingedSite
           (denseReplacementIdeal Y K' w I)).obj (Rhs.obj E)) := by
     intro Q _ hQ E
     subst hQ
@@ -196,7 +188,7 @@ theorem nonempty_iso_derivedPushforward_derivedCompletion_inverseImageIdealSheaf
       (pushforwardModules.{u, u, u, u, u, u} (denseReplacementHom Y K' w))
   exact ⟨GY.preimageIso
     (cmp _ ≪≫ Rhs.mapIso pX ≪≫ pmid ≪≫
-      (RingedSite.derivedCompletion (denseReplacement Y K' w)
+      (RingedSite.derivedCompletion (denseReplacement Y K' w).toRingedSite
         (denseReplacementIdeal Y K' w I)).mapIso (cmp M).symm ≪≫ pY.symm)⟩
 
 /-- **[Stacks, Tag 0A0G].** Let `f : (Sh(𝒟), 𝒪') ⟶ (Sh(𝒞), 𝒪)` be a morphism of ringed topoi, let
@@ -229,8 +221,7 @@ theorem about the construction, \
 of `ℐ'`, `AlgebraicGeometry.RingedToposHom.isFiniteType_inverseImageIdealSheaf`; no object is \
 excluded and no generating family is assumed global. The proof is the source's reduction to a \
 morphism of ringed sites by [Stacks, Tag 03CR], whose ringed-sites case is \
-`AlgebraicGeometry.RingedSite.\
-isIso_derivedCompletionPushforwardComparison_inverseImageIdealSheaf_of_isFiniteType`. \
+`AlgebraicGeometry.RingedSite.isIso_derivedCompletionPushforwardComparison_inverseImageIdealSheaf_of_isFiniteType`. \
 Two results make that reduction go through: the sheaves of ideals that the square's arrows build \
 agree where the applications meet, by \
 `AlgebraicGeometry.RingedToposHom.inverseImageIdealSheaf_denseSquare`, and the square's \
@@ -244,7 +235,7 @@ of it. The two sides of the equation are therefore identified by the map [Stacks
 names, and are isomorphic through it rather than merely abstractly"]
 theorem isIso_derivedCompletionPushforwardComparison_inverseImageIdealSheaf_of_isFiniteType
     (K : DerivedCategory
-      (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)))) :
+      (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.toRingedSite.O)))) :
     IsIso ((derivedCompletionPushforwardComparison f I (inverseImageIdealSheaf.{u} f I)
       (idealCompatible_inverseImageIdealSheaf.{u} f I)).app K) :=
   isIso_derivedCompletionPushforwardComparison_of_nonempty_iso f I

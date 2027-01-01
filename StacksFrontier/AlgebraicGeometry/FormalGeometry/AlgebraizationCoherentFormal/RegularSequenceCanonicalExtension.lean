@@ -345,7 +345,7 @@ theorem exists_isIso_idealPowerDesc_of_regularSequence {d : ℕ} (f : Fin d → 
   let σ : Fin T.card ≃ T := T.equivFin.symm
   let a : Fin T.card → S.A := fun i => ∏ j, f j ^ (σ i : Fin d → ℕ) j
   have ha : ∀ i, a i ∈ Ideal.span (Set.range f) ^ (n + 1) := fun i =>
-    Stacks.QuasiregularSequence.prod_pow_mem_span_pow f (n + 1) _ (σ i).property
+    Stacks.QuasiregularSequence.prod_pow_mem_span_pow f (n + 1) _ (σ i).2
   have hb : ∀ i, RestrictMemIdealPow (idealOnOpen S) (n + 1) (scalarMap S (a i)) := fun i =>
     restrictMemIdealPow_scalarMap_of_mem_span_pow S f hf (ha i)
   refine ⟨T.card, a, ha, hb, ?_⟩
@@ -362,7 +362,7 @@ theorem exists_isIso_idealPowerDesc_of_regularSequence {d : ℕ} (f : Fin d → 
     let mz : (Fin d → ℕ) → completedStalk (idealOnOpen S) F y :=
       fun m => if h : m ∈ T then z (σ.symm ⟨m, h⟩) else 0
     have hmz : ∀ i, mz (σ i) = z i := fun i => by
-      simp only [mz, dite_eq_left (σ i).property, Subtype.coe_eta, Equiv.symm_apply_apply]
+      simp only [mz, dite_eq_left (σ i).2, Subtype.coe_eta, Equiv.symm_apply_apply]
     have hsum : ∑ m ∈ T, (∏ j, germOfBase S y (f j) ^ m j) • mz m ∈
         Ideal.span (Set.range fun j => germOfBase S y (f j)) ^ (n + 1 + 1) •
           (⊤ : Submodule (S.U.toScheme.presheaf.stalk y)
@@ -370,7 +370,7 @@ theorem exists_isIso_idealPowerDesc_of_regularSequence {d : ℕ} (f : Fin d → 
       rw [← hreindex (fun m => (∏ j, germOfBase S y (f j) ^ m j) • mz m), ← hJ]
       simpa only [hmz, a, germOfBase_prod_pow] using hz
     have h := Stacks.QuasiregularSequence.coeff_mem_of_isRegular_ofFn _ hregy (n + 1) mz hsum
-      (σ i) (σ i).property
+      (σ i) (σ i).2
     rwa [hmz, ← hJ] at h
   · intro hy u hu
     obtain ⟨hJ, -⟩ := hreg y hy

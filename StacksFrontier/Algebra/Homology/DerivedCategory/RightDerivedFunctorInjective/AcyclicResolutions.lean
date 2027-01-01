@@ -17,7 +17,6 @@ import Mathlib.Tactic.ENatToNat
 public import StacksFrontier.Algebra.Homology.DerivedCategory.AcyclicObjects
 public import StacksFrontier.Algebra.Homology.DerivedCategory.Basic
 public import StacksFrontier.Algebra.Homology.Embedding.StupidTrunc
-import StacksFrontier.Algebra.Homology.Embedding.StupidTruncHomology
 import StacksFrontier.Algebra.Homology.DerivedCategory.DerivedFunctorsOnDerivedCategories
 import StacksFrontier.CategoryTheory.EssentiallyConstant.IndObject
 public import StacksFrontier.CategoryTheory.Functor.Derived.Computing
@@ -426,7 +425,7 @@ private lemma source_computes_of_bounded_aux (F : C ⥤ D) [F.Additive] (m : ℕ
     · refine ih (a + 1) _ (plus_stupidTruncGE K (a + 1)) (fun i hi => ?_)
         (source_acyclic_stupidTrunc F _ K ha)
       rcases hi with hi | hi
-      · exact K.isZero_X_stupidTrunc_embeddingUpIntGE (a + 1) i hi
+      · exact isZero_stupidTruncGE_X_of_lt K (a + 1) i hi
       · exact isZero_stupidTrunc_X_of_isZero K _ i (hz i (Or.inr (by push_cast; omega)))
 
 omit [HasDerivedCategory C] in
@@ -439,100 +438,6 @@ private lemma source_computes_of_bounded (F : C ⥤ D) [F.Additive]
     (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).ComputesRightDerived
         (HomotopyCategory.Plus.quasiIso C) (plusObj K hK) :=
   source_computes_of_bounded_aux F (b - a).toNat a K hK (fun i hi => hz i (by omega)) ha
-
-omit [HasDerivedCategory C] in
-/-- In a commutative square `a ≫ v = b ≫ d` of `D⁺(D)` with `d` invertible, if `H ⁱ` inverts `v`
-and `b` then it inverts `a`. -/
-private lemma isIso_homologyFunctor_map_of_comp_eq {X Y Y' Z : DerivedCategory.Plus D} (i : ℤ)
-    (a : X ⟶ Y) (v : Y ⟶ Z) (b : X ⟶ Y') (d : Y' ⟶ Z) (h : a ≫ v = b ≫ d)
-    (hv : IsIso ((DerivedCategory.Plus.homologyFunctor D i).map v))
-    (hb : IsIso ((DerivedCategory.Plus.homologyFunctor D i).map b))
-    (hd : IsIso d) :
-    IsIso ((DerivedCategory.Plus.homologyFunctor D i).map a) := by
-  have : IsIso ((DerivedCategory.Plus.homologyFunctor D i).map a ≫
-      (DerivedCategory.Plus.homologyFunctor D i).map v) := by
-    rw [← Functor.map_comp, h, Functor.map_comp]
-    infer_instance
-  exact IsIso.of_isIso_comp_right _ ((DerivedCategory.Plus.homologyFunctor D i).map v)
-
-omit [HasDerivedCategory C] in
-/-- **Leray's acyclicity lemma**, [Stacks, Tag 015E], in Stacks' generality: `RF` is assumed to be
-defined at `K` alone; no global existence of `RF` and no injectives are assumed.
-
-Let `F : 𝒜 ⥤ ℬ` be an additive functor between abelian categories, and write
-`G : K⁺(𝒜) ⥤ D⁺(ℬ)` for `F` applied termwise followed by the localization, and `W` for the
-quasi-isomorphisms of `K⁺(𝒜)`. Let `K` be a bounded below complex all of whose terms `Kⁿ` are
-right `F`-acyclic in the sense of [Stacks, Tag 0157]: `RF` is defined at `Kⁿ[0]` and `Kⁿ[0]`
-computes `RF` ([Stacks, Tag 05SX]). Suppose `RF` is defined at `K` ([Stacks, Tag 05S9]: the
-ind-object `(s : K ⟶ K') ↦ G(K')` is essentially constant). Then the canonical map
-`F(K) ⟶ RF(K)` — the coprojection at the index `𝟙 K` of any value `RF(K)` — is an isomorphism
-in `D⁺(ℬ)`; in particular `K` computes `RF`.
-
-The proof is the source's: the bounded case is the induction along stupid truncations
-(`source_computes_of_bounded`); in general, for each `i` the triangle
-`(σ_{≥ i + 2}K, K, σ_{≤ i + 1}K)` has `RF` defined at its last two vertices, hence at the first,
-with a distinguished triangle of values ([Stacks, Tag 05SC]), and `H ⁱ` of the canonical map at
-`K` is compared with that at `σ_{≤ i + 1}K`, both `σ_{≥ i + 2}F(K)` and `RF(σ_{≥ i + 2}K)` being
-concentrated in degrees `≥ i + 2`. -/
-@[stacks 015E "`RF` defined at `K` in the sense of Tag 05S9, terms right `F`-acyclic in the sense \
-  of Tag 0157; conclusion: the canonical map `F(K) ⟶ RF(K)` is an isomorphism"]
-public theorem isIso_ι_app_of_computesRightDerived_single_of_isRightDerivedValueAt
-    (F : C ⥤ D) [F.Additive] (K : CochainComplex C ℤ) (hK : CochainComplex.plus C K)
-    (hacyclic : ∀ n, (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).ComputesRightDerived
-      (HomotopyCategory.Plus.quasiIso C) ((HomotopyCategory.Plus.singleFunctor C 0).obj (K.X n)))
-    (hdef : ∃ c, (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).IsRightDerivedValueAt
-      (HomotopyCategory.Plus.quasiIso C) (plusObj K hK) c) :
-    (∀ c, (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).IsRightDerivedValueAt
-        (HomotopyCategory.Plus.quasiIso C) (plusObj K hK) c →
-      IsIso (c.ι.app (MorphismProperty.Under.mk ⊤ (𝟙 (plusObj K hK))
-        (MorphismProperty.id_mem _ _)))) ∧
-    (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).ComputesRightDerived
-      (HomotopyCategory.Plus.quasiIso C) (plusObj K hK) := by
-  have := quasiIsoPlus_compatible (C := C)
-  have hall : ∀ c, (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).IsRightDerivedValueAt
-      (HomotopyCategory.Plus.quasiIso C) (plusObj K hK) c →
-      IsIso (c.ι.app (MorphismProperty.Under.mk ⊤ (𝟙 (plusObj K hK))
-        (MorphismProperty.id_mem _ _))) := by
-    intro c hc
-    obtain ⟨b, hb⟩ : ∃ b, CochainComplex.IsStrictlyGE K b := id hK
-    refine (DerivedCategory.Plus.isIso_iff _).2 fun i ↦ ?_
-    have hT := stupidTruncTrianglehPlus_distinguished K (i + 1) hK
-    -- the last vertex `σ_{≤ i + 1}K` is bounded, so it computes `RF`
-    obtain ⟨cZ, hcZ, hcZι⟩ := source_computes_of_bounded F _
-      (plus_stupidTruncLE K hK (i + 1)) b (i + 1) (fun n hn ↦ by
-        rcases hn with hn | hn
-        · exact isZero_stupidTrunc_X_of_isZero K _ n
-            ((CochainComplex.isStrictlyGE_iff K b).1 hb n hn)
-        · exact isZero_stupidTruncLE_X_of_lt K (i + 1) n hn)
-      (source_acyclic_stupidTrunc F _ K hacyclic)
-    have hsol := exists_isRightDerivedValueAt_and_isLeftDerivedValueAt_and_triangle_distinguished
-      (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh) (HomotopyCategory.Plus.quasiIso C)
-      quasiIsoPlus_isSaturated _ hT
-    -- so `RF` is defined at the first vertex `σ_{≥ i + 2}K`, with a triangle of values
-    obtain ⟨cX, hcX⟩ := hsol.1.2.1 ⟨c, hc⟩ ⟨cZ, hcZ⟩
-    obtain ⟨u, v, w, hdist, -, hv, -⟩ := hsol.1.2.2.2 cX hcX c hc cZ hcZ
-    have hcomm := hv (MorphismProperty.Under.mk ⊤ (𝟙 _) (MorphismProperty.id_mem _ _))
-      (MorphismProperty.Under.mk ⊤ (𝟙 _) (MorphismProperty.id_mem _ _))
-      (stupidTruncTrianglehPlus K (i + 1) hK).mor₂ (by simp)
-    have hge : CochainComplex.IsStrictlyGE
-        (K.stupidTrunc (ComplexShape.embeddingUpIntGE (i + 1 + 1))) (i + 1 + 1) :=
-      inferInstance
-    -- `RF(σ_{≥ i + 2}K)` lies in degrees `≥ i + 2`, being a retract of `F` of a resolution
-    have hcX_ge : cX.pt.IsGE (i + 1 + 1) := by
-      obtain ⟨s, r, hr, -⟩ := hcX
-      exact isGE_of_retraction F _ (i + 1 + 1) (inferInstanceAs (CochainComplex.IsGE
-        (K.stupidTrunc (ComplexShape.embeddingUpIntGE (i + 1 + 1))) (i + 1 + 1))) cX s r hr
-    have h₁ : IsIso ((DerivedCategory.Plus.homologyFunctor D i).map v) :=
-      isIso_homologyFunctor_map_mor₂_of_isGE (Pretriangulated.Triangle.mk u v w) hdist i hcX_ge
-    have h₂ : IsIso ((DerivedCategory.Plus.homologyFunctor D i).map
-        ((F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).map
-          (stupidTruncTrianglehPlus K (i + 1) hK).mor₂)) :=
-      isIso_homologyFunctor_map_mor₂_of_isGE _
-        ((F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).map_distinguished _ hT) i
-        (isGE_Phi_obj F _ (plus_stupidTruncGE K (i + 1 + 1)) (i + 1 + 1) hge)
-    exact isIso_homologyFunctor_map_of_comp_eq i _ v _ _ hcomm h₁ h₂ hcZι
-  obtain ⟨c, hc⟩ := hdef
-  exact ⟨hall, c, hc, hall c hc⟩
 
 omit [HasDerivedCategory C] [HasDerivedCategory D] in
 private lemma quasiIsoAt_of_isIso_f {K L : CochainComplex C ℤ} (f : K ⟶ L) (n : ℤ)
@@ -576,7 +481,7 @@ private lemma map_acyclic_of_source_acyclic_terms (F : C ⥤ D) [F.Additive]
   let q : K ⟶ L := K.πStupidTrunc _
   have hq (i : ℤ) (hi : i ≤ n + 1) : IsIso (q.f i) :=
     K.isIso_πStupidTrunc_f _ (i := (n + 1 - i).toNat)
-      (by rw [ComplexShape.embeddingUpIntLE_f]; omega)
+      (by rw [embeddingUpIntLE_f']; omega)
   have hL : CochainComplex.IsGE L (n + 1) := by
     rw [CochainComplex.isGE_iff]
     intro i hi

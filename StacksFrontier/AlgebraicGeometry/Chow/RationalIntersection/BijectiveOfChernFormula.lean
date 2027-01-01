@@ -191,14 +191,14 @@ theorem relativeDimension_eq_of_mem_irreducibleComponents_opens {V : X.Opens}
       relativeDimension C.dimensionFunction sX hV.genericPoint := by
   have hgV := hV.isGenericPoint_genericPoint_closure
   have hmem : hV.genericPoint ∈ (V : Set X) :=
-    (hgV.mem_open_set_iff V.isOpen).2 ⟨w.val, subset_closure w.property, w.property⟩
+    (hgV.mem_open_set_iff V.isOpen).2 ⟨w.1, subset_closure w.2, w.2⟩
   have : IrreducibleSpace V.toScheme := isIrreducible_iff_irreducibleSpace.mp hV
   have hWu : W = Set.univ :=
     (Set.subset_univ W).antisymm (hW.2 (IrreducibleSpace.isIrreducible_univ _) (Set.subset_univ W))
   have h1 : w ⤳ (⟨hV.genericPoint, hmem⟩ : V.toScheme) :=
     hw.specializes (by rw [hWu, closure_univ]; trivial)
   have h2 : (V.ι w : X) ⤳ hV.genericPoint := h1.map V.ι.continuous
-  have h3 : hV.genericPoint ⤳ (V.ι w : X) := hgV.specializes (subset_closure w.property)
+  have h3 : hV.genericPoint ⤳ (V.ι w : X) := hgV.specializes (subset_closure w.2)
   rw [relativeDimension_comp_isOpenImmersion, (h2.antisymm h3).eq]
 
 /-- **The local ring at a point of an irreducible open `V` has dimension `δ(η) - δ(x)`**, `η`
@@ -210,8 +210,8 @@ theorem ringKrullDim_stalk_eq_of_isIrreducible {V : X.Opens} (hV : IsIrreducible
         relativeDimension C.dimensionFunction sX x).toNat : ℕ) : ℕ∞) : WithBot ℕ∞) := by
   have h := ringKrullDim_stalk_eq_toNat_sub_relativeDimension C (V.ι ≫ sX)
     (n := relativeDimension C.dimensionFunction sX hV.genericPoint)
-    (fun W => relativeDimension_eq_of_mem_irreducibleComponents_opens C sX hV W.property
-      (W.property.1.isGenericPoint_genericPoint_closure)) (⟨x, hx⟩ : V.toScheme)
+    (fun W => relativeDimension_eq_of_mem_irreducibleComponents_opens C sX hV W.2
+      (W.2.1.isGenericPoint_genericPoint_closure)) (⟨x, hx⟩ : V.toScheme)
   have e2 : relativeDimension C.dimensionFunction (V.ι ≫ sX) (⟨x, hx⟩ : V.toScheme) =
       relativeDimension C.dimensionFunction sX x :=
     relativeDimension_comp_isOpenImmersion _ _ _ _
@@ -313,7 +313,7 @@ include e in
 theorem perfectRank_derivedPullback_eq_one_of_isIso :
     perfectRank ((Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback
         S.i.toLRSHom.toShHom).obj S.E)
-      (RingedSpace.KFlatDerivedPullback.isPerfect_derivedPullback.{u} _ _ S.perfect) =
+      (RingedSpace.KFlatDerivedPullback.isPerfect_derivedPullback _ _ S.perfect) =
       LocallyConstant.const S.Z 1 := by
   have := Stacks.ClosedImmersion.full_pushforward S.i
   have := Stacks.ClosedImmersion.faithful_pushforward S.i
@@ -358,12 +358,10 @@ Only `P_0 ∩ [X]_k` contributes, `[X]_m` vanishing for `m ≠ k`; by Stacks 0FB
 `[X]_k = i_*[Z]_k`, it is `r(E|_Z) ∩ [Z]_k`, and the rank of `E|_Z ≅ 𝒪_Z[0]` is `1`. -/
 theorem hasFundamentalDegreePart_of_isIso (k : ℤ)
     (hpure : ∀ W : irreducibleComponents S.X, deltaDimension S.base S.a
-      ⟨W, W.property.1, isClosed_of_mem_irreducibleComponents (W : Set S.X) W.property⟩ =
-          k) (N : ℕ) :
+      ⟨W, W.2.1, isClosed_of_mem_irreducibleComponents (W : Set S.X) W.2⟩ = k) (N : ℕ) :
     S.HasFundamentalDegreePart h N k := by
   have hpure' : ∀ W : irreducibleComponents S.X, deltaDimension S.base (𝟙 S.X ≫ S.a)
-      ⟨W, W.property.1,
-          isClosed_of_mem_irreducibleComponents (W : Set S.X) W.property⟩ = k := fun W => by
+      ⟨W, W.2.1, isClosed_of_mem_irreducibleComponents (W : Set S.X) W.2⟩ = k := fun W => by
     simpa using hpure W
   have hEZ := S.hasDefinedChernClasses_E.derivedPullback S.i
   have hrank := S.perfectRank_derivedPullback_eq_one_of_isIso e
@@ -387,9 +385,9 @@ theorem hasFundamentalDegreePart_of_isIso (k : ℤ)
       rw [hpush, S.localizedPowerSum_cap_chowPush h 0 (𝟙 S.X) m]
       have h1 : perfectPowerSumComponent S.base (S.i ≫ S.a) hEZ 0 =
           (1 : TotalChowClass S.base (S.i ≫ S.a)) 0 := by
-        change perfectPowerSum S.base _ hEZ 0 0 = _
+        show perfectPowerSum S.base _ hEZ 0 0 = _
         rw [perfectPowerSum_zero_eq_ofLocallyConstant S.base _ hEZ
-          (RingedSpace.KFlatDerivedPullback.isPerfect_derivedPullback.{u} _ _ S.perfect), hrank,
+          (RingedSpace.KFlatDerivedPullback.isPerfect_derivedPullback _ _ S.perfect), hrank,
           TotalChowClass.ofLocallyConstant_const, Int.cast_one]
       rw [h1, TotalChowClass.one_apply_zero]
       refine eq_of_heq ((chowGroupDegreeEquiv_heq S.base _ hm' _).trans
@@ -483,14 +481,13 @@ theorem isDiagonalOnIntegralNear_of_isRegularImmersionChernFormula [IsNoetherian
   set S := integralComponentLocalizedSituation C sX ξ K eK
   have hS := isZeroOnComplement_integralComponentLocalizedSituation C sX ξ K eK
   have hpure : ∀ W : irreducibleComponents V.toScheme, deltaDimension C (V.ι ≫ sX)
-      ⟨W, W.property.1,
-          isClosed_of_mem_irreducibleComponents (W : Set V.toScheme) W.property⟩ = δ ξ + r := by
+      ⟨W, W.2.1, isClosed_of_mem_irreducibleComponents (W : Set V.toScheme) W.2⟩ = δ ξ + r := by
     intro W
-    have hg := W.property.1.isGenericPoint_genericPoint_closure
+    have hg := W.2.1.isGenericPoint_genericPoint_closure
     have hg' := hg
-    rw [(isClosed_of_mem_irreducibleComponents (W : Set V.toScheme) W.property).closure_eq] at hg'
-    rw [deltaDimension_eq_of_isGenericPoint C _ _ W.property.1.genericPoint hg',
-      relativeDimension_eq_of_mem_irreducibleComponents_opens C sX hV W.property hg]
+    rw [(isClosed_of_mem_irreducibleComponents (W : Set V.toScheme) W.2).closure_eq] at hg'
+    rw [deltaDimension_eq_of_isGenericPoint C _ _ W.2.1.genericPoint hg',
+      relativeDimension_eq_of_mem_irreducibleComponents_opens C sX hV W.2 hg]
     exact hδV
   have hrN : r ≤ N := by
     have := hN hV.genericPoint

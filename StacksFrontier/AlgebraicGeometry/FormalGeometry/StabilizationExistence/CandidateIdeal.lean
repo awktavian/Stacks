@@ -31,7 +31,7 @@ private theorem associatedSubset_stableUnderSpecialization
     {A : Type u} [CommRing A] (I J : Ideal A) :
     StableUnderSpecialization (associatedSubset I J) := by
   intro p q hpq hp
-  change PrimeSpectrum.zeroLocus (q.asIdeal : Set A) ∩
+  show PrimeSpectrum.zeroLocus (q.asIdeal : Set A) ∩
     PrimeSpectrum.zeroLocus (I : Set A) ⊆ _
   exact fun r hr => hp ⟨((PrimeSpectrum.le_iff_specializes p q).mpr hpq).trans hr.1, hr.2⟩
 
@@ -44,7 +44,7 @@ private theorem mem_associatedSubset_of_mem_zeroLocus_inter
         PrimeSpectrum.zeroLocus (I : Set A))
     (p : PrimeSpectrum A) (hp : p ∈ PrimeSpectrum.zeroLocus (J' : Set A)) :
     p ∈ associatedSubset I J := by
-  change PrimeSpectrum.zeroLocus (p.asIdeal : Set A) ∩
+  show PrimeSpectrum.zeroLocus (p.asIdeal : Set A) ∩
       PrimeSpectrum.zeroLocus (I : Set A) ⊆
     PrimeSpectrum.zeroLocus (J : Set A) ∩
       PrimeSpectrum.zeroLocus (I : Set A)
@@ -314,8 +314,8 @@ private theorem mem_associatedSubset_of_mem_closure_badLocus_at_prime
       (Subtype.val ⁻¹' badLocus (M := M) I J s :
         Set ↑(PrimeSpectrum.zeroLocus (p.asIdeal : Set A))) ⊆ ⋃ c ∈ Set.range δ, C c := by
     rintro b ⟨b', hb', rfl⟩
-    obtain ⟨q, hq, hqdim⟩ := H.dimensionBound b'.val hb'.1 hb'.2.1
-    exact Set.mem_iUnion₂.mpr ⟨δ q, ⟨q, rfl⟩, b'.property, hb', q, hq, hqdim, rfl⟩
+    obtain ⟨q, hq, hqdim⟩ := H.dimensionBound b'.1 hb'.1 hb'.2.1
+    exact Set.mem_iUnion₂.mpr ⟨δ q, ⟨q, rfl⟩, b'.2, hb', q, hq, hqdim, rfl⟩
   have hpcover : p ∈ closure (⋃ c ∈ Set.range δ, C c) := by
     refine closure_mono hcover ?_
     rwa [Topology.IsEmbedding.subtypeVal.closure_eq_preimage_closure_image] at hp

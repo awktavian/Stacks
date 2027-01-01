@@ -83,13 +83,13 @@ theorem relativeDimension_eq_of_residueFieldMap_isIso (C : ChowSituation.{u})
   have he : ∀ a : C.S.residueField (sX.base (f.base y)),
       e (algebraMap _ _ a) = algebraMap _ _ a := by
     intro a
-    change (f.residueFieldMap y).hom ((sX.residueFieldMap (f.base y)).hom a) =
+    show (f.residueFieldMap y).hom ((sX.residueFieldMap (f.base y)).hom a) =
       ((f ≫ sX).residueFieldMap y).hom a
     rw [Scheme.residueFieldMap_comp]
     rfl
   let eA : X.residueField (f.base y) ≃ₐ[C.S.residueField (sX.base (f.base y))]
       Y.residueField y := AlgEquiv.ofRingEquiv (f := e) he
-  change C.dimensionFunction (sX.base (f.base y)) +
+  show C.dimensionFunction (sX.base (f.base y)) +
       (Cardinal.toNat (Algebra.trdeg (C.S.residueField (sX.base (f.base y)))
         (Y.residueField y)) : ℤ) =
     C.dimensionFunction (sX.base (f.base y)) +
@@ -104,7 +104,7 @@ theorem residueDegree_eq_one_of_residueFieldMap_isIso {X Y : Scheme.{u}} (f : Y 
   have hb : Function.Bijective (f.residueFieldMap y) :=
     ConcreteCategory.bijective_of_isIso (C := CommRingCat) (f.residueFieldMap y)
   let _ := (f.residueFieldMap y).hom.toAlgebra
-  change Module.finrank (X.residueField (f.base y)) (Y.residueField y) = 1
+  show Module.finrank (X.residueField (f.base y)) (Y.residueField y) = 1
   exact Module.finrank_of_bijective_algebraMap hb
 
 /-! ### The chosen preimage of a point -/
@@ -193,19 +193,19 @@ theorem envelopeLiftCycle_apply {X Y : Scheme.{u}} (f : Y ⟶ X)
 theorem envelopeLiftCycle_mem_cyclesOfDimension (C : ChowSituation.{u}) {X Y : Scheme.{u}}
     (sX : X ⟶ C.S) [LocallyOfFiniteType sX] (f : Y ⟶ X) [LocallyOfFiniteType f]
     (hcd : IsCompletelyDecomposed f) (k : ℤ) (c : CycleGroup C sX k) :
-    envelopeLiftCycle f hcd c.val ∈ cyclesOfDimension C (f ≫ sX) k := by
+    envelopeLiftCycle f hcd c.1 ∈ cyclesOfDimension C (f ≫ sX) k := by
   classical
   rw [mem_cyclesOfDimension_iff_forall_point]
   intro y hy
-  have hy' : envelopeLiftCycleCoeff f hcd c.val y ≠ 0 := hy
-  have hlift := envelopePointLift_eq_of_envelopeLiftCycleCoeff_ne_zero f hcd c.val hy'
-  have hc : c.val (f.base y) ≠ 0 := by
-    rwa [envelopeLiftCycleCoeff_of_eq f hcd c.val hlift] at hy'
+  have hy' : envelopeLiftCycleCoeff f hcd c.1 y ≠ 0 := hy
+  have hlift := envelopePointLift_eq_of_envelopeLiftCycleCoeff_ne_zero f hcd c.1 hy'
+  have hc : c.1 (f.base y) ≠ 0 := by
+    rwa [envelopeLiftCycleCoeff_of_eq f hcd c.1 hlift] at hy'
   have hres : IsIso (f.residueFieldMap y) := by
     rw [← hlift]
     exact envelopePointLift_residueFieldMap_isIso f hcd (f.base y)
   rw [relativeDimension_eq_of_residueFieldMap_isIso C sX f y hres]
-  exact (mem_cyclesOfDimension_iff_forall_point C sX k c.val).mp c.property (f.base y) hc
+  exact (mem_cyclesOfDimension_iff_forall_point C sX k c.1).mp c.2 (f.base y) hc
 
 /-- The lift of a `k`-cycle along a completely decomposed morphism, as a map
 `Z_k(X) → Z_k(Y)`. -/
@@ -213,7 +213,7 @@ def envelopeCycleLift (C : ChowSituation.{u}) {X Y : Scheme.{u}} (sX : X ⟶ C.S
     [LocallyOfFiniteType sX] (f : Y ⟶ X) [LocallyOfFiniteType f]
     (hcd : IsCompletelyDecomposed f) (k : ℤ) (c : CycleGroup C sX k) :
     CycleGroup C (f ≫ sX) k :=
-  ⟨envelopeLiftCycle f hcd c.val, envelopeLiftCycle_mem_cyclesOfDimension C sX f hcd k c⟩
+  ⟨envelopeLiftCycle f hcd c.1, envelopeLiftCycle_mem_cyclesOfDimension C sX f hcd k c⟩
 
 /-- Proper pushforward of the lift of a cycle is the cycle itself. -/
 theorem envelopeCycleLift_pushforward (C : ChowSituation.{u}) {X Y : Scheme.{u}}
@@ -227,7 +227,7 @@ theorem envelopeCycleLift_pushforward (C : ChowSituation.{u}) {X Y : Scheme.{u}}
   rw [properPushforward_apply]
   set y₀ := envelopePointLift f hcd x with hy₀def
   have hy₀ : f.base y₀ = x := envelopePointLift_map f hcd x
-  set φ : Y → ℤ := fun y ↦ (envelopeCycleLift C sX f hcd k c).val y *
+  set φ : Y → ℤ := fun y ↦ (envelopeCycleLift C sX f hcd k c).1 y *
     (if relativeDimension C.dimensionFunction (f ≫ sX) y =
         relativeDimension C.dimensionFunction sX (f.base y)
       then (f.residueDegree y : ℤ) else 0) with hφdef
@@ -235,9 +235,9 @@ theorem envelopeCycleLift_pushforward (C : ChowSituation.{u}) {X Y : Scheme.{u}}
       (({y₀} : Finset Y) : Set Y) ∩ Function.support φ := by
     ext y
     refine ⟨fun ⟨hyx, hyφ⟩ ↦ ⟨?_, hyφ⟩, fun ⟨hy, hyφ⟩ ↦ ⟨?_, hyφ⟩⟩
-    · have hcoeff : envelopeLiftCycleCoeff f hcd c.val y ≠ 0 :=
+    · have hcoeff : envelopeLiftCycleCoeff f hcd c.1 y ≠ 0 :=
         left_ne_zero_of_mul (Function.mem_support.mp hyφ)
-      have hchosen := envelopePointLift_eq_of_envelopeLiftCycleCoeff_ne_zero f hcd c.val hcoeff
+      have hchosen := envelopePointLift_eq_of_envelopeLiftCycleCoeff_ne_zero f hcd c.1 hcoeff
       rw [(hyx : f.base y = x)] at hchosen
       simp [hy₀def, hchosen]
     · obtain rfl : y = y₀ := by simpa using hy
@@ -246,12 +246,12 @@ theorem envelopeCycleLift_pushforward (C : ChowSituation.{u}) {X Y : Scheme.{u}}
   have hres₀ : IsIso (f.residueFieldMap y₀) := envelopePointLift_residueFieldMap_isIso f hcd x
   have hdim₀ := relativeDimension_eq_of_residueFieldMap_isIso C sX f y₀ hres₀
   have hdeg₀ := residueDegree_eq_one_of_residueFieldMap_isIso f y₀ hres₀
-  have hcoeff₀ : (envelopeCycleLift C sX f hcd k c).val y₀ = c.val x := by
-    change envelopeLiftCycleCoeff f hcd c.val y₀ = c.val x
-    rw [envelopeLiftCycleCoeff_of_eq f hcd c.val (by rw [hy₀, hy₀def]), hy₀]
-  have hφ₀ : φ y₀ = c.val x := by
+  have hcoeff₀ : (envelopeCycleLift C sX f hcd k c).1 y₀ = c.1 x := by
+    show envelopeLiftCycleCoeff f hcd c.1 y₀ = c.1 x
+    rw [envelopeLiftCycleCoeff_of_eq f hcd c.1 (by rw [hy₀, hy₀def]), hy₀]
+  have hφ₀ : φ y₀ = c.1 x := by
     rw [hφdef]
-    change (envelopeCycleLift C sX f hcd k c).val y₀ * _ = c.val x
+    show (envelopeCycleLift C sX f hcd k c).1 y₀ * _ = c.1 x
     rw [ite_eq_left hdim₀, hdeg₀, hcoeff₀, Nat.cast_one, mul_one]
   rw [Finset.sum_singleton, hφ₀]
 

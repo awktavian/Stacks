@@ -54,8 +54,10 @@ universe u
 namespace Stacks.Cohomology.SupportedProjectionFormula
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local implicit_reducible] structureSheafRing StrictlyPerfect.structureSheafOfRings
+attribute [local implicit_reducible] structureSheafRing
+  StrictlyPerfect.structureSheafOfRings CategoryTheory.sheafCompose
   Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local instance_reducible] AlgebraicGeometry.SheafedSpace.sheaf
 
 variable {X S : Scheme.{u}} (f : X ⟶ S) (U : X.Opens)
 

@@ -161,14 +161,14 @@ omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
 theorem smulEnd_app_apply (a : GlobalSection O)
     (M : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf O)) (U : Cᵒᵖ)
     (x : M.val.obj U) :
-    ((smulEnd O a).asHom.app M).val.app U x = a.val U • x := rfl
+    ((smulEnd O a).app M).val.app U x = a.val U • x := rfl
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasSheafify J AddCommGrpCat.{w}] in
 /-- Multiplication by a global section whose local values are all `1` is the identity. -/
 theorem smulEnd_app_eq_id {a : GlobalSection O} (ha : ∀ U : Cᵒᵖ, a.val U = 1)
     (M : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf O)) :
-    (smulEnd O a).asHom.app M = 𝟙 M := by
+    (smulEnd O a).app M = 𝟙 M := by
   ext U x
   rw [smulEnd_app_apply, ha, one_smul]
   rfl
@@ -180,11 +180,10 @@ multiplications. -/
 theorem smulEnd_app_eq_comp {a b c : GlobalSection O}
     (habc : ∀ U : Cᵒᵖ, c.val U = b.val U * a.val U)
     (M : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf O)) :
-    (smulEnd O c).asHom.app M = (smulEnd O a).asHom.app M ≫ (smulEnd O b).asHom.app M := by
+    (smulEnd O c).app M = (smulEnd O a).app M ≫ (smulEnd O b).app M := by
   ext U x
   rw [smulEnd_app_apply]
-  change c.val U • x =
-    ((smulEnd O b).asHom.app M).val.app U (((smulEnd O a).asHom.app M).val.app U x)
+  show c.val U • x = ((smulEnd O b).app M).val.app U (((smulEnd O a).app M).val.app U x)
   rw [smulEnd_app_apply, smulEnd_app_apply, habc, mul_smul]
 
 /-- The rank-one `O`-module, the common value of the Koszul system. -/
@@ -196,7 +195,7 @@ module `O`, with the transition map along `S ⊆ T` given by multiplication by `
 @[reducible] def koszulFunctor (f : Fin r → GlobalSection O) :
     Finset (Fin r) ⥤ SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf O) where
   obj _ := koszulObj O
-  map {S T} h := (smulEnd O (prodSection O f (T \ S))).asHom.app (koszulObj O)
+  map {S T} h := (smulEnd O (prodSection O f (T \ S))).app (koszulObj O)
   map_id S := smulEnd_app_eq_id O (fun U ↦ by
     rw [prodSection_val, Finset.sdiff_self, Finset.prod_empty]
     rfl) (koszulObj O)
@@ -219,22 +218,22 @@ omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
 /-- The transition map of the Koszul system along `S ⊆ T` is multiplication by `f_{T \ S}`. -/
 theorem koszulFunctor_map (f : Fin r → GlobalSection O) {S T : Finset (Fin r)} (h : S ⊆ T) :
     (koszulFunctor O f).map (homOfLE h) =
-      (smulEnd O (prodSection O f (T \ S))).asHom.app (koszulObj O) := rfl
+      (smulEnd O (prodSection O f (T \ S))).app (koszulObj O) := rfl
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasSheafify J AddCommGrpCat.{w}] in
 /-- Multiplication by a global section is central: it commutes with every morphism. -/
 theorem smulEnd_app_comp (a : GlobalSection O)
     {M N : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf O)} (g : M ⟶ N) :
-    (smulEnd O a).asHom.app M ≫ g = g ≫ (smulEnd O a).asHom.app N :=
-  ((smulEnd O a).asHom.naturality g).symm
+    (smulEnd O a).app M ≫ g = g ≫ (smulEnd O a).app N :=
+  ((smulEnd O a).naturality g).symm
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasSheafify J AddCommGrpCat.{w}] in
 /-- Multiplication by two global sections with the same local values agrees. -/
 theorem smulEnd_app_congr {a b : GlobalSection O} (hab : ∀ U : Cᵒᵖ, a.val U = b.val U)
     (M : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf O)) :
-    (smulEnd O a).asHom.app M = (smulEnd O b).asHom.app M := by
+    (smulEnd O a).app M = (smulEnd O b).app M := by
   ext U x
   rw [smulEnd_app_apply, smulEnd_app_apply, hab]
 
@@ -244,7 +243,7 @@ omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
 `f_k`. -/
 theorem koszulFunctor_map_single (f : Fin r → GlobalSection O) {S T : Finset (Fin r)}
     (h : S ⊆ T) {k : Fin r} (hk : T \ S = {k}) :
-    (koszulFunctor O f).map (homOfLE h) = (smulEnd O (f k)).asHom.app (koszulObj O) := by
+    (koszulFunctor O f).map (homOfLE h) = (smulEnd O (f k)).app (koszulObj O) := by
   rw [koszulFunctor_map]
   exact smulEnd_app_congr O (fun U ↦ by rw [prodSection_val, hk, Finset.prod_singleton]) _
 
@@ -302,35 +301,35 @@ inverted: every term of the Koszul system is the same module `O`. -/
 def koszulHtpy {p q : ℤ} (hqp : q + 1 = p) :
     term (koszulFunctor O f) p ⟶ term (koszulFunctor O f) q :=
   Pi.lift fun A : Idx r q =>
-    if hA : j ∈ A.val then 0
-    else Cech.cechSign A.val j •
-      Pi.π (fun S : Idx r p => (koszulFunctor O f).obj S.val) (idxInsert j A hA hqp)
+    if hA : j ∈ A.1 then 0
+    else Cech.cechSign A.1 j •
+      Pi.π (fun S : Idx r p => (koszulFunctor O f).obj S.1) (idxInsert j A hA hqp)
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasSheafify J AddCommGrpCat.{w}] in
 /-- The component of the homotopy at a subset containing `j` vanishes. -/
-theorem koszulHtpy_comp_pi_of_mem {p q : ℤ} (hqp : q + 1 = p) (A : Idx r q) (hA : j ∈ A.val) :
-    koszulHtpy O f j hqp ≫ Pi.π (fun S : Idx r q => (koszulFunctor O f).obj S.val) A = 0 := by
-  rw [koszulHtpy, Pi.lift_comp_π, dite_eq_left hA]
+theorem koszulHtpy_comp_pi_of_mem {p q : ℤ} (hqp : q + 1 = p) (A : Idx r q) (hA : j ∈ A.1) :
+    koszulHtpy O f j hqp ≫ Pi.π (fun S : Idx r q => (koszulFunctor O f).obj S.1) A = 0 := by
+  rw [koszulHtpy, Pi.lift_π, dite_eq_left hA]
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasSheafify J AddCommGrpCat.{w}] in
 /-- The component of the homotopy at a subset not containing `j`. -/
-theorem koszulHtpy_comp_pi_of_notMem {p q : ℤ} (hqp : q + 1 = p) (A : Idx r q) (hA : j ∉ A.val) :
-    koszulHtpy O f j hqp ≫ Pi.π (fun S : Idx r q => (koszulFunctor O f).obj S.val) A =
-      Cech.cechSign A.val j •
-        Pi.π (fun S : Idx r p => (koszulFunctor O f).obj S.val) (idxInsert j A hA hqp) := by
-  rw [koszulHtpy, Pi.lift_comp_π, dite_eq_right hA]
+theorem koszulHtpy_comp_pi_of_notMem {p q : ℤ} (hqp : q + 1 = p) (A : Idx r q) (hA : j ∉ A.1) :
+    koszulHtpy O f j hqp ≫ Pi.π (fun S : Idx r q => (koszulFunctor O f).obj S.1) A =
+      Cech.cechSign A.1 j •
+        Pi.π (fun S : Idx r p => (koszulFunctor O f).obj S.1) (idxInsert j A hA hqp) := by
+  rw [koszulHtpy, Pi.lift_π, dite_eq_right hA]
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasSheafify J AddCommGrpCat.{w}] in
 /-- The component of the homotopy at a subset not containing `j`, read on a factor whose index
 is only propositionally `A ∪ {j}`. -/
-theorem koszulHtpy_comp_pi_of_eq {p q : ℤ} (hqp : q + 1 = p) (A : Idx r q) (hA : j ∉ A.val)
-    (B : Idx r p) (hBA : B.val = insert j A.val) :
-    koszulHtpy O f j hqp ≫ Pi.π (fun S : Idx r q => (koszulFunctor O f).obj S.val) A =
-      Cech.cechSign A.val j •
-        Pi.π (fun S : Idx r p => (koszulFunctor O f).obj S.val) B := by
+theorem koszulHtpy_comp_pi_of_eq {p q : ℤ} (hqp : q + 1 = p) (A : Idx r q) (hA : j ∉ A.1)
+    (B : Idx r p) (hBA : B.1 = insert j A.1) :
+    koszulHtpy O f j hqp ≫ Pi.π (fun S : Idx r q => (koszulFunctor O f).obj S.1) A =
+      Cech.cechSign A.1 j •
+        Pi.π (fun S : Idx r p => (koszulFunctor O f).obj S.1) B := by
   rw [koszulHtpy_comp_pi_of_notMem O f j hqp A hA]
   congr 2
   exact Subtype.ext hBA.symm
@@ -340,11 +339,11 @@ omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
 /-- The homotopy followed by the differential, read on the factor indexed by `B`. -/
 private theorem htpy_comp_dAux_comp_pi {p q : ℤ} (hqp : q + 1 = p) (B : Idx r p) :
     koszulHtpy O f j hqp ≫ dAux (koszulFunctor O f) hqp ≫
-        Pi.π (fun S : Idx r p => (koszulFunctor O f).obj S.val) B =
-      ∑ k ∈ B.val.attach, Cech.cechSign B.val k.val •
+        Pi.π (fun S : Idx r p => (koszulFunctor O f).obj S.1) B =
+      ∑ k ∈ B.1.attach, Cech.cechSign B.1 k.1 •
         ((koszulHtpy O f j hqp ≫
-            Pi.π (fun S : Idx r q => (koszulFunctor O f).obj S.val) (idxErase B k hqp)) ≫
-          (koszulFunctor O f).map (homOfLE (Finset.erase_subset (k : Fin r) B.val))) := by
+            Pi.π (fun S : Idx r q => (koszulFunctor O f).obj S.1) (idxErase B k hqp)) ≫
+          (koszulFunctor O f).map (homOfLE (Finset.erase_subset (k : Fin r) B.1))) := by
   rw [dAux_comp_pi (koszulFunctor O f) hqp B, Preadditive.comp_sum]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [Preadditive.comp_zsmul, ← Category.assoc]
@@ -357,123 +356,120 @@ theorem koszulHtpy_comp_dAux_add_dAux_comp_koszulHtpy {p q s : ℤ} (hqp : q + 1
     (hps : p + 1 = s) :
     koszulHtpy O f j hqp ≫ dAux (koszulFunctor O f) hqp +
         dAux (koszulFunctor O f) hps ≫ koszulHtpy O f j hps =
-      (smulEnd O (f j)).asHom.app (term (koszulFunctor O f) p) := by
+      (smulEnd O (f j)).app (term (koszulFunctor O f) p) := by
   classical
   refine Pi.hom_ext _ _ fun B ↦ ?_
   rw [Preadditive.add_comp, Category.assoc, Category.assoc,
-    smulEnd_app_comp O (f j) (Pi.π (fun S : Idx r p => (koszulFunctor O f).obj S.val) B)]
-  by_cases hB : j ∈ B.val
-  · have hzero : ∀ b ∈ B.val.attach, b ≠ (⟨j, hB⟩ : {x // x ∈ B.val}) →
-        Cech.cechSign B.val b.val • ((koszulHtpy O f j hqp ≫
-            Pi.π (fun S : Idx r q => (koszulFunctor O f).obj S.val) (idxErase B b hqp)) ≫
-          (koszulFunctor O f).map (homOfLE (Finset.erase_subset (b : Fin r) B.val))) = 0 := by
+    smulEnd_app_comp O (f j) (Pi.π (fun S : Idx r p => (koszulFunctor O f).obj S.1) B)]
+  by_cases hB : j ∈ B.1
+  · have hzero : ∀ b ∈ B.1.attach, b ≠ (⟨j, hB⟩ : {x // x ∈ B.1}) →
+        Cech.cechSign B.1 b.1 • ((koszulHtpy O f j hqp ≫
+            Pi.π (fun S : Idx r q => (koszulFunctor O f).obj S.1) (idxErase B b hqp)) ≫
+          (koszulFunctor O f).map (homOfLE (Finset.erase_subset (b : Fin r) B.1))) = 0 := by
       intro b _ hb
-      have hjb : j ∈ (idxErase B b hqp).val := by
+      have hjb : j ∈ (idxErase B b hqp).1 := by
         rw [val_idxErase]
         exact Finset.mem_erase.mpr ⟨fun h ↦ hb (Subtype.ext h.symm), hB⟩
       rw [koszulHtpy_comp_pi_of_mem O f j hqp _ hjb, zero_comp, smul_zero]
-    have hA : j ∉ (idxErase B (⟨j, hB⟩ : {x // x ∈ B.val}) hqp).val := by
+    have hA : j ∉ (idxErase B (⟨j, hB⟩ : {x // x ∈ B.1}) hqp).1 := by
       rw [val_idxErase]
-      exact Finset.notMem_erase j B.val
+      exact Finset.notMem_erase j B.1
     rw [koszulHtpy_comp_pi_of_mem O f j hps B hB, comp_zero, add_zero,
       htpy_comp_dAux_comp_pi O f j hqp B,
-      Finset.sum_eq_single_of_mem (⟨j, hB⟩ : {x // x ∈ B.val}) (Finset.mem_attach _ _) hzero,
+      Finset.sum_eq_single_of_mem (⟨j, hB⟩ : {x // x ∈ B.1}) (Finset.mem_attach _ _) hzero,
       koszulHtpy_comp_pi_of_eq O f j hqp _ hA B (by
         rw [val_idxErase]
         exact (Finset.insert_erase hB).symm),
       Preadditive.zsmul_comp, smul_smul,
-      show Cech.cechSign B.val ((⟨j, hB⟩ : {x // x ∈ B.val}) : Fin r) *
-            Cech.cechSign ((idxErase B (⟨j, hB⟩ : {x // x ∈ B.val}) hqp).val) j = 1 from by
+      show Cech.cechSign B.1 ((⟨j, hB⟩ : {x // x ∈ B.1}) : Fin r) *
+            Cech.cechSign ((idxErase B (⟨j, hB⟩ : {x // x ∈ B.1}) hqp).1) j = 1 from by
         rw [val_idxErase, Cech.cechSign_erase]
-        exact cechSign_mul_self B.val j,
+        exact cechSign_mul_self B.1 j,
       one_smul]
     congr 1
     exact koszulFunctor_map_single O f _ (sdiff_erase_eq_singleton hB)
-  · obtain ⟨T, hTB⟩ : ∃ T : Idx r s, T.val = insert j B.val := ⟨idxInsert j B hB hps, rfl⟩
-    have hjmem : ∀ k : {x // x ∈ B.val}, j ∉ (idxErase B k hqp).val := fun k h ↦ by
+  · obtain ⟨T, hTB⟩ : ∃ T : Idx r s, T.1 = insert j B.1 := ⟨idxInsert j B hB hps, rfl⟩
+    have hjmem : ∀ k : {x // x ∈ B.1}, j ∉ (idxErase B k hqp).1 := fun k h ↦ by
       rw [val_idxErase] at h
       exact hB (Finset.mem_of_mem_erase h)
-    have hTj : T.val.erase j = B.val := by rw [hTB]; exact Finset.erase_insert hB
-    have hTk : ∀ k : {x // x ∈ B.val},
-        T.val.erase k.val = insert j (B.val.erase k.val) := fun k ↦ by
+    have hTj : T.1.erase j = B.1 := by rw [hTB]; exact Finset.erase_insert hB
+    have hTk : ∀ k : {x // x ∈ B.1}, T.1.erase k.1 = insert j (B.1.erase k.1) := fun k ↦ by
       rw [hTB]
-      exact Finset.erase_insert_of_ne (fun h : j = k.val ↦ hB (h ▸ k.property))
+      exact Finset.erase_insert_of_ne (fun h : j = k.1 ↦ hB (h ▸ k.2))
     have key1 : koszulHtpy O f j hqp ≫ dAux (koszulFunctor O f) hqp ≫
-          Pi.π (fun S : Idx r p => (koszulFunctor O f).obj S.val) B =
-        ∑ k ∈ B.val.attach, (Cech.cechSign B.val k.val * Cech.cechSign (B.val.erase k.val) j) •
-          (Pi.π (fun S : Idx r p => (koszulFunctor O f).obj S.val)
+          Pi.π (fun S : Idx r p => (koszulFunctor O f).obj S.1) B =
+        ∑ k ∈ B.1.attach, (Cech.cechSign B.1 k.1 * Cech.cechSign (B.1.erase k.1) j) •
+          (Pi.π (fun S : Idx r p => (koszulFunctor O f).obj S.1)
               (idxInsert j (idxErase B k hqp) (hjmem k) hqp) ≫
-            (smulEnd O (f k.val)).asHom.app (koszulObj O)) := by
+            (smulEnd O (f k.1)).app (koszulObj O)) := by
       rw [htpy_comp_dAux_comp_pi O f j hqp B]
       refine Finset.sum_congr rfl fun k _ ↦ ?_
       rw [koszulHtpy_comp_pi_of_notMem O f j hqp _ (hjmem k),
         Preadditive.zsmul_comp, smul_smul,
-        show Cech.cechSign B.val (k : Fin r) *
-              Cech.cechSign ((idxErase B k hqp).val) j =
-            Cech.cechSign B.val (k : Fin r) * Cech.cechSign (B.val.erase (k : Fin r)) j from by
+        show Cech.cechSign B.1 (k : Fin r) *
+              Cech.cechSign ((idxErase B k hqp).1) j =
+            Cech.cechSign B.1 (k : Fin r) * Cech.cechSign (B.1.erase (k : Fin r)) j from by
           rw [val_idxErase]]
       congr 2
-      exact koszulFunctor_map_single O f _ (sdiff_erase_eq_singleton k.property)
+      exact koszulFunctor_map_single O f _ (sdiff_erase_eq_singleton k.2)
     have key2 : dAux (koszulFunctor O f) hps ≫ koszulHtpy O f j hps ≫
-          Pi.π (fun S : Idx r p => (koszulFunctor O f).obj S.val) B =
-        (Pi.π (fun S : Idx r p => (koszulFunctor O f).obj S.val) B ≫
-            (smulEnd O (f j)).asHom.app (koszulObj O)) +
-          ∑ k ∈ B.val.attach, (Cech.cechSign B.val j * Cech.cechSign (insert j B.val) k.val) •
-            (Pi.π (fun S : Idx r p => (koszulFunctor O f).obj S.val)
+          Pi.π (fun S : Idx r p => (koszulFunctor O f).obj S.1) B =
+        (Pi.π (fun S : Idx r p => (koszulFunctor O f).obj S.1) B ≫
+            (smulEnd O (f j)).app (koszulObj O)) +
+          ∑ k ∈ B.1.attach, (Cech.cechSign B.1 j * Cech.cechSign (insert j B.1) k.1) •
+            (Pi.π (fun S : Idx r p => (koszulFunctor O f).obj S.1)
                 (idxInsert j (idxErase B k hqp) (hjmem k) hqp) ≫
-              (smulEnd O (f k.val)).asHom.app (koszulObj O)) := by
+              (smulEnd O (f k.1)).app (koszulObj O)) := by
       rw [koszulHtpy_comp_pi_of_eq O f j hps B hB T hTB, Preadditive.comp_zsmul,
         dAux_comp_pi (koszulFunctor O f) hps T, Finset.smul_sum,
         sum_attach_insert_of_eq hTB hB]
-      have hsignj : Cech.cechSign B.val j * Cech.cechSign T.val j = 1 := by
+      have hsignj : Cech.cechSign B.1 j * Cech.cechSign T.1 j = 1 := by
         rw [hTB, Cech.cechSign_insert]
-        exact cechSign_mul_self B.val j
-      have hsignk : ∀ k : Fin r, Cech.cechSign T.val k = Cech.cechSign (insert j B.val) k :=
+        exact cechSign_mul_self B.1 j
+      have hsignk : ∀ k : Fin r, Cech.cechSign T.1 k = Cech.cechSign (insert j B.1) k :=
         fun k ↦ by rw [hTB]
-      have hBT : B.val ⊆ T.val := hTB ▸ Finset.subset_insert j B.val
-      have hEsub : ∀ m : {x // x ∈ T.val}, (idxErase T m hps).val ⊆ T.val := fun m ↦ by
+      have hBT : B.1 ⊆ T.1 := hTB ▸ Finset.subset_insert j B.1
+      have hEsub : ∀ m : {x // x ∈ T.1}, (idxErase T m hps).1 ⊆ T.1 := fun m ↦ by
         rw [val_idxErase]
         exact Finset.erase_subset _ _
-      have hXT : ∀ k : {x // x ∈ B.val},
-          (idxInsert j (idxErase B k hqp) (hjmem k) hqp).val ⊆ T.val := fun k ↦ by
+      have hXT : ∀ k : {x // x ∈ B.1},
+          (idxInsert j (idxErase B k hqp) (hjmem k) hqp).1 ⊆ T.1 := fun k ↦ by
         rw [val_idxInsert, val_idxErase, ← hTk k]
         exact Finset.erase_subset _ _
       congr 1
       · rw [pi_comp_map_congr (koszulFunctor O f)
-            (show idxErase T (⟨j, hTB ▸ Finset.mem_insert_self j B.val⟩ : {x // x ∈ T.val})
-                hps = B from
+            (show idxErase T (⟨j, hTB ▸ Finset.mem_insert_self j B.1⟩ : {x // x ∈ T.1}) hps = B from
               Subtype.ext (by rw [val_idxErase, hTj])) (hEsub _) hBT,
           koszulFunctor_map_single O f hBT (k := j)
             (by rw [hTB]; exact insert_sdiff_eq_singleton hB),
           smul_smul, hsignj, one_smul]
       · refine Finset.sum_congr rfl fun k _ ↦ ?_
         rw [pi_comp_map_congr (koszulFunctor O f)
-            (show idxErase T
-                (⟨k.val, hTB ▸ Finset.mem_insert_of_mem k.property⟩ : {x // x ∈ T.val}) hps =
+            (show idxErase T (⟨k.1, hTB ▸ Finset.mem_insert_of_mem k.2⟩ : {x // x ∈ T.1}) hps =
                 idxInsert j (idxErase B k hqp) (hjmem k) hqp from
               Subtype.ext (by rw [val_idxErase, hTk k, val_idxInsert, val_idxErase]))
             (hEsub _) (hXT k),
-          koszulFunctor_map_single O f (hXT k) (k := k.val)
+          koszulFunctor_map_single O f (hXT k) (k := k.1)
             (by rw [val_idxInsert, val_idxErase, hTB]
-                exact insert_sdiff_insert_erase k.property hB),
+                exact insert_sdiff_insert_erase k.2 hB),
           smul_smul, hsignk]
     rw [key1, key2, show ∀ (Z : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf O))
         (a b c : term (koszulFunctor O f) p ⟶ Z), a + (b + c) = (a + c) + b from
       fun _ a b c ↦ by rw [add_comm b c, ← add_assoc], ← Finset.sum_add_distrib,
       Finset.sum_eq_zero (fun k _ ↦ by
-        rw [← add_smul, cechSign_erase_add_cechSign_insert k.property hB, zero_smul]),
+        rw [← add_smul, cechSign_erase_add_cechSign_insert k.2 hB, zero_smul]),
       zero_add]
 
 /-- Multiplication by `f_j`, as an endomorphism of the Koszul complex. -/
 def koszulSmulMap : koszulComplex O f ⟶ koszulComplex O f where
-  f p := (smulEnd O (f j)).asHom.app ((koszulComplex O f).X p)
+  f p := (smulEnd O (f j)).app ((koszulComplex O f).X p)
   comm' p q _ := smulEnd_app_comp O (f j) ((koszulComplex O f).d p q)
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasSheafify J AddCommGrpCat.{w}] in
 /-- In degree `p`, `koszulSmulMap O f j` is multiplication by `f_j` on the `p`-th term. -/
 @[simp] theorem koszulSmulMap_f (p : ℤ) :
-    (koszulSmulMap O f j).f p = (smulEnd O (f j)).asHom.app ((koszulComplex O f).X p) := rfl
+    (koszulSmulMap O f j).f p = (smulEnd O (f j)).app ((koszulComplex O f).X p) := rfl
 
 /-- **Multiplication by `f_j` is null-homotopic on the Koszul complex**: the contracting
 homotopy at `j` realises it. -/
@@ -497,9 +493,9 @@ omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
 /-- The map induced on cohomology by multiplication by `f_j` is multiplication by `f_j`. -/
 theorem homologyMap_koszulSmulMap (p : ℤ) :
     HomologicalComplex.homologyMap (koszulSmulMap O f j) p =
-      (smulEnd O (f j)).asHom.app ((koszulComplex O f).homology p) := by
+      (smulEnd O (f j)).app ((koszulComplex O f).homology p) := by
   have hcyc : HomologicalComplex.cyclesMap (koszulSmulMap O f j) p =
-      (smulEnd O (f j)).asHom.app ((koszulComplex O f).cycles p) := by
+      (smulEnd O (f j)).app ((koszulComplex O f).cycles p) := by
     rw [← cancel_mono ((koszulComplex O f).iCycles p), HomologicalComplex.cyclesMap_i]
     exact (smulEnd_app_comp O (f j) ((koszulComplex O f).iCycles p)).symm
   rw [← cancel_epi ((koszulComplex O f).homologyπ p), HomologicalComplex.homologyπ_naturality,
@@ -511,7 +507,7 @@ omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
 Each `f_j` annihilates every cohomology sheaf of the Koszul complex, because multiplication by
 `f_j` is null-homotopic on that complex. -/
 theorem smulEnd_app_homology_eq_zero (p : ℤ) :
-    (smulEnd O (f j)).asHom.app ((koszulComplex O f).homology p) = 0 := by
+    (smulEnd O (f j)).app ((koszulComplex O f).homology p) = 0 := by
   rw [← homologyMap_koszulSmulMap O f j p,
     (koszulSmulNullHomotopic O f j).homologyMap_eq p, HomologicalComplex.homologyMap_zero]
 

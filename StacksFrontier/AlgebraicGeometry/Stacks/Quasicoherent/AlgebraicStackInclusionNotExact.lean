@@ -153,9 +153,7 @@ theorem not_preservesFiniteLimits_quasicoherentInclusion_of_isTerminal (hx : IsT
       simpa [g', h', Preadditive.comp_nsmul, Preadditive.nsmul_comp] using h2
     apply ObjectProperty.hom_ext
     apply Ψ.map_injective
-    have h3 := congrArg (fun k => k.hom ≫ e.inv) this
-    simpa only [g', h', ObjectProperty.homMk_hom, Category.assoc, Iso.hom_inv_id,
-      Category.comp_id] using h3
+    simpa [g', h'] using congrArg (fun k => k.hom ≫ e.inv) this
   have h1 : Mono (Q.ι.map (2 • 𝟙 O)) := inferInstance
   rw [Functor.map_nsmul, CategoryTheory.Functor.map_id] at h1
   have h2 : Mono (Ψ.map (2 • 𝟙 (SheafOfModules.unit (ringStructureSheafCore B S hS p hp .fppf)))) :=
@@ -163,9 +161,7 @@ theorem not_preservesFiniteLimits_quasicoherentInclusion_of_isTerminal (hx : IsT
   rw [Functor.map_nsmul, CategoryTheory.Functor.map_id] at h2
   apply hnot
   rw [nsmul_id_eq_inv_comp_nsmul_id_comp_hom e]
-  have : Mono e.inv := IsIso.mono_of_iso _
-  have : Mono e.hom := IsIso.mono_of_iso _
-  exact mono_comp _ _
+  infer_instance
 end AlgebraicGeometry.FibredSite
 
 namespace AlgebraicGeometry.AssociatedModuleNotExact
@@ -195,16 +191,13 @@ theorem mono_two_nsmul_unitQuasicoherentOnSite :
         (associatedModule B .fppf).map (2 • 𝟙 unitModule.{u}) :=
       congrArg (associatedModule B .fppf).map iota_map_two_nsmul.{u}
     simp only [Functor.map_comp, hE, Functor.map_nsmul, CategoryTheory.Functor.map_id]
-    change _ = (associatedModuleUnitIso B .fppf).inv ≫
+    show _ = (associatedModuleUnitIso B .fppf).inv ≫
       (associatedModule B .fppf).map (2 • 𝟙 unitModule.{u}) ≫
       (associatedModuleUnitIso B .fppf).hom
     rw [Functor.map_nsmul, CategoryTheory.Functor.map_id]
     exact nsmul_id_eq_inv_comp_nsmul_id_comp_hom _ _
   rw [h]
-  have : Mono e0.inv := IsIso.mono_of_iso _
-  have : Mono e0.hom := IsIso.mono_of_iso _
-  have : Mono (E.functor.map (2 • 𝟙 unitQcoh.{u})) := E.functor.map_mono _
-  exact mono_comp _ _
+  infer_instance
 
 end AlgebraicGeometry.AssociatedModuleNotExact
 

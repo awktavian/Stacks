@@ -111,9 +111,9 @@ theorem isOpenImmersion_spacesOverSmallerBaseFunctor_iff
     (u : B.obj hW ⟶ B.obj hS') (hg : h ≫ g = u)
     (F : (BigFppfOver B W hW)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B W hW F) :
     IsOpenImmersion B S' hS'
-        (((spacesOverSmallerBaseFunctor B W S' hW hS' u).obj ⟨F, hF⟩).obj.hom) ↔
+        (((spacesOverSmallerBaseFunctor B W S' hW hS' u).obj ⟨F, hF⟩).1.hom) ↔
       IsOpenImmersion B S hS
-        (((spacesOverSmallerBaseFunctor B W S hW hS h).obj ⟨F, hF⟩).obj.hom) := by
+        (((spacesOverSmallerBaseFunctor B W S hW hS h).obj ⟨F, hF⟩).1.hom) := by
   subst hg
   have _ := isOpenImmersion_respectsIso B S hS
   have _ := isOpenImmersion_respectsIso B S' hS'
@@ -144,14 +144,14 @@ theorem isOpenImmersion_changeBaseHom_iff
       IsOpenImmersion B S hS f := by
   constructor
   · intro hbig U y hy F hF ⟨E⟩
-    exact (Space.isOpenImmersion_spacesOverSmallerBaseFunctor_iff B U.left.obj S U.left.property hS
+    exact (Space.isOpenImmersion_spacesOverSmallerBaseFunctor_iff B U.left.1 S U.left.2 hS
       U.hom S' hS' g (U.hom ≫ g) rfl F hF).1 (hbig ((Over.map g).obj U) y
         (comp_changeBase_p_eq_map B S S' hS hS' g 𝒴.val U y hy) F hF
         ⟨TwoFibreProductOver.unrelocalizeFstEquivalenceOver_trans g hy f.hom.w E⟩)
   · intro hsmall U' y hy' F hF ⟨E'⟩
     obtain ⟨h₀, hy, hg⟩ := exists_comp_p_eq_map_of_changeBase B S S' hS hS' g 𝒴.val U' y hy'
     rw [← hg, Over.mapComp_eq] at E'
-    exact (Space.isOpenImmersion_spacesOverSmallerBaseFunctor_iff B U'.left.obj S U'.left.property
+    exact (Space.isOpenImmersion_spacesOverSmallerBaseFunctor_iff B U'.left.1 S U'.left.2
       hS h₀ S' hS' g U'.hom hg F hF).2
         (hsmall (Over.mk h₀) y hy F hF
           ⟨TwoFibreProductOver.fstEquivalenceOver_trans g hy f.hom.w E'⟩)
@@ -319,9 +319,9 @@ theorem isSmooth_structureMorphism_iff_changeBase (𝒳 : AlgebraicStacks.{u, w}
       let Y : Over U := (Over.iteratedSliceBackward U).obj
         ((Over.iteratedSliceForward ((Over.map g).obj U)).obj (Over.mk (𝟙 _)))
       have hY : 𝒳.val.val.p.obj (f.obj Y) = (Over.forget U).obj Y := Functor.congr_obj f.w Y
-      change Smooth (B.inclusion.map (𝒳.val.val.p.obj (f.obj Y)).hom) ↔ _
+      show Smooth (B.inclusion.map (𝒳.val.val.p.obj (f.obj Y)).hom) ↔ _
       rw [hY]
-      change Smooth (B.inclusion.map (𝟙 _ ≫ U.hom)) ↔ _
+      show Smooth (B.inclusion.map (𝟙 _ ≫ U.hom)) ↔ _
       rw [Category.id_comp]
     rw [← hcomp]
     exact isSmooth_iff_isSmooth_comp_of_relative B S' hS' a' _ hrep'

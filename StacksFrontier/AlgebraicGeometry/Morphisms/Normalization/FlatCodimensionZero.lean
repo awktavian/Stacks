@@ -98,27 +98,27 @@ lemma finite_genericPoints_of_flat_locallyOfFiniteType_affine
   classical
   have hSg : (genericPoints S).Finite := genericPoints.finite hS
   have : Finite (genericPoints S) := hSg
-  have hfg : ∀ η : genericPoints S, (genericPoints (f.fiber η.val)).Finite := by
+  have hfg : ∀ η : genericPoints S, (genericPoints (f.fiber η.1)).Finite := by
     intro η
-    have : LocallyOfFiniteType (f.fiberToSpecResidueField η.val) := by
+    have : LocallyOfFiniteType (f.fiberToSpecResidueField η.1) := by
       dsimp [Scheme.Hom.fiberToSpecResidueField, Scheme.Hom.fiber]
       infer_instance
-    have : IsLocallyNoetherian (f.fiber η.val) :=
-      LocallyOfFiniteType.isLocallyNoetherian (f.fiberToSpecResidueField η.val)
-    have : IsNoetherian (f.fiber η.val) := AlgebraicGeometry.IsNoetherian.mk
+    have : IsLocallyNoetherian (f.fiber η.1) :=
+      LocallyOfFiniteType.isLocallyNoetherian (f.fiberToSpecResidueField η.1)
+    have : IsNoetherian (f.fiber η.1) := AlgebraicGeometry.IsNoetherian.mk
     exact genericPoints.finite finite_irreducibleComponents_of_isNoetherian
-  have (η : genericPoints S) : Finite (genericPoints (f.fiber η.val)) := hfg η
-  let g : genericPoints T → Σ η : genericPoints S, genericPoints (f.fiber η.val) := fun x =>
-    let η : genericPoints S := ⟨f x.val,
-      genericPoints_map_of_generalizingMap f (Flat.generalizingMap f) x.property⟩
-    ⟨η, ⟨(f.fiberHomeo η.val).symm ⟨x.val, by simp [η]⟩,
-      genericPoint_mem_fiber_of_genericPoint f x.val x.property η.val rfl⟩⟩
+  have (η : genericPoints S) : Finite (genericPoints (f.fiber η.1)) := hfg η
+  let g : genericPoints T → Σ η : genericPoints S, genericPoints (f.fiber η.1) := fun x =>
+    let η : genericPoints S := ⟨f x.1,
+      genericPoints_map_of_generalizingMap f (Flat.generalizingMap f) x.2⟩
+    ⟨η, ⟨(f.fiberHomeo η.1).symm ⟨x.1, by simp [η]⟩,
+      genericPoint_mem_fiber_of_genericPoint f x.1 x.2 η.1 rfl⟩⟩
   apply Finite.of_injective g
   intro x y h
   apply Subtype.ext
   simpa [g, Scheme.Hom.fiberι_fiberHomeo_symm] using
-    congrArg (fun z : Σ η : genericPoints S, genericPoints (f.fiber η.val) =>
-      f.fiberι z.1.val z.2.val) h
+    congrArg (fun z : Σ η : genericPoints S, genericPoints (f.fiber η.1) =>
+      f.fiberι z.1.1 z.2.1) h
 
 /-- A generic point of an irreducible component of a scheme that lies in an open subscheme is
 a generic point of an irreducible component of that open subscheme. -/
@@ -133,11 +133,11 @@ lemma genericPoints_of_open
     congr 1
     ext z
     simp only [Set.mem_preimage, Set.mem_singleton_iff]
-    change z.val = x ↔ z = y
+    show z.1 = x ↔ z = y
     exact ⟨fun h => Subtype.ext h, congrArg Subtype.val⟩
   have hirr : U.ι ⁻¹' closure ({x} : Set X) ∈ irreducibleComponents U.toScheme :=
     preimage_mem_irreducibleComponents hgen he ⟨x, subset_closure (Set.mem_singleton _), y, rfl⟩
-  change closure {y} ∈ irreducibleComponents U.toScheme
+  show closure {y} ∈ irreducibleComponents U.toScheme
   rw [← hpre]
   exact hirr
 
@@ -157,22 +157,22 @@ lemma finite_irreducibleComponents_of_finite_open_cover
     (irreducibleComponents X).Finite := by
   classical
   have (i : ι) : Finite (genericPoints (U i).toScheme) := genericPoints.finite (hfin i)
-  have chooseIndex : ∀ η : genericPoints X, ∃ i : ι, η.val ∈ (U i : Set X) := by
+  have chooseIndex : ∀ η : genericPoints X, ∃ i : ι, η.1 ∈ (U i : Set X) := by
     intro η
     exact Set.mem_iUnion.mp (hcover (Set.mem_univ _))
   choose i hi using chooseIndex
   let q : genericPoints X → Σ i : ι, genericPoints (U i).toScheme := fun η =>
-    ⟨i η, ⟨⟨η.val, by simpa using hi η⟩,
-      genericPoints_of_open X (U (i η)) η.val (by simpa using hi η) η.property⟩⟩
-  let ev : (Σ i : ι, genericPoints (U i).toScheme) → X := fun z => (U z.1).ι z.2.val
+    ⟨i η, ⟨⟨η.1, by simpa using hi η⟩,
+      genericPoints_of_open X (U (i η)) η.1 (by simpa using hi η) η.2⟩⟩
+  let ev : (Σ i : ι, genericPoints (U i).toScheme) → X := fun z => (U z.1).ι z.2.1
   have hfinite : (genericPoints X).Finite := by
     apply Finite.of_injective q
     intro η θ heq
     apply Subtype.ext
     calc
-      η.val = ev (q η) := rfl
+      η.1 = ev (q η) := rfl
       _ = ev (q θ) := congrArg ev heq
-      _ = θ.val := rfl
+      _ = θ.1 := rfl
   exact finite_irreducibleComponents_of_finite_genericPoints X hfinite
 
 /-- **Stacks Project, Tag 0GMC, representable case.** A flat morphism of schemes carries a
@@ -199,8 +199,8 @@ public theorem finite_irreducibleComponents_of_flat_locallyOfFiniteType
   classical
   let W : Scheme.{u} := U.toScheme
   let g : W ⟶ S := U.ι ≫ f
-  let I := {p : S.affineOpens × W.affineOpens // p.2.val ≤ g ⁻¹ᵁ p.1.val}
-  let A (i : I) : W.Opens := i.val.2.val
+  let I := {p : S.affineOpens × W.affineOpens // p.2.1 ≤ g ⁻¹ᵁ p.1.1}
+  let A (i : I) : W.Opens := i.1.2.1
   have hcover : (Set.univ : Set W) ⊆ ⋃ i : I, (A i : Set W) := by
     intro x hx
     obtain ⟨_, ⟨V₀, hV₀, rfl⟩, hxV, -⟩ :=
@@ -208,26 +208,26 @@ public theorem finite_irreducibleComponents_of_flat_locallyOfFiniteType
     let V : S.affineOpens := ⟨V₀, hV₀⟩
     obtain ⟨_, ⟨Z, hZ, rfl⟩, hxZ, hZW⟩ :=
       W.isBasis_affineOpens.exists_subset_of_mem_open
-        (show x ∈ g ⁻¹ᵁ V.val from hxV) (V.val.isOpen.preimage g.continuous)
+        (show x ∈ g ⁻¹ᵁ V.1 from hxV) (V.1.isOpen.preimage g.continuous)
     let i : I := ⟨(V, ⟨Z, hZ⟩), hZW⟩
     exact Set.mem_iUnion.mpr ⟨i, hxZ⟩
   have : CompactSpace W := isCompact_iff_compactSpace.mp (by simpa [W] using hU)
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover
     (fun i : I => (A i : Set W)) (fun i => (A i).isOpen) hcover
   let J := {i : I // i ∈ t}
-  let A' (i : J) : W.Opens := A i.val
+  let A' (i : J) : W.Opens := A i.1
   have hcover' : (Set.univ : Set W) ⊆ ⋃ i : J, (A' i : Set W) := by
     intro x hx
     obtain ⟨i, hit, hix⟩ := Set.mem_iUnion₂.mp (ht hx)
     exact Set.mem_iUnion.mpr ⟨⟨i, hit⟩, hix⟩
   have hfin' : ∀ i : J, (irreducibleComponents (A' i).toScheme).Finite := by
     intro i
-    let V : S.affineOpens := i.val.val.1
-    let Z : W.affineOpens := i.val.val.2
-    let hZV : Z.val ≤ g ⁻¹ᵁ V.val := i.val.property
-    let q := g.resLE V.val Z.val hZV
-    have hV : (irreducibleComponents V.val).Finite :=
-      hS V.val (by simpa using V.property.isCompact)
+    let V : S.affineOpens := i.1.1.1
+    let Z : W.affineOpens := i.1.1.2
+    let hZV : Z.1 ≤ g ⁻¹ᵁ V.1 := i.1.2
+    let q := g.resLE V.1 Z.1 hZV
+    have hV : (irreducibleComponents V.1).Finite :=
+      hS V.1 (by simpa using V.2.isCompact)
     have : Flat q := by dsimp [q]; infer_instance
     have : LocallyOfFiniteType q := by dsimp [q]; infer_instance
     exact finite_irreducibleComponents_of_finite_genericPoints _

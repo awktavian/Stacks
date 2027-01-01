@@ -72,17 +72,17 @@ variable {Z X : Scheme.{u}}
 is the identity `fⁿ⁺¹ = fⁿ · f¹` read through the local presentations. -/
 theorem homogeneousProd_localMap_eq_localMap_pow {i : Z ⟶ X} [IsImmersion i]
     (D : ConormalAlgebraData i) (U : X.affineOpens)
-    (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl)) {f : Γ(X, U.val)}
+    (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl)) {f : Γ(X, U.1)}
     (hf : chartIdeal i U = Ideal.span {f}) (n : ℕ) :
-    D.algebra.toPresheafGradedAlgebra.homogeneousProd (op (i ⁻¹ᵁ U.val)) n
+    D.algebra.toPresheafGradedAlgebra.homogeneousProd (op (i ⁻¹ᵁ U.1)) n
         (fun _ => D.localMap U hU 1 (chartIdealPowGen i U hf 1)) =
       D.localMap U hU n (chartIdealPowGen i U hf n) := by
   induction n with
   | zero =>
     exact (D.localMap_one U hU (chartIdealPowGen i U hf 0) (by simp)).symm
   | succ n ih =>
-    change (D.algebra.mul (n : ℤ) 1).app (op (i ⁻¹ᵁ U.val))
-        (D.algebra.toPresheafGradedAlgebra.homogeneousProd (op (i ⁻¹ᵁ U.val)) n
+    show (D.algebra.mul (n : ℤ) 1).app (op (i ⁻¹ᵁ U.1))
+        (D.algebra.toPresheafGradedAlgebra.homogeneousProd (op (i ⁻¹ᵁ U.1)) n
           (fun _ => D.localMap U hU 1 (chartIdealPowGen i U hf 1)))
         (D.localMap U hU 1 (chartIdealPowGen i U hf 1)) = _
     rw [ih]
@@ -131,11 +131,11 @@ end PresheafOfModulesAux
 /-- Over a principal chart, the `n`-fold ordered product of the degree-one class of `f`, as a
 section of the sectionwise degree-`n` symmetric power of the conormal sheaf. -/
 def chartSymmetricProd (i : Z ⟶ X) [IsImmersion i] (U : X.affineOpens)
-    (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl)) {f : Γ(X, U.val)}
+    (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl)) {f : Γ(X, U.1)}
     (hf : chartIdeal i U = Ideal.span {f}) (n : ℕ) :
     (PresheafOfModules.symPowInt (n : ℤ)
-      (conormalSheafDegreeOne i).val).obj (op (i ⁻¹ᵁ U.val)) :=
-  (conormalSheafDegreeOne i).val.symmetricAlgebraProd n (op (i ⁻¹ᵁ U.val))
+      (conormalSheafDegreeOne i).val).obj (op (i ⁻¹ᵁ U.1)) :=
+  (conormalSheafDegreeOne i).val.symmetricAlgebraProd n (op (i ⁻¹ᵁ U.1))
     fun _ => (conormalAlgebra i).localMap U hU 1 (chartIdealPowGen i U hf 1)
 
 /-- **Over a principal chart every section of the sectionwise degree-`n` symmetric power of the
@@ -145,14 +145,14 @@ conormal sheaf is generated over the chart by that degree-one class
 `Stacks.Conormal.PresheafOfModulesAux.exists_smul_symmetricAlgebraProd_const` passes that to the
 symmetric powers. -/
 theorem exists_smul_chartSymmetricProd (i : Z ⟶ X) [IsImmersion i] (U : X.affineOpens)
-    (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl)) {f : Γ(X, U.val)}
+    (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl)) {f : Γ(X, U.1)}
     (hf : chartIdeal i U = Ideal.span {f}) (n : ℕ)
     (a : (PresheafOfModules.symPowInt (n : ℤ)
-      (conormalSheafDegreeOne i).val).obj (op (i ⁻¹ᵁ U.val))) :
-    ∃ r : (Z.sheaf.obj ⋙ forget₂ CommRingCat RingCat).obj (op (i ⁻¹ᵁ U.val)),
+      (conormalSheafDegreeOne i).val).obj (op (i ⁻¹ᵁ U.1))) :
+    ∃ r : (Z.sheaf.obj ⋙ forget₂ CommRingCat RingCat).obj (op (i ⁻¹ᵁ U.1)),
       r • chartSymmetricProd i U hU hf n = a :=
   PresheafOfModulesAux.exists_smul_symmetricAlgebraProd_const (conormalSheafDegreeOne i).val
-    (op (i ⁻¹ᵁ U.val)) ((conormalAlgebra i).localMap U hU 1 (chartIdealPowGen i U hf 1))
+    (op (i ⁻¹ᵁ U.1)) ((conormalAlgebra i).localMap U hU 1 (chartIdealPowGen i U hf 1))
     (fun m => (conormalAlgebra i).exists_smul_localMap_pow U hU hf 1 m) n a
 
 /-! ### The canonical map on the product -/
@@ -165,34 +165,34 @@ product of degree-one generators is the ordered product of their images
 on degree-one generators, and the `n`-fold product of the degree-one class of `f` in the conormal
 algebra is the class of `fⁿ`. -/
 theorem conormalSymmetricHom_app_sheafifyUnit_prod (i : Z ⟶ X) [IsImmersion i]
-    (U : X.affineOpens) (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl))
-    {f : Γ(X, U.val)} (hf : chartIdeal i U = Ideal.span {f}) (n : ℕ) :
-    PresheafOfModules.Hom.app ((conormalSymmetricHom i).app (n : ℤ)).val (op (i ⁻¹ᵁ U.val))
+    (U : X.affineOpens) (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl))
+    {f : Γ(X, U.1)} (hf : chartIdeal i U = Ideal.span {f}) (n : ℕ) :
+    PresheafOfModules.Hom.app ((conormalSymmetricHom i).app (n : ℤ)).val (op (i ⁻¹ᵁ U.1))
         (PresheafOfModules.Hom.app
           (PresheafOfModules.sheafifyUnit (𝟙 Z.ringCatSheaf.obj)
             (PresheafOfModules.symPowInt (n : ℤ) (conormalSheafDegreeOne i).val))
-          (op (i ⁻¹ᵁ U.val)) (chartSymmetricProd i U hU hf n)) =
+          (op (i ⁻¹ᵁ U.1)) (chartSymmetricProd i U hU hf n)) =
       (conormalAlgebra i).localMap U hU n (chartIdealPowGen i U hf n) := by
   have h1 : PresheafOfModules.Hom.app
         (PresheafOfModules.sheafifyUnit (𝟙 Z.ringCatSheaf.obj)
           (PresheafOfModules.symPowInt (n : ℤ) (conormalSheafDegreeOne i).val))
-        (op (i ⁻¹ᵁ U.val)) (chartSymmetricProd i U hU hf n) =
+        (op (i ⁻¹ᵁ U.1)) (chartSymmetricProd i U hU hf n) =
       (conormalSymmetricAlgebra i).toPresheafGradedAlgebra.homogeneousProd
-        (op (i ⁻¹ᵁ U.val)) n (fun _ =>
+        (op (i ⁻¹ᵁ U.1)) n (fun _ =>
           PresheafOfModules.Hom.app
             (Scheme.Modules.symmetricAlgebraGen Z (conormalSheafDegreeOne i)).val
-            (op (i ⁻¹ᵁ U.val))
+            (op (i ⁻¹ᵁ U.1))
             ((conormalAlgebra i).localMap U hU 1 (chartIdealPowGen i U hf 1))) :=
     SheafOfModules.sheafifyUnit_prod_ι (Opens.grothendieckTopology (Z : TopCat))
-      (Osharp := Z.sheaf) (conormalSheafDegreeOne i) n (op (i ⁻¹ᵁ U.val))
+      (Osharp := Z.sheaf) (conormalSheafDegreeOne i) n (op (i ⁻¹ᵁ U.1))
       (fun _ => (conormalAlgebra i).localMap U hU 1 (chartIdealPowGen i U hf 1))
   refine Eq.trans (congrArg (PresheafOfModules.Hom.app
-    ((conormalSymmetricHom i).app (n : ℤ)).val (op (i ⁻¹ᵁ U.val))) h1) ?_
+    ((conormalSymmetricHom i).app (n : ℤ)).val (op (i ⁻¹ᵁ U.1))) h1) ?_
   refine Eq.trans (SheafOfModules.GradedAlgebra.UnitalHom.app_homogeneousProd
-    (conormalSymmetricHom i) (op (i ⁻¹ᵁ U.val)) n _) ?_
+    (conormalSymmetricHom i) (op (i ⁻¹ᵁ U.1)) n _) ?_
   refine Eq.trans (congrArg
-    ((conormalAlgebra i).algebra.toPresheafGradedAlgebra.homogeneousProd (op (i ⁻¹ᵁ U.val)) n)
-    (funext fun _ => conormalSymmetricHom_app_one_symmetricAlgebraGen i (i ⁻¹ᵁ U.val) _)) ?_
+    ((conormalAlgebra i).algebra.toPresheafGradedAlgebra.homogeneousProd (op (i ⁻¹ᵁ U.1)) n)
+    (funext fun _ => conormalSymmetricHom_app_one_symmetricAlgebraGen i (i ⁻¹ᵁ U.1) _)) ?_
   exact homogeneousProd_localMap_eq_localMap_pow (conormalAlgebra i) U hU hf n
 
 end Stacks.Conormal

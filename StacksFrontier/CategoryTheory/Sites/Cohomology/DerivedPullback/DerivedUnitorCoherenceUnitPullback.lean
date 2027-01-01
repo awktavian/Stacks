@@ -77,8 +77,10 @@ corepresentability isomorphism, and so proves it invertible outright.
 caller, and `derivedPullbackUnitIso` is that construction at Mathlib's comparison.
 
 **The ringed site presenting the ringed topos.** `isFlat_unit` and `isFlat_of_isZero` are stated
-for an `AlgebraicGeometry.RingedSite`; they apply to the ringed topos as it stands, a ringed
-topos being the ringed site presenting it.
+for an `AlgebraicGeometry.RingedSite`, which carries the same three fields as an
+`AlgebraicGeometry.RingedTopos`; they are used here at the ringed site built from those fields,
+written out rather than going through `AlgebraicGeometry.RingedTopos.toRingedSite` so as not to
+import the locally-ringed-sites development for a reassociation of three fields.
 
 ## References
 
@@ -101,7 +103,7 @@ universe u
 
 section Flatness
 
-variable (Y : RingedSite.{u, u, u})
+variable (Y : RingedTopos.{u, u, u})
   [HasSheafify Y.J AddCommGrpCat.{u}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
 /-- **The complex `𝒪[0]` has flat terms.** In degree zero the term is the structure sheaf,
@@ -119,8 +121,10 @@ theorem isFlat_single_unit_X (i : ℤ) :
     exact Stacks.SheafOfModules.FlatRetract.isFlat_of_iso Y.O
       (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) (0 : ℤ)
         (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))).symm
-      (Stacks.SheafOfModules.DerivedTensorProduct.isFlat_unit (Y := Y))
-  · exact Stacks.SheafOfModules.DerivedTensorProduct.isFlat_of_isZero (Y := Y) _
+      (Stacks.SheafOfModules.DerivedTensorProduct.isFlat_unit
+        (Y := ⟨Y.C, Y.J, Y.O⟩))
+  · exact Stacks.SheafOfModules.DerivedTensorProduct.isFlat_of_isZero
+      (Y := ⟨Y.C, Y.J, Y.O⟩) _
       (HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) 0 _ i h)
 
 end Flatness
@@ -131,7 +135,7 @@ section Derived
 
 attribute [local instance] HasDerivedCategory.standard
 
-variable {X Y : RingedSite.{u, u, u}}
+variable {X Y : RingedTopos.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]

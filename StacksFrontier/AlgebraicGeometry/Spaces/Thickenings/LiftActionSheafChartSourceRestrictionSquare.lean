@@ -78,9 +78,8 @@ throughout, and three devices put it there, all three load-bearing:
   factorization's three factors are at *mixed* readings — its outer two at the chart's object of
   the site and its middle one at `ChartLiftPresentation.sub`, and its last factor is itself mixed,
   with `AlgebraicGeometry.Space.representedAssociatedModule` at the first spelling and the inverse
-  image at the second — so no instantiation of the three constituent squares produces them:
-  whichever reading the squares are pinned to, one of the two holes has to cross the junction inside
-  a
+  image at the second — so no instantiation of the three constituent squares produces them: whichever
+  reading the squares are pinned to, one of the two holes has to cross the junction inside a
   composite.  That is an `isDefEq` timeout which survives 1 000 000 heartbeats, with
   `CategoryTheory.Functor.leftAdjoint` and `structureSheaf` in its unfolding counts.
 * **Rewriting the assembled square** with `chartSourceIso_eq`: `rw` is a `whnf` timeout at the
@@ -115,10 +114,10 @@ variable {Bb X' Y : AlgebraicSpaces C S hS}
 
 namespace ChartLiftPresentation.Restriction
 
-variable {p : X' ⟶ Bb} {q : Y ⟶ Bb} {Z : ClosedSubspaces C S hS X'.obj}
-  {a : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS) ⟶ Y}
-  {U' : SmallEtale C S hS X'.obj} {P : ChartLiftPresentation C S hS p q a.hom U'}
-  {V' : SmallEtale C S hS X'.obj} (R : Restriction P V')
+variable {p : X' ⟶ Bb} {q : Y ⟶ Bb} {Z : ClosedSubspaces C S hS X'.1}
+  {a : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS) ⟶ Y}
+  {U' : SmallEtale C S hS X'.1} {P : ChartLiftPresentation C S hS p q a.hom U'}
+  {V' : SmallEtale C S hS X'.1} (R : Restriction P V')
 
 /-- **The source comparison at a presented chart is natural in the restriction.**  The inverse
 image along the morphism of presented charts of
@@ -148,111 +147,111 @@ theorem chartSourceIso_hom_square
       (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme C S hS)).presheaf P.bseChart) :
     (modulePullback C S hS (schemeSpaceMap ((SmallEtale.toOver C S hS
-                  (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS).obj).map
+                  (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS).1).map
               (R.subEtaleChartMap (Z := Z) (a := a))))).map
           ((chartSourceIso C S hS P hw hv).hom :
             (modulePullback C S hS
-                (chartToSpace C S hS (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS)
+                (chartToSpace C S hS (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS)
                     (P.subEtaleChart (Z := Z) (a := a)) :
                   schemeSpace ((SmallEtale.toOver C S hS
-                    (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS).obj).obj
+                    (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS).1).obj
                     (P.subEtaleChart (Z := Z) (a := a))) ⟶
-                    (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS))).obj
+                    (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS))).obj
               ((modulePullback C S hS a).obj (sheafOfDifferentials C S hS q)) ⟶
             (representedAssociatedModule C S hS
                 ((SmallEtale.toOver C S hS
-                  (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS).obj).obj
+                  (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS).1).obj
                   (P.subEtaleChart (Z := Z) (a := a)))
                 (schemeSpace ((SmallEtale.toOver C S hS
-                  (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS).obj).obj
+                  (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS).1).obj
                   (P.subEtaleChart (Z := Z) (a := a)))).property).obj
               (Stacks.Smooth.pullbackCotangentSheaf
                 ((BigFppfOver.toScheme C S hS).map P.chartHom)
                 ((BigFppfOver.toScheme C S hS).map
                   (X := ((SmallEtale.toOver C S hS
-                    (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS).obj).obj
+                    (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS).1).obj
                     (P.subEtaleChart (Z := Z) (a := a))))
                   (P.incl ≫ P.liftHom)))) ≫
         ((representedAssociatedModulePullbackIso C S hS
                 ((SmallEtale.toOver C S hS
-                  (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS).obj).map
+                  (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS).1).map
                   (R.subEtaleChartMap (Z := Z) (a := a)))
                 (relativelyRepresentable_yoneda_map C S hS
                   ((SmallEtale.toOver C S hS
-                  (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS).obj).map
+                  (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS).1).map
                     (R.subEtaleChartMap (Z := Z) (a := a))))
                 ((Scheme.Modules.pullback ((BigFppfOver.toScheme C S hS).map
                       (X := (SmallEtale.toOver C S hS
-                  (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS).obj).obj
+                  (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS).1).obj
                         (P.subEtaleChart (Z := Z) (a := a)))
                       (P.incl ≫ P.liftHom))).obj
                   (Stacks.Smooth.cotangentSheaf
                     ((BigFppfOver.toScheme C S hS).map P.chartHom)))).hom ≫
           (representedAssociatedModule C S hS
               ((SmallEtale.toOver C S hS
-                  (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS).obj).obj
+                  (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS).1).obj
                 (R.presentation.subEtaleChart (Z := Z) (a := a)))
               (schemeSpace ((SmallEtale.toOver C S hS
-                  (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS).obj).obj
+                  (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS).1).obj
                 (R.presentation.subEtaleChart (Z := Z) (a := a)))).property).map
             (Stacks.Smooth.pullbackCotangentCompHom
               ((BigFppfOver.toScheme C S hS).map P.chartHom)
               ((BigFppfOver.toScheme C S hS).map
                 (X := (SmallEtale.toOver C S hS
-                  (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS).obj).obj
+                  (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS).1).obj
                   (P.subEtaleChart (Z := Z) (a := a))) (P.incl ≫ P.liftHom))
               ((BigFppfOver.toScheme C S hS).map
                 ((SmallEtale.toOver C S hS
-                  (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS).obj).map
+                  (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS).1).map
                   (R.subEtaleChartMap (Z := Z) (a := a))))
               ((BigFppfOver.toScheme C S hS).map
                 (X := (SmallEtale.toOver C S hS
-                  (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS).obj).obj
+                  (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS).1).obj
                   (R.presentation.subEtaleChart (Z := Z) (a := a)))
                 (R.presentation.incl ≫ R.presentation.liftHom))
               R.subMapScheme_comp_redHomScheme)) =
       ((modulePullbackCompIso C S hS
               (schemeSpaceMap ((SmallEtale.toOver C S hS
-                  (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS).obj).map
+                  (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS).1).map
                 (R.subEtaleChartMap (Z := Z) (a := a))))
-              (chartToSpace C S hS (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS)
+              (chartToSpace C S hS (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS)
                   (P.subEtaleChart (Z := Z) (a := a)) :
                 schemeSpace ((SmallEtale.toOver C S hS
-                  (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS).obj).obj
+                  (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS).1).obj
                     (P.subEtaleChart (Z := Z) (a := a))) ⟶
-                  (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS))).hom.app
+                  (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS))).hom.app
             ((modulePullback C S hS a).obj (sheafOfDifferentials C S hS q)) ≫
           eqToHom (congrArg
             (fun g : schemeSpace ((SmallEtale.toOver C S hS
-                  (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS).obj).obj
+                  (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS).1).obj
                   (R.presentation.subEtaleChart (Z := Z) (a := a))) ⟶
-                (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS) =>
+                (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS) =>
               (modulePullback C S hS a ⋙ modulePullback C S hS g).obj
                 (sheafOfDifferentials C S hS q))
             (schemeSpaceMap_toOver_comp_chartToSpace C S hS
-              (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS)
+              (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS)
               (R.subEtaleChartMap (Z := Z) (a := a))))) ≫
         ((chartSourceIso C S hS R.presentation hw hv).hom :
             (modulePullback C S hS
-                (chartToSpace C S hS (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS)
+                (chartToSpace C S hS (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS)
                     (R.presentation.subEtaleChart (Z := Z) (a := a)) :
                   schemeSpace ((SmallEtale.toOver C S hS
-                    (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS).obj).obj
+                    (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS).1).obj
                     (R.presentation.subEtaleChart (Z := Z) (a := a))) ⟶
-                    (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS))).obj
+                    (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS))).obj
               ((modulePullback C S hS a).obj (sheafOfDifferentials C S hS q)) ⟶
             (representedAssociatedModule C S hS
                 ((SmallEtale.toOver C S hS
-                  (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS).obj).obj
+                  (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS).1).obj
                   (R.presentation.subEtaleChart (Z := Z) (a := a)))
                 (schemeSpace ((SmallEtale.toOver C S hS
-                  (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS).obj).obj
+                  (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS).1).obj
                   (R.presentation.subEtaleChart (Z := Z) (a := a)))).property).obj
               (Stacks.Smooth.pullbackCotangentSheaf
                 ((BigFppfOver.toScheme C S hS).map P.chartHom)
                 ((BigFppfOver.toScheme C S hS).map
                   (X := ((SmallEtale.toOver C S hS
-                    (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS).obj).obj
+                    (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS).1).obj
                     (R.presentation.subEtaleChart (Z := Z) (a := a))))
                   (R.presentation.incl ≫ R.presentation.liftHom)))) :=
   (congrArg ((modulePullback C S hS (schemeSpaceMap _)).map · ≫ _)

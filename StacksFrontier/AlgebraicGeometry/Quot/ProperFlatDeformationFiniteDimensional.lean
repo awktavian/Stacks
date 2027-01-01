@@ -84,7 +84,7 @@ theorem finiteDimensional_tangentSpace :
     letI : Fact (IsPredeformationCategory
         (BasedCategory.ofFunctor (predeformation x₀ hx₀).projection).p) :=
       ⟨(isDeformationCategory_predeformation x₀ hx₀).predeformation⟩
-    letI : Fact (SchlessingerConditionS2 (Functor.Elements.π
+    letI : Fact (SchlessingerConditionS2 (CategoryOfElements.π
         (isomorphismClasses (BasedCategory.ofFunctor (predeformation x₀ hx₀).projection)
           (isDeformationCategory_predeformation x₀ hx₀).predeformation.cofibered))) :=
       ⟨tangentConditionS2.{u, u, u} (isDeformationCategory_predeformation x₀ hx₀)⟩
@@ -122,7 +122,7 @@ theorem finiteDimensional_infinitesimalAutomorphisms
   have hDef := isDeformationCategory_spaceProjection x₀ hx₀
   let y' : (spaceProjection x₀ hx₀).Fiber (residueFieldObject.{u, u, u} (ULift.{u} ℤ) k) :=
     ⟨(toSpaceDeformationFunctor x₀ hx₀).obj y, hy⟩
-  let Q := chosenPushforwardsAtOfCofiberedInGroupoids hDef.predeformation.cofibered y'.val
+  let Q := chosenPushforwardsAtOfCofiberedInGroupoids hDef.predeformation.cofibered y'.1
   refine finiteDimensional_infinitesimalAutomorphismLinearLift_of_localized hD.satisfiesRS PF ?_
   refine finiteDimensional_localizedAutomorphismFunctorTangent_of_faithful
     (p := (predeformation x₀ hx₀).projection) (q := spaceProjection x₀ hx₀)
@@ -148,9 +148,9 @@ theorem projection_obj_eq_of_eq_algebraOver :
     letI : Algebra (ULift.{u} ℤ) k := ULift.algebra' ℤ k
     (projection B hZ).obj x =
       Over.mk (Spec.map (CommRingCat.ofHom (algebraMap (ULift.{u} ℤ) k)) ≫ 𝟙 integerBase) := by
-  change (Over.post B.inclusion).obj ((cartesianProperFlatProjection B integerBase hZ).obj x) = _
+  show (Over.post B.inclusion).obj ((cartesianProperFlatProjection B integerBase hZ).obj x) = _
   rw [hx]
-  change Over.mk (B.inclusion.map (ObjectProperty.homMk toS : B.obj hk ⟶ B.obj hZ)) = _
+  show Over.mk (B.inclusion.map (ObjectProperty.homMk toS : B.obj hk ⟶ B.obj hZ)) = _
   congr 1
   exact specULiftZIsTerminal.hom_ext _ _
 

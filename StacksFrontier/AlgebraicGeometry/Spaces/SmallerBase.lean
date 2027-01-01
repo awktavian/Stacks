@@ -59,8 +59,7 @@ adjunction `CategoryTheory.OverShriek.relocalizeAdjunction` restricted to sheave
 Only the *forward* functor of the equivalence of Stacks 04SG is here. Its quasi-inverse is
 restriction along `CategoryTheory.Over.map g`. That restriction does preserve algebraic spaces —
 Stacks 03I5 part (1), `AlgebraicGeometry.isAlgebraicSpace_relocalizeRestrict` in
-`StacksFrontier/AlgebraicGeometry/Spaces/RestrictSmallerBase.lean`, proved there directly rather
-than
+`StacksFrontier/AlgebraicGeometry/Spaces/RestrictSmallerBase.lean`, proved there directly rather than
 through Theorem 02WW, which the library does not have — but the unit and counit exhibiting the two
 functors as an equivalence are still not assembled, so the equivalence itself is not yet available.
 The forward functor is what every relative-property statement of Chapters 100 and 101 — Stacks
@@ -212,8 +211,8 @@ noncomputable def spacesOverSmallerBaseFunctor :
     (ObjectProperty.ι (fun F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u => IsAlgebraicSpace B S hS F) ⋙
       (smallerBasePresheafEquivalence B S S' hS hS' g).functor)
     (fun F => isAlgebraicSpace_of_iso B S' hS'
-      ((smallerBasePresheafForgetIso B S S' hS hS' g).app F.obj)
-      (isAlgebraicSpace_viewOver B S S' hS hS' g F.obj F.property))
+      ((smallerBasePresheafForgetIso B S S' hS hS' g).app F.1)
+      (isAlgebraicSpace_viewOver B S S' hS hS' g F.1 F.2))
 
 /-- **Stacks 04SG, the forward functor is the lower-shriek extension.** Forgetting the structural
 morphism to the representable algebraic space of `S` turns
@@ -237,10 +236,10 @@ structural morphism of the image of `F` sends the section of the lower-shriek ex
 a factorization `ψ : T ⟶ S` to `ψ`. -/
 theorem spacesOverSmallerBaseFunctor_hom_app_forgetIso_inv_app
     (F : AlgebraicSpaces B S hS) (W : (BigFppfOver B S' hS')ᵒᵖ)
-    (s : ((OverShriek.relocalizePresheafFunctor g).obj F.obj).obj W) :
-    (((spacesOverSmallerBaseFunctor B S S' hS hS' g).obj F).obj.hom.app W)
+    (s : ((OverShriek.relocalizePresheafFunctor g).obj F.1).obj W) :
+    (((spacesOverSmallerBaseFunctor B S S' hS hS' g).obj F).1.hom.app W)
         (((spacesOverSmallerBaseFunctorForgetIso B S S' hS hS' g).inv.app F).app W s) =
-      Over.homMk s.val.1 s.property := by
+      Over.homMk s.1.1 s.2 := by
   apply Over.OverMorphism.ext
   rfl
 
@@ -254,9 +253,9 @@ section of the lower-shriek extension instead, and converting between the two me
 the comparison isomorphism by hand at every use. -/
 theorem spacesOverSmallerBaseFunctor_hom_app_left
     (F : AlgebraicSpaces B S hS) (W : (BigFppfOver B S' hS')ᵒᵖ)
-    (s : ((spacesOverSmallerBaseFunctor B S S' hS hS' g).obj F).obj.left.obj W) :
-    ((((spacesOverSmallerBaseFunctor B S S' hS hS' g).obj F).obj.hom.app W) s).left =
-      ((((spacesOverSmallerBaseFunctorForgetIso B S S' hS hS' g).hom.app F).app W) s).val.1 :=
+    (s : ((spacesOverSmallerBaseFunctor B S S' hS hS' g).obj F).1.left.obj W) :
+    ((((spacesOverSmallerBaseFunctor B S S' hS hS' g).obj F).1.hom.app W) s).left =
+      ((((spacesOverSmallerBaseFunctorForgetIso B S S' hS hS' g).hom.app F).app W) s).1.1 :=
   rfl
 
 end Spaces

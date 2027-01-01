@@ -28,15 +28,6 @@ attribute [local instance] ReasonableApproximation.schemeCutoff_isClosedUnderIso
   ReasonableApproximation.schemeCutoff_hasTerminal
   ReasonableApproximation.schemeCutoff_hasPullbacks
 
-/-- Pullbacks of presheaves on a category (instance search times out without this shortcut). -/
-local instance hasPullbacks_presheaf_QuotientStages
-    {C : Type (u + 1)} [Category.{u} C] : HasPullbacks (Cᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_QuotientStages
-    {C : Type (u + 1)} [Category.{u} C] {X Y Z : Cᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 namespace ReasonableApproximation
 
 open Cardinal in
@@ -178,11 +169,11 @@ theorem quotient_is_quasiCompact_quasiSeparated
     (MorphismProperty.relative_map_iff (F := yoneda) (P := P)).1 (hs R (𝟙 (yoneda.obj R)) hId)
   have hRelTarget : (relation B S hS source target).target =
       (Over.post B.inclusion).map target := by
-    change prod.lift _ _ ≫ prod.fst = _
+    show prod.lift _ _ ≫ prod.fst = _
     exact prod.lift_fst _ _
   have hRelSource : (relation B S hS source target).source =
       (Over.post B.inclusion).map source := by
-    change prod.lift _ _ ≫ prod.snd = _
+    show prod.lift _ _ ≫ prod.snd = _
     exact prod.lift_snd _ _
   let : Stacks.Groupoids.IsEtaleEquivalenceRelation
       (relation B S hS source target) := {
@@ -216,7 +207,7 @@ theorem quotient_is_quasiCompact_quasiSeparated
       MorphismProperty.inverseImage_isStableUnderBaseChange G _
     apply (MorphismProperty.relative_map_iff (F := yoneda) (P :=
       MorphismProperty.inverseImage (@QuasiCompact.{u} : MorphismProperty Scheme.{u}) G)).2
-    change QuasiCompact (G.map target)
+    show QuasiCompact (G.map target)
     infer_instance
   have hqKernel := quotientMap_isPullback B S hS source target
   have hKernelQC : (MorphismProperty.presheaf (MorphismProperty.inverseImage
@@ -394,7 +385,7 @@ theorem equivalence_bounded_chains
     funext x y
     exact propext (eqvGen_iff_bounded_chain f r hr hs hf (hN x)).symm
   rw [heq]
-  exact Relation.EqvGen.equivalence r
+  exact Relation.EqvGen.is_equivalence r
 
 /-- In a prespectral space, if every quasi-compact open is contained in an open satisfying `P`,
 then so is every compact set. -/

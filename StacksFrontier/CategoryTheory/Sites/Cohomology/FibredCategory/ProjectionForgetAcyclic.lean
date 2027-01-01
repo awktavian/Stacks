@@ -51,16 +51,6 @@ and the sheaf of rings and the module sections lie in the same universe.
 * [Stacks Project, Tag 0798](https://stacks.math.columbia.edu/tag/0798)
 -/
 
-attribute [local instance]
-  Stacks.Sites.FibredCategory.FibredCategorySituation.abelianInverseImage_isRightAdjoint
-attribute [local instance]
-  Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyBaseTopology
-attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyTopology
-attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.isCocontinuous
-attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.isContinuous
-attribute [local instance]
-  Stacks.Sites.FibredCategory.FibredCategorySituation.isGrothendieckAbelian_totalSheaves
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite CategoryTheory.Abelian
@@ -171,12 +161,9 @@ end Corepresentation
 section LowerShriekForget
 
 /-- The localized projection `π_U : C/U ⥤ D/p(U)` is continuous for the localized topologies. -/
-theorem localizedProjection_isContinuous (U : s.C) :
+instance localizedProjection_isContinuous (U : s.C) :
     (Over.post (X := U) s.p).IsContinuous (s.topology.over U) (s.base.J.over (s.p.obj U)) :=
   (localizedProjectionSection s U).isContinuous
-
-attribute [local instance]
-  Stacks.Sites.FibredCategory.FibredCategorySituation.localizedProjection_isContinuous
 
 /-- **The inverse image along the localized projection is fully faithful.** Restriction of
 abelian sheaves along `π_U : C/U ⥤ D/p(U)` has restriction along the cartesian section `σ` of
@@ -222,7 +209,7 @@ theorem isIso_localizedStructureSheafComparison (U : s.C) :
   set κ := Stacks.SheafOfModules.localizedStructureSheafComparison s.topology s.base.J s.p O U
   have hκ : adj.homEquiv _ _ κ = (SheafOfModules.toSheaf _).map
       (SheafOfModules.unitToPushforwardObjUnit φ) := by
-    change adj.homEquiv _ _
+    show adj.homEquiv _ _
       ((Stacks.SheafOfModules.lowerShriekForgetComparison (Over.post (X := U) s.p) φ).app _ ≫
         (SheafOfModules.toSheaf _).map (SheafOfModules.pullbackObjUnitToUnit φ)) = _
     rw [Adjunction.homEquiv_naturality_right]

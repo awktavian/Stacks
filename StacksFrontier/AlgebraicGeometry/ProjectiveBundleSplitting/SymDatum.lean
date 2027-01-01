@@ -85,6 +85,7 @@ namespace Stacks.ProjectiveBundleSplitting
 
 open Stacks.Divisors
 
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable {X : Scheme.{u}} (E : X.Modules) [E.IsQuasicoherent]
   [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} E]

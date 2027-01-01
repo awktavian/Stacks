@@ -56,6 +56,8 @@ namespace Scheme
 
 variable (X : Scheme.{u})
 
+attribute [instance] ProEtale.hasSheafify_proetale
+
 /-- The pointwise left Kan extensions along the inclusion of the small étale category exist for
 abelian presheaves: the comma categories are essentially small in the coefficient universe. -/
 instance hasPointwiseLeftKanExtension_etaleToProetale_addCommGrp
@@ -105,7 +107,6 @@ def proetaleUnderlyingSetIso
         X.smallEtaleTopology (Scheme.ProEt.topology X)).obj
         ((sheafCompose X.smallEtaleTopology
             (CategoryTheory.forget AddCommGrpCat.{max (u + 1) v})).obj F) :=
-  haveI := ProEtale.hasSheafify_proetale.{u, v} X
   (sheafCompose (Scheme.ProEt.topology X)
       (CategoryTheory.forget AddCommGrpCat.{max (u + 1) v})).mapIso
       (((X.etaleToProetale.sheafAdjunctionContinuous AddCommGrpCat.{max (u + 1) v}
@@ -123,11 +124,8 @@ def proetaleUnderlyingSetIso
 passing to underlying sheaves of sets it is the unit for sheaves of sets, which is an
 isomorphism by Stacks 099T, followed by the comparison isomorphism of Stacks 00YT. -/
 private lemma isIso_sheafAdjunctionContinuous_unit_addCommGrp :
-    haveI := ProEtale.hasSheafify_proetale.{u, v} X
     IsIso (X.etaleToProetale.sheafAdjunctionContinuous AddCommGrpCat.{max (u + 1) v}
-      X.smallEtaleTopology (Scheme.ProEt.topology X)).unit :=
-  haveI := ProEtale.hasSheafify_proetale.{u, v} X
-  by
+      X.smallEtaleTopology (Scheme.ProEt.topology X)).unit := by
   have hT := Scheme.isIso_unit_of_etaleToProetale.{u, v} X
     (X.etaleToProetale.sheafAdjunctionContinuous (Type (max (u + 1) v)) X.smallEtaleTopology
       (Scheme.ProEt.topology X))
@@ -159,11 +157,9 @@ theorem isIso_unit_of_etaleToProetale_addCommGrp
       Sheaf (Scheme.ProEt.topology X) AddCommGrpCat.{max (u + 1) v}}
     (adj : L ⊣ X.etaleToProetale.sheafPushforwardContinuous AddCommGrpCat.{max (u + 1) v}
       X.smallEtaleTopology (Scheme.ProEt.topology X)) :
-    IsIso adj.unit :=
-  haveI := ProEtale.hasSheafify_proetale.{u, v} X
-  by
+    IsIso adj.unit := by
   have := isIso_sheafAdjunctionContinuous_unit_addCommGrp.{u, v} X
-  exact CategoryTheory.Adjunction.isIso_unit_of_iso adj
+  exact Stacks.Adjunction.isIso_unit_of_comp_iso_id adj
     (Functor.isoWhiskerRight
         ((X.etaleToProetale.sheafAdjunctionContinuous AddCommGrpCat.{max (u + 1) v}
           X.smallEtaleTopology (Scheme.ProEt.topology X)).leftAdjointUniq adj).symm _ ≪≫

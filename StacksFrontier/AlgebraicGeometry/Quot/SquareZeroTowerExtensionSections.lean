@@ -31,6 +31,9 @@ open CategoryTheory
 
 universe u
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 namespace CategoryTheory
 
 /-- **A section read through the inverse of `C ≅ H(D) ≅ H(F(M)) ≅ G_{φ₀}(M) = G_φ(M)`**, the
@@ -86,9 +89,9 @@ theorem baseRingTensorSection_towerExtensionIdealIso_inv (n : ℕ)
             (Space.preimageIdealSection B S hS (towerStructureMap ξ n)
               (Space.rangeSubspace B S hS _ (isClosedImmersion_towerBase_map ξ hsurj hsq e he
                 (homOfLE (Nat.zero_le n))))
-              ⟨m.val, (Space.closedSubspaceBaseIdeal_rangeSubspace B S hS _
+              ⟨m.1, (Space.closedSubspaceBaseIdeal_rangeSubspace B S hS _
                 (isClosedImmersion_towerBase_map ξ hsurj hsq e he
-                  (homOfLE (Nat.zero_le n)))).symm ▸ m.property⟩)) ≫
+                  (homOfLE (Nat.zero_le n)))).symm ▸ m.2⟩)) ≫
         ((Space.modulePullbackIsoEtaleRestrictionModule B S hS
           (towerFibreIso ξ hsurj hsq e he n).hom (Space.isEtale_hom_of_iso B S hS _)).app
           (Space.conormalModule B S hS (towerSpace ξ n) (towerFibre ξ hsurj hsq e he n))).hom := by
@@ -106,9 +109,9 @@ theorem baseRingTensorSection_towerExtensionIdealIso_inv (n : ℕ)
         (Space.preimageIdealSection B S hS (towerStructureMap ξ n)
           (Space.rangeSubspace B S hS _ (isClosedImmersion_towerBase_map ξ hsurj hsq e he
             (homOfLE (Nat.zero_le n))))
-          ⟨m.val, (Space.closedSubspaceBaseIdeal_rangeSubspace B S hS _
+          ⟨m.1, (Space.closedSubspaceBaseIdeal_rangeSubspace B S hS _
             (isClosedImmersion_towerBase_map ξ hsurj hsq e he
-              (homOfLE (Nat.zero_le n)))).symm ▸ m.property⟩) := by
+              (homOfLE (Nat.zero_le n)))).symm ▸ m.2⟩) := by
     rw [show towerFibreConormalIso ξ hsurj hsq e he n =
         Space.conormalModulePreimageSquareZeroIso B S hS (towerStructureMap ξ n)
           ((ξ ⋙ cartesianProperFlatProjection B S hS).map (homOfLE (Nat.zero_le n)))
@@ -144,9 +147,9 @@ theorem baseRingTensorSection_towerExtensionIdealIso_inv (n : ℕ)
         (Space.preimageIdealSection B S hS (towerStructureMap ξ n)
           (Space.rangeSubspace B S hS _ (isClosedImmersion_towerBase_map ξ hsurj hsq e he
             (homOfLE (Nat.zero_le n))))
-          ⟨m.val, (Space.closedSubspaceBaseIdeal_rangeSubspace B S hS _
+          ⟨m.1, (Space.closedSubspaceBaseIdeal_rangeSubspace B S hS _
             (isClosedImmersion_towerBase_map ξ hsurj hsq e he
-              (homOfLE (Nat.zero_le n)))).symm ▸ m.property⟩)))
+              (homOfLE (Nat.zero_le n)))).symm ▸ m.2⟩)))
     _
     (Space.baseRingTensorSection_comp_pullbackCompIso_inv B S hS
       (towerFibreIso ξ hsurj hsq e he n).hom

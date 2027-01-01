@@ -63,7 +63,7 @@ theorem exists_arrowChart (h𝒳 : IsAlgebraicStack.{u, w} B S hS 𝒳.val)
   have hX := isAlgebraicSpace_arrSpace a ι h𝒳
   obtain ⟨r₀, hr₀⟩ := relToArr_surjective a ι (Arr.idt (a := a) (ι := ι) w)
   obtain ⟨U, aU, haS, haE⟩ := hX.exists_atlas
-  set g : yoneda.obj (specOver C) ⟶ X := yonedaEquiv.symm r₀.val
+  set g : yoneda.obj (specOver C) ⟶ X := yonedaEquiv.symm r₀.1
   set hrep := haS.rep
   set q : hrep.pullback g ⟶ specOver C := hrep.snd g
   set k : hrep.pullback g ⟶ U := hrep.fst' g
@@ -85,19 +85,19 @@ theorem exists_arrowChart (h𝒳 : IsAlgebraicStack.{u, w} B S hS 𝒳.val)
   set qQ := sectionsPoint π ξ
   have hqQ := formallyEtale_sectionsPoint π ξ hξ
   set jc : c ⟶ T' := r ≫ q ≫ specOverToBase C
-  have hk : aU.app _ k = X.map q.op r₀.val := by
+  have hk : aU.app _ k = X.map q.op r₀.1 := by
     have h := Space.app_tautological_section_representing B S hS (hrep.isPullback g)
     have hf : (hrep.fst g).app (op (hrep.pullback g)) (𝟙 _) = k := by
       rw [← hrep.map_fst']
       exact Category.id_comp (obj := BigFppfOver B S hS) k
     rwa [hf] at h
-  have hm : X.map m.op ξ = X.map (r ≫ q).op r₀.val := by
+  have hm : X.map m.op ξ = X.map (r ≫ q).op r₀.1 := by
     have h1 : X.map m.op ξ = aU.app _ (m ≫ s) := (NatTrans.naturality_apply aU m.op s).symm
     have h2 : aU.app _ (r ≫ k) = X.map r.op (aU.app _ k) := NatTrans.naturality_apply aU r.op k
-    rw [h1, hms, h2, hk, ← Functor.map_comp_apply, ← op_comp]
+    rw [h1, hms, h2, hk, ← FunctorToTypes.map_comp_apply, ← op_comp]
   have hmj : m ≫ j₁ = jc := by
     have h := congrArg (π.app (op c)) hm
-    rw [app_map_eq, app_map_eq, r₀.property] at h
+    rw [app_map_eq, app_map_eq, r₀.2] at h
     exact h.trans (Category.assoc _ _ _)
   set C₁ := sectionsAlg c jc
   have := hrs
@@ -113,10 +113,10 @@ theorem exists_arrowChart (h𝒳 : IsAlgebraicStack.{u, w} B S hS 𝒳.val)
     have hpt : (relPoints T' π).map (SmallAlg.homMk (sectionsMap m hmj).hom.hom) qQ =
         (relPoints T' π).map f r₀ := by
       apply Subtype.ext
-      change X.map (specOverMap (sectionsMap m hmj)).op (X.map (sectionsHom U₁ j₁).op ξ) =
-        X.map (specOverMap f).op r₀.val
-      rw [← Functor.map_comp_apply, ← op_comp, specOverMap_sectionsMap, op_comp,
-        Functor.map_comp_apply, hm, ← Functor.map_comp_apply, ← op_comp, hf]
+      show X.map (specOverMap (sectionsMap m hmj)).op (X.map (sectionsHom U₁ j₁).op ξ) =
+        X.map (specOverMap f).op r₀.1
+      rw [← FunctorToTypes.map_comp_apply, ← op_comp, specOverMap_sectionsMap, op_comp,
+        FunctorToTypes.map_comp_apply, hm, ← FunctorToTypes.map_comp_apply, ← op_comp, hf]
     rw [hpt, relToArr_map, hr₀]
     exact Arr.map_idt f w
 

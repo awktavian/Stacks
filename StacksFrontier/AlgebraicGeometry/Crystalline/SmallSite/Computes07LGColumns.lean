@@ -50,13 +50,6 @@ general quasi-coherent crystal.
 * [Stacks Project, Proposition 60.20.1, Tag 07JN](https://stacks.math.columbia.edu/tag/07JN)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-
 @[expose] public section
 
 universe u uI
@@ -73,7 +66,7 @@ variable (S : GlobalCrystallineSituation.{u}) (A : Type u) [CommRing A]
   (Dr : DividedPowerRing.{u}) (g : A →+* Dr) (Om : ℕ → Type u) [∀ i, AddCommGroup (Om i)]
   [∀ i, Module (Dr : Type u) (Om i)] [Module (Dr : Type u)ᵐᵒᵖ (Om 1)]
   [IsCentralScalar (Dr : Type u) (Om 1)] (der : DividedPowerDerivation A Dr g (Om 1)) (p : ℕ)
-  {ι : Type uI} [Finite ι] (dx : ι → Om 1)
+  {ι : Type uI} [Fintype ι] (dx : ι → Om 1)
   (wedge : ∀ i, Om i →ₗ[(Dr : Type u)] Om 1 →ₗ[(Dr : Type u)] Om (i + 1))
   (deRham : ∀ i, Om i →+ Om (i + 1))
   (hleib : CompletedDeRham.IsGradedLeibniz Dr Om wedge deRham

@@ -150,11 +150,11 @@ theorem isClosedImmersion_map (hf : ℬ₊ ≤ 𝒜₊.map f)
     IsClosedImmersion (Proj.map f hf) := by
   refine IsZariskiLocalAtTarget.of_openCover (affineOpenCover 𝒜).openCover ?_
   rintro ⟨i, a⟩
-  have hsq := (isPullback_awayι_map f hf i.property (a : A) a.property).flip
-  change IsClosedImmersion (pullback.snd (Proj.map f hf) (awayι 𝒜 (a : A) a.property i.property))
+  have hsq := (isPullback_awayι_map f hf i.2 (a : A) a.2).flip
+  show IsClosedImmersion (pullback.snd (Proj.map f hf) (awayι 𝒜 (a : A) a.2 i.2))
   refine (MorphismProperty.cancel_left_of_respectsIso (P := @IsClosedImmersion)
     hsq.isoPullback.hom _).mp ?_
-  have h := H i.property (a : A) a.property
+  have h := H i.2 (a : A) a.2
   rw [← hsq.isoPullback_hom_snd] at h
   exact h
 

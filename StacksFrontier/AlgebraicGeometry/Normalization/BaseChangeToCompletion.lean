@@ -138,7 +138,7 @@ private theorem isLocalizedModule_sectionsLocal
       γ.toLinearMap.comp (l.comp a.toLinearEquiv.symm.toLinearMap) := by
     ext x
     exact (congrArg (fun y : compatibleSections S f (localizationComparisons f) X =>
-      y.val.2 i) (a.toLinearEquiv.apply_symm_apply x)).symm
+      y.1.2 i) (a.toLinearEquiv.apply_symm_apply x)).symm
   rw [hp]
   exact IsLocalizedModule.of_linearEquiv (S := Submonoid.powers (f i))
     (f := l.comp a.toLinearEquiv.symm.toLinearMap) γ
@@ -244,7 +244,7 @@ private noncomputable def sectionsSubalgebraAlgHom :
 /-- The projection of the algebra of compatible sections onto its `i`-th local piece. -/
 private noncomputable def sectionsLocalAlgHom (i : Fin r) :
     sectionsSubalgebra f B T q hq →ₐ[R] awayLocalPiece f B i where
-  toFun x := x.val.2 i
+  toFun x := x.1.2 i
   map_one' := rfl
   map_mul' _ _ := rfl
   map_zero' := rfl
@@ -319,7 +319,7 @@ private theorem exists_mem_genericPoints_specializes
     {T : Type*} [TopologicalSpace T] [QuasiSober T] (x : T) :
     ∃ η ∈ genericPoints T, η ⤳ x :=
   ⟨_, (genericPoints.ofComponent
-      ⟨irreducibleComponent x, irreducibleComponent_mem_irreducibleComponents x⟩).property,
+      ⟨irreducibleComponent x, irreducibleComponent_mem_irreducibleComponents x⟩).2,
     (genericPoints.isGenericPoint_ofComponent
       ⟨irreducibleComponent x, irreducibleComponent_mem_irreducibleComponents x⟩).specializes
       mem_irreducibleComponent⟩
@@ -567,7 +567,7 @@ private theorem exists_iso_normalization_of_finite_of_generic_lift
     {X Z : Scheme.{u}}
     (hX : ∀ U : X.Opens, IsCompact (U : Set X) → (irreducibleComponents U).Finite)
     (f : Z ⟶ X) [IsFinite f] (hZ : IsNormal Z)
-    (hgeneric : ∀ η : genericPoints Z, f η.val ∈ genericPoints X)
+    (hgeneric : ∀ η : genericPoints Z, f η.1 ∈ genericPoints X)
     (g : Scheme.genericPointResidueSpectrum X ⟶ Z)
     (hgf : g ≫ f = Scheme.fromGenericPointResidueFields X)
     (hg : DenseRange g) :
@@ -583,7 +583,7 @@ private theorem exists_iso_normalization_of_finite_of_generic_lift
   obtain ⟨s, hs, -⟩ := Scheme.existsUnique_lift_normalization hX f hgeneric
   have : IsNormal (Scheme.normalizationScheme X hX) := Scheme.isNormal_normalizationScheme X hX
   obtain ⟨l, hl, huniq⟩ := Scheme.existsUnique_lift_normalization hX ν
-    fun η ↦ Scheme.normalization_mem_genericPoints X hX η.property
+    fun η ↦ Scheme.normalization_mem_genericPoints X hX η.2
   have has : a ≫ s = 𝟙 _ :=
     (huniq _ (by
       change (a ≫ s) ≫ Scheme.normalization X hX = ν
@@ -624,7 +624,7 @@ private theorem finite_normalization_and_baseChange_of_generic_lift
         e'.hom ≫ Scheme.normalization Y hY =
           pullback.snd (Scheme.normalization X hX) p := by
   obtain ⟨d, hd⟩ := exists_iso_normalization_of_finite_of_generic_lift hX f hZ
-    (fun η => mapsTo_genericPoints_of_pullback_normalization f p hY e he η.property) g hgf hg
+    (fun η => mapsTo_genericPoints_of_pullback_normalization f p hY e he η.2) g hgf hg
   constructor
   · rw [← hd]
     infer_instance
@@ -774,11 +774,10 @@ private theorem eq_of_isIso_fiber
 when the fibre there is the spectrum of the residue field. -/
 private theorem genericPoint_of_isIso_fiber
     {X Y : Scheme.{u}} (p : Y ⟶ X) (x : genericPoints X)
-    [IsIso (p.fiberToSpecResidueField x.val)] {y : Y} (hy : p y = x.val) :
+    [IsIso (p.fiberToSpecResidueField x.1)] {y : Y} (hy : p y = x.1) :
     y ∈ genericPoints Y :=
   mem_genericPoints_of_no_strict_generalization fun _ hz =>
-    eq_of_isIso_fiber p x.val (eq_of_specializes_genericPoint x.property
-        (hy ▸ hz.map p.continuous)) hy
+    eq_of_isIso_fiber p x.1 (eq_of_specializes_genericPoint x.2 (hy ▸ hz.map p.continuous)) hy
 
 /-- At a generic point `x` whose fibre under `p` is the spectrum of the residue field, the morphism
 from `Spec` of the residue field at `x` lifts through `f`, and the lift meets every point of `Z`
@@ -788,30 +787,30 @@ private theorem exists_residueField_lift_of_isIso_fiber
     (hY : ∀ U : Y.Opens, IsCompact (U : Set Y) → (irreducibleComponents U).Finite)
     (e : pullback f p ≅ Scheme.normalizationScheme Y hY)
     (he : e.hom ≫ Scheme.normalization Y hY = pullback.snd f p)
-    (x : genericPoints X) [IsIso (p.fiberToSpecResidueField x.val)] :
-    ∃ g : Spec (X.residueField x.val) ⟶ Z,
-      g ≫ f = X.fromSpecResidueField x.val ∧
-      ∀ z : Z, f z = x.val → z ∈ Set.range g := by
-  let K := Spec (X.residueField x.val)
-  let s : K ⟶ Y := inv (p.fiberToSpecResidueField x.val) ≫ p.fiberι x.val
-  have hs : s ≫ p = X.fromSpecResidueField x.val := by
+    (x : genericPoints X) [IsIso (p.fiberToSpecResidueField x.1)] :
+    ∃ g : Spec (X.residueField x.1) ⟶ Z,
+      g ≫ f = X.fromSpecResidueField x.1 ∧
+      ∀ z : Z, f z = x.1 → z ∈ Set.range g := by
+  let K := Spec (X.residueField x.1)
+  let s : K ⟶ Y := inv (p.fiberToSpecResidueField x.1) ≫ p.fiberι x.1
+  have hs : s ≫ p = X.fromSpecResidueField x.1 := by
     simp [s, Category.assoc, Scheme.Hom.fiber_fac]
   have hsgen (k : K) : s k ∈ genericPoints Y := genericPoint_of_isIso_fiber p x
     ((congrArg (fun a => a k) hs).trans (Scheme.fromSpecResidueField_apply _ _))
   have : IsNormal K := isNormal_spec_of_isNormalRing (IsNormalRing.of_isIntegrallyClosed _)
-  obtain ⟨t, ht, -⟩ := Scheme.existsUnique_lift_normalization hY s fun η => hsgen η.val
+  obtain ⟨t, ht, -⟩ := Scheme.existsUnique_lift_normalization hY s fun η => hsgen η.1
   let g := t ≫ e.inv ≫ pullback.fst f p
   have hinv : e.inv ≫ pullback.snd f p = Scheme.normalization Y hY :=
     e.inv_comp_eq.mpr he.symm
-  have hg : g ≫ f = X.fromSpecResidueField x.val := by
+  have hg : g ≫ f = X.fromSpecResidueField x.1 := by
     simp only [g, Category.assoc, pullback.condition, reassoc_of% hinv,
       reassoc_of% ht, hs]
   refine ⟨g, hg, fun z hz => ?_⟩
   let L := Spec (Z.residueField z)
   let c : L ⟶ K := Spec.map (f.residueFieldMap z) ≫ Spec.map (X.residueFieldCongr hz).inv
-  have hc : c ≫ X.fromSpecResidueField x.val = Z.fromSpecResidueField z ≫ f := by
+  have hc : c ≫ X.fromSpecResidueField x.1 = Z.fromSpecResidueField z ≫ f := by
     calc
-      c ≫ X.fromSpecResidueField x.val =
+      c ≫ X.fromSpecResidueField x.1 =
           Spec.map (f.residueFieldMap z) ≫ X.fromSpecResidueField (f z) :=
         congrArg (fun a => Spec.map (f.residueFieldMap z) ≫ a)
           (Scheme.residueFieldCongr_fromSpecResidueField hz.symm)
@@ -820,7 +819,7 @@ private theorem exists_residueField_lift_of_isIso_fiber
     (by rw [Category.assoc, hs, hc])
   have : IsNormal L := isNormal_spec_of_isNormalRing (IsNormalRing.of_isIntegrallyClosed _)
   have hl : l ≫ e.hom = c ≫ t :=
-    (Scheme.existsUnique_lift_normalization hY (c ≫ s) fun η => hsgen (c η.val)).unique
+    (Scheme.existsUnique_lift_normalization hY (c ≫ s) fun η => hsgen (c η.1)).unique
       (by rw [Category.assoc, he]; exact pullback.lift_snd _ _ _)
       (by simp [Category.assoc, ht])
   have hcg : c ≫ g = Z.fromSpecResidueField z := by
@@ -870,25 +869,25 @@ generic-point residue spectra which factors the canonical morphism and has dense
 private theorem exists_dense_generic_lift
     {X Z : Scheme.{u}} (f : Z ⟶ X)
     (hgen : Set.MapsTo f (genericPoints Z) (genericPoints X))
-    (hlift : ∀ x : genericPoints X, ∃ g : Spec (X.residueField x.val) ⟶ Z,
-      g ≫ f = X.fromSpecResidueField x.val ∧
-      ∀ z : Z, f z = x.val → z ∈ Set.range g) :
+    (hlift : ∀ x : genericPoints X, ∃ g : Spec (X.residueField x.1) ⟶ Z,
+      g ≫ f = X.fromSpecResidueField x.1 ∧
+      ∀ z : Z, f z = x.1 → z ∈ Set.range g) :
     ∃ g : Scheme.genericPointResidueSpectrum X ⟶ Z,
       g ≫ f = Scheme.fromGenericPointResidueFields X ∧ DenseRange g := by
   classical
   choose g hg hsurj using hlift
-  let g' : ∀ η : genericPoints X, Spec (.of (X.residueField η.val)) ⟶ Z := fun η ↦ g η
+  let g' : ∀ η : genericPoints X, Spec (.of (X.residueField η.1)) ⟶ Z := fun η ↦ g η
   refine ⟨Sigma.desc g',
     (Scheme.eq_fromGenericPointResidueFields_iff X _).2 fun η ↦ ?_, ?_⟩
   · exact ((Category.assoc _ _ _).symm.trans
-      (congrArg (fun k ↦ k ≫ f) (Sigma.ι_comp_desc g' η))).trans (hg η)
+      (congrArg (fun k ↦ k ≫ f) (Sigma.ι_desc g' η))).trans (hg η)
   · apply (dense_iff_closure_eq.mpr (genericPoints.closure (α := Z))).mono
     intro z hz
     obtain ⟨k, hk⟩ := hsurj ⟨f z, hgen hz⟩ z rfl
-    refine ⟨Sigma.ι (fun η : genericPoints X ↦ Spec (.of (X.residueField η.val)))
+    refine ⟨Sigma.ι (fun η : genericPoints X ↦ Spec (.of (X.residueField η.1)))
       ⟨f z, hgen hz⟩ k, ?_⟩
     change (Sigma.ι _ _ ≫ Sigma.desc g') k = z
-    rw [Sigma.ι_comp_desc]
+    rw [Sigma.ι_desc]
     exact hk
 
 /-- If `R → S` becomes bijective after localizing at the powers of `a`, then the induced map of
@@ -971,16 +970,16 @@ private theorem finite_normalization_and_baseChange_of_flat_quotient_iso
   have : Surjective p := ⟨PrimeSpectrum.comap_surjective_of_faithfullyFlat⟩
   obtain ⟨g, hg, hdense⟩ := exists_dense_generic_lift f
     (mapsTo_genericPoints_of_pullback_normalization f p hS e he) (fun x => by
-      by_cases hx : Ideal.span (Set.range a) ≤ x.val.asIdeal
-      · let := isIso_fiber_of_flat_quotient_iso _ (inferInstance : Module.Flat R S) hquot x.val hx
+      by_cases hx : Ideal.span (Set.range a) ≤ x.1.asIdeal
+      · let := isIso_fiber_of_flat_quotient_iso _ (inferInstance : Module.Flat R S) hquot x.1 hx
         exact exists_residueField_lift_of_isIso_fiber f p hS e he x
-      · obtain ⟨i, hi⟩ : ∃ i, a i ∉ x.val.asIdeal := by
+      · obtain ⟨i, hi⟩ : ∃ i, a i ∉ x.1.asIdeal := by
           simpa only [Ideal.span_le, Set.range_subset_iff, not_forall, SetLike.mem_coe] using hx
         have : IsIso (f ∣_ PrimeSpectrum.basicOpen (a i)) :=
           (isIso_restrict_specMap_iff (S := D) (a i)).mpr
             (awayMap_bijective_of_localizedModuleMap_bijective (a i) (hDloc i))
         exact exists_residueField_lift_of_isIso_restrict f (PrimeSpectrum.basicOpen (a i))
-          x.val ((PrimeSpectrum.mem_basicOpen _ _).mpr hi))
+          x.1 ((PrimeSpectrum.mem_basicOpen _ _).mpr hi))
   exact finite_normalization_and_baseChange_of_generic_lift hR hS f
     (isNormal_spec_of_isNormalRing hDnormal) p e he g hg hdense
 
@@ -1314,25 +1313,25 @@ private theorem exists_iso_pullback_normalization_of_flat_of_isNormal
   have hνX := mapsTo_genericPoints_normalization X hX
   have hνY := mapsTo_genericPoints_normalization Y hY
   have hggen : ∀ η : genericPoints (Scheme.normalizationScheme Y hY),
-      (νY ≫ p) η.val ∈ genericPoints X :=
-    fun η => mapsTo_genericPoints_of_generalizing (Flat.generalizingMap p) (hνY η.property)
+      (νY ≫ p) η.1 ∈ genericPoints X :=
+    fun η => mapsTo_genericPoints_of_generalizing (Flat.generalizingMap p) (hνY η.2)
   obtain ⟨g, hg, -⟩ :=
     Scheme.existsUnique_lift_normalization hX (νY ≫ p) hggen
   let a : Scheme.normalizationScheme Y hY ⟶ N := pullback.lift g νY hg
   have ha₁ : a ≫ p₁ = g := pullback.lift_fst ..
   have ha₂ : a ≫ p₂ = νY := pullback.lift_snd ..
-  have hp₂gen : ∀ η : genericPoints N, p₂ η.val ∈ genericPoints Y :=
-    fun η => mapsTo_genericPoints_pullback_snd_of_flat p νX hνX η.property
+  have hp₂gen : ∀ η : genericPoints N, p₂ η.1 ∈ genericPoints Y :=
+    fun η => mapsTo_genericPoints_pullback_snd_of_flat p νX hνX η.2
   obtain ⟨b, hb, -⟩ :=
     Scheme.existsUnique_lift_normalization hY p₂ hp₂gen
   have hNX := Scheme.existsUnique_lift_normalization
     hX (p₁ ≫ νX) (fun η => hνX
-      (mapsTo_genericPoints_of_generalizing (Flat.generalizingMap p₁) η.property))
+      (mapsTo_genericPoints_of_generalizing (Flat.generalizingMap p₁) η.2))
   have hbg : b ≫ g = p₁ := hNX.unique (by
     rw [Category.assoc, hg, ← Category.assoc, hb]
     exact (pullback.condition (f := νX) (g := p)).symm) rfl
   have hNY := Scheme.existsUnique_lift_normalization
-    hY νY (fun η => hνY η.property)
+    hY νY (fun η => hνY η.2)
   have hab : a ≫ b = 𝟙 _ := hNY.unique
     (by rw [Category.assoc, hb, ha₂]) (Category.id_comp _)
   have hba : b ≫ a = 𝟙 _ := by

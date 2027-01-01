@@ -38,8 +38,8 @@ namespace AlgebraicGeometry.RingedToposHom.TwoMorphism
 
 universe v u w v' u' w' v'' u'' w''
 
-variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
-  {Z : RingedSite.{u'', v'', w''}}
+variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+  {Z : RingedTopos.{v'', u'', w''}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [Z.J.HasSheafCompose (forget RingCat.{w''})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -65,6 +65,7 @@ theorem whiskerRight_pushforwardModulesMap_eq_pushforwardModulesIso :
 
 variable [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify Y.J AddCommGrpCat.{w'}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}]
+  [HasWeakSheafify Z.J AddCommGrpCat.{w''}] [Z.J.WEqualsLocallyBijective AddCommGrpCat.{w''}]
 
 /-- **A 2-morphism invertible after appending `k` induces, after `k^*`, the pullback isomorphism
 of the whiskered 2-isomorphism.** With `s = (t ∘ k) : k ∘ f ≅ k ∘ g`,

@@ -84,11 +84,11 @@ theorem isZero_homology_of_isZero_extendScalars_field (F : DerivedCategory (Modu
     IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} K) i).obj F) := by
   let := ψ.toAlgebra
   have hflat : ψ.Flat := by
-    change Module.Flat K L
+    show Module.Flat K L
     infer_instance
   have := StacksDraft.PseudoCoherence.preservesFiniteLimits_extendScalars_of_flat.{u, u, u} ψ hflat
   have hadd : (ModuleCat.extendScalars.{u, u, u} ψ).Additive :=
-    CategoryTheory.preservesFiniteColimits_le_additiveFunctor _ _ _
+    CategoryTheory.rightExactFunctor_le_additiveFunctor _ _ _
       (by change PreservesFiniteColimits (ModuleCat.extendScalars.{u, u, u} ψ); infer_instance)
   have h1 : IsZero ((ModuleCat.extendScalars.{u, u, u} ψ).mapDerivedCategory.obj F) :=
     h.of_iso ((RingTheory.TorIndependence.totalDerivedExtensionScalarsIsoMapDerivedCategory ψ

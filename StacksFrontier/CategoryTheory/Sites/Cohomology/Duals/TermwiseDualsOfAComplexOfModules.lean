@@ -58,9 +58,8 @@ pairings, and checking the two triangle identities for the sums, is available in
 of a monoidal preadditive category with bounded support. What that does not give is that `η` and
 `ε` are morphisms of *complexes* rather than of graded objects, and for that one needs
 the signed-transpose differential of the `ModuleCat` analogue [Stacks, Tag 0FNK], which is
-proved with elements. It has a counterpart over a site:
-`StacksFrontier/Algebra/Homology/AssembleLeftDual.lean` carries the whole passage element-free, for
-any monoidal preadditive category with the graded-monoidal hypotheses —
+proved with elements. It has a counterpart over a site: `StacksFrontier/Algebra/Homology/AssembleLeftDual.lean` carries the whole passage
+element-free, for any monoidal preadditive category with the graded-monoidal hypotheses —
 `CochainComplex.coevaluationHom` and `CochainComplex.evaluationHom` for the sums,
 `CochainComplex.exactPairingOfDegreewise` for the two triangle identities, and
 `CochainComplex.exactPairingOfSignedTranspose` for the whole statement from the signed transpose
@@ -83,11 +82,10 @@ The *construction* of `𝒢^• = SheafHom^•(ℱ^•, 𝒪)` as a complex over
 it is `Stacks.SheafOfModules.Strict.dualComplex` in
 `StacksFrontier/CategoryTheory/Sites/Cohomology/Duals/DualComplexOfModules.lean`, where
 `Stacks.SheafOfModules.Strict.exactPairingDualComplex` assembles the sums and both triangle
-identities for a complex vanishing outside a finite set of degrees. The full assertion of
-[Stacks, Tag 0FPR], under the tag's local hypothesis, where `η = ∑ ηₙ` is a locally finite sum,
-is `Stacks.SheafOfModules.Strict.isLeftDual_dualComplexOfLocallyStrictlyPerfect` in
-`LeftDualOfALocallyStrictlyPerfectComplex.lean` of
-`StacksFrontier/CategoryTheory/Sites/Cohomology/Duals/`.
+identities. What is still owed for the full assertion of [Stacks, Tag 0FPR] is therefore only
+the tag's own hypothesis: that statement carries a single global finite set of degrees outside
+which `ℱ^•` vanishes, where the tag supplies boundedness only *locally*, so that `η = ∑ ηₙ`
+has to be made sense of as a locally finite sum.
 
 **Universes.** The module universe is forced equal to the ring universe `max u v`, as it is
 throughout the [Stacks, Tag 0FNY] cluster: the internal hom of [Stacks, Tag 03EM] makes a

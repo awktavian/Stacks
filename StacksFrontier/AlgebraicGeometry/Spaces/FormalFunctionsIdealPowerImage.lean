@@ -84,10 +84,6 @@ coproduct below is indexed by a type with its universe written out.
 * [Stacks Project, Tag 05NB](https://stacks.math.columbia.edu/tag/05NB)
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -100,6 +96,9 @@ namespace AlgebraicGeometry.Space
 attribute [local instance] isMulCommutative_ringSheaf
 
 namespace FormalFunctionsSituation
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable (S : FormalFunctionsSituation.{u, u})
 
@@ -118,7 +117,7 @@ abbrev structureHom : S.space ⟶ baseSpace S :=
 space `Spec A`: the associated module of Stacks 03DU (4) of the quasi-coherent module `M̃`. -/
 abbrev tildeFunctor : ModuleCat.{u} S.ring ⥤
     Modules.{u, u} S.site (Spec (.of S.ring)) S.containsBase
-      (baseSpace S).obj (baseSpace S).property :=
+      (baseSpace S).1 (baseSpace S).2 :=
   tilde.functor (CommRingCat.of S.ring) ⋙
     representedAssociatedModule S.site (Spec (.of S.ring)) S.containsBase
       (baseObject S.ring S.site S.containsBase)
@@ -126,19 +125,19 @@ abbrev tildeFunctor : ModuleCat.{u} S.ring ⥤
 
 /-- The functor `M ↦ f^*M̃` from `A`-modules to `𝒪_X`-modules. -/
 abbrev pullbackTildeFunctor : ModuleCat.{u} S.ring ⥤
-    Modules.{u, u} S.site (Spec (.of S.ring)) S.containsBase S.space.obj S.space.property :=
+    Modules.{u, u} S.site (Spec (.of S.ring)) S.containsBase S.space.1 S.space.2 :=
   tildeFunctor S ⋙ modulePullback S.site (Spec (.of S.ring)) S.containsBase (structureHom S)
 
 /-- **The module `Ĩⁿ` on the algebraic space `Spec A`**: the quasi-coherent module associated
 with the `A`-module `Iⁿ`. -/
 abbrev idealPowerTilde (n : ℕ) :
     Modules.{u, u} S.site (Spec (.of S.ring)) S.containsBase
-      (baseSpace S).obj (baseSpace S).property :=
+      (baseSpace S).1 (baseSpace S).2 :=
   (tildeFunctor S).obj (ModuleCat.of S.ring ↥(S.ideal ^ n))
 
 /-- **The pullback `f^*Ĩⁿ`** of `Ĩⁿ` along the structure morphism `f : X ⟶ Spec A`. -/
 abbrev idealPowerPullback (n : ℕ) :
-    Modules.{u, u} S.site (Spec (.of S.ring)) S.containsBase S.space.obj S.space.property :=
+    Modules.{u, u} S.site (Spec (.of S.ring)) S.containsBase S.space.1 S.space.2 :=
   (modulePullback S.site (Spec (.of S.ring)) S.containsBase (structureHom S)).obj
     (idealPowerTilde S n)
 
@@ -148,7 +147,7 @@ def tildeUnitIso :
     (tildeFunctor S).obj (ModuleCat.of S.ring S.ring) ≅
       SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
         (smallEtaleRingedSite S.site (Spec (.of S.ring)) S.containsBase
-          (baseSpace S).obj (baseSpace S).property).O) :=
+          (baseSpace S).1 (baseSpace S).2).O) :=
   representedAssociatedModuleObjUnitIso S.site (Spec (.of S.ring)) S.containsBase
     (baseObject S.ring S.site S.containsBase)
     (isAlgebraicSpace_yoneda S.site (Spec (.of S.ring)) S.containsBase _)
@@ -159,8 +158,7 @@ sheaf. -/
 def pullbackTildeUnitIso :
     (pullbackTildeFunctor S).obj (ModuleCat.of S.ring S.ring) ≅
       SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite S.site (Spec (.of S.ring)) S.containsBase S.space.obj
-            S.space.property).O) :=
+        (smallEtaleRingedSite S.site (Spec (.of S.ring)) S.containsBase S.space.1 S.space.2).O) :=
   (modulePullback S.site (Spec (.of S.ring)) S.containsBase (structureHom S)).mapIso
       (tildeUnitIso S) ≪≫
     modulePullbackUnitIso S.site (Spec (.of S.ring)) S.containsBase (structureHom S)
@@ -170,19 +168,17 @@ inclusion `Iⁿ ⊆ A`, followed by `f^*𝒪_{Spec A} ≅ 𝒪_X`. -/
 def idealPowerPullbackι (n : ℕ) :
     idealPowerPullback S n ⟶
       SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite S.site (Spec (.of S.ring)) S.containsBase S.space.obj
-            S.space.property).O) :=
+        (smallEtaleRingedSite S.site (Spec (.of S.ring)) S.containsBase S.space.1 S.space.2).O) :=
   (pullbackTildeFunctor S).map (ModuleCat.ofHom (S.ideal ^ n).subtype) ≫
     (pullbackTildeUnitIso S).hom
 
 /-- The tensor product functor `- ⊗_{𝒪_X} ℱ` on `𝒪_X`-modules: the tensor product sheaf of
 Stacks 01CA on the small étale ringed site of `X`. -/
 abbrev tensorCoefficients :
-    Modules.{u, u} S.site (Spec (.of S.ring)) S.containsBase S.space.obj S.space.property ⥤
-      Modules.{u, u} S.site (Spec (.of S.ring)) S.containsBase S.space.obj S.space.property :=
+    Modules.{u, u} S.site (Spec (.of S.ring)) S.containsBase S.space.1 S.space.2 ⥤
+      Modules.{u, u} S.site (Spec (.of S.ring)) S.containsBase S.space.1 S.space.2 :=
   (Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-    (smallEtaleRingedSite S.site (Spec (.of S.ring)) S.containsBase S.space.obj
-        S.space.property).O).flip.obj
+    (smallEtaleRingedSite S.site (Spec (.of S.ring)) S.containsBase S.space.1 S.space.2).O).flip.obj
       S.coefficients
 
 /-- **The map `f^*Ĩⁿ ⊗_{𝒪_X} ℱ ⟶ ℱ`** of Section 08AU: `f^*Ĩⁿ ⟶ 𝒪_X` tensored with `ℱ`,
@@ -191,8 +187,7 @@ def idealPowerTensorMap (n : ℕ) :
     (tensorCoefficients S).obj (idealPowerPullback S n) ⟶ S.coefficients :=
   (tensorCoefficients S).map (idealPowerPullbackι S n) ≫
     (AlgebraicGeometry.SheafOfModules.sheafTensorRightUnitIso
-      (smallEtaleRingedSite S.site (Spec (.of S.ring)) S.containsBase S.space.obj
-          S.space.property).O
+      (smallEtaleRingedSite S.site (Spec (.of S.ring)) S.containsBase S.space.1 S.space.2).O
       S.coefficients).hom
 
 /-! ### Multiplication by an element of `A`, pulled back to `X` -/
@@ -200,8 +195,8 @@ def idealPowerTensorMap (n : ℕ) :
 /-- The commutative diagram of étale scheme charts over the structure morphism `f : X ⟶ Spec A`
 attached to an étale scheme chart `W` of `X`: the target chart is the identity chart of
 `Spec A`, and the vertical morphism is the structure morphism of `W`. -/
-def baseChartDiagram (W : SmallEtale S.site (Spec (.of S.ring)) S.containsBase S.space.obj) :
-    ChartDiagram S.site (Spec (.of S.ring)) S.containsBase S.space.obj (baseSpace S).obj
+def baseChartDiagram (W : SmallEtale S.site (Spec (.of S.ring)) S.containsBase S.space.1) :
+    ChartDiagram S.site (Spec (.of S.ring)) S.containsBase S.space.1 (baseSpace S).1
       (structureHom S).hom where
   U := W
   V := selfChart S.site (Spec (.of S.ring)) S.containsBase (baseObject S.ring S.site S.containsBase)
@@ -232,10 +227,10 @@ through `Stacks.Cohomology.SiteModules.unitEndSection`. -/
 theorem terminalHomEquivSections_pullbackTerminalSection_eq_baseRingHom (a : S.ring)
     (t : SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
         (smallEtaleRingedSite S.site (Spec (.of S.ring)) S.containsBase
-          (baseSpace S).obj (baseSpace S).property).O) ⟶
+          (baseSpace S).1 (baseSpace S).2).O) ⟶
       SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
         (smallEtaleRingedSite S.site (Spec (.of S.ring)) S.containsBase
-          (baseSpace S).obj (baseSpace S).property).O))
+          (baseSpace S).1 (baseSpace S).2).O))
     (ht : t.val.app (op (selfChart S.site (Spec (.of S.ring)) S.containsBase
         (baseObject S.ring S.site S.containsBase)))
         (1 : Γ((BigFppfOver.toScheme S.site (Spec (.of S.ring)) S.containsBase).obj
@@ -243,7 +238,7 @@ theorem terminalHomEquivSections_pullbackTerminalSection_eq_baseRingHom (a : S.r
       (Scheme.ΓSpecIso (CommRingCat.of S.ring)).inv a) :
     Sheaf.terminalHomEquivSections (Sheaf.ringSheaf
           (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite S.site
-            (Spec (.of S.ring)) S.containsBase S.space.obj S.space.property).O))
+            (Spec (.of S.ring)) S.containsBase S.space.1 S.space.2).O))
         (Stacks.Sheaves.RingedToposModules.pullbackTerminalSection
           (X := smallEtaleRingedTopos S.site (Spec (.of S.ring)) S.containsBase S.space)
           (Y := smallEtaleRingedTopos S.site (Spec (.of S.ring)) S.containsBase (baseSpace S))
@@ -251,23 +246,23 @@ theorem terminalHomEquivSections_pullbackTerminalSection_eq_baseRingHom (a : S.r
             (structureHom S))
           ((Sheaf.terminalHomEquivSections (Sheaf.ringSheaf
           (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite S.site
-            (Spec (.of S.ring)) S.containsBase (baseSpace S).obj (baseSpace S).property).O))).symm
-            ⟨(unitEndSection _ t).val, (unitEndSection _ t).property⟩)) =
-      ⟨(baseRingHom S.ring S.site S.containsBase S.space.obj S.space.property a).val,
-        (baseRingHom S.ring S.site S.containsBase S.space.obj S.space.property a).property⟩ := by
+            (Spec (.of S.ring)) S.containsBase (baseSpace S).1 (baseSpace S).2).O))).symm
+            ⟨(unitEndSection _ t).1, (unitEndSection _ t).2⟩)) =
+      ⟨(baseRingHom S.ring S.site S.containsBase S.space.1 S.space.2 a).1,
+        (baseRingHom S.ring S.site S.containsBase S.space.1 S.space.2 a).2⟩ := by
   refine Subtype.ext (funext fun W => ?_)
   refine (pullbackTerminalSection_hom_app_chartDiagram S.site (Spec (.of S.ring)) S.containsBase
     (structureHom S) (baseChartDiagram S W.unop)
     ((Sheaf.terminalHomEquivSections (Sheaf.ringSheaf
           (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite S.site
-            (Spec (.of S.ring)) S.containsBase (baseSpace S).obj (baseSpace S).property).O))).symm
-            ⟨(unitEndSection _ t).val, (unitEndSection _ t).property⟩)).trans ?_
+            (Spec (.of S.ring)) S.containsBase (baseSpace S).1 (baseSpace S).2).O))).symm
+            ⟨(unitEndSection _ t).1, (unitEndSection _ t).2⟩)).trans ?_
   refine (congrArg (chartDiagramPullback S.site (Spec (.of S.ring)) S.containsBase
     (structureHom S) (baseChartDiagram S W.unop)).hom ht).trans ?_
   have e : (baseChartDiagram S W.unop).g.left =
-      ((SmallEtale.toOver S.site (Spec (.of S.ring)) S.containsBase S.space.obj).obj W.unop).hom :=
+      ((SmallEtale.toOver S.site (Spec (.of S.ring)) S.containsBase S.space.1).obj W.unop).hom :=
     Over.mkIdTerminal_from_left _
-  change Scheme.Γ.map (S.site.inclusion.map (baseChartDiagram S W.unop).g.left).op
+  show Scheme.Γ.map (S.site.inclusion.map (baseChartDiagram S W.unop).g.left).op
     ((Scheme.ΓSpecIso (CommRingCat.of S.ring)).inv a) = _
   rw [e]
   rfl
@@ -277,19 +272,19 @@ theorem terminalHomEquivSections_pullbackTerminalSection_eq_baseRingHom (a : S.r
 `t(1)`. -/
 theorem modulePullbackUnitIso_conj_map (t : SheafOfModules.unit
       (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite S.site (Spec (.of S.ring))
-        S.containsBase (baseSpace S).obj (baseSpace S).property).O) ⟶
+        S.containsBase (baseSpace S).1 (baseSpace S).2).O) ⟶
       SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
         (smallEtaleRingedSite S.site (Spec (.of S.ring)) S.containsBase
-          (baseSpace S).obj (baseSpace S).property).O)) :
+          (baseSpace S).1 (baseSpace S).2).O)) :
     (modulePullbackUnitIso S.site (Spec (.of S.ring)) S.containsBase (structureHom S)).inv ≫
         (modulePullback S.site (Spec (.of S.ring)) S.containsBase (structureHom S)).map t ≫
           (modulePullbackUnitIso S.site (Spec (.of S.ring)) S.containsBase (structureHom S)).hom =
       (Stacks.SheafOfModules.globalSectionToEnd
         (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite S.site (Spec (.of S.ring))
-          S.containsBase S.space.obj S.space.property).O)
+          S.containsBase S.space.1 S.space.2).O)
         (Sheaf.terminalHomEquivSections (Sheaf.ringSheaf
           (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite S.site
-            (Spec (.of S.ring)) S.containsBase S.space.obj S.space.property).O))
+            (Spec (.of S.ring)) S.containsBase S.space.1 S.space.2).O))
         (Stacks.Sheaves.RingedToposModules.pullbackTerminalSection
           (X := smallEtaleRingedTopos S.site (Spec (.of S.ring)) S.containsBase S.space)
           (Y := smallEtaleRingedTopos S.site (Spec (.of S.ring)) S.containsBase (baseSpace S))
@@ -297,22 +292,20 @@ theorem modulePullbackUnitIso_conj_map (t : SheafOfModules.unit
             (structureHom S))
           ((Sheaf.terminalHomEquivSections (Sheaf.ringSheaf
           (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite S.site
-            (Spec (.of S.ring)) S.containsBase (baseSpace S).obj (baseSpace S).property).O))).symm
-            ⟨(unitEndSection _ t).val, (unitEndSection _ t).property⟩)))).asHom.app
-              (SheafOfModules.unit _) := by
+            (Spec (.of S.ring)) S.containsBase (baseSpace S).1 (baseSpace S).2).O))).symm
+            ⟨(unitEndSection _ t).1, (unitEndSection _ t).2⟩)))).app (SheafOfModules.unit _) := by
   have h2 : t = (Stacks.SheafOfModules.globalSectionToEnd
       (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite S.site (Spec (.of S.ring))
-          S.containsBase (baseSpace S).obj (baseSpace S).property).O)
+          S.containsBase (baseSpace S).1 (baseSpace S).2).O)
       (Sheaf.terminalHomEquivSections (Sheaf.ringSheaf
           (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite S.site
-            (Spec (.of S.ring)) S.containsBase (baseSpace S).obj (baseSpace S).property).O))
+            (Spec (.of S.ring)) S.containsBase (baseSpace S).1 (baseSpace S).2).O))
           ((Sheaf.terminalHomEquivSections (Sheaf.ringSheaf
           (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite S.site
-            (Spec (.of S.ring)) S.containsBase (baseSpace S).obj (baseSpace S).property).O))).symm
-        ⟨(unitEndSection _ t).val, (unitEndSection _ t).property⟩))).asHom.app
-          (SheafOfModules.unit _) :=
+            (Spec (.of S.ring)) S.containsBase (baseSpace S).1 (baseSpace S).2).O))).symm
+        ⟨(unitEndSection _ t).1, (unitEndSection _ t).2⟩))).app (SheafOfModules.unit _) :=
     (eq_globalSmul_unitEndSection _ t).trans
-      (congrArg (fun x => (Stacks.SheafOfModules.globalSectionToEnd _ x).asHom.app
+      (congrArg (fun x => (Stacks.SheafOfModules.globalSectionToEnd _ x).app
         (SheafOfModules.unit _)) (Equiv.apply_symm_apply _ _).symm)
   have h3 := Stacks.Sheaves.RingedToposModules.pullbackModules_map_globalSectionToEnd_unit
     (X := smallEtaleRingedTopos S.site (Spec (.of S.ring)) S.containsBase S.space)
@@ -320,8 +313,8 @@ theorem modulePullbackUnitIso_conj_map (t : SheafOfModules.unit
     (smallEtaleRingedToposModulesHom S.site (Spec (.of S.ring)) S.containsBase (structureHom S))
     ((Sheaf.terminalHomEquivSections (Sheaf.ringSheaf
           (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite S.site
-            (Spec (.of S.ring)) S.containsBase (baseSpace S).obj (baseSpace S).property).O))).symm
-            ⟨(unitEndSection _ t).val, (unitEndSection _ t).property⟩)
+            (Spec (.of S.ring)) S.containsBase (baseSpace S).1 (baseSpace S).2).O))).symm
+            ⟨(unitEndSection _ t).1, (unitEndSection _ t).2⟩)
   refine Eq.trans ?_ (Iso.hom_inv_id_assoc
     (Stacks.Sheaves.RingedToposModules.pullbackModulesObjUnitIso
       (smallEtaleRingedToposModulesHom S.site (Spec (.of S.ring)) S.containsBase
@@ -338,7 +331,7 @@ theorem pullbackTildeUnitIso_conj_map_toSpanSingleton (a : S.ring) :
     (pullbackTildeUnitIso S).inv ≫
         (pullbackTildeFunctor S).map (ModuleCat.ofHom (LinearMap.toSpanSingleton S.ring S.ring a)) ≫
           (pullbackTildeUnitIso S).hom =
-      globalSmul _ (baseRingHom S.ring S.site S.containsBase S.space.obj S.space.property a) _ := by
+      globalSmul _ (baseRingHom S.ring S.site S.containsBase S.space.1 S.space.2 a) _ := by
   have h1 : (pullbackTildeUnitIso S).inv ≫
       (pullbackTildeFunctor S).map (ModuleCat.ofHom (LinearMap.toSpanSingleton S.ring S.ring a)) ≫
         (pullbackTildeUnitIso S).hom =
@@ -352,7 +345,7 @@ theorem pullbackTildeUnitIso_conj_map_toSpanSingleton (a : S.ring) :
     simp only [pullbackTildeUnitIso, Iso.trans_inv, Iso.trans_hom, Functor.mapIso_inv,
       Functor.mapIso_hom, Functor.comp_map, Functor.map_comp, Category.assoc]
   refine h1.trans ((modulePullbackUnitIso_conj_map S _).trans ?_)
-  exact congrArg (fun x => (Stacks.SheafOfModules.globalSectionToEnd _ x).asHom.app
+  exact congrArg (fun x => (Stacks.SheafOfModules.globalSectionToEnd _ x).app
     (SheafOfModules.unit _))
     (terminalHomEquivSections_pullbackTerminalSection_eq_baseRingHom S a _
       (tildeUnitIso_conj_map_toSpanSingleton_val_app_selfChart S a))
@@ -393,7 +386,7 @@ theorem epi_sigmaDesc_idealPowerElement (n : ℕ) :
     Epi (Sigma.desc (idealPowerElement S n)) := by
   refine (ModuleCat.epi_iff_surjective _).2 fun b => ⟨(Sigma.ι (fun _ : ↥(S.ideal ^ n) =>
     ModuleCat.of S.ring S.ring) b).hom 1, ?_⟩
-  refine (ConcreteCategory.congr_hom (Sigma.ι_comp_desc (idealPowerElement S n) b) 1).trans ?_
+  refine (ConcreteCategory.congr_hom (Sigma.ι_desc (idealPowerElement S n) b) 1).trans ?_
   exact one_smul S.ring b
 
 /-- A functor preserving the coproduct of `f` and the pushout of an epimorphism `g` out of it
@@ -403,7 +396,7 @@ private theorem epi_sigmaComparison_comp_map {C D : Type*} [Category C] [Categor
     [PreservesColimit (Discrete.functor f) F] {Y : C} (g : ∐ f ⟶ Y) [Epi g]
     [PreservesColimit (span g g) F] : Epi (sigmaComparison F f ≫ F.map g) := by
   have : IsIso (sigmaComparison F f) := by
-    rw [← PreservesCoproduct.iso_inv]
+    rw [← PreservesCoproduct.inv_hom]
     exact Iso.isIso_inv _
   have : Epi (F.map g) := preserves_epi_of_preservesColimit _ _
   exact epi_comp _ _
@@ -412,17 +405,15 @@ private theorem epi_sigmaComparison_comp_map {C D : Type*} [Category C] [Categor
 `1 ↦ a`, read on `𝒪_X`. -/
 def idealPowerSection (n : ℕ) (a : ↥(S.ideal ^ n)) :
     SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite S.site (Spec (.of S.ring)) S.containsBase S.space.obj
-            S.space.property).O) ⟶
+        (smallEtaleRingedSite S.site (Spec (.of S.ring)) S.containsBase S.space.1 S.space.2).O) ⟶
       idealPowerPullback S n :=
   (pullbackTildeUnitIso S).inv ≫ (pullbackTildeFunctor S).map (idealPowerElement S n a)
 
 /-- The map `⨁_{a ∈ Iⁿ} 𝒪_X ⟶ f^*Ĩⁿ` whose component at `a` is the section `x_a`. -/
 abbrev idealPowerSectionSum (n : ℕ) :
     (∐ fun _ : ↥(S.ideal ^ n) => (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite S.site (Spec (.of S.ring)) S.containsBase S.space.obj
-          S.space.property).O) :
-        Modules.{u, u} S.site (Spec (.of S.ring)) S.containsBase S.space.obj S.space.property)) ⟶
+        (smallEtaleRingedSite S.site (Spec (.of S.ring)) S.containsBase S.space.1 S.space.2).O) :
+        Modules.{u, u} S.site (Spec (.of S.ring)) S.containsBase S.space.1 S.space.2)) ⟶
       idealPowerPullback S n :=
   Sigma.desc (idealPowerSection S n)
 
@@ -435,7 +426,7 @@ theorem epi_idealPowerSectionSum (n : ℕ) : Epi (idealPowerSectionSum S n) := b
           ModuleCat.of S.ring S.ring) ≫
           (pullbackTildeFunctor S).map (Sigma.desc (idealPowerElement S n)) := by
     refine Sigma.hom_ext _ _ fun a => ?_
-    rw [Sigma.ι_comp_desc, sigmaComparison_map_desc, Limits.Sigma.ι_map_assoc, Sigma.ι_comp_desc]
+    rw [Sigma.ι_desc, sigmaComparison_map_desc, Limits.Sigma.ι_map_assoc, Sigma.ι_desc]
     rfl
   have := epi_sigmaDesc_idealPowerElement S n
   have : PreservesColimitsOfSize.{0, 0} (pullbackTildeFunctor S) :=
@@ -443,8 +434,7 @@ theorem epi_idealPowerSectionSum (n : ℕ) : Epi (idealPowerSectionSum S n) := b
   have := epi_sigmaComparison_comp_map (pullbackTildeFunctor S)
     (fun _ : ↥(S.ideal ^ n) => ModuleCat.of S.ring S.ring) (Sigma.desc (idealPowerElement S n))
   have : Epi (Limits.Sigma.map (fun _ : ↥(S.ideal ^ n) => (pullbackTildeUnitIso S).inv)) :=
-    @Limits.Sigma.map_epi _ _ _ _ _ _ _ (fun _ => (pullbackTildeUnitIso S).inv)
-      (fun _ => @IsIso.epi_of_iso _ _ _ _ _ (Iso.isIso_inv _))
+    Limits.Sigma.map_epi _
   rw [e]
   exact epi_comp _ _
 
@@ -452,25 +442,22 @@ theorem epi_idealPowerSectionSum (n : ℕ) : Epi (idealPowerSectionSum S n) := b
 `Γ(X, 𝒪_X)`. -/
 theorem idealPowerSection_comp_idealPowerPullbackι (n : ℕ) (a : ↥(S.ideal ^ n)) :
     idealPowerSection S n a ≫ idealPowerPullbackι S n =
-      globalSmul _ (baseRingHom S.ring S.site S.containsBase S.space.obj S.space.property
-          a.val) _ := by
-  refine Eq.trans ?_ (pullbackTildeUnitIso_conj_map_toSpanSingleton S a.val)
+      globalSmul _ (baseRingHom S.ring S.site S.containsBase S.space.1 S.space.2 a.1) _ := by
+  refine Eq.trans ?_ (pullbackTildeUnitIso_conj_map_toSpanSingleton S a.1)
   have e : idealPowerElement S n a ≫ ModuleCat.ofHom (S.ideal ^ n).subtype =
-      ModuleCat.ofHom (LinearMap.toSpanSingleton S.ring S.ring a.val) :=
+      ModuleCat.ofHom (LinearMap.toSpanSingleton S.ring S.ring a.1) :=
     ModuleCat.hom_ext (LinearMap.ext fun _ => rfl)
   simp only [idealPowerSection, idealPowerPullbackι, Category.assoc, ← Functor.map_comp_assoc, e]
 
 /-! ### The image of `f^*Ĩⁿ ⊗ ℱ ⟶ ℱ` -/
 
 /-- Tensoring with `ℱ` commutes with colimits (Stacks 05NB). -/
-theorem preservesColimitsOfSize_tensorCoefficients :
+instance preservesColimitsOfSize_tensorCoefficients :
     PreservesColimitsOfSize.{u, u} (tensorCoefficients S) := by
   have h : PreservesColimitsOfSize.{u + 1, u} (tensorCoefficients S) :=
     Stacks.SheafOfModules.FlatSheafification.sheafTensorRight_preservesColimits
-      (smallEtaleRingedSite S.site (Spec (.of S.ring)) S.containsBase S.space.obj
-          S.space.property).J
-      (smallEtaleRingedSite S.site (Spec (.of S.ring)) S.containsBase S.space.obj
-          S.space.property).O
+      (smallEtaleRingedSite S.site (Spec (.of S.ring)) S.containsBase S.space.1 S.space.2).J
+      (smallEtaleRingedSite S.site (Spec (.of S.ring)) S.containsBase S.space.1 S.space.2).O
       S.coefficients
   exact preservesColimitsOfSize_shrink.{u, u, u, u + 1} _
 
@@ -478,8 +465,7 @@ theorem preservesColimitsOfSize_tensorCoefficients :
 abbrev idealPowerTensorSum (n : ℕ) :
     (∐ fun _ : ↥(S.ideal ^ n) => (tensorCoefficients S).obj
       (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite S.site (Spec (.of S.ring)) S.containsBase S.space.obj
-          S.space.property).O))) ⟶
+        (smallEtaleRingedSite S.site (Spec (.of S.ring)) S.containsBase S.space.1 S.space.2).O))) ⟶
       (tensorCoefficients S).obj (idealPowerPullback S n) :=
   Sigma.desc fun a => (tensorCoefficients S).map (idealPowerSection S n a)
 
@@ -492,9 +478,8 @@ theorem epi_idealPowerTensorSum (n : ℕ) : Epi (idealPowerTensorSum S n) := by
     @preservesSmallestColimits_of_preservesColimits _ _ _ _ _ hT
   have p1 : PreservesColimit (Discrete.functor fun _ : ↥(S.ideal ^ n) =>
       (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite S.site (Spec (.of S.ring)) S.containsBase S.space.obj
-          S.space.property).O) :
-        Modules.{u, u} S.site (Spec (.of S.ring)) S.containsBase S.space.obj S.space.property))
+        (smallEtaleRingedSite S.site (Spec (.of S.ring)) S.containsBase S.space.1 S.space.2).O) :
+        Modules.{u, u} S.site (Spec (.of S.ring)) S.containsBase S.space.1 S.space.2))
       (tensorCoefficients S) :=
     hT.preservesColimitsOfShape.preservesColimit
   have p2 : PreservesColimit (span (idealPowerSectionSum S n) (idealPowerSectionSum S n))
@@ -510,19 +495,17 @@ theorem idealPowerTensorSum_comp_idealPowerTensorMap (n : ℕ) :
     idealPowerTensorSum S n ≫ idealPowerTensorMap S n =
       Limits.Sigma.map (fun _ : ↥(S.ideal ^ n) =>
         (AlgebraicGeometry.SheafOfModules.sheafTensorRightUnitIso
-        (smallEtaleRingedSite S.site (Spec (.of S.ring)) S.containsBase S.space.obj
-          S.space.property).O
+        (smallEtaleRingedSite S.site (Spec (.of S.ring)) S.containsBase S.space.1 S.space.2).O
         S.coefficients).hom) ≫ idealPowerSmulHom S n := by
   refine Sigma.hom_ext _ _ fun a => ?_
-  rw [idealPowerTensorSum, Sigma.ι_comp_desc_assoc, Limits.Sigma.ι_map_assoc, Sigma.ι_comp_desc,
+  rw [idealPowerTensorSum, Sigma.ι_desc_assoc, Limits.Sigma.ι_map_assoc, Sigma.ι_desc,
     idealPowerTensorMap,
     ← Functor.map_comp_assoc, idealPowerSection_comp_idealPowerPullbackι]
   refine (congrArg (fun m => m ≫ (AlgebraicGeometry.SheafOfModules.sheafTensorRightUnitIso
-    (smallEtaleRingedSite S.site (Spec (.of S.ring)) S.containsBase S.space.obj S.space.property).O
+    (smallEtaleRingedSite S.site (Spec (.of S.ring)) S.containsBase S.space.1 S.space.2).O
     S.coefficients).hom)
     (AlgebraicGeometry.SheafOfModules.sheafTensorRight_map_globalSectionToEnd
-      (smallEtaleRingedSite S.site (Spec (.of S.ring)) S.containsBase S.space.obj
-          S.space.property).O
+      (smallEtaleRingedSite S.site (Spec (.of S.ring)) S.containsBase S.space.1 S.space.2).O
       S.coefficients _ _)).trans ?_
   exact (comp_globalSmul _ _ _).symm
 
@@ -543,8 +526,7 @@ theorem imageSubobject_idealPowerTensorMap (n : ℕ) :
   have h3 : imageSubobject (idealPowerTensorSum S n ≫ idealPowerTensorMap S n) =
       imageSubobject (Limits.Sigma.map (fun _ : ↥(S.ideal ^ n) =>
         (AlgebraicGeometry.SheafOfModules.sheafTensorRightUnitIso
-          (smallEtaleRingedSite S.site (Spec (.of S.ring)) S.containsBase S.space.obj
-            S.space.property).O
+          (smallEtaleRingedSite S.site (Spec (.of S.ring)) S.containsBase S.space.1 S.space.2).O
           S.coefficients).hom) ≫ idealPowerSmulHom S n) := by
     rw [idealPowerTensorSum_comp_idealPowerTensorMap]
   exact h2.symm.trans (h3.trans (imageSubobject_iso_comp _ _))

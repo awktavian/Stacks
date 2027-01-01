@@ -2,7 +2,6 @@ module
 
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.GroupSpaces.ActionInSitePoints
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.QuotientStackOfAction
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # The action groupoid of an action on the site, over the base itself

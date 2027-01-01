@@ -34,9 +34,6 @@ quasi-coherent algebras that are finite, of finite presentation, and agree with 
 * [Stacks Project, Tag 0829](https://stacks.math.columbia.edu/tag/0829)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -169,14 +166,14 @@ theorem exists_hom_forall_bijective [IsFiltered K] (hc : IsColimit (Cocone.mk _ 
   obtain ⟨hcol⟩ := h0829 (J φ k₁) hJq
   have hw : ∀ w : t, ∃ (E : FiniteTypeQuasicoherentSubobject B S hS F hF (J φ k₁))
       (z : (Subobject.underlying.obj E.obj).val.obj (op U)),
-      (ι φ k₁).val.app (op U) (E.obj.arrow.val.app (op U) z) = w.val := by
+      (ι φ k₁).val.app (op U) (E.obj.arrow.val.app (op U) z) = w.1 := by
     intro w
-    have h0 : (ψ φ k₁).right.hom.app (op U) w.val = 0 :=
-      (ht ▸ Ideal.subset_span w.property : w.val ∈ RingHom.ker ψA.toRingHom)
+    have h0 : (ψ φ k₁).right.hom.app (op U) w.1 = 0 :=
+      (ht ▸ Ideal.subset_span w.2 : w.1 ∈ RingHom.ker ψA.toRingHom)
     obtain ⟨E, z, hz⟩ := exists_eq_of_isColimit_of_mono
       (finiteTypeQuasicoherentSubobjectCocone B S hS F hF (J φ k₁)).ι hcol
       (fun E => (inferInstance : Mono E.obj.arrow)) hU
-      (⟨w.val, (SheafOfModules.mem_kerSubmodule _ _ _).2 h0⟩ : (J φ k₁).val.obj (op U))
+      (⟨w.1, (SheafOfModules.mem_kerSubmodule _ _ _).2 h0⟩ : (J φ k₁).val.obj (op U))
     exact ⟨E, z, congrArg Subtype.val hz⟩
   choose Ew zw hzw using hw
   let O' : Finset (FiniteTypeQuasicoherentSubobject B S hS F hF (J φ k₁)) :=
@@ -210,7 +207,7 @@ theorem exists_hom_forall_bijective [IsFiltered K] (hc : IsColimit (Cocone.mk _ 
       exact (ConcreteCategory.congr_hom (congrArg (fun g => g.val.app (op U)) h3)
         (zw w'')).trans (hzw w'')
     have hmk : GenQuot.mk (n j') (op U) w = 0 := Ideal.Quotient.eq_zero_iff_mem.2 (hle hw0)
-    change (GenQuot.unit (n j')).app (op U) (GenQuot.mk (n j') (op U) w) = 0
+    show (GenQuot.unit (n j')).app (op U) (GenQuot.mk (n j') (op U) w) = 0
     rw [hmk, map_zero]
   · obtain ⟨a, ha⟩ := hsurj y
     exact ⟨_, (hfac a).trans ha⟩

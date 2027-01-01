@@ -79,11 +79,11 @@ omit [GradedRing 𝒜] [AddSubgroupClass μ M] [DirectSum.Decomposition 𝒨] in
 /-- The degree-zero part of the ring preserves every homogeneous piece of the module. -/
 public theorem zero_smul_mem_piece {i : ℤ} (r : ↥(𝒜 0)) {x : M} (hx : x ∈ 𝒨 i) :
     (r : A) • x ∈ 𝒨 i :=
-  smul_mem_piece_of_add_eq (by simp) r.property hx
+  smul_mem_piece_of_add_eq (by simp) r.2 hx
 
 /-- A homogeneous piece of a graded module is a module over the degree-zero part of the ring. -/
 public instance modulePieceModule (i : ℤ) : Module ↥(𝒜 0) ↥(𝒨 i) where
-  smul r x := ⟨(r : A) • (x : M), zero_smul_mem_piece r x.property⟩
+  smul r x := ⟨(r : A) • (x : M), zero_smul_mem_piece r x.2⟩
   one_smul x := Subtype.ext (by
     change ((1 : ↥(𝒜 0)) : A) • (x : M) = x
     rw [SetLike.GradeZero.coe_one, one_smul])
@@ -118,7 +118,7 @@ public theorem pow_smul_mem_piece {k l : ℕ} (h : k ≤ l) {x : M} (hx : x ∈ 
 `l d`, as a map of modules over the degree-zero part. -/
 public def mulPowModPiece (k l : ℕ) (h : k ≤ l) :
     ↥(𝒨 ((k * d : ℕ) : ℤ)) →ₗ[↥(𝒜 0)] ↥(𝒨 ((l * d : ℕ) : ℤ)) where
-  toFun x := ⟨a ^ (l - k) • (x : M), pow_smul_mem_piece ha h x.property⟩
+  toFun x := ⟨a ^ (l - k) • (x : M), pow_smul_mem_piece ha h x.2⟩
   map_add' x y := Subtype.ext (smul_add _ (x : M) y)
   map_smul' r x := Subtype.ext (by
     change a ^ (l - k) • (r : A) • (x : M) = (r : A) • a ^ (l - k) • (x : M)
@@ -133,11 +133,11 @@ public theorem fractionHom_mulPowModPiece (k l : ℕ) (h : k ≤ l) (x : ↥(�
     Stacks.SheafOfModules.fractionHom 𝒜 𝒨 ha l (mulPowModPiece ha k l h x) =
       Stacks.SheafOfModules.fractionHom 𝒜 𝒨 ha k x := by
   refine Subtype.ext ?_
-  change LocalizedModule.mk (S := Submonoid.powers a) (a ^ (l - k) • (x : M)) ⟨a ^ l, ⟨l, rfl⟩⟩ =
+  show LocalizedModule.mk (S := Submonoid.powers a) (a ^ (l - k) • (x : M)) ⟨a ^ l, ⟨l, rfl⟩⟩ =
     LocalizedModule.mk (S := Submonoid.powers a) (x : M) ⟨a ^ k, ⟨k, rfl⟩⟩
   refine LocalizedModule.mk_eq.mpr ⟨1, ?_⟩
   simp only [Submonoid.smul_def, one_smul]
-  change a ^ k • a ^ (l - k) • (x : M) = a ^ l • (x : M)
+  show a ^ k • a ^ (l - k) • (x : M) = a ^ l • (x : M)
   rw [← mul_smul, ← pow_add, Nat.add_sub_cancel' h]
 
 end OneModule
@@ -198,7 +198,7 @@ variable (ψ : 𝒜 →+*ᵍ ℬ) (f : M →ₛₗ[ψ.toRingHom] N) (hf : ∀ (i
 /-- **The degree-`i` component of `f`**, as a map of modules over the degree-zero part of the
 source ring. -/
 public def modulePieceMap (i : ℤ) : ↥(𝒨 i) →ₗ[↥(𝒜 0)] TargetPiece ℬ 𝒩 i where
-  toFun x := TargetPiece.ofPiece ⟨f x, hf i x.property⟩
+  toFun x := TargetPiece.ofPiece ⟨f x, hf i x.2⟩
   map_add' x y := Subtype.ext (map_add f (x : M) y)
   map_smul' r x := Subtype.ext (by
     change f ((r : A) • (x : M)) = ((algebraMap ↥(𝒜 0) ↥(ℬ 0) r : ↥(ℬ 0)) : B) • f (x : M)
@@ -284,7 +284,7 @@ public theorem fractionHom_zero_smul {R P : Type u} [CommRing R] [AddCommGroup P
     Stacks.SheafOfModules.fractionHom ℛ 𝒬 hc k (r • x) =
       fromZeroRingHom ℛ (Submonoid.powers c) r • Stacks.SheafOfModules.fractionHom ℛ 𝒬 hc k x := by
   refine Subtype.ext ?_
-  change LocalizedModule.mk (S := Submonoid.powers c) ((r : R) • (x : P)) ⟨c ^ k, ⟨k, rfl⟩⟩ =
+  show LocalizedModule.mk (S := Submonoid.powers c) ((r : R) • (x : P)) ⟨c ^ k, ⟨k, rfl⟩⟩ =
     (Localization.mk (r : R) 1 : Localization.Away c) •
       LocalizedModule.mk (S := Submonoid.powers c) (x : P) ⟨c ^ k, ⟨k, rfl⟩⟩
   rw [LocalizedModule.mk_smul_mk, one_mul]
@@ -296,7 +296,7 @@ public theorem awayMk_smul_fractionHom (j k : ℕ) (y : A) (hy : y ∈ 𝒜 (j �
     Away.mk 𝒜 ha j y hy • Stacks.SheafOfModules.fractionHom 𝒜 𝒨 ha k x =
       Stacks.SheafOfModules.fractionHom 𝒜 𝒨 ha (j + k) ⟨y • (x : M), hyx⟩ := by
   refine Subtype.ext ?_
-  change (Localization.mk y ⟨a ^ j, ⟨j, rfl⟩⟩ : Localization.Away a) •
+  show (Localization.mk y ⟨a ^ j, ⟨j, rfl⟩⟩ : Localization.Away a) •
       LocalizedModule.mk (S := Submonoid.powers a) (x : M) ⟨a ^ k, ⟨k, rfl⟩⟩ =
     LocalizedModule.mk (S := Submonoid.powers a) (y • (x : M)) ⟨a ^ (j + k), ⟨j + k, rfl⟩⟩
   rw [LocalizedModule.mk_smul_mk]
@@ -316,7 +316,7 @@ public theorem fromZero_algebraMap (r : ↥(𝒜 0)) :
       Away.map ψ a (fromZeroRingHom 𝒜 (Submonoid.powers a) r) := by
   refine HomogeneousLocalization.val_injective _ ?_
   rw [Stacks.AlgebraicGeometry.TwistChartLocality.val_awayLocMap 𝒜 ℬ ψ a]
-  change Localization.mk ((algebraMap ↥(𝒜 0) ↥(ℬ 0) r : ↥(ℬ 0)) : B) 1 =
+  show Localization.mk ((algebraMap ↥(𝒜 0) ↥(ℬ 0) r : ↥(ℬ 0)) : B) 1 =
     Stacks.AlgebraicGeometry.TwistChartLocality.awayLocMap 𝒜 ℬ ψ a (Localization.mk (r : A) 1)
   rw [Stacks.AlgebraicGeometry.TwistChartLocality.awayLocMap_mk 𝒜 ℬ ψ a (r : A) 1
     (by rw [Submonoid.coe_one, map_one]; exact Submonoid.one_mem _)]
@@ -360,7 +360,8 @@ public theorem stageMap_tmul (k : ℕ) (b : ↥(ℬ 0)) (x : ↥(𝒨 ((k * d : 
 public theorem stageMap_smul (k : ℕ) (b : ↥(ℬ 0)) (u : ↥(ℬ 0) ⊗[↥(𝒜 0)] ↥(𝒨 ((k * d : ℕ) : ℤ))) :
     stageMap ψ halg ha k (b • u) =
       fromZeroRingHom ℬ (Submonoid.powers (ψ a)) b • stageMap ψ halg ha k u := by
-  induction u using TensorProduct.inductionOn with
+  induction u using TensorProduct.induction_on with
+  | zero => rw [smul_zero, map_zero, smul_zero]
   | tmul b' x =>
       rw [TensorProduct.smul_tmul', stageMap_tmul, stageMap_tmul, smul_eq_mul, map_mul,
         smul_extTmul]
@@ -371,7 +372,8 @@ public theorem stageMap_mulPow (k l : ℕ) (h : k ≤ l)
     (u : ↥(ℬ 0) ⊗[↥(𝒜 0)] ↥(𝒨 ((k * d : ℕ) : ℤ))) :
     stageMap ψ halg ha l (LinearMap.lTensor ↥(ℬ 0) (mulPowModPiece ha k l h) u) =
       stageMap ψ halg ha k u := by
-  induction u using TensorProduct.inductionOn with
+  induction u using TensorProduct.induction_on with
+  | zero => rw [map_zero, map_zero, map_zero]
   | tmul b x =>
     rw [LinearMap.lTensor_tmul, stageMap_tmul, stageMap_tmul, fractionHom_mulPowModPiece]
   | add u v hu hv => rw [map_add, map_add, map_add, hu, hv]
@@ -412,16 +414,16 @@ public theorem awayMk_zero_mul' {j : ℕ} {e : ℕ} {c : B} (hc : c ∈ ℬ e) (
       fromZeroRingHom ℬ (Submonoid.powers c) b * Away.mk ℬ hc j x hx := by
   refine HomogeneousLocalization.val_injective _ ?_
   rw [HomogeneousLocalization.val_mul, Away.val_mk, Away.val_mk]
-  change _ = Localization.mk (b : B) 1 * _
+  show _ = Localization.mk (b : B) 1 * _
   rw [Localization.mk_mul, one_mul]
 
 omit [Algebra ↥(𝒜 0) ↥(ℬ 0)] in
 /-- The chart comparison on a fraction. -/
 public theorem moduleDegreeZeroMap_fractionHom (k : ℕ) (x : ↥(𝒨 ((k * d : ℕ) : ℤ))) :
     moduleDegreeZeroMap ψ f hf a (Stacks.SheafOfModules.fractionHom 𝒜 𝒨 ha k x) =
-      Stacks.SheafOfModules.fractionHom ℬ 𝒩 (ψ.map_mem ha) k ⟨f x, hf _ x.property⟩ := by
+      Stacks.SheafOfModules.fractionHom ℬ 𝒩 (ψ.map_mem ha) k ⟨f x, hf _ x.2⟩ := by
   refine Subtype.ext ?_
-  change moduleAwayMap ψ f a (LocalizedModule.mk (S := Submonoid.powers a) (x : M)
+  show moduleAwayMap ψ f a (LocalizedModule.mk (S := Submonoid.powers a) (x : M)
       ⟨a ^ k, ⟨k, rfl⟩⟩) = LocalizedModule.mk (S := Submonoid.powers (ψ a)) (f x)
       ⟨ψ a ^ k, ⟨k, rfl⟩⟩
   rw [moduleAwayMap_mk]
@@ -436,7 +438,13 @@ public theorem moduleDegreeZeroExtension_stageMap (k : ℕ)
     moduleDegreeZeroExtension ψ f hf a (stageMap ψ halg ha k u) =
       Stacks.SheafOfModules.fractionHom ℬ 𝒩 (ψ.map_mem ha) k
         ((hfM ((k * d : ℕ) : ℤ)).equiv u).toPiece := by
-  induction u using TensorProduct.inductionOn with
+  induction u using TensorProduct.induction_on with
+  | zero =>
+      show moduleDegreeZeroExtension ψ f hf a (stageMap ψ halg ha k 0) =
+        Stacks.SheafOfModules.fractionHom ℬ 𝒩 (ψ.map_mem ha) k
+          (TargetPiece.toPiece ((hfM ((k * d : ℕ) : ℤ)).equiv 0))
+      rw [map_zero, map_zero, LinearEquiv.map_zero]
+      exact (map_zero _).symm
   | tmul b x =>
       rw [stageMap_tmul]
       have h1 : extTmul ψ a (fromZeroRingHom ℬ (Submonoid.powers (ψ a)) b)
@@ -450,7 +458,7 @@ public theorem moduleDegreeZeroExtension_stageMap (k : ℕ)
         ((moduleDegreeZeroExtension_tmul ψ f hf a _).trans
           (moduleDegreeZeroMap_fractionHom ψ f hf ha k x))).trans ?_
       rw [IsBaseChange.equiv_tmul]
-      exact (fractionHom_zero_smul (ψ.map_mem ha) k b ⟨f x, hf _ x.property⟩).symm
+      exact (fractionHom_zero_smul (ψ.map_mem ha) k b ⟨f x, hf _ x.2⟩).symm
   | add u v hu hv =>
       rw [map_add, map_add, hu, hv, LinearEquiv.map_add]
       exact (map_add _ _ _).symm
@@ -464,11 +472,18 @@ public theorem equiv_lTensor_mulPowModPiece (k l : ℕ) (h : k ≤ l)
     ((hfM ((l * d : ℕ) : ℤ)).equiv
         (LinearMap.lTensor ↥(ℬ 0) (mulPowModPiece ha k l h) u)).toPiece =
       mulPowModPiece (ψ.map_mem ha) k l h ((hfM ((k * d : ℕ) : ℤ)).equiv u).toPiece := by
-  induction u using TensorProduct.inductionOn with
+  induction u using TensorProduct.induction_on with
+  | zero =>
+      show TargetPiece.toPiece ((hfM ((l * d : ℕ) : ℤ)).equiv
+          (LinearMap.lTensor ↥(ℬ 0) (mulPowModPiece ha k l h) 0)) =
+        mulPowModPiece (ψ.map_mem ha) k l h
+          (TargetPiece.toPiece ((hfM ((k * d : ℕ) : ℤ)).equiv 0))
+      rw [map_zero, LinearEquiv.map_zero, LinearEquiv.map_zero]
+      exact (map_zero _).symm
   | tmul b x =>
       rw [LinearMap.lTensor_tmul, IsBaseChange.equiv_tmul, IsBaseChange.equiv_tmul]
       refine Subtype.ext ?_
-      change (b : B) • f (a ^ (l - k) • (x : M)) = ψ a ^ (l - k) • ((b : B) • f (x : M))
+      show (b : B) • f (a ^ (l - k) • (x : M)) = ψ a ^ (l - k) • ((b : B) • f (x : M))
       rw [map_smulₛₗ, GradedRingHom.coe_toRingHom, map_pow]
       exact smul_comm _ _ _
   | add u v hu hv =>
@@ -484,7 +499,8 @@ public theorem exists_stageMap
     (hfA : ∀ n : ℕ, IsBaseChange ↥(ℬ 0) (Stacks.Proj.pieceMap ψ halg n))
     (w : ExtSrc 𝒨 ψ a) :
     ∃ (k : ℕ) (u : ↥(ℬ 0) ⊗[↥(𝒜 0)] ↥(𝒨 ((k * d : ℕ) : ℤ))), stageMap ψ halg ha k u = w := by
-  induction w using TensorProduct.inductionOn with
+  induction w using TensorProduct.induction_on with
+  | zero => exact ⟨0, 0, map_zero _⟩
   | add w₁ w₂ h₁ h₂ => exact exists_stageMap_add ψ halg ha h₁ h₂
   | tmul q z =>
       obtain ⟨j, x, hx, rfl⟩ := Away.mk_surjective ℬ (ψ.map_mem ha) q
@@ -498,11 +514,14 @@ public theorem exists_stageMap
               extTmul ψ a (Away.mk ℬ (ψ.map_mem ha) j t (Stacks.Proj.mem_of_gradePiece ℬ t))
                 (Stacks.SheafOfModules.fractionHom 𝒜 𝒨 ha k ⟨m, hm⟩) := by
         intro t
-        induction t using (hfA (j • d)).inductionOn with
-        | tmul y => ?_
-        | smul b t ih => ?_
-        | add t₁ t₂ h₁ h₂ => ?_
-        · refine ⟨j + k, (1 : ↥(ℬ 0)) ⊗ₜ ⟨(y : A) • m,
+        refine (hfA (j • d)).inductionOn t _ ?_ ?_ ?_ ?_
+        · refine ⟨0, 0, ?_⟩
+          rw [map_zero]
+          refine Eq.trans ?_ (congrArg (fun q => extTmul ψ a q _)
+            (awayMk_zero' (ψ.map_mem ha) (Stacks.Proj.mem_of_gradePiece ℬ 0)).symm)
+          exact (extTmul_zero_left ψ a _).symm
+        · intro y
+          refine ⟨j + k, (1 : ↥(ℬ 0)) ⊗ₜ ⟨(y : A) • m,
             smul_mem_piece_add (Stacks.Proj.mem_of_gradePiece 𝒜 y) hm⟩, ?_⟩
           rw [stageMap_tmul, map_one]
           have h1 : Away.mk ℬ (ψ.map_mem ha) j (Stacks.Proj.pieceMap ψ halg (j • d) y : B)
@@ -511,12 +530,14 @@ public theorem exists_stageMap
             (Away.map_mk ψ a ha j (y : A) _).symm
           rw [h1, ← one_mul (Away.map ψ a _), ← extTmul_smul,
             awayMk_smul_fractionHom ha j k (y : A) _ ⟨m, hm⟩]
-        · obtain ⟨l, u, hu⟩ := ih
+        · intro b t ih
+          obtain ⟨l, u, hu⟩ := ih
           refine ⟨l, b • u, ?_⟩
           rw [stageMap_smul, hu, smul_extTmul]
           refine congrArg (fun q => extTmul ψ a q _) ?_
           exact (awayMk_zero_mul' (ψ.map_mem ha) b (t : B) _ _).symm
-        · obtain ⟨l, u, hu⟩ := exists_stageMap_add ψ halg ha h₁ h₂
+        · intro t₁ t₂ h₁ h₂
+          obtain ⟨l, u, hu⟩ := exists_stageMap_add ψ halg ha h₁ h₂
           refine ⟨l, u, hu.trans ?_⟩
           rw [← extTmul_add_left]
           refine congrArg (fun q => extTmul ψ a q _) ?_
@@ -546,7 +567,7 @@ public theorem isIso_moduleDegreeZeroExtension
           LocalizedModule.mk 0 1 :=
       (congrArg Subtype.val hw).trans (LocalizedModule.zero_mk _).symm
     obtain ⟨c, hc⟩ := LocalizedModule.mk_eq.mp hw'
-    obtain ⟨j, hj⟩ := c.property
+    obtain ⟨j, hj⟩ := c.2
     have hc' : ψ a ^ j • ((((hfM ((k * d : ℕ) : ℤ)).equiv u).toPiece : ↥(𝒩 _)) : N) = 0 := by
       simpa only [Submonoid.smul_def, one_smul, smul_zero, ← hj] using hc
     have h0 : ((hfM (((k + j) * d : ℕ) : ℤ)).equiv
@@ -555,7 +576,7 @@ public theorem isIso_moduleDegreeZeroExtension
         (Nat.le_add_right k j) u
       refine (congrArg TargetPiece.ofPiece h2).trans ?_
       refine congrArg TargetPiece.ofPiece (Subtype.ext ?_)
-      change ψ a ^ (k + j - k) • _ = 0
+      show ψ a ^ (k + j - k) • _ = 0
       rw [Nat.add_sub_cancel_left]
       exact hc'
     have hu0 := (LinearEquiv.map_eq_zero_iff _).mp h0

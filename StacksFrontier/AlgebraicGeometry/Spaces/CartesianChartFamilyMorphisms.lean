@@ -89,7 +89,7 @@ theorem isIso_of_isPullback_of_isLocallySurjective {A Y X W W' : Cᵒᵖ ⥤ Typ
   have hinj : Sheaf.IsLocallyInjective Ψs := by
     refine ⟨fun {T} x₁ x₂ hx => J.superset_covering ?_ (hc.imageSieve_mem (a.app T x₁))⟩
     rintro T' f ⟨v, hv⟩
-    change A.map f.op x₁ = A.map f.op x₂
+    show A.map f.op x₁ = A.map f.op x₂
     let xh₁ : yoneda.obj T' ⟶ A := yonedaEquiv.symm (A.map f.op x₁)
     let xh₂ : yoneda.obj T' ⟶ A := yonedaEquiv.symm (A.map f.op x₂)
     let vh : yoneda.obj T' ⟶ W := yonedaEquiv.symm v
@@ -104,12 +104,12 @@ theorem isIso_of_isPullback_of_isLocallySurjective {A Y X W W' : Cᵒᵖ ⥤ Typ
       · rw [← Category.assoc, hφ.lift_fst, ← Category.assoc, hφ.lift_fst]
         apply yonedaEquiv.injective
         rw [yonedaEquiv_comp, yonedaEquiv_comp, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
-        change (Ψ.app _ (A.map f.op x₁)) = Ψ.app _ (A.map f.op x₂)
+        show (Ψ.app _ (A.map f.op x₁)) = Ψ.app _ (A.map f.op x₂)
         rw [Ψ.naturality_apply, Ψ.naturality_apply]
         exact congrArg (Y.map f.op) hx
       · rw [hφ.lift_snd, hφ.lift_snd]
     refine yonedaEquiv.symm.injective ?_
-    change xh₁ = xh₂
+    show xh₁ = xh₂
     rw [← hφ.lift_fst xh₁ vh hw₁, hl, hφ.lift_fst]
   have : IsIso Ψs := (Sheaf.isLocallyBijective_iff_isIso Ψs).1 ⟨hinj, hsurj⟩
   exact (sheafToPresheaf J (Type v)).map_isIso Ψs
@@ -122,9 +122,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 namespace CartesianChartFamily
 
 variable {X : AlgebraicSpaces B S hS} (F : CartesianChartFamily X)
-  {V' V₂ : SmallEtale B S hS X.obj} (pr₁ pr₂ : V' ⟶ V₂)
-  (hsq : IsPullback (yoneda.map ((SmallEtale.toOver B S hS X.obj).map pr₁))
-    (yoneda.map ((SmallEtale.toOver B S hS X.obj).map pr₂)) V₂.obj.hom V₂.obj.hom)
+  {V' V₂ : SmallEtale B S hS X.1} (pr₁ pr₂ : V' ⟶ V₂)
+  (hsq : IsPullback (yoneda.map ((SmallEtale.toOver B S hS X.1).map pr₁))
+    (yoneda.map ((SmallEtale.toOver B S hS X.1).map pr₂)) V₂.obj.hom V₂.obj.hom)
 
 /-! ### The universal property of the glued space -/
 
@@ -151,12 +151,12 @@ theorem sourceMap_comp_pointsYonedaIso_hom_comp {Y : (BigFppfOver B S hS)ᵒᵖ 
 /-- **The universal property of the glued space.** A morphism `φ : F(V₂) ⟶ Y` from the scheme
 over the chart to an algebraic space, identifying the two morphisms `F(V') ⇉ F(V₂)` of the
 relation, descends to a morphism `F_X ⟶ Y` of algebraic spaces. -/
-def quotientDesc (Y : AlgebraicSpaces B S hS) (φ : yoneda.obj (F.site V₂) ⟶ Y.obj)
+def quotientDesc (Y : AlgebraicSpaces B S hS) (φ : yoneda.obj (F.site V₂) ⟶ Y.1)
     (hφ : yoneda.map (F.siteMap pr₁) ≫ φ = yoneda.map (F.siteMap pr₂) ≫ φ) :
     F.quotient pr₁ pr₂ hsq ⟶ Y :=
   ObjectProperty.homMk
     (Stacks.Groupoids.quotientSheafDesc (BigFppfOver.topology B S hS) (Over.post B.inclusion)
-      (relation B S hS (F.siteMap pr₂) (F.siteMap pr₁)) ⟨Y.obj, Y.property.isSheaf⟩
+      (relation B S hS (F.siteMap pr₂) (F.siteMap pr₁)) ⟨Y.1, Y.property.isSheaf⟩
       ((pointsYonedaIso (Over.post B.inclusion) (F.site V₂)).hom ≫ φ)
       (F.sourceMap_comp_pointsYonedaIso_hom_comp pr₁ pr₂ φ hφ)).hom
 
@@ -170,14 +170,14 @@ theorem yonedaToPoints_comp_pointsYonedaIso_hom (U : BigFppfOver B S hS) :
 /-- **The descended morphism restricts on the chart to `φ`.** -/
 @[reassoc (attr := simp)]
 theorem quotientChart_comp_quotientDesc (Y : AlgebraicSpaces B S hS)
-    (φ : yoneda.obj (F.site V₂) ⟶ Y.obj)
+    (φ : yoneda.obj (F.site V₂) ⟶ Y.1)
     (hφ : yoneda.map (F.siteMap pr₁) ≫ φ = yoneda.map (F.siteMap pr₂) ≫ φ) :
     F.quotientChart pr₁ pr₂ hsq ≫ (F.quotientDesc pr₁ pr₂ hsq Y φ hφ).hom = φ := by
-  change Stacks.Groupoids.yonedaToPoints (Over.post B.inclusion) (F.site V₂) ≫
+  show Stacks.Groupoids.yonedaToPoints (Over.post B.inclusion) (F.site V₂) ≫
       (Stacks.Groupoids.toQuotientSheaf (BigFppfOver.topology B S hS) (Over.post B.inclusion)
         (relation B S hS (F.siteMap pr₂) (F.siteMap pr₁)) ≫
         (Stacks.Groupoids.quotientSheafDesc (BigFppfOver.topology B S hS) (Over.post B.inclusion)
-          (relation B S hS (F.siteMap pr₂) (F.siteMap pr₁)) ⟨Y.obj, Y.property.isSheaf⟩
+          (relation B S hS (F.siteMap pr₂) (F.siteMap pr₁)) ⟨Y.1, Y.property.isSheaf⟩
           ((pointsYonedaIso (Over.post B.inclusion) (F.site V₂)).hom ≫ φ)
           (F.sourceMap_comp_pointsYonedaIso_hom_comp pr₁ pr₂ φ hφ)).hom) = φ
   rw [Stacks.Groupoids.toQuotientSheaf_quotientSheafDesc, ← Category.assoc,
@@ -206,10 +206,10 @@ theorem hom_ext_quotient {Y : AlgebraicSpaces B S hS} (m₁ m₂ : F.quotient pr
         (relation B S hS (F.siteMap pr₂) (F.siteMap pr₁)))
     exact (Category.assoc _ _ _).symm.trans (hst.trans (Category.assoc _ _ _))
   have e₁ := Stacks.Groupoids.quotientSheafDesc_unique J (Over.post B.inclusion)
-    (relation B S hS (F.siteMap pr₂) (F.siteMap pr₁)) ⟨Y.obj, Y.property.isSheaf⟩ k hcond
+    (relation B S hS (F.siteMap pr₂) (F.siteMap pr₁)) ⟨Y.1, Y.property.isSheaf⟩ k hcond
     ⟨m₁.hom⟩ hk₁
   have e₂ := Stacks.Groupoids.quotientSheafDesc_unique J (Over.post B.inclusion)
-    (relation B S hS (F.siteMap pr₂) (F.siteMap pr₁)) ⟨Y.obj, Y.property.isSheaf⟩ k hcond
+    (relation B S hS (F.siteMap pr₂) (F.siteMap pr₁)) ⟨Y.1, Y.property.isSheaf⟩ k hcond
     ⟨m₂.hom⟩ hk₂
   refine ObjectProperty.hom_ext _ ?_
   exact congrArg (fun m => m.hom) (e₁.trans e₂.symm)
@@ -218,7 +218,7 @@ theorem hom_ext_quotient {Y : AlgebraicSpaces B S hS} (m₁ m₂ : F.quotient pr
 @[reassoc]
 theorem quotientChart_comp_quotientHom :
     F.quotientChart pr₁ pr₂ hsq ≫ (F.quotientHom pr₁ pr₂ hsq).hom = F.siteToSpace V₂ := by
-  change Stacks.Groupoids.yonedaToPoints (Over.post B.inclusion) (F.site V₂) ≫
+  show Stacks.Groupoids.yonedaToPoints (Over.post B.inclusion) (F.site V₂) ≫
       (Stacks.Groupoids.toQuotientSheaf (BigFppfOver.topology B S hS) (Over.post B.inclusion)
         (relation B S hS (F.siteMap pr₂) (F.siteMap pr₁)) ≫
         (F.quotientHom pr₁ pr₂ hsq).hom) = F.siteToSpace V₂
@@ -226,19 +226,19 @@ theorem quotientChart_comp_quotientHom :
     yonedaToPoints_comp_pointsYonedaIso_hom, Category.id_comp]
 
 /-- **The descended morphism lies over `X`** when `φ` does. -/
-theorem quotientDesc_comp (Y : AlgebraicSpaces B S hS) (φ : yoneda.obj (F.site V₂) ⟶ Y.obj)
+theorem quotientDesc_comp (Y : AlgebraicSpaces B S hS) (φ : yoneda.obj (F.site V₂) ⟶ Y.1)
     (hφ : yoneda.map (F.siteMap pr₁) ≫ φ = yoneda.map (F.siteMap pr₂) ≫ φ) (q : Y ⟶ X)
     (hq : φ ≫ q.hom = F.siteToSpace V₂) :
     F.quotientDesc pr₁ pr₂ hsq Y φ hφ ≫ q = F.quotientHom pr₁ pr₂ hsq := by
   apply F.hom_ext_quotient pr₁ pr₂ hsq
-  change F.quotientChart pr₁ pr₂ hsq ≫ ((F.quotientDesc pr₁ pr₂ hsq Y φ hφ).hom ≫ q.hom) = _
+  show F.quotientChart pr₁ pr₂ hsq ≫ ((F.quotientDesc pr₁ pr₂ hsq Y φ hφ).hom ≫ q.hom) = _
   rw [quotientChart_comp_quotientDesc_assoc, hq, quotientChart_comp_quotientHom]
 
 /-- **The isomorphism criterion.** An algebraic space `Y` over `X` whose restriction to the
 surjective chart `V₂` is `F(V₂)` — a morphism `φ : F(V₂) ⟶ Y` over the chart making the square
 over `V₂ ⟶ X` cartesian — and which identifies the two morphisms of the relation, is the glued
 space: the descended morphism `F_X ⟶ Y` is an isomorphism. -/
-theorem isIso_quotientDesc_hom (Y : AlgebraicSpaces B S hS) (φ : yoneda.obj (F.site V₂) ⟶ Y.obj)
+theorem isIso_quotientDesc_hom (Y : AlgebraicSpaces B S hS) (φ : yoneda.obj (F.site V₂) ⟶ Y.1)
     (hφ : yoneda.map (F.siteMap pr₁) ≫ φ = yoneda.map (F.siteMap pr₂) ≫ φ) (q : Y ⟶ X)
     (hpb : IsPullback φ (yoneda.map (F.siteToChart V₂)) q.hom V₂.obj.hom)
     (hsurj : MorphismProperty.presheaf (MorphismProperty.inverseImage
@@ -273,7 +273,7 @@ theorem siteMap_comp_quotientChart :
   have h := Stacks.Groupoids.sourceMap_toQuotientSheaf (BigFppfOver.topology B S hS)
     (Over.post (X := B.obj hS) B.inclusion) (relation B S hS (F.siteMap pr₂) (F.siteMap pr₁))
   rw [Stacks.Groupoids.sourceMap, Stacks.Groupoids.targetMap, hsrc, htgt] at h
-  change yoneda.map (F.siteMap pr₁) ≫ (Stacks.Groupoids.yonedaToPoints (Over.post B.inclusion)
+  show yoneda.map (F.siteMap pr₁) ≫ (Stacks.Groupoids.yonedaToPoints (Over.post B.inclusion)
         (F.site V₂) ≫ Stacks.Groupoids.toQuotientSheaf (BigFppfOver.topology B S hS)
           (Over.post B.inclusion) (relation B S hS (F.siteMap pr₂) (F.siteMap pr₁))) =
     yoneda.map (F.siteMap pr₂) ≫ (Stacks.Groupoids.yonedaToPoints (Over.post B.inclusion)
@@ -297,7 +297,7 @@ of the glued space over `V₂`. -/
 theorem isPullback_siteMap_comp_quotientChart
     (hsurj : MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Surjective.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))
-      V₂.obj.hom) {V : SmallEtale B S hS X.obj} (m : V ⟶ V₂) :
+      V₂.obj.hom) {V : SmallEtale B S hS X.1} (m : V ⟶ V₂) :
     IsPullback (yoneda.map (F.siteMap m) ≫ F.quotientChart pr₁ pr₂ hsq)
       (yoneda.map (F.siteToChart V)) (F.quotientHom pr₁ pr₂ hsq).hom V.obj.hom := by
   have h₁ := (F.isPullback_siteMap m).map yoneda
@@ -309,13 +309,13 @@ theorem isPullback_siteMap_comp_quotientChart
 
 section ChangeOfCharts
 
-variable {W' W : SmallEtale B S hS X.obj} (q₁ q₂ : W' ⟶ W)
-  (hsqW : IsPullback (yoneda.map ((SmallEtale.toOver B S hS X.obj).map q₁))
-    (yoneda.map ((SmallEtale.toOver B S hS X.obj).map q₂)) W.obj.hom W.obj.hom)
+variable {W' W : SmallEtale B S hS X.1} (q₁ q₂ : W' ⟶ W)
+  (hsqW : IsPullback (yoneda.map ((SmallEtale.toOver B S hS X.1).map q₁))
+    (yoneda.map ((SmallEtale.toOver B S hS X.1).map q₂)) W.obj.hom W.obj.hom)
   (m : W ⟶ V₂)
 
 /-- The morphism `F(W) ⟶ F_X` of a chart `W` over the presenting chart `V₂`. -/
-abbrev quotientChartOfHom : yoneda.obj (F.site W) ⟶ (F.quotient pr₁ pr₂ hsq).obj :=
+abbrev quotientChartOfHom : yoneda.obj (F.site W) ⟶ (F.quotient pr₁ pr₂ hsq).1 :=
   yoneda.map (F.siteMap m) ≫ F.quotientChart pr₁ pr₂ hsq
 
 /-- The morphism `F(W) ⟶ F_X` identifies the two morphisms of a relation `W' ⇉ W` of charts: the

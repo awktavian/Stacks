@@ -54,7 +54,8 @@ private theorem prodRight_baseChange_q₁_eq {D P Q : Type*} [CommRing D] [Algeb
     [AddCommGroup P] [Module A P] [AddCommGroup Q] [Module A Q] (z : D ⊗[A] (P × Q)) :
     TensorProduct.prodRight A D D P Q ((q₁ (A := A) (N₁ := P) (N₂ := Q)).baseChange D z) =
       ((TensorProduct.prodRight A D D P Q z).1, 0) := by
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => simp only [map_zero]; rfl
   | add z w hz hw => simp only [map_add, hz, hw, Prod.fst_add, Prod.mk_add_mk, add_zero]
   | tmul d x => simp [q₁]
 
@@ -64,7 +65,8 @@ private theorem prodRight_baseChange_q₂_eq {D P Q : Type*} [CommRing D] [Algeb
     [AddCommGroup P] [Module A P] [AddCommGroup Q] [Module A Q] (z : D ⊗[A] (P × Q)) :
     TensorProduct.prodRight A D D P Q ((q₂ (A := A) (N₁ := P) (N₂ := Q)).baseChange D z) =
       (0, (TensorProduct.prodRight A D D P Q z).2) := by
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => simp only [map_zero]; rfl
   | add z w hz hw => simp only [map_add, hz, hw, Prod.snd_add, Prod.mk_add_mk, add_zero]
   | tmul d x => simp [q₂]
 
@@ -93,10 +95,12 @@ private theorem identifiesDirectSum_reduction_iff {E P Q : Type*}
         (TensorProduct.AlgebraTensorModule.cancelBaseChange A R D D Q))
   have hst : ∀ z, θ (t.baseChange D z) = σ (eE z) := by
     intro z
-    induction z using TensorProduct.inductionOn with
+    induction z using TensorProduct.induction_on with
+    | zero => simp only [map_zero]
     | add z w hz hw => simp only [map_add, hz, hw]
     | tmul d w =>
-      induction w using TensorProduct.inductionOn with
+      induction w using TensorProduct.induction_on with
+      | zero => simp only [tmul_zero, map_zero]
       | add w w' hw hw' => simp only [tmul_add, map_add, hw, hw']
       | tmul r x =>
         simp [t, σ, θ, eE]
@@ -176,7 +180,8 @@ theorem identifiesDirectSum_reduction_congr {E P Q E' P' Q' : Type*}
         LinearEquiv.baseChange A D Q Q' q
           (((TensorProduct.prodRight A D D P Q).toLinearMap ∘ₗ s.baseChange D) x).2) := by
     intro x
-    induction x using TensorProduct.inductionOn with
+    induction x using TensorProduct.induction_on with
+    | zero => simp only [map_zero, Prod.fst_zero, Prod.snd_zero, Prod.mk_zero_zero]
     | add x y hx hy =>
       simp only [map_add, hx, hy, Prod.fst_add, Prod.snd_add, Prod.mk_add_mk]
     | tmul d x => simp [h]
@@ -203,10 +208,10 @@ private def etaIncl (C : BoundedComplex A) (f : A) (i : ℤ) :
     fetaTerm f (C.d i).mulVecLin i →ₗ[A]
       fpowSub f (Fin (C.rank i) → A) i × fpowSub f (Fin (C.rank (i + 1)) → A) (i + 1) :=
   LinearMap.prod
-    (LinearMap.codRestrict _ (fetaTerm f (C.d i).mulVecLin i).subtype (fun x => x.property.1))
+    (LinearMap.codRestrict _ (fetaTerm f (C.d i).mulVecLin i).subtype (fun x => x.2.1))
     (LinearMap.codRestrict _
       ((fLoc f (C.d i).mulVecLin).comp (fetaTerm f (C.d i).mulVecLin i).subtype)
-      (fun x => x.property.2))
+      (fun x => x.2.2))
 
 private theorem etaReductionMap_eq (C : BoundedComplex A) (f : A) (i : ℤ) :
     ObstructionIdeal.etaReductionMap C f i =
@@ -227,11 +232,11 @@ private def graphEtaEquiv (C : BoundedComplex A) {f : A} (hf : IsRegular f) (i :
 private theorem etaIncl_graphToEta (C : BoundedComplex A) {f : A} (hf : IsRegular f) (i : ℤ)
     (g : LinearMap.ker (graphMap f (C.d i).mulVecLin)) :
     etaIncl C f i (graphToEta f (C.d i).mulVecLin i g) =
-      (fpowEquiv f (Module.Flat.isSMulRegular_of_isRegular hf) i g.val.1,
-        fpowEquiv f (Module.Flat.isSMulRegular_of_isRegular hf) (i + 1) g.val.2) := by
+      (fpowEquiv f (Module.Flat.isSMulRegular_of_isRegular hf) i g.1.1,
+        fpowEquiv f (Module.Flat.isSMulRegular_of_isRegular hf) (i + 1) g.1.2) := by
   refine Prod.ext (Subtype.ext rfl) (Subtype.ext ?_)
-  change fLoc f (C.d i).mulVecLin (fpowMap f _ i g.val.1) = fpowMap f _ (i + 1) g.val.2
-  have hx : (C.d i).mulVecLin g.val.1 = f • g.val.2 := sub_eq_zero.mp g.property
+  show fLoc f (C.d i).mulVecLin (fpowMap f _ i g.1.1) = fpowMap f _ (i + 1) g.1.2
+  have hx : (C.d i).mulVecLin g.1.1 = f • g.1.2 := sub_eq_zero.mp g.2
   rw [fpowMap_succ]
   simp only [fpowMap_apply, fLoc_zpow_smul, fLoc_toLoc, hx]
 
@@ -240,19 +245,19 @@ kernel for `u f`. -/
 private def graphUnitEquiv (C : BoundedComplex A) (f : A) (u : Aˣ) (i : ℤ) :
     LinearMap.ker (graphMap f (C.d i).mulVecLin) ≃ₗ[A]
       LinearMap.ker (graphMap ((u : A) * f) (C.d i).mulVecLin) where
-  toFun g := ⟨(g.val.1, (↑u⁻¹ : A) • g.val.2), by
-    have hx : (C.d i).mulVecLin g.val.1 = f • g.val.2 := sub_eq_zero.mp g.property
-    change (C.d i).mulVecLin g.val.1 - ((u : A) * f) • ((↑u⁻¹ : A) • g.val.2) = 0
+  toFun g := ⟨(g.1.1, (↑u⁻¹ : A) • g.1.2), by
+    have hx : (C.d i).mulVecLin g.1.1 = f • g.1.2 := sub_eq_zero.mp g.2
+    change (C.d i).mulVecLin g.1.1 - ((u : A) * f) • ((↑u⁻¹ : A) • g.1.2) = 0
     rw [hx, smul_smul, mul_assoc, mul_comm f, ← mul_assoc, Units.mul_inv, one_mul, sub_self]⟩
-  invFun g := ⟨(g.val.1, (u : A) • g.val.2), by
-    have hx : (C.d i).mulVecLin g.val.1 = ((u : A) * f) • g.val.2 := sub_eq_zero.mp g.property
-    change (C.d i).mulVecLin g.val.1 - f • ((u : A) • g.val.2) = 0
+  invFun g := ⟨(g.1.1, (u : A) • g.1.2), by
+    have hx : (C.d i).mulVecLin g.1.1 = ((u : A) * f) • g.1.2 := sub_eq_zero.mp g.2
+    change (C.d i).mulVecLin g.1.1 - f • ((u : A) • g.1.2) = 0
     rw [hx, smul_smul, mul_comm f, sub_self]⟩
   left_inv g := Subtype.ext (Prod.ext rfl (by
-    change (u : A) • ((↑u⁻¹ : A) • g.val.2) = g.val.2
+    change (u : A) • ((↑u⁻¹ : A) • g.1.2) = g.1.2
     rw [smul_smul, Units.mul_inv, one_smul]))
   right_inv g := Subtype.ext (Prod.ext rfl (by
-    change (↑u⁻¹ : A) • ((u : A) • g.val.2) = g.val.2
+    change (↑u⁻¹ : A) • ((u : A) • g.1.2) = g.1.2
     rw [smul_smul, Units.inv_mul, one_smul]))
   map_add' _ _ := Subtype.ext (Prod.ext rfl (smul_add _ _ _))
   map_smul' _ _ := Subtype.ext (Prod.ext rfl (smul_comm _ _ _))

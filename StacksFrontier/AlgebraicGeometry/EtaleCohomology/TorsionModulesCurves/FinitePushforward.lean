@@ -43,14 +43,12 @@ Nothing else in the hypotheses of the source statement — that `Λ` is Noetheri
 algebraically closed, that `X` and `Y` are separated of finite type over `k` of dimension at
 most one — is used, and none of it is used here either.
 
-Tag 03QP for sheaves of `Λ`-modules is proved in
-`FinitePushforwardAcyclic.lean` of
-`StacksFrontier/AlgebraicGeometry/EtaleCohomology/TorsionModulesCurves/`
-(`isZero_rightDerived_modulePushforward_of_isIntegralHom`, at the coefficient universe
-`max (u + 1) w r`), and the unconditional Tag 0GJD is
-`module_finite_cohomology_pushforward_of_isFinite` there. This file does not import it, so the
-statement here, `module_finite_cohomology_pushforward`, takes the vanishing of the higher direct
-images as the explicit hypothesis `h03QP`, in its general form: universally quantified over every
+Tag 03QP is **not** available in this repository: the comparison map of the stalk of a direct
+image with the product of the stalks over the fibre is constructed in
+`StacksFrontier/AlgebraicGeometry/EtaleCohomology/FinitePushforwardStalk.lean`, but its bijectivity
+is not proved there, and part (2) of the tag — the vanishing of the higher direct images — is
+nowhere in the tree. It is therefore carried as the explicit hypothesis `h03QP` of
+`module_finite_cohomology_pushforward`, in its general form: universally quantified over every
 morphism of the big étale site whose underlying morphism of schemes is finite, every sheaf of
 `Λ`-modules on the source, and every positive degree. It is instantiated only inside the proof,
 at the morphism and the sheaf of the statement.

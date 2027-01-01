@@ -121,7 +121,7 @@ theorem isIso_relHomConeEquiv_iff (κ : ConeTo π a₀) (κ' : ConeTo π' a₀) 
   refine ⟨fun h => ?_, fun _ => Functor.isIso_conjHom (P.triangle hσ) α⟩
   change IsIso (Functor.conjHom (P.triangle hσ) α) at h
   have : IsIso ((P.pullEquivalence σ).functor.map α) := by
-    change IsIso ((P.pull σ.hom).map α)
+    show IsIso ((P.pull σ.hom).map α)
     rw [show (P.pull σ.hom).map α = (P.triangle hσ).inv.app M ≫
         Functor.conjHom (P.triangle hσ) α ≫ (P.triangle hσ).hom.app N by simp [Functor.conjHom]]
     infer_instance
@@ -137,7 +137,7 @@ def relHomIsoFunctorConeIso (κ : ConeTo π a₀) (κ' : ConeTo π' a₀) (Ψ : 
         (fun α => (P.isIso_relHomConeEquiv_iff κ κ' (σ.app i.unop) (hσ i.unop) M N α).symm)))
     (fun {i j} g => by
       ext α : 3
-      exact Subtype.ext (congrArg (fun t => t α.val)
+      exact Subtype.ext (congrArg (fun t => t α.1)
         (congrArg (fun m => (ConcreteCategory.hom m : _ → _))
           ((P.relHomFunctorConeIso hP κ κ' Ψ σ hσ M N).hom.naturality g))))
 
@@ -159,7 +159,7 @@ theorem eqToHom_comp_conjHom_triangle {a b c : A} (f : a ⟶ b) (g : b ⟶ c) {k
 /-- The restriction maps of the relative Isom functor are those of the relative Hom functor. -/
 theorem relHomIsoFunctor_map_coe (κ : ConeTo π a₀) (M N : D a₀) {i j : I} (h : i ⟶ j)
     (α : (P.relHomIsoFunctor hP κ M N).obj (Opposite.op j)) :
-    ((P.relHomIsoFunctor hP κ M N).map h.op α).val = P.relHomMap κ M N h α.val := rfl
+    ((P.relHomIsoFunctor hP κ M N).map h.op α).1 = P.relHomMap κ M N h α.1 := rfl
 
 /-- The restriction of a cone along a functor of index categories. -/
 def ConeTo.restrict (κ : ConeTo π' a₀) (Ψ : I ⥤ I') : ConeTo (Ψ ⋙ π') a₀ where
@@ -263,7 +263,7 @@ theorem inv_conjHom {C D₁ D₂ : Type*} [Category* C] [Category* D₁] [Catego
 def relIsoToPair :
     P.relHomIsoFunctor hP κ M N ⟶
       pairPresheaf (P.relHomFunctor hP κ M N) (P.relHomFunctor hP κ N M) where
-  app _ := ↾fun α => (α.val, haveI : IsIso α.val := α.property; inv α.val)
+  app _ := ↾fun α => (α.1, haveI : IsIso α.1 := α.2; inv α.1)
   naturality {i j} g := by
     ext ⟨α, hα⟩ : 3
     have : IsIso α := hα

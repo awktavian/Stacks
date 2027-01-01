@@ -36,13 +36,6 @@ whole of `X`.
 * [Stacks Project, Tag 07Q9](https://stacks.math.columbia.edu/tag/07Q9)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite Simplicial
@@ -238,7 +231,7 @@ theorem wholeHomEquiv_comp (C : WholeSpaceThickening S)
     wholeHomEquiv hp C L'
         (k ≫ (wholeι S).map ((wholeSiteEquivLittleAffine hp).inverse.map φ).unop) =
       φ ≫ wholeHomEquiv hp C L k := by
-  change (wholeSiteEquivLittleAffine hp).symm.toAdjunction.homEquiv L' (op C)
+  show (wholeSiteEquivLittleAffine hp).symm.toAdjunction.homEquiv L' (op C)
       (((wholeSiteEquivLittleAffine hp).inverse.map φ) ≫ ((fullyFaithfulWholeι S).preimage k).op) =
     φ ≫ (wholeSiteEquivLittleAffine hp).symm.toAdjunction.homEquiv L (op C)
       ((fullyFaithfulWholeι S).preimage k).op

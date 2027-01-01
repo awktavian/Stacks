@@ -130,7 +130,7 @@ theorem vanishesTwo_of_isPGroup (K : Subgroup H) [K.Normal] {p : ℕ} (hp : p.Pr
           intro h x
           refine Subtype.ext ?_
           rw [subDistribMulAction_smul_coe N hNstable]
-          exact hNfix h x x.property
+          exact hNfix h x x.2
         have hsubzero : (⟨a₀, ha₀N⟩ : N) ≠ 0 :=
           fun hc ↦ ha₀ (by simpa using congrArg Subtype.val hc)
         have hsubkill : p • (⟨a₀, ha₀N⟩ : N) = 0 := by
@@ -138,7 +138,7 @@ theorem vanishesTwo_of_isPGroup (K : Subgroup H) [K.Normal] {p : ℕ} (hp : p.Pr
           simpa using hkill a₀
         have hsubgen : ∀ x : N, ∃ k : ℕ, x = k • (⟨a₀, ha₀N⟩ : N) := by
           intro x
-          obtain ⟨k, hk⟩ := exists_nsmul_eq_of_mem_closure_singleton hp.pos (hkill a₀) x.property
+          obtain ⟨k, hk⟩ := exists_nsmul_eq_of_mem_closure_singleton hp.pos (hkill a₀) x.2
           refine ⟨k, Subtype.ext ?_⟩
           simpa using hk
         have hNvan : VanishesTwo H N := by
@@ -182,23 +182,21 @@ end PGroup
 section Sylow
 
 variable {G : Type u} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
-  {A : Type v} [AddCommGroup A] [DistribMulAction G A]
+  [TotallyDisconnectedSpace G] {A : Type v} [AddCommGroup A] [DistribMulAction G A]
 
-omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] in
 /-- Membership in the kernel of the action on a module. -/
 theorem mem_actionKer_iff [Finite A] (g : G) :
     g ∈ (MulAction.toPermHom G A).ker ↔ ∀ a : A, g • a = a := by
   rw [MonoidHom.mem_ker]
   exact ⟨fun h a ↦ congrFun (congrArg Equiv.toFun h) a, fun h ↦ Equiv.ext h⟩
 
-omit [IsTopologicalGroup G] [CompactSpace G] in
 /-- The kernel of the action of `G` on a finite module with open stabilizers is open. -/
 theorem isOpen_actionKer [Finite A] (hA : HasOpenStabilizers G A) :
     IsOpen (((MulAction.toPermHom G A).ker : Subgroup G) : Set G) := by
   have hset : (((MulAction.toPermHom G A).ker : Subgroup G) : Set G) =
       ⋂ a : A, {g : G | g • a = a} := by
     ext g
-    simp only [SetLike.mem_coe, mem_actionKer_iff, Set.mem_iInter, Set.mem_ofPred_eq]
+    simp only [SetLike.mem_coe, mem_actionKer_iff, Set.mem_iInter, Set.mem_setOf_eq]
   rw [hset]
   exact isOpen_iInter_of_finite fun a ↦ hA a
 
@@ -233,7 +231,7 @@ theorem vanishesTwo_of_killed_by_prime {p : ℕ} (hp : p.Prime)
   set U₀ : OpenSubgroup G := ⟨U, hUopen⟩ with hU₀def
   have hpowK : ∀ u ∈ U, ∃ n : ℕ, u ^ (p ^ n) ∈ K := by
     intro u hu
-    obtain ⟨n, hn⟩ := P.isPGroup ⟨QuotientGroup.mk' K u, Subgroup.mem_comap.1 hu⟩
+    obtain ⟨n, hn⟩ := P.isPGroup' ⟨QuotientGroup.mk' K u, Subgroup.mem_comap.1 hu⟩
     exact ⟨n, (QuotientGroup.eq_one_iff _).1 (by simpa using congrArg Subtype.val hn)⟩
   have hUV : (U₀ : Subgroup G) ≤ V := by
     intro u hu
@@ -276,7 +274,7 @@ theorem vanishesTwo_of_killed_by_prime {p : ℕ} (hp : p.Prime)
     · intro q
       induction q using QuotientGroup.induction_on with
       | H u =>
-          obtain ⟨n, h2⟩ := hpowK (u : G) u.property
+          obtain ⟨n, h2⟩ := hpowK (u : G) u.2
           refine ⟨n, (QuotientGroup.eq_one_iff _).2 (Subgroup.mem_comap.2 ?_)⟩
           simpa using h2
     · exact fun a ↦ (hA a).preimage continuous_subtype_val

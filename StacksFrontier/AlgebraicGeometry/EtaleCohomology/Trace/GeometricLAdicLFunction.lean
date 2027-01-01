@@ -77,22 +77,21 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ) [Fact ℓ.Prime]
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
   [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶ Spec (.of k)) [LocallyOfFiniteType f]
+  {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k)) [LocallyOfFiniteType f]
   [QuasiCompact f] [IsSeparated f] (j : CompactificationOf (Over.mk f))
   (kbar : Type u) [Field kbar] [IsAlgClosed kbar] [Algebra k kbar]
   (p q : ℕ) [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ q)
-  [IsNoetherian X.obj]
+  [IsNoetherian X.1]
 
 omit [Fintype k] [IsSeparated f] [AlgebraicGeometry.IsNoetherian X.obj] in
 /-- `X ×_k k'` is noetherian for a finite extension `k'` of `k`. -/
 lemma isNoetherian_fieldExtensionScheme (k' : Type u) [Field k'] [Algebra k k']
-    [Module.Finite k k'] : IsNoetherian (fieldExtensionScheme B X f k').obj :=
+    [Module.Finite k k'] : IsNoetherian (fieldExtensionScheme B X f k').1 :=
   { toIsLocallyNoetherian :=
       LocallyOfFiniteType.isLocallyNoetherian (pullback.snd f (specAlgebraMap k k'))
     toCompactSpace :=
       QuasiCompact.compactSpace_of_compactSpace (pullback.snd f (specAlgebraMap k k')) }
 
-omit [IsSeparated f] in
 /-- **The L-function of a `ℚ_ℓ`-sheaf from the trace formula over the finite extensions of the
 base field.**  Let `F` be an ℓ-adic sheaf on a separated scheme `X` of finite type over a finite
 field `k` with `p ^ q` elements, and `k̄` an algebraic closure of `k`.  Suppose the groups
@@ -109,14 +108,14 @@ theorem LAdicSheaf.rationalLFunction_eq_gradedCharSeries_of_traceFormula
       (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B X ℓ f j kbar F i)}.Finite)
     (htr : ∀ (k' : Type u) [Field k'] [Fintype k'] [Algebra k k'] [Module.Finite k k']
       [Algebra k' kbar] [IsScalarTower k k' kbar] [CharP k' p]
-      [IsNoetherian (fieldExtensionScheme B X f k').obj] (q' : ℕ)
+      [IsNoetherian (fieldExtensionScheme B X f k').1] (q' : ℕ)
       (hcard' : Fintype.card k' = p ^ q'),
-      ∑ᶠ (y : closedPoints (fieldExtensionScheme B X f k').obj)
-          (_ : residueDegree (pullback.snd f (specAlgebraMap k k')) y.val = 1),
+      ∑ᶠ (y : closedPoints (fieldExtensionScheme B X f k').1)
+          (_ : residueDegree (pullback.snd f (specAlgebraMap k k')) y.1 = 1),
           LinearMap.trace ℚ_[ℓ] _
             (LAdicSheaf.rationalStalkFrobenius B (fieldExtensionScheme B X f k') ℓ
-              (LAdicSheaf.inverseImage (fieldExtensionProj B X f k') F) y.val
-              (finite_residueField (pullback.snd f (specAlgebraMap k k')) y.val y.property)) =
+              (LAdicSheaf.inverseImage (fieldExtensionProj B X f k') F) y.1
+              (finite_residueField (pullback.snd f (specAlgebraMap k k')) y.1 y.2)) =
         ∑ᶠ i : ℤ, (if Even i then (1 : ℚ_[ℓ]) else -1) * LinearMap.trace ℚ_[ℓ] _
           (LAdicSheaf.rationalGeometricCompactlySupportedFrobenius B
             (fieldExtensionScheme B X f k') ℓ (pullback.snd f (specAlgebraMap k k'))

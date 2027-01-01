@@ -88,16 +88,16 @@ theorem isDirectedColimit_of_bijective
 affine open of the target, together with the induced morphism between them. -/
 theorem exists_affine_neighborhood_lift
     {S T : Scheme.{u}} (g : T ⟶ S) (t : T) :
-    ∃ (U : S.affineOpens) (V : T.affineOpens) (_ : t ∈ V.val)
-      (gV : V.val.toScheme ⟶ U.val.toScheme), gV ≫ U.val.ι = V.val.ι ≫ g := by
+    ∃ (U : S.affineOpens) (V : T.affineOpens) (_ : t ∈ V.1)
+      (gV : V.1.toScheme ⟶ U.1.toScheme), gV ≫ U.1.ι = V.1.ι ≫ g := by
   obtain ⟨U₀, hU₀, hgt, -⟩ := exists_isAffineOpen_mem_and_subset (U := ⊤) (x := g t) (by simp)
   let U : S.affineOpens := ⟨U₀, hU₀⟩
   obtain ⟨V₀, hV₀, htV, hVU⟩ := exists_isAffineOpen_mem_and_subset (U := g ⁻¹ᵁ U₀) (x := t) hgt
   let V : T.affineOpens := ⟨V₀, hV₀⟩
-  have hrange : Set.range (V.val.ι ≫ g).base ⊆ Set.range U.val.ι.base := by
+  have hrange : Set.range (V.1.ι ≫ g).base ⊆ Set.range U.1.ι.base := by
     rintro y ⟨x, rfl⟩
-    exact ⟨⟨g x.val, hVU x.property⟩, rfl⟩
-  exact ⟨U, V, htV, IsOpenImmersion.lift U.val.ι (V.val.ι ≫ g) hrange,
+    exact ⟨⟨g x.1, hVU x.2⟩, rfl⟩
+  exact ⟨U, V, htV, IsOpenImmersion.lift U.1.ι (V.1.ι ≫ g) hrange,
     IsOpenImmersion.lift_fac _ _ _⟩
 
 /-- A morphism of affine schemes is the limit of an inverse system of morphisms of affine schemes
@@ -139,7 +139,7 @@ theorem exists_directedOrder_affine_limit_presentation
         rw [map_sub]
         exact sub_eq_zero.mpr hxy)
       refine ⟨j, homOfLE hij, ?_⟩
-      change φ i j hij x = φ i j hij y
+      show φ i j hij x = φ i j hij y
       exact sub_eq_zero.mp (by simpa only [map_sub] using hj)
   let D : Λᵒᵖ ⥤ Scheme.{u} := F.op ⋙ Scheme.Spec
   let c : Cone D := Scheme.Spec.mapCone cR.op
@@ -166,7 +166,7 @@ theorem exists_directedOrder_affine_limit_presentation
       CommRingCat.ofHom (σ i.unop).toRingHom = g.appTop := by
     ext x
     exact (σ i.unop).commutes x
-  change g = T.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom (σ i.unop).toRingHom) ≫
+  show g = T.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom (σ i.unop).toRingHom) ≫
     Spec.map (CommRingCat.ofHom (algebraMap R (G i.unop))) ≫ S.isoSpec.inv
   rw [← Spec.map_comp_assoc, hring, ← Category.assoc,
     Scheme.isoSpec_hom_naturality]

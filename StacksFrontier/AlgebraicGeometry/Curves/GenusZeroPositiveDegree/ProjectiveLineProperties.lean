@@ -93,7 +93,7 @@ theorem invertibleCurveDegree_twistingSheaf_one :
       (ProjectiveSpectrum.Proj.twistingSheafModule (polyGrading k 1) 1) 0) = 2 := by
     rw [(Stacks.ProjectiveSpace.Cohomology.cohomologyOverFieldIsoRestrictScalarsCoeffScalar k 1
         _ 0).toLinearEquiv.finrank_eq]
-    change Module.finrank k (Stacks.ProjectiveSpace.Cohomology.twistCohomology k 1 1 0) = 2
+    show Module.finrank k (Stacks.ProjectiveSpace.Cohomology.twistCohomology k 1 1 0) = 2
     rw [(Stacks.ProjectiveSpace.Cohomology.twistCohomologyIsoHomogeneous k 1 1
         (by norm_num)).toLinearEquiv.finrank_eq]
     simp [MvPolynomial.finrank_homogeneousSubmodule]
@@ -172,12 +172,12 @@ include he in
 pullback of `𝒪(1)`. -/
 theorem exists_invertibleCurveDegree_eq_one_of_iso_projectiveLine :
     letI := isProper_of_iso_projectiveLine f e he
-    ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L),
+    ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L),
       invertibleCurveDegree k f (topologicalKrullDim_of_iso_projectiveLine e).le L = 1 := by
   subst he
   let := Stacks.ProjCoherentCohomologyFinite.isProper_projToSpecCoeff k 1
   set O1 := ProjectiveSpectrum.Proj.twistingSheafModule (polyGrading k 1) 1
-  have hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
+  have hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
       ((Scheme.Modules.pullback e.hom).obj O1) :=
     (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mp
       (Stacks.Modules.isInvertible_pullback e.hom O1)
@@ -194,7 +194,7 @@ geometrically irreducible over `k`, of genus `0`, with an invertible module of o
 theorem smooth_geometricallyIrreducible_genus_odd_of_iso_projectiveLine :
     letI := isProper_of_iso_projectiveLine f e he
     Smooth f ∧ GeometricallyIrreducible f ∧ genus f = 0 ∧
-      ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L),
+      ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L),
         Odd (invertibleCurveDegree k f (topologicalKrullDim_of_iso_projectiveLine e).le L) := by
   let := isProper_of_iso_projectiveLine f e he
   have := smooth_of_iso_projectiveLine f e he
@@ -212,7 +212,7 @@ integral over `k`, of genus `0`, with an invertible module of degree `1`. -/
 theorem geometricallyIntegral_genus_degree_one_of_iso_projectiveLine :
     letI := isProper_of_iso_projectiveLine f e he
     GeometricallyIntegral f ∧ genus f = 0 ∧
-      ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L),
+      ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L),
         invertibleCurveDegree k f (topologicalKrullDim_of_iso_projectiveLine e).le L = 1 := by
   let := isProper_of_iso_projectiveLine f e he
   have := smooth_of_iso_projectiveLine f e he
@@ -229,7 +229,7 @@ and an invertible module of degree `1`. -/
 theorem isZero_h1_degree_one_of_iso_projectiveLine :
     letI := isProper_of_iso_projectiveLine f e he
     IsZero (cohomologyOverField k f (SheafOfModules.unit X.ringCatSheaf) 1) ∧
-      ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L),
+      ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L),
         invertibleCurveDegree k f (topologicalKrullDim_of_iso_projectiveLine e).le L = 1 :=
   ⟨isZero_cohomologyOverField_one_unit_of_iso_projectiveLine f e he,
     exists_invertibleCurveDegree_eq_one_of_iso_projectiveLine f e he⟩

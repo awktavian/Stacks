@@ -134,10 +134,10 @@ private lemma almostIntegral_mem_maxLocalization
     Ideal.span {algebraMap A (Localization.AtPrime p) P}
   have hPco : ((P : Polynomial R) : PowerSeries R) =
       PowerSeries.C a * PowerSeries.X - PowerSeries.C b := by
-    change (((Polynomial.C a * Polynomial.X - Polynomial.C b : Polynomial R) : PowerSeries R)) = _
+    show (((Polynomial.C a * Polynomial.X - Polynomial.C b : Polynomial R) : PowerSeries R)) = _
     simp
   have hseries : f₀ P * f = -PowerSeries.C (r * b) := by
-    change ((P : Polynomial R) : PowerSeries R) * f = -PowerSeries.C (r * b)
+    show ((P : Polynomial R) : PowerSeries R) * f = -PowerSeries.C (r * b)
     rw [hPco]
     exact hf
   have hgen : φ (algebraMap A (Localization.AtPrime p) P) ∈ Ideal.map φ I :=
@@ -158,7 +158,7 @@ private lemma almostIntegral_mem_maxLocalization
     rw [heq]
     exact (Ideal.map φ I).neg_mem hmul
   have hmapC (x : R) : f₀ (Polynomial.C x) = PowerSeries.C x := by
-    change ((Polynomial.C x : Polynomial R) : PowerSeries R) = _
+    show ((Polynomial.C x : Polynomial R) : PowerSeries R) = _
     exact Polynomial.coe_C x
   have hconst : φ (algebraMap A (Localization.AtPrime p) (Polynomial.C (r * b))) =
       algebraMap B (Localization.AtPrime q) (PowerSeries.C (r * b)) := by
@@ -169,7 +169,7 @@ private lemma almostIntegral_mem_maxLocalization
   obtain ⟨s, hsP, hs⟩ :=
     (IsLocalization.algebraMap_mem_map_algebraMap_iff p.primeCompl
       (Localization.AtPrime p) J (Polynomial.C (r * b))).mp (by
-        simpa only [I, J, Ideal.map_span, Set.image_singleton] using hsource)
+        simpa [I, J, Ideal.map_span] using hsource)
   rw [Ideal.mem_span_singleton] at hs
   obtain ⟨g, hg⟩ := hs
   have hs0 : s.coeff 0 ∉ m := by
@@ -177,9 +177,9 @@ private lemma almostIntegral_mem_maxLocalization
     apply hsP
     apply Ideal.mem_comap.mpr
     apply Ideal.mem_comap.mpr
-    change PowerSeries.constantCoeff (f₀ s) ∈ m
+    show PowerSeries.constantCoeff (f₀ s) ∈ m
     have hcoeff0 : PowerSeries.constantCoeff (f₀ s) = s.coeff 0 := by
-      change PowerSeries.constantCoeff ((s : Polynomial R) : PowerSeries R) = _
+      show PowerSeries.constantCoeff ((s : Polynomial R) : PowerSeries R) = _
       exact Polynomial.constantCoeff_coe s
     rw [hcoeff0]
     exact hs0m
@@ -239,7 +239,7 @@ private lemma almostIntegral_mem_maxLocalization
     have hcoeff0 : sm.coeff 0 ≠ 0 := by
       simpa only [sm, Polynomial.coeff_map] using hs0unit.ne_zero
     have hmonic : qpoly.Monic := by
-      change (Polynomial.C ((u⁻¹ : Rmˣ) : Rm) * sm.reverse).Monic
+      show (Polynomial.C ((u⁻¹ : Rmˣ) : Rm) * sm.reverse).Monic
       rw [Polynomial.Monic.def,
         Polynomial.leadingCoeff_C_mul_of_isUnit (Units.isUnit (u⁻¹ : Rmˣ)),
         Polynomial.reverse_leadingCoeff, Polynomial.trailingCoeff_eq_coeff_zero hcoeff0]
@@ -253,15 +253,15 @@ private lemma almostIntegral_mem_maxLocalization
       isIntegrallyClosed_of_isLocalization Rm m.primeCompl m.primeCompl_le_nonZeroDivisors
     obtain ⟨y, hy⟩ := IsIntegrallyClosed.isIntegral_iff.mp hαint
     obtain ⟨c, d, hy'⟩ := IsLocalization.exists_mk'_eq m.primeCompl y
-    refine ⟨c, d.val, d.property, ?_⟩
+    refine ⟨c, d.1, d.2, ?_⟩
     rw [← hy, ← hy']
     have hspec := congrArg (algebraMap Rm K)
       (IsLocalization.mk'_spec Rm c d)
-    rw [map_mul, ← IsScalarTower.algebraMap_apply R Rm K d.val,
+    rw [map_mul, ← IsScalarTower.algebraMap_apply R Rm K d.1,
       ← IsScalarTower.algebraMap_apply R Rm K c] at hspec
-    have hdK : algebraMap R K d.val ≠ 0 :=
+    have hdK : algebraMap R K d.1 ≠ 0 :=
       IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors
-        (m.primeCompl_le_nonZeroDivisors d.property)
+        (m.primeCompl_le_nonZeroDivisors d.2)
     rw [← div_eq_mul_inv]
     exact (eq_div_iff hdK).2 hspec
 

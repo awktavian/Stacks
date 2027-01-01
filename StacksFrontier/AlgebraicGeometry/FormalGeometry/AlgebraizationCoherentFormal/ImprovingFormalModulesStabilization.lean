@@ -84,7 +84,7 @@ variable (U : X.affineOpens)
 omit [AlgebraicGeometry.IsNoetherian X] in
 /-- Over an affine open `U`, the transition map `Γ(U, ℱ_{n+1}) → Γ(U, ℱ_n)` is surjective. -/
 theorem towerMap_sectionsTower_succ_surjective (n : ℕ) :
-    Function.Surjective (towerMap (sectionsTower F U.val) (Nat.le_succ n)) := by
+    Function.Surjective (towerMap (sectionsTower F U.1) (Nat.le_succ n)) := by
   obtain ⟨e, he⟩ := AdicInverseSystem.sectionsQuotientEquiv (toAdicInverseSystem F) U n
   intro x
   obtain ⟨z, rfl⟩ := e.surjective x
@@ -95,50 +95,48 @@ omit [AlgebraicGeometry.IsNoetherian X] in
 /-- Over an affine open `U`, the kernel of the transition map `Γ(U, ℱ_{n+1}) → Γ(U, ℱ_n)` is
 `ℐ(U)^{n+1} Γ(U, ℱ_{n+1})`. -/
 theorem ker_towerMap_sectionsTower_succ (n : ℕ) :
-    LinearMap.ker (towerMap (sectionsTower F U.val) (Nat.le_succ n)) =
-      I.ideal U ^ (n +
-          1) • (⊤ : Submodule Γ(X, U.val) ((sectionsTower F U.val).obj (op (n + 1)))) := by
-  obtain ⟨e, he'⟩ : ∃ e : (Γ(F.obj.obj (op (n + 1)), U.val) ⧸
-        (I.ideal U ^ (n + 1) • (⊤ : Submodule Γ(X, U.val) Γ(F.obj.obj (op (n + 1)), U.val))))
-          ≃ₗ[Γ(X, U.val)] Γ(F.obj.obj (op n), U.val), ∀ x, e (Submodule.Quotient.mk x) =
-          towerMap (sectionsTower F U.val) (Nat.le_succ n) x :=
+    LinearMap.ker (towerMap (sectionsTower F U.1) (Nat.le_succ n)) =
+      I.ideal U ^ (n + 1) • (⊤ : Submodule Γ(X, U.1) ((sectionsTower F U.1).obj (op (n + 1)))) := by
+  obtain ⟨e, he'⟩ : ∃ e : (Γ(F.obj.obj (op (n + 1)), U.1) ⧸
+        (I.ideal U ^ (n + 1) • (⊤ : Submodule Γ(X, U.1) Γ(F.obj.obj (op (n + 1)), U.1))))
+          ≃ₗ[Γ(X, U.1)] Γ(F.obj.obj (op n), U.1), ∀ x, e (Submodule.Quotient.mk x) =
+          towerMap (sectionsTower F U.1) (Nat.le_succ n) x :=
     AdicInverseSystem.sectionsQuotientEquiv (toAdicInverseSystem F) U n
   apply le_antisymm
-  · intro (z : Γ(F.obj.obj (op (n + 1)), U.val)) h0
+  · intro (z : Γ(F.obj.obj (op (n + 1)), U.1)) h0
     have h1 : e (Submodule.Quotient.mk z) = 0 := (he' z).trans h0
     rwa [LinearEquiv.map_eq_zero_iff, Submodule.Quotient.mk_eq_zero] at h1
-  · intro (z : Γ(F.obj.obj (op (n + 1)), U.val)) hz
+  · intro (z : Γ(F.obj.obj (op (n + 1)), U.1)) hz
     have hz' : z ∈ (I.ideal U ^ (n + 1) •
-        (⊤ : Submodule Γ(X, U.val) Γ(F.obj.obj (op (n + 1)), U.val))) := hz
+        (⊤ : Submodule Γ(X, U.1) Γ(F.obj.obj (op (n + 1)), U.1))) := hz
     have h1 : e (Submodule.Quotient.mk z) = 0 := by
       rw [(Submodule.Quotient.mk_eq_zero _).mpr hz', map_zero]
     exact (he' z).symm.trans h1
 
 /-- Over an affine open `U`, the module `Γ(U, ℱ_n)` is finite over `Γ(X, U)`. -/
-instance (n : ℕ) : Module.Finite Γ(X, U.val) ((sectionsTower F U.val).obj (op n)) := by
+instance (n : ℕ) : Module.Finite Γ(X, U.1) ((sectionsTower F U.1).obj (op n)) := by
   have : (F.obj.obj (op n)).IsQuasicoherent := F.property.isQuasicoherent n
   have : (F.obj.obj (op n)).IsFiniteType :=
     (Stacks.AlgebraicGeometry.CoherentTFAE.isQuasicoherent_isFiniteType_of_isCoherent _).2
-  exact Stacks.AlgebraicGeometry.CoherentFinite.finite_sections (F.obj.obj (op n)) U.property
+  exact Stacks.AlgebraicGeometry.CoherentFinite.finite_sections (F.obj.obj (op n)) U.2
 
 /-- The sections over an affine open of the subsheaf supported in `T`, mapped to a lower term, are
 the image of the sections with support in `T`. -/
 theorem range_sectionsLinearMap_supportedImageMap {n k : ℕ} (h : n ≤ k) :
-    LinearMap.range (supportedSectionsMap F T hT U.val h) =
-      (sectionsWithSupportIn Γ(X, U.val) (U.property.primesOf T)
-        ((sectionsTower F U.val).obj (op k))).map (towerMap (sectionsTower F U.val) h) := by
+    LinearMap.range (supportedSectionsMap F T hT U.1 h) =
+      (sectionsWithSupportIn Γ(X, U.1) (U.2.primesOf T)
+        ((sectionsTower F U.1).obj (op k))).map (towerMap (sectionsTower F U.1) h) := by
   have : (F.obj.obj (op k)).IsQuasicoherent := F.property.isQuasicoherent k
-  let E : X.Modules ⥤ ModuleCat.{u} Γ(X,
-      U.val) := SheafOfModules.evaluation X.ringCatSheaf (op U.val)
+  let E : X.Modules ⥤ ModuleCat.{u} Γ(X, U.1) := SheafOfModules.evaluation X.ringCatSheaf (op U.1)
   have : E.PreservesZeroMorphisms := ⟨fun _ _ => rfl⟩
   have : PreservesFiniteLimits E := SheafOfModules.Finite.evaluationPreservesFiniteLimits _ _
   have hker := Stacks.Coherent.range_map_kernel_ι E (toDepthOneQuotient X T hT (F.obj.obj (op k)))
   have hφ := ker_sectionsLinearMap_eq_sectionsWithSupportIn T
     (toDepthOneQuotient X T hT (F.obj.obj (op k)))
-    (depthOneQuotient_spec X T hT (F.obj.obj (op k))) U.property
+    (depthOneQuotient_spec X T hT (F.obj.obj (op k))) U.2
   have hmem : ∀ w, w ∈ LinearMap.range (E.map (kernel.ι (toDepthOneQuotient X T hT
-      (F.obj.obj (op k))))).hom ↔ w ∈ sectionsWithSupportIn Γ(X, U.val) (U.property.primesOf T)
-        ((sectionsTower F U.val).obj (op k)) := fun w => by
+      (F.obj.obj (op k))))).hom ↔ w ∈ sectionsWithSupportIn Γ(X, U.1) (U.2.primesOf T)
+        ((sectionsTower F U.1).obj (op k)) := fun w => by
     rw [hker]
     exact Submodule.ext_iff.mp hφ w
   ext z
@@ -147,7 +145,7 @@ theorem range_sectionsLinearMap_supportedImageMap {n k : ℕ} (h : n ≤ k) :
     exact ⟨_, (hmem _).mp ⟨w, rfl⟩, rfl⟩
   · rintro ⟨w, hw, rfl⟩
     obtain ⟨v, hv⟩ := (hmem w).mpr hw
-    exact ⟨v, congrArg ((F.obj.map (homOfLE h).op).app U.val) hv⟩
+    exact ⟨v, congrArg ((F.obj.map (homOfLE h).op).app U.1) hv⟩
 
 /-- **Stabilization on an affine open**: the essential constancy theorem applied to the modules of
 sections over `U`. -/
@@ -156,29 +154,27 @@ theorem exists_affine_stabilization (hTY : T ⊆ I.support)
       p.asIdeal ≠ completedMaximalIdeal I y →
       adicClosedFibreThrough I y p = {completedMaximalIdeal I y} →
       0 < completedStalkDepth I F y p) :
-    ∃ (Λ : ∀ n, Submodule Γ(X, U.val) ((sectionsTower F U.val).obj (op n))) (c : ℕ),
+    ∃ (Λ : ∀ n, Submodule Γ(X, U.1) ((sectionsTower F U.1).obj (op n))) (c : ℕ),
       (∀ n, ∀ a ∈ I.ideal U ^ c, ∀ x ∈ Λ n, a • x = 0) ∧
       ∀ n, ∃ m₀, n ≤ m₀ ∧ ∀ m (h : n ≤ m), m₀ ≤ m →
-        LinearMap.range (supportedSectionsMap F T hT U.val h) = Λ n := by
-  have : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
-  have hTI : ∀ q ∈ U.property.primesOf T, I.ideal U ≤ q.asIdeal := by
+        LinearMap.range (supportedSectionsMap F T hT U.1 h) = Λ n := by
+  have : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
+  have hTI : ∀ q ∈ U.2.primesOf T, I.ideal U ≤ q.asIdeal := by
     intro q hq a ha
-    have hyU := U.property.fromSpec_mem q
+    have hyU := U.2.fromSpec_mem q
     have hJ := (Stacks.Divisors.stalk_le_maximalIdeal_iff_mem_support I _).mpr (hTY hq)
-    have hga : (X.presheaf.germ U.val _ hyU).hom a ∈ maximalIdeal (X.presheaf.stalk _) :=
+    have hga : (X.presheaf.germ U.1 _ hyU).hom a ∈ maximalIdeal (X.presheaf.stalk _) :=
       hJ (by rw [IdealSheafData.stalk_eq_map_germ I _ U hyU]; exact Ideal.mem_map_of_mem _ ha)
-    have := comap_le_primeIdealOf U.property hyU (maximalIdeal _) (Ideal.mem_comap.mpr hga)
-    rwa [U.property.primeIdealOf_fromSpec _ (U.property.fromSpec_mem q)] at this
-  have hloc : ∀ q ∈ U.property.primesOf T, LocalTorsionProZeroAt (I.ideal U) (sectionsTower F
-      U.val) q := by
+    have := comap_le_primeIdealOf U.2 hyU (maximalIdeal _) (Ideal.mem_comap.mpr hga)
+    rwa [U.2.primeIdealOf_fromSpec _ (U.2.fromSpec_mem q)] at this
+  have hloc : ∀ q ∈ U.2.primesOf T, LocalTorsionProZeroAt (I.ideal U) (sectionsTower F U.1) q := by
     intro q hq
-    have := localTorsionProZeroAt_sectionsTower F U.property (U.property.fromSpec_mem q) (hTY
-        hq) (h6 _ hq)
-    rwa [U.property.primeIdealOf_fromSpec _ (U.property.fromSpec_mem q)] at this
+    have := localTorsionProZeroAt_sectionsTower F U.2 (U.2.fromSpec_mem q) (hTY hq) (h6 _ hq)
+    rwa [U.2.primeIdealOf_fromSpec _ (U.2.fromSpec_mem q)] at this
   obtain ⟨Λ, c, hann, hstab⟩ := exists_sectionsWithSupportIn_map_eq (I.ideal U)
-    (sectionsTower F U.val) (towerMap_sectionsTower_succ_surjective F U)
-    (ker_towerMap_sectionsTower_succ F U) (U.property.primesOf T)
-    (U.property.stableUnderSpecialization_primesOf hT) hTI hloc
+    (sectionsTower F U.1) (towerMap_sectionsTower_succ_surjective F U)
+    (ker_towerMap_sectionsTower_succ F U) (U.2.primesOf T)
+    (U.2.stableUnderSpecialization_primesOf hT) hTI hloc
   refine ⟨Λ, c, hann, fun n => ?_⟩
   obtain ⟨m₀, hnm₀, hm₀⟩ := hstab n
   refine ⟨m₀, hnm₀, fun m h hm => ?_⟩
@@ -219,7 +215,6 @@ theorem range_stalk_supportedImageMap {n k : ℕ} (h : n ≤ k) :
     rw [modulesStalkFunctor_map_germ]
     rfl
 
-omit [AlgebraicGeometry.IsNoetherian X] in
 /-- The germ span of a submodule annihilated by `ℐ(U)^c` is annihilated by `ℐ_y^c`. -/
 theorem smul_eq_zero_of_mem_germSpan {n c : ℕ}
     (W : Submodule Γ(X, U) ((sectionsTower F U).obj (op n)))
@@ -260,12 +255,12 @@ theorem exists_stalk_range_supportedImageMap_eq (hTY : T ⊆ I.support)
         ∀ v ∈ LinearMap.range ((modulesStalkFunctor X y).map
           (supportedImageMap F T hT (hμ n))).hom, a • v = 0) := by
   classical
-  obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover (fun U : X.affineOpens => (U.val : Set X))
-    (fun U => U.val.isOpen) (fun x _ => by
+  obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover (fun U : X.affineOpens => (U.1 : Set X))
+    (fun U => U.1.isOpen) (fun x _ => by
       obtain ⟨_, ⟨V, hV, rfl⟩, hxV, -⟩ :=
         X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
       exact Set.mem_iUnion.mpr ⟨⟨V, hV⟩, hxV⟩)
-  have hcover : ∀ y : X, ∃ U ∈ s, y ∈ U.val := fun y => by
+  have hcover : ∀ y : X, ∃ U ∈ s, y ∈ U.1 := fun y => by
     obtain ⟨U, hU, hyU⟩ := Set.mem_iUnion₂.mp (hs (Set.mem_univ y))
     exact ⟨U, hU, hyU⟩
   choose Λ c hann hstab using fun U : X.affineOpens => exists_affine_stabilization F T hT U hTY h6
@@ -280,13 +275,13 @@ theorem exists_stalk_range_supportedImageMap_eq (hTY : T ⊆ I.support)
     (le_sup_of_le_left (Finset.le_sup (f := fun U => m₀ U n) hU)).trans (hm₁μ n)
   refine ⟨μ, hμ, s.sup c, hμmono, fun n m h hm y => ?_, fun n y a ha v hv => ?_⟩
   · obtain ⟨U, hU, hyU⟩ := hcover y
-    rw [range_stalk_supportedImageMap F T hT U.property hyU h,
-      range_stalk_supportedImageMap F T hT U.property hyU (hμ n),
+    rw [range_stalk_supportedImageMap F T hT U.2 hyU h,
+      range_stalk_supportedImageMap F T hT U.2 hyU (hμ n),
       hm₀ U n m h ((hm₀μ U hU n).trans hm), hm₀ U n (μ n) (hμ n) (hm₀μ U hU n)]
   · obtain ⟨U, hU, hyU⟩ := hcover y
-    rw [range_stalk_supportedImageMap F T hT U.property hyU (hμ n),
+    rw [range_stalk_supportedImageMap F T hT U.2 hyU (hμ n),
       hm₀ U n (μ n) (hμ n) (hm₀μ U hU n)] at hv
-    exact smul_eq_zero_of_mem_germSpan F U.property hyU (Λ U n) (hann U n) hv
+    exact smul_eq_zero_of_mem_germSpan F U.2 hyU (Λ U n) (hann U n) hv
       (Ideal.pow_le_pow_right (Finset.le_sup (f := c) hU) ha)
 
 end Stacks.Algebraization

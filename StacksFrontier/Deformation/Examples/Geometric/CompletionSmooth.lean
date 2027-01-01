@@ -175,9 +175,9 @@ theorem hasFlatAlgebraLift_of_ringEquiv
     Algebra.TensorProduct.congr eA'.symm (AlgEquiv.refl (R := A') (A₁ := C))
   refine AlgEquiv.ofRingEquiv (f := (t.toRingEquiv.trans e.toRingEquiv).trans eB) fun a => ?_
   have h₁ : t (algebraMap A₂ (A₂ ⊗[A'] C) a) = algebraMap A (A ⊗[A'] C) (eA'.symm a) := by
-    change t (a ⊗ₜ[A'] (1 : C)) = _
+    show t (a ⊗ₜ[A'] (1 : C)) = _
     simp [t]
-  change eB (e (t (algebraMap A₂ (A₂ ⊗[A'] C) a))) = algebraMap A₂ B₂ a
+  show eB (e (t (algebraMap A₂ (A₂ ⊗[A'] C) a))) = algebraMap A₂ B₂ a
   rw [h₁, e.commutes, heB, show eA (eA'.symm a) = a from eA.apply_symm_apply a]
 
 end Transport
@@ -261,7 +261,7 @@ theorem exists_isHomLift_of_hasFlatAlgebraLift
   let mm : X' ⟶ X := Over.homMk m rfl
   refine ⟨X', mm, ?_⟩
   refine IsHomLift.of_fac' (ringDeformationProjection Λ k P) f mm rfl rfl ?_
-  change m.base = eqToHom rfl ≫ f ≫ eqToHom rfl
+  show m.base = eqToHom rfl ≫ f ≫ eqToHom rfl
   simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
   rfl
 
@@ -338,9 +338,9 @@ theorem lifts_adicCompletionFunctorData_unconditional [Algebra.FiniteType k P]
       IsSmallExtension (CommRingCat.ofHom f.hom.toRingHom) →
         ∀ x : (ringDeformationBasedCategory Λ k P).p.Fiber A,
           (∃ (y' : (ringDeformationBasedCategory Λ k (AdicCompletion J P)).obj)
-              (g : y' ⟶ F.functor.obj x.val),
+              (g : y' ⟶ F.functor.obj x.1),
             (ringDeformationBasedCategory Λ k (AdicCompletion J P)).p.IsHomLift f g) →
-            ∃ (x' : (ringDeformationBasedCategory Λ k P).obj) (h : x' ⟶ x.val),
+            ∃ (x' : (ringDeformationBasedCategory Λ k P).obj) (h : x' ⟶ x.1),
               (ringDeformationBasedCategory Λ k P).p.IsHomLift f h := by
   intro B A f hsmall x hyp
   obtain ⟨y', g, hg⟩ := hyp
@@ -483,9 +483,9 @@ theorem lifts_adicCompletionFunctorData [Algebra.FiniteType k P]
       IsSmallExtension (CommRingCat.ofHom f.hom.toRingHom) →
         ∀ x : (ringDeformationBasedCategory Λ k P).p.Fiber A,
           (∃ (y' : (ringDeformationBasedCategory Λ k (AdicCompletion J P)).obj)
-              (g : y' ⟶ F.functor.obj x.val),
+              (g : y' ⟶ F.functor.obj x.1),
             (ringDeformationBasedCategory Λ k (AdicCompletion J P)).p.IsHomLift f g) →
-            ∃ (x' : (ringDeformationBasedCategory Λ k P).obj) (h : x' ⟶ x.val),
+            ∃ (x' : (ringDeformationBasedCategory Λ k P).obj) (h : x' ⟶ x.1),
               (ringDeformationBasedCategory Λ k P).p.IsHomLift f h :=
   lifts_adicCompletionFunctorData_unconditional P J F hF hsm
 
@@ -572,10 +572,10 @@ theorem bijective_differential_baseCompatibleAdicCompletionFunctor
       (𝓖 := ringDeformationBasedCategory Λ k (AdicCompletion J P))
       isCofiberedInGroupoids_ringDeformationProjection
       isCofiberedInGroupoids_ringDeformationProjection
-      (baseCompatibleAdicCompletionFunctor (Λ := Λ) (k := k) P J).val.functor) :=
+      (baseCompatibleAdicCompletionFunctor (Λ := Λ) (k := k) P J).1.functor) :=
   bijective_differential_adicCompletionFunctorData P J
-    (baseCompatibleAdicCompletionFunctor (Λ := Λ) (k := k) P J).val
-    (baseCompatibleAdicCompletionFunctor (Λ := Λ) (k := k) P J).property hsm
+    (baseCompatibleAdicCompletionFunctor (Λ := Λ) (k := k) P J).1
+    (baseCompatibleAdicCompletionFunctor (Λ := Λ) (k := k) P J).2 hsm
 
 /-- **Stacks 0DZ5, the smoothness conclusion, at the canonical base-compatible completion
 functor.** This is `Deformation.Examples.isSmooth_adicCompletionFunctorData` specialized to
@@ -590,10 +590,10 @@ theorem isSmooth_baseCompatibleAdicCompletionFunctor
     [Algebra.FiniteType k P] [IsNoetherianRing P]
     (h0DZ2 : Deformation.FlatModuleLiftBaseChangeStatement.{w})
     (hsm : ∀ q : PrimeSpectrum P, ¬ J ≤ q.asIdeal → Algebra.IsSmoothAt k q.asIdeal) :
-    IsSmooth (baseCompatibleAdicCompletionFunctor (Λ := Λ) (k := k) P J).val.functor :=
+    IsSmooth (baseCompatibleAdicCompletionFunctor (Λ := Λ) (k := k) P J).1.functor :=
   isSmooth_adicCompletionFunctorData P J h0DZ2
-    (baseCompatibleAdicCompletionFunctor (Λ := Λ) (k := k) P J).val
-    (baseCompatibleAdicCompletionFunctor (Λ := Λ) (k := k) P J).property hsm
+    (baseCompatibleAdicCompletionFunctor (Λ := Λ) (k := k) P J).1
+    (baseCompatibleAdicCompletionFunctor (Λ := Λ) (k := k) P J).2 hsm
 
 end Smoothness
 

@@ -37,6 +37,8 @@ universe u
 
 namespace Stacks.AlgebraicGeometry.RelativeProjBaseChangeTwist
 
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 /-! ### `legTail` is invertible -/
 
@@ -120,8 +122,9 @@ theorem genChartIso_hom_mul
         (((Stacks.RingedSpace.pullbackGradedAlgebra h.toLRSHom.toShHom G).mul i j).app
           (op (k ''ᵁ U)) x y) =
       (mulB i j).val.app (op U) (PresheafOfModules.Hom.app
-        ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
-          ⟨(W.toRingedSpace).presheaf, (W.toRingedSpace).IsSheaf⟩).unit.app
+        ((PresheafOfModules.sheafificationAdjunction
+          (R := Stacks.RingedSpace.structureRingSheaf (W.toRingedSpace))
+          (𝟙 (Stacks.RingedSpace.structureRingSheaf (W.toRingedSpace)).obj)).unit.app
           (PresheafOfModules.tensorObj (O := (W.toRingedSpace).presheaf) (Bt i).val (Bt j).val))
           (op U)
         ((genChartIso G h k ρ hU c ι e hρι N Bt χ tw htwIso i).hom.val.app (op U) x ⊗ₜ
@@ -136,8 +139,9 @@ theorem genChartIso_hom_mul
     (Stacks.RingedSpace.pullbackGradedAlgebra h.toLRSHom.toShHom G) i j (op (k ''ᵁ U)) x y
   have hm := congrArg (fun φ => φ.val.app (op (k ''ᵁ U))
       (PresheafOfModules.Hom.app
-        ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
-          ⟨(Z.toRingedSpace).presheaf, (Z.toRingedSpace).IsSheaf⟩).unit.app
+        ((PresheafOfModules.sheafificationAdjunction
+          (R := Stacks.RingedSpace.structureRingSheaf (Z.toRingedSpace))
+          (𝟙 (Stacks.RingedSpace.structureRingSheaf (Z.toRingedSpace)).obj)).unit.app
           (PresheafOfModules.tensorObj (O := (Z.toRingedSpace).presheaf)
             ((Scheme.Modules.pullback h).obj (G.piece i)).val
             ((Scheme.Modules.pullback h).obj (G.piece j)).val))
@@ -155,7 +159,7 @@ variable {S S' : Scheme.{u}} (A : SheafGradedAlgebra S) (g : S' ⟶ S)
 
 /-- Tag 01MY's comparison map of the graded ring map of sections is an isomorphism. -/
 instance isIso_twistMap_chartMap (V : baseChangeBasis g) (n : ℤ) :
-    IsIso (twistMap (A.grading (affOf V).val) ((A.pullback g).grading V.val) (chartMap A g V) n) :=
+    IsIso (twistMap (A.grading (affOf V).1) ((A.pullback g).grading V.1) (chartMap A g V) n) :=
   isIso_twistMap_sectionBaseChange A g (baseOpen V) (siteOf V) (le_baseOpen V) n
 
 end Stacks.AlgebraicGeometry.RelativeProjBaseChangeTwist

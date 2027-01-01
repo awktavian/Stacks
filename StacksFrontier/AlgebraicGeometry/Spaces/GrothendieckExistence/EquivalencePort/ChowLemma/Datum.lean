@@ -146,7 +146,7 @@ theorem C1573.exists_isImmersion_projectiveSpacePresheaf {Y : (BigFppfOver B S h
   have hsqA := isPullback_pullbackMap_terminal (P := projectiveSpaceAtUniverse.{u} a) gT
   set prA : PT ⟶ PA := BigFppfOver.homMk B S hS (contains_projectiveSpaceOver B S hS a) _ mA
     (by
-      change mA ≫ pullback.fst _ _ = pullback.fst _ _ ≫ gT
+      show mA ≫ pullback.fst _ _ = pullback.fst _ _ ≫ gT
       exact hsqA.w)
   have yonedaPullback : ∀ {P A C : BigFppfOver B S hS} (p : P ⟶ A) (q : P ⟶ C)
       (f : A ⟶ Over.mk (𝟙 (B.obj hS))) (g : C ⟶ Over.mk (𝟙 (B.obj hS))),
@@ -158,7 +158,7 @@ theorem C1573.exists_isImmersion_projectiveSpacePresheaf {Y : (BigFppfOver B S h
     hsqA
   set w : W ⟶ PT := BigFppfOver.homMk B S hS hcPT _ iW (by
     rw [← Category.assoc, hiW]
-    change B.inclusion.map πT.left ≫ _ = _
+    show B.inclusion.map πT.left ≫ _ = _
     rw [← B.inclusion.map_comp, Over.w πT])
   have hw : IsImmersion B S hS (yoneda.map w) :=
     isImmersion_yoneda_map_of_isImmersion w (inferInstanceAs
@@ -228,7 +228,7 @@ an isomorphism over `D`, with a chart `TV = T₀ ×_X V` closed in `V ×_S Z₂`
 `Z₂` of a projective space over `S`, an ample invertible module on `T₀` and an immersion of `T₀`
 into a projective space over `Y`. -/
 structure C1573.ChowDatum (X : AlgebraicSpaces B S hS) {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (f : X.obj ⟶ Y) where
+    (f : X.1 ⟶ Y) where
   /-- The dense open. -/
   D : BigFppfOver B S hS
   /-- The atlas. -/
@@ -239,11 +239,11 @@ structure C1573.ChowDatum (X : AlgebraicSpaces B S hS) {Y : (BigFppfOver B S hS)
   TV : BigFppfOver B S hS
   /-- The closed subscheme of projective space. -/
   Z₂ : BigFppfOver B S hS
-  u : yoneda.obj D ⟶ X.obj
+  u : yoneda.obj D ⟶ X.1
   hu : IsOpenImmersion B S hS u
-  hdense : letI := pointTopology B S hS X.obj
+  hdense : letI := pointTopology B S hS X.1
     DenseRange (pointsMap B S hS (yoneda.obj D) u)
-  φ : yoneda.obj V ⟶ X.obj
+  φ : yoneda.obj V ⟶ X.1
   hs : (MorphismProperty.presheaf (MorphismProperty.inverseImage
     (@Surjective.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) φ
   he : (MorphismProperty.presheaf (MorphismProperty.inverseImage
@@ -255,7 +255,7 @@ structure C1573.ChowDatum (X : AlgebraicSpaces B S hS) {Y : (BigFppfOver B S hS)
   noethTV : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj TV)
   noethD : _root_.AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj D)
   compactT₀ : CompactSpace ((BigFppfOver.toScheme B S hS).obj T₀)
-  τ : yoneda.obj T₀ ⟶ X.obj
+  τ : yoneda.obj T₀ ⟶ X.1
   σ : D ⟶ T₀
   hσ : IsPullback (yoneda.map σ) (𝟙 _) τ u
   pT : TV ⟶ T₀
@@ -283,16 +283,16 @@ structure C1573.ChowDatum (X : AlgebraicSpaces B S hS) {Y : (BigFppfOver B S hS)
 subspace `U ⊆ X`, a `U`-admissible blowup `X' ⟶ X` with `X'` a scheme, and an immersion of `X'`
 into a projective space over `Y`, over `f`. -/
 theorem C1573.ChowDatum.exists_isAdmissibleBlowup {X : AlgebraicSpaces B S hS}
-    {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {f : X.obj ⟶ Y} (d : ChowDatum X f) :
-    letI := pointTopology B S hS X.obj
-    ∃ (U : OpenSubspaces B S hS X.obj), DenseRange (pointsMap B S hS U.val.toFunctor U.val.ι) ∧
+    {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {f : X.1 ⟶ Y} (d : ChowDatum X f) :
+    letI := pointTopology B S hS X.1
+    ∃ (U : OpenSubspaces B S hS X.1), DenseRange (pointsMap B S hS U.1.toFunctor U.1.ι) ∧
       ∃ (N : ℕ) (W : BigFppfOver B S hS) (π : schemeSpace W ⟶ X)
         (iN : yoneda.obj W ⟶ projectiveSpacePresheaf B S hS Y N),
         IsAdmissibleBlowup B S hS U π ∧ IsImmersion B S hS iN ∧
           iN ≫ pullback.fst _ _ = π.hom ≫ f ∧
           CompactSpace ((BigFppfOver.toScheme B S hS).obj W) := by
   let := BigFppfOver.hasSheafify_type B S hS
-  let := pointTopology B S hS X.obj
+  let := pointTopology B S hS X.1
   have := d.affV
   have := d.affR
   have := d.noethV
@@ -309,33 +309,32 @@ theorem C1573.ChowDatum.exists_isAdmissibleBlowup {X : AlgebraicSpaces B S hS}
   have hu' : IsOpenImmersion B S hS (yoneda.map (openSubHom d.D U') ≫ d.u) :=
     isOpenImmersion_comp B S hS _ _ (isOpenImmersion_yoneda_map_openSubHom d.D U') d.hu
   have : Mono (yoneda.map (openSubHom d.D U') ≫ d.u) := mono_of_presheaf_isOpenImmersion hu'
-  set U : OpenSubspaces B S hS X.obj := ⟨Subfunctor.range (yoneda.map (openSubHom d.D U') ≫ d.u),
+  set U : OpenSubspaces B S hS X.1 := ⟨Subfunctor.range (yoneda.map (openSubHom d.D U') ≫ d.u),
     isOpenSubspace_range_of_isOpenImmersion _ _ hu'⟩ with hUdef
-  have hrangeU : Set.range (pointsMap B S hS U.val.toFunctor U.val.ι) =
+  have hrangeU : Set.range (pointsMap B S hS U.1.toFunctor U.1.ι) =
       Set.range (pointsMap B S hS _ (yoneda.map (openSubHom d.D U') ≫ d.u)) :=
     range_pointsMap_ι_range B S hS _
   let := pointTopology B S hS (yoneda.obj d.D)
   let := pointTopology B S hS (yoneda.obj (openSub d.D U'))
-  have hdenseU : DenseRange (pointsMap B S hS U.val.toFunctor U.val.ι) := by
-    change Dense (Set.range _)
+  have hdenseU : DenseRange (pointsMap B S hS U.1.toFunctor U.1.ι) := by
+    show Dense (Set.range _)
     rw [hrangeU, pointsMap_comp]
     have h1 : DenseRange (pointsMap B S hS _ (yoneda.map (openSubHom d.D U'))) := by
       rw [denseRange_pointsMap_yoneda_map_iff, toScheme_map_openSubHom]
-      change Dense (Set.range U'.ι.base)
+      show Dense (Set.range U'.ι.base)
       rw [Scheme.Opens.range_ι]
       exact hdense
     exact d.hdense.comp h1 (continuous_pointsMap B S hS d.u)
-  have hfp : IsFinitePresentation B S hS ZJ.val.ι := by
+  have hfp : IsFinitePresentation B S hS ZJ.1.ι := by
     refine (isFinitePresentation_iff_fg_ker_of_surjectiveEtaleChart B S hS
-      (Z := ⟨ZJ.val.toFunctor, ZJ.property.1⟩) (X := X) (ObjectProperty.homMk ZJ.val.ι)
-          ZJ.property.2 d.he d.hs).2
+      (Z := ⟨ZJ.1.toFunctor, ZJ.2.1⟩) (X := X) (ObjectProperty.homMk ZJ.1.ι) ZJ.2.2 d.he d.hs).2
       fun A => ?_
     have := IsLocallyNoetherian.component_noetherian A
     exact IsNoetherian.noetherian _
   have hadm : IsAdmissibleBlowup B S hS U
       (schemeSpaceMap π ≫ (ObjectProperty.homMk d.τ : schemeSpace d.T₀ ⟶ X)) := by
     refine ⟨ZJ, hfp, ?_, hb⟩
-    change Disjoint (Set.range (pointsMap B S hS U.val.toFunctor U.val.ι)) _
+    show Disjoint (Set.range (pointsMap B S hS U.1.toFunctor U.1.ι)) _
     rw [hrangeU]
     exact hdisj
   have := d.hMi

@@ -87,36 +87,36 @@ chart through `AlgebraicGeometry.Space.chartOpens` — to `V'`, such that these 
 monomorphisms, generate a covering sieve of `V'`, and are pairwise disjoint: a chart mapping to
 two of them with different indices, compatibly over `V'`, is covered by the empty sieve. -/
 theorem exists_chart_affineOpenCoproduct {X : AlgebraicSpaces B S hS}
-    (V : SmallEtale B S hS X.obj) :
-    ∃ (V' : SmallEtale B S hS X.obj)
+    (V : SmallEtale B S hS X.1) :
+    ∃ (V' : SmallEtale B S hS X.1)
       (j : ∀ W : (chartScheme V).affineOpens,
         (chartOpens B S hS V).obj (W : (chartScheme V).Opens) ⟶ V'),
       (∀ W, Mono (j W)) ∧
       Sieve.ofArrows (fun W : (chartScheme V).affineOpens =>
           (chartOpens B S hS V).obj (W : (chartScheme V).Opens)) j ∈
-        SmallEtale.topology B S hS X.obj V' ∧
+        SmallEtale.topology B S hS X.1 V' ∧
       (∀ W W' : (chartScheme V).affineOpens, W ≠ W' →
-        ∀ {Z : SmallEtale B S hS X.obj}
+        ∀ {Z : SmallEtale B S hS X.1}
           (a : Z ⟶ (chartOpens B S hS V).obj (W : (chartScheme V).Opens))
           (b : Z ⟶ (chartOpens B S hS V).obj (W' : (chartScheme V).Opens)),
-          a ≫ j W = b ≫ j W' → (⊥ : Sieve Z) ∈ SmallEtale.topology B S hS X.obj Z) := by
+          a ≫ j W = b ≫ j W' → (⊥ : Sieve Z) ∈ SmallEtale.topology B S hS X.1 Z) := by
   classical
   let incl : ∀ W : (chartScheme V).affineOpens,
       (chartOpens B S hS V).obj (W : (chartScheme V).Opens) ⟶ V := fun W =>
     ObjectProperty.homMk (CostructuredArrow.homMk
       (chartOpenOverι B S hS V (W : (chartScheme V).Opens)) rfl)
   have hinclmap : ∀ W : (chartScheme V).affineOpens,
-      (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map (incl W)) =
+      (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map (incl W)) =
         (W : (chartScheme V).Opens).ι := fun _ => rfl
   obtain ⟨V₀, jj, hjjoi, hjjcov, ⟨hsch⟩, ⟨hsite⟩, -⟩ :=
     BigFppfOver.exists_isColimitUliftYoneda_of_size_le B S hS
-      (fun W : (chartScheme V).affineOpens => (SmallEtale.toOver B S hS X.obj).obj
+      (fun W : (chartScheme V).affineOpens => (SmallEtale.toOver B S hS X.1).obj
         ((chartOpens B S hS V).obj (W : (chartScheme V).Opens)))
       V.obj.left.left.property (chartScheme V).mk_affineOpens_le_size
       (fun W => Scheme.size_coe_opens_le (chartScheme V) (W : (chartScheme V).Opens))
   obtain ⟨q, hqfac⟩ : ∃ q : V₀ ⟶ V.obj.left,
-      ∀ W, jj W ≫ q = (SmallEtale.toOver B S hS X.obj).map (incl W) :=
-    ⟨Cofan.IsColimit.desc hsite (fun W => (SmallEtale.toOver B S hS X.obj).map (incl W)),
+      ∀ W, jj W ≫ q = (SmallEtale.toOver B S hS X.1).map (incl W) :=
+    ⟨Cofan.IsColimit.desc hsite (fun W => (SmallEtale.toOver B S hS X.1).map (incl W)),
       fun W => Cofan.IsColimit.fac hsite _ W⟩
   have hqet : _root_.AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map q) := by
     have hloc : IsZariskiLocalAtSource
@@ -126,7 +126,7 @@ theorem exists_chart_affineOpenCoproduct {X : AlgebraicSpaces B S hS}
     refine MorphismProperty.IsLocalAtSource.of_forall_comp (K := Scheme.zariskiPrecoverage)
       (R := Presieve.ofArrows
         (fun W : (chartScheme V).affineOpens => (BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS X.obj).obj
+          ((SmallEtale.toOver B S hS X.1).obj
             ((chartOpens B S hS V).obj (W : (chartScheme V).Opens))))
         fun W => (BigFppfOver.toScheme B S hS).map (jj W)) ?_ ?_
     · exact (Scheme.ofArrows_mem_precoverage_iff
@@ -144,28 +144,28 @@ theorem exists_chart_affineOpenCoproduct {X : AlgebraicSpaces B S hS}
   refine ⟨⟨CostructuredArrow.mk (yoneda.map q ≫ V.obj.hom),
       isEtaleChart_comp_of_etale B S hS V V₀ q hqet⟩,
     fun W => ObjectProperty.homMk (CostructuredArrow.homMk (jj W) ?_), ?_, ?_, ?_⟩
-  · change yoneda.map (jj W) ≫ yoneda.map q ≫ V.obj.hom =
+  · show yoneda.map (jj W) ≫ yoneda.map q ≫ V.obj.hom =
       yoneda.map (chartOpenOverι B S hS V (W : (chartScheme V).Opens)) ≫ V.obj.hom
     rw [← Category.assoc, ← Functor.map_comp, hqfac W]
     rfl
   · intro W
     exact SmallEtale.mono_of_mono_toOver_map B S hS
       (mono_of_isColimit_toScheme B S hS _ V₀ jj hsch W)
-  · refine SmallEtale.ofArrows_mem_topology B S hS X.obj _ _ ?_
+  · refine SmallEtale.ofArrows_mem_topology B S hS X.1 _ _ ?_
     refine Scheme.ofArrows_mem_etalePrecoverage_iff.2 ⟨hjjcov, fun W => ?_⟩
     have := hjjoi W
     exact inferInstanceAs
       (_root_.AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map (jj W)))
   · intro W W' hWW' Z a b hab
-    refine SmallEtale.bot_mem_topology B S hS X.obj Z ?_
-    have hab' : (SmallEtale.toOver B S hS X.obj).map a ≫ jj W =
-        (SmallEtale.toOver B S hS X.obj).map b ≫ jj W' := by
-      have h := congrArg (SmallEtale.toOver B S hS X.obj).map hab
+    refine SmallEtale.bot_mem_topology B S hS X.1 Z ?_
+    have hab' : (SmallEtale.toOver B S hS X.1).map a ≫ jj W =
+        (SmallEtale.toOver B S hS X.1).map b ≫ jj W' := by
+      have h := congrArg (SmallEtale.toOver B S hS X.1).map hab
       rw [Functor.map_comp, Functor.map_comp] at h
       exact h
     exact isEmpty_of_commSq_of_isColimit_cofanMk hsch hWW'
-      (a := (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map a))
-      (b := (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map b))
+      (a := (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map a))
+      (b := (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map b))
       (by rw [← Functor.map_comp, ← Functor.map_comp, hab'])
 
 /-! ### The dominating chart, and the containment it buys -/
@@ -173,14 +173,14 @@ theorem exists_chart_affineOpenCoproduct {X : AlgebraicSpaces B S hS}
 /-- A sheaf of algebras on the small étale site of `X` has, at every chart `V`, a chart whose
 ring of sections surjects onto its sections over every affine open of `chartScheme V`. -/
 theorem AlgebraSheaf.exists_dominatingChart {X : AlgebraicSpaces B S hS}
-    (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) (V : SmallEtale B S hS X.obj) :
-    ∃ V' : SmallEtale B S hS X.obj, ∀ W : (chartScheme V).affineOpens,
+    (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) (V : SmallEtale B S hS X.1) :
+    ∃ V' : SmallEtale B S hS X.1, ∀ W : (chartScheme V).affineOpens,
       ∃ k : (chartOpens B S hS V).obj (W : (chartScheme V).Opens) ⟶ V',
         Function.Surjective ((CategoryTheory.forget CommRingCat.{u}).map
           (A.right.obj.map k.op)) := by
   classical
   obtain ⟨V', j, hmono, hcov, hdisj⟩ := exists_chart_affineOpenCoproduct B S hS V
-  have hsheaf : Presieve.IsSheaf (SmallEtale.topology B S hS X.obj)
+  have hsheaf : Presieve.IsSheaf (SmallEtale.topology B S hS X.1)
       (A.right.obj ⋙ CategoryTheory.forget CommRingCat.{u}) :=
     (isSheaf_iff_isSheaf_of_type _ _).1
       (GrothendieckTopology.HasSheafCompose.isSheaf _ A.right.property)
@@ -195,8 +195,8 @@ theorem AlgebraSheaf.exists_dominatingChart {X : AlgebraicSpaces B S hS}
 sections of its restriction to `chartScheme V` over the affine opens of `chartScheme V` have
 cardinality bounded by a single cardinal below the cutoff. -/
 theorem AlgebraSheaf.exists_bound_restrictToChartScheme_of_sectionsBelowCutoff
-    {X : AlgebraicSpaces B S hS} {A : AlgebraSheaf.{u, u} B S hS X.obj X.property}
-    (hA : AlgebraSheaf.SectionsBelowCutoff B S hS A) (V : SmallEtale B S hS X.obj) :
+    {X : AlgebraicSpaces B S hS} {A : AlgebraSheaf.{u, u} B S hS X.1 X.2}
+    (hA : AlgebraSheaf.SectionsBelowCutoff B S hS A) (V : SmallEtale B S hS X.1) :
     ∃ μ < B.cutoff, ∀ W : (chartScheme V).affineOpens,
       #((A.restrictToChartScheme B S hS V).right.obj.obj
         (op (W : (chartScheme V).Opens))) ≤ μ := by
@@ -208,7 +208,7 @@ chart `V`, the relative spectrum of its restriction to `chartScheme V` is an obj
 site. -/
 theorem contains_relativeSpec_restrictToChartScheme_of_sectionsBelowCutoff
     {X : AlgebraicSpaces B S hS} (A : QuasicoherentAlgebra B S hS X)
-    (hA : AlgebraSheaf.SectionsBelowCutoff B S hS A.obj) (V : SmallEtale B S hS X.obj) :
+    (hA : AlgebraSheaf.SectionsBelowCutoff B S hS A.obj) (V : SmallEtale B S hS X.1) :
     B.Contains (Stacks.AffineAlgebraEquivalence.relativeSpec
       (A.obj.restrictToChartScheme B S hS V)) := by
   obtain ⟨V', hV'⟩ := AlgebraSheaf.exists_dominatingChart B S hS A.obj V

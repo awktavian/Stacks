@@ -85,7 +85,7 @@ theorem faithfullyFlat_pi_appLE {X Y : Scheme.{u}} (f : X ⟶ Y) [Flat f] {U : Y
     (RingHom.pi fun i => (f.appLE U (V i) (e i)).hom).FaithfullyFlat := by
   refine RingHom.FaithfullyFlat.pi _ (fun i => Flat.flat_appLE f hU (hV i) (e i)) fun p => ?_
   have hp : hU.fromSpec p ∈ U := by
-    change hU.fromSpec p ∈ (U : Set Y)
+    show hU.fromSpec p ∈ (U : Set Y)
     rw [← hU.range_fromSpec]
     exact Set.mem_range_self _
   obtain ⟨i, y, hy, hfy⟩ := hcov _ hp
@@ -111,13 +111,13 @@ theorem exists_finite_affine_refinement {X : Scheme.{u}} {U : X.Opens} (hU : IsA
       (∀ i, IsAffineOpen (V i)) ∧ (∀ i, V i ≤ U) ∧ (∀ i, V i ≤ O (c i)) ∧
         ∀ x ∈ U, ∃ i, x ∈ V i := by
   classical
-  have hex : ∀ x : U, ∃ W : X.Opens, IsAffineOpen W ∧ (x : X) ∈ W ∧ W.carrier ⊆ U ⊓ O x :=
-    fun x => exists_isAffineOpen_mem_and_subset (U := U ⊓ O x) ⟨x.property, hO x x.property⟩
+  have hex : ∀ x : U, ∃ W : X.Opens, IsAffineOpen W ∧ (x : X) ∈ W ∧ W.1 ⊆ U ⊓ O x :=
+    fun x => exists_isAffineOpen_mem_and_subset (U := U ⊓ O x) ⟨x.2, hO x x.2⟩
   choose W hW hxW hWU using hex
   obtain ⟨t, ht⟩ := hU.isCompact.elim_finite_subcover (fun x : U => (W x : Set X))
-    (fun x => (W x).is_open') fun x hx => Set.mem_iUnion.2 ⟨⟨x, hx⟩, hxW ⟨x, hx⟩⟩
-  refine ⟨t, inferInstance, fun i => W i.val, fun i => i.val.val, fun i => hW i.val,
-    fun i _ hy => (hWU i.val hy).1, fun i _ hy => (hWU i.val hy).2, ?_⟩
+    (fun x => (W x).2) fun x hx => Set.mem_iUnion.2 ⟨⟨x, hx⟩, hxW ⟨x, hx⟩⟩
+  refine ⟨t, inferInstance, fun i => W i.1, fun i => i.1.1, fun i => hW i.1,
+    fun i _ hy => (hWU i.1 hy).1, fun i _ hy => (hWU i.1 hy).2, ?_⟩
   intro x hx
   obtain ⟨i, hit, hx'⟩ := Set.mem_iUnion₂.1 (ht hx)
   exact ⟨⟨i, hit⟩, hx'⟩
@@ -130,14 +130,14 @@ theorem exists_finite_affine_cover_image {X Y : Scheme.{u}} (f : X ⟶ Y) [Etale
       (∀ i, IsAffineOpen (V i)) ∧ (∀ i, V i ≤ f ⁻¹ᵁ U) ∧
         ∀ x ∈ U, ∃ i, ∃ y ∈ V i, f y = x := by
   classical
-  have hex : ∀ x : U, ∃ W : X.Opens, IsAffineOpen W ∧ (hsurj x).choose ∈ W ∧ W.carrier ⊆ f ⁻¹ᵁ U :=
+  have hex : ∀ x : U, ∃ W : X.Opens, IsAffineOpen W ∧ (hsurj x).choose ∈ W ∧ W.1 ⊆ f ⁻¹ᵁ U :=
     fun x => exists_isAffineOpen_mem_and_subset (U := f ⁻¹ᵁ U)
-      (show f (hsurj x).choose ∈ U by rw [(hsurj x).choose_spec]; exact x.property)
+      (show f (hsurj x).choose ∈ U by rw [(hsurj x).choose_spec]; exact x.2)
   choose W hW hyW hWU using hex
   obtain ⟨t, ht⟩ := hU.isCompact.elim_finite_subcover (fun x : U => f.base '' (W x : Set X))
-    (fun x => f.isOpenMap _ (W x).is_open') fun x hx =>
+    (fun x => f.isOpenMap _ (W x).2) fun x hx =>
       Set.mem_iUnion.2 ⟨⟨x, hx⟩, ⟨_, hyW ⟨x, hx⟩, (hsurj x).choose_spec⟩⟩
-  refine ⟨t, inferInstance, fun i => W i.val, fun i => hW i.val, fun i => hWU i.val, ?_⟩
+  refine ⟨t, inferInstance, fun i => W i.1, fun i => hW i.1, fun i => hWU i.1, ?_⟩
   intro x hx
   obtain ⟨i, hit, y, hy, hfy⟩ := Set.mem_iUnion₂.1 (ht hx)
   exact ⟨⟨i, hit⟩, y, hy, hfy⟩
@@ -197,7 +197,7 @@ private theorem of_nbhd {S : Scheme.{u}} (A : SheafGradedAlgebra S) {U : S.Opens
 theorem onAffines_pullback {S S' : Scheme.{u}} (A : SheafGradedAlgebra S) (g : S' ⟶ S)
     (h : c.OnAffines A) : c.OnAffines (A.pullback g) := by
   intro U' hU'
-  have hex : ∀ x : S', ∃ W : S.Opens, IsAffineOpen W ∧ g x ∈ W ∧ W.carrier ⊆ ⊤ :=
+  have hex : ∀ x : S', ∃ W : S.Opens, IsAffineOpen W ∧ g x ∈ W ∧ W.1 ⊆ ⊤ :=
     fun x => exists_isAffineOpen_mem_and_subset (U := ⊤) trivial
   choose W hW hxW _ using hex
   exact c.of_nbhd (A.pullback g) hU' (fun x => g ⁻¹ᵁ W x) (fun x _ => hxW x) fun x _ hV _ hVW =>

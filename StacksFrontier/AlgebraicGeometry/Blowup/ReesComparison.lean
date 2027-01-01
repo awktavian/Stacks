@@ -90,67 +90,67 @@ variable {X : Scheme.{u}} (I : X.IdealSheafData)
 field is indexed by `ℤ` and lands in `I(U) ^ n.toNat`, and the ascription here fixes one spelling
 for the whole file. -/
 public def reesPieceEquiv (U : X.affineOpens) (n : ℕ) :
-    (reesSituation I).sectionPieces U.val n ≃+ ↥(I.ideal U ^ n) :=
+    (reesSituation I).sectionPieces U.1 n ≃+ ↥(I.ideal U ^ n) :=
   (reesAlgebraData I).pieceEquiv (n : ℤ) (Int.natCast_nonneg n) U
 
 /-- The identifications are multiplicative. -/
 public theorem coe_reesPieceEquiv_mul (U : X.affineOpens) (n m : ℕ)
-    (a : (reesSituation I).sectionPieces U.val n) (b : (reesSituation I).sectionPieces U.val m) :
+    (a : (reesSituation I).sectionPieces U.1 n) (b : (reesSituation I).sectionPieces U.1 m) :
     ((reesPieceEquiv I U (n + m)
-        (((reesSituation I).algebra.mul (n : ℤ) (m : ℤ)).app (op U.val) a b) : Γ(X, U.val))) =
-      (reesPieceEquiv I U n a : Γ(X, U.val)) * (reesPieceEquiv I U m b : Γ(X, U.val)) :=
+        (((reesSituation I).algebra.mul (n : ℤ) (m : ℤ)).app (op U.1) a b) : Γ(X, U.1))) =
+      (reesPieceEquiv I U n a : Γ(X, U.1)) * (reesPieceEquiv I U m b : Γ(X, U.1)) :=
   (reesAlgebraData I).pieceEquiv_mul (n : ℤ) (m : ℤ) (Int.natCast_nonneg n)
     (Int.natCast_nonneg m) U a b
 
 /-- The identification in degree zero sends the unit section to `1`. -/
 public theorem coe_reesPieceEquiv_one (U : X.affineOpens) :
-    ((reesPieceEquiv I U 0 ((reesSituation I).algebra.one.eval (op U.val)) : Γ(X, U.val))) = 1 :=
+    ((reesPieceEquiv I U 0 ((reesSituation I).algebra.one.eval (op U.1)) : Γ(X, U.1))) = 1 :=
   (reesAlgebraData I).pieceEquiv_one U
 
 /-- The identifications commute with restriction. -/
-public theorem coe_reesPieceEquiv_restrict (U V : X.affineOpens) (h : U.val ≤ V.val) (n : ℕ)
-    (a : (reesSituation I).sectionPieces V.val n) :
+public theorem coe_reesPieceEquiv_restrict (U V : X.affineOpens) (h : U.1 ≤ V.1) (n : ℕ)
+    (a : (reesSituation I).sectionPieces V.1 n) :
     ((reesPieceEquiv I U n
-        (((reesSituation I).algebra.piece (n : ℤ)).val.map (homOfLE h).op a) : Γ(X, U.val))) =
-      X.presheaf.map (homOfLE h).op (reesPieceEquiv I V n a : Γ(X, V.val)) :=
+        (((reesSituation I).algebra.piece (n : ℤ)).val.map (homOfLE h).op a) : Γ(X, U.1))) =
+      X.presheaf.map (homOfLE h).op (reesPieceEquiv I V n a : Γ(X, V.1)) :=
   (reesAlgebraData I).pieceEquiv_restrict (n : ℤ) (Int.natCast_nonneg n) U V h a
 
 /-- The identifications are compatible with the action of the base. -/
 public theorem coe_reesPieceEquiv_smul (U : X.affineOpens) (n : ℕ)
-    (r : X.ringCatSheaf.obj.obj (op U.val)) (a : (reesSituation I).sectionPieces U.val n) :
-    ((reesPieceEquiv I U n (r • a) : Γ(X, U.val))) =
-      (show Γ(X, U.val) from r) * (reesPieceEquiv I U n a : Γ(X, U.val)) :=
+    (r : X.ringCatSheaf.obj.obj (op U.1)) (a : (reesSituation I).sectionPieces U.1 n) :
+    ((reesPieceEquiv I U n (r • a) : Γ(X, U.1))) =
+      (show Γ(X, U.1) from r) * (reesPieceEquiv I U n a : Γ(X, U.1)) :=
   (reesAlgebraData I).pieceEquiv_smul (n : ℤ) (Int.natCast_nonneg n) U r a
 
 /-- Multiplication of homogeneous sections in the graded section ring is multiplication in the
 graded algebra. -/
 public theorem gradedMul_eq (U : X.affineOpens) (n m : ℕ)
-    (a : (reesSituation I).sectionPieces U.val n) (b : (reesSituation I).sectionPieces U.val m) :
-    (GradedMonoid.GMul.mul a b : (reesSituation I).sectionPieces U.val (n + m)) =
-      ((reesSituation I).algebra.mul (n : ℤ) (m : ℤ)).app (op U.val) a b :=
-  eq_of_heq ((Situation.sectionRingStructure (reesSituation I)).mul_homogeneous U.val n m a b)
+    (a : (reesSituation I).sectionPieces U.1 n) (b : (reesSituation I).sectionPieces U.1 m) :
+    (GradedMonoid.GMul.mul a b : (reesSituation I).sectionPieces U.1 (n + m)) =
+      ((reesSituation I).algebra.mul (n : ℤ) (m : ℤ)).app (op U.1) a b :=
+  eq_of_heq ((Situation.sectionRingStructure (reesSituation I)).mul_homogeneous U.1 n m a b)
 
 /-- The unit of the graded section ring is the unit section of the graded algebra. -/
 public theorem gradedOne_eq (U : X.affineOpens) :
-    (GradedMonoid.GOne.one : (reesSituation I).sectionPieces U.val 0) =
-      (reesSituation I).algebra.one.eval (op U.val) :=
-  (Situation.sectionRingStructure (reesSituation I)).one_homogeneous U.val
+    (GradedMonoid.GOne.one : (reesSituation I).sectionPieces U.1 0) =
+      (reesSituation I).algebra.one.eval (op U.1) :=
+  (Situation.sectionRingStructure (reesSituation I)).one_homogeneous U.1
 
 /-- Restriction of a homogeneous section is restriction in its homogeneous piece. -/
-public theorem sectionRingRestrict_of (U V : X.affineOpens) (h : U.val ≤ V.val) (n : ℕ)
-    (a : (reesSituation I).sectionPieces V.val n) :
-    (reesSituation I).sectionRingRestrict U.val V.val h
-        (DirectSum.of ((reesSituation I).sectionPieces V.val) n a) =
-      DirectSum.of ((reesSituation I).sectionPieces U.val) n
+public theorem sectionRingRestrict_of (U V : X.affineOpens) (h : U.1 ≤ V.1) (n : ℕ)
+    (a : (reesSituation I).sectionPieces V.1 n) :
+    (reesSituation I).sectionRingRestrict U.1 V.1 h
+        (DirectSum.of ((reesSituation I).sectionPieces V.1) n a) =
+      DirectSum.of ((reesSituation I).sectionPieces U.1) n
         (((reesSituation I).algebra.piece (n : ℤ)).val.map (homOfLE h).op a) :=
-  (Situation.sectionRingStructure (reesSituation I)).restrict_of U.val V.val h n a
+  (Situation.sectionRingStructure (reesSituation I)).restrict_of U.1 V.1 h n a
 
 /-- The canonical map from the structure sheaf multiplies the unit section. -/
-public theorem sectionRingBaseMap_eq (U : X.affineOpens) (r : X.ringCatSheaf.obj.obj (op U.val)) :
-    (reesSituation I).sectionRingBaseMap U.val r =
-      DirectSum.of ((reesSituation I).sectionPieces U.val) 0
-        (r • (reesSituation I).algebra.one.eval (op U.val)) :=
-  (Situation.sectionRingStructure (reesSituation I)).baseMap_apply U.val r
+public theorem sectionRingBaseMap_eq (U : X.affineOpens) (r : X.ringCatSheaf.obj.obj (op U.1)) :
+    (reesSituation I).sectionRingBaseMap U.1 r =
+      DirectSum.of ((reesSituation I).sectionPieces U.1) 0
+        (r • (reesSituation I).algebra.one.eval (op U.1)) :=
+  (Situation.sectionRingStructure (reesSituation I)).baseMap_apply U.1 r
 
 /-! ### The comparison of graded rings over an affine open -/
 
@@ -158,21 +158,21 @@ public theorem sectionRingBaseMap_eq (U : X.affineOpens) (r : X.ringCatSheaf.obj
 sheaf over an affine open `U` are the degree-`n` part of the ordinary Rees algebra
 `Γ(X, U)[I(U)t]`, both being `I(U)ⁿ`. -/
 public def reesGradedPieceEquiv (U : X.affineOpens) (n : ℕ) :
-    (reesSituation I).sectionPieces U.val n ≃+ ↥(reesGrading (I.ideal U) n) :=
+    (reesSituation I).sectionPieces U.1 n ≃+ ↥(reesGrading (I.ideal U) n) :=
   (reesPieceEquiv I U n).trans (reesGradingEquivPow (I.ideal U) n).toAddEquiv
 
 /-- A homogeneous section of degree `n` corresponds to the monomial of degree `n` with its
 coefficient. -/
 public theorem coe_reesGradedPieceEquiv (U : X.affineOpens) (n : ℕ)
-    (a : (reesSituation I).sectionPieces U.val n) :
+    (a : (reesSituation I).sectionPieces U.1 n) :
     (((reesGradedPieceEquiv I U n a : ↥(reesGrading (I.ideal U) n)) :
-        ↥(reesAlgebra (I.ideal U))) : Polynomial Γ(X, U.val)) =
-      Polynomial.monomial n (reesPieceEquiv I U n a : Γ(X, U.val)) :=
+        ↥(reesAlgebra (I.ideal U))) : Polynomial Γ(X, U.1)) =
+      Polynomial.monomial n (reesPieceEquiv I U n a : Γ(X, U.1)) :=
   coe_reesGradingEquivPow (I.ideal U) _
 
 /-- The degree-`n` summand of the section ring, mapped into the ordinary Rees algebra. -/
 public def reesToPieceHom (U : X.affineOpens) (n : ℕ) :
-    (reesSituation I).sectionPieces U.val n →+ ↥(reesAlgebra (I.ideal U)) where
+    (reesSituation I).sectionPieces U.1 n →+ ↥(reesAlgebra (I.ideal U)) where
   toFun a :=
     ((reesGradedPieceEquiv I U n a : ↥(reesGrading (I.ideal U) n)) : ↥(reesAlgebra (I.ideal U)))
   map_zero' := by simp
@@ -180,35 +180,35 @@ public def reesToPieceHom (U : X.affineOpens) (n : ℕ) :
 
 /-- The comparison map out of the graded section ring, as an additive homomorphism. -/
 public def reesSectionToAddHom (U : X.affineOpens) :
-    (reesSituation I).sectionRing U.val →+ ↥(reesAlgebra (I.ideal U)) :=
+    (reesSituation I).sectionRing U.1 →+ ↥(reesAlgebra (I.ideal U)) :=
   DirectSum.toAddMonoid (reesToPieceHom I U)
 
 /-- The comparison map on a homogeneous section. -/
 public theorem reesSectionToAddHom_of (U : X.affineOpens) (n : ℕ)
-    (a : (reesSituation I).sectionPieces U.val n) :
-    reesSectionToAddHom I U (DirectSum.of ((reesSituation I).sectionPieces U.val) n a) =
+    (a : (reesSituation I).sectionPieces U.1 n) :
+    reesSectionToAddHom I U (DirectSum.of ((reesSituation I).sectionPieces U.1) n a) =
       ((reesGradedPieceEquiv I U n a : ↥(reesGrading (I.ideal U) n)) :
         ↥(reesAlgebra (I.ideal U))) :=
   DirectSum.toAddMonoid_of (reesToPieceHom I U) n a
 
 /-- The comparison map on a homogeneous section, read as a polynomial. -/
 public theorem coe_reesSectionToAddHom_of (U : X.affineOpens) (n : ℕ)
-    (a : (reesSituation I).sectionPieces U.val n) :
-    ((reesSectionToAddHom I U (DirectSum.of ((reesSituation I).sectionPieces U.val) n a) :
-        ↥(reesAlgebra (I.ideal U))) : Polynomial Γ(X, U.val)) =
-      Polynomial.monomial n (reesPieceEquiv I U n a : Γ(X, U.val)) := by
+    (a : (reesSituation I).sectionPieces U.1 n) :
+    ((reesSectionToAddHom I U (DirectSum.of ((reesSituation I).sectionPieces U.1) n a) :
+        ↥(reesAlgebra (I.ideal U))) : Polynomial Γ(X, U.1)) =
+      Polynomial.monomial n (reesPieceEquiv I U n a : Γ(X, U.1)) := by
   rw [reesSectionToAddHom_of, coe_reesGradedPieceEquiv]
 
 /-- The degree-`n` part of the ordinary Rees algebra, mapped into the graded section ring. -/
 public def reesFromPieceHom (U : X.affineOpens) (n : ℕ) :
-    ↥(reesGrading (I.ideal U) n) →+ (reesSituation I).sectionRing U.val :=
-  (DirectSum.of ((reesSituation I).sectionPieces U.val) n).comp
+    ↥(reesGrading (I.ideal U) n) →+ (reesSituation I).sectionRing U.1 :=
+  (DirectSum.of ((reesSituation I).sectionPieces U.1) n).comp
     (reesGradedPieceEquiv I U n).symm.toAddMonoidHom
 
 /-- The inverse comparison map, as an additive homomorphism: decompose into homogeneous parts and
 apply the degreewise inverses. -/
 public def reesSectionFromAddHom (U : X.affineOpens) :
-    ↥(reesAlgebra (I.ideal U)) →+ (reesSituation I).sectionRing U.val :=
+    ↥(reesAlgebra (I.ideal U)) →+ (reesSituation I).sectionRing U.1 :=
   (DirectSum.toAddMonoid (reesFromPieceHom I U)).comp
     (DirectSum.decomposeAddEquiv (reesGrading (I.ideal U))).toAddMonoidHom
 
@@ -217,12 +217,12 @@ public theorem reesSectionFromAddHom_comp_toAddHom (U : X.affineOpens) :
     (reesSectionFromAddHom I U).comp (reesSectionToAddHom I U) = AddMonoidHom.id _ := by
   refine DirectSum.addHom_ext fun n a ↦ ?_
   rw [AddMonoidHom.comp_apply, reesSectionToAddHom_of, AddMonoidHom.id_apply]
-  change DirectSum.toAddMonoid (reesFromPieceHom I U)
+  show DirectSum.toAddMonoid (reesFromPieceHom I U)
     (DirectSum.decompose (reesGrading (I.ideal U))
       ((reesGradedPieceEquiv I U n a : ↥(reesGrading (I.ideal U) n)) :
         ↥(reesAlgebra (I.ideal U)))) = _
   rw [DirectSum.decompose_coe, DirectSum.toAddMonoid_of]
-  change DirectSum.of ((reesSituation I).sectionPieces U.val) n
+  show DirectSum.of ((reesSituation I).sectionPieces U.1) n
     ((reesGradedPieceEquiv I U n).symm (reesGradedPieceEquiv I U n a)) = _
   rw [AddEquiv.symm_apply_apply]
 
@@ -233,7 +233,7 @@ public theorem reesSectionToAddHom_comp_fromAddHom (U : X.affineOpens) :
       (DirectSum.decomposeAddEquiv (reesGrading (I.ideal U))).symm.toAddMonoidHom := by
     refine DirectSum.addHom_ext fun n y ↦ ?_
     rw [AddMonoidHom.comp_apply, DirectSum.toAddMonoid_of]
-    change reesSectionToAddHom I U (DirectSum.of ((reesSituation I).sectionPieces U.val) n
+    show reesSectionToAddHom I U (DirectSum.of ((reesSituation I).sectionPieces U.1) n
       ((reesGradedPieceEquiv I U n).symm y)) = _
     refine Eq.trans ?_ (DirectSum.decompose_symm_of (reesGrading (I.ideal U)) y).symm
     rw [reesSectionToAddHom_of, AddEquiv.apply_symm_apply]
@@ -251,15 +251,15 @@ public theorem reesSectionToAddHom_comp_fromAddHom (U : X.affineOpens) :
 `monomial n r * monomial m s = monomial (n + m) (r * s)`, the coefficients matching by
 `AlgebraicGeometry.coe_reesPieceEquiv_mul`. -/
 public theorem reesSectionToAddHom_map_mul (U : X.affineOpens) :
-    ∀ x y : (reesSituation I).sectionRing U.val, reesSectionToAddHom I U (x * y) =
+    ∀ x y : (reesSituation I).sectionRing U.1, reesSectionToAddHom I U (x * y) =
       reesSectionToAddHom I U x * reesSectionToAddHom I U y := by
   rw [(reesSectionToAddHom I U).map_mul_iff]
   refine DirectSum.addHom_ext' fun n ↦ AddMonoidHom.ext fun a ↦ ?_
   refine DirectSum.addHom_ext' fun m ↦ AddMonoidHom.ext fun b ↦ ?_
-  change reesSectionToAddHom I U (DirectSum.of ((reesSituation I).sectionPieces U.val) n a *
-      DirectSum.of ((reesSituation I).sectionPieces U.val) m b) =
-    reesSectionToAddHom I U (DirectSum.of ((reesSituation I).sectionPieces U.val) n a) *
-      reesSectionToAddHom I U (DirectSum.of ((reesSituation I).sectionPieces U.val) m b)
+  show reesSectionToAddHom I U (DirectSum.of ((reesSituation I).sectionPieces U.1) n a *
+      DirectSum.of ((reesSituation I).sectionPieces U.1) m b) =
+    reesSectionToAddHom I U (DirectSum.of ((reesSituation I).sectionPieces U.1) n a) *
+      reesSectionToAddHom I U (DirectSum.of ((reesSituation I).sectionPieces U.1) m b)
   refine Subtype.ext ?_
   rw [Subalgebra.coe_mul, DirectSum.of_mul_of, gradedMul_eq, coe_reesSectionToAddHom_of,
     coe_reesSectionToAddHom_of, coe_reesSectionToAddHom_of, coe_reesPieceEquiv_mul,
@@ -268,7 +268,7 @@ public theorem reesSectionToAddHom_map_mul (U : X.affineOpens) :
 /-- **The graded ring of homogeneous local sections of the Rees algebra sheaf over an affine open
 is the ordinary Rees algebra of the ideal there.** -/
 public def reesSectionRingEquiv (U : X.affineOpens) :
-    (reesSituation I).sectionRing U.val ≃+* ↥(reesAlgebra (I.ideal U)) where
+    (reesSituation I).sectionRing U.1 ≃+* ↥(reesAlgebra (I.ideal U)) where
   toFun := reesSectionToAddHom I U
   invFun := reesSectionFromAddHom I U
   left_inv x := DFunLike.congr_fun (reesSectionFromAddHom_comp_toAddHom I U) x
@@ -278,7 +278,7 @@ public def reesSectionRingEquiv (U : X.affineOpens) :
 
 /-- The comparison isomorphism is the comparison map. -/
 public theorem reesSectionRingEquiv_apply (U : X.affineOpens)
-    (x : (reesSituation I).sectionRing U.val) :
+    (x : (reesSituation I).sectionRing U.1) :
     reesSectionRingEquiv I U x = reesSectionToAddHom I U x := rfl
 
 /-- The inverse of the comparison isomorphism is the inverse comparison map. -/
@@ -288,62 +288,61 @@ public theorem reesSectionRingEquiv_symm_apply (U : X.affineOpens)
 
 /-- The comparison map preserves degrees. -/
 public theorem reesSectionToAddHom_mem (U : X.affineOpens) (n : ℕ)
-    {x : (reesSituation I).sectionRing U.val}
-    (hx : x ∈ (reesSituation I).sectionRingGrading U.val n) :
+    {x : (reesSituation I).sectionRing U.1}
+    (hx : x ∈ (reesSituation I).sectionRingGrading U.1 n) :
     reesSectionToAddHom I U x ∈ reesGrading (I.ideal U) n := by
   obtain ⟨a, rfl⟩ := hx
   rw [reesSectionToAddHom_of]
-  exact (reesGradedPieceEquiv I U n a).property
+  exact (reesGradedPieceEquiv I U n a).2
 
 /-- The inverse comparison map preserves degrees. -/
 public theorem reesSectionFromAddHom_mem (U : X.affineOpens) (n : ℕ)
     {y : ↥(reesAlgebra (I.ideal U))} (hy : y ∈ reesGrading (I.ideal U) n) :
-    reesSectionFromAddHom I U y ∈ (reesSituation I).sectionRingGrading U.val n := by
-  change DirectSum.toAddMonoid (reesFromPieceHom I U)
+    reesSectionFromAddHom I U y ∈ (reesSituation I).sectionRingGrading U.1 n := by
+  show DirectSum.toAddMonoid (reesFromPieceHom I U)
     (DirectSum.decompose (reesGrading (I.ideal U)) y) ∈
-      (reesSituation I).sectionRingGrading U.val n
+      (reesSituation I).sectionRingGrading U.1 n
   rw [DirectSum.decompose_of_mem _ hy, DirectSum.toAddMonoid_of]
   exact ⟨_, rfl⟩
 
 /-- **The comparison isomorphism, as a homomorphism of graded rings.** -/
 public def reesSectionGradedHom (U : X.affineOpens) :
-    (reesSituation I).sectionRingGrading U.val →+*ᵍ reesGrading (I.ideal U) where
+    (reesSituation I).sectionRingGrading U.1 →+*ᵍ reesGrading (I.ideal U) where
   toRingHom := (reesSectionRingEquiv I U).toRingHom
   map_mem hx := reesSectionToAddHom_mem I U _ hx
 
 /-- **The inverse comparison isomorphism, as a homomorphism of graded rings.** -/
 public def reesSectionGradedHomInv (U : X.affineOpens) :
-    reesGrading (I.ideal U) →+*ᵍ (reesSituation I).sectionRingGrading U.val where
+    reesGrading (I.ideal U) →+*ᵍ (reesSituation I).sectionRingGrading U.1 where
   toRingHom := (reesSectionRingEquiv I U).symm.toRingHom
   map_mem hy := reesSectionFromAddHom_mem I U _ hy
 
 /-- The comparison homomorphism is the comparison map. -/
 public theorem reesSectionGradedHom_apply (U : X.affineOpens)
-    (x : (reesSituation I).sectionRing U.val) :
+    (x : (reesSituation I).sectionRing U.1) :
     reesSectionGradedHom I U x = reesSectionToAddHom I U x := rfl
 
 /-- The comparison homomorphism applied to a homogeneous section, read as a polynomial. -/
 public theorem coe_reesSectionGradedHom_of (U : X.affineOpens) (n : ℕ)
-    (a : (reesSituation I).sectionPieces U.val n) :
-    ((reesSectionGradedHom I U (DirectSum.of ((reesSituation I).sectionPieces U.val) n a) :
-        ↥(reesAlgebra (I.ideal U))) : Polynomial Γ(X, U.val)) =
-      Polynomial.monomial n (reesPieceEquiv I U n a : Γ(X, U.val)) := by
+    (a : (reesSituation I).sectionPieces U.1 n) :
+    ((reesSectionGradedHom I U (DirectSum.of ((reesSituation I).sectionPieces U.1) n a) :
+        ↥(reesAlgebra (I.ideal U))) : Polynomial Γ(X, U.1)) =
+      Polynomial.monomial n (reesPieceEquiv I U n a : Γ(X, U.1)) := by
   rw [reesSectionGradedHom_apply, coe_reesSectionToAddHom_of]
 
 /-! ### Naturality and the degree-zero identifications -/
 
 /-- The comparison homomorphism applied to the restriction of a homogeneous section: the
 coefficient restricts. -/
-public theorem coe_reesSectionGradedHom_restrict_of {U V : X.affineOpens}
-    (h : U.val ≤ V.val) (n : ℕ)
-    (a : (reesSituation I).sectionPieces V.val n) :
-    ((reesSectionGradedHom I U ((reesSituation I).sectionRingRestrict U.val V.val h
-          (DirectSum.of ((reesSituation I).sectionPieces V.val) n a)) :
-        ↥(reesAlgebra (I.ideal U))) : Polynomial Γ(X, U.val)) =
+public theorem coe_reesSectionGradedHom_restrict_of {U V : X.affineOpens} (h : U.1 ≤ V.1) (n : ℕ)
+    (a : (reesSituation I).sectionPieces V.1 n) :
+    ((reesSectionGradedHom I U ((reesSituation I).sectionRingRestrict U.1 V.1 h
+          (DirectSum.of ((reesSituation I).sectionPieces V.1) n a)) :
+        ↥(reesAlgebra (I.ideal U))) : Polynomial Γ(X, U.1)) =
       Polynomial.monomial n
-        (X.presheaf.map (homOfLE h).op (reesPieceEquiv I V n a : Γ(X, V.val))) :=
+        (X.presheaf.map (homOfLE h).op (reesPieceEquiv I V n a : Γ(X, V.1))) :=
   (congrArg (fun z ↦ ((reesSectionGradedHom I U z : ↥(reesAlgebra (I.ideal U))) :
-      Polynomial Γ(X, U.val))) (sectionRingRestrict_of I U V h n a)).trans
+      Polynomial Γ(X, U.1))) (sectionRingRestrict_of I U V h n a)).trans
     ((coe_reesSectionGradedHom_of I U n
         (((reesSituation I).algebra.piece (n : ℤ)).val.map (homOfLE h).op a)).trans
       (congrArg (Polynomial.monomial n) (coe_reesPieceEquiv_restrict I U V h n a)))
@@ -351,11 +350,11 @@ public theorem coe_reesSectionGradedHom_restrict_of {U V : X.affineOpens}
 /-- The restriction of the Rees algebras applied to the comparison of a homogeneous section: the
 coefficient restricts. -/
 public theorem coe_reesRestrict_reesSectionGradedHom_of {U V : X.affineOpens} (h : U ≤ V) (n : ℕ)
-    (a : (reesSituation I).sectionPieces V.val n) :
+    (a : (reesSituation I).sectionPieces V.1 n) :
     ((reesRestrict I h (reesSectionGradedHom I V
-          (DirectSum.of ((reesSituation I).sectionPieces V.val) n a)) :
-        ↥(reesAlgebra (I.ideal U))) : Polynomial Γ(X, U.val)) =
-      Polynomial.monomial n ((sheafRestrict h).hom (reesPieceEquiv I V n a : Γ(X, V.val))) := by
+          (DirectSum.of ((reesSituation I).sectionPieces V.1) n a)) :
+        ↥(reesAlgebra (I.ideal U))) : Polynomial Γ(X, U.1)) =
+      Polynomial.monomial n ((sheafRestrict h).hom (reesPieceEquiv I V n a : Γ(X, V.1))) := by
   rw [coe_reesRestrict, coe_reesSectionGradedHom_of, Polynomial.map_monomial]
 
 /-- **The comparison is natural in the affine open.** Both composites send a homogeneous section
@@ -363,7 +362,7 @@ of degree `n` over `V` to the degree-`n` monomial whose coefficient is its restr
 public theorem reesSectionGradedHom_comp_gradedSectionRestriction {U V : X.affineOpens}
     (h : U ≤ V) :
     (reesSectionGradedHom I U).comp
-        (Situation.gradedSectionRestriction (reesSituation I) U.val V.val h) =
+        (Situation.gradedSectionRestriction (reesSituation I) U.1 V.1 h) =
       (reesRestrict I h).comp (reesSectionGradedHom I V) := by
   refine GradedRingHom.ext fun x ↦ ?_
   induction x using DirectSum.induction_on with
@@ -374,36 +373,36 @@ public theorem reesSectionGradedHom_comp_gradedSectionRestriction {U V : X.affin
   | add x y hx hy => rw [map_add, map_add, hx, hy]
 
 /-- The degree-zero identification of the graded section ring, read inside the section ring. -/
-public theorem coe_sectionRingZeroMap (U : X.affineOpens) (r : Γ(X, U.val)) :
-    (((Situation.sectionRingZeroMap (reesSituation I) U.val).hom r :
-        ↥((reesSituation I).sectionRingGrading U.val 0)) : (reesSituation I).sectionRing U.val) =
-      (reesSituation I).sectionRingBaseMap U.val r := by
-  change ((GradedRing.projZeroRingHom' ((reesSituation I).sectionRingGrading U.val)
-    ((reesSituation I).sectionRingBaseMap U.val r) : (reesSituation I).sectionRing U.val)) = _
+public theorem coe_sectionRingZeroMap (U : X.affineOpens) (r : Γ(X, U.1)) :
+    (((Situation.sectionRingZeroMap (reesSituation I) U.1).hom r :
+        ↥((reesSituation I).sectionRingGrading U.1 0)) : (reesSituation I).sectionRing U.1) =
+      (reesSituation I).sectionRingBaseMap U.1 r := by
+  show ((GradedRing.projZeroRingHom' ((reesSituation I).sectionRingGrading U.1)
+    ((reesSituation I).sectionRingBaseMap U.1 r) : (reesSituation I).sectionRing U.1)) = _
   rw [GradedRing.projZeroRingHom'_apply_coe _
-    (⟨(reesSituation I).sectionRingBaseMap U.val r,
-      Situation.sectionRingBaseMap_mem_zero (reesSituation I) U.val r⟩ :
-        (reesSituation I).sectionRingGrading U.val 0)]
+    (⟨(reesSituation I).sectionRingBaseMap U.1 r,
+      Situation.sectionRingBaseMap_mem_zero (reesSituation I) U.1 r⟩ :
+        (reesSituation I).sectionRingGrading U.1 0)]
 
 /-- The comparison homomorphism sends the image of a section of the structure sheaf to the
 corresponding constant polynomial. -/
 public theorem coe_reesSectionGradedHom_baseMap (U : X.affineOpens)
-    (r : X.ringCatSheaf.obj.obj (op U.val)) :
-    ((reesSectionGradedHom I U ((reesSituation I).sectionRingBaseMap U.val r) :
-        ↥(reesAlgebra (I.ideal U))) : Polynomial Γ(X, U.val)) =
-      Polynomial.C (show Γ(X, U.val) from r) := by
+    (r : X.ringCatSheaf.obj.obj (op U.1)) :
+    ((reesSectionGradedHom I U ((reesSituation I).sectionRingBaseMap U.1 r) :
+        ↥(reesAlgebra (I.ideal U))) : Polynomial Γ(X, U.1)) =
+      Polynomial.C (show Γ(X, U.1) from r) := by
   rw [sectionRingBaseMap_eq, coe_reesSectionGradedHom_of, coe_reesPieceEquiv_smul,
     coe_reesPieceEquiv_one, mul_one, Polynomial.monomial_zero_left]
 
 /-- **The comparison is compatible with the two degree-zero identifications with `Γ(X, U)`.**
 Both composites send a section `r` over `U` to the constant polynomial `C r`. -/
 public theorem sectionRingZeroMap_comp_reesSectionGradedHom (U : X.affineOpens) :
-    Situation.sectionRingZeroMap (reesSituation I) U.val ≫
+    Situation.sectionRingZeroMap (reesSituation I) U.1 ≫
         CommRingCat.ofHom (reesSectionGradedHom I U).gradedZeroRingHom =
       reesBase I U := by
   refine CommRingCat.hom_ext (RingHom.ext fun r ↦ Subtype.ext (Subtype.ext ?_))
   exact ((congrArg (fun z ↦ ((reesSectionGradedHom I U z : ↥(reesAlgebra (I.ideal U))) :
-      Polynomial Γ(X, U.val))) (coe_sectionRingZeroMap I U r)).trans
+      Polynomial Γ(X, U.1))) (coe_sectionRingZeroMap I U r)).trans
     (coe_reesSectionGradedHom_baseMap I U r)).trans (coe_reesBase_apply I U r).symm
 
 /-! ### The two blowups agree -/

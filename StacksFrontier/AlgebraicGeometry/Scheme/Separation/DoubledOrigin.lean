@@ -395,7 +395,7 @@ private theorem punctured_eq_complement_origin (k : Type u) [Field k] :
   have hm : m.IsMaximal := isMaximal_span_range_X k
   rw [Scheme.Opens.range_ι]
   ext p
-  change p ∈ puncturedInfiniteAffineSpace k ↔ _
+  show p ∈ puncturedInfiniteAffineSpace k ↔ _
   simp only [puncturedInfiniteAffineSpace, infiniteAffineSpace, Opens.mem_iSup]
   constructor
   · rintro ⟨i, hi⟩ heq
@@ -438,9 +438,9 @@ space over a field is not quasi-separated. -/
 @[stacks 01KL "not_quasi_separated"]
 public theorem structureMorphism_not_quasiSeparated {k : Type u} [Field k]
     (D : DoubledOriginData k) :
-    ¬ QuasiSeparated (structureMorphism D).val := by
+    ¬ QuasiSeparated (structureMorphism D).1 := by
   classical
-  let f := (structureMorphism D).val
+  let f := (structureMorphism D).1
   have hcompact : IsCompact
       ((pullback.fst f f) ⁻¹' Set.range (D.chart 0) ∩
         (pullback.snd f f) ⁻¹' Set.range (D.chart 1)) := by
@@ -469,7 +469,7 @@ of that morphism and of the source agree; the morphism is not quasi-separated by
 public theorem not_quasiSeparatedSpace_scheme {k : Type u} [Field k]
     (D : DoubledOriginData k) : ¬ QuasiSeparatedSpace D.scheme := fun h ↦
   structureMorphism_not_quasiSeparated D
-    ((quasiSeparated_iff_quasiSeparatedSpace (structureMorphism D).val).2 h)
+    ((quasiSeparated_iff_quasiSeparatedSpace (structureMorphism D).1).2 h)
 
 end AlgebraicGeometry
 

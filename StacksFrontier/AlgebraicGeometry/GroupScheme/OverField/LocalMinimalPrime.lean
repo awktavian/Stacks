@@ -76,7 +76,7 @@ theorem existsUnique_irreducibleComponent_of_openEmbedding
   apply Subtype.ext
   have hsub' : (W' : Set Y) ⊆ (W : Set Y) := by
     intro z hz
-    change f z ∈ (Z : Set X)
+    show f z ∈ (Z : Set X)
     rw [← hCZ]
     exact hsub ⟨z, hz, rfl⟩
   exact hsub'.antisymm (W'.property.2 W.property.1 hsub')
@@ -94,10 +94,10 @@ theorem existsUnique_minimalPrime_localization_of_irreducibleComponent
     (Localization.AtPrime p.asIdeal)
   obtain ⟨Z, hZ, hZu⟩ := h
   let z : PrimeSpectrum.irreducibleComponentsThrough R p.asIdeal := ⟨Z, Z.property, hZ⟩
-  refine ⟨(e z).val, (e z).property, fun q hq => ?_⟩
+  refine ⟨(e z).1, (e z).2, fun q hq => ?_⟩
   let z' := e.symm ⟨q, hq⟩
-  have hcomp : (⟨z'.val, z'.property.1⟩ : irreducibleComponents (PrimeSpectrum R)) = Z :=
-    hZu ⟨z'.val, z'.property.1⟩ z'.property.2
+  have hcomp : (⟨z'.1, z'.2.1⟩ : irreducibleComponents (PrimeSpectrum R)) = Z :=
+    hZu ⟨z'.1, z'.2.1⟩ z'.2.2
   have heq : z' = z := Subtype.ext <| congrArg
     (fun T : irreducibleComponents (PrimeSpectrum R) => (T : Set (PrimeSpectrum R))) hcomp
   exact congrArg Subtype.val ((e.apply_symm_apply ⟨q, hq⟩).symm.trans (congrArg e heq))
@@ -193,7 +193,7 @@ theorem existsUnique_minimalPrime_stalk (k : Type u) [Field k]
     Limits.pullback.lift (G.X.left.fromSpecResidueField g) (𝟙 _) (by simp [b])
   let y : Y := t (IsLocalRing.closedPoint K)
   have hy : (Limits.pullback.fst f b) y = g := by
-    change (t ≫ Limits.pullback.fst f b) (IsLocalRing.closedPoint K) = g
+    show (t ≫ Limits.pullback.fst f b) (IsLocalRing.closedPoint K) = g
     rw [Limits.pullback.lift_fst]
     exact Scheme.fromSpecResidueField_apply g _
   let : GrpObj (Over.mk f) := G.grp
@@ -217,7 +217,7 @@ theorem existsUnique_minimalPrime_stalk (k : Type u) [Field k]
   let : GrpObj (Over.mk H.hom) := by dsimp [H]; infer_instance
   have hcomp : ∃! Z : irreducibleComponents Y, y ∈ (Z : Set Y) := by
     have : IsIso α.hom.left := by
-      change IsIso ((Over.forget _).map α.hom)
+      show IsIso ((Over.forget _).map α.hom)
       infer_instance
     have : IsOpenImmersion α.hom.left := inferInstance
     apply existsUnique_irreducibleComponent_of_openEmbedding α.hom.left.isOpenEmbedding y

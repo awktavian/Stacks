@@ -34,13 +34,6 @@ These are the two inputs `hK` and `hcok` of
 * [Stacks Project, Tag 07UK](https://stacks.math.columbia.edu/tag/07UK)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
-attribute [local instance] AlgebraicGeometry.Space.isCoherent_isClosedUnderIsomorphisms
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -76,10 +69,10 @@ map out of `h_*𝒢` killing `h_*ψ` factors through `h_*(coker ψ)`.
 keeps the epimorphism (Stacks 03DW over affine charts) and the short exact sequence
 `0 ⟶ 𝒦 ⟶ 𝒢 ⟶ coker ψ ⟶ 0`, being a right adjoint for the kernel. -/
 theorem exists_factor_modulePushforward_map_cokernelπ {Z W : AlgebraicSpaces B S hS} (h : Z ⟶ W)
-    (hh : IsAffineHom B S hS h.hom) {A G : Modules.{u, u} B S hS Z.obj Z.property} (ψ : A ⟶ G)
+    (hh : IsAffineHom B S hS h.hom) {A G : Modules.{u, u} B S hS Z.1 Z.2} (ψ : A ⟶ G)
     (hA : A.IsQuasicoherentOnSite) (hG : G.IsQuasicoherentOnSite)
     (hK : (kernel (cokernel.π ψ)).IsQuasicoherentOnSite)
-    (hQ : (cokernel ψ).IsQuasicoherentOnSite) {T : Modules.{u, u} B S hS W.obj W.property}
+    (hQ : (cokernel ψ).IsQuasicoherentOnSite) {T : Modules.{u, u} B S hS W.1 W.2}
     (d : (modulePushforward B S hS h).obj G ⟶ T)
     (hd : (modulePushforward B S hS h).map ψ ≫ d = 0) :
     ∃ d'' : (modulePushforward B S hS h).obj (cokernel ψ) ⟶ T,
@@ -111,8 +104,8 @@ variable (hZ : B.Contains (⊤_ Scheme.{u}))
 
 attribute [local instance] pointTopology
 
-variable (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.obj)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
+variable (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.1)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (D : ResolutionPropertyDescentSituation B S hS hZ X hqc hqs)
 
 /-- **The cokernel of the extended generators is killed by a power of `ℐ`.**  For a coherent
@@ -125,33 +118,32 @@ The cokernel restricts to zero on `U = Y ∖ V(ℐ)`, restriction being a left a
 misses the unit locus of `ℐ` (support commutes with the flat pullback along `U ⟶ Y`), and Stacks
 07UK gives `m`.  The exponents `n_i` can be taken `≥ N` for any prescribed `N`, by
 `AlgebraicGeometry.Space.exists_idealPowModule_homs_eq_zero_of_restrict_of_le`. -/
-theorem exists_idealPowModule_homs_cokernel_smul_eq_zero_of_le (hX : IsNoetherian B S hS hZ X.obj)
-    (G : Modules.{u, u} B S hS D.Y.obj D.Y.property) (hG : IsCoherent B S hS D.Y.obj D.Y.property
-        G) (N : ℕ) :
+theorem exists_idealPowModule_homs_cokernel_smul_eq_zero_of_le (hX : IsNoetherian B S hS hZ X.1)
+    (G : Modules.{u, u} B S hS D.Y.1 D.Y.2) (hG : IsCoherent B S hS D.Y.1 D.Y.2 G) (N : ℕ) :
     ∃ (r : ℕ) (n : Fin r → ℕ) (_ : HasBiproduct fun i => idealPowModule D.I (n i)
         (SheafOfModules.unit (structureRingSheaf B S hS D.Y)))
       (Ψ : ∀ i, idealPowModule D.I (n i)
         (SheafOfModules.unit (structureRingSheaf B S hS D.Y)) ⟶ G) (m : ℕ), (∀ i, N ≤ n i) ∧
-      IsCoherent B S hS D.Y.obj D.Y.property (⨁ fun i => idealPowModule D.I (n i)
+      IsCoherent B S hS D.Y.1 D.Y.2 (⨁ fun i => idealPowModule D.I (n i)
         (SheafOfModules.unit (structureRingSheaf B S hS D.Y))) ∧
-      IsCoherent B S hS D.Y.obj D.Y.property (cokernel (biproduct.desc Ψ)) ∧
-      ∀ (W : (smallEtaleRingedSite B S hS D.Y.obj D.Y.property).Cᵒᵖ)
+      IsCoherent B S hS D.Y.1 D.Y.2 (cokernel (biproduct.desc Ψ)) ∧
+      ∀ (W : (smallEtaleRingedSite B S hS D.Y.1 D.Y.2).Cᵒᵖ)
         (a : (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS D.Y.obj D.Y.property).O).obj.obj W),
+          (smallEtaleRingedSite B S hS D.Y.1 D.Y.2).O).obj.obj W),
         a ∈ (SheafOfModules.idealSheafPow D.I m).obj W →
           ∀ q : (cokernel (biproduct.desc Ψ)).val.obj W, a • q = 0 := by
   obtain ⟨r, n, Ψ, hN, hΨ⟩ :=
     exists_idealPowModule_homs_eq_zero_of_restrict_of_le B S hS hZ X hqc hqs D hX G hG N
   have hB : HasBiproduct fun i => idealPowModule D.I (n i)
       (SheafOfModules.unit (structureRingSheaf B S hS D.Y)) := HasBiproduct.of_hasProduct _
-  have hPow : ∀ i, IsCoherent B S hS D.Y.obj D.Y.property (idealPowModule D.I (n i)
+  have hPow : ∀ i, IsCoherent B S hS D.Y.1 D.Y.2 (idealPowModule D.I (n i)
       (SheafOfModules.unit (structureRingSheaf B S hS D.Y))) := fun i =>
     (isCoherent.{u, u} B S hS _ _).prop_of_iso
       (eqToIso (congrArg SheafOfModules.Submodule.toSheafOfModules
         (idealSheafPow_eq_idealPowSubmodule B S hS D.Y D.I (n i))))
       (isCoherent_idealSheafPow_of_resolutionSituation B S hS hZ X hqc hqs D hX (n i))
-  have hsum := isCoherent_biproduct B S hS D.Y.obj D.Y.property _ hPow
-  have hQ := isCoherent_cokernel B S hS D.Y.obj D.Y.property hsum hG (biproduct.desc Ψ)
+  have hsum := isCoherent_biproduct B S hS D.Y.1 D.Y.2 _ hPow
+  have hQ := isCoherent_cokernel B S hS D.Y.1 D.Y.2 hsum hG (biproduct.desc Ψ)
   have hι := isEtale_idealComplementι B S hS D.Y D.I
   -- the cokernel vanishes on the open complement
   have := (etaleModulePullbackAdjunction B S hS (idealComplementι B S hS D.Y D.I) hι).isLeftAdjoint
@@ -160,7 +152,7 @@ theorem exists_idealPowModule_homs_cokernel_smul_eq_zero_of_le (hX : IsNoetheria
   have h0 : (etaleModulePullback B S hS (idealComplementι B S hS D.Y D.I) hι).map
       (cokernel.π (biproduct.desc Ψ)) = 0 :=
     hΨ _ fun i => by
-      change (etaleModulePullback B S hS (idealComplementι B S hS D.Y D.I) hι).map (Ψ i) ≫
+      show (etaleModulePullback B S hS (idealComplementι B S hS D.Y D.I) hι).map (Ψ i) ≫
         (etaleModulePullback B S hS (idealComplementι B S hS D.Y D.I) hι).map
           (cokernel.π (biproduct.desc Ψ)) = 0
       rw [← Functor.map_comp, hc i, Functor.map_zero]
@@ -185,19 +177,18 @@ theorem exists_idealPowModule_homs_cokernel_smul_eq_zero_of_le (hX : IsNoetheria
 /-- **The cokernel of the extended generators is killed by a power of `ℐ`**:
 `AlgebraicGeometry.Space.exists_idealPowModule_homs_cokernel_smul_eq_zero_of_le` with no lower
 bound on the exponents. -/
-theorem exists_idealPowModule_homs_cokernel_smul_eq_zero (hX : IsNoetherian B S hS hZ X.obj)
-    (G : Modules.{u, u} B S hS D.Y.obj D.Y.property) (hG : IsCoherent B S hS D.Y.obj
-        D.Y.property G) :
+theorem exists_idealPowModule_homs_cokernel_smul_eq_zero (hX : IsNoetherian B S hS hZ X.1)
+    (G : Modules.{u, u} B S hS D.Y.1 D.Y.2) (hG : IsCoherent B S hS D.Y.1 D.Y.2 G) :
     ∃ (r : ℕ) (n : Fin r → ℕ) (_ : HasBiproduct fun i => idealPowModule D.I (n i)
         (SheafOfModules.unit (structureRingSheaf B S hS D.Y)))
       (Ψ : ∀ i, idealPowModule D.I (n i)
         (SheafOfModules.unit (structureRingSheaf B S hS D.Y)) ⟶ G) (m : ℕ),
-      IsCoherent B S hS D.Y.obj D.Y.property (⨁ fun i => idealPowModule D.I (n i)
+      IsCoherent B S hS D.Y.1 D.Y.2 (⨁ fun i => idealPowModule D.I (n i)
         (SheafOfModules.unit (structureRingSheaf B S hS D.Y))) ∧
-      IsCoherent B S hS D.Y.obj D.Y.property (cokernel (biproduct.desc Ψ)) ∧
-      ∀ (W : (smallEtaleRingedSite B S hS D.Y.obj D.Y.property).Cᵒᵖ)
+      IsCoherent B S hS D.Y.1 D.Y.2 (cokernel (biproduct.desc Ψ)) ∧
+      ∀ (W : (smallEtaleRingedSite B S hS D.Y.1 D.Y.2).Cᵒᵖ)
         (a : (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS D.Y.obj D.Y.property).O).obj.obj W),
+          (smallEtaleRingedSite B S hS D.Y.1 D.Y.2).O).obj.obj W),
         a ∈ (SheafOfModules.idealSheafPow D.I m).obj W →
           ∀ q : (cokernel (biproduct.desc Ψ)).val.obj W, a • q = 0 := by
   obtain ⟨r, n, hB, Ψ, m, -, h⟩ :=

@@ -222,7 +222,7 @@ theorem range_affineChart_eq_compl_support_lineInfinityDivisor (S : Scheme.{u}) 
   refine hP ?_
   rw [range_integralInfinitySection, range_specMap_evalRingHom_zero]
   refine ⟨y, ?_, rfl⟩
-  change ((RingHom.ker (Polynomial.evalRingHom (0 : ULift.{u} ℤ)) :
+  show ((RingHom.ker (Polynomial.evalRingHom (0 : ULift.{u} ℤ)) :
       Ideal (Polynomial (ULift.{u} ℤ))) : Set (Polynomial (ULift.{u} ℤ))) ⊆ _
   rw [Polynomial.ker_evalRingHom, map_zero, sub_zero]
   exact (Ideal.span_singleton_le_iff_mem _).2 hXy
@@ -382,7 +382,7 @@ theorem properPushforward_principalDivisorCycle_eq_zero_of_relativeProjectiveLin
       ofSection X ⟨U, hU⟩ ↑g = (f : rationalFunctions X) →
         IsDominant (graphLineProjection c U ↑g)) :
     properPushforward C c (𝟙 C.S) c (by simp) 0
-      (principalDivisorCycle C c hdim ((rationalFunctionsEquivFunctionField X).val ↑f)) = 0 :=
+      (principalDivisorCycle C c hdim ((rationalFunctionsEquivFunctionField X).1 ↑f)) = 0 :=
   properPushforward_principalDivisorCycle_eq_zero_of_relativeProjectiveLine k C hS hδ c hdim
     (isIntegral_relativeProjectiveLine C.S) hPdim hP f hdom
 

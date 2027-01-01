@@ -60,16 +60,16 @@ theorem eq_of_forall_fibreInclusion_comp_eq (hX : IsProper B S hS fX.hom)
     (h h' : X ⟶ T) (hh : h ≫ t = h' ≫ t)
     (heq : ∀ n, fibreInclusion V I fX n ≫ h = fibreInclusion V I fX n ≫ h') : h = h' := by
   have hh' : h.hom ≫ t.hom = h'.hom ≫ t.hom := congrArg (fun k => k.hom) hh
-  let L : X.obj ⟶ pullback t.hom t.hom := pullback.lift h.hom h'.hom hh'
-  let E : ClosedSubspaces B S hS X.obj :=
+  let L : X.1 ⟶ pullback t.hom t.hom := pullback.lift h.hom h'.hom hh'
+  let E : ClosedSubspaces B S hS X.1 :=
     ⟨(Subfunctor.range (pullback.diagonal t.hom)).preimage L,
       isClosedSubspace_preimage B S hS L _
-        (isAlgebraicSpace_pullback B S hS t.hom t.hom T.property T.property Q.property) X.property
-        (isClosedSubspace_range_of_isClosedImmersion B S hS _ T.property ht)⟩
-  have hE : E.val = ⊤ := by
+        (isAlgebraicSpace_pullback B S hS t.hom t.hom T.2 T.2 Q.2) X.2
+        (isClosedSubspace_range_of_isClosedImmersion B S hS _ T.2 ht)⟩
+  have hE : E.1 = ⊤ := by
     refine eq_top_of_forall_fibreThickening_le V I fX hX E fun n U x hx => ?_
-    have hcomp : (fibreThickening V I fX n).val.ι ≫ h.hom ≫ pullback.diagonal t.hom =
-        (fibreThickening V I fX n).val.ι ≫ L := by
+    have hcomp : (fibreThickening V I fX n).1.ι ≫ h.hom ≫ pullback.diagonal t.hom =
+        (fibreThickening V I fX n).1.ι ≫ L := by
       refine pullback.hom_ext ?_ ?_
       · simp only [Category.assoc, pullback.diagonal_fst, Category.comp_id, L, pullback.lift_fst]
       · simp only [Category.assoc, pullback.diagonal_snd, Category.comp_id, L, pullback.lift_snd]
@@ -78,7 +78,7 @@ theorem eq_of_forall_fibreInclusion_comp_eq (hX : IsProper B S hS fX.hom)
     exact congrArg (fun k => k.app U ⟨x, hx⟩) hcomp
   refine ObjectProperty.hom_ext _ ?_
   ext U x
-  obtain ⟨y, hy⟩ : x ∈ E.val.obj U := by
+  obtain ⟨y, hy⟩ : x ∈ E.1.obj U := by
     rw [hE]
     trivial
   have h1 := congrArg ((pullback.fst t.hom t.hom).app U) hy
@@ -136,9 +136,7 @@ theorem fibreTransition_comp_eq_of_succ
   | base =>
     have : fibreTransition V I fX (le_refl m) = 𝟙 _ :=
       fibreSpace_hom_ext V I fX
-        (by
-          rw [ObjectProperty.FullSubcategory.id_hom, Category.id_comp]
-          exact hom_fibreTransition_comp_hom_fibreInclusion V I fX (le_refl m))
+        (by simpa using hom_fibreTransition_comp_hom_fibreInclusion V I fX (le_refl m))
     rw [this, Category.id_comp]
   | succ n hmn ih =>
     rw [← fibreTransition_trans V I fX hmn (Nat.le_succ n), Category.assoc, hc, ih]
@@ -146,10 +144,10 @@ theorem fibreTransition_comp_eq_of_succ
 /-- Points of an infinitesimal fibre are sent by the transition and the inclusion to the image
 under the inclusion of the smaller fibre. -/
 private theorem pointsMap_fibreTransition_ι {m n : ℕ} (h : m ≤ n)
-    (x : points B S hS (fibreThickening V I fX m).val.toFunctor) :
-    pointsMap B S hS _ (fibreThickening V I fX n).val.ι
+    (x : points B S hS (fibreThickening V I fX m).1.toFunctor) :
+    pointsMap B S hS _ (fibreThickening V I fX n).1.ι
         (pointsMap B S hS _ (fibreTransition V I fX h).hom x) =
-      pointsMap B S hS _ (fibreThickening V I fX m).val.ι x := by
+      pointsMap B S hS _ (fibreThickening V I fX m).1.ι x := by
   rw [← pointsMap_comp_apply]
   exact congrArg (fun k => pointsMap B S hS _ k x)
     (hom_fibreTransition_comp_hom_fibreInclusion V I fX h)
@@ -158,8 +156,8 @@ private theorem pointsMap_fibreTransition_ι {m n : ℕ} (h : m ≤ n)
 `X ×_V Spec (A / Iⁿ)` lies, in `|X|`, in the image of `X ×_V Spec (A / I)`: the closed
 subschemes `Spec (A / Iⁿ)` and `Spec (A / I)` of `V` have the same points. -/
 theorem range_pointsMap_fibreThickening_ι_subset (n : ℕ) :
-    Set.range (pointsMap B S hS _ (fibreThickening V I fX n).val.ι) ⊆
-      Set.range (pointsMap B S hS _ (fibreThickening V I fX 1).val.ι) := by
+    Set.range (pointsMap B S hS _ (fibreThickening V I fX n).1.ι) ⊆
+      Set.range (pointsMap B S hS _ (fibreThickening V I fX 1).1.ι) := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · rintro _ ⟨x, rfl⟩
     exact ⟨_, pointsMap_fibreTransition_ι V I fX (Nat.zero_le 1) x⟩
@@ -186,7 +184,7 @@ variable {V I fX q t g}
 /-- **The graph of `gₙ`**, the morphism `Xₙ ⟶ X ×_Q T` with components the inclusion of the
 infinitesimal fibre and `gₙ`. -/
 def fibreGraph (hg : ∀ n, g n ≫ t = fibreInclusion V I fX n ≫ q) (n : ℕ) :
-    (fibreSpace V I fX n).obj ⟶ pullback q.hom t.hom :=
+    (fibreSpace V I fX n).1 ⟶ pullback q.hom t.hom :=
   pullback.lift (fibreInclusion V I fX n).hom (g n).hom
     (congrArg (fun k => k.hom) (hg n)).symm
 
@@ -223,7 +221,7 @@ theorem isClosedImmersion_fibreGraph (ht : IsSeparated B S hS t.hom) (n : ℕ) :
   refine isClosedImmersion_of_comp_of_isSeparated B S hS (fibreGraph hg n)
     (pullback.fst q.hom t.hom) ?_ (isSeparated_pullbackFst B S hS q.hom ht)
   rw [fibreGraph_fst]
-  exact (fibreThickening V I fX n).property.2
+  exact (fibreThickening V I fX n).2.2
 
 /-- **Every graph lies in an open subspace containing the points of the first.** -/
 theorem range_fibreGraph_le_openSubspaceOfPoints
@@ -241,7 +239,7 @@ theorem range_fibreGraph_le_openSubspaceOfPoints
     rw [← pointsMap_comp_apply, fibreTransition_comp_fibreGraph hg hc]
   · obtain ⟨y₁, hy₁⟩ := range_pointsMap_fibreThickening_ι_subset V I fX n ⟨y, rfl⟩
     have hy : pointsMap B S hS _ (fibreTransition V I fX hn).hom y₁ = y := by
-      refine pointsMap_injective_of_mono B S hS (fibreThickening V I fX n).val.ι ?_
+      refine pointsMap_injective_of_mono B S hS (fibreThickening V I fX n).1.ι ?_
       rw [← hy₁]
       exact pointsMap_fibreTransition_ι V I fX hn y₁
     refine hO ⟨y₁, ?_⟩

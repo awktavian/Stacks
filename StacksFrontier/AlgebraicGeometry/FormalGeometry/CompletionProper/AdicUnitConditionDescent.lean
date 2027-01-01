@@ -208,9 +208,9 @@ public theorem isIso_morphismRestrict_of_isPullback {P X Y' Y : Scheme.{u}} {p :
   have hrange : Set.range ((q ⁻¹ᵁ g ⁻¹ᵁ Ω).ι ≫ p).base ⊆ Set.range (f ⁻¹ᵁ Ω).ι.base := by
     rintro _ ⟨x, rfl⟩
     rw [Scheme.Opens.range_ι]
-    change f (p ((q ⁻¹ᵁ g ⁻¹ᵁ Ω).ι x)) ∈ Ω
+    show f (p ((q ⁻¹ᵁ g ⁻¹ᵁ Ω).ι x)) ∈ Ω
     rw [hbase]
-    exact x.property
+    exact x.2
   let t : (q ⁻¹ᵁ g ⁻¹ᵁ Ω).toScheme ⟶ (f ⁻¹ᵁ Ω).toScheme :=
     IsOpenImmersion.lift (f ⁻¹ᵁ Ω).ι ((q ⁻¹ᵁ g ⁻¹ᵁ Ω).ι ≫ p) hrange
   have ht : t ≫ (f ⁻¹ᵁ Ω).ι = (q ⁻¹ᵁ g ⁻¹ᵁ Ω).ι ≫ p := IsOpenImmersion.lift_fac _ _ _
@@ -300,7 +300,7 @@ public theorem hasAdicBaseChangeUnitCondition : HasAdicBaseChangeUnitCondition.{
   intro X' X _ _ π _ _ K _ _ _ hiso V _ _
   exact isIso_restrictFunctor_map_pullbackPushforwardAdjunction_unit _ _
     (isIso_morphismRestrict_pullbackSnd_comap _ _ _
-      (isIso_morphismRestrict_isoSpec_hom_comp_comap π K V.property hiso)) _
+      (isIso_morphismRestrict_isoSpec_hom_comp_comap π K V.2 hiso)) _
 
 /-- **[Stacks, Tag 088B] at a general base, with no hypothesis.**
 `Stacks.Algebraization.IsDirectImageComparison` — the form of Stacks 088B that Stacks 088C,

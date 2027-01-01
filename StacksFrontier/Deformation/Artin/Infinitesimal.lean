@@ -109,17 +109,17 @@ public structure LiftFunctor (p : X ⥤ C) (q : Y ⥤ C) (F : X ⥤ Y)
   toFunctor : Lift p a x hx ⥤ Lift q d y hy
   /-- The comparison arrow from the image of a lift to the image under `F` of that lift. -/
   comparison (t : Lift p a x hx) :
-    (toFunctor.obj t).val.left ⟶ F.obj t.val.left
+    (toFunctor.obj t).1.left ⟶ F.obj t.1.left
   /-- Each comparison arrow is strongly cartesian over `c`. -/
   isCartesian (t : Lift p a x hx) :
     q.IsStronglyCartesian c (comparison t)
   /-- The square formed by a lift, its image, the comparison arrow and `φ` commutes. -/
   comm (t : Lift p a x hx) :
-    (toFunctor.obj t).val.hom ≫ φ = comparison t ≫ F.map t.val.hom
+    (toFunctor.obj t).1.hom ≫ φ = comparison t ≫ F.map t.1.hom
   /-- The comparison arrows are natural in morphisms of lifts. -/
   natural {s t : Lift p a x hx} (m : s ⟶ t) :
-    (toFunctor.map m).val.left ≫ comparison t =
-      comparison s ≫ F.map m.val.left
+    (toFunctor.map m).1.1 ≫ comparison t =
+      comparison s ≫ F.map m.1.1
 
 /-- The image of an object of a fibre under a functor over the base. -/
 public def imageFiber (p : X ⥤ C) (q : Y ⥤ C) (F : X ⥤ Y)
@@ -142,19 +142,20 @@ public noncomputable def pullbackComparison (p : X ⥤ C) (q : Y ⥤ C)
 /-- The source of a lift of `x` along `a : U' ⟶ U` lies over `U'`. -/
 public lemma lift_base_obj (p : X ⥤ C) {U' U : C} (a : U' ⟶ U)
     (x : X) (hx : p.obj x = U) (t : Lift p a x hx) :
-    p.obj t.val.left = U' := by
-  have ht := t.property
-  change (Over.post p).obj t.val = Over.mk (a ≫ eqToHom hx.symm) at ht
+    p.obj t.1.left = U' := by
+  have ht := t.2
+  change (Over.post p).obj t.1 = Over.mk (a ≫ eqToHom hx.symm) at ht
   exact congrArg (fun o : Over (p.obj x) => o.left) ht
 
 /-- The structure arrow of a lift of `x` along `a` lies over `a`. -/
 public lemma lift_isHomLift (p : X ⥤ C) {U' U : C} (a : U' ⟶ U)
     (x : X) (hx : p.obj x = U) (t : Lift p a x hx) :
-    p.IsHomLift a t.val.hom := by
-  apply IsHomLift.of_fac' p a t.val.hom (lift_base_obj p a x hx t) hx
-  have h := Over.w (eqToHom t.property)
-  have hl : (eqToHom t.property).left = eqToHom (lift_base_obj p a x hx t) := by
+    p.IsHomLift a t.1.hom := by
+  apply IsHomLift.of_fac' p a t.1.hom (lift_base_obj p a x hx t) hx
+  have h := Over.w (eqToHom t.2)
+  have hl : (eqToHom t.2).left = eqToHom (lift_base_obj p a x hx t) := by
     rw [Over.eqToHom_left]
+    congr 1
   rw [hl] at h
   simpa [Lift, Over.post] using h.symm
 
@@ -196,13 +197,13 @@ public lemma pullbackComparison_isHomLift (p : X ⥤ C) (q : Y ⥤ C)
   let : IsGroupoid (q.Fiber V) := hq.fiber_isGroupoid V
   let : IsIso φ := IsGroupoid.all_isIso φ
   dsimp [pullbackComparison]
-  have hInv : q.IsHomLift (𝟙 V) (Functor.Fiber.fiberInclusion.map (inv φ)) := (inv φ).property
+  have hInv : q.IsHomLift (𝟙 V) (Functor.Fiber.fiberInclusion.map (inv φ)) := (inv φ).2
   have hMap : q.IsHomLift b (e.map b (imageFiber p q F hF x hx)) :=
     (e.isStronglyCartesian b (imageFiber p q F hF x hx)).toIsHomLift
   have hcomp : q.IsHomLift (𝟙 V ≫ b)
       (Functor.Fiber.fiberInclusion.map (inv φ) ≫ e.map b (imageFiber p q F hF x hx)) :=
     @IsHomLift.comp C Y _ _ q V V U y
-      (e.obj b (imageFiber p q F hF x hx)).val (imageFiber p q F hF x hx).val
+      (e.obj b (imageFiber p q F hF x hx)).1 (imageFiber p q F hF x hx).1
       (𝟙 V) b (Functor.Fiber.fiberInclusion.map (inv φ))
       (e.map b (imageFiber p q F hF x hx)) hInv hMap
   simpa [imageFiber, Functor.Fiber.fiberInclusion] using hcomp
@@ -215,18 +216,18 @@ public noncomputable def bridgeComparison (p : X ⥤ C) (q : Y ⥤ C)
     (hsq : c ≫ a = d ≫ b) (x : X) (hx : p.obj x = U)
     (y : Y) (hy : q.obj y = V) (e : q.ChoiceOfPullbacks)
     (φ : (e.pullbackFunctor b).obj (imageFiber p q F hF x hx) ⟶ ⟨y, hy⟩)
-    (t : Lift p a x hx) : (e.obj d ⟨y, hy⟩).val ⟶ F.obj t.val.left := by
-  letI : q.IsHomLift a (F.map t.val.hom) :=
-    lift_map_isHomLift p q F hF a (lift_base_obj p a x hx t) hx t.val.hom
+    (t : Lift p a x hx) : (e.obj d ⟨y, hy⟩).1 ⟶ F.obj t.1.left := by
+  letI : q.IsHomLift a (F.map t.1.hom) :=
+    lift_map_isHomLift p q F hF a (lift_base_obj p a x hx t) hx t.1.hom
       (lift_isHomLift p a x hx t)
-  letI : q.IsStronglyCartesian a (F.map t.val.hom) :=
-    hq.isStronglyCartesian_homLift a (F.map t.val.hom)
+  letI : q.IsStronglyCartesian a (F.map t.1.hom) :=
+    hq.isStronglyCartesian_homLift a (F.map t.1.hom)
   let ρ := e.map d ⟨y, hy⟩
   let φ₀ := pullbackComparison p q hq F hF b x hx y hy e φ
   letI : q.IsHomLift d ρ := e.isStronglyCartesian d ⟨y, hy⟩ |>.toIsHomLift
   letI : q.IsHomLift b φ₀ :=
     pullbackComparison_isHomLift p q hq F hF b x hx y hy e φ
-  exact Functor.IsStronglyCartesian.map q a (F.map t.val.hom) (g := c)
+  exact Functor.IsStronglyCartesian.map q a (F.map t.1.hom) (g := c)
     (show d ≫ b = c ≫ a from hsq.symm) (ρ ≫ φ₀)
 
 /-- The defining factorization of `bridgeComparison` through the cartesian arrow `F(t)`. -/
@@ -237,20 +238,20 @@ public lemma bridgeComparison_fac (p : X ⥤ C) (q : Y ⥤ C)
     (y : Y) (hy : q.obj y = V) (e : q.ChoiceOfPullbacks)
     (φ : (e.pullbackFunctor b).obj (imageFiber p q F hF x hx) ⟶ ⟨y, hy⟩)
     (t : Lift p a x hx) :
-    bridgeComparison p q hq F hF a b c d hsq x hx y hy e φ t ≫ F.map t.val.hom =
+    bridgeComparison p q hq F hF a b c d hsq x hx y hy e φ t ≫ F.map t.1.hom =
       e.map d ⟨y, hy⟩ ≫ pullbackComparison p q hq F hF b x hx y hy e φ := by
   dsimp [bridgeComparison]
-  let : q.IsHomLift a (F.map t.val.hom) :=
-    lift_map_isHomLift p q F hF a (lift_base_obj p a x hx t) hx t.val.hom
+  let : q.IsHomLift a (F.map t.1.hom) :=
+    lift_map_isHomLift p q F hF a (lift_base_obj p a x hx t) hx t.1.hom
       (lift_isHomLift p a x hx t)
-  let : q.IsStronglyCartesian a (F.map t.val.hom) :=
-    hq.isStronglyCartesian_homLift a (F.map t.val.hom)
+  let : q.IsStronglyCartesian a (F.map t.1.hom) :=
+    hq.isStronglyCartesian_homLift a (F.map t.1.hom)
   let ρ := e.map d ⟨y, hy⟩
   let φ₀ := pullbackComparison p q hq F hF b x hx y hy e φ
   let : q.IsHomLift d ρ := e.isStronglyCartesian d ⟨y, hy⟩ |>.toIsHomLift
   let : q.IsHomLift b φ₀ :=
     pullbackComparison_isHomLift p q hq F hF b x hx y hy e φ
-  exact Functor.IsStronglyCartesian.fac q a (F.map t.val.hom)
+  exact Functor.IsStronglyCartesian.fac q a (F.map t.1.hom)
     (show d ≫ b = c ≫ a from hsq.symm) (ρ ≫ φ₀)
 
 /-- `bridgeComparison` lies over the arrow `c` of the commutative square. -/
@@ -268,19 +269,19 @@ public lemma bridgeComparison_isHomLift (p : X ⥤ C) (q : Y ⥤ C)
 /-- A morphism of lifts along `a` lies over the identity of the source of `a`. -/
 public lemma lift_morphism_isHomLift (p : X ⥤ C) {U' U : C} (a : U' ⟶ U)
     (x : X) (hx : p.obj x = U) {s t : Lift p a x hx} (m : s ⟶ t) :
-    p.IsHomLift (𝟙 U') m.val.left := by
+    p.IsHomLift (𝟙 U') m.1.left := by
   let base : Over (p.obj x) := Over.mk (a ≫ eqToHom hx.symm)
-  have hm : (Over.post p).IsHomLift (𝟙 base) m.val := m.property
-  have hfac := IsHomLift.fac' (Over.post p) (𝟙 base) m.val
+  have hm : (Over.post p).IsHomLift (𝟙 base) m.1 := m.2
+  have hfac := IsHomLift.fac' (Over.post p) (𝟙 base) m.1
   have hforget := congrArg ((Over.forget (p.obj x)).map) hfac
-  have hdomEq : (Over.post p).obj s.val = base := s.property
-  have hcodEq : (Over.post p).obj t.val = base := t.property
+  have hdomEq : (Over.post p).obj s.1 = base := s.2
+  have hcodEq : (Over.post p).obj t.1 = base := t.2
   have hmap {u v : Over (p.obj x)} (h : u = v) :
       (Over.forget (p.obj x)).map (eqToHom h) = eqToHom (congrArg Over.left h) := by
     rw [eqToHom_map]
-  apply IsHomLift.of_fac' p (𝟙 U') m.val.left
+  apply IsHomLift.of_fac' p (𝟙 U') m.1.left
     (lift_base_obj p a x hx s) (lift_base_obj p a x hx t)
-  have hforget' : p.map m.val.left =
+  have hforget' : p.map m.1.left =
       (Over.forget (p.obj x)).map (eqToHom hdomEq) ≫ 𝟙 U' ≫
         (Over.forget (p.obj x)).map (eqToHom hcodEq.symm) := by
     simpa [← Over.post_forget_eq_forget_comp, Functor.comp_map, base, Lift, Over.post]
@@ -290,56 +291,57 @@ public lemma lift_morphism_isHomLift (p : X ⥤ C) {U' U : C} (a : U' ⟶ U)
 /-- A commuting triangle over the identity is a morphism of lifts. -/
 public def liftHomMk (q : Y ⥤ C) {V' V : C} (d : V' ⟶ V)
     (y : Y) (hy : q.obj y = V) {s t : Lift q d y hy}
-    (f : s.val.left ⟶ t.val.left) (hf : q.IsHomLift (𝟙 V') f)
-    (h : f ≫ t.val.hom = s.val.hom) : s ⟶ t := by
+    (f : s.1.left ⟶ t.1.left) (hf : q.IsHomLift (𝟙 V') f)
+    (h : f ≫ t.1.hom = s.1.hom) : s ⟶ t := by
   refine ⟨Over.homMk f h, ?_⟩
   apply IsHomLift.of_fac' (Over.post q) (𝟙 (Over.mk (d ≫ eqToHom hy.symm)))
-    (Over.homMk f h) s.property t.property
+    (Over.homMk f h) s.2 t.2
   apply Over.OverMorphism.ext
   change q.map f = _
   let : q.IsHomLift (𝟙 V') f := hf
   have hfac := IsHomLift.fac' q (𝟙 V') f
   rw [hfac]
   simp only [Over.eqToHom_left, Over.comp_left, Category.id_comp]
+  congr 1
 
 /-- Every morphism of lifts in a category fibred in groupoids is an isomorphism. -/
 public lemma lift_morphism_isIso (q : Y ⥤ C) (hq : q.IsFiberedInGroupoids)
     {V' V : C} (d : V' ⟶ V) (y : Y) (hy : q.obj y = V)
     {s t : Lift q d y hy} (m : s ⟶ t) : IsIso m := by
-  let : IsIso m.val.left := by
-    let sF : q.Fiber V' := ⟨s.val.left, lift_base_obj q d y hy s⟩
-    let tF : q.Fiber V' := ⟨t.val.left, lift_base_obj q d y hy t⟩
-    let mF : sF ⟶ tF := ⟨m.val.left, lift_morphism_isHomLift q d y hy m⟩
+  let : IsIso m.1.left := by
+    let sF : q.Fiber V' := ⟨s.1.left, lift_base_obj q d y hy s⟩
+    let tF : q.Fiber V' := ⟨t.1.left, lift_base_obj q d y hy t⟩
+    let mF : sF ⟶ tF := ⟨m.1.left, lift_morphism_isHomLift q d y hy m⟩
     let : IsGroupoid (q.Fiber V') := hq.fiber_isGroupoid V'
     have : IsIso mF := inferInstance
     exact Functor.map_isIso (Functor.Fiber.fiberInclusion (p := q) (S := V')) mF
-  let iOver := Over.isoMk (asIso m.val.left) (Over.w m.val)
-  have hi : m.val = iOver.hom := by
+  let iOver := Over.isoMk (asIso m.1.left) (Over.w m.1)
+  have hi : m.1 = iOver.hom := by
     apply Over.OverMorphism.ext
     rfl
-  let : IsIso m.val := by
+  let : IsIso m.1 := by
     rw [hi]
     exact Iso.isIso_hom iOver
   let : (Over.post q).IsHomLift
-      (𝟙 (Over.mk (d ≫ eqToHom hy.symm))) m.val := m.property
-  refine ⟨⟨inv m.val, ?_⟩, ?_, ?_⟩
+      (𝟙 (Over.mk (d ≫ eqToHom hy.symm))) m.1 := m.2
+  refine ⟨⟨inv m.1, ?_⟩, ?_, ?_⟩
   · exact IsHomLift.lift_id_inv_isIso (Over.post q)
-      (Over.mk (d ≫ eqToHom hy.symm)) m.val
+      (Over.mk (d ≫ eqToHom hy.symm)) m.1
   · apply Subtype.ext
     apply Over.OverMorphism.ext
-    change (m.val ≫ inv m.val).left = Over.Hom.left (𝟙 s.val)
-    exact congrArg Over.Hom.left (IsIso.hom_inv_id m.val)
+    show (m.1 ≫ inv m.1).left = Over.Hom.left (𝟙 s.1)
+    exact congrArg Over.Hom.left (IsIso.hom_inv_id m.1)
   · apply Subtype.ext
     apply Over.OverMorphism.ext
-    change (inv m.val ≫ m.val).left = Over.Hom.left (𝟙 t.val)
-    exact congrArg Over.Hom.left (IsIso.inv_hom_id m.val)
+    show (inv m.1 ≫ m.1).left = Over.Hom.left (𝟙 t.1)
+    exact congrArg Over.Hom.left (IsIso.inv_hom_id m.1)
 
 /-- The image under `F` of the structure arrow of a lift along `a` lies over `a`. -/
 public lemma lift_map_hom_isHomLift (p : X ⥤ C) (q : Y ⥤ C) (F : X ⥤ Y)
     (hF : F ⋙ q = p) {U' U : C} (a : U' ⟶ U)
     (x : X) (hx : p.obj x = U) (t : Lift p a x hx) :
-    q.IsHomLift a (F.map t.val.hom) :=
-  lift_map_isHomLift p q F hF a (lift_base_obj p a x hx t) hx t.val.hom
+    q.IsHomLift a (F.map t.1.hom) :=
+  lift_map_isHomLift p q F hF a (lift_base_obj p a x hx t) hx t.1.hom
     (lift_isHomLift p a x hx t)
 
 /-- The canonical functor on lifts attached to a commutative square `c ≫ a = d ≫ b` in the base
@@ -357,7 +359,7 @@ public noncomputable def liftFunctorOfPullback (p : X ⥤ C) (q : Y ⥤ C)
   let zF := e.obj d yF
   let ρ := e.map d yF
   have hρ : q.IsHomLift d ρ := (e.isStronglyCartesian d yF).toIsHomLift
-  let baseLift : Lift q d y hy := liftMk q d y hy zF.property ρ hρ
+  let baseLift : Lift q d y hy := liftMk q d y hy zF.2 ρ hρ
   let φ₀ := pullbackComparison p q hq F hF b x hx y hy e φ
   have hφ₀ : q.IsHomLift b φ₀ :=
     pullbackComparison_isHomLift p q hq F hF b x hx y hy e φ
@@ -375,41 +377,41 @@ public noncomputable def liftFunctorOfPullback (p : X ⥤ C) (q : Y ⥤ C)
       (bridgeComparison p q hq F hF a b c d hsq x hx y hy e φ t)
   · intro t
     change ρ ≫ φ₀ = bridgeComparison p q hq F hF a b c d hsq x hx y hy e φ t ≫
-      F.map t.val.hom
+      F.map t.1.hom
     exact (bridgeComparison_fac p q hq F hF a b c d hsq x hx y hy e φ t).symm
   · intro s t m
-    change Over.Hom.left (𝟙 (baseLift.val)) ≫
+    change Over.Hom.left (𝟙 (baseLift.1)) ≫
       bridgeComparison p q hq F hF a b c d hsq x hx y hy e φ t =
-      bridgeComparison p q hq F hF a b c d hsq x hx y hy e φ s ≫ F.map m.val.left
+      bridgeComparison p q hq F hF a b c d hsq x hx y hy e φ s ≫ F.map m.1.left
     simp only [Over.id_left]
-    change (𝟙 zF.val) ≫
+    change (𝟙 zF.1) ≫
       bridgeComparison p q hq F hF a b c d hsq x hx y hy e φ t =
-      bridgeComparison p q hq F hF a b c d hsq x hx y hy e φ s ≫ F.map m.val.left
+      bridgeComparison p q hq F hF a b c d hsq x hx y hy e φ s ≫ F.map m.1.left
     simp only [Category.id_comp]
     change bridgeComparison p q hq F hF a b c d hsq x hx y hy e φ t =
-      bridgeComparison p q hq F hF a b c d hsq x hx y hy e φ s ≫ F.map m.val.left
-    let : p.IsHomLift (𝟙 U') m.val.left := lift_morphism_isHomLift p a x hx m
-    let : q.IsHomLift (𝟙 U') (F.map m.val.left) :=
+      bridgeComparison p q hq F hF a b c d hsq x hx y hy e φ s ≫ F.map m.1.left
+    let : p.IsHomLift (𝟙 U') m.1.left := lift_morphism_isHomLift p a x hx m
+    let : q.IsHomLift (𝟙 U') (F.map m.1.left) :=
       lift_map_isHomLift p q F hF (𝟙 U') (lift_base_obj p a x hx s)
-        (lift_base_obj p a x hx t) m.val.left (lift_morphism_isHomLift p a x hx m)
-    let : q.IsHomLift a (F.map t.val.hom) := lift_map_hom_isHomLift p q F hF a x hx t
+        (lift_base_obj p a x hx t) m.1.left (lift_morphism_isHomLift p a x hx m)
+    let : q.IsHomLift a (F.map t.1.hom) := lift_map_hom_isHomLift p q F hF a x hx t
     let : q.IsHomLift c (bridgeComparison p q hq F hF a b c d hsq x hx y hy e φ t) :=
       bridgeComparison_isHomLift p q hq F hF a b c d hsq x hx y hy e φ t
     let compS := bridgeComparison p q hq F hF a b c d hsq x hx y hy e φ s
     let : q.IsHomLift c compS :=
       bridgeComparison_isHomLift p q hq F hF a b c d hsq x hx y hy e φ s
-    let : q.IsHomLift c (compS ≫ F.map m.val.left) :=
-      IsHomLift.comp_lift_id_right' q c compS U' (F.map m.val.left)
-    let : q.IsStronglyCartesian a (F.map t.val.hom) :=
-      hq.isStronglyCartesian_homLift a (F.map t.val.hom)
-    apply Functor.IsStronglyCartesian.ext q a (F.map t.val.hom) c
+    let : q.IsHomLift c (compS ≫ F.map m.1.left) :=
+      IsHomLift.comp_lift_id_right' q c compS U' (F.map m.1.left)
+    let : q.IsStronglyCartesian a (F.map t.1.hom) :=
+      hq.isStronglyCartesian_homLift a (F.map t.1.hom)
+    apply Functor.IsStronglyCartesian.ext q a (F.map t.1.hom) c
     calc
       _ = ρ ≫ φ₀ := bridgeComparison_fac p q hq F hF a b c d hsq x hx y hy e φ t
-      _ = compS ≫ F.map s.val.hom :=
+      _ = compS ≫ F.map s.1.hom :=
         (bridgeComparison_fac p q hq F hF a b c d hsq x hx y hy e φ s).symm
-      _ = compS ≫ (F.map m.val.left ≫ F.map t.val.hom) := by
-        rw [← Functor.map_comp, Over.w m.val]
-      _ = (compS ≫ F.map m.val.left) ≫ F.map t.val.hom := by
+      _ = compS ≫ (F.map m.1.left ≫ F.map t.1.hom) := by
+        rw [← Functor.map_comp, Over.w m.1]
+      _ = (compS ≫ F.map m.1.left) ≫ F.map t.1.hom := by
         simp [Category.assoc]
 
 /-- Two functors on lifts with cartesian comparison arrows over the same square are uniquely
@@ -423,11 +425,11 @@ public theorem liftFunctor_unique (p : X ⥤ C) (q : Y ⥤ C)
     (L M : LiftFunctor p q F a b c d x hx y hy φ) :
     ∃! η : L.toFunctor ≅ M.toFunctor,
       ∀ t : Lift p a x hx,
-        (η.hom.app t).val.left ≫ M.comparison t = L.comparison t := by
+        (η.hom.app t).1.1 ≫ M.comparison t = L.comparison t := by
   cases hy
   let hy : q.obj y = q.obj y := rfl
   have hc : c = 𝟙 V' ≫ c := by simp
-  have hv {s t : Lift q d y hy} (m : s ⟶ t) : q.IsHomLift (𝟙 V') m.val.left :=
+  have hv {s t : Lift q d y hy} (m : s ⟶ t) : q.IsHomLift (𝟙 V') m.1.left :=
     lift_morphism_isHomLift q d y hy m
   have hM (t : Lift p a x hx) : q.IsStronglyCartesian c (M.comparison t) := M.isCartesian t
   have hL (t : Lift p a x hx) : q.IsHomLift c (L.comparison t) := (L.isCartesian t).toIsHomLift
@@ -440,37 +442,37 @@ public theorem liftFunctor_unique (p : X ⥤ C) (q : Y ⥤ C)
   let ηapp (t : Lift p a x hx) : L.toFunctor.obj t ⟶ M.toFunctor.obj t := by
     have hφ : q.IsStronglyCartesian (q.map φ) φ :=
       hq.isStronglyCartesian_homLift (q.map φ) φ
-    let : q.IsHomLift d ((M.toFunctor.obj t).val.hom) :=
+    let : q.IsHomLift d ((M.toFunctor.obj t).1.hom) :=
       lift_isHomLift q d y hy (M.toFunctor.obj t)
-    let : q.IsHomLift d ((L.toFunctor.obj t).val.hom) :=
+    let : q.IsHomLift d ((L.toFunctor.obj t).1.hom) :=
       lift_isHomLift q d y hy (L.toFunctor.obj t)
-    let : q.IsHomLift d (α t ≫ (M.toFunctor.obj t).val.hom) := inferInstance
-    have htriangle : α t ≫ (M.toFunctor.obj t).val.hom = (L.toFunctor.obj t).val.hom := by
+    let : q.IsHomLift d (α t ≫ (M.toFunctor.obj t).1.hom) := inferInstance
+    have htriangle : α t ≫ (M.toFunctor.obj t).1.hom = (L.toFunctor.obj t).1.hom := by
       apply Functor.IsStronglyCartesian.ext q (q.map φ) φ d
       calc
-        (α t ≫ (M.toFunctor.obj t).val.hom) ≫ φ =
-            α t ≫ M.comparison t ≫ F.map t.val.hom := by
+        (α t ≫ (M.toFunctor.obj t).1.hom) ≫ φ =
+            α t ≫ M.comparison t ≫ F.map t.1.hom := by
               rw [Category.assoc, M.comm t]
-        _ = L.comparison t ≫ F.map t.val.hom := by rw [← hα t, Category.assoc]
-        _ = (L.toFunctor.obj t).val.hom ≫ φ := (L.comm t).symm
+        _ = L.comparison t ≫ F.map t.1.hom := by rw [← hα t, Category.assoc]
+        _ = (L.toFunctor.obj t).1.hom ≫ φ := (L.comm t).symm
     exact liftHomMk q d y hy (α t) (hαv t) htriangle
   have ηapp_fac (t : Lift p a x hx) :
-      (ηapp t).val.left ≫ M.comparison t = L.comparison t := hα t
+      (ηapp t).1.left ≫ M.comparison t = L.comparison t := hα t
   have ηapp_natural {s t : Lift p a x hx} (m : s ⟶ t) :
       ηapp s ≫ M.toFunctor.map m = L.toFunctor.map m ≫ ηapp t := by
     apply Subtype.ext
     apply Over.OverMorphism.ext
-    change (ηapp s).val.left ≫ (M.toFunctor.map m).val.left =
-      (L.toFunctor.map m).val.left ≫ (ηapp t).val.left
+    show (ηapp s).1.left ≫ (M.toFunctor.map m).1.left =
+      (L.toFunctor.map m).1.left ≫ (ηapp t).1.left
     apply Functor.IsStronglyCartesian.ext q c (M.comparison t) (𝟙 V')
     calc
-      ((ηapp s).val.left ≫ (M.toFunctor.map m).val.left) ≫ M.comparison t =
-          (ηapp s).val.left ≫ M.comparison s ≫ F.map m.val.left := by
+      ((ηapp s).1.left ≫ (M.toFunctor.map m).1.left) ≫ M.comparison t =
+          (ηapp s).1.left ≫ M.comparison s ≫ F.map m.1.left := by
             rw [Category.assoc, M.natural m]
-      _ = L.comparison s ≫ F.map m.val.left := by
+      _ = L.comparison s ≫ F.map m.1.left := by
             rw [← Category.assoc, ηapp_fac]
-      _ = (L.toFunctor.map m).val.left ≫ L.comparison t := (L.natural m).symm
-      _ = ((L.toFunctor.map m).val.left ≫ (ηapp t).val.left) ≫ M.comparison t := by
+      _ = (L.toFunctor.map m).1.left ≫ L.comparison t := (L.natural m).symm
+      _ = ((L.toFunctor.map m).1.left ≫ (ηapp t).1.left) ≫ M.comparison t := by
             rw [Category.assoc, ηapp_fac]
   let ηcomponents (t : Lift p a x hx) : L.toFunctor.obj t ≅ M.toFunctor.obj t := by
       let : IsIso (ηapp t) := lift_morphism_isIso q hq d y hy (ηapp t)
@@ -478,7 +480,7 @@ public theorem liftFunctor_unique (p : X ⥤ C) (q : Y ⥤ C)
   let η : L.toFunctor ≅ M.toFunctor := NatIso.ofComponents ηcomponents
     (fun {s t} m => (ηapp_natural m).symm)
   have hηapp (t : Lift p a x hx) : η.hom.app t = ηapp t := by
-    change (η.app t).hom = (ηcomponents t).hom
+    show (η.app t).hom = (ηcomponents t).hom
     exact congrArg Iso.hom (NatIso.ofComponents.app ηcomponents
       (fun {s t} m => (ηapp_natural m).symm) t)
   refine ⟨η, ?_, ?_⟩
@@ -494,8 +496,8 @@ public theorem liftFunctor_unique (p : X ⥤ C) (q : Y ⥤ C)
     rw [hηapp t]
     apply Functor.IsStronglyCartesian.ext q c (M.comparison t) (𝟙 V')
     calc
-      (η'.hom.app t).val.left ≫ M.comparison t = L.comparison t := hη' t
-      _ = (ηapp t).val.left ≫ M.comparison t := (ηapp_fac t).symm
+      (η'.hom.app t).1.left ≫ M.comparison t = L.comparison t := hη' t
+      _ = (ηapp t).1.left ≫ M.comparison t := (ηapp_fac t).symm
 
 /-- The functor on lifts induced by a composite of morphisms of fibred groupoids is
 canonically isomorphic to the composite of the two functors on lifts. The second
@@ -522,7 +524,7 @@ public noncomputable def liftFunctor_comp
     (N : LiftFunctor p r (F ⋙ G) a b c d x hx z hz (ψ ≫ G.map φ)) :
     {η : L.toFunctor ⋙ M.toFunctor ≅ N.toFunctor //
       ∀ t : Lift p a x hx,
-        (η.hom.app t).val.left ≫ N.comparison t =
+        (η.hom.app t).1.1 ≫ N.comparison t =
           M.comparison (L.toFunctor.obj t) ≫ G.map (L.comparison t)} := by
   let γ (t : Lift p a x hx) :=
     M.comparison (L.toFunctor.obj t) ≫ G.map (L.comparison t)
@@ -548,54 +550,54 @@ public noncomputable def liftFunctor_comp
     comm := by
       intro t
       let u := L.toFunctor.obj t
-      change (M.toFunctor.obj u).val.hom ≫ (ψ ≫ G.map φ) =
-        γ t ≫ (F ⋙ G).map t.val.hom
+      change (M.toFunctor.obj u).1.hom ≫ (ψ ≫ G.map φ) =
+        γ t ≫ (F ⋙ G).map t.1.hom
       calc
-        (M.toFunctor.obj u).val.hom ≫ (ψ ≫ G.map φ) =
-            ((M.toFunctor.obj u).val.hom ≫ ψ) ≫ G.map φ := by simp [Category.assoc]
-        _ = (M.comparison u ≫ G.map u.val.hom) ≫ G.map φ := by rw [M.comm u]
-        _ = M.comparison u ≫ G.map (u.val.hom ≫ φ) := by
+        (M.toFunctor.obj u).1.hom ≫ (ψ ≫ G.map φ) =
+            ((M.toFunctor.obj u).1.hom ≫ ψ) ≫ G.map φ := by simp [Category.assoc]
+        _ = (M.comparison u ≫ G.map u.1.hom) ≫ G.map φ := by rw [M.comm u]
+        _ = M.comparison u ≫ G.map (u.1.hom ≫ φ) := by
           simp only [Category.assoc, ← G.map_comp]
-        _ = M.comparison u ≫ G.map (L.comparison t ≫ F.map t.val.hom) := by
+        _ = M.comparison u ≫ G.map (L.comparison t ≫ F.map t.1.hom) := by
           rw [L.comm t]
         _ = (M.comparison u ≫ G.map (L.comparison t)) ≫
-              G.map (F.map t.val.hom) := by
+              G.map (F.map t.1.hom) := by
           exact (congrArg (fun f => M.comparison u ≫ f)
-            (G.map_comp (L.comparison t) (F.map t.val.hom))).trans
+            (G.map_comp (L.comparison t) (F.map t.1.hom))).trans
               (Category.assoc _ _ _).symm
-        _ = γ t ≫ (F ⋙ G).map t.val.hom := by
+        _ = γ t ≫ (F ⋙ G).map t.1.hom := by
           change (M.comparison (L.toFunctor.obj t) ≫ G.map (L.comparison t)) ≫
-            G.map (F.map t.val.hom) = _
+            G.map (F.map t.1.hom) = _
           rfl
     natural := by
       intro s t m
-      change (M.toFunctor.map (L.toFunctor.map m)).val.left ≫ γ t =
-        γ s ≫ (F ⋙ G).map m.val.left
+      change (M.toFunctor.map (L.toFunctor.map m)).1.left ≫ γ t =
+        γ s ≫ (F ⋙ G).map m.1.left
       calc
-        (M.toFunctor.map (L.toFunctor.map m)).val.left ≫ γ t =
-            ((M.toFunctor.map (L.toFunctor.map m)).val.left ≫
+        (M.toFunctor.map (L.toFunctor.map m)).1.left ≫ γ t =
+            ((M.toFunctor.map (L.toFunctor.map m)).1.left ≫
               M.comparison (L.toFunctor.obj t)) ≫ G.map (L.comparison t) := by
                 dsimp [γ]
                 exact (Category.assoc _ _ _).symm
         _ = (M.comparison (L.toFunctor.obj s) ≫
-              G.map ((L.toFunctor.map m).val.left)) ≫ G.map (L.comparison t) := by
+              G.map ((L.toFunctor.map m).1.left)) ≫ G.map (L.comparison t) := by
                 exact congrArg (fun f => f ≫ G.map (L.comparison t))
                   (M.natural (L.toFunctor.map m))
         _ = M.comparison (L.toFunctor.obj s) ≫
-              G.map ((L.toFunctor.map m).val.left ≫ L.comparison t) := by
+              G.map ((L.toFunctor.map m).1.left ≫ L.comparison t) := by
                 exact (Category.assoc _ _ _).trans
                   (congrArg (fun f => M.comparison (L.toFunctor.obj s) ≫ f)
-                    (G.map_comp (L.toFunctor.map m).val.left (L.comparison t)).symm)
+                    (G.map_comp (L.toFunctor.map m).1.left (L.comparison t)).symm)
         _ = M.comparison (L.toFunctor.obj s) ≫
-              G.map (L.comparison s ≫ F.map m.val.left) := by
+              G.map (L.comparison s ≫ F.map m.1.left) := by
                 exact congrArg (fun f => M.comparison (L.toFunctor.obj s) ≫ G.map f)
                   (L.natural m)
         _ = (M.comparison (L.toFunctor.obj s) ≫ G.map (L.comparison s)) ≫
-              G.map (F.map m.val.left) := by
+              G.map (F.map m.1.left) := by
                 exact (congrArg (fun f => M.comparison (L.toFunctor.obj s) ≫ f)
-                  (G.map_comp (L.comparison s) (F.map m.val.left))).trans
+                  (G.map_comp (L.comparison s) (F.map m.1.left))).trans
                     (Category.assoc _ _ _).symm
-        _ = γ s ≫ (F ⋙ G).map m.val.left := rfl
+        _ = γ s ≫ (F ⋙ G).map m.1.left := rfl
   }
   exact ⟨_, (liftFunctor_unique p r hr (F ⋙ G) a b c d x hx z hz (ψ ≫ G.map φ) K
     N).exists.choose_spec⟩
@@ -629,9 +631,9 @@ public abbrev IsShortExactSequence {A₁ : Type u₁} {A₂ : Type u₂} {A₃ :
     (f₂₁ : A₂ →+* A₁) (f₃₂ : A₃ →+* A₂) : Prop :=
   IsDeformationSituation q₁ ∧ IsDeformationSituation q₂ ∧ IsDeformationSituation q₃ ∧
     q₁.comp f₂₁ = q₂ ∧ q₂.comp f₃₂ = q₃ ∧
-    Function.Injective (fun z : RingHom.ker q₃ => f₃₂ z.val) ∧
-    (∀ y : RingHom.ker q₂, f₂₁ y.val = 0 ↔ ∃ z : RingHom.ker q₃, f₃₂ z.val = y.val) ∧
-    (∀ x : RingHom.ker q₁, ∃ y : RingHom.ker q₂, f₂₁ y.val = x.val)
+    Function.Injective (fun z : RingHom.ker q₃ => f₃₂ z.1) ∧
+    (∀ y : RingHom.ker q₂, f₂₁ y.1 = 0 ↔ ∃ z : RingHom.ker q₃, f₃₂ z.1 = y.1) ∧
+    (∀ x : RingHom.ker q₁, ∃ y : RingHom.ker q₂, f₂₁ y.1 = x.1)
 
 /-- The composite `A₃' → A₂' → A₁'` in a short exact sequence of deformation
 situations factors through their common quotient `A`. -/
@@ -651,14 +653,13 @@ public theorem exists_factorization_through_base
 
 /-- The square-zero kernel of a deformation situation `q : A' →+* A`, as a module over `A`
 through the isomorphism `A' ⧸ RingHom.ker q ≃+* A`. -/
-@[instance_reducible]
 noncomputable def kerModule {A' : Type u₁} {A : Type u} [CommRing A'] [CommRing A]
     (q : A' →+* A) (hq : IsDeformationSituation q) : Module A (RingHom.ker q) :=
   letI : Module (A' ⧸ RingHom.ker q) (RingHom.ker q) :=
     Module.IsTorsionBySet.module (R := A') (M := RingHom.ker q) (I := RingHom.ker q)
       fun x a => by
         have hm : (a : A') * (x : A') ∈ RingHom.ker q ^ 2 := by
-          rw [pow_two]; exact Ideal.mul_mem_mul a.property x.property
+          rw [pow_two]; exact Ideal.mul_mem_mul a.2 x.2
         rw [hq.2] at hm
         ext
         simpa using hm
@@ -674,11 +675,11 @@ theorem kerModule_smul {A' : Type u₁} {A : Type u} [CommRing A'] [CommRing A]
     Module.IsTorsionBySet.module (R := A') (M := RingHom.ker q) (I := RingHom.ker q)
       fun x a => by
         have hm : (a : A') * (x : A') ∈ RingHom.ker q ^ 2 := by
-          rw [pow_two]; exact Ideal.mul_mem_mul a.property x.property
+          rw [pow_two]; exact Ideal.mul_mem_mul a.2 x.2
         rw [hq.2] at hm
         ext
         simpa using hm
-  change ((RingHom.quotientKerEquivOfSurjective hq.1).symm (q x)) • y = x • y
+  show ((RingHom.quotientKerEquivOfSurjective hq.1).symm (q x)) • y = x • y
   have hxy : (RingHom.quotientKerEquivOfSurjective hq.1).symm (q x) = Ideal.Quotient.mk _ x := by
     rw [RingEquiv.symm_apply_eq]; rfl
   rw [hxy]; rfl
@@ -761,16 +762,16 @@ noncomputable def splitExtensionRingEquiv
           rw [TrivSqZeroExt.snd_add]
           change a' + b' - g (q₁ (a' + b')) = (a' - g (q₁ a')) + (b' - g (q₁ b'))
           rw [map_add, map_add]; ring }
-  let Ψ : TrivSqZeroExt A (RingHom.ker q₁) → A₁ := fun p => g p.fst + p.snd.val
+  let Ψ : TrivSqZeroExt A (RingHom.ker q₁) → A₁ := fun p => g p.fst + p.snd.1
   refine RingEquiv.ofBijective Φ (Function.bijective_iff_has_inverse.mpr ⟨Ψ, ?_, ?_⟩)
   · intro a'
     change g (q₁ a') + (a' - g (q₁ a')) = a'
     ring
   · intro p
-    have hfst : q₁ (g p.fst + p.snd.val) = p.fst := by
-      rw [map_add, hgq1, RingHom.mem_ker.mp p.snd.property, add_zero]
+    have hfst : q₁ (g p.fst + p.snd.1) = p.fst := by
+      rw [map_add, hgq1, RingHom.mem_ker.mp p.snd.2, add_zero]
     refine TrivSqZeroExt.ext hfst (Subtype.ext ?_)
-    change g p.fst + p.snd.val - g (q₁ (g p.fst + p.snd.val)) = p.snd.val
+    change g p.fst + p.snd.1 - g (q₁ (g p.fst + p.snd.1)) = p.snd.1
     rw [hfst]; ring
 
 end
@@ -805,23 +806,23 @@ public noncomputable def compositionMap
     ((infinitesimalAutomorphisms hp t₁ × (t₁ ⟶ t₂)) ×
       infinitesimalAutomorphisms hp t₂) → (t₁ ⟶ t₂) :=
   fun ⟨⟨a, f⟩, b⟩ =>
-    { hom := a.val.asIso.hom.val ≫ f.hom ≫ b.val.asIso.hom.val
+    { hom := a.1.hom.val ≫ f.hom ≫ b.1.hom.val
       isHomLift := by
-        let : p.IsHomLift (𝟙 A') a.val.asIso.hom.val := a.val.asIso.hom.property
-        let : p.IsHomLift (𝟙 A') b.val.asIso.hom.val := b.val.asIso.hom.property
+        let : p.IsHomLift (𝟙 A') a.1.hom.val := a.1.hom.2
+        let : p.IsHomLift (𝟙 A') b.1.hom.val := b.1.hom.2
         infer_instance
       fac := by
         have ha := (Deformation.mem_relativeInfinitesimalAutomorphisms_iff
-          hp g t₁.hom t₁.isHomLift a.val).mp a.property
+          hp g t₁.hom t₁.isHomLift a.1).mp a.2
         have hb := (Deformation.mem_relativeInfinitesimalAutomorphisms_iff
-          hp g t₂.hom t₂.isHomLift b.val).mp b.property
+          hp g t₂.hom t₂.isHomLift b.1).mp b.2
         calc
-          (a.val.asIso.hom.val ≫ f.hom ≫ b.val.asIso.hom.val) ≫ t₂.hom =
-              (a.val.asIso.hom.val ≫ f.hom) ≫ (b.val.asIso.hom.val ≫ t₂.hom) := by
+          (a.1.hom.val ≫ f.hom ≫ b.1.hom.val) ≫ t₂.hom =
+              (a.1.hom.val ≫ f.hom) ≫ (b.1.hom.val ≫ t₂.hom) := by
                 simp only [Category.assoc]
-          _ = (a.val.asIso.hom.val ≫ f.hom) ≫ t₂.hom := by rw [hb]
-          _ = a.val.asIso.hom.val ≫ (f.hom ≫ t₂.hom) := by rw [Category.assoc]
-          _ = a.val.asIso.hom.val ≫ t₁.hom := by rw [f.fac]
+          _ = (a.1.hom.val ≫ f.hom) ≫ t₂.hom := by rw [hb]
+          _ = a.1.hom.val ≫ (f.hom ≫ t₂.hom) := by rw [Category.assoc]
+          _ = a.1.hom.val ≫ t₁.hom := by rw [f.fac]
           _ = t₁.hom := ha }
 
 private theorem liftHom_isIso
@@ -873,16 +874,16 @@ public noncomputable def rightCompositionAction
   compositionMap hp t₁ t₂ ((1, f), b⁻¹)
 
 private theorem fiberAut_hom_one (z : p.Fiber A') :
-    (1 : Aut z).asIso.hom = 𝟙 z := rfl
+    (1 : Aut z).hom = 𝟙 z := rfl
 
 private theorem fiber_id_val (z : p.Fiber A') :
-    (𝟙 z : z ⟶ z).val = 𝟙 z.val := rfl
+    (𝟙 z : z ⟶ z).val = 𝟙 z.1 := rfl
 
 private theorem infinitesimalAut_inv_mul_hom
     (hp : Deformation.IsCofiberedInGroupoids p)
     (t : Deformation.Lift p g x)
     (a b : infinitesimalAutomorphisms hp t) :
-    ((a * b)⁻¹).val.asIso.hom.val = (a⁻¹).val.asIso.hom.val ≫ (b⁻¹).val.asIso.hom.val := rfl
+    ((a * b)⁻¹).1.hom.val = (a⁻¹).1.hom.val ≫ (b⁻¹).1.hom.val := rfl
 
 private noncomputable def leftOrbitInverse
     (hp : Deformation.IsCofiberedInGroupoids p)
@@ -896,7 +897,7 @@ private noncomputable def leftOrbitInverse
     CategoryTheory.Functor.Fiber.homMk p A' (f.hom ≫ inv h.hom)
   let ψ : liftFiber t₁ ⟶ liftFiber t₁ :=
     CategoryTheory.Functor.Fiber.homMk p A' (h.hom ≫ inv f.hom)
-  let c : Aut (liftFiber t₁) := .of {
+  let c : Aut (liftFiber t₁) := {
     hom := φ
     inv := ψ
     hom_inv_id := by
@@ -930,7 +931,7 @@ private noncomputable def rightOrbitInverse
     CategoryTheory.Functor.Fiber.homMk p A' (inv h.hom ≫ f.hom)
   let ψ : liftFiber t₂ ⟶ liftFiber t₂ :=
     CategoryTheory.Functor.Fiber.homMk p A' (inv f.hom ≫ h.hom)
-  let c : Aut (liftFiber t₂) := .of {
+  let c : Aut (liftFiber t₂) := {
     hom := φ
     inv := ψ
     hom_inv_id := by
@@ -954,8 +955,8 @@ private theorem leftCompositionAction_hom
     (hp : Deformation.IsCofiberedInGroupoids p)
     (t₁ t₂ : Deformation.Lift p g x)
     (a : infinitesimalAutomorphisms hp t₁) (f : t₁ ⟶ t₂) :
-    (leftCompositionAction hp t₁ t₂ a f).hom = (a⁻¹).val.asIso.hom.val ≫ f.hom := by
-  simp [leftCompositionAction, compositionMap, fiber_id_val]
+    (leftCompositionAction hp t₁ t₂ a f).hom = (a⁻¹).1.hom.val ≫ f.hom := by
+  simp [leftCompositionAction, compositionMap, fiberAut_hom_one, fiber_id_val]
 
 private theorem leftOrbitInverse_apply
     (hp : Deformation.IsCofiberedInGroupoids p)
@@ -966,15 +967,15 @@ private theorem leftOrbitInverse_apply
   apply Deformation.Lift.Hom.ext
   rw [leftCompositionAction_hom]
   dsimp [leftOrbitInverse]
-  change (h.hom ≫ inv f.hom) ≫ f.hom = h.hom
+  show (h.hom ≫ inv f.hom) ≫ f.hom = h.hom
   simp [Category.assoc]
 
 private theorem rightCompositionAction_hom
     (hp : Deformation.IsCofiberedInGroupoids p)
     (t₁ t₂ : Deformation.Lift p g x)
     (f : t₁ ⟶ t₂) (b : infinitesimalAutomorphisms hp t₂) :
-    (rightCompositionAction hp t₁ t₂ f b).hom = f.hom ≫ (b⁻¹).val.asIso.hom.val := by
-  simp [rightCompositionAction, compositionMap, fiber_id_val]
+    (rightCompositionAction hp t₁ t₂ f b).hom = f.hom ≫ (b⁻¹).1.hom.val := by
+  simp [rightCompositionAction, compositionMap, fiberAut_hom_one, fiber_id_val]
 
 private theorem rightOrbitInverse_apply
     (hp : Deformation.IsCofiberedInGroupoids p)
@@ -985,7 +986,7 @@ private theorem rightOrbitInverse_apply
   apply Deformation.Lift.Hom.ext
   rw [rightCompositionAction_hom]
   dsimp [rightOrbitInverse]
-  change f.hom ≫ (inv f.hom ≫ h.hom) = h.hom
+  show f.hom ≫ (inv f.hom ≫ h.hom) = h.hom
   simp
 
 /-- The identity automorphism acts trivially on the left. -/
@@ -994,7 +995,7 @@ public theorem leftComposition_one (hp : Deformation.IsCofiberedInGroupoids p)
     (t₁ t₂ : Deformation.Lift p g x) (f : t₁ ⟶ t₂) :
     leftCompositionAction hp t₁ t₂ 1 f = f := by
   apply Deformation.Lift.Hom.ext
-  simp [leftCompositionAction_hom, fiber_id_val]
+  simp [leftCompositionAction_hom, fiberAut_hom_one, fiber_id_val]
 
 /-- The left action is compatible with multiplication of automorphisms. -/
 @[stacks 07YB "groupoid_actions"]
@@ -1014,7 +1015,7 @@ public theorem rightComposition_one (hp : Deformation.IsCofiberedInGroupoids p)
     (t₁ t₂ : Deformation.Lift p g x) (f : t₁ ⟶ t₂) :
     rightCompositionAction hp t₁ t₂ f 1 = f := by
   apply Deformation.Lift.Hom.ext
-  simp [rightCompositionAction_hom, fiber_id_val]
+  simp [rightCompositionAction_hom, fiberAut_hom_one, fiber_id_val]
 
 /-- The right action is compatible with multiplication of automorphisms. -/
 @[stacks 07YB "groupoid_actions"]
@@ -1033,9 +1034,9 @@ private theorem eq_of_inv_hom_eq
     (hp : Deformation.IsCofiberedInGroupoids p)
     (t : Deformation.Lift p g x)
     {a b : infinitesimalAutomorphisms hp t}
-    (h : (a⁻¹).val.asIso.hom.val = (b⁻¹).val.asIso.hom.val) : a = b := by
-  have : (a⁻¹).val = (b⁻¹).val :=
-    CategoryTheory.Aut.ext (Iso.ext (CategoryTheory.Functor.Fiber.hom_ext h))
+    (h : (a⁻¹).1.hom.val = (b⁻¹).1.hom.val) : a = b := by
+  have : (a⁻¹).1 = (b⁻¹).1 :=
+    CategoryTheory.Aut.ext (CategoryTheory.Functor.Fiber.hom_ext h)
   exact inv_injective (Subtype.ext this)
 
 /-- At each morphism of lifts, the orbit map for the left action is a bijection. -/

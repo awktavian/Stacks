@@ -139,7 +139,7 @@ theorem isPullback_of_globalLift (hf : f ≫ pY = pX)
     {P : SchemeDeformationCategory (Λ := Λ) (k := k) (Over.mk pX)}
     {Q : SchemeDeformationCategory (Λ := Λ) (k := k) (Over.mk pY)}
     {e : Q.base ⟶ P.base} [IsIso e] (ℓ : globalLiftsOverBase f P Q e) :
-    IsPullback f P.specialMap Q.specialMap ℓ.val := by
+    IsPullback f P.specialMap Q.specialMap ℓ.1 := by
   have hPc : IsPullback pX P.specialMap (residueSpecMap P.base) P.toBase :=
     P.specialCartesian.flip
   have hQc : IsPullback pY Q.specialMap (residueSpecMap Q.base) Q.toBase :=
@@ -150,8 +150,8 @@ theorem isPullback_of_globalLift (hf : f ≫ pY = pX)
   have h : IsPullback pX P.specialMap (residueSpecMap Q.base) (P.toBase ≫ baseSpecMap e) := by
     have h0 := hPc.paste_horiz hsq
     rwa [Category.comp_id] at h0
-  have hb : ℓ.val ≫ Q.toBase = P.toBase ≫ baseSpecMap e := ℓ.property.1
-  have hs : f ≫ Q.specialMap = P.specialMap ≫ ℓ.val := ℓ.property.2.symm
+  have hb : ℓ.1 ≫ Q.toBase = P.toBase ≫ baseSpecMap e := ℓ.2.1
+  have hs : f ≫ Q.specialMap = P.specialMap ≫ ℓ.1 := ℓ.2.2.symm
   refine IsPullback.of_right ?_ hs hQc
   rw [hf, hb]
   exact h
@@ -168,10 +168,10 @@ def liftSchemeMorphismFamily
   base := Q.base
   source := P.scheme
   target := Q.scheme
-  morphism := ℓ.val
+  morphism := ℓ.1
   sourceToBase := deformationAmbientToBase P e
   targetToBase := Q.toBase
-  over_base := ℓ.property.1
+  over_base := ℓ.2.1
   source_flat := by
     have := P.flat
     infer_instance
@@ -261,7 +261,7 @@ deformation category of a scheme are mutually inverse. -/
 private theorem map_inv_comp_map_hom {T : Over (Spec (CommRingCat.of k))}
     {A : ArtinianLocalAlgCat.{u, u, u} Λ k}
     {a b : (schemeDeformationCategoryProjection (Λ := Λ) (k := k) T).Fiber A} (σ : a ≅ b) :
-    σ.inv.val.map ≫ σ.hom.val.map = 𝟙 a.val.scheme :=
+    σ.inv.1.map ≫ σ.hom.1.map = 𝟙 a.1.scheme :=
   congrArg SchemeDeformationCategory.Hom.map (congrArg Subtype.val σ.hom_inv_id)
 
 /-- A morphism in a fibre of the projection of the deformation category of a scheme lies over
@@ -269,9 +269,9 @@ the identity of the base object. -/
 private theorem base_eq_of_fiber_hom {T : Over (Spec (CommRingCat.of k))}
     {A : ArtinianLocalAlgCat.{u, u, u} Λ k}
     {a b : (schemeDeformationCategoryProjection (Λ := Λ) (k := k) T).Fiber A} (φ : a ⟶ b) :
-    φ.val.base = eqToHom a.property ≫ 𝟙 A ≫ eqToHom b.property.symm :=
-  have := φ.property
-  IsHomLift.fac' (schemeDeformationCategoryProjection (Λ := Λ) (k := k) T) (𝟙 A) φ.val
+    φ.1.base = eqToHom a.2 ≫ 𝟙 A ≫ eqToHom b.2.symm :=
+  have := φ.2
+  IsHomLift.fac' (schemeDeformationCategoryProjection (Λ := Λ) (k := k) T) (𝟙 A) φ.1
 
 /-- **The source endpoint of the deformation of `f` attached to a lift is `P`.** The
 source-forgetful functor sends the deformation of `f` built from a lift to `P` with its base
@@ -304,7 +304,7 @@ theorem isIsomorphic_sourceFiber_liftDeformationFiberObject
       (Over.mk pX)).IsHomLift (𝟙 A) φ := by
     refine IsHomLift.of_fac'
       (schemeDeformationCategoryProjection (Λ := Λ) (k := k) (Over.mk pX)) (𝟙 A) φ hQ hP ?_
-    change eqToHom (hQ.trans hP.symm) = eqToHom hQ ≫ 𝟙 A ≫ eqToHom hP.symm
+    show eqToHom (hQ.trans hP.symm) = eqToHom hQ ≫ 𝟙 A ≫ eqToHom hP.symm
     simp
   let ψ : (fiberFunctor (schemeMorphismSourceBased f pX pY hf) A).obj
       (liftDeformationFiberObject f pX pY hf hQ ℓ) ⟶
@@ -416,23 +416,23 @@ theorem isIsomorphic_liftDeformationFiberObject_of_familyHom
     {e : Q.base ⟶ P.base} [IsIso e] {A : ArtinianLocalAlgCat.{u, u, u} Λ k} (hQ : Q.base = A)
     (ℓ : globalLiftsOverBase f P Q e)
     (mε : (schemeMorphismDeformationCategoryProjection f pX pY hf).Fiber A)
-    (hA : mε.val.left.base = A) (eb : Q.base ⟶ mε.val.left.base)
-    (es : mε.val.left.source ⟶ P.scheme) (et : mε.val.left.target ⟶ Q.scheme)
-    (hsp : IsPullback mε.val.left.morphism es et ℓ.val)
-    (htp : IsPullback et mε.val.left.targetToBase Q.toBase (baseSpecMap eb))
-    (hss : mε.val.hom.source ≫ es = P.specialMap)
-    (hts : mε.val.hom.target ≫ et = Q.specialMap)
+    (hA : mε.1.left.base = A) (eb : Q.base ⟶ mε.1.left.base)
+    (es : mε.1.left.source ⟶ P.scheme) (et : mε.1.left.target ⟶ Q.scheme)
+    (hsp : IsPullback mε.1.left.morphism es et ℓ.1)
+    (htp : IsPullback et mε.1.left.targetToBase Q.toBase (baseSpecMap eb))
+    (hss : mε.1.hom.source ≫ es = P.specialMap)
+    (hts : mε.1.hom.target ≫ et = Q.specialMap)
     (heb : eb = eqToHom hQ ≫ 𝟙 A ≫ eqToHom hA.symm) :
     IsIsomorphic (liftDeformationFiberObject f pX pY hf hQ ℓ) mε := by
-  let ψ : liftSchemeMorphismFamily f pX pY ℓ ⟶ mε.val.left :=
+  let ψ : liftSchemeMorphismFamily f pX pY ℓ ⟶ mε.1.left :=
     { base := eb
       source := es
       target := et
       source_pullback := hsp
       target_pullback := htp }
-  have hover : ψ ≫ mε.val.hom = liftSpecialFiberHom f pX pY hf ℓ :=
+  have hover : ψ ≫ mε.1.hom = liftSpecialFiberHom f pX pY hf ℓ :=
     SchemeMorphismFamily.Hom.ext (isTerminal_residueFieldBase.hom_ext _ _) hss hts
-  let Φ : liftDeformationObject f pX pY hf ℓ ⟶ mε.val := Over.homMk ψ hover
+  let Φ : liftDeformationObject f pX pY hf ℓ ⟶ mε.1 := Over.homMk ψ hover
   have hliftΦ : (schemeMorphismDeformationCategoryProjection f pX pY hf).IsHomLift (𝟙 A) Φ :=
     IsHomLift.of_fac' (schemeMorphismDeformationCategoryProjection f pX pY hf) (𝟙 A) Φ hQ hA heb
   let Ψ : liftDeformationFiberObject f pX pY hf hQ ℓ ⟶ mε := ⟨Φ, hliftΦ⟩
@@ -466,44 +466,44 @@ theorem exists_globalLift_of_isIsomorphic_endpoints
       IsIsomorphic (liftDeformationFiberObject f pX pY hf hQ ℓ) mε := by
   obtain ⟨σ⟩ := hsrc
   obtain ⟨τ⟩ := htgt
-  have hA : mε.val.left.base = A := mε.property
+  have hA : mε.1.left.base = A := mε.2
   have hsb := base_eq_of_fiber_hom σ.hom
   have htb := base_eq_of_fiber_hom τ.inv
-  have hbb : τ.inv.val.base ≫ σ.hom.val.base = eqToHom (hQ.trans hP.symm) := by
+  have hbb : τ.inv.1.base ≫ σ.hom.1.base = eqToHom (hQ.trans hP.symm) := by
     rw [hsb, htb]
     simp only [Category.id_comp, eqToHom_trans]
     apply eqToHom_trans
-  have e1 : σ.inv.val.map ≫ σ.hom.val.map = 𝟙 mε.val.left.source := map_inv_comp_map_hom σ
-  have hisoσ : IsIso (σ.inv.val.map : mε.val.left.source ⟶ P.scheme) :=
-    ⟨⟨σ.hom.val.map, e1, map_inv_comp_map_hom σ.symm⟩⟩
-  have hisoτ : IsIso (τ.inv.val.map : mε.val.left.target ⟶ Q.scheme) :=
-    ⟨⟨τ.hom.val.map, map_inv_comp_map_hom τ, map_inv_comp_map_hom τ.symm⟩⟩
-  have hsc : σ.hom.val.map ≫ mε.val.left.sourceToBase = P.toBase ≫ baseSpecMap σ.hom.val.base :=
-    σ.hom.val.cartesian.w
-  have htc : τ.inv.val.map ≫ Q.toBase =
-      mε.val.left.targetToBase ≫ baseSpecMap τ.inv.val.base := τ.inv.val.cartesian.w
-  have hcomp : baseSpecMap σ.hom.val.base ≫ baseSpecMap τ.inv.val.base =
+  have e1 : σ.inv.1.map ≫ σ.hom.1.map = 𝟙 mε.1.left.source := map_inv_comp_map_hom σ
+  have hisoσ : IsIso (σ.inv.1.map : mε.1.left.source ⟶ P.scheme) :=
+    ⟨⟨σ.hom.1.map, e1, map_inv_comp_map_hom σ.symm⟩⟩
+  have hisoτ : IsIso (τ.inv.1.map : mε.1.left.target ⟶ Q.scheme) :=
+    ⟨⟨τ.hom.1.map, map_inv_comp_map_hom τ, map_inv_comp_map_hom τ.symm⟩⟩
+  have hsc : σ.hom.1.map ≫ mε.1.left.sourceToBase = P.toBase ≫ baseSpecMap σ.hom.1.base :=
+    σ.hom.1.cartesian.w
+  have htc : τ.inv.1.map ≫ Q.toBase =
+      mε.1.left.targetToBase ≫ baseSpecMap τ.inv.1.base := τ.inv.1.cartesian.w
+  have hcomp : baseSpecMap σ.hom.1.base ≫ baseSpecMap τ.inv.1.base =
       baseSpecMap (eqToHom (hQ.trans hP.symm)) :=
-    (baseSpecMap_comp τ.inv.val.base σ.hom.val.base).symm.trans (congrArg baseSpecMap hbb)
-  have hcond₁ : (σ.hom.val.map ≫ mε.val.left.morphism ≫ τ.inv.val.map) ≫ Q.toBase =
+    (baseSpecMap_comp τ.inv.1.base σ.hom.1.base).symm.trans (congrArg baseSpecMap hbb)
+  have hcond₁ : (σ.hom.1.map ≫ mε.1.left.morphism ≫ τ.inv.1.map) ≫ Q.toBase =
       P.toBase ≫ baseSpecMap (eqToHom (hQ.trans hP.symm)) := by
-    erw [Category.assoc, Category.assoc, htc, reassoc_of% mε.val.left.over_base,
+    erw [Category.assoc, Category.assoc, htc, reassoc_of% mε.1.left.over_base,
       ← Category.assoc, hsc, Category.assoc, hcomp]
-  have hs2 : P.specialMap ≫ σ.hom.val.map = mε.val.hom.source := σ.hom.val.special_compat
-  have ht2 : mε.val.hom.target ≫ τ.inv.val.map = Q.specialMap := τ.inv.val.special_compat
-  have hcond₂ : P.specialMap ≫ σ.hom.val.map ≫ mε.val.left.morphism ≫ τ.inv.val.map =
+  have hs2 : P.specialMap ≫ σ.hom.1.map = mε.1.hom.source := σ.hom.1.special_compat
+  have ht2 : mε.1.hom.target ≫ τ.inv.1.map = Q.specialMap := τ.inv.1.special_compat
+  have hcond₂ : P.specialMap ≫ σ.hom.1.map ≫ mε.1.left.morphism ≫ τ.inv.1.map =
       f ≫ Q.specialMap := by
-    erw [reassoc_of% hs2, ← reassoc_of% mε.val.hom.source_pullback.w, ht2]
+    erw [reassoc_of% hs2, ← reassoc_of% mε.1.hom.source_pullback.w, ht2]
     rfl
-  have hwsq : mε.val.left.morphism ≫ τ.inv.val.map =
-      σ.inv.val.map ≫ σ.hom.val.map ≫ mε.val.left.morphism ≫ τ.inv.val.map := by
+  have hwsq : mε.1.left.morphism ≫ τ.inv.1.map =
+      σ.inv.1.map ≫ σ.hom.1.map ≫ mε.1.left.morphism ≫ τ.inv.1.map := by
     rw [reassoc_of% e1]
     exact (Category.id_comp _).symm
-  refine ⟨⟨σ.hom.val.map ≫ mε.val.left.morphism ≫ τ.inv.val.map, hcond₁, hcond₂⟩, ?_⟩
+  refine ⟨⟨σ.hom.1.map ≫ mε.1.left.morphism ≫ τ.inv.1.map, hcond₁, hcond₂⟩, ?_⟩
   exact isIsomorphic_liftDeformationFiberObject_of_familyHom f pX pY hf hM hQ _ mε hA
-    τ.inv.val.base σ.inv.val.map τ.inv.val.map
-    (isPullback_of_isIso_vert _ _ _ hisoσ hisoτ _ hwsq) τ.inv.val.cartesian
-    σ.inv.val.special_compat ht2 htb
+    τ.inv.1.base σ.inv.1.map τ.inv.1.map
+    (isPullback_of_isIso_vert _ _ _ hisoσ hisoτ _ hwsq) τ.inv.1.cartesian
+    σ.inv.1.special_compat ht2 htb
 
 /-- **The `hc` input of `Deformation.exact_triple_of_simplyTransitiveVAdd` for
 [Stacks Project, Tag 0E3V].** Let `P` and `Q` be *trivial* first-order deformations of `X` and of
@@ -597,33 +597,33 @@ theorem liftClass_eq_liftClass_iff
     liftClass f pX pY hf hM M hQ ℓ = liftClass f pX pY hf hM M hQ ℓ' ↔
       ∃ (α : P.scheme ⟶ P.scheme) (β : Q.scheme ⟶ Q.scheme), IsIso α ∧ IsIso β ∧
         β ≫ Q.toBase = Q.toBase ∧ P.specialMap ≫ α = P.specialMap ∧
-        Q.specialMap ≫ β = Q.specialMap ∧ ℓ'.val ≫ β = α ≫ ℓ.val := by
+        Q.specialMap ≫ β = Q.specialMap ∧ ℓ'.1 ≫ β = α ≫ ℓ.1 := by
   have hcl : eqToHom hQ ≫ 𝟙 ((squareZeroExtensionArtinian.{u, u, u} Λ k).obj M) ≫
       eqToHom hQ.symm = 𝟙 Q.base := by simp
   constructor
   · intro hclass
     obtain ⟨φ⟩ := (tangentClassAt_eq_iff.{u, u, u} (BasedCategory.ofFunctor
       (schemeMorphismDeformationCategoryProjection f pX pY hf)) hM M _ _).mp hclass
-    have := φ.hom.property
-    have hbase1 : φ.hom.val.left.base = 𝟙 Q.base :=
+    have := φ.hom.2
+    have hbase1 : φ.hom.1.left.base = 𝟙 Q.base :=
       (IsHomLift.fac' (BasedCategory.ofFunctor
-        (schemeMorphismDeformationCategoryProjection f pX pY hf)).p (𝟙 _) φ.hom.val).trans hcl
-    have hbsm : baseSpecMap φ.hom.val.left.base = 𝟙 (baseSpec Q.base) :=
+        (schemeMorphismDeformationCategoryProjection f pX pY hf)).p (𝟙 _) φ.hom.1).trans hcl
+    have hbsm : baseSpecMap φ.hom.1.left.base = 𝟙 (baseSpec Q.base) :=
       (congrArg baseSpecMap hbase1).trans (baseSpecMap_id Q.base)
-    have hisobsm : IsIso (baseSpecMap φ.hom.val.left.base) := isIso_of_eq_id _ hbsm
-    have hβb : φ.hom.val.left.target ≫ Q.toBase = Q.toBase :=
-      φ.hom.val.left.target_pullback.w.trans
+    have hisobsm : IsIso (baseSpecMap φ.hom.1.left.base) := isIso_of_eq_id _ hbsm
+    have hβb : φ.hom.1.left.target ≫ Q.toBase = Q.toBase :=
+      φ.hom.1.left.target_pullback.w.trans
         ((congrArg (fun z => Q.toBase ≫ z) hbsm).trans (Category.comp_id _))
-    have hisoβ : IsIso φ.hom.val.left.target :=
-      isIso_fst_of_isPullback hisobsm φ.hom.val.left.target_pullback
-    have hisoα : IsIso φ.hom.val.left.source :=
-      isIso_fst_of_isPullback hisoβ φ.hom.val.left.source_pullback.flip
-    have hαs : P.specialMap ≫ φ.hom.val.left.source = P.specialMap :=
-      congrArg SchemeMorphismFamily.Hom.source (Over.w φ.hom.val)
-    have hβs : Q.specialMap ≫ φ.hom.val.left.target = Q.specialMap :=
-      congrArg SchemeMorphismFamily.Hom.target (Over.w φ.hom.val)
-    exact ⟨φ.hom.val.left.source, φ.hom.val.left.target, hisoα, hisoβ, hβb, hαs, hβs,
-      φ.hom.val.left.source_pullback.w⟩
+    have hisoβ : IsIso φ.hom.1.left.target :=
+      isIso_fst_of_isPullback hisobsm φ.hom.1.left.target_pullback
+    have hisoα : IsIso φ.hom.1.left.source :=
+      isIso_fst_of_isPullback hisoβ φ.hom.1.left.source_pullback.flip
+    have hαs : P.specialMap ≫ φ.hom.1.left.source = P.specialMap :=
+      congrArg SchemeMorphismFamily.Hom.source (Over.w φ.hom.1)
+    have hβs : Q.specialMap ≫ φ.hom.1.left.target = Q.specialMap :=
+      congrArg SchemeMorphismFamily.Hom.target (Over.w φ.hom.1)
+    exact ⟨φ.hom.1.left.source, φ.hom.1.left.target, hisoα, hisoβ, hβb, hαs, hβs,
+      φ.hom.1.left.source_pullback.w⟩
   · rintro ⟨α, β, hα, hβ, hβb, hαs, hβs, hαβ⟩
     have hbsmid : IsIso (baseSpecMap (𝟙 Q.base)) := isIso_of_eq_id _ (baseSpecMap_id Q.base)
     have hwtp : β ≫ Q.toBase = Q.toBase ≫ baseSpecMap (𝟙 Q.base) := by
@@ -652,7 +652,7 @@ theorem liftClass_eq_zero_iff
     liftClass f pX pY hf hM M hQ ℓ = 0 ↔
       ∃ (α : P.scheme ⟶ P.scheme) (β : Q.scheme ⟶ Q.scheme), IsIso α ∧ IsIso β ∧
         β ≫ Q.toBase = Q.toBase ∧ P.specialMap ≫ α = P.specialMap ∧
-        Q.specialMap ≫ β = Q.specialMap ∧ ℓ₀.val ≫ β = α ≫ ℓ.val := by
+        Q.specialMap ≫ β = Q.specialMap ∧ ℓ₀.1 ≫ β = α ≫ ℓ.1 := by
   rw [← h0]
   exact liftClass_eq_liftClass_iff f pX pY hf hM M hQ ℓ ℓ₀
 

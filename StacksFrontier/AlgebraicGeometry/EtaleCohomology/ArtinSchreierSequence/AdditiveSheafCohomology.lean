@@ -60,14 +60,6 @@ identification rests, is.
 * [Stacks Project, Tag 0A3J](https://stacks.math.columbia.edu/tag/0A3J)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
-  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Abelian Opposite TopologicalSpace
@@ -105,8 +97,7 @@ def uliftAssociatedUnitIsoAdditiveSheaf :
           (Scheme.Modules.pullbackUnitIso_app_pullbackSectionsMap
             ((Scheme.Etale.forget X).map f.unop) x.down)))
 
-variable [haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X;
-  HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+variable [HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
 
 /-- **The étale cohomology of `𝐆_a` is the cohomology of the structure sheaf**, in positive
 degree:

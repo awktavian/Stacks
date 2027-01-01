@@ -61,9 +61,6 @@ no declaration here carries Stacks 03EF's finite-limit hypotheses.
 * [Stacks Project, Tag 04J1](https://stacks.math.columbia.edu/tag/04J1)
 -/
 
-attribute [local instance]
-  AlgebraicGeometry.RingedSite.isEquivalence_iteratedSliceRingedToposHom_pushforward
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits

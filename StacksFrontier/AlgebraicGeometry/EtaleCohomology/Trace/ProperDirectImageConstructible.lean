@@ -59,6 +59,19 @@ open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
 
 universe u
 
+-- the structure projections of `Stacks.Models.RegularModelSituation` are global instances whose
+-- conclusions (`QuasiCompact ?f`, ...) match every goal and send instance search through
+-- `Submodule ?R ?R`; they are irrelevant here
+attribute [-instance] Stacks.Models.RegularModelSituation.commRingR
+  Stacks.Models.RegularModelSituation.isDomainR
+  Stacks.Models.RegularModelSituation.isDiscreteValuationRingR
+  Stacks.Models.RegularModelSituation.fieldK Stacks.Models.RegularModelSituation.algebraRK
+  Stacks.Models.RegularModelSituation.isFractionRingRK Stacks.Models.RegularModelSituation.fieldk
+  Stacks.Models.RegularModelSituation.algebraRk Stacks.Models.RegularModelSituation.isCurve
+  Stacks.Models.RegularModelSituation.smooth Stacks.Models.RegularModelSituation.flat
+  Stacks.Models.RegularModelSituation.locallyOfFiniteType
+  Stacks.Models.RegularModelSituation.quasiCompact
+
 namespace Stacks.EtaleCohomology
 
 attribute [local instance] HasDerivedCategory.standard
@@ -130,21 +143,13 @@ theorem isConstructibleEtaleModule_rightDerived_etaleModuleDirectImage_of_isProp
     IsBigSiteConstructibleEtaleModule B (B.obj Y hY) ℤ
       (((etaleModuleDirectImage.{u, 0} ℤ π).rightDerived p).obj M) := by
   have := isWeakSerreClass_isBigSiteConstructibleEtaleModule B (B.obj Y hY) ℤ
-  have hN : IsNoetherian (B.obj Y hY).obj := ‹IsNoetherian Y›
-  -- the instances are given explicitly: instance search for them times out here
-  have hs : IsSeparated π := IsProper.toIsSeparated
-  have hl : LocallyOfFiniteType π := IsProper.toLocallyOfFiniteType
-  have hq : QuasiCompact π := inferInstance
-  have h : IsBigSiteConstructibleEtaleModule B (B.obj Y hY) ℤ
-      ((DerivedCategory.Plus.homologyFunctor _ (p : ℤ)).obj
-        ((derivedLowerShriek.{u, 0} π (CompactificationOf.ofProper π) ℤ).obj
-          ((DerivedCategory.Plus.singleFunctor _ 0).obj M))) :=
-    @hC (B.obj X hX) (B.obj Y hY) hN π hs hl hq (CompactificationOf.ofProper π) ℤ _ _ M
-      hMc hMt p
-  let e₁ := (DerivedCategory.Plus.homologyFunctor _ (p : ℤ)).mapIso
-    ((derivedLowerShriekOfProperIso ℤ π).app ((DerivedCategory.Plus.singleFunctor _ 0).obj M))
-  let e₂ := ((Stacks.DerivedIndexing.rightDerivedIso (etaleModuleDirectImage.{u, 0} ℤ π) p).app M)
-  exact (IsBigSiteConstructibleEtaleModule B (B.obj Y hY) ℤ).prop_of_iso (e₁ ≪≫ e₂.symm) h
+  have : IsNoetherian (B.obj Y hY).obj := ‹IsNoetherian Y›
+  have h := hC (X := B.obj X hX) (Y := B.obj Y hY) π (CompactificationOf.ofProper π) ℤ M
+    hMc hMt p
+  exact (IsBigSiteConstructibleEtaleModule B (B.obj Y hY) ℤ).prop_of_iso
+    ((DerivedCategory.Plus.homologyFunctor _ (p : ℤ)).mapIso
+        ((derivedLowerShriekOfProperIso ℤ π).app _) ≪≫
+      ((Stacks.DerivedIndexing.rightDerivedIso _ p).app M).symm) h
 
 /-- The cohomology sheaves of the restriction of scalars to `ℤ` of an object of
 `D_ctf(X_étale, Λ)`, `Λ` finite and `X` quasi-compact and quasi-separated, are constructible and
@@ -154,8 +159,7 @@ theorem isConstructibleEtaleModule_and_isTorsion_homology_restrictScalars_of_isC
     (hX : B.Contains X) (Λ : Type) [Ring Λ] [Finite Λ]
     (K : DerivedCategory.Plus (EtaleModules.{u, 0} Λ X))
     (hK : IsCtf B (B.obj X hX) Λ (DerivedCategory.Plus.ι.obj K)) (q : ℤ) :
-    IsBigSiteConstructibleEtaleModule B (B.obj X hX) ℤ
-      ((DerivedCategory.Plus.homologyFunctor _ q).obj
+    IsBigSiteConstructibleEtaleModule B (B.obj X hX) ℤ ((DerivedCategory.Plus.homologyFunctor _ q).obj
         ((etaleModuleRestrictScalars (Int.castRingHom Λ) X).mapDerivedCategoryPlus.obj K)) ∧
       IsTorsionEtaleModule.{u, 0} ℤ X ((DerivedCategory.Plus.homologyFunctor _ q).obj
         ((etaleModuleRestrictScalars (Int.castRingHom Λ) X).mapDerivedCategoryPlus.obj K)) := by

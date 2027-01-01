@@ -701,14 +701,14 @@ instance componentInclusion_isContinuous (n : SimplexCategory) :
               (G.obj.map ((componentInclusion L n).map q).op (x fS hf))
           = G.obj.map ((fibreFactor ((componentInclusion L n).map fS) ≫
               (componentInclusion L n).map q).op) (x fS hf) :=
-            by rw [op_comp, Functor.map_comp]; rfl
+            (CategoryTheory.FunctorToTypes.map_comp_apply _ _ _ _).symm
         _ = G.obj.map (𝟙 ((componentInclusion L n).obj
               (⟨i, A⟩ : ComponentOver (L.obj (op n))))).op (x fS hf) :=
             congrArg (fun k : (componentInclusion L n).obj
                 (⟨i, A⟩ : ComponentOver (L.obj (op n))) ⟶ (componentInclusion L n).obj
                 (⟨i, A⟩ : ComponentOver (L.obj (op n))) =>
               G.obj.map k.op (x fS hf)) hid
-        _ = x fS hf := by rw [op_id, Functor.map_id]; rfl
+        _ = x fS hf := CategoryTheory.FunctorToTypes.map_id_apply _ _
     · intro t' ht'
       refine htuniq t' fun Z h hh => ?_
       change G.obj.map h.op t' = G.obj.map (fibreFactor h).op (x (fibreArrow h) (hmem h hh))
@@ -760,7 +760,7 @@ variable (X : AlgebraicGeometry.RingedSite.{u, v, max x u v w})
 
 /-- The degree-`n` component of the total ringed site, as a ringed topos: the componentwise
 localization at `K_n`, with the structure sheaf `g_n⁻¹O`. -/
-abbrev componentRingedTopos : AlgebraicGeometry.RingedSite where
+abbrev componentRingedTopos : AlgebraicGeometry.RingedTopos where
   C := ComponentOver (K.obj (op n))
   J := componentwiseTopology X.J (K.obj (op n))
   O := ((componentInclusion K n).sheafPushforwardContinuous CommRingCat.{max x u v w}

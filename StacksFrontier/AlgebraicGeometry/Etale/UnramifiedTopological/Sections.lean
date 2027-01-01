@@ -59,7 +59,7 @@ public lemma section_isOpenImmersion {X Y : Scheme.{u}} (f : X ⟶ Y)
     IsOpenImmersion s := by
   have hdiag : @Unramified ≤ (@IsOpenImmersion : MorphismProperty Scheme).diagonal := by
     intro A B g hg
-    change IsOpenImmersion (pullback.diagonal g)
+    show IsOpenImmersion (pullback.diagonal g)
     let : Unramified g := hg
     infer_instance
   let : MorphismProperty.HasOfPostcompProperty IsOpenImmersion @Unramified :=
@@ -173,50 +173,50 @@ public theorem sections_equiv_connectedComponents {X Y : Scheme.{u}}
     [ConnectedSpace Y] (f : X ⟶ Y) [Unramified f] [IsSeparated f] :
     ∃ e : {s : Y ⟶ X // s ≫ f = 𝟙 Y} ≃
       {U : X.Opens // (∃ x : X, (U : Set X) = connectedComponent x) ∧ IsIso (U.ι ≫ f)},
-      ∀ s, ((e s).val : Set X) = Set.range (fun y : Y => s.val y) := by
+      ∀ s, ((e s).1 : Set X) = Set.range (fun y : Y => s.1 y) := by
   classical
   let e : {s : Y ⟶ X // s ≫ f = 𝟙 Y} ≃
       {U : X.Opens // (∃ x : X, (U : Set X) = connectedComponent x) ∧ IsIso (U.ι ≫ f)} := {
     toFun := fun s ↦ by
-      let d := sectionImageComponentData f s.val s.property
+      let d := sectionImageComponentData f s.1 s.2
       exact ⟨d.U, d.component, sectionImageComponent_hom_isIso d⟩
     invFun := fun U ↦ by
-      let g : U.val.toScheme ⟶ Y := U.val.ι ≫ f
-      let : IsIso g := U.property.2
-      refine ⟨inv g ≫ U.val.ι, ?_⟩
+      let g : U.1.toScheme ⟶ Y := U.1.ι ≫ f
+      let : IsIso g := U.2.2
+      refine ⟨inv g ≫ U.1.ι, ?_⟩
       simp [g, Category.assoc]
     left_inv := by
       intro s
       apply Subtype.ext
-      let d := sectionImageComponentData f s.val s.property
+      let d := sectionImageComponentData f s.1 s.2
       let : IsIso (d.U.ι ≫ f) := sectionImageComponent_hom_isIso d
-      change inv (d.U.ι ≫ f) ≫ d.U.ι = s.val
+      show inv (d.U.ι ≫ f) ≫ d.U.ι = s.1
       rw [sectionImageComponent_inv d, d.factor]
     right_inv := by
       intro U
       apply Subtype.ext
-      let g : U.val.toScheme ⟶ Y := U.val.ι ≫ f
-      let : IsIso g := U.property.2
-      have hs : (inv g ≫ U.val.ι) ≫ f = 𝟙 Y := by
+      let g : U.1.toScheme ⟶ Y := U.1.ι ≫ f
+      let : IsIso g := U.2.2
+      have hs : (inv g ≫ U.1.ι) ≫ f = 𝟙 Y := by
         simp [g, Category.assoc]
-      let d := sectionImageComponentData f (inv g ≫ U.val.ι) hs
-      have hrange : Set.range (fun y : Y ↦ (inv g ≫ U.val.ι) y) = (U.val : Set X) := by
+      let d := sectionImageComponentData f (inv g ≫ U.1.ι) hs
+      have hrange : Set.range (fun y : Y ↦ (inv g ≫ U.1.ι) y) = (U.1 : Set X) := by
         ext x
         constructor
         · rintro ⟨y, rfl⟩
-          change U.val.ι (inv g y) ∈ U.val
+          show U.1.ι (inv g y) ∈ U.1
           exact (inv g y).property
         · intro hx
-          let u : U.val.toScheme := ⟨x, hx⟩
+          let u : U.1.toScheme := ⟨x, hx⟩
           refine ⟨g u, ?_⟩
-          change U.val.ι (g.homeomorph.symm (g.homeomorph u)) = x
+          show U.1.ι (g.homeomorph.symm (g.homeomorph u)) = x
           rw [g.homeomorph.symm_apply_apply u]
           rfl
-      change d.U = U.val
+      show d.U = U.1
       apply TopologicalSpace.Opens.ext
       exact d.image.trans hrange
     }
-  exact ⟨e, fun s ↦ (sectionImageComponentData f s.val s.property).image⟩
+  exact ⟨e, fun s ↦ (sectionImageComponentData f s.1 s.2).image⟩
 
 /-- At most one section of a separated unramified morphism passes through a given point of its
 source. -/
@@ -234,7 +234,7 @@ public theorem section_eq_of_common_point {X Y : Scheme.{u}}
   have hxa : x ∈ connectedComponent a := ha ▸ hxU
   have hxb : x ∈ connectedComponent b := hb ▸ hxV
   have hUV : U = V := TopologicalSpace.Opens.ext (by
-    change (U : Set X) = (V : Set X)
+    show (U : Set X) = (V : Set X)
     rw [ha, hb, connectedComponent_eq hxa, connectedComponent_eq hxb])
   subst V
   have : IsIso (U.ι ≫ f) := isIso_ι_comp_of_factor hs hfac

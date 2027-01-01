@@ -99,11 +99,11 @@ private noncomputable def fiberPointEquiv
     {x : α // g x = y} ≃ {z : β // f z = y} := by
   have hmap (x : α) : f (h x) = g x := congrFun hcomp x
   let φ : {x : α // g x = y} → {z : β // f z = y} := fun x =>
-    ⟨h x.val, (hmap x.val).trans x.property⟩
+    ⟨h x.1, (hmap x.1).trans x.2⟩
   have hφ : Function.Bijective φ := by
     refine ⟨fun x x' he => Subtype.ext (hbij.1 (congrArg Subtype.val he)), fun z => ?_⟩
-    obtain ⟨x, hx⟩ := hbij.2 z.val
-    exact ⟨⟨x, (hmap x).symm.trans ((congrArg f hx).trans z.property)⟩, Subtype.ext hx⟩
+    obtain ⟨x, hx⟩ := hbij.2 z.1
+    exact ⟨⟨x, (hmap x).symm.trans ((congrArg f hx).trans z.2)⟩, Subtype.ext hx⟩
   exact Equiv.ofBijective φ hφ
 
 private theorem finite_normalization_fiber
@@ -119,9 +119,9 @@ private theorem finite_normalization_fiber
   apply Finite.of_equiv {z : N // z ∈ ν.base ⁻¹' ({x} : Set X)}
   exact Equiv.ofBijective
     (fun z : {z : N // ν z = x} =>
-      (⟨z.val, by simpa using z.property⟩ : {z : N // z ∈ ν.base ⁻¹' ({x} : Set X)}))
+      (⟨z.1, by simpa using z.2⟩ : {z : N // z ∈ ν.base ⁻¹' ({x} : Set X)}))
     ⟨fun _ _ h => Subtype.ext (congrArg Subtype.val h),
-      fun z => ⟨⟨z.val, by simpa using z.property⟩, rfl⟩⟩
+      fun z => ⟨⟨z.1, by simpa using z.2⟩, rfl⟩⟩
 
 -- Prime-by-prime residue field comparison across the separable closure uses a large tensor map.
 private noncomputable def residueFieldAlgEquivOfField
@@ -333,7 +333,7 @@ private theorem tensorMap_pow_mem_range
     toRingEquiv := (Algebra.TensorProduct.comm L m B).toRingEquiv
     commutes' := by
       intro x
-      change (Algebra.TensorProduct.comm L m B) (x ⊗ₜ[L] 1) = 1 ⊗ₜ[L] x
+      show (Algebra.TensorProduct.comm L m B) (x ⊗ₜ[L] 1) = 1 ⊗ₜ[L] x
       rw [Algebra.TensorProduct.comm_tmul] }
   let ι : B →ₐ[L] C := IsScalarTower.toAlgHom L B C
   have hmap :
@@ -342,7 +342,8 @@ private theorem tensorMap_pow_mem_range
       (e₂.symm.toRingEquiv.toRingHom.comp (algebraMap B C)) := by
     apply RingHom.ext
     intro z
-    refine TensorProduct.inductionOn z ?_ ?_
+    refine TensorProduct.induction_on z ?_ ?_ ?_
+    · simp
     · intro x y
       simp [e, e₂, B, C, D, Algebra.smul_def]
     · intro z₁ z₂ hz₁ hz₂
@@ -357,7 +358,7 @@ private theorem tensorMap_pow_mem_range
         (AlgHom.id k l)) c = e.symm (e₂.symm (algebraMap B C c)) :=
           congrArg (fun f => f c) hmap
     _ = a ^ (ringExpChar L) ^ n := by
-      change e.symm (e₂.symm (c ⊗ₜ[L] (1 : m))) = a ^ (ringExpChar L) ^ n
+      show e.symm (e₂.symm (c ⊗ₜ[L] (1 : m))) = a ^ (ringExpChar L) ^ n
       simpa [q] using hh
 
 
@@ -391,7 +392,7 @@ private theorem universallyInjective_specMap_of_pow_mem_range
     ψ₁ b ^ (ringExpChar k) ^ n = ψ₁ (b ^ (ringExpChar k) ^ n) := by simp
     _ = ψ₁ (f a) := by rw [ha]
     _ = ψ₂ (f a) := by
-      change ψ₁.hom (f.toRingHom a) = ψ₂.hom (f.toRingHom a)
+      show ψ₁.hom (f.toRingHom a) = ψ₂.hom (f.toRingHom a)
       simpa only [RingHom.comp_apply] using
         congrArg (fun h : A →+* T => h a) hψ'
     _ = ψ₂ (b ^ (ringExpChar k) ^ n) := by rw [ha]
@@ -457,7 +458,7 @@ private theorem isPurelyInseparable_residueField_of_residueFieldMap
     have hmaps := residueFieldMap_congr
       (hlocal.symm ▸ (Spec.map (CommRingCat.ofHom β.toRingHom)).prop p)
       ((Spec.map (CommRingCat.ofHom β.toRingHom)).prop p) hlocal
-    change IsLocalRing.ResidueField.map
+    show IsLocalRing.ResidueField.map
         (CommRingCat.Hom.hom ((Spec.map (CommRingCat.ofHom β.toRingHom)).stalkMap p)) = _
     have hcomp :
         IsLocalRing.ResidueField.map
@@ -646,7 +647,7 @@ private theorem finite_residueField_of_quasiFiniteAt
   let : Algebra R K := (Y.residue (f x)).hom.toAlgebra
   let : IsScalarTower R K L := IsScalarTower.of_algebraMap_eq' (by
     ext a
-    change (f.residueFieldMap x).hom ((Y.residue (f x)).hom a) =
+    show (f.residueFieldMap x).hom ((Y.residue (f x)).hom a) =
       (X.residue x).hom (φ a)
     have h := congrArg (fun g : CommRingCat.Hom R L => g.hom a)
       (Scheme.residue_residueFieldMap (f := f) x)
@@ -656,13 +657,13 @@ private theorem finite_residueField_of_quasiFiniteAt
 
 private noncomputable abbrev fiberSepDegree {X Y : Scheme.{u}} (f : X ⟶ Y)
     (y : Y) (z : {z : X // f z = y}) : Cardinal.{u} :=
-  let := (((Y.residueFieldCongr z.property).inv ≫ f.residueFieldMap z.val).hom).toAlgebra
-  Field.sepDegree (Y.residueField y) (X.residueField z.val)
+  let := (((Y.residueFieldCongr z.2).inv ≫ f.residueFieldMap z.1).hom).toAlgebra
+  Field.sepDegree (Y.residueField y) (X.residueField z.1)
 
 private theorem spec_fiberMap {X Y : Scheme.{u}} (f : X ⟶ Y)
     (y : Y) (z : {z : X // f z = y}) :
-    Spec.map ((Y.residueFieldCongr z.property).inv ≫ f.residueFieldMap z.val) ≫
-      Y.fromSpecResidueField y = X.fromSpecResidueField z.val ≫ f := by
+    Spec.map ((Y.residueFieldCongr z.2).inv ≫ f.residueFieldMap z.1) ≫
+      Y.fromSpecResidueField y = X.fromSpecResidueField z.1 ≫ f := by
   simp [Spec.map_comp, Scheme.residueFieldCongr_inv]
 
 private theorem fiberSepDegree_eq_of_spec {X Y : Scheme.{u}} (f : X ⟶ Y)
@@ -702,8 +703,8 @@ private noncomputable abbrev fiberDegreeCard {X Y : Scheme.{u}} (f : X ⟶ Y) (y
 
 private theorem finite_fiber_residueField {X Y : Scheme.{u}} (f : X ⟶ Y)
     [LocallyQuasiFinite f] (y : Y) (z : {z : X // f z = y}) :
-    letI := (((Y.residueFieldCongr z.property).inv ≫ f.residueFieldMap z.val).hom).toAlgebra
-    Module.Finite (Y.residueField y) (X.residueField z.val) := by
+    letI := (((Y.residueFieldCongr z.2).inv ≫ f.residueFieldMap z.1).hom).toAlgebra
+    Module.Finite (Y.residueField y) (X.residueField z.1) := by
   rcases z with ⟨z, rfl⟩
   convert finite_residueField_of_quasiFiniteAt f z (Scheme.Hom.quasiFiniteAt f z) using 1
   congr 2
@@ -711,31 +712,31 @@ private theorem finite_fiber_residueField {X Y : Scheme.{u}} (f : X ⟶ Y)
 private theorem fiberSepDegree_comp {X Y Z : Scheme.{u}}
     (f : X ⟶ Y) (g : Y ⟶ Z) [LocallyQuasiFinite g]
     (hf : UniversallyInjective f) (z : Z) (x : {x : X // (f ≫ g) x = z}) :
-    fiberSepDegree (f ≫ g) z x = fiberSepDegree g z ⟨f x.val, x.property⟩ := by
-  let : Algebra (Z.residueField z) (Y.residueField (f x.val)) :=
-    (((Z.residueFieldCongr x.property).inv ≫ g.residueFieldMap (f x.val)).hom).toAlgebra
-  let : Algebra (Y.residueField (f x.val)) (X.residueField x.val) :=
-    (f.residueFieldMap x.val).hom.toAlgebra
-  let : Algebra (Z.residueField z) (X.residueField x.val) :=
-    (((Z.residueFieldCongr x.property).inv ≫ (f ≫ g).residueFieldMap x.val).hom).toAlgebra
-  let : IsScalarTower (Z.residueField z) (Y.residueField (f x.val))
-      (X.residueField x.val) := IsScalarTower.of_algebraMap_eq fun a => by
-    change (((Z.residueFieldCongr x.property).inv ≫ (f ≫ g).residueFieldMap x.val).hom) a =
-      (f.residueFieldMap x.val).hom
-        ((((Z.residueFieldCongr x.property).inv ≫ g.residueFieldMap (f x.val)).hom) a)
-    have h : (Z.residueFieldCongr x.property).inv ≫ (f ≫ g).residueFieldMap x.val =
-        ((Z.residueFieldCongr x.property).inv ≫ g.residueFieldMap (f x.val)) ≫
-          f.residueFieldMap x.val := by
+    fiberSepDegree (f ≫ g) z x = fiberSepDegree g z ⟨f x.1, x.2⟩ := by
+  let : Algebra (Z.residueField z) (Y.residueField (f x.1)) :=
+    (((Z.residueFieldCongr x.2).inv ≫ g.residueFieldMap (f x.1)).hom).toAlgebra
+  let : Algebra (Y.residueField (f x.1)) (X.residueField x.1) :=
+    (f.residueFieldMap x.1).hom.toAlgebra
+  let : Algebra (Z.residueField z) (X.residueField x.1) :=
+    (((Z.residueFieldCongr x.2).inv ≫ (f ≫ g).residueFieldMap x.1).hom).toAlgebra
+  let : IsScalarTower (Z.residueField z) (Y.residueField (f x.1))
+      (X.residueField x.1) := IsScalarTower.of_algebraMap_eq fun a => by
+    show (((Z.residueFieldCongr x.2).inv ≫ (f ≫ g).residueFieldMap x.1).hom) a =
+      (f.residueFieldMap x.1).hom
+        ((((Z.residueFieldCongr x.2).inv ≫ g.residueFieldMap (f x.1)).hom) a)
+    have h : (Z.residueFieldCongr x.2).inv ≫ (f ≫ g).residueFieldMap x.1 =
+        ((Z.residueFieldCongr x.2).inv ≫ g.residueFieldMap (f x.1)) ≫
+          f.residueFieldMap x.1 := by
       rw [Scheme.residueFieldMap_comp]
       exact (Category.assoc _ _ _).symm
-    exact congrArg (fun h : Z.residueField z ⟶ X.residueField x.val => h.hom a) h
-  let : IsPurelyInseparable (Y.residueField (f x.val)) (X.residueField x.val) :=
+    exact congrArg (fun h : Z.residueField z ⟶ X.residueField x.1 => h.hom a) h
+  let : IsPurelyInseparable (Y.residueField (f x.1)) (X.residueField x.1) :=
     RingHom.isPurelyInseparable_algebraMap_iff.mp
-      (residueFieldMap_isPurelyInseparable_of_universallyInjective f hf x.val)
-  let : Module.Finite (Z.residueField z) (Y.residueField (f x.val)) :=
-    finite_fiber_residueField g z ⟨f x.val, x.property⟩
+      (residueFieldMap_isPurelyInseparable_of_universallyInjective f hf x.1)
+  let : Module.Finite (Z.residueField z) (Y.residueField (f x.1)) :=
+    finite_fiber_residueField g z ⟨f x.1, x.2⟩
   exact (sepDegree_eq_of_isPurelyInseparable_top (Z.residueField z)
-    (Y.residueField (f x.val)) (X.residueField x.val)).symm
+    (Y.residueField (f x.1)) (X.residueField x.1)).symm
 
 private theorem fiberDegreeCard_comp {X Y Z : Scheme.{u}}
     (f : X ⟶ Y) (g : Y ⟶ Z) [LocallyQuasiFinite g]
@@ -834,20 +835,20 @@ private theorem tripletTensorTo_isIso_residueFieldMap {X Y S : Scheme.{u}}
 private noncomputable def pullbackFiberEquiv {X Y S : Scheme.{u}}
     (f : X ⟶ S) (g : Y ⟶ S) (y : Y) :
     (Σ z : {z : X // f z = g y},
-      Spec (tripletTensorRing (Scheme.Pullback.Triplet.mk' z.val y z.property))) ≃
+      Spec (tripletTensorRing (Scheme.Pullback.Triplet.mk' z.1 y z.2))) ≃
         {w : (pullback f g : Scheme.{u}) // pullback.snd f g w = y} := by
   classical
   let F : (Σ z : {z : X // f z = g y},
-      Spec (tripletTensorRing (Scheme.Pullback.Triplet.mk' z.val y z.property))) →
+      Spec (tripletTensorRing (Scheme.Pullback.Triplet.mk' z.1 y z.2))) →
         {w : (pullback f g : Scheme.{u}) // pullback.snd f g w = y} := fun z =>
-    ⟨tripletTensorTo (Scheme.Pullback.Triplet.mk' z.1.val y z.1.property) z.2,
+    ⟨tripletTensorTo (Scheme.Pullback.Triplet.mk' z.1.1 y z.1.2) z.2,
       tripletTensorTo_snd_apply _ _⟩
   apply Equiv.ofBijective F
   constructor
   · rintro ⟨z, p⟩ ⟨z', p'⟩ h
     have hz : z = z' := by
       apply Subtype.ext
-      have hfst := congrArg (fun w => pullback.fst f g w.val) h
+      have hfst := congrArg (fun w => pullback.fst f g w.1) h
       simpa only [F, tripletTensorTo_fst_apply, Scheme.Pullback.Triplet.mk'_x] using hfst
     subst z'
     congr 1
@@ -859,23 +860,23 @@ private noncomputable def pullbackFiberEquiv {X Y S : Scheme.{u}}
       exact (T.snd_SpecTensorTo_apply p).symm.trans hw
     let z : {z : X // f z = g y} :=
       ⟨T.x, T.hx.trans (T.hy.symm.trans (congrArg g hTy))⟩
-    have hT : T = Scheme.Pullback.Triplet.mk' z.val y z.property :=
+    have hT : T = Scheme.Pullback.Triplet.mk' z.1 y z.2 :=
       Scheme.Pullback.Triplet.ext rfl hTy
     obtain ⟨a, ha⟩ := (Spec.map (tripletTensorIso T).inv).homeomorph.surjective p
     clear_value z
     subst T
     simp only [Scheme.Hom.homeomorph_apply] at ha
     refine ⟨⟨z, a⟩, Subtype.ext ?_⟩
-    change (Scheme.Pullback.Triplet.mk' z.val y z.property).SpecTensorTo
+    change (Scheme.Pullback.Triplet.mk' z.1 y z.2).SpecTensorTo
       (Spec.map (tripletTensorIso _).inv a) = w
     rw [ha]
     exact hp
 
 private theorem pullbackFiberEquiv_apply {X Y S : Scheme.{u}}
     (f : X ⟶ S) (g : Y ⟶ S) (y : Y) (z : {z : X // f z = g y})
-    (p : Spec (tripletTensorRing (Scheme.Pullback.Triplet.mk' z.val y z.property))) :
+    (p : Spec (tripletTensorRing (Scheme.Pullback.Triplet.mk' z.1 y z.2))) :
     pullbackFiberEquiv f g y ⟨z, p⟩ =
-      ⟨tripletTensorTo (Scheme.Pullback.Triplet.mk' z.val y z.property) p,
+      ⟨tripletTensorTo (Scheme.Pullback.Triplet.mk' z.1 y z.2) p,
         tripletTensorTo_snd_apply _ _⟩ := by
   apply Subtype.ext
   rfl
@@ -939,15 +940,15 @@ the base-changed morphism: a type whose cardinality is the separable degree at t
 corresponding point of the fibre. -/
 private noncomputable abbrev tripletWeight {X Y S : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ S)
     (y : Y) (z : {z : X // f z = g y})
-    (p : Spec (tripletTensorRing (Scheme.Pullback.Triplet.mk' z.val y z.property))) : Type u :=
+    (p : Spec (tripletTensorRing (Scheme.Pullback.Triplet.mk' z.1 y z.2))) : Type u :=
   (fiberSepDegree (pullback.snd f g) y (pullbackFiberEquiv f g y ⟨z, p⟩)).ord.ToType
 
 /-- The weight that a prime of the triplet tensor algebra contributes to the degree count is
 the separable degree, over the residue field at `y`, of the residue field at that prime. -/
 private theorem tripletWeight_eq_sepDegree {X Y S : Scheme.{u}}
     (f : X ⟶ S) (g : Y ⟶ S) (y : Y) (z : {z : X // f z = g y})
-    (p : Spec (tripletTensorRing (Scheme.Pullback.Triplet.mk' z.val y z.property))) :
-    letI T := Scheme.Pullback.Triplet.mk' z.val y z.property
+    (p : Spec (tripletTensorRing (Scheme.Pullback.Triplet.mk' z.1 y z.2))) :
+    letI T := Scheme.Pullback.Triplet.mk' z.1 y z.2
     letI : p.asIdeal.IsPrime := p.isPrime
     letI := (((S.residueFieldCongr T.hx).inv ≫ f.residueFieldMap T.x).hom).toAlgebra
     letI := (((S.residueFieldCongr T.hy).inv ≫ g.residueFieldMap T.y).hom).toAlgebra
@@ -957,7 +958,7 @@ private theorem tripletWeight_eq_sepDegree {X Y S : Scheme.{u}}
       Field.sepDegree (Y.residueField T.y) p.asIdeal.ResidueField := by
   simp only [tripletWeight, Cardinal.mk_toType, Cardinal.card_ord]
   rw [pullbackFiberEquiv_apply f g y z p]
-  exact tripletTensorTo_sepDegree (Scheme.Pullback.Triplet.mk' z.val y z.property) p
+  exact tripletTensorTo_sepDegree (Scheme.Pullback.Triplet.mk' z.1 y z.2) p
 
 /-- `tripletWeight_eq_sepDegree` with the prime named as a prime of the tensor product of the
 residue fields rather than as a point of its spectrum.  The two spellings agree definitionally;
@@ -965,14 +966,14 @@ restating the equation once here is what lets the degree count below be matched 
 `sepDegree_eq_sum_residueField_tensor` without unfolding either side again. -/
 private theorem mk_tripletWeight {X Y S : Scheme.{u}}
     (f : X ⟶ S) (g : Y ⟶ S) (y : Y) (z : {z : X // f z = g y}) :
-    letI : Algebra (S.residueField (g y)) (X.residueField z.val) :=
-      (((S.residueFieldCongr z.property).inv ≫ f.residueFieldMap z.val).hom).toAlgebra
+    letI : Algebra (S.residueField (g y)) (X.residueField z.1) :=
+      (((S.residueFieldCongr z.2).inv ≫ f.residueFieldMap z.1).hom).toAlgebra
     letI : Algebra (S.residueField (g y)) (Y.residueField y) :=
       (((S.residueFieldCongr (show g y = g y from rfl)).inv ≫
         g.residueFieldMap y).hom).toAlgebra
     letI : Algebra (Y.residueField y) (TensorProduct (S.residueField (g y))
-        (X.residueField z.val) (Y.residueField y)) := Algebra.TensorProduct.rightAlgebra
-    ∀ p : PrimeSpectrum (TensorProduct (S.residueField (g y)) (X.residueField z.val)
+        (X.residueField z.1) (Y.residueField y)) := Algebra.TensorProduct.rightAlgebra
+    ∀ p : PrimeSpectrum (TensorProduct (S.residueField (g y)) (X.residueField z.1)
         (Y.residueField y)),
       Cardinal.mk (tripletWeight f g y z p) =
         Field.sepDegree (Y.residueField y) p.asIdeal.ResidueField := by
@@ -987,14 +988,14 @@ fields at its primes. -/
 private theorem mk_fiberSepDegree_eq_mk_sigma_tripletTensor {X Y S : Scheme.{u}}
     (f : X ⟶ S) (g : Y ⟶ S) [LocallyQuasiFinite f] (y : Y) (z : {z : X // f z = g y}) :
     Cardinal.mk (fiberSepDegree f (g y) z).ord.ToType =
-      Cardinal.mk (Σ p : Spec (tripletTensorRing (Scheme.Pullback.Triplet.mk' z.val y z.property)),
+      Cardinal.mk (Σ p : Spec (tripletTensorRing (Scheme.Pullback.Triplet.mk' z.1 y z.2)),
         tripletWeight f g y z p) := by
   classical
   let k := S.residueField (g y)
   let l := Y.residueField y
-  let m := X.residueField z.val
+  let m := X.residueField z.1
   let : Algebra k m :=
-    (((S.residueFieldCongr z.property).inv ≫ f.residueFieldMap z.val).hom).toAlgebra
+    (((S.residueFieldCongr z.2).inv ≫ f.residueFieldMap z.1).hom).toAlgebra
   let : Algebra k l :=
     (((S.residueFieldCongr (show g y = g y from rfl)).inv ≫
       g.residueFieldMap y).hom).toAlgebra
@@ -1114,7 +1115,7 @@ public theorem numberOfGeometricBranches_baseChange_fieldExtension
       fiberDegreeCard (pullback.snd νX (pullback.fst OX.hom g)) yY := by
     rw [← he]
     exact (fiberDegreeCard_comp e.hom φ inferInstance e.hom.homeomorph.bijective yY).symm
-  change Cardinal.toENat (fiberDegreeCard νX x) = Cardinal.toENat (fiberDegreeCard νY yY)
+  show Cardinal.toENat (fiberDegreeCard νX x) = Cardinal.toENat (fiberDegreeCard νY yY)
   rw [hcards, hcards', ← fiberDegreeCard_pullback]
   congr 2
   exact hy.symm

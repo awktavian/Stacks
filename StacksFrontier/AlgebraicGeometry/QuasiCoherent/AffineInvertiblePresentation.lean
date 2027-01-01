@@ -118,8 +118,9 @@ instance search, which works at `reducible` transparency, sees through neither. 
 declared in `StacksFrontier/AlgebraicGeometry/QuasiCoherent/AffineReconstruction.lean` and
 `StacksFrontier/AlgebraicGeometry/QuasiCoherent/ReconstructionGlobalIso.lean`. -/
 attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
-  AlgebraicGeometry.Scheme.Modules AlgebraicGeometry.Scheme.Modules.Hom
-  AlgebraicGeometry.Scheme.Modules.instCategory
+  AlgebraicGeometry.SheafedSpace.sheaf AlgebraicGeometry.Scheme.Modules
+  AlgebraicGeometry.Scheme.Modules.Hom AlgebraicGeometry.Scheme.Modules.instCategory
+  CategoryTheory.sheafCompose TopCat.Sheaf
 
 /-- **An invertible sheaf of modules on `Spec R` is the sheaf associated to an invertible
 `R`-module.**
@@ -130,7 +131,7 @@ invertibility is the chain Tag 0B8M (invertible is finite locally free of rank o
 (finite local freeness of rank one passes through the tilde dictionary) and Tag 0B8I (a module
 finite locally free of rank one is invertible). -/
 theorem exists_module_invertible_iso_tilde (R : CommRingCat.{u}) (F : (Spec R).Modules)
-    (hF : Stacks.SheafOfModules.IsInvertible (Spec R).presheaf (Spec R).ringCatSheaf.property F) :
+    (hF : Stacks.SheafOfModules.IsInvertible (Spec R).presheaf (Spec R).ringCatSheaf.2 F) :
     ∃ M : ModuleCat.{u} R, Module.Invertible R M ∧ Nonempty (tilde M ≅ F) := by
   have hF' := hF
   have hqc : F.IsQuasicoherent :=
@@ -160,12 +161,12 @@ sheaves.  Transporting `N` to `Spec Γ(W, ⊤)` along `W.isoSpec.inv` keeps it i
 images cancel. -/
 theorem exists_module_invertible_iso_pullback_tilde (W : Scheme.{u}) [IsAffine W]
     (N : SheafOfModules.{u} W.ringCatSheaf)
-    (hN : Stacks.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.property N) :
+    (hN : Stacks.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.2 N) :
     ∃ M : ModuleCat.{u} Γ(W, ⊤), Module.Invertible Γ(W, ⊤) M ∧
       Nonempty (N ≅ (Stacks.RingedSpace.pullbackFunctor
         W.isoSpec.hom.toLRSHom.toShHom).obj (tilde M)) := by
   have hF : Stacks.SheafOfModules.IsInvertible (Spec Γ(W, ⊤)).presheaf
-      (Spec Γ(W, ⊤)).ringCatSheaf.property ((Scheme.Modules.pullback W.isoSpec.inv).obj N) :=
+      (Spec Γ(W, ⊤)).ringCatSheaf.2 ((Scheme.Modules.pullback W.isoSpec.inv).obj N) :=
     @Stacks.RingedSpace.modulePullback_isInvertible _ _ W.isoSpec.inv.toLRSHom.toShHom N hN
   obtain ⟨M, hM, ⟨e⟩⟩ := exists_module_invertible_iso_tilde Γ(W, ⊤) _ hF
   refine ⟨M, hM, ⟨?_⟩⟩
@@ -185,7 +186,7 @@ The module is not identified with a base change of the module belonging to `N`; 
 implementation notes of this file. -/
 theorem exists_module_invertible_iso_pullback_tilde_of_hom {W W' : Scheme.{u}} [IsAffine W']
     (k : W' ⟶ W) (N : SheafOfModules.{u} W.ringCatSheaf)
-    (hN : Stacks.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.property N) :
+    (hN : Stacks.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.2 N) :
     ∃ M : ModuleCat.{u} Γ(W', ⊤), Module.Invertible Γ(W', ⊤) M ∧
       Nonempty ((Scheme.Modules.pullback k).obj N ≅ (Stacks.RingedSpace.pullbackFunctor
         W'.isoSpec.hom.toLRSHom.toShHom).obj (tilde M)) :=

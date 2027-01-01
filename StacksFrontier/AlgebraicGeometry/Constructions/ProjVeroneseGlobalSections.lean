@@ -43,6 +43,8 @@ open _root_.AlgebraicGeometry.ProjectiveSpectrum.Proj (twistGrading twistingShea
 
 namespace Stacks.Veronese
 
+attribute [local instance_reducible] TopCat.Sheaf
+attribute [local instance_reducible] ProjectiveSpectrum.top
 attribute [local instance] ProjectiveSpectrum.isPrime
 
 universe u w
@@ -55,7 +57,7 @@ public theorem associatedModuleSheafMap_degreeZeroToGlobalSections {A P Q : Type
     [SetLike υ Q] [AddSubgroupClass υ Q] (𝒬 : ℤ → υ) [Decomposition 𝒬] [SetLike.GradedSMul 𝒜 𝒬]
     (φ : P →ₗ[A] Q) (hφ : ∀ i (m : P), m ∈ ℒ i → φ m ∈ 𝒬 i) (m : ℒ 0) :
     (associatedModuleSheafMap 𝒜 ℒ 𝒬 φ hφ).val.app (op ⊤) (degreeZeroToGlobalSections 𝒜 ℒ m) =
-      degreeZeroToGlobalSections 𝒜 𝒬 ⟨φ m, hφ 0 m m.property⟩ :=
+      degreeZeroToGlobalSections 𝒜 𝒬 ⟨φ m, hφ 0 m m.2⟩ :=
   Subtype.ext <| funext fun _ => LocalizedModule.map_mk _ _ _ _
 
 variable {S : Type u} {σ : Type w} [CommRing S]
@@ -177,12 +179,12 @@ public theorem associatedModuleSheafVeroneseIso_degreeZeroToGlobalSections (d : 
   let := veroneseModuleGradingDecomposition 𝒮 𝒦 d hd
   let ι := { a : S × ℕ // 0 < a.2 ∧ a.1 ∈ 𝒮 a.2 }
   let W : ι → Opens (ProjectiveSpectrum.top 𝒮) :=
-    fun a => ProjectiveSpectrum.basicOpen 𝒮 a.val.1
+    fun a => ProjectiveSpectrum.basicOpen 𝒮 a.1.1
   have heq : Set.range W = positiveBasicOpenSet (𝒮 := 𝒮) := by
     ext V
     constructor
     · rintro ⟨a, rfl⟩
-      exact ⟨a.val.1, a.val.2, a.property.1, a.property.2, rfl⟩
+      exact ⟨a.1.1, a.1.2, a.2.1, a.2.2, rfl⟩
     · rintro ⟨g, k, hk, hg, rfl⟩
       exact ⟨⟨(g, k), hk, hg⟩, rfl⟩
   have hW : Opens.IsBasis (Set.range W) := by
@@ -194,7 +196,7 @@ public theorem associatedModuleSheafVeroneseIso_degreeZeroToGlobalSections (d : 
         (veroneseModuleGrading 𝒮 𝒦 d))) W hW _ _ fun a hle =>
     (moduleSheafHom_app_restrict (associatedModuleSheafVeroneseIso 𝒮 𝒦 d hd).hom hle _).trans
       (associatedModuleSheafVeroneseIso_degreeZeroToGlobalSections_chart 𝒮 𝒦 d hd mb hmb
-        a.val.1 a.property.1 a.property.2)
+        a.1.1 a.2.1 a.2.2)
 
 /-- Two additive maps out of a subgroup-like `V`, whose members are exactly the elements of
 `AddSubgroup.closure s`, agree once they agree on the elements of `s`. -/
@@ -203,7 +205,7 @@ private theorem addMonoidHom_eq_of_mem_closure {G N T : Type*} [AddGroup G] [Add
     (hV : ∀ x, x ∈ V ↔ x ∈ AddSubgroup.closure s) {L R : V →+ N}
     (h : ∀ x (_ : x ∈ s) (hxV : x ∈ V), L ⟨x, hxV⟩ = R ⟨x, hxV⟩) (x : V) : L x = R x := by
   suffices ∀ y (_ : y ∈ AddSubgroup.closure s) (hyV : y ∈ V), L ⟨y, hyV⟩ = R ⟨y, hyV⟩ from
-    this x.val ((hV x.val).mp x.property) x.property
+    this x.1 ((hV x.1).mp x.2) x.2
   intro y hyc
   induction hyc using AddSubgroup.closure_induction with
   | mem y hy => exact h y hy
@@ -274,7 +276,7 @@ public theorem veroneseShiftedModuleIso_degreeZeroToGlobalSections (d : ℕ) (hd
   let mb : veroneseSubmodule 𝒮 (shiftedGrading 𝒨 (n * d)) d :=
     (veroneseModuleShiftEquiv 𝒮 𝒨 d n).symm ⟨m, hmV⟩
   have hmb : mb ∈ veroneseModuleGrading 𝒮 (shiftedGrading 𝒨 (n * d)) d 0 := by
-    change m ∈ 𝒨 (0 * (d : ℤ) + n * d)
+    show m ∈ 𝒨 (0 * (d : ℤ) + n * d)
     simpa only [zero_mul, zero_add] using hm
   refine (trans_mapIso_app_modulesPullbackUnit (veroneseProjIso 𝒮 d hd).hom _
     (veroneseShiftedSheafIso 𝒮 𝒨 d hd n)
@@ -383,12 +385,12 @@ public theorem veroneseTwistingSheafIso_degreeSection (d : ℕ) (hd : 0 < d) (n 
   let := veroneseModuleGradingDecomposition 𝒮 (twistGradingAddSubgroup 𝒮 (n * d)) d hd
   have h0 : (a : S) ∈ twistGrading (S := S) 𝒮 ((n : ℤ) * d) 0 := by
     have := (mem_twistGrading_mul_iff 𝒮 d hd (n : ℤ) 0 (a : S)).2
-    simp only [zero_mul, zero_add, Nat.cast_nonneg, ite_true, Int.toNat_natCast] at this
+    simp only [zero_mul, zero_add, Nat.cast_nonneg, if_true, Int.toNat_natCast] at this
     simpa using this ha
   let mb : veroneseSubmodule 𝒮 (twistGradingAddSubgroup 𝒮 ((n : ℤ) * d)) d :=
     ⟨a, coe_mem_veroneseSubmodule_twist 𝒮 d (n : ℤ) a⟩
   have hmb : mb ∈ veroneseModuleGrading 𝒮 (twistGradingAddSubgroup 𝒮 ((n : ℤ) * d)) d 0 := by
-    change (a : S) ∈ twistGradingAddSubgroup 𝒮 ((n : ℤ) * d) (0 * (d : ℤ))
+    show (a : S) ∈ twistGradingAddSubgroup 𝒮 ((n : ℤ) * d) (0 * (d : ℤ))
     simpa [twistGradingAddSubgroup] using h0
   refine (congrArg (fun t => (veroneseTwistingSheafIso 𝒮 d hd n).hom.val.app (op ⊤) t)
     (eqToHom_twistingSheaf_degreeZeroToGlobalSections 𝒮 (Nat.cast_mul n d) (a : S) _ h0)).trans ?_

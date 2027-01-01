@@ -65,8 +65,7 @@ quasi-coherent here, so by [Stacks, Tag 01XZ]
 Noetherian and that `F'` is of finite type.
 
 The first is now proved, in the setting of the tag: `isLocallyNoetherian_scheme` in
-`StacksFrontier/AlgebraicGeometry/ProperAlgebraBaseChange/Basic.lean` derives it from `A`
-Noetherian,
+`StacksFrontier/AlgebraicGeometry/ProperAlgebraBaseChange/Basic.lean` derives it from `A` Noetherian,
 `B` of finite type over `A` and `f` proper, by the Hilbert basis theorem and the fact that a
 scheme locally of finite type over a locally Noetherian scheme is locally Noetherian, applied to
 the *proper* `f' : X' ⟶ Spec B` rather than to the affine `π`. So `isCoherent_descendedModule`
@@ -193,7 +192,7 @@ theorem finite_sections_descendedModule_of_finite_sections_realisation (V : X.Op
         have h := (E.inv.val.app (Opposite.op V)).hom.map_smul
           ((ρ.inv.hom.app (Opposite.op V)).hom t) x
         refine Eq.trans (congrArg (E.inv.val.app (Opposite.op V)).hom ?_) h
-        change (t • x : ((F.ungradedSheafModule hc).val.obj (Opposite.op V)))
+        show (t • x : ((F.ungradedSheafModule hc).val.obj (Opposite.op V)))
           = (ρ.hom.hom.app (Opposite.op V)).hom
               ((ρ.inv.hom.app (Opposite.op V)).hom t) • x
         rw [hρ] }
@@ -224,10 +223,10 @@ theorem isFiniteType_descendedModule_of_finite_sections
     (fun V : X.affineOpens => proj A B f ⁻¹ᵁ (V : X.Opens))
     (Stacks.AlgebraicGeometry.FinitePushforwardCoherent.isOpenCover_preimage_affineOpens
       (proj A B f))
-    (fun V => V.property.preimage (proj A B f)) fun V =>
+    (fun V => V.2.preimage (proj A B f)) fun V =>
       have := hsec V
-      isFiniteTildeOn_of_finite_specModule _ _ (V.property.preimage (proj A B f))
-        (Module.Finite.equiv (specSectionsEquiv _ (V.property.preimage (proj A B f))).symm)
+      isFiniteTildeOn_of_finite_specModule _ _ (V.2.preimage (proj A B f))
+        (Module.Finite.equiv (specSectionsEquiv _ (V.2.preimage (proj A B f))).symm)
 
 /-- **`F'` is coherent as soon as it is of finite type.**
 

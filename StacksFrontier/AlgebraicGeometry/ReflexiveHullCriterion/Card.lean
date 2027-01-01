@@ -50,7 +50,7 @@ variable (toRH : ToReflexiveHull.{u})
 
 /-- The module `F` is reflexive with respect to `toRH`: the map `F ⟶ F^∨∨` chosen by `toRH` is an
 isomorphism. -/
-abbrev IsReflexiveOf (X : Scheme.{u}) (F : X.Modules) : Prop := IsIso (toRH X F).val
+abbrev IsReflexiveOf (X : Scheme.{u}) (F : X.Modules) : Prop := IsIso (toRH X F).1
 
 /-- An integral locally Noetherian scheme. -/
 structure Situation where
@@ -74,7 +74,7 @@ def Form (X : Scheme.{u}) (P : ObjectProperty (CoherentModules X))
 
 /-- `Form` at reflexivity with respect to `toRH` and the maps chosen by `toRH`, unfolded. -/
 theorem form_eq (S : Situation.{u}) :
-    Form S.X (fun F => IsReflexiveOf toRH S.X F.obj) (fun F => (toRH S.X F).val) =
+    Form S.X (fun F => IsReflexiveOf toRH S.X F.obj) (fun F => (toRH S.X F).1) =
       { p : (Σ L : CoherentModules S.X ⥤
           ObjectProperty.FullSubcategory
             (C := ObjectProperty.FullSubcategory
@@ -84,7 +84,7 @@ theorem form_eq (S : Situation.{u}) :
         ∀ F : ObjectProperty.FullSubcategory
             (C := SheafOfModules.{u} (structureSheaf S.X.sheaf)) (fun M => M.IsCoherent),
           ∃ h : (p.1.obj F).obj.obj = dualSheaf (dualSheaf F.obj),
-            (p.2.unit.app F).hom ≫ eqToHom h = (toRH S.X F.obj).val } :=
+            (p.2.unit.app F).hom ≫ eqToHom h = (toRH S.X F.obj).1 } :=
   rfl
 
 /-- If the dual of every coherent module on `S.X` is coherent and reflexive, then the inclusion of
@@ -93,12 +93,12 @@ the coherent modules reflexive with respect to `toRH` has a left adjoint whose v
 noncomputable def cardReflexiveHullAdjunction (S : Situation.{u})
     (H : ∀ F : S.X.Modules, F.IsCoherent →
       (dualSheaf F).IsCoherent ∧ IsReflexive (dualSheaf F)) :
-    Form S.X (fun F => IsReflexiveOf toRH S.X F.obj) (fun F => (toRH S.X F).val) := by
+    Form S.X (fun F => IsReflexiveOf toRH S.X F.obj) (fun F => (toRH S.X F).1) := by
   have hpred : (fun F : CoherentModules S.X => IsReflexiveOf toRH S.X F.obj) =
       reflexiveProperty S.X :=
     funext fun F => congrArg IsIso (toReflexiveHull_eq S.X F.obj (toRH S.X F.obj))
-  have hmap : (fun F : S.X.Modules => (toRH S.X F).val) =
-      (fun F : S.X.Modules => (toReflexiveHull F).val) :=
+  have hmap : (fun F : S.X.Modules => (toRH S.X F).1) =
+      (fun F : S.X.Modules => (toReflexiveHull F).1) :=
     funext fun F => toReflexiveHull_eq S.X F (toRH S.X F)
   rw [hpred, hmap]
   exact reflexiveHullAdjunction_of_dualSheaf S.X H

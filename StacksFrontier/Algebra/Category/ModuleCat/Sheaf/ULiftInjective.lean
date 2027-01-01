@@ -79,24 +79,24 @@ theorem small_sheafify_obj_of_essentiallySmall (G : Subfunctor F)
   let e := equivSmallModel.{z} C
   refine small_of_injective (f := fun s : ((G.sheafify J).obj X) ↦
     (fun (Y : SmallModel.{z} C) (f : e.inverse.obj Y ⟶ X.unop) ↦
-      {x : G.obj (op (e.inverse.obj Y)) | x.val = F.map f.op s.val})) ?_
+      {x : G.obj (op (e.inverse.obj Y)) | x.1 = F.map f.op s.1})) ?_
   intro s s' h
-  refine Subtype.ext ((hF _ s.property).ext fun Y f hf ↦ ?_)
+  refine Subtype.ext ((hF _ s.2).ext fun Y f hf ↦ ?_)
   let i : e.inverse.obj (e.functor.obj Y) ≅ Y := e.unitIso.symm.app Y
-  have hf' : F.map (i.hom ≫ f).op s.val ∈ G.obj (op (e.inverse.obj (e.functor.obj Y))) := by
+  have hf' : F.map (i.hom ≫ f).op s.1 ∈ G.obj (op (e.inverse.obj (e.functor.obj Y))) := by
     rw [op_comp, F.map_comp, types_comp_apply]
     exact G.map i.hom.op hf
   have h₂ : ({x : G.obj (op (e.inverse.obj (e.functor.obj Y))) |
-      x.val = F.map (i.hom ≫ f).op s.val} : Set _) =
-      {x : G.obj (op (e.inverse.obj (e.functor.obj Y))) | x.val = F.map (i.hom ≫ f).op s'.val} :=
+      x.1 = F.map (i.hom ≫ f).op s.1} : Set _) =
+      {x : G.obj (op (e.inverse.obj (e.functor.obj Y))) | x.1 = F.map (i.hom ≫ f).op s'.1} :=
     congrFun (congrFun h (e.functor.obj Y)) (i.hom ≫ f)
-  have h₃ : (⟨F.map (i.hom ≫ f).op s.val, hf'⟩ : G.obj (op (e.inverse.obj (e.functor.obj Y)))) ∈
+  have h₃ : (⟨F.map (i.hom ≫ f).op s.1, hf'⟩ : G.obj (op (e.inverse.obj (e.functor.obj Y)))) ∈
       ({x : G.obj (op (e.inverse.obj (e.functor.obj Y))) |
-        x.val = F.map (i.hom ≫ f).op s'.val} : Set _) := by
+        x.1 = F.map (i.hom ≫ f).op s'.1} : Set _) := by
     rw [← h₂]
     rfl
   have h₄ := congrArg (F.map i.inv.op) h₃
-  simp only [← Functor.map_comp_apply, ← op_comp] at h₄
+  simp only [← FunctorToTypes.map_comp_apply, ← op_comp] at h₄
   rwa [Iso.inv_hom_id_assoc] at h₄
 
 end Smallness
@@ -146,7 +146,7 @@ theorem small_localClosure_obj (M : _root_.SheafOfModules.{w₁} R) (P : M.val.S
   have := small_sheafify_obj_of_essentiallySmall.{z} J P.toSubfunctor
     (isSheaf_forgetPresheaf M).isSeparated X
   exact small_of_injective (f := fun s : (localClosure M P).obj X =>
-    (⟨s.val, s.property⟩ : (P.toSubfunctor.sheafify J).obj X)) fun s s' h =>
+    (⟨s.1, s.2⟩ : (P.toSubfunctor.sheafify J).obj X)) fun s s' h =>
       Subtype.ext (congrArg Subtype.val h)
 
 omit [EssentiallySmall.{z, v₁, u₁} C] in
@@ -154,7 +154,7 @@ omit [EssentiallySmall.{z, v₁, u₁} C] in
 theorem mem_localClosure_submoduleGeneratedBy (M : _root_.SheafOfModules.{w₁} R) {U : Cᵒᵖ}
     (m : M.val.obj U) : m ∈ (localClosure M (submoduleGeneratedBy M.val m)).obj U :=
   J.superset_covering (fun Y g _ => by
-    change M.val.map g.op m ∈ (submoduleGeneratedBy M.val m).obj (op Y)
+    show M.val.map g.op m ∈ (submoduleGeneratedBy M.val m).obj (op Y)
     exact Submodule.subset_span ⟨g.op, rfl⟩) (J.top_mem U.unop)
 
 /-- The sectionwise range of a morphism out of a sheaf of modules with `z`-small sections has
@@ -220,7 +220,7 @@ theorem isSeparator_moduleULift_obj {G₀ : _root_.SheafOfModules.{z} R} (hG : I
     have hψ0 : ψ = 0 := by
       rw [hψ, ← hff.map_preimage ψ₁, hψ₂, Functor.map_zero, zero_comp]
     have hm : m = i.val.app X x := by
-      change m = P₁.ι.val.app X ((e₁.inv ≫ e₁.hom).val.app X ⟨m, hmem⟩)
+      show m = P₁.ι.val.app X ((e₁.inv ≫ e₁.hom).val.app X ⟨m, hmem⟩)
       rw [Iso.inv_hom_id]
       rfl
     rw [hm]

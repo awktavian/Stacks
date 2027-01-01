@@ -88,6 +88,8 @@ noncomputable def adjunctionUnit :
     O ⟶ (pushforwardRings008Y f).obj (invImageRings f O) :=
   (TopCat.Sheaf.pullbackPushforwardAdjunction RingCat.{u} f).unit.app O
 
+-- isDefEq transparency bump: `TopCat.Sheaf` against `Sheaf J RingCat`
+set_option backward.isDefEq.respectTransparency.types false in
 /-- The pushforward functor on sheaves of modules: from sheaves of `f⁻¹O`-modules on `X`
 to sheaves of `O`-modules on `Y`, where the `O`-module structure on `f_*F` comes by
 restriction of scalars along the canonical adjunction unit `O → f_*f⁻¹O`. -/

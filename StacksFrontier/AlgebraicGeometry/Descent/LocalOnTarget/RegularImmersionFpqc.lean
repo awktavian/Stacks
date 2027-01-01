@@ -222,13 +222,13 @@ theorem isLocallySpannedBy_of_kerGeneratedBy
     exact (mem_zeroLocus_iff_le_primeIdealOf htop _ y).mpr (hy ▸ hp)
   obtain ⟨U, hxU, r, f, hker, hseq⟩ := h (y : X) hx
   obtain ⟨g₀, gU, he, hxg⟩ :=
-    exists_basicOpen_le_affine_inter htop U.property (y : X) ⟨by trivial, hxU⟩
-  have hWU : X.basicOpen g₀ ≤ U.val := he ▸ X.basicOpen_le gU
+    exists_basicOpen_le_affine_inter htop U.2 (y : X) ⟨by trivial, hxU⟩
+  have hWU : X.basicOpen g₀ ≤ U.1 := he ▸ X.basicOpen_le gU
   have hWaff : IsAffineOpen (X.basicOpen g₀) := htop.basicOpen g₀
-  let _ : Algebra Γ(X, U.val) Γ(X, X.basicOpen g₀) :=
+  let _ : Algebra Γ(X, U.1) Γ(X, X.basicOpen g₀) :=
     (X.presheaf.map (homOfLE hWU).op).hom.toAlgebra
   have _ : IsLocalization.Away gU Γ(X, X.basicOpen g₀) :=
-    U.property.isLocalization_of_eq_basicOpen gU (homOfLE hWU) he
+    U.2.isLocalization_of_eq_basicOpen gU (homOfLE hWU) he
   have hflat : (X.presheaf.map (homOfLE hWU).op).hom.Flat :=
     IsLocalization.flat Γ(X, X.basicOpen g₀) (Submonoid.powers gU)
   have _ := htop.isLocalization_basicOpen g₀
@@ -303,17 +303,16 @@ private theorem exists_seq_ker_of_isPullback_of_isOpenImmersion
       ∀ {r : ℕ} (f : Fin r → A), Seq f → Seq fun i => φ (f i))
     {X Y U V : Scheme.{u}} (f : X ⟶ Y) (f' : U ⟶ V) (iU : U ⟶ X) (iV : V ⟶ Y)
     [IsOpenImmersion iV] [QuasiCompact f] (H : IsPullback f' iU iV f) (W : V.affineOpens)
-    {r : ℕ} {g : Fin r → Γ(V, W.val)} (hker : RingHom.ker (f'.app W.val).hom =
-        Ideal.span (Set.range g))
+    {r : ℕ} {g : Fin r → Γ(V, W.1)} (hker : RingHom.ker (f'.app W.1).hom = Ideal.span (Set.range g))
     (hseq : Seq g) :
-    ∃ (r : ℕ) (g' : Fin r → Γ(Y, iV ''ᵁ W.val)),
-      RingHom.ker (f.app (iV ''ᵁ W.val)).hom = Ideal.span (Set.range g') ∧ Seq g' := by
+    ∃ (r : ℕ) (g' : Fin r → Γ(Y, iV ''ᵁ W.1)),
+      RingHom.ker (f.app (iV ''ᵁ W.1)).hom = Ideal.span (Set.range g') ∧ Seq g' := by
   have : QuasiCompact f' := MorphismProperty.of_isPullback H.flip inferInstance
-  let e := (iV.appIso W.val).symm.commRingCatIsoToRingEquiv
+  let e := (iV.appIso W.1).symm.commRingCatIsoToRingEquiv
   refine ⟨r, fun a => e (g a), ?_, seq_of_ringEquiv hSeq e g hseq⟩
   have hk := Scheme.ker_ideal_of_isPullback_of_isOpenImmersion f f' iU iV H W
   rw [Scheme.Hom.ker_apply, Scheme.Hom.ker_apply, hker,
-    show ((iV.appIso W.val).inv).hom = e.toRingHom from rfl] at hk
+    show ((iV.appIso W.1).inv).hom = e.toRingHom from rfl] at hk
   have hh := congrArg (Ideal.map e.toRingHom) hk.symm
   rwa [Ideal.map_span, ← Set.range_comp,
     Ideal.map_comap_of_surjective e.toRingHom e.surjective] at hh
@@ -327,21 +326,19 @@ theorem kerGeneratedBy_of_forall_affine_pullback
     (hSeq : ∀ {A B : Type u} [CommRing A] [CommRing B] (φ : A →+* B), φ.Flat →
       ∀ {r : ℕ} (f : Fin r → A), Seq f → Seq fun i => φ (f i))
     {Z X : Scheme.{u}} (j : Z ⟶ X) [IsClosedImmersion j]
-    (h : ∀ x : X, ∃ U : X.affineOpens, x ∈ U.val ∧ KerGeneratedBy Seq (pullback.snd j U.val.ι)) :
+    (h : ∀ x : X, ∃ U : X.affineOpens, x ∈ U.1 ∧ KerGeneratedBy Seq (pullback.snd j U.1.ι)) :
     KerGeneratedBy Seq j := by
   intro x hx
   rw [j.isClosedEmbedding.isClosed_range.closure_eq] at hx
   obtain ⟨U, hxU, hU⟩ := h x
-  have _ : IsAffine U.val.toScheme := U.property
-  have hx' : (⟨x, hxU⟩ : U.val) ∈ closure (Set.range (pullback.snd j U.val.ι).base) :=
+  have _ : IsAffine U.1.toScheme := U.2
+  have hx' : (⟨x, hxU⟩ : U.1) ∈ closure (Set.range (pullback.snd j U.1.ι).base) :=
     subset_closure (by rw [Scheme.Pullback.range_snd]; exact hx)
   obtain ⟨V, hxV, r, f, hker, hseq⟩ := hU ⟨x, hxU⟩ hx'
   obtain ⟨r', g, hg, hs⟩ := exists_seq_ker_of_isPullback_of_isOpenImmersion hSeq j
-    (pullback.snd j U.val.ι) (pullback.fst j U.val.ι) U.val.ι (IsPullback.of_hasPullback j
-        U.val.ι).flip
+    (pullback.snd j U.1.ι) (pullback.fst j U.1.ι) U.1.ι (IsPullback.of_hasPullback j U.1.ι).flip
     V hker hseq
-  exact ⟨⟨U.val.ι ''ᵁ V.val, V.property.image_of_isOpenImmersion U.val.ι⟩, ⟨⟨x, hxU⟩, hxV, rfl⟩, r',
-      g, hg, hs⟩
+  exact ⟨⟨U.1.ι ''ᵁ V.1, V.2.image_of_isOpenImmersion U.1.ι⟩, ⟨⟨x, hxU⟩, hxV, rfl⟩, r', g, hg, hs⟩
 
 /-! ### The morphism property attached to a condition on immersions -/
 
@@ -376,7 +373,7 @@ theorem pred_of_isPullback_of_flat
     {k : Z' ⟶ Z} {g : X' ⟶ X} [Flat g] (H : IsPullback j k g i) (h : Pred i) : Pred j := by
   have hjD : ∀ z, j.base z ∈ g ⁻¹ᵁ i.coborderRange := by
     intro z
-    change g.base (j.base z) ∈ i.coborderRange
+    show g.base (j.base z) ∈ i.coborderRange
     rw [← Scheme.Hom.comp_apply, H.w]
     exact subset_coborder ⟨k.base z, rfl⟩
   let l : Z' ⟶ (g ⁻¹ᵁ i.coborderRange).toScheme :=
@@ -498,7 +495,7 @@ theorem kerGeneratedBy_comp_iso
   obtain ⟨U, hyU, r, f, hker, hseq⟩ := h y hy
   obtain ⟨r', g, hg, hs⟩ := exists_seq_ker_of_isPullback_of_isOpenImmersion hSeq (j ≫ ε.hom) j
     (𝟙 Z) ε.hom hsq U hker hseq
-  exact ⟨⟨ε.hom ''ᵁ U.val, U.property.image_of_isOpenImmersion ε.hom⟩, ⟨y, hyU, rfl⟩, r', g, hg, hs⟩
+  exact ⟨⟨ε.hom ''ᵁ U.1, U.2.image_of_isOpenImmersion ε.hom⟩, ⟨y, hyU, rfl⟩, r', g, hg, hs⟩
 
 /-- The affine-open condition is unchanged by an isomorphism of the target. -/
 theorem kerGeneratedBy_comp_iso_iff

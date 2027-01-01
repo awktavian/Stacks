@@ -82,12 +82,12 @@ section Generic
 variable (t : RelativeProjSituation.{u, u}) {X' : AlgebraicSpaces t.site t.base t.containsBase}
   (g : X' ⟶ t.space)
   (A' : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf t.site t.base t.containsBase X'))
-  (hmul : ∀ (i j : ℤ) (U : (SmallEtale t.site t.base t.containsBase X'.obj)ᵒᵖ)
+  (hmul : ∀ (i j : ℤ) (U : (SmallEtale t.site t.base t.containsBase X'.1)ᵒᵖ)
     (a : (A'.piece i).val.obj U) (b : (A'.piece j).val.obj U),
     HEq ((A'.mul i j).app U a b) ((A'.mul j i).app U b a))
   (hneg : ∀ n : ℤ, n < 0 → IsZero (A'.piece n))
   (hqc : ∀ n : ℤ, (A'.piece n).IsQuasicoherentOnSite)
-  (hcard : ∀ (n : ℤ) (U : (SmallEtale t.site t.base t.containsBase X'.obj)ᵒᵖ),
+  (hcard : ∀ (n : ℤ) (U : (SmallEtale t.site t.base t.containsBase X'.1)ᵒᵖ),
     HasCardinalLT ((A'.piece n).val.obj U) t.site.cutoff)
   (σ : A' ≅ (gradedPull (X := smallEtaleRingedTopos t.site t.base t.containsBase X')
     (Y := smallEtaleRingedTopos t.site t.base t.containsBase t.space)
@@ -99,7 +99,7 @@ is identified with `g^*𝒜` by `σ`: at a scheme point `f : T ⟶ X'`, the comp
 `f^*𝒜' ≅ f^*(g^*𝒜) ≅ (g ∘ f)^*𝒜` of `AlgebraicGeometry.Space.pullbackPointHom`, compatible with
 the restriction maps by `AlgebraicGeometry.Space.pullbackPointHom_restrict`. -/
 def comapHomOfIso :
-    @GradedAlgebraRestriction.ComapHom t.site t.base t.containsBase t.space.obj X'.obj _ _
+    @GradedAlgebraRestriction.ComapHom t.site t.base t.containsBase t.space.1 X'.1 _ _
       (RelativeProjSituation.mk t.site t.base t.containsBase X' A' hmul hneg hqc
         hcard).gradedAlgebraRestriction t.gradedAlgebraRestriction g.hom where
   hom {T} f := by
@@ -114,14 +114,6 @@ def comapHomOfIso :
     exact pullbackPointHom_restrict g t.algebra σ t.isQuasicoherent hqc τ f h
 
 end Generic
-
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance (priority := high) hasPullback_presheaf_RelativeProjPointBaseChange
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
 
 variable (s : RelativeProjSituation.{u, m}) {X' : AlgebraicSpaces s.site s.base s.containsBase}
   (g : X' ⟶ s.space)

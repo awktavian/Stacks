@@ -78,45 +78,45 @@ variable (B : BigEtaleSite.{u}) (X : Scheme.{u}) (hX : B.Contains X) (U : SmallE
 section PushStalk
 
 variable (H : Sheaf (SmallEtale.topology B X hX) AddCommGrpCat.{u + 1})
-  (G : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) AddCommGrpCat.{u + 1})
+  (G : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) AddCommGrpCat.{u + 1})
 
 /-- The cocone of germs at the pushed-forward étale neighbourhoods, whose colimit map is
 `AlgebraicGeometry.pushStalkMap`. -/
 public def pushStalkCocone (α : G ⟶ (abelianRestriction B X hX U).obj H) :
-    Cocone (SmallEtale.etaleStalkDiagram B U.obj.left.obj U.obj.left.property
+    Cocone (SmallEtale.etaleStalkDiagram B U.obj.left.1 U.obj.left.property
       (geometricPointOfLift B X hX U s p) G.obj) where
   pt := etaleStalk B X hX s H.obj
   ι :=
-    { app := fun N => α.hom.app (op N.unop.obj) ≫
+    { app := fun N => α.hom.app (op N.unop.1) ≫
         colimit.ι (SmallEtale.etaleStalkDiagram B X hX s H.obj)
-          (op (Functor.elementsMk _ ((smallEtalePostcompose B X hX U).obj N.unop.obj)
-            (pushLift B X hX U s N.unop.obj p N.unop.val)))
+          (op ⟨(smallEtalePostcompose B X hX U).obj N.unop.1,
+            pushLift B X hX U s N.unop.1 p N.unop.2⟩)
       naturality := by
         intro N M f
         let AM : (geometricPointFiber B X hX s).Elements :=
-          Functor.elementsMk _ ((smallEtalePostcompose B X hX U).obj M.unop.obj)
-            (pushLift B X hX U s M.unop.obj p M.unop.val)
+          ⟨(smallEtalePostcompose B X hX U).obj M.unop.1,
+            pushLift B X hX U s M.unop.1 p M.unop.2⟩
         let AN : (geometricPointFiber B X hX s).Elements :=
-          Functor.elementsMk _ ((smallEtalePostcompose B X hX U).obj N.unop.obj)
-            (pushLift B X hX U s N.unop.obj p N.unop.val)
+          ⟨(smallEtalePostcompose B X hX U).obj N.unop.1,
+            pushLift B X hX U s N.unop.1 p N.unop.2⟩
         let m : AM ⟶ AN :=
-          ⟨(smallEtalePostcompose B X hX U).map f.unop.hom,
-            (pushLift_map B X hX U s f.unop.hom p M.unop.val).trans
-              (congrArg (pushLift B X hX U s N.unop.obj p) f.unop.map_val)⟩
+          ⟨(smallEtalePostcompose B X hX U).map f.unop.1,
+            (pushLift_map B X hX U s f.unop.1 p M.unop.2).trans
+              (congrArg (pushLift B X hX U s N.unop.1 p) f.unop.2)⟩
         have hw := colimit.w (SmallEtale.etaleStalkDiagram B X hX s H.obj) m.op
-        have hα := α.hom.naturality (f.unop.hom).op
+        have hα := α.hom.naturality (f.unop.1).op
         refine Eq.trans ?_ (Category.comp_id _).symm
         exact (Category.assoc _ _ _).symm.trans
           ((congrArg (fun z => z ≫ colimit.ι
               (SmallEtale.etaleStalkDiagram B X hX s H.obj) (op AM)) hα).trans
             ((Category.assoc _ _ _).trans
-              (congrArg (fun z => α.hom.app (op N.unop.obj) ≫ z) hw))) }
+              (congrArg (fun z => α.hom.app (op N.unop.1) ≫ z) hw))) }
 
 /-- **The stalk map induced by a morphism `G ⟶ j^{-1}H` along a lift of a geometric point.**
 An étale neighbourhood of the lift `p` of `s` is an étale neighbourhood of `s`, so the germ at
 `p` of a section of `G` has a germ at `s` of its image in `H`. -/
 public def pushStalkMap (α : G ⟶ (abelianRestriction B X hX U).obj H) :
-    etaleStalk B U.obj.left.obj U.obj.left.property
+    etaleStalk B U.obj.left.1 U.obj.left.property
         (geometricPointOfLift B X hX U s p) G.obj ⟶
       etaleStalk B X hX s H.obj :=
   colimit.desc _ (pushStalkCocone B X hX U s p H G α)
@@ -125,25 +125,24 @@ public def pushStalkMap (α : G ⟶ (abelianRestriction B X hX U).obj H) :
 section of `G` over an étale neighbourhood `W ⟶ U` goes to the germ at `s` of its image under
 `α`, over `W` viewed as an étale neighbourhood of `s` in `X`. -/
 public theorem pushStalkMap_germ (α : G ⟶ (abelianRestriction B X hX U).obj H)
-    (W : SmallEtale B U.obj.left.obj U.obj.left.property)
-    (w : (geometricPointFiber B U.obj.left.obj U.obj.left.property
+    (W : SmallEtale B U.obj.left.1 U.obj.left.property)
+    (w : (geometricPointFiber B U.obj.left.1 U.obj.left.property
       (geometricPointOfLift B X hX U s p)).obj W) :
-    colimit.ι (SmallEtale.etaleStalkDiagram B U.obj.left.obj U.obj.left.property
-          (geometricPointOfLift B X hX U s p) G.obj) (op (Functor.elementsMk _ W w)) ≫
+    colimit.ι (SmallEtale.etaleStalkDiagram B U.obj.left.1 U.obj.left.property
+          (geometricPointOfLift B X hX U s p) G.obj) (op ⟨W, w⟩) ≫
         pushStalkMap B X hX U s p H G α =
       α.hom.app (op W) ≫
         colimit.ι (SmallEtale.etaleStalkDiagram B X hX s H.obj)
-          (op (Functor.elementsMk _ ((smallEtalePostcompose B X hX U).obj W)
-            (pushLift B X hX U s W p w))) :=
-  colimit.ι_desc (pushStalkCocone B X hX U s p H G α) (op (Functor.elementsMk _ W w))
+          (op ⟨(smallEtalePostcompose B X hX U).obj W, pushLift B X hX U s W p w⟩) :=
+  colimit.ι_desc (pushStalkCocone B X hX U s p H G α) (op ⟨W, w⟩)
 
 /-- The germ formula of `AlgebraicGeometry.pushStalkMap`, read on an individual germ. -/
 public theorem pushStalkMap_etaleGerm (α : G ⟶ (abelianRestriction B X hX U).obj H)
-    (W : SmallEtale B U.obj.left.obj U.obj.left.property)
-    (w : (geometricPointFiber B U.obj.left.obj U.obj.left.property
+    (W : SmallEtale B U.obj.left.1 U.obj.left.property)
+    (w : (geometricPointFiber B U.obj.left.1 U.obj.left.property
       (geometricPointOfLift B X hX U s p)).obj W) (a : G.obj.obj (op W)) :
     pushStalkMap B X hX U s p H G α
-        (SmallEtale.etaleGerm B U.obj.left.obj U.obj.left.property
+        (SmallEtale.etaleGerm B U.obj.left.1 U.obj.left.property
           (geometricPointOfLift B X hX U s p) G.obj W w a) =
       SmallEtale.etaleGerm B X hX s H.obj ((smallEtalePostcompose B X hX U).obj W)
         (pushLift B X hX U s W p w) (α.hom.app (op W) a) :=
@@ -156,7 +155,7 @@ end PushStalk
 section Functoriality
 
 variable {H H' : Sheaf (SmallEtale.topology B X hX) AddCommGrpCat.{u + 1}}
-  (G : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) AddCommGrpCat.{u + 1})
+  (G : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) AddCommGrpCat.{u + 1})
 
 /-- **Functoriality of the induced stalk map in the sheaf on `X`.** Composing with the map
 induced on the stalk at `s` by `β : H ⟶ H'` is the same as composing `α` with the restriction
@@ -164,24 +163,24 @@ of `β`. -/
 public theorem pushStalkMap_comp (α : G ⟶ (abelianRestriction B X hX U).obj H) (β : H ⟶ H') :
     pushStalkMap B X hX U s p H G α ≫
         colim.map (Functor.whiskerLeft
-          (Functor.Elements.π (geometricPointFiber B X hX s)).op β.hom) =
+          (CategoryOfElements.π (geometricPointFiber B X hX s)).op β.1) =
       pushStalkMap B X hX U s p H' G
         (α ≫ (abelianRestriction B X hX U).map β) := by
   refine colimit.hom_ext fun N => ?_
-  have hleft := pushStalkMap_germ B X hX U s p H G α N.unop.obj N.unop.val
+  have hleft := pushStalkMap_germ B X hX U s p H G α N.unop.1 N.unop.2
   have hright := pushStalkMap_germ B X hX U s p H' G
-    (α ≫ (abelianRestriction B X hX U).map β) N.unop.obj N.unop.val
+    (α ≫ (abelianRestriction B X hX U).map β) N.unop.1 N.unop.2
   have hι := colimit.ι_map (Functor.whiskerLeft
-      (Functor.Elements.π (geometricPointFiber B X hX s)).op β.hom)
-    (op (Functor.elementsMk _ ((smallEtalePostcompose B X hX U).obj N.unop.obj)
-      (pushLift B X hX U s N.unop.obj p N.unop.val) :
+      (CategoryOfElements.π (geometricPointFiber B X hX s)).op β.1)
+    (op (⟨(smallEtalePostcompose B X hX U).obj N.unop.1,
+      pushLift B X hX U s N.unop.1 p N.unop.2⟩ :
       (geometricPointFiber B X hX s).Elements))
   refine Eq.trans ?_ hright.symm
   exact (Category.assoc _ _ _).symm.trans
     ((congrArg (fun z => z ≫ colim.map (Functor.whiskerLeft
-        (Functor.Elements.π (geometricPointFiber B X hX s)).op β.hom)) hleft).trans
+        (CategoryOfElements.π (geometricPointFiber B X hX s)).op β.1)) hleft).trans
       ((Category.assoc _ _ _).trans
-        ((congrArg (fun z => α.hom.app (op N.unop.obj) ≫ z) hι).trans
+        ((congrArg (fun z => α.hom.app (op N.unop.1) ≫ z) hι).trans
           (Category.assoc _ _ _).symm)))
 
 end Functoriality
@@ -189,13 +188,13 @@ end Functoriality
 section Special
 
 variable (H : Sheaf (SmallEtale.topology B X hX) AddCommGrpCat.{u + 1})
-  (G : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) AddCommGrpCat.{u + 1})
+  (G : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) AddCommGrpCat.{u + 1})
 
 /-- **The inclusion of a summand of the stalk decomposition of Stacks 03S5.** The map from the
 stalk of `G` at a lift `p` of `s` to the stalk of the extension by zero `j_!G` at `s`, sending a
 germ to the germ of its image under the unit of `j_! ⊣ j^{-1}`. -/
 public def extensionUnitStalkMap :
-    etaleStalk B U.obj.left.obj U.obj.left.property
+    etaleStalk B U.obj.left.1 U.obj.left.property
         (geometricPointOfLift B X hX U s p) G.obj ⟶
       etaleStalk B X hX s ((abelianExtensionByZero B X hX U).obj G).obj :=
   pushStalkMap B X hX U s p ((abelianExtensionByZero B X hX U).obj G) G
@@ -206,7 +205,7 @@ the stalk of `j^{-1}H` at a lift `p` of `s` to the stalk of `H` at `s`: an étal
 of `p` in `U` is an étale neighbourhood of `s` in `X`, on which the sections of `j^{-1}H` are
 the sections of `H`. -/
 public def restrictionStalkMap :
-    etaleStalk B U.obj.left.obj U.obj.left.property (geometricPointOfLift B X hX U s p)
+    etaleStalk B U.obj.left.1 U.obj.left.property (geometricPointOfLift B X hX U s p)
         ((abelianRestriction B X hX U).obj H).obj ⟶
       etaleStalk B X hX s H.obj :=
   pushStalkMap B X hX U s p H ((abelianRestriction B X hX U).obj H) (𝟙 _)
@@ -215,16 +214,15 @@ public def restrictionStalkMap :
 an étale neighbourhood `W ⟶ U` of `p`, read as a germ of `j^{-1}H` at `p`, is its germ at `s`
 over `W` viewed as étale over `X`. -/
 public theorem restrictionStalkMap_germ
-    (W : SmallEtale B U.obj.left.obj U.obj.left.property)
-    (w : (geometricPointFiber B U.obj.left.obj U.obj.left.property
+    (W : SmallEtale B U.obj.left.1 U.obj.left.property)
+    (w : (geometricPointFiber B U.obj.left.1 U.obj.left.property
       (geometricPointOfLift B X hX U s p)).obj W) :
-    colimit.ι (SmallEtale.etaleStalkDiagram B U.obj.left.obj U.obj.left.property
+    colimit.ι (SmallEtale.etaleStalkDiagram B U.obj.left.1 U.obj.left.property
           (geometricPointOfLift B X hX U s p)
-          ((abelianRestriction B X hX U).obj H).obj) (op (Functor.elementsMk _ W w)) ≫
+          ((abelianRestriction B X hX U).obj H).obj) (op ⟨W, w⟩) ≫
         restrictionStalkMap B X hX U s p H =
       colimit.ι (SmallEtale.etaleStalkDiagram B X hX s H.obj)
-        (op (Functor.elementsMk _ ((smallEtalePostcompose B X hX U).obj W)
-          (pushLift B X hX U s W p w))) :=
+        (op ⟨(smallEtalePostcompose B X hX U).obj W, pushLift B X hX U s W p w⟩) :=
   (pushStalkMap_germ B X hX U s p H ((abelianRestriction B X hX U).obj H) (𝟙 _) W w).trans
     (Category.id_comp _)
 
@@ -235,8 +233,8 @@ comparison of Stacks 03Q1, i.e. by the identity on each summand. -/
 public theorem extensionUnitStalkMap_comp_counit :
     extensionUnitStalkMap B X hX U s p ((abelianRestriction B X hX U).obj H) ≫
         colim.map (Functor.whiskerLeft
-          (Functor.Elements.π (geometricPointFiber B X hX s)).op
-          ((abelianExtensionByZeroAdjunction B X hX U).counit.app H).hom) =
+          (CategoryOfElements.π (geometricPointFiber B X hX s)).op
+          ((abelianExtensionByZeroAdjunction B X hX U).counit.app H).1) =
       restrictionStalkMap B X hX U s p H :=
   (pushStalkMap_comp B X hX U s p ((abelianRestriction B X hX U).obj H)
     ((abelianExtensionByZeroAdjunction B X hX U).unit.app

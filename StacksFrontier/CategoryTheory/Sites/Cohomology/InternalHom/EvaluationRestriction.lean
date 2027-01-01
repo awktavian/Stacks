@@ -49,6 +49,7 @@ namespace AlgebraicGeometry.RingedSite
 
 attribute [local implicit_reducible]
   Stacks.SheafOfModules.Tensor.tensorComplex
+  CategoryTheory.sheafCompose
   CategoryTheory.Functor.sheafPushforwardContinuous
   ModuleCat.restrictScalars
   ModuleCat.RestrictScalars.obj'

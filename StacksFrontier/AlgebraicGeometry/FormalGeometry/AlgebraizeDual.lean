@@ -221,18 +221,18 @@ public theorem isKernelCokernelAnnihilatedByPower_restrictedSystemMapDual {X Y :
   · have hiso1 : IsIso ((completionRestrictOpenIso f I G).inv.app (op k)) :=
       NatIso.isIso_app_of_isIso _ _
     exact idealPowerMultiple_eq_bot_of_iso (I.comap f)
-      (cokernelEpiComp ((Scheme.Modules.restrictFunctor f).map (α.app (op k)))
-        ((completionRestrictOpenIso f I G).inv.app (op k))) t
+      (cokernelEpiComp ((completionRestrictOpenIso f I G).inv.app (op k))
+        ((Scheme.Modules.restrictFunctor f).map (α.app (op k)))) t
       (idealPowerMultiple_cokernel_restrict_eq_bot f I t _ (h k).2)
 
 /-! ### Algebraization over an affine open -/
 
 /-- The ring of global sections of an affine open of a locally Noetherian scheme is Noetherian. -/
 private theorem isNoetherianRing_affineOpen {X : Scheme.{u}} [IsLocallyNoetherian X]
-    (U : X.affineOpens) : IsNoetherianRing Γ(U.val.toScheme, ⊤) :=
-  have : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+    (U : X.affineOpens) : IsNoetherianRing Γ(U.1.toScheme, ⊤) :=
+  have : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
   isNoetherianRing_of_ringEquiv _
-    (Scheme.restrictFunctorΓ.app (op U.val)).symm.commRingCatIsoToRingEquiv
+    (Scheme.restrictFunctorΓ.app (op U.1)).symm.commRingCatIsoToRingEquiv
 
 /-- **Algebraization over an affine open, in the direction out of the completion.** The datum
 restricted to an affine open `U` admits an algebraization `G|_U ⟶ F` along `ℐ|_U`, whose kernel
@@ -247,22 +247,22 @@ public theorem exists_local_algebraization_dual {X : Scheme.{u}} [IsLocallyNoeth
     (Fsys : Stacks.Coherent.CoherentAdicSystems I)
     (α : ((completionFunctor X I).obj G).obj ⟶ Fsys.obj)
     (hα : IsKernelCokernelAnnihilatedByPower I α) (U : X.affineOpens) :
-    ∃ (F : AlgebraicGeometry.SheafOfModules.CoherentModules U.val.toScheme.ringCatSheaf)
-      (b : restrictCoherentModules U.val.ι G ⟶ F)
-      (β : ((completionFunctor U.val.toScheme (I.comap U.val.ι)).obj F).obj ≅
-        ((Stacks.Coherent.restrictFunctor I U.val.ι).obj Fsys).obj),
-      restrictedSystemMapDual U.val.ι I G Fsys α =
-          ((completionFunctor U.val.toScheme (I.comap U.val.ι)).map b).hom ≫ β.hom ∧
-        IsPowerAnnihilated (I.comap U.val.ι)
-            (kernel (C := U.val.toScheme.Modules) b.hom) ∧
-          IsPowerAnnihilated (I.comap U.val.ι)
-            (cokernel (C := U.val.toScheme.Modules) b.hom) := by
-  have hAff : IsAffine U.val.toScheme := U.property
+    ∃ (F : AlgebraicGeometry.SheafOfModules.CoherentModules U.1.toScheme.ringCatSheaf)
+      (b : restrictCoherentModules U.1.ι G ⟶ F)
+      (β : ((completionFunctor U.1.toScheme (I.comap U.1.ι)).obj F).obj ≅
+        ((Stacks.Coherent.restrictFunctor I U.1.ι).obj Fsys).obj),
+      restrictedSystemMapDual U.1.ι I G Fsys α =
+          ((completionFunctor U.1.toScheme (I.comap U.1.ι)).map b).hom ≫ β.hom ∧
+        IsPowerAnnihilated (I.comap U.1.ι)
+            (kernel (C := U.1.toScheme.Modules) b.hom) ∧
+          IsPowerAnnihilated (I.comap U.1.ι)
+            (cokernel (C := U.1.toScheme.Modules) b.hom) := by
+  have hAff : IsAffine U.1.toScheme := U.2
   have hNR := isNoetherianRing_affineOpen U
-  exact affine_exists_algebraization_dual_of_idealSheafData U.val.toScheme (I.comap U.val.ι)
-    (restrictCoherentModules U.val.ι G) ((Stacks.Coherent.restrictFunctor I U.val.ι).obj Fsys)
-    (restrictedSystemMapDual U.val.ι I G Fsys α)
-    (isKernelCokernelAnnihilatedByPower_restrictedSystemMapDual U.val.ι I G Fsys α hα)
+  exact affine_exists_algebraization_dual_of_idealSheafData U.1.toScheme (I.comap U.1.ι)
+    (restrictCoherentModules U.1.ι G) ((Stacks.Coherent.restrictFunctor I U.1.ι).obj Fsys)
+    (restrictedSystemMapDual U.1.ι I G Fsys α)
+    (isKernelCokernelAnnihilatedByPower_restrictedSystemMapDual U.1.ι I G Fsys α hα)
 
 /-- **The local algebraization out of `G|_U` is unique up to a unique isomorphism.** This is the
 affine uniqueness clause applied on an affine open. -/
@@ -271,28 +271,28 @@ public theorem unique_local_algebraization_dual {X : Scheme.{u}} [IsLocallyNoeth
     (G : AlgebraicGeometry.SheafOfModules.CoherentModules X.ringCatSheaf)
     (Fsys : Stacks.Coherent.CoherentAdicSystems I)
     (α : ((completionFunctor X I).obj G).obj ⟶ Fsys.obj) (U : X.affineOpens)
-    (F F' : AlgebraicGeometry.SheafOfModules.CoherentModules U.val.toScheme.ringCatSheaf)
-    (b : restrictCoherentModules U.val.ι G ⟶ F) (b' : restrictCoherentModules U.val.ι G ⟶ F')
-    (β : ((completionFunctor U.val.toScheme (I.comap U.val.ι)).obj F).obj ≅
-      ((Stacks.Coherent.restrictFunctor I U.val.ι).obj Fsys).obj)
-    (β' : ((completionFunctor U.val.toScheme (I.comap U.val.ι)).obj F').obj ≅
-      ((Stacks.Coherent.restrictFunctor I U.val.ι).obj Fsys).obj)
-    (hβ : restrictedSystemMapDual U.val.ι I G Fsys α =
-      ((completionFunctor U.val.toScheme (I.comap U.val.ι)).map b).hom ≫ β.hom)
-    (hβ' : restrictedSystemMapDual U.val.ι I G Fsys α =
-      ((completionFunctor U.val.toScheme (I.comap U.val.ι)).map b').hom ≫ β'.hom)
-    (hKb : IsPowerAnnihilated (I.comap U.val.ι) (kernel (C := U.val.toScheme.Modules) b.hom))
-    (hCb : IsPowerAnnihilated (I.comap U.val.ι) (cokernel (C := U.val.toScheme.Modules) b.hom))
-    (hKb' : IsPowerAnnihilated (I.comap U.val.ι) (kernel (C := U.val.toScheme.Modules) b'.hom))
-    (hCb' : IsPowerAnnihilated (I.comap U.val.ι) (cokernel (C := U.val.toScheme.Modules) b'.hom)) :
+    (F F' : AlgebraicGeometry.SheafOfModules.CoherentModules U.1.toScheme.ringCatSheaf)
+    (b : restrictCoherentModules U.1.ι G ⟶ F) (b' : restrictCoherentModules U.1.ι G ⟶ F')
+    (β : ((completionFunctor U.1.toScheme (I.comap U.1.ι)).obj F).obj ≅
+      ((Stacks.Coherent.restrictFunctor I U.1.ι).obj Fsys).obj)
+    (β' : ((completionFunctor U.1.toScheme (I.comap U.1.ι)).obj F').obj ≅
+      ((Stacks.Coherent.restrictFunctor I U.1.ι).obj Fsys).obj)
+    (hβ : restrictedSystemMapDual U.1.ι I G Fsys α =
+      ((completionFunctor U.1.toScheme (I.comap U.1.ι)).map b).hom ≫ β.hom)
+    (hβ' : restrictedSystemMapDual U.1.ι I G Fsys α =
+      ((completionFunctor U.1.toScheme (I.comap U.1.ι)).map b').hom ≫ β'.hom)
+    (hKb : IsPowerAnnihilated (I.comap U.1.ι) (kernel (C := U.1.toScheme.Modules) b.hom))
+    (hCb : IsPowerAnnihilated (I.comap U.1.ι) (cokernel (C := U.1.toScheme.Modules) b.hom))
+    (hKb' : IsPowerAnnihilated (I.comap U.1.ι) (kernel (C := U.1.toScheme.Modules) b'.hom))
+    (hCb' : IsPowerAnnihilated (I.comap U.1.ι) (cokernel (C := U.1.toScheme.Modules) b'.hom)) :
     ∃! d : F ≅ F',
       b ≫ d.hom = b' ∧
-        ((completionFunctor U.val.toScheme (I.comap U.val.ι)).map d.hom).hom ≫ β'.hom = β.hom := by
-  have hAff : IsAffine U.val.toScheme := U.property
+        ((completionFunctor U.1.toScheme (I.comap U.1.ι)).map d.hom).hom ≫ β'.hom = β.hom := by
+  have hAff : IsAffine U.1.toScheme := U.2
   have hNR := isNoetherianRing_affineOpen U
-  exact affine_unique_algebraization_dual_of_idealSheafData U.val.toScheme (I.comap U.val.ι)
-    (restrictCoherentModules U.val.ι G) ((Stacks.Coherent.restrictFunctor I U.val.ι).obj Fsys)
-    (restrictedSystemMapDual U.val.ι I G Fsys α) F F' b b' β β' hβ hβ' hKb hCb hKb' hCb'
+  exact affine_unique_algebraization_dual_of_idealSheafData U.1.toScheme (I.comap U.1.ι)
+    (restrictCoherentModules U.1.ι G) ((Stacks.Coherent.restrictFunctor I U.1.ι).obj Fsys)
+    (restrictedSystemMapDual U.1.ι I G Fsys α) F F' b b' β β' hβ hβ' hKb hCb hKb' hCb'
 
 /-! ### Restriction-transitivity of the datum -/
 
@@ -362,7 +362,7 @@ public theorem completionProjection_comp_restrictedSystemMapDual {X Y : Scheme.{
     completionProjection Y (I.comap f) (restrictCoherentModules f G) n ≫
         (restrictedSystemMapDual f I G Fsys α).app (op n) =
       (Scheme.Modules.restrictFunctor f).map (completionProjection X I G n ≫ α.app (op n)) := by
-  change completionProjection Y (I.comap f) (restrictCoherentModules f G) n ≫
+  show completionProjection Y (I.comap f) (restrictCoherentModules f G) n ≫
       (completionRestrictOpenIso f I G).inv.app (op n) ≫
         (Scheme.Modules.restrictFunctor f).map (α.app (op n)) =
     (Scheme.Modules.restrictFunctor f).map (completionProjection X I G n ≫ α.app (op n))
@@ -424,7 +424,7 @@ public theorem completionProjection_comp_restrictedCompletionCompIso {X Y V : Sc
           (completionProjection_comp_completionRestrictOpenIso f I G n)))
       (completionProjection_comp_completionRestrictOpenIso g (I.comap f)
         (restrictCoherentModules f G) n)
-  change completionProjection V (I.comap (g ≫ f)) (restrictCoherentModules (g ≫ f) G) n ≫
+  show completionProjection V (I.comap (g ≫ f)) (restrictCoherentModules (g ≫ f) G) n ≫
       (completionRestrictOpenIso (g ≫ f) I G).inv.app (op n) ≫
         (Scheme.Modules.restrictFunctorComp g f).hom.app
             (((completionFunctor X I).obj G).obj.obj (op n)) ≫
@@ -539,7 +539,7 @@ public theorem completionRestrictOpenIso_inv_naturality {X Y : Scheme.{u}} (f : 
     comp_assoc_eq_comp_of_eq₂
       (completionFunctor_map_quotient Y (I.comap f) (restrictCoherentModulesMap f b) n)
       (completionProjection_comp_completionRestrictOpenIso_inv f I F n)
-  change completionProjection Y (I.comap f) (restrictCoherentModules f G) n ≫
+  show completionProjection Y (I.comap f) (restrictCoherentModules f G) n ≫
       (completionRestrictOpenIso f I G).inv.app (op n) ≫
         (Scheme.Modules.restrictFunctor f).map
           (((completionFunctor X I).map b).hom.app (op n)) =
@@ -584,7 +584,7 @@ public theorem restrictedSystemMapDual_eq_of_algebraization {Y V : Scheme.{u}} (
       ((completionFunctor V (K.comap g)).map (restrictCoherentModulesMap g b)).hom ≫
         (restrictedAlgebraizationIsoDual g K Ssys F β).hom := by
   rw [hβ]
-  change (completionRestrictOpenIso g K G).inv ≫
+  show (completionRestrictOpenIso g K G).inv ≫
       Functor.whiskerRight (((completionFunctor Y K).map b).hom ≫ β.hom)
         (Scheme.Modules.restrictFunctor g) =
     ((completionFunctor V (K.comap g)).map (restrictCoherentModulesMap g b)).hom ≫

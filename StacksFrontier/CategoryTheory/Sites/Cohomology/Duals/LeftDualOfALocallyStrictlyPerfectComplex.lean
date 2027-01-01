@@ -146,7 +146,7 @@ theorem isLocallyFinitelySupported_tensorSummands (hK : IsLocallyStrictlyPerfect
   obtain ⟨S, hS⟩ := hbd g hg
   refine ⟨S.image (fun n => (⟨(n, j - n), by simp⟩ :
     ((fun x : ℤ × ℤ => x.1 + x.2) ⁻¹' {j} : Set (ℤ × ℤ)))), fun idx hidx => ?_⟩
-  have hsum : (idx : ℤ × ℤ).1 + (idx : ℤ × ℤ).2 = j := idx.property
+  have hsum : (idx : ℤ × ℤ).1 + (idx : ℤ × ℤ).2 = j := idx.2
   have hfst : (idx : ℤ × ℤ).1 ∉ S := fun hmem => hidx (Finset.mem_image.2
     ⟨(idx : ℤ × ℤ).1, hmem, Subtype.ext (Prod.ext_iff.2 ⟨rfl,
       show j - (idx : ℤ × ℤ).1 = (idx : ℤ × ℤ).2 by omega⟩)⟩)
@@ -175,15 +175,15 @@ theorem exists_isAssembledCoev (hK : IsLocallyStrictlyPerfect R K) :
     (Stacks.SheafOfModules.Tensor.ringSheaf R) (tensorSummands R K (dualComplex R K hF) 0)
     (isLocallyFinitelySupported_tensorSummands R K (dualComplex R K hF) hK 0)
     (fun idx => GradedObject.Monoidal.πTensorObj K.X (dualComplexX R K)
-      (idx : ℤ × ℤ).1 (idx : ℤ × ℤ).2 0 idx.property)
+      (idx : ℤ × ℤ).1 (idx : ℤ × ℤ).2 0 idx.2)
     (fun idx => GradedObject.Monoidal.ιTensorObj_πTensorObj_self K.X (dualComplexX R K)
-      (idx : ℤ × ℤ).1 (idx : ℤ × ℤ).2 0 idx.property)
+      (idx : ℤ × ℤ).1 (idx : ℤ × ℤ).2 0 idx.2)
     (fun idx jdx hne => GradedObject.Monoidal.ιTensorObj_πTensorObj_ne K.X (dualComplexX R K)
-      (idx : ℤ × ℤ).1 (idx : ℤ × ℤ).2 (jdx : ℤ × ℤ).1 (jdx : ℤ × ℤ).2 0 jdx.property idx.property
+      (idx : ℤ × ℤ).1 (idx : ℤ × ℤ).2 (jdx : ℤ × ℤ).1 (jdx : ℤ × ℤ).2 0 jdx.2 idx.2
       (fun hcon => hne (Subtype.ext (show (jdx : ℤ × ℤ) = (idx : ℤ × ℤ) from
         Prod.ext_iff.2 ⟨hcon.1, hcon.2⟩))))
     (fun idx => (dualComplexPairing R K hF (idx : ℤ × ℤ).1 (idx : ℤ × ℤ).2 (by
-      have := idx.property
+      have := idx.2
       simp only [Set.mem_preimage, Set.mem_singleton_iff] at this
       omega)).coevaluation')
   exact ⟨u, fun n => hu ⟨(n, -n), by simp⟩⟩
@@ -209,14 +209,14 @@ theorem isSeparatedDegOne_dualComplex (hK : IsLocallyStrictlyPerfect R K) :
     (Stacks.SheafOfModules.Tensor.ringSheaf R) (tensorSummands R K (dualComplex R K hF) 1)
     (isLocallyFinitelySupported_tensorSummands R K (dualComplex R K hF) hK 1)
     (fun idx => GradedObject.Monoidal.πTensorObj K.X (dualComplexX R K)
-      (idx : ℤ × ℤ).1 (idx : ℤ × ℤ).2 1 idx.property)
+      (idx : ℤ × ℤ).1 (idx : ℤ × ℤ).2 1 idx.2)
     (fun idx => GradedObject.Monoidal.ιTensorObj_πTensorObj_self K.X (dualComplexX R K)
-      (idx : ℤ × ℤ).1 (idx : ℤ × ℤ).2 1 idx.property)
+      (idx : ℤ × ℤ).1 (idx : ℤ × ℤ).2 1 idx.2)
     (fun idx jdx hne => GradedObject.Monoidal.ιTensorObj_πTensorObj_ne K.X (dualComplexX R K)
-      (idx : ℤ × ℤ).1 (idx : ℤ × ℤ).2 (jdx : ℤ × ℤ).1 (jdx : ℤ × ℤ).2 1 jdx.property idx.property
+      (idx : ℤ × ℤ).1 (idx : ℤ × ℤ).2 (jdx : ℤ × ℤ).1 (jdx : ℤ × ℤ).2 1 jdx.2 idx.2
       (fun hcon => hne (Subtype.ext (show (jdx : ℤ × ℤ) = (idx : ℤ × ℤ) from
         Prod.ext_iff.2 ⟨hcon.1, hcon.2⟩))))
-    f g (fun idx => hfg (idx : ℤ × ℤ).1 (idx : ℤ × ℤ).2 idx.property)
+    f g (fun idx => hfg (idx : ℤ × ℤ).1 (idx : ℤ × ℤ).2 idx.2)
 
 variable {R K}
 

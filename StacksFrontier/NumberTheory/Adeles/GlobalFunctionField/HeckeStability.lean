@@ -32,7 +32,7 @@ variable {v}
 public theorem IsIntMat.mul {N N' : Matrix (Fin 2) (Fin 2) v.completion} (h : IsIntMat v N)
     (h' : IsIntMat v N') : IsIntMat v (N * N') := by
   intro i j
-  rw [Matrix.mul_apply, Fin.sum_univ_two]
+  rw [mul_apply, Fin.sum_univ_two]
   exact add_mem (mul_mem (h i 0) (h' 0 j)) (mul_mem (h i 1) (h' 1 j))
 
 /-- An integral matrix with integral inverse determinant has integral inverse. -/
@@ -83,7 +83,7 @@ public theorem div_mem_integers_of_mem_span {π z : v.integers} (hz : z ∈ Idea
   obtain ⟨t, rfl⟩ := Ideal.mem_span_singleton'.1 hz
   push_cast
   rw [mul_assoc, mul_inv_cancel₀ hπ, mul_one]
-  exact t.property
+  exact t.2
 
 /-- The matrix `!![e₁₁, e₁₂; e₂₁, e₂₂]` is integral when its four entries lie in `O_v`. -/
 public theorem isIntMat_of {e₁₁ e₁₂ e₂₁ e₂₂ : v.completion} (h₁₁ : e₁₁ ∈ v.integers)
@@ -188,16 +188,14 @@ public theorem isIntMat_heckeLocal_none (hπ : Place.IsUniformizer v π)
   · rw [resSel_of_mem hlam hy]
     simp only [heckeLocal, heckeLocalInv]
     rw [heckeLocal_triple_none_none hπ0]
-    exact isIntMat_of a.property (div_mem_integers_of_mem_span hy hπ0) (mul_mem c.property
-        π.property) d.property
+    exact isIntMat_of a.2 (div_mem_integers_of_mem_span hy hπ0) (mul_mem c.2 π.2) d.2
   · obtain ⟨i, hs, hx⟩ := resSel_of_notMem hπ hlam hy
     rw [hs]
     simp only [heckeLocal, heckeLocalInv]
     rw [heckeLocal_triple_none_some hπ0]
     have h := div_mem_integers_of_mem_span hx hπ0
     push_cast at h
-    exact isIntMat_of h b.property (add_mem c.property
-        (mul_mem d.property (lam i).property)) (mul_mem d.property π.property)
+    exact isIntMat_of h b.2 (add_mem c.2 (mul_mem d.2 (lam i).2)) (mul_mem d.2 π.2)
 
 /-- `M_l u M_{σ l}⁻¹` is integral, for `u = (a, b; c, d)`. -/
 public theorem isIntMat_heckeLocal_some (hπ : Place.IsUniformizer v π)
@@ -213,17 +211,15 @@ public theorem isIntMat_heckeLocal_some (hπ : Place.IsUniformizer v π)
     rw [heckeLocal_triple_some_none hπ0]
     have h := div_mem_integers_of_mem_span hy hπ0
     push_cast at h
-    exact isIntMat_of (mul_mem a.property π.property) b.property (sub_mem c.property
-        (mul_mem (lam l).property a.property)) h
+    exact isIntMat_of (mul_mem a.2 π.2) b.2 (sub_mem c.2 (mul_mem (lam l).2 a.2)) h
   · obtain ⟨i, hs, hx⟩ := resSel_of_notMem hπ hlam hy
     rw [hs]
     simp only [heckeLocal, heckeLocalInv]
     rw [heckeLocal_triple_some_some hπ0]
     have h := div_mem_integers_of_mem_span hx hπ0
     push_cast at h
-    exact isIntMat_of (add_mem a.property (mul_mem b.property (lam i).property)) (mul_mem b.property
-        π.property) h
-      (sub_mem d.property (mul_mem (lam l).property b.property))
+    exact isIntMat_of (add_mem a.2 (mul_mem b.2 (lam i).2)) (mul_mem b.2 π.2) h
+      (sub_mem d.2 (mul_mem (lam l).2 b.2))
 
 /-- `M_j u M_{σ j}⁻¹` is integral. -/
 public theorem isIntMat_heckeLocal_mul_mul (hπ : Place.IsUniformizer v π)
@@ -265,7 +261,7 @@ public theorem eq_of_isIntMat_heckeLocal_mul_inv (hπ : Place.IsUniformizer v π
       have e : (heckeLocal v (π : v.completion) (fun i => (lam i : v.completion)) none *
           heckeLocalInv v (π : v.completion) (fun i => (lam i : v.completion)) (some l')) 0 0 =
           (π : v.completion)⁻¹ := by
-        simp [heckeLocal, heckeLocalInv, Matrix.mul_apply, Fin.sum_univ_two]
+        simp [heckeLocal, heckeLocalInv, mul_apply, Fin.sum_univ_two]
       exact absurd (e ▸ h 0 0) (inv_notMem_integers hπ hπ0)
   | some l =>
     cases j' with
@@ -273,18 +269,18 @@ public theorem eq_of_isIntMat_heckeLocal_mul_inv (hπ : Place.IsUniformizer v π
       have e : (heckeLocal v (π : v.completion) (fun i => (lam i : v.completion)) (some l) *
           heckeLocalInv v (π : v.completion) (fun i => (lam i : v.completion)) none) 1 1 =
           (π : v.completion)⁻¹ := by
-        simp [heckeLocal, heckeLocalInv, Matrix.mul_apply, Fin.sum_univ_two]
+        simp [heckeLocal, heckeLocalInv, mul_apply, Fin.sum_univ_two]
       exact absurd (e ▸ h 1 1) (inv_notMem_integers hπ hπ0)
     | some l' =>
       have e : (heckeLocal v (π : v.completion) (fun i => (lam i : v.completion)) (some l) *
           heckeLocalInv v (π : v.completion) (fun i => (lam i : v.completion)) (some l')) 1 0 =
           ((lam l' : v.completion) - (lam l : v.completion)) * (π : v.completion)⁻¹ := by
-        simp [heckeLocal, heckeLocalInv, Matrix.mul_apply, Fin.sum_univ_two]
+        simp [heckeLocal, heckeLocalInv, mul_apply, Fin.sum_univ_two]
         ring
       have h10 := e ▸ h 1 0
       have hmem : lam l' - lam l ∈ Ideal.span {π} := by
         refine Ideal.mem_span_singleton'.2 ⟨⟨_, h10⟩, Subtype.ext ?_⟩
-        change ((lam l' : v.completion) - (lam l : v.completion)) * (π : v.completion)⁻¹ *
+        show ((lam l' : v.completion) - (lam l : v.completion)) * (π : v.completion)⁻¹ *
           (π : v.completion) = (lam l' : v.completion) - (lam l : v.completion)
         rw [mul_assoc, inv_mul_cancel₀ hπ0, mul_one]
       obtain ⟨i₀, -, huniq⟩ := hlam (lam l')
@@ -326,7 +322,7 @@ public theorem localMat_ext {x y : GL (Fin 2) (AdeleRing K)}
 /-- The component at `w` of an element of `GL₂(O)` is integral. -/
 public theorem isIntMat_localMat_mapO (w : Place K) (κ : GL (Fin 2) (integralAdeles K)) :
     IsIntMat w (localMat K w (mapO κ)) :=
-  fun i j => ((κ : Matrix (Fin 2) (Fin 2) (integralAdeles K)) i j).property w
+  fun i j => ((κ : Matrix (Fin 2) (Fin 2) (integralAdeles K)) i j).2 w
 
 /-- The inverse determinant of the component at `w` of an element of `GL₂(O)` lies in `O_w`. -/
 public theorem det_localMat_mapO_inv_mem (w : Place K) (κ : GL (Fin 2) (integralAdeles K)) :
@@ -629,47 +625,11 @@ public theorem heckeOperator_isUnramifiedCuspForm {Λ : Type w} [CommRing Λ]
   have hW : ∀ z, ∀ y ∈ (principalAdeles K).toAddSubgroup ⊔ U,
       heckeOperator g₀ g f (x * GeneralLinearGroup.upperRightHom (z + y)) =
         heckeOperator g₀ g f (x * GeneralLinearGroup.upperRightHom z) :=
-    fun z y hy => integrand_add_mem_sup hR x hinv z hy
+    fun z y hy => integrand_add_mem_sup k hR x hinv z hy
   have hle : (principalAdeles K).toAddSubgroup ⊔ U' ≤ (principalAdeles K).toAddSubgroup ⊔ U :=
     sup_le_sup_left inf_le_left _
-  exact sum_eq_zero_of_finer (ringChar_nsmul_adele k (K := K)) hp hle le_rfl
+  exact sum_eq_zero_of_finer k (ringChar_nsmul_adele k (K := K)) hp hle le_rfl
     (index_principal_sup_ne_zero k hU') hW (fun z y hy => hW z y (hle hy)) hZ hs
-
-/-- `T_v` preserves the unramified cusp forms with central character `φ`. -/
-public theorem isCuspFormWithChar_heckeOperator {Λ : Type w} [CommRing Λ] {φ : Place K → Λ}
-    (hp : IsUnit (ringChar k : Λ)) (hd : IsHeckeDataAt v π lam g₀ g)
-    {f : GL (Fin 2) (AdeleRing K) → Λ} (hf : IsCuspFormWithChar Λ φ f) :
-    IsCuspFormWithChar Λ φ (heckeOperator g₀ g f) :=
-  ⟨heckeOperator_isUnramifiedCuspForm k hp hd hf.1,
-    fun _ _ ha x => heckeOperator_central_withChar ha (hf.2 _ _ ha) x⟩
-
-/-- `T_v` maps `C(Λ)` with central character `φ` to itself. -/
-public theorem heckeOperator_mem_cuspFormsWithChar {Λ : Type w} [CommRing Λ] {φ : Place K → Λ}
-    (hp : IsUnit (ringChar k : Λ)) (hd : IsHeckeDataAt v π lam g₀ g)
-    {f : GL (Fin 2) (AdeleRing K) → Λ} (hf : f ∈ cuspFormsWithChar K Λ φ) :
-    heckeOperator g₀ g f ∈ cuspFormsWithChar K Λ φ := by
-  induction hf using Submodule.span_induction with
-  | mem f hf => exact mem_cuspFormsWithChar (isCuspFormWithChar_heckeOperator k hp hd hf)
-  | zero => rw [heckeOperator_zero]; exact zero_mem _
-  | add f₁ f₂ _ _ h₁ h₂ => rw [heckeOperator_add]; exact add_mem h₁ h₂
-  | smul c f _ h => rw [heckeOperator_smul]; exact Submodule.smul_mem _ _ h
-
-/-- The Hecke operator `T_v` as a `Λ`-linear endomorphism of `C(Λ)` with central character
-`φ`. -/
-public def cuspFormsHeckeWithChar (Λ : Type w) [CommRing Λ] (φ : Place K → Λ)
-    (hp : IsUnit (ringChar k : Λ)) (hd : IsHeckeDataAt v π lam g₀ g) :
-    cuspFormsWithChar K Λ φ →ₗ[Λ] cuspFormsWithChar K Λ φ where
-  toFun f := ⟨heckeOperator g₀ g f, heckeOperator_mem_cuspFormsWithChar k hp hd f.property⟩
-  map_add' _ _ := Subtype.ext (heckeOperator_add _ _)
-  map_smul' c _ := Subtype.ext (heckeOperator_smul c _)
-
-/-- The underlying function of `cuspFormsHeckeWithChar k Λ φ hp hd f` is `T_v f`. -/
-@[simp]
-public theorem coe_cuspFormsHeckeWithChar (Λ : Type w) [CommRing Λ] (φ : Place K → Λ)
-    (hp : IsUnit (ringChar k : Λ)) (hd : IsHeckeDataAt v π lam g₀ g)
-    (f : cuspFormsWithChar K Λ φ) :
-    ((cuspFormsHeckeWithChar k Λ φ hp hd f : cuspFormsWithChar K Λ φ) :
-      GL (Fin 2) (AdeleRing K) → Λ) = heckeOperator g₀ g f := rfl
 
 /-- `T_v` preserves the unramified cusp forms with central character. -/
 public theorem isCuspFormCentralChar_heckeOperator {Λ : Type w} [CommRing Λ]
@@ -694,7 +654,7 @@ public theorem heckeOperator_mem_cuspFormsCentralChar {Λ : Type w} [CommRing Λ
 public def cuspFormsHecke (Λ : Type w) [CommRing Λ] (hp : IsUnit (ringChar k : Λ))
     (hd : IsHeckeDataAt v π lam g₀ g) :
     cuspFormsCentralChar K Λ →ₗ[Λ] cuspFormsCentralChar K Λ where
-  toFun f := ⟨heckeOperator g₀ g f, heckeOperator_mem_cuspFormsCentralChar k hp hd f.property⟩
+  toFun f := ⟨heckeOperator g₀ g f, heckeOperator_mem_cuspFormsCentralChar k hp hd f.2⟩
   map_add' _ _ := Subtype.ext (heckeOperator_add _ _)
   map_smul' c _ := Subtype.ext (heckeOperator_smul c _)
 
@@ -714,7 +674,8 @@ public theorem cuspFormsBaseChange_comp_baseChange_hecke (hp : IsUnit (ringChar 
         (LinearMap.baseChange Λ (cuspFormsHecke k F (isUnit_ringChar_of_algebra k hp) hd)) =
       (cuspFormsHecke k Λ hp hd).comp (cuspFormsBaseChange K F Λ) := by
   refine LinearMap.ext fun t => ?_
-  induction t using TensorProduct.inductionOn with
+  induction t using TensorProduct.induction_on with
+  | zero => simp only [map_zero]
   | tmul c f =>
     rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.baseChange_tmul,
       cuspFormsBaseChange_tmul, cuspFormsBaseChange_tmul, map_smul]
@@ -737,7 +698,7 @@ public theorem cuspFormsBaseChangeEquiv_tmul (hp : IsUnit (ringChar k : Λ)) (c 
     (f : cuspFormsCentralChar K F) :
     ((cuspFormsBaseChangeEquiv k hp (c ⊗ₜ f) : cuspFormsCentralChar K Λ) :
       GL (Fin 2) (AdeleRing K) → Λ) = c • mapCoeffs (algebraMap F Λ) f := by
-  change ((cuspFormsBaseChange K F Λ (c ⊗ₜ f) : cuspFormsCentralChar K Λ) :
+  show ((cuspFormsBaseChange K F Λ (c ⊗ₜ f) : cuspFormsCentralChar K Λ) :
     GL (Fin 2) (AdeleRing K) → Λ) = _
   rw [cuspFormsBaseChange_tmul]
   rfl

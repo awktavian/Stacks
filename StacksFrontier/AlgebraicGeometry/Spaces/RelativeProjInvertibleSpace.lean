@@ -21,10 +21,9 @@ characterized by clause (2) of the tag and compatible with base change, clause (
 This file does this with `X` an **algebraic space**, on the relative Proj that the library
 constructs (`AlgebraicGeometry.Space.RelativeProjSituation.relativeProjFunctor`, Situation 0849,
 Stacks 084A/084B).  The scheme case is
-`StacksFrontier/AlgebraicGeometry/Spaces/RelativeProjInvertibleMorphismPoints.lean`; the space case
-is reduced to it exactly as the source's hint reduces everything to Tag 01O9: a morphism of
-algebraic spaces out of `U(ψ)` is a transformation of functors on the big fppf site, so it is
-given by its
+`StacksFrontier/AlgebraicGeometry/Spaces/RelativeProjInvertibleMorphismPoints.lean`; the space case is
+reduced to it exactly as the source's hint reduces everything to Tag 01O9: a morphism of algebraic
+spaces out of `U(ψ)` is a transformation of functors on the big fppf site, so it is given by its
 values on the scheme points of `U(ψ)`, and at a scheme point `x : T ⟶ X` the value is the morphism
 `r_{x^*ℒ, x^*ψ}` of Tag 01O9 for the restriction of `(ℒ, ψ)` to `T`.  The naturality of these
 values is clause (3) of the scheme case for the square `T' ⟶ T`
@@ -138,7 +137,7 @@ end AlgebraicGeometry.Space.GradedAlgebraRestriction
 namespace AlgebraicGeometry.Space.RelativeProjSituation
 
 variable (s : RelativeProjSituation.{u, m})
-  {X : (BigFppfOver s.site s.base s.containsBase)ᵒᵖ ⥤ Type u} (f : X ⟶ s.space.obj)
+  {X : (BigFppfOver s.site s.base s.containsBase)ᵒᵖ ⥤ Type u} (f : X ⟶ s.space.1)
 
 /-- The square `T' = T' ⟶ T` over the identity: `𝟙 ≫ ((x ∘ τ) ≫ f) = τ ≫ (x ≫ f)`. -/
 theorem yoneda_map_id_comp_assoc {T T' : BigFppfOver s.site s.base s.containsBase} (τ : T' ⟶ T)
@@ -286,7 +285,7 @@ theorem fieldPointMem_map_iff {A : BigFppfOver s.site s.base s.containsBase}
   have h : (yonedaEquiv.symm (q.app (op p.siteObject) p.value) :
       yoneda.obj p.siteObject ⟶ X) = yoneda.map p.value ≫ q :=
     yonedaEquiv.symm_apply_eq.2 (by rw [yonedaEquiv_comp, yonedaEquiv_yoneda_map])
-  change R.locusOpen p.siteObject (yonedaEquiv.symm (q.app (op p.siteObject) p.value)) = ⊤ ↔ _
+  show R.locusOpen p.siteObject (yonedaEquiv.symm (q.app (op p.siteObject) p.value)) = ⊤ ↔ _
   rw [h, R.locusOpen_map]
   exact preimage_eq_top_iff_closedPoint_mem p _ _
 
@@ -326,7 +325,7 @@ theorem mem_locus_iff {T : BigFppfOver s.site s.base s.containsBase} (x : yoneda
     rwa [pointsMap_class, class_mem_locusPoints_iff, fieldPointMem_map_iff] at hp
   · rintro h _ ⟨w, rfl⟩
     obtain ⟨p, rfl⟩ := Quot.exists_rep w
-    change FieldValuedPoint.class _ _ _ _ _ ∈ R.locusPoints
+    show FieldValuedPoint.class _ _ _ _ _ ∈ R.locusPoints
     rw [class_mem_locusPoints_iff, fieldPointMem_map_iff, h]
     trivial
 
@@ -344,7 +343,7 @@ theorem preimage_locus (T : BigFppfOver s.site s.base s.containsBase) (x : yoned
   congr 1
   ext w
   obtain ⟨p, rfl⟩ := Quot.exists_rep w
-  change FieldValuedPoint.class _ _ _ _ _ ∈ R.locusPoints ↔ schemePoint _ _ _ T p ∈ R.locusOpen T x
+  show FieldValuedPoint.class _ _ _ _ _ ∈ R.locusPoints ↔ schemePoint _ _ _ T p ∈ R.locusOpen T x
   rw [class_mem_locusPoints_iff, fieldPointMem_map_iff]
 
 attribute [irreducible] locus
@@ -389,7 +388,7 @@ def point {T : BigFppfOver s.site s.base s.containsBase} (x : yoneda.obj T ⟶ X
 it lies in `U(ψ)`. -/
 theorem point_congr {T : BigFppfOver s.site s.base s.containsBase} {x x' : yoneda.obj T ⟶ X}
     (h : x = x') (hx : R.locusOpen T x = ⊤) (hx' : R.locusOpen T x' = ⊤) :
-    (R.point x hx).val = (R.point x' hx').val := by
+    (R.point x hx).1 = (R.point x' hx').1 := by
   subst h
   rfl
 
@@ -397,7 +396,7 @@ omit R in
 /-- The point of `Proj_Y(𝒜)` attached to `ψ` along `w : T' ⟶ T` depends only on `w`, not on
 the proof that `w` lies in `U(ψ)`. -/
 theorem invertiblePoint_congr {T T' : BigFppfOver s.site s.base s.containsBase}
-    {g : yoneda.obj T ⟶ s.space.obj}
+    {g : yoneda.obj T ⟶ s.space.1}
     {L : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T).Modules}
     [Stacks.Ample.IsInvertibleModule _ L]
     (ψ : Twisting (𝟙 ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T))
@@ -406,8 +405,8 @@ theorem invertiblePoint_congr {T T' : BigFppfOver s.site s.base s.containsBase}
       (toGradedPowerMap ψ).coveringOpen).obj (op T'))
     (hw' : w' ∈ (subspaceOfOpens s.site s.base s.containsBase T
       (toGradedPowerMap ψ).coveringOpen).obj (op T')) :
-    (s.relativeProjPoints.invertiblePoint ψ w hw).val =
-      (s.relativeProjPoints.invertiblePoint ψ w' hw').val := by
+    (s.relativeProjPoints.invertiblePoint ψ w hw).1 =
+      (s.relativeProjPoints.invertiblePoint ψ w' hw').1 := by
   subst h
   rfl
 
@@ -415,11 +414,11 @@ omit R in
 /-- The morphism `T ⟶ Proj_Y(𝒜)` given by `pointEquivProjOver` depends only on `r` and `u`,
 not on the proof that `u` lies over `r ≫ z`. -/
 theorem pointEquivProjOver_val_congr {Z T : BigFppfOver s.site s.base s.containsBase}
-    (z : yoneda.obj Z ⟶ s.space.obj) {r r' : T ⟶ Z} (h : r = r')
+    (z : yoneda.obj Z ⟶ s.space.1) {r r' : T ⟶ Z} (h : r = r')
     {u u' : yoneda.obj T ⟶ s.relativeProjFunctor} (hu : u = u')
     (p : u ≫ s.relativeProjπ = yoneda.map r ≫ z) (p' : u' ≫ s.relativeProjπ = yoneda.map r' ≫ z) :
-    (s.relativeProjPoints.pointEquivProjOver Z z r ⟨u, p⟩).val =
-      (s.relativeProjPoints.pointEquivProjOver Z z r' ⟨u', p'⟩).val := by
+    (s.relativeProjPoints.pointEquivProjOver Z z r ⟨u, p⟩).1 =
+      (s.relativeProjPoints.pointEquivProjOver Z z r' ⟨u', p'⟩).1 := by
   subst h
   subst hu
   rfl
@@ -430,9 +429,9 @@ clause (3) of the scheme case for the square `T' ⟶ T` over `f ∘ x`, read thr
 identifications of the restriction datum. -/
 theorem point_map {T T' : BigFppfOver s.site s.base s.containsBase} (τ : T' ⟶ T)
     (x : yoneda.obj T ⟶ X) (h : R.locusOpen T' (yoneda.map τ ≫ x) = ⊤) :
-    (R.point (yoneda.map τ ≫ x) h).val =
+    (R.point (yoneda.map τ ≫ x) h).1 =
       (s.relativeProjPoints.invertiblePoint (R.twisting T x) τ
-        (R.mem_subspaceOfOpens_of_locusOpen τ x h)).val := by
+        (R.mem_subspaceOfOpens_of_locusOpen τ x h)).1 := by
   have hτ := R.mem_subspaceOfOpens_of_locusOpen τ x h
   have ht : 𝟙 T' ≫ τ ∈ (subspaceOfOpens s.site s.base s.containsBase T
       (toGradedPowerMap (R.twisting T x)).coveringOpen).obj (op T') := by
@@ -441,15 +440,15 @@ theorem point_map {T T' : BigFppfOver s.site s.base s.containsBase} (τ : T' ⟶
     ((yoneda.map τ ≫ x) ≫ f) (𝟙 T') τ (yoneda_map_id_comp_assoc s f τ x)).2 (𝟙 T') ht
   have hu : s.relativeProjPoints.locusFactor (R.twisting T x) (𝟙 T' ≫ τ) ht ≫
         s.relativeProjPoints.invertibleMorphism (R.twisting T x) =
-      (s.relativeProjPoints.invertiblePoint (R.twisting T x) τ hτ).val :=
+      (s.relativeProjPoints.invertiblePoint (R.twisting T x) τ hτ).1 :=
     (s.relativeProjPoints.locusFactor_invertibleMorphism (R.twisting T x) _ ht).trans
       (invertiblePoint_congr (R.twisting T x) (Category.id_comp τ) ht hτ)
-  have hover : (s.relativeProjPoints.invertiblePoint (R.twisting T x) τ hτ).val ≫
+  have hover : (s.relativeProjPoints.invertiblePoint (R.twisting T x) τ hτ).1 ≫
       s.relativeProjπ = yoneda.map (𝟙 T') ≫ ((yoneda.map τ ≫ x) ≫ f) := by
-    rw [(s.relativeProjPoints.invertiblePoint (R.twisting T x) τ hτ).property,
+    rw [(s.relativeProjPoints.invertiblePoint (R.twisting T x) τ hτ).2,
       yoneda_map_id_comp_assoc s f τ x]
   have e1 : (s.relativeProjPoints.pointEquivProjOver T' ((yoneda.map τ ≫ x) ≫ f) (𝟙 T')
-      ⟨(s.relativeProjPoints.invertiblePoint (R.twisting T x) τ hτ).val, hover⟩).val =
+      ⟨(s.relativeProjPoints.invertiblePoint (R.twisting T x) τ hτ).1, hover⟩).1 =
         liftOfPreimageEqTop _ ((BigFppfOver.toScheme s.site s.base s.containsBase).map (𝟙 T'))
             (s.quadrupleRestriction.preimage_coveringOpen_squareTwisting_eq_top
               s.shrink.contains_relativeProj_pointAlgebra s.shrink.space.property.isSheaf
@@ -485,7 +484,7 @@ theorem point_map {T T' : BigFppfOver s.site s.base s.containsBase} (τ : T' ⟶
 theorem map_comp_point {T T' : BigFppfOver s.site s.base s.containsBase} (τ : T' ⟶ T)
     (x : yoneda.obj T ⟶ X) (hx : R.locusOpen T x = ⊤) (x' : yoneda.obj T' ⟶ X)
     (hx' : R.locusOpen T' x' = ⊤) (hxx' : x' = yoneda.map τ ≫ x) :
-    yoneda.map τ ≫ (R.point x hx).val = (R.point x' hx').val := by
+    yoneda.map τ ≫ (R.point x hx).1 = (R.point x' hx').1 := by
   subst hxx'
   refine ((s.relativeProjPoints.map_comp_invertiblePoint (R.twisting T x) τ (𝟙 T) _).trans
     (invertiblePoint_congr (R.twisting T x) (Category.comp_id τ) _
@@ -502,14 +501,13 @@ psi : f^*A -> (+)_d L^d, given on X by their restrictions to the scheme points o
 the open subspace of the algebraic space X of Tag 0D2Y and Proj_Y(A) the relative Proj of \
 Tag 084A/084B"]
 def invertibleMorphism : R.locus.toFunctor ⟶ s.relativeProjFunctor where
-  app U := ↾fun a =>
-    yonedaEquiv (R.point (yonedaEquiv.symm a.val) (R.locusOpen_eq_top_of_mem a.property)).val
+  app U := ↾fun a => yonedaEquiv (R.point (yonedaEquiv.symm a.1) (R.locusOpen_eq_top_of_mem a.2)).1
   naturality U V h := by
     ext a
     refine Eq.trans ?_ (yonedaEquiv_naturality'
-      (R.point (yonedaEquiv.symm a.val) (R.locusOpen_eq_top_of_mem a.property)).val h).symm
+      (R.point (yonedaEquiv.symm a.1) (R.locusOpen_eq_top_of_mem a.2)).1 h).symm
     exact congrArg yonedaEquiv (R.map_comp_point h.unop _ _ _ _
-      (yonedaEquiv_symm_map h a.val)).symm
+      (yonedaEquiv_symm_map h a.1)).symm
 
 /-- **`r_{ℒ,ψ}` is a morphism over `Y`**: `π ∘ r_{ℒ,ψ}` is the restriction of `f` to `U(ψ)`. -/
 @[stacks 0D2Z "r_{L,psi} is a morphism of algebraic spaces over Y, for a morphism of algebraic \
@@ -517,11 +515,9 @@ spaces f : X -> Y"]
 theorem invertibleMorphism_comp_π :
     R.invertibleMorphism ≫ s.relativeProjπ = R.locus.ι ≫ f := by
   ext U a
-  change s.relativeProjπ.app U
-    (yonedaEquiv
-        (R.point (yonedaEquiv.symm a.val)
-        (R.locusOpen_eq_top_of_mem a.property)).val) = f.app U a.val
-  rw [← yonedaEquiv_comp, (R.point _ _).property, CategoryTheory.Functor.map_id, Category.id_comp,
+  show s.relativeProjπ.app U
+    (yonedaEquiv (R.point (yonedaEquiv.symm a.1) (R.locusOpen_eq_top_of_mem a.2)).1) = f.app U a.1
+  rw [← yonedaEquiv_comp, (R.point _ _).2, CategoryTheory.Functor.map_id, Category.id_comp,
     yonedaEquiv_comp, Equiv.apply_symm_apply]
 
 /-- The factorisation through `U(ψ) ⊆ X` of a scheme point `w : W ⟶ X` lying in `U(ψ)`. -/
@@ -538,7 +534,7 @@ theorem factor_ι {W : BigFppfOver s.site s.base s.containsBase} (w : yoneda.obj
 /-- On a scheme point of `U(ψ)`, `r_{ℒ,ψ}` is its value `point`. -/
 theorem factor_invertibleMorphism {W : BigFppfOver s.site s.base s.containsBase}
     (w : yoneda.obj W ⟶ X) (hw : yonedaEquiv w ∈ R.locus.obj (op W)) :
-    R.factor w hw ≫ R.invertibleMorphism = (R.point w ((R.mem_locus_iff w).1 hw)).val :=
+    R.factor w hw ≫ R.invertibleMorphism = (R.point w ((R.mem_locus_iff w).1 hw)).1 :=
   (yonedaEquiv_symm_naturality_right W R.invertibleMorphism
     (⟨yonedaEquiv w, hw⟩ : R.locus.toFunctor.obj (op W))).trans
     ((yonedaEquiv.symm_apply_apply _).trans (R.point_congr (Equiv.symm_apply_apply _ _) _ _))
@@ -620,7 +616,7 @@ theorem eq_invertibleMorphism (Φ : R.locus.toFunctor ⟶ s.relativeProjFunctor)
   ext ⟨T⟩ ⟨a, ha⟩
   set x : yoneda.obj T ⟶ X := yonedaEquiv.symm a
   have hx : yonedaEquiv x ∈ R.locus.obj (op T) := by
-    change yonedaEquiv (yonedaEquiv.symm a) ∈ _
+    show yonedaEquiv (yonedaEquiv.symm a) ∈ _
     rwa [Equiv.apply_symm_apply]
   have hsub : (⟨yonedaEquiv x, hx⟩ : R.locus.toFunctor.obj (op T)) = ⟨a, ha⟩ :=
     Subtype.ext (Equiv.apply_symm_apply _ _)
@@ -643,12 +639,12 @@ theorem eq_invertibleMorphism (Φ : R.locus.toFunctor ⟶ s.relativeProjFunctor)
       ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T).Opens :=
     fun p => (toGradedPowerMap (R.twisting T x)).openOfPositiveSection p
   have hO : IsOpenCover O := by
-    change ⨆ p, O p = ⊤
+    show ⨆ p, O p = ⊤
     rwa [← GradedPowerMap.coveringOpen_eq_iSup]
   refine Scheme.Cover.hom_ext
     (((BigFppfOver.toScheme s.site s.base s.containsBase).obj T).openCoverOfIsOpenCover O hO) _ _
     fun (p : PositiveSection (s.relativeProjPoints.algebra T (x ≫ f))) => ?_
-  change (O p).ι ≫ _ = (O p).ι ≫ _
+  show (O p).ι ≫ _ = (O p).ι ≫ _
   let Tp := openSiteObject s.site s.base s.containsBase T (O p)
   let ιp : Tp ⟶ T := openSiteObjectHom s.site s.base s.containsBase T (O p)
   have hιp : (BigFppfOver.toScheme s.site s.base s.containsBase).map ιp = (O p).ι :=
@@ -657,7 +653,7 @@ theorem eq_invertibleMorphism (Φ : R.locus.toFunctor ⟶ s.relativeProjFunctor)
     refine (R.epi_twisting_map_iff ιp x _).2 ?_
     refine epi_pullback_app_of_preimage_eq_top (R.twisting T x) _ p ?_
     rw [hιp]
-    exact top_unique fun y _ => y.property
+    exact top_unique fun y _ => y.2
   have hmem := R.mem_locus_of_epi (yoneda.map ιp ≫ x) (Nat.succ_pos p.deg)
   have hfac := R.factor_comp ιp x hx hmem
   have e := (hΦ (yoneda.map ιp ≫ x) (Nat.succ_pos p.deg)).trans
@@ -675,7 +671,7 @@ theorem eq_invertibleMorphism (Φ : R.locus.toFunctor ⟶ s.relativeProjFunctor)
 
 /-- The square `g ∘ f' = f ∘ g'`, read over the identity of `X'`. -/
 theorem square_id {X' Y' : BigFppfOver s.site s.base s.containsBase} (g' : yoneda.obj X' ⟶ X)
-    (f' : X' ⟶ Y') (g : yoneda.obj Y' ⟶ s.space.obj) (hsq : yoneda.map f' ≫ g = g' ≫ f) :
+    (f' : X' ⟶ Y') (g : yoneda.obj Y' ⟶ s.space.1) (hsq : yoneda.map f' ≫ g = g' ≫ f) :
     yoneda.map f' ≫ g = yoneda.map (𝟙 X') ≫ (g' ≫ f) := by
   rw [hsq, CategoryTheory.Functor.map_id, Category.id_comp]
 
@@ -686,7 +682,7 @@ scheme point `g` of `Y`, through the comparisons of the restriction datum
 (`AlgebraicGeometry.Space.GradedAlgebraRestriction.squareTwisting` for the square
 `X' = X' ⟶ Y'`). -/
 def squarePsi {X' Y' : BigFppfOver s.site s.base s.containsBase} (g' : yoneda.obj X' ⟶ X)
-    (f' : X' ⟶ Y') (g : yoneda.obj Y' ⟶ s.space.obj) (hsq : yoneda.map f' ≫ g = g' ≫ f) :
+    (f' : X' ⟶ Y') (g : yoneda.obj Y' ⟶ s.space.1) (hsq : yoneda.map f' ≫ g = g' ≫ f) :
     Twisting ((BigFppfOver.toScheme s.site s.base s.containsBase).map f')
       (situationAlgebra (s.relativeProjPoints.algebra Y' g)) 1
       ((pullbackFunctor (ringedSpaceHom
@@ -707,7 +703,7 @@ square `g ∘ f' = f ∘ g'` with `X'`, `Y'` schemes, the open `U(ψ')` of Tag 0
 `ψ'` is the open that `U(ψ)` cuts on the scheme point `g'`, and the preimage of the open
 subspace `U(ψ) ⊆ X` along `g'` is the open subscheme `U(ψ')` of `X'`. -/
 theorem coveringOpen_squarePsi {X' Y' : BigFppfOver s.site s.base s.containsBase}
-    (g' : yoneda.obj X' ⟶ X) (f' : X' ⟶ Y') (g : yoneda.obj Y' ⟶ s.space.obj)
+    (g' : yoneda.obj X' ⟶ X) (f' : X' ⟶ Y') (g : yoneda.obj Y' ⟶ s.space.1)
     (hsq : yoneda.map f' ≫ g = g' ≫ f) :
     (toGradedPowerMap (R.squarePsi g' f' g hsq)).coveringOpen = R.locusOpen X' g' :=
   (s.quadrupleRestriction.coveringOpen_squareTwisting s.shrink.contains_relativeProj_pointAlgebra
@@ -716,7 +712,7 @@ theorem coveringOpen_squarePsi {X' Y' : BigFppfOver s.site s.base s.containsBase
 
 /-- A test scheme `t : T ⟶ X'` with `g' ∘ t` in `U(ψ)` lies in `U(ψ')`. -/
 theorem preimage_coveringOpen_squarePsi_eq_top {X' Y' T : BigFppfOver s.site s.base s.containsBase}
-    (g' : yoneda.obj X' ⟶ X) (f' : X' ⟶ Y') (g : yoneda.obj Y' ⟶ s.space.obj)
+    (g' : yoneda.obj X' ⟶ X) (f' : X' ⟶ Y') (g : yoneda.obj Y' ⟶ s.space.1)
     (hsq : yoneda.map f' ≫ g = g' ≫ f) (t : T ⟶ X')
     (ht : yonedaEquiv (yoneda.map t ≫ g') ∈ R.locus.obj (op T)) :
     (BigFppfOver.toScheme s.site s.base s.containsBase).map t ⁻¹ᵁ
@@ -727,7 +723,7 @@ theorem preimage_coveringOpen_squarePsi_eq_top {X' Y' T : BigFppfOver s.site s.b
 /-- The composite `T ⟶ U(ψ) ⟶ Proj_Y(𝒜)` of a test scheme `t : T ⟶ X'` with `g' ∘ t` in `U(ψ)`
 lies over `g ∘ f' ∘ t`. -/
 theorem factor_invertibleMorphism_comp_π {X' Y' T : BigFppfOver s.site s.base s.containsBase}
-    (g' : yoneda.obj X' ⟶ X) (f' : X' ⟶ Y') (g : yoneda.obj Y' ⟶ s.space.obj)
+    (g' : yoneda.obj X' ⟶ X) (f' : X' ⟶ Y') (g : yoneda.obj Y' ⟶ s.space.1)
     (hsq : yoneda.map f' ≫ g = g' ≫ f) (t : T ⟶ X')
     (ht : yonedaEquiv (yoneda.map t ≫ g') ∈ R.locus.obj (op T)) :
     (R.factor (yoneda.map t ≫ g') ht ≫ R.invertibleMorphism) ≫ s.relativeProjπ =
@@ -754,7 +750,7 @@ U(psi') -> Proj_{Y'}(g^*A) of Tag 01O9 is the base change of r_{L,psi} through t
 identification Proj_{Y'}(g^*A) = Y' x_Y Proj_Y(A) of Tag 084B, tested on every scheme \
 T -> U(psi')"]
 theorem invertibleMorphism_baseChange_square {X' Y' : BigFppfOver s.site s.base s.containsBase}
-    (g' : yoneda.obj X' ⟶ X) (f' : X' ⟶ Y') (g : yoneda.obj Y' ⟶ s.space.obj)
+    (g' : yoneda.obj X' ⟶ X) (f' : X' ⟶ Y') (g : yoneda.obj Y' ⟶ s.space.1)
     (hsq : yoneda.map f' ≫ g = g' ≫ f) :
     R.locus.preimage g' = subspaceOfOpens s.site s.base s.containsBase X'
         (toGradedPowerMap (R.squarePsi g' f' g hsq)).coveringOpen ∧
@@ -762,7 +758,7 @@ theorem invertibleMorphism_baseChange_square {X' Y' : BigFppfOver s.site s.base 
       (ht : yonedaEquiv (yoneda.map t ≫ g') ∈ R.locus.obj (op T)),
       (s.relativeProjPoints.pointEquivProjOver Y' g (t ≫ f')
           ⟨R.factor (yoneda.map t ≫ g') ht ≫ R.invertibleMorphism,
-            R.factor_invertibleMorphism_comp_π g' f' g hsq t ht⟩).val =
+            R.factor_invertibleMorphism_comp_π g' f' g hsq t ht⟩).1 =
         liftOfPreimageEqTop _ ((BigFppfOver.toScheme s.site s.base s.containsBase).map t)
             (R.preimage_coveringOpen_squarePsi_eq_top g' f' g hsq t ht) ≫
           (toGradedPowerMap (R.squarePsi g' f' g hsq)).globalMorphism

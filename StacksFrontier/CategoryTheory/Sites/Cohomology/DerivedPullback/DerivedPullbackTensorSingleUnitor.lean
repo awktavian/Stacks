@@ -9,7 +9,7 @@ Let `f : (Sh(C), 𝒪_C) ⟶ (Sh(D), 𝒪_D)` be a morphism of ringed topoi pres
 the underlying sites which is a morphism of sites.  `Stacks 07A4` is proved by comparing total
 tensor complexes of K-flat representatives, and
 `Stacks.Sheaves.DerivedPullback.pullbackToposTensorTotalIso` is the comparison that carries it.
-The file `DerivedPullbackTensorRightUnitor.lean` (in this directory)
+`StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPullback/DerivedPullbackTensorRightUnitor.lean`
 proves the **right-unitor coherence** of that comparison, at `L = 𝒪_D[0]`, where the unit law is
 `Tot(K ⊗ 𝒪_D[0]) ≅ K`.  This file is the same statement at `L = 𝒪_D[q]` for an arbitrary degree
 `q`, where the unit law is `Tot(K ⊗ 𝒪_D[q]) ≅ K⟦-q⟧` instead.
@@ -111,7 +111,7 @@ universe u
 
 section Flatness
 
-variable (Y : RingedSite.{u, u, u})
+variable (Y : RingedTopos.{u, u, u})
   [HasSheafify Y.J AddCommGrpCat.{u}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
 /-- **The complex `𝒪[q]` has flat terms.**  In the degree `q` the term is the structure sheaf,
@@ -129,8 +129,10 @@ theorem isFlat_single_unit_X_deg (q i : ℤ) :
     exact Stacks.SheafOfModules.FlatRetract.isFlat_of_iso Y.O
       (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) i
         (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))).symm
-      (Stacks.SheafOfModules.DerivedTensorProduct.isFlat_unit (Y := Y))
-  · exact Stacks.SheafOfModules.DerivedTensorProduct.isFlat_of_isZero (Y := Y) _
+      (Stacks.SheafOfModules.DerivedTensorProduct.isFlat_unit
+        (Y := ⟨Y.C, Y.J, Y.O⟩))
+  · exact Stacks.SheafOfModules.DerivedTensorProduct.isFlat_of_isZero
+      (Y := ⟨Y.C, Y.J, Y.O⟩) _
       (HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) q _ i h)
 
 end Flatness
@@ -314,7 +316,7 @@ end TensorUnitDeg
 
 section Bifunctor
 
-variable (Z : RingedSite.{u, u, u})
+variable (Z : RingedTopos.{u, u, u})
   [Z.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify Z.J AddCommGrpCat.{u}] [Z.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
@@ -339,7 +341,7 @@ section Complexes
 
 attribute [local instance] HasDerivedCategory.standard
 
-variable {X Y : RingedSite.{u, u, u}}
+variable {X Y : RingedTopos.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]

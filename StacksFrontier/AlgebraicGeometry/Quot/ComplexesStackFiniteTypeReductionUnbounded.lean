@@ -54,18 +54,6 @@ variable {B : BigFppfSite.{u}}
 
 attribute [local instance] complexesCategory
 
-/-- Pullbacks of presheaves on the big fppf site over the terminal scheme (instance search
-times out without this shortcut). -/
-local instance hasPullbacks_presheaf_ComplexesStackFiniteTypeReductionUnbounded
-    (hZ : B.Contains (⊤_ Scheme.{u})) :
-    HasPullbacks ((BigFppfOver B (⊤_ Scheme.{u}) hZ)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_ComplexesStackFiniteTypeReductionUnbounded
-    {hZ : B.Contains (⊤_ Scheme.{u})}
-    {X Y Z : (BigFppfOver B (⊤_ Scheme.{u}) hZ)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- **Stacks 0DLN, the reduction to a base of finite type over `ℤ`, given Stacks 08K0 and Stacks
 08K1 for the systems of finitely generated subrings.** This is
 `ComplexesSituation.isAlgebraicStack_spec_of_finiteType_case_unbounded_of_flatDescent` with its
@@ -136,8 +124,8 @@ theorem isAlgebraicStack_spec_of_finiteType_case_unbounded_of_adjoinDescent
     rw [← hfY]
     exact (isProper_isFlat_isFinitePresentation_comp_isIso_iff B _ hA D.f.hom
       (yonedaIsoOfIsTerminal hDY).hom).2 ⟨D.proper, D.flat, D.finitePresentation⟩
-  have hp : IsProper B _ hZ P.obj.hom ∧ IsFlat B _ hZ P.obj.hom ∧
-      IsFinitePresentation B _ hZ P.obj.hom :=
+  have hp : IsProper B _ hZ P.1.hom ∧ IsFlat B _ hZ P.1.hom ∧
+      IsFinitePresentation B _ hZ P.1.hom :=
     ⟨(isProper_spacesOverSmallerBaseFunctor_obj_hom_iff B hA hZ gA D.X).2 hX.1,
       (holdsOnEveryEtaleChart_spacesOverSmallerBaseFunctor_obj_hom_iff B hA hZ gA D.X _).2 hX.2.1,
       (isFinitePresentation_spacesOverSmallerBaseFunctor_obj_hom_iff B hA hZ gA D.X).2 hX.2.2⟩
@@ -145,7 +133,7 @@ theorem isAlgebraicStack_spec_of_finiteType_case_unbounded_of_adjoinDescent
   -- type model over some `Spec Λ_s`
   obtain ⟨s, X₁, hX₁, f₁, hf₁, π, hsq⟩ :=
     exists_adjoinRing_model_unbounded_of_adjoinDescent B hZ A hA (h08K1 A hA hZ) (h08K0 A hA hZ)
-      P.property P.obj.hom hp
+      P.2 P.1.hom hp
   let D₁ : ComplexesSituation B _ hZ :=
     { X := ⟨X₁, hX₁⟩
       Y := schemeSpace ((adjoinSiteDiagram B hZ A hA).obj (Opposite.op s))

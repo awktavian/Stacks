@@ -67,9 +67,9 @@ namespace AlgebraicGeometry
 /-- A closed immersion of ringed topoi whose structure map is locally surjective. -/
 structure ClosedRingedImmersion where
   /-- The source ringed topos. -/
-  source : RingedSite.{u, v, w}
+  source : RingedTopos.{v, u, w}
   /-- The target ringed topos. -/
-  target : RingedSite.{u', v', w}
+  target : RingedTopos.{v', u', w}
   [hasSheafComposeForgetRingSource : source.J.HasSheafCompose (forget RingCat.{w})]
   [hasSheafComposeForgetRingTarget : target.J.HasSheafCompose (forget RingCat.{w})]
   [hasSheafComposeForget₂Source :
@@ -84,6 +84,10 @@ structure ClosedRingedImmersion where
   structureMap_surjective :
     Sheaf.IsLocallySurjective (target.forgetRing.map hom.fSharp)
 
+attribute [instance] ClosedRingedImmersion.hasSheafComposeForgetRingSource
+  ClosedRingedImmersion.hasSheafComposeForgetRingTarget
+  ClosedRingedImmersion.hasSheafComposeForget₂Source
+  ClosedRingedImmersion.hasSheafComposeForget₂Target
 
 namespace ClosedRingedImmersion
 
@@ -139,7 +143,7 @@ noncomputable def kernelIdealData (S : ClosedRingedImmersion.{v, u, v', u', w}) 
       S.hom.toToposHom).obj S.source.O
     let F' := S.target.forgetRing.obj F
     change (S.hom.fSharp.hom.app U).hom s = 0
-    apply (F'.property.isSheafFor T hT).isSeparatedFor.ext
+    apply (F'.2.isSheafFor T hT).isSeparatedFor.ext
     intro V f hf
     have hmem : M.val.map f.op s ∈ N.obj (op V) := hf
     change ((S.hom.fSharp.hom.app (op V)).hom) (M.val.map f.op s) = 0 at hmem

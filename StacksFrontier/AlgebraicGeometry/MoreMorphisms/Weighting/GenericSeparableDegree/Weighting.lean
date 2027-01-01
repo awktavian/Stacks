@@ -69,7 +69,7 @@ private theorem genericFiberCount_eq_of_residueFieldMap
   let : IsScalarTower A prime.ResidueField K := .of_algebraMap_eq' rfl
   let : IsScalarTower A contracted.ResidueField K :=
     IsScalarTower.to₁₂₄ A contracted.ResidueField prime.ResidueField K
-  change Nat.card ((contracted.ResidueField ⊗[A] B) →ₐ[contracted.ResidueField]
+  show Nat.card ((contracted.ResidueField ⊗[A] B) →ₐ[contracted.ResidueField]
     AlgebraicClosure contracted.ResidueField) = _
   rw [algHom_card_eq_of_isAlgClosed contracted.ResidueField _
     (AlgebraicClosure contracted.ResidueField) K]
@@ -86,7 +86,7 @@ private theorem isOpen_irreducibleComponent_of_unique
     constructor
     · intro hx
       obtain ⟨W, hxW, _⟩ := hunique x
-      refine Set.mem_sUnion.mpr ⟨W, ⟨W.property, ?_⟩, hxW⟩
+      refine Set.mem_sUnion.mpr ⟨W, ⟨W.2, ?_⟩, hxW⟩
       simp only [Set.mem_singleton_iff]
       intro hWZ
       exact hx (hWZ ▸ hxW)
@@ -116,8 +116,8 @@ private theorem isLocallyConstant_of_constant_on_irreducibleComponents
     (fun y hy => hvalue Z y x hy hxZ)
 
 private theorem minimalPrime_isPrime (A : Type u) [CommRing A]
-    (prime : minimalPrimes A) : prime.val.IsPrime :=
-  prime.property.isPrime
+    (prime : minimalPrimes A) : prime.1.IsPrime :=
+  prime.2.isPrime
 
 attribute [local instance] minimalPrime_isPrime
 
@@ -127,12 +127,12 @@ private theorem weightedFiberSum_eq_genericFiberCount
     (hY : IsGeometricallyUnibranch (Spec (.of A)))
     (point : PrimeSpectrum A) :
     ∃ prime : minimalPrimes A,
-      prime.val ≤ point.asIdeal ∧
+      prime.1 ≤ point.asIdeal ∧
       separableDegreeWeightedFiberSum
         (Spec.map (CommRingCat.ofHom (algebraMap A B)))
         (fun source => (genericSeparableDegree
           (Spec.map (CommRingCat.ofHom (algebraMap A B))) hY source : ℤ)) point =
-        (genericFiberCount A B prime.val : ℤ) := by
+        (genericFiberCount A B prime.1 : ℤ) := by
   let localRing : Type u := (Spec (.of A)).presheaf.stalk point
   let : IsLocalRing localRing := inferInstanceAs
     (IsLocalRing ((Spec (.of A)).presheaf.stalk point))
@@ -196,21 +196,21 @@ private theorem minimalPrime_eq_of_unique_irreducibleComponent
       ∃! component : irreducibleComponents (PrimeSpectrum A),
         point ∈ (component : Set (PrimeSpectrum A)))
     (point : PrimeSpectrum A)
-    (prime : minimalPrimes A) (hprime : prime.val ≤ point.asIdeal)
+    (prime : minimalPrimes A) (hprime : prime.1 ≤ point.asIdeal)
     (component : irreducibleComponents (PrimeSpectrum A))
     (hcomponent : point ∈ (component : Set (PrimeSpectrum A))) :
-    prime.val = PrimeSpectrum.vanishingIdeal (component : Set (PrimeSpectrum A)) := by
+    prime.1 = PrimeSpectrum.vanishingIdeal (component : Set (PrimeSpectrum A)) := by
   let componentPrime : irreducibleComponents (PrimeSpectrum A) :=
-    ⟨PrimeSpectrum.zeroLocus (prime.val : Set A),
+    ⟨PrimeSpectrum.zeroLocus (prime.1 : Set A),
       (PrimeSpectrum.zeroLocus_ideal_mem_irreducibleComponents).mpr
-        (by rw [Ideal.IsPrime.radical inferInstance]; exact prime.property)⟩
+        (by rw [Ideal.IsPrime.radical inferInstance]; exact prime.2)⟩
   have hmem : point ∈ (componentPrime : Set (PrimeSpectrum A)) := hprime
   obtain ⟨unique, _, huniq⟩ := hunique point
   have heq : componentPrime = component := (huniq _ hmem).trans (huniq _ hcomponent).symm
   have hset := congrArg (fun comp : irreducibleComponents (PrimeSpectrum A) =>
     (comp : Set (PrimeSpectrum A))) heq
   rw [← hset]
-  exact (PrimeSpectrum.vanishingIdeal_zeroLocus_eq_radical prime.val).trans
+  exact (PrimeSpectrum.vanishingIdeal_zeroLocus_eq_radical prime.1).trans
     (Ideal.IsPrime.radical inferInstance) |>.symm
 
 private theorem isLocallyConstant_weightedFiberSum_of_specFinite
@@ -357,7 +357,7 @@ private theorem isLocallyConstant_weightedFiberSum_of_isAffine
   let : IsFinite affineMap := by rw [hmap]; infer_instance
   let : Module.Finite A B := (IsFinite.SpecMap_iff π.appTop).mp inferInstance
   let : IsFinite (Spec.map (CommRingCat.ofHom (algebraMap A B))) := by
-    change IsFinite affineMap
+    show IsFinite affineMap
     infer_instance
   let : IsLocallyNoetherian (Spec A) :=
     isLocallyNoetherian_of_isOpenImmersion V.isoSpec.inv
@@ -423,7 +423,7 @@ private theorem isWeighting_genericSeparableDegree_of_finite
       pullback.fst f baseMap := (pullback.lift_fst inclusion finiteMap comm).symm
   let : Etale inclusion := by rw [hinclusion]; infer_instance
   let : IsLocallyNoetherian V := LocallyOfFiniteType.isLocallyNoetherian baseMap
-  change IsLocallyConstant (separableDegreeWeightedFiberSum finiteMap
+  show IsLocallyConstant (separableDegreeWeightedFiberSum finiteMap
     (fun point => (genericSeparableDegree f hY (inclusion point) : ℤ)))
   rw [genericSeparableDegree_eq_of_etale_square f finiteMap inclusion baseMap comm hY]
   exact hfinite finiteMap (isGeometricallyUnibranch_of_etale baseMap hY)

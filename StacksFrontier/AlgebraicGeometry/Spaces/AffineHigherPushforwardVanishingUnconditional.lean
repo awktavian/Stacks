@@ -52,10 +52,6 @@ which instance search does not identify; enough injectives and additivity are re
 * [Stacks Project, Tag 090L](https://stacks.math.columbia.edu/tag/090L)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -65,6 +61,8 @@ open Stacks.Cohomology.ModuleDirectImageOnACover
 attribute [local instance] AlgebraicGeometry.Space.isContinuous_smallBaseChange
 
 attribute [local instance] HasDerivedCategory.standard
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 2000]
   HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
@@ -111,8 +109,7 @@ local instance additive_smallBaseChangeModulePushforward (f : X ⟶ Y)
 target categories spelled as `AlgebraicGeometry.Space.Modules`. -/
 local instance additive_smallBaseChangeModulePushforward_modules (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) :
-    @Functor.Additive (Modules.{u, u} B S hS X.obj X.property) (Modules.{u, u} B S hS Y.obj
-        Y.property) _ _
+    @Functor.Additive (Modules.{u, u} B S hS X.1 X.2) (Modules.{u, u} B S hS Y.1 Y.2) _ _
       Abelian.toPreadditive Abelian.toPreadditive
       (smallBaseChangeModulePushforward.{u, u} B S hS f hf) :=
   additive_smallBaseChangeModulePushforward B S hS f hf
@@ -122,16 +119,14 @@ be a quasi-coherent `𝒪_X`-module. Then `R^p f_* 𝓕 = 0` for `p > 0`, for th
 small-chart base change and the structure map `AlgebraicGeometry.Space.smallBaseChangeSharp`. -/
 theorem isZero_rightDerived_smallBaseChangeModulePushforward_of_isAffineHom (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) (haff : IsAffineHom B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.obj
-        X.property) (hF : F.IsQuasicoherentOnSite) (p : ℕ) (hp : 0 < p) :
+    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite) (p : ℕ) (hp : 0 < p) :
     IsZero (((smallBaseChangeModulePushforward.{u, u} B S hS f hf).rightDerived p).obj F) := by
   refine isZero_rightDerived_pushforward_of_presieve.{u, u + 1, u, u + 1, u, u}
-    (smallBaseChange B S hS f hf) (smallEtaleRingSheaf B S hS X.obj X.property)
-    (smallEtaleRingSheaf B S hS Y.obj Y.property) (smallBaseChangeSharp B S hS f
-        hf) p F (fun V ↦ ?_)
-  obtain ⟨I, Ui, g, hcov, haffchart⟩ := hasEnoughObjects_isAffineChart B S hS Y.obj V
+    (smallBaseChange B S hS f hf) (smallEtaleRingSheaf B S hS X.1 X.2)
+    (smallEtaleRingSheaf B S hS Y.1 Y.2) (smallBaseChangeSharp B S hS f hf) p F (fun V ↦ ?_)
+  obtain ⟨I, Ui, g, hcov, haffchart⟩ := hasEnoughObjects_isAffineChart B S hS Y.1 V
   exact ⟨Presieve.ofArrows Ui g, hcov, fun _ _ ⟨i⟩ ↦
-    isZero_rightDerived_evaluation_of_isAffineChart B S hS X.obj X.property F hF
+    isZero_rightDerived_evaluation_of_isAffineChart B S hS X.1 X.2 F hF
       ((smallBaseChange B S hS f hf).obj (Ui i))
       (isAffine_smallBaseChange_obj B S hS f hf haff (Ui i) (haffchart i)) p hp⟩
 
@@ -143,7 +138,7 @@ big fppf site `B`, and let `𝓕` be a quasi-coherent `𝒪_X`-module. Then the 
 `AlgebraicGeometry.Space.modulePushforward`. -/
 @[stacks 073H]
 theorem isZero_rightDerived_modulePushforward_isAffineHom (f : X ⟶ Y)
-    (haff : IsAffineHom B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
+    (haff : IsAffineHom B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
     (hF : F.IsQuasicoherentOnSite) (p : ℕ) (hp : 0 < p) :
     IsZero (((modulePushforward B S hS f).rightDerived p).obj F) := by
   have hrep := relativelyRepresentable_of_isAffineHom B S hS f haff
@@ -153,7 +148,7 @@ theorem isZero_rightDerived_modulePushforward_isAffineHom (f : X ⟶ Y)
 /-- A quasi-coherent module is right acyclic for the direct image along an affine morphism of
 algebraic spaces, that is, the canonical map `f_*𝓕 ⟶ Rf_*𝓕` is an isomorphism. -/
 theorem rightAcyclic_modulePushforward_of_isQuasicoherentOnSite (f : X ⟶ Y)
-    (haff : IsAffineHom B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
+    (haff : IsAffineHom B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
     (hF : F.IsQuasicoherentOnSite) : (modulePushforward B S hS f).rightAcyclic F :=
   (Stacks.DerivedIndexing.rightAcyclic_iff_forall_nat (modulePushforward B S hS f) F).2
     (isZero_rightDerived_modulePushforward_isAffineHom B S hS f haff F hF)

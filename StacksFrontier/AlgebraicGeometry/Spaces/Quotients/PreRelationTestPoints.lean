@@ -97,7 +97,7 @@ unchanged by reading the pre-relation in the slice of presheaves. -/
 theorem isInvariant_presheafPreRelation_iff {R U X : Over B} (j : PreRelation R U)
     (φ : U ⟶ X) :
     IsInvariant (presheafPreRelation j) (φ.left.hom) ↔ IsInvariant j φ.left := by
-  change (presheafPreRelation j).target.left ≫ φ.left.hom =
+  show (presheafPreRelation j).target.left ≫ φ.left.hom =
       (presheafPreRelation j).source.left ≫ φ.left.hom ↔ _
   rw [presheafPreRelation_target_left, presheafPreRelation_source_left]
   refine ⟨ObjectProperty.hom_ext _, fun h => ?_⟩
@@ -124,14 +124,14 @@ theorem representableOver_hom_hom (T : BigFppfOver site S hS) (b : yoneda.obj T 
 noncomputable def testPointOver {T : BigFppfOver site S hS} {b : yoneda.obj T ⟶ B.obj}
     {X : Over B} (x : TestPoint T b ((overForgetSpace B).obj X)) :
     representableOver (B := B) T b ⟶ X :=
-  Over.homMk (ObjectProperty.homMk x.val) (ObjectProperty.hom_ext _ x.property)
+  Over.homMk (ObjectProperty.homMk x.1) (ObjectProperty.hom_ext _ x.2)
 
 /-- The underlying natural transformation of the morphism attached to a test point is the test
 point. -/
 @[simp]
 theorem testPointOver_left_hom {T : BigFppfOver site S hS} {b : yoneda.obj T ⟶ B.obj}
     {X : Over B} (x : TestPoint T b ((overForgetSpace B).obj X)) :
-    (testPointOver (B := B) x).left.hom = x.val := rfl
+    (testPointOver (B := B) x).left.hom = x.1 := rfl
 
 /-- A morphism of algebraic spaces over `B` out of the representable algebraic space of a test
 scheme, read as a test point. -/
@@ -144,7 +144,7 @@ noncomputable def overTestPoint {T : BigFppfOver site S hS} {b : yoneda.obj T �
 transformation. -/
 @[simp]
 theorem overTestPoint_coe {T : BigFppfOver site S hS} {b : yoneda.obj T ⟶ B.obj} {X : Over B}
-    (f : representableOver (B := B) T b ⟶ X) : (overTestPoint f).val = f.left.hom := rfl
+    (f : representableOver (B := B) T b ⟶ X) : (overTestPoint f).1 = f.left.hom := rfl
 
 /-- Reading a test point as a morphism out of the representable and back gives the test point
 again. -/

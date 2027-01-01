@@ -48,8 +48,8 @@ theorem isLocallyNoetherian_normalization_genericExtensionHom {S : Scheme.{u}} [
     IsLocallyNoetherian (S.genericExtensionHom L).normalization := by
   classical
   choose V₀ hxV hVN using hN
-  set V : S → S.Opens := fun x ↦ (V₀ x).val with hVdef
-  have hVa : ∀ x, IsAffineOpen (V x) := fun x ↦ (V₀ x).property
+  set V : S → S.Opens := fun x ↦ (V₀ x).1 with hVdef
+  have hVa : ∀ x, IsAffineOpen (V x) := fun x ↦ (V₀ x).2
   have hne : ∀ x : S, Nonempty (V x) := fun x ↦ ⟨⟨x, hxV x⟩⟩
   have hded : ∀ x : S, IsDedekindDomain Γ(S, V x) := fun x ↦
     isDedekindDomain_sections_of_isRegular hR hdim _ (hVa x)
@@ -103,7 +103,7 @@ theorem exists_fromNormalization_genericExtensionHom_eq {S : Scheme.{u}} [IsInte
     exact IsFractionRing.injective Γ(S, U) S.functionField ((algebraMap _ L).injective h)
   obtain ⟨Q, -, hQ, hQa⟩ := Ideal.exists_ideal_over_prime_of_isIntegral a.asIdeal
     (⊥ : Ideal ↥(integralClosure Γ(S, U) L)) (by
-      rw [Ideal.under_def, ← RingHom.ker_eq_comap_bot, (RingHom.injective_iff_ker_eq_bot _).mp hinj]
+      rw [← RingHom.ker_eq_comap_bot, (RingHom.injective_iff_ker_eq_bot _).mp hinj]
       exact bot_le)
   let q : Spec (.of ↥(integralClosure Γ(S, U) L)) := ⟨Q, hQ⟩
   refine ⟨ψ q, (congrArg (fun φ : Spec (.of ↥(integralClosure Γ(S, U) L)) ⟶ S ↦ φ q)
@@ -312,6 +312,6 @@ theorem exists_not_smoothAt (L : Type u) [Field L] [Algebra (base k).functionFie
     (isNagataRing_baseChart k n) (baseCoord_ne_zero k n) (isMaximal_span_baseCoord k n) (h x) hbU
     (germ_app_baseCoord_mem_maximalIdeal k ν n (h x) hνx hbU)
     (germ_app_baseCoord_mem_maximalIdeal_pow k h ν m hsq n x
-      (fun a ha hha ↦ Subtype.ext (hgen a.val (ha.map V.ι.continuous) hha)) hmx hνx hbU)
+      (fun a ha hha ↦ Subtype.ext (hgen a.1 (ha.map V.ι.continuous) hha)) hmx hνx hbU)
 
 end AlgebraicGeometry.ReducedFibreCurveCounterexample

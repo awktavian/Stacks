@@ -113,13 +113,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
-without this shortcut). -/
-private instance (priority := high) hasPullback_presheaf
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-! ### From fpqc coverings of representable presheaves to fpqc coverings of schemes -/
 
 /-- The morphisms of the big fppf site of `S` whose underlying morphism of schemes is étale
@@ -129,13 +122,13 @@ private theorem inverseImage_etale_isMultiplicative :
       (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS)) where
   id_mem X := by
-    change Etale ((BigFppfOver.toScheme B S hS).map (𝟙 X))
+    show Etale ((BigFppfOver.toScheme B S hS).map (𝟙 X))
     rw [(BigFppfOver.toScheme B S hS).map_id]
     infer_instance
   comp_mem f g hf hg := by
     change Etale ((BigFppfOver.toScheme B S hS).map f) at hf
     change Etale ((BigFppfOver.toScheme B S hS).map g) at hg
-    change Etale ((BigFppfOver.toScheme B S hS).map (f ≫ g))
+    show Etale ((BigFppfOver.toScheme B S hS).map (f ≫ g))
     rw [Functor.map_comp]
     exact Etale.etale_comp _ _
 
@@ -176,7 +169,7 @@ theorem fpqc_of_yoneda_refinements {V : BigFppfOver B S hS} (W : PreZeroHypercov
     constructor
     intro O hO
     have hm : B.Contains O.toScheme :=
-      (Scheme.size_coe_opens_le (F.obj V) O).trans_lt V.left.property
+      (Scheme.size_coe_opens_le (F.obj V) O).trans_lt V.left.2
     let m : B.obj hm ⟶ V.left := B.inclusion.preimage O.ι
     let T : BigAffineFppf B S hS := ⟨Over.mk (m ≫ V.hom), hO⟩
     let t : A.obj T ⟶ V := Over.homMk m rfl
@@ -184,7 +177,7 @@ theorem fpqc_of_yoneda_refinements {V : BigFppfOver B S hS} (W : PreZeroHypercov
     obtain ⟨R, hfin, hcov, hfac⟩ := hrefine T t
     let R' := R.map (BigAffineFppf.toScheme B S hS)
     have hcov' : R'.presieve₀ ∈ Scheme.fpqcPrecoverage O.toScheme := by
-      change (R.map (BigAffineFppf.toScheme B S hS)).presieve₀ ∈
+      show (R.map (BigAffineFppf.toScheme B S hS)).presieve₀ ∈
         Scheme.fpqcPrecoverage ((BigAffineFppf.toScheme B S hS).obj T)
       rw [PreZeroHypercover.presieve₀_map]
       exact hcov
@@ -200,7 +193,7 @@ theorem fpqc_of_yoneda_refinements {V : BigFppfOver B S hS} (W : PreZeroHypercov
         Set.mem_univ, true_and]
       constructor
       · rintro ⟨j, y, rfl⟩
-        exact (R'.f j y).property
+        exact (R'.f j y).2
       · intro hx
         obtain ⟨j, y, hy⟩ := hsurj ⟨x, hx⟩
         exact ⟨j, y, congrArg Subtype.val hy⟩
@@ -332,7 +325,7 @@ private theorem isLocallyProjective_of_iso {Y : Scheme.{u}} {M N : Y.Modules} (e
   let eO : M.val.obj (op O) ≅ N.val.obj (op O) :=
     (PresheafOfModules.evaluation _ (op O)).mapIso ((SheafOfModules.forget _).mapIso e)
   have : Module.Projective Γ(Y, O) (M.val.obj (op O)) := h O hO
-  change Module.Projective Γ(Y, O) (N.val.obj (op O))
+  show Module.Projective Γ(Y, O) (N.val.obj (op O))
   exact Module.Projective.of_equiv (σ := RingHom.id Γ(Y, O)) (σ' := RingHom.id Γ(Y, O))
     eO.toLinearEquiv
 

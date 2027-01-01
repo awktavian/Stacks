@@ -185,7 +185,7 @@ computation `deg(ω_X|_C) = χ(ω_C) + deg(C ∩ X') - χ(C, 𝒪_C)` in [Stacks
 [Stacks, Tag 0E64]. -/
 theorem invertibleCurveDegree_eq_of_shortExact {Y P : Scheme.{u}} (g : Y ⟶ Spec (.of k))
     [IsProper g] (hdim : topologicalKrullDim Y ≤ 1) {S : ShortComplex Y.Modules}
-    (hS : S.ShortExact) [SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property S.X₂]
+    (hS : S.ShortExact) [SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 S.X₂]
     [S.X₁.IsCoherent] (ι : P ⟶ Y) [IsClosedImmersion ι]
     (e : S.X₃ ≅ (Scheme.Modules.pushforward ι).obj (SheafOfModules.unit P.ringCatSheaf)) :
     invertibleCurveDegree k g hdim S.X₂ =
@@ -264,7 +264,7 @@ theorem finrank_cohomologyOverField_comp_SpecMap (k k' : Type u) [Field k] [Fiel
   rw [hom_ΓSpecIso_inv_comp_appTop_comp_SpecMap]
   let N := (ModuleCat.restrictScalars ((Scheme.ΓSpecIso (.of k')).inv ≫ f'.appTop).hom).obj
     (((Stacks.Cohomology.AffineBase.moduleGlobalSections Y).rightDerived n).obj F)
-  change Module.finrank k ((ModuleCat.restrictScalars (algebraMap k k')).obj N) = _
+  show Module.finrank k ((ModuleCat.restrictScalars (algebraMap k k')).obj N) = _
   have : IsScalarTower k k' ((ModuleCat.restrictScalars (algebraMap k k')).obj N) :=
     IsScalarTower.of_algebraMap_smul fun _ _ => rfl
   exact (Module.finrank_mul_finrank k k' ((ModuleCat.restrictScalars (algebraMap k k')).obj N)).symm
@@ -279,7 +279,7 @@ theorem finsum_finrank_dualizingSheafOverField_eq_neg (k k' : Type u) [Field k] 
     [Algebra k k'] {Y : Scheme.{u}} (f : Y ⟶ Spec (.of k)) [IsProper f] (f' : Y ⟶ Spec (.of k'))
     (hf : f' ≫ Spec.map (CommRingCat.ofHom (algebraMap k k')) = f) [IsProper f']
     [IsIso ((Scheme.ΓSpecIso (.of k')).inv ≫ f'.appTop)] (hdim : topologicalKrullDim Y ≤ 1)
-    [SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property
+    [SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2
       (Stacks.Duality.dualizingSheafOverField f')] :
     (∑ᶠ n : ℕ, (-1 : ℤ) ^ n * (Module.finrank k
         (cohomologyOverField k f (Stacks.Duality.dualizingSheafOverField f) n) : ℤ)) =
@@ -329,7 +329,7 @@ theorem finrank_globalSections_eq_finrank_of_factor (k' : Type u) [Field k'] [Al
     AlgEquiv.ofBijective
       { toRingHom := ((Scheme.ΓSpecIso (.of k')).inv ≫ f'.appTop).hom
         commutes' := fun r => by
-          change _ = ((Scheme.ΓSpecIso (.of k)).inv ≫ g.appTop).hom r
+          show _ = ((Scheme.ΓSpecIso (.of k)).inv ≫ g.appTop).hom r
           rw [← hf, hom_ΓSpecIso_inv_comp_appTop_comp_SpecMap]
           rfl }
       (ConcreteCategory.bijective_of_isIso ((Scheme.ΓSpecIso (.of k')).inv ≫ f'.appTop))
@@ -347,10 +347,10 @@ theorem invertibleCurveDegree_eq_sub_two_mul_of_shortExact [IsProper (X ↘ Spec
     (k' : Type u) [Field k'] [Algebra k k'] (f' : C.subscheme ⟶ Spec (.of k'))
     (hf : f' ≫ Spec.map (CommRingCat.ofHom (algebraMap k k')) = C.subschemeι ≫ (X ↘ Spec (.of k)))
     [IsProper f'] [IsIso ((Scheme.ΓSpecIso (.of k')).inv ≫ f'.appTop)]
-    [SheafOfModules.IsInvertible C.subscheme.presheaf C.subscheme.ringCatSheaf.property
+    [SheafOfModules.IsInvertible C.subscheme.presheaf C.subscheme.ringCatSheaf.2
       (Stacks.Duality.dualizingSheafOverField f')]
     {S : ShortComplex C.subscheme.Modules} (hS : S.ShortExact)
-    [SheafOfModules.IsInvertible C.subscheme.presheaf C.subscheme.ringCatSheaf.property S.X₂]
+    [SheafOfModules.IsInvertible C.subscheme.presheaf C.subscheme.ringCatSheaf.2 S.X₂]
     (e₁ : S.X₁ ≅ Stacks.Duality.dualizingSheafOverField (C.subschemeι ≫ (X ↘ Spec (.of k))))
     (e₃ : S.X₃ ≅ (Scheme.Modules.pushforward (Scheme.IdealSheafData.inclusion
       (le_sup_left : C ≤ intersectionWithComplementaryCurveIdeal C))).obj
@@ -392,10 +392,10 @@ theorem invertibleCurveDegree_eq_neg_of_isRationalTail [IsProper (X ↘ Spec (.o
     (k' : Type u) [Field k'] [Algebra k k'] (f' : C.subscheme ⟶ Spec (.of k'))
     (hf : f' ≫ Spec.map (CommRingCat.ofHom (algebraMap k k')) = C.subschemeι ≫ (X ↘ Spec (.of k)))
     [IsProper f'] [IsIso ((Scheme.ΓSpecIso (.of k')).inv ≫ f'.appTop)]
-    [SheafOfModules.IsInvertible C.subscheme.presheaf C.subscheme.ringCatSheaf.property
+    [SheafOfModules.IsInvertible C.subscheme.presheaf C.subscheme.ringCatSheaf.2
       (Stacks.Duality.dualizingSheafOverField f')]
     {S : ShortComplex C.subscheme.Modules} (hS : S.ShortExact)
-    [SheafOfModules.IsInvertible C.subscheme.presheaf C.subscheme.ringCatSheaf.property S.X₂]
+    [SheafOfModules.IsInvertible C.subscheme.presheaf C.subscheme.ringCatSheaf.2 S.X₂]
     (e₁ : S.X₁ ≅ Stacks.Duality.dualizingSheafOverField (C.subschemeι ≫ (X ↘ Spec (.of k))))
     (e₃ : S.X₃ ≅ (Scheme.Modules.pushforward (Scheme.IdealSheafData.inclusion
       (le_sup_left : C ≤ intersectionWithComplementaryCurveIdeal C))).obj
@@ -435,10 +435,10 @@ private theorem mem_support_intersectionWithComplementaryCurveIdeal {Y : Scheme.
     [IsNoetherian Y] (C : Y.IdealSheafData) (x : Y) :
     x ∈ (intersectionWithComplementaryCurveIdeal C).support ↔
       x ∈ C.support ∧ x ∈ closure ((C.support : Set Y)ᶜ) := by
-  change x ∈ (C ⊔ complementaryCurveIdeal C).support ↔ _
+  show x ∈ (C ⊔ complementaryCurveIdeal C).support ↔ _
   rw [Scheme.IdealSheafData.support_sup]
   refine and_congr_right fun _ => ?_
-  change x ∈ ((Scheme.Opens.ι C.support.compl).ker.support : Set Y) ↔ _
+  show x ∈ ((Scheme.Opens.ι C.support.compl).ker.support : Set Y) ↔ _
   rw [Scheme.Hom.support_ker, Scheme.Opens.range_ι]
   exact Iff.rfl
 
@@ -465,8 +465,8 @@ theorem topologicalKrullDim_intersectionWithComplementaryCurve_le_zero {Y : Sche
   have : Finite T := hfin.to_subtype
   have ht1 : ∀ x : T, IsClosed ({x} : Set T) := by
     intro x
-    have h := (hcl x.val x.property).preimage (continuous_subtype_val (p := (· ∈ T)))
-    have he : (Subtype.val ⁻¹' {x.val} : Set T) = {x} := by
+    have h := (hcl x.1 x.2).preimage (continuous_subtype_val (p := (· ∈ T)))
+    have he : (Subtype.val ⁻¹' {x.1} : Set T) = {x} := by
       ext y
       exact ⟨Subtype.ext, fun hy => congrArg Subtype.val hy⟩
     rwa [he] at h
@@ -504,10 +504,10 @@ theorem invertibleCurveDegree_eq_zero_of_isRationalBridge [IsProper (X ↘ Spec 
     (k' : Type u) [Field k'] [Algebra k k'] (f' : C.subscheme ⟶ Spec (.of k'))
     (hf : f' ≫ Spec.map (CommRingCat.ofHom (algebraMap k k')) = C.subschemeι ≫ (X ↘ Spec (.of k)))
     [IsProper f'] [IsIso ((Scheme.ΓSpecIso (.of k')).inv ≫ f'.appTop)]
-    [SheafOfModules.IsInvertible C.subscheme.presheaf C.subscheme.ringCatSheaf.property
+    [SheafOfModules.IsInvertible C.subscheme.presheaf C.subscheme.ringCatSheaf.2
       (Stacks.Duality.dualizingSheafOverField f')]
     {S : ShortComplex C.subscheme.Modules} (hS : S.ShortExact)
-    [SheafOfModules.IsInvertible C.subscheme.presheaf C.subscheme.ringCatSheaf.property S.X₂]
+    [SheafOfModules.IsInvertible C.subscheme.presheaf C.subscheme.ringCatSheaf.2 S.X₂]
     (e₁ : S.X₁ ≅ Stacks.Duality.dualizingSheafOverField (C.subschemeι ≫ (X ↘ Spec (.of k))))
     (e₃ : S.X₃ ≅ (Scheme.Modules.pushforward (Scheme.IdealSheafData.inclusion
       (le_sup_left : C ≤ intersectionWithComplementaryCurveIdeal C))).obj

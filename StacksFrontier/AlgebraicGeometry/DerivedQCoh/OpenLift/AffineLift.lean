@@ -32,10 +32,6 @@ object `F ⊕ F[1]` is the restriction of a perfect complex on `X`. Both are ded
 * [Stacks Project, Tag 08DD](https://stacks.math.columbia.edu/tag/08DD)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace
@@ -171,7 +167,7 @@ theorem exists_isPerfect_lift_of_structureSheaf_of_isAffine (X : Scheme.{u}) [Is
     (derivedRestrictComp j.inv U.ι).symm ≪≫ derivedRestrictEq hj.symm ≪≫
       derivedRestrictComp U'.ι e.inv
   have hU' : IsCompact (U' : Set (Spec Γ(X, ⊤))) := by
-    change IsCompact (e.hom.base '' (U : Set X))
+    show IsCompact (e.hom.base '' (U : Set X))
     exact hU.image e.hom.base.hom.continuous
   exact Functor.exists_map_comp_eq_map_of_equivalence Φ (derivedRestrict U.ι)
     (derivedRestrict U'.ι) Θ κ _ _ (derivedRestrictStructureSheafIso e.inv)

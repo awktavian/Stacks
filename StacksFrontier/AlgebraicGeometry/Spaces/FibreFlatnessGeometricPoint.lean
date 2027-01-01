@@ -228,12 +228,12 @@ public theorem Module.Flat.quotient_ringEquiv_iff_of_isHenselization
   have hfac (a : C ⧸ I) :
       qm a = qe (algebraMap (C ⧸ I) (Tsh ⧸ I.map (algebraMap C Tsh)) a) := by
     obtain ⟨c, rfl⟩ := Ideal.Quotient.mk_surjective a
-    change Ideal.Quotient.mk J (γ c) = _
+    show Ideal.Quotient.mk J (γ c) = _
     rw [hγ]
     rfl
   let : IsScalarTower (C ⧸ I) (Tsh ⧸ I.map (algebraMap C Tsh)) N := by
     refine ⟨fun a b n => ?_⟩
-    change qe (a • b) • n = qm a • (qe b • n)
+    show qe (a • b) • n = qm a • (qe b • n)
     rw [Algebra.smul_def, map_mul, mul_smul, hfac]
   exact (Module.Flat.quotient_iff_of_isHenselization L hI N).trans
     (Module.Flat.quotient_ringEquiv_iff e _ J hJ' N)
@@ -343,7 +343,7 @@ public theorem Module.Flat.quotSMul_baseChange_linearEquiv_iff
     { toFun := eT
       map_add' := map_add eT
       map_smul' := fun r z => by
-        change eT (ρ' r • z) = ρ' r • eT z
+        show eT (ρ' r • z) = ρ' r • eT z
         obtain ⟨d, hd⟩ := Ideal.Quotient.mk_surjective (ρ' r)
         rw [← hd, quotIdealSMul_mk_smul, quotIdealSMul_mk_smul]
         exact eT.map_smul d z
@@ -366,18 +366,18 @@ The composite `g = h ∘ f` of the source is not named: the geometric point `z̄
 map `𝒪_{Z, z̄} → 𝒪_{Y, ȳ}` it carries are taken as the image of `ȳ` under `h` and the
 canonical homomorphism of Stacks 04NG for `h` at `ȳ`. -/
 def IsFibreFlatOverAtGeometricPoint {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (h : Y ⟶ Z)
-    (F : Modules.{u, m} B S hS X.obj X.property) (xbar : GeometricPoint B S hS X.obj) : Prop :=
-  let : IsLocalRing ↥(etaleLocalRing B S hS Z.obj
+    (F : Modules.{u, m} B S hS X.1 X.2) (xbar : GeometricPoint B S hS X.1) : Prop :=
+  let : IsLocalRing ↥(etaleLocalRing B S hS Z.1
       (geometricPointMap h.hom (geometricPointMap f.hom xbar))) :=
-    isLocalRing_etaleLocalRing B S hS Z.obj Z.property _
-  Module.FlatQuotSMul (etaleLocalRingMap X.property f.hom xbar)
-    ((maximalIdeal ↥(etaleLocalRing B S hS Z.obj
+    isLocalRing_etaleLocalRing B S hS Z.1 Z.2 _
+  Module.FlatQuotSMul (etaleLocalRingMap X.2 f.hom xbar)
+    ((maximalIdeal ↥(etaleLocalRing B S hS Z.1
         (geometricPointMap h.hom (geometricPointMap f.hom xbar)))).map
-      (etaleLocalRingMap Y.property h.hom (geometricPointMap f.hom xbar)))
-    ((maximalIdeal ↥(etaleLocalRing B S hS Z.obj
+      (etaleLocalRingMap Y.2 h.hom (geometricPointMap f.hom xbar)))
+    ((maximalIdeal ↥(etaleLocalRing B S hS Z.1
         (geometricPointMap h.hom (geometricPointMap f.hom xbar)))).map
-      ((etaleLocalRingMap X.property f.hom xbar).comp
-        (etaleLocalRingMap Y.property h.hom (geometricPointMap f.hom xbar))))
+      ((etaleLocalRingMap X.2 f.hom xbar).comp
+        (etaleLocalRingMap Y.2 h.hom (geometricPointMap f.hom xbar))))
     (Ideal.map_map _ _).symm ↥(geometricModuleStalk B S hS X xbar F)
 
 /-! ### From the Zariski stalk on a chart of `X` to the geometric stalk -/
@@ -391,32 +391,32 @@ stalk are the same condition.
 The base change `F_x̄ = (φ^* F)_u ⊗_{𝒪_{U, u}} 𝒪_{X, x̄}` of Stacks 05VP is along a faithfully
 flat map, so Stacks 0584 (2) applies to it after dividing by `K`. -/
 theorem flat_quotSMul_chartZariskiModuleStalk_iff_geometricModuleStalk
-    {Xs : AlgebraicSpaces B S hS} {xbar : GeometricPoint B S hS Xs.obj}
-    (Nb : SmallEtaleNeighborhood xbar) (F : Modules.{u, u} B S hS Xs.obj Xs.property)
-    [F.IsQuasicoherentOnSite] (K : Ideal ↥(chartLocalRing B S hS Xs.obj Nb))
-    {R₀ : Type w} [CommRing R₀] (ρ : R₀ →+* ↥(chartLocalRing B S hS Xs.obj Nb) ⧸ K) :
-    letI : Module R₀ (↥(chartZariskiModuleStalk B S hS Xs.obj Xs.property Nb F) ⧸
-        (K • (⊤ : Submodule ↥(chartLocalRing B S hS Xs.obj Nb)
-          ↥(chartZariskiModuleStalk B S hS Xs.obj Xs.property Nb F)))) := Module.compHom _ ρ
+    {Xs : AlgebraicSpaces B S hS} {xbar : GeometricPoint B S hS Xs.1}
+    (Nb : SmallEtaleNeighborhood xbar) (F : Modules.{u, u} B S hS Xs.1 Xs.2)
+    [F.IsQuasicoherentOnSite] (K : Ideal ↥(chartLocalRing B S hS Xs.1 Nb))
+    {R₀ : Type w} [CommRing R₀] (ρ : R₀ →+* ↥(chartLocalRing B S hS Xs.1 Nb) ⧸ K) :
+    letI : Module R₀ (↥(chartZariskiModuleStalk B S hS Xs.1 Xs.2 Nb F) ⧸
+        (K • (⊤ : Submodule ↥(chartLocalRing B S hS Xs.1 Nb)
+          ↥(chartZariskiModuleStalk B S hS Xs.1 Xs.2 Nb F)))) := Module.compHom _ ρ
     letI : Module R₀ (↥(geometricModuleStalk B S hS Xs xbar F) ⧸
-        (K.map (chartLocalRingToEtaleLocalRing B S hS Xs.obj Xs.property Nb) •
-          (⊤ : Submodule ↥(etaleLocalRing B S hS Xs.obj xbar)
+        (K.map (chartLocalRingToEtaleLocalRing B S hS Xs.1 Xs.2 Nb) •
+          (⊤ : Submodule ↥(etaleLocalRing B S hS Xs.1 xbar)
             ↥(geometricModuleStalk B S hS Xs xbar F)))) :=
       Module.compHom _ ((Ideal.quotientMap _
-        (chartLocalRingToEtaleLocalRing B S hS Xs.obj Xs.property Nb) Ideal.le_comap_map).comp ρ)
-    (Module.Flat R₀ (↥(chartZariskiModuleStalk B S hS Xs.obj Xs.property Nb F) ⧸
-        (K • (⊤ : Submodule ↥(chartLocalRing B S hS Xs.obj Nb)
-          ↥(chartZariskiModuleStalk B S hS Xs.obj Xs.property Nb F)))) ↔
+        (chartLocalRingToEtaleLocalRing B S hS Xs.1 Xs.2 Nb) Ideal.le_comap_map).comp ρ)
+    (Module.Flat R₀ (↥(chartZariskiModuleStalk B S hS Xs.1 Xs.2 Nb F) ⧸
+        (K • (⊤ : Submodule ↥(chartLocalRing B S hS Xs.1 Nb)
+          ↥(chartZariskiModuleStalk B S hS Xs.1 Xs.2 Nb F)))) ↔
       Module.Flat R₀ (↥(geometricModuleStalk B S hS Xs xbar F) ⧸
-        (K.map (chartLocalRingToEtaleLocalRing B S hS Xs.obj Xs.property Nb) •
-          (⊤ : Submodule ↥(etaleLocalRing B S hS Xs.obj xbar)
+        (K.map (chartLocalRingToEtaleLocalRing B S hS Xs.1 Xs.2 Nb) •
+          (⊤ : Submodule ↥(etaleLocalRing B S hS Xs.1 xbar)
             ↥(geometricModuleStalk B S hS Xs xbar F))))) := by
-  let : Algebra ↥(chartLocalRing B S hS Xs.obj Nb) ↥(etaleLocalRing B S hS Xs.obj xbar) :=
-    (chartLocalRingToEtaleLocalRing B S hS Xs.obj Xs.property Nb).toAlgebra
-  let : Module.FaithfullyFlat ↥(chartLocalRing B S hS Xs.obj Nb)
-      ↥(etaleLocalRing B S hS Xs.obj xbar) :=
-    faithfullyFlat_chartLocalRingToEtaleLocalRing B S hS Xs.obj Xs.property Nb
-  have hiso := isIso_chartStalkTensorComparison B S hS Xs.property Nb F
+  let : Algebra ↥(chartLocalRing B S hS Xs.1 Nb) ↥(etaleLocalRing B S hS Xs.1 xbar) :=
+    (chartLocalRingToEtaleLocalRing B S hS Xs.1 Xs.2 Nb).toAlgebra
+  let : Module.FaithfullyFlat ↥(chartLocalRing B S hS Xs.1 Nb)
+      ↥(etaleLocalRing B S hS Xs.1 xbar) :=
+    faithfullyFlat_chartLocalRingToEtaleLocalRing B S hS Xs.1 Xs.2 Nb
+  have hiso := isIso_chartStalkTensorComparison B S hS Xs.2 Nb F
   exact Module.Flat.quotSMul_baseChange_linearEquiv_iff K
     (@asIso _ _ _ _ _ hiso).toLinearEquiv ρ
 
@@ -431,32 +431,32 @@ over a local ring modulo an ideal agrees with flatness over its strict henseliza
 extension of that ideal (Stacks 05WS). The two rings lie in different universes, which the
 transport along the comparison of Stacks 04KF absorbs. -/
 theorem flat_quotient_chartLocalRing_iff_quotient_etaleLocalRing
-    {Y : AlgebraicSpaces B S hS} {ybar : GeometricPoint B S hS Y.obj}
-    (V : SmallEtaleNeighborhood ybar) {I : Ideal ↥(chartLocalRing B S hS Y.obj V)}
-    (hI : I ≤ maximalIdeal ↥(chartLocalRing B S hS Y.obj V))
-    (J : Ideal ↥(etaleLocalRing B S hS Y.obj ybar))
-    (hJ : J = I.map (chartLocalRingToEtaleLocalRing B S hS Y.obj Y.property V))
-    (N : Type x) [AddCommGroup N] [Module (↥(etaleLocalRing B S hS Y.obj ybar) ⧸ J) N] :
-    letI : Module (↥(chartLocalRing B S hS Y.obj V) ⧸ I) N :=
+    {Y : AlgebraicSpaces B S hS} {ybar : GeometricPoint B S hS Y.1}
+    (V : SmallEtaleNeighborhood ybar) {I : Ideal ↥(chartLocalRing B S hS Y.1 V)}
+    (hI : I ≤ maximalIdeal ↥(chartLocalRing B S hS Y.1 V))
+    (J : Ideal ↥(etaleLocalRing B S hS Y.1 ybar))
+    (hJ : J = I.map (chartLocalRingToEtaleLocalRing B S hS Y.1 Y.2 V))
+    (N : Type x) [AddCommGroup N] [Module (↥(etaleLocalRing B S hS Y.1 ybar) ⧸ J) N] :
+    letI : Module (↥(chartLocalRing B S hS Y.1 V) ⧸ I) N :=
       Module.compHom N (Ideal.quotientMap J
-        (chartLocalRingToEtaleLocalRing B S hS Y.obj Y.property V) (hJ ▸ Ideal.le_comap_map))
-    (Module.Flat (↥(chartLocalRing B S hS Y.obj V) ⧸ I) N ↔
-      Module.Flat (↥(etaleLocalRing B S hS Y.obj ybar) ⧸ J) N) :=
+        (chartLocalRingToEtaleLocalRing B S hS Y.1 Y.2 V) (hJ ▸ Ideal.le_comap_map))
+    (Module.Flat (↥(chartLocalRing B S hS Y.1 V) ⧸ I) N ↔
+      Module.Flat (↥(etaleLocalRing B S hS Y.1 ybar) ⧸ J) N) :=
   Module.Flat.quotient_ringEquiv_iff_of_isHenselization
-    (separableClosure (ResidueField ↥(chartLocalRing B S hS Y.obj V))
+    (separableClosure (ResidueField ↥(chartLocalRing B S hS Y.1 V))
       (chartGeometricPoint V).residueField)
-    (chartStrictHenselizationEquiv B S hS Y.obj Y.property V)
-    (chartLocalRingToEtaleLocalRing B S hS Y.obj Y.property V) rfl hI J hJ N
+    (chartStrictHenselizationEquiv B S hS Y.1 Y.2 V)
+    (chartLocalRingToEtaleLocalRing B S hS Y.1 Y.2 V) rfl hI J hJ N
 
 /-! ### Stacks 05WY at one pair of composable squares of charts -/
 
 section Squares
 
 variable {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (h : Y ⟶ Z)
-  {xbar : GeometricPoint B S hS X.obj} (N : SmallEtaleNeighborhood xbar)
-  (Vc : SmallEtale B S hS Y.obj) (g₁ : N.chart.obj.left ⟶ Vc.obj.left)
+  {xbar : GeometricPoint B S hS X.1} (N : SmallEtaleNeighborhood xbar)
+  (Vc : SmallEtale B S hS Y.1) (g₁ : N.chart.obj.left ⟶ Vc.obj.left)
   (hcomm₁ : N.chart.obj.hom ≫ f.hom = yoneda.map g₁ ≫ Vc.obj.hom)
-  (Wc : SmallEtale B S hS Z.obj) (g₂ : Vc.obj.left ⟶ Wc.obj.left)
+  (Wc : SmallEtale B S hS Z.1) (g₂ : Vc.obj.left ⟶ Wc.obj.left)
   (hcomm₂ : Vc.obj.hom ≫ h.hom = yoneda.map g₂ ≫ Wc.obj.hom)
 
 /-- **Stacks 05WY, condition (3) if and only if condition (1), at one point of one pair of
@@ -478,96 +478,94 @@ chart into the geometric stalk after base change along the faithfully flat map
 Stacks 05WS replace `𝒪_{V, v}` by its strict henselization `𝒪_{Y, ȳ}`; and the maximal ideal
 of `𝒪_{Z, z̄}` is generated by `𝔪_w`, so the two fibres taken are the same. -/
 theorem flatQuotSMul_chartZariskiModuleStalk_iff_isFibreFlatOverAtGeometricPoint
-    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite]
-    (I : Ideal ↥(chartLocalRing B S hS Y.obj (targetNeighborhood B S hS N Vc g₁ hcomm₁)))
-    (hI : I = (maximalIdeal ↥(chartLocalRing B S hS Z.obj
+    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite]
+    (I : Ideal ↥(chartLocalRing B S hS Y.1 (targetNeighborhood B S hS N Vc g₁ hcomm₁)))
+    (hI : I = (maximalIdeal ↥(chartLocalRing B S hS Z.1
           (targetNeighborhood B S hS (targetNeighborhood B S hS N Vc g₁ hcomm₁)
             Wc g₂ hcomm₂))).map
         (((BigFppfOver.toScheme B S hS).map g₂).stalkMap
-          (chartPoint B S hS Y.obj (targetNeighborhood B S hS N Vc g₁ hcomm₁))).hom)
-    (K : Ideal ↥(chartLocalRing B S hS X.obj N))
+          (chartPoint B S hS Y.1 (targetNeighborhood B S hS N Vc g₁ hcomm₁))).hom)
+    (K : Ideal ↥(chartLocalRing B S hS X.1 N))
     (hK : K = I.map (((BigFppfOver.toScheme B S hS).map g₁).stalkMap
-      (chartPoint B S hS X.obj N)).hom) :
+      (chartPoint B S hS X.1 N)).hom) :
     Module.FlatQuotSMul
-        (((BigFppfOver.toScheme B S hS).map g₁).stalkMap (chartPoint B S hS X.obj N)).hom
-        I K hK ↥(chartZariskiModuleStalk B S hS X.obj X.property N F) ↔
+        (((BigFppfOver.toScheme B S hS).map g₁).stalkMap (chartPoint B S hS X.1 N)).hom
+        I K hK ↥(chartZariskiModuleStalk B S hS X.1 X.2 N F) ↔
       IsFibreFlatOverAtGeometricPoint B S hS f h F xbar := by
   subst hK
   have : I.IsTwoSided := inferInstance
-  let : IsLocalRing ↥(etaleLocalRing B S hS Z.obj
+  let : IsLocalRing ↥(etaleLocalRing B S hS Z.1
       (geometricPointMap h.hom (geometricPointMap f.hom xbar))) :=
-    isLocalRing_etaleLocalRing B S hS Z.obj Z.property _
+    isLocalRing_etaleLocalRing B S hS Z.1 Z.2 _
   have hsq₁ :=
     etaleLocalRingMap_comp_chartLocalRingToEtaleLocalRing B S hS f xbar N Vc g₁ hcomm₁
   have hsq₂ := etaleLocalRingMap_comp_chartLocalRingToEtaleLocalRing B S hS h
     (geometricPointMap f.hom xbar) (targetNeighborhood B S hS N Vc g₁ hcomm₁) Wc g₂ hcomm₂
-  have hmax := map_maximalIdeal_chartLocalRingToEtaleLocalRing B S hS Z.obj Z.property
+  have hmax := map_maximalIdeal_chartLocalRingToEtaleLocalRing B S hS Z.1 Z.2
     (targetNeighborhood B S hS (targetNeighborhood B S hS N Vc g₁ hcomm₁) Wc g₂ hcomm₂)
   have hI₁ := (congrArg
-      (Ideal.map (etaleLocalRingMap Y.property h.hom (geometricPointMap f.hom xbar)))
-          hmax).symm.trans
+      (Ideal.map (etaleLocalRingMap Y.2 h.hom (geometricPointMap f.hom xbar))) hmax).symm.trans
     ((ideal_map_square _ _ _ _ hsq₂ _).symm.trans
-      (congrArg (Ideal.map (chartLocalRingToEtaleLocalRing B S hS Y.obj Y.property
+      (congrArg (Ideal.map (chartLocalRingToEtaleLocalRing B S hS Y.1 Y.2
         (targetNeighborhood B S hS N Vc g₁ hcomm₁))) hI.symm))
   have hJ' := ideal_map_square _ _ _ _ hsq₁ I
-  have hI₂ := (Ideal.map_map _
-      _).symm.trans ((congrArg (Ideal.map (etaleLocalRingMap X.property f.hom
+  have hI₂ := (Ideal.map_map _ _).symm.trans ((congrArg (Ideal.map (etaleLocalRingMap X.2 f.hom
     xbar)) hI₁).trans hJ'.symm)
   have hle := Ideal.map_le_iff_le_comap.1 (le_of_eq hJ'.symm)
-  have hIle : I ≤ maximalIdeal ↥(chartLocalRing B S hS Y.obj
+  have hIle : I ≤ maximalIdeal ↥(chartLocalRing B S hS Y.1
       (targetNeighborhood B S hS N Vc g₁ hcomm₁)) := by
     rw [hI]
     exact Ideal.map_le_iff_le_comap.2 (le_of_eq (IsLocalRing.maximalIdeal_comap
       (((BigFppfOver.toScheme B S hS).map g₂).stalkMap
         (((BigFppfOver.toScheme B S hS).map g₁).base
-          (chartPoint B S hS X.obj N))).hom).symm)
-  let : Module (↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom xbar)) ⧸
-      I.map (chartLocalRingToEtaleLocalRing B S hS Y.obj Y.property
+          (chartPoint B S hS X.1 N))).hom).symm)
+  let : Module (↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom xbar)) ⧸
+      I.map (chartLocalRingToEtaleLocalRing B S hS Y.1 Y.2
         (targetNeighborhood B S hS N Vc g₁ hcomm₁)))
       (↥(geometricModuleStalk B S hS X xbar F) ⧸
         ((I.map (((BigFppfOver.toScheme B S hS).map g₁).stalkMap
-            (chartPoint B S hS X.obj N)).hom).map
-          (chartLocalRingToEtaleLocalRing B S hS X.obj X.property N) •
-          (⊤ : Submodule ↥(etaleLocalRing B S hS X.obj xbar)
+            (chartPoint B S hS X.1 N)).hom).map
+          (chartLocalRingToEtaleLocalRing B S hS X.1 X.2 N) •
+          (⊤ : Submodule ↥(etaleLocalRing B S hS X.1 xbar)
             ↥(geometricModuleStalk B S hS X xbar F)))) :=
     Module.compHom _ (Ideal.quotientMap
       ((I.map (((BigFppfOver.toScheme B S hS).map g₁).stalkMap
-          (chartPoint B S hS X.obj N)).hom).map
-        (chartLocalRingToEtaleLocalRing B S hS X.obj X.property N))
-      (etaleLocalRingMap X.property f.hom xbar)
+          (chartPoint B S hS X.1 N)).hom).map
+        (chartLocalRingToEtaleLocalRing B S hS X.1 X.2 N))
+      (etaleLocalRingMap X.2 f.hom xbar)
       hle)
-  let rho : (↥(chartLocalRing B S hS Y.obj (targetNeighborhood B S hS N Vc g₁ hcomm₁)) ⧸ I) →+*
-      (↥(chartLocalRing B S hS X.obj N) ⧸
+  let rho : (↥(chartLocalRing B S hS Y.1 (targetNeighborhood B S hS N Vc g₁ hcomm₁)) ⧸ I) →+*
+      (↥(chartLocalRing B S hS X.1 N) ⧸
         I.map (((BigFppfOver.toScheme B S hS).map g₁).stalkMap
-          (chartPoint B S hS X.obj N)).hom) :=
+          (chartPoint B S hS X.1 N)).hom) :=
     Ideal.quotientMap _ (((BigFppfOver.toScheme B S hS).map g₁).stalkMap
-      (chartPoint B S hS X.obj N)).hom Ideal.le_comap_map
+      (chartPoint B S hS X.1 N)).hom Ideal.le_comap_map
   refine Iff.trans (flat_quotSMul_chartZariskiModuleStalk_iff_geometricModuleStalk B S hS N F
-    (I.map (((BigFppfOver.toScheme B S hS).map g₁).stalkMap (chartPoint B S hS X.obj N)).hom)
+    (I.map (((BigFppfOver.toScheme B S hS).map g₁).stalkMap (chartPoint B S hS X.1 N)).hom)
     rho) ?_
   have hC := flat_quotient_chartLocalRing_iff_quotient_etaleLocalRing B S hS
       (targetNeighborhood B S hS N Vc g₁ hcomm₁) hIle
-      (I.map (chartLocalRingToEtaleLocalRing B S hS Y.obj Y.property
+      (I.map (chartLocalRingToEtaleLocalRing B S hS Y.1 Y.2
         (targetNeighborhood B S hS N Vc g₁ hcomm₁))) rfl
       (↥(geometricModuleStalk B S hS X xbar F) ⧸
         ((I.map (((BigFppfOver.toScheme B S hS).map g₁).stalkMap
-            (chartPoint B S hS X.obj N)).hom).map
-          (chartLocalRingToEtaleLocalRing B S hS X.obj X.property N) •
-          (⊤ : Submodule ↥(etaleLocalRing B S hS X.obj xbar)
+            (chartPoint B S hS X.1 N)).hom).map
+          (chartLocalRingToEtaleLocalRing B S hS X.1 X.2 N) •
+          (⊤ : Submodule ↥(etaleLocalRing B S hS X.1 xbar)
             ↥(geometricModuleStalk B S hS X xbar F))))
-  have hcong := Module.flatQuotSMul_congr (etaleLocalRingMap X.property f.hom xbar) hI₁ hI₂
+  have hcong := Module.flatQuotSMul_congr (etaleLocalRingMap X.2 f.hom xbar) hI₁ hI₂
       (Ideal.map_map _ _).symm hJ' ↥(geometricModuleStalk B S hS X xbar F)
   have h2 := hC.trans hcong.symm
   refine Iff.trans (flat_iff_of_module_ext _ _ ?_) h2
   intro r n
   exact quotientMap_square_smul hsq₁ (I := I)
     (Iσ := I.map (((BigFppfOver.toScheme B S hS).map g₁).stalkMap
-      (chartPoint B S hS X.obj N)).hom)
-    (Iγ := I.map (chartLocalRingToEtaleLocalRing B S hS Y.obj Y.property
+      (chartPoint B S hS X.1 N)).hom)
+    (Iγ := I.map (chartLocalRingToEtaleLocalRing B S hS Y.1 Y.2
       (targetNeighborhood B S hS N Vc g₁ hcomm₁)))
     (P := (I.map (((BigFppfOver.toScheme B S hS).map g₁).stalkMap
-        (chartPoint B S hS X.obj N)).hom).map
-      (chartLocalRingToEtaleLocalRing B S hS X.obj X.property N))
+        (chartPoint B S hS X.1 N)).hom).map
+      (chartLocalRingToEtaleLocalRing B S hS X.1 X.2 N))
     Ideal.le_comap_map Ideal.le_comap_map Ideal.le_comap_map
     hle _ r n
 
@@ -584,24 +582,22 @@ This is the construction the source gives: take `W ⟶ Z` surjective étale, the
 and `U ⟶ V ×_Y X` surjective étale, and lift `x̄` to a point of `U` using surjectivity of
 `U ⟶ X` (Stacks 05VN, `AlgebraicGeometry.Space.exists_chartLift_of_chartPoint`). -/
 theorem exists_chartSquares {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (h : Y ⟶ Z)
-    (xbar : GeometricPoint B S hS X.obj) :
-    ∃ (N : SmallEtaleNeighborhood xbar) (Vc : SmallEtale B S hS Y.obj)
+    (xbar : GeometricPoint B S hS X.1) :
+    ∃ (N : SmallEtaleNeighborhood xbar) (Vc : SmallEtale B S hS Y.1)
       (g₁ : N.chart.obj.left ⟶ Vc.obj.left)
       (_hcomm₁ : N.chart.obj.hom ≫ f.hom = yoneda.map g₁ ≫ Vc.obj.hom)
-      (Wc : SmallEtale B S hS Z.obj) (g₂ : Vc.obj.left ⟶ Wc.obj.left),
+      (Wc : SmallEtale B S hS Z.1) (g₂ : Vc.obj.left ⟶ Wc.obj.left),
       Vc.obj.hom ≫ h.hom = yoneda.map g₂ ≫ Wc.obj.hom := by
-  obtain ⟨W₀, c, hcSurjective, hcEtale⟩ := Z.property.exists_atlas
+  obtain ⟨W₀, c, hcSurjective, hcEtale⟩ := Z.2.exists_atlas
   obtain ⟨V₀, b, g₂, hcomm₂, hbSurjective, hbEtale⟩ :=
-    exists_surjective_etale_presentation_lift B S hS Y.property Z.property h.hom W₀ c hcSurjective
-      hcEtale
+    exists_surjective_etale_presentation_lift B S hS Y.2 Z.2 h.hom W₀ c hcSurjective hcEtale
   obtain ⟨U₀, a, g₁, hcomm₁, haSurjective, haEtale⟩ :=
-    exists_surjective_etale_presentation_lift B S hS X.property Y.property f.hom V₀ b hbSurjective
-      hbEtale
-  obtain ⟨z, hz⟩ := (surjective_iff_surjective_pointsMap B S hS X.obj X.property U₀ a).mp
+    exists_surjective_etale_presentation_lift B S hS X.2 Y.2 f.hom V₀ b hbSurjective hbEtale
+  obtain ⟨z, hz⟩ := (surjective_iff_surjective_pointsMap B S hS X.1 X.2 U₀ a).mp
     haSurjective xbar.image
   have hcp : ChartPoint B S hS U₀ a (pointsToScheme B S hS U₀ z) xbar.image :=
     hz ▸ chartPoint_pointsToScheme B S hS U₀ a z
-  obtain ⟨q, hq, -⟩ := exists_chartLift_of_chartPoint B S hS X.property xbar
+  obtain ⟨q, hq, -⟩ := exists_chartLift_of_chartPoint B S hS X.2 xbar
     ⟨CostructuredArrow.mk a, haEtale⟩ _ hcp
   exact ⟨⟨⟨CostructuredArrow.mk a, haEtale⟩, q, hq⟩, ⟨CostructuredArrow.mk b, hbEtale⟩, g₁,
     hcomm₁, ⟨CostructuredArrow.mk c, hcEtale⟩, g₂, hcomm₂⟩
@@ -641,25 +637,25 @@ condition (3) in fact holds at *every* diagram as soon as it holds at one, which
 @[stacks 05WY "(1) iff (3), condition (3) read on the local rings of the charts"]
 theorem exists_flatQuotSMul_chart_iff_isFibreFlatOverAtGeometricPoint
     {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (h : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite]
-    (xbar : GeometricPoint B S hS X.obj) :
-    (∃ (N : SmallEtaleNeighborhood xbar) (Vc : SmallEtale B S hS Y.obj)
+    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite]
+    (xbar : GeometricPoint B S hS X.1) :
+    (∃ (N : SmallEtaleNeighborhood xbar) (Vc : SmallEtale B S hS Y.1)
         (g₁ : N.chart.obj.left ⟶ Vc.obj.left)
         (hcomm₁ : N.chart.obj.hom ≫ f.hom = yoneda.map g₁ ≫ Vc.obj.hom)
-        (Wc : SmallEtale B S hS Z.obj) (g₂ : Vc.obj.left ⟶ Wc.obj.left)
+        (Wc : SmallEtale B S hS Z.1) (g₂ : Vc.obj.left ⟶ Wc.obj.left)
         (hcomm₂ : Vc.obj.hom ≫ h.hom = yoneda.map g₂ ≫ Wc.obj.hom),
       Module.FlatQuotSMul
-        (((BigFppfOver.toScheme B S hS).map g₁).stalkMap (chartPoint B S hS X.obj N)).hom
-        ((maximalIdeal ↥(chartLocalRing B S hS Z.obj (targetNeighborhood B S hS
+        (((BigFppfOver.toScheme B S hS).map g₁).stalkMap (chartPoint B S hS X.1 N)).hom
+        ((maximalIdeal ↥(chartLocalRing B S hS Z.1 (targetNeighborhood B S hS
               (targetNeighborhood B S hS N Vc g₁ hcomm₁) Wc g₂ hcomm₂))).map
           (((BigFppfOver.toScheme B S hS).map g₂).stalkMap
-            (chartPoint B S hS Y.obj (targetNeighborhood B S hS N Vc g₁ hcomm₁))).hom)
-        (((maximalIdeal ↥(chartLocalRing B S hS Z.obj (targetNeighborhood B S hS
+            (chartPoint B S hS Y.1 (targetNeighborhood B S hS N Vc g₁ hcomm₁))).hom)
+        (((maximalIdeal ↥(chartLocalRing B S hS Z.1 (targetNeighborhood B S hS
                 (targetNeighborhood B S hS N Vc g₁ hcomm₁) Wc g₂ hcomm₂))).map
             (((BigFppfOver.toScheme B S hS).map g₂).stalkMap
-              (chartPoint B S hS Y.obj (targetNeighborhood B S hS N Vc g₁ hcomm₁))).hom).map
-          (((BigFppfOver.toScheme B S hS).map g₁).stalkMap (chartPoint B S hS X.obj N)).hom)
-        rfl ↥(chartZariskiModuleStalk B S hS X.obj X.property N F)) ↔
+              (chartPoint B S hS Y.1 (targetNeighborhood B S hS N Vc g₁ hcomm₁))).hom).map
+          (((BigFppfOver.toScheme B S hS).map g₁).stalkMap (chartPoint B S hS X.1 N)).hom)
+        rfl ↥(chartZariskiModuleStalk B S hS X.1 X.2 N F)) ↔
       IsFibreFlatOverAtGeometricPoint B S hS f h F xbar := by
   constructor
   · rintro ⟨N, Vc, g₁, hcomm₁, Wc, g₂, hcomm₂, hflat⟩
@@ -685,25 +681,25 @@ that the some-diagram and every-diagram readings of condition (3) agree, a diagr
 condition (3), read on the local rings of the charts"]
 theorem forall_flatQuotSMul_chart_iff_isFibreFlatOverAtGeometricPoint
     {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (h : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite]
-    (xbar : GeometricPoint B S hS X.obj) :
-    (∀ (N : SmallEtaleNeighborhood xbar) (Vc : SmallEtale B S hS Y.obj)
+    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite]
+    (xbar : GeometricPoint B S hS X.1) :
+    (∀ (N : SmallEtaleNeighborhood xbar) (Vc : SmallEtale B S hS Y.1)
         (g₁ : N.chart.obj.left ⟶ Vc.obj.left)
         (hcomm₁ : N.chart.obj.hom ≫ f.hom = yoneda.map g₁ ≫ Vc.obj.hom)
-        (Wc : SmallEtale B S hS Z.obj) (g₂ : Vc.obj.left ⟶ Wc.obj.left)
+        (Wc : SmallEtale B S hS Z.1) (g₂ : Vc.obj.left ⟶ Wc.obj.left)
         (hcomm₂ : Vc.obj.hom ≫ h.hom = yoneda.map g₂ ≫ Wc.obj.hom),
       Module.FlatQuotSMul
-        (((BigFppfOver.toScheme B S hS).map g₁).stalkMap (chartPoint B S hS X.obj N)).hom
-        ((maximalIdeal ↥(chartLocalRing B S hS Z.obj (targetNeighborhood B S hS
+        (((BigFppfOver.toScheme B S hS).map g₁).stalkMap (chartPoint B S hS X.1 N)).hom
+        ((maximalIdeal ↥(chartLocalRing B S hS Z.1 (targetNeighborhood B S hS
               (targetNeighborhood B S hS N Vc g₁ hcomm₁) Wc g₂ hcomm₂))).map
           (((BigFppfOver.toScheme B S hS).map g₂).stalkMap
-            (chartPoint B S hS Y.obj (targetNeighborhood B S hS N Vc g₁ hcomm₁))).hom)
-        (((maximalIdeal ↥(chartLocalRing B S hS Z.obj (targetNeighborhood B S hS
+            (chartPoint B S hS Y.1 (targetNeighborhood B S hS N Vc g₁ hcomm₁))).hom)
+        (((maximalIdeal ↥(chartLocalRing B S hS Z.1 (targetNeighborhood B S hS
                 (targetNeighborhood B S hS N Vc g₁ hcomm₁) Wc g₂ hcomm₂))).map
             (((BigFppfOver.toScheme B S hS).map g₂).stalkMap
-              (chartPoint B S hS Y.obj (targetNeighborhood B S hS N Vc g₁ hcomm₁))).hom).map
-          (((BigFppfOver.toScheme B S hS).map g₁).stalkMap (chartPoint B S hS X.obj N)).hom)
-        rfl ↥(chartZariskiModuleStalk B S hS X.obj X.property N F)) ↔
+              (chartPoint B S hS Y.1 (targetNeighborhood B S hS N Vc g₁ hcomm₁))).hom).map
+          (((BigFppfOver.toScheme B S hS).map g₁).stalkMap (chartPoint B S hS X.1 N)).hom)
+        rfl ↥(chartZariskiModuleStalk B S hS X.1 X.2 N F)) ↔
       IsFibreFlatOverAtGeometricPoint B S hS f h F xbar := by
   constructor
   · intro hall

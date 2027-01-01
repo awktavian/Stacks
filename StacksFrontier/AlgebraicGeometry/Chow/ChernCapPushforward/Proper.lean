@@ -121,8 +121,7 @@ abbrev integralComponentMapPullbackModule (x : X) : (integralComponentAt x).subs
 /-- The pullback of `L|_{W'}` along `W ⟶ W'` is invertible, by Stacks 0B8L twice. -/
 theorem isInvertible_integralComponentMapPullbackModule (x : X) :
     AlgebraicGeometry.SheafOfModules.IsInvertible (integralComponentAt x).subscheme.presheaf
-      (integralComponentAt x).subscheme.ringCatSheaf.property
-          (integralComponentMapPullbackModule p L x) :=
+      (integralComponentAt x).subscheme.ringCatSheaf.2 (integralComponentMapPullbackModule p L x) :=
   have := isInvertible_restrictComponent L (p.base x)
   isInvertible_presheaf_modulePullback _ (integralComponentMap p x)
 
@@ -230,8 +229,7 @@ theorem rationallyEquivalent_firstChernComponentCycleRule_pulledBackComponentCyc
       (exists_ne_zero_genericStalk_of_isInvertible (integralComponentMapPullbackModule p L x))
   set e := integralComponentMapPullbackIso p L x with hedef
   have hPinv : AlgebraicGeometry.SheafOfModules.IsInvertible
-      (integralComponentAt x).subscheme.presheaf
-          (integralComponentAt x).subscheme.ringCatSheaf.property
+      (integralComponentAt x).subscheme.presheaf (integralComponentAt x).subscheme.ringCatSheaf.2
       ((Scheme.Modules.pullback (integralComponentAt x).subschemeι).obj
         ((Scheme.Modules.pullback p).obj L)) :=
     isInvertible_presheaf_modulePullback ((Scheme.Modules.pullback p).obj L) _
@@ -322,7 +320,7 @@ theorem properPushforward_pulledBackComponentCycle_of_eq (x : X)
   have := isLocallyNoetherian_integralComponentAt C sY (p.base x)
   have hNinv : AlgebraicGeometry.SheafOfModules.IsInvertible
       (integralComponentAt (p.base x)).subscheme.presheaf
-      (integralComponentAt (p.base x)).subscheme.ringCatSheaf.property
+      (integralComponentAt (p.base x)).subscheme.ringCatSheaf.2
       ((Scheme.Modules.pullback (integralComponentAt (p.base x)).subschemeι).obj L) :=
     isInvertible_restrictComponent L (p.base x)
   let _ : Algebra (integralComponentAt (p.base x)).subscheme.functionField
@@ -351,7 +349,7 @@ theorem properPushforward_pulledBackComponentCycle_of_eq (x : X)
     ((integralComponentAt (p.base x)).subschemeι ≫ sY) (integralComponentMap p x)
     (integralComponentMap_comp_base C sX sY p hp x) _ _ hX.symm).trans ?_
   refine (congrArg Subtype.val h02ST).trans ?_
-  change pushforwardWeight C sX sY p x • _ = pushforwardWeight C sX sY p x • _
+  show pushforwardWeight C sX sY p x • _ = pushforwardWeight C sX sY p x • _
   exact congrArg _ hY
 
 include hp in
@@ -380,15 +378,15 @@ theorem properPushforward_firstChernComponentCycleAt_pulledBackComponentRule_eq_
     rw [hp, hx] at hstep
     omega
   -- every term of the pushforward vanishes
-  have hterm : ∀ z : (integralComponentAt x).subscheme, c.val z *
+  have hterm : ∀ z : (integralComponentAt x).subscheme, c.1 z *
       (if relativeDimension C.dimensionFunction ((integralComponentAt x).subschemeι ≫ sX) z =
           relativeDimension C.dimensionFunction
             ((integralComponentAt (p.base x)).subschemeι ≫ sY) ((integralComponentMap p x).base z)
         then ((integralComponentMap p x).residueDegree z : ℤ) else 0) = 0 := by
     intro z
-    by_cases hc : c.val z = 0
+    by_cases hc : c.1 z = 0
     · rw [hc, zero_mul]
-    have hzk := (mem_cyclesOfDimension_iff_forall_point C _ k c.val).1 c.property z hc
+    have hzk := (mem_cyclesOfDimension_iff_forall_point C _ k c.1).1 c.2 z hc
     by_cases hd : relativeDimension C.dimensionFunction ((integralComponentAt x).subschemeι ≫ sX)
         z = relativeDimension C.dimensionFunction
           ((integralComponentAt (p.base x)).subschemeι ≫ sY) ((integralComponentMap p x).base z)
@@ -400,7 +398,7 @@ theorem properPushforward_firstChernComponentCycleAt_pulledBackComponentRule_eq_
     · -- the pulled back section is a basis of the stalk at `z`
       apply hc
       have hMinv := isInvertible_integralComponentMapPullbackModule p L x
-      by_cases hZ : ∃ Z : AlgebraicGeometry.PrimeDivisor (integralComponentAt x).subscheme,
+      by_cases hZ : ∃ Z : Stacks.Divisors.PrimeDivisor (integralComponentAt x).subscheme,
           Z.genericPoint = z
       · obtain ⟨Z, rfl⟩ := hZ
         rw [hcdef, pulledBackComponentCycle, chernComponentCycle_genericPoint]
@@ -415,7 +413,7 @@ theorem properPushforward_firstChernComponentCycleAt_pulledBackComponentRule_eq_
         rw [orderOfVanishing_eq (isTrivializedNear_of_isInvertible _ _) hcoord,
           ← map_one (algebraMap ((integralComponentAt x).subscheme.presheaf.stalk Z.genericPoint)
             (integralComponentAt x).subscheme.functionField)]
-        exact Scheme.ord_algebraMap_eq_zero_of_isUnit isUnit_one
+        exact Scheme.ord_algebraMap_of_isUnit Z.coheight_genericPoint isUnit_one
       · push Not at hZ
         rw [hcdef, pulledBackComponentCycle]
         exact chernComponentCycle_eq_zero C _ _ _ _ z hZ
@@ -496,7 +494,7 @@ theorem properChowPushforward_invCap_capOnChow (a : chowGroup C sX (k + 1)) :
           a) := by
   induction a using QuotientAddGroup.induction_on with
   | H α =>
-    change properChowPushforward C sX sY p hp k _
+    show properChowPushforward C sX sY p hp k _
         ((invCap C sX ((Scheme.Modules.pullback p).obj L)).capOnChow C sX k
           (QuotientAddGroup.mk' _ α)) =
       (invCap C sY L).capOnChow C sY k
@@ -519,10 +517,10 @@ theorem iteratedChernCapOnChow_cons_eq {P : Scheme.{u}} (sP : P ⟶ C.S) [Locall
     (y : chowGroup C sP (d + 1 + (Os.length : ℤ))) (hxy : x ≍ y) :
     iteratedChernCapOnChow C sP (O :: Os) d x =
       O.capOnChow C sP d (iteratedChernCapOnChow C sP Os (d + 1) y) := by
-  change chowGroupDegreeCast C sP _ ((O.capOnChow C sP d).comp
+  show chowGroupDegreeCast C sP _ ((O.capOnChow C sP d).comp
     (iteratedChernCapOnChow C sP Os (d + 1))) x = _
   rw [chowGroupDegreeCast_apply]
-  change O.capOnChow C sP d (iteratedChernCapOnChow C sP Os (d + 1) _) = _
+  show O.capOnChow C sP d (iteratedChernCapOnChow C sP Os (d + 1) _) = _
   congr 2
   exact chowGroup_eq_of_heq C sP ((chowGroupCast_heq C sP _ x).trans hxy)
 
@@ -530,7 +528,7 @@ theorem iteratedChernCapOnChow_cons_eq {P : Scheme.{u}} (sP : P ⟶ C.S) [Locall
 theorem iteratedChernCapOnChow_nil_heq {P : Scheme.{u}} (sP : P ⟶ C.S) [LocallyOfFiniteType sP]
     (d : ℤ) (x : chowGroup C sP (d + (([] : List (ChernCapOperator C sP)).length : ℤ))) :
     iteratedChernCapOnChow C sP [] d x ≍ x := by
-  change chowGroupDegreeCast C sP _ (AddMonoidHom.id _) x ≍ x
+  show chowGroupDegreeCast C sP _ (AddMonoidHom.id _) x ≍ x
   rw [chowGroupDegreeCast_apply]
   exact chowGroupCast_heq C sP _ x
 

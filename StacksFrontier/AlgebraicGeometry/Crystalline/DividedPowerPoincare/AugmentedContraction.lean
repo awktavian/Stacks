@@ -139,7 +139,7 @@ theorem augmentedDividedPowerDeRhamDifferential_comp (n : ℕ) :
         (dividedPowerPolynomialIdeal (coefficientDividedPowerRing A).ideal W)
         (polynomialDividedPowers A W)
     let : Algebra A Bq := instOrig
-    obtain ⟨a, ha⟩ := x.property
+    obtain ⟨a, ha⟩ := x.2
     have hx : x = ⟨(Algebra.linearMap A Bq) a, ⟨a, rfl⟩⟩ := by
       apply Subtype.ext
       exact ha.symm
@@ -193,8 +193,9 @@ theorem augmentedDividedPowerDeRhamDifferential_comp (n : ℕ) :
     have hg0' : ((C instOrig).differential 0)
         (restrictEquiv.symm ((q.comp c) a • exteriorPower.ιMulti Bq 0
           (fun j : Fin 0 => dividedPowerDifferential (A := A)
-            (polynomialDividedPowers A W) ((q.comp c) a)))) = 0 :=
-      hg0
+            (polynomialDividedPowers A W) ((q.comp c) a)))) = 0 := by
+      simpa [restrictEquiv, RestrictScalars.addEquiv, AddEquiv.refl,
+        Equiv.refl] using hg0
     have hg2 : ((C instOrig).differential 0)
         (restrictEquiv.symm ((exteriorPower.zeroEquiv Bq
           (dividedPowerDifferentials (A := A) (B := Bq)
@@ -260,7 +261,7 @@ private theorem augmentedContractionOne_leftInverse :
     augmentedDividedPowerDeRhamDifferential A W 0 ≫
       augmentedContractionOne A W = 𝟙 _ := by
   ext x
-  obtain ⟨a, ha⟩ := x.property
+  obtain ⟨a, ha⟩ := x.2
   have hx : x = coefficientLinearEquiv A W a := by
     apply Subtype.ext
     exact ha.symm
@@ -268,12 +269,9 @@ private theorem augmentedContractionOne_leftInverse :
   change coefficientLinearEquiv A W
       (dividedPowerPolynomialAugmentation A W
         ((exteriorPower.zeroEquiv (setIndexedDividedPowerPolynomialAlgebra A W)
-          (dividedPowerDifferentials (A := A)
-            (B := setIndexedDividedPowerPolynomialAlgebra A W) (polynomialDividedPowers A W)))
+          (dividedPowerDifferentials (A := A) (polynomialDividedPowers A W)))
           ((exteriorPower.zeroEquiv (setIndexedDividedPowerPolynomialAlgebra A W)
-            (dividedPowerDifferentials (A := A)
-              (B := setIndexedDividedPowerPolynomialAlgebra A W)
-              (polynomialDividedPowers A W))).symm
+            (dividedPowerDifferentials (A := A) (polynomialDividedPowers A W))).symm
             (algebraMap A (setIndexedDividedPowerPolynomialAlgebra A W) a)))) =
       coefficientLinearEquiv A W a
   rw [LinearEquiv.apply_symm_apply]

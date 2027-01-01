@@ -58,12 +58,12 @@ abbrev QFSubalgebras : Type u :=
 /-- Two members of `QFSubalgebras` are contained in their supremum, which is again one. -/
 theorem QFSubalgebras.exists_ge (D₁ D₂ : QFSubalgebras (R := R) T₀) :
     ∃ D₃ : QFSubalgebras (R := R) T₀, D₁ ≤ D₃ ∧ D₂ ≤ D₃ := by
-  have := D₁.property.2.1
-  have := D₂.property.2.1
-  exact ⟨⟨D₁.val ⊔ D₂.val, D₁.property.1.sup D₂.property.1, quasiFinite_sup D₁.val D₂.val,
-    D₁.property.2.2.trans (SetLike.coe_subset_coe.2 le_sup_left)⟩,
-    show D₁.val ≤ D₁.val ⊔ D₂.val from le_sup_left,
-    show D₂.val ≤ D₁.val ⊔ D₂.val from le_sup_right⟩
+  have := D₁.2.2.1
+  have := D₂.2.2.1
+  exact ⟨⟨D₁.1 ⊔ D₂.1, D₁.2.1.sup D₂.2.1, quasiFinite_sup D₁.1 D₂.1,
+    D₁.2.2.2.trans (SetLike.coe_subset_coe.2 le_sup_left)⟩,
+    show D₁.1 ≤ D₁.1 ⊔ D₂.1 from le_sup_left,
+    show D₂.1 ≤ D₁.1 ⊔ D₂.1 from le_sup_right⟩
 
 /-- `QFSubalgebras T₀` is directed under inclusion. -/
 instance QFSubalgebras.isDirectedOrder : IsDirectedOrder (QFSubalgebras (R := R) T₀) :=
@@ -73,7 +73,7 @@ instance QFSubalgebras.isDirectedOrder : IsDirectedOrder (QFSubalgebras (R := R)
 theorem quasiFinite_bot : Algebra.QuasiFinite R (⊥ : Subalgebra R O) :=
   Algebra.QuasiFinite.of_surjective_algHom (Algebra.ofId R (⊥ : Subalgebra R O))
     (fun x => by
-      obtain ⟨r, hr⟩ := Algebra.mem_bot.1 x.property
+      obtain ⟨r, hr⟩ := Algebra.mem_bot.1 x.2
       exact ⟨r, Subtype.ext hr⟩)
 
 variable {T₀}
@@ -97,7 +97,7 @@ theorem exists_qfSubalgebra_of_finite
 /-- Every element of `O` lies in a member of `QFSubalgebras T₀`. -/
 theorem QFSubalgebras.exists_mem (hT₀ : T₀.Finite)
     (hcov : ∀ o : O, ∃ D : Subalgebra R O, D.FG ∧ Algebra.QuasiFinite R D ∧ o ∈ D) (o : O) :
-    ∃ D : QFSubalgebras (R := R) T₀, o ∈ D.val := by
+    ∃ D : QFSubalgebras (R := R) T₀, o ∈ D.1 := by
   obtain ⟨D, hfg, hqf, hD⟩ := exists_qfSubalgebra_of_finite hcov (hT₀.insert o)
   exact ⟨⟨D, hfg, hqf, (Set.subset_insert _ _).trans hD⟩, hD (Set.mem_insert _ _)⟩
 
@@ -154,13 +154,13 @@ theorem closure_levelAlg_eq_top (D : Subalgebra R O) :
 
 /-- The system of the levels `B_D`, the arrows being the inclusions. -/
 abbrev levelRingDiagram : QFSubalgebras (R := R) T₀ ⥤ CommRingCat.{u} where
-  obj D := CommRingCat.of (levelAlg ψ D.val)
+  obj D := CommRingCat.of (levelAlg ψ D.1)
   map h := CommRingCat.ofHom (Subalgebra.inclusion (levelAlg_mono ψ (leOfHom h))).toRingHom
 
 /-- The cocone of the levels with apex `O`. -/
 abbrev levelRingCocone : Cocone (levelRingDiagram (R := R) (T₀ := T₀) ψ) where
   pt := CommRingCat.of O
-  ι := { app := fun D => CommRingCat.ofHom (levelAlg ψ D.val).val.toRingHom }
+  ι := { app := fun D => CommRingCat.ofHom (levelAlg ψ D.1).val.toRingHom }
 
 /-- **`O` is the filtered colimit of the levels `B_D`.** The forgetful functor to sets reflects
 filtered colimits, and on underlying sets the levels form a directed union of subsets exhausting
@@ -174,7 +174,7 @@ def isColimit_levelRingCocone (hT₀ : T₀.Finite)
   refine isColimitOfReflects (forget CommRingCat.{u})
     (Types.FilteredColimit.isColimitOf _ _ (fun o => ?_) (fun D₁ D₂ x₁ x₂ h => ?_))
   · obtain ⟨D, hD⟩ := QFSubalgebras.exists_mem hT₀ hcov o
-    exact ⟨D, ⟨o, le_levelAlg ψ D.val hD⟩, rfl⟩
+    exact ⟨D, ⟨o, le_levelAlg ψ D.1 hD⟩, rfl⟩
   · obtain ⟨D₃, h₁, h₂⟩ := QFSubalgebras.exists_ge T₀ D₁ D₂
     exact ⟨D₃, homOfLE h₁, homOfLE h₂, Subtype.ext h⟩
 
@@ -210,7 +210,7 @@ theorem finiteType_levelAlg [Algebra.FiniteType K R] (D : Subalgebra R O) (hD : 
   classical
   let j := levelAlgIncl ψ D
   let gens : Finset (levelAlg ψ D) :=
-    s.attach.image (fun x => j ⟨x.val, Algebra.subset_adjoin x.property⟩) ∪
+    s.attach.image (fun x => j ⟨x.1, Algebra.subset_adjoin x.2⟩) ∪
       t.image (fun r => j (algebraMap R _ r))
   refine ⟨⟨gens, eq_top_iff.2 fun b _ => ?_⟩⟩
   let A := (Algebra.adjoin L (gens : Set (levelAlg ψ D))).toSubring
@@ -227,7 +227,7 @@ theorem finiteType_levelAlg [Algebra.FiniteType K R] (D : Subalgebra R O) (hD : 
   have hDA : ∀ d, j d ∈ A := fun d =>
     mem_of_mem_adjoin (F := R) j.toRingHom A
       (fun x hx => Algebra.subset_adjoin (Finset.mem_coe.2 (Finset.mem_union_left _
-        (Finset.mem_image.2 ⟨⟨x.val, hx⟩, Finset.mem_attach _ _, rfl⟩))))
+        (Finset.mem_image.2 ⟨⟨x.1, hx⟩, Finset.mem_attach _ _, rfl⟩))))
       hR (Algebra.adjoin_adjoin_coe_preimage (R := R) (s := (s : Set O)) ▸ Algebra.mem_top)
   have hle : Subring.closure (Set.range j ∪ Set.range (levelAlgField ψ D)) ≤ A := by
     rw [Subring.closure_le]
@@ -248,27 +248,27 @@ root of a polynomial whose coefficients lie in `R[T₀]` and whose leading coeff
 theorem isIntegral_residueFieldMap_levelAlg
     (hL : ∀ ℓ : L, ∃ p : O[X], (∀ n, p.coeff n ∈ Algebra.adjoin R T₀) ∧
       (∃ c : L, c ≠ 0 ∧ p.leadingCoeff = ψ c) ∧ p.eval (ψ ℓ) = 0)
-    (D : QFSubalgebras (R := R) T₀) (P : Ideal (levelAlg ψ D.val)) [P.IsPrime] :
-    (Ideal.ResidueField.map (P.comap (algebraMap R (levelAlg ψ D.val))) P
-      (algebraMap R (levelAlg ψ D.val)) rfl).IsIntegral := by
-  have := D.property.2.1
-  refine isIntegral_residueFieldMap_of_closure_eq_top (levelAlgIncl ψ D.val) (levelAlgField ψ D.val)
-    (closure_levelAlg_eq_top ψ D.val) (fun ℓ => ?_) P
+    (D : QFSubalgebras (R := R) T₀) (P : Ideal (levelAlg ψ D.1)) [P.IsPrime] :
+    (Ideal.ResidueField.map (P.comap (algebraMap R (levelAlg ψ D.1))) P
+      (algebraMap R (levelAlg ψ D.1)) rfl).IsIntegral := by
+  have := D.2.2.1
+  refine isIntegral_residueFieldMap_of_closure_eq_top (levelAlgIncl ψ D.1) (levelAlgField ψ D.1)
+    (closure_levelAlg_eq_top ψ D.1) (fun ℓ => ?_) P
   obtain ⟨p, hcoeff, ⟨c, hc0, hc⟩, hp⟩ := hL ℓ
-  obtain ⟨p', hp'⟩ : p ∈ Polynomial.lifts (D.val.val : D.val →ₐ[R] O).toRingHom :=
+  obtain ⟨p', hp'⟩ : p ∈ Polynomial.lifts (D.1.val : D.1 →ₐ[R] O).toRingHom :=
     (Polynomial.lifts_iff_coeff_lifts p).2 fun n =>
-      ⟨⟨p.coeff n, Algebra.adjoin_le D.property.2.2 (hcoeff n)⟩, rfl⟩
-  have hinj : Function.Injective (D.val.val : D.val →ₐ[R] O).toRingHom := Subtype.val_injective
-  have hlead : (D.val.val : D.val →ₐ[R] O) p'.leadingCoeff = ψ c := by
+      ⟨⟨p.coeff n, Algebra.adjoin_le D.2.2.2 (hcoeff n)⟩, rfl⟩
+  have hinj : Function.Injective (D.1.val : D.1 →ₐ[R] O).toRingHom := Subtype.val_injective
+  have hlead : (D.1.val : D.1 →ₐ[R] O) p'.leadingCoeff = ψ c := by
     rw [← hc, ← hp', Polynomial.coe_mapRingHom, Polynomial.leadingCoeff_map_of_injective hinj]
     rfl
   refine ⟨p', ?_, ?_⟩
-  · rw [show levelAlgIncl ψ D.val p'.leadingCoeff = levelAlgField ψ D.val c from Subtype.ext hlead]
+  · rw [show levelAlgIncl ψ D.1 p'.leadingCoeff = levelAlgField ψ D.1 c from Subtype.ext hlead]
     exact (Units.mk0 c hc0).isUnit.map _
   · apply Subtype.val_injective
     rw [← hp', Polynomial.coe_mapRingHom, Polynomial.eval_map] at hp
     rw [ZeroMemClass.coe_zero, ← hp]
-    change ((levelAlg ψ D.val).val : levelAlg ψ D.val →+* O) _ = _
+    show ((levelAlg ψ D.1).val : levelAlg ψ D.1 →+* O) _ = _
     rw [Polynomial.hom_eval₂]
     rfl
 

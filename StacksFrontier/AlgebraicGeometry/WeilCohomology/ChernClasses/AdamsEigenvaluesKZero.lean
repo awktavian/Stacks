@@ -55,9 +55,9 @@ private theorem chernClass_sum_double_onLocallyFree {𝔄 : ChernSetup.{u, v, v�
     (P : C) (k : ℕ) :
     ∀ (L M : Fin k → (S.obj P).Modules)
       (hL : ∀ j, AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj P).presheaf
-        (S.obj P).ringCatSheaf.property (L j))
+        (S.obj P).ringCatSheaf.2 (L j))
       (hM : ∀ j, AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj P).presheaf
-        (S.obj P).ringCatSheaf.property (M j)),
+        (S.obj P).ringCatSheaf.2 (M j)),
       (∀ j, picardClassOf (S.obj P) (M j) (hM j) = 2 • picardClassOf (S.obj P) (L j) (hL j)) →
       ∀ n : ℕ,
         c P (∑ j, VectorBundleKZero.classOf (S.obj P) (M j)) n =
@@ -115,9 +115,9 @@ private theorem secondAdams_classOf_of_sum
       𝔄.pull f (c Y α n) = c X (VectorBundleKZero.pullbackRingHom (S.map f) α) n)
     (hsum : ∀ (P : C) (k : ℕ) (L M : Fin k → (S.obj P).Modules)
       (hL : ∀ j, AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj P).presheaf
-        (S.obj P).ringCatSheaf.property (L j))
+        (S.obj P).ringCatSheaf.2 (L j))
       (hM : ∀ j, AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj P).presheaf
-        (S.obj P).ringCatSheaf.property (M j)),
+        (S.obj P).ringCatSheaf.2 (M j)),
       (∀ j, picardClassOf (S.obj P) (M j) (hM j) = 2 • picardClassOf (S.obj P) (L j) (hL j)) →
       ∀ n : ℕ,
         c P (∑ j, VectorBundleKZero.classOf (S.obj P) (M j)) n =
@@ -127,9 +127,9 @@ private theorem secondAdams_classOf_of_sum
         ψ X (VectorBundleKZero.pullbackRingHom (S.map f) α))
     (hψinv : ∀ (X : C) (L : (S.obj X).Modules)
       (hL : AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj X).presheaf
-        (S.obj X).ringCatSheaf.property L),
+        (S.obj X).ringCatSheaf.2 L),
       ∃ (M : (S.obj X).Modules) (hM : AlgebraicGeometry.SheafOfModules.IsInvertible
-        (S.obj X).presheaf (S.obj X).ringCatSheaf.property M),
+        (S.obj X).presheaf (S.obj X).ringCatSheaf.2 M),
         ψ X (VectorBundleKZero.classOf (S.obj X) L) =
             VectorBundleKZero.classOf (S.obj X) M ∧
           picardClassOf (S.obj X) M hM = 2 • picardClassOf (S.obj X) L hL)
@@ -196,9 +196,9 @@ theorem chernClass_secondAdams_kZero
         ψ X (VectorBundleKZero.pullbackRingHom (S.map f) α))
     (hψinv : ∀ (X : C) (L : (S.obj X).Modules)
       (hL : AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj X).presheaf
-        (S.obj X).ringCatSheaf.property L),
+        (S.obj X).ringCatSheaf.2 L),
       ∃ (M : (S.obj X).Modules) (hM : AlgebraicGeometry.SheafOfModules.IsInvertible
-        (S.obj X).presheaf (S.obj X).ringCatSheaf.property M),
+        (S.obj X).presheaf (S.obj X).ringCatSheaf.2 M),
         ψ X (VectorBundleKZero.classOf (S.obj X) L) =
             VectorBundleKZero.classOf (S.obj X) M ∧
           picardClassOf (S.obj X) M hM = 2 • picardClassOf (S.obj X) L hL)
@@ -263,9 +263,9 @@ theorem chernCharacter_secondAdams_kZero [∀ X : C, Algebra ℚ (𝔄.A X)]
         ψ X (VectorBundleKZero.pullbackRingHom (S.map f) α))
     (hψinv : ∀ (X : C) (L : (S.obj X).Modules)
       (hL : AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj X).presheaf
-        (S.obj X).ringCatSheaf.property L),
+        (S.obj X).ringCatSheaf.2 L),
       ∃ (M : (S.obj X).Modules) (hM : AlgebraicGeometry.SheafOfModules.IsInvertible
-        (S.obj X).presheaf (S.obj X).ringCatSheaf.property M),
+        (S.obj X).presheaf (S.obj X).ringCatSheaf.2 M),
         ψ X (VectorBundleKZero.classOf (S.obj X) L) =
             VectorBundleKZero.classOf (S.obj X) M ∧
           picardClassOf (S.obj X) M hM = 2 • picardClassOf (S.obj X) L hL)
@@ -275,7 +275,7 @@ theorem chernCharacter_secondAdams_kZero [∀ X : C, Algebra ℚ (𝔄.A X)]
       (AddMonoidHom.mk' (fun a : 𝔄.A X => (2 ^ n : ℕ) • a)
         fun a b => smul_add ((2 : ℕ) ^ n) a b).comp (hch.componentHom X n) := by
     refine VectorBundleKZero.addHom_ext fun E hE => ?_
-    change ch X (ψ X (VectorBundleKZero.classOf (S.obj X) E)) n =
+    show ch X (ψ X (VectorBundleKZero.classOf (S.obj X) E)) n =
       (2 ^ n : ℕ) • ch X (VectorBundleKZero.classOf (S.obj X) E) n
     exact secondAdams_classOf_of_sum ψ (fun f a m => hch.map_pull_kzero f a m)
       (fun P k L M hL hM hpic n => by
@@ -314,9 +314,9 @@ module `ℒ` to the class of an invertible module whose class in `Pic` is twice 
 second clause of Tag 0FEJ, read in `Pic` through Tag 01CX. -/
 theorem secondAdamsRingHom_classOf_invertible (X : C) (L : (S.obj X).Modules)
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj X).presheaf
-      (S.obj X).ringCatSheaf.property L) :
+      (S.obj X).ringCatSheaf.2 L) :
     ∃ (M : (S.obj X).Modules) (hM : AlgebraicGeometry.SheafOfModules.IsInvertible
-      (S.obj X).presheaf (S.obj X).ringCatSheaf.property M),
+      (S.obj X).presheaf (S.obj X).ringCatSheaf.2 M),
       VectorBundleKZero.secondAdamsRingHom (hsq X)
             (VectorBundleKZero.classOf (S.obj X) L) =
           VectorBundleKZero.classOf (S.obj X) M ∧

@@ -86,13 +86,16 @@ theorem shortExact_biprodLift_biprodDesc {A B C D : AddCommGrpCat.{v}} (r₁ : A
     intro d
     obtain ⟨b, c, rfl⟩ := hsurj d
     refine ⟨(biprodIsoProd B C).inv (b, -c), ?_⟩
-    change biprod.desc s₁ (-s₂) _ = _
+    show biprod.desc s₁ (-s₂) _ = _
     rw [biprodIsoProd_inv_comp_desc_apply]
     simp
 
 end AddCommGrpCat
 
 namespace AlgebraicGeometry.BigHOver
+
+-- See `StacksFrontier.AlgebraicGeometry.EtaleCohomology.HStructureSheaf.AffineAcyclic`.
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable (B : BigHSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   [HasSheafify (fppfTopology B S hS) AddCommGrpCat.{u + 1}]

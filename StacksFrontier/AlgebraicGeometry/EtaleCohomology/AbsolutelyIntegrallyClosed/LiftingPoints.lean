@@ -80,8 +80,7 @@ public theorem surjective_precomp_localizationMap_of_isAbsolutelyIntegrallyClose
     have hscalar (r : A) :
         h (algebraMap A[X] (Localization.Away (C (π ^ ℓ) * X + 1)) (C r)) =
           algebraMap A R r := by
-      rw [C_eq_algebraMap r, ← IsScalarTower.algebraMap_apply]
-      exact h.commutes r
+      simpa only [C_eq_algebraMap, ← IsScalarTower.algebraMap_apply] using h.commutes r
     have htarget : IsUnit (algebraMap A R (π ^ ℓ) * a + 1) := by
       convert IsUnit.map h
         (IsLocalization.Away.algebraMap_isUnit (C (π ^ ℓ) * X + 1)) using 1

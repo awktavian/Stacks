@@ -140,10 +140,9 @@ def jpRestrict : PShCategory S X ⥤ PShCategory S (openTopCat X U) :=
 /-- The restriction of a sheaf along an open inclusion is again a sheaf. -/
 @[ega "0 3.1.5" "special case"]
 theorem jpRestrict_isSheaf (𝓖 : ShOfAlgStruct S X) :
-    IsSheafOfAlgStruct S (openTopCat X U) ((jpRestrict S X U).obj 𝓖.val) := by
+    IsSheafOfAlgStruct S (openTopCat X U) ((jpRestrict S X U).obj 𝓖.1) := by
   unfold IsSheafOfAlgStruct
-  have heq : (jpRestrict S X U).obj 𝓖.val ⋙ S.F =
-      (openEmbeddingFunctor X U).op ⋙ (𝓖.val ⋙ S.F) := by
+  have heq : (jpRestrict S X U).obj 𝓖.1 ⋙ S.F = (openEmbeddingFunctor X U).op ⋙ (𝓖.1 ⋙ S.F) := by
     simp only [jpRestrict, Functor.whiskeringLeft]
     exact Functor.assoc _ _ _
   rw [heq]
@@ -151,20 +150,20 @@ theorem jpRestrict_isSheaf (𝓖 : ShOfAlgStruct S X) :
   exact Functor.op_comp_isSheaf_of_isSheaf (openEmbeddingFunctor X U)
     (Opens.grothendieckTopology (openTopCat X U))
     (Opens.grothendieckTopology X)
-    (𝓖.val ⋙ S.F) 𝓖.property
+    (𝓖.1 ⋙ S.F) 𝓖.2
 
 /-- The sheaf restriction functor `j^{-1} : Sh(X, C) → Sh(U, C)`, sending a sheaf to its
 presheaf restriction along the open inclusion. -/
 @[ega "0 3.1.5", ega "0 3.7.1" "special case", sga "4 III 1.9.2", sga "4 III 5.3" "special case"]
 def jInverseSheaf : ShOfAlgStruct S X → ShOfAlgStruct S (openTopCat X U) :=
-  fun 𝓖 => ⟨(jpRestrict S X U).obj 𝓖.val, jpRestrict_isSheaf S X U 𝓖⟩
+  fun 𝓖 => ⟨(jpRestrict S X U).obj 𝓖.1, jpRestrict_isSheaf S X U 𝓖⟩
 
 /-! ### Extension by the initial object on presheaves -/
 
 variable [HasInitial S.C]
 
 private noncomputable def liftToU' (V : Opens X) : Opens (openTopCat X U) :=
-  ⟨Subtype.val ⁻¹' V.carrier, V.is_open'.preimage continuous_subtype_val⟩
+  ⟨Subtype.val ⁻¹' V.carrier, V.2.preimage continuous_subtype_val⟩
 
 private lemma embed_liftToU' (V : Opens X) (hV : V ≤ U) :
     (openEmbeddingFunctor X U).obj (liftToU' X U V) = V := by
@@ -278,7 +277,7 @@ theorem sheafify_isSheaf00A6 (𝓕 : PShCategory S X) :
 presheaf extension `j_{p!}`. -/
 @[sga "4 III 1.7", sga "4 III 5.3" "special case"]
 noncomputable def jShriek00A6 : ShOfAlgStruct S (openTopCat X U) → ShOfAlgStruct S X :=
-  fun 𝓕 => ⟨(sheafify00A6 S X).obj ((jpShriek00A6 S X U).obj 𝓕.val), sheafify_isSheaf00A6 S X _⟩
+  fun 𝓕 => ⟨(sheafify00A6 S X).obj ((jpShriek00A6 S X U).obj 𝓕.1), sheafify_isSheaf00A6 S X _⟩
 
 /-! ### Stalks -/
 
@@ -449,34 +448,33 @@ theorem statement_1_jp_adjoint :
 @[stacks_fixed 00A6 "(2)", sga "4 XVII 5.1.1" "top. spaces, alg. struct"]
 theorem statement_2_jShriek_adjoint :
     ∀ (𝓕 : ShOfAlgStruct S (openTopCat X U)) (𝓖 : ShOfAlgStruct S X),
-      Nonempty ((((jShriek00A6 S X U) 𝓕).val ⟶ 𝓖.val) ≃
-          (𝓕.val ⟶ ((jInverseSheaf S X U) 𝓖).val)) := by
+      Nonempty ((((jShriek00A6 S X U) 𝓕).1 ⟶ 𝓖.1) ≃ (𝓕.1 ⟶ ((jInverseSheaf S X U) 𝓖).1)) := by
   intro 𝓕 𝓖
   set J := Opens.grothendieckTopology (X : TopCat.{v})
-  have hQ : Presheaf.IsSheaf J 𝓖.val := isSheaf_categorical S X 𝓖.val 𝓖.property
-  have sheafEquiv : (J.sheafify ((jpShriek00A6 S X U).obj 𝓕.val) ⟶ 𝓖.val) ≃
-                    ((jpShriek00A6 S X U).obj 𝓕.val ⟶ 𝓖.val) := {
+  have hQ : Presheaf.IsSheaf J 𝓖.1 := isSheaf_categorical S X 𝓖.1 𝓖.2
+  have sheafEquiv : (J.sheafify ((jpShriek00A6 S X U).obj 𝓕.1) ⟶ 𝓖.1) ≃
+                    ((jpShriek00A6 S X U).obj 𝓕.1 ⟶ 𝓖.1) := {
     toFun := fun g => J.toSheafify _ ≫ g
     invFun := fun η => J.sheafifyLift η hQ
     left_inv := fun g => (J.sheafifyLift_unique _ hQ g rfl).symm
     right_inv := fun η => J.toSheafify_sheafifyLift η hQ
   }
   exact ⟨sheafEquiv.trans
-    ((Functor.lanAdjunction (openEmbeddingFunctor X U).op S.C).homEquiv 𝓕.val 𝓖.val)⟩
+    ((Functor.lanAdjunction (openEmbeddingFunctor X U).op S.C).homEquiv 𝓕.1 𝓖.1)⟩
 
 /-- The functor from open neighbourhoods of a point `x ∈ U` in `U` to open neighbourhoods of `x`
 in `X`, sending an open neighbourhood to its image under the open embedding. -/
 def nhdsLift' (x : X) (hx : x ∈ U) :
     OpenNhds (X := TopCat.of (U : Type _)) ⟨x, hx⟩ ⥤ OpenNhds (X := X) x where
-  obj W := ⟨(Opens.isOpenEmbedding U).functor.obj W.val,
-    Set.mem_image_of_mem Subtype.val W.property⟩
+  obj W := ⟨(Opens.isOpenEmbedding U).functor.obj W.1,
+    Set.mem_image_of_mem Subtype.val W.2⟩
   map f := homOfLE (Set.image_mono (leOfHom f))
 
 /-- `nhdsLift' X U x hx` is initial: the open neighbourhoods of `x` contained in `U` are cofinal
 among all open neighbourhoods of `x` in `X`. -/
 instance nhdsLift'_initial (x : X) (hx : x ∈ U) : (nhdsLift' X U x hx).Initial := by
   rw [Functor.initial_iff_of_isCofiltered]
-  exact ⟨fun V => ⟨⟨(Opens.map U.inclusion').obj V.val, V.property⟩, ⟨homOfLE (fun y hy => by
+  exact ⟨fun V => ⟨⟨(Opens.map U.inclusion').obj V.1, V.2⟩, ⟨homOfLE (fun y hy => by
     obtain ⟨⟨z, hz⟩, hzV, rfl⟩ := hy
     exact hzV)⟩⟩,
    fun {d c} s s' => ⟨c, 𝟙 c, by simp [Subsingleton.elim s s']⟩⟩
@@ -493,21 +491,21 @@ noncomputable def stalk_restrict_iso (P : PShCategory S X) (x : X) (hx : x ∈ U
 theorem statement_3_stalk_in_U
     (𝓕 : ShOfAlgStruct S (openTopCat X U))
     (x : X) (hx : x ∈ U) :
-    Nonempty (stalk00A6 S X (jShriek00A6 S X U 𝓕).val x ≅
-              stalk00A6 S (openTopCat X U) 𝓕.val ⟨x, hx⟩) := by
+    Nonempty (stalk00A6 S X (jShriek00A6 S X U 𝓕).1 x ≅
+              stalk00A6 S (openTopCat X U) 𝓕.1 ⟨x, hx⟩) := by
   let xu : (openTopCat X U : TopCat) := ⟨x, hx⟩
-  have iso1 : stalk00A6 S X ((jpShriek00A6 S X U).obj 𝓕.val) x ≅
-      stalk00A6 S X ((sheafify00A6 S X).obj ((jpShriek00A6 S X U).obj 𝓕.val)) x :=
-    sheafify_stalk_iso S X ((jpShriek00A6 S X U).obj 𝓕.val) x
-  have iso2 : stalk00A6 S (openTopCat X U) ((jpRestrict S X U).obj ((jpShriek00A6 S X U).obj 𝓕.val))
+  have iso1 : stalk00A6 S X ((jpShriek00A6 S X U).obj 𝓕.1) x ≅
+      stalk00A6 S X ((sheafify00A6 S X).obj ((jpShriek00A6 S X U).obj 𝓕.1)) x :=
+    sheafify_stalk_iso S X ((jpShriek00A6 S X U).obj 𝓕.1) x
+  have iso2 : stalk00A6 S (openTopCat X U) ((jpRestrict S X U).obj ((jpShriek00A6 S X U).obj 𝓕.1))
       xu ≅
-      stalk00A6 S X ((jpShriek00A6 S X U).obj 𝓕.val) x :=
-    stalk_restrict_iso S X U ((jpShriek00A6 S X U).obj 𝓕.val) x hx
-  have iso3 : stalk00A6 S (openTopCat X U) ((jpRestrict S X U).obj ((jpShriek00A6 S X U).obj 𝓕.val))
+      stalk00A6 S X ((jpShriek00A6 S X U).obj 𝓕.1) x :=
+    stalk_restrict_iso S X U ((jpShriek00A6 S X U).obj 𝓕.1) x hx
+  have iso3 : stalk00A6 S (openTopCat X U) ((jpRestrict S X U).obj ((jpShriek00A6 S X U).obj 𝓕.1))
       xu ≅
-      stalk00A6 S (openTopCat X U) 𝓕.val xu :=
+      stalk00A6 S (openTopCat X U) 𝓕.1 xu :=
     (TopCat.Presheaf.stalkFunctor S.C xu).mapIso
-      (asIso ((Functor.lanUnit (openEmbeddingFunctor X U).op).app 𝓕.val)).symm
+      (asIso ((Functor.lanUnit (openEmbeddingFunctor X U).op).app 𝓕.1)).symm
   exact ⟨iso1.symm ≪≫ iso2.symm ≪≫ iso3⟩
 
 /-- For `x ∉ U`, the stalk `(j_!𝓕)_x` is isomorphic to the initial object of `S.C`. -/
@@ -515,19 +513,19 @@ theorem statement_3_stalk_in_U
 theorem statement_3_stalk_off_U
     (𝓕 : ShOfAlgStruct S (openTopCat X U))
     (x : X) (hx : x ∉ U) :
-    Nonempty (stalk00A6 S X (jShriek00A6 S X U 𝓕).val x ≅ (⊥_ S.C)) := by
+    Nonempty (stalk00A6 S X (jShriek00A6 S X U 𝓕).1 x ≅ (⊥_ S.C)) := by
   have hVals : ∀ j : (OpenNhds x)ᵒᵖ,
-      IsInitial (((OpenNhds.inclusion x).op ⋙ (jpShriek00A6 S X U).obj 𝓕.val).obj j) := fun j =>
-    jpShriek_obj_isInitial S X U 𝓕.val ((OpenNhds.inclusion x).op.obj j).unop
-      fun hle => hx (hle j.unop.property)
-  have hInit : IsInitial (stalk00A6 S X ((jpShriek00A6 S X U).obj 𝓕.val) x) := by
+      IsInitial (((OpenNhds.inclusion x).op ⋙ (jpShriek00A6 S X U).obj 𝓕.1).obj j) := fun j =>
+    jpShriek_obj_isInitial S X U 𝓕.1 ((OpenNhds.inclusion x).op.obj j).unop
+      fun hle => hx (hle j.unop.2)
+  have hInit : IsInitial (stalk00A6 S X ((jpShriek00A6 S X U).obj 𝓕.1) x) := by
     unfold stalk00A6
-    change IsInitial (colimit ((OpenNhds.inclusion x).op ⋙ (jpShriek00A6 S X U).obj 𝓕.val))
+    show IsInitial (colimit ((OpenNhds.inclusion x).op ⋙ (jpShriek00A6 S X U).obj 𝓕.1))
     exact IsInitial.ofUniqueHom
       (fun A => colimit.desc _ ⟨A, ⟨fun j => (hVals j).to A,
         fun {j k} _ => (hVals j).hom_ext _ _⟩⟩)
       (fun A g => colimit.hom_ext fun j => (hVals j).hom_ext _ _)
-  exact ⟨(hInit.ofIso (sheafify_stalk_iso S X ((jpShriek00A6 S X U).obj 𝓕.val) x)).uniqueUpToIso
+  exact ⟨(hInit.ofIso (sheafify_stalk_iso S X ((jpShriek00A6 S X U).obj 𝓕.1) x)).uniqueUpToIso
     initialIsInitial⟩
 
 omit [HasColimits S.C] in
@@ -544,11 +542,11 @@ isomorphic. -/
 @[stacks_fixed 00A6 "(5)"]
 theorem statement_5_counit_sheaf :
     ∀ (𝓕 : ShOfAlgStruct S (openTopCat X U)),
-      Nonempty ((jInverseSheaf S X U (jShriek00A6 S X U 𝓕)).val ≅ 𝓕.val) := by
+      Nonempty ((jInverseSheaf S X U (jShriek00A6 S X U 𝓕)).1 ≅ 𝓕.1) := by
   intro 𝓕
   set J := Opens.grothendieckTopology (X : TopCat.{v})
-  let e := asIso ((Functor.lanUnit (openEmbeddingFunctor X U).op).app 𝓕.val)
-  have hIso : IsIso ((jpRestrict S X U).map (J.toSheafify ((jpShriek00A6 S X U).obj 𝓕.val))) :=
+  let e := asIso ((Functor.lanUnit (openEmbeddingFunctor X U).op).app 𝓕.1)
+  have hIso : IsIso ((jpRestrict S X U).map (J.toSheafify ((jpShriek00A6 S X U).obj 𝓕.1))) :=
     toSheafify_restrict_isIso S X U _ ((Presheaf.isSheaf_of_iso_iff e.symm).mpr
-      (isSheaf_categorical S (openTopCat X U) 𝓕.val 𝓕.property))
+      (isSheaf_categorical S (openTopCat X U) 𝓕.1 𝓕.2))
   exact ⟨(asIso ((jpRestrict S X U).map (J.toSheafify _))).symm ≪≫ e.symm⟩

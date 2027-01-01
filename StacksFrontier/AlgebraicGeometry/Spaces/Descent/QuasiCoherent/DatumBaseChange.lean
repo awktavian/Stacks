@@ -67,7 +67,7 @@ the inverse image along `x = q ≫ v` of that isomorphism, read through the comp
 iterated inverse images of Stacks 03LU. -/
 theorem modulePullback_mapIso_mapIso {P T T' : AlgebraicSpaces B S hS} (q : T' ⟶ T)
     (v : T ⟶ P) (x : T' ⟶ P) (hx : q ≫ v = x)
-    {M M' : Modules.{u, u} B S hS P.obj P.property} (φ : M ≅ M') :
+    {M M' : Modules.{u, u} B S hS P.1 P.2} (φ : M ≅ M') :
     (modulePullback B S hS q).mapIso ((modulePullback B S hS v).mapIso φ) =
       (pullbackComparison B S hS q v x hx M).symm ≪≫
         (modulePullback B S hS x).mapIso φ ≪≫
@@ -82,7 +82,7 @@ image is the comparison for the composites, read through two further comparisons
 theorem modulePullback_mapIso_pullbackComparison {A P T T' : AlgebraicSpaces B S hS}
     (q : T' ⟶ T) (a : T ⟶ P) (p : P ⟶ A) (x : T ⟶ A) (hx : a ≫ p = x)
     (a' : T' ⟶ P) (ha' : q ≫ a = a') (x' : T' ⟶ A) (hax : a' ≫ p = x')
-    (hx' : q ≫ x = x') (M : Modules.{u, u} B S hS A.obj A.property) :
+    (hx' : q ≫ x = x') (M : Modules.{u, u} B S hS A.1 A.2) :
     (modulePullback B S hS q).mapIso (pullbackComparison B S hS a p x hx M) =
       (pullbackComparison B S hS q x x' hx' M).symm ≪≫
         pullbackComparison B S hS a' p x' hax M ≪≫
@@ -101,7 +101,7 @@ images on either side. -/
 theorem modulePullback_mapIso_canonicalComparison {A P Q R T : AlgebraicSpaces B S hS}
     (q : T ⟶ P) (a : P ⟶ Q) (b : P ⟶ R) (fi : Q ⟶ A) (fj : R ⟶ A) (h : a ≫ fi = b ≫ fj)
     (x : T ⟶ Q) (y : T ⟶ R) (hx : q ≫ a = x) (hy : q ≫ b = y)
-    (h' : x ≫ fi = y ≫ fj) (M : Modules.{u, u} B S hS A.obj A.property) :
+    (h' : x ≫ fi = y ≫ fj) (M : Modules.{u, u} B S hS A.1 A.2) :
     (modulePullback B S hS q).mapIso (canonicalComparison a b fi fj h M) =
       (pullbackComparison B S hS q a x hx ((modulePullback B S hS fi).obj M)).symm ≪≫
         canonicalComparison x y fi fj h' M ≪≫
@@ -109,7 +109,7 @@ theorem modulePullback_mapIso_canonicalComparison {A P Q R T : AlgebraicSpaces B
   subst hx
   subst hy
   rw [← pair_coherence B S hS q a b fi fj h M]
-  simp only [Iso.trans_assoc, Iso.symm_self_id_assoc,
+  simp only [Iso.trans_assoc, Iso.symm_self_id_assoc, Iso.self_symm_id_assoc,
     Iso.symm_self_id, Iso.trans_refl]
 
 variable {I : Type v} {X : AlgebraicSpaces B S hS}
@@ -118,7 +118,7 @@ variable {I : Type v} {X : AlgebraicSpaces B S hS}
 space is that isomorphism read on the source of `q`, through the comparisons of iterated
 inverse images on either side. -/
 theorem modulePullback_mapIso_transitionOn (Y : I → AlgebraicSpaces B S hS) (f : ∀ i, Y i ⟶ X)
-    (F : ∀ i, Modules.{u, u} B S hS (Y i).obj (Y i).property)
+    (F : ∀ i, Modules.{u, u} B S hS (Y i).1 (Y i).2)
     (φ : ∀ i j, (modulePullback B S hS (pairFst B S hS Y f i j)).obj (F i) ≅
       (modulePullback B S hS (pairSnd B S hS Y f i j)).obj (F j))
     {T T' : AlgebraicSpaces B S hS} (q : T' ⟶ T) (i j : I) (v : T ⟶ pair B S hS Y f i j)
@@ -196,7 +196,7 @@ theorem transitionOn_baseChangeTransition (D : DescentDatum B S hS W (fun t => w
       (pairOver_fst B S hS W w ρ i j) (pairOver_snd B S hS W w ρ i j)
       (v ≫ pairFst B S hS W w i j) (v ≫ pairSnd B S hS W w i j) rfl rfl
       (by simp) (by simp)]
-  simp only [Iso.trans_assoc, Iso.self_symm_id_assoc,
+  simp only [Iso.trans_assoc, Iso.symm_self_id_assoc, Iso.self_symm_id_assoc,
     Iso.self_symm_id, Iso.trans_refl]
 
 /-- **The base change of a descent datum along a factorization of its family**: a descent datum

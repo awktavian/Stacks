@@ -48,10 +48,6 @@ pairings `(ξ, ξ') ↦ t(ξ ∪ ξ')` perfect is unique up to a unit of `Γ(X, 
 * [Stacks Project, Tag 0FW4](https://stacks.math.columbia.edu/tag/0FW4)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits ComplexShape Opposite TopologicalSpace
@@ -61,13 +57,14 @@ open scoped Stacks.Topology.SheafTensorAdditiveOnOpens
 
 universe u
 
-attribute [local implicit_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
+  Stacks.SheafOfModules.Tensor.ringSheaf
 
 namespace AlgebraicGeometry.SheafOfModules
 
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance] Stacks.DerivedIndexing.commShiftRightDerivedFunctorPlus
-attribute [local instance] abelianModules
+attribute [local instance] abelianModules hasSheafifyOpens wEqualsLocallyBijectiveOpens
 
 variable {X : RingedSpace.{u, u}} {A : TopCat.Sheaf CommRingCat.{u} X.carrier} {φ : A ⟶ X.sheaf}
   (B : _root_.SheafOfModules.TensorExteriorSymmetricAlgebras
@@ -320,13 +317,18 @@ private theorem tensorForms_hom_ext_unit_apply (p q : ℕ) {N : _root_.SheafOfMo
     (f g : ((sheafTensor.{u, u, u, u, u} A).obj (deRhamTerm B p)).obj (deRhamTerm B q) ⟶ N)
     (h : ∀ (U : (Opens X.carrier)ᵒᵖ) (x : (B.exteriorPower p).val.obj U)
       (y : (B.exteriorPower q).val.obj U),
-      f.val.app U (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction A).unit.app
+      f.val.app U (((PresheafOfModules.sheafificationAdjunction
+          (R := Stacks.SheafOfModules.Tensor.ringSheaf A)
+          (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf A).obj)).unit.app
           (PresheafOfModules.tensorObj (deRhamTerm B p).val (deRhamTerm B q).val)).app U
             (x ⊗ₜ[A.obj.obj U] y)) =
-        g.val.app U (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction A).unit.app
+        g.val.app U (((PresheafOfModules.sheafificationAdjunction
+          (R := Stacks.SheafOfModules.Tensor.ringSheaf A)
+          (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf A).obj)).unit.app
           (PresheafOfModules.tensorObj (deRhamTerm B p).val (deRhamTerm B q).val)).app U
             (x ⊗ₜ[A.obj.obj U] y))) : f = g := by
-  refine ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction A).homEquiv _ _).injective ?_
+  refine (PresheafOfModules.sheafificationHomEquiv
+    (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} A).obj)).injective ?_
   refine tensorForms_hom_ext B p q N _ _ ?_
   intro U a b ω η _ _
   exact (sheafificationHomEquiv_apply _ U _).trans
@@ -661,7 +663,8 @@ theorem exteriorProductComponent_unitToForms (q : ℕ) :
         exteriorProductComponent B 0 q =
       (sheafTensorUnitLeft (baseRingedSpace A)).app ((deRhamComplex B D).X q) ≫
         ((deRhamComplex B D).XIsoOfEq (zero_add q).symm).hom := by
-  refine ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction A).homEquiv _ _).injective ?_
+  refine (PresheafOfModules.sheafificationHomEquiv
+    (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} A).obj)).injective ?_
   refine PresheafOfModules.hom_ext fun U => ModuleCat.MonoidalCategory.tensor_ext fun r ω => ?_
   refine (sheafificationHomEquiv_apply _ U _).trans
     (Eq.trans ?_ (sheafificationHomEquiv_apply _ U _).symm)
@@ -974,6 +977,7 @@ theorem sectionsFunctor_map_formsSMulAb_formsZeroSection (g h : X.presheaf.obj (
   change ringSec (U := op ⊤) (globalRes g ⊤) • (ringSec (U := op ⊤) h •
       B.exterior.one.eval (op ⊤)) = ringSec (U := op ⊤) (g * h) • B.exterior.one.eval (op ⊤)
   rw [globalRes_top, ← mul_smul]
+  rfl
 
 /-- The class in `H⁰(X, Ω^0)` of the global section `g · 1`, through `H⁰(X, -) = Γ(X, -)`. -/
 def hodgeZeroClass (g : X.presheaf.obj (op ⊤)) : hodgeGroup B D 0 0 :=
@@ -1075,9 +1079,9 @@ theorem hodgeGroup_isScalarTower (k : Type*) [CommSemiring k] [Algebra k (X.pres
 /-- **The pairings `H^q(X, Ω^p) × H^{d - q}(X, Ω^{d - p}) ⟶ H^d(X, Ω^d)` of Tag 0FW4**, for
 `p, q ≤ d`, as `Γ(X, 𝒪_X)`-bilinear maps. -/
 def hodgeDualityPairing (d : ℕ) (pq : {pq : ℕ × ℕ // pq.1 ≤ d ∧ pq.2 ≤ d}) :
-    hodgeGroup B D pq.val.1 pq.val.2 →ₗ[X.presheaf.obj (op ⊤)]
-      hodgeGroup B D (d - pq.val.1) (d - pq.val.2) →ₗ[X.presheaf.obj (op ⊤)] hodgeGroup B D d d :=
-  hodgeCupBilin B D pq.val.1 (d - pq.val.1) d (by omega) pq.val.2 (d - pq.val.2) d (by omega)
+    hodgeGroup B D pq.1.1 pq.1.2 →ₗ[X.presheaf.obj (op ⊤)]
+      hodgeGroup B D (d - pq.1.1) (d - pq.1.2) →ₗ[X.presheaf.obj (op ⊤)] hodgeGroup B D d d :=
+  hodgeCupBilin B D pq.1.1 (d - pq.1.1) d (by omega) pq.1.2 (d - pq.1.2) d (by omega)
 
 /-- **The trace of Tag 0FW4 is unique up to a unit of `H⁰(X, 𝒪_X)`.** Let `k` be a field with a
 `k`-algebra structure on `Γ(X, 𝒪_X)`, and let `t : H^d(X, Ω^d) ⟶ k` make every pairing

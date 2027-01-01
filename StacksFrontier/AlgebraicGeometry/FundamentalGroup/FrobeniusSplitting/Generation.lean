@@ -110,12 +110,12 @@ theorem FrobeniusSplitting.connectedSpace_of_isCurve {K : Type u} [Field K] {Y :
 /-- A closed point of `X` with finite residue field carries Frobenius data: an algebraic closure of
 its residue field and a path to the base point. -/
 theorem nonempty_frobeniusData [ConnectedSpace X] (base : GeometricPoint X) (x : closedPoints X)
-    (hx : Finite (X.residueField x.val)) : Nonempty (FrobeniusData base x) := by
-  let _ : Fintype (X.residueField x.val) := Fintype.ofFinite _
-  let xb := (algebraicClosureGeometricPoint (X.residueField x.val)
-    (AlgebraicClosure (X.residueField x.val))).map (X.fromSpecResidueField x.val)
+    (hx : Finite (X.residueField x.1)) : Nonempty (FrobeniusData base x) := by
+  let _ : Fintype (X.residueField x.1) := Fintype.ofFinite _
+  let xb := (algebraicClosureGeometricPoint (X.residueField x.1)
+    (AlgebraicClosure (X.residueField x.1))).map (X.fromSpecResidueField x.1)
   obtain ⟨t⟩ := nonempty_finiteEtaleFiberFunctorIso (x := xb) (x' := base)
-  exact ⟨{ closure := AlgebraicClosure (X.residueField x.val)
+  exact ⟨{ closure := AlgebraicClosure (X.residueField x.1)
            finite_residueField := hx
            path := t }⟩
 
@@ -201,10 +201,10 @@ theorem exists_finite_closedPoints_frobeniusElements_topologicalClosure_eq_top (
       d * Nat.card (fieldValuedPoints f K) ≤ Nat.card (fieldValuedPoints (Z.hom ≫ f) K) := by
     intro K _ _ _ hKN
     refine card_mul_le_natCard_fieldValuedPoints f Z K fun t => ?_
-    set xι := Scheme.SpecToEquivOfField K X t.val
+    set xι := Scheme.SpecToEquivOfField K X t.1
     have hσ : residueEmbeddings f K xι.1 := ⟨xι.2, by
-      have ht2 := t.property
-      rwa [← (Scheme.SpecToEquivOfField K X).symm_apply_apply t.val,
+      have ht2 := t.2
+      rwa [← (Scheme.SpecToEquivOfField K X).symm_apply_apply t.1,
         Scheme.SpecToEquivOfField_symm_apply, fromSpecResidueField_comp_eq_iff] at ht2⟩
     obtain ⟨hcl, hdvd⟩ := isClosed_and_dvd_of_residueEmbeddings f K xι.1 hσ
     have hpos : 0 < Module.finrank k K := Module.finrank_pos
@@ -215,7 +215,7 @@ theorem exists_finite_closedPoints_frobeniusElements_topologicalClosure_eq_top (
       (finite_residueField_of_residueDegree_ne_zero f xι.1 hdeg0)
     refine ⟨hcl, c, fun z => hZtriv _ (hsub ⟨⟨_, hcl⟩, ?_, c, rfl⟩) z⟩
     simpa only [S, closedPointsDegreeLE, Finset.coe_sort_coe, Set.Finite.coe_toFinset,
-      Set.mem_ofPred_eq] using (Nat.le_of_dvd hpos hdvd).trans hKN
+      Set.mem_setOf_eq] using (Nat.le_of_dvd hpos hdvd).trans hKN
   -- extensions of degree `N - 1` and `N`
   obtain ⟨K₁, _, _, _, hK₁⟩ := exists_finrank_eq k (n := 2 * M) (by omega)
   obtain ⟨K₂, _, _, _, hK₂⟩ := exists_finrank_eq k (n := N) (by omega)

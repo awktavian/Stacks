@@ -48,10 +48,6 @@ is an isomorphism.
 * [Stacks Project, Tag 0BYS](https://stacks.math.columbia.edu/tag/0BYS)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
@@ -63,7 +59,8 @@ universe u
 
 attribute [local instance] HasDerivedCategory.standard
 
-attribute [local implicit_reducible] structureSheafRing
+attribute [local implicit_reducible] structureSheafRing CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf
 
 
 attribute [local instance] Stacks.Topology.SheafTensorAdditiveOnOpens.sheafTensorAdditive
@@ -277,7 +274,7 @@ theorem isFlat_comp {A B C : AlgebraicGeometry.RingedSpace.{u, u}} (f : A ⟶ B)
     (hf : AlgebraicGeometry.IsFlat f) (hg : AlgebraicGeometry.IsFlat g) :
     AlgebraicGeometry.IsFlat (f ≫ g) := fun x => by
   have e := AlgebraicGeometry.PresheafedSpace.stalkMap.comp f.hom g.hom x
-  change ((f.hom ≫ g.hom).stalkMap x).hom.Flat
+  show ((f.hom ≫ g.hom).stalkMap x).hom.Flat
   rw [e]
   exact RingHom.Flat.comp (hg _) (hf x)
 
@@ -285,7 +282,7 @@ theorem isFlat_comp {A B C : AlgebraicGeometry.RingedSpace.{u, u}} (f : A ⟶ B)
 def openSubspaceLE (X : AlgebraicGeometry.RingedSpace.{u, u})
     {V W : TopologicalSpace.Opens X.carrier} (hVW : V ≤ W) :
     restrictToOpen X V ⟶ restrictToOpen X W :=
-  liftOpenSubspace (openSubspaceInclusion X V) W (fun z => hVW z.property)
+  liftOpenSubspace (openSubspaceInclusion X V) W (fun z => hVW z.2)
 
 /-- The inclusion of an open subspace into a larger one is flat. -/
 theorem isFlat_openSubspaceLE (X : AlgebraicGeometry.RingedSpace.{u, u})
@@ -400,7 +397,7 @@ variable {X' X : AlgebraicGeometry.RingedSpace.{u, u}} (h : X' ⟶ X)
 /-- The restriction of `h` to an open `V` of `X'` mapping into an open `U` of `X`. -/
 def restrictLift (V : TopologicalSpace.Opens X'.carrier) (U : TopologicalSpace.Opens X.carrier)
     (hVU : V ≤ preimageOpen h U) : restrictToOpen X' V ⟶ restrictToOpen X U :=
-  liftOpenSubspace (openSubspaceInclusion X' V ≫ h) U (fun z => hVU z.property)
+  liftOpenSubspace (openSubspaceInclusion X' V ≫ h) U (fun z => hVU z.2)
 
 /-- The restriction of `h` followed by the inclusion of `U` is the inclusion of `V` followed by
 `h`. -/
@@ -427,7 +424,7 @@ def openSubspaceLEIso (V W : TopologicalSpace.Opens X'.carrier) (hVW : V ≤ W) 
   Stacks.DerivedPullback.Composition.derivedPullbackCompIsoCanonical (openSubspaceLE X' hVW)
       (openSubspaceInclusion X' W) ≪≫
     eqToIso (congrArg (fun q => derivedPullbackFunctor q)
-      (liftOpenSubspace_fac (openSubspaceInclusion X' V) W (fun z => hVW z.property)))
+      (liftOpenSubspace_fac (openSubspaceInclusion X' V) W (fun z => hVW z.2)))
 
 /-- A lower bound on cohomology after restriction to an open passes to every smaller open. -/
 theorem isGE_derivedPullback_openSubspace_of_le (V W : TopologicalSpace.Opens X'.carrier)

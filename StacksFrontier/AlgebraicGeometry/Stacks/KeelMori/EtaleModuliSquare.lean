@@ -39,9 +39,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 theorem cancel_associatedMap_of_iso {F F' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (e : F ≅ F')
     {W : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS)}
     (x y : W ⟶ fibredCategory B S hS F)
-    (h : x ≫ (associatedMap B S hS e.hom).val = y ≫ (associatedMap B S hS e.hom).val) : x = y := by
+    (h : x ≫ (associatedMap B S hS e.hom).1 = y ≫ (associatedMap B S hS e.hom).1) : x = y := by
   have key (z : W ⟶ fibredCategory B S hS F) :
-      (z ≫ (associatedMap B S hS e.hom).val) ≫ (associatedMap B S hS e.inv).val = z := by
+      (z ≫ (associatedMap B S hS e.hom).1) ≫ (associatedMap B S hS e.inv).1 = z := by
     refine (hom_eq_of_hom₂ B S hS (Bicategory.associator _ _ _).hom).trans ?_
     rw [← associatedMap_comp, e.hom_inv_id, associatedMap_id_eq]
     exact hom_eq_of_hom₂ B S hS (Bicategory.rightUnitor z).hom
@@ -83,7 +83,7 @@ theorem exists_moduliSquare_of_isEtale_of_isSeparated
     ∃ (M' : BigFppfOver B S hS)
       (f' : 𝒳' ⟶
         algebraicSpaceStack.{u, w} B S hS (yoneda.obj M') (isAlgebraicSpace_yoneda B S hS M'))
-      (g : M' ⟶ M) (hcomm : f'.hom ≫ (associatedMap B S hS (yoneda.map g)).val = h.hom ≫ f.hom),
+      (g : M' ⟶ M) (hcomm : f'.hom ≫ (associatedMap B S hS (yoneda.map g)).1 = h.hom ≫ f.hom),
       Etale ((BigFppfOver.toScheme B S hS).map g) ∧
       _root_.AlgebraicGeometry.IsSeparated ((BigFppfOver.toScheme B S hS).map g) ∧
       Nonempty (Bicategory.IsTwoFibreProduct
@@ -97,14 +97,14 @@ theorem exists_moduliSquare_of_isEtale_of_isSeparated
   let eP : yoneda.obj M₀ ≅ yoneda.obj M := (ObjectProperty.ι _).mapIso e
   let e' : M₀ ≅ M := Yoneda.fullyFaithful.preimageIso eP
   have he' : yoneda.map e'.hom = e.hom.hom := Yoneda.fullyFaithful.map_preimage _
-  have hleg : (associatedMap B S hS (yoneda.map g)).val ≫ (associatedMap B S hS eP.hom).val =
-      (associatedMap B S hS (yoneda.map (g ≫ e'.hom))).val := by
+  have hleg : (associatedMap B S hS (yoneda.map g)).1 ≫ (associatedMap B S hS eP.hom).1 =
+      (associatedMap B S hS (yoneda.map (g ≫ e'.hom))).1 := by
     rw [Functor.map_comp, he', associatedMap_comp]
     rfl
-  have hcomm' : F'.hom ≫ (associatedMap B S hS (yoneda.map (g ≫ e'.hom))).val = h.hom ≫ f.hom := by
+  have hcomm' : F'.hom ≫ (associatedMap B S hS (yoneda.map (g ≫ e'.hom))).1 = h.hom ≫ f.hom := by
     rw [← hleg, ← heF]
     refine (hom_eq_of_hom₂ B S hS (Bicategory.associator _ _ _).inv).trans ?_
-    change (F'.hom ≫ (associatedMap B S hS (yoneda.map g)).val) ≫ _ = _
+    show (F'.hom ≫ (associatedMap B S hS (yoneda.map g)).1) ≫ _ = _
     rw [hcomm]
     exact hom_eq_of_hom₂ B S hS (Bicategory.associator _ _ _).hom
   refine ⟨M', F', g ≫ e'.hom, hcomm', ?_, ?_, ⟨?_⟩⟩
@@ -114,10 +114,10 @@ theorem exists_moduliSquare_of_isEtale_of_isSeparated
     infer_instance
   · let P := ChartBaseChange.moduliSquare h g F.hom F'.hom hcomm
     exact isTwoFibreProduct_congr_of_discrete B S hS hleg heF _
-      (isTwoFibreProduct_postcompose_of_cancel B S hS (associatedMap B S hS eP.hom).val
+      (isTwoFibreProduct_postcompose_of_cancel B S hS (associatedMap B S hS eP.hom).1
         (cancel_associatedMap_of_iso B S hS eP) P hP
         ((Bicategory.associator _ _ _).symm ≪≫
-          Bicategory.whiskerRightIso P.iso (associatedMap B S hS eP.hom).val ≪≫
+          Bicategory.whiskerRightIso P.iso (associatedMap B S hS eP.hom).1 ≪≫
           Bicategory.associator _ _ _)) _
 
 end AlgebraicGeometry.Stack

@@ -229,7 +229,7 @@ theorem fibreParameterMap_appTop_coord (a : Fin (Module.finrank D.k D.V) → K)
     (i : Fin (Module.finrank D.k D.V)) :
     (D.fibreParameterMap K a).appTop (AffineSpace.coord D.X (ULift.up i)) =
       D.baseChangeScalar K (a i) := by
-  change (AffineSpace.homOfVector (D.baseChangeToX K)
+  show (AffineSpace.homOfVector (D.baseChangeToX K)
       (fun j => D.baseChangeScalar K (a j.down))).appTop
         (AffineSpace.coord D.X (ULift.up i)) = D.baseChangeScalar K (a i)
   simpa only [ULift.down_up] using
@@ -268,7 +268,7 @@ def parameterPoint {K : Type u} [Field K] [Algebra D.k K]
 def ForGeneral
     (P : ∀ (K : Type u) [Field K] [Algebra D.k K], TensorProduct D.k D.V K → Prop) : Prop :=
   ∃ U : (𝔸(D.basisIndex; Spec (.of D.k))).Opens,
-    U.carrier.Nonempty ∧
+    U.1.Nonempty ∧
       ∀ (K : Type u) [Field K] [Algebra D.k K] (a : Fin (Module.finrank D.k D.V) → K),
         (∀ p : Spec (.of K), D.parameterPoint a p ∈ U) →
           P K (∑ i, TensorProduct.tmul D.k (D.basis i) (a i))

@@ -71,7 +71,7 @@ private lemma stratumLevel_mono {I : Type v} [PartialOrder I] [Finite I]
     stratumLevel n i ≤ stratumLevel n j := by
   have hi := coheight_le_nat hn i
   have hc : Order.coheight j ≤ Order.coheight i := by
-    change Order.height (OrderDual.toDual j) ≤ Order.height (OrderDual.toDual i)
+    show Order.height (OrderDual.toDual j) ≤ Order.height (OrderDual.toDual i)
     exact Order.height_mono hij
   have hci : Order.coheight i ≠ ⊤ := fun htop => by simp [htop] at hi
   have hnat : (Order.coheight j).toNat ≤ (Order.coheight i).toNat :=
@@ -102,7 +102,7 @@ private lemma stratumLevel_strictMono {I : Type v} [PartialOrder I] [Finite I]
 private def levelStrata {X : Scheme.{u}} {I : Type v} [PartialOrder I]
     [Finite I] (n : ℕ) (s : AffineStratification X I) :
     Fin (n + 1) → Set X := fun k =>
-      ⋃ i : {i : I // stratumLevel n i = k}, s.strata i.val
+      ⋃ i : {i : I // stratumLevel n i = k}, s.strata i.1
 
 /-- Two strata containing a common point have the same index. -/
 private lemma eq_of_mem_strata {X : Scheme.{u}} {I : Type v} [PartialOrder I]
@@ -154,7 +154,7 @@ private lemma levelStrata_isLocallyClosed {X : Scheme.{u}} {I : Type v}
   have hUiopen (i : I) : IsOpen (Ui i) :=
     (s.isLocallyFiniteStratification.isStratification.isPartition.locallyClosed
       i).isOpen_coborder.inter
-      ((hF.subset Set.sdiff_subset).isClosed_biUnion fun _ _ => isClosed_closure).isOpen_compl
+      ((hF.subset Set.diff_subset).isClosed_biUnion fun _ _ => isClosed_closure).isOpen_compl
   have hU : IsOpen U := isOpen_biUnion fun i _ => hUiopen i
   have hC : IsClosed C := hF.isClosed_biUnion fun _ _ => isClosed_closure
   have heq : levelStrata n s k = U ∩ C := by
@@ -164,23 +164,23 @@ private lemma levelStrata_isLocallyClosed {X : Scheme.{u}} {I : Type v}
       obtain ⟨i, hxi⟩ := Set.mem_iUnion.mp hx
       refine ⟨?_, ?_⟩
       · simp only [U, Set.mem_iUnion₂]
-        refine ⟨i.val, i.property, ?_⟩
+        refine ⟨i.1, i.2, ?_⟩
         dsimp [Ui]
-        change x ∈ coborder (s.strata i.val) ∧
-          x ∉ ⋃ j ∈ F \ {i.val}, closure (s.strata j)
+        show x ∈ coborder (s.strata i.1) ∧
+          x ∉ ⋃ j ∈ F \ {i.1}, closure (s.strata j)
         constructor
-        · change x ∉ closure (s.strata i.val) \ s.strata i.val
+        · show x ∉ closure (s.strata i.1) \ s.strata i.1
           exact fun h => h.2 hxi
         · intro hxj
           simp only [Set.mem_iUnion₂] at hxj
           obtain ⟨j, hji, hcx⟩ := hxj
           simp only [Set.mem_sdiff, Set.mem_singleton_iff] at hji
-          have hne : i.val ≠ j := Ne.symm hji.2
+          have hne : i.1 ≠ j := Ne.symm hji.2
           have hdis := strata_disjoint_closure_of_sameLevel s hn
-            (i.property.trans hji.1.symm) hne
+            (i.2.trans hji.1.symm) hne
           exact hdis.le_bot ⟨hxi, hcx⟩
       · simp only [C, Set.mem_iUnion₂]
-        exact ⟨i.val, i.property, subset_closure hxi⟩
+        exact ⟨i.1, i.2, subset_closure hxi⟩
     · rintro ⟨hxU, hxC⟩
       simp only [U, Set.mem_iUnion₂] at hxU
       obtain ⟨i, hi, hUi⟩ := hxU
@@ -213,12 +213,12 @@ private lemma levelStrata_isLocallyFiniteStratification {X : Scheme.{u}} {I : Ty
     rintro x hx hx'
     obtain ⟨i, hxi⟩ := Set.mem_iUnion.mp hx
     obtain ⟨j, hxj⟩ := Set.mem_iUnion.mp hx'
-    by_cases hij : i.val = j.val
+    by_cases hij : i.1 = j.1
     · have hlevels : k = l := by
         calc
-          k = stratumLevel n i.val := i.property.symm
-          _ = stratumLevel n j.val := congrArg (stratumLevel n) hij
-          _ = l := j.property
+          k = stratumLevel n i.1 := i.2.symm
+          _ = stratumLevel n j.1 := congrArg (stratumLevel n) hij
+          _ = l := j.2
       exact hkl hlevels
     · exact hij (eq_of_mem_strata s hxi hxj)
   · rw [Set.eq_univ_iff_forall]
@@ -227,9 +227,9 @@ private lemma levelStrata_isLocallyFiniteStratification {X : Scheme.{u}} {I : Ty
     refine Set.mem_iUnion.mpr ⟨stratumLevel n i, ?_⟩
     exact Set.mem_iUnion.mpr ⟨⟨i, rfl⟩, hxi⟩
   · intro k
-    change closure (⋃ i : {i : I // stratumLevel n i = k}, s.strata i.val) ⊆ _
+    show closure (⋃ i : {i : I // stratumLevel n i = k}, s.strata i.1) ⊆ _
     rw [Set.iUnion_subtype]
-    change closure (⋃ i ∈ {i : I | stratumLevel n i = k}, s.strata i) ⊆ _
+    show closure (⋃ i ∈ {i : I | stratumLevel n i = k}, s.strata i) ⊆ _
     rw [(Set.toFinite {i : I | stratumLevel n i = k}).closure_biUnion]
     apply Set.iUnion₂_subset
     intro i hi x hx
@@ -254,7 +254,7 @@ private lemma isOpenImmersion_of_isClosedImmersion_isOpenRange
     exact IsClosedImmersion.of_comp g U.ι
   have hgsurj : Function.Surjective g := by
     intro y
-    have hy : U.ι y ∈ Set.range f := y.property
+    have hy : U.ι y ∈ Set.range f := y.2
     obtain ⟨x, hx⟩ := hy
     refine ⟨x, ?_⟩
     apply U.ι.isEmbedding.injective
@@ -276,10 +276,10 @@ private lemma closure_stratum_inter_level_subset {X : Scheme.{u}} {I : Type v}
   rintro x ⟨hxcl, hxk⟩
   obtain ⟨j, hxj⟩ := Set.mem_iUnion.mp hxk
   obtain ⟨m, hmi, hxm⟩ := exists_le_mem_strata_of_mem_closure s hxcl
-  have hji : j.val ≤ i := eq_of_mem_strata s hxm hxj ▸ hmi
-  have hji' : j.val = i := by
+  have hji : j.1 ≤ i := eq_of_mem_strata s hxm hxj ▸ hmi
+  have hji' : j.1 = i := by
     by_contra hne
-    exact (stratumLevel_strictMono hn (lt_of_le_of_ne hji hne)).ne (j.property.trans hi.symm)
+    exact (stratumLevel_strictMono hn (lt_of_le_of_ne hji hne)).ne (j.2.trans hi.symm)
   rwa [hji'] at hxj
 
 private lemma levelStratum_isAffine {X : Scheme.{u}} {I : Type v}
@@ -300,20 +300,20 @@ private lemma levelStratum_isAffine {X : Scheme.{u}} {I : Type v}
   have hfrange : Set.range f = T := range_reducedInducedInclusion T hT
   let F := {i : I // stratumLevel n i = k}
   let : Finite F := Set.toFinite {i : I | stratumLevel n i = k} |>.to_subtype
-  let Yi (i : F) := reducedInducedScheme (s.strata i.val)
-    (s.isLocallyFiniteStratification.isStratification.isPartition.locallyClosed i.val)
-  let fi (i : F) := reducedInducedInclusion (s.strata i.val)
-    (s.isLocallyFiniteStratification.isStratification.isPartition.locallyClosed i.val)
-  have hfirange (i : F) : Set.range (fi i) = s.strata i.val :=
+  let Yi (i : F) := reducedInducedScheme (s.strata i.1)
+    (s.isLocallyFiniteStratification.isStratification.isPartition.locallyClosed i.1)
+  let fi (i : F) := reducedInducedInclusion (s.strata i.1)
+    (s.isLocallyFiniteStratification.isStratification.isPartition.locallyClosed i.1)
+  have hfirange (i : F) : Set.range (fi i) = s.strata i.1 :=
     range_reducedInducedInclusion _ _
   have hsubset (i : F) : Set.range (fi i) ⊆ T := by
     rw [hfirange i]
     intro x hx
-    exact Set.mem_iUnion.mpr ⟨⟨i.val, i.property⟩, hx⟩
+    exact Set.mem_iUnion.mpr ⟨⟨i.1, i.2⟩, hx⟩
   let hYiRed (i : F) : IsReduced (Yi i) :=
     Scheme.IdealSheafData.isReduced_subscheme_vanishingIdeal
-      (reducedInducedClosed (s.strata i.val)
-        (s.isLocallyFiniteStratification.isStratification.isPartition.locallyClosed i.val))
+      (reducedInducedClosed (s.strata i.1)
+        (s.isLocallyFiniteStratification.isStratification.isPartition.locallyClosed i.1))
   have hex (i : F) : ∃ g : Yi i ⟶ Y, g ≫ f = fi i :=
     exists_lift_reducedInduced T hT (fi i) (hsubset i)
   choose g hg using hex
@@ -328,16 +328,16 @@ private lemma levelStratum_isAffine {X : Scheme.{u}} {I : Type v}
   have hgPre (i : F) : IsPreimmersion (g i) := by
     have hcomp : IsPreimmersion (g i ≫ f) := by rw [hg i]; infer_instance
     exact IsPreimmersion.of_comp (g i) f
-  have hgrange (i : F) : Set.range (g i) = f ⁻¹' s.strata i.val := by
+  have hgrange (i : F) : Set.range (g i) = f ⁻¹' s.strata i.1 := by
     ext y
     constructor
     · rintro ⟨z, rfl⟩
-      change f (g i z) ∈ s.strata i.val
+      show f (g i z) ∈ s.strata i.1
       have hmem : fi i z ∈ Set.range (fi i) := ⟨z, rfl⟩
       rw [hgf]
       simpa [hfirange i] using hmem
     · intro hy
-      change f y ∈ s.strata i.val at hy
+      change f y ∈ s.strata i.1 at hy
       have hmem : f y ∈ Set.range (fi i) := by simpa [hfirange i] using hy
       obtain ⟨z, hz⟩ := hmem
       refine ⟨z, ?_⟩
@@ -347,12 +347,12 @@ private lemma levelStratum_isAffine {X : Scheme.{u}} {I : Type v}
         _ = f y := hz
   have hgrange_closed (i : F) : IsClosed (Set.range (g i)) := by
     rw [hgrange i]
-    have hpre : f ⁻¹' s.strata i.val = f ⁻¹' closure (s.strata i.val) := by
+    have hpre : f ⁻¹' s.strata i.1 = f ⁻¹' closure (s.strata i.1) := by
       ext y
       constructor
       · exact fun hy => subset_closure hy
       · intro hy
-        exact closure_stratum_inter_level_subset s hn i.property ⟨hy, hfT y⟩
+        exact closure_stratum_inter_level_subset s hn i.2 ⟨hy, hfT y⟩
     rw [hpre]
     exact isClosed_closure.preimage f.continuous
   have hcover : (⋃ i : F, Set.range (g i)) = Set.univ := by
@@ -394,7 +394,7 @@ private lemma levelStratum_isAffine {X : Scheme.{u}} {I : Type v}
     exact isOpenImmersion_of_isClosedImmersion_isOpenRange (g i) (hopen i)
   let U (i : F) : Y.Opens := Scheme.Hom.opensRange (g i)
   have hUaff (i : F) : IsAffineOpen (U i) := by
-    let : IsAffine (Yi i) := s.isAffine i.val
+    let : IsAffine (Yi i) := s.isAffine i.1
     simpa [U] using isAffineOpen_opensRange (g i)
   have hUdis : Pairwise (fun i j : F => Disjoint (U i) (U j)) := by
     intro i j hij
@@ -415,7 +415,7 @@ private lemma levelStratum_isAffine {X : Scheme.{u}} {I : Type v}
     intro W hW
     let V (i : F) : Y.Opens := g i ''ᵁ ((fi i) ⁻¹ᵁ W)
     have hVaff (i : F) : IsAffineOpen (V i) := by
-      let : IsAffineHom (fi i) := s.isAffineHom i.val
+      let : IsAffineHom (fi i) := s.isAffineHom i.1
       have hpre : IsAffineOpen ((fi i) ⁻¹ᵁ W) := hW.preimage (fi i)
       let : IsOpenImmersion (g i) := hgOpen i
       exact hpre.image_of_isOpenImmersion (g i)
@@ -434,7 +434,7 @@ private lemma levelStratum_isAffine {X : Scheme.{u}} {I : Type v}
     have hVeq : (⨆ i : F, V i) = f ⁻¹ᵁ W := by
       ext y
       rw [Opens.coe_iSup, Set.mem_iUnion]
-      change (∃ i : F, y ∈ (g i) '' ((fi i) ⁻¹ᵁ W : Set (Yi i))) ↔ f y ∈ W
+      show (∃ i : F, y ∈ (g i) '' ((fi i) ⁻¹ᵁ W : Set (Yi i))) ↔ f y ∈ W
       constructor
       · rintro ⟨i, z, hzmem, hzy⟩
         have hzW : fi i z ∈ W := hzmem
@@ -445,7 +445,7 @@ private lemma levelStratum_isAffine {X : Scheme.{u}} {I : Type v}
           simp
         obtain ⟨i, ⟨z, hzy⟩⟩ := Set.mem_iUnion.mp hycover
         refine ⟨i, z, ?_, hzy⟩
-        change fi i z ∈ W
+        show fi i z ∈ W
         simpa only [← hzy, hgf] using hy
     rw [← hVeq]
     exact IsAffineOpen.iSup_of_disjoint hVaff hVdis

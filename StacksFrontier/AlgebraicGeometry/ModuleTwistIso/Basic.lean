@@ -92,6 +92,10 @@ variable {S M : Type u} {σ : Type w} {τ : Type t} [CommRing S] [AddCommGroup M
   [SetLike τ M] [AddSubgroupClass τ M] (𝒨 : ℤ → τ) [DirectSum.Decomposition 𝒨]
   [SetLike.GradedSMul 𝒮 𝒨]
 
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+  Stacks.SheafOfModules.TensorSheafification.structureSheaf
+attribute [local instance_reducible] ProjectiveSpectrum.top
+
 /-! ### A rank-one free right factor recognizes isomorphisms out of a tensor product -/
 
 section Abstract
@@ -147,8 +151,8 @@ lemma moduleTwistMap_tmul (a : ℤ) (W : Opens (ProjectiveSpectrum.top 𝒮))
     ((((moduleTwistMap 𝒮 𝒨 a).val.app (op W)).hom
       (Stacks.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection (AlgebraicGeometry.Proj
         𝒮).toRingedSpace
-        (associatedModuleSheaf 𝒮 𝒨) (twistingSheaf 𝒮 a) (op W) (ς ⊗ₜ[_] ϑ))).val x)
-      = ϑ.val x • ς.val x := by
+        (associatedModuleSheaf 𝒮 𝒨) (twistingSheaf 𝒮 a) (op W) (ς ⊗ₜ[_] ϑ))).1 x)
+      = ϑ.1 x • ς.1 x := by
   let _ := tensorGrading_decomposition (S := S) 𝒮 𝒨 (twistGrading (S := S) 𝒮 a)
   let _ := tensorGrading_gradedSMul (S := S) 𝒮 𝒨 (twistGrading (S := S) 𝒮 a)
   have hcomp : ((moduleTwistMap 𝒮 𝒨 a).val.app (op W)).hom
@@ -196,18 +200,18 @@ lemma shift_index_eq {n c : ℤ} (hc : (n : ℤ) * d = c) (k : ℕ) :
 every point of `W` and `a` carries `𝒩₁ k` into `𝒩₂ (j + k)`, gives a section of `𝒩₂~`. -/
 private lemma smul_mk_mem_moduleSections (𝒩₁ 𝒩₂ : ℤ → τ) [SetLike.GradedSMul 𝒮 𝒩₁]
     [SetLike.GradedSMul 𝒮 𝒩₂] {W : Opens (ProjectiveSpectrum.top 𝒮)} {a b : S} {j : ℕ}
-    (hb : b ∈ 𝒮 j) (hbW : ∀ x : W, b ∈ x.val.asHomogeneousIdeal.toIdeal.primeCompl)
+    (hb : b ∈ 𝒮 j) (hbW : ∀ x : W, b ∈ x.1.asHomogeneousIdeal.toIdeal.primeCompl)
     (ha : ∀ (k : ℕ) (m : M), m ∈ 𝒩₁ k → a • m ∈ 𝒩₂ ((j + k : ℕ) : ℤ))
-    (f : ∀ x : W, Localization x.val.asHomogeneousIdeal.toIdeal.primeCompl)
+    (f : ∀ x : W, Localization x.1.asHomogeneousIdeal.toIdeal.primeCompl)
     (hf : ∀ x, f x = Localization.mk a ⟨b, hbW x⟩)
     (ς : ProjectiveSpectrum.Proj.moduleSections 𝒮 𝒩₁ W) :
-    (fun x => f x • ς.val x) ∈ ProjectiveSpectrum.Proj.moduleSections 𝒮 𝒩₂ W := by
+    (fun x => f x • ς.1 x) ∈ ProjectiveSpectrum.Proj.moduleSections 𝒮 𝒩₂ W := by
   intro x
-  obtain ⟨V, hxV, i, k, m, s, hm, hs, hn, hy⟩ := ς.property x
+  obtain ⟨V, hxV, i, k, m, s, hm, hs, hn, hy⟩ := ς.2 x
   refine ⟨V, hxV, i, j + k, a • m, b * s, ha k m hm, SetLike.mul_mem_graded hb hs,
-    fun y => y.val.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem (hbW (i y)) (hn y), fun y => ?_⟩
-  have hy' : ς.val (i y) = LocalizedModule.mk m ⟨s, hn y⟩ := hy y
-  change f (i y) • ς.val (i y) = _
+    fun y => y.1.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem (hbW (i y)) (hn y), fun y => ?_⟩
+  have hy' : ς.1 (i y) = LocalizedModule.mk m ⟨s, hn y⟩ := hy y
+  change f (i y) • ς.1 (i y) = _
   rw [hy', hf]
   exact LocalizedModule.mk_smul_mk _ _ _ _
 
@@ -218,12 +222,12 @@ lemma ratioSMul_mem (hp : p ∈ 𝒮 (e + d)) (hq : q ∈ 𝒮 e) {n c : ℤ} (h
     {W : Opens (ProjectiveSpectrum.top 𝒮)}
     (hW : W ≤ ProjectiveSpectrum.basicOpen 𝒮 (p * q))
     (ς : ProjectiveSpectrum.Proj.moduleSections 𝒮 𝒨 W) :
-    (fun x => ratioFun 𝒮 n hW x • ς.val x) ∈
+    (fun x => ratioFun 𝒮 n hW x • ς.1 x) ∈
       ProjectiveSpectrum.Proj.moduleSections 𝒮 (shiftedGrading 𝒨 c) W :=
   smul_mk_mem_moduleSections 𝒮 𝒨 _ (ratioDen_mem 𝒮 hp hq n)
-    (fun x => denMonomial_mem_primeCompl 𝒮 (hW x.property) n.toNat (-n).toNat) (fun k m hm => by
+    (fun x => denMonomial_mem_primeCompl 𝒮 (hW x.2) n.toNat (-n).toNat) (fun k m hm => by
       have hsm := SetLike.GradedSMul.smul_mem (A := 𝒮) (B := 𝒨) (ratioNum_mem 𝒮 hp hq n) hm
-      change _ ∈ 𝒨 (((denDeg e d n + k : ℕ) : ℤ) + c)
+      show _ ∈ 𝒨 (((denDeg e d n + k : ℕ) : ℤ) + c)
       rw [shift_index_eq (d := d) hc k]
       exact hsm) _ (fun _ => rfl) ς
 
@@ -233,16 +237,16 @@ lemma ratioInvSMul_mem (hp : p ∈ 𝒮 (e + d)) (hq : q ∈ 𝒮 e) {n c : ℤ}
     {W : Opens (ProjectiveSpectrum.top 𝒮)}
     (hW : W ≤ ProjectiveSpectrum.basicOpen 𝒮 (p * q))
     (ϑ : ProjectiveSpectrum.Proj.moduleSections 𝒮 (shiftedGrading 𝒨 c) W) :
-    (fun x => ratioFunInv 𝒮 n hW x • ϑ.val x) ∈
+    (fun x => ratioFunInv 𝒮 n hW x • ϑ.1 x) ∈
       ProjectiveSpectrum.Proj.moduleSections 𝒮 𝒨 W :=
   smul_mk_mem_moduleSections 𝒮 _ 𝒨 (ratioNum_mem 𝒮 hp hq n)
-    (fun x => numMonomial_mem_primeCompl 𝒮 (hW x.property) n.toNat (-n).toNat) (fun k m hm => by
+    (fun x => numMonomial_mem_primeCompl 𝒮 (hW x.2) n.toNat (-n).toNat) (fun k m hm => by
       have hm' : m ∈ 𝒨 ((k : ℤ) + c) := hm
       have hsm := SetLike.GradedSMul.smul_mem (A := 𝒮) (B := 𝒨) (ratioDen_mem 𝒮 hp hq n) hm'
-      change _ ∈ 𝒨 ((numDeg e d n + k : ℕ) : ℤ)
+      show _ ∈ 𝒨 ((numDeg e d n + k : ℕ) : ℤ)
       rw [show ((numDeg e d n + k : ℕ) : ℤ)
           = (denDeg e d n : ℕ) +ᵥ ((k : ℤ) + c) from by
-        change _ = ((denDeg e d n : ℕ) : ℤ) + ((k : ℤ) + c)
+        show _ = ((denDeg e d n : ℕ) : ℤ) + ((k : ℤ) + c)
         have h := shift_index_eq (d := d) (e := e) hc k
         push_cast at h ⊢
         linarith]
@@ -256,16 +260,16 @@ lemma bijective_ratioModuleHom (hp : p ∈ 𝒮 (e + d)) (hq : q ∈ 𝒮 e) {n 
     (hW : W ≤ ProjectiveSpectrum.basicOpen 𝒮 (p * q)) :
     Function.Bijective
       (fun ς : ProjectiveSpectrum.Proj.moduleSections 𝒮 𝒨 W =>
-        (⟨fun x => ratioFun 𝒮 n hW x • ς.val x, ratioSMul_mem 𝒮 𝒨 hp hq hc hW ς⟩ :
+        (⟨fun x => ratioFun 𝒮 n hW x • ς.1 x, ratioSMul_mem 𝒮 𝒨 hp hq hc hW ς⟩ :
           ProjectiveSpectrum.Proj.moduleSections 𝒮 (shiftedGrading 𝒨 c) W)) := by
   refine Function.bijective_iff_has_inverse.mpr
-    ⟨fun ϑ => ⟨fun x => ratioFunInv 𝒮 n hW x • ϑ.val x,
+    ⟨fun ϑ => ⟨fun x => ratioFunInv 𝒮 n hW x • ϑ.1 x,
       ratioInvSMul_mem 𝒮 𝒨 hp hq hc hW ϑ⟩, fun ς => ?_, fun ϑ => ?_⟩
   · refine Subtype.ext (funext fun x => ?_)
-    change ratioFunInv 𝒮 n hW x • ratioFun 𝒮 n hW x • ς.val x = ς.val x
+    show ratioFunInv 𝒮 n hW x • ratioFun 𝒮 n hW x • ς.1 x = ς.1 x
     rw [smul_smul, mul_comm, ratioFun_mul_inv, one_smul]
   · refine Subtype.ext (funext fun x => ?_)
-    change ratioFun 𝒮 n hW x • ratioFunInv 𝒮 n hW x • ϑ.val x = ϑ.val x
+    show ratioFun 𝒮 n hW x • ratioFunInv 𝒮 n hW x • ϑ.1 x = ϑ.1 x
     rw [smul_smul, ratioFun_mul_inv, one_smul]
 
 /-! ### Bijectivity on the sections of the presheaf tensor product -/
@@ -284,7 +288,7 @@ lemma bijective_moduleTwistMap_toTensorSheafSection
     TwistTensor.ratioEquiv_one 𝒮 hp hq hc hW
   refine bijective_of_tmul_right_generator
     (A := ProjectiveSpectrum.Proj.moduleSections 𝒮 𝒨 W) (ratioEquiv 𝒮 hp hq hc hW) _
-    (fun ς => ⟨fun x => ratioFun 𝒮 n hW x • ς.val x, ratioSMul_mem 𝒮 𝒨 hp hq hc hW ς⟩)
+    (fun ς => ⟨fun x => ratioFun 𝒮 n hW x • ς.1 x, ratioSMul_mem 𝒮 𝒨 hp hq hc hW ς⟩)
     (fun ς => ?_) (bijective_ratioModuleHom 𝒮 𝒨 hp hq hc hW)
   rw [hgen]
   exact Subtype.ext (funext fun x =>
@@ -299,42 +303,13 @@ noncomputable abbrev modulePreTensor (a : ℤ) :
   (PresheafOfModules.tensorObj (O := ((AlgebraicGeometry.Proj
     𝒮).toRingedSpace).presheaf) ((associatedModuleSheaf 𝒮 𝒨).val) ((twistingSheaf 𝒮 a).val))
 
-/-- On a ringed space, the stalk maps of the unit of
-`Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction` are isomorphisms: that unit is
-Mathlib's sheafification unit followed by isomorphisms
-(`Stacks.SheafOfModules.Tensor.unit_comp_sheafificationIso_hom_app`), and the stalk maps of
-Mathlib's unit are isomorphisms. -/
-lemma isIso_stalkFunctor_map_sheafificationForgetAdjunction_unit
-    (X : AlgebraicGeometry.RingedSpace.{u, u}) (x : X.carrier)
-    (P : PresheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
-      (⟨X.presheaf, X.IsSheaf⟩ :
-        Sheaf (Stacks.SheafOfModules.TensorStalkRingedSpace.JX X) CommRingCat.{u})).obj) :
-    IsIso ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map
-      ((PresheafOfModules.toPresheaf (Stacks.SheafOfModules.Tensor.ringSheaf
-          (⟨X.presheaf, X.IsSheaf⟩ :
-            Sheaf (Stacks.SheafOfModules.TensorStalkRingedSpace.JX X) CommRingCat.{u})).obj).map
-        ((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
-          (⟨X.presheaf, X.IsSheaf⟩ :
-            Sheaf (Stacks.SheafOfModules.TensorStalkRingedSpace.JX X) CommRingCat.{u})).unit.app
-          P))) := by
-  rw [Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction_unit_app,
-    ← Stacks.SheafOfModules.Tensor.unit_comp_sheafificationIso_hom_app,
-    Functor.map_comp, Functor.map_comp, Functor.map_comp, Functor.map_comp]
-  exact IsIso.comp_isIso' (IsIso.comp_isIso'
-    (Stacks.SheafOfModules.TensorStalkRingedSpace.stalkMap_sheafifyUnit_isIso X x P)
-    inferInstance) inferInstance
-
-/-- The unit of `Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction`, the
-sheafification that `sheafTensor` is built from, at that presheaf tensor product, read on the
-underlying presheaves of abelian groups. -/
+/-- The sheafification unit of that presheaf tensor product, read on the underlying presheaves
+of abelian groups. -/
 noncomputable def moduleUnitAb (a : ℤ) :=
   (PresheafOfModules.toPresheaf (Stacks.SheafOfModules.TensorStalkRingedSpace.O
     (AlgebraicGeometry.Proj 𝒮).toRingedSpace)).map
-    ((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
-      (⟨(AlgebraicGeometry.Proj 𝒮).toRingedSpace.presheaf,
-        (AlgebraicGeometry.Proj 𝒮).toRingedSpace.IsSheaf⟩ :
-          Sheaf (Stacks.SheafOfModules.TensorStalkRingedSpace.JX
-            (AlgebraicGeometry.Proj 𝒮).toRingedSpace) CommRingCat.{u})).unit.app
+    (Stacks.SheafOfModules.TensorStalkRingedSpace.sheafifyUnit (AlgebraicGeometry.Proj
+      𝒮).toRingedSpace
       (modulePreTensor 𝒮 𝒨 a))
 
 /-- The comparison map `M̃ ⊗ 𝒪(a) → M(a)~`, read on the underlying presheaves of abelian
@@ -372,8 +347,8 @@ lemma isIso_stalkFunctor_map_moduleTwist (hp : p ∈ 𝒮 (e + d)) (hq : q ∈ �
   rw [h4] at h3
   have hηiso : IsIso ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u}
       (U.inclusion' ⟨x, hx⟩)).map (moduleUnitAb 𝒮 𝒨 c)) :=
-    isIso_stalkFunctor_map_sheafificationForgetAdjunction_unit
-      (AlgebraicGeometry.Proj 𝒮).toRingedSpace _ _
+    Stacks.SheafOfModules.TensorStalkRingedSpace.stalkMap_sheafifyUnit_isIso (AlgebraicGeometry.Proj
+      𝒮).toRingedSpace _ _
   exact (@isIso_comp_left_iff _ _ _ _ _ _ _ hηiso).mp h3
 
 /-! ### The comparison map on the invertible locus -/

@@ -40,11 +40,6 @@ coefficients in `AddCommGrpCat.{max (u + 1) v}` for every universe `v`.
 * [Stacks Project, Tag 0F7G](https://stacks.math.columbia.edu/tag/0F7G)
 -/
 
-attribute [local instance high]
-  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -73,7 +68,7 @@ theorem torsionSheafProperty_of_etaleUlift_mono
   apply (AddCommGrpCat.mono_iff_injective _).1
     (inferInstance : Mono (((sheafToPresheaf _ _).map ι).app (Opposite.op V)))
   rw [map_nsmul, map_zero, ← hn.2]
-  exact congrArg (n • ·) (by simpa using NatTrans.naturality_apply ι.hom f.op x)
+  exact congrArg (n • ·) (by simp)
 
 include ι in
 /-- A sheaf whose universe lift is a subsheaf of a sheaf vanishing away from `X` vanishes away
@@ -130,8 +125,6 @@ theorem isZero_rightDerived_etaleAbelianDirectImage_of_ulift_mono (q : ℕ)
       (ι : (etaleUlift.{v} A).obj G ⟶ N), Mono ι →
         IsZero (((etaleAbelianDirectImage.{u, 0} g).rightDerived q).obj G)) :
     IsZero (((etaleAbelianDirectImage.{u, v} g).rightDerived q).obj N) := by
-  have := Scheme.wEqualsLocallyBijective_smallEtaleTopology.{u, v} A
-  have := Scheme.wEqualsLocallyBijective_smallEtaleTopology.{u, v} B
   have := quasiCompact_of_isProper g
   have := quasiSeparated_of_isProper g
   refine isZero_obj_of_etaleUlift_mono.{v} N _
@@ -150,8 +143,6 @@ theorem isZero_inverseImage_directImage_of_ulift_mono {T : Scheme.{u}} (t : T �
           ((etaleAbelianDirectImage.{u, 0} g).obj G))) :
     IsZero ((etaleAbelianInverseImage.{u, v} t).obj
       ((etaleAbelianDirectImage.{u, v} g).obj N)) := by
-  have := Scheme.wEqualsLocallyBijective_smallEtaleTopology.{u, v} A
-  have := Scheme.wEqualsLocallyBijective_smallEtaleTopology.{u, v} B
   have := quasiCompact_of_isProper g
   have := quasiSeparated_of_isProper g
   have : ∀ (I : Type (max (u + 1) v)) [SmallCategory I] [IsFiltered I],
@@ -178,8 +169,6 @@ theorem isZero_inverseImage_rightDerived_of_ulift_mono {T : Scheme.{u}} (t : T �
           (((etaleAbelianDirectImage.{u, 0} g).rightDerived q).obj G))) :
     IsZero ((etaleAbelianInverseImage.{u, v} t).obj
       (((etaleAbelianDirectImage.{u, v} g).rightDerived q).obj N)) := by
-  have := Scheme.wEqualsLocallyBijective_smallEtaleTopology.{u, v} A
-  have := Scheme.wEqualsLocallyBijective_smallEtaleTopology.{u, v} B
   have := quasiCompact_of_isProper g
   have := quasiSeparated_of_isProper g
   have : ∀ (I : Type (max (u + 1) v)) [SmallCategory I] [IsFiltered I],
@@ -327,7 +316,6 @@ variable {X A B : Scheme.{u}} {j : X ⟶ A} {k : X ⟶ B} {g : A ⟶ B} [IsOpenI
   (hN : ∀ ⦃T : Scheme.{u}⦄ (t : T ⟶ A), Disjoint (Set.range t.base) (Set.range j.base) →
     IsZero ((etaleAbelianInverseImage.{u, v} t).obj N))
 
-omit [IsOpenImmersion j] in
 include hjk hN in
 /-- **`g_* N` vanishes on the complement of `X`**, at every coefficient universe, for `g` proper
 and `N` vanishing away from `X`. -/

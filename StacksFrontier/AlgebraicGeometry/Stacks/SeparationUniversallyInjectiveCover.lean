@@ -172,22 +172,22 @@ theorem prop_baseChangeNatTrans_of_relative
     (f : 𝒳 ⟶ 𝒴) (g : 𝒴 ⟶ 𝒵)
     (hf : IsRepresentableByAlgebraicSpaces B S hS f.hom)
     (hPf : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
+      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
       (_hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
+      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
             (CatFiberedInGroupoids.homFunctor f))
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         P (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)))
+          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)))
     (U : BigFppfOver B S hS)
-    (zz : BigFppfOver B U.left.obj U.left.property ⥤ 𝒵.val.obj)
+    (zz : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒵.val.obj)
     (hz : zz ⋙ 𝒵.val.p = Over.map U.hom)
-    (Fp Gq : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-    (hFp : IsAlgebraicSpace B U.left.obj U.left.property Fp)
-    (hGq : IsAlgebraicSpace B U.left.obj U.left.property Gq)
+    (Fp Gq : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+    (hFp : IsAlgebraicSpace B U.left.1 U.left.2 Fp)
+    (hGq : IsAlgebraicSpace B U.left.1 U.left.2 Gq)
     (E : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒵.val.p zz
         (CatFiberedInGroupoids.homFunctor (f ≫ g)))
@@ -209,8 +209,8 @@ theorem prop_baseChangeNatTrans_of_relative
     exists_isPullback_baseChangeNatTrans U.hom zz f.hom.w E EG g.hom.w hz
       𝒳.property 𝒴.property 𝒵.property T.left T.hom aa
   obtain ⟨F', hF', ⟨E'⟩⟩ := hf (Over.mk T.hom) y hy
-  have hfib : IsAlgebraicSpace B T.left.obj T.left.property fib :=
-    isAlgebraicSpace_of_iso B T.left.obj T.left.property (isoOfEquivalenceOver Efib E') hF'
+  have hfib : IsAlgebraicSpace B T.left.1 T.left.2 fib :=
+    isAlgebraicSpace_of_iso B T.left.1 T.left.2 (isoOfEquivalenceOver Efib E') hF'
   have hΛfib := Space.isAlgebraicSpace_relocalizePresheaf B S hS (Over.mk T.hom) fib hfib
   have hPfib : P (ObjectProperty.homMk (relocalizeToYoneda T.hom fib) :
       (⟨(relocalizePresheafFunctor T.hom).obj fib, hΛfib⟩ : AlgebraicSpaces B S hS) ⟶
@@ -254,30 +254,29 @@ theorem isProper_of_isSurjective_universallyClosed_comp
     (hf : IsRepresentableByAlgebraicSpaces B S hS f.hom)
     (hfg : IsRepresentableByAlgebraicSpaces B S hS (f ≫ g).hom)
     (hfSurj : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
+      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
       (_hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
+      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
             (CatFiberedInGroupoids.homFunctor f))
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         Space.IsSurjective B S hS (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)).hom)
+          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom)
     (hfUC : UniversallyClosed B S hS f)
     (hfgProper : IsProper B S hS (f ≫ g))
     (hgLFT : ∀ (U : BigFppfOver B S hS)
-      (z : BigFppfOver B U.left.obj U.left.property ⥤ 𝒵.val.obj)
+      (z : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒵.val.obj)
       (_hz : z ⋙ 𝒵.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
+      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒴.val.p 𝒵.val.p z
             (CatFiberedInGroupoids.homFunctor g))
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         Space.IsLocallyOfFiniteType B S hS (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
-              ⟨F, hF⟩)).hom) :
+          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom) :
     IsProper B S hS g := by
   intro U zz hz Fq hFq hE
   obtain ⟨EG⟩ := hE
@@ -386,17 +385,17 @@ theorem isSeparated_of_isSeparated_comp_of_universallyInjective
     (hdiagUC : Stack.UniversallyClosed B S hS (relativeDiagonal B S hS f).hom)
     (hdiagLFT : ∀ {𝒰 𝒱 : Stack.AlgebraicStacks.{u, w} B S hS} (k : 𝒰 ⟶ 𝒱)
       (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.obj U.left.property ⥤ (twoFibreProduct B S hS k k).val.val.obj)
+      (y : BigFppfOver B U.left.1 U.left.2 ⥤ (twoFibreProduct B S hS k k).val.val.obj)
       (_hy : y ⋙ (twoFibreProduct B S hS k k).val.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
+      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒰.val.val.p
             (twoFibreProduct B S hS k k).val.val.p y
             (CatFiberedInGroupoids.homFunctor (relativeDiagonal B S hS k).hom))
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         Space.IsLocallyOfFiniteType B S hS (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)).hom)
+          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom)
     (hCospan : ∀ {𝒰 𝒱 𝒲 : Stack.AlgebraicStacks.{u, w} B S hS} (k : 𝒰 ⟶ 𝒱) (l : 𝒱 ⟶ 𝒲),
       Stack.IsSurjective B S hS k → IsFlat B S hS k →
       IsLocallyOfFinitePresentation B S hS k →

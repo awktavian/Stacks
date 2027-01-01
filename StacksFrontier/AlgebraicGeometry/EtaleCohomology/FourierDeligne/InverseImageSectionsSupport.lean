@@ -52,7 +52,7 @@ theorem exists_mem_sieve_mem_range_left {X : Scheme.{u}} {U : X.Etale} {R : Siev
   let pt : Spec (.of (AlgebraicClosure (U.left.residueField x))) := default
   refine ⟨W, g, hg, yW.left pt, ?_⟩
   have hw : yW.left ≫ g.left = a := congrArg (fun φ => φ.left) hyW
-  change (yW.left ≫ g.left) pt = x
+  show (yW.left ≫ g.left) pt = x
   rw [hw]
   exact Scheme.fromSpecResidueField_apply x _
 
@@ -65,10 +65,10 @@ theorem sheafAb_section_eq_zero_of_mem {X : Scheme.{u}}
     (h : ∀ ⦃W : X.Etale⦄ (g : W ⟶ V), S g → G.obj.map g.op t = 0) : t = 0 := by
   have hG := (CategoryTheory.isSheaf_iff_isSheaf_of_type _ _).1
     ((CategoryTheory.Presheaf.isSheaf_iff_isSheaf_forget (smallEtaleTopology X) G.obj
-      (forget Ab.{u + 1})).1 G.property)
+      (forget Ab.{u + 1})).1 G.cond)
   refine ((hG S hS).isSeparatedFor).ext (t₁ := t) (t₂ := (0 : ToType (G.obj.obj (op V))))
     fun W g hg => ?_
-  change G.obj.map g.op t = G.obj.map g.op 0
+  show G.obj.map g.op t = G.obj.map g.op 0
   rw [h g hg, map_zero]
 
 /-- **A section of an abelian sheaf vanishing near every point vanishes.** -/
@@ -84,9 +84,9 @@ theorem sheafAb_section_eq_zero_of_forall_exists_mem_range {X : Scheme.{u}}
   refine sheafAb_section_eq_zero_of_mem G t R ?_ fun _ c hc => hc
   let ι := Σ (V' : X.Etale), {c : V' ⟶ V // R c}
   refine (smallEtaleTopology X).superset_covering (S := Sieve.ofArrows (fun x : ι => x.1)
-    (fun x => x.2.val)) ?_ ((ofArrows_mem_smallEtaleTopology_iff _).2 ?_)
+    (fun x => x.2.1)) ?_ ((ofArrows_mem_smallEtaleTopology_iff _).2 ?_)
   · rintro _ _ ⟨_, k, _, ⟨x⟩, rfl⟩
-    exact R.downward_closed x.2.property k
+    exact R.downward_closed x.2.2 k
   · refine Set.eq_univ_of_forall fun v => ?_
     obtain ⟨V', c, hv, hc⟩ := ht v
     exact Set.mem_iUnion.2 ⟨⟨V', c, hc⟩, hv⟩
@@ -130,7 +130,7 @@ theorem exists_map_smallEtalePullbackAbUnitApp_eq_zero
   let m₂ : U'' ⟶ B.obj W' := MorphismProperty.Over.homMk lf (pullback.lift_snd _ _ _) trivial
   have hsq : c ≫ m = m₂ ≫ B.map q := by
     refine MorphismProperty.Over.Hom.ext ?_
-    change pullback.fst φ ql ≫ mL = lf ≫ bq
+    show pullback.fst φ ql ≫ mL = lf ≫ bq
     apply pullback.hom_ext
     · rw [Category.assoc, Category.assoc, hb₁, ← hφ, ← Category.assoc, pullback.lift_fst]
       exact h1.symm
@@ -138,7 +138,7 @@ theorem exists_map_smallEtalePullbackAbUnitApp_eq_zero
   obtain ⟨p, hp, -⟩ := Scheme.Pullback.exists_preimage_pullback (f := φ) (g := ql) u w'
     hw'.symm
   refine ⟨U'', c, ⟨p, hp⟩, ?_⟩
-  change G.obj.map c.op (G.obj.map m.op (smallEtalePullbackAbUnitApp f F W h)) = 0
+  show G.obj.map c.op (G.obj.map m.op (smallEtalePullbackAbUnitApp f F W h)) = 0
   rw [← ConcreteCategory.comp_apply, ← G.obj.map_comp, ← op_comp, hsq, op_comp,
     G.obj.map_comp, ConcreteCategory.comp_apply,
     ← smallEtalePullbackAbUnitApp_naturality f F q h, hq, map_zero, map_zero]
@@ -172,7 +172,7 @@ theorem exists_map_eq_zero_of_dense (F : Sheaf (smallEtaleTopology Y) Ab.{u + 1}
   let U'' : X.Etale := Scheme.Etale.mk (O'.ι ≫ U'.hom)
   let c : U'' ⟶ U' := MorphismProperty.Over.homMk O'.ι rfl trivial
   obtain ⟨S₂, hS₂, hfac⟩ := exists_covering_of_smallEtalePullbackAb_unitApp_eq_zero f F (c ≫ m) h
-    (hm U'' c (Set.range_subset_iff.2 fun y => y.property.2))
+    (hm U'' c (Set.range_subset_iff.2 fun y => y.2.2))
   obtain ⟨p₀, hp₀⟩ : o ∈ Set.range O'.ι := by
     rw [Scheme.Opens.range_ι]
     exact ⟨hoO, hoS⟩
@@ -186,9 +186,9 @@ theorem exists_map_eq_zero_of_dense (F : Sheaf (smallEtaleTopology Y) Ab.{u + 1}
   have hb : (B.map q).left ≫ pullback.fst W.hom f = pullback.fst W'.hom f ≫ q.left :=
     pullback.lift_fst _ _ _
   rw [hb] at hl
-  change (q.left) ((pullback.fst W'.hom f) (m'.left p)) = φ o
+  show (q.left) ((pullback.fst W'.hom f) (m'.left p)) = φ o
   refine hl.trans ?_
-  change φ (O'.ι (d.left p)) = φ o
+  show φ (O'.ι (d.left p)) = φ o
   rw [hp, hp₀]
 
 /-- **A section of `f⁻¹ F` vanishing over a dense open vanishes**, when the vanishing loci of the

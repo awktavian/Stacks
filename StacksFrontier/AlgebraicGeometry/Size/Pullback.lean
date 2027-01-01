@@ -14,8 +14,7 @@ public import Mathlib.AlgebraicGeometry.PullbackCarrier
 /-!
 # Size of a fibre product of schemes (Stacks 04T6)
 
-The *size* of a scheme (`AlgebraicGeometry.Scheme.size`, Stacks Section 000H) is the maximum of
-`ℵ₀`,
+The *size* of a scheme (`AlgebraicGeometry.Scheme.size`, Stacks 000I) is the maximum of `ℵ₀`,
 the number of its affine opens, and the cardinalities of its rings of sections over affine
 opens. This file shows that size does not grow under fibre products:
 `size (X ×_S Y) ≤ max (size X) (size Y)`.
@@ -115,7 +114,7 @@ lemma range_comp_ι_subset_range_ι {X S : Scheme.{u}} (f : X ⟶ S) {U : X.Open
     (hU : U ≤ f ⁻¹ᵁ S₀) : Set.range (U.ι ≫ f).base ⊆ Set.range S₀.ι.base := by
   rw [Scheme.Opens.range_ι]
   rintro x ⟨y, rfl⟩
-  simpa [Scheme.Hom.comp_base] using hU (show (U.ι.base y : X) ∈ U from y.property)
+  simpa [Scheme.Hom.comp_base] using hU (show (U.ι.base y : X) ∈ U from y.2)
 
 /-- For opens `U ⊆ X` and `V ⊆ Y` lying over an open `S₀ ⊆ S`, the fibre product of `U` and `V`
 over `S` is also a fibre product of `U` and `V` over `S₀`, because `S₀.ι` is a monomorphism. -/
@@ -191,8 +190,8 @@ a basic open `D(a)` of an affine open of `X` and a basic open `D(b)` of an affin
 both lying over one affine open of `S`. -/
 lemma exists_basicOpen_mem_inf_preimage {X Y S : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ S)
     (x : (pullback f g : Scheme.{u})) :
-    ∃ (U : X.affineOpens) (a : Γ(X, U.val)) (V : Y.affineOpens) (b : Γ(Y, V.val))
-        (S₀ : S.affineOpens), X.basicOpen a ≤ f ⁻¹ᵁ S₀.val ∧ Y.basicOpen b ≤ g ⁻¹ᵁ S₀.val ∧
+    ∃ (U : X.affineOpens) (a : Γ(X, U.1)) (V : Y.affineOpens) (b : Γ(Y, V.1))
+        (S₀ : S.affineOpens), X.basicOpen a ≤ f ⁻¹ᵁ S₀.1 ∧ Y.basicOpen b ≤ g ⁻¹ᵁ S₀.1 ∧
       (pullback.fst f g).base x ∈ X.basicOpen a ∧ (pullback.snd f g).base x ∈ Y.basicOpen b := by
   have hfg : f.base ((pullback.fst f g).base x) = g.base ((pullback.snd f g).base x) := by
     simpa [Scheme.Hom.comp_base] using
@@ -221,8 +220,8 @@ the bound on `size (X ×_S Y)` follow from this single geometric input by cardin
 and general topology. -/
 private lemma exists_small_affine_cover {X Y S : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ S) :
     ∃ (I : Type u) (W : I → (pullback f g).affineOpens),
-      (⨆ i, (W i).val) = ⊤ ∧ #I ≤ max (Scheme.size X) (Scheme.size Y) ∧
-      ∀ i, #Γ(pullback f g, (W i).val) ≤ max (Scheme.size X) (Scheme.size Y) := by
+      (⨆ i, (W i).1) = ⊤ ∧ #I ≤ max (Scheme.size X) (Scheme.size Y) ∧
+      ∀ i, #Γ(pullback f g, (W i).1) ≤ max (Scheme.size X) (Scheme.size Y) := by
   set κ := max (Scheme.size X) (Scheme.size Y)
   have hκ0 : ℵ₀ ≤ κ := (Scheme.aleph0_le_size X).trans (le_max_left _ _)
   set P := pullback f g
@@ -231,10 +230,10 @@ private lemma exists_small_affine_cover {X Y S : Scheme.{u}} (f : X ⟶ S) (g : 
   -- The index type: compatible pairs of basic opens of `X` and `Y` sitting over a common
   -- affine open of `S`.
   set I : Type u :=
-    Σ (U : X.affineOpens) (_a : (X.presheaf.obj (Opposite.op U.val) : Type u))
-        (V : Y.affineOpens) (_b : (Y.presheaf.obj (Opposite.op V.val) : Type u)),
+    Σ (U : X.affineOpens) (_a : (X.presheaf.obj (Opposite.op U.1) : Type u))
+        (V : Y.affineOpens) (_b : (Y.presheaf.obj (Opposite.op V.1) : Type u)),
       PLift (∃ S₀ : S.affineOpens,
-        (X.basicOpen _a ≤ f ⁻¹ᵁ S₀.val) ∧ (Y.basicOpen _b ≤ g ⁻¹ᵁ S₀.val)) with hI
+        (X.basicOpen _a ≤ f ⁻¹ᵁ S₀.1) ∧ (Y.basicOpen _b ≤ g ⁻¹ᵁ S₀.1)) with hI
   set openOf : I → P.Opens :=
     fun ⟨_, a, _, b, _⟩ => p ⁻¹ᵁ X.basicOpen a ⊓ q ⁻¹ᵁ Y.basicOpen b
   -- Every such open is affine with a small ring of sections; both facts come from the same
@@ -274,12 +273,12 @@ private lemma exists_small_affine_cover {X Y S : Scheme.{u}} (f : X ⟶ S) (g : 
 /-- The basic opens `D(c)`, `c ∈ Γ(P, W i)`, inside the members of an affine open cover `W` of a
 scheme `P` form a basis of the topology of `P`. -/
 lemma Scheme.isBasis_basicOpen_of_iSup_eq_top {P : Scheme.{u}} {I : Type u}
-    (W : I → P.affineOpens) (hW : (⨆ i, (W i).val) = ⊤) :
-    Opens.IsBasis (Set.range fun c : Σ i, Γ(P, (W i).val) => P.basicOpen c.2) := by
+    (W : I → P.affineOpens) (hW : (⨆ i, (W i).1) = ⊤) :
+    Opens.IsBasis (Set.range fun c : Σ i, Γ(P, (W i).1) => P.basicOpen c.2) := by
   rw [Opens.isBasis_iff_nbhd]
   intro U x hxU
   obtain ⟨i, hxi⟩ := Opens.mem_iSup.mp (hW.ge (Opens.mem_top x))
-  obtain ⟨a, hale, hxa⟩ := (W i).property.exists_basicOpen_le (V := U ⊓ (W i).val) ⟨x, hxU, hxi⟩ hxi
+  obtain ⟨a, hale, hxa⟩ := (W i).2.exists_basicOpen_le (V := U ⊓ (W i).1) ⟨x, hxU, hxi⟩ hxi
   exact ⟨P.basicOpen a, ⟨⟨i, a⟩, rfl⟩, hxa, hale.trans inf_le_left⟩
 
 /-- The fibre product `X ×_S Y` has a Zariski basis of cardinality at most
@@ -290,14 +289,14 @@ private lemma exists_small_basis {X Y S : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ S
       #ℬ ≤ max (Scheme.size X) (Scheme.size Y) ∧
       ∀ B ∈ ℬ, #Γ(pullback f g, B) ≤ max (Scheme.size X) (Scheme.size Y) := by
   obtain ⟨I, W, hWcov, hIcard, hWΓcard⟩ := exists_small_affine_cover f g
-  refine ⟨Set.range fun c : Σ i, Γ(pullback f g, (W i).val) => (pullback f g).basicOpen c.2,
+  refine ⟨Set.range fun c : Σ i, Γ(pullback f g, (W i).1) => (pullback f g).basicOpen c.2,
     Scheme.isBasis_basicOpen_of_iSup_eq_top W hWcov, ?_, ?_⟩
   · refine mk_range_le.trans ?_
     rw [mk_sigma]
     exact sum_le_of_mk_le_of_forall_le ((Scheme.aleph0_le_size X).trans (le_max_left _ _))
       hIcard hWΓcard
   · rintro B ⟨⟨i, a⟩, rfl⟩
-    have := (W i).property.isLocalization_basicOpen a
+    have := (W i).2.isLocalization_basicOpen a
     exact (IsLocalization.cardinalMk_le (Submonoid.powers a)).trans (hWΓcard i)
 
 /-- A scheme whose topology has a basis `ℬ` of cardinality at most an infinite cardinal `κ` has at
@@ -307,7 +306,7 @@ lemma Scheme.mk_affineOpens_le_of_isBasis {P : Scheme.{u}} {ℬ : Set P.Opens}
     (hℬbasis : Opens.IsBasis ℬ) {κ : Cardinal.{u}} (hκ0 : ℵ₀ ≤ κ) (hℬcard : #ℬ ≤ κ) :
     #P.affineOpens ≤ κ := by
   choose Us hUsSub hUsFin hUsEq using fun U : P.affineOpens =>
-    hℬbasis.exists_finite_of_isCompact U.property.isCompact
+    hℬbasis.exists_finite_of_isCompact U.2.isCompact
   have hpreFin : ∀ U : P.affineOpens, (Subtype.val ⁻¹' (Us U) : Set ℬ).Finite :=
     fun U => Set.Finite.preimage Subtype.val_injective.injOn (hUsFin U)
   refine (mk_le_of_injective (f := fun U => (hpreFin U).toFinset) ?_).trans ?_
@@ -350,14 +349,14 @@ sheaf separation axiom injects its sections into the product of the sections ove
 each factor is a localization of a cover ring. -/
 theorem Scheme.mk_sections_pullback_le {X Y S : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ S)
     (W : (pullback f g).affineOpens) :
-    #Γ(pullback f g, W.val) ≤ max (Scheme.size X) (Scheme.size Y) := by
+    #Γ(pullback f g, W.1) ≤ max (Scheme.size X) (Scheme.size Y) := by
   obtain ⟨ℬ, hℬbasis, -, hℬΓ⟩ := exists_small_basis f g
   -- `W` is affine, hence compact, hence a finite union of basis elements.
-  obtain ⟨Us, hUsSub, hUsFin, hUsEq⟩ := hℬbasis.exists_finite_of_isCompact W.property.isCompact
+  obtain ⟨Us, hUsSub, hUsFin, hUsEq⟩ := hℬbasis.exists_finite_of_isCompact W.2.isCompact
   have := hUsFin.to_subtype
   exact Scheme.mk_sections_le_of_eq_iSup (D := Subtype.val)
     (by rw [hUsEq, sSup_eq_iSup']) ((Scheme.aleph0_le_size X).trans (le_max_left _ _))
-    fun B => hℬΓ B (hUsSub B.property)
+    fun B => hℬΓ B (hUsSub B.2)
 
 /-- **Stacks 04T6.** The size of a fibre product of schemes is bounded by the maximum of the
 sizes of the two factors. -/

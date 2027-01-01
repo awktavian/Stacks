@@ -94,7 +94,7 @@ theorem existsUnique_smul_meromorphicUnitSection
   · intro b hb
     refine Subtype.ext (funext fun V => ?_)
     exact congrArg ULift.down
-      ((hone V (b.val V)).symm.trans (congrFun (congrArg Subtype.val hb) V))
+      ((hone V (b.1 V)).symm.trans (congrFun (congrArg Subtype.val hb) V))
 
 /-- **The trivialisation `𝒦_X ≅ 𝒦_X(ℒ)` of Stacks 0EPQ**, on an algebraic space satisfying
 conditions (a), (b) and (c) of Stacks 0ENA. This is the isomorphism that the proof of
@@ -115,11 +115,10 @@ theorem nonempty_iso_meromorphicUnitModule_of_isTrivialAtCodimensionZeroPoints
     P.nonempty_iso_unit_of_isInvertibleModule x hx _
       (modulePullbackInvertible (P.genericMorphism hx hX) L hL)
   have hτ : (η : CodimensionZeroPresentation.CodimensionZeroPoints B S hS X) →
-      P.genericPointPullback (X := (⟨X, hX⟩ : AlgebraicSpaces B S hS)) η.property L ≅
+      P.genericPointPullback (X := (⟨X, hX⟩ : AlgebraicSpaces B S hS)) η.2 L ≅
         SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS (P.specStalkSpace η.property).obj
-              (P.specStalkSpace η.property).property).O) :=
-    fun η => (hgenL η.val η.property).some
+          (smallEtaleRingedSite B S hS (P.specStalkSpace η.2).1 (P.specStalkSpace η.2).2).O) :=
+    fun η => (hgenL η.1 η.2).some
   have hMinv : AlgebraicGeometry.SheafOfModules.IsInvertible
       (structureCommRings B S hS (⟨X, hX⟩ : AlgebraicSpaces B S hS))
       (structureRingSheaf B S hS (⟨X, hX⟩ : AlgebraicSpaces B S hS)).property L :=
@@ -193,7 +192,7 @@ theorem existsUnique_units_smul_eq_of_isRegularMeromorphicSection
         ((Stacks.SheafOfModules.Tensor.ringSheaf (meromorphicRingedSite B S hS X hX).O).obj))) =
         0 := by
       refine Subtype.ext (funext fun W => hx W.unop ?_)
-      change (1 : (Stacks.SheafOfModules.Tensor.ringSheaf
+      show (1 : (Stacks.SheafOfModules.Tensor.ringSheaf
           (meromorphicRingedSite B S hS X hX).O).obj.obj W) • x.eval W =
         (0 : (Stacks.SheafOfModules.Tensor.ringSheaf
           (meromorphicRingedSite B S hS X hX).O).obj.obj W) • x.eval W

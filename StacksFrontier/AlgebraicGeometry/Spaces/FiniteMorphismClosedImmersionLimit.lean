@@ -42,10 +42,6 @@ Stacks 086Z is rerun here with its colimit assertion kept at that level.
 * [Stacks Project, Tag 081W](https://stacks.math.columbia.edu/tag/081W)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -73,17 +69,17 @@ This is `AlgebraicGeometry.Space.exists_idealQuotient_system_of_epi` with the co
 read through `AlgebraicGeometry.Space.nonempty_isColimit_idealQuotientAlgCocone_iff_locally`
 rather than at the quasi-coherent level. -/
 theorem exists_idealQuotient_algSystem_of_epi (A : QuasicoherentAlgebra B S hS Y)
-    {G : Modules.{u, u} B S hS Y.obj Y.property} (p : G ⟶ AlgebraSheaf.underlyingModule A.obj)
-    (hqc : IsQuasiCompactSpace B S hS Y.obj)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y.obj)
+    {G : Modules.{u, u} B S hS Y.1 Y.2} (p : G ⟶ AlgebraSheaf.underlyingModule A.obj)
+    (hqc : IsQuasiCompactSpace B S hS Y.1)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y.1)
     (hA : A.obj.IsFinite) (hGqc : G.IsQuasicoherentOnSite)
     (hGfp : SheafOfModules.IsFinitePresentationOnSite G) (hp : Epi p) :
-    ∃ (ℬ : AlgebraSheaf.{u, u} B S hS Y.obj Y.property) (f : ℬ ⟶ A.obj) (J : Type u)
+    ∃ (ℬ : AlgebraSheaf.{u, u} B S hS Y.1 Y.2) (f : ℬ ⟶ A.obj) (J : Type u)
       (inst : SmallCategory J),
       let _ := inst
       ∃ (_ : IsFiltered J) (ι : J → ℬ.IdealSheaf)
         (hι : ∀ j j' : J, (j ⟶ j') → ι j ≤ ι j')
-        (hkill : ∀ (j : J) (U : (SmallEtale B S hS Y.obj)ᵒᵖ) (a : ℬ.right.obj.obj U),
+        (hkill : ∀ (j : J) (U : (SmallEtale B S hS Y.1)ᵒᵖ) (a : ℬ.right.obj.obj U),
           a ∈ (ι j).obj U → (f.right.hom.app U).hom a = 0),
         (∀ j, (ℬ.idealQuotient (ι j)).IsQuasicoherent) ∧
         (∀ j, (ℬ.idealQuotient (ι j)).IsFinitePresentation) ∧
@@ -95,21 +91,19 @@ theorem exists_idealQuotient_algSystem_of_epi (A : QuasicoherentAlgebra B S hS Y
   have hℬ : ℬ.IsQuasicoherent := isQuasicoherent_symmetricAlgebraSheaf B S hS Y G hGqc
   have hℬfp := isFinitePresentation_symmetricAlgebraSheaf B S hS Y G hGqc hGfp
   have hK := isQuasicoherentOnSite_algebraKernel f hℬ A.property
-  have := isFiltered_finiteTypeQuasicoherentSubobject B S hS Y.obj Y.property (algebraKernel f)
-  have :=
-    essentiallySmall_finiteTypeQuasicoherentSubobject B S hS Y.obj Y.property (algebraKernel f)
+  have := isFiltered_finiteTypeQuasicoherentSubobject B S hS Y.1 Y.2 (algebraKernel f)
+  have := essentiallySmall_finiteTypeQuasicoherentSubobject B S hS Y.1 Y.2 (algebraKernel f)
   let e := equivSmallModel.{u}
-    (FiniteTypeQuasicoherentSubobject B S hS Y.obj Y.property (algebraKernel f))
+    (FiniteTypeQuasicoherentSubobject B S hS Y.1 Y.2 (algebraKernel f))
   have := IsFiltered.of_equivalence e
-  let ι : SmallModel.{u} (FiniteTypeQuasicoherentSubobject B S hS Y.obj Y.property
-      (algebraKernel f)) →
+  let ι : SmallModel.{u} (FiniteTypeQuasicoherentSubobject B S hS Y.1 Y.2 (algebraKernel f)) →
       ℬ.IdealSheaf := fun j => kernelSubmoduleIdeal f (e.inverse.obj j)
   have hι : ∀ j j', (j ⟶ j') → ι j ≤ ι j' := fun j j' h =>
     kernelSubmoduleIdeal_mono f (e.inverse.map h)
   have hιE : ∀ E, ι (e.functor.obj E) = kernelSubmoduleIdeal f E := fun E =>
     le_antisymm (kernelSubmoduleIdeal_mono f (e.unitInv.app E))
       (kernelSubmoduleIdeal_mono f (e.unit.app E))
-  have hkill : ∀ (j) (U : (SmallEtale B S hS Y.obj)ᵒᵖ) (a : ℬ.right.obj.obj U),
+  have hkill : ∀ (j) (U : (SmallEtale B S hS Y.1)ᵒᵖ) (a : ℬ.right.obj.obj U),
       a ∈ (ι j).obj U → (f.right.hom.app U).hom a = 0 := fun j U a ha =>
     apply_eq_zero_of_le_kerIdeal f (kernelSubmoduleIdeal_le_kerIdeal f _) U a ha
   have hIqc : ∀ j, (idealModule ℬ (ι j)).IsQuasicoherentOnSite := fun j =>
@@ -126,19 +120,19 @@ theorem exists_idealQuotient_algSystem_of_epi (A : QuasicoherentAlgebra B S hS Y
   · refine (nonempty_isColimit_idealQuotientAlgCocone_iff_locally ℬ ι hι A.obj f hkill).2
       ⟨isLocallySurjective_algebraLift hGqc A.obj p A.property hp, ?_⟩
     intro U a ha
-    refine (SmallEtale.topology B S hS Y.obj).superset_covering ?_
-      (SmallEtale.ofArrows_openChart_affineOpens_mem B S hS Y.obj U.unop)
+    refine (SmallEtale.topology B S hS Y.1).superset_covering ?_
+      (SmallEtale.ofArrows_openChart_affineOpens_mem B S hS Y.1 U.unop)
     intro W' g hg
     obtain ⟨O, k, rfl⟩ := (Sieve.mem_ofArrows_iff _ _ _).1 hg
     refine (Stacks.Sites.memSieve (O := ℬ.right) ι a).downward_closed ?_ k
-    let incl := openChartInclusion B S hS Y.obj U.unop O.down.val
-    have hW := isAffine_chartScheme_openChart B S hS Y.obj U.unop O.down
-    have hfa : (f.right.hom.app (op (openChart B S hS Y.obj U.unop O.down.val)))
+    let incl := openChartInclusion B S hS Y.1 U.unop O.down.1
+    have hW := isAffine_chartScheme_openChart B S hS Y.1 U.unop O.down
+    have hfa : (f.right.hom.app (op (openChart B S hS Y.1 U.unop O.down.1)))
         (ℬ.right.obj.map incl.op a) = 0 := by
       have := congrArg (fun φ => (ConcreteCategory.hom φ : _ → _) a)
         (f.right.hom.naturality incl.op)
       refine this.trans ?_
-      change A.obj.right.obj.map incl.op ((f.right.hom.app U) a) = 0
+      show A.obj.right.obj.map incl.op ((f.right.hom.app U) a) = 0
       rw [ha, map_zero]
     obtain ⟨E, hE⟩ := exists_forall_mem_kernelSubmoduleIdeal f hℬ A.property hqc hqs hW
       ({()} : Finset Unit) (fun _ => ℬ.right.obj.map incl.op a) (fun _ _ => hfa)
@@ -151,28 +145,28 @@ theorem exists_idealQuotient_algSystem_of_epi (A : QuasicoherentAlgebra B S hS Y
 algebra sheaves, of a system indexed by a nonempty directed preorder of quasi-coherent algebras
 which are finite and of finite presentation, with locally surjective transition maps. -/
 theorem exists_directed_algebraSheaf_isFinite_isFinitePresentation_locallySurjective
-    (A : QuasicoherentAlgebra B S hS Y) (hqc : IsQuasiCompactSpace B S hS Y.obj)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y.obj) (hA : A.obj.IsFinite) :
+    (A : QuasicoherentAlgebra B S hS Y) (hqc : IsQuasiCompactSpace B S hS Y.1)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y.1) (hA : A.obj.IsFinite) :
     ∃ (I : Type u) (_ : Preorder I) (_ : Nonempty I) (_ : IsDirected I (· ≤ ·))
-      (D : I ⥤ AlgebraSheaf.{u, u} B S hS Y.obj Y.property) (φ : D ⟶ (Functor.const I).obj A.obj),
+      (D : I ⥤ AlgebraSheaf.{u, u} B S hS Y.1 Y.2) (φ : D ⟶ (Functor.const I).obj A.obj),
       Nonempty (IsColimit (Cocone.mk A.obj φ)) ∧
       (∀ i, (D.obj i).IsQuasicoherent ∧ (D.obj i).IsFinite ∧ (D.obj i).IsFinitePresentation) ∧
       ∀ i j (h : i ≤ j), Presheaf.IsLocallySurjective
-        (SmallEtale.topology B S hS Y.obj) (D.map (homOfLE h)).right.hom := by
+        (SmallEtale.topology B S hS Y.1) (D.map (homOfLE h)).right.hom := by
   classical
   have := isFiniteTypeOnSite_underlyingModule_of_isFinite B S hS A.obj A.property hA
   obtain ⟨G, hGfp, p, hp⟩ := exists_epi_of_isFinitePresentationOnSite_of_isFiniteType B S hS
-    B.contains_terminal Y.property hqc hqs (AlgebraSheaf.underlyingModule A.obj) A.property
+    B.contains_terminal Y.2 hqc hqs (AlgebraSheaf.underlyingModule A.obj) A.property
   have hGqc : G.IsQuasicoherentOnSite :=
     SheafOfModules.isQuasicoherentOnSite_of_isFinitePresentationOnSite G
   obtain ⟨ℬ, f, J, instJ, hfilt, ι, hι, hkill, hqcoh, hfp, ⟨j₀, hj₀⟩, ⟨hcol⟩⟩ :=
     exists_idealQuotient_algSystem_of_epi A p hqc hqs hA hGqc hGfp hp
   let _ := instJ
   let _ : IsFiltered J := hfilt
-  let E : J ⥤ AlgebraSheaf.{u, u} B S hS Y.obj Y.property := idealQuotientDiagram ℬ ι hι
+  let E : J ⥤ AlgebraSheaf.{u, u} B S hS Y.1 Y.2 := idealQuotientDiagram ℬ ι hι
   let ψ : E ⟶ (Functor.const J).obj A.obj := idealQuotientAlgCocone ℬ ι hι A.obj f hkill
   have hls : ∀ (j j' : J) (g : j ⟶ j'), Presheaf.IsLocallySurjective
-      (SmallEtale.topology B S hS Y.obj) (E.map g).right.hom :=
+      (SmallEtale.topology B S hS Y.1) (E.map g).right.hom :=
     fun _ _ g => AlgebraSheaf.isLocallySurjective_idealQuotientMapOfLE (hι _ _ g)
   have hint : ∀ (j : J) (g : j₀ ⟶ j), (E.obj j).IsIntegral := by
     intro j g
@@ -188,10 +182,10 @@ theorem exists_directed_algebraSheaf_isFinite_isFinitePresentation_locallySurjec
     Stacks.DirectedCokernelSystem.isColimit_whiskerLeft (Under.forget j₀) E A.obj ψ hcol
   obtain ⟨I, instI, hne, hdir, D, φ, hcolD, hobj, hmor⟩ :=
     Stacks.FiniteAlgebraSurjectiveSystem.exists_directed_of_filtered_colimit_hom.{u}
-      (fun C : AlgebraSheaf.{u, u} B S hS Y.obj Y.property =>
+      (fun C : AlgebraSheaf.{u, u} B S hS Y.1 Y.2 =>
         C.IsQuasicoherent ∧ C.IsFinite ∧ C.IsFinitePresentation)
-      (fun (C C' : AlgebraSheaf.{u, u} B S hS Y.obj Y.property) (g : C ⟶ C') =>
-        Presheaf.IsLocallySurjective (SmallEtale.topology B S hS Y.obj) g.right.hom)
+      (fun (C C' : AlgebraSheaf.{u, u} B S hS Y.1 Y.2) (g : C ⟶ C') =>
+        Presheaf.IsLocallySurjective (SmallEtale.topology B S hS Y.1) g.right.hom)
       (Under.forget j₀ ⋙ E) A.obj (Functor.whiskerLeft (Under.forget j₀) ψ) hcol₁
       (fun W => ⟨hqcoh W.right, (AlgebraSheaf.isFinite_iff_isIntegral_and_isFiniteType _).2
         ⟨hint W.right W.hom, (hfp W.right).isFiniteType⟩, hfp W.right⟩)
@@ -215,7 +209,7 @@ private theorem epi_of_isLocallySurjective_algebraSheaf {F : (BigFppfOver B S hS
 /-- **An epimorphism of algebras gives a monomorphism of relative spectra**: precomposition with
 an epimorphism `a : 𝒜₁ ⟶ 𝒜₂` is injective on morphisms `𝒜₂ ⟶ x_* 𝒪_T`. -/
 theorem mono_relativeSpecPointsMap_of_epi {X : AlgebraicSpaces B S hS}
-    {A₁ A₂ : AlgebraSheaf.{u, u} B S hS X.obj X.property} (a : A₁ ⟶ A₂) [Epi a] :
+    {A₁ A₂ : AlgebraSheaf.{u, u} B S hS X.1 X.2} (a : A₁ ⟶ A₂) [Epi a] :
     Mono (relativeSpecPointsMap B S hS a) := by
   refine (NatTrans.mono_iff_mono_app _).2 fun T => ?_
   rw [mono_iff_injective]
@@ -278,15 +272,15 @@ theorem exists_integralFiniteSystem_isClosedImmersion_of_isFinite
   have hc : IsLimit ((relativeSpecPointsFunctor B S hS Ya).mapCone (Cocone.mk _ t).op) :=
     isLimitMapConeRelativeSpecPointsFunctor B S hS ht
   have hlim : IsLimit c := hc.ofIsoLimit
-    (Cone.ext (asIso (toRelativeSpecPoints B S hS fa)).symm fun j => by
-      change relativeSpecPointsMap B S hS (t.app j.unop) =
+    (Cones.ext (asIso (toRelativeSpecPoints B S hS fa)).symm fun j => by
+      show relativeSpecPointsMap B S hS (t.app j.unop) =
         inv (toRelativeSpecPoints B S hS fa) ≫ toRelativeSpecPoints B S hS fa ≫
           relativeSpecPointsMap B S hS (t.app j.unop)
       rw [IsIso.inv_hom_id_assoc])
   have hcomp : ∀ i : Iᵒᵖ,
       g = c.π.app i ≫ (relativeSpecPointsπNatTrans B S hS (Y := Ya) D).app i := by
     intro i
-    change g = (toRelativeSpecPoints B S hS fa ≫ relativeSpecPointsMap B S hS (t.app i.unop)) ≫
+    show g = (toRelativeSpecPoints B S hS fa ≫ relativeSpecPointsMap B S hS (t.app i.unop)) ≫
       relativeSpecPointsπ B S hS (X := Ya) (D.obj i.unop)
     rw [Category.assoc, relativeSpecPointsMap_comp_π, toRelativeSpecPoints_comp_π]
     rfl
@@ -301,7 +295,7 @@ theorem exists_integralFiniteSystem_isClosedImmersion_of_isFinite
       stageFinite := fun i => (hspec i.unop).2.1
       stageFinitePresentation := fun i => (hspec i.unop).2.2 }, ?_⟩
   intro i j h
-  change IsClosedImmersion B S hS (relativeSpecPointsMap B S hS (D.map (homOfLE h)))
+  show IsClosedImmersion B S hS (relativeSpecPointsMap B S hS (D.map (homOfLE h)))
   have : Epi (D.map (homOfLE h)) :=
     epi_of_isLocallySurjective_algebraSheaf (D.map (homOfLE h)) (hsurj i j h)
   have := mono_relativeSpecPointsMap_of_epi (X := Ya) (D.map (homOfLE h))

@@ -58,11 +58,11 @@ Nothing here is registered: the statement carries Stacks 0DLC, held pending Stac
 * [Stacks Project, Tag 045G](https://stacks.math.columbia.edu/tag/045G)
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -106,16 +106,13 @@ theorem exists_mono_of_isOpenSubspace {Z : BigFppfOver B S hS} (A : Subfunctor (
   let i : A.toFunctor.reprX ⟶ Z := yoneda.preimage (e.hom ≫ A.ι)
   have hi : yoneda.map i = e.hom ≫ A.ι := yoneda.map_preimage _
   have h1 : ∀ {V : BigFppfOver B S hS} (k : V ⟶ A.toFunctor.reprX),
-      k ≫ i = (e.hom.app (op V) k).val := fun k => congrArg (fun φ => φ.app (op _) k) hi
+      k ≫ i = (e.hom.app (op V) k).1 := fun k => congrArg (fun φ => φ.app (op _) k) hi
   refine ⟨_, i, ?_, fun {V} g => ⟨?_, fun hg => ?_⟩⟩
-  · have : Mono (yoneda.map i) := by
-      rw [hi]
-      exact mono_comp' ⟨fun g h w => (Iso.cancel_iso_hom_right g h e).1 w⟩
-        (inferInstance : Mono A.ι)
+  · have : Mono (yoneda.map i) := by rw [hi]; infer_instance
     exact yoneda.mono_of_mono_map this
   · rintro ⟨k, rfl⟩
     rw [h1]
-    exact (e.hom.app (op V) k).property
+    exact (e.hom.app (op V) k).2
   · refine ⟨e.inv.app (op V) ⟨g, hg⟩, ?_⟩
     rw [h1]
     exact congrArg Subtype.val
@@ -192,22 +189,22 @@ If the pullbacks of `L` and `K` to `X_V` are isomorphic for `g : V ⟶ T`, then 
 `Ext^{<0}(K, K) = 0`, so every such point lies in `W`. -/
 theorem mem_of_relIso {T : SchemesOver D.Y} {K L : derivedModules B S hS (D.space T)}
     (hK : D.HasNoNegativeFibreExt T K)
-    (W : OpenSubspaces B S hS ((schemeSpaceFunctor B S hS).obj T.left).obj)
+    (W : OpenSubspaces B S hS ((schemeSpaceFunctor B S hS).obj T.left).1)
     (hW : IsNegativeExtLocus (D.projection T) K L W) (g : Over T.left)
     (α : ((smallEtaleDerivedPullbackData B S hS).relHomIsoFunctor
         (smallEtaleDerivedPullbackData_isCoherent B S hS) (sliceTestCone D T) L K).obj (op g)) :
-    g.hom ∈ W.val.obj (op g.left) := by
-  refine W.property.mem_of_forall_isFieldObject g.hom (fun T₀ hT₀ t => ?_)
+    g.hom ∈ W.1.obj (op g.left) := by
+  refine W.2.mem_of_forall_isFieldObject g.hom (fun T₀ hT₀ t => ?_)
   let g' : Over T.left := Over.mk (t ≫ g.hom)
   let α' := ((smallEtaleDerivedPullbackData B S hS).relHomIsoFunctor
     (smallEtaleDerivedPullbackData_isCoherent B S hS) (sliceTestCone D T) L K).map
       (Over.homMk t rfl : g' ⟶ g).op α
-  have : IsIso α'.val := α'.property
+  have : IsIso α'.1 := α'.2
   have hsub : ∀ i : ℤ, i < 0 → Subsingleton
       (((smallEtaleDerivedPullbackData B S hS).pull (D.relativeMap (sliceTestHom D T g'))).obj K ⟶
         (((smallEtaleDerivedPullbackData B S hS).pull
           (D.relativeMap (sliceTestHom D T g'))).obj L)⟦i⟧) :=
-    fun i hi => (subsingleton_hom_shift_congr (Iso.refl _) (asIso α'.val) i).2
+    fun i hi => (subsingleton_hom_shift_congr (Iso.refl _) (asIso α'.1) i).2
       (hK ((sliceTest D T).obj g') hT₀ (sliceTestHom D T g') i hi)
   let T₁ : SchemesOver ((schemeSpaceFunctor B S hS).obj T.left) :=
     CostructuredArrow.mk ((schemeSpaceFunctor B S hS).map g'.hom)
@@ -247,15 +244,15 @@ the underlying scheme of `x.T`, the restriction of `x` along `h` is isomorphic, 
 `T.left`, to the chosen pullback of `x` along `j`: every morphism of a category fibred in
 groupoids is strongly cartesian. -/
 def complexesRestrictFiberIso [(complexesFunctor D).IsFibered] {U : BigFppfOver B S hS}
-    (x : (complexesFunctor D).Fiber U) {T : SchemesOver D.Y} (h : T ⟶ x.val.T) (j : T.left ⟶ U)
-    (hh : h.left = j ≫ eqToHom x.property.symm) :
-    complexesRestrictFiber x.val h ≅
+    (x : (complexesFunctor D).Fiber U) {T : SchemesOver D.Y} (h : T ⟶ x.1.T) (j : T.left ⟶ U)
+    (hh : h.left = j ≫ eqToHom x.2.symm) :
+    complexesRestrictFiber x.1 h ≅
       (complexesFunctor D).pullbackFiber x j :=
   Functor.fiberIsoPullbackFiber (complexesFunctor D) x j _
-    (complexesRestrictHom x.val h : complexesRestrict x.val h ⟶ x.val)
+    (complexesRestrictHom x.1 h : complexesRestrict x.1 h ⟶ x.1)
     (Functor.isStronglyCartesian_of_isFiberedInGroupoids (complexesFunctor_isFiberedInGroupoids D)
       j _ (IsHomLift.of_fac' (complexesFunctor D) j
-        (complexesRestrictHom x.val h : complexesRestrict x.val h ⟶ x.val) rfl x.property
+        (complexesRestrictHom x.1 h : complexesRestrict x.1 h ⟶ x.1) rfl x.2
         (hh.trans (Category.id_comp _).symm)))
 
 /-! ### Stacks 0DLG -/
@@ -300,20 +297,20 @@ theorem complexes_hasRepresentableDiagonal (h0DLC1 : ExistsNegativeExtLocus B S 
   have hxy : (schemeSpaceFunctor B S hS).map j₁ ≫ D.fiberBaseMap x =
       (schemeSpaceFunctor B S hS).map j₁ ≫ D.fiberBaseMap y :=
     (hZ₁ j₁).1 ⟨𝟙 _, Category.id_comp _⟩
-  let hxT : T₁ ⟶ x.val.T := CostructuredArrow.homMk (j₁ ≫ eqToHom x.property.symm) (by
+  let hxT : T₁ ⟶ x.1.T := CostructuredArrow.homMk (j₁ ≫ eqToHom x.2.symm) (by
     rw [Functor.map_comp, Category.assoc]
     rfl)
-  let hyT : T₁ ⟶ y.val.T := CostructuredArrow.homMk (j₁ ≫ eqToHom y.property.symm) (by
+  let hyT : T₁ ⟶ y.1.T := CostructuredArrow.homMk (j₁ ≫ eqToHom y.2.symm) (by
     rw [Functor.map_comp, Category.assoc]
     exact hxy.symm)
-  let x₁ := complexesRestrictFiber x.val hxT
-  let y₁ := complexesRestrictFiber y.val hyT
-  let E := x₁.val.E
-  let E' := y₁.val.E
-  have hE : D.IsRelativelyPerfect T₁ E := x₁.val.relativelyPerfect
-  have hE' : D.IsRelativelyPerfect T₁ E' := y₁.val.relativelyPerfect
-  have hX : D.HasNoNegativeFibreExt T₁ E := x₁.val.noNegativeFibreExt
-  have hX' : D.HasNoNegativeFibreExt T₁ E' := y₁.val.noNegativeFibreExt
+  let x₁ := complexesRestrictFiber x.1 hxT
+  let y₁ := complexesRestrictFiber y.1 hyT
+  let E := x₁.1.E
+  let E' := y₁.1.E
+  have hE : D.IsRelativelyPerfect T₁ E := x₁.1.relativelyPerfect
+  have hE' : D.IsRelativelyPerfect T₁ E' := y₁.1.relativelyPerfect
+  have hX : D.HasNoNegativeFibreExt T₁ E := x₁.1.noNegativeFibreExt
+  have hX' : D.HasNoNegativeFibreExt T₁ E' := y₁.1.noNegativeFibreExt
   -- the loci of part (1) of Stacks 0DLC
   have hloc : ∀ K L : derivedModules B S hS (D.space T₁), D.IsRelativelyPerfect T₁ K →
       D.IsRelativelyPerfect T₁ L → ∃ W, IsNegativeExtLocus (D.projection T₁) K L W :=
@@ -321,26 +318,25 @@ theorem complexes_hasRepresentableDiagonal (h0DLC1 : ExistsNegativeExtLocus B S 
       (projection_isFinitePresentation T₁) K L hK.1 hL
   obtain ⟨W, hW⟩ := hloc E E' hE hE'
   obtain ⟨W', hW'⟩ := hloc E' E hE' hE
-  obtain ⟨Z₂, i, hi, hZ₂⟩ := exists_mono_of_isOpenSubspace (Z := T₁.left) (W.val ⊓ W'.val)
-    (isOpenSubspace_inf B S hS ((schemeSpaceFunctor B S hS).obj T₁.left).property W.val W'.val
-        W.property W'.property)
+  obtain ⟨Z₂, i, hi, hZ₂⟩ := exists_mono_of_isOpenSubspace (Z := T₁.left) (W.1 ⊓ W'.1)
+    (isOpenSubspace_inf B S hS ((schemeSpaceFunctor B S hS).obj T₁.left).2 W.1 W'.1 W.2 W'.2)
   -- the restrictions to `Z₂`
   let x₂ := sliceTestFiber T₁ E hE hX (Over.mk i)
   let y₂ := sliceTestFiber T₁ E' hE' hX' (Over.mk i)
   have hmem : ∀ T₀ : SchemesOver ((schemeSpaceFunctor B S hS).obj Z₂),
       testPoint (CostructuredArrow.mk (T₀.hom ≫ (schemeSpaceFunctor B S hS).map i) :
         SchemesOver ((schemeSpaceFunctor B S hS).obj T₁.left)) ∈
-          (W.val ⊓ W'.val).obj (op T₀.left) :=
+          (W.1 ⊓ W'.1).obj (op T₀.left) :=
     fun T₀ => (hZ₂ _).1 ⟨yonedaEquiv T₀.hom.hom, (yonedaEquiv_comp T₀.hom.hom (yoneda.map i)).symm⟩
   have h₂ := isULiftAlgebraic_isomPresheaf ((sliceTest D T₁).obj (Over.mk i))
-    (x₂.val.E) x₂.val.relativelyPerfect x₂.val.noNegativeFibreExt
-    (y₂.val.E) y₂.val.relativelyPerfect y₂.val.noNegativeFibreExt h0DLC3
+    (x₂.1.E) x₂.1.relativelyPerfect x₂.1.noNegativeFibreExt
+    (y₂.1.E) y₂.1.relativelyPerfect y₂.1.noNegativeFibreExt h0DLC3
     (fun T₀ hT₀ => hasNoNegativeExtAt_pull_relativeMap (sliceTestHom D T₁ (Over.mk i)) E E' T₀
       ((hW _ hT₀).1 (hmem T₀).1))
     (fun T₀ hT₀ => hasNoNegativeExtAt_pull_relativeMap (sliceTestHom D T₁ (Over.mk i)) E' E T₀
       ((hW' _ hT₀).1 (hmem T₀).2))
-    (fun T₀ hT₀ => hasNoNegativeExtAt_self x₂.val.noNegativeFibreExt T₀ hT₀)
-    (fun T₀ hT₀ => hasNoNegativeExtAt_self y₂.val.noNegativeFibreExt T₀ hT₀)
+    (fun T₀ hT₀ => hasNoNegativeExtAt_self x₂.1.noNegativeFibreExt T₀ hT₀)
+    (fun T₀ hT₀ => hasNoNegativeExtAt_self y₂.1.noNegativeFibreExt T₀ hT₀)
   obtain ⟨G₂, hG₂, ⟨e₂⟩⟩ := h₂
   -- replacing `Z₂` by `Z₁`
   have hsupp₂ : ∀ g : Over T₁.left,
@@ -348,9 +344,9 @@ theorem complexes_hasRepresentableDiagonal (h0DLC1 : ExistsNegativeExtLocus B S 
         ∃ k : g.left ⟶ Z₂, k ≫ i = g.hom := by
     rintro g ⟨s⟩
     let α := (isomPresheafIsoRelIso T₁ E hE hX E' hE' hX').hom.app (op g) s
-    have : IsIso α.val := α.property
+    have : IsIso α.1 := α.2
     exact (hZ₂ g.hom).2 ⟨mem_of_relIso hX W hW g α,
-      mem_of_relIso hX' W' hW' g ⟨inv α.val, @IsIso.inv_isIso _ _ _ _ α.val α.property⟩⟩
+      mem_of_relIso hX' W' hW' g ⟨inv α.1, @IsIso.inv_isIso _ _ _ _ α.1 α.2⟩⟩
   obtain ⟨G₁, hG₁, ⟨e₁⟩⟩ := Stack.exists_isAlgebraicOverSlice_isomPresheaf_of_mono 𝒳 i x₁ y₁ x₂ y₂
     (complexesRestrictFiberIso x₁ (sliceTestHom D T₁ (Over.mk i)) i (Category.comp_id i).symm)
     (complexesRestrictFiberIso y₁ (sliceTestHom D T₁ (Over.mk i)) i (Category.comp_id i).symm)
@@ -359,7 +355,7 @@ theorem complexes_hasRepresentableDiagonal (h0DLC1 : ExistsNegativeExtLocus B S 
   have hsupp₁ : ∀ g : Over U, Nonempty (((complexesFunctor D).isomPresheaf x y).obj (op g)) →
       ∃ k : g.left ⟶ Z₁, k ≫ j₁ = g.hom := by
     rintro g ⟨s⟩
-    exact (hZ₁ g.hom).2 (fiberBaseMap_eq_of_hom x y g.hom s.val)
+    exact (hZ₁ g.hom).2 (fiberBaseMap_eq_of_hom x y g.hom s.1)
   obtain ⟨G, hG, ⟨e⟩⟩ := Stack.exists_isAlgebraicOverSlice_isomPresheaf_of_mono 𝒳 j₁ x y x₁ y₁
     (complexesRestrictFiberIso x hxT j₁ rfl) (complexesRestrictFiberIso y hyT j₁ rfl)
     hsupp₁ G₁ hG₁ e₁

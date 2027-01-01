@@ -76,9 +76,7 @@ noncomputable def tensorLeftFunctorSwap
       ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).obj N).obj L ≅
       ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w}
       ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).obj L).obj N :=
-  (Stacks.SheafOfModules.Tensor.sheafification
-    ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).mapIso
-      (β_ N.val L.val :)
+  (Stacks.SheafOfModules.TensorSheafification.sheafify O hO).mapIso (β_ N.val L.val)
 
 /-- If `L ⊗ N` is isomorphic to the structure sheaf, then `N` is invertible. -/
 theorem isInvertible_of_tensor_iso_unit_right
@@ -113,7 +111,7 @@ theorem isFinitePresentation_free_of_finite (X : Scheme.{u}) (ι : Type u) [Fini
   let q := (_root_.SheafOfModules.free.generatingSections
     (R := X.ringCatSheaf) ι).localGeneratorsData.quasiCoherentData
   refine { exists_quasicoherentData := ⟨q, { isFinite_presentation := fun i => ⟨?_, ⟨?_⟩⟩ }⟩ }
-  · change ((_root_.SheafOfModules.free.generatingSections
+  · show ((_root_.SheafOfModules.free.generatingSections
       (R := X.ringCatSheaf) ι).localGeneratorsData.generators i).IsFiniteType
     exact ⟨inferInstanceAs (Finite ι)⟩
   · exact inferInstanceAs (Finite (ULift Empty))
@@ -132,7 +130,7 @@ theorem isFinitePresentation_tensorSheaf (X : Scheme.{u}) (F G : X.Modules)
     ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨X.sheaf.obj,
       Presheaf.isSheaf_of_isSheaf_comp _ (X.sheaf.obj) (forget₂ CommRingCat RingCat)
         (X.ringCatSheaf.property)⟩).obj (F)).obj (G))).IsFinitePresentation := by
-  change ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
+  show ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
     ((X.toRingedSpace)).IsSheaf⟩).obj (F)).obj (G))).IsFinitePresentation
   exact @AlgebraicGeometry.SheafOfModules.tensorSheaf_isFinitePresentation
     X.toRingedSpace F G hF hG

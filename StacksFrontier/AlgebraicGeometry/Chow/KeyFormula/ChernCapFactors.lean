@@ -79,7 +79,7 @@ section of `𝒪_X` whose generic value corresponds to `f` has order of vanishin
 every prime divisor `Z` with generic point `ξ`: the germ of `1` is a basis of the stalk at `ξ`, so
 `f` is a coordinate of the section there. -/
 theorem orderOfVanishing_unitModule_eq_ord (f : X.functionField)
-    (Z : AlgebraicGeometry.PrimeDivisor X) :
+    (Z : Stacks.Divisors.PrimeDivisor X) :
     orderOfVanishing (unitModule X) ((unitStalkEquiv X (genericPoint X)).symm f) Z =
       X.ord f Z.genericPoint :=
   have := isInvertible_presheaf (unitModule X)
@@ -105,8 +105,8 @@ theorem KeyFormulaSituation.weilDivisorAlgebraicCycle_weilDivisorN_eq_principalC
   refine Function.locallyFinsuppWithin.ext fun x => ?_
   rw [weilDivisorAlgebraicCycle_apply, hdiv, principalCycle_apply]
   by_cases hx : coheight x = 1
-  · have hgen : (AlgebraicGeometry.PrimeDivisor.ofCoheightOne x hx).genericPoint = x :=
-      AlgebraicGeometry.PrimeDivisor.genericPoint_ofCoheightOne x hx
+  · have hgen : (Stacks.Divisors.PrimeDivisor.ofCoheightOne x hx).genericPoint = x :=
+      Stacks.Divisors.PrimeDivisor.genericPoint_ofCoheightOne x hx
     rw [← hgen, weilDivisorCoeff_genericPoint,
       Stacks.Divisors.weilDivisorOfMeromorphicSection_apply,
       orderOfVanishing_unitModule_eq_ord]

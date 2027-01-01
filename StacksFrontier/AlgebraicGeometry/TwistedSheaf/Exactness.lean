@@ -89,8 +89,8 @@ while `AlgebraicGeometry.eulerCharacteristic_eq_of_iso` takes the two coherence 
 independently and needs only an isomorphism.
 
 **What Tag 0BEM needs beyond this file.** Exactly two things, and no Euler-characteristic
-bookkeeping. Of the two, only the first remains a hypothesis in this development: the second is
-supplied by `AlgebraicGeometry.isTwistDifferenceStep_hasNoEmbeddedAssociatedPoints`
+bookkeeping. Of the two, only the first remains a hypothesis in this development: the second is supplied
+by `AlgebraicGeometry.isTwistDifferenceStep_hasNoEmbeddedAssociatedPoints`
 (`StacksFrontier/AlgebraicGeometry/TwistedSheaf/StepAssembly.lean`), at the level of the weaker
 hypothesis of `AlgebraicGeometry.exists_eulerPolynomial_twistedSheaf_of_hstep`, so that
 `AlgebraicGeometry.exists_eulerPolynomial_twistedSheaf_of_finiteDimensional_cohomology` there is
@@ -105,13 +105,11 @@ Tag 0BEM's full conclusion from `hfin` alone.
   nowhere dense cokernel supports), together with the reductions of Tags 02OL and 02OM to a
   sheaf without embedded associated points and of full support. Of these, 02OL is proved in
   four clauses (`CoherentSubquotients/NowhereDense.lean`), 02OZ in its three cases
-  (`StacksFrontier/AlgebraicGeometry/Meromorphic/RegularSectionExistence.lean`), 02OM in four
-  clauses
+  (`StacksFrontier/AlgebraicGeometry/Meromorphic/RegularSectionExistence.lean`), 02OM in four clauses
   (`StacksFrontier/AlgebraicGeometry/SchemeTheoreticSupport/Basic.lean`), and 02P2 in full for a
   general `ℱ` (`StacksFrontier/AlgebraicGeometry/Meromorphic/IdealTimesModule.lean`). From those,
   `AlgebraicGeometry.exists_differenceSequences_of_supp_eq_univ`
-  (`StacksFrontier/AlgebraicGeometry/TwistedSheaf/DifferenceSequences.lean`) supplies `hseq` **for a
-  coherent sheaf of full
+  (`StacksFrontier/AlgebraicGeometry/TwistedSheaf/DifferenceSequences.lean`) supplies `hseq` **for a coherent sheaf of full
   support without embedded associated points**; what remains is the reduction of an
   arbitrary coherent sheaf to that case, which is the source's own second and third paragraphs
   (02OL, then 089W and 02OM to replace the scheme by the support and carry the Euler
@@ -119,12 +117,10 @@ Tag 0BEM's full conclusion from `hfin` alone.
   the level of the weaker hypothesis of
   `AlgebraicGeometry.exists_eulerPolynomial_twistedSheaf_of_hstep` rather than of `hseq`:
   `AlgebraicGeometry.isTwistDifferenceStep_of_hasNoEmbeddedAssociatedPoints`
-  (`StacksFrontier/AlgebraicGeometry/TwistedSheaf/EmbeddedPointStep.lean`) removes the embedded
-  associated points, which cannot
+  (`StacksFrontier/AlgebraicGeometry/TwistedSheaf/EmbeddedPointStep.lean`) removes the embedded associated points, which cannot
   be done at `hseq` because Tag 02OL destroys the common first term, and
   `AlgebraicGeometry.isTwistDifferenceStep_hasNoEmbeddedAssociatedPoints`
-  (`StacksFrontier/AlgebraicGeometry/TwistedSheaf/StepAssembly.lean`) performs the scheme change and
-  the transport back.
+  (`StacksFrontier/AlgebraicGeometry/TwistedSheaf/StepAssembly.lean`) performs the scheme change and the transport back.
 
 **No attribute for Tag 0BEM is attached.** The tag's statement is unconditional, and
 everything here is conditional on `hfin` and `hseq`.
@@ -236,21 +232,21 @@ namespace AlgebraicGeometry
 open Stacks.SheafOfModules.Invertible
 
 variable {X : Scheme.{u}} {r : ℕ} (L : Fin r → X.Modules)
-  [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L i)]
+  [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L i)]
 
 /-- Twisting by a fixed exponent vector, as an endofunctor of `X.Modules`. -/
 noncomputable def twistedSheafFunctor (n : Fin r → ℤ) : X.Modules ⥤ X.Modules :=
-  twistListFunctor X.presheaf X.ringCatSheaf.property L n (List.finRange r)
+  twistListFunctor X.presheaf X.ringCatSheaf.2 L n (List.finRange r)
 
 /-- The twisting endofunctor computes the twisted sheaf. -/
 theorem twistedSheafFunctor_obj (n : Fin r → ℤ) (M : X.Modules) :
     (twistedSheafFunctor L n).obj M = twistedSheaf M L n :=
-  twistListFunctor_obj X.presheaf X.ringCatSheaf.property L n (List.finRange r) M
+  twistListFunctor_obj X.presheaf X.ringCatSheaf.2 L n (List.finRange r) M
 
 /-- Twisting is an equivalence of categories. -/
 noncomputable instance twistedSheafFunctor_isEquivalence (n : Fin r → ℤ) :
     (twistedSheafFunctor L n).IsEquivalence :=
-  twistListFunctor_isEquivalence X.presheaf X.ringCatSheaf.property L n (List.finRange r)
+  twistListFunctor_isEquivalence X.presheaf X.ringCatSheaf.2 L n (List.finRange r)
 
 /-- The twisting endofunctor's value, as an isomorphism rather than an equality: this is the
 form the Euler-characteristic statements travel along. -/
@@ -269,8 +265,7 @@ argument rather than an instance. -/
 theorem isCoherent_tensorSheaf_invertible (G : X.Modules) (hG : SheafOfModules.IsCoherent G)
     (i : Fin r) :
     ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _
-        (X.presheaf) (forget₂ CommRingCat RingCat) (X.ringCatSheaf.property)⟩).obj (G)).obj
-            ((L i))) :
+        (X.presheaf) (forget₂ CommRingCat RingCat) (X.ringCatSheaf.2)⟩).obj (G)).obj ((L i))) :
         X.Modules).IsCoherent :=
   have := hG
   SheafOfModules.isCoherent_tensorSheaf_of_isInvertible X G (L i)
@@ -280,9 +275,9 @@ is not twisted by the fold, so it passes through it. -/
 noncomputable def twistedSheafTensorIso (G : X.Modules) (n : Fin r → ℤ) (i : Fin r) :
     twistedSheaf ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ (X.presheaf) (forget₂ CommRingCat RingCat)
-        (X.ringCatSheaf.property)⟩).obj (G)).obj ((L i)))) L n ≅
+        (X.ringCatSheaf.2)⟩).obj (G)).obj ((L i)))) L n ≅
       (((Stacks.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _
-          (X.presheaf) (forget₂ CommRingCat RingCat) (X.ringCatSheaf.property)⟩).obj
+          (X.presheaf) (forget₂ CommRingCat RingCat) (X.ringCatSheaf.2)⟩).obj
           ((twistedSheaf G L n))).obj ((L i))) :=
   twistListTensorIso L n (List.finRange r) G (L i)
 
@@ -290,7 +285,7 @@ section EulerCharacteristic
 
 variable (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) {r : ℕ}
   (L : Fin r → X.Modules)
-  [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L i)]
+  [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L i)]
 
 /-- **Additivity of the Euler characteristic on twists.** Given Tag 02O6 — finite-dimensionality
 of the cohomology of a coherent sheaf — the Euler characteristic of the twists of a short exact
@@ -355,11 +350,11 @@ theorem eulerCharacteristic_twistedSheaf_update_eq [IsProper f] (G : X.Modules)
       = @eulerCharacteristic k _ X f _
           (twistedSheaf ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf,
               Presheaf.isSheaf_of_isSheaf_comp _ (X.presheaf) (forget₂ CommRingCat RingCat)
-              (X.ringCatSheaf.property)⟩).obj (G)).obj ((L i)))) L n)
+              (X.ringCatSheaf.2)⟩).obj (G)).obj ((L i)))) L n)
           (@twistedSheaf_isCoherent X r _ L _ (isCoherent_tensorSheaf_invertible L G hG i) n) := by
   have h2 : (((Stacks.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf,
       Presheaf.isSheaf_of_isSheaf_comp _ X.presheaf (forget₂ CommRingCat RingCat)
-        X.ringCatSheaf.property⟩).obj (twistedSheaf G L n)).obj (L i) : X.Modules).IsCoherent :=
+        X.ringCatSheaf.2⟩).obj (twistedSheaf G L n)).obj (L i) : X.Modules).IsCoherent :=
     isCoherent_tensorSheaf_invertible L (twistedSheaf G L n)
       (@twistedSheaf_isCoherent X r G L _ hG n) i
   rw [@eulerCharacteristic_twistedSheaf_update k _ X f r G L _ _ n i
@@ -395,7 +390,7 @@ theorem eulerCharacteristic_twistedSheaf_update_sub_eq_of_differenceSequences [I
     (eS : S.X₂ ≅ G)
     (eT : T.X₂ ≅ ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ (X.presheaf) (forget₂ CommRingCat RingCat)
-        (X.ringCatSheaf.property)⟩).obj (G)).obj ((L i))) : X.Modules))
+        (X.ringCatSheaf.2)⟩).obj (G)).obj ((L i))) : X.Modules))
     (e01 : S.X₁ ≅ T.X₁) (n : Fin r → ℤ) :
     (@eulerCharacteristic k _ X f _ (twistedSheaf G L (Function.update n i (n i + 1)))
         (@twistedSheaf_isCoherent X r G L _ hG _) : ℚ)
@@ -447,7 +442,7 @@ theorem exists_eulerPolynomial_twistedSheaf_of_differenceSequences [IsProper f]
         Nonempty (S.X₂ ≅ G) ∧
         Nonempty (T.X₂ ≅ ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf,
             Presheaf.isSheaf_of_isSheaf_comp _ (X.presheaf) (forget₂ CommRingCat RingCat)
-            (X.ringCatSheaf.property)⟩).obj (G)).obj ((L i))) : X.Modules)) ∧
+            (X.ringCatSheaf.2)⟩).obj (G)).obj ((L i))) : X.Modules)) ∧
         Nonempty (S.X₁ ≅ T.X₁) ∧
         natDimSupp S.X₃ < natDimSupp G ∧ natDimSupp T.X₃ < natDimSupp G)
     (F : X.Modules) (hF : SheafOfModules.IsCoherent F) :

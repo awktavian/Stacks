@@ -137,7 +137,7 @@ private theorem isConnected_preimage_zeroLocus_of_irreducibleSpace (A : Type u) 
         PrimeSpectrum.zeroLocus (I : Set A)
       = PrimeSpectrum.zeroLocus ((I.map (algebraMap A B) : Ideal B) : Set B) := by
     rw [← hφ]
-    change PrimeSpectrum.comap φ.hom ⁻¹' _ = _
+    show PrimeSpectrum.comap φ.hom ⁻¹' _ = _
     rw [PrimeSpectrum.preimage_comap_zeroLocus, halg, Ideal.map,
       PrimeSpectrum.zeroLocus_span]
   have hbase : _root_.IsConnected
@@ -160,7 +160,7 @@ private theorem isConnected_preimage_zeroLocus_of_irreducibleSpace (A : Type u) 
           (f.fromNormalization.base ⁻¹' PrimeSpectrum.zeroLocus (I : Set A))
         = (f.toNormalization ≫ f.fromNormalization).base ⁻¹'
           PrimeSpectrum.zeroLocus (I : Set A) from rfl,
-      Scheme.Hom.toNormalization_fromNormalization f]
+      toNormalization_fromNormalization f]
   rwa [hcomp] at h
 
 /-- For `(A, I)` a henselian pair and `f : X ⟶ Spec A` proper, the closed fibre `f ⁻¹' V(I)` meets

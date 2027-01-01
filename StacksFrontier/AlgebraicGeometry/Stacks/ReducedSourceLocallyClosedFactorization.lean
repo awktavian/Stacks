@@ -105,7 +105,7 @@ theorem prop_obj_of_range_pointsMap_subset {𝒳 𝒴 : AlgebraicStacks.{u, w} B
       Set.range (AlgebraicStacks.pointsMap B S hS (fullSubcategoryInclusion 𝒳 P hA)))
     {U : BigFppfOver B S hS} (hU : IsReduced ((BigFppfOver.toScheme B S hS).obj U))
     (x : 𝒴.val.val.p.Fiber U) :
-    P (f.hom.hom.obj x.val) := by
+    P (f.hom.hom.obj x.1) := by
   have := hP.1
   have hi := isImmersion_fullSubcategoryInclusion_inverseImage B S hS f hA hP.2.choose_spec
   have hs := isSurjective_fullSubcategoryInclusion_inverseImage B S hS f hA hsub
@@ -121,7 +121,7 @@ theorem prop_obj_of_forall_pointsMap_mem {𝒳 𝒴 : AlgebraicStacks.{u, w} B S
       Set.range (AlgebraicStacks.pointsMap B S hS (fullSubcategoryInclusion 𝒳 P hP.2.choose)))
     {U : BigFppfOver B S hS} (hU : IsReduced ((BigFppfOver.toScheme B S hS).obj U))
     (x : 𝒴.val.val.p.Fiber U) :
-    P (f.hom.hom.obj x.val) :=
+    P (f.hom.hom.obj x.1) :=
   prop_obj_of_range_pointsMap_subset B S hS f hP hP.2.choose (Set.range_subset_iff.mpr hsub) hU x
 
 /-- Let `P` cut out a locally closed substack of an algebraic stack `𝒳` over `S` and let `y` be
@@ -137,7 +137,7 @@ theorem prop_of_range_pointsMap_subset {𝒳 : AlgebraicStacks.{u, w} B S hS}
         (Bicategory.InducedBicategory.mkHom (X := schemeStack.{u, w} B S hS T) (Y := 𝒳)
           (fibreObjectFibredMap B S hS 𝒳.val T y))) ⊆
       Set.range (AlgebraicStacks.pointsMap B S hS (fullSubcategoryInclusion 𝒳 P hA))) :
-    P y.val := by
+    P y.1 := by
   have := hP.1
   let L := Functor.TwoYoneda.chosenLift 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids T y (Over.mk (𝟙 T))
   exact prop_of_isHomLift_isIso B S hS (𝟙 T) inferInstance L.φ L.isStronglyCartesian.toIsHomLift
@@ -155,7 +155,7 @@ theorem prop_of_forall_pointsMap_mem {𝒳 : AlgebraicStacks.{u, w} B S hS}
             (fibreObjectFibredMap B S hS 𝒳.val T y)) q ∈
         Set.range (AlgebraicStacks.pointsMap B S hS
           (fullSubcategoryInclusion 𝒳 P hP.2.choose))) :
-    P y.val :=
+    P y.1 :=
   prop_of_range_pointsMap_subset B S hS hP hP.2.choose hT y (Set.range_subset_iff.mpr hsub)
 
 end Stack

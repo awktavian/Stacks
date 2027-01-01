@@ -39,39 +39,37 @@ proves the comparison of [Stacks, Tag 0CSK]: for `K ∈ D(𝒪_X)` and `E ∈ D(
   the standard derived direct image and the standard derived pullback, at an open of the target
   of a morphism of schemes.  This is the step of the source proof that "forming the total direct
   image commutes with localization".
-* `AlgebraicGeometry.chowDatum_derivedPushforward_tensor_restrict_iso`: the chain of
-  isomorphisms of the source proof of [Stacks, Tag 0CSK], with the two steps described below
-  entering as arguments.
+* `AlgebraicGeometry.chowDatum_derivedPushforward_tensor_restrict_iso`: **the comparison of
+  [Stacks, Tag 0CSK]**, on the two hypotheses recorded below.
 
-[Stacks, Tag 0CSK] itself, at the source's hypothesis `K ∈ D_QCoh(𝒪_X)` and with every clause
-of its conclusion, is `AlgebraicGeometry.chowDatum_fourierMukai`, in
-`DerivedChowFourierMukaiQCoh.lean` of
-`StacksFrontier/AlgebraicGeometry/MoreMorphisms/PseudoCoherentThree/`;
-the derived comparison there is
-`AlgebraicGeometry.chowDatum_derivedPushforward_tensor_restrict_iso_of_isDQCoh`, which supplies
-both arguments of the chain below.
+## What is carried, and why
 
-## The two steps taken as arguments
+Two inputs of the source proof are taken as named hypotheses of
+`AlgebraicGeometry.chowDatum_derivedPushforward_tensor_restrict_iso`.  Everything else is proved.
 
-`AlgebraicGeometry.chowDatum_derivedPushforward_tensor_restrict_iso` is stated for an arbitrary
-`K ∈ D(𝒪_X)`, and two steps of the source proof enter it as arguments; both are proved in the
-library at the source's hypotheses, in `DerivedChowFourierMukaiQCoh`.
+*The projection formula for a general target complex,* `hproj`.  The source's step 4 is
+[Stacks, Tag 08EU] at the closed immersion `i : W ⟶ q ⁻¹ᵁ V`:
+`M ⊗^𝐋 Ri_*𝒪_W ≅ Ri_*(Li^*M)`.  This library carries [Stacks, Tag 08EU] only at
+`M = 𝒪[0]` — `Stacks.Cohomology.DerivedProjectionFormula.isIso_projectionFormulaMap_unitObject`,
+whose own restriction string says so — and the dévissage of a general `M` to that case is not
+available.  Since `M` here is `Lp^*K` restricted, and `K` is arbitrary, that case does not apply,
+so the isomorphism is a hypothesis.  It is stated with the direct image on the *right* of the
+tensor product, which is the orientation the source's expression `Lp^*K ⊗^𝐋 E` forces; the
+projection-formula map of [Stacks, Tag 0B53] has it on the left, so the two differ by the
+commutativity of `⊗^𝐋`, which is also not carried.
 
-*The projection formula,* `hproj`.  The source's step 4 is [Stacks, Tag 08EU] at the closed
-immersion `i : W ⟶ q ⁻¹ᵁ V`: `M ⊗^𝐋 Ri_*𝒪_W ≅ Ri_*(Li^*M)` with `M` the restriction of `Lp^*K`.
-For `K ∈ D_QCoh(𝒪_X)` this is `AlgebraicGeometry.derivedProjectionFormulaUnitRightIso`, built
-from `Stacks.Cohomology.ProjectionFormulaQCoh.isIso_projectionFormulaMap_of_isDQCoh` and the
-commutativity and unit constraints of [Stacks, Tag 0FPT].
+*Clause (5) of [Stacks, Tag 0CSJ] in its restricted form,* `hE`.  The lemma
+`AlgebraicGeometry.exists_chowDatum_isPseudoCoherent_of_isNoetherian` produces `E` together with
+a *global* isomorphism `E ≅ (iZ)_*𝒪_Z[0]` on `T`, which is stronger than the source's clause (5);
+what the proof uses is its restriction to `q ⁻¹ᵁ V`, namely `Lj^*E ≅ Ri_*𝒪_W[0]`.  Deducing the
+latter from the former needs three further identifications — [Stacks, Tag 08FE] at the square of
+`iZ` and the open `q ⁻¹ᵁ V`, exactness of direct image along a closed immersion, and the unit
+comparison `Lj^*(𝒪_T[0]) ≅ 𝒪_W[0]` which the 08EU file records as unavailable — so clause (5) is
+taken in the restricted form in which the source states and uses it.
 
-*Clause (5) of [Stacks, Tag 0CSJ] in its restricted form,* `hE`: `Lj^*E ≅ Ri_*𝒪_W[0]`.  From
-clause (5) as [Stacks, Tag 0CSJ] states it this is
-`AlgebraicGeometry.DerivedChow.pushforwardUnitRestrictIso`, which composes
-[Stacks, Tag 08FE], the identification of direct image along an affine morphism with its derived
-direct image, and the unit comparison
-`Stacks.Cohomology.DerivedPullbackUnit.derivedPullbackUnitIso`.
-
-The chain uses the quasi-coherence of `K` nowhere else, which is why it is stated for an
-arbitrary `K`.
+No quasi-coherence of `K` is assumed.  The source takes `K ∈ D_QCoh(𝒪_X)`, and uses that only
+through [Stacks, Tag 08EU]; with the projection formula carried as a hypothesis the statement
+holds for an arbitrary `K ∈ D(𝒪_X)`, which is more general.
 
 ## Implementation notes
 
@@ -99,10 +97,6 @@ no `eqToHom` survives in the composite isomorphism.
 * [Stacks Project, Tag 079U](https://stacks.math.columbia.edu/tag/079U)
 * [Stacks Project, Tag 02FV](https://stacks.math.columbia.edu/tag/02FV)
 -/
-
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
 
 @[expose] public noncomputable section
 
@@ -316,7 +310,7 @@ theorem chowDatumGraphIso_comp_chowDatumMorphism (hb : IsIso ((iZ ≫ p) ∣_ U)
       (iZ ∣_ (q ⁻¹ᵁ V)) ≫ (q ∣_ V) := by
   have key : chowDatumGraphIso p q iZ U V hW ≫ chowDatumMorphism p q iZ U V hb hW =
       (iZ ≫ q) ∣_ V := by
-    change (eqToHom (congrArg Scheme.Opens.toScheme hW.symm) ≫ ((iZ ≫ p) ∣_ U)) ≫
+    show (eqToHom (congrArg Scheme.Opens.toScheme hW.symm) ≫ ((iZ ≫ p) ∣_ U)) ≫
       (@inv _ _ _ _ ((iZ ≫ p) ∣_ U) hb ≫
         eqToHom (congrArg Scheme.Opens.toScheme hW) ≫ ((iZ ≫ q) ∣_ V)) = (iZ ≫ q) ∣_ V
     rw [Category.assoc, IsIso.hom_inv_id_assoc, eqToHom_symm_trans_comp hW]
@@ -327,7 +321,7 @@ composite `W ⟶ q ⁻¹ᵁ V ⟶ T ⟶ X`. -/
 theorem chowDatumGraphIso_comp_ι (hW : (iZ ≫ p) ⁻¹ᵁ U = (iZ ≫ q) ⁻¹ᵁ V) :
     chowDatumGraphIso p q iZ U V hW ≫ U.ι = (iZ ∣_ (q ⁻¹ᵁ V)) ≫ (q ⁻¹ᵁ V).ι ≫ p := by
   have key : chowDatumGraphIso p q iZ U V hW ≫ U.ι = ((iZ ≫ q) ⁻¹ᵁ V).ι ≫ (iZ ≫ p) := by
-    change (eqToHom (congrArg Scheme.Opens.toScheme hW.symm) ≫ ((iZ ≫ p) ∣_ U)) ≫ U.ι =
+    show (eqToHom (congrArg Scheme.Opens.toScheme hW.symm) ≫ ((iZ ≫ p) ∣_ U)) ≫ U.ι =
       ((iZ ≫ q) ⁻¹ᵁ V).ι ≫ (iZ ≫ p)
     rw [Category.assoc, eqToHom_toScheme_comp_morphismRestrict_comp_ι (iZ ≫ p) U hW.symm]
   exact key.trans (morphismRestrict_ι_assoc iZ (q ⁻¹ᵁ V) p).symm

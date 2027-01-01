@@ -24,7 +24,7 @@ lemma LinearMap.free_range_of_isIdempotentElem {V : Type*} [AddCommGroup V] [Mod
   have : Module.Projective K (range f) :=
     Module.Projective.of_split (range f).subtype f.rangeRestrict <| by
       ext x
-      simp [hf.mem_range_iff.1 x.property]
+      simp [hf.mem_range_iff.1 x.2]
   exact Module.free_of_flat_of_isLocalRing
 
 /-- An idempotent matrix `M` admits a basis of `Kⁿ` whose first `rank M` vectors span the image
@@ -41,12 +41,12 @@ lemma exists_basis_mulVecLin_eq_ite_smul {M : Matrix (Fin n) (Fin n) K} (hM : M 
   have : Module.Finite K (ker M.mulVecLin) := by
     rw [hf.ker_eq_range_one_sub]
     infer_instance
-  have hr : finrank K (range M.mulVecLin) = M.rank := M.finrank_range_mulVecLin
+  have hr : finrank K (range M.mulVecLin) = M.rank := by rw [Matrix.rank]
   have hrn : M.rank ≤ n := M.rank_le_width
   have hk : finrank K (ker M.mulVecLin) = n - M.rank := by
     have := (Submodule.prodEquivOfIsCompl _ _ hf.isCompl).finrank_eq
     rw [Module.finrank_prod, Module.finrank_fin_fun] at this
-    rw [← hr]
+    rw [Matrix.rank]
     omega
   let σ : Fin M.rank ⊕ Fin (n - M.rank) ≃ Fin n := finSumFinEquiv.trans (finCongr (by omega))
   let b := (((finBasisOfFinrankEq K (range M.mulVecLin) hr).prod
@@ -57,7 +57,7 @@ lemma exists_basis_mulVecLin_eq_ite_smul {M : Matrix (Fin n) (Fin n) K} (hM : M 
   rcases k with k | k
   · have hlt : ((σ (Sum.inl k)) : ℕ) < M.rank := by simp [σ]
     simpa [b, hlt, Basis.prod_apply, Submodule.coe_prodEquivOfIsCompl'] using
-      hf.mem_range_iff.1 (finBasisOfFinrankEq K (range M.mulVecLin) hr k).property
+      hf.mem_range_iff.1 (finBasisOfFinrankEq K (range M.mulVecLin) hr k).2
   · have hge : ¬((σ (Sum.inr k)) : ℕ) < M.rank := by simp [σ]
     simp [b, hge, Basis.prod_apply, Submodule.coe_prodEquivOfIsCompl']
 
@@ -137,6 +137,6 @@ lemma Matrix.trace_eq_rank_of_isIdempotentElem (M : Matrix (Fin n) (Fin n) K)
     rw [hf.ker_eq_range_one_sub]
     infer_instance
   rw [← Matrix.trace_toLin'_eq, Matrix.toLin'_apply',
-    (LinearMap.IsIdempotentElem.isProj_range _ hf).trace, Matrix.finrank_range_mulVecLin]
+    (LinearMap.IsIdempotentElem.isProj_range _ hf).trace, Matrix.rank]
 
 end

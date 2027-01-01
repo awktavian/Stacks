@@ -52,32 +52,23 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {U X Y : AlgebraicSpaces B S hS} (a : U ⟶ X) (ha : IsEtale B S hS a.hom) (f : X ⟶ Y)
 
-/-- Restriction of sheaves of sets along the postcomposition functor of an étale morphism
-preserves finite products (it is a right adjoint); found directly, as instance search times out
-on it under Lean v4.35.0. -/
-local instance (priority := high)
-    preservesFiniteProducts_smallEtalePostcomp_AlgebraExtensionEtaleRestriction :
-    Limits.PreservesFiniteProducts ((smallEtalePostcomp B S hS a ha).sheafPushforwardContinuous
-      (Type u) (SmallEtale.topology B S hS U.obj) (SmallEtale.topology B S hS X.obj)) :=
-  inferInstance
-
 /-- **The ring data of étale restriction.** Restriction along the postcomposition functor of
 an étale `a : U ⟶ X` carries `f^♯ : f⁻¹𝒪_Y ⟶ 𝒪_X` to `(a ≫ f)^♯ : (a ≫ f)⁻¹𝒪_Y ⟶ 𝒪_U`, up to
 the identifications `a⁻¹f⁻¹𝒪_Y ≅ (a ≫ f)⁻¹𝒪_Y` of Stacks 03G8 and `a⁻¹𝒪_X ≅ 𝒪_U` of
 Stacks 03LV. -/
 def etaleRestrictionRingComparison :
     Deformation.AlgebraExtension.RingComparison (G := smallEtalePostcomp B S hS a ha)
-      (K := SmallEtale.topology B S hS U.obj) (J := SmallEtale.topology B S hS X.obj)
+      (K := SmallEtale.topology B S hS U.1) (J := SmallEtale.topology B S hS X.1)
       (structureSharpInverseImage B S hS f) (structureSharpInverseImage B S hS (a ≫ f)) where
   α := (inverseImageStructureSheafCompIso B S hS a f).symm ≪≫
-    inverseImageCommRingRestrictionIso (SmallEtale.topology B S hS U.obj)
-      (SmallEtale.topology B S hS X.obj) (smallEtalePostcomp B S hS a ha)
+    inverseImageCommRingRestrictionIso (SmallEtale.topology B S hS U.1)
+      (SmallEtale.topology B S hS X.1) (smallEtalePostcomp B S hS a ha)
       (smallEtaleRingedToposHom B S hS a).toToposHom
       (smallToposMorphismTypeU_inverseImageIso B S hS a ha) (inverseImageStructureSheaf B S hS f)
   ω := (etaleRestrictionStructureSheafIso B S hS a ha).symm
   comm := by
-    have hnat := inverseImageCommRingRestrictionIso_naturality (SmallEtale.topology B S hS U.obj)
-      (SmallEtale.topology B S hS X.obj) (smallEtalePostcomp B S hS a ha)
+    have hnat := inverseImageCommRingRestrictionIso_naturality (SmallEtale.topology B S hS U.1)
+      (SmallEtale.topology B S hS X.1) (smallEtalePostcomp B S hS a ha)
       (smallEtaleRingedToposHom B S hS a).toToposHom
       (smallToposMorphismTypeU_inverseImageIso B S hS a ha) (structureSharpInverseImage B S hS f)
     simp only [Iso.trans_hom, Iso.symm_hom, Category.assoc, etaleRestrictionStructureSheafIso,
@@ -91,7 +82,7 @@ def etaleRestrictionRingComparison :
 `a⁻¹𝒪_X ≅ 𝒪_U` is the structure map `(a ≫ f)^♯`. -/
 theorem etaleRestrictionRingComparison_α_hom_comp_reduction :
     (etaleRestrictionRingComparison B S hS a ha f).α.hom ≫
-        (Deformation.AlgebraExtension.ringRes (SmallEtale.topology B S hS U.obj)
+        (Deformation.AlgebraExtension.ringRes (SmallEtale.topology B S hS U.1)
           (smallEtalePostcomp B S hS a ha)).map (structureSharpInverseImage B S hS f) ≫
         (etaleRestrictionStructureSheafIso B S hS a ha).hom =
       structureSharpInverseImage B S hS (a ≫ f) := by
@@ -106,12 +97,12 @@ with inverse images along `a` gives the map along `g` read on `a ≫ i`. -/
 theorem etaleRestrictionRingComparison_α_map_inverseImageStructureSheafMap
     {X' : AlgebraicSpaces B S hS} (i : X ⟶ X') (g : X' ⟶ Y) :
     (etaleRestrictionRingComparison B S hS a ha (i ≫ g)).α.hom ≫
-        (Deformation.AlgebraExtension.ringRes (SmallEtale.topology B S hS U.obj)
+        (Deformation.AlgebraExtension.ringRes (SmallEtale.topology B S hS U.1)
           (smallEtalePostcomp B S hS a ha)).map (inverseImageStructureSheafMap B S hS i g) ≫
         (etaleRestrictionRingComparison B S hS a ha i).α.inv =
       inverseImageStructureSheafMap B S hS (a ≫ i) g := by
-  have hn := inverseImageCommRingRestrictionIso_naturality (SmallEtale.topology B S hS U.obj)
-    (SmallEtale.topology B S hS X.obj) (smallEtalePostcomp B S hS a ha)
+  have hn := inverseImageCommRingRestrictionIso_naturality (SmallEtale.topology B S hS U.1)
+    (SmallEtale.topology B S hS X.1) (smallEtalePostcomp B S hS a ha)
     (smallEtaleRingedToposHom B S hS a).toToposHom
     (smallToposMorphismTypeU_inverseImageIso B S hS a ha) (inverseImageStructureSheafMap B S hS i g)
   refine Eq.trans ?_ (inverseImageStructureSheafMap_inverseImage B S hS a i g)
@@ -132,9 +123,9 @@ variable {X₁ X' X'₁ : AlgebraicSpaces B S hS} (i : X ⟶ X') (a₁ : U ⟶ X
 `a` and `a₁`: through `(i⁻¹𝒪_{X'})|_U ≅ (a ≫ i)⁻¹𝒪_{X'}` (Stacks 03G8, 03LQ) it is the map
 `(a₁ ≫ i₁ ≫ φ)⁻¹𝒪_{X'} ⟶ (a₁ ≫ i₁)⁻¹𝒪_{X'₁}` of `φ^♯`. -/
 def etaleRestrictionInverseImageMap :
-    (Deformation.AlgebraExtension.ringRes (SmallEtale.topology B S hS U.obj)
+    (Deformation.AlgebraExtension.ringRes (SmallEtale.topology B S hS U.1)
         (smallEtalePostcomp B S hS a ha)).obj (inverseImageStructureSheaf B S hS i) ⟶
-      (Deformation.AlgebraExtension.ringRes (SmallEtale.topology B S hS U.obj)
+      (Deformation.AlgebraExtension.ringRes (SmallEtale.topology B S hS U.1)
         (smallEtalePostcomp B S hS a₁ ha₁)).obj (inverseImageStructureSheaf B S hS i₁) :=
   (etaleRestrictionRingComparison B S hS a ha i).α.inv ≫
     inverseImageStructureSheafMapOfEq B S hS (a₁ ≫ i₁) φ tri ≫
@@ -143,10 +134,10 @@ def etaleRestrictionInverseImageMap :
 /-- The map of restricted inverse images is compatible with the restricted structure maps. -/
 theorem etaleRestrictionInverseImageMap_comp_reduction :
     etaleRestrictionInverseImageMap B S hS a ha i a₁ ha₁ i₁ φ tri ≫
-        (Deformation.AlgebraExtension.ringRes (SmallEtale.topology B S hS U.obj)
+        (Deformation.AlgebraExtension.ringRes (SmallEtale.topology B S hS U.1)
           (smallEtalePostcomp B S hS a₁ ha₁)).map (structureSharpInverseImage B S hS i₁) ≫
         (etaleRestrictionStructureSheafIso B S hS a₁ ha₁).hom =
-      (Deformation.AlgebraExtension.ringRes (SmallEtale.topology B S hS U.obj)
+      (Deformation.AlgebraExtension.ringRes (SmallEtale.topology B S hS U.1)
           (smallEtalePostcomp B S hS a ha)).map (structureSharpInverseImage B S hS i) ≫
         (etaleRestrictionStructureSheafIso B S hS a ha).hom := by
   simp only [etaleRestrictionInverseImageMap, Category.assoc]
@@ -160,12 +151,12 @@ that of the map along `g₁` read on `i₁`. -/
 theorem etaleRestrictionInverseImageMap_algebraMap (g : X' ⟶ Y) (g₁ : X'₁ ⟶ Y)
     (hg : φ ≫ g = g₁) (h : a ≫ i ≫ g = a₁ ≫ i₁ ≫ g₁) :
     (etaleRestrictionRingComparison B S hS a ha (i ≫ g)).α.hom ≫
-        (Deformation.AlgebraExtension.ringRes (SmallEtale.topology B S hS U.obj)
+        (Deformation.AlgebraExtension.ringRes (SmallEtale.topology B S hS U.1)
           (smallEtalePostcomp B S hS a ha)).map (inverseImageStructureSheafMap B S hS i g) ≫
         etaleRestrictionInverseImageMap B S hS a ha i a₁ ha₁ i₁ φ tri =
       eqToHom (congrArg (inverseImageStructureSheaf B S hS) h) ≫
         (etaleRestrictionRingComparison B S hS a₁ ha₁ (i₁ ≫ g₁)).α.hom ≫
-        (Deformation.AlgebraExtension.ringRes (SmallEtale.topology B S hS U.obj)
+        (Deformation.AlgebraExtension.ringRes (SmallEtale.topology B S hS U.1)
           (smallEtalePostcomp B S hS a₁ ha₁)).map (inverseImageStructureSheafMap B S hS i₁ g₁) := by
   subst hg
   have hR := etaleRestrictionRingComparison_α_map_inverseImageStructureSheafMap B S hS a ha i g
@@ -173,7 +164,7 @@ theorem etaleRestrictionInverseImageMap_algebraMap (g : X' ⟶ Y) (g₁ : X'₁ 
     i₁ (φ ≫ g)
   have hc := inverseImageStructureSheafMapOfEq_comp B S hS (a₁ ≫ i₁) φ g tri rfl
   have hR₁' : (etaleRestrictionRingComparison B S hS a₁ ha₁ (i₁ ≫ φ ≫ g)).α.hom ≫
-      (Deformation.AlgebraExtension.ringRes (SmallEtale.topology B S hS U.obj)
+      (Deformation.AlgebraExtension.ringRes (SmallEtale.topology B S hS U.1)
         (smallEtalePostcomp B S hS a₁ ha₁)).map (inverseImageStructureSheafMap B S hS i₁ (φ ≫ g)) =
       inverseImageStructureSheafMap B S hS (a₁ ≫ i₁) (φ ≫ g) ≫
         (etaleRestrictionRingComparison B S hS a₁ ha₁ i₁).α.hom :=
@@ -191,22 +182,22 @@ end InverseImageMap
 over a chart `V` of `U` are the sections over the chart `V ⟶ U ⟶ X` of `X`, with `𝒪_U` acting
 through `a⁻¹𝒪_X ≅ 𝒪_U`. -/
 abbrev etaleRestrictionModule :
-    SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X.obj)
+    SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X.1)
       (forget₂ CommRingCat.{u} RingCat.{u})).obj (smallEtaleRingedTopos B S hS X).O) ⥤
-    SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS U.obj)
+    SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS U.1)
       (forget₂ CommRingCat.{u} RingCat.{u})).obj (smallEtaleRingedTopos B S hS U).O) :=
   SheafOfModules.pushforward.{u}
-    ((sheafCompose (SmallEtale.topology B S hS U.obj) (forget₂ CommRingCat.{u} RingCat.{u})).map
+    ((sheafCompose (SmallEtale.topology B S hS U.1) (forget₂ CommRingCat.{u} RingCat.{u})).map
       (etaleRestrictionStructureSheafIso B S hS a ha).inv)
 
 /-- The restriction of an `𝒪_X`-module along an étale `a`, as a comparison of modules over the
 ring data of `AlgebraicGeometry.Space.etaleRestrictionRingComparison`: its sections are those of
 the module, unchanged. -/
 def etaleRestrictionModuleComparison
-    (M : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X.obj)
+    (M : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X.1)
       (forget₂ CommRingCat.{u} RingCat.{u})).obj (smallEtaleRingedTopos B S hS X).O)) :
     Deformation.AlgebraExtension.ModuleComparison (G := smallEtalePostcomp B S hS a ha)
-      (K := SmallEtale.topology B S hS U.obj) (J := SmallEtale.topology B S hS X.obj)
+      (K := SmallEtale.topology B S hS U.1) (J := SmallEtale.topology B S hS X.1)
       (etaleRestrictionRingComparison B S hS a ha f).ω M
       ((etaleRestrictionModule B S hS a ha).obj M) where
   μ _ := AddEquiv.refl _
@@ -217,15 +208,15 @@ def etaleRestrictionModuleComparison
 `f : X ⟶ Y`, an extension of `f⁻¹𝒪_Y`-algebras of `𝒪_X` by `ℳ` restricts to an extension of
 `(a ≫ f)⁻¹𝒪_Y`-algebras of `𝒪_U` by the restriction of `ℳ`. -/
 abbrev etaleRestrictionFunctor
-    (M : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X.obj)
+    (M : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X.1)
       (forget₂ CommRingCat.{u} RingCat.{u})).obj (smallEtaleRingedTopos B S hS X).O)) :
-    Deformation.AlgebraExtension (J := SmallEtale.topology B S hS X.obj)
+    Deformation.AlgebraExtension (J := SmallEtale.topology B S hS X.1)
         (structureSharpInverseImage B S hS f) M ⥤
-      Deformation.AlgebraExtension (J := SmallEtale.topology B S hS U.obj)
+      Deformation.AlgebraExtension (J := SmallEtale.topology B S hS U.1)
         (structureSharpInverseImage B S hS (a ≫ f))
         ((etaleRestrictionModule B S hS a ha).obj M) :=
   Deformation.AlgebraExtension.restrictViaFunctor (G := smallEtalePostcomp B S hS a ha)
-    (K := SmallEtale.topology B S hS U.obj) (J := SmallEtale.topology B S hS X.obj)
+    (K := SmallEtale.topology B S hS U.1) (J := SmallEtale.topology B S hS X.1)
     (structureSharpInverseImage B S hS (a ≫ f)) ((etaleRestrictionModule B S hS a ha).obj M)
     (etaleRestrictionRingComparison B S hS a ha f)
     (etaleRestrictionModuleComparison B S hS a ha f M)
@@ -242,12 +233,12 @@ variable (B S hS)
 source as a dense subsite of that of the target. -/
 theorem isDenseSubsite_smallEtalePostcomp_of_iso (e : U ≅ X) :
     (smallEtalePostcomp B S hS e.hom (isEtale_hom_of_iso B S hS e)).IsDenseSubsite
-      (SmallEtale.topology B S hS U.obj) (SmallEtale.topology B S hS X.obj) :=
+      (SmallEtale.topology B S hS U.1) (SmallEtale.topology B S hS X.1) :=
   SmallEtale.congr_functor_isDenseSubsite B S hS ((ObjectProperty.ι _).mapIso e)
 
 /-- Restriction of extensions along an isomorphism of algebraic spaces is fully faithful. -/
 theorem fullyFaithful_etaleRestrictionFunctor_of_iso (e : U ≅ X)
-    (M : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X.obj)
+    (M : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X.1)
       (forget₂ CommRingCat.{u} RingCat.{u})).obj (smallEtaleRingedTopos B S hS X).O)) :
     (etaleRestrictionFunctor B S hS e.hom (isEtale_hom_of_iso B S hS e) f M).Full ∧
       (etaleRestrictionFunctor B S hS e.hom (isEtale_hom_of_iso B S hS e) f M).Faithful := by
@@ -264,11 +255,11 @@ end Iso
 `f = f'` of morphisms of algebraic spaces. The middle term, reduction and ideal are unchanged; the
 algebra structure is composed with the identification `f'⁻¹𝒪_Y = f⁻¹𝒪_Y`. -/
 def castBase {f f' : U ⟶ Y} (h : f = f')
-    {M : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS U.obj)
+    {M : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS U.1)
       (forget₂ CommRingCat.{u} RingCat.{u})).obj (smallEtaleRingedTopos B S hS U).O)}
-    (P : Deformation.AlgebraExtension (J := SmallEtale.topology B S hS U.obj)
+    (P : Deformation.AlgebraExtension (J := SmallEtale.topology B S hS U.1)
       (structureSharpInverseImage B S hS f) M) :
-    Deformation.AlgebraExtension (J := SmallEtale.topology B S hS U.obj)
+    Deformation.AlgebraExtension (J := SmallEtale.topology B S hS U.1)
       (structureSharpInverseImage B S hS f') M where
   extension := P.extension
   reduction := P.reduction

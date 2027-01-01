@@ -46,8 +46,8 @@ subset of `O`. -/
 theorem PrespectralSpace.exists_isOpen_isCompact_subset_of_finite {α : Type*}
     [TopologicalSpace α] [PrespectralSpace α] {s O : Set α} (hs : s.Finite) (hO : IsOpen O)
     (hsO : s ⊆ O) : ∃ K : Set α, IsOpen K ∧ IsCompact K ∧ s ⊆ K ∧ K ⊆ O := by
-  have h (x : s) : ∃ K : Set α, K ∈ {U : Set α | IsOpen U ∧ IsCompact U} ∧ x.val ∈ K ∧ K ⊆ O :=
-    PrespectralSpace.isTopologicalBasis.exists_subset_of_mem_open (hsO x.property) hO
+  have h (x : s) : ∃ K : Set α, K ∈ {U : Set α | IsOpen U ∧ IsCompact U} ∧ x.1 ∈ K ∧ K ⊆ O :=
+    PrespectralSpace.isTopologicalBasis.exists_subset_of_mem_open (hsO x.2) hO
   choose K hK hxK hKO using h
   have : Finite s := hs.to_subtype
   exact ⟨⋃ x, K x, isOpen_iUnion fun x => (hK x).1, isCompact_iUnion fun x => (hK x).2,
@@ -121,10 +121,10 @@ theorem IsFiniteSchemeCoverFiniteEtaleOverDenseOpen.exists_shrink
     rw [← h, Homeomorph.apply_symm_apply]
   -- Enumerate them.
   set E' : Finset T := (hEfin.image e).toFinset
-  set η : Fin E'.card → T := fun i => (E'.equivFin.symm i).val
+  set η : Fin E'.card → T := fun i => (E'.equivFin.symm i).1
   have hηgen : ∀ i, η i ∈ genericPoints T := by
     intro i
-    obtain ⟨y, hy, hyη⟩ := (hEfin.image e).mem_toFinset.1 (E'.equivFin.symm i).property
+    obtain ⟨y, hy, hyη⟩ := (hEfin.image e).mem_toFinset.1 (E'.equivFin.symm i).2
     rw [show η i = e y from hyη.symm]
     exact hEgen y hy
   have hEη : ∀ y ∈ E, ∃ i, η i = e y := fun y hy =>
@@ -137,13 +137,13 @@ theorem IsFiniteSchemeCoverFiniteEtaleOverDenseOpen.exists_shrink
   set W : Set (points B S hS (yoneda.obj Y)) := e ⁻¹' V
   have hEW : E ⊆ W := fun y hy => by
     obtain ⟨i, hi⟩ := hEη y hy
-    change e y ∈ V
+    show e y ∈ V
     rw [← hi]
     exact hV i
   have hCcl : IsClosed (φ '' Wᶜ) :=
     isClosedMap_pointsMap_of_pullback_fst_id B S hS f
       (universallyClosed_of_isFinite B S hS hYalg hX hfin X hX (𝟙 X)) _
-      (V.is_open'.preimage e.continuous).isClosed_compl
+      (V.2.preimage e.continuous).isClosed_compl
   have hGC : G ⊆ subspacePointSet B S hS X U ∩ (φ '' Wᶜ)ᶜ := by
     refine fun ξ hξ => ⟨hGU hξ, ?_⟩
     rintro ⟨y, hyW, rfl⟩
@@ -154,7 +154,7 @@ theorem IsFiniteSchemeCoverFiniteEtaleOverDenseOpen.exists_shrink
   obtain ⟨U', hU', hU'K⟩ := exists_isOpenSubspace_range_pointsMap_eq B S hS hX K hKopen
   refine ⟨U', hU', isQuasiCompactSpace_of_isCompact_range B S hS hX hU' (hU'K ▸ hKcpt), ?_,
     le_of_range_pointsMap_ι_subset B S hS hU (hU'K ▸ fun x hx => (hKsub hx).1), ?_⟩
-  · change Dense (Set.range (pointsMap B S hS U'.toFunctor U'.ι))
+  · show Dense (Set.range (pointsMap B S hS U'.toFunctor U'.ι))
     rw [hU'K]
     exact (dense_iff_closure_eq.2 genericPoints.closure).mono hGK
   · intro y hy

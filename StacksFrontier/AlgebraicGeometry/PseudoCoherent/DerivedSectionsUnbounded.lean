@@ -117,12 +117,12 @@ public def derivedSectionsUnboundedιIso :
     DerivedCategory.Plus.ι ⋙ derivedSectionsUnbounded X U ≅
       Stacks.Cohomology.derivedSections X U ⋙ DerivedCategory.Plus.ι :=
   have : (Stacks.Cohomology.derivedSections X U ⋙ DerivedCategory.Plus.ι).IsRightDerivedFunctor
-      (Functor.whiskerRight (Stacks.Cohomology.sectionsFunctor X U).rightDerivedFunctorPlusUnith
+      (Functor.whiskerRight (Stacks.Cohomology.sectionsFunctor X U).rightDerivedFunctorPlusUnit
         DerivedCategory.Plus.ι) (HomotopyCategory.Plus.quasiIso X.Modules) :=
     Functor.isRightDerivedFunctor_postcomp (Stacks.Cohomology.sectionsFunctor X U)
       DerivedCategory.Plus.ι
   Functor.rightDerivedNatIso _ _ (derivedSectionsUnboundedUnitPlus X U)
-    (Functor.whiskerRight (Stacks.Cohomology.sectionsFunctor X U).rightDerivedFunctorPlusUnith
+    (Functor.whiskerRight (Stacks.Cohomology.sectionsFunctor X U).rightDerivedFunctorPlusUnit
       DerivedCategory.Plus.ι)
     (HomotopyCategory.Plus.quasiIso X.Modules) (Iso.refl _)
 
@@ -177,9 +177,9 @@ public abbrev DerivedSectionsPseudoCoherentComparison' [LocallyOfFiniteType f]
     ∃ (ι : Type u) (V : ι → S.affineOpens),
       (⨆ i, (V i : S.Opens)) = ⊤ ∧
         ∀ i, ∃ (κ : Type u) (U : κ → X.affineOpens),
-          (⨆ j, (U j : X.Opens)) = f ⁻¹ᵁ (V i).val ∧
-            ∀ j, ∃ h : (U j).val ≤ f ⁻¹ᵁ (V i).val,
-              f.DerivedSectionsPseudoCoherentOn' E m (U j).property (V i).property h,
+          (⨆ j, (U j : X.Opens)) = f ⁻¹ᵁ (V i).1 ∧
+            ∀ j, ∃ h : (U j).1 ≤ f ⁻¹ᵁ (V i).1,
+              f.DerivedSectionsPseudoCoherentOn' E m (U j).2 (V i).2 h,
     ∀ (U : X.Opens) (hU : IsAffineOpen U) (V : S.Opens) (hV : IsAffineOpen V)
       (e : U ≤ f ⁻¹ᵁ V), f.DerivedSectionsPseudoCoherentOn' E m hU hV e]
 
@@ -194,12 +194,12 @@ public theorem exists_affineCover_derivedSectionsPseudoCoherentOn' [LocallyOfFin
     ∃ (ι : Type u) (V : ι → S.affineOpens),
       (⨆ i, (V i : S.Opens)) = ⊤ ∧
         ∀ i, ∃ (κ : Type u) (U : κ → X.affineOpens),
-          (⨆ j, (U j : X.Opens)) = f ⁻¹ᵁ (V i).val ∧
-            ∀ j, ∃ h : (U j).val ≤ f ⁻¹ᵁ (V i).val,
-              f.DerivedSectionsPseudoCoherentOn' E m (U j).property (V i).property h :=
+          (⨆ j, (U j : X.Opens)) = f ⁻¹ᵁ (V i).1 ∧
+            ∀ j, ∃ h : (U j).1 ≤ f ⁻¹ᵁ (V i).1,
+              f.DerivedSectionsPseudoCoherentOn' E m (U j).2 (V i).2 h :=
   ⟨S.affineOpens, id, iSup_affineOpens_eq_top S, fun V ↦
-    ⟨{U : X.affineOpens // U.val ≤ f ⁻¹ᵁ (V : S.Opens)}, fun U ↦ U.val,
-      iSup_affineOpens_subtype_eq _, fun U ↦ ⟨U.property, h _ U.val.property _ V.property _⟩⟩⟩
+    ⟨{U : X.affineOpens // U.1 ≤ f ⁻¹ᵁ (V : S.Opens)}, fun U ↦ U.1,
+      iSup_affineOpens_subtype_eq _, fun U ↦ ⟨U.2, h _ U.1.2 _ V.2 _⟩⟩⟩
 
 end Comparison
 

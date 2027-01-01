@@ -166,9 +166,9 @@ theorem isRationalPoint_of_isSeparable [IsSepClosed k] (x : X)
 smooth over a separably closed field are dense. -/
 @[ega "IV 17.15.10" "special case", sga "6 X 7.18.2" "(a), special case"]
 theorem dense_isRationalPoint_of_isSepClosed [IsSepClosed k] [Smooth f] :
-    Dense {x : X | IsClosed ({x} : Set X) ∧ IsRationalPoint f x} := by
-  refine (dense_closedPoints_with_finite_separable_residueField_of_smooth f).mono ?_
-  exact fun x hx => ⟨hx.1, isRationalPoint_of_isSeparable f x hx.2.2⟩
+    Dense {x : X | IsClosed ({x} : Set X) ∧ IsRationalPoint f x} :=
+  (dense_closedPoints_with_finite_separable_residueField_of_smooth f).mono
+    fun x hx => ⟨hx.1, isRationalPoint_of_isSeparable f x hx.2.2⟩
 
 /-- **A nonempty scheme smooth over a separably closed field has a rational point**, given as a
 section of its structure morphism through a closed point. This is the first sentence of the
@@ -295,7 +295,7 @@ theorem ker_ptOfIsRationalPoint (hxc : IsClosed ({x} : Set X)) :
   congr 1
   ext y
   have hr := range_ptOfIsRationalPoint f _ hx
-  change y ∈ closure (Set.range (ptOfIsRationalPoint f x hx).base) ↔ y ∈ ({x} : Set X)
+  show y ∈ closure (Set.range (ptOfIsRationalPoint f x hx).base) ↔ y ∈ ({x} : Set X)
   rw [hr, hxc.closure_eq]
 
 /-- **The ideal sheaf of a rational point of a smooth curve is invertible.** The local ring at
@@ -441,7 +441,7 @@ theorem exists_hasPrescribedLowCohomology_of_succ_succ [IsSepClosed k] [IsCurve 
     have hz : z ∈ Set.range C.subschemeι.base := by
       rw [Scheme.IdealSheafData.range_subschemeι, hC, Scheme.IdealSheafData.support_comap,
         Scheme.Hom.support_ker_eq_closure_range]
-      change p.base z ∈ closure (Set.range σ.base)
+      show p.base z ∈ closure (Set.range σ.base)
       exact subset_closure ⟨IsLocalRing.closedPoint k, ptOfIsRationalPoint_apply f _ hx _⟩
     exact hz
   -- The sequence, with its left-hand term rewritten as a twist of `L` from `X`.

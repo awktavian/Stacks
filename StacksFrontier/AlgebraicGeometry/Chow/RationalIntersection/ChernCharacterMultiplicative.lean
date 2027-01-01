@@ -173,14 +173,14 @@ theorem rationalTotalChernCharacter_of_iso_unit (M : X.Modules)
     rationalTotalChernCharacter C sX M = 1 := by
   refine ext fun p ↦ ?_
   rw [rationalTotalChernCharacter_apply, chernCharacterOfFiniteLocallyFree,
-    powerSumClassOfFiniteLocallyFree, RationalTotalChowClass.one_apply]
+    powerSumClassOfFiniteLocallyFree, one_apply]
   rcases eq_or_ne p 0 with rfl | hp
   · rw [powerSumOfFiniteLocallyFree_eq_powerSumTotal C sX M 1, powerSumTotal_zero, Nat.cast_one,
       Nat.factorial_zero, Nat.cast_one, inv_one]
     rfl
   · rw [powerSumOfFiniteLocallyFree_eq_zero_of_iso_unit C sX M e hp, TotalChowClass.zero_apply,
       TensorProduct.tmul_zero]
-    change (0 : rationalChowCohomologyComponent C _ sX p) =
+    show (0 : rationalChowCohomologyComponent C _ sX p) =
       (1 : ℚ) ⊗ₜ[ℤ] (1 : TotalChowClass C sX) p
     rw [TotalChowClass.one_apply_of_ne hp, TensorProduct.tmul_zero]
 
@@ -334,7 +334,7 @@ theorem rationalChowCap_tmul_mul_apply (c d : TotalChowClass C sX) (r r' : ℚ) 
   rw [LinearMap.sum_apply, rationalChowCap_of_tmul, hsum, TensorProduct.tmul_sum, map_sum]
   refine Finset.sum_congr rfl fun j hj ↦ ?_
   have hjp : j ≤ p := mem_range_succ_iff.mp hj
-  rw [mul_apply_eq_comp, rationalChowCap_of_tmul, rationalChowCap_of_tmul,
+  rw [Module.End.mul_apply, rationalChowCap_of_tmul, rationalChowCap_of_tmul,
     show r * r' * s = r * (r' * s) by ring]
   refine of_tmul_eq_of_tmul_of_heq C sX (by omega) _ ?_
   refine (hsymm _ _).trans ?_
@@ -355,18 +355,20 @@ theorem rationalChowCap_mul_apply (c d : RationalTotalChowClass C sX) (p : ℕ) 
             (RationalTotalChowClass.rationalComponent (p - j) x) *
           rationalChowCap C Gy sX (j : ℤ) (RationalTotalChowClass.rationalComponent j y) := by
     intro x y
-    induction x using TensorProduct.inductionOn with
+    induction x using TensorProduct.induction_on with
+    | zero => simp only [zero_mul, map_zero, Finset.sum_const_zero]
     | add x x' hx hx' =>
       simp only [add_mul, map_add, hx, hx', Finset.sum_add_distrib]
     | tmul r c =>
-      induction y using TensorProduct.inductionOn with
+      induction y using TensorProduct.induction_on with
+      | zero => simp only [mul_zero, map_zero, Finset.sum_const_zero]
       | add y y' hy hy' =>
         simp only [mul_add, map_add, hy, hy', Finset.sum_add_distrib]
       | tmul r' d =>
         rw [Algebra.TensorProduct.tmul_mul_tmul, RationalTotalChowClass.rationalComponent_tmul,
           rationalChowCap_tmul_mul_apply]
         rfl
-  rw [RationalTotalChowClass.mul_apply, key]
+  rw [mul_apply, key]
   refine Finset.sum_congr rfl fun j hj ↦ ?_
   have hjp : j ≤ p := mem_range_succ_iff.mp hj
   rw [rationalComponent_truncatedLift p c (Nat.sub_le p j),
@@ -393,19 +395,19 @@ theorem totalRationalChowCap_mul (lo : ℤ)
   -- the terms of total degree above `N` vanish
   have hf : ∀ q j, N < q + j → f q j = 0 := by
     intro q j hqj
-    change rationalChowCap C Gy sX (q : ℤ) (c q) (rationalChowCap C Gy sX (j : ℤ) (d j) v) = 0
+    show rationalChowCap C Gy sX (q : ℤ) (c q) (rationalChowCap C Gy sX (j : ℤ) (d j) v) = 0
     rw [rationalChowCap_lof]
     refine rationalChowCap_lof_eq_zero C Gy sX q _ (k - j) _ fun x hx ↦ ?_
     have := hlo x
     omega
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, mul_apply_eq_comp,
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, Module.End.mul_apply,
     totalRationalChowCap_lof_eq_sum_range C Gy sX lo hlo _ k t N hN,
     totalRationalChowCap_lof_eq_sum_range C Gy sX lo hlo _ k t N hN, map_sum]
   -- the left side: the sum over `p + j ≤ N`
   have hl : ∑ n ∈ range (N + 1), rationalChowCap C Gy sX (n : ℤ) ((ofFamily.symm (c * d)) n) v =
       ∑ j ∈ range (N + 1), ∑ q ∈ range (N + 1 - j), f q j := by
     simp only [ofFamily_symm_apply, rationalChowCap_mul_apply, LinearMap.sum_apply,
-      mul_apply_eq_comp]
+      Module.End.mul_apply]
     exact Finset.sum_range_diag_flip (N + 1) fun j q ↦ f q j
   -- the right side: the sum over all `p, j ≤ N`
   have hr : ∀ j ∈ range (N + 1),
@@ -459,10 +461,12 @@ theorem rationalChernCharacterCap_mul (lo : ℤ)
     (x y : ℚ ⊗[ℤ] VectorBundleKZero X) :
     rationalChernCharacterCap C sX (x * y) =
       rationalChernCharacterCap C sX x * rationalChernCharacterCap C sX y := by
-  induction x using TensorProduct.inductionOn with
+  induction x using TensorProduct.induction_on with
+  | zero => rw [zero_mul, map_zero, zero_mul]
   | add x x' hx hx' => rw [add_mul, map_add, map_add, hx, hx', add_mul]
   | tmul r a =>
-    induction y using TensorProduct.inductionOn with
+    induction y using TensorProduct.induction_on with
+    | zero => rw [mul_zero, map_zero, mul_zero]
     | add y y' hy hy' => rw [mul_add, map_add, map_add, hy, hy', mul_add]
     | tmul r' b =>
       rw [Algebra.TensorProduct.tmul_mul_tmul, rationalChernCharacterCap_tmul,

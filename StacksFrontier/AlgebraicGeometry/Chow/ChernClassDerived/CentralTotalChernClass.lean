@@ -315,7 +315,7 @@ theorem centralTotalChernClassModule_mem_restrictionSubgroup (E : X.Modules) :
     centralTotalChernClassModule C G sX hiso D hcentral E
       ∈ centralUnitalSeriesRestrictionSubgroup C G sX hiso f hgys := by
   intro i
-  change IsCentralComponent C G (f ≫ sX) hiso
+  show IsCentralComponent C G (f ≫ sX) hiso
     (chowCohomologyRestriction C G sX f (i : ℤ) hgys (D.ch E i))
   by_cases hE : Stacks.FiniteLocallyFree.IsFiniteLocallyFree.{u, u, u} (R := X.ringCatSheaf) E
   · rw [pbCh E hE i]
@@ -409,7 +409,7 @@ theorem chowCohomologyRestriction_centralChernClassKGroup
     erw [pKClassOf E hE, centralChernClassKGroupHom_classOf]
     exact congrArg Additive.ofMul (CentralUnitalSeries.ext (funext fun j => pbCh E hE j))
   have h1 : (Additive.toMul (centralChernClassKGroupHomRestriction C G sX hiso f hgys D hcentral
-        D' hcentral' pbCh α)).val
+        D' hcentral' pbCh α)).1
       = centralChernClassKGroup C G sX hiso D hcentral α :=
     congrArg Additive.toMul (DFunLike.congr_fun hsub α)
   have h2 : centralUnitalSeriesRestrictionHom C G sX hiso f hgys

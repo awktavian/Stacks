@@ -44,39 +44,35 @@ of `i⁻¹𝒪_X` with values in an `𝒪_Z`-module `W`, over an arbitrary base 
 kernel of `i♯`, is the restriction along `i♯` of a unique derivation of `𝒪_Z`. -/
 theorem existsUnique_derivation_of_structureSharpInverseImage_vanishing (i : Z ⟶ X)
     (hi : IsImmersion B S hS i.hom)
-    {R : (SmallEtale B S hS Z.obj)ᵒᵖ ⥤ CommRingCat.{u}}
+    {R : (SmallEtale B S hS Z.1)ᵒᵖ ⥤ CommRingCat.{u}}
     (a : R ⟶ (inverseImageStructureSheaf B S hS i).obj)
-    (W : Modules.{u, u} B S hS Z.obj Z.property)
-    (D : PresheafOfModulesOfCommRing.Derivation'
-      (Stacks.Sites.Conormal.restrictModuleAlong (SmallEtale.topology B S hS Z.obj) W
-        (structureSharpInverseImage B S hS i).hom) a)
-    (hD : ∀ (U : (SmallEtale B S hS Z.obj)ᵒᵖ) (x : (inverseImageStructureSheaf B S hS i).obj.obj U),
+    (W : Modules.{u, u} B S hS Z.1 Z.2)
+    (D : (Stacks.Sites.Conormal.restrictModuleAlong (SmallEtale.topology B S hS Z.1) W
+      (structureSharpInverseImage B S hS i).hom).Derivation' a)
+    (hD : ∀ (U : (SmallEtale B S hS Z.1)ᵒᵖ) (x : (inverseImageStructureSheaf B S hS i).obj.obj U),
       ((structureSharpInverseImage B S hS i).hom.app U) x = 0 → D.d x = 0) :
-    ∃! D' : PresheafOfModulesOfCommRing.Derivation' W.val
-      (a ≫ (structureSharpInverseImage B S hS i).hom),
-      ∀ (U : (SmallEtale B S hS Z.obj)ᵒᵖ) (x : (inverseImageStructureSheaf B S hS i).obj.obj U),
+    ∃! D' : W.val.Derivation' (a ≫ (structureSharpInverseImage B S hS i).hom),
+      ∀ (U : (SmallEtale B S hS Z.1)ᵒᵖ) (x : (inverseImageStructureSheaf B S hS i).obj.obj U),
         D'.d (((structureSharpInverseImage B S hS i).hom.app U) x) = D.d x := by
   have := isLocallySurjective_structureSharpInverseImage_of_isImmersion B S hS i hi
   exact Stacks.Sites.Conormal.existsUnique_derivation_of_vanishing_on_kernel
-    (SmallEtale.topology B S hS Z.obj) a (structureSharpInverseImage B S hS i) W D hD
+    (SmallEtale.topology B S hS Z.1) a (structureSharpInverseImage B S hS i) W D hD
 
 /-- **The derivations of `𝒪_Z` are the derivations of `i⁻¹𝒪_X` annihilating the kernel of `i♯`**,
 for an immersion `i : Z ⟶ X`. The bijection is restriction along `i♯`. -/
 noncomputable def derivationStructureSharpInverseImageKernelEquiv (i : Z ⟶ X)
     (hi : IsImmersion B S hS i.hom)
-    {R : (SmallEtale B S hS Z.obj)ᵒᵖ ⥤ CommRingCat.{u}}
+    {R : (SmallEtale B S hS Z.1)ᵒᵖ ⥤ CommRingCat.{u}}
     (a : R ⟶ (inverseImageStructureSheaf B S hS i).obj)
-    (W : Modules.{u, u} B S hS Z.obj Z.property) :
-    PresheafOfModulesOfCommRing.Derivation' W.val
-      (a ≫ (structureSharpInverseImage B S hS i).hom) ≃
-      {D : PresheafOfModulesOfCommRing.Derivation'
-          (Stacks.Sites.Conormal.restrictModuleAlong (SmallEtale.topology B S hS Z.obj) W
-            (structureSharpInverseImage B S hS i).hom) a //
-        ∀ (U : (SmallEtale B S hS Z.obj)ᵒᵖ)
+    (W : Modules.{u, u} B S hS Z.1 Z.2) :
+    W.val.Derivation' (a ≫ (structureSharpInverseImage B S hS i).hom) ≃
+      {D : (Stacks.Sites.Conormal.restrictModuleAlong (SmallEtale.topology B S hS Z.1) W
+          (structureSharpInverseImage B S hS i).hom).Derivation' a //
+        ∀ (U : (SmallEtale B S hS Z.1)ᵒᵖ)
           (x : (inverseImageStructureSheaf B S hS i).obj.obj U),
           ((structureSharpInverseImage B S hS i).hom.app U) x = 0 → D.d x = 0} :=
   haveI := isLocallySurjective_structureSharpInverseImage_of_isImmersion B S hS i hi
-  Stacks.Sites.Conormal.derivationKernelEquiv (SmallEtale.topology B S hS Z.obj) a
+  Stacks.Sites.Conormal.derivationKernelEquiv (SmallEtale.topology B S hS Z.1) a
     (structureSharpInverseImage B S hS i) W
 
 end AlgebraicGeometry.Space

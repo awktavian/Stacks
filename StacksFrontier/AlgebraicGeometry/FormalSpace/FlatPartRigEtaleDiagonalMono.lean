@@ -80,7 +80,7 @@ theorem isLocallySurjective_of_isSurjective_of_isRepresentableEtale {X Y : FppfS
     Sheaf.IsLocallySurjective f := by
   obtain ⟨hrep, hflat⟩ := IsRepresentableFlat.of_isRepresentableEtale B S hS f hf
   refine isLocallySurjective_of_isSurjective_of_flat B S hS hrep hsurj hflat fun U ξ => ?_
-  change Space.HoldsOnEveryEtaleChartULift.{u + 1} B S hS
+  show Space.HoldsOnEveryEtaleChartULift.{u + 1} B S hS
     (@AlgebraicGeometry.LocallyOfFinitePresentation.{u} : MorphismProperty Scheme.{u})
       (pullback.fst ξ f.hom)
   exact Space.holdsOnEveryEtaleChartULift_locallyOfFinitePresentation_of_isEtaleULift_of_uliftYoneda
@@ -107,7 +107,7 @@ theorem FieldValuedPointULift.class_eq_of_ker_eq
     (h₂ : p₂.value = Sheaf.sectionEquiv (BigFppfOver.topology B S hS)
       ((Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map t₂ ≫
         formalSpectrumInclusion E (OrderDual.toDual I)))
-    (φ₁ : R ⧸ I.val →+* p₁.carrier) (φ₂ : R ⧸ I.val →+* p₂.carrier)
+    (φ₁ : R ⧸ I.1 →+* p₁.carrier) (φ₂ : R ⧸ I.1 →+* p₂.carrier)
     (hφ₁ : t₁.left.hom = Spec.map (CommRingCat.ofHom φ₁))
     (hφ₂ : t₂.left.hom = Spec.map (CommRingCat.ofHom φ₂))
     (hker : RingHom.ker φ₁ = RingHom.ker φ₂) :
@@ -118,7 +118,7 @@ theorem FieldValuedPointULift.class_eq_of_ker_eq
   let κ := 𝔭.ResidueField
   have hκ : B.Contains (Spec (.of κ)) := BigFppfSite.contains_spec_residueField_atPrime B
     (E.inSite I) 𝔭
-  let α : R ⧸ I.val →+* κ := algebraMap _ _
+  let α : R ⧸ I.1 →+* κ := algebraMap _ _
   -- the point of the residue field of `𝔭`
   let t₀ : (Over.mk (⟨Spec.map (CommRingCat.ofHom α) ≫ E.overS I⟩ : B.obj hκ ⟶ B.obj hS) :
       BigFppfOver B S hS) ⟶ (BigAffineFppf.inclusion B S hS).obj (E.stage I) :=
@@ -132,7 +132,7 @@ theorem FieldValuedPointULift.class_eq_of_ker_eq
           formalSpectrumInclusion E (OrderDual.toDual I)) }
   have hdom : ∀ (p : Space.FieldValuedPointULift.{u + 1} B S hS (formalSpectrum E).obj)
       (t : p.siteObject B S hS _ ⟶ (BigAffineFppf.inclusion B S hS).obj (E.stage I))
-      (φ : R ⧸ I.val →+* p.carrier),
+      (φ : R ⧸ I.1 →+* p.carrier),
       p.value = Sheaf.sectionEquiv (BigFppfOver.topology B S hS)
         ((Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map t ≫
           formalSpectrumInclusion E (OrderDual.toDual I)) →
@@ -150,13 +150,13 @@ theorem FieldValuedPointULift.class_eq_of_ker_eq
     let f : p.siteObject B S hS _ ⟶ p₀.siteObject B S hS _ :=
       Over.homMk (⟨Spec.map (CommRingCat.ofHom L)⟩ : B.obj p.contained ⟶ B.obj hκ) (by
         ext
-        change Spec.map (CommRingCat.ofHom L) ≫ Spec.map (CommRingCat.ofHom α) ≫ E.overS I =
+        show Spec.map (CommRingCat.ofHom L) ≫ Spec.map (CommRingCat.ofHom α) ≫ E.overS I =
           p.toBase
         rw [← Category.assoc, hspec, ← ht]
         exact congrArg (fun k => k.hom) (Over.w t))
     have hft : f ≫ t₀ = t := by
       ext
-      change Spec.map (CommRingCat.ofHom L) ≫ Spec.map (CommRingCat.ofHom α) = t.left.hom
+      show Spec.map (CommRingCat.ofHom L) ≫ Spec.map (CommRingCat.ofHom α) = t.left.hom
       rw [hspec, ht]
     refine ⟨f, (Sheaf.sectionEquiv_map_comp (BigFppfOver.topology B S hS) f
       ((Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map t₀ ≫
@@ -199,7 +199,7 @@ theorem exists_adic_completeDvr_point_of_pointsULift (hR : TopologicalRing.IsAdi
       (_ : TopologicalSpace W) (_ : IsTopologicalRing W) (_ : IsLinearTopology W W)
       (hWadic : _root_.IsAdic (IsLocalRing.maximalIdeal W)),
       IsAdicComplete (IsLocalRing.maximalIdeal W) W ∧
-        ∃ (_ : TopologicalRing.IsWeaklyAdmissible W) (DW : QuotientSystem B S hS W)
+        ∃ (hW : TopologicalRing.IsWeaklyAdmissible W) (DW : QuotientSystem B S hS W)
           (χ : ContinuousHom E DW),
           Space.IsRepresentableByAlgebraicSpacesULift.{u + 1} B S hS
             (formalSpectrumMap (Rig.weaklyAdmissible_of_isAdicRing hR) χ).hom ∧
@@ -218,13 +218,13 @@ theorem exists_adic_completeDvr_point_of_pointsULift (hR : TopologicalRing.IsAdi
         formalSpectrumInclusion E (OrderDual.toDual I)) :=
     ((Sheaf.sectionEquiv (BigFppfOver.topology B S hS)).apply_symm_apply p.value).symm.trans
       (congrArg _ ht.symm)
-  let f : Spec (CommRingCat.of p.carrier) ⟶ Spec (CommRingCat.of (R ⧸ I.val)) := t.left.hom
-  let φ : R ⧸ I.val →+* p.carrier := (Spec.preimage f).hom
+  let f : Spec (CommRingCat.of p.carrier) ⟶ Spec (CommRingCat.of (R ⧸ I.1)) := t.left.hom
+  let φ : R ⧸ I.1 →+* p.carrier := (Spec.preimage f).hom
   have hφ : t.left.hom = Spec.map (CommRingCat.ofHom φ) := (Spec.map_preimage f).symm
   -- the kernel of the point and a minimal prime below it
-  set 𝔪 := RingHom.ker (φ.comp (Ideal.Quotient.mk I.val))
+  set 𝔪 := RingHom.ker (φ.comp (Ideal.Quotient.mk I.1))
   have _ : 𝔪.IsPrime := RingHom.ker_isPrime _
-  have hI𝔪 : I.val ≤ 𝔪 := fun x hx => by
+  have hI𝔪 : I.1 ≤ 𝔪 := fun x hx => by
     rw [RingHom.mem_ker, RingHom.comp_apply, Ideal.Quotient.eq_zero_iff_mem.mpr hx, map_zero]
   obtain ⟨𝔮, h𝔮, h𝔮𝔪⟩ := Ideal.exists_minimalPrimes_le (J := 𝔪) bot_le
   have h𝔮' : 𝔮 ∈ minimalPrimes R := by simpa [minimalPrimes] using h𝔮
@@ -232,7 +232,7 @@ theorem exists_adic_completeDvr_point_of_pointsULift (hR : TopologicalRing.IsAdi
   have hπ𝔮 : π ∉ 𝔮 := fun h => notMem_nonZeroDivisors_of_mem_mem_minimalPrimes h h𝔮' hπ
   obtain ⟨J, hJ, -, -⟩ := exists_idealOfDefinition_isAdicComplete hR
   have hJ𝔪 : J ≤ 𝔪 := by
-    obtain ⟨n, hn⟩ := hJ.2 (I.val : Set R) (I.property.1.mem_nhds I.val.zero_mem)
+    obtain ⟨n, hn⟩ := hJ.2 (I.1 : Set R) (I.2.1.mem_nhds I.1.zero_mem)
     intro x hx
     exact (inferInstance : 𝔪.IsPrime).mem_of_pow_mem n
       (hI𝔪 (hn (Ideal.pow_mem_pow hx n)))
@@ -244,15 +244,15 @@ theorem exists_adic_completeDvr_point_of_pointsULift (hR : TopologicalRing.IsAdi
     exists_adic_completeDvr_point_of_le_isPrime B S hS hR E h𝔮𝔪 hJ hJ𝔪 h𝔮J
   refine ⟨W, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
     inferInstance, hWadic, hWc, hWw, DW, χ, hrep, ?_⟩
-  have hIm : I.val ≤ Ideal.comap χ.toRingHom (residueStage hWadic).val := by
-    change I.val ≤ (IsLocalRing.maximalIdeal W).comap χ.toRingHom
+  have hIm : I.1 ≤ Ideal.comap χ.toRingHom (residueStage hWadic).1 := by
+    show I.1 ≤ (IsLocalRing.maximalIdeal W).comap χ.toRingHom
     rwa [hcomap]
   let p₂ := Space.FieldValuedPointULift.map B S hS _
     (formalSpectrumMap (Rig.weaklyAdmissible_of_isAdicRing hR) χ).hom (residuePoint hWadic DW)
   let t₂ : p₂.siteObject B S hS _ ⟶ (BigAffineFppf.inclusion B S hS).obj (E.stage I) :=
     (BigAffineFppf.inclusion B S hS).map (χ.stageMap I (residueStage hWadic) hIm)
-  let φ₂ : R ⧸ I.val →+* W ⧸ (residueStage hWadic).val :=
-    Ideal.quotientMap (residueStage hWadic).val χ.toRingHom hIm
+  let φ₂ : R ⧸ I.1 →+* W ⧸ (residueStage hWadic).1 :=
+    Ideal.quotientMap (residueStage hWadic).1 χ.toRingHom hIm
   have h₂ : p₂.value =
       Sheaf.sectionEquiv (BigFppfOver.topology B S hS)
         ((Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map t₂ ≫
@@ -263,9 +263,9 @@ theorem exists_adic_completeDvr_point_of_pointsULift (hR : TopologicalRing.IsAdi
   refine (FieldValuedPointULift.class_eq_of_ker_eq B S hS E I p p₂ t t₂ h₁ h₂ φ φ₂ hφ rfl ?_).symm
   ext x
   obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective x
-  change φ (Ideal.Quotient.mk I.val r) = 0 ↔ Ideal.Quotient.mk _ (χ.toRingHom r) = 0
+  show φ (Ideal.Quotient.mk I.1 r) = 0 ↔ Ideal.Quotient.mk _ (χ.toRingHom r) = 0
   rw [Ideal.Quotient.eq_zero_iff_mem]
-  change r ∈ 𝔪 ↔ r ∈ (IsLocalRing.maximalIdeal W).comap χ.toRingHom
+  show r ∈ 𝔪 ↔ r ∈ (IsLocalRing.maximalIdeal W).comap χ.toRingHom
   rw [hcomap]
 
 end DvrPoints
@@ -289,12 +289,11 @@ theorem pointsMapULift_residuePoint_of_isExtension {W W' : Type u} [CommRing W] 
   classical
   have hcomap : (IsLocalRing.maximalIdeal W').comap e.toRingHom = IsLocalRing.maximalIdeal W := by
     rw [he, IsLocalRing.maximalIdeal_comap]
-  have hm : (residueStage hWadic).val ≤ Ideal.comap e.toRingHom (residueStage hW'adic).val :=
+  have hm : (residueStage hWadic).1 ≤ Ideal.comap e.toRingHom (residueStage hW'adic).1 :=
     hcomap.ge
-  have hm' : ∀ {r : W}, e.toRingHom r ∈ (residueStage hW'adic).val → r ∈ (residueStage
-      hWadic).val :=
+  have hm' : ∀ {r : W}, e.toRingHom r ∈ (residueStage hW'adic).1 → r ∈ (residueStage hWadic).1 :=
     fun {r} h => by
-      change r ∈ IsLocalRing.maximalIdeal W
+      show r ∈ IsLocalRing.maximalIdeal W
       rw [← hcomap]
       exact h
   let p₂ := Space.FieldValuedPointULift.map B S hS _ (formalSpectrumMap hWw e).hom
@@ -314,22 +313,21 @@ theorem pointsMapULift_residuePoint_of_isExtension {W W' : Type u} [CommRing W] 
         formalSpectrumInclusion DW (OrderDual.toDual (residueStage hWadic))) := by
     rw [CategoryTheory.Functor.map_id, Category.id_comp]
     rfl
-  let f₁ : Spec (CommRingCat.of p₁.carrier) ⟶ Spec (CommRingCat.of
-      (W ⧸ (residueStage hWadic).val)) :=
+  let f₁ : Spec (CommRingCat.of p₁.carrier) ⟶ Spec (CommRingCat.of (W ⧸ (residueStage hWadic).1)) :=
     (𝟙 (p₁.siteObject B S hS _) : p₁.siteObject B S hS _ ⟶
       (BigAffineFppf.inclusion B S hS).obj (DW.stage (residueStage hWadic))).left.hom
-  let φ₁ : W ⧸ (residueStage hWadic).val →+* p₁.carrier := (Spec.preimage f₁).hom
+  let φ₁ : W ⧸ (residueStage hWadic).1 →+* p₁.carrier := (Spec.preimage f₁).hom
   have hφ₁ : (𝟙 (p₁.siteObject B S hS _) : p₁.siteObject B S hS _ ⟶
       (BigAffineFppf.inclusion B S hS).obj (DW.stage (residueStage hWadic))).left.hom =
       Spec.map (CommRingCat.ofHom φ₁) := (Spec.map_preimage f₁).symm
-  let : Field (W ⧸ (residueStage hWadic).val) := Ideal.Quotient.field _
+  let : Field (W ⧸ (residueStage hWadic).1) := Ideal.Quotient.field _
   rw [Space.pointsMapULift_class.{u + 1}]
   refine (FieldValuedPointULift.class_eq_of_ker_eq B S hS DW (residueStage hWadic) p₁ p₂ (𝟙 _) t₂
     h₁ h₂ φ₁ (Ideal.quotientMap _ e.toRingHom hm) hφ₁ rfl ?_).symm
   rw [(RingHom.injective_iff_ker_eq_bot φ₁).mp φ₁.injective]
   refine le_antisymm bot_le fun x hx => ?_
   obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective x
-  have h0 : Ideal.Quotient.mk (residueStage hW'adic).val (e.toRingHom r) = 0 := hx
+  have h0 : Ideal.Quotient.mk (residueStage hW'adic).1 (e.toRingHom r) = 0 := hx
   rw [Ideal.Quotient.eq_zero_iff_mem] at h0
   rw [Ideal.mem_bot, Ideal.Quotient.eq_zero_iff_mem]
   exact hm' h0
@@ -406,7 +404,7 @@ theorem exists_nonZeroDivisor_pow_mem_of_flat
     have hreg : IsSMulRegular R ϖ :=
       Module.Flat.isSMulRegular_of_nonZeroDivisors (mem_nonZeroDivisors_of_ne_zero hϖ.ne_zero)
     refine mem_nonZeroDivisors_iff_right.mpr fun x hx => hreg ?_
-    change ϖ • x = ϖ • 0
+    show ϖ • x = ϖ • 0
     rw [smul_zero, Algebra.smul_def]
     exact (mul_comm _ _).trans hx
   · have hopen : IsOpen (c ⁻¹' (I : Set R)) := hI.preimage hc

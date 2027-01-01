@@ -102,8 +102,8 @@ variable {U₁ U₂ : AlgebraicSpaces B S hS}
   {𝒳 : Type v''} [Category.{w''} 𝒳]
   (p₁ : 𝒰₁ ⥤ BigFppfOver B S hS) (p₂ : 𝒰₂ ⥤ BigFppfOver B S hS) (r : 𝒳 ⥤ BigFppfOver B S hS)
   (hp₁ : p₁.IsFiberedInGroupoids) (hp₂ : p₂.IsFiberedInGroupoids) (hr : r.IsFiberedInGroupoids)
-  (e₁ : StacksRepresentableCFG.EquivalenceOver p₁ (presheafOfCategories (U₁.obj ⋙ typeToCat)).p)
-  (e₂ : StacksRepresentableCFG.EquivalenceOver p₂ (presheafOfCategories (U₂.obj ⋙ typeToCat)).p)
+  (e₁ : StacksRepresentableCFG.EquivalenceOver p₁ (presheafOfCategories (U₁.1 ⋙ typeToCat)).p)
+  (e₂ : StacksRepresentableCFG.EquivalenceOver p₂ (presheafOfCategories (U₂.1 ⋙ typeToCat)).p)
   (f₁ : 𝒰₁ ⥤ 𝒳) (f₂ : 𝒰₂ ⥤ 𝒳) (hf₁ : p₁.IsFibredOneMorphism r f₁)
   (hf₂ : p₂.IsFibredOneMorphism r f₂)
 
@@ -125,53 +125,48 @@ rings of regular functions on the charts with the rings of global functions of t
 of `𝒳`, whose compatibility with `n` is
 `AlgebraicGeometry.Space.structureSheaf_map_of_isHomLift`. -/
 theorem bijective_liftBaseChange_etaleRestriction_of_bijective_restrictionBaseChange
-    (ℱ : inheritedEtaleModules.{u} B S hS r hr) {W₁ : SmallEtale B S hS U₁.obj}
-    {W₂ : SmallEtale B S hS U₂.obj}
-    (t : (SmallEtale.toOver B S hS U₁.obj).obj W₁ ⟶ (SmallEtale.toOver B S hS U₂.obj).obj W₂)
+    (ℱ : inheritedEtaleModules.{u} B S hS r hr) {W₁ : SmallEtale B S hS U₁.1}
+    {W₂ : SmallEtale B S hS U₂.1}
+    (t : (SmallEtale.toOver B S hS U₁.1).obj W₁ ⟶ (SmallEtale.toOver B S hS U₂.1).obj W₂)
     (n : (etaleChartToFibred B S hS p₁ e₁ f₁).obj W₁ ⟶
       (etaleChartToFibred B S hS p₂ e₂ f₂).obj W₂) [r.IsHomLift t n]
     (hn : Function.Bijective (Stacks.PresheafOfModules.restrictionBaseChange.{v'', w'', u, u}
       (R := (Stack.structureSheaf B S hS r hr (etaleTopology B)
         (Stack.etaleTopology_le_topology B)).obj) ℱ.val n.op))
-    [Algebra (chartRing B S hS U₂.obj U₂.property W₂) (chartRing B S hS U₁.obj U₁.property W₁)]
-    (halg : ∀ c,
-        algebraMap (chartRing B S hS U₂.obj U₂.property W₂)
-        (chartRing B S hS U₁.obj U₁.property W₁) c =
+    [Algebra (chartRing B S hS U₂.1 U₂.2 W₂) (chartRing B S hS U₁.1 U₁.2 W₁)]
+    (halg : ∀ c, algebraMap (chartRing B S hS U₂.1 U₂.2 W₂) (chartRing B S hS U₁.1 U₁.2 W₁) c =
       ((BigFppfOver.structureSheaf B S hS).obj.map t.op).hom c)
-    [iA : Module (chartRing B S hS U₂.obj U₂.property W₂)
+    [iA : Module (chartRing B S hS U₂.1 U₂.2 W₂)
       ((etaleRestrictedModuleInverseImage B S hS p₁ r hp₁ hr e₁ f₁ hf₁ ℱ).val.obj (op W₁))]
-    [iT : IsScalarTower (chartRing B S hS U₂.obj U₂.property W₂)
-        (chartRing B S hS U₁.obj U₁.property W₁)
+    [iT : IsScalarTower (chartRing B S hS U₂.1 U₂.2 W₂) (chartRing B S hS U₁.1 U₁.2 W₁)
       ((etaleRestrictedModuleInverseImage B S hS p₁ r hp₁ hr e₁ f₁ hf₁ ℱ).val.obj (op W₁))]
     (ρ : (etaleRestrictedModuleInverseImage B S hS p₂ r hp₂ hr e₂ f₂ hf₂ ℱ).val.obj (op W₂)
-      →ₗ[chartRing B S hS U₂.obj U₂.property W₂]
+      →ₗ[chartRing B S hS U₂.1 U₂.2 W₂]
         (etaleRestrictedModuleInverseImage B S hS p₁ r hp₁ hr e₁ f₁ hf₁ ℱ).val.obj (op W₁))
     (hρ : ∀ s, ρ s = ℱ.val.map n.op s) :
-    Function.Bijective (ρ.liftBaseChange (chartRing B S hS U₁.obj U₁.property W₁)) := by
+    Function.Bijective (ρ.liftBaseChange (chartRing B S hS U₁.1 U₁.2 W₁)) := by
   let R := (Stack.structureSheaf B S hS r hr (etaleTopology B)
     (Stack.etaleTopology_le_topology B)).obj
-  let e₁' : chartRing B S hS U₁.obj U₁.property W₁ ≃+*
+  let e₁' : chartRing B S hS U₁.1 U₁.2 W₁ ≃+*
       (R.obj (op ((etaleChartToFibred B S hS p₁ e₁ f₁).obj W₁)) : Type u) :=
     etaleChartFppfStructureRingEquiv B S hS p₁ r hp₁ hr e₁ f₁ hf₁ W₁
-  let e₂' : chartRing B S hS U₂.obj U₂.property W₂ ≃+*
+  let e₂' : chartRing B S hS U₂.1 U₂.2 W₂ ≃+*
       (R.obj (op ((etaleChartToFibred B S hS p₂ e₂ f₂).obj W₂)) : Type u) :=
     etaleChartFppfStructureRingEquiv B S hS p₂ r hp₂ hr e₂ f₂ hf₂ W₂
-  let iAx : Module (chartRing B S hS U₂.obj U₂.property W₂)
+  let iAx : Module (chartRing B S hS U₂.1 U₂.2 W₂)
       (ℱ.val.obj (op ((etaleChartToFibred B S hS p₂ e₂ f₂).obj W₂))) :=
-    inferInstanceAs (Module (chartRing B S hS U₂.obj U₂.property W₂)
+    inferInstanceAs (Module (chartRing B S hS U₂.1 U₂.2 W₂)
       ((etaleRestrictedModuleInverseImage B S hS p₂ r hp₂ hr e₂ f₂ hf₂ ℱ).val.obj (op W₂)))
-  let iBy : Module (chartRing B S hS U₁.obj U₁.property W₁)
+  let iBy : Module (chartRing B S hS U₁.1 U₁.2 W₁)
       (ℱ.val.obj (op ((etaleChartToFibred B S hS p₁ e₁ f₁).obj W₁))) :=
-    inferInstanceAs (Module (chartRing B S hS U₁.obj U₁.property W₁)
+    inferInstanceAs (Module (chartRing B S hS U₁.1 U₁.2 W₁)
       ((etaleRestrictedModuleInverseImage B S hS p₁ r hp₁ hr e₁ f₁ hf₁ ℱ).val.obj (op W₁)))
-  let iAy : Module (chartRing B S hS U₂.obj U₂.property W₂)
+  let iAy : Module (chartRing B S hS U₂.1 U₂.2 W₂)
       (ℱ.val.obj (op ((etaleChartToFibred B S hS p₁ e₁ f₁).obj W₁))) := iA
-  have iT' : IsScalarTower (chartRing B S hS U₂.obj U₂.property W₂)
-      (chartRing B S hS U₁.obj U₁.property W₁)
+  have iT' : IsScalarTower (chartRing B S hS U₂.1 U₂.2 W₂) (chartRing B S hS U₁.1 U₁.2 W₁)
       (ℱ.val.obj (op ((etaleChartToFibred B S hS p₁ e₁ f₁).obj W₁))) := iT
   exact Stacks.PresheafOfModules.bijective_liftBaseChange_of_bijective_restrictionBaseChange
-    (R := R) ℱ.val n.op hn (chartRing B S hS U₂.obj U₂.property W₂) (chartRing B S hS U₁.obj
-        U₁.property W₁)
+    (R := R) ℱ.val n.op hn (chartRing B S hS U₂.1 U₂.2 W₂) (chartRing B S hS U₁.1 U₁.2 W₁)
     e₂'.symm (fun c m => congrArg (· • m) (e₂'.apply_symm_apply c))
     e₁'.symm (fun c m => congrArg (· • m) (e₁'.apply_symm_apply c))
     (fun c => by
@@ -188,7 +183,7 @@ section Restriction
 variable {U : AlgebraicSpaces B S hS} {𝒰 : Type v} [Category.{w} 𝒰]
   {𝒳 : Type v''} [Category.{w''} 𝒳] (p : 𝒰 ⥤ BigFppfOver B S hS) (r : 𝒳 ⥤ BigFppfOver B S hS)
   (hp : p.IsFiberedInGroupoids) (hr : r.IsFiberedInGroupoids)
-  (eU : StacksRepresentableCFG.EquivalenceOver p (presheafOfCategories (U.obj ⋙ typeToCat)).p)
+  (eU : StacksRepresentableCFG.EquivalenceOver p (presheafOfCategories (U.1 ⋙ typeToCat)).p)
   (f : 𝒰 ⥤ 𝒳) (hf : p.IsFibredOneMorphism r f)
 
 /-- **The restriction to `U_étale` of the inverse image of a locally quasi-coherent module is
@@ -209,24 +204,23 @@ theorem isCartesianOnAffineCharts_etaleRestrictedModuleInverseImage_of_isLocally
     (hℱ : Stack.IsLocallyQuasicoherent B E h S hS r hr ℱ.val) :
     IsCartesianOnAffineCharts (etaleRestrictedModuleInverseImage B S hS p r hp hr eU f hf ℱ) := by
   intro W₂ W₁ hW₂ hW₁ j
-  have : r.IsHomLift ((SmallEtale.toOver B S hS U.obj).map j)
+  have : r.IsHomLift ((SmallEtale.toOver B S hS U.1).map j)
       ((etaleChartToFibred B S hS p eU f).map j) :=
     Functor.isHomLift_map_of_comp_eq (etaleChartToFibred_comp B S hS p r eU f hf) _ j
-  obtain ⟨hy, hx⟩ := isAffine_obj_of_isHomLift B S hS r ((SmallEtale.toOver B S hS U.obj).map j)
+  obtain ⟨hy, hx⟩ := isAffine_obj_of_isHomLift B S hS r ((SmallEtale.toOver B S hS U.1).map j)
     ((etaleChartToFibred B S hS p eU f).map j) hW₁ hW₂
   have hn := Stack.bijective_restrictionBaseChange_of_isLocallyQuasicoherent_of_etale B E h S hS
     r hr ℱ.val hℱ ((etaleChartToFibred B S hS p eU f).map j)
-    (prop_map_of_isHomLift B S hS _ ((SmallEtale.toOver B S hS U.obj).map j) _
+    (prop_map_of_isHomLift B S hS _ ((SmallEtale.toOver B S hS U.1).map j) _
       (etale_of_comp_etale_chart B S hS W₁.property W₂.property (CostructuredArrow.w j.hom)))
     hx hy
-  let := chartAlgebra (hF := U.property) j
+  let := chartAlgebra (hF := U.2) j
   let := chartSectionsModule (etaleRestrictedModuleInverseImage B S hS p r hp hr eU f hf ℱ) j
   have := chartSections_isScalarTower
     (etaleRestrictedModuleInverseImage B S hS p r hp hr eU f hf ℱ) j
-  have halg : ∀ c,
-      algebraMap (chartRing B S hS U.obj U.property W₂) (chartRing B S hS U.obj U.property W₁) c =
+  have halg : ∀ c, algebraMap (chartRing B S hS U.1 U.2 W₂) (chartRing B S hS U.1 U.2 W₁) c =
       ((BigFppfOver.structureSheaf B S hS).obj.map
-        ((SmallEtale.toOver B S hS U.obj).map j).op).hom c := fun c => rfl
+        ((SmallEtale.toOver B S hS U.1).map j).op).hom c := fun c => rfl
   have hρ : ∀ s,
       chartRestrictLinear (etaleRestrictedModuleInverseImage B S hS p r hp hr eU f hf ℱ) j s =
         ℱ.val.map ((etaleChartToFibred B S hS p eU f).map j).op s := fun s => rfl
@@ -262,18 +256,18 @@ variable {U V : AlgebraicSpaces B S hS}
   (p : 𝒰 ⥤ BigFppfOver B S hS) (q : 𝒱 ⥤ BigFppfOver B S hS) (r : 𝒳 ⥤ BigFppfOver B S hS)
   (hp : p.IsFiberedInGroupoids) (hq : q.IsFiberedInGroupoids)
   (eU : StacksRepresentableCFG.EquivalenceOver p
-    (presheafOfCategories (U.obj ⋙ typeToCat)).p)
+    (presheafOfCategories (U.1 ⋙ typeToCat)).p)
   (eV : StacksRepresentableCFG.EquivalenceOver q
-    (presheafOfCategories (V.obj ⋙ typeToCat)).p)
+    (presheafOfCategories (V.1 ⋙ typeToCat)).p)
   (a : 𝒰 ⥤ 𝒱) (f : 𝒰 ⥤ 𝒳) (g : 𝒱 ⥤ 𝒳)
   (hf : p.IsFibredOneMorphism r f) (hg : q.IsFibredOneMorphism r g)
   (φ : a ⋙ g ≅ f) (aSpace : U ⟶ V)
-  (ha : schemeChartFunctor B S hS U.obj p eU ⋙ a ≅
-    CostructuredArrow.map aSpace.hom ⋙ schemeChartFunctor B S hS V.obj q eV)
+  (ha : schemeChartFunctor B S hS U.1 p eU ⋙ a ≅
+    CostructuredArrow.map aSpace.hom ⋙ schemeChartFunctor B S hS V.1 q eV)
   (hr : r.IsFiberedInGroupoids)
   (hφ : ∀ X : 𝒰, r.IsHomLift (𝟙 (r.obj (f.obj X))) (φ.inv.app X))
-  (hab : ∀ Z : CostructuredArrow yoneda U.obj,
-    q.IsHomLift (𝟙 (q.obj (a.obj ((schemeChartFunctor B S hS U.obj p eU).obj Z))))
+  (hab : ∀ Z : CostructuredArrow yoneda U.1,
+    q.IsHomLift (𝟙 (q.obj (a.obj ((schemeChartFunctor B S hS U.1 p eU).obj Z))))
       (ha.hom.app Z))
 
 /-- **The comparison map of equation 076R is bijective on the sections over the chart of an
@@ -298,9 +292,9 @@ theorem bijective_comparisonAlgebraicSpacesModules_app_of_locallyQuasicoherentFl
       (Stack.ringStructureSheafCore B S hS r hr (etaleTopology B)
         (Stack.etaleTopology_le_topology B)))
     (hℱ : Stack.locallyQuasicoherentFlatBaseChangeSheaf B E h S hS r hr ℱ)
-    (d : ChartDiagram B S hS U.obj V.obj aSpace.hom)
-    (hdU : IsAffine ((SmallEtale.toOver B S hS U.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (hdV : IsAffine ((SmallEtale.toOver B S hS V.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
+    (d : ChartDiagram B S hS U.1 V.1 aSpace.hom)
+    (hdU : IsAffine ((SmallEtale.toOver B S hS U.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (hdV : IsAffine ((SmallEtale.toOver B S hS V.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
     Function.Bijective
       ((comparisonAlgebraicSpacesModules B S hS p q r hp hq eU eV a f g hf hg φ aSpace ha hr hφ
         hab ℱ).val.app (op d.U)).hom := by
@@ -322,13 +316,12 @@ theorem bijective_comparisonAlgebraicSpacesModules_app_of_locallyQuasicoherentFl
     (prop_map_of_isHomLift B S hS _ d.g n
       (haflat _ _ d.U.obj.hom d.V.obj.hom d.g d.U.property d.V.property d.comm.symm))
     hx hy
-  let : Module (chartRing B S hS V.obj V.property d.V) (F.val.obj (op d.U)) :=
+  let : Module (chartRing B S hS V.1 V.2 d.V) (F.val.obj (op d.U)) :=
     Module.compHom _ (chartDiagramRestrict B S hS aSpace d)
-  have : IsScalarTower (chartRing B S hS V.obj V.property d.V)
-      (chartRing B S hS U.obj U.property d.U)
+  have : IsScalarTower (chartRing B S hS V.1 V.2 d.V) (chartRing B S hS U.1 U.2 d.U)
       (F.val.obj (op d.U)) :=
     IsScalarTower.of_algebraMap_smul fun _ _ => rfl
-  let ρ : G.val.obj (op d.V) →ₗ[chartRing B S hS V.obj V.property d.V] F.val.obj (op d.U) :=
+  let ρ : G.val.obj (op d.V) →ₗ[chartRing B S hS V.1 V.2 d.V] F.val.obj (op d.U) :=
     { toFun := (moduleComparisonFMap B S hS p q r hp hq eU eV a f g hf hg φ aSpace ha hr hφ hab
         ℱ).app d
       map_add' := (moduleComparisonFMap B S hS p q r hp hq eU eV a f g hf hg φ aSpace ha hr hφ hab
@@ -338,9 +331,10 @@ theorem bijective_comparisonAlgebraicSpacesModules_app_of_locallyQuasicoherentFl
   have h2 := bijective_liftBaseChange_etaleRestriction_of_bijective_restrictionBaseChange B S hS
     p q r hp hq hr eU eV f g hf hg ℱ d.g n hn (fun _ => rfl) ρ fun _ => rfl
   have h3 : (c.val.app (op d.U)).hom ∘ modulePullbackChartBaseChange B S hS aSpace G d =
-      ρ.liftBaseChange (chartRing B S hS U.obj U.property d.U) := by
+      ρ.liftBaseChange (chartRing B S hS U.1 U.2 d.U) := by
     funext z
-    induction z using TensorProduct.inductionOn with
+    induction z using TensorProduct.induction_on with
+    | zero => simp only [Function.comp_apply, map_zero]
     | tmul x s =>
       rw [Function.comp_apply, modulePullbackChartBaseChange_tmul, LinearMap.map_smul,
         LinearMap.liftBaseChange_tmul]

@@ -57,7 +57,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : Algeb
 /-- A morphism of modules commutes with the chart projection of the direct image, at any
 index. -/
 theorem val_app_moduleChartProjection_index (f : X ⟶ Y)
-    {N N' : Modules.{u, u} B S hS X.obj X.property} (ψ : N ⟶ N') (V : SmallEtale B S hS Y.obj)
+    {N N' : Modules.{u, u} B S hS X.1 X.2} (ψ : N ⟶ N') (V : SmallEtale B S hS Y.1)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
     (x : ((modulePushforward B S hS f).obj N).val.obj (op V)) :
     ψ.val.app j.right ((moduleChartProjection B S hS f V j).app (moduleSetSheaf B S hS X N) x) =
@@ -71,8 +71,7 @@ theorem val_app_moduleChartProjection_index (f : X ⟶ Y)
 `ν : h ∘ j ⟶ V` it induces, the comparison of Stacks 03LW sends the chart projection at `j` of
 the unit of `h^* ⊣ h_*` applied to a section `x` over `V` to the restriction of `x` along `ν`. -/
 theorem modulePullbackIsoEtaleModulePullback_hom_chartProjection_unit (h : X ⟶ Y)
-    (hh : IsEtale B S hS h.hom) (G : Modules.{u, u} B S hS Y.obj Y.property) (V : SmallEtale B S
-        hS Y.obj)
+    (hh : IsEtale B S hS h.hom) (G : Modules.{u, u} B S hS Y.1 Y.2) (V : SmallEtale B S hS Y.1)
     (j : StructuredArrow (op (chartBaseChange B S hS h V)) (comparisonFunctor B S hS X).op)
     (x : G.val.obj (op V)) (nu : (smallEtalePostcomp B S hS h hh).obj j.right.unop ⟶ V)
     (hnu : (comparisonFunctor B S hS Y).map nu =
@@ -102,10 +101,10 @@ theorem modulePullbackIsoEtaleModulePullback_hom_chartProjection_unit (h : X ⟶
 on sections, at abstract morphisms. -/
 theorem etaleModulePullbackComp_comp_val_app {D A C : AlgebraicSpaces B S hS} (h : D ⟶ A)
     (g : A ⟶ C) (hh : IsEtale B S hS h.hom) (hg : IsEtale B S hS g.hom)
-    (hhg : IsEtale B S hS (h ≫ g).hom) {N : Modules.{u, u} B S hS D.obj D.property}
-    {M : Modules.{u, u} B S hS A.obj A.property} {G : Modules.{u, u} B S hS C.obj C.property}
+    (hhg : IsEtale B S hS (h ≫ g).hom) {N : Modules.{u, u} B S hS D.1 D.2}
+    {M : Modules.{u, u} B S hS A.1 A.2} {G : Modules.{u, u} B S hS C.1 C.2}
     (a : N ⟶ (etaleModulePullback.{u, u} B S hS h hh).obj M)
-    (b : M ⟶ (etaleModulePullback.{u, u} B S hS g hg).obj G) (U : SmallEtale B S hS D.obj)
+    (b : M ⟶ (etaleModulePullback.{u, u} B S hS g hg).obj G) (U : SmallEtale B S hS D.1)
     (w : N.val.obj (op U)) :
     (a ≫ (etaleModulePullback.{u, u} B S hS h hh).map b ≫
         (etaleModulePullbackComp B S hS h g hh hg hhg).hom.app G).val.app (op U) w =
@@ -117,10 +116,9 @@ on sections, at abstract morphisms. -/
 theorem etaleModulePullback_map_comp_etaleModulePullbackComp_val_app
     {D A C : AlgebraicSpaces B S hS} (h : D ⟶ A) (g : A ⟶ C) (hh : IsEtale B S hS h.hom)
     (hg : IsEtale B S hS g.hom)
-    (hhg : IsEtale B S hS (h ≫ g).hom) {M : Modules.{u, u} B S hS A.obj A.property}
-    {G : Modules.{u, u} B S hS C.obj C.property} (b : M ⟶
-        (etaleModulePullback.{u, u} B S hS g hg).obj G)
-    (U : SmallEtale B S hS D.obj)
+    (hhg : IsEtale B S hS (h ≫ g).hom) {M : Modules.{u, u} B S hS A.1 A.2}
+    {G : Modules.{u, u} B S hS C.1 C.2} (b : M ⟶ (etaleModulePullback.{u, u} B S hS g hg).obj G)
+    (U : SmallEtale B S hS D.1)
     (w : ((etaleModulePullback.{u, u} B S hS h hh).obj M).val.obj (op U)) :
     ((etaleModulePullback.{u, u} B S hS h hh).map b ≫
         (etaleModulePullbackComp B S hS h g hh hg hhg).hom.app G).val.app (op U) w =
@@ -131,13 +129,13 @@ theorem etaleModulePullback_map_comp_etaleModulePullbackComp_val_app
 of the postcomposition along a morphism `g'` equal to the composite. -/
 noncomputable def postcompCompHomOfEq {D A C : AlgebraicSpaces B S hS} (h : D ⟶ A) (g : A ⟶ C)
     (g' : D ⟶ C) (e : h ≫ g = g') (hh : IsEtale B S hS h.hom) (hg : IsEtale B S hS g.hom)
-    (hg' : IsEtale B S hS g'.hom) {U : SmallEtale B S hS D.obj} {V : SmallEtale B S hS A.obj}
+    (hg' : IsEtale B S hS g'.hom) {U : SmallEtale B S hS D.1} {V : SmallEtale B S hS A.1}
     (m : (smallEtalePostcomp B S hS h hh).obj U ⟶ V) :
     (smallEtalePostcomp B S hS g' hg').obj U ⟶ (smallEtalePostcomp B S hS g hg).obj V :=
   ObjectProperty.homMk (CostructuredArrow.homMk m.hom.left (by
     have hw := CostructuredArrow.w m.hom
     subst e
-    change yoneda.map m.hom.left ≫ (V.obj.hom ≫ g.hom) = U.obj.hom ≫ (h.hom ≫ g.hom)
+    change yoneda.map m.hom.left ≫ (V.1.hom ≫ g.hom) = U.1.hom ≫ (h.hom ≫ g.hom)
     rw [← Category.assoc, hw]
     rfl))
 
@@ -145,8 +143,8 @@ noncomputable def postcompCompHomOfEq {D A C : AlgebraicSpaces B S hS} (h : D �
 morphism is the restriction along `AlgebraicGeometry.Space.postcompCompHomOfEq`. -/
 theorem etaleModulePullbackComp_val_app_map {D A C : AlgebraicSpaces B S hS} (h : D ⟶ A)
     (g : A ⟶ C) (hh : IsEtale B S hS h.hom) (hg : IsEtale B S hS g.hom)
-    (hhg : IsEtale B S hS (h ≫ g).hom) (G : Modules.{u, u} B S hS C.obj C.property)
-    {U : SmallEtale B S hS D.obj} {V : SmallEtale B S hS A.obj}
+    (hhg : IsEtale B S hS (h ≫ g).hom) (G : Modules.{u, u} B S hS C.1 C.2)
+    {U : SmallEtale B S hS D.1} {V : SmallEtale B S hS A.1}
     (m : (smallEtalePostcomp B S hS h hh).obj U ⟶ V)
     (y : G.val.obj (op ((smallEtalePostcomp B S hS g hg).obj V))) :
     ((etaleModulePullbackComp B S hS h g hh hg hhg).hom.app G).val.app (op U)
@@ -158,10 +156,10 @@ theorem etaleModulePullbackComp_val_app_map {D A C : AlgebraicSpaces B S hS} (h 
 étale restrictions, in nested form, at abstract morphisms. -/
 theorem comp_etaleModulePullback_map_comp_val_app {D A C : AlgebraicSpaces B S hS} (h : D ⟶ A)
     (g : A ⟶ C) (hh : IsEtale B S hS h.hom) (hg : IsEtale B S hS g.hom)
-    (hhg : IsEtale B S hS (h ≫ g).hom) {N : Modules.{u, u} B S hS D.obj D.property}
-    {M : Modules.{u, u} B S hS A.obj A.property} {G : Modules.{u, u} B S hS C.obj C.property}
+    (hhg : IsEtale B S hS (h ≫ g).hom) {N : Modules.{u, u} B S hS D.1 D.2}
+    {M : Modules.{u, u} B S hS A.1 A.2} {G : Modules.{u, u} B S hS C.1 C.2}
     (a : N ⟶ (etaleModulePullback.{u, u} B S hS h hh).obj M)
-    (b : M ⟶ (etaleModulePullback.{u, u} B S hS g hg).obj G) (U : SmallEtale B S hS D.obj)
+    (b : M ⟶ (etaleModulePullback.{u, u} B S hS g hg).obj G) (U : SmallEtale B S hS D.1)
     (w : N.val.obj (op U)) :
     (a ≫ (etaleModulePullback.{u, u} B S hS h hh).map b ≫
         (etaleModulePullbackComp B S hS h g hh hg hhg).hom.app G).val.app (op U) w =
@@ -173,8 +171,10 @@ theorem comp_etaleModulePullback_map_comp_val_app {D A C : AlgebraicSpaces B S h
 morphisms `h : D ⟶ A` and `g : A ⟶ C`, in the nested spelling of the iterated pullback. -/
 theorem modulePullbackIso_hom_compIso_val_app {D A C : AlgebraicSpaces B S hS} (h : D ⟶ A)
     (g : A ⟶ C) (hh : IsEtale B S hS h.hom) (hg : IsEtale B S hS g.hom)
-    (hhg : IsEtale B S hS (h ≫ g).hom) (G : Modules.{u, u} B S hS C.obj C.property)
-    (U : SmallEtale B S hS D.obj)
+    (hhg : IsEtale B S hS (h ≫ g).hom) (hreph : yoneda.relativelyRepresentable h.hom)
+    (hrepg : yoneda.relativelyRepresentable g.hom)
+    (hrephg : yoneda.relativelyRepresentable (h ≫ g).hom) (G : Modules.{u, u} B S hS C.1 C.2)
+    (U : SmallEtale B S hS D.1)
     (w : ((modulePullback B S hS h).obj ((modulePullback B S hS g).obj G)).val.obj (op U)) :
     ((modulePullbackIsoEtaleModulePullback B S hS (h ≫ g) hhg).hom.app G).val.app (op U)
         (((modulePullbackCompIso B S hS h g).hom.app G).val.app (op U) w) =
@@ -184,7 +184,8 @@ theorem modulePullbackIso_hom_compIso_val_app {D A C : AlgebraicSpaces B S hS} (
           (((modulePullbackIsoEtaleModulePullback B S hS h hh).hom.app
             ((modulePullback B S hS g).obj G)).val.app (op U) w)) :=
   congrArg (fun t => (t.app G).val.app (op U) w)
-    (modulePullbackCompIso_hom_comp_etaleRestriction_of_representable B S hS h g hh hg hhg)
+    (modulePullbackCompIso_hom_comp_etaleRestriction_of_representable B S hS h g hh hg hhg
+      hreph hrepg hrephg)
 
 end ChartUnit
 
@@ -322,7 +323,7 @@ theorem modulePullbackIso_hom_directImageSelfOpensSection_unit
 morphism into an étale restriction, at an abstract module. -/
 theorem val_app_modulePullbackIso_hom_directImageSelfOpensSection_unit
     {Y : AlgebraicSpaces B S hS} (g : yonedaSpace B S hS T ⟶ Y) (hg : IsEtale B S hS g.hom)
-    {M : Modules.{u, u} B S hS Y.obj Y.property}
+    {M : Modules.{u, u} B S hS Y.1 Y.2}
     (N : Modules.{u, u} B S hS (yoneda.obj T) (isAlgebraicSpace_yoneda B S hS T))
     (ψ : N ⟶ (etaleModulePullback.{u, u} B S hS g hg).obj M)
     (x : N.val.obj (op ((selfOpensFunctor B S hS T).obj W))) :
@@ -349,9 +350,9 @@ Stacks 03LW.**  For étale scheme points `f` of `X` at `T` and `yoneda.map k ≫
 Stacks 03LU), read over the chart of `k⁻¹(W)` and through Stacks 03LW, is the restriction in `M` of
 the reading of `x` along the chart morphism `f ∘ (k⁻¹W ⟶ W)`. -/
 theorem modulePullbackIso_hom_directImageSelfOpensSection_restriction
-    (f : yoneda.obj T ⟶ X.obj) (hf : IsEtale B S hS (pointHom (X := X) f).hom)
+    (f : yoneda.obj T ⟶ X.1) (hf : IsEtale B S hS (pointHom (X := X) f).hom)
     (hf' : IsEtale B S hS (representedSpaceMap B S hS k ≫ pointHom (X := X) f).hom)
-    (M : Modules.{u, u} B S hS X.obj X.property)
+    (M : Modules.{u, u} B S hS X.1 X.2)
     (x : ((modulePullback B S hS (pointHom (X := X) f)).obj M).val.obj
       (op ((selfOpensFunctor B S hS T).obj W))) :
     ((modulePullbackIsoEtaleModulePullback B S hS
@@ -371,6 +372,10 @@ theorem modulePullbackIso_hom_directImageSelfOpensSection_restriction
           (selfOpensPreimageChartHom k hk W)).op
         (((modulePullbackIsoEtaleModulePullback B S hS (pointHom (X := X) f) hf).hom.app M).val.app
           (op ((selfOpensFunctor B S hS T).obj W)) x) := by
+  have hrep : ∀ {T₀ : BigFppfOver B S hS} (g : yonedaSpace B S hS T₀ ⟶ X),
+      yoneda.relativelyRepresentable g.hom := fun g =>
+    (Functor.relativelyRepresentable.diag_iff (F := yoneda) (X := X.1)).1
+      X.2.diagonal_representable g.hom
   have h2 := directImageSelfOpensSection_eq_moduleChartProjection k W
     ((modulePullback B S hS (representedSpaceMap B S hS k ≫ pointHom (X := X) f)).obj M)
     (((modulePushforward B S hS (representedSpaceMap B S hS k)).map
@@ -407,7 +412,8 @@ theorem modulePullbackIso_hom_directImageSelfOpensSection_restriction
         ((modulePullback B S hS (pointHom (X := X) f)).obj M)).val.app
         (op ((selfOpensFunctor B S hS T).obj W)) x)).symm
   have hcoh := modulePullbackIso_hom_compIso_val_app (representedSpaceMap B S hS k)
-    (pointHom (X := X) f) hk hf hf' M
+    (pointHom (X := X) f) hk hf hf'
+    (relativelyRepresentable_yoneda_map B S hS k) (hrep _) (hrep _) M
     ((selfOpensFunctor B S hS T').obj (preimageOpens k W))
     (directImageSelfOpensSection k W
         (moduleSetSheaf B S hS (yonedaSpace B S hS T')
@@ -469,7 +475,7 @@ theorem directImageSelfOpensSection_viaComparison_unit_comp
 through Stacks 03LW**, for an arbitrary spelling `g'` of the composite scheme point. -/
 theorem modulePullbackIso_hom_directImageSelfOpensSection_gradedPullRestrictionApp
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X)) (n : ℤ)
-    (f : yoneda.obj T ⟶ X.obj) (hf : IsEtale B S hS (pointHom (X := X) f).hom)
+    (f : yoneda.obj T ⟶ X.1) (hf : IsEtale B S hS (pointHom (X := X) f).hom)
     (g' : yonedaSpace B S hS T' ⟶ X) (e : representedSpaceMap B S hS k ≫ pointHom (X := X) f = g')
     (hg' : IsEtale B S hS g'.hom)
     (x : (((gradedPull (X := smallEtaleRingedTopos B S hS (yonedaSpace B S hS T))
@@ -511,8 +517,8 @@ through Stacks 03LW**, at an abstract graded algebra, in the form of
 `AlgebraicGeometry.Space.etalePointPieceReading`. -/
 theorem etalePointPieceReading_pointRestriction
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X)) (n : ℤ)
-    (f : yoneda.obj T ⟶ X.obj) (hf : IsEtale B S hS (pointHom (X := X) f).hom)
-    (f' : yoneda.obj T' ⟶ X.obj) (hkf : yoneda.map k ≫ f = f')
+    (f : yoneda.obj T ⟶ X.1) (hf : IsEtale B S hS (pointHom (X := X) f).hom)
+    (f' : yoneda.obj T' ⟶ X.1) (hkf : yoneda.map k ≫ f = f')
     (hf' : IsEtale B S hS (pointHom (X := X) f').hom)
     (x : ((zariskiReading T (etalePointAlgebra A T f)).piece n).val.obj (op W)) :
     etalePointPieceReading A f' hf' n ((selfOpensFunctor B S hS T').obj (preimageOpens k W))
@@ -544,7 +550,7 @@ namespace AlgebraicGeometry.Space.RelativeProjSituation
 variable (s : RelativeProjSituation.{u, u}) {T T' : BigFppfOver s.site s.base s.containsBase}
   (k : T' ⟶ T) (hk : IsEtale s.site s.base s.containsBase (representedSpaceMap s.site s.base
     s.containsBase k).hom)
-  (f : yoneda.obj T ⟶ s.space.obj)
+  (f : yoneda.obj T ⟶ s.space.1)
   (hf : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) f).hom)
   (hf' : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) (yoneda.map k ≫ f)).hom)
 
@@ -606,7 +612,7 @@ theorem etalePointSectionsEquiv_eq (n : ℤ)
 
 /-- The restriction map of the restricted algebras of the shrunk situation is that of the small
 presentation of the algebra. -/
-theorem pointRestriction_shrink_algebra (f' : yoneda.obj T' ⟶ s.space.obj)
+theorem pointRestriction_shrink_algebra (f' : yoneda.obj T' ⟶ s.space.1)
     (hkf : yoneda.map k ≫ f = f') :
     HEq (pointRestriction s.shrink.algebra k f f' hkf)
       (pointRestriction s.smallAlgebra k f f' hkf) :=

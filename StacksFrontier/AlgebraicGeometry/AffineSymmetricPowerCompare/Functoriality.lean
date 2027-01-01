@@ -74,7 +74,7 @@ theorem symMapGₗ_coe (d : ℤ) (z : gradedPiece (R := R) M d) :
   | .ofNat k => rfl
   | .negSucc k =>
       have hz : (z : SymmetricAlgebra R M) = 0 :=
-        Submodule.mem_bot R |>.mp (gradedPiece_negSucc (R := R) M k ▸ z.property)
+        Submodule.mem_bot R |>.mp (gradedPiece_negSucc (R := R) M k ▸ z.2)
       rw [hz, map_zero]
       rfl
 
@@ -124,9 +124,11 @@ theorem presheafMapₗ_mulSec (U : ((Spec R).Opens)ᵒᵖ) (i j : ℤ)
     AffineBaseChange.presheafMapₗ (pieceModuleMap f (i + j)) U.unop (mulSec M U i j x y) =
       mulSec N U i j (AffineBaseChange.presheafMapₗ (pieceModuleMap f i) U.unop x)
         (AffineBaseChange.presheafMapₗ (pieceModuleMap f j) U.unop y) := by
-  induction x using TensorProduct.inductionOn with
+  induction x using TensorProduct.induction_on with
+  | zero => simp
   | tmul a z =>
-      induction y using TensorProduct.inductionOn with
+      induction y using TensorProduct.induction_on with
+      | zero => simp
       | tmul b w =>
           rw [mulSec_tmul, AffineBaseChange.presheafMapₗ_tmul,
             AffineBaseChange.presheafMapₗ_tmul, AffineBaseChange.presheafMapₗ_tmul, mulSec_tmul,
@@ -146,7 +148,8 @@ theorem presheafMapₗ_ιG (U : (Spec R).Opens) (x : Γ(Spec R, U) ⊗[R] M) :
         (AffineBaseChange.presheafMapₗ (ModuleCat.ofHom (ιG (R := R) M)) U x) =
       AffineBaseChange.presheafMapₗ (ModuleCat.ofHom (ιG (R := R) N)) U
         (AffineBaseChange.presheafMapₗ f U x) := by
-  induction x using TensorProduct.inductionOn with
+  induction x using TensorProduct.induction_on with
+  | zero => simp
   | tmul a m =>
       rw [AffineBaseChange.presheafMapₗ_tmul, AffineBaseChange.presheafMapₗ_tmul,
         AffineBaseChange.presheafMapₗ_tmul, AffineBaseChange.presheafMapₗ_tmul]
@@ -216,7 +219,7 @@ theorem symGen_symFunctorHom :
     symGen M ≫ (symFunctorHom f).app 1 = tilde.map f ≫ symGen N := by
   refine SheafOfModules.hom_ext (Stacks.hom_eq_of_app_eq (T := (tilde M).val)
     ((symAlgebra N).piece 1).isSheaf.isSeparated (AffineBaseChange.toTilde M) fun U x => ?_)
-  change ((symFunctorHom f).app 1).val.app U
+  show ((symFunctorHom f).app 1).val.app U
       ((symGen M).val.app U (Hom.app (AffineBaseChange.toTilde M) U x)) =
     (symGen N).val.app U ((tilde.map f).val.app U (Hom.app (AffineBaseChange.toTilde M) U x))
   rw [symGen_toTilde M U x, symFunctorHom_comparison, descGen_app,

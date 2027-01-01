@@ -128,7 +128,7 @@ spaces, and its converse).  See the module documentation. -/
 of D along the blowup is an effective Cartier divisor and that the inverse image of Z + D \
 along a morphism is one exactly when those of Z and of D are"]
 theorem isBlowupAlong_sumClosedSubspaces {𝔅 B' : AlgebraicSpaces B S hS}
-    (Z D : ClosedSubspaces B S hS 𝔅.obj)
+    (Z D : ClosedSubspaces B S hS 𝔅.1)
     (_hD : IsEffectiveCartierDivisor B S hS 𝔅 D)
     {b : B' ⟶ 𝔅} (hb : IsBlowupAlong B S hS Z b)
     (h0809 : IsPullbackDefined B S hS b D)
@@ -147,7 +147,7 @@ Blowups in a fixed centre are isomorphic over the base,
 `AlgebraicGeometry.Space.IsBlowupAlong.exists_iso`, so this follows from
 `AlgebraicGeometry.Space.isBlowupAlong_sumClosedSubspaces`. -/
 theorem exists_iso_blowup_sumClosedSubspaces {𝔅 B' : AlgebraicSpaces B S hS}
-    (Z D : ClosedSubspaces B S hS 𝔅.obj)
+    (Z D : ClosedSubspaces B S hS 𝔅.1)
     (hD : IsEffectiveCartierDivisor B S hS 𝔅 D)
     {b : B' ⟶ 𝔅} (hb : IsBlowupAlong B S hS Z b)
     (h0809 : IsPullbackDefined B S hS b D)

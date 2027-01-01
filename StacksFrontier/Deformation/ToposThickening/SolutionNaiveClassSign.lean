@@ -43,7 +43,7 @@ conormal map of the identity lift, and the two constructions read a conormal map
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedSite RingedToposHom)
+open AlgebraicGeometry (RingedTopos RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (inverseImageCommRingFunctor)
 open Stacks.Sites.FreeAlgebra Stacks.Sheaves.Differentials
 
@@ -51,7 +51,7 @@ universe t u v' u' w'
 
 namespace Deformation.ToposThickening.RingedToposExtensionProblem
 
-variable {X : RingedSite.{u, u, u}} {B : RingedSite.{u', v', w'}}
+variable {X : RingedTopos.{u, u, u}} {B : RingedTopos.{v', u', w'}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [B.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [B.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
@@ -82,11 +82,8 @@ namespace CompatibleFirstOrderThickening
 
 variable {S} (Q : S.squareZeroProblem.CompatibleFirstOrderThickening)
 
-omit [X.J.WEqualsLocallyBijective CommRingCat.{u}] [HasSheafify X.J AddCommGrpCat.{u}]
-    [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [X.J.HasSheafCompose (forget CommRingCat.{u})]
-    [(forget CommRingCat.{u}).ReflectsIsomorphisms] in
 /-- The presentation `f⁻¹𝒪_{B'}[𝒪'] ⟶ 𝒪` by the local sections of a solution is surjective. -/
-theorem isLocallySurjective_sectionsPresentation :
+instance isLocallySurjective_sectionsPresentation :
     Presheaf.IsLocallySurjective X.J
       (Stacks.SheafOfModules.presentation X.J
         ((inverseImageCommRingFunctor S.squareZeroProblem.f.toToposHom).obj
@@ -121,15 +118,10 @@ def sectionsLift :
   lift := 𝟙 _
   lift_comp := Category.id_comp _
 
-omit [X.J.WEqualsLocallyBijective CommRingCat.{u}] [HasSheafify X.J AddCommGrpCat.{u}]
-    [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [X.J.HasSheafCompose (forget CommRingCat.{u})]
-    [(forget CommRingCat.{u}).ReflectsIsomorphisms] in
 /-- The presentation of the sections pair datum is locally surjective. -/
-private theorem isLocallySurjective_sectionsPairDatum_presentation :
+private instance isLocallySurjective_sectionsPairDatum_presentation :
     Presheaf.IsLocallySurjective X.J (sectionsPairDatum Q).presentation.hom :=
   (sectionsPairDatum Q).isLocallySurjective
-
-attribute [local instance] isLocallySurjective_sectionsPairDatum_presentation
 
 omit [X.J.WEqualsLocallyBijective CommRingCat.{u}] [HasSheafify X.J AddCommGrpCat.{u}]
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [X.J.HasSheafCompose (forget CommRingCat.{u})]
@@ -176,18 +168,18 @@ omit [X.J.WEqualsLocallyBijective CommRingCat.{u}] [HasSheafify X.J AddCommGrpCa
 theorem sectionsPairDatum_conormalMap :
     (sectionsPairDatum Q).conormalMap = (sectionsLift Q).conormalHom := by
   refine Deformation.AlgebraExtension.GeneratorLift.conormal_ext fun U g => ?_
-  have hp : ((sectionsPairDatum Q).restrictedPresentation).hom.app U g.val = 0 :=
+  have hp : ((sectionsPairDatum Q).restrictedPresentation).hom.app U g.1 = 0 :=
     (congrArg ((Stacks.SheafOfModules.presentation X.J _ X.O
       S.squareZeroProblem.f.fSharpInverseImage _ Q.reductionSet).hom.app U)
-      (baseChange_squareZeroProblem_baseReduction_apply (S := S) _ U g.val)).trans g.property
+      (baseChange_squareZeroProblem_baseReduction_apply (S := S) _ U g.1)).trans g.2
   let p : Stacks.Sites.Conormal.kernelIdeal (sectionsPairDatum Q).restrictedPresentation.hom U :=
-    ⟨g.val, hp⟩
+    ⟨g.1, hp⟩
   have h₁ : (S.squareZeroProblem.trivialSolution S.isIso_squareZeroProblem_baseReduction).incl 0 =
       (sectionsPairDatum Q).lift₁.hom.app U p := by
     rw [CompatibleFirstOrderThickening.incl_zero, sectionsPairDatum_lift₁]
     change (0 : (sqZeroExtSheaf X.O S.squareZeroProblem.G).obj.obj U) =
       (sqZeroExtSheafInl X.O S.squareZeroProblem.G).hom.app U
-        (((sectionsPairDatum Q).restrictedPresentation).hom.app U g.val)
+        (((sectionsPairDatum Q).restrictedPresentation).hom.app U g.1)
     rw [hp, map_zero]
   have h₂ : Q.incl ((sectionsLift Q).restriction U g) = (sectionsPairDatum Q).lift₂.hom.app U p :=
     Deformation.AlgebraExtension.GeneratorLift.incl_restriction (sectionsLift Q) U g
@@ -196,12 +188,9 @@ theorem sectionsPairDatum_conormalMap :
   refine Eq.trans ?_ (key.trans
     (Deformation.AlgebraExtension.GeneratorLift.conormalHom_relClass (sectionsLift Q) U g).symm)
   congr 2
-  exact Subtype.ext (baseChange_squareZeroProblem_baseReduction_apply (S := S) _ U g.val).symm
+  exact Subtype.ext (baseChange_squareZeroProblem_baseReduction_apply (S := S) _ U g.1).symm
 
 end CompatibleFirstOrderThickening
-
-attribute [local instance]
-  CompatibleFirstOrderThickening.isLocallySurjective_sectionsPairDatum_presentation
 
 variable [HasDerivedCategory.{t} (Sheaf.targetModules.{u, u, u} X.J X.O)]
 
@@ -213,8 +202,8 @@ omit [X.J.HasSheafCompose (forget CommRingCat)] [(forget CommRingCat).ReflectsIs
 theorem solutionNaiveClass_eq_neg_extClass (P : S.CompatibleFirstOrderThickening) :
     S.solutionNaiveClass P =
       -Deformation.AlgebraExtension.extClass
-        (S.thickenedAlgebraExtension (S.solutionEquivSquareZero P).val) := by
-  let Q := (S.solutionEquivSquareZero P).val
+        (S.thickenedAlgebraExtension (S.solutionEquivSquareZero P).1) := by
+  let Q := (S.solutionEquivSquareZero P).1
   let d := CompatibleFirstOrderThickening.sectionsPairDatum Q
   refine (d.obstruction_eq_pairObstruction).symm.trans ?_
   rw [Deformation.AlgebraExtension.extClass_eq_of_lift

@@ -80,7 +80,7 @@ theorem qcGE_tensor_of_hasTorAmplitude (J : quasiCoherentDerivedCategory X) (a b
     (Stacks.Cohomology.TorAmplitude.derTensorSite X.toRingedSpace) J.obj E.obj a m
     (Stacks.Cohomology.TorAmplitude.hasTorAmplitudeGE_of_hasTorAmplitude X.toRingedSpace J.obj a b
       hJ) hE
-  change (((@curriedTensor (DerivedCategory X.Modules) _
+  show (((@curriedTensor (DerivedCategory X.Modules) _
     (Scheme.Modules.canonicalDerivedMonoidal X)).obj J.obj).obj E.obj).IsGE (m + a)
   rw [curriedTensor_canonicalDerivedMonoidal_eq, add_comm]
   exact h
@@ -118,7 +118,7 @@ theorem hasFiniteTorDimension_single_pushforward_structureSheaf_standard
   have hO : Stacks.Cohomology.TorAmplitude.HasFiniteTorDimension Y'.toRingedSpace
       ((DerivedCategory.singleFunctor (SheafOfModules.{u} Y'.ringCatSheaf) 0).obj
         (SheafOfModules.unit Y'.ringCatSheaf)) := by
-    refine ⟨0, 0, (hasTorAmplitude_iff_exists_flat_representative (X := Y'.toRingedSpace)
+    refine ⟨0, 0, (hasTorAmplitude_iff_exists_flat_representative
       _ 0 0 le_rfl).2 ⟨(CochainComplex.singleFunctor _ 0).obj
         (structureSheafModule
           Y'.toRingedSpace), fun i => ?_, fun i hi => ?_, ⟨?_⟩⟩⟩

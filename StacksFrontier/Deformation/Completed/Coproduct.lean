@@ -327,7 +327,7 @@ private noncomputable def binaryCoproductInclude {Λ : Type u} {k : Type w} [Com
     C ⟶ binaryCoproductObject A B := by
   let f := (binaryCoproductObjectι A B).comp i
   refine ⟨f, ?_, ?_⟩
-  · apply ((IsLocalRing.local_hom_tfae f.toRingHom).out 3 1).mp
+  · apply ((IsLocalRing.local_hom_TFAE f.toRingHom).out 3 1).mp
     rw [binaryCoproductObject_maximalIdeal]
     calc
       (IsLocalRing.maximalIdeal C).map f.toRingHom =
@@ -382,7 +382,8 @@ private theorem binaryTensorMap_residue {Λ : Type u} {k : Type w} [CommRing Λ]
     (residueAlgHom D).comp (binaryTensorMap A B f g) = tensorResidueMap A B := by
   apply AlgHom.ext
   intro z
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => simp
   | add x y hx hy => rw [map_add, map_add, hx, hy]
   | tmul a b =>
     simp [binaryTensorMap, tensorResidueMap, residueTensorMap, f.residue_comm a,
@@ -440,7 +441,7 @@ private noncomputable def binaryCoproductDesc {Λ : Type u} {k : Type w} [CommRi
       (IsScalarTower.toAlgHom Λ T (AdicCompletion I T)) = F
     exact extendAlgHom_comp_algebraMap I (IsLocalRing.maximalIdeal D) F hIJ
   have hlocal : IsLocalHom H.toRingHom := by
-    apply ((IsLocalRing.local_hom_tfae H.toRingHom).out 3 1).mp
+    apply ((IsLocalRing.local_hom_TFAE H.toRingHom).out 3 1).mp
     calc
       (IsLocalRing.maximalIdeal (binaryCoproductObject A B)).map H.toRingHom =
           I.map (H.toRingHom.comp (binaryCoproductObjectι A B).toRingHom) := by
@@ -498,7 +499,8 @@ private theorem tensor_algHom_ext {Λ A B C : Type*} [CommRing Λ] [CommRing A] 
       g.comp (Algebra.TensorProduct.includeRight (R := Λ) (A := A) (B := B))) : f = g := by
   apply AlgHom.ext
   intro z
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => simp
   | add x y hx hy => rw [map_add, map_add, hx, hy]
   | tmul a b =>
       have hmul : a ⊗ₜ[Λ] b =

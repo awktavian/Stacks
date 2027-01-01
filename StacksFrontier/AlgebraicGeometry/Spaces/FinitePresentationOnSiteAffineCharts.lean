@@ -57,8 +57,6 @@ charts cut out by the affine opens of any chart cover it.
 * [Stacks Project, Tag 01XZ](https://stacks.math.columbia.edu/tag/01XZ)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.moduleChartSections
-
 @[expose] public section
 
 open CategoryTheory Opposite
@@ -103,13 +101,13 @@ theorem hasFiniteGlobalPresentation_over_of_moduleFinitePresentation
     rwa [Fintype.linearCombination_apply] at h
   intro V hV τ hτ
   refine ⟨Sieve.ofArrows
-      (fun O : ULift.{u + 1} ((chartScheme V).affineOpens) => openChart B S hS F V O.down.val)
-      (fun O => openChartInclusion B S hS F V O.down.val),
+      (fun O : ULift.{u + 1} ((chartScheme V).affineOpens) => openChart B S hS F V O.down.1)
+      (fun O => openChartInclusion B S hS F V O.down.1),
     SmallEtale.ofArrows_openChart_affineOpens_mem B S hS F V, ?_⟩
   intro D g hg
   obtain ⟨O, h, rfl⟩ := (Sieve.mem_ofArrows_iff _ _ _).1 hg
-  let P := openChart B S hS F V O.down.val
-  let ι : P ⟶ V := openChartInclusion B S hS F V O.down.val
+  let P := openChart B S hS F V O.down.1
+  let ι : P ⟶ V := openChartInclusion B S hS F V O.down.1
   have hPaff : IsAffine ((SmallEtale.toOver B S hS F ⋙ BigFppfOver.toScheme B S hS).obj P) :=
     isAffine_chartScheme_openChart B S hS F V O.down
   let φ : P ⟶ C := ι ≫ hV
@@ -124,14 +122,14 @@ theorem hasFiniteGlobalPresentation_over_of_moduleFinitePresentation
       (Fin n → chartRing B S hS F hF P) := (Algebra.linearMap _ _).compLeft (Fin n)
   have hsq : ∀ q, rN (bT q) = bW (rP q) := by
     intro q
-    change rN (Fintype.linearCombination _ s q) = Fintype.linearCombination _ _ (rP q)
+    show rN (Fintype.linearCombination _ s q) = Fintype.linearCombination _ _ (rP q)
     rw [Fintype.linearCombination_apply, map_sum, Fintype.linearCombination_apply]
     exact Finset.sum_congr rfl fun l _ => map_smul rN (q l) (s l)
   have hPbij : Function.Bijective (rP.liftBaseChange (chartRing B S hS F hF P)) := by
     refine Module.BaseChange.bijective_liftBaseChange_of_basis
       (Pi.basisFun (chartRing B S hS F hF C) (Fin n))
       (Pi.basisFun (chartRing B S hS F hF P) (Fin n)) rP fun l => funext fun j => ?_
-    change algebraMap (chartRing B S hS F hF C) (chartRing B S hS F hF P)
+    show algebraMap (chartRing B S hS F hF C) (chartRing B S hS F hF P)
         (Pi.basisFun (chartRing B S hS F hF C) (Fin n) l j) =
       Pi.basisFun (chartRing B S hS F hF P) (Fin n) l j
     rw [Pi.basisFun_apply, Pi.basisFun_apply]
@@ -144,7 +142,7 @@ theorem hasFiniteGlobalPresentation_over_of_moduleFinitePresentation
   -- The relation, restricted to `P`.
   let z : Fin n → chartRing B S hS F hF P := fun i => chartRestrict (hF := hF) ι (τ i)
   have hz : bW z = 0 := by
-    change Fintype.linearCombination _ _ z = 0
+    show Fintype.linearCombination _ _ z = 0
     rw [Fintype.linearCombination_apply]
     have h0 := congrArg (chartRestrictLinear G ι) hτ
     rw [map_zero, map_sum] at h0
@@ -176,12 +174,12 @@ theorem hasFiniteGlobalPresentation_over_of_moduleFinitePresentation
   have hi := congrArg (fun w : Fin n → chartRing B S hS F hF P => chartRestrict (hF := hF) h (w i))
     hd'
   simp only [Finset.sum_apply, Pi.smul_apply, map_sum, smul_eq_mul, map_mul] at hi
-  change ∑ k, chartRestrict (hF := hF) h (d' k) *
+  show ∑ k, chartRestrict (hF := hF) h (d' k) *
       chartRestrict (hF := hF) ((h ≫ ι) ≫ hV) (r k i) =
     chartRestrict (hF := hF) (h ≫ ι) (τ i)
   refine Eq.trans (Finset.sum_congr rfl fun k _ => ?_) (Eq.trans hi ?_)
   · congr 1
-  · change chartRestrict (hF := hF) h (chartRestrict (hF := hF) ι (τ i)) =
+  · show chartRestrict (hF := hF) h (chartRestrict (hF := hF) ι (τ i)) =
       chartRestrict (hF := hF) (h ≫ ι) (τ i)
     exact (RingHom.congr_fun (chartRestrict_comp (hF := hF) ι h) (τ i)).symm
 
@@ -198,8 +196,8 @@ theorem isFinitePresentationOnSite_of_forall_affine_moduleFinitePresentation
         Module.FinitePresentation (chartRing B S hS F hF C) (G.val.obj (op C))) :
     SheafOfModules.IsFinitePresentationOnSite G := by
   refine ⟨fun U => ⟨ULift.{u + 1} ((chartScheme U).affineOpens),
-    fun O => openChart B S hS F U O.down.val,
-    fun O => openChartInclusion B S hS F U O.down.val,
+    fun O => openChart B S hS F U O.down.1,
+    fun O => openChartInclusion B S hS F U O.down.1,
     SmallEtale.ofArrows_openChart_affineOpens_mem B S hS F U, fun O => ?_⟩⟩
   exact hasFiniteGlobalPresentation_over_of_moduleFinitePresentation B S hS F hF G hG _
     (isAffine_chartScheme_openChart B S hS F U O.down)
@@ -231,11 +229,11 @@ global sections of the chart restriction, linearly over the functions on the cha
 (`AlgebraicGeometry.Space.chartRestrictionSheafTopEquiv`), and on an affine scheme the global
 sections of a module of finite presentation are finitely presented. -/
 theorem moduleFinitePresentation_sections_of_isFinitePresentation_restrictToChart
-    (M : Modules.{u, u} B S hS X.obj X.property)
-    (C : SmallEtale B S hS X.obj)
-    (hC : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj C))
-    (hfp : (restrictToChart B S hS X.property M C).IsFinitePresentation) :
-    Module.FinitePresentation (chartRing B S hS X.obj X.property C) (M.val.obj (op C)) := by
+    (M : Modules.{u, u} B S hS X.1 X.2) (hqc : M.IsQuasicoherentOnSite)
+    (C : SmallEtale B S hS X.1)
+    (hC : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj C))
+    (hfp : (restrictToChart B S hS X.2 M C).IsFinitePresentation) :
+    Module.FinitePresentation (chartRing B S hS X.1 X.2 C) (M.val.obj (op C)) := by
   have : IsAffine (chartScheme C) := hC
   have : (chartRestrictionSheaf B S hS X M C).IsFinitePresentation :=
     SheafOfModules.IsFinitePresentation.of_iso hfp
@@ -252,13 +250,12 @@ presentation on the small étale site.**  This is the converse of
 over every affine étale chart are finitely presented, and a finite presentation of them descends
 to a finite global presentation on the slice at the chart. -/
 theorem isFinitePresentationOnSite_of_isFinitePresentationOnCharts
-    (M : Modules.{u, u} B S hS X.obj X.property) (hqc : M.IsQuasicoherentOnSite)
-    (hfp : IsFinitePresentationOnCharts B S hS X.property M) :
+    (M : Modules.{u, u} B S hS X.1 X.2) (hqc : M.IsQuasicoherentOnSite)
+    (hfp : IsFinitePresentationOnCharts B S hS X.2 M) :
     SheafOfModules.IsFinitePresentationOnSite M :=
-  (isFinitePresentationOnSite_iff_forall_affine_moduleFinitePresentation B S hS X.obj
-      X.property M hqc).2
+  (isFinitePresentationOnSite_iff_forall_affine_moduleFinitePresentation B S hS X.1 X.2 M hqc).2
     fun C hC =>
-      moduleFinitePresentation_sections_of_isFinitePresentation_restrictToChart X M C hC
+      moduleFinitePresentation_sections_of_isFinitePresentation_restrictToChart X M hqc C hC
         (hfp C)
 
 /-- **For a quasi-coherent module, finite presentation on the small étale site is finite
@@ -270,9 +267,8 @@ property of the corresponding module on the scheme (the scheme case being Stacks
 finite presentation on the small etale site is finite presentation of its restriction to every \
 etale scheme chart, read on the Zariski site of the chart (items (2) and (4) of the section)"]
 theorem isFinitePresentationOnSite_iff_isFinitePresentationOnCharts
-    (M : Modules.{u, u} B S hS X.obj X.property) (hqc : M.IsQuasicoherentOnSite) :
-    SheafOfModules.IsFinitePresentationOnSite M ↔
-      IsFinitePresentationOnCharts B S hS X.property M :=
+    (M : Modules.{u, u} B S hS X.1 X.2) (hqc : M.IsQuasicoherentOnSite) :
+    SheafOfModules.IsFinitePresentationOnSite M ↔ IsFinitePresentationOnCharts B S hS X.2 M :=
   ⟨isFinitePresentationOnCharts_of_isFinitePresentationOnSite B S hS X M hqc,
     isFinitePresentationOnSite_of_isFinitePresentationOnCharts X M hqc⟩
 

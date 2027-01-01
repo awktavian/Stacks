@@ -59,10 +59,6 @@ followed by the counit `c^*c_*Ker(i^♯) ⟶ Ker(i^♯)`.
 * [Stacks Project, Tag 09RS](https://stacks.math.columbia.edu/tag/09RS)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.preservesZeroMorphisms_modulePullback
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -78,13 +74,13 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The degree-one kernel ideal sheaf of a morphism, as an `𝒪`-module of the target. -/
 noncomputable abbrev kerIdealOneModule {Y' X' : AlgebraicSpaces B S hS} (f : Y' ⟶ X') :
-    Modules.{u, u} B S hS X'.obj X'.property :=
+    Modules.{u, u} B S hS X'.1 X'.2 :=
   (kernelIdealSheafZPow B S hS f 1).toSheafOfModules
 
 /-- Membership in the first power of the kernel ideal sheaf is membership in the kernel ideal
 sheaf. -/
 theorem mem_kernelIdealSheafZPow_one_iff {Y' X' : AlgebraicSpaces B S hS} (f : Y' ⟶ X')
-    (V : (SmallEtale B S hS X'.obj)ᵒᵖ) (a : ToType ((structureRingSheaf B S hS X').obj.obj V)) :
+    (V : (SmallEtale B S hS X'.1)ᵒᵖ) (a : ToType ((structureRingSheaf B S hS X').obj.obj V)) :
     a ∈ (kernelIdealSheafZPow B S hS f 1).obj V ↔ a ∈ (kernelIdealSheaf B S hS f).obj V := by
   rw [kernelIdealSheafZPow_one]
 
@@ -115,7 +111,7 @@ theorem kernelIdealSheafPushforwardMap_eq :
 
 /-- The chart projections of the map into the direct image are pullback of regular functions
 along the induced morphisms of charts. -/
-theorem moduleChartProjection_kernelIdealSheafPushforwardMap (V : SmallEtale B S hS U.obj)
+theorem moduleChartProjection_kernelIdealSheafPushforwardMap (V : SmallEtale B S hS U.1)
     (j : StructuredArrow (op (chartBaseChange B S hS c V)) (comparisonFunctor B S hS Y).op)
     (x : (kerIdealOneModule B S hS (i ≫ c)).val.obj (op V)) :
     (moduleChartProjection B S hS c V j).app
@@ -126,30 +122,30 @@ theorem moduleChartProjection_kernelIdealSheafPushforwardMap (V : SmallEtale B S
 
 /-- The kernel of the map into the direct image is `Ker(c^♯)`: a section of `Ker((i ≫ c)^♯)` is
 sent to zero exactly when it is killed by `c^♯`. -/
-theorem kernelIdealSheafPushforwardMap_app_eq_zero_iff (V : SmallEtale B S hS U.obj)
+theorem kernelIdealSheafPushforwardMap_app_eq_zero_iff (V : SmallEtale B S hS U.1)
     (x : (kerIdealOneModule B S hS (i ≫ c)).val.obj (op V)) :
     (kernelIdealSheafPushforwardMap B S hS i c).val.app (op V) x = 0 ↔
-      x.val ∈ (kernelIdealSheaf B S hS c).obj (op V) := by
+      x.1 ∈ (kernelIdealSheaf B S hS c).obj (op V) := by
   have hq0 : (kernelIdealSheafPushforwardMap B S hS i c).val.app (op V) 0 = 0 := map_zero _
   have hproj : ∀ (j : StructuredArrow (op (chartBaseChange B S hS c V))
       (comparisonFunctor B S hS Y).op)
       (y : (kerIdealOneModule B S hS (i ≫ c)).val.obj (op V)),
       ((moduleChartProjection B S hS c V j).app
         (moduleSetSheaf B S hS Y (kerIdealOneModule B S hS i))
-        ((kernelIdealSheafPushforwardMap B S hS i c).val.app (op V) y)).val =
-        chartPullbackRingHom B S hS c V j y.val := fun j y =>
+        ((kernelIdealSheafPushforwardMap B S hS i c).val.app (op V) y)).1 =
+        chartPullbackRingHom B S hS c V j y.1 := fun j y =>
     (congrArg Subtype.val
       (moduleChartProjection_kernelIdealSheafPushforwardMap B S hS i c V j y)).trans rfl
-  refine ⟨fun h ↦ (mem_ker_structureSharp_iff B S hS c V x.val).2 fun j ↦ ?_, fun h ↦ ?_⟩
+  refine ⟨fun h ↦ (mem_ker_structureSharp_iff B S hS c V x.1).2 fun j ↦ ?_, fun h ↦ ?_⟩
   · have h' := congrArg (fun z => ((moduleChartProjection B S hS c V j).app
-      (moduleSetSheaf B S hS Y (kerIdealOneModule B S hS i)) z).val)
+      (moduleSetSheaf B S hS Y (kerIdealOneModule B S hS i)) z).1)
       (h.trans hq0.symm)
     rw [hproj, hproj] at h'
     exact RingHom.mem_ker.2 (h'.trans (map_zero (chartPullbackRingHom B S hS c V j)))
   · refine Eq.trans ?_ hq0
     refine moduleChartProjection_ext B S hS c V _ fun j => Subtype.ext ?_
     rw [hproj, hproj]
-    exact ((mem_ker_structureSharp_iff B S hS c V x.val).1 h j).trans (map_zero _).symm
+    exact ((mem_ker_structureSharp_iff B S hS c V x.1).1 h j).trans (map_zero _).symm
 
 /-- The inclusion of `Ker(c^♯)` into `Ker((i ≫ c)^♯)`, in degree one. -/
 noncomputable abbrev kernelIdealSheafCompInclusion :
@@ -157,9 +153,9 @@ noncomputable abbrev kernelIdealSheafCompInclusion :
   (kernelIdealGradedAlgebraCompHom B S hS i c i c rfl).app 1
 
 /-- The inclusion does not change the underlying regular function. -/
-theorem kernelIdealSheafCompInclusion_app_coe (V : SmallEtale B S hS U.obj)
+theorem kernelIdealSheafCompInclusion_app_coe (V : SmallEtale B S hS U.1)
     (x : (kerIdealOneModule B S hS c).val.obj (op V)) :
-    ((kernelIdealSheafCompInclusion B S hS i c).val.app (op V) x).val = x.val :=
+    ((kernelIdealSheafCompInclusion B S hS i c).val.app (op V) x).1 = x.1 :=
   SheafOfModules.reesGradedAlgebraHomOfLe_app_coe _ _ _ _ 1 (op V) x
 
 /-- The short complex on `U` is a complex. -/
@@ -170,11 +166,10 @@ theorem kernelIdealSheafCompInclusion_comp_pushforwardMap :
   refine ((kernelIdealSheafPushforwardMap_app_eq_zero_iff B S hS i c V.unop _).2 ?_).trans rfl
   exact (congrArg (· ∈ (kernelIdealSheaf B S hS c).obj V)
     (kernelIdealSheafCompInclusion_app_coe B S hS i c V.unop x)).mpr
-    ((mem_kernelIdealSheafZPow_one_iff B S hS c V x.val).1 x.property)
+    ((mem_kernelIdealSheafZPow_one_iff B S hS c V x.1).1 x.2)
 
 /-- The short complex `Ker(c^♯) ⟶ Ker((i ≫ c)^♯) ⟶ c_*Ker(i^♯)` of `𝒪_U`-modules. -/
-noncomputable abbrev kernelIdealSheafShortComplex : ShortComplex (Modules.{u, u} B S hS U.obj
-    U.property) :=
+noncomputable abbrev kernelIdealSheafShortComplex : ShortComplex (Modules.{u, u} B S hS U.1 U.2) :=
   ShortComplex.mk (kernelIdealSheafCompInclusion B S hS i c)
     (kernelIdealSheafPushforwardMap B S hS i c)
     (kernelIdealSheafCompInclusion_comp_pushforwardMap B S hS i c)
@@ -185,9 +180,9 @@ theorem kernelIdealSheafShortComplex_exact :
   rw [← Stacks.SheafOfModules.exact_iff_toSheaf_exact]
   apply Stacks.AbelianSheaves.exact_of_locallyLiftable
   intro V z hz
-  refine ⟨⊤, (SmallEtale.topology B S hS U.obj).top_mem V, fun W p _ => ?_⟩
+  refine ⟨⊤, (SmallEtale.topology B S hS U.1).top_mem V, fun W p _ => ?_⟩
   have hmemV := (kernelIdealSheafPushforwardMap_app_eq_zero_iff B S hS i c V z).1 hz
-  have hmem : ((structureRingSheaf B S hS U).obj.map p.op).hom z.val ∈
+  have hmem : ((structureRingSheaf B S hS U).obj.map p.op).hom z.1 ∈
       (kernelIdealSheafZPow B S hS c 1).obj (op W) :=
     (mem_kernelIdealSheafZPow_one_iff B S hS c (op W) _).2
       (mem_ker_structureSharp_app_map B S hS c p.op _ hmemV)
@@ -196,14 +191,13 @@ theorem kernelIdealSheafShortComplex_exact :
 /-- The chart projections of the direct image of an inclusion of a sheaf of ideals are the
 underlying sections of the chart projections. -/
 theorem moduleChartProjection_modulePushforward_map_ι
-    (N : (SheafOfModules.unit (structureRingSheaf B S hS Y)).Submodule) (V : SmallEtale B S
-        hS U.obj)
+    (N : (SheafOfModules.unit (structureRingSheaf B S hS Y)).Submodule) (V : SmallEtale B S hS U.1)
     (j : StructuredArrow (op (chartBaseChange B S hS c V)) (comparisonFunctor B S hS Y).op)
     (x : ((modulePushforward B S hS c).obj N.toSheafOfModules).val.obj (op V)) :
     (moduleChartProjection B S hS c V j).app (structureSetSheaf B S hS Y)
       (((modulePushforward B S hS c).map N.ι).val.app (op V) x) =
     ((moduleChartProjection B S hS c V j).app
-      (moduleSetSheaf B S hS Y N.toSheafOfModules) x).val := by
+      (moduleSetSheaf B S hS Y N.toSheafOfModules) x).1 := by
   have h := ConcreteCategory.congr_hom
     ((moduleChartProjection B S hS c V j).naturality
       ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)).map N.ι)) x
@@ -218,8 +212,8 @@ theorem epi_kernelIdealSheafPushforwardMap (hc : IsClosedImmersion B S hS c.hom)
     ((modulePushforward B S hS c).map N.ι).val.app (op V) t
   have hsurj : Sheaf.IsLocallySurjective (structureSharp B S hS c) :=
     isLocallySurjective_structureSharp B S hS c hc
-  refine (SmallEtale.topology B S hS U.obj).superset_covering ?_
-    (Presheaf.imageSieve_mem (SmallEtale.topology B S hS U.obj) (structureSharp B S hS c).hom T)
+  refine (SmallEtale.topology B S hS U.1).superset_covering ?_
+    (Presheaf.imageSieve_mem (SmallEtale.topology B S hS U.1) (structureSharp B S hS c).hom T)
   rintro W m ⟨s, hs⟩
   let tW : ((modulePushforward B S hS c).obj N.toSheafOfModules).val.obj (op W) :=
     ((modulePushforward B S hS c).obj N.toSheafOfModules).val.map m.op t
@@ -227,7 +221,7 @@ theorem epi_kernelIdealSheafPushforwardMap (hc : IsClosedImmersion B S hS c.hom)
       (comparisonFunctor B S hS Y).op),
       chartPullbackRingHom B S hS c W j s =
         ((moduleChartProjection B S hS c W j).app
-          (moduleSetSheaf B S hS Y N.toSheafOfModules) tW).val := fun j => by
+          (moduleSetSheaf B S hS Y N.toSheafOfModules) tW).1 := fun j => by
     have h1 := moduleChartProjection_app_structureSharp B S hS c W j s
     have h2 : ((modulePushforward B S hS c).map N.ι).val.app (op W) tW =
         (structureRingSheafDirectImage B S hS c).obj.map m.op T :=
@@ -236,12 +230,12 @@ theorem epi_kernelIdealSheafPushforwardMap (hc : IsClosedImmersion B S hS c.hom)
     exact h1.symm.trans (congrArg _ hs)
   have hmem : s ∈ (kernelIdealSheaf B S hS (i ≫ c)).obj (op W) := by
     refine (mem_ker_structureSharp_iff B S hS (i ≫ c) W s).2 fun k => ?_
-    have hg' : ((unop k.right).obj.hom ≫ i.hom) ≫ c.hom =
-        yoneda.map (chartBaseChangeMap B S hS (i ≫ c) W k) ≫ W.obj.hom :=
+    have hg' : ((unop k.right).1.hom ≫ i.hom) ≫ c.hom =
+        yoneda.map (chartBaseChangeMap B S hS (i ≫ c) W k) ≫ W.1.hom :=
       (Category.assoc _ _ _).trans (chartDiagramOfIndex B S hS (i ≫ c) W k).comm
-    obtain ⟨ℓ, hℓsnd, hℓfst⟩ : ∃ ℓ : (unop k.right).obj.left ⟶ hc.rep.pullback W.obj.hom,
-        ℓ ≫ hc.rep.snd W.obj.hom = chartBaseChangeMap B S hS (i ≫ c) W k ∧
-          yoneda.map ℓ ≫ hc.rep.fst W.obj.hom = (unop k.right).obj.hom ≫ i.hom :=
+    obtain ⟨ℓ, hℓsnd, hℓfst⟩ : ∃ ℓ : (unop k.right).1.left ⟶ hc.rep.pullback W.1.hom,
+        ℓ ≫ hc.rep.snd W.1.hom = chartBaseChangeMap B S hS (i ≫ c) W k ∧
+          yoneda.map ℓ ≫ hc.rep.fst W.1.hom = (unop k.right).1.hom ≫ i.hom :=
       ⟨_, hc.rep.lift_snd _ _ hg', hc.rep.lift_fst _ _ hg'⟩
     have hj₀ := chartBaseChangeMap_chartBaseChangeArrow B S hS c hc.rep W
     have hK : chartPullbackRingHom B S hS c W (chartBaseChangeArrow B S hS c hc.rep W) s ∈
@@ -249,7 +243,7 @@ theorem epi_kernelIdealSheafPushforwardMap (hc : IsClosedImmersion B S hS c.hom)
       rw [hE1]
       exact (mem_kernelIdealSheafZPow_one_iff B S hS i _ _).1 (Subtype.prop _)
     have hkill := kernelIdealSheaf_le_ker_of_lift B S hS i
-      ((smallBaseChange B S hS c hc.rep).obj W) _ (unop k.right).obj.hom hℓfst hK
+      ((smallBaseChange B S hS c hc.rep).obj W) _ (unop k.right).1.hom hℓfst hK
     have hkill' : (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map ℓ).op).hom
         (chartPullbackRingHom B S hS c W (chartBaseChangeArrow B S hS c hc.rep W) s) = 0 := hkill
     refine RingHom.mem_ker.2 (Eq.trans ?_ hkill')
@@ -281,7 +275,7 @@ theorem kernelIdealSheafPullbackMap_eq :
 
 /-- The short complex `c^*Ker(c^♯) ⟶ c^*Ker((i ≫ c)^♯) ⟶ Ker(i^♯)` of `𝒪_Y`-modules. -/
 noncomputable abbrev kernelIdealSheafPullbackShortComplex :
-    ShortComplex (Modules.{u, u} B S hS Y.obj Y.property) :=
+    ShortComplex (Modules.{u, u} B S hS Y.1 Y.2) :=
   ShortComplex.mk ((modulePullback B S hS c).map (kernelIdealSheafCompInclusion B S hS i c))
     (kernelIdealSheafPullbackMap B S hS i c) (by
       rw [kernelIdealSheafPullbackMap_eq, ← Functor.map_comp_assoc,
@@ -301,7 +295,7 @@ noncomputable abbrev kernelIdealSheafShortComplexPullbackHom :
 /-- The inverse image along `f` of an exact short complex of modules whose second map is
 surjective is exact. -/
 private theorem exact_map_modulePullback {Y' X' : AlgebraicSpaces B S hS} (f : Y' ⟶ X')
-    (T : ShortComplex (Modules.{u, u} B S hS X'.obj X'.property)) (hT : T.Exact) (hg : Epi T.g) :
+    (T : ShortComplex (Modules.{u, u} B S hS X'.1 X'.2)) (hT : T.Exact) (hg : Epi T.g) :
     (T.map (modulePullback B S hS f)).Exact := by
   have : PreservesColimitsOfSize.{0, 0} (modulePullback B S hS f) :=
     (modulePullbackAdjunction B S hS f).leftAdjoint_preservesColimits
@@ -315,23 +309,14 @@ theorem kernelIdealSheafPullbackShortComplex_exact (hc : IsClosedImmersion B S h
   have hq := epi_kernelIdealSheafPushforwardMap B S hS i c hc
   have h₁ : ((kernelIdealSheafShortComplex B S hS i c).map (modulePullback B S hS c)).Exact :=
     exact_map_modulePullback B S hS c _ (kernelIdealSheafShortComplex_exact B S hS i c) hq
-  have hcounit :
-      IsIso ((modulePullbackAdjunction B S hS c).counit.app (kerIdealOneModule B S hS i)) :=
+  have : IsIso ((modulePullbackAdjunction B S hS c).counit.app (kerIdealOneModule B S hS i)) :=
     isIso_modulePullbackAdjunction_counit B S hS c hc _
   have : (modulePullback B S hS c).PreservesEpimorphisms :=
     preservesEpimorphisms_modulePullback B S hS c
-  have : Epi ((modulePullback B S hS c).map (kernelIdealSheafPushforwardMap B S hS i c)) :=
-    (modulePullback B S hS c).map_epi _
-  have : Epi (kernelIdealSheafShortComplexPullbackHom B S hS i c).τ₁ := inferInstanceAs (Epi (𝟙 _))
-  have : IsIso (kernelIdealSheafShortComplexPullbackHom B S hS i c).τ₂ :=
-    inferInstanceAs (IsIso (𝟙 _))
-  have : Mono (kernelIdealSheafShortComplexPullbackHom B S hS i c).τ₃ := IsIso.mono_of_iso _
   refine ⟨(ShortComplex.exact_iff_of_epi_of_isIso_of_mono
     (kernelIdealSheafShortComplexPullbackHom B S hS i c)).1 h₁, ?_⟩
-  have : Epi ((modulePullbackAdjunction B S hS c).counit.app (kerIdealOneModule B S hS i)) :=
-    @IsIso.epi_of_iso _ _ _ _ _ hcounit
   rw [kernelIdealSheafPullbackMap_eq]
-  exact epi_comp _ _
+  infer_instance
 
 /-! ### The conormal sequence of a morphism followed by a closed immersion -/
 
@@ -386,7 +371,7 @@ theorem kernelConormalSequenceFirstMap_comp_secondMap :
 /-- The conormal sequence `i^*𝒞_{Y/U} ⟶ 𝒞_{Z/U} ⟶ 𝒞_{Z/Y}` of `i : Z ⟶ Y` and `c : Y ⟶ U`, in
 the kernel-ideal form. -/
 noncomputable abbrev kernelConormalSequenceShortComplex :
-    ShortComplex (Modules.{u, u} B S hS Z.obj Z.property) :=
+    ShortComplex (Modules.{u, u} B S hS Z.1 Z.2) :=
   ShortComplex.mk _ _ (kernelConormalSequenceFirstMap_comp_secondMap B S hS i c)
 
 /-- The comparison of the conormal sequence with the inverse image along `i` of the short
@@ -411,19 +396,10 @@ theorem kernelConormalSequenceShortComplex_exact (hc : IsClosedImmersion B S hS 
   have h₁ : ((kernelIdealSheafPullbackShortComplex B S hS i c).map
       (modulePullback B S hS i)).Exact :=
     exact_map_modulePullback B S hS i _ hY hepi
-  have : Epi ((modulePullback B S hS i).map (kernelIdealSheafPullbackMap B S hS i c)) :=
-    (modulePullback B S hS i).map_epi _
-  have : Epi (kernelConormalSequenceShortComplexHom B S hS i c).τ₁ := inferInstanceAs (Epi (𝟙 _))
-  have : IsIso (kernelConormalSequenceShortComplexHom B S hS i c).τ₂ :=
-    inferInstanceAs (IsIso ((modulePullbackCompIso B S hS i c).inv.app
-      (kerIdealOneModule B S hS (i ≫ c))))
-  have : Mono (kernelConormalSequenceShortComplexHom B S hS i c).τ₃ := inferInstanceAs (Mono (𝟙 _))
   refine ⟨(ShortComplex.exact_iff_of_epi_of_isIso_of_mono
     (kernelConormalSequenceShortComplexHom B S hS i c)).2 h₁, ?_⟩
-  have : Epi ((modulePullbackCompIso B S hS i c).inv.app (kerIdealOneModule B S hS (i ≫ c))) :=
-    @IsIso.epi_of_iso _ _ _ _ _ (((modulePullbackCompIso B S hS i c).app _).isIso_inv)
   rw [kernelConormalSequenceSecondMap_eq]
-  exact epi_comp _ _
+  infer_instance
 
 end Pushforward
 

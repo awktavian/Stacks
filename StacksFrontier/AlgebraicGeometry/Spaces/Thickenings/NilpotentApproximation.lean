@@ -11,7 +11,6 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.LocallyPrincipalPullback
 public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.QuasiCompactImageIdeal
 public import StacksFrontier.AlgebraicGeometry.Spaces.ReducedClosedSubspace
 public import StacksFrontier.AlgebraicGeometry.Spaces.SurjectiveOnPoints
-public import Mathlib.RingTheory.Noetherian.Nilpotent
 
 /-!
 # A closed subspace with all the points of a separated space, as a limit of finite-order ones
@@ -135,7 +134,7 @@ theorem isClosedImmersion_toScheme_map_idealChartι
     (J : Ideal Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)) :
     AlgebraicGeometry.IsClosedImmersion
       ((BigFppfOver.toScheme B S hS).map (idealChartι B S hS J)) := by
-  change AlgebraicGeometry.IsClosedImmersion (idealSubobject B S hS J).arrow
+  show AlgebraicGeometry.IsClosedImmersion (idealSubobject B S hS J).arrow
   rw [← Subobject.underlyingIso_hom_comp_eq_mk]
   infer_instance
 
@@ -178,26 +177,26 @@ end Chart
 section Image
 
 variable (W : AlgebraicSpaces B S hS) {V : BigFppfOver B S hS}
-  [IsAffine ((BigFppfOver.toScheme B S hS).obj V)] (φ : yoneda.obj V ⟶ W.obj)
+  [IsAffine ((BigFppfOver.toScheme B S hS).obj V)] (φ : yoneda.obj V ⟶ W.1)
 
 /-- The composite `V(J) ⟶ V ⟶ W` of the inclusion of the closed subscheme cut out by `J` with
 the chart. -/
 noncomputable abbrev idealChartToSpace (J : Ideal Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)) :
-    yoneda.obj (idealChart B S hS J) ⟶ W.obj :=
+    yoneda.obj (idealChart B S hS J) ⟶ W.1 :=
   yoneda.map (idealChartι B S hS J) ≫ φ
 
 /-- The scheme-theoretic image in `W` of `V(J) ⟶ V ⟶ W`. -/
 noncomputable abbrev idealImage (J : Ideal Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)) :
-    ClosedSubspaces B S hS W.obj :=
-  schemeTheoreticImage B S hS (idealChartToSpace B S hS W φ J) W.property
+    ClosedSubspaces B S hS W.1 :=
+  schemeTheoreticImage B S hS (idealChartToSpace B S hS W φ J) W.2
 
 /-- The morphism `V(J) ⟶ W` is quasi-compact, `V(J)` being affine and `W` quasi-separated
 (Stacks 073B, part (1)). -/
 theorem isQuasiCompact_idealChartToSpace
-    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal W.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal W.1)
     (J : Ideal Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)) :
     IsQuasiCompact B S hS (idealChartToSpace B S hS W φ J) :=
-  isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal W.property hqs
+  isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal W.2 hqs
     (isQuasiCompact_yoneda_of_compact B S hS _ inferInstance) _
 
 variable {φ} (he : (MorphismProperty.presheaf (MorphismProperty.inverseImage
@@ -205,7 +204,7 @@ variable {φ} (he : (MorphismProperty.presheaf (MorphismProperty.inverseImage
 
 /-- The defining ideal of a closed subspace of `W` on the chart `V`, as an ideal of the global
 functions on the affine scheme `V`. -/
-noncomputable abbrev chartIdealAt (Z : ClosedSubspaces B S hS W.obj) :
+noncomputable abbrev chartIdealAt (Z : ClosedSubspaces B S hS W.1) :
     Ideal Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) :=
   definingIdealAt B S hS W Z (op (chartOfSurjectiveEtale B S hS W he))
 
@@ -214,12 +213,12 @@ ideal of the scheme-theoretic image of `V(J) ⟶ W` is the kernel of pullback of
 functions along the projection `V(J) ×_W V ⟶ V`: Stacks 082Z, part (2), for this
 quasi-compact morphism. -/
 theorem definingIdealAt_idealImage
-    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal W.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal W.1)
     (J : Ideal Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)) :
     definingIdealAt B S hS W (idealImage B S hS W φ J)
         (op (chartOfSurjectiveEtale B S hS W he)) =
       RingHom.ker (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-        ((relativelyRepresentable_of_isAlgebraicSpace B S hS W.property
+        ((relativelyRepresentable_of_isAlgebraicSpace B S hS W.2
           (idealChartToSpace B S hS W φ J)).snd φ)).op).hom := by
   have h := congrArg (fun N => N.obj (op (chartOfSurjectiveEtale B S hS W he)))
     (definingIdealSheaf_schemeTheoreticImage_eq_kernelIdealSheaf B S hS
@@ -229,8 +228,7 @@ theorem definingIdealAt_idealImage
       (isQuasiCompact_idealChartToSpace B S hS W φ hqs J))
   refine h.trans ?_
   rw [kernelIdealSheaf_obj, ker_structureSharp_eq B S hS _
-    (relativelyRepresentable_of_isAlgebraicSpace B S hS W.property
-        (idealChartToSpace B S hS W φ J)),
+    (relativelyRepresentable_of_isAlgebraicSpace B S hS W.2 (idealChartToSpace B S hS W φ J)),
     chartPullbackRingHom_chartBaseChangeArrow]
   rfl
 
@@ -246,12 +244,12 @@ private theorem ker_Γ_map_toScheme_le_comp {X Y T : BigFppfOver B S hS} (a : X 
 `V(J)` maps into `V(J) ×_W V` by its two inclusions into `V`, so a function on `V` vanishing on
 `V(J) ×_W V` vanishes on `V(J)`. -/
 theorem definingIdealAt_idealImage_le
-    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal W.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal W.1)
     (J : Ideal Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)) :
     definingIdealAt B S hS W (idealImage B S hS W φ J)
         (op (chartOfSurjectiveEtale B S hS W he)) ≤ J := by
   rw [definingIdealAt_idealImage B S hS W he hqs J]
-  set hr := relativelyRepresentable_of_isAlgebraicSpace B S hS W.property
+  set hr := relativelyRepresentable_of_isAlgebraicSpace B S hS W.2
     (idealChartToSpace B S hS W φ J)
   have hδ : idealChartι B S hS J = hr.lift' (𝟙 _) (idealChartι B S hS J) (by simp) ≫ hr.snd φ :=
     (hr.lift'_snd _ _ _).symm
@@ -264,16 +262,16 @@ variable {W} (hs : (MorphismProperty.presheaf (MorphismProperty.inverseImage
 /-- **The chart ideal of a closed subspace is invariant.** Its extensions along the two
 projections of `R = V ×_W V` agree, as ideals of the global functions of the affine scheme `R`. -/
 theorem map_definingIdealAt_atlasRelationTarget_eq
-    (Z : ClosedSubspaces B S hS W.obj)
+    (Z : ClosedSubspaces B S hS W.1)
     [IsAffine ((BigFppfOver.toScheme B S hS).obj (atlasRelation B S hS hs))] :
     (chartIdealAt B S hS W he Z).map
         ((BigFppfOver.toScheme B S hS).map (atlasRelationTarget B S hS hs)).appTop.hom =
       (chartIdealAt B S hS W he Z).map
         ((BigFppfOver.toScheme B S hS).map (atlasRelationSource B S hS hs)).appTop.hom := by
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      (chartOfSurjectiveEtale B S hS W he).obj.left) :=
+      (chartOfSurjectiveEtale B S hS W he).1.left) :=
     ‹IsAffine ((BigFppfOver.toScheme B S hS).obj V)›
-  have hI : ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd φ)).ker =
+  have hI : ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd φ)).ker =
       Scheme.IdealSheafData.ofIdealTop
         (definingIdealAt B S hS W Z (op (chartOfSurjectiveEtale B S hS W he))) :=
     ker_rep_snd_eq_ofIdealTop_definingIdealAt B S hS W Z (chartOfSurjectiveEtale B S hS W he)
@@ -301,8 +299,8 @@ of `I` along the target projection (invariance), hence in the extension of a fin
 `J = (g₁, …, gₙ) ⊆ I`; and then `f` vanishes on `V(J) ×_W V`, which maps to `R` with target
 projection through `V(J)`. -/
 theorem exists_finset_mem_definingIdealAt_idealImage
-    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal W.obj)
-    (Z : ClosedSubspaces B S hS W.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal W.1)
+    (Z : ClosedSubspaces B S hS W.1)
     [IsAffine ((BigFppfOver.toScheme B S hS).obj (atlasRelation B S hS hs))]
     {f : Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)}
     (hf : f ∈ chartIdealAt B S hS W he Z) :
@@ -321,7 +319,7 @@ theorem exists_finset_mem_definingIdealAt_idealImage
   obtain ⟨G, hG, rfl⟩ := Finset.subset_set_image_iff.1 hT
   refine ⟨G, hG, ?_⟩
   set J : Ideal Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) := Ideal.span ↑G
-  set hr := relativelyRepresentable_of_isAlgebraicSpace B S hS W.property
+  set hr := relativelyRepresentable_of_isAlgebraicSpace B S hS W.2
     (idealChartToSpace B S hS W φ J)
   have hw : yoneda.map (hr.fst' φ ≫ idealChartι B S hS J) ≫ φ = yoneda.map (hr.snd φ) ≫ φ := by
     rw [Functor.map_comp, Category.assoc, Functor.map_preimage]
@@ -353,32 +351,32 @@ end Image
 section System
 
 variable {W : AlgebraicSpaces B S hS} {V : BigFppfOver B S hS}
-  [IsAffine ((BigFppfOver.toScheme B S hS).obj V)] {φ : yoneda.obj V ⟶ W.obj}
+  [IsAffine ((BigFppfOver.toScheme B S hS).obj V)] {φ : yoneda.obj V ⟶ W.1}
   (hs : (MorphismProperty.presheaf (MorphismProperty.inverseImage
     (@Surjective.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) φ)
   (he : (MorphismProperty.presheaf (MorphismProperty.inverseImage
     (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) φ)
-  (Z : ClosedSubspaces B S hS W.obj)
+  (Z : ClosedSubspaces B S hS W.1)
 
 /-- **The image stages shrink as the ideal grows.** For `J ≤ J'`, `V(J') ⟶ W` factors through
 `V(J) ⟶ W`, so its scheme-theoretic image is contained in that of `V(J)`. -/
 theorem idealImage_antitone {J J' : Ideal Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)}
-    (h : J ≤ J') : (idealImage B S hS W φ J').val ≤ (idealImage B S hS W φ J).val := by
+    (h : J ≤ J') : (idealImage B S hS W φ J').1 ≤ (idealImage B S hS W φ J).1 := by
   have hfac : idealChartToSpace B S hS W φ J' =
       yoneda.map (idealChartMap B S hS h) ≫ idealChartToSpace B S hS W φ J := by
     rw [idealChartToSpace, idealChartToSpace, ← Category.assoc, ← Functor.map_comp,
       idealChartMap_ι]
-  refine schemeTheoreticImageSubfunctor_le B S hS _ (idealImage B S hS W φ J).property ?_
+  refine schemeTheoreticImageSubfunctor_le B S hS _ (idealImage B S hS W φ J).2 ?_
   rw [hfac]
   exact (Subfunctor.range_comp_le _ _).trans
     (range_le_schemeTheoreticImageSubfunctor B S hS _)
 
 /-- The chart ideal sheaf of a closed subspace at the chart `V` is cut out by its chart ideal. -/
-theorem etaleChartKer_chart (Z' : ClosedSubspaces B S hS W.obj) :
+theorem etaleChartKer_chart (Z' : ClosedSubspaces B S hS W.1) :
     etaleChartKer B S hS W Z' (chartOfSurjectiveEtale B S hS W he) =
       Scheme.IdealSheafData.ofIdealTop (chartIdealAt B S hS W he Z') :=
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      (chartOfSurjectiveEtale B S hS W he).obj.left) :=
+      (chartOfSurjectiveEtale B S hS W he).1.left) :=
     ‹IsAffine ((BigFppfOver.toScheme B S hS).obj V)›
   ker_rep_snd_eq_ofIdealTop_definingIdealAt B S hS W Z' (chartOfSurjectiveEtale B S hS W he)
 
@@ -391,39 +389,39 @@ omit [IsAffine ((BigFppfOver.toScheme B S hS).obj V)] in
 /-- The finite subsets of the chart ideal form a directed set. -/
 theorem isDirected_approxIndex : IsDirected (ApproxIndex B S hS he Z) (· ≤ ·) := by
   classical
-  exact ⟨fun G G' => ⟨⟨G.val ∪ G'.val, by
-    rw [Finset.coe_union]; exact Set.union_subset G.property G'.property⟩,
+  exact ⟨fun G G' => ⟨⟨G.1 ∪ G'.1, by
+    rw [Finset.coe_union]; exact Set.union_subset G.2 G'.2⟩,
     Finset.subset_union_left, Finset.subset_union_right⟩⟩
 
 /-- The stage of the approximating system at a finite subset `G` of the chart ideal of `Z`: the
 scheme-theoretic image of `V((G)) ⟶ W`. -/
-noncomputable abbrev approxStage (G : ApproxIndex B S hS he Z) : ClosedSubspaces B S hS W.obj :=
-  idealImage B S hS W φ (Ideal.span (↑G.val : Set Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)))
+noncomputable abbrev approxStage (G : ApproxIndex B S hS he Z) : ClosedSubspaces B S hS W.1 :=
+  idealImage B S hS W φ (Ideal.span (↑G.1 : Set Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)))
 
 /-- The stages form an inverse system of closed subspaces. -/
 theorem approxStage_antitone ⦃G G' : ApproxIndex B S hS he Z⦄ (h : G ≤ G') :
-    (approxStage B S hS he Z G').val ≤ (approxStage B S hS he Z G).val :=
+    (approxStage B S hS he Z G').1 ≤ (approxStage B S hS he Z G).1 :=
   idealImage_antitone B S hS (Ideal.span_mono (Finset.coe_subset.2 h))
 
-variable (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal W.obj)
+variable (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal W.1)
 
 include hqs in
 /-- The chart ideal of the stage at `G` is contained in the ideal generated by `G`. -/
 theorem chartIdealAt_approxStage_le (G : ApproxIndex B S hS he Z) :
     chartIdealAt B S hS W he (approxStage B S hS he Z G) ≤
-      Ideal.span (↑G.val : Set Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)) :=
+      Ideal.span (↑G.1 : Set Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)) :=
   definingIdealAt_idealImage_le B S hS W he hqs _
 
 include hs hqs in
 /-- Every stage contains `Z`: its chart ideal is contained in the ideal generated by a subset of
 the chart ideal of `Z`. -/
 theorem le_approxStage (G : ApproxIndex B S hS he Z) :
-    Z.val ≤ (approxStage B S hS he Z G).val := by
+    Z.1 ≤ (approxStage B S hS he Z G).1 := by
   refine le_of_etaleChartKer_le_of_chart B S hS W Z (approxStage B S hS he Z G)
     (chartOfSurjectiveEtale B S hS W he) hs ?_
   rw [etaleChartKer_chart B S hS he, etaleChartKer_chart B S hS he]
   exact ofIdealTop_mono B S hS ((chartIdealAt_approxStage_le B S hS he Z hqs G).trans
-    (Ideal.span_le.2 G.property))
+    (Ideal.span_le.2 G.2))
 
 variable [IsAffine ((BigFppfOver.toScheme B S hS).obj (atlasRelation B S hS hs))]
 
@@ -433,14 +431,14 @@ theorem chartIdealAt_eq_iSup :
     chartIdealAt B S hS W he Z =
       ⨆ G : ApproxIndex B S hS he Z, chartIdealAt B S hS W he (approxStage B S hS he Z G) := by
   refine le_antisymm (fun f hf => ?_) (iSup_le fun G =>
-    (chartIdealAt_approxStage_le B S hS he Z hqs G).trans (Ideal.span_le.2 G.property))
+    (chartIdealAt_approxStage_le B S hS he Z hqs G).trans (Ideal.span_le.2 G.2))
   obtain ⟨G, hG, hfG⟩ := exists_finset_mem_definingIdealAt_idealImage B S hS he hs hqs Z hf
   exact Ideal.mem_iSup_of_mem (⟨G, hG⟩ : ApproxIndex B S hS he Z) hfG
 
 include hs hqs in
 /-- **`Z` is the intersection of the stages.** -/
 theorem eq_iInf_approxStage :
-    Z.val = ⨅ G : ApproxIndex B S hS he Z, (approxStage B S hS he Z G).val := by
+    Z.1 = ⨅ G : ApproxIndex B S hS he Z, (approxStage B S hS he Z G).1 := by
   refine subfunctor_eq_iInf_of_etaleChartKer_eq_iSup_of_chart B S hS W
     (approxStage B S hS he Z) Z (chartOfSurjectiveEtale B S hS W he) hs ?_
   rw [etaleChartKer_chart B S hS he, chartIdealAt_eq_iSup B S hS hs he Z hqs]
@@ -452,22 +450,22 @@ omit [IsAffine ((BigFppfOver.toScheme B S hS).obj (atlasRelation B S hS hs))] in
 /-- **The chart ideal of a closed subspace with all the points of `W` consists of nilpotents.** The
 base change `Z ×_W V ⟶ V` is a surjective closed immersion, so a function on `V` killed by it has
 empty basic open, hence is nilpotent, `V` being quasi-compact. -/
-theorem chartIdealAt_le_nilradical (hsurj : IsSurjective B S hS Z.val.ι) :
+theorem chartIdealAt_le_nilradical (hsurj : IsSurjective B S hS Z.1.ι) :
     chartIdealAt B S hS W he Z ≤ nilradical Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) := by
-  have hps := presheafSurjective_of_isSurjective B S hS Z.val.ι Z.property.2.rep hsurj
-  have hq : Surjective ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd φ)) :=
-    hps.property φ _ _ (Z.property.2.rep.isPullback φ)
+  have hps := presheafSurjective_of_isSurjective B S hS Z.1.ι Z.2.2.rep hsurj
+  have hq : Surjective ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd φ)) :=
+    hps.property φ _ _ (Z.2.2.rep.isPullback φ)
   intro f hf
   have hf' : f ∈ RingHom.ker (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-      (Z.property.2.rep.snd φ)).op).hom := by
+      (Z.2.2.rep.snd φ)).op).hom := by
     have h := definingIdealAt_eq_ker B S hS W Z (chartOfSurjectiveEtale B S hS W he)
     exact h ▸ hf
-  have h0 : ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd φ)).appTop.hom f = 0 :=
+  have h0 : ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd φ)).appTop.hom f = 0 :=
     RingHom.mem_ker.1 hf'
   have hbot : ((BigFppfOver.toScheme B S hS).obj V).basicOpen f = ⊥ := by
     refine eq_bot_iff.2 fun x hx => ?_
     obtain ⟨y, rfl⟩ := hq.surj x
-    have hy : y ∈ ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd φ)) ⁻¹ᵁ
+    have hy : y ∈ ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd φ)) ⁻¹ᵁ
         ((BigFppfOver.toScheme B S hS).obj V).basicOpen f := hx
     rw [Scheme.preimage_basicOpen_top, h0, Scheme.basicOpen_zero] at hy
     exact hy.elim
@@ -478,13 +476,13 @@ include hqs in
 /-- **Every stage is a finite-order thickening on the chart.** The chart ideal of the stage at
 `G` lies in the ideal generated by `G`, a finitely generated ideal of nilpotents, hence
 nilpotent. -/
-theorem exists_chartKer_approxStage_pow_eq_bot (hsurj : IsSurjective B S hS Z.val.ι)
+theorem exists_chartKer_approxStage_pow_eq_bot (hsurj : IsSurjective B S hS Z.1.ι)
     (G : ApproxIndex B S hS he Z) :
     ∃ n : ℕ, chartKer B S hS W (approxStage B S hS he Z G) φ ^ n = ⊥ := by
-  have hG : Ideal.span (↑G.val : Set Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)) ≤
+  have hG : Ideal.span (↑G.1 : Set Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)) ≤
       nilradical Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) :=
-    Ideal.span_le.2 (G.property.trans (chartIdealAt_le_nilradical B S hS he Z hsurj))
-  obtain ⟨n, hn⟩ := (Ideal.FG.isNilpotent_iff_le_nilradical ⟨G.val, rfl⟩).2 hG
+    Ideal.span_le.2 (G.2.trans (chartIdealAt_le_nilradical B S hS he Z hsurj))
+  obtain ⟨n, hn⟩ := (Ideal.FG.isNilpotent_iff_le_nilradical ⟨G.1, rfl⟩).2 hG
   refine ⟨n, ?_⟩
   have hK : chartIdealAt B S hS W he (approxStage B S hS he Z G) ^ n = ⊥ :=
     le_bot_iff.1 ((Ideal.pow_right_mono

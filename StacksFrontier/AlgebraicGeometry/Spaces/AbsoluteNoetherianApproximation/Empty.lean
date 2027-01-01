@@ -56,16 +56,6 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance] pointTopology
 
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
-this shortcut). -/
-local instance hasPullbacks_presheaf_Empty {B : BigFppfSite.{u}} {S : Scheme.{u}}
-    {hS : B.Contains S} : HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_Empty {B : BigFppfSite.{u}}
-    {S : Scheme.{u}} {hS : B.Contains S} {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (f : X ⟶ Z) (g : Y ⟶ Z) : HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
@@ -83,7 +73,7 @@ theorem isEmpty_of_viewOverIntegers {hZ : B.Contains (⊤_ Scheme.{u})}
       IsEmpty ((BigFppfOver.toScheme B S hS).obj A))
     {W : BigFppfOver B (⊤_ Scheme.{u}) hZ} (x : (viewOverIntegers B S hS hZ F).obj (op W)) :
     IsEmpty ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).obj W) :=
-  h (Over.mk x.val.1) x.val.2
+  h (Over.mk x.1.1) x.1.2
 
 /-- An algebraic space all of whose sections live over empty schemes is quasi-compact. -/
 theorem isQuasiCompactSpace_of_forall_isEmpty (hF : IsAlgebraicSpace B S hS F)
@@ -121,7 +111,7 @@ theorem isFiniteType_viewOverIntegers_of_forall_isEmpty (hZ : B.Contains (⊤_ S
     IsFiniteType B (⊤_ Scheme.{u}) hZ (terminal.from (viewOverIntegers B S hS hZ F)) := by
   refine ⟨fun U V a b k _ _ _ => ?_, fun Z hZalg _ g => ?_⟩
   · have := isEmpty_of_viewOverIntegers h (yonedaEquiv a)
-    change LocallyOfFiniteType ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map k)
+    show LocallyOfFiniteType ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map k)
     infer_instance
   · have hview : IsAlgebraicSpace B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ F) :=
       isAlgebraicSpace_relocalize B (B.obj hS) (B.obj hZ) ⟨terminal.from S⟩ F hF

@@ -88,12 +88,12 @@ public theorem smoothAt_locus_eq_regular_locus
     X.presheaf.algebra_section_stalk ⟨x, hxV⟩
   have : IsLocalization.AtPrime (X.presheaf.stalk x) q :=
     hV.isLocalization_stalk ⟨x, hxV⟩
-  have : Algebra.IsTranscendentalSeparable Γ(Spec (.of k), U) q.ResidueField :=
+  have : Algebra.IsSeparableExtension Γ(Spec (.of k), U) q.ResidueField :=
     ⟨fun L' _ => by
       obtain ⟨s, hs, hsep⟩ :=
         exists_isTranscendenceBasis_and_isSeparable_of_perfectField Γ(Spec (.of k), U) L'
       exact ⟨(s : Set L'), hs, hsep⟩⟩
-  change InfinitesimalLifting.SmoothAt f x ↔ IsRegularLocalRing (X.presheaf.stalk x)
+  show InfinitesimalLifting.SmoothAt f x ↔ IsRegularLocalRing (X.presheaf.stalk x)
   rw [← Algebra.isSmoothAt_iff_isRegularLocalRing (k := Γ(Spec (.of k), U)) q (X.presheaf.stalk x)]
   exact (smoothAt_iff_formallySmooth_stalkMap k f x).trans
     (formallySmooth_stalkMap_iff U hU V hV hVU' hxV)
@@ -103,7 +103,7 @@ public theorem smoothAt_locus_eq_regular_locus
 public theorem isOpen_smoothAt_locus
     {X S : Scheme.{u}} (f : X ⟶ S) :
     IsOpen {x : X | InfinitesimalLifting.SmoothAt f x} :=
-  isOpen_iff_forall_mem_open.mpr fun _ ⟨U, hxU, hU⟩ => ⟨U, fun _ hy => ⟨U, hy, hU⟩, U.is_open', hxU⟩
+  isOpen_iff_forall_mem_open.mpr fun _ ⟨U, hxU, hU⟩ => ⟨U, fun _ hy => ⟨U, hy, hU⟩, U.2, hxU⟩
 
 /-- For a scheme locally of finite type over a field, the pointwise smooth locus coincides with
 the open subscheme `Scheme.Hom.smoothLocus` cut out by formal smoothness of the stalk maps. -/

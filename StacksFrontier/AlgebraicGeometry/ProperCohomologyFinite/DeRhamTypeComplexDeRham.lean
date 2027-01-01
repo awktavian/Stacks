@@ -45,11 +45,11 @@ def deRhamComplexPlus : CochainComplex.Plus (SheafOfModules.{u} (inverseImageBas
 a locally Noetherian base, and in negative degree it is zero. -/
 theorem exists_isCoherent_deRhamComplexPlus_X [IsLocallyNoetherian S] [LocallyOfFiniteType f]
     (q : ℤ) : ∃ M : X.Modules, M.IsCoherent ∧
-      Nonempty ((deRhamComplexPlus f).obj.X q ≅ (pushforward (toInverseImageBase f)).obj M) := by
+      Nonempty ((deRhamComplexPlus f).1.X q ≅ (pushforward (toInverseImageBase f)).obj M) := by
   rcases lt_or_ge q 0 with hq | hq
-  · have hz : IsZero ((deRhamComplexPlus f).obj.X q) :=
+  · have hz : IsZero ((deRhamComplexPlus f).1.X q) :=
       HomologicalComplex.isZero_extend_X _ embeddingUpNat q (fun i => by
-        change ((i : ℕ) : ℤ) ≠ q; omega)
+        show ((i : ℕ) : ℤ) ≠ q; omega)
     exact ⟨0, Stacks.AlgebraicGeometry.CoherentDevissage.isCoherent_of_isZero (isZero_zero _),
       ⟨hz.iso ((pushforward (toInverseImageBase f)).map_isZero (isZero_zero _))⟩⟩
   · obtain ⟨n, rfl⟩ := Int.eq_ofNat_of_zero_le hq
@@ -75,9 +75,9 @@ theorem moduleFinite_homology_totalCechComplex_deRham [IsAffine S] [IsLocallyNoe
     [IsProper f] {I : Type u} (U : I → X.Opens) (hU : (⊤ : X.Opens) = ⨆ i, U i)
     (hUaff : ∀ i, IsAffineOpen (U i)) (j : ℤ) :
     Module.Finite Γ(S, ⊤) ((ModuleCat.restrictScalars (inverseImageBaseRingHom f)).obj
-      ((totalCechComplex f U hU (deRhamComplexPlus f).obj).homology j)) :=
-  have : (deRhamComplexPlus f).obj.IsStrictlyGE 0 := isStrictlyGE_deRhamCochainComplex f
-  moduleFinite_homology_totalCechComplex f U hU hUaff (deRhamComplexPlus f).obj 0
+      ((totalCechComplex f U hU (deRhamComplexPlus f).1).homology j)) :=
+  have : (deRhamComplexPlus f).1.IsStrictlyGE 0 := isStrictlyGE_deRhamCochainComplex f
+  moduleFinite_homology_totalCechComplex f U hU hUaff (deRhamComplexPlus f).1 0
     (exists_isCoherent_deRhamComplexPlus_X f) j
 
 end AlgebraicGeometry.DeRhamTypeComplex

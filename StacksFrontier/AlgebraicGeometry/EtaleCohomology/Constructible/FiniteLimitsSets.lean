@@ -104,13 +104,13 @@ on every stratum of a single constructible stratification of a given affine open
 public theorem exists_stratification_isFiniteLocallyConstant
     (F : I ⥤ Sheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1)))
     (hF : ∀ i, IsConstructibleSetSheaf B X (F.obj i)) (U : X.obj.affineOpens) :
-    ∃ r : ConstructibleStratification B X U.val, ∀ (k : Fin r.n) (i : I),
+    ∃ r : ConstructibleStratification B X U.1, ∀ (k : Fin r.n) (i : I),
       IsFiniteLocallyConstant
         (SmallEtale.topology B (r.piece k).obj (r.piece k).property)
         ((smallEtaleSetPullback B (r.inclusion k)).obj (F.obj i)) := by
   classical
   choose s hs using fun i => hF i U
-  exact ⟨ConstructibleStratification.refineFinite s (ConstructibleStratification.single B X U.val),
+  exact ⟨ConstructibleStratification.refineFinite s (ConstructibleStratification.single B X U.1),
     fun k i => ConstructibleStratification.isFiniteLocallyConstant_of_refines _ (F.obj i) (hs i)
       (ConstructibleStratification.refineFinite_refines s _ i) k⟩
 
@@ -233,7 +233,7 @@ public theorem SmallEtale.isWeakSerreClass_isConstructibleModuleSheaf :
     (Stacks.ConstantSheaf.isFiniteTypeLocallyConstant_zero.{u, u + 1, max (u + 1) w, r}
       (SmallEtale.topology B X.obj X.property) Λ)⟩, ?_⟩
   intro S hS h₀ h₁ h₃ h₄
-  change IsConstructibleModuleSheaf B X Λ (S.obj' 2)
+  show IsConstructibleModuleSheaf B X Λ (S.obj' 2)
   intro V
   obtain ⟨s, hs⟩ := exists_stratification_isStratifiedSheaf_forall B X
     (isFiniteTypeLocallyConstantSmallEtaleSheaf.{max (u + 1) w, u, r} B Λ) hPIso hPImm

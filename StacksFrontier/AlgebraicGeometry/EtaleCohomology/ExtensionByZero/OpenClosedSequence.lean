@@ -143,11 +143,9 @@ fibre functor of `s`; the comparison is that identification transported through
 @[sga "4 VIII 3.4" "abelian sheaves", sga "4½ Arcata 2.3.3"]
 def etaleAbelianInverseImageSheafFiberIso {Y X : Scheme.{u}} (f : Y ⟶ X)
     {Ω : Type u} [Field Ω] [IsSepClosed Ω] (s : Spec (.of Ω) ⟶ Y) :
-    haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
     etaleAbelianInverseImage.{u, v} f ⋙
         ((pointSmallEtale s).ulift.{max (u + 1) v}).sheafFiber ≅
       ((pointSmallEtale (s ≫ f)).ulift.{max (u + 1) v}).sheafFiber := by
-  haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
   let G := smallEtaleBaseChange f
   let Φ := (pointSmallEtale s).ulift.{max (u + 1) v}
   have hG : CoverPreserving X.smallEtaleTopology Y.smallEtaleTopology G :=
@@ -171,12 +169,8 @@ is invertible has invertible stalk at the image `s ≫ f` of every geometric poi
 theorem isIso_sheafFiber_map_of_isIso_etaleAbelianInverseImage {Y X : Scheme.{u}} (f : Y ⟶ X)
     {Ω : Type u} [Field Ω] [IsSepClosed Ω] (s : Spec (.of Ω) ⟶ Y)
     {F G : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}} (γ : F ⟶ G)
-    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y;
-      IsIso ((etaleAbelianInverseImage.{u, v} f).map γ)] :
-    haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-    IsIso (((pointSmallEtale (s ≫ f)).ulift.{max (u + 1) v}).sheafFiber.map γ) :=
-  haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-  by
+    [IsIso ((etaleAbelianInverseImage.{u, v} f).map γ)] :
+    IsIso (((pointSmallEtale (s ≫ f)).ulift.{max (u + 1) v}).sheafFiber.map γ) := by
   refine (NatIso.isIso_map_iff (etaleAbelianInverseImageSheafFiberIso.{u, v} f s) γ).mp ?_
   rw [Functor.comp_map]
   infer_instance
@@ -227,9 +221,7 @@ def etaleRestrictionAbelianDirectImageAdj {U X : Scheme.{u}} (j : U ⟶ X) [Etal
 sheafified inverse image along base change is isomorphic to restriction.  Both are left adjoints
 of the direct image along base change. -/
 def etaleAbelianInverseImageRestrictionIso {U X : Scheme.{u}} (j : U ⟶ X) [Etale j] :
-    haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} U
     etaleAbelianInverseImage.{u, v} j ≅ etaleRestriction.{u, v} j :=
-  haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} U
   Adjunction.leftAdjointUniq (etaleAbelianInverseImageDirectImageAdj.{u, v} j)
     (etaleRestrictionAbelianDirectImageAdj.{u, v} j)
 
@@ -245,19 +237,15 @@ def etaleAbelianDirectImageFullyFaithful {Z X : Scheme.{u}} (i : Z ⟶ X)
 `i^{-1}`. -/
 theorem isIso_etaleAbelianInverseImage_map_unit {Z X : Scheme.{u}} (i : Z ⟶ X)
     [IsClosedImmersion i] (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :
-    haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
     IsIso ((etaleAbelianInverseImage.{u, v} i).map
       ((etaleAbelianInverseImageDirectImageAdj.{u, v} i).unit.app F)) :=
-  haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
   inferInstance
 
 /-- The unit of `j_! ⊣ j^{-1}` is an isomorphism for an étale monomorphism, equivalently for an
 open immersion: in the adjoint triple `j_! ⊣ j^{-1} ⊣ j_*` the unit of the first adjunction is
 invertible exactly when the counit of the second is. -/
 instance isIso_extensionByZeroAdj_unit {U X : Scheme.{u}} (j : U ⟶ X) [Etale j] [Mono j] :
-    haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
     IsIso (extensionByZeroAdj.{u, v} j).unit :=
-  haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
   (Adjunction.Triple.isIso_unit_iff_isIso_counit
     ⟨extensionByZeroAdj.{u, v} j, etaleDirectImageAdj.{u, v} j⟩).2 inferInstance
 
@@ -265,10 +253,7 @@ instance isIso_extensionByZeroAdj_unit {U X : Scheme.{u}} (j : U ⟶ X) [Etale j
 applying `j^{-1}`. -/
 theorem isIso_etaleRestriction_map_counit {U X : Scheme.{u}} (j : U ⟶ X) [Etale j] [Mono j]
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :
-    haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    IsIso ((etaleRestriction.{u, v} j).map ((extensionByZeroAdj.{u, v} j).counit.app F)) :=
-  haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  by
+    IsIso ((etaleRestriction.{u, v} j).map ((extensionByZeroAdj.{u, v} j).counit.app F)) := by
   let ff := (extensionByZeroAdj.{u, v} j).fullyFaithfulLOfIsIsoUnit
   let _ := ff.full
   let _ := ff.faithful
@@ -287,7 +272,7 @@ include hij
 images in `X`. -/
 theorem isEmpty_smallEtaleBaseChange_smallEtaleCompose (W : U.Etale) :
     IsEmpty ((smallEtaleBaseChange i).obj ((smallEtaleCompose j).obj W)).left := by
-  change IsEmpty (Limits.pullback (C := Scheme.{u}) (W.hom ≫ j) i)
+  show IsEmpty (Limits.pullback (C := Scheme.{u}) (W.hom ≫ j) i)
   refine Scheme.isEmpty_pullback _ _ (Set.disjoint_left.2 ?_)
   rintro x ⟨w, rfl⟩ ⟨z, hz⟩
   exact hij.subset ⟨W.hom.base w, by simp⟩ ⟨z, hz⟩
@@ -305,11 +290,8 @@ adjunction `j_! ⊣ j^{-1}` and the vanishing of `j^{-1} i_*`. -/
 private theorem extensionByZero_hom_ext_etaleAbelianDirectImage
     {A : Sheaf U.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}}
     {B : Sheaf Z.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}}
-    (f g : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-      (extensionByZero.{u, v} j).obj A ⟶ (etaleAbelianDirectImage.{u, v} i).obj B) :
-    haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    (f g : (extensionByZero.{u, v} j).obj A ⟶ (etaleAbelianDirectImage.{u, v} i).obj B) :
     f = g :=
-  haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
   ((extensionByZeroAdj.{u, v} j).homEquiv _ _).injective
     ((isZero_etaleRestriction_etaleAbelianDirectImage i j hij _).eq_of_tgt _ _)
 
@@ -317,14 +299,7 @@ private theorem extensionByZero_hom_ext_etaleAbelianDirectImage
 receives no nonzero map, since restricting to `U` a direct image from `Z` already vanishes. -/
 theorem isZero_etaleAbelianInverseImage_extensionByZero
     (G : Sheaf U.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :
-    haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} U
-    haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
-    IsZero ((etaleAbelianInverseImage.{u, v} i).obj ((extensionByZero.{u, v} j).obj G)) :=
-  haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} U
-  haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
-  by
+    IsZero ((etaleAbelianInverseImage.{u, v} i).obj ((extensionByZero.{u, v} j).obj G)) := by
   rw [IsZero.iff_id_eq_zero]
   exact ((etaleAbelianInverseImageDirectImageAdj.{u, v} i).homEquiv _ _).injective
     (extensionByZero_hom_ext_etaleAbelianDirectImage i j hij _ _)
@@ -333,14 +308,8 @@ theorem isZero_etaleAbelianInverseImage_extensionByZero
 from an extension by zero from `U` to a direct image from `Z`. -/
 theorem extensionByZero_counit_comp_inverseImage_unit
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :
-    haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} U
-    haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
     (extensionByZeroAdj.{u, v} j).counit.app F ≫
       (etaleAbelianInverseImageDirectImageAdj.{u, v} i).unit.app F = 0 :=
-  haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} U
-  haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
   extensionByZero_hom_ext_etaleAbelianDirectImage i j hij _ _
 
 /-- The coefficient fields of the family of geometric points of `X` indexed by the points of `Z`
@@ -374,11 +343,11 @@ public theorem iUnion_range_complementPoint :
   by_cases hx : x ∈ Set.range i.base
   · obtain ⟨z, rfl⟩ := hx
     refine Set.mem_iUnion.2 ⟨Sum.inl z, default, ?_⟩
-    change i.base ((residueGeometricPoint Z z).base default) = i.base z
+    show i.base ((residueGeometricPoint Z z).base default) = i.base z
     rw [residueGeometricPoint_apply]
   · obtain ⟨w, rfl⟩ : x ∈ Set.range j.base := by rwa [hij]
     refine Set.mem_iUnion.2 ⟨Sum.inr w, default, ?_⟩
-    change j.base ((residueGeometricPoint U w).base default) = j.base w
+    show j.base ((residueGeometricPoint U w).base default) = j.base w
     rw [residueGeometricPoint_apply]
 
 omit hij [Etale j] in
@@ -386,19 +355,10 @@ omit hij [Etale j] in
 `j^{-1}` has invertible stalk at every geometric point of the family `complementPoint`. -/
 theorem isIso_sheafFiber_map_complementPoint
     {F G : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}} (γ : F ⟶ G)
-    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z;
-      IsIso ((etaleAbelianInverseImage.{u, v} i).map γ)]
-    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} U;
-      IsIso ((etaleAbelianInverseImage.{u, v} j).map γ)] (a : Z ⊕ U) :
-    haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} U
-    haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
+    [IsIso ((etaleAbelianInverseImage.{u, v} i).map γ)]
+    [IsIso ((etaleAbelianInverseImage.{u, v} j).map γ)] (a : Z ⊕ U) :
     IsIso (((pointSmallEtale
-      (complementPoint i j a)).ulift.{max (u + 1) v}).sheafFiber.map γ) :=
-  haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} U
-  haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
-  by
+      (complementPoint i j a)).ulift.{max (u + 1) v}).sheafFiber.map γ) := by
   cases a with
   | inl z =>
     exact isIso_sheafFiber_map_of_isIso_etaleAbelianInverseImage.{u, v} i
@@ -416,14 +376,8 @@ of points of `X_étale`, and the stalk of an inverse image at such a point is th
 original sheaf there. -/
 theorem isIso_of_isIso_etaleAbelianInverseImage
     {F G : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}} (γ : F ⟶ G)
-    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z;
-      IsIso ((etaleAbelianInverseImage.{u, v} i).map γ)]
-    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} U;
-      IsIso ((etaleAbelianInverseImage.{u, v} j).map γ)] : IsIso γ :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} U
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
-  by
+    [IsIso ((etaleAbelianInverseImage.{u, v} i).map γ)]
+    [IsIso ((etaleAbelianInverseImage.{u, v} j).map γ)] : IsIso γ := by
   have hP : (ObjectProperty.ofObj (fun a ↦ (pointSmallEtale
       (complementPoint i j a)).ulift.{max (u + 1) v})).IsConservativeFamilyOfPoints :=
     Scheme.isConservative_pointSmallEtale_ulift _ (iUnion_range_complementPoint i j hij)
@@ -447,21 +401,11 @@ theorem shortExact_extensionByZero_etaleAbelianDirectImage {Z U X : Scheme.{u}} 
     [IsClosedImmersion i] (j : U ⟶ X) [IsOpenImmersion j]
     (hij : Set.range j.base = (Set.range i.base)ᶜ)
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :
-    haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} U
-    haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
     ∃ h : (extensionByZeroAdj.{u, v} j).counit.app F ≫
         (etaleAbelianInverseImageDirectImageAdj.{u, v} i).unit.app F = 0,
       (ShortComplex.mk ((extensionByZeroAdj.{u, v} j).counit.app F)
-        ((etaleAbelianInverseImageDirectImageAdj.{u, v} i).unit.app F) h).ShortExact :=
-  haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} U
-  haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
-  by
+        ((etaleAbelianInverseImageDirectImageAdj.{u, v} i).unit.app F) h).ShortExact := by
   refine ⟨extensionByZero_counit_comp_inverseImage_unit i j hij F, ?_⟩
-  have (b : Bool) : HasSheafify (smallEtaleTopology (if b then U else Z))
-      AddCommGrpCat.{max (u + 1) v} :=
-    Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} _
   let L : (b : Bool) → Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v} ⥤
       Sheaf (smallEtaleTopology (if b then U else Z)) AddCommGrpCat.{max (u + 1) v} := fun
     | false => etaleAbelianInverseImage.{u, v} i

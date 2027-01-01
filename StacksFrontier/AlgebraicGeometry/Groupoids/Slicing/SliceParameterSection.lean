@@ -92,39 +92,39 @@ parameter generates the same ideal and is a nonzerodivisor exactly when the para
 public theorem exists_mem_primeIdealOf_isSMulRegular_cohenMacaulay_quotient
     {S : Scheme.{u}} (G : GroupoidScheme S) [LocallyOfFiniteType G.source.left]
     [LocallyOfFiniteType G.target.left] (u : G.objects.left) (hu : IsFiniteTypePoint u)
-    (A : G.objects.left.affineOpens) (huA : u ∈ A.val)
+    (A : G.objects.left.affineOpens) (huA : u ∈ A.1)
     [IsNoetherianRing ((G.source.left.fiber u).presheaf.stalk (sourceFiberIdentity G u))]
     (hCM : Module.IsMaximalCohenMacaulay
       ((G.source.left.fiber u).presheaf.stalk (sourceFiberIdentity G u))
       ((G.source.left.fiber u).presheaf.stalk (sourceFiberIdentity G u)))
     (hlt : topologicalKrullDim ((stabilizer G).hom.fiber u) <
       ringKrullDim ((G.source.left.fiber u).presheaf.stalk (sourceFiberIdentity G u))) :
-    ∃ b ∈ (A.property.primeIdealOf ⟨u, huA⟩).asIdeal,
+    ∃ b ∈ (A.2.primeIdealOf ⟨u, huA⟩).asIdeal,
       IsSMulRegular ((G.source.left.fiber u).presheaf.stalk (sourceFiberIdentity G u))
           ((targetSourceFiberStalkMap G u).hom
-            (G.objects.left.presheaf.germ A.val u huA b)) ∧
+            (G.objects.left.presheaf.germ A.1 u huA b)) ∧
         ∃ _ : IsLocalRing ((G.source.left.fiber u).presheaf.stalk (sourceFiberIdentity G u) ⧸
             Ideal.span {(targetSourceFiberStalkMap G u).hom
-                          (G.objects.left.presheaf.germ A.val u huA b)}),
+              (G.objects.left.presheaf.germ A.1 u huA b)}),
           IsCohenMacaulayLocalRing
               ((G.source.left.fiber u).presheaf.stalk (sourceFiberIdentity G u) ⧸
                 Ideal.span {(targetSourceFiberStalkMap G u).hom
-                              (G.objects.left.presheaf.germ A.val u huA b)}) ∧
+                  (G.objects.left.presheaf.germ A.1 u huA b)}) ∧
             ringKrullDim ((G.source.left.fiber u).presheaf.stalk (sourceFiberIdentity G u) ⧸
                 Ideal.span {(targetSourceFiberStalkMap G u).hom
-                              (G.objects.left.presheaf.germ A.val u huA b)}) + 1 =
+                  (G.objects.left.presheaf.germ A.1 u huA b)}) + 1 =
               ringKrullDim
                 ((G.source.left.fiber u).presheaf.stalk (sourceFiberIdentity G u)) := by
   obtain ⟨f, hfmem, hfreg, hloc, hCMq, hdrop⟩ :=
     exists_mem_maximalIdeal_isSMulRegular_cohenMacaulay_quotient G u hu hCM hlt
-  obtain ⟨b, hb, v, hv⟩ := A.property.exists_mem_primeIdealOf_germ_eq_unit_mul huA hfmem
+  obtain ⟨b, hb, v, hv⟩ := A.2.exists_mem_primeIdealOf_germ_eq_unit_mul huA hfmem
   set τ := (targetSourceFiberStalkMap G u).hom with hτ
   set w : ((G.source.left.fiber u).presheaf.stalk (sourceFiberIdentity G u))ˣ :=
     (Units.map (τ : _ →* _) v) with hw
-  have hgerm : τ (G.objects.left.presheaf.germ A.val u huA b) = (w : _) * τ f := by
+  have hgerm : τ (G.objects.left.presheaf.germ A.1 u huA b) = (w : _) * τ f := by
     rw [hv, map_mul]
     rfl
-  have hspan : Ideal.span {τ (G.objects.left.presheaf.germ A.val u huA b)} =
+  have hspan : Ideal.span {τ (G.objects.left.presheaf.germ A.1 u huA b)} =
       Ideal.span {τ f} := by
     rw [hgerm]
     exact Ideal.span_singleton_mul_left_unit w.isUnit _

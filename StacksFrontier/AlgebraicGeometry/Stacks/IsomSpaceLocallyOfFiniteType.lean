@@ -51,23 +51,20 @@ open TwoFibreProductOver.DiagonalFibre in
 theorem isLocallyOfFiniteType_toYonedaId_of_diagonalFibre
     (h𝒳 : Deformation.Artin.IsLimitPreserving.{u, u, u, w, v} B S hS 𝒳)
     (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.obj U.left.property ⥤ TwoFibreProductOver 𝒳.val.p 𝒳.val.p
+    (y : BigFppfOver B U.left.1 U.left.2 ⥤ TwoFibreProductOver 𝒳.val.p 𝒳.val.p
       (𝟭 (BigFppfOver B S hS)) 𝒳.val.p 𝒳.val.p)
     (hy : y ⋙ ProdP 𝒳.val.p = Over.map U.hom)
-    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-    (hF : IsAlgebraicSpace B U.left.obj U.left.property F)
+    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F)
     (eF : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p (ProdP 𝒳.val.p) y (Diag 𝒳.val.p))
       (presheafOfCategories (F ⋙ typeToCat)).p) :
-    Space.IsLocallyOfFiniteType B U.left.obj U.left.property (Space.toYonedaId B U.left.obj
-        U.left.property F) := by
+    Space.IsLocallyOfFiniteType B U.left.1 U.left.2 (Space.toYonedaId B U.left.1 U.left.2 F) := by
   classical
-  refine Space.isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B U.left.obj
-    U.left.property ?_
-  refine Space.isLocallyOfFinitePresentation_of_affineLimit_surjective B U.left.obj
-    U.left.property hF
-    (isAlgebraicSpace_yoneda B U.left.obj U.left.property _)
-    (Space.toYonedaId B U.left.obj U.left.property F) ?_
+  refine Space.isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B U.left.1 U.left.2 ?_
+  refine Space.isLocallyOfFinitePresentation_of_affineLimit_surjective B U.left.1 U.left.2 hF
+    (isAlgebraicSpace_yoneda B U.left.1 U.left.2 _)
+    (Space.toYonedaId B U.left.1 U.left.2 F) ?_
   intro I _ _ D c hc hDaff hcaff x yy _hxy
   have : Nonempty I := IsCofiltered.nonempty
   have hp := 𝒳.isFiberedInGroupoids
@@ -105,7 +102,7 @@ theorem isLocallyOfFiniteType_toYonedaId_of_diagonalFibre
     refine Eq.trans ?_ ((pe.equiv (op c.pt)).apply_symm_apply x)
     rw [← hχ, ← TwoFibreProductOver.DiagonalFibre.VertHom.presheaf_map]
     exact (pe.naturality (c.π.app k).op χ).symm
-  · have : Subsingleton (colimit (D.op ⋙ yoneda.obj (Over.mk (𝟙 (B.obj U.left.property))))) := by
+  · have : Subsingleton (colimit (D.op ⋙ yoneda.obj (Over.mk (𝟙 (B.obj U.left.2))))) := by
       have hsub : ∀ {J : Type u} [Category.{u} J] [IsFiltered J] (G : J ⥤ Type u)
           [HasColimit G], (∀ j, Subsingleton (G.obj j)) → Subsingleton (colimit G) := by
         intro J _ _ G _ hG
@@ -128,13 +125,13 @@ theorem isLocallyOfFiniteType_isomSpace_of_isLimitPreserving
     (h𝒳 : Deformation.Artin.IsLimitPreserving.{u, u, u, w, v} B S hS 𝒳) :
     letI : 𝒳.val.p.IsFibered := 𝒳.isFiberedInGroupoids.isFibered
     ∀ (T : BigFppfOver B S hS) (a b : 𝒳.val.p.Fiber T)
-      (G : (BigFppfOver B T.left.obj T.left.property)ᵒᵖ ⥤ Type u),
-      IsAlgebraicSpace B T.left.obj T.left.property G →
+      (G : (BigFppfOver B T.left.1 T.left.2)ᵒᵖ ⥤ Type u),
+      IsAlgebraicSpace B T.left.1 T.left.2 G →
       Nonempty (G ⋙ uliftFunctor.{v, u} ≅
         ((Over.iteratedSliceBackward T).op ⋙ 𝒳.val.p.isomPresheaf a b) ⋙
           uliftFunctor.{u, v}) →
-      Space.IsLocallyOfFiniteType B T.left.obj T.left.property
-        (terminal.from G : G ⟶ ⊤_ ((BigFppfOver B T.left.obj T.left.property)ᵒᵖ ⥤ Type u)) := by
+      Space.IsLocallyOfFiniteType B T.left.1 T.left.2
+        (terminal.from G : G ⟶ ⊤_ ((BigFppfOver B T.left.1 T.left.2)ᵒᵖ ⥤ Type u)) := by
   have hp := 𝒳.isFiberedInGroupoids
   have hpf : 𝒳.val.p.IsFibered := hp.isFibered
   intro T a b G hG ⟨i⟩
@@ -152,7 +149,7 @@ theorem isLocallyOfFiniteType_isomSpace_of_isLimitPreserving
       ⟨(Functor.isoWhiskerRight c uliftFunctor.{u, v}).trans i.symm⟩
   have hlft := isLocallyOfFiniteType_toYonedaId_of_diagonalFibre B S hS 𝒳 h𝒳 T
     (pairFunctor h₁ h₂) hY G hG hE.some
-  exact Space.holdsOnEveryEtaleChart_of_isTerminal B T.left.obj T.left.property
+  exact Space.holdsOnEveryEtaleChart_of_isTerminal B T.left.1 T.left.2
     (Over.mkIdTerminal.isTerminalObj yoneda _) terminalIsTerminal _ _ hlft
 
 end AlgebraicGeometry.Stack

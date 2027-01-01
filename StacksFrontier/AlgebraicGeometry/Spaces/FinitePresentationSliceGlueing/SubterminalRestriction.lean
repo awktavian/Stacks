@@ -196,17 +196,6 @@ namespace CategoryTheory
 
 variable {C : Type u} [Category.{v} C]
 
-/-- Pullbacks of presheaves of types on `C` (instance search times out without this
-shortcut). -/
-instance hasPullbacks_presheaf_subterminalRestriction :
-    HasPullbacks (Cᵒᵖ ⥤ Type v) := inferInstance
-
-/-- Pullbacks of presheaves of types on `C`, computed objectwise (instance search times out
-without this shortcut). -/
-instance (priority := high) hasPullback_presheaf_subterminalRestriction
-    {F : WalkingCospan ⥤ Cᵒᵖ ⥤ Type v} : HasLimit F :=
-  functorCategoryHasLimit F
-
 /-! ### Subterminal objects -/
 
 /-- An object admitting a monomorphism to a terminal object is subterminal: any two morphisms
@@ -643,11 +632,11 @@ projection from the fibre product is bijective: the second coordinate of a compa
 determined by the first. -/
 theorem bijective_pullbackObj_fst {X Y Z : Type v} (f : X ⟶ Z) {g : Y ⟶ Z}
     (hg : Function.Bijective g) :
-    Function.Bijective (fun p : Types.PullbackObj f g => p.val.1) := by
+    Function.Bijective (fun p : Types.PullbackObj f g => p.1.1) := by
   refine ⟨fun p q h => ?_, fun x => ?_⟩
   · have h' : (p : X × Y).1 = (q : X × Y).1 := h
     refine Subtype.ext (Prod.ext h' (hg.injective ?_))
-    rw [← p.property, ← q.property, h']
+    rw [← p.2, ← q.2, h']
   · obtain ⟨y, hy⟩ := hg.surjective (f x)
     exact ⟨⟨⟨x, y⟩, hy.symm⟩, rfl⟩
 

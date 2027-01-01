@@ -112,14 +112,14 @@ noncomputable def twistMulLeft {k : ℕ} (a : 𝒮 k) (n : ℕ) :
   ProjSheafFunctoriality.associatedModuleSheafMap 𝒮 (twistGrading (S := S) 𝒮 (n : ℤ))
     (twistGrading (S := S) 𝒮 ((k + n : ℕ) : ℤ)) (LinearMap.mulLeft S (a : S)) <| by
       intro j x hx
-      have h := mul_mem_integerGrading 𝒮 a.property (j := j + (n : ℤ)) hx
+      have h := mul_mem_integerGrading 𝒮 a.2 (j := j + (n : ℤ)) hx
       have he : (k : ℤ) + (j + (n : ℤ)) = j + ((k + n : ℕ) : ℤ) := by push_cast; ring
       rw [he] at h
       exact h
 
 private theorem twistMulLeft_degreeSection_val {k : ℕ} (a : 𝒮 k) (n : ℕ) (b : 𝒮 n) :
     (twistMulLeft 𝒮 a n).val.app (op ⊤) (degreeSection 𝒮 n b) =
-      degreeSection 𝒮 (k + n) ⟨(a : S) * (b : S), SetLike.mul_mem_graded a.property b.property⟩ :=
+      degreeSection 𝒮 (k + n) ⟨(a : S) * (b : S), SetLike.mul_mem_graded a.2 b.2⟩ :=
   ProjStalkGlobalSections.degreeZeroToGlobalSections_naturality 𝒮
     (twistGrading (S := S) 𝒮 (n : ℤ)) (twistGrading (S := S) 𝒮 ((k + n : ℕ) : ℤ))
     (LinearMap.mulLeft S (a : S)) _ _
@@ -130,7 +130,7 @@ theorem twistMulLeft_degreeSection {k : ℕ} (a : 𝒮 k) (n : ℕ) (b : 𝒮 n)
     Scheme.Modules.Hom.app (X := Proj 𝒮) (M := twistingSheaf 𝒮 (n : ℤ))
         (N := twistingSheaf 𝒮 ((k + n : ℕ) : ℤ)) (twistMulLeft 𝒮 a n) ⊤
         (degreeSection 𝒮 n b) =
-      degreeSection 𝒮 (k + n) ⟨(a : S) * (b : S), SetLike.mul_mem_graded a.property b.property⟩ :=
+      degreeSection 𝒮 (k + n) ⟨(a : S) * (b : S), SetLike.mul_mem_graded a.2 b.2⟩ :=
   twistMulLeft_degreeSection_val 𝒮 a n b
 
 /-- If the section of `𝒪(n)` attached to a homogeneous element `b` pulls back to zero along
@@ -139,8 +139,7 @@ theorem pullbackGlobalSections_degreeSection_mul_eq_zero {Z : Scheme.{u}} (i : Z
     {k n : ℕ} (a : 𝒮 k) (b : 𝒮 n)
     (hb : pullbackGlobalSections i (twistingSheaf 𝒮 (n : ℤ)) (degreeSection 𝒮 n b) = 0) :
     pullbackGlobalSections i (twistingSheaf 𝒮 ((k + n : ℕ) : ℤ))
-        (degreeSection 𝒮 (k + n)
-            ⟨(a : S) * (b : S), SetLike.mul_mem_graded a.property b.property⟩) = 0 := by
+        (degreeSection 𝒮 (k + n) ⟨(a : S) * (b : S), SetLike.mul_mem_graded a.2 b.2⟩) = 0 := by
   rw [← twistMulLeft_degreeSection 𝒮 a n b]
   calc pullbackGlobalSections i (twistingSheaf 𝒮 ((k + n : ℕ) : ℤ))
         (Scheme.Modules.Hom.app (X := Proj 𝒮) (M := twistingSheaf 𝒮 (n : ℤ))
@@ -173,7 +172,7 @@ is the sum of their sections. -/
 theorem degreeSection_add (n : ℕ) (b c : 𝒮 n) :
     degreeSection 𝒮 n (b + c) = degreeSection 𝒮 n b + degreeSection 𝒮 n c := by
   unfold degreeSection
-  change ProjStalkGlobalSections.degreeZeroToGlobalSections 𝒮
+  show ProjStalkGlobalSections.degreeZeroToGlobalSections 𝒮
     (twistGrading (S := S) 𝒮 (n : ℤ)) ⟨(b : S) + (c : S), _⟩ = _
   rw [← map_add]
   congr 1
@@ -186,8 +185,7 @@ theorem pullbackGlobalSections_degreeSection_eq_zero_of_mul {Z : Scheme.{u}} (i 
     (hb : pullbackGlobalSections i (twistingSheaf 𝒮 (n : ℤ)) (degreeSection 𝒮 n b) = 0) :
     pullbackGlobalSections i (twistingSheaf 𝒮 (m : ℤ)) (degreeSection 𝒮 m c) = 0 := by
   subst hm
-  rw [show c =
-      ⟨(a : S) * (b : S), SetLike.mul_mem_graded a.property b.property⟩ from Subtype.ext hc]
+  rw [show c = ⟨(a : S) * (b : S), SetLike.mul_mem_graded a.2 b.2⟩ from Subtype.ext hc]
   exact pullbackGlobalSections_degreeSection_mul_eq_zero 𝒮 i a b hb
 
 /-- The section of `𝒪(n)` attached to a homogeneous element that is zero pulls back to zero. -/
@@ -218,7 +216,7 @@ private def vanishingSections {Z : Scheme.{u}} (i : Z ⟶ Proj 𝒮) : AddSubmon
 private lemma vanishingSections_mul_homogeneous {Z : Scheme.{u}} (i : Z ⟶ Proj 𝒮)
     {j : ℕ} {c : S} (hc : c ∈ 𝒮 j) {x : S} (hx : x ∈ vanishingSections 𝒮 i) :
     c * x ∈ vanishingSections 𝒮 i := by
-  change ∀ n : ℕ, pullbackGlobalSections i (twistingSheaf 𝒮 (n : ℤ))
+  show ∀ n : ℕ, pullbackGlobalSections i (twistingSheaf 𝒮 (n : ℤ))
     (degreeSection 𝒮 n (DirectSum.decompose 𝒮 (c * x) n)) = 0
   intro n
   by_cases h : j ≤ n
@@ -233,7 +231,7 @@ private lemma vanishingSections_mul {Z : Scheme.{u}} (i : Z ⟶ Proj 𝒮) (r : 
   classical
   rw [← DirectSum.sum_support_decompose 𝒮 r, Finset.sum_mul]
   exact AddSubmonoid.sum_mem _ fun j _ ↦
-    vanishingSections_mul_homogeneous 𝒮 i (DirectSum.decompose 𝒮 r j).property hx
+    vanishingSections_mul_homogeneous 𝒮 i (DirectSum.decompose 𝒮 r j).2 hx
 
 /-- An element of `S` lies in the ideal of a closed subscheme `Z ⊆ Proj 𝒮` exactly when, for
 every `n`, the section of `𝒪(n)` attached to its degree-`n` homogeneous component pulls back to
@@ -247,20 +245,20 @@ theorem mem_idealOfClosedSubscheme_iff {Z : Scheme.{u}} (i : Z ⟶ Proj 𝒮)
   classical
   constructor
   · intro ha
-    change a ∈ vanishingSections 𝒮 i
+    show a ∈ vanishingSections 𝒮 i
     induction ha using Submodule.span_induction with
     | mem y hy =>
       obtain ⟨m, b, rfl, hb⟩ := hy
-      change ∀ n : ℕ, pullbackGlobalSections i (twistingSheaf 𝒮 (n : ℤ))
+      show ∀ n : ℕ, pullbackGlobalSections i (twistingSheaf 𝒮 (n : ℤ))
         (degreeSection 𝒮 n (DirectSum.decompose 𝒮 (b : S) n)) = 0
       intro n
       by_cases hn : n = m
       · subst hn
         rw [show (DirectSum.decompose 𝒮 (b : S) n : 𝒮 n) = b from
-          Subtype.ext (DirectSum.decompose_of_mem_same 𝒮 b.property)]
+          Subtype.ext (DirectSum.decompose_of_mem_same 𝒮 b.2)]
         exact hb
       · exact pullbackGlobalSections_degreeSection_eq_zero_of_eq_zero 𝒮 i _
-          (Subtype.ext (DirectSum.decompose_of_mem_ne 𝒮 b.property (Ne.symm hn)))
+          (Subtype.ext (DirectSum.decompose_of_mem_ne 𝒮 b.2 (Ne.symm hn)))
     | zero => exact (vanishingSections 𝒮 i).zero_mem
     | add y z _ _ hy hz => exact (vanishingSections 𝒮 i).add_mem hy hz
     | smul r y _ hy => exact vanishingSections_mul 𝒮 i r hy

@@ -38,10 +38,6 @@ morphism of `f`, which is
 * [Stacks Project, Tag 0733](https://stacks.math.columbia.edu/tag/0733)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -60,14 +56,14 @@ rings `R`, and the module category it lands in is read off the projection `R.obj
 constructor application, that projection reduces away here and instance search no longer matches
 the general instance. Naming it at the reduced shape is what keeps it available; the proof is the
 general instance itself. -/
-local instance additive_globalSectionsFunctor (Z : RingedSite.{u, u, u})
+local instance additive_globalSectionsFunctor (Z : RingedTopos.{u, u, u})
     [Z.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] :
     (globalSectionsFunctor.{u, u, u, u} (Stacks.SheafOfModules.Tensor.ringSheaf Z.O)).Additive :=
   globalSectionsFunctor_additive _
 
 section Helpers
 
-variable {X Y : RingedSite.{u, u, u}}
+variable {X Y : RingedTopos.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
@@ -98,11 +94,12 @@ lemma preservesHomology_restrictScalars
 
 end Helpers
 
-variable {X Y : RingedSite.{u, u, u}}
+variable {X Y : RingedTopos.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget AddCommGrpCat.{u})]
+  [Y.J.HasSheafCompose (forget AddCommGrpCat.{u})]
   [EnoughInjectives (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))]
   [EnoughInjectives (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))]
   [PreservesFiniteLimits
@@ -171,9 +168,11 @@ noncomputable def cohomologyIsoOfVanishingHigherDirectImagesAux
       (globalSectionsFunctor.{u, u, u, u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))
       (Stacks.RightDerivedComp.mapι (pushforwardModules f) I) hacyclic p).symm
 
-omit [EnoughInjectives (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))]
+omit [Y.J.HasSheafCompose (forget AddCommGrpCat.{u})]
+  [EnoughInjectives (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))]
   [HasInjectiveResolutions (Sheaf Y.J AddCommGrpCat.{u})]
   [HasWeakSheafify X.J AddCommGrpCat.{u}]
+  [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   [PreservesFiniteLimits (pushforwardModules f)] in
 /-- Stacks 072Z makes every term of the direct image of an injective resolution acyclic for
 global sections on the target: the terms are direct images of injective modules. -/

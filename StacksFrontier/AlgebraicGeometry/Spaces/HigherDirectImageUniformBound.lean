@@ -109,14 +109,11 @@ site.  The base change `X' = Y' ×_Y X` is any algebraic space completing a cart
 * [Stacks Project, Tag 072C](https://stacks.math.columbia.edu/tag/072C)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.modules_enoughInjectives
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -155,17 +152,6 @@ attribute [local instance] hasInjectiveResolutions_modules enoughInjectives_modu
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
-times out under Lean v4.35.0. -/
-local instance (priority := high) hasPullbacks_presheaf_HigherDirectImageUniformBound :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-local instance (priority := high) hasPullback_presheaf_HigherDirectImageUniformBound
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  (hasPullbacks_presheaf_HigherDirectImageUniformBound B S hS).has_limit _
-
 /-! ### Detecting the zero module along a surjective étale morphism -/
 
 /-- **A surjective étale morphism detects the zero module.**  If `c : Z ⟶ Y` is étale and
@@ -177,18 +163,17 @@ so it covers the final object of the small étale site; a chart lying over it fa
 sections vanish on a covering sieve has zero sections. -/
 theorem isZero_of_isZero_etaleModulePullback_of_isSurjective {Z Y : AlgebraicSpaces B S hS}
     (c : Z ⟶ Y) (hc : IsEtale B S hS c.hom) (hsurj : IsSurjective B S hS c.hom)
-    (M : Modules.{u, u} B S hS Y.obj Y.property)
+    (M : Modules.{u, u} B S hS Y.1 Y.2)
     (hM : IsZero ((etaleModulePullback.{u, u} B S hS c hc).obj M)) : IsZero M := by
-  obtain ⟨T, t, htsurj, htet⟩ := Z.property.exists_atlas
+  obtain ⟨T, t, htsurj, htet⟩ := Z.2.exists_atlas
   have ht : IsEtale B S hS t := (isEtale_iff_presheaf_of_yoneda B S hS t).2 htet
-  let U : SmallEtale B S hS Y.obj :=
+  let U : SmallEtale B S hS Y.1 :=
     ⟨CostructuredArrow.mk (t ≫ c.hom),
       (isEtale_iff_presheaf_of_yoneda B S hS _).1 (isEtale_comp B S hS ht hc)⟩
-  have hUsurj : IsSurjective B S hS U.obj.hom :=
-    isSurjective_comp B S hS ((presheafSurjective_iff_isSurjective_yoneda B S hS Z.obj
-        Z.property T t).1
+  have hUsurj : IsSurjective B S hS U.1.hom :=
+    isSurjective_comp B S hS ((presheafSurjective_iff_isSurjective_yoneda B S hS Z.1 Z.2 T t).1
       htsurj) hsurj
-  have hcov := SmallEtale.coversTop_of_isSurjective B S hS Y.obj Y.property U hUsurj
+  have hcov := SmallEtale.coversTop_of_isSurjective B S hS Y.1 Y.2 U hUsurj
   rw [SheafOfModules.isZero_iff_forall_isZero_obj]
   intro W
   suffices hAb : IsZero (((SheafOfModules.toSheaf _).obj M).obj.obj (Opposite.op W)) from
@@ -198,13 +183,13 @@ theorem isZero_of_isZero_etaleModulePullback_of_isSurjective {Z Y : AlgebraicSpa
   rintro W' g ⟨_, ⟨φ⟩⟩
   have hW'' : IsEtale B S hS (yoneda.map φ.hom.left ≫ t) :=
     isEtale_of_presheaf_etale B S hS (etale_comp_of_scheme B S hS φ.hom.left t
-      (etale_toScheme_toOver_map B S hS Y.obj φ) (presheaf_etale_of_isEtale B S hS ht))
-  let W'' : SmallEtale B S hS Z.obj :=
+      (etale_toScheme_toOver_map B S hS Y.1 φ) (presheaf_etale_of_isEtale B S hS ht))
+  let W'' : SmallEtale B S hS Z.1 :=
     ⟨CostructuredArrow.mk (yoneda.map φ.hom.left ≫ t),
       (isEtale_iff_presheaf_of_yoneda B S hS _).1 hW''⟩
   let e : (smallEtalePostcomp B S hS c hc).obj W'' ≅ W' :=
     ObjectProperty.isoMk _ (CostructuredArrow.isoMk (Iso.refl _) (by
-      change 𝟙 _ ≫ W'.obj.hom = (yoneda.map φ.hom.left ≫ t) ≫ c.hom
+      show 𝟙 _ ≫ W'.1.hom = (yoneda.map φ.hom.left ≫ t) ≫ c.hom
       rw [Category.id_comp, Category.assoc, ← CostructuredArrow.w φ.hom]
       rfl))
   have h0 : IsZero (M.val.obj (Opposite.op ((smallEtalePostcomp B S hS c hc).obj W''))) :=
@@ -218,8 +203,8 @@ theorem isZero_of_isZero_etaleModulePullback_of_isSurjective {Z Y : AlgebraicSpa
 section Square
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
+  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
   {Z : AlgebraicSpaces B S hS} (h : W ⟶ Z)
 
 /-- The right derived functors of `F ↦ h_*(j_{Y,*}(F|_Y))` are the higher direct images of
@@ -227,10 +212,9 @@ variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u
 injectives, and `h_* ∘ j_{Y,*} = (j_Y ≫ h)_*`. -/
 def rightDerivedRestrictPushPushforwardIso {Y : AlgebraicSpaces B S hS} (j : Y ⟶ W)
     (hj : IsEtale B S hS j.hom)
-    (Φ : Modules.{u, u} B S hS W.obj W.property ⥤ Modules.{u, u} B S hS Z.obj
-        Z.property) [Φ.Additive]
+    (Φ : Modules.{u, u} B S hS W.1 W.2 ⥤ Modules.{u, u} B S hS Z.1 Z.2) [Φ.Additive]
     (e : Φ ≅ etaleModulePullback.{u, u} B S hS j hj ⋙ modulePushforward B S hS (j ≫ h))
-    (F : Modules.{u, u} B S hS W.obj W.property) (n : ℕ) :
+    (F : Modules.{u, u} B S hS W.1 W.2) (n : ℕ) :
     (Φ.rightDerived n).obj F ≅
       ((modulePushforward B S hS (j ≫ h)).rightDerived n).obj
         ((etaleModulePullback.{u, u} B S hS j hj).obj F) :=
@@ -249,8 +233,7 @@ for `U` and `V`, and in degree `n` for `P`.
 
 This is the relative Mayer–Vietoris sequence of [Stacks, Tag 08JK] read in one degree, obtained
 from part (1) of [Stacks, Tag 08GW] by applying `h_*`. -/
-theorem isZero_rightDerived_modulePushforward_succ_of_eds (F : Modules.{u, u} B S hS W.obj
-    W.property)
+theorem isZero_rightDerived_modulePushforward_succ_of_eds (F : Modules.{u, u} B S hS W.1 W.2)
     (n : ℕ)
     (hU : IsZero (((modulePushforward B S hS (edsOpenHom B S hS hsq ≫ h)).rightDerived
         (n + 1)).obj ((etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
@@ -298,7 +281,7 @@ quasi-compact target. -/
 def IsUniformHigherDirectImageBound {W Y : AlgebraicSpaces B S hS} (k : W ⟶ Y) (N : ℕ) :
     Prop :=
   ∀ (Y' W' : AlgebraicSpaces B S hS) (g : Y' ⟶ Y) (i : W' ⟶ W) (k' : W' ⟶ Y'),
-    IsPullback i k' k g → ∀ F : Modules.{u, u} B S hS W'.obj W'.property, F.IsQuasicoherentOnSite →
+    IsPullback i k' k g → ∀ F : Modules.{u, u} B S hS W'.1 W'.2, F.IsQuasicoherentOnSite →
       ∀ q : ℕ, N ≤ q → IsZero (((modulePushforward B S hS k').rightDerived q).obj F)
 
 namespace IsUniformHigherDirectImageBound
@@ -341,8 +324,8 @@ square base changes to an elementary distinguished square on `W'` ([Stacks, Tag 
 three members are the base changes of `U`, `V` and `P`, so the relative Mayer–Vietoris vanishing
 `AlgebraicGeometry.Space.isZero_rightDerived_modulePushforward_succ_of_eds` applies to `k'`. -/
 theorem isUniformHigherDirectImageBound_of_eds {W : AlgebraicSpaces B S hS}
-    {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
-    (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV) {Y : AlgebraicSpaces B S hS}
+    {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
+    (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV) {Y : AlgebraicSpaces B S hS}
     (k : W ⟶ Y) {NU NV NP : ℕ}
     (hU : IsUniformHigherDirectImageBound B S hS (edsOpenHom B S hS hsq ≫ k) NU)
     (hV : IsUniformHigherDirectImageBound B S hS (edsEtaleHom B S hS hsq ≫ k) NV)
@@ -350,8 +333,7 @@ theorem isUniformHigherDirectImageBound_of_eds {W : AlgebraicSpaces B S hS}
     IsUniformHigherDirectImageBound B S hS k (max (max (max NU NV) (NP + 1)) 1) := by
   intro Y' W' g i k' sq F hF q hq
   obtain ⟨n, rfl⟩ : ∃ n, q = n + 1 := ⟨q - 1, by omega⟩
-  have hsq' :=
-    isElementaryDistinguishedSquare_preimage B S hS W.property W'.property Uo fV hsq i.hom
+  have hsq' := isElementaryDistinguishedSquare_preimage B S hS W.2 W'.2 Uo fV hsq i.hom
   -- The three members of the base-changed square are base changes of the three members.
   let iU : edsOpen B S hS hsq' ⟶ edsOpen B S hS hsq := ObjectProperty.homMk (Uo.fromPreimage i.hom)
   have sqU : IsPullback iU (edsOpenHom B S hS hsq') (edsOpenHom B S hS hsq) i :=
@@ -407,14 +389,13 @@ across elementary distinguished squares
 (`AlgebraicGeometry.Space.isUniformHigherDirectImageBound_of_eds`). -/
 theorem exists_isUniformHigherDirectImageBound_of_isAffineSpace {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (hY : IsAffineSpace B S hS Y.obj) : ∃ N, IsUniformHigherDirectImageBound B S hS f N := by
+    (hY : IsAffineSpace B S hS Y.1) : ∃ N, IsUniformHigherDirectImageBound B S hS f N := by
   have hZ := B.contains_terminal
-  have hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj :=
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ X.property
+  have hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1 :=
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ X.2
       (isAbsolutelyQuasiSeparated_of_isAffineSpace B S hS hZ hY) hfqs
-  have hXqc : IsQuasiCompactSpace B S hS X.obj :=
-    isQuasiCompactSpace_of_isQuasiCompact B S hS Y.property (IsAffineSpace.isQuasiCompactSpace
-        hY) f.hom
+  have hXqc : IsQuasiCompactSpace B S hS X.1 :=
+    isQuasiCompactSpace_of_isQuasiCompact B S hS Y.2 (IsAffineSpace.isQuasiCompactSpace hY) f.hom
       hfqc
   obtain ⟨N, hN⟩ := qcqs_induction_on_self B S hS hZ X hXqc hXqs
     (fun Wp s => ∀ hW : IsAlgebraicSpace B S hS Wp, ∃ N : ℕ,
@@ -424,11 +405,11 @@ theorem exists_isUniformHigherDirectImageBound_of_isAffineSpace {X Y : Algebraic
       (isAffineHom_of_isAffineSpace B S hS _ hVaff hY)⟩)
     (by
       intro W V U fv hfv hsq _ _ _ _ hPU hPV hPP hW
-      let kW : W.obj.left ⟶ Y := ObjectProperty.homMk (W.obj.hom.hom ≫ f.hom)
-      obtain ⟨NU, hNU⟩ := hPU (edsOpen B S hS hsq).property
-      obtain ⟨NV, hNV⟩ := hPV (edsEtale B S hS hsq).property
-      obtain ⟨NP, hNP⟩ := hPP (edsInter B S hS hsq).property
-      have key : ∀ {T : AlgebraicSpaces B S hS} (a : T ⟶ W.obj.left) (m : T ⟶ Y) {N : ℕ},
+      let kW : W.1.left ⟶ Y := ObjectProperty.homMk (W.1.hom.hom ≫ f.hom)
+      obtain ⟨NU, hNU⟩ := hPU (edsOpen B S hS hsq).2
+      obtain ⟨NV, hNV⟩ := hPV (edsEtale B S hS hsq).2
+      obtain ⟨NP, hNP⟩ := hPP (edsInter B S hS hsq).2
+      have key : ∀ {T : AlgebraicSpaces B S hS} (a : T ⟶ W.1.left) (m : T ⟶ Y) {N : ℕ},
           m.hom = a.hom ≫ kW.hom → IsUniformHigherDirectImageBound B S hS m N →
           IsUniformHigherDirectImageBound B S hS (a ≫ kW) N :=
         by
@@ -436,13 +417,12 @@ theorem exists_isUniformHigherDirectImageBound_of_isAffineSpace {X Y : Algebraic
         rwa [← (ObjectProperty.hom_ext _ h : m = a ≫ kW)]
       have hNU' := key (edsOpenHom B S hS hsq) _ (Category.assoc _ _ _) hNU
       have hNV' := key (edsEtaleHom B S hS hsq) _ (by
-        change V.obj.hom.hom ≫ f.hom = fv ≫ W.obj.hom.hom ≫ f.hom
+        change V.1.hom.hom ≫ f.hom = fv ≫ W.1.hom.hom ≫ f.hom
         rw [← hfv, Category.assoc]) hNV
       have hNP' := key (edsInterHom B S hS hsq) _ (Category.assoc _ _ _) hNP
-      exact ⟨_, isUniformHigherDirectImageBound_of_eds B S hS hsq kW hNU' hNV' hNP'⟩) X.property
+      exact ⟨_, isUniformHigherDirectImageBound_of_eds B S hS hsq kW hNU' hNV' hNP'⟩) X.2
   refine ⟨N, ?_⟩
-  have e : (ObjectProperty.homMk
-      (𝟙 X.obj ≫ f.hom) : (⟨X.obj, X.property⟩ : AlgebraicSpaces B S hS) ⟶ Y) =
+  have e : (ObjectProperty.homMk (𝟙 X.1 ≫ f.hom) : (⟨X.1, X.2⟩ : AlgebraicSpaces B S hS) ⟶ Y) =
       f := ObjectProperty.hom_ext _ (Category.id_comp _)
   rwa [e] at hN
 
@@ -462,14 +442,13 @@ detects the zero module
 (`AlgebraicGeometry.Space.isZero_of_isZero_etaleModulePullback_of_isSurjective`). -/
 theorem exists_isUniformHigherDirectImageBound {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (hYqc : IsQuasiCompactSpace B S hS
-        Y.obj) : ∃ N, IsUniformHigherDirectImageBound B S hS f N := by
+    (hYqc : IsQuasiCompactSpace B S hS Y.1) : ∃ N, IsUniformHigherDirectImageBound B S hS f N := by
   obtain ⟨V, v, hVaff, hvsurj, hvet⟩ :=
-    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS Y.obj Y.property).1 hYqc
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS Y.1 Y.2).1 hYqc
   let vA : representedAlgebraicSpace B S hS V ⟶ Y := ObjectProperty.homMk v
   have hvA : IsEtale B S hS vA.hom := hvet
   have hvAs : IsSurjective B S hS vA.hom :=
-    (presheafSurjective_iff_isSurjective_yoneda B S hS Y.obj Y.property V v).1 hvsurj
+    (presheafSurjective_iff_isSurjective_yoneda B S hS Y.1 Y.2 V v).1 hvsurj
   have sqV := IsPullback.of_hasPullback f vA
   obtain ⟨N, hN⟩ := exists_isUniformHigherDirectImageBound_of_isAffineSpace B S hS
     (pullback.snd f vA)
@@ -512,10 +491,10 @@ the higher direct images `R^q f'_*𝓕'` vanish for `q ≥ n(X → Y)`. -/
 @[stacks 073G]
 theorem exists_forall_isZero_rightDerived_modulePushforward_of_qcqs {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (hYqc : IsQuasiCompactSpace B S hS Y.obj) :
+    (hYqc : IsQuasiCompactSpace B S hS Y.1) :
     ∃ N : ℕ, ∀ (Y' X' : AlgebraicSpaces B S hS) (g : Y' ⟶ Y) (i' : X' ⟶ X) (f' : X' ⟶ Y'),
       IsPullback i' f' f g →
-      ∀ F' : Modules.{u, u} B S hS X'.obj X'.property, F'.IsQuasicoherentOnSite → ∀ q : ℕ, N ≤ q →
+      ∀ F' : Modules.{u, u} B S hS X'.1 X'.2, F'.IsQuasicoherentOnSite → ∀ q : ℕ, N ≤ q →
         IsZero (((modulePushforward B S hS f').rightDerived q).obj F') :=
   exists_isUniformHigherDirectImageBound B S hS f hfqc hfqs hYqc
 

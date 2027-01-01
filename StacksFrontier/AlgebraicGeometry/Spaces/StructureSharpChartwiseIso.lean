@@ -133,15 +133,15 @@ shrinking step of Stacks 0AYH
 (`AlgebraicGeometry.Space.exists_isAffineOpen_isNormal_isIntegral_of_isAffine_etaleChart`);
 those opens, read as charts, cover the chart pointwise. -/
 theorem hasEnoughObjects_isNormalIntegralAffineChart (Y : AlgebraicSpaces B S hS)
-    (hnormal : HasEtaleLocalProperty B S hS Y.obj (fun T : Scheme.{u} ↦ IsNormal T))
-    (hintegral : IsIntegralSpace B S hS Y.obj) :
-    (SmallEtale.topology B S hS Y.obj).HasEnoughObjects
-      (IsNormalIntegralAffineChart B S hS Y.obj) := by
+    (hnormal : HasEtaleLocalProperty B S hS Y.1 (fun T : Scheme.{u} ↦ IsNormal T))
+    (hintegral : IsIntegralSpace B S hS Y.1) :
+    (SmallEtale.topology B S hS Y.1).HasEnoughObjects
+      (IsNormalIntegralAffineChart B S hS Y.1) := by
   refine GrothendieckTopology.HasEnoughObjects.of_forall_exists_covering
-    (hasEnoughObjects_isAffineChart B S hS Y.obj) fun V hV => ?_
-  let T : B.Schemes := (SmallEtale.toSchemes B S hS Y.obj).obj V
+    (hasEnoughObjects_isAffineChart B S hS Y.1) fun V hV => ?_
+  let T : B.Schemes := (SmallEtale.toSchemes B S hS Y.1).obj V
   choose W haW hWaff hWn hWi using fun a =>
-    exists_isAffineOpen_isNormal_isIntegral_of_isAffine_etaleChart B S hS Y.property hnormal
+    exists_isAffineOpen_isNormal_isIntegral_of_isAffine_etaleChart B S hS Y.2 hnormal
       hintegral V.obj.left hV V.obj.hom V.property a
   have hsize : ∀ a, B.Contains (W a).toScheme := fun a =>
     Scheme.size_lt_of_isOpenImmersion (W a).ι T.property
@@ -152,12 +152,12 @@ theorem hasEnoughObjects_isNormalIntegralAffineChart (Y : AlgebraicSpaces B S hS
   have hetalefa : ∀ a, AlgebraicGeometry.Etale (B.inclusion.map (fa a)) := fun a => by
     rw [hmapfa a]
     infer_instance
-  let E := chartFamily B S hS Y.obj Ya fa hetalefa
+  let E := chartFamily B S hS Y.1 Ya fa hetalefa
   refine ⟨E.I₀, E.X, E.f, ?_, fun a => ⟨hWaff a, hWn a, hWi a⟩⟩
   rw [SmallEtale.mem_topology_iff_exists_mem_range]
   intro x
   refine ⟨E.X x, E.f x, Sieve.ofArrows_mk _ _ x, ?_⟩
-  change x ∈ Set.range (B.inclusion.map (fa x))
+  show x ∈ Set.range (B.inclusion.map (fa x))
   rw [hmapfa x]
   exact ⟨⟨x, haW x⟩, rfl⟩
 
@@ -177,10 +177,10 @@ The structure map on sections over `V`, followed by the injective comparison
 bijective, and the structure map is bijective on sections over `V`; bijectivity over a family
 with enough objects is invertibility. -/
 theorem isIso_fSharp_of_forall_bijective_globalFunctions (f : X ⟶ Y)
-    {P : ObjectProperty (SmallEtale B S hS Y.obj)}
-    (hP : (SmallEtale.topology B S hS Y.obj).HasEnoughObjects P)
+    {P : ObjectProperty (SmallEtale B S hS Y.1)}
+    (hP : (SmallEtale.topology B S hS Y.1).HasEnoughObjects P)
     (h : ∀ V, P V → ∀ ψ : Γ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS Y.obj).obj V), ⊤) →+*
+        ((SmallEtale.toOver B S hS Y.1).obj V), ⊤) →+*
           globalFunctions B S hS (chartBaseChangeSpace B S hS f V).obj,
       (∀ c : SmallEtale B S hS (chartBaseChangeSpace B S hS f V).obj,
         (globalFunctionsChartRestriction B S hS _ c).comp ψ =
@@ -194,7 +194,7 @@ theorem isIso_fSharp_of_forall_bijective_globalFunctions (f : X ⟶ Y)
   have hψ : Function.Bijective ψ := h V hV ψ fun c => by
     ext r
     exact directImageSectionsToGlobalFunctions_algebraMap B S hS f V c r
-  change Function.Bijective σ
+  show Function.Bijective σ
   refine ⟨Function.Injective.of_comp (f := directImageSectionsToGlobalFunctions B S hS f V)
     hψ.injective, fun a => ?_⟩
   obtain ⟨r, hr⟩ := hψ.surjective (directImageSectionsToGlobalFunctions B S hS f V a)

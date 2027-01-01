@@ -46,7 +46,7 @@ isomorphism `θ` over `𝒪_X`, so that the extensions may be taken over the bas
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedSite RingedToposHom)
+open AlgebraicGeometry (RingedTopos RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (inverseImageCommRingFunctor)
 
 universe v u w v' u' w'
@@ -55,7 +55,7 @@ namespace Deformation.ToposThickening.RingedToposExtensionProblem
 
 open CompatibleFirstOrderThickening AlgebraExtension
 
-variable {X : RingedSite.{u, v, w}} {B : RingedSite.{u', v', w'}}
+variable {X : RingedTopos.{v, u, w}} {B : RingedTopos.{v', u', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [B.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [B.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
@@ -126,7 +126,7 @@ private theorem reduction_algebraMap_inv {M : SheafOfModules.{w}
 /-- A solution, read as an extension of `𝒜`-algebras, induces `c`. -/
 theorem isCompatible_toAlgebraExtension (P : S.CompatibleFirstOrderThickening) :
     S.IsCompatible θ S.c (S.toAlgebraExtension θ hθ P) := fun U x => by
-  change P.baseMap.hom.app U (θ.hom.hom.app U (θ.inv.hom.app U _)) = _
+  show P.baseMap.hom.app U (θ.hom.hom.app U (θ.inv.hom.app U _)) = _
   rw [hom_app_inv_app]
   exact P.baseMap_ideal U x
 

@@ -75,15 +75,15 @@ the base-changed closed immersion is finitely generated there; this is finite pr
 the inclusion by Stacks 084Q read on a surjective étale chart,
 `AlgebraicGeometry.Space.isFinitePresentation_iff_fg_ker_of_surjectiveEtaleChart`. -/
 theorem isFinitePresentation_ι_of_hasEtaleLocalProperty_isLocallyNoetherian
-    (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj)
+    (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1)
     (hLN : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T)) :
-    IsFinitePresentation B S hS Z.val.ι := by
+    IsFinitePresentation B S hS Z.1.ι := by
   obtain ⟨V, b, hbSurj, hbEtale, hV⟩ := hLN
   refine (isFinitePresentation_iff_fg_ker_of_surjectiveEtaleChart B S hS
-    (Z := ⟨Z.val.toFunctor, Z.property.1⟩) (X := X) (ObjectProperty.homMk Z.val.ι) Z.property.2
+    (Z := ⟨Z.1.toFunctor, Z.2.1⟩) (X := X) (ObjectProperty.homMk Z.1.ι) Z.2.2
     hbEtale hbSurj).2 fun A => ?_
   have : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj V) := hV
-  have : IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj V, A.val) :=
+  have : IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj V, A.1) :=
     IsLocallyNoetherian.component_noetherian A
   exact IsNoetherian.noetherian _
 

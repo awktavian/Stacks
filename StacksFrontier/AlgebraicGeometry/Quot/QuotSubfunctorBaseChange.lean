@@ -47,6 +47,8 @@ base change to `W` is represented by a scheme proper over `W`.
 
 open CategoryTheory CategoryTheory.Limits
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+
 universe u
 
 namespace AlgebraicGeometry.Space.QuotSituation
@@ -62,7 +64,7 @@ abbrev baseChangeSubfunctor : Subfunctor (D.canonicalBaseChanged p).quotSitePres
 /-- The comparison morphism `Q ×_B B' ⟶ Q`. -/
 def baseChangeSubfunctorHom : (D.baseChangeSubfunctor p Q).toFunctor ⟶ Q.toFunctor :=
   Subfunctor.lift ((D.baseChangeSubfunctor p Q).ι ≫ D.canonicalBaseChangedQuotSitePresheafHom p)
-    (by rintro T _ ⟨x, rfl⟩; exact x.property)
+    (by rintro T _ ⟨x, rfl⟩; exact x.2)
 
 /-- **`Q ×_B B'` is the fibre product of `Q ⟶ B` and `p : B' ⟶ B`.** -/
 theorem isPullback_baseChangeSubfunctor :
@@ -82,7 +84,7 @@ theorem isPullback_baseChangeSubfunctor :
   · rintro ⟨x, hx⟩ b hxb
     obtain ⟨y, hy₁, hy₂⟩ := hsurj x b hxb
     refine ⟨⟨y, ?_⟩, Subtype.ext hy₁, hy₂⟩
-    change (D.canonicalBaseChangedQuotSitePresheafHom p).app T y ∈ Q.obj T
+    show (D.canonicalBaseChangedQuotSitePresheafHom p).app T y ∈ Q.obj T
     rwa [show (D.canonicalBaseChangedQuotSitePresheafHom p).app T y = x from hy₁]
 
 /-- **A representation of `Q ×_B W` is a cartesian square over `h_W ⟶ B` for every model of

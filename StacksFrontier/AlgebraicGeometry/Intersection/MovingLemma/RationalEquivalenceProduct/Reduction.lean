@@ -35,17 +35,17 @@ theorem torFormulaCycleIntersectionProduct_mem_ratCycles_of_single [DecidableEq 
       AlgebraicCycle.IntersectProperly α (Function.locallyFinsuppWithin.single z (1 : ℤ)) →
       torFormulaCycleIntersectionProduct C p hX m α
         (Function.locallyFinsuppWithin.single z (1 : ℤ)) ∈ ratCycles C p m)
-    (β : CycleGroup C p s) (hαβ : AlgebraicCycle.IntersectProperly α β.val) :
-    torFormulaCycleIntersectionProduct C p hX m α β.val ∈ ratCycles C p m := by
-  have hfin := finite_support_of_compactSpace β.val
+    (β : CycleGroup C p s) (hαβ : AlgebraicCycle.IntersectProperly α β.1) :
+    torFormulaCycleIntersectionProduct C p hX m α β.1 ∈ ratCycles C p m := by
+  have hfin := finite_support_of_compactSpace β.1
   rw [AlgebraicCycle.eq_sum_zsmul_single hfin]
-  change cycleIntersectionProductRightHom (torFormulaSubvarietyProductTotal C p hX m) α _ ∈ _
+  show cycleIntersectionProductRightHom (torFormulaSubvarietyProductTotal C p hX m) α _ ∈ _
   rw [map_sum]
   refine AddSubgroup.sum_mem _ fun z hz => ?_
-  have hz' : β.val z ≠ 0 := hfin.mem_toFinset.mp hz
+  have hz' : β.1 z ≠ 0 := hfin.mem_toFinset.mp hz
   rw [map_zsmul]
   refine AddSubgroup.zsmul_mem _ ?_ _
-  refine h z ((mem_cyclesOfDimension_iff_forall_point C p s β.val).mp β.property z hz') ?_
+  refine h z ((mem_cyclesOfDimension_iff_forall_point C p s β.1).mp β.2 z hz') ?_
   intro W V hW hV
   have hgen : V.isIrreducible.genericPoint = z := by
     by_contra hne

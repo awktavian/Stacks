@@ -47,17 +47,6 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 attribute [local instance] pointTopology
 
-/- Instance search for pullbacks of presheaves on `BigFppfOver B S hS` times out under Lean
-v4.35.0; supply the functor-category instances (file-unique names). -/
-local instance (priority := high) hasPullbacks_presheaf_PurityEtaleChartSpecialization :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  functorCategoryHasLimitsOfShape
-
-local instance (priority := high) hasPullback_presheaf_PurityEtaleChartSpecialization
-    {Y Z W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : Y ⟶ W) (g : Z ⟶ W) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit (cospan f g)
-
 /-- **Purity above `y` specializes the relative assassin of an étale base change into the
 fibre.**  Let `P` be a situation of Stacks 0CV6 whose module is pure above `y`, let
 `b : V ⟶ Y` be étale from a scheme of the site and `v ∈ |V|` a point over `y`, and let
@@ -70,27 +59,27 @@ theorem exists_specializes_fibre_of_isPureAbove_of_isPullback
     (v : points B S hS (yoneda.obj V)) (hv : pointsMap B S hS (yoneda.obj V) b v = P.y)
     {XV : AlgebraicSpaces B S hS} {p : XV ⟶ (⟨P.X, P.hX⟩ : AlgebraicSpaces B S hS)}
     {q : XV ⟶ schemeSpace V} (sq : IsPullback p.hom q.hom P.f b)
-    {ξ : points B S hS XV.obj}
+    {ξ : points B S hS XV.1}
     (hξ : ξ ∈ relativeWeaklyAssociatedPoints B S hS q ((modulePullback B S hS p).obj P.F))
-    (hspec : pointsToScheme B S hS V (pointsMap B S hS XV.obj q.hom ξ) ⤳
+    (hspec : pointsToScheme B S hS V (pointsMap B S hS XV.1 q.hom ξ) ⤳
       pointsToScheme B S hS V v) :
-    ∃ θ : points B S hS XV.obj, ξ ⤳ θ ∧ pointsMap B S hS XV.obj q.hom θ = v := by
+    ∃ θ : points B S hS XV.1, ξ ⤳ θ ∧ pointsMap B S hS XV.1 q.hom θ = v := by
   -- The comparison with the chosen fibre product `V ×_Y X`.
-  let e : XV.obj ≅ pullback b P.f := sq.flip.isoPullback
+  let e : XV.1 ≅ pullback b P.f := sq.flip.isoPullback
   have hefst : e.hom ≫ pullback.fst b P.f = q.hom := sq.flip.isoPullback_hom_fst
   let E : XV ⟶ P.baseChangeSpace V b := ObjectProperty.homMk e.hom
   -- Part (1) of Stacks 0CV2 at the isomorphism `e` carries `ξ` into the relative assassin of
   -- the chosen fibre product.
   have hEiso : IsIso E.hom := by
-    change IsIso e.hom
+    show IsIso e.hom
     infer_instance
   have hid : IsIso (𝟙 (schemeSpace V) : schemeSpace V ⟶ schemeSpace V).hom := by
-    change IsIso (𝟙 (yoneda.obj V))
+    show IsIso (𝟙 (yoneda.obj V))
     infer_instance
   have sqE : IsPullback E.hom q.hom (P.baseChangeToBase V b).hom
       (𝟙 (schemeSpace V) : schemeSpace V ⟶ schemeSpace V).hom :=
     @IsPullback.of_horiz_isIso _ _ _ _ _ _ _ _ _ _ hEiso hid ⟨by
-      change e.hom ≫ pullback.fst b P.f = q.hom ≫ 𝟙 _
+      show e.hom ≫ pullback.fst b P.f = q.hom ≫ 𝟙 _
       rw [hefst, Category.comp_id]⟩
   have hcomp : E ≫ P.baseChangeToSource V b = p :=
     ObjectProperty.hom_ext (h := sq.flip.isoPullback_hom_snd)
@@ -99,18 +88,18 @@ theorem exists_specializes_fibre_of_isPureAbove_of_isPullback
     refine (modulePullbackCompIso B S hS E (P.baseChangeToSource V b)).app P.F ≪≫ ?_
     rw [hcomp]
   have hξE : IsRelativeWeaklyAssociatedPoint B S hS (P.baseChangeToBase V b)
-      (P.baseChangeModule V b) (pointsMap B S hS XV.obj e.hom ξ) :=
+      (P.baseChangeModule V b) (pointsMap B S hS XV.1 e.hom ξ) :=
     isRelativeWeaklyAssociatedPoint_of_baseChange B S hS
       (g := (𝟙 (schemeSpace V) : schemeSpace V ⟶ schemeSpace V)) sqE (P.baseChangeModule V b)
       ((isRelativeWeaklyAssociatedPoint_congr q hmod ξ).2 hξ)
   have hlies : pointsMap B S hS (pullback b P.f) (pullback.fst b P.f)
-      (pointsMap B S hS XV.obj e.hom ξ) = pointsMap B S hS XV.obj q.hom ξ := by
+      (pointsMap B S hS XV.1 e.hom ξ) = pointsMap B S hS XV.1 q.hom ξ := by
     rw [← pointsMap_comp_apply, hefst]
     rfl
   -- The impurity diagram `(V, b, q(ξ) ⤳ v, ξ)` is not an impurity.
   let D : ImpurityDiagram P :=
-    { T := V, g := b, t' := pointsMap B S hS XV.obj q.hom ξ, t := v, specializes := hspec,
-      mapsToChosenPoint := hv, xi := pointsMap B S hS XV.obj e.hom ξ, xi_liesOver := hlies }
+    { T := V, g := b, t' := pointsMap B S hS XV.1 q.hom ξ, t := v, specializes := hspec,
+      mapsToChosenPoint := hv, xi := pointsMap B S hS XV.1 e.hom ξ, xi_liesOver := hlies }
   have hnot := hpure D (isQuasiFiniteAt_of_isLocallyQuasiFinite B S hS
     (isAlgebraicSpace_yoneda B S hS V) (isLocallyQuasiFinite_of_isEtale' B S hS hb) v)
   rw [ImpurityDiagram.isImpurity_iff] at hnot

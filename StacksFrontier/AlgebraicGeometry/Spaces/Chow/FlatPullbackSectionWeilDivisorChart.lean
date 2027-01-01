@@ -7,8 +7,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.Chow.KeyFormula.GenericRes
 /-!
 # The coefficients of the right-hand side of Stacks 0EQQ, read on a chart
 
-In the situation of
-`StacksFrontier.AlgebraicGeometry.Spaces.Chow.FlatPullbackSectionWeilDivisorLocal`
+In the situation of `StacksFrontier.AlgebraicGeometry.Spaces.Chow.FlatPullbackSectionWeilDivisorLocal`
 let `U ⟶ V` be a diagram of affine étale charts over `f`, with `ℒ` free over `V` on a generator
 `e`, and `u` a point of `U`. Write `O = 𝒪_{U, u}` and
 
@@ -88,8 +87,7 @@ theorem nonZeroDivisors_le_comap_stalkMap_of_isFlat
       ((chartScheme d.U).presheaf.stalk u)⁰.comap
         (((BigFppfOver.toScheme D.site D.base D.base_mem).map d.g).stalkMap u).hom := by
   have : Flat ((BigFppfOver.toScheme D.site D.base D.base_mem).map d.g) :=
-    hflat d.U.obj.left d.V.obj.left d.U.obj.hom d.V.obj.hom d.g d.U.property d.V.property
-      d.comm.symm
+    hflat d.U.1.left d.V.1.left d.U.1.hom d.V.1.hom d.g d.U.2 d.V.2 d.comm.symm
   exact fun _ hx => stalkMap_mem_nonZeroDivisors_of_flat _ u hx
 
 /-- **The reading `c = φ(s / e)` of `s` at a point of the source chart of a chart diagram.** The
@@ -236,7 +234,7 @@ theorem componentDivisor_apply_eq_ordTotalFracInt
       W.subspace W.isClosedSubspace d.U)).presheaf.stalk q)]
     [Ring.KrullDimLE 1 ((chartScheme (closedSubspaceBaseChangeChart D.site D.base D.base_mem hX.1
       W.subspace W.isClosedSubspace d.U)).presheaf.stalk q)] :
-    (componentDivisor D sX hX sY hY f r hflat hintY L hL s hs W hW hWd).val Zw =
+    (componentDivisor D sX hX sY hY f r hflat hintY L hL s hs W hW hWd).1 Zw =
       Ring.ordTotalFracInt ((chartScheme (closedSubspaceBaseChangeChart D.site D.base D.base_mem
           hX.1 W.subspace W.isClosedSubspace d.U)).presheaf.stalk q)
         (IsLocalization.map (T := ((chartScheme (closedSubspaceBaseChangeChart D.site D.base
@@ -274,7 +272,7 @@ theorem componentDivisor_apply_eq_ordTotalFracInt
           (closedSubspaceBaseChangeChartProj D.site D.base D.base_mem hX.1 W.subspace
             W.isClosedSubspace d.U q)).hom := by
     rw [closedSubspaceBaseChangeStalkMap_rfl]
-    change ((closedSubspaceBaseChangeChartProj D.site D.base D.base_mem hX.1 W.subspace
+    show ((closedSubspaceBaseChangeChartProj D.site D.base D.base_mem hX.1 W.subspace
       W.isClosedSubspace d.U ≫ (BigFppfOver.toScheme D.site D.base D.base_mem).map d.g).stalkMap
         q).hom = _
     rw [Scheme.Hom.stalkMap_comp]

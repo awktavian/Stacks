@@ -62,7 +62,7 @@ theorem subsingleton_chowGroup_of_forall_relativeDimension_ne (C : ChowSituation
   have hz : ∀ e : CycleGroup C q k, e = 0 := fun e ↦ by
     refine Subtype.ext (Function.locallyFinsuppWithin.ext fun x ↦ ?_)
     by_contra hx
-    exact h x ((mem_cyclesOfDimension_iff_forall_point C q k e.val).1 e.property x hx)
+    exact h x ((mem_cyclesOfDimension_iff_forall_point C q k e.1).1 e.2 x hx)
   rw [hz c, hz d]
 
 /-- Pushing a cycle restricted along an open immersion which is proper forward again returns the
@@ -71,9 +71,9 @@ theorem properPushforward_cycleGroupRestrict_apply (C : ChowSituation.{u}) {Z A 
     (sZ : Z ⟶ C.S) [LocallyOfFiniteType sZ] (sA : A ⟶ C.S) [LocallyOfFiniteType sA]
     (m : A ⟶ Z) [IsOpenImmersion m] [IsProper m] (hm : m ≫ sZ = sA) (k : ℤ)
     (b : CycleGroup C sZ k) (z : A) :
-    (properPushforward C sA sZ m hm k (cycleGroupRestrict C sZ sA m hm k b)).val (m.base z) =
-      b.val (m.base z) := by
-  have h := congrArg (fun e : CycleGroup C sA k ↦ e.val z)
+    (properPushforward C sA sZ m hm k (cycleGroupRestrict C sZ sA m hm k b)).1 (m.base z) =
+      b.1 (m.base z) := by
+  have h := congrArg (fun e : CycleGroup C sA k ↦ e.1 z)
     (cycleGroupRestrict_properPushforward_self C sZ sA m hm k (cycleGroupRestrict C sZ sA m hm k b))
   simpa only [cycleGroupRestrict_apply] using h
 
@@ -117,7 +117,7 @@ theorem exists_mk_eq_bivariantChowClassCapBaseFundamentalClass
     ∃ a : CycleGroup C sX (1 - p),
       QuotientAddGroup.mk' (rationalEquivalences C sX (1 - p)) a =
         bivariantChowClassCapBaseFundamentalClass sX p c ∧
-      ∀ x : X, a.val x ≠ 0 → sX.base x ∉ clopenPoints C := by
+      ∀ x : X, a.1 x ≠ 0 → sX.base x ∉ clopenPoints C := by
   classical
   have := hC.isClosedImmersion_clopenPoints_ι
   set j := bivariantBaseChangeMap sX (𝟙 C.S) (clopenPoints C).ι with hj
@@ -145,10 +145,10 @@ theorem exists_mk_eq_bivariantChowClassCapBaseFundamentalClass
     rw [hb', map_sub, ← properChowPushforward_mk C _ _ j hjs (1 - p)
       (properPushforwardFactorsThroughRationalEquivalence_of_isProper C _ _ j hjs (1 - p)),
       ← chowGroupRestrict_mk, hb, hres, map_zero, sub_zero]
-  have hb'0 : ∀ y, y ∈ Set.range j.base → b'.val y = 0 := by
+  have hb'0 : ∀ y, y ∈ Set.range j.base → b'.1 y = 0 := by
     rintro _ ⟨z, rfl⟩
-    change b.val (j.base z) - (properPushforward C _ _ j hjs (1 - p)
-      (cycleGroupRestrict C _ _ j hjs (1 - p) b)).val (j.base z) = 0
+    show b.1 (j.base z) - (properPushforward C _ _ j hjs (1 - p)
+      (cycleGroupRestrict C _ _ j hjs (1 - p) b)).1 (j.base z) = 0
     rw [properPushforward_cycleGroupRestrict_apply, sub_self]
   refine ⟨properPushforward C _ sX (basePullbackProjection C sX) rfl (1 - p) b', ?_, ?_⟩
   · rw [bivariantChowClassCapBaseFundamentalClass_apply, ← hmk, basePullbackPushforward,
@@ -173,7 +173,7 @@ include hC in
 support lies over `S ∖ S₀`, then the class `c_α` of the proof of Stacks 0FC5 caps `[S]₁` to
 `α`. -/
 theorem bivariantChowClassCapBaseFundamentalClass_dedekindExteriorClass_of_mk
-    (a₀ : CycleGroup C sX (1 - p)) (ha : ∀ x : X, a₀.val x ≠ 0 → sX.base x ∉ clopenPoints C) :
+    (a₀ : CycleGroup C sX (1 - p)) (ha : ∀ x : X, a₀.1 x ≠ 0 → sX.base x ∉ clopenPoints C) :
     bivariantChowClassCapBaseFundamentalClass sX p
         (dedekindExteriorClass hC sX p
           (QuotientAddGroup.mk' (rationalEquivalences C sX (1 - p)) a₀)) =
@@ -241,7 +241,7 @@ variable {C : ChowSituation.{u}} (hC : IsDedekindChowBase C) {X : Scheme.{u}} (s
 vanishes. -/
 theorem exteriorProductDedekindCycles_eq_zero_of_mem_clopenPoints {T : Scheme.{u}}
     (g : T ⟶ C.S) [LocallyOfFiniteType g] (hg : ∀ t : T, g.base t ∈ clopenPoints C) (n m : ℤ)
-    (a : CycleGroup C sX n) (ha : ∀ x : X, a.val x ≠ 0 → sX.base x ∉ clopenPoints C)
+    (a : CycleGroup C sX n) (ha : ∀ x : X, a.1 x ≠ 0 → sX.base x ∉ clopenPoints C)
     (b : CycleGroup C g m) : exteriorProductDedekindCycles C sX g n m a b = 0 := by
   classical
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun z ↦ ?_)
@@ -253,14 +253,14 @@ theorem exteriorProductDedekindCycles_eq_zero_of_mem_clopenPoints {T : Scheme.{u
   have hx : sX.base q.1 ∈ clopenPoints C :=
     mem_clopenPoints_of_specializes (hsp.map sX.continuous)
       (base_fst_eq_base_snd_of_pullback sX g z ▸ hg _)
-  have h0 : a.val q.1 = 0 := not_ne_iff.mp fun h ↦ ha q.1 h hx
+  have h0 : a.1 q.1 = 0 := not_ne_iff.mp fun h ↦ ha q.1 h hx
   apply hne
   unfold exteriorProductDedekindTerm
   split_ifs <;> simp [h0]
 
 /-- **`c_α` vanishes over `S₀`** when `α` is the class of a cycle lying over `S ∖ S₀`. -/
 theorem dedekindExteriorClass_cap_eq_zero_of_mem_clopenPoints (a : CycleGroup C sX (1 - p))
-    (ha : ∀ x : X, a.val x ≠ 0 → sX.base x ∉ clopenPoints C) {T : Scheme.{u}} (g : T ⟶ C.S)
+    (ha : ∀ x : X, a.1 x ≠ 0 → sX.base x ∉ clopenPoints C) {T : Scheme.{u}} (g : T ⟶ C.S)
     [LocallyOfFiniteType g] (hg : ∀ t : T, g.base t ∈ clopenPoints C) (k : ℤ)
     (β : chowGroup C (g ≫ 𝟙 C.S) k) :
     (dedekindExteriorClass hC sX p (QuotientAddGroup.mk' (rationalEquivalences C sX (1 - p)) a)).cap
@@ -293,7 +293,7 @@ theorem BivariantChowClass.cap_integral_eq_zero_of_mem_clopenPoints
   have ha : a ≫ (clopenPoints C).ι = g := IsOpenImmersion.lift_fac _ _ _
   have hfield : ∀ x : (clopenPoints C : Scheme.{u}),
       IsField ((clopenPoints C : Scheme.{u}).presheaf.stalk x) := fun x ↦
-    MulEquiv.isField (hC.isField_stalk_of_mem_clopenPoints x.property)
+    MulEquiv.isField (hC.isField_stalk_of_mem_clopenPoints x.2)
       ((clopenPoints C).stalkIso x).commRingCatIsoToRingEquiv.toMulEquiv
   have : Flat a := flat_of_isField_stalk a hfield
   have : LocallyOfFiniteType a := by

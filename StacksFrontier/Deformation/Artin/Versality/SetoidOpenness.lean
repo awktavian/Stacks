@@ -139,7 +139,7 @@ theorem exists_open_restriction_square (hp : p.IsFiberedInGroupoids) {x Y : F} (
         ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map (p.map r)) := by
   let V := AlgebraicGeometry.BigFppfOver.toScheme B S hS
   have hOc : B.Contains O := lt_of_le_of_lt (Scheme.size_le_of_isOpenImmersion O.ι)
-    (p.obj Y).left.property
+    (p.obj Y).left.2
   let W := AlgebraicGeometry.BigFppfOver.siteObjectOver B S hS (p.obj Y) hOc O.ι
   let j : W ⟶ p.obj Y := AlgebraicGeometry.BigFppfOver.siteMapOver B S hS (p.obj Y) hOc O.ι
   obtain ⟨y, r, hr⟩ := hp.exists_lift j Y rfl
@@ -149,14 +149,14 @@ theorem exists_open_restriction_square (hp : p.IsFiberedInGroupoids) {x Y : F} (
   let f₀ := V.map (p.map f)
   let Pop : (V.obj (p.obj x)).Opens := f₀ ⁻¹ᵁ O
   have hPc : B.Contains Pop :=
-    lt_of_le_of_lt (Scheme.size_le_of_isOpenImmersion Pop.ι) (p.obj x).left.property
+    lt_of_le_of_lt (Scheme.size_le_of_isOpenImmersion Pop.ι) (p.obj x).left.2
   let P := AlgebraicGeometry.BigFppfOver.siteObjectOver B S hS (p.obj x) hPc Pop.ι
   let ta : P ⟶ p.obj x :=
     AlgebraicGeometry.BigFppfOver.siteMapOver B S hS (p.obj x) hPc Pop.ι
   have hfS := toScheme_map_comp_inclusion_map_hom B S hS p f
   let g : P ⟶ W := Over.homMk (ObjectProperty.homMk (f₀ ∣_ O)) (by
     apply ObjectProperty.hom_ext
-    change (f₀ ∣_ O) ≫ O.ι ≫ B.inclusion.map (p.obj Y).hom =
+    show (f₀ ∣_ O) ≫ O.ι ≫ B.inclusion.map (p.obj Y).hom =
       Pop.ι ≫ B.inclusion.map (p.obj x).hom
     rw [← Category.assoc, morphismRestrict_ι, Category.assoc, hfS])
   have hsq : ta ≫ p.map f = g ≫ j := by
@@ -224,7 +224,7 @@ theorem exists_seq_of_mem_closure (X : Scheme.{u}) [IsNoetherian X] {E : Set X} 
     (⟨closure E, isClosed_closure⟩ : TopologicalSpace.Closeds X)
   let ι := I.subschemeι
   have hrange : Set.range ι.base = closure E := by
-    change Set.range I.subschemeι = _
+    show Set.range I.subschemeι = _
     rw [Scheme.IdealSheafData.range_subschemeι, Scheme.IdealSheafData.coe_support_vanishingIdeal]
     rfl
   have : IsLocallyNoetherian I.subscheme := LocallyOfFiniteType.isLocallyNoetherian ι
@@ -259,17 +259,16 @@ theorem exists_seq_of_mem_closure (X : Scheme.{u}) [IsNoetherian X] {E : Set X} 
   have : Countable M := hMc.to_subtype
   have : Infinite M := hMinf.to_subtype
   obtain ⟨e⟩ : Nonempty (M ≃ ℕ) := nonempty_equiv_of_countable
-  refine ⟨fun n => (e.symm n).val, fun n => hME (e.symm n).property, ?_, ?_⟩
+  refine ⟨fun n => (e.symm n).1, fun n => hME (e.symm n).2, ?_, ?_⟩
   · intro n m hnm hspec
     apply hnm
     apply e.symm.injective
-    exact Subtype.ext (specialization_eq_of_mem_maximalPoints (e.symm n).property
-        (e.symm m).property hspec)
-  · have hrv : Set.range (fun n => (e.symm n).val) = M := by
+    exact Subtype.ext (specialization_eq_of_mem_maximalPoints (e.symm n).2 (e.symm m).2 hspec)
+  · have hrv : Set.range (fun n => (e.symm n).1) = M := by
       ext m
       constructor
       · rintro ⟨n, rfl⟩
-        exact (e.symm n).property
+        exact (e.symm n).2
       · intro hm
         exact ⟨e ⟨m, hm⟩, by simp⟩
     rw [hrv]
@@ -339,7 +338,7 @@ theorem exists_open_isVersalAt_of_faithful_of_isAffine (hp : p.IsFiberedInGroupo
     let j₁ := V.map (p.map (fromX (n + 1)))
     let j₂ := V.map (p.map (fromX (n + 2)))
     have hj : j₂ = j₁ ≫ i := by
-      change V.map (p.map (fromX (n + 2))) = _
+      show V.map (p.map (fromX (n + 2))) = _
       rw [hfromS (n + 1), Functor.map_comp, Functor.map_comp]
     have h₁ : IsHomeomorph j₁.base := by
       have := (hthick n).1
@@ -353,7 +352,7 @@ theorem exists_open_isVersalAt_of_faithful_of_isAffine (hp : p.IsFiberedInGroupo
       funext y
       have hy : j₁.base (e.symm y) = y := e.apply_symm_apply y
       conv_lhs => rw [← hy]
-      change (j₁ ≫ i).base (e.symm y) = _
+      show (j₁ ≫ i).base (e.symm y) = _
       rw [← hj]
       rfl
     exact isClosedImmersion_of_epi_unitToPushforwardObjUnit
@@ -380,7 +379,7 @@ theorem exists_open_isVersalAt_of_faithful_of_isAffine (hp : p.IsFiberedInGroupo
     (fromX (n + 1)) ((V.map (p.map (ι n ≫ e))) ⁻¹ᵁ O')
   have hmem : (V.map (p.map (fromX (n + 1)))).base (v n) ∈
       (V.map (p.map (ι n ≫ e))) ⁻¹ᵁ O' := by
-    change (V.map (p.map (ι n ≫ e))).base ((V.map (p.map (fromX (n + 1)))).base (v n)) ∈ O'
+    show (V.map (p.map (ι n ≫ e))).base ((V.map (p.map (fromX (n + 1)))).base (v n)) ∈ O'
     rw [← Scheme.Hom.comp_apply, ← Functor.map_comp, ← Functor.map_comp, ← Category.assoc,
       hcomp n]
     exact hmO
@@ -419,8 +418,8 @@ theorem isOpenVersality_of_faithful (hp : p.IsFiberedInGroupoids) [p.Faithful]
       ∀ (x : F) (hx : (p ⋙ Over.post B.inclusion).obj x = U) (u₀ : U.left),
         IsFiniteTypePoint u₀ →
         IsVersalAt U (p ⋙ Over.post B.inclusion) u₀ x hx →
-        ∃ W : U.left.Opens, u₀ ∈ W.carrier ∧
-          ∀ u ∈ W.carrier, IsFiniteTypePoint u →
+        ∃ W : U.left.Opens, u₀ ∈ W.1 ∧
+          ∀ u ∈ W.1, IsFiniteTypePoint u →
             IsVersalAt U (p ⋙ Over.post B.inclusion) u x hx := by
   classical
   intro U hU x hx u₀ _ hvers
@@ -432,7 +431,7 @@ theorem isOpenVersality_of_faithful (hp : p.IsFiberedInGroupoids) [p.Faithful]
   obtain ⟨U₁, hU₁aff, hu₀U₁, hU₁G⟩ :=
     exists_isAffineOpen_mem_and_subset (X := V.obj (p.obj x)) (U := fS ⁻¹ᵁ G) (x := u₀) hu₀G
   have hU₁c : B.Contains U₁ :=
-    lt_of_le_of_lt (Scheme.size_le_of_isOpenImmersion U₁.ι) (p.obj x).left.property
+    lt_of_le_of_lt (Scheme.size_le_of_isOpenImmersion U₁.ι) (p.obj x).left.2
   let T₁ := AlgebraicGeometry.BigFppfOver.siteObjectOver B S hS (p.obj x) hU₁c U₁.ι
   let j₁ : T₁ ⟶ p.obj x := AlgebraicGeometry.BigFppfOver.siteMapOver B S hS (p.obj x) hU₁c U₁.ι
   obtain ⟨x₁, ρ, hρ⟩ := hp.exists_lift j₁ x rfl
@@ -463,7 +462,7 @@ theorem isOpenVersality_of_faithful (hp : p.IsFiberedInGroupoids) [p.Faithful]
       (by simp only [schemeMap, eqToHom_refl, Category.id_comp, Category.comp_id]; rfl) t ?_ ?_
     · rw [hGaff.range_fromSpec]
       rintro _ ⟨k, rfl⟩
-      change fS.base (((q.obj x).left.fromSpecResidueField (jρ.base t)).base k) ∈ G
+      show fS.base (((q.obj x).left.fromSpecResidueField (jρ.base t)).base k) ∈ G
       have hk : ((q.obj x).left.fromSpecResidueField (jρ.base t)).base k = jρ.base t := by
         have := Scheme.range_fromSpecResidueField (X := (q.obj x).left) (jρ.base t)
         exact (Set.ext_iff.mp this _).mp ⟨k, rfl⟩
@@ -471,7 +470,7 @@ theorem isOpenVersality_of_faithful (hp : p.IsFiberedInGroupoids) [p.Faithful]
       exact hU₁G (hjρU t)
     · rw [hGaff.range_fromSpec]
       rintro _ ⟨k, rfl⟩
-      change (B.inclusion.map (p.obj x₁).hom).base
+      show (B.inclusion.map (p.obj x₁).hom).base
         (((q.obj x₁).left.fromSpecResidueField t).base k) ∈ G
       exact hx₁G ⟨_, rfl⟩
   obtain ⟨u₀', hu₀'⟩ : u₀ ∈ Set.range jρ.base := hrange₁ ▸ hu₀U₁

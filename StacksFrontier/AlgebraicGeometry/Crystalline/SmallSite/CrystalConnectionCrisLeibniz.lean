@@ -32,14 +32,6 @@ Leibniz rule of [Stacks, Section 60.15, Tag 07J5]: for every object `A`, every s
 * [Stacks Project, Lemma 60.15.1, Tag 07J6](https://stacks.math.columbia.edu/tag/07J6)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry MonoidalCategory Opposite
@@ -149,9 +141,13 @@ theorem tensorFormsAmbientUnit_smul (V : A.obj.thickening.target.scheme.Opens)
     (M₂ := (crysAmbientSchemeModules F A).val.obj (op V))
     (sectionRingEquiv A V).toRingHom (AddMonoidHom.id _) (c.toFun V)
     (crysAmbient_smul F A V) (c.map_smul V) b p
-  exact (congrArg ((PresheafOfModules.tensorSheafUnit (crysAmbientSchemeModules F A) N).app
-    (op V)).hom h1).trans (((PresheafOfModules.tensorSheafUnit (crysAmbientSchemeModules F A)
-      N).app (op V)).hom.map_smul _ _)
+  refine (congrArg _ h1).trans ?_
+  exact (((PresheafOfModules.sheafificationAdjunction
+      (R := Stacks.RingedSpace.structureRingSheaf A.obj.thickening.target.scheme.toRingedSpace)
+      (𝟙 (Stacks.RingedSpace.structureRingSheaf
+        A.obj.thickening.target.scheme.toRingedSpace).obj)).unit.app
+      (PresheafOfModules.tensorObj (O := A.obj.thickening.target.scheme.toRingedSpace.presheaf)
+        (crysAmbientSchemeModules F A).val N.val)).app (op V)).hom.map_smul _ _
 
 /-- Restriction of a section of `𝒪_{X/S}` along two restrictions of an object of `Cris(X/S)`. -/
 theorem structurePresheaf_map_restrictOpenLE_comp {V₁ V₂ V₃ : A.obj.thickening.target.scheme.Opens}
@@ -231,7 +227,7 @@ theorem tensorFormsAmbientIso_inv_smul_restrict {V : A.obj.thickening.target.sch
     obtain ⟨p⟩ := p
     change F.val.obj (op (A.restrictOpen V₁)) ⊗[crysFormRing S (A.restrictOpen V₁)]
       (crysDifferentialForms S i).obj (op (A.restrictOpen V₁)) at p
-    change (tensorFormsAmbientIso F c).inv.app (op V₁) (ULift.up (sectionRingEquiv A V₁ (br V₁ h₁) •
+    show (tensorFormsAmbientIso F c).inv.app (op V₁) (ULift.up (sectionRingEquiv A V₁ (br V₁ h₁) •
         (show (ambientTensor F N).val.obj (op V₁) from
           (tensorFormsAmbientUnit F c).app (op V₁) p))) =
       (show tensorFormsModSec F i (A.restrictOpen V₁) from br V₁ h₁ •

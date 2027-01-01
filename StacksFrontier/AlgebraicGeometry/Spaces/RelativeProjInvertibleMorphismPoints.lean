@@ -152,16 +152,16 @@ def invertiblePoint {T : BigFppfOver B S hS} (ρ : T ⟶ X)
 /-- The scheme morphism attached to the value of `r_{ℒ,ψ}` is `T ⟶ U(ψ) ⟶ Proj_X(f^*𝒜)`. -/
 theorem pointEquivProjOver_invertiblePoint {T : BigFppfOver B S hS} (ρ : T ⟶ X)
     (hρ : ρ ∈ (subspaceOfOpens B S hS X (toGradedPowerMap ψ).coveringOpen).obj (op T)) :
-    (d.pointEquivProjOver X f ρ (d.invertiblePoint ψ ρ hρ)).val
+    (d.pointEquivProjOver X f ρ (d.invertiblePoint ψ ρ hρ)).1
       = d.locusLift ψ ρ hρ ≫ (toGradedPowerMap ψ).globalMorphism (relativeProj (d.algebra X f)) :=
   congrArg Subtype.val ((d.pointEquivProjOver X f ρ).apply_symm_apply _)
 
 /-- The points restrict along morphisms of test schemes. -/
 theorem map_comp_invertiblePoint {T T' : BigFppfOver B S hS} (g : T' ⟶ T) (ρ : T ⟶ X)
     (hρ : ρ ∈ (subspaceOfOpens B S hS X (toGradedPowerMap ψ).coveringOpen).obj (op T)) :
-    yoneda.map g ≫ (d.invertiblePoint ψ ρ hρ).val
+    yoneda.map g ≫ (d.invertiblePoint ψ ρ hρ).1
       = (d.invertiblePoint ψ (g ≫ ρ) ((subspaceOfOpens B S hS X
-        (toGradedPowerMap ψ).coveringOpen).map g.op hρ)).val := by
+        (toGradedPowerMap ψ).coveringOpen).map g.op hρ)).1 := by
   have hn := d.pointEquivProjOver_natural X f ρ g (d.invertiblePoint ψ ρ hρ)
   rw [d.pointEquivProjOver_invertiblePoint ψ ρ hρ] at hn
   have hl : (BigFppfOver.toScheme B S hS).map g ≫ d.locusLift ψ ρ hρ
@@ -169,8 +169,8 @@ theorem map_comp_invertiblePoint {T T' : BigFppfOver B S hS} (g : T' ⟶ T) (ρ 
         (toGradedPowerMap ψ).coveringOpen).map g.op hρ) := by
     rw [← cancel_mono (toGradedPowerMap ψ).coveringOpen.ι, Category.assoc,
       locusLift_ι, locusLift_ι, Functor.map_comp]
-  have key : (⟨yoneda.map g ≫ (d.invertiblePoint ψ ρ hρ).val, by
-      rw [Category.assoc, (d.invertiblePoint ψ ρ hρ).property, ← Category.assoc,
+  have key : (⟨yoneda.map g ≫ (d.invertiblePoint ψ ρ hρ).1, by
+      rw [Category.assoc, (d.invertiblePoint ψ ρ hρ).2, ← Category.assoc,
         ← Functor.map_comp]⟩ : {u : yoneda.obj T' ⟶ Proj // u ≫ π = yoneda.map (g ≫ ρ) ≫ f})
       = d.invertiblePoint ψ (g ≫ ρ) ((subspaceOfOpens B S hS X
         (toGradedPowerMap ψ).coveringOpen).map g.op hρ) := by
@@ -182,30 +182,27 @@ theorem map_comp_invertiblePoint {T T' : BigFppfOver B S hS} (g : T' ⟶ T) (ρ 
 functors the source's proof builds: on a test scheme `ρ : T ⟶ X` of `U(ψ)` it is
 `invertiblePoint`, and its naturality is the naturality of the identification
 `X ×_Y Proj_Y(𝒜) = Proj_X(f^*𝒜)`. -/
-@[stacks 0D2Z "variant: the morphism r_{L,psi} : U(psi) -> Proj_Y(A) for a presentation of \
-Proj_Y(A) by its base changes to the scheme points of Y; \
-the tag is AlgebraicGeometry.Space.RelativeProjSituation.tag0D2Z"]
+@[stacks 0D2Z "variant: the morphism r_{L,psi} : U(psi) -> Proj_Y(A) for a presentation of Proj_Y(A) \
+by its base changes to the scheme points of Y; the tag is AlgebraicGeometry.Space.RelativeProjSituation.tag0D2Z"]
 def invertibleMorphism :
     (subspaceOfOpens B S hS X (toGradedPowerMap ψ).coveringOpen).toFunctor ⟶ Proj where
-  app U := ↾fun a => yonedaEquiv (d.invertiblePoint ψ a.val a.property).val
+  app U := ↾fun a => yonedaEquiv (d.invertiblePoint ψ a.1 a.2).1
   naturality U V h := by
     ext a
-    refine Eq.trans ?_ (yonedaEquiv_naturality' (d.invertiblePoint ψ a.val a.property).val h).symm
-    exact congrArg yonedaEquiv (d.map_comp_invertiblePoint ψ h.unop a.val a.property).symm
+    refine Eq.trans ?_ (yonedaEquiv_naturality' (d.invertiblePoint ψ a.1 a.2).1 h).symm
+    exact congrArg yonedaEquiv (d.map_comp_invertiblePoint ψ h.unop a.1 a.2).symm
 
 /-- **`r_{ℒ,ψ}` is a morphism over `Y`**, as [Stacks, Tag 0D2Z] asserts: `π ∘ r_{ℒ,ψ}` is the
 restriction of `f` to `U(ψ)`. -/
 @[stacks 0D2Z "variant: r_{L,psi} lies over Y, for a presentation of Proj_Y(A) by its base \
-changes to the scheme points of Y; \
-the tag is AlgebraicGeometry.Space.RelativeProjSituation.tag0D2Z"]
+changes to the scheme points of Y; the tag is AlgebraicGeometry.Space.RelativeProjSituation.tag0D2Z"]
 theorem invertibleMorphism_comp_π :
     d.invertibleMorphism ψ ≫ π
       = (subspaceOfOpens B S hS X (toGradedPowerMap ψ).coveringOpen).ι ≫ f := by
   ext U a
   obtain ⟨ρ, hρ⟩ := a
-  change π.app U (yonedaEquiv (d.invertiblePoint ψ ρ hρ).val) = f.app U ρ
-  rw [← yonedaEquiv_comp, (d.invertiblePoint ψ ρ hρ).property, yonedaEquiv_comp,
-      yonedaEquiv_yoneda_map]
+  show π.app U (yonedaEquiv (d.invertiblePoint ψ ρ hρ).1) = f.app U ρ
+  rw [← yonedaEquiv_comp, (d.invertiblePoint ψ ρ hρ).2, yonedaEquiv_comp, yonedaEquiv_yoneda_map]
 
 /-- The factorisation through `U(ψ) ⊆ X` of a test scheme `W ⟶ X` lying in `U(ψ)`. -/
 abbrev locusFactor {W : BigFppfOver B S hS} (w : W ⟶ X)
@@ -232,7 +229,7 @@ theorem locusFactor_comp {W W' : BigFppfOver B S hS} (g : W' ⟶ W) (w : W ⟶ X
 /-- On a test scheme of `U(ψ)`, `r_{ℒ,ψ}` is its value `invertiblePoint`. -/
 theorem locusFactor_invertibleMorphism {W : BigFppfOver B S hS} (w : W ⟶ X)
     (hw : w ∈ (subspaceOfOpens B S hS X (toGradedPowerMap ψ).coveringOpen).obj (op W)) :
-    d.locusFactor ψ w hw ≫ d.invertibleMorphism ψ = (d.invertiblePoint ψ w hw).val :=
+    d.locusFactor ψ w hw ≫ d.invertibleMorphism ψ = (d.invertiblePoint ψ w hw).1 :=
   (yonedaEquiv_symm_naturality_right W (d.invertibleMorphism ψ) _).trans
     (yonedaEquiv.symm_apply_apply _)
 
@@ -268,22 +265,21 @@ def quadruplePoint {W : BigFppfOver B S hS} (w : W ⟶ X) {k : ℕ} (hk : 0 < k)
       rw [← e, Scheme.toIso_inv_ι_assoc, Category.assoc,
         GradedPowerMap.globalMorphism_comp_toBase, GradedPowerMap.toBase,
         IsOpenImmersion.lift_fac_assoc]
-      exact Category.comp_id _⟩).val
+      exact Category.comp_id _⟩).1
 
 /-- **Clause (2)(b) of [Stacks, Tag 0D2Z].**  For `k ≥ 1` and a scheme `w : W ⟶ X` such that
 `ψ|_W` is surjective in degree `k`, the composite of the factorisation `W ⟶ U(ψ)` with
 `r_{ℒ,ψ}` is the morphism `W ⟶ Proj_Y(𝒜)` which the construction of the relative Proj attaches to
 the quadruple `(k, W ⟶ Y, ℒ^{⊗ k}|_W, ψ|_W)`. -/
 @[stacks 0D2Z "variant: clause (2)(b), for a presentation of Proj_Y(A) by \
-its base changes to the scheme points of Y; \
-the tag is AlgebraicGeometry.Space.RelativeProjSituation.tag0D2Z"]
+its base changes to the scheme points of Y; the tag is AlgebraicGeometry.Space.RelativeProjSituation.tag0D2Z"]
 theorem locusFactor_invertibleMorphism_of_epi {W : BigFppfOver B S hS} (w : W ⟶ X) {k : ℕ}
     (hk : 0 < k) [Epi ((ψ.pullback ((BigFppfOver.toScheme B S hS).map w)).app (k : ℤ))] :
     d.locusFactor ψ w (d.mem_subspaceOfOpens_of_epi ψ w hk) ≫ d.invertibleMorphism ψ
       = d.quadruplePoint ψ w hk := by
   rw [locusFactor_invertibleMorphism]
   obtain ⟨h, e⟩ := clauseTwo_of_epi_pullback ψ ((BigFppfOver.toScheme B S hS).map w) hk
-  refine congrArg (fun z => ((d.pointEquivProjOver X f w).symm z).val) (Subtype.ext ?_)
+  refine congrArg (fun z => ((d.pointEquivProjOver X f w).symm z).1) (Subtype.ext ?_)
   refine Eq.trans ?_ (congrArg (fun z => (Scheme.topIso _).inv ≫ z) e)
   rw [Scheme.toIso_inv_ι_assoc]
   rfl
@@ -292,8 +288,7 @@ theorem locusFactor_invertibleMorphism_of_epi {W : BigFppfOver B S hS} (w : W �
 every test scheme `W ⟶ X` over which `ψ` is surjective in some positive degree, is the morphism
 attached to the quadruple of clause (2)(b), is `r_{ℒ,ψ}`. -/
 @[stacks 0D2Z "variant: the characterization of r_{L,psi} by clause (2)(b), for a presentation \
-of Proj_Y(A) by its base changes to the scheme points of Y; \
-the tag is AlgebraicGeometry.Space.RelativeProjSituation.tag0D2Z"]
+of Proj_Y(A) by its base changes to the scheme points of Y; the tag is AlgebraicGeometry.Space.RelativeProjSituation.tag0D2Z"]
 theorem eq_invertibleMorphism
     (Φ : (subspaceOfOpens B S hS X (toGradedPowerMap ψ).coveringOpen).toFunctor ⟶ Proj)
     (hΦπ : Φ ≫ π = (subspaceOfOpens B S hS X (toGradedPowerMap ψ).coveringOpen).ι ≫ f)
@@ -313,13 +308,13 @@ theorem eq_invertibleMorphism
   let O : PositiveSection (d.algebra X f) → ((BigFppfOver.toScheme B S hS).obj T).Opens :=
     fun p => (BigFppfOver.toScheme B S hS).map ρ ⁻¹ᵁ (toGradedPowerMap ψ).openOfPositiveSection p
   have hO : IsOpenCover O := by
-    change ⨆ p, O p = ⊤
+    show ⨆ p, O p = ⊤
     rw [← Scheme.Hom.preimage_iSup]
     exact d.preimage_coveringOpen_eq_top_of_mem ψ ρ hρ
   refine Scheme.Cover.hom_ext
     (((BigFppfOver.toScheme B S hS).obj T).openCoverOfIsOpenCover O hO) _ _
     fun (p : PositiveSection (d.algebra X f)) => ?_
-  change (O p).ι ≫ _ = (O p).ι ≫ _
+  show (O p).ι ≫ _ = (O p).ι ≫ _
   let Tp := openSiteObject B S hS T (O p)
   let ιp : Tp ⟶ T := openSiteObjectHom B S hS T (O p)
   have hιp : (BigFppfOver.toScheme B S hS).map ιp = (O p).ι := map_openSiteObjectHom B S hS T (O p)
@@ -327,7 +322,7 @@ theorem eq_invertibleMorphism
       ((p.deg + 1 : ℕ) : ℤ)) := by
     refine epi_pullback_app_of_preimage_eq_top ψ _ p ?_
     rw [Functor.map_comp, hιp]
-    exact top_unique fun y _ => y.property
+    exact top_unique fun y _ => y.2
   have hfac : d.locusFactor ψ (ιp ≫ ρ) (d.mem_subspaceOfOpens_of_epi ψ _ (Nat.succ_pos p.deg))
       = yoneda.map ιp ≫ d.locusFactor ψ ρ hρ :=
     d.locusFactor_comp ψ ιp ρ hρ _
@@ -338,7 +333,7 @@ theorem eq_invertibleMorphism
   have n2 := d.pointEquivProjOver_natural X f ρ ιp (d.invertiblePoint ψ ρ hρ)
   rw [← hιp]
   refine n1.symm.trans (Eq.trans ?_ n2)
-  exact congrArg (fun u => (d.pointEquivProjOver X f (ιp ≫ ρ) u).val) (Subtype.ext e)
+  exact congrArg (fun u => (d.pointEquivProjOver X f (ιp ≫ ρ) u).1) (Subtype.ext e)
 
 /-- A test scheme `t : T ⟶ X'` whose composite with `g' : X' ⟶ X` lies in `U(ψ)` lies in
 `U(g'^*ψ) = g'^{-1}(U(ψ))`. -/
@@ -358,17 +353,16 @@ Consider the square with `Y' = X`, `g = f : Y' ⟶ Y`, a scheme `g' : X' ⟶ X` 
 `Proj_X(f^*𝒜) = X ×_Y Proj_Y(𝒜)`: on every test scheme `t : T ⟶ X'` of `U(ψ')`, the point
 `(f' ∘ t, r_{ℒ,ψ}(g' ∘ t))` of `X ×_Y Proj_Y(𝒜)` is `r_{ℒ',ψ'} ∘ t`. -/
 @[stacks 0D2Z "variant: clause (3) for the morphism, for the squares in which \
-Y' -> Y is the scheme point f : X -> Y; \
-the tag is AlgebraicGeometry.Space.RelativeProjSituation.tag0D2Z"]
+Y' -> Y is the scheme point f : X -> Y; the tag is AlgebraicGeometry.Space.RelativeProjSituation.tag0D2Z"]
 theorem invertibleMorphism_baseChange {X' T : BigFppfOver B S hS} (g' : X' ⟶ X) (t : T ⟶ X')
     (ht : t ≫ g' ∈ (subspaceOfOpens B S hS X (toGradedPowerMap ψ).coveringOpen).obj (op T)) :
     (d.pointEquivProjOver X f (t ≫ g')
         ⟨d.locusFactor ψ (t ≫ g') ht ≫ d.invertibleMorphism ψ, by
-          rw [Category.assoc, invertibleMorphism_comp_π, ← Category.assoc, locusFactor_ι]⟩).val
+          rw [Category.assoc, invertibleMorphism_comp_π, ← Category.assoc, locusFactor_ι]⟩).1
       = liftOfPreimageEqTop _ _ (d.preimage_coveringOpen_pullback_eq_top ψ g' t ht)
         ≫ (toGradedPowerMap (ψ.pullback ((BigFppfOver.toScheme B S hS).map g'))).globalMorphism
           (relativeProj (d.algebra X f)) := by
-  refine (congrArg (fun z => (d.pointEquivProjOver X f (t ≫ g') z).val)
+  refine (congrArg (fun z => (d.pointEquivProjOver X f (t ≫ g') z).1)
     (Subtype.ext (d.locusFactor_invertibleMorphism ψ _ ht))).trans ?_
   rw [pointEquivProjOver_invertiblePoint, ← coveringOpenPullback_globalMorphism,
     ← Category.assoc]

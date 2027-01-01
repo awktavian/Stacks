@@ -50,7 +50,7 @@ universe v u w
 
 section IsIso
 
-variable {X Y : RingedSite.{u, v, w}}
+variable {X Y : RingedTopos.{v, u, w}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -81,7 +81,7 @@ end IsIso
 
 section Transfer
 
-variable {X Y₁ Y₂ : RingedSite.{u, v, w}}
+variable {X Y₁ Y₂ : RingedTopos.{v, u, w}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y₁.J.HasSheafCompose (forget RingCat.{w})]
   [Y₂.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -91,9 +91,23 @@ variable {X Y₁ Y₂ : RingedSite.{u, v, w}}
 /-- **The ringed topos `(Sh(C), g⁻¹O_D)`** of a morphism of ringed topoi
 `g : (Sh(C), O_C) ⟶ (Sh(D), O_D)`: the site of the source with the inverse image of the
 structure sheaf of the target. -/
-abbrev pulledBackStructureRingedTopos {Y : RingedSite.{u, v, w}} (g : RingedToposHom X Y) :
-    RingedSite.{u, v, w} :=
+abbrev pulledBackStructureRingedTopos {Y : RingedTopos.{v, u, w}} (g : RingedToposHom X Y) :
+    RingedTopos.{v, u, w} :=
   ⟨X.C, X.J, (inverseImageCommRingFunctor g.toToposHom).obj Y.O⟩
+
+/-- The forgetful functor from rings to types preserves sheaves on the site of
+`(Sh(C), g⁻¹O_D)`. -/
+instance hasSheafCompose_forget_pulledBackStructureRingedTopos {Y : RingedTopos.{v, u, w}}
+    (g : RingedToposHom X Y) :
+    (pulledBackStructureRingedTopos g).J.HasSheafCompose (forget RingCat.{w}) :=
+  inferInstanceAs (X.J.HasSheafCompose (forget RingCat.{w}))
+
+/-- The forgetful functor from commutative rings to rings preserves sheaves on the site of
+`(Sh(C), g⁻¹O_D)`. -/
+instance hasSheafCompose_forget₂_pulledBackStructureRingedTopos {Y : RingedTopos.{v, u, w}}
+    (g : RingedToposHom X Y) :
+    (pulledBackStructureRingedTopos g).J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w}) :=
+  inferInstanceAs (X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w}))
 
 variable (g₁ : RingedToposHom X Y₁) (g₂ : RingedToposHom X Y₂)
   [g₁.toToposHom.pushforward.IsEquivalence] [g₂.toToposHom.pushforward.IsEquivalence]
@@ -109,52 +123,35 @@ abbrev transferSource : RingedToposHom (pulledBackStructureRingedTopos g₂) Y�
   ofInverseImageIso (X := pulledBackStructureRingedTopos g₂) g₁.toToposHom d
 
 /-- The direct image of `(g₂, id)` is an equivalence. -/
-theorem isEquivalence_transferTarget_pushforward :
+instance isEquivalence_transferTarget_pushforward :
     (transferTarget g₂).toToposHom.pushforward.IsEquivalence :=
   inferInstanceAs g₂.toToposHom.pushforward.IsEquivalence
 
-attribute [local instance] AlgebraicGeometry.RingedToposHom.isEquivalence_transferTarget_pushforward
-
-omit [g₂.toToposHom.pushforward.IsEquivalence] in
 /-- The direct image of `(g₁, d)` is an equivalence. -/
-theorem isEquivalence_transferSource_pushforward :
+instance isEquivalence_transferSource_pushforward :
     (transferSource g₁ g₂ d).toToposHom.pushforward.IsEquivalence :=
   inferInstanceAs g₁.toToposHom.pushforward.IsEquivalence
 
-attribute [local instance] AlgebraicGeometry.RingedToposHom.isEquivalence_transferSource_pushforward
-
 /-- The structure map of `(g₂, id)` is an isomorphism. -/
-theorem isIso_transferTarget_fSharp : IsIso (transferTarget g₂).fSharp :=
+instance isIso_transferTarget_fSharp : IsIso (transferTarget g₂).fSharp :=
   haveI := isIso_fSharpInverseImage_ofInverseImageIso (X := pulledBackStructureRingedTopos g₂)
     g₂.toToposHom (Iso.refl _)
   isIso_fSharp_of_isEquivalence_pushforward_of_isIso_fSharpInverseImage _
 
-attribute [local instance] AlgebraicGeometry.RingedToposHom.isIso_transferTarget_fSharp
-
-omit [g₂.toToposHom.pushforward.IsEquivalence] in
 /-- The structure map of `(g₁, d)` is an isomorphism. -/
-theorem isIso_transferSource_fSharp : IsIso (transferSource g₁ g₂ d).fSharp :=
+instance isIso_transferSource_fSharp : IsIso (transferSource g₁ g₂ d).fSharp :=
   haveI := isIso_fSharpInverseImage_ofInverseImageIso (X := pulledBackStructureRingedTopos g₂)
     g₁.toToposHom d
   isIso_fSharp_of_isEquivalence_pushforward_of_isIso_fSharpInverseImage _
 
-attribute [local instance] AlgebraicGeometry.RingedToposHom.isIso_transferSource_fSharp
-
-omit [g₂.toToposHom.pushforward.IsEquivalence] in
 /-- The direct image of `(g₁, d)⁻¹` is an equivalence. -/
-theorem isEquivalence_transferSource_inverse_pushforward :
+instance isEquivalence_transferSource_inverse_pushforward :
     (transferSource g₁ g₂ d).inverse.toToposHom.pushforward.IsEquivalence :=
   MorphismOfTopoi.isEquivalence_inverseImage (transferSource g₁ g₂ d).toToposHom
 
-attribute [local instance]
-  AlgebraicGeometry.RingedToposHom.isEquivalence_transferSource_inverse_pushforward
-
-omit [g₂.toToposHom.pushforward.IsEquivalence] in
 /-- The structure map of `(g₁, d)⁻¹` is an isomorphism. -/
-theorem isIso_transferSource_inverse_fSharp : IsIso (transferSource g₁ g₂ d).inverse.fSharp :=
+instance isIso_transferSource_inverse_fSharp : IsIso (transferSource g₁ g₂ d).inverse.fSharp :=
   inferInstanceAs (IsIso (inv (transferSource g₁ g₂ d).fSharpInverseImage))
-
-attribute [local instance] AlgebraicGeometry.RingedToposHom.isIso_transferSource_inverse_fSharp
 
 /-- **The isomorphism of ringed topoi `Φ = (g₂, id) ∘ (g₁, d)⁻¹ : (Sh(D₁), O₁) ⟶ (Sh(D₂), O₂)`**
 determined by an isomorphism `d : g₁⁻¹O₁ ≅ g₂⁻¹O₂`. -/
@@ -192,7 +189,7 @@ counit of `g₁⁻¹ ⊣ g₁_*` at `Z`. -/
 theorem transferCompPushforwardIso_hom_app (Z : X.Topos) :
     (transferCompPushforwardIso g₁ g₂ d).hom.app Z =
       g₂.toToposHom.pushforward.map (g₁.toToposHom.adj.counit.app Z) := by
-  change 𝟙 _ ≫ g₂.toToposHom.pushforward.map (g₁.toToposHom.adj.counit.app Z) ≫ 𝟙 _ = _
+  show 𝟙 _ ≫ g₂.toToposHom.pushforward.map (g₁.toToposHom.adj.counit.app Z) ≫ 𝟙 _ = _
   rw [Category.id_comp, Category.comp_id]
 
 omit [g₂.toToposHom.pushforward.IsEquivalence] in
@@ -262,24 +259,11 @@ end TwoIso
 
 end Transfer
 
-attribute [local instance]
-  AlgebraicGeometry.RingedToposHom.isEquivalence_transferSource_inverse_pushforward
-
-attribute [local instance] AlgebraicGeometry.RingedToposHom.isEquivalence_transferSource_pushforward
-
-attribute [local instance] AlgebraicGeometry.RingedToposHom.isEquivalence_transferTarget_pushforward
-
-attribute [local instance] AlgebraicGeometry.RingedToposHom.isIso_transferSource_fSharp
-
-attribute [local instance] AlgebraicGeometry.RingedToposHom.isIso_transferSource_inverse_fSharp
-
-attribute [local instance] AlgebraicGeometry.RingedToposHom.isIso_transferTarget_fSharp
-
 section Cancel
 
 attribute [local implicit_reducible] AlgebraicGeometry.RingedToposHom.comp MorphismOfTopoi.comp
 
-variable {X Y T : RingedSite.{u, v, w}}
+variable {X Y T : RingedTopos.{v, u, w}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w})]
   [T.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -328,7 +312,7 @@ end Cancel
 
 section Base
 
-variable {X Y₁ Y₂ T : RingedSite.{u, v, w}}
+variable {X Y₁ Y₂ T : RingedTopos.{v, u, w}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y₁.J.HasSheafCompose (forget RingCat.{w})]
   [Y₂.J.HasSheafCompose (forget RingCat.{w})] [T.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

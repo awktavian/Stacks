@@ -75,6 +75,9 @@ namespace Stacks.AlgebraicGeometry.ProjConeTwist
 universe u
 
 attribute [local instance] ProjectiveSpectrum.isPrime ProjAndSpec.isAffineHom_pi_restrict
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+  PresheafOfModules.presheaf SheafOfModules.toSheaf
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {A : Type u} {σ : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClass σ A]
   (𝒜 : ℕ → σ) [GradedRing 𝒜]
@@ -149,7 +152,7 @@ theorem heq_twistMul_comm (i j : ℤ) (V : (Opens (ProjectiveSpectrum.top 𝒜))
     (a : (twistingSheaf 𝒜 i).val.obj V) (b : (twistingSheaf 𝒜 j).val.obj V) :
     HEq ((twistMul 𝒜 i j).app V a b) ((twistMul 𝒜 j i).app V b a) := by
   refine twist_heq 𝒜 (add_comm i j) fun s => ?_
-  change a.val s * b.val s = b.val s * a.val s
+  show a.1 s * b.1 s = b.1 s * a.1 s
   exact mul_comm _ _
 
 /-! ### The algebra of all integral twists as a sheaf of algebras over the structure sheaf -/

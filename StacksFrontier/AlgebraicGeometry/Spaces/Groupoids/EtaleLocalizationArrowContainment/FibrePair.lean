@@ -23,19 +23,6 @@ namespace AlgebraicGeometry.Space
 
 open GroupoidInAlgebraicSpaces
 
-/-- Pullbacks of presheaves on `BigFppfOver C S hS`, given directly: instance search for them
-times out under Lean v4.35.0. -/
-local instance (priority := high) hasPullbacks_presheaf_FibrePair
-    {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S} :
-    HasPullbacks ((BigFppfOver C S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-local instance (priority := high) hasPullback_presheaf_FibrePair
-    {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S}
-    {X Y Z : (BigFppfOver C S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-! ### The pair named by the point `u'` -/
 
 section Fibre
@@ -83,7 +70,7 @@ theorem fibrePoint_comp_objectsInclusion :
     yonedaEquiv.symm (etaleLocalFibrePoint G C hS hU hR u hK hP F W hW hWfin) ≫ F.objectsInclusion =
       (finiteOpenSubspaceEquiv C S hS (G.realization C hS hU hR hP).source
         (AlgebraicGeometry.schemeSpace
-          (schemeSiteObject C hS (X := residueOver G u) hK))).val.symm
+          (schemeSiteObject C hS (X := residueOver G u) hK))).1.symm
         (fibreFiniteOpenSubspace G C hS hU hR u hK hP W hWfin) := by
   apply yonedaEquiv.injective
   rw [yonedaEquiv_comp, Equiv.apply_symm_apply]
@@ -129,19 +116,19 @@ theorem objectsPair_restrict_fibrePoint_isBaseChange
               (G.realization C hS hU hR hP).source.hom := by
   have hp : (finiteOpenSubspaceEquiv C S hS (G.realization C hS hU hR hP).source
         (AlgebraicGeometry.schemeSpace
-          (schemeSiteObject C hS (X := residueOver G u) hK))).val
+          (schemeSiteObject C hS (X := residueOver G u) hK))).1
         (yonedaEquiv.symm (etaleLocalFibrePoint G C hS hU hR u hK hP F W hW hWfin) ≫
           F.objectsInclusion) =
       fibreFiniteOpenSubspace G C hS hU hR u hK hP W hWfin :=
     (congrArg (fun v => (finiteOpenSubspaceEquiv C S hS
           (G.realization C hS hU hR hP).source
           (AlgebraicGeometry.schemeSpace
-            (schemeSiteObject C hS (X := residueOver G u) hK))).val v)
+            (schemeSiteObject C hS (X := residueOver G u) hK))).1 v)
         (fibrePoint_comp_objectsInclusion G C hS hU hR u hK hP F W hW hWfin)).trans
       (Equiv.apply_symm_apply _ _)
   have spec := (finiteOpenSubspaceEquiv C S hS (G.realization C hS hU hR hP).source
       (AlgebraicGeometry.schemeSpace
-        (schemeSiteObject C hS (X := residueOver G u) hK))).property
+        (schemeSiteObject C hS (X := residueOver G u) hK))).2
       (yonedaEquiv.symm (etaleLocalFibrePoint G C hS hU hR u hK hP F W hW hWfin) ≫
         F.objectsInclusion)
       V (yoneda.map h)
@@ -224,7 +211,7 @@ theorem exists_lift_fibrePair_iff (V' : BigFppfOver C S hS)
     rw [← hk₀]
     constructor
     · intro h
-      exact (Iso.cancel_iso_hom_right _ _ (fibreYonedaIso G C hS hU hR u hK)).1
+      exact (cancel_mono (fibreYonedaIso G C hS hU hR u hK).hom).1
         ((Category.assoc l (yoneda.map (fibreOpenSiteMap G C hS hU hR u hK W))
           (fibreYonedaIso G C hS hU hR u hK).hom).trans h)
     · intro h
@@ -260,7 +247,7 @@ theorem exists_lift_fibrePair_iff (V' : BigFppfOver C S hS)
     · rintro ⟨x, rfl⟩
       have h1 : (etaleLocalFibreIso G C hS hU hR u hK).hom
           ((fibreOpenImmersion G C hS hU hR u hK W) x) = W.ι x := by
-        change ((W.ι ≫ (etaleLocalFibreIso G C hS hU hR u hK).inv) ≫
+        show ((W.ι ≫ (etaleLocalFibreIso G C hS hU hR u hK).inv) ≫
           (etaleLocalFibreIso G C hS hU hR u hK).hom) x = W.ι x
         rw [Category.assoc, Iso.inv_hom_id, Category.comp_id]
       rw [h1]
@@ -268,7 +255,7 @@ theorem exists_lift_fibrePair_iff (V' : BigFppfOver C S hS)
       rwa [Scheme.Opens.range_ι] at hx
     · intro hy
       refine ⟨⟨(etaleLocalFibreIso G C hS hU hR u hK).hom y, hy⟩, ?_⟩
-      change (etaleLocalFibreIso G C hS hU hR u hK).inv
+      show (etaleLocalFibreIso G C hS hU hR u hK).inv
         ((etaleLocalFibreIso G C hS hU hR u hK).hom y) = y
       rw [← Scheme.Hom.comp_apply, Iso.hom_inv_id]
       rfl

@@ -53,8 +53,8 @@ private abbrev evaluationObject (A : Type u) (B : Type v) [Ring A]
     { carrier := F.obj.obj (regularModule A)
       action :=
         ({ F.obj.mapEnd (regularModule A) with
-            map_zero' := End.ext (F.obj.map_zero _ _)
-            map_add' := fun _ _ ↦ End.ext F.obj.map_add } :
+            map_zero' := F.obj.map_zero _ _
+            map_add' := fun _ _ ↦ F.obj.map_add } :
           End (regularModule A) →+* End (F.obj.obj (regularModule A))).comp
             (regularAction A) }
 
@@ -104,6 +104,7 @@ private def finiteFreeCofanIsColimit (A : Type u) [Ring A] (n : ℕ) :
       Pi.single_apply, apply_ite, map_zero, Finset.sum_ite_eq', Finset.mem_univ,
       ite_true]
     convert hi using 1
+    rfl
 
 private lemma finitePresentation_induction (A : Type u) [Ring A]
     (P : FPModule A → Prop) (hfree : ∀ n, P (finiteFreeModule A n))
@@ -135,7 +136,7 @@ private noncomputable def actionHomFunctor {A : Type u} {B : Type v} [Ring A]
 
 private lemma preadditiveCoyoneda_smul {B : Type v} [Category.{w} B] [Preadditive B]
     {X Y : B} (e : End X) (f : X ⟶ Y) :
-    (MulOpposite.op e : (End X)ᵐᵒᵖ) • f = e.asHom ≫ f := rfl
+    (MulOpposite.op e : (End X)ᵐᵒᵖ) • f = e ≫ f := rfl
 
 private abbrev liftedModuleInclusion (A : Type u) [Ring A] :
     FPModule A ⥤ ModuleCat.{max u w} Aᵐᵒᵖ :=
@@ -180,14 +181,14 @@ private lemma regularHom_add {A : Type u} [Ring A] {M : FPModule A}
   apply ModuleCat.homAddEquiv.injective
   apply LinearMap.ext
   intro a
-  change (regularHom (x + y)).hom.hom a =
+  show (regularHom (x + y)).hom.hom a =
     ((regularHom x).hom.hom + (regularHom y).hom.hom) a
   rw [LinearMap.add_apply, regularHom_apply]
   exact smul_add (MulOpposite.op a) x y
 
 private lemma regularHom_smul {A : Type u} [Ring A] {M : FPModule A}
     (a : A) (x : M.obj) : regularHom ((MulOpposite.op a : Aᵐᵒᵖ) • x) =
-      (regularEnd A a).asHom ≫ regularHom x := by
+      regularEnd A a ≫ regularHom x := by
   apply InducedCategory.hom_ext
   apply ModuleCat.hom_ext
   apply LinearMap.ext
@@ -203,7 +204,7 @@ private lemma regularHom_comp {A : Type u} [Ring A] {M N : FPModule A}
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro a
-  change f.hom.hom ((MulOpposite.op a : Aᵐᵒᵖ) • x) =
+  show f.hom.hom ((MulOpposite.op a : Aᵐᵒᵖ) • x) =
     (MulOpposite.op a : Aᵐᵒᵖ) • f.hom.hom x
   exact f.hom.hom.map_smul (MulOpposite.op a) x
 
@@ -417,7 +418,7 @@ private lemma actionHomNatTransCore_id {A : Type u} {B : Type v} [Ring A]
   apply LinearMap.ext
   intro x
   dsimp [actionHomNatTransCore]
-  change (𝟙 K.carrier) ≫ x = x
+  show (𝟙 K.carrier) ≫ x = x
   exact Category.id_comp x
 
 private lemma actionHomNatTransCore_comp {A : Type u} {B : Type v} [Ring A]
@@ -430,13 +431,13 @@ private lemma actionHomNatTransCore_comp {A : Type u} {B : Type v} [Ring A]
   apply LinearMap.ext
   intro x
   dsimp [actionHomNatTransCore]
-  change (f.hom ≫ g.hom) ≫ x = f.hom ≫ (g.hom ≫ x)
+  show (f.hom ≫ g.hom) ≫ x = f.hom ≫ (g.hom ≫ x)
   exact Category.assoc _ _ _
 
 private lemma actionHomNatTrans_id {A : Type u} {B : Type v} [Ring A]
     [Category.{w} B] [Preadditive B] (K : ModuleAction A B) :
     actionHomNatTrans (𝟙 K) = 𝟙 (actionHomFunctor K) := by
-  change Functor.whiskerRight (actionHomNatTransCore (𝟙 K))
+  show Functor.whiskerRight (actionHomNatTransCore (𝟙 K))
       (ModuleCat.uliftFunctor.{u} Aᵐᵒᵖ) =
     𝟙 ((preadditiveCoyonedaObj K.carrier ⋙
       ModuleCat.restrictScalars (RingHom.op K.action)) ⋙
@@ -447,7 +448,7 @@ private lemma actionHomNatTrans_comp {A : Type u} {B : Type v} [Ring A]
     [Category.{w} B] [Preadditive B] {K L P : ModuleAction A B}
     (f : K ⟶ L) (g : L ⟶ P) :
     actionHomNatTrans (f ≫ g) = actionHomNatTrans g ≫ actionHomNatTrans f := by
-  change Functor.whiskerRight (actionHomNatTransCore (f ≫ g))
+  show Functor.whiskerRight (actionHomNatTransCore (f ≫ g))
       (ModuleCat.uliftFunctor.{u} Aᵐᵒᵖ) =
     Functor.whiskerRight (actionHomNatTransCore g)
         (ModuleCat.uliftFunctor.{u} Aᵐᵒᵖ) ≫
@@ -561,7 +562,7 @@ private lemma corepresentable_uniqueUpToIso_homEquiv {C : Type*} [Category C]
     e.homEquiv (e.uniqueUpToIso e').hom = e'.homEquiv (𝟙 Y) := by
   rw [Functor.CorepresentableBy.uniqueUpToIso_hom]
   simp only [Coyoneda.fullyFaithful_preimage]
-  change e.homEquiv (e.homEquiv.symm (e'.homEquiv (𝟙 Y))) = _
+  show e.homEquiv (e.homEquiv.symm (e'.homEquiv (𝟙 Y))) = _
   exact Equiv.apply_symm_apply _ _
 
 private lemma actionTensorRegularIso_homEquiv {A : Type u} {B : Type v} [Ring A]
@@ -577,14 +578,14 @@ private lemma actionTensorRegularIso_homEquiv {A : Type u} {B : Type v} [Ring A]
   let e₁ : R.CorepresentableBy ((actionTensorFunctor K).obj (regularModule A)) := by
     let := actionHom_leftAdjointObjIsDefined K (regularModule A)
     exact R.corepresentableBy
-  change e₁.homEquiv (e₁.uniqueUpToIso (actionHomRegularCorepresentableBy K)).hom = _
+  show e₁.homEquiv (e₁.uniqueUpToIso (actionHomRegularCorepresentableBy K)).hom = _
   exact corepresentable_uniqueUpToIso_homEquiv e₁ (actionHomRegularCorepresentableBy K)
 
 private lemma actionTensorRegularIso_comm {A : Type u} {B : Type v} [Ring A]
     [Category.{w} B] [Preadditive B] [HasFiniteBiproducts B] [HasCokernels B]
     (K : ModuleAction A B) (a : A) :
-    (actionTensorFunctor K).map (regularEnd A a).asHom ≫ (actionTensorRegularIso K).hom =
-      (actionTensorRegularIso K).hom ≫ (K.action a).asHom := by
+    (actionTensorFunctor K).map (regularEnd A a) ≫ (actionTensorRegularIso K).hom =
+      (actionTensorRegularIso K).hom ≫ K.action a := by
   let H := actionHomFunctor K
   let L := actionTensorSource K
   apply H.partialLeftAdjointHomEquiv.injective
@@ -600,36 +601,36 @@ private lemma actionTensorRegularIso_comm {A : Type u} {B : Type v} [Ring A]
       (MulOpposite.op a • u.hom x₁).down =
         (RingHom.op K.action (MulOpposite.op a) : (End K.carrier)ᵐᵒᵖ) • (u.hom x₁).down := by
     rfl
-  have ha : (u.hom xa).down = (K.action a).asHom := by
+  have ha : (u.hom xa).down = K.action a := by
     have hx : xa = (MulOpposite.op a : Aᵐᵒᵖ) • x₁ := by
-      change ULift.up a = (MulOpposite.op a : Aᵐᵒᵖ) • ULift.up (1 : A)
+      show ULift.up a = (MulOpposite.op a : Aᵐᵒᵖ) • ULift.up (1 : A)
       ext
-      change a = (MulOpposite.op a : Aᵐᵒᵖ) • (1 : A)
+      show a = (MulOpposite.op a : Aᵐᵒᵖ) • (1 : A)
       rw [op_smul_eq_mul]
       simp
     have hfirst : (u.hom xa).down = (MulOpposite.op a • u.hom x₁).down := by
       rw [hx]
       exact congrArg ULift.down (u.hom.map_smul _ x₁)
-    have hsecond : (MulOpposite.op a • u.hom x₁).down = (K.action a).asHom := by
+    have hsecond : (MulOpposite.op a • u.hom x₁).down = K.action a := by
       rw [hsmul, hux]
-      change (MulOpposite.op (K.action a) : (End K.carrier)ᵐᵒᵖ) •
+      show (MulOpposite.op (K.action a) : (End K.carrier)ᵐᵒᵖ) •
         (𝟙 K.carrier) = _
       rw [preadditiveCoyoneda_smul]
       simp
     exact hfirst.trans hsecond
-  change (u.hom (((L.map (regularEnd A a).asHom).hom.hom) x₁)).down =
-    ((H.map (K.action a).asHom).hom (u.hom x₁)).down
-  have hL : ((L.map (regularEnd A a).asHom).hom.hom) x₁ = xa := by
-    change ULift.up ((regularEnd A a).asHom.hom.hom (1 : A)) = ULift.up a
+  show (u.hom (((L.map (regularEnd A a)).hom.hom) x₁)).down =
+    ((H.map (K.action a)).hom (u.hom x₁)).down
+  have hL : ((L.map (regularEnd A a)).hom.hom) x₁ = xa := by
+    show ULift.up ((regularEnd A a).hom.hom (1 : A)) = ULift.up a
     congr 1
     simp [regularEnd, LinearMap.mulLeft_apply]
   rw [hL, ha, hux]
-  exact (Category.id_comp (K.action a).asHom).symm
+  exact (Category.id_comp (K.action a)).symm
 
 private def moduleActionIsoOfIso {A : Type u} {B : Type v} [Ring A]
     [Category.{w} B] [Preadditive B] {K L : ModuleAction A B}
     (e : K.carrier ≅ L.carrier)
-    (h : ∀ a, (K.action a).asHom ≫ e.hom = e.hom ≫ (L.action a).asHom) : K ≅ L where
+    (h : ∀ a, K.action a ≫ e.hom = e.hom ≫ L.action a) : K ≅ L where
   hom := ⟨e.hom, h⟩
   inv := ⟨e.inv, fun a ↦ by rw [Iso.comp_inv_eq, Category.assoc, h a, Iso.inv_hom_id_assoc]⟩
   hom_inv_id := ModuleAction.Hom.ext e.hom_inv_id
@@ -642,7 +643,7 @@ private noncomputable def actionTensorUnitIsoObj {A : Type u} {B : Type v}
   let e := actionTensorRegularIso K
   apply moduleActionIsoOfIso e.symm
   intro a
-  change (K.action a).asHom ≫ e.inv = e.inv ≫ (actionTensorFunctor K).map (regularEnd A a).asHom
+  change K.action a ≫ e.inv = e.inv ≫ (actionTensorFunctor K).map (regularEnd A a)
   rw [Iso.comp_inv_eq, Category.assoc, actionTensorRegularIso_comm K a, Iso.inv_hom_id_assoc]
 
 private lemma actionHomRegularCanonical_naturality {A : Type u} {B : Type v}
@@ -657,10 +658,10 @@ private lemma actionHomRegularCanonical_naturality {A : Type u} {B : Type v}
   let x₁ : (liftedModuleInclusion A).obj (regularModule A) := ULift.up (1 : A)
   have huL' : uL.hom x₁ = ULift.up (𝟙 L.carrier) := actionHomRegular_unit_one L
   have huK' : uK.hom x₁ = ULift.up (𝟙 K.carrier) := actionHomRegular_unit_one K
-  change uL ≫ (actionHomNatTrans f).app L.carrier =
+  show uL ≫ (actionHomNatTrans f).app L.carrier =
     uK ≫ (actionHomFunctor K).map f.hom
   apply (actionHomRegularEquiv K L.carrier).injective
-  change ((uL ≫ (actionHomNatTrans f).app L.carrier).hom x₁).down =
+  show ((uL ≫ (actionHomNatTrans f).app L.carrier).hom x₁).down =
     ((uK ≫ (actionHomFunctor K).map f.hom).hom x₁).down
   rw [ModuleCat.comp_apply, ModuleCat.comp_apply, huL', huK']
   have hpre : ((actionHomNatTrans f).app L.carrier).hom
@@ -673,12 +674,12 @@ private lemma actionHomRegularCanonical_naturality {A : Type u} {B : Type v}
     dsimp [actionHomFunctor, ModuleCat.uliftFunctor, ModuleCat.restrictScalars,
       ModuleCat.RestrictScalars.map', preadditiveCoyonedaObj]
     rfl
-  change (((actionHomNatTrans f).app L.carrier).hom
+  show (((actionHomNatTrans f).app L.carrier).hom
       (ULift.up (𝟙 L.carrier))).down =
     (((actionHomFunctor K).map f.hom).hom
       (ULift.up (𝟙 K.carrier))).down
   rw [hpre, hpost]
-  change f.hom ≫ 𝟙 L.carrier = 𝟙 K.carrier ≫ f.hom
+  show f.hom ≫ 𝟙 L.carrier = 𝟙 K.carrier ≫ f.hom
   simp
 
 private lemma actionTensorMapApp_regular_naturality {A : Type u} {B : Type v}
@@ -712,7 +713,7 @@ private lemma unitModuleHom_apply {A : Type u} {B : Type v} [Ring A]
     [Category.{w} B] [Preadditive B] [HasFiniteBiproducts B] [HasCokernels B]
     (F : FPModule A ⥤ᵣ B) (M : FPModule A) (x : ULift.{w} M.obj) :
     ((unitModuleHom F M).hom x).down = F.obj.map (regularHom x.down) := by
-  change ULift.down
+  show ULift.down
     (ULift.up (F.obj.map (regularHom x.down)) :
       ULift.{u} (F.obj.obj (regularModule A) ⟶ F.obj.obj M)) = _
   rfl
@@ -727,7 +728,7 @@ private lemma unitModuleHom_naturality {A : Type u} {B : Type v} [Ring A]
   apply LinearMap.ext
   intro x
   apply ULift.ext
-  change F.obj.map (regularHom x.down) ≫ F.obj.map f =
+  show F.obj.map (regularHom x.down) ≫ F.obj.map f =
     F.obj.map (regularHom (f.hom.hom x.down))
   rw [← F.obj.map_comp, regularHom_comp]
 
@@ -795,7 +796,7 @@ private lemma actionTensorComparison_regular_isIso {A : Type u} {B : Type v}
     unfold actionTensorComparisonHom
     simp only [Equiv.apply_symm_apply]
     exact hunit.trans (actionTensorRegularIso_homEquiv (evaluationObject A B F)).symm
-  change IsIso (actionTensorComparisonHom F (regularModule A))
+  show IsIso (actionTensorComparisonHom F (regularModule A))
   rw [h]
   infer_instance
 
@@ -831,7 +832,7 @@ private lemma unitModuleHom_naturality_rightExactMap {A : Type u} {B : Type v}
   apply LinearMap.ext
   intro x
   apply ULift.ext
-  change τ.hom.app (regularModule A) ≫ G.obj.map (regularHom x.down) =
+  show τ.hom.app (regularModule A) ≫ G.obj.map (regularHom x.down) =
     F.obj.map (regularHom x.down) ≫ τ.hom.app M
   exact (τ.hom.naturality (regularHom x.down)).symm
 

@@ -52,14 +52,14 @@ from the linearity of its inclusion over `f⁻¹𝒪_{B'}`.
 @[expose] public noncomputable section
 
 open CategoryTheory
-open AlgebraicGeometry (RingedSite RingedToposHom)
+open AlgebraicGeometry (RingedTopos RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (inverseImageCommRingFunctor)
 
 universe v u w v' u'
 
 namespace Deformation.ToposThickening.RingedToposExtensionProblem
 
-variable {X : RingedSite.{u, v, w}} {B : RingedSite.{u', v', w}}
+variable {X : RingedTopos.{v, u, w}} {B : RingedTopos.{v', u', w}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [B.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [B.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

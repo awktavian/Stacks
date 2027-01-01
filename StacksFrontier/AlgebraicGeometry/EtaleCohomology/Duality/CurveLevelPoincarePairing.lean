@@ -81,7 +81,7 @@ theorem exists_injective_trace_zmodPow_of_curve {ℓ : ℕ} [Fact ℓ.Prime] (h�
   have hN0 : ℓ ^ n ≠ 0 := (pow_pos hp.pos n).ne'
   have hNk : IsUnit (((ℓ ^ n : ℕ)) : k) := by rw [Nat.cast_pow]; exact hℓ.pow n
   have : NeZero (((ℓ ^ n : ℕ)) : k) := ⟨hNk.ne_zero⟩
-  obtain ⟨ζ, hζ⟩ := HasEnoughRootsOfUnity.exists_isPrimitiveRoot k (ℓ ^ n)
+  obtain ⟨ζ, hζ⟩ := HasEnoughRootsOfUnity.exists_primitiveRoot k (ℓ ^ n)
   exact ⟨(Stacks.Kummer.smoothProperCurveTrace f hNk).toAddMonoidHom.comp
       (Stacks.Picard.extRootsOfUnityAddEquiv f hζ hN0 2).toAddMonoidHom,
     (Stacks.Kummer.smoothProperCurveTrace f hNk).injective.comp
@@ -109,15 +109,15 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [IsNoetherian X.obj] [Fact ℓ.Prime]
-  {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶ Spec (.of k))
+  [IsNoetherian X.1] [Fact ℓ.Prime]
+  {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k))
   [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
   (j : CompactificationOf (Over.mk f))
   (kbar : Type u) [Field kbar] [Algebra k kbar] (p q : ℕ) [Fact p.Prime] [CharP k p]
@@ -318,7 +318,7 @@ geometric Frobenius. -/
 theorem LAdicSheaf.exists_levelPairing_of_curve [IsAlgClosed kbar]
     [IsCurve kbar (pullback.snd (Over.mk j.toBase).hom (specAlgebraMap k kbar))]
     [Smooth (pullback.snd (Over.mk j.toBase).hom (specAlgebraMap k kbar))]
-    [Nonempty X.obj] (hℓ : IsUnit (ℓ : kbar))
+    [Nonempty X.1] (hℓ : IsUnit (ℓ : kbar))
     (F F' : LAdicSheaf B X ℓ) {K : ℕ} (hF : LAdicSheaf.LocalTermsKilledBy B X ℓ f j kbar F K)
     (μ : ∀ n, (etaleModuleExtensionByZero.{u, 0} (ZMod (ℓ ^ (n + 1))) j.immersion).obj
         (LAdicSheaf.etaleLevel B X ℓ F n) ⊗
@@ -382,7 +382,7 @@ theorem LAdicSheaf.exists_levelPairing_of_curve [IsAlgClosed kbar]
   have : IsOpenImmersion (fieldBaseChangeMap j.obj.hom kbar) :=
     isOpenImmersion_fieldBaseChangeMap_of_isOpenImmersion j.obj.hom kbar
   have : Nonempty (fieldBaseChange (Over.mk f) kbar) := by
-    obtain ⟨x⟩ := ‹Nonempty X.obj›
+    obtain ⟨x⟩ := ‹Nonempty X.1›
     obtain ⟨y, -, -⟩ := Scheme.Pullback.exists_preimage_pullback x (default : Spec (.of kbar))
       (f := f) (g := specAlgebraMap k kbar) (Subsingleton.elim _ _)
     exact ⟨y⟩
@@ -476,7 +476,7 @@ theorem LAdicSheaf.exists_levelPairing_of_curve [IsAlgClosed kbar]
           ((padicCoefficientComplex B X ℓ).obj (LAdicSheaf.padicLevel B X ℓ F' n)) 1).hom y) =
         t n (constantExtRestriction (ZMod (ℓ ^ (n + 1))) πb 2
           (Stacks.ExtCup.cup.{u + 1, _, _} (μY n) (φ n x) (φ' n y) hji)) := by
-      change t n (Stacks.ExtCup.cup.{u + 1, _, _} (μY n) (φ n _) (φ' n _) hji) = _
+      show t n (Stacks.ExtCup.cup.{u + 1, _, _} (μY n) (φ n _) (φ' n _) hji) = _
       rw [← key]
       exact congrArg₂ (fun a b => t n (Stacks.ExtCup.cup.{u + 1, _, _} (μY n) a b hji))
         (hΦl n x) (hΦl' n y)

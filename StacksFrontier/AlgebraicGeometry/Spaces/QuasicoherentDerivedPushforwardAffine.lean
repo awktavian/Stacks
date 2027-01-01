@@ -38,13 +38,11 @@ unbounded derived categories. For `E` in `D_QCoh(𝒪_W)`:
 * [Stacks Project, Tag 073H](https://stacks.math.columbia.edu/tag/073H)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -62,7 +60,7 @@ variable {W Y : AlgebraicSpaces B S hS}
 /-- The direct image along an affine morphism of a K-injective complex of `𝒪_W`-modules with
 quasi-coherent cohomology vanishing above `c` is exact above `c`. -/
 theorem exactAt_modulePushforward_of_isAffineHom (g : W ⟶ Y) (hg : IsAffineHom B S hS g.hom)
-    (I : CochainComplex (Modules.{u, u} B S hS W.obj W.property) ℤ) (hI : I.IsKInjective)
+    (I : CochainComplex (Modules.{u, u} B S hS W.1 W.2) ℤ) (hI : I.IsKInjective)
     (hqc : ∀ q : ℤ, (I.homology q).IsQuasicoherentOnSite)
     (c : ℤ) (hc : ∀ q : ℤ, c < q → IsZero (I.homology q)) (j : ℤ) (hj : c < j) :
     (((modulePushforward B S hS g).mapHomologicalComplex (ComplexShape.up ℤ)).obj I).ExactAt j := by
@@ -71,20 +69,18 @@ theorem exactAt_modulePushforward_of_isAffineHom (g : W ⟶ Y) (hg : IsAffineHom
   refine HomologicalComplex.ExactAt.of_iso ?_
     ((NatIso.mapHomologicalComplex (modulePushforwardChartIso B S hS g hrep)
       (ComplexShape.up ℤ)).app I).symm
-  refine exactAt_of_forall_isAffineChart B S hS Y.obj Y.property _ j fun V hV => ?_
+  refine exactAt_of_forall_isAffineChart B S hS Y.1 Y.2 _ j fun V hV => ?_
   have hV' := isAffine_smallBaseChange_obj B S hS g hrep hg V hV
-  have h := exactAt_sections_of_isKInjective_of_isAffineChart B S hS W.obj W.property
+  have h := exactAt_sections_of_isKInjective_of_isAffineChart B S hS W.1 W.2
     ((smallBaseChange B S hS g hrep).obj V) hV' I hI hqc c hc j hj
-  rw [HomologicalComplex.exactAt_iff' _ (j - 1) j (j + 1) (by simp) (by simp),
+  rwa [HomologicalComplex.exactAt_iff' _ (j - 1) j (j + 1) (by simp) (by simp),
     ShortComplex.ab_exact_iff] at h ⊢
-  exact h
 
 /-- Every object of `D(𝒪_W)` is isomorphic to a K-injective complex. -/
-theorem exists_isKInjective_iso_modules (E : DerivedCategory
-    (Modules.{u, u} B S hS W.obj W.property)) :
-    ∃ (I : CochainComplex (Modules.{u, u} B S hS W.obj W.property) ℤ), I.IsKInjective ∧
+theorem exists_isKInjective_iso_modules (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2)) :
+    ∃ (I : CochainComplex (Modules.{u, u} B S hS W.1 W.2) ℤ), I.IsKInjective ∧
       Nonempty (E ≅ DerivedCategory.Q.obj I) := by
-  obtain ⟨I, φ, hI, hφ⟩ := exists_quasiIso_isKInjective_modules B S hS W.obj W.property
+  obtain ⟨I, φ, hI, hφ⟩ := exists_quasiIso_isKInjective_modules B S hS W.1 W.2
     (DerivedCategory.Q.objPreimage E)
   exact ⟨I, hI, ⟨(DerivedCategory.Q.objObjPreimageIso E).symm ≪≫
     asIso (DerivedCategory.Q.map φ)⟩⟩
@@ -92,18 +88,18 @@ theorem exists_isKInjective_iso_modules (E : DerivedCategory
 section RightDerived
 
 variable (g : W ⟶ Y)
-  (RF : DerivedCategory (Modules.{u, u} B S hS W.obj W.property) ⥤
-    DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
+  (RF : DerivedCategory (Modules.{u, u} B S hS W.1 W.2) ⥤
+    DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
   (α : (modulePushforward B S hS g).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
     DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RF)
   [RF.IsRightDerivedFunctor α
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ))]
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ))]
 
 include α in
 /-- A right derived functor of the direct image is computed by K-injective complexes:
 `RF(Q I) ≅ Q(g_* I)`. -/
 theorem nonempty_rightDerived_obj_iso_of_isKInjective
-    (I : CochainComplex (Modules.{u, u} B S hS W.obj W.property) ℤ) (hI : I.IsKInjective) :
+    (I : CochainComplex (Modules.{u, u} B S hS W.1 W.2) ℤ) (hI : I.IsKInjective) :
     Nonempty (RF.obj (DerivedCategory.Q.obj I) ≅
       DerivedCategory.Q.obj (((modulePushforward B S hS g).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj I)) := by
@@ -116,9 +112,9 @@ include α in
 /-- If `E` has quasi-coherent cohomology sheaves and lives in degrees `≤ c`, then so does `Rg_*E`,
 for every right derived functor `Rg_*` of the direct image along an affine `g`. -/
 theorem isLE_rightDerived_modulePushforward_of_isAffineHom (hg : IsAffineHom B S hS g.hom)
-    (E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
+    (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
     (hqc : ∀ q : ℤ, ((DerivedCategory.homologyFunctor
-      (Modules.{u, u} B S hS W.obj W.property) q).obj E).IsQuasicoherentOnSite)
+      (Modules.{u, u} B S hS W.1 W.2) q).obj E).IsQuasicoherentOnSite)
     (c : ℤ) (hE : E.IsLE c) : (RF.obj E).IsLE c := by
   obtain ⟨I, hI, ⟨e⟩⟩ := exists_isKInjective_iso_modules B S hS E
   obtain ⟨e'⟩ := nonempty_rightDerived_obj_iso_of_isKInjective B S hS g RF α I hI
@@ -140,25 +136,25 @@ include α in
 quasi-coherent, for every right derived functor `Rg_*` of the direct image along `g`. -/
 theorem isQuasicoherentOnSite_homology_rightDerived_modulePushforward_of_isAffineHom
     (hg : IsAffineHom B S hS g.hom)
-    (E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
+    (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
     (hqc : ∀ q : ℤ, ((DerivedCategory.homologyFunctor
-      (Modules.{u, u} B S hS W.obj W.property) q).obj E).IsQuasicoherentOnSite)
+      (Modules.{u, u} B S hS W.1 W.2) q).obj E).IsQuasicoherentOnSite)
     (i : ℤ) :
-    ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.obj Y.property) i).obj
+    ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) i).obj
       (RF.obj E)).IsQuasicoherentOnSite := by
   let PW := SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS W.obj W.property).O))
+    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O))
   let PY := SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O))
-  have hcomp : ∀ I : CochainComplex (Modules.{u, u} B S hS W.obj W.property) ℤ, I.IsKInjective →
+    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))
+  have hcomp : ∀ I : CochainComplex (Modules.{u, u} B S hS W.1 W.2) ℤ, I.IsKInjective →
       IsIso (α.app ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj I)) :=
     fun I hI => isIso_app_of_isKInjective_modulePushforward B S hS g DerivedCategory.Qh RF α I hI
   let _ := Functor.IsRightDerivedFunctor.commShift RF α
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)) ℤ
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)) ℤ
   have : RF.IsTriangulated :=
     Stacks.Perfect.CechAugmentation.isTriangulated_of_isRightDerivedFunctor
       (modulePushforward B S hS g) RF α
-  have hsingle : ∀ M : Modules.{u, u} B S hS W.obj W.property, M.IsQuasicoherentOnSite → ∀ n j : ℤ,
+  have hsingle : ∀ M : Modules.{u, u} B S hS W.1 W.2, M.IsQuasicoherentOnSite → ∀ n j : ℤ,
       PY ((DerivedCategory.homologyFunctor _ j).obj
         (RF.obj ((DerivedCategory.singleFunctor _ n).obj M))) := by
     intro M hM n j
@@ -167,7 +163,7 @@ theorem isQuasicoherentOnSite_homology_rightDerived_modulePushforward_of_isAffin
     obtain ⟨e⟩ := Stacks.Perfect.CechAugmentation.nonempty_obj_iso_rightDerivedFunctorPlus
       (modulePushforward B S hS g) RF α hcomp
       ((DerivedCategory.Plus.singleFunctor _ 0).obj M) 0 (by
-        change ((DerivedCategory.singleFunctor _ 0).obj M).IsGE 0
+        show ((DerivedCategory.singleFunctor _ 0).obj M).IsGE 0
         infer_instance)
     have a₁ : ((modulePushforward B S hS g).rightDerivedPlus p).obj M ≅
         (DerivedCategory.homologyFunctor _ p).obj
@@ -184,7 +180,7 @@ theorem isQuasicoherentOnSite_homology_rightDerived_modulePushforward_of_isAffin
           _ 0 inferInstance
       exact (RF.obj _).isZero_of_isGE 0 p hp
     · have hqc0 : ∀ q : ℤ, ((DerivedCategory.homologyFunctor _ q).obj
-          ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS W.obj W.property) 0).obj
+          ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS W.1 W.2) 0).obj
             M)).IsQuasicoherentOnSite := by
         intro q
         rcases eq_or_ne q 0 with rfl | hq0

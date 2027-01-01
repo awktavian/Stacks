@@ -42,6 +42,9 @@ namespace AlgebraicGeometry.Stack
 
 universe u t
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (E : BigEtaleSite.{u}) (h : E.cutoff = B.cutoff)
 

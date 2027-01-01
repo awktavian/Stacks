@@ -250,8 +250,8 @@ end ComponentCycle
 private theorem zsmul_cycle_apply (D : BaseSpaceDimensionSituation.{u})
     {X : (BigFppfOver D.site D.base D.base_mem)ᵒᵖ ⥤ Type u} (s : X ⟶ D.space) (k : ℤ)
     (c : CycleGroup D s k) (d : ℤ)
-    (T : IntegralClosedSubspace D.site D.base D.base_mem X) : (d • c).val T = d * c.val T := by
-  change d • c.val T = d * c.val T
+    (T : IntegralClosedSubspace D.site D.base D.base_mem X) : (d • c).1 T = d * c.1 T := by
+  show d • c.1 T = d * c.1 T
   rw [zsmul_eq_mul, Int.cast_id]
 
 /-! ### The component morphism of Stacks 0EEG -/
@@ -402,14 +402,14 @@ the generic point of `T` in the closure of the image of `|W|`, by Stacks 0ENZ. -
 private theorem exists_finite_of_ambientGenericPoint_mem_closure_image
     (α : CycleGroup D sX (k + 1)) (T : IntegralClosedSubspace D.site D.base D.base_mem Y) :
     ∃ F : Set (IntegralClosedSubspace D.site D.base D.base_mem X), F.Finite ∧
-      ∀ W, α.val W ≠ 0 → T.ambientGenericPoint D.site D.base D.base_mem ∈
+      ∀ W, α.1 W ≠ 0 → T.ambientGenericPoint D.site D.base D.base_mem ∈
         closure (pointsMap D.site D.base D.base_mem X p ''
           subspacePointSet D.site D.base D.base_mem X W.subspace) → W ∈ F := by
   obtain ⟨hlf, -⟩ := locallyFinite_closure_image_pointsMap D sX hX sY hY hpB hp.2.1.2
-    (cycleSupportFamily D α.val) (isClosed_cycleSupportFamily D sX hX α.val) α.property.1
+    (cycleSupportFamily D α.1) (isClosed_cycleSupportFamily D sX hX α.1) α.2.1
   obtain ⟨V, hV, hVfin⟩ := hlf (T.ambientGenericPoint D.site D.base D.base_mem)
   refine ⟨_, hVfin, fun W hα hmem => ⟨_, ?_, mem_of_mem_nhds hV⟩⟩
-  simpa only [cycleSupportFamily_of_ne_zero D α.val hα] using hmem
+  simpa only [cycleSupportFamily_of_ne_zero D α.1 hα] using hmem
 
 /-- At a fixed integral closed subspace `T ⊆ Y` only finitely many pairs `(W, Z)` of integral
 closed subspaces of `X` contribute to the coefficient of `p_*(c₁(p^*ℒ) ∩ α)`.
@@ -423,27 +423,27 @@ theorem finite_properPushforwardFirstChernCapSupport (α : CycleGroup D sX (k + 
     (T : IntegralClosedSubspace D.site D.base D.base_mem Y) :
     {a : IntegralClosedSubspace D.site D.base D.base_mem X ×
         IntegralClosedSubspace D.site D.base D.base_mem X |
-      α.val a.1 * (firstChernComponentCycle D sX hX k chernX a.1).val a.2 *
+      α.1 a.1 * (firstChernComponentCycle D sX hX k chernX a.1).1 a.2 *
         properCycleMult D sX hX sY hY p a.2 T ≠ 0}.Finite := by
   obtain ⟨hlf, -⟩ := locallyFinite_closure_image_pointsMap D sX hX sY hY hpB hp.2.1.2
-    (cycleSupportFamily D α.val) (isClosed_cycleSupportFamily D sX hX α.val) α.property.1
+    (cycleSupportFamily D α.1) (isClosed_cycleSupportFamily D sX hX α.1) α.2.1
   obtain ⟨V, hV, hVfin⟩ := hlf (T.ambientGenericPoint D.site D.base D.base_mem)
   obtain ⟨F, hF, hFmem⟩ := exists_finite_of_ambientGenericPoint_mem_closure_image D hX hY hpB hp
     k α T
   refine (Set.Finite.prod hF (Set.Finite.biUnion hF
     (t := fun W : IntegralClosedSubspace D.site D.base D.base_mem X =>
       {Z : IntegralClosedSubspace D.site D.base D.base_mem X |
-        (firstChernComponentCycle D sX hX k chernX W).val Z ≠ 0 ∧
+        (firstChernComponentCycle D sX hX k chernX W).1 Z ≠ 0 ∧
           IntegralClosedSubspace.closureImage D.site D.base D.base_mem hY.1
             (D.isDecentSpace_of_isGood sY hY) p Z = T})
     fun W _ => finite_properCycleFibre D sX hX sY hY hpB hp.2.1.2
-      (firstChernComponentCycle D sX hX k chernX W).val
-      (firstChernComponentCycle D sX hX k chernX W).property.1 T)).subset ?_
+      (firstChernComponentCycle D sX hX k chernX W).1
+      (firstChernComponentCycle D sX hX k chernX W).2.1 T)).subset ?_
   rintro ⟨W, Z⟩ hne
-  have hprod : α.val W * (firstChernComponentCycle D sX hX k chernX W).val Z *
+  have hprod : α.1 W * (firstChernComponentCycle D sX hX k chernX W).1 Z *
       properCycleMult D sX hX sY hY p Z T ≠ 0 := hne
-  have hα : α.val W ≠ 0 := left_ne_zero_of_mul (left_ne_zero_of_mul hprod)
-  have hc : (firstChernComponentCycle D sX hX k chernX W).val Z ≠ 0 :=
+  have hα : α.1 W ≠ 0 := left_ne_zero_of_mul (left_ne_zero_of_mul hprod)
+  have hc : (firstChernComponentCycle D sX hX k chernX W).1 Z ≠ 0 :=
     right_ne_zero_of_mul (left_ne_zero_of_mul hprod)
   have hm : properCycleMult D sX hX sY hY p Z T ≠ 0 := right_ne_zero_of_mul hprod
   have hZim : IntegralClosedSubspace.closureImage D.site D.base D.base_mem hY.1
@@ -472,19 +472,19 @@ theorem finite_firstChernCapProperPushforwardSupport (α : CycleGroup D sX (k + 
     (T : IntegralClosedSubspace D.site D.base D.base_mem Y) :
     {a : IntegralClosedSubspace D.site D.base D.base_mem X ×
         IntegralClosedSubspace D.site D.base D.base_mem Y |
-      α.val a.1 * properCycleMult D sX hX sY hY p a.1 a.2 *
-        (firstChernComponentCycle D sY hY k chernY a.2).val T ≠ 0}.Finite := by
+      α.1 a.1 * properCycleMult D sX hX sY hY p a.1 a.2 *
+        (firstChernComponentCycle D sY hY k chernY a.2).1 T ≠ 0}.Finite := by
   obtain ⟨F, hF, hFmem⟩ := exists_finite_of_ambientGenericPoint_mem_closure_image D hX hY hpB hp
     k α T
   refine (hF.image fun W => (W, IntegralClosedSubspace.closureImage D.site D.base D.base_mem
     hY.1 (D.isDecentSpace_of_isGood sY hY) p W)).subset ?_
   rintro ⟨W, W'⟩ hne
-  have hprod : α.val W * properCycleMult D sX hX sY hY p W W' *
-      (firstChernComponentCycle D sY hY k chernY W').val T ≠ 0 := hne
-  have hα : α.val W ≠ 0 := left_ne_zero_of_mul (left_ne_zero_of_mul hprod)
+  have hprod : α.1 W * properCycleMult D sX hX sY hY p W W' *
+      (firstChernComponentCycle D sY hY k chernY W').1 T ≠ 0 := hne
+  have hα : α.1 W ≠ 0 := left_ne_zero_of_mul (left_ne_zero_of_mul hprod)
   have hm : properCycleMult D sX hX sY hY p W W' ≠ 0 :=
     right_ne_zero_of_mul (left_ne_zero_of_mul hprod)
-  have hc : (firstChernComponentCycle D sY hY k chernY W').val T ≠ 0 := right_ne_zero_of_mul hprod
+  have hc : (firstChernComponentCycle D sY hY k chernY W').1 T ≠ 0 := right_ne_zero_of_mul hprod
   have hWeq : IntegralClosedSubspace.closureImage D.site D.base D.base_mem hY.1
       (D.isDecentSpace_of_isGood sY hY) p W = W' :=
     ((properCycleMult_ne_zero_iff D sX hX sY hY p W W').1 hm).1
@@ -504,16 +504,16 @@ sum, which is exchanged by
 theorem properPushforward_firstChernCapCoeff (α : CycleGroup D sX (k + 1))
     (T : IntegralClosedSubspace D.site D.base D.base_mem Y) :
     (properCyclePushforward D sX hX sY hY hpB hp.2.1.2 k
-        (firstChernCapCycleMap D sX hX k chernX α)).val T =
-      ∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem X, α.val W *
+        (firstChernCapCycleMap D sX hX k chernX α)).1 T =
+      ∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem X, α.1 W *
         (properCyclePushforward D sX hX sY hY hpB hp.2.1.2 k
-          (firstChernComponentCycle D sX hX k chernX W)).val T := by
+          (firstChernComponentCycle D sX hX k chernX W)).1 T := by
   have step : (∑ᶠ Z : IntegralClosedSubspace D.site D.base D.base_mem X,
-        (firstChernCapCycleMap D sX hX k chernX α).val Z *
+        (firstChernCapCycleMap D sX hX k chernX α).1 Z *
           properCycleMult D sX hX sY hY p Z T) =
       ∑ᶠ Z : IntegralClosedSubspace D.site D.base D.base_mem X,
         ∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem X,
-          α.val W * (firstChernComponentCycle D sX hX k chernX W).val Z *
+          α.1 W * (firstChernComponentCycle D sX hX k chernX W).1 Z *
             properCycleMult D sX hX sY hY p Z T :=
     finsum_congr fun Z => by
       rw [firstChernCapCycleMap_apply]
@@ -522,8 +522,8 @@ theorem properPushforward_firstChernCapCoeff (α : CycleGroup D sX (k + 1))
     (finite_properPushforwardFirstChernCapSupport D hX hY hpB hp k chernX α T)]
   refine finsum_congr fun W => ?_
   rw [properPushforward_apply, mul_finsum' _ _ (hasFiniteSupport_properCycleMult D sX hX sY hY
-    hpB hp.2.1.2 (firstChernComponentCycle D sX hX k chernX W).val
-    (firstChernComponentCycle D sX hX k chernX W).property.1 T)]
+    hpB hp.2.1.2 (firstChernComponentCycle D sX hX k chernX W).1
+    (firstChernComponentCycle D sX hX k chernX W).2.1 T)]
   exact finsum_congr fun Z => mul_assoc _ _ _
 
 /-- **The cap product of a pushforward, expanded.** The coefficient of `c₁(ℒ) ∩ p_*α` at an
@@ -536,23 +536,23 @@ Stacks 0EP1 vanishing away from that closure. -/
 theorem firstChernCapCoeff_properPushforward (α : CycleGroup D sX (k + 1))
     (T : IntegralClosedSubspace D.site D.base D.base_mem Y) :
     (firstChernCapCycleMap D sY hY k chernY
-        (properCyclePushforward D sX hX sY hY hpB hp.2.1.2 (k + 1) α)).val T =
-      ∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem X, α.val W *
+        (properCyclePushforward D sX hX sY hY hpB hp.2.1.2 (k + 1) α)).1 T =
+      ∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem X, α.1 W *
         (properCycleDegree D sX hX sY hY p W *
           (firstChernComponentCycle D sY hY k chernY
             (IntegralClosedSubspace.closureImage D.site D.base D.base_mem hY.1
-              (D.isDecentSpace_of_isGood sY hY) p W)).val T) := by
+              (D.isDecentSpace_of_isGood sY hY) p W)).1 T) := by
   have step : (∑ᶠ W' : IntegralClosedSubspace D.site D.base D.base_mem Y,
-        (properCyclePushforward D sX hX sY hY hpB hp.2.1.2 (k + 1) α).val W' *
-          (firstChernComponentCycle D sY hY k chernY W').val T) =
+        (properCyclePushforward D sX hX sY hY hpB hp.2.1.2 (k + 1) α).1 W' *
+          (firstChernComponentCycle D sY hY k chernY W').1 T) =
       ∑ᶠ W' : IntegralClosedSubspace D.site D.base D.base_mem Y,
         ∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem X,
-          α.val W * properCycleMult D sX hX sY hY p W W' *
-            (firstChernComponentCycle D sY hY k chernY W').val T :=
+          α.1 W * properCycleMult D sX hX sY hY p W W' *
+            (firstChernComponentCycle D sY hY k chernY W').1 T :=
     finsum_congr fun W' => by
       rw [properPushforward_apply]
-      exact finsum_mul' _ _ (hasFiniteSupport_properCycleMult D sX hX sY hY hpB hp.2.1.2 α.val
-        α.property.1 W')
+      exact finsum_mul' _ _ (hasFiniteSupport_properCycleMult D sX hX sY hY hpB hp.2.1.2 α.1
+        α.2.1 W')
   rw [firstChernCapCycleMap_apply, step, finsum_comm_of_finite _
     (finite_firstChernCapProperPushforwardSupport D hX hY hpB hp k chernY α T)]
   refine finsum_congr fun W => ?_
@@ -601,11 +601,11 @@ theorem properPushforward_firstChernCapCycleMap_of_component
     firstChernCapCoeff_properPushforward D hX hY hpB hp k chernY α T]
   refine finsum_congr fun W => ?_
   have h : (properCyclePushforward D sX hX sY hY hpB hp.2.1.2 k
-        (firstChernComponentCycle D sX hX k chernX W)).val T =
+        (firstChernComponentCycle D sX hX k chernX W)).1 T =
       properCycleDegree D sX hX sY hY p W *
         (firstChernComponentCycle D sY hY k chernY
           (IntegralClosedSubspace.closureImage D.site D.base D.base_mem hY.1
-            (D.isDecentSpace_of_isGood sY hY) p W)).val T := by
+            (D.isDecentSpace_of_isGood sY hY) p W)).1 T := by
     rw [hcomp W]
     exact zsmul_cycle_apply D sY k _ _ T
   rw [h]

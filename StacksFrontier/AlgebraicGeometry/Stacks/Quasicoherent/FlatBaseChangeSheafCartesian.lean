@@ -88,7 +88,7 @@ private theorem exists_affine_etale_presieve₀_mem_etalePrecoverage (T : B.Sche
   have hVet : ∀ j, Etale (B.inclusion.map (V.f j)) := by
     intro j
     obtain ⟨e, he⟩ := hβ j
-    change Etale ((V.map B.inclusion).f j)
+    show Etale ((V.map B.inclusion).f j)
     rw [← he]
     infer_instance
   have hVsurj : ∀ t : B.inclusion.obj T,
@@ -97,7 +97,7 @@ private theorem exists_affine_etale_presieve₀_mem_etalePrecoverage (T : B.Sche
     obtain ⟨s, hs⟩ := U.covers t
     obtain ⟨e, he⟩ := hα (U.idx t)
     refine ⟨α (U.idx t), e.hom s, ?_⟩
-    change ((V.map B.inclusion).f (α (U.idx t))) (e.hom s) = t
+    show ((V.map B.inclusion).f (α (U.idx t))) (e.hom s) = t
     rw [← Scheme.Hom.comp_apply, he, hs]
   exact ⟨V, hVaff, hVet, hVsurj, V, rfl, hV,
     (Scheme.presieve₀_mem_precoverage_iff (P := @Etale) (V.map B.inclusion)).2 ⟨hVsurj, hVet⟩⟩
@@ -120,7 +120,7 @@ theorem exists_affine_etale_ofArrows (hp : p.IsFiberedInGroupoids) (W : 𝒳) :
   let vmap (j : V.I₀) : Vobj j ⟶ p.obj W := Over.homMk (V.f j)
   have hBcover : Sieve.ofArrows Vobj vmap ∈ (etaleTopology B).over (B.obj hS) (p.obj W) := by
     rw [GrothendieckTopology.mem_over_iff, Sieve.overEquiv_ofArrows]
-    change Sieve.ofArrows V.X V.f ∈ etaleTopology B (p.obj W).left
+    show Sieve.ofArrows V.X V.f ∈ etaleTopology B (p.obj W).left
     simpa [PreZeroHypercover.presieve₀] using Precoverage.generate_mem_toGrothendieck hpre
   choose y φ hφ using fun j => hp.exists_lift (vmap j) W rfl
   have := hφ
@@ -237,8 +237,7 @@ private theorem exists_finsupp_relations_of_isCartesianBetweenAffines
     ∃ d : Module.BaseChange.Relations (fibredSectionRing B S hS p x) (F.val.obj (op x)) →₀
         fibredSectionRing B S hS p y,
       c.mapRange (fibredSectionRestrict g) (map_zero _) = d.sum fun k r ↦
-        r • k.val.mapRange (algebraMap (fibredSectionRing B S hS p x)
-            (fibredSectionRing B S hS p y))
+        r • k.1.mapRange (algebraMap (fibredSectionRing B S hS p x) (fibredSectionRing B S hS p y))
           (map_zero _) := by
   subst hk
   let := fibredSectionAlgebra (B := B) (S := S) (hS := hS) (p := p) (g ≫ f)
@@ -254,7 +253,7 @@ private theorem exists_finsupp_relations_of_isCartesianBetweenAffines
     ((Stacks.SheafOfModules.FreeSheafification.map_finsupp_sum_smul F.val g.op c
       fun i ↦ (show F.val.obj (op w) from F.val.map f.op i)).symm.trans
       ((congrArg (fun m ↦ F.val.map g.op m) hc).trans (map_zero _)))
-  change F.val.map (g ≫ f).op i = F.val.map g.op (F.val.map f.op i)
+  show F.val.map (g ≫ f).op i = F.val.map g.op (F.val.map f.op i)
   rw [op_comp]
   exact F.val.map_comp_apply _ _ i
 
@@ -294,7 +293,7 @@ theorem isPresentedByGlobalSections_modulePullback_overForget
     (Stacks.SheafOfModules.FreeSheafification.isPresentedByGlobalSections_pushforward_of_terminal
       Fn hR M t ht (F.val.obj (op z))
       (Module.BaseChange.Relations (fibredSectionRing B S hS p z) (F.val.obj (op z)))
-      (fun i ↦ i) (fun k ↦ k.val) (fun k ↦ k.property) ?_ ?_).1
+      (fun i ↦ i) (fun k ↦ k.1) (fun k ↦ k.2) ?_ ?_).1
   · intro V x
     obtain ⟨Ic, y, φ, haff, -, -, hcov⟩ := exists_affine_etale_ofArrows B S hS q hq V
     refine ⟨Presieve.ofArrows y φ, hcov, ?_⟩
@@ -321,15 +320,15 @@ theorem hasFlatBaseChangePropertySheaf_of_isCartesianBetweenAffines
       (etaleModuleOfFppf B S hS p hp F) := by
   refine hasFlatBaseChangePropertySheaf_of_etaleLocal B E h S hS p hp
     (ι := {z : 𝒳 // IsAffine ((p ⋙ BigFppfOver.toScheme B S hS).obj z)})
-    (fun i ↦ Over.forget i.val)
-    (fun i ↦ isFiberedInGroupoids_overForget_comp_of_isFiberedInGroupoids B S hS p hp i.val)
+    (fun i ↦ Over.forget i.1)
+    (fun i ↦ isFiberedInGroupoids_overForget_comp_of_isFiberedInGroupoids B S hS p hp i.1)
     (fun y ↦ ?_) _ (fun i ↦ ?_)
   · obtain ⟨I, yy, φ, haff, het, hsurj, -⟩ := exists_affine_etale_ofArrows B S hS p hp y
     exact ⟨I, fun j ↦ ⟨yy j, haff j⟩, fun j ↦ Over.mk (𝟙 (yy j)), φ, het, hsurj⟩
   · exact hasFlatBaseChangePropertySheaf_of_isPresentedByGlobalSections B E h S hS
-      (Over.forget i.val ⋙ p)
-      (isFiberedInGroupoids_overForget_comp_of_isFiberedInGroupoids B S hS p hp i.val)
-      (isPresentedByGlobalSections_modulePullback_overForget B S hS p hp F hF i.property)
+      (Over.forget i.1 ⋙ p)
+      (isFiberedInGroupoids_overForget_comp_of_isFiberedInGroupoids B S hS p hp i.1)
+      (isPresentedByGlobalSections_modulePullback_overForget B S hS p hp F hF i.2)
 
 end Cartesian
 

@@ -1,9 +1,9 @@
 module
 
-public import Mathlib.CategoryTheory.Functor.KanExtension.Yoneda
 public import Mathlib.CategoryTheory.Limits.Constructions.BinaryProducts
 public import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
 public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
+public import Mathlib.CategoryTheory.Limits.Presheaf
 public import Mathlib.CategoryTheory.Limits.Types.Coproducts
 public import Mathlib.CategoryTheory.Sites.CoversTop.Basic
 public import Mathlib.CategoryTheory.Sites.Equivalence
@@ -14,7 +14,6 @@ public import StacksFrontier.CategoryTheory.Sites.Hypercovering.Basic
 public import StacksFrontier.CategoryTheory.Sites.Hypercovering.Map
 public import StacksFrontier.CategoryTheory.Sites.Hypercovering.Presheaf
 public import StacksFrontier.CategoryTheory.Sites.MorphismOfSites.MorphismDefs
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Hypercoverings and morphisms of sites
@@ -80,7 +79,7 @@ private lemma locallySurjective_ulift
   apply J.superset_covering ?_ (Presheaf.imageSieve_mem J f (ULift.down s))
   rintro V g ⟨t, ht⟩
   refine ⟨ULift.up t, ?_⟩
-  change ULift.up (f.app _ t) = ULift.up (Q.map g.op (ULift.down s))
+  show ULift.up (f.app _ t) = ULift.up (Q.map g.op (ULift.down s))
   exact congrArg ULift.up ht
 
 /-- Pullback of sheaves sends the sheafification of a locally surjective map of presheaves to a
@@ -190,8 +189,8 @@ private noncomputable def evalCompIso {A : Type uA} [Category.{vA} A]
         Sigma.ι (fun j : Y.I => F.obj (Y.obj j)) (f.f i)))
   apply Sigma.hom_ext
   intro i
-  simp only [Category.assoc, Sigma.ι_comp_desc_assoc, ι_comp_sigmaComparison,
-    ι_comp_sigmaComparison_assoc, ← G.map_comp, Sigma.ι_comp_desc]
+  simp only [Category.assoc, Sigma.ι_desc_assoc, ι_comp_sigmaComparison,
+    ι_comp_sigmaComparison_assoc, ← G.map_comp, Sigma.ι_desc]
 
 private noncomputable def associatedEvalIso :
     associatedPresheafFunctor.{q, w} (C := C) ≅
@@ -225,7 +224,7 @@ private noncomputable def associatedHomIso (V : C) :
         ((Sigma.ι (fun i : X.I => uliftYoneda.{w}.obj (X.obj i)) (f.f PUnit.unit)).app
           (op V) (ULift.up (f.φ PUnit.unit))) := by
     change ULift.up ((e X).inv ⟨f.f PUnit.unit, ULift.up (f.φ PUnit.unit)⟩) = _
-    simp [e, PreservesCoproduct.iso_inv, sigmaComparison, -types_comp_apply]
+    simp [e, PreservesCoproduct.inv_hom, sigmaComparison, -types_comp_apply]
   refine NatIso.ofComponents d ?_
   intro X Y f
   ext s
@@ -240,7 +239,7 @@ private noncomputable def associatedHomIso (V : C) :
     Sigma.desc (fun i : X.I => uliftYoneda.{w}.map (f.φ i) ≫
       Sigma.ι (fun j : Y.I => uliftYoneda.{w}.obj (Y.obj j)) (f.f i))).app (op V))
         (ULift.up (s.φ PUnit.unit))
-  rw [Sigma.ι_comp_desc]
+  rw [Sigma.ι_desc]
   rfl
 
 private lemma preservesLimits_associated (I : Type*) [Category I] :
@@ -357,7 +356,7 @@ private lemma unit_comp_matchingCone_π
   have hnat : X.map i.hom ≫
       η.app ((SimplexCategory.Truncated.inclusion n).op.obj i.right) =
       η.app m ≫ ((SimplicialObject.cosk n).obj X).map i.hom := η.naturality i.hom
-  change η.app m ≫
+  show η.app m ≫
     (((SimplicialObject.cosk n).obj X).map i.hom ≫ ε.app i.right) = X.map i.hom
   refine (Category.assoc _ _ _).symm.trans ?_
   refine (congrArg (fun f ↦ f ≫ ε.app i.right) hnat.symm).trans ?_
@@ -428,6 +427,7 @@ private lemma locallySurjective_higher_map
         (R.map_comp_assoc _ _ _).symm
       _ = R.map (X.map i.hom) ≫ e.hom.app _ := by
         rw [unit_comp_matchingCone_π]
+        rfl
       _ = (e.app (X.obj m)).hom ≫ SC.map ((X ⋙ mapFormalCoproduct u).map i.hom) :=
         e.hom.naturality (X.map i.hom)
       _ = _ := by

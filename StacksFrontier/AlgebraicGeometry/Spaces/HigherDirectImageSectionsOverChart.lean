@@ -104,14 +104,12 @@ quasi-compactness are what make `hcoh` true, not what make the degeneration work
 * [Stacks Project, Tag 03F3](https://stacks.math.columbia.edu/tag/03F3)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open Stacks.Cohomology.SiteModules
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 noncomputable section
 
@@ -128,7 +126,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 This is `AlgebraicGeometry.Space.chartSpace B S hS Y V`; the two agree by definition, and the
 spelling below is the one that matches the codomain of the direct image along the base change of
 a morphism at `V`. -/
-noncomputable abbrev chartBaseChangeTarget (V : SmallEtale B S hS Y.obj) :
+noncomputable abbrev chartBaseChangeTarget (V : SmallEtale B S hS Y.1) :
     AlgebraicSpaces B S hS :=
   (SpacesEtale.toSpaces B S hS Y).obj ((comparisonFunctor B S hS Y).obj V)
 
@@ -141,11 +139,11 @@ every `p > 0`.
 In the source's proof of Stacks 08EX the target is an affine object of `Y_étale` and `F` is
 quasi-coherent, so that the higher direct images are quasi-coherent by Stacks 0720 and the
 vanishing is Stacks 01XB read on the small étale site, that is Stacks 03DW. -/
-def AcyclicHigherDirectImages (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.obj X.property) : Prop :=
-  have := hasInjectiveResolutions_modules B S hS X.obj X.property
-  have := enoughInjectives_modules B S hS Y.obj Y.property
+def AcyclicHigherDirectImages (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2) : Prop :=
+  have := hasInjectiveResolutions_modules B S hS X.1 X.2
+  have := enoughInjectives_modules B S hS Y.1 Y.2
   ∀ q : ℕ, Stacks.RightDerivedComp.acyclic (globalSectionsFunctor.{u + 1, u, u, u}
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)))
+    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)))
     (((modulePushforward B S hS f).rightDerived q).obj F)
 
 /-- **The degeneration of the Leray spectral sequence of `f` at an acyclic target**, Stacks 0733
@@ -160,37 +158,33 @@ No spectral sequence is used: applying `f_*` to an injective resolution of `F` g
 whose cohomology objects are the higher direct images and whose terms are acyclic by `h072Z`, and
 `Stacks.Cohomology.RightDerivedCoEdge.homologyIsoMapHomologyOfAcyclic` says that a left exact
 functor commutes with the cohomology of such a complex. -/
-def globalSectionsRightDerivedIso (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.obj X.property)
+def globalSectionsRightDerivedIso (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
     (h072Z : AcyclicPushforwardOfInjective B S hS f)
     (hcoh : AcyclicHigherDirectImages B S hS f F) (n : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS X.obj X.property
-    have := enoughInjectives_modules B S hS Y.obj Y.property
+    have := hasInjectiveResolutions_modules B S hS X.1 X.2
+    have := enoughInjectives_modules B S hS Y.1 Y.2
     ((modulePushforward B S hS f ⋙ globalSectionsFunctor.{u + 1, u, u, u}
-          ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj
-              Y.property).O))).rightDerived n).obj F ≅
+          ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))).rightDerived n).obj F ≅
       (globalSectionsFunctor.{u + 1, u, u, u}
-          ((Stacks.SheafOfModules.Tensor.ringSheaf
-              (smallEtaleRingedSite B S hS Y.obj Y.property).O))).obj
+          ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))).obj
         (((modulePushforward B S hS f).rightDerived n).obj F) :=
-  have := enoughInjectives_modules B S hS X.obj X.property
-  have := hasInjectiveResolutions_modules B S hS X.obj X.property
-  have := enoughInjectives_modules B S hS Y.obj Y.property
-  have := preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B S hS Y.obj Y.property
+  have := enoughInjectives_modules B S hS X.1 X.2
+  have := hasInjectiveResolutions_modules B S hS X.1 X.2
+  have := enoughInjectives_modules B S hS Y.1 Y.2
+  have := preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B S hS Y.1 Y.2
   (injectiveResolution F).isoRightDerivedObj (modulePushforward B S hS f ⋙
       globalSectionsFunctor.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS Y.obj Y.property).O))) n ≪≫
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))) n ≪≫
     Stacks.Cohomology.RightDerivedCoEdge.homologyIsoMapHomologyOfAcyclic
       (globalSectionsFunctor.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)))
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)))
       (Stacks.RightDerivedComp.mapCocomplex (modulePushforward B S hS f)
         (injectiveResolution F))
       (fun q => h072Z _ ((injectiveResolution F).injective q))
       (fun q => Stacks.Cohomology.RightDerivedCoEdge.acyclic_of_iso _
         ((injectiveResolution F).isoRightDerivedObj (modulePushforward B S hS f) q) (hcoh q)) n ≪≫
     (globalSectionsFunctor.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS Y.obj Y.property).O))).mapIso
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))).mapIso
       ((injectiveResolution F).isoRightDerivedObj (modulePushforward B S hS f) n).symm
 
 /-! ### Stacks 08EX -/
@@ -219,40 +213,39 @@ Stacks 01XB read on the small etale site (Stacks 03DW), and `h03F3` is Stacks 03
 etale morphism V times_Y X -> X; the cohomology over V times_Y X is read as the right derived
 functor of the composite Gamma(V, f'_* -)"]
 def cohomologyChartIsoSectionsHigherDirectImage (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.obj X.property) (V : SmallEtale B S hS Y.obj) (q : ℕ)
+    (F : Modules.{u, u} B S hS X.1 X.2) (V : SmallEtale B S hS Y.1) (q : ℕ)
     (h03F3 : (chartBaseChangeModulePullback B S hS f V).PreservesInjectiveObjects)
     (h072Z : AcyclicPushforwardOfInjective B S hS (chartBaseChangeProjection B S hS f V))
     (hcoh : AcyclicHigherDirectImages B S hS (chartBaseChangeProjection B S hS f V)
       ((chartBaseChangeModulePullback B S hS f V).obj F)) :
-    have := hasInjectiveResolutions_modules B S hS X.obj X.property
-    have := hasInjectiveResolutions_modules B S hS (chartBaseChangeSpace B S hS f V).obj
-      (chartBaseChangeSpace B S hS f V).property
-    have := enoughInjectives_modules B S hS (chartBaseChangeTarget B S hS V).obj
-      (chartBaseChangeTarget B S hS V).property
+    have := hasInjectiveResolutions_modules B S hS X.1 X.2
+    have := hasInjectiveResolutions_modules B S hS (chartBaseChangeSpace B S hS f V).1
+      (chartBaseChangeSpace B S hS f V).2
+    have := enoughInjectives_modules B S hS (chartBaseChangeTarget B S hS V).1
+      (chartBaseChangeTarget B S hS V).2
     ((modulePushforward B S hS (chartBaseChangeProjection B S hS f V) ⋙
             globalSectionsFunctor.{u + 1, u, u, u}
               ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-                (chartBaseChangeTarget B S hS V).obj
-                (chartBaseChangeTarget B S hS V).property).O))).rightDerived q).obj
+                (chartBaseChangeTarget B S hS V).1
+                (chartBaseChangeTarget B S hS V).2).O))).rightDerived q).obj
         ((chartBaseChangeModulePullback B S hS f V).obj F) ≅
       (globalSectionsFunctor.{u + 1, u, u, u}
-          ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-              (chartBaseChangeTarget B S hS V).obj
-            (chartBaseChangeTarget B S hS V).property).O))).obj
+          ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS (chartBaseChangeTarget B S hS V).1
+            (chartBaseChangeTarget B S hS V).2).O))).obj
         ((etaleModulePullback B S hS (chartToSpace B S hS Y V)
             (isEtale_chartToSpace B S hS Y V)).obj
           (((modulePushforward B S hS f).rightDerived q).obj F)) :=
-  have := hasInjectiveResolutions_modules B S hS X.obj X.property
-  have := hasInjectiveResolutions_modules B S hS (chartBaseChangeSpace B S hS f V).obj
-    (chartBaseChangeSpace B S hS f V).property
-  have := enoughInjectives_modules B S hS (chartBaseChangeTarget B S hS V).obj
-    (chartBaseChangeTarget B S hS V).property
+  have := hasInjectiveResolutions_modules B S hS X.1 X.2
+  have := hasInjectiveResolutions_modules B S hS (chartBaseChangeSpace B S hS f V).1
+    (chartBaseChangeSpace B S hS f V).2
+  have := enoughInjectives_modules B S hS (chartBaseChangeTarget B S hS V).1
+    (chartBaseChangeTarget B S hS V).2
   globalSectionsRightDerivedIso B S hS (chartBaseChangeProjection B S hS f V)
       ((chartBaseChangeModulePullback B S hS f V).obj F) h072Z hcoh q ≪≫
     (globalSectionsFunctor.{u + 1, u, u, u}
         ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-            (chartBaseChangeTarget B S hS V).obj
-          (chartBaseChangeTarget B S hS V).property).O))).mapIso
+            (chartBaseChangeTarget B S hS V).1
+          (chartBaseChangeTarget B S hS V).2).O))).mapIso
       ((moduleHigherPushforwardEtaleBaseChangeIso_of_preservesInjectives B S hS
         (chartBaseChangeInclusion B S hS f V) (chartBaseChangeProjection B S hS f V) f
         (chartToSpace B S hS Y V) (isPullback_chartBaseChangeInclusion B S hS f V)
@@ -264,45 +257,42 @@ scheme chart of `X`, so the identification of `(R^q f_*F)|_V` with `R^q f'_*(F|_
 Equation 69.3.0.1 of the source, Stacks 071Z, in which the injective-preservation half of
 Stacks 03F3 is proved rather than assumed.  Only `h072Z` and `hcoh` remain. -/
 def cohomologyChartIsoSectionsHigherDirectImage_of_representable (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
-    (V : SmallEtale B S hS Y.obj) (q : ℕ)
+    (hf : yoneda.relativelyRepresentable f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
+    (V : SmallEtale B S hS Y.1) (q : ℕ)
     (h072Z : AcyclicPushforwardOfInjective B S hS (smallBaseChangeChartMap B S hS f hf V))
     (hcoh : AcyclicHigherDirectImages B S hS (smallBaseChangeChartMap B S hS f hf V)
       ((etaleModulePullback B S hS
         (chartToSpace B S hS X ((smallBaseChange B S hS f hf).obj V))
         (isEtale_chartToSpace B S hS X ((smallBaseChange B S hS f hf).obj V))).obj F)) :
-    have := hasInjectiveResolutions_modules B S hS X.obj X.property
+    have := hasInjectiveResolutions_modules B S hS X.1 X.2
     have := hasInjectiveResolutions_modules B S hS
-      (chartSpace B S hS X ((smallBaseChange B S hS f hf).obj V)).obj
-      (chartSpace B S hS X ((smallBaseChange B S hS f hf).obj V)).property
-    have := enoughInjectives_modules B S hS (chartSpace B S hS Y V).obj
-      (chartSpace B S hS Y V).property
+      (chartSpace B S hS X ((smallBaseChange B S hS f hf).obj V)).1
+      (chartSpace B S hS X ((smallBaseChange B S hS f hf).obj V)).2
+    have := enoughInjectives_modules B S hS (chartSpace B S hS Y V).1
+      (chartSpace B S hS Y V).2
     ((modulePushforward B S hS (smallBaseChangeChartMap B S hS f hf V) ⋙
             globalSectionsFunctor.{u + 1, u, u, u}
-              ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS (chartSpace B S
-                  hS Y V).obj
-                (chartSpace B S hS Y V).property).O))).rightDerived q).obj
+              ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS (chartSpace B S hS Y V).1
+                (chartSpace B S hS Y V).2).O))).rightDerived q).obj
         ((etaleModulePullback B S hS
           (chartToSpace B S hS X ((smallBaseChange B S hS f hf).obj V))
           (isEtale_chartToSpace B S hS X ((smallBaseChange B S hS f hf).obj V))).obj F) ≅
       (globalSectionsFunctor.{u + 1, u, u, u}
-          ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS (chartSpace B S hS Y
-              V).obj
-            (chartSpace B S hS Y V).property).O))).obj
+          ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS (chartSpace B S hS Y V).1
+            (chartSpace B S hS Y V).2).O))).obj
         ((etaleModulePullback B S hS (chartToSpace B S hS Y V)
             (isEtale_chartToSpace B S hS Y V)).obj
           (((modulePushforward B S hS f).rightDerived q).obj F)) :=
-  have := hasInjectiveResolutions_modules B S hS X.obj X.property
+  have := hasInjectiveResolutions_modules B S hS X.1 X.2
   have := hasInjectiveResolutions_modules B S hS
-    (chartSpace B S hS X ((smallBaseChange B S hS f hf).obj V)).obj
-    (chartSpace B S hS X ((smallBaseChange B S hS f hf).obj V)).property
-  have := enoughInjectives_modules B S hS (chartSpace B S hS Y V).obj (chartSpace B S hS Y
-      V).property
+    (chartSpace B S hS X ((smallBaseChange B S hS f hf).obj V)).1
+    (chartSpace B S hS X ((smallBaseChange B S hS f hf).obj V)).2
+  have := enoughInjectives_modules B S hS (chartSpace B S hS Y V).1 (chartSpace B S hS Y V).2
   globalSectionsRightDerivedIso B S hS (smallBaseChangeChartMap B S hS f hf V) _ h072Z hcoh q ≪≫
     (globalSectionsFunctor.{u + 1, u, u, u}
         ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-            (chartSpace B S hS Y V).obj
-          (chartSpace B S hS Y V).property).O))).mapIso
+            (chartSpace B S hS Y V).1
+          (chartSpace B S hS Y V).2).O))).mapIso
       ((moduleHigherPushforwardChartBaseChangeIso B S hS f hf V q).app F)
 
 end AlgebraicGeometry.Space

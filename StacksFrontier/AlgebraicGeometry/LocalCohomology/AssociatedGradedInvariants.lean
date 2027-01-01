@@ -62,12 +62,12 @@ this is the source's convention "`d = 0` if `X = ∅`".
 
 `q(S)` is `sInf` of the set of valid bounds, taken in `ℕ`. The source knows this set is nonempty
 by Cohomology of Schemes, Lemmas [Stacks, Tag 0AG6] and [Stacks, Tag 0AG7]; **those are not
-available in the generality needed here** (see
-`StacksFrontier/AlgebraicGeometry/ProjSerreDevissage/` and
-`StacksFrontier/AlgebraicGeometry/ProjLargeDegreeSections/Basic.lean`, whose Tag 0AG7 statement
+available in the generality needed here** (see `StacksFrontier/AlgebraicGeometry/ProjSerreDevissage/`
+and `StacksFrontier/AlgebraicGeometry/ProjLargeDegreeSections/Basic.lean`, whose Tag 0AG7 statement
 carries homogeneous generating data for the kernel and the cokernel instead of deriving it from
-Noetherianity). So nonemptiness is a *hypothesis* of `isRegularDegree_of_qInvariant_le` rather than
-a theorem; `Nat.sInf` of the empty set is `0`, and no claim is made about `qInvariant` in that case.
+Noetherianity). So nonemptiness is a *hypothesis* of
+`isRegularDegree_of_qInvariant_le` rather than a theorem; `Nat.sInf` of the empty set is `0`, and
+no claim is made about `qInvariant` in that case.
 
 `dInvariant` formalizes clause (2) of the paragraph of [Stacks, Tag 0GA6] that introduces `d`,
 namely the description as the maximal fibre dimension of `Proj(S) → Spec(S₀)`, which is the
@@ -175,7 +175,7 @@ exists at all. -/
 theorem isRegularDegree_of_qInvariant_le
     (h : ∃ q₀ : ℕ, ∀ q : ℕ, q₀ ≤ q → IsRegularDegree I q) {q : ℕ} (hq : qInvariant I ≤ q) :
     IsRegularDegree I q :=
-  Nat.sInf_mem (s := {q₀ : ℕ | ∀ q : ℕ, q₀ ≤ q → IsRegularDegree I q}) h q hq
+  Nat.sInf_mem h q hq
 
 /-- **In the degenerate case `I = A` one has `d(S) = 0`.** Then `S = 0` by
 `AssociatedGraded.subsingleton_gradedRing_iff`, so `S₀` is the zero ring and `Spec(S₀)` has no
@@ -203,7 +203,7 @@ none. -/
 theorem subsingleton_twistGlobalSections_of_eq_top (h : I = ⊤) (q : ℕ) :
     Subsingleton (twistGlobalSections (grading I) q) := by
   have he := isEmpty_projGr_of_eq_top I h
-  exact ⟨fun s t => Subtype.ext (funext fun x => False.elim (he.false x.val))⟩
+  exact ⟨fun s t => Subtype.ext (funext fun x => False.elim (he.false x.1))⟩
 
 /-- **In the degenerate case `I = A` both conditions of [Stacks, Tag 0GA6] hold at every
 degree.** The vanishing clause is vacuous because `d(S) = 0` leaves no `i` with `1 ≤ i ≤ d(S)`,

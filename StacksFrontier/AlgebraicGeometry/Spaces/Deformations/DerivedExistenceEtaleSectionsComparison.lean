@@ -53,20 +53,6 @@ derived global sections of a space over `Spec A`, respectively over `Spec Aₙ`.
 * [Stacks Project, Tag 0DIP](https://stacks.math.columbia.edu/tag/0DIP)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.additive_representedAffineSections
-attribute [local instance] AlgebraicGeometry.Space.additive_shiftFunctor_spaceDerivedCategory
-attribute [local instance] AlgebraicGeometry.Space.derivedModulePushforward_commShift
-attribute [local instance] AlgebraicGeometry.Space.derivedModulePushforward_isTriangulated
-attribute [local instance] AlgebraicGeometry.Space.hasRightDerivedFunctor_representedAffineSections
-attribute [local instance] AlgebraicGeometry.Space.isTriangulated_representedAffineDerivedSections
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.pretriangulated_spaceDerivedCategory
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -75,6 +61,11 @@ open AlgebraicGeometry.GrothendieckExistence (limitBase baseAt)
 universe u
 
 namespace AlgebraicGeometry.Space
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+  Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -96,16 +87,16 @@ variable {D : DerivedExistenceSystem.{u}}
 over `A`. -/
 theorem torIndependent_etaleStage_base
     (hj : IsEtale D.B (limitBase D.system) D.containsLimitBase j.hom) (n : ℕ) :
-    TorIndependent U.property (schemeSpace (baseObjectAt D.system D.B D.containsLimitBase
-        D.containsBaseAt n)).property
-      (schemeSpace (limitBaseObject D.system D.B D.containsLimitBase)).property (j ≫ D.X.hom).hom
+    TorIndependent U.2 (schemeSpace (baseObjectAt D.system D.B D.containsLimitBase
+        D.containsBaseAt n)).2
+      (schemeSpace (limitBaseObject D.system D.B D.containsLimitBase)).2 (j ≫ D.X.hom).hom
       (baseSpaceProjection D.system D.B D.containsLimitBase D.containsBaseAt n).hom :=
   torIndependent_of_isFlat_left _ _ (D.isFlat_structure_of_isEtale hj)
 
 /-- **`Xₙ` and `U` are Tor independent over `X`** for `j : U ⟶ X` étale: `j` is flat. -/
 theorem torIndependent_etaleStage
     (hj : IsEtale D.B (limitBase D.system) D.containsLimitBase j.hom) (n : ℕ) :
-    TorIndependent (D.stage n).property U.property D.X.left.property
+    TorIndependent (D.stage n).2 U.2 D.X.left.2
       (spaceProjection D.system D.B D.containsLimitBase D.containsBaseAt D.X n).hom j.hom :=
   (torIndependent_of_isFlat_left j _
     (isFlat_of_isEtale D.B (limitBase D.system) D.containsLimitBase hj)).symm
@@ -128,9 +119,9 @@ abbrev etaleStageSectionsBaseChangeMap (n : ℕ)
 quasi-separated, and `U` is Tor independent of `Spec Aₙ` over `Spec A` (Stacks 08IR). -/
 theorem isIso_etaleStageSectionsBaseChangeMap
     (hj : IsEtale D.B (limitBase D.system) D.containsLimitBase j.hom)
-    (hUqc : IsQuasiCompactSpace D.B (limitBase D.system) D.containsLimitBase U.obj)
+    (hUqc : IsQuasiCompactSpace D.B (limitBase D.system) D.containsLimitBase U.1)
     (hUqs : IsAbsolutelyQuasiSeparated D.B (limitBase D.system) D.containsLimitBase
-      D.B.contains_terminal U.obj) (n : ℕ)
+      D.B.contains_terminal U.1) (n : ℕ)
     (H : DerivedCategory (SheafOfModules.{u}
       (ringedToposStructureRingSheaf D.B (limitBase D.system) D.containsLimitBase U)))
     (hH : QcohDerived D.B (limitBase D.system) D.containsLimitBase U H) :
@@ -356,9 +347,9 @@ invertible since `U` is flat over `A`, and `RΓ_{Aₙ}(Uₙ, -)` of `τₙ|_{U�
 `RΓ_{Aₙ}(Uₙ, Cₙ|_{Uₙ}) = 0`. -/
 theorem isIso_etaleSectionsBaseChangeMap_of_isZero
     (hj : IsEtale D.B (limitBase D.system) D.containsLimitBase j.hom)
-    (hUqc : IsQuasiCompactSpace D.B (limitBase D.system) D.containsLimitBase U.obj)
+    (hUqc : IsQuasiCompactSpace D.B (limitBase D.system) D.containsLimitBase U.1)
     (hUqs : IsAbsolutelyQuasiSeparated D.B (limitBase D.system) D.containsLimitBase
-      D.B.contains_terminal U.obj) (n : ℕ)
+      D.B.contains_terminal U.1) (n : ℕ)
     {Z : derivedCategoryAt D.system D.B D.containsLimitBase D.containsBaseAt D.X n}
     (g : D.K n ⟶ Z) (δ : Z ⟶ ((D.stageDerivedPullback n).obj
       ((spaceQuasicoherentProp D.B (limitBase D.system) D.containsLimitBase D.X.left).ι.obj
@@ -395,16 +386,16 @@ for every perfect `E`; so `RΓ_A(U, (Rpₙ,* Cₙ)|_U) = 0` by `hCRW`, and
 applies. -/
 theorem isIso_etaleSectionsBaseChangeMap_of_forall
     (hj : IsEtale D.B (limitBase D.system) D.containsLimitBase j.hom)
-    (hUqc : IsQuasiCompactSpace D.B (limitBase D.system) D.containsLimitBase U.obj)
+    (hUqc : IsQuasiCompactSpace D.B (limitBase D.system) D.containsLimitBase U.1)
     (hUqs : IsAbsolutelyQuasiSeparated D.B (limitBase D.system) D.containsLimitBase
-      D.B.contains_terminal U.obj) (n : ℕ)
+      D.B.contains_terminal U.1) (n : ℕ)
     (hCRW : ∀ M : DerivedCategory (SheafOfModules.{u}
         (ringedToposStructureRingSheaf D.B (limitBase D.system) D.containsLimitBase D.X.left)),
       QcohDerived D.B (limitBase D.system) D.containsLimitBase D.X.left M →
       (∀ E : DerivedCategory (SheafOfModules.{u}
           (ringedToposStructureRingSheaf D.B (limitBase D.system) D.containsLimitBase D.X.left)),
-        (smallEtaleRingedSite D.B (limitBase D.system) D.containsLimitBase D.X.left.obj
-          D.X.left.property).IsPerfect E →
+        (smallEtaleRingedSite D.B (limitBase D.system) D.containsLimitBase D.X.left.1
+          D.X.left.2).IsPerfect E →
         IsZero ((representedAffineDerivedSections D.B (limitBase D.system) D.containsLimitBase
           (limitBaseObject D.system D.B D.containsLimitBase)).obj
             ((derivedModulePushforward D.B (limitBase D.system) D.containsLimitBase D.X.hom).obj

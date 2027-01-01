@@ -102,15 +102,14 @@ ideal of definition does: otherwise it is the unit ideal, so `1` is topologicall
 lies in every open ideal. -/
 theorem weakIdeal_le_maximalIdeal_of_exists_weakIdeal_le
     (hD : ∀ n : ℕ, ∃ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.val ≤ IsLocalRing.maximalIdeal R ^ n)
+      J.1 ≤ IsLocalRing.maximalIdeal R ^ n)
     (J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I }) :
-    J.val ≤ IsLocalRing.maximalIdeal R := by
+    J.1 ≤ IsLocalRing.maximalIdeal R := by
   refine IsLocalRing.le_maximalIdeal fun hJ => ?_
   obtain ⟨J₀, hJ₀⟩ := hD 1
   rw [pow_one] at hJ₀
-  have h1 : (1 : R) ∈ J.val := hJ ▸ Submodule.mem_top
-  obtain ⟨n, hn⟩ := (J.property.2 1 h1).exists_pow_mem_of_mem_nhds (J₀.property.1.mem_nhds
-      J₀.val.zero_mem)
+  have h1 : (1 : R) ∈ J.1 := hJ ▸ Submodule.mem_top
+  obtain ⟨n, hn⟩ := (J.2.2 1 h1).exists_pow_mem_of_mem_nhds (J₀.2.1.mem_nhds J₀.1.zero_mem)
   rw [one_pow] at hn
   exact (Ideal.ne_top_iff_one _).mp (IsLocalRing.maximalIdeal.isMaximal R).ne_top (hJ₀ hn)
 
@@ -119,11 +118,11 @@ the powers of the maximal ideal has radical the maximal ideal: it contains a pow
 lies in `𝔪`. -/
 theorem radical_weakIdeal_eq
     (hD₁ : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      ∃ n : ℕ, IsLocalRing.maximalIdeal R ^ n ≤ J.val)
+      ∃ n : ℕ, IsLocalRing.maximalIdeal R ^ n ≤ J.1)
     (hD : ∀ n : ℕ, ∃ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.val ≤ IsLocalRing.maximalIdeal R ^ n)
+      J.1 ≤ IsLocalRing.maximalIdeal R ^ n)
     (J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I }) :
-    J.val.radical = (IsLocalRing.maximalIdeal R).radical := by
+    J.1.radical = (IsLocalRing.maximalIdeal R).radical := by
   refine le_antisymm (Ideal.radical_mono (weakIdeal_le_maximalIdeal_of_exists_weakIdeal_le hD J)) ?_
   rw [(IsLocalRing.maximalIdeal.isMaximal R).isPrime.radical]
   obtain ⟨n, hn⟩ := hD₁ J
@@ -134,9 +133,9 @@ of definition, when these are cofinal among the powers of `𝔪`: such an ideal 
 of the finitely generated ideal `𝔪`. -/
 theorem exists_weakIdeal_le_of_radical_eq [IsNoetherianRing R]
     (hD : ∀ n : ℕ, ∃ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.val ≤ IsLocalRing.maximalIdeal R ^ n)
+      J.1 ≤ IsLocalRing.maximalIdeal R ^ n)
     (K : Ideal R) (hK : K.radical = (IsLocalRing.maximalIdeal R).radical) :
-    ∃ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I }, J.val ≤ K := by
+    ∃ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I }, J.1 ≤ K := by
   obtain ⟨n, hn⟩ := Ideal.exists_pow_le_of_le_radical_of_fg
     (Ideal.le_radical.trans hK.symm.le) ((IsLocalRing.maximalIdeal R).fg_of_isNoetherianRing)
   obtain ⟨J, hJ⟩ := hD n
@@ -147,25 +146,25 @@ presentation of the completion of `Spec R` along its closed point by the quotien
 the ideals with radical `𝔪`. -/
 def weakIdealSupportIndex
     (hrad : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.val.radical = (IsLocalRing.maximalIdeal R).radical) :
+      J.1.radical = (IsLocalRing.maximalIdeal R).radical) :
     OrderDual { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I } ⥤
       SupportIndex (IsLocalRing.maximalIdeal R) :=
   Monotone.functor
-    (f := fun J => ULift.up (OrderDual.toDual ⟨(OrderDual.ofDual J).val, hrad _⟩))
+    (f := fun J => ULift.up (OrderDual.toDual ⟨(OrderDual.ofDual J).1, hrad _⟩))
     (fun _ _ h => h)
 
 /-- The weak ideals of definition are cofinal among the ideals with radical `𝔪`. -/
 theorem final_weakIdealSupportIndex [IsNoetherianRing R]
     (hD : ∀ n : ℕ, ∃ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.val ≤ IsLocalRing.maximalIdeal R ^ n)
+      J.1 ≤ IsLocalRing.maximalIdeal R ^ n)
     (hrad : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.val.radical = (IsLocalRing.maximalIdeal R).radical) :
+      J.1.radical = (IsLocalRing.maximalIdeal R).radical) :
     (weakIdealSupportIndex hrad).Final := by
   have := weakIdeals_isDirected (R := R)
   refine Functor.final_of_exists_of_isFiltered _ (fun K => ?_)
     (fun {_ c} _ _ => ⟨c, 𝟙 c, Subsingleton.elim _ _⟩)
-  obtain ⟨J, hJ⟩ := exists_weakIdeal_le_of_radical_eq hD (OrderDual.ofDual K.down).val
-    (OrderDual.ofDual K.down).property
+  obtain ⟨J, hJ⟩ := exists_weakIdeal_le_of_radical_eq hD (OrderDual.ofDual K.down).1
+    (OrderDual.ofDual K.down).2
   exact ⟨OrderDual.toDual J, ⟨homOfLE hJ⟩⟩
 
 end WeakIdeals
@@ -184,11 +183,11 @@ def stageIsoSupportStage
     (D : QuotientSystem B S hS R)
     (hRS : B.Contains (Spec (.of R))) (q : Spec (.of R) ⟶ S)
     (hq : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ q = D.overS J)
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ q = D.overS J)
     (hrad : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.val.radical = (IsLocalRing.maximalIdeal R).radical)
+      J.1.radical = (IsLocalRing.maximalIdeal R).radical)
     (J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I }) :
-    D.stage J ≅ supportStage B S hS hRS q (IsLocalRing.maximalIdeal R) ⟨J.val, hrad J⟩ :=
+    D.stage J ≅ supportStage B S hS hRS q (IsLocalRing.maximalIdeal R) ⟨J.1, hrad J⟩ :=
   ObjectProperty.isoMk _ (Over.isoMk (Iso.refl _) (by
     apply ObjectProperty.hom_ext
     exact (Category.id_comp _).trans (hq J)))
@@ -199,9 +198,9 @@ def weakIdealDiagramIso
     (D : QuotientSystem B S hS R)
     (hRS : B.Contains (Spec (.of R))) (q : Spec (.of R) ⟶ S)
     (hq : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ q = D.overS J)
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ q = D.overS J)
     (hrad : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.val.radical = (IsLocalRing.maximalIdeal R).radical) :
+      J.1.radical = (IsLocalRing.maximalIdeal R).radical) :
     weakIdealSupportIndex hrad ⋙ supportDiagram B S hS hRS q (IsLocalRing.maximalIdeal R) ≅
       D.diagram :=
   NatIso.ofComponents (fun J => (stageIsoSupportStage D hRS q hq hrad (OrderDual.ofDual J)).symm)
@@ -219,11 +218,11 @@ def formalSpectrumIsoCompletion [IsNoetherianRing R]
     (D : QuotientSystem B S hS R)
     (hRS : B.Contains (Spec (.of R))) (q : Spec (.of R) ⟶ S)
     (hq : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ q = D.overS J)
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ q = D.overS J)
     (hrad : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.val.radical = (IsLocalRing.maximalIdeal R).radical)
+      J.1.radical = (IsLocalRing.maximalIdeal R).radical)
     (hD : ∀ n : ℕ, ∃ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.val ≤ IsLocalRing.maximalIdeal R ^ n) :
+      J.1 ≤ IsLocalRing.maximalIdeal R ^ n) :
     formalSpectrum D ≅ zeroLocusCompletion B S hS hRS q (IsLocalRing.maximalIdeal R) :=
   have := final_weakIdealSupportIndex hD hrad
   have := isIso_supportComparison B S hS hRS q (IsLocalRing.maximalIdeal R)
@@ -240,25 +239,25 @@ theorem formalSpectrumInclusion_comp_formalSpectrumIsoCompletion_hom [IsNoetheri
     (D : QuotientSystem B S hS R)
     (hRS : B.Contains (Spec (.of R))) (q : Spec (.of R) ⟶ S)
     (hq : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ q = D.overS J)
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ q = D.overS J)
     (hrad : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.val.radical = (IsLocalRing.maximalIdeal R).radical)
+      J.1.radical = (IsLocalRing.maximalIdeal R).radical)
     (hD : ∀ n : ℕ, ∃ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.val ≤ IsLocalRing.maximalIdeal R ^ n)
+      J.1 ≤ IsLocalRing.maximalIdeal R ^ n)
     (J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I }) :
     formalSpectrumInclusion D (OrderDual.toDual J) ≫
         (formalSpectrumIsoCompletion D hRS q hq hrad hD).hom =
       (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map
           ((BigAffineFppf.inclusion B S hS).map (stageIsoSupportStage D hRS q hq hrad J).hom) ≫
-        supportStageToCompletion B S hS hRS q (IsLocalRing.maximalIdeal R) ⟨J.val, hrad J⟩ := by
+        supportStageToCompletion B S hS hRS q (IsLocalRing.maximalIdeal R) ⟨J.1, hrad J⟩ := by
   have := final_weakIdealSupportIndex hD hrad
   have := isIso_supportComparison B S hS hRS q (IsLocalRing.maximalIdeal R)
   let w := Functor.isoWhiskerRight (weakIdealDiagramIso D hRS q hq hrad)
     (BigAffineFppf.inclusion B S hS ⋙ Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS))
-  have h1 := HasColimit.ι_isoOfNatIso_inv w (OrderDual.toDual J)
+  have h1 := HasColimit.isoOfNatIso_ι_inv w (OrderDual.toDual J)
   have h2 := Functor.Final.ι_colimitIso_hom (weakIdealSupportIndex hrad)
     (supportSheafDiagram B S hS hRS q (IsLocalRing.maximalIdeal R)) (OrderDual.toDual J)
-  have h3 := supportComparison_stage B S hS hRS q (IsLocalRing.maximalIdeal R) ⟨J.val, hrad J⟩
+  have h3 := supportComparison_stage B S hS hRS q (IsLocalRing.maximalIdeal R) ⟨J.1, hrad J⟩
   calc _ = (colimit.ι (formalSpectrumDiagram D) (OrderDual.toDual J) ≫
           (HasColimit.isoOfNatIso w).inv) ≫
         (Functor.Final.colimitIso (weakIdealSupportIndex hrad)
@@ -320,12 +319,12 @@ def adicOfAlgebraization {R : Type u} [CommRing R] [TopologicalSpace R]
     (hR : IsNoetherianCompleteLocalRing R)
     (D : QuotientSystem B S hS R)
     (hD₁ : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.val)
+      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.1)
     (hD : ∀ n : ℕ, ∃ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.val ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
+      J.1 ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
     (hRS : B.Contains (Spec (.of R))) (q : Spec (.of R) ⟶ S)
     (hq : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ q = D.overS J)
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ q = D.overS J)
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
     (T : Set (Space.points B S hS X))
     (g : (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).obj
@@ -349,12 +348,12 @@ private theorem stageIsoSupportStage_hom_comp_supportStageToAffine
     (D : QuotientSystem B S hS R)
     (hRS : B.Contains (Spec (.of R))) (q : Spec (.of R) ⟶ S)
     (hq : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ q = D.overS J)
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ q = D.overS J)
     (hrad : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.val.radical = (IsLocalRing.maximalIdeal R).radical)
+      J.1.radical = (IsLocalRing.maximalIdeal R).radical)
     (J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I }) :
     (BigAffineFppf.inclusion B S hS).map (stageIsoSupportStage D hRS q hq hrad J).hom ≫
-        supportStageToAffine B S hS hRS q (IsLocalRing.maximalIdeal R) ⟨J.val, hrad J⟩ =
+        supportStageToAffine B S hS hRS q (IsLocalRing.maximalIdeal R) ⟨J.1, hrad J⟩ =
       (BigAffineFppf.inclusion B S hS).map (stageToSpec D hRS q J (hq J)) := by
   apply Over.OverMorphism.ext
   apply ObjectProperty.hom_ext
@@ -370,12 +369,12 @@ theorem formalSpectrumToSpec_comp_eq_adicOfAlgebraization_comp
     (hR : IsNoetherianCompleteLocalRing R)
     (D : QuotientSystem B S hS R)
     (hD₁ : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.val)
+      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.1)
     (hD : ∀ n : ℕ, ∃ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.val ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
+      J.1 ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
     (hRS : B.Contains (Spec (.of R))) (q : Spec (.of R) ⟶ S)
     (hq : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ q = D.overS J)
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ q = D.overS J)
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
     (T : Set (Space.points B S hS X))
     (g : (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).obj
@@ -409,7 +408,7 @@ theorem formalSpectrumToSpec_comp_eq_adicOfAlgebraization_comp
         adicOfAlgebraization hR D hD₁ hD hRS q hq hX T g hg ≫ completionToUpliftedSheaf X hX T =
       (Sheaf.sheafifiedYoneda J).map
           ((BigAffineFppf.inclusion B S hS).map (stageIsoSupportStage D hRS q hq hrad K').hom) ≫
-        supportStageToCompletion B S hS hRS q (IsLocalRing.maximalIdeal R) ⟨K'.val, hrad K'⟩ ≫
+        supportStageToCompletion B S hS hRS q (IsLocalRing.maximalIdeal R) ⟨K'.1, hrad K'⟩ ≫
           ρ ≫ completionToUpliftedSheaf X hX T :=
     (Category.assoc _ _ _).symm.trans <|
       (congrArg (· ≫ completionToUpliftedSheaf X hX T)
@@ -425,16 +424,16 @@ theorem formalSpectrumToSpec_comp_eq_adicOfAlgebraization_comp
   have hamb := Space.toSheafify_comp_completionSheafToAmbient B S hS (yoneda.obj U)
     (upliftedSheaf (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U)).property Z
   have hsec : Sheaf.sectionEquiv J
-        (supportStageToCompletion B S hS hRS q (IsLocalRing.maximalIdeal R) ⟨K'.val, hrad K'⟩ ≫
+        (supportStageToCompletion B S hS hRS q (IsLocalRing.maximalIdeal R) ⟨K'.1, hrad K'⟩ ≫
           ρ ≫ completionToUpliftedSheaf X hX T) =
       ULift.up (X.map (supportStageToAffine B S hS hRS q (IsLocalRing.maximalIdeal R)
-        ⟨K'.val, hrad K'⟩).op s) := by
+        ⟨K'.1, hrad K'⟩).op s) := by
     let V := (BigAffineFppf.inclusion B S hS).obj
-      (supportStage B S hS hRS q (IsLocalRing.maximalIdeal R) ⟨K'.val, hrad K'⟩)
+      (supportStage B S hS hRS q (IsLocalRing.maximalIdeal R) ⟨K'.1, hrad K'⟩)
     let C := Space.completionSubfunctor B S hS (yoneda.obj U) Z
     let x : C.toFunctor.obj (op V) :=
-      ⟨⟨supportStageToAffine B S hS hRS q (IsLocalRing.maximalIdeal R) ⟨K'.val, hrad K'⟩⟩,
-        supportStage_hasImageIn B S hS hRS q (IsLocalRing.maximalIdeal R) ⟨K'.val, hrad K'⟩⟩
+      ⟨⟨supportStageToAffine B S hS hRS q (IsLocalRing.maximalIdeal R) ⟨K'.1, hrad K'⟩⟩,
+        supportStage_hasImageIn B S hS hRS q (IsLocalRing.maximalIdeal R) ⟨K'.1, hrad K'⟩⟩
     refine (Sheaf.sectionEquiv_comp J _ _).trans ?_
     refine (congrArg ((ρ ≫ completionToUpliftedSheaf X hX T).hom.app (op V))
       ((Sheaf.sectionEquiv J).apply_symm_apply _)).trans ?_
@@ -445,8 +444,8 @@ theorem formalSpectrumToSpec_comp_eq_adicOfAlgebraization_comp
   refine congrArg ULift.up ?_
   refine (congrArg (fun f => X.map f.op s)
     (stageIsoSupportStage_hom_comp_supportStageToAffine D hRS q hq hrad K').symm).trans ?_
-  exact X.map_comp_apply
-    (supportStageToAffine B S hS hRS q (IsLocalRing.maximalIdeal R) ⟨K'.val, hrad K'⟩).op
+  exact FunctorToTypes.map_comp_apply X
+    (supportStageToAffine B S hS hRS q (IsLocalRing.maximalIdeal R) ⟨K'.1, hrad K'⟩).op
     ((BigAffineFppf.inclusion B S hS).map (stageIsoSupportStage D hRS q hq hrad K').hom).op s
 
 /-- **The converse of Stacks 0GBU is adic.** For `g : Spec R ⟶ X` with `g⁻¹(T) = {𝔪}`, the
@@ -458,12 +457,12 @@ theorem isRepresentableByAlgebraicSpacesULift_adicOfAlgebraization
     (hR : IsNoetherianCompleteLocalRing R)
     (D : QuotientSystem B S hS R)
     (hD₁ : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.val)
+      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.1)
     (hD : ∀ n : ℕ, ∃ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.val ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
+      J.1 ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
     (hRS : B.Contains (Spec (.of R))) (q : Spec (.of R) ⟶ S)
     (hq : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ q = D.overS J)
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ q = D.overS J)
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
     (T : Set (Space.points B S hS X))
     (g : (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).obj
@@ -491,7 +490,7 @@ theorem isRepresentableByAlgebraicSpacesULift_adicOfAlgebraization
     ((sheafToPresheaf _ _).mapIso e.symm) (Iso.refl _) ?_
     (Space.isRepresentableByAlgebraicSpacesULift_completionMap B S hS
       (isAlgebraicSpace_yoneda B S hS U) hX g₀ T)
-  change _ ≫ 𝟙 _ = e.inv.hom ≫ (e.hom ≫ Space.completionSheafMap B S hS g₀ T).hom
+  show _ ≫ 𝟙 _ = e.inv.hom ≫ (e.hom ≫ Space.completionSheafMap B S hS g₀ T).hom
   rw [Category.comp_id]
   exact (congrArg (fun k => k.hom) (e.inv_hom_id_assoc (Space.completionSheafMap B S hS g₀ T))).symm
 
@@ -516,12 +515,12 @@ theorem existsUnique_adic_of_preimageEqClosedPoint
     (hR : IsNoetherianCompleteLocalRing R)
     (D : QuotientSystem B S hS R)
     (hD₁ : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.val)
+      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.1)
     (hD : ∀ n : ℕ, ∃ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.val ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
+      J.1 ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
     (hRS : B.Contains (Spec (.of R))) (q : Spec (.of R) ⟶ S)
     (hq : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ q = D.overS J)
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ q = D.overS J)
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
     (T : Set (Space.points B S hS X))
     (g : (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).obj
@@ -564,18 +563,18 @@ def algebraizationOfAdic
     (hR : IsNoetherianCompleteLocalRing R)
     (D : QuotientSystem B S hS R)
     (hD₁ : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.val)
+      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.1)
     (hD : ∀ n : ℕ, ∃ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.val ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
+      J.1 ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
     (hRS : B.Contains (Spec (.of R))) (q : Spec (.of R) ⟶ S)
     (hq : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ q = D.overS J)
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ q = D.overS J)
     (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hX : IsAlgebraicSpace B S hS X)
     (T : Set (Space.points B S hS X))
     (hT : @IsClosed _ (Space.pointTopology B S hS X) T)
     (hTqc : letI : TopologicalSpace (Space.points B S hS X) := Space.pointTopology B S hS X
       Space.IsQuasiCompact B S hS
-        ((Space.openSubspacesOrderIso B S hS X hX).symm ⟨Tᶜ, hT.isOpen_compl⟩).val.ι)
+        ((Space.openSubspacesOrderIso B S hS X hX).symm ⟨Tᶜ, hT.isOpen_compl⟩).1.ι)
     (P : formalSpectrum D ⟶ Space.completionSheaf B S hS X T)
     (hP : Space.IsRepresentableByAlgebraicSpacesULift.{u + 1} B S hS P.hom) :
     (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).obj
@@ -590,18 +589,18 @@ theorem algebraizationOfAdic_spec
     (hR : IsNoetherianCompleteLocalRing R)
     (D : QuotientSystem B S hS R)
     (hD₁ : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.val)
+      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.1)
     (hD : ∀ n : ℕ, ∃ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.val ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
+      J.1 ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
     (hRS : B.Contains (Spec (.of R))) (q : Spec (.of R) ⟶ S)
     (hq : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ q = D.overS J)
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ q = D.overS J)
     (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hX : IsAlgebraicSpace B S hS X)
     (T : Set (Space.points B S hS X))
     (hT : @IsClosed _ (Space.pointTopology B S hS X) T)
     (hTqc : letI : TopologicalSpace (Space.points B S hS X) := Space.pointTopology B S hS X
       Space.IsQuasiCompact B S hS
-        ((Space.openSubspacesOrderIso B S hS X hX).symm ⟨Tᶜ, hT.isOpen_compl⟩).val.ι)
+        ((Space.openSubspacesOrderIso B S hS X hX).symm ⟨Tᶜ, hT.isOpen_compl⟩).1.ι)
     (P : formalSpectrum D ⟶ Space.completionSheaf B S hS X T)
     (hP : Space.IsRepresentableByAlgebraicSpacesULift.{u + 1} B S hS P.hom) :
     formalSpectrumToSpec D hRS q hq ≫
@@ -631,45 +630,43 @@ def adicCompletionHomEquiv
     (hR : IsNoetherianCompleteLocalRing R)
     (D : QuotientSystem B S hS R)
     (hD₁ : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.val)
+      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.1)
     (hD : ∀ n : ℕ, ∃ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.val ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
+      J.1 ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
     (hRS : B.Contains (Spec (.of R))) (q : Spec (.of R) ⟶ S)
     (hq : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ q = D.overS J)
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ q = D.overS J)
     (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hX : IsAlgebraicSpace B S hS X)
     (T : Set (Space.points B S hS X))
     (hT : @IsClosed _ (Space.pointTopology B S hS X) T)
     (hTqc : letI : TopologicalSpace (Space.points B S hS X) := Space.pointTopology B S hS X
       Space.IsQuasiCompact B S hS
-        ((Space.openSubspacesOrderIso B S hS X hX).symm ⟨Tᶜ, hT.isOpen_compl⟩).val.ι) :
+        ((Space.openSubspacesOrderIso B S hS X hX).symm ⟨Tᶜ, hT.isOpen_compl⟩).1.ι) :
     { p : formalSpectrum D ⟶ Space.completionSheaf B S hS X T //
         Space.IsRepresentableByAlgebraicSpacesULift.{u + 1} B S hS p.hom } ≃
       { g : (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).obj
           ((BigAffineFppf.inclusion B S hS).obj (specOver hRS q)) ⟶ upliftedSheaf X hX //
         PreimageEqClosedPoint hR T hRS q
           (Sheaf.sectionEquiv (BigFppfOver.topology B S hS) g).down } where
-  toFun p := ⟨algebraizationOfAdic hR D hD₁ hD hRS q hq X hX T hT hTqc p.val p.property,
-    (algebraizationOfAdic_spec hR D hD₁ hD hRS q hq X hX T hT hTqc p.val p.property).2⟩
-  invFun g := ⟨adicOfAlgebraization hR D hD₁ hD hRS q hq hX T g.val g.property,
-    isRepresentableByAlgebraicSpacesULift_adicOfAlgebraization hR D hD₁ hD hRS q hq hX T g.val
-        g.property⟩
+  toFun p := ⟨algebraizationOfAdic hR D hD₁ hD hRS q hq X hX T hT hTqc p.1 p.2,
+    (algebraizationOfAdic_spec hR D hD₁ hD hRS q hq X hX T hT hTqc p.1 p.2).2⟩
+  invFun g := ⟨adicOfAlgebraization hR D hD₁ hD hRS q hq hX T g.1 g.2,
+    isRepresentableByAlgebraicSpacesULift_adicOfAlgebraization hR D hD₁ hD hRS q hq hX T g.1 g.2⟩
   left_inv p := Subtype.ext (eq_of_comp_completionToUpliftedSheaf_eq hX T
     ((formalSpectrumToSpec_comp_eq_adicOfAlgebraization_comp hR D hD₁ hD hRS q hq hX T
-      (algebraizationOfAdic hR D hD₁ hD hRS q hq X hX T hT hTqc p.val p.property)
-      (algebraizationOfAdic_spec hR D hD₁ hD hRS q hq X hX T hT hTqc p.val p.property).2).symm.trans
-      (algebraizationOfAdic_spec hR D hD₁ hD hRS q hq X hX T hT hTqc p.val p.property).1))
+      (algebraizationOfAdic hR D hD₁ hD hRS q hq X hX T hT hTqc p.1 p.2)
+      (algebraizationOfAdic_spec hR D hD₁ hD hRS q hq X hX T hT hTqc p.1 p.2).2).symm.trans
+      (algebraizationOfAdic_spec hR D hD₁ hD hRS q hq X hX T hT hTqc p.1 p.2).1))
   right_inv g := Subtype.ext ((existsUnique_algebraization_of_adic_into_completion hR D hD₁ hD
-      hRS q hq X hX T hT hTqc (adicOfAlgebraization hR D hD₁ hD hRS q hq hX T g.val g.property)
-      (isRepresentableByAlgebraicSpacesULift_adicOfAlgebraization hR D hD₁ hD hRS q hq hX T g.val
-        g.property)).unique
+      hRS q hq X hX T hT hTqc (adicOfAlgebraization hR D hD₁ hD hRS q hq hX T g.1 g.2)
+      (isRepresentableByAlgebraicSpacesULift_adicOfAlgebraization hR D hD₁ hD hRS q hq hX T g.1
+        g.2)).unique
     (algebraizationOfAdic_spec hR D hD₁ hD hRS q hq X hX T hT hTqc
-      (adicOfAlgebraization hR D hD₁ hD hRS q hq hX T g.val g.property)
-      (isRepresentableByAlgebraicSpacesULift_adicOfAlgebraization hR D hD₁ hD hRS q hq hX T g.val
-        g.property))
-    ⟨formalSpectrumToSpec_comp_eq_adicOfAlgebraization_comp hR D hD₁ hD hRS q hq hX T g.val
-        g.property,
-      g.property⟩)
+      (adicOfAlgebraization hR D hD₁ hD hRS q hq hX T g.1 g.2)
+      (isRepresentableByAlgebraicSpacesULift_adicOfAlgebraization hR D hD₁ hD hRS q hq hX T g.1
+        g.2))
+    ⟨formalSpectrumToSpec_comp_eq_adicOfAlgebraization_comp hR D hD₁ hD hRS q hq hX T g.1 g.2,
+      g.2⟩)
 
 /-- The bijection of **Stacks 0GBU** sends an adic `p : Spf R ⟶ X_{/T}` to a morphism
 `g : Spec R ⟶ X` restricting on `Spf R` to `p` followed by `X_{/T} ⟶ X`. -/
@@ -678,25 +675,25 @@ theorem formalSpectrumToSpec_comp_adicCompletionHomEquiv
     (hR : IsNoetherianCompleteLocalRing R)
     (D : QuotientSystem B S hS R)
     (hD₁ : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.val)
+      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.1)
     (hD : ∀ n : ℕ, ∃ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.val ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
+      J.1 ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
     (hRS : B.Contains (Spec (.of R))) (q : Spec (.of R) ⟶ S)
     (hq : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ q = D.overS J)
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ q = D.overS J)
     (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hX : IsAlgebraicSpace B S hS X)
     (T : Set (Space.points B S hS X))
     (hT : @IsClosed _ (Space.pointTopology B S hS X) T)
     (hTqc : letI : TopologicalSpace (Space.points B S hS X) := Space.pointTopology B S hS X
       Space.IsQuasiCompact B S hS
-        ((Space.openSubspacesOrderIso B S hS X hX).symm ⟨Tᶜ, hT.isOpen_compl⟩).val.ι)
+        ((Space.openSubspacesOrderIso B S hS X hX).symm ⟨Tᶜ, hT.isOpen_compl⟩).1.ι)
     (p : { p : formalSpectrum D ⟶ Space.completionSheaf B S hS X T //
         Space.IsRepresentableByAlgebraicSpacesULift.{u + 1} B S hS p.hom }) :
     formalSpectrumToSpec D hRS q hq ≫
-        (adicCompletionHomEquiv hR D hD₁ hD hRS q hq X hX T hT hTqc p).val =
-      p.val ≫ completionToUpliftedSheaf X hX T := by
+        (adicCompletionHomEquiv hR D hD₁ hD hRS q hq X hX T hT hTqc p).1 =
+      p.1 ≫ completionToUpliftedSheaf X hX T := by
   unfold adicCompletionHomEquiv
-  exact (algebraizationOfAdic_spec hR D hD₁ hD hRS q hq X hX T hT hTqc p.val p.property).1
+  exact (algebraizationOfAdic_spec hR D hD₁ hD hRS q hq X hX T hT hTqc p.1 p.2).1
 
 /-- **Stacks 0GBU, the correspondence.** The bijection `adicCompletionHomEquiv` sends an adic
 `p : Spf R ⟶ X_{/T}` to `g : Spec R ⟶ X` with `g⁻¹(T) = {𝔪}` exactly when `g` restricts on
@@ -708,18 +705,18 @@ theorem adicCompletionHomEquiv_apply_eq_iff
     (hR : IsNoetherianCompleteLocalRing R)
     (D : QuotientSystem B S hS R)
     (hD₁ : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.val)
+      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.1)
     (hD : ∀ n : ℕ, ∃ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.val ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
+      J.1 ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
     (hRS : B.Contains (Spec (.of R))) (q : Spec (.of R) ⟶ S)
     (hq : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ q = D.overS J)
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ q = D.overS J)
     (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hX : IsAlgebraicSpace B S hS X)
     (T : Set (Space.points B S hS X))
     (hT : @IsClosed _ (Space.pointTopology B S hS X) T)
     (hTqc : letI : TopologicalSpace (Space.points B S hS X) := Space.pointTopology B S hS X
       Space.IsQuasiCompact B S hS
-        ((Space.openSubspacesOrderIso B S hS X hX).symm ⟨Tᶜ, hT.isOpen_compl⟩).val.ι)
+        ((Space.openSubspacesOrderIso B S hS X hX).symm ⟨Tᶜ, hT.isOpen_compl⟩).1.ι)
     (p : { p : formalSpectrum D ⟶ Space.completionSheaf B S hS X T //
         Space.IsRepresentableByAlgebraicSpacesULift.{u + 1} B S hS p.hom })
     (g : { g : (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).obj
@@ -727,13 +724,13 @@ theorem adicCompletionHomEquiv_apply_eq_iff
         PreimageEqClosedPoint hR T hRS q
           (Sheaf.sectionEquiv (BigFppfOver.topology B S hS) g).down }) :
     adicCompletionHomEquiv hR D hD₁ hD hRS q hq X hX T hT hTqc p = g ↔
-      formalSpectrumToSpec D hRS q hq ≫ g.val = p.val ≫ completionToUpliftedSheaf X hX T := by
+      formalSpectrumToSpec D hRS q hq ≫ g.1 = p.1 ≫ completionToUpliftedSheaf X hX T := by
   refine ⟨fun h => h ▸ formalSpectrumToSpec_comp_adicCompletionHomEquiv hR D hD₁ hD hRS q hq X
     hX T hT hTqc p, fun h => Subtype.ext ?_⟩
   exact (existsUnique_algebraization_of_adic_into_completion hR D hD₁ hD hRS q hq X hX T hT
-    hTqc p.val p.property).unique
+    hTqc p.1 p.2).unique
     ⟨formalSpectrumToSpec_comp_adicCompletionHomEquiv hR D hD₁ hD hRS q hq X hX T hT hTqc p,
-      (adicCompletionHomEquiv hR D hD₁ hD hRS q hq X hX T hT hTqc p).property⟩ ⟨h, g.property⟩
+      (adicCompletionHomEquiv hR D hD₁ hD hRS q hq X hX T hT hTqc p).2⟩ ⟨h, g.2⟩
 
 end Bijection
 

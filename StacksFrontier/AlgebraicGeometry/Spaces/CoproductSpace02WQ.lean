@@ -8,7 +8,6 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.EtaleLocal
 public import StacksFrontier.AlgebraicGeometry.Spaces.OpenCoverAtlas02WRb
 public import StacksFrontier.AlgebraicGeometry.Spaces.OpenCoverSpace
 public import StacksFrontier.AlgebraicGeometry.Spaces.ZariskiGluingInSite
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # A coproduct of algebraic spaces
@@ -230,7 +229,7 @@ theorem exists_atlas_of_isColimit_of_contains
       intro X Y k hk
       have _ : _root_.AlgebraicGeometry.IsOpenImmersion
         ((BigFppfOver.toScheme B S hS).map k) := hk
-      change _root_.AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map k)
+      show _root_.AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map k)
       infer_instance
     refine presheaf_inverseImage_of_isZariskiLocalAtSource B S hS
       (@_root_.AlgebraicGeometry.Etale.{u}) hrep inj hopeninj
@@ -279,7 +278,7 @@ theorem isAlgebraicSpace_of_isColimit
   have hdiag : yoneda.relativelyRepresentable (diag G.obj) :=
     relativelyRepresentable_diag_of_isColimit B S hS hI hFᵢ jj hcoprod
   have hsum : B.Contains (∐ fun i => (BigFppfOver.toScheme B S hS).obj (Uᵢ i)) :=
-    B.contains_sigma_of_lt_cof hI _ fun i => (Uᵢ i).left.property
+    B.contains_sigma_of_lt_cof hI _ fun i => (Uᵢ i).left.2
   exact ⟨G.property, hdiag, exists_atlas_of_isColimit_of_contains B S hS jj hcoprod Uᵢ aᵢ
     hsurjᵢ hetᵢ hsum hdiag⟩
 
@@ -299,14 +298,14 @@ theorem isAlgebraicSpace_yoneda_sigmaOver_of_countable {I : Type u} (hI : #I ≤
     (Uᵢ : I → BigFppfOver B S hS) :
     IsAlgebraicSpace B S hS (yoneda.obj (BigFppfOver.sigmaOver B S hS Uᵢ
       (B.contains_sigma_of_lt_cof (lt_of_le_of_lt hI B.aleph0_lt_cutoff_cof) _
-        fun i => (Uᵢ i).left.property))) := by
+        fun i => (Uᵢ i).left.2))) := by
   let _ : (BigFppfOver.topology B S hS).Subcanonical := BigFppfOver.subcanonical B S hS
   exact isAlgebraicSpace_of_isColimit B S hS (lt_of_le_of_lt hI B.aleph0_lt_cutoff_cof)
     (fun i => isAlgebraicSpace_yoneda B S hS (Uᵢ i))
     (fun i => (BigFppfOver.topology B S hS).yoneda.map
       (BigFppfOver.sigmaOverInj B S hS Uᵢ
         (B.contains_sigma_of_lt_cof (lt_of_le_of_lt hI B.aleph0_lt_cutoff_cof) _
-          fun i => (Uᵢ i).left.property) i))
+          fun i => (Uᵢ i).left.2) i))
     (isColimit_yoneda_sigmaOver_of_countable B S hS hI Uᵢ)
 
 /-- **The two-summand witness.** The base, viewed as an object of the site over itself, has

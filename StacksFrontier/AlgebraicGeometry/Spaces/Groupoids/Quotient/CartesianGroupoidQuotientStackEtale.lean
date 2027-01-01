@@ -135,7 +135,7 @@ theorem isIso_auxGroupoidPreRelation_of_full_of_faithful
       have hmn : m = n := by
         refine AuxHom.ext' ((auxEval φ T).map_injective ?_)
         rw [← cancel_epi (auxIndex φ T P).arr, m.w, n.w]
-      have := congrArg (fun k => ((auxArrowEquiv φ T P Q) k).val) hmn
+      have := congrArg (fun k => ((auxArrowEquiv φ T P Q) k).1) hmn
       simp only [m, n, Equiv.apply_symm_apply] at this
       exact this
     · let Q := pt z
@@ -147,9 +147,8 @@ theorem isIso_auxGroupoidPreRelation_of_full_of_faithful
         { base := hbase
           arrow := F.preimage (inv (auxIndex φ T P).arr ≫ eqToHom hbase ≫ (auxIndex φ T Q).arr)
           w := by rw [F.map_preimage, IsIso.hom_inv_id_assoc] }
-      exact ⟨(auxArrowEquiv φ T P Q m).val, Types.ext_of_isPullback hpb
-        ((et _).trans (auxArrowEquiv φ T P Q m).property.2)
-            ((es _).trans (auxArrowEquiv φ T P Q m).property.1)⟩
+      exact ⟨(auxArrowEquiv φ T P Q m).1, Types.ext_of_isPullback hpb
+        ((et _).trans (auxArrowEquiv φ T P Q m).2.2) ((es _).trans (auxArrowEquiv φ T P Q m).2.1)⟩
   exact NatIso.isIso_of_isIso_app j
 
 /-- The auxiliary pre-relation of a morphism of groupoids which is fully faithful on generalized
@@ -204,7 +203,7 @@ theorem hasRelativeProperty_etale_quotientStackMap_of_auxGroupoid (φ : Hom G H)
   let q : (liftedObjectSpace H).val ⥤ᵇ (fibredCategory C S hS H.objects.obj).val :=
     liftedFibredCategoryDown H.objects
   have : q.toFunctor.IsEquivalence := isEquivalence_liftedFibredCategoryDown H.objects
-  let a := (associatedMap C S hS (quotientSheafToBaseSpace G'' hflat hlfp hopen).hom).val
+  let a := (associatedMap C S hS (quotientSheafToBaseSpace G'' hflat hlfp hopen).hom).1
   have α : BasedFunctor.comp p a.hom ≅ BasedFunctor.comp Q.fst.hom q :=
     eqToIso (quotientStackToQuotientSheaf_comp_auxToTargetObjects φ hflat hlfp hopen)
   have hprop : Space.etaleMorphisms C S hS
@@ -213,7 +212,7 @@ theorem hasRelativeProperty_etale_quotientStackMap_of_auxGroupoid (φ : Hom G H)
         (StacksRepresentableCFG.EquivalenceOver.refl _)
         (StacksRepresentableCFG.EquivalenceOver.refl _) a) :
         (⟨X.obj, X.property⟩ : AlgebraicSpaces C S hS) ⟶ ⟨H.objects.obj, H.objects.property⟩) := by
-    change Space.IsEtale C S hS (representingMap C S hS _ _ _ _ _ _ a)
+    show Space.IsEtale C S hS (representingMap C S hS _ _ _ _ _ _ a)
     rw [representingMap_associatedMap]
     exact Space.isEtale_quotientSheafToBase_of_isOpenImmersion hflat hlfp hopen
   exact hasRelativeProperty_of_baseChange.{u, u + 1, u + 1, u} C S hS _ _ _

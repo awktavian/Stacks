@@ -104,6 +104,8 @@ variable {X : RingedSpace.{u, u}} {A : TopCat.Sheaf CommRingCat.{u} X.carrier} {
   {Q : _root_.SheafOfModules.{u} (underlyingRingSheaf A)}
   {M N : _root_.SheafOfModules.{u} (structureSheafRing X)}
 
+attribute [local instance] _root_.SheafOfModules.instAbelian
+
 /-- **The local sections of `M` in the image of `c`**, as a family of subsets of the sections of
 `M` indexed by the opens of `X`. Naturality of `c` makes the family stable under restriction
 (`AlgebraicGeometry.SheafOfModules.map_mem_comparisonSections`), which is what lets the span of
@@ -227,7 +229,7 @@ theorem apply_toTensorSheafSection_eq_zero_of_mem_spanSubmodule
       intro y
       refine Eq.trans (congrArg (g.val.app U) ?_) (map_zero (g.val.app U).hom)
       exact Eq.trans (congrArg (toTensorSheafSection X M N U) (TensorProduct.zero_tmul _ y))
-        (map_zero (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction X.sheaf).unit.app
+        (map_zero ((Stacks.SheafOfModules.TensorStalkRingedSpace.sheafifyUnit X
           (PresheafOfModules.tensorObj (O := X.presheaf) M.val N.val)).app U).hom)
   | add z w _ _ ihz ihw =>
       intro y
@@ -235,8 +237,9 @@ theorem apply_toTensorSheafSection_eq_zero_of_mem_spanSubmodule
           toTensorSheafSection X M N U (z ⊗ₜ[X.presheaf.obj U] y) +
             toTensorSheafSection X M N U (w ⊗ₜ[X.presheaf.obj U] y) :=
         Eq.trans (congrArg (toTensorSheafSection X M N U) (TensorProduct.add_tmul z w y))
-          (map_add (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction X.sheaf).unit.app
-            (PresheafOfModules.tensorObj (O := X.presheaf) M.val N.val)).app U).hom _ _)
+          (map_add ((Stacks.SheafOfModules.TensorStalkRingedSpace.sheafifyUnit X
+            (PresheafOfModules.tensorObj (O := X.presheaf) M.val N.val)).app U).hom
+            _ _)
       refine Eq.trans (congrArg (g.val.app U) h1) ?_
       exact Eq.trans (map_add (g.val.app U).hom _ _)
         (Eq.trans (congrArg₂ (· + ·) (ihz y) (ihw y)) (add_zero 0))

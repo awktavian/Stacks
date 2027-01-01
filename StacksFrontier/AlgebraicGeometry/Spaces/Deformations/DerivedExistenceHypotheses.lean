@@ -99,12 +99,12 @@ generalization proposed in Stacks 0DIR places on `Kₙ` holds for every object o
 in the source, which gives no precise statement of it, and is not proved here"]
 theorem isProperOver_stageProjection (n : ℕ)
     (T : Set (points D.B (limitBase D.system) D.containsLimitBase
-      (spaceAt D.system D.B D.containsLimitBase D.containsBaseAt D.X n).obj))
+      (spaceAt D.system D.B D.containsLimitBase D.containsBaseAt D.X n).1))
     (hT : _root_.IsClosed T) :
     IsProperOver D.B (limitBase D.system) D.containsLimitBase
-      (spaceAt D.system D.B D.containsLimitBase D.containsBaseAt D.X n).property
+      (spaceAt D.system D.B D.containsLimitBase D.containsBaseAt D.X n).2
       (schemeSpace
-        (baseObjectAt D.system D.B D.containsLimitBase D.containsBaseAt n)).property
+        (baseObjectAt D.system D.B D.containsLimitBase D.containsBaseAt n)).2
       (D.stageProjection n).hom (D.isLocallyOfFiniteType_stageProjection n) T hT :=
   isProperOver_of_isProper D.B (limitBase D.system) D.containsLimitBase _ _ _ _
     (D.isProper_stageProjection n) T hT

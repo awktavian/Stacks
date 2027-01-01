@@ -31,11 +31,9 @@ injective and tensoring by an invertible module is an equivalence.
   reduces to.
 * `CategoryTheory.Adjunction.mono_unit_app_of_map_injective`: the unit of an adjunction at `X`
   is a monomorphism as soon as the left adjoint is injective on morphisms with target `X`.
-* `Stacks.Sheaves.RingedToposModules.toExtendScalars_app_injective_of_isLocallyInjective` and
-  `Stacks.Sheaves.RingedToposModules.mono_unit_of_isLocallyInjective`: whenever `x ↦ 1 ⊗ x` is
-  locally injective on `L`, the map `x ↦ 1 ⊗ x` into the sheafified extension of scalars is
-  injective on sections of `L`, and the unit of the change-of-rings adjunction for sheaves of
-  modules is a monomorphism at `L`.
+* `Stacks.Sheaves.RingedToposModules.mono_unit_of_isLocallyInjective`: the unit of the
+  change-of-rings adjunction for sheaves of modules is a monomorphism at `L` whenever
+  `x ↦ 1 ⊗ x` is locally injective on `L`.
 * `Stacks.Sheaves.RingedToposModules.isLocallyInjective_unitHom`: that local injectivity holds
   for an invertible `L` whenever `θ` is injective on sections.
 
@@ -46,23 +44,13 @@ The route taken here does not evaluate the unit of
 adjunction is built from the presheaf-level term
   `Stacks.PresheafOfModules.ChangeOfRings.changeOfRingsAdjunction`, and
 `Stacks.Sheaves.RingedToposModules.extendRestrictScalarsAdjunction_unit_app_val_app_apply`
-gives its sections as the image of `1 ⊗ x` under the unit of the sealed sheafification
-`Stacks.SheafOfModules.Tensor.sheafification`. For any adjunction `F ⊣ G` the map
+gives its sections as `x ↦ toSheafify (1 ⊗ x)`. For any adjunction `F ⊣ G` the map
 `u ↦ u ≫ unit` is the composite
 of `F.map` with the hom-equivalence, so the unit at `X` is a monomorphism exactly when `F.map`
 is injective on morphisms with target `X`
 (`CategoryTheory.Adjunction.mono_unit_app_of_map_injective`). For extension of scalars `F.map`
 is the sheafification of `a ⊗ x ↦ a ⊗ φ(x)`, which *is* computable, and testing it on
 `a = 1` turns injectivity of `F.map` into local injectivity of `x ↦ 1 ⊗ x`.
-
-`Stacks.Sheaves.RingedToposModules.toExtendScalars` is built with Mathlib's sheafification of
-presheaves of modules, whose unit has `CategoryTheory.toSheafify` as sections, while
-`Stacks.Sheaves.RingedToposModules.extendScalars` ends in the sealed sheafification. The two
-sheafifications are compared, in `Stacks.Sheaves.RingedToposModules.extendScalars_map_injective`,
-through the natural isomorphism `Stacks.SheafOfModules.Tensor.sheafificationIso`. The canonical
-map `AlgebraicGeometry.toMeromorphicSectionSheafAsModule` is Mathlib-sheafified, the way
-`AlgebraicGeometry.meromorphicSectionSheaf` is, so its injectivity is read off directly from the
-injectivity of `toExtendScalars` on sections.
 
 That local injectivity is where invertibility enters. The presheaf
 `(A₂ ⊗_{A₁} N)` restricted to `A₁` is, definitionally, the monoidal product
@@ -173,9 +161,7 @@ lemma toExtendScalars_eq (N : Stacks.PresheafOfModules.ChangeOfRings.PMod A₁) 
             ((Stacks.PresheafOfModules.ChangeOfRings.changeOfRings θ).obj N)) := rfl
 
 /-- If `x ↦ 1 ⊗ x` into the sheafified extension of scalars is injective on sections over every
-object, then extension of scalars is injective on morphisms with target `L`. The hypothesis is
-read through Mathlib's sheafification, and extension of scalars, which ends in the sealed one, is
-compared with it through `Stacks.SheafOfModules.Tensor.sheafificationIso`. -/
+object, then extension of scalars is injective on morphisms with target `L`. -/
 theorem extendScalars_map_injective
     {M L : SheafOfModules.{u} (commRingSheaf J A₁ h₁)}
     (hinj : ∀ V, Function.Injective ((toExtendScalars J θ h₂ L.val).app V).hom)
@@ -192,12 +178,7 @@ theorem extendScalars_map_injective
     (R := commRingSheaf J A₂ h₂) (𝟙 _)).unit.app
       ((Stacks.PresheafOfModules.ChangeOfRings.changeOfRings θ).obj L.val) with hun
   have hpq' : (PresheafOfModules.sheafification (R := commRingSheaf J A₂ h₂) (𝟙 _)).map fp =
-      (PresheafOfModules.sheafification (R := commRingSheaf J A₂ h₂) (𝟙 _)).map fq :=
-    let e := Stacks.SheafOfModules.Tensor.sheafificationIso
-      ⟨A₂, Presheaf.isSheaf_of_isSheaf_comp _ A₂ (forget₂ CommRingCat RingCat) h₂⟩
-    (NatIso.naturality_2 e fp).symm.trans
-      ((congrArg (fun g => e.hom.app _ ≫ g ≫ e.inv.app _) hpq).trans
-        (NatIso.naturality_2 e fq))
+      (PresheafOfModules.sheafification (R := commRingSheaf J A₂ h₂) (𝟙 _)).map fq := hpq
   have h1 := (PresheafOfModules.sheafificationAdjunction
     (R := commRingSheaf J A₂ h₂) (𝟙 _)).unit_naturality fp
   have h2 := (PresheafOfModules.sheafificationAdjunction
@@ -239,31 +220,8 @@ theorem toExtendScalars_app_injective (L : SheafOfModules.{u} (commRingSheaf J A
     exact ((sheafCompose J (forget AddCommGrpCat.{u})).obj
       (⟨(PresheafOfModules.toPresheaf (Stacks.PresheafOfModules.ChangeOfRings.ringPresheaf A₁)).obj
         L.val, L.isSheaf⟩ :
-        Sheaf J AddCommGrpCat.{u})).property
+        Sheaf J AddCommGrpCat.{u})).2
   exact (Presheaf.isLocallyInjective_iff_injective_of_separated J _ hsep).mp h V
-
-/-- The map `x ↦ 1 ⊗ x` into the sheafified extension of scalars is injective on sections of `L`
-over every object as soon as the presheaf map `x ↦ 1 ⊗ x` is locally injective. -/
-theorem toExtendScalars_app_injective_of_isLocallyInjective
-    (L : SheafOfModules.{u} (commRingSheaf J A₁ h₁))
-    (hnu : Presheaf.IsLocallyInjective J ((PresheafOfModules.toPresheaf _).map
-      (Stacks.PresheafOfModules.ChangeOfRings.unitHom θ (𝟙
-        ((Stacks.PresheafOfModules.ChangeOfRings.changeOfRings θ).obj L.val))))) (V : Cᵒᵖ) :
-    Function.Injective ((toExtendScalars J θ h₂ L.val).app V).hom := by
-  have := hnu
-  have hsh : Presheaf.IsLocallyInjective J
-      ((PresheafOfModules.toPresheaf (Stacks.PresheafOfModules.ChangeOfRings.ringPresheaf A₁)).map
-        ((Stacks.PresheafOfModules.ChangeOfRings.restrictScalars θ).map
-          ((PresheafOfModules.sheafificationAdjunction (R := commRingSheaf J A₂ h₂)
-            (𝟙 _)).unit.app ((Stacks.PresheafOfModules.ChangeOfRings.changeOfRings θ).obj L.val))))
-              := by
-    change Presheaf.IsLocallyInjective J
-      (CategoryTheory.toSheafify J ((Stacks.PresheafOfModules.ChangeOfRings.changeOfRings θ).obj
-        L.val).presheaf)
-    infer_instance
-  refine toExtendScalars_app_injective J θ h₁ h₂ L ?_ V
-  rw [toExtendScalars_eq, Functor.map_comp]
-  infer_instance
 
 /-- The unit of the change-of-rings adjunction at `L` is a monomorphism as soon as the presheaf
 map `x ↦ 1 ⊗ x` is locally injective. -/
@@ -271,9 +229,22 @@ theorem mono_unit_of_isLocallyInjective (L : SheafOfModules.{u} (commRingSheaf J
     (hnu : Presheaf.IsLocallyInjective J ((PresheafOfModules.toPresheaf _).map
       (Stacks.PresheafOfModules.ChangeOfRings.unitHom θ (𝟙
         ((Stacks.PresheafOfModules.ChangeOfRings.changeOfRings θ).obj L.val))))) :
-    Mono ((extendRestrictScalarsAdjunction J θ h₁ h₂).unit.app L) :=
-  mono_extendRestrictScalarsAdjunction_unit_app J θ h₁ h₂ L
-    (toExtendScalars_app_injective_of_isLocallyInjective J θ h₁ h₂ L hnu)
+    Mono ((extendRestrictScalarsAdjunction J θ h₁ h₂).unit.app L) := by
+  have := hnu
+  have hsh : Presheaf.IsLocallyInjective J
+      ((PresheafOfModules.toPresheaf (Stacks.PresheafOfModules.ChangeOfRings.ringPresheaf A₁)).map
+        ((Stacks.PresheafOfModules.ChangeOfRings.restrictScalars θ).map
+          ((PresheafOfModules.sheafificationAdjunction (R := commRingSheaf J A₂ h₂)
+            (𝟙 _)).unit.app ((Stacks.PresheafOfModules.ChangeOfRings.changeOfRings θ).obj L.val))))
+              := by
+    show Presheaf.IsLocallyInjective J
+      (CategoryTheory.toSheafify J ((Stacks.PresheafOfModules.ChangeOfRings.changeOfRings θ).obj
+        L.val).presheaf)
+    infer_instance
+  refine mono_extendRestrictScalarsAdjunction_unit_app J θ h₁ h₂ L fun V =>
+    toExtendScalars_app_injective J θ h₁ h₂ L ?_ V
+  rw [toExtendScalars_eq, Functor.map_comp]
+  infer_instance
 
 end General
 
@@ -344,7 +315,7 @@ theorem isLocallyInjective_of_mono_sheafify
       ((PresheafOfModules.toPresheaf (Stacks.SheafOfModules.TensorSheafification.structureSheaf A₁
         h₁).obj).map
         ((Stacks.SheafOfModules.TensorSheafification.sheafifyAdjunction A₁ h₁).unit.app M)) := by
-    change Presheaf.IsLocallyInjective J (CategoryTheory.toSheafify J M.presheaf)
+    show Presheaf.IsLocallyInjective J (CategoryTheory.toSheafify J M.presheaf)
     infer_instance
   have hB : Presheaf.IsLocallyInjective J
       ((PresheafOfModules.toPresheaf (Stacks.SheafOfModules.TensorSheafification.structureSheaf A₁
@@ -404,19 +375,6 @@ lemma mono_ringModSheafHom (hθ : ∀ V : Cᵒᵖ, Function.Injective (θ.app V)
   have hb : ((ringModHom θ).app V).hom b = (θ.app V).hom b := ringModHom_app_apply θ V b
   exact ha.symm.trans (hab.trans hb)
 
-/-- A morphism of presheaves of modules becomes a monomorphism under the sealed sheafification iff
-it does under Mathlib's sheafification: the two functors are isomorphic. -/
-private lemma mono_sheafification_map_iff (R : Sheaf J CommRingCat.{u})
-    {M N : PresheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf R).obj} (f : M ⟶ N) :
-    Mono ((Stacks.SheafOfModules.Tensor.sheafification R).map f) ↔
-      Mono ((PresheafOfModules.sheafification
-        (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf R).obj)).map f) := by
-  constructor <;> intro
-  · rw [← NatIso.naturality_2 (Stacks.SheafOfModules.Tensor.sheafificationIso R) f]
-    infer_instance
-  · rw [← NatIso.naturality_1 (Stacks.SheafOfModules.Tensor.sheafificationIso R) f]
-    infer_instance
-
 include h₂ in
 /-- For an invertible sheaf of `A₁`-modules `L` and a morphism of sheaves of rings `θ` which is
 injective on sections, the map `x ↦ 1 ⊗ x` from `L` into the extension of scalars is locally
@@ -447,7 +405,7 @@ theorem isLocallyInjective_unitHom
   have hm2 : Mono ((Stacks.SheafOfModules.TensorSheafification.sheafify A₁ h₁).map (ringModHom θ ▷
     L.val)) := by
     rw [← forget_map_ringModSheafHom J θ h₁ h₂]
-    exact (mono_sheafification_map_iff J tensorRing _).mp hmono
+    exact hmono
   have hli := isLocallyInjective_of_mono_sheafify J h₁ (ringModHom θ ▷ L.val) hm2
   have hiso : Presheaf.IsLocallyInjective J
       ((PresheafOfModules.toPresheaf (Stacks.SheafOfModules.TensorSheafification.structureSheaf A₁
@@ -488,8 +446,7 @@ variable (X : Scheme.{u})
 
 /-- The canonical map from an invertible sheaf of modules to its sheaf of meromorphic sections
 is a monomorphism: it is the unit of extension of scalars along the injection
-`𝒪_X ⟶ K_X`, and tensoring by an invertible module preserves that injectivity. It is injective
-on sections, `x ↦ 1 ⊗ x` being locally injective. -/
+`𝒪_X ⟶ K_X`, and tensoring by an invertible module preserves that injectivity. -/
 theorem mono_toMeromorphicSectionSheafAsModule
     (L : SheafOfModules.{u}
       (Stacks.Sheaves.Differentials.ringSheaf (J := Opens.grothendieckTopology X) X.sheaf))
@@ -497,19 +454,17 @@ theorem mono_toMeromorphicSectionSheafAsModule
       (Stacks.Sheaves.Differentials.ringSheaf (J := Opens.grothendieckTopology X) X.sheaf).property
         L) :
     Mono (toMeromorphicSectionSheafAsModule X L) :=
-  SheafOfModules.mono_of_forall_app_injective _
-    (Stacks.Sheaves.RingedToposModules.toExtendScalars_app_injective_of_isLocallyInjective
+  Stacks.Sheaves.RingedToposModules.mono_unit_of_isLocallyInjective
+    (Opens.grothendieckTopology X) X.toTotalQuotientSheaf.hom
+    (Stacks.Sheaves.Differentials.ringSheaf (J := Opens.grothendieckTopology X) X.sheaf).property
+    (Stacks.Sheaves.Differentials.ringSheaf (J := Opens.grothendieckTopology X)
+      X.totalQuotientSheaf).property L
+    (Stacks.Sheaves.RingedToposModules.isLocallyInjective_unitHom
       (Opens.grothendieckTopology X) X.toTotalQuotientSheaf.hom
       (Stacks.Sheaves.Differentials.ringSheaf (J := Opens.grothendieckTopology X) X.sheaf).property
       (Stacks.Sheaves.Differentials.ringSheaf (J := Opens.grothendieckTopology X)
-        X.totalQuotientSheaf).property L
-      (Stacks.Sheaves.RingedToposModules.isLocallyInjective_unitHom
-        (Opens.grothendieckTopology X) X.toTotalQuotientSheaf.hom
-        (Stacks.Sheaves.Differentials.ringSheaf (J := Opens.grothendieckTopology X)
-          X.sheaf).property
-        (Stacks.Sheaves.Differentials.ringSheaf (J := Opens.grothendieckTopology X)
-          X.totalQuotientSheaf).property
-        L hL fun V => toTotalQuotientSheaf_app_injective X V.unop))
+        X.totalQuotientSheaf).property
+      L hL fun V => toTotalQuotientSheaf_app_injective X V.unop)
 
 /-- **Stacks Project, Tag 02P0**, injectivity of the ideal inclusion. For an invertible sheaf of
 modules `L` and a meromorphic section `s` of `L`, the ideal of denominators of `s` embeds in the

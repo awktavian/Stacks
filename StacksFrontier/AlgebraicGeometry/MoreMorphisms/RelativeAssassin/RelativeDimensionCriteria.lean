@@ -124,7 +124,7 @@ private theorem isGenericPoint_asFiber (f : X ⟶ S) (t : X)
 private theorem mem_genericPoints_of_isGenericPoint {T : Type*} [TopologicalSpace T] {t : T}
     {C : Set T} (hC : C ∈ irreducibleComponents T) (htC : IsGenericPoint t C) :
     t ∈ genericPoints T := by
-  change closure ({t} : Set T) ∈ irreducibleComponents T
+  show closure ({t} : Set T) ∈ irreducibleComponents T
   rwa [htC.def]
 
 /-- The inclusion of the fibre of a closed subscheme into the fibre of the ambient scheme. -/
@@ -409,7 +409,7 @@ private theorem exists_mem_genericPoints_specializes (f : X ⟶ S) [LocallyOfFin
   have : Finite (irreducibleComponents V) := NoetherianSpace.finite_irreducibleComponents
   set gp : irreducibleComponents V → f.fiber η := fun D => (genericPoints.ofComponent D : _)
   have hupgrade : ∀ D, gp D ∈ genericPoints (f.fiber η) := fun D =>
-    closure_mem_irreducibleComponents_of_isOpen hVopen D.property
+    closure_mem_irreducibleComponents_of_isOpen hVopen D.2
       (genericPoints.isGenericPoint_ofComponent D)
   have hclosed : IsClosed (⋃ D, closure ({f.fiberι η (gp D)} : Set X)) :=
     isClosed_iUnion_of_finite fun _ => isClosed_closure

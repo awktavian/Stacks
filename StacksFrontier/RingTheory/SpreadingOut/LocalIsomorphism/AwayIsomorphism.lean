@@ -125,7 +125,7 @@ public theorem exists_mem_mul_eq_zero_of_fg {A : Type*} [CommRing A] (M : Submon
   choose! m hm using fun x (hx : x ∈ G) =>
     (IsLocalization.map_eq_zero_iff M L x).mp (hle (hG ▸ Ideal.subset_span hx))
   set c : A := ∏ x ∈ G, (m x : A) with hc
-  refine ⟨c, Submonoid.prod_mem _ fun x _ => (m x).property, fun x hx => ?_⟩
+  refine ⟨c, Submonoid.prod_mem _ fun x _ => (m x).2, fun x hx => ?_⟩
   have key : I ≤ LinearMap.ker (LinearMap.mulLeft A c) := by
     rw [← hG]
     refine Ideal.span_le.mpr fun y hy => ?_
@@ -174,7 +174,7 @@ public theorem exists_mem_algHom_localizationAway_of_finitePresentation {R : Typ
   have : IsScalarTower T T1 Tm := IsScalarTower.of_algebraMap_eq fun x => (f1.commutes x).symm
   have : IsLocalization (M.map (algebraMap T T1)) Tm :=
     IsLocalization.isLocalization_of_submonoid_le T1 Tm (Submonoid.powers (b : T)) M
-      (Submonoid.powers_le.mpr b.property)
+      (Submonoid.powers_le.mpr b.2)
   obtain ⟨m, hmM, hann⟩ :=
     exists_mem_mul_eq_zero_of_fg (M.map (algebraMap T T1)) Tm (I := Ideal.span (ψ1 '' s))
       (Submodule.fg_span (s.finite_toSet.image _))
@@ -185,7 +185,7 @@ public theorem exists_mem_algHom_localizationAway_of_finitePresentation {R : Typ
             ((congrArg (fun g : MvPolynomial (Fin n) R →ₐ[R] Tm => g r) hf1).trans (hρzero r hr) :
               f1 (ψ1 r) = 0)))
   obtain ⟨m₀, hm₀, rfl⟩ := hmM
-  refine ⟨(b : T) * m₀, M.mul_mem b.property hm₀, ?_⟩
+  refine ⟨(b : T) * m₀, M.mul_mem b.2 hm₀, ?_⟩
   set t : T := (b : T) * m₀ with ht
   set Lt := Localization.Away t
   have hbt : (b : T) ∣ t := by
@@ -198,7 +198,7 @@ public theorem exists_mem_algHom_localizationAway_of_finitePresentation {R : Typ
     IsLocalization.Away.liftAlgHom (A := T) (b : T) (f := Algebra.ofId T Lt) hbLt
   let f2 : Lt →ₐ[T] Tm :=
     IsLocalization.Away.liftAlgHom (A := T) t (f := Algebra.ofId T Tm)
-      (IsLocalization.map_units Tm ⟨t, M.mul_mem b.property hm₀⟩)
+      (IsLocalization.map_units Tm ⟨t, M.mul_mem b.2 hm₀⟩)
   set ψP : MvPolynomial (Fin n) R →ₐ[R] Lt := (h.restrictScalars R).comp ψ1
   have hψPzero : ∀ r ∈ s, ψP r = 0 := fun r hr => by
     refine hmLt.mul_right_eq_zero.mp ?_
@@ -270,8 +270,8 @@ public theorem isLocalization_atPrime_map {S : Type*} [CommRing S] (M₀ : Submo
     rw [mul_comm, hy]
     refine ⟨y, fun hyq => ?_, rfl⟩
     rcases hQ.mem_or_mem (hy ▸ Ideal.mem_map_of_mem _ hyq) with hmem | hmem
-    · exact x.property hmem
-    · exact hnotMem d (Set.disjoint_left.mp hdisj d.property) hmem
+    · exact x.2 hmem
+    · exact hnotMem d (Set.disjoint_left.mp hdisj d.2) hmem
 
 /-- Let `A` be a `B`-algebra of finite presentation and let `L` be at once the localization of
 `B` at a prime `p` and, compatibly with the scalar tower, the localization of `A` at a prime `Q`,

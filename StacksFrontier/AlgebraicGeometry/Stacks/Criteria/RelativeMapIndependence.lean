@@ -77,8 +77,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {𝒳 : BasedCategory.{v₁, w₁} (BigFppfOver B S hS)}
   {𝒴 : BasedCategory.{v₂, w₂} (BigFppfOver B S hS)}
   (F : 𝒳 ⥤ᵇ 𝒴) {U : BigFppfOver B S hS}
-  {y₁ y₂ : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.obj}
-  {Xy₁ Xy₂ : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u}
+  {y₁ y₂ : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.obj}
+  {Xy₁ Xy₂ : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u}
   (e₁ : StacksRepresentableCFG.EquivalenceOver
     (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.p 𝒴.p y₁ F.toFunctor)
     (PresheafOfCategories.discreteProjection Xy₁))
@@ -86,7 +86,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
     (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.p 𝒴.p y₂ F.toFunctor)
     (PresheafOfCategories.discreteProjection Xy₂))
   (θ : y₁ ≅ y₂)
-  (hθ : ∀ a : BigFppfOver B U.left.obj U.left.property,
+  (hθ : ∀ a : BigFppfOver B U.left.1 U.left.2,
     𝒴.p.IsHomLift (𝟙 ((Over.map U.hom).obj a)) (θ.hom.app a))
 
 /-- **The representing algebraic space of Stacks 06CK does not depend on the point.** A
@@ -104,7 +104,7 @@ sections.** The identification of the two representing algebraic spaces carries 
 `X_1` over `Z` named by `(Z, x, α₁)` to the section of `X_2` over `Z` named by `(Z, x, α₂)`,
 whenever the two comparison isomorphisms are related by the 2-isomorphism of the points. -/
 theorem relativeSpaceIso_hom_app_relativeSection
-    (Z : BigFppfOver B U.left.obj U.left.property) (x : 𝒳.obj)
+    (Z : BigFppfOver B U.left.1 U.left.2) (x : 𝒳.obj)
     (hx : 𝒳.p.obj x = (Over.map U.hom).obj Z)
     (α₁ : y₁.obj Z ≅ F.toFunctor.obj x)
     (hα₁ : 𝒴.p.IsHomLift (𝟙 ((Over.map U.hom).obj Z)) α₁.hom)
@@ -119,7 +119,7 @@ theorem relativeSpaceIso_hom_app_relativeSection
   have hobj : (TwoFibreProductOver.reindex (p𝒴 := 𝒳.p) (G := F.toFunctor) θ hθ).obj o₁ =
       relativeObj F y₂ Z x hx α₂ hα₂ := by
     refine TwoFibreProductOver.obj_ext (Iso.ext ?_)
-    change θ.inv.app Z ≫ α₁.hom = α₂.hom
+    show θ.inv.app Z ≫ α₁.hom = α₂.hom
     rw [hα, ← Category.assoc]
     simp
   have h1 := PresheafOfCategories.hom_app_sectionOfObj_isoOfEquivalenceOver e₁ (E.trans e₂) o₁
@@ -130,7 +130,7 @@ theorem relativeSpaceIso_hom_app_relativeSection
     (Functor.congr_obj (TwoFibreProductOver.reindex_comp_fst
       (p𝒴 := 𝒳.p) (G := F.toFunctor) θ hθ) o₁)
     rfl (congrArg e₂.hom.functor.obj hobj)
-  change (PresheafOfCategories.isoOfEquivalenceOver e₁ (E.trans e₂)).hom.app (op Z)
+  show (PresheafOfCategories.isoOfEquivalenceOver e₁ (E.trans e₂)).hom.app (op Z)
       (PresheafOfCategories.sectionOfObj e₁ o₁ rfl) = _
   rw [h1, h2]
   exact h3
@@ -139,9 +139,9 @@ theorem relativeSpaceIso_hom_app_relativeSection
 `x_α : Z ⟶ X_1` attached to one set of data, followed by the identification of the two
 representing algebraic spaces, is the morphism `x_α : Z ⟶ X_2` attached to the other. -/
 theorem relativeMap_hom_comp_relativeSpaceIso
-    {hXy₁ : IsAlgebraicSpace B U.left.obj U.left.property Xy₁}
-    {hXy₂ : IsAlgebraicSpace B U.left.obj U.left.property Xy₂}
-    (Z : BigFppfOver B U.left.obj U.left.property) (x : 𝒳.obj)
+    {hXy₁ : IsAlgebraicSpace B U.left.1 U.left.2 Xy₁}
+    {hXy₂ : IsAlgebraicSpace B U.left.1 U.left.2 Xy₂}
+    (Z : BigFppfOver B U.left.1 U.left.2) (x : 𝒳.obj)
     (hx : 𝒳.p.obj x = (Over.map U.hom).obj Z)
     (α₁ : y₁.obj Z ≅ F.toFunctor.obj x)
     (hα₁ : 𝒴.p.IsHomLift (𝟙 ((Over.map U.hom).obj Z)) α₁.hom)

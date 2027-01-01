@@ -51,7 +51,7 @@ public theorem fiberRingHom_algebraMap_geometricPointAt (y : Spec (.of A))
     apply Spec.map_injective
     refine (Spec.map_comp _ _).trans (Eq.trans ?_ (Spec.map_comp _ _).symm)
     rw [spec_map_fiberRingHom, Spec.map_preimage]
-    exact p.property
+    exact p.2
   exact congrArg (fun f => f.hom x) h
 
 /-- **An element of `π₁` acting on geometric fibres at `y` as the arithmetic Frobenius moves the
@@ -61,9 +61,8 @@ public theorem smul_eq_of_arithmeticFrobenius [ConnectedSpace (Spec (.of A))]
     (y : Spec (.of A)) [Finite ((Spec (.of A)).residueField y)]
     (σ : EtaleFundamentalGroup (Spec (.of A)) (geometricPointAt _ y))
     (hσ : ∀ (V : FiniteEtaleOver (Spec (.of A))) (q : finiteEtaleFiber (geometricPointAt _ y) V),
-      ((σ.asIso.app V).hom q).val =
-        Spec.map
-            (CommRingCat.ofHom (residueGeometricFrobenius _ y).symm.toAlgHom.toRingHom) ≫ q.val)
+      ((σ.app V).hom q).1 =
+        Spec.map (CommRingCat.ofHom (residueGeometricFrobenius _ y).symm.toAlgHom.toRingHom) ≫ q.1)
     (p : (finiteEtaleFiberFunctor (geometricPointAt _ y)).obj (cover k A g)) :
     σ • p = (finiteEtaleFiberFunctor _).map (coverTranslate k A g
         (letI := residueAlgebra k A y; Algebra.trace k _ (residueRingHom A y g))) p := by
@@ -73,7 +72,7 @@ public theorem smul_eq_of_arithmeticFrobenius [ConnectedSpace (Spec (.of A))]
   have hk : ∀ a : k, algebraMap k (AlgebraicClosure ((Spec (.of A)).residueField y)) a =
       algebraMap ((Spec (.of A)).residueField y) (AlgebraicClosure ((Spec (.of A)).residueField y))
         (algebraMap k ((Spec (.of A)).residueField y) a) := fun a => by
-    change (fiberRingHom p).hom (algebraMap k (Ring k g) a) = _
+    show (fiberRingHom p).hom (algebraMap k (Ring k g) a) = _
     rw [IsScalarTower.algebraMap_apply k A (Ring k g), fiberRingHom_algebraMap_geometricPointAt]
     rfl
   have hσp : fiberRingHom (σ • p) = fiberRingHom p ≫
@@ -88,12 +87,12 @@ public theorem smul_eq_of_arithmeticFrobenius [ConnectedSpace (Spec (.of A))]
   refine AdjoinRoot.ringHom_ext ?_ ?_
   · ext x
     exact (fiberRingHom_algebraMap _ p x).trans (fiberRingHom_algebraMap p _ x)
-  · change fiberRoot _ = fiberRoot _
+  · show fiberRoot _ = fiberRoot _
     rw [fiberRoot, hσp, fiberRoot, fiberRingHom_map_coverTranslate]
-    change (residueGeometricFrobenius _ y).symm (fiberRoot p) =
+    show (residueGeometricFrobenius _ y).symm (fiberRoot p) =
       (fiberRingHom p).hom (translate k g _ (AdjoinRoot.root (poly k g)))
     rw [residueGeometricFrobenius_symm_apply, translate_root, map_add]
-    change fiberRoot p ^ Nat.card ((Spec (.of A)).residueField y) =
+    show fiberRoot p ^ Nat.card ((Spec (.of A)).residueField y) =
       fiberRoot p + algebraMap k (AlgebraicClosure ((Spec (.of A)).residueField y)) _
     rw [Module.natCard_eq_pow_finrank (K := k), Nat.card_eq_fintype_card,
       pow_card_pow_of_pow_card_eq k (fiberRoot_pow_card p), hk,
@@ -104,14 +103,14 @@ public theorem smul_eq_of_arithmeticFrobenius [ConnectedSpace (Spec (.of A))]
 /-- **The Artin–Schreier character of the arithmetic Frobenius element at a closed point `y` is
 `Tr_{κ(y)/𝔽_q}(g(y))`**, at the geometric point over `y`. -/
 public theorem character_localElement [ConnectedSpace (Spec (.of A))]
-    (y : closedPoints (Spec (.of A))) [Finite ((Spec (.of A)).residueField y.val)]
+    (y : closedPoints (Spec (.of A))) [Finite ((Spec (.of A)).residueField y.1)]
     (base : GeometricPoint (Spec (.of A)))
-    (t : finiteEtaleFiberFunctor (geometricPointAt _ y.val) ≅ finiteEtaleFiberFunctor base)
-    (p₀ : (finiteEtaleFiberFunctor (geometricPointAt _ y.val)).obj (cover k A g)) :
-    Multiplicative.toAdd ((torsorCover k A g).character (geometricPointAt _ y.val) p₀
+    (t : finiteEtaleFiberFunctor (geometricPointAt _ y.1) ≅ finiteEtaleFiberFunctor base)
+    (p₀ : (finiteEtaleFiberFunctor (geometricPointAt _ y.1)).obj (cover k A g)) :
+    Multiplicative.toAdd ((torsorCover k A g).character (geometricPointAt _ y.1) p₀
       (frobeniusDataOfPath base y t).localElement) =
-      (letI := residueAlgebra k A y.val; Algebra.trace k _ (residueRingHom A y.val g)) :=
+      (letI := residueAlgebra k A y.1; Algebra.trace k _ (residueRingHom A y.1 g)) :=
   (torsorCover k A g).character_eq_of_smul _ p₀ _ p₀
-    (smul_eq_of_arithmeticFrobenius y.val _ (localElement_app_coe base y t) p₀)
+    (smul_eq_of_arithmeticFrobenius y.1 _ (localElement_app_coe base y t) p₀)
 
 end Stacks.ArtinSchreier

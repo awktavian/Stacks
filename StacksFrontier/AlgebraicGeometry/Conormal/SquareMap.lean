@@ -192,7 +192,7 @@ theorem immersionConormalSheafMap_ideal_mem (i : Z ⟶ X) (i' : Z' ⟶ X')
   have hJ : RingHom.ker (i'.appLE V (i' ⁻¹ᵁ V) le_rfl).hom = J :=
     Stacks.Conormal.ker_appLE_eq_of_affineModel i' V hV J eZ' heZ'
   have ha0 : (i'.appLE V (i' ⁻¹ᵁ V) le_rfl).hom (a : Γ(X', V)) = 0 :=
-    RingHom.mem_ker.mp (hJ.ge a.property)
+    RingHom.mem_ker.mp (hJ.ge a.2)
   have key : ∀ (p : Z ⟶ X') (hp : i ⁻¹ᵁ U ≤ p ⁻¹ᵁ V), p = f ≫ i' →
       (p.appLE V (i ⁻¹ᵁ U) hp).hom (a : Γ(X', V)) = 0 := by
     rintro p hp rfl
@@ -288,28 +288,27 @@ private theorem transpose_eq_of_coborder_affine (i : Z ⟶ X) (i' : Z' ⟶ X')
         (op (i' ⁻¹ᵁ V)) s := by
   let C := conormalSheaf i.liftCoborder.toLRSHom.toShHom
   let T : Z.Opens := f ⁻¹ᵁ (i' ⁻¹ᵁ V)
-  let A := {U : X.affineOpens // U.val ≤ i.coborderRange ⊓ g ⁻¹ᵁ V}
-  let B : A → Z.Opens := fun j => i ⁻¹ᵁ j.val.val
+  let A := {U : X.affineOpens // U.1 ≤ i.coborderRange ⊓ g ⁻¹ᵁ V}
+  let B : A → Z.Opens := fun j => i ⁻¹ᵁ j.1.1
   have hBT (j : A) : B j ≤ T :=
-    preimage_le_preimage_of_square comm j.val.val V (le_inf_iff.mp j.property).2
+    preimage_le_preimage_of_square comm j.1.1 V (le_inf_iff.mp j.2).2
   have hcover : T ≤ ⨆ j : A, B j := by
     intro z hz
     have hzV : i z ∈ g ⁻¹ᵁ V := by
-      change (i ≫ g) z ∈ V
+      show (i ≫ g) z ∈ V
       rw [comm]
       exact hz
     obtain ⟨_, ⟨U, hU, rfl⟩, hzU, hUle⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open
         (show i z ∈ i.coborderRange ⊓ g ⁻¹ᵁ V from ⟨subset_coborder ⟨z, rfl⟩, hzV⟩)
-        (i.coborderRange ⊓ g ⁻¹ᵁ V).is_open'
+        (i.coborderRange ⊓ g ⁻¹ᵁ V).2
     exact (Opens.mem_iSup).2 ⟨⟨⟨U, hU⟩, hUle⟩, hzU⟩
   obtain ⟨J, eJ, heJ⟩ := exists_affineModel_of_le_coborderRange i' V hV hVc
   refine (show TopCat.Sheaf _ Z.carrier from ⟨C.val.presheaf, C.isSheaf⟩).eq_of_locally_eq'
     (U := B) T (fun j => homOfLE (hBT j)) hcover _ _ (fun j => ?_)
-  obtain ⟨I, eI, heI⟩ :=
-      exists_affineModel_of_le_coborderRange i j.val.val j.val.property (le_inf_iff.mp j.property).1
-  exact transpose_eq_of_affineModel i i' f g comm φ ψ hφ hψ j.val.val j.val.property V hV
-    (le_inf_iff.mp j.property).2 I J eI heI eJ heJ s
+  obtain ⟨I, eI, heI⟩ := exists_affineModel_of_le_coborderRange i j.1.1 j.1.2 (le_inf_iff.mp j.2).1
+  exact transpose_eq_of_affineModel i i' f g comm φ ψ hφ hψ j.1.1 j.1.2 V hV
+    (le_inf_iff.mp j.2).2 I J eI heI eJ heJ s
 
 /-- **[Stacks Project, Tag 01R4]: the affine formula determines the map.** A morphism
 `f^* 𝒞_{Z'/X'} ⟶ 𝒞_{Z/X}` satisfying the affine characterisation is
@@ -333,8 +332,7 @@ theorem immersionConormalSheafMap_unique (i : Z ⟶ X) (i' : Z' ⟶ X')
   refine Stacks.BasisRestriction.moduleSheafHom_ext_onBasis _ _ B hBasis _ _ (fun j => ?_)
   ext s
   exact transpose_eq_of_coborder_affine i i' f g comm φ _ hφ
-    (isInducedConormalSheafMap_immersionConormalSheafMap i i' f g comm) j.val.val j.val.property
-        j.property s
+    (isInducedConormalSheafMap_immersionConormalSheafMap i i' f g comm) j.1.1 j.1.2 j.2 s
 
 /-! ### The composition law -/
 
@@ -469,66 +467,64 @@ theorem immersionConormalSheafMap_comp {Z₁ Z₂ Z₃ X₁ X₂ X₃ : Scheme.{
     (square_comp comm₁ comm₂) _ ?_).symm
   intro U hU P hP hUP I K eZ heZ eV heV a c hac
   let A := {p : X₁.affineOpens × X₂.affineOpens //
-    p.1.val ≤ U ⊓ i₁.coborderRange ⊓ g₁ ⁻¹ᵁ p.2.val ∧ p.2.val ≤ g₂ ⁻¹ᵁ P ⊓ i₂.coborderRange}
-  let B : A → Z₁.Opens := fun p => i₁ ⁻¹ᵁ p.val.1.val
+    p.1.1 ≤ U ⊓ i₁.coborderRange ⊓ g₁ ⁻¹ᵁ p.2.1 ∧ p.2.1 ≤ g₂ ⁻¹ᵁ P ⊓ i₂.coborderRange}
+  let B : A → Z₁.Opens := fun p => i₁ ⁻¹ᵁ p.1.1.1
   have hBT (p : A) : B p ≤ i₁ ⁻¹ᵁ U :=
-    i₁.preimage_mono ((le_inf_iff.mp (le_inf_iff.mp p.property.1).1).1)
+    i₁.preimage_mono ((le_inf_iff.mp (le_inf_iff.mp p.2.1).1).1)
   have hcover : i₁ ⁻¹ᵁ U ≤ ⨆ p : A, B p := by
     intro z hz
     have hzc : g₁ (i₁ z) ∈ i₂.coborderRange := by
-      change (i₁ ≫ g₁) z ∈ i₂.coborderRange
+      show (i₁ ≫ g₁) z ∈ i₂.coborderRange
       rw [comm₁]
       exact subset_coborder ⟨f₁ z, rfl⟩
     obtain ⟨_, ⟨V₀, hV₀, rfl⟩, hzV₀, hV₀le⟩ :=
       X₂.isBasis_affineOpens.exists_subset_of_mem_open
         (show g₁ (i₁ z) ∈ g₂ ⁻¹ᵁ P ⊓ i₂.coborderRange from ⟨hUP hz, hzc⟩)
-        (g₂ ⁻¹ᵁ P ⊓ i₂.coborderRange).is_open'
+        (g₂ ⁻¹ᵁ P ⊓ i₂.coborderRange).2
     obtain ⟨_, ⟨U₀, hU₀, rfl⟩, hzU₀, hU₀le⟩ :=
       X₁.isBasis_affineOpens.exists_subset_of_mem_open
         (show i₁ z ∈ U ⊓ i₁.coborderRange ⊓ g₁ ⁻¹ᵁ V₀ from
           ⟨⟨hz, subset_coborder ⟨z, rfl⟩⟩, hzV₀⟩)
-        (U ⊓ i₁.coborderRange ⊓ g₁ ⁻¹ᵁ V₀).is_open'
+        (U ⊓ i₁.coborderRange ⊓ g₁ ⁻¹ᵁ V₀).2
     exact (Opens.mem_iSup).2 ⟨⟨(⟨U₀, hU₀⟩, ⟨V₀, hV₀⟩), hU₀le, hV₀le⟩, hzU₀⟩
   refine (show TopCat.Sheaf _ Z₁.carrier from
       ⟨(conormalSheaf i₁.liftCoborder.toLRSHom.toShHom).val.presheaf,
         (conormalSheaf i₁.liftCoborder.toLRSHom.toShHom).isSheaf⟩).eq_of_locally_eq'
     (U := B) (i₁ ⁻¹ᵁ U) (fun p => homOfLE (hBT p)) hcover _ _ (fun p => ?_)
-  obtain ⟨I₀, e₁, he₁⟩ := exists_affineModel_of_le_coborderRange i₁ p.val.1.val p.val.1.property
-    (le_inf_iff.mp (le_inf_iff.mp p.property.1).1).2
-  obtain ⟨J₀, e₂, he₂⟩ := exists_affineModel_of_le_coborderRange i₂ p.val.2.val p.val.2.property
-    (le_inf_iff.mp p.property.2).2
-  have hU₀U : p.val.1.val ≤ U := (le_inf_iff.mp (le_inf_iff.mp p.property.1).1).1
-  have hU₀V₀ : p.val.1.val ≤ g₁ ⁻¹ᵁ p.val.2.val := (le_inf_iff.mp p.property.1).2
-  have hV₀P : p.val.2.val ≤ g₂ ⁻¹ᵁ P := (le_inf_iff.mp p.property.2).1
-  have hU₀P : p.val.1.val ≤ (g₁ ≫ g₂) ⁻¹ᵁ P :=
+  obtain ⟨I₀, e₁, he₁⟩ := exists_affineModel_of_le_coborderRange i₁ p.1.1.1 p.1.1.2
+    (le_inf_iff.mp (le_inf_iff.mp p.2.1).1).2
+  obtain ⟨J₀, e₂, he₂⟩ := exists_affineModel_of_le_coborderRange i₂ p.1.2.1 p.1.2.2
+    (le_inf_iff.mp p.2.2).2
+  have hU₀U : p.1.1.1 ≤ U := (le_inf_iff.mp (le_inf_iff.mp p.2.1).1).1
+  have hU₀V₀ : p.1.1.1 ≤ g₁ ⁻¹ᵁ p.1.2.1 := (le_inf_iff.mp p.2.1).2
+  have hV₀P : p.1.2.1 ≤ g₂ ⁻¹ᵁ P := (le_inf_iff.mp p.2.2).1
+  have hU₀P : p.1.1.1 ≤ (g₁ ≫ g₂) ⁻¹ᵁ P :=
     hU₀V₀.trans ((Opens.map g₁.base).map (homOfLE hV₀P)).le
   have hcres : (X₁.presheaf.map (homOfLE hU₀U).op).hom (c : Γ(X₁, U)) =
-      ((g₁ ≫ g₂).appLE P p.val.1.val hU₀P).hom (a : Γ(X₃, P)) := by
+      ((g₁ ≫ g₂).appLE P p.1.1.1 hU₀P).hom (a : Γ(X₃, P)) := by
     rw [hac, ← CommRingCat.comp_apply, Scheme.Hom.appLE_map]
-  obtain ⟨c₀, hc₀, hc₀'⟩ : ∃ c₀ : I₀, (c₀ : Γ(X₁, p.val.1.val)) =
-      ((g₁ ≫ g₂).appLE P p.val.1.val hU₀P).hom (a : Γ(X₃, P)) ∧
-      (X₁.presheaf.map (homOfLE hU₀U).op).hom (c : Γ(X₁, U)) = (c₀ : Γ(X₁, p.val.1.val)) :=
+  obtain ⟨c₀, hc₀, hc₀'⟩ : ∃ c₀ : I₀, (c₀ : Γ(X₁, p.1.1.1)) =
+      ((g₁ ≫ g₂).appLE P p.1.1.1 hU₀P).hom (a : Γ(X₃, P)) ∧
+      (X₁.presheaf.map (homOfLE hU₀U).op).hom (c : Γ(X₁, U)) = (c₀ : Γ(X₁, p.1.1.1)) :=
     ⟨⟨_, immersionConormalSheafMap_ideal_mem i₁ i₃ (f₁ ≫ f₂) (g₁ ≫ g₂)
-        (square_comp comm₁ comm₂) p.val.1.val p.val.1.property P hP hU₀P I₀ K e₁ he₁ eV heV a⟩,
+        (square_comp comm₁ comm₂) p.1.1.1 p.1.1.2 P hP hU₀P I₀ K e₁ he₁ eV heV a⟩,
       rfl, hcres⟩
-  have hres := Stacks.Tag01R3PartTwo.affineConormalIsoCotangent_restrict i₁ U p.val.1.val hU₀U hU
-    p.val.1.property I I₀ eZ heZ e₁ he₁ c (hc₀' ▸ c₀.property)
+  have hres := Stacks.Tag01R3PartTwo.affineConormalIsoCotangent_restrict i₁ U p.1.1.1 hU₀U hU
+    p.1.1.2 I I₀ eZ heZ e₁ he₁ c (hc₀' ▸ c₀.2)
   have hresinv : ((modulePushforward i₁.toLRSHom.toShHom).obj
         (conormalSheaf i₁.liftCoborder.toLRSHom.toShHom)).val.map (homOfLE hU₀U).op
         ((Stacks.Conormal.affineConormalIsoCotangent i₁ U hU I eZ heZ).inv.hom
           (I.toCotangent c)) =
-      (Stacks.Conormal.affineConormalIsoCotangent i₁ p.val.1.val p.val.1.property I₀ e₁ he₁).inv.hom
+      (Stacks.Conormal.affineConormalIsoCotangent i₁ p.1.1.1 p.1.1.2 I₀ e₁ he₁).inv.hom
         (I₀.toCotangent c₀) :=
-    eq_inv_apply
-        (Stacks.Conormal.affineConormalIsoCotangent i₁ p.val.1.val p.val.1.property I₀ e₁ he₁) _ _
+    eq_inv_apply (Stacks.Conormal.affineConormalIsoCotangent i₁ p.1.1.1 p.1.1.2 I₀ e₁ he₁) _ _
       (hres.trans (congrArg I₀.toCotangent (Subtype.ext hc₀')))
   refine Eq.trans (val_map_unique (conormalSheaf i₁.liftCoborder.toLRSHom.toShHom)
     (homOfLE (preimage_le_preimage_of_square (square_comp comm₁ comm₂) U P hUP))
     (homOfLE (hBT p))
-    (homOfLE (preimage_le_preimage_of_square (square_comp comm₁ comm₂) p.val.1.val P hU₀P)) _) ?_
+    (homOfLE (preimage_le_preimage_of_square (square_comp comm₁ comm₂) p.1.1.1 P hU₀P)) _) ?_
   refine Eq.trans (transpose_comp_eq_of_affineModel i₁ i₂ i₃ f₁ g₁ comm₁ f₂ g₂ comm₂
-    p.val.1.val p.val.1.property p.val.2.val p.val.2.property P hP hU₀V₀ hV₀P hU₀P I₀ J₀ K e₁ he₁ e₂
-        he₂ eV heV
+    p.1.1.1 p.1.1.2 p.1.2.1 p.1.2.2 P hP hU₀V₀ hV₀P hU₀P I₀ J₀ K e₁ he₁ e₂ he₂ eV heV
     a c₀ hc₀) ?_
   refine Eq.trans hresinv.symm ?_
   exact val_map_eq_of_subsingleton (conormalSheaf i₁.liftCoborder.toLRSHom.toShHom)

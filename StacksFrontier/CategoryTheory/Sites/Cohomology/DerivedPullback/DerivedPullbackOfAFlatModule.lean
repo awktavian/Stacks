@@ -71,9 +71,6 @@ which holds by `rfl`.
   `Li^* = i^*` for a flat module.
 -/
 
-attribute [local instance]
-  Stacks.Cohomology.hasLeftDerivedFunctor_pullbackOnHomotopy_coefficientChange
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -88,7 +85,7 @@ universe u
 
 section Flatness
 
-variable (Y : RingedSite.{u, u, u})
+variable (Y : RingedTopos.{u, u, u})
   [HasSheafify Y.J AddCommGrpCat.{u}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
 /-- **Every term of `ℳ[q]` is flat when `ℳ` is.** In degree `q` the term is `ℳ` itself, and in
@@ -105,7 +102,8 @@ theorem isFlat_single_X
   · subst h
     exact Stacks.SheafOfModules.FlatRetract.isFlat_of_iso Y.O
       (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) i M).symm hM
-  · exact Stacks.SheafOfModules.DerivedTensorProduct.isFlat_of_isZero (Y := Y) _
+  · exact Stacks.SheafOfModules.DerivedTensorProduct.isFlat_of_isZero
+      (Y := ⟨Y.C, Y.J, Y.O⟩) _
       (HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) q M i h)
 
 end Flatness
@@ -116,7 +114,7 @@ section Derived
 
 attribute [local instance] HasDerivedCategory.standard
 
-variable {X Y : RingedSite.{u, u, u}}
+variable {X Y : RingedTopos.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]

@@ -163,7 +163,7 @@ theorem left_right (ι : B₀ ≅ R.obj A₀) [IsIso (adj.counit.app A₀)] (K :
       R.map (cokernel.π K.arrow) ≫ e.inv := by
     have h0 := Abelian.cokernelKernelSubobjectIso_inv_comp (rightProjection ι K)
     rw [← h0]
-    change ι.inv ≫ (ι.hom ≫ R.map (cokernel.π K.arrow)) ≫ e.inv = _
+    show ι.inv ≫ (ι.hom ≫ R.map (cokernel.π K.arrow)) ≫ e.inv = _
     rw [Category.assoc, Iso.inv_hom_id_assoc]
   have hLR := map_map_eq_counit_comp_comp_inv (adj := adj) (cokernel.π K.arrow)
   have key : leftProjection (adj := adj) ι (rightSubobject ι K) =
@@ -200,10 +200,10 @@ theorem right_left (ι : B₀ ≅ R.obj A₀) [IsIso (adj.counit.app A₀)] (K' 
 /-- **The bijection between the `P`-quotients of `A₀` and the `Q`-quotients of `B₀`.** -/
 def subobjectEquiv (ι : B₀ ≅ R.obj A₀) [IsIso (adj.counit.app A₀)] :
     {K : Subobject A₀ // P (cokernel K.arrow)} ≃ {K' : Subobject B₀ // Q (cokernel K'.arrow)} where
-  toFun K := ⟨rightSubobject ι K.val, h.mem_right hA₀ ι K.val K.property⟩
-  invFun K' := ⟨leftSubobject (adj := adj) ι K'.val, h.mem_left ι K'.val K'.property⟩
-  left_inv K := Subtype.ext (h.left_right hA₀ ι K.val K.property)
-  right_inv K' := Subtype.ext (h.right_left ι K'.val K'.property)
+  toFun K := ⟨rightSubobject ι K.1, h.mem_right hA₀ ι K.1 K.2⟩
+  invFun K' := ⟨leftSubobject (adj := adj) ι K'.1, h.mem_left ι K'.1 K'.2⟩
+  left_inv K := Subtype.ext (h.left_right hA₀ ι K.1 K.2)
+  right_inv K' := Subtype.ext (h.right_left ι K'.1 K'.2)
 
 end QuotientCorrespondence
 

@@ -39,9 +39,7 @@ neighbourhood diagram *is* that fibre map, which holds definitionally.
 The coefficient universe of `AlgebraicGeometry.SmallEtale.fShriekFunctor` is `max (u + 1) v`
 for the scheme universe `u`. That cutoff is load-bearing rather than cosmetic: it is what makes
 the index `AlgebraicGeometry.SmallEtale.FiniteSupport` of the colimit defining `f_{p!}` small,
-and what supplies sheafification on the small étale site through essential smallness
-(`AlgebraicGeometry.hasSheafify_smallEtaleTopology`, named where it is used: it is not an
-instance, and Mathlib's plus construction does not reach this coefficient universe). The
+and what supplies sheafification on the small étale site through essential smallness. The
 general-purpose statements about stalks leave the coefficient category and its universes free.
 
 This `f_!` is the one of Stacks 0F6R, for a locally quasi-finite morphism, built from sections
@@ -69,12 +67,8 @@ section Sheafification
 variable (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (s : GeometricPoint S)
 
 /-- Abelian sheafification is available on the chosen small étale site as soon as the
-coefficient universe is large enough for the site to be essentially small in it.
-
-Not an instance: its coefficient universe is not determined by the goal and includes the universe of
-the site, where instance search uses Mathlib's plus construction; use it explicitly, with its
-universes written, at a coefficient universe the plus construction does not reach. -/
-public theorem hasSheafify_smallEtaleTopology
+coefficient universe is large enough for the site to be essentially small in it. -/
+public instance (priority := low) hasSheafify_smallEtaleTopology
     [EssentiallySmall.{w} (SmallEtale B S hS)] :
     HasSheafify (SmallEtale.topology B S hS) AddCommGrpCat.{w} :=
   hasSheafifyEssentiallySmallSite.{_, _, _, _, w} _ _
@@ -87,7 +81,7 @@ site. -/
 public abbrev etaleStalkSheafificationMap (P : (SmallEtale B S hS)ᵒᵖ ⥤ A) :
     etaleStalk B S hS s P ⟶
       etaleStalk B S hS s ((presheafToSheaf (SmallEtale.topology B S hS) A).obj P).obj :=
-  colim.map (Functor.whiskerLeft (Functor.Elements.π (geometricPointFiber B S hS s)).op
+  colim.map (Functor.whiskerLeft (CategoryOfElements.π (geometricPointFiber B S hS s)).op
     (toSheafify (SmallEtale.topology B S hS) P))
 
 /-- Sheafification does not change the stalk of a presheaf at a geometric point: the map it
@@ -126,10 +120,10 @@ omit [HasProducts.{u} A] in
 through the comparison of the two stalks. -/
 public lemma colimit_ι_comp_etaleStalkSheafificationMap (P : (SmallEtale B S hS)ᵒᵖ ⥤ A)
     (U : (geometricPointFiber B S hS s).Elementsᵒᵖ) :
-    colimit.ι ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙ P) U ≫
+    colimit.ι ((CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙ P) U ≫
         etaleStalkSheafificationMap B S hS s P =
-      (toSheafify (SmallEtale.topology B S hS) P).app (op U.unop.obj) ≫
-        colimit.ι ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙
+      (toSheafify (SmallEtale.topology B S hS) P).app (op U.unop.1) ≫
+        colimit.ι ((CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙
           ((presheafToSheaf (SmallEtale.topology B S hS) A).obj P).obj) U :=
   colimit.ι_map _ U
 
@@ -147,8 +141,7 @@ direct image presheaf `f_{p!}` of Stacks 0F6M. -/
 public def fShriekFunctor :
     Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{max (u + 1) v} ⥤
       Sheaf (SmallEtale.topology B Y.obj Y.property) AddCommGrpCat.{max (u + 1) v} :=
-  haveI := hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
-  (finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).val ⋙
+  (finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).1 ⋙
     presheafToSheaf (SmallEtale.topology B Y.obj Y.property) AddCommGrpCat.{max (u + 1) v}
 
 /-- The stalk of `f_! F` at a geometric point of `Y` is the stalk of the finite-support direct
@@ -157,8 +150,7 @@ public def etaleStalkFShriekFunctorIso (s : GeometricPoint Y.obj)
     (F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{max (u + 1) v}) :
     etaleStalk B Y.obj Y.property s ((fShriekFunctor.{u, v} B f).obj F).obj ≅
       etaleStalk B Y.obj Y.property s
-        ((finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).val.obj F) :=
-  haveI := hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
+        ((finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).1.obj F) :=
   etaleStalkSheafificationIso B Y.obj Y.property s _
 
 end SmallEtale

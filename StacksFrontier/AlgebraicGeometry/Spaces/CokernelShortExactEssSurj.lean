@@ -35,8 +35,6 @@ of [Stacks, Tag 03M1], from two hypotheses in which no particular module or morp
 * [Stacks Project, Tag 03M1](https://stacks.math.columbia.edu/tag/03M1)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite

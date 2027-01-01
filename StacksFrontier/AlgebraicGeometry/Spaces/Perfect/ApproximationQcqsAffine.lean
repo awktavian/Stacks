@@ -41,23 +41,11 @@ approximating objects are built from Koszul objects on powers of the `aᵢ`.
   nonzero morphism into an object of `D_QCoh` concentrated in degrees `≤ -r - 1`.
 -/
 
-attribute [local instance]
-  AlgebraicGeometry.Space.instIsClosedUnderExtensionsQuasicoherentSheavesSchemeUniverse
-attribute [local instance] AlgebraicGeometry.Space.isClosedUnderCokernels_quasicoherentSheaves'
-attribute [local instance] AlgebraicGeometry.Space.isClosedUnderIsomorphisms_qcohDerived
-attribute [local instance]
-  AlgebraicGeometry.Space.isClosedUnderKernels_quasicoherentSheaves_algebraicSpace
-attribute [local instance] AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Pretriangulated
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -84,25 +72,24 @@ attribute [local instance] etaleModulePullback_additive
 
 section Support
 
-variable (l : List (globalRing X.property)) (Z : Set (points B S hS X.obj))
+variable (l : List (globalRing X.2)) (Z : Set (points B S hS X.1))
 
 /-- A global function which is a unit on a chart is a unit on every chart over it. -/
-private theorem isUnit_restrict_of_isUnit (a : globalRing
-    X.property) {U W : SmallEtale B S hS X.obj}
-    (g : W ⟶ U) (hu : IsUnit (a.val (op U))) : IsUnit (a.val (op W)) :=
-  (a.property g.op) ▸ hu.map (((Stacks.SheafOfModules.Tensor.ringSheaf
-    (smallEtaleRingedSite B S hS X.obj X.property).O)).obj.map g.op).hom
+private theorem isUnit_restrict_of_isUnit (a : globalRing X.2) {U W : SmallEtale B S hS X.1}
+    (g : W ⟶ U) (hu : IsUnit (a.1 (op U))) : IsUnit (a.1 (op W)) :=
+  (a.2 g.op) ▸ hu.map (((Stacks.SheafOfModules.Tensor.ringSheaf
+    (smallEtaleRingedSite B S hS X.1 X.2).O)).obj.map g.op).hom
 
 /-- **A module with no sections over the unit loci of the `aᵢ` is supported on `Z`**, when every
 point outside `Z` lies in the image of a chart on which some `aᵢ` is a unit. -/
 theorem supportOfSheaf_subset_of_unitLocus
-    (hZ : ∀ x ∉ Z, ∃ U : SmallEtale B S hS X.obj,
+    (hZ : ∀ x ∉ Z, ∃ U : SmallEtale B S hS X.1,
       x ∈ Set.range (pointsMap B S hS _ (chartToSpace B S hS X U).hom) ∧
-        ∃ a ∈ l, IsUnit (a.val (op U)))
-    (F : Modules.{u, u} B S hS X.obj X.property)
-    (hF : ∀ U : SmallEtale B S hS X.obj, (∃ a ∈ l, IsUnit (a.val (op U))) →
+        ∃ a ∈ l, IsUnit (a.1 (op U)))
+    (F : Modules.{u, u} B S hS X.1 X.2)
+    (hF : ∀ U : SmallEtale B S hS X.1, (∃ a ∈ l, IsUnit (a.1 (op U))) →
       Subsingleton (F.val.obj (op U))) :
-    supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F) ⊆ Z := by
+    supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) ⊆ Z := by
   intro x hx
   by_contra hxZ
   obtain ⟨U, ⟨y, rfl⟩, a, ha, hu⟩ := hZ x hxZ
@@ -117,11 +104,11 @@ theorem supportOfSheaf_subset_of_unitLocus
 /-- **A module supported on `Z` has no sections over a chart on which some `aᵢ` is a unit**,
 when the images of such charts miss `Z`. -/
 theorem subsingleton_sections_of_supportOfSheaf_subset
-    (hZ : ∀ U : SmallEtale B S hS X.obj, (∃ a ∈ l, IsUnit (a.val (op U))) →
+    (hZ : ∀ U : SmallEtale B S hS X.1, (∃ a ∈ l, IsUnit (a.1 (op U))) →
       Set.range (pointsMap B S hS _ (chartToSpace B S hS X U).hom) ∩ Z = ∅)
-    (F : Modules.{u, u} B S hS X.obj X.property)
-    (hF : supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F) ⊆ Z)
-    (U : SmallEtale B S hS X.obj) (hU : ∃ a ∈ l, IsUnit (a.val (op U))) :
+    (F : Modules.{u, u} B S hS X.1 X.2)
+    (hF : supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) ⊆ Z)
+    (U : SmallEtale B S hS X.1) (hU : ∃ a ∈ l, IsUnit (a.1 (op U))) :
     Subsingleton (F.val.obj (op U)) := by
   refine (isZero_etaleModulePullback_chartToSpace_iff B S hS X U F).1 ?_ U (𝟙 U)
   refine (supportOfSheaf_eq_empty_iff_isZero B S hS (chartSpace B S hS X U) _).1 ?_
@@ -134,27 +121,25 @@ end Support
 /-! ### Koszul objects -/
 
 /-- **Koszul objects lie in degrees `≤ 0`.** -/
-theorem isLE_koszul : ∀ l : List (globalRing X.property), (koszul X.property l).IsLE 0
+theorem isLE_koszul : ∀ l : List (globalRing X.2), (koszul X.2 l).IsLE 0
   | [] => by
     rw [koszul_nil]
     infer_instance
   | a :: l => by
     obtain ⟨g, h, hT⟩ := exists_distTriang_koszul_cons a l
     have h₁ := isLE_koszul l
-    have h₃ : ((koszul X.property l)⟦(1 : ℤ)⟧).IsLE 0 :=
-      have := DerivedCategory.TStructure.t.isLE_shift (koszul X.property
-          l) 0 (1 : ℤ) (-1) (by omega)
+    have h₃ : ((koszul X.2 l)⟦(1 : ℤ)⟧).IsLE 0 :=
+      have := DerivedCategory.TStructure.t.isLE_shift (koszul X.2 l) 0 (1 : ℤ) (-1) (by omega)
       DerivedCategory.TStructure.t.isLE_of_le _ (-1) 0 (by omega)
     exact DerivedCategory.TStructure.t.isLE₂ _ (rot_of_distTriang _ hT) 0 h₁ h₃
 
 /-- **A Koszul object on `r` functions has no nonzero morphism into an object of `D_QCoh`
 concentrated in degrees `≤ -r - 1`**, when the small étale site has a final affine chart. -/
-theorem homKoszul_eq_zero_of_isLE (T : SmallEtale B S hS X.obj) (hT : IsTerminal T)
-    (hTa : IsAffineChart B S hS X.obj T) :
-    ∀ (l : List (globalRing X.property)) (F : DerivedCategory
-        (Modules.{u, u} B S hS X.obj X.property)),
+theorem homKoszul_eq_zero_of_isLE (T : SmallEtale B S hS X.1) (hT : IsTerminal T)
+    (hTa : IsAffineChart B S hS X.1 T) :
+    ∀ (l : List (globalRing X.2)) (F : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)),
       QcohDerived B S hS X F → F.IsLE (-(l.length : ℤ) - 1) →
-      ∀ x : koszul X.property l ⟶ F, x = 0
+      ∀ x : koszul X.2 l ⟶ F, x = 0
   | [], F, hF, hle, x => homFromUnit_eq_zero_of_isLE T hT hTa F hF (by simpa using hle) x
   | a :: l, F, hF, hle, x => by
     obtain ⟨g, h, hT'⟩ := exists_distTriang_koszul_cons a l
@@ -164,9 +149,8 @@ theorem homKoszul_eq_zero_of_isLE (T : SmallEtale B S hS X.obj) (hT : IsTerminal
         (by simp only [List.length_cons]; push_cast; omega)
     have hgx : g ≫ x = 0 := homKoszul_eq_zero_of_isLE T hT hTa l F hF hle' _
     obtain ⟨z, hz⟩ := Triangle.yoneda_exact₃ _ hT' x hgx
-    let e := (shiftFunctorCompIsoId (DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
-        (1 : ℤ) (-1)
-      (by omega)).app (koszul X.property l)
+    let e := (shiftFunctorCompIsoId (DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (1 : ℤ) (-1)
+      (by omega)).app (koszul X.2 l)
     have hle'' : (F⟦(-1 : ℤ)⟧).IsLE (-(l.length : ℤ) - 1) := by
       have : F.IsLE (-((a :: l).length : ℤ) - 1) := hle
       exact DerivedCategory.TStructure.t.isLE_shift F (-((a :: l).length : ℤ) - 1) (-1 : ℤ) _
@@ -178,14 +162,14 @@ theorem homKoszul_eq_zero_of_isLE (T : SmallEtale B S hS X.obj) (hT : IsTerminal
     rw [hz, hz', comp_zero]
 
 /-- Sections over a chart are trivial for a module isomorphic to one with trivial sections. -/
-private theorem subsingleton_obj_of_iso {M N : Modules.{u, u} B S hS X.obj X.property} (e : M ≅ N)
-    (U : SmallEtale B S hS X.obj) (h : Subsingleton (N.val.obj (op U))) :
+private theorem subsingleton_obj_of_iso {M N : Modules.{u, u} B S hS X.1 X.2} (e : M ≅ N)
+    (U : SmallEtale B S hS X.1) (h : Subsingleton (N.val.obj (op U))) :
     Subsingleton (M.val.obj (op U)) :=
   ⟨fun _ _ => (Iso.toLinearEquiv ((SheafOfModules.evaluation _ (op U)).mapIso e)).injective
     (h.elim _ _)⟩
 
 /-- Having quasi-coherent cohomology is preserved by the truncations `τ_{≥ n}`. -/
-theorem qcohDerived_truncGE (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (n : ℤ)
+theorem qcohDerived_truncGE (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (n : ℤ)
     (hE : QcohDerived B S hS X E) :
     QcohDerived B S hS X ((DerivedCategory.TStructure.t.truncGE n).obj E) :=
   DerivedCategoryB.derivedCategoryB_truncGE_obj _
@@ -202,23 +186,22 @@ a Koszul object, a power of each function killing the obstruction by
 `AlgebraicGeometry.Space.exists_pow_smul_eq_zero_of_koszul`; it then lifts to `F` because the
 Koszul object on `r` functions sees nothing in degrees `≤ -r - 1`. For the empty list there is
 nothing to do. -/
-theorem exists_koszul_lift (T : SmallEtale B S hS X.obj) (hT : IsTerminal T)
-    (hTa : IsAffineChart B S hS X.obj T) (l : List (globalRing X.property))
-    (F : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (hF : QcohDerived B S hS X F)
-    (hvan : ∀ a ∈ l, ∀ U : SmallEtale B S hS X.obj, IsUnit (a.val (op U)) → ∀ i : ℤ,
+theorem exists_koszul_lift (T : SmallEtale B S hS X.1) (hT : IsTerminal T)
+    (hTa : IsAffineChart B S hS X.1 T) (l : List (globalRing X.2))
+    (F : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (hF : QcohDerived B S hS X F)
+    (hvan : ∀ a ∈ l, ∀ U : SmallEtale B S hS X.1, IsUnit (a.1 (op U)) → ∀ i : ℤ,
       -(l.length : ℤ) + 1 ≤ i →
         Subsingleton (((DerivedCategory.homologyFunctor _ i).obj F).val.obj (op U)))
-    (s : koszul X.property [] ⟶ F) :
-    ∃ l' : List (globalRing X.property), l'.length = l.length ∧
-      (∀ U : SmallEtale B S hS X.obj, (∃ a ∈ l, IsUnit (a.val (op U))) →
-        ∃ b ∈ l', IsUnit (b.val (op U))) ∧
-      ∃ (y : koszul X.property [] ⟶ koszul X.property l') (x : koszul X.property l' ⟶
-          F), y ≫ x = s := by
+    (s : koszul X.2 [] ⟶ F) :
+    ∃ l' : List (globalRing X.2), l'.length = l.length ∧
+      (∀ U : SmallEtale B S hS X.1, (∃ a ∈ l, IsUnit (a.1 (op U))) →
+        ∃ b ∈ l', IsUnit (b.1 (op U))) ∧
+      ∃ (y : koszul X.2 [] ⟶ koszul X.2 l') (x : koszul X.2 l' ⟶ F), y ≫ x = s := by
   by_cases hl : l = []
   · subst hl
     exact ⟨[], rfl, fun U ⟨a, ha, _⟩ => absurd ha List.not_mem_nil, 𝟙 _, s,
       Category.id_comp s⟩
-  let t := DerivedCategory.TStructure.t (C := Modules.{u, u} B S hS X.obj X.property)
+  let t := DerivedCategory.TStructure.t (C := Modules.{u, u} B S hS X.1 X.2)
   let n : ℤ := -(l.length : ℤ) + 1
   have hlen : 1 ≤ l.length := List.length_pos_iff.2 hl
   let G := (t.truncGE n).obj F
@@ -235,12 +218,11 @@ theorem exists_koszul_lift (T : SmallEtale B S hS X.obj) (hT : IsTerminal T)
         DerivedCategory.isZero_of_isGE G n q (by omega)
       exact ModuleCat.subsingleton_of_isZero ((SheafOfModules.evaluation _ (op U)).map_isZero hz)
   -- extend into `τ_{≥ n} F`, one function at a time
-  have key : ∀ l₀ : List (globalRing X.property), (∀ a ∈ l₀, a ∈ l) →
-      ∃ l' : List (globalRing X.property), l'.length = l₀.length ∧
-        (∀ U : SmallEtale B S hS X.obj, (∃ a ∈ l₀, IsUnit (a.val (op U))) →
-          ∃ b ∈ l', IsUnit (b.val (op U))) ∧
-        ∃ (y : koszul X.property [] ⟶ koszul X.property l') (x : koszul X.property l' ⟶
-            G), y ≫ x = s ≫ π := by
+  have key : ∀ l₀ : List (globalRing X.2), (∀ a ∈ l₀, a ∈ l) →
+      ∃ l' : List (globalRing X.2), l'.length = l₀.length ∧
+        (∀ U : SmallEtale B S hS X.1, (∃ a ∈ l₀, IsUnit (a.1 (op U))) →
+          ∃ b ∈ l', IsUnit (b.1 (op U))) ∧
+        ∃ (y : koszul X.2 [] ⟶ koszul X.2 l') (x : koszul X.2 l' ⟶ G), y ≫ x = s ≫ π := by
     intro l₀
     induction l₀ with
     | nil => exact fun _ => ⟨[], rfl, fun U ⟨a, ha, _⟩ => absurd ha List.not_mem_nil,
@@ -252,7 +234,7 @@ theorem exists_koszul_lift (T : SmallEtale B S hS X.obj) (hT : IsTerminal T)
         (hvanG a (hsub a List.mem_cons_self)) x
       obtain ⟨g, h, hT'⟩ := exists_distTriang_koszul_cons (a ^ N) l'
       obtain ⟨x', hx'⟩ := Triangle.yoneda_exact₂ _ hT' x (by
-        change (a ^ N • 𝟙 (koszul X.property l')) ≫ x = 0
+        show (a ^ N • 𝟙 (koszul X.2 l')) ≫ x = 0
         rw [Linear.smul_comp, Category.id_comp, hN])
       refine ⟨a ^ N :: l', by simp [hlen'], fun U ⟨b, hb, hu⟩ => ?_, y ≫ g, x', ?_⟩
       · rcases List.mem_cons.1 hb with rfl | hb
@@ -273,12 +255,12 @@ theorem exists_koszul_lift (T : SmallEtale B S hS X.obj) (hT : IsTerminal T)
   have hx3 : x ≫ Tr.mor₃ = 0 :=
     homKoszul_eq_zero_of_isLE T hT hTa l' _ (qcohDerived_shift _ 1 hLTqc)
       (t.isLE_shift _ (-(l'.length : ℤ)) (1 : ℤ) _ (by omega)) _
-  obtain ⟨xF, hxF⟩ : ∃ xF : koszul X.property l' ⟶ F, x = xF ≫ π :=
+  obtain ⟨xF, hxF⟩ : ∃ xF : koszul X.2 l' ⟶ F, x = xF ≫ π :=
     Triangle.coyoneda_exact₃ _ hTr x hx3
   refine ⟨l', hlen', hunit, y, xF, ?_⟩
   have hd : (y ≫ xF - s) ≫ π = 0 := by
     rw [Preadditive.sub_comp, Category.assoc, ← hxF, hyx, sub_self]
-  obtain ⟨z, hz⟩ : ∃ z : koszul X.property [] ⟶ (t.truncLT n).obj F,
+  obtain ⟨z, hz⟩ : ∃ z : koszul X.2 [] ⟶ (t.truncLT n).obj F,
       y ≫ xF - s = z ≫ (t.truncLTι n).app F :=
     Triangle.coyoneda_exact₂ _ hTr (y ≫ xF - s) hd
   have hz0 : z = 0 := homFromUnit_eq_zero_of_isLE T hT hTa _ hLTqc
@@ -290,19 +272,19 @@ theorem exists_koszul_lift (T : SmallEtale B S hS X.obj) (hT : IsTerminal T)
 /-- **A morphism out of a quasi-coherent module vanishing over a final affine chart vanishes**:
 over every affine chart the sections of a quasi-coherent module are generated by restrictions
 of sections over the final chart. -/
-theorem eq_zero_of_app_terminal (T : SmallEtale B S hS X.obj) (hT : IsTerminal T)
-    (hTa : IsAffineChart B S hS X.obj T) {M N : Modules.{u, u} B S hS X.obj X.property}
+theorem eq_zero_of_app_terminal (T : SmallEtale B S hS X.1) (hT : IsTerminal T)
+    (hTa : IsAffineChart B S hS X.1 T) {M N : Modules.{u, u} B S hS X.1 X.2}
     (hM : M.IsQuasicoherentOnSite) (g : M ⟶ N) (hg : g.val.app (op T) = 0) : g = 0 := by
   refine Modules.eq_zero_of_forall_app_isAffine_eq_zero (X := X) B S hS g fun U hU => ?_
   have hspan := (chartBaseChange_surjective_iff_span_eq_top M (hT.from U)).1
-    ((isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property M hM) T U hTa hU
+    ((isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 M hM) T U hTa hU
       (hT.from U)).2
   ext x
-  have hx : x ∈ Submodule.span (chartRing B S hS X.obj X.property U)
+  have hx : x ∈ Submodule.span (chartRing B S hS X.1 X.2 U)
       (Set.range fun y : M.val.obj (op T) => chartRestrictLinear M (hT.from U) y) := by
     rw [hspan]
     trivial
-  change (g.val.app (op U)).hom x = 0
+  show (g.val.app (op U)).hom x = 0
   induction hx using Submodule.span_induction with
   | mem z hz =>
     obtain ⟨y, rfl⟩ := hz
@@ -312,7 +294,7 @@ theorem eq_zero_of_app_terminal (T : SmallEtale B S hS X.obj) (hT : IsTerminal T
     have hg' : (g.val.app (op T)).hom y = 0 := by
       rw [hg]
       rfl
-    change (g.val.app (op U)).hom ((M.val.map (hT.from U).op).hom y) = 0
+    show (g.val.app (op U)).hom ((M.val.map (hT.from U).op).hom y) = 0
     rw [h, hg']
     exact (N.val.map (hT.from U).op).hom.map_zero
   | zero => exact map_zero _
@@ -323,21 +305,20 @@ theorem eq_zero_of_app_terminal (T : SmallEtale B S hS X.obj) (hT : IsTerminal T
 
 
 /-- A global function which is a unit on a chart is a unit on every chart over it. -/
-theorem isUnit_globalRing_restrict (a : globalRing
-    X.property) {U W : SmallEtale B S hS X.obj} (g : W ⟶ U)
-    (hu : IsUnit (a.val (op U))) : IsUnit (a.val (op W)) :=
+theorem isUnit_globalRing_restrict (a : globalRing X.2) {U W : SmallEtale B S hS X.1} (g : W ⟶ U)
+    (hu : IsUnit (a.1 (op U))) : IsUnit (a.1 (op W)) :=
   isUnit_restrict_of_isUnit a g hu
 
 /-- **Vanishing where `a` is a unit is vanishing of the restrictions to the charts where `a` is a
 unit.** -/
-theorem vanishesWhereUnit_iff_isZero_restrict (a : globalRing X.property)
-    (M : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) :
-    VanishesWhereUnit a M ↔ ∀ U : SmallEtale B S hS X.obj, IsUnit (a.val (op U)) →
+theorem vanishesWhereUnit_iff_isZero_restrict (a : globalRing X.2)
+    (M : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :
+    VanishesWhereUnit a M ↔ ∀ U : SmallEtale B S hS X.1, IsUnit (a.1 (op U)) →
       IsZero ((etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X U)
         (isEtale_chartToSpace B S hS X U)).mapDerivedCategory.obj M) := by
-  let L := fun U : SmallEtale B S hS X.obj => etaleModulePullback.{u, u} B S hS
+  let L := fun U : SmallEtale B S hS X.1 => etaleModulePullback.{u, u} B S hS
     (chartToSpace B S hS X U) (isEtale_chartToSpace B S hS X U)
-  have key : ∀ (U : SmallEtale B S hS X.obj) (q : ℤ),
+  have key : ∀ (U : SmallEtale B S hS X.1) (q : ℤ),
       IsZero ((L U).obj ((DerivedCategory.homologyFunctor _ q).obj M)) ↔
         IsZero ((DerivedCategory.homologyFunctor _ q).obj ((L U).mapDerivedCategory.obj M)) :=
     fun U q => Iso.isZero_iff (((L U).mapDerivedCategoryHomologyIso q).app M).symm
@@ -349,9 +330,8 @@ theorem vanishesWhereUnit_iff_isZero_restrict (a : globalRing X.property)
       ((key U q).2 ((DerivedCategory.homologyFunctor _ q).map_isZero (h U hU))) U (𝟙 U)
 
 /-- Vanishing where `a` is a unit passes to the middle of a distinguished triangle. -/
-theorem VanishesWhereUnit.obj₂ {a : globalRing X.property}
-    (T : Triangle (DerivedCategory (Modules.{u, u} B S hS X.obj X.property))) (hT : T ∈
-        distTriang _)
+theorem VanishesWhereUnit.obj₂ {a : globalRing X.2}
+    (T : Triangle (DerivedCategory (Modules.{u, u} B S hS X.1 X.2))) (hT : T ∈ distTriang _)
     (h₁ : VanishesWhereUnit a T.obj₁) (h₃ : VanishesWhereUnit a T.obj₃) :
     VanishesWhereUnit a T.obj₂ := by
   rw [vanishesWhereUnit_iff_isZero_restrict] at h₁ h₃ ⊢
@@ -362,46 +342,46 @@ theorem VanishesWhereUnit.obj₂ {a : globalRing X.property}
     (h₁ U hU) (h₃ U hU)
 
 /-- Vanishing where `a` is a unit passes to shifts. -/
-theorem VanishesWhereUnit.of_iso {a : globalRing X.property}
-    {M N : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)} (h : VanishesWhereUnit a M)
+theorem VanishesWhereUnit.of_iso {a : globalRing X.2}
+    {M N : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)} (h : VanishesWhereUnit a M)
     (e : M ≅ N) : VanishesWhereUnit a N := fun U hU q =>
   subsingleton_obj_of_iso ((DerivedCategory.homologyFunctor _ q).mapIso e).symm U (h U hU q)
 
 /-- Koszul objects are perfect. -/
-theorem isPerfect_koszul : ∀ l : List (globalRing X.property),
-    (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect (koszul X.property l)
+theorem isPerfect_koszul : ∀ l : List (globalRing X.2),
+    (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect (koszul X.2 l)
   | [] => isPerfect_unit X
   | a :: l => by
     obtain ⟨g, h, hT⟩ := exists_distTriang_koszul_cons a l
     exact RingedSite.isPerfect_obj₃_of_distinguished_general
-      (smallEtaleRingedSite B S hS X.obj X.property) _ hT (isPerfect_koszul l) (isPerfect_koszul l)
+      (smallEtaleRingedSite B S hS X.1 X.2) _ hT (isPerfect_koszul l) (isPerfect_koszul l)
 
 /-! ### Supports through restriction to the unit charts -/
 
 section UnitSupport
 
-variable (l : List (globalRing X.property)) (Z : Set (points B S hS X.obj))
+variable (l : List (globalRing X.2)) (Z : Set (points B S hS X.1))
 
 /-- In the unit-locus description of `Z`, the support of `Hⁱ(M)` lies in `Z` exactly when `Hⁱ`
 of the restriction of `M` to every chart where some member of `l` is a unit vanishes. -/
 theorem supportOfSheaf_homology_subset_iff
-    (hZ1 : ∀ x ∉ Z, ∃ U : SmallEtale B S hS X.obj,
+    (hZ1 : ∀ x ∉ Z, ∃ U : SmallEtale B S hS X.1,
       x ∈ Set.range (pointsMap B S hS _ (chartToSpace B S hS X U).hom) ∧
-        ∃ a ∈ l, IsUnit (a.val (op U)))
-    (hZ2 : ∀ U : SmallEtale B S hS X.obj, (∃ a ∈ l, IsUnit (a.val (op U))) →
+        ∃ a ∈ l, IsUnit (a.1 (op U)))
+    (hZ2 : ∀ U : SmallEtale B S hS X.1, (∃ a ∈ l, IsUnit (a.1 (op U))) →
       Set.range (pointsMap B S hS _ (chartToSpace B S hS X U).hom) ∩ Z = ∅)
-    (M : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (i : ℤ) :
-    supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj
-        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) i).obj M)) ⊆ Z ↔
-      ∀ U : SmallEtale B S hS X.obj, (∃ a ∈ l, IsUnit (a.val (op U))) →
+    (M : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (i : ℤ) :
+    supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj
+        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj M)) ⊆ Z ↔
+      ∀ U : SmallEtale B S hS X.1, (∃ a ∈ l, IsUnit (a.1 (op U))) →
         IsZero ((DerivedCategory.homologyFunctor _ i).obj
           ((etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X U)
             (isEtale_chartToSpace B S hS X U)).mapDerivedCategory.obj M)) := by
-  have key : ∀ U : SmallEtale B S hS X.obj,
+  have key : ∀ U : SmallEtale B S hS X.1,
       IsZero ((DerivedCategory.homologyFunctor _ i).obj
         ((etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X U)
           (isEtale_chartToSpace B S hS X U)).mapDerivedCategory.obj M)) ↔
-        ∀ W : SmallEtale B S hS X.obj, (W ⟶ U) →
+        ∀ W : SmallEtale B S hS X.1, (W ⟶ U) →
           Subsingleton (((DerivedCategory.homologyFunctor _ i).obj M).val.obj (op W)) := fun U =>
     (Iso.isZero_iff (((etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X U)
       (isEtale_chartToSpace B S hS X U)).mapDerivedCategoryHomologyIso i).app M)).trans
@@ -413,9 +393,8 @@ theorem supportOfSheaf_homology_subset_iff
 
 /-- `Hⁱ` of the restriction of the middle term of a distinguished triangle to a chart vanishes
 when it vanishes for the two outer terms. -/
-theorem isZero_homology_res_obj₂ (U : SmallEtale B S hS X.obj)
-    (T : Triangle (DerivedCategory (Modules.{u, u} B S hS X.obj X.property))) (hT : T ∈
-        distTriang _)
+theorem isZero_homology_res_obj₂ (U : SmallEtale B S hS X.1)
+    (T : Triangle (DerivedCategory (Modules.{u, u} B S hS X.1 X.2))) (hT : T ∈ distTriang _)
     (i : ℤ)
     (h₁ : IsZero ((DerivedCategory.homologyFunctor _ i).obj
       ((etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X U)
@@ -432,8 +411,8 @@ theorem isZero_homology_res_obj₂ (U : SmallEtale B S hS X.obj)
     (h₁.eq_of_src _ _) (h₃.eq_of_tgt _ _)
 
 /-- `Hⁱ` of a shift, restricted to a chart. -/
-theorem isZero_homology_res_shift_iff (U : SmallEtale B S hS X.obj)
-    (M : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (a i : ℤ) :
+theorem isZero_homology_res_shift_iff (U : SmallEtale B S hS X.1)
+    (M : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (a i : ℤ) :
     IsZero ((DerivedCategory.homologyFunctor _ i).obj
       ((etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X U)
         (isEtale_chartToSpace B S hS X U)).mapDerivedCategory.obj (M⟦a⟧))) ↔
@@ -456,52 +435,45 @@ whose `H⁰` has finitely generated sections over `T`, and whose cohomology shea
 a perfect object vanishing where some `aᵢ` is a unit, with cohomology in degrees `≤ 0`, maps to
 `F` surjectively on `H⁰`: generators of `H⁰(F)` over `T` are morphisms `𝒪_X[0] ⟶ F`, each of
 which factors through a Koszul object, and the sum of those Koszul objects is the source. -/
-theorem exists_epi_homology_zero (T : SmallEtale B S hS X.obj) (hT : IsTerminal T)
-    (hTa : IsAffineChart B S hS X.obj T) (l : List (globalRing X.property))
-    (F : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (hF : QcohDerived B S hS X F)
+theorem exists_epi_homology_zero (T : SmallEtale B S hS X.1) (hT : IsTerminal T)
+    (hTa : IsAffineChart B S hS X.1 T) (l : List (globalRing X.2))
+    (F : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (hF : QcohDerived B S hS X F)
     (_hle : ∀ i : ℤ, 0 < i →
-      IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) i).obj F))
-    (hfin : Module.Finite (chartRing B S hS X.obj X.property T)
-      (((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) 0).obj F).val.obj
+      IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj F))
+    (hfin : Module.Finite (chartRing B S hS X.1 X.2 T)
+      (((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) 0).obj F).val.obj
         (op T)))
-    (hvan : ∀ a ∈ l, ∀ U : SmallEtale B S hS X.obj, IsUnit (a.val (op U)) → ∀ i : ℤ,
+    (hvan : ∀ a ∈ l, ∀ U : SmallEtale B S hS X.1, IsUnit (a.1 (op U)) → ∀ i : ℤ,
       -(l.length : ℤ) + 1 ≤ i →
-        Subsingleton
-            (((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) i).obj
+        Subsingleton (((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj
           F).val.obj (op U))) :
-    ∃ P : DerivedCategory (Modules.{u, u} B S hS X.obj X.property),
-      ((smallEtaleRingedSite B S hS X.obj X.property).IsPerfect P ∧ ∀ a ∈ l,
-          VanishesWhereUnit a P) ∧
+    ∃ P : DerivedCategory (Modules.{u, u} B S hS X.1 X.2),
+      ((smallEtaleRingedSite B S hS X.1 X.2).IsPerfect P ∧ ∀ a ∈ l, VanishesWhereUnit a P) ∧
       (∀ i : ℤ, 0 < i →
-        IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property)
-            i).obj P)) ∧
+        IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj P)) ∧
       ∃ γ : P ⟶ F, Epi ((DerivedCategory.homologyFunctor _ 0).map γ) := by
   classical
-  obtain ⟨k, g, hg⟩ := Module.Finite.exists_fin (R := chartRing B S hS X.obj X.property T)
-    (M := ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) 0).obj
-        F).val.obj
+  obtain ⟨k, g, hg⟩ := Module.Finite.exists_fin (R := chartRing B S hS X.1 X.2 T)
+    (M := ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) 0).obj F).val.obj
       (op T))
   choose sj hsj using fun j : Fin k => (bijective_homFromUnitSections T hT hTa F hF).2 (g j)
   choose l' hlen hunit y x hyx using fun j : Fin k =>
     exists_koszul_lift T hT hTa l F hF hvan (sj j)
-  let R : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) → Prop := fun P =>
-    (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect P ∧ ∀ a ∈ l, VanishesWhereUnit a P
-  have hR₀ : ∀ Z : DerivedCategory (Modules.{u, u} B S hS X.obj
-      X.property), IsZero Z → R Z := fun Z hZ =>
+  let R : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) → Prop := fun P =>
+    (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect P ∧ ∀ a ∈ l, VanishesWhereUnit a P
+  have hR₀ : ∀ Z : DerivedCategory (Modules.{u, u} B S hS X.1 X.2), IsZero Z → R Z := fun Z hZ =>
     ⟨isPerfect_of_isZero B S hS hZ, fun a _ U _ q => ModuleCat.subsingleton_of_isZero
       ((SheafOfModules.evaluation _ (op U)).map_isZero
-        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property)
-            q).map_isZero hZ))⟩
-  have hR₂ : ∀ T' : Triangle (DerivedCategory (Modules.{u, u} B S hS X.obj X.property)),
+        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) q).map_isZero hZ))⟩
+  have hR₂ : ∀ T' : Triangle (DerivedCategory (Modules.{u, u} B S hS X.1 X.2)),
       T' ∈ distTriang _ → R T'.obj₁ → R T'.obj₃ → R T'.obj₂ := fun T' hT' h₁ h₃ =>
-    ⟨RingedSite.isPerfect_obj₂_of_distinguished_general
-        (smallEtaleRingedSite B S hS X.obj X.property) T' hT'
+    ⟨RingedSite.isPerfect_obj₂_of_distinguished_general (smallEtaleRingedSite B S hS X.1 X.2) T' hT'
       h₁.1 h₃.1, fun a ha => VanishesWhereUnit.obj₂ T' hT' (h₁.2 a ha) (h₃.2 a ha)⟩
-  have hP : ∀ j, R (koszul X.property (l' j)) := fun j =>
+  have hP : ∀ j, R (koszul X.2 (l' j)) := fun j =>
     ⟨isPerfect_koszul _, fun a ha U hU q =>
       subsingleton_homology_koszul_sections _ U (hunit j U ⟨a, ha, hU⟩) q⟩
   have hPvan : ∀ (j : Fin k) (i : ℤ), 0 < i →
-      IsZero ((DerivedCategory.homologyFunctor _ i).obj (koszul X.property (l' j))) := fun j i hi =>
+      IsZero ((DerivedCategory.homologyFunctor _ i).obj (koszul X.2 (l' j))) := fun j i hi =>
     have := isLE_koszul (l' j)
     DerivedCategory.isZero_of_isLE _ 0 i hi
   obtain ⟨Z, hZ, hZvan, γ, hγ⟩ :=
@@ -527,10 +499,9 @@ theorem exists_epi_homology_zero (T : SmallEtale B S hS X.obj) (hT : IsTerminal 
 /-! ### Approximation -/
 
 /-- A perfect object of `D(𝒪_X)` is `n`-pseudo-coherent for every `n`. -/
-theorem isPseudoCoherentFrom_of_isPerfect {P : DerivedCategory (Modules.{u, u} B S hS X.obj
-    X.property)}
-    (hP : (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect P) (n : ℤ) :
-    (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherentFrom P n := by
+theorem isPseudoCoherentFrom_of_isPerfect {P : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)}
+    (hP : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect P) (n : ℤ) :
+    (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherentFrom P n := by
   obtain ⟨K, hK, e⟩ := RingedSite.isPseudoCoherent_of_isPerfect_general _ hP
   exact ⟨K, hK n, e⟩
 
@@ -540,41 +511,37 @@ chart, let `a₁, …, a_r` be global functions and `Z ⊆ |X|` the complement o
 images of the charts on which some `aᵢ` is a unit. Approximation holds for every triple
 `(Z, E, m)` with `E` in `D_QCoh(𝒪_X)` `m`-pseudo-coherent and `Hⁱ(E)` supported on `Z` for
 `i ≥ m - r + 1`. -/
-theorem approximationHolds_of_unitLocus (T : SmallEtale B S hS X.obj) (hT : IsTerminal T)
-    (hTa : IsAffineChart B S hS X.obj T) (hXqc : IsQuasiCompactSpace B S hS X.obj)
-    (l : List (globalRing X.property)) (Z : Set (points B S hS X.obj))
-    (hZ1 : ∀ x ∉ Z, ∃ U : SmallEtale B S hS X.obj,
+theorem approximationHolds_of_unitLocus (T : SmallEtale B S hS X.1) (hT : IsTerminal T)
+    (hTa : IsAffineChart B S hS X.1 T) (hXqc : IsQuasiCompactSpace B S hS X.1)
+    (l : List (globalRing X.2)) (Z : Set (points B S hS X.1))
+    (hZ1 : ∀ x ∉ Z, ∃ U : SmallEtale B S hS X.1,
       x ∈ Set.range (pointsMap B S hS _ (chartToSpace B S hS X U).hom) ∧
-        ∃ a ∈ l, IsUnit (a.val (op U)))
-    (hZ2 : ∀ U : SmallEtale B S hS X.obj, (∃ a ∈ l, IsUnit (a.val (op U))) →
+        ∃ a ∈ l, IsUnit (a.1 (op U)))
+    (hZ2 : ∀ U : SmallEtale B S hS X.1, (∃ a ∈ l, IsUnit (a.1 (op U))) →
       Set.range (pointsMap B S hS _ (chartToSpace B S hS X U).hom) ∩ Z = ∅)
-    (E : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property) (m : ℤ)
-    (hpc : (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherentFrom E.obj m)
+    (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) (m : ℤ)
+    (hpc : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherentFrom E.obj m)
     (hsupp : ∀ i : ℤ, m - (l.length : ℤ) + 1 ≤ i →
-      supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj
-        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) i).obj
-            E.obj)) ⊆ Z) :
-    ApproximationHolds B S hS X.obj X.property Z E m := by
+      supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj
+        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj E.obj)) ⊆ Z) :
+    ApproximationHolds B S hS X.1 X.2 Z E m := by
   let r : ℤ := l.length
   have hiff := supportOfSheaf_homology_subset_iff l Z hZ1 hZ2
-  let Rc : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) → Prop := fun P =>
-    (smallEtaleRingedSite B S hS X.obj
-        X.property).IsPerfect P ∧ CohomologySupportedOn B S hS X.obj X.property Z P
-  let Qc : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) → Prop := fun F =>
-    QcohDerived B S hS X F ∧ (smallEtaleRingedSite B S hS X.obj
-        X.property).IsPseudoCoherentFrom F m ∧
-      ∀ i : ℤ, m - r + 1 ≤ i → supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj
-        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) i).obj F)) ⊆ Z
-  have hR : ∀ (A B' D : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (f : A ⟶ B')
+  let Rc : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) → Prop := fun P =>
+    (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect P ∧ CohomologySupportedOn B S hS X.1 X.2 Z P
+  let Qc : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) → Prop := fun F =>
+    QcohDerived B S hS X F ∧ (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherentFrom F m ∧
+      ∀ i : ℤ, m - r + 1 ≤ i → supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj
+        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj F)) ⊆ Z
+  have hR : ∀ (A B' D : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (f : A ⟶ B')
       (g : B' ⟶ D) (h : D ⟶ A⟦(1 : ℤ)⟧), Triangle.mk f g h ∈ distTriang _ → Rc A → Rc D →
         Rc B' := by
     intro A B' D f g h hT' hA hD
     refine ⟨RingedSite.isPerfect_obj₂_of_distinguished_general
-      (smallEtaleRingedSite B S hS X.obj X.property) _ hT' hA.1 hD.1,
-          fun i => (hiff _ i).2 fun U hU => ?_⟩
+      (smallEtaleRingedSite B S hS X.1 X.2) _ hT' hA.1 hD.1, fun i => (hiff _ i).2 fun U hU => ?_⟩
     exact isZero_homology_res_obj₂ U _ hT' i ((hiff _ i).1 (hA.2 i) U hU)
       ((hiff _ i).1 (hD.2 i) U hU)
-  have hQ : ∀ T' : Triangle (DerivedCategory (Modules.{u, u} B S hS X.obj X.property)),
+  have hQ : ∀ T' : Triangle (DerivedCategory (Modules.{u, u} B S hS X.1 X.2)),
       T' ∈ distTriang _ → Rc T'.obj₁ → Qc T'.obj₂ → Qc T'.obj₃ := by
     intro T' hT' h₁ h₂
     refine ⟨(QcohDerived B S hS X).ext_of_isTriangulatedClosed₃ _ hT'
@@ -585,42 +552,38 @@ theorem approximationHolds_of_unitLocus (T : SmallEtale B S hS X.obj) (hT : IsTe
     refine isZero_homology_res_obj₂ U _ (rot_of_distTriang _ hT') i
       ((hiff _ i).1 (h₂.2.2 i hi) U hU) ?_
     exact (isZero_homology_res_shift_iff U _ 1 i).2 ((hiff _ (1 + i)).1 (h₁.2 (1 + i)) U hU)
-  have hstep : ∀ (E' : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)), Qc E' → ∀ t : ℤ,
+  have hstep : ∀ (E' : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)), Qc E' → ∀ t : ℤ,
       m ≤ t → (∀ i : ℤ, t < i → IsZero ((DerivedCategory.homologyFunctor _ i).obj E')) →
-      ∃ P : DerivedCategory (Modules.{u, u} B S hS X.obj X.property), Rc P ∧
+      ∃ P : DerivedCategory (Modules.{u, u} B S hS X.1 X.2), Rc P ∧
         (∀ i : ℤ, t < i → IsZero ((DerivedCategory.homologyFunctor _ i).obj P)) ∧
         ∃ α : P ⟶ E', Epi ((DerivedCategory.homologyFunctor _ t).map α) := by
     intro E' hE' t hmt hvan
     let F := E'⟦t⟧
-    let eH : ∀ i : ℤ, (DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property)
-        i).obj F ≅
+    let eH : ∀ i : ℤ, (DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj F ≅
         (DerivedCategory.homologyFunctor _ (t + i)).obj E' := fun i =>
       ((DerivedCategory.homologyFunctor _ 0).shiftIso t i (t + i) rfl).app E'
     have hFqc : QcohDerived B S hS X F := qcohDerived_shift E' t hE'.1
     have hle : ∀ i : ℤ, 0 < i →
-        IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property)
-            i).obj F) :=
+        IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj F) :=
       fun i hi => (hvan (t + i) (by omega)).of_iso (eH i)
     have hft : SheafOfModules.IsFiniteTypeOnSite
-        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) t).obj E') :=
+        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) t).obj E') :=
       Stacks.SheafOfModules.isFiniteTypeOnSite_of_isFiniteType _
-        (RingedSite.isFiniteType_homology_general
-            (smallEtaleRingedSite B S hS X.obj X.property) E' t
+        (RingedSite.isFiniteType_homology_general (smallEtaleRingedSite B S hS X.1 X.2) E' t
           (RingedSite.isPseudoCoherentFrom_mono_general _ E' hE'.2.1 hmt) hvan)
     have ht : t + 0 = t := add_zero t
-    let eH0 : (DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) 0).obj F ≅
-        (DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) t).obj E' :=
+    let eH0 : (DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) 0).obj F ≅
+        (DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) t).obj E' :=
       eH 0 ≪≫ eqToIso (congrArg (fun k => (DerivedCategory.homologyFunctor
-        (Modules.{u, u} B S hS X.obj X.property) k).obj E') ht)
+        (Modules.{u, u} B S hS X.1 X.2) k).obj E') ht)
     have hft0 : SheafOfModules.IsFiniteTypeOnSite
-        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) 0).obj F) :=
+        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) 0).obj F) :=
       have : Epi eH0.inv := IsIso.epi_of_iso eH0.inv
-      isFiniteTypeOnSite_of_epi B S hS X.obj X.property eH0.inv hft
+      isFiniteTypeOnSite_of_epi B S hS X.1 X.2 eH0.inv hft
     have hfin := module_finite_sections_of_isFiniteTypeOnSite _ (hFqc 0) hft0 T hTa
-    have hvanF : ∀ a ∈ l, ∀ U : SmallEtale B S hS X.obj, IsUnit (a.val (op U)) → ∀ i : ℤ,
+    have hvanF : ∀ a ∈ l, ∀ U : SmallEtale B S hS X.1, IsUnit (a.1 (op U)) → ∀ i : ℤ,
         -(l.length : ℤ) + 1 ≤ i →
-          Subsingleton (((DerivedCategory.homologyFunctor
-              (Modules.{u, u} B S hS X.obj X.property) i).obj
+          Subsingleton (((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj
             F).val.obj (op U)) := by
       intro a ha U hU i hi
       exact subsingleton_obj_of_iso (eH i) U (subsingleton_sections_of_supportOfSheaf_subset l Z hZ2
@@ -653,46 +616,46 @@ attribute [local instance] pointTopology
 
 /-- The range of the map on points of the structure morphism of a chart is the range of
 `AlgebraicGeometry.Space.chartPointsMap`. -/
-theorem range_pointsMap_chartToSpace (U : SmallEtale B S hS X.obj) :
+theorem range_pointsMap_chartToSpace (U : SmallEtale B S hS X.1) :
     Set.range (pointsMap B S hS _ (chartToSpace B S hS X U).hom) = Set.range (chartPointsMap U) :=
-  ((schemePointsHomeomorph B S hS ((SmallEtale.toOver B S hS X.obj).obj U)).symm.surjective
+  ((schemePointsHomeomorph B S hS ((SmallEtale.toOver B S hS X.1).obj U)).symm.surjective
     |>.range_comp _).symm
 
 /-- **A quasi-compact open subspace of an affine algebraic space is a finite union of unit loci
 of global functions**: there are finitely many global functions such that a chart lies over the
 open subspace as soon as one of them is a unit on it, and every point of the open subspace lies
 in the image of a chart on which one of them is a unit. -/
-theorem exists_list_unitLocus_of_isOpenSubspace (hXa : IsAffineSpace B S hS X.obj)
-    (O : Subfunctor X.obj) (hO : IsOpenSubspace B S hS O) (hOqc : IsQuasiCompact B S hS O.ι) :
-    ∃ l : List (globalRing X.property),
-      (∀ U : SmallEtale B S hS X.obj, (∃ a ∈ l, IsUnit (a.val (op U))) →
+theorem exists_list_unitLocus_of_isOpenSubspace (hXa : IsAffineSpace B S hS X.1)
+    (O : Subfunctor X.1) (hO : IsOpenSubspace B S hS O) (hOqc : IsQuasiCompact B S hS O.ι) :
+    ∃ l : List (globalRing X.2),
+      (∀ U : SmallEtale B S hS X.1, (∃ a ∈ l, IsUnit (a.1 (op U))) →
         Set.range (pointsMap B S hS _ (chartToSpace B S hS X U).hom) ⊆
           Set.range (pointsMap B S hS O.toFunctor O.ι)) ∧
-      ∀ x ∈ Set.range (pointsMap B S hS O.toFunctor O.ι), ∃ U : SmallEtale B S hS X.obj,
+      ∀ x ∈ Set.range (pointsMap B S hS O.toFunctor O.ι), ∃ U : SmallEtale B S hS X.1,
         x ∈ Set.range (pointsMap B S hS _ (chartToSpace B S hS X U).hom) ∧
-          ∃ a ∈ l, IsUnit (a.val (op U)) := by
+          ∃ a ∈ l, IsUnit (a.1 (op U)) := by
   classical
-  let := pointTopology B S hS X.obj
+  let := pointTopology B S hS X.1
   let Zc := (Set.range (pointsMap B S hS O.toFunctor O.ι))ᶜ
   obtain ⟨T₀, hT₀, ⟨i⟩⟩ := hXa
   let W₀ := chartOfIso B S hS T₀ i
   have hW₀ : IsTerminal W₀ := isTerminalChartOfIso T₀ i
-  obtain ⟨I, ⟨gens, hgens⟩, hI⟩ := exists_fg_ideal_zeroLocus_eq_preimage_chartPointsMap X.property
+  obtain ⟨I, ⟨gens, hgens⟩, hI⟩ := exists_fg_ideal_zeroLocus_eq_preimage_chartPointsMap X.2
     (isOpen_range_pointsMap_of_isOpenImmersion B S hS O.ι hO.2).isClosed_compl
     hO (compl_compl _).symm hOqc W₀ hT₀
-  let toG := globalRingOfTerminal B S hS X.property hW₀
+  let toG := globalRingOfTerminal B S hS X.2 hW₀
   let l := gens.toList.map toG
-  have key : ∀ (U : SmallEtale B S hS X.obj) (x : chartScheme U),
+  have key : ∀ (U : SmallEtale B S hS X.1) (x : chartScheme U),
       chartPointsMap U x ∈ Set.range (pointsMap B S hS O.toFunctor O.ι) ↔
-        ∃ f ∈ gens, x ∈ (chartScheme U).basicOpen ((toG f).val (op U)) := by
+        ∃ f ∈ gens, x ∈ (chartScheme U).basicOpen ((toG f).1 (op U)) := by
     intro U x
     rw [chartPointsMap_comp (g := hW₀.from U) (x := x), ← Set.notMem_compl_iff]
-    change ¬ (_ ∈ chartPointsMap W₀ ⁻¹' Zc) ↔ _
+    show ¬ (_ ∈ chartPointsMap W₀ ⁻¹' Zc) ↔ _
     rw [hI, ← hgens, Scheme.zeroLocus_span, Scheme.mem_zeroLocus_iff]
     push Not
     refine exists_congr fun f => and_congr Iff.rfl ?_
-    change _ ↔ x ∈ (chartScheme U).basicOpen (((BigFppfOver.toScheme B S hS).map
-      ((SmallEtale.toOver B S hS X.obj).map (hW₀.from U))).appTop f)
+    show _ ↔ x ∈ (chartScheme U).basicOpen (((BigFppfOver.toScheme B S hS).map
+      ((SmallEtale.toOver B S hS X.1).map (hW₀.from U))).appTop f)
     exact SetLike.ext_iff.1 (Scheme.preimage_basicOpen _ f) x
   refine ⟨l, ?_, ?_⟩
   · rintro U ⟨a, ha, hu⟩
@@ -706,32 +669,31 @@ theorem exists_list_unitLocus_of_isOpenSubspace (hXa : IsAffineSpace B S hS X.ob
     have hsurj : Function.Surjective (chartPointsMap W₀) := by
       intro z
       refine ⟨schemePointsHomeomorph B S hS T₀ (pointsMap B S hS _ i.hom z), ?_⟩
-      change pointsMap B S hS _ i.inv ((schemePointsHomeomorph B S hS T₀).symm
+      show pointsMap B S hS _ i.inv ((schemePointsHomeomorph B S hS T₀).symm
         (schemePointsHomeomorph B S hS T₀ (pointsMap B S hS _ i.hom z))) = z
       rw [Homeomorph.symm_apply_apply]
-      change (pointsMap B S hS _ i.inv ∘ pointsMap B S hS _ i.hom) z = z
+      show (pointsMap B S hS _ i.inv ∘ pointsMap B S hS _ i.hom) z = z
       rw [← pointsMap_comp, i.hom_inv_id, pointsMap_id, id]
     obtain ⟨z, hz⟩ := hsurj (pointsMap B S hS O.toFunctor O.ι y)
     obtain ⟨f, hf, hfz⟩ := (key W₀ z).1 (hz ▸ ⟨y, rfl⟩)
-    let g := (toG f).val (op W₀)
-    let U := openChart B S hS X.obj W₀ ((chartScheme W₀).basicOpen g)
-    let ι := openChartInclusion B S hS X.obj W₀ ((chartScheme W₀).basicOpen g)
+    let g := (toG f).1 (op W₀)
+    let U := openChart B S hS X.1 W₀ ((chartScheme W₀).basicOpen g)
+    let ι := openChartInclusion B S hS X.1 W₀ ((chartScheme W₀).basicOpen g)
     refine ⟨U, ?_, toG f, List.mem_map.2 ⟨f, Finset.mem_toList.2 hf, rfl⟩, ?_⟩
     · rw [range_pointsMap_chartToSpace]
       refine ⟨⟨z, hfz⟩, (chartPointsMap_comp (g := ι) (x := ⟨z, hfz⟩)).trans ?_⟩
       rw [toScheme_map_toOver_map_openChartInclusion]
       exact hz
-    · rw [show (toG f).val (op U) =
-        chartRestrict (hF := X.property) ι g from ((toG f).property ι.op).symm]
-      exact isUnit_chartRestrict_openChartInclusion_basicOpen B S hS X.property W₀ hT₀ g
+    · rw [show (toG f).1 (op U) = chartRestrict (hF := X.2) ι g from ((toG f).2 ι.op).symm]
+      exact isUnit_chartRestrict_openChartInclusion_basicOpen B S hS X.2 W₀ hT₀ g
 
 /-- The open subspace attached to a closed subset `T` of `|X|` by Stacks 03BZ has `Tᶜ` as its set
 of points. -/
-theorem range_pointsMap_openSubspacesOrderIso_symm (T : Set (points B S hS X.obj))
+theorem range_pointsMap_openSubspacesOrderIso_symm (T : Set (points B S hS X.1))
     (hT : IsClosed T) :
     Set.range (pointsMap B S hS _
-      ((openSubspacesOrderIso B S hS X.obj X.property).symm ⟨Tᶜ, hT.isOpen_compl⟩).val.ι) = Tᶜ := by
-  rw [← openSubspacesOrderIso_apply B S hS X.obj X.property, OrderIso.apply_symm_apply]
+      ((openSubspacesOrderIso B S hS X.1 X.2).symm ⟨Tᶜ, hT.isOpen_compl⟩).1.ι) = Tᶜ := by
+  rw [← openSubspacesOrderIso_apply B S hS X.1 X.2, OrderIso.apply_symm_apply]
 
 end UnitLocusPresentation
 

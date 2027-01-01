@@ -115,14 +115,14 @@ lemma isLocalization_atPrime_of_isIso_stalkClosedPointTo {P R : CommRingCat.{u}}
   have : IsIso ρ := ‹_›
   let : Algebra P ((Spec P).presheaf.stalk q) := StructureSheaf.stalkAlgebra P q
   have hmap : CommRingCat.ofHom (algebraMap P ((Spec P).presheaf.stalk q)) ≫ ρ = Φ := by
-    change ((Scheme.ΓSpecIso P).inv ≫ (Spec P).presheaf.germ ⊤ q trivial) ≫ ρ = Φ
+    show ((Scheme.ΓSpecIso P).inv ≫ (Spec P).presheaf.germ ⊤ q trivial) ≫ ρ = Φ
     rw [Category.assoc, Scheme.germ_stalkClosedPointTo_Spec]
     simp
   let : Algebra P R := Φ.hom.toAlgebra
   let ae : ((Spec P).presheaf.stalk q : Type u) ≃ₐ[P] R :=
     AlgEquiv.ofRingEquiv (f := (asIso ρ).commRingCatIsoToRingEquiv)
       (fun r => DFunLike.congr_fun (CommRingCat.hom_ext_iff.mp hmap) r)
-  have : q.asIdeal.IsPrime := q.isPrime
+  have : q.asIdeal.IsPrime := q.2
   have : IsLocalization.AtPrime ((Spec P).presheaf.stalk q) q.asIdeal :=
     StructureSheaf.IsLocalization.to_stalk P q
   exact IsLocalization.isLocalization_of_algEquiv q.asIdeal.primeCompl ae

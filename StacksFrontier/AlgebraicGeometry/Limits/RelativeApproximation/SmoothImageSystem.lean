@@ -73,7 +73,7 @@ private lemma smooth_overPullback_of_isPullback
   have hYsnd : eY.hom ≫ pullback.snd (𝟙 B) b = 𝟙 Y := by simp [eY]
   have hcomm : eX.hom ≫ m = f ≫ eY.hom := by
     apply pullback.hom_ext <;> dsimp [m] <;>
-      simp [reassoc_of% hXfst, hXsnd, hYfst, hYsnd, h.w]
+      simp [pullback.lift_fst, pullback.lift_snd, reassoc_of% hXfst, hXsnd, hYfst, hYsnd, h.w]
   have : MorphismProperty.RespectsIso (@Smooth) :=
     MorphismProperty.IsStableUnderBaseChange.respectsIso
   simpa [Over.pullback, Over.homMk, Over.mk, m] using
@@ -90,8 +90,8 @@ private instance {P : Type v} [Preorder P] (i : P) : Nonempty (IndexTail P i) :=
 private instance {P : Type v} [Preorder P] [IsDirected P (· ≤ ·)] (i : P) :
     IsDirected (IndexTail P i) (· ≤ ·) where
   directed a b := by
-    obtain ⟨m, ham, hbm⟩ := directed_of (· ≤ ·) a.val b.val
-    exact ⟨⟨m, a.property.trans ham⟩, ham, hbm⟩
+    obtain ⟨m, ham, hbm⟩ := directed_of (· ≤ ·) a.1 b.1
+    exact ⟨⟨m, a.2.trans ham⟩, ham, hbm⟩
 
 private instance {P : Type v} [Preorder P] [IsDirected P (· ≤ ·)] [Small.{u} P] (i : P) :
     IsDirected (Shrink.{u} (IndexTail P i)) (· ≤ ·) where
@@ -105,7 +105,7 @@ object. -/
 private noncomputable def indexTailOverEquiv {P : Type v} [Preorder P] (i : P) :
     (IndexTail P i)ᵒᵖ ≌ Over (op i) where
   functor :=
-    { obj := fun j => Over.mk ((homOfLE j.unop.property).op)
+    { obj := fun j => Over.mk ((homOfLE j.unop.2).op)
       map := fun {j k} a => Over.homMk ((homOfLE (leOfHom a.unop)).op)
       map_id _ := Over.OverMorphism.ext (Subsingleton.elim _ _)
       map_comp _ _ := Over.OverMorphism.ext (Subsingleton.elim _ _) }
@@ -222,7 +222,7 @@ private lemma imageTransition_isAffineHom
     {X : Scheme.{u}} {p : X ⟶ D.limitScheme} (G : GoodDiagram D p)
     {j k : Over (op G.index)} (a : j ⟶ k) :
     IsAffineHom ((GoodDiagram.imageSystem G).map a) := by
-  change IsAffineHom (GoodDiagram.imageTransition G a)
+  show IsAffineHom (GoodDiagram.imageTransition G a)
   have := stageTargetMap_isAffineHom D G a
   have : IsAffineHom
       (GoodDiagram.imageTransition G a ≫ (GoodDiagram.stageMap G k).imageι) := by
@@ -251,7 +251,7 @@ private lemma exists_smooth_imageSystem_baseChange
   let k₀ : (Shrink.{u} (IndexTail I GY.index))ᵒᵖ := op (eT ⟨unop j.left, leOfHom j.hom.unop⟩)
   have hk₀ : E.functor.obj k₀ = j :=
     congrArg (fun x : IndexTail I GY.index =>
-      (Over.mk (homOfLE x.property).op : Over (op GY.index))) (eT.symm_apply_apply _)
+      (Over.mk (homOfLE x.2).op : Over (op GY.index))) (eT.symm_apply_apply _)
   exact exists_smooth_baseChange_of_smooth_limitBaseChange_of_equiv E _ _
     (GoodDiagram.isLimit_imageCone D pY GY) k₀ j hk₀ X₀ Y₀ f₀
     (imageTransition_isAffineHom D GY) inferInstance inferInstance inferInstance

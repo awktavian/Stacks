@@ -79,14 +79,14 @@ public theorem exists_affine_covering_refining_etale_cover
     (Scheme.presieve₀_mem_precoverage_iff 𝒰).mp
       (by simpa only [Scheme.etalePrecoverage] using h𝒰)
   let I : Type (u + 1) :=
-    Σ i : 𝒰.I₀, Σ V : T.obj.affineOpens,
-      {U : (𝒰.X i).affineOpens // U.val ≤ (𝒰.f i) ⁻¹ᵁ V.val}
+    Σ i : 𝒰.I₀, Σ V : T.1.affineOpens,
+      {U : (𝒰.X i).affineOpens // U.1 ≤ (𝒰.f i) ⁻¹ᵁ V.1}
   let 𝒱 : PreZeroHypercover.{u + 1} T := {
     I₀ := I
-    X a := B.obj (a.2.2.val.val.toScheme)
-      (affineOpen_etale_size_lt T.property (𝒰.f a.1) (hcover.2 a.1)
-        a.2.1 a.2.2.val a.2.2.property)
-    f a := ⟨a.2.2.val.val.ι ≫ 𝒰.f a.1⟩
+    X a := B.obj (a.2.2.1.1.toScheme)
+      (affineOpen_etale_size_lt T.2 (𝒰.f a.1) (hcover.2 a.1)
+        a.2.1 a.2.2.1 a.2.2.2)
+    f a := ⟨a.2.2.1.1.ι ≫ 𝒰.f a.1⟩
   }
   have h𝒱cover :
       (∀ x, ∃ a : I, x ∈ Set.range ((𝒱.map B.inclusion).f a)) ∧
@@ -96,7 +96,7 @@ public theorem exists_affine_covering_refining_etale_cover
       obtain ⟨V, hV, hxV, -⟩ :=
         exists_isAffineOpen_mem_and_subset (U := ⊤) (x := x) (by simp)
       have hyV : y ∈ (𝒰.f i) ⁻¹ᵁ V := by
-        change 𝒰.f i y ∈ V
+        show 𝒰.f i y ∈ V
         rw [hy]
         exact hxV
       obtain ⟨U, hU, hyU, hUV⟩ := exists_isAffineOpen_mem_and_subset hyV
@@ -110,20 +110,20 @@ public theorem exists_affine_covering_refining_etale_cover
   obtain ⟨β, hX, hf⟩ := hcomb.2
   let χ : (𝒱.map B.inclusion).Hom 𝒰 := {
     s₀ := fun a => a.1
-    h₀ := fun a => a.2.2.val.val.ι
+    h₀ := fun a => a.2.2.1.1.ι
     w₀ _ := rfl
   }
   let θ : (W'.2.map B.inclusion).Hom (𝒱.map B.inclusion) := {
     s₀ := β
     h₀ := fun j => B.inclusion.map (eqToHom (hX j))
     w₀ j := by
-      change B.inclusion.map (eqToHom (hX j)) ≫
+      show B.inclusion.map (eqToHom (hX j)) ≫
           B.inclusion.map (𝒱.f (β j)) = B.inclusion.map (W'.2.f j)
       rw [← Functor.map_comp, hf j]
   }
   refine ⟨W'.2, hW', ⟨θ.comp χ⟩, fun j => ?_⟩
   rw [hX j]
-  exact (β j).2.2.val.property
+  exact (β j).2.2.1.2
 
 end AlgebraicGeometry.BigEtaleSite
 
@@ -135,24 +135,24 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme)
 underlying scheme, an étale arrow of the site belonging to it. This is an induction over the
 generation of the topology by the étale covering families. -/
 private theorem exists_etale_mem_of_saturate
-    {Y : SmallEtale B X.obj X.property} {R : Sieve Y}
-    (hR : (SmallEtale.precoverage B X.obj X.property).Saturate Y R) :
-    ∀ x : (SmallEtale.toScheme B X.obj X.property).obj Y,
-      ∃ (Z : SmallEtale B X.obj X.property) (f : Z ⟶ Y),
-        R f ∧ Etale ((SmallEtale.toScheme B X.obj X.property).map f) ∧
-          x ∈ Set.range ((SmallEtale.toScheme B X.obj X.property).map f).base := by
+    {Y : SmallEtale B X.1 X.property} {R : Sieve Y}
+    (hR : (SmallEtale.precoverage B X.1 X.property).Saturate Y R) :
+    ∀ x : (SmallEtale.toScheme B X.1 X.property).obj Y,
+      ∃ (Z : SmallEtale B X.1 X.property) (f : Z ⟶ Y),
+        R f ∧ Etale ((SmallEtale.toScheme B X.1 X.property).map f) ∧
+          x ∈ Set.range ((SmallEtale.toScheme B X.1 X.property).map f).base := by
   intro x
   induction hR with
   | of Y P hP =>
       obtain ⟨E, hEq, hE⟩ :=
-        (SmallEtale.mem_precoverage_iff B X.obj X.property).mp hP
+        (SmallEtale.mem_precoverage_iff B X.1 X.property).mp hP
       subst P
-      let T := SmallEtale.toScheme B X.obj X.property
+      let T := SmallEtale.toScheme B X.1 X.property
       let E' := E.map T
       have hEtale : E'.presieve₀ ∈ Scheme.etalePrecoverage (T.obj Y) := by
         have hEtaleB : AlgebraicGeometry.IsEtaleCovering
-            ⟨Y.obj.left, E.map (SmallEtale.inclusion B X.obj X.property ⋙
-              BigEtaleOver.forget B X.obj X.property)⟩ := hE.1
+            ⟨Y.obj.left, E.map (SmallEtale.inclusion B X.1 X.property ⋙
+              BigEtaleOver.forget B X.1 X.property)⟩ := hE.1
         simpa [E', T, SmallEtale.toScheme, SmallEtale.inclusion,
           BigEtaleOver.toScheme, BigEtaleOver.forget, AlgebraicGeometry.IsEtaleCovering,
           PreZeroHypercover.map, Functor.comp_map] using hEtaleB
@@ -162,7 +162,7 @@ private theorem exists_etale_mem_of_saturate
   | top Y =>
       exact ⟨Y, 𝟙 Y, by simp, inferInstance, x, by simp⟩
   | pullback Y S hS Z f ih =>
-      let T := SmallEtale.toScheme B X.obj X.property
+      let T := SmallEtale.toScheme B X.1 X.property
       obtain ⟨V, g, hg, hget, ⟨y, hy⟩⟩ := ih ((T.map f).base x)
       have hpb : IsPullback (T.map (pullback.fst g f)) (T.map (pullback.snd g f))
           (T.map g) (T.map f) :=
@@ -173,7 +173,7 @@ private theorem exists_etale_mem_of_saturate
           (PreservesPullback.iso_hom_snd T g f)
       obtain ⟨z, hzf, hzs⟩ := Scheme.exists_preimage_of_isPullback hpb y x hy
       refine ⟨pullback g f, pullback.snd g f, ?_, ?_, z, hzs⟩
-      · change S ((pullback.snd g f) ≫ f)
+      · show S ((pullback.snd g f) ≫ f)
         rw [← pullback.condition]
         exact Sieve.downward_closed S hg (pullback.fst g f)
       · exact MorphismProperty.IsStableUnderBaseChange.of_isPullback
@@ -187,17 +187,17 @@ private theorem exists_etale_mem_of_saturate
         exact MorphismProperty.comp_mem @Etale _ _ hfet hget
       · refine ⟨z, ?_⟩
         rw [Functor.map_comp]
-        change ((SmallEtale.toScheme B X.obj X.property).map g).base
-          (((SmallEtale.toScheme B X.obj X.property).map f).base z) = x
+        show ((SmallEtale.toScheme B X.1 X.property).map g).base
+          (((SmallEtale.toScheme B X.1 X.property).map f).base z) = x
         rw [hz, hy]
 
 /-- Finitely many members of a covering family of an object of the small étale site with
 quasi-compact underlying scheme already form a covering family. -/
-public theorem exists_finset_isCovering_restrictIndex (U : SmallEtale B X.obj X.property)
-    (hU : CompactSpace ((SmallEtale.toScheme B X.obj X.property).obj U))
+public theorem exists_finset_isCovering_restrictIndex (U : SmallEtale B X.1 X.property)
+    (hU : CompactSpace ((SmallEtale.toScheme B X.1 X.property).obj U))
     (V : PreZeroHypercover.{u + 1} U.obj.left) (hV : B.IsCovering ⟨U.obj.left, V⟩) :
     ∃ F : Finset V.I₀,
-      B.IsCovering ⟨U.obj.left, V.restrictIndex (fun i : {i // i ∈ F} => i.val)⟩ := by
+      B.IsCovering ⟨U.obj.left, V.restrictIndex (fun i : {i // i ∈ F} => i.1)⟩ := by
   classical
   have hVambient : (V.map B.inclusion).presieve₀ ∈
       Scheme.etalePrecoverage (B.inclusion.obj U.obj.left) := by
@@ -213,26 +213,26 @@ public theorem exists_finset_isCovering_restrictIndex (U : SmallEtale B X.obj X.
         obtain ⟨i, y, hy⟩ := hcov.1 x
         exact Set.mem_iUnion.mpr ⟨i, y, hy⟩)
   have hcover :
-      ((V.restrictIndex (fun i : {i // i ∈ F} => i.val)).map B.inclusion).presieve₀ ∈
+      ((V.restrictIndex (fun i : {i // i ∈ F} => i.1)).map B.inclusion).presieve₀ ∈
         Scheme.etalePrecoverage (B.inclusion.obj U.obj.left) := by
     refine (Scheme.presieve₀_mem_precoverage_iff _).2 ⟨fun x => ?_, fun i => ?_⟩
     · obtain ⟨i, hi, hx⟩ := Set.mem_iUnion₂.mp (hF (Set.mem_univ x))
       exact ⟨⟨i, hi⟩, hx⟩
-    · have : Etale (((V.restrictIndex (fun i : {i // i ∈ F} => i.val)).map B.inclusion).f i) :=
-        hcov.2 i.val
+    · have : Etale (((V.restrictIndex (fun i : {i // i ∈ F} => i.1)).map B.inclusion).f i) :=
+        hcov.2 i.1
       infer_instance
   exact ⟨F, hcover, (Cardinal.mk_subtype_le _).trans hV.2⟩
 
 /-- A sieve on an object of the small étale site contains every arrow whose underlying morphism
 of schemes factors through the underlying morphism of an arrow of the sieve. -/
-public theorem mem_of_comp_toScheme_map_eq {Y Z U : SmallEtale B X.obj X.property} (S : Sieve U)
+public theorem mem_of_comp_toScheme_map_eq {Y Z U : SmallEtale B X.1 X.property} (S : Sieve U)
     {f : Y ⟶ U} {k : Z ⟶ U} (hk : S k)
-    (w : (SmallEtale.toScheme B X.obj X.property).obj Y ⟶
-      (SmallEtale.toScheme B X.obj X.property).obj Z)
-    (hw : w ≫ (SmallEtale.toScheme B X.obj X.property).map k =
-      (SmallEtale.toScheme B X.obj X.property).map f) : S f := by
-  have hcomp : ∀ {W : SmallEtale B X.obj X.property} (g : W ⟶ U),
-      (SmallEtale.toScheme B X.obj X.property).map g ≫ B.inclusion.map U.obj.hom =
+    (w : (SmallEtale.toScheme B X.1 X.property).obj Y ⟶
+      (SmallEtale.toScheme B X.1 X.property).obj Z)
+    (hw : w ≫ (SmallEtale.toScheme B X.1 X.property).map k =
+      (SmallEtale.toScheme B X.1 X.property).map f) : S f := by
+  have hcomp : ∀ {W : SmallEtale B X.1 X.property} (g : W ⟶ U),
+      (SmallEtale.toScheme B X.1 X.property).map g ≫ B.inclusion.map U.obj.hom =
         B.inclusion.map W.obj.hom := fun g => by
     have hh := congrArg B.inclusion.map g.hom.w
     rw [Functor.map_comp] at hh
@@ -241,17 +241,17 @@ public theorem mem_of_comp_toScheme_map_eq {Y Z U : SmallEtale B X.obj X.propert
     refine ObjectProperty.homMk (Over.homMk (B.inclusion.preimage w) ?_)
     apply B.inclusion.map_injective
     rw [B.inclusion.map_comp, Functor.map_preimage B.inclusion]
-    change w ≫ B.inclusion.map Z.obj.hom = B.inclusion.map Y.obj.hom
+    show w ≫ B.inclusion.map Z.obj.hom = B.inclusion.map Y.obj.hom
     rw [← hcomp k, ← hcomp f, ← hw, Category.assoc]
-  have hmapa : (SmallEtale.toScheme B X.obj X.property).map a = w := by
+  have hmapa : (SmallEtale.toScheme B X.1 X.property).map a = w := by
     dsimp [a]
-    change B.inclusion.map (B.inclusion.preimage w) = w
+    show B.inclusion.map (B.inclusion.preimage w) = w
     exact B.inclusion.map_preimage _
   have ha : a ≫ k = f := by
     apply ObjectProperty.hom_ext
     ext
-    change (SmallEtale.toScheme B X.obj X.property).map (a ≫ k) =
-      (SmallEtale.toScheme B X.obj X.property).map f
+    show (SmallEtale.toScheme B X.1 X.property).map (a ≫ k) =
+      (SmallEtale.toScheme B X.1 X.property).map f
     rw [Functor.map_comp, hmapa, hw]
   rw [← ha]
   exact S.downward_closed hk a
@@ -259,17 +259,17 @@ public theorem mem_of_comp_toScheme_map_eq {Y Z U : SmallEtale B X.obj X.propert
 /-- A covering sieve of an object of the small étale site is refined, in the ambient category of
 schemes, by an étale covering family with affine sources each of whose members factors through an
 arrow of the sieve. -/
-public theorem exists_affine_covering_lifting_mem_topology (U : SmallEtale B X.obj X.property)
-    {S : Sieve U} (hS : S ∈ SmallEtale.topology B X.obj X.property U) :
+public theorem exists_affine_covering_lifting_mem_topology (U : SmallEtale B X.1 X.property)
+    {S : Sieve U} (hS : S ∈ SmallEtale.topology B X.1 X.property U) :
     ∃ V : PreZeroHypercover.{u + 1} U.obj.left, B.IsCovering ⟨U.obj.left, V⟩ ∧
       (∀ i, _root_.AlgebraicGeometry.IsAffine (B.inclusion.obj (V.X i))) ∧
-      ∀ i, ∃ (Z : SmallEtale B X.obj X.property) (k : Z ⟶ U), S k ∧
-        ∃ w : B.inclusion.obj (V.X i) ⟶ (SmallEtale.toScheme B X.obj X.property).obj Z,
-          w ≫ (SmallEtale.toScheme B X.obj X.property).map k = B.inclusion.map (V.f i) := by
-  let T := SmallEtale.toScheme B X.obj X.property
+      ∀ i, ∃ (Z : SmallEtale B X.1 X.property) (k : Z ⟶ U), S k ∧
+        ∃ w : B.inclusion.obj (V.X i) ⟶ (SmallEtale.toScheme B X.1 X.property).obj Z,
+          w ≫ (SmallEtale.toScheme B X.1 X.property).map k = B.inclusion.map (V.f i) := by
+  let T := SmallEtale.toScheme B X.1 X.property
   have hpoint := exists_etale_mem_of_saturate B X ((Precoverage.mem_toGrothendieck_iff).mp hS)
   let I : Type (u + 1) :=
-    {p : Σ Z : SmallEtale B X.obj X.property, Z ⟶ U //
+    {p : Σ Z : SmallEtale B X.1 X.property, Z ⟶ U //
       S p.2 ∧ Etale (T.map p.2)}
   let Q : PreZeroHypercover.{u + 1} (B.inclusion.obj U.obj.left) := {
     I₀ := I
@@ -284,7 +284,7 @@ public theorem exists_affine_covering_lifting_mem_topology (U : SmallEtale B X.o
   obtain ⟨V, hV, ⟨φ⟩, hAffineV⟩ :=
     BigEtaleSite.exists_affine_covering_refining_etale_cover B Q hQ
   exact ⟨V, hV, hAffineV, fun i =>
-    ⟨(φ.s₀ i).val.1, (φ.s₀ i).val.2, (φ.s₀ i).property.1, φ.h₀ i, φ.w₀ i⟩⟩
+    ⟨(φ.s₀ i).1.1, (φ.s₀ i).1.2, (φ.s₀ i).2.1, φ.h₀ i, φ.w₀ i⟩⟩
 
 /-- **A covering sieve of a quasi-compact object of the small étale site is refined by a finite
 covering family with affine sources.** The site's topology is generated by the étale covering
@@ -292,14 +292,14 @@ families, so a covering sieve first has to be shown to contain an étale arrow t
 those arrows are then refined by a family with affine sources, and quasi-compactness of the
 underlying scheme cuts the family down to a finite one. -/
 public theorem exists_finite_affine_refinement_of_mem_topology
-    [CompactSpace X.obj] [QuasiSeparatedSpace X.obj] (U : SmallEtale B X.obj X.property)
-    (hU : CompactSpace ((SmallEtale.toScheme B X.obj X.property).obj U)) :
-    ∀ S ∈ SmallEtale.topology B X.obj X.property U,
+    [CompactSpace X.1] [QuasiSeparatedSpace X.1] (U : SmallEtale B X.1 X.property)
+    (hU : CompactSpace ((SmallEtale.toScheme B X.1 X.property).obj U)) :
+    ∀ S ∈ SmallEtale.topology B X.1 X.property U,
       ∃ 𝒱 : PreZeroHypercover.{u + 1} U,
-        Finite 𝒱.I₀ ∧ 𝒱.sieve₀ ∈ SmallEtale.topology B X.obj X.property U ∧
+        Finite 𝒱.I₀ ∧ 𝒱.sieve₀ ∈ SmallEtale.topology B X.1 X.property U ∧
           𝒱.sieve₀ ≤ S ∧
           ∀ i, _root_.AlgebraicGeometry.IsAffine
-            ((SmallEtale.toScheme B X.obj X.property).obj (𝒱.X i)) := by
+            ((SmallEtale.toScheme B X.1 X.property).obj (𝒱.X i)) := by
   classical
   intro S hS
   obtain ⟨V, hV, hAffineV, hlift⟩ := exists_affine_covering_lifting_mem_topology B X U hS
@@ -311,7 +311,7 @@ public theorem exists_finite_affine_refinement_of_mem_topology
         ((Scheme.presieve₀_mem_precoverage_iff (V.map B.inclusion)).mp hV.1).2 i
       have : Etale (B.inclusion.map U.obj.hom) := U.property
       exact ⟨Over.mk (V.f i ≫ U.obj.hom), by
-        change Etale (B.inclusion.map (V.f i) ≫ B.inclusion.map U.obj.hom)
+        show Etale (B.inclusion.map (V.f i) ≫ B.inclusion.map U.obj.hom)
         infer_instance⟩
     f i := by
       change V.I₀ at i
@@ -321,31 +321,31 @@ public theorem exists_finite_affine_refinement_of_mem_topology
   let K := {i : V.I₀ // i ∈ F}
   let 𝒱 : PreZeroHypercover U := {
     I₀ := K
-    X i := Vsite.X i.val
-    f i := Vsite.f i.val
+    X i := Vsite.X i.1
+    f i := Vsite.f i.1
   }
-  have h𝒱scheme : 𝒱.sieve₀ ∈ SmallEtale.topology B X.obj X.property U := by
-    change (SmallEtale.precoverage B X.obj X.property).Saturate U 𝒱.sieve₀
+  have h𝒱scheme : 𝒱.sieve₀ ∈ SmallEtale.topology B X.1 X.property U := by
+    show (SmallEtale.precoverage B X.1 X.property).Saturate U 𝒱.sieve₀
     apply Precoverage.Saturate.of
     refine ⟨𝒱, rfl, ?_⟩
-    change B.IsCovering ⟨U.obj.left,
-      (𝒱.map (SmallEtale.inclusion B X.obj X.property)).map
-        (BigEtaleOver.forget B X.obj X.property)⟩
+    show B.IsCovering ⟨U.obj.left,
+      (𝒱.map (SmallEtale.inclusion B X.1 X.property)).map
+        (BigEtaleOver.forget B X.1 X.property)⟩
     have hmap :
-        (𝒱.map (SmallEtale.inclusion B X.obj X.property)).map
-          (BigEtaleOver.forget B X.obj X.property) =
-            V.restrictIndex (fun i : K => i.val) := by
+        (𝒱.map (SmallEtale.inclusion B X.1 X.property)).map
+          (BigEtaleOver.forget B X.1 X.property) =
+            V.restrictIndex (fun i : K => i.1) := by
       ext <;> rfl
     rw [hmap]
     exact hF
   have hle : 𝒱.sieve₀ ≤ S := by
     intro Y f hf
     obtain ⟨i, g, rfl⟩ := (Sieve.mem_ofArrows_iff 𝒱.X 𝒱.f f).mp hf
-    obtain ⟨Z, k, hk, w, hw⟩ := hlift i.val
+    obtain ⟨Z, k, hk, w, hw⟩ := hlift i.1
     exact S.downward_closed (mem_of_comp_toScheme_map_eq B X S (f := 𝒱.f i) hk w hw) g
   exact ⟨𝒱, inferInstance, h𝒱scheme, hle, fun i => by
-    change _root_.AlgebraicGeometry.IsAffine (B.inclusion.obj (V.X i.val))
-    exact hAffineV i.val⟩
+    show _root_.AlgebraicGeometry.IsAffine (B.inclusion.obj (V.X i.1))
+    exact hAffineV i.1⟩
 
 /-- **The hypothesis of part (4) of Stacks 0738, for the small étale site.** On a quasi-compact
 quasi-separated scheme, every covering sieve of a quasi-compact quasi-separated object of the small
@@ -355,12 +355,12 @@ objects of the site.
 With this in hand, sections over such an object commute with filtered colimits of sheaves, which
 is what makes a sheaf with a finite presentation by such objects a compact object. -/
 public theorem hasFiniteQuasiCompactCoverings
-    [CompactSpace X.obj] [QuasiSeparatedSpace X.obj] (U : SmallEtale B X.obj X.property)
-    (hU : CompactSpace ((SmallEtale.toScheme B X.obj X.property).obj U))
-    (hQS : QuasiSeparatedSpace ((SmallEtale.toScheme B X.obj X.property).obj U)) :
-    (SmallEtale.topology B X.obj X.property).HasFiniteQuasiCompactCoverings U := by
+    [CompactSpace X.1] [QuasiSeparatedSpace X.1] (U : SmallEtale B X.1 X.property)
+    (hU : CompactSpace ((SmallEtale.toScheme B X.1 X.property).obj U))
+    (hQS : QuasiSeparatedSpace ((SmallEtale.toScheme B X.1 X.property).obj U)) :
+    (SmallEtale.topology B X.1 X.property).HasFiniteQuasiCompactCoverings U := by
   classical
-  let T := SmallEtale.toScheme B X.obj X.property
+  let T := SmallEtale.toScheme B X.1 X.property
   intro S hS
   obtain ⟨𝒱, hfin, hcover, hle, hAffine⟩ :=
     exists_finite_affine_refinement_of_mem_topology B X U hU S hS
@@ -379,7 +379,7 @@ public theorem hasFiniteQuasiCompactCoverings
       ((PreservesPullback.iso T (𝒱.f j) (𝒱.f j')).hom.homeomorph.isCompact_preimage.mpr
         isCompact_univ)
   exact ⟨Wsite, pullback.fst _ _, pullback.snd _ _, IsPullback.of_hasPullback _ _,
-    isQuasiCompactObject_of_compactSpace B X.obj X.property Wsite inferInstance⟩
+    isQuasiCompactObject_of_compactSpace B X.1 X.property Wsite inferInstance⟩
 
 end AlgebraicGeometry.SmallEtale
 

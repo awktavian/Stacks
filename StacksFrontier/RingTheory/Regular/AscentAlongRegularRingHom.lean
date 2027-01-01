@@ -51,6 +51,8 @@ section
 
 section
 
+set_option maxRecDepth 4096
+
 @[expose] public section
 
 open scoped TensorProduct
@@ -83,13 +85,13 @@ public theorem isReduced_of_isRegularRingHom {R : Type u} {S : Type v} [CommRing
     (minimalPrimes.finite_of_isNoetherianRing R).to_subtype
   refine Stacks.Flatness.ReducedFibreAscent.isReduced_of_flat_of_forall_isReduced_fiber (S := S)
     (ι := {q : Ideal R // q ∈ minimalPrimes R}) Subtype.val
-    (hp := fun i ↦ Ideal.IsMinimalPrime.isPrime i.property)
+    (hp := fun i ↦ Ideal.IsMinimalPrime.isPrime i.2)
     (fun r hr ↦ Stacks.Flatness.ReducedFibreAscent.eq_zero_of_forall_mem_minimalPrimes
       fun q hq ↦ hr ⟨q, hq⟩) ?_
   intro i
-  have : i.val.IsPrime := Ideal.IsMinimalPrime.isPrime i.property
-  have : Algebra.IsGeometricallyRegular i.val.ResidueField (i.val.Fiber S) := (hf.2 i.val).2
-  exact isReduced_of_isGeometricallyRegular i.val.ResidueField (i.val.Fiber S)
+  have : i.1.IsPrime := Ideal.IsMinimalPrime.isPrime i.2
+  have : Algebra.IsGeometricallyRegular i.1.ResidueField (i.1.Fiber S) := (hf.2 i.1).2
+  exact isReduced_of_isGeometricallyRegular i.1.ResidueField (i.1.Fiber S)
 
 end
 

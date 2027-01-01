@@ -57,7 +57,6 @@ variable {A B C D : Type*} [Category* A] [Category* B] [Category* C] [Category* 
   [HasInjectiveResolutions A] [HasInjectiveResolutions C] [PreservesFiniteLimits Gp]
   (e : G'p ⋙ F ≅ F' ⋙ Gp)
 
-omit [HasInjectiveResolutions A] [HasInjectiveResolutions C] [PreservesFiniteLimits Gp] in
 /-- The adjoint of the morphism of complexes `F I ⟶ G_*(F' J)` attached to a comparison
 `c : I ⟶ G'_* J` is the mate applied to `I`, followed by `F'` of the adjoint of `c`. -/
 lemma adjointHom_complexMap {I : CochainComplex A ℕ}
@@ -158,7 +157,7 @@ private lemma mapExtendXIso_comp_hom {ι : Type*} {c : ComplexShape ι} (F₁ : 
   cases o with
   | none => exact (isZero_zero _).eq_of_src _ _
   | some a =>
-    change 𝟙 _ = 𝟙 _ ≫ F₂.map (𝟙 _)
+    show 𝟙 _ = 𝟙 _ ≫ F₂.map (𝟙 _)
     rw [F₂.map_id, id_comp]
 
 omit [HasInjectiveResolutions A] [HasInjectiveResolutions C] [EnoughInjectives A]
@@ -196,7 +195,7 @@ theorem isIso_homologyMap_of_isIso_derived_app (τ : F ⋙ G ⟶ G' ⋙ F')
   have h₁ : IsIso ((derived F F' G G' τ eG).app
       (DerivedCategory.Plus.Qh.obj (Stacks.DerivedIndexing.resPlus.obj E))) :=
     (NatTrans.isIso_app_iff_of_iso _ (Stacks.DerivedIndexing.singleIsoResPlusQh.app E)).1 h
-  have : IsIso G'.rightDerivedFunctorPlusUnith := exactUnit_isIso G'
+  have : IsIso G'.rightDerivedFunctorPlusUnit := exactUnit_isIso G'
   rw [isIso_derived_app_Qh_iff F F' G G' τ eG _ inferInstance inferInstance] at h₁
   let q : G'.mapHomotopyCategoryPlus.obj (Stacks.DerivedIndexing.resPlus.obj E) ⟶
       Stacks.DerivedIndexing.resPlus.obj (G'.obj E) :=
@@ -207,23 +206,23 @@ theorem isIso_homologyMap_of_isIso_derived_app (τ : F ⋙ G ⟶ G' ⋙ F')
     have : QuasiIso p := quasiIso_comp _ _
     exact (HomotopyCategory.quotient_map_mem_quasiIso_iff p).2
       ((HomologicalComplex.mem_quasiIso_iff p).2 this)
-  have nat : F'.rightDerivedFunctorPlusUnith.app (G'.mapHomotopyCategoryPlus.obj
+  have nat : F'.rightDerivedFunctorPlusUnit.app (G'.mapHomotopyCategoryPlus.obj
         (Stacks.DerivedIndexing.resPlus.obj E)) ≫
         F'.rightDerivedFunctorPlus.map (DerivedCategory.Plus.Qh.map q) =
       DerivedCategory.Plus.Qh.map (F'.mapHomotopyCategoryPlus.map q) ≫
-        F'.rightDerivedFunctorPlusUnith.app (Stacks.DerivedIndexing.resPlus.obj (G'.obj E)) :=
-    (F'.rightDerivedFunctorPlusUnith.naturality q).symm
+        F'.rightDerivedFunctorPlusUnit.app (Stacks.DerivedIndexing.resPlus.obj (G'.obj E)) :=
+    (F'.rightDerivedFunctorPlusUnit.naturality q).symm
   have h₂ : IsIso (DerivedCategory.Plus.Qh.map
       ((mapPlus τ).app (Stacks.DerivedIndexing.resPlus.obj E) ≫
       F'.mapHomotopyCategoryPlus.map q)) := by
     have e₃ : DerivedCategory.Plus.Qh.map ((mapPlus τ).app (Stacks.DerivedIndexing.resPlus.obj E) ≫
         F'.mapHomotopyCategoryPlus.map q) ≫
-          F'.rightDerivedFunctorPlusUnith.app (Stacks.DerivedIndexing.resPlus.obj (G'.obj E)) =
+          F'.rightDerivedFunctorPlusUnit.app (Stacks.DerivedIndexing.resPlus.obj (G'.obj E)) =
         (DerivedCategory.Plus.Qh.map ((mapPlus τ).app (Stacks.DerivedIndexing.resPlus.obj E)) ≫
-          F'.rightDerivedFunctorPlusUnith.app (G'.mapHomotopyCategoryPlus.obj
+          F'.rightDerivedFunctorPlusUnit.app (G'.mapHomotopyCategoryPlus.obj
             (Stacks.DerivedIndexing.resPlus.obj E))) ≫
           F'.rightDerivedFunctorPlus.map (DerivedCategory.Plus.Qh.map q) := by
-      refine (congrArg (· ≫ F'.rightDerivedFunctorPlusUnith.app
+      refine (congrArg (· ≫ F'.rightDerivedFunctorPlusUnit.app
         (Stacks.DerivedIndexing.resPlus.obj (G'.obj E)))
           (DerivedCategory.Plus.Qh.map_comp _ _)).trans ?_
       refine (Category.assoc _ _ _).trans ?_
@@ -232,11 +231,11 @@ theorem isIso_homologyMap_of_isIso_derived_app (τ : F ⋙ G ⟶ G' ⋙ F')
       exact (Category.assoc _ _ _).symm
     have h₃ : IsIso (DerivedCategory.Plus.Qh.map ((mapPlus τ).app
         (Stacks.DerivedIndexing.resPlus.obj E) ≫ F'.mapHomotopyCategoryPlus.map q) ≫
-          F'.rightDerivedFunctorPlusUnith.app (Stacks.DerivedIndexing.resPlus.obj (G'.obj E))) := by
+          F'.rightDerivedFunctorPlusUnit.app (Stacks.DerivedIndexing.resPlus.obj (G'.obj E))) := by
       rw [e₃]
       infer_instance
     exact IsIso.of_isIso_comp_right _
-      (F'.rightDerivedFunctorPlusUnith.app (Stacks.DerivedIndexing.resPlus.obj (G'.obj E)))
+      (F'.rightDerivedFunctorPlusUnit.app (Stacks.DerivedIndexing.resPlus.obj (G'.obj E)))
   let ψ := (NatTrans.mapHomologicalComplex τ _).app (I.extend emb) ≫
     (F'.mapHomologicalComplex _).map p
   have h₄ : IsIso (homologyMap ψ (n : ℤ)) :=

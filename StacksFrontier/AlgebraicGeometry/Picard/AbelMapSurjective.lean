@@ -106,24 +106,24 @@ theorem exists_isInvertible_of_mem (T : BigFppfOver B (Spec (.of k)) hk)
       (hL : Stacks.SheafOfModules.IsInvertible (baseChange B hX hk f T).presheaf
         (Stacks.RingedSpace.structureIsSheaf (baseChange B hX hk f T).toRingedSpace) L),
       (toPicardFunctor B hX hk f).app (op T) (Stacks.SheafOfModules.picardClass _ _ L hL) =
-          y.val ∧
+          y.1 ∧
         HasFibreEuler B hX hk f T L (d + 1 - genus (B.inclusion.map f)) := by
   have hOiso : ∀ U : BigFppfOver B (Spec (.of k)) hk,
       IsIso (Stacks.PicardFunctor.baseChangeProj B hX hk f U).toLRSHom.toHom.c := fun U =>
     isIso_c_baseChange_of_isCurve_of_section (B.inclusion.map f) σ hσ (B.inclusion.map U.hom)
   obtain ⟨c, hc⟩ :=
-    Stacks.PicardFunctor.surjective_toPicardFunctorHom B hX hk f σ hσ hOiso T y.val
+    Stacks.PicardFunctor.surjective_toPicardFunctorHom B hX hk f σ hσ hOiso T y.1
   obtain ⟨L, hL, rfl⟩ := Stacks.SheafOfModules.exists_picardClass_eq _ _ c
   refine ⟨L, hL, hc, (hP T L hL).1 ?_⟩
   rw [← Stacks.PicardFunctor.toPicardFunctorHom_apply, hc]
-  exact y.property
+  exact y.2
 
 /-- Over a field, if the fibre Euler characteristic of an invertible module `L` on a curve of
 genus `g` is `n`, then `deg L = n - 1 + g`. -/
 private theorem invertibleCurveDegree_eq_of_fibreCohomology {K : Type u} [Field K] {Z : Scheme.{u}}
     (fZ : Z ⟶ Spec (.of K)) [IsProper fZ] [IsIso ((Scheme.ΓSpecIso (.of K)).inv ≫ fZ.appTop)]
     (hdim : topologicalKrullDim Z ≤ 1) (L : Z.Modules) [L.IsQuasicoherent]
-    [AlgebraicGeometry.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property L]
+    [AlgebraicGeometry.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 L]
     (s : Spec (.of K)) {n : ℤ}
     (hχ : (Module.finrank ((Spec (.of K)).residueField s) (fibreCohomology fZ L s 0) : ℤ) -
       Module.finrank ((Spec (.of K)).residueField s) (fibreCohomology fZ L s 1) = n) :
@@ -137,7 +137,7 @@ private theorem invertibleCurveDegree_eq_of_fibreCohomology {K : Type u} [Field 
     (isZero_cohomologyOverField_of_two_le' K fZ hdim _),
     finrank_cohomologyOverField_unit_zero_eq_one fZ,
     ← genus_eq_finrank_cohomologyOverField_unit_one' K fZ]
-  change (Module.finrank K (cohomologyOverField K fZ L 0) : ℤ) -
+  show (Module.finrank K (cohomologyOverField K fZ L 0) : ℤ) -
     Module.finrank K (cohomologyOverField K fZ L 1) - _ = _
   rw [hχ']
   ring
@@ -153,7 +153,7 @@ omit [IsProjectiveVariety k (B.inclusion.map f)] in
 private theorem exists_comp_abelMap_eq {T : BigFppfOver B (Spec (.of k)) hk} (a : T ⟶ Pd)
     (D : Stacks.Hilbert.HilbertFamily (Over.mk (B.inclusion.map f))
       (Over.mk (B.inclusion.map T.hom)) d)
-    (hD : (toPicardFunctor B hX hk f).app (op T) D.picardClass = (R.homEquiv a).val) :
+    (hD : (toPicardFunctor B hX hk f).app (op T) D.picardClass = (R.homEquiv a).1) :
     ∃ b : T ⟶ H, b ≫ abelMap B hX hk f hP H hH R = a := by
   let h := hH.family.symm D
   let b : T ⟶ H := Over.homMk (B.inclusion.preimage h.left)
@@ -201,7 +201,7 @@ theorem surjective_abelMap (hdg : genus (B.inclusion.map f) ≤ d) :
     genus_baseChange k K _ fT (B.inclusion.map f) hZ
   have := Stacks.Picard.isQuasicoherent_of_isInvertible L hL
   have hL' : AlgebraicGeometry.SheafOfModules.IsInvertible
-      (baseChange B hX hk f T).presheaf (baseChange B hX hk f T).ringCatSheaf.property L :=
+      (baseChange B hX hk f T).presheaf (baseChange B hX hk f T).ringCatSheaf.2 L :=
     (Stacks.InvertiblePullback.stacksIsInvertible_iff_algebraicGeometryIsInvertible _ _ _).mp hL
   obtain ⟨s⟩ : Nonempty (Spec (.of K)) := inferInstance
   have hdeg : invertibleCurveDegree K fT hdim L = d := by

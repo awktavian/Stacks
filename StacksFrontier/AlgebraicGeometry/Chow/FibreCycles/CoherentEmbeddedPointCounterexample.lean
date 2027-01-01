@@ -97,9 +97,9 @@ theorem nontrivial_quotSMulTop_iff {A M : Type*} [CommRing A] [IsLocalRing A] [A
       rw [Submodule.ideal_span_singleton_smul]
       exact htop.ge
     have hbot : (⊤ : Submodule A M) = ⊥ :=
-      Submodule.eq_bot_of_le_smul_of_le_jacobson (Ideal.span {t}) ⊤ Module.Finite.fg_top hle
+      Submodule.eq_bot_of_le_smul_of_le_jacobson_bot (Ideal.span {t}) ⊤ Module.Finite.fg_top hle
         ((Ideal.span_le.mpr (Set.singleton_subset_iff.mpr ht)).trans
-          (IsLocalRing.ringJacobson_eq_maximalIdeal A).ge)
+          (IsLocalRing.maximalIdeal_le_jacobson ⊥))
     obtain ⟨a, b, hab⟩ := hM
     rw [Submodule.eq_bot_iff] at hbot
     exact hab ((hbot a Submodule.mem_top).trans (hbot b Submodule.mem_top).symm)
@@ -252,7 +252,7 @@ theorem cycleAssociatedToCoherentSheaf_infinityFibreModule_fieldZeroSectionSheaf
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun y => ?_)
   rw [cycleAssociatedToCoherentSheaf_apply (fieldChowSituation K) (𝟙 (fieldChowSituation K).S)
     (infinityFibreModule (𝟙 (fieldChowSituation K).S) (fieldZeroSectionSheaf K)) 0 hInf y,
-    ite_eq_right fun h => notMem_supp_infinityFibreModule_fieldZeroSectionSheaf K y h.1]
+    if_neg fun h => notMem_supp_infinityFibreModule_fieldZeroSectionSheaf K y h.1]
   rfl
 
 /-- **The `0`-cycle of the zero fibre does not vanish.** The support of the zero fibre is the

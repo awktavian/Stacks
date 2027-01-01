@@ -118,7 +118,7 @@ theorem exists_eq_chartTwist_comp_chartPairIncl (hchar : (2 : k) ≠ 0)
   -- the affine line is irreducible, so one piece is empty
   have _hirr : IrreducibleSpace
       ((BigFppfOver.toScheme B (Spec (.of k)) hk).obj (affineLineChart k B hk)) := by
-    change IrreducibleSpace (affineLine k).left
+    show IrreducibleSpace (affineLine k).left
     exact irreducibleSpace_affineLine k
   have hopen : ∀ b, IsOpen (Set.range
       ((BigFppfOver.toScheme B (Spec (.of k)) hk).map (p b))) := fun b =>
@@ -172,7 +172,7 @@ theorem chartNeg_comp_affineLineSquareChart :
     chartNeg k B hk ≫ affineLineSquareChart k B hk = affineLineSquareChart k B hk := by
   refine (Over.post (X := B.obj hk) B.inclusion).map_injective ?_
   rw [Functor.map_comp, post_chartNeg]
-  change affineLineNeg k ≫ affineLineSquareOver k B hk = affineLineSquareOver k B hk
+  show affineLineNeg k ≫ affineLineSquareOver k B hk = affineLineSquareOver k B hk
   rw [affineLineSquareOver_eq]
   exact affineLineNeg_comp_affineLineSquare k
 
@@ -233,8 +233,7 @@ theorem false_of_isPullback_squaringMap_of_iso (hchar : (2 : k) ≠ 0)
       yoneda.map m ≫ coveringMorphism k B hk = yoneda.map m' ≫ coveringMorphism k B hk →
       m = m' := by
     intro Z m m' h₁ h₂
-    refine yoneda.map_injective ((@cancel_mono _ _ _ _ _ ψ.hom (IsIso.mono_of_iso _)).mp
-      (hpb.hom_ext ?_ ?_))
+    refine yoneda.map_injective ((cancel_mono ψ.hom).mp (hpb.hom_ext ?_ ?_))
     · simpa only [Category.assoc] using h₁
     · simpa only [Category.assoc, hψ] using h₂
   -- `g false` precomposed with negation lies over the squaring map
@@ -353,7 +352,7 @@ theorem not_essSurj_spacesBaseChange_squaringMap (hchar : (2 : k) ≠ 0) :
   obtain ⟨V, ⟨e⟩⟩ := hes.mem_essImage (doubledLineEtale k B hk hchar)
   set F := Space.spacesBaseChange B (Spec (.of k)) hk (squaringSpaceHom k B hk hchar)
   have hpb := AlgebraicSpaces.isPullback_hom B (Spec (.of k)) hk (F.isPullback V)
-  let e₁ : (F.functor.obj V).obj ≅ (doubledLineEtale k B hk hchar).obj :=
+  let e₁ : (F.functor.obj V).1 ≅ (doubledLineEtale k B hk hchar).1 :=
     (Space.SpacesEtale.inclusion B (Spec (.of k)) hk _).mapIso e
   let e₂ := (Over.forget _).mapIso e₁
   refine false_of_isPullback_squaringMap_of_iso k B hk hchar hpb

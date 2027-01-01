@@ -74,18 +74,6 @@ having the cardinality of `k × k` (`AlgebraicGeometry.Space.contains_spec_dualN
 * [Stacks Project, Tag 04KF](https://stacks.math.columbia.edu/tag/04KF)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.additive_representedAssociatedModule
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance]
-  AlgebraicGeometry.Space.preservesFiniteColimits_representedAssociatedModule
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAssociatedModule
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -102,7 +90,7 @@ the dual numbers have the cardinality of `k × k`. -/
 theorem contains_spec_dualNumber (hk : B.Contains (Spec (.of k))) :
     B.Contains (Spec (.of (DualNumber k))) :=
   Scheme.size_Spec_lt_of_mk_le_max B.aleph0_lt_cutoff B.cutoff_isStrongPrelimit hk (by
-    change Cardinal.mk (k × k) ≤ _
+    show Cardinal.mk (k × k) ≤ _
     rw [Cardinal.mk_prod, Cardinal.lift_id]
     exact (Cardinal.mul_le_max _ _).trans (by simp [le_total]))
 
@@ -129,8 +117,7 @@ def dualNumberSchemeIso :
 /-- The residue field of `k[ε]`, as a module on the small étale site of `Spec k[ε]`: the module
 associated with the quasi-coherent module `k̃` on `Spec k[ε]`. -/
 def dualNumberResidueModule :
-    Modules.{u, u} B S hS (dualNumberSpace B S hS k hk b).obj (dualNumberSpace B S hS k hk
-        b).property :=
+    Modules.{u, u} B S hS (dualNumberSpace B S hS k hk b).1 (dualNumberSpace B S hS k hk b).2 :=
   (representedAssociatedModule B S hS (dualNumberOver B S hS k hk b)
       (isAlgebraicSpace_yoneda B S hS _)).obj
     ((Scheme.Modules.restrictFunctor (dualNumberSchemeIso B S hS k hk b).hom).obj
@@ -139,7 +126,7 @@ def dualNumberResidueModule :
 
 /-- `Spec k[ε]` is locally Noetherian, as an algebraic space. -/
 theorem hasEtaleLocalProperty_isLocallyNoetherian_dualNumberSpace :
-    HasEtaleLocalProperty B S hS (dualNumberSpace B S hS k hk b).obj
+    HasEtaleLocalProperty B S hS (dualNumberSpace B S hS k hk b).1
       (fun V : Scheme.{u} ↦ IsLocallyNoetherian V) :=
   hasEtaleLocalProperty_of_representable B S hS _ _ (dualNumberOver B S hS k hk b) (Iso.refl _)
     (by change IsLocallyNoetherian (Spec (CommRingCat.of (DualNumber k))); infer_instance)
@@ -214,7 +201,7 @@ theorem faithfullyFlat_dualNumberStalkRingHom
     (dualNumberSchemeIso B S hS k hk b).hom.appTop.hom.comp
       (Scheme.ΓSpecIso (CommRingCat.of (DualNumber k))).inv.hom
   have : IsIso (dualNumberSchemeIso B S hS k hk b).hom.appTop := by
-    change IsIso (𝟙 _)
+    show IsIso (𝟙 _)
     infer_instance
   have hγ : Function.Bijective γ :=
     (ConcreteCategory.bijective_of_isIso (dualNumberSchemeIso B S hS k hk b).hom.appTop).comp
@@ -259,14 +246,14 @@ theorem isFinitePresentation_dualNumberSpaceMap :
 
 section Derived
 
-variable [HasDerivedCategory.{d} (Modules.{u, u} B S hS (dualNumberSpace B S hS k hk b).obj
-  (dualNumberSpace B S hS k hk b).property)]
+variable [HasDerivedCategory.{d} (Modules.{u, u} B S hS (dualNumberSpace B S hS k hk b).1
+  (dualNumberSpace B S hS k hk b).2)]
 
 /-- **The residue field of `k[ε]`, sheafified on the small étale site of `Spec k[ε]` and placed in
 degree zero.** -/
 abbrev dualNumberResidueComplex :
-    DerivedCategory (Modules.{u, u} B S hS (dualNumberSpace B S hS k hk b).obj
-      (dualNumberSpace B S hS k hk b).property) :=
+    DerivedCategory (Modules.{u, u} B S hS (dualNumberSpace B S hS k hk b).1
+      (dualNumberSpace B S hS k hk b).2) :=
   (DerivedCategory.singleFunctor _ 0).obj (dualNumberResidueModule B S hS k hk b)
 
 /-- The residue complex of `Spec k[ε]` is bounded: it is concentrated in degree zero. -/
@@ -278,8 +265,8 @@ theorem isBounded_dualNumberResidueComplex :
 /-- The residue complex of `Spec k[ε]` is pseudo-coherent: it is a coherent module in a single
 degree, on a locally Noetherian algebraic space. -/
 theorem isPseudoCoherent_dualNumberResidueComplex :
-    (smallEtaleRingedSite B S hS (dualNumberSpace B S hS k hk b).obj
-      (dualNumberSpace B S hS k hk b).property).IsPseudoCoherent
+    (smallEtaleRingedSite B S hS (dualNumberSpace B S hS k hk b).1
+      (dualNumberSpace B S hS k hk b).2).IsPseudoCoherent
         (dualNumberResidueComplex B S hS k hk b) := by
   let M := dualNumberResidueModule B S hS k hk b
   let K := (HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj M
@@ -345,9 +332,8 @@ and that stalk is the residue field of `k[ε]` base changed to `𝒪_{x̄}`
 faithfully flat over `k[ε]`, perfectness descends (Stacks 068T), and the residue field of `k[ε]`
 is not a perfect module. -/
 theorem not_isPerfect_dualNumberResidueComplex :
-    ¬ (smallEtaleRingedSite B S hS (dualNumberSpace B S hS k hk b).obj
-      (dualNumberSpace B S hS k hk b).property).IsPerfect (dualNumberResidueComplex B S hS k
-          hk b) := by
+    ¬ (smallEtaleRingedSite B S hS (dualNumberSpace B S hS k hk b).1
+      (dualNumberSpace B S hS k hk b).2).IsPerfect (dualNumberResidueComplex B S hS k hk b) := by
   intro hE
   obtain ⟨x, -, -, -⟩ := exists_geo_lift_at_chart_point B S hS
     (yoneda.obj (dualNumberOver B S hS k hk b)) (selfChart B S hS (dualNumberOver B S hS k hk b))
@@ -356,10 +342,10 @@ theorem not_isPerfect_dualNumberResidueComplex :
     (CommRingCat.of (DualNumber k)) (dualNumberSchemeIso B S hS k hk b)
   let M := ModuleCat.of (CommRingCat.of (DualNumber k)) (IsLocalRing.ResidueField (DualNumber k))
   let : HasDerivedCategory (ModuleCat.{u}
-      (((etaleSitePoint B S hS (dualNumberSpace B S hS k hk b).obj x
-        (dualNumberSpace B S hS k hk b).property).presheafFiber (A := CommRingCat.{u})).obj
-          (smallEtaleRingedSite B S hS (dualNumberSpace B S hS k hk b).obj
-            (dualNumberSpace B S hS k hk b).property).O.obj)) :=
+      (((etaleSitePoint B S hS (dualNumberSpace B S hS k hk b).1 x
+        (dualNumberSpace B S hS k hk b).2).presheafFiber (A := CommRingCat.{u})).obj
+          (smallEtaleRingedSite B S hS (dualNumberSpace B S hS k hk b).1
+            (dualNumberSpace B S hS k hk b).2).O.obj)) :=
     HasDerivedCategory.standard _
   let : HasDerivedCategory (ModuleCat.{u}
       (((etaleSitePoint B S hS (yoneda.obj (dualNumberOver B S hS k hk b)) x
@@ -374,8 +360,7 @@ theorem not_isPerfect_dualNumberResidueComplex :
     HasDerivedCategory.standard _
   have hP := RingedSite.isPerfect_singleFunctor_moduleStalk_of_isPerfect
     (hR := HasDerivedCategory.standard _)
-    (etaleSitePoint B S hS (dualNumberSpace B S hS k hk b).obj x
-        (dualNumberSpace B S hS k hk b).property)
+    (etaleSitePoint B S hS (dualNumberSpace B S hS k hk b).1 x (dualNumberSpace B S hS k hk b).2)
     _ hE
   let e := (DerivedCategory.singleFunctor _ 0).mapIso
         ((representedAffineAssociatedModuleStalkIso B S hS (dualNumberOver B S hS k hk b) x
@@ -400,9 +385,8 @@ theorem isRelativelyPerfect_dualNumberResidueComplex_and_not_isPerfect :
         (isFlat_toFieldSpace B S hS k hk b _)
         (isLocallyOfFinitePresentation_dualNumberSpaceMap B S hS k hk b)
         (dualNumberResidueComplex B S hS k hk b) ∧
-      ¬ (smallEtaleRingedSite B S hS (dualNumberSpace B S hS k hk b).obj
-        (dualNumberSpace B S hS k hk b).property).IsPerfect (dualNumberResidueComplex B S hS
-            k hk b) :=
+      ¬ (smallEtaleRingedSite B S hS (dualNumberSpace B S hS k hk b).1
+        (dualNumberSpace B S hS k hk b).2).IsPerfect (dualNumberResidueComplex B S hS k hk b) :=
   ⟨isRelativelyPerfect_dualNumberResidueComplex B S hS k hk b,
     not_isPerfect_dualNumberResidueComplex B S hS k hk b⟩
 

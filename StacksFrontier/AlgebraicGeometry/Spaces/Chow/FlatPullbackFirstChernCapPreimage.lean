@@ -171,7 +171,7 @@ theorem flatPullbackMult_preimageComponentImage
         (preimageComponentImage sX hX sY hY f W V) =
       preimageFlatPullbackMult D sX hX sY hY f hbase r hflat hr W V := by
   have htop := deltaDimension_top_integralClosedSubspace D sY W hY
-  have h := congrArg (fun c => c.val (preimageComponentImage sX hX sY hY f W V))
+  have h := congrArg (fun c => c.1 (preimageComponentImage sX hX sY hY f W V))
     (flatPullbackMap_integralClosedSubspacePushforward_eq_closedPushforward D sX hX sY hY f hbase r
       hflat hr W (deltaDimension D sY W) (deltaDimension D sY W + (r : ℤ)) rfl
       (integralCycle D (W.subspace.ι ≫ sY) (deltaDimension D sY W)
@@ -203,13 +203,13 @@ theorem integralClosedSubspacePushforward_preimageComponentImage_coe {m : ℤ}
     (integralClosedSubspacePushforward D sX hX (preimageComponentImage sX hX sY hY f W V) m
         (IntegralClosedSubspace.pushforwardCycleTransport D sX hX
           (isClosedSubspace_preimage_integralClosedSubspace D sX hX sY hY f W).1
-          (isClosedSubspace_preimage_integralClosedSubspace D sX hX sY hY f W).2 V m d)).val =
+          (isClosedSubspace_preimage_integralClosedSubspace D sX hX sY hY f W).2 V m d)).1 =
       cycleClosedPushforward D hX.1
         (isClosedSubspace_preimage_integralClosedSubspace D sX hX sY hY f W).1
         (D.isDecentSpace_of_isGood sX hX)
         (isClosedSubspace_preimage_integralClosedSubspace D sX hX sY hY f W).2
         (integralClosedSubspacePushforward D ((W.subspace.preimage f).ι ≫ sX)
-          (isGood_ι_preimage_integralClosedSubspace D sX hX sY hY f W) V m d).val := by
+          (isGood_ι_preimage_integralClosedSubspace D sX hX sY hY f W) V m d).1 := by
   have hP := isClosedSubspace_preimage_integralClosedSubspace D sX hX sY hY f W
   have hPdec : IsDecentSpace D.site D.base D.base_mem (W.subspace.preimage f).toFunctor :=
     D.isDecentSpace_of_isGood _ (isGood_ι_preimage_integralClosedSubspace D sX hX sY hY f W)
@@ -219,13 +219,13 @@ theorem integralClosedSubspacePushforward_preimageComponentImage_coe {m : ℤ}
     (preimageComponentImage sX hX sY hY f W V).isIntegralSpace.isDecentSpace
     (isClosedImmersion_of_isIso D.site D.base D.base_mem
       (preimageComponentIso sX hX sY hY f W V).hom)
-    (preimageComponentImage sX hX sY hY f W V).isClosedSubspace.2 d.val).symm ?_
+    (preimageComponentImage sX hX sY hY f W V).isClosedSubspace.2 d.1).symm ?_
   refine Eq.trans ?_ (cycleClosedPushforward_comp D hX.1 hP.1 V.isClosedSubspace.1
-    (D.isDecentSpace_of_isGood sX hX) hPdec V.isClosedSubspace.2 hP.2 d.val)
+    (D.isDecentSpace_of_isGood sX hX) hPdec V.isClosedSubspace.2 hP.2 d.1)
   exact cycleClosedPushforward_congr D hX.1 V.isClosedSubspace.1
     (D.isDecentSpace_of_isGood sX hX) _ _
     (IntegralClosedSubspace.pushforwardIso_hom_comp_ι D.site D.base D.base_mem hX.1 hP.1
-      (D.isDecentSpace_of_isGood sX hX) hP.2 V) d.val
+      (D.isDecentSpace_of_isGood sX hX) hP.2 V) d.1
 
 /-- An integral closed subspace of `f^{-1}(W)` occurring in `h^*[W]` has δ-dimension `r` more than
 `W`. -/
@@ -306,7 +306,7 @@ theorem flatPullbackMult_preimageComponentImage_eq_geometricLength
   (closedSubspaceCycle_apply_closedSubspaceComponentImage D sX hX _
     (isClosedSubspace_preimage_integralClosedSubspace D sX hX sY hY f W) _
     (deltaDimensionSubspace_preimage_integralClosedSubspace_le D sX hX sY hY f hbase r hflat hr W)
-    V).trans (ite_eq_left hV)
+    V).trans (if_pos hV)
 
 include hbase hflat hr in
 /-- **An integral closed subspace of `f^{-1}(W)` of the maximal δ-dimension is an irreducible
@@ -341,8 +341,8 @@ theorem mem_irreducibleComponents_of_deltaDimension_preimageComponentImage
     rw [Set.mem_preimage, ← h2, hC, ← h1]
     exact (Subtype.val_injective.mem_set_image).symm
   rw [← hpre]
-  refine preimage_mem_irreducibleComponents C.property e.isOpenEmbedding ?_
-  obtain ⟨c, hc⟩ := C.property.1.1
+  refine preimage_mem_irreducibleComponents C.2 e.isOpenEmbedding ?_
+  obtain ⟨c, hc⟩ := C.2.1.1
   exact ⟨c, hc, e.surjective c⟩
 
 /-- **The defect at `W` is rationally equivalent to zero inside `f^{-1}(W)`, given the expansion
@@ -389,7 +389,7 @@ theorem isRationallyEquivalentToZeroWithinCanonical_zsmul_flatChernDefect_of_fin
         (W.subspace.fromPreimage f) (fromPreimage_comp_ι_comp D sX sY f hbase W) r
         (isFlat_and_hasRelativeDimension_fromPreimage D sX hX sY hY f hbase r hflat hr W).1
         (isFlat_and_hasRelativeDimension_fromPreimage D sX hX sY hY f hbase r hflat hr W).2
-        k (k + (r : ℤ)) rfl (canonicalFirstChernRule D sY hY L hL k W hW)).val Z =
+        k (k + (r : ℤ)) rfl (canonicalFirstChernRule D sY hY L hL k W hW)).1 Z =
       ∑ᶠ j, n j *
         (integralClosedSubspacePushforward D ((W.subspace.preimage f).ι ≫ sX)
           (isGood_ι_preimage_integralClosedSubspace D sX hX sY hY f W) (V j) (k + (r : ℤ))
@@ -402,7 +402,7 @@ theorem isRationallyEquivalentToZeroWithinCanonical_zsmul_flatChernDefect_of_fin
             (modulePullbackInvertible (g j) (integralClosedSubspaceRestrict D sY hY L W)
               (isInvertibleModule_integralClosedSubspaceRestrict D sY hY L hL W))
             (σ j) (hσ j)
-            (deltaDimensionClosed_preimageComponent D sX hX sY hY f W (V j) (hVdim j)))).val Z)
+            (deltaDimensionClosed_preimageComponent D sX hX sY hY f W (V j) (hVdim j)))).1 Z)
     (a : ℤ) :
     IsRationallyEquivalentToZeroWithinCanonical.{u + 1} D sX hX (k + (r : ℤ))
       (a • flatChernDefect D sX hX sY hY f hbase r hflat hr k
@@ -456,25 +456,25 @@ theorem isRationallyEquivalentToZeroWithinCanonical_zsmul_flatChernDefect_of_fin
       sY hY f L W (V j) hL (k + (r : ℤ)) (g j) (hg j) (hdim j) (σ j) (hσ j) _ _
   refine Subtype.ext (funext fun T => ?_)
   have hA : (flatPullbackMap D sX hX sY hY f hbase r hflat hr k (k + (r : ℤ)) rfl
-      (firstChernComponentCycle D sY hY k (canonicalFirstChernRule D sY hY L hL k) W)).val T =
+      (firstChernComponentCycle D sY hY k (canonicalFirstChernRule D sY hY L hL k) W)).1 T =
       ∑ᶠ j, n j *
         (integralClosedSubspacePushforward D sX hX (V' j) (k + (r : ℤ))
           (IntegralClosedSubspace.pushforwardCycleTransport D sX hX hP.1 hP.2 (V j) (k + (r : ℤ))
-            (d j))).val T := by
+            (d j))).1 T := by
     rw [firstChernComponentCycle_of_deltaDimension_eq D sY hY k _ hW,
       flatPullbackMap_integralClosedSubspacePushforward_eq_closedPushforward D sX hX sY hY f hbase r
         hflat hr W k (k + (r : ℤ)) rfl]
     change cycleClosedPushforward D hX.1 hP.1 hdec hP.2 _ T = _
     rw [cycleClosedPushforward_apply_of_eq_finsum D hX.1 hP.1 hdec hP.2 n
-      (fun j => (integralClosedSubspacePushforward D _ hPg (V j) (k + (r : ℤ)) (d j)).val) _ hsum T]
+      (fun j => (integralClosedSubspacePushforward D _ hPg (V j) (k + (r : ℤ)) (d j)).1) _ hsum T]
     exact finsum_congr fun j => by
       rw [integralClosedSubspacePushforward_preimageComponentImage_coe]
   have hB : (firstChernCapCycleMap D sX hX (k + (r : ℤ))
       (canonicalFirstChernRule D sX hX N hN (k + (r : ℤ)))
       (flatPullbackMap D sX hX sY hY f hbase r hflat hr (k + 1) (k + (r : ℤ) + 1) (by ring)
-        (integralCycle D sY (k + 1) W hW))).val T =
+        (integralCycle D sY (k + 1) W hW))).1 T =
       ∑ᶠ j, n j * (firstChernComponentCycle D sX hX (k + (r : ℤ))
-        (canonicalFirstChernRule D sX hX N hN (k + (r : ℤ))) (V' j)).val T := by
+        (canonicalFirstChernRule D sX hX N hN (k + (r : ℤ))) (V' j)).1 T := by
     rw [firstChernCapCycleMap_apply, finsum_congr fun T' => by
       rw [flatPullbackMap_integralCycle D sX hX sY hY f hbase r hflat hr (k + 1)
         (k + (r : ℤ) + 1) (by ring) W hW T']]
@@ -493,26 +493,26 @@ theorem isRationallyEquivalentToZeroWithinCanonical_zsmul_flatChernDefect_of_fin
   have hfx : (Function.support fun j => n j *
       (integralClosedSubspacePushforward D sX hX (V' j) (k + (r : ℤ))
         (IntegralClosedSubspace.pushforwardCycleTransport D sX hX hP.1 hP.2 (V j) (k + (r : ℤ))
-          (d j))).val T).Finite :=
+          (d j))).1 T).Finite :=
     (hfin.point_finite (T.ambientGenericPoint D.site D.base D.base_mem)).subset fun j hj =>
       subspacePointSet_subset_of_pushforward_ne_zero D sX hX (V' j) (k + (r : ℤ)) _ T
         (right_ne_zero_of_mul hj) hξ
   have hfy : (Function.support fun j => n j *
       (firstChernComponentCycle D sX hX (k + (r : ℤ))
-        (canonicalFirstChernRule D sX hX N hN (k + (r : ℤ))) (V' j)).val T).Finite :=
+        (canonicalFirstChernRule D sX hX N hN (k + (r : ℤ))) (V' j)).1 T).Finite :=
     (hfin.point_finite (T.ambientGenericPoint D.site D.base D.base_mem)).subset fun j hj =>
       subspacePointSet_subset_of_firstChernComponentCycle_ne_zero D sX hX (k + (r : ℤ)) _ (V' j) T
         (right_ne_zero_of_mul hj) hξ
-  have hc : ∀ j, (integralClosedSubspacePushforward D sX hX (V' j) (k + (r : ℤ)) (c j)).val T =
+  have hc : ∀ j, (integralClosedSubspacePushforward D sX hX (V' j) (k + (r : ℤ)) (c j)).1 T =
       -(a * n j) *
         ((firstChernComponentCycle D sX hX (k + (r : ℤ))
-            (canonicalFirstChernRule D sX hX N hN (k + (r : ℤ))) (V' j)).val T -
+            (canonicalFirstChernRule D sX hX N hN (k + (r : ℤ))) (V' j)).1 T -
           (integralClosedSubspacePushforward D sX hX (V' j) (k + (r : ℤ))
             (IntegralClosedSubspace.pushforwardCycleTransport D sX hX hP.1 hP.2 (V j) (k + (r : ℤ))
-              (d j))).val T) := fun j => by
+              (d j))).1 T) := fun j => by
     rw [firstChernComponentCycle_of_deltaDimension_eq D sX hX (k + (r : ℤ)) _ (hdim j)]
     change (integralClosedSubspacePushforward D sX hX (V' j) (k + (r : ℤ))
-      ((-(a * n j)) • _)).val T = _
+      ((-(a * n j)) • _)).1 T = _
     rw [map_zsmul, map_sub, AddSubgroup.coe_zsmul, Pi.smul_apply, smul_eq_mul,
       AddSubgroup.coe_sub, Pi.sub_apply]
   rw [cycleFamilySum_apply, finsum_congr hc, flatChernDefect, AddSubgroup.coe_zsmul, Pi.smul_apply,

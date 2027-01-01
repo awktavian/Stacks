@@ -186,11 +186,11 @@ private theorem length_ker_inclusion_lt_length_quotient
   have h2 : Module.length A N ≤ Module.length A M := by
     refine Module.length_le_of_surjective (LinearMap.restrict φ fun _ hx => hx) ?_
     intro y
-    obtain ⟨a, ha⟩ := hφ y.val
+    obtain ⟨a, ha⟩ := hφ y.1
     refine ⟨⟨a, ?_⟩, Subtype.ext ?_⟩
     · change φ a ∈ N
       rw [ha]
-      exact y.property
+      exact y.2
     · simpa [LinearMap.restrict_apply] using ha
   exact h2.trans_lt (Submodule.length_lt hMne)
 

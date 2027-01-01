@@ -191,12 +191,12 @@ private theorem prod_value_ext {U : Over B} {T : BigFppfOver site S hS}
         (base_left_hom_app (prod.fst : U ⨯ U ⟶ U) s))).trans hs
   have hmor : sectionOver (X := U ⨯ U) s hs = sectionOver (X := U ⨯ U) t ht := by
     refine prod.hom_ext ?_ ?_ <;> refine Over.OverMorphism.ext (ObjectProperty.hom_ext _ ?_)
-    · change yonedaEquiv.symm s ≫ (prod.fst : U ⨯ U ⟶ U).left.hom =
+    · show yonedaEquiv.symm s ≫ (prod.fst : U ⨯ U ⟶ U).left.hom =
         yonedaEquiv.symm t ≫ (prod.fst : U ⨯ U ⟶ U).left.hom
       exact (symm_comp_left_hom (prod.fst : U ⨯ U ⟶ U) s).trans
         ((congrArg yonedaEquiv.symm hfst).trans
           (symm_comp_left_hom (prod.fst : U ⨯ U ⟶ U) t).symm)
-    · change yonedaEquiv.symm s ≫ (prod.snd : U ⨯ U ⟶ U).left.hom =
+    · show yonedaEquiv.symm s ≫ (prod.snd : U ⨯ U ⟶ U).left.hom =
         yonedaEquiv.symm t ≫ (prod.snd : U ⨯ U ⟶ U).left.hom
       exact (symm_comp_left_hom (prod.snd : U ⨯ U ⟶ U) s).trans
         ((congrArg yonedaEquiv.symm hsnd).trans
@@ -351,7 +351,7 @@ private theorem exists_commonExtension_comp_eq {F : (BigFppfOver site S hS)ᵒ�
   have hpath : eP ≫ f = eR ≫ g := by ext; exact key
   refine ⟨{ carrier := Ω, contained := hΩ, toBase := ca ≫ p.toBase
             value := F.map eP.op p.value }, eP, eR, rfl, ?_, hpath⟩
-  change F.map eR.op r.value = F.map eP.op p.value
+  show F.map eR.op r.value = F.map eP.op p.value
   rw [← hf, ← hg, ← types_comp_apply (F.map g.op) (F.map eR.op),
     ← types_comp_apply (F.map f.op) (F.map eP.op), ← F.map_comp, ← F.map_comp,
     ← op_comp, ← op_comp, hpath]
@@ -426,7 +426,7 @@ private theorem isSurjective_pullback_snd_of_range_subset {X Y Z : Over B} (f : 
     sectionOver pZ.value hZv with hintoZdef
   have hcomm : intoX.left ≫ f.left = intoZ.left ≫ g.left := by
     refine ObjectProperty.hom_ext _ ?_
-    change yonedaEquiv.symm r.value ≫ f.left.hom = yonedaEquiv.symm pZ.value ≫ g.left.hom
+    show yonedaEquiv.symm r.value ≫ f.left.hom = yonedaEquiv.symm pZ.value ≫ g.left.hom
     exact (symm_comp_left_hom f (T := r.siteObject) r.value).trans
       ((congrArg yonedaEquiv.symm hpullValue).trans
         (symm_comp_left_hom g (T := r.siteObject) pZ.value).symm)
@@ -449,7 +449,7 @@ private theorem isSurjective_pullback_snd_of_range_subset {X Y Z : Over B} (f : 
   rw [pointsMap_class]
   refine FieldValuedPoint.class_eq_class_of_hasCommonExtension site S hS Z.left.obj
     ⟨pZ, ⟨𝟙 _, ?_⟩, ⟨t, rfl⟩⟩
-  change Z.left.obj.map (𝟙 pZ.siteObject).op
+  show Z.left.obj.map (𝟙 pZ.siteObject).op
     ((pullback.snd f.left g.left).hom.app (Opposite.op r.siteObject) pP.value) = pZ.value
   rw [op_id, Z.left.obj.map_id]
   exact hw
@@ -545,9 +545,9 @@ private theorem setTheoreticRel_presheafPreRelation_iff (j : PreRelation R U) (k
       ∃ (r : FieldValuedPoint site S hS R.left.obj)
         (f : r.siteObject ⟶ fieldObject (hS := hS) k hk b),
         j.source.left.hom.app (Opposite.op r.siteObject) r.value =
-            U.left.obj.map f.op x.val ∧
+            U.left.obj.map f.op x.1 ∧
           j.target.left.hom.app (Opposite.op r.siteObject) r.value =
-            U.left.obj.map f.op y.val := by
+            U.left.obj.map f.op y.1 := by
   have hsrc := presheafPreRelation_source_left j
   have htgt := presheafPreRelation_target_left j
   constructor
@@ -569,8 +569,8 @@ private theorem geometricRel_presheafPreRelation_iff (j : PreRelation R U) (k : 
       U.hom.hom.app (Opposite.op (fieldObject (hS := hS) k hk b)) v = β}) :
     (presheafPreRelation j).GeometricRel k hk b β x y ↔
       ∃ r : R.left.obj.obj (Opposite.op (fieldObject (hS := hS) k hk b)),
-        j.source.left.hom.app (Opposite.op (fieldObject (hS := hS) k hk b)) r = x.val ∧
-          j.target.left.hom.app (Opposite.op (fieldObject (hS := hS) k hk b)) r = y.val := by
+        j.source.left.hom.app (Opposite.op (fieldObject (hS := hS) k hk b)) r = x.1 ∧
+          j.target.left.hom.app (Opposite.op (fieldObject (hS := hS) k hk b)) r = y.1 := by
   have hsrc := presheafPreRelation_source_left j
   have htgt := presheafPreRelation_target_left j
   constructor
@@ -593,7 +593,7 @@ private noncomputable def fibrePoint {k : Type u} [Field k]
     (x : {v : U.left.obj.obj (Opposite.op (fieldObject (hS := hS) k hk b)) //
       U.hom.hom.app (Opposite.op (fieldObject (hS := hS) k hk b)) v = β}) :
     representableOver (B := B) (fieldObject (hS := hS) k hk b) (yonedaEquiv.symm β) ⟶ U :=
-  sectionOver x.val (x.property.trans (Equiv.apply_symm_apply yonedaEquiv β).symm)
+  sectionOver x.1 (x.2.trans (Equiv.apply_symm_apply yonedaEquiv β).symm)
 
 /-- The field-valued point of `U ×_B U` given by a pair of points of `U` in one fibre. -/
 private noncomputable def pairFieldPoint (U : Over B) (k : Type u) [Field k]
@@ -613,11 +613,11 @@ private theorem pairFieldPoint_fst (U : Over B) (k : Type u) [Field k]
     (x y : {v : U.left.obj.obj (Opposite.op (fieldObject (hS := hS) k hk b)) //
       U.hom.hom.app (Opposite.op (fieldObject (hS := hS) k hk b)) v = β}) :
     (prod.fst : U ⨯ U ⟶ U).left.hom.app (Opposite.op (fieldObject (hS := hS) k hk b))
-        (pairFieldPoint U k hk b β x y).value = x.val := by
+        (pairFieldPoint U k hk b β x y).value = x.1 := by
   refine (left_hom_app_yonedaEquiv (prod.lift (fibrePoint U x) (fibrePoint U y))
     (prod.fst : U ⨯ U ⟶ U)).trans ?_
   rw [prod.lift_fst]
-  exact Equiv.apply_symm_apply yonedaEquiv x.val
+  exact Equiv.apply_symm_apply yonedaEquiv x.1
 
 private theorem pairFieldPoint_snd (U : Over B) (k : Type u) [Field k]
     (hk : site.Contains (Spec (.of k))) (b : Spec (.of k) ⟶ S)
@@ -625,11 +625,11 @@ private theorem pairFieldPoint_snd (U : Over B) (k : Type u) [Field k]
     (x y : {v : U.left.obj.obj (Opposite.op (fieldObject (hS := hS) k hk b)) //
       U.hom.hom.app (Opposite.op (fieldObject (hS := hS) k hk b)) v = β}) :
     (prod.snd : U ⨯ U ⟶ U).left.hom.app (Opposite.op (fieldObject (hS := hS) k hk b))
-        (pairFieldPoint U k hk b β x y).value = y.val := by
+        (pairFieldPoint U k hk b β x y).value = y.1 := by
   refine (left_hom_app_yonedaEquiv (prod.lift (fibrePoint U x) (fibrePoint U y))
     (prod.snd : U ⨯ U ⟶ U)).trans ?_
   rw [prod.lift_snd]
-  exact Equiv.apply_symm_apply yonedaEquiv y.val
+  exact Equiv.apply_symm_apply yonedaEquiv y.1
 
 /-- A point of a presheaf mapping to `U ×_B U` is the class of a field-valued point of
 `U ×_B U` as soon as the two projections of its value agree with the restrictions of the two
@@ -669,16 +669,16 @@ private theorem pointsMap_eq_pairFieldPoint {F : (BigFppfOver site S hS)ᵒᵖ �
       U.hom.hom.app (Opposite.op (fieldObject (hS := hS) k hk b)) v = β})
     (hfst : (prod.fst : U ⨯ U ⟶ U).left.hom.app
         (Opposite.op (fieldObject (hS := hS) k hk b))
-        (α.app (Opposite.op (fieldObject (hS := hS) k hk b)) w) = x.val)
+        (α.app (Opposite.op (fieldObject (hS := hS) k hk b)) w) = x.1)
     (hsnd : (prod.snd : U ⨯ U ⟶ U).left.hom.app
         (Opposite.op (fieldObject (hS := hS) k hk b))
-        (α.app (Opposite.op (fieldObject (hS := hS) k hk b)) w) = y.val) :
+        (α.app (Opposite.op (fieldObject (hS := hS) k hk b)) w) = y.1) :
     pointsMap site S hS F α
         ((⟨k, hk, b, w⟩ : FieldValuedPoint site S hS F).class site S hS F) =
       (pairFieldPoint U k hk b β x y).class site S hS (U ⨯ U : Over B).left.obj :=
   pointsMap_eq_of_prod_components α ⟨k, hk, b, w⟩ (pairFieldPoint U k hk b β x y)
     (𝟙 (fieldObject (hS := hS) k hk b))
-    (hfst.trans (map_id_app x.val).symm) (hsnd.trans (map_id_app y.val).symm)
+    (hfst.trans (map_id_app x.1).symm) (hsnd.trans (map_id_app y.1).symm)
     (pairFieldPoint_fst U k hk b β x y) (pairFieldPoint_snd U k hk b β x y)
 
 /-- An arrow of the pre-relation present over the field exhibits the pair of its endpoints as
@@ -689,8 +689,8 @@ private theorem pointsMap_eq_pairFieldPoint_of_geometricRel (j : PreRelation R U
     (x y : {v : U.left.obj.obj (Opposite.op (fieldObject (hS := hS) k hk b)) //
       U.hom.hom.app (Opposite.op (fieldObject (hS := hS) k hk b)) v = β})
     (hxy : ∃ r : R.left.obj.obj (Opposite.op (fieldObject (hS := hS) k hk b)),
-      j.source.left.hom.app (Opposite.op (fieldObject (hS := hS) k hk b)) r = x.val ∧
-        j.target.left.hom.app (Opposite.op (fieldObject (hS := hS) k hk b)) r = y.val) :
+      j.source.left.hom.app (Opposite.op (fieldObject (hS := hS) k hk b)) r = x.1 ∧
+        j.target.left.hom.app (Opposite.op (fieldObject (hS := hS) k hk b)) r = y.1) :
     ∃ r : FieldValuedPoint site S hS R.left.obj,
       pointsMap site S hS R.left.obj j.left.hom (r.class site S hS R.left.obj) =
         (pairFieldPoint U k hk b β y x).class site S hS (U ⨯ U : Over B).left.obj := by
@@ -706,11 +706,11 @@ private theorem pointsMap_diag_eq_pairFieldPoint (k : Type u) [Field k]
     (x : {v : U.left.obj.obj (Opposite.op (fieldObject (hS := hS) k hk b)) //
       U.hom.hom.app (Opposite.op (fieldObject (hS := hS) k hk b)) v = β}) :
     pointsMap site S hS U.left.obj (diag U).left.hom
-        ((⟨k, hk, b, x.val⟩ : FieldValuedPoint site S hS U.left.obj).class
+        ((⟨k, hk, b, x.1⟩ : FieldValuedPoint site S hS U.left.obj).class
           site S hS U.left.obj) =
       (pairFieldPoint U k hk b β x x).class site S hS (U ⨯ U : Over B).left.obj :=
-  pointsMap_eq_pairFieldPoint (diag U).left.hom x.val x x
-    (diag_left_hom_app_fst U x.val) (diag_left_hom_app_snd U x.val)
+  pointsMap_eq_pairFieldPoint (diag U).left.hom x.1 x x
+    (diag_left_hom_app_fst U x.1) (diag_left_hom_app_snd U x.1)
 
 /-- If a point of `R` goes under `j` to the pair `(y, x)` of points of `U` in one fibre, then
 `x` and `y` are related by the set-theoretic relation. -/
@@ -743,9 +743,9 @@ private theorem geometricRel_of_app_eq (j : PreRelation R U) (k : Type u) [Field
     {z : (U ⨯ U : Over B).left.obj.obj (Opposite.op (fieldObject (hS := hS) k hk b))}
     (hv : j.left.hom.app (Opposite.op (fieldObject (hS := hS) k hk b)) v = z)
     (hsnd : (prod.snd : U ⨯ U ⟶ U).left.hom.app
-      (Opposite.op (fieldObject (hS := hS) k hk b)) z = x.val)
+      (Opposite.op (fieldObject (hS := hS) k hk b)) z = x.1)
     (hfst : (prod.fst : U ⨯ U ⟶ U).left.hom.app
-      (Opposite.op (fieldObject (hS := hS) k hk b)) z = y.val) :
+      (Opposite.op (fieldObject (hS := hS) k hk b)) z = y.1) :
     (presheafPreRelation j).GeometricRel k hk b β x y :=
   (geometricRel_presheafPreRelation_iff j k hk b β x y).2
     ⟨v, (comp_left_hom_app j (prod.snd : U ⨯ U ⟶ U) v).symm.trans ((congrArg _ hv).trans hsnd),
@@ -759,12 +759,12 @@ private theorem setTheoreticRel_of_app_eq (j : PreRelation R U) (k : Type u) [Fi
     (x y : {v : U.left.obj.obj (Opposite.op (fieldObject (hS := hS) k hk b)) //
       U.hom.hom.app (Opposite.op (fieldObject (hS := hS) k hk b)) v = β})
     (v : R.left.obj.obj (Opposite.op (fieldObject (hS := hS) k hk b)))
-    (hs : j.source.left.hom.app (Opposite.op (fieldObject (hS := hS) k hk b)) v = x.val)
-    (ht : j.target.left.hom.app (Opposite.op (fieldObject (hS := hS) k hk b)) v = y.val) :
+    (hs : j.source.left.hom.app (Opposite.op (fieldObject (hS := hS) k hk b)) v = x.1)
+    (ht : j.target.left.hom.app (Opposite.op (fieldObject (hS := hS) k hk b)) v = y.1) :
     (presheafPreRelation j).SetTheoreticRel k hk b β x y :=
   (setTheoreticRel_presheafPreRelation_iff j k hk b β x y).2
     ⟨⟨k, hk, b, v⟩, 𝟙 (fieldObject (hS := hS) k hk b),
-      hs.trans (map_id_app x.val).symm, ht.trans (map_id_app y.val).symm⟩
+      hs.trans (map_id_app x.1).symm, ht.trans (map_id_app y.1).symm⟩
 
 /-- An arrow of the pre-relation over a field is a section of `R` whose image under `j` has the
 projections `y` and `x`; as a point of `R` it maps to the pair `(y, x)`. -/
@@ -913,7 +913,7 @@ theorem isSetTheoreticPreEquivalenceRelation_iff_containsRelationImages
         (composedRelation_fst_app j c.value)
   · intro h k _ _ hk b β
     refine ⟨fun x ↦ ?_, fun {x y} hxy ↦ ?_, fun {x y z} hxy hyz ↦ ?_⟩
-    · obtain ⟨a, ha⟩ := h.1 ⟨(⟨k, hk, b, x.val⟩ :
+    · obtain ⟨a, ha⟩ := h.1 ⟨(⟨k, hk, b, x.1⟩ :
         FieldValuedPoint site S hS U.left.obj).class site S hS U.left.obj, rfl⟩
       exact setTheoreticRel_of_pointsMap_eq j k hk b β x x a
         (ha.trans (pointsMap_diag_eq_pairFieldPoint k hk b β x))
@@ -933,7 +933,7 @@ theorem isSetTheoreticPreEquivalenceRelation_iff_containsRelationImages
         (setTheoreticRel_presheafPreRelation_iff j k hk b β y z).1 hyz
       obtain ⟨c, ga, gd, hga, hgd, hpath⟩ := exists_commonExtension_comp_eq
         (FieldValuedPoint.map site S hS R.left.obj j.target.left.hom pXY)
-        (⟨k, hk, b, y.val⟩ : FieldValuedPoint site S hS U.left.obj)
+        (⟨k, hk, b, y.1⟩ : FieldValuedPoint site S hS U.left.obj)
         (FieldValuedPoint.map site S hS R.left.obj j.source.left.hom pYZ)
         fXY hYT.symm fYZ hYS.symm
       have hsrc : j.source.left.hom.app (Opposite.op c.siteObject)
@@ -953,14 +953,14 @@ theorem isSetTheoreticPreEquivalenceRelation_iff_containsRelationImages
           ((composedRelation_fst_app j pv).trans
             ((congrArg (j.target.left.hom.app (Opposite.op c.siteObject)) hpfst).trans
               (((map_app_fieldValuedPoint j.target.left.hom pYZ gd).trans
-                (congrArg (U.left.obj.map gd.op) hZT)).trans (map_comp_app fYZ gd z.val))))
+                (congrArg (U.left.obj.map gd.op) hZT)).trans (map_comp_app fYZ gd z.1))))
           ((composedRelation_snd_app j pv).trans
             ((congrArg (j.source.left.hom.app (Opposite.op c.siteObject)) hpsnd).trans
               (((map_app_fieldValuedPoint j.source.left.hom pXY ga).trans
                 (congrArg (U.left.obj.map ga.op) hXS)).trans
-                ((map_comp_app fXY ga x.val).trans
+                ((map_comp_app fXY ga x.1).trans
                   (congrArg (fun m : _ ⟶ (fieldObject (hS := hS) k hk b) ↦
-                    U.left.obj.map m.op x.val) hpath)))))
+                    U.left.obj.map m.op x.1) hpath)))))
           (pairFieldPoint_fst U k hk b β z x) (pairFieldPoint_snd U k hk b β z x)
       obtain ⟨aOut, haOut⟩ := h.2.2 ⟨cp.class site S hS _, rfl⟩
       exact setTheoreticRel_of_pointsMap_eq j k hk b β x z aOut (haOut.trans hcomposed)
@@ -1093,9 +1093,9 @@ theorem isSetTheoreticPreEquivalenceRelation_iff_geometricRel_equivalence
       isLocallyOfFiniteType_of_comp site S hS R.left.property (U ⨯ U : Over B).left.property
         U.left.property j.left.hom (prod.fst : U ⨯ U ⟶ U).left.hom ht
     refine ⟨fun x ↦ ?_, fun {x y} hxy ↦ ?_, fun {x y z} hxy hyz ↦ ?_⟩
-    · obtain ⟨v, hv⟩ := exists_lift_of_lft_of_range_subset j (diag U) hj himages.1 k hk b x.val
-      exact geometricRel_of_app_eq j k hk b β x x v hv (diag_left_hom_app_snd U x.val)
-        (diag_left_hom_app_fst U x.val)
+    · obtain ⟨v, hv⟩ := exists_lift_of_lft_of_range_subset j (diag U) hj himages.1 k hk b x.1
+      exact geometricRel_of_app_eq j k hk b β x x v hv (diag_left_hom_app_snd U x.1)
+        (diag_left_hom_app_fst U x.1)
     · obtain ⟨u, hus, hut⟩ := (geometricRel_presheafPreRelation_iff j k hk b β x y).1 hxy
       obtain ⟨v, hv⟩ := exists_lift_of_lft_of_range_subset j (flippedRelation j) hj
         himages.2.1 k hk b u

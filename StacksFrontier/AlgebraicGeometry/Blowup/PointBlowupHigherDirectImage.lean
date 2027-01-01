@@ -42,10 +42,6 @@ higher direct images are stated.
 * [Stacks Project, Tag 0CDC](https://stacks.math.columbia.edu/tag/0CDC)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
@@ -125,7 +121,7 @@ theorem isZero_rightDerivedPlus_pushforward_blowUp_pointIdeal_of_isZero_Hgroup {
     exact e.symm.toEquiv.subsingleton
   · let V : X.Opens := ⟨M.supportᶜ, M.support.isClosed.isOpen_compl⟩
     have hyV : y ∈ V := by
-      change y ∉ (M.support : Set X)
+      show y ∉ (M.support : Set X)
       rw [hM, Stacks.GenericFlatness.support_vanishingIdeal]
       exact hy
     have hiso : IsIso (g ∣_ V) := isIso_blowUp_restrict_compl_support M

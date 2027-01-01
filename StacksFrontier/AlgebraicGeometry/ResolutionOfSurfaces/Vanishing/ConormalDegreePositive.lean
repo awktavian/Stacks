@@ -383,7 +383,7 @@ theorem invertibleCurveDegree_conormalOnComponent_pow [IsNormal V.X] (I : V.X.Id
       AlgebraicGeometry.Scheme.Modules.pullbackTensorPowerIso (componentι V i)
         (Stacks.Divisors.negativeTwist' I) n
   have : SheafOfModules.IsInvertible (componentScheme V i).presheaf
-      (componentScheme V i).ringCatSheaf.property
+      (componentScheme V i).ringCatSheaf.2
       (tensorPower (componentScheme V i).toRingedSpace.presheaf
         (structureSheafRing (componentScheme V i).toRingedSpace).property
         (conormalOnComponent V I i) (n : ℤ)) :=
@@ -536,7 +536,7 @@ private theorem mem_ker_subschemeι_app_of_germ_mem_stalkIdeal [IsNormal V.X]
     rintro x hx rfl
     exact hτ j hx
   exact (Scheme.Hom.germ_stalkMap_apply J.subschemeι ⊤ ζ (Opens.mem_top _) τ).symm.trans
-    (RingHom.mem_ker.mp (key _ ζ.property hj))
+    (RingHom.mem_ker.mp (key _ ζ.2 hj))
 
 /-- **Krull's principal ideal theorem at a point `y` of `C_i` on no other component**: an element
 of `ℐ_{J,y}` divisible by some `g ∈ 𝔪_y` not vanishing on `C_i` lies in `𝔪_y ℐ_{J,y}`. -/
@@ -659,7 +659,7 @@ private theorem exists_pow_mem_stalkIdeal_pow [IsNormal V.X] (I : V.X.IdealSheaf
   obtain ⟨j0, hj0⟩ := exists_eq_componentGenericPoint_of_isGenericPoint V I hZs ζ ⟨Zc, hζ⟩
   have hj0supp : componentGenericPoint V j0 ∈ I.support := by
     rw [← hj0]
-    exact ζ.property
+    exact ζ.2
   have hd0 : 1 ≤ d j0 := one_le_toNat_addVal (hb0 j0)
     (Stacks.AlgebraicGeometry.stalkIdeal_le_maximalIdeal I _ hj0supp
       (hbspan j0 hj0supp ▸ Ideal.mem_span_singleton_self _))
@@ -759,7 +759,7 @@ not trivial"]
 theorem not_isTrivial_conormalSheaf_of_nonempty [IsNormal V.X] (I : V.X.IdealSheafData)
     [Stacks.Divisors.IsEffectiveCartierDivisor I] (hne : I.supportSet.Nonempty)
     (hZs : I.supportSet ⊆ Set.range (V.f.fiberι V.closedPoint)) :
-    ¬ SheafOfModules.IsTrivial I.subscheme.presheaf I.subscheme.ringCatSheaf.property
+    ¬ SheafOfModules.IsTrivial I.subscheme.presheaf I.subscheme.ringCatSheaf.2
       (Stacks.Conormal.conormalSheaf I.subschemeι) := by
   rintro ⟨e⟩
   obtain ⟨i, hCi, hdeg⟩ := exists_subset_invertibleCurveDegree_conormalOnComponent_pos V I hne hZs

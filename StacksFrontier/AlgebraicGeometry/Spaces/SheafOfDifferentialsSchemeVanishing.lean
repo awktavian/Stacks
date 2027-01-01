@@ -66,7 +66,7 @@ sheaf vanishes because `Ω_{U/V}` does and both restrictions are étale, by Stac
   `AlgebraicGeometry.Space.SheafOfDifferentialsChartComparisonMp`, which is proved downstream
   as `AlgebraicGeometry.Space.sheafOfDifferentialsChartComparisonMp` — and
   `AlgebraicGeometry.Space.formallyUnramified_iff_isZero_sheafOfDifferentials_of_mp` is
-  Stacks 04G9, with no hypothesis.
+  Stacks 04G9 granted only that half.
 
 ## What is not proved here
 
@@ -149,7 +149,7 @@ variable {X Y : AlgebraicSpaces B S hS}
 
 /-- **The universal derivation kills the functions pulled back along a chart diagram.** -/
 theorem universalDerivation_d_chartDiagramPullback (f : X ⟶ Y)
-    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
     (b : (structureRingSheaf B S hS Y).obj.obj (op d.V)) :
     (universalDerivation B S hS f).d (chartDiagramPullback B S hS f d b) = 0 := by
   rw [← chartPullback_indexOfChartDiagram B S hS f d b]
@@ -158,7 +158,7 @@ theorem universalDerivation_d_chartDiagramPullback (f : X ⟶ Y)
 /-- The universal derivation of `f`, read on the sections over the source chart of a chart
 diagram, as a derivation relative to the induced map of rings of functions. -/
 noncomputable def chartDiagramDerivation (f : X ⟶ Y)
-    (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
+    (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
     ((sheafOfDifferentials B S hS f).val.obj (op d.U)).Derivation
       (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map d.g).op) :=
   ModuleCat.Derivation.mk (fun a ↦ (universalDerivation B S hS f).d a)
@@ -169,7 +169,7 @@ noncomputable def chartDiagramDerivation (f : X ⟶ Y)
 /-- If the Kähler differentials of the ring map of a chart diagram vanish, then the universal
 derivation kills every regular function on the diagram's source chart. -/
 theorem universalDerivation_d_eq_zero_of_subsingleton (f : X ⟶ Y)
-    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
     (hK : Subsingleton (CommRingCat.KaehlerDifferential
       (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map d.g).op)))
     (a : (structureRingSheaf B S hS X).obj.obj (op d.U)) :
@@ -224,7 +224,7 @@ chart of the algebraic space that object defines: the inclusion of an open subsc
 and that is étale as a morphism of presheaves. -/
 noncomputable def openBaseChart (V : BigFppfOver B S hS)
     (V' : ((BigFppfOver.toScheme B S hS).obj V).Opens) :
-    SmallEtale B S hS (schemeSpace V).obj :=
+    SmallEtale B S hS (schemeSpace V).1 :=
   ⟨CostructuredArrow.mk (yoneda.map (openSubHom V V')),
     (presheaf_yoneda_map_etale_iff B S hS (openSubHom V V')).2
       (etale_toScheme_map_openSubHom B S hS V V')⟩
@@ -238,22 +238,22 @@ The vertical morphism of schemes over the base is the restriction
 functions with the one `AlgebraicGeometry.Space.subsingleton_kaehlerDifferential_resLE` speaks
 about. -/
 noncomputable def openChartDiagram (ψ : U ⟶ V)
-    (W : SmallEtale B S hS (schemeSpace U).obj)
-    (w : (SmallEtale.toOver B S hS (schemeSpace U).obj).obj W ⟶ U)
-    (hw : yoneda.map w = W.obj.hom)
+    (W : SmallEtale B S hS (schemeSpace U).1)
+    (w : (SmallEtale.toOver B S hS (schemeSpace U).1).obj W ⟶ U)
+    (hw : yoneda.map w = W.1.hom)
     (A : (chartScheme W).Opens)
     (V' : ((BigFppfOver.toScheme B S hS).obj V).Opens)
     (hAV' : A ≤ (BigFppfOver.toScheme B S hS).map (w ≫ ψ) ⁻¹ᵁ V') :
-    ChartDiagram B S hS (schemeSpace U).obj (schemeSpace V).obj (schemeSpaceMap ψ).hom where
-  U := openChart B S hS (schemeSpace U).obj W A
+    ChartDiagram B S hS (schemeSpace U).1 (schemeSpace V).1 (schemeSpaceMap ψ).hom where
+  U := openChart B S hS (schemeSpace U).1 W A
   V := openBaseChart B S hS V V'
   g := openSubMap (w ≫ ψ) A V' hAV'
   comm := by
     have hkey := congrArg yoneda.map (openSubMap_comp_openSubHom (w ≫ ψ) A V' hAV')
     simp only [CategoryTheory.Functor.map_comp] at hkey
     have hkey2 : yoneda.map (openSubMap (w ≫ ψ) A V' hAV') ≫ yoneda.map (openSubHom V V') =
-        yoneda.map (openSubHom ((SmallEtale.toOver B S hS (schemeSpace U).obj).obj W) A) ≫
-          W.obj.hom ≫ yoneda.map ψ := by
+        yoneda.map (openSubHom ((SmallEtale.toOver B S hS (schemeSpace U).1).obj W) A) ≫
+          W.1.hom ≫ yoneda.map ψ := by
       rw [← hw]
       exact hkey
     exact (Category.assoc _ _ _).trans hkey2.symm
@@ -261,9 +261,9 @@ noncomputable def openChartDiagram (ψ : U ⟶ V)
 /-- The map of rings of functions of `AlgebraicGeometry.Space.openChartDiagram` is the
 restriction of `w ≫ ψ` to the two opens. -/
 theorem toScheme_openChartDiagram_g (ψ : U ⟶ V)
-    (W : SmallEtale B S hS (schemeSpace U).obj)
-    (w : (SmallEtale.toOver B S hS (schemeSpace U).obj).obj W ⟶ U)
-    (hw : yoneda.map w = W.obj.hom)
+    (W : SmallEtale B S hS (schemeSpace U).1)
+    (w : (SmallEtale.toOver B S hS (schemeSpace U).1).obj W ⟶ U)
+    (hw : yoneda.map w = W.1.hom)
     (A : (chartScheme W).Opens)
     (V' : ((BigFppfOver.toScheme B S hS).obj V).Opens)
     (hAV' : A ≤ (BigFppfOver.toScheme B S hS).map (w ≫ ψ) ⁻¹ᵁ V') :
@@ -288,34 +288,34 @@ theorem isZero_sheafOfDifferentials_schemeSpaceMap_of_isZero (ψ : U ⟶ V)
   rw [isZero_sheafOfDifferentials_iff]
   intro Wop a
   obtain ⟨W, rfl⟩ : ∃ W, op W = Wop := ⟨Wop.unop, rfl⟩
-  have hw : yoneda.map (yoneda.preimage W.obj.hom) = W.obj.hom :=
+  have hw : yoneda.map (yoneda.preimage W.1.hom) = W.1.hom :=
     CategoryTheory.Functor.map_preimage _ _
-  set w := yoneda.preimage W.obj.hom
+  set w := yoneda.preimage W.1.hom
   have : Etale ((BigFppfOver.toScheme B S hS).map w) :=
     (presheaf_yoneda_map_etale_iff B S hS w).1 (by rw [hw]; exact W.property)
   choose A V' hxA hAV' using Scheme.exists_affineOpen_le_preimage_affineOpen
     ((BigFppfOver.toScheme B S hS).map (w ≫ ψ))
-  have hcovTop : ⨆ x : chartScheme W, (A x).val = ⊤ :=
+  have hcovTop : ⨆ x : chartScheme W, (A x).1 = ⊤ :=
     top_le_iff.mp fun x _ ↦ TopologicalSpace.Opens.mem_iSup.mpr ⟨x, hxA x⟩
-  have hcov := ofArrows_openChartInclusion_mem_topology B S hS (schemeSpace U).obj W
-    (fun x ↦ (A x).val) hcovTop
+  have hcov := ofArrows_openChartInclusion_mem_topology B S hS (schemeSpace U).1 W
+    (fun x ↦ (A x).1) hcovTop
   have hpiece : ∀ x : chartScheme W,
       (universalDerivation B S hS (schemeSpaceMap ψ)).d
         ((structureRingSheaf B S hS (schemeSpace U)).obj.map
-          (openChartInclusion B S hS (schemeSpace U).obj W (A x).val).op a) = 0 := by
+          (openChartInclusion B S hS (schemeSpace U).1 W (A x).1).op a) = 0 := by
     intro x
     refine universalDerivation_d_eq_zero_of_subsingleton B S hS (schemeSpaceMap ψ)
-      (openChartDiagram B S hS ψ W w hw (A x).val (V' x).val (hAV' x)) ?_ _
+      (openChartDiagram B S hS ψ W w hw (A x).1 (V' x).1 (hAV' x)) ?_ _
     rw [toScheme_openChartDiagram_g]
     exact subsingleton_kaehlerDifferential_resLE B S hS ψ hz
       ((BigFppfOver.toScheme B S hS).map w)
       ((BigFppfOver.toScheme B S hS).map (w ≫ ψ))
       ((BigFppfOver.toScheme B S hS).map_comp w ψ)
-      (A x).val (A x).property (V' x).val (V' x).property (hAV' x)
+      (A x).1 (A x).2 (V' x).1 (V' x).2 (hAV' x)
   refine (sheafOfDifferentials B S hS (schemeSpaceMap ψ)).isSheaf.isSeparated _ _ hcov _ 0 ?_
   rintro Z g ⟨Z', h, fi, ⟨x⟩, rfl⟩
   have hres := ((universalDerivation B S hS (schemeSpaceMap ψ)).d_map
-    (openChartInclusion B S hS (schemeSpace U).obj W (A x).val).op a).symm.trans (hpiece x)
+    (openChartInclusion B S hS (schemeSpace U).1 W (A x).1).op a).symm.trans (hpiece x)
   refine Eq.trans ?_ (map_zero _).symm
   erw [op_comp, Functor.map_comp, ConcreteCategory.comp_apply, hres]
   exact map_zero _
@@ -354,7 +354,7 @@ along a surjective étale chart — into the vanishing of `Ω_{X/Y}` itself. -/
 theorem isZero_sheafOfDifferentials_of_formallyUnramified (f : X ⟶ Y)
     (hf : FormallyUnramified f.hom) : IsZero (sheafOfDifferentials B S hS f) := by
   obtain ⟨U, V, a, b, ψ, haEtale, hbEtale, haSurj, -, hdiag, hψ⟩ :=
-    (formallyUnramified_iff_surjectiveEtaleChart B S hS X.property Y.property f.hom).mp hf
+    (formallyUnramified_iff_surjectiveEtaleChart B S hS X.2 Y.2 f.hom).mp hf
   refine isZero_of_isZero_modulePullback_chart B S hS U (ObjectProperty.homMk a)
     (isEtale_of_presheaf_etale B S hS haEtale) haSurj ?_
   exact isZero_modulePullback_sheafOfDifferentials_of_isZero_relativeDifferentials B S hS f ψ
@@ -371,7 +371,7 @@ vanishing of the restriction of `Ω_{X/Y}` to the chart.
 
 The converse half is not available; see the "What is not proved" section of this module. -/
 theorem sheafOfDifferentialsChartComparison_mpr (f : X ⟶ Y)
-    (U V : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.obj) (b : yoneda.obj V ⟶ Y.obj) (ψ : U ⟶ V)
+    (U V : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.1) (b : yoneda.obj V ⟶ Y.1) (ψ : U ⟶ V)
     (ha : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf a)
     (hb : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
@@ -398,7 +398,7 @@ source without surjectivity.  Anything that used to assume the equivalence shoul
 instead, and recover the equivalence by
 `AlgebraicGeometry.Space.sheafOfDifferentialsChartComparison_of_mp`. -/
 abbrev SheafOfDifferentialsChartComparisonMp (f : X ⟶ Y) : Prop :=
-  ∀ (U V : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.obj) (b : yoneda.obj V ⟶ Y.obj) (ψ : U ⟶ V),
+  ∀ (U V : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.1) (b : yoneda.obj V ⟶ Y.1) (ψ : U ⟶ V),
     (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf a →
     (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
@@ -422,15 +422,17 @@ theorem sheafOfDifferentialsChartComparison_of_mp (f : X ⟶ Y)
     ⟨hmp U V a b ψ ha hb hs hdiag,
       sheafOfDifferentialsChartComparison_mpr B S hS f U V a b ψ ha hb hdiag⟩
 
-/-- **Stacks 04G9.**  This is
-`AlgebraicGeometry.Space.formallyUnramified_iff_isZero_sheafOfDifferentials`, which needs no
-hypothesis, both halves of the chart comparison being proved.  It carries no registration, the
-registered form of Stacks 04G9 being the one in
-`StacksFrontier/AlgebraicGeometry/Spaces/FormallyUnramifiedSheafOfDifferentials.lean`.
+/-- **Stacks 04G9, granted only the open half of the chart comparison.**  This is
+`AlgebraicGeometry.Space.formallyUnramified_iff_isZero_sheafOfDifferentials` with the `mpr` half
+of its hypothesis discharged by
+`AlgebraicGeometry.Space.sheafOfDifferentialsChartComparison_mpr`, so that what is assumed is
+exactly what remains open.  It carries no registration, the registered form of Stacks 04G9 being
+the one in `StacksFrontier/AlgebraicGeometry/Spaces/FormallyUnramifiedSheafOfDifferentials.lean`.
 
 Its forward implication needs nothing at all and is
 `AlgebraicGeometry.Space.isZero_sheafOfDifferentials_of_formallyUnramified`. -/
-theorem formallyUnramified_iff_isZero_sheafOfDifferentials_of_mp (f : X ⟶ Y) :
+theorem formallyUnramified_iff_isZero_sheafOfDifferentials_of_mp (f : X ⟶ Y)
+    (hmp : SheafOfDifferentialsChartComparisonMp B S hS f) :
     FormallyUnramified f.hom ↔ IsZero (sheafOfDifferentials B S hS f) :=
   formallyUnramified_iff_isZero_sheafOfDifferentials B S hS f
 

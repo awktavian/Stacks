@@ -317,10 +317,10 @@ private noncomputable def fiberTranslationIso (G H : C) [GrpObj G] [GrpObj H]
       simp [MonObj.one_eq_one, GrpObj.comp_inv, Category.assoc])
   hom_inv_id := by
     apply pullback.hom_ext <;>
-      simp [Category.assoc]
+      simp [Category.assoc, pullback.lift_fst, pullback.lift_snd, pullback.lift_snd_assoc]
   inv_hom_id := by
     apply pullback.hom_ext <;>
-      simp [Category.assoc]
+      simp [Category.assoc, pullback.lift_fst, pullback.lift_snd, pullback.lift_snd_assoc]
 
 end Translation
 
@@ -367,16 +367,16 @@ private noncomputable def homPullbackUnitEquiv
   toFun b := ⟨b ≫ pullback.snd _ _, by
     rw [Category.assoc, ← pullback.condition, ← Category.assoc]
     simp [MonObj.one_eq_one]⟩
-  invFun a := pullback.lift (toUnit U) a.val (by
-    simpa [MonObj.one_eq_one] using a.property.symm)
+  invFun a := pullback.lift (toUnit U) a.1 (by
+    simpa [MonObj.one_eq_one] using a.2.symm)
   left_inv b := by
     apply pullback.hom_ext
     · simp only [pullback.lift_fst]
       exact toUnit_unique _ _
-    · simp
+    · simp [pullback.lift_snd]
   right_inv a := by
     apply Subtype.ext
-    simp
+    simp [pullback.lift_snd]
 
 private noncomputable def pointEquivOfIsFinite
     {k : Type u} [Field k] [IsAlgClosed k] (A : Over (Spec (.of k)))
@@ -385,7 +385,7 @@ private noncomputable def pointEquivOfIsFinite
   let e : (𝟙_ (Over (Spec (.of k))) ⟶ A) ≃
       {p : Spec (.of k) ⟶ A.left // p ≫ A.hom = 𝟙 _} := {
     toFun a := ⟨a.left, a.w⟩
-    invFun p := Over.homMk p.val p.property
+    invFun p := Over.homMk p.1 p.2
     left_inv a := by ext; rfl
     right_inv p := rfl }
   exact e.trans ((pointEquivClosedPoint A.hom).trans {
@@ -445,7 +445,7 @@ private theorem surjective_of_isFinite_flat
     ⟨f.isClosedMap.isClosed_range, f.isOpenMap.isOpen_range⟩
   exact ⟨Set.range_eq_univ.mp (hr.eq_univ (Set.range_nonempty f))⟩
 
-theorem surjective_zpow_id_of_ne_zero
+private theorem surjective_zpow_id_of_ne_zero
     {k : Type u} [Field k] (A : Over (Spec (.of k))) [GrpObj A]
     [AlgebraicGeometry.IsAbelianVariety k A] (hcube : HasTheoremOfTheCube A) (d : ℤ) (hd : d ≠ 0) :
     Surjective (((𝟙 A : A ⟶ A) ^ d).left) := by
@@ -745,8 +745,8 @@ private theorem exists_pBasis_fin
   obtain ⟨S, hS⟩ := exists_pBasis (k := k) (K := K) p
   have hD := (pBasis_iff_basis_differentials (k := k) (Subtype.val : S → K) p).mp hS
   let b : Module.Basis S K Ω[K⁄k] := Module.Basis.mk hD.1 hD.2
-  have := b.finite_index_of_rank_lt_aleph0 (Module.rank_lt_aleph0 K Ω[K⁄k])
-  let : Fintype S := Fintype.ofFinite S
+  let : Fintype S :=
+    (b.finite_index_of_rank_lt_aleph0 (Module.rank_lt_aleph0 K Ω[K⁄k])).fintype
   let e : S ≃ Fin (Module.finrank K Ω[K⁄k]) :=
     Fintype.equivFinOfCardEq (Module.finrank_eq_card_basis b).symm
   let x : Fin (Module.finrank K Ω[K⁄k]) → K := fun i => e.symm i
@@ -1303,12 +1303,12 @@ private noncomputable def pullbackPointEquiv
     {X Y S : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ S) :
     {a : Y ⟶ pullback f g // a ≫ pullback.snd f g = 𝟙 Y} ≃
       {a : Y ⟶ X // a ≫ f = g} where
-  toFun a := ⟨a.val ≫ pullback.fst f g, by
-    rw [Category.assoc, pullback.condition, ← Category.assoc, a.property, Category.id_comp]⟩
-  invFun a := ⟨pullback.lift a.val (𝟙 Y) (by simpa using a.property), pullback.lift_snd _ _ _⟩
+  toFun a := ⟨a.1 ≫ pullback.fst f g, by
+    rw [Category.assoc, pullback.condition, ← Category.assoc, a.2, Category.id_comp]⟩
+  invFun a := ⟨pullback.lift a.1 (𝟙 Y) (by simpa using a.2), pullback.lift_snd _ _ _⟩
   left_inv a := by
     apply Subtype.ext
-    apply pullback.hom_ext <;> simp only [pullback.lift_fst, pullback.lift_snd, a.property]
+    apply pullback.hom_ext <;> simp only [pullback.lift_fst, pullback.lift_snd, a.2]
   right_inv a := by apply Subtype.ext; exact pullback.lift_fst _ _ _
 
 private noncomputable def specPointEquivAlgHom
@@ -1317,13 +1317,13 @@ private noncomputable def specPointEquivAlgHom
       a ≫ Spec.map (CommRingCat.ofHom (algebraMap K L)) =
         Spec.map (CommRingCat.ofHom (algebraMap K M))} ≃ (L →ₐ[K] M) where
   toFun a := {
-    (Spec.homEquiv a.val).hom with
+    (Spec.homEquiv a.1).hom with
     commutes' := by
       intro r
-      have h : CommRingCat.ofHom (algebraMap K L) ≫ Spec.homEquiv a.val =
+      have h : CommRingCat.ofHom (algebraMap K L) ≫ Spec.homEquiv a.1 =
           CommRingCat.ofHom (algebraMap K M) := by
         apply Spec.map_injective
-        simpa using a.property
+        simpa using a.2
       exact congrArg (fun b : CommRingCat.of K ⟶ CommRingCat.of M => b r) h }
   invFun a := ⟨Spec.map (CommRingCat.ofHom a.toRingHom), by
     rw [← Spec.map_comp]
@@ -1353,7 +1353,7 @@ private theorem enatCard_pullback_spec_eq_finSepDegree
   let e₀ : (MonoidalCategory.tensorUnit (Over (Spec (.of M))) ⟶ B) ≃
       {a : Spec (.of M) ⟶ pullback f g // a ≫ pullback.snd f g = 𝟙 _} := {
     toFun a := ⟨a.left, a.w⟩
-    invFun a := Over.homMk a.val a.property
+    invFun a := Over.homMk a.1 a.2
     left_inv a := by ext; rfl
     right_inv a := rfl }
   let e := (pointEquivOfIsFinite B).symm.trans

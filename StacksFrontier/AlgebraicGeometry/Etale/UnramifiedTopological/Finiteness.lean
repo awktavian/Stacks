@@ -55,9 +55,9 @@ private lemma mem_range_diagonal_of_projections_mem_section
   let W : (pullback q q).Opens :=
     (pullback.fst q q ⁻¹ᵁ s.opensRange) ⊓ (pullback.snd q q ⁻¹ᵁ s.opensRange)
   have hfst : Set.range (W.ι ≫ pullback.fst q q) ⊆ Set.range s := by
-    rintro _ ⟨x, rfl⟩; exact x.property.1
+    rintro _ ⟨x, rfl⟩; exact x.2.1
   have hsnd : Set.range (W.ι ≫ pullback.snd q q) ⊆ Set.range s := by
-    rintro _ ⟨x, rfl⟩; exact x.property.2
+    rintro _ ⟨x, rfl⟩; exact x.2.2
   let a := IsOpenImmersion.lift s (W.ι ≫ pullback.fst q q) hfst
   let b := IsOpenImmersion.lift s (W.ι ≫ pullback.snd q q) hsnd
   have ha : a ≫ s = W.ι ≫ pullback.fst q q := IsOpenImmersion.lift_fac ..
@@ -88,26 +88,25 @@ private lemma finite_sections_of_isOpenImmersion_diagonal {T P : Scheme.{u}} (q 
     (genericPoints.finite TopologicalSpace.NoetherianSpace.finite_irreducibleComponents).to_subtype
   let sec := {s : T ⟶ P // s ≫ q = 𝟙 T}
   let code : sec → Set (genericPoints C) := fun s =>
-    {η | pullback.fst q q η.val.val ∈ Set.range s.val}
+    {η | pullback.fst q q η.1.1 ∈ Set.range s.1}
   have hinj : Function.Injective code := by
     intro s t hst
-    have : IsOpenImmersion s.val := isOpenImmersion_of_section q s.val s.property
-    have : IsOpenImmersion t.val := isOpenImmersion_of_section q t.val t.property
+    have : IsOpenImmersion s.1 := isOpenImmersion_of_section q s.1 s.2
+    have : IsOpenImmersion t.1 := isOpenImmersion_of_section q t.1 t.2
     let W : (pullback q q).Opens :=
-      (pullback.fst q q ⁻¹ᵁ s.val.opensRange) ⊓ (pullback.snd q q ⁻¹ᵁ t.val.opensRange)
+      (pullback.fst q q ⁻¹ᵁ s.1.opensRange) ⊓ (pullback.snd q q ⁻¹ᵁ t.1.opensRange)
     have hW : (W : Set ↥(pullback q q)) ⊆ Set.range (pullback.diagonal q) := by
       intro z hz; by_contra hn
       have hopen : IsOpen (Subtype.val ⁻¹' (W : Set ↥(pullback q q)) : Set C) :=
         W.isOpen.preimage continuous_subtype_val
       have hdense : Dense (genericPoints C) := by rw [dense_iff_closure_eq, genericPoints.closure]
       obtain ⟨η, hηW, hη⟩ := hdense.inter_open_nonempty _ hopen ⟨⟨z, hn⟩, hz⟩
-      have hηt : pullback.fst q q η.val ∈ Set.range t.val := by
-        change (⟨η, hη⟩ : genericPoints C) ∈ code t
+      have hηt : pullback.fst q q η.1 ∈ Set.range t.1 := by
+        show (⟨η, hη⟩ : genericPoints C) ∈ code t
         rw [← hst]
         exact hηW.1
-      exact η.property (mem_range_diagonal_of_projections_mem_section q t.val t.property η.val
-          hηt hηW.2)
-    let l : T ⟶ pullback q q := pullback.lift s.val t.val (s.property.trans t.property.symm)
+      exact η.2 (mem_range_diagonal_of_projections_mem_section q t.1 t.2 η.1 hηt hηW.2)
+    let l : T ⟶ pullback q q := pullback.lift s.1 t.1 (s.2.trans t.2.symm)
     have hl : Set.range l ⊆ Set.range (pullback.diagonal q) := by
       rintro _ ⟨y, rfl⟩
       exact hW ⟨⟨y, by rw [← Scheme.Hom.comp_apply, pullback.lift_fst]⟩,
@@ -137,13 +136,13 @@ public theorem finite_morphisms_over_of_unramified {S X Y : Scheme.{u}}
     QuasiCompact.compactSpace_of_compactSpace (pullback.fst q q)
   have : IsNoetherian (pullback q q) := AlgebraicGeometry.IsNoetherian.mk
   let F : {f : Y ⟶ X // f ≫ π = g} → {s : Y ⟶ pullback π g // s ≫ q = 𝟙 Y} :=
-    fun f => ⟨pullback.lift f.val (𝟙 Y) (by simpa using f.property), pullback.lift_snd ..⟩
+    fun f => ⟨pullback.lift f.1 (𝟙 Y) (by simpa using f.2), pullback.lift_snd ..⟩
   have : Finite {s : Y ⟶ pullback π g // s ≫ q = 𝟙 Y} :=
     finite_sections_of_isOpenImmersion_diagonal q
   exact Finite.of_injective F (by
     intro f h e
     apply Subtype.ext
-    have he := congrArg (fun s => s.val ≫ pullback.fst π g) e
+    have he := congrArg (fun s => s.1 ≫ pullback.fst π g) e
     simpa only [F, pullback.lift_fst] using he)
 
 end AlgebraicGeometry.Unramified

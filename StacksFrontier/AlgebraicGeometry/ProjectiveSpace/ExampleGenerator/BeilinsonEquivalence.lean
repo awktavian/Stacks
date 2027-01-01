@@ -57,9 +57,6 @@ through `modelEquivalence`.
 * [Stacks Project, Tag 0BQU](https://stacks.math.columbia.edu/tag/0BQU)
 -/
 
-attribute [local instance] AlgebraicGeometry.RingedSite.tensorWEqualsLocallyBijective
-attribute [local instance] Stacks.Sites.FibredCategory.hasSheafify_addCommGrpCat
-
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(R)` for sheaves of modules on a small site.
@@ -76,6 +73,9 @@ open Stacks.AlgebraicGeometry.ExampleGenerator (twistSumModule)
 universe u
 
 attribute [local instance] MvPolynomial.gradedAlgebra
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance 10000] DifferentialGradedModule.instPretriangulatedHomotopyCategory
 
@@ -201,6 +201,9 @@ def modulesEquivalence : RingedSite.TensorModO.{u, u, u, u, u} (site A n) ≌
 /-- The functor of `modulesEquivalence` is additive. -/
 instance : (modulesEquivalence A n).functor.Additive := ⟨by intros; rfl⟩
 
+/-- The inverse of `modulesEquivalence` is additive. -/
+instance : (modulesEquivalence A n).inverse.Additive := ⟨by intros; rfl⟩
+
 /-- The comparison of the two models of `D(𝒪_X)`: from the standard model of the derived
 category of `RingedSite.TensorModO (site A n)` to the default model of `D(X.Modules)`. -/
 def modelEquivalence :
@@ -246,19 +249,14 @@ def qcohModelEquivalence :
   (modelEquivalence A n).congrFullSubcategory (funext fun K => propext (qcoh_iff A n K))
 
 /-- The comparison of the two models of `D(𝒪_X)` commutes with the shift. -/
-@[instance_reducible]
-def commShift_modelEquivalence : (modelEquivalence A n).functor.CommShift ℤ :=
+instance : (modelEquivalence A n).functor.CommShift ℤ :=
   letI := HasDerivedCategory.standard (RingedSite.TensorModO.{u, u, u, u, u} (site A n))
   (inferInstance : (modulesEquivalence A n).functor.mapDerivedCategory.CommShift ℤ)
 
-attribute [local instance] Stacks.AlgebraicGeometry.Beilinson.commShift_modelEquivalence
-
 /-- The comparison of the two models of `D(𝒪_X)` is additive. -/
-theorem additive_modelEquivalence : (modelEquivalence A n).functor.Additive :=
+instance : (modelEquivalence A n).functor.Additive :=
   letI := HasDerivedCategory.standard (RingedSite.TensorModO.{u, u, u, u, u} (site A n))
   (inferInstance : (modulesEquivalence A n).functor.mapDerivedCategory.Additive)
-
-attribute [local instance] Stacks.AlgebraicGeometry.Beilinson.additive_modelEquivalence
 
 /-! ### The generator in the two models -/
 
@@ -335,7 +333,7 @@ theorem isZero_of_qcoh_of_hom_generator_eq_zero :
     have h0 := h m (Ψ.fullyFaithfulFunctor.preimage (eS.hom ≫ k.inv ≫ g'))
     have h1 : eS.hom ≫ k.inv ≫ g' = 0 := by
       rw [← Ψ.fullyFaithfulFunctor.map_preimage (eS.hom ≫ k.inv ≫ g'), h0, Functor.map_zero]
-    change g' = 0
+    show g' = 0
     have h2 : g' = (k.hom ≫ eS.inv) ≫ (eS.hom ≫ k.inv ≫ g') := by simp
     rw [h2, h1, comp_zero]
   have hz' : IsZero (Ψ.functor.obj L) := (ObjectProperty.ι _).map_isZero hz
@@ -465,15 +463,12 @@ def tensorWithGenerator :
     (tensorWithGenerator_obj_mem A n)
 
 /-- `- ⊗_R^𝐋 P` commutes with the shift. -/
-@[instance_reducible]
-def commShift_tensorWithGenerator : (tensorWithGenerator A n).CommShift ℤ :=
+instance : (tensorWithGenerator A n).CommShift ℤ :=
   letI := HasDerivedCategory.standard (RingedSite.TensorModO.{u, u, u, u, u} (site A n))
   (inferInstance : (ObjectProperty.lift _
     ((RingedSite.tensorWithComplexDerived.{u, u, u, u, u, 0} (site A n) ℤ (generator A n) ⋙
       CategoryTheory.signTwist _) ⋙ (modelEquivalence A n).functor)
     (tensorWithGenerator_obj_mem A n)).CommShift ℤ)
-
-attribute [local instance] Stacks.AlgebraicGeometry.Beilinson.commShift_tensorWithGenerator
 
 /-- `- ⊗_R^𝐋 P` is exact. -/
 theorem tensorWithGenerator_isTriangulated : (tensorWithGenerator A n).IsTriangulated := by

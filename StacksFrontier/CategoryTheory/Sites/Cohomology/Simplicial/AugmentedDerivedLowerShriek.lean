@@ -78,6 +78,12 @@ open CategoryTheory CategoryTheory.Limits AlgebraicTopology
 
 universe u
 
+/- The abelian structure on sheaves of modules is the library's canonical
+`AlgebraicGeometry.SheafOfModules.instAbelianSheafOfModules`, the one the derived functors used
+here are built with; the alternative instance of `SiteModules` would produce a different derived
+category. -/
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+
 namespace Stacks.SimplicialModules
 
 attribute [local instance] HasDerivedCategory.standard
@@ -212,7 +218,7 @@ lemma commRingSheaf_map_snd (B : SimplicialObject (Sheaf J CommRingCat.{u}))
         ((Prod.mkHom (𝟙 n.unop) g.unop : ((n.unop, W.unop) : SimplexCategory × C) ⟶
           (n.unop, V.unop))).op =
       forgetToAddCommGrp.map ((B.obj n).obj.map g) := by
-  change forgetToAddCommGrp.map ((commRingSheaf J B).obj.map _) = _
+  show forgetToAddCommGrp.map ((commRingSheaf J B).obj.map _) = _
   simp [commRingSheaf, associatedCommRingPresheaf, prodOpEquiv]
 
 /-- Restriction maps of the abelian sheaf on `Δ × C` attached to `B_•`, in the `Δ`-direction. -/
@@ -223,7 +229,7 @@ lemma commRingSheaf_map_fst (B : SimplicialObject (Sheaf J CommRingCat.{u}))
         ((Prod.mkHom α.unop (𝟙 V.unop) : ((m.unop, V.unop) : SimplexCategory × C) ⟶
           (n.unop, V.unop))).op =
       forgetToAddCommGrp.map ((B.map α).hom.app V) := by
-  change forgetToAddCommGrp.map ((commRingSheaf J B).obj.map _) = _
+  show forgetToAddCommGrp.map ((commRingSheaf J B).obj.map _) = _
   simp [commRingSheaf, associatedCommRingPresheaf, prodOpEquiv]
 
 /-- The underlying abelian presheaf of the simplicial sheaf of rings `B_•`, read on `Δ × C`, is the
@@ -340,7 +346,7 @@ theorem isIso_derivedLowerShriek_map_ringAbelianSheafMap (ε : CommAugmentation 
       Arrow.isoMk ((alternatingFaceMapComplex _).mapIso (pointEvaluationIso J A))
         ((alternatingFaceMapComplex _).mapIso (pointEvaluationIso J (constCommRing J O)))
         (by
-          change (alternatingFaceMapComplex _).map _ ≫ (alternatingFaceMapComplex _).map _ =
+          show (alternatingFaceMapComplex _).map _ ≫ (alternatingFaceMapComplex _).map _ =
             (alternatingFaceMapComplex _).map _ ≫ (alternatingFaceMapComplex _).map _
           rw [← Functor.map_comp, ← Functor.map_comp]
           exact congrArg (alternatingFaceMapComplex _).map

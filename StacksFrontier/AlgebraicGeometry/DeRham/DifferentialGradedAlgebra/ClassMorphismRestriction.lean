@@ -48,10 +48,6 @@ of Section 0FU3 over `U` concludes.
 * [Stacks Project, Section 0FU3](https://stacks.math.columbia.edu/tag/0FU3)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -400,8 +396,7 @@ theorem exists_derivedForgetShiftedHom_eq_restrictShiftedHom (n : ℤ)
   refine Eq.trans (b := DerivedCategory.Q.map (((SheafOfModules.overFunctor.{u}
         (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U).mapHomologicalComplex
           (ComplexShape.up ℤ)).map x.toHomologicalComplex) ≫
-        ((derivedForget (dgaOver U A)).mapIso
-          (toDerivedCategoryIso (J := (X.over U).J) (overMap b U) hjb)).inv ≫
+        ((derivedForget (dgaOver U A)).mapIso (toDerivedCategoryIso (overMap b U) hjb)).inv ≫
         DerivedCategory.Q.map (shiftedModuleOverComplexHom U A n) ≫
         eqToHom (congrArg DerivedCategory.Q.obj (HomotopyCategory.shiftFunctor_obj_complex
           (dgaOver U A) n (regularModule (dgaOver U A)))) ≫
@@ -419,13 +414,11 @@ theorem exists_derivedForgetShiftedHom_eq_restrictShiftedHom (n : ℤ)
   have hDE := roof_split_paste _ _ _ _ _ _ hF (Iso.hom_inv_id_app _ _) hroof
   have hr := ((restrictHom_comp U _ _).trans (congrArg (_ ≫ ·) (restrictHom_comp U _ _))).symm.trans
     ((congrArg (restrictHom U) hDE).trans (restrictHom_Q_map U x.toHomologicalComplex))
-  have hb' : ((derivedForget (dgaOver U A)).mapIso
-      (toDerivedCategoryIso (J := (X.over U).J) (overMap b U) hjb)).hom =
+  have hb' : ((derivedForget (dgaOver U A)).mapIso (toDerivedCategoryIso (overMap b U) hjb)).hom =
       DerivedCategory.Q.map (((SheafOfModules.overFunctor.{u}
         (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U).mapHomologicalComplex
-          (ComplexShape.up ℤ)).map b.toHomologicalComplex) := by
-    rw [Functor.mapIso_hom]
-    exact derivedForget_map_toDerivedCategory_map (dgaOver U A) _
+          (ComplexShape.up ℤ)).map b.toHomologicalComplex) :=
+    derivedForget_map_toDerivedCategory_map (dgaOver U A) _
   have hι : DerivedCategory.Q.map (shiftedModuleOverComplexHom U A n) =
       eqToHom (congrArg (fun K => DerivedCategory.Q.obj (((SheafOfModules.overFunctor.{u}
         (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U).mapHomologicalComplex

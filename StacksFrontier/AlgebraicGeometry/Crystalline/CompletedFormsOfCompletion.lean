@@ -39,13 +39,6 @@ extended to the exterior powers by the completed wedge of one-forms
 * [Stacks Project, Lemma 60.21.4, Tag 07LH](https://stacks.math.columbia.edu/tag/07LH)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-
 @[expose] public noncomputable section
 
 open DividedPowers
@@ -88,13 +81,13 @@ theorem mk_ιMulti_eq_of_sub_mem {n : ℕ} (x y : Fin i → X)
   have hxy : x = (x - y) + y := by simp
   have hsum := (exteriorPower.ιMulti R i).toMultilinearMap.map_add_univ (x - y) y
   rw [← hxy] at hsum
-  change (Submodule.mkQ _) (exteriorPower.ιMulti R i x) =
+  show (Submodule.mkQ _) (exteriorPower.ιMulti R i x) =
     (Submodule.mkQ _) (exteriorPower.ιMulti R i y)
   rw [show (exteriorPower.ιMulti R i x) = (exteriorPower.ιMulti R i).toMultilinearMap x from rfl,
     hsum, map_sum, Finset.sum_eq_single (∅ : Finset (Fin i))]
   · simp
   · intro s _ hs
-    obtain ⟨j, hj⟩ := Finset.ne_empty_iff_nonempty.mp hs
+    obtain ⟨j, hj⟩ := Finset.nonempty_iff_ne_empty.mpr hs
     refine mk_ιMulti_eq_zero_of_mem p R X i _ j ?_
     rw [Finset.piecewise_eq_of_mem _ _ _ hj]
     exact h j
@@ -138,7 +131,7 @@ theorem completedIotaMultiFun_val (v : Fin i → AdicCompletion Ip X) (n : ℕ) 
     (hx : ∀ j, (v j).val n = Submodule.Quotient.mk (x j)) :
     (completedIotaMultiFun p R X i v).val n =
       Submodule.Quotient.mk (exteriorPower.ιMulti R i x) := by
-  change levelIotaMulti p R X i n (fun j ↦ (v j).val n) = _
+  show levelIotaMulti p R X i n (fun j ↦ (v j).val n) = _
   rw [show (fun j ↦ (v j).val n) = fun j ↦ Submodule.Quotient.mk (x j) from funext hx,
     levelIotaMulti_mk]
 
@@ -196,7 +189,7 @@ def completedIotaMulti :
       rw [AdicCompletion.smul_eval, ← hra, ← hrc]
       rfl
     rw [AdicCompletion.smul_eval, key (c • a) (rc • ra) hca, key a ra hra.symm,
-      AlternatingMap.map_update_smul, RingHom.id_apply, ← hrc]
+      AlternatingMap.map_update_smul, ← hrc]
     rfl
   map_eq_zero_of_eq' := by
     intro v j k hjk hne
@@ -232,7 +225,7 @@ local notation "Ip" => pAdicIdeal (A := B) p
 /-- **The completed divided powers `δ̂`** on the completed divided power ideal of `B̂`,
 [Stacks, Tag 07KD] part (3). -/
 abbrev completionDividedPowers : DividedPowers (completionIdeal J p hp) :=
-  (completedDividedPowers J hJ p hp).val
+  (completedDividedPowers J hJ p hp).1
 
 /-- **The completion `(B̂, Ĵ, δ̂)` as a divided power ring.** -/
 abbrev completionDPRing : DividedPowerRing.{v} :=
@@ -298,7 +291,7 @@ def completedFormsDPDerivationOfCompletion :
       (dividedPowerDifferentials (A := A) hJ)).symm
       ((dividedPowerDifferentialRelations (A := A) hJ).mkQ
         (KaehlerDifferential.D A B (algebraMap A B a)))) = 0
-    rw [Derivation.map_algebraMap, map_zero, LinearEquiv.map_zero, map_zero]
+    rw [Derivation.map_algebraMap, map_zero, map_zero, map_zero]
   map_dpow' n hn x hx := completedFormsDifferential_dpow p A hJ hp hn hx
 
 /-- The divided power derivation `B̂ → Ω̂¹_B` is the universal differential of `Ω̂¹_B`. -/
@@ -386,7 +379,7 @@ theorem completedOneFormsEquiv_completedFormsDifferential (x : Bh) :
         (AddMonoidHom.mk' (dividedPowerDifferential (A := A) hJ)
           (dividedPowerDifferential_add hJ))) fun b ↦ by
       simp only [AddMonoidHom.coe_comp, Function.comp_apply, PAdicCompletion.mapAddHom_of]
-      change AdicCompletion.map Ip _ (AdicCompletion.of _ _ _) = _
+      show AdicCompletion.map Ip _ (AdicCompletion.of _ _ _) = _
       rw [AdicCompletion.map_of, dividedPowerOneForm_apply]
       simp
 
@@ -439,7 +432,7 @@ theorem completedFormsInv_of (i : ℕ)
       completedFormsInvAux p A hJ hp i y := by
   let := isAdicComplete_adicCompletion_completion p (B := B)
     (dividedPowerDifferentialForms (A := A) hJ i)
-  change (AdicCompletion.ofLinearEquiv Iph (completedDividedPowerForms p A hJ i)).symm
+  show (AdicCompletion.ofLinearEquiv Iph (completedDividedPowerForms p A hJ i)).symm
     (AdicCompletion.map Iph (completedFormsInvAux p A hJ hp i) (AdicCompletion.of Iph _ y)) = _
   rw [AdicCompletion.map_of, AdicCompletion.ofLinearEquiv_symm_of]
 
@@ -505,7 +498,7 @@ abbrev completedOneFormsMap :
 /-- `(algebraMap B B̂) b = of b`. -/
 theorem completionAlgHom_apply (b : B) :
     (completionAlgHom p A) b = AdicCompletion.of Ip B b := by
-  change algebraMap B Bh b = _
+  show algebraMap B Bh b = _
   rw [AdicCompletion.algebraMap_apply, Algebra.algebraMap_self, RingHom.id_apply]
 
 /-- The completed degree-one comparison is linear over `B̂`. -/
@@ -601,7 +594,7 @@ theorem completedMapDifferentialForms_completedIotaMulti (i : ℕ)
       (delta := hJ) (completionDividedPowers p hJ hp) (completionAlgHom p A)
       (isDPMorphism_completionAlgHom p A hJ hp) (x j))]
   intro j
-  change adicQuotientMap _ _ n ((v j).val n) = _
+  show adicQuotientMap _ _ n ((v j).val n) = _
   rw [← hx j]
   rfl
 
@@ -663,8 +656,7 @@ theorem completedFormsOfCompletionMap_completedFormsInv (i : ℕ)
 def completedFormsOfCompletionEquiv (i : ℕ) :
     completedDividedPowerForms p A hJ i ≃ₗ[Bh]
       completedDividedPowerForms p A (completionDividedPowers p hJ hp) i :=
-  LinearEquiv.ofLinearMap (completedFormsOfCompletionMap p A hJ hp i)
-    (completedFormsInv p A hJ hp i)
+  LinearEquiv.ofLinear (completedFormsOfCompletionMap p A hJ hp i) (completedFormsInv p A hJ hp i)
     (LinearMap.ext fun z ↦ completedFormsOfCompletionMap_completedFormsInv p A hJ hp i z)
     (LinearMap.ext fun x ↦ completedFormsInv_completedFormsOfCompletionMap p A hJ hp i x)
 
@@ -689,7 +681,7 @@ theorem completedFormsOfCompletionEquiv_completedFormsDifferential (x : Bh) :
     fun b ↦ by
       simp only [AddMonoidHom.coe_comp, Function.comp_apply, LinearMap.toAddMonoidHom_coe,
         LinearEquiv.coe_coe]
-      change completedFormsOfCompletionEquiv p A hJ hp 1
+      show completedFormsOfCompletionEquiv p A hJ hp 1
           (completedFormsDifferential p A hJ (AdicCompletion.of Ip B b)) = _
       rw [completedFormsOfCompletionEquiv_apply,
         completedMapDifferentialForms_completedFormsDifferential_of, completedFormsDifferential_of,

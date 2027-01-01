@@ -604,7 +604,7 @@ theorem app_eq_zero_of_mem_affineModel (j : W ⟶ W') [IsImmersion j] (W₀ : W'
   have hJ : RingHom.ker (j.appLE W₀ (j ⁻¹ᵁ W₀) le_rfl).hom = J :=
     Stacks.Conormal.ker_appLE_eq_of_affineModel j W₀ hW₀ J eW heW
   rw [← Scheme.Hom.appLE_eq_app (f := j) (U := W₀)]
-  exact RingHom.mem_ker.mp (hJ.ge α.property)
+  exact RingHom.mem_ker.mp (hJ.ge α.2)
 
 /-- **Two lifts with the same underlying map and the same comorphism on the defining ideal of `j`
 induce the same map of conormal sheaves.** The affine characterisation
@@ -639,7 +639,6 @@ variable {S X X' Y Y' : Scheme.{u}} {i : X ⟶ X'} {j : Y ⟶ Y'} {a : X ⟶ Y}
   {hsq : i.ker ^ 2 = ⊥} {pY' : Y' ⟶ S} {cb : i ∣_ V ≫ b = ((i ⁻¹ᵁ V).ι ≫ a) ≫ j}
   {θ : deformationHomSections i a (j ≫ pY') V}
 
-omit [IsImmersion j] in
 /-- **`θ ⬝ b` and `b` have the same comorphism on the defining ideal of `j`**, because the
 perturbation is `θ` applied to the universal differential of a section killed by `j^♯`. -/
 theorem homSectionAct_appLE_of_app_eq_zero {U : V.toScheme.Opens} {W : Y'.Opens}
@@ -790,8 +789,8 @@ def compatibleLiftsVAdd (hsq : i.ker ^ 2 = ⊥) (pX' : X' ⟶ S) (pY' : Y' ⟶ S
       immersionConormalSheaf i) (V : X'.Opens)
     (θ : deformationHomSections i a (j ≫ pY') V) (c : compatibleLifts pX' pY' a A V) :
     compatibleLifts pX' pY' a A V :=
-  ⟨homSectionAct hsq pY' c.property.2.choose θ, comp_homSectionAct c.property.1, comm_homSectionAct,
-    immersionConormalSheafMap_homSectionAct.trans c.property.2.choose_spec⟩
+  ⟨homSectionAct hsq pY' c.2.2.choose θ, comp_homSectionAct c.2.1, comm_homSectionAct,
+    immersionConormalSheafMap_homSectionAct.trans c.2.2.choose_spec⟩
 
 /-- The lift underlying `Stacks.Thickenings.compatibleLiftsVAdd` is
 `Stacks.Thickenings.homSectionAct`. -/
@@ -799,8 +798,7 @@ theorem compatibleLiftsVAdd_coe (hsq : i.ker ^ 2 = ⊥) (pX' : X' ⟶ S) (pY' : 
     (A : (modulePullback a.toLRSHom.toShHom).obj (immersionConormalSheaf j) ⟶
       immersionConormalSheaf i) (V : X'.Opens)
     (θ : deformationHomSections i a (j ≫ pY') V) (c : compatibleLifts pX' pY' a A V) :
-    (compatibleLiftsVAdd hsq pX' pY' a A V θ
-        c).val = homSectionAct hsq pY' c.property.2.choose θ := rfl
+    (compatibleLiftsVAdd hsq pX' pY' a A V θ c).1 = homSectionAct hsq pY' c.2.2.choose θ := rfl
 
 /-- **The additive group of sections of `SheafHom_{𝒪_X}(a^*Ω_{Y/S}, 𝒞_{X/X'})` over the part of
 `X` cut out by `V` acts on the lifts of [Stacks Project, Tag 04FI] over `V`.** -/

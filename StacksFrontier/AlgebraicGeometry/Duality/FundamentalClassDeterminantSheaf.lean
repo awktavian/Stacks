@@ -54,7 +54,7 @@ open scoped TensorProduct
 
 universe u
 
-attribute [local implicit_reducible] structureSheafRing
+attribute [local implicit_reducible] structureSheafRing AlgebraicGeometry.SheafedSpace.sheaf
 
 namespace Stacks.Duality
 
@@ -131,7 +131,7 @@ theorem detSheafPairing_wedge [Epi π]
       rw [← hpi]
       exact congrArg (fun m : A₀.exterior.piece 0 ⟶ A₀.exterior.piece 0 =>
         m.val.app V (wedgeSec A₀ V 0 l)) (IsIso.hom_inv_id ((extHom A₀ AF π).app 0))
-    change (((Stacks.SheafOfModules.Tensor.sheafTensor Osharp).obj
+    show (((Stacks.SheafOfModules.Tensor.sheafTensor Osharp).obj
           (A₁.exteriorPower r₁)).map (inv ((extHom A₀ AF π).app 0)) ≫
         wedgeHom A₁ A₀ α r₁ 0).val.app V _ = _
     refine Eq.trans (_root_.SheafOfModules.comp_val_app_apply _ _ V _) ?_

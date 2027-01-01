@@ -368,13 +368,10 @@ theorem isFiniteLocallyFreeOfRank_sheafOfModules
     (h : IsFiniteLocallyFreeOfRank X F r) :
     AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank F r := by
   obtain ⟨I, U, hU, hfree⟩ := (isFiniteLocallyFreeOfRank_iff_exists_cover_isColimit X F r).1 h
-  have _ : ∀ (W : X.C) (J : Type w), HasColimitsOfShape (Discrete J)
-      (PresheafOfModules.{w} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).over W).obj) :=
-    fun _ _ => PresheafOfModules.hasColimitsOfShape _ _
   have hsub : X.J.CoversTop (fun i : {W : X.C //
       ∃ ι : ∀ _ : Fin r,
           SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).over W) ⟶ F.over W,
-        Nonempty (IsColimit (Cofan.mk (F.over W) ι))} => i.val) := by
+        Nonempty (IsColimit (Cofan.mk (F.over W) ι))} => i.1) := by
     intro Z
     refine X.J.superset_covering ?_ (hU Z)
     intro T g hg
@@ -382,8 +379,8 @@ theorem isFiniteLocallyFreeOfRank_sheafOfModules
     exact ⟨⟨U i, hfree i⟩, ⟨a⟩⟩
   refine Stacks.SheafOfModules.isFiniteLocallyFreeOfRank_of_free_iso r _ hsub fun i => ?_
   exact (coproductIsCoproduct _).coconePointUniqueUpToIso
-    (Cofan.isColimitEquivOfEquiv Equiv.ulift (Cofan.mk (F.over i.val) i.property.choose)
-      i.property.choose_spec.some)
+    (Cofan.isColimitEquivOfEquiv Equiv.ulift (Cofan.mk (F.over i.1) i.2.choose)
+      i.2.choose_spec.some)
 
 /-- **The rank condition of Stacks 01C6 (3) implies the rank clause of Stacks 0409.**  Local
 generators indexed by a type equivalent to `Fin r` present the module as a coproduct of `r`
@@ -393,9 +390,6 @@ theorem isFiniteLocallyFreeOfRank_of_sheafOfModules
     (h : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank F r) :
     IsFiniteLocallyFreeOfRank X F r := by
   obtain ⟨q, hfree, hrank⟩ := h.exists_isFiniteLocallyFreeOfRankData
-  have _ : ∀ (W : X.C) (J : Type w), HasColimitsOfShape (Discrete J)
-      (PresheafOfModules.{w} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).over W).obj) :=
-    fun _ _ => PresheafOfModules.hasColimitsOfShape _ _
   refine (isFiniteLocallyFreeOfRank_iff_exists_cover_isColimit X F r).2
     ⟨ULift.{max u v} q.I, fun j => q.X j.down, ?_, fun j => ?_⟩
   · intro Z
@@ -439,13 +433,13 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 cocontinuous for the localized small étale topologies: it is the functor of an equivalence whose
 inverse, postcomposition itself, is cover preserving. -/
 theorem isCocontinuous_postcompOverInverse (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    (V : SmallEtale B S hS X.obj) :
+    (V : SmallEtale B S hS X.1) :
     (postcompOverEquivalence B S hS f hf V).inverse.IsCocontinuous
-      ((topology B S hS Y.obj).over ((smallEtalePostcomp B S hS f hf).obj V))
-      ((topology B S hS X.obj).over V) :=
+      ((topology B S hS Y.1).over ((smallEtalePostcomp B S hS f hf).obj V))
+      ((topology B S hS X.1).over V) :=
   ((postcompOverEquivalence B S hS f hf V).symm.toAdjunction.isCocontinuous_iff_coverPreserving
-    ((topology B S hS Y.obj).over ((smallEtalePostcomp B S hS f hf).obj V))
-    ((topology B S hS X.obj).over V)).2 (coverPreserving_overPostcomp B S hS f hf V)
+    ((topology B S hS Y.1).over ((smallEtalePostcomp B S hS f hf).obj V))
+    ((topology B S hS X.1).over V)).2 (coverPreserving_overPostcomp B S hS f hf V)
 
 /-- **The slice comparison of Stacks 04M0 is an equivalence of sites.**  For an étale morphism
 `f : X ⟶ Y` of algebraic spaces and an étale chart `V` of `X`, a sieve on the slice of the small
@@ -456,15 +450,15 @@ This is the hypothesis under which the reindexing results of this file apply to 
 site of an algebraic space; it follows from cocontinuity of the comparison in both directions,
 which in turn is cover preservation in both directions. -/
 instance isDenseSubsite_postcompOverInverse (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    (V : SmallEtale B S hS X.obj) :
+    (V : SmallEtale B S hS X.1) :
     (postcompOverEquivalence B S hS f hf V).inverse.IsDenseSubsite
-      ((topology B S hS Y.obj).over ((smallEtalePostcomp B S hS f hf).obj V))
-      ((topology B S hS X.obj).over V) :=
+      ((topology B S hS Y.1).over ((smallEtalePostcomp B S hS f hf).obj V))
+      ((topology B S hS X.1).over V) :=
   have _ := isCocontinuous_overPostcomp B S hS f hf V
   have _ := isCocontinuous_postcompOverInverse B S hS f hf V
   Equivalence.isDenseSubsite_inverse_of_isCocontinuous
-    ((topology B S hS X.obj).over V)
-    ((topology B S hS Y.obj).over ((smallEtalePostcomp B S hS f hf).obj V))
+    ((topology B S hS X.1).over V)
+    ((topology B S hS Y.1).over ((smallEtalePostcomp B S hS f hf).obj V))
     (postcompOverEquivalence B S hS f hf V)
 
 end AlgebraicGeometry.Space.SmallEtale

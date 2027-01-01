@@ -13,8 +13,7 @@ Stacks 0H06 asserts *canonical exact equivalences between the following triangul
 4. `QC(F_{affine}, 𝒪_F)`,
 
 for `F` an algebraic space over a scheme `S`.  The categories and the three equivalences between
-them are built in
-`StacksFrontier/AlgebraicGeometry/Spaces/AffineEtaleQuasicoherentDerivedChain.lean`
+them are built in `StacksFrontier/AlgebraicGeometry/Spaces/AffineEtaleQuasicoherentDerivedChain.lean`
 as plain categories and plain equivalences.  This file supplies the two things the source's
 wording asks for on top of that: each of (1)–(4) is a *full triangulated subcategory* of the
 derived category it sits in, and each of the three equivalences is *exact*, i.e. its functor
@@ -111,17 +110,11 @@ does not match syntactically.
 * [Stacks Project, Tag 0GZS](https://stacks.math.columbia.edu/tag/0GZS)
 -/
 
-attribute [local instance high]
-  AlgebraicGeometry.Space.AffineEtale.hasSheafify_max
-  AlgebraicGeometry.Space.AffineEtale.wEqualsLocallyBijective_max
-  AlgebraicGeometry.Space.AffineEtale.hasSheafify_over_max
-  AlgebraicGeometry.Space.AffineEtale.wEqualsLocallyBijective_over_max
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_of_univLE
-
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_of_univLE
-
 @[expose] public section
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
 open Stacks.ModulesOnACategory.QuasiCoherentEquivalence
@@ -216,19 +209,16 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **Category (4) of Stacks 0H06 is a full triangulated subcategory** of
 `D(F_{affine}, 𝒪_F)`.  This is Stacks 0GYW for the base-change datum of the restricted structure
 sheaf on the affine étale charts. -/
-theorem isTriangulated_isQC_affineEtaleBaseChangeData : ObjectProperty.IsTriangulated
+instance isTriangulated_isQC_affineEtaleBaseChangeData : ObjectProperty.IsTriangulated
     (IsQC.{w} (affineEtaleBaseChangeData.{u, w} B S hS F hF)) :=
   inferInstance
 
 /-! ### Category (3) -/
 
 /-- The functor of the equivalence of restriction to the affine étale charts is additive. -/
-private theorem additive_affineEtaleRestrictionEquivalence_functor :
+private instance additive_affineEtaleRestrictionEquivalence_functor :
     (affineEtaleRestrictionEquivalence.{u, max (u + 1) w} B S hS F hF).functor.Additive :=
   ⟨rfl⟩
-
-attribute [local instance]
-  AlgebraicGeometry.Space.additive_affineEtaleRestrictionEquivalence_functor
 
 /-- The object properties cutting categories (3) and (4) of Stacks 0H06 out of
 `D(F_{affine}, 𝒪_F)` are equal.  This is
@@ -243,33 +233,27 @@ theorem isQC_eq_hasQuasicoherentCohomology_affineEtaleChartChaotic :
 /-- **Category (3) of Stacks 0H06 is a full triangulated subcategory** of
 `D(F_{affine}, 𝒪_F)`: it is the same subcategory as (4), by Stacks 0GZR, and (4) is one by
 Stacks 0GYW. -/
-theorem isTriangulated_hasQuasicoherentCohomology_affineEtaleChartChaotic :
+instance isTriangulated_hasQuasicoherentCohomology_affineEtaleChartChaotic :
     ObjectProperty.IsTriangulated
       (hasQuasicoherentCohomologyAffineEtaleChart.{u, w} B S hS F hF) :=
   isQC_eq_hasQuasicoherentCohomology_affineEtaleChartChaotic.{u, w} B S hS F hF ▸
     isTriangulated_isQC_affineEtaleBaseChangeData.{u, w} B S hS F hF
 
-attribute [local instance]
-  AlgebraicGeometry.Space.isTriangulated_hasQuasicoherentCohomology_affineEtaleChartChaotic
-
 /-- Category (3) of Stacks 0H06 is closed under isomorphisms in `D(F_{affine}, 𝒪_F)`: it is the
 same subcategory as (4), which is strictly full by Stacks 0GYW. -/
-theorem isClosedUnderIsomorphisms_hasQuasicoherentCohomology_affineEtaleChartChaotic :
+instance isClosedUnderIsomorphisms_hasQuasicoherentCohomology_affineEtaleChartChaotic :
     ObjectProperty.IsClosedUnderIsomorphisms
       (hasQuasicoherentCohomologyAffineEtaleChart.{u, w} B S hS F hF) :=
   isQC_eq_hasQuasicoherentCohomology_affineEtaleChartChaotic.{u, w} B S hS F hF ▸
     (inferInstance : ObjectProperty.IsClosedUnderIsomorphisms
       (IsQC.{w} (affineEtaleBaseChangeData.{u, w} B S hS F hF)))
 
-attribute [local instance]
-  isClosedUnderIsomorphisms_hasQuasicoherentCohomology_affineEtaleChartChaotic
-
 /-! ### Category (2) -/
 
 /-- **The subcategory of Stacks 0GZS on the affine étale site is a full triangulated
 subcategory**: it is the preimage of `QC(F_{affine}, 𝒪_F)` under `Rε_*`, which is a triangulated
 functor, being a right derived functor. -/
-theorem isTriangulated_isCartesianPushforward_affineEtale : ObjectProperty.IsTriangulated
+instance isTriangulated_isCartesianPushforward_affineEtale : ObjectProperty.IsTriangulated
     (IsCartesianPushforward.{w} (affineEtaleRingRestriction B S hS F hF)
       (affineEtaleBaseChangeData.{u, w} B S hS F hF)) :=
   ObjectProperty.isTriangulated_inverseImage_of_commShift
@@ -277,8 +261,6 @@ theorem isTriangulated_isCartesianPushforward_affineEtale : ObjectProperty.IsTri
     (derivedEpsilonPushforwardCommShift.{w} (affineEtaleRingRestriction B S hS F hF))
     (derivedEpsilonPushforward_isTriangulated.{w} (affineEtaleRingRestriction B S hS F hF))
     (IsQC.{w} (affineEtaleBaseChangeData.{u, w} B S hS F hF))
-
-attribute [local instance] AlgebraicGeometry.Space.isTriangulated_isCartesianPushforward_affineEtale
 
 /-- The object properties cutting out category (2) of Stacks 0H06 and the subcategory of
 Stacks 0GZS out of `D(F_{affine,étale}, 𝒪_F)` are equal
@@ -293,14 +275,11 @@ theorem isCartesianPushforward_eq_derivedCategoryB_affineEtale :
 /-- **Category (2) of Stacks 0H06 is a full triangulated subcategory** of
 `D(F_{affine,étale}, 𝒪_F)`: it is the subcategory of Stacks 0GZS, the preimage of (4) under
 `Rε_*`.  No weak Serre class of quasi-coherent modules on the affine étale site is needed. -/
-theorem isTriangulated_affineEtaleChartQuasicoherentDerived : ObjectProperty.IsTriangulated
+instance isTriangulated_affineEtaleChartQuasicoherentDerived : ObjectProperty.IsTriangulated
     (DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u,
       max (u + 1) w} (affineEtaleRingRestriction B S hS F hF))) :=
   isCartesianPushforward_eq_derivedCategoryB_affineEtale.{u, w} B S hS F hF ▸
     isTriangulated_isCartesianPushforward_affineEtale.{u, w} B S hS F hF
-
-attribute [local instance]
-  AlgebraicGeometry.Space.isTriangulated_affineEtaleChartQuasicoherentDerived
 
 /-! ### Category (1) -/
 
@@ -429,22 +408,19 @@ Its functor, followed by the inclusion of `QC(F_{affine}, 𝒪_F)`, is the inclu
 and the inclusion of a full triangulated subcategory commutes with the translation.
 
 This is the canonical shift-compatibility of the equivalence `(3) ≌ (4)`, and it is an instance:
-the compatibility of the equivalence with the translation `[1]` is one ingredient of its
-exactness, so it is a declared fact about the equivalence and not a structure chosen inside the
-statement of preservation of distinguished triangles.  The tag's assertion of exactness is
-registered on
-`AlgebraicGeometry.Space.isTriangulatedEquivalence_quasicoherentDerivedAffineEtaleChain`. -/
-@[instance_reducible]
-noncomputable def commShiftAffineEtaleChartChaoticQuasicoherentQCEquivalence :
+the compatibility of the equivalence with the translation `[1]` is half of the tag's assertion
+that the equivalence is *exact*, so it is a registered fact about the equivalence and not a
+structure chosen inside the statement of the other half. -/
+@[instance_reducible, stacks 0H06 "the equivalence (3) D_QCoh(X_affine, O_X) ≃ (4) \
+QC(X_affine, O_X) commutes with the translation [1]: half of the tag's assertion that it is \
+exact"]
+noncomputable instance commShiftAffineEtaleChartChaoticQuasicoherentQCEquivalence :
     (affineEtaleChartChaoticQuasicoherentQCEquivalence.{u, w} B S hS F hF).functor.CommShift ℤ :=
   ObjectProperty.commShiftOfCompι (IsQC.{w} (affineEtaleBaseChangeData.{u, w} B S hS F hF))
     (affineEtaleChartChaoticQuasicoherentQCEquivalence.{u, w} B S hS F hF).functor
     (ObjectProperty.ι (hasQuasicoherentCohomologyAffineEtaleChart.{u, w} B S hS F hF))
     inferInstance
     (affineEtaleChartChaoticQuasicoherentQCEquivalence_functor_comp_ι.{u, w} B S hS F hF)
-
-attribute [local instance]
-  AlgebraicGeometry.Space.commShiftAffineEtaleChartChaoticQuasicoherentQCEquivalence
 
 /-- **The equivalence of categories (3) and (4) of Stacks 0H06 is exact**: its functor carries
 distinguished triangles to distinguished triangles, over
@@ -470,8 +446,10 @@ and `Rε_*` commutes with the translation
 This is the canonical shift-compatibility of the equivalence `(2) ≌ (3)`, and it is an instance,
 for the reason given at
 `AlgebraicGeometry.Space.commShiftAffineEtaleChartChaoticQuasicoherentQCEquivalence`. -/
-@[instance_reducible]
-noncomputable def commShiftAffineEtaleChartQuasicoherentDerivedChaoticEquivalence :
+@[instance_reducible, stacks 0H06 "the equivalence (2) D_QCoh(X_affine_etale, O_X) ≃ \
+(3) D_QCoh(X_affine, O_X) commutes with the translation [1]: half of the tag's assertion that it \
+is exact"]
+noncomputable instance commShiftAffineEtaleChartQuasicoherentDerivedChaoticEquivalence :
     (affineEtaleChartQuasicoherentDerivedChaoticEquivalence.{u, w} B S hS F
       hF).functor.CommShift ℤ :=
   letI := derivedEpsilonPushforwardCommShift.{w} (affineEtaleRingRestriction B S hS F hF)
@@ -484,9 +462,6 @@ noncomputable def commShiftAffineEtaleChartQuasicoherentDerivedChaoticEquivalenc
       derivedEpsilonPushforward.{w} (affineEtaleRingRestriction B S hS F hF))
     (Functor.CommShift.comp _ _)
     (affineEtaleChartQuasicoherentDerivedChaoticEquivalence_functor_comp_ι.{u, w} B S hS F hF)
-
-attribute [local instance]
-  AlgebraicGeometry.Space.commShiftAffineEtaleChartQuasicoherentDerivedChaoticEquivalence
 
 /-- **The equivalence of categories (2) and (3) of Stacks 0H06 is exact**, over
 `AlgebraicGeometry.Space.commShiftAffineEtaleChartQuasicoherentDerivedChaoticEquivalence`: it
@@ -520,8 +495,10 @@ for the reason given at
 derived category of `𝒪_F`-modules it is read over is the standard model, introduced by the `letI`
 of the first line as everywhere in the chain; that `letI` names the *category*, not the
 shift-compatibility, and the goal it is found at carries the same one. -/
-@[instance_reducible]
-noncomputable def commShiftQuasicoherentDerivedAffineEtaleChartEquivalence :
+@[instance_reducible, stacks 0H06 "the equivalence (1) D_QCoh(O_X) ≃ \
+(2) D_QCoh(X_affine_etale, O_X) commutes with the translation [1]: half of the tag's assertion \
+that it is exact"]
+noncomputable instance commShiftQuasicoherentDerivedAffineEtaleChartEquivalence :
     letI : HasDerivedCategory (Modules.{u, max (u + 1) w} B S hS F hF) :=
       HasDerivedCategory.standard _
     haveI := isTriangulated_quasicoherentDerivedChart.{u, w} B S hS F hF
@@ -548,9 +525,6 @@ noncomputable def commShiftQuasicoherentDerivedAffineEtaleChartEquivalence :
         B S hS F hF).functor.mapDerivedCategory)
     hG
     (quasicoherentDerivedAffineEtaleChartEquivalence_functor_comp_ι.{u, w} B S hS F hF)
-
-attribute [local instance]
-  AlgebraicGeometry.Space.commShiftQuasicoherentDerivedAffineEtaleChartEquivalence
 
 /-- **The equivalence of categories (1) and (2) of Stacks 0H06 is exact**, over
 `AlgebraicGeometry.Space.commShiftQuasicoherentDerivedAffineEtaleChartEquivalence`: it covers the
@@ -692,8 +666,7 @@ instance commShiftCompatAffineEtaleChartQuasicoherentDerivedChaoticEquivalence :
 
 /-- The inverse of the equivalence `(1) ≌ (2)` of Stacks 0H06 commutes with the translation, by
 the shift-compatibility of its functor. -/
-@[instance_reducible]
-noncomputable def commShiftInverseQuasicoherentDerivedAffineEtaleChartEquivalence :
+noncomputable instance commShiftInverseQuasicoherentDerivedAffineEtaleChartEquivalence :
     letI : HasDerivedCategory (Modules.{u, max (u + 1) w} B S hS F hF) :=
       HasDerivedCategory.standard _
     haveI := isTriangulated_quasicoherentDerivedChart.{u, w} B S hS F hF
@@ -703,12 +676,9 @@ noncomputable def commShiftInverseQuasicoherentDerivedAffineEtaleChartEquivalenc
   haveI := isTriangulated_quasicoherentDerivedChart.{u, w} B S hS F hF
   (quasicoherentDerivedAffineEtaleChartEquivalence.{u, w} B S hS F hF).commShiftInverse ℤ
 
-attribute [local instance]
-  AlgebraicGeometry.Space.commShiftInverseQuasicoherentDerivedAffineEtaleChartEquivalence
-
 /-- The shift-compatibilities of the functor and the inverse of the equivalence `(1) ≌ (2)` of
 Stacks 0H06 agree: its unit and counit commute with the translation. -/
-theorem commShiftCompatQuasicoherentDerivedAffineEtaleChartEquivalence :
+instance commShiftCompatQuasicoherentDerivedAffineEtaleChartEquivalence :
     letI : HasDerivedCategory (Modules.{u, max (u + 1) w} B S hS F hF) :=
       HasDerivedCategory.standard _
     haveI := isTriangulated_quasicoherentDerivedChart.{u, w} B S hS F hF
@@ -717,9 +687,6 @@ theorem commShiftCompatQuasicoherentDerivedAffineEtaleChartEquivalence :
     HasDerivedCategory.standard _
   haveI := isTriangulated_quasicoherentDerivedChart.{u, w} B S hS F hF
   (quasicoherentDerivedAffineEtaleChartEquivalence.{u, w} B S hS F hF).commShift_of_functor ℤ
-
-attribute [local instance]
-  AlgebraicGeometry.Space.commShiftCompatQuasicoherentDerivedAffineEtaleChartEquivalence
 
 /-- **The three equivalences of Stacks 0H06 are exact equivalences of triangulated categories**,
 in Mathlib's bundled form: for an algebraic space `F` over `S`, each of

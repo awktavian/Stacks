@@ -53,9 +53,6 @@ base.
 * [Stacks Project, Tag 07UW](https://stacks.math.columbia.edu/tag/07UW)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -112,7 +109,7 @@ Directedness needs no hypothesis
 (`AlgebraicGeometry.Space.isFiltered_finiteTypeQuasicoherentSubobject`); the colimit assertion
 takes the images of a presentation of `G` by modules of finite presentation, which is the source's
 proof of Stacks 07V9 above. -/
-theorem isFiltered_and_nonempty_isColimit_finiteTypeQuasicoherentSubobjectCocone_of_approximation
+theorem isFiltered_and_nonempty_isColimit_finiteTypeQuasicoherentSubobjectCocone_of_noetherianApproximation
     (h07SU : ∀ Z : (BigFppfOver B (⊤_ Scheme.{u}) hZ)ᵒᵖ ⥤ Type u,
       IsAlgebraicSpace B (⊤_ Scheme.{u}) hZ Z → IsQuasiCompactSpace B (⊤_ Scheme.{u}) hZ Z →
         IsAbsolutelyQuasiSeparated B (⊤_ Scheme.{u}) hZ hZ Z →
@@ -148,13 +145,13 @@ theorem hasClosedSubspaceApproximation_of_noetherianApproximation
       IsAlgebraicSpace B (⊤_ Scheme.{u}) hZ Z → IsQuasiCompactSpace B (⊤_ Scheme.{u}) hZ Z →
         IsAbsolutelyQuasiSeparated B (⊤_ Scheme.{u}) hZ hZ Z →
           HasNoetherianApproximation B (⊤_ Scheme.{u}) hZ hZ Z)
-    (Y : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS Y.obj)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj) (X : ClosedSubspaces B S hS Y.obj) :
+    (Y : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS Y.1)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1) (X : ClosedSubspaces B S hS Y.1) :
     HasClosedSubspaceApproximation B S hS Y X :=
   hasClosedSubspaceApproximation_of_isColimit_finiteTypeQuasicoherentSubobjectCocone B S hS Y
     (fun G _ =>
-      (isFiltered_and_nonempty_isColimit_finiteTypeQuasicoherentSubobjectCocone_of_approximation
-        B S hS hZ h07SU Y.property hqc hqs G).2) X
+      (isFiltered_and_nonempty_isColimit_finiteTypeQuasicoherentSubobjectCocone_of_noetherianApproximation
+        B S hS hZ h07SU Y.2 hqc hqs G).2) X
 
 end AlgebraicGeometry.Space
 

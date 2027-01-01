@@ -485,7 +485,7 @@ theorem mem_ι_image_of_mem_of_ne {V : (Stacks.Divisors.puncturedSpectrum A).toS
   have hy : morphismRestrict (Stacks.Algebraization.closedImmersion A f)
       (Stacks.Divisors.puncturedSpectrum A) y ∈ V := by
     rw [← hj, Scheme.Hom.comp_apply]
-    exact (j y).property
+    exact (j y).2
   have hmemimg := (Scheme.Opens.mem_ι_image_iff
     (Stacks.Divisors.puncturedSpectrum A) (V := V)).mpr hy
   rw [morphismRestrict_base_coe] at hmemimg

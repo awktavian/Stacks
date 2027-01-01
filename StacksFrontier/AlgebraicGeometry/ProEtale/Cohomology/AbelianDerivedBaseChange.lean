@@ -42,7 +42,8 @@ namespace AlgebraicGeometry.ProEtale
 
 attribute [local instance] HasDerivedCategory.standard
 
-attribute [local instance] isGrothendieckAbelian_proetale_ab_succ
+attribute [local instance] hasSheafify_proetale_addCommGrpCat_succ
+  isGrothendieckAbelian_proetale_ab_succ
 
 /-- Direct image of pro-étale abelian sheaves along a morphism of schemes
 (`AlgebraicGeometry.ProEtale.Abelian.proetaleDirectImage`). -/
@@ -129,9 +130,9 @@ horizontal mate of the comparison of the composite direct images. -/
 def proetaleAbelianBaseChange :
     proetaleAbelianDirectImage f ⋙ proetaleAbelianInverseImage g ⟶
       proetaleAbelianInverseImage g' ⋙ proetaleAbelianDirectImage f' :=
-  (mateEquiv (proetaleAbelianInverseImageAdjunction g')
+  ((mateEquiv (proetaleAbelianInverseImageAdjunction g')
     (proetaleAbelianInverseImageAdjunction g)).symm
-      (TwoSquare.mk _ _ _ _ (proetaleAbelianDirectImageSquare f g f' g' w).hom)
+      (TwoSquare.mk _ _ _ _ (proetaleAbelianDirectImageSquare f g f' g' w).hom)).natTrans
 
 /-- **The base change map** `g⁻¹ Rf_* ⟶ Rf'_* (g')⁻¹` of pro-étale abelian sheaves. -/
 def proetaleAbelianDerivedBaseChange :

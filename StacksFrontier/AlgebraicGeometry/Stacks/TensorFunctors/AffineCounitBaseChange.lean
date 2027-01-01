@@ -59,16 +59,15 @@ algebraic spaces over `S`, has an isomorphism-invariant property `P`, then so do
 of representable presheaves induced by `Z ⟶ T`. -/
 theorem prop_yoneda_map_of_prop_algebraicSpaceMap
     (P : MorphismProperty (AlgebraicSpaces B S hS)) [P.RespectsIso]
-    (T : BigFppfOver B S hS) (A : (BigFppfOver B T.left.obj T.left.property)ᵒᵖ ⥤ Type u)
-    (hA : IsAlgebraicSpace B T.left.obj T.left.property A) (Z : BigFppfOver B T.left.obj
-        T.left.property)
+    (T : BigFppfOver B S hS) (A : (BigFppfOver B T.left.1 T.left.2)ᵒᵖ ⥤ Type u)
+    (hA : IsAlgebraicSpace B T.left.1 T.left.2 A) (Z : BigFppfOver B T.left.1 T.left.2)
     (e : A ≅ yoneda.obj Z)
     (h : P (algebraicSpaceMap B S hS T
-      ((spacesOverSmallerBaseFunctor B T.left.obj S T.left.property hS T.hom).obj ⟨A, hA⟩))) :
+      ((spacesOverSmallerBaseFunctor B T.left.1 S T.left.2 hS T.hom).obj ⟨A, hA⟩))) :
     P (ObjectProperty.homMk (yoneda.map ((Over.iteratedSliceBackward (Over.mk T.hom)).obj Z).hom) :
       (schemeSpace _ : AlgebraicSpaces B S hS) ⟶
         schemeSpace _) := by
-  let E := smallerBasePresheafEquivalence B T.left.obj S T.left.property hS T.hom
+  let E := smallerBasePresheafEquivalence B T.left.1 S T.left.2 hS T.hom
   let Pz := ((Over.iteratedSliceBackward (Over.mk T.hom)).obj Z).hom
   let i : A ≅ E.inverse.obj (Over.mk (yoneda.map Pz)) :=
     e ≪≫ (fiberYonedaMapIso B S hS T Pz).symm
@@ -76,15 +75,14 @@ theorem prop_yoneda_map_of_prop_algebraicSpaceMap
     E.functor.mapIso i ≪≫ E.counitIso.app _
   have hw : j.hom.left ≫ yoneda.map Pz = (E.functor.obj A).hom := Over.w j.hom
   let J : (⟨(E.functor.obj A).left,
-      ((spacesOverSmallerBaseFunctor B T.left.obj S T.left.property hS T.hom).obj
-          ⟨A, hA⟩).property⟩ :
+      ((spacesOverSmallerBaseFunctor B T.left.1 S T.left.2 hS T.hom).obj ⟨A, hA⟩).property⟩ :
         AlgebraicSpaces B S hS) ≅ ⟨yoneda.obj _, isAlgebraicSpace_yoneda B S hS _⟩ :=
     ObjectProperty.isoMk _ ((Over.forget _).mapIso j)
   have hJ : J.hom ≫ (ObjectProperty.homMk (yoneda.map Pz) :
       (⟨yoneda.obj _, isAlgebraicSpace_yoneda B S hS _⟩ : AlgebraicSpaces B S hS) ⟶
         ⟨yoneda.obj _, isAlgebraicSpace_yoneda B S hS _⟩) =
       algebraicSpaceMap B S hS T
-        ((spacesOverSmallerBaseFunctor B T.left.obj S T.left.property hS T.hom).obj ⟨A, hA⟩) := by
+        ((spacesOverSmallerBaseFunctor B T.left.1 S T.left.2 hS T.hom).obj ⟨A, hA⟩) := by
     ext1
     exact hw
   rw [← hJ] at h
@@ -178,7 +176,7 @@ theorem exists_isTerminal_costructuredArrow_of_hasRelativeProperty
   refine ⟨CostructuredArrow.mk (pairMorphism Q' ≫ ξ.hom), ⟨?_⟩, ?_⟩
   · refine IsTerminal.ofUniqueHom (fun c => CostructuredArrow.homMk
       (hQ.from (pairOfMorphism hF hG h𝒳 c.left (c.hom ≫ ξ.inv))).b ?_) ?_
-    · change g.hom.hom.toFunctor.map _ ≫ pairMorphism Q' ≫ ξ.hom = c.hom
+    · show g.hom.hom.toFunctor.map _ ≫ pairMorphism Q' ≫ ξ.hom = c.hom
       rw [← Category.assoc,
         pairMorphism_naturality (hQ.from (pairOfMorphism hF hG h𝒳 c.left (c.hom ≫ ξ.inv))),
         pairMorphism_pairOfMorphism hF hG h𝒳 c.left (c.hom ≫ ξ.inv), Category.assoc,
@@ -195,7 +193,7 @@ theorem exists_isTerminal_costructuredArrow_of_hasRelativeProperty
       exact congrArg TwoFibreProductOver.Hom.b
         (hQ.hom_ext (homOfPairMorphism hF hG h𝒳
           (P := pairOfMorphism hF hG h𝒳 c.left (c.hom ≫ ξ.inv)) (Q := Q') m.left hm) _)
-  · change Q ((BigFppfOver.toScheme B S hS).map
+  · show Q ((BigFppfOver.toScheme B S hS).map
       (𝒳.val.val.p.map ((Q'.iso.inv ≫ G.map (toTerminal Q'.x)) ≫ ξ.hom)))
     simp only [Functor.map_comp, map_over hG (toTerminal Q'.x), Category.assoc]
     rwa [Q.cancel_left_of_respectsIso, Q.cancel_left_of_respectsIso,

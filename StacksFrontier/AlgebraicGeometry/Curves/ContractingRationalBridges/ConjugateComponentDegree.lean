@@ -123,7 +123,7 @@ theorem comap_vanishingIdeal (Z : Closeds Y) :
     intro x hx
     refine (le_support_iff_le_vanishingIdeal.mpr
       (le_refl (vanishingIdeal (Z.preimage φ.continuous)))) ?_
-    change φ.base ((inv φ).base x) ∈ Z
+    show φ.base ((inv φ).base x) ∈ Z
     rwa [base_inv_base]
 
 end Scheme.IdealSheafData
@@ -248,7 +248,7 @@ theorem vanishingIdeal_comap_of_image_eq {Y : Scheme.{u}} (φ : Y ⟶ Y) [IsIso 
   rw [Scheme.IdealSheafData.comap_vanishingIdeal]
   congr 1
   ext1
-  change (S : Set Y) = φ.base ⁻¹' (T : Set Y)
+  show (S : Set Y) = φ.base ⁻¹' (T : Set Y)
   have hinj : Function.Injective φ.base :=
     Function.LeftInverse.injective (g := (inv φ).base) fun a =>
       congrArg (fun g : Y ⟶ Y => g.base a) (IsIso.hom_inv_id φ)
@@ -257,7 +257,7 @@ theorem vanishingIdeal_comap_of_image_eq {Y : Scheme.{u}} (φ : Y ⟶ Y) [IsIso 
 /-- An automorphism of a scheme carries the reduced structure on one irreducible component to the
 reduced structure on its image. -/
 theorem componentIdealSheafData_comap {Y : Scheme.{u}} (φ : Y ⟶ Y) [IsIso φ]
-    (Z W : irreducibleComponents Y) (h : φ.base '' Z.val = W.val) :
+    (Z W : irreducibleComponents Y) (h : φ.base '' Z.1 = W.1) :
     Stacks.AffineNoProperComponent.componentIdealSheafData Z =
       (Stacks.AffineNoProperComponent.componentIdealSheafData W).comap φ :=
   vanishingIdeal_comap_of_image_eq φ _ _ h
@@ -302,7 +302,7 @@ component with the scheme-theoretic closure of its complement, over the global f
 component: clause (4) of `AlgebraicGeometry.IsRationalBridge`. -/
 theorem finrank_intersectionWithComplementaryCurve_component_eq_of_image_eq
     {Y : Scheme.{u}} [IsNoetherian Y] (φ : Y ⟶ Y) [IsIso φ]
-    (Z W : irreducibleComponents Y) (h : φ.base '' Z.val = W.val) :
+    (Z W : irreducibleComponents Y) (h : φ.base '' Z.1 = W.1) :
     letI IZ := Stacks.AffineNoProperComponent.componentIdealSheafData Z
     letI IW := Stacks.AffineNoProperComponent.componentIdealSheafData W
     letI : Algebra Γ(IZ.subscheme, ⊤)
@@ -318,8 +318,8 @@ theorem finrank_intersectionWithComplementaryCurve_component_eq_of_image_eq
       = Module.finrank Γ(IW.subscheme, ⊤)
         Γ((intersectionWithComplementaryCurveIdeal IW).subscheme, ⊤) :=
   finrank_intersectionWithComplementaryCurve_vanishingIdeal_eq_of_image_eq φ
-    ⟨Z.val, isClosed_of_mem_irreducibleComponents Z.val Z.property⟩
-    ⟨W.val, isClosed_of_mem_irreducibleComponents W.val W.property⟩ h
+    ⟨Z.1, isClosed_of_mem_irreducibleComponents Z.1 Z.2⟩
+    ⟨W.1, isClosed_of_mem_irreducibleComponents W.1 W.2⟩ h
 
 /-- **Conjugate irreducible components of a base change have the same complementary degree.**
 Let `X` be a scheme over a field `k`, let `K/k` be a field extension and let `σ : K ≃ₐ[k] K`.
@@ -340,7 +340,7 @@ theorem finrank_intersectionWithComplementaryCurve_eq_of_galoisBaseChangeMap
     (σ : K ≃ₐ[k] K)
     (Z W : irreducibleComponents (pullback (C := Scheme.{u}) f
       (Spec.map (CommRingCat.ofHom (algebraMap k K)))))
-    (h : (galoisBaseChangeMap k K X f σ).base '' Z.val = W.val) :
+    (h : (galoisBaseChangeMap k K X f σ).base '' Z.1 = W.1) :
     letI IZ := Stacks.AffineNoProperComponent.componentIdealSheafData Z
     letI IW := Stacks.AffineNoProperComponent.componentIdealSheafData W
     letI : Algebra Γ(IZ.subscheme, ⊤)

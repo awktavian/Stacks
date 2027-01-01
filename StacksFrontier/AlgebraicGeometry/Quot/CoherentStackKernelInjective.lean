@@ -26,6 +26,10 @@ deformations through their extensions `0 ⟶ 𝒢₀ ⊗ M ⟶ r_*ℱ ⟶ 𝒢�
 
 open CategoryTheory CategoryTheory.Limits Opposite Deformation Deformation.Artin
 
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 universe w' u
 
 local instance {k : Type u} [Field k] (V : FGModuleCat.{u} k) : Module kᵐᵒᵖ V :=
@@ -118,7 +122,7 @@ theorem point_T_eq (a b : DeformationObject iΛ D.cohQ x₀ hx₀)
 omit [CommRing Λ] [Field k] [Algebra Λ k] in
 /-- Inverse images along equal morphisms commute with the identification of their values. -/
 theorem modulePullback_map_eqToHom {X Y : AlgebraicSpaces B S hS} {i i' : X ⟶ Y} (h : i = i')
-    {F F' : Modules.{u, u} B S hS Y.obj Y.property} (θ : F ⟶ F') :
+    {F F' : Modules.{u, u} B S hS Y.1 Y.2} (θ : F ⟶ F') :
     (modulePullback B S hS i).map θ ≫ eqToHom (by rw [h]) =
       eqToHom (by rw [h]) ≫ (modulePullback B S hS i').map θ := by
   subst h
@@ -128,7 +132,7 @@ omit [CommRing Λ] [Field k] [Algebra Λ k] in
 /-- The comparison for a composite whose second factor is an identity, followed by the identity
 law, is the identification of the inverse images along `h ≫ 𝟙 = h`. -/
 theorem compComparison_comp_idComparison_app {T T' : SchemesOver D.Y} (h : T ⟶ T')
-    (F : Modules.{u, u} B S hS (D.space T').obj (D.space T').property) :
+    (F : Modules.{u, u} B S hS (D.space T').1 (D.space T').2) :
     (D.compComparison h (𝟙 T')).hom.app F ≫ (modulePullback B S hS (D.relativeMap h)).map
         ((D.idComparison (modulePushforwardCoherence B S hS) T').hom.app F) =
       eqToHom (by rw [Category.comp_id]; rfl) := by
@@ -141,24 +145,21 @@ theorem compComparison_comp_idComparison_app {T T' : SchemesOver D.Y} (h : T ⟶
 
 omit [CommRing Λ] [Field k] [Algebra Λ k] in
 /-- The identity law of Stacks 03LU at a module, with target the module itself. -/
-def idApp (T : SchemesOver D.Y) (F : Modules.{u, u} B S hS (D.space T).obj (D.space T).property) :
+def idApp (T : SchemesOver D.Y) (F : Modules.{u, u} B S hS (D.space T).1 (D.space T).2) :
     (modulePullback B S hS (D.relativeMap (𝟙 T))).obj F ⟶ F :=
   (D.idComparison (modulePushforwardCoherence B S hS) T).hom.app F
 
 omit [CommRing Λ] [Field k] [Algebra Λ k] in
-theorem isIso_idApp (T : SchemesOver D.Y) (F : Modules.{u, u} B S hS (D.space T).obj
-    (D.space T).property) :
+instance (T : SchemesOver D.Y) (F : Modules.{u, u} B S hS (D.space T).1 (D.space T).2) :
     IsIso (D.idApp T F) := by
   unfold idApp
   infer_instance
-
-attribute [local instance] AlgebraicGeometry.Space.CoherentSituation.isIso_idApp
 
 omit [CommRing Λ] [Field k] [Algebra Λ k] in
 /-- `AlgebraicGeometry.Space.CoherentSituation.compComparison_comp_idComparison_app` through
 `AlgebraicGeometry.Space.CoherentSituation.idApp`. -/
 theorem compComparison_comp_idApp {T T' : SchemesOver D.Y} (h : T ⟶ T')
-    (F : Modules.{u, u} B S hS (D.space T').obj (D.space T').property) :
+    (F : Modules.{u, u} B S hS (D.space T').1 (D.space T').2) :
     (D.compComparison h (𝟙 T')).hom.app F ≫ (modulePullback B S hS (D.relativeMap h)).map
         (D.idApp T' F) =
       eqToHom (congrArg (fun g => (modulePullback B S hS (D.relativeMap g)).obj F)
@@ -169,7 +170,7 @@ omit [CommRing Λ] [Field k] [Algebra Λ k] in
 /-- Inverse images along equal morphisms commute with the identification of their values, the
 identification written as a congruence. -/
 theorem modulePullback_map_eqToHom_congr {X Y : AlgebraicSpaces B S hS} {i i' : X ⟶ Y}
-    (h : i = i') {F F' : Modules.{u, u} B S hS Y.obj Y.property} (θ : F ⟶ F') :
+    (h : i = i') {F F' : Modules.{u, u} B S hS Y.1 Y.2} (θ : F ⟶ F') :
     (modulePullback B S hS i).map θ ≫
         eqToHom (congrArg (fun g => (modulePullback B S hS g).obj F') h) =
       eqToHom (congrArg (fun g => (modulePullback B S hS g).obj F) h) ≫
@@ -215,7 +216,7 @@ theorem homOf_arrow_base_eq (a b : DeformationObject iΛ D.cohQ x₀ hx₀)
     (hb : b.algebra = (squareZeroExtensionArtinian.{u, u, u} Λ k).obj M)
     (hT : b.point.T = a.point.T) :
     (D.homOf b.arrow).base = (D.homOf a.arrow).base ≫ eqToHom hT.symm := by
-  have := D.isAffine_fiberPoint iΛ x₀ hx₀ M b hb
+  haveI := D.isAffine_fiberPoint iΛ x₀ hx₀ M b hb
   refine CostructuredArrow.hom_ext _ _ ((BigFppfOver.toScheme B S hS).map_injective
     (ext_of_isAffine ?_))
   change siteΓ (D.homOf b.arrow).base.left =

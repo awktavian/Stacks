@@ -104,13 +104,6 @@ the degreewise composite nor its assembly is built here.
 * [Stacks Project, Tag 07LF](https://stacks.math.columbia.edu/tag/07LF)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-
 @[expose] public section
 
 open CategoryTheory Opposite AlgebraicGeometry
@@ -257,8 +250,8 @@ theorem ideal_map_of_isDPMorphism_symm {B C : Type*} [CommRing B] [CommRing C]
     (f : B ≃+* C) (hf : delta.IsDPMorphism epsilon (f : B →+* C))
     (hg : epsilon.IsDPMorphism delta (f.symm : C →+* B)) :
     J.map (f : B →+* C) = L := by
-  refine le_antisymm hf.ideal_comp fun y hy ↦ ?_
-  have hx : f.symm y ∈ J := hg.ideal_comp (Ideal.mem_map_of_mem _ hy)
+  refine le_antisymm hf.1 fun y hy ↦ ?_
+  have hx : f.symm y ∈ J := hg.1 (Ideal.mem_map_of_mem _ hy)
   exact Eq.subst (motive := fun z ↦ z ∈ J.map (f : B →+* C)) (f.apply_symm_apply y)
     (Ideal.mem_map_of_mem _ hx)
 
@@ -361,7 +354,7 @@ theorem isDPMorphism_wholeSpaceEnvelopeRingLevelEquiv (n e : ℕ) :
         (isPAdicLevel_wholeSpaceEnvelopeDPRing hp n e).1
         (isPAdicLevel_wholeSpaceEnvelopeDPRing hp n e).2)
       (wholeSpaceEnvelopeRingLevelEquiv hp n e :
-        ((structureSheaf S).obj.obj
+        ((structureSheaf S).val.obj
             (op (((wholeSpaceSystem S hp).obj (op (SimplexCategory.mk n))).obj e)) : Type u) →+*
           (((wholeSpaceEnvelopeRing hp).obj (SimplexCategory.mk n) : Type u) ⧸
             DividedPowers.pAdicIdeal
@@ -403,7 +396,7 @@ theorem isDPMorphism_wholeSpaceEnvelopeRingLevelEquiv_symm (n e : ℕ) :
                 (A := ((wholeSpaceEnvelopeRing hp).obj (SimplexCategory.mk n) : Type u))
                 (affineSituation S hp).p ^
               (_root_.Crystalline.uniformLevel (affineSituation S hp) + e)) →+*
-        ((structureSheaf S).obj.obj
+        ((structureSheaf S).val.obj
             (op (((wholeSpaceSystem S hp).obj (op (SimplexCategory.mk n))).obj e)) : Type u)) :=
   DividedPowers.IsDPMorphism.comp _
     (isDPMorphism_wholeSpaceSystemLevelRingEquiv_symm hp n e)

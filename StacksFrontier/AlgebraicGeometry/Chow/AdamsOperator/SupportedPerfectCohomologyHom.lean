@@ -66,10 +66,6 @@ degrees `n` gives six relations in `K_0(Coh_Z(X))`. After reindexing the kernels
 * [Stacks Project, Tag 08CS](https://stacks.math.columbia.edu/tag/08CS)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

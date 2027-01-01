@@ -105,16 +105,7 @@ underived comparison is: it is the underived one applied degreewise, conjugated 
 comparison isomorphisms for the composition of functors on homotopy categories. -/
 private theorem isIso_etaleAbelianHomotopyBaseChange
     [IsIso (etaleAbelianBaseChange.{u, v} f g g' f' h)] :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
-    IsIso (etaleAbelianHomotopyBaseChange.{u, v} f g g' f' h) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
-  by
+    IsIso (etaleAbelianHomotopyBaseChange.{u, v} f g g' f' h) := by
   have : IsIso (NatTrans.mapHomotopyCategory (etaleAbelianBaseChange.{u, v} f g g' f' h)
       (ComplexShape.up ℤ)) :=
     isIso_natTrans_mapHomotopyCategory _ _
@@ -127,17 +118,8 @@ private theorem isIso_etaleAbelianDerivedBaseChange_app_Qh
     [IsIso (etaleAbelianBaseChange.{u, v} f g g' f' h)]
     (K : HomotopyCategory (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})
       (ComplexShape.up ℤ)) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
     IsIso ((etaleAbelianDerivedBaseChange.{u, v} f g g' f' h).app
-      (DerivedCategory.Qh.obj K)) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
-  by
+      (DerivedCategory.Qh.obj K)) := by
   have : IsIso (etaleAbelianDerivedDirectImageUnit.{u, v} f) :=
     isIso_etaleAbelianDerivedDirectImageUnit_of_isIntegralHom.{u, v} f
   have : IsIso (etaleAbelianDerivedDirectImageUnit.{u, v} f') :=
@@ -181,16 +163,7 @@ half of Stacks 0A4E and not that lemma, which is why it bears no tag. -/
 public theorem isIso_etaleAbelianDerivedBaseChange_of_isIso_etaleAbelianBaseChange
     [IsIntegralHom f] [IsIntegralHom f']
     (hbc : IsIso (etaleAbelianBaseChange.{u, v} f g g' f' h)) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
-    IsIso (etaleAbelianDerivedBaseChange.{u, v} f g g' f' h) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
-  by
+    IsIso (etaleAbelianDerivedBaseChange.{u, v} f g g' f' h) := by
   have := hbc
   have hall : ∀ Z, IsIso ((etaleAbelianDerivedBaseChange.{u, v} f g g' f' h).app Z) := by
     intro Z

@@ -62,7 +62,7 @@ local instance isInvertible_curveTwistSheaf_situation
     (S : RationalSingularitySituation.{u}) (n : ℤ) :
     SheafOfModules.IsInvertible
       (cohenMacaulayCurveSituationExceptionalDivisor S).X.presheaf
-      (cohenMacaulayCurveSituationExceptionalDivisor S).X.ringCatSheaf.property
+      (cohenMacaulayCurveSituationExceptionalDivisor S).X.ringCatSheaf.2
       (curveTwistSheaf S.A n) :=
   (inferInstance :
     Stacks.Ample.IsInvertibleModule (exceptionalCurve S.A) (curveTwistSheaf S.A n))

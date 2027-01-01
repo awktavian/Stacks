@@ -100,7 +100,7 @@ theorem isIso_map_rightAdjointBaseChange_app_of_isAffineOpen_of_perfect
         (quasiCoherentDerivedPullbackCompIso g' f ≪≫ quasiCoherentDerivedPullbackCongr sq.w)
         (twistedInverseImageAdjunction f (isQuasicoherent_homology_derivedPushforward_of_qcqs f))
         (twistedInverseImageAdjunction f'
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs f'))).app K)) := by
+          (isQuasicoherent_homology_derivedPushforward_of_qcqs f'))).natTrans.app K)) := by
   have : IsAffine V.toScheme := hV
   have : IsAffine V'.toScheme := hV'
   have : IsProper f' := MorphismProperty.of_isPullback sq inferInstance
@@ -177,7 +177,7 @@ theorem isIso_torIndependentTwistedInverseImageBaseChange_app_of_perfect {X' X Y
       (isQuasicoherent_homology_derivedPushforward_of_qcqs g) sq).app K)
   rw [twistedInverseImageBaseChangeMap_eq_rightAdjointBaseChange sq]
   have hU : TopologicalSpace.IsOpenCover fun i : {VV : Y.affineOpens × Y'.affineOpens //
-      (VV.2 : Y'.Opens) ≤ g ⁻¹ᵁ (VV.1 : Y.Opens)} => f' ⁻¹ᵁ (i.val.2 : Y'.Opens) := by
+      (VV.2 : Y'.Opens) ≤ g ⁻¹ᵁ (VV.1 : Y.Opens)} => f' ⁻¹ᵁ (i.1.2 : Y'.Opens) := by
     refine TopologicalSpace.IsOpenCover.mk (eq_top_iff.2 fun x _ => ?_)
     obtain ⟨V, hV⟩ := (TopologicalSpace.IsOpenCover.mk (iSup_affineOpens_eq_top Y)).exists_mem
       (g.base (f'.base x))
@@ -185,7 +185,7 @@ theorem isIso_torIndependentTwistedInverseImageBaseChange_app_of_perfect {X' X Y
       exists_isAffineOpen_mem_and_subset (x := f'.base x) (U := g ⁻¹ᵁ (V : Y.Opens)) hV
     exact TopologicalSpace.Opens.mem_iSup.2 ⟨⟨(V, ⟨V', hV'⟩), hV'V⟩, hxV'⟩
   exact isIso_of_forall_isIso_quasiCoherentDerivedPullback _ hU _ fun i =>
-    isIso_map_rightAdjointBaseChange_app_of_isAffineOpen_of_perfect sq hTor _ i.val.1.property _
-      i.val.2.property i.property K
+    isIso_map_rightAdjointBaseChange_app_of_isAffineOpen_of_perfect sq hTor _ i.1.1.2 _ i.1.2.2
+      i.2 K
 
 end Stacks.Duality

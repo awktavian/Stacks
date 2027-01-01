@@ -10,7 +10,6 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.GroupoidRestrict
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.QuotientStack
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.Stabilizer.ActionGroupoid
 public import StacksFrontier.AlgebraicGeometry.Stacks.AlgebraicStack
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Algebraicity of the quotient stack of a group action (Stacks 06PK)

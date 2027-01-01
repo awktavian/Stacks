@@ -190,62 +190,58 @@ theorem toRelativeSpec_comp_relativeSpectrumMapOfAlgebraHom :
 /-- On sections over an affine open `U`, the universal algebra map followed by `f'` is the
 inclusion `𝒪' ⊆ f_* 𝒪_Y`. -/
 private theorem universalAlgebraMap_comp_appLE (U : X.affineOpens)
-    (e : f ⁻¹ᵁ U.val ≤
-        toIntegralClosureSpectrum f ⁻¹ᵁ ((integralClosureSpectrum f).toBase ⁻¹ᵁ U.val)) :
-    (universalAlgebraMap (integralClosureSituation f)).right.app (op U.val) ≫
-      (toIntegralClosureSpectrum f).appLE ((integralClosureSpectrum f).toBase ⁻¹ᵁ U.val)
-        (f ⁻¹ᵁ U.val) e =
-      (integralClosureAlgebraι (pushforwardAlgebra f)).right.hom.app (op U.val) :=
+    (e : f ⁻¹ᵁ U.1 ≤ toIntegralClosureSpectrum f ⁻¹ᵁ ((integralClosureSpectrum f).toBase ⁻¹ᵁ U.1)) :
+    (universalAlgebraMap (integralClosureSituation f)).right.app (op U.1) ≫
+      (toIntegralClosureSpectrum f).appLE ((integralClosureSpectrum f).toBase ⁻¹ᵁ U.1)
+        (f ⁻¹ᵁ U.1) e =
+      (integralClosureAlgebraι (pushforwardAlgebra f)).right.hom.app (op U.1) :=
   pairToHom_appLE (integralClosurePair f) U e
 
 /-- Over an affine open `U` of `X`, the map on sections of `f'` from `Γ(X', ν⁻¹U)` to
 `Γ(Y, f⁻¹U)` is injective. -/
 theorem injective_toIntegralClosureSpectrum_appLE (U : X.affineOpens)
-    (e : f ⁻¹ᵁ U.val ≤
-        toIntegralClosureSpectrum f ⁻¹ᵁ ((integralClosureSpectrum f).toBase ⁻¹ᵁ U.val)) :
+    (e : f ⁻¹ᵁ U.1 ≤ toIntegralClosureSpectrum f ⁻¹ᵁ ((integralClosureSpectrum f).toBase ⁻¹ᵁ U.1)) :
     Function.Injective ((toIntegralClosureSpectrum f).appLE
-      ((integralClosureSpectrum f).toBase ⁻¹ᵁ U.val) (f ⁻¹ᵁ U.val) e) := by
+      ((integralClosureSpectrum f).toBase ⁻¹ᵁ U.1) (f ⁻¹ᵁ U.1) e) := by
   have _ := isIso_universalAlgebraMap_app (integralClosureSituation f) U
   have h := universalAlgebraMap_comp_appLE f U e
   intro a b hab
   obtain ⟨a', rfl⟩ := (ConcreteCategory.bijective_of_isIso
-    ((universalAlgebraMap (integralClosureSituation f)).right.app (op U.val))).2 a
+    ((universalAlgebraMap (integralClosureSituation f)).right.app (op U.1))).2 a
   obtain ⟨b', rfl⟩ := (ConcreteCategory.bijective_of_isIso
-    ((universalAlgebraMap (integralClosureSituation f)).right.app (op U.val))).2 b
+    ((universalAlgebraMap (integralClosureSituation f)).right.app (op U.1))).2 b
   have ha := ConcreteCategory.congr_hom h a'
   have hb := ConcreteCategory.congr_hom h b'
   rw [ConcreteCategory.comp_apply] at ha hb
   have hab' := ha.symm.trans (hab.trans hb)
-  exact congrArg _ (injective_integralClosureAlgebraι_app (pushforwardAlgebra f) U.val hab')
+  exact congrArg _ (injective_integralClosureAlgebraι_app (pushforwardAlgebra f) U.1 hab')
 
 /-- Over an affine open `U`, every section of `f.normalization` over the preimage of `U` is
 carried by `f.toNormalization` into the image of the sections of `f'`. -/
 theorem toNormalization_appLE_mem_range (U : X.affineOpens)
-    (e : f ⁻¹ᵁ U.val ≤
-        toIntegralClosureSpectrum f ⁻¹ᵁ ((integralClosureSpectrum f).toBase ⁻¹ᵁ U.val))
-    (y : Γ(f.normalization, f.fromNormalization ⁻¹ᵁ U.val)) :
-    f.toNormalization.appLE (f.fromNormalization ⁻¹ᵁ U.val) (f ⁻¹ᵁ U.val)
-        (IntegralClosure.SheafLevel.preimage_toNormalization_fromNormalization f U.val).ge y ∈
+    (e : f ⁻¹ᵁ U.1 ≤ toIntegralClosureSpectrum f ⁻¹ᵁ ((integralClosureSpectrum f).toBase ⁻¹ᵁ U.1))
+    (y : Γ(f.normalization, f.fromNormalization ⁻¹ᵁ U.1)) :
+    f.toNormalization.appLE (f.fromNormalization ⁻¹ᵁ U.1) (f ⁻¹ᵁ U.1)
+        (IntegralClosure.SheafLevel.preimage_toNormalization_fromNormalization f U.1).ge y ∈
       Set.range ((toIntegralClosureSpectrum f).appLE
-        ((integralClosureSpectrum f).toBase ⁻¹ᵁ U.val) (f ⁻¹ᵁ U.val) e) := by
+        ((integralClosureSpectrum f).toBase ⁻¹ᵁ U.1) (f ⁻¹ᵁ U.1) e) := by
   have : (underlyingModule (pushforwardAlgebra f)).IsQuasicoherent :=
     AlgebraSheaf.isQuasicoherent_pushforwardAlgebra f
-  let := (f.app U.val).hom.toAlgebra
-  have hy : f.toNormalization.appLE (f.fromNormalization ⁻¹ᵁ U.val) (f ⁻¹ᵁ U.val)
-        (IntegralClosure.SheafLevel.preimage_toNormalization_fromNormalization f U.val).ge y =
-      (((f.normalizationObjIso U.property).hom y : integralClosure Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val)) :
-        Γ(Y, f ⁻¹ᵁ U.val)) :=
+  let := (f.app U.1).hom.toAlgebra
+  have hy : f.toNormalization.appLE (f.fromNormalization ⁻¹ᵁ U.1) (f ⁻¹ᵁ U.1)
+        (IntegralClosure.SheafLevel.preimage_toNormalization_fromNormalization f U.1).ge y =
+      (((f.normalizationObjIso U.2).hom y : integralClosure Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1)) :
+        Γ(Y, f ⁻¹ᵁ U.1)) :=
     (ConcreteCategory.congr_hom
-      (IntegralClosure.SheafLevel.normalizationAlgebraι_app f U.val).symm y).trans
-      (IntegralClosure.SheafLevel.normalizationAlgebraι_app_apply f U.property y)
-  have hmem := ((f.normalizationObjIso U.property).hom y).property
+      (IntegralClosure.SheafLevel.normalizationAlgebraι_app f U.1).symm y).trans
+      (IntegralClosure.SheafLevel.normalizationAlgebraι_app_apply f U.2 y)
+  have hmem := ((f.normalizationObjIso U.2).hom y).2
   rw [← hy, ← SetLike.mem_coe] at hmem
   obtain ⟨z, hz⟩ := (Set.ext_iff.mp
-    (range_integralClosureAlgebraι_app_of_isAffineOpen (pushforwardAlgebra f) U.val U.property)
-        _).mpr hmem
+    (range_integralClosureAlgebraι_app_of_isAffineOpen (pushforwardAlgebra f) U.1 U.2) _).mpr hmem
   have _ := isIso_universalAlgebraMap_app (integralClosureSituation f) U
   have h := universalAlgebraMap_comp_appLE f U e
-  refine ⟨(universalAlgebraMap (integralClosureSituation f)).right.app (op U.val) z, ?_⟩
+  refine ⟨(universalAlgebraMap (integralClosureSituation f)).right.app (op U.1) z, ?_⟩
   rwa [← ConcreteCategory.comp_apply, h]
 
 /-- The comparison morphism from `f.normalization` to `X'` is an isomorphism. -/

@@ -180,7 +180,7 @@ theorem dualizingModule_eq_homologyFunctor_negTwo_obj {A : Type u} [CommRing A]
   rw [hdim, show ((2 : WithBot ℕ∞)) = (((2 : ℕ) : ℕ∞) : WithBot ℕ∞) by norm_num] at hcast
   have h2 : localRingDimension A = 2 := Nat.cast_inj.mp (WithBot.coe_inj.mp hcast)
   have h3 : -(localRingDimension A : ℤ) = (-2 : ℤ) := by omega
-  change (DerivedCategory.homologyFunctor (ModuleCat.{u} A)
+  show (DerivedCategory.homologyFunctor (ModuleCat.{u} A)
       (-(localRingDimension A : ℤ))).obj K =
     (DerivedCategory.homologyFunctor (ModuleCat.{u} A) (-2)).obj K
   rw [h3]
@@ -310,7 +310,7 @@ theorem isReductionToRationalSingularitiesPossible_of_exists_comp_baseTrace_eq
               ((properRightAdjoint f).obj ((derivedTilde (CommRingCat.of A)).obj ωA)).obj,
           s ≫ baseTrace f ωA = q ≫ (d • 𝟙 ωA)) :
     IsReductionToRationalSingularitiesPossible A := by
-  have : IsNoetherianRing A := ‹IsNagataRing A›.isNoetherianRing
+  have : IsNoetherianRing A := ‹IsNagataRing A›.1
   refine isReductionToRationalSingularitiesPossible_of_factorisation A hdim ωA hωA d hd ?_
   intro X _ f hf u hu q
   have : IsProper f := hf.isProper

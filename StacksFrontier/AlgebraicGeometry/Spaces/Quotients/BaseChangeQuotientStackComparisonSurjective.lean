@@ -177,7 +177,7 @@ theorem quotientPointwiseMap_obj_mk {G H : GroupoidInAlgebraicSpaces C S hS B}
           (evaluationGroupoidFunctor G.toGroupoidInFunctors)).obj) =
       ⟨V, h.toGroupoidHom.mapObjects.app (op V) a⟩ := by
   refine Pseudofunctor.CoGrothendieck.ext rfl (heq_of_eq ?_)
-  change ((quotientPointwiseMapData h).val.app ⟨op V⟩).toFunctor.obj a =
+  show ((quotientPointwiseMapData h).val.app ⟨op V⟩).toFunctor.obj a =
     h.toGroupoidHom.mapObjects.app (op V) a
   rw [(quotientPointwiseMapData h).property.1 V]
   rfl
@@ -332,7 +332,7 @@ theorem locallyEssSurjOnFibers_baseChangeQuotientStackComparison :
   obtain ⟨u', Φ, hΦ⟩ := exists_hom_of_presented.{u, w} G XtoB X'toB g hg φ hφB hφ P₀ f upt
     (Functor.Fiber.fiberInclusion.map e.hom ≫ Functor.IsPreFibered.pullbackMap P₀.hx f)
     (isHomLift_id_comp (quotientStack (invariantTargetGroupoid G XtoB φ hφB hφ)).p f _ _
-      e.hom.property (isHomLift_pullbackMap _ P₀.hx f))
+      e.hom.2 (isHomLift_pullbackMap _ P₀.hx f))
   have hfib := isFibered_baseChangeTwoFibreProduct G XtoB g φ hφB hφ
   have hzbase : (quotientStack (invariantBaseChangeGroupoid G XtoB g φ hφB hφ)).p.obj
       ((pointwiseToQuotientStack (invariantBaseChangeGroupoid G XtoB g φ hφB hφ)).obj

@@ -116,7 +116,7 @@ theorem exists_isUnit_algebraMap_eq_of_isCoordinateAt_one {x : X}
   obtain ⟨u, hu, hmu⟩ := exists_isUnit_smul_eq hm hm'
   have key : a * algebraMap (X.presheaf.stalk x) X.functionField u = 1 := by
     refine (hm.toGenericStalk hL).injective ?_
-    change (a * algebraMap (X.presheaf.stalk x) X.functionField u) • toGenericStalk L x m =
+    show (a * algebraMap (X.presheaf.stalk x) X.functionField u) • toGenericStalk L x m =
       (1 : X.functionField) • toGenericStalk L x m
     rw [mul_smul, ← toGenericStalk_smul, ← hmu, ← hsa, ← hs1]
   obtain ⟨v, huv, hvu⟩ := isUnit_iff_exists.mp hu
@@ -146,7 +146,7 @@ theorem component_ne_ofCoheightOne {z : X} (hz : coheight z = 1)
     ℱ.component i ≠ PrimeDivisor.ofCoheightOne z hz := by
   intro hi
   refine hnot i ?_
-  change (ℱ.component i).genericPoint = z
+  show (ℱ.component i).genericPoint = z
   rw [hi, PrimeDivisor.genericPoint_ofCoheightOne]
 
 /-- **The ratio `f` is a unit along a prime divisor outside the family.** At a codimension-one
@@ -187,7 +187,7 @@ theorem ord_eq_zero_of_notMem_left [IsLocallyNoetherian X] {z : X} (hz : coheigh
     (hnot : ∀ i, ℱ.componentPoint i ≠ z) {a : X.functionField}
     (ha : IsCoordinateAt L z ℱ.sectionL a) : X.ord a z = 0 := by
   obtain ⟨u, hu, rfl⟩ := ℱ.exists_isUnit_algebraMap_eq_sectionL hz hnot ha
-  exact Scheme.ord_algebraMap_eq_zero_of_isUnit hu
+  exact Scheme.ord_algebraMap_of_isUnit hz hu
 
 /-- **A coordinate of `t` at a codimension-one point outside the family has order of vanishing
 zero**, as in `Stacks.Chow.KeyFormulaSituation.ord_eq_zero_of_notMem_left`. -/
@@ -195,7 +195,7 @@ theorem ord_eq_zero_of_notMem_right [IsLocallyNoetherian X] {z : X} (hz : coheig
     (hnot : ∀ i, ℱ.componentPoint i ≠ z) {b : X.functionField}
     (hb : IsCoordinateAt N z ℱ.sectionN b) : X.ord b z = 0 := by
   obtain ⟨v, hv, rfl⟩ := ℱ.exists_isUnit_algebraMap_eq_sectionN hz hnot hb
-  exact Scheme.ord_algebraMap_eq_zero_of_isUnit hv
+  exact Scheme.ord_algebraMap_of_isUnit hz hv
 
 end KeyFormulaSituation
 
@@ -214,16 +214,16 @@ order of vanishing along `A / 𝔮` is zero.
 In the key formula Stacks 0AYC this is the vanishing of the contribution of a prime divisor
 outside the family: there both `f` and `g` are units of the local ring at its generic point. -/
 theorem fracTameSymbolOrderAt_eq_zero_of_isUnit (hdim : ringKrullDim A = 2)
-    (p : HeightOnePrime A) (symb : RegularTameSymbol (Localization.AtPrime p.val.asIdeal))
-    {f g : (FractionRing A)ˣ} {u v : Localization.AtPrime p.val.asIdeal}
+    (p : HeightOnePrime A) (symb : RegularTameSymbol (Localization.AtPrime p.1.asIdeal))
+    {f g : (FractionRing A)ˣ} {u v : Localization.AtPrime p.1.asIdeal}
     (hu : IsUnit u) (hv : IsUnit v)
     (hf : (f : FractionRing A) =
-      algebraMap (Localization.AtPrime p.val.asIdeal) (FractionRing A) u)
+      algebraMap (Localization.AtPrime p.1.asIdeal) (FractionRing A) u)
     (hg : (g : FractionRing A) =
-      algebraMap (Localization.AtPrime p.val.asIdeal) (FractionRing A) v) :
+      algebraMap (Localization.AtPrime p.1.asIdeal) (FractionRing A) v) :
     fracTameSymbolOrderAt hdim p symb f g = 0 := by
-  have hreg : ∀ (c : (FractionRing A)ˣ) {w : Localization.AtPrime p.val.asIdeal} (hw : IsUnit w),
-      (c : FractionRing A) = algebraMap (Localization.AtPrime p.val.asIdeal) (FractionRing A) w →
+  have hreg : ∀ (c : (FractionRing A)ˣ) {w : Localization.AtPrime p.1.asIdeal} (hw : IsUnit w),
+      (c : FractionRing A) = algebraMap (Localization.AtPrime p.1.asIdeal) (FractionRing A) w →
         c = regularFractionUnit (Q := FractionRing A) ⟨w, hw.mem_nonZeroDivisors⟩ :=
     fun c _ _ h ↦ Units.ext (by rw [h, regularFractionUnit_val])
   rw [fracTameSymbolOrderAt_eq_heightOneOrd, hreg f hu hf, hreg g hv hg,
@@ -266,21 +266,21 @@ localization at that prime.** The local ring at that point is `A_𝔮`, by
 theorem exists_isUnit_algebraMap_localization_eq {x : X}
     (𝔮 : HeightOnePrime (X.presheaf.stalk x))
     {u : X.presheaf.stalk (pointOfHeightOnePrime 𝔮)} (hu : IsUnit u) :
-    ∃ w : Localization.AtPrime 𝔮.val.asIdeal, IsUnit w ∧
-      algebraMap (Localization.AtPrime 𝔮.val.asIdeal) (FractionRing (X.presheaf.stalk x)) w =
+    ∃ w : Localization.AtPrime 𝔮.1.asIdeal, IsUnit w ∧
+      algebraMap (Localization.AtPrime 𝔮.1.asIdeal) (FractionRing (X.presheaf.stalk x)) w =
         functionFieldEquivFractionRing x
           (algebraMap (X.presheaf.stalk (pointOfHeightOnePrime 𝔮)) X.functionField u) := by
   have hspec : pointOfHeightOnePrime 𝔮 ⤳ x := pointOfHeightOnePrime_specializes 𝔮
   let : Algebra (X.presheaf.stalk x) (X.presheaf.stalk (pointOfHeightOnePrime 𝔮)) :=
     (X.presheaf.stalkSpecializes hspec).hom.toAlgebra
-  have hloc : IsLocalization 𝔮.val.asIdeal.primeCompl
+  have hloc : IsLocalization 𝔮.1.asIdeal.primeCompl
       (X.presheaf.stalk (pointOfHeightOnePrime 𝔮)) :=
-    isLocalization_stalk_of_specializes hspec 𝔮.val rfl
-  set e := Localization.algEquiv 𝔮.val.asIdeal.primeCompl
+    isLocalization_stalk_of_specializes hspec 𝔮.1 rfl
+  set e := Localization.algEquiv 𝔮.1.asIdeal.primeCompl
     (X.presheaf.stalk (pointOfHeightOnePrime 𝔮))
   refine ⟨e.symm u, hu.map e.symm, ?_⟩
   have hcomp : ∀ r : X.presheaf.stalk x,
-      algebraMap (Localization.AtPrime 𝔮.val.asIdeal) (FractionRing (X.presheaf.stalk x))
+      algebraMap (Localization.AtPrime 𝔮.1.asIdeal) (FractionRing (X.presheaf.stalk x))
           (e.symm (algebraMap (X.presheaf.stalk x)
             (X.presheaf.stalk (pointOfHeightOnePrime 𝔮)) r)) =
         functionFieldEquivFractionRing x
@@ -290,11 +290,11 @@ theorem exists_isUnit_algebraMap_localization_eq {x : X}
     intro r
     rw [e.symm.commutes r, ← IsScalarTower.algebraMap_apply,
       algebraMap_stalk_functionField_algebraMap hspec r, AlgEquiv.commutes]
-  have key : (algebraMap (Localization.AtPrime 𝔮.val.asIdeal)
+  have key : (algebraMap (Localization.AtPrime 𝔮.1.asIdeal)
           (FractionRing (X.presheaf.stalk x))).comp e.symm.toRingEquiv.toRingHom =
       ((functionFieldEquivFractionRing x).toRingEquiv.toRingHom).comp
         (algebraMap (X.presheaf.stalk (pointOfHeightOnePrime 𝔮)) X.functionField) :=
-    IsLocalization.ringHom_ext 𝔮.val.asIdeal.primeCompl (RingHom.ext hcomp)
+    IsLocalization.ringHom_ext 𝔮.1.asIdeal.primeCompl (RingHom.ext hcomp)
   exact RingHom.congr_fun key u
 
 end Bridge
@@ -336,14 +336,14 @@ theorem fracTameSymbolOrderAt_eq_zero_of_notMem [IsLocallyNoetherian X] {x : X}
 def componentHeightOnePrime {x : X} (i : {i : ℱ.Index // ℱ.componentPoint i ⤳ x}) :
     HeightOnePrime (X.presheaf.stalk x) :=
   (heightOnePrimeEquivCoheightOneGenerization x).symm
-    ⟨ℱ.componentPoint i.val, i.property, ℱ.coheight_componentPoint i.val⟩
+    ⟨ℱ.componentPoint i.1, i.2, ℱ.coheight_componentPoint i.1⟩
 
 /-- The height-one prime cut out by a member `Z_i` of the family through `x` corresponds to the
 generic point `ξ_i` of `Z_i`. -/
 @[simp]
 theorem pointOfHeightOnePrime_componentHeightOnePrime {x : X}
     (i : {i : ℱ.Index // ℱ.componentPoint i ⤳ x}) :
-    pointOfHeightOnePrime (ℱ.componentHeightOnePrime i) = ℱ.componentPoint i.val := by
+    pointOfHeightOnePrime (ℱ.componentHeightOnePrime i) = ℱ.componentPoint i.1 := by
   rw [← heightOnePrimeEquivCoheightOneGenerization_apply, componentHeightOnePrime,
     Equiv.apply_symm_apply]
 
@@ -352,7 +352,7 @@ theorem pointOfHeightOnePrime_componentHeightOnePrime {x : X}
 theorem componentHeightOnePrime_injective {x : X} :
     Function.Injective (ℱ.componentHeightOnePrime (x := x)) := by
   intro i j hij
-  have h : ℱ.componentPoint i.val = ℱ.componentPoint j.val := by
+  have h : ℱ.componentPoint i.1 = ℱ.componentPoint j.1 := by
     rw [← ℱ.pointOfHeightOnePrime_componentHeightOnePrime i,
       ← ℱ.pointOfHeightOnePrime_componentHeightOnePrime j, hij]
   exact Subtype.ext (ℱ.component_injective (PrimeDivisor.genericPoint_injective h))

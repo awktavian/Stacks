@@ -49,7 +49,8 @@ private theorem liftedAlgebraLinearMap_universallyInjective
   have key : ∀ z, d₁ ((liftedAlgebraLinearMap R A).rTensor Q z) =
       (Algebra.linearMap R A).rTensor Q (d₀ z) := by
     intro z
-    induction z using TensorProduct.inductionOn with
+    induction z using TensorProduct.induction_on with
+    | zero => simp [d₀, d₁, liftedAlgebraLinearMap]
     | tmul x y => simp [d₀, d₁, liftedAlgebraLinearMap, eA, eR]
     | add x y hx hy => simp [hx, hy]
   exact fun x y hxy => d₀.injective (hQ (by simpa only [key] using congrArg d₁ hxy))
@@ -142,19 +143,20 @@ public theorem exists_unitBaseChange_characterSectionFamily
         sf.comp (CharacterModule.dual d₀.toLinearMap)
     have hcomm : d₁.toLinearMap.comp j = uP.comp d₀.toLinearMap := by
       refine LinearMap.ext fun z => ?_
-      induction z using TensorProduct.inductionOn with
+      induction z using TensorProduct.induction_on with
+      | zero => simp [d₀, d₁, j, uP]
       | add x y hx hy => simp [map_add, hx, hy]
       | tmul p r =>
           cases r with
           | up r =>
-              change (algebraMap R A r) ⊗ₜ[R] eP p =
+              show (algebraMap R A r) ⊗ₜ[R] eP p =
                 (1 : A) ⊗ₜ[R] (r • eP p)
               simp [TensorProduct.smul_tmul', Algebra.algebraMap_eq_smul_one]
     have hkey : CharacterModule.dual uP ∘ₗ CharacterModule.dual d₁.symm.toLinearMap =
         CharacterModule.dual d₀.symm.toLinearMap ∘ₗ CharacterModule.dual j := by
       refine LinearMap.ext fun χ => ?_
       ext p
-      change χ (d₁.symm (uP p)) = χ (j (d₀.symm p))
+      show χ (d₁.symm (uP p)) = χ (j (d₀.symm p))
       have hp : d₁ (j (d₀.symm p)) = uP p := by
         simpa using DFunLike.congr_fun hcomm (d₀.symm p)
       exact congrArg χ (d₁.symm_apply_eq.mpr hp.symm)
@@ -224,12 +226,14 @@ public theorem exists_unitBaseChange_characterSectionFamily
       _root_.functorialCharacterModuleSection s₀ (ULift.{max (max u v) w} Q)
     have hdom : q₀.toLinearMap.comp kp = k.comp p₀.toLinearMap := by
       refine LinearMap.ext fun z => ?_
-      induction z using TensorProduct.inductionOn with
+      induction z using TensorProduct.induction_on with
+      | zero => simp [q₀, kp, k', p₀]
       | add x y hx hy => simp [map_add, hx, hy]
       | tmul x r => cases r with | up r => simp [q₀, kp, k', p₀, eR, eP, eQ]
     have hcod : q₁.toLinearMap.comp kA' = kA.comp p₁.toLinearMap := by
       refine LinearMap.ext fun z => ?_
-      induction z using TensorProduct.inductionOn with
+      induction z using TensorProduct.induction_on with
+      | zero => simp [q₁, kA', k', kA, p₁]
       | add x y hx hy => simp [map_add, hx, hy]
       | tmul x a => simp [q₁, kA', k', kA, p₁, eP, eQ]
     have hdualDom : CharacterModule.dual kp ∘ₗ CharacterModule.dual q₀.toLinearMap =
@@ -247,11 +251,11 @@ public theorem exists_unitBaseChange_characterSectionFamily
           CharacterModule.dual q₁.symm.toLinearMap := by
       refine LinearMap.ext fun χ => ?_
       ext z
-      change χ (kA' (p₁.symm z)) = χ (q₁.symm (kA z))
+      show χ (kA' (p₁.symm z)) = χ (q₁.symm (kA z))
       have hz : q₁ (kA' (p₁.symm z)) = kA z := by
         simpa using DFunLike.congr_fun hcod (p₁.symm z)
       exact congrArg χ (q₁.eq_symm_apply.mpr hz)
-    change sp ∘ₗ CharacterModule.dual k =
+    show sp ∘ₗ CharacterModule.dual k =
       CharacterModule.dual kA ∘ₗ sq
     dsimp [sp, sq, s]
     calc
@@ -300,16 +304,16 @@ public theorem tensorPushforwardComparison_tmul
     (a : A) (m : invariantSubmodule R A D) :
     tensorPushforwardComparison R A D (a ⊗ₜ[R] m) =
       D.transitionRestrictScalars R A
-        ((a • (m.val : restrictModule R A D.module)) ⊗ₜ[R] (1 : A)) := by
-  change a ⊗ₜ[R] m.val = D.transition ((a • m.val) ⊗ₜ[R] (1 : A))
-  have hinv : D.transition (m.val ⊗ₜ[R] (1 : A)) = (1 : A) ⊗ₜ[R] m.val := m.property
-  have h := D.transition.map_smul (a ⊗ₜ[R] (1 : A)) (m.val ⊗ₜ[R] (1 : A))
+        ((a • (m.1 : restrictModule R A D.module)) ⊗ₜ[R] (1 : A)) := by
+  show a ⊗ₜ[R] m.1 = D.transition ((a • m.1) ⊗ₜ[R] (1 : A))
+  have hinv : D.transition (m.1 ⊗ₜ[R] (1 : A)) = (1 : A) ⊗ₜ[R] m.1 := m.2
+  have h := D.transition.map_smul (a ⊗ₜ[R] (1 : A)) (m.1 ⊗ₜ[R] (1 : A))
   rw [sourceTensor_smul_tmul, hinv, targetTensor_smul_tmul] at h
-  have hscalar : restrictedScalarAction R A D.module a m.val =
-      a • (m.val : restrictModule R A D.module) :=
-    restrictedScalarAction_apply R A D.module a m.val
+  have hscalar : restrictedScalarAction R A D.module a m.1 =
+      a • (m.1 : restrictModule R A D.module) :=
+    restrictedScalarAction_apply R A D.module a m.1
   rw [hscalar] at h
-  simpa only [one_mul, mul_one, map_one, one_apply_eq_self] using h.symm
+  simpa only [one_mul, mul_one, map_one, Module.End.one_apply] using h.symm
 
 /-- The base-changed inclusion equalizes the two pullbacks of a descent datum. -/
 @[stacks 08X7 "fork condition"]
@@ -321,33 +325,34 @@ public theorem tensorPushforwardComparison_condition
         ModuleCat.ofHom (DescentData.rightUnitBaseChangeHom R A D) := by
   apply ModuleCat.hom_ext
   refine LinearMap.ext fun x => ?_
-  change DescentData.transition12AfterUnitHom R A D
+  show DescentData.transition12AfterUnitHom R A D
       (tensorPushforwardComparison R A D x) =
     DescentData.rightUnitBaseChangeHom R A D
       (tensorPushforwardComparison R A D x)
-  induction x using TensorProduct.inductionOn with
+  induction x using TensorProduct.induction_on with
+  | zero => simp
   | add x y hx hy => simp only [map_add, hx, hy]
   | tmul a m =>
       have h : DescentData.transition12AfterUnit R A D
-            (a ⊗ₜ[R] (m.val : restrictModule R A D.module)) =
+            (a ⊗ₜ[R] (m.1 : restrictModule R A D.module)) =
           DescentData.rightUnitBaseChange R A D
-            (a ⊗ₜ[R] (m.val : restrictModule R A D.module)) := by
+            (a ⊗ₜ[R] (m.1 : restrictModule R A D.module)) := by
         simp only [DescentData.transition12AfterUnit, transition12, LinearMap.coe_comp,
           LinearEquiv.coe_coe, Function.comp_apply, LinearMap.flip_apply, mk_apply,
           assoc_tmul, LinearMap.lTensor_tmul, LinearMap.coe_restrictScalars,
           DescentData.rightUnitBaseChange, map_tmul, LinearMap.id_coe, id_eq]
         rw [← DescentData.transitionRestrictScalars_apply R A D,
-          m.property]
+          m.2]
         simp
       have hl := congrArg
         (fun f : (A ⊗[R] restrictModule R A D.module) →ₗ[R]
             ((A ⊗[R] A) ⊗[R] restrictModule R A D.module) =>
-          f (a ⊗ₜ[R] (m.val : restrictModule R A D.module)))
+          f (a ⊗ₜ[R] (m.1 : restrictModule R A D.module)))
         (DescentData.transition12AfterUnitHom_restrictScalars R A D)
       have hr := congrArg
         (fun f : (A ⊗[R] restrictModule R A D.module) →ₗ[R]
             ((A ⊗[R] A) ⊗[R] restrictModule R A D.module) =>
-          f (a ⊗ₜ[R] (m.val : restrictModule R A D.module)))
+          f (a ⊗ₜ[R] (m.1 : restrictModule R A D.module)))
         (DescentData.rightUnitBaseChangeHom_restrictScalars R A D)
       exact hl.trans (h.trans hr.symm)
 

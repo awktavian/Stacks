@@ -130,9 +130,6 @@ identification, is what carrying `h0` and `h1` still owes.
 * [Stacks Project, Tag 0FQW](https://stacks.math.columbia.edu/tag/0FQW)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -216,8 +213,8 @@ theorem isIso_conormalAlgebraSquareAmbientComparison_app_of_isFlat (i : Z ⟶ X)
           structureSheafMap B S hS g)
     (n : ℤ) (hn : 0 ≤ n) :
     IsIso ((conormalAlgebraSquareAmbientComparison B S hS i i' f g Ψ).app n) := by
-  have hbal : Balanced (Modules.{u, u} B S hS X.obj X.property) := by
-    have habelian : Abelian (Modules.{u, u} B S hS X.obj X.property) := inferInstance
+  have hbal : Balanced (Modules.{u, u} B S hS X.1 X.2) := by
+    have habelian : Abelian (Modules.{u, u} B S hS X.1 X.2) := inferInstance
     exact Stacks.SheafOfModules.ImageSubsheaf.balanced_of_abelian
   exact SheafOfModules.isIso_unitalHom_app_of_nonneg (structureRingSheaf B S hS X).property
     (kernelIdealSheaf B S hS i) hbal

@@ -47,13 +47,15 @@ universe u
 
 namespace AlgebraicGeometry.ProjectiveSpectrum.Proj
 
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 /-- Multiplication by `1` in a localization is the identity. -/
 private theorem map_mulLeft_one {A : Type u} [CommRing A] {P : Submonoid A}
     (z : Localization P) : LocalizedModule.map P (LinearMap.mulLeft A 1) z = z := by
   induction z using Localization.induction_on with
   | H y =>
-    change LocalizedModule.map P (LinearMap.mulLeft A 1) (LocalizedModule.mk y.1 y.2) = _
+    show LocalizedModule.map P (LinearMap.mulLeft A 1) (LocalizedModule.mk y.1 y.2) = _
     rw [LocalizedModule.map_mk]
     simp only [LinearMap.mulLeft_apply, one_mul]
     rfl
@@ -66,7 +68,7 @@ theorem twistMulLeftIntOf_one {S : Type u} {σ : Type u} [CommRing S] [SetLike �
       𝟙 (twistingSheaf 𝒮 d) := by
   refine SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun U => ?_)
   ext y
-  exact Subtype.ext (funext fun p => map_mulLeft_one (y.val p))
+  exact Subtype.ext (funext fun p => map_mulLeft_one (y.1 p))
 
 end AlgebraicGeometry.ProjectiveSpectrum.Proj
 
@@ -78,7 +80,7 @@ attribute [local instance] MvPolynomial.gradedAlgebra
 theorem twistOverMulMonomial_zero (n : ℕ) (S : Scheme.{u}) (d : ℤ)
     (b : MonomialIndex.{u} n 0) (h : (0 : ℤ) + d = d) :
     twistOverMulMonomial n S b d d h = 𝟙 _ := by
-  have hb : b.val = 0 := (Finsupp.degree_eq_zero_iff b.val).1 (by exact_mod_cast b.property)
+  have hb : b.1 = 0 := (Finsupp.degree_eq_zero_iff b.1).1 (by exact_mod_cast b.2)
   have hmon : coordMonomial b = 1 := by
     rw [coordMonomial, hb, Finsupp.equivMapDomain_zero, MvPolynomial.monomial_zero', map_one]
   rw [twistOverMulMonomial, twistOverMulLeft_congr n S _

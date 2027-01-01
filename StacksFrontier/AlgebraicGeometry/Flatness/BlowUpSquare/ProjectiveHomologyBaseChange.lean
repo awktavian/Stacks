@@ -151,11 +151,11 @@ theorem projective_submodule_of_projective_quotient [Module.Projective R X₂]
   let ρ : X₂ →ₗ[R] N :=
     (LinearMap.id - s ∘ₗ N.mkQ).codRestrict N fun x => by
       rw [← Submodule.Quotient.mk_eq_zero]
-      change N.mkQ (x - s (N.mkQ x)) = 0
+      show N.mkQ (x - s (N.mkQ x)) = 0
       rw [map_sub, ← LinearMap.comp_apply _ s, hs, LinearMap.id_apply, sub_self]
   have hρ : ρ ∘ₗ N.subtype = LinearMap.id := by
     ext ⟨y, hy⟩
-    change y - s (N.mkQ y) = y
+    show y - s (N.mkQ y) = y
     rw [show N.mkQ y = 0 from (Submodule.Quotient.mk_eq_zero _).mpr hy, map_zero, sub_zero]
   exact Module.Projective.of_split N.subtype ρ hρ
 
@@ -185,7 +185,7 @@ theorem exact_mapQ_subtype_ker_liftQ_rangeRestrict (f : X₀ →ₗ[R] X₁) (g 
     rintro ⟨z, hz⟩
     rw [← hz]
     induction z using Submodule.Quotient.induction_on with
-    | H z => exact Subtype.ext z.property
+    | H z => exact Subtype.ext z.2
 
 /-- **The descending step.**  Let `X₀ → X₁ → X₂` be a complex with `X₀`, `X₁` finite, `X₁`, `X₂`
 projective and `X₂ ⧸ im g` projective.  If its cohomology is free at every maximal ideal, then
@@ -315,7 +315,7 @@ theorem finite_projective_extendScalars {A B : Type u} [CommRing A] [CommRing B]
       Module.Projective B ((ModuleCat.extendScalars ψ).obj P) := by
   obtain ⟨_, _⟩ := h
   let := ψ.toAlgebra
-  change Module.Finite B (B ⊗[A] P) ∧ Module.Projective B (B ⊗[A] P)
+  show Module.Finite B (B ⊗[A] P) ∧ Module.Projective B (B ⊗[A] P)
   exact ⟨inferInstance, inferInstance⟩
 
 /-- **Base change of a module that is finite free at a prime.**  If `P` becomes finite free over
@@ -390,12 +390,12 @@ def etaCyclesEquiv (f : A) (K : CochainComplex (ModuleCat.{u} A) ℤ)
     (hK : ∀ i, IsSMulRegular (K.X i) f) (j : ℤ) :
     LinearMap.ker ((EtaComplex.etaObject f K).d (j + 1) (j + 1 + 1)).hom ≃ₗ[A]
       Zeta (FTFComplex.ofCochainComplex f K hK) j where
-  toFun x := ⟨(show EtaComplex.term f K (j + 1) from x.val).val,
-    (show EtaComplex.term f K (j + 1) from x.val).property,
+  toFun x := ⟨(show EtaComplex.term f K (j + 1) from x.1).1,
+    (show EtaComplex.term f K (j + 1) from x.1).2,
     congrArg Subtype.val
-      ((etaObject_d_apply f K (j + 1) x.val).symm.trans (LinearMap.mem_ker.mp x.property))⟩
-  invFun z := ⟨(⟨z.val, z.property.1⟩ : EtaComplex.term f K (j + 1)),
-    LinearMap.mem_ker.mpr ((etaObject_d_apply f K (j + 1) _).trans (Subtype.ext z.property.2))⟩
+      ((etaObject_d_apply f K (j + 1) x.1).symm.trans (LinearMap.mem_ker.mp x.2))⟩
+  invFun z := ⟨(⟨z.1, z.2.1⟩ : EtaComplex.term f K (j + 1)),
+    LinearMap.mem_ker.mpr ((etaObject_d_apply f K (j + 1) _).trans (Subtype.ext z.2.2))⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
   left_inv _ := rfl
@@ -411,13 +411,13 @@ def etaHomologyLinearEquiv (f : A) (K : CochainComplex (ModuleCat.{u} A) ℤ)
     Submodule.Quotient.equiv _ _ (etaCyclesEquiv f K hK j) (by
       ext z
       rw [Submodule.mem_map_equiv]
-      change ((((etaCyclesEquiv f K hK j).symm z).val : EtaComplex.term f K (j + 1)) ∈
+      change ((((etaCyclesEquiv f K hK j).symm z).1 : EtaComplex.term f K (j + 1)) ∈
           LinearMap.range ((EtaComplex.etaObject f K).d j (j + 1)).hom) ↔
-        z.val ∈
+        z.1 ∈
           Beta (FTFComplex.ofCochainComplex f K hK) j
       constructor
       · rintro ⟨y, hy⟩
-        exact ⟨(y : EtaComplex.term f K j).val, (y : EtaComplex.term f K j).property,
+        exact ⟨(y : EtaComplex.term f K j).1, (y : EtaComplex.term f K j).2,
           congrArg Subtype.val ((etaObject_d_apply f K j y).symm.trans hy)⟩
       · rintro ⟨y, hy, hyz⟩
         exact ⟨(⟨y, hy⟩ : EtaComplex.term f K j),
@@ -481,7 +481,7 @@ theorem fiberRank_tilde_eq_finrank_extendScalars {R : CommRingCat.{u}} (M : Modu
   have : Nontrivial A := inferInstanceAs (Nontrivial ((Spec R).presheaf.stalk x))
   let κ := (Spec R).residueField x
   let : Algebra A κ := ((Spec R).residue x).hom.toAlgebra
-  change Module.finrank κ (κ ⊗[A] N) = _
+  show Module.finrank κ (κ ⊗[A] N) = _
   rw [e.finrank_eq]
   exact Module.finrank_baseChange
 

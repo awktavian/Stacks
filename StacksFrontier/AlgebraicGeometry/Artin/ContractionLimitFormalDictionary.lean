@@ -118,7 +118,7 @@ theorem preimage_eq_zeroLocusPoints :
         (specStructure V) I := by
   rw [← FormalSpace.supportedPoints_zeroLocus]
   ext x
-  change Space.pointsMap B S hS _ (yoneda.map (affineModelHom V)) x ∈ Z ↔
+  show Space.pointsMap B S hS _ (yoneda.map (affineModelHom V)) x ∈ Z ↔
     Space.pointsToScheme B S hS (affineModel V) x ∈ PrimeSpectrum.zeroLocus _
   rw [hZI, Space.pointsToScheme_pointsMap_yoneda, toScheme_map_affineModelHom,
     ← Scheme.isoSpec_inv_preimage_zeroLocus]
@@ -358,15 +358,14 @@ omit [IsAffine ((BigFppfOver.toScheme B S hS).obj V)] in
 theorem exists_adicCompletionPowStageIdeal_le
     (J : { K : Ideal (AdicCompletion I Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)) //
       TopologicalRing.IsWeakIdealOfDefinition K }) :
-    ∃ n : ℕ, (FormalSpace.adicCompletionPowStageIdeal I I.fg_of_isNoetherianRing
-        n).val ≤ J.val := by
+    ∃ n : ℕ, (FormalSpace.adicCompletionPowStageIdeal I I.fg_of_isNoetherianRing n).1 ≤ J.1 := by
   let : TopologicalSpace Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) := I.adicTopology
   obtain ⟨-, ⟨n, rfl⟩, hn⟩ :=
     ((I.ringFilterBasis.moduleFilterBasis (I.adic_module_basis
       (AdicCompletion I Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)))).toAddGroupFilterBasis
-        |>.nhds_zero_hasBasis).mem_iff.mp (J.property.1.mem_nhds J.val.zero_mem)
+        |>.nhds_zero_hasBasis).mem_iff.mp (J.2.1.mem_nhds J.1.zero_mem)
   refine ⟨n, fun x hx => hn ?_⟩
-  change x ∈ (I ^ n • ⊤ : Submodule Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
+  show x ∈ (I ^ n • ⊤ : Submodule Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
     (AdicCompletion I Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)))
   rw [Ideal.smul_top_eq_map]
   exact Ideal.map_mono (Ideal.pow_le_pow_right (Nat.le_succ n)) hx
@@ -435,10 +434,10 @@ omit [IsAffine ((BigFppfOver.toScheme B S hS).obj V)]
 include hII in
 /-- The map `A'^∧ ⟶ A^∧` induced by `f` sends `I'^{n+1} A'^∧` into `I^{n+1} A^∧`. -/
 theorem map_adicCompletionPowStageIdeal_le (n : ℕ) :
-    (FormalSpace.adicCompletionPowStageIdeal I' I'.fg_of_isNoetherianRing n).val.map
+    (FormalSpace.adicCompletionPowStageIdeal I' I'.fg_of_isNoetherianRing n).1.map
         (completionRingHom ((BigFppfOver.toScheme B S hS).map f).appTop.hom hII) ≤
-      (FormalSpace.adicCompletionPowStageIdeal I I.fg_of_isNoetherianRing n).val := by
-  change ((I' ^ (n + 1)).map (algebraMap _ _)).map _ ≤ (I ^ (n + 1)).map (algebraMap _ _)
+      (FormalSpace.adicCompletionPowStageIdeal I I.fg_of_isNoetherianRing n).1 := by
+  show ((I' ^ (n + 1)).map (algebraMap _ _)).map _ ≤ (I ^ (n + 1)).map (algebraMap _ _)
   rw [Ideal.map_map]
   have h : (completionRingHom ((BigFppfOver.toScheme B S hS).map f).appTop.hom hII).comp
       (algebraMap Γ((BigFppfOver.toScheme B S hS).obj V', ⊤)
@@ -453,9 +452,9 @@ theorem map_adicCompletionPowStageIdeal_le (n : ℕ) :
 /-- The ring map `A'^∧ ⧸ I'^{n+1} ⟶ A^∧ ⧸ I^{n+1}` induced by `f`. -/
 noncomputable def powStageRingHom (n : ℕ) :
     AdicCompletion I' Γ((BigFppfOver.toScheme B S hS).obj V', ⊤) ⧸
-        (FormalSpace.adicCompletionPowStageIdeal I' I'.fg_of_isNoetherianRing n).val →+*
+        (FormalSpace.adicCompletionPowStageIdeal I' I'.fg_of_isNoetherianRing n).1 →+*
       AdicCompletion I Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) ⧸
-        (FormalSpace.adicCompletionPowStageIdeal I I.fg_of_isNoetherianRing n).val :=
+        (FormalSpace.adicCompletionPowStageIdeal I I.fg_of_isNoetherianRing n).1 :=
   Ideal.quotientMap _ (completionRingHom ((BigFppfOver.toScheme B S hS).map f).appTop.hom hII)
     (Ideal.map_le_iff_le_comap.mp (map_adicCompletionPowStageIdeal_le f hII n))
 
@@ -566,7 +565,7 @@ theorem completionSheafRestrict_comp_continuousHomEquiv
     (powStageToV V I n) (hasImageIn_powStageToV hZI n) n (𝟙 _) (Category.id_comp _)
   rw [CategoryTheory.Functor.map_id, Category.id_comp] at h3
   obtain ⟨J, hJ', hJ⟩ := FormalSpace.exists_isWeakIdealOfDefinition_le_comap_of_isOpen hB
-    φ'.continuous φ.continuous K'.property.1 K.property.1
+    φ'.continuous φ.continuous K'.2.1 K.2.1
   let inclB : Y.obj ((BigAffineFppf.inclusion B S hS).obj (DB.stage J)) ⟶
       FormalSpace.formalSpectrum DB :=
     FormalSpace.formalSpectrumInclusion DB (OrderDual.toDual J)
@@ -580,9 +579,9 @@ theorem completionSheafRestrict_comp_continuousHomEquiv
     FormalSpace.formalSpectrumMap_spec hB φ J K hJ
   have hst : powStageMap f hII n ≫ a' = a :=
     BigFppfOver.map_toScheme_injective B S hS (by
-      change Spec.map (CommRingCat.ofHom (powStageRingHom f hII n)) ≫
-          Spec.map (CommRingCat.ofHom (Ideal.quotientMap K'.val φ'.toRingHom hJ')) =
-        Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.val φ.toRingHom hJ))
+      show Spec.map (CommRingCat.ofHom (powStageRingHom f hII n)) ≫
+          Spec.map (CommRingCat.ofHom (Ideal.quotientMap K'.1 φ'.toRingHom hJ')) =
+        Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1 φ.toRingHom hJ))
       rw [← Spec.map_comp, ← CommRingCat.ofHom_comp]
       congr 2
       ext x

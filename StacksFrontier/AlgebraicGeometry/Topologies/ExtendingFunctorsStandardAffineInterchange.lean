@@ -444,9 +444,9 @@ theorem isSheafFor_pullback_fst_of_presentation (τ : CoveringTopology)
     (hcF : IsStandardAffineSheafOnSubcategory.{max w (u + 1), u, v} τ P F)
     {M : Type u} [PartialOrder M] [OrderBot M] [IsDirectedOrder M] (E : Mᵒᵖ ⥤ Over S)
     (haff : ∀ m, IsAffine (E.obj m).left) (c : Cone E) (hc : IsLimit c)
-    (U : S.affineOpens) (gU : ∀ m, (E.obj m).left ⟶ U.val.toScheme)
+    (U : S.affineOpens) (gU : ∀ m, (E.obj m).left ⟶ U.1.toScheme)
     {ι : Type v} (T : ι → Over S) (s : ∀ i, T i ⟶ E.obj (op (⊥ : M)))
-    (hPE : ∀ m, lfpPart P (E.obj m)) (hgU : ∀ m, gU m ≫ U.val.ι = (E.obj m).hom)
+    (hPE : ∀ m, lfpPart P (E.obj m)) (hgU : ∀ m, gU m ≫ U.1.ι = (E.obj m).hom)
     (hgfp : ∀ m, FinitePresentation (gU m))
     (hTstd : @IsStandardCovering τ (E.obj (op (⊥ : M))).left (haff _) ι
       (fun i => (T i).left) (fun i => (s i).left)) :

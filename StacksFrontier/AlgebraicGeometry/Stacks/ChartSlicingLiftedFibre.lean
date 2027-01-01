@@ -93,16 +93,6 @@ universe u w
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
-without this shortcut). -/
-local instance hasPullbacks_presheaf_ChartSlicingLiftedFibre :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_ChartSlicingLiftedFibre
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 variable (𝒳 : AlgebraicStacks.{u, w} B S hS)
   (U : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hU : IsAlgebraicSpace B S hS U)
   (k : Type u) [Field k] (hk : B.Contains (Spec (.of k))) (toBase : Spec (.of k) ⟶ S)
@@ -267,32 +257,32 @@ isomorphism — which is flat, by `AlgebraicGeometry.Space.isFlatAt_of_isIso` �
 `mm ≫ q` presented under another name `q'`, the two being equal by hypothesis. Both uses in this
 file come with such a presentation. -/
 theorem forall_isRegular_etaleLocalRingMap_germ_of_isIso_of_eq
-    {A A' Xs : AlgebraicSpaces B S hS} (mm : A'.obj ⟶ A.obj) [IsIso mm] (q : A.obj ⟶ Xs.obj)
-    (q' : A'.obj ⟶ Xs.obj)
+    {A A' Xs : AlgebraicSpaces B S hS} (mm : A'.1 ⟶ A.1) [IsIso mm] (q : A.1 ⟶ Xs.1)
+    (q' : A'.1 ⟶ Xs.1)
     (fs : Fin r → (SheafOfModules.unit (Space.structureRingSheaf B S hS Xs)).sections)
-    (zz : Space.GeometricPoint B S hS A'.obj) (heq : q' = mm ≫ q)
+    (zz : Space.GeometricPoint B S hS A'.1) (heq : q' = mm ≫ q)
     (h : ∀ N : Space.SmallEtaleNeighborhood (Space.geometricPointMap q' zz),
-        RingTheory.Sequence.IsRegular (Space.etaleLocalRing B S hS A'.obj zz)
-          (List.ofFn fun i : Fin r => Space.etaleLocalRingMap A'.property q' zz
-            (Space.etaleLocalRingGerm B S hS Xs.obj (Space.geometricPointMap q' zz) (op N)
+        RingTheory.Sequence.IsRegular (Space.etaleLocalRing B S hS A'.1 zz)
+          (List.ofFn fun i : Fin r => Space.etaleLocalRingMap A'.2 q' zz
+            (Space.etaleLocalRingGerm B S hS Xs.1 (Space.geometricPointMap q' zz) (op N)
               ((fs i).eval (op N.chart))))) :
     ∀ N : Space.SmallEtaleNeighborhood
         (Space.geometricPointMap q (Space.geometricPointMap mm zz)),
       RingTheory.Sequence.IsRegular
-          (Space.etaleLocalRing B S hS A.obj (Space.geometricPointMap mm zz))
-        (List.ofFn fun i : Fin r => Space.etaleLocalRingMap A.property q
+          (Space.etaleLocalRing B S hS A.1 (Space.geometricPointMap mm zz))
+        (List.ofFn fun i : Fin r => Space.etaleLocalRingMap A.2 q
           (Space.geometricPointMap mm zz)
-          (Space.etaleLocalRingGerm B S hS Xs.obj
+          (Space.etaleLocalRingGerm B S hS Xs.1
             (Space.geometricPointMap q (Space.geometricPointMap mm zz)) (op N)
             ((fs i).eval (op N.chart)))) := by
   refine (Space.forall_isRegular_etaleLocalRingMap_germ_iff_of_isFlatAt B S hS
     (ObjectProperty.homMk (X := A) (Y := Xs) q) fs mm zz
     (Space.isFlatAt_of_isIso B S hS mm zz.image)).1 ?_
-  exact (iff_of_eq (congrArg (fun mm' : A'.obj ⟶ Xs.obj =>
+  exact (iff_of_eq (congrArg (fun mm' : A'.1 ⟶ Xs.1 =>
     ∀ N : Space.SmallEtaleNeighborhood (Space.geometricPointMap mm' zz),
-      RingTheory.Sequence.IsRegular (Space.etaleLocalRing B S hS A'.obj zz)
-        (List.ofFn fun i : Fin r => Space.etaleLocalRingMap A'.property mm' zz
-          (Space.etaleLocalRingGerm B S hS Xs.obj (Space.geometricPointMap mm' zz) (op N)
+      RingTheory.Sequence.IsRegular (Space.etaleLocalRing B S hS A'.1 zz)
+        (List.ofFn fun i : Fin r => Space.etaleLocalRingMap A'.2 mm' zz
+          (Space.etaleLocalRingGerm B S hS Xs.1 (Space.geometricPointMap mm' zz) (op N)
             ((fs i).eval (op N.chart))))) heq)).1 h
 
 /-! ### The comparison of the two fibres -/

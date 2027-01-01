@@ -113,10 +113,10 @@ private theorem exists_small_discreteValuationSpecialization
       toSource := b ≫ X.fromSpecResidueField d.genericPoint
       toTarget := a ≫ X.fromSpecResidueField d.genericPoint ≫ f
       maps_genericPoint := by
-        change X.fromSpecResidueField d.genericPoint (b _) = d.genericPoint
+        show X.fromSpecResidueField d.genericPoint (b _) = d.genericPoint
         exact Scheme.fromSpecResidueField_apply _ _
       maps_closedPoint := by
-        change f (X.fromSpecResidueField d.genericPoint (a _)) = y
+        show f (X.fromSpecResidueField d.genericPoint (a _)) = y
         rw [Scheme.fromSpecResidueField_apply]
         exact heq
       commutes := by
@@ -127,7 +127,7 @@ private theorem exists_small_discreteValuationSpecialization
         (nonZeroDivisors A) K hA, hA⟩
   · obtain ⟨e, -⟩ := d.residueFieldEquiv heq
     have hK : B.Contains (Spec (.of d.fractionField)) := by
-      change (Spec (.of d.fractionField)).size < B.cutoff
+      show (Spec (.of d.fractionField)).size < B.cutoff
       change (Spec (.of (X.residueField d.genericPoint))).size < B.cutoff at hk
       rw [Scheme.size_Spec] at hk ⊢
       simpa only [Cardinal.mk_congr e.toEquiv] using hk
@@ -141,7 +141,7 @@ categories fibred in groupoids has underlying scheme point the image of that poi
 private theorem schemePoint_pointsMap_closedPoint
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) {U W : BigFppfOver B S hS}
     (m : (schemeFibredCategory B S hS U).based ⥤ᵇ (schemeFibredCategory B S hS W).based)
-    (z : U.left.obj) (hz : B.Contains (Spec (.of (U.left.obj.residueField z)))) :
+    (z : U.left.1) (hz : B.Contains (Spec (.of (U.left.1.residueField z)))) :
     schemePoint B S hS W (pointsMap B S hS (schemeFibredCategory B S hS U).based
       (schemeFibredCategory B S hS U).property (schemeFibredCategory B S hS W).property m
       (pointClass B S hS (schemeFibredCategory B S hS U).val
@@ -216,7 +216,7 @@ theorem locallyOfFiniteType_schemeMapOfFunctor
 
 /-- A morphism of the site out of a scheme over `S`, as a morphism of site objects. -/
 private def siteHom (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {U V : BigFppfOver B S hS} (g : U.left.obj ⟶ V.left.obj)
+    {U V : BigFppfOver B S hS} (g : U.left.1 ⟶ V.left.1)
     (hg : g ≫ B.inclusion.map V.hom = B.inclusion.map U.hom) : U ⟶ V :=
   Over.homMk (⟨g⟩ : U.left ⟶ V.left) (B.inclusion.map_injective hg)
 
@@ -309,7 +309,7 @@ theorem exists_discreteValuationRing_of_mem_closure_range_pointsMap
     Bicategory.InducedBicategory.mkHom (schemeFibredCategoryMap B S hS jsite)
   have hjmap : schemeMapOfFunctor B S hS jStack.hom.hom = jsite :=
     schemeMapOfFunctor_overMapBased B S hS jsite
-  have hjpt : ∀ t u, schemePoint B S hS V u = (schemePoint B S hS Vaff t).val →
+  have hjpt : ∀ t u, schemePoint B S hS V u = (schemePoint B S hS Vaff t).1 →
       AlgebraicStacks.pointsMap B S hS jStack t = u := fun t u h => by
     apply schemePoint_injective B S hS V
     rw [schemePoint_naturality, hjmap]
@@ -440,7 +440,7 @@ theorem exists_discreteValuationRing_of_mem_closure_range_pointsMap
   have hVy : AlgebraicStacks.pointsMap B S hS (jStack ≫ bStack) vaff = y := by
     rw [AlgebraicStacks.pointsMap_comp, Function.comp_apply, ← hv,
       hjpt vaff v (by rw [hvaff])]
-  change pointsMap B S hS (schemeFibredCategory B S hS Aobj).val
+  show pointsMap B S hS (schemeFibredCategory B S hS Aobj).val
     (schemeFibredCategory B S hS Aobj).property
     (Classical.choose 𝒴.property) (hCat ≫ bTotal.hom).hom special = y
   refine Eq.trans (pointsMap_comp B S hS (schemeFibredCategory B S hS Aobj).val

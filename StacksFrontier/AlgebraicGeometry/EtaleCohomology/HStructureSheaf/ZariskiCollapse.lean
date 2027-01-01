@@ -78,7 +78,7 @@ def opensHypercover {U : S.Opens} (R : Sieve U) :
     PreZeroHypercover.{u + 1} ((opensToBigH B S hS).obj U) where
   I₀ := ULift.{u + 1} (Σ V : S.Opens, { g : V ⟶ U // R.arrows g })
   X i := (opensToBigH B S hS).obj i.down.1
-  f i := (opensToBigH B S hS).map i.down.2.val
+  f i := (opensToBigH B S hS).map i.down.2.1
 
 /-- **An open covering of an open of `S` is an fppf covering of the big h category**: its members
 are open immersions, hence flat and locally of finite presentation, and they are jointly
@@ -90,12 +90,12 @@ theorem opensHypercover_mem_fppfPrecoverage {U : S.Opens} (R : Sieve U)
   rw [PreZeroHypercover.presieve₀_map, PreZeroHypercover.presieve₀, Presieve.map_ofArrows,
     Scheme.fppfPrecoverage, Scheme.ofArrows_mem_precoverage_iff]
   refine ⟨fun x ↦ ?_, fun i ↦ ?_⟩
-  · obtain ⟨V, g, hg, hV⟩ := hR x.val x.property
-    refine ⟨⟨⟨V, g, hg⟩⟩, ⟨⟨x.val, hV⟩, ?_⟩⟩
-    change S.homOfLE (leOfHom g) _ = x
-    exact (Scheme.homOfLE_apply' (leOfHom g) x.val hV).trans (Subtype.ext rfl)
+  · obtain ⟨V, g, hg, hV⟩ := hR x.1 x.2
+    refine ⟨⟨⟨V, g, hg⟩⟩, ⟨⟨x.1, hV⟩, ?_⟩⟩
+    show S.homOfLE (leOfHom g) _ = x
+    exact (Scheme.homOfLE_apply' (leOfHom g) x.1 hV).trans (Subtype.ext rfl)
   · have : IsOpenImmersion ((BigHOver.toScheme B S hS).map ((opensHypercover B S hS R).f i)) :=
-      inferInstanceAs (IsOpenImmersion (S.homOfLE (leOfHom i.down.2.val)))
+      inferInstanceAs (IsOpenImmersion (S.homOfLE (leOfHom i.down.2.1)))
     exact ⟨inferInstance, inferInstance⟩
 
 /-- **The small Zariski site of `S` is cover preserving into the big h site over `S`**: an open
@@ -110,7 +110,7 @@ theorem coverPreserving_opensToBigH :
       (opensHypercover_mem_fppfPrecoverage B S hS R hR))
   rw [Sieve.generate_le_iff]
   rintro _ _ ⟨i⟩
-  exact ⟨_, i.down.2.val, 𝟙 _, i.down.2.property, (Category.id_comp _).symm⟩
+  exact ⟨_, i.down.2.1, 𝟙 _, i.down.2.2, (Category.id_comp _).symm⟩
 
 /-- **The small Zariski site of `S` is continuous in the big h site over `S`**, so restriction
 along it is the direct image of a morphism of sites `(Sch/S)_h ⟶ S_Zar`. -/

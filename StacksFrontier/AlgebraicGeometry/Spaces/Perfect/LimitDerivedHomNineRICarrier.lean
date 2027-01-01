@@ -31,16 +31,6 @@ sheaf over the affine objects étale over `X₀`.
 * [Stacks Project, Lemma 0DKV](https://stacks.math.columbia.edu/tag/0DKV)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.additive_modulePullback
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -72,10 +62,10 @@ comparisons come from the factorisations `f_{ji} ≫ f_{i0} = f_{j0}` and `f_i �
 theorem isHomColimit_canonicalDerivedPullbackSystem_of_isPerfect_or_isPseudoCoherent
     (hI : Cardinal.mk I < B.cutoff.ord.cof)
     (hunit : ∀ {V : AlgebraicSpaces B S hS} (u : V ⟶ D.stage D.base)
-      (_hu : IsEtale B S hS u.hom), IsAffineSpace B S hS V.obj →
+      (_hu : IsEtale B S hS u.hom), IsAffineSpace B S hS V.1 →
         PullbackData.LimitSystem.ShiftedIsColim (baseChangeSystem u)
           (smallEtaleDerivedPullbackData B S hS)
-          ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS V.obj V.property) 0).obj
+          ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS V.1 V.2) 0).obj
             (SheafOfModules.unit _))
           ((smallEtaleDerivedModulePullback B S hS u).obj K₀))
     (T : Stacks.SheafOfModules.DerivedTensorProduct

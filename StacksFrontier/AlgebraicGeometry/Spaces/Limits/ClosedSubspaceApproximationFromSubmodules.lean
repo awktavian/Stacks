@@ -61,9 +61,6 @@ quasi-compact and quasi-separated space is not yet available here unconditionall
 * [Stacks Project, Tag 03MB](https://stacks.math.columbia.edu/tag/03MB)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -139,13 +136,13 @@ theorem mem_localClosure_subobjectUnion
   have hr : hc.desc c ≫ P.ι = 𝟙 M := by
     refine hc.hom_ext fun G => ?_
     rw [← Category.assoc, hc.fac]
-    change lift G ≫ P.ι = G.obj.arrow ≫ 𝟙 M
+    show lift G ≫ P.ι = G.obj.arrow ≫ 𝟙 M
     rw [Category.comp_id]
     exact Stacks.SheafOfModules.sheafFactorThruSubmodule_ι G.obj.arrow P (hmem G)
   have e : (P.ι.val.app X) ((hc.desc c).val.app X s) = s :=
     congrArg (fun φ : M ⟶ M => φ.val.app X s) hr
   rw [← e]
-  exact ((hc.desc c).val.app X s).property
+  exact ((hc.desc c).val.app X s).2
 
 /-- **Over an affine étale chart, every section of `M` lies in a single finite type
 quasi-coherent submodule**, when `M` is the colimit of those submodules.  Locally the section
@@ -213,7 +210,7 @@ section IdealSheaf
 
 /-- A property of an affine open transfers along an equality of the underlying opens. -/
 private theorem affineOpens_property_of_eq {V : Scheme.{u}} {P : V.affineOpens → Prop}
-    {A A' : V.affineOpens} (h : A'.val = A.val) (hA : P A') : P A := by
+    {A A' : V.affineOpens} (h : A'.1 = A.1) (hA : P A') : P A := by
   obtain rfl : A' = A := Subtype.ext h
   exact hA
 
@@ -222,48 +219,48 @@ opens, on global sections there. -/
 theorem _root_.AlgebraicGeometry.Scheme.IdealSheafData.le_of_forall_comap_ι_le {V : Scheme.{u}}
     {I J : V.IdealSheafData}
     (h : ∀ A : V.affineOpens,
-      (I.comap A.val.ι).ideal ⟨⊤, @isAffineOpen_top _ A.property⟩ ≤
-        (J.comap A.val.ι).ideal ⟨⊤, @isAffineOpen_top _ A.property⟩) : I ≤ J := by
+      (I.comap A.1.ι).ideal ⟨⊤, @isAffineOpen_top _ A.2⟩ ≤
+        (J.comap A.1.ι).ideal ⟨⊤, @isAffineOpen_top _ A.2⟩) : I ≤ J := by
   intro A
   have hA := h A
   rw [Scheme.IdealSheafData.ideal_comap_of_isOpenImmersion,
     Scheme.IdealSheafData.ideal_comap_of_isOpenImmersion,
     Ideal.comap_le_comap_iff_of_surjective _
-      (ConcreteCategory.bijective_of_isIso (A.val.ι.appIso ⊤).inv).2] at hA
-  exact affineOpens_property_of_eq (P := fun A => I.ideal A ≤ J.ideal A) A.val.ι_image_top hA
+      (ConcreteCategory.bijective_of_isIso (A.1.ι.appIso ⊤).inv).2] at hA
+  exact affineOpens_property_of_eq (P := fun A => I.ideal A ≤ J.ideal A) A.1.ι_image_top hA
 
 /-- Finite generation of an ideal sheaf on an affine open can be read after restriction to that
 open, on global sections there. -/
 theorem _root_.AlgebraicGeometry.Scheme.IdealSheafData.fg_ideal_of_fg_comap_ι {V : Scheme.{u}}
     (I : V.IdealSheafData) (A : V.affineOpens)
-    (h : ((I.comap A.val.ι).ideal ⟨⊤, @isAffineOpen_top _ A.property⟩).FG) : (I.ideal A).FG := by
+    (h : ((I.comap A.1.ι).ideal ⟨⊤, @isAffineOpen_top _ A.2⟩).FG) : (I.ideal A).FG := by
   rw [Scheme.IdealSheafData.ideal_comap_of_isOpenImmersion] at h
-  have h' := h.map (A.val.ι.appIso ⊤).inv.hom
+  have h' := h.map (A.1.ι.appIso ⊤).inv.hom
   rw [Ideal.map_comap_of_surjective _
-    (ConcreteCategory.bijective_of_isIso (A.val.ι.appIso ⊤).inv).2] at h'
-  exact affineOpens_property_of_eq (P := fun A => (I.ideal A).FG) A.val.ι_image_top h'
+    (ConcreteCategory.bijective_of_isIso (A.1.ι.appIso ⊤).inv).2] at h'
+  exact affineOpens_property_of_eq (P := fun A => (I.ideal A).FG) A.1.ι_image_top h'
 
 variable (B S hS)
 
 /-- **The defining ideal of a closed subspace at the chart cut out by an affine open of an
 étale chart** is the chart ideal sheaf restricted to that open, on its global sections. -/
 theorem definingIdealAt_chartOpens_eq (Y : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS Y.obj) (U : SmallEtale B S hS Y.obj)
+    (Z : ClosedSubspaces B S hS Y.1) (U : SmallEtale B S hS Y.1)
     (A : (etaleChartScheme B S hS U).affineOpens) :
-    definingIdealAt B S hS Y Z (op ((chartOpens B S hS U).obj A.val)) =
-      ((etaleChartKer B S hS Y Z U).comap A.val.ι).ideal ⟨⊤, @isAffineOpen_top _ A.property⟩ := by
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj ((chartOpens B S hS U).obj A.val).obj.left) :=
-    A.property
-  have h1 := ker_rep_snd_eq_ofIdealTop_definingIdealAt B S hS Y Z ((chartOpens B S hS U).obj A.val)
-  have h2 := comap_chartKer B S hS Y Z U.obj.hom (chartOpenOverι B S hS U A.val)
-    ((chartOpens B S hS U).obj A.val).obj.hom rfl
-  have h3 : (etaleChartKer B S hS Y Z U).comap A.val.ι =
+    definingIdealAt B S hS Y Z (op ((chartOpens B S hS U).obj A.1)) =
+      ((etaleChartKer B S hS Y Z U).comap A.1.ι).ideal ⟨⊤, @isAffineOpen_top _ A.2⟩ := by
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj ((chartOpens B S hS U).obj A.1).1.left) :=
+    A.2
+  have h1 := ker_rep_snd_eq_ofIdealTop_definingIdealAt B S hS Y Z ((chartOpens B S hS U).obj A.1)
+  have h2 := comap_chartKer B S hS Y Z U.1.hom (chartOpenOverι B S hS U A.1)
+    ((chartOpens B S hS U).obj A.1).1.hom rfl
+  have h3 : (etaleChartKer B S hS Y Z U).comap A.1.ι =
       Scheme.IdealSheafData.ofIdealTop
-        (definingIdealAt B S hS Y Z (op ((chartOpens B S hS U).obj A.val))) :=
+        (definingIdealAt B S hS Y Z (op ((chartOpens B S hS U).obj A.1))) :=
     h2.trans ((chartKer_eq B S hS Y Z _).trans h1)
   rw [h3]
-  have : IsAffine (A.val : Scheme.{u}) := A.property
-  exact (Scheme.IdealSheafData.equivOfIsAffine (X := (A.val : Scheme.{u})).apply_symm_apply _).symm
+  have : IsAffine (A.1 : Scheme.{u}) := A.2
+  exact (Scheme.IdealSheafData.equivOfIsAffine (X := (A.1 : Scheme.{u})).apply_symm_apply _).symm
 
 end IdealSheaf
 
@@ -272,26 +269,22 @@ end IdealSheaf
 section Approximation
 
 variable (B S hS)
-variable (Y : AlgebraicSpaces B S hS) (X : ClosedSubspaces B S hS Y.obj)
+variable (Y : AlgebraicSpaces B S hS) (X : ClosedSubspaces B S hS Y.1)
 
 /-- The defining ideal sheaf of `X`, as an `𝒪_Y`-module. -/
-noncomputable abbrev definingIdealModule : Modules.{u, u} B S hS Y.obj Y.property :=
+noncomputable abbrev definingIdealModule : Modules.{u, u} B S hS Y.1 Y.2 :=
   (definingIdealSheaf B S hS Y X).toSheafOfModules
 
 /-- The defining ideal sheaf of `X` is quasi-coherent. -/
-theorem isQuasicoherentOnSite_definingIdealModule :
-    (definingIdealModule B S hS Y X).IsQuasicoherentOnSite :=
+instance : (definingIdealModule B S hS Y X).IsQuasicoherentOnSite :=
   isQuasicoherentOnSite_definingIdealSheaf B S hS Y X
-
-attribute [local instance] AlgebraicGeometry.Space.isQuasicoherentOnSite_definingIdealModule
 
 variable {B S hS Y X}
 
 /-- The inclusion of a finite type quasi-coherent submodule of the defining ideal sheaf of `X`
 into `𝒪_Y` is a monomorphism. -/
 theorem mono_arrow_comp_ι
-    (G : FiniteTypeQuasicoherentSubobject B S hS Y.obj Y.property
-        (definingIdealModule B S hS Y X)) :
+    (G : FiniteTypeQuasicoherentSubobject B S hS Y.1 Y.2 (definingIdealModule B S hS Y X)) :
     Mono (G.obj.arrow ≫ (definingIdealSheaf B S hS Y X).ι) := by
   have h : Mono (definingIdealSheaf B S hS Y X).ι := inferInstance
   exact @mono_comp _ _ _ _ _ _ inferInstance _ h
@@ -299,31 +292,27 @@ theorem mono_arrow_comp_ι
 /-- The sheaf of ideals of `𝒪_Y` which a finite type quasi-coherent submodule of the defining
 ideal sheaf of `X` is, as a submodule of `𝒪_Y`: the range of its inclusion into `𝒪_Y`. -/
 noncomputable abbrev subobjectIdeal
-    (G : FiniteTypeQuasicoherentSubobject B S hS Y.obj Y.property
-        (definingIdealModule B S hS Y X)) :
+    (G : FiniteTypeQuasicoherentSubobject B S hS Y.1 Y.2 (definingIdealModule B S hS Y X)) :
     (SheafOfModules.unit (structureRingSheaf B S hS Y)).Submodule :=
   @SheafOfModules.monoRangeSubmodule _ _ _ _ _ _
     (G.obj.arrow ≫ (definingIdealSheaf B S hS Y X).ι) (mono_arrow_comp_ι G)
 
 /-- `G` is isomorphic to the sheaf of ideals it defines. -/
 noncomputable def isoSubobjectIdeal
-    (G : FiniteTypeQuasicoherentSubobject B S hS Y.obj Y.property
-        (definingIdealModule B S hS Y X)) :
-    (G.obj : Modules.{u, u} B S hS Y.obj Y.property) ≅ (subobjectIdeal G).toSheafOfModules :=
+    (G : FiniteTypeQuasicoherentSubobject B S hS Y.1 Y.2 (definingIdealModule B S hS Y X)) :
+    (G.obj : Modules.{u, u} B S hS Y.1 Y.2) ≅ (subobjectIdeal G).toSheafOfModules :=
   @SheafOfModules.isoMonoRangeSubmodule _ _ _ _ _ _
     (G.obj.arrow ≫ (definingIdealSheaf B S hS Y X).ι) (mono_arrow_comp_ι G)
 
 /-- The sheaf of ideals defined by `G` is quasi-coherent. -/
 theorem isQuasicoherentOnSite_subobjectIdeal
-    (G : FiniteTypeQuasicoherentSubobject B S hS Y.obj Y.property
-        (definingIdealModule B S hS Y X)) :
+    (G : FiniteTypeQuasicoherentSubobject B S hS Y.1 Y.2 (definingIdealModule B S hS Y X)) :
     (subobjectIdeal G).toSheafOfModules.IsQuasicoherentOnSite :=
   SheafOfModules.IsQuasicoherentOnSite.of_iso (isoSubobjectIdeal G) G.property.1
 
 /-- The sheaf of ideals defined by `G` is of finite type. -/
 theorem isFiniteTypeOnSite_subobjectIdeal
-    (G : FiniteTypeQuasicoherentSubobject B S hS Y.obj Y.property
-        (definingIdealModule B S hS Y X)) :
+    (G : FiniteTypeQuasicoherentSubobject B S hS Y.1 Y.2 (definingIdealModule B S hS Y X)) :
     SheafOfModules.IsFiniteTypeOnSite (subobjectIdeal G).toSheafOfModules :=
   Stacks.SheafOfModules.isFiniteTypeOnSite_of_isFiniteType _
     (Stacks.SheafOfModules.Intrinsic.isFiniteType_of_iso (isoSubobjectIdeal G) G.property.2)
@@ -331,17 +320,15 @@ theorem isFiniteTypeOnSite_subobjectIdeal
 /-- The closed subspace of `Y` cut out by a finite type quasi-coherent submodule of the defining
 ideal sheaf of `X`. -/
 noncomputable def subobjectStage
-    (G : FiniteTypeQuasicoherentSubobject B S hS Y.obj Y.property
-        (definingIdealModule B S hS Y X)) :
-    ClosedSubspaces B S hS Y.obj :=
+    (G : FiniteTypeQuasicoherentSubobject B S hS Y.1 Y.2 (definingIdealModule B S hS Y X)) :
+    ClosedSubspaces B S hS Y.1 :=
   (exists_definingIdealSheaf_eq_of_isQuasicoherentOnSite B S hS Y (subobjectIdeal G)
     (isQuasicoherentOnSite_subobjectIdeal G)).choose
 
 /-- The defining ideal sheaf of the closed subspace cut out by `G` is the sheaf of ideals defined
 by `G`. -/
 theorem definingIdealSheaf_subobjectStage
-    (G : FiniteTypeQuasicoherentSubobject B S hS Y.obj Y.property
-        (definingIdealModule B S hS Y X)) :
+    (G : FiniteTypeQuasicoherentSubobject B S hS Y.1 Y.2 (definingIdealModule B S hS Y X)) :
     definingIdealSheaf B S hS Y (subobjectStage G) = subobjectIdeal G :=
   (exists_definingIdealSheaf_eq_of_isQuasicoherentOnSite B S hS Y (subobjectIdeal G)
     (isQuasicoherentOnSite_subobjectIdeal G)).choose_spec
@@ -349,8 +336,8 @@ theorem definingIdealSheaf_subobjectStage
 /-- A section of `𝒪_Y` lies in the sheaf of ideals defined by `G` if and only if it is the image
 of a section of `G`. -/
 theorem mem_subobjectIdeal_iff
-    (G : FiniteTypeQuasicoherentSubobject B S hS Y.obj Y.property (definingIdealModule B S hS Y X))
-    (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
+    (G : FiniteTypeQuasicoherentSubobject B S hS Y.1 Y.2 (definingIdealModule B S hS Y X))
+    (U : (SmallEtale B S hS Y.1)ᵒᵖ)
     (x : (SheafOfModules.unit (structureRingSheaf B S hS Y)).val.obj U) :
     x ∈ (subobjectIdeal G).obj U ↔
       ∃ m, (G.obj.arrow ≫ (definingIdealSheaf B S hS Y X).ι).val.app U m = x :=
@@ -359,9 +346,8 @@ theorem mem_subobjectIdeal_iff
 /-- If `G` is contained in `G'`, a section of the defining ideal sheaf of `X` in the range of `G`
 lies, as a section of `𝒪_Y`, in the sheaf of ideals defined by `G'`. -/
 theorem mem_subobjectIdeal
-    {G G' : FiniteTypeQuasicoherentSubobject B S hS Y.obj Y.property (definingIdealModule B
-        S hS Y X)}
-    (f : G ⟶ G') (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
+    {G G' : FiniteTypeQuasicoherentSubobject B S hS Y.1 Y.2 (definingIdealModule B S hS Y X)}
+    (f : G ⟶ G') (U : (SmallEtale B S hS Y.1)ᵒᵖ)
     (m : (definingIdealModule B S hS Y X).val.obj U)
     (hm : m ∈ LinearMap.range (G.obj.arrow.val.app U).hom) :
     (definingIdealSheaf B S hS Y X).ι.val.app U m ∈ (subobjectIdeal G').obj U := by
@@ -370,8 +356,7 @@ theorem mem_subobjectIdeal
 
 /-- The sheaf of ideals defined by `G` is monotone in `G`. -/
 theorem subobjectIdeal_mono
-    {G G' : FiniteTypeQuasicoherentSubobject B S hS Y.obj Y.property (definingIdealModule B
-        S hS Y X)}
+    {G G' : FiniteTypeQuasicoherentSubobject B S hS Y.1 Y.2 (definingIdealModule B S hS Y X)}
     (f : G ⟶ G') : subobjectIdeal G ≤ subobjectIdeal G' := by
   intro U x hx
   obtain ⟨m, rfl⟩ := (mem_subobjectIdeal_iff G U x).1 hx
@@ -379,56 +364,57 @@ theorem subobjectIdeal_mono
 
 /-- The sheaf of ideals defined by `G` is contained in the defining ideal sheaf of `X`. -/
 theorem subobjectIdeal_le
-    (G : FiniteTypeQuasicoherentSubobject B S hS Y.obj Y.property
-        (definingIdealModule B S hS Y X)) :
+    (G : FiniteTypeQuasicoherentSubobject B S hS Y.1 Y.2 (definingIdealModule B S hS Y X)) :
     subobjectIdeal G ≤ definingIdealSheaf B S hS Y X := by
   intro U x hx
   obtain ⟨m, rfl⟩ := (mem_subobjectIdeal_iff G U x).1 hx
-  exact ((G.obj.arrow.val.app U) m).property
+  exact ((G.obj.arrow.val.app U) m).2
 
 /-- The closed subspace cut out by a finite type quasi-coherent submodule of the defining ideal
 sheaf is of finite presentation over `Y`: its ideal is of finite type, so finitely generated
 over every affine open of a chart. -/
 theorem isFinitePresentation_subobjectStage
-    (G : FiniteTypeQuasicoherentSubobject B S hS Y.obj Y.property
-        (definingIdealModule B S hS Y X)) :
-    IsFinitePresentation B S hS (subobjectStage G).val.ι := by
+    (G : FiniteTypeQuasicoherentSubobject B S hS Y.1 Y.2 (definingIdealModule B S hS Y X)) :
+    IsFinitePresentation B S hS (subobjectStage G).1.ι := by
   refine (isFinitePresentation_ι_iff_fg_chartKer Y (subobjectStage G)).2 fun A => ?_
-  let U0 : SmallEtale B S hS Y.obj :=
+  let U0 : SmallEtale B S hS Y.1 :=
     ⟨CostructuredArrow.mk (atlasHom B S hS Y), atlasHom_etale B S hS Y⟩
   refine Scheme.IdealSheafData.fg_ideal_of_fg_comap_ι
     (etaleChartKer B S hS Y (subobjectStage G) U0) A ?_
   rw [← definingIdealAt_chartOpens_eq B S hS Y (subobjectStage G) U0 A]
-  let W := (chartOpens B S hS U0).obj A.val
-  have hW : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj
-      W) := A.property
-  change ((definingIdealSheaf B S hS Y (subobjectStage G)).obj (op W)).FG
+  let W := (chartOpens B S hS U0).obj A.1
+  have hW : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj W) := A.2
+  show ((definingIdealSheaf B S hS Y (subobjectStage G)).obj (op W)).FG
   rw [definingIdealSheaf_subobjectStage]
   exact Module.Finite.iff_fg.1 (module_finite_sections_of_isFiniteTypeOnSite
     (subobjectIdeal G).toSheafOfModules (isQuasicoherentOnSite_subobjectIdeal G)
     (isFiniteTypeOnSite_subobjectIdeal G) W hW)
 
-variable (hc : IsColimit (finiteTypeQuasicoherentSubobjectCocone B S hS Y.obj Y.property
+variable (hc : IsColimit (finiteTypeQuasicoherentSubobjectCocone B S hS Y.1 Y.2
   (definingIdealModule B S hS Y X)))
 include hc
 
 /-- The defining ideal of `X` on the chart cut out by an affine open of an étale chart is
 contained in the supremum of those of the stages. -/
 theorem definingIdealAt_le_iSup_subobjectStage {ι : Type*}
-    (Gs : ι →
-        FiniteTypeQuasicoherentSubobject B S hS Y.obj Y.property (definingIdealModule B S hS Y X))
-    (hGs : ∀ G, ∃ i, Nonempty (G ⟶ Gs i)) (W : SmallEtale B S hS Y.obj)
-    (hW : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj W)) :
+    (Gs : ι → FiniteTypeQuasicoherentSubobject B S hS Y.1 Y.2 (definingIdealModule B S hS Y X))
+    (hGs : ∀ G, ∃ i, Nonempty (G ⟶ Gs i)) (W : SmallEtale B S hS Y.1)
+    (hW : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj W)) :
     definingIdealAt B S hS Y X (op W) ≤
       ⨆ i, definingIdealAt B S hS Y (subobjectStage (Gs i)) (op W) := by
   intro x hx
   obtain ⟨G, hG⟩ := exists_mem_range_of_isAffine (definingIdealModule B S hS Y X) hc hW ⟨x, hx⟩
   obtain ⟨i, ⟨f⟩⟩ := hGs G
   refine Submodule.mem_iSup_of_mem i ?_
-  change x ∈ (definingIdealSheaf B S hS Y (subobjectStage (Gs i))).obj (op W)
+  show x ∈ (definingIdealSheaf B S hS Y (subobjectStage (Gs i))).obj (op W)
   rw [definingIdealSheaf_subobjectStage]
   exact mem_subobjectIdeal f (op W) ⟨x, hx⟩ hG
 
+/- The global instance `Abelian (SheafOfModules.{max u v r w} O)` of the cohomology of modules
+leaves a stuck universe constraint against `Modules.{u, u}`; the abelian structure used here is the
+one at the pinned universes. -/
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck in
 omit hc in
 /-- **The approximation of Stacks 0A0U**, built from the finite type quasi-coherent submodules of
 the defining ideal sheaf of `X`: the stages are the closed subspaces they cut out, indexed by a
@@ -436,10 +422,10 @@ small model of the directed system of those submodules. -/
 noncomputable def closedSubspaceApproximationOfIsColimit :
     ClosedSubspaceApproximation B S hS Y X := by
   classical
-  let C := FiniteTypeQuasicoherentSubobject B S hS Y.obj Y.property (definingIdealModule B S hS Y X)
-  have hfil : IsFiltered C := isFiltered_finiteTypeQuasicoherentSubobject B S hS Y.obj Y.property _
+  let C := FiniteTypeQuasicoherentSubobject B S hS Y.1 Y.2 (definingIdealModule B S hS Y X)
+  have hfil : IsFiltered C := isFiltered_finiteTypeQuasicoherentSubobject B S hS Y.1 Y.2 _
   have : EssentiallySmall.{u} C :=
-    essentiallySmall_finiteTypeQuasicoherentSubobject B S hS Y.obj Y.property _
+    essentiallySmall_finiteTypeQuasicoherentSubobject B S hS Y.1 Y.2 _
   let e := equivSmallModel.{u} C
   let Gs : SmallModel.{u} C → C := fun a => e.inverse.obj a
   let pre : Preorder (SmallModel.{u} C) := Preorder.lift fun a => (Gs a).obj
@@ -449,12 +435,12 @@ noncomputable def closedSubspaceApproximationOfIsColimit :
     ⟨e.functor.obj (IsFiltered.max (Gs a) (Gs b)),
       (leOfHom (IsFiltered.leftToMax (Gs a) (Gs b)).hom).trans (hle _),
       (leOfHom (IsFiltered.rightToMax (Gs a) (Gs b)).hom).trans (hle _)⟩⟩
-  let Z : SmallModel.{u} C → ClosedSubspaces B S hS Y.obj := fun a => subobjectStage (Gs a)
-  have hanti : ∀ ⦃i j : SmallModel.{u} C⦄, i ≤ j → (Z j).val ≤ (Z i).val := fun i j hij =>
+  let Z : SmallModel.{u} C → ClosedSubspaces B S hS Y.1 := fun a => subobjectStage (Gs a)
+  have hanti : ∀ ⦃i j : SmallModel.{u} C⦄, i ≤ j → (Z j).1 ≤ (Z i).1 := fun i j hij =>
     le_of_definingIdealSheaf_le B S hS Y (Z j) (Z i) (by
       rw [definingIdealSheaf_subobjectStage, definingIdealSheaf_subobjectStage]
       exact subobjectIdeal_mono (ObjectProperty.homMk (homOfLE hij)))
-  have hXle : ∀ i, X.val ≤ (Z i).val := fun i =>
+  have hXle : ∀ i, X.1 ≤ (Z i).1 := fun i =>
     le_of_definingIdealSheaf_le B S hS Y X (Z i) (by
       rw [definingIdealSheaf_subobjectStage]
       exact subobjectIdeal_le _)
@@ -463,10 +449,10 @@ noncomputable def closedSubspaceApproximationOfIsColimit :
     refine Scheme.IdealSheafData.le_of_forall_comap_ι_le fun A => ?_
     rw [← definingIdealAt_chartOpens_eq B S hS Y X U A]
     refine (definingIdealAt_le_iSup_subobjectStage hc Gs
-      (fun G => ⟨e.functor.obj G, ⟨e.unitIso.hom.app G⟩⟩) ((chartOpens B S hS U).obj A.val)
-      A.property).trans (iSup_le fun i => ?_)
+      (fun G => ⟨e.functor.obj G, ⟨e.unitIso.hom.app G⟩⟩) ((chartOpens B S hS U).obj A.1)
+      A.2).trans (iSup_le fun i => ?_)
     rw [definingIdealAt_chartOpens_eq]
-    exact Scheme.IdealSheafData.comap_mono A.val.ι
+    exact Scheme.IdealSheafData.comap_mono A.1.ι
       (le_iSup (fun i => etaleChartKer B S hS Y (Z i) U) i) _
   let i₀ : SmallModel.{u} C := e.functor.obj hfil.nonempty.some
   exact
@@ -478,12 +464,10 @@ noncomputable def closedSubspaceApproximationOfIsColimit :
       stage_antitone := hanti
       le_stage := hXle
       stage_isFinitePresentation := fun i => isFinitePresentation_subobjectStage _
-      isLimit := isLimitClosedSubspaceCone B S hS i₀ (fun i => (Z i).val) hanti X.val hXle
+      isLimit := isLimitClosedSubspaceCone B S hS i₀ (fun i => (Z i).1) hanti X.1 hXle
         (iInf_le_of_etaleChartKer_le_iSup B S hS Y Z X hsup) }
 
 end Approximation
-
-attribute [local instance] AlgebraicGeometry.Space.isQuasicoherentOnSite_definingIdealModule
 
 variable (B S hS) in
 /-- **Stacks 0A0U from Stacks 0829.**  Let `Y` be an algebraic space over a scheme `S` on which
@@ -498,9 +482,9 @@ is of finite presentation, and `X = lim X_i` because, on every affine étale cha
 of `𝓘` lies in some `𝓘_i`. -/
 theorem hasClosedSubspaceApproximation_of_isColimit_finiteTypeQuasicoherentSubobjectCocone
     (Y : AlgebraicSpaces B S hS)
-    (h0829 : ∀ G : Modules.{u, u} B S hS Y.obj Y.property, G.IsQuasicoherentOnSite →
-      Nonempty (IsColimit (finiteTypeQuasicoherentSubobjectCocone B S hS Y.obj Y.property G)))
-    (X : ClosedSubspaces B S hS Y.obj) : HasClosedSubspaceApproximation B S hS Y X :=
+    (h0829 : ∀ G : Modules.{u, u} B S hS Y.1 Y.2, G.IsQuasicoherentOnSite →
+      Nonempty (IsColimit (finiteTypeQuasicoherentSubobjectCocone B S hS Y.1 Y.2 G)))
+    (X : ClosedSubspaces B S hS Y.1) : HasClosedSubspaceApproximation B S hS Y X :=
   ⟨closedSubspaceApproximationOfIsColimit
     (h0829 _ (isQuasicoherentOnSite_definingIdealSheaf B S hS Y X)).some⟩
 

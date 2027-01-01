@@ -107,7 +107,7 @@ theorem simple_of_isDualizingComplex_field
     refine ⟨c, ?_⟩
     change DerivedCategory.Qh.map
       (CochainComplex.HomComplex.CohomologyClass.homAddEquiv c) = g at hc
-    change q0.inv ≫
+    show q0.inv ≫
       DerivedCategory.Qh.map
         (CochainComplex.HomComplex.CohomologyClass.homAddEquiv c) ≫
       q1.hom = f
@@ -165,6 +165,7 @@ theorem simple_of_isDualizingComplex_field
           g ≫ F.map (H.homologyπ 0) := by
         rw [hassoc, ← hsi, Category.assoc,
           HomologicalComplex.homologyπ_naturality_assoc, hsq]
+        rfl
       let c : CochainComplex.HomComplex.Cocycle I I 0 :=
         CochainComplex.HomComplex.Cocycle.ofHom (x.down • (𝟙 I))
       have hmc : (S.mapCyclesIso F).hom ≫ F.map S.iCycles =
@@ -206,7 +207,7 @@ theorem simple_of_isDualizingComplex_field
         rw [hleft, hright]
         apply CochainComplex.HomComplex.Cochain.ext₀
         intro p
-        simp
+        simp [HomologicalComplex.smul_f_apply]
       have hc := congrArg (fun f : B ⟶ F.obj (H.homology 0) => f x) hcat
       have hc' :
           (uiso.hom

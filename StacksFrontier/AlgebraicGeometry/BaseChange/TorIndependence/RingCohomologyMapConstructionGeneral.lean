@@ -185,7 +185,7 @@ def baseChangeCohomologyModuleGeneral
     [HasDerivedCategory.{w} (ModuleCat.{u} R)] [HasDerivedCategory.{w} (ModuleCat.{u} A)]
     [HasDerivedCategory.{w} (ModuleCat.{u} R')] (K : DerivedCategory (ModuleCat.{u} A)) (n : ℤ) :
     Module (A ⊗[R] R') (baseChangeCohomologyOverBase (R := R) (R' := R') K n) :=
-  (baseChangeCohomologyModuleDataGeneral (R := R) (R' := R') K n).val
+  (baseChangeCohomologyModuleDataGeneral (R := R) (R' := R') K n).1
 
 /-- The right tensor factor acts by the base-change `R'`-action already present. -/
 theorem baseChangeCohomologyModuleGeneral_includeRight_smul
@@ -194,7 +194,7 @@ theorem baseChangeCohomologyModuleGeneral_includeRight_smul
     (n : ℤ) (r : R') (m : baseChangeCohomologyOverBase (R := R) (R' := R') K n) :
     letI := baseChangeCohomologyModuleGeneral (R := R) (R' := R') K n
     (Algebra.TensorProduct.includeRight r : A ⊗[R] R') • m = r • m :=
-  (baseChangeCohomologyModuleDataGeneral (R := R) (R' := R') K n).property.1 r m
+  (baseChangeCohomologyModuleDataGeneral (R := R) (R' := R') K n).2.1 r m
 
 /-- The left tensor factor acts by derived base change of scalar multiplication on `K`. -/
 theorem baseChangeCohomologyModuleGeneral_includeLeft_smul
@@ -204,7 +204,7 @@ theorem baseChangeCohomologyModuleGeneral_includeLeft_smul
     letI := baseChangeCohomologyModuleGeneral (R := R) (R' := R') K n
     (Algebra.TensorProduct.includeLeft (R := R) (S := R) a : A ⊗[R] R') • m =
       baseChangeCohomologyActionGeneral (R := R) (R' := R') K n a m :=
-  (baseChangeCohomologyModuleDataGeneral (R := R) (R' := R') K n).property.2 a m
+  (baseChangeCohomologyModuleDataGeneral (R := R) (R' := R') K n).2.2 a m
 
 /-- **The cohomology of a derived base change as a module over the ordinary tensor product.**
 The underlying additive group is `baseChangeCohomologyOverBase` unchanged; only the action is
@@ -254,7 +254,7 @@ def squareDerivedComparisonGeneral
     (CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
       (algebraMap R R')).isLeftDerived
     (CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
-      (algebraMap A A')).isLeftDerived).2.val
+      (algebraMap A A')).isLeftDerived).2.1
 
 /-- **The ring-level comparison of Stacks 0DJ8 (2).** For a commutative square of rings, an
 object `K` of `D(A)`, an object `K'` of `D(A')` and `φ : K ⊗ᴸ_A A' ⟶ K'`, the composition
@@ -444,7 +444,10 @@ def cohomologyComparisonLinearMapGeneral
         map_add' := fun x y => q.hom.map_add x y
         map_smul' := fun t m => by
           change q.hom (t • m) = k t • (show H' from q.hom m)
-          induction t using TensorProduct.inductionOn with
+          induction t using TensorProduct.induction_on with
+          | zero =>
+            rw [zero_smul, k.map_zero]
+            exact q.hom.map_zero.trans (zero_smul A' (show H' from q.hom m)).symm
           | add x y hx hy =>
             rw [add_smul, k.map_add]
             exact (q.hom.map_add _ _).trans

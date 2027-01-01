@@ -105,8 +105,8 @@ are proved in `StacksFrontier.AlgebraicGeometry.Artin.ContractionEqualizerComple
 sentence of assertion (3) — that `E'_{/Z} ⟶ E_W` is a formal modification, as the base change of
 `g` along `E_W ⟶ W` — and assertion (4) both require `E_W` to be a *locally Noetherian formal
 algebraic space*, which is also the other half of the remark's "observe" sentence. All three are
-proved in `StacksFrontier.AlgebraicGeometry.Artin.ContractionEqualizerSituation` (by Stacks 0AIP,
-0AQ8 and 0GDN).
+proved in `StacksFrontier.AlgebraicGeometry.Artin.ContractionEqualizerSituation` (by Stacks 0AIP, 0AQ8
+and 0GDN).
 
 Assertion (5) speaks only of a morphism `A_{/φ⁻¹(Z)} ⟶ V_{/Z}` factoring through `E_W`, and `E_W`
 is constructed here as the equalizer in the category of fppf sheaves, where formal algebraic spaces
@@ -993,7 +993,7 @@ theorem offBothOfPre_comp_homOfLe_offCenter (hU : d.preZ₁ φ ∪ d.preZ₂ φ 
       Space.openSubspaceOfPointsRestrict B S hS (yoneda.map φ) (d.preZ φ)ᶜ d.Zᶜ
         (by intro x hx hmem; exact hx hmem) := by
   exact Space.openSubspaceOfPointsRestrict_comp_homOfLe B S hS _ _ _ _
-    (Set.compl_subset_compl.2 fun x (h : x ∈ d.Z) => Or.inl h.1) _ _
+    (Set.compl_subset_compl.2 fun _ h => Or.inl h.1) _ _
 
 /-- **Assertion (5)(b), first condition**: the morphism `A ∖ φ⁻¹(Z) ⟶ V ∖ Z` factors through
 `E' ×_V (V ∖ Z)`. -/

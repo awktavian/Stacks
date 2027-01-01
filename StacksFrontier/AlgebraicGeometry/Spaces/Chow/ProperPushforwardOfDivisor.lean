@@ -339,7 +339,7 @@ theorem properCycleDegree_integralClosedSubspaceUniv
     rw [closureImage_integralClosedSubspaceUniv D sX hX sY hY hXInt hYInt f hdom,
       deltaDimension_integralClosedSubspaceUniv D sY hY hYInt hnY,
       deltaDimension_integralClosedSubspaceUniv D sX hX hXInt hnX]
-  change (if deltaDimension D sY (IntegralClosedSubspace.closureImage D.site D.base D.base_mem
+  show (if deltaDimension D sY (IntegralClosedSubspace.closureImage D.site D.base D.base_mem
       hY.1 (D.isDecentSpace_of_isGood sY hY) f (integralClosedSubspaceUniv D sX hX hXInt)) =
         deltaDimension D sX (integralClosedSubspaceUniv D sX hX hXInt) then
     ((functionFieldDegree D sX hX sY hY f (integralClosedSubspaceUniv D sX hX hXInt) : ℤ))
@@ -349,8 +349,8 @@ theorem properCycleDegree_integralClosedSubspaceUniv
 
 /-- The coefficient of an integer multiple of a cycle is the multiple of the coefficient. -/
 private theorem cycleGroup_zsmul_apply {k : ℤ} (c : CycleGroup D sY k) (d : ℤ)
-    (Z : IntegralClosedSubspace D.site D.base D.base_mem Y) : (d • c).val Z = d * c.val Z := by
-  change d • c.val Z = d * c.val Z
+    (Z : IntegralClosedSubspace D.site D.base D.base_mem Y) : (d • c).1 Z = d * c.1 Z := by
+  change d • c.1 Z = d * c.1 Z
   rw [zsmul_eq_mul, Int.cast_id]
 
 /-- **Stacks 0EP1 at the fundamental cycle.** For a dominant quasi-compact morphism `f : X ⟶ Y`
@@ -378,7 +378,7 @@ theorem properPushforward_integralCycle_integralClosedSubspaceUniv
   refine Subtype.ext (funext fun Z' => ?_)
   have hlhs : (properCyclePushforward D sX hX sY hY hfB hf n (integralCycle D sX n
         (integralClosedSubspaceUniv D sX hX hXInt)
-        (deltaDimension_integralClosedSubspaceUniv D sX hX hXInt hnX))).val Z' =
+        (deltaDimension_integralClosedSubspaceUniv D sX hX hXInt hnX))).1 Z' =
       properCycleMult D sX hX sY hY f (integralClosedSubspaceUniv D sX hX hXInt) Z' := by
     rw [properPushforward_apply, integralCycle_coe,
       finsum_eq_single _ (integralClosedSubspaceUniv D sX hX hXInt) fun W hW => by
@@ -387,7 +387,7 @@ theorem properPushforward_integralCycle_integralClosedSubspaceUniv
   have hmult : properCycleMult D sX hX sY hY f (integralClosedSubspaceUniv D sX hX hXInt) Z' =
       if integralClosedSubspaceUniv D sY hY hYInt = Z' then
         (functionFieldDegreeAtGenericPoint D sX hX sY hY hXInt f : ℤ) else 0 := by
-    change (if IntegralClosedSubspace.closureImage D.site D.base D.base_mem hY.1
+    show (if IntegralClosedSubspace.closureImage D.site D.base D.base_mem hY.1
         (D.isDecentSpace_of_isGood sY hY) f (integralClosedSubspaceUniv D sX hX hXInt) = Z' then
       properCycleDegree D sX hX sY hY f (integralClosedSubspaceUniv D sX hX hXInt) else 0) = _
     rw [closureImage_integralClosedSubspaceUniv D sX hX sY hY hXInt hYInt f hdom,
@@ -548,7 +548,7 @@ theorem properPushforward_divisorCycleOfSection_eq_iff (_hL : IsInvertibleSheaf 
   constructor
   · intro heq W
     have h := congrArg (fun c : CycleGroup D sY (n - 1) =>
-      c.val (W.toIntegralClosedSubspace D.site D.base D.base_mem)) heq
+      c.1 (W.toIntegralClosedSubspace D.site D.base D.base_mem)) heq
     rw [properPushforward_apply, divisorCycleOfSection_coe, cycleGroup_zsmul_apply,
       divisorCycleOfSection_coe,
       divisorCycleCoefficients_toIntegralClosedSubspace] at h
@@ -557,7 +557,7 @@ theorem properPushforward_divisorCycleOfSection_eq_iff (_hL : IsInvertibleSheaf 
     refine Subtype.ext (funext fun Z' => ?_)
     rw [cycleGroup_zsmul_apply, divisorCycleOfSection_coe]
     have hlhs : (properCyclePushforward D sX hX sY hY hfB hf (n - 1)
-        (divisorCycleOfSection D sX hX hdecX LX σX ratioX hDvX hintX dX hdX hnX)).val Z' =
+        (divisorCycleOfSection D sX hX hdecX LX σX ratioX hDvX hintX dX hdX hnX)).1 Z' =
         ∑ᶠ Z : IntegralClosedSubspace D.site D.base D.base_mem X,
           divisorCycleCoefficients D sX hX hdecX LX σX ratioX Z *
             properCycleMult D sX hX sY hY f Z Z' := by

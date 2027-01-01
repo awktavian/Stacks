@@ -140,7 +140,7 @@ abbrev QuotientSystemCompatible
           (I.adicModuleTopology (AdicCompletion I A)) K },
       D.overS J =
         Spec.map (CommRingCat.ofHom
-          ((Ideal.Quotient.mk J.val).comp
+          ((Ideal.Quotient.mk J.1).comp
             (algebraMap A (AdicCompletion I A)))) ≫ f
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u})
@@ -158,12 +158,12 @@ private theorem exists_adic_power_map_le
     (J : { K : Ideal (AdicCompletion I A) //
       @TopologicalRing.IsWeakIdealOfDefinition _ _
         (I.adicModuleTopology (AdicCompletion I A)) K }) :
-    ∃ n : ℕ, Ideal.map (algebraMap A (AdicCompletion I A)) (I ^ n) ≤ J.val := by
+    ∃ n : ℕ, Ideal.map (algebraMap A (AdicCompletion I A)) (I ^ n) ≤ J.1 := by
   let : TopologicalSpace A := I.adicTopology
   let b : ModuleFilterBasis A (AdicCompletion I A) :=
     I.ringFilterBasis.moduleFilterBasis (I.adic_module_basis (AdicCompletion I A))
-  have hopen : (J.val : Set (AdicCompletion I A)) ∈ nhds (0 : AdicCompletion I A) :=
-    J.property.1.mem_nhds J.val.zero_mem
+  have hopen : (J.1 : Set (AdicCompletion I A)) ∈ nhds (0 : AdicCompletion I A) :=
+    J.2.1.mem_nhds J.1.zero_mem
   obtain ⟨V, hV, hsub⟩ :=
     b.toAddGroupFilterBasis.nhds_zero_hasBasis.mem_iff.mp hopen
   obtain ⟨n, rfl⟩ : ∃ n : ℕ,
@@ -185,23 +185,23 @@ private theorem quotientPrime_mem_zeroLocus
     (J : { K : Ideal (AdicCompletion I A) //
       @TopologicalRing.IsWeakIdealOfDefinition _ _
         (I.adicModuleTopology (AdicCompletion I A)) K })
-    (x : PrimeSpectrum (AdicCompletion I A ⧸ J.val)) :
+    (x : PrimeSpectrum (AdicCompletion I A ⧸ J.1)) :
     PrimeSpectrum.comap
-        ((Ideal.Quotient.mk J.val).comp (algebraMap A (AdicCompletion I A))) x ∈
+        ((Ideal.Quotient.mk J.1).comp (algebraMap A (AdicCompletion I A))) x ∈
       PrimeSpectrum.zeroLocus (I : Set A) := by
   obtain ⟨n, hn⟩ := exists_adic_power_map_le (A := A) I J
-  change ∀ a, a ∈ (I : Set A) →
-    ((Ideal.Quotient.mk J.val).comp (algebraMap A (AdicCompletion I A))) a ∈ x.asIdeal
+  show ∀ a, a ∈ (I : Set A) →
+    ((Ideal.Quotient.mk J.1).comp (algebraMap A (AdicCompletion I A))) a ∈ x.asIdeal
   intro a ha
   apply x.isPrime.mem_of_pow_mem n
-  change ((Ideal.Quotient.mk J.val).comp
+  show ((Ideal.Quotient.mk J.1).comp
     (algebraMap A (AdicCompletion I A))) a ^ n ∈ x.asIdeal
   rw [← map_pow]
-  have hzero : Ideal.Quotient.mk J.val (algebraMap A (AdicCompletion I A) (a ^ n)) = 0 :=
+  have hzero : Ideal.Quotient.mk J.1 (algebraMap A (AdicCompletion I A) (a ^ n)) = 0 :=
     (Ideal.Quotient.eq_zero_iff_mem).2 (hn
       (Ideal.mem_map_of_mem (algebraMap A (AdicCompletion I A))
         (Ideal.pow_mem_pow ha n)))
-  change Ideal.Quotient.mk J.val (algebraMap A (AdicCompletion I A) (a ^ n)) ∈ x.asIdeal
+  show Ideal.Quotient.mk J.1 (algebraMap A (AdicCompletion I A) (a ^ n)) ∈ x.asIdeal
   rw [hzero]
   exact x.asIdeal.zero_mem
 
@@ -223,7 +223,7 @@ private theorem schemePoint_eq_of_class_eq
     (p q : Space.FieldValuedPoint B S hS (yoneda.obj U))
     (h : p.class B S hS (yoneda.obj U) = q.class B S hS (yoneda.obj U)) :
     Space.schemePoint B S hS U p = Space.schemePoint B S hS U q := by
-  change (absoluteFieldValuedPoint B S hS U p).point =
+  show (absoluteFieldValuedPoint B S hS U p).point =
     (absoluteFieldValuedPoint B S hS U q).point
   obtain ⟨r, hpr, hqr⟩ :=
     (Space.FieldValuedPoint.class_eq_class_iff B S hS (yoneda.obj U) p q).1 h
@@ -253,14 +253,14 @@ def quotientStageToAffine (D : AdicQuotientSystem B S hS I)
         (I.adicModuleTopology (AdicCompletion I A)) K }) :
     ((BigAffineFppf.inclusion B S hS).obj (D.stage J)) ⟶
       affineOver B S hS hA f :=
-  Over.homMk (U := (D.stage J).obj)
+  Over.homMk (U := (D.stage J).1)
     (V := affineOver B S hS hA f)
     (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom
-      ((Ideal.Quotient.mk J.val).comp (algebraMap A (AdicCompletion I A))))))
+      ((Ideal.Quotient.mk J.1).comp (algebraMap A (AdicCompletion I A))))))
     (by
       apply ObjectProperty.hom_ext
       change Spec.map (CommRingCat.ofHom
-        ((Ideal.Quotient.mk J.val).comp (algebraMap A (AdicCompletion I A)))) ≫ f =
+        ((Ideal.Quotient.mk J.1).comp (algebraMap A (AdicCompletion I A)))) ≫ f =
           D.overS J
       exact (hD J).symm)
 
@@ -272,24 +272,24 @@ private theorem quotientStageToAffine_transition
     {J K : { L : Ideal (AdicCompletion I A) //
       @TopologicalRing.IsWeakIdealOfDefinition _ _
         (I.adicModuleTopology (AdicCompletion I A)) L }}
-    (h : K.val ≤ J.val) :
+    (h : K.1 ≤ J.1) :
       ((BigAffineFppf.inclusion B S hS).map (D.transition h)) ≫
         quotientStageToAffine B S hS hA f I D hD K =
       quotientStageToAffine B S hS hA f I D hD J := by
   apply Over.OverMorphism.ext
   apply ObjectProperty.hom_ext
-  change Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h)) ≫
+  show Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h)) ≫
       Spec.map (CommRingCat.ofHom
-        ((Ideal.Quotient.mk K.val).comp (algebraMap A (AdicCompletion I A)))) =
+        ((Ideal.Quotient.mk K.1).comp (algebraMap A (AdicCompletion I A)))) =
     Spec.map (CommRingCat.ofHom
-      ((Ideal.Quotient.mk J.val).comp (algebraMap A (AdicCompletion I A))))
+      ((Ideal.Quotient.mk J.1).comp (algebraMap A (AdicCompletion I A))))
   rw [← Spec.map_comp, ← CommRingCat.ofHom_comp, Spec.map_inj]
   apply CommRingCat.hom_ext
   apply RingHom.ext
   intro x
-  change (Ideal.Quotient.factor h)
-      (Ideal.Quotient.mk K.val (algebraMap A (AdicCompletion I A) x)) =
-    Ideal.Quotient.mk J.val (algebraMap A (AdicCompletion I A) x)
+  show (Ideal.Quotient.factor h)
+      (Ideal.Quotient.mk K.1 (algebraMap A (AdicCompletion I A) x)) =
+    Ideal.Quotient.mk J.1 (algebraMap A (AdicCompletion I A) x)
   exact Ideal.Quotient.factor_mk h (algebraMap A (AdicCompletion I A) x)
 
 /-- Each quotient stage of `A^∧` is supported on `V(I)`: its morphism to `Spec A` has
@@ -304,7 +304,7 @@ theorem quotientStage_hasImageIn
       (zeroLocusPoints B S hS hA f I)
       ((BigAffineFppf.inclusion B S hS).obj (D.stage J))
       (quotientStageToAffine B S hS hA f I D hD J) := by
-  change ∀ p : Space.FieldValuedPoint B S hS
+  show ∀ p : Space.FieldValuedPoint B S hS
       (yoneda.obj ((BigAffineFppf.inclusion B S hS).obj (D.stage J))),
     (⟨p.carrier, p.contained, p.toBase,
       (yoneda.obj (affineOver B S hS hA f)).map p.value.op
@@ -317,7 +317,7 @@ theorem quotientStage_hasImageIn
     Space.FieldValuedPoint.map B S hS
       (yoneda.obj ((BigAffineFppf.inclusion B S hS).obj (D.stage J)))
       (yoneda.map (quotientStageToAffine B S hS hA f I D hD J)) p
-  change ∀ q : Space.FieldValuedPoint B S hS
+  show ∀ q : Space.FieldValuedPoint B S hS
       (yoneda.obj (affineOver B S hS hA f)),
     q.class B S hS (yoneda.obj (affineOver B S hS hA f)) =
         r.class B S hS (yoneda.obj (affineOver B S hS hA f)) →
@@ -326,12 +326,12 @@ theorem quotientStage_hasImageIn
   intro q hq
   have hr : Space.schemePoint B S hS (affineOver B S hS hA f) r ∈
       PrimeSpectrum.zeroLocus (I : Set A) := by
-    change (BigFppfOver.toScheme B S hS).map
+    show (BigFppfOver.toScheme B S hS).map
         (quotientStageToAffine B S hS hA f I D hD J)
         (Space.schemePoint B S hS
           ((BigAffineFppf.inclusion B S hS).obj (D.stage J)) p) ∈ _
-    change PrimeSpectrum.comap
-        ((Ideal.Quotient.mk J.val).comp (algebraMap A (AdicCompletion I A)))
+    show PrimeSpectrum.comap
+        ((Ideal.Quotient.mk J.1).comp (algebraMap A (AdicCompletion I A)))
         (Space.schemePoint B S hS
           ((BigAffineFppf.inclusion B S hS).obj (D.stage J)) p) ∈ _
     exact quotientPrime_mem_zeroLocus (A := A) I J _
@@ -367,7 +367,7 @@ private theorem sheafify_map_toSheafify_eq {U V : BigFppfOver B S hS} (k : V ⟶
       (zeroLocusPoints B S hS hA f I)).toFunctor.obj (Opposite.op U))
     (y : (Space.completionSubfunctor B S hS (yoneda.obj (affineOver B S hS hA f))
       (zeroLocusPoints B S hS hA f I)).toFunctor.obj (Opposite.op V))
-    (h : k ≫ x.val.down = y.val.down) :
+    (h : k ≫ x.1.down = y.1.down) :
     ((BigFppfOver.topology B S hS).sheafify (Space.completionSubfunctor B S hS
       (yoneda.obj (affineOver B S hS hA f)) (zeroLocusPoints B S hS hA f I)).toFunctor).map
       k.op
@@ -393,7 +393,7 @@ private theorem quotientStageSection_transition
     {J K : { L : Ideal (AdicCompletion I A) //
       @TopologicalRing.IsWeakIdealOfDefinition _ _
         (I.adicModuleTopology (AdicCompletion I A)) L }}
-    (h : K.val ≤ J.val) :
+    (h : K.1 ≤ J.1) :
     (Space.completionSheaf B S hS
       (yoneda.obj (affineOver B S hS hA f))
       (zeroLocusPoints B S hS hA f I)).obj.map
@@ -451,7 +451,7 @@ theorem quotientStageToCompletion_naturality
     (J := J.ofDual) (K := K.ofDual) (leOfHom g)
   have hmap := congrArg (Sheaf.sectionEquiv (BigFppfOver.topology B S hS)).symm hsec
   rw [Sheaf.sectionEquiv_symm_map] at hmap
-  change (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map
+  show (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map
       ((BigAffineFppf.inclusion B S hS).map (D.transition (leOfHom g))) ≫
         (Sheaf.sectionEquiv (BigFppfOver.topology B S hS)).symm
           (quotientStageSection B S hS hA f I D hD K.ofDual) =
@@ -545,7 +545,7 @@ theorem completionComparison_overAffine
   let x : C.toFunctor.obj (Opposite.op U) :=
     ⟨ULift.up (quotientStageToAffine B S hS hA f I D hD J),
       quotientStage_hasImageIn B S hS hA f I D hD J⟩
-  change ((BigFppfOver.topology B S hS).sheafifyMap C.ι).app (Opposite.op U)
+  show ((BigFppfOver.topology B S hS).sheafifyMap C.ι).app (Opposite.op U)
       ((GrothendieckTopology.toSheafify (BigFppfOver.topology B S hS) C.toFunctor).app
         (Opposite.op U) x) =
     (GrothendieckTopology.toSheafify (BigFppfOver.topology B S hS)
@@ -561,7 +561,7 @@ theorem completionComparison_overAffine
     _ = ((C.ι ≫ ηX).app (Opposite.op U)) x := by
       have hη := congrArg (fun η => η.app (Opposite.op U))
         (GrothendieckTopology.toSheafify_naturality (BigFppfOver.topology B S hS) C.ι).symm
-      simp [ηC, ηX, φ, C, x]
+      simpa [ηC, ηX, φ, C, x] using congrArg (fun g => g x) hη
     _ = _ := by rfl
 
 /-- The extension of a positive power of `I` to `A^∧` is a weak ideal of definition: it is
@@ -582,11 +582,11 @@ private theorem adicCompletion_pow_isWeakIdeal (n : ℕ) (hn : 0 < n) :
       rw [Ideal.smul_top_eq_map] at hx
       exact hx)
   · intro x hx
-    change Tendsto (fun k : ℕ => x ^ k) atTop (nhds 0)
+    show Tendsto (fun k : ℕ => x ^ k) atTop (nhds 0)
     rw [b.toAddGroupFilterBasis.nhds_zero_hasBasis.tendsto_right_iff]
     rintro V ⟨m, rfl⟩
     filter_upwards [eventually_ge_atTop m] with k hk
-    change x ^ k ∈ I ^ m • (⊤ : Submodule A (AdicCompletion I A))
+    show x ^ k ∈ I ^ m • (⊤ : Submodule A (AdicCompletion I A))
     rw [Ideal.smul_top_eq_map]
     have hx' : x ∈ I.map (algebraMap A (AdicCompletion I A)) :=
       Ideal.map_mono (Ideal.pow_le_self hn.ne') hx
@@ -599,19 +599,19 @@ private theorem quotient_completionMap_surjective (hI : I.FG)
     (J : { K : Ideal (AdicCompletion I A) //
       @TopologicalRing.IsWeakIdealOfDefinition _ _
         (I.adicModuleTopology (AdicCompletion I A)) K }) :
-    Function.Surjective ((Ideal.Quotient.mk J.val).comp
+    Function.Surjective ((Ideal.Quotient.mk J.1).comp
       (algebraMap A (AdicCompletion I A))) := by
   obtain ⟨n, hn⟩ := exists_adic_power_map_le I J
   intro y
   obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective y
   obtain ⟨a, ha⟩ := Ideal.Quotient.mk_surjective (AdicCompletion.evalₐ I n x)
   refine ⟨a, ?_⟩
-  change Ideal.Quotient.mk J.val (algebraMap A (AdicCompletion I A) a) =
-    Ideal.Quotient.mk J.val x
+  show Ideal.Quotient.mk J.1 (algebraMap A (AdicCompletion I A) a) =
+    Ideal.Quotient.mk J.1 x
   apply Ideal.Quotient.eq.mpr
   apply hn
   rw [← AdicCompletion.ker_evalₐ_eq_map_pow I hI n]
-  change AdicCompletion.evalₐ I n (algebraMap A (AdicCompletion I A) a - x) = 0
+  show AdicCompletion.evalₐ I n (algebraMap A (AdicCompletion I A) a - x) = 0
   simpa only [map_sub, AlgHom.commutes, Ideal.Quotient.algebraMap_eq, sub_eq_zero] using ha
 
 /-- A section over `U` supported on `V(I)` has every scheme-theoretic point of `U` mapping
@@ -660,13 +660,13 @@ private theorem exists_quotientStage_factor (hI : I.FG)
     (D : AdicQuotientSystem B S hS I)
     (hD : QuotientSystemCompatible B S hS f I D)
     (U : BigAffineFppf B S hS)
-    (g : U.obj ⟶ affineOver B S hS hA f)
+    (g : U.1 ⟶ affineOver B S hS hA f)
     (hg : Space.HasImageIn B S hS (yoneda.obj (affineOver B S hS hA f))
-      (zeroLocusPoints B S hS hA f I) U.obj g) :
+      (zeroLocusPoints B S hS hA f I) U.1 g) :
     ∃ (J : { K : Ideal (AdicCompletion I A) //
       @TopologicalRing.IsWeakIdealOfDefinition _ _
         (I.adicModuleTopology (AdicCompletion I A)) K })
-      (k : U.obj ⟶ (D.stage J).obj),
+      (k : U.1 ⟶ (D.stage J).1),
       k ≫ quotientStageToAffine B S hS hA f I D hD J = g := by
   let X := (BigAffineFppf.toScheme B S hS).obj U
   let γ : X ⟶ Spec (.of A) := (BigFppfOver.toScheme B S hS).map g
@@ -676,7 +676,7 @@ private theorem exists_quotientStage_factor (hI : I.FG)
   have hrad : I ≤ (RingHom.ker ρ).radical := by
     intro a ha
     have hnil : IsNilpotent (ρ a) := nilpotent_iff_mem_prime.mpr fun P hP => by
-      have ht := hasImageIn_range B S hS hA f I U.obj g hg
+      have ht := hasImageIn_range B S hS hA f I U.1 g hg
         (X.isoSpec.inv (⟨P, hP⟩ : PrimeSpectrum Γ(X, ⊤)))
       have ht' : (Spec.map (CommRingCat.ofHom ρ)) (⟨P, hP⟩ : PrimeSpectrum Γ(X, ⊤)) ∈
           PrimeSpectrum.zeroLocus (I : Set A) := by
@@ -695,31 +695,31 @@ private theorem exists_quotientStage_factor (hI : I.FG)
       adicCompletion_pow_isWeakIdeal I (n + 1) (Nat.succ_pos n)⟩
   let ρq := Ideal.Quotient.lift (I ^ (n + 1)) ρ hn'
   let φ := ρq.comp (AdicCompletion.evalₐ I (n + 1)).toRingHom
-  have hφ : J.val ≤ RingHom.ker φ := by
+  have hφ : J.1 ≤ RingHom.ker φ := by
     intro a ha
     have ha' : AdicCompletion.evalₐ I (n + 1) a = 0 := by
-      change a ∈ RingHom.ker (AdicCompletion.evalₐ I (n + 1)).toRingHom
+      show a ∈ RingHom.ker (AdicCompletion.evalₐ I (n + 1)).toRingHom
       rw [AdicCompletion.ker_evalₐ_eq_map_pow I hI]
       exact ha
-    change ρq (AdicCompletion.evalₐ I (n + 1) a) = 0
+    show ρq (AdicCompletion.evalₐ I (n + 1) a) = 0
     rw [ha', map_zero]
-  let ψ := Ideal.Quotient.lift J.val φ hφ
-  have hψ : ψ.comp ((Ideal.Quotient.mk J.val).comp
+  let ψ := Ideal.Quotient.lift J.1 φ hφ
+  have hψ : ψ.comp ((Ideal.Quotient.mk J.1).comp
       (algebraMap A (AdicCompletion I A))) = ρ := by
     ext a
-    change ρq (AdicCompletion.evalₐ I (n + 1) (algebraMap A (AdicCompletion I A) a)) = ρ a
+    show ρq (AdicCompletion.evalₐ I (n + 1) (algebraMap A (AdicCompletion I A) a)) = ρ a
     rw [AlgHom.commutes]
     rfl
-  let κ : X ⟶ Spec (.of (AdicCompletion I A ⧸ J.val)) :=
+  let κ : X ⟶ Spec (.of (AdicCompletion I A ⧸ J.1)) :=
     X.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom ψ)
   have hκ : κ ≫ Spec.map (CommRingCat.ofHom
-      ((Ideal.Quotient.mk J.val).comp (algebraMap A (AdicCompletion I A)))) = γ := by
+      ((Ideal.Quotient.mk J.1).comp (algebraMap A (AdicCompletion I A)))) = γ := by
     dsimp only [κ]
     rw [Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp, hψ, hρ,
       Iso.hom_inv_id_assoc]
-  let k : U.obj ⟶ (D.stage J).obj := Over.homMk (ObjectProperty.homMk κ) (by
+  let k : U.1 ⟶ (D.stage J).1 := Over.homMk (ObjectProperty.homMk κ) (by
     apply ObjectProperty.hom_ext
-    change κ ≫ D.overS J = B.inclusion.map U.obj.hom
+    show κ ≫ D.overS J = B.inclusion.map U.1.hom
     rw [hD J, ← Category.assoc, hκ]
     exact congrArg (fun t => B.inclusion.map t) g.w)
   refine ⟨J, k, ?_⟩
@@ -736,7 +736,7 @@ private theorem quotientStageToAffine_mono (hI : I.FG)
       @TopologicalRing.IsWeakIdealOfDefinition _ _
         (I.adicModuleTopology (AdicCompletion I A)) K }) :
     Mono (quotientStageToAffine B S hS hA f I D hD J) := by
-  let φ := ((Ideal.Quotient.mk J.val).comp (algebraMap A (AdicCompletion I A)))
+  let φ := ((Ideal.Quotient.mk J.1).comp (algebraMap A (AdicCompletion I A)))
   have : IsClosedImmersion (Spec.map (CommRingCat.ofHom φ)) :=
     IsClosedImmersion.spec_of_surjective _ (quotient_completionMap_surjective I hI J)
   have : Mono ((BigFppfOver.toScheme B S hS).map
@@ -754,7 +754,7 @@ private theorem stageLift_eq (hI : I.FG)
       @TopologicalRing.IsWeakIdealOfDefinition _ _
         (I.adicModuleTopology (AdicCompletion I A)) L }}
     {U : BigFppfOver B S hS}
-    (k : U ⟶ (D.stage J).obj) (l : U ⟶ (D.stage K).obj)
+    (k : U ⟶ (D.stage J).1) (l : U ⟶ (D.stage K).1)
     (h : k ≫ quotientStageToAffine B S hS hA f I D hD J =
       l ≫ quotientStageToAffine B S hS hA f I D hD K) :
     (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map k ≫
@@ -764,9 +764,9 @@ private theorem stageLift_eq (hI : I.FG)
   let L : { L : Ideal (AdicCompletion I A) //
       @TopologicalRing.IsWeakIdealOfDefinition _ _
         (I.adicModuleTopology (AdicCompletion I A)) L } :=
-    ⟨J.val ⊓ K.val, J.property.1.inter K.property.1, fun x hx => J.property.2 x hx.1⟩
-  let j : OrderDual.toDual J ⟶ OrderDual.toDual L := homOfLE (show L.val ≤ J.val from inf_le_left)
-  let k' : OrderDual.toDual K ⟶ OrderDual.toDual L := homOfLE (show L.val ≤ K.val from inf_le_right)
+    ⟨J.1 ⊓ K.1, J.2.1.inter K.2.1, fun x hx => J.2.2 x hx.1⟩
+  let j : OrderDual.toDual J ⟶ OrderDual.toDual L := homOfLE (show L.1 ≤ J.1 from inf_le_left)
+  let k' : OrderDual.toDual K ⟶ OrderDual.toDual L := homOfLE (show L.1 ≤ K.1 from inf_le_right)
   have hj : (BigAffineFppf.inclusion B S hS).map (D.diagram.map j) ≫
       quotientStageToAffine B S hS hA f I D hD L =
         quotientStageToAffine B S hS hA f I D hD J :=
@@ -794,7 +794,7 @@ private theorem stageLift_eq (hI : I.FG)
   have key : ∀ (M : { L : Ideal (AdicCompletion I A) //
         @TopologicalRing.IsWeakIdealOfDefinition _ _
           (I.adicModuleTopology (AdicCompletion I A)) L })
-      (m : U ⟶ (D.stage M).obj) (jm : OrderDual.toDual M ⟶ OrderDual.toDual L),
+      (m : U ⟶ (D.stage M).1) (jm : OrderDual.toDual M ⟶ OrderDual.toDual L),
       (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map m ≫
           formalSpectrumInclusion D (OrderDual.toDual M) =
         (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map
@@ -832,9 +832,9 @@ private def supportedSectionLift (hI : I.FG)
     (U : BigAffineFppf B S hS)
     (x : (Space.completionSubfunctor B S hS
       (yoneda.obj (affineOver B S hS hA f))
-      (zeroLocusPoints B S hS hA f I)).toFunctor.obj (Opposite.op U.obj)) :
-    (formalSpectrum D).obj.obj (Opposite.op U.obj) :=
-  let e := exists_quotientStage_factor B S hS hA f I hI D hD U x.val.down x.property
+      (zeroLocusPoints B S hS hA f I)).toFunctor.obj (Opposite.op U.1)) :
+    (formalSpectrum D).obj.obj (Opposite.op U.1) :=
+  let e := exists_quotientStage_factor B S hS hA f I hI D hD U x.1.down x.2
   Sheaf.sectionEquiv (BigFppfOver.topology B S hS)
     ((Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map e.choose_spec.choose ≫
       formalSpectrumInclusion D e.choose)
@@ -847,19 +847,19 @@ private theorem supportedSectionLift_eq (hI : I.FG)
     (U : BigAffineFppf B S hS)
     (x : (Space.completionSubfunctor B S hS
       (yoneda.obj (affineOver B S hS hA f))
-      (zeroLocusPoints B S hS hA f I)).toFunctor.obj (Opposite.op U.obj))
+      (zeroLocusPoints B S hS hA f I)).toFunctor.obj (Opposite.op U.1))
     (J : { K : Ideal (AdicCompletion I A) //
       @TopologicalRing.IsWeakIdealOfDefinition _ _
         (I.adicModuleTopology (AdicCompletion I A)) K })
-    (k : U.obj ⟶ (D.stage J).obj)
-    (hk : k ≫ quotientStageToAffine B S hS hA f I D hD J = x.val.down) :
+    (k : U.1 ⟶ (D.stage J).1)
+    (hk : k ≫ quotientStageToAffine B S hS hA f I D hD J = x.1.down) :
     supportedSectionLift B S hS hA f I hI D hD U x =
       Sheaf.sectionEquiv (BigFppfOver.topology B S hS)
         ((Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map k ≫
           formalSpectrumInclusion D (OrderDual.toDual J)) := by
   apply congrArg (Sheaf.sectionEquiv (BigFppfOver.topology B S hS))
   apply stageLift_eq B S hS hA f I hI D hD
-  have e := exists_quotientStage_factor B S hS hA f I hI D hD U x.val.down x.property
+  have e := exists_quotientStage_factor B S hS hA f I hI D hD U x.1.down x.2
   exact e.choose_spec.choose_spec.trans hk.symm
 
 /-- The sections of `Spf (A^∧)` attached to supported sections are natural in the affine
@@ -870,17 +870,17 @@ private theorem supportedSectionLift_map (hI : I.FG)
     {U V : BigAffineFppf B S hS} (g : U ⟶ V)
     (x : (Space.completionSubfunctor B S hS
       (yoneda.obj (affineOver B S hS hA f))
-      (zeroLocusPoints B S hS hA f I)).toFunctor.obj (Opposite.op V.obj)) :
+      (zeroLocusPoints B S hS hA f I)).toFunctor.obj (Opposite.op V.1)) :
     supportedSectionLift B S hS hA f I hI D hD U
         ((Space.completionSubfunctor B S hS
           (yoneda.obj (affineOver B S hS hA f))
           (zeroLocusPoints B S hS hA f I)).toFunctor.map g.hom.op x) =
       (formalSpectrum D).obj.map g.hom.op
         (supportedSectionLift B S hS hA f I hI D hD V x) := by
-  obtain ⟨J, k, hk⟩ := exists_quotientStage_factor B S hS hA f I hI D hD V x.val.down x.property
+  obtain ⟨J, k, hk⟩ := exists_quotientStage_factor B S hS hA f I hI D hD V x.1.down x.2
   rw [supportedSectionLift_eq B S hS hA f I hI D hD V x J k hk,
     supportedSectionLift_eq B S hS hA f I hI D hD U _ J (g.hom ≫ k) (by
-      change (g.hom ≫ k) ≫ _ = g.hom ≫ x.val.down
+      show (g.hom ≫ k) ≫ _ = g.hom ≫ x.1.down
       rw [Category.assoc, hk])]
   exact (congrArg (Sheaf.sectionEquiv (BigFppfOver.topology B S hS))
       ((congrArg (fun z => z ≫ formalSpectrumInclusion D (OrderDual.toDual J))
@@ -898,14 +898,14 @@ private theorem supportedSectionLift_comparison (hI : I.FG)
     (U : BigAffineFppf B S hS)
     (x : (Space.completionSubfunctor B S hS
       (yoneda.obj (affineOver B S hS hA f))
-      (zeroLocusPoints B S hS hA f I)).toFunctor.obj (Opposite.op U.obj)) :
-    (completionComparison B S hS hA f I D hD).hom.app (Opposite.op U.obj)
+      (zeroLocusPoints B S hS hA f I)).toFunctor.obj (Opposite.op U.1)) :
+    (completionComparison B S hS hA f I D hD).hom.app (Opposite.op U.1)
       (supportedSectionLift B S hS hA f I hI D hD U x) =
     (GrothendieckTopology.toSheafify (BigFppfOver.topology B S hS)
       (Space.completionSubfunctor B S hS
         (yoneda.obj (affineOver B S hS hA f))
-        (zeroLocusPoints B S hS hA f I)).toFunctor).app (Opposite.op U.obj) x := by
-  obtain ⟨J, k, hk⟩ := exists_quotientStage_factor B S hS hA f I hI D hD U x.val.down x.property
+        (zeroLocusPoints B S hS hA f I)).toFunctor).app (Opposite.op U.1) x := by
+  obtain ⟨J, k, hk⟩ := exists_quotientStage_factor B S hS hA f I hI D hD U x.1.down x.2
   rw [supportedSectionLift_eq B S hS hA f I hI D hD U x J k hk]
   refine Eq.trans (((Sheaf.sectionEquiv_comp (BigFppfOver.topology B S hS)
         ((Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map k ≫
@@ -960,10 +960,10 @@ theorem isIso_completionComparison
   have hηβ : η ≫ β.hom = α :=
     GrothendieckTopology.toSheafify_sheafifyLift (BigFppfOver.topology B S hS) α Q.property
   have hβ (U : BigAffineFppf B S hS)
-      (x : C.toFunctor.obj (Opposite.op U.obj)) :
-      β.hom.app (Opposite.op U.obj) (η.app (Opposite.op U.obj) x) =
+      (x : C.toFunctor.obj (Opposite.op U.1)) :
+      β.hom.app (Opposite.op U.1) (η.app (Opposite.op U.1) x) =
         supportedSectionLift B S hS hA f I hI D hD U x := by
-    change (η ≫ β.hom).app (Opposite.op U.obj) x = _
+    show (η ≫ β.hom).app (Opposite.op U.1) x = _
     rw [hηβ]
     exact congrArg (fun z => z.app (Opposite.op U) x)
       (Functor.IsCoverDense.sheafHom_restrict_eq α₀)
@@ -974,17 +974,17 @@ theorem isIso_completionComparison
         quotientStageToCompletion B S hS hA f I D hD J.ofDual ≫ β :=
       (Category.assoc _ _ _).symm.trans
         (congrArg (fun z => z ≫ β) (completionComparison_stage B S hS hA f I D hD J.ofDual))
-    let xJ : C.toFunctor.obj (Opposite.op (D.stage J.ofDual).obj) :=
+    let xJ : C.toFunctor.obj (Opposite.op (D.stage J.ofDual).1) :=
       ⟨ULift.up (quotientStageToAffine B S hS hA f I D hD J.ofDual),
         quotientStage_hasImageIn B S hS hA f I D hD J.ofDual⟩
     have hsec := sectionEquiv_quotientStageToCompletion B S hS hA f I D hD J.ofDual
     have hid : (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map
-          (𝟙 (D.stage J.ofDual).obj) ≫
+          (𝟙 (D.stage J.ofDual).1) ≫
             formalSpectrumInclusion D (OrderDual.toDual J.ofDual) =
         formalSpectrumInclusion D J :=
       (congrArg (fun z => z ≫ formalSpectrumInclusion D (OrderDual.toDual J.ofDual))
         ((Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map_id
-          (D.stage J.ofDual).obj)).trans (Category.id_comp _)
+          (D.stage J.ofDual).1)).trans (Category.id_comp _)
     have hstage : quotientStageToCompletion B S hS hA f I D hD J.ofDual ≫ β =
         formalSpectrumInclusion D J :=
       (Sheaf.sectionEquiv (BigFppfOver.topology B S hS)
@@ -992,7 +992,7 @@ theorem isIso_completionComparison
           (F := formalSpectrum D)).injective
         ((Sheaf.sectionEquiv_comp (BigFppfOver.topology B S hS)
               (quotientStageToCompletion B S hS hA f I D hD J.ofDual) β).trans
-          ((congrArg (fun s => β.hom.app (Opposite.op (D.stage J.ofDual).obj) s) hsec).trans
+          ((congrArg (fun s => β.hom.app (Opposite.op (D.stage J.ofDual).1) s) hsec).trans
             (((hβ (D.stage J.ofDual) xJ).trans
                 (supportedSectionLift_eq B S hS hA f I hI D hD (D.stage J.ofDual) xJ
                   J.ofDual (𝟙 _) (Category.id_comp _))).trans
@@ -1003,9 +1003,9 @@ theorem isIso_completionComparison
       (Space.completionSheaf B S hS _ _).property
     apply (Functor.IsCoverDense.restrictHomEquivHom (G := t)).symm.injective
     ext U x
-    change (completionComparison B S hS hA f I D hD).hom.app (Opposite.op U.unop.obj)
-      (β.hom.app (Opposite.op U.unop.obj) (η.app (Opposite.op U.unop.obj) x)) =
-        η.app (Opposite.op U.unop.obj) x
+    show (completionComparison B S hS hA f I D hD).hom.app (Opposite.op U.unop.1)
+      (β.hom.app (Opposite.op U.unop.1) (η.app (Opposite.op U.unop.1) x)) =
+        η.app (Opposite.op U.unop.1) x
     rw [hβ]
     exact supportedSectionLift_comparison B S hS hA f I hI D hD U.unop x
 

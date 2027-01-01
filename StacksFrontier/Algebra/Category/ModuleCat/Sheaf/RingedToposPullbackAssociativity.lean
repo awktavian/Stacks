@@ -106,7 +106,7 @@ crossing to `Y.O` happens once per use, inside a `:=`, which is checked at defau
 For the same reason every step of a reduction below is a `congrArg`/`Eq.trans` chain rather than
 a `rw`, and the reassociations are supplied by `reassoc₄` at objects which are all variables.
 
-**Universes.** `X : RingedSite.{u, v, w}` and `Y : RingedSite.{u', v', w'}`: the two sites and
+**Universes.** `X : RingedTopos.{v, u, w}` and `Y : RingedTopos.{v', u', w'}`: the two sites and
 the two coefficient universes are independent, exactly as for
 `Stacks.SheafOfModules.RingedToposPullback.PullbackCoherence`, and `associativity` is proved at
 that generality. No unit comparison occurs in it — `ν : f^*O_D ≅ O_C` is what the two unitality
@@ -163,7 +163,7 @@ attribute [local instance] Stacks.SheafOfModules.Strict.monoidalUnderlyingRingSh
 
 namespace Stacks.SheafOfModules.RingedToposPullback
 
-variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
+variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
@@ -278,15 +278,14 @@ def canonicalPairing :
   ((bilinearEquivTensorSheafHom (hA := hA) (F := F) (G := G)
     (N := ((Stacks.SheafOfModules.Tensor.sheafTensor
       ⟨A, Presheaf.isSheaf_of_isSheaf_comp _ A (forget₂ CommRingCat RingCat) hA⟩).obj
-        F).obj G)).symm (𝟙 _)).val
+        F).obj G)).symm (𝟙 _)).1
 
 omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
 /-- **The canonical bilinear pairing on a pair of local sections is the local pure tensor.** -/
 theorem pairingApp_canonicalPairing (U : Cᵒᵖ) (a : F.val.obj U) (b : G.val.obj U) :
     pairingApp (commRingSheaf J A hA) (canonicalPairing hA F G) U a b =
-      ((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
-          ⟨A, Presheaf.isSheaf_of_isSheaf_comp _ A (forget₂ CommRingCat RingCat) hA⟩).unit.app
-            (F.val ⊗ G.val)).app U
+      ((PresheafOfModules.sheafificationAdjunction (R := commRingSheaf J A hA) (𝟙 _)).unit.app
+          (F.val ⊗ G.val)).app U
         (a ⊗ₜ[(A ⋙ forget₂ CommRingCat.{w} RingCat.{w}).obj U] b) :=
   pairingApp_bilinearEquivTensorSheafHom_symm (hA := hA)
     (𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor
@@ -295,52 +294,25 @@ theorem pairingApp_canonicalPairing (U : Cᵒᵖ) (a : F.val.obj U) (b : G.val.o
 
 omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] [J.HasSheafCompose (forget RingCat)]
   [J.HasSheafCompose (forget AddCommGrpCat)] in
-/-- On local sections, the comparison `Stacks.SheafOfModules.Tensor.sheafificationIso` of
-Mathlib's sheafification with the sealed one carries Mathlib's sheafification unit to the unit of
-`Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction`. -/
-private lemma sheafificationIso_hom_app_val_app_unit (R : Sheaf J CommRingCat.{w})
-    (M : _root_.PresheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf R).obj) (U : Cᵒᵖ)
-    (x : M.obj U) :
-    ((Stacks.SheafOfModules.Tensor.sheafificationIso R).hom.app M).val.app U
-        (((PresheafOfModules.sheafificationAdjunction
-          (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf R).obj)).unit.app M).app U x) =
-      ((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction R).unit.app M).app U x :=
-  (PresheafOfModules.hom_congr_apply'
-      (Stacks.SheafOfModules.Tensor.unit_comp_sheafificationIso_hom_app R M) U x).trans
-    (Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction_unit_app_app_apply R M U x).symm
-
-omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] [J.HasSheafCompose (forget RingCat)]
-  [J.HasSheafCompose (forget AddCommGrpCat)] in
 /-- The comparison of Tag 05NA identifying the sheafification of the double objectwise tensor
 product with the double tensor product sheaf, on the sheafification unit of a pure tensor whose
-left factor is itself a pure tensor: it inserts the inner sheafification unit. Both units on the
-right are those of the sealed sheafification ending the tensor product sheaf
-(`Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction`). -/
+left factor is itself a pure tensor: it inserts the inner sheafification unit. -/
 theorem sheafifyDoubleTensorIso_hom_val_app_unit_tmul (U : Cᵒᵖ)
     (a : F.val.obj U) (b : G.val.obj U) (c : H.val.obj U) :
     (sheafifyDoubleTensorIso (hA := hA) (F := F) (G := G) (H := H)).hom.val.app U
         (((PresheafOfModules.sheafificationAdjunction
             (R := commRingSheaf J A hA) (𝟙 _)).unit.app ((F.val ⊗ G.val) ⊗ H.val)).app U
           ((a ⊗ₜ[(A ⋙ forget₂ CommRingCat.{w} RingCat.{w}).obj U] b) ⊗ₜ c)) =
-      ((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
-          ⟨A, Presheaf.isSheaf_of_isSheaf_comp _ A (forget₂ CommRingCat RingCat) hA⟩).unit.app
+      ((PresheafOfModules.sheafificationAdjunction
+          (R := commRingSheaf J A hA) (𝟙 _)).unit.app
             ((((Stacks.SheafOfModules.Tensor.sheafTensor
                 ⟨A, Presheaf.isSheaf_of_isSheaf_comp _ A (forget₂ CommRingCat RingCat) hA⟩).obj
                   F).obj G).val ⊗ H.val)).app U
-        (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
-            ⟨A, Presheaf.isSheaf_of_isSheaf_comp _ A (forget₂ CommRingCat RingCat) hA⟩).unit.app
-              (F.val ⊗ G.val)).app U
+        (((PresheafOfModules.sheafificationAdjunction
+            (R := commRingSheaf J A hA) (𝟙 _)).unit.app (F.val ⊗ G.val)).app U
           (a ⊗ₜ[(A ⋙ forget₂ CommRingCat.{w} RingCat.{w}).obj U] b) ⊗ₜ c) :=
-  (congrArg (fun z ↦ ((Stacks.SheafOfModules.Tensor.sheafificationIso
-        ⟨A, Presheaf.isSheaf_of_isSheaf_comp _ A (forget₂ CommRingCat RingCat) hA⟩).hom.app
-          ((((Stacks.SheafOfModules.Tensor.sheafTensor
-            ⟨A, Presheaf.isSheaf_of_isSheaf_comp _ A (forget₂ CommRingCat RingCat) hA⟩).obj
-              F).obj G).val ⊗ H.val)).val.app U z)
-      (sheafificationUnit_naturality_app (A₂ := A) hA
-        ((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
-          ⟨A, Presheaf.isSheaf_of_isSheaf_comp _ A (forget₂ CommRingCat RingCat) hA⟩).unit.app
-            (F.val ⊗ G.val) ▷ H.val) U _)).trans
-    (sheafificationIso_hom_app_val_app_unit _ _ U _)
+  sheafificationUnit_naturality_app (A₂ := A) hA
+    (TensorSheafification.toSheafify A hA (F.val ⊗ G.val) ▷ H.val) U _
 
 variable (N : _root_.SheafOfModules.{w} (commRingSheaf J A hA))
 
@@ -382,23 +354,25 @@ theorem pairingApp₃_trilinearEquivTensorSheafHom_symm
     (a : F.val.obj U) (b : G.val.obj U) (c : H.val.obj U) :
     pairingApp₃ (commRingSheaf J A hA)
         ((trilinearEquivTensorSheafHom (hA := hA)
-          (F := F) (G := G) (H := H) (N := N)).symm t).val U a b c =
+          (F := F) (G := G) (H := H) (N := N)).symm t).1 U a b c =
       t.val.app U
-        (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
-            ⟨A, Presheaf.isSheaf_of_isSheaf_comp _ A (forget₂ CommRingCat RingCat) hA⟩).unit.app
+        (((PresheafOfModules.sheafificationAdjunction
+            (R := commRingSheaf J A hA) (𝟙 _)).unit.app
               ((((Stacks.SheafOfModules.Tensor.sheafTensor
                   ⟨A, Presheaf.isSheaf_of_isSheaf_comp _ A
                     (forget₂ CommRingCat RingCat) hA⟩).obj F).obj G).val ⊗ H.val)).app U
-          (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
-              ⟨A, Presheaf.isSheaf_of_isSheaf_comp _ A (forget₂ CommRingCat RingCat) hA⟩).unit.app
-                (F.val ⊗ G.val)).app U
+          (((PresheafOfModules.sheafificationAdjunction
+              (R := commRingSheaf J A hA) (𝟙 _)).unit.app (F.val ⊗ G.val)).app U
             (a ⊗ₜ[(A ⋙ forget₂ CommRingCat.{w} RingCat.{w}).obj U] b) ⊗ₜ c)) :=
   (pairingApp₃_pairingOfTensorHom₃
         (doubleTensorSheafHomEquivPresheafTensorHom (hA := hA) t) U a b c).trans
-    ((PresheafOfModules.hom_congr_apply'
-        (doubleTensorSheafHomEquivPresheafTensorHom_eq hA F G H N t) U _).trans
-      (congrArg (fun z ↦ t.val.app U z)
-        (sheafifyDoubleTensorIso_hom_val_app_unit_tmul hA F G H U a b c)))
+    ((CategoryTheory.congr_fun
+          (congrArg (fun m ↦ PresheafOfModules.Hom.app m U)
+            (doubleTensorSheafHomEquivPresheafTensorHom_eq hA F G H N t))
+          ((a ⊗ₜ[(A ⋙ forget₂ CommRingCat.{w} RingCat.{w}).obj U] b) ⊗ₜ c)).trans
+      ((CategoryTheory.comp_apply _ _ _).trans
+        (congrArg (fun z ↦ t.val.app U z)
+          (sheafifyDoubleTensorIso_hom_val_app_unit_tmul hA F G H U a b c))))
 
 omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] [J.HasSheafCompose (forget RingCat)] in
 /-- A triple pairing which bundles its first two arguments by a pairing `p` and then pairs the
@@ -445,16 +419,16 @@ theorem trilinearEquivTensorSheafHom_symm_bilinearEquivTensorSheafHom
           Sheaf.moduleSheaf (commRingSheaf J A hA) N //
       IsBilinearPairing (commRingSheaf J A hA) q }) :
     ((trilinearEquivTensorSheafHom (hA := hA) (F := F) (G := G) (H := H) (N := N)).symm
-        (bilinearEquivTensorSheafHom (hA := hA) w)).val =
+        (bilinearEquivTensorSheafHom (hA := hA) w)).1 =
       prod.map (canonicalPairing hA F G) (𝟙 (Sheaf.moduleSheaf (commRingSheaf J A hA) H)) ≫
-        w.val :=
+        w.1 :=
   pairing₃_ext (commRingSheaf J A hA) fun U a b c ↦
     (pairingApp₃_trilinearEquivTensorSheafHom_symm hA F G H N
           (bilinearEquivTensorSheafHom (hA := hA) w) U a b c).trans
       ((bilinearEquivTensorSheafHom_val_app_unit_tmul (hA := hA) w U _ c).trans
-        ((congrArg (fun z ↦ pairingApp (commRingSheaf J A hA) w.val U z c)
+        ((congrArg (fun z ↦ pairingApp (commRingSheaf J A hA) w.1 U z c)
             (pairingApp_canonicalPairing hA F G U a b)).symm.trans
-          (pairingApp₃_prodMap_comp (canonicalPairing hA F G) w.val U a b c).symm))
+          (pairingApp₃_prodMap_comp (canonicalPairing hA F G) w.1 U a b c).symm))
 
 omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
 /-- **The triple pairing of the associativity constraint of Tag 05NA followed by the morphism
@@ -472,9 +446,9 @@ theorem trilinearEquivTensorSheafHom_symm_associator_comp
       IsBilinearPairing (commRingSheaf J A hA) q }) :
     ((trilinearEquivTensorSheafHom (hA := hA) (F := F) (G := G) (H := H) (N := N)).symm
         ((tensorSheafAssociator A hA F G H).hom ≫
-          bilinearEquivTensorSheafHom (hA := hA) w)).val =
+          bilinearEquivTensorSheafHom (hA := hA) w)).1 =
       prod.lift (prod.fst ≫ prod.fst)
-          (prod.lift (prod.fst ≫ prod.snd) prod.snd ≫ canonicalPairing hA G H) ≫ w.val :=
+          (prod.lift (prod.fst ≫ prod.snd) prod.snd ≫ canonicalPairing hA G H) ≫ w.1 :=
   pairing₃_ext (commRingSheaf J A hA) fun U a b c ↦
     (pairingApp₃_trilinearEquivTensorSheafHom_symm hA F G H N
           ((tensorSheafAssociator A hA F G H).hom ≫
@@ -484,9 +458,9 @@ theorem trilinearEquivTensorSheafHom_symm_associator_comp
         ((congrArg (fun z ↦ (bilinearEquivTensorSheafHom (hA := hA) w).val.app U z)
               (tensorSheafAssociator_hom_val_app_tmul A hA F G H U a b c)).trans
           ((bilinearEquivTensorSheafHom_val_app_unit_tmul (hA := hA) w U a _).trans
-            ((congrArg (fun z ↦ pairingApp (commRingSheaf J A hA) w.val U a z)
+            ((congrArg (fun z ↦ pairingApp (commRingSheaf J A hA) w.1 U a z)
                 (pairingApp_canonicalPairing hA G H U b c)).symm.trans
-              (pairingApp₃_lift_comp (canonicalPairing hA G H) w.val U a b c).symm))))
+              (pairingApp₃_lift_comp (canonicalPairing hA G H) w.1 U a b c).symm))))
 
 end Canonical
 
@@ -521,9 +495,9 @@ theorem pairingApp_invChainPairing (F G : _root_.SheafOfModules.{w'} (Tensor.rin
       (inverseImageRingSheaf f.toToposHom (Tensor.ringSheaf Y.O))
       ((inverseImageModules f.toToposHom (Tensor.ringSheaf Y.O)).obj G))) :
     pairingApp (inverseImageRingSheaf f.toToposHom (Tensor.ringSheaf Y.O))
-        (invChainPairing f F G N k).val U a b =
+        (invChainPairing f F G N k).1 U a b =
       k.val.app U
-        (((Tensor.sheafificationForgetAdjunction X.O).unit.app
+        ((TensorSheafification.toSheafify X.O.obj (Tensor.ringSheaf X.O).property
             ((f.pullbackModules.obj F).val ⊗ (f.pullbackModules.obj G).val)).app U
           (((structureAdjunction f).unit.app
                 ((inverseImageModules f.toToposHom (Tensor.ringSheaf Y.O)).obj F)).val.app U a ⊗ₜ
@@ -614,7 +588,7 @@ theorem step123_eq (F G : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O))
     (N : _root_.SheafOfModules.{w} (Tensor.ringSheaf X.O))
     (v : f.pullbackModules.obj (F ⊗ G) ⟶ N) :
     (pullbackTensorStep3 f F G N (pullbackTensorStep2 f F G N
-        (pullbackTensorStep1 f F G N v))).val =
+        (pullbackTensorStep1 f F G N v))).1 =
       invImageCanonicalPairing f F G ≫
         (Sheaf.moduleSheafFunctor
             (inverseImageRingSheaf f.toToposHom (Tensor.ringSheaf Y.O))).map
@@ -622,7 +596,7 @@ theorem step123_eq (F G : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O))
               ((inverseImageModules f.toToposHom (Tensor.ringSheaf Y.O)).obj (F ⊗ G)) ≫
             (_root_.SheafOfModules.restrictScalars f.fSharpInverseImage).map v) := by
   have hstep2 : (pullbackTensorStep2 f F G (f.pullbackModules.obj (F ⊗ G))
-        ((pullbackAdjPushforwardModules f).unit.app (F ⊗ G))).val =
+        ((pullbackAdjPushforwardModules f).unit.app (F ⊗ G))).1 =
       canonicalPairing (Tensor.ringSheaf Y.O).property F G ≫
         (Sheaf.moduleSheafFunctor (Tensor.ringSheaf Y.O)).map
           ((pullbackAdjPushforwardModules f).unit.app (F ⊗ G)) :=
@@ -653,9 +627,9 @@ theorem step123_eq (F G : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O))
             ((Sheaf.moduleSheafFunctor
               (inverseImageRingSheaf f.toToposHom (Tensor.ringSheaf Y.O))).map_comp _ _).symm)))
   refine Eq.trans (congrArg (fun z ↦ (pullbackTensorStep3 f F G N
-      (pullbackTensorStep2 f F G N z)).val)
+      (pullbackTensorStep2 f F G N z)).1)
     ((pullbackAdjPushforwardModules f).homEquiv_unit (F ⊗ G) N v)) ?_
-  refine Eq.trans (congrArg (fun p ↦ (pullbackTensorStep3 f F G N p).val)
+  refine Eq.trans (congrArg (fun p ↦ (pullbackTensorStep3 f F G N p).1)
     (pullbackTensorStep2_naturality f F G
       ((pullbackAdjPushforwardModules f).unit.app (F ⊗ G)) v)) ?_
   refine Eq.trans (inverseImageBilinearEquiv_symm_apply_coe_eq_comp_counit f.toToposHom
@@ -709,7 +683,7 @@ theorem comparison_val_app_unit_canonicalPairing
             ((inverseImageModules f.toToposHom (Tensor.ringSheaf Y.O)).obj (F ⊗ G))).val.app U
           (pairingApp (inverseImageRingSheaf f.toToposHom (Tensor.ringSheaf Y.O))
             (invImageCanonicalPairing f F G) U a b)) =
-      ((Tensor.sheafificationForgetAdjunction X.O).unit.app
+      (TensorSheafification.toSheafify X.O.obj (Tensor.ringSheaf X.O).property
           ((f.pullbackModules.obj F).val ⊗ (f.pullbackModules.obj G).val)).app U
         (((structureAdjunction f).unit.app
             ((inverseImageModules f.toToposHom (Tensor.ringSheaf Y.O)).obj F)).val.app U a ⊗ₜ
@@ -777,7 +751,7 @@ adjunction of topoi. -/
 theorem assocTrilinearEquiv_apply_coe (F G H : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O))
     (N : _root_.SheafOfModules.{w} (Tensor.ringSheaf X.O))
     (u : f.pullbackModules.obj ((F ⊗ G) ⊗ H) ⟶ N) :
-    (assocTrilinearEquiv f F G H N u).val =
+    (assocTrilinearEquiv f F G H N u).1 =
       inv (prodComparison₃ f.toToposHom.inverseImage
           (Sheaf.moduleSheaf (Tensor.ringSheaf Y.O) F)
           (Sheaf.moduleSheaf (Tensor.ringSheaf Y.O) G)
@@ -785,7 +759,7 @@ theorem assocTrilinearEquiv_apply_coe (F G H : _root_.SheafOfModules.{w'} (Tenso
         f.toToposHom.inverseImage.map
             ((trilinearEquivTensorSheafHom (hA := (Tensor.ringSheaf Y.O).property)
               (F := F) (G := G) (H := H) (N := (pushforwardModules f).obj N)).symm
-                (pullbackTensorStep1 f (F ⊗ G) H N u)).val ≫
+                (pullbackTensorStep1 f (F ⊗ G) H N u)).1 ≫
           f.toToposHom.adj.counit.app
             (Sheaf.moduleSheaf (inverseImageRingSheaf f.toToposHom (Tensor.ringSheaf Y.O))
               ((_root_.SheafOfModules.restrictScalars f.fSharpInverseImage).obj N)) :=
@@ -837,10 +811,10 @@ private theorem assocTrilinearEquiv_coe_of_step1
           (Sheaf.moduleSheaf (Tensor.ringSheaf Y.O) P) (Sheaf.moduleSheaf (Tensor.ringSheaf Y.O) Q))
     (hz : ((trilinearEquivTensorSheafHom (hA := (Tensor.ringSheaf Y.O).property)
             (F := F) (G := G) (H := H) (N := (pushforwardModules f).obj N)).symm
-              (pullbackTensorStep1 f (F ⊗ G) H N u)).val =
+              (pullbackTensorStep1 f (F ⊗ G) H N u)).1 =
         m ≫ (inverseImageBilinearEquiv f.toToposHom (Tensor.ringSheaf Y.O) P Q
-          ((_root_.SheafOfModules.restrictScalars f.fSharpInverseImage).obj N) q).val) :
-    (assocTrilinearEquiv f F G H N u).val = Φ' ≫ q.val :=
+          ((_root_.SheafOfModules.restrictScalars f.fSharpInverseImage).obj N) q).1) :
+    (assocTrilinearEquiv f F G H N u).1 = Φ' ≫ q.1 :=
   (assocTrilinearEquiv_apply_coe f F G H N u).trans
     ((congrArg (fun z ↦ inv (prodComparison₃ f.toToposHom.inverseImage
           (Sheaf.moduleSheaf (Tensor.ringSheaf Y.O) F)
@@ -850,7 +824,7 @@ private theorem assocTrilinearEquiv_coe_of_step1
       (hz.trans (congrArg (fun z ↦ m ≫ z)
         (inverseImageBilinearEquiv_apply_coe_eq_unit_comp f.toToposHom (Tensor.ringSheaf Y.O)
           P Q ((_root_.SheafOfModules.restrictScalars f.fSharpInverseImage).obj N) q)))).trans
-      (inv_comp_map_unit_comp_counit f.toToposHom.adj _ m _ Φ' q.val h))
+      (inv_comp_map_unit_comp_counit f.toToposHom.adj _ m _ Φ' q.1 h))
 
 open Stacks.SheafOfModules in
 /-- **Steps 1 to 3 of the three-variable chain on the right-hand side of the associativity
@@ -862,11 +836,11 @@ theorem assocTrilinearEquiv_comparison_left_comp
     (F G H : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O))
     (N : _root_.SheafOfModules.{w} (Tensor.ringSheaf X.O))
     (k : f.pullbackModules.obj (F ⊗ G) ⊗ f.pullbackModules.obj H ⟶ N) :
-    (assocTrilinearEquiv f F G H N (pullbackTensorComparison f (F ⊗ G) H ≫ k)).val =
+    (assocTrilinearEquiv f F G H N (pullbackTensorComparison f (F ⊗ G) H ≫ k)).1 =
       prod.map (invImageCanonicalPairing f F G)
           (𝟙 (Sheaf.moduleSheaf (inverseImageRingSheaf f.toToposHom (Tensor.ringSheaf Y.O))
             ((inverseImageModules f.toToposHom (Tensor.ringSheaf Y.O)).obj H))) ≫
-        (invChainPairing f (F ⊗ G) H N k).val :=
+        (invChainPairing f (F ⊗ G) H N k).1 :=
   assocTrilinearEquiv_coe_of_step1 f F G H N _ (F ⊗ G) H
     (prod.map (canonicalPairing (Tensor.ringSheaf Y.O).property F G)
       (𝟙 (Sheaf.moduleSheaf (Tensor.ringSheaf Y.O) H)))
@@ -877,7 +851,7 @@ theorem assocTrilinearEquiv_comparison_left_comp
     (prodComparison₃_comp_prodMap (canonicalPairing (Tensor.ringSheaf Y.O).property F G)
       (invImageCanonicalPairing f F G) (prodComparison_comp_invImageCanonicalPairing f F G))
     ((congrArg (fun z ↦ ((trilinearEquivTensorSheafHom (hA := (Tensor.ringSheaf Y.O).property)
-          (F := F) (G := G) (H := H) (N := (pushforwardModules f).obj N)).symm z).val)
+          (F := F) (G := G) (H := H) (N := (pushforwardModules f).obj N)).symm z).1)
         (step1_comparison_comp f (F ⊗ G) H N k)).trans
       (trilinearEquivTensorSheafHom_symm_bilinearEquivTensorSheafHom
         (Tensor.ringSheaf Y.O).property F G H ((pushforwardModules f).obj N) _))
@@ -895,10 +869,10 @@ theorem assocTrilinearEquiv_pullbackMap_comparison_comp
     (N : _root_.SheafOfModules.{w} (Tensor.ringSheaf X.O))
     (k : f.pullbackModules.obj F ⊗ f.pullbackModules.obj (G ⊗ H) ⟶ N) :
     (assocTrilinearEquiv f F G H N (f.pullbackModules.map (α_ F G H).hom ≫
-        pullbackTensorComparison f F (G ⊗ H) ≫ k)).val =
+        pullbackTensorComparison f F (G ⊗ H) ≫ k)).1 =
       prod.lift (prod.fst ≫ prod.fst)
           (prod.lift (prod.fst ≫ prod.snd) prod.snd ≫ invImageCanonicalPairing f G H) ≫
-        (invChainPairing f F (G ⊗ H) N k).val :=
+        (invChainPairing f F (G ⊗ H) N k).1 :=
   assocTrilinearEquiv_coe_of_step1 f F G H N _ F (G ⊗ H)
     (prod.lift (prod.fst ≫ prod.fst)
       (prod.lift (prod.fst ≫ prod.snd) prod.snd ≫
@@ -909,7 +883,7 @@ theorem assocTrilinearEquiv_pullbackMap_comparison_comp
     (prodComparison₃_comp_liftFstLift (canonicalPairing (Tensor.ringSheaf Y.O).property G H)
       (invImageCanonicalPairing f G H) (prodComparison_comp_invImageCanonicalPairing f G H))
     ((congrArg (fun z ↦ ((trilinearEquivTensorSheafHom (hA := (Tensor.ringSheaf Y.O).property)
-          (F := F) (G := G) (H := H) (N := (pushforwardModules f).obj N)).symm z).val)
+          (F := F) (G := G) (H := H) (N := (pushforwardModules f).obj N)).symm z).1)
         ((assoc_pullbackMap_comp f F G H N (pullbackTensorComparison f F (G ⊗ H) ≫ k)).trans
           ((congrArg (fun z ↦ (α_ F G H).hom ≫ z)
               (step1_comparison_comp f F (G ⊗ H) N k)).trans
@@ -935,7 +909,7 @@ theorem residual_pairing (F G H : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y
         (invChainPairing f F (G ⊗ H)
           (f.pullbackModules.obj F ⊗
             (f.pullbackModules.obj G ⊗ f.pullbackModules.obj H))
-          (f.pullbackModules.obj F ◁ pullbackTensorComparison f G H)).val =
+          (f.pullbackModules.obj F ◁ pullbackTensorComparison f G H)).1 =
       prod.map (invImageCanonicalPairing f F G)
           (𝟙 (Sheaf.moduleSheaf (inverseImageRingSheaf f.toToposHom (Tensor.ringSheaf Y.O))
             ((inverseImageModules f.toToposHom (Tensor.ringSheaf Y.O)).obj H))) ≫
@@ -944,14 +918,15 @@ theorem residual_pairing (F G H : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y
             (f.pullbackModules.obj G ⊗ f.pullbackModules.obj H))
           ((pullbackTensorComparison f F G ▷ f.pullbackModules.obj H) ≫
             (α_ (f.pullbackModules.obj F) (f.pullbackModules.obj G)
-              (f.pullbackModules.obj H)).hom)).val := by
+              (f.pullbackModules.obj H)).hom)).1 := by
   refine pairing₃_ext (inverseImageRingSheaf f.toToposHom (Tensor.ringSheaf Y.O))
     fun U a b c ↦ ?_
   refine Eq.trans (pairingApp₃_lift_comp (invImageCanonicalPairing f G H) _ U a b c) ?_
   refine Eq.trans (pairingApp_invChainPairing f F (G ⊗ H) _
     (f.pullbackModules.obj F ◁ pullbackTensorComparison f G H) U a _) ?_
   refine Eq.trans (whiskerLeft_val_app_toSheafify (pullbackTensorComparison f G H) U _ _) ?_
-  refine Eq.trans (congrArg (fun z ↦ ((Tensor.sheafificationForgetAdjunction X.O).unit.app
+  refine Eq.trans (congrArg (fun z ↦ (TensorSheafification.toSheafify X.O.obj
+        (Tensor.ringSheaf X.O).property
         ((f.pullbackModules.obj F).val ⊗
           (f.pullbackModules.obj G ⊗ f.pullbackModules.obj H).val)).app U
       (((structureAdjunction f).unit.app
@@ -971,7 +946,7 @@ theorem residual_pairing (F G H : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y
     (whiskerRight_val_app_toSheafify (pullbackTensorComparison f F G) U _ _)).symm
   refine Eq.trans ?_ (congrArg (fun z ↦ (α_ (f.pullbackModules.obj F)
         (f.pullbackModules.obj G) (f.pullbackModules.obj H)).hom.val.app U
-      (((Tensor.sheafificationForgetAdjunction X.O).unit.app
+      ((TensorSheafification.toSheafify X.O.obj (Tensor.ringSheaf X.O).property
         (((f.pullbackModules.obj F) ⊗ (f.pullbackModules.obj G)).val ⊗
           (f.pullbackModules.obj H).val)).app U
         (z ⊗ₜ ((structureAdjunction f).unit.app

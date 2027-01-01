@@ -102,7 +102,7 @@ def pointSubmodule (hγ : ∀ (c : k) (v : ↥(𝒜 1)), ((c • v : ↥(𝒜 1)
   add_mem' {a b} ha hb := by
     simpa using q.asHomogeneousIdeal.toIdeal.add_mem ha hb
   smul_mem' c v hv := by
-    simp only [Set.mem_ofPred_eq, hγ c v]
+    simp only [Set.mem_setOf_eq, hγ c v]
     exact q.asHomogeneousIdeal.toIdeal.mul_mem_left _ hv
 
 /-- A degree-one element lies in `pointSubmodule γ hγ q` if and only if it lies in the homogeneous
@@ -168,18 +168,18 @@ private theorem apply_awayFraction_eq_zero_iff {v₀ : A} (hv₀ : v₀ ∈ 𝒜
     (hq : (Spec.map ψ ≫ AlgebraicGeometry.Proj.awayι 𝒜 v₀ hv₀ Nat.one_pos).base cp = q)
     (v : ↥(𝒜 1)) :
     ψ.hom (awayFraction hv₀ v) = 0 ↔ (v : A) ∈ q.asHomogeneousIdeal := by
-  have hiso : Away.isLocalizationElem (𝒜 := 𝒜) (d := 1) (e := 1) hv₀ v.property =
+  have hiso : Away.isLocalizationElem (𝒜 := 𝒜) (d := 1) (e := 1) hv₀ v.2 =
       awayFraction hv₀ v := by
     apply val_injective
     rw [val_awayFraction]
-    change Localization.mk _ _ = Localization.mk _ _
+    show Localization.mk _ _ = Localization.mk _ _
     simp only [pow_one]
   have hpre : AlgebraicGeometry.Proj.awayι 𝒜 v₀ hv₀ Nat.one_pos ⁻¹ᵁ
         AlgebraicGeometry.Proj.basicOpen 𝒜 (v : A) =
       PrimeSpectrum.basicOpen (awayFraction hv₀ v) := by
     rw [← hiso]
     exact AlgebraicGeometry.Proj.awayι_preimage_basicOpen (𝒜 := 𝒜) (f := v₀) (g := (v : A))
-      (f_deg := hv₀) (hm := Nat.one_pos) (g_deg := v.property) (hm' := Nat.one_pos)
+      (f_deg := hv₀) (hm := Nat.one_pos) (g_deg := v.2) (hm' := Nat.one_pos)
   have h1 : q ∈ AlgebraicGeometry.Proj.basicOpen 𝒜 (v : A) ↔
       (Spec.map ψ).base cp ∈ AlgebraicGeometry.Proj.awayι 𝒜 v₀ hv₀ Nat.one_pos ⁻¹ᵁ
           AlgebraicGeometry.Proj.basicOpen 𝒜 (v : A) :=
@@ -187,7 +187,7 @@ private theorem apply_awayFraction_eq_zero_iff {v₀ : A} (hv₀ : v₀ ∈ 𝒜
       y ∈ AlgebraicGeometry.Proj.basicOpen 𝒜 (v : A)) hq.symm)
   have h2 : awayFraction hv₀ v ∈ ((Spec.map ψ).base cp).asIdeal ↔
       ψ.hom (awayFraction hv₀ v) = 0 := by
-    change awayFraction hv₀ v ∈ Ideal.comap ψ.hom cp.asIdeal ↔ _
+    show awayFraction hv₀ v ∈ Ideal.comap ψ.hom cp.asIdeal ↔ _
     rw [Ideal.mem_comap, (Ideal.eq_bot_or_top cp.asIdeal).resolve_right cp.isPrime.ne_top,
       Ideal.mem_bot]
   have h4 : (v : A) ∉ q.asHomogeneousIdeal ↔ ψ.hom (awayFraction hv₀ v) ≠ 0 := by
@@ -242,7 +242,7 @@ theorem exists_dual_pointSubmodule_eq_ker
             map_smul' := fun c v => by
               rw [awayFraction_smul γ hv₀ hγ c v, _root_.map_mul, hψk c]
               rfl }, ?_, ?_⟩
-  · change ψ.hom (awayFraction hv₀ ⟨v₀, hv₀⟩) = 1
+  · show ψ.hom (awayFraction hv₀ ⟨v₀, hv₀⟩) = 1
     rw [awayFraction_self hv₀, map_one]
   · ext v
     rw [mem_pointSubmodule_iff, LinearMap.mem_ker]
@@ -299,7 +299,7 @@ theorem exists_add_mem_adjoin
     refine ⟨v - (γ (φ ⟨v, hv⟩) : A) * v₀, ?_,
       (γ (φ ⟨v, hv⟩) : A) * v₀, ?_, by ring⟩
     · refine Ideal.subset_span ⟨?_, ?_⟩
-      · have hm := SetLike.mul_mem_graded (γ (φ ⟨v, hv⟩)).property hv₀
+      · have hm := SetLike.mul_mem_graded (γ (φ ⟨v, hv⟩)).2 hv₀
         rw [zero_add] at hm
         exact sub_mem hv hm
       · have hu : (⟨v, hv⟩ - φ ⟨v, hv⟩ • ⟨v₀, hv₀⟩ : ↥(𝒜 1)) ∈ pointSubmodule γ hγ q := by
@@ -340,7 +340,7 @@ theorem exists_decompose_adjoin_singleton {v₀ : A} (hv₀ : v₀ ∈ 𝒜 1)
       refine ⟨r * c, ?_⟩
       have hal : (algebraMap ↥(𝒜 0) A) r = (r : A) := rfl
       have hrc : ((r * c : ↥(𝒜 0)) : A) = (r : A) * (c : A) := rfl
-      rw [Algebra.smul_def, hal, DirectSum.coe_decompose_mul_of_left_mem_zero 𝒜 r.property, hc, hrc,
+      rw [Algebra.smul_def, hal, DirectSum.coe_decompose_mul_of_left_mem_zero 𝒜 r.2, hc, hrc,
         mul_assoc]
 
 /-- **A point of `Proj 𝒜` whose degree-one equations contain those of a rational point is that
@@ -382,7 +382,7 @@ theorem toIdeal_eq_degreeOneIdeal
   refine le_antisymm (fun a ha => ?_) hJq'
   rw [(isHomogeneous_degreeOneIdeal q).mem_iff]
   intro m
-  exact key m _ (DirectSum.decompose 𝒜 a m).property (q'.asHomogeneousIdeal.isHomogeneous m ha)
+  exact key m _ (DirectSum.decompose 𝒜 a m).2 (q'.asHomogeneousIdeal.isHomogeneous m ha)
 
 /-! ### A degree-one equation through a rational point and through no other given point -/
 
@@ -421,7 +421,7 @@ theorem exists_mem_degreeOne_forall_notMem [Infinite k]
         toIdeal_eq_degreeOneIdeal γ hγ hgen hfield q q' hle hv₀ hφ₀ hker
       exact hne j (ProjectiveSpectrum.ext (HomogeneousIdeal.toIdeal_injective
         ((heq q le_rfl hv₀q).trans (heq (qs j) hle hv₀qs).symm))))
-  exact ⟨w.val, w.property, hw⟩
+  exact ⟨w.1, w.2, hw⟩
 
 end Stacks.GradedRationalPoint
 

@@ -45,11 +45,11 @@ module of the direct image (Stacks 03DX).
 * [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -80,7 +80,7 @@ abbrev spaceIso' : projectiveSpaceSpace (n := n) T ≅ D.space T :=
 module. -/
 def modulePullbackPushforwardSpaceIso
     (N : Space.Modules.{u, u} B integerBase B.contains_integerBase
-      (projectiveSpaceSpace (n := n) T).obj (projectiveSpaceSpace (n := n) T).property) :
+      (projectiveSpaceSpace (n := n) T).1 (projectiveSpaceSpace (n := n) T).2) :
     (modulePullback B integerBase B.contains_integerBase (spaceIso' E T).hom).obj
         ((modulePushforward B integerBase B.contains_integerBase (spaceIso' E T).hom).obj N) ≅ N :=
   ((modulePushforwardInvIsoModulePullback B integerBase B.contains_integerBase
@@ -141,9 +141,7 @@ def yReadingPushforwardStructureSheafIso {R : BigFppfOver B integerBase B.contai
   haveI : Mono (yoneda.map j) := by
     have : Mono j := (𝒯).mono_of_mono_map inferInstance
     infer_instance
-  haveI : IsIso (spaceIso' E T).hom.hom :=
-    Iso.isIso_hom ((ObjectProperty.ι _).mapIso (spaceIso' E T))
-  haveI : Mono m := mono_comp' inferInstance (IsIso.mono_of_iso (spaceIso' E T).hom.hom)
+  haveI : Mono m := mono_comp _ _
   haveI : IsIso (Subfunctor.toRange m) := inferInstance
   let φ := spaceIso' E T
   let RA : AlgebraicSpaces B integerBase B.contains_integerBase :=
@@ -236,7 +234,7 @@ theorem nonempty_quotient_quotKernel_iso {T : BigFppfOver B integerBase B.contai
     hZ ▸ y.family.closed
   have hZd : (⟨y.family.Z, y.family.closed⟩ :
       ClosedSubspaces B integerBase B.contains_integerBase
-        (schemeBaseChangeSpace (projectiveSpaceMap n U) (CostructuredArrow.mk y.toBase)).obj) =
+        (schemeBaseChangeSpace (projectiveSpaceMap n U) (CostructuredArrow.mk y.toBase)).1) =
       ⟨_, hZc⟩ := Subtype.ext hZ
   exact ⟨e1 ≪≫ @Abelian.cokernelKernelSubobjectIso _ _ _ _ _ _ hepi ≪≫
     (yReading (projectiveSpaceFrame n U)
@@ -261,9 +259,9 @@ theorem nonempty_quotient_modelQuotient_iso {T : BigFppfOver B integerBase B.con
       Subfunctor.range (yoneda.map j ≫ (spaceIso' (projectiveSpaceFrame n U)
         (CostructuredArrow.mk (ObjectProperty.homMk
           ((projectiveSpaceHilbertModel n U).familyEquiv T s).toBase))).hom.hom)) :
-    Nonempty (quotient (modelQuotient n U s).val ≅
+    Nonempty (quotient (modelQuotient n U s).1 ≅
       (Scheme.Modules.pushforward ((𝒯).map j)).obj (Stacks.Ample.unitModule ((𝒯).obj R))) := by
-  have hmq : (modelQuotient n U s).val = quotKernel (hasUnitReading_projectiveSpaceFrame n U)
+  have hmq : (modelQuotient n U s).1 = quotKernel (hasUnitReading_projectiveSpaceFrame n U)
       (structureSheafTestScheme
         (CostructuredArrow.mk ((projectiveSpaceHilbertModel n U).familyEquiv T s).toBase))
       (hilbertFamilySubobject (projectiveSpaceMap n U)

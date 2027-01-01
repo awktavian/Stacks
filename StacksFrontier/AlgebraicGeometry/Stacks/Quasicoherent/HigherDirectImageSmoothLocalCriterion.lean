@@ -151,8 +151,7 @@ Hypothesis (4) is the affine case. For local quasi-coherence the source proves i
 étale higher direct image, and from **Stacks 0720**; for `LQCoh^fbc` from **Stacks 075P** again
 together with **Stacks 073K**, the base change isomorphism for a cartesian square of algebraic
 spaces. Of these, **Stacks 073K** is proved, in
-`StacksFrontier/AlgebraicGeometry/Spaces/CohomologyFlatBaseChange.lean`; **Stacks 075P** is
-formalized
+`StacksFrontier/AlgebraicGeometry/Spaces/CohomologyFlatBaseChange.lean`; **Stacks 075P** is formalized
 only as the cartesian square of algebraic spaces it produces, not as the cohomological
 identification, which is **Stacks 075H** — formalized at abelian coefficients only — together with
 **Stacks 075N**; and **Stacks 0720** is not formalized. Hypothesis (4) is therefore carried, at both
@@ -343,7 +342,7 @@ Representability by an affine scheme is read as being `AlgebraicGeometry.Stack.s
 object of the big fppf site whose underlying scheme is affine; see the implementation notes. -/
 noncomputable abbrev PreservesHigherDirectImagesOfAffine (B : BigFppfSite.{u})
     (S : Scheme.{u}) (hS : B.Contains S) (M : StackEtaleModuleRule B S hS) : Prop :=
-  ∀ (X Y : BigFppfOver B S hS), IsAffine X.left.obj → IsAffine Y.left.obj →
+  ∀ (X Y : BigFppfOver B S hS), IsAffine X.left.1 → IsAffine Y.left.1 →
     ∀ (f : schemeStack.{u, t} B S hS X ⟶ schemeStack.{u, t} B S hS Y) (i : ℕ),
       PreservedBy B S hS M f i
 

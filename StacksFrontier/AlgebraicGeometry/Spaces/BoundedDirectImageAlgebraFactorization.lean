@@ -263,13 +263,6 @@ def pushforwardAlgebraIdAlgebraIso (Y : AlgebraicSpaces B S hS) :
 
 variable {X Y : AlgebraicSpaces B S hS}
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance (priority := high) hasPullback_presheaf_BoundedDirectImageAlgebraFactorization
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- **The base change `Y ×_X Z` of an algebraic space `Z` affine over `X`**, as an algebraic
 space affine over `Y`.  Fibre products of algebraic spaces exist, by Stacks 02X2
 (`AlgebraicGeometry.AlgebraicSpaces.isPullback_fiberProduct`), and an affine morphism stays
@@ -330,7 +323,7 @@ algebra structure map of `f^* f_* 𝒪_Y` gives the identity of `𝒪_Y`. -/
 theorem algebraPullbackPushforwardCounit_structure (f : Y ⟶ X) :
     ((algebraPullback B S hS f).obj (pushforwardAlgebra B S hS (Over.mk f))).hom ≫
         algebraPullbackPushforwardCounit B S hS f =
-      𝟙 (structureSheaf B S hS Y.obj Y.property) := by
+      𝟙 (structureSheaf B S hS Y.1 Y.2) := by
   dsimp only [algebraPullbackPushforwardCounit]
   exact IsPushout.inr_desc _ _ _ _
 

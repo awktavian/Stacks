@@ -107,8 +107,8 @@ private lemma closedPoints_eq_comap_preimage
   rw [Set.mem_preimage, mem_closedPoints_iff,
     PrimeSpectrum.isClosed_singleton_iff_isMaximal, mem_closedPoints_iff,
     PrimeSpectrum.isClosed_singleton_iff_isMaximal]
-  exact ⟨fun _ => Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := A) y.asIdeal,
-    Ideal.isMaximal_of_isIntegral_of_isMaximal_under (R := A) y.asIdeal⟩
+  exact ⟨fun _ => Ideal.isMaximal_comap_of_isIntegral_of_isMaximal y.asIdeal,
+    Ideal.isMaximal_of_isIntegral_of_isMaximal_comap y.asIdeal⟩
 
 /-- In a w-local spectrum the ideal of the closed points cuts out exactly the closed points. -/
 private lemma zeroLocus_vanishingIdeal_closedPoints (A : Type u) [CommRing A]
@@ -172,9 +172,9 @@ private theorem extremallyDisconnected_closedPoints_primeSpectrum
   have : Algebra.IsIntegral A B := Algebra.IsIntegral.of_finite A B
   have hzero : PrimeSpectrum.zeroLocus (J : Set B) = closedPoints (PrimeSpectrum B) := by
     ext y
-    change I.map (algebraMap A B) ≤ y.asIdeal ↔ y ∈ closedPoints (PrimeSpectrum B)
+    show I.map (algebraMap A B) ≤ y.asIdeal ↔ y ∈ closedPoints (PrimeSpectrum B)
     rw [Ideal.map_le_iff_le_comap]
-    change I ≤ (PrimeSpectrum.comap (algebraMap A B) y).asIdeal ↔
+    show I ≤ (PrimeSpectrum.comap (algebraMap A B) y).asIdeal ↔
       y ∈ closedPoints (PrimeSpectrum B)
     rw [closedPoints_eq_comap_preimage (A := A), Set.mem_preimage, ← hAzero,
       PrimeSpectrum.mem_zeroLocus]
@@ -193,7 +193,7 @@ point: the point lies in exactly one factor, whose closed point is that speciali
 private lemma existsUnique_specializes_closedPoint_pi
     {ι : Type u} [Finite ι] (R : ι → Type v) [∀ i, CommRing (R i)] [∀ i, IsLocalRing (R i)] :
     ∀ x : PrimeSpectrum (∀ i, R i),
-      ∃! c : closedPoints (PrimeSpectrum (∀ i, R i)), Specializes x c.val := by
+      ∃! c : closedPoints (PrimeSpectrum (∀ i, R i)), Specializes x c.1 := by
   classical
   intro x
   obtain ⟨i, p, hxp⟩ := PrimeSpectrum.exists_comap_evalRingHom_eq x
@@ -202,40 +202,40 @@ private lemma existsUnique_specializes_closedPoint_pi
     PrimeSpectrum.comap evali (IsLocalRing.closedPoint (R i))
   have hciClosed : IsClosed {ci} := by
     rw [PrimeSpectrum.isClosed_singleton_iff_isMaximal]
-    change (Ideal.comap evali (IsLocalRing.maximalIdeal (R i))).IsMaximal
+    show (Ideal.comap evali (IsLocalRing.maximalIdeal (R i))).IsMaximal
     exact Ideal.comap_isMaximal_of_surjective evali (Function.surjective_eval i)
   have hxIdeal : x.asIdeal = p.asIdeal.comap evali :=
     (congrArg PrimeSpectrum.asIdeal hxp).symm
   have hSpec : Specializes x ci := (PrimeSpectrum.le_iff_specializes x ci).mp
-    (hxIdeal.trans_le (Ideal.comap_mono (IsLocalRing.le_maximalIdeal p.isPrime.ne_top')))
+    (hxIdeal.trans_le (Ideal.comap_mono (IsLocalRing.le_maximalIdeal p.2.1)))
   refine ⟨⟨ci, hciClosed⟩, hSpec, fun d hd => ?_⟩
-  obtain ⟨j, q, hdq⟩ := PrimeSpectrum.exists_comap_evalRingHom_eq d.val
+  obtain ⟨j, q, hdq⟩ := PrimeSpectrum.exists_comap_evalRingHom_eq d.1
   let evalj : (∀ i, R i) →+* R j := Pi.evalRingHom R j
-  have hdIdeal : d.val.asIdeal = q.asIdeal.comap evalj :=
+  have hdIdeal : d.1.asIdeal = q.asIdeal.comap evalj :=
     (congrArg PrimeSpectrum.asIdeal hdq).symm
   have hqmax : q.asIdeal.IsMaximal := by
-    have hdmax : d.val.asIdeal.IsMaximal :=
-      (PrimeSpectrum.isClosed_singleton_iff_isMaximal d.val).mp d.property
+    have hdmax : d.1.asIdeal.IsMaximal :=
+      (PrimeSpectrum.isClosed_singleton_iff_isMaximal d.1).mp d.2
     have hmap := Ideal.map_eq_top_or_isMaximal_of_surjective (f := evalj)
-      (I := d.val.asIdeal) (Function.surjective_eval j) hdmax
-    have hmapq : d.val.asIdeal.map evalj = q.asIdeal := by
+      (I := d.1.asIdeal) (Function.surjective_eval j) hdmax
+    have hmapq : d.1.asIdeal.map evalj = q.asIdeal := by
       rw [hdIdeal, Ideal.map_comap_of_surjective evalj (Function.surjective_eval j)]
     rw [hmapq] at hmap
-    exact hmap.resolve_left q.isPrime.ne_top
+    exact hmap.resolve_left q.2.ne_top
   have hq : q.asIdeal = IsLocalRing.maximalIdeal (R j) := IsLocalRing.eq_maximalIdeal hqmax
   have hij : i = j := by
     by_contra hne
     have he : Pi.single j (1 : R j) ∈ x.asIdeal := by
       rw [hxIdeal]
       simp [Ideal.mem_comap, evali, Pi.evalRingHom_apply, hne]
-    have he' : Pi.single j (1 : R j) ∉ d.val.asIdeal := by
+    have he' : Pi.single j (1 : R j) ∉ d.1.asIdeal := by
       rw [hdIdeal, Ideal.mem_comap, Pi.evalRingHom_apply]
       simp [hq]
-    exact he' ((PrimeSpectrum.le_iff_specializes x d.val).mpr hd he)
+    exact he' ((PrimeSpectrum.le_iff_specializes x d.1).mpr hd he)
   subst j
   refine Subtype.ext (PrimeSpectrum.ext ?_)
   rw [hdIdeal]
-  change q.asIdeal.comap evali = (IsLocalRing.closedPoint (R i)).asIdeal.comap evali
+  show q.asIdeal.comap evali = (IsLocalRing.closedPoint (R i)).asIdeal.comap evali
   rw [hq]
   simp [IsLocalRing.closedPoint]
 
@@ -287,7 +287,7 @@ private lemma wLocalSpace_primeSpectrum_of_finite
     have hfmax (y : PrimeSpectrum B) [y.asIdeal.IsMaximal] :
         IsClosed ({f y} : Set (PrimeSpectrum A)) := by
       rw [PrimeSpectrum.isClosed_singleton_iff_isMaximal]
-      exact Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := A) y.asIdeal
+      exact Ideal.isMaximal_comap_of_isIntegral_of_isMaximal y.asIdeal
     have hcd : f c = f d := WLocalSpace.eq_of_specializes (hfmax c) (hfmax d)
       (hxc.map (PrimeSpectrum.continuous_comap _)) (hxd.map (PrimeSpectrum.continuous_comap _))
     set m : Ideal A := (f c).asIdeal
@@ -334,7 +334,7 @@ private lemma strictlyHenselianLocalRing_localization_of_finite
     StrictlyHenselianLocalRing (Localization.AtPrime q) := by
   have : Algebra.IsIntegral A B := Algebra.IsIntegral.of_finite A B
   set m : Ideal A := q.comap (algebraMap A B)
-  have : m.IsMaximal := Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := A) q
+  have : m.IsMaximal := Ideal.isMaximal_comap_of_isIntegral_of_isMaximal q
   have : q.LiesOver m := ⟨rfl⟩
   let R := Localization.AtPrime m
   let M := Algebra.algebraMapSubmonoid B m.primeCompl
@@ -419,7 +419,7 @@ public theorem isWContractible_of_ringEquiv {A : Type u} {A' : Type v} [CommRing
   have hweakAT : Algebra.WeaklyEtale A T := Algebra.WeaklyEtale.trans A A' T
   obtain ⟨σ⟩ := hA T ⟨hweakAT.flat, hweakAT.flat_lmul'⟩ (Module.FaithfullyFlat.trans A A' T)
   refine ⟨{ toRingHom := f.comp σ.toRingHom, commutes' := fun a => ?_ }⟩
-  change f (σ (algebraMap A' T a)) = a
+  show f (σ (algebraMap A' T a)) = a
   have hmap : algebraMap A' T a = algebraMap A T (e a) := by
     rw [IsScalarTower.algebraMap_apply A A' T (e a)]
     exact congrArg (algebraMap A' T) (e.symm_apply_apply a).symm

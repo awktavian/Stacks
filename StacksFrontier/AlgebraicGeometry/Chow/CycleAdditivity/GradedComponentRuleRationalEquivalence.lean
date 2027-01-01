@@ -57,7 +57,7 @@ theorem GradedIntegralComponentRule.support_zsmul_cycle_subset
     (R : GradedIntegralComponentRule C p q g d e) (W : X.IdealSheafData)
     (hW : IsIntegral W.subscheme)
     (hDim : schemeDeltaDimension C (W.subschemeι ≫ p) = (d : EInt)) (n : ℤ) :
-    Function.support (n • R.cycle W hW hDim).val ⊆ g.base ⁻¹' (W.support : Set X) := by
+    Function.support (n • R.cycle W hW hDim).1 ⊆ g.base ⁻¹' (W.support : Set X) := by
   refine fun y hy ↦ R.support_subset W hW hDim fun h ↦ hy ?_
   simp [h]
 
@@ -67,14 +67,14 @@ the support of the cycle of the multiples of the cycles the rule attaches to the
 components. -/
 theorem GradedIntegralComponentRule.extendCycleGroup_eq_finsum_cycle
     (R : GradedIntegralComponentRule C p q g d e) (β : CycleGroup C p d) (y : Y) :
-    (R.extendCycleGroup β).val y = ∑ᶠ i : cycleSupportIndex β,
-      (β.val i.val • R.cycle (integralComponentAt i.val) (isIntegral_integralComponentAt i.val)
-        (schemeDeltaDimension_cycleSupportIndex β i)).val y := by
+    (R.extendCycleGroup β).1 y = ∑ᶠ i : cycleSupportIndex β,
+      (β.1 i.1 • R.cycle (integralComponentAt i.1) (isIntegral_integralComponentAt i.1)
+        (schemeDeltaDimension_cycleSupportIndex β i)).1 y := by
   rw [R.extendCycleGroup_apply_of_presentation
-    (fun i : cycleSupportIndex β ↦ integralComponentAt i.val)
-    (fun i ↦ isIntegral_integralComponentAt i.val)
+    (fun i : cycleSupportIndex β ↦ integralComponentAt i.1)
+    (fun i ↦ isIntegral_integralComponentAt i.1)
     (fun i ↦ schemeDeltaDimension_cycleSupportIndex β i)
-    (locallyFinite_support_integralComponentAt β) (fun i ↦ β.val i.val) β
+    (locallyFinite_support_integralComponentAt β) (fun i ↦ β.1 i.1) β
     (fun x ↦ cycle_eq_finsum_primeCycles β x) y]
   exact finsum_congr fun _ ↦ rfl
 
@@ -85,10 +85,10 @@ finite sum of the values it takes on the `A j`. -/
 theorem GradedIntegralComponentRule.extendCycleGroup_finsum
     (R : GradedIntegralComponentRule C p q g d e)
     {J : Type*} (A : J → CycleGroup C p d) (E : J → Set X) (hE : LocallyFinite E)
-    (hAE : ∀ j, Function.support (A j).val ⊆ E j) (α : CycleGroup C p d)
-    (hα : ∀ x : X, α.val x = ∑ᶠ j : J, (A j).val x) (y : Y) :
-    (R.extendCycleGroup α).val y = ∑ᶠ j : J, (R.extendCycleGroup (A j)).val y :=
-  R.toComponentRule.extendCoeff_finsum (fun j ↦ (A j).val) E hE hAE α.val hα y
+    (hAE : ∀ j, Function.support (A j).1 ⊆ E j) (α : CycleGroup C p d)
+    (hα : ∀ x : X, α.1 x = ∑ᶠ j : J, (A j).1 x) (y : Y) :
+    (R.extendCycleGroup α).1 y = ∑ᶠ j : J, (R.extendCycleGroup (A j)).1 y :=
+  R.toComponentRule.extendCoeff_finsum (fun j ↦ (A j).1) E hE hAE α.1 hα y
 
 /-- **The extension of a graded rule on integral components is determined up to rational
 equivalence by the classes of its values.** If two graded rules on integral components take values
@@ -104,27 +104,27 @@ theorem GradedIntegralComponentRule.extendCycleGroup_rationallyEquivalent
     (α : CycleGroup C p d) :
     RationallyEquivalent C q e (R.extendCycleGroup α) (R'.extendCycleGroup α) := by
   have hE : LocallyFinite fun i : cycleSupportIndex α ↦
-      g.base ⁻¹' ((integralComponentAt i.val).support : Set X) :=
+      g.base ⁻¹' ((integralComponentAt i.1).support : Set X) :=
     GysinChernCap.locallyFinite_preimage (locallyFinite_support_integralComponentAt α)
       g.continuous
   have hfin : ∀ (S : GradedIntegralComponentRule C p q g d e) (y : Y),
       (Function.support fun i : cycleSupportIndex α ↦
-        (α.val i.val • S.cycle (integralComponentAt i.val) (isIntegral_integralComponentAt i.val)
-          (schemeDeltaDimension_cycleSupportIndex α i)).val y).Finite := fun S y ↦
+        (α.1 i.1 • S.cycle (integralComponentAt i.1) (isIntegral_integralComponentAt i.1)
+          (schemeDeltaDimension_cycleSupportIndex α i)).1 y).Finite := fun S y ↦
     finite_support_of_locallyFinite _ hE _
       (fun i ↦ GradedIntegralComponentRule.support_zsmul_cycle_subset C p q g d e S _ _ _ _) y
-  change IsRationallyEquivalentToZero C q e (R.extendCycleGroup α - R'.extendCycleGroup α)
+  show IsRationallyEquivalentToZero C q e (R.extendCycleGroup α - R'.extendCycleGroup α)
   refine rationallyEquivalentToZero_finsum C q e
-    (fun i : cycleSupportIndex α ↦ α.val i.val •
-      (R.cycle (integralComponentAt i.val) (isIntegral_integralComponentAt i.val)
+    (fun i : cycleSupportIndex α ↦ α.1 i.1 •
+      (R.cycle (integralComponentAt i.1) (isIntegral_integralComponentAt i.1)
           (schemeDeltaDimension_cycleSupportIndex α i) -
-        R'.cycle (integralComponentAt i.val) (isIntegral_integralComponentAt i.val)
+        R'.cycle (integralComponentAt i.1) (isIntegral_integralComponentAt i.1)
           (schemeDeltaDimension_cycleSupportIndex α i)))
     _ hE (fun i ↦ isRationallyEquivalentToZeroWithin_zsmul C q e
-      (h (integralComponentAt i.val) (isIntegral_integralComponentAt i.val)
-        (schemeDeltaDimension_cycleSupportIndex α i)) (α.val i.val) fun _ ↦ rfl) fun y ↦ ?_
-  have hsub : (R.extendCycleGroup α - R'.extendCycleGroup α).val y =
-      (R.extendCycleGroup α).val y - (R'.extendCycleGroup α).val y := rfl
+      (h (integralComponentAt i.1) (isIntegral_integralComponentAt i.1)
+        (schemeDeltaDimension_cycleSupportIndex α i)) (α.1 i.1) fun _ ↦ rfl) fun y ↦ ?_
+  have hsub : (R.extendCycleGroup α - R'.extendCycleGroup α).1 y =
+      (R.extendCycleGroup α).1 y - (R'.extendCycleGroup α).1 y := rfl
   rw [hsub, GradedIntegralComponentRule.extendCycleGroup_eq_finsum_cycle C p q g d e R α y,
     GradedIntegralComponentRule.extendCycleGroup_eq_finsum_cycle C p q g d e R' α y,
     ← finsum_sub_distrib (hfin R y) (hfin R' y)]

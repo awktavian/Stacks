@@ -14,8 +14,8 @@ In Situation 0CWU, let `T` be a test scheme over `Y` and `U` a surjective étale
 change `X_T`. The chart presents the restriction of `F_n` to the schemes over `T` as the functor
 of the scheme-level situation of Stacks 05MT on `U ⟶ T`,
 `AlgebraicGeometry.Space.FlatDimensionSituation.stageSituation`. That identification is made in
-`StacksFrontier/AlgebraicGeometry/Spaces/FlatDimensionStagePresentation.lean` for test schemes of
-the site only. This file shows that the scheme-level functor itself, on *all* schemes over `T`, does
+`StacksFrontier/AlgebraicGeometry/Spaces/FlatDimensionStagePresentation.lean` for test schemes of the
+site only. This file shows that the scheme-level functor itself, on *all* schemes over `T`, does
 not depend on the surjective chart chosen.
 
 ## Main definitions
@@ -173,13 +173,13 @@ theorem surjective_chartSchemeToPoints_of_isSurjective {F : (BigFppfOver B S hS)
 charts to its restriction to the smaller chart. This is
 `AlgebraicGeometry.Space.restrictToChartBaseChangeIso` along the identity of the space, followed
 by the unit law of Stacks 03LU. -/
-def restrictToChartMapIso (X : AlgebraicSpaces B S hS) (G : Modules.{u, u} B S hS X.obj X.property)
-    (hG : G.IsQuasicoherentOnSite) {U W : SmallEtale B S hS X.obj} (k : W ⟶ U) :
-    (Scheme.Modules.pullback (chartSchemeMap k)).obj (restrictToChart B S hS X.property G U) ≅
-      restrictToChart B S hS X.property G W :=
+def restrictToChartMapIso (X : AlgebraicSpaces B S hS) (G : Modules.{u, u} B S hS X.1 X.2)
+    (hG : G.IsQuasicoherentOnSite) {U W : SmallEtale B S hS X.1} (k : W ⟶ U) :
+    (Scheme.Modules.pullback (chartSchemeMap k)).obj (restrictToChart B S hS X.2 G U) ≅
+      restrictToChart B S hS X.2 G W :=
   restrictToChartBaseChangeIso B S hS (𝟙 X) G hG U W k.hom.left
       (by simp) ≪≫
-    restrictToChartIso B S hS X.property ((modulePullbackIdIso B S hS X).app G) W
+    restrictToChartIso B S hS X.2 ((modulePullbackIdIso B S hS X).app G) W
 
 /-! ### Independence of the chart -/
 
@@ -190,7 +190,7 @@ variable (D : FlatDimensionSituation.{u} B S hS) (n : ℕ)
 /-- The chart morphism of the stage presented by a smaller chart factors through the larger
 chart. -/
 theorem stageSituation_f_eq_of_chartMap {T : SchemesOver D.Y}
-    {U W : SmallEtale B S hS (baseChangeSpace D.f T).obj} (k : W ⟶ U) :
+    {U W : SmallEtale B S hS (baseChangeSpace D.f T).1} (k : W ⟶ U) :
     (D.stageSituation B S hS n T W).f = chartSchemeMap k ≫ (D.stageSituation B S hS n T U).f := by
   rw [stageSituation_f, stageSituation_f]
   have hg : (identityTargetChartDiagram B S hS (baseChangeInclusion D.f T) W).g =
@@ -210,7 +210,7 @@ theorem stageSituation_f_eq_of_chartMap {T : SchemesOver D.Y}
 of étale charts of `X_T` whose scheme map is surjective. Then the scheme-level situations
 presented by `W` and by `U` have the same functor, on all schemes over `T`. -/
 theorem stageSituation_isFlat_iff_of_chartMap {T : SchemesOver D.Y}
-    {U W : SmallEtale B S hS (baseChangeSpace D.f T).obj} (k : W ⟶ U)
+    {U W : SmallEtale B S hS (baseChangeSpace D.f T).1} (k : W ⟶ U)
     (hk : Function.Surjective (chartSchemeMap k)) (T' : Over (D.stageSituation B S hS n T U).S) :
     (D.stageSituation B S hS n T W).IsFlatInDimensionsGEAfterBaseChange T' ↔
       (D.stageSituation B S hS n T U).IsFlatInDimensionsGEAfterBaseChange T' := by
@@ -232,7 +232,7 @@ theorem stageSituation_isFlat_iff_of_chartMap {T : SchemesOver D.Y}
 same scheme-level functor on all schemes over `T`: both are compared with the chart
 `U ×_{X_T} V`, whose two projections are surjective. -/
 theorem stageSituation_isFlat_iff_of_isSurjective {T : SchemesOver D.Y}
-    (U V : SmallEtale B S hS (baseChangeSpace D.f T).obj) (hU : IsSurjective B S hS U.obj.hom)
+    (U V : SmallEtale B S hS (baseChangeSpace D.f T).1) (hU : IsSurjective B S hS U.obj.hom)
     (hV : IsSurjective B S hS V.obj.hom) (T' : Over ((BigFppfOver.toScheme B S hS).obj T.left)) :
     (D.stageSituation B S hS n T U).IsFlatInDimensionsGEAfterBaseChange T' ↔
       (D.stageSituation B S hS n T V).IsFlatInDimensionsGEAfterBaseChange T' :=

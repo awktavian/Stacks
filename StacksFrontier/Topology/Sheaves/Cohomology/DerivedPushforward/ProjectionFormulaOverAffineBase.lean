@@ -86,9 +86,8 @@ end CategoryTheory.Functor
 namespace Stacks.Cohomology.ProjectionFormulaOverAffineBase
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+attribute [local instance] Stacks.Topology.RingedSpaceSheafifyOpens.opensHasSheafifyAddCommGrpCat
+  Stacks.Topology.RingedSpaceSheafifyOpens.opensWEqualsLocallyBijectiveAddCommGrpCat
 
 variable {X : Scheme.{u}} {A : CommRingCat.{u}} (g : X ⟶ Spec A)
 

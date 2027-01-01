@@ -6,7 +6,6 @@ public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Spaces.FibreProduct
 public import StacksFrontier.AlgebraicGeometry.Spaces.RelationsOverSpace
 public import StacksFrontier.Deformation.Groupoid.Basic
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Groupoids in algebraic spaces: definitions (Stacks 043W, 043X)
@@ -43,11 +42,11 @@ noncomputable def composableToPullback {C : BigFppfSite.{u}} {S : Scheme.{u}}
     {hS : C.Contains S} {U R : (BigFppfOver C S hS)ᵒᵖ ⥤ Type u} (s t : R ⟶ U) :
     Deformation.composableArrows U R s t ⟶ pullback s t :=
   pullback.lift
-    { app := fun _ => ↾ fun p => p.val.1
+    { app := fun _ => ↾ fun p => p.1.1
       naturality := by intros; rfl }
-    { app := fun _ => ↾ fun p => p.val.2
+    { app := fun _ => ↾ fun p => p.1.2
       naturality := by intros; rfl }
-    (by ext T p; exact p.property)
+    (by ext T p; exact p.2)
 
 /-- **Stacks 043W, part (1).** A groupoid in algebraic spaces over an algebraic space `B` over
 `S`: algebraic spaces of objects and of arrows, both over `B`, with source, target and
@@ -112,12 +111,12 @@ theorem points_isGroupoid {C : BigFppfSite.{u}} {S : Scheme.{u}}
     G.source ≫ G.objectsToBase = G.arrowsToBase ∧
       G.target ≫ G.objectsToBase = G.arrowsToBase ∧
       ∀ (x y z : G.toGroupoidInFunctors.Evaluation T) (g : x ⟶ y) (f : y ⟶ z),
-        (G.toGroupoidInFunctors.evaluationArrowEquiv T x z (g ≫ f)).val =
+        (G.toGroupoidInFunctors.evaluationArrowEquiv T x z (g ≫ f)).1 =
           (composableToPullback G.source.hom G.target.hom ≫ G.comp.hom).app T
-            ⟨((G.toGroupoidInFunctors.evaluationArrowEquiv T y z f).val,
-                (G.toGroupoidInFunctors.evaluationArrowEquiv T x y g).val),
-              (G.toGroupoidInFunctors.evaluationArrowEquiv T y z f).property.1.trans
-                (G.toGroupoidInFunctors.evaluationArrowEquiv T x y g).property.2.symm⟩ :=
+            ⟨((G.toGroupoidInFunctors.evaluationArrowEquiv T y z f).1,
+                (G.toGroupoidInFunctors.evaluationArrowEquiv T x y g).1),
+              (G.toGroupoidInFunctors.evaluationArrowEquiv T y z f).2.1.trans
+                (G.toGroupoidInFunctors.evaluationArrowEquiv T x y g).2.2.symm⟩ :=
   ⟨G.source_over, G.target_over,
     fun _ _ _ g f => G.toGroupoidInFunctors.evaluationArrowEquiv_comp T g f⟩
 
@@ -185,8 +184,8 @@ private theorem groupoidPreRelation_rel_of_arrow
     {b : yoneda.obj T ⟶ B.obj}
     (x y : TestPoint T b (Over.mk G.objectsToBase.hom))
     (a : {a : G.arrows.obj.obj (Opposite.op T) //
-      G.source.hom.app (Opposite.op T) a = yonedaEquiv y.val ∧
-        G.target.hom.app (Opposite.op T) a = yonedaEquiv x.val}) :
+      G.source.hom.app (Opposite.op T) a = yonedaEquiv y.1 ∧
+        G.target.hom.app (Opposite.op T) a = yonedaEquiv x.1}) :
     (groupoidPreRelation G).Rel b x y := by
   obtain ⟨a, hs, ht⟩ := a
   set r := yonedaEquiv.symm a with hrdef
@@ -196,9 +195,9 @@ private theorem groupoidPreRelation_rel_of_arrow
     simpa [yonedaEquiv_comp, hrdef] using h
   have hbase : r ≫ G.arrowsToBase.hom = b := by
     rw [← congrArg (fun f : G.arrows ⟶ B => f.hom) G.target_over]
-    change r ≫ G.target.hom ≫ G.objectsToBase.hom = b
+    show r ≫ G.target.hom ≫ G.objectsToBase.hom = b
     rw [← Category.assoc, key _ _ ht]
-    exact x.property
+    exact x.2
   exact ⟨⟨r, hbase⟩, by simpa using key _ _ ht, by simpa using key _ _ hs⟩
 
 /-- **Stacks 043X.** The pre-relation cut out by the target and source morphisms of a groupoid
@@ -213,17 +212,17 @@ theorem groupoidPreRelation_isPreEquivalenceRelation
   let P := Classical.choice (G.pointwiseGroupoid (Opposite.op T))
   let arrowOfRel : ∀ {x y : TestPoint T b (Over.mk G.objectsToBase.hom)},
       (groupoidPreRelation G).Rel b x y →
-        @Quiver.Hom _ P.groupoid.toCategory.toQuiver (yonedaEquiv y.val) (yonedaEquiv x.val) :=
-    fun {x y} h => (P.arrowEquiv (yonedaEquiv y.val) (yonedaEquiv x.val)).symm
-      ⟨yonedaEquiv (Classical.choose h).val,
+        @Quiver.Hom _ P.groupoid.toCategory.toQuiver (yonedaEquiv y.1) (yonedaEquiv x.1) :=
+    fun {x y} h => (P.arrowEquiv (yonedaEquiv y.1) (yonedaEquiv x.1)).symm
+      ⟨yonedaEquiv (Classical.choose h).1,
         by simpa [yonedaEquiv_comp] using congrArg yonedaEquiv (Classical.choose_spec h).2,
         by simpa [yonedaEquiv_comp] using congrArg yonedaEquiv (Classical.choose_spec h).1⟩
   refine ⟨fun x => ?_, fun {x y} h => ?_, fun {x y z} hxy hyz => ?_⟩
-  · exact groupoidPreRelation_rel_of_arrow x x (P.arrowEquiv (yonedaEquiv x.val) (yonedaEquiv x.val)
-      (@CategoryStruct.id _ P.groupoid.toCategory.toCategoryStruct (yonedaEquiv x.val)))
-  · exact groupoidPreRelation_rel_of_arrow y x (P.arrowEquiv (yonedaEquiv x.val) (yonedaEquiv y.val)
+  · exact groupoidPreRelation_rel_of_arrow x x (P.arrowEquiv (yonedaEquiv x.1) (yonedaEquiv x.1)
+      (@CategoryStruct.id _ P.groupoid.toCategory.toCategoryStruct (yonedaEquiv x.1)))
+  · exact groupoidPreRelation_rel_of_arrow y x (P.arrowEquiv (yonedaEquiv x.1) (yonedaEquiv y.1)
       (@Groupoid.inv _ P.groupoid _ _ (arrowOfRel h)))
-  · exact groupoidPreRelation_rel_of_arrow x z (P.arrowEquiv (yonedaEquiv z.val) (yonedaEquiv x.val)
+  · exact groupoidPreRelation_rel_of_arrow x z (P.arrowEquiv (yonedaEquiv z.1) (yonedaEquiv x.1)
       (@CategoryStruct.comp _ P.groupoid.toCategory.toCategoryStruct _ _ _
         (arrowOfRel hyz) (arrowOfRel hxy)))
 

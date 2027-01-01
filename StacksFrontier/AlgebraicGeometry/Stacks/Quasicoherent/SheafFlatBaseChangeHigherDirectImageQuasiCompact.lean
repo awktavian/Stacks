@@ -46,6 +46,10 @@ asks for two inputs, both supplied here:
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
+
 universe u w
 
 namespace AlgebraicGeometry.Stack.AlgebraicStacks

@@ -2,7 +2,6 @@ module
 
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.TensorExactnessSheafify
 public import StacksFrontier.Topology.Sheaves.Modules.LocallyFree
-public import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-!
 # Finite local freeness is local on the base

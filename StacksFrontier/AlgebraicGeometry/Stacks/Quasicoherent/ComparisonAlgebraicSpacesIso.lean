@@ -51,18 +51,18 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (r : 𝒳 ⥤ BigFppfOver B S hS)
   (hp : p.IsFiberedInGroupoids) (hq : q.IsFiberedInGroupoids)
   (eU : StacksRepresentableCFG.EquivalenceOver p
-    (presheafOfCategories (U.obj ⋙ typeToCat)).p)
+    (presheafOfCategories (U.1 ⋙ typeToCat)).p)
   (eV : StacksRepresentableCFG.EquivalenceOver q
-    (presheafOfCategories (V.obj ⋙ typeToCat)).p)
+    (presheafOfCategories (V.1 ⋙ typeToCat)).p)
   (a : 𝒰 ⥤ 𝒱) (f : 𝒰 ⥤ 𝒳) (g : 𝒱 ⥤ 𝒳)
   (hf : p.IsFibredOneMorphism r f) (hg : q.IsFibredOneMorphism r g)
   (φ : a ⋙ g ≅ f) (aSpace : U ⟶ V)
-  (ha : schemeChartFunctor B S hS U.obj p eU ⋙ a ≅
-    CostructuredArrow.map aSpace.hom ⋙ schemeChartFunctor B S hS V.obj q eV)
+  (ha : schemeChartFunctor B S hS U.1 p eU ⋙ a ≅
+    CostructuredArrow.map aSpace.hom ⋙ schemeChartFunctor B S hS V.1 q eV)
   (hr : r.IsFiberedInGroupoids)
   (hφ : ∀ X : 𝒰, r.IsHomLift (𝟙 (r.obj (f.obj X))) (φ.inv.app X))
-  (hab : ∀ Z : CostructuredArrow yoneda U.obj,
-    q.IsHomLift (𝟙 (q.obj (a.obj ((schemeChartFunctor B S hS U.obj p eU).obj Z))))
+  (hab : ∀ Z : CostructuredArrow yoneda U.1,
+    q.IsHomLift (𝟙 (q.obj (a.obj ((schemeChartFunctor B S hS U.1 p eU).obj Z))))
       (ha.hom.app Z))
 
 /-- **The comparison map of equation 076R on the canonical sections of the inverse image.**  On
@@ -71,7 +71,7 @@ section `s` of `g^*ℱ|_{V_étale}` over the chart of `V` of a diagram `d` of é
 `c_φ` is the restriction of `s` along `AlgebraicGeometry.Space.comparisonMorphism`. -/
 theorem comparisonAlgebraicSpacesModules_chartSection
     (ℱ : inheritedEtaleModules.{u, v'', w'', u} B S hS r hr)
-    (d : ChartDiagram B S hS U.obj V.obj aSpace.hom)
+    (d : ChartDiagram B S hS U.1 V.1 aSpace.hom)
     (s : (etaleRestrictedModuleInverseImage B S hS q r hq hr eV g hg ℱ).val.obj (op d.V)) :
     (comparisonAlgebraicSpacesModules B S hS p q r hp hq eU eV a f g hf hg φ aSpace ha hr hφ hab
         ℱ).val.app (op d.U)
@@ -80,12 +80,12 @@ theorem comparisonAlgebraicSpacesModules_chartSection
       ℱ.val.map (comparisonMorphism B S hS p q eU eV a f g φ aSpace ha d).op s := by
   rw [← modulePullbackUnitSection_eq_modulePullbackChartSection,
     ← modulePullbackHomFMap_app]
-  change (modulePushforwardHomFMap B S hS aSpace _ _
+  show (modulePushforwardHomFMap B S hS aSpace _ _
     ((modulePullbackAdjunction B S hS aSpace).homEquiv _ _
       (comparisonAlgebraicSpacesModules B S hS p q r hp hq eU eV a f g hf hg φ aSpace ha hr hφ
         hab ℱ))).app d s = _
   rw [comparisonAlgebraicSpacesModules_adjoint]
-  change (modulePushforwardHomFMap B S hS aSpace _ _ (moduleFMapHom B S hS aSpace _ _ _)).app d s
+  show (modulePushforwardHomFMap B S hS aSpace _ _ (moduleFMapHom B S hS aSpace _ _ _)).app d s
     = _
   rw [modulePushforwardHomFMap_moduleFMapHom]
   rfl
@@ -94,9 +94,8 @@ theorem comparisonAlgebraicSpacesModules_chartSection
 functions on the object `f(u_U W)` of `𝒳`, as a ring isomorphism: the component of
 `AlgebraicGeometry.Space.etaleChartStructureHom`, which is pullback of functions along an
 `eqToHom`. -/
-noncomputable def etaleChartStructureRingEquiv (W : SmallEtale B S hS U.obj) :
-    ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS U.obj U.property).O)).obj.obj
+noncomputable def etaleChartStructureRingEquiv (W : SmallEtale B S hS U.1) :
+    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS U.1 U.2).O)).obj.obj
         (op W) ≃+*
       (FibredSite.ringStructureSheafCore B S hS r hr .etale).obj.obj
         (op ((etaleChartToFibred B S hS p eU f).obj W)) :=
@@ -121,12 +120,12 @@ noncomputable def etaleChartStructureRingEquiv (W : SmallEtale B S hS U.obj) :
 /-- An étale chart `W` of `U` lying over an affine scheme maps to an object of `𝒳` lying over an
 affine scheme. -/
 private theorem isAffine_etaleChartToFibred (hf : p.IsFibredOneMorphism r f)
-    (W : SmallEtale B S hS U.obj)
-    (hW : IsAffine ((SmallEtale.toOver B S hS U.obj ⋙ BigFppfOver.toScheme B S hS).obj W)) :
+    (W : SmallEtale B S hS U.1)
+    (hW : IsAffine ((SmallEtale.toOver B S hS U.1 ⋙ BigFppfOver.toScheme B S hS).obj W)) :
     IsAffine ((r ⋙ BigFppfOver.toScheme B S hS).obj
       ((etaleChartToFibred B S hS p eU f).obj W)) := by
   have h := Functor.congr_obj (etaleChartToFibred_comp B S hS p r eU f hf) W
-  change IsAffine ((BigFppfOver.toScheme B S hS).obj (r.obj _))
+  show IsAffine ((BigFppfOver.toScheme B S hS).obj (r.obj _))
   rw [show r.obj _ = _ from h]
   exact hW
 
@@ -148,9 +147,9 @@ theorem bijective_comparisonAlgebraicSpacesModules_app
       Function.Bijective (Stacks.PresheafOfModules.restrictionBaseChange.{v'', w'', u, u}
         (R := (r ⋙ BigFppfOver.toScheme B S hS).op ⋙ Scheme.Γ) ℱ.val k.op))
     (hqc : (etaleRestrictedModuleInverseImage B S hS q r hq hr eV g hg ℱ).IsQuasicoherentOnSite)
-    (d : ChartDiagram B S hS U.obj V.obj aSpace.hom)
-    (hU : IsAffine ((SmallEtale.toOver B S hS U.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (hV : IsAffine ((SmallEtale.toOver B S hS V.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
+    (d : ChartDiagram B S hS U.1 V.1 aSpace.hom)
+    (hU : IsAffine ((SmallEtale.toOver B S hS U.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (hV : IsAffine ((SmallEtale.toOver B S hS V.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
     Function.Bijective ((comparisonAlgebraicSpacesModules B S hS p q r hp hq eU eV a f g hf hg φ
       aSpace ha hr hφ hab ℱ).val.app (op d.U)) := by
   let G := etaleRestrictedModuleInverseImage B S hS q r hq hr eV g hg ℱ
@@ -181,7 +180,9 @@ theorem bijective_comparisonAlgebraicSpacesModules_app
   have hkey : ∀ z, (c.val.app (op d.U)).hom (modulePullbackChartBaseChange B S hS aSpace G d z) =
       (Stacks.PresheafOfModules.restrictionBaseChange (R := R) ℱ.val k.op).hom (T z) := by
     intro z
-    induction z using TensorProduct.inductionOn with
+    induction z using TensorProduct.induction_on with
+    | zero => exact (congrArg _ (map_zero _)).trans ((map_zero _).trans
+        ((congrArg _ (map_zero T)).trans (map_zero _)).symm)
     | tmul t s =>
       refine Eq.trans ?_ (Stacks.PresheafOfModules.restrictionBaseChange_tmul (R := R) ℱ.val k.op
         (β t) s).symm

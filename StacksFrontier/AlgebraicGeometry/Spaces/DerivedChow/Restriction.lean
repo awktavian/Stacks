@@ -57,10 +57,6 @@ pullbacks gives `R(c|_W)_* Lb^*K`. As `W` is étale over `X`, `Lb^*K` is the res
 * [Stacks Project, Tag 08IN](https://stacks.math.columbia.edu/tag/08IN)
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -69,23 +65,13 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 attribute [local instance 10000] HasDerivedCategory.standard
 
 open DerivedChow
-
-/-- Pullbacks of presheaves on the big fppf site over `S`, given directly: instance search for
-them times out under Lean v4.35.0. These are `local` (not `private`) instances, with names unique
-to this file, because public statements below use them. -/
-local instance (priority := high) hasPullbacks_presheaf_derivedChowRestriction
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-local instance (priority := high) hasPullback_presheaf_derivedChowRestriction
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  (hasPullbacks_presheaf_derivedChowRestriction B S hS).has_limit _
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -158,8 +144,7 @@ def restrictSinglePushforwardIso (hi : IsClosedImmersion B S hS i.hom)
     (isPullback_overOpenToProductOver i v)
     (isEtale_of_isOpenImmersion B S hS (isOpenImmersion_productOverι v hv))
     (isOpenImmersion_productOverι v hv).rep
-    ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Z.obj Z.property) 0).obj
-        (structureModule Z))
+    ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Z.1 Z.2) 0).obj (structureModule Z))
   (smallEtaleDerivedModulePullback B S hS (productOverι X n hP v)).mapIso
       (derivedModulePushforwardStructureModuleIso B S hS i
         (isAffineHom_of_isClosedImmersion B S hS _ hi)).symm ≪≫
@@ -172,7 +157,7 @@ end DerivedChow
 
 namespace DerivedChowDatum
 
-variable {X : AlgebraicSpaces B S hS} {x : points B S hS X.obj} (D : DerivedChowDatum X x)
+variable {X : AlgebraicSpaces B S hS} {x : points B S hS X.1} (D : DerivedChowDatum X x)
 
 /-- **Stacks 0CTS, first assertion.** For `X` of finite presentation over `S`, the closed
 immersion `c|_W : W ⟶ V` is of finite presentation. -/
@@ -181,10 +166,10 @@ theorem isFinitePresentation_overOpenToOpen
     (hfp : IsFinitePresentation B S hS (toBase B S hS X).hom) :
     IsFinitePresentation B S hS (overOpenToOpen D.i D.v).hom := by
   have hq : IsFinitePresentation B S hS (productSnd X D.n D.contains).hom :=
-    isFinitePresentation_pullback_snd B S hS _ _ X.property (isAlgebraicSpace_yoneda _ _ _ _)
+    isFinitePresentation_pullback_snd B S hS _ _ X.2 (isAlgebraicSpace_yoneda _ _ _ _)
       (isAlgebraicSpace_yoneda _ _ _ _) hfp
   have hc : IsFinitePresentation B S hS (D.i ≫ productSnd X D.n D.contains).hom :=
-    isFinitePresentation_comp B S hS D.Z.property (product B S hS X D.n D.contains).property
+    isFinitePresentation_comp B S hS D.Z.2 (product B S hS X D.n D.contains).2
       (isAlgebraicSpace_yoneda _ _ _ _) _ _ D.isFinitePresentation_i hq
   exact (isFinitePresentation_isStableUnderBaseChange B S hS).of_isPullback
     (isPullback_overOpen D.i D.v) hc
@@ -234,7 +219,7 @@ theorem nonempty_restrict_derivedPushforward_tensor_iso
   have := isIso_smallEtaleProjectionFormulaMapSnd B S hS i'
     (isQuasiCompact_of_isClosedImmersion' B S hS hi'cl)
     (isQuasiSeparated_of_isClosedImmersion B S hS hi'cl) N hN OW
-    (derivedStructureSheaf B S hS W.obj W.property).property
+    (derivedStructureSheaf B S hS W.1 W.2).property
   let e₈ := asIso (smallEtaleProjectionFormulaMapSnd i' N OW)
   let e₉ : ((smallEtaleDerivedTensor B S hS W).obj
       ((smallEtaleDerivedModulePullback B S hS i').obj N)).obj OW ≅

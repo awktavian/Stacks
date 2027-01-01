@@ -94,16 +94,15 @@ with no transport at all. `pullbackComparison` is `restrictComparison` precompos
 whiskering of `Scheme.Modules.restrictFunctorIsoPullback`, so the square there is obtained by
 conjugating the top arrow with that one isomorphism, which is `conjugated_square`.
 
-**Two deliberate unfolding lemmas, and why they are not redundant.** `pullbackComparison_app`
-and `pullbackTwistTop_eq` both hold definitionally (the first is assembled from smaller `rfl`s,
-for the reason given in its docstring), and the final theorem could in principle be a single
+**Two deliberate `rfl` lemmas, and why they are not redundant.** `pullbackComparison_app` and
+`pullbackTwistTop_eq` both hold by `rfl`, and the final theorem could in principle be a single
 `exact`. It cannot in practice: that term makes the **kernel** delta-unfold
 `Stacks.SectionRingProjQuasicoherent.pullbackTildeFunctor` underneath the projection `.obj`,
 inside the implicit object arguments of `⊗ₘ`, at three corners simultaneously, and that
 exceeds the kernel's budget (`(kernel) deterministic timeout`; the file builds in
 ~180s without the declaration and fails after ~353s with it). Each of the unfoldings is cheap in
 isolation, so they are performed one at a time: `pullbackTildeCrossIso` pays for the object
-spelling once, at an `Iso` type, and the two lemmas are then rewritten into the goal
+spelling once, at an `Iso` type, and the two `rfl` lemmas are then rewritten into the goal
 propositionally before the `exact`. No `set_option` is available in this tree to raise the
 limit.
 
@@ -330,8 +329,7 @@ end Conjugate
 section Scheme
 
 attribute [local instance] Stacks.SheafOfModules.monoidalCategoryPresheafOfModules
-  Stacks.SheafOfModules.symmetricCategoryPresheafOfModules
-  Stacks.SheafInternalHom.isMonoidal_localIso
+  Stacks.SheafOfModules.symmetricCategoryPresheafOfModules Stacks.SheafInternalHom.isMonoidal_localIso
   Stacks.SheafInternalHom.isLocalization_sheafify Stacks.SheafInternalHom.monoidalCategory
   Stacks.SheafInternalHom.sheafifyMonoidal Stacks.SheafInternalHom.braidedCategory
   Stacks.SheafInternalHom.schemeMonoidalCategory
@@ -402,29 +400,12 @@ omit [(Scheme.Modules.restrictFunctor (projHomOfIsAmple L hL)).Monoidal]
 is the definition of `Stacks.SectionRingProjQuasicoherent.pullbackComparison` read at an object;
 `IsOpenImmersion` is a `Prop` class, so the instance supplied by the binder here and the one
 `pullbackComparison` derives internally from
-`Stacks.SectionRingProjImmersion.isOpenImmersion_projHomOfIsAmple` are interchangeable.
-
-The identity holds by `rfl`, but the kernel cannot check it as a single `rfl`, so it is assembled
-from small ones: one between the natural transformations, where the kernel meets the two
-instances as arguments of `restrictComparison` and `restrictFunctorIsoPullback` and identifies
-them by proof irrelevance, and one unfolding `pullbackTildeCrossIso`, joined by Mathlib's `app`
-and `symm` lemmas. Checked as one `rfl`, or with `crossIso`'s equation lemma, the comparison of
-`(pullbackTildeCrossIso L hL F).hom` with the component of `restrictFunctorIsoPullback` makes the
-kernel evaluate the homogeneous-localization arithmetic of the sections over `Proj`, past its
-budget. -/
+`Stacks.SectionRingProjImmersion.isOpenImmersion_projHomOfIsAmple` are interchangeable and the
+identity is `rfl`. -/
 theorem pullbackComparison_app
     (c : tildeFunctor L ⟶ Scheme.Modules.pushforward (projHomOfIsAmple L hL)) (F : X.Modules) :
     (pullbackComparison L hL c).app F
-      = (pullbackTildeCrossIso L hL F).hom ≫ (restrictComparison L hL c).app F := by
-  have h : pullbackComparison L hL c =
-      (Functor.isoWhiskerLeft (tildeFunctor L)
-        (Scheme.Modules.restrictFunctorIsoPullback (projHomOfIsAmple L hL))).inv ≫
-        restrictComparison L hL c := rfl
-  have hc : pullbackTildeCrossIso L hL F =
-      ((Scheme.Modules.restrictFunctorIsoPullback (projHomOfIsAmple L hL)).app
-        ((tildeFunctor L).obj F)).symm := rfl
-  rw [h, NatTrans.comp_app, Functor.isoWhiskerLeft_inv, Functor.whiskerLeft_app, hc,
-    Iso.symm_hom, Iso.app_inv]
+      = (pullbackTildeCrossIso L hL F).hom ≫ (restrictComparison L hL c).app F :=
   rfl
 
 /-- **Stacks Tag 01QK's top arrow, constructed.** The pullback of Equation 01MQ's multiplication

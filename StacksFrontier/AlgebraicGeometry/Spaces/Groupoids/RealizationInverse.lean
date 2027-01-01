@@ -67,8 +67,8 @@ private theorem inverseArrow_eq_of_compose_eq_identity {J : Type u} [Category.{v
   let E := G.evaluationArrowEquiv T x x
   let α : x ⟶ y := E₁.symm ⟨a, rfl, rfl⟩
   let β : y ⟶ x := E₂.symm ⟨b, hs, ht⟩
-  have ha : (E₁ α).val = a := congrArg Subtype.val (E₁.apply_symm_apply _)
-  have hb : (E₂ β).val = b := congrArg Subtype.val (E₂.apply_symm_apply _)
+  have ha : (E₁ α).1 = a := congrArg Subtype.val (E₁.apply_symm_apply _)
+  have hb : (E₂ β).1 = b := congrArg Subtype.val (E₂.apply_symm_apply _)
   have hcongr : ∀ (b' a' : G.arrows.obj T), b' = b → a' = a →
       ∀ h : G.source.app T b' = G.target.app T a',
         G.compose T b' a' h = G.compose T b a hs := by
@@ -85,7 +85,7 @@ private theorem inverseArrow_eq_of_compose_eq_identity {J : Type u} [Category.{v
       _ = Groupoid.inv α ≫ α ≫ β := Category.assoc _ _ _
       _ = Groupoid.inv α ≫ 𝟙 x := by rw [hαβ]
       _ = Groupoid.inv α := Category.comp_id _
-  change (E₂ (Groupoid.inv α)).val = b
+  show (E₂ (Groupoid.inv α)).1 = b
   rw [← hinv]
   exact hb
 

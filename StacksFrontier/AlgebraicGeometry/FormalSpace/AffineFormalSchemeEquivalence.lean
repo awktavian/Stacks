@@ -93,7 +93,7 @@ private theorem exists_le_isOpen_ideal_not_mem [T2Space A] {a : A} (ha : a ≠ 0
 /-- Two elements of an admissible topological ring with the same image in `A/I` for every ideal
 of definition `I` are equal. -/
 theorem eq_of_forall_idealsOfDefinition (hA : TopologicalRing.IsAdmissible A) {a b : A}
-    (h : ∀ I : IdealsOfDefinition A, Ideal.Quotient.mk I.val a = Ideal.Quotient.mk I.val b) :
+    (h : ∀ I : IdealsOfDefinition A, Ideal.Quotient.mk I.1 a = Ideal.Quotient.mk I.1 b) :
     a = b := by
   have : T2Space A := hA.2.1
   by_contra hne
@@ -105,7 +105,7 @@ theorem eq_of_forall_idealsOfDefinition (hA : TopologicalRing.IsAdmissible A) {a
 /-- Two elements of a weakly admissible topological ring with the same image in `A/J` for every
 weak ideal of definition `J` are equal. -/
 theorem eq_of_forall_weakIdeals (hA : TopologicalRing.IsWeaklyAdmissible A) {a b : A}
-    (h : ∀ J : WeakIdeals A, Ideal.Quotient.mk J.val a = Ideal.Quotient.mk J.val b) : a = b := by
+    (h : ∀ J : WeakIdeals A, Ideal.Quotient.mk J.1 a = Ideal.Quotient.mk J.1 b) : a = b := by
   have : T2Space A := hA.2.2
   by_contra hne
   obtain ⟨I₀, hI₀⟩ := hA.1
@@ -141,7 +141,7 @@ theorem mk_lt_cutoff_of_contains_sigmaSpec (hA : TopologicalRing.IsAdmissible A)
   let pt : ∀ I : IdealsOfDefinition A, A →
       (Spec (spfQuotient A I) ⟶ Stacks.Sites.affineLineOverInt.{u}) := fun I a =>
     (e.app (op (Spec (spfQuotient A I)))).hom
-      ((Scheme.ΓSpecIso (spfQuotient A I)).inv (Ideal.Quotient.mk I.val a))
+      ((Scheme.ΓSpecIso (spfQuotient A I)).inv (Ideal.Quotient.mk I.1 a))
   have hinj : Function.Injective fun a : A =>
       (Sigma.desc fun I => pt I a : X ⟶ Stacks.Sites.affineLineOverInt.{u}) := by
     intro a b hab
@@ -217,7 +217,7 @@ def presentationStageFunction (P : WeakIdealColimitPresentation B S hS A X) (J :
     (globalFunctionsFppfSheaf B S hS).obj.obj
       (op ((BigAffineFppf.inclusion B S hS).obj (P.diagram.obj J))) :=
   ULift.up (Scheme.Γ.map (P.quotientIso J).hom.op
-    ((Scheme.ΓSpecIso (.of (A ⧸ J.val))).inv (Ideal.Quotient.mk J.val a)))
+    ((Scheme.ΓSpecIso (.of (A ⧸ J.1))).inv (Ideal.Quotient.mk J.1 a)))
 
 omit [IsTopologicalRing A] [IsLinearTopology A A] in
 /-- The global functions of a presentation given by `a ∈ A` are compatible with the transition
@@ -229,15 +229,15 @@ theorem globalFunctions_map_presentationStageFunction
         (presentationStageFunction P K a) =
       presentationStageFunction P J a := by
   set g := (BigAffineFppf.toScheme B S hS).map (P.diagram.map f)
-  set φ := CommRingCat.ofHom (Ideal.Quotient.factor (show K.val ≤ J.val from leOfHom f))
+  set φ := CommRingCat.ofHom (Ideal.Quotient.factor (show K.1 ≤ J.1 from leOfHom f))
   have e₁ : Scheme.Γ.map (g ≫ (P.quotientIso K).hom).op =
       Scheme.Γ.map ((P.quotientIso J).hom ≫ Spec.map φ).op := by
     rw [P.quotientIso_natural f]
   rw [op_comp, op_comp, Functor.map_comp, Functor.map_comp] at e₁
   have e₂ := ConcreteCategory.congr_hom e₁
-    ((Scheme.ΓSpecIso (.of (A ⧸ K.val))).inv (Ideal.Quotient.mk K.val a))
+    ((Scheme.ΓSpecIso (.of (A ⧸ K.1))).inv (Ideal.Quotient.mk K.1 a))
   have e₃ := ConcreteCategory.congr_hom (Scheme.ΓSpecIso_inv_naturality φ)
-    (Ideal.Quotient.mk K.val a)
+    (Ideal.Quotient.mk K.1 a)
   exact congrArg ULift.up (e₂.trans
     (congrArg (ConcreteCategory.hom (Scheme.Γ.map (P.quotientIso J).hom.op)) e₃.symm))
 
@@ -271,7 +271,7 @@ theorem injective_presentationFunction (hA : TopologicalRing.IsWeaklyAdmissible 
   refine eq_of_forall_weakIdeals hA fun J => ?_
   have hι : ∀ c : A, (Sheaf.sectionEquiv τ).symm (presentationStageFunction P J c) =
       colimit.ι _ J ≫ P.colimitIso.inv ≫ presentationFunction P c := fun c => by
-    change _ = colimit.ι _ J ≫ P.colimitIso.inv ≫ P.colimitIso.hom ≫
+    show _ = colimit.ι _ J ≫ P.colimitIso.inv ≫ P.colimitIso.hom ≫
       colimit.desc _ (presentationCocone P c)
     rw [Iso.inv_hom_id_assoc]
     exact (colimit.ι_desc (presentationCocone P c) J).symm
@@ -280,7 +280,7 @@ theorem injective_presentationFunction (hA : TopologicalRing.IsWeaklyAdmissible 
     rw [hι, hι, hab]
   have h4 := congrArg ULift.down ((Sheaf.sectionEquiv τ).symm.injective h3)
   have h5 := (ConcreteCategory.bijective_of_isIso (Scheme.Γ.map (P.quotientIso J).hom.op)).1 h4
-  exact (ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso (.of (A ⧸ J.val))).inv).1 h5
+  exact (ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso (.of (A ⧸ J.1))).inv).1 h5
 
 /-- A weakly admissible topological ring presenting an fppf sheaf which satisfies the
 set-theoretic condition of Stacks 0AIS is smaller than the cutoff of the site.
@@ -353,7 +353,7 @@ spectrum lies in the site, and the structure morphisms are the unique ones. -/
 def quotientSystemOfIsTerminal (hterm : IsTerminal S) (hAc : #A < B.cutoff) :
     QuotientSystem B S hS A where
   inSite J := by
-    change (Spec (.of (A ⧸ J.val))).size < B.cutoff
+    change (Spec (.of (A ⧸ J.1))).size < B.cutoff
     rw [Scheme.size_Spec]
     exact max_lt B.aleph0_lt_cutoff
       ((mk_le_of_surjective Ideal.Quotient.mk_surjective).trans_lt hAc)

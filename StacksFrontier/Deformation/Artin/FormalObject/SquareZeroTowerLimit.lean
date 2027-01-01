@@ -65,7 +65,7 @@ inclusion `A → A[∏ Mₙ]`. -/
 theorem difference_comp_limitIncl :
     (difference f hf hsq).comp (limitIncl f) =
       (TrivSqZeroExt.inlHom (R 0) (kernelProduct f hf hsq)).comp (limitBase f) :=
-  RingHom.ext fun r => (difference_eq_inl_iff f hf hsq (limitIncl f r)).2 r.property
+  RingHom.ext fun r => (difference_eq_inl_iff f hf hsq (limitIncl f r)).2 r.2
 
 /-- **`lim Rₙ = R̃ ×_{A[∏ Mₙ]} A`.** The inverse limit is the fibre product of the difference map
 `R̃ → A[∏ Mₙ]` and the inclusion `A → A[∏ Mₙ]`. -/
@@ -109,7 +109,7 @@ public theorem contains_limit : B.Contains (Spec (.of (limit f))) :=
 
 /-- The map from `R` to `lim Rₙ`, `r ↦ (β₀ r, β₁ r, …)`. -/
 public def limitBaseMap : Λ.ring →+* limit f :=
-  (RingHom.pi β).codRestrict (limit f) fun l n => by
+  (Pi.ringHom β).codRestrict (limit f) fun l n => by
     change f n (β (n + 1) l) = β n l
     rw [← RingHom.comp_apply, hβ]
 

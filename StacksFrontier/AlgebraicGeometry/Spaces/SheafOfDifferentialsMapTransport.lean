@@ -86,10 +86,10 @@ to the derivation of Stacks 04CX.
 This is naturality of the hom-set bijection of `f^* ⊣ f_*` in its left argument, and nothing
 else: the transpose of `f^*j ≫ r` is `j` followed by the transpose of `r`. -/
 theorem isSheafOfDifferentialsMap_map_comp (f : X' ⟶ X) (p : X ⟶ Y) (p' : X' ⟶ Y')
-    {M : Modules.{u, u} B S hS X.obj X.property}
+    {M : Modules.{u, u} B S hS X.1 X.2}
     (j : sheafOfDifferentials B S hS p ⟶ M)
     (r : (modulePullback B S hS f).obj M ⟶ sheafOfDifferentials B S hS p')
-    (h : ∀ (U : (SmallEtale B S hS X.obj)ᵒᵖ) (t : (structureRingSheaf B S hS X).obj.obj U),
+    (h : ∀ (U : (SmallEtale B S hS X.1)ᵒᵖ) (t : (structureRingSheaf B S hS X).obj.obj U),
       (((modulePullbackAdjunction B S hS f).homEquiv M
           (sheafOfDifferentials B S hS p') r).val.app U).hom
           ((j.val.app U).hom ((universalDerivation B S hS p).d t)) =
@@ -112,10 +112,10 @@ exactly that `d_{X'/Y'}` followed by `k` is `d_{X'/Y''}`. -/
 theorem modulePushforward_map_pushforwardUniversalDerivationHom (f : X' ⟶ X) (p' : X' ⟶ Y')
     (p'' : X' ⟶ Y'')
     (k : sheafOfDifferentials B S hS p' ⟶ sheafOfDifferentials B S hS p'')
-    (hk : ∀ (V : (SmallEtale B S hS X'.obj)ᵒᵖ) (y : (structureRingSheaf B S hS X').obj.obj V),
+    (hk : ∀ (V : (SmallEtale B S hS X'.1)ᵒᵖ) (y : (structureRingSheaf B S hS X').obj.obj V),
       (k.val.app V).hom ((universalDerivation B S hS p').d y) =
         (universalDerivation B S hS p'').d y)
-    (U : (SmallEtale B S hS X.obj)ᵒᵖ) (t : (structureRingSheaf B S hS X).obj.obj U) :
+    (U : (SmallEtale B S hS X.1)ᵒᵖ) (t : (structureRingSheaf B S hS X).obj.obj U) :
     (((modulePushforward B S hS f).map k).val.app U).hom
         ((pushforwardUniversalDerivationHom B S hS f p').hom.app U t) =
       (pushforwardUniversalDerivationHom B S hS f p'').hom.app U t := by
@@ -149,7 +149,7 @@ theorem IsSheafOfDifferentialsMap.comp_right (f : X' ⟶ X) (p : X ⟶ Y) (p' : 
       sheafOfDifferentials B S hS p'}
     (hc : IsSheafOfDifferentialsMap B S hS f p p' c)
     (k : sheafOfDifferentials B S hS p' ⟶ sheafOfDifferentials B S hS p'')
-    (hk : ∀ (V : (SmallEtale B S hS X'.obj)ᵒᵖ) (y : (structureRingSheaf B S hS X').obj.obj V),
+    (hk : ∀ (V : (SmallEtale B S hS X'.1)ᵒᵖ) (y : (structureRingSheaf B S hS X').obj.obj V),
       (k.val.app V).hom ((universalDerivation B S hS p').d y) =
         (universalDerivation B S hS p'').d y) :
     IsSheafOfDifferentialsMap B S hS f p p'' (c ≫ k) := by
@@ -169,7 +169,7 @@ theorem IsSheafOfDifferentialsMap.map_comp (f : X' ⟶ X) (p : X ⟶ Y)
       sheafOfDifferentials B S hS p'}
     (hr : IsSheafOfDifferentialsMap B S hS f p₁ p' r)
     (j : sheafOfDifferentials B S hS p ⟶ sheafOfDifferentials B S hS p₁)
-    (hj : ∀ (U : (SmallEtale B S hS X.obj)ᵒᵖ) (t : (structureRingSheaf B S hS X).obj.obj U),
+    (hj : ∀ (U : (SmallEtale B S hS X.1)ᵒᵖ) (t : (structureRingSheaf B S hS X).obj.obj U),
       (j.val.app U).hom ((universalDerivation B S hS p).d t) =
         (universalDerivation B S hS p₁).d t) :
     IsSheafOfDifferentialsMap B S hS f p p' ((modulePullback B S hS f).map j ≫ r) :=
@@ -187,11 +187,11 @@ theorem universalDerivation_sharpIsoInv (p : X ⟶ Y) (q : X ⟶ Z)
     (e : inverseImageStructureSheaf B S hS q ≅ inverseImageStructureSheaf B S hS p)
     (he : e.hom ≫ structureSharpInverseImage B S hS p =
       structureSharpInverseImage B S hS q)
-    {W : (SmallEtale B S hS X.obj)ᵒᵖ} (x : (structureRingSheaf B S hS X).obj.obj W) :
+    {W : (SmallEtale B S hS X.1)ᵒᵖ} (x : (structureRingSheaf B S hS X).obj.obj W) :
     (((sharpIsoInv B S hS p q e he).val.app W).hom)
         ((universalDerivation B S hS q).d x) =
       (universalDerivation B S hS p).d x :=
-  PresheafOfModulesOfCommRing.Derivation.congr_d
+  PresheafOfModules.Derivation.congr_d
     ((differentialsHomEquiv B S hS q (sheafOfDifferentials B S hS p)).apply_symm_apply
       ((universalDerivation B S hS p).precompBase e.hom.hom
         (sharpFactorHom B S hS p q e he))) x
@@ -212,7 +212,7 @@ def etaleBaseDifferentialsIso :
 /-- The étale-base identification carries the universal `W`-derivation to the universal
 `Z`-derivation of the same local section. -/
 theorem universalDerivation_etaleBaseDifferentialsIso_hom
-    (T : (SmallEtale B S hS V.obj)ᵒᵖ) (x : (structureRingSheaf B S hS V).obj.obj T) :
+    (T : (SmallEtale B S hS V.1)ᵒᵖ) (x : (structureRingSheaf B S hS V).obj.obj T) :
     (((etaleBaseDifferentialsIso B S hS q cw hcw).hom.val.app T).hom)
         ((universalDerivation B S hS q).d x) =
       (universalDerivation B S hS (q ≫ cw)).d x :=
@@ -223,7 +223,7 @@ theorem universalDerivation_etaleBaseDifferentialsIso_hom
 /-- The étale-base identification carries the universal `Z`-derivation back to the universal
 `W`-derivation of the same local section. -/
 theorem universalDerivation_etaleBaseDifferentialsIso_inv
-    (T : (SmallEtale B S hS V.obj)ᵒᵖ) (x : (structureRingSheaf B S hS V).obj.obj T) :
+    (T : (SmallEtale B S hS V.1)ᵒᵖ) (x : (structureRingSheaf B S hS V).obj.obj T) :
     (((etaleBaseDifferentialsIso B S hS q cw hcw).inv.val.app T).hom)
         ((universalDerivation B S hS (q ≫ cw)).d x) =
       (universalDerivation B S hS q).d x :=

@@ -29,7 +29,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X' Y' : AlgebraicSpaces B S hS} (g : X' ⟶ Y') (Y : ClosedSubspaces B S hS Y'.obj)
+    {X' Y' : AlgebraicSpaces B S hS} (g : X' ⟶ Y') (Y : ClosedSubspaces B S hS Y'.1)
 
 /-! ### Condition (1) read at an arbitrary cartesian square -/
 
@@ -44,32 +44,32 @@ through the inclusion of `Y`, so its range lies in `Y` and `X` lies in the inver
 other is the lift through the fibre product of the canonical square
 `AlgebraicGeometry.Space.conormalEtaleRestrictionSquare`, which exhibits the inclusion of
 `g⁻¹(Y)` as factoring through the inclusion of `X`. -/
-theorem eq_preimageSubspace_of_isPullback_subspaceInclusion (X : ClosedSubspaces B S hS X'.obj)
-    (f : (⟨X.val.toFunctor, X.property.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS))
+theorem eq_preimageSubspace_of_isPullback_subspaceInclusion (X : ClosedSubspaces B S hS X'.1)
+    (f : (⟨X.1.toFunctor, X.2.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS))
     (sq : IsPullback (subspaceInclusion B S hS X' X) f g
       (subspaceInclusion B S hS Y' Y)) :
     X = preimageSubspace B S hS g Y := by
   refine Subtype.ext (le_antisymm ?_ ?_)
-  · have hw : X.val.ι ≫ g.hom = f.hom ≫ Y.val.ι := congrArg (fun m => m.hom) sq.w
-    have h1 : Subfunctor.range (X.val.ι ≫ g.hom) ≤ Y.val := by
+  · have hw : X.1.ι ≫ g.hom = f.hom ≫ Y.1.ι := congrArg (fun m => m.hom) sq.w
+    have h1 : Subfunctor.range (X.1.ι ≫ g.hom) ≤ Y.1 := by
       rw [hw]
-      exact (Subfunctor.range_comp_le f.hom Y.val.ι).trans (Subfunctor.range_ι Y.val).le
-    refine (Subfunctor.range_ι X.val).symm.trans_le
-      ((Subfunctor.image_le_iff (Subfunctor.range X.val.ι) g.hom Y.val).1 ?_)
+      exact (Subfunctor.range_comp_le f.hom Y.1.ι).trans (Subfunctor.range_ι Y.1).le
+    refine (Subfunctor.range_ι X.1).symm.trans_le
+      ((Subfunctor.image_le_iff (Subfunctor.range X.1.ι) g.hom Y.1).1 ?_)
     rw [← Subfunctor.range_comp]
     exact h1
   · have hl := sq.lift_fst (subspaceInclusion B S hS X' (preimageSubspace B S hS g Y))
       (preimageProjection B S hS g Y) (conormalEtaleRestrictionSquare B S hS g Y)
     have hl' : (sq.lift (subspaceInclusion B S hS X' (preimageSubspace B S hS g Y))
         (preimageProjection B S hS g Y)
-        (conormalEtaleRestrictionSquare B S hS g Y)).hom ≫ X.val.ι =
-        (Y.val.preimage g.hom).ι := congrArg (fun m => m.hom) hl
-    calc (preimageSubspace B S hS g Y).val
-        = Subfunctor.range (Y.val.preimage g.hom).ι := (Subfunctor.range_ι _).symm
-      _ = Subfunctor.range (_ ≫ X.val.ι) := congrArg Subfunctor.range hl'.symm
-      _ ≤ Subfunctor.range X.val.ι := Subfunctor.range_comp_le _ _
-      _ = X.val := Subfunctor.range_ι X.val
+        (conormalEtaleRestrictionSquare B S hS g Y)).hom ≫ X.1.ι =
+        (Y.1.preimage g.hom).ι := congrArg (fun m => m.hom) hl
+    calc (preimageSubspace B S hS g Y).1
+        = Subfunctor.range (Y.1.preimage g.hom).ι := (Subfunctor.range_ι _).symm
+      _ = Subfunctor.range (_ ≫ X.1.ι) := congrArg Subfunctor.range hl'.symm
+      _ ≤ Subfunctor.range X.1.ι := Subfunctor.range_comp_le _ _
+      _ = X.1 := Subfunctor.range_ι X.1
 
 /-- **(1) ⟹ (2) of [Stacks Project, Tag 06BH].**  Let `(f, f') : (X ⊆ X') → (Y ⊆ Y')` be a
 morphism of first-order thickenings of algebraic spaces whose square of ambient spaces is
@@ -92,11 +92,11 @@ ringed topoi by [Stacks Project, Tag 073C],
 The two first-order thickening hypotheses are the setting of the tag rather than inputs to the
 proof; the implementation notes of this file record the point. -/
 theorem isIso_conormalMap_firstOrderThickening_of_isPullback_of_isFlat
-    (X : ClosedSubspaces B S hS X'.obj)
-    (f : (⟨X.val.toFunctor, X.property.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS))
-    (_hY : IsFirstOrderThickening B S hS Y' Y.val)
-    (_hX : IsFirstOrderThickening B S hS X' X.val)
+    (X : ClosedSubspaces B S hS X'.1)
+    (f : (⟨X.1.toFunctor, X.2.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS))
+    (_hY : IsFirstOrderThickening B S hS Y' Y.1)
+    (_hX : IsFirstOrderThickening B S hS X' X.1)
     (sq : IsPullback (subspaceInclusion B S hS X' X) f g
       (subspaceInclusion B S hS Y' Y))
     (hg : IsFlat B S hS g.hom) :
@@ -107,7 +107,7 @@ theorem isIso_conormalMap_firstOrderThickening_of_isPullback_of_isFlat
     have : Mono (subspaceInclusion B S hS Y' Y) := by
       apply (ObjectProperty.ι
         (fun F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u => IsAlgebraicSpace B S hS F)).mono_of_mono_map
-      change Mono Y.val.ι
+      show Mono Y.1.ι
       infer_instance
     exact (cancel_mono (subspaceInclusion B S hS Y' Y)).1
       (sq.w.symm.trans (conormalEtaleRestrictionSquare B S hS g Y))

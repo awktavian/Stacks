@@ -176,8 +176,8 @@ def IsCofinalChartFamily (P : ∀ T : BigFppfOver B S hS, (yoneda.obj T ⟶ F) �
 /-- **The class of all charts is cofinal.**  This is
 `AlgebraicGeometry.BigFppfOver.exists_affine_etale_cover`; it is what makes the refinements below
 generalisations of the statements of
-`StacksFrontier/AlgebraicGeometry/Spaces/AffineChartGluing.lean` rather than variants of them, and
-it shows that `AlgebraicGeometry.Space.IsCofinalChartFamily` is satisfiable. -/
+`StacksFrontier/AlgebraicGeometry/Spaces/AffineChartGluing.lean` rather than variants of them, and it
+shows that `AlgebraicGeometry.Space.IsCofinalChartFamily` is satisfiable. -/
 theorem isCofinalChartFamily_top :
     IsCofinalChartFamily B S hS (F := F) fun _ _ => True := by
   intro R _ c _
@@ -317,7 +317,7 @@ theorem exists_hom_yoneda_of_chartHoms_of_cofinal (hP : IsCofinalChartFamily B S
     simpa only [Equiv.apply_symm_apply] using hsec i
   have hc : Sieve.generate (Presieve.ofArrows (fun i => pullback r (π i))
       fun i => pullback.fst r (π i)) ∈ BigFppfOver.topology B S hS T := by
-    change Sieve.ofArrows _ _ ∈ _
+    show Sieve.ofArrows _ _ ∈ _
     rw [Sieve.ofArrows_eq_pullback_of_isPullback π fun i => IsPullback.of_hasPullback r (π i)]
     exact (BigFppfOver.topology B S hS).pullback_stable r hcover
   refine hom_ext_of_cover B S hS hW T _ _ hc fun i => ?_
@@ -395,7 +395,7 @@ theorem exists_hom_of_chartHoms_twoIso_of_cofinal {Y : AlgebraicSpaces B S hS}
     (hF : Presheaf.IsSheaf (BigFppfOver.topology B S hS) F)
     (hP : IsCofinalChartFamily B S hS P)
     (k : ∀ T : BigFppfOver B S hS, IsAffineOver B S hS T →
-      ∀ b : yoneda.obj T ⟶ F, IsEtale B S hS b → P T b → (yoneda.obj T ⟶ Y.obj))
+      ∀ b : yoneda.obj T ⟶ F, IsEtale B S hS b → P T b → (yoneda.obj T ⟶ Y.1))
     (hk : ∀ (T U : BigFppfOver B S hS) (hT : IsAffineOver B S hS T)
       (hU : IsAffineOver B S hS U) (r : T ⟶ U) (b : yoneda.obj U ⟶ F)
       (hb : IsEtale B S hS b) (hrb : IsEtale B S hS (yoneda.map r ≫ b))
@@ -411,7 +411,7 @@ theorem exists_hom_of_chartHoms_twoIso_of_cofinal {Y : AlgebraicSpaces B S hS}
     (hsurj : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf b) :
-    ∃ l : F ⟶ Y.obj, ∀ (T : BigFppfOver B S hS) (hT : IsAffineOver B S hS T) (r : T ⟶ U)
+    ∃ l : F ⟶ Y.1, ∀ (T : BigFppfOver B S hS) (hT : IsAffineOver B S hS T) (r : T ⟶ U)
       (hrb : IsEtale B S hS (yoneda.map r ≫ b)) (hPrb : P T (yoneda.map r ≫ b)),
       yoneda.map r ≫ b ≫ l = k T hT (yoneda.map r ≫ b) hrb hPrb :=
   exists_hom_of_chartHoms_of_cofinal B S hS Y.property.isSheaf k

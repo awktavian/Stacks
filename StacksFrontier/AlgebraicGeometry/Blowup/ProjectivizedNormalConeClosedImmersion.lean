@@ -133,8 +133,8 @@ theorem reesPieceToAssociatedGraded_mul {i j : ℕ} (ai : reesGrading I i) (aj :
       = reesPieceToAssociatedGraded I i ai * reesPieceToAssociatedGraded I j aj := by
   have key : (((c : reesAlgebra I) : R[X])).coeff (i + j)
       = (((ai : reesAlgebra I) : R[X])).coeff i * (((aj : reesAlgebra I) : R[X])).coeff j := by
-    conv_lhs => rw [hc, coe_eq_monomial I ai.property, coe_eq_monomial I aj.property]
-    rw [monomial_mul_monomial, coeff_monomial_same]
+    conv_lhs => rw [hc, coe_eq_monomial I ai.2, coe_eq_monomial I aj.2]
+    rw [monomial_mul_monomial, coeff_monomial, if_pos rfl]
   rw [reesPieceToAssociatedGraded_apply, reesPieceToAssociatedGraded_apply,
     reesPieceToAssociatedGraded_apply, AssociatedGraded.of_mul_of]
   exact congrArg _ (Stacks.Conormal.toPiece_mul I i j _ _ _
@@ -166,7 +166,7 @@ def reesToAssociatedGraded : reesAlgebra I →+* AssociatedGraded.gradedRing I :
 theorem reesToAssociatedGraded_apply_of_mem {n : ℕ} {x : reesAlgebra I}
     (hx : x ∈ reesGrading I n) :
     reesToAssociatedGraded I x = reesPieceToAssociatedGraded I n ⟨x, hx⟩ := by
-  change reesSumToAssociatedGraded I (DirectSum.decompose (reesGrading I) x) = _
+  show reesSumToAssociatedGraded I (DirectSum.decompose (reesGrading I) x) = _
   rw [DirectSum.decompose_of_mem (reesGrading I) hx, reesSumToAssociatedGraded_of]
 
 /-- **A homogeneous element of the Rees algebra dies in `Gr_I(R)` exactly when its coefficient
@@ -214,9 +214,9 @@ theorem reesToAssociatedGraded_surjective :
   | of n a =>
       obtain ⟨r, hr⟩ := Stacks.Conormal.toPiece_surjective I n a
       refine ⟨((reesGradingEquivPow I n r : reesAlgebra I)), ?_⟩
-      rw [reesToAssociatedGraded_apply_of_mem I (reesGradingEquivPow I n r).property,
+      rw [reesToAssociatedGraded_apply_of_mem I (reesGradingEquivPow I n r).2,
         reesPieceToAssociatedGraded_apply,
-        show (⟨(reesGradingEquivPow I n r : reesAlgebra I), (reesGradingEquivPow I n r).property⟩ :
+        show (⟨(reesGradingEquivPow I n r : reesAlgebra I), (reesGradingEquivPow I n r).2⟩ :
             reesGrading I n) = reesGradingEquivPow I n r from rfl,
         (reesGradingEquivPow I n).symm_apply_apply, hr]
   | add x y hx hy =>
@@ -259,13 +259,13 @@ theorem reesGradedToAssociatedGraded_gradedZeroRingHom_comp :
         (reesGradingZeroEquiv I).toRingHom) = AssociatedGraded.gradeZeroHom I := by
   refine RingHom.ext fun a => Subtype.ext ?_
   have hmem : ((reesGradingZeroEquiv I a : reesGrading I 0) : reesAlgebra I)
-      ∈ reesGrading I 0 := (reesGradingZeroEquiv I a).property
+      ∈ reesGrading I 0 := (reesGradingZeroEquiv I a).2
   have hcoeff : ((((reesGradingZeroEquiv I a : reesGrading I 0) : reesAlgebra I) : R[X])).coeff 0
       = a := by
     rw [show ((reesGradingZeroEquiv I a : reesGrading I 0) : reesAlgebra I)
         = algebraMap R (reesGrading I 0) a from rfl, SetLike.GradeZero.coe_algebraMap]
     simp
-  change reesToAssociatedGraded I
+  show reesToAssociatedGraded I
       ((reesGradingZeroEquiv I a : reesGrading I 0) : reesAlgebra I) = _
   rw [reesToAssociatedGraded_apply_of_mem I hmem, reesPieceToAssociatedGraded_apply,
     AssociatedGraded.coe_gradeZeroHom]

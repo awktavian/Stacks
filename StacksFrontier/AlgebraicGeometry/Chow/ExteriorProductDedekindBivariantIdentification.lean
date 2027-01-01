@@ -502,7 +502,7 @@ theorem cap_fundamentalChowClass_eq_zero_of_dimensionFunction_eq_one (hS : IsDed
     have _ : Flat g := hS.flat_of_mem_genericPoints g hgen
     have hδ := hδ1 hgen
     have hge : 1 ≤ relativeDimension C.dimensionFunction g η := by
-      change 1 ≤ C.dimensionFunction (g.base η) + (Cardinal.toNat (residueTrdeg g η) : ℤ)
+      show 1 ≤ C.dimensionFunction (g.base η) + (Cardinal.toNat (residueTrdeg g η) : ℤ)
       omega
     set r := (relativeDimension C.dimensionFunction g η - 1).toNat with hrdef
     have hr : AlgebraicGeometry.RelativeDimension g r := by
@@ -575,7 +575,7 @@ theorem cap_fundamentalChowClass_eq_zero_of_dimensionFunction_eq_one (hS : IsDed
     have _ : LocallyOfFiniteType (h ≫ D.subschemeι ≫ V.ι) := by rw [hhfac]; infer_instance
     have _ : LocallyOfFiniteType h := locallyOfFiniteType_of_comp h (D.subschemeι ≫ V.ι)
     have hnn : 0 ≤ relativeDimension C.dimensionFunction g η := by
-      change 0 ≤ C.dimensionFunction s + (Cardinal.toNat (residueTrdeg g η) : ℤ)
+      show 0 ≤ C.dimensionFunction s + (Cardinal.toNat (residueTrdeg g η) : ℤ)
       omega
     set r := (relativeDimension C.dimensionFunction g η).toNat with hrdef
     have hr : AlgebraicGeometry.RelativeDimension h r := by
@@ -584,7 +584,7 @@ theorem cap_fundamentalChowClass_eq_zero_of_dimensionFunction_eq_one (hS : IsDed
         Order.coheight_eq_zero.mpr fun b _ ↦ le_of_eq (Subsingleton.elim _ _)
       rw [hmax, zero_add, hhfac, relativeDimension_comp_closedImmersion, ← Category.comp_id V.ι,
         relativeDimension_opensι_comp, relativeDimension_id, hDpt]
-      change (r : ℕ∞) = ((relativeDimension C.dimensionFunction g η -
+      show (r : ℕ∞) = ((relativeDimension C.dimensionFunction g η -
         C.dimensionFunction s).toNat : ℕ∞)
       rw [hδs, sub_zero]
     -- `c` kills `[V]₁`
@@ -705,7 +705,7 @@ theorem exists_bivariantClass_cap_eq_of_closedPoint (hS : IsDedekindChowBase C) 
   have _ : LocallyOfFiniteType h := locallyOfFiniteType_of_comp h D.subschemeι
   have hnn : 0 ≤ 1 - p := by
     rw [← hδ]
-    change 0 ≤ C.dimensionFunction (sU'.base (genericPoint U')) +
+    show 0 ≤ C.dimensionFunction (sU'.base (genericPoint U')) +
       (Cardinal.toNat (residueTrdeg sU' (genericPoint U')) : ℤ)
     rw [hpt, hδs]
     omega
@@ -717,10 +717,10 @@ theorem exists_bivariantClass_cap_eq_of_closedPoint (hS : IsDedekindChowBase C) 
       Order.coheight_eq_zero.mpr fun b _ ↦ le_of_eq (Subsingleton.elim _ _)
     rw [hmax, zero_add, hh, hδ, relativeDimension_comp_closedImmersion,
       relativeDimension_comp_isOpenImmersion, relativeDimension_id, hDpt]
-    change (r : ℕ∞) = ((1 - p - C.dimensionFunction s).toNat : ℕ∞)
+    show (r : ℕ∞) = ((1 - p - C.dimensionFunction s).toNat : ℕ∞)
     rw [hδs, sub_zero, ← hr1, Int.toNat_natCast]
   -- the class
-  let γ := (gysinBivariantClass C (V.ι ≫ 𝟙 C.S) L σ).val
+  let γ := (gysinBivariantClass C (V.ι ≫ 𝟙 C.S) L σ).1
   let φ := flatPullbackBivariantClassOfInvertible C sU' (D.subschemeι ≫ (V.ι ≫ 𝟙 C.S)) h hh r hr
   let κ := bivariantCompositeOfInvertible C sU' (D.subschemeι ≫ (V.ι ≫ 𝟙 C.S)) (V.ι ≫ 𝟙 C.S) h
     D.subschemeι hh rfl (-(r : ℤ)) 1 φ γ
@@ -750,7 +750,7 @@ theorem exists_bivariantClass_cap_eq_of_closedPoint (hS : IsDedekindChowBase C) 
   have h4 : γ.cap t 1 (fundamentalChowClass C (t ≫ (V.ι ≫ 𝟙 C.S)) 1) =
       fundamentalChowClass C (pullback.fst (gysinTripleInclusion L σ) t ≫
         (gysinTripleInclusion L σ ≫ (V.ι ≫ 𝟙 C.S))) (1 - 1) := by
-    rw [(gysinBivariantClass C (V.ι ≫ 𝟙 C.S) L σ).property t 1, gysinBivariantCap_apply,
+    rw [(gysinBivariantClass C (V.ι ≫ 𝟙 C.S) L σ).2 t 1, gysinBivariantCap_apply,
       chowGroupDegreeEquiv_fundamentalChowClass,
       gysinSystemOfInvertible_onChow_fundamentalChowClass_of_isIntegral C _ _ _ (1 - 1) hδV hD'ne,
       chowPushforwardOfIso_fundamentalChowClass]
@@ -764,7 +764,7 @@ theorem exists_bivariantClass_cap_eq_of_closedPoint (hS : IsDedekindChowBase C) 
       relativeDimension_id,
       ← Scheme.Hom.comp_apply (pullback.snd D.subschemeι t) t, ← pullback.condition,
       Scheme.Hom.comp_apply, hDpt]
-    change C.dimensionFunction s ≤ 1 - 1
+    show C.dimensionFunction s ≤ 1 - 1
     rw [hδs]
     norm_num
   have h5 := IsBivariantFlatPullback.cap_fundamentalChowClass
@@ -809,7 +809,7 @@ theorem exists_cycle_mem_range_of_sigma {J : Type u} (y : J → X)
     ∃ P : CycleGroup C sX (1 - p),
       QuotientAddGroup.mk' (rationalEquivalences C sX (1 - p)) P ∈
           (bivariantCapBaseFundamentalClass C (gysinSystemOfInvertible C) sX p).range ∧
-        ∀ x, P.val x = ∑ᶠ j ∈ y ⁻¹' {x}, (1 : ℤ) := by
+        ∀ x, P.1 x = ∑ᶠ j ∈ y ⁻¹' {x}, (1 : ℤ) := by
   have _ : ∀ j, IsIntegral (integralComponentAt (y j)).subscheme := fun j ↦
     isIntegral_integralComponentAt _
   have hπ : ∀ j, (integralComponentAt (y j)).subschemeι.base
@@ -839,7 +839,7 @@ theorem exists_cycle_mem_range_of_mem_genericPoints (hS : IsDedekindChowBase C)
     ∃ P : CycleGroup C sX (1 - p),
       QuotientAddGroup.mk' (rationalEquivalences C sX (1 - p)) P ∈
           (bivariantCapBaseFundamentalClass C (gysinSystemOfInvertible C) sX p).range ∧
-        ∀ x, P.val x = ∑ᶠ j ∈ y ⁻¹' {x}, (1 : ℤ) := by
+        ∀ x, P.1 x = ∑ᶠ j ∈ y ⁻¹' {x}, (1 : ℤ) := by
   by_cases hJ : IsEmpty J
   · refine ⟨0, zero_mem _, fun x ↦ ?_⟩
     rw [Set.eq_empty_of_isEmpty (y ⁻¹' {x}), finsum_mem_empty]
@@ -851,7 +851,7 @@ theorem exists_cycle_mem_range_of_mem_genericPoints (hS : IsDedekindChowBase C)
     have h1 := hδ j₀
     have h2 : C.dimensionFunction (sX.base (y j₀)) ≤
         relativeDimension C.dimensionFunction sX (y j₀) := by
-      change _ ≤ C.dimensionFunction (sX.base (y j₀)) +
+      show _ ≤ C.dimensionFunction (sX.base (y j₀)) +
         (Cardinal.toNat (residueTrdeg sX (y j₀)) : ℤ)
       omega
     rw [hδ1] at h2
@@ -881,7 +881,7 @@ theorem exists_cycle_mem_range_of_mem_genericPoints (hS : IsDedekindChowBase C)
       rw [hδ j, hδ1]
       omega
     rw [e] at h
-    exact AlgebraicGeometry.RelativeDimension.of_eq (Sigma.ι_comp_desc_assoc _ _ _).symm h
+    exact AlgebraicGeometry.RelativeDimension.of_eq (Sigma.ι_desc_assoc _ _ _).symm h
   exact exists_cycle_mem_range_of_sigma C sX (-(r : ℤ)) y hδ
     (flatPullbackBivariantClassOfInvertible C (Sigma.desc v ≫ sX) (𝟙 C.S) (Sigma.desc v ≫ sX)
         (Category.comp_id _) r hr)
@@ -908,7 +908,7 @@ theorem exists_cycle_mem_range_of_notMem_genericPoints (hS : IsDedekindChowBase 
     ∃ P : CycleGroup C sX (1 - p),
       QuotientAddGroup.mk' (rationalEquivalences C sX (1 - p)) P ∈
           (bivariantCapBaseFundamentalClass C (gysinSystemOfInvertible C) sX p).range ∧
-        ∀ x, P.val x = ∑ᶠ j ∈ y ⁻¹' {x}, (1 : ℤ) := by
+        ∀ x, P.1 x = ∑ᶠ j ∈ y ⁻¹' {x}, (1 : ℤ) := by
   set Zs := fun j ↦ (integralComponentAt (y j)).subscheme with hZs
   set v : ∀ j, Zs j ⟶ X := fun j ↦ (integralComponentAt (y j)).subschemeι with hv
   have _ : ∀ j, IsIntegral (Zs j) := fun j ↦ isIntegral_integralComponentAt _
@@ -932,14 +932,14 @@ theorem exists_cycle_mem_range_of_notMem_genericPoints (hS : IsDedekindChowBase 
   have hX : IsClopenDecomposition UX := isClopenDecomposition_opensRange_sigmaι Zs
   have hUXpt : ∀ j (w : (UX j : Scheme.{u})), sW.base ((UX j).ι.base w) = sX.base (y j) := by
     intro j w
-    obtain ⟨z, hz⟩ := w.property
-    change sW.base w.val = _
-    rw [← hz, hsW, ← Scheme.Hom.comp_apply, ← Category.assoc, Sigma.ι_comp_desc,
-      Scheme.Hom.comp_apply, hZpt]
+    obtain ⟨z, hz⟩ := w.2
+    show sW.base w.1 = _
+    rw [← hz, hsW, ← Scheme.Hom.comp_apply, ← Category.assoc, Sigma.ι_desc, Scheme.Hom.comp_apply,
+      hZpt]
   have ha : ∀ j, UX j ≤ sW ⁻¹ᵁ V j := by
     intro j w hw
     have h1 := hUXpt j ⟨w, hw⟩
-    change sW.base w ∈ V j
+    show sW.base w ∈ V j
     change sW.base w = _ at h1
     rw [h1]
     exact hsV j
@@ -1005,10 +1005,10 @@ theorem exists_cycle_mem_range_of_notMem_genericPoints (hS : IsDedekindChowBase 
     have hx : sX.base (y j) ∈ (𝟙 C.S) ⁻¹ᵁ V j := hsV j
     have hx' : t₀ j ∈ (𝟙 C.S) ⁻¹ᵁ V j := (hts j).mem_open (V j).isOpen (hsV j)
     refine hc j (Scheme.Hom.resLE (𝟙 C.S) (V j) ((𝟙 C.S) ⁻¹ᵁ V j) le_rfl) ⟨_, hx⟩ ⟨_, hx'⟩ ?_ ?_
-    · change ((Scheme.Hom.resLE (𝟙 C.S) (V j) ((𝟙 C.S) ⁻¹ᵁ V j) le_rfl).base ⟨_, hx⟩).val = _
+    · show ((Scheme.Hom.resLE (𝟙 C.S) (V j) ((𝟙 C.S) ⁻¹ᵁ V j) le_rfl).base ⟨_, hx⟩).1 = _
       rw [Scheme.Hom.coe_resLE_apply]
       rfl
-    · change ((Scheme.Hom.resLE (𝟙 C.S) (V j) ((𝟙 C.S) ⁻¹ᵁ V j) le_rfl).base ⟨_, hx'⟩).val = _
+    · show ((Scheme.Hom.resLE (𝟙 C.S) (V j) ((𝟙 C.S) ⁻¹ᵁ V j) le_rfl).base ⟨_, hx'⟩).1 = _
       rw [Scheme.Hom.coe_resLE_apply]
       rfl
   refine exists_cycle_mem_range_of_sigma C sX p y hδ ξ ?_
@@ -1028,34 +1028,33 @@ theorem exists_cycle_mem_range_of_multiplicity (a : CycleGroup C sX (1 - p)) (Q 
       ∃ P : CycleGroup C sX (1 - p),
         QuotientAddGroup.mk' (rationalEquivalences C sX (1 - p)) P ∈
             (bivariantCapBaseFundamentalClass C (gysinSystemOfInvertible C) sX p).range ∧
-          ∀ x, P.val x = ∑ᶠ j ∈ y ⁻¹' {x}, (1 : ℤ))
-    (M : ↥(Function.support (a.val : X → ℤ)) → ℕ) :
+          ∀ x, P.1 x = ∑ᶠ j ∈ y ⁻¹' {x}, (1 : ℤ))
+    (M : ↥(Function.support (a.1 : X → ℤ)) → ℕ) :
     ∃ P : CycleGroup C sX (1 - p),
       QuotientAddGroup.mk' (rationalEquivalences C sX (1 - p)) P ∈
           (bivariantCapBaseFundamentalClass C (gysinSystemOfInvertible C) sX p).range ∧
-        ∀ x, P.val x = open Classical in
-          if h : x ∈ Function.support (a.val : X → ℤ) ∧ Q x then (M ⟨x, h.1⟩ : ℤ) else 0 := by
+        ∀ x, P.1 x = open Classical in
+          if h : x ∈ Function.support (a.1 : X → ℤ) ∧ Q x then (M ⟨x, h.1⟩ : ℤ) else 0 := by
   classical
-  let I := {i : ↥(Function.support (a.val : X → ℤ)) // Q i}
-  let y : (Σ i : I, Fin (M i.val)) → X := fun j ↦ (j.1.val : X)
+  let I := {i : ↥(Function.support (a.1 : X → ℤ)) // Q i}
+  let y : (Σ i : I, Fin (M i.1)) → X := fun j ↦ (j.1.1 : X)
   have hlf : LocallyFinite fun j ↦ Set.range (integralComponentAt (y j)).subschemeι :=
-    locallyFinite_sigma_fst (f :=
-        fun i : I ↦ Set.range (integralComponentAt (i.val : X)).subschemeι)
+    locallyFinite_sigma_fst (f := fun i : I ↦ Set.range (integralComponentAt (i.1 : X)).subschemeι)
       ((locallyFinite_range_subschemeι_support C sX _ a).comp_injective Subtype.val_injective)
   obtain ⟨P, hP, hPy⟩ := hQ y hlf
-    (fun j ↦ (mem_cyclesOfDimension_iff_forall_point C sX _ a.val).1 a.property _ j.1.val.property)
-    (fun j ↦ j.1.property)
+    (fun j ↦ (mem_cyclesOfDimension_iff_forall_point C sX _ a.1).1 a.2 _ j.1.1.2)
+    (fun j ↦ j.1.2)
   refine ⟨P, hP, fun x ↦ ?_⟩
   rw [hPy]
-  by_cases hx : x ∈ Function.support (a.val : X → ℤ) ∧ Q x
-  · rw [dite_eq_left hx]
-    exact (finsum_mem_preimage_sigma_fst_one (fun i : I ↦ ((i.val : _) : X))
+  by_cases hx : x ∈ Function.support (a.1 : X → ℤ) ∧ Q x
+  · rw [dif_pos hx]
+    exact (finsum_mem_preimage_sigma_fst_one (fun i : I ↦ ((i.1 : _) : X))
       (fun i i' h ↦ Subtype.ext (Subtype.ext h)) ⟨⟨x, hx.1⟩, hx.2⟩).trans (by simp)
-  · rw [dite_eq_right hx]
+  · rw [dif_neg hx]
     refine (finsum_mem_congr (Set.eq_empty_of_forall_notMem fun j hj ↦ hx ?_)
       fun _ _ ↦ rfl).trans finsum_mem_empty
-    have hj' : (j.1.val : X) = x := hj
-    exact hj' ▸ ⟨j.1.val.property, j.1.property⟩
+    have hj' : (j.1.1 : X) = x := hj
+    exact hj' ▸ ⟨j.1.1.2, j.1.2⟩
 
 /-- **Stacks 0FC5, surjectivity.** Over a base as in section 42.63 with no zero-dimensional
 component, every class in `CH_{1-p}(X)` is `c ∩ [S]₁` for some `c ∈ A^p(X → S)`.
@@ -1079,26 +1078,26 @@ theorem bivariantCapBaseFundamentalClass_surjective (hS : IsDedekindChowBase C)
   have hv := fun M ↦ exists_cycle_mem_range_of_multiplicity C sX p a
     (fun x ↦ sX.base x ∉ genericPoints C.S)
     (fun y hlf hδ hQ ↦ exists_cycle_mem_range_of_notMem_genericPoints C sX p hS y hlf hδ hQ) M
-  obtain ⟨P₁, hP₁, hP₁y⟩ := hh fun i ↦ (a.val i).toNat
-  obtain ⟨P₂, hP₂, hP₂y⟩ := hh fun i ↦ (-a.val i).toNat
-  obtain ⟨P₃, hP₃, hP₃y⟩ := hv fun i ↦ (a.val i).toNat
-  obtain ⟨P₄, hP₄, hP₄y⟩ := hv fun i ↦ (-a.val i).toNat
+  obtain ⟨P₁, hP₁, hP₁y⟩ := hh fun i ↦ (a.1 i).toNat
+  obtain ⟨P₂, hP₂, hP₂y⟩ := hh fun i ↦ (-a.1 i).toNat
+  obtain ⟨P₃, hP₃, hP₃y⟩ := hv fun i ↦ (a.1 i).toNat
+  obtain ⟨P₄, hP₄, hP₄y⟩ := hv fun i ↦ (-a.1 i).toNat
   have hsub : a = P₁ - P₂ + (P₃ - P₄) := by
     refine Subtype.ext (Function.locallyFinsuppWithin.ext fun x ↦ ?_)
-    change a.val x = P₁.val x - P₂.val x + (P₃.val x - P₄.val x)
+    show a.1 x = P₁.1 x - P₂.1 x + (P₃.1 x - P₄.1 x)
     rw [hP₁y, hP₂y, hP₃y, hP₄y]
-    by_cases hx : x ∈ Function.support (a.val : X → ℤ)
+    by_cases hx : x ∈ Function.support (a.1 : X → ℤ)
     · by_cases hg : sX.base x ∈ genericPoints C.S
-      · rw [dite_eq_left ⟨hx, hg⟩, dite_eq_left ⟨hx, hg⟩, dite_eq_right (fun h ↦ h.2 hg),
-          dite_eq_right (fun h ↦ h.2 hg)]
+      · rw [dif_pos ⟨hx, hg⟩, dif_pos ⟨hx, hg⟩, dif_neg (fun h ↦ h.2 hg),
+          dif_neg (fun h ↦ h.2 hg)]
         simp only
         omega
-      · rw [dite_eq_right (fun h ↦ hg h.2), dite_eq_right (fun h ↦ hg h.2), dite_eq_left ⟨hx, hg⟩,
-          dite_eq_left ⟨hx, hg⟩]
+      · rw [dif_neg (fun h ↦ hg h.2), dif_neg (fun h ↦ hg h.2), dif_pos ⟨hx, hg⟩,
+          dif_pos ⟨hx, hg⟩]
         simp only
         omega
-    · rw [dite_eq_right (fun h ↦ hx h.1), dite_eq_right (fun h ↦ hx h.1),
-        dite_eq_right (fun h ↦ hx h.1), dite_eq_right (fun h ↦ hx h.1)]
+    · rw [dif_neg (fun h ↦ hx h.1), dif_neg (fun h ↦ hx h.1), dif_neg (fun h ↦ hx h.1),
+        dif_neg (fun h ↦ hx h.1)]
       simpa using hx
   have hmem : QuotientAddGroup.mk' (rationalEquivalences C sX (1 - p)) a ∈
       (bivariantCapBaseFundamentalClass C (gysinSystemOfInvertible C) sX p).range := by
@@ -1204,8 +1203,8 @@ theorem not_injective_bivariantCapBaseFundamentalClass_fieldChowSituation :
   have hmem : fundamentalCycle C (𝟙 C.S) 0 ∈ rationalEquivalences C (𝟙 C.S) 0 :=
     (QuotientAddGroup.eq_zero_iff _).mp hfund
   have hzero := eq_zero_of_isRationallyEquivalentToZero_fieldChowSituation k _ hmem
-  have hval : (fundamentalCycle C (𝟙 C.S) 0).val (genericPoint C.S) =
-      (0 : CycleGroup C (𝟙 C.S) 0).val (genericPoint C.S) := by rw [hzero]
+  have hval : (fundamentalCycle C (𝟙 C.S) 0).1 (genericPoint C.S) =
+      (0 : CycleGroup C (𝟙 C.S) 0).1 (genericPoint C.S) := by rw [hzero]
   rw [fundamentalCycle_eq_single C (𝟙 C.S) genericPoints_eq_singleton
     (hrel _ rfl) (Field.toIsField _)] at hval
   simp [Function.locallyFinsuppWithin.single_apply] at hval

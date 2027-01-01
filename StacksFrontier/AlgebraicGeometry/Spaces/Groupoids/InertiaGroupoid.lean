@@ -73,19 +73,6 @@ attribute [local implicit_reducible] toGroupoidInFunctors AlgebraicSpaces.fiberP
 variable {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S}
   {B : AlgebraicSpaces C S hS}
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this). -/
-local instance hasPullbacks_presheaf_inertiaGroupoid :
-    HasPullbacks ((BigFppfOver C S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasLimit_cospan_types_inertiaGroupoid
-    {X Y Z : Type u} (f : X ⟶ Z) (g : Y ⟶ Z) : HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
-local instance (priority := high) hasPullback_presheaf_inertiaGroupoid
-    {X Y Z : (BigFppfOver C S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- An arrow of the inertia presentation is an arrow of the original groupoid together with a
 loop at its source: the space `R' = R ×_{s, U} G`. -/
 noncomputable abbrev inertiaArrows (G : GroupoidInAlgebraicSpaces C S hS B) :
@@ -147,21 +134,21 @@ lemma inertiaInverseArrow_app
     (inertiaInverseArrow G).app T q =
       Deformation.inverseArrow G.toGroupoidInFunctors T
         ((inertiaOriginalArrow G).app T q) := by
-  change (groupoidInverse G).app T ((inertiaOriginalArrow G).app T q) = _
+  show (groupoidInverse G).app T ((inertiaOriginalArrow G).app T q) = _
   rw [groupoidInverse_app]
 
 /-- The source of `i(r)` is the target of `r`. -/
 lemma inertiaInverseArrow_source
     (G : GroupoidInAlgebraicSpaces C S hS B) :
     inertiaInverseArrow G ≫ G.source.hom = inertiaOriginalArrow G ≫ G.target.hom := by
-  change (inertiaOriginalArrow G ≫ groupoidInverse G) ≫ G.source.hom = _
+  show (inertiaOriginalArrow G ≫ groupoidInverse G) ≫ G.source.hom = _
   rw [Category.assoc, groupoidInverse_source]
 
 /-- The target of `i(r)` is the source of `r`. -/
 lemma inertiaInverseArrow_target
     (G : GroupoidInAlgebraicSpaces C S hS B) :
     inertiaInverseArrow G ≫ G.target.hom = inertiaOriginalArrow G ≫ G.source.hom := by
-  change (inertiaOriginalArrow G ≫ groupoidInverse G) ≫ G.target.hom = _
+  show (inertiaOriginalArrow G ≫ groupoidInverse G) ≫ G.target.hom = _
   rw [Category.assoc, groupoidInverse_target]
 
 /-- For `(r, g)` in `R'`, the loop `g` and the arrow `i(r)` are composable. -/
@@ -223,7 +210,7 @@ lemma inertiaTargetStabilizer_arrow
     (inertiaTargetStabilizer G).left ≫ stabilizerArrow G =
       inertiaConjugateArrow G := by
   simp only [inertiaTargetStabilizer, stabilizerFromLoop, Over.homMk_left]
-  change pullback.lift (inertiaConjugateArrow G)
+  show pullback.lift (inertiaConjugateArrow G)
       (inertiaOriginalArrow G ≫ G.target.hom) _ ≫
       pullback.fst (sourceTarget G).hom (diagonal G).hom = _
   exact pullback.lift_fst _ _ _
@@ -314,7 +301,7 @@ lemma inertiaTargetMap_toObjects
     (G : GroupoidInAlgebraicSpaces C S hS B) :
     (inertiaTargetMap G).hom ≫ (stabilizerToObjects G).hom =
       inertiaOriginalArrow G ≫ G.target.hom := by
-  change (inertiaTargetStabilizer G).left ≫ (stabilizer G).hom =
+  show (inertiaTargetStabilizer G).left ≫ (stabilizer G).hom =
     inertiaOriginalArrow G ≫ G.target.hom
   simpa only [inertiaTargetLoopOver, Over.mk_hom] using
     (inertiaTargetStabilizer G).w
@@ -377,11 +364,11 @@ lemma inertiaCompLeftComposable
       _ = p ≫ ((inertiaSourceMap G).hom ≫ (stabilizerToObjects G).hom) :=
         congrArg (fun k => p ≫ k) hsource.symm
       _ = q ≫ ((inertiaTargetMap G).hom ≫ (stabilizerToObjects G).hom) := by
-        simpa only [Category.assoc] using hfg
+        simpa [Category.assoc] using hfg
       _ = q ≫ (inertiaOriginalArrow G ≫ G.target.hom) :=
         congrArg (fun k => q ≫ k) htarget
       _ = g ≫ G.target.hom := by simp [g, Category.assoc]
-  change (pullback.fst (inertiaSourceMap G).hom (inertiaTargetMap G).hom ≫
+  show (pullback.fst (inertiaSourceMap G).hom (inertiaTargetMap G).hom ≫
       inertiaOriginalArrow G) ≫ G.source.hom =
     (pullback.snd (inertiaSourceMap G).hom (inertiaTargetMap G).hom ≫
       inertiaOriginalArrow G) ≫ G.target.hom
@@ -400,7 +387,7 @@ lemma inertiaCompResult_source
     inertiaCompResult G ≫ G.source.hom =
       inertiaCompSource G ≫ (stabilizerToObjects G).hom := by
   rw [inertiaCompResult, groupoidCompose_source]
-  change (pullback.snd (inertiaSourceMap G).hom (inertiaTargetMap G).hom ≫
+  show (pullback.snd (inertiaSourceMap G).hom (inertiaTargetMap G).hom ≫
       inertiaOriginalArrow G) ≫ G.source.hom =
     (pullback.snd (inertiaSourceMap G).hom (inertiaTargetMap G).hom ≫
       (inertiaSourceMap G).hom) ≫ (stabilizerToObjects G).hom
@@ -419,7 +406,7 @@ noncomputable def inertiaCompositionMap
 lemma inertiaCompositionMap_originalArrow
     (G : GroupoidInAlgebraicSpaces C S hS B) :
     (inertiaCompositionMap G).hom ≫ inertiaOriginalArrow G = inertiaCompResult G := by
-  change pullback.lift (inertiaCompResult G) (inertiaCompSource G)
+  show pullback.lift (inertiaCompResult G) (inertiaCompSource G)
       (inertiaCompResult_source G) ≫
       pullback.fst G.source.hom (stabilizerToObjects G).hom = inertiaCompResult G
   exact pullback.lift_fst _ _ _
@@ -429,7 +416,7 @@ lemma inertiaCompositionMap_sourceStabilizer
     (G : GroupoidInAlgebraicSpaces C S hS B) :
     (inertiaCompositionMap G).hom ≫
         pullback.snd G.source.hom (stabilizerToObjects G).hom = inertiaCompSource G := by
-  change pullback.lift (inertiaCompResult G) (inertiaCompSource G)
+  show pullback.lift (inertiaCompResult G) (inertiaCompSource G)
       (inertiaCompResult_source G) ≫
       pullback.snd G.source.hom (stabilizerToObjects G).hom = inertiaCompSource G
   exact pullback.lift_snd _ _ _
@@ -452,9 +439,9 @@ lemma inertiaArrowObjIso_hom_snd
     (G : GroupoidInAlgebraicSpaces C S hS B)
     (T : (BigFppfOver C S hS)ᵒᵖ)
     (q : (inertiaArrows G).obj.obj T) :
-    ((inertiaArrowObjIso G T).hom q).val.2 =
+    ((inertiaArrowObjIso G T).hom q).1.2 =
       (pullback.snd G.source.hom (stabilizerToObjects G).hom).app T q := by
-  change ((pullbackObjIso G.source.hom (stabilizerToObjects G).hom T).hom ≫
+  show ((pullbackObjIso G.source.hom (stabilizerToObjects G).hom T).hom ≫
       pullback.snd (G.source.hom.app T) ((stabilizerToObjects G).hom.app T)) q =
         (pullback.snd G.source.hom (stabilizerToObjects G).hom).app T q
   rw [CategoryTheory.Limits.pullbackObjIso_hom_comp_snd]
@@ -464,9 +451,9 @@ lemma inertiaArrowObjIso_hom_fst
     (G : GroupoidInAlgebraicSpaces C S hS B)
     (T : (BigFppfOver C S hS)ᵒᵖ)
     (q : (inertiaArrows G).obj.obj T) :
-    ((inertiaArrowObjIso G T).hom q).val.1 =
+    ((inertiaArrowObjIso G T).hom q).1.1 =
       (pullback.fst G.source.hom (stabilizerToObjects G).hom).app T q := by
-  change ((pullbackObjIso G.source.hom (stabilizerToObjects G).hom T).hom ≫
+  show ((pullbackObjIso G.source.hom (stabilizerToObjects G).hom T).hom ≫
       pullback.fst (G.source.hom.app T) ((stabilizerToObjects G).hom.app T)) q =
         (pullback.fst G.source.hom (stabilizerToObjects G).hom).app T q
   rw [CategoryTheory.Limits.pullbackObjIso_hom_comp_fst]
@@ -479,7 +466,7 @@ lemma inertiaArrowObjIso_snd
     (q : CategoryTheory.Limits.Types.PullbackObj
       (G.source.hom.app T) ((stabilizerToObjects G).hom.app T)) :
     (pullback.snd G.source.hom (stabilizerToObjects G).hom).app T
-        ((inertiaArrowObjIso G T).inv q) = q.val.2 := by
+        ((inertiaArrowObjIso G T).inv q) = q.1.2 := by
   have h₁ := congrArg (fun f => f ((CategoryTheory.Limits.Types.pullbackIsoPullback
       (G.source.hom.app T) ((stabilizerToObjects G).hom.app T)).inv q))
     (CategoryTheory.Limits.pullbackObjIso_inv_comp_snd
@@ -487,8 +474,8 @@ lemma inertiaArrowObjIso_snd
   have h₂ := congrArg (fun f => f q)
     (CategoryTheory.Limits.Types.pullbackIsoPullback_inv_snd
       (G.source.hom.app T) ((stabilizerToObjects G).hom.app T))
-  change (pullback.snd G.source.hom (stabilizerToObjects G).hom).app T
-      ((inertiaArrowObjIso G T).inv q) = q.val.2
+  show (pullback.snd G.source.hom (stabilizerToObjects G).hom).app T
+      ((inertiaArrowObjIso G T).inv q) = q.1.2
   exact h₁.trans h₂
 
 /-- The arrow coordinate of the inverse of `inertiaArrowObjIso G T` is the first component. -/
@@ -498,7 +485,7 @@ lemma inertiaArrowObjIso_fst
     (q : CategoryTheory.Limits.Types.PullbackObj
       (G.source.hom.app T) ((stabilizerToObjects G).hom.app T)) :
     (pullback.fst G.source.hom (stabilizerToObjects G).hom).app T
-        ((inertiaArrowObjIso G T).inv q) = q.val.1 := by
+        ((inertiaArrowObjIso G T).inv q) = q.1.1 := by
   have h₁ := congrArg (fun f => f ((CategoryTheory.Limits.Types.pullbackIsoPullback
       (G.source.hom.app T) ((stabilizerToObjects G).hom.app T)).inv q))
     (CategoryTheory.Limits.pullbackObjIso_inv_comp_fst
@@ -506,8 +493,8 @@ lemma inertiaArrowObjIso_fst
   have h₂ := congrArg (fun f => f q)
     (CategoryTheory.Limits.Types.pullbackIsoPullback_inv_fst
       (G.source.hom.app T) ((stabilizerToObjects G).hom.app T))
-  change (pullback.fst G.source.hom (stabilizerToObjects G).hom).app T
-      ((inertiaArrowObjIso G T).inv q) = q.val.1
+  show (pullback.fst G.source.hom (stabilizerToObjects G).hom).app T
+      ((inertiaArrowObjIso G T).inv q) = q.1.1
   exact h₁.trans h₂
 
 /-- On generalized points, the source of `r` is the image in `U` of `s'(r, g)`. -/
@@ -549,7 +536,7 @@ lemma inverseArrow_transport
     {x y : K.Evaluation T} (r : K.arrows.obj T)
     (hx : K.source.app T r = x) (hy : K.target.app T r = y) :
     (K.evaluationArrowEquiv T y x
-      (Groupoid.inv ((K.evaluationArrowEquiv T x y).symm ⟨r, hx, hy⟩))).val =
+      (Groupoid.inv ((K.evaluationArrowEquiv T x y).symm ⟨r, hx, hy⟩))).1 =
       Deformation.inverseArrow K T r := by
   cases hx
   cases hy
@@ -571,14 +558,15 @@ noncomputable def inertiaMorphismFromArrow
       ((G.toGroupoidInFunctors.evaluationArrowEquiv T
         ((stabilizerToObjects G).hom.app T x)
         ((stabilizerToObjects G).hom.app T y)).symm ⟨r, hs, ht⟩)
-      (stabilizerToElements G T x).val = (stabilizerToElements G T y).val) :
+      (stabilizerToElements G T x).2 = (stabilizerToElements G T y).2) :
     @Quiver.Hom _ (pointwiseInertiaGroupoid G T).toCategory.toQuiver x y := by
   letI := pointwiseInertiaGroupoid G T
   change @InducedCategory.Hom
     ((stabilizerOverBase G).obj.obj T)
     (Functor.Elements (G.toGroupoidInFunctors.loopConjugationFunctor T))
     inferInstance (stabilizerElementsEquiv G T) x y
-  refine ⟨Functor.Elements.homMk
+  refine ⟨CategoryOfElements.homMk
+    (stabilizerToElements G T x) (stabilizerToElements G T y)
     ((G.toGroupoidInFunctors.evaluationArrowEquiv T
       ((stabilizerToObjects G).hom.app T x)
       ((stabilizerToObjects G).hom.app T y)).symm ⟨r, hs, ht⟩) hloop⟩
@@ -598,8 +586,8 @@ lemma inertiaConjugationMap_at
         ⟨(inertiaOriginalArrow G).app T q,
           inertiaOriginalArrow_source_at G T q,
           inertiaOriginalArrow_target_at G T q⟩)
-      (stabilizerToElements G T ((inertiaSourceMap G).hom.app T q)).val =
-      (stabilizerToElements G T ((inertiaTargetMap G).hom.app T q)).val := by
+      (stabilizerToElements G T ((inertiaSourceMap G).hom.app T q)).2 =
+      (stabilizerToElements G T ((inertiaTargetMap G).hom.app T q)).2 := by
   let K := G.toGroupoidInFunctors
   let x := (inertiaSourceMap G).hom.app T q
   let y := (inertiaTargetMap G).hom.app T q
@@ -612,52 +600,52 @@ lemma inertiaConjugationMap_at
   let f := (K.evaluationArrowEquiv T x₀ y₀).symm
       ⟨r, inertiaOriginalArrow_source_at G T q,
         inertiaOriginalArrow_target_at G T q⟩
-  let a := (stabilizerToElements G T x).val
+  let a := (stabilizerToElements G T x).2
   let α := (K.evaluationArrowEquiv T x₀ x₀).symm a
   let i := Deformation.inverseArrow K T r
   obtain ⟨w₁, w₂, hformula⟩ := inertiaTargetStabilizer_conjugate_formula G T q
   have hsrc := inertiaOriginalArrow_source_at G T q
   have htgt := inertiaOriginalArrow_target_at G T q
-  have hα : (K.evaluationArrowEquiv T x₀ x₀ α).val = g := by
-    change (K.evaluationArrowEquiv T x₀ x₀
-      ((K.evaluationArrowEquiv T x₀ x₀).symm a)).val = g
+  have hα : (K.evaluationArrowEquiv T x₀ x₀ α).1 = g := by
+    show (K.evaluationArrowEquiv T x₀ x₀
+      ((K.evaluationArrowEquiv T x₀ x₀).symm a)).1 = g
     calc
-      _ = a.val := congrArg Subtype.val
+      _ = a.1 := congrArg Subtype.val
         (Equiv.apply_symm_apply (K.evaluationArrowEquiv T x₀ x₀) a)
       _ = g := by
-        change (stabilizerArrow G).app T x =
+        show (stabilizerArrow G).app T x =
           (stabilizerArrow G).app T x
         rfl
-  have hi : (K.evaluationArrowEquiv T y₀ x₀ (Groupoid.inv f)).val = i := by
+  have hi : (K.evaluationArrowEquiv T y₀ x₀ (Groupoid.inv f)).1 = i := by
     simpa [i, f, x₀, y₀] using inverseArrow_transport K T r hsrc htgt
-  have hr : (K.evaluationArrowEquiv T x₀ y₀ f).val = r := by
-    change (K.evaluationArrowEquiv T x₀ y₀
+  have hr : (K.evaluationArrowEquiv T x₀ y₀ f).1 = r := by
+    show (K.evaluationArrowEquiv T x₀ y₀
       ((K.evaluationArrowEquiv T x₀ y₀).symm
-        ⟨r, hsrc, htgt⟩)).val = r
+        ⟨r, hsrc, htgt⟩)).1 = r
     exact congrArg Subtype.val
       (Equiv.apply_symm_apply (K.evaluationArrowEquiv T x₀ y₀) _)
   have hinner :
-      (K.evaluationArrowEquiv T y₀ x₀ (Groupoid.inv f ≫ α)).val =
+      (K.evaluationArrowEquiv T y₀ x₀ (Groupoid.inv f ≫ α)).1 =
         K.compose T g i w₁ := by
     have hcomp := K.evaluationArrowEquiv_comp T (Groupoid.inv f) α
     simpa only [hα, hi] using hcomp
   have houter :
-      (K.evaluationArrowEquiv T y₀ y₀ (Groupoid.inv f ≫ α ≫ f)).val =
+      (K.evaluationArrowEquiv T y₀ y₀ (Groupoid.inv f ≫ α ≫ f)).1 =
         K.compose T r (K.compose T g i w₁) w₂ := by
     have hc := K.evaluationArrowEquiv_comp T (Groupoid.inv f ≫ α) f
     have hcomp : K.compose T
-        (K.evaluationArrowEquiv T x₀ y₀ f).val
-        (K.evaluationArrowEquiv T y₀ x₀ (Groupoid.inv f ≫ α)).val
-        ((K.evaluationArrowEquiv T x₀ y₀ f).property.1.trans
-          (K.evaluationArrowEquiv T y₀ x₀ (Groupoid.inv f ≫ α)).property.2.symm) =
+        (K.evaluationArrowEquiv T x₀ y₀ f).1
+        (K.evaluationArrowEquiv T y₀ x₀ (Groupoid.inv f ≫ α)).1
+        ((K.evaluationArrowEquiv T x₀ y₀ f).2.1.trans
+          (K.evaluationArrowEquiv T y₀ x₀ (Groupoid.inv f ≫ α)).2.2.symm) =
           K.compose T r (K.compose T g i w₁) w₂ := by
       apply congrArg (K.comp.app T)
       apply Subtype.ext
       exact Prod.ext hr hinner
     simpa only [Category.assoc] using hc.trans hcomp
   apply Subtype.ext
-  change (K.evaluationArrowEquiv T y₀ y₀
-      (Groupoid.inv f ≫ α ≫ f)).val = h
+  show (K.evaluationArrowEquiv T y₀ y₀
+      (Groupoid.inv f ≫ α ≫ f)).1 = h
   rw [houter]
   have htarget := inertiaTargetLoopArrow_at G T q
   dsimp [h]
@@ -670,10 +658,10 @@ lemma conjugateElements_eq
     (T : (BigFppfOver C S hS)ᵒᵖ)
     {x y z : K.Evaluation T} (a : K.pointwiseLoops T x)
     (f : x ⟶ y) (g : x ⟶ z) (h : y = z)
-    (hr : (K.evaluationArrowEquiv T x y f).val =
-      (K.evaluationArrowEquiv T x z g).val) :
-    (K.loopConjugationFunctor T).elementsMk y (K.conjugateLoopMap T f a) =
-      (K.loopConjugationFunctor T).elementsMk z (K.conjugateLoopMap T g a) := by
+    (hr : (K.evaluationArrowEquiv T x y f).1 =
+      (K.evaluationArrowEquiv T x z g).1) :
+    (⟨y, K.conjugateLoopMap T f a⟩ : (K.loopConjugationFunctor T).Elements) =
+      ⟨z, K.conjugateLoopMap T g a⟩ := by
   subst z
   have : f = g := (K.evaluationArrowEquiv T x y).injective (Subtype.ext hr)
   subst g
@@ -689,31 +677,30 @@ lemma inertiaTarget_eq_of_hom
     (q : (inertiaArrows G).obj.obj T)
     (hs : (inertiaSourceMap G).hom.app T q = x)
     (hr : (inertiaOriginalArrow G).app T q =
-      (G.toGroupoidInFunctors.evaluationArrowEquiv T _ _ f.hom.hom).val) :
+      (G.toGroupoidInFunctors.evaluationArrowEquiv T _ _ f.hom.val).1) :
     (inertiaTargetMap G).hom.app T q = y := by
   subst x
   let K := G.toGroupoidInFunctors
   let z := (inertiaTargetMap G).hom.app T q
-  let a := (stabilizerToElements G T ((inertiaSourceMap G).hom.app T q)).val
-  let f₀ : (stabilizerToElements G T ((inertiaSourceMap G).hom.app T q)).obj ⟶
-      (stabilizerToElements G T z).obj := (K.evaluationArrowEquiv T _ _).symm
+  let a := (stabilizerToElements G T ((inertiaSourceMap G).hom.app T q)).2
+  let f₀ : (stabilizerToElements G T ((inertiaSourceMap G).hom.app T q)).1 ⟶
+      (stabilizerToElements G T z).1 := (K.evaluationArrowEquiv T _ _).symm
     ⟨(inertiaOriginalArrow G).app T q,
       inertiaOriginalArrow_source_at G T q, inertiaOriginalArrow_target_at G T q⟩
   have hb : (stabilizerToObjects G).hom.app T z =
       (stabilizerToObjects G).hom.app T y := by
     rw [← inertiaOriginalArrow_target_at, hr]
-    exact (K.evaluationArrowEquiv T _ _ f.hom.hom).property.2
+    exact (K.evaluationArrowEquiv T _ _ f.hom.val).2.2
   apply (stabilizerElementsEquiv G T).injective
-  change stabilizerToElements G T z = stabilizerToElements G T y
+  show stabilizerToElements G T z = stabilizerToElements G T y
   calc
-    _ = (K.loopConjugationFunctor T).elementsMk (stabilizerToElements G T z).obj
-        (K.conjugateLoopMap T f₀ a) :=
-      congrArg Functor.Elements.mk (inertiaConjugationMap_at G T q).symm
-    _ = (K.loopConjugationFunctor T).elementsMk (stabilizerToElements G T y).obj
-        (K.conjugateLoopMap T f.hom.hom a) :=
-      conjugateElements_eq K T a f₀ f.hom.hom hb ((congrArg Subtype.val
+    _ = ⟨(stabilizerToElements G T z).1, K.conjugateLoopMap T f₀ a⟩ :=
+      congrArg (Sigma.mk _) (inertiaConjugationMap_at G T q).symm
+    _ = ⟨(stabilizerToElements G T y).1,
+        K.conjugateLoopMap T f.hom.val a⟩ :=
+      conjugateElements_eq K T a f₀ f.hom.val hb ((congrArg Subtype.val
         (Equiv.apply_symm_apply (K.evaluationArrowEquiv T _ _) _)).trans hr)
-    _ = stabilizerToElements G T y := congrArg Functor.Elements.mk f.hom.map_val
+    _ = stabilizerToElements G T y := congrArg (Sigma.mk _) f.hom.property
 
 /-- The point of `R'` given by a morphism `f : x ⟶ y` of the pointwise inertia groupoid: the arrow
 underlying `f` together with the loop `x`. -/
@@ -724,8 +711,8 @@ noncomputable def inertiaHomArrow
     (f : @Quiver.Hom _ (pointwiseInertiaGroupoid G T).toCategory.toQuiver x y) :
     (inertiaArrows G).obj.obj T :=
   (inertiaArrowObjIso G T).inv
-    ⟨((G.toGroupoidInFunctors.evaluationArrowEquiv T _ _ f.hom.hom).val, x),
-      (G.toGroupoidInFunctors.evaluationArrowEquiv T _ _ f.hom.hom).property.1⟩
+    ⟨((G.toGroupoidInFunctors.evaluationArrowEquiv T _ _ f.hom.val).1, x),
+      (G.toGroupoidInFunctors.evaluationArrowEquiv T _ _ f.hom.val).2.1⟩
 
 /-- The stabilizer coordinate of `inertiaHomArrow G T f` is the source of `f`. -/
 lemma inertiaHomArrow_source
@@ -743,7 +730,7 @@ lemma inertiaHomArrow_original
     {x y : (stabilizerOverBase G).obj.obj T}
     (f : @Quiver.Hom _ (pointwiseInertiaGroupoid G T).toCategory.toQuiver x y) :
     (inertiaOriginalArrow G).app T (inertiaHomArrow G T f) =
-      (G.toGroupoidInFunctors.evaluationArrowEquiv T _ _ f.hom.hom).val :=
+      (G.toGroupoidInFunctors.evaluationArrowEquiv T _ _ f.hom.val).1 :=
   inertiaArrowObjIso_fst G T _
 
 /-- Two points of `R'` with the same arrow coordinate and the same stabilizer coordinate are
@@ -776,9 +763,9 @@ noncomputable def inertiaHomEquiv
   toFun f := ⟨inertiaHomArrow G T f, inertiaHomArrow_source G T f,
     inertiaTarget_eq_of_hom G T f _ (inertiaHomArrow_source G T f)
       (inertiaHomArrow_original G T f)⟩
-  invFun q := inertiaMorphismFromArrow G T x y ((inertiaOriginalArrow G).app T q.val)
-    (by rw [inertiaOriginalArrow_source_at, q.property.1])
-    (by rw [inertiaOriginalArrow_target_at, q.property.2])
+  invFun q := inertiaMorphismFromArrow G T x y ((inertiaOriginalArrow G).app T q.1)
+    (by rw [inertiaOriginalArrow_source_at, q.2.1])
+    (by rw [inertiaOriginalArrow_target_at, q.2.2])
     (by
       rcases q with ⟨q, hx, hy⟩
       cases hx
@@ -786,7 +773,7 @@ noncomputable def inertiaHomEquiv
       exact inertiaConjugationMap_at G T q)
   left_inv f := by
     apply InducedCategory.hom_ext
-    apply Functor.Elements.hom_ext
+    apply Subtype.ext
     apply (G.toGroupoidInFunctors.evaluationArrowEquiv T _ _).injective
     apply Subtype.ext
     exact (G.toGroupoidInFunctors.evaluationArrowEquiv_symm_val T _).trans
@@ -796,7 +783,7 @@ noncomputable def inertiaHomEquiv
     apply inertiaArrow_ext G T
     · rw [inertiaHomArrow_original]
       exact G.toGroupoidInFunctors.evaluationArrowEquiv_symm_val T _
-    · exact (inertiaHomArrow_source G T _).trans q.property.1.symm
+    · exact (inertiaHomArrow_source G T _).trans q.2.1.symm
 
 /-- The composite `c'(a, b)` of two composable points `a`, `b` of `R'` at `T`. -/
 noncomputable abbrev inertiaCompose
@@ -842,13 +829,13 @@ lemma inertiaCompose_original
     (inertiaCompResult G).app T p at h
   rw [h, inertiaCompResult, groupoidCompose_eval]
   have hfst : (inertiaCompLeft G).app T p = (inertiaOriginalArrow G).app T a := by
-    change ((composableToPullback (inertiaSourceMap G).hom
+    show ((composableToPullback (inertiaSourceMap G).hom
       (inertiaTargetMap G).hom ≫ inertiaCompLeft G).app T ⟨(a, b), w⟩) = _
     simp only [inertiaCompLeft, ← Category.assoc, composableToPullback,
       pullback.lift_fst, NatTrans.comp_app, CategoryTheory.comp_apply]
     rfl
   have hsnd : (inertiaCompRight G).app T p = (inertiaOriginalArrow G).app T b := by
-    change ((composableToPullback (inertiaSourceMap G).hom
+    show ((composableToPullback (inertiaSourceMap G).hom
       (inertiaTargetMap G).hom ≫ inertiaCompRight G).app T ⟨(a, b), w⟩) = _
     simp only [inertiaCompRight, ← Category.assoc, composableToPullback,
       pullback.lift_snd, NatTrans.comp_app, CategoryTheory.comp_apply]
@@ -862,7 +849,7 @@ noncomputable def inertiaPointwiseData
     (T : (BigFppfOver C S hS)ᵒᵖ) :
     Deformation.PointwiseGroupoid ((inertiaSourceMap G).hom.app T)
       ((inertiaTargetMap G).hom.app T)
-      (fun p => inertiaCompose G T p.val.1 p.val.2 p.property) where
+      (fun p => inertiaCompose G T p.1.1 p.1.2 p.2) where
   groupoid := pointwiseInertiaGroupoid G T
   arrowEquiv := inertiaHomEquiv G T
   comp_eq g f := by
@@ -871,7 +858,7 @@ noncomputable def inertiaPointwiseData
     · change (inertiaOriginalArrow G).app T (inertiaHomArrow G T (g ≫ f)) = _
       rw [inertiaHomArrow_original, inertiaCompose_original]
       change (G.toGroupoidInFunctors.evaluationArrowEquiv T _ _
-        (g.hom.hom ≫ f.hom.hom)).val = _
+        (g.hom.val ≫ f.hom.val)).1 = _
       rw [G.toGroupoidInFunctors.evaluationArrowEquiv_comp]
       apply congrArg (G.toGroupoidInFunctors.comp.app T)
       apply Subtype.ext

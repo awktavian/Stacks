@@ -168,7 +168,7 @@ public lemma ker_mulVecLin_eq_span_indicator {n : ℕ}
         A *ᵥ v = 0 → (supp v).card = k → v ∈ Submodule.span ℝ G := by
       intro k
       induction k using Nat.strong_induction_on with
-      | ind k ih =>
+      | h k ih =>
         intro v hv hcard
         by_cases hv0 : v = 0
         · subst v

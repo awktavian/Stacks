@@ -78,11 +78,11 @@ end Bottom
 
 section Leray
 
-variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime] {U W : B.Scheme} [IsNoetherian U.obj]
-  [IsNoetherian W.obj] (g : U ⟶ W) [LocallyOfFiniteType (B.inclusion.map g)]
+variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime] {U W : B.Scheme} [IsNoetherian U.1]
+  [IsNoetherian W.1] (g : U ⟶ W) [LocallyOfFiniteType (B.inclusion.map g)]
   [QuasiCompact (B.inclusion.map g)] [IsSeparated (B.inclusion.map g)]
-  (jg : CompactificationOf (Over.mk (B.inclusion.map g))) {k : Type u} [Field k] [Finite k]
-  (fW : W.obj ⟶ Spec (.of k)) [LocallyOfFiniteType fW] [QuasiCompact fW] [IsSeparated fW]
+  (jg : CompactificationOf (Over.mk (B.inclusion.map g))) {k : Type u} [Field k] [Fintype k]
+  (fW : W.1 ⟶ Spec (.of k)) [LocallyOfFiniteType fW] [QuasiCompact fW] [IsSeparated fW]
   (jW : CompactificationOf (Over.mk fW)) (kbar : Type u) [Field kbar] [Algebra k kbar]
 
 /-- **The Leray edge `H⁰_c(W_k̄, R¹g_! K) ≅ H¹_c(U_k̄, K)` when `R⁰g_! K = 0`**, for an ℓ-power
@@ -91,13 +91,12 @@ torsion sheaf `K` on `U` and a compactification `j_U` of `U` over `k`: the compl
 degrees `≤ 0`, so `H⁰_c(W_k̄, H¹(C K)) ≅ H¹_c(W_k̄, C K) ≅ H¹_c(U_k̄, K)` (Tags 0F7J, 0F7L), and
 the choice of `j_U` does not matter (Tag 0ATU). -/
 theorem LAdicSheaf.nonempty_compactSupportSheafCohomology_lowerShriekHomology_one_iso
-    (K : (IsLPowerTorsion ℓ U.obj).FullSubcategory)
+    (K : (IsLPowerTorsion ℓ U.1).FullSubcategory)
     (h0 : IsZero ((lowerShriekHomology ℤ_[ℓ] (B.inclusion.map g) jg 0).obj K.obj))
     (jU : CompactificationOf (Over.mk (B.inclusion.map g ≫ fW))) :
     Nonempty ((compactSupportSheafCohomology ℤ_[ℓ] fW jW kbar 0).obj
         ((lowerShriekHomology ℤ_[ℓ] (B.inclusion.map g) jg 1).obj K.obj) ≅
       (compactSupportSheafCohomology ℤ_[ℓ] (B.inclusion.map g ≫ fW) jU kbar 1).obj K.obj) := by
-  have : Fintype k := Fintype.ofFinite k
   obtain ⟨p, hp⟩ := CharP.exists k
   have : CharP k p := hp
   obtain ⟨q, hpr, hq⟩ := FiniteField.card k p
@@ -128,7 +127,7 @@ theorem LAdicSheaf.nonempty_compactSupportSheafCohomology_lowerShriekHomology_on
 torsion sheaf `K` on `U`: the Leray edge
 (`LAdicSheaf.nonempty_compactSupportSheafCohomology_lowerShriekHomology_one_iso`). -/
 theorem LAdicSheaf.isZero_compactSupportSheafCohomology_lowerShriekHomology_one
-    (K : (IsLPowerTorsion ℓ U.obj).FullSubcategory)
+    (K : (IsLPowerTorsion ℓ U.1).FullSubcategory)
     (h0 : IsZero ((lowerShriekHomology ℤ_[ℓ] (B.inclusion.map g) jg 0).obj K.obj))
     (jU : CompactificationOf (Over.mk (B.inclusion.map g ≫ fW)))
     (h1 : IsZero ((compactSupportSheafCohomology ℤ_[ℓ] (B.inclusion.map g ≫ fW) jU kbar 1).obj

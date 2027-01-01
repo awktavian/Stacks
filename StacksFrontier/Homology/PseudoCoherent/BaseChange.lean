@@ -89,6 +89,9 @@ universe u v w uR uA wR wA
 -- `derivedExtensionScalars`, which takes its models as instance arguments.
 attribute [local instance] HasDerivedCategory.standard
 
+set_option maxRecDepth 4096
+set_option backward.isDefEq.respectTransparency false
+
 /-! ### Passing a right Kan universal property to the opposite categories -/
 
 section Op
@@ -189,6 +192,8 @@ private abbrev projectiveObjects (A : Type u) [CommRing A] :
 private instance : (projectiveObjects A).ContainsZero :=
   ⟨ModuleCat.of A (Fin 0 → A), ModuleCat.isZero_of_subsingleton _, inferInstance⟩
 
+set_option maxHeartbeats 2000000 in
+-- Instance search for `Projective (X ⊞ Y)` unfolds the `ModuleCat` biproduct, which is slow.
 /-- The class of projective modules is closed under binary biproducts. -/
 private lemma projectiveObjects_biprod (X Y : ModuleCat.{u} A)
     (hX : projectiveObjects A X) (hY : projectiveObjects A Y) :
@@ -608,7 +613,7 @@ public theorem ulift_preserves_pseudoCoherent {R : Type uR} [Ring R]
   intro M hfinite hfree
   have := hfinite
   have := hfree
-  change Module.Finite R (ULift M) ∧ Module.Free R (ULift M)
+  show Module.Finite R (ULift M) ∧ Module.Free R (ULift M)
   exact ⟨inferInstance, inferInstance⟩
 
 open CochainComplex.DerivedExtensionScalars in

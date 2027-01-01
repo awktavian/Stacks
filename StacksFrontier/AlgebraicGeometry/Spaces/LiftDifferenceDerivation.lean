@@ -66,14 +66,14 @@ private theorem mul_sub_mul_eq_of_mul_sub_eq_zero {A : Type*} [CommRing A] {a b 
   linear_combination -h
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
+  {X : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
 
 /-! ### The defining ideal of a first-order thickening is square zero on sections -/
 
 /-- The product of two sections of the defining ideal of a closed subspace `Z ⊆ X` which is a
 first-order thickening, over the same object of the small étale site of `X`, vanishes. -/
-theorem mul_eq_zero_of_mem_definingIdealAt (hZ : IsFirstOrderThickening B S hS X Z.val)
-    {U : (SmallEtale B S hS X.obj)ᵒᵖ} {u v : (structureRingSheaf B S hS X).obj.obj U}
+theorem mul_eq_zero_of_mem_definingIdealAt (hZ : IsFirstOrderThickening B S hS X Z.1)
+    {U : (SmallEtale B S hS X.1)ᵒᵖ} {u v : (structureRingSheaf B S hS X).obj.obj U}
     (hu : u ∈ definingIdealAt B S hS X Z U) (hv : v ∈ definingIdealAt B S hS X Z U) :
     u * v = 0 := by
   have h := hZ.2 U.unop
@@ -82,7 +82,7 @@ theorem mul_eq_zero_of_mem_definingIdealAt (hZ : IsFirstOrderThickening B S hS X
 
 /-! ### The difference of two lifts -/
 
-variable {R₀ R : Sheaf (SmallEtale.topology B S hS X.obj) RingCat.{u}}
+variable {R₀ R : Sheaf (SmallEtale.topology B S hS X.1) RingCat.{u}}
   (φ : R₀ ⟶ R) (f g : R ⟶ structureRingSheaf B S hS X)
 
 /-- The difference of two maps into the structure sheaf which agree on a closed subspace: if
@@ -93,7 +93,7 @@ of `Z`, the sectionwise kernel of `i^♯`. -/
 noncomputable def liftDifference
     (hfg : f ≫ structureSharp B S hS (subspaceInclusion B S hS X Z) =
       g ≫ structureSharp B S hS (subspaceInclusion B S hS X Z))
-    (U : (SmallEtale B S hS X.obj)ᵒᵖ) (r : R.obj.obj U) :
+    (U : (SmallEtale B S hS X.1)ᵒᵖ) (r : R.obj.obj U) :
     definingIdealAt B S hS X Z U :=
   ⟨f.hom.app U r - g.hom.app U r, by
     have h : ((structureSharp B S hS (subspaceInclusion B S hS X Z)).hom.app U).hom
@@ -111,7 +111,7 @@ two maps. -/
 theorem liftDifference_coe
     (hfg : f ≫ structureSharp B S hS (subspaceInclusion B S hS X Z) =
       g ≫ structureSharp B S hS (subspaceInclusion B S hS X Z))
-    (U : (SmallEtale B S hS X.obj)ᵒᵖ) (r : R.obj.obj U) :
+    (U : (SmallEtale B S hS X.1)ᵒᵖ) (r : R.obj.obj U) :
     ((liftDifference B S hS Z f g hfg U r : definingIdealAt B S hS X Z U) :
         (structureRingSheaf B S hS X).obj.obj U) =
       f.hom.app U r - g.hom.app U r :=
@@ -122,7 +122,7 @@ theorem liftDifference_coe
 theorem liftDifference_add
     (hfg : f ≫ structureSharp B S hS (subspaceInclusion B S hS X Z) =
       g ≫ structureSharp B S hS (subspaceInclusion B S hS X Z))
-    (U : (SmallEtale B S hS X.obj)ᵒᵖ) (r s : R.obj.obj U) :
+    (U : (SmallEtale B S hS X.1)ᵒᵖ) (r s : R.obj.obj U) :
     liftDifference B S hS Z f g hfg U (r + s) =
       liftDifference B S hS Z f g hfg U r + liftDifference B S hS Z f g hfg U s :=
   Subtype.ext (by
@@ -134,7 +134,7 @@ theorem liftDifference_add
 theorem liftDifference_sub
     (hfg : f ≫ structureSharp B S hS (subspaceInclusion B S hS X Z) =
       g ≫ structureSharp B S hS (subspaceInclusion B S hS X Z))
-    (U : (SmallEtale B S hS X.obj)ᵒᵖ) (r s : R.obj.obj U) :
+    (U : (SmallEtale B S hS X.1)ᵒᵖ) (r s : R.obj.obj U) :
     liftDifference B S hS Z f g hfg U (r - s) =
       liftDifference B S hS Z f g hfg U r - liftDifference B S hS Z f g hfg U s :=
   Subtype.ext (by
@@ -145,27 +145,28 @@ theorem liftDifference_sub
 /-- The Leibniz rule for the difference `D` of two lifts into a first-order thickening, for the
 `R`-action on the defining ideal obtained by restricting scalars along `f`:
 `D (r * s) = f r • D s + f s • D r`. -/
-theorem liftDifference_smul_add_smul (hZ : IsFirstOrderThickening B S hS X Z.val)
+@[stacks 0618 "the derivation, for two abstract algebra maps; no descent to 𝒪_Y"]
+theorem liftDifference_smul_add_smul (hZ : IsFirstOrderThickening B S hS X Z.1)
     (hfg : f ≫ structureSharp B S hS (subspaceInclusion B S hS X Z) =
       g ≫ structureSharp B S hS (subspaceInclusion B S hS X Z))
-    (U : (SmallEtale B S hS X.obj)ᵒᵖ) (r s : R.obj.obj U) :
+    (U : (SmallEtale B S hS X.1)ᵒᵖ) (r s : R.obj.obj U) :
     liftDifference B S hS Z f g hfg U (r * s) =
       f.hom.app U r • liftDifference B S hS Z f g hfg U s +
         f.hom.app U s • liftDifference B S hS Z f g hfg U r :=
   Subtype.ext (by
     have hz := mul_eq_zero_of_mem_definingIdealAt B S hS Z hZ
-      (liftDifference B S hS Z f g hfg U r).property (liftDifference B S hS Z f g hfg U s).property
+      (liftDifference B S hS Z f g hfg U r).2 (liftDifference B S hS Z f g hfg U s).2
     rw [liftDifference_coe, liftDifference_coe] at hz
     rw [liftDifference_coe, AddMemClass.coe_add, Submodule.coe_smul, Submodule.coe_smul,
       smul_eq_mul, smul_eq_mul, liftDifference_coe, liftDifference_coe, map_mul, map_mul]
     exact mul_sub_mul_eq_of_mul_sub_eq_zero
-      (A := ToType ((structureSheaf B S hS X.obj X.property).obj.obj U)) hz)
+      (A := ToType ((structureSheaf B S hS X.1 X.2).obj.obj U)) hz)
 
 /-- The difference of two lifts vanishes on a section on which the two maps agree. -/
 private theorem liftDifference_eq_zero_of_agree
     (hfg : f ≫ structureSharp B S hS (subspaceInclusion B S hS X Z) =
       g ≫ structureSharp B S hS (subspaceInclusion B S hS X Z))
-    {U : (SmallEtale B S hS X.obj)ᵒᵖ} {r : R.obj.obj U}
+    {U : (SmallEtale B S hS X.1)ᵒᵖ} {r : R.obj.obj U}
     (hr : f.hom.app U r = g.hom.app U r) :
     liftDifference B S hS Z f g hfg U r = 0 :=
   Subtype.ext (by rw [liftDifference_coe, hr, sub_self, ZeroMemClass.coe_zero])
@@ -175,7 +176,7 @@ private theorem liftDifference_eq_zero_of_agree
 theorem liftDifference_app_eq_zero
     (hfg : f ≫ structureSharp B S hS (subspaceInclusion B S hS X Z) =
       g ≫ structureSharp B S hS (subspaceInclusion B S hS X Z))
-    (hφ : φ ≫ f = φ ≫ g) (U : (SmallEtale B S hS X.obj)ᵒᵖ) (r : R₀.obj.obj U) :
+    (hφ : φ ≫ f = φ ≫ g) (U : (SmallEtale B S hS X.1)ᵒᵖ) (r : R₀.obj.obj U) :
     liftDifference B S hS Z f g hfg U (φ.hom.app U r) = 0 :=
   liftDifference_eq_zero_of_agree B S hS Z f g hfg (ConcreteCategory.congr_hom
     (congrArg (fun t => t.hom.app U) hφ) r)
@@ -185,7 +186,7 @@ theorem liftDifference_app_eq_zero
 theorem liftDifference_eq_zero_of_apply_eq
     (hfg : f ≫ structureSharp B S hS (subspaceInclusion B S hS X Z) =
       g ≫ structureSharp B S hS (subspaceInclusion B S hS X Z))
-    {U : (SmallEtale B S hS X.obj)ᵒᵖ} {r : R.obj.obj U}
+    {U : (SmallEtale B S hS X.1)ᵒᵖ} {r : R.obj.obj U}
     (hr : f.hom.app U r = g.hom.app U r) :
     liftDifference B S hS Z f g hfg U r = 0 :=
   liftDifference_eq_zero_of_agree B S hS Z f g hfg hr
@@ -195,7 +196,7 @@ theorem liftDifference_eq_zero_of_apply_eq
 theorem liftDifference_naturality
     (hfg : f ≫ structureSharp B S hS (subspaceInclusion B S hS X Z) =
       g ≫ structureSharp B S hS (subspaceInclusion B S hS X Z))
-    {U V : (SmallEtale B S hS X.obj)ᵒᵖ} (h : U ⟶ V) (r : R.obj.obj U) :
+    {U V : (SmallEtale B S hS X.1)ᵒᵖ} (h : U ⟶ V) (r : R.obj.obj U) :
     ((structureRingSheaf B S hS X).obj.map h).hom
         ((liftDifference B S hS Z f g hfg U r : definingIdealAt B S hS X Z U) :
           (structureRingSheaf B S hS X).obj.obj U) =
@@ -210,15 +211,16 @@ theorem liftDifference_naturality
 /-- The difference of two lifts into a first-order thickening, carried into the pushed-forward
 conormal module `i_*𝒞_{Z/X}` by `AlgebraicGeometry.Space.firstOrderConormalModuleIso` and
 included back into `𝒪_X` by `AlgebraicGeometry.Space.firstOrderConormalModuleι`, is `f - g`. -/
-theorem firstOrderConormalModuleι_liftDifference (hZ : IsFirstOrderThickening B S hS X Z.val)
+@[stacks 0618 "the derivation, for two abstract algebra maps; no descent to 𝒪_Y"]
+theorem firstOrderConormalModuleι_liftDifference (hZ : IsFirstOrderThickening B S hS X Z.1)
     (hfg : f ≫ structureSharp B S hS (subspaceInclusion B S hS X Z) =
       g ≫ structureSharp B S hS (subspaceInclusion B S hS X Z))
-    (U : (SmallEtale B S hS X.obj)ᵒᵖ) (r : R.obj.obj U) :
+    (U : (SmallEtale B S hS X.1)ᵒᵖ) (r : R.obj.obj U) :
     (firstOrderConormalModuleι B S hS Z hZ).val.app U
         ((firstOrderConormalModuleIso B S hS Z hZ).hom.val.app U
           (liftDifference B S hS Z f g hfg U r)) =
       f.hom.app U r - g.hom.app U r := by
-  change ((firstOrderConormalModuleIso B S hS Z hZ).hom ≫
+  show ((firstOrderConormalModuleIso B S hS Z hZ).hom ≫
       firstOrderConormalModuleι B S hS Z hZ).val.app U
     (liftDifference B S hS Z f g hfg U r) = _
   rw [firstOrderConormalModuleIso_hom_comp_firstOrderConormalModuleι B S hS Z hZ]

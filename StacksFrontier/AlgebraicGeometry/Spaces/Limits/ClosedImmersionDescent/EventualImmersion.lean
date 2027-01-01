@@ -86,22 +86,6 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance] affinePullbackTail_nonempty affinePullbackTail_isDirected
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-private instance hasPullbacks_presheaf_eventualImmersion
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-private instance (priority := high) hasPullback_presheaf_eventualImmersion
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
-private instance hasFiniteProducts_presheaf_eventualImmersion
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
-    HasFiniteProducts ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
 /-- An immersion of algebraic spaces is recognised on one surjective étale chart of its target:
 if the base change of `g` along a surjective étale chart `p` is the morphism of the site `k`, and
 the underlying morphism of schemes of `k` is an immersion, then `g` is an immersion. This is the
@@ -136,7 +120,7 @@ private lemma isImmersion_of_isPullback_chart
   refine ⟨U', p, hpS, hpE, ?_⟩
   have heq : sq.flip.isoPullback.inv ≫ yoneda.map k = pullback.snd g p :=
     IsPullback.isoPullback_inv_snd _
-  change C (pullback.snd g p)
+  show C (pullback.snd g p)
   rw [← heq]
   exact MorphismProperty.RespectsIso.precomp C sq.flip.isoPullback.inv (yoneda.map k) hKC
 
@@ -165,8 +149,8 @@ private lemma isQuasiCompactSpace_preimage_of_isAffineHom
 private lemma isDirected_limitTail {I : Type u} [Preorder I] [IsDirected I (· ≤ ·)] (i₀ : I) :
     IsDirected (LimitTail I i₀) (· ≤ ·) := by
   refine ⟨fun x y => ?_⟩
-  obtain ⟨k, hxk, hyk⟩ := IsDirected.directed (r := (· ≤ ·)) x.val y.val
-  exact ⟨⟨k, x.property.trans hxk⟩, hxk, hyk⟩
+  obtain ⟨k, hxk, hyk⟩ := IsDirected.directed (r := (· ≤ ·)) x.1 y.1
+  exact ⟨⟨k, x.2.trans hxk⟩, hxk, hyk⟩
 
 /-- The chart-level data of `eventually_isImmersion_of_affine_atlas`: the base change of an
 immersion into the limit along an affine étale atlas of a stage is represented by an object `V`
@@ -196,7 +180,7 @@ private lemma exists_chart_representation_of_isImmersion
       (∀ j, (BigFppfOver.toScheme B S hS).map (k j) = vl ≫ sc.π.app j) ∧
       (∀ j, yoneda.map (k j) ≫
           (affinePullbackStage B S hS D hAffine i₀ U₀ hU₀ p₀ j.unop).p =
-        eV.hom ≫ pullback.fst _ _ ≫ f ≫ limit.π D (op j.unop.val)) ∧
+        eV.hom ≫ pullback.fst _ _ ≫ f ≫ limit.π D (op j.unop.1)) ∧
       (∀ j, yoneda.map (k j) ≫
           yoneda.map (affinePullbackStage B S hS D hAffine i₀ U₀ hU₀ p₀ j.unop).q =
         eV.hom ≫ pullback.snd _ _) := by
@@ -229,12 +213,7 @@ private lemma exists_chart_representation_of_isImmersion
   let shA : Jᵒᵖ ⥤ Sheaf (BigFppfOver.topology B S hS) (Type u) := {
     obj j := ⟨yoneda.obj (A.obj j),
       (isAlgebraicSpace_yoneda B S hS (A.obj j)).isSheaf⟩
-    map g := ⟨yoneda.map (A.map g)⟩
-    map_id j := Sheaf.hom_ext
-      (show yoneda.map (A.map (𝟙 j)) = 𝟙 _ by rw [A.map_id, yoneda.map_id])
-    map_comp f g := Sheaf.hom_ext
-      (show yoneda.map (A.map (f ≫ g)) = yoneda.map (A.map f) ≫ yoneda.map (A.map g) by
-        rw [A.map_comp, yoneda.map_comp]) }
+    map g := ⟨yoneda.map (A.map g)⟩ }
   have hps : Presheaf.IsSheaf _ pc.pt := Sheaf.isSheaf_of_isLimit shA pc hpc
   have hls : Presheaf.IsSheaf _ (R.obj lc.pt) :=
     (Presheaf.isSheaf_of_iso_iff e).mpr hps
@@ -286,30 +265,30 @@ private lemma exists_chart_representation_of_isImmersion
         simp only [Category.assoc]
       _ = eV.hom ≫ d ≫ pc.π.app j := hv'.symm
   have hpcP (j : Jᵒᵖ) : pc.π.app j ≫ (P j.unop).p =
-      pullback.fst (limit.π D (op i₀)) p₀ ≫ limit.π D (op j.unop.val) := by
+      pullback.fst (limit.π D (op i₀)) p₀ ≫ limit.π D (op j.unop.1) := by
     have h2 : (P j.unop).isPullback.isoPullback.inv ≫ (P j.unop).p =
-        pullback.fst (D.map (homOfLE j.unop.property).op) p₀ := IsPullback.isoPullback_inv_fst _
+        pullback.fst (D.map (homOfLE j.unop.2).op) p₀ := IsPullback.isoPullback_inv_fst _
     exact (congrArg (fun x => cc.π.app j ≫ x) h2).trans (pullback.lift_fst _ _ _)
   have hpcQ (j : Jᵒᵖ) : pc.π.app j ≫ yoneda.map (P j.unop).q =
       pullback.snd (limit.π D (op i₀)) p₀ := by
     have h2 : (P j.unop).isPullback.isoPullback.inv ≫ yoneda.map (P j.unop).q =
-        pullback.snd (D.map (homOfLE j.unop.property).op) p₀ := IsPullback.isoPullback_inv_snd _
+        pullback.snd (D.map (homOfLE j.unop.2).op) p₀ := IsPullback.isoPullback_inv_snd _
     exact (congrArg (fun x => cc.π.app j ≫ x) h2).trans (pullback.lift_snd _ _ _)
   have hkP (j : Jᵒᵖ) : yoneda.map (k j) ≫ (P j.unop).p =
-      eV.hom ≫ a ≫ f ≫ limit.π D (op j.unop.val) :=
+      eV.hom ≫ a ≫ f ≫ limit.π D (op j.unop.1) :=
     calc yoneda.map (k j) ≫ (P j.unop).p
         = (eV.hom ≫ d ≫ pc.π.app j) ≫ (P j.unop).p :=
           congrArg (fun x => x ≫ (P j.unop).p) (hk j)
       _ = eV.hom ≫ (d ≫ pc.π.app j) ≫ (P j.unop).p := Category.assoc _ _ _
       _ = eV.hom ≫ d ≫ pc.π.app j ≫ (P j.unop).p :=
           congrArg (fun x => eV.hom ≫ x) (Category.assoc _ _ _)
-      _ = eV.hom ≫ d ≫ pullback.fst (limit.π D (op i₀)) p₀ ≫ limit.π D (op j.unop.val) :=
+      _ = eV.hom ≫ d ≫ pullback.fst (limit.π D (op i₀)) p₀ ≫ limit.π D (op j.unop.1) :=
           congrArg (fun x => eV.hom ≫ d ≫ x) (hpcP j)
-      _ = eV.hom ≫ (d ≫ pullback.fst (limit.π D (op i₀)) p₀) ≫ limit.π D (op j.unop.val) :=
+      _ = eV.hom ≫ (d ≫ pullback.fst (limit.π D (op i₀)) p₀) ≫ limit.π D (op j.unop.1) :=
           congrArg (fun x => eV.hom ≫ x) (Category.assoc _ _ _).symm
-      _ = eV.hom ≫ (a ≫ f) ≫ limit.π D (op j.unop.val) :=
-          congrArg (fun x => eV.hom ≫ x ≫ limit.π D (op j.unop.val)) hdfst
-      _ = eV.hom ≫ a ≫ f ≫ limit.π D (op j.unop.val) :=
+      _ = eV.hom ≫ (a ≫ f) ≫ limit.π D (op j.unop.1) :=
+          congrArg (fun x => eV.hom ≫ x ≫ limit.π D (op j.unop.1)) hdfst
+      _ = eV.hom ≫ a ≫ f ≫ limit.π D (op j.unop.1) :=
           congrArg (fun x => eV.hom ≫ x) (Category.assoc _ _ _)
   have hkQ (j : Jᵒᵖ) : yoneda.map (k j) ≫ yoneda.map (P j.unop).q = eV.hom ≫ b :=
     calc yoneda.map (k j) ≫ yoneda.map (P j.unop).q
@@ -377,7 +356,7 @@ private lemma eventually_isImmersion_of_affine_atlas
     hFinite V (A.obj (op j₀)) (eV.hom ≫ a) (P j₀).p (k (op j₀))
       hVE (hPE (op j₀)) (by simpa only [Category.assoc] using hkP (op j₀))
   let τ : A ⋙ T ⟶ (Functor.const Jᵒᵖ).obj (T.obj (A.obj (op j₀))) := {
-    app j := (A ⋙ T).map (homOfLE (show j₀ ≤ j.unop from j.unop.property)).op
+    app j := (A ⋙ T).map (homOfLE (show j₀ ≤ j.unop from j.unop.2)).op
     naturality := by
       intro j l g
       dsimp
@@ -385,7 +364,7 @@ private lemma eventually_isImmersion_of_affine_atlas
       congr 2 }
   have hτ : sc.π ≫ τ = (Functor.const Jᵒᵖ).map (sc.π.app (op j₀)) := by
     ext j
-    exact sc.w (homOfLE (show j₀ ≤ j.unop from j.unop.property)).op
+    exact sc.w (homOfLE (show j₀ ≤ j.unop from j.unop.2)).op
   let s₀ : sc.pt ⟶ T.obj (A.obj (op j₀)) := sc.π.app (op j₀)
   have hlft : LocallyOfFiniteType (vl ≫ s₀) := by
     have h : LocallyOfFiniteType (T.map (k (op j₀))) := hft
@@ -403,8 +382,8 @@ private lemma eventually_isImmersion_of_affine_atlas
     _root_.AlgebraicGeometry.EventualLimit.eventually_isImmersion_comp_π_app
       (A ⋙ T) τ sc hsc s₀ vl hτ
   obtain ⟨j, hj⟩ := eventually_atTop.1 hEventually
-  refine eventually_atTop.2 ⟨j.val, fun i hi => ?_⟩
-  let l : J := ⟨i, j.property.trans hi⟩
+  refine eventually_atTop.2 ⟨j.1, fun i hi => ?_⟩
+  let l : J := ⟨i, j.2.trans hi⟩
   have : _root_.AlgebraicGeometry.IsImmersion (T.map (k (op l))) := by
     rw [hks]
     exact hj l hi
@@ -413,11 +392,11 @@ private lemma eventually_isImmersion_of_affine_atlas
     (IsPullback.of_iso_pullback ⟨by
       rw [Category.assoc, Category.assoc]
       exact congrArg (eV.hom ≫ ·) pullback.condition⟩ eV rfl rfl).flip
-  have hw : (f ≫ limit.π D (op i)) ≫ D.map (homOfLE l.property).op = f ≫ limit.π D (op i₀) := by
+  have hw : (f ≫ limit.π D (op i)) ≫ D.map (homOfLE l.2).op = f ≫ limit.π D (op i₀) := by
     rw [Category.assoc, limit.w]
   have hOuter' : IsPullback (yoneda.map (k (op l)) ≫ yoneda.map (P l).q)
       (eV.hom ≫ a) p₀
-      ((f ≫ limit.π D (op i)) ≫ D.map (homOfLE l.property).op) := by
+      ((f ≫ limit.π D (op i)) ≫ D.map (homOfLE l.2).op) := by
     rw [hkQ, hw]
     exact hOuter
   have hSquare := hOuter'.of_right (hkP (op l)) (P l).isPullback.flip
@@ -602,22 +581,22 @@ theorem eventually_isImmersion_comp_limitπ_of_small
   have hct : IsLimit ct :=
     (Functor.Initial.isLimitWhiskerEquiv G (limit.cone D)).symm (limit.isLimit D)
   let τ : (G ⋙ D) ⟶ (Functor.const ((LimitTail I i₀)ᵒᵖ)).obj (D.obj (op i₀)) :=
-    { app := fun j => D.map (homOfLE j.unop.property).op
+    { app := fun j => D.map (homOfLE j.unop.2).op
       naturality := fun j k φ =>
-        ((D.map_comp (G.map φ) ((homOfLE k.unop.property).op)).symm.trans
+        ((D.map_comp (G.map φ) ((homOfLE k.unop.2).op)).symm.trans
             (congrArg (fun x : G.obj j ⟶ op i₀ => D.map x) (Subsingleton.elim _ _))).trans
           (Category.comp_id _).symm }
   have hσ : ∀ j, ct.π.app j ≫ τ.app j = limit.π D (op i₀) := fun j =>
-    limit.w D (homOfLE j.unop.property).op
+    limit.w D (homOfLE j.unop.2).op
   have hcE : IsLimit (Subfunctor.preimageCone τ V hσ) :=
     Subfunctor.isLimitPreimageCone τ V hσ hct
   have hctπ : ∀ j, ct.π.app j = limit.π D (G.obj j) := fun _ => rfl
   -- Each stage of the system of preimages is a quasi-compact open subspace.
   have hVp : ∀ j : (LimitTail I i₀)ᵒᵖ, IsOpenSubspace B S contains (V.preimage (τ.app j)) :=
     fun j => isOpenSubspace_preimage B S contains (τ.app j) V (algebraicStage i₀)
-      (algebraicStage j.unop.val) hVopen
+      (algebraicStage j.unop.1) hVopen
   have hτaff : ∀ j : (LimitTail I i₀)ᵒᵖ, IsAffineHom B S contains (τ.app j) := fun j =>
-    affine j.unop.property
+    affine j.unop.2
   have hEqc : ∀ j : LimitTail I i₀,
       IsQuasiCompactSpace B S contains ((Subfunctor.preimageDiagram τ V).obj (op j)) := by
     intro j
@@ -628,7 +607,7 @@ theorem eventually_isImmersion_comp_limitπ_of_small
     intro x y h
     exact isAffineHom_of_isPullback
       (Subfunctor.isPullback_preimageDiagram_map τ V (homOfLE h).op).flip
-      (affine (show x.val ≤ y.val from h))
+      (affine (show x.1 ≤ y.1 from h))
   -- The structure morphisms of the system of preimages over the base.
   let tE : Subfunctor.preimageDiagram τ V ⟶
       (Functor.const ((LimitTail I i₀)ᵒᵖ)).obj Bspace :=
@@ -674,7 +653,7 @@ theorem eventually_isImmersion_comp_limitπ_of_small
     exact h0.symm.trans ((h2.trans h3).trans h4)
   have hFT : IsLocallyOfFiniteType B S contains (g ≫ sE) := by
     have hgs : g ≫ sE = f ≫ s := by
-      change g ≫ (V.preimage (limit.π D (op i₀))).ι ≫ e.inv ≫ s = f ≫ s
+      show g ≫ (V.preimage (limit.π D (op i₀))).ι ≫ e.inv ≫ s = f ≫ s
       rw [← Category.assoc, hgι]
       simp
     rw [hgs]
@@ -684,20 +663,20 @@ theorem eventually_isImmersion_comp_limitπ_of_small
     (Subfunctor.preimageDiagram τ V) (fun j => (hVp (op j)).1) tE
     (Subfunctor.preimageCone τ V hσ) hcE sE hcommE Y algebraic g hEqc hEaff hFT hgclosed
   obtain ⟨j₀, hj₀⟩ := eventually_atTop.1 hres
-  refine eventually_atTop.2 ⟨j₀.val, fun i hi => ?_⟩
-  have hclo := hj₀ ⟨i, j₀.property.trans hi⟩ hi
+  refine eventually_atTop.2 ⟨j₀.1, fun i hi => ?_⟩
+  have hclo := hj₀ ⟨i, j₀.2.trans hi⟩ hi
   have himm : IsImmersion B S contains
-      ((g ≫ (Subfunctor.preimageCone τ V hσ).π.app (op ⟨i, j₀.property.trans hi⟩)) ≫
-        (V.preimage (τ.app (op ⟨i, j₀.property.trans hi⟩))).ι) :=
+      ((g ≫ (Subfunctor.preimageCone τ V hσ).π.app (op ⟨i, j₀.2.trans hi⟩)) ≫
+        (V.preimage (τ.app (op ⟨i, j₀.2.trans hi⟩))).ι) :=
     isImmersion_comp B S contains _ _ (isImmersion_of_isClosedImmersion B S contains hclo)
-      (isImmersion_of_isOpenImmersion B S contains (hVp (op ⟨i, j₀.property.trans hi⟩)).2)
-  have k1 : (g ≫ (Subfunctor.preimageCone τ V hσ).π.app (op ⟨i, j₀.property.trans hi⟩)) ≫
-        (V.preimage (τ.app (op ⟨i, j₀.property.trans hi⟩))).ι
-      = g ≫ ((Subfunctor.preimageCone τ V hσ).π.app (op ⟨i, j₀.property.trans hi⟩) ≫
-        (V.preimage (τ.app (op ⟨i, j₀.property.trans hi⟩))).ι) := Category.assoc _ _ _
+      (isImmersion_of_isOpenImmersion B S contains (hVp (op ⟨i, j₀.2.trans hi⟩)).2)
+  have k1 : (g ≫ (Subfunctor.preimageCone τ V hσ).π.app (op ⟨i, j₀.2.trans hi⟩)) ≫
+        (V.preimage (τ.app (op ⟨i, j₀.2.trans hi⟩))).ι
+      = g ≫ ((Subfunctor.preimageCone τ V hσ).π.app (op ⟨i, j₀.2.trans hi⟩) ≫
+        (V.preimage (τ.app (op ⟨i, j₀.2.trans hi⟩))).ι) := Category.assoc _ _ _
   have k2 := congrArg (g ≫ ·)
-    (show (Subfunctor.preimageCone τ V hσ).π.app (op ⟨i, j₀.property.trans hi⟩) ≫
-          (V.preimage (τ.app (op ⟨i, j₀.property.trans hi⟩))).ι
+    (show (Subfunctor.preimageCone τ V hσ).π.app (op ⟨i, j₀.2.trans hi⟩) ≫
+          (V.preimage (τ.app (op ⟨i, j₀.2.trans hi⟩))).ι
         = (V.preimage (limit.π D (op i₀))).ι ≫ limit.π D (op i) from rfl)
   have k3 : g ≫ ((V.preimage (limit.π D (op i₀))).ι ≫ limit.π D (op i))
       = (g ≫ (V.preimage (limit.π D (op i₀))).ι) ≫ limit.π D (op i) :=
@@ -756,38 +735,38 @@ theorem eventually_isImmersion_comp_limitπ
   let ct : Cone (G ⋙ D) := c.whisker G
   have hct : IsLimit ct := (Functor.Initial.isLimitWhiskerEquiv G c).symm isLimit
   let τ : (G ⋙ D) ⟶ (Functor.const ((LimitTail I i₀)ᵒᵖ)).obj (D.obj (op i₀)) :=
-    { app := fun j => D.map (homOfLE j.unop.property).op
+    { app := fun j => D.map (homOfLE j.unop.2).op
       naturality := fun j k φ =>
-        ((D.map_comp (G.map φ) ((homOfLE k.unop.property).op)).symm.trans
+        ((D.map_comp (G.map φ) ((homOfLE k.unop.2).op)).symm.trans
             (congrArg (fun x : G.obj j ⟶ op i₀ => D.map x) (Subsingleton.elim _ _))).trans
           (Category.comp_id _).symm }
   have hσ : ∀ j, ct.π.app j ≫ τ.app j = c.π.app (op i₀) := fun j =>
-    c.w (homOfLE j.unop.property).op
+    c.w (homOfLE j.unop.2).op
   -- The system of preimages of `V`, and its limit.
   let E := Subfunctor.preimageDiagram τ V
   let cE := Subfunctor.preimageCone τ V hσ
   have hcE : IsLimit cE := Subfunctor.isLimitPreimageCone τ V hσ hct
   have hVp : ∀ j : (LimitTail I i₀)ᵒᵖ, IsOpenSubspace B S contains (V.preimage (τ.app j)) :=
     fun j => isOpenSubspace_preimage B S contains (τ.app j) V (algebraicStage i₀)
-      (algebraicStage j.unop.val) hVopen
+      (algebraicStage j.unop.1) hVopen
   have hEqc : ∀ j : LimitTail I i₀, IsQuasiCompactSpace B S contains (E.obj (op j)) := by
     intro j
     exact isQuasiCompactSpace_preimage_of_isAffineHom B S contains (τ.app (op j)) V hVopen
-      (hVp (op j)) hVqc (affine j.property)
+      (hVp (op j)) hVqc (affine j.2)
   have hEaff : ∀ ⦃x y : LimitTail I i₀⦄ (h : x ≤ y),
       IsAffineHom B S contains (E.map (homOfLE h).op) := by
     intro x y h
     exact isAffineHom_of_isPullback
       (Subfunctor.isPullback_preimageDiagram_map τ V (homOfLE h).op).flip
-      (affine (show x.val ≤ y.val from h))
+      (affine (show x.1 ≤ y.1 from h))
   -- `f` factors through the preimage of `V` in the limit, by an immersion.
   have hrange : Subfunctor.range f ≤ V.preimage (c.π.app (op i₀)) := by
     rw [← Subfunctor.image_le_iff, ← Subfunctor.range_comp, ← hg₀]
     exact (Subfunctor.range_comp_le g₀ V.ι).trans (Subfunctor.range_ι V).le
   let ιP : cE.pt ⟶ c.pt := (V.preimage (c.π.app (op i₀))).ι
   have : Mono ιP := inferInstanceAs (Mono (V.preimage (c.π.app (op i₀))).ι)
-  let ιE (j : LimitTail I i₀) : E.obj (op j) ⟶ D.obj (op j.val) := (V.preimage (τ.app (op j))).ι
-  have h1 (j : LimitTail I i₀) : cE.π.app (op j) ≫ ιE j = ιP ≫ c.π.app (op j.val) := rfl
+  let ιE (j : LimitTail I i₀) : E.obj (op j) ⟶ D.obj (op j.1) := (V.preimage (τ.app (op j))).ι
+  have h1 (j : LimitTail I i₀) : cE.π.app (op j) ≫ ιE j = ιP ≫ c.π.app (op j.1) := rfl
   let g : Y ⟶ cE.pt := Subfunctor.lift f hrange
   have hgι : g ≫ ιP = f := Subfunctor.lift_ι f hrange
   have _hbc : MorphismProperty.IsStableUnderBaseChange
@@ -844,8 +823,8 @@ theorem eventually_isImmersion_comp_limitπ
   have hres := eventually_isImmersion_of_affine_atlas B S contains E (fun j => (hVp (op j)).1)
     hEaff algebraic (g ≫ e.hom) hg' j₀ U₀ hU₀aff p₀ hp₀surj hpE hFinite hGqc
   obtain ⟨j₁, hj₁⟩ := eventually_atTop.1 hres
-  refine eventually_atTop.2 ⟨j₁.val, fun i hi => ?_⟩
-  let j : LimitTail I i₀ := ⟨i, j₁.property.trans hi⟩
+  refine eventually_atTop.2 ⟨j₁.1, fun i hi => ?_⟩
+  let j : LimitTail I i₀ := ⟨i, j₁.2.trans hi⟩
   have himm : IsImmersion B S contains (g ≫ cE.π.app (op j)) := by
     have h := hj₁ j hi
     rwa [Category.assoc, he] at h

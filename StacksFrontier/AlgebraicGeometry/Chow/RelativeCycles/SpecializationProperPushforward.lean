@@ -72,24 +72,24 @@ closure of the image of its generic point, so, `f` being proper and hence closed
 meets the compact fibre of `f` over the image of `z`. -/
 private theorem finite_support_specializationTerm (α : FiberCycleGroup sX η r)
     (z : sY.fiber s) :
-    (Function.support fun x : sX.fiber η ↦ α.val x * fiberPushforwardWeight sX sY f hf η x *
+    (Function.support fun x : sX.fiber η ↦ α.1 x * fiberPushforwardWeight sX sY f hf η x *
       (inverseImageCycle (fieldChowSituation (S.residueField s))
         (sY.fiberToSpecResidueField s) (sY.fiberι s) (r : ℤ)
-        ((sY.fiberι η).base ((inducedFiberMap sX sY f hf η).base x))).val z).Finite := by
+        ((sY.fiberι η).base ((inducedFiberMap sX sY f hf η).base x))).1 z).Finite := by
   have hbase : ∀ x : sX.fiber η,
       (sY.fiberι η).base ((inducedFiberMap sX sY f hf η).base x) = f.base ((sX.fiberι η).base x) :=
     inducedFiberMap_fiberι_base sX sY f hf η
   have hK : IsCompact (f.base ⁻¹' {(sY.fiberι s).base z}) :=
     f.isProperMap.isCompact_preimage isCompact_singleton
   have hA := finite_support_inter_generalizations
-    (ofFiberCycle sX η α.val).locallyFiniteSupport hK
+    (ofFiberCycle sX η α.1).locallyFiniteSupport hK
   refine (Set.Finite.preimage ((sX.fiberι η).isEmbedding.injective.injOn) hA).subset ?_
   intro x hx
-  replace hx : α.val x * fiberPushforwardWeight sX sY f hf η x *
+  replace hx : α.1 x * fiberPushforwardWeight sX sY f hf η x *
     (inverseImageCycle (fieldChowSituation (S.residueField s))
       (sY.fiberToSpecResidueField s) (sY.fiberι s) (r : ℤ)
-      ((sY.fiberι η).base ((inducedFiberMap sX sY f hf η).base x))).val z ≠ 0 := hx
-  have hαx : α.val x ≠ 0 := left_ne_zero_of_mul (left_ne_zero_of_mul hx)
+      ((sY.fiberι η).base ((inducedFiberMap sX sY f hf η).base x))).1 z ≠ 0 := hx
+  have hαx : α.1 x ≠ 0 := left_ne_zero_of_mul (left_ne_zero_of_mul hx)
   have hclos : (sY.fiberι s).base z ∈
       closure ({(sY.fiberι η).base ((inducedFiberMap sX sY f hf η).base x)} : Set Y) :=
     (inverseImageComponentRule (fieldChowSituation (S.residueField s))
@@ -102,7 +102,7 @@ private theorem finite_support_specializationTerm (α : FiberCycleGroup sX η r)
       (f.isProperMap.isClosedMap _ isClosed_closure)
   obtain ⟨a, haclos, hav⟩ := himg hclos
   refine ⟨⟨a, hav, haclos⟩, ?_⟩
-  change ofFiberCycle sX η _ ((sX.fiberι η).base x) ≠ 0
+  show ofFiberCycle sX η _ ((sX.fiberι η).base x) ≠ 0
   rw [ofFiberCycle_apply_fiberι]
   exact hαx
 
@@ -118,65 +118,65 @@ private theorem properPushforward_fiberSpecializationMap_coeff
           (inducedFiberMap sX sY f hf s)
           (inducedFiberMap_fiberToSpecResidueField sX sY f hf s) (r : ℤ)
           (inverseImageCycle (fieldChowSituation (S.residueField s))
-            (sX.fiberToSpecResidueField s) (sX.fiberι s) (r : ℤ) ((sX.fiberι η).base x))).val z =
+            (sX.fiberToSpecResidueField s) (sX.fiberι s) (r : ℤ) ((sX.fiberι η).base x))).1 z =
         fiberPushforwardWeight sX sY f hf η x *
           (inverseImageCycle (fieldChowSituation (S.residueField s))
             (sY.fiberToSpecResidueField s) (sY.fiberι s) (r : ℤ)
-            ((sY.fiberι η).base ((inducedFiberMap sX sY f hf η).base x))).val z)
+            ((sY.fiberι η).base ((inducedFiberMap sX sY f hf η).base x))).1 z)
     (α : FiberCycleGroup sX η r) (z : sY.fiber s) :
     (properPushforward (fieldChowSituation (S.residueField s))
         (sX.fiberToSpecResidueField s) (sY.fiberToSpecResidueField s) (inducedFiberMap sX sY f hf s)
         (inducedFiberMap_fiberToSpecResidueField sX sY f hf s) (r : ℤ)
-        (fiberSpecializationMap sX η s r α)).val z =
-      ∑ᶠ x : sX.fiber η, α.val x * fiberPushforwardWeight sX sY f hf η x *
+        (fiberSpecializationMap sX η s r α)).1 z =
+      ∑ᶠ x : sX.fiber η, α.1 x * fiberPushforwardWeight sX sY f hf η x *
         (inverseImageCycle (fieldChowSituation (S.residueField s))
           (sY.fiberToSpecResidueField s) (sY.fiberι s) (r : ℤ)
-          ((sY.fiberι η).base ((inducedFiberMap sX sY f hf η).base x))).val z := by
+          ((sY.fiberι η).base ((inducedFiberMap sX sY f hf η).base x))).1 z := by
   have hcpt : IsCompact ((inducedFiberMap sX sY f hf s).base ⁻¹' {z}) :=
     (inducedFiberMap sX sY f hf s).isProperMap.isCompact_preimage isCompact_singleton
   have hstep : (properPushforward (fieldChowSituation (S.residueField s))
         (sX.fiberToSpecResidueField s) (sY.fiberToSpecResidueField s) (inducedFiberMap sX sY f hf s)
         (inducedFiberMap_fiberToSpecResidueField sX sY f hf s) (r : ℤ)
-        (fiberSpecializationMap sX η s r α)).val z =
-      ∑ᶠ y : X, ofFiberCycle sX η α.val y *
+        (fiberSpecializationMap sX η s r α)).1 z =
+      ∑ᶠ y : X, ofFiberCycle sX η α.1 y *
         (properPushforward (fieldChowSituation (S.residueField s))
           (sX.fiberToSpecResidueField s) (sY.fiberToSpecResidueField s)
           (inducedFiberMap sX sY f hf s)
           (inducedFiberMap_fiberToSpecResidueField sX sY f hf s) (r : ℤ)
           (inverseImageCycle (fieldChowSituation (S.residueField s))
-            (sX.fiberToSpecResidueField s) (sX.fiberι s) (r : ℤ) y)).val z :=
+            (sX.fiberToSpecResidueField s) (sX.fiberι s) (r : ℤ) y)).1 z :=
     ComponentRule.map_extendCycle_apply
       (inverseImageComponentRule (fieldChowSituation (S.residueField s))
         (sX.fiberToSpecResidueField s) (sX.fiberι s) (r : ℤ))
       (sX.fiberι s).continuous (inducedFiberMap sX sY f hf s).isSpectralMap _
-      (ofFiberCycle sX η α.val) hcpt
-  have hpt : ∀ x : sX.fiber η, α.val x *
+      (ofFiberCycle sX η α.1) hcpt
+  have hpt : ∀ x : sX.fiber η, α.1 x *
       (properPushforward (fieldChowSituation (S.residueField s))
         (sX.fiberToSpecResidueField s) (sY.fiberToSpecResidueField s) (inducedFiberMap sX sY f hf s)
         (inducedFiberMap_fiberToSpecResidueField sX sY f hf s) (r : ℤ)
         (inverseImageCycle (fieldChowSituation (S.residueField s))
           (sX.fiberToSpecResidueField s) (sX.fiberι s) (r : ℤ)
-          ((sX.fiberι η).base x))).val z =
-      α.val x * fiberPushforwardWeight sX sY f hf η x *
+          ((sX.fiberι η).base x))).1 z =
+      α.1 x * fiberPushforwardWeight sX sY f hf η x *
         (inverseImageCycle (fieldChowSituation (S.residueField s))
           (sY.fiberToSpecResidueField s) (sY.fiberι s) (r : ℤ)
-          ((sY.fiberι η).base ((inducedFiberMap sX sY f hf η).base x))).val z := by
+          ((sY.fiberι η).base ((inducedFiberMap sX sY f hf η).base x))).1 z := by
     intro x
-    by_cases hx : α.val x = 0
+    by_cases hx : α.1 x = 0
     · rw [hx, zero_mul, zero_mul, zero_mul]
     · rw [hcompat x
         ((mem_cyclesOfDimension_iff_forall_point (fieldChowSituation (S.residueField η))
-          (sX.fiberToSpecResidueField η) (r : ℤ) α.val).mp α.property x hx) z, mul_assoc]
-  have hfinL : (Function.support fun x : sX.fiber η ↦ α.val x *
+          (sX.fiberToSpecResidueField η) (r : ℤ) α.1).mp α.2 x hx) z, mul_assoc]
+  have hfinL : (Function.support fun x : sX.fiber η ↦ α.1 x *
       (properPushforward (fieldChowSituation (S.residueField s))
         (sX.fiberToSpecResidueField s) (sY.fiberToSpecResidueField s) (inducedFiberMap sX sY f hf s)
         (inducedFiberMap_fiberToSpecResidueField sX sY f hf s) (r : ℤ)
         (inverseImageCycle (fieldChowSituation (S.residueField s))
           (sX.fiberToSpecResidueField s) (sX.fiberι s) (r : ℤ)
-          ((sX.fiberι η).base x))).val z).Finite := by
+          ((sX.fiberι η).base x))).1 z).Finite := by
     rw [funext hpt]
     exact finite_support_specializationTerm sX sY f hf η s r α z
-  rw [hstep, finsum_ofFiberCycle_mul sX η α.val _ hfinL]
+  rw [hstep, finsum_ofFiberCycle_mul sX η α.1 _ hfinL]
   exact finsum_congr hpt
 
 /-- The coefficient of the specialization of a pushforward, as a locally finite sum over the
@@ -188,37 +188,37 @@ private theorem fiberSpecializationMap_properPushforward_coeff (α : FiberCycleG
         (properPushforward (fieldChowSituation (S.residueField η))
           (sX.fiberToSpecResidueField η) (sY.fiberToSpecResidueField η)
           (inducedFiberMap sX sY f hf η)
-          (inducedFiberMap_fiberToSpecResidueField sX sY f hf η) (r : ℤ) α)).val z =
-      ∑ᶠ x : sX.fiber η, α.val x * fiberPushforwardWeight sX sY f hf η x *
+          (inducedFiberMap_fiberToSpecResidueField sX sY f hf η) (r : ℤ) α)).1 z =
+      ∑ᶠ x : sX.fiber η, α.1 x * fiberPushforwardWeight sX sY f hf η x *
         (inverseImageCycle (fieldChowSituation (S.residueField s))
           (sY.fiberToSpecResidueField s) (sY.fiberι s) (r : ℤ)
-          ((sY.fiberι η).base ((inducedFiberMap sX sY f hf η).base x))).val z := by
+          ((sY.fiberι η).base ((inducedFiberMap sX sY f hf η).base x))).1 z := by
   have hT := finite_support_specializationTerm sX sY f hf η s r α z
   have hfinR : (Function.support fun v : sY.fiber η ↦
       (properPushforward (fieldChowSituation (S.residueField η))
         (sX.fiberToSpecResidueField η) (sY.fiberToSpecResidueField η) (inducedFiberMap sX sY f hf η)
-        (inducedFiberMap_fiberToSpecResidueField sX sY f hf η) (r : ℤ) α).val v *
+        (inducedFiberMap_fiberToSpecResidueField sX sY f hf η) (r : ℤ) α).1 v *
       (inverseImageCycle (fieldChowSituation (S.residueField s))
         (sY.fiberToSpecResidueField s) (sY.fiberι s) (r : ℤ)
-        ((sY.fiberι η).base v)).val z).Finite := by
+        ((sY.fiberι η).base v)).1 z).Finite := by
     have hA := finite_support_inter_generalizations
       (ofFiberCycle sY η (properPushforward (fieldChowSituation (S.residueField η))
         (sX.fiberToSpecResidueField η) (sY.fiberToSpecResidueField η) (inducedFiberMap sX sY f hf η)
-        (inducedFiberMap_fiberToSpecResidueField sX sY f hf η) (r : ℤ) α).val).locallyFiniteSupport
+        (inducedFiberMap_fiberToSpecResidueField sX sY f hf η) (r : ℤ) α).1).locallyFiniteSupport
       (isCompact_singleton (x := (sY.fiberι s).base z))
     refine (Set.Finite.preimage ((sY.fiberι η).isEmbedding.injective.injOn) hA).subset ?_
     intro v hv
     replace hv : (properPushforward (fieldChowSituation (S.residueField η))
         (sX.fiberToSpecResidueField η) (sY.fiberToSpecResidueField η) (inducedFiberMap sX sY f hf η)
-        (inducedFiberMap_fiberToSpecResidueField sX sY f hf η) (r : ℤ) α).val v *
+        (inducedFiberMap_fiberToSpecResidueField sX sY f hf η) (r : ℤ) α).1 v *
       (inverseImageCycle (fieldChowSituation (S.residueField s))
         (sY.fiberToSpecResidueField s) (sY.fiberι s) (r : ℤ)
-        ((sY.fiberι η).base v)).val z ≠ 0 := hv
+        ((sY.fiberι η).base v)).1 z ≠ 0 := hv
     refine ⟨⟨(sY.fiberι s).base z, rfl, ?_⟩, ?_⟩
     · exact (inverseImageComponentRule (fieldChowSituation (S.residueField s))
         (sY.fiberToSpecResidueField s) (sY.fiberι s) (r : ℤ)).mem_closure_of_apply_ne_zero _ z
         (right_ne_zero_of_mul hv)
-    · change ofFiberCycle sY η _ ((sY.fiberι η).base v) ≠ 0
+    · show ofFiberCycle sY η _ ((sY.fiberι η).base v) ≠ 0
       rw [ofFiberCycle_apply_fiberι]
       exact left_ne_zero_of_mul hv
   have hweight : ∀ x : sX.fiber η,
@@ -233,14 +233,14 @@ private theorem fiberSpecializationMap_properPushforward_coeff (α : FiberCycleG
       (properPushforward (fieldChowSituation (S.residueField η))
           (sX.fiberToSpecResidueField η) (sY.fiberToSpecResidueField η)
           (inducedFiberMap sX sY f hf η)
-          (inducedFiberMap_fiberToSpecResidueField sX sY f hf η) (r : ℤ) α).val v *
+          (inducedFiberMap_fiberToSpecResidueField sX sY f hf η) (r : ℤ) α).1 v *
         (inverseImageCycle (fieldChowSituation (S.residueField s))
-          (sY.fiberToSpecResidueField s) (sY.fiberι s) (r : ℤ) ((sY.fiberι η).base v)).val z =
+          (sY.fiberToSpecResidueField s) (sY.fiberι s) (r : ℤ) ((sY.fiberι η).base v)).1 z =
       ∑ᶠ x ∈ (inducedFiberMap sX sY f hf η).base ⁻¹' {v},
-        α.val x * fiberPushforwardWeight sX sY f hf η x *
+        α.1 x * fiberPushforwardWeight sX sY f hf η x *
           (inverseImageCycle (fieldChowSituation (S.residueField s))
             (sY.fiberToSpecResidueField s) (sY.fiberι s) (r : ℤ)
-            ((sY.fiberι η).base ((inducedFiberMap sX sY f hf η).base x))).val z := by
+            ((sY.fiberι η).base ((inducedFiberMap sX sY f hf η).base x))).1 z := by
     intro v
     rw [properPushforward_apply, finsum_mem_mul]
     refine finsum_mem_congr rfl fun x hx ↦ ?_
@@ -264,11 +264,11 @@ private theorem properPushforward_fiberSpecializationMap_of_integralComponents
           (inducedFiberMap sX sY f hf s)
           (inducedFiberMap_fiberToSpecResidueField sX sY f hf s) (r : ℤ)
           (inverseImageCycle (fieldChowSituation (S.residueField s))
-            (sX.fiberToSpecResidueField s) (sX.fiberι s) (r : ℤ) ((sX.fiberι η).base x))).val z =
+            (sX.fiberToSpecResidueField s) (sX.fiberι s) (r : ℤ) ((sX.fiberι η).base x))).1 z =
         fiberPushforwardWeight sX sY f hf η x *
           (inverseImageCycle (fieldChowSituation (S.residueField s))
             (sY.fiberToSpecResidueField s) (sY.fiberι s) (r : ℤ)
-            ((sY.fiberι η).base ((inducedFiberMap sX sY f hf η).base x))).val z)
+            ((sY.fiberι η).base ((inducedFiberMap sX sY f hf η).base x))).1 z)
     (α : FiberCycleGroup sX η r) :
     properPushforward (fieldChowSituation (S.residueField s))
         (sX.fiberToSpecResidueField s) (sY.fiberToSpecResidueField s) (inducedFiberMap sX sY f hf s)
@@ -302,14 +302,14 @@ theorem inverseImageCycle_eq_fiberSubschemeCycle {S X : Scheme.{u}} (sX : X ⟶ 
 over the fibre over `η` rather than over the ambient scheme. -/
 theorem fiberSpecializationMap_apply_finsum {S X : Scheme.{u}} (sX : X ⟶ S)
     [LocallyOfFiniteType sX] (η s : S) (r : ℕ) (c : FiberCycleGroup sX η r) (z : sX.fiber s)
-    (hfin : (Function.support fun ξ : sX.fiber η ↦ c.val ξ *
+    (hfin : (Function.support fun ξ : sX.fiber η ↦ c.1 ξ *
       (fiberSubschemeCycle sX s r
-        ((integralComponentAt ((sX.fiberι η).base ξ)).comap (sX.fiberι s))).val z).Finite) :
-    (fiberSpecializationMap sX η s r c).val z =
-      ∑ᶠ ξ : sX.fiber η, c.val ξ *
+        ((integralComponentAt ((sX.fiberι η).base ξ)).comap (sX.fiberι s))).1 z).Finite) :
+    (fiberSpecializationMap sX η s r c).1 z =
+      ∑ᶠ ξ : sX.fiber η, c.1 ξ *
         (fiberSubschemeCycle sX s r
-          ((integralComponentAt ((sX.fiberι η).base ξ)).comap (sX.fiberι s))).val z := by
-  rw [fiberSpecializationMap_apply, finsum_ofFiberCycle_mul sX η c.val _ hfin]
+          ((integralComponentAt ((sX.fiberι η).base ξ)).comap (sX.fiberι s))).1 z := by
+  rw [fiberSpecializationMap_apply, finsum_ofFiberCycle_mul sX η c.1 _ hfin]
   rfl
 
 section Dvr
@@ -325,7 +325,7 @@ theorem fiberSubschemeCycle_comap_eq_specializationIntegralCycle (sX : X ⟶ Spe
         ((integralComponentAt ((sX.fiberι (genericPoint (Spec (.of R)))).base ξ)).comap
           (sX.fiberι (IsLocalRing.closedPoint R))) =
       specializationIntegralCycle sX r ξ := by
-  change _ = fiberSubschemeCycle sX (IsLocalRing.closedPoint R) r
+  show _ = fiberSubschemeCycle sX (IsLocalRing.closedPoint R) r
     (specializationSpecialFibre sX ξ)
   rw [specializationSpecialFibre, specializationClosure,
     map_integralComponentAt (sX.fiberι (genericPoint (Spec (.of R)))) ξ]
@@ -341,12 +341,12 @@ theorem fiberSpecializationMap_eq_specializationCycle (sX : X ⟶ Spec (.of R))
   apply Subtype.ext
   apply Function.locallyFinsuppWithin.ext
   intro z
-  have hfin : (Function.support fun ξ : sX.fiber (genericPoint (Spec (.of R))) ↦ c.val ξ *
+  have hfin : (Function.support fun ξ : sX.fiber (genericPoint (Spec (.of R))) ↦ c.1 ξ *
       (fiberSubschemeCycle sX (IsLocalRing.closedPoint R) r
         ((integralComponentAt ((sX.fiberι (genericPoint (Spec (.of R)))).base ξ)).comap
-          (sX.fiberι (IsLocalRing.closedPoint R)))).val z).Finite := by
+          (sX.fiberι (IsLocalRing.closedPoint R)))).1 z).Finite := by
     simp only [fiberSubschemeCycle_comap_eq_specializationIntegralCycle]
-    exact (locallyFinite_support_specializationTerm sX r c.val).point_finite z
+    exact (locallyFinite_support_specializationTerm sX r c.1).point_finite z
   rw [fiberSpecializationMap_apply_finsum sX _ _ r c z hfin, specializationCycle_apply]
   exact finsum_congr fun ξ ↦ by
     rw [fiberSubschemeCycle_comap_eq_specializationIntegralCycle]

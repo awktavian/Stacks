@@ -11,7 +11,6 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.FlatFieldCover
 public import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.RelativeProperties
 public import StacksFrontier.AlgebraicGeometry.Spaces.PointsPullback
 public import StacksFrontier.AlgebraicGeometry.Spaces.PointsTopology
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Surjectivity of a morphism of algebraic spaces, tested on points
@@ -109,7 +108,7 @@ theorem schemePointRepresentative_point (T : BigFppfOver B S hS)
     schemePoint B S hS T (schemePointRepresentative B S hS T x) = x := by
   let Z := (BigFppfOver.toScheme B S hS).obj T
   let kobj : B.Schemes := B.obj (B.residueField_spec_contains T.left.property x)
-  change (B.inclusion.map (B.inclusion.preimage (X := kobj) (Y := T.left)
+  show (B.inclusion.map (B.inclusion.preimage (X := kobj) (Y := T.left)
     (Z.fromSpecResidueField x))) _ = x
   rw [B.inclusion.map_preimage]
   exact Scheme.fromSpecResidueField_apply x _
@@ -134,12 +133,12 @@ theorem schemePointRepresentative_class (U : BigFppfOver B S hS)
   have hqmap : B.inclusion.map q.value.left =
       (AlgebraicGeometry.FieldValuedPoint.canonical X x).map := by
     let kobj : B.Schemes := B.obj (B.residueField_spec_contains U.left.property x)
-    change B.inclusion.map (B.inclusion.preimage (X := kobj) (Y := U.left)
+    show B.inclusion.map (B.inclusion.preimage (X := kobj) (Y := U.left)
       (X.fromSpecResidueField x)) = X.fromSpecResidueField x
     rw [B.inclusion.map_preimage]
   let φ' : B.inclusion.obj (p.siteObject B S hS (yoneda.obj U)).left ⟶
       B.inclusion.obj (q.siteObject B S hS (yoneda.obj U)).left := by
-    change Spec (.of p.carrier) ⟶ Spec (.of q.carrier)
+    show Spec (.of p.carrier) ⟶ Spec (.of q.carrier)
     exact φ
   let fbase : (p.siteObject B S hS (yoneda.obj U)).left ⟶
       (q.siteObject B S hS (yoneda.obj U)).left := B.inclusion.preimage φ'
@@ -157,7 +156,7 @@ theorem schemePointRepresentative_class (U : BigFppfOver B S hS)
   have hbase : fbase ≫ (q.siteObject B S hS (yoneda.obj U)).hom =
       (p.siteObject B S hS (yoneda.obj U)).hom := by
     apply B.inclusion.map_injective
-    change B.inclusion.map fbase ≫ q.toBase = p.toBase
+    show B.inclusion.map fbase ≫ q.toBase = p.toBase
     rw [← hbase₀ q, ← hbase₀ p]
     exact congrArg (fun k ↦ k ≫ B.inclusion.map U.hom) hleftScheme
   have hdom : FieldValuedPoint.Dominates B S hS (yoneda.obj U) p q :=
@@ -206,7 +205,7 @@ theorem isSurjective_of_presheafSurjective {F G : (BigFppfOver B S hS)ᵒᵖ ⥤
     inferInstanceAs (Nonempty (Spec (CommRingCat.of q.carrier)))
   obtain ⟨z, -⟩ := hsurj.surj (Classical.arbitrary _)
   obtain ⟨Ω, instΩ, hΩ, ρ, -⟩ :=
-    exists_fieldSpec_at_point B (hf.rep.pullback g).left.property z
+    exists_fieldSpec_at_point B (hf.rep.pullback g).left.2 z
   set W : BigFppfOver B S hS :=
     Over.mk (⟨ρ ≫ (hf.rep.pullback g).hom.hom⟩ : B.obj hΩ ⟶ B.obj hS)
   set σ : W ⟶ hf.rep.pullback g :=
@@ -219,7 +218,7 @@ theorem isSurjective_of_presheafSurjective {F G : (BigFppfOver B S hS)ᵒᵖ ⥤
     ⟨_, FieldValuedPoint.dominates_refl B S hS G _, ⟨σ ≫ hf.rep.snd g, ?_⟩⟩
   have hw : (yoneda.map σ ≫ hf.rep.fst g) ≫ f = yoneda.map (σ ≫ hf.rep.snd g) ≫ g := by
     rw [Functor.map_comp, Category.assoc, Category.assoc, hf.rep.w]
-  change G.map (σ ≫ hf.rep.snd g).op q.value =
+  show G.map (σ ≫ hf.rep.snd g).op q.value =
     f.app _ (yonedaEquiv (yoneda.map σ ≫ hf.rep.fst g))
   rw [← yonedaEquiv_comp, hw, ← hgv, yonedaEquiv_naturality]
 
@@ -236,7 +235,7 @@ theorem presheafSurjective_of_isSurjective {F G : (BigFppfOver B S hS)ᵒᵖ ⥤
     MorphismProperty.RespectsIso.inverseImage _ _
   refine MorphismProperty.relative_of_snd hrep fun a g => ?_
   refine ⟨fun x => ?_⟩
-  obtain ⟨K, instK, hK, ρ, hρ⟩ := exists_fieldSpec_at_point B a.left.property x
+  obtain ⟨K, instK, hK, ρ, hρ⟩ := exists_fieldSpec_at_point B a.left.2 x
   set W : BigFppfOver B S hS := Over.mk (⟨ρ ≫ a.hom.hom⟩ : B.obj hK ⟶ B.obj hS)
   set σ : W ⟶ a := Over.homMk (⟨ρ⟩ : B.obj hK ⟶ a.left) (by ext; rfl)
   obtain ⟨w, hw⟩ := hf (FieldValuedPoint.class B S hS G
@@ -376,7 +375,7 @@ theorem isSurjective_of_isPullback {W Z X Y : AlgebraicSpaces B S hS}
     (sq : IsPullback p q g f) (hg : IsSurjective B S hS g.hom) :
     IsSurjective B S hS q.hom := by
   intro x
-  obtain ⟨z, hz⟩ := hg (pointsMap B S hS X.obj f.hom x)
+  obtain ⟨z, hz⟩ := hg (pointsMap B S hS X.1 f.hom x)
   obtain ⟨w, -, hwq⟩ := exists_point_of_isPullback B S hS sq z x hz
   exact ⟨w, hwq⟩
 

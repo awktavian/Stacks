@@ -136,7 +136,7 @@ theorem symmetricSituationPullbackHom_symUnitalHom_pullbackSection
     (Scheme.Modules.pullbackSection g ((Scheme.Modules.symmetricAlgebra X E).piece n) W W' h a))
     (symmetricSituationPullbackHom_comp_symUnitalHom g q q' cE cF hc)
   refine key.trans ?_
-  change ((Stacks.RelativeProj.symmetricSituationPullbackHom g F F' cF).app n).val.app (op W')
+  show ((Stacks.RelativeProj.symmetricSituationPullbackHom g F F' cF).app n).val.app (op W')
       (((Scheme.Modules.pullback g).map ((symUnitalHom q).app n)).val.app (op W')
         (Scheme.Modules.pullbackSection g ((Scheme.Modules.symmetricAlgebra X E).piece n) W W' h
           a)) = _
@@ -163,7 +163,7 @@ theorem sectionHom_comp_baseChangeGradedHom
   induction x using DirectSum.induction_on with
   | zero => exact (map_zero _).trans (map_zero _).symm
   | of n a =>
-    change ((Stacks.SymGraded.schemeSheafGradedAlgebraHom q' hqcE' hqcF').sectionHom W'.toOpens)
+    show ((Stacks.SymGraded.schemeSheafGradedAlgebraHom q' hqcE' hqcF').sectionHom W'.toOpens)
         (Stacks.ProjectiveBundle.baseChangeGradedHom g E hqcE E' hqcE' cE W W' h
           (DirectSum.of _ n a)) =
       Stacks.ProjectiveBundle.baseChangeGradedHom g F hqcF F' hqcF' cF W W' h
@@ -194,14 +194,13 @@ variable {X : Scheme.{u}} {A : Stacks.AlgebraicGeometry.RelativeProjBridge.Sheaf
 theorem relativeProjData_hom_ext (P : Stacks.AlgebraicGeometry.RelativeProj.RelativeProjData A)
     {Y : Scheme.{u}} (f₁ f₂ : P.scheme ⟶ Y) {I : Type u} (W : I → X.AffineZariskiSite)
     (hcov : ∀ x : X, ∃ i, x ∈ (W i).toOpens)
-    (h : ∀ i,
-        P.chart (W i).toOpens (W i).property ≫ f₁ = P.chart (W i).toOpens (W i).property ≫ f₂) :
+    (h : ∀ i, P.chart (W i).toOpens (W i).2 ≫ f₁ = P.chart (W i).toOpens (W i).2 ≫ f₂) :
     f₁ = f₂ := by
   let 𝒰 : P.scheme.OpenCover :=
     Scheme.Cover.mkOfCovers I (fun i => AlgebraicGeometry.Proj (A.grading (W i).toOpens))
-      (fun i => P.chart (W i).toOpens (W i).property) (fun x => by
+      (fun i => P.chart (W i).toOpens (W i).2) (fun x => by
         obtain ⟨i, hi⟩ := hcov (P.toBase x)
-        obtain ⟨y, -, hy⟩ : x ∈ (P.chart (W i).toOpens (W i).property) ''ᵁ ⊤ := by
+        obtain ⟨y, -, hy⟩ : x ∈ (P.chart (W i).toOpens (W i).2) ''ᵁ ⊤ := by
           rwa [Stacks.AlgebraicGeometry.RelativeProjTwistGlue.chart_image_top]
         exact ⟨i, y, hy⟩)
   exact 𝒰.hom_ext _ _ h
@@ -239,7 +238,7 @@ theorem bundleEmbedding_comp_baseChangeHom
           (Stacks.Chow.bundlePieces F') cF ≫ Stacks.Chow.GenuineChern.bundleEmbedding q := by
   let I := {p : X.AffineZariskiSite × X'.AffineZariskiSite // p.2.toOpens ≤ g ⁻¹ᵁ p.1.toOpens}
   refine relativeProjData_hom_ext (Stacks.SymGraded.schemeProjectiveBundle F'
-    (Stacks.Chow.bundlePieces F')) _ _ (I := I) (fun i => i.val.2) (fun x => ?_) (fun i => ?_)
+    (Stacks.Chow.bundlePieces F')) _ _ (I := I) (fun i => i.1.2) (fun x => ?_) (fun i => ?_)
   · obtain ⟨W, W', h, hx⟩ := Stacks.ProjectiveBundle.exists_affineZariskiSite_le_preimage g x
     exact ⟨⟨(W, W'), h⟩, hx⟩
   · obtain ⟨⟨W, W'⟩, h⟩ := i
@@ -247,14 +246,14 @@ theorem bundleEmbedding_comp_baseChangeHom
       (Stacks.Chow.bundlePieces E') cE W W' h
     have hF := Stacks.ProjectiveBundle.chart_baseChangeHom g F (Stacks.Chow.bundlePieces F) F'
       (Stacks.Chow.bundlePieces F') cF W W' h
-    have hq' := Stacks.Chow.GenuineChern.chart_comp_bundleEmbedding q' W'.toOpens W'.property
-    have hq := Stacks.Chow.GenuineChern.chart_comp_bundleEmbedding q W.toOpens W.property
+    have hq' := Stacks.Chow.GenuineChern.chart_comp_bundleEmbedding q' W'.toOpens W'.2
+    have hq := Stacks.Chow.GenuineChern.chart_comp_bundleEmbedding q W.toOpens W.2
     rw [Stacks.AlgebraicGeometry.ProjBundleSurjection.chartMap_eq_map] at hq hq'
     have hgr := sectionHom_comp_baseChangeGradedHom g q q' cE cF hc (Stacks.Chow.bundlePieces E)
       (Stacks.Chow.bundlePieces F) (Stacks.Chow.bundlePieces E') (Stacks.Chow.bundlePieces F') W W'
       h
-    have hW' : IsAffineOpen W'.toOpens := W'.property
-    have hW : IsAffineOpen W.toOpens := W.property
+    have hW' : IsAffineOpen W'.toOpens := W'.2
+    have hW : IsAffineOpen W.toOpens := W.2
     have e5 : AlgebraicGeometry.Proj.map _
           (Stacks.AlgebraicGeometry.ProjBundleSurjection.irrelevant_le_map_sectionHom
             (Stacks.Chow.GenuineChern.surjectiveOnAffineSections_bundle q') hW') ≫

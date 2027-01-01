@@ -54,8 +54,9 @@ universe u
 `Stacks.SheafOfModules.TensorSheafification.structureSheaf` of its structure presheaf — and
 instance search, which works at `reducible` transparency, sees through neither. -/
 attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
-  AlgebraicGeometry.Scheme.Modules AlgebraicGeometry.Scheme.Modules.Hom
-  AlgebraicGeometry.Scheme.Modules.instCategory
+  AlgebraicGeometry.SheafedSpace.sheaf AlgebraicGeometry.Scheme.Modules
+  AlgebraicGeometry.Scheme.Modules.Hom AlgebraicGeometry.Scheme.Modules.instCategory
+  CategoryTheory.sheafCompose TopCat.Sheaf
 
 /-- **Stacks Project, Tag 0GPJ.**  Let `X` and `Y` be quasi-compact and quasi-separated schemes
 and let `e : QCoh(𝒪_X) ≌ QCoh(𝒪_Y)` be an equivalence of their categories of quasi-coherent
@@ -90,13 +91,13 @@ theorem exists_natIso_pullbackTensorFunctor_of_quasicoherentEquivalence {X Y : S
     (e : (SheafOfModules.isQuasicoherent X.ringCatSheaf).FullSubcategory ≌
       (SheafOfModules.isQuasicoherent Y.ringCatSheaf).FullSubcategory) :
     ∃ (g : Y ≅ X) (M : Y.Modules),
-      Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property M ∧
+      Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 M ∧
         Nonempty (e.functor ⋙ ObjectProperty.ι
             (SheafOfModules.isQuasicoherent Y.ringCatSheaf) ≅
           pullbackTensorFunctor g.hom M) := by
   obtain ⟨g, V, G, f, L, α, β, hVcover, hVaff, hLinv, hgf⟩ :=
     exists_schemeIso_of_quasicoherentEquivalence_of_isAffineOpenCover e
-      (fun i : X.affineOpens => (i : X.Opens)) (fun i => i.property) (iSup_affineOpens_eq_top X)
+      (fun i : X.affineOpens => (i : X.Opens)) (fun i => i.2) (iSup_affineOpens_eq_top X)
   exact ⟨g, (e.functor.obj (quasicoherentUnit X)).obj,
     isInvertible_map_quasicoherentUnit_of_quasicoherentEquivalence e,
     exists_natIso_of_chartComparison g

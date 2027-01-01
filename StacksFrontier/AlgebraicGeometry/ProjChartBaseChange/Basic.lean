@@ -86,7 +86,7 @@ public theorem awayMk_zero_eq_algebraMap (c : ℬ 0) (hc : (c : B) ∈ ℬ (0 �
     Away.mk ℬ hf 0 (c : B) hc = algebraMap (ℬ 0) (Away ℬ f) c := by
   apply HomogeneousLocalization.val_injective
   rw [Away.val_mk, HomogeneousLocalization.algebraMap_eq]
-  change _ = Localization.mk (c : B) 1
+  show _ = Localization.mk (c : B) 1
   congr 1
   exact Subtype.ext (pow_zero f)
 
@@ -156,7 +156,7 @@ public theorem coe_smul_piece₀ (i : ℕ) (c : 𝒜 0) (x : piece₀ 𝒜 i) :
 /-- A homogeneous piece of `𝒜`, reindexed as a submodule over the degree-zero part. The carrier
 sets agree, so this is the identity on elements. -/
 public def toPiece₀ (i : ℕ) : (𝒜 i) →+ (piece₀ 𝒜 i) where
-  toFun y := ⟨(y : A), y.property⟩
+  toFun y := ⟨(y : A), y.2⟩
   map_zero' := rfl
   map_add' _ _ := rfl
 
@@ -167,7 +167,7 @@ public theorem coe_toPiece₀ (i : ℕ) (y : 𝒜 i) : (toPiece₀ 𝒜 i y : A)
 /-- The image `1 ⊗ₜ x` of a degree-`i` element lies in the degree-`i` piece of the base change. -/
 private theorem one_tmul_mem_grading (i : ℕ) (x : piece₀ 𝒜 i) :
     ((1 : S) ⊗ₜ[R] (x : A)) ∈ grading 𝒜 S i :=
-  Submodule.tmul_mem_baseChange_of_mem 1 ((mem_piece₀ 𝒜 i _).mp x.property)
+  Submodule.tmul_mem_baseChange_of_mem 1 ((mem_piece₀ 𝒜 i _).mp x.2)
 
 /-- Multiplication `x ↦ s * (1 ⊗ₜ x)` of a fixed degree-zero element `s` of the base change by
 the image of a degree-`i` element of `𝒜`. -/
@@ -213,10 +213,11 @@ public theorem num_tmul (i : ℕ) (s : grading 𝒜 S 0) (x : piece₀ 𝒜 i) :
 /-- The numerator map lands in the degree-`i` piece of the base-changed grading. -/
 public theorem num_mem (i : ℕ) (u : (grading 𝒜 S 0) ⊗[𝒜 0] (piece₀ 𝒜 i)) :
     num 𝒜 S i u ∈ grading 𝒜 S i := by
-  induction u using TensorProduct.inductionOn with
+  induction u using TensorProduct.induction_on with
+  | zero => simp [zero_mem (grading 𝒜 S i)]
   | tmul s x =>
       rw [num_tmul]
-      exact mul_mem_of_mem_zero (grading 𝒜 S) s.property (one_tmul_mem_grading 𝒜 S i x)
+      exact mul_mem_of_mem_zero (grading 𝒜 S) s.2 (one_tmul_mem_grading 𝒜 S i x)
   | add u v hu hv => simpa only [map_add] using add_mem hu hv
 
 /-- The degree-zero scalar `s ⊗ₜ 1` tensored with a degree-`i` element of `𝒜`. -/
@@ -269,7 +270,8 @@ public theorem numInv_tmul (i : ℕ) (s : S) (y : 𝒜 i) :
 /-- The numerator map composed with `numInv` is the comparison map `(𝒜 i).toBaseChange S`. -/
 public theorem num_numInv (i : ℕ) (w : S ⊗[R] (𝒜 i)) :
     num 𝒜 S i (numInv 𝒜 S i w) = ((𝒜 i).toBaseChange S w : S ⊗[R] A) := by
-  induction w using TensorProduct.inductionOn with
+  induction w using TensorProduct.induction_on with
+  | zero => simp
   | tmul s y =>
       rw [numInv_tmul, num_tmul, Submodule.coe_toBaseChange_tmul]
       simp [tmulOne, Algebra.TensorProduct.tmul_mul_tmul]
@@ -279,10 +281,11 @@ public theorem num_numInv (i : ℕ) (w : S ⊗[R] (𝒜 i)) :
 `Stacks.AlgebraicGeometry.ProjChartBaseChange.numInv`. -/
 public theorem exists_numInv_eq_tmul (i : ℕ) (σ : S ⊗[R] (𝒜 0)) (x : piece₀ 𝒜 i) :
     ∃ w, numInv 𝒜 S i w = ((𝒜 0).toBaseChange S σ) ⊗ₜ[𝒜 0] x := by
-  induction σ using TensorProduct.inductionOn with
+  induction σ using TensorProduct.induction_on with
+  | zero => exact ⟨0, by rw [map_zero, map_zero, TensorProduct.zero_tmul]⟩
   | tmul s c =>
       have hcx : (c : A) * (x : A) ∈ 𝒜 i := by
-        exact mul_mem_of_mem_zero 𝒜 c.property ((mem_piece₀ 𝒜 i _).mp x.property)
+        exact mul_mem_of_mem_zero 𝒜 c.2 ((mem_piece₀ 𝒜 i _).mp x.2)
       refine ⟨s ⊗ₜ[R] ⟨(c : A) * (x : A), hcx⟩, ?_⟩
       have h1 : (𝒜 0).toBaseChange S (s ⊗ₜ[R] c) = c • tmulOne 𝒜 S s :=
         Subtype.ext (by
@@ -298,9 +301,10 @@ public theorem exists_numInv_eq_tmul (i : ℕ) (σ : S ⊗[R] (𝒜 0)) (x : pie
 /-- The map `Stacks.AlgebraicGeometry.ProjChartBaseChange.numInv` is surjective. -/
 public theorem numInv_surjective (i : ℕ) : Function.Surjective (numInv 𝒜 S i) := by
   intro u
-  induction u using TensorProduct.inductionOn with
+  induction u using TensorProduct.induction_on with
+  | zero => exact ⟨0, map_zero _⟩
   | tmul s x =>
-      obtain ⟨σ, hσ⟩ := (𝒜 0).toBaseChange_surjective' S s.property
+      obtain ⟨σ, hσ⟩ := (𝒜 0).toBaseChange_surjective' S s.2
       obtain ⟨w, hw⟩ := exists_numInv_eq_tmul 𝒜 S i σ x
       exact ⟨w, by rw [hw]; congr 1; exact Subtype.ext hσ⟩
   | add u v hu hv =>
@@ -331,7 +335,7 @@ public def awayAlgMap (ha : a ∈ 𝒜 d) :
     Away 𝒜 a →ₐ[𝒜 0] Away (grading 𝒜 S) ((1 : S) ⊗ₜ[R] a) :=
   { awayMap 𝒜 S a with
     commutes' := fun c => by
-      have hc : (c : A) ∈ 𝒜 (0 • d) := by rw [zero_nsmul]; exact c.property
+      have hc : (c : A) ∈ 𝒜 (0 • d) := by rw [zero_nsmul]; exact c.2
       rw [← awayMk_zero_eq_algebraMap 𝒜 ha c hc]
       change awayMap 𝒜 S a (Away.mk 𝒜 ha 0 (c : A) hc) = _
       rw [awayMap_mk 𝒜 S ha 0 (c : A) hc]
@@ -376,11 +380,16 @@ public theorem chartMap_lTensor_mkLin (ha : a ∈ 𝒜 d) (n : ℕ)
     (hv : num 𝒜 S (n • d) v ∈ grading 𝒜 S (n • d)) :
     chartMap 𝒜 S ha (LinearMap.lTensor (grading 𝒜 S 0) (mkLin 𝒜 ha n) v) =
       Away.mk (grading 𝒜 S) (tmul_one_mem 𝒜 S ha) n (num 𝒜 S (n • d) v) hv := by
-  induction v using TensorProduct.inductionOn with
+  induction v using TensorProduct.induction_on with
+  | zero =>
+      rw [map_zero, map_zero]
+      exact ((awayMk_congr (grading 𝒜 S) (tmul_one_mem 𝒜 S ha) n hv (zero_mem _)
+        (map_zero (num 𝒜 S (n • d)))).trans
+        (awayMk_zero (grading 𝒜 S) (tmul_one_mem 𝒜 S ha) n)).symm
   | tmul s x =>
       have hx := one_tmul_mem_grading 𝒜 S (n • d) x
       rw [LinearMap.lTensor_tmul, chartMap_tmul, mkLin_apply,
-        awayMap_mk 𝒜 S ha n (x : A) ((mem_piece₀ 𝒜 (n • d) _).mp x.property)]
+        awayMap_mk 𝒜 S ha n (x : A) ((mem_piece₀ 𝒜 (n • d) _).mp x.2)]
       exact (awayMk_smul_zero (grading 𝒜 S) (tmul_one_mem 𝒜 S ha) n s
         ((1 : S) ⊗ₜ[R] (x : A)) (num 𝒜 S (n • d) (s ⊗ₜ[𝒜 0] x)) hx hv rfl).symm
   | add w₁ w₂ h₁ h₂ =>
@@ -396,7 +405,8 @@ public theorem num_lTensor_mulPowTo (ha : a ∈ 𝒜 d) (n m k : ℕ) (hk : n + 
     (v : (grading 𝒜 S 0) ⊗[𝒜 0] (piece₀ 𝒜 (n • d))) :
     num 𝒜 S (m • d) (LinearMap.lTensor (grading 𝒜 S 0) (mulPowTo 𝒜 ha n m k hk) v) =
       ((1 : S) ⊗ₜ[R] a) ^ k * num 𝒜 S (n • d) v := by
-  induction v using TensorProduct.inductionOn with
+  induction v using TensorProduct.induction_on with
+  | zero => rw [map_zero, map_zero, map_zero, mul_zero]
   | tmul s x =>
       rw [LinearMap.lTensor_tmul, num_tmul, num_tmul, mulPowTo_coe,
         show ((1 : S) ⊗ₜ[R] (a ^ k * (x : A))) =

@@ -236,7 +236,7 @@ public theorem isNode_asFiber_of_mem_relativeSingular {X S : Scheme.{u}} (f : X 
   have htfae := Stacks.Curves.isNode_tfae_of_isClosed ↥(S.residueField (f x)) (f.fiber (f x))
     hdim (f.asFiber x) hcl
   have h51 := (htfae.out 5 1).mp
-  exact h51 ⟨@Algebra.IsTranscendentalSeparable.of_isSeparable _ _ _ _ _ hsepF, hdepth, hfitt⟩
+  exact h51 ⟨@Algebra.IsSeparableExtension.of_isSeparable _ _ _ _ _ hsepF, hdepth, hfitt⟩
 
 /-- **Tag 0CBY at a node of a fibre, over a locally Noetherian base with a G-ring local ring.**
 Let `f : X ⟶ S` be at-worst-nodal of relative dimension one over a locally Noetherian base and

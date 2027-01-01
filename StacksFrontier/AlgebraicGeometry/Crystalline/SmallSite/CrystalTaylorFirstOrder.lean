@@ -44,13 +44,6 @@ along `q` computes the canonical connection of [Stacks, Tag 07J6] at `T_e`:
 * [Stacks Project, Proposition 60.20.1, Tag 07JN](https://stacks.math.columbia.edu/tag/07JN)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-
 @[expose] public section
 
 open CategoryTheory Opposite AlgebraicGeometry Simplicial
@@ -185,7 +178,7 @@ theorem prod_dpow_diffSection_eq_zero {ι : Type*} (ω : ι → crysDiffSections
   set g : ι → Γ((firstOrderThickeningObject S A).thickening.target.scheme, ⊤) := fun j ↦
     (crysDividedPowers S (firstOrderThickeningObject S A)).dpow (K j)
       (firstOrderThickeningDiffSection A (ω j))
-  change ∏ j ∈ K.support, g j = 0
+  show ∏ j ∈ K.support, g j = 0
   have hg : ∀ j ∈ K.support, g j = 0 ∨ g j = firstOrderThickeningDiffSection A (ω j) := by
     intro j hj
     by_cases h : K j = 1
@@ -301,7 +294,6 @@ theorem bijective_crysExtensionSectionsMap_levelObj (Fc : QuasiCoherentCrystal S
 
 /-! ### Divided powers -/
 
-omit [IsAffine S.X] [IsAffine S.S.scheme] in
 /-- The map `E(n) → D(n)` to the `p`-adic completion is a divided power morphism. -/
 theorem isDPMorphism_wsCompletionMap (n : ℕ) :
     DividedPowers.IsDPMorphism (wsEnvelope hp n).dividedPowers
@@ -311,7 +303,7 @@ theorem isDPMorphism_wsCompletionMap (n : ℕ) :
     RingHom.mem_ker.2 ((DividedPowers.completionToQuotient_algebraMap _ _ _ x).trans
       (Ideal.Quotient.eq_zero_iff_mem.2 hx))
   refine ⟨Ideal.map_le_iff_le_comap.2 hmem, fun x hx ↦ ?_⟩
-  exact (DividedPowers.completedDividedPowers _ _ _ _).property _ x hx ⟨_, hmem x hx⟩ rfl
+  exact (DividedPowers.completedDividedPowers _ _ _ _).2 _ x hx ⟨_, hmem x hx⟩ rfl
 
 /-- **The reduction `E(n) → Γ(T(n)_e, 𝒪)` is a divided power morphism.** -/
 theorem isDPMorphism_envLevelMap (n e : ℕ) :
@@ -322,7 +314,6 @@ theorem isDPMorphism_envLevelMap (n e : ℕ) :
       (DividedPowers.Quotient.isDPMorphism _ _))
     (isDPMorphism_wsCompletionMap hp n)
 
-omit [IsAffine S.X] [IsAffine S.S.scheme] in
 /-- The restriction of sections of `𝒪_{X/S}` along a morphism of `Cris(X/S)` is a divided power
 morphism. -/
 theorem isDPMorphism_sheafRingMap {A B : CrystallineThickening S} (k : A ⟶ B) :
@@ -377,7 +368,6 @@ theorem firstOrderLevelLiftEnv_δ_zero (e : ℕ) (y : wsEnvelope hp 0) :
         (envLevelMap hp 0 e y) :=
   firstOrderLevelLiftEnv_envReindex_eq hp e _ _ (firstOrderLevelLift_comp_δ_zero hp e) y
 
-omit [IsAffine S.X] [IsAffine S.S.scheme] in
 /-- `ξ_c = p₀(x_c) - p₁(x_c)` in `E(1)`. -/
 theorem algebraMap_coprojectionDifference_one_eq_sub (c : wholeSpaceIndex S hp) :
     (tensorPowerEnvelope (affineSituation S hp) (wholeSpacePresentation S hp)
@@ -392,8 +382,8 @@ theorem algebraMap_coprojectionDifference_one_eq_sub (c : wholeSpaceIndex S hp) 
           ((tensorPowerEnvelope (affineSituation S hp)
             (wholeSpacePresentation S hp) 0).algebraMap.toRingHom
               (MvPolynomial.X ((0 : Fin 1), c))) := by
-  change _ = (envelopeReindex _ _ _).val ((tensorPowerEnvelope _ _ (⦋0⦌ : SimplexCategory).len
-      ).algebraMap.toRingHom _) - (envelopeReindex _ _ _).val ((tensorPowerEnvelope _ _
+  show _ = (envelopeReindex _ _ _).1 ((tensorPowerEnvelope _ _ (⦋0⦌ : SimplexCategory).len
+      ).algebraMap.toRingHom _) - (envelopeReindex _ _ _).1 ((tensorPowerEnvelope _ _
         (⦋0⦌ : SimplexCategory).len).algebraMap.toRingHom _)
   rw [envelopeReindex_polynomial, envelopeReindex_polynomial, ← map_sub]
   congr 1
@@ -422,7 +412,7 @@ theorem sheafRingMap_firstOrderLevelLift_levelTaylorMonomial (e : ℕ)
         (crysDividedPowers S (firstOrderThickeningObject S (levelObj hp 0 e).obj)).dpow m
           (firstOrderThickeningDiffSection (levelObj hp 0 e).obj
             (-crysDerivation (levelObj hp 0 e).obj (levelCoordinate hp e c))) := by
-  change firstOrderLevelLiftEnv hp e (envelopeTaylorMonomial _ _ K) = _
+  show firstOrderLevelLiftEnv hp e (envelopeTaylorMonomial _ _ K) = _
   rw [envelopeTaylorMonomial_eq_prod_dpow, map_finsuppProd]
   refine Finsupp.prod_congr fun c _ ↦ ?_
   rw [← firstOrderLevelLiftEnv_coprojectionDifference]

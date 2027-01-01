@@ -99,9 +99,9 @@ the fraction `a / f ^ m` in the localization at `y`. -/
 private theorem val_awayToSection_mk {f : A} (hf : f ∈ 𝒜 1) (m : ℕ) (a : A)
     (ha : a ∈ 𝒜 (m • 1)) (y : Proj.basicOpen 𝒜 f) :
     HomogeneousLocalization.val
-        (((AlgebraicGeometry.Proj.awayToSection 𝒜 f).hom (Away.mk 𝒜 hf m a ha)).val y) =
-      (Localization.mk a ⟨f ^ m, y.val.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem y.property m⟩ :
-        Localization y.val.asHomogeneousIdeal.toIdeal.primeCompl) := rfl
+        (((AlgebraicGeometry.Proj.awayToSection 𝒜 f).hom (Away.mk 𝒜 hf m a ha)).1 y) =
+      (Localization.mk a ⟨f ^ m, y.1.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem y.2 m⟩ :
+        Localization y.1.asHomogeneousIdeal.toIdeal.primeCompl) := rfl
 
 /-- On `D₊(v)` the canonical section `w / 1` of `𝒪(1)` is `(w / v) · (v / 1)`. -/
 theorem awayToSection_smul_homogeneousSection {v w : B} (hv : v ∈ ℬ 1) (hw : w ∈ ℬ 1) :
@@ -110,13 +110,13 @@ theorem awayToSection_smul_homogeneousSection {v w : B} (hv : v ∈ ℬ 1) (hw :
       homogeneousSectionOn ℬ w hw (Proj.basicOpen ℬ v) := by
   apply Subtype.ext
   funext x
-  have := x.val.isPrime
-  have hvx : v ∈ x.val.asHomogeneousIdeal.toIdeal.primeCompl := x.property
+  have := x.1.isPrime
+  have hvx : v ∈ x.1.asHomogeneousIdeal.toIdeal.primeCompl := x.2
   change HomogeneousLocalization.val
       (((AlgebraicGeometry.Proj.awayToSection ℬ v).hom
-        (Away.mk ℬ hv 1 w (by simpa using hw))).val x) *
-      Localization.mk v (1 : x.val.asHomogeneousIdeal.toIdeal.primeCompl)
-    = Localization.mk w (1 : x.val.asHomogeneousIdeal.toIdeal.primeCompl)
+        (Away.mk ℬ hv 1 w (by simpa using hw))).1 x) *
+      Localization.mk v (1 : x.1.asHomogeneousIdeal.toIdeal.primeCompl)
+    = Localization.mk w (1 : x.1.asHomogeneousIdeal.toIdeal.primeCompl)
   rw [val_awayToSection_mk ℬ hv 1 w (by simpa using hw) x, Localization.mk_mul,
     Localization.mk_eq_mk_iff, Localization.r_iff_exists]
   exact ⟨1, by simp [pow_one]; ring⟩
@@ -165,16 +165,16 @@ theorem smul_value_pullbackSection {n : ℤ}
     (hx : x ∈ α ⁻¹ᵁ Proj.basicOpen ℬ v) :
     ((α.appLE (Proj.basicOpen ℬ v) (α ⁻¹ᵁ Proj.basicOpen ℬ v) le_rfl
         ((AlgebraicGeometry.Proj.awayToSection ℬ v).hom
-          (Away.mk ℬ hv 1 w (by simpa using hw)))).val ⟨x, hx⟩).val •
-        (pullbackSection 𝒜 ℬ e v hv).val ⟨x, trivial⟩ =
-      (pullbackSection 𝒜 ℬ e w hw).val ⟨x, trivial⟩ := by
+          (Away.mk ℬ hv 1 w (by simpa using hw)))).1 ⟨x, hx⟩).val •
+        (pullbackSection 𝒜 ℬ e v hv).1 ⟨x, trivial⟩ =
+      (pullbackSection 𝒜 ℬ e w hw).1 ⟨x, trivial⟩ := by
   have hrel := congrArg (fun z => e.inv.app (α ⁻¹ᵁ Proj.basicOpen ℬ v)
       (pullbackSectionHom α (Stacks.ProjTwistSection.twistingModule ℬ 1)
         (Proj.basicOpen ℬ v) (α ⁻¹ᵁ Proj.basicOpen ℬ v) le_rfl z))
     (awayToSection_smul_homogeneousSection ℬ hv hw)
   simp only [pullbackSectionHom_smul, Scheme.Modules.Hom.app_smul] at hrel
   rw [← map_pullbackSection, ← map_pullbackSection] at hrel
-  exact congrArg (fun z => z.val ⟨x, hx⟩) hrel
+  exact congrArg (fun z => z.1 ⟨x, hx⟩) hrel
 
 /-- **`s_v` does not vanish on `α⁻¹ D₊(v)`**: the section `v / 1` does not vanish on `D₊(v)`,
 nonvanishing loci pull back to nonvanishing loci (Stacks Tag 0H78), and they are unchanged by an
@@ -216,7 +216,7 @@ theorem notMem_of_mem_nonvanishingLocus {n : ℤ} {f : A} (hf : f ∈ 𝒜 1)
     (t : Γ(Stacks.ProjTwistSection.twistingModule 𝒜 n, ⊤)) {N m : ℕ} (hm : (m : ℤ) = N + n)
     {a : A} (ha : a ∈ 𝒜 m)
     (hval : ∀ (y : AlgebraicGeometry.Proj 𝒜) (hy : f ∉ y.asHomogeneousIdeal),
-      t.val ⟨y, trivial⟩ = LocalizedModule.mk a
+      t.1 ⟨y, trivial⟩ = LocalizedModule.mk a
         ⟨f ^ N, y.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem hy N⟩)
     (x : AlgebraicGeometry.Proj 𝒜) (hx : f ∉ x.asHomogeneousIdeal)
     (hnv : x ∈ Stacks.Ample.nonvanishingLocus (Stacks.ProjTwistSection.twistingModule 𝒜 n) t) :
@@ -231,7 +231,7 @@ theorem notMem_of_mem_nonvanishingLocus {n : ℤ} {f : A} (hf : f ∈ 𝒜 1)
   have hfm : f ^ m ∈ twistGrading 𝒜 n (N • ((1 : ℕ) : ℤ)) := by
     have h0 : (0 : ℤ) ≤ N • ((1 : ℕ) : ℤ) + n := by simp; omega
     have h1 : (N • ((1 : ℕ) : ℤ) + n).toNat = m := by simp; omega
-    simp only [twistGrading, integerGrading, h0, ite_true, h1]
+    simp only [twistGrading, integerGrading, h0, if_true, h1]
     simpa using SetLike.pow_mem_graded m hf
   set g : Γ(Stacks.ProjTwistSection.twistingModule 𝒜 n, U) :=
     degreeZeroToSection 𝒜 (twistGrading 𝒜 n) f
@@ -240,14 +240,14 @@ theorem notMem_of_mem_nonvanishingLocus {n : ℤ} {f : A} (hf : f ∈ 𝒜 1)
       (homOfLE (le_top : U ≤ ⊤)).op t = r • g := by
     apply Subtype.ext
     funext y
-    have := y.val.isPrime
-    change t.val ⟨y.val, trivial⟩ = HomogeneousLocalization.val (r.val y) • g.val y
-    rw [hval y.val y.property]
-    have hg : g.val y = (LocalizedModule.mk (f ^ m)
-        ⟨f ^ N, y.val.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem y.property N⟩ :
-          LocalizedModule y.val.asHomogeneousIdeal.toIdeal.primeCompl A) :=
+    have := y.1.isPrime
+    change t.1 ⟨y.1, trivial⟩ = HomogeneousLocalization.val (r.1 y) • g.1 y
+    rw [hval y.1 y.2]
+    have hg : g.1 y = (LocalizedModule.mk (f ^ m)
+        ⟨f ^ N, y.1.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem y.2 N⟩ :
+          LocalizedModule y.1.asHomogeneousIdeal.toIdeal.primeCompl A) :=
       degreeZeroToSection_fraction 𝒜 (twistGrading 𝒜 n) hf N (f ^ m) hfm y
-    rw [show HomogeneousLocalization.val (r.val y) = _ from val_awayToSection_mk 𝒜 hf m a ha' y,
+    rw [show HomogeneousLocalization.val (r.1 y) = _ from val_awayToSection_mk 𝒜 hf m a ha' y,
       hg, LocalizedModule.mk_smul_mk, LocalizedModule.mk_eq]
     refine ⟨1, ?_⟩
     simp only [one_smul, Submonoid.smul_def, smul_eq_mul, Submonoid.coe_mul]
@@ -269,8 +269,8 @@ theorem notMem_of_mem_nonvanishingLocus {n : ℤ} {f : A} (hf : f ∈ 𝒜 1)
   have hu := hunit.map (Proj.stalkIso' 𝒜 x).toRingHom
   have hval' : (Proj.stalkIso' 𝒜 x).toRingHom
       (((AlgebraicGeometry.Proj 𝒜).presheaf.germ U x hxU).hom r) =
-      r.val ⟨x, hxU⟩ := Proj.stalkIso'_germ 𝒜 U x hxU r
-  have hu2 : IsUnit (r.val ⟨x, hxU⟩) := by
+      r.1 ⟨x, hxU⟩ := Proj.stalkIso'_germ 𝒜 U x hxU r
+  have hu2 : IsUnit (r.1 ⟨x, hxU⟩) := by
     convert hu using 1
     exact hval'.symm
   have hu' := hu2.map (algebraMap (AtPrime 𝒜 x.asHomogeneousIdeal.toIdeal)
@@ -288,7 +288,7 @@ theorem exists_eq_mk_of_mem_degreeOne {n : ℤ} {f : A} (hf : f ∈ 𝒜 1)
     (t : Γ(Stacks.ProjTwistSection.twistingModule 𝒜 n, ⊤)) :
     ∃ (N m : ℕ) (a : A), (m : ℤ) = N + n ∧ a ∈ 𝒜 m ∧
       ∀ (y : AlgebraicGeometry.Proj 𝒜) (hy : f ∉ y.asHomogeneousIdeal),
-        t.val ⟨y, trivial⟩ = LocalizedModule.mk a
+        t.1 ⟨y, trivial⟩ = LocalizedModule.mk a
           ⟨f ^ N, y.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem hy N⟩ := by
   set U : (AlgebraicGeometry.Proj 𝒜).Opens := Proj.basicOpen 𝒜 f
   obtain ⟨z, hz⟩ := degreeZeroToSection_surjective 𝒜 (twistGrading 𝒜 n) hf one_pos
@@ -296,11 +296,11 @@ theorem exists_eq_mk_of_mem_degreeOne {n : ℤ} {f : A} (hf : f ∈ 𝒜 1)
   obtain ⟨N, a, ha, hza⟩ :=
     Stacks.SheafOfModules.degreeZeroLocalization_exists_fraction 𝒜 (twistGrading 𝒜 n) hf z
   have hval : ∀ (y : AlgebraicGeometry.Proj 𝒜) (hy : f ∉ y.asHomogeneousIdeal),
-      t.val ⟨y, trivial⟩ = LocalizedModule.mk a
+      t.1 ⟨y, trivial⟩ = LocalizedModule.mk a
         ⟨f ^ N, y.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem hy N⟩ := by
     intro y hy
-    have h := congrArg (fun s => s.val ⟨y, hy⟩) hz
-    change moduleToFiber 𝒜 f ⟨y, hy⟩ z.val = t.val ⟨y, trivial⟩ at h
+    have h := congrArg (fun s => s.1 ⟨y, hy⟩) hz
+    change moduleToFiber 𝒜 f ⟨y, hy⟩ z.1 = t.1 ⟨y, trivial⟩ at h
     rw [← h, hza, moduleToFiber_mk]
   by_cases hN : 0 ≤ (N : ℤ) + n
   · refine ⟨N, ((N : ℤ) + n).toNat, a, by omega, ?_, hval⟩
@@ -319,10 +319,10 @@ theorem exists_pow_mul_sub_eq_zero {n : ℤ} {f g : A} (hf : f ∈ 𝒜 1) (hg :
     (t : Γ(Stacks.ProjTwistSection.twistingModule 𝒜 n, ⊤)) {N M m m' : ℕ}
     (hm : (m : ℤ) = N + n) (hm' : (m' : ℤ) = M + n) {a b : A} (ha : a ∈ 𝒜 m) (hb : b ∈ 𝒜 m')
     (hfa : ∀ (y : AlgebraicGeometry.Proj 𝒜) (hy : f ∉ y.asHomogeneousIdeal),
-      t.val ⟨y, trivial⟩ = LocalizedModule.mk a
+      t.1 ⟨y, trivial⟩ = LocalizedModule.mk a
         ⟨f ^ N, y.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem hy N⟩)
     (hgb : ∀ (y : AlgebraicGeometry.Proj 𝒜) (hy : g ∉ y.asHomogeneousIdeal),
-      t.val ⟨y, trivial⟩ = LocalizedModule.mk b
+      t.1 ⟨y, trivial⟩ = LocalizedModule.mk b
         ⟨g ^ M, y.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem hy M⟩) :
     ∃ K : ℕ, (f * g) ^ K * (g ^ M * a - f ^ N * b) = 0 := by
   have hδ : g ^ M * a - f ^ N * b ∈ 𝒜 (M + m) := by
@@ -334,7 +334,7 @@ theorem exists_pow_mul_sub_eq_zero {n : ℤ} {f g : A} (hf : f ∈ 𝒜 1) (hg :
   have hfy : f ∉ y.asHomogeneousIdeal := fun h => hy (Ideal.mul_mem_right _ _ h)
   have hgy : g ∉ y.asHomogeneousIdeal := fun h => hy (Ideal.mul_mem_left _ _ h)
   obtain ⟨c, hc⟩ := LocalizedModule.mk_eq.mp ((hfa y hfy).symm.trans (hgb y hgy))
-  refine ⟨c, c.property, ?_⟩
+  refine ⟨c, c.2, ?_⟩
   simp only [Submonoid.smul_def, smul_eq_mul] at hc
   linear_combination hc
 
@@ -394,7 +394,7 @@ theorem stalkMap_comp_eq_of_ratio (hgen : Algebra.adjoin (ℬ 0) ((ℬ 1 : Set B
     (H : ∀ s t : Γ(Stacks.ProjTwistSection.twistingModule 𝒜 n, ⊤),
       x ∈ Stacks.Ample.nonvanishingLocus (Stacks.ProjTwistSection.twistingModule 𝒜 n) t →
       ∀ r : AtPrime 𝒜 x.asHomogeneousIdeal.toIdeal,
-        r.val • t.val ⟨x, trivial⟩ = s.val ⟨x, trivial⟩ →
+        r.val • t.1 ⟨x, trivial⟩ = s.1 ⟨x, trivial⟩ →
           χ₁ ((Proj.stalkIso' 𝒜 x).symm r) = χ₂ ((Proj.stalkIso' 𝒜 x).symm r)) :
     α.stalkMap x ≫ χ₁ = α.stalkMap x ≫ χ₂ := by
   obtain ⟨v, hv, hvQ⟩ :=
@@ -413,7 +413,7 @@ theorem stalkMap_comp_eq_of_ratio (hgen : Algebra.adjoin (ℬ 0) ((ℬ 1 : Set B
         Φ χ (Away.mk ℬ hv 1 w hw') = χ ((Proj.stalkIso' 𝒜 x).symm
           ((α.appLE (Proj.basicOpen ℬ v) (α ⁻¹ᵁ Proj.basicOpen ℬ v) le_rfl
             ((AlgebraicGeometry.Proj.awayToSection ℬ v).hom
-              (Away.mk ℬ hv 1 w (by simpa using hw)))).val ⟨x, hxv⟩)) := by
+              (Away.mk ℬ hv 1 w (by simpa using hw)))).1 ⟨x, hxv⟩)) := by
       intro χ
       change χ (α.stalkMap x (((AlgebraicGeometry.Proj ℬ).presheaf.germ
         (Proj.basicOpen ℬ v) (α.base x) hQv).hom
@@ -439,7 +439,7 @@ theorem spec_comp_eq_of_ratio (hgen : Algebra.adjoin (ℬ 0) ((ℬ 1 : Set B)) =
     (H : ∀ s t : Γ(Stacks.ProjTwistSection.twistingModule 𝒜 n, ⊤),
       x ∈ Stacks.Ample.nonvanishingLocus (Stacks.ProjTwistSection.twistingModule 𝒜 n) t →
       ∀ r : AtPrime 𝒜 x.asHomogeneousIdeal.toIdeal,
-        r.val • t.val ⟨x, trivial⟩ = s.val ⟨x, trivial⟩ →
+        r.val • t.1 ⟨x, trivial⟩ = s.1 ⟨x, trivial⟩ →
           χ₁ ((Proj.stalkIso' 𝒜 x).symm r) = χ₂ ((Proj.stalkIso' 𝒜 x).symm r)) :
     (Spec.map χ₁ ≫ (AlgebraicGeometry.Proj 𝒜).fromSpecStalk x) ≫ α =
       (Spec.map χ₂ ≫ (AlgebraicGeometry.Proj 𝒜).fromSpecStalk x) ≫ α := by

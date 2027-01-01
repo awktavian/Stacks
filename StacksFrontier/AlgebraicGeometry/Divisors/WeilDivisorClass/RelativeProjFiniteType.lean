@@ -79,22 +79,20 @@ private theorem projInclusionToOpen_properties (U : s.base.Opens) (hU : IsAffine
   have hcomp : (algebraMap A₀ A).comp φ = algebraMap R A := by
     ext r i
     have hmem : s.sectionRingBaseMap U r ∈ s.sectionRingGrading U 0 := by
-      change s.sectionRingBaseMap U r ∈ (DirectSum.of (s.sectionPieces U) 0).range
+      show s.sectionRingBaseMap U r ∈ (DirectSum.of (s.sectionPieces U) 0).range
       let r' : (forget₂ CommRingCat RingCat).obj R := r
-      change (s.sectionRingStructure).baseMap U r' ∈ _
+      show (s.sectionRingStructure).baseMap U r' ∈ _
       rw [(s.sectionRingStructure).baseMap_apply U r']
       exact ⟨_, rfl⟩
     have hproj : φ r = ⟨s.sectionRingBaseMap U r, hmem⟩ := by
       refine Subtype.ext ?_
-      change GradedRing.projZeroRingHom (s.sectionRingGrading U)
+      show GradedRing.projZeroRingHom (s.sectionRingGrading U)
         (s.sectionRingBaseMap U r) = s.sectionRingBaseMap U r
       rw [GradedRing.projZeroRingHom_apply,
         DirectSum.decompose_of_mem_same (s.sectionRingGrading U) hmem]
-    change ((φ r : A₀) : A) i = (s.sectionRingBaseMap U r) i
+    show ((φ r : A₀) : A) i = (s.sectionRingBaseMap U r) i
     rw [hproj]
-  -- No type ascription: `IsScalarTower R A₀ A` would elaborate `SMul R A` as the `DirectSum`
-  -- action of the graded pieces, not as the action of the algebra structure introduced above.
-  let _ := IsScalarTower.of_algebraMap_eq' hcomp.symm
+  let _ : IsScalarTower R A₀ A := IsScalarTower.of_algebraMap_eq' hcomp.symm
   let _ : Algebra.FiniteType R A := RingHom.finiteType_algebraMap.mp hft
   let _ : Algebra.FiniteType A₀ A := Algebra.FiniteType.of_restrictScalars_finiteType R A₀ A
   have _ : LocallyOfFiniteType (Spec.map (CommRingCat.ofHom φ)) :=

@@ -41,8 +41,10 @@ universe u
 
 namespace Stacks.DeRhamDirectImage
 
-attribute [local implicit_reducible] structureSheafRing StacksDraft.KFlat.modulePullback
-  StacksDraft.KFlat.modulePushforward Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] structureSheafRing
+  StacksDraft.KFlat.modulePullback StacksDraft.KFlat.modulePushforward
+  Stacks.SheafOfModules.Tensor.ringSheaf CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf TopCat.Presheaf.IsSheaf TopCat.Sheaf
 
 variable {X S : Scheme.{u}} (f : X ⟶ S)
 

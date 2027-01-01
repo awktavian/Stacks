@@ -181,16 +181,16 @@ def characterSectionsApp (F : Cᵒᵖ ⥤ AddCommGrpCat.{v}) (s : characterSecti
     (V : Cᵒᵖ) : (characterTwistPresheaf W act χ).obj V ⟶ F.obj V :=
   AddCommGrpCat.ofHom
     (QuotientAddGroup.lift _
-      (FreeAbelianGroup.lift fun φ : V.unop ⟶ W => (F.map φ.op) s.val) (by
+      (FreeAbelianGroup.lift fun φ : V.unop ⟶ W => (F.map φ.op) s.1) (by
         intro x hx
         refine (show characterRelations W act χ V.unop ≤
-            (FreeAbelianGroup.lift fun φ : V.unop ⟶ W => (F.map φ.op) s.val).ker from ?_) hx
+            (FreeAbelianGroup.lift fun φ : V.unop ⟶ W => (F.map φ.op) s.1).ker from ?_) hx
         rw [characterRelations, AddSubgroup.closure_le]
         rintro y ⟨g, φ, rfl⟩
         simp only [SetLike.mem_coe, AddMonoidHom.mem_ker, map_sub, map_zsmul,
           FreeAbelianGroup.lift_apply_of, sub_eq_zero, op_comp, Functor.map_comp]
-        rw [show (ConcreteCategory.hom (F.map ((act g).asIso.hom).op ≫ F.map φ.op)) s.val =
-          (F.map φ.op) ((F.map ((act g).asIso.hom).op) s.val) from rfl, s.property g, map_zsmul]))
+        rw [show (ConcreteCategory.hom (F.map ((act g).asIso.hom).op ≫ F.map φ.op)) s.1 =
+          (F.map φ.op) ((F.map ((act g).asIso.hom).op) s.1) from rfl, s.2 g, map_zsmul]))
 
 /-- The map attached to a section `s` sends the class of `φ : V ⟶ W` to the restriction of
 `s` along `φ`. -/
@@ -198,7 +198,7 @@ def characterSectionsApp (F : Cᵒᵖ ⥤ AddCommGrpCat.{v}) (s : characterSecti
 lemma characterSectionsApp_twistedGenerator (F : Cᵒᵖ ⥤ AddCommGrpCat.{v})
     (s : characterSections W act χ F) {V : C} (φ : V ⟶ W) :
     (characterSectionsApp W act χ F s (op V)) (twistedGenerator W act χ φ) =
-      (F.map φ.op) s.val := by
+      (F.map φ.op) s.1 := by
   simp only [characterSectionsApp, twistedGenerator]
   exact FreeAbelianGroup.lift_apply_of _ _
 

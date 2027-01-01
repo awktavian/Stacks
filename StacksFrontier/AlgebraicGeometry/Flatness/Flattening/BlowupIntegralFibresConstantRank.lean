@@ -88,36 +88,36 @@ theorem isSolvable_of_constantRank (D : FlatteningSituation.{u}) (r : ℕ)
   obtain ⟨V, hyV, g, -, hgideal⟩ :=
     Stacks.CartierAffineLocal.exists_affineOpen_nonZeroDivisor (exceptionalIdeal C)
       inferInstance y
-  have : IsAffine V.val.toScheme := V.property
-  have hVle : (⊤ : V.val.toScheme.Opens) ≤ V.val.ι ⁻¹ᵁ V.val := fun v _ ↦ v.property
-  set a : Γ(V.val.toScheme, ⊤) := V.val.ι.appLE V.val ⊤ hVle g with ha
+  have : IsAffine V.1.toScheme := V.2
+  have hVle : (⊤ : V.1.toScheme.Opens) ≤ V.1.ι ⁻¹ᵁ V.1 := fun v _ ↦ v.2
+  set a : Γ(V.1.toScheme, ⊤) := V.1.ι.appLE V.1 ⊤ hVle g with ha
   -- The inverse image of the distinguished open is the basic open of that nonzerodivisor.
-  have hbasic : (V.val.ι ⁻¹ᵁ (blowUpToBase C ⁻¹ᵁ D.U) : V.val.toScheme.Opens) =
-      V.val.toScheme.basicOpen a := by
+  have hbasic : (V.1.ι ⁻¹ᵁ (blowUpToBase C ⁻¹ᵁ D.U) : V.1.toScheme.Opens) =
+      V.1.toScheme.basicOpen a := by
     rw [ha, Scheme.basicOpen_appLE, top_inf_eq]
     refine TopologicalSpace.Opens.ext (Set.ext fun v ↦ ?_)
-    change (blowUpToBase C).base (V.val.ι.base v) ∈ D.U ↔ V.val.ι.base v ∈ (blowUp C).basicOpen g
-    have hsupp : V.val.ι.base v ∈ ((exceptionalIdeal C).support : Set (blowUp C)) ↔
-        ¬ ((blowUpToBase C).base (V.val.ι.base v) ∈ D.U) := by
+    show (blowUpToBase C).base (V.1.ι.base v) ∈ D.U ↔ V.1.ι.base v ∈ (blowUp C).basicOpen g
+    have hsupp : V.1.ι.base v ∈ ((exceptionalIdeal C).support : Set (blowUp C)) ↔
+        ¬ ((blowUpToBase C).base (V.1.ι.base v) ∈ D.U) := by
       rw [hbdry]
       exact Iff.rfl
     have h1 := Scheme.IdealSheafData.mem_support_iff_of_mem
-      (I := exceptionalIdeal C) (U := V) v.property
+      (I := exceptionalIdeal C) (U := V) v.2
     rw [hgideal, Scheme.zeroLocus_span, Scheme.mem_zeroLocus_iff] at h1
-    have hzl : V.val.ι.base v ∈ ((exceptionalIdeal C).support : Set (blowUp C)) ↔
-        V.val.ι.base v ∉ (blowUp C).basicOpen g := by
+    have hzl : V.1.ι.base v ∈ ((exceptionalIdeal C).support : Set (blowUp C)) ↔
+        V.1.ι.base v ∉ (blowUp C).basicOpen g := by
       refine h1.trans ⟨fun hz ↦ hz g (Set.mem_singleton g), fun hz t ht ↦ ?_⟩
       rw [Set.mem_singleton_iff] at ht
       exact ht ▸ hz
     exact not_iff_not.mp (hsupp.symm.trans hzl)
-  have : IsAffine (D₁.restrict V.val V.property.isCompact).S := V.property
-  refine ⟨V.val, V.property.isCompact, hyV, D₁.isSolvable_restrict V.val V.property.isCompact ?_⟩
-  refine isSolvable_of_affine_of_basicOpen (D₁.restrict V.val V.property.isCompact) a hbasic r
+  have : IsAffine (D₁.restrict V.1 V.2.isCompact).S := V.2
+  refine ⟨V.1, V.2.isCompact, hyV, D₁.isSolvable_restrict V.1 V.2.isCompact ?_⟩
+  refine isSolvable_of_affine_of_basicOpen (D₁.restrict V.1 V.2.isCompact) a hbasic r
     fun x hx hgen ↦ ?_
   refine nonempty_basis_stalk_of_freeAtPointOfRank _ x r
-    (D₁.freeAtPointOfRank_restrict V.val V.property.isCompact r hr₁ x ?_ hgen)
-  change (D₁.restrict V.val V.property.isCompact).f.base x ∈
-    (V.val.ι ⁻¹ᵁ (blowUpToBase C ⁻¹ᵁ D.U) : V.val.toScheme.Opens)
+    (D₁.freeAtPointOfRank_restrict V.1 V.2.isCompact r hr₁ x ?_ hgen)
+  show (D₁.restrict V.1 V.2.isCompact).f.base x ∈
+    (V.1.ι ⁻¹ᵁ (blowUpToBase C ⁻¹ᵁ D.U) : V.1.toScheme.Opens)
   rw [hbasic]
   exact hx
 

@@ -121,7 +121,7 @@ theorem eq_genericPoint_or_isClosed (C : ChowSituation.{u})
   rw [← closure_eq_iff_isClosed]
   apply Set.Subset.antisymm _ subset_closure
   intro y hy
-  change y = x
+  show y = x
   by_contra hyx
   have hlt := d.strictAnti_specializes (specializes_iff_mem_closure.mpr hy) (Ne.symm hyx)
   have := hnonneg y
@@ -162,7 +162,7 @@ theorem cycleAssociatedToClosedSubscheme_eq_zero_of_isEmpty (C : ChowSituation.{
   ext x
   apply cycleAssociatedToClosedSubscheme_apply_eq_zero
   rintro ⟨ξ, _⟩
-  exact isEmptyElim ξ.val
+  exact isEmptyElim ξ.1
 
 /-- Let `q : X ⟶ Y` be constant, in the sense that it sends every point of the integral scheme
 `X` to the image of the generic point, and let `D` be an ideal sheaf on `Y` whose pullback
@@ -181,7 +181,7 @@ theorem isEmpty_subscheme_comap_of_constant {X Y : Scheme.{u}} [IsIntegral X] (q
     exact Set.mem_range_self z
   apply hη
   rw [Scheme.IdealSheafData.support_comap] at hz ⊢
-  change q.base (genericPoint X) ∈ ((D.support : Set Y))
+  show q.base (genericPoint X) ∈ ((D.support : Set Y))
   change q.base ((D.comap q).subschemeι.base z) ∈ ((D.support : Set Y)) at hz
   rwa [hq] at hz
 
@@ -212,7 +212,7 @@ theorem principalDivisorCycle_eq_zero_of_not_isDominant (C : ChowSituation.{u})
     (hp : IsProper (graphProjection sX U ↑g))
     (hYdim : schemeDeltaDimension C (graphBaseMorphism sX U ↑g) = (n : EInt))
     (hdom : ¬ IsDominant (graphLineProjection sX U ↑g)) :
-    principalDivisorCycle C sX hn ((rationalFunctionsEquivFunctionField X).val ↑f) = 0 := by
+    principalDivisorCycle C sX hn ((rationalFunctionsEquivFunctionField X).1 ↑f) = 0 := by
   have hUne : Nonempty U.toScheme := by
     obtain ⟨y, hy⟩ := hd.nonempty
     exact ⟨⟨graphProjection sX U ↑g y, hy⟩⟩

@@ -51,7 +51,7 @@ theorem exists_isEtaleCovering_refining_isSmoothCovering
   let XObj : I → AlgebraicSpaces B S hS := fun i => ⟨X i, hf.source_isAlgebraicSpace i⟩
   let fObj : ∀ i, XObj i ⟶ FObj := fun i => ObjectProperty.homMk (f i)
   have hcover : Topology.IsCovering .smooth B S hS
-      (fun i => (XObj i).obj) (fun i => (fObj i).hom) :=
+      (fun i => (XObj i).1) (fun i => (fObj i).hom) :=
     ⟨hf.target_isAlgebraicSpace, hf.source_isAlgebraicSpace, hf⟩
   obtain ⟨T₀, b, hbSurj, hbEtale⟩ := hf.target_isAlgebraicSpace.exists_atlas
   obtain ⟨Y, q, pr, hY, hpb⟩ :=
@@ -109,12 +109,12 @@ theorem exists_isEtaleCovering_refining_isSmoothCovering
   have hwsite : (ObjectProperty.homMk h : B.obj (hcontains j) ⟶ (W k).left) ≫ (W k).hom =
       (V j).hom := by
     apply ObjectProperty.hom_ext
-    change h ≫ B.inclusion.map (Over.hom (W k)) = p j ≫ B.inclusion.map (Over.hom T₀)
+    show h ≫ B.inclusion.map (Over.hom (W k)) = p j ≫ B.inclusion.map (Over.hom T₀)
     rw [← hw, ← Category.assoc, hh']
   let hsite : V j ⟶ W k := Over.homMk (ObjectProperty.homMk h) hwsite
   have hsited : hsite ≫ d ⟨k, uk⟩ = π j := Over.OverMorphism.ext (ObjectProperty.hom_ext _ hh')
   refine ⟨k, yoneda.map hsite ≫ w k ≫ (pr k).hom, ?_⟩
-  change (yoneda.map hsite ≫ w k ≫ (pr k).hom) ≫ f k = yoneda.map (π j) ≫ b
+  show (yoneda.map hsite ≫ w k ≫ (pr k).hom) ≫ f k = yoneda.map (π j) ≫ b
   rw [Category.assoc, Category.assoc, ← hsq, ← Category.assoc (w k) ((q k).hom) b,
     ← hd ⟨k, uk⟩, ← Category.assoc, ← Functor.map_comp, hsited]
 

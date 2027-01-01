@@ -76,6 +76,7 @@ universe v v' u u'
 
 variable {E : Type u} [Category.{v} E] {D : Type u'} [Category.{v'} D]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Beck–Chevalley for slice categories.** If `F : E ⥤ D` preserves pullbacks then base change
 commutes with `Over.post F`:
 ```

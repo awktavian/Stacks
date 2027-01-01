@@ -144,7 +144,7 @@ theorem isInducedOpen_restrictι (X : DividedPowerScheme.{u}) (W : X.scheme.Open
     (closedFiberι X) ?_ ?_
   · rw [hmap]
     exact closedFiberMap_comp_closedFiberι (X.restrictι W)
-  · change closedFiberι X ⁻¹ᵁ W.ι.opensRange = _
+  · show closedFiberι X ⁻¹ᵁ W.ι.opensRange = _
     rw [Scheme.Hom.opensRange_comp_of_isIso, Scheme.Opens.opensRange_ι,
       Scheme.Opens.opensRange_ι]
 
@@ -172,7 +172,7 @@ theorem mem_preimage_of_comp_restrictOpenHom {A D : Thickening S}
     (hk : k ≫ A.restrictOpenHom V = e) {W : A.thickening.target.scheme.Opens}
     (x : D.thickening.target.scheme) (hx : e.targetHom.hom x ∈ W) :
     k.targetHom.hom x ∈ V.ι ⁻¹ᵁ W := by
-  change (k ≫ A.restrictOpenHom V).targetHom.hom x ∈ W
+  show (k ≫ A.restrictOpenHom V).targetHom.hom x ∈ W
   rw [hk]
   exact hx
 
@@ -183,7 +183,7 @@ def restrictOpenIncl (T : Thickening S) {U V : T.thickening.target.scheme.Opens}
     T.restrictOpen U ⟶ T.restrictOpen V :=
   restrictOpenLift (T.restrictOpenHom U) V (by
     rintro _ ⟨x, rfl⟩
-    exact h x.property)
+    exact h x.2)
 
 /-- The inclusion of restrictions is compatible with the structure morphisms. -/
 @[reassoc]
@@ -233,11 +233,11 @@ def restrictOpenRestrictIso (T : Thickening S) {U V : T.thickening.target.scheme
   hom := restrictOpenLift (T.restrictOpenIncl h) (V.ι ⁻¹ᵁ U) (by
     rintro _ ⟨x, rfl⟩
     exact mem_preimage_of_comp_restrictOpenHom (T.restrictOpenIncl h)
-      (restrictOpenIncl_restrictOpenHom T h) x x.property)
+      (restrictOpenIncl_restrictOpenHom T h) x x.2)
   inv := restrictOpenLift
     ((T.restrictOpen V).restrictOpenHom (V.ι ⁻¹ᵁ U) ≫ T.restrictOpenHom V) U (by
       rintro _ ⟨x, rfl⟩
-      exact x.property)
+      exact x.2)
   hom_inv_id := by
     refine restrictOpen_hom_ext ?_
     rw [Category.id_comp, Category.assoc, restrictOpenLift_restrictOpenHom, ← Category.assoc,
@@ -269,7 +269,7 @@ theorem restrictOpen_hom_ext_of_cover {T C : Thickening S} {ι : Type*}
     (e : ∀ i, T.restrictOpenIncl (hUV i) ≫ a = T.restrictOpenIncl (hUV i) ≫ b) : a = b := by
   refine hom_ext_of_restrictOpen_iSup (fun i ↦ V.ι ⁻¹ᵁ U i) ?_ fun i ↦ ?_
   · refine top_unique fun x _ ↦ ?_
-    obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp (hcov x.property)
+    obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp (hcov x.2)
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨i, hi⟩
   · refine (cancel_epi (T.restrictOpenRestrictIso (hUV i)).hom).mp ?_
     rw [← Category.assoc, ← Category.assoc, restrictOpenRestrictIso_hom_restrictOpenHom]
@@ -391,21 +391,20 @@ hypothesis of
 `Crystalline.GlobalCrystallineSituation.hasBinaryProduct_of_affine_localization`. -/
 theorem hasBinaryProduct_leftObj_rightObj (P : ProductPatch A B) :
     HasBinaryProduct P.leftObj P.rightObj := by
-  have h1 : IsAffine P.leftObj.thickening.target.scheme := P.leftOpen.property
-  have h2 : IsAffine P.rightObj.thickening.target.scheme := P.rightOpen.property
+  have h1 : IsAffine P.leftObj.thickening.target.scheme := P.leftOpen.2
+  have h2 : IsAffine P.rightObj.thickening.target.scheme := P.rightOpen.2
   refine hasBinaryProduct_of_affine_localization S (P.baseOpen : S.S.scheme.Opens)
-    (P.sourceOpen : S.X.Opens) P.source_le AffineBinaryProducts.out P.baseOpen.property
-        P.sourceOpen.property
-    (S.isNilpotent_prime_sections_of_isAffineOpen (P.sourceOpen : S.X.Opens) P.sourceOpen.property)
+    (P.sourceOpen : S.X.Opens) P.source_le AffineBinaryProducts.out P.baseOpen.2 P.sourceOpen.2
+    (S.isNilpotent_prime_sections_of_isAffineOpen (P.sourceOpen : S.X.Opens) P.sourceOpen.2)
     P.leftObj P.rightObj ?_ ?_ ?_ ?_
   · rintro _ ⟨x, rfl⟩
-    exact P.left_base x.property
+    exact P.left_base x.2
   · rintro _ ⟨x, rfl⟩
-    exact P.left_source x.property
+    exact P.left_source x.2
   · rintro _ ⟨x, rfl⟩
-    exact P.right_base x.property
+    exact P.right_base x.2
   · rintro _ ⟨x, rfl⟩
-    exact P.right_source x.property
+    exact P.right_source x.2
 
 /-- A limit cone presenting the local product over a patch. -/
 def prodCone (P : ProductPatch A B) : LimitCone (pair P.leftObj P.rightObj) :=
@@ -433,12 +432,12 @@ def sndHom (P : ProductPatch A B) : P.prodObj ⟶ B :=
 /-- The first projection of a local product lands in the ambient affine open of the patch. -/
 theorem fstHom_mem (P : ProductPatch A B) (x : P.prodObj.thickening.target.scheme) :
     P.fstHom.targetHom.hom x ∈ (P.leftOpen : A.thickening.target.scheme.Opens) :=
-  (P.prodFan.fst.targetHom.hom x).property
+  (P.prodFan.fst.targetHom.hom x).2
 
 /-- The second projection of a local product lands in the ambient affine open of the patch. -/
 theorem sndHom_mem (P : ProductPatch A B) (x : P.prodObj.thickening.target.scheme) :
     P.sndHom.targetHom.hom x ∈ (P.rightOpen : B.thickening.target.scheme.Opens) :=
-  (P.prodFan.snd.targetHom.hom x).property
+  (P.prodFan.snd.targetHom.hom x).2
 
 /-- **A morphism into a local product is determined by its composites with the two projections**,
 the structure morphisms of the two restrictions being monomorphisms. -/
@@ -504,14 +503,14 @@ theorem patchLift_prodFan_snd {T : Thickening S} (P : ProductPatch A B) (f : T �
 @[reassoc]
 theorem patchLift_fstHom {T : Thickening S} (P : ProductPatch A B) (f : T ⟶ A) (g : T ⟶ B)
     (hf) (hg) : P.patchLift f g hf hg ≫ P.fstHom = f := by
-  change P.patchLift f g hf hg ≫ (P.prodFan.fst ≫ A.restrictOpenHom _) = f
+  show P.patchLift f g hf hg ≫ (P.prodFan.fst ≫ A.restrictOpenHom _) = f
   rw [← Category.assoc, patchLift_prodFan_fst, liftLeft_restrictOpenHom]
 
 /-- The morphism into a local product recovers the second of the two given morphisms. -/
 @[reassoc]
 theorem patchLift_sndHom {T : Thickening S} (P : ProductPatch A B) (f : T ⟶ A) (g : T ⟶ B)
     (hf) (hg) : P.patchLift f g hf hg ≫ P.sndHom = g := by
-  change P.patchLift f g hf hg ≫ (P.prodFan.snd ≫ B.restrictOpenHom _) = g
+  show P.patchLift f g hf hg ≫ (P.prodFan.snd ≫ B.restrictOpenHom _) = g
   rw [← Category.assoc, patchLift_prodFan_snd, liftRight_restrictOpenHom]
 
 /-! ### The diagram of local products -/
@@ -596,8 +595,8 @@ def transInv (P Q : ProductPatch A B) :
     Q.prodObj.restrictOpen (transOpen P Q) ⟶ P.prodObj :=
   P.patchLift (Q.prodObj.restrictOpenHom (transOpen P Q) ≫ Q.fstHom)
     (Q.prodObj.restrictOpenHom (transOpen P Q) ≫ Q.sndHom)
-    (fun x ↦ by rw [Thickening.targetHom_comp_apply]; exact x.property.1)
-    (fun x ↦ by rw [Thickening.targetHom_comp_apply]; exact x.property.2)
+    (fun x ↦ by rw [Thickening.targetHom_comp_apply]; exact x.2.1)
+    (fun x ↦ by rw [Thickening.targetHom_comp_apply]; exact x.2.2)
 
 /-- The factorization of the transition morphism recovers the transition morphism. -/
 @[reassoc]
@@ -885,8 +884,8 @@ def coneLift {T : Thickening S} (f : T ⟶ A) (g : T ⟶ B) (P : ProductPatch A 
     T.restrictOpen (ProductPatch.preimage f g P) ⟶ P.prodObj :=
   P.patchLift (T.restrictOpenHom (ProductPatch.preimage f g P) ≫ f)
     (T.restrictOpenHom (ProductPatch.preimage f g P) ≫ g)
-    (fun x ↦ by rw [Thickening.targetHom_comp_apply]; exact x.property.1)
-    (fun x ↦ by rw [Thickening.targetHom_comp_apply]; exact x.property.2)
+    (fun x ↦ by rw [Thickening.targetHom_comp_apply]; exact x.2.1)
+    (fun x ↦ by rw [Thickening.targetHom_comp_apply]; exact x.2.2)
 
 /-- The local morphism into a chart is compatible with the first projection. -/
 @[reassoc]
@@ -926,7 +925,7 @@ immersion of `T` and its two images lie in both patches, so
 theorem le_iSup_preimage_refine {T : Thickening S} (f : T ⟶ A) (g : T ⟶ B)
     (P Q : ProductPatch A B) :
     ProductPatch.preimage f g P ⊓ ProductPatch.preimage f g Q ≤
-      ⨆ L : {L : ProductPatch A B // L ≤ P ∧ L ≤ Q}, ProductPatch.preimage f g L.val := by
+      ⨆ L : {L : ProductPatch A B // L ≤ P ∧ L ≤ Q}, ProductPatch.preimage f g L.1 := by
   intro w hw
   obtain ⟨y, rfl⟩ := T.thickening.isThickening.2 w
   obtain ⟨he, hfa, hgb⟩ := Thickening.toX_immersion_naturality f g y
@@ -952,14 +951,14 @@ theorem exists_lift_of_zariskiGluing (hglue : ZariskiGluing S) {T : Thickening S
       rw [Thickening.eq_restrictOpenIncl T inf_le_left ha,
         Thickening.eq_restrictOpenIncl T inf_le_right hb]
       refine Thickening.restrictOpen_hom_ext_of_cover
-        (fun L : {L : ProductPatch A B // L ≤ P ∧ L ≤ Q} ↦ ProductPatch.preimage f g L.val)
-        (fun L ↦ le_inf (preimage_mono f g L.property.1) (preimage_mono f g L.property.2))
+        (fun L : {L : ProductPatch A B // L ≤ P ∧ L ≤ Q} ↦ ProductPatch.preimage f g L.1)
+        (fun L ↦ le_inf (preimage_mono f g L.2.1) (preimage_mono f g L.2.2))
         (le_iSup_preimage_refine f g P Q) fun L ↦ ?_
       simp only [← Category.assoc]
       rw [Thickening.restrictOpenIncl_restrictOpenIncl,
         Thickening.restrictOpenIncl_restrictOpenIncl,
-        restrictOpenIncl_coneLift f g L.property.1 (preimage_mono f g L.property.1),
-        restrictOpenIncl_coneLift f g L.property.2 (preimage_mono f g L.property.2)]
+        restrictOpenIncl_coneLift f g L.2.1 (preimage_mono f g L.2.1),
+        restrictOpenIncl_coneLift f g L.2.2 (preimage_mono f g L.2.2)]
       simp only [Category.assoc]
       rw [productMap_gluedChart, productMap_gluedChart])
   refine ⟨k, ?_, ?_⟩

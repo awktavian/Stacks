@@ -58,9 +58,9 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 
 /-- The words of degree `n` whose weight lies in `D`, as a subfunctor of the presheaf of words. -/
 def wordsIn (D : Set (I →₀ ℕ)) (n : ℤ) : Subfunctor (wordPresheaf 𝒮 n) where
-  obj U := {w | wordWt w.val ∈ D}
+  obj U := {w | wordWt w.1 ∈ D}
   map {U V} f w hw := by
-    change wordWt (wordMap f w.val) ∈ D
+    change wordWt (wordMap f w.1) ∈ D
     rw [wordWt_wordMap]
     exact hw
 
@@ -93,17 +93,17 @@ noncomputable def filtProjNat (D : Set (I →₀ ℕ)) (n : ℤ) :
     wordPresheaf 𝒮 n ⟶ (filtPiece Osharp 𝒮 D n).val.presheaf ⋙ CategoryTheory.forget _ where
   app U := ↾fun w => by
     classical
-    exact if h : wordWt w.val ∈ D then freeGen Osharp (⟨w, h⟩ : (wordsIn 𝒮 D n).toFunctor.obj U)
+    exact if h : wordWt w.1 ∈ D then freeGen Osharp (⟨w, h⟩ : (wordsIn 𝒮 D n).toFunctor.obj U)
       else 0
   naturality {U V} f := by
     classical
     ext w
-    change (if h : wordWt (wordMap f w.val) ∈ D then freeGen Osharp
+    change (if h : wordWt (wordMap f w.1) ∈ D then freeGen Osharp
         (⟨(wordPresheaf 𝒮 n).map f w, h⟩ : (wordsIn 𝒮 D n).toFunctor.obj V) else 0) =
-      (filtPiece Osharp 𝒮 D n).val.map f (if h : wordWt w.val ∈ D then
+      (filtPiece Osharp 𝒮 D n).val.map f (if h : wordWt w.1 ∈ D then
         freeGen Osharp (⟨w, h⟩ : (wordsIn 𝒮 D n).toFunctor.obj U) else 0)
-    by_cases h : wordWt w.val ∈ D
-    · rw [dite_eq_left ((wordWt_wordMap f w.val).symm ▸ h), dite_eq_left h]
+    by_cases h : wordWt w.1 ∈ D
+    · rw [dite_eq_left ((wordWt_wordMap f w.1).symm ▸ h), dite_eq_left h]
       exact (freeGen_naturality (F := (wordsIn 𝒮 D n).toFunctor) f
         (⟨w, h⟩ : (wordsIn 𝒮 D n).toFunctor.obj U)).symm
     · rw [dite_eq_right (by rw [wordWt_wordMap]; exact h), dite_eq_right h]
@@ -127,7 +127,7 @@ same word. -/
 @[simp] theorem filtIncl_gen (D : Set (I →₀ ℕ)) {n : ℤ} {U : Cᵒᵖ}
     (w : (wordsIn 𝒮 D n).toFunctor.obj U) :
     (filtIncl Osharp 𝒮 D n).val.app U (freeGen Osharp w) =
-      freeGen Osharp (F := wordPresheaf 𝒮 n) w.val :=
+      freeGen Osharp (F := wordPresheaf 𝒮 n) w.1 :=
   freePieceMap_gen _ w
 
 /-- The inclusion of `F_D` into `F_E` sends the generator of a word to the generator of the same
@@ -135,13 +135,13 @@ word. -/
 @[simp] theorem filtMap_gen {D E : Set (I →₀ ℕ)} (h : D ⊆ E) {n : ℤ} {U : Cᵒᵖ}
     (w : (wordsIn 𝒮 D n).toFunctor.obj U) :
     (filtMap Osharp 𝒮 h n).val.app U (freeGen Osharp w) =
-      freeGen Osharp (⟨w.val, h w.property⟩ : (wordsIn 𝒮 E n).toFunctor.obj U) :=
+      freeGen Osharp (⟨w.1, h w.2⟩ : (wordsIn 𝒮 E n).toFunctor.obj U) :=
   freePieceMap_gen _ w
 
 /-- The projection on `F_D` sends the generator of a word of weight in `D` to its generator in
 `F_D`. -/
 theorem filtProj_gen_of_mem (D : Set (I →₀ ℕ)) {n : ℤ} {U : Cᵒᵖ} (w : WordIdx 𝒮 n U)
-    (hw : wordWt w.val ∈ D) :
+    (hw : wordWt w.1 ∈ D) :
     (filtProj Osharp 𝒮 D n).val.app U (freeGen Osharp (F := wordPresheaf 𝒮 n) w) =
       freeGen Osharp (⟨w, hw⟩ : (wordsIn 𝒮 D n).toFunctor.obj U) := by
   refine (freePieceDesc_gen (filtPiece Osharp 𝒮 D n) (filtProjNat Osharp 𝒮 D n) w).trans ?_
@@ -149,7 +149,7 @@ theorem filtProj_gen_of_mem (D : Set (I →₀ ℕ)) {n : ℤ} {U : Cᵒᵖ} (w 
 
 /-- The projection on `F_D` kills the generator of a word of weight not in `D`. -/
 theorem filtProj_gen_of_not_mem (D : Set (I →₀ ℕ)) {n : ℤ} {U : Cᵒᵖ} (w : WordIdx 𝒮 n U)
-    (hw : wordWt w.val ∉ D) :
+    (hw : wordWt w.1 ∉ D) :
     (filtProj Osharp 𝒮 D n).val.app U (freeGen Osharp (F := wordPresheaf 𝒮 n) w) = 0 := by
   refine (freePieceDesc_gen (filtPiece Osharp 𝒮 D n) (filtProjNat Osharp 𝒮 D n) w).trans ?_
   exact dite_eq_right hw
@@ -162,7 +162,7 @@ theorem filtIncl_filtProj (D : Set (I →₀ ℕ)) (n : ℤ) :
     filtIncl Osharp 𝒮 D n ≫ filtProj Osharp 𝒮 D n = 𝟙 _ :=
   freePieceOf_hom_ext fun U w =>
     ((congrArg (fun z => (filtProj Osharp 𝒮 D n).val.app U z) (filtIncl_gen 𝒮 D w)).trans
-      (filtProj_gen_of_mem 𝒮 D w.val w.property))
+      (filtProj_gen_of_mem 𝒮 D w.1 w.2))
 
 /-- For disjoint `D` and `E`, the inclusion of `F_D` followed by the projection on `F_E` is
 zero. -/
@@ -170,7 +170,7 @@ theorem filtIncl_filtProj_of_disjoint {D E : Set (I →₀ ℕ)} (h : Disjoint D
     filtIncl Osharp 𝒮 D n ≫ filtProj Osharp 𝒮 E n = 0 :=
   freePieceOf_hom_ext fun U w =>
     ((congrArg (fun z => (filtProj Osharp 𝒮 E n).val.app U z) (filtIncl_gen 𝒮 D w)).trans
-      (filtProj_gen_of_not_mem 𝒮 E w.val (Set.disjoint_left.mp h w.property))).trans
+      (filtProj_gen_of_not_mem 𝒮 E w.1 (Set.disjoint_left.mp h w.2))).trans
         (DifferentialGradedModule.zero_val_app U _).symm
 
 /-- The inclusion of `F_D` into `F_E` followed by that of `F_E` into `O⟨S⟩` is the inclusion of
@@ -206,7 +206,7 @@ theorem algToSheaf_eq_sum {n : ℤ} {U : Cᵒᵖ} (a : algSections Osharp 𝒮 n
     (algToSheaf (Osharp := Osharp) 𝒮 n).app U a =
       ∑ w ∈ a.support, (a w) • freeGen Osharp (F := wordPresheaf 𝒮 n)
         (w : (wordPresheaf 𝒮 n).obj U) := by
-  change algToSheafAdd 𝒮 n U a = _
+  show algToSheafAdd 𝒮 n U a = _
   conv_lhs => rw [IsPresIn.eq_sum a]
   rw [map_sum]
   refine Finset.sum_congr rfl fun w _ => ?_
@@ -218,7 +218,7 @@ the image of a presentation element whose words all have weight in `D`. -/
 private theorem hom_app_algToSheaf_eq {D : Set (I →₀ ℕ)} {n : ℤ} {U : Cᵒᵖ}
     {P : SheafOfModules.{t} (toRingCat J Osharp)} (f g : algPiece (Osharp := Osharp) 𝒮 n ⟶ P)
     {a : algSections Osharp 𝒮 n U} (ha : IsPresIn 𝒮 D a)
-    (h : ∀ w : WordIdx 𝒮 n U, wordWt w.val ∈ D →
+    (h : ∀ w : WordIdx 𝒮 n U, wordWt w.1 ∈ D →
       f.val.app U (freeGen Osharp (F := wordPresheaf 𝒮 n) w) =
         g.val.app U (freeGen Osharp (F := wordPresheaf 𝒮 n) w)) :
     f.val.app U ((algToSheaf (Osharp := Osharp) 𝒮 n).app U a) =
@@ -317,14 +317,14 @@ theorem filtIncl_algD_filtProj_filtIncl {D : Set (I →₀ ℕ)} (hD : IsWeightL
       filtIncl Osharp 𝒮 D n ≫ algD 𝒮 δ n :=
   freePieceOf_hom_ext fun U w => by
     have h1 : (filtIncl Osharp 𝒮 D n).val.app U (freeGen Osharp w) =
-        (algToSheaf (Osharp := Osharp) 𝒮 n).app U (algOf 𝒮 n w.val 1) :=
-      (filtIncl_gen 𝒮 D w).trans (freeGen_eq_algToSheaf 𝒮 w.val)
-    change (filtProj Osharp 𝒮 D (n + 1) ≫ filtIncl Osharp 𝒮 D (n + 1)).val.app U
+        (algToSheaf (Osharp := Osharp) 𝒮 n).app U (algOf 𝒮 n w.1 1) :=
+      (filtIncl_gen 𝒮 D w).trans (freeGen_eq_algToSheaf 𝒮 w.1)
+    show (filtProj Osharp 𝒮 D (n + 1) ≫ filtIncl Osharp 𝒮 D (n + 1)).val.app U
         ((algD 𝒮 δ n).val.app U ((filtIncl Osharp 𝒮 D n).val.app U (freeGen Osharp w))) =
       (algD 𝒮 δ n).val.app U ((filtIncl Osharp 𝒮 D n).val.app U (freeGen Osharp w))
     rw [h1]
     exact filtProj_filtIncl_of_isLocallyIn 𝒮 D
-      ((algD_isLocallyIn δ htri (IsPresIn.algOf (D := D) w.val w.property 1)).mono hD)
+      ((algD_isLocallyIn δ htri (IsPresIn.algOf (D := D) w.1 w.2 1)).mono hD)
 
 include htri in
 /-- For `D` closed downwards, the inclusion of `F_D` into `O⟨S⟩` commutes with the
@@ -474,45 +474,45 @@ variable (w : Colex (I →₀ ℕ)) (n : ℤ) {U : Cᵒᵖ}
 /-- The map `F_{≤w} ⟶ F_{<w}` sends the generator of a word of weight below `w` to its
 generator. -/
 theorem gen_LE_LT (u : (wordsIn 𝒮 (weightLE w) n).toFunctor.obj U)
-    (h : u.val ∈ (wordsIn 𝒮 (weightLT w) n).obj U) :
+    (h : u.1 ∈ (wordsIn 𝒮 (weightLT w) n).obj U) :
     (filtIncl Osharp 𝒮 (weightLE w) n ≫ filtProj Osharp 𝒮 (weightLT w) n).val.app U
         (freeGen Osharp u) =
-      freeGen Osharp (⟨u.val, h⟩ : (wordsIn 𝒮 (weightLT w) n).toFunctor.obj U) :=
+      freeGen Osharp (⟨u.1, h⟩ : (wordsIn 𝒮 (weightLT w) n).toFunctor.obj U) :=
   (congrArg (fun z => (filtProj Osharp 𝒮 (weightLT w) n).val.app U z) (filtIncl_gen 𝒮 _ u)).trans
-    (filtProj_gen_of_mem 𝒮 _ u.val h)
+    (filtProj_gen_of_mem 𝒮 _ u.1 h)
 
 /-- The map `F_{≤w} ⟶ F_{<w}` kills the generator of a word not of weight below `w`. -/
 theorem gen_LE_LT_zero (u : (wordsIn 𝒮 (weightLE w) n).toFunctor.obj U)
-    (h : u.val ∉ (wordsIn 𝒮 (weightLT w) n).obj U) :
+    (h : u.1 ∉ (wordsIn 𝒮 (weightLT w) n).obj U) :
     (filtIncl Osharp 𝒮 (weightLE w) n ≫ filtProj Osharp 𝒮 (weightLT w) n).val.app U
         (freeGen Osharp u) = 0 :=
   (congrArg (fun z => (filtProj Osharp 𝒮 (weightLT w) n).val.app U z) (filtIncl_gen 𝒮 _ u)).trans
-    (filtProj_gen_of_not_mem 𝒮 _ u.val h)
+    (filtProj_gen_of_not_mem 𝒮 _ u.1 h)
 
 /-- The map `F_{≤w} ⟶ F_{=w}` sends the generator of a word of weight `w` to its generator. -/
 theorem gen_LE_EQ (u : (wordsIn 𝒮 (weightLE w) n).toFunctor.obj U)
-    (h : u.val ∈ (wordsIn 𝒮 (weightEQ w) n).obj U) :
+    (h : u.1 ∈ (wordsIn 𝒮 (weightEQ w) n).obj U) :
     (filtIncl Osharp 𝒮 (weightLE w) n ≫ filtProj Osharp 𝒮 (weightEQ w) n).val.app U
         (freeGen Osharp u) =
-      freeGen Osharp (⟨u.val, h⟩ : (wordsIn 𝒮 (weightEQ w) n).toFunctor.obj U) :=
+      freeGen Osharp (⟨u.1, h⟩ : (wordsIn 𝒮 (weightEQ w) n).toFunctor.obj U) :=
   (congrArg (fun z => (filtProj Osharp 𝒮 (weightEQ w) n).val.app U z) (filtIncl_gen 𝒮 _ u)).trans
-    (filtProj_gen_of_mem 𝒮 _ u.val h)
+    (filtProj_gen_of_mem 𝒮 _ u.1 h)
 
 /-- The map `F_{≤w} ⟶ F_{=w}` kills the generator of a word not of weight `w`. -/
 theorem gen_LE_EQ_zero (u : (wordsIn 𝒮 (weightLE w) n).toFunctor.obj U)
-    (h : u.val ∉ (wordsIn 𝒮 (weightEQ w) n).obj U) :
+    (h : u.1 ∉ (wordsIn 𝒮 (weightEQ w) n).obj U) :
     (filtIncl Osharp 𝒮 (weightLE w) n ≫ filtProj Osharp 𝒮 (weightEQ w) n).val.app U
         (freeGen Osharp u) = 0 :=
   (congrArg (fun z => (filtProj Osharp 𝒮 (weightEQ w) n).val.app U z) (filtIncl_gen 𝒮 _ u)).trans
-    (filtProj_gen_of_not_mem 𝒮 _ u.val h)
+    (filtProj_gen_of_not_mem 𝒮 _ u.1 h)
 
 /-- The map `F_{=w} ⟶ F_{≤w}` sends the generator of a word to the generator of the same word. -/
 theorem gen_EQ_LE (u : (wordsIn 𝒮 (weightEQ w) n).toFunctor.obj U) :
     (filtIncl Osharp 𝒮 (weightEQ w) n ≫ filtProj Osharp 𝒮 (weightLE w) n).val.app U
-        (freeGen Osharp u) = freeGen Osharp (⟨u.val, weightEQ_subset_weightLE w u.property⟩ :
+        (freeGen Osharp u) = freeGen Osharp (⟨u.1, weightEQ_subset_weightLE w u.2⟩ :
           (wordsIn 𝒮 (weightLE w) n).toFunctor.obj U) :=
   (congrArg (fun z => (filtProj Osharp 𝒮 (weightLE w) n).val.app U z) (filtIncl_gen 𝒮 _ u)).trans
-    (filtProj_gen_of_mem 𝒮 _ u.val _)
+    (filtProj_gen_of_mem 𝒮 _ u.1 _)
 
 end Generators
 
@@ -523,12 +523,12 @@ theorem weightProj_d (w : Colex (I →₀ ℕ)) (i : ℤ) :
       filtProj Osharp 𝒮 (weightEQ w) (i + 1) = 0 := by
   rw [filtD_filtIncl_assoc 𝒮 δ htri (isWeightLower_weightLE w)]
   refine freePieceOf_hom_ext fun U u => ?_
-  change (filtProj Osharp 𝒮 (weightEQ w) (i + 1)).val.app U
+  show (filtProj Osharp 𝒮 (weightEQ w) (i + 1)).val.app U
       ((algD 𝒮 δ i).val.app U ((filtIncl Osharp 𝒮 (weightLE w) i).val.app U (freeGen Osharp u))) =
     (0 : filtPiece Osharp 𝒮 (weightLE w) i ⟶ _).val.app U (freeGen Osharp u)
-  rw [(filtIncl_gen 𝒮 _ u).trans (freeGen_eq_algToSheaf 𝒮 u.val),
+  rw [(filtIncl_gen 𝒮 _ u).trans (freeGen_eq_algToSheaf 𝒮 u.1),
     filtProj_eq_zero_of_isLocallyIn 𝒮 (disjoint_strictBelow_weightLE_weightEQ w)
-      (algD_isLocallyIn δ htri (IsPresIn.algOf (D := weightLE w) u.val u.property 1))]
+      (algD_isLocallyIn δ htri (IsPresIn.algOf (D := weightLE w) u.1 u.2 1))]
   rfl
 
 /-- The projection of `F_{≤w}` on its weight `w` part, a morphism of complexes onto the free
@@ -580,7 +580,7 @@ theorem weightSplitting_s_g (w : Colex (I →₀ ℕ)) (n : ℤ) :
   freePieceOf_hom_ext fun U u =>
     (congrArg (fun z => (filtIncl Osharp 𝒮 (weightLE w) n ≫
         filtProj Osharp 𝒮 (weightEQ w) n).val.app U z) (gen_EQ_LE 𝒮 w n u)).trans
-      (gen_LE_EQ 𝒮 w n _ u.property)
+      (gen_LE_EQ 𝒮 w n _ u.2)
 
 /-- In each degree, `F_{≤w}` is the direct sum of `F_{<w}` and the weight `w` part: the two
 idempotents sum to the identity. -/
@@ -591,19 +591,19 @@ theorem weightSplitting_id (w : Colex (I →₀ ℕ)) (n : ℤ) :
         filtIncl Osharp 𝒮 (weightEQ w) n ≫ filtProj Osharp 𝒮 (weightLE w) n = 𝟙 _ := by
   refine freePieceOf_hom_ext fun U u => ?_
   rw [SheafOfModules.add_val, PresheafOfModules.add_app]
-  change (filtMap Osharp 𝒮 (weightLT_subset_weightLE w) n).val.app U
+  show (filtMap Osharp 𝒮 (weightLT_subset_weightLE w) n).val.app U
       ((filtIncl Osharp 𝒮 (weightLE w) n ≫ filtProj Osharp 𝒮 (weightLT w) n).val.app U
         (freeGen Osharp u)) +
     (filtIncl Osharp 𝒮 (weightEQ w) n ≫ filtProj Osharp 𝒮 (weightLE w) n).val.app U
       ((filtIncl Osharp 𝒮 (weightLE w) n ≫ filtProj Osharp 𝒮 (weightEQ w) n).val.app U
         (freeGen Osharp u)) = freeGen Osharp u
-  rcases lt_or_eq_of_le (show toColex (wordWt u.val.val) ≤ w from u.property) with h | h
+  rcases lt_or_eq_of_le (show toColex (wordWt u.1.1) ≤ w from u.2) with h | h
   · rw [gen_LE_LT 𝒮 w n u h, gen_LE_EQ_zero 𝒮 w n u (ne_of_lt h), map_zero, add_zero]
     exact filtMap_gen 𝒮 (weightLT_subset_weightLE w)
-      (⟨u.val, h⟩ : (wordsIn 𝒮 (weightLT w) n).toFunctor.obj U)
+      (⟨u.1, h⟩ : (wordsIn 𝒮 (weightLT w) n).toFunctor.obj U)
   · rw [gen_LE_LT_zero 𝒮 w n u (fun h' => ne_of_lt (show _ < w from h') h),
       gen_LE_EQ 𝒮 w n u h, map_zero, zero_add]
-    exact gen_EQ_LE 𝒮 w n (⟨u.val, h⟩ : (wordsIn 𝒮 (weightEQ w) n).toFunctor.obj U)
+    exact gen_EQ_LE 𝒮 w n (⟨u.1, h⟩ : (wordsIn 𝒮 (weightEQ w) n).toFunctor.obj U)
 
 /-- **The short exact sequence at `w` is split in every degree.** -/
 noncomputable def weightSplitting (w : Colex (I →₀ ℕ)) (n : ℤ) :
@@ -662,7 +662,7 @@ end Diagram
 theorem filtD_eq_zero_of_minimal (w : Colex (I →₀ ℕ)) (hw : ∀ v, ¬ v < w) (i : ℤ) :
     filtD Osharp 𝒮 δ (weightLT w) i = 0 :=
   freePieceOf_hom_ext fun _ (u : (wordsIn 𝒮 (weightLT w) i).toFunctor.obj _) =>
-    absurd (show toColex (wordWt u.val.val) < w from u.property) (hw _)
+    absurd (show toColex (wordWt u.1.1) < w from u.2) (hw _)
 
 /-- When no weight lies strictly below `w`, the stage `F_{<w}` has no generators, and is the
 free complex with zero differential on the empty presheaves. -/

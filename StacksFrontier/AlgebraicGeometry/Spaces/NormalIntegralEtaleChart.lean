@@ -135,21 +135,21 @@ theorem finite_irreducibleComponents_of_isAffine_etaleChart (hX : IsAlgebraicSpa
       (BigFppfOver.toScheme B S hS))) φ) :
     (irreducibleComponents ((BigFppfOver.toScheme B S hS).obj U)).Finite := by
   have hmem : ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj U),
-      (schemePointsHomeomorph B S hS U).symm η.val ∈
+      (schemePointsHomeomorph B S hS U).symm η.1 ∈
         pointsMap B S hS (yoneda.obj U) φ ⁻¹' {ξ} := by
     intro η
     refine Set.mem_preimage.2 (Set.mem_singleton_iff.2 ?_)
     refine pointsMap_eq_of_mem_genericPoints B S hS hX hdec hξ U φ hφ _ ?_
     rw [← schemePointsHomeomorph_apply, Homeomorph.apply_symm_apply]
-    exact η.property
+    exact η.2
   have : Finite ↥(pointsMap B S hS (yoneda.obj U) φ ⁻¹' {ξ}) :=
     (hasFiniteChartFibersAtEveryPoint_of_isDecentSpace B S hS hdec ξ U hUaff φ hφ).to_subtype
   have : Finite ↥(genericPoints ((BigFppfOver.toScheme B S hS).obj U)) :=
     Finite.of_injective
-      (fun η ↦ (⟨(schemePointsHomeomorph B S hS U).symm η.val, hmem η⟩ :
+      (fun η ↦ (⟨(schemePointsHomeomorph B S hS U).symm η.1, hmem η⟩ :
         ↥(pointsMap B S hS (yoneda.obj U) φ ⁻¹' {ξ})))
       fun η θ h ↦ Subtype.ext (by
-        simpa using congrArg (fun z ↦ schemePointsHomeomorph B S hS U z.val) h)
+        simpa using congrArg (fun z ↦ schemePointsHomeomorph B S hS U z.1) h)
   have : Finite ↥(irreducibleComponents ((BigFppfOver.toScheme B S hS).obj U)) :=
     Finite.of_equiv _ (genericPoints.equiv (α := (BigFppfOver.toScheme B S hS).obj U))
   exact Set.toFinite _
@@ -205,9 +205,9 @@ theorem exists_isAffineOpen_isNormal_isIntegral_of_isAffine_etaleChart
       (irreducibleComponents W).Finite := by
     intro W _
     have : QuasiSober ↥(W : Set ((BigFppfOver.toScheme B S hS).obj V)) :=
-      W.is_open'.isOpenEmbedding_subtypeVal.quasiSober
+      W.2.isOpenEmbedding_subtypeVal.quasiSober
     exact Set.Finite.irreducibleComponents_of_isOpenEmbedding _
-      W.is_open'.isOpenEmbedding_subtypeVal hcomp
+      W.2.isOpenEmbedding_subtypeVal hcomp
   -- the chart is a disjoint union of normal integral schemes
   obtain ⟨ι, Y, hYnormal, hYintegral, ⟨e⟩⟩ :=
     (isNormal_iff_exists_iso_coproduct hVfinite).mp hVnormal
@@ -224,9 +224,9 @@ theorem exists_isAffineOpen_isNormal_isIntegral_of_isAffine_etaleChart
       Set ((BigFppfOver.toScheme B S hS).obj V)) := by
     rw [Scheme.Hom.coe_opensRange]
     refine ⟨⟨t, htW⟩, ?_⟩
-    change e.inv (Sigma.ι Y i (Scheme.Opens.ι W ⟨t, htW⟩)) = a
+    show e.inv (Sigma.ι Y i (Scheme.Opens.ι W ⟨t, htW⟩)) = a
     rw [show Scheme.Opens.ι W ⟨t, htW⟩ = t from rfl, ht']
-    change (e.hom ≫ e.inv) a = a
+    show (e.hom ≫ e.inv) a = a
     rw [e.hom_inv_id]
     rfl
   refine ⟨(Scheme.Opens.ι W ≫ Sigma.ι Y i ≫ e.inv).opensRange, hmem,

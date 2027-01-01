@@ -146,7 +146,7 @@ private noncomputable def affineOpenObject
     (U : ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj X).Opens) :
     AlgebraicGeometry.BigFppfOver B S hS := by
   let Vsite : B.Schemes :=
-    ⟨U.toScheme, (Scheme.size_coe_opens_le _ U).trans_lt X.left.property⟩
+    ⟨U.toScheme, (Scheme.size_coe_opens_le _ U).trans_lt X.left.2⟩
   let i : Vsite ⟶ X.left := ObjectProperty.homMk (Scheme.Opens.ι U)
   exact Over.mk (i ≫ X.hom)
 
@@ -156,7 +156,7 @@ private noncomputable def affineOpenInclusion
     (U : ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj X).Opens) :
     affineOpenObject B S hS X U ⟶ X := by
   let Vsite : B.Schemes :=
-    ⟨U.toScheme, (Scheme.size_coe_opens_le _ U).trans_lt X.left.property⟩
+    ⟨U.toScheme, (Scheme.size_coe_opens_le _ U).trans_lt X.left.2⟩
   let i : Vsite ⟶ X.left := ObjectProperty.homMk (Scheme.Opens.ι U)
   exact Over.homMk i (by simp [affineOpenObject, Vsite, i])
 
@@ -167,7 +167,7 @@ private theorem affineOpenInclusion_mono
   Mono (affineOpenInclusion B S hS X U) := by
   let G := AlgebraicGeometry.BigFppfOver.toScheme B S hS
   have hm : Mono (G.map (affineOpenInclusion B S hS X U)) := by
-    change Mono (Scheme.Opens.ι U)
+    show Mono (Scheme.Opens.ι U)
     let : Mono (Scheme.Opens.ι U) := inferInstance
     infer_instance
   exact G.mono_of_mono_map hm
@@ -265,11 +265,8 @@ private noncomputable def affineOpenSubspaceIso
   let j := affineOpenInclusion B S hS F.reprX U
   let p := yoneda.map j ≫ F.reprW.hom
   letI : Mono j := affineOpenInclusion_mono B S hS F.reprX U
-  letI : Mono (yoneda.map j) :=
-    have : ∀ X, Mono ((yoneda.map j).app X) := fun _ =>
-      (mono_iff_injective _).2 fun _ _ h => (cancel_mono j).1 h
-    NatTrans.mono_of_mono_app _
-  letI : Mono p := mono_comp' this (IsIso.mono_of_iso F.reprW.hom)
+  letI : Mono (yoneda.map j) := inferInstance
+  letI : Mono p := inferInstance
   change yoneda.obj (affineOpenObject B S hS F.reprX U) ≅ (Subfunctor.range p).toFunctor
   exact asIso (Subfunctor.toRange p)
 
@@ -284,16 +281,13 @@ private theorem affineOpenSubspace_isOpen
   let j := affineOpenInclusion B S hS F.reprX U
   let p : A ⟶ F := yoneda.map j ≫ F.reprW.hom
   let : Mono j := affineOpenInclusion_mono B S hS F.reprX U
-  let : Mono (yoneda.map j) :=
-    have : ∀ X, Mono ((yoneda.map j).app X) := fun _ =>
-      (mono_iff_injective _).2 fun _ _ h => (cancel_mono j).1 h
-    NatTrans.mono_of_mono_app _
-  let : Mono p := mono_comp' this (IsIso.mono_of_iso F.reprW.hom)
+  let : Mono (yoneda.map j) := inferInstance
+  let : Mono p := inferInstance
   have hA : AlgebraicGeometry.IsAlgebraicSpace B S hS A :=
     AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS (affineOpenObject B S hS F.reprX U)
   have hj : AlgebraicGeometry.Space.IsOpenImmersion B S hS (yoneda.map j) := by
     apply isOpenImmersion_yonedaMap
-    exact Scheme.Opens.instIsOpenImmersionι U.val
+    exact Scheme.Opens.instIsOpenImmersionι U.1
   have hp : AlgebraicGeometry.Space.IsOpenImmersion B S hS p := by
     let Q := MorphismProperty.presheaf
       (MorphismProperty.inverseImage (@IsOpenImmersion.{u} : MorphismProperty Scheme.{u})
@@ -325,7 +319,7 @@ private theorem affineOpenSubspace_isQuasiCompact
     let : IsIso snd := isIso_of_fully_faithful yoneda snd
     let : IsIso ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map snd) :=
       Functor.map_isIso _ snd
-    change Surjective ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map snd)
+    show Surjective ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map snd)
     infer_instance
   · let Q := (MorphismProperty.inverseImage
         (@Etale.{u} : MorphismProperty Scheme.{u})
@@ -365,21 +359,21 @@ private theorem exists_affineOpenSubspace_point
   let A := affineOpenObject B S hS F.reprX U
   let q := yoneda.map j ≫ F.reprW.hom
   have : IsOpenImmersion ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map j) := by
-    change IsOpenImmersion U.val.ι
+    show IsOpenImmersion U.val.ι
     infer_instance
   have hzj : z ∈ Set.range ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map j) := by
-    change z ∈ Set.range U.val.ι
+    show z ∈ Set.range U.val.ι
     rw [Scheme.Opens.range_ι]
     exact hU
   obtain ⟨r, hr⟩ := AlgebraicGeometry.PurelyTranscendentalDescent.fieldPoint_factors_through_open
     B S hS j p hzj
   refine ⟨U, AlgebraicGeometry.Space.pointsMap B S hS (yoneda.obj A) (Subfunctor.toRange q)
     (r.class B S hS (yoneda.obj A)), ?_⟩
-  change AlgebraicGeometry.Space.pointsMap B S hS (Subfunctor.range q).toFunctor
+  show AlgebraicGeometry.Space.pointsMap B S hS (Subfunctor.range q).toFunctor
     (Subfunctor.range q).ι _ = x
   dsimp only [affineOpenSubspace]
   rw [pointsMap_comp, Subfunctor.toRange_ι]
-  change AlgebraicGeometry.Space.pointsMap B S hS (yoneda.obj A)
+  show AlgebraicGeometry.Space.pointsMap B S hS (yoneda.obj A)
     (yoneda.map j ≫ F.reprW.hom) _ = x
   rw [← pointsMap_comp, hr]
   exact hp
@@ -392,7 +386,7 @@ private theorem affineOpenSubspace_isAffine
     AlgebraicGeometry.Space.IsAffineSpace B S hS
       (affineOpenSubspace B S hS F.reprW U).toFunctor := by
   refine ⟨affineOpenObject B S hS F.reprX U, ?_, ?_⟩
-  · change IsAffine U.val.toScheme; infer_instance
+  · show IsAffine U.1.toScheme; infer_instance
   · exact ⟨(affineOpenSubspaceIso B S hS U).symm⟩
 
 /-- **Stacks 07SQ along an open subspace of a stage.** If the inverse image in the limit of a
@@ -414,8 +408,8 @@ private theorem exists_isRepresentable_preimage
   have : Nonempty (LimitTail I i) := ⟨⟨i, le_rfl⟩⟩
   have : IsDirected (LimitTail I i) (· ≤ ·) := by
     refine ⟨fun x y => ?_⟩
-    obtain ⟨k, hxk, hyk⟩ := IsDirected.directed (r := (· ≤ ·)) x.val y.val
-    exact ⟨⟨k, x.property.trans hxk⟩, hxk, hyk⟩
+    obtain ⟨k, hxk, hyk⟩ := IsDirected.directed (r := (· ≤ ·)) x.1 y.1
+    exact ⟨⟨k, x.2.trans hxk⟩, hxk, hyk⟩
   let G : (LimitTail I i)ᵒᵖ ⥤ Iᵒᵖ :=
     (limitTailOverEquiv i).functor ⋙ Over.forget (Opposite.op i)
   have : G.Initial := by dsimp only [G]; infer_instance
@@ -424,18 +418,18 @@ private theorem exists_isRepresentable_preimage
     (Functor.Initial.isLimitWhiskerEquiv G D.limitCone).symm D.isLimit
   let τ : (G ⋙ D.system) ⟶
       (Functor.const ((LimitTail I i)ᵒᵖ)).obj (D.system.obj (Opposite.op i)) :=
-    { app := fun j => D.system.map (homOfLE j.unop.property).op
+    { app := fun j => D.system.map (homOfLE j.unop.2).op
       naturality := fun j k φ =>
-        ((D.system.map_comp (G.map φ) ((homOfLE k.unop.property).op)).symm.trans
+        ((D.system.map_comp (G.map φ) ((homOfLE k.unop.2).op)).symm.trans
             (congrArg (fun x : G.obj j ⟶ Opposite.op i => D.system.map x)
               (Subsingleton.elim _ _))).trans
           (Category.comp_id _).symm }
   have hσ : ∀ j, ct.π.app j ≫ τ.app j = D.limitCone.π.app (Opposite.op i) := fun j =>
-    D.limitCone.w (homOfLE j.unop.property).op
+    D.limitCone.w (homOfLE j.unop.2).op
   have hVp : ∀ j : (LimitTail I i)ᵒᵖ,
       AlgebraicGeometry.Space.IsOpenSubspace B S hS (U.preimage (τ.app j)) :=
     fun j => AlgebraicGeometry.Space.isOpenSubspace_preimage B S hS (τ.app j) U (D.algebraicSpace i)
-      (D.algebraicSpace j.unop.val) hU
+      (D.algebraicSpace j.unop.1) hU
   have hqc : ∀ j : LimitTail I i, AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS
       ((Subfunctor.preimageDiagram τ U).obj (Opposite.op j)) := fun j =>
     AlgebraicGeometry.PurelyTranscendentalDescent.isQuasiCompact_of_isAffineHom B S hS
@@ -452,7 +446,7 @@ private theorem exists_isRepresentable_preimage
       quasiCompact := hqc
       quasiSeparated := fun j =>
         AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ
-        (hVp (Opposite.op j)).1 (D.quasiSeparated j.val)
+        (hVp (Opposite.op j)).1 (D.quasiSeparated j.1)
         (AlgebraicGeometry.Space.isQuasiSeparated_of_mono B S hS
           (U.preimage (τ.app (Opposite.op j))).ι inferInstance)
       limitCone := Subfunctor.preimageCone τ U hσ
@@ -468,7 +462,7 @@ private theorem exists_isRepresentable_preimage
     AlgebraicGeometry.Space.chartsBounded_of_lt_cof_ord B S hS d.system hSizeOp hHomSizeOp
   obtain ⟨j, -, T, -, ⟨e⟩⟩ :=
     AlgebraicGeometry.Space.hasAffineStageDescent_of_chartsBounded B S hS hZ d hb hlim
-  exact ⟨j.val, j.property, Functor.IsRepresentable.mk' e.symm⟩
+  exact ⟨j.1, j.2, Functor.IsRepresentable.mk' e.symm⟩
 
 private theorem exists_point_not_mem_openSubspace
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -641,7 +635,7 @@ private theorem exists_top_of_covering_limit
   have hEaff {i j : Iᵒᵖ} (f : i ⟶ j) :
       AlgebraicGeometry.Space.IsAffineHom B S hS (E.map f) := by
     apply isAffineHom_of_comp_mono B S hS (E.map f) (Z j.unop).ι
-    change AlgebraicGeometry.Space.IsAffineHom B S hS (g f ≫ (Z j.unop).ι)
+    show AlgebraicGeometry.Space.IsAffineHom B S hS (g f ≫ (Z j.unop).ι)
     rw [hg]
     exact AlgebraicGeometry.Space.isAffineHom_comp B S hS _ _ (hιaff i.unop) (D.transition_affine f)
   have hEqc (i : Iᵒᵖ) : AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS (E.obj i) :=

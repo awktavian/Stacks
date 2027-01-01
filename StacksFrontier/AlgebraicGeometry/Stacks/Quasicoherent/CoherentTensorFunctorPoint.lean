@@ -31,6 +31,9 @@ uniqueness is `eq_and_exists_iso_of_iso_coherentPointPullback_of_isNoetherianSta
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory Functor.LaxMonoidal
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 universe u w w'
 
 namespace AlgebraicGeometry.Stack.AlgebraicStacks

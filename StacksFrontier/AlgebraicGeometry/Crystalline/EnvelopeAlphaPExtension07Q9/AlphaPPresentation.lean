@@ -36,13 +36,6 @@ lift `λ ∈ D` of `c`, and asserts that the `p`-adically completed divided powe
 * [Stacks Project, Tag 07KD](https://stacks.math.columbia.edu/tag/07KD)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-
 @[expose] public section
 
 noncomputable section
@@ -68,7 +61,7 @@ public def liftDP (T : DividedPowerRing.{max u v})
     (hcomm : h.comp f = a.toRingHom) :
     DPMorphism env.object.dividedPowers T.dividedPowers :=
   ((env.homEquiv T a).symm
-    ⟨IdealPair.Hom.ofRingHom h hJT, IdealPair.Hom.ext_toRingHom _ _ hcomm⟩).val
+    ⟨IdealPair.Hom.ofRingHom h hJT, IdealPair.Hom.ext_toRingHom _ _ hcomm⟩).1
 
 /-- The lift restricts to the given ring map on `B`. -/
 public theorem liftDP_algebraMap (T : DividedPowerRing.{max u v})
@@ -88,7 +81,7 @@ public theorem liftDP_comp_structureMap (T : DividedPowerRing.{max u v})
     (hcomm : h.comp f = a.toRingHom) :
     (env.liftDP T a h hJT hcomm).comp env.structureMap = a :=
   ((env.homEquiv T a).symm
-    ⟨IdealPair.Hom.ofRingHom h hJT, IdealPair.Hom.ext_toRingHom _ _ hcomm⟩).property
+    ⟨IdealPair.Hom.ofRingHom h hJT, IdealPair.Hom.ext_toRingHom _ _ hcomm⟩).2
 
 /-- **Two divided power morphisms out of an envelope agreeing on `B` are equal.** -/
 public theorem dpMorphism_ext {T : DividedPowerRing.{max u v}}
@@ -100,7 +93,7 @@ public theorem dpMorphism_ext {T : DividedPowerRing.{max u v}}
   have h₁ : q₁.comp env.structureMap = q₂.comp env.structureMap := by
     apply DPMorphism.ext
     ext y
-    change q₁ (env.structureMap y) = q₂ (env.structureMap y)
+    show q₁ (env.structureMap y) = q₂ (env.structureMap y)
     rw [hs, h]
   have key : env.homEquiv T (q₂.comp env.structureMap) ⟨q₁, h₁⟩ =
       env.homEquiv T (q₂.comp env.structureMap) ⟨q₂, rfl⟩ := by
@@ -159,7 +152,7 @@ power ideal, with the completed divided powers of [Stacks, Tag 07KD]. -/
 public abbrev pAdicCompletedDPRing (R : DividedPowerRing.{u}) (p : ℕ)
     (hp : IsNilpotent (Ideal.Quotient.mk R.ideal (p : R))) : DividedPowerRing.{u} :=
   .of (AdicCompletion (pAdicIdeal (A := R) p) R) (completionIdeal R.ideal p hp)
-    (completedDividedPowers R.ideal R.dividedPowers p hp).val
+    (completedDividedPowers R.ideal R.dividedPowers p hp).1
 
 
 /-! ### The extension ring over a divided power ring in which `p` is nilpotent -/
@@ -183,7 +176,7 @@ public theorem alphaP_isNilpotent_mk_primeIdeal
   have hcast : ((p : ℕ) : primeRing B p lam) ^ n =
       algebraMap (B : Type u) (primeRing B p lam) (((p : ℕ) : (B : Type u)) ^ n) := by
     rw [map_pow, map_natCast]
-  change ((p : ℕ) : primeRing B p lam) ^ n ∈ primeIdeal B p lam
+  show ((p : ℕ) : primeRing B p lam) ^ n ∈ primeIdeal B p lam
   rw [hcast]
   refine (isDPMorphism_algebraMap_primeDividedPowers B p lam hp).ideal_comp
     (Ideal.mem_map_of_mem _ ?_)

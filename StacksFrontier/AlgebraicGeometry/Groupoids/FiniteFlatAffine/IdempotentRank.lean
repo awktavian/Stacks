@@ -49,7 +49,7 @@ theorem exists_idempotent_rankAtStalk_decomposition {R M : Type u} [CommRing R]
   let ι := {n // n ∈ Set.range r}
   have : Finite ι := hfinite.to_subtype
   let : Fintype ι := Fintype.ofFinite ι
-  let rank : ι → ℕ := fun i ↦ i.val
+  let rank : ι → ℕ := fun i ↦ i.1
   choose e he using fun i : ι ↦ PrimeSpectrum.exists_idempotent_basicOpen_eq_of_isClopen
     (hloc.isClopen_fiber (rank i))
   have hmem (i : ι) (p : PrimeSpectrum R) : e i ∉ p.asIdeal ↔ r p = rank i := by
@@ -58,7 +58,7 @@ theorem exists_idempotent_rankAtStalk_decomposition {R M : Type u} [CommRing R]
   have hid (i : ι) : e i * e i = e i := (he i).1.eq
   have hcross (i j : ι) (hij : i ≠ j) : e i * e j = 0 := by
     have hij' : IsIdempotentElem (e i * e j) := by
-      change e i * e j * (e i * e j) = e i * e j
+      show e i * e j * (e i * e j) = e i * e j
       calc
         e i * e j * (e i * e j) = e i * e i * (e j * e j) := by ring
         _ = e i * e j := by rw [hid, hid]
@@ -83,13 +83,13 @@ theorem exists_idempotent_rankAtStalk_decomposition {R M : Type u} [CommRing R]
   have hsum : ∑ i, e i = 1 := by
     refine PrimeSpectrum.basicOpen_injOn_isIdempotentElem ?_
       IsIdempotentElem.one ?_
-    · change (∑ i, e i) * (∑ i, e i) = ∑ i, e i
+    · show (∑ i, e i) * (∑ i, e i) = ∑ i, e i
       rw [Finset.sum_mul_sum]
       refine Finset.sum_congr rfl fun i _ ↦ ?_
       rw [Finset.sum_eq_single i (fun j _ hji ↦ hcross i j hji.symm) (by simp), hid]
     · rw [PrimeSpectrum.basicOpen_one]
       exact eq_top_iff.mpr fun p _ ↦ (PrimeSpectrum.mem_basicOpen _ p).mpr (hsumNotMem p)
-  exact ⟨ι, inferInstance, rank, e, hsum, hid, hmem, fun i ↦ i.property⟩
+  exact ⟨ι, inferInstance, rank, e, hsum, hid, hmem, fun i ↦ i.2⟩
 
 /-- If the base ring is a direct summand of a finite flat module, then every stalk rank of that
 module is positive. -/

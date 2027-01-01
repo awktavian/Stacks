@@ -29,9 +29,6 @@ isomorphisms identifying `M[0]` and `Rf_*` in the two spellings.
   `derivedPushforwardSpaceToToposIso` are identities.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -41,27 +38,26 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance] HasDerivedCategory.standard
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+attribute [local instance] HasDerivedCategory.standard SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
 
 /-- The identity functor from the site spelling `Modules X.1 X.2` to the topos spelling. -/
 def spaceToToposModules (X : AlgebraicSpaces B S hS) :
-    Modules.{u, u} B S hS X.obj X.property ⥤ SheafOfModules.{u} (ringedToposStructureRingSheaf B
-        S hS X) :=
+    Modules.{u, u} B S hS X.1 X.2 ⥤ SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X) :=
   𝟭 _
 
 /-- `spaceToToposModules X` sends a module `M` to itself. -/
 @[simp]
-theorem spaceToToposModules_obj (X : AlgebraicSpaces B S hS) (M : Modules.{u, u} B S hS X.obj
-    X.property) :
+theorem spaceToToposModules_obj (X : AlgebraicSpaces B S hS) (M : Modules.{u, u} B S hS X.1 X.2) :
     (spaceToToposModules X).obj M = M :=
   rfl
 
 /-- `spaceToToposModules X` sends a morphism `g` to itself. -/
 @[simp]
-theorem spaceToToposModules_map (X : AlgebraicSpaces B S
-    hS) {M M' : Modules.{u, u} B S hS X.obj X.property}
+theorem spaceToToposModules_map (X : AlgebraicSpaces B S hS) {M M' : Modules.{u, u} B S hS X.1 X.2}
     (g : M ⟶ M') : (spaceToToposModules X).map g = g :=
   rfl
 
@@ -83,14 +79,14 @@ def derivedPushforwardSpaceToToposIso (f : X ⟶ Y) :
 /-- The components of the forward map of `singleSpaceToToposIso X` are identities. -/
 @[simp]
 theorem singleSpaceToToposIso_hom_app (X : AlgebraicSpaces B S hS)
-    (M : Modules.{u, u} B S hS X.obj X.property) :
+    (M : Modules.{u, u} B S hS X.1 X.2) :
     (singleSpaceToToposIso X).hom.app M = 𝟙 _ :=
   rfl
 
 /-- The components of the inverse map of `singleSpaceToToposIso X` are identities. -/
 @[simp]
 theorem singleSpaceToToposIso_inv_app (X : AlgebraicSpaces B S hS)
-    (M : Modules.{u, u} B S hS X.obj X.property) :
+    (M : Modules.{u, u} B S hS X.1 X.2) :
     (singleSpaceToToposIso X).inv.app M = 𝟙 _ :=
   rfl
 

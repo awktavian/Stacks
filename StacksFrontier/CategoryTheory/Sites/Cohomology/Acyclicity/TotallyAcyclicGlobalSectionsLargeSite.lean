@@ -64,6 +64,8 @@ sections; the sheafification, `Ext` and injectivity inputs are instance argument
 open CategoryTheory CategoryTheory.Abelian CategoryTheory.Limits Opposite
 open Stacks.Cohomology.SiteModules
 
+attribute [local instance 5000] SheafOfModules.instAbelian
+
 universe u u'
 
 namespace Stacks.Cohomology.GlobalSectionsLargeSite
@@ -94,10 +96,8 @@ def freeHomAddEquivSections (M : SheafOfModules.{u} R) :
         apply AddCommGrpCat.hom_ext
         apply FreeAbelianGroup.lift_ext
         intro x
-        change FreeAbelianGroup.lift (fun _ => s.eval V) (FreeAbelianGroup.of x) =
-          M.val.map f (FreeAbelianGroup.lift (fun _ => s.eval U) (FreeAbelianGroup.of x))
-        rw [FreeAbelianGroup.lift_apply_of, FreeAbelianGroup.lift_apply_of]
-        exact (M.val.sections_property s f).symm }
+        exact ((FreeAbelianGroup.lift_apply_of _ x).trans (M.val.sections_property s f).symm).trans
+          (congrArg (M.val.map f) (FreeAbelianGroup.lift_apply_of _ x).symm) }
   left_inv φ := by
     ext U : 2
     apply AddCommGrpCat.hom_ext

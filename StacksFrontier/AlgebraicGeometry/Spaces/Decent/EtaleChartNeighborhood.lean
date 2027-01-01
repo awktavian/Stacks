@@ -57,11 +57,11 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The canonical morphism from the residue-field point of a scheme of the site into that
 scheme is a monomorphism of presheaves: it is one on underlying schemes, the inclusion of the
 site is faithful, and Yoneda preserves monomorphisms. -/
-theorem mono_yoneda_map_residueFieldMap (U : BigFppfOver B S hS) (u : U.left.obj)
-    (hu : B.Contains (Spec (.of (U.left.obj.residueField u)))) :
+theorem mono_yoneda_map_residueFieldMap (U : BigFppfOver B S hS) (u : U.left.1)
+    (hu : B.Contains (Spec (.of (U.left.1.residueField u)))) :
     Mono (yoneda.map (residueFieldMap B S hS U u hu)) := by
   have hscheme : Mono ((BigFppfOver.toScheme B S hS).map (residueFieldMap B S hS U u hu)) := by
-    change Mono (U.left.obj.fromSpecResidueField u)
+    show Mono (U.left.1.fromSpecResidueField u)
     infer_instance
   have : Mono (residueFieldMap B S hS U u hu) :=
     Functor.mono_of_mono_map (BigFppfOver.toScheme B S hS) hscheme
@@ -69,17 +69,17 @@ theorem mono_yoneda_map_residueFieldMap (U : BigFppfOver B S hS) (u : U.left.obj
 
 /-- The scheme point underlying the point of a represented presheaf attached to a point of the
 representing scheme is that point. -/
-theorem pointsToScheme_presheafPoint (U : BigFppfOver B S hS) (u : U.left.obj)
-    (hu : B.Contains (Spec (.of (U.left.obj.residueField u)))) :
+theorem pointsToScheme_presheafPoint (U : BigFppfOver B S hS) (u : U.left.1)
+    (hu : B.Contains (Spec (.of (U.left.1.residueField u)))) :
     pointsToScheme B S hS U (presheafPoint B S hS U u hu) = u := by
-  change U.left.obj.fromSpecResidueField u (IsLocalRing.closedPoint _) = u
+  show U.left.1.fromSpecResidueField u (IsLocalRing.closedPoint _) = u
   exact Scheme.fromSpecResidueField_apply u _
 
 /-- The point of a represented presheaf attached to the scheme point underlying a field-valued
 point is the class of that field-valued point. -/
 theorem presheafPoint_pointsToScheme (U : BigFppfOver B S hS)
     (t : FieldValuedPoint B S hS (yoneda.obj U))
-    (hu : B.Contains (Spec (.of (U.left.obj.residueField
+    (hu : B.Contains (Spec (.of (U.left.1.residueField
       (pointsToScheme B S hS U (t.class B S hS (yoneda.obj U))))))) :
     presheafPoint B S hS U (pointsToScheme B S hS U (t.class B S hS (yoneda.obj U))) hu =
       t.class B S hS (yoneda.obj U) :=
@@ -95,7 +95,7 @@ presents the residue-field point at its underlying scheme point monomorphically.
 theorem mono_yoneda_map_residueFieldMap_comp
     (t : FieldValuedPoint B S hS (yoneda.obj U))
     (hmono : Mono (fieldMorphism B S hS (yoneda.obj U) t ≫ c))
-    (hu : B.Contains (Spec (.of (U.left.obj.residueField
+    (hu : B.Contains (Spec (.of (U.left.1.residueField
       (pointsToScheme B S hS U (t.class B S hS (yoneda.obj U))))))) :
     Mono (yoneda.map (residueFieldMap B S hS U
       (pointsToScheme B S hS U (t.class B S hS (yoneda.obj U))) hu) ≫ c) := by
@@ -106,9 +106,9 @@ theorem mono_yoneda_map_residueFieldMap_comp
   -- `presheafPoint` by definition and its presenting morphism is the Yoneda image of
   -- `AlgebraicGeometry.Space.residueFieldMap`.
   let v : FieldValuedPoint B S hS (yoneda.obj U) :=
-    ⟨U.left.obj.residueField (pointsToScheme B S hS U (t.class B S hS (yoneda.obj U))), hu,
-      U.left.obj.fromSpecResidueField
-        (pointsToScheme B S hS U (t.class B S hS (yoneda.obj U))) ≫ U.hom.hom,
+    ⟨U.left.1.residueField (pointsToScheme B S hS U (t.class B S hS (yoneda.obj U))), hu,
+      U.left.1.fromSpecResidueField
+        (pointsToScheme B S hS U (t.class B S hS (yoneda.obj U))) ≫ U.hom.1,
       residueFieldMap B S hS U
         (pointsToScheme B S hS U (t.class B S hS (yoneda.obj U))) hu⟩
   have hvfield : fieldMorphism B S hS (yoneda.obj U) v =
@@ -126,7 +126,7 @@ theorem mono_yoneda_map_residueFieldMap_comp
       yoneda.map (residueFieldMap B S hS U
         (pointsToScheme B S hS U (t.class B S hS (yoneda.obj U))) hu) := by
     rw [← hvfield]
-    change yoneda.map e.hom ≫ yonedaEquiv.symm t.value = yonedaEquiv.symm _
+    show yoneda.map e.hom ≫ yonedaEquiv.symm t.value = yonedaEquiv.symm _
     rw [yonedaEquiv_symm_naturality_left e.hom (yoneda.obj U) t.value, he]
   exact mono_of_eq_of_mono
     ((congrArg (fun k ↦ k ≫ c) hfac).symm.trans (Category.assoc _ _ _))

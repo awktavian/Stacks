@@ -3,7 +3,7 @@ module
 public import Mathlib.FieldTheory.PurelyInseparable.Basic
 public import StacksFrontier.AlgebraicGeometry.Properties.Normal
 public import
-StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.Boundedness.InseparableFrobeniusReconstruction
+  StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.Boundedness.InseparableFrobeniusReconstruction
 public import
   StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.Boundedness.InseparableFrobeniusSplitting
 public import StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.Boundedness.InseparableFrobeniusSplittingLocalization
@@ -317,8 +317,7 @@ theorem exists_frobeniusData (p : ℕ) [Fact p.Prime] (R A : Type u) [CommRing R
           X.presheaf.germ U (genericPoint X) hU t =
             θK (X.presheaf.germ U (genericPoint X) hU a) := by
         obtain ⟨t, ht⟩ := exists_germToFunctionField_eq_of_forall_mem_range X U _ fun x =>
-          exists_algebraMap_stalk_eq_of_ne_closedPoint hR f hf θ θK hθKfrac a hU x.property (hUW
-              x.property)
+          exists_algebraMap_stalk_eq_of_ne_closedPoint hR f hf θ θK hθKfrac a hU x.2 (hUW x.2)
         exact ⟨t, fun _ => ht⟩
       dsimp only
       rw [dite_eq_left hex]

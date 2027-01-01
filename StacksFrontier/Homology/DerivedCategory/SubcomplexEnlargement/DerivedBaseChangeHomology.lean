@@ -61,7 +61,7 @@ variable {A B : Type u} [CommRing A] [CommRing B]
 /-- The chosen projective resolution of a module is a bounded above complex of projectives. -/
 private lemma projResComplex_projective {R : Type u} [CommRing R] (M : ModuleCat.{u} R)
     (n : ℤ) : Projective ((StacksDraft.TorAmplitude.FaithfullyFlat.projResComplex M).X n) := by
-  change Projective (((ProjectiveResolution.of M).complex.extend
+  show Projective (((ProjectiveResolution.of M).complex.extend
     ComplexShape.embeddingDownNat).X n)
   infer_instance
 
@@ -304,8 +304,8 @@ private noncomputable abbrev tensorDegreeSummands
     CochainComplex (ModuleCat.{u} R) ℤ ⥤
       Discrete {p : ℤ × ℤ // p.1 + p.2 = i} ⥤ ModuleCat.{u} R :=
   (Discrete.functor (fun p : {p : ℤ × ℤ // p.1 + p.2 = i} =>
-    HomologicalComplex.eval (ModuleCat.{u} R) (ComplexShape.up ℤ) p.val.1 ⋙
-      CategoryTheory.MonoidalCategory.tensorRight (P.X p.val.2))).flip
+    HomologicalComplex.eval (ModuleCat.{u} R) (ComplexShape.up ℤ) p.1.1 ⋙
+      CategoryTheory.MonoidalCategory.tensorRight (P.X p.1.2))).flip
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The degree of a tensor total complex is the coproduct of its tensor summands. -/
@@ -317,7 +317,7 @@ private noncomputable def tensorDegreeIso
   NatIso.ofComponents (fun (K : CochainComplex (ModuleCat.{u} R) ℤ) => by
     let : HasColimit ((tensorDegreeSummands P i).obj K) := inferInstance
     change colimit (Discrete.functor (fun p : {p : ℤ × ℤ // p.1 + p.2 = i} =>
-      ModuleCat.of R (TensorProduct R (K.X p.val.1) (P.X p.val.2)))) ≅
+      ModuleCat.of R (TensorProduct R (K.X p.1.1) (P.X p.1.2)))) ≅
         colimit ((tensorDegreeSummands P i).obj K)
     exact HasColimit.isoOfNatIso (Discrete.natIso (fun p => Iso.refl _))) (by
     intro K L f
@@ -326,14 +326,14 @@ private noncomputable def tensorDegreeIso
     dsimp only [id]
     change HomologicalComplex.ιMapBifunctor K P
         (CategoryTheory.MonoidalCategory.curriedTensor (ModuleCat.{u} R)) (ComplexShape.up ℤ)
-        p.val.1 p.val.2 i p.property ≫
+        p.1.1 p.1.2 i p.2 ≫
       (HomologicalComplex.mapBifunctorMap f (𝟙 P)
         (CategoryTheory.MonoidalCategory.curriedTensor (ModuleCat.{u} R))
           (ComplexShape.up ℤ)).f i ≫ _ = _
     rw [HomologicalComplex.ι_mapBifunctorMap_assoc]
     simp only [HomologicalComplex.ιMapBifunctor, HomologicalComplex₂.ιTotal,
-      GradedObject.ιMapObj, HasColimit.ι_isoOfNatIso_hom_assoc,
-      HasColimit.ι_isoOfNatIso_hom]
+      GradedObject.ιMapObj, HasColimit.isoOfNatIso_ι_hom_assoc,
+      HasColimit.isoOfNatIso_ι_hom]
     simp
     rfl)
 
@@ -347,9 +347,9 @@ private lemma tensorRightComplex_preservesColimitsOfShape
   have : PreservesColimitsOfShape J (tensorDegreeSummands P i) := by
     apply preservesColimitsOfShape_of_evaluation
     intro p
-    change PreservesColimitsOfShape J
-      (HomologicalComplex.eval (ModuleCat.{u} R) (ComplexShape.up ℤ) p.as.val.1 ⋙
-        CategoryTheory.MonoidalCategory.tensorRight (P.X p.as.val.2))
+    show PreservesColimitsOfShape J
+      (HomologicalComplex.eval (ModuleCat.{u} R) (ComplexShape.up ℤ) p.as.1.1 ⋙
+        CategoryTheory.MonoidalCategory.tensorRight (P.X p.as.1.2))
     infer_instance
   have : PreservesColimitsOfShape J (tensorDegreeSummands P i ⋙ colim) := inferInstance
   exact preservesColimitsOfShape_of_natIso (tensorDegreeIso P i).symm
@@ -382,6 +382,8 @@ private lemma derivedBaseChangeHomology_preservesFilteredColimits
   infer_instance
 
 section RingEquivTransport
+
+set_option backward.isDefEq.respectTransparency false
 
 variable {R : Type t} {S : Type w} [CommRing R] [CommRing S] (e : R ≃+* S)
 
@@ -425,6 +427,8 @@ private lemma restrictScalarsDerived_isEquivalence :
 end RingEquivTransport
 
 section UliftTransport
+
+set_option backward.isDefEq.respectTransparency false
 
 variable {A : Type u} {B : Type v} [CommRing A] [CommRing B] (f : A →+* B)
 
@@ -571,7 +575,7 @@ public lemma derivedBaseChangeHomology_preservesFilteredColimits_ulift
   let eq := (uA.mapHomologicalComplex (ComplexShape.up ℤ)).asEquivalence
   have : PreservesColimitsOfShape J eq.inverse := inferInstance
   have : PreservesColimitsOfShape J (eq.inverse ⋙ eq.functor ⋙ G ⋙ lB ⋙ U) := by
-    change PreservesColimitsOfShape J
+    show PreservesColimitsOfShape J
       (eq.inverse ⋙ uA.mapHomologicalComplex (ComplexShape.up ℤ) ⋙ G ⋙ lB ⋙ U)
     infer_instance
   have h₂ : PreservesColimitsOfShape J (G ⋙ lB ⋙ U) :=
@@ -592,6 +596,7 @@ private noncomputable abbrev freeResolutionComplex {R : Type u} [Ring R] (M : Mo
   ((isProjective (ModuleCat.{u} R)).ι.mapHomologicalComplex _).obj
     ((ModuleCat.projectiveResolution R).chainComplex M)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The functorial free resolution, with its augmentation as a projective resolution. -/
 private noncomputable def freeProjectiveResolution {R : Type u} [Ring R] (M : ModuleCat.{u} R) :
     ProjectiveResolution M := by
@@ -644,6 +649,7 @@ private noncomputable def freeProjectiveResolution {R : Type u} [Ring R] (M : Mo
     · exact Λ.exactAt_map_chainComplex_succ M n
     · exact ChainComplex.exactAt_succ_single_obj _ _
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The terms of the functorial free resolution satisfy the natural infinite cardinal bound. -/
 private lemma mk_freeResolutionComplex_term_le
     {R : Type u} [Ring R] (M : ModuleCat.{u} R)
@@ -652,11 +658,11 @@ private lemma mk_freeResolutionComplex_term_le
   let Λ := ModuleCat.projectiveResolution R
   let ι := (isProjective (ModuleCat.{u} R)).ι
   have hfree (N : ModuleCat.{u} R) (hN : #N ≤ κ) : #(ι.obj (Λ.F.obj N)) ≤ κ := by
-    change #(N →₀ R) ≤ κ
+    show #(N →₀ R) ≤ κ
     exact mk_finsupp_le_of_le hκ (by simpa using hN) (by simpa using hR)
   have hker {N P : ModuleCat.{u} R} (g : N ⟶ P) : #(kernel g : ModuleCat.{u} R) ≤ #N :=
     mk_le_of_injective ((ModuleCat.mono_iff_injective (kernel.ι g)).mp inferInstance)
-  change #(ι.obj ((Λ.chainComplex M).X n)) ≤ κ
+  show #(ι.obj ((Λ.chainComplex M).X n)) ≤ κ
   induction n using Nat.twoStepInduction with
   | zero =>
     rw [mk_congr (ι.mapIso (Λ.chainComplexXZeroIso M)).toLinearEquiv.toEquiv]
@@ -687,6 +693,7 @@ section ResolutionComparison
 
 open CategoryTheory.MonoidalCategory
 
+set_option backward.isDefEq.respectTransparency false in
 private noncomputable def extendHomotopyEquiv
     {C : Type*} [Category* C] [HasZeroObject C] [Preadditive C]
     {ι ι' : Type*} {c : ComplexShape ι} {c' : ComplexShape ι'}
@@ -718,7 +725,7 @@ private lemma mk_tensor_projectiveResolution_homology_le
       (extendHomotopyEquiv
         ((ProjectiveResolution.of M).homotopyEquiv (freeProjectiveResolution M))
         ComplexShape.embeddingDownNat)
-  change #(((CategoryTheory.MonoidalCategory.tensorLeft K).obj
+  show #(((CategoryTheory.MonoidalCategory.tensorLeft K).obj
     ((ComplexShape.embeddingDownNat.extendFunctor (ModuleCat.{u} R)).obj
       (ProjectiveResolution.of M).complex)).homology i) ≤ κ
   rw [mk_congr (e.toHomologyIso i).toLinearEquiv.toEquiv]
@@ -742,12 +749,13 @@ private lemma mk_derivedBaseChange_homology_le
     (hK : ∀ j, #(K.X j) ≤ κ) (i : ℤ) :
     #((DerivedCategory.homologyFunctor (ModuleCat.{u} B) i).obj
       (T.obj (DerivedCategory.Q.obj K))) ≤ κ := by
-  change #((DerivedCategory.Q ⋙ T ⋙ DerivedCategory.homologyFunctor (ModuleCat.{u} B) i ⋙
+  show #((DerivedCategory.Q ⋙ T ⋙ DerivedCategory.homologyFunctor (ModuleCat.{u} B) i ⋙
     ModuleCat.restrictScalars f).obj K) ≤ κ
   rw [mk_congr ((derivedBaseChangeHomologyIso f T α i).app K).toLinearEquiv.toEquiv]
   exact mk_tensor_projectiveResolution_homology_le K
     ((ModuleCat.restrictScalars f).obj (ModuleCat.of B B)) hκ hA hB hK i
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The uniform homology bound allows independent ring and module universes. -/
 lemma mk_derivedBaseChange_homology_le_ulift
     {A : Type u} {B : Type v} [CommRing A] [CommRing B] (f : A →+* B)
@@ -776,13 +784,13 @@ lemma mk_derivedBaseChange_homology_le_ulift
   let K' := F.objPreimage K
   let eK := F.objObjPreimageIso K
   have hK' (j : ℤ) : #(K'.X j) ≤ κ := by
-    change #((F.obj K').X j) ≤ κ
+    show #((F.obj K').X j) ≤ κ
     exact (mk_congr ((HomologicalComplex.eval _ _ j).mapIso eK).toLinearEquiv.toEquiv).le.trans
       (hK j)
   have hT' := mk_derivedBaseChange_homology_le (f.ulift.{max v w, max u w}) T' α'
     K' hκ (by simpa only [mk_uLift] using hA) (by simpa only [mk_uLift] using hB) hK' i
   let eH := e.app K' ≪≫ (G ⋙ lB ⋙ U).mapIso eK
-  change #((G ⋙ lB ⋙ U).obj K) ≤ κ
+  show #((G ⋙ lB ⋙ U).obj K) ≤ κ
   rw [← mk_congr eH.toLinearEquiv.toEquiv]
   exact hT'
 

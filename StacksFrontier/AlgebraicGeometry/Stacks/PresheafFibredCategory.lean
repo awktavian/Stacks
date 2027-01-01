@@ -99,13 +99,13 @@ def associatedMap
 theorem associatedMap_obj
     {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (a : F ⟶ G)
     (x : (fibredCategory B S hS F).val.obj) :
-    (associatedMap B S hS a).val.hom.obj x =
+    (associatedMap B S hS a).1.hom.obj x =
       ⟨x.base, Discrete.mk (a.app (Opposite.op x.base) x.fiber.as)⟩ := by
   have hb := congrArg (fun H => H.obj x)
-    (CatFiberedInGroupoids.homFunctor_comp_p (associatedMap B S hS a).val)
-  have hf := (associatedMap B S hS a).property x
-  change ((associatedMap B S hS a).val.hom.obj x).base = x.base at hb
-  generalize (associatedMap B S hS a).val.hom.obj x = t at *
+    (CatFiberedInGroupoids.homFunctor_comp_p (associatedMap B S hS a).1)
+  have hf := (associatedMap B S hS a).2 x
+  change ((associatedMap B S hS a).1.hom.obj x).base = x.base at hb
+  generalize (associatedMap B S hS a).1.hom.obj x = t at *
   rcases x with ⟨xb, xf⟩
   rcases t with ⟨tb, tf⟩
   change tb = xb at hb
@@ -172,11 +172,11 @@ theorem subsingleton_hom₂ (f g : 𝒳 ⟶ fibredCategory B S hS F) : Subsingle
 attached 1-morphisms. -/
 @[stacks 0458 "functoriality of the associated morphism"]
 theorem associatedMap_comp {F G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (a : F ⟶ G) (b : G ⟶ H) :
-    (associatedMap B S hS (a ≫ b)).val =
-      (associatedMap B S hS a).val ≫ (associatedMap B S hS b).val := by
+    (associatedMap B S hS (a ≫ b)).1 =
+      (associatedMap B S hS a).1 ≫ (associatedMap B S hS b).1 := by
   refine hom_ext_of_obj B S hS fun x => ?_
   rw [associatedMap_obj]
-  change _ = (associatedMap B S hS b).val.hom.obj ((associatedMap B S hS a).val.hom.obj x)
+  show _ = (associatedMap B S hS b).1.hom.obj ((associatedMap B S hS a).1.hom.obj x)
   rw [associatedMap_obj, associatedMap_obj]
   rfl
 

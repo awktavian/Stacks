@@ -46,11 +46,11 @@ attribute [local implicit_reducible] Functor.ChoiceOfPullbacks.pullbackFunctor
 /-- The inclusion of a fibre sends a morphism to its underlying morphism. -/
 private lemma fiber_map {C X : Type*} [Category C] [Category X]
     {p : X ⥤ C} {Z : C} {s t : p.Fiber Z} (f : s ⟶ t) :
-    Functor.Fiber.fiberInclusion.map f = f.val := rfl
+    Functor.Fiber.fiberInclusion.map f = f.1 := rfl
 /-- Composition in a fibre is computed on underlying morphisms. -/
 lemma fiber_comp {C X : Type*} [Category C] [Category X]
     {p : X ⥤ C} {Z : C} {s t u : p.Fiber Z} (f : s ⟶ t) (g : t ⟶ u) :
-    (f ≫ g).val = f.val ≫ g.val := rfl
+    (f ≫ g).1 = f.1 ≫ g.1 := rfl
 /-- The comparison isomorphism between the pullback functors along two equal morphisms is
 compatible with the two chosen cartesian lifts. -/
 private lemma pullback_eq_fac {C X : Type*} [Category C] [Category X]
@@ -70,14 +70,14 @@ private lemma square_fac {C X : Type*} [Category C] [Category X]
     Functor.Fiber.fiberInclusion.map
       ((fiberSquareComparison p c f g i j h).obj s).iso.hom ≫
       c.map g (c.obj j s) ≫ c.map j s = c.map f (c.obj i s) ≫ c.map i s := by
-  change Functor.Fiber.fiberInclusion.map
+  show Functor.Fiber.fiberInclusion.map
     (((c.objCompIso f i s).symm ≪≫
       (eqToIso (congrArg c.pullbackFunctor h)).app s ≪≫ c.objCompIso g j s).hom) ≫ _ = _
   simp only [Iso.trans_hom, Iso.symm_hom, Functor.map_comp, Category.assoc]
   rw [c.objCompIso_hom_fac, pullback_eq_fac c _ _ h]
   rw [← c.objCompIso_hom_fac f i s]
   simp only [← Category.assoc, ← Functor.map_comp, Iso.inv_hom_id]
-  change (𝟙 _ ≫ _) ≫ _ = _
+  show (𝟙 _ ≫ _) ≫ _ = _
   simp
 
 /-- A morphism of a fibre commutes with the chosen cartesian lifts, read on underlying
@@ -85,7 +85,7 @@ morphisms. -/
 @[reassoc] private lemma homMap_fac_val {C X : Type*} [Category C] [Category X]
     {p : X ⥤ C} (c : p.ChoiceOfPullbacks) {V Z : C} (i : V ⟶ Z)
     {s t : p.Fiber Z} (a : s ⟶ t) :
-    (c.homMap i a).val ≫ c.map i t = c.map i s ≫ a.val :=
+    (c.homMap i a).1 ≫ c.map i t = c.map i s ≫ a.1 :=
   c.homMap_fac i a
 
 /-- The factorization of a commutative square through the comparison functor, read on
@@ -94,7 +94,7 @@ underlying morphisms. -/
     (p : X ⥤ C) (c : p.ChoiceOfPullbacks)
     {U V W Z : C} (f : U ⟶ V) (g : U ⟶ W) (i : V ⟶ Z) (j : W ⟶ Z)
     (h : f ≫ i = g ≫ j) (s : p.Fiber Z) :
-    ((fiberSquareComparison p c f g i j h).obj s).iso.hom.val ≫
+    ((fiberSquareComparison p c f g i j h).obj s).iso.hom.1 ≫
       c.map g (c.obj j s) ≫ c.map j s = c.map f (c.obj i s) ≫ c.map i s :=
   square_fac p c f g i j h s
 
@@ -108,13 +108,13 @@ private lemma square_lift {C X : Type*} [Category C] [Category X]
     [(fiberSquareComparison p c f g i j h).Full]
     [(fiberSquareComparison p c f g i j h).Faithful]
     (s : p.Fiber Z) (t : p.Fiber T) (r : Z ⟶ T)
-    (a : (c.obj i s).val ⟶ t.val) (b : (c.obj j s).val ⟶ t.val)
+    (a : (c.obj i s).1 ⟶ t.1) (b : (c.obj j s).1 ⟶ t.1)
     [p.IsHomLift (i ≫ r) a] [p.IsHomLift (j ≫ r) b]
     (hab : c.map f (c.obj i s) ≫ a =
       Functor.Fiber.fiberInclusion.map
         ((fiberSquareComparison p c f g i j h).obj s).iso.hom ≫
           c.map g (c.obj j s) ≫ b) :
-    ∃! l : s.val ⟶ t.val, p.IsHomLift r l ∧
+    ∃! l : s.1 ⟶ t.1, p.IsHomLift r l ∧
       c.map i s ≫ l = a ∧ c.map j s ≫ l = b := by
   let E := fiberSquareComparison p c f g i j h
   let t' := c.obj r t
@@ -123,9 +123,9 @@ private lemma square_lift {C X : Type*} [Category C] [Category X]
     ⟨Functor.IsCartesian.map p (i ≫ r) (c.map i t' ≫ d) a, inferInstance⟩
   let bj : c.obj j s ⟶ c.obj j t' :=
     ⟨Functor.IsCartesian.map p (j ≫ r) (c.map j t' ≫ d) b, inferInstance⟩
-  have ha : ai.val ≫ c.map i t' ≫ d = a :=
+  have ha : ai.1 ≫ c.map i t' ≫ d = a :=
     Functor.IsCartesian.fac p (i ≫ r) (c.map i t' ≫ d) a
-  have hb : bj.val ≫ c.map j t' ≫ d = b :=
+  have hb : bj.1 ≫ c.map j t' ≫ d = b :=
     Functor.IsCartesian.fac p (j ≫ r) (c.map j t' ≫ d) b
   let m : E.obj s ⟶ E.obj t' := {
     fst := ai
@@ -134,9 +134,9 @@ private lemma square_lift {C X : Type*} [Category C] [Category X]
       apply Functor.fiber_hom_ext_of_cartesian (g ≫ j ≫ r)
         (c.map g (c.obj j t') ≫ c.map j t' ≫ d) inferInstance
       simp only [fiber_map, fiber_comp, Category.assoc]
-      change (c.homMap f ai).val ≫ (E.obj t').iso.hom.val ≫
+      show (c.homMap f ai).1 ≫ (E.obj t').iso.hom.1 ≫
           c.map g (c.obj j t') ≫ c.map j t' ≫ d =
-        (E.obj s).iso.hom.val ≫ (c.homMap g bj).val ≫
+        (E.obj s).iso.hom.1 ≫ (c.homMap g bj).1 ≫
           c.map g (c.obj j t') ≫ c.map j t' ≫ d
       rw [square_fac_val_assoc, homMap_fac_val_assoc, homMap_fac_val_assoc, ha, hb]
       exact hab }
@@ -145,8 +145,8 @@ private lemma square_lift {C X : Type*} [Category C] [Category X]
     congrArg (fun z => z.fst) (E.map_preimage m)
   have hj : c.homMap j l₀ = bj :=
     congrArg (fun z => z.snd) (E.map_preimage m)
-  have : p.IsHomLift (𝟙 Z) l₀.val := l₀.property
-  refine ⟨l₀.val ≫ d, ⟨inferInstance, ?_, ?_⟩, ?_⟩
+  have : p.IsHomLift (𝟙 Z) l₀.1 := l₀.2
+  refine ⟨l₀.1 ≫ d, ⟨inferInstance, ?_, ?_⟩, ?_⟩
   · have hh := c.homMap_fac i l₀
     simp only [fiber_map, hi] at hh
     rw [← Category.assoc, ← hh]
@@ -158,7 +158,7 @@ private lemma square_lift {C X : Type*} [Category C] [Category X]
   · intro l hl
     let := hl.1
     let z : s ⟶ t' := ⟨Functor.IsCartesian.map p r d l, inferInstance⟩
-    have hz : z.val ≫ d = l := Functor.IsCartesian.fac p r d l
+    have hz : z.1 ≫ d = l := Functor.IsCartesian.fac p r d l
     have hzi : c.homMap i z = ai := by
       apply Functor.fiber_hom_ext_of_cartesian (i ≫ r) (c.map i t' ≫ d) inferInstance
       simp only [fiber_map, homMap_fac_val_assoc, hz, hl.2.1, ha]
@@ -177,19 +177,19 @@ lemma pair_map_condition {C X : Type*} [Category C] [Category X]
     {p : X ⥤ C} (c : p.ChoiceOfPullbacks)
     {U V W : C} (f : U ⟶ V) (g : U ⟶ W)
     {s t : CategoricalPullback (c.pullbackFunctor f) (c.pullbackFunctor g)}
-    (q : s ⟶ t) {z : X} (a : t.fst.val ⟶ z) (b : t.snd.val ⟶ z)
-    (h : c.map f t.fst ≫ a = t.iso.hom.val ≫ c.map g t.snd ≫ b) :
-    c.map f s.fst ≫ q.fst.val ≫ a =
-      s.iso.hom.val ≫ c.map g s.snd ≫ q.snd.val ≫ b := by
-  have hw : (c.homMap f q.fst).val ≫ t.iso.hom.val =
-      s.iso.hom.val ≫ (c.homMap g q.snd).val := by
+    (q : s ⟶ t) {z : X} (a : t.fst.1 ⟶ z) (b : t.snd.1 ⟶ z)
+    (h : c.map f t.fst ≫ a = t.iso.hom.1 ≫ c.map g t.snd ≫ b) :
+    c.map f s.fst ≫ q.fst.1 ≫ a =
+      s.iso.hom.1 ≫ c.map g s.snd ≫ q.snd.1 ≫ b := by
+  have hw : (c.homMap f q.fst).1 ≫ t.iso.hom.1 =
+      s.iso.hom.1 ≫ (c.homMap g q.snd).1 := by
     have hw' : c.homMap f q.fst ≫ t.iso.hom = s.iso.hom ≫ c.homMap g q.snd := q.w
-    simpa only [fiber_comp] using congrArg (fun z => z.val) hw'
+    simpa only [fiber_comp] using congrArg (fun z => z.1) hw'
   calc
-    _ = (c.homMap f q.fst).val ≫ c.map f t.fst ≫ a := by
+    _ = (c.homMap f q.fst).1 ≫ c.map f t.fst ≫ a := by
       rw [homMap_fac_val_assoc]
-    _ = (c.homMap f q.fst).val ≫ t.iso.hom.val ≫ c.map g t.snd ≫ b := by rw [h]
-    _ = s.iso.hom.val ≫ (c.homMap g q.snd).val ≫ c.map g t.snd ≫ b := by
+    _ = (c.homMap f q.fst).1 ≫ t.iso.hom.1 ≫ c.map g t.snd ≫ b := by rw [h]
+    _ = s.iso.hom.1 ≫ (c.homMap g q.snd).1 ≫ c.map g t.snd ≫ b := by
       rw [← Category.assoc, hw, Category.assoc]
     _ = _ := by rw [homMap_fac_val_assoc]
 
@@ -205,43 +205,43 @@ lemma pair_lift {C X : Type*} [Category C] [Category X]
     (v : CategoricalPullback (c.pullbackFunctor f) (c.pullbackFunctor g))
     (e : (fiberSquareComparison p c f g i j h).obj s ≅ v)
     (t : p.Fiber T) (r : Z ⟶ T)
-    (a : v.fst.val ⟶ t.val) (b : v.snd.val ⟶ t.val)
+    (a : v.fst.1 ⟶ t.1) (b : v.snd.1 ⟶ t.1)
     [p.IsHomLift (i ≫ r) a] [p.IsHomLift (j ≫ r) b]
-    (hab : c.map f v.fst ≫ a = v.iso.hom.val ≫ c.map g v.snd ≫ b) :
-    ∃! l : s.val ⟶ t.val, p.IsHomLift r l ∧
-      (e.inv.fst.val ≫ c.map i s) ≫ l = a ∧
-      (e.inv.snd.val ≫ c.map j s) ≫ l = b := by
+    (hab : c.map f v.fst ≫ a = v.iso.hom.1 ≫ c.map g v.snd ≫ b) :
+    ∃! l : s.1 ⟶ t.1, p.IsHomLift r l ∧
+      (e.inv.fst.1 ≫ c.map i s) ≫ l = a ∧
+      (e.inv.snd.1 ≫ c.map j s) ≫ l = b := by
   let ei := (CategoricalPullback.π₁ _ _).mapIso e
   let ej := (CategoricalPullback.π₂ _ _).mapIso e
-  have hii : ei.inv.val ≫ ei.hom.val = 𝟙 _ :=
-    congrArg (fun z => z.val) ei.inv_hom_id
-  have hij : ei.hom.val ≫ ei.inv.val = 𝟙 _ :=
-    congrArg (fun z => z.val) ei.hom_inv_id
-  have hji : ej.inv.val ≫ ej.hom.val = 𝟙 _ :=
-    congrArg (fun z => z.val) ej.inv_hom_id
-  have hjj : ej.hom.val ≫ ej.inv.val = 𝟙 _ :=
-    congrArg (fun z => z.val) ej.hom_inv_id
-  have : p.IsHomLift (𝟙 V) ei.hom.val := ei.hom.property
-  have : p.IsHomLift (𝟙 W) ej.hom.val := ej.hom.property
-  have : p.IsHomLift (i ≫ r) (ei.hom.val ≫ a) :=
-    IsHomLift.comp_lift_id_left' p V ei.hom.val (i ≫ r) a
-  have : p.IsHomLift (j ≫ r) (ej.hom.val ≫ b) :=
-    IsHomLift.comp_lift_id_left' p W ej.hom.val (j ≫ r) b
+  have hii : ei.inv.1 ≫ ei.hom.1 = 𝟙 _ :=
+    congrArg (fun z => z.1) ei.inv_hom_id
+  have hij : ei.hom.1 ≫ ei.inv.1 = 𝟙 _ :=
+    congrArg (fun z => z.1) ei.hom_inv_id
+  have hji : ej.inv.1 ≫ ej.hom.1 = 𝟙 _ :=
+    congrArg (fun z => z.1) ej.inv_hom_id
+  have hjj : ej.hom.1 ≫ ej.inv.1 = 𝟙 _ :=
+    congrArg (fun z => z.1) ej.hom_inv_id
+  have : p.IsHomLift (𝟙 V) ei.hom.1 := ei.hom.2
+  have : p.IsHomLift (𝟙 W) ej.hom.1 := ej.hom.2
+  have : p.IsHomLift (i ≫ r) (ei.hom.1 ≫ a) :=
+    IsHomLift.comp_lift_id_left' p V ei.hom.1 (i ≫ r) a
+  have : p.IsHomLift (j ≫ r) (ej.hom.1 ≫ b) :=
+    IsHomLift.comp_lift_id_left' p W ej.hom.1 (j ≫ r) b
   obtain ⟨l, hl, hu⟩ := square_lift p c f g i j h s t r
-    (ei.hom.val ≫ a) (ej.hom.val ≫ b) (pair_map_condition c f g e.hom a b hab)
+    (ei.hom.1 ≫ a) (ej.hom.1 ≫ b) (pair_map_condition c f g e.hom a b hab)
   refine ⟨l, ⟨hl.1, ?_, ?_⟩, ?_⟩
-  · change (ei.inv.val ≫ c.map i s) ≫ l = a
+  · show (ei.inv.1 ≫ c.map i s) ≫ l = a
     rw [Category.assoc, hl.2.1, ← Category.assoc, hii, Category.id_comp]
-  · change (ej.inv.val ≫ c.map j s) ≫ l = b
+  · show (ej.inv.1 ≫ c.map j s) ≫ l = b
     rw [Category.assoc, hl.2.2, ← Category.assoc, hji, Category.id_comp]
   · intro l' hl'
     apply hu l'
     refine ⟨hl'.1, ?_, ?_⟩
-    · have hh := congrArg (fun z => ei.hom.val ≫ z) hl'.2.1
-      change ei.hom.val ≫ (ei.inv.val ≫ c.map i s) ≫ l' = ei.hom.val ≫ a at hh
+    · have hh := congrArg (fun z => ei.hom.1 ≫ z) hl'.2.1
+      change ei.hom.1 ≫ (ei.inv.1 ≫ c.map i s) ≫ l' = ei.hom.1 ≫ a at hh
       simpa only [← Category.assoc, hij, Category.id_comp] using hh
-    · have hh := congrArg (fun z => ej.hom.val ≫ z) hl'.2.2
-      change ej.hom.val ≫ (ej.inv.val ≫ c.map j s) ≫ l' = ej.hom.val ≫ b at hh
+    · have hh := congrArg (fun z => ej.hom.1 ≫ z) hl'.2.2
+      change ej.hom.1 ≫ (ej.inv.1 ≫ c.map j s) ≫ l' = ej.hom.1 ≫ b at hh
       simpa only [← Category.assoc, hjj, Category.id_comp] using hh
 
 section
@@ -342,7 +342,7 @@ lemma deformationCone_isPullback
     change s.pt ⟶ c at m
     change m ≫ k₁ = s.fst at hm₁
     change m ≫ k₂ = s.snd at hm₂
-    change (m : s.pt ⟶ c) = ll
+    show (m : s.pt ⟶ c) = ll
     apply (D.morphisms s.pt c).injective
     rw [hll]
     apply hlu
@@ -497,7 +497,7 @@ theorem isEquivalence_fiberSquareComparison_paste
     (squareFiller q c f (g₁ ≫ g₂) (i₁ ≫ i₂) j₂ w)
     (𝟭 _) (𝟭 _) (Iso.refl _) (Iso.refl _) (c.pullbackFunctorCompIso g₁ g₂)
     (fun x => ?_)).mp step3
-  change (squareFiller q c f (g₁ ≫ g₂) (i₁ ≫ i₂) j₂ w).hom.app x =
+  show (squareFiller q c f (g₁ ≫ g₂) (i₁ ≫ i₂) j₂ w).hom.app x =
     𝟙 (c.obj f (c.obj (i₁ ≫ i₂) x)) ≫
       (c.homMap f (c.objCompIso i₁ i₂ x).hom ≫
           (squareFiller q c f g₁ i₁ j₁ w₁).hom.app (c.obj i₂ x) ≫

@@ -150,8 +150,8 @@ public abbrev IsOpenVersality {S : Scheme.{u}} {X : Type vX} [Category.{wX} X]
     ∀ (x : X) (hx : q.obj x = U) (u₀ : U.left),
       IsFiniteTypePoint u₀ →
       IsVersalAt U q u₀ x hx →
-      ∃ V : U.left.Opens, u₀ ∈ V.carrier ∧
-        ∀ (u : U.left), u ∈ V.carrier →
+      ∃ V : U.left.Opens, u₀ ∈ V.1 ∧
+        ∀ (u : U.left), u ∈ V.1 →
           IsFiniteTypePoint u →
           IsVersalAt U q u x hx
 
@@ -186,61 +186,6 @@ public noncomputable abbrev IsOpenVersalityMorphism {S : Scheme.{u}}
         (TwoFibreProductOver.fst_isFiberedInGroupoids U.left rX rY F G
           hrX hrY hF' hG)
 
-/-- **Openness of versality** (Stacks 07XQ (1)). Let `p : X ⥤ (Sch/S)_{fppf}` be a category
-fibred in groupoids over the big fppf site `B` of `S`. Then `X` satisfies openness of versality if
-for every scheme `U` locally of finite type over `S`, every object `x` of `X` over `U` and every
-finite type point `u₀ ∈ U` such that `x` is versal at `u₀`, there is an open neighbourhood
-`u₀ ∈ U' ⊆ U` such that `x` is versal at every finite type point of `U'`.
-
-Versality is read through `q = p ⋙ Over.post B.inclusion`, the structure functor to all schemes
-over `S`; the objects of `X` lie over schemes of the site, so quantifying over every scheme `U`
-over `S` with an object `x` over it is quantifying over the schemes of the site. The definition
-does not use that `S` is locally Noetherian, the standing assumption of Stacks 07XQ. -/
-@[stacks 07XQ "part (1): openness of versality of a category fibred in groupoids over
-  `(Sch/S)_{fppf}`"]
-public abbrev IsOpenVersalityOverSite (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X : Type vX} [Category.{wX} X] (p : X ⥤ BigFppfOver B S hS)
-    (_hp : p.IsFiberedInGroupoids) : Prop :=
-  ∀ (U : Over S), LocallyOfFiniteType U.hom →
-    ∀ (x : X) (hx : (p ⋙ Over.post B.inclusion).obj x = U) (u₀ : U.left),
-      IsFiniteTypePoint u₀ →
-      IsVersalAt U (p ⋙ Over.post B.inclusion) u₀ x hx →
-      ∃ V : U.left.Opens, u₀ ∈ V.carrier ∧
-        ∀ (u : U.left), u ∈ V.carrier →
-          IsFiniteTypePoint u →
-          IsVersalAt U (p ⋙ Over.post B.inclusion) u x hx
-
-/-- **Openness of versality of a 1-morphism** (Stacks 07XQ (2)). Let `F : X ⥤ Y` be a
-1-morphism of categories fibred in groupoids `pX`, `pY` over the big fppf site `B` of `S`. Then
-`F` satisfies openness of versality if for every scheme `V` of the site locally of finite type
-over `S` and every object `y` of `Y` over `V`, the 2-fibre product
-`(Sch/V)_{fppf} ×_{y, Y, F} X` satisfies openness of versality, as a category over the big fppf
-site of `V`.
-
-The object `y` of `Y` over `V` enters, as in Stacks, through the 1-morphism
-`(Sch/V)_{fppf} ⥤ Y` it defines: a functor `y` with `y ⋙ pY = Over.map V.hom`. The
-first projection of the 2-fibre product is fibred in groupoids
-(`AlgebraicGeometry.Stack.fst_isFiberedInGroupoids_overMap`), so the condition is
-`Deformation.Artin.IsOpenVersalityOverSite` for it, written out. The definition does not use
-that `S` is locally Noetherian, the standing assumption of Stacks 07XQ. -/
-@[stacks 07XQ "part (2): openness of versality of a 1-morphism of categories fibred in groupoids
-  over `(Sch/S)_{fppf}`"]
-public abbrev IsOpenVersalityMorphismOverSite (B : BigFppfSite.{u}) (S : Scheme.{u})
-    (hS : B.Contains S) {X : Type vX} [Category.{wX} X] {Y : Type vY} [Category.{wY} Y]
-    (pX : X ⥤ BigFppfOver B S hS) (pY : Y ⥤ BigFppfOver B S hS) (F : X ⥤ Y)
-    (_hpX : pX.IsFiberedInGroupoids) (_hpY : pY.IsFiberedInGroupoids)
-    (_hF : F ⋙ pY = pX) : Prop :=
-  ∀ (V : BigFppfOver B S hS), LocallyOfFiniteType (B.inclusion.map V.hom) →
-    ∀ (y : BigFppfOver B V.left.obj V.left.property ⥤ Y), y ⋙ pY = Over.map V.hom →
-      let q := TwoFibreProductOver.fst (Over.map V.hom) pX pY y F ⋙ Over.post B.inclusion
-      ∀ (U : Over V.left.obj), LocallyOfFiniteType U.hom →
-        ∀ (x : TwoFibreProductOver (Over.map V.hom) pX pY y F) (hx : q.obj x = U)
-          (u₀ : U.left),
-          IsFiniteTypePoint u₀ →
-          IsVersalAt U q u₀ x hx →
-          ∃ W : U.left.Opens, u₀ ∈ W.carrier ∧
-            ∀ u ∈ W.carrier, IsFiniteTypePoint u → IsVersalAt U q u x hx
-
 end
 
 /-! ### A geometric criterion for the Artin-axioms functor -/
@@ -268,7 +213,7 @@ private lemma exists_pow_mul_eq_zero_of_localization_eq_zero
       rw [show J = (Submodule.span R ({s} : Set R)).annihilator from rfl,
         Submodule.mem_annihilator_span_singleton]
       simpa [smul_eq_mul, mul_comm] using hm
-    exact m.property (hx hmem)
+    exact m.2 (hx hmem)
   have hrad : f ∈ J.radical := by
     apply (PrimeSpectrum.zeroLocus_subset_zeroLocus_iff J (Ideal.span ({f} : Set R))).mp
       (by simpa only [PrimeSpectrum.zeroLocus_span] using hzero)
@@ -316,7 +261,7 @@ public theorem nonempty_artinAxiomsFunctor_iff_exists_isCompact_open
           (x.asIdeal.mul_mem_right b hst.2))
           (Submodule.sum_mem x.asIdeal fun i _ => x.asIdeal.mul_mem_right (g i) (hfi i))
       have hgen' : s * a + t * b + ∑ i, f i * g i = 1 := by simpa [s, t] using hgen
-      exact x.isPrime.ne_top ((Ideal.eq_top_iff_one x.asIdeal).mpr (hgen' ▸ hsum))
+      exact x.2.ne_top ((Ideal.eq_top_iff_one x.asIdeal).mpr (hgen' ▸ hsum))
     · intro x hx
       rcases Set.mem_iUnion.mp (show x ∈ W from hx) with ⟨i, hi⟩
       have hloc : algebraMap A (Localization.AtPrime x.asIdeal) s = 0 := by
@@ -328,24 +273,24 @@ public theorem nonempty_artinAxiomsFunctor_iff_exists_isCompact_open
       simpa [s] using hloc
   · rintro ⟨W, hWopen, hWcompact, hV, hvanish⟩
     let B : Type v := {f : A // (PrimeSpectrum.basicOpen f : Set _) ⊆ W}
-    have hcoverW : W ⊆ ⋃ f : B, (PrimeSpectrum.basicOpen f.val : Set _) := by
+    have hcoverW : W ⊆ ⋃ f : B, (PrimeSpectrum.basicOpen f.1 : Set _) := by
       intro x hx
       obtain ⟨U, ⟨f, rfl⟩, hxf, hUW⟩ :=
         PrimeSpectrum.isTopologicalBasis_basic_opens.exists_subset_of_mem_open hx hWopen
       exact Set.mem_iUnion.mpr ⟨⟨f, hUW⟩, hxf⟩
     obtain ⟨T, hT⟩ := hWcompact.elim_finite_subcover
-      (fun f : B => (PrimeSpectrum.basicOpen f.val : Set _))
+      (fun f : B => (PrimeSpectrum.basicOpen f.1 : Set _))
       (fun f => PrimeSpectrum.isOpen_basicOpen) hcoverW
     let ι := Fin T.card
-    let pick : ι → B := fun i => (T.equivFin.symm i).val
-    let f : ι → A := fun i => (pick i).val
+    let pick : ι → B := fun i => (T.equivFin.symm i).1
+    let f : ι → A := fun i => (pick i).1
     have hT' : W ⊆ ⋃ i : ι, (PrimeSpectrum.basicOpen (f i) : Set _) := by
       intro x hx
       rcases Set.mem_iUnion₂.mp (hT hx) with ⟨j, hj, hjx⟩
       exact Set.mem_iUnion.mpr ⟨T.equivFin ⟨j, hj⟩, by simpa [f, pick] using hjx⟩
     have hfin : ∀ i : ι, ∃ n : ℕ, f i ^ n * s = 0 := fun i =>
       exists_pow_mul_eq_zero_of_localization_eq_zero (f i) s
-        (fun x hx => hvanish x ((pick i).property hx))
+        (fun x hx => hvanish x ((pick i).2 hx))
     choose e he using hfin
     let g : ι → A := fun i => f i ^ e i
     have hVcover : ∀ x : PrimeSpectrum A,
@@ -389,11 +334,11 @@ public theorem nonempty_artinAxiomsFunctor_iff_exists_isCompact_open
     let gFin : Fin (Fintype.card ι) → A := g ∘ E.symm
     let cFin : Fin (Fintype.card ι) → A := c ∘ E.symm
     have hsumFin : (∑ i, gFin i * cFin i) = z' := by
-      change (∑ i : Fin (Fintype.card ι), g (E.symm i) * c (E.symm i)) = z'
+      show (∑ i : Fin (Fintype.card ι), g (E.symm i) * c (E.symm i)) = z'
       rw [E.symm.sum_comp (fun i => g i * c i)]
       simpa only [mul_comm] using hc
     refine ⟨⟨⟨Fintype.card ι, gFin, a, b, cFin, ?_, fun i => he (E.symm i)⟩⟩⟩
-    change s * a + t * b + ∑ i, gFin i * cFin i = 1
+    show s * a + t * b + ∑ i, gFin i * cFin i = 1
     calc
       s * a + t * b + ∑ i, gFin i * cFin i = a * s + (b * t + z') := by
         rw [mul_comm s a, mul_comm t b, hsumFin]; ring

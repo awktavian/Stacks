@@ -140,7 +140,7 @@ theorem rationallyEquivalentOn_flatPullbackMap_iteratedFirstChernCapCycle
     (T : Set (points D.site D.base D.base_mem Y)) :
     ∀ (d : ℕ) (k : ℤ) (γ : CycleGroup D sY (k + d)),
       (∀ Z : IntegralClosedSubspace D.site D.base D.base_mem Y,
-        γ.val Z ≠ 0 → subspacePointSet D.site D.base D.base_mem Y Z.subspace ⊆ T) →
+        γ.1 Z ≠ 0 → subspacePointSet D.site D.base D.base_mem Y Z.subspace ⊆ T) →
       RationallyEquivalentOn.{u + 1} D sX hX (k + r)
         (pointsMap D.site D.base D.base_mem X f ⁻¹' T)
         (flatPullbackMap D sX hX sY hY f hbase r hflat hr k (k + r) rfl
@@ -156,7 +156,7 @@ theorem rationallyEquivalentOn_flatPullbackMap_iteratedFirstChernCapCycle
       (canonicalFirstChernRule D sY hY L hL (k + d))
     set γ' := capY (cycleGroupCast D sY (by push_cast; ring) γ)
     have hγ'T : ∀ Z : IntegralClosedSubspace D.site D.base D.base_mem Y,
-        γ'.val Z ≠ 0 → subspacePointSet D.site D.base D.base_mem Y Z.subspace ⊆ T :=
+        γ'.1 Z ≠ 0 → subspacePointSet D.site D.base D.base_mem Y Z.subspace ⊆ T :=
       subspacePointSet_subset_of_firstChernCapCycleMap_ne_zero D sY hY (k + d) _ T _
         fun Z hZ => hγT Z hZ
     have IH := rationallyEquivalentOn_flatPullbackMap_iteratedFirstChernCapCycle T d k γ' hγ'T
@@ -212,8 +212,8 @@ theorem flatPullbackMap_coe_congr {f₁ f₂ : X ⟶ Y} (h : f₁ = f₂) {r₁ 
     (hr₁ : HasRelativeDimension r₁ D.site D.base D.base_mem f₁)
     (hr₂ : HasRelativeDimension r₂ D.site D.base D.base_mem f₂) (m n₁ n₂ : ℤ)
     (hmn₁ : m + (r₁ : ℤ) = n₁) (hmn₂ : m + (r₂ : ℤ) = n₂) (α : CycleGroup D sY m) :
-    (flatPullbackMap D sX hX sY hY f₁ hb₁ r₁ hf₁ hr₁ m n₁ hmn₁ α).val =
-      (flatPullbackMap D sX hX sY hY f₂ hb₂ r₂ hf₂ hr₂ m n₂ hmn₂ α).val := by
+    (flatPullbackMap D sX hX sY hY f₁ hb₁ r₁ hf₁ hr₁ m n₁ hmn₁ α).1 =
+      (flatPullbackMap D sX hX sY hY f₂ hb₂ r₂ hf₂ hr₂ m n₂ hmn₂ α).1 := by
   subst h hr
   rfl
 
@@ -239,13 +239,13 @@ theorem flatPullbackMap_flatPullbackMap_coe_of_comm
     (k : ℤ) (n₁ n₂ m₁ m₂ : ℤ) (h₁ : k + (d : ℤ) = m₁) (h₁' : m₁ + (r : ℤ) = n₁)
     (h₂ : k + (r : ℤ) = m₂) (h₂' : m₂ + (d : ℤ) = n₂) (α : CycleGroup D sY k) :
     (flatPullbackMap D sQW hQW sQ hQ g' hg' r hg'f hg'r m₁ n₁ h₁'
-        (flatPullbackMap D sQ hQ sY hY q hq d hqf hqd k m₁ h₁ α)).val =
+        (flatPullbackMap D sQ hQ sY hY q hq d hqf hqd k m₁ h₁ α)).1 =
       (flatPullbackMap D sQW hQW sW hW qW hqW d hqWf hqWd m₂ n₂ h₂'
-        (flatPullbackMap D sW hW sY hY g hg r hgf hgr k m₂ h₂ α)).val := by
+        (flatPullbackMap D sW hW sY hY g hg r hgf hgr k m₂ h₂ α)).1 := by
   subst h₁ h₂
-  have e₁ := congrArg (fun φ => (φ α).val) (flatPullbackMap_comp D sQW hQW sQ hQ sY hY g' q hg' hq
+  have e₁ := congrArg (fun φ => (φ α).1) (flatPullbackMap_comp D sQW hQW sQ hQ sY hY g' q hg' hq
     r d hg'f hg'r hqf hqd k n₁ (by push_cast; omega))
-  have e₂ := congrArg (fun φ => (φ α).val) (flatPullbackMap_comp D sQW hQW sW hW sY hY qW g hqW hg
+  have e₂ := congrArg (fun φ => (φ α).1) (flatPullbackMap_comp D sQW hQW sW hW sY hY qW g hqW hg
     d r hqWf hqWd hgf hgr k n₂ (by push_cast; omega))
   simp only [AddMonoidHom.comp_apply] at e₁ e₂
   rw [← e₁, ← e₂]
@@ -285,7 +285,7 @@ theorem rationallyEquivalentOn_flatPullbackMap_topSegreCycle
     (k n : ℤ) (hkn : k + (d : ℤ) = n) (T : Set (points D.site D.base D.base_mem Y))
     (hT : IsClosed T) (α : CycleGroup D sY k)
     (hαT : ∀ Z : IntegralClosedSubspace D.site D.base D.base_mem Y,
-      α.val Z ≠ 0 → subspacePointSet D.site D.base D.base_mem Y Z.subspace ⊆ T) :
+      α.1 Z ≠ 0 → subspacePointSet D.site D.base D.base_mem Y Z.subspace ⊆ T) :
     RationallyEquivalentOn.{u + 1} D sW hW (k + r) (pointsMap D.site D.base D.base_mem W g ⁻¹' T)
       (flatPullbackMap D sW hW sY hY g hg r hgf hgr k (k + r) rfl
         (topSegreCycle D sQ hQ sY hY hq hqp.2.1.2 L hL d k n hkn
@@ -297,7 +297,7 @@ theorem rationallyEquivalentOn_flatPullbackMap_topSegreCycle
           (flatPullbackMap D sW hW sY hY g hg r hgf hgr k (k + r) rfl α))) := by
   set γ := cycleGroupCast D sQ hkn.symm (flatPullbackMap D sQ hQ sY hY q hq d hqf hqd k n hkn α)
   have hγT : ∀ V : IntegralClosedSubspace D.site D.base D.base_mem Q,
-      γ.val V ≠ 0 → subspacePointSet D.site D.base D.base_mem Q V.subspace ⊆
+      γ.1 V ≠ 0 → subspacePointSet D.site D.base D.base_mem Q V.subspace ⊆
         pointsMap D.site D.base D.base_mem Q q ⁻¹' T :=
     subspacePointSet_subset_of_flatPullbackMap_ne_zero D sQ hQ sY hY q hq d hqf hqd k n hkn T α
       hαT
@@ -312,9 +312,8 @@ theorem rationallyEquivalentOn_flatPullbackMap_topSegreCycle
         (flatPullbackMap D sQW hQW sW hW qW hqW d hqWf hqWd (k + r) (n + r) (by omega)
           (flatPullbackMap D sW hW sY hY g hg r hgf hgr k (k + r) rfl α)) := by
     refine Subtype.ext ?_
-    change (flatPullbackMap D sQW hQW sQ hQ g' hg' r hg'f hg'r (k + d) (k + d + r) rfl
-      (cycleGroupCast D sQ hkn.symm
-          (flatPullbackMap D sQ hQ sY hY q hq d hqf hqd k n hkn α))).val = _
+    show (flatPullbackMap D sQW hQW sQ hQ g' hg' r hg'f hg'r (k + d) (k + d + r) rfl
+      (cycleGroupCast D sQ hkn.symm (flatPullbackMap D sQ hQ sY hY q hq d hqf hqd k n hkn α))).1 = _
     rw [flatPullbackMap_cycleGroupCast]
     exact flatPullbackMap_flatPullbackMap_coe_of_comm D sY hY sQ hQ sW hW sQW hQW sq.w hq hg hqW
       hg' d r hqf hqd hgf hgr hqWf hqWd hg'f hg'r k (k + d + r) (n + r) n (k + r) hkn
@@ -327,7 +326,7 @@ theorem rationallyEquivalentOn_flatPullbackMap_topSegreCycle
     hpush)
   refine closure_minimal ?_ (hT.preimage (continuous_pointsMap D.site D.base D.base_mem g))
   rintro _ ⟨x, hx, rfl⟩
-  change pointsMap D.site D.base D.base_mem W g (pointsMap D.site D.base D.base_mem QW qW x) ∈ T
+  show pointsMap D.site D.base D.base_mem W g (pointsMap D.site D.base D.base_mem QW qW x) ∈ T
   have := congrArg (fun φ => pointsMap D.site D.base D.base_mem QW φ x) sq.w
   simp only [pointsMap_comp_apply] at this
   rw [← this]

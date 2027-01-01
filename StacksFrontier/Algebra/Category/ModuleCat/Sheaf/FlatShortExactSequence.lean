@@ -1,8 +1,6 @@
 module
 
-public import Mathlib.Algebra.Category.Grp.EpiMono
 public import Mathlib.Algebra.Category.ModuleCat.Stalk
-public import Mathlib.Algebra.Homology.ShortComplex.Ab
 public import Mathlib.Combinatorics.Quiver.ReflQuiver
 public import Mathlib.Geometry.RingedSpace.Basic
 public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Sheafification
@@ -46,6 +44,7 @@ import StacksCore.Tactic.EgaSgaAttribute
 @[expose] public section
 
 set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
 
 /-!
 # Problem Description

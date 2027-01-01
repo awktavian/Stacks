@@ -162,8 +162,8 @@ private noncomputable def coneGradingEquiv
     (⟨((cone f).coordinates x).1, ((cone f).grading_iff n x).mp x.property |>.1⟩,
      ⟨((cone f).coordinates x).2, ((cone f).grading_iff n x).mp x.property |>.2⟩)
   invFun x :=
-    ⟨(cone f).coordinates.symm (x.1.val, x.2.val),
-      ((cone f).grading_iff n _).mpr ⟨x.1.property, x.2.property⟩⟩
+    ⟨(cone f).coordinates.symm (x.1.1, x.2.1),
+      ((cone f).grading_iff n _).mpr ⟨x.1.2, x.2.2⟩⟩
   left_inv x := by apply Subtype.ext; simp
   right_inv x := by
     apply Prod.ext <;> apply Subtype.ext <;> simp
@@ -203,7 +203,7 @@ private theorem coneForgetXIso_fst
     {K L : DifferentialGradedModule.{u, v, w} A} (f : K ⟶ L) (n : ℤ) :
     (coneForgetXIso A f n).hom ≫
       (CochainComplex.mappingCone.fst
-        ((forgetToCochainComplex A).map f)).val.v n (n + 1) rfl =
+        ((forgetToCochainComplex A).map f)).1.v n (n + 1) rfl =
     ModuleCat.ofHom ((LinearMap.snd R (L.toCochainComplex.X n)
       (K.toCochainComplex.X (n + 1))).comp (coneGradingEquiv A f n).toLinearMap) := by
   change (coneForgetXIso A f n).hom ≫

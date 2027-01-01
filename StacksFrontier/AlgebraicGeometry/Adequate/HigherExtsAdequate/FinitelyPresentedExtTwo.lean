@@ -301,20 +301,20 @@ variable {A : Type u} [CommRing A]
 
 /-- A finitely presented module is presented by a right exact sequence of finite free modules
 in the universe of the module. -/
-lemma exists_finiteFree_presentation (P : ModuleCat.{max u v} A)
+lemma exists_finiteFree_presentation_large (P : ModuleCat.{max u v w} A)
     [Module.FinitePresentation A P] :
-    ∃ (n m : ℕ) (d : finiteFreeModule.{v} A m ⟶ finiteFreeModule.{v} A n)
-      (p : finiteFreeModule.{v} A n ⟶ P),
+    ∃ (n m : ℕ) (d : finiteFreeModule.{max v w} A m ⟶ finiteFreeModule.{max v w} A n)
+      (p : finiteFreeModule.{max v w} A n ⟶ P),
       Function.Surjective p.hom ∧ Function.Exact d.hom p.hom := by
   obtain ⟨n, m, f, g, hf, hfg⟩ :=
-    Module.FinitePresentation.exists_fin' A (P : Type (max u v))
+    Module.FinitePresentation.exists_fin' A (P : Type (max u v w))
   refine ⟨n, m, ModuleCat.ofHom
       (ULift.moduleEquiv.symm.toLinearMap ∘ₗ g ∘ₗ ULift.moduleEquiv.toLinearMap),
     ModuleCat.ofHom (f ∘ₗ ULift.moduleEquiv.toLinearMap), hf.comp ULift.moduleEquiv.surjective,
     fun y => ?_⟩
-  change f y.down = 0 ↔ _
+  show f y.down = 0 ↔ _
   refine (hfg y.down).trans ⟨fun ⟨x, hx⟩ => ⟨ULift.up x, ?_⟩, fun ⟨x, hx⟩ => ⟨x.down, ?_⟩⟩
-  · change ULift.up (g x) = y
+  · show ULift.up (g x) = y
     rw [hx]
     rfl
   · exact congrArg ULift.down hx
@@ -352,12 +352,20 @@ lemma exists_lift_from_kernel_moduleExtension_large (M : ModuleCat.{max u v w} A
 
 /-! ### The forms the base carries
 
-The two declarations of this section and the two theorems of the section after it are these
+The three declarations of this section and the two theorems of the section after it are these
 results at module universe `max u v`. The `_large` forms
 above are the same statements with the module universe a free parameter, which is what the
 degree-one argument and the consumers of Tag 06ZG need. Both are kept: taking `w := v` in a
-`_large` form recovers one of them. `exists_finiteFree_presentation` needs no `_large` form: there
-`v` and `w` would only occur as `max v w`, so that form is its instance at `v := max v w`. -/
+`_large` form recovers one of them. -/
+
+/-- A finitely presented module is presented by a right exact sequence of finite free modules
+in the universe of the module. -/
+lemma exists_finiteFree_presentation (P : ModuleCat.{max u v} A)
+    [Module.FinitePresentation A P] :
+    ∃ (n m : ℕ) (d : finiteFreeModule.{v} A m ⟶ finiteFreeModule.{v} A n)
+      (p : finiteFreeModule.{v} A n ⟶ P),
+      Function.Surjective p.hom ∧ Function.Exact d.hom p.hom :=
+  exists_finiteFree_presentation_large.{v, u, v} P
 
 /-- The module-valued functor of a finitely presented module is the cokernel of the base
 change of any finite presentation of it, because base change is right exact. -/
@@ -420,29 +428,29 @@ lemma linearMapOfTuple_apply {C : Type z} [AddCommGroup C] [Module A C] {n : ℕ
 /-- The tuple-to-section map of the module-valued functor of a finite free module.  This is
 the one place where the universe lift inside `AdequateFunctor.finiteFreeModule` is crossed. -/
 noncomputable def finiteFreeOf {m : ℕ} :
-    (Fin m → A) →ₗ[A] (finiteFreeModule.{v} A m : Type (max u v)) :=
+    (Fin m → A) →ₗ[A] (finiteFreeModule.{max v w} A m : Type (max u v w)) :=
   (ULift.moduleEquiv (R := A) (M := (Fin m → A))).symm.toLinearMap
 
 /-- The section given by a tuple `x` is the combination of the sections given by the standard
 basis vectors with coefficients `x i`. -/
 lemma finiteFreeOf_eq_sum_basis {m : ℕ} (x : Fin m → A) :
-    finiteFreeOf.{v, u} x = ∑ i, x i • finiteFreeOf.{v, u} (Pi.single i 1) := by
+    finiteFreeOf.{v, u, w} x = ∑ i, x i • finiteFreeOf.{v, u, w} (Pi.single i 1) := by
   conv_lhs => rw [pi_eq_sum_single x]
   rw [map_sum]
   exact Finset.sum_congr rfl fun i _ => map_smul _ _ _
 
 /-- The coordinates of a morphism between the module-valued functors of finite free modules. -/
 noncomputable def coords {m n : ℕ}
-    (d : finiteFreeModule.{v} A m ⟶ finiteFreeModule.{v} A n) :
+    (d : finiteFreeModule.{max v w} A m ⟶ finiteFreeModule.{max v w} A n) :
     (Fin m → A) →ₗ[A] (Fin n → A) :=
   ULift.moduleEquiv.toLinearMap ∘ₗ d.hom ∘ₗ ULift.moduleEquiv.symm.toLinearMap
 
 /-- Two morphisms out of the module-valued functor of a finite free module agree as soon as
 they agree on the sections given by tuples. -/
-lemma finiteFree_hom_ext {M : ModuleCat.{max u v} A} {m : ℕ}
-    (a b : finiteFreeModule.{v} A m ⟶ M)
+lemma finiteFree_hom_ext {M : ModuleCat.{max u v w} A} {m : ℕ}
+    (a b : finiteFreeModule.{max v w} A m ⟶ M)
     (hab : ∀ t : Fin m → A,
-      a.hom (finiteFreeOf.{v, u} t) = b.hom (finiteFreeOf.{v, u} t)) :
+      a.hom (finiteFreeOf.{v, u, w} t) = b.hom (finiteFreeOf.{v, u, w} t)) :
     a = b := by
   refine ModuleCat.hom_ext (LinearMap.ext fun s => ?_)
   exact hab ((ULift.moduleEquiv (R := A) (M := (Fin m → A))) s)
@@ -450,8 +458,8 @@ lemma finiteFree_hom_ext {M : ModuleCat.{max u v} A} {m : ℕ}
 /-- A morphism between the functors of finite free modules acts on the section given by a tuple
 through its coordinates. -/
 lemma hom_finiteFreeOf {m n : ℕ}
-    (d : finiteFreeModule.{v} A m ⟶ finiteFreeModule.{v} A n) (x : Fin m → A) :
-    d.hom (finiteFreeOf.{v, u} x) = finiteFreeOf.{v, u} (coords.{v, u} d x) := rfl
+    (d : finiteFreeModule.{max v w} A m ⟶ finiteFreeModule.{max v w} A n) (x : Fin m → A) :
+    d.hom (finiteFreeOf.{v, u, w} x) = finiteFreeOf.{v, u, w} (coords.{v, u, w} d x) := rfl
 
 /-- The transpose of `d` sends the `j`-th standard basis vector to the `j`-th column of `d`. -/
 lemma transposeLinearMap_single {m n : ℕ} (d : (Fin m → A) →ₗ[A] (Fin n → A)) (j : Fin n) :
@@ -475,6 +483,7 @@ variable {Mod : Type z} [AddCommGroup Mod] [Module A Mod]
 lemma exists_basisTuple_tensor_eq {n : ℕ} (σ : TensorProduct A (Fin n → A) Mod) :
     ∃ z : Fin n → Mod, σ = ∑ j, (Pi.single j 1 : Fin n → A) ⊗ₜ[A] z j := by
   induction σ with
+  | zero => exact ⟨0, by simp⟩
   | tmul a s =>
       refine ⟨fun j => a j • s, ?_⟩
       conv_lhs => rw [pi_eq_sum_single a]
@@ -571,7 +580,7 @@ lemma exists_factor_of_vanishing_on_kernel {M : ModuleCat.{max u v w} A} {m n : 
         ((((moduleExtensionFunctor.{max u v w, v} A).map f).app X)) x = 0) :
     ∃ g : finiteFreeModule.{max v w} A n ⟶ M, d ≫ g = f := by
   classical
-  set dd : (Fin m → A) →ₗ[A] (Fin n → A) := coords.{max v w, u} d with hdd
+  set dd : (Fin m → A) →ₗ[A] (Fin n → A) := coords.{v, u, w} d with hdd
   set Nu := ULift.{v} (universalSolutionModule A dd) with hNu
   set B : CommAlgCat.{max u v} A := CommAlgCat.of A (TrivSqZeroExt A Nu) with hB
   set X₀ : ((CommAlgCat.{max u v} A)ᵒᵖ)ᵒᵖ := Opposite.op (Opposite.op B) with hX₀
@@ -582,7 +591,7 @@ lemma exists_factor_of_vanishing_on_kernel {M : ModuleCat.{max u v w} A} {m n : 
   set ι : Nu →ₗ[A] (B : Type (max u v)) := TrivSqZeroExt.inrHom A Nu with hι
   set ξ : (((moduleExtensionFunctor.{max u v w, v} A).obj
       (finiteFreeModule.{max v w} A m)).obj X₀) :=
-    ∑ i, ι (e i) ⊗ₜ[A] finiteFreeOf.{max v w, u} (Pi.single i 1) with hξ
+    ∑ i, ι (e i) ⊗ₜ[A] finiteFreeOf.{v, u, w} (Pi.single i 1) with hξ
   -- the universal section satisfies the relations imposed by `d`
   have hrel : ∀ j : Fin n, ∑ i, dd (Pi.single i 1) j • ι (e i) = 0 := by
     intro j
@@ -602,9 +611,9 @@ lemma exists_factor_of_vanishing_on_kernel {M : ModuleCat.{max u v w} A} {m n : 
   have hd0 : (((moduleExtensionFunctor.{max u v w, v} A).map d).app X₀).hom ξ = 0 := by
     have step : ∀ i : Fin m,
         (((moduleExtensionFunctor.{max u v w, v} A).map d).app X₀).hom
-            (ι (e i) ⊗ₜ[A] finiteFreeOf.{max v w, u} (Pi.single i 1)) =
+            (ι (e i) ⊗ₜ[A] finiteFreeOf.{v, u, w} (Pi.single i 1)) =
           ∑ j, (dd (Pi.single i 1) j • ι (e i)) ⊗ₜ[A]
-            finiteFreeOf.{max v w, u} (Pi.single j 1) := by
+            finiteFreeOf.{v, u, w} (Pi.single j 1) := by
       intro i
       rw [moduleExtensionFunctor_map_app_tmul, hom_finiteFreeOf, ← hdd,
         finiteFreeOf_eq_sum_basis (dd (Pi.single i 1)), TensorProduct.tmul_sum]
@@ -615,7 +624,7 @@ lemma exists_factor_of_vanishing_on_kernel {M : ModuleCat.{max u v w} A} {m n : 
     rw [← TensorProduct.sum_tmul, hrel j, TensorProduct.zero_tmul]
   -- and therefore by `f̲`, which is the algebraic hypothesis of the core lemma
   set y : Fin m → (M : Type (max u v w)) :=
-    fun i => f.hom (finiteFreeOf.{max v w, u} (Pi.single i 1)) with hy
+    fun i => f.hom (finiteFreeOf.{v, u, w} (Pi.single i 1)) with hy
   set ρ : (B : Type (max u v)) →ₗ[A] Nu := TrivSqZeroExt.sndHom A Nu with hρ
   set downN : Nu →ₗ[A] universalSolutionModule A dd :=
     (ULift.moduleEquiv (R := A) (M := universalSolutionModule A dd)).toLinearMap with hdownN
@@ -646,7 +655,7 @@ lemma exists_factor_of_vanishing_on_kernel {M : ModuleCat.{max u v w} A} {m n : 
           rw [map_sum, map_sum]
       _ = 0 := by rw [h2, map_zero, map_zero]
   obtain ⟨z, hz⟩ := exists_tuple_of_tensor_mkQ_eq_zero dd y hcore
-  have hyi : ∀ i, y i = f.hom (finiteFreeOf.{max v w, u} (Pi.single i 1)) := fun i => by rw [hy]
+  have hyi : ∀ i, y i = f.hom (finiteFreeOf.{v, u, w} (Pi.single i 1)) := fun i => by rw [hy]
   have hleft : ∀ t : Fin m → A,
       (linearMapOfTuple A (M : Type (max u v w)) z) (dd t) = ∑ i, t i • y i := by
     intro t
@@ -655,17 +664,17 @@ lemma exists_factor_of_vanishing_on_kernel {M : ModuleCat.{max u v w} A} {m n : 
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [map_smul, map_smul, linearMapOfTuple_apply, ← hz i]
   have hright : ∀ t : Fin m → A,
-      f.hom (finiteFreeOf.{max v w, u} t) = ∑ i, t i • y i := by
+      f.hom (finiteFreeOf.{v, u, w} t) = ∑ i, t i • y i := by
     intro t
     conv_lhs => rw [finiteFreeOf_eq_sum_basis t]
     rw [map_sum]
     exact Finset.sum_congr rfl fun i _ => by rw [map_smul, hyi i]
   refine ⟨ModuleCat.ofHom ((linearMapOfTuple A (M : Type (max u v w)) z) ∘ₗ
     (ULift.moduleEquiv (R := A) (M := (Fin n → A))).toLinearMap),
-    finiteFree_hom_ext.{max v w, u} _ _ fun t => ?_⟩
-  change (linearMapOfTuple A (M : Type (max u v w)) z)
+    finiteFree_hom_ext.{v, u, w} _ _ fun t => ?_⟩
+  show (linearMapOfTuple A (M : Type (max u v w)) z)
       ((ULift.moduleEquiv (R := A) (M := (Fin n → A)))
-        (d.hom (finiteFreeOf.{max v w, u} t))) = f.hom (finiteFreeOf.{max v w, u} t)
+        (d.hom (finiteFreeOf.{v, u, w} t))) = f.hom (finiteFreeOf.{v, u, w} t)
   rw [hright t, hom_finiteFreeOf, ← hdd]
   exact hleft t
 
@@ -775,18 +784,13 @@ section Vanishing
 
 variable (A : Type u) [CommRing A] (M P : ModuleCat.{max u v w} A)
 
-/-- A finite free module, placed in a larger universe, is projective. -/
-private instance projective_finiteFreeModule (k : ℕ) :
-    Module.Projective A (finiteFreeModule.{z} A k) :=
-  inferInstanceAs (Module.Projective A (ULift.{z, u} (Fin k → A)))
-
 /-- Degree one Ext out of the module-valued functor of a finitely presented module vanishes,
 for Mathlib's natural-number-graded extension groups. -/
 theorem subsingleton_ext_one_moduleExtension [Module.FinitePresentation A P]
-    [HasExt.{t} (PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A))] :
+    [HasExt.{t} (ModuleValuedFunctor.{max u v w, v} A)] :
     Subsingleton (Abelian.Ext.{t} (moduleExtension.{max u v w, v} A P)
       (moduleExtension.{max u v w, v} A M) 1) := by
-  obtain ⟨n, m, d, p, hp, hdp⟩ := exists_finiteFree_presentation.{max v w} P
+  obtain ⟨n, m, d, p, hp, hdp⟩ := exists_finiteFree_presentation_large.{v} P
   refine subsingleton_ext_of_iso_left (presentationCokernelIso_large hp hdp) 1
     (subsingleton_ext_one_cokernel ((moduleExtensionFunctor.{max u v w, v} A).map d)
       (projective_moduleExtension (finiteFreeModule.{max v w} A n)) _ ?_)
@@ -797,10 +801,10 @@ theorem subsingleton_ext_one_moduleExtension [Module.FinitePresentation A P]
 /-- Degree two Ext out of the module-valued functor of a finitely presented module vanishes,
 for Mathlib's natural-number-graded extension groups. -/
 theorem subsingleton_ext_two_moduleExtension_large [Module.FinitePresentation A P]
-    [HasExt.{t} (PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A))] :
+    [HasExt.{t} (ModuleValuedFunctor.{max u v w, v} A)] :
     Subsingleton (Abelian.Ext.{t} (moduleExtension.{max u v w, v} A P)
       (moduleExtension.{max u v w, v} A M) 2) := by
-  obtain ⟨n, m, d, p, hp, hdp⟩ := exists_finiteFree_presentation.{max v w} P
+  obtain ⟨n, m, d, p, hp, hdp⟩ := exists_finiteFree_presentation_large.{v} P
   refine subsingleton_ext_of_iso_left (presentationCokernelIso_large hp hdp) 2
     (subsingleton_ext_two_cokernel ((moduleExtensionFunctor.{max u v w, v} A).map d)
       (projective_moduleExtension (finiteFreeModule.{max v w} A n)) _
@@ -818,9 +822,8 @@ cokernel of the transpose of a presentation"]
 theorem subsingleton_zExt_moduleExtension_one [Module.FinitePresentation A P] :
     Subsingleton (Abelian.zExt (moduleExtension.{max u v w, v} A P)
       (moduleExtension.{max u v w, v} A M) 1) := by
-  let _ : HasExt.{max (u + 1) (v + 1) (w + 1)}
-      (PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A)) :=
-    HasExt.standard (PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A))
+  let _ : HasExt.{max (u + 1) (v + 1) (w + 1)} (ModuleValuedFunctor.{max u v w, v} A) :=
+    HasExt.standard (ModuleValuedFunctor.{max u v w, v} A)
   exact subsingleton_zExt_of_subsingleton_ext (n := 1) (subsingleton_ext_one_moduleExtension A M P)
 
 /-- **Stacks Project, Tag 06ZG in degree two.**  For an `A`-module `P` of finite presentation,
@@ -830,9 +833,8 @@ category of module-valued functors on the commutative `A`-algebras. -/
 theorem subsingleton_zExt_moduleExtension_two_large [Module.FinitePresentation A P] :
     Subsingleton (Abelian.zExt (moduleExtension.{max u v w, v} A P)
       (moduleExtension.{max u v w, v} A M) 2) := by
-  let _ : HasExt.{max (u + 1) (v + 1) (w + 1)}
-      (PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A)) :=
-    HasExt.standard (PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A))
+  let _ : HasExt.{max (u + 1) (v + 1) (w + 1)} (ModuleValuedFunctor.{max u v w, v} A) :=
+    HasExt.standard (ModuleValuedFunctor.{max u v w, v} A)
   exact subsingleton_zExt_of_subsingleton_ext (n := 2)
     (subsingleton_ext_two_moduleExtension_large A M P)
 
@@ -847,7 +849,7 @@ attribute [local instance] HasDerivedCategory.standard
 /-- Degree two Ext out of the module-valued functor of a finitely presented module vanishes,
 for Mathlib's natural-number-graded extension groups. -/
 theorem subsingleton_ext_two_moduleExtension [Module.FinitePresentation A P]
-    [HasExt.{t} (PresheafOfModules.{max u v} (algebraRingDiagram.{v} A))] :
+    [HasExt.{t} (ModuleValuedFunctor.{max u v, v} A)] :
     Subsingleton (Abelian.Ext.{t} (moduleExtension.{max u v, v} A P)
       (moduleExtension.{max u v, v} A M) 2) :=
   subsingleton_ext_two_moduleExtension_large.{t, v, u, v} A M P
@@ -861,8 +863,8 @@ category of module-valued functors on the commutative `A`-algebras. -/
 theorem subsingleton_zExt_moduleExtension_two [Module.FinitePresentation A P] :
     Subsingleton (Abelian.zExt (moduleExtension.{max u v, v} A P)
       (moduleExtension.{max u v, v} A M) 2) := by
-  let _ : HasExt.{max (u + 1) (v + 1)} (PresheafOfModules.{max u v} (algebraRingDiagram.{v} A)) :=
-    HasExt.standard (PresheafOfModules.{max u v} (algebraRingDiagram.{v} A))
+  let _ : HasExt.{max (u + 1) (v + 1)} (ModuleValuedFunctor.{max u v, v} A) :=
+    HasExt.standard (ModuleValuedFunctor.{max u v, v} A)
   exact subsingleton_zExt_of_subsingleton_ext (n := 2) (subsingleton_ext_two_moduleExtension A M P)
 
 end VanishingBase

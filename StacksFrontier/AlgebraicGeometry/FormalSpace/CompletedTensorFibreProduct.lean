@@ -132,9 +132,9 @@ private theorem nonempty_directed_weakIdeals
     {R : Type u} [CommRing R] [TopologicalSpace R] [IsTopologicalRing R] [IsLinearTopology R R]
     (hR : TopologicalRing.IsWeaklyAdmissible R) :
     Nonempty (WeakIdeals R) ∧ IsDirected (WeakIdeals R) (· ≤ ·) :=
-  ⟨⟨OrderDual.toDual ⟨hR.1.choose, hR.1.choose_spec⟩⟩, ⟨fun J K ↦ ⟨OrderDual.toDual ⟨J.val ⊓ K.val,
-    TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right J.property K.property.1⟩,
-    show J.val ⊓ K.val ≤ J.val from inf_le_left, show J.val ⊓ K.val ≤ K.val from inf_le_right⟩⟩⟩
+  ⟨⟨OrderDual.toDual ⟨hR.1.choose, hR.1.choose_spec⟩⟩, ⟨fun J K ↦ ⟨OrderDual.toDual ⟨J.1 ⊓ K.1,
+    TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right J.2 K.2.1⟩,
+    show J.1 ⊓ K.1 ≤ J.1 from inf_le_left, show J.1 ⊓ K.1 ≤ K.1 from inf_le_right⟩⟩⟩
 
 private theorem exists_weakIdeal_comap_subset
     {R Q : Type u} [CommRing R] [TopologicalSpace R] [CommRing Q] [TopologicalSpace Q]
@@ -189,15 +189,15 @@ private def continuousHomOfStages
     (f : R →+* Q) (hf : Continuous f)
     (H : ∀ K : {I : Ideal Q // TopologicalRing.IsWeakIdealOfDefinition I},
       ∃ (J : {I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I})
-        (h : J.val ≤ Ideal.comap f K.val),
-      Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.val f h)) ≫ D.overS J = E.overS K) :
+        (h : J.1 ≤ Ideal.comap f K.1),
+      Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1 f h)) ≫ D.overS J = E.overS K) :
     ContinuousHom D E where
   toRingHom := f
   continuous := hf
   overS J K h := by
     obtain ⟨J', h', e⟩ := H K
-    have HJ := D.compatible ⟨J.val ⊓ J'.val, weakIdeal_inf J.property J'.property⟩ J inf_le_left
-    have HJ' := D.compatible ⟨J.val ⊓ J'.val, weakIdeal_inf J.property J'.property⟩ J' inf_le_right
+    have HJ := D.compatible ⟨J.1 ⊓ J'.1, weakIdeal_inf J.2 J'.2⟩ J inf_le_left
+    have HJ' := D.compatible ⟨J.1 ⊓ J'.1, weakIdeal_inf J.2 J'.2⟩ J' inf_le_right
     rw [← HJ, ← Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp,
       quotientMap_comp_factor]
     rw [← HJ', ← Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp,
@@ -221,15 +221,15 @@ private def continuousHomOfComp
   continuous := hf
   overS J K h := by
     obtain ⟨I, hI, hIJ⟩ :=
-      exists_weakIdeal_comap_subset g.toRingHom g.continuous hR J.property
-    have hIK : I ≤ Ideal.comap fg.toRingHom K.val := by
+      exists_weakIdeal_comap_subset g.toRingHom g.continuous hR J.2
+    have hIK : I ≤ Ideal.comap fg.toRingHom K.1 := by
       rw [hfg]; exact fun _ hx => h (hIJ hx)
-    have key : (Ideal.quotientMap K.val f h).comp (Ideal.quotientMap J.val g.toRingHom hIJ) =
-        Ideal.quotientMap K.val fg.toRingHom hIK := by
+    have key : (Ideal.quotientMap K.1 f h).comp (Ideal.quotientMap J.1 g.toRingHom hIJ) =
+        Ideal.quotientMap K.1 fg.toRingHom hIK := by
       refine Ideal.Quotient.ringHom_ext ?_
       ext a
-      change Ideal.Quotient.mk K.val (f (g.toRingHom a)) =
-        Ideal.Quotient.mk K.val (fg.toRingHom a)
+      change Ideal.Quotient.mk K.1 (f (g.toRingHom a)) =
+        Ideal.Quotient.mk K.1 (fg.toRingHom a)
       rw [hfg]; rfl
     rw [← g.overS ⟨I, hI⟩ J hIJ, ← Category.assoc, ← Spec.map_comp,
       ← CommRingCat.ofHom_comp, key, fg.overS ⟨I, hI⟩ K hIK]
@@ -252,11 +252,11 @@ private theorem spec_quotientMap_overS_eq
     (D₀ : QuotientSystem B S hS A₀) (φ₀ : A₀ →+* T')
     {K : Ideal T'}
     {k₁ k₂ : {I : Ideal A₀ // TopologicalRing.IsWeakIdealOfDefinition I}}
-    (h1 : k₁.val ≤ Ideal.comap φ₀ K) (h2 : k₂.val ≤ Ideal.comap φ₀ K) :
+    (h1 : k₁.1 ≤ Ideal.comap φ₀ K) (h2 : k₂.1 ≤ Ideal.comap φ₀ K) :
     Spec.map (CommRingCat.ofHom (Ideal.quotientMap K φ₀ h1)) ≫ D₀.overS k₁ =
       Spec.map (CommRingCat.ofHom (Ideal.quotientMap K φ₀ h2)) ≫ D₀.overS k₂ := by
-  have H1 := D₀.compatible ⟨k₁.val ⊓ k₂.val, weakIdeal_inf k₁.property k₂.property⟩ k₁ inf_le_left
-  have H2 := D₀.compatible ⟨k₁.val ⊓ k₂.val, weakIdeal_inf k₁.property k₂.property⟩ k₂ inf_le_right
+  have H1 := D₀.compatible ⟨k₁.1 ⊓ k₂.1, weakIdeal_inf k₁.2 k₂.2⟩ k₁ inf_le_left
+  have H2 := D₀.compatible ⟨k₁.1 ⊓ k₂.1, weakIdeal_inf k₁.2 k₂.2⟩ k₂ inf_le_right
   rw [← H1, ← H2, ← Category.assoc, ← Category.assoc, ← Spec.map_comp, ← Spec.map_comp,
     ← CommRingCat.ofHom_comp, ← CommRingCat.ofHom_comp, quotientMap_comp_factor,
     quotientMap_comp_factor]
@@ -273,13 +273,13 @@ private theorem exists_overS_route_through_base
     (c' : ContinuousHom D₀ D') (χ : A' →+* T')
     {K : Ideal T'}
     (j : {I : Ideal A' // TopologicalRing.IsWeakIdealOfDefinition I})
-    (hj : j.val ≤ Ideal.comap χ K) :
+    (hj : j.1 ≤ Ideal.comap χ K) :
     ∃ (k : {I : Ideal A₀ // TopologicalRing.IsWeakIdealOfDefinition I})
-      (hk : k.val ≤ Ideal.comap (χ.comp c'.toRingHom) K),
+      (hk : k.1 ≤ Ideal.comap (χ.comp c'.toRingHom) K),
       Spec.map (CommRingCat.ofHom (Ideal.quotientMap K χ hj)) ≫ D'.overS j =
         Spec.map (CommRingCat.ofHom (Ideal.quotientMap K (χ.comp c'.toRingHom) hk)) ≫
           D₀.overS k := by
-  obtain ⟨k, hkw, hk⟩ := exists_weakIdeal_comap_subset c'.toRingHom c'.continuous h₀ j.property
+  obtain ⟨k, hkw, hk⟩ := exists_weakIdeal_comap_subset c'.toRingHom c'.continuous h₀ j.2
   have hkK : k ≤ Ideal.comap (χ.comp c'.toRingHom) K := fun _ hx => hj (hk hx)
   refine ⟨⟨k, hkw⟩, hkK, ?_⟩
   rw [← c'.overS ⟨k, hkw⟩ j hk, ← Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp,
@@ -399,13 +399,11 @@ private theorem eq_id_of_comp_algebraMap_eq
     ψ = RingHom.id _ := by
   let : UniformSpace (A₁ ⊗[A₀] A) :=
     TopologicalRing.tensorProductUniformSpace (R := A₀) (M := A₁) (N := A)
-  have : T2Space (TopologicalRing.CompletedTensorProduct (R := A₀) (M := A₁) (N := A)) :=
-    @T25Space.t2Space _ _ (@T3Space.t25Space _ _
-      (@instT3Space _ _ (UniformSpace.Completion.t0Space _) UniformSpace.to_regularSpace))
   refine RingHom.ext fun x => ?_
   refine UniformSpace.Completion.induction_on x (isClosed_eq hψ continuous_id) ?_
   intro z
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => simp [UniformSpace.Completion.coe_zero]
   | tmul a b =>
     have e1 : ψ (algebraMap A₁ (TopologicalRing.CompletedTensorProduct
         (R := A₀) (M := A₁) (N := A)) a) =
@@ -429,20 +427,20 @@ private def leftWeakIdeal (h₁ : TopologicalRing.IsWeaklyAdmissible A₁)
     (K : {I : Ideal (TopologicalRing.CompletedTensorProduct
       (R := A₀) (M := A₁) (N := A)) // TopologicalRing.IsWeakIdealOfDefinition I}) :
     {I : Ideal A₁ // TopologicalRing.IsWeakIdealOfDefinition I} :=
-  ⟨h₁.1.choose ⊓ Ideal.comap (algebraMap A₁ _) K.val,
+  ⟨h₁.1.choose ⊓ Ideal.comap (algebraMap A₁ _) K.1,
     ⟨by
       change IsOpen ((h₁.1.choose : Set A₁) ∩
         (algebraMap A₁ (TopologicalRing.CompletedTensorProduct
-          (R := A₀) (M := A₁) (N := A))) ⁻¹' (K.val : Set _))
+          (R := A₀) (M := A₁) (N := A))) ⁻¹' (K.1 : Set _))
       exact h₁.1.choose_spec.1.inter
-        (K.property.1.preimage continuous_algebraMap_completedTensorProduct_left),
+        (K.2.1.preimage continuous_algebraMap_completedTensorProduct_left),
       fun _ hx => h₁.1.choose_spec.2 _ (Ideal.mem_inf.mp hx).1⟩⟩
 
 omit [TopologicalSpace A₀] [IsTopologicalRing A₀] [IsLinearTopology A₀ A₀] in
 private theorem leftWeakIdeal_mono (h₁ : TopologicalRing.IsWeaklyAdmissible A₁)
     {K L : {I : Ideal (TopologicalRing.CompletedTensorProduct
       (R := A₀) (M := A₁) (N := A)) // TopologicalRing.IsWeakIdealOfDefinition I}}
-    (h : K.val ≤ L.val) : (leftWeakIdeal h₁ K).val ≤ (leftWeakIdeal h₁ L).val :=
+    (h : K.1 ≤ L.1) : (leftWeakIdeal h₁ K).1 ≤ (leftWeakIdeal h₁ L).1 :=
   inf_le_inf le_rfl (Ideal.comap_mono h)
 
 omit [TopologicalSpace A₀] [IsTopologicalRing A₀] [IsLinearTopology A₀ A₀] in
@@ -458,10 +456,10 @@ private theorem contains_spec_quotient_completedTensorProduct
     (K : {I : Ideal (TopologicalRing.CompletedTensorProduct
       (R := A₀) (M := A₁) (N := A)) // TopologicalRing.IsWeakIdealOfDefinition I}) :
     B.Contains (Spec (.of (TopologicalRing.CompletedTensorProduct
-      (R := A₀) (M := A₁) (N := A) ⧸ K.val))) := by
+      (R := A₀) (M := A₁) (N := A) ⧸ K.1))) := by
   classical
   obtain ⟨i, j, hij⟩ :=
-    TopologicalRing.exists_weakIdealProjectionKernel_le (B := A₀) h₁ hA K.property
+    TopologicalRing.exists_weakIdealProjectionKernel_le (B := A₀) h₁ hA K.2
   have hsurj : Function.Surjective ((Ideal.Quotient.factor hij).comp
       (TopologicalRing.quotientWeakIdealProjectionKernelRingEquiv
         (B := A₀) h₁ hA i j).symm.toRingHom) :=
@@ -476,8 +474,8 @@ omit [TopologicalSpace A₀] [IsTopologicalRing A₀] [IsLinearTopology A₀ A�
 private theorem leftWeakIdeal_le (h₁ : TopologicalRing.IsWeaklyAdmissible A₁)
     (K : {I : Ideal (TopologicalRing.CompletedTensorProduct
       (R := A₀) (M := A₁) (N := A)) // TopologicalRing.IsWeakIdealOfDefinition I}) :
-    (leftWeakIdeal h₁ K).val ≤ Ideal.comap (algebraMap A₁
-      (TopologicalRing.CompletedTensorProduct (R := A₀) (M := A₁) (N := A))) K.val :=
+    (leftWeakIdeal h₁ K).1 ≤ Ideal.comap (algebraMap A₁
+      (TopologicalRing.CompletedTensorProduct (R := A₀) (M := A₁) (N := A))) K.1 :=
   inf_le_right
 
 /-- The structure morphism to `S` of the quotient stage of `A₁ ⊗̂_{A₀} A` at a weak ideal of
@@ -487,9 +485,9 @@ private def completedTensorOverS (h₁ : TopologicalRing.IsWeaklyAdmissible A₁
     (K : {I : Ideal (TopologicalRing.CompletedTensorProduct
       (R := A₀) (M := A₁) (N := A)) // TopologicalRing.IsWeakIdealOfDefinition I}) :
     Spec (.of (TopologicalRing.CompletedTensorProduct
-      (R := A₀) (M := A₁) (N := A) ⧸ K.val)) ⟶ S :=
+      (R := A₀) (M := A₁) (N := A) ⧸ K.1)) ⟶ S :=
   Spec.map (CommRingCat.ofHom
-      (Ideal.quotientMap K.val (algebraMap A₁ _) (leftWeakIdeal_le h₁ K))) ≫
+      (Ideal.quotientMap K.1 (algebraMap A₁ _) (leftWeakIdeal_le h₁ K))) ≫
     D₁.overS (leftWeakIdeal h₁ K)
 
 /-- **The quotient system of a completed tensor product**, the first half of clause (3) of
@@ -564,7 +562,7 @@ private def completedTensorRightHom
       obtain ⟨j, hjw, hj⟩ := exists_weakIdeal_comap_subset
         (algebraMap A (TopologicalRing.CompletedTensorProduct
           (R := A₀) (M := A₁) (N := A)))
-        continuous_algebraMap_completedTensorProduct_right hA K.property
+        continuous_algebraMap_completedTensorProduct_right hA K.2
       refine ⟨⟨j, hjw⟩, hj, ?_⟩
       obtain ⟨k₂, hk₂, e₂⟩ := exists_overS_route_through_base B S hS h₀ D₀ D c
         (algebraMap A (TopologicalRing.CompletedTensorProduct (R := A₀) (M := A₁) (N := A)))
@@ -572,8 +570,8 @@ private def completedTensorRightHom
       obtain ⟨k₁, hk₁, e₁⟩ := exists_overS_route_through_base B S hS h₀ D₀ D₁ c₁
         (algebraMap A₁ (TopologicalRing.CompletedTensorProduct (R := A₀) (M := A₁) (N := A)))
         (leftWeakIdeal h₁ K) (leftWeakIdeal_le h₁ K)
-      have hk₂' : k₂.val ≤ Ideal.comap ((algebraMap A₁ (TopologicalRing.CompletedTensorProduct
-          (R := A₀) (M := A₁) (N := A))).comp c₁.toRingHom) K.val := hbase ▸ hk₂
+      have hk₂' : k₂.1 ≤ Ideal.comap ((algebraMap A₁ (TopologicalRing.CompletedTensorProduct
+          (R := A₀) (M := A₁) (N := A))).comp c₁.toRingHom) K.1 := hbase ▸ hk₂
       rw [e₂, quotientMap_congr hbase hk₂ hk₂',
         spec_quotientMap_overS_eq B S hS D₀ _ hk₂' hk₁, ← e₁]
       rfl)
@@ -617,13 +615,15 @@ private theorem continuous_tensorProduct_lift {R : Type u} [CommRing R]
   clear hz
   rw [map_add]
   apply K.add_mem
-  · induction x using TensorProduct.inductionOn with
+  · induction x using TensorProduct.induction_on with
+    | zero => simp
     | tmul a b =>
-      simpa [l, Algebra.TensorProduct.lift_tmul, mul_comm] using K.mul_mem_left (g b) a.property
+      simpa [l, Algebra.TensorProduct.lift_tmul, mul_comm] using K.mul_mem_left (g b) a.2
     | add x y hx hy => simpa only [map_add] using K.add_mem hx hy
-  · induction y using TensorProduct.inductionOn with
+  · induction y using TensorProduct.induction_on with
+    | zero => simp
     | tmul a b =>
-      simpa [l, Algebra.TensorProduct.lift_tmul] using K.mul_mem_left (f a) b.property
+      simpa [l, Algebra.TensorProduct.lift_tmul] using K.mul_mem_left (f a) b.2
     | add x y hx hy => simpa only [map_add] using K.add_mem hx hy
 
 /-- **Stacks 0AN3, clause (3).** Let `A₀`, `A₁` and `A` be weakly admissible topological rings
@@ -854,9 +854,9 @@ theorem mono_formalSpectrumInclusion_of_isWeaklyAdmissible {R : Type u} [CommRin
   have hclosed : _root_.AlgebraicGeometry.IsClosedImmersion ((BigFppfOver.toScheme B S hS).map
       ((BigAffineFppf.inclusion B S hS).map (D.diagram.map f))) := by
     change _root_.AlgebraicGeometry.IsClosedImmersion (Spec.map (CommRingCat.ofHom
-      (Ideal.Quotient.factor (show L.val ≤ K.val from leOfHom f))))
+      (Ideal.Quotient.factor (show L.1 ≤ K.1 from leOfHom f))))
     exact _root_.AlgebraicGeometry.IsClosedImmersion.spec_of_surjective _
-      (Ideal.Quotient.factor_surjective (show L.val ≤ K.val from leOfHom f))
+      (Ideal.Quotient.factor_surjective (show L.1 ≤ K.1 from leOfHom f))
   have := faithful_toScheme B S hS
   have : Mono ((BigAffineFppf.inclusion B S hS).map (D.diagram.map f)) :=
     (BigFppfOver.toScheme B S hS).mono_of_mono_map inferInstance
@@ -873,14 +873,14 @@ private theorem coe_tmul_mem_weakIdealProjectionKernel
     (h₁ : TopologicalRing.IsWeaklyAdmissible A₁) (hA : TopologicalRing.IsWeaklyAdmissible A)
     (i : {I : Ideal A₁ // TopologicalRing.IsWeakIdealOfDefinition I})
     (j : {I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I}) (a : A₁) (b : A)
-    (h : a ∈ i.val ∨ b ∈ j.val) :
+    (h : a ∈ i.1 ∨ b ∈ j.1) :
     letI : UniformSpace (A₁ ⊗[A₀] A) :=
       TopologicalRing.tensorProductUniformSpace (R := A₀) (M := A₁) (N := A)
     ((a ⊗ₜ[A₀] b : A₁ ⊗[A₀] A) : TopologicalRing.CompletedTensorProduct
       (R := A₀) (M := A₁) (N := A)) ∈
         TopologicalRing.weakIdealProjectionKernel (B := A₀) h₁ hA i j := by
   let := TopologicalRing.tensorProductUniformSpace (R := A₀) (M := A₁) (N := A)
-  change TopologicalRing.projectionRingHom (B := A₀) (fun i ↦ i.val) (fun j ↦ j.val)
+  change TopologicalRing.projectionRingHom (B := A₀) (fun i ↦ i.1) (fun j ↦ j.1)
     (TopologicalRing.hasBasis_isWeakIdealOfDefinition_subtype h₁)
     (TopologicalRing.hasBasis_isWeakIdealOfDefinition_subtype hA) i j
     (((a ⊗ₜ[A₀] b : A₁ ⊗[A₀] A) : TopologicalRing.CompletedTensorProduct
@@ -900,13 +900,13 @@ private theorem weakIdealProjectionKernel_mono
     (h₁ : TopologicalRing.IsWeaklyAdmissible A₁) (hA : TopologicalRing.IsWeaklyAdmissible A)
     {i i' : {I : Ideal A₁ // TopologicalRing.IsWeakIdealOfDefinition I}}
     {j j' : {I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I}}
-    (hi : i.val ≤ i'.val) (hj : j.val ≤ j'.val) :
+    (hi : i.1 ≤ i'.1) (hj : j.1 ≤ j'.1) :
     TopologicalRing.weakIdealProjectionKernel (B := A₀) h₁ hA i j ≤
       TopologicalRing.weakIdealProjectionKernel (B := A₀) h₁ hA i' j' := by
   let := TopologicalRing.tensorProductUniformSpace (R := A₀) (M := A₁) (N := A)
   have e := TopologicalRing.projectionKernel_eq_closure (B := A₀)
-    (fun i : {I : Ideal A₁ // TopologicalRing.IsWeakIdealOfDefinition I} ↦ i.val)
-    (fun j : {I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I} ↦ j.val)
+    (fun i : {I : Ideal A₁ // TopologicalRing.IsWeakIdealOfDefinition I} ↦ i.1)
+    (fun j : {I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I} ↦ j.1)
     (TopologicalRing.hasBasis_isWeakIdealOfDefinition_subtype h₁)
     (TopologicalRing.hasBasis_isWeakIdealOfDefinition_subtype hA)
   rw [← SetLike.coe_subset_coe]
@@ -920,7 +920,7 @@ private theorem le_comap_weakIdealProjectionKernel_left
     (h₁ : TopologicalRing.IsWeaklyAdmissible A₁) (hA : TopologicalRing.IsWeaklyAdmissible A)
     (i : {I : Ideal A₁ // TopologicalRing.IsWeakIdealOfDefinition I})
     (j : {I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I}) :
-    i.val ≤ Ideal.comap (algebraMap A₁ (TopologicalRing.CompletedTensorProduct
+    i.1 ≤ Ideal.comap (algebraMap A₁ (TopologicalRing.CompletedTensorProduct
       (R := A₀) (M := A₁) (N := A)))
       (TopologicalRing.weakIdealProjectionKernel (B := A₀) h₁ hA i j) :=
   fun _ hx ↦ coe_tmul_mem_weakIdealProjectionKernel h₁ hA i j _ 1 (Or.inl hx)
@@ -931,7 +931,7 @@ private theorem le_comap_weakIdealProjectionKernel_right
     (h₁ : TopologicalRing.IsWeaklyAdmissible A₁) (hA : TopologicalRing.IsWeaklyAdmissible A)
     (i : {I : Ideal A₁ // TopologicalRing.IsWeakIdealOfDefinition I})
     (j : {I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I}) :
-    j.val ≤ Ideal.comap (algebraMap A (TopologicalRing.CompletedTensorProduct
+    j.1 ≤ Ideal.comap (algebraMap A (TopologicalRing.CompletedTensorProduct
       (R := A₀) (M := A₁) (N := A)))
       (TopologicalRing.weakIdealProjectionKernel (B := A₀) h₁ hA i j) :=
   fun _ hx ↦ coe_tmul_mem_weakIdealProjectionKernel h₁ hA i j 1 _ (Or.inr hx)
@@ -965,7 +965,7 @@ private theorem final_kernelWeakIdealFunctor
   refine Functor.final_of_exists_of_isFiltered _ (fun d ↦ ?_) fun {d c} s s' ↦
     ⟨c, 𝟙 c, Subsingleton.elim _ _⟩
   obtain ⟨i, j, hij⟩ := TopologicalRing.exists_weakIdealProjectionKernel_le (B := A₀) h₁ hA
-    (OrderDual.ofDual d).property
+    (OrderDual.ofDual d).2
   exact ⟨(OrderDual.toDual i, OrderDual.toDual j), ⟨homOfLE hij⟩⟩
 
 omit [TopologicalSpace A₀] [IsTopologicalRing A₀] [IsLinearTopology A₀ A₀] in
@@ -978,10 +978,9 @@ private theorem isPushout_quotient_weakIdealProjectionKernel
     (h₁ : TopologicalRing.IsWeaklyAdmissible A₁) (hA : TopologicalRing.IsWeaklyAdmissible A)
     (k : Ideal A₀) (i : {I : Ideal A₁ // TopologicalRing.IsWeakIdealOfDefinition I})
     (j : {I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I})
-    (hk₁ : k ≤ Ideal.comap (algebraMap A₀ A₁) i.val) (hk : k ≤
-        Ideal.comap (algebraMap A₀ A) j.val) :
-    IsPushout (CommRingCat.ofHom (Ideal.quotientMap i.val (algebraMap A₀ A₁) hk₁))
-      (CommRingCat.ofHom (Ideal.quotientMap j.val (algebraMap A₀ A) hk))
+    (hk₁ : k ≤ Ideal.comap (algebraMap A₀ A₁) i.1) (hk : k ≤ Ideal.comap (algebraMap A₀ A) j.1) :
+    IsPushout (CommRingCat.ofHom (Ideal.quotientMap i.1 (algebraMap A₀ A₁) hk₁))
+      (CommRingCat.ofHom (Ideal.quotientMap j.1 (algebraMap A₀ A) hk))
       (CommRingCat.ofHom (Ideal.quotientMap
         (TopologicalRing.weakIdealProjectionKernel (B := A₀) h₁ hA i j)
         (algebraMap A₁ (TopologicalRing.CompletedTensorProduct (R := A₀) (M := A₁) (N := A)))
@@ -997,8 +996,8 @@ private theorem isPushout_quotient_weakIdealProjectionKernel
     with he
   have he_mk (x : TopologicalRing.CompletedTensorProduct (R := A₀) (M := A₁) (N := A)) :
       e (Ideal.Quotient.mk _ x) = TopologicalRing.projectionRingHom (B := A₀)
-        (fun i : {I : Ideal A₁ // TopologicalRing.IsWeakIdealOfDefinition I} ↦ i.val)
-        (fun j : {I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I} ↦ j.val)
+        (fun i : {I : Ideal A₁ // TopologicalRing.IsWeakIdealOfDefinition I} ↦ i.1)
+        (fun j : {I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I} ↦ j.1)
         (TopologicalRing.hasBasis_isWeakIdealOfDefinition_subtype h₁)
         (TopologicalRing.hasBasis_isWeakIdealOfDefinition_subtype hA) i j x :=
     RingHom.quotientKerEquivOfSurjective_apply_mk
@@ -1007,11 +1006,11 @@ private theorem isPushout_quotient_weakIdealProjectionKernel
         (TopologicalRing.hasBasis_isWeakIdealOfDefinition_subtype hA) i j) x
   have hmk (a : A₁) (b : A) : e (Ideal.Quotient.mk _ (((a ⊗ₜ[A₀] b : A₁ ⊗[A₀] A) :
       TopologicalRing.CompletedTensorProduct (R := A₀) (M := A₁) (N := A)))) =
-      Ideal.Quotient.mk i.val a ⊗ₜ[A₀] Ideal.Quotient.mk j.val b := by
+      Ideal.Quotient.mk i.1 a ⊗ₜ[A₀] Ideal.Quotient.mk j.1 b := by
     rw [he_mk, TopologicalRing.projectionRingHom_coe, Algebra.TensorProduct.map_tmul]
     rfl
   refine isPushout_of_epi_comp (h := CommRingCat.ofHom (Ideal.Quotient.mk k)) ?_ ?_
-  · refine (CommRingCat.isPushout_tensorProduct A₀ (A₁ ⧸ i.val) (A ⧸ j.val)).of_iso'
+  · refine (CommRingCat.isPushout_tensorProduct A₀ (A₁ ⧸ i.1) (A ⧸ j.1)).of_iso'
       (Iso.refl _) (Iso.refl _) (Iso.refl _) e.toCommRingCatIso ?_ ?_ ?_ ?_
     · ext x; rfl
     · ext x; rfl
@@ -1030,8 +1029,8 @@ private theorem transition_comp_stageMap {R Q : Type u} [CommRing R] [Topologica
     {E : QuotientSystem B S hS Q} (f : ContinuousHom D' E)
     {J J' : {I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I}}
     {K K' : {I : Ideal Q // TopologicalRing.IsWeakIdealOfDefinition I}}
-    (hJ : J'.val ≤ J.val) (hK : K'.val ≤ K.val) (h : J.val ≤ Ideal.comap f.toRingHom K.val)
-    (h' : J'.val ≤ Ideal.comap f.toRingHom K'.val) :
+    (hJ : J'.1 ≤ J.1) (hK : K'.1 ≤ K.1) (h : J.1 ≤ Ideal.comap f.toRingHom K.1)
+    (h' : J'.1 ≤ Ideal.comap f.toRingHom K'.1) :
     (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map
         ((BigAffineFppf.inclusion B S hS).map (E.transition hK ≫ f.stageMap J' K' h')) =
       (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map
@@ -1041,8 +1040,8 @@ private theorem transition_comp_stageMap {R Q : Type u} [CommRing R] [Topologica
   apply Over.OverMorphism.ext
   apply ObjectProperty.hom_ext
   change Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor hK)) ≫
-      Spec.map (CommRingCat.ofHom (Ideal.quotientMap K'.val f.toRingHom h')) =
-    Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.val f.toRingHom h)) ≫
+      Spec.map (CommRingCat.ofHom (Ideal.quotientMap K'.1 f.toRingHom h')) =
+    Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1 f.toRingHom h)) ≫
       Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor hJ))
   rw [← Spec.map_comp, ← Spec.map_comp, ← CommRingCat.ofHom_comp, ← CommRingCat.ofHom_comp]
   congr 2
@@ -1114,14 +1113,14 @@ private theorem isPullback_kernelStage
   set i := OrderDual.ofDual k.1
   set j := OrderDual.ofDual k.2
   let k₀ : {I : Ideal A₀ // TopologicalRing.IsWeakIdealOfDefinition I} :=
-    ⟨h₀.1.choose ⊓ Ideal.comap c₁.toRingHom i.val ⊓ Ideal.comap c.toRingHom j.val,
-      ⟨(h₀.1.choose_spec.1.inter (i.property.1.preimage c₁.continuous)).inter
-        (j.property.1.preimage c.continuous),
+    ⟨h₀.1.choose ⊓ Ideal.comap c₁.toRingHom i.1 ⊓ Ideal.comap c.toRingHom j.1,
+      ⟨(h₀.1.choose_spec.1.inter (i.2.1.preimage c₁.continuous)).inter
+        (j.2.1.preimage c.continuous),
         fun x hx ↦ h₀.1.choose_spec.2 x hx.1.1⟩⟩
-  have hk₁ : k₀.val ≤ Ideal.comap c₁.toRingHom i.val := inf_le_left.trans inf_le_right
-  have hk : k₀.val ≤ Ideal.comap c.toRingHom j.val := inf_le_right
-  have hk₁' : k₀.val ≤ Ideal.comap (algebraMap A₀ A₁) i.val := hc₁ ▸ hk₁
-  have hk' : k₀.val ≤ Ideal.comap (algebraMap A₀ A) j.val := hc ▸ hk
+  have hk₁ : k₀.1 ≤ Ideal.comap c₁.toRingHom i.1 := inf_le_left.trans inf_le_right
+  have hk : k₀.1 ≤ Ideal.comap c.toRingHom j.1 := inf_le_right
+  have hk₁' : k₀.1 ≤ Ideal.comap (algebraMap A₀ A₁) i.1 := hc₁ ▸ hk₁
+  have hk' : k₀.1 ≤ Ideal.comap (algebraMap A₀ A) j.1 := hc ▸ hk
   have e₁ : formalSpectrumInclusion D₁ k.1 ≫ formalSpectrumMap h₀ c₁ =
       (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map
         ((BigAffineFppf.inclusion B S hS).map (c₁.stageMap k₀ i hk₁)) ≫
@@ -1142,7 +1141,7 @@ private theorem isPullback_kernelStage
   refine IsPullback.map (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)) ?_
   refine IsPullback.of_map_of_faithful (BigFppfOver.toScheme B S hS) ?_
   have hsq := isPullback_SpecMap_of_isPushout _ _ _ _
-    (isPushout_quotient_weakIdealProjectionKernel h₁ hA k₀.val i j hk₁' hk')
+    (isPushout_quotient_weakIdealProjectionKernel h₁ hA k₀.1 i j hk₁' hk')
   rw [← quotientMap_congr hc₁ hk₁ hk₁', ← quotientMap_congr hc hk hk'] at hsq
   exact hsq
 

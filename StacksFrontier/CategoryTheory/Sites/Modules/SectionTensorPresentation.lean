@@ -135,7 +135,7 @@ mapping into the free module on the elements of `M` by the inclusion of that ker
 def freeGlobalModuleRelations (M : ModuleCat.{max u r} (GlobalFunctionRing O)) :
     freeGlobalModule O (LinearMap.ker (freeGlobalModuleCover O M).hom) ⟶ freeGlobalModule O M :=
   ModuleCat.ofHom (Finsupp.linearCombination (GlobalFunctionRing O)
-    (fun k : LinearMap.ker (freeGlobalModuleCover O M).hom => k.val))
+    (fun k : LinearMap.ker (freeGlobalModuleCover O M).hom => k.1))
 
 omit [HasWeakSheafify J AddCommGrpCat.{max u r}]
   [J.WEqualsLocallyBijective AddCommGrpCat.{max u r}] in
@@ -143,7 +143,7 @@ omit [HasWeakSheafify J AddCommGrpCat.{max u r}]
 @[simp] theorem freeGlobalModuleRelations_single
     (M : ModuleCat.{max u r} (GlobalFunctionRing O))
     (k : LinearMap.ker (freeGlobalModuleCover O M).hom) :
-    (freeGlobalModuleRelations O M).hom (Finsupp.single k 1) = k.val := by
+    (freeGlobalModuleRelations O M).hom (Finsupp.single k 1) = k.1 := by
   simp [freeGlobalModuleRelations]
 
 omit [HasWeakSheafify J AddCommGrpCat.{max u r}]
@@ -152,11 +152,11 @@ omit [HasWeakSheafify J AddCommGrpCat.{max u r}]
 theorem freeGlobalModuleRelations_comp_cover (M : ModuleCat.{max u r} (GlobalFunctionRing O)) :
     freeGlobalModuleRelations O M ≫ freeGlobalModuleCover O M = 0 := by
   refine ModuleCat.hom_ext (Finsupp.lhom_ext' fun k => LinearMap.ext fun a => ?_)
-  have h : (freeGlobalModuleRelations O M).hom (Finsupp.single k a) = a • k.val :=
+  have h : (freeGlobalModuleRelations O M).hom (Finsupp.single k a) = a • k.1 :=
     Finsupp.linearCombination_single _ _ _
-  change (freeGlobalModuleCover O M).hom ((freeGlobalModuleRelations O M).hom
+  show (freeGlobalModuleCover O M).hom ((freeGlobalModuleRelations O M).hom
     (Finsupp.single k a)) = 0
-  rw [h, map_smul, LinearMap.mem_ker.1 k.property, smul_zero]
+  rw [h, map_smul, LinearMap.mem_ker.1 k.2, smul_zero]
 
 omit [HasWeakSheafify J AddCommGrpCat.{max u r}]
   [J.WEqualsLocallyBijective AddCommGrpCat.{max u r}] in
@@ -194,6 +194,8 @@ def sectionTensorPresentationMap (M : ModuleCat.{max u r} (GlobalFunctionRing O)
       (sectionTensorFreeIso O _).hom
 
 section Presentation
+
+attribute [-instance] moduleSheavesAbelian
 
 /-- The surjection of the free sheaf of `O`-modules on the elements of `M` onto `M ⊗_A 𝒪`: the
 free cover of `M`, tensored with the structure sheaf and read through
@@ -245,11 +247,9 @@ def sectionTensorPresentation (M : ModuleCat.{max u r} (GlobalFunctionRing O)) :
     (isColimitSectionTensorPresentation O M)
 
 /-- **`M ⊗_A 𝒪` is quasi-coherent on the site for every module `M` over the global functions.**
-It is the cokernel of a map of free sheaves of `O`-modules, which is a global presentation.  This is
-a step towards Stacks 07UZ, which is proved in full,
-and registered, as
-`AlgebraicGeometry.Space.CohomologyVanishingSituation.isIso_unit_tensorSheaf` and
-`AlgebraicGeometry.Space.CohomologyVanishingSituation.globalSectionsTensorLinearEquiv`. -/
+It is the cokernel of a map of free sheaves of `O`-modules, which is a global presentation. -/
+@[stacks 07UZ "quasi-coherence of the module M ⊗_A 𝒪_X attached to a module over the global \
+functions"]
 theorem isQuasicoherentOnSite_sectionTensor (M : ModuleCat.{max u r} (GlobalFunctionRing O)) :
     ((sectionTensorSheafFunctor.{u, v, max u r, u} O).obj M).IsQuasicoherentOnSite :=
   Stacks.SheafOfModules.isQuasicoherentOnSite_of_presentation (sectionTensorPresentation O M)

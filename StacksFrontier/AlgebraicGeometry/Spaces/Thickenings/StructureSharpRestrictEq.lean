@@ -211,7 +211,7 @@ theorem structureSharpPush_comp_eqToIso_hom_app {k₁ k₂ : X ⟶ Y} (e : k₁ 
 
 section Restrict
 
-variable {X' Y' : AlgebraicSpaces B S hS} {G : Subfunctor X'.obj}
+variable {X' Y' : AlgebraicSpaces B S hS} {G : Subfunctor X'.1}
   (hG : IsThickening B S hS X' G) (a' b' : X' ⟶ Y')
   (h : IsThickening.inclusion B S hS hG ≫ a' = IsThickening.inclusion B S hS hG ≫ b')
 
@@ -264,7 +264,7 @@ theorem structureSharpPush_comp_smallEtalePushforwardIsoOfRestrictEq :
 `AlgebraicGeometry.Space.structureSharpOfRestrictEq` is the structure map of `a'` followed by
 the comparison of the two direct images of sheaves of sets. -/
 theorem forget_structureSharpOfRestrictEq :
-    (sheafCompose (SmallEtale.topology B S hS Y'.obj) (forget RingCat.{u})).map
+    (sheafCompose (SmallEtale.topology B S hS Y'.1) (forget RingCat.{u})).map
         (structureSharpOfRestrictEq B S hS hG a' b' h) =
       structureSharpPush B S hS a' ≫
         (smallEtalePushforwardIsoOfRestrictEq B S hS hG a' b' h).hom.app
@@ -276,8 +276,8 @@ theorem forget_structureSharpOfRestrictEq :
 /-- The underlying morphism of sheaves of sets of the direct image along `b'` of the structure
 map of the inclusion is the direct image of its own underlying morphism of sheaves of sets. -/
 theorem forget_pullbackRingSheafMap_structureSharp_inclusion :
-    (sheafCompose (SmallEtale.topology B S hS Y'.obj) (forget RingCat.{u})).map
-        (pullbackRingSheafMap.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS Y'.obj)
+    (sheafCompose (SmallEtale.topology B S hS Y'.1) (forget RingCat.{u})).map
+        (pullbackRingSheafMap.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS Y'.1)
           (smallEtaleDirectImage B S hS b')
           (structureSharp B S hS (IsThickening.inclusion B S hS hG))) =
       (smallToposMorphismTypeU B S hS b').pushforward.map
@@ -297,14 +297,14 @@ known on underlying sheaves of sets. -/
   structure map of the thickening, so their difference lands in the defining ideal"]
 theorem structureSharpOfRestrictEq_comp_pushforward_structureSharp :
     structureSharpOfRestrictEq B S hS hG a' b' h ≫
-        pullbackRingSheafMap.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS Y'.obj)
+        pullbackRingSheafMap.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS Y'.1)
           (smallEtaleDirectImage B S hS b')
           (structureSharp B S hS (IsThickening.inclusion B S hS hG)) =
       structureSharp B S hS b' ≫
-        pullbackRingSheafMap.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS Y'.obj)
+        pullbackRingSheafMap.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS Y'.1)
           (smallEtaleDirectImage B S hS b')
           (structureSharp B S hS (IsThickening.inclusion B S hS hG)) := by
-  refine (sheafCompose (SmallEtale.topology B S hS Y'.obj)
+  refine (sheafCompose (SmallEtale.topology B S hS Y'.1)
     (forget RingCat.{u})).map_injective ?_
   refine ((Functor.map_comp _ _ _).trans ?_).trans (Functor.map_comp _ _ _).symm
   rw [forget_pullbackRingSheafMap_structureSharp_inclusion B S hS hG b',

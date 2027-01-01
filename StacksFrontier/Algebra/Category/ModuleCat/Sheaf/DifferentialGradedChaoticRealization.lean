@@ -78,9 +78,7 @@ map of the graded pieces. -/
 def gradedMul (B : DifferentialGradedAlgebra.{u, u} Λ) (p q : ℤ) :
     B.grading p →+ B.grading q →+ B.grading (p + q) :=
   AddMonoidHom.mk'
-    (fun x =>
-        AddMonoidHom.mk'
-        (fun y => ⟨(x : B.A) * (y : B.A), SetLike.mul_mem_graded x.property y.property⟩)
+    (fun x => AddMonoidHom.mk' (fun y => ⟨(x : B.A) * (y : B.A), SetLike.mul_mem_graded x.2 y.2⟩)
       (fun y z => Subtype.ext (by simpa using mul_add (x : B.A) (y : B.A) (z : B.A))))
     (fun x z => by
       refine AddMonoidHom.ext fun y => Subtype.ext ?_
@@ -156,7 +154,7 @@ def systemAlgebra :
         Subtype.val (m • a) = m • Subtype.val a := fun _ _ _ => rfl
     refine Subtype.ext ?_
     simp only [hd, hmul, hadd, hsmul, gradedCast_val]
-    exact (A.obj U).leibniz n i (Subtype.val x) (Subtype.val y) x.property y.property
+    exact (A.obj U).leibniz n i (Subtype.val x) (Subtype.val y) x.2 y.2
 
 end Stacks.ChaoticSite
 

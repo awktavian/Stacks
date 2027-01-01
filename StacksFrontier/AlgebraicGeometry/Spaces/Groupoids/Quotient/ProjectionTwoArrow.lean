@@ -165,7 +165,7 @@ theorem map_eqToHom_of_heq {D : Type v} [Category.{u} D]
     (hab : HEq (Discrete.mk a) b) :
     F.map (eqToHom h).op a = b.as := by
   cases h
-  change (F.map (𝟙 (Opposite.op X))) a = b.as
+  show (F.map (𝟙 (Opposite.op X))) a = b.as
   rw [Functor.map_id_apply]
   exact congrArg Discrete.as (eq_of_heq hab)
 
@@ -176,7 +176,7 @@ theorem map_eqToHom_heq {D : Type v} [Category.{u} D]
     (a : F.obj (Opposite.op X)) :
     HEq (F.map (eqToHom h).op a) a := by
   cases h
-  change (F.map (𝟙 (Opposite.op X))) a ≍ a
+  show (F.map (𝟙 (Opposite.op X))) a ≍ a
   rw [Functor.map_id_apply]
 
 /-- The arrow of the pointwise groupoid fibration named by a point `x` of the arrow space: it
@@ -203,8 +203,8 @@ theorem evaluationArrow_comp_eqToHom
     {D : Type u} [Category.{v} D]
     (G : Deformation.GroupoidInFunctors.{u, v, w} D) (T : D)
     {x y z : G.Evaluation T} (a : x ⟶ y) (h : y = z) :
-    (G.evaluationArrowEquiv T _ _ (a ≫ eqToHom h)).val =
-      (G.evaluationArrowEquiv T _ _ a).val := by
+    (G.evaluationArrowEquiv T _ _ (a ≫ eqToHom h)).1 =
+      (G.evaluationArrowEquiv T _ _ a).1 := by
   subst h
   simp only [eqToHom_refl, Category.comp_id]
 
@@ -214,8 +214,8 @@ theorem evaluationArrow_eqToHom_comp
     {D : Type u} [Category.{v} D]
     (G : Deformation.GroupoidInFunctors.{u, v, w} D) (T : D)
     {x y z : G.Evaluation T} (h : x = y) (a : y ⟶ z) :
-    (G.evaluationArrowEquiv T _ _ (eqToHom h ≫ a)).val =
-      (G.evaluationArrowEquiv T _ _ a).val := by
+    (G.evaluationArrowEquiv T _ _ (eqToHom h ≫ a)).1 =
+      (G.evaluationArrowEquiv T _ _ a).1 := by
   subst h
   simp only [eqToHom_refl, Category.id_comp]
 
@@ -226,10 +226,10 @@ theorem evaluationArrow_eqToHom_of_identity
     {D : Type u} [Category.{v} D]
     (G : Deformation.GroupoidInFunctors.{u, v, w} D) (T : D)
     {x y : G.Evaluation T} (a : x ⟶ y)
-    (ha : (G.evaluationArrowEquiv T _ _ a).val = G.identity T x) :
+    (ha : (G.evaluationArrowEquiv T _ _ a).1 = G.identity T x) :
     ∃ h : x = y, a = eqToHom h := by
-  have h : x = y := ((G.evaluationArrowEquiv T x x (𝟙 x)).property.2).symm.trans
-    ((congrArg (G.target.app T) ha).symm.trans (G.evaluationArrowEquiv T _ _ a).property.2)
+  have h : x = y := ((G.evaluationArrowEquiv T x x (𝟙 x)).2.2).symm.trans
+    ((congrArg (G.target.app T) ha).symm.trans (G.evaluationArrowEquiv T _ _ a).2.2)
   refine ⟨h, ?_⟩
   subst y
   exact (G.evaluationArrowEquiv T _ _).injective (Subtype.ext ha)
@@ -241,14 +241,14 @@ theorem associatedMapObj_eq
     (G : GroupoidInAlgebraicSpaces C S hS B)
     (a : G.arrows.obj ⟶ G.objects.obj)
     (x : (fibredCategory C S hS G.arrows.obj).val.obj) :
-    let y := (CatFiberedInGroupoids.homFunctor (associatedMap C S hS a).val).obj x
+    let y := (CatFiberedInGroupoids.homFunctor (associatedMap C S hS a).1).obj x
     (⟨y.base, y.fiber.as⟩ : (presheafOfGroupoids
       (evaluationGroupoidFunctor G.toGroupoidInFunctors)).obj) =
       ⟨x.base, a.app (Opposite.op x.base) (Discrete.as x.fiber)⟩ := by
-  let y := (CatFiberedInGroupoids.homFunctor (associatedMap C S hS a).val).obj x
-  have hb : y.base = x.base := (associatedMap C S hS a).val.hom.w_obj x
+  let y := (CatFiberedInGroupoids.homFunctor (associatedMap C S hS a).1).obj x
+  have hb : y.base = x.base := (associatedMap C S hS a).1.hom.w_obj x
   have hv := map_eqToHom_of_heq (F := G.toGroupoidInFunctors.objects) hb
-    ((associatedMap C S hS a).property x).symm
+    ((associatedMap C S hS a).2 x).symm
   have hm := map_eqToHom_heq (F := G.toGroupoidInFunctors.objects) hb
     (a.app (Opposite.op x.base) (Discrete.as x.fiber))
   apply (PresheafOfCategories.objEquiv
@@ -261,9 +261,9 @@ noncomputable def pointwiseArrowAt
     (G : GroupoidInAlgebraicSpaces C S hS B)
     (x : (fibredCategory C S hS G.arrows.obj).val.obj) :
     let xs := (CatFiberedInGroupoids.homFunctor
-      (associatedMap C S hS G.source.hom).val).obj x
+      (associatedMap C S hS G.source.hom).1).obj x
     let xt := (CatFiberedInGroupoids.homFunctor
-      (associatedMap C S hS G.target.hom).val).obj x
+      (associatedMap C S hS G.target.hom).1).obj x
     ((⟨xs.base, xs.fiber.as⟩ : (presheafOfGroupoids
       (evaluationGroupoidFunctor G.toGroupoidInFunctors)).obj) ⟶ ⟨xt.base, xt.fiber.as⟩) :=
   eqToHom (associatedMapObj_eq G G.source.hom x) ≫ directArrowAt G x ≫
@@ -287,14 +287,14 @@ theorem pointwiseConj_arrow
     {X X' Y Y' : (presheafOfGroupoids (evaluationGroupoidFunctor G)).obj}
     (hx : X = X') (hy : Y = Y') (f : X' ⟶ Y') :
     (G.evaluationArrowEquiv (Opposite.op X.base) _ _
-      (eqToHom hx ≫ f ≫ eqToHom hy.symm).fiber).val =
+      (eqToHom hx ≫ f ≫ eqToHom hy.symm).fiber).1 =
     G.arrows.map (eqToHom (congrArg Pseudofunctor.CoGrothendieck.base hx)).op
-      (G.evaluationArrowEquiv (Opposite.op X'.base) _ _ f.fiber).val := by
+      (G.evaluationArrowEquiv (Opposite.op X'.base) _ _ f.fiber).1 := by
   cases hx
   cases hy
   simp only [eqToHom_refl, op_id, Functor.map_id_apply]
   exact congrArg (fun k : X ⟶ Y =>
-    (G.evaluationArrowEquiv (Opposite.op X.base) _ _ k.fiber).val) (by simp)
+    (G.evaluationArrowEquiv (Opposite.op X.base) _ _ k.fiber).1) (by simp)
 
 /-- The underlying element of the arrow space of a composite in the pointwise groupoid
 fibration, written inside the fibre over the source. -/
@@ -303,9 +303,9 @@ theorem pointwiseComp_arrow
     (G : Deformation.GroupoidInFunctors.{u, v, w} Dᵒᵖ)
     {X Y Z : (presheafOfGroupoids (evaluationGroupoidFunctor G)).obj}
     (f : X ⟶ Y) (g : Y ⟶ Z) :
-    (G.evaluationArrowEquiv (Opposite.op X.base) _ _ (f ≫ g).fiber).val =
+    (G.evaluationArrowEquiv (Opposite.op X.base) _ _ (f ≫ g).fiber).1 =
       (G.evaluationArrowEquiv (Opposite.op X.base) _ _
-        (f.fiber ≫ (Deformation.evaluationMap G f.base.op).map g.fiber)).val := by
+        (f.fiber ≫ (Deformation.evaluationMap G f.base.op).map g.fiber)).1 := by
   rw [PresheafOfCategories.comp_fiber, ← Category.assoc]
   exact evaluationArrow_comp_eqToHom G _ _ _
 
@@ -316,10 +316,10 @@ theorem pointwiseComp_arrow_of_left_identity
     (G : Deformation.GroupoidInFunctors.{u, v, w} Dᵒᵖ)
     {X Y Z : (presheafOfGroupoids (evaluationGroupoidFunctor G)).obj}
     (f : X ⟶ Y) (g : Y ⟶ Z)
-    (hf : (G.evaluationArrowEquiv (Opposite.op X.base) _ _ f.fiber).val =
+    (hf : (G.evaluationArrowEquiv (Opposite.op X.base) _ _ f.fiber).1 =
       G.identity (Opposite.op X.base) X.fiber) :
-    (G.evaluationArrowEquiv (Opposite.op X.base) _ _ (f ≫ g).fiber).val =
-      G.arrows.map f.base.op (G.evaluationArrowEquiv (Opposite.op Y.base) _ _ g.fiber).val := by
+    (G.evaluationArrowEquiv (Opposite.op X.base) _ _ (f ≫ g).fiber).1 =
+      G.arrows.map f.base.op (G.evaluationArrowEquiv (Opposite.op Y.base) _ _ g.fiber).1 := by
   obtain ⟨h, he⟩ := evaluationArrow_eqToHom_of_identity G _ f.fiber hf
   rw [pointwiseComp_arrow G, he]
   exact (evaluationArrow_eqToHom_comp G _ _ _).trans
@@ -332,10 +332,10 @@ theorem pointwiseComp_arrow_of_right_identity
     (G : Deformation.GroupoidInFunctors.{u, v, w} Dᵒᵖ)
     {X Y Z : (presheafOfGroupoids (evaluationGroupoidFunctor G)).obj}
     (f : X ⟶ Y) (g : Y ⟶ Z)
-    (hg : (G.evaluationArrowEquiv (Opposite.op Y.base) _ _ g.fiber).val =
+    (hg : (G.evaluationArrowEquiv (Opposite.op Y.base) _ _ g.fiber).1 =
       G.identity (Opposite.op Y.base) Y.fiber) :
-    (G.evaluationArrowEquiv (Opposite.op X.base) _ _ (f ≫ g).fiber).val =
-      (G.evaluationArrowEquiv (Opposite.op X.base) _ _ f.fiber).val := by
+    (G.evaluationArrowEquiv (Opposite.op X.base) _ _ (f ≫ g).fiber).1 =
+      (G.evaluationArrowEquiv (Opposite.op X.base) _ _ f.fiber).1 := by
   obtain ⟨h, he⟩ := evaluationArrow_eqToHom_of_identity G _ g.fiber hg
   rw [pointwiseComp_arrow G, he, eqToHom_map]
   exact evaluationArrow_comp_eqToHom G _ _ _
@@ -349,12 +349,12 @@ theorem pointwiseArrow_endpoints_of_base_id
     (f : (⟨T, x⟩ : (presheafOfGroupoids (evaluationGroupoidFunctor G)).obj) ⟶ ⟨T, y⟩)
     (hf : f.base = 𝟙 T) :
     G.source.app (Opposite.op T)
-          (G.evaluationArrowEquiv (Opposite.op T) _ _ f.fiber).val = x ∧
+          (G.evaluationArrowEquiv (Opposite.op T) _ _ f.fiber).1 = x ∧
       G.target.app (Opposite.op T)
-          (G.evaluationArrowEquiv (Opposite.op T) _ _ f.fiber).val = y := by
-  have h := (G.evaluationArrowEquiv (Opposite.op T) _ _ f.fiber).property
+          (G.evaluationArrowEquiv (Opposite.op T) _ _ f.fiber).1 = y := by
+  have h := (G.evaluationArrowEquiv (Opposite.op T) _ _ f.fiber).2
   refine ⟨h.1, h.2.trans ?_⟩
-  change G.objects.map f.base.op y = y
+  show G.objects.map f.base.op y = y
   rw [hf]
   exact G.objects.map_id_apply (Opposite.op T) y
 
@@ -379,19 +379,19 @@ theorem pointwiseComp_arrow_of_base_id
     (g : (⟨T, y⟩ : (presheafOfGroupoids (evaluationGroupoidFunctor G)).obj) ⟶ ⟨T, z⟩)
     (hf : f.base = 𝟙 T)
     (hcomp : G.source.app (Opposite.op T)
-          (G.evaluationArrowEquiv (Opposite.op T) _ _ g.fiber).val =
+          (G.evaluationArrowEquiv (Opposite.op T) _ _ g.fiber).1 =
         G.target.app (Opposite.op T)
-          (G.evaluationArrowEquiv (Opposite.op T) _ _ f.fiber).val) :
-    (G.evaluationArrowEquiv (Opposite.op T) _ _ (f ≫ g).fiber).val =
+          (G.evaluationArrowEquiv (Opposite.op T) _ _ f.fiber).1) :
+    (G.evaluationArrowEquiv (Opposite.op T) _ _ (f ≫ g).fiber).1 =
       G.compose (Opposite.op T)
-        (G.evaluationArrowEquiv (Opposite.op T) _ _ g.fiber).val
-        (G.evaluationArrowEquiv (Opposite.op T) _ _ f.fiber).val hcomp := by
+        (G.evaluationArrowEquiv (Opposite.op T) _ _ g.fiber).1
+        (G.evaluationArrowEquiv (Opposite.op T) _ _ f.fiber).1 hcomp := by
   refine Eq.trans (pointwiseComp_arrow G f g) ?_
   refine Eq.trans (G.evaluationArrowEquiv_comp (Opposite.op T) f.fiber
     ((Deformation.evaluationMap G f.base.op).map g.fiber)) ?_
   have hv : (G.evaluationArrowEquiv (Opposite.op T) _ _
-        ((Deformation.evaluationMap G f.base.op).map g.fiber)).val =
-      (G.evaluationArrowEquiv (Opposite.op T) _ _ g.fiber).val := by
+        ((Deformation.evaluationMap G f.base.op).map g.fiber)).1 =
+      (G.evaluationArrowEquiv (Opposite.op T) _ _ g.fiber).1 := by
     refine Eq.trans (Deformation.evaluationMap_map_arrow G f.base.op g.fiber) ?_
     rw [hf]
     exact G.arrows.map_id_apply (Opposite.op T) _
@@ -404,8 +404,8 @@ theorem pointwiseHom_ext
     (G : Deformation.GroupoidInFunctors.{u, v, w} Dᵒᵖ)
     {X Y : (presheafOfGroupoids (evaluationGroupoidFunctor G)).obj}
     {f g : X ⟶ Y} (hb : f.base = g.base)
-    (ha : (G.evaluationArrowEquiv (Opposite.op X.base) _ _ f.fiber).val =
-      (G.evaluationArrowEquiv (Opposite.op X.base) _ _ g.fiber).val) : f = g := by
+    (ha : (G.evaluationArrowEquiv (Opposite.op X.base) _ _ f.fiber).1 =
+      (G.evaluationArrowEquiv (Opposite.op X.base) _ _ g.fiber).1) : f = g := by
   apply Pseudofunctor.CoGrothendieck.Hom.ext f g hb
   apply (G.evaluationArrowEquiv _ _ _).injective
   apply Subtype.ext
@@ -424,13 +424,13 @@ theorem pointwiseHom_eq_comp_of_arrow_compose
     (hf : f.base = 𝟙 T) (hg : g.base = 𝟙 T) (hw : w.base = 𝟙 T)
     (hm : yb = xa) (hx : xc = xb) (hy : ya = yc)
     (hcomp : G.source.app (Opposite.op T)
-          (G.evaluationArrowEquiv (Opposite.op T) _ _ g.fiber).val =
+          (G.evaluationArrowEquiv (Opposite.op T) _ _ g.fiber).1 =
         G.target.app (Opposite.op T)
-          (G.evaluationArrowEquiv (Opposite.op T) _ _ f.fiber).val)
-    (harrow : (G.evaluationArrowEquiv (Opposite.op T) _ _ w.fiber).val =
+          (G.evaluationArrowEquiv (Opposite.op T) _ _ f.fiber).1)
+    (harrow : (G.evaluationArrowEquiv (Opposite.op T) _ _ w.fiber).1 =
       G.compose (Opposite.op T)
-        (G.evaluationArrowEquiv (Opposite.op T) _ _ g.fiber).val
-        (G.evaluationArrowEquiv (Opposite.op T) _ _ f.fiber).val hcomp) :
+        (G.evaluationArrowEquiv (Opposite.op T) _ _ g.fiber).1
+        (G.evaluationArrowEquiv (Opposite.op T) _ _ f.fiber).1 hcomp) :
     w = eqToHom (congrArg
           (fun z => (⟨T, z⟩ : (presheafOfGroupoids (evaluationGroupoidFunctor G)).obj)) hx) ≫
         f ≫ eqToHom (congrArg
@@ -440,7 +440,7 @@ theorem pointwiseHom_eq_comp_of_arrow_compose
   subst hm hx hy
   simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
   refine pointwiseHom_ext G ?_ ?_
-  · change w.base = f.base ≫ g.base
+  · show w.base = f.base ≫ g.base
     rw [hf, hg, hw, Category.id_comp]
   · exact harrow.trans (pointwiseComp_arrow_of_base_id G f g hf hcomp).symm
 
@@ -450,8 +450,8 @@ theorem pointwiseArrowAt_base
     (G : GroupoidInAlgebraicSpaces C S hS B)
     (x : (fibredCategory C S hS G.arrows.obj).val.obj) :
     (pointwiseArrowAt G x).base =
-      eqToHom (((associatedMap C S hS G.source.hom).val.hom.w_obj x).trans
-        ((associatedMap C S hS G.target.hom).val.hom.w_obj x).symm) := by
+      eqToHom (((associatedMap C S hS G.source.hom).1.hom.w_obj x).trans
+        ((associatedMap C S hS G.target.hom).1.hom.w_obj x).symm) := by
   simp only [pointwiseArrowAt, Pseudofunctor.CoGrothendieck.categoryStruct_comp_base,
     pointwiseEqToHom_base G.toGroupoidInFunctors, directArrowAt, Category.id_comp,
     eqToHom_trans]
@@ -462,7 +462,7 @@ theorem directArrowAt_arrow
     (G : GroupoidInAlgebraicSpaces C S hS B)
     (x : (fibredCategory C S hS G.arrows.obj).val.obj) :
     (G.toGroupoidInFunctors.evaluationArrowEquiv (Opposite.op x.base) _ _
-      (directArrowAt G x).fiber).val = Discrete.as x.fiber :=
+      (directArrowAt G x).fiber).1 = Discrete.as x.fiber :=
   congrArg Subtype.val (Equiv.apply_symm_apply _ _)
 
 /-- The underlying element of the arrow space of `pointwiseArrowAt` is the given point, carried
@@ -470,13 +470,13 @@ along the comparison of bases. -/
 theorem pointwiseArrowAt_arrow
     (G : GroupoidInAlgebraicSpaces C S hS B)
     (x : (fibredCategory C S hS G.arrows.obj).val.obj) :
-    (G.toGroupoidInFunctors.evaluationArrowEquiv _ _ _ (pointwiseArrowAt G x).fiber).val =
+    (G.toGroupoidInFunctors.evaluationArrowEquiv _ _ _ (pointwiseArrowAt G x).fiber).1 =
       G.toGroupoidInFunctors.arrows.map
-        (eqToHom ((associatedMap C S hS G.source.hom).val.hom.w_obj x)).op x.fiber.as :=
+        (eqToHom ((associatedMap C S hS G.source.hom).1.hom.w_obj x)).op x.fiber.as :=
   (pointwiseConj_arrow G.toGroupoidInFunctors (associatedMapObj_eq G G.source.hom x)
       (associatedMapObj_eq G G.target.hom x) (directArrowAt G x)).trans
     (congrArg (fun a => G.toGroupoidInFunctors.arrows.map
-        (eqToHom ((associatedMap C S hS G.source.hom).val.hom.w_obj x)).op a)
+        (eqToHom ((associatedMap C S hS G.source.hom).1.hom.w_obj x)).op a)
       (directArrowAt_arrow G x))
 
 /-- The projection of a quotient stack to the site sends a transport to a transport. This is
@@ -490,20 +490,20 @@ theorem quotientStack_p_map_eqToHom (G : GroupoidInAlgebraicSpaces C S hS B)
 /-- The 2-morphism of Stacks 044S, constructed with its components. -/
 noncomputable def constructedTwoArrow
     (G : GroupoidInAlgebraicSpaces C S hS B) :
-    BasedFunctor.comp (associatedMap C S hS G.source.hom).val.hom
+    BasedFunctor.comp (associatedMap C S hS G.source.hom).1.hom
         (quotientStackProjection G) ⟶
-      BasedFunctor.comp (associatedMap C S hS G.target.hom).val.hom
+      BasedFunctor.comp (associatedMap C S hS G.target.hom).1.hom
         (quotientStackProjection G) := by
-  let F := BasedFunctor.comp (associatedMap C S hS G.source.hom).val.hom
+  let F := BasedFunctor.comp (associatedMap C S hS G.source.hom).1.hom
     (quotientStackProjection G)
-  let H := BasedFunctor.comp (associatedMap C S hS G.target.hom).val.hom
+  let H := BasedFunctor.comp (associatedMap C S hS G.target.hom).1.hom
     (quotientStackProjection G)
   let component : ∀ x : (fibredCategory C S hS G.arrows.obj).val.obj,
       F.obj x ⟶ H.obj x := fun x => by
         let xs := (CatFiberedInGroupoids.homFunctor
-          (associatedMap C S hS G.source.hom).val).obj x
+          (associatedMap C S hS G.source.hom).1).obj x
         let xt := (CatFiberedInGroupoids.homFunctor
-          (associatedMap C S hS G.target.hom).val).obj x
+          (associatedMap C S hS G.target.hom).1).obj x
         change (quotientStackProjection G).obj xs ⟶ (quotientStackProjection G).obj xt
         let hs := quotientStackProjection_obj G xs
         let ht := quotientStackProjection_obj G xt
@@ -513,8 +513,8 @@ noncomputable def constructedTwoArrow
     app := component
     naturality := by
       intro X Y f
-      let sMap := (associatedMap C S hS G.source.hom).val
-      let tMap := (associatedMap C S hS G.target.hom).val
+      let sMap := (associatedMap C S hS G.source.hom).1
+      let tMap := (associatedMap C S hS G.target.hom).1
       let fs := CatFiberedInGroupoids.homFunctor sMap
       let ft := CatFiberedInGroupoids.homFunctor tMap
       obtain ⟨gs, hgsBase, hgsArrow, hgsMap⟩ := quotientStackProjection_map G (fs.map f)
@@ -617,7 +617,7 @@ theorem constructedTwoArrow_app_heq
     (x : (fibredCategory C S hS G.arrows.obj).val.obj) :
     HEq ((constructedTwoArrow G).app x)
       ((pointwiseToQuotientStack G).map (directArrowAt G x)) := by
-  change HEq (eqToHom _ ≫ (pointwiseToQuotientStack G).map
+  show HEq (eqToHom _ ≫ (pointwiseToQuotientStack G).map
     (pointwiseArrowAt G x) ≫ eqToHom _) _
   rw [pointwiseArrowAt]
   simp only [Functor.map_comp, eqToHom_map, eqToHom_comp_heq_iff, comp_eqToHom_heq_iff]
@@ -633,7 +633,7 @@ theorem constructedTwoArrow_app
         ⟨x.base, G.target.hom.app (Opposite.op x.base) (Discrete.as x.fiber)⟩,
       g.base = 𝟙 x.base ∧
       (G.toGroupoidInFunctors.evaluationArrowEquiv
-        (Opposite.op x.base) _ _ g.fiber).val = Discrete.as x.fiber ∧
+        (Opposite.op x.base) _ _ g.fiber).1 = Discrete.as x.fiber ∧
       HEq ((constructedTwoArrow G).app x) ((pointwiseToQuotientStack G).map g) :=
   ⟨directArrowAt G x, rfl, directArrowAt_arrow G x, constructedTwoArrow_app_heq G x⟩
 
@@ -642,9 +642,9 @@ the 2-morphism and its description from one statement is what makes the descript
 the 2-morphism the definition below chooses. -/
 theorem exists_quotientStackTwoArrow
     (G : GroupoidInAlgebraicSpaces C S hS B) :
-    ∃ η : BasedFunctor.comp (associatedMap C S hS G.source.hom).val.hom
+    ∃ η : BasedFunctor.comp (associatedMap C S hS G.source.hom).1.hom
         (quotientStackProjection G) ⟶
-      BasedFunctor.comp (associatedMap C S hS G.target.hom).val.hom
+      BasedFunctor.comp (associatedMap C S hS G.target.hom).1.hom
         (quotientStackProjection G),
     ∀ x : (fibredCategory C S hS G.arrows.obj).val.obj,
     ∃ g : (⟨x.base, G.source.hom.app (Opposite.op x.base) (Discrete.as x.fiber)⟩ :
@@ -653,7 +653,7 @@ theorem exists_quotientStackTwoArrow
         ⟨x.base, G.target.hom.app (Opposite.op x.base) (Discrete.as x.fiber)⟩,
       g.base = 𝟙 x.base ∧
       (G.toGroupoidInFunctors.evaluationArrowEquiv
-        (Opposite.op x.base) _ _ g.fiber).val = Discrete.as x.fiber ∧
+        (Opposite.op x.base) _ _ g.fiber).1 = Discrete.as x.fiber ∧
       HEq (η.app x) ((pointwiseToQuotientStack G).map g) :=
   ⟨constructedTwoArrow G, constructedTwoArrow_app G⟩
 
@@ -664,9 +664,9 @@ groupoid arrows. -/
   stacks 04M7 "remark restating the 2-commutative square in the X-for-S_X notation"]
 noncomputable def quotientStackTwoArrow
     (G : GroupoidInAlgebraicSpaces C S hS B) :
-    BasedFunctor.comp (associatedMap C S hS G.source.hom).val.hom
+    BasedFunctor.comp (associatedMap C S hS G.source.hom).1.hom
         (quotientStackProjection G) ⟶
-      BasedFunctor.comp (associatedMap C S hS G.target.hom).val.hom
+      BasedFunctor.comp (associatedMap C S hS G.target.hom).1.hom
         (quotientStackProjection G) :=
   Classical.choose (exists_quotientStackTwoArrow G)
 
@@ -682,7 +682,7 @@ theorem quotientStackTwoArrow_app
         ⟨x.base, G.target.hom.app (Opposite.op x.base) (Discrete.as x.fiber)⟩,
       g.base = 𝟙 x.base ∧
       (G.toGroupoidInFunctors.evaluationArrowEquiv
-        (Opposite.op x.base) _ _ g.fiber).val = Discrete.as x.fiber ∧
+        (Opposite.op x.base) _ _ g.fiber).1 = Discrete.as x.fiber ∧
       HEq ((quotientStackTwoArrow G).app x) ((pointwiseToQuotientStack G).map g) :=
   Classical.choose_spec (exists_quotientStackTwoArrow G) x
 
@@ -695,18 +695,18 @@ theorem quotientStackTwoArrow_app_compose
     (G : GroupoidInAlgebraicSpaces C S hS B) {T : BigFppfOver C S hS}
     (a b : G.arrows.obj.obj (Opposite.op T))
     (h : G.source.hom.app (Opposite.op T) a = G.target.hom.app (Opposite.op T) b)
-    (hs : (BasedFunctor.comp (associatedMap C S hS G.source.hom).val.hom
+    (hs : (BasedFunctor.comp (associatedMap C S hS G.source.hom).1.hom
             (quotientStackProjection G)).toFunctor.obj
           ⟨T, Discrete.mk (G.toGroupoidInFunctors.compose (Opposite.op T) a b h)⟩ =
-        (BasedFunctor.comp (associatedMap C S hS G.source.hom).val.hom
+        (BasedFunctor.comp (associatedMap C S hS G.source.hom).1.hom
             (quotientStackProjection G)).toFunctor.obj ⟨T, Discrete.mk b⟩)
-    (hm : (BasedFunctor.comp (associatedMap C S hS G.target.hom).val.hom
+    (hm : (BasedFunctor.comp (associatedMap C S hS G.target.hom).1.hom
             (quotientStackProjection G)).toFunctor.obj ⟨T, Discrete.mk b⟩ =
-        (BasedFunctor.comp (associatedMap C S hS G.source.hom).val.hom
+        (BasedFunctor.comp (associatedMap C S hS G.source.hom).1.hom
             (quotientStackProjection G)).toFunctor.obj ⟨T, Discrete.mk a⟩)
-    (ht : (BasedFunctor.comp (associatedMap C S hS G.target.hom).val.hom
+    (ht : (BasedFunctor.comp (associatedMap C S hS G.target.hom).1.hom
             (quotientStackProjection G)).toFunctor.obj ⟨T, Discrete.mk a⟩ =
-        (BasedFunctor.comp (associatedMap C S hS G.target.hom).val.hom
+        (BasedFunctor.comp (associatedMap C S hS G.target.hom).1.hom
             (quotientStackProjection G)).toFunctor.obj
           ⟨T, Discrete.mk (G.toGroupoidInFunctors.compose (Opposite.op T) a b h)⟩) :
     (quotientStackTwoArrow G).app
@@ -718,9 +718,9 @@ theorem quotientStackTwoArrow_app_compose
   obtain ⟨gb, hgbb, hgba, hgbh⟩ := quotientStackTwoArrow_app G ⟨T, Discrete.mk b⟩
   obtain ⟨ga, hgab, hgaa, hgah⟩ := quotientStackTwoArrow_app G ⟨T, Discrete.mk a⟩
   have hcomp : G.toGroupoidInFunctors.source.app (Opposite.op T)
-        (G.toGroupoidInFunctors.evaluationArrowEquiv (Opposite.op T) _ _ ga.fiber).val =
+        (G.toGroupoidInFunctors.evaluationArrowEquiv (Opposite.op T) _ _ ga.fiber).1 =
       G.toGroupoidInFunctors.target.app (Opposite.op T)
-        (G.toGroupoidInFunctors.evaluationArrowEquiv (Opposite.op T) _ _ gb.fiber).val := by
+        (G.toGroupoidInFunctors.evaluationArrowEquiv (Opposite.op T) _ _ gb.fiber).1 := by
     rwa [hgaa, hgba]
   have hmul := pointwiseHom_eq_comp_of_arrow_compose G.toGroupoidInFunctors gb ga gc
     hgbb hgab hgcb h.symm
@@ -737,6 +737,9 @@ theorem quotientStackTwoArrow_app_compose
   rw [hc, hb, ha, hmul]
   simp only [Functor.map_comp, eqToHom_map]
   rfl
+
+add_to_stacks 04M7 "the two-commutative square of Stacks 044S, in the abbreviated notation \
+that writes U for the stack in sets associated to U" quotientStackTwoArrow
 
 end AlgebraicGeometry.Stack
 

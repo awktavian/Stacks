@@ -90,14 +90,14 @@ variable {B A : Type u} [CommRing B] [TopologicalSpace B] [CommRing A] (f : B �
 
 /-- The quotient transition map attached to the reflexive inclusion is the identity. -/
 theorem transitionMap_le_refl (J : WeakIdealOfDefinitionIndex B)
-    (h : (J.val : Ideal B) ≤ J.val) :
+    (h : (J.1 : Ideal B) ≤ J.1) :
     transitionMap f h = RingHom.id (A ⧸ extendedIdeal f J) :=
   Ideal.Quotient.factor_eq
 
 /-- The quotient transition maps attached to a chain of inclusions of weak ideals of definition
 compose. -/
 theorem transitionMap_comp {J K L : WeakIdealOfDefinitionIndex B}
-    (h₁ : (J.val : Ideal B) ≤ K.val) (h₂ : (K.val : Ideal B) ≤ L.val) :
+    (h₁ : (J.1 : Ideal B) ≤ K.1) (h₂ : (K.1 : Ideal B) ≤ L.1) :
     (transitionMap f h₂).comp (transitionMap f h₁) = transitionMap f (h₁.trans h₂) :=
   Ideal.Quotient.factor_comp _ _
 
@@ -132,7 +132,7 @@ transition map `A ⧸ KA → A ⧸ JA`. -/
 theorem extendedQuotientDiagram_map {J K : WeakIdeals B} (g : J ⟶ K) :
     (extendedQuotientDiagram f).map g =
       Spec.map (CommRingCat.ofHom (TopologicalRing.transitionMap f
-        (show ((OrderDual.ofDual K).val : Ideal B) ≤ (OrderDual.ofDual J).val from
+        (show ((OrderDual.ofDual K).1 : Ideal B) ≤ (OrderDual.ofDual J).1 from
           leOfHom g))) := rfl
 
 end Diagram
@@ -147,21 +147,21 @@ variable {B A : Type u} [CommRing B] [TopologicalSpace B] [IsTopologicalRing B]
 the square over an inclusion `K ⊆ J` of weak ideals of definition of `B` commutes. This is the
 compatibility condition in the definition of `TopologicalRing.CompletionOver`. -/
 theorem transitionMap_quotientKerProjectionRingEquiv
-    {J K : TopologicalRing.WeakIdealOfDefinitionIndex B} (h : (K.val : Ideal B) ≤ J.val)
-    (x : TopologicalRing.CompletionOver f ⧸ (kerProjectionIdeal f K).val) :
+    {J K : TopologicalRing.WeakIdealOfDefinitionIndex B} (h : (K.1 : Ideal B) ≤ J.1)
+    (x : TopologicalRing.CompletionOver f ⧸ (kerProjectionIdeal f K).1) :
     TopologicalRing.transitionMap f h (quotientKerProjectionRingEquiv f K x) =
       quotientKerProjectionRingEquiv f J
         (Ideal.Quotient.factor (kerProjectionIdeal_mono f h) x) := by
   obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective x
   rw [Ideal.Quotient.factor_mk, quotientKerProjectionRingEquiv_mk,
     quotientKerProjectionRingEquiv_mk]
-  exact a.property K J h
+  exact a.2 K J h
 
 /-- The inverse form of
 `AlgebraicGeometry.FormalSpace.transitionMap_quotientKerProjectionRingEquiv`: the quotient
 transition map of `A` is carried to the quotient transition map of the completion. -/
 theorem factor_comp_quotientKerProjectionRingEquiv_symm
-    {J K : TopologicalRing.WeakIdealOfDefinitionIndex B} (h : (K.val : Ideal B) ≤ J.val) :
+    {J K : TopologicalRing.WeakIdealOfDefinitionIndex B} (h : (K.1 : Ideal B) ≤ J.1) :
     (Ideal.Quotient.factor (kerProjectionIdeal_mono f h)).comp
         (quotientKerProjectionRingEquiv f K).symm.toRingHom =
       (quotientKerProjectionRingEquiv f J).symm.toRingHom.comp
@@ -193,8 +193,8 @@ theorem kerProjectionStageIso_naturality
     (BigAffineFppf.toScheme 𝔅 S hS).map ((kerProjectionDiagram f ⋙ E.diagram).map g) ≫
         (kerProjectionStageIso f E K).hom =
       (kerProjectionStageIso f E J).hom ≫ (extendedQuotientDiagram f).map g := by
-  have hle : ((OrderDual.ofDual K).val : Ideal B) ≤ (OrderDual.ofDual J).val := leOfHom g
-  change Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor (kerProjectionIdeal_mono f hle))) ≫
+  have hle : ((OrderDual.ofDual K).1 : Ideal B) ≤ (OrderDual.ofDual J).1 := leOfHom g
+  show Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor (kerProjectionIdeal_mono f hle))) ≫
         Spec.map (CommRingCat.ofHom
           (quotientKerProjectionRingEquiv f (OrderDual.ofDual K)).symm.toRingHom) =
       Spec.map (CommRingCat.ofHom

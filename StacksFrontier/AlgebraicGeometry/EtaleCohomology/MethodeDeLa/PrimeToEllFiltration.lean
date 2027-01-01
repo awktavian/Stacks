@@ -48,18 +48,18 @@ variable (ℓ : ℕ) (B : BigEtaleSite.{u})
 /-- The underlying sheaf of sets of a sheaf of `F_ℓ`-vector spaces, transported to the
 size-bounded small étale site. -/
 abbrev zmodRawSetSheaf (X : B.Scheme)
-    (G : Sheaf X.obj.smallEtaleTopology (ModuleCat.{u + 1} (ZMod ℓ))) :
-    Sheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1)) :=
+    (G : Sheaf X.1.smallEtaleTopology (ModuleCat.{u + 1} (ZMod ℓ))) :
+    Sheaf (SmallEtale.topology B X.1 X.2) (Type (u + 1)) :=
   (sheafCompose _ (forget AddCommGrpCat.{u + 1})).obj
-    ((toBoundedSite B X AddCommGrpCat.{u + 1}).obj ((forgetZMod ℓ X.obj).obj G))
+    ((toBoundedSite B X AddCommGrpCat.{u + 1}).obj ((forgetZMod ℓ X.1).obj G))
 
 /-- The transported underlying sheaf of sets is the transport of the underlying sheaf of sets. -/
 def zmodRawSetSheafIso (X : B.Scheme)
-    (G : Sheaf X.obj.smallEtaleTopology (ModuleCat.{u + 1} (ZMod ℓ))) :
+    (G : Sheaf X.1.smallEtaleTopology (ModuleCat.{u + 1} (ZMod ℓ))) :
     zmodRawSetSheaf ℓ B X G ≅ (toBoundedSite B X (Type (u + 1))).obj
       ((sheafCompose _ (forget (ModuleCat.{u + 1} (ZMod ℓ)))).obj G) :=
   eqToIso (congrArg (toBoundedSite B X (Type (u + 1))).obj
-    (sheafCompose_forget₂_forget.{u, u + 1} X.obj.smallEtaleTopology (ZMod ℓ) G))
+    (sheafCompose_forget₂_forget.{u, u + 1} X.1.smallEtaleTopology (ZMod ℓ) G))
 
 variable {B} {XS XT : B.Scheme} (fB : XT ⟶ XS) [Etale (B.inclusion.map fB)]
 
@@ -68,22 +68,22 @@ sets.** For an étale `f : T ⟶ S`, the transported underlying sheaf of sets of
 inverse image, on the size-bounded small étale sites, of that of `F`: on Mathlib's sites inverse
 image along an étale morphism is restriction, which commutes with forgetting the module
 structure, and inverse image commutes with the passage to the size-bounded sites. -/
-def zmodRawSetSheafPullbackIso (F : Sheaf XS.obj.smallEtaleTopology (ModuleCat.{u + 1} (ZMod ℓ))) :
+def zmodRawSetSheafPullbackIso (F : Sheaf XS.1.smallEtaleTopology (ModuleCat.{u + 1} (ZMod ℓ))) :
     zmodRawSetSheaf ℓ B XT ((smallEtalePullbackZMod.{0} ℓ (B.inclusion.map fB)).obj F) ≅
       (smallEtaleSheafPullbackType B fB).obj (zmodRawSetSheaf ℓ B XS F) := by
   let f := B.inclusion.map fB
   let W := (sheafCompose _ (forget (ModuleCat.{u + 1} (ZMod ℓ)))).obj F
   have : HasLimitsOfSize.{u, u} (Type (u + 1)) := inferInstance
-  let ES := SmallEtale.sheafEquiv B XS.obj XS.property (Type (u + 1))
-  let ET := SmallEtale.sheafEquiv B XT.obj XT.property (Type (u + 1))
+  let ES := SmallEtale.sheafEquiv B XS.1 XS.2 (Type (u + 1))
+  let ET := SmallEtale.sheafEquiv B XT.1 XT.2 (Type (u + 1))
   let LU := (Stacks.EtaleCohomology.smallEtaleBaseChange f).sheafPullback (Type (u + 1))
-    XS.obj.smallEtaleTopology XT.obj.smallEtaleTopology
+    XS.1.smallEtaleTopology XT.1.smallEtaleTopology
   let LB := smallEtaleSheafPullbackType B fB
   let c := SmallEtale.sheafEquivPullbackBaseChangeIso B fB (Type (u + 1))
     ((Stacks.EtaleCohomology.smallEtaleBaseChange f).sheafAdjunctionContinuous (Type (u + 1))
-      XS.obj.smallEtaleTopology XT.obj.smallEtaleTopology)
+      XS.1.smallEtaleTopology XT.1.smallEtaleTopology)
     ((AlgebraicGeometry.smallEtaleBaseChange B fB).sheafAdjunctionContinuous (Type (u + 1))
-      (SmallEtale.topology B XS.obj XS.property) (SmallEtale.topology B XT.obj XT.property))
+      (SmallEtale.topology B XS.1 XS.2) (SmallEtale.topology B XT.1 XT.2))
   let e₁ : zmodRawSetSheaf ℓ B XT ((smallEtalePullbackZMod.{0} ℓ f).obj F) ≅
       (toBoundedSite B XT (Type (u + 1))).obj (LU.obj W) :=
     zmodRawSetSheafIso ℓ B XT _ ≪≫
@@ -103,17 +103,16 @@ variable {ℓ} in
 the transported underlying sheaf of sets of a sheaf `G` of `F_ℓ`-vector spaces is finite locally
 constant, then `G` is a finite type locally constant sheaf of `F_ℓ`-vector spaces. -/
 theorem zmodFiniteTypeLocallyConstant_of_rawSetSheaf [NeZero ℓ] (X : B.Scheme)
-    (G : Sheaf X.obj.smallEtaleTopology (ModuleCat.{u + 1} (ZMod ℓ)))
-    (hG : IsFiniteLocallyConstant (SmallEtale.topology B X.obj X.property)
-        (zmodRawSetSheaf ℓ B X G)) :
-    zmodFiniteTypeLocallyConstant ℓ X.obj G := by
-  have h₁ : IsFiniteLocallyConstant (SmallEtale.topology B X.obj X.property)
+    (G : Sheaf X.1.smallEtaleTopology (ModuleCat.{u + 1} (ZMod ℓ)))
+    (hG : IsFiniteLocallyConstant (SmallEtale.topology B X.1 X.2) (zmodRawSetSheaf ℓ B X G)) :
+    zmodFiniteTypeLocallyConstant ℓ X.1 G := by
+  have h₁ : IsFiniteLocallyConstant (SmallEtale.topology B X.1 X.2)
       ((toBoundedSite B X (Type (u + 1))).obj
         ((sheafCompose _ (forget (ModuleCat.{u + 1} (ZMod ℓ)))).obj G)) :=
     (isFiniteLocallyConstantSetSheaf.{u, u + 1, u + 1} _).prop_of_iso
       (zmodRawSetSheafIso ℓ B X G) hG
-  have h₂ := (SmallEtale.isFiniteLocallyConstant_iff_toEtaleSite B X.obj X.property _).mpr h₁
-  have h₃ := isFiniteLocallyConstant_moduleSheaf_of_forget.{u, u + 1} X.obj.smallEtaleTopology
+  have h₂ := (SmallEtale.isFiniteLocallyConstant_iff_toEtaleSite B X.1 X.2 _).mpr h₁
+  have h₃ := isFiniteLocallyConstant_moduleSheaf_of_forget.{u, u + 1} X.1.smallEtaleTopology
     (ZMod ℓ) G h₂
   intro U
   obtain ⟨I, V, f, hcov, htriv⟩ := h₃.exists_finite_cover U
@@ -121,8 +120,8 @@ theorem zmodFiniteTypeLocallyConstant_of_rawSetSheaf [NeZero ℓ] (X : B.Scheme)
   obtain ⟨E, hE, he⟩ := htriv i
   exact ⟨E, (Stacks.GroupCohomology.moduleCat_isFG_iff_finite (ZMod ℓ) E).mpr hE, he⟩
 
-variable [NeZero ℓ] (F : Sheaf XS.obj.smallEtaleTopology (ModuleCat.{u + 1} (ZMod ℓ)))
-  (hF : zmodFiniteTypeLocallyConstant ℓ XS.obj F)
+variable [NeZero ℓ] (F : Sheaf XS.1.smallEtaleTopology (ModuleCat.{u + 1} (ZMod ℓ)))
+  (hF : zmodFiniteTypeLocallyConstant ℓ XS.1 F)
 
 /-- The finite object of the small étale site of `S` representing the transported underlying
 sheaf of sets of `F`. -/
@@ -147,7 +146,7 @@ include hF in
 /-- **The inverse image of a finite type locally constant sheaf of `F_ℓ`-vector spaces along an
 étale morphism is finite type locally constant.** -/
 theorem zmodFiniteTypeLocallyConstant_pullback :
-    zmodFiniteTypeLocallyConstant ℓ XT.obj
+    zmodFiniteTypeLocallyConstant ℓ XT.1
       ((smallEtalePullbackZMod.{0} ℓ (B.inclusion.map fB)).obj F) :=
   zmodFiniteTypeLocallyConstant_of_rawSetSheaf XT _
     ((isFiniteLocallyConstantSetSheaf.{u, u + 1, u + 1} _).prop_of_iso
@@ -168,7 +167,7 @@ def representingCoverPullbackIso :
       ((finiteSmallEtaleToFiniteLocallyConstant B XT).asEquivalence.unitIso.app
         ((finiteSmallEtaleBaseChange B fB).obj (zmodRepresentingObject ℓ F hF))).symm ≪≫
     MorphismProperty.Over.isoMk
-      (PreservesPullback.iso B.inclusion (zmodRepresentingObject ℓ F hF).obj.obj.hom fB)
+      (PreservesPullback.iso B.inclusion (zmodRepresentingObject ℓ F hF).1.obj.hom fB)
       (PreservesPullback.iso_hom_snd B.inclusion _ fB)
 
 /-! ### Monodromy along a finite étale cover -/
@@ -181,11 +180,11 @@ theorem pow_app_finiteEtaleBaseChange_eq_self {X Y : Scheme.{u}} [ConnectedSpace
     [ConnectedSpace Y] (f : X ⟶ Y) (x : GeometricPoint X) (V : FiniteEtaleOver Y)
     (σ : EtaleFundamentalGroup X x) (n : ℕ)
     (h : ∀ q : (finiteEtaleFiberFunctor (x.map f)).obj V,
-      (((etaleFundamentalGroupMap f x σ) ^ n).asIso.app V).hom q = q)
+      (((etaleFundamentalGroupMap f x σ) ^ n).app V).hom q = q)
     (p : (finiteEtaleFiberFunctor x).obj ((finiteEtaleBaseChange f).obj V)) :
-    ((σ ^ n).asIso.app ((finiteEtaleBaseChange f).obj V)).hom p = p := by
+    ((σ ^ n).app ((finiteEtaleBaseChange f).obj V)).hom p = p := by
   apply (finiteEtaleFiberProjectionEquiv f x V).injective
-  change finiteEtaleFiberProjection f x V _ = finiteEtaleFiberProjection f x V p
+  show finiteEtaleFiberProjection f x V _ = finiteEtaleFiberProjection f x V p
   rw [etaleFundamentalGroupMap_finiteEtaleFiberProjection, map_pow]
   exact h _
 
@@ -197,7 +196,7 @@ from the terminal cover of `X`, which every natural automorphism fixes. -/
 theorem etaleFundamentalGroupMap_app_lift {X Y : Scheme.{u}} [ConnectedSpace X]
     [ConnectedSpace Y] (f : X ⟶ Y) (x : GeometricPoint X) (V : FiniteEtaleOver Y)
     (i : X ⟶ V.left) (hi : i ≫ V.hom = f) (σ : EtaleFundamentalGroup X x) :
-    ((etaleFundamentalGroupMap f x σ).asIso.app V).hom
+    ((etaleFundamentalGroupMap f x σ).app V).hom
         ⟨x.hom ≫ i, by rw [Category.assoc, hi]; rfl⟩ =
       ⟨x.hom ≫ i, by rw [Category.assoc, hi]; rfl⟩ := by
   let W := (finiteEtaleBaseChange f).obj V
@@ -209,8 +208,8 @@ theorem etaleFundamentalGroupMap_app_lift {X Y : Scheme.{u}} [ConnectedSpace X]
   have hp₀ : finiteEtaleFiberProjection f x V p₀ =
       ⟨x.hom ≫ i, by rw [Category.assoc, hi]; rfl⟩ :=
     Subtype.ext ((Category.assoc _ _ _).trans (congrArg (x.hom ≫ ·) (pullback.lift_fst _ _ _)))
-  have hfix : (σ.asIso.app W).hom p₀ = p₀ := by
-    have hn := congrArg (fun g ↦ g pt) (σ.asIso.hom.naturality Δ)
+  have hfix : (σ.app W).hom p₀ = p₀ := by
+    have hn := congrArg (fun g ↦ g pt) (σ.hom.naturality Δ)
     simp only [types_comp_apply] at hn
     refine hn.trans ?_
     congr 1
@@ -250,27 +249,27 @@ cover representing `F`, then the inverse image of `F` on `T` is a successive ext
 of `Z/ℓZ`. The point `y₀` is a geometric point `t̄` of `T` lying over `s̄`, and the image of
 `π₁(T, t̄)` in `π₁(S, s̄)` fixes it. -/
 theorem exists_relSeries_constantRankOneStep_of_stabilizer (hℓ : ℓ.Prime) (XS : B.Scheme)
-    [ConnectedSpace XS.obj] (F : Sheaf XS.obj.smallEtaleTopology (ModuleCat.{u + 1} (ZMod ℓ)))
-    (hF : have : NeZero ℓ := ⟨hℓ.ne_zero⟩; zmodFiniteTypeLocallyConstant ℓ XS.obj F)
-    (T : FiniteEtaleOver XS.obj) [ConnectedSpace T.left] (t : GeometricPoint T.left)
+    [ConnectedSpace XS.1] (F : Sheaf XS.1.smallEtaleTopology (ModuleCat.{u + 1} (ZMod ℓ)))
+    (hF : have : NeZero ℓ := ⟨hℓ.ne_zero⟩; zmodFiniteTypeLocallyConstant ℓ XS.1 F)
+    (T : FiniteEtaleOver XS.1) [ConnectedSpace T.left] (t : GeometricPoint T.left)
     (hfix : have : NeZero ℓ := ⟨hℓ.ne_zero⟩
-      ∀ τ : EtaleFundamentalGroup XS.obj (t.map T.hom),
-        (τ.asIso.app T).hom ⟨t.hom, rfl⟩ = ⟨t.hom, rfl⟩ → ∃ k : ℕ,
+      ∀ τ : EtaleFundamentalGroup XS.1 (t.map T.hom),
+        (τ.app T).hom ⟨t.hom, rfl⟩ = ⟨t.hom, rfl⟩ → ∃ k : ℕ,
           ∀ q : (finiteEtaleFiberFunctor (t.map T.hom)).obj
             ((representingCover B XS).obj (zmodFibreSetSheaf ℓ B XS ⟨F, hF⟩)),
-            ((τ ^ (ℓ ^ k)).asIso.app _).hom q = q) :
+            ((τ ^ (ℓ ^ k)).app _).hom q = q) :
     ∃ X : RelSeries (ConstantRankOneStep.{0} ℓ ((smallEtalePullbackZMod.{0} ℓ T.hom).obj F)),
       IsZero (Subobject.underlying.obj X.head) ∧ IsIso X.last.arrow := by
   have : NeZero ℓ := ⟨hℓ.ne_zero⟩
   have : ConnectedSpace ((𝟭 Scheme).obj T.left) := ‹ConnectedSpace T.left›
-  have : ConnectedSpace ((Functor.fromPUnit XS.obj).obj T.right) := ‹ConnectedSpace XS.obj›
+  have : ConnectedSpace ((Functor.fromPUnit XS.1).obj T.right) := ‹ConnectedSpace XS.1›
   let XT : B.Scheme := ⟨T.left, finiteEtale_size_lt T⟩
   let fB : XT ⟶ XS := ObjectProperty.homMk T.hom
   have : Etale (B.inclusion.map fB) := T.prop.2
   refine exists_relSeries_constantRankOneStep_of_monodromy (B := B) (X := XT) (x := t) hℓ _
     (zmodFiniteTypeLocallyConstant_pullback ℓ fB F hF) _
     (representingCoverPullbackIso ℓ fB F hF) fun σ ↦ ?_
-  have h₁ := etaleFundamentalGroupMap_app_lift (X := T.left) (Y := XS.obj) T.hom t T (𝟙 T.left)
+  have h₁ := etaleFundamentalGroupMap_app_lift (X := T.left) (Y := XS.1) T.hom t T (𝟙 T.left)
     (Category.id_comp _) σ
   have e : (⟨t.hom ≫ 𝟙 T.left, by rw [Category.assoc, Category.id_comp]; rfl⟩ :
       (finiteEtaleFiberFunctor (t.map T.hom)).obj T) = ⟨t.hom, rfl⟩ :=
@@ -285,35 +284,35 @@ omit [NeZero ℓ] in
 of `exists_relSeries_constantRankOneStep_of_stabilizer` in which the point `y₀` is given in the
 geometric fibre of `T` at `s̄`, rather than as a geometric point of `T`. -/
 private theorem exists_relSeries_constantRankOneStep_of_fiberStabilizer (hℓ : ℓ.Prime)
-    (XS : B.Scheme) [ConnectedSpace XS.obj]
-    (F : Sheaf XS.obj.smallEtaleTopology (ModuleCat.{u + 1} (ZMod ℓ)))
-    (hF : have : NeZero ℓ := ⟨hℓ.ne_zero⟩; zmodFiniteTypeLocallyConstant ℓ XS.obj F)
-    (T : FiniteEtaleOver XS.obj) [ConnectedSpace T.left] (s : GeometricPoint XS.obj)
+    (XS : B.Scheme) [ConnectedSpace XS.1]
+    (F : Sheaf XS.1.smallEtaleTopology (ModuleCat.{u + 1} (ZMod ℓ)))
+    (hF : have : NeZero ℓ := ⟨hℓ.ne_zero⟩; zmodFiniteTypeLocallyConstant ℓ XS.1 F)
+    (T : FiniteEtaleOver XS.1) [ConnectedSpace T.left] (s : GeometricPoint XS.1)
     (y₀ : (finiteEtaleFiberFunctor s).obj T)
     (hfix : have : NeZero ℓ := ⟨hℓ.ne_zero⟩
-      ∀ τ : EtaleFundamentalGroup XS.obj s, (τ.asIso.app T).hom y₀ = y₀ → ∃ k : ℕ,
+      ∀ τ : EtaleFundamentalGroup XS.1 s, (τ.app T).hom y₀ = y₀ → ∃ k : ℕ,
         ∀ q : (finiteEtaleFiberFunctor s).obj
           ((representingCover B XS).obj (zmodFibreSetSheaf ℓ B XS ⟨F, hF⟩)),
-          ((τ ^ (ℓ ^ k)).asIso.app _).hom q = q) :
+          ((τ ^ (ℓ ^ k)).app _).hom q = q) :
     ∃ X : RelSeries (ConstantRankOneStep.{0} ℓ ((smallEtalePullbackZMod.{0} ℓ T.hom).obj F)),
       IsZero (Subobject.underlying.obj X.head) ∧ IsIso X.last.arrow := by
   have : NeZero ℓ := ⟨hℓ.ne_zero⟩
-  let t : GeometricPoint T.left := { residueField := s.residueField, hom := y₀.val }
+  let t : GeometricPoint T.left := { residueField := s.residueField, hom := y₀.1 }
   have hts : s = t.map T.hom := by
-    change s = GeometricPoint.mk s.residueField (y₀.val ≫ T.hom)
-    rw [y₀.property]
+    show s = GeometricPoint.mk s.residueField (y₀.1 ≫ T.hom)
+    rw [y₀.2]
     rfl
-  have key : ∀ (s' : GeometricPoint XS.obj) (h : s = s') (τ : EtaleFundamentalGroup XS.obj s'),
-      (τ.asIso.app T).hom (h ▸ y₀) = h ▸ y₀ → ∃ k : ℕ,
+  have key : ∀ (s' : GeometricPoint XS.1) (h : s = s') (τ : EtaleFundamentalGroup XS.1 s'),
+      (τ.app T).hom (h ▸ y₀) = h ▸ y₀ → ∃ k : ℕ,
         ∀ q : (finiteEtaleFiberFunctor s').obj
           ((representingCover B XS).obj (zmodFibreSetSheaf ℓ B XS ⟨F, hF⟩)),
-          ((τ ^ (ℓ ^ k)).asIso.app _).hom q = q := by
+          ((τ ^ (ℓ ^ k)).app _).hom q = q := by
     intro s' h
     subst h
     exact hfix
-  have hval : ∀ (s₁ s₂ : GeometricPoint XS.obj) (h : s₁ = s₂)
+  have hval : ∀ (s₁ s₂ : GeometricPoint XS.1) (h : s₁ = s₂)
       (y : (finiteEtaleFiberFunctor s₁).obj T),
-      HEq (h ▸ y : (finiteEtaleFiberFunctor s₂).obj T).val y.val := by
+      HEq (h ▸ y : (finiteEtaleFiberFunctor s₂).obj T).1 y.1 := by
     intro s₁ s₂ h y
     subst h
     rfl
@@ -331,17 +330,17 @@ the geometric fibre of the cover representing `F`. Then the finite étale cover 
 attached to `π₁(S, s̄)/U` is of degree prime to `ℓ`, and the inverse image of `F` on `T` is a
 successive extension of copies of `Z/ℓZ`. -/
 private theorem exists_primeToEll_finiteEtale_relSeries_of_openSubgroup (hℓ : ℓ.Prime)
-    (XS : B.Scheme) [ConnectedSpace XS.obj]
-    (F : Sheaf XS.obj.smallEtaleTopology (ModuleCat.{u + 1} (ZMod ℓ)))
-    (hF : have : NeZero ℓ := ⟨hℓ.ne_zero⟩; zmodFiniteTypeLocallyConstant ℓ XS.obj F)
-    (s : GeometricPoint XS.obj) (U : OpenSubgroup (EtaleFundamentalGroup XS.obj s))
+    (XS : B.Scheme) [ConnectedSpace XS.1]
+    (F : Sheaf XS.1.smallEtaleTopology (ModuleCat.{u + 1} (ZMod ℓ)))
+    (hF : have : NeZero ℓ := ⟨hℓ.ne_zero⟩; zmodFiniteTypeLocallyConstant ℓ XS.1 F)
+    (s : GeometricPoint XS.1) (U : OpenSubgroup (EtaleFundamentalGroup XS.1 s))
     (hU : ¬ ℓ ∣ U.toSubgroup.index)
     (hfix : have : NeZero ℓ := ⟨hℓ.ne_zero⟩
       ∀ σ ∈ U.toSubgroup, ∃ k : ℕ,
         ∀ q : (finiteEtaleFiberFunctor s).obj
           ((representingCover B XS).obj (zmodFibreSetSheaf ℓ B XS ⟨F, hF⟩)),
-          ((σ ^ (ℓ ^ k)).asIso.app _).hom q = q) :
-    ∃ (T : Scheme.{u}) (f : T ⟶ XS.obj) (d : ℕ), IsFinite f ∧ Etale f ∧
+          ((σ ^ (ℓ ^ k)).app _).hom q = q) :
+    ∃ (T : Scheme.{u}) (f : T ⟶ XS.1) (d : ℕ), IsFinite f ∧ Etale f ∧
       Stacks.Morphisms.IsFiniteLocallyFreeOfRank f d ∧ ¬ ℓ ∣ d ∧
       ∃ X : RelSeries (ConstantRankOneStep.{0} ℓ ((smallEtalePullbackZMod.{0} ℓ f).obj F)),
         IsZero (Subobject.underlying.obj X.head) ∧ IsIso X.last.arrow := by
@@ -349,24 +348,24 @@ private theorem exists_primeToEll_finiteEtale_relSeries_of_openSubgroup (hℓ : 
   -- the cover `T` attached to `π₁(S, s̄)/U`
   obtain ⟨T, φ, hφ⟩ := exists_finiteEtaleOver_quotient_fiber_equiv s U
   set y₀ := φ.symm
-    ((1 : EtaleFundamentalGroup XS.obj s) : EtaleFundamentalGroup XS.obj s ⧸ U.toSubgroup)
-  have hφy₀ : φ y₀ = ((1 : EtaleFundamentalGroup XS.obj s) :
-      EtaleFundamentalGroup XS.obj s ⧸ U.toSubgroup) := φ.apply_symm_apply _
-  have htrans : ∀ z, ∃ σ : EtaleFundamentalGroup XS.obj s, σ • y₀ = z := by
+    ((1 : EtaleFundamentalGroup XS.1 s) : EtaleFundamentalGroup XS.1 s ⧸ U.toSubgroup)
+  have hφy₀ : φ y₀ = ((1 : EtaleFundamentalGroup XS.1 s) :
+      EtaleFundamentalGroup XS.1 s ⧸ U.toSubgroup) := φ.apply_symm_apply _
+  have htrans : ∀ z, ∃ σ : EtaleFundamentalGroup XS.1 s, σ • y₀ = z := by
     intro z
     obtain ⟨a, ha⟩ := QuotientGroup.mk_surjective (φ z)
     refine ⟨a, φ.injective ?_⟩
     rw [hφ, hφy₀, ← ha]
-    change ((a * 1 : EtaleFundamentalGroup XS.obj s) :
-      EtaleFundamentalGroup XS.obj s ⧸ U.toSubgroup) = _
+    show ((a * 1 : EtaleFundamentalGroup XS.1 s) :
+      EtaleFundamentalGroup XS.1 s ⧸ U.toSubgroup) = _
     rw [mul_one]
-  have hstab : ∀ σ : EtaleFundamentalGroup XS.obj s, σ • y₀ = y₀ → σ ∈ U.toSubgroup := by
+  have hstab : ∀ σ : EtaleFundamentalGroup XS.1 s, σ • y₀ = y₀ → σ ∈ U.toSubgroup := by
     intro σ hσ
     have h1 : σ • φ y₀ = φ y₀ := by rw [← hφ, hσ]
     rw [hφy₀] at h1
-    have h2 : ((σ * 1 : EtaleFundamentalGroup XS.obj s) :
-        EtaleFundamentalGroup XS.obj s ⧸ U.toSubgroup) =
-          ((1 : EtaleFundamentalGroup XS.obj s) : _) := h1
+    have h2 : ((σ * 1 : EtaleFundamentalGroup XS.1 s) :
+        EtaleFundamentalGroup XS.1 s ⧸ U.toSubgroup) =
+          ((1 : EtaleFundamentalGroup XS.1 s) : _) := h1
     rw [mul_one] at h2
     have h3 : σ⁻¹ * 1 ∈ U.toSubgroup := QuotientGroup.eq.mp h2
     rw [mul_one] at h3
@@ -402,7 +401,7 @@ theorem exists_primeToEll_finiteEtale_relSeries_constantRankOneStep {ℓ : ℕ} 
   obtain ⟨s⟩ : Nonempty (GeometricPoint S) := ⟨S.algClosedPoint p⟩
   let B := BigEtaleSite.containing S
   let XS : B.Scheme := ⟨S, BigEtaleSite.contains_containing S⟩
-  have : ConnectedSpace XS.obj := inferInstanceAs (ConnectedSpace S)
+  have : ConnectedSpace XS.1 := inferInstanceAs (ConnectedSpace S)
   let Xc : FiniteEtaleOver S := (representingCover B XS).obj (zmodFibreSetSheaf ℓ B XS ⟨F, hF⟩)
   -- the monodromy group on the fibre of the representing cover, and an `ℓ`-Sylow subgroup
   let ρ : EtaleFundamentalGroup S s →* Equiv.Perm ((finiteEtaleFiberFunctor s).obj Xc) :=
@@ -419,12 +418,12 @@ theorem exists_primeToEll_finiteEtale_relSeries_constantRankOneStep {ℓ : ℕ} 
       Subgroup.isOpen_mono hle (isOpen_ker_toPermHom_finiteEtaleFiber s Xc)⟩
   refine exists_primeToEll_finiteEtale_relSeries_of_openSubgroup hℓ XS F hF s U ?_ ?_
   -- the degree is the index of the Sylow subgroup, which is prime to `ℓ`
-  · change ¬ ℓ ∣ ((H : Subgroup Gρ).comap rb).index
+  · show ¬ ℓ ∣ ((H : Subgroup Gρ).comap rb).index
     rw [Subgroup.index_comap_of_surjective _ ρ.rangeRestrict_surjective]
     exact H.not_dvd_index
   -- the stabiliser condition
   · intro _ τ hτ
-    obtain ⟨k, hk⟩ := H.isPGroup ⟨rb τ, hτ⟩
+    obtain ⟨k, hk⟩ := H.isPGroup' ⟨rb τ, hτ⟩
     refine ⟨k, fun q ↦ ?_⟩
     have h1 : rb (τ ^ (ℓ ^ k)) = 1 := by
       rw [map_pow]

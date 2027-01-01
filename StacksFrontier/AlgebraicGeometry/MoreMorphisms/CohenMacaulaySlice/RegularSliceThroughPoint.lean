@@ -79,18 +79,18 @@ theorem exists_affineOpen_regularImmersion_flat_of_isRegular_fiber
       ((f.fiber (f x)).presheaf.stalk (f.asFiber x))
       (List.ofFn fun i : Fin r =>
         ((f.fiberι (f x)).stalkMap (f.asFiber x)).hom ((f.fiberι_asFiber x).symm ▸ h i))) :
-    ∃ (U : X.affineOpens) (hx : x ∈ U.val) (a : Fin r → Γ(U.val.toScheme, ⊤)),
-      let y : U.val.toScheme := ⟨x, hx⟩
-      let I : U.val.toScheme.IdealSheafData :=
+    ∃ (U : X.affineOpens) (hx : x ∈ U.1) (a : Fin r → Γ(U.1.toScheme, ⊤)),
+      let y : U.1.toScheme := ⟨x, hx⟩
+      let I : U.1.toScheme.IdealSheafData :=
         Scheme.IdealSheafData.ofIdealTop (Ideal.ofList (List.ofFn a))
-      (∀ i : Fin r, (U.val.ι.stalkMap y).hom ((show U.val.ι y = x by rfl).symm ▸ h i) =
-          U.val.toScheme.presheaf.germ ⊤ y (by trivial) (a i)) ∧
+      (∀ i : Fin r, (U.1.ι.stalkMap y).hom ((show U.1.ι y = x by rfl).symm ▸ h i) =
+          U.1.toScheme.presheaf.germ ⊤ y (by trivial) (a i)) ∧
       y ∈ I.support ∧
       IsRegularImmersion I.subschemeι ∧
-      Flat (I.subschemeι ≫ U.val.ι ≫ f) ∧
-      LocallyOfFinitePresentation (I.subschemeι ≫ U.val.ι ≫ f) ∧
+      Flat (I.subschemeι ≫ U.1.ι ≫ f) ∧
+      LocallyOfFinitePresentation (I.subschemeι ≫ U.1.ι ≫ f) ∧
       ∀ (S' : Scheme.{u}) (g : S' ⟶ S),
-        IsRegularImmersion (pullback.snd I.subschemeι (pullback.fst (U.val.ι ≫ f) g)) :=
+        IsRegularImmersion (pullback.snd I.subschemeι (pullback.fst (U.1.ι ≫ f) g)) :=
   exists_affineOpen_regularImmersion_of_isRegular_fiber statement063I statement063W f x h hflat
     hregular
 

@@ -124,7 +124,7 @@ theorem bijective_toSpanSingleton_span {t : T} (ht : ∀ r : R, r • t = 0 → 
   constructor
   · exact fun r r' hrr' ↦ injective_smul_of_ne_zero ht (congrArg Subtype.val hrr')
   · intro x
-    obtain ⟨r, hr⟩ := Submodule.mem_span_singleton.mp x.property
+    obtain ⟨r, hr⟩ := Submodule.mem_span_singleton.mp x.2
     exact ⟨r, Subtype.ext hr⟩
 
 /-- **The `R`-multiples of a non-torsion element form an invertible submodule**: it is free of
@@ -180,14 +180,14 @@ theorem spanCoord_mul {t : T} (ht : ∀ (n : ℕ) (r : R), r • t ^ n = 0 → r
     (hlm : (l : T) * m ∈ Submodule.span R {t ^ (i + j)}) :
     spanCoord ht (i + j) ⟨(l : T) * m, hlm⟩ = spanCoord ht i l * spanCoord ht j m := by
   refine spanCoord_eq_of_smul ht (i + j) _ _ ?_
-  change (spanCoord ht i l * spanCoord ht j m) • t ^ (i + j) = (l : T) * (m : T)
+  show (spanCoord ht i l * spanCoord ht j m) • t ^ (i + j) = (l : T) * (m : T)
   rw [pow_add, ← smul_mul_smul_comm, spanCoord_smul ht i l, spanCoord_smul ht j m]
 
 /-- **The coordinate of the unit in degree zero is one.** -/
 theorem spanCoord_one {t : T} (ht : ∀ (n : ℕ) (r : R), r • t ^ n = 0 → r = 0)
     (h0 : (1 : T) ∈ Submodule.span R {t ^ 0}) : spanCoord ht 0 ⟨1, h0⟩ = 1 := by
   refine spanCoord_eq_of_smul ht 0 _ 1 ?_
-  change (1 : R) • t ^ 0 = (1 : T)
+  show (1 : R) • t ^ 0 = (1 : T)
   rw [pow_zero, one_smul]
 
 variable {A : Type u} [CommRing A] [Algebra R A]

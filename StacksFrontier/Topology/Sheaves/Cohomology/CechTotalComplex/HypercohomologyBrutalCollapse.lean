@@ -70,7 +70,7 @@ theorem isZero_hypercohomology_singlePlus_of_lt (F : SheafOfModules.{u} (ringShe
 theorem isZero_hypercohomology_singlePlus_of_isZero {F : SheafOfModules.{u} (ringSheaf O)}
     (hF : IsZero F) (p n : ℤ) : IsZero (hypercohomology O (singlePlus O F p) n) :=
   isZero_hypercohomology_of_isZero_X O _ (fun q => by
-    change IsZero (((HomologicalComplex.single _ (up ℤ) p).obj F).X q)
+    show IsZero (((HomologicalComplex.single _ (up ℤ) p).obj F).X q)
     by_cases hq : q = p
     · subst hq
       exact hF.of_iso (HomologicalComplex.singleObjXSelf (up ℤ) q F)
@@ -89,7 +89,7 @@ variable (L : CochainComplex (SheafOfModules.{u} (ringSheaf O)) ℤ)
 /-- The brutal truncation `σ^{≥p}L` has zero terms as soon as `L` vanishes in degrees `≥ p`. -/
 theorem isZero_truncPlus_X {p : ℤ} (h : ∀ q, p ≤ q → IsZero (L.X q)) (q : ℤ) :
     IsZero ((truncPlus O L p).obj.X q) := by
-  change IsZero ((L.stupidTrunc (embeddingUpIntGE p)).X q)
+  show IsZero ((L.stupidTrunc (embeddingUpIntGE p)).X q)
   by_cases hq : p ≤ q
   · exact (h q hq).of_iso (stupidTruncGEXIso L p q hq)
   · exact CochainComplex.isZero_of_isStrictlyGE (L.stupidTrunc (embeddingUpIntGE p)) p q
@@ -207,11 +207,13 @@ theorem truncSC_f (p : ℤ) : (truncSC O L p).f = truncPlusMap O L (show p ≤ p
 /-- The comparisons of the tower compose. -/
 theorem stupidTruncGEMapLE_comp {a b c : ℤ} (hab : a ≤ b) (hbc : b ≤ c) :
     stupidTruncGEMapLE L hbc ≫ stupidTruncGEMapLE L hab = stupidTruncGEMapLE L (hab.trans hbc) := by
+  have := mono_ιStupidTrunc L (embeddingUpIntGE a)
   apply (cancel_mono (HomologicalComplex.ιStupidTrunc L (embeddingUpIntGE a))).1
   rw [Category.assoc, stupidTruncGEMapLE_ι, stupidTruncGEMapLE_ι, stupidTruncGEMapLE_ι]
 
 /-- The comparison of the tower from a truncation to itself is the identity. -/
 theorem stupidTruncGEMapLE_refl (a : ℤ) : stupidTruncGEMapLE L (le_refl a) = 𝟙 _ := by
+  have := mono_ιStupidTrunc L (embeddingUpIntGE a)
   apply (cancel_mono (HomologicalComplex.ιStupidTrunc L (embeddingUpIntGE a))).1
   rw [stupidTruncGEMapLE_ι, Category.id_comp]
 

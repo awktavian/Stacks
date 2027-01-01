@@ -148,9 +148,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 stalk map of the underlying morphism of schemes, transported along the equality of the
 distinguished points. -/
 def neighborhoodStalkMap {V U : ElementaryEtaleNeighborhood B S hS X hX x} (f : V ⟶ U) :
-    U.scheme.left.obj.presheaf.stalk U.point ⟶ V.scheme.left.obj.presheaf.stalk V.point :=
-  (U.scheme.left.obj.presheaf.stalkCongr (.of_eq f.map_point.symm)).hom ≫
-    (f.hom.left.hom.stalkMap V.point)
+    U.scheme.left.1.presheaf.stalk U.point ⟶ V.scheme.left.1.presheaf.stalk V.point :=
+  (U.scheme.left.1.presheaf.stalkCongr (.of_eq f.map_point.symm)).hom ≫
+    (f.hom.left.1.stalkMap V.point)
 
 /-- The homomorphism of local rings induced by a morphism of elementary étale neighborhoods is
 local. -/
@@ -165,32 +165,30 @@ theorem neighborhoodStalkMap_isLocalHom
 /-- An open subscheme of the scheme of an elementary étale neighborhood, as an object of the
 chosen big site over the base. -/
 @[reducible] def openRestrictionScheme (U : ElementaryEtaleNeighborhood B S hS X hX x)
-    (W : U.scheme.left.obj.Opens) : BigFppfOver B S hS :=
+    (W : U.scheme.left.1.Opens) : BigFppfOver B S hS :=
   Over.mk ((ObjectProperty.homMk W.ι :
-      (⟨W.toScheme,
-          (Scheme.size_coe_opens_le U.scheme.left.obj W).trans_lt U.scheme.left.property⟩ :
+      (⟨W.toScheme, (Scheme.size_coe_opens_le U.scheme.left.1 W).trans_lt U.scheme.left.2⟩ :
         B.Schemes) ⟶ U.scheme.left) ≫ U.scheme.hom)
 
 /-- The open immersion of an open subscheme of an elementary étale neighborhood into that
 neighborhood. -/
 def openRestrictionMap (U : ElementaryEtaleNeighborhood B S hS X hX x)
-    (W : U.scheme.left.obj.Opens) :
+    (W : U.scheme.left.1.Opens) :
     openRestrictionScheme B S hS X hX x U W ⟶ U.scheme :=
   Over.homMk (ObjectProperty.homMk W.ι :
-      (⟨W.toScheme,
-          (Scheme.size_coe_opens_le U.scheme.left.obj W).trans_lt U.scheme.left.property⟩ :
+      (⟨W.toScheme, (Scheme.size_coe_opens_le U.scheme.left.1 W).trans_lt U.scheme.left.2⟩ :
         B.Schemes) ⟶ U.scheme.left)
     (by simp [openRestrictionScheme])
 
 /-- A pointed open subscheme of an elementary étale neighborhood is again an elementary étale
 neighborhood of the same point of the algebraic space. -/
 @[reducible] def openRestrictionNeighborhood (U : ElementaryEtaleNeighborhood B S hS X hX x)
-    (W : U.scheme.left.obj.Opens) (hW : U.point ∈ W) :
+    (W : U.scheme.left.1.Opens) (hW : U.point ∈ W) :
     ElementaryEtaleNeighborhood B S hS X hX x := by
   let p : W.toScheme := ⟨U.point, hW⟩
   let e := W.ι.residueFieldMap p
   have hcontained : B.Contains (Spec (.of (W.toScheme.residueField p))) := by
-    have eSpec : Spec (.of (U.scheme.left.obj.residueField U.point)) ≅
+    have eSpec : Spec (.of (U.scheme.left.1.residueField U.point)) ≅
         Spec (.of (W.toScheme.residueField p)) :=
       (asIso (Scheme.Spec.map e.op)).symm
     change (Spec (.of (W.toScheme.residueField p))).size < B.cutoff
@@ -204,32 +202,32 @@ neighborhood of the same point of the algebraic space. -/
     change Etale W.ι
     infer_instance
   · let V := openRestrictionScheme B S hS X hX x U W
-    let q : V.left.obj := ⟨U.point, hW⟩
+    let q : V.left.1 := ⟨U.point, hW⟩
     have hp : W.ι p = U.point := rfl
-    let c := U.scheme.left.obj.residueFieldCongr hp
-    let e' : CommRingCat.of (U.scheme.left.obj.residueField U.point) ⟶
+    let c := U.scheme.left.1.residueFieldCongr hp
+    let e' : CommRingCat.of (U.scheme.left.1.residueField U.point) ⟶
         CommRingCat.of (W.toScheme.residueField p) := c.inv ≫ e
-    have hcontainedV : B.Contains (Spec (.of (V.left.obj.residueField q))) := by
+    have hcontainedV : B.Contains (Spec (.of (V.left.1.residueField q))) := by
       change B.Contains (Spec (.of (W.toScheme.residueField p)))
       exact hcontained
     let rV := residueFieldMap B S hS V q hcontainedV
     let rU := residueFieldMap B S hS U.scheme U.point U.residueField_contained
     let Vres := residueFieldObject B S hS V q hcontainedV
     let Ures := residueFieldObject B S hS U.scheme U.point U.residueField_contained
-    have hCongr : Spec.map c.inv ≫ U.scheme.left.obj.fromSpecResidueField U.point =
-        U.scheme.left.obj.fromSpecResidueField (W.ι p) := by
+    have hCongr : Spec.map c.inv ≫ U.scheme.left.1.fromSpecResidueField U.point =
+        U.scheme.left.1.fromSpecResidueField (W.ι p) := by
       have h := Scheme.residueFieldCongr_fromSpecResidueField hp
       calc
-        Spec.map c.inv ≫ U.scheme.left.obj.fromSpecResidueField U.point =
+        Spec.map c.inv ≫ U.scheme.left.1.fromSpecResidueField U.point =
             Spec.map c.inv ≫
-              (Spec.map c.hom ≫ U.scheme.left.obj.fromSpecResidueField (W.ι p)) := by rw [← h]
+              (Spec.map c.hom ≫ U.scheme.left.1.fromSpecResidueField (W.ι p)) := by rw [← h]
         _ = (Spec.map c.inv ≫ Spec.map c.hom) ≫
-            U.scheme.left.obj.fromSpecResidueField (W.ι p) := by rw [Category.assoc]
-        _ = U.scheme.left.obj.fromSpecResidueField (W.ι p) := by simp [c]
+            U.scheme.left.1.fromSpecResidueField (W.ι p) := by rw [Category.assoc]
+        _ = U.scheme.left.1.fromSpecResidueField (W.ι p) := by simp [c]
     have hmap : Spec.map e' = Spec.map e ≫ Spec.map c.inv := by
       dsimp [e']
       rw [← Spec.map_comp]
-    have hfactorScheme : Spec.map e' ≫ U.scheme.left.obj.fromSpecResidueField U.point =
+    have hfactorScheme : Spec.map e' ≫ U.scheme.left.1.fromSpecResidueField U.point =
         W.toScheme.fromSpecResidueField p ≫ W.ι := by
       rw [hmap, Category.assoc, hCongr]
       exact Scheme.Hom.SpecMap_residueFieldMap_fromSpecResidueField (f := W.ι) p
@@ -240,21 +238,21 @@ neighborhood of the same point of the algebraic space. -/
       change B.inclusion.map g₀ ≫ _ = _
       dsimp [g₀, ObjectProperty.homMk]
       change Spec.map e' ≫ _ = _
-      exact congrArg (fun k ↦ k ≫ U.scheme.hom.hom) hfactorScheme)
+      exact congrArg (fun k ↦ k ≫ U.scheme.hom.1) hfactorScheme)
     have hfactor : rV ≫ openRestrictionMap B S hS X hX x U W = g ≫ rU := by
       apply Over.OverMorphism.ext
       apply B.inclusion.map_injective
       dsimp [Vres, Ures, residueFieldObject]
       dsimp [rV, rU, g, g₀, residueFieldMap]
       change W.toScheme.fromSpecResidueField q ≫ W.ι =
-        Spec.map e' ≫ U.scheme.left.obj.fromSpecResidueField U.point
+        Spec.map e' ≫ U.scheme.left.1.fromSpecResidueField U.point
       exact hfactorScheme.symm
     let pV : FieldValuedPoint B S hS (yoneda.obj V) :=
-      ⟨V.left.obj.residueField q, hcontainedV, V.left.obj.fromSpecResidueField q ≫ V.hom.hom,
+      ⟨V.left.1.residueField q, hcontainedV, V.left.1.fromSpecResidueField q ≫ V.hom.1,
         residueFieldMap B S hS V q hcontainedV⟩
     let pU : FieldValuedPoint B S hS (yoneda.obj U.scheme) :=
-      ⟨U.scheme.left.obj.residueField U.point, U.residueField_contained,
-        U.scheme.left.obj.fromSpecResidueField U.point ≫ U.scheme.hom.hom,
+      ⟨U.scheme.left.1.residueField U.point, U.residueField_contained,
+        U.scheme.left.1.fromSpecResidueField U.point ≫ U.scheme.hom.1,
         residueFieldMap B S hS U.scheme U.point U.residueField_contained⟩
     have hdom : FieldValuedPoint.Dominates B S hS (yoneda.obj U.scheme)
         (FieldValuedPoint.map B S hS (yoneda.obj V)
@@ -293,32 +291,32 @@ neighborhood of the same point of the algebraic space. -/
         (presheafPoint B S hS V q hcontainedV)) = x
     rw [hclasses, U.map_point]
   · let V := openRestrictionScheme B S hS X hX x U W
-    let q : V.left.obj := ⟨U.point, hW⟩
+    let q : V.left.1 := ⟨U.point, hW⟩
     have hp : W.ι p = U.point := rfl
-    let c := U.scheme.left.obj.residueFieldCongr hp
-    let e' : CommRingCat.of (U.scheme.left.obj.residueField U.point) ⟶
+    let c := U.scheme.left.1.residueFieldCongr hp
+    let e' : CommRingCat.of (U.scheme.left.1.residueField U.point) ⟶
         CommRingCat.of (W.toScheme.residueField p) := c.inv ≫ e
-    have hcontainedV : B.Contains (Spec (.of (V.left.obj.residueField q))) := by
+    have hcontainedV : B.Contains (Spec (.of (V.left.1.residueField q))) := by
       change B.Contains (Spec (.of (W.toScheme.residueField p)))
       exact hcontained
     let rV := residueFieldMap B S hS V q hcontainedV
     let rU := residueFieldMap B S hS U.scheme U.point U.residueField_contained
     let Vres := residueFieldObject B S hS V q hcontainedV
     let Ures := residueFieldObject B S hS U.scheme U.point U.residueField_contained
-    have hCongr : Spec.map c.inv ≫ U.scheme.left.obj.fromSpecResidueField U.point =
-        U.scheme.left.obj.fromSpecResidueField (W.ι p) := by
+    have hCongr : Spec.map c.inv ≫ U.scheme.left.1.fromSpecResidueField U.point =
+        U.scheme.left.1.fromSpecResidueField (W.ι p) := by
       have h := Scheme.residueFieldCongr_fromSpecResidueField hp
       calc
-        Spec.map c.inv ≫ U.scheme.left.obj.fromSpecResidueField U.point =
+        Spec.map c.inv ≫ U.scheme.left.1.fromSpecResidueField U.point =
             Spec.map c.inv ≫
-              (Spec.map c.hom ≫ U.scheme.left.obj.fromSpecResidueField (W.ι p)) := by rw [← h]
+              (Spec.map c.hom ≫ U.scheme.left.1.fromSpecResidueField (W.ι p)) := by rw [← h]
         _ = (Spec.map c.inv ≫ Spec.map c.hom) ≫
-            U.scheme.left.obj.fromSpecResidueField (W.ι p) := by rw [Category.assoc]
-        _ = U.scheme.left.obj.fromSpecResidueField (W.ι p) := by simp [c]
+            U.scheme.left.1.fromSpecResidueField (W.ι p) := by rw [Category.assoc]
+        _ = U.scheme.left.1.fromSpecResidueField (W.ι p) := by simp [c]
     have hmap : Spec.map e' = Spec.map e ≫ Spec.map c.inv := by
       dsimp [e']
       rw [← Spec.map_comp]
-    have hfactorScheme : Spec.map e' ≫ U.scheme.left.obj.fromSpecResidueField U.point =
+    have hfactorScheme : Spec.map e' ≫ U.scheme.left.1.fromSpecResidueField U.point =
         W.toScheme.fromSpecResidueField p ≫ W.ι := by
       rw [hmap, Category.assoc, hCongr]
       exact Scheme.Hom.SpecMap_residueFieldMap_fromSpecResidueField (f := W.ι) p
@@ -329,7 +327,7 @@ neighborhood of the same point of the algebraic space. -/
       change B.inclusion.map g₀ ≫ _ = _
       dsimp [g₀, ObjectProperty.homMk]
       change Spec.map e' ≫ _ = _
-      exact congrArg (fun k ↦ k ≫ U.scheme.hom.hom) hfactorScheme)
+      exact congrArg (fun k ↦ k ≫ U.scheme.hom.1) hfactorScheme)
     have : IsIso e' := by
       dsimp [e']
       infer_instance
@@ -357,7 +355,7 @@ neighborhood of the same point of the algebraic space. -/
       dsimp [Vres, Ures, residueFieldObject]
       dsimp [rV, rU, g, g₀, residueFieldMap]
       change W.toScheme.fromSpecResidueField q ≫ W.ι =
-        Spec.map e' ≫ U.scheme.left.obj.fromSpecResidueField U.point
+        Spec.map e' ≫ U.scheme.left.1.fromSpecResidueField U.point
       exact hfactorScheme.symm
     have : Mono (yoneda.map g) := inferInstance
     have : Mono (yoneda.map rU ≫ U.toSpace) := U.mono_residueField
@@ -381,10 +379,10 @@ neighborhood of the same point of the algebraic space. -/
 /-- The morphism of elementary étale neighborhoods given by an inclusion of pointed open
 subschemes of a fixed neighborhood. -/
 def openRestrictionNeighborhoodHom (U : ElementaryEtaleNeighborhood B S hS X hX x)
-    {W W' : U.scheme.left.obj.Opens} (hWW' : W ≤ W') (hW : U.point ∈ W) (hW' : U.point ∈ W') :
+    {W W' : U.scheme.left.1.Opens} (hWW' : W ≤ W') (hW : U.point ∈ W) (hW' : U.point ∈ W') :
     openRestrictionNeighborhood B S hS X hX x U W hW ⟶
       openRestrictionNeighborhood B S hS X hX x U W' hW' := by
-  let f₀ : W.toScheme ⟶ W'.toScheme := U.scheme.left.obj.homOfLE hWW'
+  let f₀ : W.toScheme ⟶ W'.toScheme := U.scheme.left.1.homOfLE hWW'
   let f₁ : (openRestrictionScheme B S hS X hX x U W).left ⟶
       (openRestrictionScheme B S hS X hX x U W').left := ObjectProperty.homMk f₀
   let f : (openRestrictionNeighborhood B S hS X hX x U W hW).scheme ⟶
@@ -416,20 +414,20 @@ def openRestrictionNeighborhoodHom (U : ElementaryEtaleNeighborhood B S hS X hX 
 /-- The morphism of elementary étale neighborhoods which a morphism of neighborhoods induces
 between the restrictions to a pointed open subscheme and to its preimage. -/
 def openRestrictionNeighborhoodMap {V U : ElementaryEtaleNeighborhood B S hS X hX x} (f : V ⟶ U)
-    (W : U.scheme.left.obj.Opens) (hW : U.point ∈ W) :
+    (W : U.scheme.left.1.Opens) (hW : U.point ∈ W) :
     openRestrictionNeighborhood B S hS X hX x V
-      (f.hom.left.hom ⁻¹ᵁ W) (by
-        change f.hom.left.hom V.point ∈ W
+      (f.hom.left.1 ⁻¹ᵁ W) (by
+        change f.hom.left.1 V.point ∈ W
         rw [f.map_point]
         exact hW) ⟶ openRestrictionNeighborhood B S hS X hX x U W hW := by
-  let Wv : V.scheme.left.obj.Opens := f.hom.left.hom ⁻¹ᵁ W
+  let Wv : V.scheme.left.1.Opens := f.hom.left.1 ⁻¹ᵁ W
   have hWv : V.point ∈ Wv := by
-    change f.hom.left.hom V.point ∈ W
+    change f.hom.left.1 V.point ∈ W
     rw [f.map_point]
     exact hW
   let Rv := openRestrictionScheme B S hS X hX x V Wv
   let Ru := openRestrictionScheme B S hS X hX x U W
-  let k₀ : Wv.toScheme ⟶ W.toScheme := f.hom.left.hom ∣_ W
+  let k₀ : Wv.toScheme ⟶ W.toScheme := f.hom.left.1 ∣_ W
   let k₁ : Rv.left ⟶ Ru.left := ObjectProperty.homMk k₀
   have hbase : f.hom.left ≫ U.scheme.hom = V.scheme.hom := f.hom.w
   have hbaseScheme : B.inclusion.map f.hom.left ≫ B.inclusion.map U.scheme.hom =
@@ -438,9 +436,9 @@ def openRestrictionNeighborhoodMap {V U : ElementaryEtaleNeighborhood B S hS X h
     apply B.inclusion.map_injective
     dsimp [Rv, Ru, k₁, ObjectProperty.homMk, openRestrictionScheme]
     calc
-      k₀ ≫ (W.ι ≫ U.scheme.hom.hom) = (k₀ ≫ W.ι) ≫ U.scheme.hom.hom := by rw [Category.assoc]
-      _ = (Wv.ι ≫ f.hom.left.hom) ≫ U.scheme.hom.hom := by rw [morphismRestrict_ι]
-      _ = Wv.ι ≫ (f.hom.left.hom ≫ U.scheme.hom.hom) := by rw [Category.assoc]
+      k₀ ≫ (W.ι ≫ U.scheme.hom.1) = (k₀ ≫ W.ι) ≫ U.scheme.hom.1 := by rw [Category.assoc]
+      _ = (Wv.ι ≫ f.hom.left.1) ≫ U.scheme.hom.1 := by rw [morphismRestrict_ι]
+      _ = Wv.ι ≫ (f.hom.left.1 ≫ U.scheme.hom.1) := by rw [Category.assoc]
       _ = Wv.ι ≫ (B.inclusion.map f.hom.left ≫ B.inclusion.map U.scheme.hom) := rfl
       _ = Wv.ι ≫ B.inclusion.map V.scheme.hom := by rw [hbaseScheme]
       _ = _ := rfl)
@@ -449,7 +447,7 @@ def openRestrictionNeighborhoodMap {V U : ElementaryEtaleNeighborhood B S hS X h
     apply Over.OverMorphism.ext
     apply B.inclusion.map_injective
     dsimp [k, k₁, Rv, Ru, ObjectProperty.homMk, openRestrictionMap, openRestrictionScheme]
-    change k₀ ≫ W.ι = Wv.ι ≫ f.hom.left.hom
+    change k₀ ≫ W.ι = Wv.ι ≫ f.hom.left.1
     exact morphismRestrict_ι _ _
   refine ⟨k, ?_, ?_⟩
   · change yoneda.map k ≫ (yoneda.map (openRestrictionMap B S hS X hX x U W) ≫ U.toSpace) =
@@ -467,8 +465,8 @@ def openRestrictionNeighborhoodMap {V U : ElementaryEtaleNeighborhood B S hS X h
   change k₀ (⟨V.point, hWv⟩ : Wv.toScheme) = ⟨U.point, hW⟩
   apply Subtype.ext
   dsimp [Wv] at hWv ⊢
-  change ((f.hom.left.hom ∣_ W) (⟨V.point, hWv⟩ : (f.hom.left.hom ⁻¹ᵁ W).toScheme)).val = U.point
-  exact (morphismRestrict_base_coe f.hom.left.hom W ⟨V.point, hWv⟩).trans f.map_point
+  change ((f.hom.left.1 ∣_ W) (⟨V.point, hWv⟩ : (f.hom.left.1 ⁻¹ᵁ W).toScheme)).1 = U.point
+  exact (morphismRestrict_base_coe f.hom.left.1 W ⟨V.point, hWv⟩).trans f.map_point
 
 /-! ### Sections over a pointed open subscheme and the henselian local ring -/
 
@@ -477,8 +475,8 @@ neighborhood into the henselian local ring: the canonical homomorphism of that o
 viewed as an elementary étale neighborhood. -/
 def openRestrictionSectionHom (hDecent : IsDecentSpace B S hS X)
     (U : ElementaryEtaleNeighborhood B S hS X hX x)
-    (W : U.scheme.left.obj.Opens) (hW : U.point ∈ W) :
-    U.scheme.left.obj.presheaf.obj (op W) →+*
+    (W : U.scheme.left.1.Opens) (hW : U.point ∈ W) :
+    U.scheme.left.1.presheaf.obj (op W) →+*
       (henselianLocalRing B S hS X hX x hDecent : Type (u + 1)) :=
   (sectionHom B S hS X hX x hDecent
       (op (openRestrictionNeighborhood B S hS X hX x U W hW))).comp
@@ -514,59 +512,59 @@ private theorem sectionHom_eq_of_map_eq (hDecent : IsDecentSpace B S hS X)
 henselian local ring. -/
 theorem openRestrictionSectionHom_naturality (hDecent : IsDecentSpace B S hS X)
     (U : ElementaryEtaleNeighborhood B S hS X hX x)
-    {W W' : U.scheme.left.obj.Opens} (hWW' : W ≤ W') (hW : U.point ∈ W) (hW' : U.point ∈ W')
-    (s : U.scheme.left.obj.presheaf.obj (op W')) :
+    {W W' : U.scheme.left.1.Opens} (hWW' : W ≤ W') (hW : U.point ∈ W) (hW' : U.point ∈ W')
+    (s : U.scheme.left.1.presheaf.obj (op W')) :
     openRestrictionSectionHom B S hS X hX x hDecent U W hW
-        (U.scheme.left.obj.presheaf.map (homOfLE hWW').op s) =
+        (U.scheme.left.1.presheaf.map (homOfLE hWW').op s) =
       openRestrictionSectionHom B S hS X hX x hDecent U W' hW' s := by
   let f := openRestrictionNeighborhoodHom B S hS X hX x U hWW' hW hW'
   unfold openRestrictionSectionHom
   refine sectionHom_eq_of_map_eq B S hS X hX x hDecent f ?_
-  let f₀ : W.toScheme ⟶ W'.toScheme := U.scheme.left.obj.homOfLE hWW'
+  let f₀ : W.toScheme ⟶ W'.toScheme := U.scheme.left.1.homOfLE hWW'
   change f₀.appTop.hom (W'.topIso.inv.hom s) =
-    W.topIso.inv.hom ((U.scheme.left.obj.presheaf.map (homOfLE hWW').op).hom s)
-  exact (congrArg (fun k ↦ k s) (opens_topIso_homOfLE U.scheme.left.obj hWW')).symm
+    W.topIso.inv.hom ((U.scheme.left.1.presheaf.map (homOfLE hWW').op).hom s)
+  exact (congrArg (fun k ↦ k s) (opens_topIso_homOfLE U.scheme.left.1 hWW')).symm
 
 /-- Pulling a section back along a morphism of elementary étale neighborhoods does not change
 its image in the henselian local ring. -/
 theorem openRestrictionSectionHom_map (hDecent : IsDecentSpace B S hS X)
     {V U : ElementaryEtaleNeighborhood B S hS X hX x} (f : V ⟶ U)
-    (W : U.scheme.left.obj.Opens) (hW : U.point ∈ W)
-    (s : U.scheme.left.obj.presheaf.obj (op W)) :
-    openRestrictionSectionHom B S hS X hX x hDecent V (f.hom.left.hom ⁻¹ᵁ W)
-        (by change f.hom.left.hom V.point ∈ W; rw [f.map_point]; exact hW)
-        (f.hom.left.hom.app W s) =
+    (W : U.scheme.left.1.Opens) (hW : U.point ∈ W)
+    (s : U.scheme.left.1.presheaf.obj (op W)) :
+    openRestrictionSectionHom B S hS X hX x hDecent V (f.hom.left.1 ⁻¹ᵁ W)
+        (by change f.hom.left.1 V.point ∈ W; rw [f.map_point]; exact hW)
+        (f.hom.left.1.app W s) =
       openRestrictionSectionHom B S hS X hX x hDecent U W hW s := by
-  let Wv : V.scheme.left.obj.Opens := f.hom.left.hom ⁻¹ᵁ W
+  let Wv : V.scheme.left.1.Opens := f.hom.left.1 ⁻¹ᵁ W
   have hWv : V.point ∈ Wv := by
-    change f.hom.left.hom V.point ∈ W
+    show f.hom.left.1 V.point ∈ W
     rw [f.map_point]
     exact hW
-  let fr : Wv.toScheme ⟶ W.toScheme := f.hom.left.hom ∣_ W
-  have hApp : Wv.topIso.inv.hom (f.hom.left.hom.app W s) = fr.appTop (W.topIso.inv.hom s) := by
-    have hsquare := (arrowResLEAppIso f.hom.left.hom W Wv le_rfl).hom.w
-    have hsquare' : W.topIso.hom ≫ f.hom.left.hom.appLE W Wv le_rfl =
-        (f.hom.left.hom.resLE W Wv le_rfl).appTop ≫ Wv.topIso.hom := hsquare
+  let fr : Wv.toScheme ⟶ W.toScheme := f.hom.left.1 ∣_ W
+  have hApp : Wv.topIso.inv.hom (f.hom.left.1.app W s) = fr.appTop (W.topIso.inv.hom s) := by
+    have hsquare := (arrowResLEAppIso f.hom.left.1 W Wv le_rfl).hom.w
+    have hsquare' : W.topIso.hom ≫ f.hom.left.1.appLE W Wv le_rfl =
+        (f.hom.left.1.resLE W Wv le_rfl).appTop ≫ Wv.topIso.hom := hsquare
     have hU : W.topIso.hom ≫ W.topIso.inv = 𝟙 _ := Iso.hom_inv_id _
     have hV : Wv.topIso.hom ≫ Wv.topIso.inv = 𝟙 _ := Iso.hom_inv_id _
-    have hcomp : f.hom.left.hom.appLE W Wv le_rfl ≫ Wv.topIso.inv =
-        W.topIso.inv ≫ (f.hom.left.hom.resLE W Wv le_rfl).appTop := by
+    have hcomp : f.hom.left.1.appLE W Wv le_rfl ≫ Wv.topIso.inv =
+        W.topIso.inv ≫ (f.hom.left.1.resLE W Wv le_rfl).appTop := by
       apply (cancel_epi W.topIso.hom).1
       calc
-        W.topIso.hom ≫ (f.hom.left.hom.appLE W Wv le_rfl ≫ Wv.topIso.inv) =
-            (W.topIso.hom ≫ f.hom.left.hom.appLE W Wv le_rfl) ≫ Wv.topIso.inv := by
+        W.topIso.hom ≫ (f.hom.left.1.appLE W Wv le_rfl ≫ Wv.topIso.inv) =
+            (W.topIso.hom ≫ f.hom.left.1.appLE W Wv le_rfl) ≫ Wv.topIso.inv := by
               rw [Category.assoc]
-        _ = ((f.hom.left.hom.resLE W Wv le_rfl).appTop ≫ Wv.topIso.hom) ≫ Wv.topIso.inv := by
+        _ = ((f.hom.left.1.resLE W Wv le_rfl).appTop ≫ Wv.topIso.hom) ≫ Wv.topIso.inv := by
           rw [hsquare']
-        _ = (f.hom.left.hom.resLE W Wv le_rfl).appTop := by
+        _ = (f.hom.left.1.resLE W Wv le_rfl).appTop := by
           rw [Category.assoc, hV, Category.comp_id]
-        _ = (W.topIso.hom ≫ W.topIso.inv) ≫ (f.hom.left.hom.resLE W Wv le_rfl).appTop := by
+        _ = (W.topIso.hom ≫ W.topIso.inv) ≫ (f.hom.left.1.resLE W Wv le_rfl).appTop := by
           rw [hU, Category.id_comp]
-    have happ : f.hom.left.hom.app W = f.hom.left.hom.appLE W Wv le_rfl := by
-      simpa [Wv] using (Scheme.Hom.app_eq_appLE f.hom.left.hom (U := W))
-    have hfr : fr = f.hom.left.hom.resLE W Wv le_rfl :=
-      (Scheme.Hom.resLE_eq_morphismRestrict f.hom.left.hom (U := W)).symm
-    have hcomp' : f.hom.left.hom.app W ≫ Wv.topIso.inv = W.topIso.inv ≫ fr.appTop := by
+    have happ : f.hom.left.1.app W = f.hom.left.1.appLE W Wv le_rfl := by
+      simpa [Wv] using (Scheme.Hom.app_eq_appLE f.hom.left.1 (U := W))
+    have hfr : fr = f.hom.left.1.resLE W Wv le_rfl :=
+      (Scheme.Hom.resLE_eq_morphismRestrict f.hom.left.1 (U := W)).symm
+    have hcomp' : f.hom.left.1.app W ≫ Wv.topIso.inv = W.topIso.inv ≫ fr.appTop := by
       rw [happ, hfr]
       exact hcomp
     exact congrArg (fun k ↦ k s) hcomp'
@@ -578,7 +576,7 @@ theorem openRestrictionSectionHom_map (hDecent : IsDecentSpace B S hS X)
 neighborhood, whose colimit is the local ring at the distinguished point. -/
 def openNhdsSections (U : ElementaryEtaleNeighborhood B S hS X hX x) :
     (TopologicalSpace.OpenNhds U.point)ᵒᵖ ⥤ CommRingCat.{u} :=
-  (TopologicalSpace.OpenNhds.inclusion U.point).op ⋙ U.scheme.left.obj.presheaf
+  (TopologicalSpace.OpenNhds.inclusion U.point).op ⋙ U.scheme.left.1.presheaf
 
 /-- The homomorphisms into the henselian local ring attached to the pointed open subschemes of
 an elementary étale neighborhood are compatible with restriction. -/
@@ -586,11 +584,10 @@ theorem openRestrictionSectionHom_compatible (hDecent : IsDecentSpace B S hS X)
     (U : ElementaryEtaleNeighborhood B S hS X hX x)
     {j j' : (TopologicalSpace.OpenNhds U.point)ᵒᵖ} (f : j ⟶ j')
     (a : (openNhdsSections B S hS X hX x U).obj j) :
-    openRestrictionSectionHom B S hS X hX x hDecent U j'.unop.val j'.unop.property
+    openRestrictionSectionHom B S hS X hX x hDecent U j'.unop.1 j'.unop.2
         ((openNhdsSections B S hS X hX x U).map f a) =
-      openRestrictionSectionHom B S hS X hX x hDecent U j.unop.val j.unop.property a :=
-  openRestrictionSectionHom_naturality B S hS X hX x hDecent U f.unop.le j'.unop.property
-    j.unop.property a
+      openRestrictionSectionHom B S hS X hX x hDecent U j.unop.1 j.unop.2 a :=
+  openRestrictionSectionHom_naturality B S hS X hX x hDecent U f.unop.le j'.unop.2 j.unop.2 a
 
 /-- The comparison of the local ring of an elementary étale neighborhood at its distinguished
 point with the presentation of that colimit as a quotient of a prequotient. -/
@@ -605,10 +602,10 @@ neighborhood at its distinguished point into the henselian local ring of the alg
 @[stacks 0EMY "the canonical map from the stalk of an elementary étale neighbourhood"]
 def stalkToHenselianLocalRing (hDecent : IsDecentSpace B S hS X)
     (U : ElementaryEtaleNeighborhood B S hS X hX x) :
-    U.scheme.left.obj.presheaf.stalk U.point →+*
+    U.scheme.left.1.presheaf.stalk U.point →+*
       (henselianLocalRing B S hS X hX x hDecent : Type (u + 1)) :=
   (descColimit (openNhdsSections B S hS X hX x U)
-      (fun j ↦ openRestrictionSectionHom B S hS X hX x hDecent U j.unop.val j.unop.property)
+      (fun j ↦ openRestrictionSectionHom B S hS X hX x hDecent U j.unop.1 j.unop.2)
       (fun f a ↦ openRestrictionSectionHom_compatible B S hS X hX x hDecent U f a)).comp
     (openNhdsSectionsColimitIso B S hS X hX x U).commRingCatIsoToRingEquiv.toRingHom
 
@@ -616,7 +613,7 @@ def stalkToHenselianLocalRing (hDecent : IsDecentSpace B S hS X)
 neighborhood at its distinguished point. -/
 abbrev stalkAlgebra (hDecent : IsDecentSpace B S hS X)
     (U : ElementaryEtaleNeighborhood B S hS X hX x) :
-    Algebra (U.scheme.left.obj.presheaf.stalk U.point)
+    Algebra (U.scheme.left.1.presheaf.stalk U.point)
       (henselianLocalRing B S hS X hX x hDecent : Type (u + 1)) :=
   (stalkToHenselianLocalRing B S hS X hX x hDecent U).toAlgebra
 
@@ -625,10 +622,10 @@ subscheme to the canonical image of that section in the henselian local ring. -/
 @[stacks 0EMY "the canonical map on germs over a pointed open"]
 theorem stalkToHenselianLocalRing_openGerm (hDecent : IsDecentSpace B S hS X)
     (U : ElementaryEtaleNeighborhood B S hS X hX x)
-    (W : U.scheme.left.obj.Opens) (hW : U.point ∈ W)
-    (s : U.scheme.left.obj.presheaf.obj (op W)) :
+    (W : U.scheme.left.1.Opens) (hW : U.point ∈ W)
+    (s : U.scheme.left.1.presheaf.obj (op W)) :
     stalkToHenselianLocalRing B S hS X hX x hDecent U
-        (U.scheme.left.obj.presheaf.germ W U.point hW s) =
+        (U.scheme.left.1.presheaf.germ W U.point hW s) =
       openRestrictionSectionHom B S hS X hX x hDecent U W hW s := by
   have hι : colimit.ι (openNhdsSections B S hS X hX x U)
         (op (⟨W, hW⟩ : TopologicalSpace.OpenNhds U.point)) ≫
@@ -638,7 +635,7 @@ theorem stalkToHenselianLocalRing_openGerm (hDecent : IsDecentSpace B S hS X)
     IsColimit.comp_coconePointUniqueUpToIso_hom _ _ _
   exact congrArg
     (descColimit (openNhdsSections B S hS X hX x U)
-      (fun j ↦ openRestrictionSectionHom B S hS X hX x hDecent U j.unop.val j.unop.property)
+      (fun j ↦ openRestrictionSectionHom B S hS X hX x hDecent U j.unop.1 j.unop.2)
       (fun f a ↦ openRestrictionSectionHom_compatible B S hS X hX x hDecent U f a))
     (ConcreteCategory.congr_hom hι s)
 
@@ -653,21 +650,21 @@ def openRestrictionNeighborhoodToOriginal (U : ElementaryEtaleNeighborhood B S h
 sections. -/
 theorem openRestrictionSectionHom_top (hDecent : IsDecentSpace B S hS X)
     (U : ElementaryEtaleNeighborhood B S hS X hX x)
-    (s : U.scheme.left.obj.presheaf.obj (op ⊤)) :
+    (s : U.scheme.left.1.presheaf.obj (op ⊤)) :
     openRestrictionSectionHom B S hS X hX x hDecent U ⊤ (by simp) s =
       sectionHom B S hS X hX x hDecent (op U) s := by
   refine sectionHom_eq_of_map_eq B S hS X hX x hDecent
     (openRestrictionNeighborhoodToOriginal B S hS X hX x U) ?_
-  change (⊤ : U.scheme.left.obj.Opens).ι.appTop s = (⊤ : U.scheme.left.obj.Opens).topIso.inv s
+  change (⊤ : U.scheme.left.1.Opens).ι.appTop s = (⊤ : U.scheme.left.1.Opens).topIso.inv s
   simp only [Scheme.Opens.ι_appTop, Scheme.Opens.topIso_inv]
   congr 2
 
 /-- The canonical homomorphism sends the germ of a global section of the scheme of a neighborhood
 to the canonical image of that section in the henselian local ring. -/
 private theorem stalkToHenselianLocalRing_germ_top (hDecent : IsDecentSpace B S hS X)
-    (U : ElementaryEtaleNeighborhood B S hS X hX x) (s : U.scheme.left.obj.presheaf.obj (op ⊤)) :
+    (U : ElementaryEtaleNeighborhood B S hS X hX x) (s : U.scheme.left.1.presheaf.obj (op ⊤)) :
     stalkToHenselianLocalRing B S hS X hX x hDecent U
-        (U.scheme.left.obj.presheaf.germ ⊤ U.point (Set.mem_univ _) s) =
+        (U.scheme.left.1.presheaf.germ ⊤ U.point (Set.mem_univ _) s) =
       sectionHom B S hS X hX x hDecent (op U) s :=
   (stalkToHenselianLocalRing_openGerm B S hS X hX x hDecent U ⊤ (Set.mem_univ _) s).trans
     (openRestrictionSectionHom_top B S hS X hX x hDecent U s)
@@ -693,22 +690,22 @@ theorem stalkToHenselianLocalRing_naturality (hDecent : IsDecentSpace B S hS X)
         (neighborhoodStalkMap B S hS X hX x f).hom =
       stalkToHenselianLocalRing B S hS X hX x hDecent U := by
   ext z
-  obtain ⟨W, hW, s, rfl⟩ := U.scheme.left.obj.presheaf.exists_germ_eq z
-  let Wv := f.hom.left.hom ⁻¹ᵁ W
+  obtain ⟨W, hW, s, rfl⟩ := U.scheme.left.1.presheaf.exists_germ_eq z
+  let Wv := f.hom.left.1 ⁻¹ᵁ W
   have hWv : V.point ∈ Wv := by
-    change f.hom.left.hom V.point ∈ W
+    show f.hom.left.1 V.point ∈ W
     rw [f.map_point]
     exact hW
   have hstalk : neighborhoodStalkMap B S hS X hX x f
-      (U.scheme.left.obj.presheaf.germ W U.point hW s) =
-        V.scheme.left.obj.presheaf.germ Wv V.point hWv (f.hom.left.hom.app W s) := by
-    have hmem : f.hom.left.hom V.point ∈ W := by rw [f.map_point]; exact hW
+      (U.scheme.left.1.presheaf.germ W U.point hW s) =
+        V.scheme.left.1.presheaf.germ Wv V.point hWv (f.hom.left.1.app W s) := by
+    have hmem : f.hom.left.1 V.point ∈ W := by rw [f.map_point]; exact hW
     calc
-      _ = f.hom.left.hom.stalkMap V.point
-          (U.scheme.left.obj.presheaf.germ W (f.hom.left.hom V.point) hmem s) :=
-            stalkMap_stalkCongr_germ f.hom.left.hom V.point U.point f.map_point W hW hmem s
-      _ = V.scheme.left.obj.presheaf.germ Wv V.point hWv (f.hom.left.hom.app W s) :=
-            Scheme.Hom.germ_stalkMap_apply (f := f.hom.left.hom) W V.point hmem s
+      _ = f.hom.left.1.stalkMap V.point
+          (U.scheme.left.1.presheaf.germ W (f.hom.left.1 V.point) hmem s) :=
+            stalkMap_stalkCongr_germ f.hom.left.1 V.point U.point f.map_point W hW hmem s
+      _ = V.scheme.left.1.presheaf.germ Wv V.point hWv (f.hom.left.1.app W s) :=
+            Scheme.Hom.germ_stalkMap_apply (f := f.hom.left.1) W V.point hmem s
   rw [RingHom.comp_apply, hstalk,
     stalkToHenselianLocalRing_openGerm B S hS X hX x hDecent V Wv hWv,
     stalkToHenselianLocalRing_openGerm B S hS X hX x hDecent U W hW]
@@ -720,12 +717,12 @@ the canonical homomorphism on germs over every pointed open subneighborhood. -/
 theorem stalkToHenselianLocalRing_germ (hDecent : IsDecentSpace B S hS X)
     (U V : ElementaryEtaleNeighborhood B S hS X hX x) (f : V ⟶ U)
     [IsIso (neighborhoodStalkMap B S hS X hX x f)]
-    (s : V.scheme.left.obj.presheaf.obj (op ⊤)) :
+    (s : V.scheme.left.1.presheaf.obj (op ⊤)) :
     stalkToHenselianLocalRing B S hS X hX x hDecent U
         ((inv (neighborhoodStalkMap B S hS X hX x f)).hom
-          ((V.scheme.left.obj.presheaf.germ ⊤ V.point (Set.mem_univ _)).hom s)) =
+          ((V.scheme.left.1.presheaf.germ ⊤ V.point (Set.mem_univ _)).hom s)) =
       sectionHom B S hS X hX x hDecent (op V) s := by
-  let g := (V.scheme.left.obj.presheaf.germ ⊤ V.point (Set.mem_univ _)).hom s
+  let g := (V.scheme.left.1.presheaf.germ ⊤ V.point (Set.mem_univ _)).hom s
   have h := congrArg (fun φ : _ →+* _ ↦ φ ((inv (neighborhoodStalkMap B S hS X hX x f)).hom g))
     (stalkToHenselianLocalRing_naturality B S hS X hX x hDecent f)
   rw [RingHom.comp_apply] at h
@@ -754,7 +751,7 @@ theorem henselianLocalRing_isLocalRing (hDecent : IsDecentSpace B S hS X) :
   let H := henselianLocalRing B S hS X hX x hDecent
   have hnontrivial (j : (ElementaryEtaleNeighborhood B S hS X hX x)ᵒᵖ) :
       Nontrivial (D.obj j) :=
-    (((j.unop.scheme.left.obj.presheaf.germ ⊤ j.unop.point (Set.mem_univ _)).hom).comp
+    (((j.unop.scheme.left.1.presheaf.germ ⊤ j.unop.point (Set.mem_univ _)).hom).comp
       ULift.ringEquiv.toRingHom).domain_nontrivial
   let : Nontrivial H := by
     apply nontrivial_of_ne (0 : H) 1
@@ -770,7 +767,7 @@ theorem henselianLocalRing_isLocalRing (hDecent : IsDecentSpace B S hS X) :
   obtain ⟨j, s, hs⟩ := Concrete.isColimit_exists_rep D (colimit.isColimit D) a
   change (colimit.ι D j).hom s = a at hs
   rw [← hs]
-  let g := j.unop.scheme.left.obj.presheaf.germ ⊤ j.unop.point (Set.mem_univ _)
+  let g := j.unop.scheme.left.1.presheaf.germ ⊤ j.unop.point (Set.mem_univ _)
   have hg : stalkToHenselianLocalRing B S hS X hX x hDecent j.unop (g s.down) =
       (colimit.ι D j).hom s :=
     stalkToHenselianLocalRing_germ_top B S hS X hX x hDecent j.unop s.down
@@ -793,8 +790,8 @@ theorem overForget_initial (U : ElementaryEtaleNeighborhood B S hS X hX x) :
 the distinguished points. -/
 theorem neighborhood_residueFieldMap_isIso
     {V U : ElementaryEtaleNeighborhood B S hS X hX x} (f : V ⟶ U) :
-    IsIso ((U.scheme.left.obj.residueFieldCongr f.map_point).inv ≫
-      f.hom.left.hom.residueFieldMap V.point) := by
+    IsIso ((U.scheme.left.1.residueFieldCongr f.map_point).inv ≫
+      f.hom.left.1.residueFieldMap V.point) := by
   have : Mono (yonedaEquiv.symm (neighborhoodFieldPoint B S hS X hX x V).value) := by
     rw [neighborhoodFieldPoint_morphism]
     exact V.mono_residueField
@@ -831,29 +828,29 @@ theorem neighborhood_residueFieldMap_isIso
   have : IsIso ((BigFppfOver.toScheme B S hS).map
     (neighborhoodResidueFieldMap B S hS X hX x f)) := inferInstance
   have : IsIso (Scheme.Spec.map
-      ((U.scheme.left.obj.residueFieldCongr f.map_point).inv ≫
-        f.hom.left.hom.residueFieldMap V.point).op) :=
+      ((U.scheme.left.1.residueFieldCongr f.map_point).inv ≫
+        f.hom.left.1.residueFieldMap V.point).op) :=
     inferInstanceAs (IsIso ((BigFppfOver.toScheme B S hS).map
       (neighborhoodResidueFieldMap B S hS X hX x f)))
-  have : IsIso ((U.scheme.left.obj.residueFieldCongr f.map_point).inv ≫
-      f.hom.left.hom.residueFieldMap V.point).op :=
+  have : IsIso ((U.scheme.left.1.residueFieldCongr f.map_point).inv ≫
+      f.hom.left.1.residueFieldMap V.point).op :=
     isIso_of_reflects_iso _ Scheme.Spec
   exact isIso_of_op _
 
 /-- The underlying morphism of schemes of a morphism of elementary étale neighborhoods is
 étale. -/
 theorem neighborhood_etale {V U : ElementaryEtaleNeighborhood B S hS X hX x} (f : V ⟶ U) :
-    Etale f.hom.left.hom := by
+    Etale f.hom.left.1 := by
   let P := MorphismProperty.inverseImage (@Etale.{u}) (BigFppfOver.toScheme B S hS)
   let : P.RespectsIso := by
     apply MorphismProperty.RespectsIso.mk
     · intro A C D e g hg
-      change Etale ((BigFppfOver.toScheme B S hS).map (e.hom ≫ g))
+      show Etale ((BigFppfOver.toScheme B S hS).map (e.hom ≫ g))
       rw [Functor.map_comp]
       let : Etale ((BigFppfOver.toScheme B S hS).map g) := hg
       infer_instance
     · intro A C D e g hg
-      change Etale ((BigFppfOver.toScheme B S hS).map (g ≫ e.hom))
+      show Etale ((BigFppfOver.toScheme B S hS).map (g ≫ e.hom))
       rw [Functor.map_comp]
       let : Etale ((BigFppfOver.toScheme B S hS).map g) := hg
       infer_instance
@@ -862,7 +859,7 @@ theorem neighborhood_etale {V U : ElementaryEtaleNeighborhood B S hS X hX x} (f 
     intro Y g
     refine ⟨Y, g, 𝟙 Y, ?_, ?_⟩
     · simpa using IsPullback.of_id_snd (f := g)
-    · change Etale ((BigFppfOver.toScheme B S hS).map (𝟙 Y))
+    · show Etale ((BigFppfOver.toScheme B S hS).map (𝟙 Y))
       infer_instance
   exact etale_of_etale_charts B S hS V.toSpace U.toSpace
     (by simpa using V.etale_toSpace V.scheme (𝟙 _) (hid V.scheme))
@@ -873,17 +870,17 @@ theorem neighborhood_etale {V U : ElementaryEtaleNeighborhood B S hS X hX x} (f 
 neighborhood `U` is an elementary étale neighborhood of the scheme of `U` at its distinguished
 point. -/
 def overToSchemeNeighborhood (U : ElementaryEtaleNeighborhood B S hS X hX x) :
-    Over U ⥤ _root_.AlgebraicGeometry.ElementaryEtaleNeighborhood U.scheme.left.obj U.point where
+    Over U ⥤ _root_.AlgebraicGeometry.ElementaryEtaleNeighborhood U.scheme.left.1 U.point where
   obj V := ⟨{
-      scheme := V.left.scheme.left.obj
+      scheme := V.left.scheme.left.1
       point := V.left.point
-      toBase := V.hom.hom.left.hom
+      toBase := V.hom.hom.left.1
       etale_toBase := neighborhood_etale B S hS X hX x V.hom
       map_point := V.hom.map_point },
     neighborhood_residueFieldMap_isIso B S hS X hX x V.hom⟩
   map f := ObjectProperty.homMk {
-    hom := f.left.hom.left.hom
-    «over» := congrArg (fun g ↦ g.hom.left.hom) f.w
+    hom := f.left.hom.left.1
+    «over» := congrArg (fun g ↦ g.hom.left.1) f.w
     map_point := f.left.map_point }
   map_id _ := rfl
   map_comp _ _ := rfl
@@ -935,7 +932,7 @@ theorem exists_affineOpen_size_le {T Y : Scheme.{u}} (f : T ⟶ Y) [LocallyOfFin
 /-- A scheme neighborhood of the distinguished point of `U` which is small enough to belong to
 the chosen big site is an elementary étale neighborhood of the algebraic space over `U`. -/
 def schemeNeighborhoodToOver (U : ElementaryEtaleNeighborhood B S hS X hX x)
-    (N : _root_.AlgebraicGeometry.ElementaryEtaleNeighborhood U.scheme.left.obj U.point)
+    (N : _root_.AlgebraicGeometry.ElementaryEtaleNeighborhood U.scheme.left.1 U.point)
     (hN : B.Contains N.obj.scheme) : Over U := by
   let : IsIso N.obj.residueFieldMap := N.property
   have hres : B.Contains (Spec (.of (N.obj.scheme.residueField N.obj.point))) := by
@@ -943,7 +940,7 @@ def schemeNeighborhoodToOver (U : ElementaryEtaleNeighborhood B S hS X hX x)
     exact (Scheme.size_congr (asIso (Spec.map N.obj.residueFieldMap))).le.trans_lt
       U.residueField_contained
   let V : BigFppfOver B S hS :=
-    Over.mk (⟨N.obj.toBase ≫ U.scheme.hom.hom⟩ : B.obj hN ⟶ B.obj hS)
+    Over.mk (⟨N.obj.toBase ≫ U.scheme.hom.1⟩ : B.obj hN ⟶ B.obj hS)
   let f : V ⟶ U.scheme := Over.homMk ⟨N.obj.toBase⟩ rfl
   let k := pointedResidueFieldMap B S hS f N.obj.point U.point N.obj.map_point
     hres U.residueField_contained
@@ -958,7 +955,7 @@ def schemeNeighborhoodToOver (U : ElementaryEtaleNeighborhood B S hS X hX x)
       hres U.residueField_contained
   let p : FieldValuedPoint B S hS X :=
     ⟨N.obj.scheme.residueField N.obj.point, hres,
-      N.obj.scheme.fromSpecResidueField N.obj.point ≫ V.hom.hom,
+      N.obj.scheme.fromSpecResidueField N.obj.point ≫ V.hom.1,
       yonedaEquiv (yoneda.map rV ≫ yoneda.map f ≫ U.toSpace)⟩
   have hp : p.class B S hS X = x := by
     apply Eq.trans _ (neighborhoodFieldPoint_class B S hS X hX x U)
@@ -991,17 +988,17 @@ theorem overToSchemeNeighborhood_initial (U : ElementaryEtaleNeighborhood B S hS
   let : F.Full := overToSchemeNeighborhood_full B S hS X hX x U
   let : F.Faithful := overToSchemeNeighborhood_faithful B S hS X hX x U
   let : IsCofiltered
-      (_root_.AlgebraicGeometry.ElementaryEtaleNeighborhood U.scheme.left.obj U.point) :=
+      (_root_.AlgebraicGeometry.ElementaryEtaleNeighborhood U.scheme.left.1 U.point) :=
     isCofiltered_of_isFiltered_op _
   apply Functor.initial_of_exists_of_isCofiltered_of_fullyFaithful
   intro N
   obtain ⟨W, _, hW, _, hsize⟩ := exists_affineOpen_size_le N.obj.toBase N.obj.point ⊤
     (Set.mem_univ _)
-  let M : _root_.AlgebraicGeometry.ElementaryEtaleNeighborhood U.scheme.left.obj U.point :=
+  let M : _root_.AlgebraicGeometry.ElementaryEtaleNeighborhood U.scheme.left.1 U.point :=
     ⟨N.obj.comp (EtaleNeighborhood.ofEtale W.ι (⟨N.obj.point, hW⟩ : W.toScheme)),
       N.property.comp (EtaleNeighborhood.isElementary_ofEtale_of_isOpenImmersion W.ι
         (⟨N.obj.point, hW⟩ : W.toScheme))⟩
-  exact ⟨schemeNeighborhoodToOver B S hS X hX x U M (hsize.trans_lt U.scheme.left.property),
+  exact ⟨schemeNeighborhoodToOver B S hS X hX x U M (hsize.trans_lt U.scheme.left.2),
     ⟨ObjectProperty.homMk ⟨W.ι, rfl, rfl⟩⟩⟩
 
 /-! ### The henselization statement -/
@@ -1020,10 +1017,10 @@ theorem isHenselization_of_algEquiv {R : Type u} {A : Type v} {C : Type w}
   obtain ⟨q, hq⟩ := IsLocalRing.IsHenselization.exists_residueFieldEquiv
     (R := R) (L := IsLocalRing.ResidueField R) (Rh := A)
   refine ⟨q.trans (IsLocalRing.ResidueField.mapEquiv e.toRingEquiv), fun r ↦ ?_⟩
-  change IsLocalRing.ResidueField.mapEquiv e.toRingEquiv
+  show IsLocalRing.ResidueField.mapEquiv e.toRingEquiv
     (q (algebraMap _ _ (IsLocalRing.residue R r))) = _
   rw [hq]
-  change IsLocalRing.ResidueField.map e.toRingHom
+  show IsLocalRing.ResidueField.map e.toRingHom
     (IsLocalRing.residue A (algebraMap R A r)) = _
   rw [IsLocalRing.ResidueField.map_residue]
   exact congrArg (IsLocalRing.residue C) (e.commutes r)
@@ -1032,7 +1029,7 @@ theorem isHenselization_of_algEquiv {R : Type u} {A : Type v} {C : Type w}
 in the ambient scheme followed by the comparison of local rings. -/
 theorem opens_germ_stalkMap {T : Scheme.{u}} (W : T.Opens) (p : W.toScheme) :
     W.topIso.inv ≫ W.toScheme.presheaf.germ ⊤ p trivial =
-      T.presheaf.germ W (W.ι p) p.property ≫ W.ι.stalkMap p :=
+      T.presheaf.germ W (W.ι p) p.2 ≫ W.ι.stalkMap p :=
   calc W.topIso.inv ≫ W.toScheme.presheaf.germ ⊤ p trivial
       = W.topIso.inv ≫ (T.presheaf.germ (W.ι ''ᵁ ⊤) (W.ι p) ⟨p, trivial, rfl⟩ ≫
           (W.stalkIso p).inv) :=
@@ -1040,22 +1037,22 @@ theorem opens_germ_stalkMap {T : Scheme.{u}} (W : T.Opens) (p : W.toScheme) :
           (Scheme.Opens.germ_stalkIso_inv W ⊤ p trivial).symm
     _ = (W.topIso.inv ≫ T.presheaf.germ (W.ι ''ᵁ ⊤) (W.ι p) ⟨p, trivial, rfl⟩) ≫
           (W.stalkIso p).inv := (Category.assoc _ _ _).symm
-    _ = T.presheaf.germ W (W.ι p) p.property ≫ (W.stalkIso p).inv :=
+    _ = T.presheaf.germ W (W.ι p) p.2 ≫ (W.stalkIso p).inv :=
         congrArg (fun t ↦ t ≫ (W.stalkIso p).inv)
           (T.presheaf.germ_res (eqToHom W.ι_image_top) (W.ι p) ⟨p, trivial, rfl⟩)
-    _ = T.presheaf.germ W (W.ι p) p.property ≫ W.ι.stalkMap p :=
-        congrArg (fun t ↦ T.presheaf.germ W (W.ι p) p.property ≫ t) (Scheme.Opens.stalkIso_inv W p)
+    _ = T.presheaf.germ W (W.ι p) p.2 ≫ W.ι.stalkMap p :=
+        congrArg (fun t ↦ T.presheaf.germ W (W.ι p) p.2 ≫ t) (Scheme.Opens.stalkIso_inv W p)
 
 /-- A henselization of the local ring of an elementary étale neighborhood at its distinguished
 point is isomorphic to the henselian local ring of the algebraic space, compatibly with the
 canonical homomorphisms out of the global sections of the neighborhoods over it. -/
 theorem exists_henselianLocalRing_equiv (hDecent : IsDecentSpace B S hS X)
     (U : ElementaryEtaleNeighborhood B S hS X hX x) (Rh : Type u) [CommRing Rh]
-    (ι : _root_.AlgebraicGeometry.globalSections U.scheme.left.obj U.point ⟶
+    (ι : _root_.AlgebraicGeometry.globalSections U.scheme.left.1 U.point ⟶
       (Functor.const _).obj (CommRingCat.of Rh))
     (hc : IsColimit (Cocone.mk _ ι)) :
     ∃ e : Rh ≃+* henselianLocalRing B S hS X hX x hDecent,
-      ∀ (V : Over U) (s : V.left.scheme.left.obj.presheaf.obj (op ⊤)),
+      ∀ (V : Over U) (s : V.left.scheme.left.1.presheaf.obj (op ⊤)),
         e ((ι.app (op ((overToSchemeNeighborhood B S hS X hX x U).obj V))).hom s) =
           sectionHom B S hS X hX x hDecent (op V.left) s := by
   let F := overToSchemeNeighborhood B S hS X hX x U
@@ -1063,11 +1060,11 @@ theorem exists_henselianLocalRing_equiv (hDecent : IsDecentSpace B S hS X)
   let D := liftedGlobalSections B S hS X hX x
   let L := AlgebraicGeometry.commRingULiftFunctor.{u, u + 1}
   let : InitiallySmall.{u}
-      (_root_.AlgebraicGeometry.ElementaryEtaleNeighborhood U.scheme.left.obj U.point) :=
+      (_root_.AlgebraicGeometry.ElementaryEtaleNeighborhood U.scheme.left.1 U.point) :=
     Stacks.EtaleCohomology.initiallySmall_elementaryEtaleNeighborhood _ _
   let : PreservesFilteredColimitsOfSize.{u, u} L := uliftCommRingFunctor_preservesFilteredColimits
   let : PreservesColimitsOfShape
-      (_root_.AlgebraicGeometry.ElementaryEtaleNeighborhood U.scheme.left.obj U.point)ᵒᵖ L :=
+      (_root_.AlgebraicGeometry.ElementaryEtaleNeighborhood U.scheme.left.1 U.point)ᵒᵖ L :=
     FinallySmall.preservesColimitsOfShape_of_isFiltered.{u} _ _
   let : F.Initial := overToSchemeNeighborhood_initial B S hS X hX x U
   let : G.Initial := overForget_initial B S hS X hX x U
@@ -1092,41 +1089,41 @@ theorem henselianLocalRing_isHenselization (hDecent : IsDecentSpace B S hS X)
     (U : ElementaryEtaleNeighborhood B S hS X hX x) :
     letI := henselianLocalRing_isLocalRing B S hS X hX x hDecent
     letI := stalkAlgebra B S hS X hX x hDecent U
-    IsLocalRing.IsHenselization (U.scheme.left.obj.presheaf.stalk U.point)
-      (IsLocalRing.ResidueField (U.scheme.left.obj.presheaf.stalk U.point))
+    IsLocalRing.IsHenselization (U.scheme.left.1.presheaf.stalk U.point)
+      (IsLocalRing.ResidueField (U.scheme.left.1.presheaf.stalk U.point))
       (henselianLocalRing B S hS X hX x hDecent : Type (u + 1)) := by
   let := henselianLocalRing_isLocalRing B S hS X hX x hDecent
   let := stalkAlgebra B S hS X hX x hDecent U
   obtain ⟨Rh, _, _, _, hRh⟩ := IsLocalRing.exists_isHenselization_residueField
-    (U.scheme.left.obj.presheaf.stalk U.point)
+    (U.scheme.left.1.presheaf.stalk U.point)
   let := hRh
   obtain ⟨ι, _, hι, _, ⟨hc⟩⟩ := _root_.AlgebraicGeometry.isColimit_globalSections
-    U.scheme.left.obj U.point Rh
+    U.scheme.left.1 U.point Rh
   obtain ⟨e, he⟩ := exists_henselianLocalRing_equiv B S hS X hX x hDecent U Rh ι hc
   apply isHenselization_of_algEquiv (A := Rh)
   refine { e with commutes' := ?_ }
   intro r
-  obtain ⟨W, hW, s, rfl⟩ := U.scheme.left.obj.presheaf.exists_germ_eq r
+  obtain ⟨W, hW, s, rfl⟩ := U.scheme.left.1.presheaf.exists_germ_eq r
   let V := openRestrictionNeighborhood B S hS X hX x U W hW
   let f : V ⟶ U := ⟨openRestrictionMap B S hS X hX x U W, rfl, rfl⟩
   let N := (overToSchemeNeighborhood B S hS X hX x U).obj (Over.mk f)
-  let a := (Scheme.Opens.topIso (X := U.scheme.left.obj) W).inv.hom s
+  let a := (Scheme.Opens.topIso (X := U.scheme.left.1) W).inv.hom s
   obtain ⟨g, _, hg, hleg⟩ := hι (op N)
   have hmem : N.obj.toBase N.obj.point ∈ W := hW
-  have hstalk : _root_.AlgebraicGeometry.stalkMap U.scheme.left.obj U.point N
-      (U.scheme.left.obj.presheaf.germ W U.point hW s) =
-      V.scheme.left.obj.presheaf.germ ⊤ V.point trivial a := by
-    have h1 : _root_.AlgebraicGeometry.stalkMap U.scheme.left.obj U.point N
-        (U.scheme.left.obj.presheaf.germ W U.point hW s) =
+  have hstalk : _root_.AlgebraicGeometry.stalkMap U.scheme.left.1 U.point N
+      (U.scheme.left.1.presheaf.germ W U.point hW s) =
+      V.scheme.left.1.presheaf.germ ⊤ V.point trivial a := by
+    have h1 : _root_.AlgebraicGeometry.stalkMap U.scheme.left.1 U.point N
+        (U.scheme.left.1.presheaf.germ W U.point hW s) =
         N.obj.toBase.stalkMap N.obj.point
-          (U.scheme.left.obj.presheaf.germ W (N.obj.toBase N.obj.point) hmem s) := by
+          (U.scheme.left.1.presheaf.germ W (N.obj.toBase N.obj.point) hmem s) := by
       exact stalkMap_stalkCongr_germ N.obj.toBase N.obj.point U.point N.obj.map_point W hW hmem s
     exact h1.trans (ConcreteCategory.congr_hom (opens_germ_stalkMap W ⟨U.point, hW⟩) s).symm
-  have halg : algebraMap (U.scheme.left.obj.presheaf.stalk U.point) Rh
-      (U.scheme.left.obj.presheaf.germ W U.point hW s) = (ι.app (op N)).hom a := by
+  have halg : algebraMap (U.scheme.left.1.presheaf.stalk U.point) Rh
+      (U.scheme.left.1.presheaf.germ W U.point hW s) = (ι.app (op N)).hom a := by
     rw [← hg, RingHom.comp_apply, hstalk, hleg]
     rfl
-  change e (algebraMap _ Rh _) = stalkToHenselianLocalRing B S hS X hX x hDecent U _
+  show e (algebraMap _ Rh _) = stalkToHenselianLocalRing B S hS X hX x hDecent U _
   rw [halg]
   exact (he (Over.mk f) a).trans
     (stalkToHenselianLocalRing_openGerm B S hS X hX x hDecent U W hW s).symm
@@ -1141,8 +1138,8 @@ theorem isLocalHom_stalkToHenselianLocalRing (hDecent : IsDecentSpace B S hS X)
   let := stalkAlgebra B S hS X hX x hDecent U
   let := henselianLocalRing_isHenselization B S hS X hX x hDecent U
   exact IsLocalRing.IsHenselization.isLocalHom
-    (R := U.scheme.left.obj.presheaf.stalk U.point)
-    (L := IsLocalRing.ResidueField (U.scheme.left.obj.presheaf.stalk U.point))
+    (R := U.scheme.left.1.presheaf.stalk U.point)
+    (L := IsLocalRing.ResidueField (U.scheme.left.1.presheaf.stalk U.point))
 
 /-- **Stacks 0EMY.** The maximal ideal of the henselian local ring is generated by the image of
 the maximal ideal of the local ring of any elementary étale neighborhood. -/
@@ -1150,15 +1147,15 @@ the maximal ideal of the local ring of any elementary étale neighborhood. -/
 theorem map_maximalIdeal_stalkToHenselianLocalRing (hDecent : IsDecentSpace B S hS X)
     (U : ElementaryEtaleNeighborhood B S hS X hX x) :
     letI := henselianLocalRing_isLocalRing B S hS X hX x hDecent
-    (IsLocalRing.maximalIdeal (U.scheme.left.obj.presheaf.stalk U.point)).map
+    (IsLocalRing.maximalIdeal (U.scheme.left.1.presheaf.stalk U.point)).map
         (stalkToHenselianLocalRing B S hS X hX x hDecent U) =
       IsLocalRing.maximalIdeal (henselianLocalRing B S hS X hX x hDecent : Type (u + 1)) := by
   let := henselianLocalRing_isLocalRing B S hS X hX x hDecent
   let := stalkAlgebra B S hS X hX x hDecent U
   let := henselianLocalRing_isHenselization B S hS X hX x hDecent U
   exact IsLocalRing.IsHenselization.map_maximalIdeal
-    (R := U.scheme.left.obj.presheaf.stalk U.point)
-    (L := IsLocalRing.ResidueField (U.scheme.left.obj.presheaf.stalk U.point))
+    (R := U.scheme.left.1.presheaf.stalk U.point)
+    (L := IsLocalRing.ResidueField (U.scheme.left.1.presheaf.stalk U.point))
 
 /-- **Stacks 0EMY.** The residue field of the henselian local ring is the residue field of the
 local ring of any elementary étale neighborhood at its distinguished point. -/
@@ -1166,18 +1163,18 @@ local ring of any elementary étale neighborhood at its distinguished point. -/
 theorem exists_residueFieldEquiv_henselianLocalRing (hDecent : IsDecentSpace B S hS X)
     (U : ElementaryEtaleNeighborhood B S hS X hX x) :
     letI := henselianLocalRing_isLocalRing B S hS X hX x hDecent
-    ∃ e : IsLocalRing.ResidueField (U.scheme.left.obj.presheaf.stalk U.point) ≃+*
+    ∃ e : IsLocalRing.ResidueField (U.scheme.left.1.presheaf.stalk U.point) ≃+*
         IsLocalRing.ResidueField
           (henselianLocalRing B S hS X hX x hDecent : Type (u + 1)),
-      ∀ r : U.scheme.left.obj.presheaf.stalk U.point,
+      ∀ r : U.scheme.left.1.presheaf.stalk U.point,
         e (IsLocalRing.residue _ r) =
           IsLocalRing.residue _ (stalkToHenselianLocalRing B S hS X hX x hDecent U r) := by
   let := henselianLocalRing_isLocalRing B S hS X hX x hDecent
   let := stalkAlgebra B S hS X hX x hDecent U
   let := henselianLocalRing_isHenselization B S hS X hX x hDecent U
   obtain ⟨e, he⟩ := IsLocalRing.IsHenselization.exists_residueFieldEquiv
-    (R := U.scheme.left.obj.presheaf.stalk U.point)
-    (L := IsLocalRing.ResidueField (U.scheme.left.obj.presheaf.stalk U.point))
+    (R := U.scheme.left.1.presheaf.stalk U.point)
+    (L := IsLocalRing.ResidueField (U.scheme.left.1.presheaf.stalk U.point))
     (Rh := (henselianLocalRing B S hS X hX x hDecent : Type (u + 1)))
   exact ⟨e, fun r ↦ he r⟩
 

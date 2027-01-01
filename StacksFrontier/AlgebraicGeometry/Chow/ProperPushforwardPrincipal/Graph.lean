@@ -117,8 +117,8 @@ open Stacks.AlgebraicGeometry.GenericPointDecomposition (affineLine coordinate l
 /-- The section of the structure sheaf on the domain of a partial map to the affine line given by
 its coordinate. -/
 private def partialMapSection {X : Scheme.{u}} (P : X.PartialMap (affineLine : Scheme.{u})) :
-    Γ(X, (⟨P.domain, P.dense_domain⟩ : DenseOpen X).val) :=
-  (⟨P.domain, P.dense_domain⟩ : DenseOpen X).val.topIso.hom (P.hom.appTop coordinate)
+    Γ(X, (⟨P.domain, P.dense_domain⟩ : DenseOpen X).1) :=
+  (⟨P.domain, P.dense_domain⟩ : DenseOpen X).1.topIso.hom (P.hom.appTop coordinate)
 
 /-- A partial map to the affine line is the one attached to its own coordinate section: both
 have the same domain, and a morphism to the affine line is determined by its coordinate. -/
@@ -128,9 +128,9 @@ private theorem partialMap_toRationalMap_eq_ofSection {X : Scheme.{u}}
   let U : DenseOpen X := ⟨P.domain, P.dense_domain⟩
   let Q : X.PartialMap (affineLine : Scheme.{u}) :=
     ⟨P.domain, P.dense_domain,
-      AffineSpace.homOfVector (specULiftZIsTerminal.from U.val.toScheme)
-        (fun _ : ULift.{u} (Fin 1) ↦ U.val.topIso.inv (partialMapSection P))⟩
-  change Q.toRationalMap = P.toRationalMap
+      AffineSpace.homOfVector (specULiftZIsTerminal.from U.1.toScheme)
+        (fun _ : ULift.{u} (Fin 1) ↦ U.1.topIso.inv (partialMapSection P))⟩
+  show Q.toRationalMap = P.toRationalMap
   congr 1
   apply Scheme.PartialMap.ext Q P rfl
   apply AffineSpace.hom_ext
@@ -139,18 +139,18 @@ private theorem partialMap_toRationalMap_eq_ofSection {X : Scheme.{u}}
     obtain rfl : i = (⟨0⟩ : ULift.{u} (Fin 1)) := Subsingleton.elim _ _
     rw [Scheme.isoOfEq_rfl]
     simp only [Q, AffineSpace.homOfVector_appTop_coord]
-    change CategoryTheory.ConcreteCategory.hom
-        (CategoryTheory.CategoryStruct.comp U.val.topIso.hom U.val.topIso.inv)
+    show CategoryTheory.ConcreteCategory.hom
+        (CategoryTheory.CategoryStruct.comp U.1.topIso.hom U.1.topIso.inv)
       (P.hom.appTop coordinate) = P.hom.appTop coordinate
     simpa only [CategoryTheory.ConcreteCategory.comp_apply, CategoryTheory.id_apply] using
-      congrArg (fun g : Γ(U.val.toScheme, ⊤) ⟶ Γ(U.val.toScheme, ⊤) =>
-        (CategoryTheory.ConcreteCategory.hom g) (P.hom.appTop coordinate)) U.val.topIso.hom_inv_id
+      congrArg (fun g : Γ(U.1.toScheme, ⊤) ⟶ Γ(U.1.toScheme, ⊤) =>
+        (CategoryTheory.ConcreteCategory.hom g) (P.hom.appTop coordinate)) U.1.topIso.hom_inv_id
 
 /-- An invertible rational function and its inverse are represented by sections on one common
 dense open: restrict representatives of the two to the intersection of their domains. -/
 private theorem exists_common_open_sections {X : Scheme.{u}} [IsIntegral X]
     (f : (rationalFunctions X)ˣ) :
-    ∃ (U : DenseOpen X) (s t : Γ(X, U.val)),
+    ∃ (U : DenseOpen X) (s t : Γ(X, U.1)),
       ofSection X U s = (f : rationalFunctions X) ∧
       ofSection X U t = ((↑(f⁻¹)) : rationalFunctions X) := by
   let P := (↑f : rationalFunctions X).representative
@@ -165,8 +165,8 @@ private theorem exists_common_open_sections {X : Scheme.{u}} [IsIntegral X]
   have hUQ : UQ = U := by
     apply Subtype.ext
     simp [U, UQ, P', Q']
-  let s : Γ(X, U.val) := partialMapSection P'
-  let t : Γ(X, U.val) := hUQ ▸ partialMapSection Q'
+  let s : Γ(X, U.1) := partialMapSection P'
+  let t : Γ(X, U.1) := hUQ ▸ partialMapSection Q'
   refine ⟨U, s, t, (partialMap_toRationalMap_eq_ofSection P').trans ?_, ?_⟩
   · simp [P', P, Scheme.RationalMap.toRationalMap_representative]
   have hsection := (partialMap_toRationalMap_eq_ofSection Q').trans
@@ -185,8 +185,8 @@ The two sections representing `f` and `f⁻¹` on a common dense open have a pro
 `1`. -/
 theorem exists_dense_unit_section {X : Scheme.{u}} [IsIntegral X]
     (f : (rationalFunctions X)ˣ) :
-    ∃ (U : DenseOpen X) (g : (Γ(X, U.val))ˣ),
-      ofSection X U (g : Γ(X, U.val)) = (f : rationalFunctions X) := by
+    ∃ (U : DenseOpen X) (g : (Γ(X, U.1))ˣ),
+      ofSection X U (g : Γ(X, U.1)) = (f : rationalFunctions X) := by
   obtain ⟨U, s, t, hs, ht⟩ := exists_common_open_sections f
   have hprod : ofSection X U (s * t) = 1 := by
     calc
@@ -196,20 +196,20 @@ theorem exists_dense_unit_section {X : Scheme.{u}} [IsIntegral X]
       _ = 1 := by
             rw [hs, ht]
             exact f.mul_inv
-  obtain ⟨x, hx⟩ := U.property.nonempty
-  let _ : Nonempty U.val := ⟨⟨x, hx⟩⟩
-  have hη : genericPoint X ∈ U.val :=
-    ((genericPoint_spec X).mem_open_set_iff U.val.isOpen).mpr (by simpa using ⟨x, hx⟩)
+  obtain ⟨x, hx⟩ := U.2.nonempty
+  let _ : Nonempty U.1 := ⟨⟨x, hx⟩⟩
+  have hη : genericPoint X ∈ U.1 :=
+    ((genericPoint_spec X).mem_open_set_iff U.1.isOpen).mpr (by simpa using ⟨x, hx⟩)
   let e := rationalFunctionsEquivFunctionField X
-  have hprodGerm : X.presheaf.germ U.val (genericPoint X) hη (s * t) = 1 := by
+  have hprodGerm : X.presheaf.germ U.1 (genericPoint X) hη (s * t) = 1 := by
     calc
-      X.presheaf.germ U.val (genericPoint X) hη (s * t) = e.val (ofSection X U (s * t)) :=
-        (e.property U (s * t) hη).symm
+      X.presheaf.germ U.1 (genericPoint X) hη (s * t) = e.1 (ofSection X U (s * t)) :=
+        (e.2 U (s * t) hη).symm
       _ = 1 := by
             rw [hprod]
-            exact map_one e.val
+            exact map_one e.1
   have hst : s * t = 1 := by
-    apply (Scheme.germToFunctionField_injective X U.val)
+    apply (Scheme.germToFunctionField_injective X U.1)
     simpa using hprodGerm
   exact ⟨U, ⟨s, t, hst, (mul_comm t s).trans hst⟩, hs⟩
 
@@ -219,7 +219,7 @@ theorem exists_dense_unit_section {X : Scheme.{u}} [IsIntegral X]
 two projections of `X ×_S ℙ¹_S` agree over `S`. -/
 theorem graphLineProjection_comp {X S : Scheme.{u}} (sX : X ⟶ S) (U : X.Opens) (s : Γ(X, U)) :
     graphLineProjection sX U s ≫ (relativeProjectiveLine S ↘ S) = graphBaseMorphism sX U s := by
-  change graphClosureι sX U s ≫ pullback.snd sX (relativeProjectiveLine S ↘ S) ≫
+  show graphClosureι sX U s ≫ pullback.snd sX (relativeProjectiveLine S ↘ S) ≫
       (relativeProjectiveLine S ↘ S) =
     graphClosureι sX U s ≫ pullback.fst sX (relativeProjectiveLine S ↘ S) ≫ sX
   rw [← pullback.condition]
@@ -268,11 +268,11 @@ theorem properPushforward_principalDivisorCycle_eq_graph
     letI : IsIntegral (graphClosure sX U ↑g) := hYint
     letI : LocallyOfFiniteType (graphBaseMorphism sX U ↑g) := hYft
     properPushforward C sX (𝟙 C.S) sX (by simp) (n - 1)
-        (principalDivisorCycle C sX hn ((rationalFunctionsEquivFunctionField X).val ↑f)) =
+        (principalDivisorCycle C sX hn ((rationalFunctionsEquivFunctionField X).1 ↑f)) =
       properPushforward C (graphBaseMorphism sX U ↑g) (𝟙 C.S) (graphBaseMorphism sX U ↑g)
         (by simp) (n - 1)
         (principalDivisorCycle C (graphBaseMorphism sX U ↑g) hYdim
-          ((rationalFunctionsEquivFunctionField (graphClosure sX U ↑g)).val
+          ((rationalFunctionsEquivFunctionField (graphClosure sX U ↑g)).1
             ↑(graphRationalFunction sX U g hd))) := by
   let _ : IsProper (graphProjection sX U ↑g) := graphProjection_isProper sX U ↑g
   rw [principalDivisorCycle_eq_properPushforward C sX U g n hn f hU hf hd hYint hYft
@@ -330,7 +330,7 @@ theorem properPushforward_principalDivisorCycle_eq_zero_of_graph
       principalDivisorDegree (relativeProjectiveLine C.S ↘ C.S) h = 0)
     (hdom : IsDominant (graphLineProjection c U ↑g)) :
     properPushforward C c (𝟙 C.S) c (by simp) 0
-      (principalDivisorCycle C c hdim ((rationalFunctionsEquivFunctionField X).val ↑f)) = 0 := by
+      (principalDivisorCycle C c hdim ((rationalFunctionsEquivFunctionField X).1 ↑f)) = 0 := by
   have _ : Subsingleton C.S := by rw [hS]; infer_instance
   have _ : Nonempty C.S := by rw [hS]; infer_instance
   have hd : GraphPreimageDense c U ↑g := dense_graphPreimage c U ↑g
@@ -347,7 +347,7 @@ theorem properPushforward_principalDivisorCycle_eq_zero_of_graph
     (graphBaseMorphism c U ↑g) (relativeProjectiveLine C.S ↘ C.S) (graphLineProjection c U ↑g)
     (graphLineProjection_comp c U ↑g) hYdim hPdim hP _
     (fun h => (graphRationalFunction c U g hd).ne_zero
-      ((rationalFunctionsEquivFunctionField (graphClosure c U ↑g)).val.injective
+      ((rationalFunctionsEquivFunctionField (graphClosure c U ↑g)).1.injective
         (h.trans (map_zero _).symm))))
 
 /-- **Stacks 02RU, reduced to the projective line**, with the representing section eliminated.
@@ -376,12 +376,11 @@ theorem properPushforward_principalDivisorCycle_eq_zero_of_relativeProjectiveLin
       ofSection X ⟨U, hU⟩ ↑g = (f : rationalFunctions X) →
         IsDominant (graphLineProjection c U ↑g)) :
     properPushforward C c (𝟙 C.S) c (by simp) 0
-      (principalDivisorCycle C c hdim ((rationalFunctionsEquivFunctionField X).val ↑f)) = 0 := by
+      (principalDivisorCycle C c hdim ((rationalFunctionsEquivFunctionField X).1 ↑f)) = 0 := by
   have _ : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian c
   obtain ⟨U, g, hg⟩ := exists_dense_unit_section f
-  exact properPushforward_principalDivisorCycle_eq_zero_of_graph k C hS hδ c hdim U.val g
-      U.property f hg
-    hPint hPdim hP (hdom U.val U.property g hg)
+  exact properPushforward_principalDivisorCycle_eq_zero_of_graph k C hS hδ c hdim U.1 g U.2 f hg
+    hPint hPdim hP (hdom U.1 U.2 g hg)
 
 end Stacks.Chow
 

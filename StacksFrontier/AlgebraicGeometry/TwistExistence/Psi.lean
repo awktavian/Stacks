@@ -83,6 +83,8 @@ end PresheafOfModules
 
 namespace Stacks.AlgebraicGeometry.TwistExistence
 
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {S : Scheme.{u}} {A : SheafGradedAlgebra S}
 

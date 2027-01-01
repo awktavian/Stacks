@@ -2,7 +2,8 @@ module
 
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.FunctorialityAuxiliaryPoints
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.FunctorialityQuotientStackComparison
-public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.QuotientStackSquares.FunctorialityComparisonFullness
+public import
+  StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.QuotientStackSquares.FunctorialityComparisonFullness
 public import
   StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.QuotientStackSquares.PresentedFibreArrows
 
@@ -191,11 +192,11 @@ the chosen pullback along `f` as lying in the essential image of the induced fun
 private theorem nonempty_iso_pullbackFiber {𝒞 : Type*} [Category* 𝒞] {𝒳 : Type*} [Category* 𝒳]
     {𝒴 : Type*} [Category* 𝒴] (p : 𝒳 ⥤ 𝒞) (q : 𝒴 ⥤ 𝒞) [q.IsPreFibered] (F : 𝒳 ⥤ 𝒴)
     (hF : F ⋙ q = p) {U V : 𝒞} (x : q.Fiber U) (f : V ⟶ U) (z : p.Fiber V)
-    (Φ : F.obj z.val ⟶ x.val) (hΦ : q.IsCartesian f Φ) :
+    (Φ : F.obj z.1 ⟶ x.1) (hΦ : q.IsCartesian f Φ) :
     Nonempty ((Functor.Fiber.mapOfComp p q F hF V).obj z ≅ Functor.pullbackFiber q x f) :=
   ⟨Functor.fiberIsoOfCartesian (p := q) (z := (Functor.Fiber.mapOfComp p q F hF V).obj z)
-    (z' := Functor.pullbackFiber q x f) f Φ (Functor.IsPreFibered.pullbackMap x.property f) hΦ
-    (isCartesian_pullbackMap q x.property f)⟩
+    (z' := Functor.pullbackFiber q x f) f Φ (Functor.IsPreFibered.pullbackMap x.2 f) hΦ
+    (isCartesian_pullbackMap q x.2 f)⟩
 
 /- The commuting square of the morphism of the 2-fibre product that local essential surjectivity
 produces, as an identity between plain morphisms of a category. Stated over variables because the
@@ -233,11 +234,11 @@ private theorem evaluationArrow_iota (H : GroupoidInAlgebraicSpaces C S hS B)
     (T : BigFppfOver C S hS) {a b : H.toGroupoidInFunctors.Evaluation (op T)} (m : a ⟶ b) :
     (H.toGroupoidInFunctors.evaluationArrowEquiv (op T) _ _
         ((CoGrothendieck.ι (evaluationGroupoidFunctor H.toGroupoidInFunctors ⋙
-          Grpd.forgetToCat).toPseudofunctor' T).map m).fiber).val =
-      (H.toGroupoidInFunctors.evaluationArrowEquiv (op T) a b m).val := by
-  change (H.toGroupoidInFunctors.evaluationArrowEquiv (op T) _ _
+          Grpd.forgetToCat).toPseudofunctor' T).map m).fiber).1 =
+      (H.toGroupoidInFunctors.evaluationArrowEquiv (op T) a b m).1 := by
+  show (H.toGroupoidInFunctors.evaluationArrowEquiv (op T) _ _
       (m ≫ ((evaluationGroupoidFunctor H.toGroupoidInFunctors ⋙
-        Grpd.forgetToCat).toPseudofunctor'.mapId ⟨op T⟩).inv.toNatTrans.app b)).val = _
+        Grpd.forgetToCat).toPseudofunctor'.mapId ⟨op T⟩).inv.toNatTrans.app b)).1 = _
   rw [Functor.toPseudofunctor'_mapId_inv_app]
   exact evaluationArrow_comp_eqToHom H.toGroupoidInFunctors (op T) m _
 
@@ -255,7 +256,7 @@ private theorem auxComparisonArrow_eq_iota (φ : Hom G G')
       (evaluationGroupoidFunctor (auxGroupoid φ).toGroupoidInFunctors)).obj)
     (ρ : (show G'.toGroupoidInFunctors.Evaluation (op Z.base) from
         ((auxPointwiseToObjects φ).obj Z).fiber) ⟶ ((auxPointwiseMap φ).obj Z).fiber)
-    (hρ : (G'.toGroupoidInFunctors.evaluationArrowEquiv (op Z.base) _ _ ρ).val =
+    (hρ : (G'.toGroupoidInFunctors.evaluationArrowEquiv (op Z.base) _ _ ρ).1 =
       (auxObjectsSnd φ).hom.app (op Z.base) Z.fiber) :
     auxComparisonArrow φ Z =
       (CoGrothendieck.ι (evaluationGroupoidFunctor G'.toGroupoidInFunctors ⋙
@@ -383,7 +384,7 @@ private theorem exists_hom_of_point (φ : Hom G G')
     (arr' : (show G'.toGroupoidInFunctors.Evaluation (op V) from
       φ.toGroupoidHom.mapObjects.app (op V) u) ⟶ v')
     (hinv : (G'.toGroupoidInFunctors.evaluationArrowEquiv (op V) v' _
-      (Groupoid.inv arr')).val = r')
+      (Groupoid.inv arr')).1 = r')
     (hstar : (pointwiseToQuotientStack G').map ((CoGrothendieck.ι
           (evaluationGroupoidFunctor G'.toGroupoidInFunctors ⋙
             Grpd.forgetToCat).toPseudofunctor' V).map arr') ≫
@@ -412,7 +413,7 @@ private theorem exists_hom_of_point (φ : Hom G G')
       (φ.toGroupoidHom.mapObjects.app (op V)
         ((auxObjectsFst φ).hom.app (op V) (auxPoint φ (op V) u r' hrt))),
       eqToHom hA ≫ Groupoid.inv arr' ≫ eqToHom hBf.symm = ρ := ⟨_, rfl⟩
-  have hρ : (G'.toGroupoidInFunctors.evaluationArrowEquiv (op V) _ _ ρ).val =
+  have hρ : (G'.toGroupoidInFunctors.evaluationArrowEquiv (op V) _ _ ρ).1 =
       (auxObjectsSnd φ).hom.app (op V) (auxPoint φ (op V) u r' hrt) := by
     rw [← hρdef]
     exact (evaluationArrow_eqToHom_comp G'.toGroupoidInFunctors (op V) hA
@@ -654,15 +655,15 @@ private theorem exists_hom_of_presented (φ : Hom G G')
         (quotientStackMap φ).map ξ ≫ P.iso.hom) ((liftedQuotientStackProjection G').map β)
       hcart hcart'
     obtain ⟨arr', harr'⟩ := exists_evaluationArrow G' V _ v'
-      (Functor.Fiber.fiberInclusion.map ψ.hom) ψ.hom.property
+      (Functor.Fiber.fiberInclusion.map ψ.hom) ψ.hom.2
     refine ⟨arr', (eq_whisker harr' ((liftedQuotientStackProjection G').map β)).trans ?_⟩
     exact Functor.fiberIsoOfCartesian_hom_fac (p := (quotientStack G').p)
       (z := ⟨_, hd⟩) (z' := ⟨_, hd'⟩) f _ _ hcart hcart'
   -- the inverse arrow, and the `V`-point of `R'` it names
   obtain ⟨r', hr'⟩ : ∃ r', (G'.toGroupoidInFunctors.evaluationArrowEquiv (op V) v' _
-      (Groupoid.inv arr')).val = r' := ⟨_, rfl⟩
+      (Groupoid.inv arr')).1 = r' := ⟨_, rfl⟩
   obtain ⟨hrs, hrt⟩ := hr' ▸ (G'.toGroupoidInFunctors.evaluationArrowEquiv (op V) v' _
-    (Groupoid.inv arr')).property
+    (Groupoid.inv arr')).2
   obtain ⟨Φ, hΦ⟩ := exists_hom_of_point φ P f u v' r' hrs hrt ξ hξ β hβ arr' hr' hstar
   exact ⟨r', hrt, Φ, hΦ⟩
 
@@ -699,7 +700,7 @@ theorem locallyEssSurjOnFibers_auxQuotientComparison (φ : Hom G G') :
   subst hVb
   obtain ⟨r', hrt, Φ, hΦ⟩ := exists_hom_of_presented φ P f upt
     (Functor.Fiber.fiberInclusion.map e.hom ≫ Functor.IsPreFibered.pullbackMap P.hx f)
-    (isHomLift_id_comp (quotientStack G).p f _ _ e.hom.property
+    (isHomLift_id_comp (quotientStack G).p f _ _ e.hom.2
       (isHomLift_pullbackMap (quotientStack G).p P.hx f))
   have hfib : (functorialityTwoFibreProduct φ).IsFibered :=
     isFibered_functorialityTwoFibreProduct φ

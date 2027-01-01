@@ -287,6 +287,12 @@ abbrev moduleGlobalSections :
     SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O) ⥤ AddCommGrpCat.{u} :=
   SheafOfModules.toSheaf (Stacks.SheafOfModules.Tensor.ringSheaf X.O) ⋙ abelianGlobalSections X
 
+/-- The global sections functor on sheaves of modules is additive. -/
+instance moduleGlobalSections_additive : (moduleGlobalSections X).Additive :=
+  inferInstanceAs
+    ((SheafOfModules.toSheaf (Stacks.SheafOfModules.Tensor.ringSheaf X.O) ⋙
+      abelianGlobalSections X)).Additive
+
 /-- Global sections of complexes of abelian sheaves, followed by localization. -/
 abbrev homotopyAbelianGlobalSections :
     HomotopyCategory (Sheaf X.J AddCommGrpCat.{u}) (ComplexShape.up ℤ) ⥤

@@ -85,7 +85,7 @@ theorem mk_cycleGroupEquivScheme_firstChernCapPowCycleMap
     exact mk_cycleGroupEquivScheme_cycleGroupCast D sQ s₀ hδ _ γ
   | succ s ih =>
     rw [Stacks.Chow.capPow_succ_apply']
-    change (QuotientAddGroup.mk (cycleGroupEquivScheme sQ s₀ hδ m
+    show (QuotientAddGroup.mk (cycleGroupEquivScheme sQ s₀ hδ m
         (firstChernCapCycleMap D sQ hQ m (canonicalFirstChernRule D sQ hQ M hM m)
           (firstChernCapPowCycleMap D sQ hQ M hM s (m + 1)
             (cycleGroupCast D sQ (by push_cast; ring) γ)))) : Stacks.Chow.chowGroup C s₀ m) = _
@@ -178,7 +178,7 @@ theorem properCyclePushforward_firstChernCapPowCycleMap_flatPullbackMap_of_repre
       (QuotientAddGroup.mk (cycleGroupEquivScheme sT s₀ hδT k α))
     refine Eq.trans ?_ htop
     rw [cycleGroupEquivScheme_properCyclePushforward hP hT hδP hδT f hfB hf rfl k]
-    change _ = Stacks.Chow.properChowPushforward C (f₀ ≫ s₀) s₀ f₀ rfl k
+    show _ = Stacks.Chow.properChowPushforward C (f₀ ≫ s₀) s₀ f₀ rfl k
       (Stacks.Chow.properPushforwardFactorsThroughRationalEquivalence_of_isProper C (f₀ ≫ s₀) s₀
         f₀ rfl k)
       (Stacks.Chow.capPow C (f₀ ≫ s₀) (Stacks.Chow.invCap C (f₀ ≫ s₀)
@@ -214,7 +214,7 @@ theorem properCyclePushforward_firstChernCapPowCycleMap_flatPullbackMap_apply_se
     (properCyclePushforward D sP hP sT hT hfB hf k
       (firstChernCapPowCycleMap D sP hP M hM n k
         (flatPullbackMap D sP hP sT hT (yoneda.map f) hfB n hflat hrel k (k + n) rfl
-          (integralCycle D sT k T' hT')))).val T' = 1 := by
+          (integralCycle D sT k T' hT')))).1 T' = 1 := by
   rw [properCyclePushforward_firstChernCapPowCycleMap_flatPullbackMap_of_represented D sT hT sP hP
     f hfB hf n hflat hrel M hM s₀ hδT hδP htower k hdimT, integralCycle_coe,
     integralCycleCoeff_self]

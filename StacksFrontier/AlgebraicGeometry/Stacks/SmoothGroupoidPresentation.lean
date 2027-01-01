@@ -217,16 +217,16 @@ theorem isAlgebraicStack_of_isStackInGroupoids_etale
     (f : (schemeFibredCategory B S hS U).val ⥤ᵇ 𝒳)
     (hfrep : IsRepresentableByAlgebraicSpaces B S hS f)
     (hfprop : ∀ (V : BigFppfOver B S hS)
-        (y : BigFppfOver B V.left.obj V.left.property ⥤ 𝒳.obj)
+        (y : BigFppfOver B V.left.1 V.left.2 ⥤ 𝒳.obj)
         (_hy : y ⋙ 𝒳.p = Over.map V.hom)
-        (F : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
-        (hF : IsAlgebraicSpace B V.left.obj V.left.property F),
+        (F : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
+        (hF : IsAlgebraicSpace B V.left.1 V.left.2 F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map V.hom)
             (schemeFibredCategory B S hS U).val.p 𝒳.p y f.toFunctor)
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         (let g := (algebraicSpaceMap B S hS V
-          ((spacesOverSmallerBaseFunctor B V.left.obj S V.left.property hS V.hom).obj ⟨F, hF⟩)).hom
+          ((spacesOverSmallerBaseFunctor B V.left.1 S V.left.2 hS V.hom).obj ⟨F, hF⟩)).hom
          Space.IsSurjective B S hS g ∧ Space.IsSmooth B S hS g))
     {A : AlgebraicSpaces B S hS} (G : GroupoidInAlgebraicSpaces B S hS A)
     (_eR : StacksRepresentableCFG.EquivalenceOver

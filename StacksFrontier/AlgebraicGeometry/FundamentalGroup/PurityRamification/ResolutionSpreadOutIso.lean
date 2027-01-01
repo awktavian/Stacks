@@ -104,10 +104,10 @@ theorem exists_hom_isIso_pullback_snd_model (X : Scheme.{u}) [IsLocallyNoetheria
     (e : Over.mk g ≅ (Over.pullback ((specStalkCone X x).π.app j)).obj Z) :
     ∃ (k : AffineOpenNhds X x) (h : k ⟶ j),
       IsIso (pullback.snd (pullback.snd Z.hom ((affineOpenNhdsDiagram X x).map h))
-        (Scheme.Opens.ι (X := X) k.obj.val ⁻¹ᵁ V).ι) := by
+        (Scheme.Opens.ι (X := X) k.obj.1 ⁻¹ᵁ V).ι) := by
   let D := affineOpenNhdsDiagram X x
   let c := specStalkCone X x
-  let V' : (D.obj j).Opens := Scheme.Opens.ι (X := X) j.obj.val ⁻¹ᵁ V
+  let V' : (D.obj j).Opens := Scheme.Opens.ι (X := X) j.obj.1 ⁻¹ᵁ V
   let i₀ : Over j := Over.mk (𝟙 j)
   let O : (D.obj j).Opens := D.map i₀.hom ⁻¹ᵁ V'
   let X₀ : Over ((opensDiagram D j V').obj i₀) := Over.mk (pullback.snd Z.hom O.ι)
@@ -116,7 +116,7 @@ theorem exists_hom_isIso_pullback_snd_model (X : Scheme.{u}) [IsLocallyNoetheria
   have := hfp.2.1
   have := hfp.2.2
   have : IsLocallyNoetherian (D.obj j) :=
-    inferInstanceAs (IsLocallyNoetherian (Scheme.Opens.toScheme (X := X) j.obj.val))
+    inferInstanceAs (IsLocallyNoetherian (Scheme.Opens.toScheme (X := X) j.obj.1))
   have : IsNoetherian (D.obj j) := {}
   have : CompactSpace ((opensDiagram D j V').obj i₀) :=
     isCompact_iff_compactSpace.mp (TopologicalSpace.NoetherianSpace.isCompact (O : Set (D.obj j)))
@@ -134,7 +134,7 @@ theorem exists_hom_isIso_pullback_snd_model (X : Scheme.{u}) [IsLocallyNoetheria
     refine (isIso_overPullback_map_homMk_iff _ X₀).mpr
       ((isIso_pullback_snd_snd_iff_of_comp_eq Z.hom hτ).mpr ?_)
     have hw : e.hom.left ≫ ((Over.pullback (c.π.app j)).obj Z).hom = g := Over.w e.hom
-    change IsIso (pullback.snd ((Over.pullback (c.π.app j)).obj Z).hom _)
+    show IsIso (pullback.snd ((Over.pullback (c.π.app j)).obj Z).hom _)
     have : IsIso e.hom.left := inferInstanceAs (IsIso ((Over.forget _).mapIso e).hom)
     refine (isIso_pullback_snd_comp_left_iff e.hom.left _ _).mp ?_
     refine (isIso_pullback_snd_left_congr hw _).mpr ?_
@@ -152,9 +152,9 @@ theorem exists_hom_isIso_pullback_snd_model (X : Scheme.{u}) [IsLocallyNoetheria
   replace hk := (isIso_pullback_snd_snd_iff_of_comp_eq Z.hom hσ).mp
     ((isIso_overPullback_map_homMk_iff _ X₀).mp hk)
   replace hk := (isIso_pullback_snd_snd_congr Z.hom (congrArg D.map hh) _).mp hk
-  have hQ : D.map k.hom ⁻¹ᵁ V' = Scheme.Opens.ι (X := X) k.left.obj.val ⁻¹ᵁ V := by
-    have e' : (k.left.obj.val : X.Opens) ≤ j.obj.val := leOfHom ((affineOpenNhds X x).ι.map k.hom)
-    have h1 := Scheme.Hom.comp_preimage (X.homOfLE e') (Scheme.Opens.ι (X := X) j.obj.val) V
+  have hQ : D.map k.hom ⁻¹ᵁ V' = Scheme.Opens.ι (X := X) k.left.obj.1 ⁻¹ᵁ V := by
+    have e' : (k.left.obj.1 : X.Opens) ≤ j.obj.1 := leOfHom ((affineOpenNhds X x).ι.map k.hom)
+    have h1 := Scheme.Hom.comp_preimage (X.homOfLE e') (Scheme.Opens.ι (X := X) j.obj.1) V
     rw [Scheme.homOfLE_ι] at h1
     exact h1.symm
   exact (isIso_pullback_snd_opens_congr _ hQ).mp hk
@@ -171,7 +171,7 @@ theorem exists_isProper_model_specStalk_isIso (X : Scheme.{u}) [IsLocallyNoether
     (hV : IsIso (pullback.snd g ((X.fromSpecStalk x) ⁻¹ᵁ V).ι)) :
     ∃ (j : AffineOpenNhds X x) (Z : Over ((affineOpenNhdsDiagram X x).obj j)),
       FinitePresentation Z.hom ∧ IsProper Z.hom ∧
-        IsIso (pullback.snd Z.hom (Scheme.Opens.ι (X := X) j.obj.val ⁻¹ᵁ V).ι) ∧
+        IsIso (pullback.snd Z.hom (Scheme.Opens.ι (X := X) j.obj.1 ⁻¹ᵁ V).ι) ∧
         Nonempty (Over.mk g ≅ (Over.pullback ((specStalkCone X x).π.app j)).obj Z) := by
   obtain ⟨j, Z, hfp, hprop, ⟨e⟩⟩ := exists_isProper_model_specStalk X x g hg
   obtain ⟨k, h, hk⟩ := exists_hom_isIso_pullback_snd_model X x g V hV Z hfp e

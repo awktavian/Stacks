@@ -81,7 +81,9 @@ variable {T : Type u} [TopologicalSpace T] {R : Sheaf (Opens.grothendieckTopolog
 def ι₀ : M ⟶ I.cocomplex.X 0 :=
   (HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) 0 _).inv ≫ I.ι.f 0
 
-omit [EnoughInjectives (SheafOfModules R)] in
+omit [HasSheafify (Opens.grothendieckTopology T) AddCommGrpCat]
+  [(Opens.grothendieckTopology T).WEqualsLocallyBijective AddCommGrpCat]
+  [EnoughInjectives (SheafOfModules R)] in
 /-- The augmentation is killed by the first differential. -/
 theorem ι₀_comp_d : ι₀ I ≫ I.cocomplex.d 0 1 = 0 := by
   rw [ι₀, Category.assoc, InjectiveResolution.ι_f_zero_comp_complex_d, Limits.comp_zero]
@@ -94,7 +96,9 @@ def isLimitι₀ : IsLimit (KernelFork.ofι (ι₀ I) (ι₀_comp_d I)) :=
       exact (HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) 0 M).hom_inv_id_assoc
         (I.ι.f 0)))
 
-omit [EnoughInjectives (SheafOfModules R)] in
+omit [HasSheafify (Opens.grothendieckTopology T) AddCommGrpCat]
+  [(Opens.grothendieckTopology T).WEqualsLocallyBijective AddCommGrpCat]
+  [EnoughInjectives (SheafOfModules R)] in
 /-- On sections over an open, `0 ⟶ Γ(V, M) ⟶ Γ(V, I⁰) ⟶ Γ(V, I¹)` is exact. -/
 theorem exact_mono_secF_ι₀ (V : Opens T) :
     (ShortComplex.mk ((secF R V).map (ι₀ I)) ((secF R V).map (I.cocomplex.d 0 1))
@@ -103,7 +107,9 @@ theorem exact_mono_secF_ι₀ (V : Opens T) :
   (ShortComplex.exact_and_mono_f_iff_f_is_kernel _).2
     ⟨KernelFork.mapIsLimit _ (isLimitι₀ I) (secF R V)⟩
 
-omit [EnoughInjectives (SheafOfModules R)] in
+omit [HasSheafify (Opens.grothendieckTopology T) AddCommGrpCat]
+  [(Opens.grothendieckTopology T).WEqualsLocallyBijective AddCommGrpCat]
+  [EnoughInjectives (SheafOfModules R)] in
 /-- The augmentation followed by the first differential vanishes on sections. -/
 theorem secF_map_ι₀_d_apply (V : Opens T) (t : (secF R V).obj M) :
     (secF R V).map (I.cocomplex.d 0 1) ((secF R V).map (ι₀ I) t) = 0 := by
@@ -207,7 +213,9 @@ variable {T : Type u} [TopologicalSpace T] {R : Sheaf (Opens.grothendieckTopolog
   [EnoughInjectives (SheafOfModules.{u} R)]
   {M : SheafOfModules.{u} R} (I : InjectiveResolution M)
 
-omit [EnoughInjectives (SheafOfModules R)] in
+omit [HasSheafify (Opens.grothendieckTopology T) AddCommGrpCat]
+  [(Opens.grothendieckTopology T).WEqualsLocallyBijective AddCommGrpCat]
+  [EnoughInjectives (SheafOfModules R)] in
 /-- Two primitives of the same cocycle of `Γ(W, I^•)` differ on their overlap by a section of
 `M`. -/
 theorem exists_secF_map_ι₀_eq_sub {U₁ U₂ W : Opens T} (h₁ : U₁ ≤ W) (h₂ : U₂ ≤ W)
@@ -352,15 +360,15 @@ theorem exists_germ_eq_of_cocycle [IsNormal V.X] [IsIntegral V.X] {J : Type u}
     have hne' : η ∈ U a ⊓ U j₀ := Opens.mem_inf.mpr ⟨hne, hηW⟩
     obtain ⟨t, ht⟩ := exists_germToFunctionField_eq_of_forall_mem_range V.X (U a)
       (V.X.presheaf.germ _ η hne' (toΓ V (s a j₀)) : V.X.functionField) (fun x => by
-        have hx' : η ∈ U (j x.val) ⊓ U a := genericPoint_mem_inf_of_mem V (hj x.val) hne
-        have e₁ := germ_sub_eq_of_cocycle V hkey (j x.val) a (hηj x.val) hne' hx'
+        have hx' : η ∈ U (j x.1) ⊓ U a := genericPoint_mem_inf_of_mem V (hj x.1) hne
+        have e₁ := germ_sub_eq_of_cocycle V hkey (j x.1) a (hηj x.1) hne' hx'
         have hx : V.X.presheaf.germ _ η hne' (toΓ V (s a j₀)) =
-            h x.val - V.X.presheaf.germ _ η hx' (toΓ V (s (j x.val) a)) := by
+            h x.1 - V.X.presheaf.germ _ η hx' (toΓ V (s (j x.1) a)) := by
           rw [← e₁]
           abel
         rw [hx]
-        exact sub_mem (hpolar x.val)
-          (germ_toΓ_mem_stalkSubring V _ (Opens.mem_inf.mpr ⟨hj x.val, x.property⟩) _))
+        exact sub_mem (hpolar x.1)
+          (germ_toΓ_mem_stalkSubring V _ (Opens.mem_inf.mpr ⟨hj x.1, x.2⟩) _))
     exact ⟨t, fun _ _ => ht⟩
   · exact ⟨0, fun h₁ => absurd h₁ hne⟩
 

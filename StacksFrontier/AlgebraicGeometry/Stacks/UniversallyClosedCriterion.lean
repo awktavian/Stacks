@@ -318,7 +318,7 @@ theorem isClosedMap_pointsMap_fst_of_universallyClosed
       ((Space.universallyClosed_iff_universally_isClosedMorphism B S hS
         (ObjectProperty.homMk (OverShriek.relocalizeToYoneda U.hom T) :
           (⟨(OverShriek.relocalizePresheafFunctor U.hom).obj T,
-              isAlgebraicSpace_viewOver B U.left.obj S U.left.property hS U.hom T hT⟩ :
+              isAlgebraicSpace_viewOver B U.left.1 S U.left.2 hS U.hom T hT⟩ :
             AlgebraicSpaces B S hS) ⟶
           (⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩ :
             AlgebraicSpaces B S hS))).mp hUC)
@@ -335,7 +335,7 @@ theorem isClosedMap_pointsMap_fst_of_universallyClosed
       Q.pt
       (schemeSlice B S hS U)
       ((OverShriek.relocalizePresheafFunctor U.hom).obj T) (yoneda.obj U)
-      (isAlgebraicSpace_viewOver B U.left.obj S U.left.property hS U.hom T hT)
+      (isAlgebraicSpace_viewOver B U.left.1 S U.left.2 hS U.hom T hT)
       (isAlgebraicSpace_yoneda B S hS U)
       (relocalizeFibreEquivalence B S hS U f.hom y T eT)
       (schemeSliceEquivalenceOver B S hS U)
@@ -508,7 +508,7 @@ theorem universallyClosed_of_isClosedMap_pointsMap_fst
           (relocalizeFibreEquivalence B S hS U f.hom y T eT)
           (schemeSliceEquivalenceOver B S hS U) Q.fst),
         isAlgebraicSpace_pullback B S hS _ _ hZ
-          (isAlgebraicSpace_viewOver B U.left.obj S U.left.property hS U.hom T hT)
+          (isAlgebraicSpace_viewOver B U.left.1 S U.left.2 hS U.hom T hT)
           (isAlgebraicSpace_yoneda B S hS U)⟩ : AlgebraicSpaces B S hS) ⟶
       (⟨Z, hZ⟩ : AlgebraicSpaces B S hS)) ≅
       Arrow.mk (ObjectProperty.homMk (representingMap B S hS R.pt (fibredCategory B S hS Z) W Z eW

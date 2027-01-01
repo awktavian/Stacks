@@ -75,7 +75,7 @@ theorem liftTest_map_hom (T : SchemesOver Y) (w : W.obj.obj (op T.left))
     ((CostructuredArrow.map ι).obj (liftTest T w)).hom = T.hom := by
   apply ObjectProperty.hom_ext
   apply yonedaEquiv.injective
-  change yonedaEquiv (yonedaEquiv.symm w ≫ ι.hom) = testPoint T
+  show yonedaEquiv (yonedaEquiv.symm w ≫ ι.hom) = testPoint T
   rwa [yonedaEquiv_comp, Equiv.apply_symm_apply]
 
 /-- The image in the test schemes over `Y` of `liftTest T w` is `T`, when `w` lies over the
@@ -102,15 +102,14 @@ def supportedExtensionValue (T : SchemesOver Y) (w : W.obj.obj (op T.left))
     (hw : ι.hom.app (op T.left) w = testPoint T)
     (z : {x : H.obj.obj (op T.left) // q.hom.app (op T.left) x = w}) : R.obj (op T) :=
   R.map (liftTestIso ι T w hw).inv.op
-    (e.hom.app (op (liftTest T w)) ⟨⟨z.val, z.property.trans (testPoint_liftTest T w).symm⟩⟩)
+    (e.hom.app (op (liftTest T w)) ⟨⟨z.1, z.2.trans (testPoint_liftTest T w).symm⟩⟩)
 
 /-- `supportedExtensionValue` only depends on the prescribed image through its value. -/
 theorem supportedExtensionValue_congr (T : SchemesOver Y) {w w' : W.obj.obj (op T.left)}
     (h : w = w')
     (hw : ι.hom.app (op T.left) w = testPoint T) (hw' : ι.hom.app (op T.left) w' = testPoint T)
     (z : {x : H.obj.obj (op T.left) // q.hom.app (op T.left) x = w}) :
-    supportedExtensionValue e T w hw z = supportedExtensionValue e T w' hw' ⟨z.val,
-        z.property.trans h⟩ := by
+    supportedExtensionValue e T w hw z = supportedExtensionValue e T w' hw' ⟨z.1, z.2.trans h⟩ := by
   subst h
   rfl
 
@@ -121,7 +120,7 @@ theorem supportedExtensionValue_injective (T : SchemesOver Y) (w : W.obj.obj (op
   intro z z' h
   have h₁ := (mono_iff_injective (R.map (liftTestIso ι T w hw).inv.op)).1 inferInstance h
   have h₂ := (mono_iff_injective (e.hom.app (op (liftTest T w)))).1 inferInstance h₁
-  exact Subtype.ext (congrArg (fun a => a.down.val) h₂)
+  exact Subtype.ext (congrArg (fun a => a.down.1) h₂)
 
 /-- `supportedExtensionValue` is natural in the test scheme. -/
 theorem supportedExtensionValue_naturality {T' T : SchemesOver Y} (g : T' ⟶ T)
@@ -129,12 +128,12 @@ theorem supportedExtensionValue_naturality {T' T : SchemesOver Y} (g : T' ⟶ T)
     (hw' : ι.hom.app (op T'.left) (W.obj.map g.left.op w) = testPoint T')
     (z : {x : H.obj.obj (op T.left) // q.hom.app (op T.left) x = w}) :
     supportedExtensionValue e T' (W.obj.map g.left.op w) hw'
-        ⟨H.obj.map g.left.op z.val, by rw [NatTrans.naturality_apply, z.property]⟩ =
+        ⟨H.obj.map g.left.op z.1, by rw [NatTrans.naturality_apply, z.2]⟩ =
       R.map g.op (supportedExtensionValue e T w hw z) := by
   let gW : liftTest T' (W.obj.map g.left.op w) ⟶ liftTest T w :=
     CostructuredArrow.homMk g.left (by
       refine ObjectProperty.hom_ext _ (yonedaEquiv.injective ?_)
-      change yonedaEquiv (yoneda.map g.left ≫ yonedaEquiv.symm w) =
+      show yonedaEquiv (yoneda.map g.left ≫ yonedaEquiv.symm w) =
         yonedaEquiv (yonedaEquiv.symm (W.obj.map g.left.op w))
       rw [← yonedaEquiv_naturality, Equiv.apply_symm_apply, Equiv.apply_symm_apply])
   have hsq : (liftTestIso ι T' _ hw').inv ≫ (CostructuredArrow.map ι).map gW =
@@ -144,7 +143,7 @@ theorem supportedExtensionValue_naturality {T' T : SchemesOver Y} (g : T' ⟶ T)
         liftTestIso_inv_left]
       exact (Category.id_comp _).trans (Category.comp_id _).symm)
   have hnat := NatTrans.naturality_apply e.hom gW.op
-    (⟨⟨z.val, z.property.trans (testPoint_liftTest T w).symm⟩⟩ :
+    (⟨⟨z.1, z.2.trans (testPoint_liftTest T w).symm⟩⟩ :
       (spacePointsOver q ⋙ uliftFunctor.{u + 1, u}).obj (op (liftTest T w)))
   unfold supportedExtensionValue
   refine (congrArg _ hnat).trans ?_
@@ -154,7 +153,7 @@ theorem supportedExtensionValue_naturality {T' T : SchemesOver Y} (g : T' ⟶ T)
 /-- The comparison from the points of `H` over `Y`, through `q ≫ ι`, to `R`. -/
 def supportedExtensionHom : spacePointsOver (q ≫ ι) ⋙ uliftFunctor.{u + 1, u} ⟶ R where
   app T := ↾fun x =>
-    supportedExtensionValue e T.unop (q.hom.app _ x.down.val) x.down.property ⟨x.down.val, rfl⟩
+    supportedExtensionValue e T.unop (q.hom.app _ x.down.1) x.down.2 ⟨x.down.1, rfl⟩
   naturality T T' g := by
     ext x
     obtain ⟨⟨x, hx⟩⟩ := x
@@ -192,11 +191,11 @@ theorem supportedExtensionHom_app_bijective (hι : Mono ι.hom)
         yonedaEquiv m.hom) ht
     let z := (e.inv.app (op (liftTest T.unop w))
       (R.map (liftTestIso ι T.unop w hw).hom.op r)).down
-    have hz : q.hom.app _ z.val = w := z.property.trans (testPoint_liftTest T.unop w)
-    refine ⟨⟨⟨z.val, (congrArg (ι.hom.app _) hz).trans hw⟩⟩, ?_⟩
-    change supportedExtensionValue e T.unop _ _ ⟨z.val, rfl⟩ = r
+    have hz : q.hom.app _ z.1 = w := z.2.trans (testPoint_liftTest T.unop w)
+    refine ⟨⟨⟨z.1, (congrArg (ι.hom.app _) hz).trans hw⟩⟩, ?_⟩
+    show supportedExtensionValue e T.unop _ _ ⟨z.1, rfl⟩ = r
     refine (supportedExtensionValue_congr e T.unop hz _ hw _).trans ?_
-    change R.map (liftTestIso ι T.unop w hw).inv.op
+    show R.map (liftTestIso ι T.unop w hw).inv.op
       (e.hom.app _ (e.inv.app _ (R.map (liftTestIso ι T.unop w hw).hom.op r))) = r
     exact (congrArg _ ((e.app (op (liftTest T.unop w))).inv_hom_id_apply
       (R.map (liftTestIso ι T.unop w hw).hom.op r))).trans

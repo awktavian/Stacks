@@ -95,7 +95,7 @@ namespace AlgebraicGeometry.Space
 
 /-- A subfunctor of the source of a morphism which is injective in every degree is recovered
 from its image. -/
-theorem preimage_image_of_injective {C : Type w} [Category.{v} C]
+private theorem preimage_image_of_injective {C : Type w} [Category.{v} C]
     {F F' : Cᵒᵖ ⥤ Type u} (p : F ⟶ F') (hp : ∀ i, Function.Injective (p.app i))
     (G : Subfunctor F) :
     (G.image p).preimage p = G := by
@@ -112,7 +112,7 @@ quasi-compact quasi-separated algebraic space, none of which is a scheme, is not
 
 The infimum is the inverse limit of the chain, so Stacks 07SR — carried here as `h07SR` — would
 make one member of the chain a scheme. -/
-theorem not_isRepresentable_sInf_of_isChain (hT : B.Contains (⊤_ Scheme.{u}))
+private theorem not_isRepresentable_sInf_of_isChain (hT : B.Contains (⊤_ Scheme.{u}))
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hqc : IsQuasiCompactSpace B S hS X)
     (hqs : IsAbsolutelyQuasiSeparated B S hS hT X)
@@ -132,11 +132,11 @@ theorem not_isRepresentable_sInf_of_isChain (hT : B.Contains (⊤_ Scheme.{u}))
   obtain ⟨W₀, hW₀⟩ := hne
   have : IsDirected ((↥c)ᵒᵈ) (· ≤ ·) := by
     refine ⟨fun i j => ?_⟩
-    rcases htotal _ (OrderDual.ofDual i).property _ (OrderDual.ofDual j).property with h | h
+    rcases htotal _ (OrderDual.ofDual i).2 _ (OrderDual.ofDual j).2 with h | h
     · exact ⟨i, le_rfl, h⟩
     · exact ⟨j, h, le_rfl⟩
-  set Z : (↥c)ᵒᵈ → Subfunctor X := fun i => (OrderDual.ofDual i).val
-  have hmem : ∀ i : (↥c)ᵒᵈ, Z i ∈ c := fun i => (OrderDual.ofDual i).property
+  set Z : (↥c)ᵒᵈ → Subfunctor X := fun i => (OrderDual.ofDual i).1
+  have hmem : ∀ i : (↥c)ᵒᵈ, Z i ∈ c := fun i => (OrderDual.ofDual i).2
   have hanti : ∀ ⦃i j : (↥c)ᵒᵈ⦄, i ≤ j → Z j ≤ Z i := fun _ _ h => h
   have hle : ∀ i, sInf c ≤ Z i := fun i => sInf_le (hmem i)
   have hge : (⨅ i, Z i) ≤ sInf c :=

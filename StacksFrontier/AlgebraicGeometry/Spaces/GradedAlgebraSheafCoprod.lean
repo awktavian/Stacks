@@ -69,21 +69,14 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (W : AlgebraicSpaces B S hS)
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS W))
-    (hc : ∀ (i j : ℤ) (V : (SmallEtale B S hS W.obj)ᵒᵖ) (a : (A.piece i).val.obj V)
+    (hc : ∀ (i j : ℤ) (V : (SmallEtale B S hS W.1)ᵒᵖ) (a : (A.piece i).val.obj V)
       (b : (A.piece j).val.obj V), HEq ((A.mul i j).app V a b) ((A.mul j i).app V b a))
-
-/-- Coproducts of presheaves of modules over the structure ring, supplied directly: instance
-search for them times out. -/
-local instance (priority := high) hasColimitsOfShape_discrete_gradedAlgebraSheafCoprod
-    (J : Type u) :
-    HasColimitsOfShape (Discrete J) (PresheafOfModules.{u} (structureRingSheaf B S hS W).obj) :=
-  PresheafOfModules.hasColimitsOfShape _ _
 
 /-- The sheafification unit of the ungraded realization is compatible with the structure map of
 the graded algebra and the structure morphism of `AlgebraicGeometry.Space.gradedAlgebraSheaf`. -/
 theorem structureHom_comp_toTotalSheaf_gradedAlgebraSheaf :
     A.toPresheafGradedAlgebra.structureHom ≫
-        A.toPresheafGradedAlgebra.toTotalSheaf (SmallEtale.topology B S hS W.obj) =
+        A.toPresheafGradedAlgebra.toTotalSheaf (SmallEtale.topology B S hS W.1) =
       (AlgebraSheaf.structureMapOfSite (gradedAlgebraSheaf B S hS W A hc)).hom :=
   rfl
 
@@ -117,13 +110,13 @@ def gradedCoprodIsoUnderlyingModule (hzero : ∀ n : ℤ, n < 0 → IsZero (A.pi
         (Stacks.isLocallyInjective_directSumNatToInt _ _
           fun n hn U => Stacks.subsingleton_of_isZero (hzero n hn) U)
         (Stacks.GradedAlgebra.isLocallyInjective_toPresheaf_map_directSumHom _ _ _ _
-          ((SmallEtale.topology B S hS W.obj).W_toSheafify
+          ((SmallEtale.topology B S hS W.1).W_toSheafify
             A.toPresheafGradedAlgebra.totalPresheaf).isLocallyInjective))
       (Stacks.isLocallySurjective_toPresheaf_map_comp _ _ _
         (Stacks.isLocallySurjective_directSumNatToInt _ _
           fun n hn U => Stacks.subsingleton_of_isZero (hzero n hn) U)
         (Stacks.GradedAlgebra.isLocallySurjective_toPresheaf_map_directSumHom _ _ _ _
-          ((SmallEtale.topology B S hS W.obj).W_toSheafify
+          ((SmallEtale.topology B S hS W.1).W_toSheafify
             A.toPresheafGradedAlgebra.totalPresheaf).isLocallySurjective))
 
 /-- **`AlgebraicGeometry.Space.gradedAlgebraSheaf` of a graded algebra concentrated in
@@ -135,8 +128,8 @@ theorem isQuasicoherent_gradedAlgebraSheaf (hzero : ∀ n : ℤ, n < 0 → IsZer
     (hqc : ∀ n : ℕ, (A.piece (n : ℤ)).IsQuasicoherentOnSite) :
     (gradedAlgebraSheaf B S hS W A hc).IsQuasicoherent :=
   SheafOfModules.IsQuasicoherentOnSite.of_iso (gradedCoprodIsoUnderlyingModule B S hS W A hc hzero)
-    (isQuasicoherentOnSite_coproduct_of_h03DX B S hS W.obj W.property
-      (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS W.obj W.property) _
+    (isQuasicoherentOnSite_coproduct_of_h03DX B S hS W.1 W.2
+      (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS W.1 W.2) _
       (coproductIsCoproduct fun n : ℕ => A.piece (n : ℤ)) hqc)
 
 /-- **Over an affine étale chart, the sections of `AlgebraicGeometry.Space.gradedAlgebraSheaf`
@@ -145,8 +138,8 @@ module of `gradedAlgebraSheaf` is the coproduct of the pieces of nonnegative deg
 chart is a quasi-compact object of the small étale site, so the sections over it are the direct
 sum of the sections of the pieces (Stacks 0935), which embeds in their product over `ℕ`. -/
 theorem mk_gradedAlgebraSheaf_sections_le (hzero : ∀ n : ℤ, n < 0 → IsZero (A.piece n))
-    (V : SmallEtale B S hS W.obj)
-    (hV : IsAffine ((SmallEtale.toOver B S hS W.obj ⋙ BigFppfOver.toScheme B S hS).obj V))
+    (V : SmallEtale B S hS W.1)
+    (hV : IsAffine ((SmallEtale.toOver B S hS W.1 ⋙ BigFppfOver.toScheme B S hS).obj V))
     {c : Cardinal.{u}} (hcV : ∀ n : ℕ, #((A.piece (n : ℤ)).val.obj (op V)) ≤ c) :
     #((gradedAlgebraSheaf B S hS W A hc).right.obj.obj (op V)) ≤ c ^ ℵ₀ := by
   classical
@@ -158,7 +151,7 @@ theorem mk_gradedAlgebraSheaf_sections_le (hzero : ∀ n : ℤ, n < 0 → IsZero
   have hbij := Stacks.Sites.bijective_coproductSectionsMap
     (Cofan.mk _ (Sigma.ι fun n : ℕ => A.piece (n : ℤ)))
     (coproductIsCoproduct fun n : ℕ => A.piece (n : ℤ)) V
-    (isQuasiCompactObject_of_isAffine B S hS W.obj V hV)
+    (isQuasiCompactObject_of_isAffine B S hS W.1 V hV)
   rw [h1]
   refine (Cardinal.mk_congr (Equiv.ofBijective _ hbij)).symm.trans_le ?_
   calc #(DirectSum ℕ fun n : ℕ => ((A.piece (n : ℤ)).val.obj (op V) : Type u))

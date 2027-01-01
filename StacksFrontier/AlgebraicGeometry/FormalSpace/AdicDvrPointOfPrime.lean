@@ -39,12 +39,12 @@ open scoped Cardinal
 universe u
 
 /-- A proper ideal stays proper after adding an ideal contained in the Jacobson radical. -/
-private theorem Ideal.sup_ne_top_of_le_jacobson {A : Type*} [CommRing A] {q I : Ideal A}
-    (hq : q ≠ ⊤) (hI : I ≤ Ring.jacobson A) : q ⊔ I ≠ ⊤ := by
+private theorem Ideal.sup_ne_top_of_le_jacobson_bot {A : Type*} [CommRing A] {q I : Ideal A}
+    (hq : q ≠ ⊤) (hI : I ≤ (⊥ : Ideal A).jacobson) : q ⊔ I ≠ ⊤ := by
   intro htop
   have h1 : (1 : A) ∈ q ⊔ I := htop ▸ Submodule.mem_top
   obtain ⟨x, hx, a, ha, hxa⟩ := Submodule.mem_sup.mp h1
-  have h2 := Ring.mem_jacobson_iff.mp (hI ha) (-1)
+  have h2 := Ideal.mem_jacobson_bot.mp (hI ha) (-1)
   have h3 : a * (-1) + 1 = x := by linear_combination -hxa
   rw [h3] at h2
   exact hq (Ideal.eq_top_of_isUnit_mem q hx h2)
@@ -97,14 +97,14 @@ theorem exists_dvr_ker_eq_of_isPrime {A : Type u} [CommRing A] [TopologicalSpace
           Ideal.map φ I ≤ IsLocalRing.maximalIdeal R) ∧ Ideal.map φ I₀ ≠ ⊥ ∧ #R ≤ #A := by
   classical
   obtain ⟨m, hm, hmle⟩ := Ideal.exists_le_maximal _
-    (Ideal.sup_ne_top_of_le_jacobson hq.ne_top (IsAdicComplete.le_jacobson I₀))
+    (Ideal.sup_ne_top_of_le_jacobson_bot hq.ne_top (IsAdicComplete.le_jacobson_bot I₀))
   have hqm : q ≤ m := le_sup_left.trans hmle
   have hIm : I₀ ≤ m := le_sup_right.trans hmle
   have _ : IsDomain (A ⧸ q) := Ideal.Quotient.isDomain q
   let mq : Ideal (A ⧸ q) := m.map (Ideal.Quotient.mk q)
   have _ : mq.IsPrime := Ideal.map_isPrime_of_surjective Ideal.Quotient.mk_surjective
     (by simpa [Ideal.mk_ker] using hqm)
-  obtain ⟨x₀, hx₀I, hx₀q⟩ := IsConcreteLE.not_le_iff_exists.mp hqI
+  obtain ⟨x₀, hx₀I, hx₀q⟩ := SetLike.not_le_iff_exists.mp hqI
   have hqne : mq ≠ ⊥ := by
     intro hbot
     refine hx₀q (Ideal.Quotient.eq_zero_iff_mem.mp ?_)
@@ -120,7 +120,7 @@ theorem exists_dvr_ker_eq_of_isPrime {A : Type u} [CommRing A] [TopologicalSpace
   have hnotField : ¬ IsField L := by
     rw [IsLocalRing.isField_iff_maximalIdeal_eq]
     intro hbot
-    obtain ⟨y, hymq, hy0⟩ := IsConcreteLE.not_le_iff_exists.mp fun h => hqne (le_bot_iff.mp h)
+    obtain ⟨y, hymq, hy0⟩ := SetLike.not_le_iff_exists.mp fun h => hqne (le_bot_iff.mp h)
     rw [Ideal.mem_bot] at hy0
     refine hy0 (hinjL ?_)
     have hy := hmemL y hymq
@@ -233,7 +233,7 @@ theorem exists_adic_completeDvr_point_of_isPrime {A : Type u} [CommRing A] [Topo
     hWcomplete, hWweak, DW, χ, by rw [hχ, hψdef, RingHom.ker_comp_of_injective _ hinj, hker], ?_⟩
   exact isRepresentableByAlgebraicSpacesULift_formalSpectrumMap_of_isTaut B S hS hAw hWweak
     D DW (hasLargeSite_of_mk_lt_cutoff DW hWcard) χ
-    (RingHom.isTaut_of_isAdic χ.toRingHom (by rw [hχ]; exact hψadic))
+    (RingHom.isTaut_of_isAdic χ.toRingHom χ.continuous (by rw [hχ]; exact hψadic))
 
 end AlgebraicGeometry.FormalSpace
 

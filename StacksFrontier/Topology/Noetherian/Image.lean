@@ -30,7 +30,7 @@ theorem IsLocallyNoetherianSpace.range_of_isOpenMap {X Y : Type*}
     (f : X → Y) (hf : Continuous f) (hopen : IsOpenMap f) :
     IsLocallyNoetherianSpace (Set.range f) := by
   intro y
-  obtain ⟨x, hx⟩ := y.property
+  obtain ⟨x, hx⟩ := y.2
   obtain ⟨U, hU_open, hx_U, hU_noeth⟩ := hX x
   -- The restricted map `g : ↥U → ↥(Set.range f)` sending `z ↦ ⟨f z.val, z.val, rfl⟩`.
   set g : ↥U → ↥(Set.range f) := fun z => ⟨f z.val, z.val, rfl⟩

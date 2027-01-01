@@ -82,9 +82,9 @@ This is the determinacy clause of Stacks 04CX,
 `AlgebraicGeometry.Space.eq_of_isSheafOfDifferentialsMap`, with the target freed of the
 requirement that it be a sheaf of differentials: that proof never uses it. -/
 theorem eq_of_homEquiv_universalDerivation (f : X' ⟶ X) (p : X ⟶ Y)
-    {G : Modules.{u, u} B S hS X'.obj X'.property}
+    {G : Modules.{u, u} B S hS X'.1 X'.2}
     {c₁ c₂ : (modulePullback B S hS f).obj (sheafOfDifferentials B S hS p) ⟶ G}
-    (h : ∀ (U : (SmallEtale B S hS X.obj)ᵒᵖ) (t : (structureRingSheaf B S hS X).obj.obj U),
+    (h : ∀ (U : (SmallEtale B S hS X.1)ᵒᵖ) (t : (structureRingSheaf B S hS X).obj.obj U),
       (((modulePullbackAdjunction B S hS f).homEquiv (sheafOfDifferentials B S hS p) G
           c₁).val.app U).hom ((universalDerivation B S hS p).d t) =
         (((modulePullbackAdjunction B S hS f).homEquiv (sheafOfDifferentials B S hS p) G
@@ -93,7 +93,7 @@ theorem eq_of_homEquiv_universalDerivation (f : X' ⟶ X) (p : X ⟶ Y)
   set e := (modulePullbackAdjunction B S hS f).homEquiv (sheafOfDifferentials B S hS p) G
   have hD : (universalDerivation B S hS p).postcomp (e c₁).val =
       (universalDerivation B S hS p).postcomp (e c₂).val := by
-    apply PresheafOfModulesOfCommRing.Derivation.ext
+    apply PresheafOfModules.Derivation.ext
     ext U t
     exact h U t
   obtain ⟨_, _, hu⟩ := universalDerivation_isUniversal B S hS p
@@ -149,7 +149,7 @@ morphisms out of the Zariski sheaf of differentials `Ω_{V/W}`, and those are de
 effect on the universal relative derivation of Stacks 01UV. -/
 theorem eq_of_postcomp_universalRelativeDerivation {U V W : BigFppfOver B S hS}
     (ψ : U ⟶ V) (χ : V ⟶ W)
-    {G : Modules.{u, u} B S hS (schemeSpace U).obj (schemeSpace U).property}
+    {G : Modules.{u, u} B S hS (schemeSpace U).1 (schemeSpace U).2}
     {u₁ u₂ : (representedAssociatedModule B S hS U (schemeSpace U).property).obj
         ((Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map ψ)).obj
           (Scheme.Hom.relativeDifferentials ((BigFppfOver.toScheme B S hS).map χ))) ⟶ G}

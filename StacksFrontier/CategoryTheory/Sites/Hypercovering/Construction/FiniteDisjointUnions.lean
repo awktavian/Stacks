@@ -103,7 +103,7 @@ instance [HasPullbacks C] :
   rw [Types.isPullback_iff]
   refine ⟨?_, fun p q h ↦ Subtype.ext (Prod.ext h.1 h.2), fun i j h ↦ ⟨⟨(i, j), h⟩, rfl, rfl⟩⟩
   ext p
-  exact p.property
+  exact p.2
 
 /-- The index-type functor `indices` preserves finite limits. -/
 instance [HasTerminal C] [HasPullbacks C] : PreservesFiniteLimits (indices.{w} (C := C)) :=
@@ -207,19 +207,19 @@ instance finite_I_incl (X : C) : Finite ((FormalCoproduct.incl.{w} C).obj X).I :
 over that subtype is: the initial summands contribute nothing. -/
 noncomputable def isColimitCofanOfSubtype [HasInitial C] {ι : Type*} (Q : ι → C) (S : ι → Prop)
     [DecidablePred S] (R : {i // S i} → C) [HasCoproduct R]
-    (e : ∀ i : {i // S i}, Q i.val ≅ R i) (hS : ∀ i, ¬ S i → IsInitial (Q i)) :
+    (e : ∀ i : {i // S i}, Q i.1 ≅ R i) (hS : ∀ i, ¬ S i → IsInitial (Q i)) :
     IsColimit (Cofan.mk (∐ R) (fun i ↦ if h : S i then (e ⟨i, h⟩).hom ≫ Sigma.ι R ⟨i, h⟩
       else (hS i h).to _)) := by
-  refine Cofan.IsColimit.mk _ (fun t ↦ Sigma.desc (fun i ↦ (e i).inv ≫ t.inj i.val))
+  refine Cofan.IsColimit.mk _ (fun t ↦ Sigma.desc (fun i ↦ (e i).inv ≫ t.inj i.1))
     (fun t i ↦ ?_) (fun t m hm ↦ ?_)
   · by_cases h : S i
-    · simp only [cofan_mk_inj, dite_eq_left h, Category.assoc, Sigma.ι_comp_desc,
+    · simp only [cofan_mk_inj, dif_pos h, Category.assoc, Sigma.ι_desc,
         Iso.hom_inv_id_assoc]
-    · simp only [cofan_mk_inj, dite_eq_right h]
+    · simp only [cofan_mk_inj, dif_neg h]
       exact (hS i h).hom_ext _ _
   · refine Sigma.hom_ext (f := R) _ _ (fun i ↦ ?_)
-    have h := hm i.val
-    simp only [cofan_mk_inj, dite_eq_left i.property, Category.assoc] at h
+    have h := hm i.1
+    simp only [cofan_mk_inj, dif_pos i.2, Category.assoc] at h
     simp [← h]
 
 variable [HasPullbacks C] [FinitaryExtensive C]
@@ -228,7 +228,7 @@ variable [HasPullbacks C] [FinitaryExtensive C]
 private lemma isPullback_pullbackConeFamily_comp_ι {A B Z : FormalCoproduct.{w} C} (f : A ⟶ Z)
     (g : B ⟶ Z) [Finite Z.I] (p : Function.Pullback f.f g.f) :
     IsPullback (pullbackConeFamily f g p).fst (pullbackConeFamily f g p).snd
-      (f.φ p.val.1 ≫ Sigma.ι Z.obj (f.f p.val.1)) (g.φ p.val.2 ≫ Sigma.ι Z.obj (g.f p.val.2)) := by
+      (f.φ p.1.1 ≫ Sigma.ι Z.obj (f.f p.1.1)) (g.φ p.1.2 ≫ Sigma.ι Z.obj (g.f p.1.2)) := by
   have hvk : IsVanKampenColimit (Cofan.mk (∐ Z.obj) (Sigma.ι Z.obj)) :=
     FinitaryExtensive.isVanKampen_finiteCoproducts (coproductIsCoproduct Z.obj)
   have hι : ∀ (k l : Z.I) (h : k = l),
@@ -236,13 +236,13 @@ private lemma isPullback_pullbackConeFamily_comp_ι {A B Z : FormalCoproduct.{w}
     intro k l h
     subst h
     simp
-  have hm : Mono (Sigma.ι Z.obj (g.f p.val.2)) := mono_of_cofan_isVanKampen hvk ⟨g.f p.val.2⟩
-  have ht : IsPullback (g.φ p.val.2) (𝟙 (B.obj p.val.2)) (Sigma.ι Z.obj (g.f p.val.2))
-      (g.φ p.val.2 ≫ Sigma.ι Z.obj (g.f p.val.2)) :=
+  have hm : Mono (Sigma.ι Z.obj (g.f p.1.2)) := mono_of_cofan_isVanKampen hvk ⟨g.f p.1.2⟩
+  have ht : IsPullback (g.φ p.1.2) (𝟙 (B.obj p.1.2)) (Sigma.ι Z.obj (g.f p.1.2))
+      (g.φ p.1.2 ≫ Sigma.ι Z.obj (g.f p.1.2)) :=
     IsPullback.of_vert_isIso_mono ⟨by simp⟩
   have h := (IsPullback.of_hasPullback
-    (f.φ p.val.1 ≫ eqToHom (congrArg Z.obj p.property)) (g.φ p.val.2)).paste_vert ht
-  rw [Category.assoc, hι _ _ p.property] at h
+    (f.φ p.1.1 ≫ eqToHom (congrArg Z.obj p.2)) (g.φ p.1.2)).paste_vert ht
+  rw [Category.assoc, hι _ _ p.2] at h
   simpa using h
 
 /-- A pair of indices with different images contributes an initial object. -/
@@ -271,9 +271,9 @@ same image, of the componentwise fibre products. -/
 lemma isPullback_sigmaMap' {A B Z : FormalCoproduct.{w} C} (f : A ⟶ Z) (g : B ⟶ Z)
     [Finite A.I] [Finite B.I] [Finite Z.I] :
     IsPullback
-      (Sigma.map' (fun p : Function.Pullback f.f g.f ↦ p.val.1)
+      (Sigma.map' (fun p : Function.Pullback f.f g.f ↦ p.1.1)
         (fun p ↦ (pullbackConeFamily f g p).fst))
-      (Sigma.map' (fun p : Function.Pullback f.f g.f ↦ p.val.2)
+      (Sigma.map' (fun p : Function.Pullback f.f g.f ↦ p.1.2)
         (fun p ↦ (pullbackConeFamily f g p).snd))
       (Sigma.map' f.f f.φ) (Sigma.map' g.f g.φ) := by
   classical
@@ -302,7 +302,7 @@ lemma isPullback_sigmaMap' {A B Z : FormalCoproduct.{w} C} (f : A ⟶ Z) (g : B 
     rw [Cofan.IsColimit.fac]
     by_cases h : f.f q.1 = g.f q.2
     · simp [h, IsPullback.isoPullback_inv_fst_assoc, IsPullback.isoPullback_inv_snd_assoc]
-    · simp only [cofan_mk_inj, dite_eq_right h]
+    · simp only [cofan_mk_inj, dif_neg h]
       exact (hinit q h).hom_ext _ _
 
 variable [HasTerminal C] [HasFiniteCoproducts C]

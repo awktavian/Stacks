@@ -70,7 +70,7 @@ local sections; that is the displayed commutative square of the source.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits TensorProduct
-open AlgebraicGeometry (RingedSite RingedToposHom)
+open AlgebraicGeometry (RingedTopos RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor)
 
 universe v u w v' u' w' e
@@ -183,7 +183,7 @@ lemma smul_eq_zero_of_locallySurjective {R : Sheaf J RingCat.{w}}
     (Presheaf.imageSieve_mem J ((PresheafOfModules.toPresheaf R.obj).map q.val) z)
   rintro V t ⟨x, hx⟩
   change q.val.app (Opposite.op V) x = N.val.map t.op z at hx
-  change N.val.map t.op (r • z) = N.val.map t.op 0
+  show N.val.map t.op (r • z) = N.val.map t.op 0
   rw [N.val.map_smul, map_zero, ← hx]
   exact h V t x
 
@@ -199,7 +199,7 @@ lemma pullback_sections_ext {R : Sheaf J RingCat.{w}}
   apply Concrete.isLimit_ext _ (isLimitOfPreserves F (limit.isLimit (cospan f g))) x y
   intro j
   rcases j with (_ | (_ | _))
-  · change (F.map (limit.π (cospan f g) WalkingCospan.one)) x =
+  · show (F.map (limit.π (cospan f g) WalkingCospan.one)) x =
       (F.map (limit.π (cospan f g) WalkingCospan.one)) y
     rw [← limit.w (cospan f g) WalkingCospan.Hom.inl, F.map_comp]
     exact congrArg (f.val.app U) h₁
@@ -270,7 +270,7 @@ lemma quotient_shortExact
     obtain ⟨y, hy⟩ := hP.exact.lift' (x - k ≫ j) hxkp
     dsimp only at k hk y hy
     refine ⟨A', π, hπ, y, ?_⟩
-    change π ≫ z = y ≫ (l ≫ q)
+    show π ≫ z = y ≫ (l ≫ q)
     rw [← Category.assoc, hy, Preadditive.sub_comp, Category.assoc, hjq,
       comp_zero, sub_zero, hx]
   · apply (Preadditive.mono_iff_cancel_zero _).2
@@ -340,7 +340,7 @@ lemma difference_retraction_iff
   · rintro ⟨r, hr⟩
     change (l ≫ q) ≫ r = 𝟙 _ at hr
     obtain ⟨t, ht⟩ := hP.exact.desc' (s - q ≫ r ≫ S₂.f) (by
-      change l ≫ (s - q ≫ r ≫ S₂.f) = 0
+      show l ≫ (s - q ≫ r ≫ S₂.f) = 0
       rw [Preadditive.comp_sub, hls, ← Category.assoc, ← Category.assoc,
         hr, Category.id_comp, sub_self])
     change p ≫ t = s - q ≫ r ≫ S₂.f at ht
@@ -358,7 +358,7 @@ lemma difference_retraction_iff
       rw [Category.assoc, hc, Preadditive.comp_sub, hjs,
         ← Category.assoc, hjp, hft, sub_self, zero_comp]
     refine ⟨cokernel.desc j c hjc, ?_⟩
-    change (l ≫ q) ≫ cokernel.desc j c hjc = 𝟙 _
+    show (l ≫ q) ≫ cokernel.desc j c hjc = 𝟙 _
     rw [Category.assoc, cokernel.π_desc]
     apply (cancel_mono S₂.f).1
     rw [Category.assoc, hc, Preadditive.comp_sub, hls,
@@ -427,7 +427,7 @@ lemma yonedaExtension_shortExact
     (ShortComplex.mk E.f E.g (yonedaExtension_comp_zero E)).ShortExact := by
   apply ShortComplex.ShortExact.mk'
   · apply (ShortComplex.exact_iff_exact_toComposableArrows _).2
-    change (ComposableArrows.mk₂ E.f E.g).Exact
+    show (ComposableArrows.mk₂ E.f E.g).Exact
     exact E.exact_g
   · have := E.mono_f
     infer_instance
@@ -454,8 +454,8 @@ lemma extClass_comp_mk₀_eq_zero_iff
 
 end Ext
 
-variable {X : RingedSite.{u, v, w}}
-  {Y : RingedSite.{u', v', w'}}
+variable {X : RingedTopos.{v, u, w}}
+  {Y : RingedTopos.{v', u', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -470,7 +470,7 @@ sheaves of rings. -/
 lemma structureMap_locallySurjective (D : TwoExtensions i) :
     Presheaf.IsLocallySurjective Y.J
       ((sheafCompose Y.J (forget₂ CommRingCat RingCat)).map i.fSharp).hom := by
-  change Presheaf.IsLocallySurjective Y.J
+  show Presheaf.IsLocallySurjective Y.J
     (Functor.whiskerRight i.fSharp.hom (forget₂ CommRingCat RingCat))
   have h := D.thickening.surjective
   refine ⟨?_⟩
@@ -482,14 +482,20 @@ action square evaluated on local pure tensors. -/
 def CompatibleActions (D : TwoExtensions i) : Prop :=
   ∀ (U : Y.Cᵒᵖ) (a : D.thickening.I.val.obj U) (x : D.F.val.obj U),
     D.kernelMap.val.app U
-        (D.firstActionMap.val.val.app U
-          (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
-            ((pushforwardCommRingFunctor i.toToposHom).obj X.O)).unit.app
+        (D.firstActionMap.1.val.app U
+          (((PresheafOfModules.sheafificationAdjunction
+            (R := Stacks.SheafOfModules.Tensor.ringSheaf ((pushforwardCommRingFunctor
+              i.toToposHom).obj X.O))
+            (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf ((pushforwardCommRingFunctor
+              i.toToposHom).obj X.O)).obj)).unit.app
             (PresheafOfModules.tensorObj D.thickening.I.val D.F.val)).app U
             (a ⊗ₜ[((pushforwardCommRingFunctor i.toToposHom).obj X.O).obj.obj U] x))) =
-      D.secondActionMap.val.val.app U
-        (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
-          ((pushforwardCommRingFunctor i.toToposHom).obj X.O)).unit.app
+      D.secondActionMap.1.val.app U
+        (((PresheafOfModules.sheafificationAdjunction
+          (R := Stacks.SheafOfModules.Tensor.ringSheaf ((pushforwardCommRingFunctor
+            i.toToposHom).obj X.O))
+          (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf ((pushforwardCommRingFunctor
+            i.toToposHom).obj X.O)).obj)).unit.app
           (PresheafOfModules.tensorObj D.thickening.I.val D.G.val)).app U
           (a ⊗ₜ[((pushforwardCommRingFunctor i.toToposHom).obj X.O).obj.obj U]
             D.quotientMap.val.app U x))

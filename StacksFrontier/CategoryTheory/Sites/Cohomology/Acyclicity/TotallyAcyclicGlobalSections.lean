@@ -165,7 +165,7 @@ def moduleSectionsConeIsLimit (R : Sheaf J RingCat.{u}) (M : SheafOfModules.{u} 
   have hb : Function.Bijective
       (Types.sectionOfCone ((forget AddCommGrpCat.{u}).mapCone c)) :=
     ⟨fun s t h => PresheafOfModules.sections_ext _ _ fun U =>
-      congrArg (fun z : ((F ⋙ forget AddCommGrpCat.{u}).sections) => z.val U) h,
+      congrArg (fun z : ((F ⋙ forget AddCommGrpCat.{u}).sections) => z.1 U) h,
       fun s => ⟨s, rfl⟩⟩
   exact Classical.choice ((Types.isLimit_iff_bijective_sectionOfCone _).2 hb)
 

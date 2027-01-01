@@ -144,7 +144,7 @@ theorem isAdicComplete_maximalIdeal_quotient {A : Type*} [CommRing A] [IsLocalRi
   rw [← hmap, IsAdicComplete.map_algebraMap_iff]
   have := hA
   exact isAdicComplete_of_iInf_smul_eq_bot (maximalIdeal A)
-    (Ideal.iInf_pow_smul_eq_bot_of_le_jacobson _ (ringJacobson_eq_maximalIdeal A).ge)
+    (Ideal.iInf_pow_smul_eq_bot_of_le_jacobson _ (maximalIdeal_le_jacobson _))
 
 /-- A quotient of `k[[x_0, …, x_{n-1}]]` is complete for its own maximal ideal. -/
 theorem isAdicComplete_maximalIdeal_quotient_mvPowerSeries {n : ℕ}
@@ -501,7 +501,7 @@ theorem hasMulticrossCompletion_of_isIso
       (h.stalkMap y).hom
         (stalkCoeffHom k (X ↘ Spec (CommRingCat.of k)) (h.base y) ((inv ψ).hom a)) :=
     congrArg (fun g : CommRingCat.of K ⟶ Y.presheaf.stalk y => g.hom a) key2
-  change σ (((asIso (h.stalkMap y)).symm.commRingCatIsoToRingEquiv)
+  show σ (((asIso (h.stalkMap y)).symm.commRingCatIsoToRingEquiv)
     (stalkCoeffHom K (Y ↘ Spec (CommRingCat.of K)) y a)) = algebraMap K A a
   rw [hz]
   have hinv : ((asIso (h.stalkMap y)).symm.commRingCatIsoToRingEquiv)

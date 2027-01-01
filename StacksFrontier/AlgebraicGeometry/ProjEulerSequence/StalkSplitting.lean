@@ -62,6 +62,8 @@ namespace Stacks.AlgebraicGeometry.ProjEulerSequence
 
 universe u
 
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 /-! ### Changing the ring the linearity of a stalk map is recorded over -/
 

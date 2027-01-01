@@ -217,7 +217,7 @@ theorem derivationActionData_descend [HasSheafify J AddCommGrpCat.{u}]
   refine hsep V.unop (Presheaf.imageSieve q.hom t)
     (Presheaf.imageSieve_mem J q.hom t) _ _ ?_
   rintro Y p ⟨x, hx⟩
-  change M.val.map p.op
+  show M.val.map p.op
       ((derivationActionData E f D hmul hmap ι_smul).toQuotientDerivation.descend t) =
     M.val.map p.op (D V t)
   rw [← QuotientDerivation.descend_map, ← hmap, ← hx, QuotientDerivation.descend_app]
@@ -231,16 +231,15 @@ open Stacks.Sites
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {Y T : AlgebraicSpaces B S hS} (b : Y ⟶ T)
-  {A : Sheaf (SmallEtale.topology B S hS Y.obj) RingCat.{u}}
+  {A : Sheaf (SmallEtale.topology B S hS Y.1) RingCat.{u}}
   {q : A ⟶ structureRingSheaf B S hS Y} [Sheaf.IsLocallySurjective q]
-  {X : AlgebraicSpaces B S hS} (a : X ⟶ Y) (C : Modules B S hS X.obj X.property)
+  {X : AlgebraicSpaces B S hS} (a : X ⟶ Y) (C : Modules B S hS X.1 X.2)
   {E : SquareZeroValues ((modulePushforward B S hS a).obj C)}
   (f : A ⟶ E.ambient)
-  (ι_smul : ∀ (V : (SmallEtale B S hS Y.obj)ᵒᵖ) (x : A.obj.obj V)
+  (ι_smul : ∀ (V : (SmallEtale B S hS Y.1)ᵒᵖ) (x : A.obj.obj V)
     (m : ((modulePushforward B S hS a).obj C).val.obj V),
     E.ι (@HSMul.hSMul
-      ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj.obj V)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj.obj V)
       _ _ _ (q.hom.app V x) m) = f.hom.app V x * E.ι m)
   (θ : (modulePullback B S hS a).obj (sheafOfDifferentials B S hS b) ⟶ C)
 
@@ -248,15 +247,14 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 indexed by an *explicit* argument.  The bundled `PresheafOfModules.Derivation'` has its index
 implicit, and leaving it to unification against the sections of the structure sheaf of the small
 étale site is a `whnf` timeout; pinning it here spends that defeq once. -/
-noncomputable def derivationFamilyOfHom (V : (SmallEtale B S hS Y.obj)ᵒᵖ) :
+noncomputable def derivationFamilyOfHom (V : (SmallEtale B S hS Y.1)ᵒᵖ) :
     (structureRingSheaf B S hS Y).obj.obj V →+
       ((modulePushforward B S hS a).obj C).val.obj V :=
   (derivationDirectImageEquiv B S hS a b C θ).d (X := V)
 
 /-- The Leibniz rule for `AlgebraicGeometry.Space.derivationFamilyOfHom`. -/
-theorem derivationFamilyOfHom_mul (V : (SmallEtale B S hS Y.obj)ᵒᵖ)
-    (s t : (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj.obj
+theorem derivationFamilyOfHom_mul (V : (SmallEtale B S hS Y.1)ᵒᵖ)
+    (s t : (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj.obj
       V) :
     derivationFamilyOfHom B S hS b a C θ V (s * t) =
       s • derivationFamilyOfHom B S hS b a C θ V t +
@@ -264,7 +262,7 @@ theorem derivationFamilyOfHom_mul (V : (SmallEtale B S hS Y.obj)ᵒᵖ)
   (derivationDirectImageEquiv B S hS a b C θ).d_mul s t
 
 /-- `AlgebraicGeometry.Space.derivationFamilyOfHom` commutes with restriction. -/
-theorem derivationFamilyOfHom_map (V W : (SmallEtale B S hS Y.obj)ᵒᵖ) (h : V ⟶ W)
+theorem derivationFamilyOfHom_map (V W : (SmallEtale B S hS Y.1)ᵒᵖ) (h : V ⟶ W)
     (s : (structureRingSheaf B S hS Y).obj.obj V) :
     derivationFamilyOfHom B S hS b a C θ W ((structureRingSheaf B S hS Y).obj.map h s) =
       ((modulePushforward B S hS a).obj C).val.map h
@@ -272,7 +270,7 @@ theorem derivationFamilyOfHom_map (V W : (SmallEtale B S hS Y.obj)ᵒᵖ) (h : V
   (derivationDirectImageEquiv B S hS a b C θ).d_map h s
 
 /-- `AlgebraicGeometry.Space.derivationFamilyOfHom` kills the sections read from the base. -/
-theorem derivationFamilyOfHom_app (V : (SmallEtale B S hS Y.obj)ᵒᵖ)
+theorem derivationFamilyOfHom_app (V : (SmallEtale B S hS Y.1)ᵒᵖ)
     (s : (inverseImageStructureSheaf B S hS b).obj.obj V) :
     derivationFamilyOfHom B S hS b a C θ V
       ((structureSharpInverseImage B S hS b).hom.app V s) = 0 :=
@@ -282,7 +280,7 @@ theorem derivationFamilyOfHom_app (V : (SmallEtale B S hS Y.obj)ᵒᵖ)
 second member is `f − ι ∘ D ∘ q` for `D = d_{Y/T} ∘ θ` the `𝒪_T`-derivation of `𝒪_Y` attached to
 `θ` by Equation [Stacks Project, Tag 0619]. -/
 noncomputable def liftDifferenceDataOfHom : LiftDifferenceData q E :=
-  derivationActionData (J := SmallEtale.topology B S hS Y.obj) (A := A)
+  derivationActionData (J := SmallEtale.topology B S hS Y.1) (A := A)
     (O := structureRingSheaf B S hS Y) (q := q)
     (M := (modulePushforward B S hS a).obj C) E f
     (derivationFamilyOfHom B S hS b a C θ)
@@ -297,10 +295,10 @@ theorem liftDifferenceDataOfHom_f :
 /-- The descent of the difference of `AlgebraicGeometry.Space.liftDifferenceDataOfHom` is the
 derivation attached to `θ`. -/
 private theorem liftDifferenceDataOfHom_descend_apply
-    (V : (SmallEtale B S hS Y.obj)ᵒᵖ) (t : (structureRingSheaf B S hS Y).obj.obj V) :
+    (V : (SmallEtale B S hS Y.1)ᵒᵖ) (t : (structureRingSheaf B S hS Y).obj.obj V) :
     (liftDifferenceDataOfHom B S hS b a C f ι_smul θ).toQuotientDerivation.descend t =
       derivationFamilyOfHom B S hS b a C θ V t :=
-  derivationActionData_descend (J := SmallEtale.topology B S hS Y.obj) (A := A)
+  derivationActionData_descend (J := SmallEtale.topology B S hS Y.1) (A := A)
     (O := structureRingSheaf B S hS Y) (q := q)
     (M := (modulePushforward B S hS a).obj C) E f
     (derivationFamilyOfHom B S hS b a C θ)
@@ -311,7 +309,7 @@ private theorem liftDifferenceDataOfHom_descend_apply
 sections read from the base: the derivation attached to `θ` does, which is the field `d_app` of
 Equation [Stacks Project, Tag 0619]. -/
 theorem liftDifferenceDataOfHom_descend_eq_zero
-    (V : (SmallEtale B S hS Y.obj)ᵒᵖ)
+    (V : (SmallEtale B S hS Y.1)ᵒᵖ)
     (s : (inverseImageStructureSheaf B S hS b).obj.obj V) :
     (liftDifferenceDataOfHom B S hS b a C f ι_smul θ).toQuotientDerivation.descend
       ((structureSharpInverseImage B S hS b).hom.app V s) = 0 :=
@@ -333,7 +331,7 @@ theorem liftDifferenceDifferentialsHom_liftDifferenceDataOfHom :
   refine (eq_descendedDifferentialsHom B S hS b a C
     (liftDifferenceDataOfHom B S hS b a C f ι_smul θ).toQuotientDerivation
     (liftDifferenceDataOfHom_descend_eq_zero B S hS b a C f ι_smul θ) θ ?_).symm
-  apply PresheafOfModulesOfCommRing.Derivation.ext
+  apply PresheafOfModules.Derivation.ext
   ext V t
   exact (liftDifferenceDataOfHom_descend_apply B S hS b a C f ι_smul θ V t).symm
 
@@ -342,7 +340,7 @@ include ι_smul in
 whose first member is the given one.**  This is the existence half of
 [Stacks Project, Tag 0618] at the level of comorphisms: the correspondence `g ↦ θ` is onto. -/
 theorem exists_liftDifferenceData_liftDifferenceDifferentialsHom_eq :
-    ∃ (L : LiftDifferenceData q E) (hz : ∀ (V : (SmallEtale B S hS Y.obj)ᵒᵖ)
+    ∃ (L : LiftDifferenceData q E) (hz : ∀ (V : (SmallEtale B S hS Y.1)ᵒᵖ)
         (s : (inverseImageStructureSheaf B S hS b).obj.obj V),
         L.toQuotientDerivation.descend
           ((structureSharpInverseImage B S hS b).hom.app V s) = 0),

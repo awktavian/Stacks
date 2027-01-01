@@ -28,8 +28,7 @@ by `AlgebraicGeometry.etaleModuleStalk_projective_of_isConstructibleFlatModuleSh
 
 * `AlgebraicGeometry.isConservativeFamilyOfPoints_uliftGeometricSitePoint` — the universe lifts
   of the geometric points of `X` are a conservative family of points of the small étale site, at
-  any universe `max (u + 1) w`, in particular the one in which the sheaf of modules over the
-  constant coefficient ring sheaf lives.
+  the universe in which the sheaf of modules over the constant coefficient ring sheaf lives.
 * `AlgebraicGeometry.isFlatModuleStalk_of_flat_etaleModuleStalk` — flatness of the étale stalk
   over `Λ` is flatness of the stalk of the associated sheaf of modules over the stalk of the
   constant coefficient ring sheaf.
@@ -97,8 +96,8 @@ attribute [local instance] SheafOfModules.hasSheafify_commRingCat
 /-! ### The conservative family of lifted geometric points -/
 
 /-- **The universe lifts of the geometric points of `X` are a conservative family of points of
-its small étale site**, at any universe `max (u + 1) w` containing the site; the users take `w`
-large enough to contain the coefficient ring and the module sections too.
+its small étale site**, at the universe `max (u + 1) w r` containing the site, the coefficient
+ring and the module sections.
 
 `AlgebraicGeometry.isConservativeFamilyOfPoints_geometricSitePoints` is the family relative to
 the universe `u`; it is indexed by the points of the underlying space of `X`, hence `u`-small,
@@ -106,14 +105,16 @@ so `CategoryTheory.ObjectProperty.IsConservativeFamilyOfPoints.ulift` raises it.
 public theorem isConservativeFamilyOfPoints_uliftGeometricSitePoint :
     ObjectProperty.IsConservativeFamilyOfPoints
       (ObjectProperty.ofObj (fun x : ↥X.obj =>
-        (geometricSitePoint B X (.ofPoint X.obj x)).ulift.{max (u + 1) w})) := by
+        (geometricSitePoint B X (.ofPoint X.obj x)).ulift.{max (u + 1) w r})) := by
   have h₁ : (SmallEtale.topology B X.obj X.property).WEqualsLocallyBijective (Type u) :=
     GrothendieckTopology.wEqualsLocallyBijective_type _
   have h₂ : HasSheafify (SmallEtale.topology B X.obj X.property)
-      (Type (max (u + 1) w)) :=
+      (Type (max (u + 1) w r)) :=
     Stacks.Sites.SheafSection.hasSheafify_type_of_essentiallySmall _
-  have h₃ := isConservativeFamilyOfPoints_geometricSitePoints B X.obj X.property
-  exact h₃.ofObj_ulift.{max (u + 1) w}
+  exact (GrothendieckTopology.isConservativeFamily_iff_ofObj _).1
+    (GrothendieckTopology.IsConservativeFamily.ulift.{max (u + 1) w r}
+      ((GrothendieckTopology.isConservativeFamily_iff_ofObj _).2
+        (isConservativeFamilyOfPoints_geometricSitePoints B X.obj X.property)))
 
 /-! ### Flatness of the stalk -/
 
@@ -171,7 +172,7 @@ public theorem isFlat_moduleSheafOverConstantCoefficients_of_flat_etaleModuleSta
       (moduleSheafOverConstantCoefficients.{u, w, r} B X Λ F) :=
   Stacks.isFlat_of_forall_isFlatModuleStalk (constantCoefficientSheaf.{u, w, r} B X Λ) _
     (fun x : ↥X.obj => (geometricSitePoint B X (.ofPoint X.obj x)).ulift.{max (u + 1) w r})
-    (isConservativeFamilyOfPoints_uliftGeometricSitePoint.{u, max w r} B X)
+    (isConservativeFamilyOfPoints_uliftGeometricSitePoint.{u, w, r} B X)
     (fun x => isFlatModuleStalk_of_flat_etaleModuleStalk.{u, w, r} B X Λ F _
       (hF (.ofPoint X.obj x)))
 

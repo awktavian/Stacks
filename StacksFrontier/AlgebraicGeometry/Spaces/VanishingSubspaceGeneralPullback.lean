@@ -68,8 +68,7 @@ equality.
 
 ## Implementation notes
 
-`AlgebraicGeometry.Space.unitSectionsRestrict` cannot be generalised in place.  Its body reindexes
-the étale charts of the source through
+`AlgebraicGeometry.Space.unitSectionsRestrict` cannot be generalised in place.  Its body reindexes the étale charts of the source through
 `AlgebraicGeometry.Space.smallEtalePostcomp`, and that functor exists *only* for an étale
 morphism: it is `(IsEtaleChart B S hS Y.1).lift` of postcomposition, and the hypothesis
 `hf : IsEtale B S hS f.hom` is consumed exactly to show that an étale chart of `X` postcomposed
@@ -140,14 +139,14 @@ on an étale chart `V` of `X`, is the value of its all-chart family on the chart
 generality. -/
 theorem globalFunctionsMap_val_chartFunctions (g : X ⟶ Y)
     (a : (SheafOfModules.unit (structureRingSheaf B S hS Y)).sections)
-    (V : SmallEtale B S hS X.obj) :
+    (V : SmallEtale B S hS X.1) :
     (globalFunctionsMap B S hS g a).val (op V) =
       ((globalFunctionsChartEquiv B S hS Y).val a).val
-        (op ((CostructuredArrow.map g.hom).obj ((SmallEtale.inclusion B S hS X.obj).obj V))) :=
+        (op ((CostructuredArrow.map g.hom).obj ((SmallEtale.inclusion B S hS X.1).obj V))) :=
   (congrArg (fun t => t.val (op V))
       ((globalFunctionsChartEquiv B S hS X).property
         (globalFunctionsMap B S hS g a))).symm.trans
-    (congrArg (fun t => t.val (op ((SmallEtale.inclusion B S hS X.obj).obj V)))
+    (congrArg (fun t => t.val (op ((SmallEtale.inclusion B S hS X.1).obj V)))
       (globalFunctionsMap_chart B S hS g a))
 
 /-- **The value of a restricted global function on a chart that factors.**  Let `g : X ⟶ Y` be an
@@ -160,17 +159,17 @@ Only the all-chart compatibility of `a` is used: `V ⟶ X ⟶ Y` and `V ⟶ U �
 of `Y`, and `p` is a morphism of charts from it to `U`. -/
 theorem globalFunctionsMap_val_of_factor (g : X ⟶ Y)
     (a : (SheafOfModules.unit (structureRingSheaf B S hS Y)).sections)
-    (U : SmallEtale B S hS Y.obj) (V : SmallEtale B S hS X.obj) (p : V.obj.left ⟶ U.obj.left)
-    (hp : yoneda.map p ≫ U.obj.hom = V.obj.hom ≫ g.hom) :
+    (U : SmallEtale B S hS Y.1) (V : SmallEtale B S hS X.1) (p : V.1.left ⟶ U.1.left)
+    (hp : yoneda.map p ≫ U.1.hom = V.1.hom ≫ g.hom) :
     (globalFunctionsMap B S hS g a).val (op V) =
       ((BigFppfOver.toScheme B S hS).map p).appTop.hom (a.eval (op U)) := by
   have hU : ((globalFunctionsChartEquiv B S hS Y).val a).val
-      (op ((SmallEtale.inclusion B S hS Y.obj).obj U)) = a.eval (op U) :=
+      (op ((SmallEtale.inclusion B S hS Y.1).obj U)) = a.eval (op U) :=
     congrArg (fun t => t.val (op U)) ((globalFunctionsChartEquiv B S hS Y).property a)
   have hres := ((globalFunctionsChartEquiv B S hS Y).val a).property
     (CostructuredArrow.homMk p hp :
-      (CostructuredArrow.map g.hom).obj ((SmallEtale.inclusion B S hS X.obj).obj V) ⟶
-        (SmallEtale.inclusion B S hS Y.obj).obj U).op
+      (CostructuredArrow.map g.hom).obj ((SmallEtale.inclusion B S hS X.1).obj V) ⟶
+        (SmallEtale.inclusion B S hS Y.1).obj U).op
   rw [globalFunctionsMap_val_chartFunctions, ← hres, hU]
   rfl
 
@@ -208,17 +207,16 @@ enters, and it enters unconditionally — and
 ideal of `V(f₁, …, f_r)` on `U` with the ideal of the family. -/
 theorem definingIdealAt_preimage_vanishingSubspace_eq_of_factor (g : X ⟶ Y) {r : ℕ}
     (f : Fin r → (SheafOfModules.unit (structureRingSheaf B S hS Y)).sections)
-    (U : SmallEtale B S hS Y.obj) (V : SmallEtale B S hS X.obj) (p : V.obj.left ⟶ U.obj.left)
-    (hp : yoneda.map p ≫ U.obj.hom = V.obj.hom ≫ g.hom)
-    (hU : IsAffine ((SmallEtale.toSchemes B S hS Y.obj).obj U).obj)
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left)]
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left)] :
+    (U : SmallEtale B S hS Y.1) (V : SmallEtale B S hS X.1) (p : V.1.left ⟶ U.1.left)
+    (hp : yoneda.map p ≫ U.1.hom = V.1.hom ≫ g.hom)
+    (hU : IsAffine ((SmallEtale.toSchemes B S hS Y.1).obj U).1)
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left)]
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left)] :
     definingIdealAt B S hS X
         (⟨(vanishingSubfunctor B S hS Y f).preimage g.hom,
-          isClosedSubspace_preimage B S hS g.hom (vanishingSubfunctor B S hS Y f) Y.property
-              X.property
+          isClosedSubspace_preimage B S hS g.hom (vanishingSubfunctor B S hS Y f) Y.2 X.2
             (vanishingSubfunctor_isClosedSubspace B S hS Y f)⟩ :
-          ClosedSubspaces B S hS X.obj) (op V) =
+          ClosedSubspaces B S hS X.1) (op V) =
       vanishingIdealAt B S hS X (fun i => globalFunctionsMap B S hS g (f i)) V := by
   refine (definingIdealAt_preimage_eq_map B S hS g (vanishingSubspace B S hS Y f) U V
     p hp).trans ?_
@@ -240,17 +238,16 @@ affine charts and the morphism between them repackaged as
 `AlgebraicGeometry.Space.mem_topology_of_hasAffineChartDiagram` quantifies over. -/
 theorem definingIdealAt_preimage_vanishingSubspace_eq_of_hasAffineChartDiagram (g : X ⟶ Y)
     {r : ℕ} (f : Fin r → (SheafOfModules.unit (structureRingSheaf B S hS Y)).sections)
-    (W : SmallEtale B S hS X.obj) (hW : HasAffineChartDiagram B S hS g W) :
+    (W : SmallEtale B S hS X.1) (hW : HasAffineChartDiagram B S hS g W) :
     definingIdealAt B S hS X
         (⟨(vanishingSubfunctor B S hS Y f).preimage g.hom,
-          isClosedSubspace_preimage B S hS g.hom (vanishingSubfunctor B S hS Y f) Y.property
-              X.property
+          isClosedSubspace_preimage B S hS g.hom (vanishingSubfunctor B S hS Y f) Y.2 X.2
             (vanishingSubfunctor_isClosedSubspace B S hS Y f)⟩ :
-          ClosedSubspaces B S hS X.obj) (op W) =
+          ClosedSubspaces B S hS X.1) (op W) =
       vanishingIdealAt B S hS X (fun i => globalFunctionsMap B S hS g (f i)) W := by
   obtain ⟨hWaff, U, q, hq, hUaff⟩ := hW
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj W.obj.left) := hWaff
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left) := hUaff
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj W.1.left) := hWaff
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left) := hUaff
   exact definingIdealAt_preimage_vanishingSubspace_eq_of_factor B S hS g f U W q hq hUaff
 
 /-- **The base change of `V(f₁, …, f_r)` along an arbitrary morphism, on every affine chart.**
@@ -276,18 +273,17 @@ This is the globalisation of
   of the structure sheaf of the subspace. -/
 theorem definingIdealAt_preimage_vanishingSubspace_eq (g : X ⟶ Y) {r : ℕ}
     (f : Fin r → (SheafOfModules.unit (structureRingSheaf B S hS Y)).sections)
-    (V : SmallEtale B S hS X.obj)
-    (hV : IsAffine ((SmallEtale.toSchemes B S hS X.obj).obj V).obj) :
+    (V : SmallEtale B S hS X.1)
+    (hV : IsAffine ((SmallEtale.toSchemes B S hS X.1).obj V).1) :
     definingIdealAt B S hS X
         (⟨(vanishingSubfunctor B S hS Y f).preimage g.hom,
-          isClosedSubspace_preimage B S hS g.hom (vanishingSubfunctor B S hS Y f) Y.property
-              X.property
+          isClosedSubspace_preimage B S hS g.hom (vanishingSubfunctor B S hS Y f) Y.2 X.2
             (vanishingSubfunctor_isClosedSubspace B S hS Y f)⟩ :
-          ClosedSubspaces B S hS X.obj) (op V) =
+          ClosedSubspaces B S hS X.1) (op V) =
       vanishingIdealAt B S hS X (fun i => globalFunctionsMap B S hS g (f i)) V := by
-  set Z : ClosedSubspaces B S hS X.obj :=
+  set Z : ClosedSubspaces B S hS X.1 :=
     ⟨(vanishingSubfunctor B S hS Y f).preimage g.hom,
-      isClosedSubspace_preimage B S hS g.hom (vanishingSubfunctor B S hS Y f) Y.property X.property
+      isClosedSubspace_preimage B S hS g.hom (vanishingSubfunctor B S hS Y f) Y.2 X.2
         (vanishingSubfunctor_isClosedSubspace B S hS Y f)⟩
   set F := fun i => globalFunctionsMap B S hS g (f i)
   refine le_antisymm (fun s hs => ?_) (fun t ht => ?_)
@@ -334,9 +330,9 @@ theorem vanishingSubfunctor_globalFunctionsMap_eq_preimage (g : X ⟶ Y) {r : �
       (vanishingSubfunctor B S hS Y f).preimage g.hom :=
   vanishingSubfunctor_eq B S hS X (fun i => globalFunctionsMap B S hS g (f i))
     (⟨(vanishingSubfunctor B S hS Y f).preimage g.hom,
-      isClosedSubspace_preimage B S hS g.hom (vanishingSubfunctor B S hS Y f) Y.property X.property
+      isClosedSubspace_preimage B S hS g.hom (vanishingSubfunctor B S hS Y f) Y.2 X.2
         (vanishingSubfunctor_isClosedSubspace B S hS Y f)⟩ :
-      ClosedSubspaces B S hS X.obj)
+      ClosedSubspaces B S hS X.1)
     fun V hV => definingIdealAt_preimage_vanishingSubspace_eq B S hS g f V hV
 
 end AlgebraicGeometry.Space

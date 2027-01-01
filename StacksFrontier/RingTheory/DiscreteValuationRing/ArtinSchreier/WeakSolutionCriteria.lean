@@ -91,7 +91,7 @@ private theorem isExtension_of_injective_of_under_eq {A B : Type*}
     (hmax : (IsLocalRing.maximalIdeal B).under A = IsLocalRing.maximalIdeal A) :
     IsExtension A B where
   toFaithfulSMul := (faithfulSMul_iff_algebraMap_injective A B).mpr hinj
-  toIsLocalHom := ((IsLocalRing.local_hom_tfae _).out 5 1).mp hmax
+  toIsLocalHom := ((IsLocalRing.local_hom_TFAE _).out 5 1).mp hmax
 
 private theorem ramificationIndex_eq_prime_of_artinSchreier_pole
     (B C L M : Type*) [CommRing B] [CommRing C] [IsDomain B] [IsDomain C]
@@ -123,9 +123,10 @@ private theorem ramificationIndex_eq_prime_of_artinSchreier_pole
   let := hm
   let : m.LiesOver (IsLocalRing.maximalIdeal B) :=
     ⟨(IsLocalRing.eq_maximalIdeal
-      (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := B) m)).symm⟩
+      (Ideal.isMaximal_comap_of_isIntegral_of_isMaximal (R := B) m)).symm⟩
   exact hind m hm inferInstance
 
+set_option backward.isDefEq.respectTransparency false in
 private theorem adjoin_range_eq_adjoin_singleton_of_adjoin_eq_top
     {K M E F : Type*} [CommRing K] [CommRing M] [CommRing E] [CommRing F]
     [Algebra K M] [Algebra K E] [Algebra K F] [Algebra M F] [IsScalarTower K M F]
@@ -140,6 +141,7 @@ set_option maxHeartbeats 2000000 in
 -- The base-change, Artin--Schreier and Laurent-expansion constructions assembled here
 -- elaborate far more terms than the default budget allows.
 set_option synthInstance.maxHeartbeats 200000 in
+set_option backward.isDefEq.respectTransparency.types false in
 /-- **A weak solution from a ramification statement at every field factor.**
 
 Reduces `∃ D : IntegralClosureBaseChange A C K M E, D.IsWeakSolution` to: for every localization
@@ -231,11 +233,11 @@ theorem exists_isWeakSolution_of_fieldFactor_ramification
       apply hu.mul_right_cancel
       simpa only [map_mul, map_zero, zero_mul, ← IsScalarTower.algebraMap_apply] using
         congrArg (algebraMap S R) hs
-    exact s.property (hs0 ▸ q.zero_mem)
+    exact s.2 (hs0 ▸ q.zero_mem)
   have hcontr : (IsLocalRing.maximalIdeal Q).under C = IsLocalRing.maximalIdeal C := by
     rw [← Ideal.under_under (B := S), IsLocalization.AtPrime.under_maximalIdeal Q q]
     exact IsLocalRing.eq_maximalIdeal
-      (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := C) q)
+      (Ideal.isMaximal_comap_of_isIntegral_of_isMaximal (R := C) q)
   let : IsExtension C Q := isExtension_of_injective_of_under_eq hCQ hcontr
   obtain ⟨algMF, towerCMF, f, hf, hfs, hfinF⟩ :=
     exists_fieldFactor_of_integralClosure_localization C M R S Q q.primeCompl hCQ
@@ -262,7 +264,8 @@ theorem exists_isWeakSolution_of_fieldFactor_ramification
     obtain ⟨t, rfl⟩ := hf x
     clear hx
     obtain ⟨v, rfl⟩ := Ideal.Quotient.mk_surjective t
-    induction v using TensorProduct.inductionOn with
+    induction v using TensorProduct.induction_on with
+    | zero => simpa only [map_zero] using (Algebra.adjoin M (Set.range ι)).zero_mem
     | tmul m e =>
       have he : ι e ∈ Algebra.adjoin M (Set.range ι) := Algebra.subset_adjoin ⟨e, rfl⟩
       have eq : f (Ideal.Quotient.mk _ (m ⊗ₜ[K] e)) = algebraMap M F m * ι e := by
@@ -340,7 +343,7 @@ theorem isWeakSolution_of_constant_artinSchreier_parameter
     simpa only [IsScalarTower.algebraMap_apply A K E] using he
   let : IsExtension A A₁ := isExtension_of_injective_of_under_eq hAA
     (IsLocalRing.eq_maximalIdeal
-      (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := A) (IsLocalRing.maximalIdeal A₁)))
+      (Ideal.isMaximal_comap_of_isIntegral_of_isMaximal (R := A) (IsLocalRing.maximalIdeal A₁)))
   have hAindex : ramificationIndex A A₁ = p :=
     ramificationIndex_eq_prime_of_artinSchreier_pole A A₁ K E p hp _ w hw hwgen
       π hπ n hn hpn a 0 ha (by rw [map_zero, add_zero])
@@ -383,7 +386,7 @@ theorem isWeakSolution_of_constant_artinSchreier_parameter
   let : Module.IsTorsionFree A₁ Q := Module.isTorsionFree_iff_algebraMap_injective.mpr hinj
   have hcontr : (IsLocalRing.maximalIdeal Q).under A₁ = IsLocalRing.maximalIdeal A₁ := by
     apply IsLocalRing.eq_maximalIdeal
-    apply Ideal.IsIntegral.isMaximal_of_isMaximal_under (R := A)
+    apply Ideal.IsIntegral.isMaximal_of_isMaximal_comap (R := A)
     change ((IsLocalRing.maximalIdeal Q).under A₁ |>.under A).IsMaximal
     rw [Ideal.under_under, Ideal.under_def, IsLocalRing.maximalIdeal_comap]
     infer_instance
@@ -581,13 +584,14 @@ private theorem exists_integralClosure_embedding_into_dvr
     change ι (algebraMap R L x) = ι (algebraMap R L y)
     rw [← hf, ← hf, h]
   have hc : ((IsLocalRing.maximalIdeal Q).comap f.toRingHom).IsMaximal := by
-    apply Ideal.IsIntegral.isMaximal_of_isMaximal_under (R := B)
+    apply Ideal.IsIntegral.isMaximal_of_isMaximal_comap (R := B)
     have hcomp : f.toRingHom.comp (algebraMap B R) = algebraMap B Q := f.comp_algebraMap
+    rw [Ideal.comap_comap]
     change (Ideal.comap (f.toRingHom.comp (algebraMap B R)) (IsLocalRing.maximalIdeal Q)).IsMaximal
     rw [hcomp, IsLocalRing.maximalIdeal_comap]
     infer_instance
   have hlocal : IsLocalHom f.toRingHom :=
-    ((IsLocalRing.local_hom_tfae _).out 5 1).mp (IsLocalRing.eq_maximalIdeal hc)
+    ((IsLocalRing.local_hom_TFAE _).out 5 1).mp (IsLocalRing.eq_maximalIdeal hc)
   exact ⟨f, hinj, hlocal, hf⟩
 
 private theorem adjoin_singleton_eq_top_of_adjoin_range_eq_top

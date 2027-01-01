@@ -63,9 +63,9 @@ theorem ringKrullDim_stalk_le_one_of_ne_closedPoint (B : CommRingCat.{u}) [IsLoc
     [IsNoetherianRing B] (hdim : ringKrullDim B ≤ 2) (s : Spec B)
     (hs : s ≠ IsLocalRing.closedPoint B) :
     ringKrullDim ((Spec B).presheaf.stalk s) ≤ 1 := by
-  have : s.asIdeal.IsPrime := s.isPrime
+  have : s.asIdeal.IsPrime := s.2
   have hlt : s.asIdeal < IsLocalRing.maximalIdeal B :=
-    lt_of_le_of_ne (IsLocalRing.le_maximalIdeal s.isPrime.ne_top) fun h =>
+    lt_of_le_of_ne (IsLocalRing.le_maximalIdeal s.2.ne_top) fun h =>
       hs (PrimeSpectrum.ext h)
   have hht := Ideal.height_strict_mono_of_isPrime hlt
   have hmax : ((IsLocalRing.maximalIdeal B).height : WithBot ℕ∞) ≤ 2 := by
@@ -101,7 +101,7 @@ theorem isIso_morphismRestrict_of_isModification (B : CommRingCat.{u}) [IsLocalR
       intro s
       have : IsNoetherianRing (V.toScheme.presheaf.stalk s) :=
         isNoetherianRing_of_ringEquiv _ (V.stalkIso s).commRingCatIsoToRingEquiv.symm
-      have hs : (s : Spec B) ≠ IsLocalRing.closedPoint B := fun h => hV (h ▸ s.property)
+      have hs : (s : Spec B) ≠ IsLocalRing.closedPoint B := fun h => hV (h ▸ s.2)
       have hdims : ringKrullDim (V.toScheme.presheaf.stalk s) ≤ 1 :=
         (ringKrullDim_eq_of_ringEquiv (V.stalkIso s).commRingCatIsoToRingEquiv).trans_le
           (ringKrullDim_stalk_le_one_of_ne_closedPoint B hdim s hs)
@@ -118,7 +118,7 @@ theorem isIso_morphismRestrict_of_isModification (B : CommRingCat.{u}) [IsLocalR
   have : IsIntegral V.toScheme := isIntegral_of_isOpenImmersion V.ι
   have hgen : genericPoint (Spec B) ∈ V :=
     ((genericPoint_spec (Spec B)).mem_open_set_iff V.isOpen).mpr
-      (let ⟨s⟩ := hN; ⟨s.val, trivial, s.property⟩)
+      (let ⟨s⟩ := hN; ⟨s.1, trivial, s.2⟩)
   have : Nonempty (p ⁻¹ᵁ V).toScheme :=
     ⟨⟨genericPoint Y, show p (genericPoint Y) ∈ V by rw [hp.1.genericPoint_eq]; exact hgen⟩⟩
   have : IsIntegral (p ⁻¹ᵁ V).toScheme := isIntegral_of_isOpenImmersion (p ⁻¹ᵁ V).ι

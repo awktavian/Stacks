@@ -67,9 +67,6 @@ transport of quasi-coherence and finite presentation is then
 * [Stacks Project, Tag 07V9](https://stacks.math.columbia.edu/tag/07V9)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -122,14 +119,14 @@ theorem yonedaEquiv_relocalizeBaseHom_comp_relocalizeChart
   have hρ : ρ.inv.app (op V)
       (relocalizeBaseHom B S (⊤_ Scheme.{u}) hS hZ (integersMap B S hS hZ) hψ)
       = ⟨⟨ψ, (𝟙 U : U ⟶ U)⟩, hψ⟩ := by
-    change (relocalizedYonedaRepresentableBy B (B.obj hS) (B.obj hZ)
+    show (relocalizedYonedaRepresentableBy B (B.obj hS) (B.obj hZ)
       (integersMap B S hS hZ) U).homEquiv
       (relocalizeBaseHom B S (⊤_ Scheme.{u}) hS hZ (integersMap B S hS hZ) hψ) =
         ⟨⟨ψ, (𝟙 U : U ⟶ U)⟩, hψ⟩
     apply Subtype.ext
     apply Sigma.ext
     · dsimp [relocalizedYonedaRepresentableBy]
-      change 𝟙 V.left ≫ ψ = ψ
+      show 𝟙 V.left ≫ ψ = ψ
       simp
     · dsimp [relocalizedYonedaRepresentableBy]
       exact heq_of_eq (Over.OverMorphism.ext rfl)
@@ -149,9 +146,9 @@ read through the comparison `relocalizeBaseHom`. -/
 theorem eq_relocalizeBaseHom_comp_relocalizeChart {V : BigFppfOver B (⊤_ Scheme.{u}) hZ}
     (ψ : yoneda.obj V ⟶ viewOverIntegers B S hS hZ X) :
     ψ = yoneda.map (relocalizeBaseHom B S (⊤_ Scheme.{u}) hS hZ (integersMap B S hS hZ)
-        (yonedaEquiv ψ).property) ≫
+        (yonedaEquiv ψ).2) ≫
       relocalizeChart B S (⊤_ Scheme.{u}) hS hZ (integersMap B S hS hZ)
-        (yonedaEquiv.symm (yonedaEquiv ψ).val.2) := by
+        (yonedaEquiv.symm (yonedaEquiv ψ).1.2) := by
   apply yonedaEquiv.injective
   rw [yonedaEquiv_relocalizeBaseHom_comp_relocalizeChart]
   exact Subtype.ext (Sigma.ext rfl (heq_of_eq (yonedaEquiv.apply_symm_apply _).symm))
@@ -163,7 +160,7 @@ theorem viewOverIntegers_fst_eq_of_eq_map {V V' : BigFppfOver B (⊤_ Scheme.{u}
     {p : (viewOverIntegers B S hS hZ X).obj (op V)}
     {p' : (viewOverIntegers B S hS hZ X).obj (op V')}
     (hp : p = (viewOverIntegers B S hS hZ X).map m.op p') :
-    m.left ≫ p'.val.1 = p.val.1 := by
+    m.left ≫ p'.1.1 = p.1.1 := by
   subst hp
   rfl
 
@@ -172,8 +169,8 @@ site is the restriction of the section along the underlying morphism of schemes.
 theorem viewOverIntegers_snd_eq_of_eq_map {V V' : BigFppfOver B (⊤_ Scheme.{u}) hZ} (m : V ⟶ V')
     {p : (viewOverIntegers B S hS hZ X).obj (op V)}
     {p' : (viewOverIntegers B S hS hZ X).obj (op V')}
-    (hp : p = (viewOverIntegers B S hS hZ X).map m.op p') (e : m.left ≫ p'.val.1 = p.val.1) :
-    X.map (Over.homMk m.left e : Over.mk p.val.1 ⟶ Over.mk p'.val.1).op p'.val.2 = p.val.2 := by
+    (hp : p = (viewOverIntegers B S hS hZ X).map m.op p') (e : m.left ≫ p'.1.1 = p.1.1) :
+    X.map (Over.homMk m.left e : Over.mk p.1.1 ⟶ Over.mk p'.1.1).op p'.1.2 = p.1.2 := by
   subst hp
   rfl
 
@@ -181,7 +178,7 @@ theorem viewOverIntegers_snd_eq_of_eq_map {V V' : BigFppfOver B (⊤_ Scheme.{u}
 theorem isEtaleChart_of_viewOverIntegers
     (A : SmallEtale B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ X)) :
     IsEtaleChart B S hS X
-      (CostructuredArrow.mk (yonedaEquiv.symm (yonedaEquiv A.obj.hom).val.2)) := by
+      (CostructuredArrow.mk (yonedaEquiv.symm (yonedaEquiv A.obj.hom).1.2)) := by
   have h1 : (MorphismProperty.inverseImage (@AlgebraicGeometry.Etale.{u} : MorphismProperty _)
       (BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ)).presheaf A.obj.hom := A.property
   rw [eq_relocalizeBaseHom_comp_relocalizeChart A.obj.hom] at h1
@@ -195,7 +192,7 @@ the space: a chart is a section of the view, that is a factorization through `S`
 section of `X`. -/
 noncomputable def smallEtaleFromIntegers :
     SmallEtale B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ X) ⥤ SmallEtale B S hS X where
-  obj A := ⟨CostructuredArrow.mk (yonedaEquiv.symm (yonedaEquiv A.obj.hom).val.2),
+  obj A := ⟨CostructuredArrow.mk (yonedaEquiv.symm (yonedaEquiv A.obj.hom).1.2),
     isEtaleChart_of_viewOverIntegers A⟩
   map {A A'} f :=
     have hp : yonedaEquiv A.obj.hom =
@@ -203,12 +200,12 @@ noncomputable def smallEtaleFromIntegers :
       rw [yonedaEquiv_naturality, CostructuredArrow.w f.hom]
     have e := viewOverIntegers_fst_eq_of_eq_map f.hom.left hp
     ObjectProperty.homMk (CostructuredArrow.homMk (Over.homMk f.hom.left.left e :
-        Over.mk (yonedaEquiv A.obj.hom).val.1 ⟶ Over.mk (yonedaEquiv A'.obj.hom).val.1) (by
+        Over.mk (yonedaEquiv A.obj.hom).1.1 ⟶ Over.mk (yonedaEquiv A'.obj.hom).1.1) (by
       apply yonedaEquiv.injective
       change yonedaEquiv (yoneda.map (Over.homMk f.hom.left.left e :
-          Over.mk (yonedaEquiv A.obj.hom).val.1 ⟶ Over.mk (yonedaEquiv A'.obj.hom).val.1) ≫
-          yonedaEquiv.symm (yonedaEquiv A'.obj.hom).val.2) =
-        yonedaEquiv (yonedaEquiv.symm (yonedaEquiv A.obj.hom).val.2)
+          Over.mk (yonedaEquiv A.obj.hom).1.1 ⟶ Over.mk (yonedaEquiv A'.obj.hom).1.1) ≫
+          yonedaEquiv.symm (yonedaEquiv A'.obj.hom).1.2) =
+        yonedaEquiv (yonedaEquiv.symm (yonedaEquiv A.obj.hom).1.2)
       rw [← yonedaEquiv_naturality, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
       exact viewOverIntegers_snd_eq_of_eq_map f.hom.left hp e))
   map_id _ := ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ (Over.OverMorphism.ext rfl))
@@ -225,7 +222,7 @@ theorem smallEtaleFromIntegers_comp_toSchemes :
 /-- The factorization named by the extension of a chart `a : h_U ⟶ X` is the structure morphism
 of `U`. -/
 theorem fst_yonedaEquiv_relocalizeChart {U : BigFppfOver B S hS} (a : yoneda.obj U ⟶ X) :
-    (yonedaEquiv (relocalizeChart B S (⊤_ Scheme.{u}) hS hZ (integersMap B S hS hZ) a)).val.1 =
+    (yonedaEquiv (relocalizeChart B S (⊤_ Scheme.{u}) hS hZ (integersMap B S hS hZ) a)).1.1 =
       U.hom :=
   Category.id_comp U.hom
 
@@ -236,15 +233,15 @@ theorem homMk_comp_yonedaEquiv_symm_relocalizeChart {U : BigFppfOver B S hS}
     yoneda.map (Over.homMk (𝟙 U.left)
         ((Category.id_comp _).trans (fst_yonedaEquiv_relocalizeChart (hZ := hZ) a)) :
         U ⟶ Over.mk (yonedaEquiv (relocalizeChart B S (⊤_ Scheme.{u}) hS hZ
-          (integersMap B S hS hZ) a)).val.1) ≫
+          (integersMap B S hS hZ) a)).1.1) ≫
       yonedaEquiv.symm (yonedaEquiv (relocalizeChart B S (⊤_ Scheme.{u}) hS hZ
-          (integersMap B S hS hZ) a)).val.2 = a := by
+          (integersMap B S hS hZ) a)).1.2 = a := by
   apply yonedaEquiv.injective
   rw [← yonedaEquiv_naturality, Equiv.apply_symm_apply]
-  change X.map _ (a.app _ _) = a.app _ _
+  show X.map _ (a.app _ _) = a.app _ _
   refine (NatTrans.naturality_apply a _ _).symm.trans (congrArg (a.app (op U)) ?_)
   exact Over.OverMorphism.ext (by
-    change 𝟙 U.left ≫ 𝟙 U.left = 𝟙 U.left
+    show 𝟙 U.left ≫ 𝟙 U.left = 𝟙 U.left
     exact Category.comp_id _)
 
 variable (B S hS hZ X) in
@@ -269,9 +266,9 @@ noncomputable def smallEtaleIntegersCounitIso :
     (fun A => ObjectProperty.isoMk
       (P := IsEtaleChart B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ X))
       (CostructuredArrow.isoMk (asIso (relocalizeBaseHom B S (⊤_ Scheme.{u}) hS hZ
-          (integersMap B S hS hZ) (yonedaEquiv A.obj.hom).property)).symm (by
+          (integersMap B S hS hZ) (yonedaEquiv A.obj.hom).2)).symm (by
         refine ((congrArg (yoneda.map (inv (relocalizeBaseHom B S (⊤_ Scheme.{u}) hS hZ
-          (integersMap B S hS hZ) (yonedaEquiv A.obj.hom).property)) ≫ ·)
+          (integersMap B S hS hZ) (yonedaEquiv A.obj.hom).2)) ≫ ·)
             (eq_relocalizeBaseHom_comp_relocalizeChart A.obj.hom)).trans ?_)
         change yoneda.map _ ≫ yoneda.map _ ≫ _ = _
         rw [← Category.assoc, ← CategoryTheory.Functor.map_comp, IsIso.inv_hom_id,
@@ -280,9 +277,9 @@ noncomputable def smallEtaleIntegersCounitIso :
     (fun {A A'} f => ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _
       (Over.OverMorphism.ext (by
         change f.hom.left.left ≫ (inv (relocalizeBaseHom B S (⊤_ Scheme.{u}) hS hZ
-            (integersMap B S hS hZ) (yonedaEquiv A'.obj.hom).property)).left =
+            (integersMap B S hS hZ) (yonedaEquiv A'.obj.hom).2)).left =
           (inv (relocalizeBaseHom B S (⊤_ Scheme.{u}) hS hZ
-            (integersMap B S hS hZ) (yonedaEquiv A.obj.hom).property)).left ≫ f.hom.left.left
+            (integersMap B S hS hZ) (yonedaEquiv A.obj.hom).2)).left ≫ f.hom.left.left
         rw [inv_relocalizeBaseHom_left, inv_relocalizeBaseHom_left, Category.comp_id]
         exact (Category.id_comp _).symm))))
 

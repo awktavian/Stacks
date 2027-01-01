@@ -70,14 +70,14 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [IsNoetherian X.obj] [Fact ℓ.Prime]
+  [IsNoetherian X.1] [Fact ℓ.Prime]
 
 attribute [local instance] moduleCat_hasLimitsOfSize
 
@@ -89,24 +89,24 @@ local instance strictTower_hasLimitsOfSize_moduleCat :
 /-- Forgetting a sheaf of `ℤ_ℓ`-modules on the small étale site of Stacks 021B to abelian groups
 gives a sheaf. -/
 local instance strictTower_hasSheafCompose_forget₂ :
-    (SmallEtale.topology B X.obj X.property).HasSheafCompose
+    (SmallEtale.topology B X.1 X.property).HasSheafCompose
       (forget₂ (ModuleCat.{u + 1} ℤ_[ℓ]) AddCommGrpCat.{u + 1}) :=
   Stacks.ModuleSheaf.hasSheafCompose_forget₂.{u + 1} ℤ_[ℓ] _
 
 /-- A sheaf of `ℤ_ℓ`-modules on Mathlib's small étale site, read as a sheaf of abelian groups on
 the small étale site of Stacks 021B. -/
 abbrev padicForget :
-    EtaleModules.{u, 0} ℤ_[ℓ] X.obj ⥤
-      Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1} :=
-  (SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} ℤ_[ℓ])).inverse ⋙
-    sheafCompose (SmallEtale.topology B X.obj X.property)
+    EtaleModules.{u, 0} ℤ_[ℓ] X.1 ⥤
+      Sheaf (SmallEtale.topology B X.1 X.property) AddCommGrpCat.{u + 1} :=
+  (SmallEtale.sheafEquiv B X.1 X.property (ModuleCat.{u + 1} ℤ_[ℓ])).inverse ⋙
+    sheafCompose (SmallEtale.topology B X.1 X.property)
       (forget₂ (ModuleCat.{u + 1} ℤ_[ℓ]) AddCommGrpCat.{u + 1})
 
 /-- Reading a sheaf of `ℤ_ℓ`-modules as a sheaf of abelian groups on Stacks 021B is additive. -/
 instance padicForget_additive : (padicForget B X ℓ).Additive := by
-  have : (SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} ℤ_[ℓ])).inverse.Additive :=
+  have : (SmallEtale.sheafEquiv B X.1 X.property (ModuleCat.{u + 1} ℤ_[ℓ])).inverse.Additive :=
     Functor.additive_of_preserves_binary_products _
-  have : (sheafCompose (SmallEtale.topology B X.obj X.property)
+  have : (sheafCompose (SmallEtale.topology B X.1 X.property)
       (forget₂ (ModuleCat.{u + 1} ℤ_[ℓ]) AddCommGrpCat.{u + 1})).Additive :=
     Functor.additive_of_preserves_binary_products _
   dsimp only [padicForget]
@@ -127,17 +127,17 @@ private theorem nsmul_id_comp_map_eq_zero {C D : Type*} [Category* C] [Category*
 omit [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [AlgebraicGeometry.IsNoetherian X.obj] in
+  [AlgebraicGeometry.IsNoetherian X.1] in
 /-- The sections of a sheaf of `ℤ_ℓ`-modules killed by `N` are killed by `N` on Stacks 021B. -/
-theorem padicForget_nsmul_eq_zero {P : EtaleModules.{u, 0} ℤ_[ℓ] X.obj} {N : ℕ}
-    (hP : N • 𝟙 P = 0) (U : (SmallEtale B X.obj X.property)ᵒᵖ)
+theorem padicForget_nsmul_eq_zero {P : EtaleModules.{u, 0} ℤ_[ℓ] X.1} {N : ℕ}
+    (hP : N • 𝟙 P = 0) (U : (SmallEtale B X.1 X.property)ᵒᵖ)
     (x : ((padicForget B X ℓ).obj P).obj.obj U) : N • x = 0 := by
   have h1 : N • 𝟙 ((padicForget B X ℓ).obj P) = 0 := by
     rw [← map_nsmul_id, hP, Functor.map_zero]
@@ -149,22 +149,22 @@ variable {B X ℓ}
 
 /-- **Level `n` of the ℓ-adic sheaf of a strict tower**: `Hₙ`, read on Stacks 021B, as a sheaf of
 `ℤ/ℓⁿ⁺¹ℤ`-modules. -/
-def strictTowerLevel (H : ℕᵒᵖ ⥤ EtaleModules.{u, 0} ℤ_[ℓ] X.obj) (hH : IsStrict H ℓ) (n : ℕ) :
+def strictTowerLevel (H : ℕᵒᵖ ⥤ EtaleModules.{u, 0} ℤ_[ℓ] X.1) (hH : IsStrict H ℓ) (n : ℕ) :
     FiniteLevelSheaf.{u, u + 1} B X ℓ n :=
-  zmodSheafOfAnnihilated.{u + 1, u + 1, u} (SmallEtale.topology B X.obj X.property) (ℓ ^ (n + 1))
+  zmodSheafOfAnnihilated.{u + 1, u + 1, u} (SmallEtale.topology B X.1 X.property) (ℓ ^ (n + 1))
     ((padicForget B X ℓ).obj (towerObj H n))
     (padicForget_nsmul_eq_zero B X ℓ (hH.annihilated n))
 
 attribute [local instance] underlyingLevelFunctor_full
 
 /-- The underlying abelian sheaf of the level `n` is the level `Hₙ` read on Stacks 021B. -/
-def strictTowerLevelIso (H : ℕᵒᵖ ⥤ EtaleModules.{u, 0} ℤ_[ℓ] X.obj) (hH : IsStrict H ℓ) (n : ℕ) :
+def strictTowerLevelIso (H : ℕᵒᵖ ⥤ EtaleModules.{u, 0} ℤ_[ℓ] X.1) (hH : IsStrict H ℓ) (n : ℕ) :
     (underlyingLevelFunctor B X ℓ n).obj (strictTowerLevel H hH n) ≅
       (padicForget B X ℓ).obj (towerObj H n) :=
   zmodSheafOfAnnihilatedIso.{u + 1, u + 1, u} _ _ _ _
 
 /-- The underlying abelian sheaf of the restriction of scalars of level `n` is `Hₙ` on 021B. -/
-def strictTowerLevelRestrictIso (H : ℕᵒᵖ ⥤ EtaleModules.{u, 0} ℤ_[ℓ] X.obj) (hH : IsStrict H ℓ)
+def strictTowerLevelRestrictIso (H : ℕᵒᵖ ⥤ EtaleModules.{u, 0} ℤ_[ℓ] X.1) (hH : IsStrict H ℓ)
     (n : ℕ) :
     (underlyingLevelFunctor B X ℓ (n + 1)).obj ((strictTowerLevel H hH n).restrictScalars B X ℓ n) ≅
       (padicForget B X ℓ).obj (towerObj H n) where
@@ -173,7 +173,7 @@ def strictTowerLevelRestrictIso (H : ℕᵒᵖ ⥤ EtaleModules.{u, 0} ℤ_[ℓ]
 
 /-- **The transition of the ℓ-adic sheaf of a strict tower**: the transition of `H`, an additive
 map, read as a `ℤ/ℓⁿ⁺²ℤ`-linear map through the full forgetful functor. -/
-def strictTowerTransition (H : ℕᵒᵖ ⥤ EtaleModules.{u, 0} ℤ_[ℓ] X.obj) (hH : IsStrict H ℓ) (n : ℕ) :
+def strictTowerTransition (H : ℕᵒᵖ ⥤ EtaleModules.{u, 0} ℤ_[ℓ] X.1) (hH : IsStrict H ℓ) (n : ℕ) :
     strictTowerLevel H hH (n + 1) ⟶ (strictTowerLevel H hH n).restrictScalars B X ℓ n :=
   (underlyingLevelFunctor B X ℓ (n + 1)).preimage
     ((strictTowerLevelIso H hH (n + 1)).hom ≫
@@ -183,18 +183,18 @@ def strictTowerTransition (H : ℕᵒᵖ ⥤ EtaleModules.{u, 0} ℤ_[ℓ] X.obj
 omit [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [AlgebraicGeometry.IsNoetherian X.obj] in
+  [AlgebraicGeometry.IsNoetherian X.1] in
 /-- On underlying abelian sheaves, the transition of the ℓ-adic sheaf of a strict tower is the
 transition of `H` between the levels `Hₙ₊₁` and `Hₙ`. -/
 theorem underlyingLevelFunctor_map_strictTowerTransition
-    (H : ℕᵒᵖ ⥤ EtaleModules.{u, 0} ℤ_[ℓ] X.obj) (hH : IsStrict H ℓ) (n : ℕ) :
+    (H : ℕᵒᵖ ⥤ EtaleModules.{u, 0} ℤ_[ℓ] X.1) (hH : IsStrict H ℓ) (n : ℕ) :
     (underlyingLevelFunctor B X ℓ (n + 1)).map (strictTowerTransition H hH n) =
       (strictTowerLevelIso H hH (n + 1)).hom ≫
         (padicForget B X ℓ).map (towerMap H (Nat.le_succ n)) ≫
@@ -204,17 +204,17 @@ theorem underlyingLevelFunctor_map_strictTowerTransition
 omit [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [AlgebraicGeometry.IsNoetherian X.obj] in
+  [AlgebraicGeometry.IsNoetherian X.1] in
 /-- On underlying abelian sheaves, multiplication by `ℓⁿ⁺¹` followed by the transition of the
 ℓ-adic sheaf of a strict tower is zero. -/
-theorem strictTowerTransition_underlying_condition (H : ℕᵒᵖ ⥤ EtaleModules.{u, 0} ℤ_[ℓ] X.obj)
+theorem strictTowerTransition_underlying_condition (H : ℕᵒᵖ ⥤ EtaleModules.{u, 0} ℤ_[ℓ] X.1)
     (hH : IsStrict H ℓ) (n : ℕ) :
     ((ℓ ^ (n + 1)) •
         𝟙 ((underlyingLevelFunctor B X ℓ (n + 1)).obj (strictTowerLevel H hH (n + 1)))) ≫
@@ -227,17 +227,9 @@ theorem strictTowerTransition_underlying_condition (H : ℕᵒᵖ ⥤ EtaleModul
     ← Category.assoc ((ℓ ^ (n + 1)) • 𝟙 ((padicForget B X ℓ).obj (towerObj H (n + 1)))), h0,
     zero_comp, comp_zero]
 
-omit [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
-    ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
-      (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
-      (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [AlgebraicGeometry.IsNoetherian X.obj] in
+omit [AlgebraicGeometry.IsNoetherian X.1] in
 /-- **The compatibility condition of Tag 03UM** for the ℓ-adic sheaf of a strict tower. -/
-theorem strictTower_reduction_isIso (H : ℕᵒᵖ ⥤ EtaleModules.{u, 0} ℤ_[ℓ] X.obj) (hH : IsStrict H ℓ)
+theorem strictTower_reduction_isIso (H : ℕᵒᵖ ⥤ EtaleModules.{u, 0} ℤ_[ℓ] X.1) (hH : IsStrict H ℓ)
     (n : ℕ) :
     IsIso (FiniteLevelSheaf.scalarReductionMap B X ℓ n _ _ (strictTowerTransition H hH n)) := by
   let Φ := padicForget B X ℓ
@@ -263,7 +255,7 @@ theorem strictTower_reduction_isIso (H : ℕᵒᵖ ⥤ EtaleModules.{u, 0} ℤ_[
 
 /-- **The ℓ-adic sheaf of a strict ℓ-adic tower** of sheaves of `ℤ_ℓ`-modules on Mathlib's small
 étale site whose levels, read as sheaves of `ℤ/ℓⁿ⁺¹ℤ`-modules on Stacks 021B, are constructible. -/
-def LAdicSheaf.ofStrictTower (H : ℕᵒᵖ ⥤ EtaleModules.{u, 0} ℤ_[ℓ] X.obj) (hH : IsStrict H ℓ)
+def LAdicSheaf.ofStrictTower (H : ℕᵒᵖ ⥤ EtaleModules.{u, 0} ℤ_[ℓ] X.1) (hH : IsStrict H ℓ)
     (hc : ∀ n, IsConstructibleModuleSheaf B X (ZMod (ℓ ^ (n + 1))) (strictTowerLevel H hH n)) :
     LAdicSheaf.{u, u + 1} B X ℓ where
   level := strictTowerLevel H hH
@@ -273,21 +265,21 @@ def LAdicSheaf.ofStrictTower (H : ℕᵒᵖ ⥤ EtaleModules.{u, 0} ℤ_[ℓ] X.
 
 /-! ### The tower of levels of the ℓ-adic sheaf of a strict tower -/
 
-variable (H : ℕᵒᵖ ⥤ EtaleModules.{u, 0} ℤ_[ℓ] X.obj) (hH : IsStrict H ℓ)
+variable (H : ℕᵒᵖ ⥤ EtaleModules.{u, 0} ℤ_[ℓ] X.1) (hH : IsStrict H ℓ)
   (hc : ∀ n, IsConstructibleModuleSheaf B X (ZMod (ℓ ^ (n + 1))) (strictTowerLevel H hH n))
 
 /-- The component at `U` of `padicLevelOfStrictTowerIso`: the identity on sections, `ℤ_ℓ`-linear
 because the two `ℤ_ℓ`-module structures on a group killed by `ℓⁿ⁺¹` agree. -/
-def padicLevelOfStrictTowerHomApp (n : ℕ) (U : (SmallEtale B X.obj X.property)ᵒᵖ) :
+def padicLevelOfStrictTowerHomApp (n : ℕ) (U : (SmallEtale B X.1 X.property)ᵒᵖ) :
     (LAdicSheaf.padicLevel B X ℓ (LAdicSheaf.ofStrictTower H hH hc) n).obj.obj U ⟶
-      ((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} ℤ_[ℓ])).inverse.obj
+      ((SmallEtale.sheafEquiv B X.1 X.property (ModuleCat.{u + 1} ℤ_[ℓ])).inverse.obj
         (towerObj H n)).obj.obj U :=
   letI : Module ℤ_[ℓ]
       ((LAdicSheaf.padicLevel B X ℓ (LAdicSheaf.ofStrictTower H hH hc) n).obj.obj U) :=
     ModuleCat.isModule _
   ModuleCat.ofHom (R := ℤ_[ℓ])
     (X := (LAdicSheaf.padicLevel B X ℓ (LAdicSheaf.ofStrictTower H hH hc) n).obj.obj U)
-    (Y := ((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} ℤ_[ℓ])).inverse.obj
+    (Y := ((SmallEtale.sheafEquiv B X.1 X.property (ModuleCat.{u + 1} ℤ_[ℓ])).inverse.obj
         (towerObj H n)).obj.obj U)
     { toFun := fun x => x
       map_add' := fun _ _ => rfl
@@ -295,20 +287,20 @@ def padicLevelOfStrictTowerHomApp (n : ℕ) (U : (SmallEtale B X.obj X.property)
         have hx : ℓ ^ (n + 1) • x = 0 :=
           padicForget_nsmul_eq_zero B X ℓ (hH.annihilated n) U x
         rw [RingHom.id_apply, padicInt_smul_eq_val_nsmul (n + 1) a x hx]
-        exact (padicInt_smul_eq_val_nsmul (M := ((SmallEtale.sheafEquiv B X.obj X.property
+        exact (padicInt_smul_eq_val_nsmul (M := ((SmallEtale.sheafEquiv B X.1 X.property
           (ModuleCat.{u + 1} ℤ_[ℓ])).inverse.obj (towerObj H n)).obj.obj U) (n + 1) a x hx).symm }
 
 /-- The inverse of `padicLevelOfStrictTowerHomApp`: the identity on sections over `U`, read from
 `Hₙ` back to level `n` of the ℓ-adic sheaf of `H`. -/
-def padicLevelOfStrictTowerInvApp (n : ℕ) (U : (SmallEtale B X.obj X.property)ᵒᵖ) :
-    ((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} ℤ_[ℓ])).inverse.obj
+def padicLevelOfStrictTowerInvApp (n : ℕ) (U : (SmallEtale B X.1 X.property)ᵒᵖ) :
+    ((SmallEtale.sheafEquiv B X.1 X.property (ModuleCat.{u + 1} ℤ_[ℓ])).inverse.obj
         (towerObj H n)).obj.obj U ⟶
       (LAdicSheaf.padicLevel B X ℓ (LAdicSheaf.ofStrictTower H hH hc) n).obj.obj U :=
   letI : Module ℤ_[ℓ]
       ((LAdicSheaf.padicLevel B X ℓ (LAdicSheaf.ofStrictTower H hH hc) n).obj.obj U) :=
     ModuleCat.isModule _
   ModuleCat.ofHom (R := ℤ_[ℓ])
-    (X := ((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} ℤ_[ℓ])).inverse.obj
+    (X := ((SmallEtale.sheafEquiv B X.1 X.property (ModuleCat.{u + 1} ℤ_[ℓ])).inverse.obj
         (towerObj H n)).obj.obj U)
     (Y := (LAdicSheaf.padicLevel B X ℓ (LAdicSheaf.ofStrictTower H hH hc) n).obj.obj U)
     { toFun := fun x => x
@@ -324,7 +316,7 @@ def padicLevelOfStrictTowerInvApp (n : ℕ) (U : (SmallEtale B X.obj X.property)
 `Hₙ`**: the two `ℤ_ℓ`-module structures on a sheaf killed by `ℓⁿ⁺¹` agree. -/
 def padicLevelOfStrictTowerIso (n : ℕ) :
     LAdicSheaf.padicLevel B X ℓ (LAdicSheaf.ofStrictTower H hH hc) n ≅
-      (SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} ℤ_[ℓ])).inverse.obj
+      (SmallEtale.sheafEquiv B X.1 X.property (ModuleCat.{u + 1} ℤ_[ℓ])).inverse.obj
         (towerObj H n) where
   hom := ⟨{ app U := padicLevelOfStrictTowerHomApp H hH hc n U
             naturality _ _ _ := rfl }⟩
@@ -339,7 +331,7 @@ theorem padicTransition_ofStrictTower_comp (n : ℕ) :
     LAdicSheaf.padicTransition B X ℓ (LAdicSheaf.ofStrictTower H hH hc) n ≫
         (padicLevelOfStrictTowerIso H hH hc n).hom =
       (padicLevelOfStrictTowerIso H hH hc (n + 1)).hom ≫
-        (SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} ℤ_[ℓ])).inverse.map
+        (SmallEtale.sheafEquiv B X.1 X.property (ModuleCat.{u + 1} ℤ_[ℓ])).inverse.map
           (towerMap H (Nat.le_succ n)) := by
   ext U x
   exact congrArg (fun φ => (φ.hom.app U).hom x)
@@ -348,7 +340,7 @@ theorem padicTransition_ofStrictTower_comp (n : ℕ) :
 /-- **The tower of levels of the ℓ-adic sheaf of a strict tower is the tower.** -/
 def LAdicSheaf.padicTowerOfStrictTowerIso :
     LAdicSheaf.padicTower B X ℓ (LAdicSheaf.ofStrictTower H hH hc) ≅ H := by
-  let e := SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} ℤ_[ℓ])
+  let e := SmallEtale.sheafEquiv B X.1 X.property (ModuleCat.{u + 1} ℤ_[ℓ])
   let c : ∀ n, towerObj (LAdicSheaf.padicTower B X ℓ (LAdicSheaf.ofStrictTower H hH hc)) n ≅
       towerObj H n := fun n =>
     e.functor.mapIso (padicLevelOfStrictTowerIso H hH hc n) ≪≫ e.counitIso.app (towerObj H n)

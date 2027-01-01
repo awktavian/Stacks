@@ -75,10 +75,6 @@ Stacks 089P (1) built on it is
 * [Stacks Project, Tag 087X](https://stacks.math.columbia.edu/tag/087X)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.isCoherent_isClosedUnderExtensions
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite ZeroObject
@@ -140,9 +136,9 @@ theorem isCoherentAdicSystem_const {M : Modules.{u, u} B S hS F hF}
       hann U r (Ideal.pow_le_pow_right (by omega) hr) x
   refine isCoherentAdicSystem_of_exists_desc B S hS F hF 𝓘 (fun _ => hM) (fun n => hbot n)
     (fun _ => inferInstanceAs (Epi (𝟙 M))) (fun n => ?_) fun _ _ k => fun _ => ⟨k, ?_⟩
-  · change (idealPowerMultiple B S hS F hF 𝓘 (n + 1) M).ι ≫ 𝟙 M = 0
+  · show (idealPowerMultiple B S hS F hF 𝓘 (n + 1) M).ι ≫ 𝟙 M = 0
     rw [Category.comp_id, submodule_ι_eq_zero_of_eq_bot B S hS F hF (hbot n)]
-  · change 𝟙 M ≫ k = k
+  · show 𝟙 M ≫ k = k
     rw [Category.id_comp]
 
 /-! ### The zero object -/
@@ -175,11 +171,9 @@ theorem isZero_coherentAdicZero : IsZero (coherentAdicZero B S hS F hF 𝓘) := 
 
 /-- **The category `Coh(F, 𝓘)` of coherent adic systems on an algebraic space has a zero
 object.** -/
-theorem hasZeroObject_coherentAdicSystems :
+instance hasZeroObject_coherentAdicSystems :
     HasZeroObject (CoherentAdicSystems B S hS F hF 𝓘) :=
   (isZero_coherentAdicZero B S hS F hF 𝓘).hasZeroObject
-
-attribute [local instance] AlgebraicGeometry.Space.hasZeroObject_coherentAdicSystems
 
 /-! ### Sections of a biproduct -/
 
@@ -253,7 +247,7 @@ theorem idealPowerMultiple_ι_comp_biprodSystem_map_eq_zero (n : ℕ) :
   set A' := E'.obj.obj (op (n + 1))
   set f := E.obj.map (homOfLE (Nat.le_succ n)).op
   set f' := E'.obj.map (homOfLE (Nat.le_succ n)).op
-  change (biprod.map f f').val.app (op U) (r • s) = 0
+  show (biprod.map f f').val.app (op U) (r • s) = 0
   refine biprod_app_smul_eq_zero B S hS F hF _ r (fun x => ?_) (fun y => ?_) s
   · change (biprod.inl ≫ biprod.map f f').val.app (op U) (r • x) = 0
     rw [biprod.inl_map]
@@ -346,32 +340,24 @@ end Biprod
 
 /-- **Two coherent adic systems have a biproduct in `Coh(F, 𝓘)`**, namely their levelwise
 biproduct. -/
-theorem hasBinaryBiproduct_coherentAdicSystems (E E' : CoherentAdicSystems B S hS F hF 𝓘) :
+instance hasBinaryBiproduct_coherentAdicSystems (E E' : CoherentAdicSystems B S hS F hF 𝓘) :
     HasBinaryBiproduct E E' :=
   hasBinaryBiproduct_of_total (coherentAdicBiprodBicone B S hS F hF 𝓘 E E')
     (coherentAdicBiprodBicone_total B S hS F hF 𝓘 E E')
 
 /-- **`Coh(F, 𝓘)` has binary biproducts.** -/
-theorem hasBinaryBiproducts_coherentAdicSystems :
+instance hasBinaryBiproducts_coherentAdicSystems :
     HasBinaryBiproducts (CoherentAdicSystems B S hS F hF 𝓘) where
   has_binary_biproduct E E' := hasBinaryBiproduct_coherentAdicSystems B S hS F hF 𝓘 E E'
 
-attribute [local instance] AlgebraicGeometry.Space.hasBinaryBiproducts_coherentAdicSystems
-
 /-- **`Coh(F, 𝓘)` has all finite products.**  It has binary products, those being the levelwise
 biproducts, and a terminal object, namely its zero object. -/
-theorem hasFiniteProducts_coherentAdicSystems :
+instance hasFiniteProducts_coherentAdicSystems :
     HasFiniteProducts (CoherentAdicSystems B S hS F hF 𝓘) :=
-  haveI : HasBinaryProducts (CoherentAdicSystems B S hS F hF 𝓘) :=
-    hasBinaryProducts_of_hasBinaryBiproducts
-  haveI : HasTerminal (CoherentAdicSystems B S hS F hF 𝓘) :=
-    (isZero_zero (CoherentAdicSystems B S hS F hF 𝓘)).isTerminal.hasTerminal
   hasFiniteProducts_of_has_binary_and_terminal
 
-attribute [local instance] AlgebraicGeometry.Space.hasFiniteProducts_coherentAdicSystems
-
 /-- **`Coh(F, 𝓘)` has all finite biproducts.** -/
-theorem hasFiniteBiproducts_coherentAdicSystems :
+instance hasFiniteBiproducts_coherentAdicSystems :
     HasFiniteBiproducts (CoherentAdicSystems B S hS F hF 𝓘) :=
   HasFiniteBiproducts.of_hasFiniteProducts
 

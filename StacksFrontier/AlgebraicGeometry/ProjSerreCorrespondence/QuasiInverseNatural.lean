@@ -55,7 +55,8 @@ open scoped Stacks.GradedLocalization
 universe u w
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local implicit_reducible] AlgebraicGeometry.Proj
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 namespace Stacks.AlgebraicGeometry.ProjSheafFunctoriality
 

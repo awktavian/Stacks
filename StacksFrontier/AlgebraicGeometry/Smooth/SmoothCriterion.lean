@@ -129,8 +129,8 @@ theorem finitePresentation_pullbackCotangentSheaf_isAffineOpen {U : T.Opens} (hU
     have hUa : IsAffine (U : Scheme.{u}) := hU
     have hUW' : (⊤ : U.toScheme.Opens) ≤ (U.ι ≫ a) ⁻¹ᵁ W := by
       intro x _
-      change a.base (U.ι.base x) ∈ W
-      exact hUW x.property
+      show a.base (U.ι.base x) ∈ W
+      exact hUW x.2
     refine finitePresentation_of_ringEquiv Γ(U.toScheme, (⊤ : U.toScheme.Opens))
       Γ(T, U.ι ''ᵁ (⊤ : U.toScheme.Opens))
       ((U.ι.appIso (⊤ : U.toScheme.Opens)).symm).commRingCatIsoToRingEquiv _ _
@@ -194,7 +194,7 @@ theorem finitePresentation_pullbackCotangentSheaf_of_isAffine [IsAffine T]
     (Rₚ := fun g ↦ Γ(T, T.basicOpen (g : Γ(T, (⊤ : T.Opens)))))
     (Mₚ := fun g ↦ Γ(pullbackCotangentSheaf f a, T.basicOpen (g : Γ(T, (⊤ : T.Opens)))))
     (fun g ↦ restrictₗ (pullbackCotangentSheaf f a) (T.basicOpen_le _)) fun g ↦ ?_
-  obtain ⟨V', W', hV', hW', hWV', hUW'⟩ := g.property
+  obtain ⟨V', W', hV', hW', hWV', hUW'⟩ := g.2
   exact finitePresentation_pullbackCotangentSheaf_isAffineOpen f a
     ((isAffineOpen_top T).basicOpen _) hV' hW' hWV' hUW'
     (f.finitePresentation_appLE hV' hW' hWV')
@@ -218,7 +218,7 @@ theorem base_apply_eq_of_lift (hi : Function.Surjective i.base) (h₁ : i ≫ b�
 theorem preimage_eq_of_lift (hi : Function.Surjective i.base) (h₁ : i ≫ b₁ = a)
     (h₂ : i ≫ b₂ = a) (W : X.Opens) : b₁ ⁻¹ᵁ W = b₂ ⁻¹ᵁ W :=
   Opens.ext (Set.ext fun t ↦ by
-    change b₁.base t ∈ W ↔ b₂.base t ∈ W
+    show b₁.base t ∈ W ↔ b₂.base t ∈ W
     rw [base_apply_eq_of_lift hi h₁ h₂ t])
 
 /-- **An open carried into a chart by one solution is carried into it by every other.** This is

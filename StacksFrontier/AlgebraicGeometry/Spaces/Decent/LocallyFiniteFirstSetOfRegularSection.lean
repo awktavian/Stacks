@@ -73,13 +73,13 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (hdec : IsDecentSpace B S hS X)
     (RR : PrimeDivisor B S hS X → Type u) [∀ Z, CommRing (RR Z)] [∀ Z, IsLocalRing (RR Z)]
     [∀ Z : PrimeDivisor B S hS X,
-      Algebra ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
+      Algebra ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
         (Z.genericChart B S hS hX hdec).point) (RR Z)]
     [∀ Z : PrimeDivisor B S hS X, IsLocalRing.IsHenselization
-      ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
+      ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
         (Z.genericChart B S hS hX hdec).point)
       (IsLocalRing.ResidueField
-        ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
+        ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
           (Z.genericChart B S hS hX hdec).point)) (RR Z)]
     (hRR : ∀ Z : PrimeDivisor B S hS X, B.Contains (Spec (.of (RR Z))))
 
@@ -98,6 +98,7 @@ theorem locallyFinite_primeDivisor_not_memGenericModuleStalk_of_isIntegral
       (structureCommRings B S hS (⟨X, hX⟩ : AlgebraicSpaces B S hS))
       (structureRingSheaf B S hS (⟨X, hX⟩ : AlgebraicSpaces B S hS)).property L)
     (s : MeromorphicSection.{u, u} B S hS X hX L)
+    (hreg : IsRegularMeromorphicSection.{u, u} B S hS X hX L s)
     [DecidablePred fun Z : PrimeDivisor B S hS X ↦
       ¬ Z.MemGenericModuleStalk B S hS hX hdec (RR Z) (hRR Z) L s] :
     LocallyFinite fun Z : PrimeDivisor B S hS X ↦
@@ -120,12 +121,12 @@ theorem locallyFinite_primeDivisor_not_memGenericModuleStalk_of_isIntegral
       (hF := hX) (hN := hN)) L hL s
     (⟨CostructuredArrow.mk f, hfE⟩ : SmallEtale B S hS X) x
   have hUopen : IsOpen (Set.range (pointsMap B S hS
-      (yoneda.obj ((SmallEtale.toOver B S hS X).obj W)) W.obj.hom)) :=
-    isOpen_range_pointsMap_of_isEtale B S hS W.obj.hom
+      (yoneda.obj ((SmallEtale.toOver B S hS X).obj W)) W.1.hom)) :=
+    isOpen_range_pointsMap_of_isEtale B S hS W.1.hom
       (isAlgebraicSpace_yoneda B S hS ((SmallEtale.toOver B S hS X).obj W)) hX
-      ((isEtale_iff_presheaf_of_yoneda B S hS W.obj.hom).mpr W.property)
+      ((isEtale_iff_presheaf_of_yoneda B S hS W.1.hom).mpr W.property)
   have hUne : (Set.range (pointsMap B S hS
-      (yoneda.obj ((SmallEtale.toOver B S hS X).obj W)) W.obj.hom)).Nonempty :=
+      (yoneda.obj ((SmallEtale.toOver B S hS X).obj W)) W.1.hom)).Nonempty :=
     ⟨chartSchemeToPoints B S hS X W w,
       (pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X).obj W)).symm w,
       (chartSchemeToPoints_eq_pointsMap_pointsEquivScheme_symm B S hS X W w).symm⟩

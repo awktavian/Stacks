@@ -44,15 +44,15 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
 variable [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
   ((smallEtaleBaseChange B f).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.obj S.property)
-    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+    (SmallEtale.topology B S.1 S.property)
+    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 variable [∀ n : ℕ, HasWeakSheafify
-  (SmallEtale.topology B X.obj X.property)
+  (SmallEtale.topology B X.1 X.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-variable [Fact ℓ.Prime] [IsNoetherian X.obj]
+variable [Fact ℓ.Prime] [IsNoetherian X.1]
 
 namespace LAdicSheaf
 
@@ -124,13 +124,13 @@ public def kernelLiftOfApp {K F G : LAdicSheaf.{u, u + 1} B X ℓ} (i : K ⟶ F)
     (w : i ≫ f = 0)
     (hi : ∀ n, IsLimit (KernelFork.ofι (i.app n) (comp_eq_zero_app i f w n)))
     {H : LAdicSheaf.{u, u + 1} B X ℓ} (h : H ⟶ F) (wh : h ≫ f = 0) : H ⟶ K where
-  app n := (KernelFork.IsLimit.lift' (hi n) (h.app n) (comp_eq_zero_app h f wh n)).val
+  app n := (KernelFork.IsLimit.lift' (hi n) (h.app n) (comp_eq_zero_app h f wh n)).1
   naturality n := by
     have : Mono (i.app n) := Fork.IsLimit.mono (hi n)
     have hfac (m : ℕ) :
-        (KernelFork.IsLimit.lift' (hi m) (h.app m) (comp_eq_zero_app h f wh m)).val ≫ i.app m =
+        (KernelFork.IsLimit.lift' (hi m) (h.app m) (comp_eq_zero_app h f wh m)).1 ≫ i.app m =
           h.app m :=
-      (KernelFork.IsLimit.lift' (hi m) (h.app m) _).property
+      (KernelFork.IsLimit.lift' (hi m) (h.app m) _).2
     apply (cancel_mono ((restrictScalarsFunctor B X ℓ n).map (i.app n))).1
     rw [Category.assoc, ← i.naturality n, ← Category.assoc, hfac, Category.assoc,
       ← Functor.map_comp, hfac]
@@ -145,12 +145,11 @@ public def isLimit_kernelFork_of_app {K F G : LAdicSheaf.{u, u + 1} B X ℓ} (i 
   have : Mono i := mono_of_app_mono i fun n => Fork.IsLimit.mono (hi n)
   KernelFork.IsLimit.ofι' i w fun h wh => ⟨kernelLiftOfApp i f w hi h wh,
     AlgebraicGeometry.SmallEtale.LAdicSheaf.Hom.ext _ _ _
-      fun n => (KernelFork.IsLimit.lift' (hi n) (h.app n) _).property⟩
+      fun n => (KernelFork.IsLimit.lift' (hi n) (h.app n) _).2⟩
 
 /-- A morphism of ℓ-adic sheaves whose components are monomorphisms is the kernel of its
 levelwise cokernel. -/
-@[instance_reducible, stacks 03UO "monomorphisms with monomorphic components are kernels, \
-of the levelwise cokernel"]
+@[stacks 03UO "monomorphisms with monomorphic components are kernels, of the levelwise cokernel"]
 public def normalMono_of_app_mono {F G : LAdicSheaf.{u, u + 1} B X ℓ} (f : F ⟶ G)
     (hf : ∀ n, Mono (f.app n)) : NormalMono f where
   Z := cokernelSystem f
@@ -167,13 +166,13 @@ public def cokernelDescOfApp {F G Q : LAdicSheaf.{u, u + 1} B X ℓ} (f : F ⟶ 
     (w : f ≫ p = 0)
     (hp : ∀ n, IsColimit (CokernelCofork.ofπ (p.app n) (comp_eq_zero_app f p w n)))
     {H : LAdicSheaf.{u, u + 1} B X ℓ} (h : G ⟶ H) (wh : f ≫ h = 0) : Q ⟶ H where
-  app n := (CokernelCofork.IsColimit.desc' (hp n) (h.app n) (comp_eq_zero_app f h wh n)).val
+  app n := (CokernelCofork.IsColimit.desc' (hp n) (h.app n) (comp_eq_zero_app f h wh n)).1
   naturality n := by
     have : Epi (p.app (n + 1)) := Cofork.IsColimit.epi (hp (n + 1))
     have hfac (m : ℕ) : p.app m ≫
-        (CokernelCofork.IsColimit.desc' (hp m) (h.app m) (comp_eq_zero_app f h wh m)).val =
+        (CokernelCofork.IsColimit.desc' (hp m) (h.app m) (comp_eq_zero_app f h wh m)).1 =
           h.app m :=
-      (CokernelCofork.IsColimit.desc' (hp m) (h.app m) _).property
+      (CokernelCofork.IsColimit.desc' (hp m) (h.app m) _).2
     apply (cancel_epi (p.app (n + 1))).1
     rw [← Category.assoc, hfac, ← Category.assoc, p.naturality n, Category.assoc,
       ← Functor.map_comp, hfac]
@@ -188,12 +187,11 @@ public def isColimit_cokernelCofork_of_app {F G Q : LAdicSheaf.{u, u + 1} B X �
   have : Epi p := (epi_iff_app_epi p).2 fun n => Cofork.IsColimit.epi (hp n)
   CokernelCofork.IsColimit.ofπ' p w fun h wh => ⟨cokernelDescOfApp f p w hp h wh,
     AlgebraicGeometry.SmallEtale.LAdicSheaf.Hom.ext _ _ _
-      fun n => (CokernelCofork.IsColimit.desc' (hp n) (h.app n) _).property⟩
+      fun n => (CokernelCofork.IsColimit.desc' (hp n) (h.app n) _).2⟩
 
 /-- An epimorphism of ℓ-adic sheaves is the cokernel of a morphism killed by it whose levelwise
 kernel comparisons are epimorphisms. -/
-@[instance_reducible, stacks 03UO "epimorphisms whose levelwise kernel comparisons are \
-epimorphisms are cokernels, \
+@[stacks 03UO "epimorphisms whose levelwise kernel comparisons are epimorphisms are cokernels, \
 of the morphism those comparisons compare to"]
 public def normalEpi_of_epi_kernelLift {K F G : LAdicSheaf.{u, u + 1} B X ℓ} (i : K ⟶ F)
     (f : F ⟶ G) [Epi f] (w : i ≫ f = 0)

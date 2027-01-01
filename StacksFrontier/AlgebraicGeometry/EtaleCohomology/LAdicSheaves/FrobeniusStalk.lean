@@ -85,63 +85,63 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
 variable [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
   ((smallEtaleBaseChange B f).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.obj S.property)
-    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+    (SmallEtale.topology B S.1 S.property)
+    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 variable [∀ n : ℕ, HasWeakSheafify
-  (SmallEtale.topology B X.obj X.property)
+  (SmallEtale.topology B X.1 X.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-variable [IsNoetherian X.obj] [Fact ℓ.Prime]
+variable [IsNoetherian X.1] [Fact ℓ.Prime]
 
 /-! ### The action on the finite-level stalks -/
 
 /-- The action of an endomorphism `a` of a geometric point `x̄` on the level-`n` stalk of an
 ℓ-adic sheaf: the canonical map of stalk functors of Tag 04FN, at the level-`n` sheaf. -/
-public def finiteLevelStalkEnd (F : LAdicSheaf B X ℓ) {s : GeometricPoint X.obj}
+public def finiteLevelStalkEnd (F : LAdicSheaf B X ℓ) {s : GeometricPoint X.1}
     (a : GeometricPoint.Hom s s) (n : ℕ) :
     finiteLevelStalk B X ℓ F s n ⟶ finiteLevelStalk B X ℓ F s n :=
-  (geometricPointStalkMap B X.obj X.property a
+  (geometricPointStalkMap B X.1 X.property a
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).app (F.level n).obj
 
 /-- The level-wise actions commute with the transitions between consecutive finite-level stalks.
 Both the action and the transition are maps out of the colimit over the étale neighbourhoods of
 `x̄`, and the identity is checked on the colimit injections. -/
-public theorem finiteLevelStalkEnd_transition (F : LAdicSheaf B X ℓ) {s : GeometricPoint X.obj}
+public theorem finiteLevelStalkEnd_transition (F : LAdicSheaf B X ℓ) {s : GeometricPoint X.1}
     (a : GeometricPoint.Hom s s) (n : ℕ) :
     finiteLevelStalkEnd B X ℓ F a (n + 1) ≫ finiteLevelStalkTransition B X ℓ F s n =
       finiteLevelStalkTransition B X ℓ F s n ≫
         (ModuleCat.restrictScalars (finiteLevelRingHom ℓ n)).map
           (finiteLevelStalkEnd B X ℓ F a n) := by
-  change colimit.pre ((Functor.Elements.π (geometricPointFiber B X.obj X.property s)).op ⋙
-        (F.level (n + 1)).obj) (neighborhoodFunctor B X.obj X.property a).op ≫
+  show colimit.pre ((CategoryOfElements.π (geometricPointFiber B X.1 X.property s)).op ⋙
+        (F.level (n + 1)).obj) (neighborhoodFunctor B X.1 X.property a).op ≫
       (colim.map (Functor.whiskerLeft
-          (Functor.Elements.π (geometricPointFiber B X.obj X.property s)).op
+          (CategoryOfElements.π (geometricPointFiber B X.1 X.property s)).op
           (F.transition n).hom) ≫
         (preservesColimitIso (ModuleCat.restrictScalars (finiteLevelRingHom ℓ n))
-          ((Functor.Elements.π (geometricPointFiber B X.obj X.property s)).op ⋙
+          ((CategoryOfElements.π (geometricPointFiber B X.1 X.property s)).op ⋙
             (F.level n).obj)).inv) =
     (colim.map (Functor.whiskerLeft
-          (Functor.Elements.π (geometricPointFiber B X.obj X.property s)).op
+          (CategoryOfElements.π (geometricPointFiber B X.1 X.property s)).op
           (F.transition n).hom) ≫
         (preservesColimitIso (ModuleCat.restrictScalars (finiteLevelRingHom ℓ n))
-          ((Functor.Elements.π (geometricPointFiber B X.obj X.property s)).op ⋙
+          ((CategoryOfElements.π (geometricPointFiber B X.1 X.property s)).op ⋙
             (F.level n).obj)).inv) ≫
       (ModuleCat.restrictScalars (finiteLevelRingHom ℓ n)).map
-        (colimit.pre ((Functor.Elements.π (geometricPointFiber B X.obj X.property s)).op ⋙
-          (F.level n).obj) (neighborhoodFunctor B X.obj X.property a).op)
+        (colimit.pre ((CategoryOfElements.π (geometricPointFiber B X.1 X.property s)).op ⋙
+          (F.level n).obj) (neighborhoodFunctor B X.1 X.property a).op)
   refine colimit.hom_ext fun j => ?_
   refine (ι_pre_map_preservesColimitIso_inv _ _ _ j).trans ?_
   symm
   refine ι_map_preservesColimitIso_inv_comp
     (ModuleCat.restrictScalars (finiteLevelRingHom ℓ n)) _ _ ?_
-  exact colimit.ι_pre ((Functor.Elements.π (geometricPointFiber B X.obj X.property s)).op ⋙
-    (F.level n).obj) (neighborhoodFunctor B X.obj X.property a).op j
+  exact colimit.ι_pre ((CategoryOfElements.π (geometricPointFiber B X.1 X.property s)).op ⋙
+    (F.level n).obj) (neighborhoodFunctor B X.1 X.property a).op j
 
 /-- The commutation of `finiteLevelStalkEnd` with the transitions, read on elements. -/
 public theorem stalkTransition_finiteLevelStalkEnd (F : LAdicSheaf B X ℓ)
-    {s : GeometricPoint X.obj} (a : GeometricPoint.Hom s s) (n : ℕ)
+    {s : GeometricPoint X.1} (a : GeometricPoint.Hom s s) (n : ℕ)
     (y : finiteLevelStalk B X ℓ F s (n + 1)) :
     LAdicSheaf.stalkTransition B X ℓ F s n
         ((finiteLevelStalkEnd B X ℓ F a (n + 1)).hom y) =
@@ -154,20 +154,20 @@ public theorem stalkTransition_finiteLevelStalkEnd (F : LAdicSheaf B X ℓ)
 /-- The endomorphism of the ℓ-adic stalk at a geometric point `x̄` induced by an endomorphism `a`
 of `x̄`: a compatible family of finite-level germs is sent to the family of its images under the
 level-wise actions, which is again compatible by `finiteLevelStalkEnd_transition`. -/
-public def LAdicSheaf.stalkEnd (F : LAdicSheaf B X ℓ) {s : GeometricPoint X.obj}
+public def LAdicSheaf.stalkEnd (F : LAdicSheaf B X ℓ) {s : GeometricPoint X.1}
     (a : GeometricPoint.Hom s s) :
     LAdicSheaf.stalk B X ℓ F s →ₗ[PadicInt ℓ] LAdicSheaf.stalk B X ℓ F s where
   toFun v :=
-    ⟨fun n => (finiteLevelStalkEnd B X ℓ F a n).hom (v.val n), fun n => by
-      rw [stalkTransition_finiteLevelStalkEnd B X ℓ F a n (v.val (n + 1)), v.property n]⟩
+    ⟨fun n => (finiteLevelStalkEnd B X ℓ F a n).hom (v.1 n), fun n => by
+      rw [stalkTransition_finiteLevelStalkEnd B X ℓ F a n (v.1 (n + 1)), v.2 n]⟩
   map_add' v w := Subtype.ext <| funext fun n =>
-    map_add (finiteLevelStalkEnd B X ℓ F a n).hom (v.val n) (w.val n)
+    map_add (finiteLevelStalkEnd B X ℓ F a n).hom (v.1 n) (w.1 n)
   map_smul' c v := Subtype.ext <| funext fun n =>
-    map_smul (finiteLevelStalkEnd B X ℓ F a n).hom (PadicInt.toZModPow (n + 1) c) (v.val n)
+    map_smul (finiteLevelStalkEnd B X ℓ F a n).hom (PadicInt.toZModPow (n + 1) c) (v.1 n)
 
 /-- The endomorphism of the ℓ-adic stalk is the level-wise action at every level. -/
 public theorem LAdicSheaf.stalkProjection_stalkEnd (F : LAdicSheaf B X ℓ)
-    {s : GeometricPoint X.obj} (a : GeometricPoint.Hom s s) (n : ℕ)
+    {s : GeometricPoint X.1} (a : GeometricPoint.Hom s s) (n : ℕ)
     (v : LAdicSheaf.stalk B X ℓ F s) :
     LAdicSheaf.stalkProjection B X ℓ F s n (LAdicSheaf.stalkEnd B X ℓ F a v) =
       (finiteLevelStalkEnd B X ℓ F a n).hom
@@ -176,14 +176,14 @@ public theorem LAdicSheaf.stalkProjection_stalkEnd (F : LAdicSheaf B X ℓ)
 
 /-- The endomorphism of the rational stalk `ℚ_ℓ ⊗_{ℤ_ℓ} F_x̄` induced by an endomorphism of the
 geometric point: the scalar extension to `ℚ_ℓ` of the endomorphism of the ℓ-adic stalk. -/
-public def LAdicSheaf.rationalStalkEnd (F : LAdicSheaf B X ℓ) {s : GeometricPoint X.obj}
+public def LAdicSheaf.rationalStalkEnd (F : LAdicSheaf B X ℓ) {s : GeometricPoint X.1}
     (a : GeometricPoint.Hom s s) :
     LAdicSheaf.rationalStalkLeft B X ℓ F s →ₗ[Padic ℓ] LAdicSheaf.rationalStalkLeft B X ℓ F s :=
   LinearMap.baseChange (Padic ℓ) (LAdicSheaf.stalkEnd B X ℓ F a)
 
 /-- The endomorphism of the rational stalk on an element coming from the ℓ-adic stalk. -/
 public theorem LAdicSheaf.rationalStalkEnd_tmul (F : LAdicSheaf B X ℓ)
-    {s : GeometricPoint X.obj} (a : GeometricPoint.Hom s s) (c : Padic ℓ)
+    {s : GeometricPoint X.1} (a : GeometricPoint.Hom s s) (c : Padic ℓ)
     (v : LAdicSheaf.stalk B X ℓ F s) :
     LAdicSheaf.rationalStalkEnd B X ℓ F a (c ⊗ₜ[PadicInt ℓ] v) =
       c ⊗ₜ[PadicInt ℓ] LAdicSheaf.stalkEnd B X ℓ F a v :=

@@ -72,7 +72,7 @@ private theorem purelyInseparable_baseChange_homeomorph {k k₁ : Type u}
     universallyInjective_specMap_of_isPurelyInseparable k k₁
   have : Surjective g := ⟨fun _ => ⟨default, Subsingleton.elim _ _⟩⟩
   have hfinite : (CommRingCat.ofHom (algebraMap k k₁)).hom.Finite := by
-    change (algebraMap k k₁).Finite
+    show (algebraMap k k₁).Finite
     exact RingHom.finite_algebraMap.mpr inferInstance
   have : IsFinite g := (IsFinite.SpecMap_iff _).2 hfinite
   have : UniversallyInjective π :=
@@ -208,7 +208,7 @@ private theorem transportedOpen_compl_support {Y : Scheme.{u}} (I : Y.IdealSheaf
       Set (Q.map I.subschemeι).subscheme) =
     {x | (Q.map I.subschemeι).subschemeι x ∉ (R.map I.subschemeι).support} := by
   ext x
-  change ((pushedSubschemeIso I Q).hom x ∈ (U : Set Q.subscheme)) ↔ _
+  show ((pushedSubschemeIso I Q).hom x ∈ (U : Set Q.subscheme)) ↔ _
   have hpoint :
       I.subschemeι (Q.subschemeι ((pushedSubschemeIso I Q).hom x)) =
         (Q.map I.subschemeι).subschemeι x := by
@@ -256,9 +256,9 @@ private theorem preimage_eq_compl_support_comap {P Q X X' : Scheme.{u}} (a : P �
     ((β ⁻¹ᵁ U : Q.Opens) : Set Q) = {x | b x ∉ (S.comap c).support} := by
   ext x
   have hpoint : a (β x) = c (b x) := congrArg (fun q : Q ⟶ X => q x) hfac
-  change β x ∈ (U : Set P) ↔ _
+  show β x ∈ (U : Set P) ↔ _
   rw [hU, Scheme.IdealSheafData.support_comap]
-  change a (β x) ∉ S.support ↔ _
+  show a (β x) ∉ S.support ↔ _
   rw [hpoint]
   rfl
 
@@ -283,10 +283,10 @@ private theorem transportSmoothFiltrationIso {A B S : Scheme.{u}}
         Smooth (U.ι ≫ (Z' i.castSucc).subschemeι ≫ pB)) := by
   let Z' : Fin (t + 1) → B.IdealSheafData := fun i => (Z i).comap e.inv
   refine ⟨Z', ?_, ?_, ?_, ?_⟩
-  · change (Z 0).comap e.inv = _
+  · show (Z 0).comap e.inv = _
     rw [hstart]
     exact comap_vanishingIdeal_top_of_iso e
-  · change (Z (Fin.last t)).comap e.inv = ⊤
+  · show (Z (Fin.last t)).comap e.inv = ⊤
     rw [hend, Scheme.IdealSheafData.comap_top]
   · exact fun i => Scheme.IdealSheafData.comap_mono e.inv (hmono i)
   · intro i
@@ -342,7 +342,7 @@ private theorem smooth_open_comap {k₁ k₂ : Type u}
   rw [Category.assoc, subschemeBaseChangeIso_hom_snd] at h
   have he : e.hom ⁻¹ᵁ V =
       ((I.comapIso (pullback.fst p g)).hom ≫ pullback.snd _ _) ⁻¹ᵁ U := by
-    change (e.hom ≫ pullback.fst (I.subschemeι ≫ p) g) ⁻¹ᵁ U = _
+    show (e.hom ≫ pullback.fst (I.subschemeι ≫ p) g) ⁻¹ᵁ U = _
     rw [subschemeBaseChangeIso_hom_fst]
   rwa [he] at h
 
@@ -379,18 +379,18 @@ private theorem prependSmoothFiltration {k : Type u} [Field k] {Y : Scheme.{u}}
     Fin.cases I (fun i => (Z' i).map J.subschemeι)
   refine ⟨Z, ?_, ?_, ?_, ?_⟩
   · simp [Z]
-  · change (Z' (Fin.last t)).map J.subschemeι = ⊤
+  · show (Z' (Fin.last t)).map J.subschemeι = ⊤
     rw [hend]
     simp
   · intro i
     refine Fin.cases ?_ (fun j => ?_) i
     · exact hIJ.trans (le_map_subschemeι J _)
-    · change (Z' j.castSucc).map J.subschemeι ≤ (Z' j.succ).map J.subschemeι
+    · show (Z' j.castSucc).map J.subschemeι ≤ (Z' j.succ).map J.subschemeι
       exact Scheme.IdealSheafData.map_mono J.subschemeι (hmono j)
   · intro i
     refine Fin.cases ?_ (fun j => ?_) i
     · refine ⟨U₀, ?_, hsm₀⟩
-      change (U₀ : Set I.subscheme) =
+      show (U₀ : Set I.subscheme) =
         {x | I.subschemeι x ∉ ((Z' 0).map J.subschemeι).support}
       rw [hstart]
       have hs : ((Scheme.IdealSheafData.vanishingIdeal
@@ -403,7 +403,7 @@ private theorem prependSmoothFiltration {k : Type u} [Field k] {Y : Scheme.{u}}
     · obtain ⟨U', hU', hsm'⟩ := hstrata j
       let V := (pushedSubschemeIso J (Z' j.castSucc)).hom ⁻¹ᵁ U'
       refine ⟨V, ?_, ?_⟩
-      · change (↑V) =
+      · show (↑V) =
           {x | ((Z' j.castSucc).map J.subschemeι).subschemeι x ∉
             ((Z' j.succ).map J.subschemeι).support}
         have hV : (↑V : Set (((Z' j.castSucc).map J.subschemeι).subscheme)) =
@@ -437,10 +437,10 @@ theorem topologicalKrullDim_compl_lt_nat {X : Type u} [TopologicalSpace X]
     rw [TopologicalSpace.IrreducibleCloseds.coe_map]
     refine closure_minimal ?_ hU.isClosed_compl
     rintro x ⟨y, -, rfl⟩
-    exact y.property
+    exact y.2
   obtain ⟨C, hC, hCcontains⟩ :=
     exists_mem_irreducibleComponents_subset_of_isIrreducible
-      (φ p.last : Set X) (φ p.last).isIrreducible'
+      (φ p.last : Set X) (φ p.last).2
   have hCnot : ¬ (C : Set X) ⊆ Uᶜ := by
     intro hCF
     obtain ⟨O, hOopen, hOnonempty, hOC⟩ :=
@@ -462,7 +462,7 @@ theorem topologicalKrullDim_compl_lt_nat {X : Type u} [TopologicalSpace X]
   have hltq : q.last < C' := by simpa [q] using hlt
   let r := q.snoc C' hltq
   have hrlen : r.length = p.length + 1 := by
-    change q.length + 0 + 1 = p.length + 1
+    show q.length + 0 + 1 = p.length + 1
     rfl
   have hrle : (r.length : WithBot ℕ∞) ≤ n :=
     (Order.LTSeries.length_le_krullDim r).trans hdim
@@ -502,7 +502,7 @@ private theorem topologicalKrullDim_lt_nat_succ_le {X : Type u} [TopologicalSpac
     | coe m =>
       have hm' : m < n + 1 := by exact_mod_cast h'
       have hm : m ≤ n := by omega
-      exact WithBot.coe_le_coe.mpr (by exact_mod_cast hm)
+      exact WithBot.coe_le_coe.mpr (WithBot.coe_le_coe.mpr hm)
 
 private theorem topologicalKrullDim_lt_zero_iff_isEmpty {X : Type u}
     [TopologicalSpace X] : topologicalKrullDim X < 0 ↔ IsEmpty X := by
@@ -517,7 +517,7 @@ private theorem topologicalKrullDim_lt_zero_iff_isEmpty {X : Type u}
   · intro h
     let : IsEmpty (TopologicalSpace.IrreducibleCloseds X) :=
       ⟨fun C => h.false (Classical.choose C.isIrreducible'.nonempty)⟩
-    change Order.krullDim (TopologicalSpace.IrreducibleCloseds X) < 0
+    show Order.krullDim (TopologicalSpace.IrreducibleCloseds X) < 0
     rw [Order.krullDim_eq_bot]
     simp
 
@@ -557,7 +557,7 @@ private theorem exists_smoothStratification_of_dim_le :
       topologicalKrullDim X ≤ n → SmoothStratificationResult f := by
   intro n
   induction n using Nat.strong_induction_on with
-  | ind n ih =>
+  | h n ih =>
     intro k _ X f _ _ hdim
     let : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
     let : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace f
@@ -604,7 +604,7 @@ private theorem exists_smoothStratification_of_dim_le :
     have hdimI₁ : topologicalKrullDim I₁.subscheme ≤ n :=
       I₁.subschemeι.isClosedEmbedding.isInducing.topologicalKrullDim_le |>.trans hdimY₁
     let R : I₁.subscheme.IdealSheafData := Scheme.IdealSheafData.vanishingIdeal
-      ⟨U₁ᶜ, U₁.is_open'.isClosed_compl⟩
+      ⟨U₁ᶜ, U₁.2.isClosed_compl⟩
     have hdimR : topologicalKrullDim R.subscheme < n :=
       topologicalKrullDim_vanishingIdeal_compl_lt_nat U₁.isOpen hU₁dense hdimI₁
     let J₁ : Y₁.IdealSheafData := R.map I₁.subschemeι
@@ -622,7 +622,7 @@ private theorem exists_smoothStratification_of_dim_le :
         (topologicalKrullDim_lt_zero_iff_isEmpty).mp hdimR
       have hU₁all : U₁ = ⊤ := by
         ext x
-        change x ∈ U₁ ↔ True
+        show x ∈ U₁ ↔ True
         simp only [iff_true]
         by_contra hx
         have hxR : x ∈ (R.support : Set I₁.subscheme) := by
@@ -632,9 +632,9 @@ private theorem exists_smoothStratification_of_dim_le :
         exact hRempty.false y
       let Z : Fin 2 → Y₁.IdealSheafData := Fin.cases I₁ (fun _ => ⊤)
       refine ⟨k₁, hk₁, hAlg₁, hFinite₁, hPure₁, 1, Z, ?_, ?_, ?_, ?_⟩
-      · change I₁ = Scheme.IdealSheafData.vanishingIdeal (⊤ : Closeds Y₁)
+      · show I₁ = Scheme.IdealSheafData.vanishingIdeal (⊤ : Closeds Y₁)
         rfl
-      · change ⊤ = ⊤
+      · show ⊤ = ⊤
         rfl
       · intro i
         fin_cases i
@@ -644,10 +644,10 @@ private theorem exists_smoothStratification_of_dim_le :
         refine ⟨U₁, ?_, ?_⟩
         · rw [hU₁all]
           ext x
-          change x ∈ (⊤ : I₁.subscheme.Opens) ↔
+          show x ∈ (⊤ : I₁.subscheme.Opens) ↔
             x ∈ {x | I₁.subschemeι x ∉ (⊤ : Y₁.IdealSheafData).support}
           simp only [Scheme.IdealSheafData.support_top]
-          change True ↔ ¬ False
+          show True ↔ ¬ False
           simp
         · exact hU₁smooth
     | succ m =>
@@ -681,9 +681,9 @@ private theorem exists_smoothStratification_of_dim_le :
       have hU₁ : (U₁ : Set I₁.subscheme) =
           {x | I₁.subschemeι x ∉ J₁.support} := by
         ext x
-        change x ∈ U₁ ↔ I₁.subschemeι x ∉ (R.map I₁.subschemeι).support
+        show x ∈ U₁ ↔ I₁.subschemeι x ∉ (R.map I₁.subschemeι).support
         rw [support_map_subschemeι]
-        change x ∈ U₁ ↔ I₁.subschemeι x ∉ I₁.subschemeι '' (R.support : Set _)
+        show x ∈ U₁ ↔ I₁.subschemeι x ∉ I₁.subschemeι '' (R.support : Set _)
         rw [I₁.subschemeι.isClosedEmbedding.injective.mem_set_image]
         simp [R]
       let β := (I₁.comapIso π).hom ≫ pullback.snd π I₁.subschemeι

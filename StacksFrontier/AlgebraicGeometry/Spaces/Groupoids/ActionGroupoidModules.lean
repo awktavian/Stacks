@@ -5,7 +5,6 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.EquivariantQuasi
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.QuasicoherentModules
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.Stabilizer.ActionGroupoid
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.TransitionReindexComp
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Equivariant quasi-coherent modules and modules on the action groupoid
@@ -95,7 +94,7 @@ noncomputable abbrev actionGroupoid (G : GroupAlgebraicSpace 𝒞 S hS B hB) (X 
 `AlgebraicGeometry.Space.TransitionUnit` at the unit arrow of the groupoid. -/
 theorem unit_of_transitionUnit {A : AlgebraicSpaces 𝒞 S hS}
     (H : GroupoidInAlgebraicSpaces 𝒞 S hS A)
-    (F : Modules.{u, u} 𝒞 S hS H.objects.obj H.objects.property)
+    (F : Modules.{u, u} 𝒞 S hS H.objects.1 H.objects.2)
     (α : (modulePullback 𝒞 S hS H.target).obj F ⟶ (modulePullback 𝒞 S hS H.source).obj F)
     (h : TransitionUnit 𝒞 S hS (U := H.objects) (V := H.arrows)
       (a := H.target) (b := H.source) F α (identityArrow H)) :
@@ -114,7 +113,7 @@ of morphisms of the arrow space equal to the two projections of the space of com
 of arrows and to the composition. -/
 theorem groupoidPullbackTransition_comp_eq_groupoidTransitionComposite
     {Y : AlgebraicSpaces 𝒞 S hS} (H : GroupoidInAlgebraicSpaces 𝒞 S hS Y)
-    (F : Modules.{u, u} 𝒞 S hS H.objects.obj H.objects.property)
+    (F : Modules.{u, u} 𝒞 S hS H.objects.1 H.objects.2)
     (α : (modulePullback 𝒞 S hS H.target).obj F ⟶ (modulePullback 𝒞 S hS H.source).obj F)
     (p q r : AlgebraicSpaces.fiberProduct 𝒞 S hS H.source H.target ⟶ H.arrows)
     (hp : p = firstArrow H) (hq : q = secondArrow H) (hr : r = H.comp)
@@ -130,7 +129,7 @@ theorem groupoidPullbackTransition_comp_eq_groupoidTransitionComposite
 the arrow space equal to the unit arrow of the groupoid. -/
 theorem groupoidPullbackTransition_identityArrow_eq_pullbackTransport
     {Y : AlgebraicSpaces 𝒞 S hS} (H : GroupoidInAlgebraicSpaces 𝒞 S hS Y)
-    (F : Modules.{u, u} 𝒞 S hS H.objects.obj H.objects.property)
+    (F : Modules.{u, u} 𝒞 S hS H.objects.1 H.objects.2)
     (α : (modulePullback 𝒞 S hS H.target).obj F ⟶ (modulePullback 𝒞 S hS H.source).obj F)
     (k : H.objects ⟶ H.arrows) (hk : identityArrow H = k)
     (hunit : TransitionUnit 𝒞 S hS (U := H.objects) (V := H.arrows)

@@ -130,8 +130,8 @@ private def envelopeData (A : DividedPowerRing) {B : Type u} [CommRing B]
 /-- Two compatible maps are equal when their components agree. -/
 private theorem envelopeData_ext {A : DividedPowerRing} {B : Type u} [CommRing B]
     {f : A →+* B} {J : Ideal B} {hJ : A.ideal.map f ≤ J} {C : DividedPowerRing}
-    {p q : envelopeData A f J hJ C} (h₁ : p.val.1 = q.val.1)
-    (h₂ : p.val.2.toRingHom = q.val.2.toRingHom) : p = q :=
+    {p q : envelopeData A f J hJ C} (h₁ : p.1.1 = q.1.1)
+    (h₂ : p.1.2.toRingHom = q.1.2.toRingHom) : p = q :=
   Subtype.ext (Prod.ext h₁ (IdealPair.Hom.ext_toRingHom _ _ h₂))
 
 /-- The functor of compatible maps from the base divided power ring and the ring--ideal pair.
@@ -141,15 +141,15 @@ private def envelopeFunctor (A : DividedPowerRing) {B : Type u} [CommRing B]
     DividedPowerRing.{u} ⥤ Type u where
   obj C := envelopeData A f J hJ C
   map {C D} g := ↾ fun (p : envelopeData A f J hJ C) ↦
-    ⟨(g.comp p.val.1, IdealPair.Hom.comp
-    (IdealPair.Hom.ofDPMorphism g) p.val.2), by
+    ⟨(g.comp p.1.1, IdealPair.Hom.comp
+    (IdealPair.Hom.ofDPMorphism g) p.1.2), by
       dsimp only [envelopeData] at p
       change IdealPair.Hom.comp
-        (IdealPair.Hom.comp (IdealPair.Hom.ofDPMorphism g) p.val.2)
+        (IdealPair.Hom.comp (IdealPair.Hom.ofDPMorphism g) p.1.2)
         (IdealPair.Hom.ofRingHom f hJ) =
-        IdealPair.Hom.ofDPMorphism (g.comp p.val.1)
-      rw [IdealPair.Hom.comp_assoc, p.property]
-      exact (IdealPair.Hom.ofDPMorphism_comp g p.val.1).symm⟩
+        IdealPair.Hom.ofDPMorphism (g.comp p.1.1)
+      rw [IdealPair.Hom.comp_assoc, p.2]
+      exact (IdealPair.Hom.ofDPMorphism_comp g p.1.1).symm⟩
   map_id := by
     intro C
     ext p
@@ -197,8 +197,8 @@ public structure DividedPowerEnvelope (A : DividedPowerRing.{u}) {B : Type v} [C
       (a : DividedPowers.DPMorphism A.dividedPowers C.dividedPowers)
       (q : {q : DividedPowers.DPMorphism object.dividedPowers C.dividedPowers //
         q.comp structureMap = a}) :
-    (homEquiv C a q).val =
-      IdealPair.Hom.comp (IdealPair.Hom.ofDPMorphism q.val) algebraMap
+    (homEquiv C a q).1 =
+      IdealPair.Hom.comp (IdealPair.Hom.ofDPMorphism q.1) algebraMap
 
 /-- A corepresentation of the compatible-map functor supplies the desired envelope. -/
 private noncomputable def envelopeOfCorepresentation (A : DividedPowerRing)
@@ -208,41 +208,41 @@ private noncomputable def envelopeOfCorepresentation (A : DividedPowerRing)
     DividedPowerEnvelope A f J hJ := by
   let U := R.homEquiv (𝟙 E)
   have hmap (C : DividedPowerRing) (q : E ⟶ C) :
-      (R.homEquiv q).val.1 = q.comp U.val.1 :=
-    congrArg (fun x : envelopeData A f J hJ C => x.val.1)
+      (R.homEquiv q).1.1 = q.comp U.1.1 :=
+    congrArg (fun x : envelopeData A f J hJ C => x.1.1)
       (corepresentation_apply A f J hJ E R C q)
   refine {
     object := E
-    structureMap := U.val.1
-    algebraMap := U.val.2
+    structureMap := U.1.1
+    algebraMap := U.1.2
     algebraMap_comp := ?_
     homEquiv := ?_
     homEquiv_apply := ?_ }
-  · exact congrArg IdealPair.Hom.toRingHom U.property
+  · exact congrArg IdealPair.Hom.toRingHom U.2
   · intro C a
     refine {
-      toFun := fun q => ⟨(R.homEquiv q.val).val.2, ?_⟩
-      invFun := fun t => ⟨R.homEquiv.symm ⟨(a, t.val), t.property⟩, ?_⟩
+      toFun := fun q => ⟨(R.homEquiv q.1).1.2, ?_⟩
+      invFun := fun t => ⟨R.homEquiv.symm ⟨(a, t.1), t.2⟩, ?_⟩
       left_inv := ?_
       right_inv := ?_ }
-    · exact (R.homEquiv q.val).property.trans (by
-        rw [hmap C q.val, q.property])
-    · exact (hmap C (R.homEquiv.symm ⟨(a, t.val), t.property⟩)).symm.trans (congrArg
-        (fun x : envelopeData A f J hJ C => x.val.1)
-        (R.homEquiv.apply_symm_apply ⟨(a, t.val), t.property⟩))
+    · exact (R.homEquiv q.1).2.trans (by
+        rw [hmap C q.1, q.2])
+    · exact (hmap C (R.homEquiv.symm ⟨(a, t.1), t.2⟩)).symm.trans (congrArg
+        (fun x : envelopeData A f J hJ C => x.1.1)
+        (R.homEquiv.apply_symm_apply ⟨(a, t.1), t.2⟩))
     · intro q
       apply Subtype.ext
       apply R.homEquiv.injective
       exact (R.homEquiv.apply_symm_apply _).trans (by
         apply Subtype.ext
         apply Prod.ext
-        · exact ((hmap C q.val).trans q.property).symm
+        · exact ((hmap C q.1).trans q.2).symm
         · rfl)
-    · exact fun t => Subtype.ext (congrArg (fun x : envelopeData A f J hJ C => x.val.2)
-        (R.homEquiv.apply_symm_apply ⟨(a, t.val), t.property⟩))
+    · exact fun t => Subtype.ext (congrArg (fun x : envelopeData A f J hJ C => x.1.2)
+        (R.homEquiv.apply_symm_apply ⟨(a, t.1), t.2⟩))
   · intro C a q
-    exact congrArg (fun x : envelopeData A f J hJ C => x.val.2)
-      (corepresentation_apply A f J hJ E R C q.val)
+    exact congrArg (fun x : envelopeData A f J hJ C => x.1.2)
+      (corepresentation_apply A f J hJ E R C q.1)
 
 /-- The two hypotheses needed to apply the divided-power Brown criterion. -/
 private noncomputable def envelopeOfBrown (A : DividedPowerRing)
@@ -322,7 +322,7 @@ private theorem candidateIdeal_le_ambient (A : DividedPowerRing)
   rw [candidateIdeal, Ideal.span_le]
   intro x hx
   rcases hx with ⟨i, hi, hx⟩ | hx
-  · change (x : C) ∈ C.ideal
+  · show (x : C) ∈ C.ideal
     rw [hx]
     exact a.ideal_comp (Ideal.mem_map_of_mem _ hi)
   · exact powerGenerators_subset_ideal J C b hx
@@ -375,7 +375,7 @@ private theorem candidateGenerator_dpow (A : DividedPowerRing)
   · refine ⟨candidateBaseHom A J C a b (A.dividedPowers.dpow n i), ?_, ?_⟩
     · exact baseIdeal_le_candidate A J C a b
         (Ideal.mem_map_of_mem _ (A.dividedPowers.dpow_mem hn hi))
-    · change a.toRingHom (A.dividedPowers.dpow n i) =
+    · show a.toRingHom (A.dividedPowers.dpow n i) =
         C.dividedPowers.dpow n (x : C)
       rw [hxi]
       exact (a.dpow_comp i hi).symm
@@ -388,7 +388,7 @@ private theorem candidateGenerator_dpow (A : DividedPowerRing)
       exact ⟨n * m, mul_ne_zero hn hm, j, hj, rfl⟩
     refine ⟨(Nat.uniformBell n m : candidateSubring A J C a b) * z,
       (candidateIdeal A J C a b).mul_mem_left _ hz, ?_⟩
-    change (Nat.uniformBell n m : C) *
+    show (Nat.uniformBell n m : C) *
       C.dividedPowers.dpow (n * m) (b.toRingHom j) =
         C.dividedPowers.dpow n (x : C)
     rw [hxj]
@@ -447,20 +447,20 @@ private theorem candidateIdeal_dpow (A : DividedPowerRing)
               (liftPower y hy hpy k.2)).2 h2)
           · exact K.mul_mem_right _ ((Classical.choose_spec
               (liftPower x hx hpx k.1)).2 h0)
-        · change ((w : S) : C) = C.dividedPowers.dpow m ((x : C) + (y : C))
+        · show ((w : S) : C) = C.dividedPowers.dpow m ((x : C) + (y : C))
           rw [C.dividedPowers.dpow_add (hK x hx) (hK y hy)]
-          change (SubringClass.subtype S) w = _
+          show (SubringClass.subtype S) w = _
           simp only [w, map_sum, map_mul]
           apply Finset.sum_congr rfl
           intro k hk
-          change ((px k.1 : S) : C) * ((py k.2 : S) : C) = _
+          show ((px k.1 : S) : C) * ((py k.2 : S) : C) = _
           rw [(Classical.choose_spec (liftPower x hx hpx k.1)).1,
             (Classical.choose_spec (liftPower y hy hpy k.2)).1]
     | smul r x hx hpx =>
         intro m hm
         obtain ⟨w, hw, heq⟩ := hpx m hm
         refine ⟨r ^ m * w, K.mul_mem_left _ hw, ?_⟩
-        change (r : C) ^ m * (w : C) =
+        show (r : C) ^ m * (w : C) =
           C.dividedPowers.dpow m ((r : C) * (x : C))
         rw [heq]
         exact (C.dividedPowers.dpow_mul (hK x hx)).symm
@@ -632,21 +632,21 @@ private noncomputable def candidateData (A : DividedPowerRing)
     (hJ : A.ideal.map f ≤ J) (C : DividedPowerRing)
     (p : (envelopeFunctor A f J hJ).obj C) :
     (envelopeFunctor A f J hJ).obj
-      (candidateObject A J C p.val.1 p.val.2) := by
-  refine ⟨(candidateBaseMorphism A J C p.val.1 p.val.2,
-    candidateRingMorphism A J C p.val.1 p.val.2), ?_⟩
+      (candidateObject A J C p.1.1 p.1.2) := by
+  refine ⟨(candidateBaseMorphism A J C p.1.1 p.1.2,
+    candidateRingMorphism A J C p.1.1 p.1.2), ?_⟩
   apply IdealPair.Hom.ext_toRingHom
   apply RingHom.ext
   intro x
   apply Subtype.ext
-  exact congrArg (fun h : IdealPair.Hom A.ideal C.ideal => h.toRingHom x) p.property
+  exact congrArg (fun h : IdealPair.Hom A.ideal C.ideal => h.toRingHom x) p.2
 
 private theorem candidateData_map (A : DividedPowerRing)
     {B : Type u} [CommRing B] (f : A →+* B) (J : Ideal B)
     (hJ : A.ideal.map f ≤ J) (C : DividedPowerRing)
     (p : (envelopeFunctor A f J hJ).obj C) :
     (envelopeFunctor A f J hJ).map
-      (candidateInclusion A J C p.val.1 p.val.2)
+      (candidateInclusion A J C p.1.1 p.1.2)
       (candidateData A f J hJ C p) = p := by
   exact envelopeData_ext rfl rfl
 
@@ -687,7 +687,7 @@ private theorem ringClosureRange_eq_top {R : Type u} [CommRing R] (s : Set R) :
   apply top_le_iff.mp
   intro x hx
   rw [← SetLike.mem_coe, ← Subtype.val_injective.mem_set_image]
-  change (x : R) ∈ Subring.map (Subring.closure s).subtype (ringClosureRange s)
+  show (x : R) ∈ Subring.map (Subring.closure s).subtype (ringClosureRange s)
   refine Subring.closure_le.mpr (fun a ha => ?_) x.prop
   exact ⟨⟨a, Subring.subset_closure ha⟩,
     ⟨WType.mk (.inr ⟨a, ha⟩) Empty.rec, rfl⟩, rfl⟩
@@ -716,13 +716,13 @@ private theorem cardinalMk_powerGenerators_le
     Cardinal.mk (powerGenerators J C b) ≤
       max (Cardinal.mk B) Cardinal.aleph0 := by
   let g : {n : ℕ // n ≠ 0} × J → powerGenerators J C b :=
-    fun p => ⟨C.dividedPowers.dpow p.1.val (b.toRingHom p.2.val),
-      ⟨p.1.val, p.1.property, p.2.val, p.2.property, rfl⟩⟩
+    fun p => ⟨C.dividedPowers.dpow p.1.1 (b.toRingHom p.2.1),
+      ⟨p.1.1, p.1.2, p.2.1, p.2.2, rfl⟩⟩
   have hg : Function.Surjective g := by
     rintro ⟨x, n, hn, j, hj, rfl⟩
     exact ⟨(⟨n, hn⟩, ⟨j, hj⟩), rfl⟩
   have hi : Function.Injective
-      (fun p : {n : ℕ // n ≠ 0} × J => ((p.1.val, p.2.val) : ℕ × B)) := by
+      (fun p : {n : ℕ // n ≠ 0} × J => ((p.1.1, p.2.1) : ℕ × B)) := by
     intro p q h
     cases p with
     | mk n j =>
@@ -767,7 +767,7 @@ private theorem candidateCardinal_le (A : DividedPowerRing)
           Cardinal.mk (powerGenerators J C b) :=
             add_le_add (Cardinal.mk_union_le _ _) le_rfl
       _ ≤ κ := Cardinal.add_le_of_le hκ (Cardinal.add_le_of_le hκ ha hb) hp
-  change Cardinal.mk (candidateSubring A J C a b) ≤ κ
+  show Cardinal.mk (candidateSubring A J C a b) ≤ κ
   exact (cardinalMk_ringClosure_le_max _).trans (max_le hgen hκ)
 
 private theorem envelopeSolutionSet (A : DividedPowerRing)
@@ -779,9 +779,9 @@ private theorem envelopeSolutionSet (A : DividedPowerRing)
           (g : C' ⟶ C),
           (envelopeFunctor A f J hJ).map g x' = x ∧ Cardinal.mk C' ≤ κ :=
   ⟨max (max (Cardinal.mk A) (Cardinal.mk B)) Cardinal.aleph0, fun C x =>
-    ⟨candidateObject A J C x.val.1 x.val.2, candidateData A f J hJ C x,
-      candidateInclusion A J C x.val.1 x.val.2, candidateData_map A f J hJ C x,
-      candidateCardinal_le A J C x.val.1 x.val.2⟩⟩
+    ⟨candidateObject A J C x.1.1 x.1.2, candidateData A f J hJ C x,
+      candidateInclusion A J C x.1.1 x.1.2, candidateData_map A f J hJ C x,
+      candidateCardinal_le A J C x.1.1 x.1.2⟩⟩
 
 private noncomputable def envelopeLimitLift (A : DividedPowerRing)
     {B : Type u} [CommRing B] (f : A →+* B) (J : Ideal B)
@@ -791,43 +791,43 @@ private noncomputable def envelopeLimitLift (A : DividedPowerRing)
     c.pt ⟶ (envelopeFunctor A f J hJ).obj (DividedPowerRing.limitObject D) := by
   refine ↾ fun x => ?_
   have hcompat (i j : ι) (g : i ⟶ j) :
-      (D.map g).comp (c.π.app i x).val.1 = (c.π.app j x).val.1 ∧
+      (D.map g).comp (c.π.app i x).1.1 = (c.π.app j x).1.1 ∧
         IdealPair.Hom.comp (IdealPair.Hom.ofDPMorphism (D.map g))
-          (c.π.app i x).val.2 = (c.π.app j x).val.2 := by
+          (c.π.app i x).1.2 = (c.π.app j x).1.2 := by
     have h := congrArg (fun q => q x) (c.w g)
     change (envelopeFunctor A f J hJ).map (D.map g) (c.π.app i x) =
       c.π.app j x at h
-    exact ⟨congrArg (fun q : envelopeData A f J hJ (D.obj j) => q.val.1) h,
-      congrArg (fun q : envelopeData A f J hJ (D.obj j) => q.val.2) h⟩
+    exact ⟨congrArg (fun q : envelopeData A f J hJ (D.obj j) => q.1.1) h,
+      congrArg (fun q : envelopeData A f J hJ (D.obj j) => q.1.2) h⟩
   let ac : Cone D :=
     { pt := A
       π :=
-        { app := fun i => (c.π.app i x).val.1
+        { app := fun i => (c.π.app i x).1.1
           naturality := by
             intro i j g
-            change (c.π.app j x).val.1 =
-              (D.map g).comp (c.π.app i x).val.1
+            change (c.π.app j x).1.1 =
+              (D.map g).comp (c.π.app i x).1.1
             exact (hcompat i j g).1.symm } }
   let a : A ⟶ DividedPowerRing.limitObject D := DividedPowerRing.limitLift D ac
   let b : B →+* DividedPowerRing.limitObject D :=
     { toFun := fun z =>
-        ⟨fun i => (c.π.app i x).val.2.toRingHom z, by
+        ⟨fun i => (c.π.app i x).1.2.toRingHom z, by
           intro i j g
           exact congrArg
             (fun q : IdealPair.Hom J (D.obj j).ideal => q.toRingHom z)
             (hcompat i j g).2⟩
-      map_one' := Subtype.ext <| funext fun i => (c.π.app i x).val.2.toRingHom.map_one
-      map_mul' z w := Subtype.ext <| funext fun i => (c.π.app i x).val.2.toRingHom.map_mul z w
-      map_zero' := Subtype.ext <| funext fun i => (c.π.app i x).val.2.toRingHom.map_zero
-      map_add' z w := Subtype.ext <| funext fun i => (c.π.app i x).val.2.toRingHom.map_add z w }
+      map_one' := Subtype.ext <| funext fun i => (c.π.app i x).1.2.toRingHom.map_one
+      map_mul' z w := Subtype.ext <| funext fun i => (c.π.app i x).1.2.toRingHom.map_mul z w
+      map_zero' := Subtype.ext <| funext fun i => (c.π.app i x).1.2.toRingHom.map_zero
+      map_add' z w := Subtype.ext <| funext fun i => (c.π.app i x).1.2.toRingHom.map_add z w }
   let bp : IdealPair.Hom J (DividedPowerRing.limitObject D).ideal :=
     IdealPair.Hom.ofRingHom b (by
       apply Ideal.map_le_iff_le_comap.mpr
       intro z hz i
-      exact (c.π.app i x).val.2.apply_mem hz)
+      exact (c.π.app i x).1.2.apply_mem hz)
   exact ⟨(a, bp), IdealPair.Hom.ext_toRingHom _ _ <| RingHom.ext fun z => Subtype.ext <|
     funext fun i => congrArg
-      (fun q : IdealPair.Hom A.ideal (D.obj i).ideal => q.toRingHom z) (c.π.app i x).property⟩
+      (fun q : IdealPair.Hom A.ideal (D.obj i).ideal => q.toRingHom z) (c.π.app i x).2⟩
 
 private noncomputable def envelopeLimitIsLimit (A : DividedPowerRing)
     {B : Type u} [CommRing B] (f : A →+* B) (J : Ideal B)
@@ -843,10 +843,10 @@ private noncomputable def envelopeLimitIsLimit (A : DividedPowerRing)
     refine envelopeData_ext (DividedPowers.DPMorphism.ext (funext fun z => ?_))
       (RingHom.ext fun z => ?_) <;> refine Subtype.ext (funext fun i => ?_)
     · exact congrArg
-        (fun q : envelopeData A f J hJ (D.obj i) => q.val.1.toRingHom z)
+        (fun q : envelopeData A f J hJ (D.obj i) => q.1.1.toRingHom z)
         (congrArg (fun q => q x) (hm i))
     · exact congrArg
-        (fun q : envelopeData A f J hJ (D.obj i) => q.val.2.toRingHom z)
+        (fun q : envelopeData A f J hJ (D.obj i) => q.1.2.toRingHom z)
         (congrArg (fun q => q x) (hm i))
 
 private theorem envelopePreservesLimits (A : DividedPowerRing)

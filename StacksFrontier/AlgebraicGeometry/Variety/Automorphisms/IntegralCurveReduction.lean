@@ -102,37 +102,37 @@ theorem eq_id_of_covering_dense {X : Scheme.{u}} [IsReduced X] (f : X ⟶ X)
     (hfix : ∀ j, inclusion j ≫ f = inclusion j) : f = 𝟙 X := by
   apply eq_id_of_resLE_eq_id f hpoints
   intro U
-  have : IsAffine U.val.toScheme := U.property
-  have : IsReduced U.val.toScheme := isReduced_of_isOpenImmersion U.val.ι
-  set g := f.resLE U.val U.val (preimage_eq_of_apply_eq f hpoints U.val).ge with hgdef
-  have hdom : IsDominant (Limits.equalizer.ι g (𝟙 U.val.toScheme)) := by
+  have : IsAffine U.1.toScheme := U.2
+  have : IsReduced U.1.toScheme := isReduced_of_isOpenImmersion U.1.ι
+  set g := f.resLE U.1 U.1 (preimage_eq_of_apply_eq f hpoints U.1).ge with hgdef
+  have hdom : IsDominant (Limits.equalizer.ι g (𝟙 U.1.toScheme)) := by
     constructor
-    apply (hS.preimage U.val.ι.isOpenEmbedding.isOpenMap).mono
+    apply (hS.preimage U.1.ι.isOpenEmbedding.isOpenMap).mono
     intro x hx
-    obtain ⟨j, y, hy⟩ := hcover (U.val.ι x) hx
-    have hyV : y ∈ inclusion j ⁻¹ᵁ U.val := by
-      change inclusion j y ∈ U.val
+    obtain ⟨j, y, hy⟩ := hcover (U.1.ι x) hx
+    have hyV : y ∈ inclusion j ⁻¹ᵁ U.1 := by
+      show inclusion j y ∈ U.1
       rw [hy]
-      exact x.property
-    set r : (inclusion j ⁻¹ᵁ U.val).toScheme ⟶ U.val.toScheme :=
-      (inclusion j).resLE U.val (inclusion j ⁻¹ᵁ U.val) le_rfl with hrdef
-    have hr : r ≫ g = r ≫ 𝟙 U.val.toScheme := by
-      apply (cancel_mono U.val.ι).mp
+      exact x.2
+    set r : (inclusion j ⁻¹ᵁ U.1).toScheme ⟶ U.1.toScheme :=
+      (inclusion j).resLE U.1 (inclusion j ⁻¹ᵁ U.1) le_rfl with hrdef
+    have hr : r ≫ g = r ≫ 𝟙 U.1.toScheme := by
+      apply (cancel_mono U.1.ι).mp
       simp only [Category.assoc, Category.id_comp, hrdef, hgdef]
       rw [Scheme.Hom.resLE_comp_ι, Scheme.Hom.resLE_comp_ι_assoc, Scheme.Hom.resLE_comp_ι, hfix]
-    refine ⟨Limits.equalizer.lift r hr (⟨y, hyV⟩ : (inclusion j ⁻¹ᵁ U.val).toScheme), ?_⟩
+    refine ⟨Limits.equalizer.lift r hr (⟨y, hyV⟩ : (inclusion j ⁻¹ᵁ U.1).toScheme), ?_⟩
     have hcomp := Scheme.Hom.comp_apply (Limits.equalizer.lift r hr)
-      (Limits.equalizer.ι g (𝟙 U.val.toScheme)) (⟨y, hyV⟩ : (inclusion j ⁻¹ᵁ U.val).toScheme)
+      (Limits.equalizer.ι g (𝟙 U.1.toScheme)) (⟨y, hyV⟩ : (inclusion j ⁻¹ᵁ U.1).toScheme)
     rw [Limits.equalizer.lift_ι] at hcomp
     rw [← hcomp]
     apply Subtype.ext
     rwa [hrdef, Scheme.Hom.coe_resLE_apply]
-  have : Surjective (Limits.equalizer.ι g (𝟙 U.val.toScheme)) :=
+  have : Surjective (Limits.equalizer.ι g (𝟙 U.1.toScheme)) :=
     surjective_of_isDominant_of_isClosed_range _
-      (Limits.equalizer.ι g (𝟙 U.val.toScheme)).isClosedEmbedding.isClosed_range
-  have : IsIso (Limits.equalizer.ι g (𝟙 U.val.toScheme)) :=
+      (Limits.equalizer.ι g (𝟙 U.1.toScheme)).isClosedEmbedding.isClosed_range
+  have : IsIso (Limits.equalizer.ι g (𝟙 U.1.toScheme)) :=
     isIso_of_isClosedImmersion_of_surjective _
-  exact (cancel_epi (Limits.equalizer.ι g (𝟙 U.val.toScheme))).mp
+  exact (cancel_epi (Limits.equalizer.ι g (𝟙 U.1.toScheme))).mp
     (Limits.equalizer.condition g (𝟙 _))
 
 /-- A point-fixing automorphism restricts to a point-fixing automorphism of the reduced induced
@@ -158,7 +158,7 @@ theorem exists_restriction_to_reduced_closed {X : Scheme.{u}} (f : X ⟶ X) [IsI
   · simp
   · intro x
     apply I.subschemeι.isClosedEmbedding.injective
-    change (I.subschemeMap I f hmap.ge ≫ I.subschemeι) x = I.subschemeι x
+    show (I.subschemeMap I f hmap.ge ≫ I.subschemeι) x = I.subschemeι x
     rw [Scheme.IdealSheafData.subschemeMap_subschemeι, Scheme.Hom.comp_apply, hpoints]
 
 /-- If every point-fixing automorphism over the base of the reduced induced subscheme on a closed
@@ -207,19 +207,19 @@ theorem eq_id_of_integral_closed_restrictions {k : Type u} [Field k] {X : Scheme
       (g : Y ⟶ Y) [IsIso g], g ≫ q = q → (∀ y, g y = y) → 0 < topologicalKrullDim Y → g = 𝟙 Y) :
     f = 𝟙 X := by
   let Zc (Z : irreducibleComponents X) : Closeds X :=
-    ⟨Z.val, isClosed_of_mem_irreducibleComponents _ Z.property⟩
+    ⟨Z.1, isClosed_of_mem_irreducibleComponents _ Z.2⟩
   let I (Z : irreducibleComponents X) := Scheme.IdealSheafData.vanishingIdeal (Zc Z)
   refine eq_id_of_covering_dense f hpoints (Y := fun Z ↦ (I Z).subscheme)
     (fun Z ↦ (I Z).subschemeι) dense_univ (fun x _ ↦ ?_) (fun Z ↦ ?_)
   · refine ⟨⟨irreducibleComponent x, irreducibleComponent_mem_irreducibleComponents x⟩, ?_⟩
-    change x ∈ Set.range (I ⟨irreducibleComponent x,
+    show x ∈ Set.range (I ⟨irreducibleComponent x,
       irreducibleComponent_mem_irreducibleComponents x⟩).subschemeι
     rw [Scheme.IdealSheafData.range_subschemeι_vanishingIdeal]
     exact mem_irreducibleComponent
-  · have : IsIntegral (I Z).subscheme := isIntegral_vanishingIdeal_subscheme Z.property.1
+  · have : IsIntegral (I Z).subscheme := isIntegral_vanishingIdeal_subscheme Z.2.1
     have hgdim : 0 < topologicalKrullDim (I Z).subscheme := by
       rw [(vanishingIdealSubschemeHomeo (Zc Z)).isHomeomorph.topologicalKrullDim_eq]
-      exact hdim Z.val Z.property
+      exact hdim Z.1 Z.2
     exact subschemeι_comp_eq_of_forall_eq_id p f hf hpoints (Zc Z) fun g _ hg hgp ↦
       hintegral (I Z).subscheme ((I Z).subschemeι ≫ p) g hg hgp hgdim
 
@@ -231,7 +231,7 @@ private lemma exists_covBy_singleton {X : Type*} [TopologicalSpace X] [Noetheria
     ∃ Z : IrreducibleCloseds X,
       (⟨{x}, isIrreducible_singleton, hx⟩ : IrreducibleCloseds X) ⋖ Z := by
   have : WellFoundedLT (IrreducibleCloseds X) :=
-    InvImage.wf (fun Z : IrreducibleCloseds X ↦ (⟨Z, Z.isClosed⟩ : Closeds X)) wellFounded_lt
+    ⟨InvImage.wf (fun Z : IrreducibleCloseds X ↦ (⟨Z, Z.isClosed⟩ : Closeds X)) wellFounded_lt⟩
   apply exists_covBy_of_wellFoundedLT
   intro hmax
   have hsubset : (Set.univ : Set X) ⊆ {x} :=
@@ -273,7 +273,7 @@ private lemma isImmediateSpecialization_of_covBy {X Y : Type*} [TopologicalSpace
       apply IsGenericPoint.eq _ (genericPoint_spec Y)
       rw [isGenericPoint_def, hi.isEmbedding.closure_eq_preimage_closure_image,
         Set.image_singleton]
-      change i ⁻¹' (W : Set X) = Set.univ
+      show i ⁻¹' (W : Set X) = Set.univ
       rw [hW, ← hrange]
       simp
 
@@ -307,7 +307,7 @@ theorem exists_integral_closed_curve {k : Type u} [Field k] {X : Scheme.{u}} [Is
     topologicalKrullDimAt_eq_krullDimOfRing_stalk k I.subscheme (I.subschemeι ≫ p) y hyclosed,
     krullDimOfRing_stalk_eq_add_one_of_isImmediateSpecialization k I.subscheme
       (I.subschemeι ≫ p) _ y himmediate (Or.inl inferInstance)]
-  change ringKrullDim I.subscheme.functionField + 1 = 1
+  show ringKrullDim I.subscheme.functionField + 1 = 1
   rw [ringKrullDim_eq_zero_of_isField (Field.toIsField _), zero_add]
 
 /-- **Reduction to curves, affine case.** An automorphism over `k` of an integral affine scheme of
@@ -326,20 +326,20 @@ theorem eq_id_of_affine_integral_curve_restrictions {k : Type u} [Field k] {X : 
   let curves := {Z : Closeds X //
     IsIntegral (Scheme.IdealSheafData.vanishingIdeal Z).subscheme ∧
     topologicalKrullDim (Scheme.IdealSheafData.vanishingIdeal Z).subscheme = 1}
-  let I (Z : curves) := Scheme.IdealSheafData.vanishingIdeal Z.val
+  let I (Z : curves) := Scheme.IdealSheafData.vanishingIdeal Z.1
   refine eq_id_of_covering_dense f hpoints (Y := fun Z : curves ↦ (I Z).subscheme)
     (fun Z ↦ (I Z).subschemeι)
     (S := closedPoints X) (by rw [dense_iff_closure_eq, closure_closedPoints])
     (fun x hx ↦ ?_) (fun Z ↦ ?_)
   · obtain ⟨Z, hZ, hdimZ, hxZ⟩ := exists_integral_closed_curve p x hx hdim
     refine ⟨⟨Z, hZ, hdimZ⟩, ?_⟩
-    change x ∈ Set.range (I ⟨Z, hZ, hdimZ⟩).subschemeι
+    show x ∈ Set.range (I ⟨Z, hZ, hdimZ⟩).subschemeι
     rw [Scheme.IdealSheafData.range_subschemeι_vanishingIdeal]
     exact hxZ
-  · have : IsIntegral (I Z).subscheme := Z.property.1
+  · have : IsIntegral (I Z).subscheme := Z.2.1
     have : IsAffine (I Z).subscheme := isAffine_of_isAffineHom (I Z).subschemeι
-    exact subschemeι_comp_eq_of_forall_eq_id p f hf hpoints Z.val fun g _ hg hgp ↦
-      hcurve (I Z).subscheme ((I Z).subschemeι ≫ p) g hg hgp Z.property.2
+    exact subschemeι_comp_eq_of_forall_eq_id p f hf hpoints Z.1 fun g _ hg hgp ↦
+      hcurve (I Z).subscheme ((I Z).subschemeι ≫ p) g hg hgp Z.2.2
 
 /-- **Reduction to curves.** An automorphism over `k` of an integral scheme of positive dimension
 locally of finite type over `k` which fixes every point is the identity as soon as the
@@ -356,19 +356,19 @@ theorem eq_id_of_integral_curve_restrictions {k : Type u} [Field k] {X : Scheme.
     f = 𝟙 X := by
   apply eq_id_of_resLE_eq_id f hpoints
   intro U
-  by_cases hnonempty : (U.val : Set X).Nonempty
-  · have : Nonempty U.val := hnonempty.to_subtype
-    have : IsAffine U.val.toScheme := U.property
-    have : IsIntegral U.val.toScheme := isIntegral_of_isOpenImmersion U.val.ι
-    have : IsIso (f.resLE U.val U.val (preimage_eq_of_apply_eq f hpoints U.val).ge) :=
-      isIso_resLE_of_apply_eq f hpoints U.val
-    have hUdim : 0 < topologicalKrullDim U.val.toScheme := by
-      change 0 < topologicalKrullDim (U.val : Set X)
-      rwa [← topologicalKrullDim_eq_of_isOpen k X p U.val U.val.isOpen hnonempty]
-    refine eq_id_of_affine_integral_curve_restrictions (U.val.ι ≫ p) _ ?_
-      (resLE_apply_eq_of_apply_eq f hpoints U.val) hUdim hcurve
+  by_cases hnonempty : (U.1 : Set X).Nonempty
+  · have : Nonempty U.1 := hnonempty.to_subtype
+    have : IsAffine U.1.toScheme := U.2
+    have : IsIntegral U.1.toScheme := isIntegral_of_isOpenImmersion U.1.ι
+    have : IsIso (f.resLE U.1 U.1 (preimage_eq_of_apply_eq f hpoints U.1).ge) :=
+      isIso_resLE_of_apply_eq f hpoints U.1
+    have hUdim : 0 < topologicalKrullDim U.1.toScheme := by
+      show 0 < topologicalKrullDim (U.1 : Set X)
+      rwa [← topologicalKrullDim_eq_of_isOpen k X p U.1 U.1.isOpen hnonempty]
+    refine eq_id_of_affine_integral_curve_restrictions (U.1.ι ≫ p) _ ?_
+      (resLE_apply_eq_of_apply_eq f hpoints U.1) hUdim hcurve
     rw [Scheme.Hom.resLE_comp_ι_assoc, hf]
-  · have : IsEmpty U.val := ⟨fun point ↦ hnonempty ⟨point.val, point.property⟩⟩
+  · have : IsEmpty U.1 := ⟨fun point ↦ hnonempty ⟨point.1, point.2⟩⟩
     exact isInitialOfIsEmpty.hom_ext _ _
 
 /-- **The two reductions together.** An automorphism over `k` of a reduced scheme locally of finite

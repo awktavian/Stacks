@@ -93,7 +93,7 @@ public theorem algebraMap_fibreProduct_eq :
 
 /-- A point of the fibre product has `φ` of its first coordinate equal to `f` of its second. -/
 public theorem fibreProduct_prop (z : AlgHom.pullback φ f) :
-    φ ((z : A × C')).1 = f ((z : A × C')).2 := z.property
+    φ ((z : A × C')).1 = f ((z : A × C')).2 := z.2
 
 /-- `A ×_C C' → A` is surjective when `f` is. -/
 public theorem surjective_fibreProduct_algebraMap (hf : Function.Surjective f) :
@@ -108,7 +108,7 @@ public theorem mem_ker_fibreProduct_iff (z : AlgHom.pullback φ f) :
   refine ⟨fun hz => ?_, fun h => RingHom.mem_ker.2 h.1⟩
   have h1 : ((z : A × C')).1 = 0 := RingHom.mem_ker.1 hz
   refine ⟨h1, RingHom.mem_ker.2 ?_⟩
-  change f ((z : A × C')).2 = 0
+  show f ((z : A × C')).2 = 0
   rw [← fibreProduct_prop φ f z, h1, map_zero]
 
 /-- The kernel of `A ×_C C' → A` is square-zero when the kernel of `f` is: an element of it has
@@ -128,9 +128,9 @@ public theorem ker_fibreProduct_sq_eq_bot
     rwa [hsq, Ideal.mem_bot] at h
   rw [Ideal.mem_bot]
   refine Subtype.ext (Prod.ext ?_ ?_)
-  · change ((z : A × C')).1 * ((w : A × C')).1 = 0
+  · show ((z : A × C')).1 * ((w : A × C')).1 = 0
     rw [hz1, zero_mul]
-  · change ((z : A × C')).2 * ((w : A × C')).2 = 0
+  · show ((z : A × C')).2 * ((w : A × C')).2 = 0
     exact hmul
 
 end FibreProduct
@@ -154,7 +154,7 @@ variable (hf : Function.Surjective f) (hsq : RingHom.ker (f : C' →+* C) ^ 2 = 
 kernel of `f`. -/
 public def fibreProductKerSnd (z : RingHom.ker (algebraMap (AlgHom.pullback φ f) A)) :
     RingHom.ker (f : C' →+* C) :=
-  ⟨((z.val : A × C')).2, ((mem_ker_fibreProduct_iff φ f z.val).1 z.property).2⟩
+  ⟨((z.1 : A × C')).2, ((mem_ker_fibreProduct_iff φ f z.1).1 z.2).2⟩
 
 include hf hsq hrC' hrφ he in
 /-- **The kernel of the fibre product is the residue field.** The second projection carries the
@@ -187,14 +187,14 @@ public def fibreProductKerEquiv :
   · -- injectivity
     intro z w hzw
     refine Subtype.ext (Subtype.ext (Prod.ext ?_ ?_))
-    · rw [((mem_ker_fibreProduct_iff φ f z.val).1 z.property).1,
-        ((mem_ker_fibreProduct_iff φ f w.val).1 w.property).1]
+    · rw [((mem_ker_fibreProduct_iff φ f z.1).1 z.2).1,
+        ((mem_ker_fibreProduct_iff φ f w.1).1 w.2).1]
     · exact congrArg Subtype.val (e.injective hzw)
   · -- surjectivity
     intro t
     obtain ⟨i, rfl⟩ := e.surjective t
     have hmem : ((0 : A), (i : C')) ∈ AlgHom.pullback φ f := by
-      simpa [AlgHom.pullback, AlgHom.mem_equalizer] using (RingHom.mem_ker.1 i.property).symm
+      simpa [AlgHom.pullback, AlgHom.mem_equalizer] using (RingHom.mem_ker.1 i.2).symm
     exact ⟨⟨⟨(0, (i : C')), hmem⟩, RingHom.mem_ker.2 rfl⟩, congrArg e (Subtype.ext rfl)⟩
 
 end Kernel
@@ -218,7 +218,7 @@ public theorem exists_algHom_lift_of_algHom_section
     ∃ ψ : A →ₐ[Λ] C', f.comp ψ = φ := by
   refine ⟨(AlgHom.pullbackSnd φ f).comp σ, AlgHom.ext fun a => ?_⟩
   have h1 : ((σ a : A × C')).1 = a := by simpa using RingHom.congr_fun hσ a
-  change f ((σ a : A × C')).2 = φ a
+  show f ((σ a : A × C')).2 = φ a
   rw [← fibreProduct_prop φ f (σ a), h1]
 
 end Section

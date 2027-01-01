@@ -67,8 +67,6 @@ instances supplied with `haveI` where instance search does not reach them.
 * [Stacks Project, Tag 0E53](https://stacks.math.columbia.edu/tag/0E53)
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -76,6 +74,8 @@ open CategoryTheory CategoryTheory.Limits
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace Dualizing
 
@@ -105,17 +105,17 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The geometric stalk ring `𝒪_{X, x̄}` is local, being isomorphic to the étale local ring
 (Stacks 04KG, 04KH). -/
 instance isLocalRing_geometricStalkRing (X : AlgebraicSpaces B S hS)
-    (x : GeometricPoint B S hS X.obj) : IsLocalRing (geometricStalkRing B S hS x) :=
-  haveI := isLocalRing_etaleLocalRing B S hS X.obj X.property x
+    (x : GeometricPoint B S hS X.1) : IsLocalRing (geometricStalkRing B S hS x) :=
+  haveI := isLocalRing_etaleLocalRing B S hS X.1 X.2 x
   (pointStalkRingEquiv B S hS X x).symm.isLocalRing
 
 /-- The geometric stalk ring of a locally Noetherian algebraic space is Noetherian, being
 isomorphic to the étale local ring, which is the strict henselization of a Noetherian local
 ring. -/
 theorem isNoetherianRing_geometricStalkRing (X : AlgebraicSpaces B S hS)
-    (hN : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (x : GeometricPoint B S hS X.obj) : IsNoetherianRing (geometricStalkRing B S hS x) :=
-  have := isNoetherianRing_etaleLocalRing_of_isLocallyNoetherian B S hS X.obj X.property hN x
+    (hN : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (x : GeometricPoint B S hS X.1) : IsNoetherianRing (geometricStalkRing B S hS x) :=
+  have := isNoetherianRing_etaleLocalRing_of_isLocallyNoetherian B S hS X.1 X.2 hN x
   isNoetherianRing_of_ringEquiv _ (pointStalkRingEquiv B S hS X x).symm
 
 /-- Along an étale morphism of algebraic spaces the homomorphism of geometric stalk rings of
@@ -123,12 +123,11 @@ Stacks 05V5 is bijective: read on the étale local rings it is the homomorphism 
 which along an étale morphism is the inverse of the comparison of the two étale local rings
 (`AlgebraicGeometry.Space.etaleLocalRingIsoOfIsEtale`). -/
 theorem bijective_smallEtaleStalkPullbackRingMap {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hf : IsEtale B S hS f.hom) (x : GeometricPoint B S hS X.obj) :
+    (hf : IsEtale B S hS f.hom) (x : GeometricPoint B S hS X.1) :
     Function.Bijective (smallEtaleStalkPullbackRingMap B S hS f x) := by
   have h := pointStalkRingEquiv_comp_smallEtaleStalkPullbackRingMap B S hS f x
-  have he : etaleLocalRingMap X.property f.hom x = (etaleLocalRingIsoOfIsEtale B S hS f hf
-      x).inv.hom :=
-    (eq_etaleLocalRingMap X.property f.hom x
+  have he : etaleLocalRingMap X.2 f.hom x = (etaleLocalRingIsoOfIsEtale B S hS f hf x).inv.hom :=
+    (eq_etaleLocalRingMap X.2 f.hom x
       (isEtaleLocalRingMap_etaleLocalRingIsoOfIsEtale_inv B S hS f hf x)).symm
   rw [he] at h
   have hb : Function.Bijective ((pointStalkRingEquiv B S hS X x).toRingHom.comp
@@ -141,28 +140,26 @@ theorem bijective_smallEtaleStalkPullbackRingMap {X Y : AlgebraicSpaces B S hS} 
 
 /-- The stalk functor at a geometric point of an algebraic space, on modules over the structure ring
 sheaf of the small étale ringed topos. -/
-private abbrev geometricStalkFunctor (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S
-    hS X.obj) :
+private abbrev geometricStalkFunctor (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.1) :
     SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X) ⥤
-      ModuleCat.{u} (((etaleSitePoint B S hS X.obj x X.property).presheafFiber
+      ModuleCat.{u} (((etaleSitePoint B S hS X.1 x X.2).presheafFiber
         (A := CommRingCat.{u})).obj (smallEtaleRingedTopos B S hS X).O.obj) :=
-  Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.obj x X.property)
+  Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.1 x X.2)
     (smallEtaleRingedTopos B S hS X).O
 
 /-- The stalk functor at a geometric point is additive and preserves finite limits and finite
 colimits. -/
 private theorem geometricStalkFunctor_exact (X : AlgebraicSpaces B S hS)
-    (x : GeometricPoint B S hS X.obj) :
+    (x : GeometricPoint B S hS X.1) :
     (geometricStalkFunctor B S hS X x).Additive ∧
       PreservesFiniteLimits (geometricStalkFunctor B S hS X x) ∧
       PreservesFiniteColimits (geometricStalkFunctor B S hS X x) :=
-  ⟨Stacks.additive_sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.obj x X.property)
+  ⟨Stacks.additive_sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.1 x X.2)
       (smallEtaleRingedTopos B S hS X).O,
-    Stacks.preservesFiniteLimits_sheafModuleFiberOfCommRing
-        (etaleSitePoint B S hS X.obj x X.property)
+    Stacks.preservesFiniteLimits_sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.1 x X.2)
       (smallEtaleRingedTopos B S hS X).O,
     Stacks.instPreservesFiniteColimitsSheafModuleFiberOfCommRing
-      (etaleSitePoint B S hS X.obj x X.property) (smallEtaleRingedTopos B S hS X).O⟩
+      (etaleSitePoint B S hS X.1 x X.2) (smallEtaleRingedTopos B S hS X).O⟩
 
 /-- Extension of scalars along a bijective ring homomorphism preserves finite limits. -/
 private theorem preservesFiniteLimits_extendScalars_of_bijective {A C : Type u} [CommRing A]
@@ -176,8 +173,8 @@ of `K` at `f(x̄)` with its scalars extended along the homomorphism of geometric
 is Stacks 05V5 at the matched pair of points of Stacks 04K2, read on derived categories, with the
 pullback of modules identified with étale restriction by Stacks 03LW. -/
 theorem nonempty_geometricDerivedStalk_etaleModulePullback_iso {X Y : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) (x : GeometricPoint B S hS X.obj)
-    (K : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property)) :
+    (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) (x : GeometricPoint B S hS X.1)
+    (K : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2)) :
     letI := etaleModulePullback_additive.{u, u} B S hS f hf
     letI := preservesFiniteLimits_etaleModulePullback B S hS f hf
     letI := preservesFiniteColimits_etaleModulePullback B S hS f hf
@@ -208,23 +205,23 @@ theorem nonempty_geometricDerivedStalk_etaleModulePullback_iso {X Y : AlgebraicS
         ModuleCat.extendScalars.{u, u, u} (smallEtaleStalkPullbackRingMap B S hS f x) :=
     Functor.isoWhiskerRight (modulePullbackIsoEtaleModulePullback B S hS f hf).symm _ ≪≫
       Stacks.Sheaves.StalkPullback.stalkFunctorIso (smallEtaleRingedToposModulesHom B S hS f)
-        (etaleSitePoint B S hS X.obj x X.property)
-        (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property)
+        (etaleSitePoint B S hS X.1 x X.2)
+        (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2)
         (smallEtaleInverseImageFiberIso B S hS f x)
   exact ⟨(Functor.mapDerivedCategorySquareIso e).app K⟩
 
 /-- The geometric stalk ring of the source of an étale chart is Noetherian when that of the
 target point is: the homomorphism of geometric stalk rings is bijective. -/
 theorem isNoetherianRing_geometricStalkRing_of_etale (X : AlgebraicSpaces B S hS)
-    (hN : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (V : BigFppfOver B S hS) (ψ : yoneda.obj V ⟶ X.obj) (hψ : IsEtale B S hS ψ)
+    (hN : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (V : BigFppfOver B S hS) (ψ : yoneda.obj V ⟶ X.1) (hψ : IsEtale B S hS ψ)
     (p : GeometricPoint B S hS (yoneda.obj V)) :
     IsNoetherianRing (geometricStalkRing B S hS
       (X := ⟨yoneda.obj V, AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS V⟩) p) := by
   let f : (⟨yoneda.obj V, AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS V⟩ :
       AlgebraicSpaces B S hS) ⟶ X := ObjectProperty.homMk ψ
   have : IsNoetherianRing (Stacks.ringFiber
-      (etaleSitePoint B S hS X.obj (geometricPointMap f.hom p) X.property)
+      (etaleSitePoint B S hS X.1 (geometricPointMap f.hom p) X.2)
       (smallEtaleRingedTopos B S hS X).O.obj) :=
     isNoetherianRing_geometricStalkRing B S hS X hN (geometricPointMap ψ p)
   exact isNoetherianRing_of_ringEquiv _ (RingEquiv.ofBijective _
@@ -244,12 +241,12 @@ theorem isLocalization_stalk_toScheme {Z : Scheme.{u}} {W : Z.Opens} (hW : IsAff
   let e := (W.stalkIso z).symm.commRingCatIsoToRingEquiv
   refine IsLocalization.isLocalization_of_algEquiv (hW.primeIdealOf z).asIdeal.primeCompl
     { e with commutes' := fun a => ?_ }
-  change (W.stalkIso z).inv.hom (Z.presheaf.germ W z.val z.property a) =
+  show (W.stalkIso z).inv.hom (Z.presheaf.germ W z.1 z.2 a) =
     ((W : Scheme.{u}).presheaf.germ ⊤ z trivial).hom (W.topIso.inv.hom a)
   rw [← Scheme.Opens.germ_stalkIso_inv W ⊤ z trivial]
   refine congrArg (W.stalkIso z).inv.hom ?_
   simp only [Scheme.Opens.topIso_inv]
-  exact (Z.presheaf.germ_res_apply (homOfLE (by simp)) z.val _ a).symm
+  exact (Z.presheaf.germ_res_apply (homOfLE (by simp)) z.1 _ a).symm
 
 /-- The geometric stalk ring of a represented algebraic space whose scheme is locally Noetherian
 is Noetherian: by Stacks 04KF it is the strict henselization of a Noetherian local ring. -/
@@ -337,7 +334,7 @@ theorem isNormalizedDualizingComplex_extendScalars_geometricStalkRing (V : BigFp
     ext a
     apply (pointStalkRingEquiv B S hS Xp p).injective
     rw [hγ a]
-    change _ = (pointStalkRingEquiv B S hS Xp p) ((pointStalkRingEquiv B S hS Xp p).symm _)
+    show _ = (pointStalkRingEquiv B S hS Xp p) ((pointStalkRingEquiv B S hS Xp p).symm _)
     rw [RingEquiv.apply_symm_apply]
     rfl
   let : PreservesFiniteLimits (ModuleCat.extendScalars.{u, u, u} (algebraMap A R)) :=
@@ -374,9 +371,9 @@ theorem isNormalizedDualizingComplex_extendScalars_geometricStalkRing (V : BigFp
 `ψ(p)` of a geometric point `p` of `h_V` is, shifted by `-m`, a normalized dualizing complex, then
 so is the stalk of `K|_V` at `p`. -/
 theorem isNormalizedDualizingComplex_geometricDerivedStalk_restriction (X : AlgebraicSpaces B S hS)
-    (hN : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (K : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
-    (V : BigFppfOver B S hS) (ψ : yoneda.obj V ⟶ X.obj) (hψ : IsEtale B S hS ψ)
+    (hN : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (K : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (V : BigFppfOver B S hS) (ψ : yoneda.obj V ⟶ X.1) (hψ : IsEtale B S hS ψ)
     (p : GeometricPoint B S hS (yoneda.obj V)) (m : ℤ)
     (hm : letI := isNoetherianRing_geometricStalkRing B S hS X hN (geometricPointMap ψ p)
       Dualizing.IsNormalizedDualizingComplex.{u, u}
@@ -387,17 +384,16 @@ theorem isNormalizedDualizingComplex_geometricDerivedStalk_restriction (X : Alge
     Dualizing.IsNormalizedDualizingComplex.{u, u}
       ((geometricDerivedStalk B S hS
           (X := ⟨yoneda.obj V, AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS V⟩) p).obj
-        ((representedChartDerivedRestriction B S hS X.property V ψ hψ).obj K)⟦-m⟧) := by
+        ((representedChartDerivedRestriction B S hS X.2 V ψ hψ).obj K)⟦-m⟧) := by
   let f : (⟨yoneda.obj V, AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS V⟩ :
       AlgebraicSpaces B S hS) ⟶ X := ObjectProperty.homMk ψ
   obtain ⟨eC1⟩ := nonempty_geometricDerivedStalk_etaleModulePullback_iso B S hS f hψ p K
   have hg := bijective_smallEtaleStalkPullbackRingMap B S hS f hψ p
   let : IsNoetherianRing
-      (Stacks.ringFiber (etaleSitePoint B S hS X.obj (geometricPointMap f.hom p) X.property)
+      (Stacks.ringFiber (etaleSitePoint B S hS X.1 (geometricPointMap f.hom p) X.2)
         (smallEtaleRingedTopos B S hS X).O.obj) :=
     isNoetherianRing_geometricStalkRing B S hS X hN (geometricPointMap ψ p)
-  let : IsLocalRing (Stacks.ringFiber
-      (etaleSitePoint B S hS X.obj (geometricPointMap f.hom p) X.property)
+  let : IsLocalRing (Stacks.ringFiber (etaleSitePoint B S hS X.1 (geometricPointMap f.hom p) X.2)
       (smallEtaleRingedTopos B S hS X).O.obj) :=
     isLocalRing_geometricStalkRing B S hS X (geometricPointMap ψ p)
   let : IsNoetherianRing (Stacks.ringFiber (etaleSitePoint B S hS (yoneda.obj V) p
@@ -572,20 +568,20 @@ prime of `y`. By Stacks 0AWD the normalizing shift of that base change is the du
 of `M` at that prime, which is the value at `y` of the dimension function of Stacks 0AWF. -/
 theorem exists_geometricPoint_isNormalizedDualizingComplex
     (X : AlgebraicSpaces B S hS)
-    (hN : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (K : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
-    (U : BigFppfOver B S hS) (φ : yoneda.obj U ⟶ X.obj)
+    (hN : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (K : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (U : BigFppfOver B S hS) (φ : yoneda.obj U ⟶ X.1)
     (hφ : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS))) φ)
     [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj U)]
     (ωU : DerivedCategory ((BigFppfOver.toScheme B S hS).obj U).Modules)
     (hωU : Stacks.Duality.IsDualizingComplex ωU)
-    (e : (representedChartDerivedRestriction B S hS X.property U φ
+    (e : (representedChartDerivedRestriction B S hS X.2 U φ
         (isEtale_of_presheaf_etale B S hS hφ)).obj K ≅
       (representedDerivedAssociatedModule B S hS U).obj ωU)
     (y : (BigFppfOver.toScheme B S hS).obj U) :
-    ∃ x : GeometricPoint B S hS X.obj,
+    ∃ x : GeometricPoint B S hS X.1,
       x.image = pointsMap B S hS (yoneda.obj U) φ ((pointsEquivScheme B S hS U).symm y) ∧
       ∀ m : ℤ,
         letI := isNoetherianRing_geometricStalkRing B S hS X hN x
@@ -604,7 +600,7 @@ theorem exists_geometricPoint_isNormalizedDualizingComplex
       Dualizing.dualizingDimension.{u, u} M (hW.primeIdealOf ⟨y, hyW⟩) :=
     Stacks.Duality.associatedShiftFunction_eq_dualizingDimension hW M ⟨hM, ⟨eM⟩⟩ y hyW
   -- the open `W`, read as an étale chart `h_{W'} ⟶ X` through `φ`
-  let Ac : SmallEtale B S hS X.obj := ⟨CostructuredArrow.mk φ, hφ⟩
+  let Ac : SmallEtale B S hS X.1 := ⟨CostructuredArrow.mk φ, hφ⟩
   let W' : BigFppfOver B S hS := chartOpenOver B S hS Ac W
   let q : W' ⟶ U := chartOpenOverι B S hS Ac W
   have hTq : (BigFppfOver.toScheme B S hS).map q = Scheme.Opens.ι W := rfl
@@ -622,25 +618,24 @@ theorem exists_geometricPoint_isNormalizedDualizingComplex
       AlgebraicSpaces B S hS) ⟶ X := ObjectProperty.homMk (yoneda.map q ≫ φ)
   refine ⟨geometricPointMap f.hom p, ?_, ?_⟩
   · rw [geometricPointMap_image, hp]
-    change pointsMap B S hS (yoneda.obj W') (yoneda.map q ≫ φ) _ = _
+    show pointsMap B S hS (yoneda.obj W') (yoneda.map q ≫ φ) _ = _
     rw [pointsMap_comp]
     refine congrArg (pointsMap B S hS (yoneda.obj U) φ) ?_
     apply (pointsEquivScheme B S hS U).injective
     rw [Equiv.apply_symm_apply]
-    change pointsToScheme B S hS U (pointsMap B S hS _ (yoneda.map q) _) = y
+    show pointsToScheme B S hS U (pointsMap B S hS _ (yoneda.map q) _) = y
     rw [pointsToScheme_pointsMap_yoneda]
-    change (BigFppfOver.toScheme B S hS).map q
+    show (BigFppfOver.toScheme B S hS).map q
       ((pointsEquivScheme B S hS W') ((pointsEquivScheme B S hS W').symm y')) = y
     rw [Equiv.apply_symm_apply]
     rfl
   intro m hm
   -- `K|_{W'} ≅ ε^*` of the model `M`
-  let eW : (representedChartDerivedRestriction B S hS X.property W' (yoneda.map q ≫ φ) hψE).obj K ≅
+  let eW : (representedChartDerivedRestriction B S hS X.2 W' (yoneda.map q ≫ φ) hψE).obj K ≅
       (representedDerivedAssociatedModule B S hS W').obj
         ((tilde.functor Γ((BigFppfOver.toScheme B S hS).obj U, W) ⋙
           Scheme.Modules.restrictFunctor hW.isoSpec.hom).mapDerivedCategory.obj M) :=
-    (representedChartDerivedRestrictionCompIso B S hS X.property φ
-        (isEtale_of_presheaf_etale B S hS hφ)
+    (representedChartDerivedRestrictionCompIso B S hS X.2 φ (isEtale_of_presheaf_etale B S hS hφ)
         q hqφ hψE).app K ≪≫
       (representedDerivedPullback B S hS q hqφ).mapIso e ≪≫
       (representedDerivedAssociatedModulePullbackIso B S hS q hqφ).app ωU ≪≫
@@ -658,7 +653,7 @@ theorem exists_geometricPoint_isNormalizedDualizingComplex
     Γ((BigFppfOver.toScheme B S hS).obj U, W) hW.isoSpec p
   let N := selfNeighborhood B S hS W' p
   have hz : chartPoint B S hS (yoneda.obj W') N = y' := by
-    change pointsToScheme B S hS W' p.image = y'
+    show pointsToScheme B S hS W' p.image = y'
     rw [hp]
     exact (pointsEquivScheme B S hS W').apply_symm_apply y'
   let α : Γ((BigFppfOver.toScheme B S hS).obj U, W) →+*

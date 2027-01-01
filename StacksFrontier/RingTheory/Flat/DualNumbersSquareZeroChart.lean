@@ -60,7 +60,7 @@ theorem flat_and_ker_eq_of_dualNumbers (ψ : TrivSqZeroExt k k →+* C) (π : C 
     rw [TrivSqZeroExt.inl_mul_inr, smul_eq_mul, mul_one]
   have hsqr : π.comp ψ = dd.comp qR := by
     ext r
-    change π (ψ r) = π (ψ (TrivSqZeroExt.inl r.fst))
+    show π (ψ r) = π (ψ (TrivSqZeroExt.inl r.fst))
     conv_lhs => rw [← TrivSqZeroExt.inl_fst_add_inr_snd_eq r, hinr]
     rw [map_add, map_mul, map_add, map_mul, hε, mul_zero, add_zero]
   have hR : Function.Surjective qR := fun a => ⟨TrivSqZeroExt.inl a, rfl⟩
@@ -82,11 +82,11 @@ theorem flat_and_ker_eq_of_dualNumbers (ψ : TrivSqZeroExt k k →+* C) (π : C 
       invFun := fun x => (x : TrivSqZeroExt k k).snd
       left_inv := fun n => rfl
       right_inv := fun x =>
-        Subtype.ext (TrivSqZeroExt.ext (x.property : (x : TrivSqZeroExt k k).fst = 0).symm rfl)
+        Subtype.ext (TrivSqZeroExt.ext (x.2 : (x : TrivSqZeroExt k k).fst = 0).symm rfl)
       map_add' := fun n n' => Subtype.ext (TrivSqZeroExt.inr_add k n n')
       map_smul' := fun r n => by
         refine Subtype.ext ?_
-        change TrivSqZeroExt.inr (r.fst * n) = r * TrivSqZeroExt.inr n
+        show TrivSqZeroExt.inr (r.fst * n) = r * TrivSqZeroExt.inr n
         exact TrivSqZeroExt.ext (by simp) (by simp [mul_comm]) }
   let := dd.toAlgebra
   let incl' : D ≃+ RingHom.ker π :=
@@ -95,13 +95,13 @@ theorem flat_and_ker_eq_of_dualNumbers (ψ : TrivSqZeroExt k k →+* C) (π : C 
          map_zero' := Subtype.ext (map_zero incl)
          map_add' := fun d d' => Subtype.ext (map_add incl d d') } : D →+ RingHom.ker π)
       ⟨fun d d' h => hincl (congrArg Subtype.val h),
-        fun x => let ⟨d, hd⟩ := hexact x.val x.property; ⟨d, Subtype.ext hd⟩⟩
+        fun x => let ⟨d, hd⟩ := hexact x.1 x.2; ⟨d, Subtype.ext hd⟩⟩
   let Θ : ((ModuleCat.extendScalars dd).obj (ModuleCat.of k k)) ≃+ RingHom.ker π :=
     (ModuleCat.ExtendScalars.tensorAddEquiv dd k).symm.trans
       ((TensorProduct.rid k D).toAddEquiv.trans incl')
   refine flat_and_ker_eq_of_extendScalars_chart ψ qR π dd hsqr hR hπ hflat hJ2 hI2 hN w Θ ?_
   intro b n
-  change incl (n • π b) = b * ψ (TrivSqZeroExt.inr n)
+  show incl (n • π b) = b * ψ (TrivSqZeroExt.inr n)
   rw [hinr n, map_mul, mul_comm (ψ _), ← mul_assoc, mul_comm b, mul_assoc, hmul, map_mul,
     Algebra.smul_def, mul_comm (π b)]
   rfl

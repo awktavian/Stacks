@@ -246,30 +246,30 @@ public theorem automorphismsLiftAlong_deformationCategoryProjection
   classical
   set p := deformationCategoryProjection (Λ := Λ) V ρ₀
   intro source target ringMap hsurjective first second arrow harrow automorphism
-  let := automorphism.hom.property
-  have hvertical : automorphism.hom.val.left.base = 𝟙 _ := by
-    have hv := IsHomLift.fac' p (𝟙 target) automorphism.hom.val
-    change automorphism.hom.val.left.base =
-      eqToHom second.property ≫ 𝟙 target ≫ eqToHom second.property.symm at hv
+  let := automorphism.hom.2
+  have hvertical : automorphism.hom.1.left.base = 𝟙 _ := by
+    have hv := IsHomLift.fac' p (𝟙 target) automorphism.hom.1
+    change automorphism.hom.1.left.base =
+      eqToHom second.2 ≫ 𝟙 target ≫ eqToHom second.2.symm at hv
     simp only [Category.id_comp, eqToHom_trans, eqToHom_refl] at hv
     exact hv
   obtain ⟨scalar, hmap, hresidue⟩ := scalar_of_vertical_representationDeformationHom
-    ρ₀ h second.val automorphism.hom.val hvertical
-  have hunit : IsUnit scalar := isUnit_of_map_unit second.val.hom.base.hom scalar
+    ρ₀ h second.1 automorphism.hom.1 hvertical
+  have hunit : IsUnit scalar := isUnit_of_map_unit second.1.hom.base.hom scalar
     (hresidue.symm ▸ isUnit_one)
   obtain ⟨liftedScalar, hlifted⟩ :=
     surjective_left_base_hom_of_isHomLift ρ₀ hsurjective arrow harrow scalar
   have hliftedUnit : IsUnit liftedScalar :=
     isUnit_of_map_unit arrow.left.base.hom liftedScalar (hlifted.symm ▸ hunit)
-  have hliftedResidue : first.val.hom.base.hom liftedScalar = 1 := by
+  have hliftedResidue : first.1.hom.base.hom liftedScalar = 1 := by
     have hw := congrArg (fun morphism => morphism.base.hom liftedScalar) arrow.w
-    change second.val.hom.base.hom (arrow.left.base.hom liftedScalar) =
-      first.val.hom.base.hom liftedScalar at hw
+    change second.1.hom.base.hom (arrow.left.base.hom liftedScalar) =
+      first.1.hom.base.hom liftedScalar at hw
     rwa [hlifted, hresidue, eq_comm] at hw
-  let liftedHom := scalarRepresentationDeformationHom ρ₀ first.val hliftedUnit.unit hliftedResidue
+  let liftedHom := scalarRepresentationDeformationHom ρ₀ first.1 hliftedUnit.unit hliftedResidue
   have hprojection : p.map liftedHom = 𝟙 _ := rfl
   let : p.IsHomLift (𝟙 source) liftedHom :=
-    IsHomLift.of_fac p (𝟙 source) liftedHom first.property first.property (by simp [hprojection])
+    IsHomLift.of_fac p (𝟙 source) liftedHom first.2 first.2 (by simp [hprojection])
   let fiberHom : first ⟶ first := ⟨liftedHom, inferInstance⟩
   let : IsIso liftedHom :=
     isIso_of_deformationCategoryProjection_map_eq_id ρ₀ liftedHom hprojection
@@ -280,11 +280,11 @@ public theorem automorphismsLiftAlong_deformationCategoryProjection
     Functor.Fiber.hom_ext (IsIso.inv_hom_id liftedHom)⟩, ?_⟩
   apply Over.OverMorphism.ext
   apply RepresentationCategory.Hom.ext
-  · change (𝟙 _ ≫ arrow.left.base) = arrow.left.base ≫ automorphism.hom.val.left.base
+  · change (𝟙 _ ≫ arrow.left.base) = arrow.left.base ≫ automorphism.hom.1.left.base
     simp [hvertical]
   · ext vector
     change arrow.left.map (liftedScalar • vector) =
-      automorphism.hom.val.left.map (arrow.left.map vector)
+      automorphism.hom.1.left.map (arrow.left.map vector)
     rw [arrow.left.map_smul, hlifted, hmap]
 
 /-- **The functor of isomorphism classes of deformations of a representation is a deformation
@@ -336,7 +336,7 @@ public theorem isProrepresentableULift_isomorphismClasses_representation
   · let hD := isDeformationCategory_deformationCategoryProjection (Λ := Λ) V ρ₀
     let 𝓕 := BasedCategory.ofFunctor (deformationCategoryProjection (Λ := Λ) V ρ₀)
     let F := isomorphismClasses 𝓕 hD.predeformation.cofibered
-    let 𝓖 := BasedCategory.ofFunctor (Functor.Elements.π F)
+    let 𝓖 := BasedCategory.ofFunctor (CategoryOfElements.π F)
     let hDel := (isDeformationCategory_iff F).2
       (isDeformationFunctor_isomorphismClasses_representation V ρ₀ h)
     let hS2el := Artin.schlessingerConditionS2_isomorphismClasses_of_isDeformationCategory 𝓖 hDel

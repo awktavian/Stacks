@@ -37,7 +37,7 @@ private theorem ramificationIdx_eq_ramificationIdx'_maximalIdeal
     q.ramificationIdx R = (IsLocalRing.maximalIdeal R).ramificationIdx' q := by
   have : q.LiesOver (IsLocalRing.maximalIdeal R) :=
     ⟨((IsLocalRing.isMaximal_iff R).mp
-      (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := R) q)).symm⟩
+      (Ideal.isMaximal_comap_of_isIntegral_of_isMaximal q)).symm⟩
   exact (Ideal.ramificationIdx'_eq_ramificationIdx _ q
     (IsDiscreteValuationRing.not_a_field R)).symm
 
@@ -78,7 +78,7 @@ private noncomputable def integralClosureBaseChangeOfFinite
       IsScalarTower.algebraMap_apply A K K₁, ← IsScalarTower.algebraMap_apply K K₁ R]
   let g : integralClosure A K₁ →+* integralClosure B R :=
     { toFun := fun x =>
-        ⟨fK₁ (x : K₁), isIntegral_map_of_comp_eq (algebraMap A B) fK₁ hcomp x.property⟩
+        ⟨fK₁ (x : K₁), isIntegral_map_of_comp_eq (algebraMap A B) fK₁ hcomp x.2⟩
       map_one' := Subtype.ext (map_one fK₁)
       map_mul' := fun x y => Subtype.ext (map_mul fK₁ (x : K₁) y)
       map_zero' := Subtype.ext (map_zero fK₁)
@@ -387,7 +387,7 @@ private theorem isTotallyRamified_self (A K : Type*) [CommRing A] [IsDomain A]
   have : IsLocalRing S := e.symm.toRingEquiv.isLocalRing
   have hover : (maximalIdeal S).LiesOver (maximalIdeal A) :=
     ⟨((isMaximal_iff A).mp
-      (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := A) (maximalIdeal S))).symm⟩
+      (Ideal.isMaximal_comap_of_isIntegral_of_isMaximal (maximalIdeal S))).symm⟩
   refine ⟨maximalIdeal S, inferInstance, hover, fun m' hm' _ => eq_maximalIdeal hm', ?_⟩
   let : Field (A ⧸ maximalIdeal A) := Ideal.Quotient.field _
   let : Field (S ⧸ maximalIdeal S) := Ideal.Quotient.field _
@@ -402,7 +402,7 @@ private theorem isTotallyRamified_self (A K : Type*) [CommRing A] [IsDomain A]
   have hone : Module.finrank (A ⧸ maximalIdeal A) (S ⧸ maximalIdeal S) = 1 :=
     Algebra.finrank_eq_one_iff_bijective_algebraMap.mpr
       ⟨RingHom.injective (algebraMap (A ⧸ maximalIdeal A) (S ⧸ maximalIdeal S)), hq⟩
-  simpa [Ideal.inertiaDeg_eq_of_isMaximal (maximalIdeal A)] using hone
+  simpa using hone
 
 
 /-- In a Dedekind domain, if the extension of `p` lies in `P ^ n` for a nonzero prime `P`, then
@@ -467,7 +467,7 @@ theorem isTotallyRamified_of_map_le_pow_finrank
   have hP0 : P ≠ ⊥ := fun h => hmapne (le_bot_iff.mp (by
     simpa [h, Ideal.bot_pow hd.ne'] using hle))
   have hlies : P.LiesOver mA := ⟨((IsLocalRing.isMaximal_iff A).mp
-    (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := A) P)).symm⟩
+    (Ideal.isMaximal_comap_of_isIntegral_of_isMaximal P)).symm⟩
   have heP : Module.finrank K L ≤ Ideal.ramificationIdx' mA P :=
     le_ramificationIdx'_of_map_le_pow hmapne hP0 hle
   have heP' : Module.finrank K L ≤ P.ramificationIdx A := by
@@ -513,6 +513,7 @@ theorem isTotallyRamified_of_map_le_pow_finrank
     rcases Nat.mul_eq_zero.mp hz with h | h
     · exact absurd h (hepos j).ne'
     · exact absurd h (hfpos j).ne'
-  · exact hf1
+  · rw [Ideal.inertiaDeg_eq_of_isMaximal mA P] at hf1
+    simpa using hf1
 
 end IsDiscreteValuationRing

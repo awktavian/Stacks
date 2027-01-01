@@ -92,34 +92,34 @@ theorem exists_affine_etale_chart_of_isCompact
   -- The disjoint union of the finitely many summands met is again an object of the site.
   obtain ⟨Z, cι, e', hce, huniv⟩ :=
     BigFppfOver.exists_coproduct_of_mk_le_aleph0 (B := B) (S := S) (hS := hS)
-      (σ := {i : I // i ∈ t}) Cardinal.mk_le_aleph0 fun a => W a.val
-  obtain ⟨d, hd⟩ := huniv fun a : {i : I // i ∈ t} => j a.val
+      (σ := {i : I // i ∈ t}) Cardinal.mk_le_aleph0 fun a => W a.1
+  obtain ⟨d, hd⟩ := huniv fun a : {i : I // i ∈ t} => j a.1
   -- Its underlying scheme is a finite disjoint union of affine schemes, hence affine.
   have hWa : ∀ a : {i : I // i ∈ t},
-      IsAffine ((BigFppfOver.toScheme B S hS).obj (W a.val)) := fun a => hWaffine _
+      IsAffine ((BigFppfOver.toScheme B S hS).obj (W a.1)) := fun a => hWaffine _
   have hZaff : IsAffine ((BigFppfOver.toScheme B S hS).obj Z) := IsAffine.of_isIso e'.inv
   -- The morphism to the chart is a coproduct of open immersions, hence étale.
   have hdesc : e'.hom ≫ (BigFppfOver.toScheme B S hS).map d =
       Sigma.desc fun a : {i : I // i ∈ t} =>
-        (BigFppfOver.toScheme B S hS).map (j a.val) := by
+        (BigFppfOver.toScheme B S hS).map (j a.1) := by
     refine Sigma.hom_ext _ _ fun a => ?_
-    rw [← Category.assoc, hce a, Sigma.ι_comp_desc, ← Functor.map_comp, hd a]
+    rw [← Category.assoc, hce a, Sigma.ι_desc, ← Functor.map_comp, hd a]
   have hEt : ∀ a : {i : I // i ∈ t},
-      Etale ((BigFppfOver.toScheme B S hS).map (j a.val)) := by
+      Etale ((BigFppfOver.toScheme B S hS).map (j a.1)) := by
     intro a
     have : _root_.AlgebraicGeometry.IsOpenImmersion
-      ((BigFppfOver.toScheme B S hS).map (j a.val)) := hjOI _
+      ((BigFppfOver.toScheme B S hS).map (j a.1)) := hjOI _
     infer_instance
   have _ : HasRingHomProperty @Etale RingHom.Etale := inferInstance
   have _ : IsZariskiLocalAtSource @Etale :=
     HasRingHomProperty.instIsZariskiLocalAtSource (P := @Etale) (Q := RingHom.Etale)
   have hdEtale : Etale ((BigFppfOver.toScheme B S hS).map d) := by
     have hdescEtale : Etale (Sigma.desc fun a : {i : I // i ∈ t} =>
-        (BigFppfOver.toScheme B S hS).map (j a.val)) :=
+        (BigFppfOver.toScheme B S hS).map (j a.1)) :=
       IsZariskiLocalAtSource.sigmaDesc fun a => hEt a
     have hrw : (BigFppfOver.toScheme B S hS).map d =
         e'.inv ≫ Sigma.desc fun a : {i : I // i ∈ t} =>
-          (BigFppfOver.toScheme B S hS).map (j a.val) := by
+          (BigFppfOver.toScheme B S hS).map (j a.1) := by
       rw [← hdesc, Iso.inv_hom_id_assoc]
     rw [hrw]
     infer_instance

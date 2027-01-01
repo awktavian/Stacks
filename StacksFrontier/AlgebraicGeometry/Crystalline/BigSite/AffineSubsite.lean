@@ -139,7 +139,7 @@ def bigAffineCoverage : Coverage (BigAffineThickening S) where
         (A.obj.restrictOpenHom
           (A.obj.thickening.target.scheme.basicOpen (g.hom.targetHom.hom.appTop (f i))) ≫ g.hom)
         (fun x ↦ (Scheme.preimage_basicOpen_top g.hom.targetHom.hom (f i)).ge
-          (show (Thickening.restrictOpen A.obj _).thickening.target.scheme from x).property)
+          (show (Thickening.restrictOpen A.obj _).thickening.target.scheme from x).2)
       exact ⟨restrictBasicOpen B (f i), ObjectProperty.homMk p, restrictBasicOpenHom B (f i), ⟨i⟩,
         ObjectProperty.hom_ext _ hp⟩
 
@@ -267,7 +267,7 @@ theorem bigAffineTopology_eq_restrictedTopology :
   refine le_antisymm (((Coverage.gi (BigAffineThickening S)).gc _ _).2 fun B R hR ↦ ?_)
     fun A R hR ↦ ?_
   · obtain ⟨I, f, hf, rfl⟩ := hR
-    change Sieve.generate _ ∈ (bigAffineι S).restrictedTopology (topology S) B
+    show Sieve.generate _ ∈ (bigAffineι S).restrictedTopology (topology S) B
     rw [Functor.mem_restrictedTopology_iff]
     have htop := ((isAffineOpen_top B.obj.thickening.target.scheme).self_le_iSup_basicOpen_iff
       (s := Set.range f)).mpr hf

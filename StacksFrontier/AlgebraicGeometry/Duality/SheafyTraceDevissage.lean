@@ -143,10 +143,8 @@ theorem pullbackProjectionFormulaMap_natural_right (M : DerivedCategory Y.Module
     ((derivedTensorProductFunctor Y.sheaf).obj M).map ((derivedPushforward f).map ℓ) ≫
         pullbackProjectionFormulaMap f M N' =
       pullbackProjectionFormulaMap f M N ≫ (derivedPushforward f).map
-        -- `_` is `Lf^*M` as `pullbackProjectionFormulaMap`'s type spells it, with Mathlib's
-        -- `Abelian` instance; written out here it picks `moduleSheavesAbelian`, and unifying the
-        -- two spellings times out.
-        (((derivedTensorProductFunctor X.sheaf).obj _).map ℓ) := by
+        (((derivedTensorProductFunctor X.sheaf).obj
+          ((derivedPullbackRS f.toLRSHom.toShHom).obj M)).map ℓ) := by
   refine Eq.trans (Category.assoc _ _ _).symm ?_
   refine Eq.trans (congrArg (fun t => t ≫ relativeCupProduct f.toLRSHom.toShHom
       ((derivedPullbackRS f.toLRSHom.toShHom).obj M) N')
@@ -291,7 +289,7 @@ abbrev QCohLS (Z : Scheme.{u}) : Type (u + 1) :=
 /-- An object of the locally small model of `D_QCoh(𝒪_Z)`, read at the standard model. -/
 def QCohLS.toStd {Z : Scheme.{u}} (L : QCohLS Z) : quasiCoherentDerivedCategory Z :=
   ⟨L.obj, fun i => (AlgebraicGeometry.PerfectApproximation.isQuasicoherent_homology_standard_iff
-    L.obj i).2 (L.property i)⟩
+    L.obj i).2 (L.2 i)⟩
 
 include adj in
 /-- The sheafy trace map is invertible at every compact object of `D_QCoh(𝒪_X)`, for `f` proper
@@ -441,7 +439,7 @@ theorem isIso_sheafyTrace_of_isProper_of_isBoundedBelow [IsProper f] [IsNoetheri
   (isIso_sheafyTrace_iff_bijective f _ adj _ _ L K).2 fun M =>
     bijective_traceHomMap_of_isProper f adj K hK M
       ⟨L.obj, fun i => (AlgebraicGeometry.PerfectApproximation.isQuasicoherent_homology_standard_iff
-        L.obj i).1 (L.property i)⟩
+        L.obj i).1 (L.2 i)⟩
 
 end Devissage
 

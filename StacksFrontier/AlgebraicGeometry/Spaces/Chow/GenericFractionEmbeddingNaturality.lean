@@ -151,15 +151,15 @@ include hintY in
 the chosen residue-field representative at a point by the one at an equal point, through the
 identification of the two residue fields. -/
 theorem residueFieldCongr_evalRingHom {x y : points B S hS Y} (h : x = y)
-    (hx : ((residueFieldRepresentative B S hS Y hintY.2.1 x).val).class B S hS Y =
+    (hx : ((residueFieldRepresentative B S hS Y hintY.2.1 x).1).class B S hS Y =
       genericPoint B S hS hY hintY)
-    (hy : ((residueFieldRepresentative B S hS Y hintY.2.1 y).val).class B S hS Y =
+    (hy : ((residueFieldRepresentative B S hS Y hintY.2.1 y).1).class B S hS Y =
       genericPoint B S hS hY hintY) (g : rationalFunctions B S hS hY) :
     residueFieldCongr B S hS hintY.2.1 h
         (evalRingHom B S hS hY hintY
-          (residueFieldRepresentative B S hS Y hintY.2.1 x).val hx g) =
+          (residueFieldRepresentative B S hS Y hintY.2.1 x).1 hx g) =
       evalRingHom B S hS hY hintY
-        (residueFieldRepresentative B S hS Y hintY.2.1 y).val hy g := by
+        (residueFieldRepresentative B S hS Y hintY.2.1 y).1 hy g := by
   subst h
   rfl
 
@@ -174,14 +174,14 @@ theorem dominantPullback_toRationalMap
   obtain ⟨gsq, hspec, hsquare⟩ := residueFieldHom_spec B S hS X Y hY hintX.2.1 hintY.2.1 f
     (genericPoint B S hS hX hintX)
   have hpy : ((residueFieldRepresentative B S hS Y hintY.2.1
-      (pointsMap B S hS X f (genericPoint B S hS hX hintX))).val).class B S hS Y =
+      (pointsMap B S hS X f (genericPoint B S hS hX hintX))).1).class B S hS Y =
       genericPoint B S hS hY hintY := by
     rw [(residueFieldRepresentative B S hS Y hintY.2.1
-      (pointsMap B S hS X f (genericPoint B S hS hX hintX))).property.1]
+      (pointsMap B S hS X f (genericPoint B S hS hX hintX))).2.1]
     exact hgen
   have hmY := factorsThroughDenseOpens_fieldMorphism B S hS hY hintY
     (residueFieldRepresentative B S hS Y hintY.2.1
-      (pointsMap B S hS X f (genericPoint B S hS hX hintX))).val hpy
+      (pointsMap B S hS X f (genericPoint B S hS hX hintX))).1 hpy
   have hmX := factorsThroughDenseOpens_fieldMorphism B S hS hX hintX
     (genericRep B S hS hX hintX) (genericRep_class B S hS hX hintX)
   have hmXf := factorsThroughDenseOpens_comp_of_genericPoint_eq B S hS hX hY hintX hintY f hgen
@@ -242,71 +242,67 @@ section Charts
 variable {U V : BigFppfOver B S hS}
 
 /-- Restriction of global sections along a morphism of the site. -/
-abbrev chartGlobalSectionsRestrict (j : U ⟶ V) : Γ(V.left.obj, ⊤) →+* Γ(U.left.obj, ⊤) :=
+abbrev chartGlobalSectionsRestrict (j : U ⟶ V) : Γ(V.left.1, ⊤) →+* Γ(U.left.1, ⊤) :=
   ((BigFppfOver.toScheme B S hS).map j).appTop.hom
 
 /-- Restriction of global sections along a morphism of the site, on total rings of fractions:
 it exists as soon as restriction carries nonzerodivisors to nonzerodivisors. -/
 def chartFractionMap (j : U ⟶ V)
-    (hj : (Γ(V.left.obj, ⊤))⁰ ≤
-        ((Γ(U.left.obj, ⊤))⁰).comap (chartGlobalSectionsRestrict B S hS j)) :
-    FractionRing Γ(V.left.obj, ⊤) →+* FractionRing Γ(U.left.obj, ⊤) :=
-  IsLocalization.map (FractionRing Γ(U.left.obj, ⊤)) (chartGlobalSectionsRestrict B S hS j) hj
+    (hj : (Γ(V.left.1, ⊤))⁰ ≤ ((Γ(U.left.1, ⊤))⁰).comap (chartGlobalSectionsRestrict B S hS j)) :
+    FractionRing Γ(V.left.1, ⊤) →+* FractionRing Γ(U.left.1, ⊤) :=
+  IsLocalization.map (FractionRing Γ(U.left.1, ⊤)) (chartGlobalSectionsRestrict B S hS j) hj
 
 /-- Restriction on total rings of fractions extends restriction of global sections. -/
 theorem chartFractionMap_algebraMap (j : U ⟶ V)
-    (hj : (Γ(V.left.obj, ⊤))⁰ ≤ ((Γ(U.left.obj, ⊤))⁰).comap (chartGlobalSectionsRestrict B S hS j))
-    (a : Γ(V.left.obj, ⊤)) :
+    (hj : (Γ(V.left.1, ⊤))⁰ ≤ ((Γ(U.left.1, ⊤))⁰).comap (chartGlobalSectionsRestrict B S hS j))
+    (a : Γ(V.left.1, ⊤)) :
     chartFractionMap B S hS j hj
-        (algebraMap Γ(V.left.obj, ⊤) (FractionRing Γ(V.left.obj, ⊤)) a) =
-      algebraMap Γ(U.left.obj, ⊤) (FractionRing Γ(U.left.obj, ⊤))
+        (algebraMap Γ(V.left.1, ⊤) (FractionRing Γ(V.left.1, ⊤)) a) =
+      algebraMap Γ(U.left.1, ⊤) (FractionRing Γ(U.left.1, ⊤))
         (chartGlobalSectionsRestrict B S hS j a) :=
   IsLocalization.map_eq hj a
 
-variable [IsAffine U.left.obj] [IsAffine V.left.obj]
+variable [IsAffine U.left.1] [IsAffine V.left.1]
 
 /-- The square formed by restriction along `j` on total rings of fractions, restriction along
 `j` on schemes, and the two canonical morphisms from the spectra of the total rings of fractions
 commutes. -/
 private theorem specMap_chartFractionMap_comp (j : U ⟶ V)
-    (hj : (Γ(V.left.obj, ⊤))⁰ ≤
-        ((Γ(U.left.obj, ⊤))⁰).comap (chartGlobalSectionsRestrict B S hS j)) :
+    (hj : (Γ(V.left.1, ⊤))⁰ ≤ ((Γ(U.left.1, ⊤))⁰).comap (chartGlobalSectionsRestrict B S hS j)) :
     Spec.map (CommRingCat.ofHom (chartFractionMap B S hS j hj)) ≫
-        V.left.obj.fromSpecTotalFractionRing =
-      U.left.obj.fromSpecTotalFractionRing ≫ (BigFppfOver.toScheme B S hS).map j := by
-  rw [Scheme.specMap_comp_fromSpecTotalFractionRing (T := V.left.obj) (T' := U.left.obj)
+        V.left.1.fromSpecTotalFractionRing =
+      U.left.1.fromSpecTotalFractionRing ≫ (BigFppfOver.toScheme B S hS).map j := by
+  rw [Scheme.specMap_comp_fromSpecTotalFractionRing (T := V.left.1) (T' := U.left.1)
     ((BigFppfOver.toScheme B S hS).map j) (chartFractionMap B S hS j hj)
-    (RingHom.id (FractionRing Γ(U.left.obj, ⊤))) (chartFractionMap_algebraMap B S hS j hj),
+    (RingHom.id (FractionRing Γ(U.left.1, ⊤))) (chartFractionMap_algebraMap B S hS j hj),
     CommRingCat.ofHom_id, Spec.map_id, Category.id_comp]
 
 /-- The spectrum of the total ring of fractions of `Γ(U, 𝒪_U)`, mapped to that of
 `Γ(V, 𝒪_V)` by restriction along `j`. -/
 def totalFractionObjectMapOfHom (j : U ⟶ V)
-    (hj : (Γ(V.left.obj, ⊤))⁰ ≤
-        ((Γ(U.left.obj, ⊤))⁰).comap (chartGlobalSectionsRestrict B S hS j)) :
+    (hj : (Γ(V.left.1, ⊤))⁰ ≤ ((Γ(U.left.1, ⊤))⁰).comap (chartGlobalSectionsRestrict B S hS j)) :
     totalFractionObject B S hS U ⟶ totalFractionObject B S hS V :=
   Over.homMk (⟨Spec.map (CommRingCat.ofHom (chartFractionMap B S hS j hj))⟩ :
       B.obj (contains_specTotalFractionRing B S hS U) ⟶ (totalFractionObject B S hS V).left)
     (by
       apply ObjectProperty.hom_ext
-      have hw : (BigFppfOver.toScheme B S hS).map j ≫ V.hom.hom = U.hom.hom :=
-        congrArg (fun k : U.left ⟶ B.obj hS ↦ k.hom) (Over.w j)
+      have hw : (BigFppfOver.toScheme B S hS).map j ≫ V.hom.1 = U.hom.1 :=
+        congrArg (fun k : U.left ⟶ B.obj hS ↦ k.1) (Over.w j)
       change Spec.map (CommRingCat.ofHom (chartFractionMap B S hS j hj)) ≫
-          (V.left.obj.fromSpecTotalFractionRing ≫ V.hom.hom) =
-        U.left.obj.fromSpecTotalFractionRing ≫ U.hom.hom
+          (V.left.1.fromSpecTotalFractionRing ≫ V.hom.1) =
+        U.left.1.fromSpecTotalFractionRing ≫ U.hom.1
       rw [← hw, ← Category.assoc, specMap_chartFractionMap_comp B S hS j hj, Category.assoc])
 
 /-- The square of the restriction along `j` and the two canonical morphisms from the spectra
 of the total rings of fractions commutes. -/
 theorem totalFractionObjectMapOfHom_comp (j : U ⟶ V)
-    (hj : (Γ(V.left.obj, ⊤))⁰ ≤
-        ((Γ(U.left.obj, ⊤))⁰).comap (chartGlobalSectionsRestrict B S hS j)) :
+    (hj : (Γ(V.left.1, ⊤))⁰ ≤ ((Γ(U.left.1, ⊤))⁰).comap (chartGlobalSectionsRestrict B S hS j)) :
     totalFractionObjectMapOfHom B S hS j hj ≫ totalFractionObjectMap B S hS V =
       totalFractionObjectMap B S hS U ≫ j :=
   Over.OverMorphism.ext (ObjectProperty.hom_ext _ (specMap_chartFractionMap_comp B S hS j hj))
 
-variable [IsReduced U.left.obj] [IsLocallyNoetherian U.left.obj] [IsReduced V.left.obj]
-    [IsLocallyNoetherian V.left.obj]
+variable [IsReduced U.left.1] [IsLocallyNoetherian U.left.1] [IsReduced V.left.1]
+    [IsLocallyNoetherian V.left.1]
 
 include hX hintX hintY hgen in
 /-- The chart reading of the pullback of a rational function. Let `cU : U → X` and
@@ -318,7 +314,7 @@ theorem rationalFunctionsToTotalFractionRing_rationalFunctionMap
     (cU : yoneda.obj U ⟶ X) (hcU : IsEtale B S hS cU)
     (cV : yoneda.obj V ⟶ Y) (hcV : IsEtale B S hS cV) (j : U ⟶ V)
     (hsq : yoneda.map j ≫ cV = cU ≫ f)
-    (hj : (Γ(V.left.obj, ⊤))⁰ ≤ ((Γ(U.left.obj, ⊤))⁰).comap (chartGlobalSectionsRestrict B S hS j))
+    (hj : (Γ(V.left.1, ⊤))⁰ ≤ ((Γ(U.left.1, ⊤))⁰).comap (chartGlobalSectionsRestrict B S hS j))
     (g : rationalFunctions B S hS hY) :
     rationalFunctionsToTotalFractionRing B S hS hX U cU hcU
         (rationalFunctionMap B S hS hX hY hintX hintY f hgen g) =
@@ -360,28 +356,30 @@ theorem neighborhoodTotalFractionRingToGeneric_chartFractionMap
     [IsLocalRing ↥(ZY.genericHenselianLocalRing B S hS hY hdecY)]
     (U : ElementaryEtaleNeighborhood B S hS X hX (ZX.genericPoint B S hS X))
     (V : ElementaryEtaleNeighborhood B S hS Y hY (ZY.genericPoint B S hS Y))
-    [IsAffine U.scheme.left.obj] [IsAffine V.scheme.left.obj]
+    [IsAffine U.scheme.left.1] [IsAffine V.scheme.left.1]
+    (hCofX : IsCofiltered (ElementaryEtaleNeighborhood B S hS X hX (ZX.genericPoint B S hS X)))
+    (hCofY : IsCofiltered (ElementaryEtaleNeighborhood B S hS Y hY (ZY.genericPoint B S hS Y)))
     (j : U.scheme ⟶ V.scheme)
-    (hj : (Γ(V.scheme.left.obj, ⊤))⁰ ≤
-      ((Γ(U.scheme.left.obj, ⊤))⁰).comap (chartGlobalSectionsRestrict B S hS j))
+    (hj : (Γ(V.scheme.left.1, ⊤))⁰ ≤
+      ((Γ(U.scheme.left.1, ⊤))⁰).comap (chartGlobalSectionsRestrict B S hS j))
     (φ : ↥(ZY.genericHenselianLocalRing B S hS hY hdecY) →+*
       ↥(ZX.genericHenselianLocalRing B S hS hX hdecX))
     (hφ : (↥(ZY.genericHenselianLocalRing B S hS hY hdecY))⁰ ≤
       ((↥(ZX.genericHenselianLocalRing B S hS hX hdecX))⁰).comap φ)
-    (hcompat : ∀ a : Γ(V.scheme.left.obj, ⊤),
+    (hcompat : ∀ a : Γ(V.scheme.left.1, ⊤),
       φ (ZY.neighborhoodSectionsToGenericHenselianLocalRing B S hS hY hdecY V a) =
         ZX.neighborhoodSectionsToGenericHenselianLocalRing B S hS hX hdecX U
           (chartGlobalSectionsRestrict B S hS j a))
-    (x : FractionRing Γ(V.scheme.left.obj, ⊤)) :
-    ZX.neighborhoodTotalFractionRingToGeneric B S hS hX hdecX U
+    (x : FractionRing Γ(V.scheme.left.1, ⊤)) :
+    ZX.neighborhoodTotalFractionRingToGeneric B S hS hX hdecX U hCofX
         (chartFractionMap B S hS j hj x) =
       IsLocalization.map (ZX.genericTotalFractionRing B S hS hX hdecX) φ hφ
-        (ZY.neighborhoodTotalFractionRingToGeneric B S hS hY hdecY V x) := by
-  obtain ⟨⟨a, b⟩, rfl⟩ := IsLocalization.mk'_surjective (Γ(V.scheme.left.obj, ⊤))⁰ x
+        (ZY.neighborhoodTotalFractionRingToGeneric B S hS hY hdecY V hCofY x) := by
+  obtain ⟨⟨a, b⟩, rfl⟩ := IsLocalization.mk'_surjective (Γ(V.scheme.left.1, ⊤))⁰ x
   simp only [PrimeDivisor.neighborhoodTotalFractionRingToGeneric, chartFractionMap,
     IsLocalization.map_mk']
   rw [hcompat a]
-  exact congrArg _ (Subtype.ext (hcompat (b : Γ(V.scheme.left.obj, ⊤))).symm)
+  exact congrArg _ (Subtype.ext (hcompat (b : Γ(V.scheme.left.1, ⊤))).symm)
 
 include hX hintX hintY hgen in
 /-- Naturality of the embedding of Stacks 0ENK, on a square of charts. Let `f : X ⟶ Y` be
@@ -399,15 +397,15 @@ is the image under `Q(φ)` of the embedding of `g`. -/
 theorem toGenericTotalFractionRing_rationalFunctionMap_of_chartSquare
     (U : ElementaryEtaleNeighborhood B S hS X hX (ZX.genericPoint B S hS X))
     (V : ElementaryEtaleNeighborhood B S hS Y hY (ZY.genericPoint B S hS Y))
-    [IsAffine U.scheme.left.obj] [IsAffine V.scheme.left.obj]
+    [IsAffine U.scheme.left.1] [IsAffine V.scheme.left.1]
     (j : U.scheme ⟶ V.scheme) (hsq : yoneda.map j ≫ V.toSpace = U.toSpace ≫ f)
-    (hj : (Γ(V.scheme.left.obj, ⊤))⁰ ≤
-      ((Γ(U.scheme.left.obj, ⊤))⁰).comap (chartGlobalSectionsRestrict B S hS j))
+    (hj : (Γ(V.scheme.left.1, ⊤))⁰ ≤
+      ((Γ(U.scheme.left.1, ⊤))⁰).comap (chartGlobalSectionsRestrict B S hS j))
     (φ : ↥(ZY.genericHenselianLocalRing B S hS hY hdecY) →+*
       ↥(ZX.genericHenselianLocalRing B S hS hX hdecX))
     (hφ : (↥(ZY.genericHenselianLocalRing B S hS hY hdecY))⁰ ≤
       ((↥(ZX.genericHenselianLocalRing B S hS hX hdecX))⁰).comap φ)
-    (hcompat : ∀ a : Γ(V.scheme.left.obj, ⊤),
+    (hcompat : ∀ a : Γ(V.scheme.left.1, ⊤),
       φ (ZY.neighborhoodSectionsToGenericHenselianLocalRing B S hS hY hdecY V a) =
         ZX.neighborhoodSectionsToGenericHenselianLocalRing B S hS hX hdecX U
           (chartGlobalSectionsRestrict B S hS j a))
@@ -424,12 +422,16 @@ theorem toGenericTotalFractionRing_rationalFunctionMap_of_chartSquare
   have := ZX.isLocallyNoetherian_chart B S hS hX hNX U
   have := ZY.isReduced_chart B S hS hY hintY V
   have := ZY.isLocallyNoetherian_chart B S hS hY hNY V
-  rw [← ZX.neighborhoodTotalFractionRingToGeneric_pullback_eq B S hS hX hdecX hintX hNX U,
-    ← ZY.neighborhoodTotalFractionRingToGeneric_pullback_eq B S hS hY hdecY hintY hNY V,
+  have hCofX := ElementaryEtaleNeighborhood.isCofiltered_of_nonempty B S hS X hX
+    (ZX.genericPoint B S hS X) ⟨U⟩
+  have hCofY := ElementaryEtaleNeighborhood.isCofiltered_of_nonempty B S hS Y hY
+    (ZY.genericPoint B S hS Y) ⟨V⟩
+  rw [← ZX.neighborhoodTotalFractionRingToGeneric_pullback_eq B S hS hX hdecX hintX hNX U hCofX,
+    ← ZY.neighborhoodTotalFractionRingToGeneric_pullback_eq B S hS hY hdecY hintY hNY V hCofY,
     rationalFunctionsToTotalFractionRing_rationalFunctionMap B S hS hX hY hintX hintY f hgen
       U.toSpace U.etale_toSpace V.toSpace V.etale_toSpace j hsq hj g,
     neighborhoodTotalFractionRingToGeneric_chartFractionMap B S hS hX hY hdecX hdecY ZX ZY U V
-      j hj φ hφ hcompat]
+      hCofX hCofY j hj φ hφ hcompat]
 
 /-- The germ at a point of a global section moves along a morphism of schemes by restriction of
 global sections, read through the identification of the stalks at the point and at its
@@ -472,8 +474,8 @@ theorem exists_genericHenselianLocalRingHom_naturality
       (ZX.genericPoint B S hS X)
   obtain ⟨U, r, hUaff⟩ := ElementaryEtaleNeighborhood.exists_affine_refinement B S hS X hX
     (ZX.genericPoint B S hS X) U₀
-  have : IsAffine V.scheme.left.obj := hVaff
-  have : IsAffine U.scheme.left.obj := hUaff
+  have : IsAffine V.scheme.left.1 := hVaff
+  have : IsAffine U.scheme.left.1 := hUaff
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj U.scheme) := hUaff
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj V.scheme) := hVaff
   have hsq : yoneda.map (r.hom ≫ j₀) ≫ V.toSpace = U.toSpace ≫ f := by
@@ -486,21 +488,21 @@ theorem exists_genericHenselianLocalRingHom_naturality
     simpa using T.etale_toSpace T.scheme (𝟙 _) (presheaf_etale_id B S hS T.scheme)
   have : AlgebraicGeometry.Flat ((BigFppfOver.toScheme B S hS).map (r.hom ≫ j₀)) :=
     hf U.scheme V.scheme U.toSpace V.toSpace (r.hom ≫ j₀) (het U) (het V) hsq
-  have hj : (Γ(V.scheme.left.obj, ⊤))⁰ ≤ ((Γ(U.scheme.left.obj, ⊤))⁰).comap
+  have hj : (Γ(V.scheme.left.1, ⊤))⁰ ≤ ((Γ(U.scheme.left.1, ⊤))⁰).comap
       (chartGlobalSectionsRestrict B S hS (r.hom ≫ j₀)) := fun _ hc =>
     Ring.map_mem_nonZeroDivisors_of_flatHom
       (Scheme.Hom.flat_appTop ((BigFppfOver.toScheme B S hS).map (r.hom ≫ j₀))) hc
-  have hcompat : ∀ a : Γ(V.scheme.left.obj, ⊤),
+  have hcompat : ∀ a : Γ(V.scheme.left.1, ⊤),
       φ (ZY.neighborhoodSectionsToGenericHenselianLocalRing B S hS hY hdecY V a) =
         ZX.neighborhoodSectionsToGenericHenselianLocalRing B S hS hX hdecX U
           (chartGlobalSectionsRestrict B S hS (r.hom ≫ j₀) a) := by
     intro a
-    have h₁ := hcompat₀ (V.scheme.left.obj.presheaf.germ ⊤ V.point trivial a)
-    rw [germ_top_stalkCongr_stalkMap j₀.left.hom hj₀ a] at h₁
+    have h₁ := hcompat₀ (V.scheme.left.1.presheaf.germ ⊤ V.point trivial a)
+    rw [germ_top_stalkCongr_stalkMap j₀.left.1 hj₀ a] at h₁
     have h₂ := ZX.neighborhoodSectionsToGenericHenselianLocalRing_naturality B S hS hX hdecX r
-      (j₀.left.hom.appTop a)
+      (j₀.left.1.appTop a)
     rw [show chartGlobalSectionsRestrict B S hS (r.hom ≫ j₀) a =
-        r.hom.left.hom.appTop (j₀.left.hom.appTop a) by
+        r.hom.left.1.appTop (j₀.left.1.appTop a) by
       rw [chartGlobalSectionsRestrict, Functor.map_comp, Scheme.Hom.comp_appTop]; rfl, h₂]
     exact h₁
   exact ⟨φ, hφloc, hφflat hf, fun g =>

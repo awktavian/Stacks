@@ -1,6 +1,7 @@
 module
 
-public import StacksFrontier.AlgebraicGeometry.FormalGeometry.DerivedCompletionRinged.LocalizationDerivedAdjunction
+public import
+  StacksFrontier.AlgebraicGeometry.FormalGeometry.DerivedCompletionRinged.LocalizationDerivedAdjunction
 public import StacksFrontier.AlgebraicGeometry.FormalGeometry.DerivedCompletionRinged.LocalizationPushforwardComplete
 import StacksCore.Tactic.StacksAttribute
 
@@ -38,8 +39,6 @@ adjoint to the derived direct image `Rj_*` of the localization morphism of ringe
 * [Stacks Project, Tag 099J](https://stacks.math.columbia.edu/tag/099J)
 * [Stacks Project, Tag 0A0F](https://stacks.math.columbia.edu/tag/0A0F)
 -/
-
-attribute [local instance] AlgebraicGeometry.RingedSite.isRightAdjoint_ι_isDerivedComplete_overIdeal
 
 @[expose] public noncomputable section
 

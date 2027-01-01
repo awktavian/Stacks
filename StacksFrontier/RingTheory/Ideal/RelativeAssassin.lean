@@ -773,7 +773,7 @@ public theorem solution (R : Type u) (S : Type v) [CommRing R] [CommRing S]
     simp only [Set.mem_ofPred_eq,
       associatedPrimes_fibre (N := N) (PrimeSpectrum.comap (algebraMap R S) q).asIdeal,
       Set.mem_image]
-    refine ⟨fun ⟨J, hJ, hJq⟩ => ⟨⟨J, IsAssociatedPrime.isPrime hJ⟩, hJ, PrimeSpectrum.ext hJq⟩,
+    refine ⟨fun ⟨J, hJ, hJq⟩ => ⟨⟨J, hJ.1⟩, hJ, PrimeSpectrum.ext hJq⟩,
       fun ⟨Q, hQ, hQq⟩ => ⟨Q.asIdeal, hQ, congrArg PrimeSpectrum.asIdeal hQq⟩⟩
   have h2A : Afin ⊆ A := by
     subst hA hAfin

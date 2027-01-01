@@ -112,7 +112,7 @@ there. -/
 theorem exists_fieldValuedPoint_schemePoint_eq (U : BigFppfOver B S hS)
     (x : (BigFppfOver.toScheme B S hS).obj U) :
     ∃ p : FieldValuedPoint B S hS (yoneda.obj U), schemePoint B S hS U p = x := by
-  obtain ⟨K, instK, hK, ρ, hρ⟩ := exists_fieldSpec_at_point B U.left.property x
+  obtain ⟨K, instK, hK, ρ, hρ⟩ := exists_fieldSpec_at_point B U.left.2 x
   exact ⟨{ carrier := K, contained := hK, toBase := ρ ≫ U.hom.hom
            value := Over.homMk (⟨ρ⟩ : B.obj hK ⟶ U.left) (by ext; rfl) }, hρ _⟩
 
@@ -155,7 +155,7 @@ theorem hasCommonExtension_of_schemePoint_eq (U : BigFppfOver B S hS)
       q.siteObject := Over.homMk (⟨cb⟩ : B.obj hΩ ⟶ B.obj q.contained) (by ext; exact hbase)
   refine ⟨{ carrier := Ω, contained := hΩ, toBase := ca ≫ p.toBase
             value := σ ≫ p.value }, ⟨σ, rfl⟩, ⟨τ, ?_⟩⟩
-  change τ ≫ q.value = σ ≫ p.value
+  show τ ≫ q.value = σ ≫ p.value
   ext
   exact hkey.symm
 
@@ -235,7 +235,7 @@ theorem image_pointsToScheme_image_pointsMap {U V : BigFppfOver B S hS} (h : U �
     pointsToScheme B S hS V '' (pointsMap B S hS (yoneda.obj U) (yoneda.map h) '' W) =
       (BigFppfOver.toScheme B S hS).map h '' (pointsToScheme B S hS U '' W) := by
   rw [Set.image_image, Set.image_image]
-  exact Set.image_congr' rfl (pointsToScheme_pointsMap_yoneda B S hS h)
+  exact Set.image_congr' (pointsToScheme_pointsMap_yoneda B S hS h)
 
 /-- For a morphism of the big fppf site of `S`, the induced map on points is closed for the
 point topology exactly when the underlying map of schemes is closed. -/

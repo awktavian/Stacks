@@ -7,8 +7,6 @@ public import Mathlib.CategoryTheory.Abelian.Projective.Extend
 public import StacksFrontier.Homology.TorAmplitude.CanonicalCertificate
 import StacksFrontier.Homology.HomologyColimit
 import StacksCore.Tactic.EgaSgaAttribute
-public import Mathlib.CategoryTheory.Abelian.FunctorCategory
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # The derived tensor product of an arbitrary direct sum
@@ -24,6 +22,9 @@ arbitrary direct sums in its first variable.
 
 ## Main results
 
+* `Stacks.DerivedTensor.homologyFunctor_preservesColimitsOfShape` — homology of complexes
+  commutes with colimits of a shape whose colimits are exact. For a discrete shape, the
+  exactness hypothesis is Grothendieck's axiom AB4.
 * `Stacks.DerivedTensor.isZero_derivedTensorHomology_coprod_single` — the vanishing statement for
   a coproduct of modules.
 * `Stacks.DerivedTensor.isZero_derivedTensorHomology_directSum_single` — the same with the
@@ -54,6 +55,61 @@ theorem isZero_colimit_of_isZero {J : Type*} [Category J] {C : Type*} [Category 
     rw [Category.comp_id, Limits.comp_zero]
     exact (h j).eq_of_src _ _))
 
+/-! ### Homology and exact colimits -/
+
+section Homology
+
+variable {𝒜 : Type*} [Category 𝒜] [Abelian 𝒜]
+
+/-- **Homology of short complexes commutes with exact colimits.** If colimits of shape `J` in `𝒜`
+are exact, the homology of a colimit of short complexes of shape `J` is the colimit of the
+homologies. -/
+theorem shortComplexHomologyFunctor_preservesColimitsOfShape {J : Type*} [Category J]
+    [HasColimitsOfShape J 𝒜] [HasExactColimitsOfShape J 𝒜] :
+    PreservesColimitsOfShape J (ShortComplex.homologyFunctor 𝒜) := by
+  refine ⟨fun {E} => preservesColimit_of_preserves_colimit_cocone
+    (ShortComplex.isColimitColimitCocone E) ?_⟩
+  refine IsColimit.ofIsoColimit
+    ((IsColimit.precomposeHomEquiv (Stacks.HomologyColimit.compHomologyFunctorIso E)
+      (colimit.cocone ((ShortComplex.FunctorEquivalence.inverse J 𝒜).obj E).homology)).symm
+      (colimit.isColimit _))
+    (Cocone.ext (((ShortComplex.FunctorEquivalence.inverse J 𝒜).obj E).mapHomologyIso
+      (colim : (J ⥤ 𝒜) ⥤ 𝒜)).symm (fun j => ?_))
+  set T := (ShortComplex.FunctorEquivalence.inverse J 𝒜).obj E with hT
+  let ι : (evaluation J 𝒜).obj j ⟶ (colim : (J ⥤ 𝒜) ⥤ 𝒜) :=
+    { app := fun X => colimit.ι X j
+      naturality := fun X Y f => by simp }
+  have key : ι.app T.homology = (T.mapHomologyIso ((evaluation J 𝒜).obj j)).inv ≫
+      ShortComplex.homologyMap (T.mapNatTrans ι) ≫ (T.mapHomologyIso colim).hom :=
+    NatTrans.app_homology ι T
+  show ((T.mapHomologyIso ((evaluation J 𝒜).obj j)).hom ≫ ι.app T.homology) ≫
+      (T.mapHomologyIso (colim : (J ⥤ 𝒜) ⥤ 𝒜)).inv
+    = ShortComplex.homologyMap (T.mapNatTrans ι)
+  rw [key]
+  simp
+
+/-- The functor sending a complex to the short complex in degrees `prev i`, `i`, `next i`
+preserves colimits of shape `J`. -/
+theorem shortComplexFunctor_preservesColimitsOfShape {J : Type*} [Category J]
+    [HasColimitsOfShape J 𝒜] {ι : Type*} (c : ComplexShape ι) (i : ι) :
+    PreservesColimitsOfShape J (HomologicalComplex.shortComplexFunctor 𝒜 c i) :=
+  ⟨fun {_} => ⟨fun hs => ⟨ShortComplex.isColimitOfIsColimitπ _
+    (isColimitOfPreserves (HomologicalComplex.eval 𝒜 c _) hs)
+    (isColimitOfPreserves (HomologicalComplex.eval 𝒜 c _) hs)
+    (isColimitOfPreserves (HomologicalComplex.eval 𝒜 c _) hs)⟩⟩⟩
+
+/-- **Homology commutes with exact colimits.** If colimits of shape `J` in `𝒜` are exact, the
+degree-`i` homology functor on complexes preserves colimits of shape `J`. -/
+theorem homologyFunctor_preservesColimitsOfShape {J : Type*} [Category J]
+    [HasColimitsOfShape J 𝒜] [HasExactColimitsOfShape J 𝒜] {ι : Type*} (c : ComplexShape ι)
+    (i : ι) :
+    PreservesColimitsOfShape J (HomologicalComplex.homologyFunctor 𝒜 c i) :=
+  have := shortComplexFunctor_preservesColimitsOfShape (𝒜 := 𝒜) (J := J) c i
+  have := shortComplexHomologyFunctor_preservesColimitsOfShape (𝒜 := 𝒜) (J := J)
+  preservesColimitsOfShape_of_natIso (HomologicalComplex.homologyFunctorIso 𝒜 c i).symm
+
+end Homology
+
 /-! ### Termwise tensor product with a fixed complex -/
 
 variable (A : Type u) [CommRing A]
@@ -76,7 +132,7 @@ theorem tensorComplexRight_preservesColimitsOfShape (J : Type u)
     (P : CochainComplex (ModuleCat.{u} A) ℤ) :
     PreservesColimitsOfShape (Discrete J) (tensorComplexRight A P) :=
   HomologicalComplex.preservesColimitsOfShape_of_eval _ (fun n => by
-    change PreservesColimitsOfShape (Discrete J) (tensorLeft (P.X n))
+    show PreservesColimitsOfShape (Discrete J) (tensorLeft (P.X n))
     infer_instance)
 
 /-! ### The vanishing statement -/
@@ -138,8 +194,8 @@ theorem isZero_derivedTensorHomology_coprod_single {J : Type u} (E : J → Modul
   have hz : ∀ j : J, IsZero (((tensorComplexRight A P).obj (E j)).homology i) := fun j =>
     IsZero.of_iso (h j) (hiso (E j)).symm
   have h1 := tensorComplexRight_preservesColimitsOfShape A J P
-  have h2 := Stacks.HomologyColimit.preservesColimitsOfShape_homologyFunctor
-    (A := ModuleCat.{u} A) (J := Discrete J) (ComplexShape.up ℤ) i
+  have h2 := homologyFunctor_preservesColimitsOfShape (𝒜 := ModuleCat.{u} A)
+    (J := Discrete J) (ComplexShape.up ℤ) i
   let G := tensorComplexRight A P ⋙
     HomologicalComplex.homologyFunctor (ModuleCat.{u} A) (ComplexShape.up ℤ) i
   have hcop : IsZero (G.obj (∐ E)) :=

@@ -17,7 +17,6 @@ public import StacksFrontier.CategoryTheory.Sites.Hypercover.ZeroOver
 public import StacksFrontier.CategoryTheory.Sites.Stack.DescentDataEquivalence
 public import StacksFrontier.CategoryTheory.Sites.Stack.IsomPresheaf
 import StacksCore.Tactic.StacksAttribute
-public import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-!
 # Existence of an object of a gerbe with abelian automorphism sheaves
@@ -266,7 +265,7 @@ private theorem torsor_has_global_section_of_subsingleton_H1
     [HasExt.{x} (Sheaf J AddCommGrpCat.{w'})]
     (H : Sheaf J AddCommGrpCat.{w'}) (F : AbelianTorsor H)
     (hH1 : Subsingleton (Sheaf.H H 1)) :
-    Nonempty (GlobalSections F.val.presheaf) :=
+    Nonempty (GlobalSections F.1.presheaf) :=
   (torsor_class_eq_trivial_iff H F).mp ((torsorIsoClassesEquivH1 H).injective (hH1.elim _ _))
 
 private noncomputable def morPseudoTorsor
@@ -344,7 +343,7 @@ private lemma locally_nonempty_morPresheaf
   intro V
   let a' := p.pullbackFiber a V.hom
   let b' := p.pullbackFiber b V.hom
-  obtain ⟨R, hR, hloc⟩ := hlc a'.val b'.val a'.property b'.property
+  obtain ⟨R, hR, hloc⟩ := hlc a'.1 b'.1 a'.2 b'.2
   refine ⟨(Sieve.overEquiv V).symm R, J.overEquiv_symm_mem_over V R hR, ?_⟩
   intro W f hf
   obtain ⟨x, y, ξ, υ, e, hξ, hυ, he⟩ := hloc f.left hf
@@ -358,11 +357,11 @@ private lemma locally_nonempty_morPresheaf
     Functor.IsStronglyCartesian.isCartesian_of_isStronglyCartesian p f.left υ
   let i₁ : p.pullbackFiber a' f.left ≅
       (Functor.Fiber.mk (IsHomLift.domain_eq p f.left ξ) : p.Fiber W.left) :=
-    Functor.fiberIsoOfCartesian f.left (Functor.IsPreFibered.pullbackMap a'.property f.left) ξ
+    Functor.fiberIsoOfCartesian f.left (Functor.IsPreFibered.pullbackMap a'.2 f.left) ξ
       (Functor.IsPreFibered.pullbackMap.IsCartesian _ _) hξcart
   let i₂ : (Functor.Fiber.mk (IsHomLift.domain_eq p f.left υ) : p.Fiber W.left) ≅
       p.pullbackFiber b' f.left :=
-    Functor.fiberIsoOfCartesian f.left υ (Functor.IsPreFibered.pullbackMap b'.property f.left)
+    Functor.fiberIsoOfCartesian f.left υ (Functor.IsPreFibered.pullbackMap b'.2 f.left)
       hυcart (Functor.IsPreFibered.pullbackMap.IsCartesian _ _)
   let e' : (Functor.Fiber.mk (IsHomLift.domain_eq p f.left ξ) : p.Fiber W.left) ≅
       (Functor.Fiber.mk (IsHomLift.domain_eq p f.left υ) : p.Fiber W.left) :=
@@ -737,7 +736,7 @@ private lemma exists_pair_cochain_of_ext_vanishing
       (FreeAbelianGroup.map (fun t : P.obj V × P.obj V =>
         (P.map f t.1, P.map f t.2)) (FreeAbelianGroup.of (a, c))) = _ at h
     exact (congrArg (fun t : FreeAbelianGroup (P.obj W × P.obj W) => (b.app W).hom t)
-      (FreeAbelianGroup.map_of_apply (f := fun t : P.obj V × P.obj V =>
+      (FreeAbelianGroup.map_of (fun t : P.obj V × P.obj V =>
         (P.map f t.1, P.map f t.2)) (a, c))).symm.trans h
   · intro V a c d
     let t : FreeAbelianGroup (P.obj V × P.obj V) :=

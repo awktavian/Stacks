@@ -55,16 +55,14 @@ theorem hasDualizingModelOn_opensRange_fromSpec_ι (K : DerivedCategory X.Module
     Scheme.Modules.restrictFunctorComp hV.fromSpec U.ι ≪≫
       Functor.isoWhiskerLeft _ (Scheme.Modules.restrictFunctorComp hV.isoSpec.inv V.ι)
   let i₁ := (Functor.mapDerivedCategoryCongr Φ).app K
-  let i₂ := ((Functor.mapDerivedCategoryCompIsoOfCompIso
-      (Iso.refl (Scheme.Modules.restrictFunctor U.ι ⋙
+  let i₂ := ((Functor.mapDerivedCategoryCompIso (Iso.refl (Scheme.Modules.restrictFunctor U.ι ⋙
       Scheme.Modules.restrictFunctor V.ι ⋙
         Scheme.Modules.restrictFunctor hV.isoSpec.inv))).app K).symm
-  let i₃ := ((Functor.mapDerivedCategoryCompIsoOfCompIso
-      (Iso.refl (Scheme.Modules.restrictFunctor V.ι ⋙
+  let i₃ := ((Functor.mapDerivedCategoryCompIso (Iso.refl (Scheme.Modules.restrictFunctor V.ι ⋙
         Scheme.Modules.restrictFunctor hV.isoSpec.inv))).app
       ((Scheme.Modules.restrictFunctor U.ι).mapDerivedCategory.obj K)).symm
   let i₄ := (Scheme.Modules.restrictFunctor hV.isoSpec.inv).mapDerivedCategory.mapIso e
-  let i₅ := (Functor.mapDerivedCategoryCompIsoOfCompIso
+  let i₅ := (Functor.mapDerivedCategoryCompIso
     (Functor.associator _ _ _ ≪≫ Functor.isoWhiskerLeft _ hV.restrictIsoSpecCompIso ≪≫
       Functor.rightUnitor (tilde.functor Γ(U.toScheme, V)))).app ω
   exact i₁ ≪≫ i₂ ≪≫ i₃ ≪≫ i₄ ≪≫ i₅
@@ -79,12 +77,10 @@ theorem isDualizingComplex_of_isDualizingComplex_restrict {K : DerivedCategory X
     IsDualizingComplex K := by
   refine isDualizingComplex_of_hasDualizingModelOn_cover
     (ι := Σ i, {V : (U i).toScheme.Opens // IsAffineOpen V})
-    (fun a => (a.2.property.fromSpec ≫ (U a.1).ι).opensRange)
+    (fun a => (a.2.2.fromSpec ≫ (U a.1).ι).opensRange)
     (fun _ => isAffineOpen_opensRange _)
     (top_unique fun x _ => ?_)
-    (fun a =>
-        hasDualizingModelOn_opensRange_fromSpec_ι K (U a.1) a.2.val a.2.property
-        (h a.1 a.2.val a.2.property))
+    (fun a => hasDualizingModelOn_opensRange_fromSpec_ι K (U a.1) a.2.1 a.2.2 (h a.1 a.2.1 a.2.2))
   have hx : x ∈ ⨆ i, U i := hcov ▸ trivial
   obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp hx
   let y : (U i).toScheme := ⟨x, hi⟩

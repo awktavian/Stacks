@@ -64,18 +64,6 @@ namespace AlgebraicGeometry.Space
 attribute [local instance]
   AlgebraicGeometry.Space.preservesLimitsOfShape_walkingCospan_toScheme
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance hasPullbacks_presheaf_ComponentImmersions
-    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
-    HasPullbacks ((AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_ComponentImmersions
-    {B : AlgebraicGeometry.BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-    {X Y Z : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 private theorem pointsMap_id_point
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (F : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
@@ -286,7 +274,7 @@ private theorem quasiSeparated_of_mono
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {F G : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (f : F ⟶ G) [Mono f] : AlgebraicGeometry.Space.IsQuasiSeparated B S hS f := by
-  change AlgebraicGeometry.Space.IsQuasiCompact B S hS (pullback.diagonal f)
+  show AlgebraicGeometry.Space.IsQuasiCompact B S hS (pullback.diagonal f)
   let : IsIso (pullback.diagonal f) := (pullback.isIso_diagonal_iff f).2 inferInstance
   intro Z hZ hZqc g
   have : IsIso (pullback.fst g (pullback.diagonal f)) := by infer_instance
@@ -351,12 +339,12 @@ private theorem exists_dense_open_factor_through_scheme_of_genericPoint
   let l' : L' ⟶ W' := ObjectProperty.homMk L.ι
   let P := AlgebraicGeometry.AlgebraicSpaces.fiberProduct B S hS g' l'
   have sq := AlgebraicGeometry.AlgebraicSpaces.isPullback_fiberProduct B S hS g' l'
-  let j : P.obj ⟶ Y := pullback.fst g L.ι
-  let k : P.obj ⟶ L.toFunctor := pullback.snd g L.ι
+  let j : P.1 ⟶ Y := pullback.fst g L.ι
+  let k : P.1 ⟶ L.toFunctor := pullback.snd g L.ι
   have hj : AlgebraicGeometry.Space.IsOpenImmersion B S hS j :=
     AlgebraicGeometry.Space.isOpenImmersion_of_isPullback B S hS sq.flip hL.2
   obtain ⟨p, hp, _⟩ := AlgebraicGeometry.Space.exists_point_of_isPullback B S hS sq η ξ hξ.symm
-  have hjdense : DenseRange (AlgebraicGeometry.Space.pointsMap B S hS P.obj j) :=
+  have hjdense : DenseRange (AlgebraicGeometry.Space.pointsMap B S hS P.1 j) :=
     denseRange_of_isGenericPoint_mem_range hη ⟨p, hp⟩
   let :=
     (isOpenSubspace_and_isRepresentable_schematicLocus_of_isAlgebraicSpace B S hS hW.1).2
@@ -372,11 +360,11 @@ private theorem exists_dense_open_factor_through_scheme_of_genericPoint
     exact MorphismProperty.RespectsIso.precomp Q.presheaf e.hom (L.ι ≫ W.ι)
       (immersion_comp B S hS L.ι W.ι hLI
         (closedSubspace_immersion B S hS W.ι hW.2))
-  refine ⟨P.obj, P.property, j, hj, by change Mono (pullback.fst g L.ι); infer_instance,
+  refine ⟨P.1, P.2, j, hj, by change Mono (pullback.fst g L.ι); infer_instance,
     ⟨p, hp⟩, hjdense, U, a, b, hb, ?_⟩
   dsimp only [a, b]
   simp only [Category.assoc, Iso.inv_hom_id_assoc]
-  change (pullback.snd g L.ι ≫ L.ι) ≫ W.ι = j ≫ f
+  show (pullback.snd g L.ι ≫ L.ι) ≫ W.ι = j ≫ f
   rw [← pullback.condition, Category.assoc, hfac]
   rfl
 
@@ -414,7 +402,7 @@ private theorem point_lift_of_schemePoint_mem_range
   let q : AlgebraicGeometry.Space.FieldValuedPoint B S hS (yoneda.obj A) :=
     ⟨p.carrier, p.contained, p.toBase, l⟩
   refine ⟨q.class B S hS (yoneda.obj A), ?_⟩
-  change Quot.mk _ (⟨p.carrier, p.contained, p.toBase, l ≫ k⟩ :
+  show Quot.mk _ (⟨p.carrier, p.contained, p.toBase, l ≫ k⟩ :
     AlgebraicGeometry.Space.FieldValuedPoint B S hS (yoneda.obj T)) = Quot.mk _ p
   rw [hl]
 
@@ -434,15 +422,15 @@ private theorem exists_affine_open_scheme_neighborhood
     obtain ⟨V, hV, hxV, _⟩ := exists_isAffineOpen_mem_and_subset
       (X := X) (x := δ (IsLocalRing.closedPoint p.carrier))
       (U := ⊤) (by trivial)
-    let A₀ : B.Schemes := ⟨V.toScheme, (Scheme.size_coe_opens_le _ V).trans_lt T.left.property⟩
+    let A₀ : B.Schemes := ⟨V.toScheme, (Scheme.size_coe_opens_le _ V).trans_lt T.left.2⟩
     let i₀ : A₀ ⟶ T.left := ObjectProperty.homMk V.ι
     let A : AlgebraicGeometry.BigFppfOver B S hS := Over.mk (i₀ ≫ T.hom)
     let i : A ⟶ T := Over.homMk i₀
     have hi : _root_.AlgebraicGeometry.IsOpenImmersion (G.map i) := by
-      change _root_.AlgebraicGeometry.IsOpenImmersion V.ι
+      show _root_.AlgebraicGeometry.IsOpenImmersion V.ι
       infer_instance
     exact ⟨A, i, hV, hi, point_lift_of_schemePoint_mem_range B S hS i hi p (by
-      change δ (IsLocalRing.closedPoint p.carrier) ∈ Set.range V.ι
+      show δ (IsLocalRing.closedPoint p.carrier) ∈ Set.range V.ι
       exact ⟨⟨_, hxV⟩, rfl⟩)⟩
 
 private theorem exists_affine_open_neighborhood_of_mem_schematicLocus
@@ -478,7 +466,7 @@ private theorem exists_affine_open_neighborhood_of_mem_schematicLocus
       (MorphismProperty.RespectsIso.precomp _ e.hom L.ι hL.2)
   refine ⟨A, j, hA, hj, r, ?_⟩
   rw [pointsMap_comp_point, pointsMap_comp_point, hr]
-  change AlgebraicGeometry.Space.pointsMap B S hS L.toFunctor L.ι
+  show AlgebraicGeometry.Space.pointsMap B S hS L.toFunctor L.ι
     (AlgebraicGeometry.Space.pointsMap B S hS (yoneda.obj T) e.hom
       (AlgebraicGeometry.Space.pointsMap B S hS L.toFunctor e.inv p)) = x
   rw [← pointsMap_comp_point B S hS e.inv e.hom p, e.inv_hom_id, pointsMap_id_point]
@@ -513,34 +501,34 @@ private theorem exists_component_open_factor_through_scheme
   obtain ⟨η, hη⟩ := genericPoint_of_irreducibleComponent C hC
   let E := AlgebraicGeometry.Space.openSubspacesOrderIso B S hS Y hY
   let D := E.symm ⟨componentGenericOpen C, componentGenericOpen_isOpen C⟩
-  have hD : AlgebraicGeometry.Space.IsOpenSubspace B S hS D.val := D.property
-  let := AlgebraicGeometry.Space.pointTopology B S hS D.val.toFunctor
-  let e := AlgebraicGeometry.Space.pointsMap B S hS D.val.toFunctor D.val.ι
+  have hD : AlgebraicGeometry.Space.IsOpenSubspace B S hS D.1 := D.2
+  let := AlgebraicGeometry.Space.pointTopology B S hS D.1.toFunctor
+  let e := AlgebraicGeometry.Space.pointsMap B S hS D.1.toFunctor D.1.ι
   have hE : Set.range e = componentGenericOpen C := by
     rw [← AlgebraicGeometry.Space.openSubspacesOrderIso_apply B S hS Y hY D]
-    exact congrArg (fun U : Opens (AlgebraicGeometry.Space.points B S hS Y) => U.carrier)
+    exact congrArg (fun U : Opens (AlgebraicGeometry.Space.points B S hS Y) => U.1)
       (E.apply_symm_apply _)
   have he : Topology.IsEmbedding e :=
-    AlgebraicGeometry.Space.isEmbedding_pointsMap_of_isImmersion B S hS hY D.val.ι
-      (immersion_of_openImmersion B S hS D.val.ι hD.2)
+    AlgebraicGeometry.Space.isEmbedding_pointsMap_of_isImmersion B S hS hY D.1.ι
+      (immersion_of_openImmersion B S hS D.1.ι hD.2)
   obtain ⟨η', hη'⟩ : η ∈ Set.range e := hE ▸ genericPoint_mem_componentGenericOpen C hC hη
   have hηgeneric : IsGenericPoint η'
-      (Set.univ : Set (AlgebraicGeometry.Space.points B S hS D.val.toFunctor)) := by
+      (Set.univ : Set (AlgebraicGeometry.Space.points B S hS D.1.toFunctor)) := by
     rw [isGenericPoint_def, he.closure_eq_preimage_closure_image, Set.image_singleton,
       hη', hη.def]
     exact Set.eq_univ_of_forall fun x =>
       componentGenericOpen_subset C (hE ▸ Set.mem_range_self x)
-  let : TopologicalSpace.NoetherianSpace (AlgebraicGeometry.Space.points B S hS D.val.toFunctor) :=
+  let : TopologicalSpace.NoetherianSpace (AlgebraicGeometry.Space.points B S hS D.1.toFunctor) :=
     he.isInducing.noetherianSpace
-  have hDqc : AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS D.val.toFunctor :=
+  have hDqc : AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS D.1.toFunctor :=
     (AlgebraicGeometry.Space.isQuasiCompactSpace_iff_compactSpace_points
-      B S hS D.val.toFunctor hD.1).2
+      B S hS D.1.toFunctor hD.1).2
       inferInstance
   have hq := AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace
-    B S hS hZ hX hXqs hDqc (D.val.ι ≫ f)
+    B S hS hZ hX hXqs hDqc (D.1.ι ≫ f)
   obtain ⟨P, hP, j, hj, hjmono, hηP, hjdense, U, a, b, hb, hfac⟩ :=
     exists_dense_open_factor_through_scheme_of_genericPoint B S hS hZ
-      (D.val.ι ≫ f) hD.1 hX hXqs hq η' hηgeneric
+      (D.1.ι ≫ f) hD.1 hX hXqs hq η' hηgeneric
   let := AlgebraicGeometry.Space.pointTopology B S hS P
   let : Mono j := hjmono
   obtain ⟨p, hp⟩ := hηP
@@ -550,9 +538,9 @@ private theorem exists_component_open_factor_through_scheme
     rw [isGenericPoint_def, hjEmb.closure_eq_preimage_closure_image, Set.image_singleton,
       hp, hηgeneric.def, Set.preimage_univ]
   let q := AlgebraicGeometry.Space.pointsMap B S hS P j
-  have hcomp : AlgebraicGeometry.Space.pointsMap B S hS P (j ≫ D.val.ι) = e ∘ q :=
-    funext (pointsMap_comp_point B S hS j D.val.ι)
-  refine ⟨P, hP, j ≫ D.val.ι, openImmersion_comp B S hS j D.val.ι hj hD.2, inferInstance,
+  have hcomp : AlgebraicGeometry.Space.pointsMap B S hS P (j ≫ D.1.ι) = e ∘ q :=
+    funext (pointsMap_comp_point B S hS j D.1.ι)
+  refine ⟨P, hP, j ≫ D.1.ι, openImmersion_comp B S hS j D.1.ι hj hD.2, inferInstance,
     ⟨p, hpgen⟩, ⟨?_, ?_⟩, U, a, b, hb, ?_⟩
   · rw [hcomp, ← hE]
     exact Set.range_comp_subset_range q e
@@ -631,11 +619,11 @@ private theorem exists_affineSpace_immersion_of_affine_open_factorization
     AlgebraicGeometry.Etale.instIsMultiplicativeScheme
   let : Q.IsMultiplicative := {
     id_mem A := by
-      change Etale (T.map (𝟙 A))
+      show Etale (T.map (𝟙 A))
       rw [T.map_id]
       infer_instance
     comp_mem g h hg hh := by
-      change Etale (T.map (g ≫ h))
+      show Etale (T.map (g ≫ h))
       rw [T.map_comp]
       let : Etale (T.map g) := hg
       let : Etale (T.map h) := hh
@@ -730,11 +718,11 @@ private theorem exists_immersion_affineSpaceOver_of_scheme_immersion
     hprod.isoPullback ≪≫ hAff.isoPullback.symm
   have he : e.inv ≫ T.map (prod.fst : H ⟶ U) =
       (AffineSpace.over (ULift.{u} (Fin n)) (T.obj U)).hom := by
-    change (hAff.isoPullback.hom ≫ hprod.isoPullback.inv) ≫ _ = _
+    show (hAff.isoPullback.hom ≫ hprod.isoPullback.inv) ≫ _ = _
     rw [Category.assoc, IsPullback.isoPullback_inv_fst, IsPullback.isoPullback_hom_fst]
   let m : A ⟶ H := Over.homMk (ObjectProperty.homMk (i ≫ e.inv)) (by
     apply ObjectProperty.hom_ext
-    change (i ≫ e.inv) ≫ H.hom.hom = A.hom.hom
+    show (i ≫ e.inv) ≫ H.hom.hom = A.hom.hom
     have hh : H.hom.hom = T.map (prod.fst : H ⟶ U) ≫ U.hom.hom :=
       congrArg (fun g => g.hom) (Over.w (prod.fst : H ⟶ U)).symm
     rw [hh, ← Category.assoc, Category.assoc i, he, hifac]
@@ -742,13 +730,13 @@ private theorem exists_immersion_affineSpaceOver_of_scheme_immersion
   have hm : m ≫ prod.fst = a := by
     apply Over.OverMorphism.ext
     apply ObjectProperty.hom_ext
-    change (i ≫ e.inv) ≫ T.map (prod.fst : H ⟶ U) = T.map a
+    show (i ≫ e.inv) ≫ T.map (prod.fst : H ⟶ U) = T.map a
     rw [Category.assoc, he, hifac]
   let Q := MorphismProperty.inverseImage (@AlgebraicGeometry.IsImmersion.{u}) T
   have : Q.IsStableUnderBaseChange := inverseImage_toScheme_isStableUnderBaseChange B S hS _
   have hmi : AlgebraicGeometry.Space.IsImmersion B S hS (yoneda.map m) := by
     apply MorphismProperty.relative_map (P := Q)
-    change _root_.AlgebraicGeometry.IsImmersion (i ≫ e.inv)
+    show _root_.AlgebraicGeometry.IsImmersion (i ≫ e.inv)
     let := hi
     infer_instance
   let eR := (restrictedYonedaIso F).app E
@@ -757,7 +745,7 @@ private theorem exists_immersion_affineSpaceOver_of_scheme_immersion
   let d : yoneda.obj H ≅ AlgebraicGeometry.Space.affineSpaceOver B S hS (yoneda.obj U) n :=
     c ≪≫ prod.mapIso (Iso.refl _) eR.symm
   have hd : d.hom ≫ prod.fst = yoneda.map (prod.fst : H ⟶ U) := by
-    change (prodComparison yoneda U E ≫ prod.map (𝟙 _) eR.inv) ≫ prod.fst = _
+    show (prodComparison yoneda U E ≫ prod.map (𝟙 _) eR.inv) ≫ prod.fst = _
     simp
   let q : AlgebraicGeometry.Space.affineSpaceOver B S hS (yoneda.obj U) n ⟶
       AlgebraicGeometry.Space.affineSpaceOver B S hS X n := prod.map b (𝟙 _)

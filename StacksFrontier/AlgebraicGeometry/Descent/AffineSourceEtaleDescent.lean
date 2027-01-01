@@ -97,11 +97,11 @@ theorem BigFppfOver.exists_affine_surjective_etale_refinement
     BigFppfOver.exists_affineOpen_restrict B S hS c U
   -- the images of the affine opens of the source cover the affine base
   have hopen : ∀ U : ((BigFppfOver.toScheme B S hS).obj c).affineOpens,
-      IsOpen (Q.base '' (U.val : Set ((BigFppfOver.toScheme B S hS).obj c))) :=
-    fun U => Q.isOpenMap _ U.val.is_open'
+      IsOpen (Q.base '' (U.1 : Set ((BigFppfOver.toScheme B S hS).obj c))) :=
+    fun U => Q.isOpenMap _ U.1.2
   have hsub : (Set.univ : Set ((BigFppfOver.toScheme B S hS).obj a)) ⊆
       ⋃ U : ((BigFppfOver.toScheme B S hS).obj c).affineOpens,
-        Q.base '' (U.val : Set ((BigFppfOver.toScheme B S hS).obj c)) := by
+        Q.base '' (U.1 : Set ((BigFppfOver.toScheme B S hS).obj c)) := by
     intro x _
     obtain ⟨y, hy⟩ := Surjective.surj (f := Q) x
     have hy' : y ∈ (⊤ : ((BigFppfOver.toScheme B S hS).obj c).Opens) := trivial
@@ -111,36 +111,36 @@ theorem BigFppfOver.exists_affine_surjective_etale_refinement
   obtain ⟨t, ht⟩ := (CompactSpace.isCompact_univ
     (X := ((BigFppfOver.toScheme B S hS).obj a))).elim_finite_subcover _ hopen hsub
   -- the finitely many chosen affine opens, as a family indexed by a type in `Type u`
-  have _ : ∀ U : {U // U ∈ t}, IsAffine ((BigFppfOver.toScheme B S hS).obj (V U.val)) :=
-    fun U => hVaff U.val
+  have _ : ∀ U : {U // U ∈ t}, IsAffine ((BigFppfOver.toScheme B S hS).obj (V U.1)) :=
+    fun U => hVaff U.1
   have _ : MorphismProperty.RespectsIso (@Surjective.{u}) :=
     MorphismProperty.IsStableUnderBaseChange.respectsIso
   have _ : MorphismProperty.RespectsIso (@Etale.{u}) :=
     MorphismProperty.IsStableUnderBaseChange.respectsIso
   obtain ⟨c', inj, e, he, hdesc⟩ :=
     BigFppfOver.exists_coproduct_of_mk_le_aleph0 (σ := {U // U ∈ t})
-      (Cardinal.mk_le_aleph0) (fun U => V U.val)
-  obtain ⟨p, hp⟩ := hdesc (fun U => u U.val)
+      (Cardinal.mk_le_aleph0) (fun U => V U.1)
+  obtain ⟨p, hp⟩ := hdesc (fun U => u U.1)
   -- the underlying morphism of the refinement, read through the coproduct
   have key : e.hom ≫ (BigFppfOver.toScheme B S hS).map (p ≫ q) =
       Sigma.desc fun U : {U // U ∈ t} =>
-        (BigFppfOver.toScheme B S hS).map (u U.val) ≫ Q := by
+        (BigFppfOver.toScheme B S hS).map (u U.1) ≫ Q := by
     refine Sigma.hom_ext _ _ fun U => ?_
-    rw [← Category.assoc, he U, Sigma.ι_comp_desc, Functor.map_comp, ← Category.assoc,
+    rw [← Category.assoc, he U, Sigma.ι_desc, Functor.map_comp, ← Category.assoc,
       ← Functor.map_comp, hp U]
   have hrange : ∀ U : {U // U ∈ t},
-      Q.base '' (U.val.val : Set ((BigFppfOver.toScheme B S hS).obj c)) ⊆
-        Set.range ((BigFppfOver.toScheme B S hS).map (u U.val) ≫ Q) := by
+      Q.base '' (U.1.1 : Set ((BigFppfOver.toScheme B S hS).obj c)) ⊆
+        Set.range ((BigFppfOver.toScheme B S hS).map (u U.1) ≫ Q) := by
     intro U x hx
     obtain ⟨y, hyU, rfl⟩ := hx
-    have hy : y ∈ Set.range ((BigFppfOver.toScheme B S hS).map (u U.val)) := by
-      rw [hurange U.val]; exact hyU
+    have hy : y ∈ Set.range ((BigFppfOver.toScheme B S hS).map (u U.1)) := by
+      rw [hurange U.1]; exact hyU
     obtain ⟨z, hz⟩ := hy
     exact ⟨z, by rw [Scheme.Hom.comp_apply, hz]⟩
   have hc'aff : IsAffine ((BigFppfOver.toScheme B S hS).obj c') := IsAffine.of_isIso e.inv
   -- a property invariant under isomorphisms may be checked on the coproduct description
   have transfer : ∀ (P : MorphismProperty Scheme.{u}) [P.RespectsIso],
-      P (Sigma.desc fun U : {U // U ∈ t} => (BigFppfOver.toScheme B S hS).map (u U.val) ≫ Q) →
+      P (Sigma.desc fun U : {U // U ∈ t} => (BigFppfOver.toScheme B S hS).map (u U.1) ≫ Q) →
         P ((BigFppfOver.toScheme B S hS).map (p ≫ q)) := fun P _ h => by
     rw [← key] at h
     exact (MorphismProperty.cancel_left_of_respectsIso P e.hom _).mp h
@@ -151,7 +151,7 @@ theorem BigFppfOver.exists_affine_surjective_etale_refinement
   · have _ : IsZariskiLocalAtSource (@Etale.{u}) :=
       HasRingHomProperty.instIsZariskiLocalAtSource (Q := RingHom.Etale)
     refine IsZariskiLocalAtSource.sigmaDesc fun U => ?_
-    have _ := hu U.val
+    have _ := hu U.1
     infer_instance
   · have _ : IsAffineHom ((BigFppfOver.toScheme B S hS).map (p ≫ q)) := inferInstance
     infer_instance

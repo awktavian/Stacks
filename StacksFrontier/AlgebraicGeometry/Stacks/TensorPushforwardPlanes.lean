@@ -143,7 +143,7 @@ lemma not_X_zero_dvd_X_one : ¬ (X 0 : MvPolynomial (Fin 2) k) ∣ X 1 := by
 lemma algebraMap_puncturedPlane_bijective :
     Function.Bijective (algebraMap (MvPolynomial (Fin 2) k)
       ((Spec.structureSheaf (MvPolynomial (Fin 2) k)).obj.obj (op (puncturedPlane k)))) := by
-  let := UniqueFactorizationMonoid.strongNormalizationMonoid (α := MvPolynomial (Fin 2) k)
+  let := UniqueFactorizationMonoid.normalizationMonoid (α := MvPolynomial (Fin 2) k)
   refine Stacks.PicardUFD.algebraMap_bijective_two_basicOpens _ (X 0) (X 1)
     (X_ne_zero (R := k) (σ := Fin 2) 0) (X_ne_zero (R := k) (σ := Fin 2) 1) ?_
   intro p hp hp'
@@ -151,7 +151,7 @@ lemma algebraMap_puncturedPlane_bijective :
   have hp1 := UniqueFactorizationMonoid.dvd_of_mem_normalizedFactors hp'
   have hprime := UniqueFactorizationMonoid.prime_of_normalized_factor p hp
   have hassoc : Associated p (X 0) :=
-    hprime.associated_of_dvd (prime_X (σ := Fin 2) (R := k) (i := 0)) hp0
+    hprime.associated_of_dvd (X_prime (σ := Fin 2) (R := k) (i := 0)) hp0
   exact not_X_zero_dvd_X_one k (hassoc.symm.dvd.trans hp1)
 
 /-- The identification `k[s, t] ≅ Γ(𝔸² ∖ {0}, 𝒪)`. -/

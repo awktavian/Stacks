@@ -114,7 +114,7 @@ namespace AlgebraicGeometry
 
 /-- The ringed topos `(S_Zar, 𝒪_S)` of a scheme: the small Zariski site of `S`, presented by
 the opens of its underlying space, together with the structure sheaf `𝒪_S`. -/
-public def Scheme.zariskiRingedTopos (S : Scheme.{u}) : RingedSite.{u, u, u} where
+public def Scheme.zariskiRingedTopos (S : Scheme.{u}) : RingedTopos.{u, u, u} where
   C := S.Opens
   J := Opens.grothendieckTopology ↥S
   O := S.sheaf
@@ -173,7 +173,7 @@ public theorem sieve₀_mem_baseTopology_of_isOpenImmersion (τ : SiteKind) {X :
       Scheme.presieve₀_mem_precoverage_iff]
     exact ⟨hsurj, fun i => hP _ (himm i)⟩
   have hfppf : IsFppfCovering (κ := B.cutoff) ⟨X, E⟩ := by
-    change Presieve.map B.inclusion E.presieve₀ ∈ Scheme.fppfPrecoverage.coverings _
+    show Presieve.map B.inclusion E.presieve₀ ∈ Scheme.fppfPrecoverage.coverings _
     rw [← PreZeroHypercover.presieve₀_map]
     exact key (@Flat.{u} ⊓ @LocallyOfFinitePresentation.{u})
       (fun _ hf => ⟨inferInstance, inferInstance⟩) E rfl
@@ -216,7 +216,7 @@ public theorem sieve₀_opensHypercover_mem_baseTopology (τ : SiteKind) {U : S.
     exact isFppfCovering_opensHypercover B S hS R hR
   exact sieve₀_mem_baseTopology_of_isOpenImmersion B τ _
     ((Scheme.presieve₀_mem_precoverage_iff _).1 hfppf).1
-    (fun i => inferInstanceAs (IsOpenImmersion (S.homOfLE (leOfHom i.down.2.val))))
+    (fun i => inferInstanceAs (IsOpenImmersion (S.homOfLE (leOfHom i.down.2.1))))
 
 /-- The small Zariski site of `S` is cover preserving into each of the five localized
 topologies on the big fppf category over `S`. -/
@@ -230,9 +230,9 @@ public theorem coverPreserving_baseOpensToBig (τ : SiteKind) :
   refine (Sieve.generate_le_iff _ _).2 ?_
   rintro Y g ⟨i⟩
   refine (Sieve.overEquiv_iff _ _).2 ?_
-  refine ⟨i.down.1, i.down.2.val, Over.homMk (𝟙 _) ?_, i.down.2.property, ?_⟩
+  refine ⟨i.down.1, i.down.2.1, Over.homMk (𝟙 _) ?_, i.down.2.2, ?_⟩
   · exact (Category.id_comp _).trans
-      (ObjectProperty.hom_ext _ (S.homOfLE_ι (leOfHom i.down.2.val)).symm)
+      (ObjectProperty.hom_ext _ (S.homOfLE_ι (leOfHom i.down.2.1)).symm)
   · exact Over.OverMorphism.ext (Category.id_comp _).symm
 
 /-- The small Zariski site of `S` is continuous into each of the five localized topologies on
@@ -328,7 +328,7 @@ public instance isIso_basePullbackObjUnitToUnit (τ : SiteKind) :
 
 /-- The ringed topos `((Sch/S)_τ, 𝒪)` of the indicated big site of schemes over `S`: the big
 site together with the sheaf of global functions `T/S ↦ Γ(T, 𝒪_T)`. -/
-public noncomputable def baseRingedTopos (τ : SiteKind) : RingedSite.{u + 1, u, u} where
+public noncomputable def baseRingedTopos (τ : SiteKind) : RingedTopos.{u, u + 1, u} where
   C := BigFppfOver B S hS
   J := baseOverTopology B S hS τ
   O := FibredSite.baseStructureSheaf B S hS τ

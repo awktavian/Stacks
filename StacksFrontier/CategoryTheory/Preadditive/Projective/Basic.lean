@@ -187,6 +187,8 @@ the target functor and `s = Arrow.leftFunc` the source functor.
 
 open CategoryTheory
 
+set_option linter.unusedSectionVars false
+
 variable (𝒜 : Type*) [Category 𝒜] [Abelian 𝒜]
 
 /-- Condition (1): composing `P : 𝒜 ⥤ Arrow 𝒜` with the target functor
@@ -216,7 +218,6 @@ def HasFunctorialProjectiveSurjections : Prop :=
     IsFunctorialProjectiveSurjections₂ 𝒜 P ∧
     IsFunctorialProjectiveSurjections₃ 𝒜 P
 
-omit [Abelian 𝒜] in
 /-- Sanity check: an abelian category with functorial projective surjections
 has enough projectives. For each `A`, `(P.obj A).left` is projective, and
 transporting `(P.obj A).hom` along `(P.obj A).right = A` (from condition (1))

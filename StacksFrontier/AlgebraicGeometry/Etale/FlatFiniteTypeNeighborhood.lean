@@ -131,7 +131,7 @@ theorem isFlatOverAt_pushforward_finite_iff {Z Y S : Scheme.{u}} (i : Z ⟶ Y) [
   let : Module R Mz := Module.compHom _ ((i ≫ q).stalkMap z).hom
   let : Module R My := Module.compHom _ α
   let : IsScalarTower R A Mz := IsScalarTower.of_algebraMap_smul fun r m ↦ by
-    change β (α r) • m = ((i ≫ q).stalkMap z).hom r • m
+    show β (α r) • m = ((i ≫ q).stalkMap z).hom r • m
     rw [Scheme.Hom.stalkMap_comp]
     rfl
   let : IsScalarTower R A My := IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
@@ -140,7 +140,7 @@ theorem isFlatOverAt_pushforward_finite_iff {Z Y S : Scheme.{u}} (i : Z ⟶ Y) [
     rw [← IsScalarTower.algebraMap_smul (R := R) (A := A) (M := My) r (g m),
       ← IsScalarTower.algebraMap_smul (R := R) (A := A) (M := Mz) r m]
     exact g.map_smul _ _⟩
-  change Module.Flat R Mz ↔ Module.Flat R My
+  show Module.Flat R Mz ↔ Module.Flat R My
   exact Module.Flat.equiv_iff (e.toLinearEquiv.restrictScalars R)
 
 /-- Let `i : V ⟶ A` be a closed immersion, let `pr : P ⟶ A` be any morphism, and let the square
@@ -177,47 +177,47 @@ over an affine open `U ⊆ S`, a closed immersion `i : V ⟶ 𝔸`, and a morphi
 finite presentation, with `i ≫ p` the restriction of `f`. -/
 theorem exists_closedImmersion_affineSpace_of_locallyOfFiniteType {X S : Scheme.{u}} (f : X ⟶ S)
     [LocallyOfFiniteType f] (x : X) :
-    ∃ (V : X.affineOpens) (_ : x ∈ V.val) (A : Scheme.{u}) (_ : IsAffine A)
-      (i : V.val.toScheme ⟶ A) (p : A ⟶ S),
-      IsClosedImmersion i ∧ LocallyOfFinitePresentation p ∧ i ≫ p = V.val.ι ≫ f := by
+    ∃ (V : X.affineOpens) (_ : x ∈ V.1) (A : Scheme.{u}) (_ : IsAffine A)
+      (i : V.1.toScheme ⟶ A) (p : A ⟶ S),
+      IsClosedImmersion i ∧ LocallyOfFinitePresentation p ∧ i ≫ p = V.1.ι ≫ f := by
   obtain ⟨U, V, hx, hVU, hft⟩ := exists_affineChart_finiteType f x
-  have hU : IsAffineOpen U.val := U.property
-  have hV : IsAffineOpen V.val := V.property
-  let _ : Algebra Γ(S, U.val) Γ(X, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
-  have : Algebra.FiniteType Γ(S, U.val) Γ(X, V.val) := hft
+  have hU : IsAffineOpen U.1 := U.2
+  have hV : IsAffineOpen V.1 := V.2
+  let _ : Algebra Γ(S, U.1) Γ(X, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
+  have : Algebra.FiniteType Γ(S, U.1) Γ(X, V.1) := hft
   obtain ⟨n, ψ, hψ⟩ := Algebra.FiniteType.iff_quotient_mvPolynomial''.mp hft
-  refine ⟨V, hx, Spec (.of (MvPolynomial (Fin n) Γ(S, U.val))), inferInstance,
+  refine ⟨V, hx, Spec (.of (MvPolynomial (Fin n) Γ(S, U.1))), inferInstance,
     hV.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom ψ.toRingHom),
-    Spec.map (CommRingCat.ofHom (algebraMap Γ(S, U.val) (MvPolynomial (Fin n) Γ(S, U.val)))) ≫
+    Spec.map (CommRingCat.ofHom (algebraMap Γ(S, U.1) (MvPolynomial (Fin n) Γ(S, U.1)))) ≫
       hU.fromSpec, ?_, ?_, ?_⟩
   · exact (MorphismProperty.cancel_left_of_respectsIso @IsClosedImmersion hV.isoSpec.hom
       (Spec.map (CommRingCat.ofHom ψ.toRingHom))).mpr
       (IsClosedImmersion.spec_of_surjective _ hψ)
   · have : LocallyOfFinitePresentation
         (Spec.map (CommRingCat.ofHom
-          (algebraMap Γ(S, U.val) (MvPolynomial (Fin n) Γ(S, U.val))))) := by
+          (algebraMap Γ(S, U.1) (MvPolynomial (Fin n) Γ(S, U.1))))) := by
       rw [LocallyOfFinitePresentation.SpecMap_iff]
       simp only [CommRingCat.hom_ofHom, RingHom.finitePresentation_algebraMap]
       infer_instance
     have : IsOpenImmersion hU.fromSpec := hU.isOpenImmersion_fromSpec
     infer_instance
-  · have hc : ψ.toRingHom.comp (algebraMap Γ(S, U.val) (MvPolynomial (Fin n) Γ(S, U.val))) =
-        (f.appLE U.val V.val hVU).hom := by
+  · have hc : ψ.toRingHom.comp (algebraMap Γ(S, U.1) (MvPolynomial (Fin n) Γ(S, U.1))) =
+        (f.appLE U.1 V.1 hVU).hom := by
       ext r
-      change ψ (algebraMap Γ(S, U.val) (MvPolynomial (Fin n) Γ(S, U.val)) r) =
-        algebraMap Γ(S, U.val) Γ(X, V.val) r
+      show ψ (algebraMap Γ(S, U.1) (MvPolynomial (Fin n) Γ(S, U.1)) r) =
+        algebraMap Γ(S, U.1) Γ(X, V.1) r
       rw [ψ.commutes r]
     calc (hV.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom ψ.toRingHom)) ≫
           Spec.map (CommRingCat.ofHom
-            (algebraMap Γ(S, U.val) (MvPolynomial (Fin n) Γ(S, U.val)))) ≫ hU.fromSpec
+            (algebraMap Γ(S, U.1) (MvPolynomial (Fin n) Γ(S, U.1)))) ≫ hU.fromSpec
         = hV.isoSpec.hom ≫ (Spec.map (CommRingCat.ofHom ψ.toRingHom) ≫
             Spec.map (CommRingCat.ofHom
-              (algebraMap Γ(S, U.val) (MvPolynomial (Fin n) Γ(S, U.val))))) ≫ hU.fromSpec := by
+              (algebraMap Γ(S, U.1) (MvPolynomial (Fin n) Γ(S, U.1))))) ≫ hU.fromSpec := by
           simp [Category.assoc]
-      _ = hV.isoSpec.hom ≫ Spec.map (f.appLE U.val V.val hVU) ≫ hU.fromSpec := by
+      _ = hV.isoSpec.hom ≫ Spec.map (f.appLE U.1 V.1 hVU) ≫ hU.fromSpec := by
           rw [← Spec.map_comp, ← CommRingCat.ofHom_comp, hc]
           simp only [CommRingCat.ofHom_hom]
-      _ = V.val.ι ≫ f := by
+      _ = V.1.ι ≫ f := by
           rw [IsAffineOpen.SpecMap_appLE_fromSpec f hU hV hVU, ← Category.assoc,
             hV.isoSpec_hom_fromSpec]
 
@@ -307,10 +307,10 @@ theorem existsElementaryEtaleNeighborhoodFlatOverAt_of_closedImmersion {X S A : 
     simpa only [Scheme.Hom.comp_apply, hq₀fst, hιxV] using
       hap pullback.condition.symm q₀
   set WQ : (pullback Vo.ι (pullback.fst f b)).Opens := lQ ⁻¹ᵁ W with hWQ
-  have hq₀W : q₀ ∈ WQ := by rw [hWQ]; change lQ q₀ ∈ W; rw [hlQq₀]; exact w.property
+  have hq₀W : q₀ ∈ WQ := by rw [hWQ]; change lQ q₀ ∈ W; rw [hlQq₀]; exact w.2
   set Vout : (pullback f b).Opens :=
     ⟨kQ '' (WQ : Set ↥(pullback Vo.ι (pullback.fst f b))),
-      kQ.isOpenEmbedding.isOpenMap _ WQ.is_open'⟩ with hVout
+      kQ.isOpenEmbedding.isOpenMap _ WQ.2⟩ with hVout
   have hzVout : kQ q₀ ∈ Vout := ⟨q₀, hq₀W, rfl⟩
   set PF : (pullback f b).Modules := (Scheme.Modules.pullback (pullback.fst f b)).obj F with hPF
   have hMaps : kQ ≫ pullback.fst f b = (eIso.hom ≫ gBase) ≫ Vo.ι := by
@@ -357,7 +357,7 @@ theorem existsElementaryEtaleNeighborhoodFlatOverAt_of_closedImmersion {X S A : 
       (hN.congrPoint hpoint) hzfst
   · intro v
     obtain ⟨q, hq, hqv⟩ : (Vout.ι v : ↥(pullback f b)) ∈
-        kQ '' (WQ : Set ↥(pullback Vo.ι (pullback.fst f b))) := v.property
+        kQ '' (WQ : Set ↥(pullback Vo.ι (pullback.fst f b))) := v.2
     have hP : IsFlatOverAt (pullback.snd f b).toLRSHom.toShHom PF (Vout.ι v) :=
       hqv ▸ hFlatQ q hq
     exact isFlatOverAt_of_moduleIso (Vout.ι ≫ pullback.snd f b).toLRSHom.toShHom

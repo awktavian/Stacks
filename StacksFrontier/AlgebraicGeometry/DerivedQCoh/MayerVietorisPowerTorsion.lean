@@ -62,7 +62,7 @@ public theorem adjShiftedHomEquiv_smul (L : B ⥤ C) (R : C ⥤ B) (adj : L ⊣ 
     (x : L.obj (R.obj E) ⟶ F⟦n⟧) :
     Stacks.ExtensionByZero.adjShiftedHomEquiv L R adj E F n (r • x) =
       r • Stacks.ExtensionByZero.adjShiftedHomEquiv L R adj E F n x := by
-  change (adj.unit.app (R.obj E) ≫ R.map (r • x)) ≫ (R.commShiftIso n).hom.app F =
+  show (adj.unit.app (R.obj E) ≫ R.map (r • x)) ≫ (R.commShiftIso n).hom.app F =
     r • ((adj.unit.app (R.obj E) ≫ R.map x) ≫ (R.commShiftIso n).hom.app F)
   rw [R.map_smul, Linear.comp_smul, Linear.smul_comp]
 
@@ -118,11 +118,9 @@ public theorem mvCounitApp_comp_pow_smul_eq_zero (U : Opens X)
     (E F : DerivedCategory (SheafOfModules.{u} O)) (n : ℤ) (a : A) (k : ℕ)
     (α : E ⟶ F⟦n⟧)
     (h : a ^ k • (ShiftedHom.map α (derivedRestriction O U)) = 0) :
-    mvCounitApp O U E ≫ (a ^ k • α) = 0 :=
-  (extensionRestrictionShiftedHomEquiv O U E F n).injective
-    (((extensionRestrictionShiftedHomEquiv_mvCounitApp O U E F n (a ^ k • α)).trans
-      ((ShiftedHom.map_smul (a ^ k) α (derivedRestriction O U)).trans h)).trans
-        (map_zero _).symm)
+    mvCounitApp O U E ≫ (a ^ k • α) = 0 := by
+  refine (extensionRestrictionShiftedHomEquiv O U E F n).injective ?_
+  rw [map_zero, extensionRestrictionShiftedHomEquiv_mvCounitApp, ShiftedHom.map_smul, h]
 
 /-- **The Mayer--Vietoris step of [Stacks, Tag 08EJ].** Let `(X, 𝒪)` be a ringed space covered
 by two opens `U` and `V`, let `A` be a commutative ring acting `A`-linearly on the sheaves of
@@ -142,33 +140,32 @@ public theorem exists_pow_smul_eq_zero_of_cover (U V : Opens X) (hUV : U ⊔ V =
     (hW : ∀ y : ShiftedHom ((derivedRestriction O (U ⊓ V)).obj E)
         ((derivedRestriction O (U ⊓ V)).obj F) (n - 1), ∃ k : ℕ, a ^ k • y = 0) :
     ∃ k : ℕ, a ^ k • α = 0 := by
-  refine hU.elim fun kU hkU => hV.elim fun kV hkV => ?_
+  obtain ⟨kU, hkU⟩ := hU
+  obtain ⟨kV, hkV⟩ := hV
   have hn : n - 1 + 1 = n := by lia
   have h1 := mvCounitApp_comp_pow_smul_eq_zero O U E F n a _ α
     (pow_smul_eq_zero_of_le hkU (le_max_left kU kV))
   have h2 := mvCounitApp_comp_pow_smul_eq_zero O V E F n a _ α
     (pow_smul_eq_zero_of_le hkV (le_max_right kU kV))
-  refine (distinguished_extensionRestriction_triangle O U V hUV
+  obtain ⟨iU, iV, δ, hiU, hiV, htri⟩ := distinguished_extensionRestriction_triangle O U V hUV
     (derivedExtensionRestriction O U) (derivedExtensionRestriction O V)
     (derivedExtensionRestriction O (U ⊓ V))
     (derivedExtensionRestrictionFactorsh O U).inv
     (derivedExtensionRestrictionFactorsh O V).inv
-    (derivedExtensionRestrictionFactorsh O (U ⊓ V)).inv).elim fun iU h =>
-      h.elim fun iV h => h.elim fun δ h => ?_
+    (derivedExtensionRestrictionFactorsh O (U ⊓ V)).inv
   have hex := exact_biprodTriangleShiftedHomδ_shiftedHomRestriction
-    (iU.app E) (iV.app E) (mvCounitApp O U E) (mvCounitApp O V E) (δ.app E) (h.2.2 E) F
+    (iU.app E) (iV.app E) (mvCounitApp O U E) (mvCounitApp O V E) (δ.app E) (htri E) F
     (n - 1) n hn
-  refine ((hex (a ^ (max kU kV) • α)).1 (Prod.ext h1 h2)).elim fun y hy =>
-    (hW (extensionRestrictionShiftedHomEquiv O (U ⊓ V) E F (n - 1) y)).elim fun k hk => ?_
+  obtain ⟨y, hy⟩ := (hex (a ^ (max kU kV) • α)).1 (Prod.ext h1 h2)
+  obtain ⟨k, hk⟩ := hW (extensionRestrictionShiftedHomEquiv O (U ⊓ V) E F (n - 1) y)
   have hky : a ^ k • y = 0 :=
     (extensionRestrictionShiftedHomEquiv O (U ⊓ V) E F (n - 1)).injective
       (((extensionRestrictionShiftedHomEquiv_smul O (U ⊓ V) E F (n - 1) (a ^ k) y).trans
         hk).trans (map_zero _).symm)
+  refine ⟨k + max kU kV, ?_⟩
   have hlin := biprodTriangleShiftedHomδ_smul (A := A) (iU.app E) (iV.app E)
     (mvCounitApp O U E) (mvCounitApp O V E) (δ.app E) F (n - 1) n hn (a ^ k) y
-  exact ⟨k + max kU kV, ((((congrArg (· • α) (pow_add a k (max kU kV))).trans
-    (mul_smul (a ^ k) (a ^ max kU kV) α)).trans (congrArg (a ^ k • ·) hy.symm)).trans
-      hlin.symm).trans ((congrArg _ hky).trans (map_zero _))⟩
+  rw [pow_add, mul_smul, ← hy, ← hlin, hky, map_zero]
 
 end Stacks.PowerTorsion
 

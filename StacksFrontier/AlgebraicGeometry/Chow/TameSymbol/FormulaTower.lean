@@ -132,13 +132,13 @@ theorem normPushforward_eq_tameSymbolFormula (hdim : ringKrullDim R = 1)
         algebraMap D (Localization.AtPrime s.asIdeal)
           (algebraMap R D ((![(x : R), (y : R)] : Fin 2 → R) i)) = u i * π ^ e i) :
     normPushforward hD symb hinj hquot x y =
-      tameSymbolFormula hdim (x : R) (y : R) (isRegular_iff_mem_nonZeroDivisors.mpr x.property)
-        (isRegular_iff_mem_nonZeroDivisors.mpr y.property) := by
+      tameSymbolFormula hdim (x : R) (y : R) (isRegular_iff_mem_nonZeroDivisors.mpr x.2)
+        (isRegular_iff_mem_nonZeroDivisors.mpr y.2) := by
   classical
   have hmem : ∀ i, (![(x : R), (y : R)] : Fin 2 → R) i ∈ nonZeroDivisors R := by
     intro i
     fin_cases i
-    exacts [x.property, y.property]
+    exacts [x.2, y.2]
   have hreg : ∀ s : MaximalSpectrum D, ∃ (π : Localization.AtPrime s.asIdeal)
       (u : Fin 2 → (Localization.AtPrime s.asIdeal)ˣ) (e : Fin 2 → ℕ), IsRegular π ∧ ∀ i,
         algebraMap D (Localization.AtPrime s.asIdeal)
@@ -147,8 +147,7 @@ theorem normPushforward_eq_tameSymbolFormula (hdim : ringKrullDim R = 1)
     obtain ⟨π, u, e, h⟩ := hfac s
     refine exists_isRegular_factorization (fun i ↦ ?_) h
     rw [← IsScalarTower.algebraMap_apply]
-    exact isRegular_iff_mem_nonZeroDivisors.mpr
-        (toExtensionNonZeroDivisor hD s ⟨_, hmem i⟩).property
+    exact isRegular_iff_mem_nonZeroDivisors.mpr (toExtensionNonZeroDivisor hD s ⟨_, hmem i⟩).2
   choose π u e hπ h using hreg
   let Q : TameSymbolPreparation ![(x : R), (y : R)] D :=
     { finite := inferInstance
@@ -192,7 +191,7 @@ theorem exists_factorization_semilocalization {r : ℕ} {a : Fin r → A}
             (algebraMap A (Localization.AtPrime q.asIdeal) (a i))) = u i * π ^ e i := by
   have : (v.asIdeal.under C).IsMaximal := (maximalSpectrumSigmaEquiv B C ⟨q, v⟩).isMaximal
   have : ((v.asIdeal.under C).under B').IsMaximal :=
-    Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := B') _
+    Ideal.isMaximal_comap_of_isIntegral_of_isMaximal _
   let g : Localization.AtPrime ((v.asIdeal.under C).under B') →+*
       Localization.AtPrime (v.asIdeal.under C) :=
     Localization.localRingHom _ (v.asIdeal.under C) (algebraMap B' C) rfl
@@ -249,7 +248,7 @@ theorem ringKrullDim_localizationAtPrime_eq_one (hdim : ringKrullDim A = 1)
     have : IsArtinianRing (Localization.AtPrime q.asIdeal) :=
       IsNoetherianRing.isArtinianRing_of_krullDimLE_zero
     have hu := IsArtinianRing.isUnit_of_mem_nonZeroDivisors
-      (toExtensionNonZeroDivisor hass q ⟨t, ht⟩).property
+      (toExtensionNonZeroDivisor hass q ⟨t, ht⟩).2
     exact (mem_maximalIdeal t).mp htm (isUnit_of_map_unit (algebraMap A _) t hu)
   induction h : ringKrullDim (Localization.AtPrime q.asIdeal) using WithBot.recBotCoe with
   | bot => rw [h] at h0; exact absurd bot_le h0
@@ -267,7 +266,7 @@ theorem isRegular_algebraMap_localizationAtPrime (hdim : ringKrullDim A = 1)
     (ha : IsRegular a) : IsRegular (algebraMap A (Localization.AtPrime q.asIdeal) a) :=
   have : Ring.KrullDimLE 1 A := krullDimLE_one_of_ringKrullDim_eq_one hdim
   isRegular_iff_mem_nonZeroDivisors.mpr
-    (toExtensionNonZeroDivisor hass q ⟨a, isRegular_iff_mem_nonZeroDivisors.mp ha⟩).property
+    (toExtensionNonZeroDivisor hass q ⟨a, isRegular_iff_mem_nonZeroDivisors.mp ha⟩).2
 
 /-- **Stacks 0EAT.** Let `(A, 𝔪)` be a Noetherian local ring of dimension one, let `A ⊆ B` be a
 finite ring extension with `B / A` annihilated by a power of `𝔪` and `𝔪` not an associated prime
@@ -360,6 +359,12 @@ theorem tameSymbolFormula_eq_finprod_norm (hdim : ringKrullDim A = 1)
         (Localization.AtPrime (s.asIdeal.under (TorsionCommonRefinement A B E.extension))) :=
     fun q s ↦ Localization.AtPrime.algebraOfLiesOver q.asIdeal
       (s.asIdeal.under (TorsionCommonRefinement A B E.extension))
+  have hLies : ∀ (q : MaximalSpectrum B)
+      (s : MaximalSpectrum (Localization (Algebra.algebraMapSubmonoid
+        (TorsionCommonRefinement A B E.extension) q.asIdeal.primeCompl))),
+      Localization.AtPrime.IsLiesOverAlgebra q.asIdeal
+        (s.asIdeal.under (TorsionCommonRefinement A B E.extension)) :=
+    fun _ _ ↦ ⟨rfl⟩
   obtain ⟨t, htm, ht⟩ :=
     exists_mem_maximalIdeal_mem_nonZeroDivisors (not_isAssociatedPrime_self hinj hass)
   have hfibre : ∀ q : MaximalSpectrum B,

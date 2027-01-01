@@ -25,8 +25,7 @@ inverse image of the ideal sheaf of `Z`: the second assertion of Stacks tag 0FUT
 
 ## The argument
 
-It runs along the four steps of
-`StacksFrontier/AlgebraicGeometry/Blowup/SmoothCentre.lean`, with the
+It runs along the four steps of `StacksFrontier/AlgebraicGeometry/Blowup/SmoothCentre.lean`, with the
 local model supplied by Stacks tag 0H1H (`Stacks.MoreMorphisms.exceptionalDivisor_smooth_of_pos`)
 and the base-change squares by `AlgebraicGeometry.exists_isPullback_exceptionalDivisor_comap`,
 which lifts flat base change of the blowup to its exceptional divisor. One step is shorter: there
@@ -149,13 +148,13 @@ theorem smooth_exceptionalDivisor_coordinateSubspaceEmbedding (S : Scheme.{u}) (
       blowUpToBase (coordinateSubspaceEmbedding S m n).ker ≫
       (AffineSpace.over (ULift.{u} (Fin (m + n))) S).hom) := by
   refine IsZariskiLocalAtTarget.of_iSup_eq_top (P := @Smooth)
-    (fun V : S.affineOpens => V.val) (iSup_affineOpens_eq_top S) fun V => ?_
-  obtain ⟨e, hsq⟩ := exists_isPullback_exceptionalDivisor_ker_over S V.val m n
-  have : IsAffine V.val.toScheme := V.property
+    (fun V : S.affineOpens => V.1) (iSup_affineOpens_eq_top S) fun V => ?_
+  obtain ⟨e, hsq⟩ := exists_isPullback_exceptionalDivisor_ker_over S V.1 m n
+  have : IsAffine V.1.toScheme := V.2
   refine (MorphismProperty.arrow_mk_iso_iff (P := @Smooth) ?_).mp
-    (smooth_exceptionalDivisor_coordinateSubspaceEmbedding_of_isAffine V.val.toScheme m n)
-  exact Arrow.isoMk (hsq.isoIsPullback _ _ (isPullback_morphismRestrict _ V.val)) (Iso.refl _)
-    (hsq.isoIsPullback_hom_fst _ _ (isPullback_morphismRestrict _ V.val))
+    (smooth_exceptionalDivisor_coordinateSubspaceEmbedding_of_isAffine V.1.toScheme m n)
+  exact Arrow.isoMk (hsq.isoIsPullback _ _ (isPullback_morphismRestrict _ V.1)) (Iso.refl _)
+    (hsq.isoIsPullback_hom_fst _ _ (isPullback_morphismRestrict _ V.1))
 
 /-- Smoothness of the exceptional divisor over an open on which the closed immersion is the inverse
 image of the coordinate subspace along an étale chart. -/

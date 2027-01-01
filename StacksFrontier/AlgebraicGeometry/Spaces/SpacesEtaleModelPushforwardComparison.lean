@@ -65,13 +65,6 @@ Passing to left adjoints gives the comparison of the inverse images.
 * [Stacks Project, Tag 03D2](https://stacks.math.columbia.edu/tag/03D2)
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Stacks.DenseSubsiteModules
@@ -174,13 +167,13 @@ end PushforwardRestrictScalars
 /-- The comparison of Stacks 03G1 from the small étale site of `Z` to the model of its
 spaces-étale site. -/
 abbrev spacesEtaleModelChart (Z : AlgebraicSpaces B S hS) :
-    SmallEtale B S hS Z.obj ⥤ SmallModel.{u} (SpacesEtale B S hS Z) :=
+    SmallEtale B S hS Z.1 ⥤ SmallModel.{u} (SpacesEtale B S hS Z) :=
   comparisonFunctor B S hS Z ⋙ (equivSmallModel.{u} (SpacesEtale B S hS Z)).functor
 
 /-- The comparison from the small étale site of `Z` to the model of its spaces-étale site is a
 dense subsite. -/
 instance isDenseSubsite_spacesEtaleModelChart (Z : AlgebraicSpaces B S hS) :
-    (spacesEtaleModelChart B S hS Z).IsDenseSubsite (SmallEtale.topology B S hS Z.obj)
+    (spacesEtaleModelChart B S hS Z).IsDenseSubsite (SmallEtale.topology B S hS Z.1)
       (smallModelTopology B S hS Z) :=
   Functor.isDenseSubsite_comp _ (SpacesEtale.topology B S hS Z) _ _ _
 
@@ -188,9 +181,9 @@ instance isDenseSubsite_spacesEtaleModelChart (Z : AlgebraicSpaces B S hS) :
 étale site, is the structure sheaf of `Z`, as sheaves of commutative rings. -/
 def spacesEtaleModelChartStructureIso (Z : AlgebraicSpaces B S hS) :
     ((spacesEtaleModelChart B S hS Z).sheafPushforwardContinuous CommRingCat.{u}
-        (SmallEtale.topology B S hS Z.obj) (smallModelTopology B S hS Z)).obj
+        (SmallEtale.topology B S hS Z.1) (smallModelTopology B S hS Z)).obj
           (spacesEtaleModelStructureSheaf B S hS Z) ≅
-      structureSheaf B S hS Z.obj Z.property :=
+      structureSheaf B S hS Z.1 Z.2 :=
   (fullyFaithfulSheafToPresheaf _ _).preimageIso
     (Functor.isoWhiskerLeft (comparisonFunctor B S hS Z).op
         (Functor.isoWhiskerRight (NatIso.op (equivSmallModel.{u} (SpacesEtale B S hS Z)).unitIso)
@@ -201,7 +194,7 @@ def spacesEtaleModelChartStructureIso (Z : AlgebraicSpaces B S hS) :
 rings. -/
 def spacesEtaleModelChartRingIso (Z : AlgebraicSpaces B S hS) :
     ((spacesEtaleModelChart B S hS Z).sheafPushforwardContinuous RingCat.{u}
-        (SmallEtale.topology B S hS Z.obj) (smallModelTopology B S hS Z)).obj
+        (SmallEtale.topology B S hS Z.1) (smallModelTopology B S hS Z)).obj
         (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleModelStructureSheaf B S hS Z)) ≅
       structureRingSheaf B S hS Z :=
   (fullyFaithfulSheafToPresheaf _ _).preimageIso
@@ -220,7 +213,7 @@ abbrev smallModelBaseChangeRestriction :
 models is continuous. -/
 instance isContinuous_spacesEtaleModelChart_comp_smallModelBaseChange :
     (spacesEtaleModelChart B S hS Y ⋙ smallModelBaseChange B S hS f).IsContinuous
-      (SmallEtale.topology B S hS Y.obj) (smallModelTopology B S hS X) :=
+      (SmallEtale.topology B S hS Y.1) (smallModelTopology B S hS X) :=
   Functor.isContinuous_comp _ _ _ (smallModelTopology B S hS Y) _
 
 /-- The comparison into the spaces-étale site of `Y`, followed by base change on the spaces-étale
@@ -228,7 +221,7 @@ sites and the equivalence with the model of `X`, is continuous. -/
 instance isContinuous_comparisonFunctor_comp_spacesBaseChange_comp :
     (comparisonFunctor B S hS Y ⋙ (spacesBaseChange B S hS f).functor ⋙
         (equivSmallModel.{u} (SpacesEtale B S hS X)).functor).IsContinuous
-      (SmallEtale.topology B S hS Y.obj) (smallModelTopology B S hS X) :=
+      (SmallEtale.topology B S hS Y.1) (smallModelTopology B S hS X) :=
   haveI : ((spacesBaseChange B S hS f).functor ⋙
       (equivSmallModel.{u} (SpacesEtale B S hS X)).functor).IsContinuous
       (SpacesEtale.topology B S hS Y) (smallModelTopology B S hS X) :=
@@ -250,9 +243,9 @@ def spacesEtaleModelChartBaseChangeIso :
 def spacesEtaleModelChartDirectImageIso :
     smallModelBaseChangeRestriction B S hS f ⋙
         (spacesEtaleModelChart B S hS Y).sheafPushforwardContinuous (Type u)
-          (SmallEtale.topology B S hS Y.obj) (smallModelTopology B S hS Y) ≅
+          (SmallEtale.topology B S hS Y.1) (smallModelTopology B S hS Y) ≅
       (spacesEtaleModelChart B S hS X).sheafPushforwardContinuous (Type u)
-          (SmallEtale.topology B S hS X.obj) (smallModelTopology B S hS X) ⋙
+          (SmallEtale.topology B S hS X.1) (smallModelTopology B S hS X) ⋙
         smallEtaleDirectImage B S hS f :=
   Functor.sheafPushforwardContinuousIso (spacesEtaleModelChartBaseChangeIso B S hS f) _ _ _ ≪≫
     Functor.isoWhiskerLeft
@@ -272,11 +265,11 @@ def spacesEtaleModelSharpPullback :
 structure sheaves with the restricted structure sheaves of the models. -/
 def spacesEtaleModelChartSharp :
     ((spacesEtaleModelChart B S hS Y).sheafPushforwardContinuous RingCat.{u}
-        (SmallEtale.topology B S hS Y.obj) (smallModelTopology B S hS Y)).obj
+        (SmallEtale.topology B S hS Y.1) (smallModelTopology B S hS Y)).obj
         (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleModelStructureSheaf B S hS Y)) ⟶
-      pullbackRingSheaf (SmallEtale.topology B S hS Y.obj) (smallEtaleDirectImage B S hS f)
+      pullbackRingSheaf (SmallEtale.topology B S hS Y.1) (smallEtaleDirectImage B S hS f)
         (((spacesEtaleModelChart B S hS X).sheafPushforwardContinuous RingCat.{u}
-          (SmallEtale.topology B S hS X.obj) (smallModelTopology B S hS X)).obj
+          (SmallEtale.topology B S hS X.1) (smallModelTopology B S hS X)).obj
           (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleModelStructureSheaf B S hS X))) :=
   (spacesEtaleModelChartRingIso B S hS Y).hom ≫ structureSharp B S hS f ≫
     pullbackRingSheafMap _ _ (spacesEtaleModelChartRingIso B S hS X).inv
@@ -285,14 +278,14 @@ def spacesEtaleModelChartSharp :
 section over the base change of an étale chart `V` of `Y`, projected to an étale chart of `X`
 above `X ×_Y V`, is its restriction along the corresponding morphism of the model of `X`. -/
 theorem directImageChartProjection_spacesEtaleModelChartDirectImageIso
-    (V : SmallEtale B S hS Y.obj)
+    (V : SmallEtale B S hS Y.1)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
     (F : Sheaf (smallModelTopology B S hS X) (Type u))
     (y : F.obj.obj (op ((smallModelBaseChange B S hS f).obj
       ((spacesEtaleModelChart B S hS Y).obj V)))) :
     (directImageChartProjection B S hS f V j).app
         (((spacesEtaleModelChart B S hS X).sheafPushforwardContinuous (Type u)
-          (SmallEtale.topology B S hS X.obj) (smallModelTopology B S hS X)).obj F)
+          (SmallEtale.topology B S hS X.1) (smallModelTopology B S hS X)).obj F)
         (((spacesEtaleModelChartDirectImageIso B S hS f).hom.app F).hom.app (op V) y) =
       F.obj.map ((equivSmallModel.{u} (SpacesEtale B S hS X)).functor.map
         (j.hom.unop ≫ (spacesBaseChange B S hS f).functor.map
@@ -301,7 +294,7 @@ theorem directImageChartProjection_spacesEtaleModelChartDirectImageIso
   let H := ((equivSmallModel.{u} (SpacesEtale B S hS X)).functor.sheafPushforwardContinuous
     (Type u) (SpacesEtale.topology B S hS X) (smallModelTopology B S hS X)).obj F
   let z := ((Functor.sheafPushforwardContinuousIso (spacesEtaleModelChartBaseChangeIso B S hS f)
-    (Type u) (SmallEtale.topology B S hS Y.obj) (smallModelTopology B S hS X)).hom.app F).hom.app
+    (Type u) (SmallEtale.topology B S hS Y.1) (smallModelTopology B S hS X)).hom.app F).hom.app
       (op V) y
   have hinv : ((smallToposMorphismTypeU_comparison B S hS f).hom.app H).hom.app (op V)
       (((smallToposMorphismTypeU_comparison B S hS f).inv.app H).hom.app (op V) z) = z :=
@@ -309,21 +302,21 @@ theorem directImageChartProjection_spacesEtaleModelChartDirectImageIso
       ((smallToposMorphismTypeU_comparison B S hS f).inv_hom_id_app H)
   refine (directImageChartProjection_comparison B S hS f V j H _).trans ?_
   refine (congrArg (H.obj.map j.hom) hinv).trans ?_
-  rw [Functor.map_comp, op_comp, Functor.map_comp_apply]
+  rw [Functor.map_comp, op_comp, FunctorToTypes.map_comp_apply]
   rfl
 
 /-- The chart projections of `AlgebraicGeometry.Space.spacesEtaleModelChartSharp` are the
 chartwise pullbacks of regular functions. -/
-theorem directImageChartProjection_spacesEtaleModelChartSharp (V : SmallEtale B S hS Y.obj)
+theorem directImageChartProjection_spacesEtaleModelChartSharp (V : SmallEtale B S hS Y.1)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
     (x : ((spacesEtaleModelChart B S hS Y).sheafPushforwardContinuous RingCat.{u}
-        (SmallEtale.topology B S hS Y.obj) (smallModelTopology B S hS Y)).obj
+        (SmallEtale.topology B S hS Y.1) (smallModelTopology B S hS Y)).obj
         (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleModelStructureSheaf B S hS Y))
           |>.obj.obj (op V)) :
     (directImageChartProjection B S hS f V j).app
-        ((sheafCompose (SmallEtale.topology B S hS X.obj) (forget RingCat.{u})).obj
+        ((sheafCompose (SmallEtale.topology B S hS X.1) (forget RingCat.{u})).obj
           (((spacesEtaleModelChart B S hS X).sheafPushforwardContinuous RingCat.{u}
-            (SmallEtale.topology B S hS X.obj) (smallModelTopology B S hS X)).obj
+            (SmallEtale.topology B S hS X.1) (smallModelTopology B S hS X)).obj
             (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleModelStructureSheaf B S hS X))))
         ((spacesEtaleModelChartSharp B S hS f).hom.app (op V) x) =
       (spacesEtaleModelChartRingIso B S hS X).inv.hom.app j.right
@@ -337,20 +330,20 @@ theorem directImageChartProjection_spacesEtaleModelChartSharp (V : SmallEtale B 
 /-- Pullback of regular functions along the chart morphism of Stacks 03G8, read through the
 global functions of the represented algebraic spaces. -/
 theorem chartPullback_globalFunctionsYonedaEquiv {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (V : SmallEtale B S hS Y.obj)
+    (V : SmallEtale B S hS Y.1)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
     (τ : globalFunctions' B S hS ((SpacesEtale.toSpaces B S hS Y).obj
-      ((comparisonFunctor B S hS Y).obj V)).obj) :
+      ((comparisonFunctor B S hS Y).obj V)).1) :
     chartPullback B S hS f V j
-        (globalFunctionsYonedaEquiv B S hS ((SmallEtale.toOver B S hS Y.obj).obj V) τ) =
-      globalFunctionsYonedaEquiv B S hS ((SmallEtale.toOver B S hS X.obj).obj j.right.unop)
+        (globalFunctionsYonedaEquiv B S hS ((SmallEtale.toOver B S hS Y.1).obj V) τ) =
+      globalFunctionsYonedaEquiv B S hS ((SmallEtale.toOver B S hS X.1).obj j.right.unop)
         (globalFunctionsMap B S hS ((SpacesEtale.toSpaces B S hS X).map j.hom.unop ≫
           (spacesBaseChange B S hS f).projection.app ((comparisonFunctor B S hS Y).obj V)) τ) :=
   (globalFunctionsMap_val_of_yoneda_map_comp B S hS
     ((SpacesEtale.toSpaces B S hS X).map j.hom.unop ≫
       (spacesBaseChange B S hS f).projection.app ((comparisonFunctor B S hS Y).obj V)) τ
-    (idChart B S hS ((SmallEtale.toOver B S hS X.obj).obj j.right.unop))
-    (idChart B S hS ((SmallEtale.toOver B S hS Y.obj).obj V))
+    (idChart B S hS ((SmallEtale.toOver B S hS X.1).obj j.right.unop))
+    (idChart B S hS ((SmallEtale.toOver B S hS Y.1).obj V))
     (chartBaseChangeMap B S hS f V j) (by
       refine (Category.comp_id _).trans ((yoneda_map_chartBaseChangeMap B S hS f V j).trans ?_)
       exact (Category.id_comp _).symm)).symm
@@ -358,7 +351,7 @@ theorem chartPullback_globalFunctionsYonedaEquiv {X Y : AlgebraicSpaces B S hS} 
 /-- **The structure maps agree chartwise**: pulling a regular function back along the morphism of
 models and restricting to an étale chart of `X` above `X ×_Y V` is the chartwise pullback of
 Stacks 03G8. -/
-theorem spacesEtaleModelChartRingIso_hom_map_fSharp (V : SmallEtale B S hS Y.obj)
+theorem spacesEtaleModelChartRingIso_hom_map_fSharp (V : SmallEtale B S hS Y.1)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
     (x : (spacesEtaleModelStructureSheaf B S hS Y).obj.obj
       (op ((spacesEtaleModelChart B S hS Y).obj V))) :
@@ -406,31 +399,31 @@ theorem spacesEtaleModelChartRingIso_hom_map_fSharp (V : SmallEtale B S hS Y.obj
       Category.assoc, h1, Functor.map_comp, Category.assoc, Category.assoc]
     exact congrArg ((SpacesEtale.toSpaces B S hS X).map j.hom.unop ≫ ·) hn
   refine (congrArg (globalFunctionsYonedaEquiv B S hS
-      ((SmallEtale.toOver B S hS X.obj).obj j.right.unop))
+      ((SmallEtale.toOver B S hS X.1).obj j.right.unop))
     (shrinkCommRingPresheaf_map_apply.{u, u + 1} (SpacesEtale.structurePresheaf B S hS X)
       ((equivSmallModel.{u} (SpacesEtale B S hS X)).unitIso.hom.app
         ((comparisonFunctor B S hS X).obj j.right.unop)).op _)).trans ?_
   refine (congrArg (fun t => globalFunctionsYonedaEquiv B S hS
-      ((SmallEtale.toOver B S hS X.obj).obj j.right.unop)
+      ((SmallEtale.toOver B S hS X.1).obj j.right.unop)
       (((SpacesEtale.structurePresheaf B S hS X).map
         ((equivSmallModel.{u} (SpacesEtale B S hS X)).unitIso.hom.app
           ((comparisonFunctor B S hS X).obj j.right.unop)).op).hom t))
     (spacesEtaleModelStructureSheaf_map_apply B S hS X _ _)).trans ?_
   refine (congrArg (fun t => globalFunctionsYonedaEquiv B S hS
-      ((SmallEtale.toOver B S hS X.obj).obj j.right.unop)
+      ((SmallEtale.toOver B S hS X.1).obj j.right.unop)
       (((SpacesEtale.structurePresheaf B S hS X).map
         ((equivSmallModel.{u} (SpacesEtale B S hS X)).unitIso.hom.app
           ((comparisonFunctor B S hS X).obj j.right.unop)).op).hom
         (((SpacesEtale.structurePresheaf B S hS X).map _).hom t)))
     (spacesEtaleModelHom_fSharp_apply B S hS f _ x)).trans ?_
   refine Eq.trans ?_ (congrArg (chartPullback B S hS f V j)
-    (congrArg (globalFunctionsYonedaEquiv B S hS ((SmallEtale.toOver B S hS Y.obj).obj V))
+    (congrArg (globalFunctionsYonedaEquiv B S hS ((SmallEtale.toOver B S hS Y.1).obj V))
       (shrinkCommRingPresheaf_map_apply.{u, u + 1} (SpacesEtale.structurePresheaf B S hS Y)
         ((equivSmallModel.{u} (SpacesEtale B S hS Y)).unitIso.hom.app
           ((comparisonFunctor B S hS Y).obj V)).op x)).symm)
   refine Eq.trans ?_ (chartPullback_globalFunctionsYonedaEquiv B S hS f V j _).symm
   refine congrArg (globalFunctionsYonedaEquiv B S hS
-    ((SmallEtale.toOver B S hS X.obj).obj j.right.unop)) ?_
+    ((SmallEtale.toOver B S hS X.1).obj j.right.unop)) ?_
   refine Eq.trans ?_ ((RingHom.congr_fun (congrArg (fun φ => globalFunctionsMap B S hS φ) E)
     (Shrink.ringEquiv ((SpacesEtale.structurePresheaf B S hS Y).obj
       (op ((equivSmallModel.{u} (SpacesEtale B S hS Y)).inverse.obj
@@ -443,13 +436,13 @@ agree**, read on the small étale site of `Y` through the square
 sets. -/
 theorem spacesEtaleModelChartSharp_compat :
     ((spacesEtaleModelChart B S hS Y).sheafPushforwardContinuous (Type u)
-        (SmallEtale.topology B S hS Y.obj) (smallModelTopology B S hS Y)).map
+        (SmallEtale.topology B S hS Y.1) (smallModelTopology B S hS Y)).map
         ((sheafCompose (smallModelTopology B S hS Y) (forget RingCat.{u})).map
           (spacesEtaleModelSharpPullback B S hS f)) ≫
       (spacesEtaleModelChartDirectImageIso B S hS f).hom.app
         (Sheaf.ringSheaf (Stacks.SheafOfModules.Tensor.ringSheaf
           (spacesEtaleModelStructureSheaf B S hS X))) =
-      (sheafCompose (SmallEtale.topology B S hS Y.obj) (forget RingCat.{u})).map
+      (sheafCompose (SmallEtale.topology B S hS Y.1) (forget RingCat.{u})).map
         (spacesEtaleModelChartSharp B S hS f) := by
   refine Sheaf.hom_ext_sections (fun V x => ?_)
   refine directImageChartProjection_ext B S hS f V.unop _ (fun j => ?_)
@@ -466,8 +459,8 @@ theorem spacesEtaleModelChartSharp_compat :
 the functor of `AlgebraicGeometry.Space.spacesEtaleModelModulesEquiv`, without the detour through
 the small étale model. -/
 abbrev spacesEtaleModelChartModules (Z : AlgebraicSpaces B S hS) :
-    (spacesEtaleModelRingedTopos B S hS Z).Modules ⥤ Modules.{u, u} B S hS Z.obj Z.property :=
-  restrictionModules (SmallEtale.topology B S hS Z.obj) (smallModelTopology B S hS Z)
+    (spacesEtaleModelRingedTopos B S hS Z).Modules ⥤ Modules.{u, u} B S hS Z.1 Z.2 :=
+  restrictionModules (SmallEtale.topology B S hS Z.1) (smallModelTopology B S hS Z)
       (spacesEtaleModelChart B S hS Z)
       (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleModelStructureSheaf B S hS Z)) ⋙
     SheafOfModules.restrictScalars.{u} (spacesEtaleModelChartRingIso B S hS Z).inv
@@ -478,7 +471,7 @@ small étale model. -/
 theorem spacesEtaleModelRingRestrictionIso_inv_eq (Z : AlgebraicSpaces B S hS) :
     (spacesEtaleModelRingRestrictionIso B S hS Z).inv =
       ((smallEtaleModelEquiv B S hS Z).inverse.sheafPushforwardContinuous RingCat.{u}
-        (smallEtaleModelTopology B S hS Z.obj) (SmallEtale.topology B S hS Z.obj)).map
+        (smallEtaleModelTopology B S hS Z.1) (SmallEtale.topology B S hS Z.1)).map
         (spacesEtaleModelChartRingIso B S hS Z).inv :=
   Sheaf.hom_ext (NatTrans.ext (funext fun _ => RingCat.hom_ext (RingHom.ext fun _ => rfl)))
 
@@ -487,9 +480,9 @@ restriction to the small étale model. -/
 def spacesEtaleModelChartRestrictScalarsIso (Z : AlgebraicSpaces B S hS) :
     SheafOfModules.pushforward.{u} (F := (smallEtaleModelEquiv B S hS Z).inverse)
         (𝟙 (((smallEtaleModelEquiv B S hS Z).inverse.sheafPushforwardContinuous RingCat.{u}
-          (smallEtaleModelTopology B S hS Z.obj) (SmallEtale.topology B S hS Z.obj)).obj
+          (smallEtaleModelTopology B S hS Z.1) (SmallEtale.topology B S hS Z.1)).obj
           (((spacesEtaleModelChart B S hS Z).sheafPushforwardContinuous RingCat.{u}
-            (SmallEtale.topology B S hS Z.obj) (smallModelTopology B S hS Z)).obj
+            (SmallEtale.topology B S hS Z.1) (smallModelTopology B S hS Z)).obj
             (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleModelStructureSheaf B S hS Z))))) ⋙
         SheafOfModules.restrictScalars.{u} (spacesEtaleModelRingRestrictionIso B S hS Z).inv ≅
       SheafOfModules.restrictScalars.{u} (spacesEtaleModelChartRingIso B S hS Z).inv ⋙
@@ -502,7 +495,7 @@ def spacesEtaleModelChartRestrictScalarsIso (Z : AlgebraicSpaces B S hS) :
 `AlgebraicGeometry.Space.spacesEtaleModelModulesEquiv`. -/
 def spacesEtaleModelChartModulesRestrictionIso (Z : AlgebraicSpaces B S hS) :
     spacesEtaleModelChartModules B S hS Z ⋙ (smallEtaleModelModulesEquiv B S hS Z).functor ≅
-      moduleRestriction (smallEtaleModelTopology B S hS Z.obj) (smallModelTopology B S hS Z)
+      moduleRestriction (smallEtaleModelTopology B S hS Z.1) (smallModelTopology B S hS Z)
           (spacesEtaleModelComparison B S hS Z)
           (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleModelStructureSheaf B S hS Z)) ⋙
         SheafOfModules.restrictScalars.{u} (spacesEtaleModelRingRestrictionIso B S hS Z).inv :=
@@ -546,13 +539,13 @@ def spacesEtaleModelPushforwardIsoRestriction :
 small étale site, as an inverse image of modules along restriction of sheaves of sets. -/
 def spacesEtaleModelPushforwardRestrictionIso :
     (spacesEtaleModelHom B S hS f).pushforwardTopos ⋙
-        restrictionModules (SmallEtale.topology B S hS Y.obj) (smallModelTopology B S hS Y)
+        restrictionModules (SmallEtale.topology B S hS Y.1) (smallModelTopology B S hS Y)
           (spacesEtaleModelChart B S hS Y)
           (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleModelStructureSheaf B S hS Y)) ≅
       pullbackModuleFunctor (smallModelTopology B S hS Y) (smallModelBaseChangeRestriction B S hS f)
           (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleModelStructureSheaf B S hS X)) ⋙
         SheafOfModules.restrictScalars.{u} (spacesEtaleModelSharpPullback B S hS f) ⋙
-        restrictionModules (SmallEtale.topology B S hS Y.obj) (smallModelTopology B S hS Y)
+        restrictionModules (SmallEtale.topology B S hS Y.1) (smallModelTopology B S hS Y)
           (spacesEtaleModelChart B S hS Y)
           (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleModelStructureSheaf B S hS Y)) :=
   Functor.isoWhiskerRight (spacesEtaleModelPushforwardIsoRestriction B S hS f) _ ≪≫
@@ -587,7 +580,7 @@ def spacesEtaleModelChartModulesPushforwardIso :
       (Functor.associator _ _ _).symm ≪≫
       Functor.isoWhiskerRight
         (Stacks.Sheaves.ToposPullback.pullbackModuleFunctorRestrictScalarsIso
-          (SmallEtale.topology B S hS Y.obj) (smallEtaleDirectImage B S hS f)
+          (SmallEtale.topology B S hS Y.1) (smallEtaleDirectImage B S hS f)
           (spacesEtaleModelChartRingIso B S hS X).inv).symm _ ≪≫
       Functor.associator _ _ _) ≪≫
     (Functor.associator _ _ _).symm
@@ -638,6 +631,7 @@ def spacesEtaleModelModulesPullbackIso :
 
 section Perfect
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 /-- **Stacks 08H6 on the small étale sites**: for a morphism `f : X ⟶ Y` of algebraic spaces,
@@ -645,9 +639,9 @@ the derived pullback `Lf^*` sends perfect objects of `D(𝒪_Y)` to perfect obje
 theorem isPerfect_smallEtaleDerivedModulePullback_of_hasLeftDerivedFunctor
     [(smallEtaleModulePullbackOnHomotopy B S hS f).HasLeftDerivedFunctor
       (smallEtaleModuleQuasiIso B S hS Y)]
-    (K : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
-    (hK : (smallEtaleRingedSite B S hS Y.obj Y.property).IsPerfect K) :
-    (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect
+    (K : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
+    (hK : (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect K) :
+    (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect
       ((smallEtaleDerivedModulePullback B S hS f).obj K) :=
   isPerfect_smallEtaleDerivedModulePullback_of_modelIso B S hS f
     (spacesEtaleModelModulesPullbackIso B S hS f) K hK

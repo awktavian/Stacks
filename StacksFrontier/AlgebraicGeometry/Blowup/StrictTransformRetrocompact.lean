@@ -131,7 +131,7 @@ theorem ideal_strictTransformIdeal (U : (blowUpPullback f ℐ).affineOpens) :
     (strictTransformIdeal f ℐ).ideal U =
       (SheafOfModules.supportedSectionsSubmodule (exceptionalPullbackSet f ℐ)
         (SheafOfModules.unit (blowUpPullback f ℐ).ringCatSheaf)).toSubmodule.obj
-          (Opposite.op U.val) :=
+          (Opposite.op U.1) :=
   ideal_strictTransformIdeal_of_quasiCompact f ℐ U
 
 /-- **Stacks Project, Tag 080D, part (1).** The strict transform of a quasi-coherent module is

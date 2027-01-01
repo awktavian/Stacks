@@ -33,27 +33,30 @@ Stacks 04IP; it is also the functor `j_F⁻¹` used in Stacks 04H0 and 04H1.
 
 ## Main results
 
-In `StacksFrontier.CategoryTheory.Sites.ToposLocalizationSheaf`:
+* `MorphismOfTopoi.overLocalization` (Stacks 04GZ): the localization morphism
+  `j_F : E/F ⟶ E`, as a morphism of topoi, with `j_F⁻¹ = toOver F`.
+* `MorphismOfTopoi.overLocalization_inverseImage_obj` (Stacks 04GZ (1)): `j_F⁻¹` is
+  `H ↦ (H × F ⟶ F)`.
+* `MorphismOfTopoi.overLocalizationShriek` (Stacks 04GZ (2)): `j_{F!}` is the forgetful
+  functor, i.e. `Over.forget F` is left adjoint to `j_F⁻¹`.
 
-* `CategoryTheory.Sheaf.exists_over_equiv_sheaf` (Stacks 04GZ): `Sh(C)/F` is a topos, i.e. is
-  equivalent to the category of sheaves of sets on a small site; the equivalence is
-  `MorphismOfTopoi.sheafOverEquivalence`.
-* `MorphismOfTopoi.sheafOverLocalization` (Stacks 04GZ): the localization morphism
-  `j_F : Sh(C)/F ⟶ Sh(C)`, with `j_F⁻¹ = toOver F` and `j_{F,*}` the constructed
-  `MorphismOfTopoi.overLocalizationPushforward`.
-* `MorphismOfTopoi.sheafOverLocalization_inverseImage_obj` (Stacks 04GZ (1)) and
-  `MorphismOfTopoi.sheafOverLocalizationShriek` (Stacks 04GZ (2)).
-* `MorphismOfTopoi.sheafOverLocalization_isLocalization` (Stacks 04GZ): the triple of adjoints
-  `j_{F!} ⊣ j_F⁻¹ ⊣ j_{F,*}`.
+One assertion of Stacks 04GZ is *not* covered: that `E/F` is again a topos, i.e. that it is
+equivalent to `Sh(D)` for some site `D`.  Stacks proves this by changing sites (Lemma 03CI) so
+that `F` becomes a representable `h_U^#` and then invoking the equivalence
+`Sh(C/U) ≌ Sh(C)/h_U^#` of Lemma 00Y1.
 
-In this file:
+Of those two ingredients, 00Y1 is available as `CategoryTheory.OverShriek.sheafEquivalence`, but
+03CI is not, and it is the one that does the work here: 00Y1 supplies exactly the *representable*
+case `F = h_U^#`, while for general `F` there is no `Sh(C)/F ≌ Sh(D)` without the change of sites.
+Independently, the library has no predicate "is a topos" against which the assertion could be
+stated at all. The statements below are about a morphism of topoi out of the slice category
+`E/F`.
 
-* `MorphismOfTopoi.overLocalization`: the same morphism for any category `E` with finite products
-  and an object `F`, given a right adjoint of `toOver F` (which a general such `E` need not have),
-  with `overLocalization_inverseImage_obj` and `overLocalizationShriek`.
+The pushforward `j_{F,*}` is taken as data, as in Stacks 04H0 and 04IR: a general category with
+finite products need not have a right adjoint to `toOver F` (in a topos it does, by local
+cartesian closedness).
 
-The `@[stacks 04GZ]` registrations are in
-`StacksFrontier.CategoryTheory.Sites.ToposLocalizationSheaf`.
+Tags covered: 04GZ.
 -/
 
 @[expose] public section

@@ -51,7 +51,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- A pairwise isomorphism of a descent datum read on a test space is its restriction. -/
 theorem QuasiCoherentDescent.transitionOn_eq_restrictPullbackIso {I : Type v}
     {X : AlgebraicSpaces B S hS} (Y : I → AlgebraicSpaces B S hS) (f : ∀ i, Y i ⟶ X)
-    (F : ∀ i, Modules.{u, u} B S hS (Y i).obj (Y i).property)
+    (F : ∀ i, Modules.{u, u} B S hS (Y i).1 (Y i).2)
     (φ : ∀ i j, (modulePullback B S hS (QuasiCoherentDescent.pairFst B S hS Y f i j)).obj (F i) ≅
       (modulePullback B S hS (QuasiCoherentDescent.pairSnd B S hS Y f i j)).obj (F j))
     {T : AlgebraicSpaces B S hS} (i j : I) (v : T ⟶ QuasiCoherentDescent.pair B S hS Y f i j)
@@ -180,7 +180,7 @@ theorem exists_tripleLift (i j k : I) {Z : AlgebraicSpaces B S hS}
   have zij₂ : zij ≫ spaceMap (s.overlapSituation.overlapTestSnd (g i) (g j)) =
       vj ≫ baseChangeInclusion s.f (U j) := P.lift_snd _ _ _
   let z₃ := P'.lift zij (vk ≫ baseChangeInclusion s.f (U k)) (by
-    change zij ≫ spaceMap (s.overlapSituation.overlapTestFst (g i) (g j) ≫ g i) = _
+    show zij ≫ spaceMap (s.overlapSituation.overlapTestFst (g i) (g j) ≫ g i) = _
     rw [spaceMap_comp, ← Category.assoc, zij₁, incl i vi, incl k vk, eik])
   have z₃₁ : z₃ ≫ spaceMap (tripleToPair₁₂ g i j k) = zij := P'.lift_fst _ _ _
   have z₃₂ : z₃ ≫ spaceMap (tripleProj₃ g i j k) = vk ≫ baseChangeInclusion s.f (U k) :=
@@ -188,7 +188,7 @@ theorem exists_tripleLift (i j k : I) {Z : AlgebraicSpaces B S hS}
   let w : Z ⟶ s.baseChange (tripleTest g i j k) :=
     (AlgebraicSpaces.isPullback_fiberProduct B S hS s.f (tripleTest g i j k).hom).lift
     (vi ≫ baseChangeProjection s.f (U i)) z₃ (by
-      change _ = z₃ ≫ (spaceMap (tripleToPair₁₂ g i j k) ≫
+      show _ = z₃ ≫ (spaceMap (tripleToPair₁₂ g i j k) ≫
         (spaceMap (s.overlapSituation.overlapTestFst (g i) (g j)) ≫ (U i).hom))
       rw [← Category.assoc, z₃₁, ← Category.assoc, zij₁, Category.assoc, Category.assoc,
         baseChangeProjection_comp])
@@ -242,11 +242,11 @@ theorem exists_tripleLift (i j k : I) {Z : AlgebraicSpaces B S hS}
     rw [Category.assoc, s.overlapSituation.overlapTestComparison_comp_inclusion,
       Category.assoc, baseChangeMap_comp_inclusion, ← Category.assoc, w₂]
     refine (HomSituation.isPullback_schemeSpaceFunctor (g a).left (g b).left).hom_ext ?_ ?_
-    · change (v ≫ _) ≫ spaceMap (s.overlapSituation.overlapTestFst (g a) (g b)) =
+    · show (v ≫ _) ≫ spaceMap (s.overlapSituation.overlapTestFst (g a) (g b)) =
         (z₃ ≫ spaceMap h) ≫ spaceMap (s.overlapSituation.overlapTestFst (g a) (g b))
       rw [Category.assoc, hlf, ← Category.assoc, hva,
         Category.assoc, ← spaceMap_comp, ha]
-    · change (v ≫ _) ≫ spaceMap (s.overlapSituation.overlapTestSnd (g a) (g b)) =
+    · show (v ≫ _) ≫ spaceMap (s.overlapSituation.overlapTestSnd (g a) (g b)) =
         (z₃ ≫ spaceMap h) ≫ spaceMap (s.overlapSituation.overlapTestSnd (g a) (g b))
       rw [Category.assoc, hls, ← Category.assoc, hvb,
         Category.assoc, ← spaceMap_comp, hb]
@@ -274,15 +274,15 @@ to `X_V` are isomorphic, then there is an invertible module `M` on `X_T` with
 theorem exists_isInvertibleModule_glue (hstr : s.StructureSheafMapIso) {T : s.SchemesOver}
     {I : Type v} {U : I → s.SchemesOver} (g : ∀ i, U i ⟶ T)
     (hg : IsFpqcCovering B S hS fun i ↦ (spaceMap (g i)).hom)
-    (R : Modules.{u, u} B S hS (s.baseChange T).obj (s.baseChange T).property)
-    (L : ∀ i, Modules.{u, u} B S hS (s.baseChange (U i)).obj (s.baseChange (U i)).property)
+    (R : Modules.{u, u} B S hS (s.baseChange T).1 (s.baseChange T).2)
+    (L : ∀ i, Modules.{u, u} B S hS (s.baseChange (U i)).1 (s.baseChange (U i)).2)
     (hL : ∀ i, IsInvertibleModule (s.baseChange (U i)) (L i))
     (α : ∀ i, (modulePullback B S hS (baseChangeSection σ hσ (U i))).obj (L i) ≅
       (modulePullback B S hS (spaceMap (g i) ≫ baseChangeSection σ hσ T)).obj R)
     (hcomp : ∀ (i j : I) {V : s.SchemesOver} (a : V ⟶ U i) (b : V ⟶ U j), a ≫ g i = b ≫ g j →
       Nonempty ((modulePullback B S hS (baseChangeMap s.f a)).obj (L i) ≅
         (modulePullback B S hS (baseChangeMap s.f b)).obj (L j))) :
-    ∃ M : Modules.{u, u} B S hS (s.baseChange T).obj (s.baseChange T).property,
+    ∃ M : Modules.{u, u} B S hS (s.baseChange T).1 (s.baseChange T).2,
       IsInvertibleModule (s.baseChange T) M ∧
         ∀ i, Nonempty (L i ≅ (modulePullback B S hS (baseChangeMap s.f (g i))).obj M) := by
   classical

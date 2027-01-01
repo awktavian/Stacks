@@ -104,7 +104,7 @@ theorem chernCap_one_eq_firstChernBivariantClass_cap
     rw [← Category.assoc, ← pullback.condition, Category.comp_id]
   have hk : k = k - 1 + 1 := (Int.sub_add_cancel k 1).symm
   have hcoe : ∀ {l : ℤ} (h : k = l) (x : CycleGroup D (g ≫ sX) k),
-      (cycleGroupDegreeCongr D _ h x).val = x.val := by
+      (cycleGroupDegreeCongr D _ h x).1 = x.1 := by
     rintro l rfl x
     rfl
   have hdeg : ∀ {l : ℤ} (h : k = l) (x : CycleGroup D (pullback.fst (𝟙 X) g ≫ sX) k),

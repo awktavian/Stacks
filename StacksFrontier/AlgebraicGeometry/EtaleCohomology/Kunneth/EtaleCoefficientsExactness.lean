@@ -57,10 +57,6 @@ inverse image of the structure map that is `toSheafify_app_comp_structureMap_app
 * [Stacks Project, Tag 0D7T](https://stacks.math.columbia.edu/tag/0D7T)
 -/
 
-attribute [local instance]
-  Stacks.EtaleCohomology.EtaleCoefficients.hasLeftDerivedFunctor_ringedToposHom
-attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.pullback_isTriangulated
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -152,34 +148,24 @@ theorem isIso_inverseImageStructureMap : IsIso (inverseImageStructureMap Λ f) :
 structure map is an isomorphism, hence flat, and base change is a morphism of sites, so this is
 `AlgebraicGeometry.RingedToposSiteHom.pullbackTopos_preservesFiniteLimits`. -/
 @[sga "4 IV 13.7" "special case"]
-theorem preservesFiniteLimits_pullbackTopos :
+instance preservesFiniteLimits_pullbackTopos :
     PreservesFiniteLimits (ringedToposHom Λ f).pullbackTopos :=
   (ringedToposHom Λ f).pullbackTopos_preservesFiniteLimits (isMorphismOfSites_ringedToposHom Λ f)
     (SheafOfModules.isFlatMapULift_of_isIso _ (isIso_inverseImageStructureMap Λ f))
 
-attribute [local instance]
-  Stacks.EtaleCohomology.EtaleCoefficients.preservesFiniteLimits_pullbackTopos
-
 /-- The pullback of sheaves of `Λ̲`-modules along `f` is right exact, being a left adjoint. -/
-theorem preservesFiniteColimits_pullbackTopos :
+instance preservesFiniteColimits_pullbackTopos :
     PreservesFiniteColimits (ringedToposHom Λ f).pullbackTopos :=
   (ringedToposHom Λ f).pullbackTopos_preservesFiniteColimits
 
 end StructureMap
-
-attribute [local instance]
-  Stacks.EtaleCohomology.EtaleCoefficients.preservesFiniteColimits_pullbackTopos
-
-attribute [local instance]
-  Stacks.EtaleCohomology.EtaleCoefficients.preservesFiniteLimits_pullbackTopos
 
 /-! ### The inverse and direct images on `D(-_étale, Λ)` -/
 
 section Derived
 
 -- `derivedPullback` (`StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPushforward/
--- StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPushforward/
--- AdjunctionForRingedTopoi.lean:394`) is stated for the standard model of the derived category.
+-- StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPushforward/AdjunctionForRingedTopoi.lean:394`) is stated for the standard model of the derived category.
 attribute [local instance] HasDerivedCategory.standard
 
 attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat

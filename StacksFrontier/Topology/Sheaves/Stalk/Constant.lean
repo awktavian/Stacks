@@ -117,11 +117,11 @@ theorem stalkToFiber_cX (y : (constPresheaf X A).stalk x) :
       (ConcreteCategory.hom ((constSheaf X A).presheaf.germ U x m))
         ((ConcreteCategory.hom ((constSheafUnit X A).app (op U))) s) :=
     TopCat.Presheaf.stalkFunctor_map_germ_apply U x m (constSheafUnit X A) s
-  change (ConcreteCategory.hom ((constPresheaf X A).stalkToFiber x))
+  show (ConcreteCategory.hom ((constPresheaf X A).stalkToFiber x))
       ((ConcreteCategory.hom (cX X A x)) ((ConcreteCategory.hom ((constPresheaf X A).germ U x m))
           s)) = _
   rw [hcx]
-  change TopCat.stalkToFiber (TopCat.Presheaf.Sheafify.isLocallyGerm (constPresheaf X A)) x
+  show TopCat.stalkToFiber (TopCat.Presheaf.Sheafify.isLocallyGerm (constPresheaf X A)) x
       ((TopCat.subsheafToTypes (TopCat.Presheaf.Sheafify.isLocallyGerm (constPresheaf X
           A))).presheaf.germ U x m
           ((constSheafUnit X A).app (op U) s)) = _

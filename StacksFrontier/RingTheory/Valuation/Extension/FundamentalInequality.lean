@@ -114,7 +114,7 @@ theorem ValuationRing.sum_ne_zero_and_exists_valuation_eq (A B K L : Type*)
   have hL0 : algebraMap K L (a i₀) ≠ 0 :=
     (map_ne_zero_iff _ (FaithfulSMul.algebraMap_injective K L)).mpr ha0
   set M := v (algebraMap K L (a i₀)) with hM
-  have hMpos : 0 < M := pos_iff_ne_zero.mpr ((Valuation.ne_zero_iff _).mpr hL0)
+  have hMpos : 0 < M := zero_lt_iff.mpr ((Valuation.ne_zero_iff _).mpr hL0)
   set ac : ι → K := fun i => a i / a i₀ with hac
   have hac_le : ∀ i, v (algebraMap K L (ac i)) ≤ 1 := by
     intro i
@@ -185,7 +185,7 @@ theorem Valuation.sum_ne_zero_of_injOn {L Γ : Type*} [DivisionRing L]
   rw [← Finset.add_sum_erase S f hi₀]
   have hlt : v (∑ i ∈ S.erase i₀, f i) < v (f i₀) := by
     apply Valuation.map_sum_lt'
-    · exact pos_iff_ne_zero.mpr ((Valuation.ne_zero_iff v).mpr (hfne i₀ hi₀))
+    · exact zero_lt_iff.mpr ((Valuation.ne_zero_iff v).mpr (hfne i₀ hi₀))
     · intro j hj
       have hjS : j ∈ S := Finset.mem_of_mem_erase hj
       have hjne : j ≠ i₀ := Finset.ne_of_mem_erase hj
@@ -310,7 +310,7 @@ theorem ValuationRing.card_mul_card_le_finrank (A B K L : Type*)
           = QuotientGroup.mk (y₂ : (ValueGroup B L)ˣ) := by
         rw [QuotientGroup.eq]
         simpa [mul_comm] using H.inv_mem hmem
-      exact Subtype.ext (hvs y₁.property y₂.property hqmk)
+      exact Subtype.ext (hvs y₁.2 y₂.2 hqmk)
     exact Valuation.sum_ne_zero_of_injOn v S (fun y => D y * cc y) hSne hfne hinj hSsum
   simpa using hLI.fintype_card_le_finrank
 

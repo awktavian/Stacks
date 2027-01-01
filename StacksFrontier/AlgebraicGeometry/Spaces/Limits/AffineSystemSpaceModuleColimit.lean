@@ -52,11 +52,6 @@ represents, which matches the inverse images coherently
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -71,7 +66,6 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The projection of the cone to a stage, with its source written as the vertex. -/
 abbrev conePr (j : I) : c.pt ⟶ V.obj j := c.π.app j
 
-omit [IsCofiltered I] in
 /-- The projections of the cone commute with the transition morphisms. -/
 theorem conePr_comp {j k : I} (e : j ⟶ k) : conePr B S hS V c j ≫ V.map e = conePr B S hS V c k :=
   c.w e
@@ -175,7 +169,7 @@ theorem affineSpaceβ_coherence {T'' T' T : BigFppfOver B S hS} (h : T'' ⟶ T')
   have key := representedModulePullbackIso_comp_inv B S hS h g
     (relativelyRepresentable_yoneda_map B S hS h) (relativelyRepresentable_yoneda_map B S hS g)
     (relativelyRepresentable_yoneda_map B S hS (h ≫ g)) M
-  change ((reprInv B S hS T'').mapIso
+  show ((reprInv B S hS T'').mapIso
       ((representedModulePullbackCompIso B S hS h g).app M)).inv = _
   symm
   refine (Iso.comp_hom_eq_id _).mp ?_
@@ -191,6 +185,7 @@ theorem affineSpaceβ_coherence {T'' T' T : BigFppfOver B S hS} (h : T'' ⟶ T')
     Iso.refl_inv, Category.assoc, NatTrans.comp_app, NatTrans.id_app]
   rw [key', Iso.inv_hom_id_app_assoc]
   convert (affineSpaceβ B S hS (h ≫ g)).hom_inv_id_app M using 2
+  exact Category.id_comp _
 
 /-- `AlgebraicGeometry.Space.affineSpaceβ_coherence` with the inverse images, their comparisons
 and the identifications of inverse images abstracted into variables, each pinned down by an
@@ -284,7 +279,6 @@ abbrev etalePullbackSystem : Stacks.ModuleColimit.PullbackSystem.{u, u, u + 1, u
   P _ M := M.IsFinitePresentation
   PL M := M.IsFinitePresentation
 
-omit [IsCofiltered I] in
 /-- `AlgebraicGeometry.Space.etalePullbackSystem` is the pullback system of the small étale sites
 of `AlgebraicGeometry.Space.etaleDiagram` and `AlgebraicGeometry.Space.etaleCone`. -/
 theorem etalePullbackSystem_eq : etalePullbackSystem B S hS V c =
@@ -297,7 +291,6 @@ projections of the pullback systems are matched with them without unfolding them
 attribute [local irreducible] modulePullback modulePullbackTriangle SheafOfModules.pullback
   _root_.AlgebraicGeometry.SmallEtale.smallEtalePullbackCompIso
 
-omit [IsCofiltered I] in
 /-- The pasting coherence of `AlgebraicGeometry.Space.affineSpaceβ` with the comparisons of the
 pullback systems `AlgebraicGeometry.Space.etalePullbackSystem` and
 `AlgebraicGeometry.Space.affineSpacePullbackSystem`, in the spelling of their projections. -/
@@ -408,7 +401,7 @@ theorem affineSpacePullbackSystem_essSurj :
   (affineSpaceTransfer B S hS V c).essSurj (etaleClauses B S hS V c hV hc).2.2
     (fun M hM => by
       have : M.IsFinitePresentationOnSite := hM
-      change M.IsQuasicoherentOnSite
+      show M.IsQuasicoherentOnSite
       infer_instance)
 
 end AlgebraicGeometry.Space

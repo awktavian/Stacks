@@ -39,21 +39,7 @@ that ringed space by `rfl`
 (`AlgebraicGeometry.Scheme.zariskiRingedSite_eq_ringedSite_toRingedSpace`), and the re-seated
 structure is re-seated from `derivedMonoidal`, so the pairing is carried along the monoidal
 identity functor `CategoryTheory.MonoidalCategory.reseatMonoidal`.
-
-`AlgebraicGeometry.RingedSite.homComparisonMonoidal` is applied to `ε^*` with its two ringed
-sites left implicit, so that they are read off `ε^*`: the Zariski side is then
-`S.zariskiRingedTopos`, the codomain of `AlgebraicGeometry.SmallEtale.toZariskiSmallModelHom`.
-Naming it `S.zariskiRingedSite`, the same ringed site under a reducible name, would elaborate
-`ε^*` at that name, where instance search, which indexes at reducible transparency, does not find
-the exactness instance
-`AlgebraicGeometry.SmallEtale.preservesFiniteLimits_pullbackTopos_toZariskiSmallModelHom`.
 -/
-
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance] AlgebraicGeometry.SmallEtale.hasLeftDerivedFunctor_toZariskiSmallModel
 
 @[expose] public noncomputable section
 
@@ -94,6 +80,9 @@ def exactPairingDerivedDualZariski
 
 attribute [local instance] Stacks.SheafOfModules.DerivedMonoidal.derivedMonoidal
 
+attribute [local implicit_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
+  AlgebraicGeometry.Scheme.zariskiRingedTopos
+
 variable (B : BigEtaleSite.{u}) (hS : B.Contains S)
 
 /-- **The map of Stacks 08JF at `ε` is invertible exactly when the comparison of the monoidal
@@ -108,8 +97,9 @@ theorem isIso_derivedPullbackSheafHomMap_iff_isIso_homComparisonMonoidal
       (toZariskiSmallModelHom B S hS)).Monoidal := derivedPullbackSmallModelMonoidal B S hS
     IsIso (RingedToposSiteHom.derivedPullbackSheafHomMap (toZariskiSmallModelHom B S hS)
         (isMorphismOfSites_toZariskiSmallModelHom_u B S hS) E F) ↔
-      IsIso (RingedSite.homComparisonMonoidal
-        (Stacks.Sheaves.DerivedPullback.pullbackToposMapDerived.{u} (toZariskiSmallModelHom B S hS))
+      IsIso (RingedSite.homComparisonMonoidal (X := S.zariskiRingedSite)
+        (Y := (smallModelRingedTopos B S hS).toRingedSite)
+        (Stacks.Sheaves.DerivedPullback.pullbackToposMapDerived (toZariskiSmallModelHom B S hS))
         E F) :=
   RingedToposSiteHom.isIso_derivedPullbackSheafHomMap_iff_isIso_homComparisonMonoidal
     (toZariskiSmallModelHom B S hS) (isMorphismOfSites_toZariskiSmallModelHom_u B S hS)
@@ -135,7 +125,8 @@ theorem isIso_derivedPullbackSheafHomMap_of_isPerfect
     (toZariskiSmallModelHom B S hS)).Monoidal := derivedPullbackSmallModelMonoidal B S hS
   let := exactPairingDerivedDualZariski S E hE
   exact (isIso_derivedPullbackSheafHomMap_iff_isIso_homComparisonMonoidal S B hS E F).2
-    (RingedSite.isIso_homComparisonMonoidal_of_exactPairing _ E
+    (RingedSite.isIso_homComparisonMonoidal_of_exactPairing (X := S.zariskiRingedSite)
+      (Y := (smallModelRingedTopos B S hS).toRingedSite) _ E
       (Stacks.SheafOfModules.derivedDual S.sheaf E) F)
 
 end AlgebraicGeometry.SmallEtale

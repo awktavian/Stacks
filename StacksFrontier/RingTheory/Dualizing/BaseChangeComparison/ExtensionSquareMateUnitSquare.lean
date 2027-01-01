@@ -144,7 +144,7 @@ theorem restrictionBaseChangeIsoGeneral_inv_eq_includeRight :
         (algebraMap R R') (algebraMap A (TensorProduct R A R'))
         (Algebra.TensorProduct.includeRight : R' →ₐ[R] TensorProduct R A R').toRingHom
         (algebraMap_tensorProduct_comp_left.trans algebraMap_tensorProduct_comp_right.symm)
-        baseChangeR baseChangeA comparisonR comparisonA).2.val :=
+        baseChangeR baseChangeA comparisonR comparisonA).2.1 :=
   rfl
 
 omit hR hi in
@@ -233,8 +233,7 @@ theorem unit_comp_compComparisonOfEq_resolved
           (algebraMap A (TensorProduct R A R')) (Algebra.TensorProduct.includeRight : R' →ₐ[R]
           TensorProduct R A R').toRingHom (algebraMap_tensorProduct_comp_left.trans
           algebraMap_tensorProduct_comp_right.symm)
-            baseChangeR baseChangeA comparisonR comparisonA).2.val.app (Ff.obj
-                (DerivedCategory.Q.obj
+            baseChangeR baseChangeA comparisonR comparisonA).2.1.app (Ff.obj (DerivedCategory.Q.obj
               P)) ≫
           (ModuleCat.restrictScalars.{max v uR uA uRp} (Algebra.TensorProduct.includeRight : R'
             →ₐ[R] TensorProduct R A R').toRingHom).mapDerivedCategory.map
@@ -293,7 +292,7 @@ theorem unit_comp_compComparisonOfEq_resolved
     (algebraMap R R') (algebraMap A (TensorProduct R A R')) (Algebra.TensorProduct.includeRight : R'
     →ₐ[R] TensorProduct R A R').toRingHom
     (algebraMap_tensorProduct_comp_left.trans algebraMap_tensorProduct_comp_right.symm) baseChangeR
-      baseChangeA comparisonR comparisonA).2.val.naturality (alphaf.app P)
+      baseChangeA comparisonR comparisonA).2.1.naturality (alphaf.app P)
   dsimp only [Functor.comp_map, Functor.comp_obj] at hnatC
   slice_rhs 2 3 => rw [← hnatC]
   slice_rhs 1 2 => rw [← CategoryTheory.Functor.map_comp,
@@ -310,7 +309,7 @@ theorem unit_comp_compComparisonOfEq_resolved
     (algebraMap R R') (algebraMap A (TensorProduct R A R')) (Algebra.TensorProduct.includeRight : R'
     →ₐ[R] TensorProduct R A R').toRingHom
             (algebraMap_tensorProduct_comp_left.trans algebraMap_tensorProduct_comp_right.symm)
-              baseChangeR baseChangeA comparisonR comparisonA).2.val.app
+              baseChangeR baseChangeA comparisonR comparisonA).2.1.app
         (DerivedCategory.Q.obj
           (((ModuleCat.extendScalars.{uR, uA, max v uR uA uRp} (algebraMap R
             A)).mapHomologicalComplex

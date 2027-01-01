@@ -49,10 +49,6 @@ uses, as `AlgebraicGeometry.RingedSite.isKInjective_sheafHomComplex_awayComplex`
 * [Stacks Project, Tag 0996](https://stacks.math.columbia.edu/tag/0996)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -61,21 +57,13 @@ universe u
 
 namespace AlgebraicGeometry.RingedSite
 
-/-- Weak sheafification of abelian presheaves on a small site, from Mathlib's plus construction.
-It is named and made a local instance of high priority so that the declarations below meet it as
-one term, rather than the plus construction searched again in each of them. -/
-abbrev hasWeakSheafifyAddCommGrpCat {C : Type u} [SmallCategory C] (J : GrothendieckTopology C) :
-    HasWeakSheafify J AddCommGrpCat.{u} :=
-  inferInstance
-
-attribute [local instance high] hasWeakSheafifyAddCommGrpCat
-
 section AwayComplex
 
 variable (X : RingedSite.{u, u, u}) [HasWeakSheafify X.J CommRingCat.{u}]
-  [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasSheafify X.J AddCommGrpCat.{u}]
   (f : Presheaf.globalSections (X.O.obj ⋙ forget CommRingCat.{u}))
 
+omit [HasSheafify X.J AddCommGrpCat.{u}] in
 /-- **`𝒪_f`, placed in degree zero, is a K-flat complex of `𝒪`-modules.** Flatness of the
 localization map is flatness of `𝒪_f` as an `𝒪`-module, and a flat module in a single degree is
 K-flat. -/

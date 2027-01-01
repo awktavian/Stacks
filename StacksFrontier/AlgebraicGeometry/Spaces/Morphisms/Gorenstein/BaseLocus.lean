@@ -67,17 +67,6 @@ attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
-times out under Lean v4.35.0. -/
-local instance (priority := high) hasPullbacks_presheaf_GorensteinBaseLocus :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-local instance (priority := high) hasPullback_presheaf_GorensteinBaseLocus
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  (hasPullbacks_presheaf_GorensteinBaseLocus B S hS).has_limit _
-
 /-- The locus in the target of a morphism of algebraic spaces over `S` over which the morphism
 is Gorenstein: the points of the target every preimage of which is a Gorenstein point of the
 morphism in the sense of Tag 0E14. -/
@@ -130,22 +119,22 @@ algebraic spaces over `S` which is locally of finite presentation and any cartes
 it, the Gorenstein locus of the second projection is the inverse image of the Gorenstein locus
 of `f` under the first projection. -/
 theorem setOf_isGorensteinAt_of_isPullback {X Y Y' : AlgebraicSpaces B S hS}
-    {W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {p : W ⟶ X.obj} {q : W ⟶ Y'.obj} (f : X ⟶ Y)
+    {W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {p : W ⟶ X.1} {q : W ⟶ Y'.1} (f : X ⟶ Y)
     (g : Y' ⟶ Y) (sq : IsPullback p q f.hom g.hom) (hf_flat : IsFlat B S hS f.hom)
     (hf_lfp : IsLocallyOfFinitePresentation B S hS f.hom) :
     {w : points B S hS W | IsGorensteinAt B S hS q w} =
-      pointsMap B S hS W p ⁻¹' {x : points B S hS X.obj | IsGorensteinAt B S hS f.hom x} := by
-  have hcomm : sq.isoPullback.hom ≫ pullback.snd f.hom g.hom = q ≫ (Iso.refl Y'.obj).hom := by
+      pointsMap B S hS W p ⁻¹' {x : points B S hS X.1 | IsGorensteinAt B S hS f.hom x} := by
+  have hcomm : sq.isoPullback.hom ≫ pullback.snd f.hom g.hom = q ≫ (Iso.refl Y'.1).hom := by
     rw [sq.isoPullback_hom_snd, Iso.refl_hom, Category.comp_id]
   ext w
-  rw [Set.mem_ofPred_eq, isGorensteinAt_iso_iff B S hS sq.isoPullback (Iso.refl Y'.obj) q
+  rw [Set.mem_ofPred_eq, isGorensteinAt_iso_iff B S hS sq.isoPullback (Iso.refl Y'.1) q
     (pullback.snd f.hom g.hom) hcomm w]
   have hmem : pointsMap B S hS W sq.isoPullback.hom w ∈
       {x' : points B S hS (pullback f.hom g.hom) |
         IsGorensteinAt B S hS (pullback.snd f.hom g.hom) x'} ↔
       pointsMap B S hS W sq.isoPullback.hom w ∈
         pointsMap B S hS (pullback f.hom g.hom) (pullback.fst f.hom g.hom) ⁻¹'
-          {x : points B S hS X.obj | IsGorensteinAt B S hS f.hom x} := by
+          {x : points B S hS X.1 | IsGorensteinAt B S hS f.hom x} := by
     rw [isGorensteinAt_pullback_locus B S hS f g hf_flat hf_lfp]
   rw [Set.mem_ofPred_eq] at hmem
   rw [hmem, Set.mem_preimage, ← pointsMap_comp_apply, sq.isoPullback_hom_fst, Set.mem_preimage]
@@ -155,10 +144,10 @@ theorem setOf_isGorensteinAt_of_isPullback {X Y Y' : AlgebraicSpaces B S hS}
 cartesian square over it, the Gorenstein locus in `Y'` of the second projection is the inverse
 image under `g : Y' ⟶ Y` of the Gorenstein locus in `Y` of `f`. -/
 theorem preimage_gorensteinBaseLocus_of_isPullback {X Y Y' : AlgebraicSpaces B S hS}
-    {W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {p : W ⟶ X.obj} {q : W ⟶ Y'.obj} (f : X ⟶ Y)
+    {W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {p : W ⟶ X.1} {q : W ⟶ Y'.1} (f : X ⟶ Y)
     (g : Y' ⟶ Y) (sq : IsPullback p q f.hom g.hom) (hf_flat : IsFlat B S hS f.hom)
     (hf_lfp : IsLocallyOfFinitePresentation B S hS f.hom) :
-    pointsMap B S hS Y'.obj g.hom ⁻¹' gorensteinBaseLocus B S hS f.hom =
+    pointsMap B S hS Y'.1 g.hom ⁻¹' gorensteinBaseLocus B S hS f.hom =
       gorensteinBaseLocus B S hS q := by
   have hlocus := setOf_isGorensteinAt_of_isPullback B S hS f g sq hf_flat hf_lfp
   ext y'
@@ -174,7 +163,7 @@ theorem preimage_gorensteinBaseLocus_of_isPullback {X Y Y' : AlgebraicSpaces B S
 /-- A base change of a Gorenstein flat morphism of algebraic spaces over `S` which is locally of
 finite presentation is Gorenstein. -/
 theorem isGorenstein_of_isPullback {X Y Y' : AlgebraicSpaces B S hS}
-    {W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {p : W ⟶ X.obj} {q : W ⟶ Y'.obj} (f : X ⟶ Y)
+    {W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {p : W ⟶ X.1} {q : W ⟶ Y'.1} (f : X ⟶ Y)
     (g : Y' ⟶ Y) (sq : IsPullback p q f.hom g.hom) (hf_flat : IsFlat B S hS f.hom)
     (hf_lfp : IsLocallyOfFinitePresentation B S hS f.hom) (hf : IsGorenstein B S hS f.hom) :
     IsGorenstein B S hS q := fun w =>

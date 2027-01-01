@@ -110,14 +110,6 @@ here — an isomorphism after inverting `p` on cohomology — is 07N5's, not 07N
 * [Stacks Project, Tag 07N2](https://stacks.math.columbia.edu/tag/07N2)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
@@ -153,7 +145,7 @@ theorem BecomesIsoAfterInvertingPrime.comp {φ : X ⟶ Y} {ψ : Y ⟶ Z}
     BecomesIsoAfterInvertingPrime S (φ ≫ ψ) := by
   have h₁ : IsIso ((invertPrime S).map φ) := hφ
   have h₂ : IsIso ((invertPrime S).map ψ) := hψ
-  change IsIso ((invertPrime S).map (φ ≫ ψ))
+  show IsIso ((invertPrime S).map (φ ≫ ψ))
   rw [Functor.map_comp]
   infer_instance
 

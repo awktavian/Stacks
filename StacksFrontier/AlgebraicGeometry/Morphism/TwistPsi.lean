@@ -4,7 +4,6 @@ public import StacksFrontier.AlgebraicGeometry.Morphism.TwistMulProof
 public import StacksFrontier.AlgebraicGeometry.SectionRingBaseChange.SectionPullRestrict
 public import StacksFrontier.AlgebraicGeometry.ProjTwistTheta.DegreeSection
 public import StacksFrontier.AlgebraicGeometry.RelativeProjInvertibleMorphism.ThetaChartLaws
-import StacksFrontier.AlgebraicGeometry.Modules.IsoTransApp
 
 /-!
 # Tag 07ZG: the maps on twists on the homogeneous sections
@@ -120,7 +119,7 @@ theorem legIso_hom_app_unitApp (k : W ⟶ Z) (h : Z ⟶ Y) (ρ : W ⟶ T) (hU : 
   let C3 := (Scheme.Modules.pullbackComp ρ (hU ≫ c)).inv.app M
   let C2 := (Scheme.Modules.pullbackCongr e).hom.app M
   have hle : (k ≫ h) ⁻¹ᵁ O ≤ (ρ ≫ hU ≫ c) ⁻¹ᵁ O := by rw [e]
-  change Φ'.app ((k ≫ h) ⁻¹ᵁ O) (C3.app ((k ≫ h) ⁻¹ᵁ O) (C2.app ((k ≫ h) ⁻¹ᵁ O)
+  show Φ'.app ((k ≫ h) ⁻¹ᵁ O) (C3.app ((k ≫ h) ⁻¹ᵁ O) (C2.app ((k ≫ h) ⁻¹ᵁ O)
       (((Scheme.Modules.pullbackComp k h).hom.app M).app (k ⁻¹ᵁ h ⁻¹ᵁ O)
         (unitApp k ((Scheme.Modules.pullback h).obj M) (h ⁻¹ᵁ O) (unitApp h M O s))))) = _
   refine (congrArg (fun z => Φ'.app ((k ≫ h) ⁻¹ᵁ O) (C3.app ((k ≫ h) ⁻¹ᵁ O)
@@ -203,85 +202,72 @@ open AlgebraicGeometry.ProjectiveSpectrum.Proj (twistingSheaf degreeSection)
 
 variable {S : Scheme.{u}}
 
-/-- The unit of the inverse image along an open immersion on a section, read through the
-comparison of the restriction with the inverse image.
-
-Stated for variables, so that at a concrete module the kernel compares two instances of one
-statement instead of evaluating the module under the unit. -/
-private theorem unitApp_eq_restrictFunctorIsoPullback_hom_app {X Y : Scheme.{u}} (c : X ⟶ Y)
-    [IsOpenImmersion c] (M : Y.Modules) (O : Y.Opens) (x : Γ(M, O)) :
-    unitApp c M O x = ((Scheme.Modules.restrictFunctorIsoPullback c).app M).hom.app (c ⁻¹ᵁ O)
-      (M.presheaf.map (homOfLE (c.image_preimage_le O)).op x) :=
-  (congrArg (fun φ => Scheme.Modules.Hom.app φ O x)
-    (Stacks.AlgebraicGeometry.ProjTwistTheta.restrictUnit_comp_map_restrictFunctorIsoPullback c
-      M)).symm
-
 /-- **The chart identification of [Stacks, Tag 01NR] on the section attached to a homogeneous
 element**: it carries the inverse image along the chart over `U` of `ψ_A(a)` to the restriction of
 the degree section of `a` on `Proj Γ(U, A)`. -/
 theorem chartTwistIso_hom_app_unitApp_psiU (A : SheafGradedAlgebra S) (d : ℕ) (U : S.affineOpens)
-    (a : Γ(A.piece (d : ℤ), U.val)) :
-    (chartTwistIso A d U).hom.app ((relativeProj A).chart U.val U.property ⁻¹ᵁ
-        ((relativeProj A).toBase ⁻¹ᵁ U.val))
-        (unitApp ((relativeProj A).chart U.val U.property) (relativeTwist A d)
-          ((relativeProj A).toBase ⁻¹ᵁ U.val) (psiU A d U.val a)) =
-      (twistingSheaf (A.grading U.val) d).val.map (homOfLE le_top).op
-        (degreeSection (A.grading U.val) d
-          ⟨DirectSum.of (A.sectionPieces U.val) d a, A.of_mem_grading U.val a⟩) := by
-  let c := (relativeProj A).chart U.val U.property
-  let O := (relativeProj A).toBase ⁻¹ᵁ U.val
+    (a : Γ(A.piece (d : ℤ), U.1)) :
+    (chartTwistIso A d U).hom.app ((relativeProj A).chart U.1 U.2 ⁻¹ᵁ
+        ((relativeProj A).toBase ⁻¹ᵁ U.1))
+        (unitApp ((relativeProj A).chart U.1 U.2) (relativeTwist A d)
+          ((relativeProj A).toBase ⁻¹ᵁ U.1) (psiU A d U.1 a)) =
+      (twistingSheaf (A.grading U.1) d).val.map (homOfLE le_top).op
+        (degreeSection (A.grading U.1) d
+          ⟨DirectSum.of (A.sectionPieces U.1) d a, A.of_mem_grading U.1 a⟩) := by
+  let c := (relativeProj A).chart U.1 U.2
+  let O := (relativeProj A).toBase ⁻¹ᵁ U.1
   let e := (Scheme.Modules.restrictFunctorIsoPullback c).app (relativeTwist A d)
-  have hu : unitApp c (relativeTwist A d) O (psiU A d U.val a) =
+  have hu : unitApp c (relativeTwist A d) O (psiU A d U.1 a) =
       e.hom.app (c ⁻¹ᵁ O) ((relativeTwist A d).presheaf.map (homOfLE (c.image_preimage_le O)).op
-        (psiU A d U.val a)) :=
-    unitApp_eq_restrictFunctorIsoPullback_hom_app c (relativeTwist A d) O (psiU A d U.val a)
-  have hcan : e.symm.hom.app (c ⁻¹ᵁ O) (unitApp c (relativeTwist A d) O (psiU A d U.val a)) =
-      (relativeTwist A d).presheaf.map (homOfLE (c.image_preimage_le O)).op (psiU A d U.val a) :=
-    (congrArg (fun z => e.symm.hom.app (c ⁻¹ᵁ O) z) hu).trans (hom_app_inv_app e.symm _ _)
+        (psiU A d U.1 a)) :=
+    (congrArg (fun φ => Scheme.Modules.Hom.app φ O (psiU A d U.1 a))
+      (Stacks.AlgebraicGeometry.ProjTwistTheta.restrictUnit_comp_map_restrictFunctorIsoPullback c
+        (relativeTwist A d))).symm
+  have hcan : e.inv.app (c ⁻¹ᵁ O) (unitApp c (relativeTwist A d) O (psiU A d U.1 a)) =
+      (relativeTwist A d).presheaf.map (homOfLE (c.image_preimage_le O)).op (psiU A d U.1 a) :=
+    (congrArg (fun z => e.inv.app (c ⁻¹ᵁ O) z) hu).trans (hom_app_inv_app e.symm _ _)
   have h2 :=
     Stacks.AlgebraicGeometry.RelativeProjInvertibleMorphism.GradedPowerMap.chartIso_hom_psiU
-      U.val U.property d (c ⁻¹ᵁ O) a
+      U.1 U.2 d (c ⁻¹ᵁ O) a
   have h3 : (chartTwistIso A d U).hom.app (c ⁻¹ᵁ O)
-      (unitApp c (relativeTwist A d) O (psiU A d U.val a)) =
-      ((twD A).chartData.chartIso U.val U.property d).hom.app (c ⁻¹ᵁ O)
-        (e.symm.hom.app (c ⁻¹ᵁ O) (unitApp c (relativeTwist A d) O (psiU A d U.val a))) :=
-    Scheme.Modules.hom_app_apply_eq_of_eq_trans (α := e.symm)
-      (β := (twD A).chartData.chartIso U.val U.property d)
-      (chartTwistIso.eq_1 A d U) _ _
-  exact h3.trans ((congrArg
-      (fun z => ((twD A).chartData.chartIso U.val U.property d).hom.app (c ⁻¹ᵁ O) z)
+      (unitApp c (relativeTwist A d) O (psiU A d U.1 a)) =
+      ((twD A).chartData.chartIso U.1 U.2 d).hom.app (c ⁻¹ᵁ O)
+        (e.inv.app (c ⁻¹ᵁ O) (unitApp c (relativeTwist A d) O (psiU A d U.1 a))) := by
+    simp only [chartTwistIso]
+    rfl
+  exact h3.trans ((congrArg (fun z => ((twD A).chartData.chartIso U.1 U.2 d).hom.app (c ⁻¹ᵁ O) z)
     hcan).trans h2)
 
 /-- **A leg identification over the chart over `U`, on the section attached to a homogeneous
 element**, read on the whole source: the inverse image along `k ≫ h` of `ψ_X(x)` goes to the
 inverse image along `ρ ≫ m` of the degree section of `x`. -/
 theorem legIso_unitApp_psiU (X : SheafGradedAlgebra S) (d : ℕ) (U : S.affineOpens)
-    (x : Γ(X.piece (d : ℤ), U.val)) {W Z T : Scheme.{u}} (k : W ⟶ Z)
-    (h : Z ⟶ (relativeProj X).scheme) (ρ : W ⟶ T) (m : T ⟶ AlgebraicGeometry.Proj (X.grading U.val))
-    (e : k ≫ h = ρ ≫ m ≫ (relativeProj X).chart U.val U.property)
-    (hT : (⊤ : W.Opens) ≤ k ⁻¹ᵁ h ⁻¹ᵁ ((relativeProj X).toBase ⁻¹ᵁ U.val)) :
+    (x : Γ(X.piece (d : ℤ), U.1)) {W Z T : Scheme.{u}} (k : W ⟶ Z)
+    (h : Z ⟶ (relativeProj X).scheme) (ρ : W ⟶ T) (m : T ⟶ AlgebraicGeometry.Proj (X.grading U.1))
+    (e : k ≫ h = ρ ≫ m ≫ (relativeProj X).chart U.1 U.2)
+    (hT : (⊤ : W.Opens) ≤ k ⁻¹ᵁ h ⁻¹ᵁ ((relativeProj X).toBase ⁻¹ᵁ U.1)) :
     ((Scheme.Modules.pullback ρ).obj ((Scheme.Modules.pullback m).obj
-        (twistingSheaf (X.grading U.val) d))).presheaf.map (homOfLE hT).op
-      ((TwistMulLeg.legIso k h ρ m ((relativeProj X).chart U.val U.property) e
-          (chartTwistIso X d U)).hom.app (k ⁻¹ᵁ h ⁻¹ᵁ ((relativeProj X).toBase ⁻¹ᵁ U.val))
+        (twistingSheaf (X.grading U.1) d))).presheaf.map (homOfLE hT).op
+      ((TwistMulLeg.legIso k h ρ m ((relativeProj X).chart U.1 U.2) e
+          (chartTwistIso X d U)).hom.app (k ⁻¹ᵁ h ⁻¹ᵁ ((relativeProj X).toBase ⁻¹ᵁ U.1))
         (unitApp k ((Scheme.Modules.pullback h).obj (relativeTwist X d))
-          (h ⁻¹ᵁ ((relativeProj X).toBase ⁻¹ᵁ U.val))
-          (unitApp h (relativeTwist X d) ((relativeProj X).toBase ⁻¹ᵁ U.val) (psiU X d U.val x)))) =
+          (h ⁻¹ᵁ ((relativeProj X).toBase ⁻¹ᵁ U.1))
+          (unitApp h (relativeTwist X d) ((relativeProj X).toBase ⁻¹ᵁ U.1) (psiU X d U.1 x)))) =
       ((Scheme.Modules.pullback ρ).obj ((Scheme.Modules.pullback m).obj
-        (twistingSheaf (X.grading U.val) d))).presheaf.map
+        (twistingSheaf (X.grading U.1) d))).presheaf.map
         (homOfLE (TwistMulLeg.top_le_preimage₂ ρ m)).op
-        (unitApp ρ ((Scheme.Modules.pullback m).obj (twistingSheaf (X.grading U.val) d)) (m ⁻¹ᵁ ⊤)
-          (unitApp m (twistingSheaf (X.grading U.val) d) ⊤
-            (degreeSection (X.grading U.val) d
-              ⟨DirectSum.of (X.sectionPieces U.val) d x, X.of_mem_grading U.val x⟩))) := by
-  let O := (relativeProj X).toBase ⁻¹ᵁ U.val
-  let c := (relativeProj X).chart U.val U.property
-  let N := twistingSheaf (X.grading U.val) d
-  let dS := degreeSection (X.grading U.val) d
-    ⟨DirectSum.of (X.sectionPieces U.val) d x, X.of_mem_grading U.val x⟩
+        (unitApp ρ ((Scheme.Modules.pullback m).obj (twistingSheaf (X.grading U.1) d)) (m ⁻¹ᵁ ⊤)
+          (unitApp m (twistingSheaf (X.grading U.1) d) ⊤
+            (degreeSection (X.grading U.1) d
+              ⟨DirectSum.of (X.sectionPieces U.1) d x, X.of_mem_grading U.1 x⟩))) := by
+  let O := (relativeProj X).toBase ⁻¹ᵁ U.1
+  let c := (relativeProj X).chart U.1 U.2
+  let N := twistingSheaf (X.grading U.1) d
+  let dS := degreeSection (X.grading U.1) d
+    ⟨DirectSum.of (X.sectionPieces U.1) d x, X.of_mem_grading U.1 x⟩
   have ht := chartTwistIso_hom_app_unitApp_psiU X d U x
   have g1 := TwistMulLeg.legIso_hom_app_unitApp k h ρ m c e (chartTwistIso X d U) O
-    (psiU X d U.val x) _ ht
+    (psiU X d U.1 x) _ ht
   have g2 := unitApp_map m N (le_top : c ⁻¹ᵁ O ≤ ⊤) dS
   have g3 := unitApp_map ρ ((Scheme.Modules.pullback m).obj N)
     (m.preimage_mono (le_top : c ⁻¹ᵁ O ≤ ⊤)) (unitApp m N ⊤ dS)
@@ -308,126 +294,125 @@ theorem pullback_relativeTwistMap_app (d : ℤ) (U : S.affineOpens)
     ((Scheme.Modules.pullback (pieceIncl ψ U)).map (relativeTwistMap ψ d)).app W x =
       (chartTargetIso ψ d U).inv.app W
         (((Scheme.Modules.pullback (chartDomainIso ψ U).inv).map
-          (twistMap (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val) d)).app W
+          (twistMap (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1) d)).app W
           ((chartSourceIso ψ d U).hom.app W x)) :=
   (congrArg (fun φ => Scheme.Modules.Hom.app φ W x) (pullback_relativeTwistMap_eq_comp ψ d U)).trans
     ((TwistMulLeg.app_comp_apply _ _ W x).trans
       (TwistMulLeg.app_comp_apply _ _ W ((chartSourceIso ψ d U).hom.app W x)))
 
 /-- The source identification of `θ_d` on the section attached to a homogeneous element. -/
-theorem chartSourceIso_unitApp_psiU (d : ℕ) (U : S.affineOpens) (a : Γ(A.piece (d : ℤ), U.val))
+theorem chartSourceIso_unitApp_psiU (d : ℕ) (U : S.affineOpens) (a : Γ(A.piece (d : ℤ), U.1))
     (hTA : (⊤ : (chartImage ψ U).toScheme.Opens) ≤
-      pieceIncl ψ U ⁻¹ᵁ relativeMapHom ψ ⁻¹ᵁ ((relativeProj A).toBase ⁻¹ᵁ U.val)) :
+      pieceIncl ψ U ⁻¹ᵁ relativeMapHom ψ ⁻¹ᵁ ((relativeProj A).toBase ⁻¹ᵁ U.1)) :
     ((Scheme.Modules.pullback (chartDomainIso ψ U).inv).obj ((Scheme.Modules.pullback
-        (mapHom (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val))).obj
-          (twistingSheaf (A.grading U.val) d))).presheaf.map (homOfLE hTA).op
+        (mapHom (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1))).obj
+          (twistingSheaf (A.grading U.1) d))).presheaf.map (homOfLE hTA).op
       ((chartSourceIso ψ d U).hom.app
-        (pieceIncl ψ U ⁻¹ᵁ relativeMapHom ψ ⁻¹ᵁ ((relativeProj A).toBase ⁻¹ᵁ U.val))
+        (pieceIncl ψ U ⁻¹ᵁ relativeMapHom ψ ⁻¹ᵁ ((relativeProj A).toBase ⁻¹ᵁ U.1))
         (unitApp (pieceIncl ψ U) ((Scheme.Modules.pullback (relativeMapHom ψ)).obj
-            (relativeTwist A d)) (relativeMapHom ψ ⁻¹ᵁ ((relativeProj A).toBase ⁻¹ᵁ U.val))
+            (relativeTwist A d)) (relativeMapHom ψ ⁻¹ᵁ ((relativeProj A).toBase ⁻¹ᵁ U.1))
           (unitApp (relativeMapHom ψ) (relativeTwist A d)
-          ((relativeProj A).toBase ⁻¹ᵁ U.val) (psiU A d U.val a)))) =
+          ((relativeProj A).toBase ⁻¹ᵁ U.1) (psiU A d U.1 a)))) =
       ((Scheme.Modules.pullback (chartDomainIso ψ U).inv).obj ((Scheme.Modules.pullback
-        (mapHom (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val))).obj
-          (twistingSheaf (A.grading U.val) d))).presheaf.map
+        (mapHom (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1))).obj
+          (twistingSheaf (A.grading U.1) d))).presheaf.map
         (homOfLE (TwistMulLeg.top_le_preimage₂ (chartDomainIso ψ U).inv
-          (mapHom (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val)))).op
+          (mapHom (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)))).op
         (unitApp (chartDomainIso ψ U).inv ((Scheme.Modules.pullback
-          (mapHom (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val))).obj
-            (twistingSheaf (A.grading U.val) d))
-          ((mapHom (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val)) ⁻¹ᵁ ⊤)
-          (unitApp (mapHom (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val))
-            (twistingSheaf (A.grading U.val) d) ⊤ (degreeSection (A.grading U.val) d
-              ⟨DirectSum.of (A.sectionPieces U.val) d a, A.of_mem_grading U.val a⟩))) :=
+          (mapHom (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1))).obj
+            (twistingSheaf (A.grading U.1) d))
+          ((mapHom (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)) ⁻¹ᵁ ⊤)
+          (unitApp (mapHom (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1))
+            (twistingSheaf (A.grading U.1) d) ⊤ (degreeSection (A.grading U.1) d
+              ⟨DirectSum.of (A.sectionPieces U.1) d a, A.of_mem_grading U.1 a⟩))) :=
   by
   rw [chartSourceIso_eq_legIso]
   exact legIso_unitApp_psiU A d U a (pieceIncl ψ U) (relativeMapHom ψ) (chartDomainIso ψ U).inv
-    (mapHom (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val))
+    (mapHom (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1))
     (pieceIncl_comp_relativeMapHom ψ U) hTA
 
 /-- The target identification of `θ_d` on the section attached to a homogeneous element. -/
-theorem chartTargetIso_unitApp_psiU (d : ℕ) (U : S.affineOpens) (b : Γ(B.piece (d : ℤ), U.val))
+theorem chartTargetIso_unitApp_psiU (d : ℕ) (U : S.affineOpens) (b : Γ(B.piece (d : ℤ), U.1))
     (hTB : (⊤ : (chartImage ψ U).toScheme.Opens) ≤
-      pieceIncl ψ U ⁻¹ᵁ ψ.relativeMapDomain.ι ⁻¹ᵁ ((relativeProj B).toBase ⁻¹ᵁ U.val)) :
+      pieceIncl ψ U ⁻¹ᵁ ψ.relativeMapDomain.ι ⁻¹ᵁ ((relativeProj B).toBase ⁻¹ᵁ U.1)) :
     ((Scheme.Modules.pullback (chartDomainIso ψ U).inv).obj ((Scheme.Modules.pullback
-        (mapDomain (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val)).ι).obj
-          (twistingSheaf (B.grading U.val) d))).presheaf.map (homOfLE hTB).op
+        (mapDomain (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)).ι).obj
+          (twistingSheaf (B.grading U.1) d))).presheaf.map (homOfLE hTB).op
       ((chartTargetIso ψ d U).hom.app
-        (pieceIncl ψ U ⁻¹ᵁ ψ.relativeMapDomain.ι ⁻¹ᵁ ((relativeProj B).toBase ⁻¹ᵁ U.val))
+        (pieceIncl ψ U ⁻¹ᵁ ψ.relativeMapDomain.ι ⁻¹ᵁ ((relativeProj B).toBase ⁻¹ᵁ U.1))
         (unitApp (pieceIncl ψ U) ((Scheme.Modules.pullback ψ.relativeMapDomain.ι).obj
-            (relativeTwist B d)) (ψ.relativeMapDomain.ι ⁻¹ᵁ ((relativeProj B).toBase ⁻¹ᵁ U.val))
+            (relativeTwist B d)) (ψ.relativeMapDomain.ι ⁻¹ᵁ ((relativeProj B).toBase ⁻¹ᵁ U.1))
           (unitApp ψ.relativeMapDomain.ι (relativeTwist B d)
-          ((relativeProj B).toBase ⁻¹ᵁ U.val) (psiU B d U.val b)))) =
+          ((relativeProj B).toBase ⁻¹ᵁ U.1) (psiU B d U.1 b)))) =
       ((Scheme.Modules.pullback (chartDomainIso ψ U).inv).obj ((Scheme.Modules.pullback
-        (mapDomain (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val)).ι).obj
-          (twistingSheaf (B.grading U.val) d))).presheaf.map
+        (mapDomain (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)).ι).obj
+          (twistingSheaf (B.grading U.1) d))).presheaf.map
         (homOfLE (TwistMulLeg.top_le_preimage₂ (chartDomainIso ψ U).inv
-          (mapDomain (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val)).ι)).op
+          (mapDomain (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)).ι)).op
         (unitApp (chartDomainIso ψ U).inv ((Scheme.Modules.pullback
-          (mapDomain (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val)).ι).obj
-            (twistingSheaf (B.grading U.val) d))
-          ((mapDomain (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val)).ι ⁻¹ᵁ ⊤)
-          (unitApp (mapDomain (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val)).ι
-            (twistingSheaf (B.grading U.val) d) ⊤ (degreeSection (B.grading U.val) d
-              ⟨DirectSum.of (B.sectionPieces U.val) d b, B.of_mem_grading U.val b⟩))) :=
+          (mapDomain (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)).ι).obj
+            (twistingSheaf (B.grading U.1) d))
+          ((mapDomain (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)).ι ⁻¹ᵁ ⊤)
+          (unitApp (mapDomain (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)).ι
+            (twistingSheaf (B.grading U.1) d) ⊤ (degreeSection (B.grading U.1) d
+              ⟨DirectSum.of (B.sectionPieces U.1) d b, B.of_mem_grading U.1 b⟩))) :=
   by
   rw [chartTargetIso_eq_legIso]
   exact legIso_unitApp_psiU B d U b (pieceIncl ψ U) ψ.relativeMapDomain.ι (chartDomainIso ψ U).inv
-    (mapDomain (A.grading U.val) (B.grading U.val)
-        (ψ.sectionHom U.val)).ι (pieceIncl_comp_ι ψ U) hTB
+    (mapDomain (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)).ι (pieceIncl_comp_ι ψ U) hTB
 
 /-- The middle factor of `θ_d` over a piece, on the degree section of a homogeneous element:
 part (1) of [Stacks, Tag 01MY]. -/
 theorem pullback_twistMap_degreeSection (d : ℕ) (U : S.affineOpens)
-    (a : Γ(A.piece (d : ℤ), U.val)) :
+    (a : Γ(A.piece (d : ℤ), U.1)) :
     ((Scheme.Modules.pullback (chartDomainIso ψ U).inv).map
-        (twistMap (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val) d)).app ⊤
+        (twistMap (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1) d)).app ⊤
       (((Scheme.Modules.pullback (chartDomainIso ψ U).inv).obj ((Scheme.Modules.pullback
-        (mapHom (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val))).obj
-          (twistingSheaf (A.grading U.val) d))).presheaf.map
+        (mapHom (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1))).obj
+          (twistingSheaf (A.grading U.1) d))).presheaf.map
         (homOfLE (TwistMulLeg.top_le_preimage₂ (chartDomainIso ψ U).inv
-          (mapHom (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val)))).op
+          (mapHom (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)))).op
         (unitApp (chartDomainIso ψ U).inv ((Scheme.Modules.pullback
-          (mapHom (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val))).obj
-            (twistingSheaf (A.grading U.val) d))
-          ((mapHom (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val)) ⁻¹ᵁ ⊤)
-          (unitApp (mapHom (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val))
-            (twistingSheaf (A.grading U.val) d) ⊤ (degreeSection (A.grading U.val) d
-              ⟨DirectSum.of (A.sectionPieces U.val) d a, A.of_mem_grading U.val a⟩)))) =
+          (mapHom (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1))).obj
+            (twistingSheaf (A.grading U.1) d))
+          ((mapHom (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)) ⁻¹ᵁ ⊤)
+          (unitApp (mapHom (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1))
+            (twistingSheaf (A.grading U.1) d) ⊤ (degreeSection (A.grading U.1) d
+              ⟨DirectSum.of (A.sectionPieces U.1) d a, A.of_mem_grading U.1 a⟩)))) =
       ((Scheme.Modules.pullback (chartDomainIso ψ U).inv).obj ((Scheme.Modules.pullback
-        (mapDomain (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val)).ι).obj
-          (twistingSheaf (B.grading U.val) d))).presheaf.map
+        (mapDomain (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)).ι).obj
+          (twistingSheaf (B.grading U.1) d))).presheaf.map
         (homOfLE (TwistMulLeg.top_le_preimage₂ (chartDomainIso ψ U).inv
-          (mapDomain (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val)).ι)).op
+          (mapDomain (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)).ι)).op
         (unitApp (chartDomainIso ψ U).inv ((Scheme.Modules.pullback
-          (mapDomain (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val)).ι).obj
-            (twistingSheaf (B.grading U.val) d))
-          ((mapDomain (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val)).ι ⁻¹ᵁ ⊤)
-          (unitApp (mapDomain (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val)).ι
-            (twistingSheaf (B.grading U.val) d) ⊤ (degreeSection (B.grading U.val) d
-              ⟨DirectSum.of (B.sectionPieces U.val) d ((ψ.app (d : ℤ)).app U.val a),
-                B.of_mem_grading U.val _⟩))) := by
+          (mapDomain (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)).ι).obj
+            (twistingSheaf (B.grading U.1) d))
+          ((mapDomain (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)).ι ⁻¹ᵁ ⊤)
+          (unitApp (mapDomain (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)).ι
+            (twistingSheaf (B.grading U.1) d) ⊤ (degreeSection (B.grading U.1) d
+              ⟨DirectSum.of (B.sectionPieces U.1) d ((ψ.app (d : ℤ)).app U.1 a),
+                B.of_mem_grading U.1 _⟩))) := by
   let ρ := (chartDomainIso ψ U).inv
-  let mH := mapHom (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val)
-  let mD := (mapDomain (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val)).ι
-  let NA := twistingSheaf (A.grading U.val) d
-  let NB := twistingSheaf (B.grading U.val) d
-  let tM := twistMap (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val) d
+  let mH := mapHom (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)
+  let mD := (mapDomain (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)).ι
+  let NA := twistingSheaf (A.grading U.1) d
+  let NB := twistingSheaf (B.grading U.1) d
+  let tM := twistMap (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1) d
   let G := (Scheme.Modules.pullback ρ).obj ((Scheme.Modules.pullback mD).obj NB)
-  let dSA := degreeSection (A.grading U.val) d
-    ⟨DirectSum.of (A.sectionPieces U.val) d a, A.of_mem_grading U.val a⟩
-  let dSB := degreeSection (B.grading U.val) d
-    ⟨DirectSum.of (B.sectionPieces U.val) d ((ψ.app (d : ℤ)).app U.val a), B.of_mem_grading U.val _⟩
-  have hdS : (⟨ψ.sectionHom U.val (DirectSum.of (A.sectionPieces U.val) d a),
-      (ψ.sectionHom U.val).map_mem (A.of_mem_grading U.val a)⟩ : B.grading U.val d) =
-      ⟨DirectSum.of (B.sectionPieces U.val) d ((ψ.app (d : ℤ)).app U.val a),
-        B.of_mem_grading U.val _⟩ :=
-    Subtype.ext (SheafGradedAlgebraHom.sectionHom_of ψ U.val a)
+  let dSA := degreeSection (A.grading U.1) d
+    ⟨DirectSum.of (A.sectionPieces U.1) d a, A.of_mem_grading U.1 a⟩
+  let dSB := degreeSection (B.grading U.1) d
+    ⟨DirectSum.of (B.sectionPieces U.1) d ((ψ.app (d : ℤ)).app U.1 a), B.of_mem_grading U.1 _⟩
+  have hdS : (⟨ψ.sectionHom U.1 (DirectSum.of (A.sectionPieces U.1) d a),
+      (ψ.sectionHom U.1).map_mem (A.of_mem_grading U.1 a)⟩ : B.grading U.1 d) =
+      ⟨DirectSum.of (B.sectionPieces U.1) d ((ψ.app (d : ℤ)).app U.1 a),
+        B.of_mem_grading U.1 _⟩ :=
+    Subtype.ext (SheafGradedAlgebraHom.sectionHom_of ψ U.1 a)
   have hD : tM.app (mH ⁻¹ᵁ ⊤) (unitApp mH NA ⊤ dSA) = unitApp mD NB ⊤ dSB :=
-    (Stacks.AlgebraicGeometry.ProjTwistTheta.twistMap_degreeSection (A.grading U.val)
-      (B.grading U.val) (ψ.sectionHom U.val) d
-      ⟨DirectSum.of (A.sectionPieces U.val) d a, A.of_mem_grading U.val a⟩).trans
-      (congrArg (fun q => unitApp mD NB ⊤ (degreeSection (B.grading U.val) d q)) hdS)
+    (Stacks.AlgebraicGeometry.ProjTwistTheta.twistMap_degreeSection (A.grading U.1)
+      (B.grading U.1) (ψ.sectionHom U.1) d
+      ⟨DirectSum.of (A.sectionPieces U.1) d a, A.of_mem_grading U.1 a⟩).trans
+      (congrArg (fun q => unitApp mD NB ⊤ (degreeSection (B.grading U.1) d q)) hdS)
   refine (hom_app_map ((Scheme.Modules.pullback ρ).map tM)
     (TwistMulLeg.top_le_preimage₂ ρ mH) _).trans ?_
   refine (congrArg (fun t => G.presheaf.map (homOfLE (TwistMulLeg.top_le_preimage₂ ρ mH)).op t)
@@ -460,74 +445,74 @@ theorem piece_chase {X : Scheme.{u}} {Mx Tm F G : X.Modules} (θ : Mx ⟶ Tm) (S
 pulling back to the piece over an affine open `U` of the base, `θ_d` carries the inverse image of
 `ψ_A(a)` to the inverse image of `ψ_B(ψ(a))`. -/
 theorem pullback_pieceIncl_relativeTwistMap_unitApp_psiU (d : ℕ) (U : S.affineOpens)
-    (a : Γ(A.piece (d : ℤ), U.val))
+    (a : Γ(A.piece (d : ℤ), U.1))
     (hTA : (⊤ : (chartImage ψ U).toScheme.Opens) ≤
-      pieceIncl ψ U ⁻¹ᵁ relativeMapHom ψ ⁻¹ᵁ ((relativeProj A).toBase ⁻¹ᵁ U.val))
+      pieceIncl ψ U ⁻¹ᵁ relativeMapHom ψ ⁻¹ᵁ ((relativeProj A).toBase ⁻¹ᵁ U.1))
     (hTB : (⊤ : (chartImage ψ U).toScheme.Opens) ≤
-      pieceIncl ψ U ⁻¹ᵁ ψ.relativeMapDomain.ι ⁻¹ᵁ ((relativeProj B).toBase ⁻¹ᵁ U.val)) :
+      pieceIncl ψ U ⁻¹ᵁ ψ.relativeMapDomain.ι ⁻¹ᵁ ((relativeProj B).toBase ⁻¹ᵁ U.1)) :
     ((Scheme.Modules.pullback (pieceIncl ψ U)).obj ((Scheme.Modules.pullback
         ψ.relativeMapDomain.ι).obj (relativeTwist B d))).presheaf.map (homOfLE hTA).op
       (((Scheme.Modules.pullback (pieceIncl ψ U)).map (relativeTwistMap ψ d)).app
-        (pieceIncl ψ U ⁻¹ᵁ relativeMapHom ψ ⁻¹ᵁ ((relativeProj A).toBase ⁻¹ᵁ U.val))
+        (pieceIncl ψ U ⁻¹ᵁ relativeMapHom ψ ⁻¹ᵁ ((relativeProj A).toBase ⁻¹ᵁ U.1))
         (unitApp (pieceIncl ψ U) ((Scheme.Modules.pullback (relativeMapHom ψ)).obj
-            (relativeTwist A d)) (relativeMapHom ψ ⁻¹ᵁ ((relativeProj A).toBase ⁻¹ᵁ U.val))
+            (relativeTwist A d)) (relativeMapHom ψ ⁻¹ᵁ ((relativeProj A).toBase ⁻¹ᵁ U.1))
           (unitApp (relativeMapHom ψ) (relativeTwist A d)
-          ((relativeProj A).toBase ⁻¹ᵁ U.val) (psiU A d U.val a)))) =
+          ((relativeProj A).toBase ⁻¹ᵁ U.1) (psiU A d U.1 a)))) =
     ((Scheme.Modules.pullback (pieceIncl ψ U)).obj ((Scheme.Modules.pullback
         ψ.relativeMapDomain.ι).obj (relativeTwist B d))).presheaf.map (homOfLE hTB).op
       (unitApp (pieceIncl ψ U) ((Scheme.Modules.pullback ψ.relativeMapDomain.ι).obj
-            (relativeTwist B d)) (ψ.relativeMapDomain.ι ⁻¹ᵁ ((relativeProj B).toBase ⁻¹ᵁ U.val))
+            (relativeTwist B d)) (ψ.relativeMapDomain.ι ⁻¹ᵁ ((relativeProj B).toBase ⁻¹ᵁ U.1))
           (unitApp ψ.relativeMapDomain.ι (relativeTwist B d)
-          ((relativeProj B).toBase ⁻¹ᵁ U.val) (psiU B d U.val ((ψ.app (d : ℤ)).app U.val a)))) := by
+          ((relativeProj B).toBase ⁻¹ᵁ U.1) (psiU B d U.1 ((ψ.app (d : ℤ)).app U.1 a)))) := by
   have e0 := pullback_relativeTwistMap_app ψ d U
-    (pieceIncl ψ U ⁻¹ᵁ relativeMapHom ψ ⁻¹ᵁ ((relativeProj A).toBase ⁻¹ᵁ U.val))
+    (pieceIncl ψ U ⁻¹ᵁ relativeMapHom ψ ⁻¹ᵁ ((relativeProj A).toBase ⁻¹ᵁ U.1))
     (unitApp (pieceIncl ψ U) ((Scheme.Modules.pullback (relativeMapHom ψ)).obj
-            (relativeTwist A d)) (relativeMapHom ψ ⁻¹ᵁ ((relativeProj A).toBase ⁻¹ᵁ U.val))
+            (relativeTwist A d)) (relativeMapHom ψ ⁻¹ᵁ ((relativeProj A).toBase ⁻¹ᵁ U.1))
           (unitApp (relativeMapHom ψ) (relativeTwist A d)
-          ((relativeProj A).toBase ⁻¹ᵁ U.val) (psiU A d U.val a)))
+          ((relativeProj A).toBase ⁻¹ᵁ U.1) (psiU A d U.1 a)))
   have hsrc := chartSourceIso_unitApp_psiU ψ d U a hTA
   have hmid := pullback_twistMap_degreeSection ψ d U a
-  have htgt := chartTargetIso_unitApp_psiU ψ d U ((ψ.app (d : ℤ)).app U.val a) hTB
+  have htgt := chartTargetIso_unitApp_psiU ψ d U ((ψ.app (d : ℤ)).app U.1 a) hTB
   exact piece_chase (θ := (Scheme.Modules.pullback (pieceIncl ψ U)).map (relativeTwistMap ψ d))
     (Src := (chartSourceIso ψ d U).hom)
     (mid := (Scheme.Modules.pullback (chartDomainIso ψ U).inv).map
-      (twistMap (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val) d))
+      (twistMap (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1) d))
     (Tgt := chartTargetIso ψ d U)
-    (Wa := pieceIncl ψ U ⁻¹ᵁ relativeMapHom ψ ⁻¹ᵁ ((relativeProj A).toBase ⁻¹ᵁ U.val))
-    (Wb := pieceIncl ψ U ⁻¹ᵁ ψ.relativeMapDomain.ι ⁻¹ᵁ ((relativeProj B).toBase ⁻¹ᵁ U.val)) hTA hTB
+    (Wa := pieceIncl ψ U ⁻¹ᵁ relativeMapHom ψ ⁻¹ᵁ ((relativeProj A).toBase ⁻¹ᵁ U.1))
+    (Wb := pieceIncl ψ U ⁻¹ᵁ ψ.relativeMapDomain.ι ⁻¹ᵁ ((relativeProj B).toBase ⁻¹ᵁ U.1)) hTA hTB
     (unitApp (pieceIncl ψ U) ((Scheme.Modules.pullback (relativeMapHom ψ)).obj
-            (relativeTwist A d)) (relativeMapHom ψ ⁻¹ᵁ ((relativeProj A).toBase ⁻¹ᵁ U.val))
+            (relativeTwist A d)) (relativeMapHom ψ ⁻¹ᵁ ((relativeProj A).toBase ⁻¹ᵁ U.1))
           (unitApp (relativeMapHom ψ) (relativeTwist A d)
-          ((relativeProj A).toBase ⁻¹ᵁ U.val) (psiU A d U.val a)))
+          ((relativeProj A).toBase ⁻¹ᵁ U.1) (psiU A d U.1 a)))
     (unitApp (pieceIncl ψ U) ((Scheme.Modules.pullback ψ.relativeMapDomain.ι).obj
-            (relativeTwist B d)) (ψ.relativeMapDomain.ι ⁻¹ᵁ ((relativeProj B).toBase ⁻¹ᵁ U.val))
+            (relativeTwist B d)) (ψ.relativeMapDomain.ι ⁻¹ᵁ ((relativeProj B).toBase ⁻¹ᵁ U.1))
           (unitApp ψ.relativeMapDomain.ι (relativeTwist B d)
-          ((relativeProj B).toBase ⁻¹ᵁ U.val) (psiU B d U.val ((ψ.app (d : ℤ)).app U.val a))))
+          ((relativeProj B).toBase ⁻¹ᵁ U.1) (psiU B d U.1 ((ψ.app (d : ℤ)).app U.1 a))))
     (((Scheme.Modules.pullback (chartDomainIso ψ U).inv).obj ((Scheme.Modules.pullback
-        (mapHom (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val))).obj
-          (twistingSheaf (A.grading U.val) d))).presheaf.map
+        (mapHom (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1))).obj
+          (twistingSheaf (A.grading U.1) d))).presheaf.map
         (homOfLE (TwistMulLeg.top_le_preimage₂ (chartDomainIso ψ U).inv
-          (mapHom (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val)))).op
+          (mapHom (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)))).op
         (unitApp (chartDomainIso ψ U).inv ((Scheme.Modules.pullback
-          (mapHom (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val))).obj
-            (twistingSheaf (A.grading U.val) d))
-          ((mapHom (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val)) ⁻¹ᵁ ⊤)
-          (unitApp (mapHom (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val))
-            (twistingSheaf (A.grading U.val) d) ⊤ (degreeSection (A.grading U.val) d
-              ⟨DirectSum.of (A.sectionPieces U.val) d a, A.of_mem_grading U.val a⟩))))
+          (mapHom (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1))).obj
+            (twistingSheaf (A.grading U.1) d))
+          ((mapHom (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)) ⁻¹ᵁ ⊤)
+          (unitApp (mapHom (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1))
+            (twistingSheaf (A.grading U.1) d) ⊤ (degreeSection (A.grading U.1) d
+              ⟨DirectSum.of (A.sectionPieces U.1) d a, A.of_mem_grading U.1 a⟩))))
     (((Scheme.Modules.pullback (chartDomainIso ψ U).inv).obj ((Scheme.Modules.pullback
-        (mapDomain (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val)).ι).obj
-          (twistingSheaf (B.grading U.val) d))).presheaf.map
+        (mapDomain (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)).ι).obj
+          (twistingSheaf (B.grading U.1) d))).presheaf.map
         (homOfLE (TwistMulLeg.top_le_preimage₂ (chartDomainIso ψ U).inv
-          (mapDomain (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val)).ι)).op
+          (mapDomain (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)).ι)).op
         (unitApp (chartDomainIso ψ U).inv ((Scheme.Modules.pullback
-          (mapDomain (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val)).ι).obj
-            (twistingSheaf (B.grading U.val) d))
-          ((mapDomain (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val)).ι ⁻¹ᵁ ⊤)
-          (unitApp (mapDomain (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val)).ι
-            (twistingSheaf (B.grading U.val) d) ⊤ (degreeSection (B.grading U.val) d
-              ⟨DirectSum.of (B.sectionPieces U.val) d ((ψ.app (d : ℤ)).app U.val a),
-                B.of_mem_grading U.val ((ψ.app (d : ℤ)).app U.val a)⟩))))
+          (mapDomain (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)).ι).obj
+            (twistingSheaf (B.grading U.1) d))
+          ((mapDomain (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)).ι ⁻¹ᵁ ⊤)
+          (unitApp (mapDomain (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)).ι
+            (twistingSheaf (B.grading U.1) d) ⊤ (degreeSection (B.grading U.1) d
+              ⟨DirectSum.of (B.sectionPieces U.1) d ((ψ.app (d : ℤ)).app U.1 a),
+                B.of_mem_grading U.1 ((ψ.app (d : ℤ)).app U.1 a)⟩))))
     e0 hsrc hmid htgt
 
 /-- `r_ψ` lies over the base: the inverse image under `r_ψ` of the part of `Proj_S(A)` over `V` is
@@ -556,7 +541,7 @@ theorem unitApp_psiU_map (A : SheafGradedAlgebra S) {Y : Scheme.{u}}
   exact unitApp_map k (relativeTwist A d) ((relativeProj A).toBase.preimage_mono h) _
 
 /-- The piece over an affine open `U ⊆ V` lies over `U`, read on `U(ψ)`. -/
-theorem top_le_pieceIncl_preimage (U : S.affineOpens) {V : S.Opens} (hUV : U.val ≤ V) :
+theorem top_le_pieceIncl_preimage (U : S.affineOpens) {V : S.Opens} (hUV : U.1 ≤ V) :
     (⊤ : (chartImage ψ U).toScheme.Opens) ≤
       pieceIncl ψ U ⁻¹ᵁ ψ.relativeMapDomain.ι ⁻¹ᵁ ((relativeProj B).toBase ⁻¹ᵁ V) := by
   have e : pieceIncl ψ U ⁻¹ᵁ ψ.relativeMapDomain.ι ⁻¹ᵁ ((relativeProj B).toBase ⁻¹ᵁ V) =
@@ -564,7 +549,7 @@ theorem top_le_pieceIncl_preimage (U : S.affineOpens) {V : S.Opens} (hUV : U.val
     rw [← Scheme.Hom.comp_preimage, Scheme.homOfLE_ι]
   rw [e]
   intro x _
-  exact (relativeProj B).toBase.preimage_mono hUV ((chartImage_eq_inf ψ U).le x.property).2
+  exact (relativeProj B).toBase.preimage_mono hUV ((chartImage_eq_inf ψ U).le x.2).2
 
 /-- **`θ_d` on the section attached to a homogeneous element** ([Stacks, Tag 07ZG] read through
 [Stacks, Tag 01MY] (1)): `θ_d` carries the inverse image along `r_ψ` of `ψ_A(a)`, for `a`
@@ -578,28 +563,27 @@ theorem relativeTwistMap_unitApp_psiU (d : ℕ) (V : S.Opens) (a : Γ(A.piece (d
         (unitApp ψ.relativeMapDomain.ι (relativeTwist B d) ((relativeProj B).toBase ⁻¹ᵁ V)
           (psiU B d V ((ψ.app (d : ℤ)).app V a))) := by
   have hcov : relativeMapHom ψ ⁻¹ᵁ ((relativeProj A).toBase ⁻¹ᵁ V) ≤
-      ⨆ k : {U : S.affineOpens // U.val ≤ V}, pieceIncl ψ k.val ''ᵁ ⊤ := by
+      ⨆ k : {U : S.affineOpens // U.1 ≤ V}, pieceIncl ψ k.1 ''ᵁ ⊤ := by
     intro x hx
     rw [relativeMapHom_preimage_toBase] at hx
     obtain ⟨U, hU, hxU, hUV⟩ := exists_isAffineOpen_mem_and_subset
       (show (relativeProj B).toBase.base (ψ.relativeMapDomain.ι.base x) ∈ V from hx)
     let U' : S.affineOpens := ⟨U, hU⟩
     have hxc : ψ.relativeMapDomain.ι.base x ∈ chartImage ψ U' :=
-      (chartImage_eq_inf ψ U').ge ⟨x.property, hxU⟩
+      (chartImage_eq_inf ψ U').ge ⟨x.2, hxU⟩
     have h1 : pieceIncl ψ U' ''ᵁ ⊤ = ψ.relativeMapDomain.ι ⁻¹ᵁ chartImage ψ U' := by
-      rw [Scheme.Hom.image_top_eq_opensRange, Scheme.opensRange_homOfLE]
+      rw [Scheme.Hom.image_top_eq_opensRange, opensRange_homOfLE]
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨U', hUV⟩, h1.ge hxc⟩
-  have hTop : ∀ (U : S.affineOpens) {W : S.Opens}, U.val ≤ W →
-      (⊤ : (chartImage ψ U).toScheme.Opens) ≤
-        pieceIncl ψ U ⁻¹ᵁ relativeMapHom ψ ⁻¹ᵁ ((relativeProj A).toBase ⁻¹ᵁ W) := fun U W h => by
+  have hTop : ∀ (U : S.affineOpens) {W : S.Opens}, U.1 ≤ W → (⊤ : (chartImage ψ U).toScheme.Opens) ≤
+      pieceIncl ψ U ⁻¹ᵁ relativeMapHom ψ ⁻¹ᵁ ((relativeProj A).toBase ⁻¹ᵁ W) := fun U W h => by
     rw [relativeMapHom_preimage_toBase]
     exact top_le_pieceIncl_preimage ψ U h
-  refine TwistMulLeg.eq_of_restrict_cover (fun k : {U : S.affineOpens // U.val ≤ V} =>
-    pieceIncl ψ k.val ''ᵁ ⊤) (fun k => le_trans (Scheme.Hom.image_mono (pieceIncl ψ k.val)
-      (hTop k.val k.property)) ((pieceIncl ψ k.val).image_preimage_le _)) hcov fun k => ?_
+  refine TwistMulLeg.eq_of_restrict_cover (fun k : {U : S.affineOpens // U.1 ≤ V} =>
+    pieceIncl ψ k.1 ''ᵁ ⊤) (fun k => le_trans (Scheme.Hom.image_mono (pieceIncl ψ k.1)
+      (hTop k.1 k.2)) ((pieceIncl ψ k.1).image_preimage_le _)) hcov fun k => ?_
   obtain ⟨U, hUV⟩ := k
-  have hTB := top_le_pieceIncl_preimage ψ U (le_refl U.val)
-  have hTA := hTop U (le_refl U.val)
+  have hTB := top_le_pieceIncl_preimage ψ U (le_refl U.1)
+  have hTA := hTop U (le_refl U.1)
   have hT0 := hTop U hUV
   refine TwistMulLeg.eq_of_unitApp_restrict (pieceIncl ψ U) _ hT0 _ _ ?_
   refine TwistMulLeg.chase_restrict (pieceIncl ψ U) (relativeTwistMap ψ d)
@@ -607,32 +591,32 @@ theorem relativeTwistMap_unitApp_psiU (d : ℕ) (V : S.Opens) (a : Γ(A.piece (d
       (psiU A d V a))
     (unitApp ψ.relativeMapDomain.ι (relativeTwist B d) ((relativeProj B).toBase ⁻¹ᵁ V)
       (psiU B d V ((ψ.app (d : ℤ)).app V a)))
-    (Wa := relativeMapHom ψ ⁻¹ᵁ ((relativeProj A).toBase ⁻¹ᵁ U.val))
-    (Wb := ψ.relativeMapDomain.ι ⁻¹ᵁ ((relativeProj B).toBase ⁻¹ᵁ U.val))
+    (Wa := relativeMapHom ψ ⁻¹ᵁ ((relativeProj A).toBase ⁻¹ᵁ U.1))
+    (Wb := ψ.relativeMapDomain.ι ⁻¹ᵁ ((relativeProj B).toBase ⁻¹ᵁ U.1))
     ((relativeMapHom ψ).preimage_mono ((relativeProj A).toBase.preimage_mono hUV))
     (ψ.relativeMapDomain.ι.preimage_mono ((relativeProj B).toBase.preimage_mono hUV))
     (relativeMapHom_preimage_toBase ψ V).le hTA hTB hT0 ?_
   have piece := pullback_pieceIncl_relativeTwistMap_unitApp_psiU ψ d U
     ((A.piece (d : ℤ)).presheaf.map (homOfLE hUV).op a) hTA hTB
   have e1 := unitApp_psiU_map A (relativeMapHom ψ) d hUV a
-  have eψ : (ψ.app (d : ℤ)).app U.val ((A.piece (d : ℤ)).presheaf.map (homOfLE hUV).op a) =
+  have eψ : (ψ.app (d : ℤ)).app U.1 ((A.piece (d : ℤ)).presheaf.map (homOfLE hUV).op a) =
       (B.piece (d : ℤ)).presheaf.map (homOfLE hUV).op ((ψ.app (d : ℤ)).app V a) :=
     hom_app_map (ψ.app (d : ℤ)) hUV a
   have e2 := unitApp_psiU_map B ψ.relativeMapDomain.ι d hUV ((ψ.app (d : ℤ)).app V a)
   refine (congrArg (fun z => ((Scheme.Modules.pullback (pieceIncl ψ U)).obj
       ((Scheme.Modules.pullback ψ.relativeMapDomain.ι).obj (relativeTwist B d))).presheaf.map
       (homOfLE hTA).op (((Scheme.Modules.pullback (pieceIncl ψ U)).map (relativeTwistMap ψ d)).app
-        (pieceIncl ψ U ⁻¹ᵁ relativeMapHom ψ ⁻¹ᵁ ((relativeProj A).toBase ⁻¹ᵁ U.val))
+        (pieceIncl ψ U ⁻¹ᵁ relativeMapHom ψ ⁻¹ᵁ ((relativeProj A).toBase ⁻¹ᵁ U.1))
         (unitApp (pieceIncl ψ U) ((Scheme.Modules.pullback (relativeMapHom ψ)).obj
-          (relativeTwist A d)) (relativeMapHom ψ ⁻¹ᵁ ((relativeProj A).toBase ⁻¹ᵁ U.val)) z)))
+          (relativeTwist A d)) (relativeMapHom ψ ⁻¹ᵁ ((relativeProj A).toBase ⁻¹ᵁ U.1)) z)))
     e1).symm.trans (piece.trans ?_)
   refine congrArg (fun z => ((Scheme.Modules.pullback (pieceIncl ψ U)).obj
       ((Scheme.Modules.pullback ψ.relativeMapDomain.ι).obj (relativeTwist B d))).presheaf.map
       (homOfLE hTB).op (unitApp (pieceIncl ψ U) ((Scheme.Modules.pullback
         ψ.relativeMapDomain.ι).obj (relativeTwist B d))
-        (ψ.relativeMapDomain.ι ⁻¹ᵁ ((relativeProj B).toBase ⁻¹ᵁ U.val)) z)) ?_
+        (ψ.relativeMapDomain.ι ⁻¹ᵁ ((relativeProj B).toBase ⁻¹ᵁ U.1)) z)) ?_
   exact (congrArg (fun b => unitApp ψ.relativeMapDomain.ι (relativeTwist B d)
-    ((relativeProj B).toBase ⁻¹ᵁ U.val) (psiU B d U.val b)) eψ).trans e2
+    ((relativeProj B).toBase ⁻¹ᵁ U.1) (psiU B d U.1 b)) eψ).trans e2
 
 end Stacks.AlgebraicGeometry.Tag07ZGTwist
 

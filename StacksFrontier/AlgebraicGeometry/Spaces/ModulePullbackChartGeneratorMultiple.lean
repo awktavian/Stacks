@@ -95,7 +95,7 @@ theorem bijective_smul_of_isUnit_smul {R : Type*} [CommRing R] {N : Type*} [AddC
     refine ⟨fun a b hab ↦ ?_, fun z ↦ ⟨z * ((w⁻¹ : Rˣ) : R), ?_⟩⟩
     · have := congrArg (fun z : R ↦ z * ((w⁻¹ : Rˣ) : R)) hab
       simpa only [mul_assoc, Units.mul_inv, mul_one] using this
-    · change z * ((w⁻¹ : Rˣ) : R) * (w : R) = z
+    · show z * ((w⁻¹ : Rˣ) : R) * (w : R) = z
       rw [mul_assoc, Units.inv_mul, mul_one]
   have hcomp : (fun r : R ↦ r • x) = (fun z : R ↦ z • y) ∘ fun r : R ↦ r * (w : R) := by
     funext r
@@ -108,7 +108,7 @@ end Stacks
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (M : Modules.{u, u} B S hS Y.obj Y.property)
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (M : Modules.{u, u} B S hS Y.1 Y.2)
 
 /-! ### The inverse image of a chart section, restricted -/
 
@@ -119,16 +119,16 @@ Not an abbreviation: its stated type is the sections of `f^*M` over `Z`, whereas
 restriction map produces the restriction-of-scalars spelling of that type, and the module
 structure over `AlgebraicGeometry.Space.chartRing` is registered only at the former. -/
 noncomputable def modulePullbackChartSectionRestrict
-    (d : ChartDiagram B S hS X.obj Y.obj f.hom) (s : M.val.obj (op d.V))
-    {Z : SmallEtale B S hS X.obj} (ι : Z ⟶ d.U) :
+    (d : ChartDiagram B S hS X.1 Y.1 f.hom) (s : M.val.obj (op d.V))
+    {Z : SmallEtale B S hS X.1} (ι : Z ⟶ d.U) :
     ((modulePullback B S hS f).obj M).val.obj (op Z) :=
   (((modulePullback B S hS f).obj M).val.map ι.op).hom
     ((modulePullbackChartFMap B S hS f M).app d s)
 
 /-- The restricted inverse image of a chart section, read as a restriction. -/
 theorem modulePullbackChartSectionRestrict_eq
-    (d : ChartDiagram B S hS X.obj Y.obj f.hom) (s : M.val.obj (op d.V))
-    {Z : SmallEtale B S hS X.obj} (ι : Z ⟶ d.U) :
+    (d : ChartDiagram B S hS X.1 Y.1 f.hom) (s : M.val.obj (op d.V))
+    {Z : SmallEtale B S hS X.1} (ι : Z ⟶ d.U) :
     modulePullbackChartSectionRestrict B S hS f M d s ι =
       (((modulePullback B S hS f).obj M).val.map ι.op).hom
         ((modulePullbackChartFMap B S hS f M).app d s) :=
@@ -136,8 +136,8 @@ theorem modulePullbackChartSectionRestrict_eq
 
 /-- Restricting again composes the two morphisms of charts. -/
 theorem modulePullbackChartSectionRestrict_map
-    (d : ChartDiagram B S hS X.obj Y.obj f.hom) (s : M.val.obj (op d.V))
-    {Z Z' : SmallEtale B S hS X.obj} (ι : Z ⟶ d.U) (h : Z' ⟶ Z) :
+    (d : ChartDiagram B S hS X.1 Y.1 f.hom) (s : M.val.obj (op d.V))
+    {Z Z' : SmallEtale B S hS X.1} (ι : Z ⟶ d.U) (h : Z' ⟶ Z) :
     (((modulePullback B S hS f).obj M).val.map h.op).hom
         (modulePullbackChartSectionRestrict B S hS f M d s ι) =
       modulePullbackChartSectionRestrict B S hS f M d s (h ≫ ι) :=
@@ -158,15 +158,15 @@ The two squares are dominated by a single one over `Z`
 `d.V` and `d''.V`.  Over `W` the restriction of `s'` is a multiple of the restriction of `e`, by
 freeness, and the chart component of the unit is semilinear over pullback of regular functions. -/
 theorem exists_smul_modulePullbackChartSectionRestrict
-    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
-    (e : (W : SmallEtale B S hS Y.obj) → (W ⟶ d.V) → M.val.obj (op W))
-    (hcompat : ∀ (W W' : SmallEtale B S hS Y.obj) (k : W ⟶ d.V) (g : W' ⟶ W),
+    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+    (e : (W : SmallEtale B S hS Y.1) → (W ⟶ d.V) → M.val.obj (op W))
+    (hcompat : ∀ (W W' : SmallEtale B S hS Y.1) (k : W ⟶ d.V) (g : W' ⟶ W),
       (M.val.map g.op).hom (e W k) = e W' (g ≫ k))
-    (hbij : ∀ (W : SmallEtale B S hS Y.obj) (k : W ⟶ d.V),
-      Function.Bijective fun r : chartRing B S hS Y.obj Y.property W ↦ r • e W k)
-    (d'' : ChartDiagram B S hS X.obj Y.obj f.hom) (s' : M.val.obj (op d''.V))
-    {Z : SmallEtale B S hS X.obj} (ι : Z ⟶ d.U) (i : Z ⟶ d''.U) :
-    ∃ c : chartRing B S hS X.obj X.property Z,
+    (hbij : ∀ (W : SmallEtale B S hS Y.1) (k : W ⟶ d.V),
+      Function.Bijective fun r : chartRing B S hS Y.1 Y.2 W ↦ r • e W k)
+    (d'' : ChartDiagram B S hS X.1 Y.1 f.hom) (s' : M.val.obj (op d''.V))
+    {Z : SmallEtale B S hS X.1} (ι : Z ⟶ d.U) (i : Z ⟶ d''.U) :
+    ∃ c : chartRing B S hS X.1 X.2 Z,
       modulePullbackChartSectionRestrict B S hS f M d'' s' i =
         c • modulePullbackChartSectionRestrict B S hS f M d (e d.V (𝟙 d.V)) ι := by
   obtain ⟨W, g, hcomm, p, q, h1, h2⟩ := exists_dominating_chartSection B S hS f
@@ -191,20 +191,20 @@ sections, each of which is such a multiple by
 `AlgebraicGeometry.Space.exists_smul_modulePullbackChartSectionRestrict`, and the multiples of a
 single element form a submodule. -/
 theorem exists_smul_of_mem_spanSubmodule_modulePullbackChart
-    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
-    (e : (W : SmallEtale B S hS Y.obj) → (W ⟶ d.V) → M.val.obj (op W))
-    (hcompat : ∀ (W W' : SmallEtale B S hS Y.obj) (k : W ⟶ d.V) (g : W' ⟶ W),
+    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+    (e : (W : SmallEtale B S hS Y.1) → (W ⟶ d.V) → M.val.obj (op W))
+    (hcompat : ∀ (W W' : SmallEtale B S hS Y.1) (k : W ⟶ d.V) (g : W' ⟶ W),
       (M.val.map g.op).hom (e W k) = e W' (g ≫ k))
-    (hbij : ∀ (W : SmallEtale B S hS Y.obj) (k : W ⟶ d.V),
-      Function.Bijective fun r : chartRing B S hS Y.obj Y.property W ↦ r • e W k)
-    {Z : SmallEtale B S hS X.obj} (ι : Z ⟶ d.U)
+    (hbij : ∀ (W : SmallEtale B S hS Y.1) (k : W ⟶ d.V),
+      Function.Bijective fun r : chartRing B S hS Y.1 Y.2 W ↦ r • e W k)
+    {Z : SmallEtale B S hS X.1} (ι : Z ⟶ d.U)
     (x : ((modulePullback B S hS f).obj M).val.obj (op Z))
     (hx : x ∈ (Stacks.SheafOfModules.spanSubmodule ((modulePullback B S hS f).obj M)
       (moduleFMapSpanningSet B S hS f M ((modulePullback B S hS f).obj M)
         (modulePullbackChartFMap B S hS f M))).obj (op Z)) :
-    ∃ c : chartRing B S hS X.obj X.property Z,
+    ∃ c : chartRing B S hS X.1 X.2 Z,
       x = c • modulePullbackChartSectionRestrict B S hS f M d (e d.V (𝟙 d.V)) ι := by
-  have hmem : x ∈ Submodule.span (chartRing B S hS X.obj X.property Z)
+  have hmem : x ∈ Submodule.span (chartRing B S hS X.1 X.2 Z)
       {modulePullbackChartSectionRestrict B S hS f M d (e d.V (𝟙 d.V)) ι} := by
     refine Submodule.span_induction ?_ (zero_mem _) (fun _ _ _ _ ha hb ↦ add_mem ha hb)
       (fun r _ _ hz ↦ Submodule.smul_mem _ r hz) hx
@@ -224,10 +224,10 @@ morphism `ι : Z ⟶ d.U` of charts of `X` belongs to it when `r ↦ r • f^*s|
 
 Freeness over the chart alone is not stable under restriction, which is why the condition
 quantifies over the charts below; with that quantifier the family of arrows is a sieve. -/
-def freeGeneratorSieve (d : ChartDiagram B S hS X.obj Y.obj f.hom) (s : M.val.obj (op d.V)) :
+def freeGeneratorSieve (d : ChartDiagram B S hS X.1 Y.1 f.hom) (s : M.val.obj (op d.V)) :
     Sieve d.U where
-  arrows Z ι := ∀ (Z' : SmallEtale B S hS X.obj) (h : Z' ⟶ Z),
-    Function.Bijective fun r : chartRing B S hS X.obj X.property Z' ↦
+  arrows Z ι := ∀ (Z' : SmallEtale B S hS X.1) (h : Z' ⟶ Z),
+    Function.Bijective fun r : chartRing B S hS X.1 X.2 Z' ↦
       r • modulePullbackChartSectionRestrict B S hS f M d s (h ≫ ι)
   downward_closed := by
     intro Z Z' ι hι j Z'' h
@@ -250,24 +250,24 @@ over `Z''` and, the generators and the unit all restricting, over every chart be
 theorem exists_sieve_bijective_smul_modulePullbackChartSection
     (hM : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS Y)
       (structureRingSheaf B S hS Y).property M)
-    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
-    (e : (W : SmallEtale B S hS Y.obj) → (W ⟶ d.V) → M.val.obj (op W))
-    (hcompat : ∀ (W W' : SmallEtale B S hS Y.obj) (k : W ⟶ d.V) (g : W' ⟶ W),
+    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+    (e : (W : SmallEtale B S hS Y.1) → (W ⟶ d.V) → M.val.obj (op W))
+    (hcompat : ∀ (W W' : SmallEtale B S hS Y.1) (k : W ⟶ d.V) (g : W' ⟶ W),
       (M.val.map g.op).hom (e W k) = e W' (g ≫ k))
-    (hbij : ∀ (W : SmallEtale B S hS Y.obj) (k : W ⟶ d.V),
-      Function.Bijective fun r : chartRing B S hS Y.obj Y.property W ↦ r • e W k) :
-    ∃ T : Sieve d.U, T ∈ SmallEtale.topology B S hS X.obj d.U ∧
-      ∀ ⦃Z : SmallEtale B S hS X.obj⦄ (ι : Z ⟶ d.U), T ι →
-        ∀ (Z' : SmallEtale B S hS X.obj) (h : Z' ⟶ Z),
-          Function.Bijective fun r : chartRing B S hS X.obj X.property Z' ↦
+    (hbij : ∀ (W : SmallEtale B S hS Y.1) (k : W ⟶ d.V),
+      Function.Bijective fun r : chartRing B S hS Y.1 Y.2 W ↦ r • e W k) :
+    ∃ T : Sieve d.U, T ∈ SmallEtale.topology B S hS X.1 d.U ∧
+      ∀ ⦃Z : SmallEtale B S hS X.1⦄ (ι : Z ⟶ d.U), T ι →
+        ∀ (Z' : SmallEtale B S hS X.1) (h : Z' ⟶ Z),
+          Function.Bijective fun r : chartRing B S hS X.1 X.2 Z' ↦
             r • modulePullbackChartSectionRestrict B S hS f M d (e d.V (𝟙 d.V)) (h ≫ ι) := by
   refine ⟨freeGeneratorSieve B S hS f M d (e d.V (𝟙 d.V)), ?_, fun Z ι hι ↦ hι⟩
   obtain ⟨I, V₀, α, hcov, hgen⟩ := exists_generator_cover_smul_of_isInvertible B S hS X
     ((modulePullback B S hS f).obj M) (isInvertible_modulePullback_obj B S hS f M hM) d.U
-  refine (SmallEtale.topology B S hS X.obj).transitive hcov _ ?_
+  refine (SmallEtale.topology B S hS X.1).transitive hcov _ ?_
   rintro Q k ⟨Q', p, q, ⟨i⟩, rfl⟩
   obtain ⟨ε, hεcompat, hεbij⟩ := hgen i
-  refine (SmallEtale.topology B S hS X.obj).superset_covering ?_
+  refine (SmallEtale.topology B S hS X.1).superset_covering ?_
     (spanSieve_modulePullbackChart_mem B S hS f M Q (ε Q p))
   intro Q'' h hh Z' h'
   obtain ⟨u, hu⟩ := exists_smul_of_mem_spanSubmodule_modulePullbackChart B S hS f M d e hcompat
@@ -278,7 +278,7 @@ theorem exists_sieve_bijective_smul_modulePullbackChartSection
     (modulePullbackChartSectionRestrict B S hS f M d (e d.V (𝟙 d.V)) (h ≫ p ≫ α i))
   have hvu : u * v = 1 := by
     refine (hεbij Q'' (h ≫ p)).1 ?_
-    refine Eq.trans ?_ (one_smul (chartRing B S hS X.obj X.property Q'') (ε Q'' (h ≫ p))).symm
+    refine Eq.trans ?_ (one_smul (chartRing B S hS X.1 X.2 Q'') (ε Q'' (h ≫ p))).symm
     refine Eq.trans (mul_smul u v (ε Q'' (h ≫ p))) ?_
     refine Eq.trans (congrArg (fun z : ((modulePullback B S hS f).obj M).val.obj (op Q'') ↦
       u • z) hv) ?_
@@ -286,17 +286,17 @@ theorem exists_sieve_bijective_smul_modulePullbackChartSection
   have hvunit : IsUnit v := ⟨⟨v, u, (mul_comm v u).trans hvu, hvu⟩, rfl⟩
   have hrestrict : modulePullbackChartSectionRestrict B S hS f M d (e d.V (𝟙 d.V))
         (h' ≫ h ≫ p ≫ α i) =
-      (chartRestrict (hF := X.property) h' v) • ε Z' (h' ≫ h ≫ p) := by
+      (chartRestrict (hF := X.2) h' v) • ε Z' (h' ≫ h ≫ p) := by
     refine Eq.trans (modulePullbackChartSectionRestrict_map B S hS f M d (e d.V (𝟙 d.V))
       (h ≫ p ≫ α i) h').symm ?_
     refine Eq.trans (congrArg (((modulePullback B S hS f).obj M).val.map h'.op) hv.symm) ?_
     refine Eq.trans (PresheafOfModules.map_smul ((modulePullback B S hS f).obj M).val h'.op v
       (ε Q'' (h ≫ p))) ?_
     exact congrArg (fun z : ((modulePullback B S hS f).obj M).val.obj (op Z') ↦
-      (chartRestrict (hF := X.property) h' v) • z) (hεcompat Q'' Z' (h ≫ p) h')
+      (chartRestrict (hF := X.2) h' v) • z) (hεcompat Q'' Z' (h ≫ p) h')
   have hassoc : h' ≫ h ≫ p ≫ α i = h' ≫ (h ≫ p ≫ α i) := rfl
   rw [hassoc] at hrestrict
-  exact Stacks.bijective_smul_of_isUnit_smul (hvunit.map (chartRestrict (hF := X.property) h'))
+  exact Stacks.bijective_smul_of_isUnit_smul (hvunit.map (chartRestrict (hF := X.2) h'))
     hrestrict (hεbij Z' (h' ≫ h ≫ p))
 
 end AlgebraicGeometry.Space

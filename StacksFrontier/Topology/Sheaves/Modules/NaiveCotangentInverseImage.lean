@@ -234,11 +234,13 @@ theorem bijective_map (hσ : Function.Bijective σ) (g : M₁ →ₛₗ[σ] M₂
   refine Function.bijective_iff_has_inverse.2
     ⟨TensorProduct.map (LinearMap.inverseOfBijective hσ g hg)
       (LinearMap.inverseOfBijective hσ h hh), fun t => ?_, fun t => ?_⟩
-  · induction t using TensorProduct.inductionOn with
+  · induction t using TensorProduct.induction_on with
+    | zero => rw [map_zero, map_zero]
     | tmul m n => rw [TensorProduct.map_tmul, TensorProduct.map_tmul,
         LinearMap.inverseOfBijective_apply_apply, LinearMap.inverseOfBijective_apply_apply]
     | add t t' ht ht' => rw [map_add, map_add, ht, ht']
-  · induction t using TensorProduct.inductionOn with
+  · induction t using TensorProduct.induction_on with
+    | zero => rw [map_zero, map_zero]
     | tmul m n => rw [TensorProduct.map_tmul, TensorProduct.map_tmul,
         LinearMap.apply_inverseOfBijective_apply, LinearMap.apply_inverseOfBijective_apply]
     | add t t' ht ht' => rw [map_add, map_add, ht, ht']
@@ -346,7 +348,7 @@ theorem quotientMapAlongₛₗ_naturality {U V : (Opens X)ᵒᵖ} (i : U ⟶ V)
       (quotientPresheaf φ₂.hom).map ((Opens.map f).op.map i)
         (quotientMapAlongₛₗ f B φ₁ φ₂ ψ hψ U b) := by
   obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective b
-  change Ideal.Quotient.mk _ ((sectionsMapAlong f ψ V).hom ((A₁.obj.map i).hom b)) =
+  show Ideal.Quotient.mk _ ((sectionsMapAlong f ψ V).hom ((A₁.obj.map i).hom b)) =
     Ideal.Quotient.mk _
       ((A₂.obj.map ((Opens.map f).op.map i)).hom ((sectionsMapAlong f ψ U).hom b))
   exact congrArg (Ideal.Quotient.mk (kernelIdeal φ₂.hom ((Opens.map f).op.obj V)))
@@ -365,7 +367,7 @@ theorem cotangentMapAlong_naturality {U V : (Opens X)ᵒᵖ} (i : U ⟶ V)
           (sectionsMapAlong f ψ U).hom
           (kernelIdeal_le_comap_sectionsMapAlong f B φ₁ φ₂ ψ hψ U) c) := by
   obtain ⟨c, rfl⟩ := (kernelIdeal φ₁.hom U).toCotangent_surjective c
-  change (kernelIdeal φ₂.hom _).toCotangent
+  show (kernelIdeal φ₂.hom _).toCotangent
       ⟨(sectionsMapAlong f ψ V).hom ((A₁.obj.map i).hom (c : A₁.obj.obj U)), _⟩ =
     (kernelIdeal φ₂.hom _).toCotangent
       ⟨(A₂.obj.map ((Opens.map f).op.map i)).hom
@@ -454,7 +456,7 @@ theorem conormalSheafMapAlong_conormalClass (U : (Opens X)ᵒᵖ) (s : kernelIde
         ((TopCat.Sheaf.pullback CommRingCat.{u} f).obj R) A₂
         ((TopCat.Sheaf.pullback CommRingCat.{u} f).obj B) a₂ φ₂ ((Opens.map f).op.obj U)
         ⟨(sectionsMapAlong f ψ U).hom s,
-          kernelIdeal_le_comap_sectionsMapAlong f B φ₁ φ₂ ψ hψ U s.property⟩ :=
+          kernelIdeal_le_comap_sectionsMapAlong f B φ₁ φ₂ ψ hψ U s.2⟩ :=
   conormalSheafMapAlong_toAssociatedModule f B φ₁ φ₂ ψ hψ U _
 
 /-! #### The comparison on the scalar extension of the differentials -/
@@ -500,7 +502,7 @@ theorem differentialsMapAlong_naturality {U V : (Opens X)ᵒᵖ} (i : U ⟶ V)
     differentialsMapAlong f ψ R a₁ a₂ ha V ((differentialsPresheaf a₁.hom).map i ω) =
       (differentialsPresheaf a₂.hom).map ((Opens.map f).op.map i)
         (differentialsMapAlong f ψ R a₁ a₂ ha U ω) := by
-  change differentialsMapAlong f ψ R a₁ a₂ ha V ((differentialsPresheaf a₁.hom).restrictₛₗ i ω) =
+  show differentialsMapAlong f ψ R a₁ a₂ ha V ((differentialsPresheaf a₁.hom).restrictₛₗ i ω) =
     (differentialsPresheaf a₂.hom).restrictₛₗ ((Opens.map f).op.map i)
       (differentialsMapAlong f ψ R a₁ a₂ ha U ω)
   let := (a₁.hom.app U).hom.toAlgebra
@@ -510,21 +512,20 @@ theorem differentialsMapAlong_naturality {U V : (Opens X)ᵒᵖ} (i : U ⟶ V)
   induction mem using Submodule.span_induction with
   | mem s hs =>
       obtain ⟨s, rfl⟩ := hs
-      change differentialsMapAlong f ψ R a₁ a₂ ha V ((differentialsPresheaf a₁.hom).map i
+      show differentialsMapAlong f ψ R a₁ a₂ ha V ((differentialsPresheaf a₁.hom).map i
           (CommRingCat.KaehlerDifferential.d (f := a₁.hom.app U) s)) =
         (differentialsPresheaf a₂.hom).map ((Opens.map f).op.map i)
           (differentialsMapAlong f ψ R a₁ a₂ ha U
             (CommRingCat.KaehlerDifferential.d (f := a₁.hom.app U) s))
       have h₁ : (differentialsPresheaf a₁.hom).map i (CommRingCat.KaehlerDifferential.d s) =
           CommRingCat.KaehlerDifferential.d (f := a₁.hom.app V) ((A₁.obj.map i).hom s) :=
-        PresheafOfModulesOfCommRing.DifferentialsConstruction.relativeDifferentials'_map_d a₁.hom
-          i s
+        PresheafOfModules.DifferentialsConstruction.relativeDifferentials'_map_d a₁.hom i s
       have h₂ : (differentialsPresheaf a₂.hom).map ((Opens.map f).op.map i)
             (CommRingCat.KaehlerDifferential.d (f := a₂.hom.app ((Opens.map f).op.obj U))
               ((sectionsMapAlong f ψ U).hom s)) =
           CommRingCat.KaehlerDifferential.d (f := a₂.hom.app ((Opens.map f).op.obj V))
             ((A₂.obj.map ((Opens.map f).op.map i)).hom ((sectionsMapAlong f ψ U).hom s)) :=
-        PresheafOfModulesOfCommRing.DifferentialsConstruction.relativeDifferentials'_map_d a₂.hom
+        PresheafOfModules.DifferentialsConstruction.relativeDifferentials'_map_d a₂.hom
           ((Opens.map f).op.map i) _
       rw [h₁, differentialsMapAlong_d, differentialsMapAlong_d, h₂]
       exact congrArg CommRingCat.KaehlerDifferential.d (sectionsMapAlong_naturality f ψ i s)
@@ -559,9 +560,10 @@ theorem tensorMapAlongₛₗ_smul (U : (Opens X)ᵒᵖ) (r : A₁.obj.obj U ⧸ 
     tensorMapAlongₛₗ f B φ₁ φ₂ ψ hψ R a₁ a₂ ha U (r • x) =
       quotientMapAlongₛₗ f B φ₁ φ₂ ψ hψ U r •
         tensorMapAlongₛₗ f B φ₁ φ₂ ψ hψ R a₁ a₂ ha U x := by
-  induction x using TensorProduct.inductionOn with
+  induction x using TensorProduct.induction_on with
+  | zero => simp
   | tmul b ω =>
-    change tensorMapAlongₛₗ f B φ₁ φ₂ ψ hψ R a₁ a₂ ha U ((r * b) ⊗ₜ ω) =
+    show tensorMapAlongₛₗ f B φ₁ φ₂ ψ hψ R a₁ a₂ ha U ((r * b) ⊗ₜ ω) =
       quotientMapAlongₛₗ f B φ₁ φ₂ ψ hψ U r •
         tensorMapAlongₛₗ f B φ₁ φ₂ ψ hψ R a₁ a₂ ha U (b ⊗ₜ ω)
     simp only [tensorMapAlongₛₗ, TensorProduct.map_tmul, TensorProduct.smul_tmul']
@@ -580,7 +582,8 @@ theorem tensorMapAlongₛₗ_naturality {U V : (Opens X)ᵒᵖ} (i : U ⟶ V)
     tensorMapAlongₛₗ f B φ₁ φ₂ ψ hψ R a₁ a₂ ha V (tensorMapₛₗ φ₁.hom a₁.hom i x) =
       tensorMapₛₗ φ₂.hom a₂.hom ((Opens.map f).op.map i)
         (tensorMapAlongₛₗ f B φ₁ φ₂ ψ hψ R a₁ a₂ ha U x) := by
-  induction x using TensorProduct.inductionOn with
+  induction x using TensorProduct.induction_on with
+  | zero => rw [map_zero, map_zero, map_zero, map_zero]
   | tmul b ω =>
     refine (congrArg (tensorMapAlongₛₗ f B φ₁ φ₂ ψ hψ R a₁ a₂ ha V)
       (TensorProduct.map_tmul _ _ b ω)).trans ?_
@@ -927,7 +930,7 @@ theorem naiveCotangentComplex_d_zero {C : Type u₁} [Category.{v₁} C]
   have : HasZeroObject
       (_root_.SheafOfModules.{max w u₁ v₁ z} (Stacks.SheafOfModules.Tensor.ringSheaf B')) :=
     hasZeroObject_of_hasTerminal_object
-  change (HomologicalComplex.double
+  show (HomologicalComplex.double
     (canonicalConormalSequence.{v₁, u₁, w, z} J A' B' a').f
     (show (ComplexShape.up ℤ).Rel (-1) 0 from by decide)).d 0 k = 0
   exact HomologicalComplex.double_d_eq_zero₀ _ _ 0 k (by decide)
@@ -1203,7 +1206,7 @@ theorem bijective_stalkRingMapAlong
         A₁ A₂).symm ψ).hom)) :
     Function.Bijective (stalkRingMapAlong f ψ y) := by
   have hb := (ConcreteCategory.isIso_iff_bijective _).1 hiso
-  change Function.Bijective ((ConcreteCategory.hom
+  show Function.Bijective ((ConcreteCategory.hom
       ((TopCat.Presheaf.stalkFunctor CommRingCat.{u} y).map
         (((TopCat.Sheaf.pullbackPushforwardAdjunction CommRingCat.{u} f).homEquiv
           A₁ A₂).symm ψ).hom)) ∘ (Stacks.InverseImageStalk.ringStalkEquiv f A₁ y))
@@ -1347,25 +1350,22 @@ noncomputable def omegaStalkCoconeAlong :
   ι :=
     { app := fun V => AddCommGrpCat.ofHom (AddMonoidHom.mk'
         (fun ω => (TopCat.Presheaf.germ (C := AddCommGrpCat.{u})
-            (differentialsPresheaf a₂.hom).presheaf ((Opens.map f).obj V.unop.val) y
-            V.unop.property).hom
-          (differentialsMapAlong f ψ R a₁ a₂ ha (op V.unop.val) ω))
+            (differentialsPresheaf a₂.hom).presheaf ((Opens.map f).obj V.unop.1) y V.unop.2).hom
+          (differentialsMapAlong f ψ R a₁ a₂ ha (op V.unop.1) ω))
         (fun ω ω' => (congrArg (TopCat.Presheaf.germ (C := AddCommGrpCat.{u})
-            (differentialsPresheaf a₂.hom).presheaf ((Opens.map f).obj V.unop.val) y
-            V.unop.property).hom
-            (map_add (differentialsMapAlong f ψ R a₁ a₂ ha (op V.unop.val)) ω ω')).trans
+            (differentialsPresheaf a₂.hom).presheaf ((Opens.map f).obj V.unop.1) y V.unop.2).hom
+            (map_add (differentialsMapAlong f ψ R a₁ a₂ ha (op V.unop.1)) ω ω')).trans
           (map_add _ _ _)))
       naturality := by
         intro V W g
         ext ω
         refine Eq.trans (congrArg (TopCat.Presheaf.germ (C := AddCommGrpCat.{u})
-            (differentialsPresheaf a₂.hom).presheaf ((Opens.map f).obj W.unop.val) y
-            W.unop.property).hom
+            (differentialsPresheaf a₂.hom).presheaf ((Opens.map f).obj W.unop.1) y W.unop.2).hom
           (differentialsMapAlong_naturality f ψ R a₁ a₂ ha
             ((OpenNhds.inclusion (f y)).op.map g) ω)) ?_
         exact TopCat.Presheaf.germ_res_apply (C := AddCommGrpCat.{u})
           (differentialsPresheaf a₂.hom).presheaf
-          ((Opens.map f).map ((OpenNhds.inclusion (f y)).map g.unop)) y W.unop.property _ }
+          ((Opens.map f).map ((OpenNhds.inclusion (f y)).map g.unop)) y W.unop.2 _ }
 
 include ha in
 /-- The map `(Ω[A₁/R])_{f y} → (Ω[A₂/f⁻¹R])_y` on the stalks of the sectionwise differentials
@@ -1549,7 +1549,7 @@ theorem exists_germ_toAssociatedModule_toCotangent_eq
   obtain ⟨d, hd⟩ := (stalkKernelIdeal φ.hom x).toCotangent_surjective
     (conormalSheafStalkLinearEquiv A' B' φ x ξ)
   obtain ⟨U, hx, s, hs, hgs⟩ := exists_germ_eq_of_mem_stalkKernelIdeal φ.hom x
-    (d : ↑(TopCat.Presheaf.stalk A'.obj x)) d.property
+    (d : ↑(TopCat.Presheaf.stalk A'.obj x)) d.2
   refine ⟨U, hx, ⟨s, hs⟩, (conormalSheafStalkLinearEquiv A' B' φ x).injective ?_⟩
   refine (conormalSheafStalkLinearEquiv_germ_toAssociatedModule A' B' φ x U hx ⟨s, hs⟩).trans ?_
   exact Eq.trans (congrArg (stalkKernelIdeal φ.hom x).toCotangent (Subtype.ext hgs)) hd
@@ -1597,7 +1597,7 @@ theorem stalkMap_inverseImageConormalMapAlong_germ
           ((Opens.map f).op.obj (op U))
           ((kernelIdeal φ₂.hom ((Opens.map f).op.obj (op U))).toCotangent
             ⟨(sectionsMapAlong f ψ (op U)).hom s,
-              kernelIdeal_le_comap_sectionsMapAlong f B φ₁ φ₂ ψ hψ (op U) s.property⟩)) := by
+              kernelIdeal_le_comap_sectionsMapAlong f B φ₁ φ₂ ψ hψ (op U) s.2⟩)) := by
   refine (stalkMap_homEquiv_symm_inverseImageModuleStalkEquiv_germ f B y
     (conormalSheafMapAlong f B φ₁ φ₂ ψ hψ) U hU _).trans (congrArg _ ?_)
   refine (conormalSheafMapAlong_toAssociatedModule f B φ₁ φ₂ ψ hψ (op U) _).trans ?_

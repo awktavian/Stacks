@@ -249,7 +249,7 @@ theorem exists_generator_section (X : RingedSpace.{u})
           ((Over.homMk f (by simp) : Over.mk f ⟶ Over.mk (𝟙 U)).op))
           (1 : (R.over U).obj.obj (op (Over.mk (𝟙 U)))) =
           (1 : (R.over U).obj.obj (op (Over.mk f))) := by
-        change (PresheafOfModules.unit (R.over U).obj).map
+        show (PresheafOfModules.unit (R.over U).obj).map
           ((Over.homMk f (by simp) : Over.mk f ⟶ Over.mk (𝟙 U)).op)
           (1 : (R.over U).obj.obj (op (Over.mk (𝟙 U)))) =
           (1 : (R.over U).obj.obj (op (Over.mk f)))
@@ -262,7 +262,7 @@ theorem exists_generator_section (X : RingedSpace.{u})
         (L.val.map f.op) ((e.hom.val.app (op (Over.mk (𝟙 U))))
           (1 : (R.over U).obj.obj (op (Over.mk (𝟙 U))))) at h
       exact h
-    change (eV.hom.val.app (op (Over.mk (𝟙 V))))
+    show (eV.hom.val.app (op (Over.mk (𝟙 V))))
         (1 : (R.over V).obj.obj (op (Over.mk (𝟙 V)))) =
       (L.val.map f.op) ((e.hom.val.app (op (Over.mk (𝟙 U))))
         (1 : (R.over U).obj.obj (op (Over.mk (𝟙 U)))))
@@ -270,7 +270,7 @@ theorem exists_generator_section (X : RingedSpace.{u})
         (1 : (R.over V).obj.obj (op (Over.mk (𝟙 V)))) =
       (e.hom.val.app (op (Over.mk f)))
         (1 : (R.over U).obj.obj (op (Over.mk f))) := by
-      change (((SheafOfModules.overMap R f).map e.hom).val.app
+      show (((SheafOfModules.overMap R f).map e.hom).val.app
         (op (Over.mk (𝟙 V))))
         (1 : (R.over V).obj.obj (op (Over.mk (𝟙 V)))) =
         (e.hom.val.app (op (Over.mk f)))
@@ -289,10 +289,10 @@ theorem exists_generator_section (X : RingedSpace.{u})
       (fun r : R.obj.obj (op V) => r • L.val.restrictₛₗ f.op sU) = m := by
     funext r
     rw [← hsV]
-    change r • sV = m r
+    show r • sV = m r
     have hsmul := m.hom.map_smul r (1 : R.obj.obj (op V))
     have hone : m 1 = sV := by
-      change (eV.hom.val.app (op (Over.mk (𝟙 V))))
+      show (eV.hom.val.app (op (Over.mk (𝟙 V))))
         (1 : (R.over V).obj.obj (op (Over.mk (𝟙 V)))) = sV
       simp [sV, SheafOfModules.unitHomEquiv_apply_coe]
     rw [← hone]
@@ -347,7 +347,7 @@ noncomputable def generatorSectionsSmul (X : RingedSpace.{u, u})
         r • (fV : (structureSheaf X.sheaf).obj.obj (op V)) •
           L.val.restrictₛₗ (homOfLE h).op s.val) := by
     funext r
-    simp [fV]
+    simp [PresheafOfModules.restrictₛₗ_apply, fV]
   rw [heq]
   exact generator_smul_unit _ hs fV
 
@@ -359,14 +359,12 @@ theorem generatorSections_unique_unit (X : RingedSpace.{u, u})
       generatorSectionsSmul X L U f s = t := by
   let _ : CommRing ((structureSheaf X.sheaf).obj.obj (op U)) :=
     inferInstanceAs (CommRing (X.presheaf.obj (op U)))
-  have hid (x : L.val.obj (op U)) : L.val.restrictₛₗ (homOfLE (le_refl U)).op x = x := by
-    rw [PresheafOfModules.restrictₛₗ_apply,
-      L.val.congr_map_apply (congrArg Quiver.Hom.op (homOfLE_refl (le_refl U))) x]
-    simp
   have hs : Function.Bijective (fun r : (structureSheaf X.sheaf).obj.obj (op U) =>
-      r • s.val) := hid s.val ▸ s.property U le_rfl
+      r • s.val) := by
+    simpa using s.property U le_rfl
   have ht : Function.Bijective (fun r : (structureSheaf X.sheaf).obj.obj (op U) =>
-      r • t.val) := hid t.val ▸ t.property U le_rfl
+      r • t.val) := by
+    simpa using t.property U le_rfl
   obtain ⟨f, hf, huniq⟩ := generators_unique_unit s.val t.val hs ht
   refine ⟨f, ?_, fun g hg => huniq g (congrArg Subtype.val hg)⟩
   exact Subtype.ext (by simpa [generatorSectionsSmul] using hf)
@@ -468,30 +466,30 @@ theorem scalar_smul_bijective_of_locally
     (TopCat.Presheaf.isSheaf_iff_isSheafUniqueGluing M.presheaf).mp M.property
   constructor
   · intro r t hrt
-    have hres (i : ι) : R.obj.map (homOfLE (hV i)).op r =
-        R.obj.map (homOfLE (hV i)).op t := by
+    have hres (i : ι) : R.1.map (homOfLE (hV i)).op r =
+        R.1.map (homOfLE (hV i)).op t := by
       apply (hs i (V i) le_rfl).1
       have h := congrArg (fun x => L.val.restrictₛₗ (homOfLE (hV i)).op x) hrt
-      simpa [R, PresheafOfModules.restrictₛₗ_apply, PresheafOfModules.map_smul] using h
-    have hc : TopCat.Presheaf.IsCompatible R.obj V
-        (fun i => R.obj.map (homOfLE (hV i)).op r) := by
+      simpa [PresheafOfModules.restrictₛₗ_apply, PresheafOfModules.map_smul] using h
+    have hc : TopCat.Presheaf.IsCompatible R.1 V
+        (fun i => R.1.map (homOfLE (hV i)).op r) := by
       intro i j
       rw [← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply,
-        ← R.obj.map_comp, ← R.obj.map_comp]
+        ← R.1.map_comp, ← R.1.map_comp]
       congr 1
     obtain ⟨_, _, huniq⟩ := R.existsUnique_gluing V
-      (fun i => R.obj.map (homOfLE (hV i)).op r) hc
+      (fun i => R.1.map (homOfLE (hV i)).op r) hc
     exact (huniq r fun _ => rfl).trans (huniq t fun i => (hres i).symm).symm
   · intro t
     choose r hr using fun i => (hs i (V i) le_rfl).2
       (L.val.restrictₛₗ (homOfLE (hV i)).op t)
     have key (k : ι) (Z : Opens X) (hZ : Z ≤ V k) :
-        R.obj.map (homOfLE hZ).op (r k) • L.val.restrictₛₗ (homOfLE (hZ.trans (hV k))).op s =
+        R.1.map (homOfLE hZ).op (r k) • L.val.restrictₛₗ (homOfLE (hZ.trans (hV k))).op s =
         L.val.restrictₛₗ (homOfLE (hZ.trans (hV k))).op t := by
       rw [← restrictₛₗ_restrictₛₗ_homOfLE L (hV k) hZ s,
         ← restrictₛₗ_restrictₛₗ_homOfLE L (hV k) hZ t, ← hr k]
       exact (L.val.map_smul _ _ _).symm
-    have hc : TopCat.Presheaf.IsCompatible R.obj V r := fun i j =>
+    have hc : TopCat.Presheaf.IsCompatible R.1 V r := fun i j =>
       (hs i (V i ⊓ V j) inf_le_left).1
         ((key i _ inf_le_left).trans (key j _ inf_le_right).symm)
     obtain ⟨rW, hrW, _⟩ := R.existsUnique_gluing V r hc
@@ -501,13 +499,13 @@ theorem scalar_smul_bijective_of_locally
     have hglue_rs : TopCat.Presheaf.IsGluing M.presheaf V
         (fun i => M.presheaf.map (homOfLE (hV i)).op t) (rW • s) := by
       intro i
-      change L.val.map (homOfLE (hV i)).op (rW • s) =
+      show L.val.map (homOfLE (hV i)).op (rW • s) =
         L.val.map (homOfLE (hV i)).op t
       rw [L.val.map_smul]
-      change (R.obj.map (homOfLE (hV i)).op rW) •
+      show (R.1.map (homOfLE (hV i)).op rW) •
           L.val.map (homOfLE (hV i)).op s = L.val.map (homOfLE (hV i)).op t
       calc
-        (R.obj.map (homOfLE (hV i)).op rW) •
+        (R.1.map (homOfLE (hV i)).op rW) •
             L.val.map (homOfLE (hV i)).op s =
           r i • L.val.map (homOfLE (hV i)).op s := by
             convert congrArg (fun a => a • L.val.map (homOfLE (hV i)).op s) (hrW i) using 1
@@ -524,9 +522,9 @@ theorem generatorSectionsPresheaf_isSheaf (X : RingedSpace.{u, u})
   classical
   intro U ι V hV hcover
   subst U
-  have hM : TopCat.Presheaf.IsSheafUniqueGluing (moduleSectionsAddSheaf X L).obj :=
+  have hM : TopCat.Presheaf.IsSheafUniqueGluing (moduleSectionsAddSheaf X L).1 :=
     (TopCat.Presheaf.isSheaf_iff_isSheafUniqueGluing
-      (moduleSectionsAddSheaf X L).obj).mp (moduleSectionsAddSheaf X L).property
+      (moduleSectionsAddSheaf X L).1).mp (moduleSectionsAddSheaf X L).2
   constructor
   · intro a b hab
     have hc : TopCat.Presheaf.IsCompatible L.val.presheaf V
@@ -539,11 +537,11 @@ theorem generatorSectionsPresheaf_isSheaf (X : RingedSpace.{u, u})
       congrArg Subtype.val (congrFun (congrArg Subtype.val hab) i).symm
     exact Subtype.ext ((huniq a.val fun _ => rfl).trans (huniq b.val hb).symm)
   · intro a
-    let smod : ∀ i, L.val.obj (op (V i)) := fun i => (a.val i).val
+    let smod : ∀ i, L.val.obj (op (V i)) := fun i => (a.1 i).val
     have hc : TopCat.Presheaf.IsCompatible L.val.presheaf V smod := by
       intro i j
-      change L.val.map (homOfLE (inf_le_left : V i ⊓ V j ≤ V i)).op ((a.val i).val) =
-        L.val.map (homOfLE (inf_le_right : V i ⊓ V j ≤ V j)).op ((a.val j).val)
+      show L.val.map (homOfLE (inf_le_left : V i ⊓ V j ≤ V i)).op ((a.1 i).val) =
+        L.val.map (homOfLE (inf_le_right : V i ⊓ V j ≤ V j)).op ((a.1 j).val)
       exact congrArg Subtype.val
         (a.property i j (V i ⊓ V j) inf_le_left inf_le_right)
     obtain ⟨s, hs, _⟩ := hM V smod hc
@@ -563,11 +561,11 @@ theorem generatorSectionsPresheaf_isSheaf (X : RingedSpace.{u, u})
         have hZV : Z ≤ V i := hZW.trans inf_le_right
         have hZW' : Z ≤ W := hZW.trans inf_le_left
         have hrestrict : L.val.restrictₛₗ (homOfLE (hZW'.trans hWU)).op s =
-            L.val.restrictₛₗ (homOfLE hZV).op (a.val i).val := by
+            L.val.restrictₛₗ (homOfLE hZV).op (a.1 i).val := by
           rw [← restrictₛₗ_restrictₛₗ_homOfLE L (hV i) hZV s]
           exact congrArg _ (hs i)
         rw [restrictₛₗ_restrictₛₗ_homOfLE L hWU hZW' s, hrestrict]
-        exact (a.val i).property Z hZV
+        exact (a.1 i).property Z hZV
     · apply Subtype.ext
       funext i
       apply Subtype.ext
@@ -604,7 +602,7 @@ noncomputable def generatorSectionsAction (X : RingedSpace.{u, u})
       Units.map ((structureSheaf X.sheaf).obj.map (homOfLE h).op).hom.toMonoidHom fU
     change L.val.restrictₛₗ (homOfLE h).op (fU.val • s.val) =
       fV.val • L.val.restrictₛₗ (homOfLE h).op s.val
-    simp [fU, fV]
+    simp [PresheafOfModules.restrictₛₗ_apply, fU, fV]
 
 /-- Local generators form simply transitive orbits under units. -/
 theorem generatorSectionsAction_isPseudoTorsor (X : RingedSpace.{u, u})

@@ -184,9 +184,7 @@ public theorem nonvanishingLocus_boxSection (a : V) (b : lineSpace k V L) (c : V
       Stacks.SheafOfModules.nonvanishingLocus (X := (movingProd k V L).toRingedSpace)
         (boxTarget k V L) (pullbackTaut k V (prTarget k V L) c) :=
   (Stacks.SheafOfModules.nonvanishingLocus_tensorSections _ _ _ _).trans
-    (congrArg (· ∩ Stacks.SheafOfModules.nonvanishingLocus (X := (movingProd k V L).toRingedSpace)
-        (boxTarget k V L) (pullbackTaut k V (prTarget k V L) c))
-      (Stacks.SheafOfModules.nonvanishingLocus_tensorSections _ _ _ _))
+    (congrArg (· ∩ _) (Stacks.SheafOfModules.nonvanishingLocus_tensorSections _ _ _ _))
 
 omit [FiniteDimensional k V] [Nontrivial (lineSpace k V L)] [Nontrivial V] in
 /-- **The tensor of three tautological sections is nonvanishing at a point of the triple product

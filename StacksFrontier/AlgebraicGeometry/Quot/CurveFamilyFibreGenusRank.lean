@@ -43,25 +43,25 @@ declaration here carries a Stacks attribute.
 * [Stacks Project, Tag 071N](https://stacks.math.columbia.edu/tag/071N)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 -- global `HasDerivedCategory` instances in scope here (`Homology/DerivedCategory/LocallySmall` and
 -- others) compete with the standard model in which the derived functors used here are stated
 attribute [-instance] AlgebraicGeometry.RingedSpace.hasDerivedCategoryOXMod
   Stacks.ModulesOnACategory.QuasiCoherentEquivalence.derivedPresheafCategory
+  AlgebraicGeometry.SmallEtale.hasDerivedCategory_smallEtaleRingedSite
   Stacks.DerivedQCoh.hasDerivedCategoryQuasicoherent
 
 namespace AlgebraicGeometry
 
+attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance] Space.pointTopology
 
@@ -78,10 +78,10 @@ theorem isFiniteLocallyFreeOfRank_rightDerived_modulePushforward_schemeSpaceMap_
     (k : Type u) [Field k] {T W : BigFppfOver B integerBase hZ} (g : T ⟶ W)
     (hproper : IsProper ((BigFppfOver.toScheme B integerBase hZ).map g))
     (hW : (BigFppfOver.toScheme B integerBase hZ).obj W = Spec (.of k)) :
-    have := Space.hasInjectiveResolutions_modules B integerBase hZ (schemeSpace T).obj
-      (schemeSpace T).property
+    have := Space.hasInjectiveResolutions_modules B integerBase hZ (schemeSpace T).1
+      (schemeSpace T).2
     RingedSite.IsFiniteLocallyFreeOfRank
-      (Space.smallEtaleRingedSite B integerBase hZ (schemeSpace W).obj (schemeSpace W).property)
+      (Space.smallEtaleRingedSite B integerBase hZ (schemeSpace W).1 (schemeSpace W).2)
       (((Space.modulePushforward B integerBase hZ (schemeSpaceMap g)).rightDerived 1).obj
         (Space.structureSheafModule B integerBase hZ (schemeSpace T)))
       (genus ((BigFppfOver.toScheme B integerBase hZ).map g ≫ eqToHom hW)) := by
@@ -111,14 +111,14 @@ theorem isFiniteLocallyFreeOfRank_rightDerived_modulePushforward_schemeSpaceMap_
 /-- **The rank loci of the inverse image of a finite locally free module are the inverse images of
 its rank loci.** -/
 theorem Space.preimage_rankLocus_modulePullback {S : Scheme.{u}} {hS : B.Contains S}
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) {M : Space.Modules.{u, u} B S hS Y.obj Y.property}
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) {M : Space.Modules.{u, u} B S hS Y.1 Y.2}
     (hM : SheafOfModules.IsFiniteLocallyFreeOnSite M) (hMq : M.IsQuasicoherentOnSite) (n : ℕ) :
-    Space.pointsMap B S hS X.obj f.hom ⁻¹' Space.rankLocus M n =
+    Space.pointsMap B S hS X.1 f.hom ⁻¹' Space.rankLocus M n =
       Space.rankLocus ((Space.modulePullback B S hS f).obj M) n := by
   have hfM := Space.isFiniteLocallyFreeOnSite_modulePullback B S hS f M hMq hM
-  have key : ∀ (y : Space.points B S hS X.obj) (m : ℕ),
+  have key : ∀ (y : Space.points B S hS X.1) (m : ℕ),
       y ∈ Space.rankLocus ((Space.modulePullback B S hS f).obj M) m →
-        Space.pointsMap B S hS X.obj f.hom y ∈ Space.rankLocus M m := by
+        Space.pointsMap B S hS X.1 f.hom y ∈ Space.rankLocus M m := by
     intro y m hy
     obtain ⟨Z, z, hZ', rfl⟩ := (Space.mem_rankLocus_iff _ m y).mp hy
     exact Space.mem_rankLocus_of_isFreeOfRankOn_modulePullback f hM hZ' z
@@ -132,15 +132,15 @@ theorem Space.preimage_rankLocus_modulePullback {S : Scheme.{u}} {hS : B.Contain
 
 /-- **The rank loci depend only on the isomorphism class of the module.** -/
 theorem Space.rankLocus_congr {S : Scheme.{u}} {hS : B.Contains S} {Y : AlgebraicSpaces B S hS}
-    {M N : Space.Modules.{u, u} B S hS Y.obj Y.property} (e : M ≅ N) (n : ℕ) :
+    {M N : Space.Modules.{u, u} B S hS Y.1 Y.2} (e : M ≅ N) (n : ℕ) :
     Space.rankLocus M n = Space.rankLocus N n := by
-  have key : ∀ {M N : Space.Modules.{u, u} B S hS Y.obj Y.property} (e : M ≅ N)
-      (V : SmallEtale B S hS Y.obj), Space.IsFreeOfRankOn M V n → Space.IsFreeOfRankOn N V n := by
+  have key : ∀ {M N : Space.Modules.{u, u} B S hS Y.1 Y.2} (e : M ≅ N)
+      (V : SmallEtale B S hS Y.1), Space.IsFreeOfRankOn M V n → Space.IsFreeOfRankOn N V n := by
     rintro M N e V ⟨ι, ⟨hc⟩⟩
     exact ⟨fun i => ι i ≫ (SheafOfModules.overFunctor _ V).map e.hom,
       ⟨hc.ofIsoColimit (Cocone.ext ((SheafOfModules.overFunctor _ V).mapIso e) fun _ => rfl)⟩⟩
   ext x
-  simp only [Space.rankLocus, Set.mem_iUnion, Set.mem_ofPred_eq, exists_prop]
+  simp only [Space.rankLocus, Set.mem_iUnion, Set.mem_setOf_eq, exists_prop]
   exact exists_congr fun V => and_congr_left fun _ => ⟨key e V, key e.symm V⟩
 
 namespace CurveFamily
@@ -177,7 +177,7 @@ theorem class_mem_range_pointsMap
   rw [Space.pointsMap_class]
   have hv : (schemeSpaceMap p.value).hom.app (Opposite.op p.siteObject) (𝟙 p.siteObject) =
       p.value := Category.id_comp p.value
-  change Quot.mk _
+  show Quot.mk _
       { carrier := p.carrier, field := p.field, contained := p.contained, toBase := p.toBase,
         value := (schemeSpaceMap p.value).hom.app (Opposite.op p.siteObject) (𝟙 p.siteObject) } =
       Quot.mk _ p
@@ -207,14 +207,14 @@ theorem mem_rankLocus_firstDirectImage_of_isPullback
     (fun p j hj => X.isZero_rightDerived_globalSectionsFunctor_structureSheafModule_fiberProduct
       p j hj)
     (schemeSpaceMap p.value) (schemeSpaceMap v) (ObjectProperty.homMk q) sq
-  have := Space.hasInjectiveResolutions_modules B integerBase hZ (schemeSpace V).obj
-    (schemeSpace V).property
+  have := Space.hasInjectiveResolutions_modules B integerBase hZ (schemeSpace V).1
+    (schemeSpace V).2
   have hV := isFiniteLocallyFreeOfRank_rightDerived_modulePushforward_schemeSpaceMap_genus
     p.carrier v hproper rfl
   rw [eqToHom_refl, Category.comp_id] at hV
   have hpull : RingedSite.IsFiniteLocallyFreeOfRank
-      (Space.smallEtaleRingedSite B integerBase hZ (schemeSpace p.siteObject).obj
-        (schemeSpace p.siteObject).property)
+      (Space.smallEtaleRingedSite B integerBase hZ (schemeSpace p.siteObject).1
+        (schemeSpace p.siteObject).2)
       ((Space.modulePullback B integerBase hZ (schemeSpaceMap p.value)).obj
         (X.firstDirectImage B hZ))
       (genus ((BigFppfOver.toScheme B integerBase hZ).map v)) :=
@@ -335,7 +335,7 @@ theorem isClopen_fibreGenusLocus_and_pairwise_disjoint_and_iUnion_eq_univ :
   have hcompl : (Space.rankLocus (X.firstDirectImage B hZ) g)ᶜ =
       ⋃ g' ∈ {g' | g' ≠ g}, Space.rankLocus (X.firstDirectImage B hZ) g' := by
     ext s
-    simp only [Set.mem_compl_iff, Set.mem_iUnion, Set.mem_ofPred_eq, exists_prop]
+    simp only [Set.mem_compl_iff, Set.mem_iUnion, Set.mem_setOf_eq, exists_prop]
     constructor
     · intro hs
       obtain ⟨g', hg'⟩ := Set.mem_iUnion.mp (hcov.symm ▸ Set.mem_univ s :

@@ -190,7 +190,7 @@ public lemma doubleDualStalkEquiv_stalkMapOfHom (F : X.Modules) [F.IsFinitePrese
     doubleDualStalkEquiv F x (stalkMapOfHom (toDoubleDual F) x m) =
       Module.Dual.eval (X.presheaf.stalk x) (F.presheaf.stalk x) m := by
   refine LinearMap.ext fun lam => ?_
-  change (dualStalkEquiv F x).symm.dualMap
+  show (dualStalkEquiv F x).symm.dualMap
       (dualStalkEquiv (dualSheaf F) x (stalkMapOfHom (toDoubleDual F) x m)) lam = _
   rw [LinearEquiv.dualMap_apply]
   have h := dualStalkEquiv_eq_dualStalkEquiv_toDoubleDual F x m ((dualStalkEquiv F x).symm lam)
@@ -219,7 +219,7 @@ public lemma isIso_of_forall_isIso_stalkMapOfHom {F G : X.Modules} (f : F ⟶ G)
   let Fs : TopCat.Sheaf Ab.{u} X := ⟨F.presheaf, F.isSheaf⟩
   let Gs : TopCat.Sheaf Ab.{u} X := ⟨G.presheaf, G.isSheaf⟩
   let fs : Fs ⟶ Gs := ⟨(Scheme.Modules.toPresheaf X).map f⟩
-  have hst (x : X) : IsIso ((TopCat.Presheaf.stalkFunctor Ab.{u} x).map fs.hom) := h x
+  have hst (x : X) : IsIso ((TopCat.Presheaf.stalkFunctor Ab.{u} x).map fs.1) := h x
   have hfs : IsIso fs := TopCat.Presheaf.isIso_of_stalkFunctor_map_iso fs
   have hpre : IsIso ((Scheme.Modules.toPresheaf X).map f) :=
     (TopCat.Sheaf.forget Ab.{u} _).map_isIso fs

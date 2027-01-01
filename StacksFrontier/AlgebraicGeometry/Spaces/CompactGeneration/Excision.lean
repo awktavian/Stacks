@@ -28,10 +28,6 @@ its extension by zero to `W`.
 * [Stacks Project, Tag 08GG](https://stacks.math.columbia.edu/tag/08GG)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.etaleModuleLowerShriek_additive
-attribute [local instance] AlgebraicGeometry.Space.instIsRightAdjointEtaleModulePullback
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_etaleModuleLowerShriek
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -48,13 +44,13 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 section Square
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
+  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
 
 /-- The extension by zero along the étale morphism of an elementary distinguished square of a
 module vanishing on the intersection restricts to zero on the open subspace. -/
 theorem isZero_restrict_edsOpen_edsEtale_shriek (M : Modules.{u, u} B S hS
-      (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property)
+      (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2)
     (hM : IsZero ((etaleModulePullback.{u, u} B S hS (edsSnd B S hS hsq)
       (isEtale_edsSnd B S hS hsq)).obj M)) :
     IsZero ((etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
@@ -77,8 +73,7 @@ theorem isZero_restrict_edsOpen_edsEtale_shriek (M : Modules.{u, u} B S hS
 
 /-- For a sheaf of `𝒪_W`-modules `F` restricting to zero on the open subspace of an elementary
 distinguished square, the counit `j_!(F|_V) ⟶ F` along the étale morphism is an isomorphism. -/
-theorem isIso_edsEtale_counit_of_isZero_restrict_edsOpen (F : Modules.{u, u} B S hS W.obj
-    W.property)
+theorem isIso_edsEtale_counit_of_isZero_restrict_edsOpen (F : Modules.{u, u} B S hS W.1 W.2)
     (hF : IsZero ((etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
       (isEtale_edsOpenHom B S hS hsq)).obj F)) :
     IsIso ((etaleModuleLowerShriekAdjunction B S hS (edsEtaleHom B S hS hsq)
@@ -108,7 +103,7 @@ theorem isIso_edsEtale_counit_of_isZero_restrict_edsOpen (F : Modules.{u, u} B S
 vanishing on the intersection `P`, the unit `M ⟶ (j_! M)|_V` of extension by zero along the étale
 morphism `j : V ⟶ W` is an isomorphism. -/
 theorem isIso_edsEtale_unit_of_isZero_restrict (M : Modules.{u, u} B S hS
-      (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property)
+      (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2)
     (hM : IsZero ((etaleModulePullback.{u, u} B S hS (edsSnd B S hS hsq)
       (isEtale_edsSnd B S hS hsq)).obj M)) :
     IsIso ((etaleModuleLowerShriekAdjunction B S hS (edsEtaleHom B S hS hsq)
@@ -143,8 +138,7 @@ attribute [local instance] HasDerivedCategory.standard etaleModulePullback_addit
 cohomology sheaves vanish on the intersection `P`, the unit `E ⟶ (j_! E)|_V` of the derived
 extension-by-zero adjunction along `j : V ⟶ W` is an isomorphism. -/
 theorem isIso_derivedUnit_edsEtale_of_isZero_restrict
-    (E : DerivedCategory
-        (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property))
+    (E : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2))
     (hE : ∀ i : ℤ, IsZero ((etaleModulePullback.{u, u} B S hS (edsSnd B S hS hsq)
       (isEtale_edsSnd B S hS hsq)).obj ((DerivedCategory.homologyFunctor _ i).obj E))) :
     IsIso ((etaleModuleLowerShriekAdjunction B S hS (edsEtaleHom B S hS hsq)
@@ -155,8 +149,7 @@ theorem isIso_derivedUnit_edsEtale_of_isZero_restrict
 /-- The cohomology sheaves of an object of `D(𝒪_V)` vanish on the intersection exactly when the
 object itself restricts to zero there. -/
 theorem forall_isZero_restrict_homology_iff
-    (E : DerivedCategory
-        (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property)) :
+    (E : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2)) :
     (∀ i : ℤ, IsZero ((etaleModulePullback.{u, u} B S hS (edsSnd B S hS hsq)
       (isEtale_edsSnd B S hS hsq)).obj ((DerivedCategory.homologyFunctor _ i).obj E))) ↔
       IsZero ((etaleModulePullback.{u, u} B S hS (edsSnd B S hS hsq)

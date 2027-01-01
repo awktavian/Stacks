@@ -118,7 +118,7 @@ public theorem mem_linearSubspace_iff (W : Submodule k V) (q : projectiveSpaceOf
     ProjectiveSpectrum.mem_zeroLocus _ _ _
   rw [h, Set.range_subset_iff]
   exact ⟨fun hw v hv => (mem_pointSubmodule_iff k V q v).mpr (hw ⟨v, hv⟩),
-    fun hw w => (mem_pointSubmodule_iff k V q (w : V)).mp (hw w.property)⟩
+    fun hw w => (mem_pointSubmodule_iff k V q (w : V)).mp (hw w.2)⟩
 
 /-- A projective linear subspace is closed: it is a projective zero locus. -/
 public theorem isClosed_linearSubspace (W : Submodule k V) :
@@ -160,7 +160,7 @@ public theorem eq_of_asHomogeneousIdeal_le {p q : projectiveSpaceOfModule k V}
     let A : ℕ → Submodule k (SymmetricAlgebra k V) := fun n => SymPow.symmetricPower n k V
     let pp : ProjectiveSpectrum A := p
     let qq : ProjectiveSpectrum A := q
-    change qq ∈ closure ({pp} : Set (ProjectiveSpectrum A))
+    show qq ∈ closure ({pp} : Set (ProjectiveSpectrum A))
     rw [← ProjectiveSpectrum.zeroLocus_vanishingIdeal_eq_closure,
       ProjectiveSpectrum.mem_zeroLocus]
     intro z hz
@@ -185,7 +185,7 @@ public theorem span_range_ι_ker_eq (f : Module.Dual k V) (hf : f ≠ 0) :
   refine le_antisymm (Ideal.span_le.mpr ?_) fun z hz => ?_
   · rintro _ ⟨w, rfl⟩
     refine (linearFunctionalPoint_mem k V f hf _).mpr ?_
-    have hw : f (w : V) = 0 := w.property
+    have hw : f (w : V) = 0 := w.2
     simp [Function.comp_apply, SymPow.symAlgMap_ι, hw]
   · rw [← hri]
     exact SymPow.ker_symAlgMap_le_rangeIdeal (LinearMap.ker f).subtype f
@@ -203,7 +203,7 @@ public theorem linearSubspace_ker (f : Module.Dual k V) (hf : f ≠ 0) :
     refine eq_of_asHomogeneousIdeal_le k V (linearFunctionalPoint_isClosed k V f hf) ?_
     rw [← span_range_ι_ker_eq k V f hf, Ideal.span_le]
     rintro _ ⟨w, rfl⟩
-    exact (mem_pointSubmodule_iff k V q (w : V)).mp (hq w.property)
+    exact (mem_pointSubmodule_iff k V q (w : V)).mp (hq w.2)
   · rintro rfl
     rw [pointSubmodule_linearFunctionalPoint]
 
@@ -246,7 +246,7 @@ private theorem symAlgMap_subtype_mem (W : Submodule k V) (q : projectiveSpaceOf
   rintro a ⟨x, rfl⟩ b _
   rw [_root_.map_mul, SymPow.symAlgMap_ι]
   exact q.asHomogeneousIdeal.toIdeal.mul_mem_right _
-    ((mem_pointSubmodule_iff k V q (x : V)).mp (h x.property))
+    ((mem_pointSubmodule_iff k V q (x : V)).mp (h x.2))
 
 /-- **The domain of the linear projection away from `W`.** A point of `P(V)` lies outside the
 domain of definition of the morphism induced by the inclusion `W ≤ V` exactly when it lies on

@@ -39,11 +39,11 @@ namespace AlgebraicGeometry
 
 attribute [local instance] compactSpace_etaleFundamentalGroup
 
-variable (B : BigEtaleSite.{u}) (U : B.Scheme) [ConnectedSpace U.obj] (y : GeometricPoint U.obj)
-  (H : OpenSubgroup (EtaleFundamentalGroup U.obj y))
+variable (B : BigEtaleSite.{u}) (U : B.Scheme) [ConnectedSpace U.1] (y : GeometricPoint U.1)
+  (H : OpenSubgroup (EtaleFundamentalGroup U.1 y))
   {K : Type u} [Field K] [IsAlgClosed K] {C : Scheme.{u}} (q : C ⟶ Spec (.of K))
   [IsCurve K q] [Smooth q] [IsProper q]
-  (jC : U.obj ⟶ C) [IsOpenImmersion jC]
+  (jC : U.1 ⟶ C) [IsOpenImmersion jC]
 
 include q in
 /-- **The cover computation of `H¹_c` and `H¹` of `ℱ_{N[π/H]}`.** There are a smooth curve `V`
@@ -64,7 +64,7 @@ theorem exists_cover_rightDerived_coindTrivial_linearEquiv :
           ((etaleModuleExtensionByZero.{u, 0} Λ jV).obj
             ((constantSheaf V.smallEtaleTopology (ModuleCat.{u + 1} Λ)).obj
               ((ModuleCat.uliftFunctor.{0, u + 1} Λ).obj ((ModuleCat.isFG Λ).ι.obj N))))) ∧
-      Nonempty (((etaleModuleGlobalSections.{u, 0} Λ U.obj).rightDerived 1).obj
+      Nonempty (((etaleModuleGlobalSections.{u, 0} Λ U.1).rightDerived 1).obj
           ((representationSheaf B U y Λ).obj ((finiteTypeContinuousModuleCoind Λ H).obj
             ((finiteTypeContinuousModuleTrivial Λ _).obj N))) ≃ₗ[Λ]
         ((etaleModuleGlobalSections.{u, 0} Λ V).rightDerived 1).obj
@@ -75,43 +75,43 @@ theorem exists_cover_rightDerived_coindTrivial_linearEquiv :
   have hf : finiteEtale W.hom := W.prop
   have : IsFinite W.hom := W.prop.1
   have : Etale W.hom := W.prop.2
-  let Vb : B.Scheme := ⟨W.left, contains_of_locallyOfFiniteType_of_quasiCompact B W.hom U.property⟩
+  let Vb : B.Scheme := ⟨W.left, contains_of_locallyOfFiniteType_of_quasiCompact B W.hom U.2⟩
   let g : Vb ⟶ U := ObjectProperty.homMk W.hom
-  have : ConnectedSpace Vb.obj := inferInstanceAs (ConnectedSpace W.left)
+  have : ConnectedSpace Vb.1 := inferInstanceAs (ConnectedSpace W.left)
   have : IsFinite g.hom := inferInstanceAs (IsFinite W.hom)
   have : Etale g.hom := inferInstanceAs (Etale W.hom)
-  let t : GeometricPoint Vb.obj := ⟨y.residueField, w.val⟩
+  let t : GeometricPoint Vb.1 := ⟨y.residueField, w.1⟩
   have hy : t.map g.hom = y := by
-    change (⟨y.residueField, w.val ≫ W.hom⟩ : GeometricPoint U.obj) = y
-    rw [w.property]
+    show (⟨y.residueField, w.1 ≫ W.hom⟩ : GeometricPoint U.1) = y
+    rw [w.2]
   let cc := curveCoverCompactification q jC g.hom
   have := cc.isCurve
   have := cc.smooth
   have := cc.isProper
   have := cc.isOpenImmersion
-  have : Nonempty Vb.obj := ConnectedSpace.toNonempty
+  have : Nonempty Vb.1 := ConnectedSpace.toNonempty
   have hqV := isCurve_comp_of_isOpenImmersion_of_nonempty K cc.q cc.j
-  refine ⟨Vb.obj, cc.Vb, cc.j ≫ cc.q, cc.q, cc.j, hqV, inferInstance, cc.isCurve, cc.smooth,
+  refine ⟨Vb.1, cc.Vb, cc.j ≫ cc.q, cc.q, cc.j, hqV, inferInstance, cc.isCurve, cc.smooth,
     cc.isProper, cc.isOpenImmersion, fun Λ _ _ N ↦ ?_⟩
   have : Module.Finite Λ N.obj := N.property
   have : Finite N.obj := Module.finite_of_finite Λ
   -- generalize the base point, so that it can be substituted by `t.map g`
-  suffices key : ∀ (y' : GeometricPoint U.obj) (_ : t.map g.hom = y')
-      (H' : OpenSubgroup (EtaleFundamentalGroup U.obj y')) (w' : (finiteEtaleFiberFunctor y').obj W)
-      (_ : HEq w'.val w.val) (_ : ∀ σ : EtaleFundamentalGroup U.obj y', σ • w' = w' ↔ σ ∈ H'),
+  suffices key : ∀ (y' : GeometricPoint U.1) (_ : t.map g.hom = y')
+      (H' : OpenSubgroup (EtaleFundamentalGroup U.1 y')) (w' : (finiteEtaleFiberFunctor y').obj W)
+      (_ : HEq w'.1 w.1) (_ : ∀ σ : EtaleFundamentalGroup U.1 y', σ • w' = w' ↔ σ ∈ H'),
         Nonempty (((etaleModuleGlobalSections.{u, 0} Λ C).rightDerived 1).obj
             ((etaleModuleExtensionByZero.{u, 0} Λ jC).obj
               ((representationSheaf B U y' Λ).obj ((finiteTypeContinuousModuleCoind Λ H').obj
                 ((finiteTypeContinuousModuleTrivial Λ _).obj N)))) ≃ₗ[Λ]
           ((etaleModuleGlobalSections.{u, 0} Λ cc.Vb).rightDerived 1).obj
             ((etaleModuleExtensionByZero.{u, 0} Λ cc.j).obj
-              ((constantSheaf Vb.obj.smallEtaleTopology (ModuleCat.{u + 1} Λ)).obj
+              ((constantSheaf Vb.1.smallEtaleTopology (ModuleCat.{u + 1} Λ)).obj
                 ((ModuleCat.uliftFunctor.{0, u + 1} Λ).obj ((ModuleCat.isFG Λ).ι.obj N))))) ∧
-        Nonempty (((etaleModuleGlobalSections.{u, 0} Λ U.obj).rightDerived 1).obj
+        Nonempty (((etaleModuleGlobalSections.{u, 0} Λ U.1).rightDerived 1).obj
             ((representationSheaf B U y' Λ).obj ((finiteTypeContinuousModuleCoind Λ H').obj
               ((finiteTypeContinuousModuleTrivial Λ _).obj N))) ≃ₗ[Λ]
-          ((etaleModuleGlobalSections.{u, 0} Λ Vb.obj).rightDerived 1).obj
-            ((constantSheaf Vb.obj.smallEtaleTopology (ModuleCat.{u + 1} Λ)).obj
+          ((etaleModuleGlobalSections.{u, 0} Λ Vb.1).rightDerived 1).obj
+            ((constantSheaf Vb.1.smallEtaleTopology (ModuleCat.{u + 1} Λ)).obj
               ((ModuleCat.uliftFunctor.{0, u + 1} Λ).obj ((ModuleCat.isFG Λ).ι.obj N)))) from
     key y hy H w HEq.rfl hstab
   intro y' hy' H' w' hw' hstab'
@@ -126,8 +126,8 @@ theorem exists_cover_rightDerived_coindTrivial_linearEquiv :
   have hφ : ∀ τ, etaleFundamentalGroupMap g.hom t τ ∈ H' := fun τ ↦ (hmem _).mp ⟨τ, rfl⟩
   have hH : ∀ h ∈ H', ∃ τ, etaleFundamentalGroupMap g.hom t τ = h := fun h hh ↦ (hmem h).mpr hh
   let := HasDerivedCategory.standard (EtaleModules.{u, 0} Λ C)
-  let := HasDerivedCategory.standard (EtaleModules.{u, 0} Λ U.obj)
-  let := HasDerivedCategory.standard (EtaleModules.{u, 0} Λ Vb.obj)
+  let := HasDerivedCategory.standard (EtaleModules.{u, 0} Λ U.1)
+  let := HasDerivedCategory.standard (EtaleModules.{u, 0} Λ Vb.1)
   let := HasDerivedCategory.standard (EtaleModules.{u, 0} Λ cc.Vb)
   let := HasDerivedCategory.standard (ModuleCat.{u + 1} Λ)
   let e := (representationSheafCoindTrivialIso B g Λ t H' hφ hH).app N
@@ -139,7 +139,7 @@ theorem exists_cover_rightDerived_coindTrivial_linearEquiv :
         ((extensionByZeroDirectImageIntegralIso Λ jC cc.j g.hom cc.fb cc.isPullback.flip).app _) ≪≫
       integralDirectImageCohomologyIso Λ cc.fb _ ((1 : ℕ) : ℤ) ≪≫
       ((Stacks.DerivedIndexing.rightDerivedIso _ 1).app _).symm).toLinearEquiv
-  · exact ((((etaleModuleGlobalSections.{u, 0} Λ U.obj).rightDerived 1).mapIso e) ≪≫
+  · exact ((((etaleModuleGlobalSections.{u, 0} Λ U.1).rightDerived 1).mapIso e) ≪≫
       (Stacks.DerivedIndexing.rightDerivedIso _ 1).app _ ≪≫
       integralDirectImageCohomologyIso Λ g.hom _ ((1 : ℕ) : ℤ) ≪≫
       ((Stacks.DerivedIndexing.rightDerivedIso _ 1).app _).symm).toLinearEquiv

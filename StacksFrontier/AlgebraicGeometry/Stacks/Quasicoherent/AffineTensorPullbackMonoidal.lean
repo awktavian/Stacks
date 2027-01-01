@@ -56,6 +56,9 @@ constructions to `F` seen as a functor out of (I).
 open CategoryTheory CategoryTheory.Limits Opposite MonoidalCategory
 open scoped TensorProduct ChangeOfRings
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 universe u w
 
 namespace AlgebraicGeometry.Stack
@@ -301,16 +304,14 @@ theorem quasicoherentDirectImageTensor_naturality_right
         (affinePushforward.{u, w, u} g hg).map k) (MonoidalCategory.id_tensorHom _ _))))
 
 /-- The tensor comparison `Γ(U, P) ⊗_A Γ(U, Q) ⟶ Γ(U, P ⊗ Q)` of global sections: the
-sealed sheafification unit (of `Stacks.SheafOfModules.Invertible.structureSheafificationAdjunction`)
-at the final object. -/
+sheafification unit at the final object. -/
 def globalSectionsTensor (P Q : quasicoherentModules B S hS (schemeStack.{u, w} B S hS U)) :
     (quasicoherentGlobalSections.{u, w} U).obj P ⊗ (quasicoherentGlobalSections.{u, w} U).obj Q ⟶
       (quasicoherentGlobalSections.{u, w} U).obj (P ⊗ Q) :=
-  ((Stacks.SheafOfModules.Invertible.structureSheafificationAdjunction
+  (Stacks.SheafOfModules.TensorSheafification.toSheafify
     (fppfStructurePresheaf B S hS (schemeStack.{u, w} B S hS U))
-    (fppfStructurePresheaf_isSheaf B S hS (schemeStack.{u, w} B S hS U))).unit.app
-      (PresheafOfModulesOfCommRing.Monoidal.tensorObj P.obj.val Q.obj.val)).app
-    (op (siteTop.{u, w} U))
+    (fppfStructurePresheaf_isSheaf B S hS (schemeStack.{u, w} B S hS U))
+    (PresheafOfModules.Monoidal.tensorObj P.obj.val Q.obj.val)).app (op (siteTop.{u, w} U))
 
 /-- The tensor comparison of global sections is natural in the right factor. -/
 theorem globalSectionsTensor_naturality_right
@@ -320,7 +321,7 @@ theorem globalSectionsTensor_naturality_right
         globalSectionsTensor P Q' =
       globalSectionsTensor P Q ≫ (quasicoherentGlobalSections.{u, w} U).map (P ◁ f) :=
   ModuleCat.MonoidalCategory.tensor_ext fun p q =>
-    (Stacks.SheafOfModules.whiskerLeft_val_app_unit_app_tmul
+    (Stacks.SheafOfModules.whiskerLeft_val_app_toSheafify_tmul
       (fppfStructurePresheaf B S hS (schemeStack.{u, w} B S hS U))
       (fppfStructurePresheaf_isSheaf B S hS (schemeStack.{u, w} B S hS U)) f.hom
       (op (siteTop.{u, w} U)) p q).symm
@@ -568,8 +569,7 @@ theorem pointPullbackChartIso_inv_μ (X Y : quasicoherentModules B S hS 𝒳) :
           (pointPullbackChartIso g hU).inv.app (X ⊗ Y) :=
   ModuleCat.MonoidalCategory.tensor_ext fun a b =>
     (pointPullbackμ_tmul B S hS 𝒳 _ (chartPointIso g hU) X Y a b).trans
-      ((pointTensorMap_tmul B S hS 𝒳 (g.hom.hom.toFunctor.obj (siteTop.{u, w} U)) X Y a b).trans
-        (pullbackTensor_val_app_unit_app g X.obj Y.obj (op (siteTop.{u, w} U)) a b).symm)
+      (pullbackTensor_val_app_toSheafify g X.obj Y.obj (op (siteTop.{u, w} U)) a b).symm
 
 /-- The comparison `F(-) ⊗_R C ⟶ Γ(U, g^*(-)) ⊗_A C` of Stacks 0GRQ, for `F` braided monoidal
 for the strict structure (II). -/
@@ -706,14 +706,15 @@ theorem isMonoidal_localizedPullbackTensorComparison_comp :
         (algebraMap R (comparisonTensorAlgebra g hg F hF))) (F.obj X) (F.obj Y) ≫
         (τ.app X ⊗ₘ τ.app Y) ≫
           Functor.LaxMonoidal.μ (pointPullback B S hS 𝒳 _ (chartPointIso g hU) ⋙ ext) X Y := by
-    change _ ≫ θ.app (X ⊗ Y) ≫ ext.map iXY = _ ≫ ((θ.app X ≫ ext.map iX) ⊗ₘ
+    show _ ≫ θ.app (X ⊗ Y) ≫ ext.map iXY = _ ≫ ((θ.app X ≫ ext.map iX) ⊗ₘ
       (θ.app Y ≫ ext.map iY)) ≫ Functor.LaxMonoidal.μ ext _ _ ≫ ext.map μu
     rw [← Category.assoc, key', ← MonoidalCategory.tensorHom_comp_tensorHom]
     simp only [Category.assoc]
     rw [Functor.LaxMonoidal.μ_natural_assoc, ← Functor.map_comp, ← e']
-    simp only
+    simp only [Category.assoc]
     exact (congrArg (fun k => _ ≫ _ ≫ _ ≫ k) (ext.map_comp μΓ iXY)).symm
   rw [Functor.LaxMonoidal.comp_μ, Category.assoc, key, Functor.Monoidal.μ_δ_assoc]
+  rfl
 
 section Point
 
@@ -743,7 +744,7 @@ comparison `F(-) ⊗_R C ≅ g(U)^*(-) ⊗_A C` is monoidal
 and so is the base change along `A ⟶ C`. -/
 instance isMonoidal_localizedPointPullbackTensorIso :
     NatTrans.IsMonoidal (localizedPointPullbackTensorIso g hg F hU ey ψ hψ).hom := by
-  have := isMonoidal_localizedPullbackTensorComparison_comp g hg F hU
+  haveI := isMonoidal_localizedPullbackTensorComparison_comp g hg F hU
   have e : (localizedPointPullbackTensorIso g hg F hU ey ψ hψ).hom =
       (localizedPullbackTensorComparison g hg F hU ≫
         Functor.whiskerRight (pointPullbackChartIso g hU).inv

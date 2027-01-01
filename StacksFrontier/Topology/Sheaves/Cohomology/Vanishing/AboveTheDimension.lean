@@ -33,7 +33,6 @@ public import StacksFrontier.Topology.Spectral.ConstructiblyClosedStable
 public import StacksFrontier.Topology.Spectral.LimitGeneralizations
 public import StacksFrontier.Topology.Spectral.ProfiniteCharacterization
 import StacksFrontier.CategoryTheory.Sites.LocalImageSheaf
-public import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-!
 # Cohomology of a spectral space in degrees above its dimension
@@ -100,9 +99,9 @@ predicate below. In the source that input is Stacks 0A3D, in its clause (2), whi
 `H^p(W ∖ E, F|_{W ∖ E})` for constructible `E` with the filtered colimit of `H^p(V ∖ E, F)` over
 the quasi-compact open neighbourhoods `V` of `E`, where `W` is the set of points specializing
 into `E`. (Clause (1) of that tag, over `W` rather than `W ∖ E`, is the companion statement and
-is not what this induction consumes.) Both clauses of 0A3D are themselves proved, in the files
-`GeneralizationsOfCohomology.lean` and `GeneralizationsOfComplementCohomology.lean` of
-`StacksFrontier/Topology/Sheaves/Cohomology/CompactSubset/`.
+is not what this induction consumes.) Both clauses of 0A3D are themselves proved, in
+`StacksFrontier/Topology/Sheaves/Cohomology/CompactSubset/GeneralizationsOfCohomology.lean` and
+`StacksFrontier/Topology/Sheaves/Cohomology/CompactSubset/GeneralizationsOfComplementCohomology.lean`.
 
 **Nothing of Stacks 0A3G is left open by the library.** Downstream of this file,
 `StacksFrontier/Topology/Sheaves/Cohomology/Vanishing/SpectralSpaces.lean` discharges
@@ -432,7 +431,7 @@ private lemma specialization_eq_of_krullDim_zero (hX : topologicalKrullDim X = 0
 private lemma qcOpen_isClosed_of_krullDim_zero (hX : topologicalKrullDim X = 0)
     {U : Set X} (hUo : IsOpen U) (hUc : IsCompact U) : IsClosed U := by
   apply isClosed_of_isClosed_constructibleTopology_of_stableUnderSpecialization
-  · exact hUc.isClopen_constructibleTopology_of_isOpen hUo |>.1
+  · exact hUc.isClopen_constructibleTopology hUo |>.1
   · intro x y hxy hx
     rw [specialization_eq_of_krullDim_zero hX hxy] at hx
     exact hx
@@ -606,7 +605,7 @@ theorem exists_isCompact_sup_eq_top_inf_le
     intro y hy
     exact Set.mem_iUnion.mpr ⟨⟨y, hy⟩, hyA ⟨y, hy⟩⟩
   have hAo (y : B) : @IsOpen X (constructibleTopology X) (A y : Set X)ᶜ :=
-    ((hAc y).isClopen_constructibleTopology_of_isOpen (A y).isOpen).1.isOpen_compl
+    ((hAc y).isClopen_constructibleTopology (A y).isOpen).1.isOpen_compl
   obtain ⟨t, ht⟩ := @IsCompact.elim_finite_subcover X (constructibleTopology X)
     B B hBc (fun y : B => (A y : Set X)ᶜ) hAo hcov
   let T : Set (Set X) := (fun y : B => (A y : Set X)) '' (t : Set B)
@@ -722,8 +721,7 @@ one clause of the tag as an input and returning another, and a declaration shape
 states nothing about the tag. Clause (1) itself, with the dimension hypothesis and no surjectivity
 input, is `Stacks.CohomologyVanishing.subsingleton_sheafH_of_topologicalKrullDim_le`; the whole
 proposition is
-`subsingleton_sheafH_and_surjective_and_subsingleton_supported_of_topologicalKrullDim_eq`,
-in the namespace `Stacks.CohomologyVanishing`.
+`Stacks.CohomologyVanishing.subsingleton_sheafH_and_surjective_and_subsingleton_supported_of_topologicalKrullDim_eq`.
 The proof
 replaces the source's Čech-and-Leray route by induction on `q`: a positive-degree class over a
 quasi-compact open is locally trivial (Stacks 01FW), the quasi-compact opens of a spectral space
@@ -739,7 +737,7 @@ theorem cohomology_subsingleton_of_surjective_top_restrictions
     (q : ℕ) (hq : d < q) (U : Opens X) (hU : IsCompact (U : Set X)) :
     Subsingleton ((F.cohomologyPresheaf q).obj (op U)) := by
   induction q using Nat.strong_induction_on generalizing U with
-  | ind q ih =>
+  | h q ih =>
     apply subsingleton_of_forall_eq 0
     intro x
     apply cohomology_eq_zero_of_surjective_restrictions F q (by omega) _ U hU x
@@ -758,8 +756,7 @@ theorem cohomology_subsingleton_of_surjective_top_restrictions
 /-- **Stacks 0A3G, clause (1) in dimension zero.** Let `X` be a spectral space of Krull dimension
 `0` and let `F` be an abelian sheaf on `X`. Then `H^q(X, F) = 0` for every `q > 0`.
 
-This is the base case of the induction on the dimension in Stacks 0A3G: a zero-dimensional spectral
-space is profinite
+This is the base case of the induction on the dimension in Stacks 0A3G: a zero-dimensional spectral space is profinite
 (`isProfiniteStacks_of_topologicalKrullDim_eq_zero`), and on a profinite space positive-degree
 cohomology vanishes (`cohomology_subsingleton_of_isProfiniteStacks`).
 

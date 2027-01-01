@@ -83,7 +83,7 @@ private theorem isLocalizedModule_powers_of_restrictScalars
     [IsLocalizedModule (Submonoid.powers (f g)) φ.hom] :
     IsLocalizedModule (Submonoid.powers g) ((ModuleCat.restrictScalars f).map φ).hom where
   map_units x := by
-    obtain ⟨n, hn⟩ := x.property
+    obtain ⟨n, hn⟩ := x.2
     have hx : f (x : R) = f g ^ n := by rw [← show g ^ n = (x : R) from hn, map_pow]
     have h := IsLocalizedModule.map_units (S := Submonoid.powers (f g)) φ.hom
       ⟨f g ^ n, n, rfl⟩
@@ -93,7 +93,7 @@ private theorem isLocalizedModule_powers_of_restrictScalars
           (algebraMap A (Module.End A N)) (f g ^ n) y := by
       intro y
       simp only [Module.algebraMap_end_apply]
-      change f (x : R) • y = f g ^ n • y
+      show f (x : R) • y = f g ^ n • y
       rw [hx]
     refine ⟨fun y z hyz => h.1 ?_, fun y => ?_⟩
     · rw [← heq y, ← heq z]
@@ -102,18 +102,18 @@ private theorem isLocalizedModule_powers_of_restrictScalars
       exact ⟨z, by rw [heq z]; exact hz⟩
   surj y := by
     obtain ⟨⟨m, s⟩, hs⟩ := IsLocalizedModule.surj (Submonoid.powers (f g)) φ.hom y
-    obtain ⟨n, hn⟩ := s.property
+    obtain ⟨n, hn⟩ := s.2
     refine ⟨⟨m, ⟨g ^ n, n, rfl⟩⟩, ?_⟩
     have hfn : f (g ^ n) = (s : A) := by rw [map_pow]; exact hn
-    change f (g ^ n) • y = φ.hom m
+    show f (g ^ n) • y = φ.hom m
     rw [hfn]
     exact hs
   exists_of_eq {x₁ x₂} h := by
     obtain ⟨c, hc⟩ := IsLocalizedModule.exists_of_eq (S := Submonoid.powers (f g)) (f := φ.hom) h
-    obtain ⟨n, hn⟩ := c.property
+    obtain ⟨n, hn⟩ := c.2
     refine ⟨⟨g ^ n, n, rfl⟩, ?_⟩
     have hfn : f (g ^ n) = (c : A) := by rw [map_pow]; exact hn
-    change f (g ^ n) • x₁ = f (g ^ n) • x₂
+    show f (g ^ n) • x₁ = f (g ^ n) • x₂
     rw [hfn]
     exact hc
 

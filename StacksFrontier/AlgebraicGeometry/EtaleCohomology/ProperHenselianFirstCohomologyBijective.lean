@@ -152,7 +152,7 @@ def directImageCompTwoSquare {X Y : Scheme.{u}} (i : Z ⟶ X) (f : Y ⟶ X) :
 /-- The comparison of the two composite direct images around the base change square of
 `f : Y ⟶ X` along `i : Z ⟶ X` is an isomorphism. -/
 instance {X Y : Scheme.{u}} (i : Z ⟶ X) (f : Y ⟶ X) :
-    IsIso (directImageCompTwoSquare i f) :=
+    IsIso (directImageCompTwoSquare i f).natTrans :=
   inferInstanceAs (IsIso ((etaleAbelianDirectImageCompIso'.{u, 0} (pullback.fst f i) f
       (pullback.fst f i ≫ f) rfl).hom ≫
     (etaleAbelianDirectImageCompIso'.{u, 0} (pullback.snd f i) i
@@ -165,7 +165,7 @@ theorem etaleAbelianDirectImage_map_unit_comp_directImageCompTwoSquare {X Y : Sc
     (i : Z ⟶ X) (f : Y ⟶ X) (Q : Sheaf Y.smallEtaleTopology AddCommGrpCat.{u + 1}) :
     (etaleAbelianDirectImage.{u, 0} f).map
         ((etaleAbelianInverseImageDirectImageAdj.{u, 0} (pullback.fst f i)).unit.app Q) ≫
-        (directImageCompTwoSquare i f).app
+        (directImageCompTwoSquare i f).natTrans.app
           ((etaleAbelianInverseImage.{u, 0} (pullback.fst f i)).obj Q) =
       (etaleAbelianInverseImageDirectImageAdj.{u, 0} i).unit.app
           ((etaleAbelianDirectImage.{u, 0} f).obj Q) ≫
@@ -204,7 +204,7 @@ theorem etaleAbelianDirectImage_map_unit_comp_directImageCompTwoSquare_app {X Y 
     ((etaleAbelianDirectImage.{u, 0} f).map
         ((etaleAbelianInverseImageDirectImageAdj.{u, 0} (pullback.fst f i)).unit.app Q)).hom.app
           (op (⊤_ X.Etale)) ≫
-      ((directImageCompTwoSquare i f).app
+      ((directImageCompTwoSquare i f).natTrans.app
         ((etaleAbelianInverseImage.{u, 0} (pullback.fst f i)).obj Q)).hom.app (op (⊤_ X.Etale)) =
     ((etaleAbelianInverseImageDirectImageAdj.{u, 0} i).unit.app
         ((etaleAbelianDirectImage.{u, 0} f).obj Q)).hom.app (op (⊤_ X.Etale)) ≫
@@ -217,7 +217,7 @@ theorem etaleAbelianDirectImage_map_unit_comp_directImageCompTwoSquare_app {X Y 
 /-- The comparison of the two composite direct images is bijective on global sections. -/
 theorem bijective_directImageCompTwoSquare_app {X Y : Scheme.{u}} (i : Z ⟶ X) (f : Y ⟶ X)
     (Q : Sheaf Y.smallEtaleTopology AddCommGrpCat.{u + 1}) :
-    Function.Bijective (((directImageCompTwoSquare i f).app
+    Function.Bijective (((directImageCompTwoSquare i f).natTrans.app
       ((etaleAbelianInverseImage.{u, 0} (pullback.fst f i)).obj Q)).hom.app (op (⊤_ X.Etale))) :=
   bijective_hom_app_of_isIso _ _
 
@@ -284,7 +284,7 @@ theorem surjective_etaleCohomologyRestrictionMap_directImage_constantSheaf_one {
     (pullback.fst f i) hmeet M (θ.comp (Ext.mk₀ cI.hom) (add_zero 1))
   have h0 : etaleCohomologyRestrictionMap.{u, 0, u + 1} (pullback.snd π (pullback.fst f i)) _ 1
       θ = 0 := by
-    rw [etaleCohomologyRestrictionMap_comp_mk₀.{u, 0, u + 1}] at hres
+    rw [etaleCohomologyRestrictionMap_comp_mk₀] at hres
     exact (Stacks.ExtAdjunction.comp_mk₀_eq_zero_iff_of_isIso _ _).1 hres
   have hk := comp_directImage_unit_eq_zero_of_restriction_eq_zero f i (pullback.fst f i)
     (pullback.snd f i) sq π (pullback.fst π (pullback.fst f i))

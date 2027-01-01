@@ -61,7 +61,7 @@ private lemma derivedPowerTorsionProperty_of_iso.{w', v'} {C : Type w'} [CommRin
 private lemma bijective_comp_iso {C : Type*} [Category C] {W X Y : C} (φ : X ⟶ Y) [IsIso φ] :
     Function.Bijective (fun g : W ⟶ X ↦ g ≫ φ) := by
   refine ⟨fun a b h ↦ (cancel_mono φ).1 h, fun h ↦ ⟨h ≫ CategoryTheory.inv φ, ?_⟩⟩
-  change (h ≫ CategoryTheory.inv φ) ≫ φ = h
+  show (h ≫ CategoryTheory.inv φ) ≫ φ = h
   rw [Category.assoc, IsIso.inv_hom_id, Category.comp_id]
 
 variable [IsNoetherianRing A] [IsNoetherianRing B]
@@ -149,9 +149,9 @@ locus lies in `T` has zero locus inside the preimage of `T`. -/
 def closedSupportIdealMapObject (f : A →+* B) (T : Set (PrimeSpectrum A))
     (J : ClosedSupportIdeal A T) :
     ClosedSupportIdeal B ((PrimeSpectrum.comap f) ⁻¹' T) :=
-  OrderDual.toDual ⟨((OrderDual.ofDual J).val).map f, by
+  OrderDual.toDual ⟨((OrderDual.ofDual J).1).map f, by
     rw [← comap_preimage_zeroLocus_eq_map]
-    exact Set.preimage_mono (OrderDual.ofDual J).property⟩
+    exact Set.preimage_mono (OrderDual.ofDual J).2⟩
 
 /-- Extension of ideals is a functor on closed-support indices: it reverses inclusion of ideals,
 hence preserves the induced inclusions of supports. -/
@@ -159,7 +159,7 @@ def closedSupportIdealMapFunctor (f : A →+* B) (T : Set (PrimeSpectrum A)) :
     ClosedSupportIdeal A T ⥤ ClosedSupportIdeal B ((PrimeSpectrum.comap f) ⁻¹' T) where
   obj := closedSupportIdealMapObject f T
   map {J J'} g := homOfLE
-    (Ideal.map_mono (show (OrderDual.ofDual J').val ≤ (OrderDual.ofDual J).val from leOfHom g))
+    (Ideal.map_mono (show (OrderDual.ofDual J').1 ≤ (OrderDual.ofDual J).1 from leOfHom g))
   map_id _ := Subsingleton.elim _ _
   map_comp _ _ := Subsingleton.elim _ _
 
@@ -185,8 +185,8 @@ theorem closedSupportIdeal_comap_mem (f : A →+* B) (T : Set (PrimeSpectrum A))
 def closedSupportIdealComapObject (f : A →+* B) (T : Set (PrimeSpectrum A))
     (hT : StableUnderSpecialization T)
     (J : ClosedSupportIdeal B ((PrimeSpectrum.comap f) ⁻¹' T)) : ClosedSupportIdeal A T :=
-  OrderDual.toDual ⟨(OrderDual.ofDual J).val.comap f,
-    closedSupportIdeal_comap_mem f T hT (OrderDual.ofDual J).val (OrderDual.ofDual J).property⟩
+  OrderDual.toDual ⟨(OrderDual.ofDual J).1.comap f,
+    closedSupportIdeal_comap_mem f T hT (OrderDual.ofDual J).1 (OrderDual.ofDual J).2⟩
 
 /-- **Extension of closed-support indices is final.** For `T` stable under specialization,
 extension of ideals from closed supports inside `T` to closed supports inside the preimage of `T`
@@ -199,7 +199,7 @@ theorem closedSupportIdealMap_final (f : A →+* B) (T : Set (PrimeSpectrum A))
     exact ⟨closedSupportIdealComapObject f T hT J,
       ⟨homOfLE (Ideal.map_comap_le :
         (OrderDual.ofDual ((closedSupportIdealMapFunctor.{u, uB} f T).obj
-          (closedSupportIdealComapObject f T hT J))).val ≤ (OrderDual.ofDual J).val)⟩⟩
+          (closedSupportIdealComapObject f T hT J))).1 ≤ (OrderDual.ofDual J).1)⟩⟩
   · intro _ I _ _
     exact ⟨I, 𝟙 I, Subsingleton.elim _ _⟩
 
@@ -348,22 +348,22 @@ theorem isIso_derivedSectionsWithSupportInBaseChangeMap (f : A →+* B)
         (isColimit_closedSupportCocone.{uB, max u v} B ((PrimeSpectrum.comap f) ⁻¹' T) hT' i
           ((derivedExtensionScalarsGeneral.{u, v, uB} f).functor.obj K)))
       (NatIso.ofComponents (fun J ↦
-        have := isIso_bcHomologyMap_closed.{u, v, uB} f (OrderDual.ofDual J).val K i
+        have := isIso_bcHomologyMap_closed.{u, v, uB} f (OrderDual.ofDual J).1 K i
         asIso (bcHomologyMap.{u, v, uB} f (ClosedSupportIdeal.support A J) K i) ≪≫
           (DerivedCategory.homologyFunctor (ModuleCat.{max u uB v} B) i).mapIso
             (eqToIso (congrArg (fun R ↦ (derivedSectionsWithSupportIn.{uB, max u v} B R).obj
                 ((derivedExtensionScalarsGeneral.{u, v, uB} f).functor.obj K))
-              (comap_preimage_zeroLocus_eq_map.{u, uB} f (OrderDual.ofDual J).val))))
+              (comap_preimage_zeroLocus_eq_map.{u, uB} f (OrderDual.ofDual J).1))))
         (fun {J J'} g ↦ by
-          have hle : (OrderDual.ofDual J').val ≤ (OrderDual.ofDual J).val := leOfHom g
+          have hle : (OrderDual.ofDual J').1 ≤ (OrderDual.ofDual J).1 := leOfHom g
           exact bcHomologyMap_square.{u, v, uB} f (PrimeSpectrum.zeroLocus_anti_mono_ideal hle)
-            (comap_preimage_zeroLocus_eq_map.{u, uB} f (OrderDual.ofDual J).val)
-            (comap_preimage_zeroLocus_eq_map.{u, uB} f (OrderDual.ofDual J').val)
+            (comap_preimage_zeroLocus_eq_map.{u, uB} f (OrderDual.ofDual J).1)
+            (comap_preimage_zeroLocus_eq_map.{u, uB} f (OrderDual.ofDual J').1)
             (PrimeSpectrum.zeroLocus_anti_mono_ideal (Ideal.map_mono hle)) K i))
       (bcHomologyMap.{u, v, uB} f T K i) (fun J ↦ ?_)
-    have hsq := bcHomologyMap_square.{u, v, uB} f (OrderDual.ofDual J).property
-      (comap_preimage_zeroLocus_eq_map.{u, uB} f (OrderDual.ofDual J).val) rfl
-      (OrderDual.ofDual (closedSupportIdealMapObject.{u, uB} f T J)).property K i
+    have hsq := bcHomologyMap_square.{u, v, uB} f (OrderDual.ofDual J).2
+      (comap_preimage_zeroLocus_eq_map.{u, uB} f (OrderDual.ofDual J).1) rfl
+      (OrderDual.ofDual (closedSupportIdealMapObject.{u, uB} f T J)).2 K i
     rw [eqToHom_refl, CategoryTheory.Functor.map_id, Category.comp_id] at hsq
     exact hsq
   rw [bcHomologyMap] at hbc

@@ -120,27 +120,27 @@ private theorem epi_app_top_surjective_affine {Y : Scheme.{u}}
 private theorem epi_app_affineOpen_surjective {X : Scheme.{u}} {F G : X.Modules}
     [F.IsQuasicoherent] [G.IsQuasicoherent] (A : X.affineOpens)
     (f : F ⟶ G) [Epi f] (s : Γ(G, A)) : ∃ t : Γ(F, A), f.app A t = s := by
-  let FA := (Scheme.Modules.restrictFunctor A.val.ι).obj F
-  let GA := (Scheme.Modules.restrictFunctor A.val.ι).obj G
+  let FA := (Scheme.Modules.restrictFunctor A.1.ι).obj F
+  let GA := (Scheme.Modules.restrictFunctor A.1.ι).obj G
   have hsurj := epi_app_top_surjective_affine
-    (isQuasicoherent_restrictFunctor_obj A.val.ι ‹F.IsQuasicoherent›)
-    (isQuasicoherent_restrictFunctor_obj A.val.ι ‹G.IsQuasicoherent›)
-    ((Scheme.Modules.restrictFunctor A.val.ι).map f)
-  let htop := A.val.ι_image_top
-  let sA : Γ(GA, ⊤) := (G.restrictAppIso A.val.ι ⊤).inv
+    (isQuasicoherent_restrictFunctor_obj A.1.ι ‹F.IsQuasicoherent›)
+    (isQuasicoherent_restrictFunctor_obj A.1.ι ‹G.IsQuasicoherent›)
+    ((Scheme.Modules.restrictFunctor A.1.ι).map f)
+  let htop := A.1.ι_image_top
+  let sA : Γ(GA, ⊤) := (G.restrictAppIso A.1.ι ⊤).inv
     (G.presheaf.map (eqToHom htop).op s)
   obtain ⟨tA, htA⟩ := hsurj sA
-  let tA' := (F.restrictAppIso A.val.ι ⊤).hom tA
+  let tA' := (F.restrictAppIso A.1.ι ⊤).hom tA
   refine ⟨F.presheaf.map (eqToHom htop.symm).op tA', ?_⟩
-  have hcomm : (G.restrictAppIso A.val.ι ⊤).hom
-      (((Scheme.Modules.restrictFunctor A.val.ι).map f).app ⊤ tA) =
-        f.app (A.val.ι ''ᵁ ⊤) ((F.restrictAppIso A.val.ι ⊤).hom tA) := by rfl
-  have htA' := congrArg (fun z => (G.restrictAppIso A.val.ι ⊤).hom z) htA
+  have hcomm : (G.restrictAppIso A.1.ι ⊤).hom
+      (((Scheme.Modules.restrictFunctor A.1.ι).map f).app ⊤ tA) =
+        f.app (A.1.ι ''ᵁ ⊤) ((F.restrictAppIso A.1.ι ⊤).hom tA) := by rfl
+  have htA' := congrArg (fun z => (G.restrictAppIso A.1.ι ⊤).hom z) htA
   rw [hcomm] at htA'
-  have hs' : (G.restrictAppIso A.val.ι ⊤).hom sA = G.presheaf.map (eqToHom htop).op s := by
+  have hs' : (G.restrictAppIso A.1.ι ⊤).hom sA = G.presheaf.map (eqToHom htop).op s := by
     simp [sA]
-  have hn : f.app A.val (F.presheaf.map (eqToHom htop.symm).op tA') =
-      G.presheaf.map (eqToHom htop.symm).op (f.app (A.val.ι ''ᵁ ⊤) tA') :=
+  have hn : f.app A.1 (F.presheaf.map (eqToHom htop.symm).op tA') =
+      G.presheaf.map (eqToHom htop.symm).op (f.app (A.1.ι ''ᵁ ⊤) tA') :=
     congrArg (fun q => q tA') (f.mapPresheaf.naturality (eqToHom htop.symm).op)
   refine hn.trans ?_
   rw [htA', hs']
@@ -194,14 +194,14 @@ private lemma idealPowerMultiple_le_comapLocal {X : Scheme.{u}}
     idealPowerMultiple I n M ≤ _root_.AlgebraicGeometry.sheafSubmoduleComap f Q := by
   refine (idealPowerMultiple_le_iff I n M _).2 fun U => ?_
   set J := I.ideal U ^ n with hJ
-  set fU : Γ(M, U) →ₗ[Γ(X, U)] Γ(N, U) := ModuleCat.Hom.hom (f.val.app (op U.val)) with hfU
-  change J • (⊤ : Submodule Γ(X, U) Γ(M, U)) ≤ (Q.toSubmodule.obj (op U.val)).comap fU
+  set fU : Γ(M, U) →ₗ[Γ(X, U)] Γ(N, U) := ModuleCat.Hom.hom (f.val.app (op U.1)) with hfU
+  show J • (⊤ : Submodule Γ(X, U) Γ(M, U)) ≤ (Q.toSubmodule.obj (op U.1)).comap fU
   calc
     J • (⊤ : Submodule Γ(X, U) Γ(M, U)) =
         J • ((⊤ : Submodule Γ(X, U) Γ(N, U)).comap fU) := by simp
     _ ≤ (J • (⊤ : Submodule Γ(X, U) Γ(N, U))).comap fU :=
       Submodule.smul_comap_le_comap_smul fU _ _
-    _ ≤ (Q.toSubmodule.obj (op U.val)).comap fU :=
+    _ ≤ (Q.toSubmodule.obj (op U.1)).comap fU :=
       Submodule.comap_mono ((idealPowerMultiple_le_iff I n N Q).mp hq U)
 
 /-- The ideal-power subsheaves are monotone in the ideal power. -/

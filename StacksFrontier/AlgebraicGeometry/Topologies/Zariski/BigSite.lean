@@ -78,7 +78,7 @@ belongs to Mathlib's Zariski pretopology. -/
 public def IsZariskiCovering {κ : Cardinal.{u}}
     (𝒰 : Covering.{u + 1, u, u + 1} (AlgebraicGeometry.SchemeBelow κ)) : Prop :=
   (𝒰.2.map (AlgebraicGeometry.schemeBelowInclusion κ)).presieve₀ ∈
-    Scheme.zariskiPretopology 𝒰.1.obj
+    Scheme.zariskiPretopology 𝒰.1.1
 
 /-- **Stacks 020S.** A big Zariski site consists of an initial set of schemes and initial
 Zariski covering families, a sufficiently large cutoff category containing those schemes,
@@ -109,7 +109,7 @@ public structure BigZariskiSite where
   initialCoverings_small : Small.{u + 1} initialCoverings
   /-- Every object occurring in an initial covering family belongs to `S₀`. -/
   initialCoverings_among_initialSchemes : ∀ 𝒰 ∈ initialCoverings,
-    𝒰.1.obj ∈ initialSchemes ∧ ∀ i, (𝒰.2.X i).obj ∈ initialSchemes
+    𝒰.1.1 ∈ initialSchemes ∧ ∀ i, (𝒰.2.X i).1 ∈ initialSchemes
   /-- The cardinal bounding the index types of the selected covering families. -/
   coveringCardinal : Cardinal.{u + 1}
   /-- The limit ordinal occurring in the set-sized covering construction. -/
@@ -176,14 +176,14 @@ public theorem exists_isCovering_tautologicallyEquivalent_openCover
         PreZeroHypercover.TautologicallyEquivalent U.toPreZeroHypercover
           (V.map B.inclusion) := by
   let S := U.toPreZeroHypercover.shrink
-  have hS_open (i : S.I₀) : IsOpenImmersion (S.f i) := U.mem₀.2 i.property
+  have hS_open (i : S.I₀) : IsOpenImmersion (S.f i) := U.mem₀.2 i.2
   let E : PreZeroHypercover.{u + 1} T :=
     { I₀ := S.I₀
       X := fun i ↦
-        ⟨S.X i, Scheme.size_lt_of_isOpenImmersion (S.f i) T.property⟩
+        ⟨S.X i, Scheme.size_lt_of_isOpenImmersion (S.f i) T.2⟩
       f := fun i ↦ ⟨S.f i⟩ }
   have hE : IsZariskiCovering ⟨T, E⟩ := by
-    change S.presieve₀ ∈ _
+    show S.presieve₀ ∈ _
     rw [PreZeroHypercover.presieve₀_shrink]
     exact U.mem_pretopology
   obtain ⟨⟨T', V⟩, hV, hT, hcomb⟩ := B.covering_representative ⟨T, E⟩ hE
@@ -194,17 +194,17 @@ public theorem exists_isCovering_tautologicallyEquivalent_openCover
   · refine ⟨⟨U.toPreZeroHypercover.toShrink.s₀, fun i ↦ ?_⟩,
       U.toPreZeroHypercover.fromShrink.s₀, fun i ↦ ?_⟩
     · exact ⟨Iso.refl _, U.toPreZeroHypercover.toShrink.w₀ i⟩
-    · exact ⟨eqToIso (Presieve.ofArrows_surj _ _ i.property).choose_spec.1.symm,
+    · exact ⟨eqToIso (Presieve.ofArrows_surj _ _ i.2).choose_spec.1.symm,
         U.toPreZeroHypercover.fromShrink.w₀ i⟩
   · rcases hcomb with ⟨⟨a, ha, hfa⟩, b, hb, hfb⟩
     refine ⟨⟨a, fun i ↦ ?_⟩, b, fun j ↦ ?_⟩
     · have hi : S.X i = (V.X (a i)).obj := congrArg ObjectProperty.FullSubcategory.obj (ha i)
       refine ⟨eqToIso hi, ?_⟩
-      change eqToHom hi ≫ (V.f (a i)).hom = S.f i
+      show eqToHom hi ≫ (V.f (a i)).hom = S.f i
       simpa [E, hi] using (congrArg InducedCategory.Hom.hom (hfa i)).symm
     · have hj : (V.X j).obj = S.X (b j) := congrArg ObjectProperty.FullSubcategory.obj (hb j)
       refine ⟨eqToIso hj, ?_⟩
-      change eqToHom hj ≫ S.f (b j) = (V.f j).hom
+      show eqToHom hj ≫ S.f (b j) = (V.f j).hom
       simpa [E, hj] using (congrArg InducedCategory.Hom.hom (hfb j)).symm
 
 end BigZariskiSite

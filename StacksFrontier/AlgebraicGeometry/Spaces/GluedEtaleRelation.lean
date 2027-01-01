@@ -111,7 +111,7 @@ private lemma exists_comp_eq_ι_comp {A R T : Scheme.{u}} (a : A ⟶ R) [IsOpenI
     ∃ u : U.toScheme ⟶ A, u ≫ a = U.ι ≫ φ := by
   refine ⟨IsOpenImmersion.lift a (U.ι ≫ φ) ?_, IsOpenImmersion.lift_fac _ _ _⟩
   rintro _ ⟨y, rfl⟩
-  exact hU y.property
+  exact hU y.2
 
 section Pushout
 
@@ -133,9 +133,9 @@ theorem IsZariskiLocalAtSource.of_isPushout {Q : MorphismProperty Scheme.{u}}
     · exact Or.inl ⟨y, rfl⟩
     · exact Or.inr ⟨y, rfl⟩
   · rintro (_ | _)
-    · simpa only [Bool.cond_false, ← Scheme.Hom.isoOpensRange_inv_comp, Category.assoc,
+    · simpa only [cond_false, ← Scheme.Hom.isoOpensRange_inv_comp, Category.assoc,
         Q.cancel_left_of_respectsIso] using hb
-    · simpa only [Bool.cond_true, ← Scheme.Hom.isoOpensRange_inv_comp, Category.assoc,
+    · simpa only [cond_true, ← Scheme.Hom.isoOpensRange_inv_comp, Category.assoc,
         Q.cancel_left_of_respectsIso] using ha
 
 /-- The glueing of two quasi-compact schemes along a common open is quasi-compact. -/

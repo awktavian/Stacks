@@ -213,19 +213,6 @@ attribute [local instance] pointTopology
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- Pullbacks of presheaves on `BigFppfOver B S hS`, stated once: instance search for them
-times out at the default heartbeat limit under Mathlib v4.35.0. -/
-local instance hasPullbacks_presheaf_universallyClosed :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  inferInstance
-
-/-- Every cospan of presheaves on `BigFppfOver B S hS` has a limit, found directly from
-`hasPullbacks_presheaf_universallyClosed` ahead of the slower general search. -/
-local instance (priority := high) hasPullback_presheaf_universallyClosed
-    {P Q R : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (a : P ⟶ R) (b : Q ⟶ R) :
-    HasLimit (cospan a b) :=
-  HasLimitsOfShape.has_limit (cospan a b)
-
 /-! ### Transport of closedness along a commuting square over the target -/
 
 /-- Let `f : X ⟶ Y` and let `D ⟶ Z ⟶ Y` and `D ⟶ V ⟶ Y` be two factorisations of one morphism
@@ -298,8 +285,8 @@ from an affine open subscheme of the scheme representing `T`. -/
 theorem exists_affineOpen_pointsMap_yonedaMap_eq (T : BigFppfOver B S hS)
     (z : points B S hS (yoneda.obj T)) :
     ∃ W : ((BigFppfOver.toScheme B S hS).obj T).affineOpens,
-      ∃ w, pointsMap B S hS (yoneda.obj (openSiteObject B S hS T W.val))
-        (yoneda.map (openSiteObjectHom B S hS T W.val)) w = z := by
+      ∃ w, pointsMap B S hS (yoneda.obj (openSiteObject B S hS T W.1))
+        (yoneda.map (openSiteObjectHom B S hS T W.1)) w = z := by
   obtain ⟨_, ⟨W, hW, rfl⟩, hzW, -⟩ :=
     ((BigFppfOver.toScheme B S hS).obj T).isBasis_affineOpens.exists_subset_of_mem_open
       (Set.mem_univ (pointsToScheme B S hS T z)) isOpen_univ
@@ -337,15 +324,15 @@ theorem isClosedMorphism_pullback_fst_of_affine (f : X ⟶ Y)
     IsClosedMorphism B S hS (pullback.fst φ f) := by
   refine isClosedMorphism_pullback_fst_of_isOpenMap_cover B S hS f φ
     (fun W : ((BigFppfOver.toScheme B S hS).obj T).affineOpens ↦
-      yoneda.map (openSiteObjectHom B S hS T W.val))
+      yoneda.map (openSiteObjectHom B S hS T W.1))
     (fun W ↦ isOpenMap_pointsMap_of_etale B S hS (isAlgebraicSpace_yoneda B S hS T)
-      (openSiteObject B S hS T W.val) (yoneda.map (openSiteObjectHom B S hS T W.val))
-      (presheaf_etale_yonedaMap_openSiteObjectHom B S hS T W.val))
+      (openSiteObject B S hS T W.1) (yoneda.map (openSiteObjectHom B S hS T W.1))
+      (presheaf_etale_yonedaMap_openSiteObjectHom B S hS T W.1))
     (fun z ↦ exists_affineOpen_pointsMap_yonedaMap_eq B S hS T z)
     (fun W ↦ isClosedMap_pointsMap_pullback_fst_pullback_fst B S hS f φ
-      (yoneda.map (openSiteObjectHom B S hS T W.val))
-      (h (openSiteObject B S hS T W.val)
-        (yoneda.map (openSiteObjectHom B S hS T W.val) ≫ φ) W.property))
+      (yoneda.map (openSiteObjectHom B S hS T W.1))
+      (h (openSiteObject B S hS T W.1)
+        (yoneda.map (openSiteObjectHom B S hS T W.1) ≫ φ) W.2))
 
 /-! ### The étale-atlas test -/
 
@@ -451,13 +438,13 @@ theorem universallyClosed_tfae (_hX : IsAlgebraicSpace B S hS X)
     obtain ⟨V, a, hasurj, haetale, hbase⟩ := h
     exact universallyClosed_of_etale_atlas B S hS hY f V a hasurj haetale hbase
   tfae_have 1 → 5 := fun h ↦ by
-    refine ⟨PUnit.{u + 1}, fun _ ↦ ((openSubspacesOrderIso B S hS Y hY).symm ⊤).val, ?_,
+    refine ⟨PUnit.{u + 1}, fun _ ↦ ((openSubspacesOrderIso B S hS Y hY).symm ⊤).1, ?_,
       fun _ ↦ universallyClosed_pullback B S hS f _ h⟩
     refine (isZariskiCover_iff_iUnion_points B S hS Y hY PUnit.{u + 1} _
-      (fun _ ↦ ((openSubspacesOrderIso B S hS Y hY).symm ⊤).property)).2 ?_
+      (fun _ ↦ ((openSubspacesOrderIso B S hS Y hY).symm ⊤).2)).2 ?_
     have hrange : Set.range (pointsMap B S hS
-        ((openSubspacesOrderIso B S hS Y hY).symm ⊤).val.toFunctor
-        ((openSubspacesOrderIso B S hS Y hY).symm ⊤).val.ι) = Set.univ := by
+        ((openSubspacesOrderIso B S hS Y hY).symm ⊤).1.toFunctor
+        ((openSubspacesOrderIso B S hS Y hY).symm ⊤).1.ι) = Set.univ := by
       rw [← openSubspacesOrderIso_apply B S hS Y hY ((openSubspacesOrderIso B S hS Y hY).symm ⊤)]
       simp
     simpa [hrange] using Set.iUnion_const (ι := PUnit.{u + 1}) (Set.univ : Set (points B S hS Y))
@@ -496,7 +483,7 @@ private theorem compactSpace_of_isClosedMap_specMvPolynomial {K : Type u} [Field
   let W : Set Q := (⋃ i, τ ⁻¹' (Ti i) ∩ π ⁻¹' C i)ᶜ
   have hWclosed : IsClosed W := by
     rw [isClosed_compl_iff]
-    exact isOpen_iUnion fun i ↦ ((Ti i).is_open'.preimage hτ).inter ((hCopen i).preimage hπ)
+    exact isOpen_iUnion fun i ↦ ((Ti i).2.preimage hτ).inter ((hCopen i).preimage hπ)
   let Wc : T.Opens := ⟨(τ '' W)ᶜ, (hclosed _ hWclosed).isOpen_compl⟩
   let ψ : MvPolynomial ι K →ₐ[K] K := MvPolynomial.aeval fun _ ↦ 1
   let t : T := Spec.map (CommRingCat.ofHom ψ.toRingHom) default
@@ -560,7 +547,7 @@ private theorem exists_isOpen_isCompact_cover_points
     rw [← Set.image_univ]
     exact isOpenMap_pointsMap_of_etale B S hS hF (Ui i) _ (hetale i) _ isOpen_univ
   · change IsCompact (Set.range (pointsMap B S hS (yoneda.obj (Ui i)) (yoneda.map (ui i) ≫ a)))
-    have : IsAffine (G.obj (Ui i)) := i.property
+    have : IsAffine (G.obj (Ui i)) := i.2
     have : CompactSpace (G.obj (Ui i)) := Scheme.compactSpace_of_isAffine _
     have : CompactSpace (points B S hS (yoneda.obj (Ui i))) :=
       compactSpace_points_yoneda B S hS (Ui i)
@@ -865,7 +852,7 @@ private theorem isClosedMap_of_topology_eq_induced {A C A' C' : Type*}
     calc q '' D = q '' (u '' (u ⁻¹' D)) := by rw [Set.image_preimage_eq _ hu]
       _ = v '' (p '' (u ⁻¹' D)) := by
           rw [← Set.image_comp, ← Set.image_comp]
-          exact Set.image_congr' rfl hcomm
+          exact Set.image_congr' hcomm
       _ = v '' (v ⁻¹' E) := by rw [hEeq]
       _ = E := Set.image_preimage_eq _ hv
   rw [himg]
@@ -1092,9 +1079,6 @@ private theorem eq_univ_of_isClosed_of_forall_int_translate_mem {K : Type u} [Fi
 
 variable (k : Type u) [Field k] (B : BigFppfSite.{u}) (hS : B.Contains (Spec (.of k)))
 
-attribute [local instance] Space.hasPullbacks_presheaf_universallyClosed
-attribute [local instance high] Space.hasPullback_presheaf_universallyClosed
-
 /-! #### The affine line as the spectrum of a polynomial algebra over a field point -/
 
 /-- The object of the big fppf site over `Spec k` given by the spectrum of a field `K` of the
@@ -1219,7 +1203,7 @@ private theorem polynomialEvaluation_comp_polynomialToLine {K : Type u} [Field K
           (a.left.hom.appTop (AffineSpace.coord (Spec (.of k)) PUnit.unit)) + n) ≫
         polynomialToLine k B hS hU hK b) =
       (Over.post B.inclusion).map a ≫
-        (translationAction k (Multiplicative.ofAdd n)).asIso.hom := by
+        (translationAction k (Multiplicative.ofAdd n)).hom := by
   apply Over.OverMorphism.ext
   apply AffineSpace.hom_ext
   · exact (Over.w _).trans (Over.w _).symm
@@ -1233,7 +1217,7 @@ private theorem polynomialEvaluation_comp_polynomialToLine {K : Type u} [Field K
         (Spec.map (CommRingCat.ofHom (Polynomial.C : K →+* Polynomial K)) ≫ b)
         (fun _ ↦ (Scheme.ΓSpecIso (.of (Polynomial K))).inv Polynomial.X)).appTop
           (AffineSpace.coord (Spec (.of k)) PUnit.unit) =
-      (f ≫ (translationAction k (Multiplicative.ofAdd n)).asIso.hom.left).appTop
+      (f ≫ (translationAction k (Multiplicative.ofAdd n)).hom.left).appTop
         (AffineSpace.coord (Spec (.of k)) PUnit.unit)
     simp only [Scheme.Hom.comp_appTop, CommRingCat.comp_apply,
       AffineSpace.homOfVector_appTop_coord]
@@ -1310,24 +1294,24 @@ namely the first one read in the copy of the affine line indexed by that integer
 private theorem translationChart_app_eq_of_translate
     {T : BigFppfOver B (Spec (.of k)) hS} (f g : T ⟶ siteAffineLine k B hS hU) (n : ℤ)
     (hg : (Over.post B.inclusion).map g = (Over.post B.inclusion).map f ≫
-      (translationAction k (Multiplicative.ofAdd n)).asIso.hom) :
+      (translationAction k (Multiplicative.ofAdd n)).hom) :
     (translationChart k B hS hU).app (Opposite.op T) g =
       (translationChart k B hS hU).app (Opposite.op T) f := by
   have ht : Sigma.ι (fun _ : Multiplicative ℤ ↦
         Space.underlyingOver B hS (siteAffineLine k B hS hU)) (Multiplicative.ofAdd n) ≫
       (siteTranslationRelation k B hS hU).target =
-        (translationAction k (Multiplicative.ofAdd n)).asIso.hom := by
+        (translationAction k (Multiplicative.ofAdd n)).hom := by
     dsimp only [siteTranslationRelation, Space.actionRelation, PreRelation.target,
       Space.actionRelationTarget]
     rw [prod.lift_fst]
-    exact Sigma.ι_comp_desc _ _
+    exact Sigma.ι_desc _ _
   have hs : Sigma.ι (fun _ : Multiplicative ℤ ↦
         Space.underlyingOver B hS (siteAffineLine k B hS hU)) (Multiplicative.ofAdd n) ≫
       (siteTranslationRelation k B hS hU).source = 𝟙 _ := by
     dsimp only [siteTranslationRelation, Space.actionRelation, PreRelation.source,
       Space.actionRelationSource]
     rw [prod.lift_snd]
-    exact Sigma.ι_comp_desc _ _
+    exact Sigma.ι_desc _ _
   refine quotientChart_app_eq_of_rel _ _ _ _
     ⟨(Over.post B.inclusion).map f ≫ Sigma.ι (fun _ : Multiplicative ℤ ↦
       Space.underlyingOver B hS (siteAffineLine k B hS hU)) (Multiplicative.ofAdd n), ?_, ?_⟩

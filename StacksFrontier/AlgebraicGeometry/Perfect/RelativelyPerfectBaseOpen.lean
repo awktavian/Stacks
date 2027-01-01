@@ -108,7 +108,7 @@ theorem range_projection_subset :
       Set.range (ringedOpenImmersion j).hom.base := by
   rintro _ ⟨x, rfl⟩
   refine ⟨g.base x, ?_⟩
-  change j.base (g.base x) = (g ≫ j).base x
+  show j.base (g.base x) = (g ≫ j).base x
   rw [Scheme.Hom.comp_base]
   rfl
 
@@ -248,12 +248,10 @@ theorem locallyHasFiniteTorDimension_baseOpen_comp_iff [CompactSpace X.carrier]
     (E : DerivedCategory (OXMod.{u, u} X.toRingedSpace)) :
     RingedSpace.LocallyHasFiniteTorDimension
         (RingedSpace.inverseImage S.toRingedSpace (g ≫ j).base)
-        (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
-          (RingedSpace.inverseImage S.toRingedSpace (g ≫ j).base))
+        (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
         ((derivedScalarRestriction (g ≫ j)).obj E) ↔
       RingedSpace.LocallyHasFiniteTorDimension (RingedSpace.inverseImage W.toRingedSpace g.base)
-        (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
-          (RingedSpace.inverseImage W.toRingedSpace g.base))
+        (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
         ((derivedScalarRestriction g).obj E) :=
   ⟨fun h => (RingedSpace.locallyHasFiniteTorDimension_canonicalCertificate_iso_iff
       (baseOpenInverseImageIso g j) _).1
@@ -269,12 +267,10 @@ theorem locallyHasFiniteTorDimension_baseOpen_comp_iff [CompactSpace X.carrier]
 theorem locallyHasFiniteTorDimension_baseOpen_iff [CompactSpace X.carrier] {f : X ⟶ S}
     (hf : g ≫ j = f) (E : DerivedCategory (OXMod.{u, u} X.toRingedSpace)) :
     RingedSpace.LocallyHasFiniteTorDimension (RingedSpace.inverseImage S.toRingedSpace f.base)
-        (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
-          (RingedSpace.inverseImage S.toRingedSpace f.base))
+        (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
         ((derivedScalarRestriction f).obj E) ↔
       RingedSpace.LocallyHasFiniteTorDimension (RingedSpace.inverseImage W.toRingedSpace g.base)
-        (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
-          (RingedSpace.inverseImage W.toRingedSpace g.base))
+        (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
         ((derivedScalarRestriction g).obj E) := by
   subst hf
   exact locallyHasFiniteTorDimension_baseOpen_comp_iff g j E
@@ -286,10 +282,8 @@ along `g`, at the canonical certificate families. -/
 theorem isPerfectRelativeTo_baseOpen_iff [CompactSpace X.carrier] {f : X ⟶ S} (hf : g ≫ j = f)
     [Flat f] [LocallyOfFinitePresentation f] [Flat g] [LocallyOfFinitePresentation g]
     (E : DerivedCategory (OXMod.{u, u} X.toRingedSpace)) :
-    f.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
-        (RingedSpace.inverseImage S.toRingedSpace f.base)) E ↔
-      g.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
-        (RingedSpace.inverseImage W.toRingedSpace g.base)) E :=
+    f.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) E ↔
+      g.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) E :=
   and_congr Iff.rfl (locallyHasFiniteTorDimension_baseOpen_iff g j hf E)
 
 end AlgebraicGeometry.Scheme.Hom

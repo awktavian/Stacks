@@ -54,7 +54,7 @@ theorem exists_of_local
     (huniq : ∀ {W : Opens X} (s s' : N.obj (op W)), W ≤ V → Q W s → Q W s' → s = s')
     (hex : ∀ x ∈ V, ∃ W : Opens X, W ≤ V ∧ x ∈ W ∧ ∃ s, Q W s) :
     ∃ s : N.obj (op V), ∀ x ∈ V, ∃ (W : Opens X) (hW : W ≤ V), x ∈ W ∧ Q W (N.resLE hW s) := by
-  choose W hWV hxW s hs using fun x : V => hex x.val x.property
+  choose W hWV hxW s hs using fun x : V => hex x.1 x.2
   have hcov : V ≤ ⨆ x, W x := fun y hy => Opens.mem_iSup.2 ⟨⟨y, hy⟩, hxW ⟨y, hy⟩⟩
   obtain ⟨g, hg, -⟩ := existsUnique_gluing_of_isSheafPresheaf hN W hWV hcov s fun k l =>
     huniq _ _ (inf_le_left.trans (hWV k)) (hres inf_le_left _ (hWV k) (hs k))
@@ -86,7 +86,7 @@ theorem eq_zero_of_equationAt_smul_eq_zero (h : f.HasLogPolesDeRhamComplex I) {W
     hg.symm.trans ((congrArg (fun z => TopCat.Presheaf.germ
       (Scheme.Hom.relativeDifferentialForms f (p : ℤ)).val.presheaf W x hx z) hω).trans
         (map_zero _))
-  change TopCat.Presheaf.germ (Scheme.Hom.relativeDifferentialForms f (p : ℤ)).val.presheaf W x hx
+  show TopCat.Presheaf.germ (Scheme.Hom.relativeDifferentialForms f (p : ℤ)).val.presheaf W x hx
       ω = TopCat.Presheaf.germ (Scheme.Hom.relativeDifferentialForms f (p : ℤ)).val.presheaf W x hx
         0
   rw [map_zero]

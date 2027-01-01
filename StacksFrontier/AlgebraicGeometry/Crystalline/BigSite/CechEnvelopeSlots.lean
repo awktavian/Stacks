@@ -64,16 +64,6 @@ canonical.
 * [Stacks Project, Tag 07N5](https://stacks.math.columbia.edu/tag/07N5)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
@@ -143,7 +133,7 @@ theorem prod_update_slotIncl_self (k : ι) (b : ∀ j, R j) (x : R k) :
   Finset.prod_congr rfl fun j hj ↦ by rw [Function.update_of_ne (Finset.ne_of_mem_erase hj)]
 
 /-- The multilinear map `b ↦ (∏_{j ≠ k} b_j) · d b_k`. -/
-def slotMultilinear (k : ι) : (Π j, R j) →ₘₗ[A] Ω[P⁄A] :=
+def slotMultilinear (k : ι) : MultilinearMap A R Ω[P⁄A] :=
   MultilinearMap.mk' (fun b ↦ (∏ j ∈ Finset.univ.erase k, slotIncl e j (b j)) •
     KaehlerDifferential.D A P (slotIncl e k (b k)))
   (fun b i x y ↦ by
@@ -156,9 +146,9 @@ def slotMultilinear (k : ι) : (Π j, R j) →ₘₗ[A] Ω[P⁄A] :=
     by_cases hi : i = k
     · subst hi
       simp only [prod_update_slotIncl_self, Function.update_self, map_smul, Derivation.map_smul,
-        smul_comm _ c, RingHom.id_apply]
+        smul_comm _ c]
     · simp only [prod_update_slotIncl_of_ne e k hi, Function.update_of_ne (Ne.symm hi), map_smul,
-        smul_mul_assoc, smul_assoc, RingHom.id_apply])
+        smul_mul_assoc, smul_assoc])
 
 /-- The value of `slotMultilinear`. -/
 theorem slotMultilinear_apply (k : ι) (b : ∀ j, R j) :
@@ -209,7 +199,7 @@ def slotDerivation (k : ι) : Derivation A P Ω[P⁄A] :=
 theorem slotDerivation_slotIncl (k k' : ι) (b : R k') :
     slotDerivation e k (slotIncl e k' b) =
       if k = k' then KaehlerDifferential.D A P (slotIncl e k' b) else 0 := by
-  change slotLin e k (e.symm (e (PiTensorProduct.singleAlgHom k' b))) = _
+  show slotLin e k (e.symm (e (PiTensorProduct.singleAlgHom k' b))) = _
   rw [AlgEquiv.symm_apply_apply, PiTensorProduct.singleAlgHom_apply, slotLin,
     PiTensorProduct.lift.tprod, slotMultilinear_apply]
   split_ifs with h
@@ -231,26 +221,24 @@ theorem kaehlerSlotProj_D (k k' : ι) (b : R k') :
       if k = k' then KaehlerDifferential.D A P (slotIncl e k' b) else 0 := by
   rw [kaehlerSlotProj, Derivation.liftKaehlerDifferential_comp_D, slotDerivation_slotIncl]
 
-omit [Fintype ι] in
 /-- **`Ω_{P/A}` is spanned by the differentials of the factors.** -/
-theorem span_kaehler_slotIncl [Finite ι] :
+theorem span_kaehler_slotIncl :
     Submodule.span P (⋃ k, Set.range fun b : R k ↦ KaehlerDifferential.D A P (slotIncl e k b)) =
       ⊤ := by
-  have := Fintype.ofFinite ι
   set N := Submodule.span P
     (⋃ k, Set.range fun b : R k ↦ KaehlerDifferential.D A P (slotIncl e k b))
   let S₀ : Subalgebra A P :=
     { carrier := {x | KaehlerDifferential.D A P x ∈ N}
       mul_mem' := fun {x y} hx hy ↦ by
-        change KaehlerDifferential.D A P (x * y) ∈ N
+        show KaehlerDifferential.D A P (x * y) ∈ N
         rw [Derivation.leibniz]
         exact N.add_mem (N.smul_mem x hy) (N.smul_mem y hx)
       add_mem' := fun {x y} hx hy ↦ by
-        change KaehlerDifferential.D A P (x + y) ∈ N
+        show KaehlerDifferential.D A P (x + y) ∈ N
         rw [map_add]
         exact N.add_mem hx hy
       algebraMap_mem' := fun a ↦ by
-        change KaehlerDifferential.D A P (algebraMap A P a) ∈ N
+        show KaehlerDifferential.D A P (algebraMap A P a) ∈ N
         rw [Derivation.map_algebraMap]
         exact N.zero_mem }
   have hS : ∀ x : P, x ∈ S₀ := fun x ↦ by
@@ -396,7 +384,7 @@ theorem IsSlotFamily.transport (h : IsSlotFamily g π) (φ : (B : Type u) →ₐ
     (hφψ : ∀ y, φ (ψ y) = y) (hψφ : ∀ x, ψ (φ x) = x) :
     IsSlotFamily (fun k b ↦ φ (g k b)) fun k ↦ transportSlot φ hφ ψ hψ hφψ (π k) where
   map_d k k' b := by
-    change oneFormsMap φ hφ (π k (oneFormsMap ψ hψ _)) = _
+    show oneFormsMap φ hφ (π k (oneFormsMap ψ hψ _)) = _
     rw [oneFormsMap_dividedPowerDifferential, hψφ, h.map_d]
     split_ifs
     · exact oneFormsMap_dividedPowerDifferential φ hφ _
@@ -431,7 +419,7 @@ theorem IsSlotFamily.transport (h : IsSlotFamily g π) (φ : (B : Type u) →ₐ
     have h3 : oneFormsMap φ hφ (oneFormsMap ψ hψ ω) = ω := by
       have hc : (oneFormsMap φ hφ).toAddMonoidHom.comp (oneFormsMap ψ hψ).toAddMonoidHom =
           AddMonoidHom.id _ := by
-        change (mapDifferentialsOfDPMorphism (A := A) (J := B.ideal) (delta := B.dividedPowers)
+        show (mapDifferentialsOfDPMorphism (A := A) (J := B.ideal) (delta := B.dividedPowers)
           B'.dividedPowers φ hφ).comp (mapDifferentialsOfDPMorphism (A := A) (J := B'.ideal)
             (delta := B'.dividedPowers) B.dividedPowers ψ hψ) = _
         rw [mapDifferentialsOfDPMorphism_comp]

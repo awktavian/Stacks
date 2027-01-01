@@ -89,7 +89,7 @@ point into that open. -/
 theorem mem_of_eq_comp_ι {X Y : Scheme.{u}} {C : Y.Opens} {f : X ⟶ Y} (k : X ⟶ C.toScheme)
     (h : f = k ≫ C.ι) (x : X) : f.base x ∈ C := by
   subst h
-  exact (k.base x).property
+  exact (k.base x).2
 
 /-- An open subscheme of the underlying scheme of an object of `Over S`, read again as an object
 of `Over S`. -/
@@ -185,12 +185,12 @@ theorem mem_invariantArrows_iff_target (hV : IsInvariantOpen G V) (r : G.arrows.
 
 /-- The source morphism restricted to an open of the object scheme and its arrows. -/
 def invariantSource : openOver G.arrows (invariantArrows G V) ⟶ openOver G.objects V :=
-  openOverLift (openOverι G.arrows (invariantArrows G V) ≫ G.source) V fun x => x.property
+  openOverLift (openOverι G.arrows (invariantArrows G V) ≫ G.source) V fun x => x.2
 
 /-- The target morphism restricted to an invariant open of the object scheme and its arrows. -/
 def invariantTarget (hV : IsInvariantOpen G V) :
     openOver G.arrows (invariantArrows G V) ⟶ openOver G.objects V :=
-  openOverLift (openOverι G.arrows (invariantArrows G V) ≫ G.target) V fun x => hV _ x.property
+  openOverLift (openOverι G.arrows (invariantArrows G V) ≫ G.target) V fun x => hV _ x.2
 
 /-- The identity morphism restricted to an open of the object scheme and its arrows. -/
 def invariantIdentity : openOver G.objects V ⟶ openOver G.arrows (invariantArrows G V) :=
@@ -198,7 +198,7 @@ def invariantIdentity : openOver G.objects V ⟶ openOver G.arrows (invariantArr
     intro x
     change G.source.left.base (G.identity.left.base (V.ι.base x)) ∈ V
     rw [← Scheme.Hom.comp_apply, identity_left_comp_source_left G]
-    exact x.property)
+    exact x.2)
 
 /-- The inverse morphism restricted to an invariant open of the object scheme and its arrows. -/
 def invariantInverse (hV : IsInvariantOpen G V) :
@@ -207,7 +207,7 @@ def invariantInverse (hV : IsInvariantOpen G V) :
     intro x
     change G.source.left.base (G.inverse.left.base ((invariantArrows G V).ι.base x)) ∈ V
     rw [source_inverse_apply G]
-    exact hV _ x.property)
+    exact hV _ x.2)
 
 /-- The restricted source morphism is compatible with the source morphism of `G` along the two
 open immersions. -/

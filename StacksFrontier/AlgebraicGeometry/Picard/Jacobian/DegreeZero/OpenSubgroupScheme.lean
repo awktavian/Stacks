@@ -118,7 +118,7 @@ theorem exists_comp_degreeZeroHom_iff {T : BigFppfOver B (Spec (.of k)) hk} (a :
   constructor
   · rintro ⟨b, rfl⟩ t
     rw [Functor.map_comp, Scheme.Hom.comp_apply, hι]
-    exact ((BigFppfOver.toScheme B (Spec (.of k)) hk).map b t).property
+    exact ((BigFppfOver.toScheme B (Spec (.of k)) hk).map b t).2
   · intro h
     obtain ⟨l, hl⟩ := exists_comp_opens_ι_eq (degreeZeroOpens B hX k g R)
       ((BigFppfOver.toScheme B (Spec (.of k)) hk).map a) h
@@ -309,7 +309,7 @@ private theorem exists_comp_degreeZeroOverHom_iff {Z : Over (Spec (.of k))}
   constructor
   · rintro ⟨y, rfl⟩ p
     rw [Over.comp_left, Scheme.Hom.comp_apply, hleft]
-    exact (y.left p).property
+    exact (y.left p).2
   · intro h
     obtain ⟨l, hl'⟩ := exists_comp_opens_ι_eq (degreeZeroOpens B hX k g R) x.left h
     have hl : (l : Z.left ⟶
@@ -340,6 +340,7 @@ private theorem pointDegree_eq_ofSchemeDegree (hdim : topologicalKrullDim X ≤ 
     rfl
   have h1 : x.left p = (BigFppfOver.toScheme B (Spec (.of k)) hk).map xB p := by
     rw [hxB]
+    rfl
   rw [h1, ← residueDegree_homEquiv, hc, ← residueDegree_ofSchemeAddEquivPicardFunctorOfCurve
     B hX k g hdim _ p, AddEquiv.apply_symm_apply]
 

@@ -117,8 +117,13 @@ epimorphism/locally surjective dictionary of
 `CategoryTheory.Sheaf.isLocallySurjective_iff_epi`, the last of which needs sheafification of
 `Type u`-valued presheaves on the small étale site.
 
-No declaration here is an `instance`, and the attributes used are installed `local`, so nothing
-of this file leaks into instance search of any module that imports it.
+No declaration here is an `instance`, and the three attributes used — continuity of chart base
+change and Mathlib's abelian structure on sheaves of modules — are installed `local`, so nothing
+of this file leaks into instance search of any module that imports it. `SheafOfModules.instAbelian`
+is given a raised local priority because the generic abelian structure on sheaves of modules on a
+site leaves the module universe as a join that is never the universe `u` of the schemes, and a
+search reaching it first ends in an unsolvable universe constraint rather than a recoverable
+failure.
 
 ## References
 
@@ -130,10 +135,6 @@ of this file leaks into instance search of any module that imports it.
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -143,6 +144,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] isContinuous_smallBaseChange
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {Z X : AlgebraicSpaces B S hS}
@@ -156,7 +158,7 @@ Both sides are local surjectivity of the same map on sections, read through the
 epimorphism/locally surjective dictionary for sheaves of modules on one side and for sheaves of
 sets on the other. -/
 theorem epi_iff_epi_moduleSheafFunctor_map (W : AlgebraicSpaces B S hS)
-    {M N : Modules.{u, u} B S hS W.obj W.property} (alpha : M ⟶ N) :
+    {M N : Modules.{u, u} B S hS W.1 W.2} (alpha : M ⟶ N) :
     Epi alpha ↔
       Epi ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS W)).map alpha) := by
   rw [← Sheaf.isLocallySurjective_iff_epi,
@@ -175,16 +177,16 @@ sheaves of sets. -/
 theorem preservesEpimorphisms_sheafPushforward_smallBaseChange_of_isAlmostCocontinuous
     (f : Z ⟶ X) (hf : yoneda.relativelyRepresentable f.hom)
     (ha : IsAlmostCocontinuous (smallBaseChange B S hS f hf)
-      (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Z.obj)) :
+      (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Z.1)) :
     ((smallBaseChange B S hS f hf).sheafPushforwardContinuous (Type u)
-      (SmallEtale.topology B S hS X.obj)
-      (SmallEtale.topology B S hS Z.obj)).PreservesEpimorphisms where
+      (SmallEtale.topology B S hS X.1)
+      (SmallEtale.topology B S hS Z.1)).PreservesEpimorphisms where
   preserves {M N} alpha halpha := by
     have h1 : Sheaf.IsLocallySurjective alpha :=
       (Sheaf.isLocallySurjective_iff_epi alpha).2 halpha
     have h2 : Sheaf.IsLocallySurjective
         (((smallBaseChange B S hS f hf).sheafPushforwardContinuous (Type u)
-          (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Z.obj)).map alpha) :=
+          (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Z.1)).map alpha) :=
       Sheaf.isLocallySurjective_sheafPushforwardContinuous_map_of_isAlmostCocontinuous
         (A := Type u) _ _ _ ha h1
     infer_instance
@@ -198,7 +200,7 @@ under conjugation by a natural isomorphism. -/
 theorem preservesEpimorphisms_smallEtaleDirectImage_of_isAlmostCocontinuous (f : Z ⟶ X)
     (hf : yoneda.relativelyRepresentable f.hom)
     (ha : IsAlmostCocontinuous (smallBaseChange B S hS f hf)
-      (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Z.obj)) :
+      (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Z.1)) :
     (smallEtaleDirectImage B S hS f).PreservesEpimorphisms where
   preserves {M N} alpha halpha := by
     have := halpha
@@ -224,7 +226,7 @@ epimorphisms. -/
 theorem preservesEpimorphisms_modulePushforward_of_isAlmostCocontinuous (f : Z ⟶ X)
     (hf : yoneda.relativelyRepresentable f.hom)
     (ha : IsAlmostCocontinuous (smallBaseChange B S hS f hf)
-      (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Z.obj)) :
+      (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Z.1)) :
     (modulePushforward B S hS f).PreservesEpimorphisms where
   preserves {M N} alpha halpha := by
     have hdi := preservesEpimorphisms_smallEtaleDirectImage_of_isAlmostCocontinuous
@@ -247,7 +249,7 @@ and epimorphisms preserves finite colimits. -/
 theorem preservesFiniteColimits_modulePushforward_of_isAlmostCocontinuous (f : Z ⟶ X)
     (hf : yoneda.relativelyRepresentable f.hom)
     (ha : IsAlmostCocontinuous (smallBaseChange B S hS f hf)
-      (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Z.obj)) :
+      (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Z.1)) :
     PreservesFiniteColimits (modulePushforward B S hS f) := by
   have : (modulePushforward B S hS f).PreservesEpimorphisms :=
     preservesEpimorphisms_modulePushforward_of_isAlmostCocontinuous B S hS f hf ha
@@ -300,7 +302,7 @@ analogue of [Stacks, Tag 04DX], part (7), rather than from the finite case of
 @[stacks 08KS "the exactness clause of the direct image, for algebraic spaces"]
 theorem exactFunctor_modulePushforward_of_isClosedImmersion_viaAlmostCocontinuity (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) :
-    exactFunctor (Modules.{u, u} B S hS Z.obj Z.property) (Modules.{u, u} B S hS X.obj X.property)
+    exactFunctor (Modules.{u, u} B S hS Z.1 Z.2) (Modules.{u, u} B S hS X.1 X.2)
       (modulePushforward B S hS i) := by
   have hlim : PreservesFiniteLimits (modulePushforward B S hS i) := inferInstance
   rw [exactFunctor_iff]

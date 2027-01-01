@@ -138,7 +138,7 @@ theorem annihilatedByKer_of_forall_exists_affineOpen [QuasiCompact i] (M : X.Mod
   have hz := hV ((X.presheaf.map g).hom a)
     (by rwa [i.ker_apply, RingHom.mem_ker]) ((M.val.map g).hom m)
   refine ⟨(V : X.Opens), hVU, hxV, ?_⟩
-  change (M.val.map g).hom (a • m) = (M.val.map g).hom 0
+  show (M.val.map g).hom (a • m) = (M.val.map g).hom 0
   rw [map_zero]
   exact (M.val.map_smul g a m).trans hz
 
@@ -151,8 +151,7 @@ theorem annihilatedByKer_iff_ker_ideal [QuasiCompact i] (M : X.Modules) :
       a ∈ i.ker.ideal U → ∀ m : Γ(M, (U : X.Opens)), a • m = 0 := by
   refine ⟨fun h U a ha => h (U : X.Opens) a (RingHom.mem_ker.mp (i.ideal_ker_le U ha)),
     fun h => annihilatedByKer_of_forall_exists_affineOpen i M fun U x hx => ?_⟩
-  obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
-      X.isBasis_affineOpens.exists_subset_of_mem_open hx U.is_open'
+  obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open hx U.2
   exact ⟨⟨V, hV⟩, hVU, hxV, h ⟨V, hV⟩⟩
 
 /-- Coherent `𝒪_X`-modules annihilated by the ideal sheaf cutting out `Z`, as a property of
@@ -254,11 +253,11 @@ affine morphism, and `Γ(Z, i⁻¹ U)` is a quotient of the Noetherian ring `Γ(
 theorem isLocallyNoetherian_of_isClosedImmersion
     [IsClosedImmersion i] [IsLocallyNoetherian X] : IsLocallyNoetherian Z := by
   refine isLocallyNoetherian_of_affine_cover
-    (S := fun U : X.affineOpens => ⟨i ⁻¹ᵁ U.val, U.property.preimage i⟩)
+    (S := fun U : X.affineOpens => ⟨i ⁻¹ᵁ U.1, U.2.preimage i⟩)
     (i.iSup_preimage_eq_top (iSup_affineOpens_eq_top X)) fun U => ?_
-  have : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
-  exact isNoetherianRing_of_surjective Γ(X, U.val) Γ(Z, i ⁻¹ᵁ U.val)
-    (i.app U.val).hom (i.app_surjective U.val U.property)
+  have : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
+  exact isNoetherianRing_of_surjective Γ(X, U.1) Γ(Z, i ⁻¹ᵁ U.1)
+    (i.app U.1).hom (i.app_surjective U.1 U.2)
 
 /-- **[Stacks, Tag 087T], coherence of the direct image.** The direct image of a coherent
 module along a closed immersion into a locally Noetherian scheme is coherent.

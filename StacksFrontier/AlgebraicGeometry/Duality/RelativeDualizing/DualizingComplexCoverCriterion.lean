@@ -144,9 +144,9 @@ def tildeIsoSpecRestrictDerivedIso {U V : X.Opens} (hU : IsAffineOpen U) (hV : I
           (X.presheaf.map (homOfLE hle).op).hom).mapDerivedCategory ⋙
         (tilde.functor Γ(X, V) ⋙
           Scheme.Modules.restrictFunctor hV.isoSpec.hom).mapDerivedCategory :=
-  Functor.mapDerivedCategoryCompIsoOfCompIso (Iso.refl _) ≪≫
+  Functor.mapDerivedCategoryCompIso (Iso.refl _) ≪≫
     Functor.mapDerivedCategoryCongr (tildeIsoSpecRestrictIso hU hV hle) ≪≫
-    (Functor.mapDerivedCategoryCompIsoOfCompIso (Iso.refl _)).symm
+    (Functor.mapDerivedCategoryCompIso (Iso.refl _)).symm
 
 /-- One further restriction along the inverse of `U ≅ Spec Γ(X, U)` cancels the transport in the
 functor presenting a dualizing model, leaving derived sheafification. -/
@@ -155,7 +155,7 @@ def tildeIsoSpecCancelIso {U : X.Opens} (hU : IsAffineOpen U) :
           Scheme.Modules.restrictFunctor hU.isoSpec.hom).mapDerivedCategory ⋙
         (Scheme.Modules.restrictFunctor hU.isoSpec.inv).mapDerivedCategory ≅
       (tilde.functor Γ(X, U)).mapDerivedCategory :=
-  Functor.mapDerivedCategoryCompIsoOfCompIso (Iso.refl _) ≪≫
+  Functor.mapDerivedCategoryCompIso (Iso.refl _) ≪≫
     Functor.mapDerivedCategoryCongr (Functor.associator _ _ _ ≪≫
       Functor.isoWhiskerLeft _ hU.restrictIsoSpecCompIso ≪≫ Functor.rightUnitor _)
 
@@ -175,15 +175,15 @@ private theorem preservesFiniteLimits_extendScalars_algebraMap_of_isLocalization
 /-- Extension of scalars to the sections over a basic open of an affine open is exact: those
 sections are a localization of the sections over the ambient open. -/
 theorem preservesFiniteLimits_extendScalars_algebraMap_basicOpen (V : X.affineOpens)
-    (f : Γ(X, V.val)) :
+    (f : Γ(X, V.1)) :
     PreservesFiniteLimits (ModuleCat.extendScalars.{u, u, u}
-      (algebraMap Γ(X, V.val) Γ(X, X.basicOpen f))) :=
-  have : IsLocalization.Away f Γ(X, X.basicOpen f) := V.property.isLocalization_basicOpen f
+      (algebraMap Γ(X, V.1) Γ(X, X.basicOpen f))) :=
+  have : IsLocalization.Away f Γ(X, X.basicOpen f) := V.2.isLocalization_basicOpen f
   preservesFiniteLimits_extendScalars_algebraMap_of_isLocalization (Submonoid.powers f)
 
 /-- `Stacks.Duality.preservesFiniteLimits_extendScalars_algebraMap_basicOpen` spelled with the
 restriction map of the structure sheaf, which is the algebra structure map. -/
-theorem preservesFiniteLimits_extendScalars_basicOpen (V : X.affineOpens) (f : Γ(X, V.val)) :
+theorem preservesFiniteLimits_extendScalars_basicOpen (V : X.affineOpens) (f : Γ(X, V.1)) :
     PreservesFiniteLimits (ModuleCat.extendScalars.{u, u, u}
       (X.presheaf.map (homOfLE (X.basicOpen_le f)).op).hom) :=
   preservesFiniteLimits_extendScalars_algebraMap_basicOpen V f
@@ -191,36 +191,36 @@ theorem preservesFiniteLimits_extendScalars_basicOpen (V : X.affineOpens) (f : �
 /-- Extension of scalars to the localization of the sections of an affine open away from one of
 them is exact. -/
 theorem preservesFiniteLimits_extendScalars_localizationAway (V : X.affineOpens)
-    (f : Γ(X, V.val)) :
+    (f : Γ(X, V.1)) :
     PreservesFiniteLimits (ModuleCat.extendScalars.{u, u, u}
-      (algebraMap Γ(X, V.val) (Localization.Away f))) :=
+      (algebraMap Γ(X, V.1) (Localization.Away f))) :=
   preservesFiniteLimits_extendScalars_algebraMap_of_isLocalization (Submonoid.powers f)
 
 /-- Spectra turn the restriction map to a basic open into an open immersion. -/
-theorem isOpenImmersion_specMap_basicOpen (V : X.affineOpens) (f : Γ(X, V.val)) :
+theorem isOpenImmersion_specMap_basicOpen (V : X.affineOpens) (f : Γ(X, V.1)) :
     IsOpenImmersion (Spec.map (X.presheaf.map (homOfLE (X.basicOpen_le f)).op)) :=
-  have : IsLocalization.Away f Γ(X, X.basicOpen f) := V.property.isLocalization_basicOpen f
+  have : IsLocalization.Away f Γ(X, X.basicOpen f) := V.2.isLocalization_basicOpen f
   AlgebraicGeometry.IsOpenImmersion.of_isLocalization
-    (R := Γ(X, V.val)) (S := Γ(X, X.basicOpen f)) f
+    (R := Γ(X, V.1)) (S := Γ(X, X.basicOpen f)) f
 
 variable [IsLocallyNoetherian X] [HasDerivedCategory.{w} X.Modules]
 
 omit [HasDerivedCategory.{w} X.Modules] in
 /-- **[Stacks, Tag 0A7G] at a basic open of an affine open.** The extension to the sections over
 `D(f)` of a dualizing complex over `Γ(X, U)` is a dualizing complex over `Γ(X, D(f))`. -/
-theorem isDualizingComplex_extendScalars_basicOpen (V : X.affineOpens) (f : Γ(X, V.val))
-    (ω : DerivedCategory (ModuleCat.{u} Γ(X, V.val)))
-    (hω : letI : IsNoetherianRing Γ(X, V.val) := IsLocallyNoetherian.component_noetherian V
+theorem isDualizingComplex_extendScalars_basicOpen (V : X.affineOpens) (f : Γ(X, V.1))
+    (ω : DerivedCategory (ModuleCat.{u} Γ(X, V.1)))
+    (hω : letI : IsNoetherianRing Γ(X, V.1) := IsLocallyNoetherian.component_noetherian V
       Dualizing.IsDualizingComplex ω) :
     letI := preservesFiniteLimits_extendScalars_basicOpen V f
     letI : IsNoetherianRing Γ(X, X.basicOpen f) :=
-      IsLocallyNoetherian.component_noetherian ⟨X.basicOpen f, V.property.basicOpen f⟩
+      IsLocallyNoetherian.component_noetherian ⟨X.basicOpen f, V.2.basicOpen f⟩
     Dualizing.IsDualizingComplex
       ((ModuleCat.extendScalars
         (X.presheaf.map (homOfLE (X.basicOpen_le f)).op).hom).mapDerivedCategory.obj ω) := by
   let := preservesFiniteLimits_extendScalars_basicOpen V f
-  have : IsNoetherianRing Γ(X, V.val) := IsLocallyNoetherian.component_noetherian V
-  have : IsLocalization.Away f Γ(X, X.basicOpen f) := V.property.isLocalization_basicOpen f
+  have : IsNoetherianRing Γ(X, V.1) := IsLocallyNoetherian.component_noetherian V
+  have : IsLocalization.Away f Γ(X, X.basicOpen f) := V.2.isLocalization_basicOpen f
   exact Dualizing.isDualizingComplex_extendScalars_of_isLocalization (Submonoid.powers f) ω hω
 
 omit [IsLocallyNoetherian X] in
@@ -229,36 +229,35 @@ sections.** Over `D(f)` the presenting object is the extension of scalars of the
 this is `Stacks.AffineTilde.tildeIsoSpecRestrictDerivedIso` together with the factorisation of
 the inclusion of `D(f)` through `U`. -/
 theorem nonempty_iso_extendScalars_basicOpen {K : DerivedCategory X.Modules} (V : X.affineOpens)
-    (f : Γ(X, V.val)) (ω : DerivedCategory (ModuleCat.{u} Γ(X, V.val)))
-    (e : (Scheme.Modules.restrictFunctor V.val.ι).mapDerivedCategory.obj K ≅
-      (tilde.functor Γ(X, V.val) ⋙
-        Scheme.Modules.restrictFunctor V.property.isoSpec.hom).mapDerivedCategory.obj ω) :
+    (f : Γ(X, V.1)) (ω : DerivedCategory (ModuleCat.{u} Γ(X, V.1)))
+    (e : (Scheme.Modules.restrictFunctor V.1.ι).mapDerivedCategory.obj K ≅
+      (tilde.functor Γ(X, V.1) ⋙
+        Scheme.Modules.restrictFunctor V.2.isoSpec.hom).mapDerivedCategory.obj ω) :
     letI := preservesFiniteLimits_extendScalars_basicOpen V f
     Nonempty ((Scheme.Modules.restrictFunctor (X.basicOpen f).ι).mapDerivedCategory.obj K ≅
       (tilde.functor Γ(X, X.basicOpen f) ⋙
-          Scheme.Modules.restrictFunctor
-              (V.property.basicOpen f).isoSpec.hom).mapDerivedCategory.obj
+          Scheme.Modules.restrictFunctor (V.2.basicOpen f).isoSpec.hom).mapDerivedCategory.obj
         ((ModuleCat.extendScalars
           (X.presheaf.map (homOfLE (X.basicOpen_le f)).op).hom).mapDerivedCategory.obj ω)) := by
   let := preservesFiniteLimits_extendScalars_basicOpen V f
   let := isOpenImmersion_specMap_basicOpen V f
-  let eres : (Scheme.Modules.restrictFunctor V.val.ι).mapDerivedCategory ⋙
+  let eres : (Scheme.Modules.restrictFunctor V.1.ι).mapDerivedCategory ⋙
       (Scheme.Modules.restrictFunctor (X.homOfLE (X.basicOpen_le f))).mapDerivedCategory ≅
       (Scheme.Modules.restrictFunctor (X.basicOpen f).ι).mapDerivedCategory :=
-    Functor.mapDerivedCategoryCompIsoOfCompIso
-      ((Scheme.Modules.restrictFunctorComp (X.homOfLE (X.basicOpen_le f)) V.val.ι).symm ≪≫
+    Functor.mapDerivedCategoryCompIso
+      ((Scheme.Modules.restrictFunctorComp (X.homOfLE (X.basicOpen_le f)) V.1.ι).symm ≪≫
         Scheme.Modules.restrictFunctorCongr (X.homOfLE_ι (X.basicOpen_le f)))
   exact ⟨(eres.app K).symm ≪≫
     (Scheme.Modules.restrictFunctor
       (X.homOfLE (X.basicOpen_le f))).mapDerivedCategory.mapIso e ≪≫
-    (Stacks.AffineTilde.tildeIsoSpecRestrictDerivedIso V.property (V.property.basicOpen f)
+    (Stacks.AffineTilde.tildeIsoSpecRestrictDerivedIso V.2 (V.2.basicOpen f)
       (X.basicOpen_le f)).app ω⟩
 
 /-- **Carrying a dualizing model passes to the basic opens of sections.** This is the first step
 of the proof of [Stacks, Tag 0A86]: [Stacks, Tag 0A7G] carried through the affine dictionary. -/
 theorem hasDualizingModelOn_basicOpen {K : DerivedCategory X.Modules} (V : X.affineOpens)
-    (f : Γ(X, V.val)) (h : HasDualizingModelOn K V.val V.property) :
-    HasDualizingModelOn K (X.affineBasicOpen f).val (X.affineBasicOpen f).property := by
+    (f : Γ(X, V.1)) (h : HasDualizingModelOn K V.1 V.2) :
+    HasDualizingModelOn K (X.affineBasicOpen f).1 (X.affineBasicOpen f).2 := by
   let := preservesFiniteLimits_extendScalars_basicOpen V f
   obtain ⟨ω, hω, ⟨e⟩⟩ := h
   exact ⟨(ModuleCat.extendScalars
@@ -283,13 +282,13 @@ theorem isQuasicoherent_homology_of_hasDualizingModelOn_cover {K : DerivedCatego
     (h : ∀ i, HasDualizingModelOn K (U i) (hU i)) (i : ℤ) :
     ((DerivedCategory.homologyFunctor X.Modules i).obj K).IsQuasicoherent := by
   have hc : TopologicalSpace.IsOpenCover
-      (fun V : {V : X.affineOpens // ∃ j, U j = V.val} => V.val.val) := by
+      (fun V : {V : X.affineOpens // ∃ j, U j = V.1} => V.1.1) := by
     refine top_le_iff.mp ?_
     rw [← hcov]
     exact iSup_le fun j => le_iSup_of_le ⟨⟨U j, hU j⟩, j, rfl⟩ le_rfl
-  refine isQuasicoherent_of_cover_isFiniteTildeOn _ _ hc (fun V => V.val.property) fun V => ?_
-  obtain ⟨j, hj⟩ := V.property
-  exact isFiniteTildeOn_congr (hU j) V.val.property hj
+  refine isQuasicoherent_of_cover_isFiniteTildeOn _ _ hc (fun V => V.1.2) fun V => ?_
+  obtain ⟨j, hj⟩ := V.2
+  exact isFiniteTildeOn_congr (hU j) V.1.2 hj
     (isFiniteTildeOn_homology_of_hasDualizingModelOn (h j) i)
 
 
@@ -308,7 +307,7 @@ theorem isQuasicoherent_homology_restrictFunctor {Y : Scheme.{u}} (g : Y ⟶ X)
     ((Dualizing.mapDerivedCategoryHomologyIso
       (Scheme.Modules.restrictFunctor g) i).app E).symm ?_
   have := hE i
-  change ((Scheme.Modules.restrictFunctor g).obj
+  show ((Scheme.Modules.restrictFunctor g).obj
     ((DerivedCategory.homologyFunctor X.Modules i).obj E)).IsQuasicoherent
   infer_instance
 
@@ -332,11 +331,11 @@ theorem exists_nonempty_iso_tilde_of_isQuasicoherent {K : DerivedCategory X.Modu
   let ecancel : (Scheme.Modules.restrictFunctor hU.isoSpec.inv).mapDerivedCategory ⋙
       (Scheme.Modules.restrictFunctor hU.isoSpec.hom).mapDerivedCategory ≅
       𝟭 (DerivedCategory U.toScheme.Modules) :=
-    Functor.mapDerivedCategoryCompIsoOfCompIso hU.restrictIsoSpecInvCompIso ≪≫
+    Functor.mapDerivedCategoryCompIso hU.restrictIsoSpecInvCompIso ≪≫
       Functor.mapDerivedCategoryId _
   exact ⟨ω, ⟨(ecancel.app _).symm ≪≫
     (Scheme.Modules.restrictFunctor hU.isoSpec.hom).mapDerivedCategory.mapIso e.symm ≪≫
-    (Functor.mapDerivedCategoryCompIsoOfCompIso (Iso.refl _)).app ω⟩⟩
+    (Functor.mapDerivedCategoryCompIso (Iso.refl _)).app ω⟩⟩
 
 omit [IsLocallyNoetherian X] [HasDerivedCategory.{w} X.Modules] in
 /-- **Two presenting objects over the same affine open are isomorphic.** Derived sheafification
@@ -361,28 +360,28 @@ ideal.** This is the second step of the proof of [Stacks, Tag 0A86]: the candida
 dualizing. -/
 theorem hasDualizingModelOn_of_span_basicOpen {K : DerivedCategory X.Modules}
     (hqc : ∀ i : ℤ, ((DerivedCategory.homologyFunctor X.Modules i).obj K).IsQuasicoherent)
-    (V : X.affineOpens) (s : Finset Γ(X, V.val))
-    (hs : Ideal.span (s : Set Γ(X, V.val)) = ⊤)
-    (h : ∀ f : s, HasDualizingModelOn K (X.affineBasicOpen f.val).val
-      (X.affineBasicOpen f.val).property) :
-    HasDualizingModelOn K V.val V.property := by
-  have hA : IsNoetherianRing Γ(X, V.val) := IsLocallyNoetherian.component_noetherian V
-  obtain ⟨ω, ⟨eω⟩⟩ := exists_nonempty_iso_tilde_of_isQuasicoherent V.property hqc
+    (V : X.affineOpens) (s : Finset Γ(X, V.1))
+    (hs : Ideal.span (s : Set Γ(X, V.1)) = ⊤)
+    (h : ∀ f : s, HasDualizingModelOn K (X.affineBasicOpen f.1).1
+      (X.affineBasicOpen f.1).2) :
+    HasDualizingModelOn K V.1 V.2 := by
+  have hA : IsNoetherianRing Γ(X, V.1) := IsLocallyNoetherian.component_noetherian V
+  obtain ⟨ω, ⟨eω⟩⟩ := exists_nonempty_iso_tilde_of_isQuasicoherent V.2 hqc
   refine ⟨ω, ?_, ⟨eω⟩⟩
-  refine Dualizing.isDualizingComplex_of_localizations (fun f : s => (f : Γ(X, V.val))) ω
+  refine Dualizing.isDualizingComplex_of_localizations (fun f : s => (f : Γ(X, V.1))) ω
     (by simpa using hs) fun f => ?_
-  have hW : IsNoetherianRing Γ(X, X.basicOpen (f : Γ(X, V.val))) :=
+  have hW : IsNoetherianRing Γ(X, X.basicOpen (f : Γ(X, V.1))) :=
     IsLocallyNoetherian.component_noetherian
-      ⟨X.basicOpen (f : Γ(X, V.val)), V.property.basicOpen _⟩
-  have hLoc : IsLocalization.Away (f : Γ(X, V.val)) Γ(X, X.basicOpen (f : Γ(X, V.val))) :=
-    V.property.isLocalization_basicOpen _
-  let := preservesFiniteLimits_extendScalars_algebraMap_basicOpen V (f : Γ(X, V.val))
-  let := preservesFiniteLimits_extendScalars_localizationAway V (f : Γ(X, V.val))
+      ⟨X.basicOpen (f : Γ(X, V.1)), V.2.basicOpen _⟩
+  have hLoc : IsLocalization.Away (f : Γ(X, V.1)) Γ(X, X.basicOpen (f : Γ(X, V.1))) :=
+    V.2.isLocalization_basicOpen _
+  let := preservesFiniteLimits_extendScalars_algebraMap_basicOpen V (f : Γ(X, V.1))
+  let := preservesFiniteLimits_extendScalars_localizationAway V (f : Γ(X, V.1))
   obtain ⟨ωf, hωf, ⟨ef⟩⟩ := h f
-  obtain ⟨e'⟩ := nonempty_iso_extendScalars_basicOpen V (f : Γ(X, V.val)) ω eω
-  obtain ⟨eiso⟩ := nonempty_iso_of_nonempty_iso_tilde (V.property.basicOpen (f : Γ(X, V.val))) e' ef
+  obtain ⟨e'⟩ := nonempty_iso_extendScalars_basicOpen V (f : Γ(X, V.1)) ω eω
+  obtain ⟨eiso⟩ := nonempty_iso_of_nonempty_iso_tilde (V.2.basicOpen (f : Γ(X, V.1))) e' ef
   exact Dualizing.isDualizingComplex_localizationAway_of_extendScalars
-    (B := Γ(X, X.basicOpen (f : Γ(X, V.val)))) (f : Γ(X, V.val)) ω
+    (B := Γ(X, X.basicOpen (f : Γ(X, V.1)))) (f : Γ(X, V.1)) ω
     (Dualizing.isDualizingComplex_of_iso eiso.symm hωf)
 
 /-- **The implication (2) ⟹ (1) of [Stacks, Tag 0A86].** A dualizing model at the members of one
@@ -416,8 +415,8 @@ theorem isDualizingComplex_iff_exists_affineOpenCover {K : DerivedCategory X.Mod
     IsDualizingComplex K ↔
       ∃ (ι : Type u) (U : ι → X.Opens) (hU : ∀ i, IsAffineOpen (U i)),
         (⨆ i, U i = ⊤) ∧ ∀ i, HasDualizingModelOn K (U i) (hU i) :=
-  ⟨fun hK => ⟨X.affineOpens, fun W => W.val, fun W => W.property, iSup_affineOpens_eq_top X,
-      fun W => hK W.val W.property⟩,
+  ⟨fun hK => ⟨X.affineOpens, fun W => W.1, fun W => W.2, iSup_affineOpens_eq_top X,
+      fun W => hK W.1 W.2⟩,
     fun ⟨_, U, hU, hcov, h⟩ => isDualizingComplex_of_hasDualizingModelOn_cover U hU hcov h⟩
 
 end Stacks.Duality

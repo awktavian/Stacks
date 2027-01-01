@@ -74,7 +74,7 @@ of the third vertex. The `B ⊗_A B`-algebra structure on `B` is the multiplicat
 `CommAlgCat.diagonalAlgebra`"]
 theorem isZero_cotangentComplexDerived_of_torIndependent_unconditional
     (hTor : RingTheory.TorIndependence.TorIndependent A B (B : Type u))
-    (hCot : IsZero (fundamentalVertex₃.{u} (B ⊗[A] B) B)) :
+    (hCot : IsZero (fundamentalVertex₃.{u, u} (B ⊗[A] B) B)) :
     IsZero (cotangentComplexDerived.{u, u} A (CommAlgCat.of A B)) := by
   have := isScalarTower_diagonalAlgebra A B
   obtain ⟨_, _, _, hT⟩ := exists_distTriang_fundamentalVertex.{u} B (B ⊗[A] B) B

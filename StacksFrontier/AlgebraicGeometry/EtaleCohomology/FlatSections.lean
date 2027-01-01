@@ -7,10 +7,6 @@ public import Mathlib.CategoryTheory.MorphismProperty.Limits
 public import Mathlib.CategoryTheory.Sites.GlobalSections
 public import Mathlib.Topology.Maps.Basic
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.GlobalSectionsClosed.InverseImage
--- Imported for the `HasSheafify` instance
--- `AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology`; see
--- `StacksFrontier.AlgebraicGeometry.EtaleCohomology.HenselianPairRestriction`.
-public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.Sheafification.SmallEtaleAbelian
 import StacksCore.Tactic.StacksAttribute
 
 /-!

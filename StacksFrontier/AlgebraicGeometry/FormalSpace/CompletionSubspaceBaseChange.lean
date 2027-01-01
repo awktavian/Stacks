@@ -165,15 +165,15 @@ neighbourhoods of `Z` in `X`.
 
 Restriction preserves the condition because a base change of a universal `n`th-order
 thickening is one, with the same `n`. -/
-def completionSubspaceSubfunctor (X : AlgebraicSpaces B S hS) (Z : Subfunctor X.obj) :
-    Subfunctor (X.obj ⋙ uliftFunctor.{u + 1}) where
+def completionSubspaceSubfunctor (X : AlgebraicSpaces B S hS) (Z : Subfunctor X.1) :
+    Subfunctor (X.1 ⋙ uliftFunctor.{u + 1}) where
   obj U := {g | ∃ n, IsUniversalNthOrderThickening B S hS n U.unop
-    (Z.preimage (yonedaEquiv.symm g.down : yoneda.obj U.unop ⟶ X.obj))}
+    (Z.preimage (yonedaEquiv.symm g.down : yoneda.obj U.unop ⟶ X.1))}
   map {U V} i g hg := by
     obtain ⟨n, hn⟩ := hg
     refine ⟨n, ?_⟩
-    have hres : (yonedaEquiv.symm ((X.obj ⋙ uliftFunctor.{u + 1}).map i g).down
-        : yoneda.obj V.unop ⟶ X.obj) = yoneda.map i.unop ≫ yonedaEquiv.symm g.down :=
+    have hres : (yonedaEquiv.symm ((X.1 ⋙ uliftFunctor.{u + 1}).map i g).down
+        : yoneda.obj V.unop ⟶ X.1) = yoneda.map i.unop ≫ yonedaEquiv.symm g.down :=
       yonedaEquiv_symm_map i g.down
     rw [hres, Subfunctor.preimage_comp]
     exact hn.preimage B S hS (yoneda.map i.unop)
@@ -182,15 +182,15 @@ def completionSubspaceSubfunctor (X : AlgebraicSpaces B S hS) (Z : Subfunctor X.
 subspace `Z`: the fppf sheafification of the union of the infinitesimal neighbourhoods of `Z`
 in `X`, which is their colimit in fppf sheaves. -/
 @[stacks 0GXU "the completion along a closed subspace"]
-def completionSubspace (X : AlgebraicSpaces B S hS) (Z : Subfunctor X.obj) :
+def completionSubspace (X : AlgebraicSpaces B S hS) (Z : Subfunctor X.1) :
     Sheaf (BigFppfOver.topology B S hS) (Type (u + 1)) :=
   ⟨(BigFppfOver.topology B S hS).sheafify (completionSubspaceSubfunctor B S hS X Z).toFunctor,
     (BigFppfOver.topology B S hS).sheafify_isSheaf _⟩
 
 /-- The canonical morphism `X^∧_Z ⟶ X` from the completion of `X` along `Z` into `X` itself,
 sheafified in `Type (u + 1)`. -/
-def completionSubspaceToAmbient (X : AlgebraicSpaces B S hS) (Z : Subfunctor X.obj) :
-    completionSubspace B S hS X Z ⟶ sheafifiedULift B S hS X.obj :=
+def completionSubspaceToAmbient (X : AlgebraicSpaces B S hS) (Z : Subfunctor X.1) :
+    completionSubspace B S hS X Z ⟶ sheafifiedULift B S hS X.1 :=
   ObjectProperty.homMk ((BigFppfOver.topology B S hS).sheafifyMap
     (completionSubspaceSubfunctor B S hS X Z).ι)
 
@@ -200,12 +200,12 @@ def completionSubspaceToAmbient (X : AlgebraicSpaces B S hS) (Z : Subfunctor X.o
 its image in `X` lies in the completion subfunctor of `X` along `Z`: the two conditions are
 imposed on one and the same subfunctor of the representable presheaf. -/
 theorem mem_completionSubspaceSubfunctor_preimage {X' X : AlgebraicSpaces B S hS} (f : X' ⟶ X)
-    (Z : Subfunctor X.obj) (U : (BigFppfOver B S hS)ᵒᵖ)
-    (g : (X'.obj ⋙ uliftFunctor.{u + 1}).obj U) :
+    (Z : Subfunctor X.1) (U : (BigFppfOver B S hS)ᵒᵖ)
+    (g : (X'.1 ⋙ uliftFunctor.{u + 1}).obj U) :
     g ∈ (completionSubspaceSubfunctor B S hS X' (Z.preimage f.hom)).obj U ↔
-      (ULift.up (f.hom.app U g.down) : (X.obj ⋙ uliftFunctor.{u + 1}).obj U) ∈
+      (ULift.up (f.hom.app U g.down) : (X.1 ⋙ uliftFunctor.{u + 1}).obj U) ∈
         (completionSubspaceSubfunctor B S hS X Z).obj U := by
-  change (∃ n, IsUniversalNthOrderThickening B S hS n U.unop
+  show (∃ n, IsUniversalNthOrderThickening B S hS n U.unop
       ((Z.preimage f.hom).preimage (yonedaEquiv.symm g.down))) ↔
     (∃ n, IsUniversalNthOrderThickening B S hS n U.unop
       (Z.preimage (yonedaEquiv.symm (f.hom.app (op U.unop) g.down))))
@@ -215,21 +215,21 @@ theorem mem_completionSubspaceSubfunctor_preimage {X' X : AlgebraicSpaces B S hS
 spaces over `S`, the source being completed along the inverse image of the closed subspace of
 the target. -/
 def completionSubspaceSubfunctorMap {X' X : AlgebraicSpaces B S hS} (f : X' ⟶ X)
-    (Z : Subfunctor X.obj) :
+    (Z : Subfunctor X.1) :
     (completionSubspaceSubfunctor B S hS X' (Z.preimage f.hom)).toFunctor ⟶
       (completionSubspaceSubfunctor B S hS X Z).toFunctor where
-  app U := ↾fun x => ⟨ULift.up (f.hom.app U x.val.down),
-    (mem_completionSubspaceSubfunctor_preimage B S hS f Z U x.val).mp x.property⟩
+  app U := ↾fun x => ⟨ULift.up (f.hom.app U x.1.down),
+    (mem_completionSubspaceSubfunctor_preimage B S hS f Z U x.1).mp x.2⟩
   naturality := by
     intro U V i
     ext x
     apply Subtype.ext
     apply ULift.ext
-    exact NatTrans.naturality_apply f.hom i x.val.down
+    exact NatTrans.naturality_apply f.hom i x.1.down
 
 /-- The morphism of completions `(X')^∧_{f⁻¹(Z)} ⟶ X^∧_Z` induced by a morphism
 `f : X' ⟶ X` of algebraic spaces over `S`. -/
-def completionSubspaceMap {X' X : AlgebraicSpaces B S hS} (f : X' ⟶ X) (Z : Subfunctor X.obj) :
+def completionSubspaceMap {X' X : AlgebraicSpaces B S hS} (f : X' ⟶ X) (Z : Subfunctor X.1) :
     completionSubspace B S hS X' (Z.preimage f.hom) ⟶ completionSubspace B S hS X Z :=
   ObjectProperty.homMk ((BigFppfOver.topology B S hS).sheafifyMap
     (completionSubspaceSubfunctorMap B S hS f Z))
@@ -241,7 +241,7 @@ sheafifying: it is a cartesian square of presheaves of `Type (u + 1)`, checked o
 over each object of the site, where it says that the completion condition on a section of `X'`
 is the completion condition on its image in `X`. -/
 private theorem completionSubspaceSubfunctor_square_isPullback
-    {X' X : AlgebraicSpaces B S hS} (f : X' ⟶ X) (Z : Subfunctor X.obj) :
+    {X' X : AlgebraicSpaces B S hS} (f : X' ⟶ X) (Z : Subfunctor X.1) :
     IsPullback
       (completionSubspaceSubfunctor B S hS X' (Z.preimage f.hom)).ι
       (completionSubspaceSubfunctorMap B S hS f Z)
@@ -256,10 +256,10 @@ private theorem completionSubspaceSubfunctor_square_isPullback
     (b := NatTrans.app (completionSubspaceSubfunctor B S hS X Z).ι U)).2
   refine ⟨by ext z; rfl, fun a b h => Subtype.ext h.left, ?_⟩
   intro x y h
-  have hval : f.hom.app U x.down = y.val.down := congrArg ULift.down h
-  refine ⟨⟨x, ?_⟩, rfl, Subtype.ext (ULift.ext hval)⟩
+  have hval : f.hom.app U x.down = y.1.down := congrArg ULift.down h
+  refine ⟨⟨x, ?_⟩, rfl, Subtype.ext (ULift.ext _ _ hval)⟩
   exact (mem_completionSubspaceSubfunctor_preimage B S hS f Z U x).2
-    ((ULift.ext hval : (ULift.up (f.hom.app U x.down) : _) = y.val) ▸ y.property)
+    ((ULift.ext _ _ hval : (ULift.up (f.hom.app U x.down) : _) = y.1) ▸ y.2)
 
 /-- **Stacks 0GXV.** Completion along a closed subspace is compatible with base change: for a
 morphism `f : X' ⟶ X` of algebraic spaces over `S` and a subfunctor `Z` of `X`, in the source a
@@ -268,7 +268,7 @@ the completion of `X` along `Z` and the two ambient sheaves is a cartesian squar
 sheaves. -/
 @[stacks 0GXV "the square is cartesian"]
 theorem isPullback_completionSubspaceMap {X' X : AlgebraicSpaces B S hS} (f : X' ⟶ X)
-    (Z : Subfunctor X.obj) :
+    (Z : Subfunctor X.1) :
     IsPullback
       (completionSubspaceToAmbient B S hS X' (Z.preimage f.hom))
       (completionSubspaceMap B S hS f Z)
@@ -282,7 +282,7 @@ theorem isPullback_completionSubspaceMap {X' X : AlgebraicSpaces B S hS} (f : X'
 `(X')^∧_{f⁻¹(Z)} ⟶ X^∧_Z` is representable by algebraic spaces. -/
 @[stacks 0GXV "representable by algebraic spaces"]
 theorem isRepresentableByAlgebraicSpacesULift_completionSubspaceMap
-    {X' X : AlgebraicSpaces B S hS} (f : X' ⟶ X) (Z : Subfunctor X.obj) :
+    {X' X : AlgebraicSpaces B S hS} (f : X' ⟶ X) (Z : Subfunctor X.1) :
     IsRepresentableByAlgebraicSpacesULift.{u + 1} B S hS
       (completionSubspaceMap B S hS f Z).hom := by
   let C := BigFppfOver B S hS
@@ -292,14 +292,13 @@ theorem isRepresentableByAlgebraicSpacesULift_completionSubspaceMap
     (isRepresentableByAlgebraicSpacesULift_whiskerRight_iff B S hS f.hom).mpr fun U ξ =>
       isAlgebraicSpace_pullback B S hS ξ f.hom (isAlgebraicSpace_yoneda B S hS U)
         X'.property X.property
-  let e (Y : AlgebraicSpaces B S hS) : H.obj Y.obj ≅ (sheafifiedULift B S hS Y.obj).obj :=
-    J.isoSheafify ((isAlgebraicSpaceULift_comp_uliftFunctor_iff B S hS Y.obj).mpr
-        Y.property).isSheaf
+  let e (Y : AlgebraicSpaces B S hS) : H.obj Y.1 ≅ (sheafifiedULift B S hS Y.1).obj :=
+    J.isoSheafify ((isAlgebraicSpaceULift_comp_uliftFunctor_iff B S hS Y.1).mpr Y.property).isSheaf
   have hcomm : (sheafifiedULiftMap B S hS f.hom).hom ≫ (e X).inv = (e X').inv ≫ H.map f.hom := by
     have hn' : H.map f.hom ≫ (e X).hom = (e X').hom ≫ (sheafifiedULiftMap B S hS f.hom).hom := by
-      change (Functor.whiskerRight f.hom uliftFunctor.{u + 1}) ≫
-          J.toSheafify (X.obj ⋙ uliftFunctor.{u + 1}) =
-        J.toSheafify (X'.obj ⋙ uliftFunctor.{u + 1}) ≫
+      show (Functor.whiskerRight f.hom uliftFunctor.{u + 1}) ≫
+          J.toSheafify (X.1 ⋙ uliftFunctor.{u + 1}) =
+        J.toSheafify (X'.1 ⋙ uliftFunctor.{u + 1}) ≫
           J.sheafifyMap (Functor.whiskerRight f.hom uliftFunctor.{u + 1})
       exact J.toSheafify_naturality _
     rw [Iso.comp_inv_eq, Category.assoc, Iso.eq_inv_comp, hn']

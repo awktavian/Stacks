@@ -69,7 +69,7 @@ private lemma finite_image_of_locally_finite_valued {X : Type u} [TopologicalSpa
     (h : ∀ x ∈ s, ∃ U ∈ 𝓝 x, IsOpen U ∧ (f '' U).Finite) :
     (f '' s).Finite := by
   classical
-  choose U hUm hUo hUf using fun x : s => h x.val x.property
+  choose U hUm hUo hUf using fun x : s => h x.1 x.2
   obtain ⟨t, ht⟩ := hs.elim_finite_subcover U hUo fun x hx =>
     Set.mem_iUnion.mpr ⟨⟨x, hx⟩, mem_of_mem_nhds (hUm ⟨x, hx⟩)⟩
   refine (t.finite_toSet.biUnion fun x _ => hUf x).subset ?_
@@ -84,7 +84,7 @@ private lemma locallyFiniteValued_of_affineFinite {X : Scheme.{u}} {f : X → �
   intro x
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, _⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
-  exact ⟨U, U.is_open'.mem_nhds hxU, U.is_open', hf ⟨U, hU⟩⟩
+  exact ⟨U, U.2.mem_nhds hxU, U.2, hf ⟨U, hU⟩⟩
 
 private lemma locallyFiniteValued_comp {X Y : Scheme.{u}}
     (f : X → Y) (hf : Continuous f) {g : Y → ℤ}
@@ -97,15 +97,15 @@ private lemma locallyFiniteValued_comp {X Y : Scheme.{u}}
 private lemma finite_image_affine_of_locallyFiniteValued {X : Scheme.{u}} {f : X → ℤ}
     (hf : LocallyFiniteValued f) (U : X.affineOpens) :
     (f '' (U : Set X)).Finite := by
-  let fU : ↥(U.val : Set X) → ℤ := fun x => f x.val
-  have : CompactSpace ↥(U.val : Set X) :=
+  let fU : ↥(U.1 : Set X) → ℤ := fun x => f x.1
+  have : CompactSpace ↥(U.1 : Set X) :=
     isCompact_iff_compactSpace.mp U.property.isCompact
   have hfin : (fU '' Set.univ).Finite :=
     finite_image_of_locally_finite_valued isCompact_univ (fun x _ => by
-      obtain ⟨V, hV, hVo, hVr⟩ := hf x.val
+      obtain ⟨V, hV, hVo, hVr⟩ := hf x.1
       refine ⟨Subtype.val ⁻¹' V,
         continuous_subtype_val.continuousAt.preimage_mem_nhds hV,
-        hVo.preimage continuous_subtype_val, hVr.subset fun _ ⟨y, hy, h⟩ => ⟨y.val, hy, h⟩⟩)
+        hVo.preimage continuous_subtype_val, hVr.subset fun _ ⟨y, hy, h⟩ => ⟨y.1, hy, h⟩⟩)
   exact hfin.subset fun _ ⟨x, hx, h⟩ => ⟨⟨x, hx⟩, Set.mem_univ _, h⟩
 
 private def IsConstructibleFunction {X : Scheme.{u}} (f : X → ℤ) : Prop :=
@@ -163,12 +163,12 @@ private lemma isConstructibleFunction_add {X : Scheme.{u}} {f g : X → ℤ}
     fun n => (AlgebraicGeometry.isLocallyConstructible_iff_forall_affineOpens _).2 fun U => ?_⟩
   · rintro z ⟨x, hx, rfl⟩
     exact ⟨(f x, g x), ⟨Set.mem_image_of_mem f hx, Set.mem_image_of_mem g hx⟩, rfl⟩
-  · let fU : ↥(U : Set X) → ℤ := fun x => f x.val
-    let gU : ↥(U : Set X) → ℤ := fun x => g x.val
+  · let fU : ↥(U : Set X) → ℤ := fun x => f x.1
+    let gU : ↥(U : Set X) → ℤ := fun x => g x.1
     let pieces : ℤ → Set ↥(U : Set X) := fun a =>
       (fU ⁻¹' {a}) ∩ (gU ⁻¹' {n - a})
     have hfr : (fU '' Set.univ).Finite :=
-      (hf.1 U).subset fun _ ⟨x, _, h⟩ => ⟨x.val, x.property, h⟩
+      (hf.1 U).subset fun _ ⟨x, _, h⟩ => ⟨x.1, x.2, h⟩
     have hp' : (⋃ a ∈ fU '' Set.univ, pieces a) = (fU + gU) ⁻¹' {n} := by
       ext x
       simp only [Set.mem_iUnion, Set.mem_inter_iff, Set.mem_preimage, Set.mem_singleton_iff,
@@ -203,7 +203,7 @@ private def constructibleFunctionSubgroup (X : Scheme.{u}) : AddSubgroup (X → 
 
 private def locallyConstantSubgroup (X : Scheme.{u}) :
     AddSubgroup (constructibleFunctionSubgroup X) where
-  carrier := {f | IsLocallyConstant f.val}
+  carrier := {f | IsLocallyConstant f.1}
   zero_mem' := IsLocallyConstant.const 0
   add_mem' hf hg := hf.comp₂ hg (· + ·)
   neg_mem' hf := hf.comp fun x => -x
@@ -213,7 +213,7 @@ private abbrev ConstructibleFunctionQuotient (X : Scheme.{u}) :=
 
 private def constructibleFunctionPullback {X Y : Scheme.{u}} (f : X ⟶ Y) :
     constructibleFunctionSubgroup Y →+ constructibleFunctionSubgroup X where
-  toFun g := ⟨g.val ∘ f, isConstructibleFunction_comp f g.property⟩
+  toFun g := ⟨g.1 ∘ f, isConstructibleFunction_comp f g.2⟩
   map_zero' := rfl
   map_add' _ _ := rfl
 
@@ -266,19 +266,19 @@ private lemma constructibleFunctionQuotientPullback_bijective {X Y : Scheme.{u}}
   refine ⟨(injective_iff_map_eq_zero _).mpr fun a ha => ?_, fun a => ?_⟩
   · induction a using Quotient.inductionOn with
     | h a =>
-      have h : IsLocallyConstant (a.val ∘ f) := (QuotientAddGroup.eq_zero_iff _).mp ha
+      have h : IsLocallyConstant (a.1 ∘ f) := (QuotientAddGroup.eq_zero_iff _).mp ha
       refine (QuotientAddGroup.eq_zero_iff _).mpr ?_
-      change IsLocallyConstant a.val
+      change IsLocallyConstant a.1
       convert h.comp_continuous e.symm.continuous using 1
       ext y
-      exact (congrArg a.val (e.apply_symm_apply y)).symm
+      exact (congrArg a.1 (e.apply_symm_apply y)).symm
   · induction a using Quotient.inductionOn with
     | h a =>
       refine ⟨QuotientAddGroup.mk
-        ⟨a.val ∘ e.symm, isConstructibleFunction_comp_homeomorph e.symm a.property⟩, ?_⟩
+        ⟨a.1 ∘ e.symm, isConstructibleFunction_comp_homeomorph e.symm a.2⟩, ?_⟩
       rw [constructibleFunctionQuotientPullback_mk]
       congr 1
-      exact Subtype.ext (funext fun x => congrArg a.val (e.symm_apply_apply x))
+      exact Subtype.ext (funext fun x => congrArg a.1 (e.symm_apply_apply x))
 
 private lemma constructibleFunctionQuotientPullback_isIso_of_thickening
     {X Y : Scheme.{u}} (f : X ⟶ Y) (hf : Stacks.Thickenings.IsThickening f) :
@@ -299,7 +299,7 @@ private lemma constructibleFunctionQuotient_eq_zero_of_cover
     apply (QuotientAddGroup.eq_zero_iff _).mpr
     apply IsLocallyConstant.iff_isOpen_fiber.mpr
     intro n
-    have heq : a.val ⁻¹' {n} = ⋃ i, f i '' ((a.val ∘ f i) ⁻¹' {n}) := by
+    have heq : a.1 ⁻¹' {n} = ⋃ i, f i '' ((a.1 ∘ f i) ⁻¹' {n}) := by
       ext x
       refine ⟨fun hx => ?_, fun hx => ?_⟩
       · obtain ⟨i, y, rfl⟩ := hs x
@@ -349,7 +349,7 @@ private lemma constructibleFunctionQuotient_nontrivial_of_constructible
     ⟨s.indicator (fun _ => (1 : ℤ)), isConstructibleFunction_indicator s hs⟩
   refine ⟨⟨QuotientAddGroup.mk a, 0, ?_⟩⟩
   intro h
-  have hlc : IsLocallyConstant a.val := (QuotientAddGroup.eq_zero_iff _).mp h
+  have hlc : IsLocallyConstant a.1 := (QuotientAddGroup.eq_zero_iff _).mp h
   obtain ⟨x, hx⟩ := hne
   obtain ⟨y, hy⟩ := hne'
   change y ∉ s at hy
@@ -399,7 +399,7 @@ private lemma constructibleFunctionQuotient_toSheafify_injective (X : Scheme.{u}
     (toSheafify Scheme.etaleTopology
       (constructibleFunctionQuotientPresheaf ⋙ AddCommGrpCat.uliftFunctor.{u + 1})) a b hab
   obtain ⟨𝒰, h𝒰⟩ := Scheme.mem_grothendieckTopology_iff.mp hS
-  refine ULift.ext (sub_eq_zero.mp (constructibleFunctionQuotient_eq_zero_of_cover 𝒰.f
+  refine ULift.ext _ _ (sub_eq_zero.mp (constructibleFunctionQuotient_eq_zero_of_cover 𝒰.f
     (fun i => (𝒰.f i).isOpenMap) 𝒰.exists_eq _ fun i => ?_))
   exact (map_sub (constructibleFunctionQuotientPullback (𝒰.f i)) a.down b.down).trans
     (sub_eq_zero.mpr (congrArg ULift.down (h𝒰 _ _ ⟨i⟩)))
@@ -476,7 +476,7 @@ private lemma small_sections_of_locallySurjective
   choose r hr using hex
   refine small_of_injective (f := r) fun s t h => ?_
   have ht : represents (r s) t := h ▸ hr t
-  exact (hG _ (r s).1.property).ext fun Y f hf => ((hr s) ⟨Y, f, hf⟩).symm.trans (ht ⟨Y, f, hf⟩)
+  exact (hG _ (r s).1.2).ext fun Y f hf => ((hr s) ⟨Y, f, hf⟩).symm.trans (ht ⟨Y, f, hf⟩)
 
 private lemma small_sections_of_essentiallySmall
     {C : Type*} [Category C] [EssentiallySmall.{u} C] (J : GrothendieckTopology C)
@@ -716,7 +716,7 @@ private lemma constructibleFunctionQuotientSheaf_pullback_fst_isIso
     have : IsIso (constructibleFunctionQuotientPresheaf.map
         (pullback.fst V.unop.hom f).op) :=
       constructibleFunctionQuotientPullback_isIso_of_thickening _
-        ⟨inferInstance, (inferInstance : Surjective _).surj⟩
+        ⟨inferInstance, (inferInstance : Surjective _).1⟩
     change IsIso (AddCommGrpCat.uliftFunctor.map
       (constructibleFunctionQuotientPresheaf.map (pullback.fst V.unop.hom f).op))
     infer_instance
@@ -782,7 +782,7 @@ private lemma exists_finite_affine_etale_refinement
     ∃ 𝒱 : X.Cover.{u} (Scheme.precoverage (@Etale)),
       Finite 𝒱.I₀ ∧ (∀ i, IsAffine (𝒱.X i)) ∧ ∀ i, R (𝒱.f i) := by
   classical
-  obtain ⟨𝒰, h𝒰⟩ := Scheme.mem_grothendieckTopology_iff.mp R.property
+  obtain ⟨𝒰, h𝒰⟩ := Scheme.mem_grothendieckTopology_iff.mp R.2
   let ι := Σ i : 𝒰.I₀, (𝒰.X i).affineCover.I₀
   let V : ι → Scheme.{u} := fun i => (𝒰.X i.1).affineCover.X i.2
   let f : ∀ i, V i ⟶ X := fun i => (𝒰.X i.1).affineCover.f i.2 ≫ 𝒰.f i.1
@@ -806,7 +806,7 @@ private lemma exists_finite_affine_etale_refinement
         exact ⟨hsurj, fun _ => inferInstance⟩ }
   exact ⟨𝒱, inferInstance,
     fun i => inferInstanceAs (IsAffine ((𝒰.X i.val.1).affineCover.X i.val.2)),
-    fun i => R.val.downward_closed (h𝒰 _ _ ⟨i.val.1⟩) ((𝒰.X i.val.1).affineCover.f i.val.2)⟩
+    fun i => R.1.downward_closed (h𝒰 _ _ ⟨i.val.1⟩) ((𝒰.X i.val.1).affineCover.f i.val.2)⟩
 
 attribute [local instance] isLocallySurjective_toSheafify isLocallyInjective_toSheafify
 
@@ -900,10 +900,10 @@ private theorem affineCoversDescend_etale [UnivLE.{max v w, u}] :
     obtain ⟨a⟩ := hq r
     have ha : a.hom.left ≫ U.f r =
         pullback.snd (W.f (q r)) (c.π.app (e.inverse.obj i)) := Over.w a.hom
-    have hR' : R (U.f r) := R.val.downward_closed (hR _) (V.X _).isoSpec.inv
-    have hRa := R.val.downward_closed hR' a.hom.left
+    have hR' : R (U.f r) := R.1.downward_closed (hR _) (V.X _).isoSpec.inv
+    have hRa := R.1.downward_closed hR' a.hom.left
     rw [ha] at hRa
-    have hRb := R.val.downward_closed hRa
+    have hRb := R.1.downward_closed hRa
       (pullbackSymmetry (c.π.app (e.inverse.obj i)) (W.f (q r))).hom
     simpa only [pullbackSymmetry_hom_comp_snd] using hRb
 
@@ -946,7 +946,7 @@ private lemma jointly_surjective_of_isColimit_commRing
     have hz := congrArg (fun g : c.pt ⟶ c.pt => g.hom x) hd
     simp only [CommRingCat.id_apply] at hz
     rw [← hz]
-    exact (d.hom x).property
+    exact (d.hom x).2
   have hw {j l : J} (f : j ⟶ l) (a : F.obj j) :
       (c.ι.app l).hom ((F.map f).hom a) = (c.ι.app j).hom a := by
     simpa only [← ConcreteCategory.comp_apply] using congrArg (fun q => q.hom a) (c.w f)
@@ -1044,11 +1044,11 @@ private lemma exists_preimage_eq_gen {I : Type v} [Category.{w} I]
   classical
   obtain ⟨s, hs, hsf, rfl⟩ := (isBasis_preimage_isAffineOpenGen hc).exists_finite_of_isCompact hU
   have : Finite s := hsf
-  choose i V hV hVi using fun x : s => hs x.property
+  choose i V hV hVi using fun x : s => hs x.2
   obtain ⟨j, fj⟩ := IsCofiltered.inf_objs_exists (hsf.toFinset.attach.image
-    fun x => i ⟨x.val, by simpa only [Set.Finite.mem_toFinset] using x.property⟩ :)
+    fun x => i ⟨x.1, by simpa only [Set.Finite.mem_toFinset] using x.2⟩ :)
   replace fj : ∀ b : s, j ⟶ i b := fun b =>
-    (@fj (i b) (by simpa using ⟨b.val, b.property, rfl⟩)).some
+    (@fj (i b) (by simpa using ⟨b.1, b.2, rfl⟩)).some
   refine ⟨j, ⨆ (k : s), D.map (fj _) ⁻¹ᵁ V k, ?_, ?_⟩
   · simp only [TopologicalSpace.Opens.iSup_mk, TopologicalSpace.Opens.carrier_eq_coe,
       TopologicalSpace.Opens.map_coe, TopologicalSpace.Opens.coe_mk]
@@ -1107,7 +1107,7 @@ private lemma constructible_levels_of_membership_pattern
   classical
   have hp (p : A → Bool) :
       IsConstructible {x | ∀ a, decide (x ∈ E a) = p a} := by
-    rw [Set.ofPred_forall]
+    rw [Set.setOf_forall]
     refine IsConstructible.iInter fun a => ?_
     cases h : p a with
     | false =>
@@ -1119,15 +1119,15 @@ private lemma constructible_levels_of_membership_pattern
       ext x
       simp
   have heq : {x | g (fun a => decide (x ∈ E a)) = b} =
-      ⋃ p : {p : A → Bool // g p = b}, {x | ∀ a, decide (x ∈ E a) = p.val a} := by
+      ⋃ p : {p : A → Bool // g p = b}, {x | ∀ a, decide (x ∈ E a) = p.1 a} := by
     ext x
     simp only [Set.mem_ofPred_eq, Set.mem_iUnion]
     refine ⟨fun hx => ⟨⟨fun a => decide (x ∈ E a), hx⟩, fun _ => rfl⟩, ?_⟩
     rintro ⟨p, hp'⟩
-    have h : (fun a => decide (x ∈ E a)) = p.val := funext hp'
-    simpa [h] using p.property
+    have h : (fun a => decide (x ∈ E a)) = p.1 := funext hp'
+    simpa [h] using p.2
   rw [heq]
-  exact IsConstructible.iUnion fun p => hp p.val
+  exact IsConstructible.iUnion fun p => hp p.1
 
 private theorem constructibleFunctionDescent_of_setDescent
     (hset : ConstructibleSetDescent.{u, v, w}) :
@@ -1135,27 +1135,27 @@ private theorem constructibleFunctionDescent_of_setDescent
   classical
   intro I _ _ D c hc hD hC f
   let : IsAffine c.pt := hC
-  let t : Finset ℤ := (finite_range_of_isConstructibleFunction_of_affine f.property).toFinset
+  let t : Finset ℤ := (finite_range_of_isConstructibleFunction_of_affine f.2).toFinset
   choose i E hE hdesc using fun n : ℤ =>
-    hset I D c hc hD hC (f.val ⁻¹' {n})
-      (constructible_fibers_of_isConstructibleFunction_of_affine f.property n)
+    hset I D c hc hD hC (f.1 ⁻¹' {n})
+      (constructible_fibers_of_isConstructibleFunction_of_affine f.2 n)
   obtain ⟨k, hk⟩ := IsCofiltered.inf_objs_exists (t.image i)
   have hik (n : ℤ) (hn : n ∈ t) : Nonempty (k ⟶ i n) :=
     hk (Finset.mem_image.mpr ⟨n, hn, rfl⟩)
   let a (n : ℤ) (hn : n ∈ t) : k ⟶ i n := (hik n hn).some
   let Eₖ : {n : ℤ // n ∈ t} → Set (D.obj k) := fun n =>
-    D.map (a n.val n.property) ⁻¹' E n.val
+    D.map (a n.1 n.2) ⁻¹' E n.1
   have hEₖ (n : {n : ℤ // n ∈ t}) : IsConstructible (Eₖ n) :=
-    (D.map (a n.val n.property)).isConstructible_preimage (hE n.val)
+    (D.map (a n.1 n.2)).isConstructible_preimage (hE n.1)
   have hEq (n : {n : ℤ // n ∈ t}) :
-      (c.π.app k) ⁻¹' Eₖ n = f.val ⁻¹' {n.val} := by
+      (c.π.app k) ⁻¹' Eₖ n = f.1 ⁻¹' {n.1} := by
     ext x
-    have hx := congrArg (fun s : Set c.pt => x ∈ s) (hdesc n.val)
-    change D.map (a n.val n.property) (c.π.app k x) ∈ E n.val ↔ f.val x = n.val
-    rw [← Scheme.Hom.comp_apply, c.w (a n.val n.property)]
+    have hx := congrArg (fun s : Set c.pt => x ∈ s) (hdesc n.1)
+    change D.map (a n.1 n.2) (c.π.app k x) ∈ E n.1 ↔ f.1 x = n.1
+    rw [← Scheme.Hom.comp_apply, c.w (a n.1 n.2)]
     simpa only [Set.mem_preimage, Set.mem_singleton_iff] using (eq_iff_iff.mp hx)
   let g : ({n : ℤ // n ∈ t} → Bool) → ℤ := fun p =>
-    if hp : ∃ n, p n = true then (Classical.choose hp).val else 0
+    if hp : ∃ n, p n = true then (Classical.choose hp).1 else 0
   let fₖ : D.obj k → ℤ := fun x => g (fun n => decide (x ∈ Eₖ n))
   let : IsAffine (D.obj k) := hD k
   have hfin : (Set.range fₖ).Finite := (Set.finite_range g).subset fun _ ⟨_, h⟩ => ⟨_, h⟩
@@ -1165,14 +1165,14 @@ private theorem constructibleFunctionDescent_of_setDescent
   apply Subtype.ext
   funext x
   have hmem : ∃ n : {n : ℤ // n ∈ t}, decide (c.π.app k x ∈ Eₖ n) = true :=
-    ⟨⟨f.val x, (finite_range_of_isConstructibleFunction_of_affine f.property).mem_toFinset.mpr
+    ⟨⟨f.1 x, (finite_range_of_isConstructibleFunction_of_affine f.2).mem_toFinset.mpr
       (Set.mem_range_self x)⟩, decide_eq_true <| (Set.ext_iff.mp (hEq _) x).mpr rfl⟩
   have hn := (Set.ext_iff.mp (hEq (Classical.choose hmem)) x).mp
     (of_decide_eq_true (Classical.choose_spec hmem))
-  change g (fun n => decide (c.π.app k x ∈ Eₖ n)) = f.val x
+  change g (fun n => decide (c.π.app k x ∈ Eₖ n)) = f.1 x
   dsimp only [g]
   rw [dite_eq_left hmem]
-  exact (hn : f.val x = _).symm
+  exact (hn : f.1 x = _).symm
 
 private theorem constructibleFunctionDescent : ConstructibleFunctionDescent.{u, v, w} :=
   constructibleFunctionDescent_of_setDescent constructibleSetDescent
@@ -1182,8 +1182,8 @@ private abbrev LocallyConstantFunctionDescent : Prop :=
     (D : I ⥤ Scheme.{u}) (c : Cone D), IsLimit c →
     (∀ i, IsAffine (D.obj i)) → IsAffine c.pt →
     ∀ (i : I) (g : constructibleFunctionSubgroup (D.obj i)),
-      IsLocallyConstant (g.val ∘ c.π.app i) →
-      ∃ (j : I) (a : j ⟶ i), IsLocallyConstant (g.val ∘ D.map a)
+      IsLocallyConstant (g.1 ∘ c.π.app i) →
+      ∃ (j : I) (a : j ⟶ i), IsLocallyConstant (g.1 ∘ D.map a)
 
 private lemma exists_constructible_preimage_empty_of_affine_limit
     {I : Type u} [Category.{u} I] [IsCofiltered I]
@@ -1264,14 +1264,14 @@ private lemma locallyConstantFunctionDescent_small : LocallyConstantFunctionDesc
   intro I _ _ D c hc hD hC i g hg
   let : ∀ i, IsAffine (D.obj i) := hD
   let : IsAffine c.pt := hC
-  let A := Set.range g.val
-  have hA : A.Finite := finite_range_of_isConstructibleFunction_of_affine g.property
+  let A := Set.range g.1
+  have hA : A.Finite := finite_range_of_isConstructibleFunction_of_affine g.2
   let : Finite A := hA
   have hlev (n : A) : ∃ (j : I) (a : j ⟶ i),
-      IsOpen ((D.map a) ⁻¹' (g.val ⁻¹' {n.val})) :=
+      IsOpen ((D.map a) ⁻¹' (g.1 ⁻¹' {n.1})) :=
     exists_isOpen_preimage_of_isClopen_preimage D c hc i _
-      (constructible_fibers_of_isConstructibleFunction_of_affine g.property n.val)
-      (hg.isClopen_fiber n.val)
+      (constructible_fibers_of_isConstructibleFunction_of_affine g.2 n.1)
+      (hg.isClopen_fiber n.1)
   choose j a ha using hlev
   let K : A → Over i := fun n => Over.mk (a n)
   obtain ⟨t, ht⟩ := IsCofiltered.inf_objs_exists (Set.range K).toFinite.toFinset
@@ -1283,10 +1283,10 @@ private lemma locallyConstantFunctionDescent_small : LocallyConstantFunctionDesc
       rw [← D.map_comp]
       exact congrArg D.map (Over.w (b m))
     have hopen := (ha m).preimage (D.map (b m).left).continuous
-    change IsOpen (((D.map (b m).left ≫ D.map (a m)) ⁻¹' (g.val ⁻¹' {n}))) at hopen
-    change IsOpen ((D.map t.hom) ⁻¹' (g.val ⁻¹' {n}))
+    change IsOpen (((D.map (b m).left ≫ D.map (a m)) ⁻¹' (g.1 ⁻¹' {n}))) at hopen
+    change IsOpen ((D.map t.hom) ⁻¹' (g.1 ⁻¹' {n}))
     rwa [hm] at hopen
-  · have hempty : (g.val ∘ D.map t.hom) ⁻¹' {n} = ∅ :=
+  · have hempty : (g.1 ∘ D.map t.hom) ⁻¹' {n} = ∅ :=
       Set.eq_empty_iff_forall_notMem.mpr fun x hx => hn ⟨D.map t.hom x, hx⟩
     rw [hempty]
     exact isOpen_empty
@@ -1300,10 +1300,10 @@ private theorem locallyConstantFunctionDescent [UnivLE.{max v w, u}] :
   let e := equivSmallModel.{u} I
   let : IsCofiltered (SmallModel.{u} I) := IsCofiltered.of_equivalence e
   let g' := constructibleFunctionPullback (D.map (e.unitIso.inv.app i)) g
-  have he : (fun x => g'.val ((c.whisker e.inverse).π.app (e.functor.obj i) x)) =
-      g.val ∘ c.π.app i := by
+  have he : (fun x => g'.1 ((c.whisker e.inverse).π.app (e.functor.obj i) x)) =
+      g.1 ∘ c.π.app i := by
     funext x
-    change g.val ((c.π.app _ ≫ D.map (e.unitIso.inv.app i)) x) = _
+    change g.1 ((c.π.app _ ≫ D.map (e.unitIso.inv.app i)) x) = _
     rw [c.w]
     rfl
   obtain ⟨j, a, ha⟩ := locallyConstantFunctionDescent_small (SmallModel.{u} I)
@@ -1331,7 +1331,7 @@ private theorem limitPreserving_constructibleFunctionQuotientPresheaf
     | h x =>
       induction y using Quotient.inductionOn with
       | h y =>
-        have hlocal : IsLocallyConstant ((x - y).val ∘ c.π.app i) := by
+        have hlocal : IsLocallyConstant ((x - y).1 ∘ c.π.app i) := by
           change QuotientAddGroup.mk (constructibleFunctionPullback (c.π.app i) x) =
             QuotientAddGroup.mk (constructibleFunctionPullback (c.π.app i) y) at hxy
           exact (QuotientAddGroup.eq_zero_iff _).mp (sub_eq_zero.mpr hxy)

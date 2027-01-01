@@ -115,7 +115,7 @@ noncomputable abbrev point : schemeToLTRSObj p.V.toScheme ⟶ 𝔛.obj :=
 /-- The restricted point lands in the weak affine formal open of the chart. -/
 theorem range_point_subset : Set.range p.point.toHom.base ⊆ (p.U : Set 𝔛.obj) := by
   rintro _ ⟨y, rfl⟩
-  exact p.maps_to y.val y.property
+  exact p.maps_to y.1 y.2
 
 /-- The affine open of a pullback chart is quasi-compact. -/
 instance compactSpace : CompactSpace p.V.toScheme :=
@@ -132,15 +132,14 @@ noncomputable def stage : WeakIdealsOfDefinition p.isWeakAffineFormalOpen.chart.
   spfIndexMeet _ p.stage₀ (I.chartIdeal hI p.isWeakAffineFormalOpen)
 
 /-- The stage is contained in the chart ideal of `ℐ`. -/
-theorem stage_le : (p.stage I hI).val ≤ (I.chartIdeal hI p.isWeakAffineFormalOpen).val :=
+theorem stage_le : (p.stage I hI).1 ≤ (I.chartIdeal hI p.isWeakAffineFormalOpen).1 :=
   inf_le_right
 
 /-- The restricted point kills the stage: it sends every element of the stage, as a section over
 `𝔘` through the chart, to zero. -/
-theorem kills_stage : ∀ a ∈ (p.stage I hI).val,
-    (p.point.toHom.c.app
-        (op p.U)).val ((weakChartSections _ p.isWeakAffineFormalOpen.chart.admissible
-      p.isWeakAffineFormalOpen.chart.iso).val a) = 0 := fun a ha =>
+theorem kills_stage : ∀ a ∈ (p.stage I hI).1,
+    (p.point.toHom.c.app (op p.U)).1 ((weakChartSections _ p.isWeakAffineFormalOpen.chart.admissible
+      p.isWeakAffineFormalOpen.chart.iso).1 a) = 0 := fun a ha =>
   (exists_weakIdeal_kill_weakChartSections _ p.isWeakAffineFormalOpen.chart.admissible
     p.isWeakAffineFormalOpen.chart.iso p.point p.range_point_subset).choose_spec a ha.1
 
@@ -194,11 +193,10 @@ theorem isThickening_transition : Stacks.Thickenings.IsThickening (p.transition 
   refine Stacks.Thickenings.specMap_isThickening_of_nilKernel _
     (Ideal.Quotient.factor_surjective (p.stage_le I hI)) fun x hx => ?_
   obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective x
-  have ha : a ∈ (I.chartIdeal hI p.isWeakAffineFormalOpen).val :=
+  have ha : a ∈ (I.chartIdeal hI p.isWeakAffineFormalOpen).1 :=
     Ideal.Quotient.eq_zero_iff_mem.mp (by simpa using hx)
-  obtain ⟨n, hn⟩ := ((I.chartIdeal hI p.isWeakAffineFormalOpen).property.2 a
-      ha).exists_pow_mem_of_mem_nhds
-    ((p.stage I hI).property.1.mem_nhds (p.stage I hI).val.zero_mem)
+  obtain ⟨n, hn⟩ := ((I.chartIdeal hI p.isWeakAffineFormalOpen).2.2 a ha).exists_pow_mem_of_mem_nhds
+    ((p.stage I hI).2.1.mem_nhds (p.stage I hI).1.zero_mem)
   refine ⟨n, ?_⟩
   rw [← map_pow]
   exact Ideal.Quotient.eq_zero_iff_mem.mpr hn
@@ -224,7 +222,7 @@ noncomputable def pieceMap : yoneda.obj (p.piece I hI) ⟶ (pullbackPoints I φ)
 /-- The morphism `h_{piece} → h_ℐ ×_{h_𝔛} h_T` of a local piece sends `x` to its composite with
 the projection of the local piece to `T`. -/
 theorem pieceMap_app_val {T' : Scheme.{u}} (x : T' ⟶ p.piece I hI) :
-    ((p.pieceMap I hI hC).app (op T') x).val =
+    ((p.pieceMap I hI hC).app (op T') x).1 =
       x ≫ pullback.fst (p.factor I hI) (p.transition I hI) ≫ p.V.ι :=
   rfl
 
@@ -233,7 +231,7 @@ theorem range_preimage_ι_comp_subset {T' : Scheme.{u}} (k : T' ⟶ T) :
     Set.range ((k ⁻¹ᵁ p.V).ι ≫ k) ⊆ Set.range p.V.ι := by
   rintro _ ⟨y, rfl⟩
   rw [Scheme.Opens.range_ι]
-  exact y.property
+  exact y.2
 
 /-- The restriction `k⁻¹(V) → V` of a morphism `k : T' → T` to the preimage of the affine open of a
 chart. -/
@@ -250,13 +248,13 @@ theorem restrictV_ι {T' : Scheme.{u}} (k : T' ⟶ T) :
 theorem range_restrictPoint_subset {T' : Scheme.{u}} (k : T' ⟶ T) :
     Set.range (schemeToLTRS.map ((k ⁻¹ᵁ p.V).ι ≫ k) ≫ φ).toHom.base ⊆ (p.U : Set 𝔛.obj) := by
   rintro _ ⟨y, rfl⟩
-  exact p.maps_to _ y.property
+  exact p.maps_to _ y.2
 
 /-- If `k` followed by `φ` kills `ℐ`, then the point `k⁻¹(V) → T → 𝔛` kills the sections of `ℐ`
 over the weak affine formal open of the chart. -/
 theorem restrictPoint_kills {T' : Scheme.{u}} {k : T' ⟶ T} (hk : I.Kills (schemeToLTRS.map k ≫ φ)) :
     ∀ t ∈ I.ideal p.U,
-      ((schemeToLTRS.map ((k ⁻¹ᵁ p.V).ι ≫ k) ≫ φ).toHom.c.app (op p.U)).val t = 0 := fun t ht => by
+      ((schemeToLTRS.map ((k ⁻¹ᵁ p.V).ι ≫ k) ≫ φ).toHom.c.app (op p.U)).1 t = 0 := fun t ht => by
   rw [schemeToLTRS_map_comp_assoc]
   exact mem_ker_iff.mp ((hk.comp (schemeToLTRS.map (k ⁻¹ᵁ p.V).ι)) p.U ht)
 
@@ -336,7 +334,7 @@ theorem piece_hom_ext {T' : Scheme.{u}} {x y : T' ⟶ p.piece I hI}
 
 /-- A morphism `h_{T'} → h_ℐ ×_{h_𝔛} h_T` acts by precomposition on its own point. -/
 theorem app_val_eq {T' T'' : Scheme.{u}} (g : yoneda.obj T' ⟶ (pullbackPoints I φ).toFunctor)
-    (y : T'' ⟶ T') : (g.app (op T'') y).val = y ≫ (yonedaEquiv g).val := by
+    (y : T'' ⟶ T') : (g.app (op T'') y).1 = y ≫ (yonedaEquiv g).1 := by
   rw [← map_yonedaEquiv]
   rfl
 
@@ -345,8 +343,8 @@ change of a local piece along a morphism `k : T' → T` killing `ℐ` is the ope
 `k⁻¹(V) ⊆ T'`. -/
 theorem isOpenImmersion_presheaf_pieceMap : IsOpenImmersion.presheaf (p.pieceMap I hI hC) := by
   refine MorphismProperty.relative.of_exists fun T' g => ?_
-  set k := (yonedaEquiv g).val
-  have hk : I.Kills (schemeToLTRS.map k ≫ φ) := (yonedaEquiv g).property
+  set k := (yonedaEquiv g).1
+  have hk : I.Kills (schemeToLTRS.map k ≫ φ) := (yonedaEquiv g).2
   refine ⟨_, yoneda.map (p.pieceLift (I := I) (hI := hI) hk), (k ⁻¹ᵁ p.V).ι, ?_, inferInstance⟩
   refine IsPullback.of_forall_isPullback_app fun T'' => ?_
   induction T'' using Opposite.rec with
@@ -355,8 +353,8 @@ theorem isOpenImmersion_presheaf_pieceMap : IsOpenImmersion.presheaf (p.pieceMap
   refine ⟨?_, ?_, ?_⟩
   · ext x
     refine Subtype.ext ?_
-    change ((p.pieceMap I hI hC).app (op T'') (x ≫ p.pieceLift hk)).val =
-      (g.app (op T'') (x ≫ (k ⁻¹ᵁ p.V).ι)).val
+    change ((p.pieceMap I hI hC).app (op T'') (x ≫ p.pieceLift hk)).1 =
+      (g.app (op T'') (x ≫ (k ⁻¹ᵁ p.V).ι)).1
     rw [pieceMap_app_val, app_val_eq]
     change x ≫ p.pieceLift hk ≫ pullback.fst _ _ ≫ p.V.ι = x ≫ (k ⁻¹ᵁ p.V).ι ≫ k
     rw [pieceLift_fst_ι]
@@ -371,7 +369,7 @@ theorem isOpenImmersion_presheaf_pieceMap : IsOpenImmersion.presheaf (p.pieceMap
       rw [Scheme.Opens.range_ι]
       change (y ≫ k) z ∈ p.V
       rw [← hxy']
-      exact ((x ≫ pullback.fst (p.factor I hI) (p.transition I hI)) z).property
+      exact ((x ≫ pullback.fst (p.factor I hI) (p.transition I hI)) z).2
     refine ⟨IsOpenImmersion.lift _ y hy, ?_, IsOpenImmersion.lift_fac _ _ _⟩
     refine p.piece_hom_ext I hI ?_
     change (IsOpenImmersion.lift _ y hy ≫ p.pieceLift hk) ≫ pullback.fst _ _ ≫ p.V.ι = _
@@ -381,7 +379,7 @@ end PullbackChart
 
 /-- The local pieces of the base change, as a family of morphisms into the sheaf. -/
 noncomputable abbrev pieceFamily (p : PullbackChart φ) :
-    yoneda.obj (p.piece I hI) ⟶ (pullbackPointsSheaf I φ).obj :=
+    yoneda.obj (p.piece I hI) ⟶ (pullbackPointsSheaf I φ).1 :=
   p.pieceMap I hI hC
 
 namespace PullbackChart
@@ -408,8 +406,8 @@ theorem isLocallySurjective_sigmaDesc_pieceMap (h𝔛 : IsMcQuillanFormalScheme 
       (Sigma.desc (pieceFamily I hI hC (φ := φ))) := by
   refine ⟨fun {T'} k => ?_⟩
   obtain ⟨c, hc⟩ := exists_pullbackChart_mem (φ := φ) h𝔛
-  let k' : T' ⟶ T := k.val
-  have hk : I.Kills (schemeToLTRS.map k' ≫ φ) := k.property
+  let k' : T' ⟶ T := k.1
+  have hk : I.Kills (schemeToLTRS.map k' ≫ φ) := k.2
   rw [Scheme.mem_grothendieckTopology_iff]
   refine ⟨Scheme.Cover.mkOfCovers T' (fun q => (k' ⁻¹ᵁ (c (k' q)).V).toScheme)
     (fun q => (k' ⁻¹ᵁ (c (k' q)).V).ι) (fun q => ⟨q, ⟨q, hc _⟩, rfl⟩), ?_⟩
@@ -418,7 +416,7 @@ theorem isLocallySurjective_sigmaDesc_pieceMap (h𝔛 : IsMcQuillanFormalScheme 
     ((c (k' q)).pieceLift (I := I) (hI := hI) hk), ?_⟩
   have h := congrArg (fun η => η.app (op (k' ⁻¹ᵁ (c (k' q)).V).toScheme)
       ((c (k' q)).pieceLift (I := I) (hI := hI) hk))
-    (Sigma.ι_comp_desc (pieceFamily I hI hC (φ := φ)) (c (k' q)))
+    (Sigma.ι_desc (pieceFamily I hI hC (φ := φ)) (c (k' q)))
   simp only [NatTrans.comp_app, types_comp_apply] at h
   exact h.trans (Subtype.ext ((c (k' q)).pieceLift_fst_ι I hI hk))
 
@@ -445,19 +443,19 @@ variable (h𝔛 : IsMcQuillanFormalScheme 𝔛.obj)
 
 /-- The projection of the base change scheme to `T`. -/
 noncomputable def pullbackProj : pullbackScheme I hI hC (φ := φ) ⟶ T :=
-  ((pullbackSchemeRepresentableBy I hI hC h𝔛).homEquiv (𝟙 _)).val
+  ((pullbackSchemeRepresentableBy I hI hC h𝔛).homEquiv (𝟙 _)).1
 
 /-- The morphism `T' → T` that the base change scheme assigns to `m : T' → W` is `m` followed by
 the projection `W → T`. -/
 theorem homEquiv_val {T' : Scheme.{u}} (m : T' ⟶ pullbackScheme I hI hC (φ := φ)) :
-    ((pullbackSchemeRepresentableBy I hI hC h𝔛).homEquiv m).val = m ≫ pullbackProj I hI hC h𝔛 := by
+    ((pullbackSchemeRepresentableBy I hI hC h𝔛).homEquiv m).1 = m ≫ pullbackProj I hI hC h𝔛 := by
   rw [(pullbackSchemeRepresentableBy I hI hC h𝔛).homEquiv_eq]
   rfl
 
 /-- The projection of the base change scheme to `T`, followed by `φ`, kills `ℐ`. -/
 theorem kills_pullbackProj :
     I.Kills (schemeToLTRS.map (pullbackProj I hI hC h𝔛 (φ := φ)) ≫ φ) :=
-  ((pullbackSchemeRepresentableBy I hI hC h𝔛).homEquiv (𝟙 _)).property
+  ((pullbackSchemeRepresentableBy I hI hC h𝔛).homEquiv (𝟙 _)).2
 
 /-- **The universal property of the base change scheme.** -/
 theorem existsUnique_pullbackProj_factor {T' : Scheme.{u}} (k : T' ⟶ T)
@@ -504,7 +502,7 @@ theorem range_pieceToPullback_subset :
   rw [Scheme.Opens.range_ι]
   change (p.pieceToPullback I hI hC h𝔛 ≫ pullbackProj I hI hC h𝔛) z ∈ p.V
   rw [pieceToPullback_proj]
-  exact ((pullback.fst (p.factor I hI) (p.transition I hI)) z).property
+  exact ((pullback.fst (p.factor I hI) (p.transition I hI)) z).2
 
 /-- **Over the affine open of a chart, the base change scheme is the local piece**: the lift of the
 projection to the local piece is an isomorphism. -/
@@ -634,7 +632,7 @@ include hC in
 scheme landing in a weak affine formal open `U` and killing `ℐ(U)` kills `ℐ`. -/
 theorem kills_of_isCutOutOn {T : Scheme.{u}} (f : schemeToLTRSObj T ⟶ 𝔛.obj) {U : Opens 𝔛.obj}
     (hU : IsWeakAffineFormalOpen 𝔛.obj U) (hf : Set.range f.toHom.base ⊆ (U : Set 𝔛.obj))
-    (hkill : ∀ t ∈ I.ideal U, (f.toHom.c.app (op U)).val t = 0) : I.Kills f :=
+    (hkill : ∀ t ∈ I.ideal U, (f.toHom.c.app (op U)).1 t = 0) : I.Kills f :=
   kills_of_range_subset I f hf fun V hVU s hs =>
     mem_ker_iff.mpr (((hC U hU V hVU s).mp hs) T f hf hkill)
 

@@ -37,7 +37,7 @@ universal homeomorphism, and it is an isomorphism when `K/k` is separable.
 ## Main results
 
 * `AlgebraicGeometry.normalizationBaseChangeComparison_isUniversalHomeomorphism`
-* `AlgebraicGeometry.normalizationBaseChangeComparison_isIso_of_isTranscendentalSeparable`
+* `AlgebraicGeometry.normalizationBaseChangeComparison_isIso_of_isSeparableExtension`
 
 ## References
 
@@ -75,7 +75,7 @@ private theorem mapsTo_genericPoints_of_surjective_comp {A B C : Scheme.{u}} (f 
   have heq : f (genericPoints.ofComponent Z : A) = b :=
     (mem_genericPoints_iff_forall_specializes_eq b).1 hb _
       (by simpa only [ha] using hηa.map f.continuous)
-  simpa only [Scheme.Hom.comp_apply, heq] using h (genericPoints.ofComponent Z).property
+  simpa only [Scheme.Hom.comp_apply, heq] using h (genericPoints.ofComponent Z).2
 
 /-- An isomorphism of schemes restricts to a bijection on generic points of irreducible
 components. -/
@@ -153,9 +153,9 @@ theorem isBirational_morphismRestrict {A B : Scheme.{u}} (f : A ⟶ B)
     simpa only [← hmap z, ← hmap z'] using congrArg U.ι h
   · obtain ⟨z, hz, hzy⟩ := hf.bijOn.surjOn (mem_genericPoints_of_isOpenImmersion U.ι hy)
     have hzU : z ∈ f ⁻¹ᵁ U := by
-      change f z ∈ U
+      show f z ∈ U
       rw [show f z = U.ι y from hzy]
-      exact y.property
+      exact y.2
     refine ⟨⟨z, hzU⟩, mem_genericPoints_of_isOpenImmersion_apply (f ⁻¹ᵁ U).ι hz,
       U.ι.isOpenEmbedding.injective ?_⟩
     rw [hmap ⟨z, hzU⟩]
@@ -176,7 +176,7 @@ private theorem isBirational_of_dense_open_isIso {A B : Scheme.{u}}
     [IsLocallyNoetherian A] [IsLocallyNoetherian B] (f : A ⟶ B)
     (U : B.Opens) (hU : Dense (U : Set B)) (hpre : Dense (f ⁻¹' (U : Set B)))
     [IsIso (f ∣_ U)] : IsBirational f := by
-  have hval (z : A) (hz : z ∈ f ⁻¹ᵁ U) : ((f ∣_ U) ⟨z, hz⟩).val = f z :=
+  have hval (z : A) (hz : z ∈ f ⁻¹ᵁ U) : ((f ∣_ U) ⟨z, hz⟩).1 = f z :=
     morphismRestrict_apply_ι f U ⟨z, hz⟩
   have hV {x : A} (hx : x ∈ genericPoints A) : x ∈ f ⁻¹ᵁ U :=
     scheme_genericPoints_mem_dense_open A (f ⁻¹ᵁ U).isOpen hpre hx
@@ -185,7 +185,7 @@ private theorem isBirational_of_dense_open_isIso {A B : Scheme.{u}}
     have H := mem_genericPoints_of_isOpenImmersion U.ι
       ((bijOn_genericPoints_of_iso (asIso (f ∣_ U))).mapsTo
         (mem_genericPoints_of_isOpenImmersion_apply (f ⁻¹ᵁ U).ι (x := ⟨x, hxV⟩) hx))
-    change ((f ∣_ U) ⟨x, hxV⟩).val ∈ genericPoints B at H
+    change ((f ∣_ U) ⟨x, hxV⟩).1 ∈ genericPoints B at H
     rw [← hval x hxV]
     exact H
   refine isBirational_of_bijOn_of_isIso_stalkMap _ ⟨fun _ hx ↦ hgen hx, fun x hx y hy hxy ↦ ?_,
@@ -196,8 +196,8 @@ private theorem isBirational_of_dense_open_isIso {A B : Scheme.{u}}
   · have hyU := scheme_genericPoints_mem_dense_open B U.isOpen hU hy
     obtain ⟨x, hx, he⟩ := (bijOn_genericPoints_of_iso (asIso (f ∣_ U))).surjOn
       (mem_genericPoints_of_isOpenImmersion_apply U.ι (x := (⟨y, hyU⟩ : U.toScheme)) hy)
-    exact ⟨x.val, mem_genericPoints_of_isOpenImmersion (f ⁻¹ᵁ U).ι hx,
-      (hval x.val x.property).symm.trans (congrArg Subtype.val he)⟩
+    exact ⟨x.1, mem_genericPoints_of_isOpenImmersion (f ⁻¹ᵁ U).ι hx,
+      (hval x.1 x.2).symm.trans (congrArg Subtype.val he)⟩
   · exact (MorphismProperty.arrow_mk_iso_iff (P := .isomorphisms _)
       (morphismRestrictStalkMap f U ⟨x, hV hx⟩)).mp
         (((isIso_iff_isIso_stalkMap (f ∣_ U)).mp inferInstance).2 _)
@@ -221,7 +221,7 @@ private theorem preimage_genericPoints_eq_of_dense_open_isIso {A B : Scheme.{u}}
 
 /-- The largest open of the target over which a morphism restricts to an isomorphism. -/
 private noncomputable def maximalIsomorphismOpen {A B : Scheme.{u}} (f : A ⟶ B) : B.Opens :=
-  ⨆ W : {W : B.Opens // IsIso (f ∣_ W)}, W.val
+  ⨆ W : {W : B.Opens // IsIso (f ∣_ W)}, W.1
 
 private theorem le_maximalIsomorphismOpen {A B : Scheme.{u}} (f : A ⟶ B)
     (W : B.Opens) (hW : IsIso (f ∣_ W)) : W ≤ maximalIsomorphismOpen f :=
@@ -231,19 +231,19 @@ private theorem isIso_morphismRestrict_maximalIsomorphismOpen {A B : Scheme.{u}}
     IsIso (f ∣_ maximalIsomorphismOpen f) := by
   refine IsZariskiLocalAtTarget.of_forall_exists_morphismRestrict
     (P := .isomorphisms Scheme) fun x ↦ ?_
-  have hmem : x.val ∈ (⨆ W : {W : B.Opens // IsIso (f ∣_ W)}, W.val) := x.property
+  have hmem : x.1 ∈ (⨆ W : {W : B.Opens // IsIso (f ∣_ W)}, W.1) := x.2
   rw [Opens.mem_iSup] at hmem
   obtain ⟨i, hxi⟩ := hmem
-  have hiU : i.val ≤ maximalIsomorphismOpen f := le_iSup_of_le i le_rfl
-  refine ⟨(opensRestrict (maximalIsomorphismOpen f)).symm ⟨i.val, hiU⟩, hxi, ?_⟩
+  have hiU : i.1 ≤ maximalIsomorphismOpen f := le_iSup_of_le i le_rfl
+  refine ⟨(opensRestrict (maximalIsomorphismOpen f)).symm ⟨i.1, hiU⟩, hxi, ?_⟩
   have himage : (maximalIsomorphismOpen f).ι ''ᵁ
-      ((opensRestrict (maximalIsomorphismOpen f)).symm ⟨i.val, hiU⟩) = i.val := by
+      ((opensRestrict (maximalIsomorphismOpen f)).symm ⟨i.1, hiU⟩) = i.1 := by
     refine Opens.ext (Set.ext fun y ↦ ⟨?_, fun hy ↦ ⟨⟨y, hiU hy⟩, hy, rfl⟩⟩)
     rintro ⟨z, hz, rfl⟩
     exact hz
   rw [(MorphismProperty.isomorphisms Scheme).arrow_mk_iso_iff
     (morphismRestrictRestrict f (maximalIsomorphismOpen f) _), himage]
-  exact i.property
+  exact i.2
 
 /-- A finite birational morphism onto a reduced locally Noetherian scheme is an isomorphism over
 a dense open.  This is the global form of Tag 0BAJ, obtained from
@@ -421,7 +421,7 @@ private theorem exists_dense_open_isIso_reductionMap {A B : Scheme.{u}}
       using range_reductionMap_of_isOpenImmersion (f ⁻¹ᵁ U).ι
   have hpreW : (reductionMap f) ⁻¹ᵁ W = W' := by
     refine Opens.ext (Set.ext fun a ↦ ?_)
-    change reductionMap f a ∈ W ↔ a ∈ W'
+    show reductionMap f a ∈ W ↔ a ∈ W'
     rw [show (reductionMap f a ∈ W) ↔ B.nilradical.subschemeι (reductionMap f a) ∈ U from
         Set.ext_iff.mp hW _,
       show (a ∈ W') ↔ A.nilradical.subschemeι a ∈ (f ⁻¹ᵁ U : A.Opens) from Set.ext_iff.mp hW' _,
@@ -465,7 +465,7 @@ private theorem exists_dense_open_isIso_of_isPullback {A B A' B' : Scheme.{u}}
         (by simpa only [Scheme.Hom.resLE_eq_morphismRestrict] using
           (inferInstance : IsIso (f ∣_ U))))
   refine ⟨p ⁻¹ᵁ U, hU.preimage hp, ?_, hi⟩
-  change Dense ((f' ⁻¹ᵁ (p ⁻¹ᵁ U) : A'.Opens) : Set A')
+  show Dense ((f' ⁻¹ᵁ (p ⁻¹ᵁ U) : A'.Opens) : Set A')
   rw [he]
   exact hpre.preimage hq
 
@@ -499,15 +499,15 @@ private theorem isBirational_normalizationToReduction (X : Scheme.{u})
 quotient by its ideal. -/
 private theorem subschemeAffineIso_comp {X : Scheme.{u}} (idealData : X.IdealSheafData)
     (affineOpen : X.affineOpens)
-    (affinePreimage : IsAffineOpen (idealData.subschemeι ⁻¹ᵁ affineOpen.val)) :
+    (affinePreimage : IsAffineOpen (idealData.subschemeι ⁻¹ᵁ affineOpen.1)) :
     (Scheme.Spec.mapIso (idealData.subschemeObjIso affineOpen).op ≪≫
       (affinePreimage.isoSpec).symm).inv ≫
         Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (idealData.ideal affineOpen))) =
-      (idealData.subschemeι ∣_ affineOpen.val) ≫ affineOpen.property.isoSpec.hom := by
-  change affinePreimage.isoSpec.hom ≫ Spec.map (idealData.subschemeObjIso affineOpen).inv ≫
+      (idealData.subschemeι ∣_ affineOpen.1) ≫ affineOpen.2.isoSpec.hom := by
+  show affinePreimage.isoSpec.hom ≫ Spec.map (idealData.subschemeObjIso affineOpen).inv ≫
     Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (idealData.ideal affineOpen))) = _
   rw [← Spec.map_comp, ← idealData.subschemeι_app affineOpen, IsAffineOpen.isoSpec_hom]
-  exact Scheme.Opens.toSpecΓ_naturality idealData.subschemeι affineOpen.val
+  exact Scheme.Opens.toSpecΓ_naturality idealData.subschemeι affineOpen.1
 
 /-- Over an affine chart `Spec A ≅ U` of `X`, the normalization of `X` is the spectrum of the
 integral closure of `A ⧸ nilradical A` in its total ring of fractions, compatibly with the
@@ -527,13 +527,13 @@ private theorem exists_affine_normalization_chart_reduction {X : Scheme.{u}} {A 
   let hred := X.finite_irreducibleComponents_reduction hX
   let Uaff : X.affineOpens := ⟨U, .of_isIso e.inv⟩
   let V : Xr.Opens := I.subschemeι ⁻¹ᵁ U
-  let Vaff : Xr.affineOpens := ⟨V, Uaff.property.preimage I.subschemeι⟩
+  let Vaff : Xr.affineOpens := ⟨V, Uaff.2.preimage I.subschemeι⟩
   let B := Γ(X, U)
   let Q := A ⧸ nilradical A
   let C := integralClosure Q (FractionRing Q)
   let eA : A ≃+* B := affineOpenCoordinateRingEquiv U e
   have hrad : Ideal.map (eA : A →+* B) (nilradical A) = nilradical B := by
-    change Ideal.map (eA : A →+* B) (Ideal.radical ⊥) = Ideal.radical ⊥
+    show Ideal.map (eA : A →+* B) (Ideal.radical ⊥) = Ideal.radical ⊥
     rw [Ideal.map_radical_of_surjective (f := (eA : A →+* B)) (I := ⊥) eA.surjective (by simp),
       Ideal.map_bot]
   have hideal : I.ideal Uaff = nilradical B := rfl
@@ -542,25 +542,25 @@ private theorem exists_affine_normalization_chart_reduction {X : Scheme.{u}} {A 
   let eSub := I.subschemeObjIso Uaff
   let eV : Spec (.of Q) ≅ V.toScheme :=
     Scheme.Spec.mapIso (eQ.toCommRingCatIso.symm.op) ≪≫
-      Scheme.Spec.mapIso eSub.op ≪≫ Vaff.property.isoSpec.symm
+      Scheme.Spec.mapIso eSub.op ≪≫ Vaff.2.isoSpec.symm
   have heV : eV.inv ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (nilradical A))) =
       (I.subschemeι ∣_ U) ≫ e.inv := by
     have hQmap : CommRingCat.ofHom (Ideal.Quotient.mk (nilradical A)) ≫ eQ.toCommRingCatIso.hom =
         CommRingCat.ofHom eA.toRingHom ≫
           CommRingCat.ofHom (Ideal.Quotient.mk (I.ideal Uaff)) := by
       ext a
-      change eQ (Ideal.Quotient.mk (nilradical A) a) = Ideal.Quotient.mk (I.ideal Uaff) (eA a)
+      show eQ (Ideal.Quotient.mk (nilradical A) a) = Ideal.Quotient.mk (I.ideal Uaff) (eA a)
       exact Ideal.quotientEquiv_mk (nilradical A) (I.ideal Uaff) eA _ a
-    change Vaff.property.isoSpec.hom ≫ Spec.map eSub.inv ≫ Spec.map eQ.toCommRingCatIso.hom ≫
+    show Vaff.2.isoSpec.hom ≫ Spec.map eSub.inv ≫ Spec.map eQ.toCommRingCatIso.hom ≫
         Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (nilradical A))) = _
     rw [← Spec.map_comp, hQmap, Spec.map_comp]
-    have hSub := subschemeAffineIso_comp I Uaff Vaff.property
-    change Vaff.property.isoSpec.hom ≫ Spec.map eSub.inv ≫
+    have hSub := subschemeAffineIso_comp I Uaff Vaff.2
+    change Vaff.2.isoSpec.hom ≫ Spec.map eSub.inv ≫
       Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (I.ideal Uaff))) = _ at hSub
-    have hAmap := affineOpenCoordinateRingEquiv_specMap U Uaff.property e
+    have hAmap := affineOpenCoordinateRingEquiv_specMap U Uaff.2 e
     change Spec.map (CommRingCat.ofHom eA.toRingHom) = _ at hAmap
     calc
-      _ = ((I.subschemeι ∣_ U) ≫ Uaff.property.isoSpec.hom) ≫
+      _ = ((I.subschemeι ∣_ U) ≫ Uaff.2.isoSpec.hom) ≫
           Spec.map (CommRingCat.ofHom eA.toRingHom) := by
             simpa only [Category.assoc] using
               congrArg (fun m ↦ m ≫ Spec.map (CommRingCat.ofHom eA.toRingHom)) hSub
@@ -572,7 +572,7 @@ private theorem exists_affine_normalization_chart_reduction {X : Scheme.{u}} {A 
   obtain ⟨eNorm, heNorm⟩ := exists_iso_normalizationScheme_normalizationToReduction X hX
   let W := Xr.normalization hred ⁻¹ᵁ V
   have hpre : eNorm.hom ⁻¹ᵁ W = X.normalization hX ⁻¹ᵁ U := by
-    change eNorm.hom ⁻¹ᵁ (Xr.normalization hred ⁻¹ᵁ (I.subschemeι ⁻¹ᵁ U)) = _
+    show eNorm.hom ⁻¹ᵁ (Xr.normalization hred ⁻¹ᵁ (I.subschemeι ⁻¹ᵁ U)) = _
     rw [← Scheme.Hom.comp_preimage, heNorm, ← Scheme.Hom.comp_preimage,
       X.normalizationToReduction_subschemeι hX]
   let eSource : (X.normalization hX ⁻¹ᵁ U).toScheme ≅ W.toScheme :=
@@ -584,16 +584,16 @@ private theorem exists_affine_normalization_chart_reduction {X : Scheme.{u}} {A 
       (X.normalization hX ∣_ U) := by
     apply (cancel_mono U.ι).mp
     simp only [Category.assoc, morphismRestrict_ι]
-    change eSource.hom ≫ (Xr.normalization hred ∣_ V) ≫ V.ι ≫ I.subschemeι = _
+    show eSource.hom ≫ (Xr.normalization hred ∣_ V) ≫ V.ι ≫ I.subschemeι = _
     rw [morphismRestrict_ι_assoc]
-    change eSource.hom ≫ W.ι ≫ Xr.normalization hred ≫ I.subschemeι = _
+    show eSource.hom ≫ W.ι ≫ Xr.normalization hred ≫ I.subschemeι = _
     rw [← Category.assoc eSource.hom, heSourceι]
     simp only [Category.assoc]
     rw [← Category.assoc eNorm.hom, heNorm]
     exact congrArg (fun m ↦ (X.normalization hX ⁻¹ᵁ U).ι ≫ m)
       (X.normalizationToReduction_subschemeι hX)
   refine ⟨eSource ≪≫ eRed, ?_⟩
-  change eSource.hom ≫ eRed.hom ≫
+  show eSource.hom ≫ eRed.hom ≫
       Spec.map (CommRingCat.ofHom ((algebraMap Q C).comp (Ideal.Quotient.mk (nilradical A)))) = _
   rw [CommRingCat.ofHom_comp, Spec.map_comp, ← Category.assoc eRed.hom,
     preimageNormalizationIsoSpecIntegralClosure_hom_comp, Category.assoc, heV, ← Category.assoc]
@@ -618,7 +618,7 @@ private theorem universalHomeomorphism_morphismRestrict_normalization_of_tensor_
   obtain ⟨E, hE⟩ := exists_affine_normalization_chart_reduction hZ U e
   refine universalHomeomorphism_of_arrowIso _ _ (Arrow.isoMk E e.symm ?_)
     (universalHomeomorphism_normalization_tensorProduct_of_normal (K := K) hR)
-  change E.hom ≫ Spec.map (CommRingCat.ofHom _) = (Z.normalization hZ ∣_ U) ≫ e.inv
+  show E.hom ≫ Spec.map (CommRingCat.ofHom _) = (Z.normalization hZ ∣_ U) ≫ e.inv
   simpa only [CommRingCat.ofHom_comp, Spec.map_comp] using hE
 
 /-- If `Z` is covered by affine opens of the form `Spec (R ⊗[k] K)` with each `R` normal, then
@@ -712,7 +712,7 @@ private theorem universalHomeomorphism_of_isIntegralHom_of_locally_isBirational
     rw [← he]
     infer_instance
   refine universalHomeomorphism_of_arrowIso f _ (Arrow.isoMk (asIso g).symm (Iso.refl W) ?_) hν
-  change inv g ≫ W.normalization hW = f ≫ 𝟙 W
+  show inv g ≫ W.normalization hW = f ≫ 𝟙 W
   rw [← hg]
   simp only [Category.comp_id, ← Category.assoc, IsIso.inv_hom_id, Category.id_comp]
 
@@ -731,7 +731,7 @@ private theorem universalHomeomorphism_normalization_nilradical_subscheme (Z : S
     exact hν
   obtain ⟨e, he⟩ := exists_iso_normalizationScheme_normalizationToReduction Z hZ
   refine universalHomeomorphism_of_arrowIso _ _ (Arrow.isoMk e.symm (Iso.refl _) ?_) hnr
-  change e.inv ≫ Z.normalizationToReduction hZ =
+  show e.inv ≫ Z.normalizationToReduction hZ =
     Z.nilradical.subscheme.normalization (Z.finite_irreducibleComponents_reduction hZ) ≫ 𝟙 _
   rw [← he]
   simp only [Category.comp_id, ← Category.assoc, Iso.inv_hom_id, Category.id_comp]
@@ -818,10 +818,10 @@ private theorem isIso_reductionMap_baseChange_subschemeι (X : Over (Spec (.of k
   let f : Over.mk (r ≫ X.hom) ⟶ X := Over.homMk r
   have : Surjective r := ⟨(isHomeomorph_subschemeι_nilradical X.left).surjective⟩
   have : IsClosedImmersion f.left := by
-    change IsClosedImmersion r
+    show IsClosedImmersion r
     infer_instance
   have : Surjective f.left := by
-    change Surjective r
+    show Surjective r
     infer_instance
   have : IsClosedImmersion ((Over.pullback σ).map f).left :=
     MorphismProperty.of_isPullback (overPullback_isPullback σ _ _ f) inferInstance
@@ -848,7 +848,7 @@ private theorem isBirational_reductionMap_baseChangeNormalization (X : Over (Spe
   let XR : Over (Spec (.of k)) := Over.mk (r ≫ X.hom)
   let N : Over (Spec (.of k)) := Over.mk (ν ≫ X.hom)
   let f : N ⟶ XR := Over.homMk nr (by
-    change nr ≫ (r ≫ X.hom) = ν ≫ X.hom
+    show nr ≫ (r ≫ X.hom) = ν ≫ X.hom
     rw [← Category.assoc, X.left.normalizationToReduction_subschemeι hX])
   let g : XR ⟶ X := Over.homMk r
   let qf := ((Over.pullback σ).map f).left
@@ -856,12 +856,12 @@ private theorem isBirational_reductionMap_baseChangeNormalization (X : Over (Spe
   have hν : f ≫ g = Over.homMk ν :=
     Over.OverMorphism.ext (X.left.normalizationToReduction_subschemeι hX)
   have hq : baseChangeNormalization (K := K) X = qf ≫ qg := by
-    change ((Over.pullback σ).map (Over.homMk ν)).left = qf ≫ qg
+    show ((Over.pullback σ).map (Over.homMk ν)).left = qf ≫ qg
     rw [← hν]
     exact congrArg Over.Hom.left ((Over.pullback σ).map_comp f g)
   have : IsReduced X.left.nilradical.subscheme := isReduced_nilradical_subscheme X.left
   have : LocallyOfFiniteType XR.hom := by
-    change LocallyOfFiniteType (r ≫ X.hom)
+    show LocallyOfFiniteType (r ≫ X.hom)
     infer_instance
   have : LocallyOfFiniteType N.hom := locallyOfFiniteType_normalization_over_field X
   have : IsLocallyNoetherian X.left.nilradical.subscheme :=
@@ -887,10 +887,10 @@ private theorem isBirational_reductionMap_baseChangeNormalization (X : Over (Spe
   obtain ⟨W'', hW'', hpreW'', hIsoredqf⟩ :=
     exists_dense_open_isIso_reductionMap qf W' hW' hpreW'
   have : LocallyOfFiniteType ((Over.pullback σ).obj XR).hom := by
-    change LocallyOfFiniteType (pullback.snd XR.hom σ)
+    show LocallyOfFiniteType (pullback.snd XR.hom σ)
     infer_instance
   have : LocallyOfFiniteType ((Over.pullback σ).obj N).hom := by
-    change LocallyOfFiniteType (pullback.snd N.hom σ)
+    show LocallyOfFiniteType (pullback.snd N.hom σ)
     infer_instance
   have : IsLocallyNoetherian ((Over.pullback σ).obj XR).left :=
     LocallyOfFiniteType.isLocallyNoetherian ((Over.pullback σ).obj XR).hom
@@ -911,7 +911,7 @@ private theorem isBirational_reductionMap_baseChangeNormalization (X : Over (Spe
   have hqgr : IsBirational (reductionMap qg) := isBirational_of_iso (asIso (reductionMap qg))
   have hpreqg : (reductionMap qg) ⁻¹' genericPoints _ = genericPoints _ :=
     preimage_genericPoints_of_isIso (reductionMap qg)
-  change IsBirational (reductionMap (baseChangeNormalization (K := K) X)) ∧
+  show IsBirational (reductionMap (baseChangeNormalization (K := K) X)) ∧
     (reductionMap (baseChangeNormalization (K := K) X)) ⁻¹' genericPoints _ = genericPoints _
   rw [hq, reductionMap_comp]
   refine ⟨isBirational_comp _ _ hqfr hqgr, Set.ext fun x ↦ ?_⟩
@@ -933,7 +933,7 @@ theorem normalizationBaseChangeComparison_isUniversalHomeomorphism
   let σ := Spec.map (CommRingCat.ofHom (algebraMap k K))
   let Y := (Over.pullback σ).obj X
   have : LocallyOfFiniteType Y.hom := by
-    change LocallyOfFiniteType (pullback.snd X.hom σ)
+    show LocallyOfFiniteType (pullback.snd X.hom σ)
     infer_instance
   let hY := finite_irreducibleComponents_of_locallyOfFiniteType K Y.hom
   let hX := finite_irreducibleComponents_of_locallyOfFiniteType k X.hom
@@ -989,8 +989,8 @@ comparison is an isomorphism.
 The target of the comparison is normal, by Tag 0C3M, so the universal property of the
 normalization of `X_K` produces a two-sided inverse. -/
 @[stacks 0C3N "separable extension"]
-theorem normalizationBaseChangeComparison_isIso_of_isTranscendentalSeparable
-    [Algebra.IsTranscendentalSeparable k K] (X : Over (Spec (.of k))) [LocallyOfFiniteType X.hom] :
+theorem normalizationBaseChangeComparison_isIso_of_isSeparableExtension
+    [Algebra.IsSeparableExtension k K] (X : Over (Spec (.of k))) [LocallyOfFiniteType X.hom] :
     IsIso (normalizationBaseChangeComparison (k := k) (K := K) X) := by
   let σ := Spec.map (CommRingCat.ofHom (algebraMap k K))
   let Y := (Over.pullback σ).obj X
@@ -1014,12 +1014,12 @@ theorem normalizationBaseChangeComparison_isIso_of_isTranscendentalSeparable
       exact fun _ hz ↦ Y.left.normalization_mem_genericPoints hY hz)
   have : IsNormal Z := by
     have : IsNormal (X.left.normalizationScheme hX) := X.left.isNormal_normalizationScheme hX
-    exact isNormal_pullback_of_isTranscendentalSeparable k K (X.left.normalization hX ≫ X.hom)
+    exact isNormal_pullback_of_isSeparableExtension k K (X.left.normalization hX ≫ X.hom)
   have : IsNormal (Y.left.normalizationScheme hY) := Y.left.isNormal_normalizationScheme hY
-  obtain ⟨s, hs, -⟩ := Scheme.existsUnique_lift_normalization hY q fun η ↦ hq η.property
+  obtain ⟨s, hs, -⟩ := Scheme.existsUnique_lift_normalization hY q fun η ↦ hq η.2
   have hcs : c ≫ s = 𝟙 _ := by
     obtain ⟨t, ht, hu⟩ := Scheme.existsUnique_lift_normalization hY
-      (Y.left.normalization hY) fun η ↦ Y.left.normalization_mem_genericPoints hY η.property
+      (Y.left.normalization hY) fun η ↦ Y.left.normalization_mem_genericPoints hY η.2
     exact (hu _ (by
       dsimp only
       rw [Category.assoc, hs, hcq])).trans
@@ -1034,8 +1034,8 @@ theorem normalizationBaseChangeComparison_isIso_of_isTranscendentalSeparable
         dsimp [q, baseChangeNormalization, Over.pullback, π, p, σ, hX]
         simp only [Over.homMk_left, pullback.lift_fst]
       obtain ⟨t, ht, hu⟩ := Scheme.existsUnique_lift_normalization hX (q ≫ π)
-        fun η ↦ (pullback.fst X.hom σ).mem_genericPoints_of_flat (hq η.property)
-      change (s ≫ c) ≫ p = (𝟙 Z) ≫ p
+        fun η ↦ (pullback.fst X.hom σ).mem_genericPoints_of_flat (hq η.2)
+      show (s ≫ c) ≫ p = (𝟙 Z) ≫ p
       rw [Category.id_comp]
       refine (hu _ ?_).trans (hu _ hqp.symm).symm
       calc
@@ -1043,7 +1043,7 @@ theorem normalizationBaseChangeComparison_isIso_of_isTranscendentalSeparable
           simp only [Category.assoc, hqp]
         _ = q ≫ π := by rw [hcq, ← Category.assoc, hs]
     · rw [Category.id_comp, Category.assoc]
-      change s ≫ (normalizationBaseChangeComparison X ≫
+      show s ≫ (normalizationBaseChangeComparison X ≫
         pullback.snd (X.left.normalization hX ≫ X.hom) σ) = _
       rw [normalizationBaseChangeComparison_comp_snd, ← Category.assoc, hs]
       dsimp [q, baseChangeNormalization, Over.pullback, σ, hX]

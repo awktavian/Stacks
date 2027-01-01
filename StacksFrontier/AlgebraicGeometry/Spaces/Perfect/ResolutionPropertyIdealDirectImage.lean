@@ -84,10 +84,6 @@ case, and none of the steps of that reduction is available:
 * [Stacks Project, Tag 060Z](https://stacks.math.columbia.edu/tag/060Z)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -98,8 +94,8 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (hZ : B.Contains (⊤_ Scheme.{u})) {X : AlgebraicSpaces B S hS}
-    {hqc : IsQuasiCompactSpace B S hS X.obj}
-    {hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj}
+    {hqc : IsQuasiCompactSpace B S hS X.1}
+    {hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1}
 
 namespace ResolutionPropertyDescentSituation
 
@@ -112,7 +108,7 @@ abbrev πHom : sit.Y ⟶ X := ObjectProperty.homMk sit.π
 
 /-- **`π_*ℐ`.** The direct image along the finite morphism `π` of the situation of its sheaf of
 ideals `ℐ ⊆ 𝒪_Y`, as an `𝒪_X`-module on the small étale site of `X`. -/
-abbrev idealDirectImage : Modules.{u, u} B S hS X.obj X.property :=
+abbrev idealDirectImage : Modules.{u, u} B S hS X.1 X.2 :=
   (smallBaseChangeModulePushforward B S hS sit.πHom
       (relativelyRepresentable_hom_of_isFinite B S hS sit.πHom sit.isFinite_π)).obj
     sit.I.toSheafOfModules
@@ -143,14 +139,14 @@ quotient of a finite locally free `𝒪_X`-module; the reverse implication, whos
 source reduces to the Noetherian case Stacks 0GV0, is not proved — see the module \
 documentation for the inputs it needs"]
 theorem exists_isFiniteLocallyFreeOnSite_epi_idealDirectImage_of_hasResolutionProperty
-    (hX : HasResolutionProperty.{u, u} B S hS X.obj X.property) :
-    ∃ (E : Modules.{u, u} B S hS X.obj X.property)
+    (hX : HasResolutionProperty.{u, u} B S hS X.1 X.2) :
+    ∃ (E : Modules.{u, u} B S hS X.1 X.2)
       (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
       (f : E ⟶ idealDirectImage B S hS hZ sit), Epi f := by
   have := isFiniteTypeOnSite_idealDirectImage B S hS hZ sit
-  exact (hasResolutionProperty_iff B S hS X.obj X.property).mp hX
+  exact (hasResolutionProperty_iff B S hS X.1 X.2).mp hX
     (⟨idealDirectImage B S hS hZ sit, isQuasicoherentOnSite_idealDirectImage B S hS hZ sit⟩ :
-      QuasicoherentSheaves.{u, u} B S hS X.obj X.property)
+      QuasicoherentSheaves.{u, u} B S hS X.1 X.2)
 
 end ResolutionPropertyDescentSituation
 

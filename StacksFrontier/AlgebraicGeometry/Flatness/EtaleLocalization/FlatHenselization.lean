@@ -109,7 +109,7 @@ private theorem isScalarTower_compHom_algebraMap {A B C : Type*} [CommRing A] [C
   let : Module B N := Module.compHom N (algebraMap B C)
   let : Module A N := Module.compHom N (algebraMap A C)
   refine ⟨fun r s n => ?_⟩
-  change algebraMap B C (r • s) • n = algebraMap A C r • (algebraMap B C s • n)
+  show algebraMap B C (r • s) • n = algebraMap A C r • (algebraMap B C s • n)
   simp only [Algebra.smul_def, map_mul, ← IsScalarTower.algebraMap_apply A B C, mul_smul]
 
 variable {R : Type u} {Rh : Type v} {Rsh : Type w} [CommRing R] [IsLocalRing R]
@@ -165,7 +165,7 @@ theorem flat_tfae_baseChange_henselization {Mh : Type y} [AddCommGroup Mh] [Modu
   let : Module.Flat R Rsh := IsHenselization.flat (L := K)
   let : IsLocalHom (algebraMap R Rsh) := IsHenselization.isLocalHom (L := K)
   let : IsLocalHom (algebraMap Rh Rsh) := by
-    apply ((IsLocalRing.local_hom_tfae (algebraMap Rh Rsh)).out 3 1).mp
+    apply ((IsLocalRing.local_hom_TFAE (algebraMap Rh Rsh)).out 3 1).mp
     rw [← IsHenselization.map_maximalIdeal (R := R) (Rh := Rh) (L := ResidueField R),
       Ideal.map_map, ← IsScalarTower.algebraMap_eq R Rh Rsh,
       IsHenselization.map_maximalIdeal (R := R) (Rh := Rsh) (L := K)]
@@ -527,7 +527,7 @@ public theorem Module.Flat.quotSMul_baseChange_iff_of_isHenselization
   let : IsScalarTower (A ⧸ I) (Ash ⧸ I.map (algebraMap A Ash)) ((Csh ⊗[C] M) ⧸
       (J.map (algebraMap C Csh)) • (⊤ : Submodule Csh (Csh ⊗[C] M))) := by
     refine ⟨fun a b x => ?_⟩
-    change algebraMap (Ash ⧸ I.map (algebraMap A Ash)) (Csh ⧸ J.map (algebraMap C Csh))
+    show algebraMap (Ash ⧸ I.map (algebraMap A Ash)) (Csh ⧸ J.map (algebraMap C Csh))
         (a • b) • x = _
     rw [Algebra.smul_def, map_mul, mul_smul,
       ← IsScalarTower.algebraMap_apply (A ⧸ I) (Ash ⧸ I.map (algebraMap A Ash))

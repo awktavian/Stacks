@@ -107,7 +107,7 @@ private lemma appLE_smul_mem_idealPowerMultiple {X Y : Scheme.{u}} (f : X ⟶ Y)
   rw [Opens.mem_grothendieckTopology]
   intro z hz
   obtain ⟨V', ⟨W, hWaff, rfl⟩, hzV', hV'V⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hz V.is_open'
+    X.isBasis_affineOpens.exists_subset_of_mem_open hz V.2
   let T : X.affineOpens := ⟨W, hWaff⟩
   have hTV : (T : X.Opens) ≤ V := hV'V
   refine ⟨T, homOfLE hTV, ?_, hzV'⟩
@@ -204,7 +204,7 @@ public lemma pushforwardCompletionComponent_π {X Y : Scheme.{u}}
       pushforwardCompletionComponent f J F n =
         (Scheme.Modules.pushforward f).map
           (Stacks.Algebraization.completionProjection X (J.comap f) ⟨F, inferInstance⟩ n) := by
-  change (cokernel.π (C := Y.Modules) (Stacks.Algebraization.idealPowerMultiple J (n + 1)
+  show (cokernel.π (C := Y.Modules) (Stacks.Algebraization.idealPowerMultiple J (n + 1)
           ((Scheme.Modules.pushforward f).obj F)).ι ≫
         eqToHom (Stacks.Algebraization.completionFunctor_obj Y J
           ⟨(Scheme.Modules.pushforward f).obj F, inferInstance⟩ n).symm) ≫
@@ -237,7 +237,7 @@ public def pushforwardCompletionComparison {X Y : Scheme.{u}}
       ⟨(Scheme.Modules.pushforward f).obj F, inferInstance⟩
     let Q : AlgebraicGeometry.SheafOfModules.CoherentModules X.ringCatSheaf :=
       ⟨F, inferInstance⟩
-    have := epi_completionProjection J P i.unop
+    haveI := epi_completionProjection J P i.unop
     refine (cancel_epi (C := Y.Modules)
       (Stacks.Algebraization.completionProjection Y J P i.unop)).mp ?_
     have hY := Stacks.Algebraization.completionProjection_naturality J P a

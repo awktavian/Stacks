@@ -138,7 +138,7 @@ theorem isIso_stalkMap_blowUpToBase_of_ne
       (Scheme.IdealSheafData.vanishingIdeal (⟨{w}, hw⟩ : Closeds W))).stalkMap q) :=
   isIso_stalkMap_of_isIso_morphismRestrict _
     (isIso_blowUpToBase_restrict_compl_support _) (by
-      change (blowUpToBase (Scheme.IdealSheafData.vanishingIdeal (⟨{w}, hw⟩ : Closeds W))) q ∉
+      show (blowUpToBase (Scheme.IdealSheafData.vanishingIdeal (⟨{w}, hw⟩ : Closeds W))) q ∉
         ((Scheme.IdealSheafData.vanishingIdeal (⟨{w}, hw⟩ : Closeds W)).support : Set W)
       rw [Scheme.IdealSheafData.coe_support_vanishingIdeal]
       exact hq)
@@ -443,7 +443,7 @@ theorem exists_singularPointBlowupChain_isRegular_of_forall_acc
       Set.Finite.toFinset_eq_empty] at hM
   · intro W hW hM
     obtain ⟨w, hwsing⟩ : (singularLocus W).Nonempty :=
-      Set.ne_empty_iff_nonempty.mp fun hempty => hM (by
+      Set.nonempty_iff_ne_empty.mpr fun hempty => hM (by
         rw [stageMeasure, dite_eq_left hW.2.2.2.1]
         simp [hempty])
     exact ⟨w, _, hwsing, hW.blowUp_of_mem_singularLocus w

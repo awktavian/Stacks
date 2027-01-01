@@ -81,14 +81,14 @@ public theorem continuous_tensorProduct_comm
   let := tensorProductTopology (R := R) (M := M) (N := N)
   let := tensorProductTopology (R := R) (M := N) (N := M)
   apply continuous_of_continuousAt_zero (TensorProduct.comm R M N).toLinearMap
-  change Filter.Tendsto (TensorProduct.comm R M N).toLinearMap (nhds 0) (nhds 0)
+  show Filter.Tendsto (TensorProduct.comm R M N).toLinearMap (nhds 0) (nhds 0)
   refine ((hasBasis_tensorProductTopology (R := R) (M := M) (N := N)).tendsto_iff
     (hasBasis_tensorProductTopology (R := R) (M := N) (N := M))).mpr ?_
   intro i _
   refine ⟨(i.2, i.1), trivial, fun x hx ↦ ?_⟩
-  change (TensorProduct.comm R M N) x ∈ tensorProductSubmodule i.1.val i.2.val
-  rw [← tensorProductSubmodule_map_comm i.2.val i.1.val]
-  exact Submodule.mem_map_of_mem (show x ∈ tensorProductSubmodule i.2.val i.1.val from hx)
+  show (TensorProduct.comm R M N) x ∈ tensorProductSubmodule i.1.1 i.2.1
+  rw [← tensorProductSubmodule_map_comm i.2.1 i.1.1]
+  exact Submodule.mem_map_of_mem (show x ∈ tensorProductSubmodule i.2.1 i.1.1 from hx)
 
 /-- The flip of a tensor product of algebras is continuous for the tensor product topologies. -/
 public theorem continuous_algebraTensorProduct_comm

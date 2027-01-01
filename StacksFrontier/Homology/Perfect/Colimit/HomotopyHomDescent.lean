@@ -85,6 +85,7 @@ private theorem finite_types_eventually_eq
   rw [← hl a, Functor.map_comp]
   exact congrArg ((F a).map (l a)) (hf a)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- A map from a finite projective module into a filtered colimit lifts to a stage. -/
 private theorem finite_projective_hom_lift
     {A : Type uR} [CommRing A]
@@ -104,14 +105,15 @@ private theorem finite_projective_hom_lift
   have hv : (c.ι.app j).hom.comp v = φ.hom.comp f := by
     apply b.ext
     intro k
-    change (c.ι.app j).hom (v (b k)) = φ.hom (f (b k))
+    show (c.ι.app j).hom (v (b k)) = φ.hom (f (b k))
     rw [show v (b k) = y k from b.constr_basis A y k]
     exact hy k
   refine ⟨j, ModuleCat.ofHom (v.comp g), ?_⟩
   apply ModuleCat.hom_ext
-  change (c.ι.app j).hom.comp (v.comp g) = φ.hom
+  show (c.ι.app j).hom.comp (v.comp g) = φ.hom
   rw [← LinearMap.comp_assoc, hv, LinearMap.comp_assoc, hfg, LinearMap.comp_id]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Equality of maps from a finite projective module into a filtered colimit is detected
 at a later stage. -/
 private theorem finite_projective_hom_eventually_eq
@@ -133,7 +135,7 @@ private theorem finite_projective_hom_eventually_eq
     b.ext fun k => hf k
   refine ⟨j, f, ?_⟩
   apply ModuleCat.hom_ext
-  change (F.map f).hom.comp φ.hom = (F.map f).hom.comp ψ.hom
+  show (F.map f).hom.comp φ.hom = (F.map f).hom.comp ψ.hom
   simpa only [LinearMap.comp_assoc, hpq, LinearMap.comp_id] using
     congrArg (fun u => u.comp q) he
 
@@ -167,8 +169,8 @@ private theorem bounded_projective_cochain_lift
   classical
   let s := Finset.Icc a b
   choose i y hy using fun p : s => finite_projective_hom_lift
-    (F ⋙ HomologicalComplex.eval _ _ (p.val + n))
-    ((HomologicalComplex.eval _ _ (p.val + n)).mapCocone c) (hc (p.val + n))
+    (F ⋙ HomologicalComplex.eval _ _ (p.1 + n))
+    ((HomologicalComplex.eval _ _ (p.1 + n)).mapCocone c) (hc (p.1 + n))
     (P.X p) (z.v p (p + n) rfl)
   obtain ⟨j, hj⟩ := IsFiltered.sup_objs_exists (Finset.univ.image i)
   let f (p : s) : i p ⟶ j :=
@@ -182,7 +184,7 @@ private theorem bounded_projective_cochain_lift
   apply Cochain.ext
   intro p q hpq
   subst q
-  change u p ≫ (c.ι.app j).f (p + n) = z.v p (p + n) rfl
+  show u p ≫ (c.ι.app j).f (p + n) = z.v p (p + n) rfl
   by_cases hp : p ∈ s
   · have hu : u p = y ⟨p, hp⟩ ≫ (F.map (f ⟨p, hp⟩)).f (p + n) := dite_eq_left hp
     rw [hu, Category.assoc]
@@ -215,8 +217,8 @@ private theorem bounded_projective_cochain_eventually_eq
       y.v p (p + n) rfl ≫ (c.ι.app i).f (p + n) :=
     Cochain.congr_v h p (p + n) rfl
   choose j f hf using fun p : s => finite_projective_hom_eventually_eq
-    (F ⋙ HomologicalComplex.eval _ _ (p.val + n))
-    ((HomologicalComplex.eval _ _ (p.val + n)).mapCocone c) (hc (p.val + n))
+    (F ⋙ HomologicalComplex.eval _ _ (p.1 + n))
+    ((HomologicalComplex.eval _ _ (p.1 + n)).mapCocone c) (hc (p.1 + n))
     (P.X p) i (x.v p (p + n) rfl) (y.v p (p + n) rfl) (he p)
   obtain ⟨k, g, l, hl⟩ := IsFiltered.wideSpan f
   refine ⟨k, g, ?_⟩
@@ -224,7 +226,7 @@ private theorem bounded_projective_cochain_eventually_eq
   intro p q hpq
   subst q
   by_cases hp : p ∈ s
-  · change x.v p (p + n) rfl ≫ (F.map g).f (p + n) =
+  · show x.v p (p + n) rfl ≫ (F.map g).f (p + n) =
       y.v p (p + n) rfl ≫ (F.map g).f (p + n)
     rw [← hl ⟨p, hp⟩, F.map_comp, HomologicalComplex.comp_f, ← Category.assoc,
       ← Category.assoc]
@@ -386,6 +388,7 @@ theorem derivedExtensionScalarsComp_exists (E : DerivedExtendScalars.{uR})
     simp only [β, NatTrans.comp_app, Functor.associator_inv_app,
       Functor.whiskerRight_app, Category.id_comp]
     first
+    | rfl
     | (erw [NatTrans.comp_app, NatTrans.comp_app, Category.id_comp]; rfl)
   have hIso (P : CochainComplex (ModuleCat.{uR} A) ℤ) (hP : P.KFlat) :
       IsIso (α.app (DerivedCategory.Q.obj P)) := by

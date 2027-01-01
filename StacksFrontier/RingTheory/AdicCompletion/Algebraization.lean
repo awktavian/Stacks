@@ -52,6 +52,9 @@ the universe in which the gluing construction naturally lands.
 
 @[expose] public section
 
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
+
 universe u v w
 
 private theorem mul_mem_pow_two_of_cotangent_annihilated
@@ -389,7 +392,6 @@ private theorem exists_finiteType_adicCompletion_quotient_idempotent
     rfl
   have hsE : algebraMap S (AdicCompletion J S) s = E e := by
     apply IsIdempotentElem.eq_of_sub_mem_jacobson (hs.map (algebraMap S _)) (he.map E)
-    rw [Ideal.jacobson_bot]
     apply HenselianRing.jac (I := K)
     have h₁ := Ideal.mem_map_of_mem (algebraMap S (AdicCompletion J S)) hsR
     have h₂ := Ideal.mem_map_of_mem E.toRingHom her

@@ -44,7 +44,7 @@ variable {C : Type w} [Category.{v₁} C] {S : C ⥤ Scheme.{u}}
 /-- A finite locally free module of rank one on a scheme is invertible. -/
 private theorem isInvertible_of_rank_one {Y : Scheme.{u}} (L : Y.Modules)
     (h : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} L 1) :
-    AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L :=
+    AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L :=
   @Stacks.InvertibleRankOneIff.isInvertible_of_isFiniteLocallyFreeOfRank_one
     Y.toRingedSpace L h
 
@@ -64,7 +64,7 @@ sub-module.** For `0 ⟶ ℒ ⟶ ℰ ⟶ 𝓕 ⟶ 0` with `ℒ` invertible, `c^A
 theorem chernSeries_mul_of_invertibleSub (X : C) (T : ShortComplex (S.obj X).Modules)
     (hT : T.ShortExact)
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj X).presheaf
-      (S.obj X).ringCatSheaf.property T.X₁) (m t : ℕ)
+      (S.obj X).ringCatSheaf.2 T.X₁) (m t : ℕ)
     (hE : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} T.X₂ m)
     (hF : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} T.X₃ t)
     (h1 : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} T.X₁ 1) :
@@ -79,7 +79,7 @@ theorem chernSeries_mul_of_invertibleSub (X : C) (T : ShortComplex (S.obj X).Mod
       have := isIso_of_mono_of_epi T.f
       have e₁ : T.X₁ ≅ T.X₂ := asIso T.f
       have hE1 : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} T.X₂ 1 :=
-        AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso.{u, u, u} e₁ h1
+        AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso e₁ h1
       rw [𝔗.chernSeries_rank_zero X T.X₃ hF, mul_one,
         𝔗.chernSeries_eq_of_rank X T.X₂ m 1 hE hE1]
       exact 𝔗.chernSeries_eq_of_iso_rank_one X T.X₂ T.X₁ hE1 h1 e₁.symm
@@ -110,8 +110,7 @@ theorem chernSeries_mul_of_invertibleSub (X : C) (T : ShortComplex (S.obj X).Mod
       cases n with
       | zero =>
           rw [Finset.Nat.antidiagonal_zero, Finset.sum_singleton, hcL 0,
-            UnitalCentralSeries.coeff_zero, UnitalCentralSeries.coeff_zero, ite_eq_left rfl,
-            one_mul]
+            UnitalCentralSeries.coeff_zero, UnitalCentralSeries.coeff_zero, if_pos rfl, one_mul]
       | succ k =>
           have hvanish : ∀ q ∈ Finset.HasAntidiagonal.antidiagonal k, q ≠ (0, k) →
               (𝔗.chernSeries X T.X₁ 1 h1).coeff (q.1 + 1) *
@@ -119,9 +118,8 @@ theorem chernSeries_mul_of_invertibleSub (X : C) (T : ShortComplex (S.obj X).Mod
             intro q hq hne
             rw [Finset.HasAntidiagonal.mem_antidiagonal] at hq
             have hq1 : q.1 ≠ 0 := fun h0 => hne (Prod.ext h0 (show q.2 = k by omega))
-            rw [hcL (q.1 + 1), ite_eq_right (Nat.succ_ne_zero _), ite_eq_right (by omega),
-              zero_mul]
-          rw [Finset.Nat.sum_antidiagonal_succ, hcL 0, ite_eq_left rfl, one_mul,
+            rw [hcL (q.1 + 1), if_neg (Nat.succ_ne_zero _), if_neg (by omega), zero_mul]
+          rw [Finset.Nat.sum_antidiagonal_succ, hcL 0, if_pos rfl, one_mul,
             Finset.sum_eq_single_of_mem (0, k)
               (Finset.HasAntidiagonal.mem_antidiagonal.2 (Nat.zero_add k)) hvanish,
             𝔗.chernSeries_coeff_succ X T.X₂ (r + 1) hE2 (k + 1), hmain k,
@@ -178,7 +176,7 @@ theorem chernSeries_eq_of_iso (X : C) (E E' : (S.obj X).Modules) (m m' : ℕ)
     (hE' : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} E' m')
     (e : E ≅ E') : 𝔗.chernSeries X E m hE = 𝔗.chernSeries X E' m' hE' := by
   have hE'' : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} E' m :=
-    AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso.{u, u, u} e hE
+    AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso e hE
   rw [𝔗.chernSeries_eq_of_rank X E' m' m hE' hE'']
   revert hE hE''
   cases m with
@@ -191,9 +189,9 @@ theorem chernSeries_eq_of_iso (X : C) (E E' : (S.obj X).Modules) (m m' : ℕ)
           (0 : (S.obj X).Modules) 0 :=
         AlgebraicGeometry.isFiniteLocallyFreeOfRank_zero_of_isZero (isZero_zero _)
       have hT : (ShortComplex.mk e.hom (0 : E' ⟶ (0 : (S.obj X).Modules)) (by simp)).ShortExact :=
-        { exact := (ShortComplex.exact_iff_epi _ rfl).2 (IsIso.epi_of_iso e.hom)
-          mono_f := IsIso.mono_of_iso e.hom
-          epi_g := epi_of_target_iso_zero _ (Iso.refl _) }
+        { exact := (ShortComplex.exact_iff_epi _ rfl).2 inferInstance
+          mono_f := inferInstance
+          epi_g := inferInstance }
       rw [𝔗.chernSeries_mul_of_shortExact_succ r X _ hT (r + 1) 0 hE hE'' hzero,
         𝔗.chernSeries_rank_zero X _ hzero, mul_one]
 

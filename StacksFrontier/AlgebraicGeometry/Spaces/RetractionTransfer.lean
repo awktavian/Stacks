@@ -35,6 +35,10 @@ compatible with the reductions along `i₁` and `i₂`, and with multiplication 
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 universe u
 
 namespace AlgebraicGeometry.Space
@@ -49,48 +53,47 @@ variable {X₀ X₁ X₂ : AlgebraicSpaces B S hS}
   (h : X₂ ⟶ X₁) (hr : h ≫ r₁ = r₂)
 
 /-- The morphism `U ×_{X₀} X₂ ⟶ U ×_{X₀} X₁` of the site attached to `h`. -/
-def transferChartMap (U : SmallEtale B S hS X₀.obj) :
-    hrep₂.pullback U.obj.hom ⟶ hrep₁.pullback U.obj.hom :=
-  hrep₁.lift (hrep₂.fst U.obj.hom ≫ h.hom) (hrep₂.snd U.obj.hom) (by
+def transferChartMap (U : SmallEtale B S hS X₀.1) :
+    hrep₂.pullback U.1.hom ⟶ hrep₁.pullback U.1.hom :=
+  hrep₁.lift (hrep₂.fst U.1.hom ≫ h.hom) (hrep₂.snd U.1.hom) (by
     rw [Category.assoc, show h.hom ≫ r₁.hom = r₂.hom from congrArg (fun f => f.hom) hr,
       hrep₂.w])
 
 /-- The transfer chart map followed by the first projection of `U ×_{X₀} X₁` is the first
 projection of `U ×_{X₀} X₂` followed by `h`. -/
-theorem transferChartMap_fst (U : SmallEtale B S hS X₀.obj) :
-    yoneda.map (transferChartMap B S hS r₁ hrep₁ r₂ hrep₂ h hr U) ≫ hrep₁.fst U.obj.hom =
-      hrep₂.fst U.obj.hom ≫ h.hom :=
+theorem transferChartMap_fst (U : SmallEtale B S hS X₀.1) :
+    yoneda.map (transferChartMap B S hS r₁ hrep₁ r₂ hrep₂ h hr U) ≫ hrep₁.fst U.1.hom =
+      hrep₂.fst U.1.hom ≫ h.hom :=
   hrep₁.lift_fst _ _ _
 
 /-- The transfer chart map followed by the projection of `U ×_{X₀} X₁` to `U` is the projection
 of `U ×_{X₀} X₂` to `U`. -/
-theorem transferChartMap_snd (U : SmallEtale B S hS X₀.obj) :
-    transferChartMap B S hS r₁ hrep₁ r₂ hrep₂ h hr U ≫ hrep₁.snd U.obj.hom =
-      hrep₂.snd U.obj.hom :=
+theorem transferChartMap_snd (U : SmallEtale B S hS X₀.1) :
+    transferChartMap B S hS r₁ hrep₁ r₂ hrep₂ h hr U ≫ hrep₁.snd U.1.hom =
+      hrep₂.snd U.1.hom :=
   hrep₁.lift_snd _ _ _
 
 /-- **The diagram of étale charts `U ×_{X₀} X₂ ⟶ U ×_{X₀} X₁` over `h`.** -/
-def transferChartDiagram (U : SmallEtale B S hS
-    X₀.obj) : ChartDiagram B S hS X₂.obj X₁.obj h.hom where
+def transferChartDiagram (U : SmallEtale B S hS X₀.1) : ChartDiagram B S hS X₂.1 X₁.1 h.hom where
   U := (smallBaseChange B S hS r₂ hrep₂).obj U
   V := (smallBaseChange B S hS r₁ hrep₁).obj U
   g := transferChartMap B S hS r₁ hrep₁ r₂ hrep₂ h hr U
   comm := (transferChartMap_fst B S hS r₁ hrep₁ r₂ hrep₂ h hr U).symm
 
 /-- The transfer chart maps commute with étale restriction of the chart of `X₀`. -/
-theorem transferChartMap_naturality {U₁ U₂ : SmallEtale B S hS X₀.obj} (k : U₁ ⟶ U₂) :
-    (SmallEtale.toOver B S hS X₂.obj).map ((smallBaseChange B S hS r₂ hrep₂).map k) ≫
+theorem transferChartMap_naturality {U₁ U₂ : SmallEtale B S hS X₀.1} (k : U₁ ⟶ U₂) :
+    (SmallEtale.toOver B S hS X₂.1).map ((smallBaseChange B S hS r₂ hrep₂).map k) ≫
         transferChartMap B S hS r₁ hrep₁ r₂ hrep₂ h hr U₂ =
       transferChartMap B S hS r₁ hrep₁ r₂ hrep₂ h hr U₁ ≫
-        (SmallEtale.toOver B S hS X₁.obj).map ((smallBaseChange B S hS r₁ hrep₁).map k) := by
-  let L₁ : hrep₁.pullback U₁.obj.hom ⟶ hrep₁.pullback U₂.obj.hom :=
-    hrep₁.lift (hrep₁.fst U₁.obj.hom) (hrep₁.snd U₁.obj.hom ≫ k.hom.left)
+        (SmallEtale.toOver B S hS X₁.1).map ((smallBaseChange B S hS r₁ hrep₁).map k) := by
+  let L₁ : hrep₁.pullback U₁.1.hom ⟶ hrep₁.pullback U₂.1.hom :=
+    hrep₁.lift (hrep₁.fst U₁.1.hom) (hrep₁.snd U₁.1.hom ≫ k.hom.left)
       (representablePullback_lift_cond B S hS r₁ hrep₁ k)
-  let L₂ : hrep₂.pullback U₁.obj.hom ⟶ hrep₂.pullback U₂.obj.hom :=
-    hrep₂.lift (hrep₂.fst U₁.obj.hom) (hrep₂.snd U₁.obj.hom ≫ k.hom.left)
+  let L₂ : hrep₂.pullback U₁.1.hom ⟶ hrep₂.pullback U₂.1.hom :=
+    hrep₂.lift (hrep₂.fst U₁.1.hom) (hrep₂.snd U₁.1.hom ≫ k.hom.left)
       (representablePullback_lift_cond B S hS r₂ hrep₂ k)
-  change (L₂ ≫ transferChartMap B S hS r₁ hrep₁ r₂ hrep₂ h hr U₂ :
-      hrep₂.pullback U₁.obj.hom ⟶ hrep₁.pullback U₂.obj.hom) =
+  show (L₂ ≫ transferChartMap B S hS r₁ hrep₁ r₂ hrep₂ h hr U₂ :
+      hrep₂.pullback U₁.1.hom ⟶ hrep₁.pullback U₂.1.hom) =
     transferChartMap B S hS r₁ hrep₁ r₂ hrep₂ h hr U₁ ≫ L₁
   apply hrep₁.hom_ext
   · rw [Functor.map_comp, Functor.map_comp, Category.assoc, Category.assoc,
@@ -102,23 +105,22 @@ theorem transferChartMap_naturality {U₁ U₂ : SmallEtale B S hS X₀.obj} (k 
 /-- Pulling back the structure map of small-chart base change along `r₁` by the transfer chart
 map is the structure map along `r₂`. -/
 theorem chartDiagramRestrict_transferChartDiagram_smallBaseChangeSharp
-    (U : SmallEtale B S hS X₀.obj) (a : chartRing B S hS X₀.obj X₀.property U) :
+    (U : SmallEtale B S hS X₀.1) (a : chartRing B S hS X₀.1 X₀.2 U) :
     chartDiagramRestrict B S hS h (transferChartDiagram B S hS r₁ hrep₁ r₂ hrep₂ h hr U)
         ((smallBaseChangeSharp B S hS r₁ hrep₁).hom.app (op U) a) =
       (smallBaseChangeSharp B S hS r₂ hrep₂).hom.app (op U) a := by
-  have h' : Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (hrep₁.snd U.obj.hom)).op ≫
+  have h' : Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (hrep₁.snd U.1.hom)).op ≫
       Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
         (transferChartMap B S hS r₁ hrep₁ r₂ hrep₂ h hr U)).op =
-      Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (hrep₂.snd U.obj.hom)).op := by
+      Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (hrep₂.snd U.1.hom)).op := by
     rw [← Scheme.Γ.map_comp, ← op_comp, ← Functor.map_comp, transferChartMap_snd]
   exact congrArg (fun f => f.hom a) h'
 
-variable {F₁ : Modules.{u, u} B S hS X₁.obj X₁.property}
-    {F₂ : Modules.{u, u} B S hS X₂.obj X₂.property}
+variable {F₁ : Modules.{u, u} B S hS X₁.1 X₁.2} {F₂ : Modules.{u, u} B S hS X₂.1 X₂.2}
 
 /-- The transfer `r₁_*ℱ₁ ⟶ r₂_*(h^*ℱ₁)` along `h`: over a chart `U` of `X₀` it is the chart
 component of the unit of `h^* ⊣ h_*` at `U ×_{X₀} X₂ ⟶ U ×_{X₀} X₁`. -/
-def transferUnit (F₁ : Modules.{u, u} B S hS X₁.obj X₁.property) :
+def transferUnit (F₁ : Modules.{u, u} B S hS X₁.1 X₁.2) :
     (retractionPushforward B S hS r₁ hrep₁).obj F₁ ⟶
       (retractionPushforward B S hS r₂ hrep₂).obj ((modulePullback B S hS h).obj F₁) where
   val := PresheafOfModules.homMk
@@ -150,13 +152,12 @@ def transferUnit (F₁ : Modules.{u, u} B S hS X₁.obj X₁.property) :
 
 /-- Over a chart `U` of `X₀`, the transfer `r₁_*ℱ₁ ⟶ r₂_*(h^*ℱ₁)` sends a section to its chart
 section along `U ×_{X₀} X₂ ⟶ U ×_{X₀} X₁`. -/
-theorem transferUnit_app (F₁ : Modules.{u, u} B S hS X₁.obj X₁.property) (U : SmallEtale B S
-    hS X₀.obj)
+theorem transferUnit_app (F₁ : Modules.{u, u} B S hS X₁.1 X₁.2) (U : SmallEtale B S hS X₀.1)
     (s : F₁.val.obj (op ((smallBaseChange B S hS r₁ hrep₁).obj U))) :
     (transferUnit B S hS r₁ hrep₁ r₂ hrep₂ h hr F₁).val.app (op U) s =
       modulePullbackChartSection B S hS h F₁
         (transferChartDiagram B S hS r₁ hrep₁ r₂ hrep₂ h hr U) s := by
-  change (modulePullbackChartFMap B S hS h F₁).app
+  show (modulePullbackChartFMap B S hS h F₁).app
     (transferChartDiagram B S hS r₁ hrep₁ r₂ hrep₂ h hr U) s = _
   exact modulePullbackChartFMap_app B S hS h F₁
     (transferChartDiagram B S hS r₁ hrep₁ r₂ hrep₂ h hr U) s
@@ -170,7 +171,7 @@ def transferMap (θ : (modulePullback B S hS h).obj F₁ ⟶ F₂) :
 
 /-- Over a chart `U` of `X₀`, the transfer `r₁_*ℱ₁ ⟶ r₂_*ℱ₂` sends a section to the image under
 `θ` of its chart section along `U ×_{X₀} X₂ ⟶ U ×_{X₀} X₁`. -/
-theorem transferMap_app (θ : (modulePullback B S hS h).obj F₁ ⟶ F₂) (U : SmallEtale B S hS X₀.obj)
+theorem transferMap_app (θ : (modulePullback B S hS h).obj F₁ ⟶ F₂) (U : SmallEtale B S hS X₀.1)
     (s : F₁.val.obj (op ((smallBaseChange B S hS r₁ hrep₁).obj U))) :
     (transferMap B S hS r₁ hrep₁ r₂ hrep₂ h hr θ).val.app (op U) s =
       θ.val.app (op ((smallBaseChange B S hS r₂ hrep₂).obj U))
@@ -181,15 +182,15 @@ theorem transferMap_app (θ : (modulePullback B S hS h).obj F₁ ⟶ F₂) (U : 
 
 /-- Morphisms of modules on the small étale site of `X₀` agree if they agree on all sections. -/
 private theorem modules_hom_ext {X₀ : AlgebraicSpaces B S hS}
-    {M N : Modules.{u, u} B S hS X₀.obj X₀.property} {f g : M ⟶ N}
-    (h : ∀ (U : (SmallEtale B S hS X₀.obj)ᵒᵖ) (s : M.val.obj U),
+    {M N : Modules.{u, u} B S hS X₀.1 X₀.2} {f g : M ⟶ N}
+    (h : ∀ (U : (SmallEtale B S hS X₀.1)ᵒᵖ) (s : M.val.obj U),
       f.val.app U s = g.val.app U s) : f = g :=
   SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun U =>
     ModuleCat.hom_ext (LinearMap.ext fun s => h U s))
 
 /-- **The transfer is natural** in the two modules and the morphism `θ`. -/
-theorem transferMap_naturality {F₁' : Modules.{u, u} B S hS X₁.obj X₁.property}
-    {F₂' : Modules.{u, u} B S hS X₂.obj X₂.property} (a₁ : F₁ ⟶ F₁') (a₂ : F₂ ⟶ F₂')
+theorem transferMap_naturality {F₁' : Modules.{u, u} B S hS X₁.1 X₁.2}
+    {F₂' : Modules.{u, u} B S hS X₂.1 X₂.2} (a₁ : F₁ ⟶ F₁') (a₂ : F₂ ⟶ F₂')
     (θ : (modulePullback B S hS h).obj F₁ ⟶ F₂) (θ' : (modulePullback B S hS h).obj F₁' ⟶ F₂')
     (hθ : (modulePullback B S hS h).map a₁ ≫ θ' = θ ≫ a₂) :
     (retractionPushforward B S hS r₁ hrep₁).map a₁ ≫
@@ -218,13 +219,13 @@ the global function `a₁` of `X₁` along the transfer chart map, then multipli
 followed by the transfer is the transfer followed by multiplication by `a₂`. -/
 theorem transferMap_comp_globalSmul (θ : (modulePullback B S hS h).obj F₁ ⟶ F₂)
     (a₁ : Stacks.Cohomology.SiteModules.GlobalSectionRing
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X₁.obj X₁.property).O))
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X₁.1 X₁.2).O))
     (a₂ : Stacks.Cohomology.SiteModules.GlobalSectionRing
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X₂.obj X₂.property).O))
-    (ha : ∀ U : SmallEtale B S hS X₀.obj,
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X₂.1 X₂.2).O))
+    (ha : ∀ U : SmallEtale B S hS X₀.1,
       chartDiagramRestrict B S hS h (transferChartDiagram B S hS r₁ hrep₁ r₂ hrep₂ h hr U)
-        (a₁.val (op ((smallBaseChange B S hS r₁ hrep₁).obj U))) =
-          a₂.val (op ((smallBaseChange B S hS r₂ hrep₂).obj U))) :
+        (a₁.1 (op ((smallBaseChange B S hS r₁ hrep₁).obj U))) =
+          a₂.1 (op ((smallBaseChange B S hS r₂ hrep₂).obj U))) :
     (retractionPushforward B S hS r₁ hrep₁).map
         (Stacks.Cohomology.SiteModules.globalSmul _ a₁ F₁) ≫
         transferMap B S hS r₁ hrep₁ r₂ hrep₂ h hr θ =
@@ -234,17 +235,17 @@ theorem transferMap_comp_globalSmul (θ : (modulePullback B S hS h).obj F₁ ⟶
   refine modules_hom_ext B S hS fun U
     (s : F₁.val.obj (op ((smallBaseChange B S hS r₁ hrep₁).obj U.unop))) => ?_
   have h1 := transferMap_app B S hS r₁ hrep₁ r₂ hrep₂ h hr θ U.unop
-    ((a₁.val (op ((smallBaseChange B S hS r₁ hrep₁).obj U.unop))) • s)
+    ((a₁.1 (op ((smallBaseChange B S hS r₁ hrep₁).obj U.unop))) • s)
   have h2 := transferMap_app B S hS r₁ hrep₁ r₂ hrep₂ h hr θ U.unop s
   have h3 := modulePullbackChartSection_smul B S hS h F₁
     (transferChartDiagram B S hS r₁ hrep₁ r₂ hrep₂ h hr U.unop)
-    (a₁.val (op ((smallBaseChange B S hS r₁ hrep₁).obj U.unop))) s
+    (a₁.1 (op ((smallBaseChange B S hS r₁ hrep₁).obj U.unop))) s
   refine h1.trans ?_
   refine (congrArg (θ.val.app (op ((smallBaseChange B S hS r₂ hrep₂).obj U.unop))) h3).trans ?_
   rw [ha U.unop]
   refine ((θ.val.app (op ((smallBaseChange B S hS r₂ hrep₂).obj U.unop))).hom.map_smul _ _).trans
     ?_
-  exact congrArg (fun x => a₂.val (op ((smallBaseChange B S hS r₂ hrep₂).obj U.unop)) • x) h2.symm
+  exact congrArg (fun x => a₂.1 (op ((smallBaseChange B S hS r₂ hrep₂).obj U.unop)) • x) h2.symm
 
 /-! ### Compatibility with the reductions -/
 
@@ -253,7 +254,7 @@ variable {i₁ : X₀ ⟶ X₁} (hi₁ : i₁ ≫ r₁ = 𝟙 X₀) {i₂ : X₀
 /-- The chart map `U ⟶ U ×_{X₀} X₂` followed by the transfer chart map is the chart map
 `U ⟶ U ×_{X₀} X₁`. -/
 theorem retractionChartMap_comp_transferChartMap (hih : i₂ ≫ h = i₁)
-    (U : SmallEtale B S hS X₀.obj) :
+    (U : SmallEtale B S hS X₀.1) :
     retractionChartMap B S hS r₂ hrep₂ i₂ hi₂ U ≫
         transferChartMap B S hS r₁ hrep₁ r₂ hrep₂ h hr U =
       retractionChartMap B S hS r₁ hrep₁ i₁ hi₁ U := by
@@ -266,11 +267,10 @@ theorem retractionChartMap_comp_transferChartMap (hih : i₂ ≫ h = i₁)
 omit hr in
 /-- Chart sections along two chart diagrams with the same charts and equal vertical maps agree. -/
 theorem modulePullbackChartSection_mk_congr {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (M : Modules.{u, u} B S hS Y.obj Y.property) (U : SmallEtale B S hS X.obj) (V : SmallEtale B S
-        hS Y.obj)
-    (g g' : (SmallEtale.toOver B S hS X.obj).obj U ⟶ (SmallEtale.toOver B S hS Y.obj).obj V)
-    (hc : U.obj.hom ≫ f.hom = yoneda.map g ≫ V.obj.hom)
-    (hc' : U.obj.hom ≫ f.hom = yoneda.map g' ≫ V.obj.hom) (hg : g = g') (s : M.val.obj (op V)) :
+    (M : Modules.{u, u} B S hS Y.1 Y.2) (U : SmallEtale B S hS X.1) (V : SmallEtale B S hS Y.1)
+    (g g' : (SmallEtale.toOver B S hS X.1).obj U ⟶ (SmallEtale.toOver B S hS Y.1).obj V)
+    (hc : U.1.hom ≫ f.hom = yoneda.map g ≫ V.1.hom)
+    (hc' : U.1.hom ≫ f.hom = yoneda.map g' ≫ V.1.hom) (hg : g = g') (s : M.val.obj (op V)) :
     modulePullbackChartSection B S hS f M ⟨U, V, g, hc⟩ s =
       modulePullbackChartSection B S hS f M ⟨U, V, g', hc'⟩ s := by
   subst hg
@@ -280,7 +280,7 @@ theorem modulePullbackChartSection_mk_congr {X Y : AlgebraicSpaces B S hS} (f : 
 `U ⟶ U ×_{X₀} X₁` to the chart section along `U ⟶ U ×_{X₀} X₂` of the chart section along the
 transfer chart map.** -/
 theorem modulePullbackTriangle_hom_app_retractionChartSection (hih : i₂ ≫ h = i₁)
-    (U : SmallEtale B S hS X₀.obj) (F : Modules.{u, u} B S hS X₁.obj X₁.property)
+    (U : SmallEtale B S hS X₀.1) (F : Modules.{u, u} B S hS X₁.1 X₁.2)
     (s : F.val.obj (op ((smallBaseChange B S hS r₁ hrep₁).obj U))) :
     ((modulePullbackTriangle B S hS hih).hom.app F).val.app (op U)
         (modulePullbackChartSection B S hS i₁ F (retractionChartDiagram B S hS r₁ hrep₁ i₁ hi₁ U)
@@ -332,10 +332,10 @@ theorem modulePullbackTriangle_hom_app_retractionChartSection (hih : i₂ ≫ h 
 /-- The transfer to `r₂_*(h^*ℱ₁)` followed by the reduction along `i₂` is the reduction along
 `i₁` followed by any morphism `τ` acting on chart sections as the comparison of Stacks 03LU
 does. -/
-theorem transferUnit_comp_reductionMap_of_app (F₁ : Modules.{u, u} B S hS X₁.obj X₁.property)
+theorem transferUnit_comp_reductionMap_of_app (F₁ : Modules.{u, u} B S hS X₁.1 X₁.2)
     (τ : (modulePullback B S hS i₁).obj F₁ ⟶
       (modulePullback B S hS i₂).obj ((modulePullback B S hS h).obj F₁))
-    (hτ : ∀ (U : SmallEtale B S hS X₀.obj)
+    (hτ : ∀ (U : SmallEtale B S hS X₀.1)
       (s : F₁.val.obj (op ((smallBaseChange B S hS r₁ hrep₁).obj U))),
       τ.val.app (op U) (modulePullbackChartSection B S hS i₁ F₁
           (retractionChartDiagram B S hS r₁ hrep₁ i₁ hi₁ U) s) =
@@ -359,8 +359,7 @@ theorem transferUnit_comp_reductionMap_of_app (F₁ : Modules.{u, u} B S hS X₁
 /-- **The transfer to `r₂_*(h^*ℱ₁)` is compatible with the reductions**: followed by the
 reduction along `i₂` it is the reduction along `i₁` followed by the comparison of Stacks 03LU for
 `i₂ ≫ h = i₁`. -/
-theorem transferUnit_comp_reductionMap (hih : i₂ ≫ h =
-    i₁) (F₁ : Modules.{u, u} B S hS X₁.obj X₁.property) :
+theorem transferUnit_comp_reductionMap (hih : i₂ ≫ h = i₁) (F₁ : Modules.{u, u} B S hS X₁.1 X₁.2) :
     transferUnit B S hS r₁ hrep₁ r₂ hrep₂ h hr F₁ ≫
         reductionMap B S hS r₂ hrep₂ i₂ hi₂ ((modulePullback B S hS h).obj F₁) =
       reductionMap B S hS r₁ hrep₁ i₁ hi₁ F₁ ≫ (modulePullbackTriangle B S hS hih).hom.app F₁ :=

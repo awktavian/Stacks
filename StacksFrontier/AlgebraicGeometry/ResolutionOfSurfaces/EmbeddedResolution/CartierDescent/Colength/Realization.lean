@@ -50,7 +50,7 @@ private theorem mem_map_algebraMap_of_localizedModule_eq_zero {B : Type u} [Comm
   obtain ⟨u, hu⟩ := (IsLocalizedModule.eq_zero_iff p.asIdeal.primeCompl
     (LocalizedModule.mkLinearMap p.asIdeal.primeCompl (B ⧸ J))).mp h
   refine (IsLocalization.algebraMap_mem_map_algebraMap_iff p.asIdeal.primeCompl
-    (Localization.AtPrime p.asIdeal) J b).mpr ⟨(u : B), u.property, ?_⟩
+    (Localization.AtPrime p.asIdeal) J b).mpr ⟨(u : B), u.2, ?_⟩
   have hu' : (u : B) • (Ideal.Quotient.mk J b) = 0 := hu
   rwa [Algebra.smul_def, Ideal.Quotient.algebraMap_eq, ← map_mul,
     Ideal.Quotient.eq_zero_iff_mem] at hu'
@@ -86,7 +86,7 @@ private theorem exists_realizing_and_pow_mul_sub_mem {C : Type u} [CommRing C] (
     intro v hv hsv
     refine mem_map_algebraMap_of_localizedModule_eq_zero Ry v ?_
     have hval := congrFun hγ ⟨v, (hSy v).mpr hv⟩
-    simp only [dite_eq_right hsv] at hval
+    simp only [dif_neg hsv] at hval
     have hsmulq : (Ideal.Quotient.mk Ry (sc ^ k * γ) : C ⧸ Ry) =
         sc ^ k • Ideal.Quotient.mk Ry γ := by
       rw [Algebra.smul_def, Ideal.Quotient.algebraMap_eq, map_mul]
@@ -99,8 +99,8 @@ private theorem exists_realizing_and_pow_mul_sub_mem {C : Type u} [CommRing C] (
     rw [map_sub, map_sub, hlin, sub_self]
   obtain ⟨m, hm⟩ := exists_pow_smul_mem_of_forall_localization Ry sc (b - sc ^ k * γ) hcloc
   refine ⟨γ, m, hm, fun v => ?_⟩
-  have hval := congrFun hγ ⟨(v : PrimeSpectrum C), hSy'le v.property⟩
-  simpa only [dite_eq_left (hSy'mem _ v.property), dite_eq_left v.property] using hval
+  have hval := congrFun hγ ⟨(v : PrimeSpectrum C), hSy'le v.2⟩
+  simpa only [dif_pos (hSy'mem _ v.2), dif_pos v.2] using hval
 
 /-- If `(x ^ d)·J` is the extension of `L` to the chart `S`, every element of `chartIdealSpan L S`
 is `x ^ d` times an element of `J`. -/
@@ -144,7 +144,7 @@ public theorem exists_mem_gluedIdeal_realizing
             (↥C ⧸ Ry)) (Ideal.Quotient.mk Ry γ) = ζ' v) := by
   obtain ⟨β₀, hβ₀⟩ := surjective_pi_localizedModule_quotient Rx Sx hSx ζ
   have hβ₀D : (β₀ : K) ∈ Algebra.adjoin R ({t, s} : Set K) :=
-    adjoin_le_adjoin_pair t s (hB ▸ β₀.property)
+    adjoin_le_adjoin_pair t s (hB ▸ β₀.2)
   obtain ⟨k, hk⟩ := exists_pow_mul_mem_adjoin_symm hts (β₀ : K) hβ₀D
   have hkC : s ^ k * (β₀ : K) ∈ C := by rwa [hC]
   obtain ⟨γ₀, m, hm, hγ₀⟩ := exists_realizing_and_pow_mul_sub_mem Ry Sy Sy' hSy hSy'le
@@ -189,7 +189,7 @@ public theorem exists_mem_gluedIdeal_realizing
     exact exists_eq_mul_pow_of_mem_chartIdealSpan L C (algebraMap R ↥C y) d
       (hRy ▸ Ideal.mul_le_left)
   obtain ⟨a, ha, h1, h2⟩ := exists_mem_gluedIdeal_sub_mem hinj hts hxt hx hreg L d
-    (β₀ : K) (γ₀ : K) (hB ▸ β₀.property) (hC ▸ γ₀.property) hIB hIC hbc
+    (β₀ : K) (γ₀ : K) (hB ▸ β₀.2) (hC ▸ γ₀.2) hIB hIC hbc
   rw [← hB, ← hC] at ha
   rw [← hB] at h1
   rw [← hC] at h2

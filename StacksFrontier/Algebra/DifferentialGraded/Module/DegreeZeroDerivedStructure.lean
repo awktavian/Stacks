@@ -110,9 +110,9 @@ instance degreeZeroComponentFunctor_linear :
   map_smul {_ N} f r := by
     ext n x
     apply Subtype.ext
-    have h : oppositeEquiv R S A (algebraMap R A r) • (f.toFun x.val) = r • f.toFun x.val := by
+    have h : oppositeEquiv R S A (algebraMap R A r) • (f.toFun x.1) = r • f.toFun x.1 := by
       rw [oppositeEquiv_algebraMap]
-      exact op_algebraMap_smul (degreeZero R S) N r (f.toFun x.val)
+      exact op_algebraMap_smul (degreeZero R S) N r (f.toFun x.1)
     exact h.symm
 
 section Derived

@@ -97,7 +97,7 @@ def lfpPart (P : ObjectProperty (Over S)) : ObjectProperty (Over S) :=
 affine open of `S`. -/
 def IsAffineOverAffineOpen : ObjectProperty (Over S) :=
   fun X => IsAffine X.left ∧
-    ∃ (U : S.affineOpens) (g : X.left ⟶ U.val.toScheme), g ≫ U.val.ι = X.hom
+    ∃ (U : S.affineOpens) (g : X.left ⟶ U.1.toScheme), g ≫ U.1.ι = X.hom
 
 /-- The locally-finitely-presented part of `P` is contained in `P`. -/
 lemma lfpPart_le (P : ObjectProperty (Over S)) : lfpPart P ≤ P := fun _ h => h.1
@@ -180,11 +180,11 @@ theorem exists_lfp_limit_of_isAffineOverAffineOpen {P : ObjectProperty (Over S)}
         ∀ l, ∃ Y : Over S, lfpPart P Y ∧ Nonempty (D.obj l ≅ Y) := by
   obtain ⟨hXaff, U, g, hg⟩ := hX
   have : IsAffine X.left := hXaff
-  have hUaff : IsAffine U.val.toScheme := U.property
+  have hUaff : IsAffine U.1.toScheme := U.2
   obtain ⟨Λ, _, _, _, D₀, c₀, hc₀, e, b, hDaff, hbfp, hfac⟩ :=
     Stacks.AlgebraicGeometry.Tag05JXGeneral.exists_directedOrder_affine_limit_presentation g
   let t : D₀ ⟶ (Functor.const Λᵒᵖ).obj S :=
-    { app l := b.app l ≫ U.val.ι
+    { app l := b.app l ≫ U.1.ι
       naturality := by
         intro l m h
         have hb := b.naturality h
@@ -195,21 +195,21 @@ theorem exists_lfp_limit_of_isAffineOverAffineOpen {P : ObjectProperty (Over S)}
     intro l
     have h1 : e.inv ≫ g = c₀.π.app l ≫ b.app l := by
       rw [hfac l, ← Category.assoc, e.inv_hom_id, Category.id_comp]
-    change c₀.π.app l ≫ b.app l ≫ U.val.ι = e.inv ≫ X.hom
+    show c₀.π.app l ≫ b.app l ≫ U.1.ι = e.inv ≫ X.hom
     rw [← Category.assoc, ← h1, Category.assoc, hg]
   refine ⟨Λ, inferInstance, inferInstance, inferInstance, Over.lift D₀ t,
     Over.liftCone D₀ t c₀ p hp, Over.isLimitLiftCone D₀ t c₀ p hp hc₀,
     Over.isoMk e.symm rfl, hDaff, fun l => ?_⟩
   have hDl : IsAffine (D₀.obj l) := hDaff l
-  let gl : D₀.obj l ⟶ U.val.toScheme := b.app l
+  let gl : D₀.obj l ⟶ U.1.toScheme := b.app l
   have hglaff : IsAffineHom gl := isAffineHom_of_isAffine gl
   have hbl : LocallyOfFinitePresentation gl := hbfp l
   obtain ⟨Y, hPY, ⟨i⟩⟩ := hP U (D₀.obj l) gl (hDaff l) ⟨hbfp l, inferInstance, inferInstance⟩
   refine ⟨Y, ⟨hPY, ?_⟩, ⟨i⟩⟩
-  have hw : i.inv.left ≫ (Over.mk (gl ≫ U.val.ι)).hom = Y.hom := Over.w i.inv
+  have hw : i.inv.left ≫ (Over.mk (gl ≫ U.1.ι)).hom = Y.hom := Over.w i.inv
   have hiso : IsIso i.inv.left := inferInstanceAs (IsIso ((Over.forget S).map i.inv))
   rw [← hw]
-  exact inferInstanceAs (LocallyOfFinitePresentation (i.inv.left ≫ gl ≫ U.val.ι))
+  exact inferInstanceAs (LocallyOfFinitePresentation (i.inv.left ≫ gl ≫ U.1.ι))
 
 /-- The presentation, with the approximating objects taken inside the subcategory: an affine
 object of `Sch/S` lying over an affine open of `S` is a directed inverse limit of affine objects
@@ -230,7 +230,7 @@ theorem exists_lfpPresentation {P : ObjectProperty (Over S)}
     (IsLimit.postcomposeHomEquiv α c₁).symm hc₁, ci, fun l => ?_⟩
   have : IsAffine (D₁.obj l).left := hDaff l
   have eiso : (Y l).left ≅ (D₁.obj l).left := ((Over.forget S).mapIso (e l)).symm
-  change IsAffine (Y l).left
+  show IsAffine (Y l).left
   exact IsAffine.of_isIso eiso.hom
 
 /-! ### Cofinality of a presentation in the index category of the colimit -/

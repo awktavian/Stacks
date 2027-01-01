@@ -42,10 +42,6 @@ pairing `(a, c) ↦ a ⊠ c` exhibits `Hom(K ⊠ M, K' ⊠ M')` as the tensor pr
 * [Stacks Project, Tag 0FLQ](https://stacks.math.columbia.edu/tag/0FLQ)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(𝒪_X)` for a scheme.
@@ -302,7 +298,7 @@ theorem boxSheafHomMapTargetNaturality : BoxSheafHomMapTargetNaturality k X Y :=
   fun K K' M M' φ ψ =>
     Stacks.Cohomology.DerivedKunnethExt.boxSheafHomMap_naturality_target
       (pullback.fst X.hom Y.hom).toLRSHom.toShHom (pullback.snd X.hom Y.hom).toLRSHom.toShHom
-      K M (K'' := K') (M'' := M') φ ψ
+      K M φ ψ
 
 /-- **The unit case of the pure-tensor law**: the class of the identity of `K ⊠ M` is the image
 of `[𝟙_K] ⊗ [𝟙_M]`. -/
@@ -390,8 +386,7 @@ theorem transposeClassHom_injective (V : Over (Spec (.of k)))
     (N N' : DerivedCategory V.left.Modules)
     (v : structureSheafObj k V ⟶ structureSheafObj k V) [IsIso v] :
     Function.Injective (transposeClassHom k V N N' v) := fun a b hab =>
-  homTranspose_injective k V N N' (a₁ := a) (a₂ := b)
-    ((cancel_epi v).1 ((degreeZeroClassAddEquiv k V _).injective hab))
+  homTranspose_injective k V N N' ((cancel_epi v).1 ((degreeZeroClassAddEquiv k V _).injective hab))
 
 /-! ### The relaxed pure-tensor law: classes of transposes -/
 

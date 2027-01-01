@@ -53,11 +53,11 @@ carrying `L(n P₀)` into `L(n P₁)` for every `n`. There is a constant `γ` su
 `q ^ ν = r²` with `r = p ^ e` and `r > γ² + 3γ + 1`, every finite set `S` of closed points other
 than `P₀` at which `σ y ≡ y ^ (r²)` for every regular `y` has
 `∑_{x ∈ S} deg x + 1 ≤ r² + (2γ + 1) r`. -/
-theorem exists_sum_curveDeg_add_one_le_twisted [Finite k] (pr : ℕ) [Fact pr.Prime] [CharP k pr]
-    (P₀ P₁ : CurvePlace X) (hcl : IsClosed ({P₀.val} : Set X)) (hP₀ : curveDeg k p P₀ = 1)
+theorem exists_sum_curveDeg_add_one_le_twisted [Fintype k] (pr : ℕ) [Fact pr.Prime] [CharP k pr]
+    (P₀ P₁ : CurvePlace X) (hcl : IsClosed ({P₀.1} : Set X)) (hP₀ : curveDeg k p P₀ = 1)
     (hP₁ : curveDeg k p P₁ = 1)
     (hsurj : Function.Surjective fun c : k =>
-      IsLocalRing.residue (X.presheaf.stalk P₀.val) ((fieldToStalk p P₀.val).hom c))
+      IsLocalRing.residue (X.presheaf.stalk P₀.1) ((fieldToStalk p P₀.1).hom c))
     (σ : X.functionField → X.functionField)
     (hσ : ∀ n, ∀ y ∈ poleSpace (curveVal hdvr) P₀ n, σ y ∈ poleSpace (curveVal hdvr) P₁ n) :
     ∃ γ : ℕ, ∀ e : ℕ, γ ^ 2 + 3 * γ + 1 < pr ^ e →
@@ -65,14 +65,13 @@ theorem exists_sum_curveDeg_add_one_le_twisted [Finite k] (pr : ℕ) [Fact pr.Pr
         (∀ P ∈ S, ∀ y : X.functionField, 0 ≤ curveVal hdvr P y →
           ((1 : ℤ) : WithTop ℤ) ≤ curveVal hdvr P (σ y - y ^ (pr ^ e * pr ^ e))) →
         ∑ P ∈ S, curveDeg k p P + 1 ≤ pr ^ e * pr ^ e + (2 * γ + 1) * pr ^ e := by
-  have := Fintype.ofFinite k
   let := functionFieldAlgebra p
   have : CharP X.functionField pr :=
     charP_of_injective_algebraMap (algebraMap k X.functionField).injective pr
   have hD := hasDegreeFormula_curveVal hdvr k p
   have hres : IsResidueRational (k := k) (curveVal hdvr P₀) := by
-    have := hdvr P₀.val P₀.property
-    exact isResidueRational_schemeVal p P₀.property hsurj
+    have := hdvr P₀.1 P₀.2
+    exact isResidueRational_schemeVal p P₀.2 hsurj
   obtain ⟨e₀, a, b, ha, ha0, hae, hb, hb0, hbe⟩ :=
     exists_consecutive_poleOrders hdvr k p P₀ hP₀ hcl
   have hRR := pow_le_natCard_poleSpace hD hP₀ hres e₀ ha ha0 hae hb hb0 hbe
@@ -82,7 +81,7 @@ theorem exists_sum_curveDeg_add_one_le_twisted [Finite k] (pr : ℕ) [Fact pr.Pr
 
 /-- The place `s(P)` of a curve, for an automorphism `s`: an isomorphism preserves coheights. -/
 def placeMap (s : X ≅ X) (P : CurvePlace X) : CurvePlace X :=
-  ⟨s.hom.base P.val, (coheight_eq_of_isOpenImmersion s.hom).trans P.property⟩
+  ⟨s.hom.base P.1, (coheight_eq_of_isOpenImmersion s.hom).trans P.2⟩
 
 /-- **An automorphism moves valuations.** For an automorphism `s` of `X` and the induced
 automorphism `σ` of the function field, `ord_{s(P)}(σ f) = ord_P(f)`. -/
@@ -94,7 +93,7 @@ theorem curveVal_placeMap (s : X ≅ X) (P : CurvePlace X) (f : X.functionField)
   have hσf : Stacks.Chow.functionFieldRingEquivOfIso s f ≠ 0 :=
     (map_ne_zero_iff _ (Stacks.Chow.functionFieldRingEquivOfIso s).injective).2 hf
   rw [← coe_ordZ hσf, ← coe_ordZ hf, ordZ_curveVal, ordZ_curveVal]
-  exact congrArg _ (Stacks.Chow.ord_functionFieldRingEquivOfIso s f P.val)
+  exact congrArg _ (Stacks.Chow.ord_functionFieldRingEquivOfIso s f P.1)
 
 /-- **An automorphism moves Riemann–Roch spaces.** The automorphism `σ` of the function field
 induced by an automorphism `s` of `X` carries `L(n P₀)` into `L(n s(P₀))`. This is the hypothesis
@@ -106,8 +105,8 @@ theorem mapsTo_poleSpace_placeMap (s : X ≅ X) (P₀ : CurvePlace X) (n : ℕ) 
   refine ⟨(curveVal_placeMap hdvr s P₀ y).symm ▸ hy.1, fun P hP => ?_⟩
   have hPeq : P = placeMap s (placeMap s.symm P) := by
     refine Subtype.ext ?_
-    have h := congrArg (fun g : X ⟶ X => g.base P.val) s.inv_hom_id
-    simp [placeMap]
+    have h := congrArg (fun g : X ⟶ X => g.base P.1) s.inv_hom_id
+    simpa [placeMap] using h.symm
   have hne : placeMap s.symm P ≠ P₀ := by
     intro h
     exact hP (hPeq.trans (congrArg (placeMap s) h))
@@ -206,7 +205,7 @@ theorem sum_ncard_twisted_le_card_mul {H X' : Type*} [Group H] [Fintype H] [MulA
   -- every twisted point lies over a fixed point downstairs
   have hmaps : ∀ σ : H, ∀ w, F w = σ • w → ρ w ∈ {x | F' x = x} := by
     intro σ w hw
-    change F' (ρ w) = ρ w
+    show F' (ρ w) = ρ w
     rw [← hρF, hw, hρH]
   have hPfin : (ρ ⁻¹' {x | F' x = x}).Finite := hD.preimage' fun x _ => (hfib x).1
   set P := hPfin.toFinset
@@ -229,7 +228,7 @@ theorem sum_ncard_twisted_le_card_mul {H X' : Type*} [Group H] [Fintype H] [MulA
             ↑(s.filter fun a => ρ a.2 = x) := by
           rintro ⟨σ, w⟩ ha ⟨σ', w'⟩ ha' (hww' : w = w')
           subst hww'
-          simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_sigma, Finset.mem_univ,
+          simp only [Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_sigma, Finset.mem_univ,
             true_and, A, Finset.mem_filter, s] at ha ha'
           have h1 : σ⁻¹ * σ' = 1 := by
             refine hfree _ w ?_

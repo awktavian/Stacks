@@ -183,11 +183,11 @@ theorem exists_canonicalCompactSupportLefschetzNumber_descentSheaf_eq_zero
     have he : IsIdempotentElem (e i) := hCOI.idem i
     have hc : ∀ x : Λ, x * e i = e i * x := hcen i
     have hfr : (fixProj (e i) hc he).comp (fixPart (M := M) (e i) hc).subtype = LinearMap.id :=
-      LinearMap.ext fun x => Subtype.ext ((mem_fixPart (e i) hc).1 x.property)
+      LinearMap.ext fun x => Subtype.ext ((mem_fixPart (e i) hc).1 x.2)
     have hkr : (killProj (e i) hc he).comp (killPart (M := M) (e i) hc).subtype = LinearMap.id :=
       LinearMap.ext fun x => Subtype.ext (by
-        change (x : M) - e i • (x : M) = x
-        rw [(mem_killPart (e i) hc).1 x.property, sub_zero])
+        show (x : M) - e i • (x : M) = x
+        rw [(mem_killPart (e i) hc).1 x.2, sub_zero])
     obtain ⟨_, _⟩ := projective_finite_of_comp_eq_id hfr
     obtain ⟨_, _⟩ := projective_finite_of_comp_eq_id hkr
     obtain ⟨h₁, hz₁⟩ : ∃ h₁ : StacksDraft.Perfect.IsPerfect (DerivedCategory.Plus.ι.obj
@@ -202,8 +202,8 @@ theorem exists_canonicalCompactSupportLefschetzNumber_descentSheaf_eq_zero
       by_cases hei : e i = 0
       · have key : ∀ y : M, e i • y = 0 := fun y => by rw [hei, zero_smul]
         have : Subsingleton (fixPart (M := M) (e i) hc) := ⟨fun x y => Subtype.ext
-          ((((mem_fixPart (e i) hc).1 x.property).symm.trans (key x)).trans
-            (((mem_fixPart (e i) hc).1 y.property).symm.trans (key y)).symm)⟩
+          ((((mem_fixPart (e i) hc).1 x.2).symm.trans (key x)).trans
+            (((mem_fixPart (e i) hc).1 y.2).symm.trans (key y)).symm)⟩
         exact exists_canonicalCompactSupportLefschetzNumber_eq_zero_of_isZero J kbar p q hcard _
           (isZero_descentSheaf G Λ _ _)
       · have : Fact (ℓ i).Prime := ⟨hprime i⟩
@@ -213,7 +213,7 @@ theorem exists_canonicalCompactSupportLefschetzNumber_descentSheaf_eq_zero
           intro hdvd
           exact hℓp ((Nat.prime_dvd_prime_iff_eq (Fact.out : p.Prime) (hprime i)).1 hdvd).symm
         have heM : ∀ x : fixPart (M := M) (e i) hc, e i • x = x :=
-          fun x => Subtype.ext ((mem_fixPart (e i) hc).1 x.property)
+          fun x => Subtype.ext ((mem_fixPart (e i) hc).1 x.2)
         have : NeZero (ℓ i ^ descentExponent (a i) (H := H)) :=
           ⟨pow_ne_zero _ (hprime i).ne_zero⟩
         let := descentZModModule (H := H) (ℓ i) (a i) (e i) (hkill i) heM
@@ -234,7 +234,7 @@ theorem exists_canonicalCompactSupportLefschetzNumber_descentSheaf_eq_zero
     obtain ⟨h₃, hz₃⟩ := ih (killPart (M := M) (e i) hc) (killRep ρ (e i) hc) fun x =>
       Subtype.ext (by
         have h1 := hM (x : M)
-        rwa [Finset.sum_insert hi, add_smul, (mem_killPart (e i) hc).1 x.property, zero_add] at h1)
+        rwa [Finset.sum_insert hi, add_smul, (mem_killPart (e i) hc).1 x.2, zero_add] at h1)
     obtain ⟨h₂, hsum⟩ := canonicalCompactSupportLefschetzNumber_descentSheaf_eq_add J kbar p q
       hcard G ρ (e i) hc he h₁ h₃
     exact ⟨h₂, hsum.trans (by rw [hz₁, hz₃, add_zero])⟩

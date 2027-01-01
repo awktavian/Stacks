@@ -31,18 +31,6 @@ across equivalences, the cohomology by
 * `AlgebraicGeometry.BigFppfSpaceSite.homologyIn_good_derivedPullback_of_locallyGood`.
 -/
 
-attribute [local instance]
-  AlgebraicGeometry.BigEtaleSpaceSite.hasLeftDerivedFunctor_spacesEtaleRestriction
-attribute [local instance]
-  AlgebraicGeometry.BigEtaleSpaceSite.isEquivalence_sliceRingedSiteHom_pushforwardTopos
-attribute [local instance]
-  AlgebraicGeometry.BigFppfSpaceSite.fppfToBigEtaleRingedHom_u_isEquivalence
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
@@ -169,7 +157,7 @@ theorem isZero_moduleCohomology_bigEtale_of_slice {X' : E.Spaces}
       (RingedSite.ringedTopos.{u + 1, u + 1, u + 1} (E.bigEtaleRingedSite X')).O)
         (Opposite.op V)).Additive := by
     dsimp [SheafOfModules.evaluation]; infer_instance
-  change IsZero (((SheafOfModules.evaluation.{u + 1} (Stacks.SheafOfModules.Tensor.ringSheaf
+  show IsZero (((SheafOfModules.evaluation (Stacks.SheafOfModules.Tensor.ringSheaf
       (RingedSite.ringedTopos.{u + 1, u + 1, u + 1} (E.bigEtaleRingedSite X')).O)
         (Opposite.op V)).rightDerived (p + 1)).obj G)
   have : HasExt.{u + 1} (SheafOfModules.{u + 1} (Stacks.SheafOfModules.Tensor.ringSheaf
@@ -197,37 +185,6 @@ private noncomputable def pullbackToposCompEqIso {A B₁ B₂ C : RingedSite.{u 
     eqToIso (congrArg (fun φ ↦ φ.toRingedToposSiteHom.pullbackTopos) h) ≪≫
     (RingedToposSiteHom.pullbackToposCompIso.{u + 1} _ _).symm
 
-/-- **The localization of `ε_X` at an étale chart, followed by the slice identification of the
-big étale site, is the slice identification of the big fppf site followed by `ε` of the chart**,
-for a big étale site given by its fields with `T.schemeSite` as its fppf site. Both structure maps
-are identities on sections. -/
-theorem localized_comp_sliceRingedSiteHom_etaleChart {X : T.Spaces} (e1 : _) (e2 : _) (e4 : _)
-    (e5 : _) (e6 : _) (e7 : _) (e8 : _) (e9 : _) (e10 : _) (e11 : _) (e12 : _) (e13 : _)
-    (W₀ : Space.SpacesEtale T.schemeSite S T.scheme_mem X) :
-    ((fppfToBigEtaleRingedHom T
-        (BigEtaleSpaceSite.mk e1 e2 T.schemeSite e4 e5 e6 e7 e8 e9 e10 e11 e12 e13)
-        rfl X).localized
-      (etaleChart T
-        (BigEtaleSpaceSite.mk e1 e2 T.schemeSite e4 e5 e6 e7 e8 e9 e10 e11 e12 e13)
-        rfl W₀).obj).comp
-      (BigEtaleSpaceSite.sliceRingedSiteHom
-        (BigEtaleSpaceSite.mk e1 e2 T.schemeSite e4 e5 e6 e7 e8 e9 e10 e11 e12 e13)
-        (etaleChart T
-          (BigEtaleSpaceSite.mk e1 e2 T.schemeSite e4 e5 e6 e7 e8 e9 e10 e11 e12 e13)
-          rfl W₀).obj) =
-    (BigFppfSpaceSite.sliceRingedSiteHom T
-      ((fppfToBigEtaleRingedHom T
-        (BigEtaleSpaceSite.mk e1 e2 T.schemeSite e4 e5 e6 e7 e8 e9 e10 e11 e12 e13)
-        rfl X).u.obj (etaleChart T
-          (BigEtaleSpaceSite.mk e1 e2 T.schemeSite e4 e5 e6 e7 e8 e9 e10 e11 e12 e13)
-          rfl W₀).obj)).comp
-      (fppfToBigEtaleRingedHom T
-        (BigEtaleSpaceSite.mk e1 e2 T.schemeSite e4 e5 e6 e7 e8 e9 e10 e11 e12 e13)
-        rfl W₀.obj.left) := by
-  refine RingedSite.Hom.ext_of_heq _ _ rfl (heq_of_eq ?_)
-  ext V x
-  rfl
-
 /-- **The localized unit at an étale chart is the unit of `ε` of the chart**, through the
 slice identifications: the unit of the localization of `ε_X` at the chart `W` is invertible at
 `e_B^*N` exactly when the unit of `ε_{W.left}` is invertible at `N`. -/
@@ -246,8 +203,29 @@ theorem isIso_localized_unit_iff {X : T.Spaces}
   | mk e1 e2 e3 e4 e5 e6 e7 e8 e9 e10 e11 e12 e13 =>
     change T.schemeSite = e3 at h
     cases h
-    have hsq := localized_comp_sliceRingedSiteHom_etaleChart e1 e2 e4 e5 e6 e7 e8 e9 e10 e11 e12 e13
-      W₀
+    have hsq : ((fppfToBigEtaleRingedHom T
+          (BigEtaleSpaceSite.mk e1 e2 T.schemeSite e4 e5 e6 e7 e8 e9 e10 e11 e12 e13)
+          rfl X).localized
+        (etaleChart T
+          (BigEtaleSpaceSite.mk e1 e2 T.schemeSite e4 e5 e6 e7 e8 e9 e10 e11 e12 e13)
+          rfl W₀).obj).comp
+        (BigEtaleSpaceSite.sliceRingedSiteHom
+          (BigEtaleSpaceSite.mk e1 e2 T.schemeSite e4 e5 e6 e7 e8 e9 e10 e11 e12 e13)
+          (etaleChart T
+            (BigEtaleSpaceSite.mk e1 e2 T.schemeSite e4 e5 e6 e7 e8 e9 e10 e11 e12 e13)
+            rfl W₀).obj) =
+      (BigFppfSpaceSite.sliceRingedSiteHom T
+        ((fppfToBigEtaleRingedHom T
+          (BigEtaleSpaceSite.mk e1 e2 T.schemeSite e4 e5 e6 e7 e8 e9 e10 e11 e12 e13)
+          rfl X).u.obj (etaleChart T
+            (BigEtaleSpaceSite.mk e1 e2 T.schemeSite e4 e5 e6 e7 e8 e9 e10 e11 e12 e13)
+            rfl W₀).obj)).comp
+        (fppfToBigEtaleRingedHom T
+          (BigEtaleSpaceSite.mk e1 e2 T.schemeSite e4 e5 e6 e7 e8 e9 e10 e11 e12 e13)
+          rfl W₀.obj.left) := by
+      refine RingedSite.Hom.ext_of_heq _ _ rfl (heq_of_eq ?_)
+      ext V x
+      rfl
     have := BigEtaleSpaceSite.isEquivalence_sliceRingedSiteHom_pullbackTopos
       (BigEtaleSpaceSite.mk e1 e2 T.schemeSite e4 e5 e6 e7 e8 e9 e10 e11 e12 e13)
       (etaleChart T
@@ -310,8 +288,10 @@ theorem nonempty_fppfSlice_pullback_iso {X : T.Spaces}
         (BigEtaleSpaceSite.sliceRingedSiteHom E (etaleChart T E rfl W₀).obj) =
       (BigFppfSpaceSite.sliceRingedSiteHom T
         ((fppfToBigEtaleRingedHom T E rfl X).u.obj (etaleChart T E rfl W₀).obj)).comp
-        (fppfToBigEtaleRingedHom T E rfl W₀.obj.left) :=
-      localized_comp_sliceRingedSiteHom_etaleChart e1 e2 e4 e5 e6 e7 e8 e9 e10 e11 e12 e13 W₀
+        (fppfToBigEtaleRingedHom T E rfl W₀.obj.left) := by
+      refine RingedSite.Hom.ext_of_heq _ _ rfl (heq_of_eq ?_)
+      ext V x
+      rfl
     let Φ := pullbackToposCompEqIso hsq
     have hQ := BigFppfSpaceSite.isEquivalence_sliceRingedSiteHom_pullbackTopos T
       ((fppfToBigEtaleRingedHom T E rfl X).u.obj (etaleChart T E rfl W₀).obj)
@@ -384,7 +364,7 @@ theorem isZero_moduleCohomology_bigFppf_of_slice {X' : T.Spaces}
       (RingedSite.ringedTopos.{u + 1, u + 1, u + 1} (bigFppfRingedSite T X')).O)
         (Opposite.op V)).Additive := by
     dsimp [SheafOfModules.evaluation]; infer_instance
-  change IsZero (((SheafOfModules.evaluation.{u + 1} (Stacks.SheafOfModules.Tensor.ringSheaf
+  show IsZero (((SheafOfModules.evaluation (Stacks.SheafOfModules.Tensor.ringSheaf
       (RingedSite.ringedTopos.{u + 1, u + 1, u + 1} (bigFppfRingedSite T X')).O)
         (Opposite.op V)).rightDerived (p + 1)).obj G)
   have : HasExt.{u + 1} (SheafOfModules.{u + 1} (Stacks.SheafOfModules.Tensor.ringSheaf
@@ -409,8 +389,7 @@ theorem isZero_moduleCohomology_bigFppf_of_slice {X' : T.Spaces}
 theorem exists_preZeroHypercover_of_generate_mem {C : Type (u + 1)} [Category.{u + 1} C]
     {J : GrothendieckTopology C} {U : C} {R : Presieve U} (hR : Sieve.generate R ∈ J U) :
     ∃ 𝒰 : PreZeroHypercover.{u + 1} U, 𝒰.sieve₀ ∈ J U ∧ ∀ i, ∃ g : 𝒰.X i ⟶ U, R g := by
-  refine ⟨⟨Σ V : C, {g : V ⟶ U // R g}, fun i ↦ i.1, fun i ↦ i.2.val⟩, ?_,
-      fun i ↦ ⟨i.2.val, i.2.property⟩⟩
+  refine ⟨⟨Σ V : C, {g : V ⟶ U // R g}, fun i ↦ i.1, fun i ↦ i.2.1⟩, ?_, fun i ↦ ⟨i.2.1, i.2.2⟩⟩
   refine J.superset_covering ?_ hR
   rw [Sieve.generate_le_iff]
   intro V g hg
@@ -501,7 +480,7 @@ theorem coversTop_etaleChart (X : T.Spaces) :
     (E.bigEtaleTopology (etaleSpace T E h X)).CoversTop
       (fun i : {W₀ : Space.SpacesEtale T.schemeSite S T.scheme_mem X //
         Space.SpacesEtale.IsAffineScheme T.schemeSite S T.scheme_mem X W₀} ↦
-          (etaleChart T E h i.val).obj) := by
+          (etaleChart T E h i.1).obj) := by
   cases E with
   | mk e1 e2 e3 e4 e5 e6 e7 e8 e9 e10 e11 e12 e13 =>
     change T.schemeSite = e3 at h
@@ -601,8 +580,7 @@ theorem homologyIn_good_derivedPullback_of_locallyGood {X : T.Spaces}
   · refine (fppfToBigEtaleRingedHom T E h X).isIso_unit_app_of_coversTop
       (coversTop_etaleChart X) _ (fun i ↦ ?_)
     exact (RingedSite.Hom.isIso_pullbackPushforwardAdjunctionTopos_unit_app_iff _ _).2
-      (isIso_localized_unit_of_locallyGood _ i.val
-          (locallyGood_sliceHomology hloc K hK q i.val i.property))
+      (isIso_localized_unit_of_locallyGood _ i.1 (locallyGood_sliceHomology hloc K hK q i.1 i.2))
   · obtain ⟨hVa, W₀, hW₀, ⟨g⟩⟩ := hV
     have : (fppfToBigEtaleRingedHom T E h X).u.IsEquivalence :=
       fppfToBigEtaleRingedHom_u_isEquivalence (T := T) (X := X) E h

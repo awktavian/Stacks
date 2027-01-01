@@ -96,6 +96,10 @@ which the four loci can be evaluated on the actual inverse image of modules.
 
 @[expose] public noncomputable section
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
+
 open CategoryTheory CategoryTheory.Limits
 
 universe u
@@ -471,9 +475,9 @@ structure AffineAdjointData where
   /-- The affine morphism presenting the target module as a direct image. -/
   i : Z ⟶ X
   /-- The source module of the map of Stacks 083F. -/
-  F : Modules.{u, u} B S hS X.obj X.property
+  F : Modules.{u, u} B S hS X.1 X.2
   /-- The module on the affine source whose direct image is the target module. -/
-  H : Modules.{u, u} B S hS Z.obj Z.property
+  H : Modules.{u, u} B S hS Z.1 Z.2
   /-- The source module is quasi-coherent. -/
   quasicoherent_F : F.IsQuasicoherentOnSite
   /-- The presenting module is quasi-coherent. -/
@@ -586,13 +590,13 @@ theorem isZeroAt_adjointSituation_iff (T : (A.sourceSituation hqcH).SchemesOver)
     have haw : a.hom ≫ w = 0 :=
       (congrArg (fun t => a.hom ≫ t) hwz).trans comp_zero
     have hzb : z ≫ b.hom = 0 := hadj.trans (hequiv.2 haw)
-    exact (Iso.cancel_iso_hom_right _ _ b).1 (hzb.trans zero_comp.symm)
+    exact (cancel_mono b.hom).1 (hzb.trans zero_comp.symm)
   · intro h
     have hz0 : z = 0 := h
     have hzb : z ≫ b.hom = 0 :=
       (congrArg (fun t => t ≫ b.hom) hz0).trans zero_comp
     have haw : a.hom ≫ w = 0 := hequiv.1 (hadj.symm.trans hzb)
-    exact (Iso.cancel_iso_hom_left a _ _).1 (haw.trans comp_zero.symm)
+    exact (cancel_epi a.hom).1 (haw.trans comp_zero.symm)
 
 /-- **Stacks 0CW7, part (1)**: `F_{v,zero} = F_{u,zero}`. -/
 @[stacks 0CW7 "part (1)"]
@@ -653,7 +657,6 @@ theorem isSurjectiveAt_adjointSituation_iff (T : (A.sourceSituation hqcH).Scheme
     exact (@epi_comp_iff_of_epi _ _ _ _ _ _ hunit _).symm
   have h2 : Epi (a.hom ≫ w) ↔ Epi ((modulePushforward B S hS iT).map (a.hom ≫ w)) :=
     (Functor.epi_map_iff_epi (modulePushforward B S hS iT) (a.hom ≫ w)).symm
-  have : Epi a.hom := @IsIso.epi_of_iso _ _ _ _ a.hom (Iso.isIso_hom a)
   have h1 : Epi w ↔ Epi (a.hom ≫ w) := (epi_comp_iff_of_epi a.hom w).symm
   exact h1.trans (h2.trans (h3.trans h4))
 

@@ -78,7 +78,7 @@ namespace AlgebraicGeometry
 as a continuous map to the Sierpiński space. -/
 private noncomputable def openCharacteristicMap
     {X Y : Scheme.{u}} (f : X ⟶ Y) (V : Y.Opens) : C(X, Prop) :=
-  ⟨fun x => f.base x ∈ V, continuous_Prop.mpr (V.is_open'.preimage f.continuous)⟩
+  ⟨fun x => f.base x ∈ V, continuous_Prop.mpr (V.2.preimage f.continuous)⟩
 
 /-- The classifying map of an open subscheme `V` of an `S`-scheme `U`: a point of `U` over a
 test object of the site is sent to the open subset of that object on which it lands in
@@ -260,7 +260,7 @@ private theorem openCharacteristicNatTrans_groupoid_compatible
     (openCharacteristicMap (r ≫ G.target).left W) x
   change ((r ≫ G.source).left x ∈ W) =
     ((r ≫ G.target).left x ∈ W)
-  have hpoint := congrArg (fun A : Set G.arrows.left => r.left x ∈ A) hEq
+  have hpoint := congrArg (fun A : Set G.arrows.left => A (r.left x)) hEq
   change (G.source.left.base (r.left.base x) ∈ W) =
     (G.target.left.base (r.left.base x) ∈ W) at hpoint
   simpa only [Over.comp_left, Scheme.Hom.comp_apply] using hpoint
@@ -398,7 +398,7 @@ theorem isOpenImmersion_restrictionQuotientMap_of_open_image
         ((Over.post B.inclusion).op.whiskerLeft (yoneda.map k)))) :
     Space.IsOpenImmersion B S hS
       (restrictionQuotientMap (BigFppfOver.topology B S hS) (Over.post B.inclusion) G g
-        (restrict G g)).hom := by
+        (restrict G g)).1 := by
   let J := BigFppfOver.topology B S hS
   let F : BigFppfOver B S hS ⥤ Over S := Over.post (X := B.obj hS) B.inclusion
   let jG := groupoidPreRelation G
@@ -910,7 +910,7 @@ theorem isOpenImmersion_restrictionQuotientMap_of_isInvariantSet
     (hi : IsInvariantSet G (Set.range i.left.base)) :
     Space.IsOpenImmersion B S hS
       (restrictionQuotientMap (BigFppfOver.topology B S hS) (Over.post B.inclusion) G i
-        (restrict G i)).hom := by
+        (restrict G i)).1 := by
   let J := BigFppfOver.topology B S hS
   let F : BigFppfOver B S hS ⥤ Over S := Over.post (X := B.obj hS) B.inclusion
   let k := invariantReachFactor G i hi

@@ -106,21 +106,21 @@ variable {r : ℕ} {𝒜 : Type u} [Category.{v} 𝒜] [Preadditive 𝒜] [HasFi
 /-- The degreewise map of alternating Čech complexes induced by a morphism of systems: in degree
 `p` it is the product over the subsets of cardinality `p` of the components of the morphism. -/
 def mapX (α : F ⟶ G) (p : ℤ) : term F p ⟶ term G p :=
-  Limits.Pi.map fun S : Idx r p => α.app S.val
+  Limits.Pi.map fun S : Idx r p => α.app S.1
 
 omit [Preadditive 𝒜] in
 /-- The component at a subset `A` of the degreewise map induced by `α` is the component of `α` at
 `A`. -/
 @[simp]
 theorem mapX_comp_pi (α : F ⟶ G) {p : ℤ} (A : Idx r p) :
-    mapX α p ≫ Pi.π (fun S : Idx r p => G.obj S.val) A =
-      Pi.π (fun S : Idx r p => F.obj S.val) A ≫ α.app A.val :=
+    mapX α p ≫ Pi.π (fun S : Idx r p => G.obj S.1) A =
+      Pi.π (fun S : Idx r p => F.obj S.1) A ≫ α.app A.1 :=
   Limits.Pi.map_π _ _
 
 omit [Preadditive 𝒜] in
 /-- The degreewise map induced by `α` commutes with the projection to the factor indexed by `A`
 followed by the transition map along `A ⊆ W`. -/
-theorem mapX_comp_proj (α : F ⟶ G) {p : ℤ} (A : Idx r p) {W : Finset (Fin r)} (h : A.val ⊆ W) :
+theorem mapX_comp_proj (α : F ⟶ G) {p : ℤ} (A : Idx r p) {W : Finset (Fin r)} (h : A.1 ⊆ W) :
     mapX α p ≫ proj G A h = proj F A h ≫ α.app W := by
   rw [proj, proj, ← Category.assoc, mapX_comp_pi, Category.assoc, Category.assoc, α.naturality]
 
@@ -240,7 +240,7 @@ def koszulScalar (e : Fin r → ℕ) :
     SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)) ⟶
       SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)) :=
   (Stacks.SheafOfModules.globalSectionToEnd ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-      (koszulFamily X f e)).asHom.app
+      (koszulFamily X f e)).app
     (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
 
 /-- On local sections over `U`, `koszulScalar` is multiplication by the monomial
@@ -255,7 +255,7 @@ theorem koszulScalar_comp (e e' : Fin r → ℕ) :
     koszulScalar X f e ≫ koszulScalar X f e' = koszulScalar X f (e + e') := by
   refine SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun U => ?_)
   refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
-  change koszulRingValue X f e' U • (koszulRingValue X f e U • x) =
+  show koszulRingValue X f e' U • (koszulRingValue X f e U • x) =
     koszulRingValue X f (e + e') U • x
   rw [← mul_smul]
   exact congrArg (fun c : ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)).obj.obj U => c • x)
@@ -267,7 +267,7 @@ theorem koszulScalar_zero :
       𝟙 (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))) := by
   refine SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun U => ?_)
   refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
-  change koszulRingValue X f 0 U • x = x
+  show koszulRingValue X f 0 U • x = x
   rw [show koszulRingValue X f 0 U = 1 from koszulValue_zero X f U]
   exact one_smul _ x
 

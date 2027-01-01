@@ -66,7 +66,7 @@ private lemma isSheafOnBasis_of_iso {X : TopCat.{u}} {B : Set (Opens X)}
         ((le_iSup (fun j => ((𝒰 j).obj : Opens X)) i).trans_eq hcov)
         (e.hom.app (op U) t) := by
       intro i
-      change G.map ((basisHom B ((le_iSup (fun j => ((𝒰 j).obj : Opens X)) i).trans_eq hcov)).op)
+      show G.map ((basisHom B ((le_iSup (fun j => ((𝒰 j).obj : Opens X)) i).trans_eq hcov)).op)
           (e.hom.app (op U) s) =
         G.map ((basisHom B ((le_iSup (fun j => ((𝒰 j).obj : Opens X)) i).trans_eq hcov)).op)
           (e.hom.app (op U) t)
@@ -84,7 +84,7 @@ private lemma isSheafOnBasis_of_iso {X : TopCat.{u}} {B : Set (Opens X)}
         G.restrictMap B hVi (e.hom.app (op (𝒰 i)) (s i)) =
           G.restrictMap B hVj (e.hom.app (op (𝒰 j)) (s j)) := by
       intro i j V hVi hVj
-      change G.map (basisHom B hVi).op (e.hom.app (op (𝒰 i)) (s i)) =
+      show G.map (basisHom B hVi).op (e.hom.app (op (𝒰 i)) (s i)) =
         G.map (basisHom B hVj).op (e.hom.app (op (𝒰 j)) (s j))
       rw [← NatTrans.naturality_apply e.hom (basisHom B hVi).op (s i)]
       rw [← NatTrans.naturality_apply e.hom (basisHom B hVj).op (s j)]
@@ -121,7 +121,7 @@ namespace AlgebraicGeometry.Scheme
 
 /-- Regard an affine open as an object of the affine-open basis category. -/
 abbrev affineBasisOpen (X : Scheme.{u}) (U : X.affineOpens) :
-    BasisCat X.affineOpens := ⟨U.val, U.property⟩
+    BasisCat X.affineOpens := ⟨U.1, U.2⟩
 
 section Helpers
 
@@ -135,7 +135,7 @@ private lemma basicOpen_le_iSup_of_mem_span {X : Scheme.{u}} {U : X.Opens}
   have hfrom : hU.fromSpec p = x := by
     simpa [p] using hU.fromSpec_primeIdealOf ⟨x, hxU⟩
   have hpre : p ∈ hU.fromSpec ⁻¹ᵁ X.basicOpen f := by
-    change hU.fromSpec p ∈ X.basicOpen f
+    show hU.fromSpec p ∈ X.basicOpen f
     simpa [hfrom] using hx
   have hp : p ∈ PrimeSpectrum.basicOpen f := by
     rw [hU.fromSpec_preimage_basicOpen'] at hpre
@@ -164,7 +164,7 @@ lemma basisRestrictMap_comp {X : Scheme.{u}} (F : (BasisCat X.affineOpens)ᵒᵖ
     (s : F.obj (op A)) :
     basisRestrictMap X.affineOpens F hBC (basisRestrictMap X.affineOpens F hAB s) =
       basisRestrictMap X.affineOpens F (hBC.trans hAB) s := by
-  change (F.map (basisHom X.affineOpens hAB).op ≫
+  show (F.map (basisHom X.affineOpens hAB).op ≫
       F.map (basisHom X.affineOpens hBC).op) s =
     F.map (basisHom X.affineOpens (hBC.trans hAB)).op s
   rw [← F.map_comp]
@@ -177,14 +177,14 @@ private lemma restrictMap_comp {X : Scheme.{u}} (F : PresheafOnBasis X.affineOpe
       F.restrictMap X.affineOpens (hBC.trans hAB) s :=
   basisRestrictMap_comp F hAB hBC s
 
-private lemma mul_le_left {X : Scheme.{u}} {U : X.affineOpens} (f g : Γ(X, U.val)) :
+private lemma mul_le_left {X : Scheme.{u}} {U : X.affineOpens} (f g : Γ(X, U.1)) :
     (affineBasisOpen X (X.affineBasicOpen (f * g))).obj ≤
       (affineBasisOpen X (X.affineBasicOpen f)).obj := by
   change X.basicOpen (f * g) ≤ X.basicOpen f
   rw [X.basicOpen_mul]
   exact inf_le_left
 
-private lemma mul_le_right {X : Scheme.{u}} {U : X.affineOpens} (f g : Γ(X, U.val)) :
+private lemma mul_le_right {X : Scheme.{u}} {U : X.affineOpens} (f g : Γ(X, U.1)) :
     (affineBasisOpen X (X.affineBasicOpen (f * g))).obj ≤
       (affineBasisOpen X (X.affineBasicOpen g)).obj := by
   change X.basicOpen (f * g) ≤ X.basicOpen g
@@ -198,8 +198,8 @@ private lemma iSup_basicOpen_res {X : Scheme.{u}} {U V : X.Opens} (hVU : V ≤ U
   rw [← inf_iSup_eq]
   exact inf_eq_left.2 hV
 
-private lemma res_basicOpen_le {X : Scheme.{u}} {U V : X.affineOpens} (hVU : V.val ≤ U.val)
-    (f : Γ(X, U.val)) :
+private lemma res_basicOpen_le {X : Scheme.{u}} {U V : X.affineOpens} (hVU : V.1 ≤ U.1)
+    (f : Γ(X, U.1)) :
     (affineBasisOpen X (X.affineBasicOpen (X.presheaf.map (homOfLE hVU).op f))).obj ≤
       (affineBasisOpen X (X.affineBasicOpen f)).obj := by
   change X.basicOpen (X.presheaf.map _ f) ≤ X.basicOpen f
@@ -209,12 +209,12 @@ private lemma res_basicOpen_le {X : Scheme.{u}} {U V : X.affineOpens} (hVU : V.v
 /-- Restricting a compatible family of sections along the basic opens `D(f i)` to a smaller affine
 open `V` gives a compatible family. -/
 private lemma compat_res {X : Scheme.{u}} (F : (BasisCat X.affineOpens)ᵒᵖ ⥤ Type v)
-    {U V : X.affineOpens} (hVU : V.val ≤ U.val) {ι : Type*} (f : ι → Γ(X, U.val))
+    {U V : X.affineOpens} (hVU : V.1 ≤ U.1) {ι : Type*} (f : ι → Γ(X, U.1))
     (s : ∀ i, F.obj (op (affineBasisOpen X (X.affineBasicOpen (f i)))))
     (hcompat : ∀ i j,
       basisRestrictMap X.affineOpens F (mul_le_left (f i) (f j)) (s i) =
         basisRestrictMap X.affineOpens F (mul_le_right (f i) (f j)) (s j))
-    (f' : ι → Γ(X, V.val))
+    (f' : ι → Γ(X, V.1))
     (hle : ∀ i, (affineBasisOpen X (X.affineBasicOpen (f' i))).obj ≤
       (affineBasisOpen X (X.affineBasicOpen (f i))).obj)
     (hf' : f' = fun i => X.presheaf.map (homOfLE hVU).op (f i)) (i j : ι) :
@@ -235,7 +235,7 @@ private lemma compat_res {X : Scheme.{u}} (F : (BasisCat X.affineOpens)ᵒᵖ �
 
 /-- The restrictions of a single section to the basic opens `D(f i)` are compatible. -/
 private lemma compat_single {X : Scheme.{u}} (F : (BasisCat X.affineOpens)ᵒᵖ ⥤ Type v)
-    {U : X.affineOpens} {A : BasisCat X.affineOpens} {ι : Type*} (f : ι → Γ(X, U.val))
+    {U : X.affineOpens} {A : BasisCat X.affineOpens} {ι : Type*} (f : ι → Γ(X, U.1))
     (h : ∀ i, (affineBasisOpen X (X.affineBasicOpen (f i))).obj ≤ A.obj) (a : F.obj (op A))
     (i j : ι) :
     basisRestrictMap X.affineOpens F (mul_le_left (f i) (f j))
@@ -245,8 +245,8 @@ private lemma compat_single {X : Scheme.{u}} (F : (BasisCat X.affineOpens)ᵒᵖ
   simp only [basisRestrictMap_comp]
 
 private def StandardPairProperty (X : Scheme.{u}) (F : PresheafOnBasis X.affineOpens) : Prop :=
-      ∀ (U : X.affineOpens) (f g : Γ(X, U.val))
-        (_hcov : U.val = X.basicOpen f ⊔ X.basicOpen g)
+      ∀ (U : X.affineOpens) (f g : Γ(X, U.1))
+        (_hcov : U.1 = X.basicOpen f ⊔ X.basicOpen g)
         (s : F.obj (op (affineBasisOpen X (X.affineBasicOpen f))))
         (t : F.obj (op (affineBasisOpen X (X.affineBasicOpen g)))),
         (F.restrictMap X.affineOpens
@@ -303,20 +303,20 @@ private lemma isSheafOnBasis_imp_emptyAndPairs (X : Scheme.{u})
         | up b =>
           cases b
           · change x ∈ X.basicOpen f at hb
-            change x ∈ U.val
+            show x ∈ U.1
             exact (X.affineBasicOpen_le f) hb
           · change x ∈ X.basicOpen g at hb
-            change x ∈ U.val
+            show x ∈ U.1
             exact (X.affineBasicOpen_le g) hb
       · intro x hx
-        change x ∈ U.val at hx
+        change x ∈ U.1 at hx
         rw [hcov] at hx
         rcases Opens.mem_sup.mp hx with hx | hx
         · refine Opens.mem_iSup.mpr ⟨ULift.up false, ?_⟩
-          change x ∈ X.basicOpen f
+          show x ∈ X.basicOpen f
           exact hx
         · refine Opens.mem_iSup.mpr ⟨ULift.up true, ?_⟩
-          change x ∈ X.basicOpen g
+          show x ∈ X.basicOpen g
           exact hx
     have key : ∀ (V : BasisCat X.affineOpens) (hVi : V.obj ≤ A.obj) (hVj : V.obj ≤ B.obj),
         F.restrictMap X.affineOpens hVi s = F.restrictMap X.affineOpens hVj t := by
@@ -360,8 +360,8 @@ family of standard opens covering `U`. -/
 lemma finite_basicOpen_glue (X : Scheme.{u})
     (F : (BasisCat X.affineOpens)ᵒᵖ ⥤ Type v)
     (hempty : ∃! _s : F.obj (op (affineBasisOpen X ⟨⊥, isAffineOpen_bot X⟩)), True)
-    (hpair : ∀ (U : X.affineOpens) (f g : Γ(X, U.val))
-      (_hcov : U.val = X.basicOpen f ⊔ X.basicOpen g)
+    (hpair : ∀ (U : X.affineOpens) (f g : Γ(X, U.1))
+      (_hcov : U.1 = X.basicOpen f ⊔ X.basicOpen g)
       (s : F.obj (op (affineBasisOpen X (X.affineBasicOpen f))))
       (t : F.obj (op (affineBasisOpen X (X.affineBasicOpen g)))),
       basisRestrictMap X.affineOpens F
@@ -379,8 +379,8 @@ lemma finite_basicOpen_glue (X : Scheme.{u})
       ∃! r : F.obj (op (affineBasisOpen X U)),
         (basisRestrictMap X.affineOpens F (by exact (X.affineBasicOpen_le f)) r = s) ∧
         (basisRestrictMap X.affineOpens F (by exact (X.affineBasicOpen_le g)) r = t)) :
-    ∀ (U : X.affineOpens) (n : ℕ) (f : Fin n → Γ(X, U.val))
-      (_hcov : (⨆ i, X.basicOpen (f i)) = U.val)
+    ∀ (U : X.affineOpens) (n : ℕ) (f : Fin n → Γ(X, U.1))
+      (_hcov : (⨆ i, X.basicOpen (f i)) = U.1)
       (s : ∀ i : Fin n, F.obj (op (affineBasisOpen X (X.affineBasicOpen (f i)))))
       (_hcompat : ∀ i j,
         basisRestrictMap X.affineOpens F
@@ -403,7 +403,7 @@ lemma finite_basicOpen_glue (X : Scheme.{u})
   induction n generalizing U with
   | zero =>
       intro f hcov s hcompat
-      have hU : U.val = ⊥ := by simpa using hcov.symm
+      have hU : U.1 = ⊥ := by simpa using hcov.symm
       have hEq : U = ⟨⊥, isAffineOpen_bot X⟩ := by
         apply Subtype.ext
         exact hU
@@ -417,37 +417,37 @@ lemma finite_basicOpen_glue (X : Scheme.{u})
   | succ n ih =>
       intro f hcov s hcompat
       have hspan : Ideal.span (Set.range f) = ⊤ := by
-        apply (U.property.iSup_basicOpen_eq_self_iff (s := Set.range f)).mp
+        apply (U.2.iSup_basicOpen_eq_self_iff (s := Set.range f)).mp
         simpa using hcov
-      have hmem : (1 : Γ(X, U.val)) ∈ Ideal.span (Set.range f) := by
+      have hmem : (1 : Γ(X, U.1)) ∈ Ideal.span (Set.range f) := by
         rw [hspan]
         simp
       obtain ⟨c, hc⟩ := Ideal.mem_span_range_iff_exists_fun.mp hmem
-      let g : Γ(X, U.val) := ∑ i : Fin n, c i.succ * f i.succ
+      let g : Γ(X, U.1) := ∑ i : Fin n, c i.succ * f i.succ
       have hdecomp : c 0 * f 0 + g = 1 := by
         have hc' : (∑ i : Fin (n + 1), c i * f i) = 1 := hc
         simpa [g, Fin.sum_univ_succ] using hc'
       have hgspan : g ∈ Ideal.span (Set.range (fun i : Fin n => f i.succ)) := by
-        change (∑ i : Fin n, c i.succ * f i.succ) ∈
+        show (∑ i : Fin n, c i.succ * f i.succ) ∈
           Ideal.span (Set.range (fun i : Fin n => f i.succ))
         apply Submodule.sum_mem
         intro i hi
         exact Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨i, rfl⟩)
       have hDg : X.basicOpen g ≤ ⨆ i : Fin n, X.basicOpen (f i.succ) := by
-        simpa only [iSup_range'] using basicOpen_le_iSup_of_mem_span U.property hgspan
-      have hpairspan : Ideal.span ({f 0, g} : Set Γ(X, U.val)) = ⊤ := by
+        simpa only [iSup_range'] using basicOpen_le_iSup_of_mem_span U.2 hgspan
+      have hpairspan : Ideal.span ({f 0, g} : Set Γ(X, U.1)) = ⊤ := by
         apply (Ideal.eq_top_iff_one _).2
         rw [Ideal.mem_span_pair]
         exact ⟨c 0, 1, by simpa [g] using hdecomp⟩
-      have hpaircov : U.val = X.basicOpen (f 0) ⊔ X.basicOpen g := by
-        have hcov' := (U.property.iSup_basicOpen_eq_self_iff
-          (s := ({f 0, g} : Set Γ(X, U.val)))).2 hpairspan
+      have hpaircov : U.1 = X.basicOpen (f 0) ⊔ X.basicOpen g := by
+        have hcov' := (U.2.iSup_basicOpen_eq_self_iff
+          (s := ({f 0, g} : Set Γ(X, U.1)))).2 hpairspan
         rw [iSup_subtype''] at hcov'
         rw [iSup_pair] at hcov'
         exact hcov'.symm
       let V := X.affineBasicOpen g
-      have hVU : V.val ≤ U.val := X.affineBasicOpen_le g
-      let f' : Fin n → Γ(X, V.val) := fun i =>
+      have hVU : V.1 ≤ U.1 := X.affineBasicOpen_le g
+      let f' : Fin n → Γ(X, V.1) := fun i =>
         X.presheaf.map (CategoryTheory.homOfLE hVU).op (f i.succ)
       let s' : ∀ i, F.obj (op (affineBasisOpen X (X.affineBasicOpen (f' i)))) := fun i =>
         basisRestrictMap X.affineOpens F (res_basicOpen_le hVU (f i.succ)) (s i.succ)
@@ -456,13 +456,13 @@ lemma finite_basicOpen_glue (X : Scheme.{u})
         (fun i => s i.succ) (fun i j => hcompat i.succ j.succ) f'
         (fun i => res_basicOpen_le hVU (f i.succ)) rfl)
       let W := X.affineBasicOpen (f 0 * g)
-      have hWU : W.val ≤ U.val := X.affineBasicOpen_le (f 0 * g)
-      have hWV : W.val ≤ V.val := mul_le_right (f 0) g
-      let q : Fin n → Γ(X, W.val) := fun i =>
+      have hWU : W.1 ≤ U.1 := X.affineBasicOpen_le (f 0 * g)
+      have hWV : W.1 ≤ V.1 := mul_le_right (f 0) g
+      let q : Fin n → Γ(X, W.1) := fun i =>
         X.presheaf.map (CategoryTheory.homOfLE hWU).op (f i.succ)
       let sq : ∀ i, F.obj (op (affineBasisOpen X (X.affineBasicOpen (q i)))) := fun i =>
         basisRestrictMap X.affineOpens F (res_basicOpen_le hWU (f i.succ)) (s i.succ)
-      have hqcov := iSup_basicOpen_res (V := W.val) hWU (fun i : Fin n => f i.succ) (hWV.trans hDg)
+      have hqcov := iSup_basicOpen_res (V := W.1) hWU (fun i : Fin n => f i.succ) (hWV.trans hDg)
       obtain ⟨z, hz, hzu⟩ := ih W q hqcov sq (compat_res F hWU (fun i : Fin n => f i.succ)
         (fun i => s i.succ) (fun i j => hcompat i.succ j.succ) q
         (fun i => res_basicOpen_le hWU (f i.succ)) rfl)
@@ -496,16 +496,16 @@ lemma finite_basicOpen_glue (X : Scheme.{u})
         | zero => simpa using hr.1
         | succ i =>
           let Ui := X.affineBasicOpen (f i.succ)
-          have hUiU : Ui.val ≤ U.val := X.affineBasicOpen_le (f i.succ)
-          let a : Γ(X, Ui.val) :=
+          have hUiU : Ui.1 ≤ U.1 := X.affineBasicOpen_le (f i.succ)
+          let a : Γ(X, Ui.1) :=
             X.presheaf.map (CategoryTheory.homOfLE hUiU).op (f 0)
-          let b : Γ(X, Ui.val) :=
+          let b : Γ(X, Ui.1) :=
             X.presheaf.map (CategoryTheory.homOfLE hUiU).op g
-          have hDa : X.basicOpen a = Ui.val ⊓ X.basicOpen (f 0) :=
+          have hDa : X.basicOpen a = Ui.1 ⊓ X.basicOpen (f 0) :=
             X.basicOpen_res (f 0) (CategoryTheory.homOfLE hUiU).op
-          have hDb : X.basicOpen b = Ui.val ⊓ X.basicOpen g :=
+          have hDb : X.basicOpen b = Ui.1 ⊓ X.basicOpen g :=
             X.basicOpen_res g (CategoryTheory.homOfLE hUiU).op
-          have hcovI : Ui.val = X.basicOpen a ⊔ X.basicOpen b := by
+          have hcovI : Ui.1 = X.basicOpen a ⊔ X.basicOpen b := by
             rw [hDa, hDb, ← inf_sup_left, ← hpaircov]
             exact (inf_eq_left.mpr hUiU).symm
           have hA0 : (affineBasisOpen X (X.affineBasicOpen a)).obj ≤
@@ -564,7 +564,7 @@ private lemma affine_fromSpec_reflect_le {X : Scheme.{u}} {U : X.Opens}
   have hfrom : hU.fromSpec p = x := by
     simpa [p] using hU.fromSpec_primeIdealOf ⟨x, hxU⟩
   have hpreA : p ∈ hU.fromSpec ⁻¹ᵁ A := by
-    change hU.fromSpec p ∈ A
+    show hU.fromSpec p ∈ A
     simpa [hfrom] using hx
   have hpreB : p ∈ hU.fromSpec ⁻¹ᵁ B := hpre hpreA
   change hU.fromSpec p ∈ B at hpreB
@@ -643,8 +643,8 @@ theorem isSheafOnAffineBasis_iff_standardPairs (X : Scheme.{u})
     (F : PresheafOnBasis X.affineOpens) :
     IsSheafOnBasis X.affineOpens F ↔
       ((∃! _s : F.obj (op (affineBasisOpen X ⟨⊥, isAffineOpen_bot X⟩)), True) ∧
-      ∀ (U : X.affineOpens) (f g : Γ(X, U.val))
-        (_hcov : U.val = X.basicOpen f ⊔ X.basicOpen g)
+      ∀ (U : X.affineOpens) (f g : Γ(X, U.1))
+        (_hcov : U.1 = X.basicOpen f ⊔ X.basicOpen g)
         (s : F.obj (op (affineBasisOpen X (X.affineBasicOpen f))))
         (t : F.obj (op (affineBasisOpen X (X.affineBasicOpen g)))),
         (F.restrictMap X.affineOpens
@@ -677,17 +677,17 @@ theorem isSheafOnAffineBasis_iff_standardPairs (X : Scheme.{u})
       exact (hpairs U f g hcov s t).mp hagree
     refine ⟨?_, ?_⟩
     · intro U ι 𝒰 hcov x y hagree
-      let U' : X.affineOpens := ⟨U.obj, U.property⟩
-      have hcover : U'.val ≤ ⨆ i, (𝒰 i).obj := by
-        change U.obj ≤ _
+      let U' : X.affineOpens := ⟨U.obj, U.2⟩
+      have hcover : U'.1 ≤ ⨆ i, (𝒰 i).obj := by
+        show U.obj ≤ _
         rw [← hcov]
       obtain ⟨n, f, a, hfcov, hfsub⟩ :=
-        exists_finite_basicOpen_refinement_affine U'.property (fun i => (𝒰 i).obj) hcover
+        exists_finite_basicOpen_refinement_affine U'.2 (fun i => (𝒰 i).obj) hcover
       let hsub : ∀ j : Fin n,
           (affineBasisOpen X (X.affineBasicOpen (f j))).obj ≤ (𝒰 (a j)).obj := fun j =>
         hfsub j
       let hCiU : ∀ j : ι, (𝒰 j).obj ≤ (affineBasisOpen X U').obj := fun j => by
-        change (𝒰 j).obj ≤ U.obj
+        show (𝒰 j).obj ≤ U.obj
         rw [← hcov]
         exact le_iSup (fun k => (𝒰 k).obj) j
       let hfU : ∀ j : Fin n,
@@ -711,12 +711,12 @@ theorem isSheafOnAffineBasis_iff_standardPairs (X : Scheme.{u})
       exact (hrunique x hx).trans (hrunique y hy).symm
     · intro U ι 𝒰 hcov s hcompat
       classical
-      let U' : X.affineOpens := ⟨U.obj, U.property⟩
-      have hcover : U'.val ≤ ⨆ i, (𝒰 i).obj := by
-        change U.obj ≤ _
+      let U' : X.affineOpens := ⟨U.obj, U.2⟩
+      have hcover : U'.1 ≤ ⨆ i, (𝒰 i).obj := by
+        show U.obj ≤ _
         rw [← hcov]
       obtain ⟨n, f, a, hfcov, hfsub⟩ :=
-        exists_finite_basicOpen_refinement_affine U'.property (fun i => (𝒰 i).obj) hcover
+        exists_finite_basicOpen_refinement_affine U'.2 (fun i => (𝒰 i).obj) hcover
       let t : ∀ j : Fin n,
           F.obj (op (affineBasisOpen X (X.affineBasicOpen (f j)))) := fun j =>
         F.restrictMap X.affineOpens
@@ -735,15 +735,15 @@ theorem isSheafOnAffineBasis_iff_standardPairs (X : Scheme.{u})
         U' n f hfcov t htcompat
       refine ⟨r, ?_⟩
       intro i
-      let Ui : X.affineOpens := ⟨(𝒰 i).obj, (𝒰 i).property⟩
+      let Ui : X.affineOpens := ⟨(𝒰 i).obj, (𝒰 i).2⟩
       have hUiU : (𝒰 i).obj ≤ U.obj := by
         rw [← hcov]
         exact le_iSup (fun j => (𝒰 j).obj) i
       let sUi := F.restrictMap X.affineOpens
         (show (affineBasisOpen X Ui).obj ≤ (affineBasisOpen X U').obj by exact hUiU) r
-      let g : Fin n → Γ(X, Ui.val) := fun j =>
+      let g : Fin n → Γ(X, Ui.1) := fun j =>
         X.presheaf.map (CategoryTheory.homOfLE hUiU).op (f j)
-      have hgcov := iSup_basicOpen_res (V := Ui.val) hUiU f (hUiU.trans hfcov.ge)
+      have hgcov := iSup_basicOpen_res (V := Ui.1) hUiU f (hUiU.trans hfcov.ge)
       let q : ∀ j : Fin n,
           F.obj (op (affineBasisOpen X (X.affineBasicOpen (g j)))) := fun j =>
         F.restrictMap X.affineOpens
@@ -762,7 +762,7 @@ theorem isSheafOnAffineBasis_iff_standardPairs (X : Scheme.{u})
         simp only [sUi, t, q, e, basisRestrictMap_comp] at h1 ⊢
         exact h1.trans (hcompat i (a j) (affineBasisOpen X (X.affineBasicOpen (g j)))
           (X.affineBasicOpen_le (V := Ui) (g j)) (hVf.trans (hfsub j))).symm
-      change sUi = s i
+      show sUi = s i
       exact (hqunique sUi hsUi).trans (hqunique (s i) (fun _ => rfl)).symm
 
 end AlgebraicGeometry.Scheme

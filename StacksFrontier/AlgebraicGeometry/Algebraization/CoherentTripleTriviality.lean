@@ -119,7 +119,7 @@ public theorem nonempty_linearEquiv_ring_of_quotSMulTop (A : Type u) [CommRing A
     (e.extendScalarsOfSurjective (S := A ⧸ Ideal.span {f}) Ideal.Quotient.mk_surjective).symm
   have : Module.FinitePresentation A M := Module.finitePresentation_of_finite A M
   have : Module.Free A M := (Module.free_quotSMulTop_iff_free A M
-    ((ringJacobson_eq_maximalIdeal A).ge hf) hreg).mp
+    (by simpa only [IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top] using hf) hreg).mp
       inferInstance
   let ET : (A ⧸ Ideal.span {f}) ⊗[A] M ≃ₗ[A ⧸ Ideal.span {f}] (A ⧸ Ideal.span {f}) :=
     ((QuotSMulTop.equivQuotTensor f M).symm.trans e).extendScalarsOfSurjective
@@ -163,7 +163,7 @@ public theorem injective_closedFibreMap_of_pushforward (A : Type u) [CommRing A]
     [IsNoetherianRing A] (f : A) (hf : f ∈ maximalIdeal A) (T : CoherentTriple A f)
     [AlgebraicGeometry.SheafOfModules.IsInvertible
       (Stacks.Divisors.puncturedSpectrum A).toScheme.presheaf
-      (Stacks.Divisors.puncturedSpectrum A).toScheme.ringCatSheaf.property T.F]
+      (Stacks.Divisors.puncturedSpectrum A).toScheme.ringCatSheaf.2 T.F]
     (P : PreparedExtension A f T)
     (hP : P.F' = (Scheme.Modules.pushforward (Stacks.Divisors.puncturedSpectrum A).ι).obj T.F)
     (hdepth : 2 ≤ Module.depth A (maximalIdeal A) A) :
@@ -190,10 +190,10 @@ prepared extension are free of rank one and the prepared extension is the struct
 public theorem isTrivial_of_bijective_closedFibreMap (A : Type u) [CommRing A] [IsLocalRing A]
     [IsNoetherianRing A] (f : A) (hf : f ∈ maximalIdeal A) (T : CoherentTriple A f)
     [AlgebraicGeometry.SheafOfModules.IsInvertible (closedFibre A f).presheaf
-      (closedFibre A f).ringCatSheaf.property T.F₀]
+      (closedFibre A f).ringCatSheaf.2 T.F₀]
     (P : PreparedExtension A f T) (hbij : Function.Bijective P.closedFibreMap) :
     Stacks.SheafOfModules.IsTrivial (Stacks.Divisors.puncturedSpectrum A).toScheme.presheaf
-      (Stacks.Divisors.puncturedSpectrum A).toScheme.ringCatSheaf.property T.F := by
+      (Stacks.Divisors.puncturedSpectrum A).toScheme.ringCatSheaf.2 T.F := by
   have := isLocalRing_quotient_span_singleton_of_mem_maximalIdeal hf
   have hcP : _root_.SheafOfModules.IsCoherent P.F' := P.coherent
   have hqcP : P.F'.IsQuasicoherent := isQuasicoherent_of_isCoherent P.F'
@@ -231,12 +231,12 @@ public theorem isIso_closedFibreMap_of_isTrivial (A : Type u) [CommRing A] [IsLo
     [IsNoetherianRing A] (f : A) (hf : f ∈ maximalIdeal A) (hreg : IsRegular f)
     (T : CoherentTriple A f)
     [AlgebraicGeometry.SheafOfModules.IsInvertible (closedFibre A f).presheaf
-      (closedFibre A f).ringCatSheaf.property T.F₀]
+      (closedFibre A f).ringCatSheaf.2 T.F₀]
     (hdepth : 3 ≤ Module.depth A (maximalIdeal A) A) (P : PreparedExtension A f T)
     (hP : P.F' = (Scheme.Modules.pushforward (Stacks.Divisors.puncturedSpectrum A).ι).obj T.F)
     (hT : Stacks.SheafOfModules.IsTrivial
       (Stacks.Divisors.puncturedSpectrum A).toScheme.presheaf
-      (Stacks.Divisors.puncturedSpectrum A).toScheme.ringCatSheaf.property T.F) :
+      (Stacks.Divisors.puncturedSpectrum A).toScheme.ringCatSheaf.2 T.F) :
     IsIso P.closedFibreMap := by
   have := isLocalRing_quotient_span_singleton_of_mem_maximalIdeal hf
   have hd2 : (2 : ℕ∞) ≤ Module.depth A (maximalIdeal A) A :=
@@ -318,13 +318,13 @@ public theorem CoherentTriple.eulerCharacteristic_eq_zero_iff_isTrivial (A : Typ
     (T : CoherentTriple A f)
     [AlgebraicGeometry.SheafOfModules.IsInvertible
       (Stacks.Divisors.puncturedSpectrum A).toScheme.presheaf
-      (Stacks.Divisors.puncturedSpectrum A).toScheme.ringCatSheaf.property T.F]
+      (Stacks.Divisors.puncturedSpectrum A).toScheme.ringCatSheaf.2 T.F]
     [AlgebraicGeometry.SheafOfModules.IsInvertible (closedFibre A f).presheaf
-      (closedFibre A f).ringCatSheaf.property T.F₀]
+      (closedFibre A f).ringCatSheaf.2 T.F₀]
     (hdepth : 3 ≤ Module.depth A (maximalIdeal A) A) :
-    T.eulerCharacteristic = 0 ↔
+    T.eulerCharacteristic hf hreg = 0 ↔
       Stacks.SheafOfModules.IsTrivial (Stacks.Divisors.puncturedSpectrum A).toScheme.presheaf
-        (Stacks.Divisors.puncturedSpectrum A).toScheme.ringCatSheaf.property T.F := by
+        (Stacks.Divisors.puncturedSpectrum A).toScheme.ringCatSheaf.2 T.F := by
   let := puncturedSectionsModule A T.F
   let := puncturedClosedFibreSectionsModule A f
     ((Scheme.Modules.pullback (puncturedClosedFibre A f).ι).obj T.F₀)

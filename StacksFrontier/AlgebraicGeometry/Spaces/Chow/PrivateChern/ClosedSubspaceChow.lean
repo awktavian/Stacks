@@ -51,27 +51,27 @@ variable (D : BaseSpaceDimensionSituation.{u}) {X : D.Ambient} (sX : X ⟶ D.spa
 
 include hX in
 /-- The inclusion of a closed subspace is proper (Stacks 04XZ). -/
-theorem isProper_closedSubspace_ι : IsProper D.site D.base D.base_mem Y.val.ι :=
-  isProper_of_isClosedImmersion D.site D.base D.base_mem Y.property.1 hX.1 Y.val.ι Y.property.2
+theorem isProper_closedSubspace_ι : IsProper D.site D.base D.base_mem Y.1.ι :=
+  isProper_of_isClosedImmersion D.site D.base D.base_mem Y.2.1 hX.1 Y.1.ι Y.2.2
 
 /-- **The pushforward along the inclusion of a closed subspace on Chow homology.** -/
 abbrev closedSubspacePushforwardChow :
-    chowHomology.{u, u + 1} D (Y.val.ι ≫ sX) (isGood_closedSubspace D sX hX Y) →+
+    chowHomology.{u, u + 1} D (Y.1.ι ≫ sX) (isGood_closedSubspace D sX hX Y) →+
       chowHomology.{u, u + 1} D sX hX :=
-  properPushforwardChow.{u, u + 1} D (Y.val.ι ≫ sX) (isGood_closedSubspace D sX hX Y) sX hX Y.val.ι
+  properPushforwardChow.{u, u + 1} D (Y.1.ι ≫ sX) (isGood_closedSubspace D sX hX Y) sX hX Y.1.ι
     rfl (isProper_closedSubspace_ι D sX hX Y)
 
 /-- `i_*[β] = [i_*β]`, the pushforward of cycles being the one with which rational equivalence is
 written. -/
 theorem closedSubspacePushforwardChow_of_chowClass (k : ℤ)
-    (b : CycleGroup D (Y.val.ι ≫ sX) k) :
+    (b : CycleGroup D (Y.1.ι ≫ sX) k) :
     closedSubspacePushforwardChow D sX hX Y
         (DirectSum.of _ k (chowClass.{u + 1} D _ (isGood_closedSubspace D sX hX Y) k b)) =
       DirectSum.of (fun k => chowGroup.{u + 1} D sX hX k) k
         (chowClass.{u + 1} D sX hX k (closedSubspaceCyclePushforward D sX hX Y k b)) := by
   rw [closedSubspacePushforwardChow, properPushforwardChow_of, chowGroupProperPushforward_chowClass]
   congr 2
-  exact properCyclePushforward_ι_eq_cycleGroupClosedPushforward D sX hX Y.val Y.property k b
+  exact properCyclePushforward_ι_eq_cycleGroupClosedPushforward D sX hX Y.1 Y.2 k b
 
 variable (N : Modules.{u, u} D.site D.base D.base_mem X hX.1)
   (hN : IsInvertibleModule (⟨X, hX.1⟩ : AlgebraicSpaces D.site D.base D.base_mem) N)
@@ -79,20 +79,19 @@ variable (N : Modules.{u, u} D.site D.base D.base_mem X hX.1)
 /-- **The projection formula along the inclusion of a closed subspace** (Stacks 0EQT for a closed
 immersion): `c₁(𝒩) ∩ i_*β = i_*(c₁(𝒩|_Y) ∩ β)` in `CH_*(X)`. -/
 theorem firstChernCapChow_closedSubspacePushforwardChow
-    (β : chowHomology.{u, u + 1} D (Y.val.ι ≫ sX) (isGood_closedSubspace D sX hX Y)) :
+    (β : chowHomology.{u, u + 1} D (Y.1.ι ≫ sX) (isGood_closedSubspace D sX hX Y)) :
     firstChernCapChow.{u, u + 1} D sX hX N hN (closedSubspacePushforwardChow D sX hX Y β) =
       closedSubspacePushforwardChow D sX hX Y
-        (firstChernCapChow.{u, u + 1} D (Y.val.ι ≫ sX) (isGood_closedSubspace D sX hX Y)
+        (firstChernCapChow.{u, u + 1} D (Y.1.ι ≫ sX) (isGood_closedSubspace D sX hX Y)
           (closedSubspaceModuleRestrict D sX hX N Y)
-          (modulePullbackInvertible
-              (closedSubspaceHom D.site D.base D.base_mem hX.1 Y.val Y.property)
+          (modulePullbackInvertible (closedSubspaceHom D.site D.base D.base_mem hX.1 Y.1 Y.2)
             N hN) β) := by
-  change ((firstChernCapChow.{u, u + 1} D sX hX N hN).comp
+  show ((firstChernCapChow.{u, u + 1} D sX hX N hN).comp
       (closedSubspacePushforwardChow D sX hX Y)) β =
     ((closedSubspacePushforwardChow D sX hX Y).comp
-      (firstChernCapChow.{u, u + 1} D (Y.val.ι ≫ sX) (isGood_closedSubspace D sX hX Y)
+      (firstChernCapChow.{u, u + 1} D (Y.1.ι ≫ sX) (isGood_closedSubspace D sX hX Y)
         (closedSubspaceModuleRestrict D sX hX N Y)
-        (modulePullbackInvertible (closedSubspaceHom D.site D.base D.base_mem hX.1 Y.val Y.property)
+        (modulePullbackInvertible (closedSubspaceHom D.site D.base D.base_mem hX.1 Y.1 Y.2)
           N hN))) β
   congr 1
   refine chowHomology_hom_ext D _ (isGood_closedSubspace D sX hX Y) fun k b => ?_
@@ -109,8 +108,7 @@ theorem firstChernCapChow_closedSubspacePushforwardChow
   refine ⟨_, _, locallyFinite_closedSubspaceComponentImage_of_ne_zero D sX hX Y b, _,
     fun V => ?_, fun V => isPrincipalDivisorCycleOfGood_canonicalPrincipalDivisorCycleAt D _ _ _
       (g V) (hk V), hsum⟩
-  exact (deltaDimension_closedSubspaceComponentImage D sX hX Y.val Y.property
-      V.val).trans (b.property.2 V.val V.property)
+  exact (deltaDimension_closedSubspaceComponentImage D sX hX Y.1 Y.2 V.1).trans (b.2.2 V.1 V.2)
 
 end AlgebraicGeometry.Space.PrivateChern
 

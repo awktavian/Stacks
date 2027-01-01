@@ -142,25 +142,24 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### The inclusion `ℐᵏ𝒢 ⟶ 𝒢` over a chart of the open complement -/
 
-variable (I : IdealSheaves B S hS X.obj X.property)
+variable (I : IdealSheaves B S hS X.1 X.2)
 
 /-- **The inclusion `ℐᵏ𝒢 ⟶ 𝒢` is surjective on the sections over an étale chart of `X` lying
 over `U = X ∖ V(ℐ)`.**  Off the zero locus of `ℐ` the unit ideal already generates, so there
 `ℐᵏ𝒢` is all of `𝒢`: this is `AlgebraicGeometry.Space.mem_idealPowSubmodule_pc`. -/
-theorem surjective_idealPowModuleι_val_app_of_pc_eq (G : Modules.{u, u} B S hS X.obj
-    X.property) (k : ℕ)
-    {P : SmallEtale B S hS (idealComplement B S hS X I).obj} {Q : SmallEtale B S hS X.obj}
+theorem surjective_idealPowModuleι_val_app_of_pc_eq (G : Modules.{u, u} B S hS X.1 X.2) (k : ℕ)
+    {P : SmallEtale B S hS (idealComplement B S hS X I).1} {Q : SmallEtale B S hS X.1}
     (hP : pc B S hS X I P = Q) :
     Function.Surjective ((idealPowModuleι I k G).val.app (op Q)).hom := by
   subst hP
   exact fun z => ⟨⟨z, mem_idealPowSubmodule_pc B S hS X I k G P z⟩, rfl⟩
 
 variable (hIc : IsCartesianOnAffineCharts I.toSheafOfModules)
-    (G F : Modules.{u, u} B S hS X.obj X.property)
+    (G F : Modules.{u, u} B S hS X.1 X.2)
 
 /-- The chart of `U = X ∖ V(ℐ)` cut out by a Zariski open off the support lies over the open chart
 of `X` which the open cuts out. -/
-private theorem pc_idealComplementChart_eq_openChartOfComparison (A : SmallEtale B S hS X.obj)
+private theorem pc_idealComplementChart_eq_openChartOfComparison (A : SmallEtale B S hS X.1)
     (V : (chartScheme A).Opens)
     (hV : V ≤ ((idealSheafDataOfChart B S hS X I hIc A).support.compl : (chartScheme A).Opens)) :
     pc B S hS X I (idealComplementChart B S hS X I hIc A V hV) =
@@ -173,7 +172,7 @@ support of the chartwise sheaf of ideals comes from a section of the chart restr
 `ℐᵏ𝒢`.** -/
 theorem exists_chartPushFactor_val_app_eq
     (hIq : I.toSheafOfModules.IsQuasicoherentOnSite) (hGq : G.IsQuasicoherentOnSite)
-    (A : SmallEtale B S hS X.obj) (k : ℕ) (V : (chartScheme A).Opens)
+    (A : SmallEtale B S hS X.1) (k : ℕ) (V : (chartScheme A).Opens)
     (hV : V ≤ ((idealSheafDataOfChart B S hS X I hIc A).support.compl : (chartScheme A).Opens))
     (x : Γ(Stacks.AlgebraicGeometry.IdealPowerColimit.idealPowSmul
         (idealSheafDataOfChart B S hS X I hIc A) k (chartPush B S hS X G A), V)) :
@@ -181,7 +180,7 @@ theorem exists_chartPushFactor_val_app_eq
       ((chartPushFactor B S hS X I hIc G hIq hGq A k).val.app (op V)).hom y = x := by
   obtain ⟨w, hw⟩ := surjective_idealPowModuleι_val_app_of_pc_eq B S hS X I G k
     (pc_idealComplementChart_eq_openChartOfComparison B S hS X I hIc A V hV)
-    (chartPushEquiv B S hS X G A V x.val)
+    (chartPushEquiv B S hS X G A V x.1)
   obtain ⟨y, hy⟩ := (chartPushEquiv B S hS X (idealPowModule I k G) A V).surjective w
   refine ⟨y, (chartPushFactor_val_app_apply B S hS X I hIc G hIq hGq A k V y).trans
     (Subtype.ext ?_)⟩
@@ -196,9 +195,9 @@ theorem exists_chartPushFactor_val_app_eq
 
 variable (θ : (restrictToIdealComplement B S hS X I).obj G ⟶
     (restrictToIdealComplement B S hS X I).obj F)
-    (hZt : B.Contains (⊤_ Scheme.{u})) (hNo : IsNoetherian B S hS hZt X.obj)
+    (hZt : B.Contains (⊤_ Scheme.{u})) (hNo : IsNoetherian B S hS hZt X.1)
     (hIq : I.toSheafOfModules.IsQuasicoherentOnSite) (hFq : F.IsQuasicoherentOnSite)
-    (hG : IsCoherent B S hS X.obj X.property G) (A : SmallEtale B S hS X.obj) (k : ℕ)
+    (hG : IsCoherent B S hS X.1 X.2 G) (A : SmallEtale B S hS X.1) (k : ℕ)
 
 /-- **The chart transport of `θ` has the same component at the two images in the slice at `A` of
 the object which a Zariski open of the scheme of the kernel pair cuts out**, provided the open
@@ -222,9 +221,9 @@ theorem chartAlphaSheaf_val_app_over_mk_prod_eq
         (Stacks.AlgebraicGeometry.IdealPowerColimit.disjoint_supportCompl_support
           (idealSheafDataOfChart B S hS X I hIc A)) φ =
       chartThetaOver B S hS X I hIc G F θ A)
-    (V : (chartScheme (A ⨯ A : SmallEtale B S hS X.obj)).Opens)
+    (V : (chartScheme (A ⨯ A : SmallEtale B S hS X.1)).Opens)
     (hV : V ≤ ((idealSheafDataOfChart B S hS X I hIc (A ⨯ A)).support.compl :
-      (chartScheme (A ⨯ A : SmallEtale B S hS X.obj)).Opens))
+      (chartScheme (A ⨯ A : SmallEtale B S hS X.1)).Opens))
     (x : (idealPowModule I k G).val.obj
       (op (openChartOfComparisonOver B S hS X (A ⨯ A) V).left)) :
     ((chartAlphaSheaf B S hS X I hIc G F hZt hNo hIq hFq hG A k φ).val.app
@@ -264,39 +263,37 @@ theorem chartAlphaSheaf_val_app_eq_of_val_eq_homRestr_prod
         (idealSheafDataOfChart B S hS X I hIc (A ⨯ A)) k
         (chartPush B S hS X G (A ⨯ A)) ⟶ chartPush B S hS X F (A ⨯ A))
     (h₁ : (chartAlphaSheaf B S hS X I hIc G F hZt hNo hIq hFq hG (A ⨯ A) k ψ₁).val =
-      homRestr (smallEtaleStructurePresheaf B S hS X.obj X.property)
-          (idealPowModule I k G).val F.val
-        (Limits.prod.fst : (A ⨯ A : SmallEtale B S hS X.obj) ⟶ A)
+      homRestr (smallEtaleStructurePresheaf B S hS X.1 X.2) (idealPowModule I k G).val F.val
+        (Limits.prod.fst : (A ⨯ A : SmallEtale B S hS X.1) ⟶ A)
         (chartAlphaSheaf B S hS X I hIc G F hZt hNo hIq hFq hG A k φ).val)
     (h₂ : (chartAlphaSheaf B S hS X I hIc G F hZt hNo hIq hFq hG (A ⨯ A) k ψ₂).val =
-      homRestr (smallEtaleStructurePresheaf B S hS X.obj X.property)
-          (idealPowModule I k G).val F.val
-        (Limits.prod.snd : (A ⨯ A : SmallEtale B S hS X.obj) ⟶ A)
+      homRestr (smallEtaleStructurePresheaf B S hS X.1 X.2) (idealPowModule I k G).val F.val
+        (Limits.prod.snd : (A ⨯ A : SmallEtale B S hS X.1) ⟶ A)
         (chartAlphaSheaf B S hS X I hIc G F hZt hNo hIq hFq hG A k φ).val)
-    (V : (chartScheme (A ⨯ A : SmallEtale B S hS X.obj)).Opens)
+    (V : (chartScheme (A ⨯ A : SmallEtale B S hS X.1)).Opens)
     (hV : V ≤ ((idealSheafDataOfChart B S hS X I hIc (A ⨯ A)).support.compl :
-      (chartScheme (A ⨯ A : SmallEtale B S hS X.obj)).Opens))
-    (x : ((restrFun (smallEtaleStructurePresheaf B S hS X.obj X.property)
-        (A ⨯ A : SmallEtale B S hS X.obj)).obj (idealPowModule I k G).val).obj
+      (chartScheme (A ⨯ A : SmallEtale B S hS X.1)).Opens))
+    (x : ((restrFun (smallEtaleStructurePresheaf B S hS X.1 X.2)
+        (A ⨯ A : SmallEtale B S hS X.1)).obj (idealPowModule I k G).val).obj
       (op (openChartOfComparisonOver B S hS X (A ⨯ A) V))) :
     ((chartAlphaSheaf B S hS X I hIc G F hZt hNo hIq hFq hG (A ⨯ A) k ψ₁).val.app
           (op (openChartOfComparisonOver B S hS X (A ⨯ A) V))).hom x =
       ((chartAlphaSheaf B S hS X I hIc G F hZt hNo hIq hFq hG (A ⨯ A) k ψ₂).val.app
         (op (openChartOfComparisonOver B S hS X (A ⨯ A) V))).hom x := by
   refine Eq.trans (congrArg
-    (fun m : (restrFun (smallEtaleStructurePresheaf B S hS X.obj X.property)
-          (A ⨯ A : SmallEtale B S hS X.obj)).obj (idealPowModule I k G).val ⟶
-        (restrFun (smallEtaleStructurePresheaf B S hS X.obj X.property)
-          (A ⨯ A : SmallEtale B S hS X.obj)).obj F.val =>
+    (fun m : (restrFun (smallEtaleStructurePresheaf B S hS X.1 X.2)
+          (A ⨯ A : SmallEtale B S hS X.1)).obj (idealPowModule I k G).val ⟶
+        (restrFun (smallEtaleStructurePresheaf B S hS X.1 X.2)
+          (A ⨯ A : SmallEtale B S hS X.1)).obj F.val =>
       (m.app (op (openChartOfComparisonOver B S hS X (A ⨯ A) V))).hom x) h₁) ?_
   refine Eq.trans ?_ (congrArg
-    (fun m : (restrFun (smallEtaleStructurePresheaf B S hS X.obj X.property)
-          (A ⨯ A : SmallEtale B S hS X.obj)).obj (idealPowModule I k G).val ⟶
-        (restrFun (smallEtaleStructurePresheaf B S hS X.obj X.property)
-          (A ⨯ A : SmallEtale B S hS X.obj)).obj F.val =>
+    (fun m : (restrFun (smallEtaleStructurePresheaf B S hS X.1 X.2)
+          (A ⨯ A : SmallEtale B S hS X.1)).obj (idealPowModule I k G).val ⟶
+        (restrFun (smallEtaleStructurePresheaf B S hS X.1 X.2)
+          (A ⨯ A : SmallEtale B S hS X.1)).obj F.val =>
       (m.app (op (openChartOfComparisonOver B S hS X (A ⨯ A) V))).hom x) h₂.symm)
   exact Stacks.PresheafOfModules.homRestr_app_eq_of_app_apply_eq
-    (smallEtaleStructurePresheaf B S hS X.obj X.property) (idealPowModule I k G).val F.val
+    (smallEtaleStructurePresheaf B S hS X.1 X.2) (idealPowModule I k G).val F.val
     Limits.prod.fst Limits.prod.snd
     (chartAlphaSheaf B S hS X I hIc G F hZt hNo hIq hFq hG A k φ).val
     (op (openChartOfComparisonOver B S hS X (A ⨯ A) V)) x
@@ -337,14 +334,12 @@ theorem homRestrict_eq_of_chartAlphaSheaf_val_eq_homRestr_prod
         (idealSheafDataOfChart B S hS X I hIc (A ⨯ A)) k
         (chartPush B S hS X G (A ⨯ A)) ⟶ chartPush B S hS X F (A ⨯ A))
     (h₁ : (chartAlphaSheaf B S hS X I hIc G F hZt hNo hIq hFq hG (A ⨯ A) k ψ₁).val =
-      homRestr (smallEtaleStructurePresheaf B S hS X.obj X.property)
-          (idealPowModule I k G).val F.val
-        (Limits.prod.fst : (A ⨯ A : SmallEtale B S hS X.obj) ⟶ A)
+      homRestr (smallEtaleStructurePresheaf B S hS X.1 X.2) (idealPowModule I k G).val F.val
+        (Limits.prod.fst : (A ⨯ A : SmallEtale B S hS X.1) ⟶ A)
         (chartAlphaSheaf B S hS X I hIc G F hZt hNo hIq hFq hG A k φ).val)
     (h₂ : (chartAlphaSheaf B S hS X I hIc G F hZt hNo hIq hFq hG (A ⨯ A) k ψ₂).val =
-      homRestr (smallEtaleStructurePresheaf B S hS X.obj X.property)
-          (idealPowModule I k G).val F.val
-        (Limits.prod.snd : (A ⨯ A : SmallEtale B S hS X.obj) ⟶ A)
+      homRestr (smallEtaleStructurePresheaf B S hS X.1 X.2) (idealPowModule I k G).val F.val
+        (Limits.prod.snd : (A ⨯ A : SmallEtale B S hS X.1) ⟶ A)
         (chartAlphaSheaf B S hS X I hIc G F hZt hNo hIq hFq hG A k φ).val) :
     Stacks.AlgebraicGeometry.IdealPowerColimit.homRestrict
         (idealSheafDataOfChart B S hS X I hIc (A ⨯ A))

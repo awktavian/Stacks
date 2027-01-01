@@ -68,7 +68,7 @@ than merely locally is carried by the uniqueness of a cokernel.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedSite RingedToposHom)
+open AlgebraicGeometry (RingedTopos RingedToposHom)
 open Stacks.SheafOfModules.FlatSquareZero (ringMap multiplicationMap reductionTensorMap
   multiplicationMap_eq_of_tmul reductionTensorMap_tmul reductionTensorMap_epi)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor)
@@ -77,10 +77,12 @@ universe v u w v' u' vS uS wS vS' uS' wS'
 
 namespace Deformation.ToposThickening
 
-variable {X : RingedSite.{u, v, w}} {X' : RingedSite.{u', v', w}}
+variable {X : RingedTopos.{v, u, w}} {X' : RingedTopos.{v', u', w}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [X'.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X'.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
+  [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]
+  [X'.J.HasSheafCompose (forget AddCommGrpCat.{w})]
   [X'.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify X'.J AddCommGrpCat.{w}] [HasSheafify X'.J AddCommGrpCat.{w}]
   {j : RingedToposHom X X'} (hj : FirstOrderThickening j)
@@ -99,7 +101,7 @@ are `α·x`: for the left-hand side by construction, for the right-hand side bec
 canonical action map is characterised by sending `α ⊗ q(x)` into `α·x` and is here the
 identity. -/
 theorem multiplicationMap_eq_comp_f
-    (hE : (extensionActionMap hj E).val =
+    (hE : (extensionActionMap hj E).1 =
       𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing j)).flip.obj F).obj hj.I)) :
     multiplicationMap j.fSharp hj.I E.Z.left hj.incl =
       reductionTensorMap j.fSharp hj.I E.Z.left F E.g ≫ E.f := by
@@ -108,14 +110,14 @@ theorem multiplicationMap_eq_comp_f
   have h1 := reductionTensorMap_tmul j.fSharp hj.I E.Z.left F E.g U a x
   refine (comp_val_app (reductionTensorMap j.fSharp hj.I E.Z.left F E.g) E.f U _).trans ?_
   refine (congrArg (fun y ↦ E.f.val.app U y) h1).trans ?_
-  have h2 := (extensionActionMap hj E).property U a x
+  have h2 := (extensionActionMap hj E).2 U a x
   rw [hE] at h2
   exact h2
 
 /-- **The reduction of such an extension kills the multiplication map**, the inclusion
 `I ⊗_O ℱ ⟶ ℱ'` being a kernel of it. -/
 theorem multiplicationMap_comp_g_eq_zero
-    (hE : (extensionActionMap hj E).val =
+    (hE : (extensionActionMap hj E).1 =
       𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing j)).flip.obj F).obj hj.I)) :
     multiplicationMap j.fSharp hj.I E.Z.left hj.incl ≫ E.g = 0 := by
   rw [multiplicationMap_eq_comp_f hj F E hE, Category.assoc, yonedaExtension_comp_zero E,
@@ -124,7 +126,7 @@ theorem multiplicationMap_comp_g_eq_zero
 /-- **The reduction of such an extension kills the ideal product `I·ℱ'`.** A morphism out of
 `ℱ'` killing the multiplication map kills the ideal product. -/
 theorem idealProduct_ι_comp_g_eq_zero
-    (hE : (extensionActionMap hj E).val =
+    (hE : (extensionActionMap hj E).1 =
       𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing j)).flip.obj F).obj hj.I)) :
     (idealProductSubmodule hj E.Z.left).ι ≫ E.g = 0 :=
   Stacks.SheafOfModules.FlatSquareZero.imageProductSubmodule_ι_comp_eq_zero j.fSharp hj.I
@@ -135,7 +137,7 @@ cokernel of the inclusion `I ⊗_O ℱ ⟶ ℱ'`, the extension being short exac
 multiplication map is that inclusion precomposed with the reduction comparison, which is an
 epimorphism. -/
 noncomputable def isColimitCokernelCoforkMultiplicationMap
-    (hE : (extensionActionMap hj E).val =
+    (hE : (extensionActionMap hj E).1 =
       𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing j)).flip.obj F).obj hj.I)) :
     IsColimit (CokernelCofork.ofπ E.g (multiplicationMap_comp_g_eq_zero hj F E hE)) := by
   haveI : Epi (reductionTensorMap j.fSharp hj.I E.Z.left F E.g) :=
@@ -150,7 +152,7 @@ noncomputable def isColimitCokernelCoforkMultiplicationMap
 product.** A morphism out of `ℱ'` kills the inclusion of the ideal product exactly when it
 kills the multiplication map, so the two have the same cokernels. -/
 noncomputable def isColimitCokernelCoforkIdealProduct
-    (hE : (extensionActionMap hj E).val =
+    (hE : (extensionActionMap hj E).1 =
       𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing j)).flip.obj F).obj hj.I)) :
     IsColimit (CokernelCofork.ofπ E.g (idealProduct_ι_comp_g_eq_zero hj F E hE)) := by
   refine CokernelCofork.IsColimit.ofπ' _ _ fun {A} k hk ↦ ?_
@@ -162,7 +164,7 @@ noncomputable def isColimitCokernelCoforkIdealProduct
 action map is the identity is short exact.** This is the presentation of `ℱ = i^*ℱ'` that
 Stacks 08MQ consumes. -/
 theorem shortExact_idealProduct
-    (hE : (extensionActionMap hj E).val =
+    (hE : (extensionActionMap hj E).1 =
       𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing j)).flip.obj F).obj hj.I)) :
     (ShortComplex.mk (idealProductSubmodule hj E.Z.left).ι E.g
       (idealProduct_ι_comp_g_eq_zero hj F E hE)).ShortExact := by
@@ -180,7 +182,7 @@ composite with the inclusion of `I·ℱ'` is the inclusion `I ⊗_O ℱ ⟶ ℱ'
 become the multiplication map after precomposition with the reduction comparison, which is an
 epimorphism. -/
 theorem isIso_canonicalSecondFactor
-    (hE : (extensionActionMap hj E).val =
+    (hE : (extensionActionMap hj E).1 =
       𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing j)).flip.obj F).obj hj.I)) :
     IsIso (canonicalSecondFactor j hj F E.Z.left E.g (idealProduct_ι_comp_g_eq_zero hj F E hE)
       (shortExact_idealProduct hj F E hE)) := by
@@ -198,10 +200,11 @@ theorem isIso_canonicalSecondFactor
 
 section Assembly
 
-variable {S : RingedSite.{uS, vS, wS}} {S' : RingedSite.{uS', vS', wS'}}
+variable {S : RingedTopos.{vS, uS, wS}} {S' : RingedTopos.{vS', uS', wS'}}
   [S.J.HasSheafCompose (forget RingCat.{wS})] [S'.J.HasSheafCompose (forget RingCat.{wS'})]
   [S.J.HasSheafCompose (forget₂ CommRingCat.{wS} RingCat.{wS})]
   [S'.J.HasSheafCompose (forget₂ CommRingCat.{wS'} RingCat.{wS'})]
+  [S.J.HasSheafCompose (forget AddCommGrpCat.{wS})]
   [S'.J.HasSheafCompose (forget AddCommGrpCat.{wS'})]
   (t : RingedToposHom S S') (fb : RingedToposHom X S) (f' : RingedToposHom X' S')
   (ht : FirstOrderThickening t) (comm : f'.comp j = t.comp fb)

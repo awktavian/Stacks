@@ -55,16 +55,6 @@ Everything lives in the namespace `Crystalline.GlobalCrystallineSituation.SmallS
 * [Stacks Project, Tag 015M](https://stacks.math.columbia.edu/tag/015M)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Opposite
@@ -82,14 +72,8 @@ section Space
 variable {Z W : TopCat.{u}} (g : Z ⟶ W)
 
 /-- Abelian sheaves on the small Zariski site of a space in `TopCat.{u}` admit sheafification at
-the coefficient universe `u + 1`.
-
-Not an instance: instance search takes sheafification from Mathlib's plus construction
-(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover`)
-where it applies, and it does not reach this coefficient universe here: above the universe of the
-site it needs the forgetful functor of `AddCommGrpCat` to preserve filtered colimits of a smaller
-size, which Mathlib does not provide. Use this theorem explicitly, with its universes written. -/
-theorem instHasSheafifyOpensSpaceAddCommGrpCat (Z : TopCat.{u}) :
+the coefficient universe `u + 1`. -/
+instance instHasSheafifyOpensSpaceAddCommGrpCat (Z : TopCat.{u}) :
     HasSheafify (Opens.grothendieckTopology Z) AddCommGrpCat.{u + 1} :=
   GrothendieckTopology.hasSheafify_addCommGrpCat.{u + 1, u, u} _
 
@@ -108,7 +92,6 @@ def spaceZariskiPushforward :
 def spaceZariskiPullback :
     Sheaf (Opens.grothendieckTopology W) AddCommGrpCat.{u + 1} ⥤
       Sheaf (Opens.grothendieckTopology Z) AddCommGrpCat.{u + 1} :=
-  haveI := instHasSheafifyOpensSpaceAddCommGrpCat Z
   (Opens.map g).sheafPullback AddCommGrpCat.{u + 1}
     (Opens.grothendieckTopology W) (Opens.grothendieckTopology Z)
 
@@ -116,7 +99,6 @@ def spaceZariskiPullback :
 coefficients. -/
 def spaceZariskiPushforwardAdjunction :
     spaceZariskiPullback g ⊣ spaceZariskiPushforward g :=
-  haveI := instHasSheafifyOpensSpaceAddCommGrpCat Z
   (Opens.map g).sheafAdjunctionContinuous AddCommGrpCat.{u + 1}
     (Opens.grothendieckTopology W) (Opens.grothendieckTopology Z)
 
@@ -124,8 +106,6 @@ def spaceZariskiPushforwardAdjunction :
 @[sga "4 III 1.7" "partial"]
 instance preservesFiniteLimits_spaceZariskiPullback :
     PreservesFiniteLimits (spaceZariskiPullback g) :=
-  haveI := instHasSheafifyOpensSpaceAddCommGrpCat Z
-  haveI := instHasSheafifyOpensSpaceAddCommGrpCat W
   Stacks.Topology.preservesFiniteLimits_sheafPullbackOpensMap.{u + 1} g
 
 /-- `g^{-1}` commutes with every colimit that exists, being a left adjoint. -/
@@ -146,8 +126,6 @@ instance additive_spaceZariskiPushforward : (spaceZariskiPushforward g).Additive
 /-- **`g_*` carries injective abelian sheaves to injective abelian sheaves.** -/
 instance preservesInjectiveObjects_spaceZariskiPushforward :
     (spaceZariskiPushforward g).PreservesInjectiveObjects :=
-  haveI := instHasSheafifyOpensSpaceAddCommGrpCat Z
-  haveI := instHasSheafifyOpensSpaceAddCommGrpCat W
   Stacks.Topology.preservesInjectiveObjects_sheafPushforwardOpensMap.{u + 1} g
 
 /-- Abelian sheaves on the small Zariski site of a space in `TopCat.{u}` have enough injectives at
@@ -155,7 +133,6 @@ the coefficient universe `u + 1`. -/
 @[sga "4 I 7.13" "special case", sga "4½ Arcata 1.6.3" "open-set sites"]
 instance instEnoughInjectivesOpensSpace (Z : TopCat.{u}) :
     EnoughInjectives (Sheaf (Opens.grothendieckTopology Z) AddCommGrpCat.{u + 1}) :=
-  haveI := instHasSheafifyOpensSpaceAddCommGrpCat Z
   Sheaf.enoughInjectives_of_small.{u + 1, u + 1, u, u, u + 2} (Opens.grothendieckTopology Z)
     AddCommGrpCat.{u + 1}
 
@@ -163,27 +140,19 @@ instance instEnoughInjectivesOpensSpace (Z : TopCat.{u}) :
 with its morphisms one universe above theirs. -/
 @[instance_reducible]
 def hasDerivedCategorySpaceZariskiSheaf (Z : TopCat.{u}) :
-    haveI := instHasSheafifyOpensSpaceAddCommGrpCat Z
     HasDerivedCategory.{u + 2} (Sheaf (Opens.grothendieckTopology Z) AddCommGrpCat.{u + 1}) :=
-  haveI := instHasSheafifyOpensSpaceAddCommGrpCat Z
   HasDerivedCategory.standard _
 
 section Derived
 
-variable [haveI := instHasSheafifyOpensSpaceAddCommGrpCat Z;
-    HasDerivedCategory.{w} (Sheaf (Opens.grothendieckTopology Z) AddCommGrpCat.{u + 1})]
-  [haveI := instHasSheafifyOpensSpaceAddCommGrpCat W;
-    HasDerivedCategory.{w'} (Sheaf (Opens.grothendieckTopology W) AddCommGrpCat.{u + 1})]
+variable [HasDerivedCategory.{w} (Sheaf (Opens.grothendieckTopology Z) AddCommGrpCat.{u + 1})]
+  [HasDerivedCategory.{w'} (Sheaf (Opens.grothendieckTopology W) AddCommGrpCat.{u + 1})]
 
 /-- **The derived Zariski direct image `Rg_* : D⁺(Ab(Z_Zar)) ⥤ D⁺(Ab(W_Zar))`**, the right derived
 functor of `g_*`. -/
 def derivedSpaceZariskiPushforwardFunctor :
-    haveI := instHasSheafifyOpensSpaceAddCommGrpCat Z
-    haveI := instHasSheafifyOpensSpaceAddCommGrpCat W
     DerivedCategory.Plus (Sheaf (Opens.grothendieckTopology Z) AddCommGrpCat.{u + 1}) ⥤
       DerivedCategory.Plus (Sheaf (Opens.grothendieckTopology W) AddCommGrpCat.{u + 1}) :=
-  haveI := instHasSheafifyOpensSpaceAddCommGrpCat W
-  haveI := instHasSheafifyOpensSpaceAddCommGrpCat Z
   (spaceZariskiPushforward g).rightDerivedFunctorPlus
 
 /-- **The higher direct image `R^j g_* : Ab(Z_Zar) ⥤ Ab(W_Zar)`**, the degree-`j` cohomology sheaf
@@ -191,23 +160,17 @@ of `Rg_*`. -/
 def higherSpaceZariskiPushforward (j : ℤ) :
     Sheaf (Opens.grothendieckTopology Z) AddCommGrpCat.{u + 1} ⥤
       Sheaf (Opens.grothendieckTopology W) AddCommGrpCat.{u + 1} :=
-  haveI := instHasSheafifyOpensSpaceAddCommGrpCat W
-  haveI := instHasSheafifyOpensSpaceAddCommGrpCat Z
   (spaceZariskiPushforward g).rightDerivedPlus j
 
 /-- **`R^j g_* I = 0` for `j ≠ 0` and `I` an injective abelian sheaf.** -/
 theorem isZero_higherSpaceZariskiPushforward_of_injective
     (G : Sheaf (Opens.grothendieckTopology Z) AddCommGrpCat.{u + 1}) [Injective G] (j : ℤ)
     (hj : j ≠ 0) : IsZero ((higherSpaceZariskiPushforward g j).obj G) :=
-  haveI := instHasSheafifyOpensSpaceAddCommGrpCat W
-  haveI := instHasSheafifyOpensSpaceAddCommGrpCat Z
   Functor.isZero_rightDerivedPlus_obj_injective (spaceZariskiPushforward g) j hj G
 
 /-- **`R^0 g_* ≅ g_*`**, the Zariski direct image being left exact. -/
 def higherSpaceZariskiPushforwardZeroIso :
     higherSpaceZariskiPushforward g 0 ≅ spaceZariskiPushforward g :=
-  haveI := instHasSheafifyOpensSpaceAddCommGrpCat W
-  haveI := instHasSheafifyOpensSpaceAddCommGrpCat Z
   haveI : PreservesFiniteLimits (spaceZariskiPushforward g) := inferInstance
   (Stacks.DerivedIndexing.rightDerivedIso (spaceZariskiPushforward g) 0).symm ≪≫
     (spaceZariskiPushforward g).rightDerivedZeroIsoSelf
@@ -270,25 +233,20 @@ theorem tauDirectImage_obj_obj_obj (F : Sheaf (smallTopology S) AddCommGrpCat.{u
 section DerivedTau
 
 variable [HasDerivedCategory.{w} (Sheaf (smallTopology S) AddCommGrpCat.{u + 1})]
-  [haveI := instHasSheafifyOpensSpaceAddCommGrpCat S.S.scheme.carrier;
-    HasDerivedCategory.{w'} (Sheaf (baseOpensTopology S) AddCommGrpCat.{u + 1})]
+  [HasDerivedCategory.{w'} (Sheaf (baseOpensTopology S) AddCommGrpCat.{u + 1})]
 
 /-- **The derived direct image `Rτ_{X/S, *} : D⁺(Ab(Cris(X/S))) ⥤ D⁺(Ab(S_Zar))`**, the right
 derived functor of `τ_{X/S, *}`. -/
 def derivedTauDirectImageFunctor :
-    haveI := instHasSheafifyOpensSpaceAddCommGrpCat S.S.scheme.carrier
     DerivedCategory.Plus (Sheaf (smallTopology S) AddCommGrpCat.{u + 1}) ⥤
       DerivedCategory.Plus (Sheaf (baseOpensTopology S) AddCommGrpCat.{u + 1}) :=
-  haveI := instHasSheafifyOpensSpaceAddCommGrpCat S.S.scheme.carrier
   (tauDirectImage S).rightDerivedFunctorPlus
 
 /-- **`Rτ_{X/S, *}F` for a single abelian sheaf `F`**: the sheaf placed in degree zero, then the
 derived direct image. -/
 def derivedTauDirectImage :
-    haveI := instHasSheafifyOpensSpaceAddCommGrpCat S.S.scheme.carrier
     Sheaf (smallTopology S) AddCommGrpCat.{u + 1} ⥤
       DerivedCategory.Plus (Sheaf (baseOpensTopology S) AddCommGrpCat.{u + 1}) :=
-  haveI := instHasSheafifyOpensSpaceAddCommGrpCat S.S.scheme.carrier
   DerivedCategory.Plus.singleFunctor (Sheaf (smallTopology S) AddCommGrpCat.{u + 1}) 0 ⋙
     derivedTauDirectImageFunctor S
 
@@ -297,13 +255,11 @@ cohomology sheaf of `Rτ_{X/S, *}`. -/
 def higherTauDirectImage (j : ℤ) :
     Sheaf (smallTopology S) AddCommGrpCat.{u + 1} ⥤
       Sheaf (baseOpensTopology S) AddCommGrpCat.{u + 1} :=
-  haveI := instHasSheafifyOpensSpaceAddCommGrpCat S.S.scheme.carrier
   (tauDirectImage S).rightDerivedPlus j
 
 /-- Taking the degree-`j` cohomology of `Rτ_{X/S, *}` is `R^jτ_{X/S, *}`, by definition of the
 latter. -/
 theorem derivedTauDirectImage_comp_homologyFunctor (j : ℤ) :
-    haveI := instHasSheafifyOpensSpaceAddCommGrpCat S.S.scheme.carrier
     derivedTauDirectImage S ⋙
         DerivedCategory.Plus.homologyFunctor
           (Sheaf (baseOpensTopology S) AddCommGrpCat.{u + 1}) j =
@@ -315,13 +271,11 @@ concentrated in degree zero. -/
 theorem isZero_higherTauDirectImage_of_injective
     (F : Sheaf (smallTopology S) AddCommGrpCat.{u + 1}) [Injective F] (j : ℤ) (hj : j ≠ 0) :
     IsZero ((higherTauDirectImage S j).obj F) :=
-  haveI := instHasSheafifyOpensSpaceAddCommGrpCat S.S.scheme.carrier
   Functor.isZero_rightDerivedPlus_obj_injective (tauDirectImage S) j hj F
 
 /-- **`R^0τ_{X/S, *} ≅ τ_{X/S, *}`.** -/
 def higherTauDirectImageZeroIso :
     higherTauDirectImage S 0 ≅ tauDirectImage S :=
-  haveI := instHasSheafifyOpensSpaceAddCommGrpCat S.S.scheme.carrier
   haveI : PreservesFiniteLimits (tauDirectImage S) := inferInstance
   (Stacks.DerivedIndexing.rightDerivedIso (tauDirectImage S) 0).symm ≪≫
     (tauDirectImage S).rightDerivedZeroIsoSelf
@@ -329,13 +283,10 @@ def higherTauDirectImageZeroIso :
 /-- **[Stacks, Tag 015M] for `τ_{X/S} = (X ⟶ S) ∘ u_{X/S}`:
 `Rτ_{X/S, *} ≅ Ru_{X/S, *} ⋙ R(X ⟶ S)_*`.** -/
 def derivedTauDirectImageIsoComp
-    [haveI := instHasSheafifyOpensAddCommGrpCat S;
-      HasDerivedCategory.{w''} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})] :
+    [HasDerivedCategory.{w''} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})] :
     derivedTauDirectImageFunctor S ≅
       derivedZariskiDirectImageFunctor S ⋙
         derivedSpaceZariskiPushforwardFunctor (sourceToBase S).base :=
-  haveI := instHasSheafifyOpensAddCommGrpCat S
-  haveI := instHasSheafifyOpensSpaceAddCommGrpCat S.S.scheme.carrier
   Functor.rightDerivedFunctorPlusCompIso (zariskiDirectImage S) (zariskiBaseDirectImage S)
 
 end DerivedTau
@@ -353,14 +304,10 @@ variable (S S' : GlobalCrystallineSituation.{u}) (fS : S.S ⟶ S'.S) (fX : S.X �
 /-- **The derived Zariski pushforward `R(T ⟶ T')_*`** along the second projection
 `T = S ×_{S'} T' ⟶ T'`. -/
 def derivedPullbackBaseZariskiPushforwardFunctor
-    [haveI := instHasSheafifyOpensSpaceAddCommGrpCat (pullbackBase S S' fS A').scheme.carrier;
-      HasDerivedCategory.{w} (Sheaf (Opens.grothendieckTopology
+    [HasDerivedCategory.{w} (Sheaf (Opens.grothendieckTopology
       (pullbackBase S S' fS A').scheme.carrier) AddCommGrpCat.{u + 1})]
-    [haveI := instHasSheafifyOpensSpaceAddCommGrpCat A'.obj.thickening.target.scheme.carrier;
-      HasDerivedCategory.{w'} (Sheaf (Opens.grothendieckTopology
+    [HasDerivedCategory.{w'} (Sheaf (Opens.grothendieckTopology
       A'.obj.thickening.target.scheme.carrier) AddCommGrpCat.{u + 1})] :
-    haveI := instHasSheafifyOpensSpaceAddCommGrpCat (pullbackBase S S' fS A').scheme.carrier
-    haveI := instHasSheafifyOpensSpaceAddCommGrpCat A'.obj.thickening.target.scheme.carrier
     DerivedCategory.Plus (Sheaf (Opens.grothendieckTopology
         (pullbackBase S S' fS A').scheme.carrier) AddCommGrpCat.{u + 1}) ⥤
       DerivedCategory.Plus (Sheaf (Opens.grothendieckTopology
@@ -382,12 +329,8 @@ def pullbackTauDirectImage :
 def derivedPullbackTauDirectImageFunctor
     [HasDerivedCategory.{w} (Sheaf (smallTopology (pullbackSituation S S' fS fX hf A'))
       AddCommGrpCat.{u + 1})]
-    [haveI := instHasSheafifyOpensSpaceAddCommGrpCat
-         (pullbackSituation S S' fS fX hf A').S.scheme.carrier;
-      HasDerivedCategory.{w'} (Sheaf (baseOpensTopology (pullbackSituation S S' fS fX hf A'))
+    [HasDerivedCategory.{w'} (Sheaf (baseOpensTopology (pullbackSituation S S' fS fX hf A'))
       AddCommGrpCat.{u + 1})] :
-    haveI := instHasSheafifyOpensSpaceAddCommGrpCat
-        (pullbackSituation S S' fS fX hf A').S.scheme.carrier
     DerivedCategory.Plus (Sheaf (smallTopology (pullbackSituation S S' fS fX hf A'))
         AddCommGrpCat.{u + 1}) ⥤
       DerivedCategory.Plus (Sheaf (baseOpensTopology (pullbackSituation S S' fS fX hf A'))
@@ -400,16 +343,11 @@ site of the situation `U/T`; the two are definitionally equal. -/
 def derivedPullbackTauDirectImage
     [HasDerivedCategory.{w} (Sheaf (smallTopology (pullbackSituation S S' fS fX hf A'))
       AddCommGrpCat.{u + 1})]
-    [haveI := instHasSheafifyOpensSpaceAddCommGrpCat (pullbackBase S S' fS A').scheme.carrier;
-      HasDerivedCategory.{w'} (Sheaf (Opens.grothendieckTopology
+    [HasDerivedCategory.{w'} (Sheaf (Opens.grothendieckTopology
       (pullbackBase S S' fS A').scheme.carrier) AddCommGrpCat.{u + 1})] :
-    haveI := instHasSheafifyOpensSpaceAddCommGrpCat (pullbackBase S S' fS A').scheme.carrier
     Sheaf (smallTopology (pullbackSituation S S' fS fX hf A')) AddCommGrpCat.{u + 1} ⥤
       DerivedCategory.Plus (Sheaf (Opens.grothendieckTopology
         (pullbackBase S S' fS A').scheme.carrier) AddCommGrpCat.{u + 1}) :=
-  haveI := instHasSheafifyOpensSpaceAddCommGrpCat (S.pullbackBase S' fS A').scheme
-  haveI := instHasSheafifyOpensSpaceAddCommGrpCat
-    (pullbackSituation S S' fS fX hf A').S.scheme.carrier
   letI : HasDerivedCategory.{w'} (Sheaf
       (baseOpensTopology (pullbackSituation S S' fS fX hf A')) AddCommGrpCat.{u + 1}) :=
     inferInstanceAs (HasDerivedCategory.{w'} (Sheaf (Opens.grothendieckTopology

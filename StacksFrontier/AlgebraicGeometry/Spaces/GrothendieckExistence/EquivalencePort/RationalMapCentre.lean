@@ -78,7 +78,7 @@ theorem C1573.map_centre_appTop (p : Y ⟶ V) [Flat p] (hU : IsCompact (U : Set 
     .of_algebraMap_eq fun z => rfl
   have h2 : IsScalarTower Γ(V, ⊤) Γ(V, U) Γ(Y, p ⁻¹ᵁ U) := by
     refine .of_algebraMap_eq fun z => ?_
-    change (p.appTop ≫ Y.presheaf.map (homOfLE le_top).op) z =
+    show (p.appTop ≫ Y.presheaf.map (homOfLE le_top).op) z =
       (V.presheaf.map (homOfLE le_top).op ≫ p.app U) z
     rw [Scheme.Hom.appTop, Scheme.Hom.naturality]
     rfl
@@ -169,7 +169,7 @@ theorem C1573.exists_closedSubspace_preimage_eq_centreSheaf (hX : IsAlgebraicSpa
         (eqToHom hpq.symm).op
         (((BigFppfOver.toScheme B S hS).map (atlasRelationTarget B S hS hs)).app U₀ (g₀ l)) =
       ((BigFppfOver.toScheme B S hS).map (atlasRelationSource B S hS hs)).app U₀ (g₀ l)) :
-    ∃ Z : ClosedSubspaces B S hS X, Z.val.preimage φ =
+    ∃ Z : ClosedSubspaces B S hS X, Z.1.preimage φ =
       subschemePoints B S hS
         (Subobject.mk (Stacks.ProjectiveExtension.C1573.centreSheaf U₀ I₀ g₀).subschemeι) := by
   have hinv := isInvariantSubscheme_centreSheaf hs he U₀ I₀ g₀ hU hU' hpq hI hg

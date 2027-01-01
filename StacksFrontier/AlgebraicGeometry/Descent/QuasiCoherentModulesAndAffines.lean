@@ -184,8 +184,7 @@ Comparison Lemma for sheaves of modules holds there.
 
 (Two remarks on where the difficulty does *not* lie. First, the reflection of quasi-coherence
 does not ask for the full Comparison Lemma at the raised module universe in which a global
-presentation lives, only for its *full faithfulness* half there, which holds at every universe of
-module sections —
+presentation lives, only for its *full faithfulness* half there, which holds at every universe of module sections —
 `Stacks.DenseSubsiteModules.fullyFaithful_moduleRestrictionRaised` — and the presentation is
 transported back without ever recognising anything as lying in the image of the restriction. Second,
 on the existence side, the limits over
@@ -292,8 +291,7 @@ public theorem isQuasicoherentOnSite_of_canonicalMap_isIso (X : RingedSite.{u, v
     (h : ∀ ⦃U V : X.C⦄ (f : U ⟶ V), IsIso (canonicalMap X F f)) :
     F.IsQuasicoherentOnSite := by
   have hs : ∀ U : X.C, HasWeakSheafify (X.J.over U) AddCommGrpCat.{max u v w} := fun U =>
-    (GrothendieckTopology.hasSheafify_addCommGrpCat.{max u v w, v, max u v}
-        (X.J.over U)).isRightAdjoint
+    (GrothendieckTopology.hasSheafify_addCommGrpCat.{max u v w, v, max u v} (X.J.over U)).1
   have hw : ∀ U : X.C, (X.J.over U).WEqualsLocallyBijective AddCommGrpCat.{max u v w} := fun U =>
     AlgebraicGeometry.SheafOfModules.wEqualsLocallyBijective_addCommGrpCat.{max u v w,
       max u v, v} (X.J.over U)

@@ -127,7 +127,7 @@ theorem exists_subfield_valuationSubring {R K : Type u} [CommRing R] [IsDomain R
   have hϖK₀ : (ϖ : K) ∈ K₀ := Subfield.subset_closure (Set.mem_insert _ _)
   let O₀ : ValuationSubring K₀ := Vo.comap K₀.subtype
   let ρ : O₀ →+* Vo :=
-    (K₀.subtype.comp (algebraMap O₀ K₀)).codRestrict Vo (fun x => x.property)
+    (K₀.subtype.comp (algebraMap O₀ K₀)).codRestrict Vo (fun x => x.2)
   have hρ : ∀ x : O₀, ((ρ x : Vo) : K) = ((x : K₀) : K) := fun _ => rfl
   have hρinj : Function.Injective ρ := fun x y h =>
     Subtype.ext (Subtype.ext (by simpa only [hρ] using congrArg Subtype.val h))
@@ -140,22 +140,22 @@ theorem exists_subfield_valuationSubring {R K : Type u} [CommRing R] [IsDomain R
       rw [hρ] at h1
       exact eq_inv_of_mul_eq_one_right h1
     let z : O₀ := ⟨(x : K₀)⁻¹, by
-      change ((((x : K₀)⁻¹ : K₀)) : K) ∈ Vo
+      show ((((x : K₀)⁻¹ : K₀)) : K) ∈ Vo
       rw [Subfield.coe_inv, ← hwK]
-      exact w.property⟩
+      exact w.2⟩
     refine isUnit_iff_exists_inv.mpr ⟨z, hρinj ?_⟩
     apply Subtype.ext
     rw [map_mul, map_one]
-    change ((ρ x : Vo) : K) * ((ρ z : Vo) : K) = 1
+    show ((ρ x : Vo) : K) * ((ρ z : Vo) : K) = 1
     rw [hρ, hρ]
-    change ((x : K₀) : K) * (((x : K₀)⁻¹ : K₀) : K) = 1
+    show ((x : K₀) : K) * (((x : K₀)⁻¹ : K₀) : K) = 1
     rw [Subfield.coe_inv]
     refine mul_inv_cancel₀ ?_
     intro h0
     have : ρ x = 0 := Subtype.ext h0
     rw [this] at hx
     exact not_isUnit_zero hx
-  let ϖ₀ : O₀ := ⟨⟨ϖ, hϖK₀⟩, ϖ.property⟩
+  let ϖ₀ : O₀ := ⟨⟨ϖ, hϖK₀⟩, ϖ.2⟩
   have hρϖ : ρ ϖ₀ = ϖ := rfl
   have hirr : Irreducible ϖ₀ := by
     refine ⟨fun h => hϖ.not_isUnit (hρϖ ▸ h.map ρ), fun a b hab => ?_⟩
@@ -175,7 +175,7 @@ theorem exists_subfield_valuationSubring {R K : Type u} [CommRing R] [IsDomain R
       rw [← h1, mul_comm, ← mul_assoc, inv_mul_cancel₀ (pow_ne_zero n hϖ0), one_mul]
     let v : O₀ := ⟨⟨(u : Vo), by
       rw [huK]
-      exact K₀.mul_mem (x : K₀).property (K₀.inv_mem (K₀.pow_mem hϖK₀ n))⟩, (u : Vo).property⟩
+      exact K₀.mul_mem (x : K₀).2 (K₀.inv_mem (K₀.pow_mem hϖK₀ n))⟩, (u : Vo).2⟩
     have hv : IsUnit v := hρunit v u.isUnit
     refine ⟨n, hv.unit, hρinj ?_⟩
     rw [IsUnit.unit_spec, map_mul, map_pow, hρϖ]
@@ -348,14 +348,14 @@ theorem universallyClosed_of_exists_discreteLift_of_spec (A : CommRingCat.{u})
   -- The scheme-theoretic image `Z` of `W ⟶ X'`.
   let κs := G.map κ
   have hZ : B.Contains κs.image :=
-    Scheme.size_lt_of_isClosedImmersion κs.imageι X'.left.property
+    Scheme.size_lt_of_isClosedImmersion κs.imageι X'.left.2
   let ιsite : B.obj hZ ⟶ X'.left := ObjectProperty.homMk κs.imageι
   let Z : BigFppfOver B S hS := Over.mk (ιsite ≫ X'.hom)
   let ι : Z ⟶ X' := Over.homMk ιsite
   have hτsite : (ObjectProperty.homMk κs.toImage : W.left ⟶ B.obj hZ) ≫ ιsite = κ.left :=
     ObjectProperty.hom_ext _ κs.toImage_imageι
   let τ : W ⟶ Z := Over.homMk (ObjectProperty.homMk κs.toImage : W.left ⟶ B.obj hZ) (by
-    change _ ≫ ιsite ≫ X'.hom = W.hom
+    show _ ≫ ιsite ≫ X'.hom = W.hom
     rw [← Category.assoc, hτsite]
     exact Over.w κ)
   have hτι : τ ≫ ι = κ := Over.OverMorphism.ext hτsite
@@ -407,13 +407,13 @@ theorem universallyClosed_of_exists_discreteLift_of_spec (A : CommRingCat.{u})
       rw [Scheme.size_Spec] at h1
       exact (le_max_right _ _).trans_lt h1
     have hWcard : #Γ(G.obj W, ⊤) < B.cutoff := by
-      have h1 : (G.obj W).size < B.cutoff := W.left.property
+      have h1 : (G.obj W).size < B.cutoff := W.left.2
       rw [Scheme.size_of_isAffine] at h1
       exact (le_max_right _ _).trans_lt h1
     have hM : max (max #A #Γ(G.obj W, ⊤)) ℵ₀ < B.cutoff :=
       max_lt (max_lt hAcard hWcard) B.aleph0_lt_cutoff
     have hKmem : B.Contains (Spec (.of D.K)) := by
-      change (Spec (.of D.K)).size < B.cutoff
+      show (Spec (.of D.K)).size < B.cutoff
       rw [Scheme.size_Spec]
       exact max_lt B.aleph0_lt_cutoff (hcard.trans_lt hM)
     have hRmem : B.Contains (Spec (.of D.R)) :=
@@ -441,7 +441,7 @@ theorem universallyClosed_of_exists_discreteLift_of_spec (A : CommRingCat.{u})
     let gsite : siteObject B S hS hKmem Kbase ⟶ W :=
       Over.homMk (ObjectProperty.homMk g : B.obj hKmem ⟶ W.left) (by
         apply ObjectProperty.hom_ext
-        change g ≫ W.hom.hom = Spec.map (CommRingCat.ofHom (algebraMap D.R D.K)) ≫ D.i₂ ≫ a
+        show g ≫ W.hom.hom = Spec.map (CommRingCat.ofHom (algebraMap D.R D.K)) ≫ D.i₂ ≫ a
         rw [hW]
         simpa only [Category.assoc] using congrArg (· ≫ a) hgD)
     have hsite : gsite ≫ κ ≫ ψ = fracHom ≫ i₂site :=

@@ -81,19 +81,19 @@ private lemma moduleFinite_of_isQuasicoherent_isFiniteType (R : CommRingCat.{u})
 module over the ring of functions on that open. -/
 private lemma moduleFinite_sections {X : Scheme.{u}} (F : X.Modules)
     [F.IsQuasicoherent] [F.IsFiniteType] (U : X.affineOpens) :
-    Module.Finite Γ(X, U.val) Γ(F, U.val) := by
-  let f := U.property.fromSpec
-  have : IsOpenImmersion f := U.property.isOpenImmersion_fromSpec
+    Module.Finite Γ(X, U.1) Γ(F, U.1) := by
+  let f := U.2.fromSpec
+  have : IsOpenImmersion f := U.2.isOpenImmersion_fromSpec
   let G := F.restrict f
   have : G.IsQuasicoherent := Scheme.Modules.isQuasicoherent_restrictFunctor f F
   have : ((Scheme.Modules.pullback f).obj F).IsFiniteType :=
     AlgebraicGeometry.SheafOfModules.pullback_isFiniteType f.toLRSHom.toShHom F
   have : G.IsFiniteType :=
     isFiniteType_of_modules_iso ((Scheme.Modules.restrictFunctorIsoPullback f).app F).symm
-  have : Module.Finite Γ(X, U.val) Γ(G, ⊤) :=
-    moduleFinite_of_isQuasicoherent_isFiniteType (CommRingCat.of Γ(X, U.val)) G
-  exact Module.Finite.of_surjective (affineSectionsLinearEquiv F U.property).toLinearMap
-    (affineSectionsLinearEquiv F U.property).surjective
+  have : Module.Finite Γ(X, U.1) Γ(G, ⊤) :=
+    moduleFinite_of_isQuasicoherent_isFiniteType (CommRingCat.of Γ(X, U.1)) G
+  exact Module.Finite.of_surjective (affineSectionsLinearEquiv F U.2).toLinearMap
+    (affineSectionsLinearEquiv F U.2).surjective
 
 /-- **Going down for the sections of a flat module.** On affine opens `U ≤ f ⁻¹ᵁ V`, the prime of
 a point `x` of the support generalizes to a prime of the support of the sections lying over the
@@ -132,16 +132,16 @@ private theorem exists_le_primeIdealOf_mem_support
     apply hV.fromSpec.isOpenEmbedding.isInducing.specializes_iff.mp
     simpa [pη, hV.fromSpec_primeIdealOf] using hηx
   have hbase : pη ⤳ suppMap (R := A) (S := B) (N := N) ⟨q', hq'⟩ := by
-    change pη ⤳ PrimeSpectrum.comap φ q'
+    show pη ⤳ PrimeSpectrum.comap φ q'
     rwa [hq'p]
   have : Module.Flat A N := hcrit U hU V hV hVU
   have : Module.Finite B N := moduleFinite_sections F ⟨U, hU⟩
   obtain ⟨qsub, hqsub, hqmap⟩ :=
     generalizingMap_suppMap (R := A) (S := B) (N := N) (a := ⟨q', hq'⟩) (b := pη) hbase
-  refine ⟨qsub.val, qsub.property, (PrimeSpectrum.le_iff_specializes _ _).mpr
+  refine ⟨qsub.1, qsub.2, (PrimeSpectrum.le_iff_specializes _ _).mpr
     ((subtype_specializes_iff qsub ⟨q', hq'⟩).mp hqsub), ?_⟩
-  change PrimeSpectrum.comap (algebraMap A B) qsub.val = pη at hqmap
-  change PrimeSpectrum.comap φ qsub.val = pη
+  change PrimeSpectrum.comap (algebraMap A B) qsub.1 = pη at hqmap
+  show PrimeSpectrum.comap φ qsub.1 = pη
   simpa [A, B, RingHom.algebraMap_toAlgebra φ] using hqmap
 
 /-- **Going down for the support of a flat module.** For a quasi-coherent module of finite type
@@ -156,9 +156,9 @@ private theorem exists_generalization_in_supp
   obtain ⟨_, ⟨V, hV, rfl⟩, hsV, -⟩ :=
     S.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f x)) isOpen_univ
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, hVU⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hsV (f ⁻¹ᵁ V).is_open'
+    X.isBasis_affineOpens.exists_subset_of_mem_open hsV (f ⁻¹ᵁ V).2
   have hηx : η ⤳ f x := hη.specializes (Set.mem_univ (f x))
-  have hηV : η ∈ V := hηx.mem_open V.is_open' hsV
+  have hηV : η ∈ V := hηx.mem_open V.2 hsV
   obtain ⟨q, hqN, hqle, hcomap⟩ :=
     exists_le_primeIdealOf_mem_support f F hF hU hV hVU hηV hxU hx hηx
   let y := hU.fromSpec q
@@ -263,14 +263,14 @@ theorem exists_fiberι_mem_relativeAssassin_specializes
       (CategoryTheory.Limits.pullback.snd f (S.fromSpecResidueField η)))
   have : IsLocallyNoetherian (f.fiber η) :=
     LocallyOfFiniteType.isLocallyNoetherian (f.fiberToSpecResidueField η)
-  have hzAssoc : zP.val ∈ Stacks.Divisors.associatedPoints Fη :=
+  have hzAssoc : zP.1 ∈ Stacks.Divisors.associatedPoints Fη :=
     AlgebraicGeometry.mem_associatedPoints_of_mem_supp_of_specialization
-      (f.fiber η) Fη zP.val zP.property fun w hw hspec => congrArg Subtype.val
+      (f.fiber η) Fη zP.1 zP.2 fun w hw hspec => congrArg Subtype.val
         (eq_of_specializes_of_isGenericPoint hZ hzGen
           ((subtype_specializes_iff ⟨w, hw⟩ zP).mpr hspec))
-  refine ⟨zP.val, zP.property, ?_, ?_⟩
+  refine ⟨zP.1, zP.2, ?_, ?_⟩
   · rw [Stacks.Divisors.mem_relativeAssassin]
-    exact ⟨η, zP.val, hzAssoc, rfl⟩
+    exact ⟨η, zP.1, hzAssoc, rfl⟩
   · exact ((hzGen.specializes (hZsub (subset_closure rfl))).map
       ((f.fiberι η).continuous.comp continuous_subtype_val)).trans hyx
 
@@ -296,7 +296,7 @@ private theorem exists_topologicalKrullDim_fiber_closure
       apply le_of_eq
       apply congrArg Scheme.IdealSheafData.vanishingIdeal
       apply Closeds.ext
-      change closure ({f z} : Set S) = closure (f '' closure ({z} : Set X))
+      show closure ({f z} : Set S) = closure (f '' closure ({z} : Set X))
       exact ((closure_image_closure f.continuous).trans (by simp)).symm)
   let g : Y.subscheme ⟶ S := Y.subschemeι ≫ f
   have hcomp : h ≫ T.subschemeι = g := by
@@ -320,7 +320,7 @@ private theorem exists_topologicalKrullDim_fiber_closure
   rw [← hYsupport, ← Y.range_subschemeι] at hw
   obtain ⟨q, hq⟩ := hw
   have hqv : g q = v := by
-    change f (Y.subschemeι q) = v
+    show f (Y.subschemeι q) = v
     rwa [hq]
   let qv : g.fiber v := (g.fiberHomeo v).symm ⟨q, hqv⟩
   calc
@@ -345,7 +345,7 @@ private theorem topologicalKrullDim_fiber_closure_le {X S : Scheme.{u}} (f : X �
   refine topologicalKrullDim_le_of_range_subset
     (fun q : g.fiber s => Y.subschemeι (g.fiberι s q))
     (fun q : SheafOfModules.supp ((Scheme.Modules.pullback (f.fiberι s)).obj F) =>
-      f.fiberι s q.val)
+      f.fiberι s q.1)
     (Y.subschemeι.isClosedEmbedding.isEmbedding.comp (g.fiberι s).isEmbedding)
     ((f.fiberι s).isEmbedding.comp Topology.IsEmbedding.subtypeVal) ?_
   rintro _ ⟨q, rfl⟩
@@ -378,7 +378,7 @@ private theorem topologicalKrullDim_le_fiber_closure {X S : Scheme.{u}} (f : X �
   rw [← Y.range_subschemeι] at hYmem
   obtain ⟨qY, hqY⟩ := hYmem
   have hqYbase : g qY = s := by
-    change f (Y.subschemeι qY) = s
+    show f (Y.subschemeι qY) = s
     rw [hqY]
     exact fiberι_point_maps_to_base f s (e p)
   exact ⟨(g.fiberHomeo s).symm ⟨qY, hqYbase⟩, by simp [hqY]⟩
@@ -411,8 +411,8 @@ theorem topologicalKrullDim_supp_fiber_le_of_generic
   refine iSup_le fun C => iSup_le fun hC => ?_
   let cP : Ps := genericPoints.ofComponent ⟨C, hC⟩
   have hcGen : IsGenericPoint cP C := genericPoints.isGenericPoint_ofComponent ⟨C, hC⟩
-  have hxSupp : f.fiberι s cP.val ∈ SheafOfModules.supp F := by
-    have hxPull : cP.val ∈ SheafOfModules.supp Fs := cP.property
+  have hxSupp : f.fiberι s cP.1 ∈ SheafOfModules.supp F := by
+    have hxPull : cP.1 ∈ SheafOfModules.supp Fs := cP.2
     rwa [Stacks.Modules.supp_pullback] at hxPull
   obtain ⟨z, hzP, hzRel, hzx⟩ :=
     exists_fiberι_mem_relativeAssassin_specializes f F hF η hη _ hxSupp
@@ -421,10 +421,10 @@ theorem topologicalKrullDim_supp_fiber_le_of_generic
   obtain ⟨d, hd⟩ := exists_topologicalKrullDim_fiber_closure f F hF η hη _ hzRel
     (fiberι_point_maps_to_base f η z)
   have hdC : topologicalKrullDim C ≤ (d : WithBot ℕ∞) := by
-    rw [← hd s _ (specializes_iff_mem_closure.mp hzx) (fiberι_point_maps_to_base f s cP.val)]
-    exact topologicalKrullDim_le_fiber_closure f (fun c : C => c.val.val)
+    rw [← hd s _ (specializes_iff_mem_closure.mp hzx) (fiberι_point_maps_to_base f s cP.1)]
+    exact topologicalKrullDim_le_fiber_closure f (fun c : C => c.1.1)
       (Topology.IsEmbedding.subtypeVal.comp Topology.IsEmbedding.subtypeVal)
-      fun c => specializes_iff_mem_closure.mp (hzx.trans ((hcGen.specializes c.property).map
+      fun c => specializes_iff_mem_closure.mp (hzx.trans ((hcGen.specializes c.2).map
         ((f.fiberι s).continuous.comp continuous_subtype_val)))
   refine hdC.trans ?_
   rw [← hd η _ (subset_closure (Set.mem_singleton _)) (fiberι_point_maps_to_base f η z)]

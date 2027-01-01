@@ -204,7 +204,7 @@ theorem isBounded_of_tildeModels [CompactSpace X] {K : DerivedCategory X.Modules
     (isCompact_univ : IsCompact (Set.univ : Set (X : Type u))).elim_finite_subcover
       (ι := (X : Type u)) (fun x : (X : Type u) => (U x : Set (X : Type u)))
       (fun x => (U x).isOpen) (fun x _ => Set.mem_iUnion.mpr ⟨x, hxU x⟩)
-  have hcov : ⨆ x : {x : (X : Type u) // x ∈ t}, U x.val = ⊤ := by
+  have hcov : ⨆ x : {x : (X : Type u) // x ∈ t}, U x.1 = ⊤ := by
     refine SetLike.ext fun y => ⟨fun _ => trivial, fun _ => ?_⟩
     obtain ⟨i, hit, hyi⟩ := Set.mem_iUnion₂.mp (ht (Set.mem_univ y))
     exact Opens.mem_iSup.2 ⟨⟨i, hit⟩, hyi⟩
@@ -213,8 +213,8 @@ theorem isBounded_of_tildeModels [CompactSpace X] {K : DerivedCategory X.Modules
       IsZero ((DerivedCategory.homologyFunctor X.Modules n).obj K) := by
     intro n hn
     refine Stacks.AlgebraicGeometry.TopDegreeBaseChange.isZero_of_isZero_restrict_cover
-      (fun x : {x : (X : Type u) // x ∈ t} => U x.val) hcov _ fun x => ?_
-    exact isZero_restrict_homology_of_tildeModel n (hn x.val x.property) (he x.val)
+      (fun x : {x : (X : Type u) // x ∈ t} => U x.1) hcov _ fun x => ?_
+    exact isZero_restrict_homology_of_tildeModel n (hn x.1 x.2) (he x.1)
   constructor
   · obtain ⟨c, hc⟩ := (t.image fun x => -a x).exists_le
     refine ⟨-c, fun n hn => key n fun x hxt => ha x n ?_⟩

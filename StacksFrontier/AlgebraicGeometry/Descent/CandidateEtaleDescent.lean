@@ -99,16 +99,16 @@ theorem exists_hom_range_of_invariant {D : Type u} [Category.{v} D] {F G H : D �
     (p : F ⟶ G) (t : F ⟶ H)
     (hinv : ∀ (W : D) (z₁ z₂ : F.obj W), p.app W z₁ = p.app W z₂ → t.app W z₁ = t.app W z₂) :
     ∃ t' : (Subfunctor.range p).toFunctor ⟶ H, Subfunctor.toRange p ≫ t' = t := by
-  refine ⟨{ app := fun W => ↾fun y => t.app W y.property.choose, naturality := ?_ }, ?_⟩
+  refine ⟨{ app := fun W => ↾fun y => t.app W y.2.choose, naturality := ?_ }, ?_⟩
   · intro W W' g
     ext y
-    refine Eq.trans ?_ (NatTrans.naturality_apply t g y.property.choose)
+    refine Eq.trans ?_ (NatTrans.naturality_apply t g y.2.choose)
     refine hinv W' _ _ ?_
-    rw [((Subfunctor.range p).toFunctor.map g y).property.choose_spec,
-      NatTrans.naturality_apply p g y.property.choose, y.property.choose_spec]
+    rw [((Subfunctor.range p).toFunctor.map g y).2.choose_spec,
+      NatTrans.naturality_apply p g y.2.choose, y.2.choose_spec]
     rfl
   · ext W z
-    exact hinv W _ z ((Subfunctor.toRange p).app W z).property.choose_spec
+    exact hinv W _ z ((Subfunctor.toRange p).app W z).2.choose_spec
 
 end CategoryTheory.Subfunctor
 
@@ -357,7 +357,7 @@ theorem presheaf_pullback_snd_of_isPullback_of_invariant
       (sieve_generate_pullback_fst_mem hqs hqe s)
     rintro Z k₀ ⟨Z', u, bb', hbb, hfac⟩
     cases hbb
-    change (pullback f h).map k₀.op x = (pullback f h).map k₀.op y
+    show (pullback f h).map k₀.op x = (pullback f h).map k₀.op y
     rw [← hfac, op_comp, Functor.map_comp_apply, Functor.map_comp_apply, h1]
   -- local surjectivity
   have hlsur : Presheaf.IsLocallySurjective (BigFppfOver.topology B S hS) l := by

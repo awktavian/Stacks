@@ -54,9 +54,6 @@ are at the standard model, which Situation 0DIK fixes; taken by `letI`.
 * [Stacks Project, Tag 07A6](https://stacks.math.columbia.edu/tag/07A6)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -65,6 +62,9 @@ open AlgebraicGeometry.GrothendieckExistence (limitBase baseAt)
 universe u
 
 namespace AlgebraicGeometry.Space
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+  Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable (F : ℕᵒᵖ ⥤ CommRingCat.{u}) (B : BigFppfSite.{u})
     (hS : B.Contains (limitBase F)) (hSn : ∀ n : ℕ, B.Contains (baseAt F n))
@@ -76,7 +76,7 @@ abbrev transitionToposDerivedPushforward (n : ℕ) :
     derivedCategoryAt F B hS hSn X n ⥤ derivedCategoryAt F B hS hSn X (n + 1) :=
   haveI : IsGrothendieckAbelian.{u} (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
       (smallEtaleRingedTopos B (limitBase F) hS (spaceAt F B hS hSn X n)).O)) :=
-    isGrothendieckAbelian_modules B (limitBase F) hS _ (spaceAt F B hS hSn X n).property
+    isGrothendieckAbelian_modules B (limitBase F) hS _ (spaceAt F B hS hSn X n).2
   Stacks.Cohomology.DerivedPushforward.derivedPushforward.{u, u, u, u + 1, u, u + 1}
     (smallEtaleRingedToposHom B (limitBase F) hS (transitionSpace F B hS hSn X n))
 
@@ -85,7 +85,7 @@ def transitionToposDerivedAdjunction (n : ℕ) :
     transitionDerivedPullback F B hS hSn X n ⊣ transitionToposDerivedPushforward F B hS hSn X n :=
   haveI : IsGrothendieckAbelian.{u} (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
       (smallEtaleRingedTopos B (limitBase F) hS (spaceAt F B hS hSn X n)).O)) :=
-    isGrothendieckAbelian_modules B (limitBase F) hS _ (spaceAt F B hS hSn X n).property
+    isGrothendieckAbelian_modules B (limitBase F) hS _ (spaceAt F B hS hSn X n).2
   Stacks.Cohomology.DerivedPullbackOfToposHom.derivedAdjunction
     (smallEtaleRingedToposHom B (limitBase F) hS (transitionSpace F B hS hSn X n))
 
@@ -235,13 +235,20 @@ def transitionToposUnit (n : ℕ) :
   letI := HasDerivedCategory.standard (D.toposModules (D.stage n))
   letI := HasDerivedCategory.standard (D.toposModules (D.stage (n + 1)))
   haveI : IsGrothendieckAbelian.{u} (D.toposModules (D.stage n)) :=
-    isGrothendieckAbelian_modules D.B (limitBase D.system) D.containsLimitBase _ (D.stage
-        n).property
+    isGrothendieckAbelian_modules D.B (limitBase D.system) D.containsLimitBase _ (D.stage n).2
   (Stacks.Cohomology.DerivedPushforward.pushforwardOnHomotopy
     (smallEtaleRingedToposHom D.B (limitBase D.system) D.containsLimitBase
       (transitionSpace D.system D.B D.containsLimitBase D.containsBaseAt
         D.X n))).totalRightDerivedUnit DerivedCategory.Qh
     (HomotopyCategory.quasiIso (D.toposModules (D.stage n)) (ComplexShape.up ℤ))
+
+/-- `stageQh n` is a localization functor with respect to the quasi-isomorphisms. -/
+instance isLocalization_stageQh (n : ℕ) : (D.stageQh n).IsLocalization
+    (HomotopyCategory.quasiIso (D.toposModules (D.stage n)) (ComplexShape.up ℤ)) := by
+  let := HasDerivedCategory.standard (D.toposModules (D.stage n))
+  exact (inferInstance : (DerivedCategory.Qh : HomotopyCategory (D.toposModules (D.stage n))
+    (ComplexShape.up ℤ) ⥤ _).IsLocalization
+      (HomotopyCategory.quasiIso (D.toposModules (D.stage n)) (ComplexShape.up ℤ)))
 
 /-- The derived direct image `Riₙ,*` of ringed topoi is a right derived functor of the degreewise
 direct image along `iₙ`, with unit `transitionToposUnit n`. -/
@@ -252,8 +259,7 @@ instance isRightDerivedFunctor_transitionToposUnit (n : ℕ) :
   let := HasDerivedCategory.standard (D.toposModules (D.stage n))
   let := HasDerivedCategory.standard (D.toposModules (D.stage (n + 1)))
   have : IsGrothendieckAbelian.{u} (D.toposModules (D.stage n)) :=
-    isGrothendieckAbelian_modules D.B (limitBase D.system) D.containsLimitBase _ (D.stage
-        n).property
+    isGrothendieckAbelian_modules D.B (limitBase D.system) D.containsLimitBase _ (D.stage n).2
   have := Stacks.Cohomology.DerivedPushforward.pushforwardOnHomotopy_hasRightDerivedFunctor
     (smallEtaleRingedToposHom D.B (limitBase D.system) D.containsLimitBase
       (transitionSpace D.system D.B D.containsLimitBase D.containsBaseAt D.X n))
@@ -325,29 +331,20 @@ theorem isQuasicoherentOnSite_homology_K (n : ℕ) (q : ℤ) :
     ((DerivedCategory.homologyFunctor (D.toposModules (D.stage n)) q).obj
       (D.K n)).IsQuasicoherentOnSite :=
   derivedCategoryB_of_isPseudoCoherent_unconditional D.B (limitBase D.system) D.containsLimitBase
-    _ (D.stage n).property (D.K n) (D.pseudoCoherent n) q
+    _ (D.stage n).2 (D.K n) (D.pseudoCoherent n) q
 
-private theorem additive_toposPushforward_spaceProjection (n : ℕ) : (D.toposPushforward
+private instance (n : ℕ) : (D.toposPushforward
     (spaceProjection D.system D.B D.containsLimitBase D.containsBaseAt D.X n)).Additive :=
   D.additive_toposPushforward _
 
-attribute [local instance]
-  AlgebraicGeometry.Space.SeparatedDerivedExistenceSystem.additive_toposPushforward_spaceProjection
-
-private theorem preservesFiniteLimits_toposPushforward_spaceProjection
-    (n : ℕ) : PreservesFiniteLimits (D.toposPushforward
+private instance (n : ℕ) : PreservesFiniteLimits (D.toposPushforward
     (spaceProjection D.system D.B D.containsLimitBase D.containsBaseAt D.X n)) :=
   D.preservesFiniteLimits_toposPushforward _
 
-attribute [local instance] preservesFiniteLimits_toposPushforward_spaceProjection
-
-private theorem preservesFiniteColimits_toposPushforward_spaceProjection
-    (n : ℕ) : PreservesFiniteColimits (D.toposPushforward
+private instance (n : ℕ) : PreservesFiniteColimits (D.toposPushforward
     (spaceProjection D.system D.B D.containsLimitBase D.containsBaseAt D.X n)) :=
   D.preservesFiniteColimits_toposPushforward _
     (D.toDerivedExistenceSituation.closedSpaceProjection n)
-
-attribute [local instance] preservesFiniteColimits_toposPushforward_spaceProjection
 
 /-- **The terms `Rjₙ,* Kₙ` of the tower lie in `D_QCoh(𝒪_X)`**: `jₙ,*` is exact, so
 `Hᵠ(Rjₙ,* Kₙ) = jₙ,* Hᵠ(Kₙ)`, which is quasi-coherent, `jₙ` being affine (Stacks 08JL and the

@@ -1,10 +1,8 @@
 module
 
 public import Mathlib.Algebra.Homology.ShortComplex.Exact
-import Mathlib.CategoryTheory.Abelian.FunctorCategory
 public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Colim
 public import Mathlib.CategoryTheory.Functor.ReflectsIso.Exact
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Exactness of coproducts of short complexes

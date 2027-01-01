@@ -61,7 +61,7 @@ private lemma quotientMap_isZariskiLocalAtTarget :
   have := quotientMap_respectsIso.{u}
   apply topologically_isZariskiLocalAtTarget'
   intro α β _ _ f ι U hU hf
-  refine ⟨fun h i ↦ h.restrictPreimage_isOpen (U i).is_open', fun h ↦ ?_⟩
+  refine ⟨fun h i ↦ h.restrictPreimage_isOpen (U i).2, fun h ↦ ?_⟩
   rw [Topology.isQuotientMap_iff]
   refine ⟨Topology.IsCoinducing.of_isOpen_preimage_iff_isOpen fun s ↦ ⟨fun hs ↦ ?_,
     fun hs ↦ hs.preimage hf⟩, fun y ↦ ?_⟩

@@ -111,10 +111,10 @@ These are the charts of `X` over which the morphism of the site attached to a so
 lifting problem exists, by
 `AlgebraicGeometry.Space.exists_thickeningLiftChartSiteHom_of_hasAffineChartDiagram`. -/
 def HasChartHomToAffineChartDiagram (c : X ⟶ W) (r : W ⟶ W'')
-    (K : SmallEtale B S hS X.obj) : Prop :=
-  ∃ (V : SmallEtale B S hS W.obj)
-    (q : (SmallEtale.toOver B S hS X.obj).obj K ⟶ (SmallEtale.toOver B S hS W.obj).obj V),
-    yoneda.map q ≫ V.obj.hom = K.obj.hom ≫ c.hom ∧ HasAffineChartDiagram B S hS r V
+    (K : SmallEtale B S hS X.1) : Prop :=
+  ∃ (V : SmallEtale B S hS W.1)
+    (q : (SmallEtale.toOver B S hS X.1).obj K ⟶ (SmallEtale.toOver B S hS W.1).obj V),
+    yoneda.map q ≫ V.1.hom = K.1.hom ≫ c.hom ∧ HasAffineChartDiagram B S hS r V
 
 /-- **Above every point of every étale chart of `X` there is a chart admitting a chart morphism
 over `c` to an affine chart of `W` carrying an affine chart diagram over `r`.**
@@ -125,12 +125,12 @@ refined to one landing in a chart with an affine chart diagram over `r` by
 `AlgebraicGeometry.Space.exists_affineChartDiagram_common_chartHom`, read with its two chart
 morphisms equal. -/
 theorem exists_hasChartHomToAffineChartDiagram (c : X ⟶ W) (r : W ⟶ W'')
-    (K : SmallEtale B S hS X.obj)
-    (z : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj K)) :
-    ∃ (K₃ : SmallEtale B S hS X.obj) (n : K₃ ⟶ K),
+    (K : SmallEtale B S hS X.1)
+    (z : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj K)) :
+    ∃ (K₃ : SmallEtale B S hS X.1) (n : K₃ ⟶ K),
       HasChartHomToAffineChartDiagram B S hS c r K₃ ∧
-        ∃ z' : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj K₃),
-          (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map n) z' = z := by
+        ∃ z' : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj K₃),
+          (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map n) z' = z := by
   obtain ⟨K₁, a₁, ⟨-, V₁, q₁, hq₁, -⟩, z₁, hz₁⟩ := exists_hasAffineChartDiagram B S hS c K z
   obtain ⟨K₃, n, V₃, -, -, q₃, hV₃, hq₃, -, -, z₃, hz₃⟩ :=
     exists_affineChartDiagram_common_chartHom B S hS c r K₁ V₁ V₁ q₁ q₁ hq₁ hq₁ z₁
@@ -147,11 +147,11 @@ A sieve whose arrows are jointly surjective on the scheme points of the chart is
 `AlgebraicGeometry.Space.exists_hasChartHomToAffineChartDiagram` supplies, above each point, an
 arrow of the sieve. -/
 theorem mem_topology_of_hasChartHomToAffineChartDiagram (c : X ⟶ W) (r : W ⟶ W'')
-    (K : SmallEtale B S hS X.obj) (R : Sieve K)
-    (hR : ∀ ⦃K' : SmallEtale B S hS X.obj⦄ (n : K' ⟶ K),
+    (K : SmallEtale B S hS X.1) (R : Sieve K)
+    (hR : ∀ ⦃K' : SmallEtale B S hS X.1⦄ (n : K' ⟶ K),
       HasChartHomToAffineChartDiagram B S hS c r K' → R n) :
-    R ∈ SmallEtale.topology B S hS X.obj K := by
-  refine smallEtale_sieve_of_pointwise_covering B S hS X.obj K R fun z ↦ ?_
+    R ∈ SmallEtale.topology B S hS X.1 K := by
+  refine smallEtale_sieve_of_pointwise_covering B S hS X.1 K R fun z ↦ ?_
   obtain ⟨K₃, n, hK₃, z', hz'⟩ := exists_hasChartHomToAffineChartDiagram B S hS c r K z
   exact ⟨K₃, n, hR n hK₃, z', hz'⟩
 
@@ -160,7 +160,7 @@ factorizations.**  The factorization sieve of a chart contains every arrow out o
 the chart itself being the object to which it maps, so it is covering by
 `AlgebraicGeometry.Space.mem_topology_of_hasChartHomToAffineChartDiagram`. -/
 theorem hasLocalFactorizations_hasChartHomToAffineChartDiagram (c : X ⟶ W) (r : W ⟶ W'') :
-    Stacks.Sites.HasLocalFactorizations (SmallEtale.topology B S hS X.obj)
+    Stacks.Sites.HasLocalFactorizations (SmallEtale.topology B S hS X.1)
       (ObjectProperty.ι (HasChartHomToAffineChartDiagram B S hS c r)) := by
   intro K
   refine mem_topology_of_hasChartHomToAffineChartDiagram B S hS c r K _ fun {K'} n hK' ↦ ?_
@@ -174,7 +174,7 @@ the identity.  So the connecting sieve contains every arrow out of such a chart 
 by `AlgebraicGeometry.Space.mem_topology_of_hasChartHomToAffineChartDiagram`. -/
 theorem hasConnectedLocalFactorizations_hasChartHomToAffineChartDiagram (c : X ⟶ W)
     (r : W ⟶ W'') :
-    Stacks.Sites.HasConnectedLocalFactorizations (SmallEtale.topology B S hS X.obj)
+    Stacks.Sites.HasConnectedLocalFactorizations (SmallEtale.topology B S hS X.1)
       (ObjectProperty.ι (HasChartHomToAffineChartDiagram B S hS c r)) := by
   intro K d₁ d₂ φ₁ φ₂
   refine mem_topology_of_hasChartHomToAffineChartDiagram B S hS c r K _ fun {K'} n hK' ↦ ?_
@@ -186,14 +186,14 @@ locally connected factorizations**, being the zigzag form of
 `AlgebraicGeometry.Space.hasConnectedLocalFactorizations_hasChartHomToAffineChartDiagram`. -/
 theorem hasLocallyConnectedFactorizations_hasChartHomToAffineChartDiagram (c : X ⟶ W)
     (r : W ⟶ W'') :
-    Stacks.Sites.HasLocallyConnectedFactorizations (SmallEtale.topology B S hS X.obj)
+    Stacks.Sites.HasLocallyConnectedFactorizations (SmallEtale.topology B S hS X.1)
       (ObjectProperty.ι (HasChartHomToAffineChartDiagram B S hS c r)) :=
   Stacks.Sites.hasLocallyConnectedFactorizations_of_hasConnectedLocalFactorizations
     (hasConnectedLocalFactorizations_hasChartHomToAffineChartDiagram B S hS c r)
 
 /-! ### The section over a chart carrying a chart morphism to an affine chart diagram -/
 
-variable (Z : ClosedSubspaces B S hS X.obj)
+variable (Z : ClosedSubspaces B S hS X.1)
 
 /-- **Over an étale chart of `X` admitting a chart morphism over `c` to an affine chart of `W`
 carrying an affine chart diagram over `r`, the datum `a` has one section of `W`**, which
@@ -211,56 +211,56 @@ because all three are read off one and the same morphism of the site, the one
 `AlgebraicGeometry.Space.exists_thickeningLiftChartSiteHom_of_hasAffineChartDiagram` attaches to
 the chart diagram the chart carries. -/
 theorem exists_chartLiftSection {Bas : AlgebraicSpaces B S hS}
-    (hZ : IsThickening B S hS X Z.val) (c : X ⟶ W)
+    (hZ : IsThickening B S hS X Z.1) (c : X ⟶ W)
     (a : structureRingSheaf B S hS W ⟶ thickeningLiftRingSheaf B S hS Z c) (r : W ⟶ W'')
-    (hbase : ∀ (V : SmallEtale B S hS W.obj)
+    (hbase : ∀ (V : SmallEtale B S hS W.1)
         (s : ToType ((structureRingSheafInverseImage B S hS r).obj.obj (op V))),
       a.hom.app (op V) ((structureSharpRingInverseImage B S hS r).hom.app (op V) s) =
         (structureSharpThroughThickening B S hS Z c).hom.app (op V)
           ((structureSharpRingInverseImage B S hS r).hom.app (op V) s))
-    (p : X ⟶ Bas) (qb : W ⟶ Bas) {Zs : Subfunctor X.obj} (az : Zs.toFunctor ⟶ W.obj)
-    (hlift : ∀ (V : SmallEtale B S hS W.obj)
-      [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.obj).obj V))]
+    (p : X ⟶ Bas) (qb : W ⟶ Bas) {Zs : Subfunctor X.1} (az : Zs.toFunctor ⟶ W.1)
+    (hlift : ∀ (V : SmallEtale B S hS W.1)
+      [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.1).obj V))]
       (j : StructuredArrow (op (chartBaseChange B S hS c V)) (comparisonFunctor B S hS X).op)
-      (ψ : (SmallEtale.toOver B S hS X.obj).obj j.right.unop ⟶
-        (SmallEtale.toOver B S hS W.obj).obj V),
+      (ψ : (SmallEtale.toOver B S hS X.1).obj j.right.unop ⟶
+        (SmallEtale.toOver B S hS W.1).obj V),
       HasAffineChartDiagram B S hS r V →
       (BigFppfOver.toScheme B S hS).map ψ = thickeningLiftChartHom B S hS Z hZ c a V j →
-      IsChartLift B S hS p qb az j.right.unop (yoneda.map ψ ≫ V.obj.hom))
-    (K : SmallEtale B S hS X.obj) (hK : HasChartHomToAffineChartDiagram B S hS c r K) :
-    ∃ s : yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj K) ⟶ W.obj,
+      IsChartLift B S hS p qb az j.right.unop (yoneda.map ψ ≫ V.1.hom))
+    (K : SmallEtale B S hS X.1) (hK : HasChartHomToAffineChartDiagram B S hS c r K) :
+    ∃ s : yoneda.obj ((SmallEtale.toOver B S hS X.1).obj K) ⟶ W.1,
       IsChartLift B S hS p qb az K s ∧
-      (∀ (V : SmallEtale B S hS W.obj)
-          [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.obj).obj V))]
+      (∀ (V : SmallEtale B S hS W.1)
+          [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.1).obj V))]
           (j : StructuredArrow (op (chartBaseChange B S hS c V)) (comparisonFunctor B S hS X).op)
-          (ψ : (SmallEtale.toOver B S hS X.obj).obj j.right.unop ⟶
-            (SmallEtale.toOver B S hS W.obj).obj V) (n : K ⟶ j.right.unop),
+          (ψ : (SmallEtale.toOver B S hS X.1).obj j.right.unop ⟶
+            (SmallEtale.toOver B S hS W.1).obj V) (n : K ⟶ j.right.unop),
         (BigFppfOver.toScheme B S hS).map ψ = thickeningLiftChartHom B S hS Z hZ c a V j →
-        yoneda.map ((SmallEtale.toOver B S hS X.obj).map n) ≫ yoneda.map ψ ≫ V.obj.hom = s) ∧
-      ∀ (K' : SmallEtale B S hS X.obj) (m : K' ⟶ K)
-        (s' : yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj K') ⟶ W.obj),
-        (∀ (V : SmallEtale B S hS W.obj)
-            [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.obj).obj V))]
+        yoneda.map ((SmallEtale.toOver B S hS X.1).map n) ≫ yoneda.map ψ ≫ V.1.hom = s) ∧
+      ∀ (K' : SmallEtale B S hS X.1) (m : K' ⟶ K)
+        (s' : yoneda.obj ((SmallEtale.toOver B S hS X.1).obj K') ⟶ W.1),
+        (∀ (V : SmallEtale B S hS W.1)
+            [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.1).obj V))]
             (j : StructuredArrow (op (chartBaseChange B S hS c V))
               (comparisonFunctor B S hS X).op)
-            (ψ : (SmallEtale.toOver B S hS X.obj).obj j.right.unop ⟶
-              (SmallEtale.toOver B S hS W.obj).obj V) (n : K' ⟶ j.right.unop),
+            (ψ : (SmallEtale.toOver B S hS X.1).obj j.right.unop ⟶
+              (SmallEtale.toOver B S hS W.1).obj V) (n : K' ⟶ j.right.unop),
           (BigFppfOver.toScheme B S hS).map ψ = thickeningLiftChartHom B S hS Z hZ c a V j →
-          yoneda.map ((SmallEtale.toOver B S hS X.obj).map n) ≫ yoneda.map ψ ≫ V.obj.hom = s') →
-        yoneda.map ((SmallEtale.toOver B S hS X.obj).map m) ≫ s = s' := by
+          yoneda.map ((SmallEtale.toOver B S hS X.1).map n) ≫ yoneda.map ψ ≫ V.1.hom = s') →
+        yoneda.map ((SmallEtale.toOver B S hS X.1).map m) ≫ s = s' := by
   obtain ⟨V₀, q₀, hq₀, hV₀⟩ := hK
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj
-    ((SmallEtale.toOver B S hS W.obj).obj V₀)) := hV₀.1
+    ((SmallEtale.toOver B S hS W.1).obj V₀)) := hV₀.1
   obtain ⟨V₀', qq₀, hqq₀, hV₀'aff⟩ := hV₀.2
   set j₀ := indexOfChartDiagram B S hS c
-    (⟨K, V₀, q₀, hq₀.symm⟩ : ChartDiagram B S hS X.obj W.obj c.hom) with hj₀
+    (⟨K, V₀, q₀, hq₀.symm⟩ : ChartDiagram B S hS X.1 W.1 c.hom) with hj₀
   obtain ⟨ψ₀, hψ₀⟩ := exists_thickeningLiftChartSiteHom_of_hasAffineChartDiagram B S hS Z hZ c a
     r hbase V₀ V₀' qq₀ hqq₀.symm hV₀'aff j₀
   obtain ⟨n₀⟩ : Nonempty (K ⟶ j₀.right.unop) := ⟨𝟙 K⟩
-  refine ⟨yoneda.map ((SmallEtale.toOver B S hS X.obj).map n₀) ≫ yoneda.map ψ₀ ≫ V₀.obj.hom,
+  refine ⟨yoneda.map ((SmallEtale.toOver B S hS X.1).map n₀) ≫ yoneda.map ψ₀ ≫ V₀.1.hom,
     (hlift V₀ _ ψ₀ hV₀ hψ₀).restrict B S hS n₀, fun V _ j ψ n hψ ↦ ?_, fun K' m s' hs' ↦ ?_⟩
   · exact yoneda_map_thickeningLiftChartSiteHom_eq B S hS Z hZ c a r hbase j j₀ ψ hψ ψ₀ hψ₀ K n n₀
-  · rw [← hs' V₀ _ ψ₀ (m ≫ n₀) hψ₀, Functor.map_comp, Functor.map_comp, Category.assoc]
+  · simpa using hs' V₀ _ ψ₀ (m ≫ n₀) hψ₀
 
 /-! ### The glued morphism -/
 
@@ -285,30 +285,30 @@ arbitrary chart is computed by the chartwise sections above every point, and mor
 charts of `X` into an algebraic space are a separated presheaf
 (`AlgebraicGeometry.Space.eq_of_pointwise_agreement`). -/
 theorem exists_hom_eq_thickeningLiftChartSiteHom {Bas : AlgebraicSpaces B S hS}
-    (hZ : IsThickening B S hS X Z.val) (c : X ⟶ W)
+    (hZ : IsThickening B S hS X Z.1) (c : X ⟶ W)
     (a : structureRingSheaf B S hS W ⟶ thickeningLiftRingSheaf B S hS Z c) (r : W ⟶ W'')
-    (hbase : ∀ (V : SmallEtale B S hS W.obj)
+    (hbase : ∀ (V : SmallEtale B S hS W.1)
         (s : ToType ((structureRingSheafInverseImage B S hS r).obj.obj (op V))),
       a.hom.app (op V) ((structureSharpRingInverseImage B S hS r).hom.app (op V) s) =
         (structureSharpThroughThickening B S hS Z c).hom.app (op V)
           ((structureSharpRingInverseImage B S hS r).hom.app (op V) s))
-    (p : X ⟶ Bas) (qb : W ⟶ Bas) {Zs : Subfunctor X.obj} (az : Zs.toFunctor ⟶ W.obj)
-    (hlift : ∀ (V : SmallEtale B S hS W.obj)
-      [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.obj).obj V))]
+    (p : X ⟶ Bas) (qb : W ⟶ Bas) {Zs : Subfunctor X.1} (az : Zs.toFunctor ⟶ W.1)
+    (hlift : ∀ (V : SmallEtale B S hS W.1)
+      [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.1).obj V))]
       (j : StructuredArrow (op (chartBaseChange B S hS c V)) (comparisonFunctor B S hS X).op)
-      (ψ : (SmallEtale.toOver B S hS X.obj).obj j.right.unop ⟶
-        (SmallEtale.toOver B S hS W.obj).obj V),
+      (ψ : (SmallEtale.toOver B S hS X.1).obj j.right.unop ⟶
+        (SmallEtale.toOver B S hS W.1).obj V),
       HasAffineChartDiagram B S hS r V →
       (BigFppfOver.toScheme B S hS).map ψ = thickeningLiftChartHom B S hS Z hZ c a V j →
-      IsChartLift B S hS p qb az j.right.unop (yoneda.map ψ ≫ V.obj.hom)) :
-    ∃ ε : X.obj ⟶ W.obj, ε ≫ qb.hom = p.hom ∧ Zs.ι ≫ ε = az ∧
-      ∀ (V : SmallEtale B S hS W.obj)
-        [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.obj).obj V))]
+      IsChartLift B S hS p qb az j.right.unop (yoneda.map ψ ≫ V.1.hom)) :
+    ∃ ε : X.1 ⟶ W.1, ε ≫ qb.hom = p.hom ∧ Zs.ι ≫ ε = az ∧
+      ∀ (V : SmallEtale B S hS W.1)
+        [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.1).obj V))]
         (j : StructuredArrow (op (chartBaseChange B S hS c V)) (comparisonFunctor B S hS X).op)
-        (ψ : (SmallEtale.toOver B S hS X.obj).obj j.right.unop ⟶
-          (SmallEtale.toOver B S hS W.obj).obj V),
+        (ψ : (SmallEtale.toOver B S hS X.1).obj j.right.unop ⟶
+          (SmallEtale.toOver B S hS W.1).obj V),
         (BigFppfOver.toScheme B S hS).map ψ = thickeningLiftChartHom B S hS Z hZ c a V j →
-        j.right.unop.obj.hom ≫ ε = yoneda.map ψ ≫ V.obj.hom := by
+        j.right.unop.1.hom ≫ ε = yoneda.map ψ ≫ V.1.hom := by
   classical
   choose sec hsecLift hsecEq hsecRestrict using
     fun d : ObjectProperty.FullSubcategory (HasChartHomToAffineChartDiagram B S hS c r) ↦
@@ -316,7 +316,7 @@ theorem exists_hom_eq_thickeningLiftChartSiteHom {Bas : AlgebraicSpaces B S hS}
   have hmem : ∀ d : ObjectProperty.FullSubcategory (HasChartHomToAffineChartDiagram B S hS c r),
       yonedaEquiv (sec d) ∈ (liftsSubfunctor B S hS p qb az).obj (op d.obj) := by
     intro d
-    change IsChartLift B S hS p qb az d.obj (yonedaEquiv.symm (yonedaEquiv (sec d)))
+    show IsChartLift B S hS p qb az d.obj (yonedaEquiv.symm (yonedaEquiv (sec d)))
     rw [Equiv.symm_apply_apply]
     exact hsecLift d
   have hprop : ∀ {d₁ d₂ : (ObjectProperty.FullSubcategory
@@ -324,30 +324,29 @@ theorem exists_hom_eq_thickeningLiftChartSiteHom {Bas : AlgebraicSpaces B S hS}
       ((ObjectProperty.ι (HasChartHomToAffineChartDiagram B S hS c r)).op ⋙
           (liftsSubfunctor B S hS p qb az).toFunctor).map f
             ⟨(yonedaEquiv (sec d₁.unop) :
-              W.obj.obj (op ((SmallEtale.toOver B S hS X.obj).obj d₁.unop.obj))),
+              W.1.obj (op ((SmallEtale.toOver B S hS X.1).obj d₁.unop.obj))),
               hmem d₁.unop⟩ =
         ⟨(yonedaEquiv (sec d₂.unop) :
-          W.obj.obj (op ((SmallEtale.toOver B S hS X.obj).obj d₂.unop.obj))), hmem d₂.unop⟩ := by
+          W.1.obj (op ((SmallEtale.toOver B S hS X.1).obj d₂.unop.obj))), hmem d₂.unop⟩ := by
     intro d₁ d₂ f
     refine Subtype.ext ?_
-    change W.obj.map ((SmallEtale.toOver B S hS X.obj).map f.unop.hom).op (yonedaEquiv
-        (sec d₁.unop)) =
+    show W.1.map ((SmallEtale.toOver B S hS X.1).map f.unop.hom).op (yonedaEquiv (sec d₁.unop)) =
       yonedaEquiv (sec d₂.unop)
     rw [yonedaEquiv_naturality]
     exact congrArg yonedaEquiv
       (hsecRestrict d₁.unop d₂.unop.obj f.unop.hom (sec d₂.unop) (hsecEq d₂.unop))
   obtain ⟨α, hα⟩ := (Stacks.Sites.bijective_sectionsPrecomp_of_hasLocallyConnectedFactorizations
-    (SmallEtale.topology B S hS X.obj)
+    (SmallEtale.topology B S hS X.1)
     ((isSheaf_iff_isSheaf_of_type _ _).1 (isSheaf_liftsSubfunctor B S hS p qb az))
     (hasLocalFactorizations_hasChartHomToAffineChartDiagram B S hS c r)
     (hasLocallyConnectedFactorizations_hasChartHomToAffineChartDiagram B S hS c r)).2
     ⟨fun d ↦ ⟨(yonedaEquiv (sec d.unop) :
-      W.obj.obj (op ((SmallEtale.toOver B S hS X.obj).obj d.unop.obj))), hmem d.unop⟩, hprop⟩
-  set β : ∀ Wc : SmallEtale B S hS X.obj,
-      yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj Wc) ⟶ W.obj :=
-    fun Wc ↦ yonedaEquiv.symm ((α.val (op Wc)).val :
-      W.obj.obj (op ((SmallEtale.toOver B S hS X.obj).obj Wc))) with hβ
-  have hβapp : ∀ Wc : SmallEtale B S hS X.obj, yonedaEquiv (β Wc) = (α.val (op Wc)).val :=
+      W.1.obj (op ((SmallEtale.toOver B S hS X.1).obj d.unop.obj))), hmem d.unop⟩, hprop⟩
+  set β : ∀ Wc : SmallEtale B S hS X.1,
+      yoneda.obj ((SmallEtale.toOver B S hS X.1).obj Wc) ⟶ W.1 :=
+    fun Wc ↦ yonedaEquiv.symm ((α.val (op Wc)).1 :
+      W.1.obj (op ((SmallEtale.toOver B S hS X.1).obj Wc))) with hβ
+  have hβapp : ∀ Wc : SmallEtale B S hS X.1, yonedaEquiv (β Wc) = (α.val (op Wc)).1 :=
     fun Wc ↦ Equiv.apply_symm_apply _ _
   have hval : ∀ d : ObjectProperty.FullSubcategory
       (HasChartHomToAffineChartDiagram B S hS c r), β d.obj = sec d := by
@@ -355,23 +354,23 @@ theorem exists_hom_eq_thickeningLiftChartSiteHom {Bas : AlgebraicSpaces B S hS}
     refine yonedaEquiv.injective ?_
     rw [hβapp d.obj]
     exact congrArg Subtype.val (congrFun (Subtype.ext_iff.1 hα) (op d))
-  have hcompat : ∀ {Wc Vc : SmallEtale B S hS X.obj} (m : Vc ⟶ Wc),
-      yoneda.map ((SmallEtale.toOver B S hS X.obj).map m) ≫ β Wc = β Vc := by
+  have hcompat : ∀ {Wc Vc : SmallEtale B S hS X.1} (m : Vc ⟶ Wc),
+      yoneda.map ((SmallEtale.toOver B S hS X.1).map m) ≫ β Wc = β Vc := by
     intro Wc Vc m
-    have hα' : W.obj.map ((SmallEtale.toOver B S hS X.obj).map m).op (α.val (op Wc)).val =
-        (α.val (op Vc)).val := Subtype.ext_iff.1 (α.property m.op)
+    have hα' : W.1.map ((SmallEtale.toOver B S hS X.1).map m).op (α.val (op Wc)).1 =
+        (α.val (op Vc)).1 := Subtype.ext_iff.1 (α.property m.op)
     refine yonedaEquiv.injective ?_
     rw [← yonedaEquiv_naturality, hβapp, hα', hβapp]
   obtain ⟨ε, ⟨hall, hqbε, hresε⟩, -⟩ := existsUnique_hom_of_isChartLift_family B S hS p qb az
-    β (fun Wc ↦ (α.val (op Wc)).property) hcompat
+    β (fun Wc ↦ (α.val (op Wc)).2) hcompat
   refine ⟨ε, hqbε, hresε, fun V _ j ψ hψ ↦ ?_⟩
   refine eq_of_pointwise_agreement B S hS j.right.unop _ _ fun z ↦ ?_
   obtain ⟨K₃, n, hK₃, z', hz'⟩ :=
     exists_hasChartHomToAffineChartDiagram B S hS c r j.right.unop z
   refine ⟨K₃, n, ?_, z', hz'⟩
-  have hw : yoneda.map ((SmallEtale.toOver B S hS X.obj).map n) ≫ j.right.unop.obj.hom =
-      K₃.obj.hom := CostructuredArrow.w _
-  have hL : yoneda.map ((SmallEtale.toOver B S hS X.obj).map n) ≫ j.right.unop.obj.hom ≫ ε =
+  have hw : yoneda.map ((SmallEtale.toOver B S hS X.1).map n) ≫ j.right.unop.1.hom =
+      K₃.1.hom := CostructuredArrow.w _
+  have hL : yoneda.map ((SmallEtale.toOver B S hS X.1).map n) ≫ j.right.unop.1.hom ≫ ε =
       sec ⟨K₃, hK₃⟩ := by
     rw [← Category.assoc, hw, hall K₃, hval ⟨K₃, hK₃⟩]
   exact hL.trans (hsecEq ⟨K₃, hK₃⟩ V j ψ n hψ).symm

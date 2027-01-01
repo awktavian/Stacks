@@ -22,10 +22,6 @@ final object a section is locally a constant, these constants agreeing on common
   the statement on the small étale site.
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -42,10 +38,7 @@ omit [HasSheafify J AddCommGrpCat.{max u v}] in
 is injective over an object which is not sheaf theoretically empty.** -/
 theorem injective_toSheafify_const_app_of_bot_not_mem_addCommGrpCat (M : AddCommGrpCat.{max u v})
     (X : C) (hX : (⊥ : Sieve X) ∉ J X) :
-    haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v} J
-    Function.Injective ((toSheafify J ((Functor.const Cᵒᵖ).obj M)).app (op X)) :=
-  haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v} J
-  by
+    Function.Injective ((toSheafify J ((Functor.const Cᵒᵖ).obj M)).app (op X)) := by
   intro x y hxy
   by_contra hne
   refine hX (J.superset_covering ?_
@@ -61,10 +54,7 @@ theorem surjective_toSheafify_const_app_of_forall_exists_refinement_addCommGrpCa
     (M : AddCommGrpCat.{max u v}) {T : C} (hT : IsTerminal T) (hbot : (⊥ : Sieve T) ∉ J T)
     (href : ∀ Y Z : C, (⊥ : Sieve Y) ∉ J Y → (⊥ : Sieve Z) ∉ J Z →
       ∃ (Q : C) (_ : Q ⟶ Y) (_ : Q ⟶ Z), (⊥ : Sieve Q) ∉ J Q) :
-    haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v} J
-    Function.Surjective ((toSheafify J ((Functor.const Cᵒᵖ).obj M)).app (op T)) :=
-  haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v} J
-  by
+    Function.Surjective ((toSheafify J ((Functor.const Cᵒᵖ).obj M)).app (op T)) := by
   classical
   intro s
   have hsheaf : Presieve.IsSheaf J
@@ -90,7 +80,7 @@ theorem surjective_toSheafify_const_app_of_forall_exists_refinement_addCommGrpCa
           ((toSheafify J ((Functor.const Cᵒᵖ).obj M)).app (op Y') v) =
         (toSheafify J ((Functor.const Cᵒᵖ).obj M)).app (op Z) v :=
     fun k v => (NatTrans.naturality_apply (toSheafify J ((Functor.const Cᵒᵖ).obj M)) k.op v).symm
-  change (sheafify J ((Functor.const Cᵒᵖ).obj M)).map g.op
+  show (sheafify J ((Functor.const Cᵒᵖ).obj M)).map g.op
       ((toSheafify J ((Functor.const Cᵒᵖ).obj M)).app (op T) a₀) = _
   rw [hres g a₀]
   obtain ⟨a, ha⟩ := hg

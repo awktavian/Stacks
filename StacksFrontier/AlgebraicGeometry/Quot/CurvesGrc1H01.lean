@@ -95,7 +95,7 @@ theorem isGeometricallyConnected_fibreOverFieldValuedPoint (f : X ⟶ Y)
         B.obj hS)) ⟶ p.siteObject).op p.value }
   have hXp : IsAlgebraicSpace B (Spec (.of p.carrier)) p.contained
       (fiberOverField B S hS f p) := fiberOverField_isAlgebraicSpace B S hS hX hY f p
-  change IsGeometricallyConnected B p.carrier p.contained (fiberOverField B S hS f p)
+  show IsGeometricallyConnected B p.carrier p.contained (fiberOverField B S hS f p)
   rw [isGeometricallyConnected_iff_relocalizeRestrict B p.carrier K p.contained hK _ hXp,
     isGeometricallyConnected_iff_connectedSpace_of_isSepClosed B K hK _
       (isAlgebraicSpace_relocalizeRestrict B (Spec (.of K)) (Spec (.of p.carrier)) hK
@@ -120,7 +120,7 @@ theorem extendFiberOverFieldIso_hom_snd (f : X ⟶ Y) (p : FieldValuedPoint B S 
   refine (IsPullback.isoPullback_hom_snd _).trans ?_
   ext V x
   exact Over.OverMorphism.ext ((Category.comp_id _).symm.trans (Over.w (
-    (pullback.snd ((OverShriek.relocalizeRestrict p.siteObject.hom).map f) _).app _ x.val.2)))
+    (pullback.snd ((OverShriek.relocalizeRestrict p.siteObject.hom).map f) _).app _ x.1.2)))
 
 /-- **The fibre of a proper morphism over a field-valued point is proper over the field.** Its
 lower-shriek extension to `S` is the base change of `f` along `Spec k ⟶ Y`, and properness of
@@ -132,7 +132,7 @@ theorem isProper_toYonedaId_fibreOverFieldValuedPoint (f : X ⟶ Y)
       (toYonedaId B (Spec (.of p.carrier)) p.contained (fibreOverFieldValuedPoint B S hS f p)) := by
   have hXp : IsAlgebraicSpace B (Spec (.of p.carrier)) p.contained
       (fiberOverField B S hS f p) := fiberOverField_isAlgebraicSpace B S hS hX hY f p
-  change IsProper B (Spec (.of p.carrier)) p.contained
+  show IsProper B (Spec (.of p.carrier)) p.contained
     (toYonedaId B (Spec (.of p.carrier)) p.contained (fiberOverField B S hS f p))
   rw [← isProper_relocalizeToYoneda_iff B (Spec (.of p.carrier)) S p.contained hS
       p.siteObject.hom _ hXp, ← extendFiberOverFieldIso_hom_snd,
@@ -179,15 +179,14 @@ theorem CurveFamily.bijective_algebraMap_fibre_of_isGrc1CurveFamily_of {X : Curv
     Function.Bijective (algebraMap p.carrier (Space.globalFunctions B (Spec (.of p.carrier))
       p.contained (Space.fibreOverFieldValuedPoint B integerBase hZ X.toBase.hom p))) :=
   hconst p.carrier p.contained _
-    (Space.isAlgebraicSpace_fibreOverFieldValuedPoint B integerBase hZ X.toBase.hom X.total.property
-      (schemeSpace X.base).property p) _
-    (Space.isProper_toYonedaId_fibreOverFieldValuedPoint B integerBase hZ X.toBase.hom
-        X.total.property
-      (schemeSpace X.base).property X.proper p)
+    (Space.isAlgebraicSpace_fibreOverFieldValuedPoint B integerBase hZ X.toBase.hom X.total.2
+      (schemeSpace X.base).2 p) _
+    (Space.isProper_toYonedaId_fibreOverFieldValuedPoint B integerBase hZ X.toBase.hom X.total.2
+      (schemeSpace X.base).2 X.proper p)
     (Space.isGeometricallyReduced_fibreOverFieldValuedPoint B integerBase hZ X.toBase.hom
-      X.total.property (schemeSpace X.base).property p (hX.1 _))
+      X.total.2 (schemeSpace X.base).2 p (hX.1 _))
     (Space.isGeometricallyConnected_fibreOverFieldValuedPoint B integerBase hZ X.toBase.hom
-      X.total.property (schemeSpace X.base).property hX.2.1 p)
+      X.total.2 (schemeSpace X.base).2 hX.2.1 p)
 
 /-- **`k = H⁰(X_k, 𝒪_{X_k})` on the fibres of a family in `Curves^{grc,1}`, read on the fibre
 product.** This is `CurveFamily.bijective_algebraMap_fibre_of_isGrc1CurveFamily_of` transported
@@ -197,7 +196,7 @@ theorem CurveFamily.hasBijectiveGlobalFunctionsOnFieldFibres_of_isGrc1CurveFamil
     {X : CurveFamily B hZ} (hX : IsGrc1CurveFamily B hZ X) :
     CurveFamily.HasBijectiveGlobalFunctionsOnFieldFibres B hZ X := fun p =>
   (Space.bijective_algebraMap_fibreOverFieldValuedPoint_iff B integerBase hZ X.toBase.hom p
-    X.total.property (schemeSpace X.base).property).1
+    X.total.2 (schemeSpace X.base).2).1
     (CurveFamily.bijective_algebraMap_fibre_of_isGrc1CurveFamily_of hconst hX p)
 
 /-- **Stacks 0E6L, the inclusion `Curves^{grc,1} ⊂ Curves^{h0,1}`, from its inputs.** Given
@@ -220,7 +219,7 @@ theorem isGrc1CurveFamily_le_isH01CurveFamily_of_structureSharp
     (hstruct : ∀ {X Y : AlgebraicSpaces B integerBase hZ} (f : X ⟶ Y),
       Space.IsProper B integerBase hZ f.hom → Space.IsFlat B integerBase hZ f.hom →
       Space.IsFinitePresentation B integerBase hZ f.hom →
-      (∀ p : Space.FieldValuedPoint B integerBase hZ Y.obj, Function.Bijective
+      (∀ p : Space.FieldValuedPoint B integerBase hZ Y.1, Function.Bijective
         (algebraMap p.carrier (Space.globalFunctions B (Spec (.of p.carrier)) p.contained
           (Space.fibreOverFieldValuedPoint B integerBase hZ f.hom p)))) →
       IsIso (Space.structureSharp B integerBase hZ f) ∧

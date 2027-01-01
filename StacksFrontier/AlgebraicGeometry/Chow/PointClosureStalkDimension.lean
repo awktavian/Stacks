@@ -72,11 +72,11 @@ lemma ringKrullDim_stalk_eq_dimensionFunction_sub_genericPoint
   set η := genericPoint T
   have hη : closure ({η} : Set T) = Set.univ := (genericPoint_spec T).def
   have hmax (z : IrreducibleCloseds T) : z ≤ closureSingleton η := by
-    change (z : Set T) ⊆ closure ({η} : Set T)
+    show (z : Set T) ⊆ closure ({η} : Set T)
     rw [hη]
     exact Set.subset_univ _
   have hcod := codim_closure_singleton_eq_delta_diff
-    d (TopologicalSpace.DimensionFunction.isDimensionFunctionForCatenary d)
+    (scheme_stacksSober T) d (TopologicalSpace.DimensionFunction.isDimensionFunctionForCatenary d)
     η y (genericPoint_specializes y)
   have hcod' : IrreducibleClosedsCodim.topCodim
       (closureSingleton y) (closureSingleton η) = Order.coheight y := by
@@ -92,7 +92,7 @@ lemma map_vanishingIdeal_closure_singleton {X Y : Scheme.{u}} (f : X ⟶ Y) (x :
   rw [Scheme.IdealSheafData.map_vanishingIdeal]
   congr 1
   apply Closeds.ext
-  change closure (f '' closure ({x} : Set X)) = closure ({f x} : Set Y)
+  show closure (f '' closure ({x} : Set X)) = closure ({f x} : Set Y)
   rw [closure_image_closure f.continuous, Set.image_singleton]
 
 /-- The point `x` is the generic point of the reduced closed subscheme supported on
@@ -112,8 +112,8 @@ lemma genericPoint_subscheme_vanishingIdeal_closure_singleton {X : Scheme.{u}} (
   set tx : I.subscheme := ⟨x, subset_closure (Set.mem_singleton x)⟩ with htx
   have htxgen : IsGenericPoint tx (Set.univ : Set I.subscheme) := by
     refine isGenericPoint_iff_specializes.mpr fun z => ?_
-    have hzsupport : z.val ∈ (I.support : Set X) := z.property
-    have hzmem : z.val ∈ Closeds.closure ({x} : Set X) := by
+    have hzsupport : z.1 ∈ (I.support : Set X) := z.property
+    have hzmem : z.1 ∈ Closeds.closure ({x} : Set X) := by
       simpa [hI, Scheme.IdealSheafData.coe_support_vanishingIdeal] using hzsupport
     exact iff_of_true ((subtype_specializes_iff _ _).mpr (specializes_iff_mem_closure.mpr hzmem))
       (Set.mem_univ z)

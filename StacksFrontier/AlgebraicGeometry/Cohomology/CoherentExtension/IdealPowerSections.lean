@@ -100,13 +100,13 @@ variable {X : Scheme.{u}}
 
 /-- The submodule `I(U) ^ n · Γ(M, U)` of the sections of `M` over an affine open `U`. -/
 public noncomputable def idealPowSmulSections (I : X.IdealSheafData) (n : ℕ) (M : X.Modules)
-    (U : X.affineOpens) : Submodule Γ(X, U.val) Γ(M, U.val) :=
-  I.ideal U ^ n • (⊤ : Submodule Γ(X, U.val) Γ(M, U.val))
+    (U : X.affineOpens) : Submodule Γ(X, U.1) Γ(M, U.1) :=
+  I.ideal U ^ n • (⊤ : Submodule Γ(X, U.1) Γ(M, U.1))
 
 /-- The restriction map of `M` carries `I(V) ^ n · Γ(M, V)` into `I(U) ^ n · Γ(M, U)` for affine
 opens `U ≤ V`: the restriction of a scalar in `I(V) ^ n` lies in `I(U) ^ n`. -/
 public lemma idealPowSmulSections_map_le (I : X.IdealSheafData) (n : ℕ) (M : X.Modules)
-    {U V : X.affineOpens} (h : U.val ≤ V.val) {s : Γ(M, V.val)}
+    {U V : X.affineOpens} (h : U.1 ≤ V.1) {s : Γ(M, V.1)}
     (hs : s ∈ idealPowSmulSections I n M V) :
     M.presheaf.map (homOfLE h).op s ∈ idealPowSmulSections I n M U := by
   have hideal : I.ideal V ^ n ≤
@@ -123,18 +123,18 @@ the span of the image of `I(U) ^ n · Γ(M, U)` is `I(D(f)) ^ n · Γ(M, D(f))`.
 
 This is the compatibility that makes membership in the family a local condition. -/
 public lemma span_image_idealPowSmulSections (I : X.IdealSheafData) (n : ℕ) (M : X.Modules)
-    [M.IsQuasicoherent] (U : X.affineOpens) (f : Γ(X, U.val)) :
+    [M.IsQuasicoherent] (U : X.affineOpens) (f : Γ(X, U.1)) :
     Submodule.span Γ(X, X.basicOpen f)
         (M.presheaf.map (homOfLE (X.basicOpen_le f)).op ''
-          (idealPowSmulSections I n M U : Set Γ(M, U.val))) =
+          (idealPowSmulSections I n M U : Set Γ(M, U.1))) =
       idealPowSmulSections I n M (X.affineBasicOpen f) := by
-  let _ : IsLocalization.Away f Γ(X, X.basicOpen f) := U.property.isLocalization_basicOpen f
+  let _ : IsLocalization.Away f Γ(X, X.basicOpen f) := U.2.isLocalization_basicOpen f
   let _ := moduleOfLE M (X.basicOpen_le f)
   let _ := isScalarTowerOfLE M (X.basicOpen_le f)
-  let _ : Module Γ(X, U.val) Γ(M, U.val) := (M.val.obj (.op U.val)).isModule
+  let _ : Module Γ(X, U.1) Γ(M, U.1) := (M.val.obj (.op U.1)).isModule
   have _ : IsLocalizedModule (Submonoid.powers f) (restrictₗ M (X.basicOpen_le f)) :=
-    isLocalizedModule_restrictₗ M U.property f rfl (X.basicOpen_le f)
-  have hmap : Ideal.map (algebraMap Γ(X, U.val) Γ(X, X.basicOpen f)) (I.ideal U ^ n) =
+    isLocalizedModule_restrictₗ M U.2 f rfl (X.basicOpen_le f)
+  have hmap : Ideal.map (algebraMap Γ(X, U.1) Γ(X, X.basicOpen f)) (I.ideal U ^ n) =
       I.ideal (X.affineBasicOpen f) ^ n := by
     have := (I ^ n).map_ideal_basicOpen U f
     simpa [RingHom.algebraMap_toAlgebra, algebraOfLE] using this
@@ -142,11 +142,11 @@ public lemma span_image_idealPowSmulSections (I : X.IdealSheafData) (n : ℕ) (M
         (Submonoid.powers f) (restrictₗ M (X.basicOpen_le f)) =
       (I.ideal U ^ n).localized' Γ(X, X.basicOpen f) (Submonoid.powers f)
           (Algebra.linearMap _ _) •
-        (⊤ : Submodule Γ(X, U.val) Γ(M, U.val)).localized' Γ(X, X.basicOpen f)
+        (⊤ : Submodule Γ(X, U.1) Γ(M, U.1)).localized' Γ(X, X.basicOpen f)
           (Submonoid.powers f) (restrictₗ M (X.basicOpen_le f)) :=
     Submodule.localized'_smul _ _ _ _ _
   have e2 : (I.ideal U ^ n).localized' Γ(X, X.basicOpen f) (Submonoid.powers f)
-      (Algebra.linearMap Γ(X, U.val) Γ(X, X.basicOpen f)) =
+      (Algebra.linearMap Γ(X, U.1) Γ(X, X.basicOpen f)) =
       I.ideal (X.affineBasicOpen f) ^ n :=
     (Ideal.localized'_eq_map _ _ _).trans hmap
   refine (Submodule.localized'_eq_span Γ(X, X.basicOpen f) (Submonoid.powers f)
@@ -158,27 +158,27 @@ public lemma span_image_idealPowSmulSections (I : X.IdealSheafData) (n : ℕ) (M
 all contain the restriction of `s` inside `I(D(f)) ^ n · Γ(M, D(f))`, then `s` itself lies in
 `I(U) ^ n · Γ(M, U)`. -/
 public lemma mem_idealPowSmulSections_of_span_eq_top (I : X.IdealSheafData) (n : ℕ)
-    (M : X.Modules) [M.IsQuasicoherent] (U : X.affineOpens) (t : Set Γ(X, U.val))
-    (ht : Ideal.span t = ⊤) (s : Γ(M, U.val))
-    (hs : ∀ f : t, M.presheaf.map (homOfLE (X.basicOpen_le f.val)).op s ∈
-      idealPowSmulSections I n M (X.affineBasicOpen f.val)) :
+    (M : X.Modules) [M.IsQuasicoherent] (U : X.affineOpens) (t : Set Γ(X, U.1))
+    (ht : Ideal.span t = ⊤) (s : Γ(M, U.1))
+    (hs : ∀ f : t, M.presheaf.map (homOfLE (X.basicOpen_le f.1)).op s ∈
+      idealPowSmulSections I n M (X.affineBasicOpen f.1)) :
     s ∈ idealPowSmulSections I n M U := by
-  let _ (r : t) : Module Γ(X, X.basicOpen r.val) Γ(M, X.basicOpen r.val) :=
-    (M.val.obj (.op (X.basicOpen r.val))).isModule
-  let _ (r : t) := moduleOfLE M (X.basicOpen_le r.val)
-  let _ (r : t) := isScalarTowerOfLE M (X.basicOpen_le r.val)
-  let _ (r : t) : IsLocalization.Away r.val Γ(X, X.basicOpen r.val) :=
-    U.property.isLocalization_basicOpen r.val
-  have _ (r : t) : IsLocalizedModule (Submonoid.powers r.val)
-      (restrictₗ M (X.basicOpen_le r.val)) :=
-    isLocalizedModule_restrictₗ M U.property r.val rfl (X.basicOpen_le r.val)
-  refine Submodule.mem_of_isLocalized_span t ht (fun r ↦ Γ(M, X.basicOpen r.val))
-    (fun r ↦ restrictₗ M (X.basicOpen_le r.val)) (fun r ↦ ?_)
-  have : (restrictₗ M (X.basicOpen_le r.val)) s ∈
-      (idealPowSmulSections I n M U).localized' Γ(X, X.basicOpen r.val) (Submonoid.powers r.val)
-        (restrictₗ M (X.basicOpen_le r.val)) := by
+  let _ (r : t) : Module Γ(X, X.basicOpen r.1) Γ(M, X.basicOpen r.1) :=
+    (M.val.obj (.op (X.basicOpen r.1))).isModule
+  let _ (r : t) := moduleOfLE M (X.basicOpen_le r.1)
+  let _ (r : t) := isScalarTowerOfLE M (X.basicOpen_le r.1)
+  let _ (r : t) : IsLocalization.Away r.1 Γ(X, X.basicOpen r.1) :=
+    U.2.isLocalization_basicOpen r.1
+  have _ (r : t) : IsLocalizedModule (Submonoid.powers r.1)
+      (restrictₗ M (X.basicOpen_le r.1)) :=
+    isLocalizedModule_restrictₗ M U.2 r.1 rfl (X.basicOpen_le r.1)
+  refine Submodule.mem_of_isLocalized_span t ht (fun r ↦ Γ(M, X.basicOpen r.1))
+    (fun r ↦ restrictₗ M (X.basicOpen_le r.1)) (fun r ↦ ?_)
+  have : (restrictₗ M (X.basicOpen_le r.1)) s ∈
+      (idealPowSmulSections I n M U).localized' Γ(X, X.basicOpen r.1) (Submonoid.powers r.1)
+        (restrictₗ M (X.basicOpen_le r.1)) := by
     rw [Submodule.localized'_eq_span]
-    exact (span_image_idealPowSmulSections I n M U r.val).ge (hs r)
+    exact (span_image_idealPowSmulSections I n M U r.1).ge (hs r)
   exact this
 
 /-! ### The affine-local family as a subsheaf -/
@@ -188,7 +188,7 @@ public lemma mem_idealPowSmulSections_of_span_eq_top (I : X.IdealSheafData) (n :
 public noncomputable def locallyIdealPowSmulPresheaf (I : X.IdealSheafData) (n : ℕ)
     (M : X.Modules) : M.val.Submodule where
   obj V :=
-    { carrier := {s | ∀ (W : X.affineOpens) (h : W.val ≤ V.unop),
+    { carrier := {s | ∀ (W : X.affineOpens) (h : W.1 ≤ V.unop),
         M.val.map (homOfLE h).op s ∈ idealPowSmulSections I n M W}
       zero_mem' := fun W h ↦ by
         rw [map_zero]
@@ -200,7 +200,7 @@ public noncomputable def locallyIdealPowSmulPresheaf (I : X.IdealSheafData) (n :
         rw [PresheafOfModules.map_smul]
         exact Submodule.smul_mem _ _ (ha W h) }
   map {V V'} g := fun s hs W h ↦ by
-    have h1 : W.val ≤ V.unop := h.trans (leOfHom g.unop)
+    have h1 : W.1 ≤ V.unop := h.trans (leOfHom g.unop)
     have key : M.val.map (homOfLE h).op (M.val.map g s) =
         M.val.map (homOfLE h1).op s := by
       rw [← PresheafOfModules.map_comp_apply]
@@ -220,16 +220,16 @@ public noncomputable def locallyIdealPowSmul (I : X.IdealSheafData) (n : ℕ) (M
   toSubmodule := locallyIdealPowSmulPresheaf I n M
   isSheaf {V} s hs := by
     intro W hW
-    set u : Γ(M, W.val) := M.val.map (homOfLE hW).op s with hu
-    set t : Set Γ(X, W.val) :=
+    set u : Γ(M, W.1) := M.val.map (homOfLE hW).op s with hu
+    set t : Set Γ(X, W.1) :=
       {f | M.val.map (homOfLE (X.basicOpen_le f)).op u ∈
         idealPowSmulSections I n M (X.affineBasicOpen f)} with hT
     have hspan : Ideal.span t = ⊤ := by
-      rw [← W.property.iSup_basicOpen_eq_self_iff]
-      refine le_antisymm (iSup_le fun f ↦ X.basicOpen_le f.val) fun x hx ↦ ?_
+      rw [← W.2.iSup_basicOpen_eq_self_iff]
+      refine le_antisymm (iSup_le fun f ↦ X.basicOpen_le f.1) fun x hx ↦ ?_
       obtain ⟨V', g, hg, hxV'⟩ := hs x (hW hx)
       obtain ⟨f, hfle, hxf⟩ :=
-        W.property.exists_basicOpen_le (V := W.val ⊓ V') ⟨x, ⟨hx, hxV'⟩⟩ hx
+        W.2.exists_basicOpen_le (V := W.1 ⊓ V') ⟨x, ⟨hx, hxV'⟩⟩ hx
       have hft : f ∈ t := by
         have hmem := hg (X.affineBasicOpen f) (hfle.trans inf_le_right)
         have hcomp : M.val.map (homOfLE (hfle.trans inf_le_right : X.basicOpen f ≤ V')).op
@@ -241,15 +241,15 @@ public noncomputable def locallyIdealPowSmul (I : X.IdealSheafData) (n : ℕ) (M
               idealPowSmulSections I n M (X.affineBasicOpen f) := hmem
         rw [hcomp] at hmem'
         exact hmem'
-      exact IsConcreteLE.le_iff.mp (le_iSup (fun f : t ↦ X.basicOpen f.val) ⟨f, hft⟩) hxf
-    exact mem_idealPowSmulSections_of_span_eq_top I n M W t hspan u fun f ↦ f.property
+      exact SetLike.le_def.mp (le_iSup (fun f : t ↦ X.basicOpen f.1) ⟨f, hft⟩) hxf
+    exact mem_idealPowSmulSections_of_span_eq_top I n M W t hspan u fun f ↦ f.2
 
 /-- The affine-local lower bound defining `I ^ n • M` holds for `locallyIdealPowSmul`: a
 section in `I(U) ^ n · Γ(M, U)` restricts into `I(W) ^ n · Γ(M, W)` on every affine `W ≤ U`. -/
 public lemma le_locallyIdealPowSmul (I : X.IdealSheafData) (n : ℕ) (M : X.Modules)
     [M.IsQuasicoherent] (U : X.affineOpens) :
     idealPowSmulSections I n M U ≤
-      (locallyIdealPowSmul I n M).toSubmodule.obj (op U.val) :=
+      (locallyIdealPowSmul I n M).toSubmodule.obj (op U.1) :=
   fun _ hs _W h ↦ idealPowSmulSections_map_le I n M h hs
 
 /-- **The sections of `I ^ n • M` over an affine open.** For a quasi-coherent module `M` on a
@@ -267,22 +267,20 @@ public alias idealPowerMultiple_obj_affine_of_isQuasicoherent :=
 /-- On an affine open disjoint from the support of `I` the ideal of `I` is the unit ideal: its
 vanishing locus in that chart is empty. -/
 public lemma ideal_eq_top_of_affine_disjoint_support (I : X.IdealSheafData) (U : X.affineOpens)
-    (hU : ∀ x ∈ U.val, x ∉ I.support) : I.ideal U = ⊤ := by
-  have hdisj : X.zeroLocus (U := U.val) (I.ideal U) ∩ (U.val : Set X) = ∅ := by
+    (hU : ∀ x ∈ U.1, x ∉ I.support) : I.ideal U = ⊤ := by
+  have hdisj : X.zeroLocus (U := U.1) (I.ideal U) ∩ (U.1 : Set X) = ∅ := by
     ext x
     simp only [Set.mem_inter_iff, Set.mem_empty_iff_false, iff_false]
     rintro ⟨hxZ, hxU⟩
     exact hU x hxU ((I.mem_support_iff_of_mem hxU).2 hxZ)
-  have hz : PrimeSpectrum.zeroLocus (I.ideal U : Set Γ(X, U.val)) = ∅ := by
+  have hz : PrimeSpectrum.zeroLocus (I.ideal U : Set Γ(X, U.1)) = ∅ := by
     by_contra hne
-    obtain ⟨p, hp⟩ := Set.ne_empty_iff_nonempty.mp hne
-    have himage : U.property.fromSpec '' PrimeSpectrum.zeroLocus (I.ideal U : Set Γ(X, U.val))
-        = ∅ := by
-      rw [U.property.fromSpec_image_zeroLocus]
+    obtain ⟨p, hp⟩ := Set.nonempty_iff_ne_empty.mpr hne
+    have himage : U.2.fromSpec '' PrimeSpectrum.zeroLocus (I.ideal U : Set Γ(X, U.1)) = ∅ := by
+      rw [U.2.fromSpec_image_zeroLocus]
       exact hdisj
-    exact absurd (show U.property.fromSpec p ∈
-      U.property.fromSpec '' PrimeSpectrum.zeroLocus (I.ideal U : Set Γ(X, U.val))
-          from ⟨p, hp, rfl⟩)
+    exact absurd (show U.2.fromSpec p ∈
+      U.2.fromSpec '' PrimeSpectrum.zeroLocus (I.ideal U : Set Γ(X, U.1)) from ⟨p, hp, rfl⟩)
       (by simp [himage])
   simpa only [SetLike.coe_sort_coe] using PrimeSpectrum.zeroLocus_empty_iff_eq_top.mp hz
 
@@ -302,8 +300,7 @@ public theorem idealPowerMultiple_obj_eq_top_of_disjoint_support' (I : X.IdealSh
     (M : X.Modules) (V : X.Opens) (hV : ∀ x ∈ V, x ∉ I.support) :
     (idealPowerMultiple I n M).toSubmodule.obj (op V) = ⊤ := by
   refine eq_top_iff.2 fun s _ ↦ (idealPowerMultiple I n M).isSheaf s fun x hx ↦ ?_
-  obtain ⟨_, ⟨W, hW, rfl⟩, hxW, hWV⟩ :=
-      X.isBasis_affineOpens.exists_subset_of_mem_open hx V.is_open'
+  obtain ⟨_, ⟨W, hW, rfl⟩, hxW, hWV⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open hx V.2
   refine ⟨W, homOfLE hWV, ?_, hxW⟩
   have htop : I.ideal ⟨W, hW⟩ = ⊤ :=
     ideal_eq_top_of_affine_disjoint_support I ⟨W, hW⟩ fun y hy ↦ hV y (hWV hy)

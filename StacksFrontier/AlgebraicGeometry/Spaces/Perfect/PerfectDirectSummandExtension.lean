@@ -32,15 +32,6 @@ is a summand of `Q₁|_W`, hence of `(Q₁ ⊕ Q₁[1])|_W = Q₂|_W`.
 * [Stacks Project, Tag 09IT](https://stacks.math.columbia.edu/tag/09IT)
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -50,6 +41,8 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
   preservesFiniteColimits_etaleModulePullback
@@ -62,15 +55,15 @@ variable {B S hS}
 
 /-- The induction statement for Stacks 09IX: there is a perfect object on `D` of whose
 restriction to `W` the object `P` is a direct summand. -/
-def IsSummandOfPerfectRestriction {X : AlgebraicSpaces B S hS} {W : Subfunctor X.obj}
+def IsSummandOfPerfectRestriction {X : AlgebraicSpaces B S hS} {W : Subfunctor X.1}
     (hW : IsOpenSubspace B S hS W)
-    (P : DerivedCategory (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).obj
-      (openSubspaceSpace B S hS W hW).property)) (D : Subfunctor X.obj) : Prop :=
+    (P : DerivedCategory (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).1
+      (openSubspaceSpace B S hS W hW).2)) (D : Subfunctor X.1) : Prop :=
   ∀ hD : IsOpenSubspace B S hS D,
-    ∃ Q : DerivedCategory (Modules.{u, u} B S hS (openSubspaceSpace B S hS D hD).obj
-        (openSubspaceSpace B S hS D hD).property),
-      (smallEtaleRingedSite B S hS (openSubspaceSpace B S hS D hD).obj
-        (openSubspaceSpace B S hS D hD).property).IsPerfect Q ∧
+    ∃ Q : DerivedCategory (Modules.{u, u} B S hS (openSubspaceSpace B S hS D hD).1
+        (openSubspaceSpace B S hS D hD).2),
+      (smallEtaleRingedSite B S hS (openSubspaceSpace B S hS D hD).1
+        (openSubspaceSpace B S hS D hD).2).IsPerfect Q ∧
       ∀ (a : openSubspaceSpace B S hS W hW ⟶ openSubspaceSpace B S hS D hD)
         (ha : IsEtale B S hS a.hom),
         a.hom ≫ D.ι = W.ι →
@@ -84,16 +77,16 @@ private theorem exists_retract_of_iso {C : Type*} [Category C] {P A B : C} (e : 
   ⟨s ≫ e.inv, e.hom ≫ r, by simp [h]⟩
 
 /-- The base case: `P` is a summand of the restriction of a perfect object on `W` itself. -/
-theorem isSummandOfPerfectRestriction_self {X : AlgebraicSpaces B S hS} {W : Subfunctor X.obj}
+theorem isSummandOfPerfectRestriction_self {X : AlgebraicSpaces B S hS} {W : Subfunctor X.1}
     (hW : IsOpenSubspace B S hS W)
-    (P : DerivedCategory (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).obj
-      (openSubspaceSpace B S hS W hW).property))
-    (hP : (smallEtaleRingedSite B S hS (openSubspaceSpace B S hS W hW).obj
-      (openSubspaceSpace B S hS W hW).property).IsPerfect P) :
+    (P : DerivedCategory (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).1
+      (openSubspaceSpace B S hS W hW).2))
+    (hP : (smallEtaleRingedSite B S hS (openSubspaceSpace B S hS W hW).1
+      (openSubspaceSpace B S hS W hW).2).IsPerfect P) :
     IsSummandOfPerfectRestriction hW P W := by
   intro hW'
   let Y := openSubspaceSpace B S hS W hW
-  have hid : IsEtale B S hS (𝟙 Y : Y ⟶ Y).hom := isEtale_of_isIso B S hS (𝟙 Y.obj)
+  have hid : IsEtale B S hS (𝟙 Y : Y ⟶ Y).hom := isEtale_of_isIso B S hS (𝟙 Y.1)
   refine ⟨(etaleModulePullback.{u, u} B S hS (𝟙 Y) hid).mapDerivedCategory.obj P,
     isPerfect_etaleModulePullback_standard B S hS (𝟙 Y) hid P hP, fun a ha hai => ?_⟩
   obtain rfl : a = 𝟙 Y := by
@@ -115,10 +108,10 @@ theorem isSummandOfPerfectRestriction_self {X : AlgebraicSpaces B S hS} {W : Sub
 distinguished square of quasi-compact opens of `X` containing `W`, with `V` affine. If `P` is a
 summand of the restriction of a perfect object on `W₁`, it is one of a perfect object on `W₂`. -/
 theorem isSummandOfPerfectRestriction_step (hZ : B.Contains (⊤_ Scheme.{u}))
-    {X : AlgebraicSpaces B S hS} (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
-    {W : Subfunctor X.obj} (hW : IsOpenSubspace B S hS W)
-    (P : DerivedCategory (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).obj
-      (openSubspaceSpace B S hS W hW).property)) {W₁ W₂ : Subfunctor X.obj}
+    {X : AlgebraicSpaces B S hS} (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    {W : Subfunctor X.1} (hW : IsOpenSubspace B S hS W)
+    (P : DerivedCategory (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).1
+      (openSubspaceSpace B S hS W hW).2)) {W₁ W₂ : Subfunctor X.1}
     (hW₁ : IsOpenSubspace B S hS W₁) (hW₂ : IsOpenSubspace B S hS W₂)
     (hW₁qc : IsQuasiCompactSpace B S hS W₁.toFunctor) (hle : W₁ ≤ W₂) (hWW₁ : W ≤ W₁)
     {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : V ⟶ W₂.toFunctor) (hV : IsAffineSpace B S hS V)
@@ -130,7 +123,7 @@ theorem isSummandOfPerfectRestriction_step (hZ : B.Contains (⊤_ Scheme.{u}))
   let Y₁ := openSubspaceSpace B S hS W₁ hW₁
   let Y₂ : AlgebraicSpaces B S hS := ⟨W₂.toFunctor, hW₂.1⟩
   let Uo := Subfunctor.range (Subfunctor.homOfLe hle)
-  have hsq' : IsElementaryDistinguishedSquare B S hS Y₂.property Uo f := hsq
+  have hsq' : IsElementaryDistinguishedSquare B S hS Y₂.2 Uo f := hsq
   obtain ⟨Q₁, hQ₁, hret⟩ := IH hW₁
   let φU : W₁.toFunctor ≅ Uo.toFunctor := asIso (Subfunctor.toRange (Subfunctor.homOfLe hle))
   let eU : Y₁ ≅ edsOpen B S hS (W := Y₂) hsq' := ObjectProperty.isoMk _ φU
@@ -142,8 +135,8 @@ theorem isSummandOfPerfectRestriction_step (hZ : B.Contains (⊤_ Scheme.{u}))
     (isEtale_edsFst B S hS (W := Y₂) hsq')
     Q₁' hQ₁'
   have hW₂qs := isAbsolutelyQuasiSeparated_of_isOpenSubspace B S hS hZ hXqs W₂ hW₂'
-  have hPqc : IsQuasiCompactSpace B S hS (edsInter B S hS (W := Y₂) hsq').obj :=
-    isQuasiCompactSpace_pullback B S hS hZ Uo.ι f hsq'.isOpenSubspace.1 Y₂.property
+  have hPqc : IsQuasiCompactSpace B S hS (edsInter B S hS (W := Y₂) hsq').1 :=
+    isQuasiCompactSpace_pullback B S hS hZ Uo.ι f hsq'.isOpenSubspace.1 Y₂.2
       (IsQuasiCompactSpace.of_iso B S hS hW₁qc φU)
       hV.isQuasiCompactSpace hW₂qs
   obtain ⟨Bo, hBo, ⟨e⟩⟩ := exists_isPerfect_restrict_iso_biprod_shift_of_isAffineSpace
@@ -170,7 +163,7 @@ theorem isSummandOfPerfectRestriction_step (hZ : B.Contains (⊤_ Scheme.{u}))
     apply ObjectProperty.hom_ext
     refine (cancel_mono W₂.ι).1 ?_
     refine Eq.trans ?_ hai.symm
-    change Subfunctor.homOfLe hWW₁ ≫ Subfunctor.toRange (Subfunctor.homOfLe hle) ≫ Uo.ι ≫ W₂.ι =
+    show Subfunctor.homOfLe hWW₁ ≫ Subfunctor.toRange (Subfunctor.homOfLe hle) ≫ Uo.ι ≫ W₂.ι =
       W.ι
     rw [Subfunctor.toRange_ι_assoc, Subfunctor.homOfLe_ι, Subfunctor.homOfLe_ι]
   let G := (etaleModulePullback.{u, u} B S hS b hb).mapDerivedCategory
@@ -192,15 +185,15 @@ The induction of Stacks 09IT on the quasi-compact opens containing `W`, with
 `AlgebraicGeometry.Space.isSummandOfPerfectRestriction_step` as the inductive step. -/
 @[stacks 09IX]
 theorem exists_isPerfect_retract_restrict (hZ : B.Contains (⊤_ Scheme.{u}))
-    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.obj)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj) (W : Subfunctor X.obj)
+    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.1)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (W : Subfunctor X.1)
     (hW : IsOpenSubspace B S hS W) (hWqc : IsQuasiCompactSpace B S hS W.toFunctor)
-    (P : DerivedCategory (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).obj
-      (openSubspaceSpace B S hS W hW).property))
-    (hP : (smallEtaleRingedSite B S hS (openSubspaceSpace B S hS W hW).obj
-      (openSubspaceSpace B S hS W hW).property).IsPerfect P) :
-    ∃ Q : DerivedCategory (Modules.{u, u} B S hS X.obj X.property),
-      (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect Q ∧
+    (P : DerivedCategory (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).1
+      (openSubspaceSpace B S hS W hW).2))
+    (hP : (smallEtaleRingedSite B S hS (openSubspaceSpace B S hS W hW).1
+      (openSubspaceSpace B S hS W hW).2).IsPerfect P) :
+    ∃ Q : DerivedCategory (Modules.{u, u} B S hS X.1 X.2),
+      (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect Q ∧
       ∃ (s : P ⟶ (etaleModulePullback.{u, u} B S hS
           (ObjectProperty.homMk W.ι : openSubspaceSpace B S hS W hW ⟶ X)
           (isEtale_of_isOpenImmersion B S hS hW.2)).mapDerivedCategory.obj Q)
@@ -208,20 +201,20 @@ theorem exists_isPerfect_retract_restrict (hZ : B.Contains (⊤_ Scheme.{u}))
           (ObjectProperty.homMk W.ι : openSubspaceSpace B S hS W hW ⟶ X)
           (isEtale_of_isOpenImmersion B S hS hW.2)).mapDerivedCategory.obj Q ⟶ P),
         s ≫ r = 𝟙 P := by
-  have htop := isOpenSubspace_top (B := B) (S := S) (hS := hS) X.property
+  have htop := isOpenSubspace_top (B := B) (S := S) (hS := hS) X.2
   obtain ⟨Q, hQ, hret⟩ := qcqs_induction_on_enlargement B S hS hZ X hXqc hXqs W hW hWqc
     (IsSummandOfPerfectRestriction hW P) (isSummandOfPerfectRestriction_self hW P hP)
     (fun W₁ W₂ hW₁ hW₂ hW₁qc _ hle hWW₁ _ f hV hsq IH =>
       isSummandOfPerfectRestriction_step hZ hXqs hW P hW₁ hW₂ hW₁qc hle hWW₁ f hV hsq IH) htop
-  let φT : (⊤ : Subfunctor X.obj).toFunctor ≅ X.obj := asIso (⊤ : Subfunctor X.obj).ι
-  let eT : openSubspaceSpace B S hS (⊤ : Subfunctor X.obj) htop ≅ X := ObjectProperty.isoMk _ φT
+  let φT : (⊤ : Subfunctor X.1).toFunctor ≅ X.1 := asIso (⊤ : Subfunctor X.1).ι
+  let eT : openSubspaceSpace B S hS (⊤ : Subfunctor X.1) htop ≅ X := ObjectProperty.isoMk _ φT
   have hT := isEtale_hom_of_iso B S hS eT.symm
   let i : openSubspaceSpace B S hS W hW ⟶ X := ObjectProperty.homMk W.ι
   have hi : IsEtale B S hS i.hom := isEtale_of_isOpenImmersion B S hS hW.2
   let a := i ≫ eT.inv
   have ha : IsEtale B S hS a.hom := isEtale_comp B S hS hi hT
-  have hai : a.hom ≫ (⊤ : Subfunctor X.obj).ι = W.ι := by
-    change W.ι ≫ inv (⊤ : Subfunctor X.obj).ι ≫ (⊤ : Subfunctor X.obj).ι = W.ι
+  have hai : a.hom ≫ (⊤ : Subfunctor X.1).ι = W.ι := by
+    show W.ι ≫ inv (⊤ : Subfunctor X.1).ι ≫ (⊤ : Subfunctor X.1).ι = W.ι
     simp
   obtain ⟨s, r, h⟩ := hret a ha hai
   let χ := (derivedEtaleRestrictComp i eT.inv a hi hT ha rfl).app Q

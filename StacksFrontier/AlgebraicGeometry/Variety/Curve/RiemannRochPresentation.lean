@@ -75,7 +75,7 @@ indicator of `z`. -/
 theorem cycleAssociatedToClosedSubscheme_vanishingIdeal_closure_apply
     {z : X} (hz : z ∈ genericPointsOne X) (y : X) :
     (cycleAssociatedToClosedSubscheme (fieldChowSituation k) p
-        (Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({z} : Set X))).subschemeι 1).val
+        (Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({z} : Set X))).subschemeι 1).1
         y =
       if y = z then 1 else 0 := by
   classical
@@ -98,7 +98,7 @@ theorem cycleAssociatedToClosedSubscheme_vanishingIdeal_closure_apply
   · apply Stacks.Chow.cycleAssociatedToClosedSubscheme_apply_eq_zero (fieldChowSituation k) p
       I.subschemeι 1 y
     rintro ⟨η, hη, -⟩
-    rw [Set.mem_singleton_iff.mp ((Set.ext_iff.mp genericPoints_eq_singleton η.val).mp η.property),
+    rw [Set.mem_singleton_iff.mp ((Set.ext_iff.mp genericPoints_eq_singleton η.1).mp η.2),
       hzgen] at hη
     exact hy hη.symm
 
@@ -106,24 +106,23 @@ theorem cycleAssociatedToClosedSubscheme_vanishingIdeal_closure_apply
 the one-cycles of the reduced closed subschemes on the closures of the points of
 `genericPointsOne X`. -/
 theorem cycleAssociatedToClosedSubscheme_id_eq_finsum
-    [Finite (genericPointsOne X)] (x : X) :
-    (cycleAssociatedToClosedSubscheme (fieldChowSituation k) p (𝟙 X) 1).val x =
+    [Fintype (genericPointsOne X)] (x : X) :
+    (cycleAssociatedToClosedSubscheme (fieldChowSituation k) p (𝟙 X) 1).1 x =
       ∑ᶠ ξ : genericPointsOne X, (componentMultiplicity X ξ : ℤ) *
         (cycleAssociatedToClosedSubscheme (fieldChowSituation k) p
-          (Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({ξ.val} : Set X))).subschemeι
-          1).val x := by
+          (Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({ξ.1} : Set X))).subschemeι
+          1).1 x := by
   classical
-  have := Fintype.ofFinite (genericPointsOne X)
   have key (ξ : genericPointsOne X) := cycleAssociatedToClosedSubscheme_vanishingIdeal_closure_apply
-    k p ξ.property x
+    k p ξ.2 x
   rw [cycleAssociatedToClosedSubscheme_id_apply k p x, finsum_eq_sum_of_fintype]
   simp only [key, mul_ite, mul_one, mul_zero]
   by_cases hx : x ∈ genericPointsOne X
-  · rw [dite_eq_left hx, Finset.sum_eq_single ⟨x, hx⟩ (fun ξ _ hne => ?_) (by simp)]
+  · rw [dif_pos hx, Finset.sum_eq_single ⟨x, hx⟩ (fun ξ _ hne => ?_) (by simp)]
     · simp
-    · exact ite_eq_right fun h => hne (Subtype.ext h.symm)
-  · rw [dite_eq_right hx]
-    exact (Finset.sum_eq_zero fun ξ _ => ite_eq_right fun h : x = ξ.val => hx (h ▸ ξ.property)).symm
+    · exact if_neg fun h => hne (Subtype.ext h.symm)
+  · rw [dif_neg hx]
+    exact (Finset.sum_eq_zero fun ξ _ => if_neg fun h : x = ξ.1 => hx (h ▸ ξ.2)).symm
 
 /-- Let `ℰ` be finite locally free of rank `r` on a proper scheme `X` of dimension at most one over
 `k`, and `chern` a first Chern class component rule. If the degree of `ℰ` is
@@ -139,17 +138,17 @@ theorem curveDegree_eq_curveChernDegree_of_genericPointsOne (hdim : topologicalK
     (hintegral : ∀ ξ : genericPointsOne X, d ξ =
       cycleDegree (fieldChowSituation k) p (IsLocalRing.closedPoint k)
         (firstChernComponentCycle (fieldChowSituation k) p 0 chern
-          (Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({ξ.val} : Set X)))
-          (Scheme.IdealSheafData.isIntegral_subscheme_vanishingIdeal_closure ξ.val)
-          (schemeDeltaDimension_vanishingIdeal_closure_eq_one k p ξ.property))) :
+          (Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({ξ.1} : Set X)))
+          (Scheme.IdealSheafData.isIntegral_subscheme_vanishingIdeal_closure ξ.1)
+          (schemeDeltaDimension_vanishingIdeal_closure_eq_one k p ξ.2))) :
     curveDegree k p hdim E r = curveChernDegree k p hdim chern := by
   have : Fintype (genericPointsOne X) :=
     (finite_genericPointsOne_of_isProper k p).fintype
   refine curveDegree_eq_curveChernDegree k p hdim E r chern
     (fun ξ : genericPointsOne X =>
-      Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({ξ.val} : Set X)))
-    (fun ξ => Scheme.IdealSheafData.isIntegral_subscheme_vanishingIdeal_closure ξ.val)
-    (fun ξ => schemeDeltaDimension_vanishingIdeal_closure_eq_one k p ξ.property)
+      Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({ξ.1} : Set X)))
+    (fun ξ => Scheme.IdealSheafData.isIntegral_subscheme_vanishingIdeal_closure ξ.1)
+    (fun ξ => schemeDeltaDimension_vanishingIdeal_closure_eq_one k p ξ.2)
     (fun ξ => (componentMultiplicity X ξ : ℤ))
     (cycleAssociatedToClosedSubscheme_id_eq_finsum k p) d ?_ hintegral
   rwa [finsum_eq_sum_of_fintype] at hcomponents
@@ -166,9 +165,9 @@ theorem curveDegree_eq_curveChernDegreeOfModule_of_genericPointsOne
     (hintegral : ∀ ξ : genericPointsOne X, d ξ =
       cycleDegree (fieldChowSituation k) p (IsLocalRing.closedPoint k)
         (firstChernComponentCycle (fieldChowSituation k) p 0 (curveFirstChernRule k p E r chern)
-          (Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({ξ.val} : Set X)))
-          (Scheme.IdealSheafData.isIntegral_subscheme_vanishingIdeal_closure ξ.val)
-          (schemeDeltaDimension_vanishingIdeal_closure_eq_one k p ξ.property))) :
+          (Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({ξ.1} : Set X)))
+          (Scheme.IdealSheafData.isIntegral_subscheme_vanishingIdeal_closure ξ.1)
+          (schemeDeltaDimension_vanishingIdeal_closure_eq_one k p ξ.2))) :
     curveDegree k p hdim E r = curveChernDegreeOfModule k p hdim E r chern :=
   curveDegree_eq_curveChernDegree_of_genericPointsOne k p hdim E r
     (curveFirstChernRule k p E r chern) d hcomponents hintegral
@@ -185,9 +184,9 @@ theorem curveDegree_eq_curveChernDegree_of_componentDegree (hdim : topologicalKr
     (hintegral : ∀ ξ : genericPointsOne X, componentDegree k p hdim E r ξ =
       cycleDegree (fieldChowSituation k) p (IsLocalRing.closedPoint k)
         (firstChernComponentCycle (fieldChowSituation k) p 0 chern
-          (Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({ξ.val} : Set X)))
-          (Scheme.IdealSheafData.isIntegral_subscheme_vanishingIdeal_closure ξ.val)
-          (schemeDeltaDimension_vanishingIdeal_closure_eq_one k p ξ.property))) :
+          (Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({ξ.1} : Set X)))
+          (Scheme.IdealSheafData.isIntegral_subscheme_vanishingIdeal_closure ξ.1)
+          (schemeDeltaDimension_vanishingIdeal_closure_eq_one k p ξ.2))) :
     curveDegree k p hdim E r = curveChernDegree k p hdim chern :=
   curveDegree_eq_curveChernDegree_of_genericPointsOne k p hdim E r chern
     (componentDegree k p hdim E r)
@@ -203,9 +202,9 @@ theorem curveDegree_eq_curveChernDegreeOfModule_of_componentDegree
     (hintegral : ∀ ξ : genericPointsOne X, componentDegree k p hdim E r ξ =
       cycleDegree (fieldChowSituation k) p (IsLocalRing.closedPoint k)
         (firstChernComponentCycle (fieldChowSituation k) p 0 (curveFirstChernRule k p E r chern)
-          (Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({ξ.val} : Set X)))
-          (Scheme.IdealSheafData.isIntegral_subscheme_vanishingIdeal_closure ξ.val)
-          (schemeDeltaDimension_vanishingIdeal_closure_eq_one k p ξ.property))) :
+          (Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({ξ.1} : Set X)))
+          (Scheme.IdealSheafData.isIntegral_subscheme_vanishingIdeal_closure ξ.1)
+          (schemeDeltaDimension_vanishingIdeal_closure_eq_one k p ξ.2))) :
     curveDegree k p hdim E r = curveChernDegreeOfModule k p hdim E r chern :=
   curveDegree_eq_curveChernDegree_of_componentDegree k p hdim E r
     (curveFirstChernRule k p E r chern) hintegral

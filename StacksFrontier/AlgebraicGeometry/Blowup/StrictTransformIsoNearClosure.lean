@@ -224,7 +224,7 @@ theorem isIso_strictTransformToBlowUp_morphismRestrict_of_section {X S : Scheme.
   have hw : pullback.lift g W.ι hg ≫ pullback.snd f (blowUpToBase I) = W.ι :=
     pullback.lift_snd _ _ _
   have _ : IsSeparated (pullback.snd f (blowUpToBase I)) := inferInstance
-  change IsIso (((Stacks.StrictTransform.ideal f (blowUpToBase I)
+  show IsIso (((Stacks.StrictTransform.ideal f (blowUpToBase I)
     (exceptionalIdeal I)).subschemeι ≫ pullback.snd f (blowUpToBase I)) ∣_ W)
   rw [Stacks.StrictTransform.ideal_eq_ker_ι f (blowUpToBase I) (exceptionalIdeal I)]
   exact isIso_subschemeι_comp_morphismRestrict_of_section (pullback.snd f (blowUpToBase I))
@@ -270,7 +270,7 @@ theorem isIso_morphismRestrict_morphismRestrict_of_inf_le {X Y : Scheme.{u}} (f 
   refine (Arrow.isIso_iff_isIso_of_isIso (morphismRestrictRestrict f V (V.ι ⁻¹ᵁ U)).hom).mpr ?_
   refine isIso_morphismRestrict_of_le f (V := W) ?_ hW
   rintro y ⟨x, hx, rfl⟩
-  exact h ⟨x.property, hx⟩
+  exact h ⟨x.2, hx⟩
 
 /-- **Stacks Project, Tag 0F3W**, with the two results of the source's Divisors chapter it uses
 carried as hypotheses: `h081T` is [Stacks, Tag 081T] and `h080L` is the statement that a
@@ -307,7 +307,7 @@ theorem exists_centre_isIso_strictTransform_near_closure_of_dominating {X Y : Sc
   -- step 1: enlarge `T` and the complement of `W` in `V` to disjoint constructible closed sets
   obtain ⟨A', B', hAA', hBB', hA'closed, hB'closed, hA'c, hB'c, hdisj'⟩ :=
     exists_disjoint_isConstructible_isClosed_superset (V.ι.base ⁻¹' T)
-      ((V.ι.base ⁻¹' (W : Set Y))ᶜ) hT (W.is_open'.preimage V.ι.continuous).isClosed_compl
+      ((V.ι.base ⁻¹' (W : Set Y))ᶜ) hT (W.2.preimage V.ι.continuous).isClosed_compl
       (Set.disjoint_left.mpr fun x hxA hxB ↦ hxB (hTW hxA))
   -- step 2: [Stacks, Tag 0F3V] separates their closures after a `V`-admissible blowup
   obtain ⟨Y₁, b₁, hb₁, hclosures⟩ :=
@@ -344,7 +344,7 @@ theorem exists_centre_isIso_strictTransform_near_closure_of_dominating {X Y : Sc
   have hf₀ : IsIso (pullback.snd f (K.ι ≫ b₁) ∣_ (K.ι ⁻¹ᵁ (b₁ ⁻¹ᵁ V))) := by
     refine isIso_morphismRestrict_of_le _ (V := (K.ι ≫ b₁) ⁻¹ᵁ W) ?_
       (isIso_morphismRestrict_pullback_snd_preimage f (K.ι ≫ b₁) W)
-    exact fun x hx ↦ hY₀good ⟨hx, hKY₀ x.property⟩
+    exact fun x hx ↦ hY₀good ⟨hx, hKY₀ x.2⟩
   obtain ⟨Z₀, c₀, hc₀, g₀, hg₀⟩ :=
     h081T _ _ (pullback.snd f (K.ι ≫ b₁)) (K.ι ⁻¹ᵁ (b₁ ⁻¹ᵁ V)) inferInstance inferInstance
       inferInstance hV₀ hf₀
@@ -389,7 +389,7 @@ theorem exists_centre_isIso_strictTransform_near_closure_of_dominating {X Y : Sc
       have hxV : b₁.base ((a ≫ b₂).base x) ∈ (V : Set Y) := by
         rw [hxmap]
         exact hx.2
-      change (blowUpToBase I).base x ∈ (W : Set Y)
+      show (blowUpToBase I).base x ∈ (W : Set Y)
       rw [← hxmap]
       exact hY₀good (show (a ≫ b₂).base x ∈ _ from ⟨hxV, hKY₀ hx.1⟩)
     exact isIso_strictTransformToBlowUp_morphismRestrict_of_section f I W' _ hg

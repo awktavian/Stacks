@@ -154,7 +154,7 @@ open Stacks.ModuleSkyscraper (modulesStalkFunctor) in
 dimension zero, and `ω_X` has no such nonzero submodule (clause (2) of [Stacks, Tag 0BS2]). -/
 theorem mono_sectionMulHom_dualizingSheafOverField
     (hωc : (Stacks.Duality.dualizingSheafOverField S.f).IsCoherent) (L : S.X.Modules)
-    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L] (s : Γ(L, ⊤)) {x : S.X}
+    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L] (s : Γ(L, ⊤)) {x : S.X}
     (hx : IsClosed ({x} : Set S.X))
     (hgen : ∀ Z ∈ irreducibleComponents S.X, ∀ y, IsGenericPoint y Z → y ≠ x →
       y ∈ Stacks.Ample.nonvanishingLocus L s) :
@@ -196,7 +196,7 @@ ring; such a module is free
 theorem free_modulesStalk_dualizingSheafOverField_of_isClosed [IsAlgClosed S.k]
     [IsCurve S.k S.f] [IsNormal S.X]
     (hωc : (Stacks.Duality.dualizingSheafOverField S.f).IsCoherent) (L : S.X.Modules)
-    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L]
+    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L]
     (hL : Stacks.Tag01VMVeryAmple.IsRelativelyVeryAmple S.f L) (x : S.X)
     (hx : IsClosed ({x} : Set S.X)) :
     Module.Free (S.X.presheaf.stalk x)
@@ -244,7 +244,7 @@ length is at most one. It is not zero, for then `ω_X` would be supported in dim
 hence vanish by the Cohen--Macaulay assertion of clause (2) of [Stacks, Tag 0BS2]. -/
 theorem stalkLengthNat_genericPoint_dualizingSheafOverField [IsAlgClosed S.k] [IsIntegral S.X]
     (hωc : (Stacks.Duality.dualizingSheafOverField S.f).IsCoherent) (L : S.X.Modules)
-    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L]
+    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L]
     (hL : Stacks.Tag01VMVeryAmple.IsRelativelyVeryAmple S.f L) (σ : L.GeneratingSections)
     (hd : 2 ≤ invertibleCurveDegree S.k S.f (le_of_eq S.dimension_one) L) :
     stalkLengthNat (Stacks.Duality.dualizingSheafOverField S.f) (genericPoint S.X) = 1 := by
@@ -276,7 +276,7 @@ theorem stalkLengthNat_genericPoint_dualizingSheafOverField [IsAlgClosed S.k] [I
     intro h0
     have htw : S.twistDegree L ω hωc = 0 := by
       rw [twistDegree_eq_sum, hsum]
-      change (stalkLengthNat ω (genericPoint S.X) : ℤ) * _ = 0
+      show (stalkLengthNat ω (genericPoint S.X) : ℤ) * _ = 0
       rw [h0]
       simp
     have hsupp := S.supp_dim_le_zero_of_twistDegree_eq_zero hL ω hωc htw
@@ -295,7 +295,7 @@ generic point is one (`stalkLengthNat_genericPoint_dualizingSheafOverField`), he
 the scheme being integral. -/
 theorem isInvertible_dualizingSheafOverField_of_isAlgClosed [IsAlgClosed S.k] [IsCurve S.k S.f]
     [IsNormal S.X] :
-    SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property
+    SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2
       (Stacks.Duality.dualizingSheafOverField S.f) := by
   set ω := Stacks.Duality.dualizingSheafOverField S.f
   obtain ⟨L, hLinv, hL, hd⟩ := S.exists_isRelativelyVeryAmple_two_le_invertibleCurveDegree

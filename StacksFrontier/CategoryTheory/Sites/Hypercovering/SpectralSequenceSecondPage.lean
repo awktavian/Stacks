@@ -296,7 +296,7 @@ lemma cechDoubleSheaf₂_map
         ((cechDoubleNatSheaf₂ X J).map fφ) := by
   dsimp [cechDoubleSheaf₂, cechDoubleNatSheaf₂, cechDoubleSheafBifunctor, cechDoubleBifunctor,
     cechDoubleOuterBifunctor]
-  rw [HomologicalComplex.extendMap_comp, Functor.map_comp]
+  rw [Functor.map_comp, Functor.map_comp]
 
 /-- **The extension half of the coefficient comparison**, at the Čech double complex: taking
 `H^p_{II}(H^q_I(-))` of the `ℤ × ℤ`-indexed Čech double complex of a pair is the iterated homology
@@ -474,7 +474,9 @@ lemma innerCoefficientIso_naturality (q : ℕ)
     refine map_comp_eq_map_comp _
       (Stacks.Cohomology.cohomologyPresheafIsoResolution_hom_naturality J fg.2
         (injectiveResolution KF.2) (injectiveResolution LG.2)
-        ⟨InjectiveResolution.desc fg.2 _ _, by simp⟩ q)
+        ⟨InjectiveResolution.desc fg.2 _ _, by
+          simpa using InjectiveResolution.desc_commutes_zero fg.2
+            (injectiveResolution LG.2) (injectiveResolution KF.2)⟩ q)
   rw [innerCoefficientIso_hom, innerCoefficientIso_hom]
   dsimp only [cechInnerBifunctor, pageTwoInner, Functor.uncurry, Functor.comp_map,
     Functor.comp_obj, Functor.whiskeringLeft_obj_obj, Functor.whiskeringLeft_obj_map,

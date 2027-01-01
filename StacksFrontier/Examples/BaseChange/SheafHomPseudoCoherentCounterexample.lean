@@ -242,7 +242,7 @@ theorem not_isZero_homology_source :
         reducedPeriodic.homology 1 :=
     RingTheory.TorIndependence.extendComplexIso toTwo periodic (-1) ≪≫
       HomologicalComplex.extendHomologyIso _ ComplexShape.embeddingDownNat
-        (ComplexShape.embeddingDownNat_f 1)
+        (RingTheory.TorIndependence.embeddingDownNat_f 1)
   have h₁ := h.of_iso ((DerivedCategory.homologyFunctor X'.Modules (-1)).mapIso
     ((derivedPullback g.toLRSHom.toShHom).mapIso (e₁ ≪≫ e₀) ≪≫ e₂ ≪≫ e₃)).symm
   have h₂ := (h₁.of_iso e₄.symm).of_iso e₅.symm

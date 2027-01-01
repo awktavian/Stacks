@@ -139,67 +139,67 @@ namespace AlgebraicGeometry
 of `V`. -/
 public def pullbackSectionAlong (B : BigEtaleSite.{u})
     {S T : B.Scheme} (f : T ⟶ S)
-    (F : Sheaf (SmallEtale.topology B S.obj S.property) (Type (u + 1)))
-    (V : SmallEtale B S.obj S.property) (U : SmallEtale B T.obj T.property)
+    (F : Sheaf (SmallEtale.topology B S.1 S.property) (Type (u + 1)))
+    (V : SmallEtale B S.1 S.property) (U : SmallEtale B T.1 T.property)
     (a : U ⟶ (smallEtaleBaseChange B f).obj V) :
     F.obj.obj (Opposite.op V) →
       (((smallEtaleBaseChange B f).sheafPullback (Type (u + 1))
-        (SmallEtale.topology B S.obj S.property)
-        (SmallEtale.topology B T.obj T.property)).obj F).obj.obj (Opposite.op U) :=
+        (SmallEtale.topology B S.1 S.property)
+        (SmallEtale.topology B T.1 T.property)).obj F).obj.obj (Opposite.op U) :=
   fun t =>
     let η := (((smallEtaleBaseChange B f).sheafAdjunctionContinuous (Type (u + 1))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).unit.app F).hom.app (Opposite.op V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).unit.app F).hom.app (Opposite.op V)
     let ρ := (((smallEtaleBaseChange B f).sheafPullback (Type (u + 1))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).obj F).obj.map a.op
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).obj F).obj.map a.op
     ρ (η t)
 
 /-- **Stacks 03Q1.** Pullback of an étale sheaf commutes naturally with taking stalks at a
 geometric point. -/
 @[stacks 03Q1 "pullback_stalk", sga "4½ Arcata 2.3.3" "(f^*F)_x̄ = F_f(x̄)"]
 public def smallEtalePullbackStalkIso (B : BigEtaleSite.{u})
-    {S T : B.Scheme} (f : T ⟶ S) (x : GeometricPoint T.obj) :
+    {S T : B.Scheme} (f : T ⟶ S) (x : GeometricPoint T.1) :
     (smallEtaleBaseChange B f).sheafPullback (Type (u + 1))
-        (SmallEtale.topology B S.obj S.property)
-        (SmallEtale.topology B T.obj T.property) ⋙
-      etaleStalkFunctor.{u, u + 1} B T.obj T.property x ≅
-    etaleStalkFunctor.{u, u + 1} B S.obj S.property (x.map (B.inclusion.map f)) := by
-  let J := SmallEtale.topology B S.obj S.property
-  let K := SmallEtale.topology B T.obj T.property
+        (SmallEtale.topology B S.1 S.property)
+        (SmallEtale.topology B T.1 T.property) ⋙
+      etaleStalkFunctor.{u, u + 1} B T.1 T.property x ≅
+    etaleStalkFunctor.{u, u + 1} B S.1 S.property (x.map (B.inclusion.map f)) := by
+  let J := SmallEtale.topology B S.1 S.property
+  let K := SmallEtale.topology B T.1 T.property
   let u := smallEtaleBaseChange B f
-  let p := geometricPointSitePoint B S.obj S.property (x.map (B.inclusion.map f))
-  let q := geometricPointSitePoint B T.obj T.property x
+  let p := geometricPointSitePoint B S.1 S.property (x.map (B.inclusion.map f))
+  let q := geometricPointSitePoint B T.1 T.property x
   haveI : PreservesLimitsOfShape (Discrete PEmpty.{1}) u :=
     Functor.preservesLimitsOfShape_pempty_of_isTerminal u
-      (SmallEtale.finalIsTerminal B S.obj S.property)
-      ((SmallEtale.finalIsTerminal B S.obj S.property).isTerminalObj u)
-  letI : HasFiniteLimits (SmallEtale B S.obj S.property) :=
+      (SmallEtale.finalIsTerminal B S.1 S.property)
+      ((SmallEtale.finalIsTerminal B S.1 S.property).isTerminalObj u)
+  letI : HasFiniteLimits (SmallEtale B S.1 S.property) :=
     hasFiniteLimits_of_hasTerminal_and_pullbacks
   letI : PreservesFiniteLimits u := preservesFiniteLimits_of_preservesTerminal_and_pullbacks u
   letI : RepresentablyFlat u := flat_of_preservesFiniteLimits u
   let hcover : CoverPreserving J K u := CoverPreserving.of_isContinuous u J K
-  let eFiber : geometricPointFiber B S.obj S.property (x.map (B.inclusion.map f)) ≅
-      u ⋙ geometricPointFiber B T.obj T.property x :=
+  let eFiber : geometricPointFiber B S.1 S.property (x.map (B.inclusion.map f)) ≅
+      u ⋙ geometricPointFiber B T.1 T.property x :=
     geometricPointFiberBaseChangeIso B f x
   let eElements := CategoryOfElements.equivalenceOfNatIso
-    (C := SmallEtale B S.obj S.property)
-    (P := geometricPointFiber B S.obj S.property (x.map (B.inclusion.map f)))
-    (Q := u ⋙ geometricPointFiber B T.obj T.property x) eFiber
+    (C := SmallEtale B S.1 S.property)
+    (P := geometricPointFiber B S.1 S.property (x.map (B.inclusion.map f)))
+    (Q := u ⋙ geometricPointFiber B T.1 T.property x) eFiber
   haveI : InitiallySmall.{u}
-      (u ⋙ geometricPointFiber B T.obj T.property x).Elements := by
+      (u ⋙ geometricPointFiber B T.1 T.property x).Elements := by
     have hModel : Functor.Initial (fromInitialModel.{u} p.fiber.Elements) := inferInstance
     have hEquiv : eElements.functor.IsEquivalence := eElements.isEquivalence_functor
     exact ⟨_, inferInstance, fromInitialModel.{u} p.fiber.Elements ⋙ eElements.functor,
       @Functor.initial_comp_equivalence _ _ _ _ _ _
         (fromInitialModel.{u} p.fiber.Elements) eElements.functor hModel hEquiv⟩
   haveI : InitiallySmall.{u} (u ⋙ q.fiber).Elements := by
-    change InitiallySmall.{u} (u ⋙ geometricPointFiber B T.obj T.property x).Elements
+    change InitiallySmall.{u} (u ⋙ geometricPointFiber B T.1 T.property x).Elements
     infer_instance
   letI : HasColimitsOfShape p.fiber.Elementsᵒᵖ (Type (u + 1)) :=
-    hasColimitsOfShape_geometricPointFiber B S.obj S.property (x.map (B.inclusion.map f))
+    hasColimitsOfShape_geometricPointFiber B S.1 S.property (x.map (B.inclusion.map f))
   letI : HasColimitsOfShape
-      (u ⋙ geometricPointFiber B T.obj T.property x).Elementsᵒᵖ (Type (u + 1)) :=
+      (u ⋙ geometricPointFiber B T.1 T.property x).Elementsᵒᵖ (Type (u + 1)) :=
     hasColimitsOfShape_of_finallySmall _ _
   let eStalk := CategoryOfElements.sheafColimIsoOfNatIso J eFiber
   let eComap := q.sheafFiberComapIso u hcover (Type (u + 1))
@@ -210,31 +210,31 @@ public def smallEtalePullbackStalkIso (B : BigEtaleSite.{u})
 étale neighborhood to the germ of the original section. -/
 @[stacks 03Q1 "pullback_stalk"]
 public theorem smallEtalePullbackStalkIso_germ (B : BigEtaleSite.{u})
-    {S T : B.Scheme} (f : T ⟶ S) (x : GeometricPoint T.obj)
-    (F : Sheaf (SmallEtale.topology B S.obj S.property) (Type (u + 1)))
-    (U : (geometricPointFiber B T.obj T.property x).Elements)
-    (V : (geometricPointFiber B S.obj S.property
+    {S T : B.Scheme} (f : T ⟶ S) (x : GeometricPoint T.1)
+    (F : Sheaf (SmallEtale.topology B S.1 S.property) (Type (u + 1)))
+    (U : (geometricPointFiber B T.1 T.property x).Elements)
+    (V : (geometricPointFiber B S.1 S.property
       (x.map (B.inclusion.map f))).Elements)
-    (a : U.obj ⟶ (smallEtaleBaseChange B f).obj V.obj)
-    (ha : U.val.val ≫ (SmallEtale.toScheme B T.obj T.property).map a ≫
-        B.inclusion.map (pullback.fst V.obj.obj.hom f) = V.val.val)
-    (t : F.obj.obj (Opposite.op V.obj)) :
+    (a : U.1 ⟶ (smallEtaleBaseChange B f).obj V.1)
+    (ha : U.2.1 ≫ (SmallEtale.toScheme B T.1 T.property).map a ≫
+        B.inclusion.map (pullback.fst V.1.obj.hom f) = V.2.1)
+    (t : F.obj.obj (Opposite.op V.1)) :
     ((smallEtalePullbackStalkIso B f x).hom.app F)
       ((colimit.ι
-        ((Functor.Elements.π (geometricPointFiber B T.obj T.property x)).op ⋙
+        ((CategoryOfElements.π (geometricPointFiber B T.1 T.property x)).op ⋙
           (((smallEtaleBaseChange B f).sheafPullback (Type (u + 1))
-            (SmallEtale.topology B S.obj S.property)
-            (SmallEtale.topology B T.obj T.property)).obj F).obj)
-        (Opposite.op U)) (pullbackSectionAlong B f F V.obj U.obj a t)) =
+            (SmallEtale.topology B S.1 S.property)
+            (SmallEtale.topology B T.1 T.property)).obj F).obj)
+        (Opposite.op U)) (pullbackSectionAlong B f F V.1 U.1 a t)) =
       (colimit.ι
-        ((Functor.Elements.π (geometricPointFiber B S.obj S.property
+        ((CategoryOfElements.π (geometricPointFiber B S.1 S.property
           (x.map (B.inclusion.map f)))).op ⋙ F.obj)
         (Opposite.op V)) t := by
-  let J := SmallEtale.topology B S.obj S.property
-  let K := SmallEtale.topology B T.obj T.property
+  let J := SmallEtale.topology B S.1 S.property
+  let K := SmallEtale.topology B T.1 T.property
   let u := smallEtaleBaseChange B f
-  let p := geometricPointSitePoint B S.obj S.property (x.map (B.inclusion.map f))
-  let q := geometricPointSitePoint B T.obj T.property x
+  let p := geometricPointSitePoint B S.1 S.property (x.map (B.inclusion.map f))
+  let q := geometricPointSitePoint B T.1 T.property x
   have : RepresentablyFlat u := representablyFlat_smallEtaleBaseChange B f
   let hcover : CoverPreserving J K u := CoverPreserving.of_isContinuous u J K
   let eFiber : p.fiber ≅ u ⋙ q.fiber := geometricPointFiberBaseChangeIso B f x
@@ -245,38 +245,38 @@ public theorem smallEtalePullbackStalkIso_germ (B : BigEtaleSite.{u})
     exact ⟨_, inferInstance, fromInitialModel.{u} p.fiber.Elements ⋙ eElements.functor,
       @Functor.initial_comp_equivalence _ _ _ _ _ _ _ eElements.functor hModel hEquiv⟩
   have : HasColimitsOfShape p.fiber.Elementsᵒᵖ (Type (u + 1)) :=
-    hasColimitsOfShape_geometricPointFiber B S.obj S.property (x.map (B.inclusion.map f))
+    hasColimitsOfShape_geometricPointFiber B S.1 S.property (x.map (B.inclusion.map f))
   have : HasColimitsOfShape (u ⋙ q.fiber).Elementsᵒᵖ (Type (u + 1)) :=
     hasColimitsOfShape_of_finallySmall _ _
   let eComap := q.sheafFiberComapIso u hcover (Type (u + 1))
   let eStalk := CategoryOfElements.sheafColimIsoOfNatIso J eFiber
-  change ((eComap.symm ≪≫ eStalk.symm).hom.app F)
-      (colimit.ι ((Functor.Elements.π q.fiber).op ⋙
+  show ((eComap.symm ≪≫ eStalk.symm).hom.app F)
+      (colimit.ι ((CategoryOfElements.π q.fiber).op ⋙
         ((u.sheafPullback (Type (u + 1)) J K).obj F).obj)
-        (Opposite.op U) (pullbackSectionAlong B f F V.obj U.obj a t)) =
-    colimit.ι ((Functor.Elements.π p.fiber).op ⋙ F.obj) (Opposite.op V) t
-  have hpoint : q.fiber.map a U.val = eFiber.hom.app V.obj V.val := by
-    apply (geometricPointFiberBaseChangeEquiv B f x V.obj).symm.injective
-    change (geometricPointFiberBaseChangeEquiv B f x V.obj).symm (q.fiber.map a U.val) =
-      (geometricPointFiberBaseChangeEquiv B f x V.obj).symm
-        (geometricPointFiberBaseChangeEquiv B f x V.obj V.val)
+        (Opposite.op U) (pullbackSectionAlong B f F V.1 U.1 a t)) =
+    colimit.ι ((CategoryOfElements.π p.fiber).op ⋙ F.obj) (Opposite.op V) t
+  have hpoint : q.fiber.map a U.2 = eFiber.hom.app V.1 V.2 := by
+    apply (geometricPointFiberBaseChangeEquiv B f x V.1).symm.injective
+    show (geometricPointFiberBaseChangeEquiv B f x V.1).symm (q.fiber.map a U.2) =
+      (geometricPointFiberBaseChangeEquiv B f x V.1).symm
+        (geometricPointFiberBaseChangeEquiv B f x V.1 V.2)
     rw [Equiv.symm_apply_apply]
     apply Subtype.ext
-    change (U.val.val ≫ (SmallEtale.toScheme B T.obj T.property).map a) ≫
-      eqToHom (smallEtaleBaseChange_toScheme_obj_eq B f V.obj) ≫
-        B.inclusion.map (pullback.fst V.obj.obj.hom f) = V.val.val
+    show (U.2.1 ≫ (SmallEtale.toScheme B T.1 T.property).map a) ≫
+      eqToHom (smallEtaleBaseChange_toScheme_obj_eq B f V.1) ≫
+        B.inclusion.map (pullback.fst V.1.obj.hom f) = V.2.1
     simpa using ha
   let G := (u.sheafPullback (Type (u + 1)) J K).obj F
   let η := ((u.sheafAdjunctionContinuous (Type (u + 1)) J K).unit.app F).hom.app
-    (Opposite.op V.obj)
+    (Opposite.op V.1)
   have hstalk := CategoryOfElements.ι_sheafColimIsoOfNatIso_hom J eFiber F V
-  have hcomap := Point.toSheafFiber_sheafFiberComapIso_hom q u hcover F V.obj
-    (eFiber.hom.app V.obj V.val)
-  have hw := q.toPresheafFiber_w a U.val G.obj
+  have hcomap := Point.toSheafFiber_sheafFiberComapIso_hom q u hcover F V.1
+    (eFiber.hom.app V.1 V.2)
+  have hw := q.toPresheafFiber_w a U.2 G.obj
   rw [hpoint] at hw
   let E := eStalk ≪≫ eComap
-  have h : η ≫ G.obj.map a.op ≫ q.toPresheafFiber U.obj U.val G.obj =
-      p.toPresheafFiber V.obj V.val F.obj ≫ E.hom.app F :=
+  have h : η ≫ G.obj.map a.op ≫ q.toPresheafFiber U.1 U.2 G.obj =
+      p.toPresheafFiber V.1 V.2 F.obj ≫ E.hom.app F :=
     (congrArg (fun k => η ≫ k) hw).trans
       (hcomap.symm.trans
         (((congrArg (fun k => k ≫ eComap.hom.app F) hstalk).symm).trans

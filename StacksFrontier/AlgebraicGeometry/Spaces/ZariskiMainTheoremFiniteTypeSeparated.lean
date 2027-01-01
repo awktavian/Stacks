@@ -144,10 +144,10 @@ theorem isOpenImmersion_and_isPullback_of_isIntegralHom
     isQuasiSeparated_comp B S hS hWc.1 hX W.ι f
       (isQuasiSeparated_of_isClosedImmersion B S hS hWc.2) hqs
   let NW := normalizationInQcqs B S hS fWs hWqc hWqs
-  let N : Bool → (BigFppfOver B S hS)ᵒᵖ ⥤ Type u := fun b => cond b V.toFunctor NW.obj
+  let N : Bool → (BigFppfOver B S hS)ᵒᵖ ⥤ Type u := fun b => cond b V.toFunctor NW.1
   have hN : ∀ b, IsAlgebraicSpace B S hS (N b) := fun b => by
     cases b
-    exacts [NW.property, hV]
+    exacts [NW.2, hV]
   let νs : ∀ b, N b ⟶ T := fun b => match b with
     | true => V.ι ≫ f
     | false => (normalizationInQcqsHom B S hS fWs hWqc hWqs).hom
@@ -171,7 +171,7 @@ theorem isOpenImmersion_and_isPullback_of_isIntegralHom
   let νP : P.obj ⟶ T :=
     (Sigma.desc (fun b => (ObjectProperty.homMk (νs b) : Ns b ⟶ ⟨T, hT.isSheaf⟩))).hom
   have hν : ∀ b, (Sigma.ι Ns b).hom ≫ νP = νs b := fun b =>
-    Sheaf.hom_ext_iff.1 (Sigma.ι_comp_desc _ b)
+    Sheaf.hom_ext_iff.1 (Sigma.ι_desc _ b)
   let f'' : X ⟶ P.obj :=
     (Cofan.IsColimit.desc hXc (fun b => ObjectProperty.homMk (fs b) ≫ Sigma.ι Ns b)).hom
   have hf' : ∀ b, (cond b V W).ι ≫ f'' = fs b ≫ (Sigma.ι Ns b).hom := fun b =>
@@ -292,7 +292,7 @@ theorem exists_isOpenSubspace_isIso_fromPreimage_and_range_pointsMap_preimage_eq
         {x : points B S hS X | IsQuasiFiniteAt B S hS f x} := by
   let I := {x : points B S hS X // IsQuasiFiniteAt B S hS f x}
   choose Q hQ q a hqet hpb hmem hqf using fun i : I =>
-    h.exists_isEtale_isPullback_of_isQuasiFiniteAt hX hY hY' hft hsep i.val i.property
+    h.exists_isEtale_isPullback_of_isQuasiFiniteAt hX hY hY' hft hsep i.1 i.2
   let Uset : Set (points B S hS Y') :=
     pointsMap B S hS X f' '' {x | IsQuasiFiniteAt B S hS f x}
   have hrange : ∀ i z, pointsMap B S hS (Q i) (q i) z ∈ Uset := fun i z =>
@@ -331,7 +331,7 @@ theorem exists_isOpenSubspace_isIso_fromPreimage_and_range_pointsMap_preimage_eq
   have hq' : ∀ i, q' i ≫ U'.ι = q i := fun i => Subfunctor.lift_ι _ _
   have hlea : ∀ i, Subfunctor.range (a i) ≤ U'.preimage f' := by
     rintro i T _ ⟨y, rfl⟩
-    change f'.app T ((a i).app T y) ∈ U'.obj T
+    show f'.app T ((a i).app T y) ∈ U'.obj T
     rw [← NatTrans.comp_app_apply, (hpb i).w, Category.id_comp]
     exact hle i T ⟨y, rfl⟩
   let a' : ∀ i, Q i ⟶ (U'.preimage f').toFunctor := fun i => Subfunctor.lift (a i) (hlea i)

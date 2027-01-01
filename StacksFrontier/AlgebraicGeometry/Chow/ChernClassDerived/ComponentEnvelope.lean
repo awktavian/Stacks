@@ -136,7 +136,7 @@ theorem exists_isEnvelope_sigma_of_isCompact_irreducibleComponents [IsLocallyNoe
         IsAffineHom (pullback.diagonal (terminal.from (W i))) := by
   classical
   have hnoeth : ∀ Z : irreducibleComponents X, IsNoetherian (X.reducedComponent Z) :=
-    fun Z ↦ isNoetherian_reducedComponent X Z (hqc Z.val Z.property)
+    fun Z ↦ isNoetherian_reducedComponent X Z (hqc Z.1 Z.2)
   have key : ∀ Z : irreducibleComponents X, ∃ (T : Scheme.{u}) (h : T ⟶ X.reducedComponent Z),
       FinitePresentation h ∧ IsProper h ∧ IsCompletelyDecomposed h ∧
         ∃ (J : Type u) (N : J → T.Modules), T.IsAmpleFamily N := by
@@ -174,7 +174,7 @@ theorem exists_isEnvelope_sigma_of_isCompact_irreducibleComponents [IsLocallyNoe
     have h₁ : IsIso ((X.reducedComponentι ⟨Z, hZ⟩).residueFieldMap (g ⟨Z, hZ⟩ v)) :=
       Scheme.Hom.isIso_residueFieldMap_of_surjectiveOnStalks _ _
     refine ⟨⟨Z, hZ⟩, v, ?_, ?_⟩
-    · change X.reducedComponentι ⟨Z, hZ⟩ (g ⟨Z, hZ⟩ v) = x
+    · show X.reducedComponentι ⟨Z, hZ⟩ (g ⟨Z, hZ⟩ v) = x
       rw [hv, hw]
     · rw [Scheme.residueFieldMap_comp]
       exact IsIso.comp_isIso' h₁ hviso

@@ -97,11 +97,11 @@ private lemma sectionsWithSupportInFunctor_map_injective
     have hkill (a : I) : a.val • gM = 0 := by
       refine LinearMap.ext_on Submodule.span_span_coe_preimage ?_
       rintro ⟨x, hx'⟩ hx
-      change a.val • (g ⟨x, hx'⟩).val = 0
+      show a.val • (g ⟨x, hx'⟩).val = 0
       exact (Ideal.mem_torsionOf_iff _ _).mp
         (Finset.inf_le (f := τ) (Finset.mem_univ ⟨x, hx⟩) a.property)
     have hmem (y : Submodule.span A s) : gM y ∈ P := by
-      change gM y ∈ Ideal.primaryComponent (M : Type (max u v)) I
+      show gM y ∈ Ideal.primaryComponent (M : Type (max u v)) I
       apply (Ideal.primaryComponent_mem (M := (M : Type (max u v))) I (gM y)).2
       refine ⟨1, ?_⟩
       simp only [Submodule.mem_torsionBySet_iff]
@@ -113,7 +113,7 @@ private lemma sectionsWithSupportInFunctor_map_injective
     obtain ⟨e, he⟩ := Module.Baer.of_injective hP _ (gM.codRestrict P hmem)
     let j : P →ₗ[A] Q := P.subtype.codRestrict Q (fun x => hPQ x.property)
     refine ⟨j.comp e, fun x hx => Subtype.ext ?_⟩
-    change (j (e x)).val = (g ⟨x, hx⟩).val
+    show (j (e x)).val = (g ⟨x, hx⟩).val
     rw [he x hx]
     rfl
   exact hBaer.injective
@@ -134,8 +134,9 @@ private noncomputable def mapHomotopyCategoryPlusObjSingleIso
 functor of its unit. -/
 private theorem isRightDerivedFunctor_rightDerivedFunctorPlus {A : Type u} [CommRing A]
     (F : ModuleCat.{max u v} A ⥤ ModuleCat.{max u v} A) [F.Additive] :
-    F.rightDerivedFunctorPlus.IsRightDerivedFunctor F.rightDerivedFunctorPlusUnith
+    F.rightDerivedFunctorPlus.IsRightDerivedFunctor F.rightDerivedFunctorPlusUnit
       (HomotopyCategory.Plus.quasiIso (ModuleCat.{max u v} A)) := by
+  dsimp only [Functor.rightDerivedFunctorPlus, Functor.rightDerivedFunctorPlusUnit]
   infer_instance
 
 /-- **Stacks 0EF6.** The Grothendieck spectral sequence for local cohomology with two
@@ -209,12 +210,12 @@ theorem exists_localCohomologySpectralSequence
     let J : InjectiveObject (ModuleCat.{max u v} A) :=
       ⟨F.obj I, (Module.injective_iff_injective_object A _).1
         (sectionsWithSupportInFunctor_map_injective A T' I)⟩
-    have hunit : IsIso ((Gplus.totalRightDerivedUnit DerivedCategory.Plus.Qh W).app
+    have hunit : IsIso (G.rightDerivedFunctorPlusUnit.app
         (((InjectiveObject.ι (ModuleCat.{max u v} A)).mapHomotopyCategoryPlus).obj
           ((HomotopyCategory.Plus.singleFunctor
-            (InjectiveObject (ModuleCat.{max u v} A)) 0).obj J))) :=
-      (HomotopyCategory.Plus.localizerMorphism_derives Gplus).isIso_of_isRightDerivedFunctor _ _
-    exact (NatTrans.isIso_app_iff_of_iso (Gplus.totalRightDerivedUnit DerivedCategory.Plus.Qh W)
+            (InjectiveObject (ModuleCat.{max u v} A)) 0).obj J))) := by
+      infer_instance
+    exact (NatTrans.isIso_app_iff_of_iso G.rightDerivedFunctorPlusUnit
       (mapHomotopyCategoryPlusObjSingleIso (InjectiveObject.ι _) 0 J)).1 hunit
   obtain ⟨K, hK, -, hRest⟩ :=
     CategoryTheory.Functor.exists_spectralSequence_rightDerivedFunctorPlus_comp F G hFG X
@@ -232,12 +233,12 @@ theorem exists_localCohomologySpectralSequence
     CategoryTheory.Functor.rightDerivedNatIso
       (F ⋙ G).rightDerivedFunctorPlus
       H.rightDerivedFunctorPlus
-      ((F ⋙ G).rightDerivedFunctorPlusUnith)
-      H.rightDerivedFunctorPlusUnith W τ
+      ((F ⋙ G).rightDerivedFunctorPlusUnit)
+      H.rightDerivedFunctorPlusUnit W τ
   refine ⟨K, fun n => ?_, hRest⟩
   obtain ⟨hn⟩ := hK n
   refine ⟨hn ≪≫ ?_⟩
-  change _ ≅
+  show _ ≅
     (DerivedCategory.Plus.homologyFunctor (ModuleCat.{max u v} A) n).obj
       ((sectionsWithSupportInFunctor.{u, v} A (T ∩ T')).rightDerivedFunctorPlus.obj X)
   exact (DerivedCategory.Plus.homologyFunctor (ModuleCat.{max u v} A) n).mapIso (e.app X)

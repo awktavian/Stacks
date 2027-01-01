@@ -68,17 +68,17 @@ private theorem exists_affineOpens_cover_site (T : BigFppfOver 𝔅 S hS) :
         ((BigFppfOver.toScheme 𝔅 S hS).obj T).size := by
   classical
   set W : Scheme.{u} := (BigFppfOver.toScheme 𝔅 S hS).obj T
-  let hU (i : W.affineOpens) : 𝔅.Contains (i.val : Scheme.{u}) :=
-    Scheme.size_lt_of_isOpenImmersion i.val.ι T.left.property
+  let hU (i : W.affineOpens) : 𝔅.Contains (i.1 : Scheme.{u}) :=
+    Scheme.size_lt_of_isOpenImmersion i.1.ι T.left.property
   let fO (i : W.affineOpens) : 𝔅.obj (hU i) ⟶ T.left :=
     𝔅.inclusion.preimage
-      (show 𝔅.inclusion.obj (𝔅.obj (hU i)) ⟶ 𝔅.inclusion.obj T.left from i.val.ι)
+      (show 𝔅.inclusion.obj (𝔅.obj (hU i)) ⟶ 𝔅.inclusion.obj T.left from i.1.ι)
   let X (i : W.affineOpens) : BigFppfOver 𝔅 S hS := Over.mk (fO i ≫ T.hom)
   let gX (i : W.affineOpens) : X i ⟶ T := Over.homMk (fO i) (by simp [X])
-  have hfmap (i : W.affineOpens) : (BigFppfOver.toScheme 𝔅 S hS).map (gX i) = i.val.ι :=
+  have hfmap (i : W.affineOpens) : (BigFppfOver.toScheme 𝔅 S hS).map (gX i) = i.1.ι :=
     𝔅.inclusion.map_preimage _
-  refine ⟨W.affineOpens, X, gX, fun i => i.property, fun i => ?_, fun x => ?_,
-    Scheme.mk_affineOpens_le_size W, fun i => Scheme.size_coe_opens_le W i.val⟩
+  refine ⟨W.affineOpens, X, gX, fun i => i.2, fun i => ?_, fun x => ?_,
+    Scheme.mk_affineOpens_le_size W, fun i => Scheme.size_coe_opens_le W i.1⟩
   · rw [hfmap i]
     infer_instance
   · obtain ⟨i, hxi⟩ := TopologicalSpace.Opens.mem_iSup.mp
@@ -234,7 +234,7 @@ theorem exists_surjective_etale_cover_isPullback_of_compact_pullback
           rw [Scheme.presieve₀_mem_precoverage_iff]
           exact ⟨hj'cov, hj'open⟩ }
     refine IsZariskiLocalAtSource.of_openCover 𝒰 fun i => ?_
-    change P ((BigFppfOver.toScheme 𝔅 S hS).map (j' i) ≫ (BigFppfOver.toScheme 𝔅 S hS).map k)
+    show P ((BigFppfOver.toScheme 𝔅 S hS).map (j' i) ≫ (BigFppfOver.toScheme 𝔅 S hS).map k)
     rw [← Functor.map_comp, hkfac i, Functor.map_comp]
     have _ := hjopen i
     exact P.comp_mem _ _ (hPp i)
@@ -303,7 +303,7 @@ For a morphism satisfying the hypothesis, the base change along *every* scheme-v
 of the target is locally of finite type. -/
 theorem isLocallyOfFiniteTypeULift_pullback_of_compact_pullback
     {X Y : FppfSheaf 𝔅 S hS} (Φ : X ⟶ Y) (h : CompactPullbackRepresentable 𝔅 S hS Φ)
-    (T : BigFppfOver 𝔅 S hS) (ξp : (uliftYoneda.{u + 1}).obj T ⟶ Y.obj) :
+    (T : BigFppfOver 𝔅 S hS) (ξp : (uliftYoneda.{u + 1}).obj T ⟶ Y.val) :
     Space.IsLocallyOfFiniteTypeULift.{u + 1} 𝔅 S hS (pullback.fst ξp Φ.hom) := by
   classical
   obtain ⟨V, V', q, k, r, hqsurj, hqet, hklft, hsq⟩ :=

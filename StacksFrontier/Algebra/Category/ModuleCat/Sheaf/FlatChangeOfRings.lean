@@ -44,8 +44,6 @@ of abelian groups, which preserves and reflects finite limits.
   change-of-rings functor produces.
 * `Stacks.FlatChangeOfRings.extendScalarsAdjunction`: extension of scalars along `f` is left
   adjoint to restriction of scalars, so the functor defined here is the expected one.
-* `Stacks.FlatChangeOfRings.forget_map_extendScalarsAdjunction_unit_app`: its unit, on underlying
-  presheaves of modules, is the presheaf-level unit followed by Mathlib's sheafification unit.
 * `Stacks.FlatChangeOfRings.isFlat_extendScalars`: **Stacks 05V4.**
 
 ## Implementation notes
@@ -74,13 +72,6 @@ spelling, which is the one `Stacks.tensorObj` and
 in `baseChangeNatIsoOf`, each a definition whose declared result type pins the target spelling.
 Writing the presheaf-level lemmas across the two spellings instead makes the naturality proofs
 fail with "the target expression is not type-correct under the `implicit` transparency level".
-
-**Sealed sheafification.**  `Stacks.SheafOfModules.Tensor.sheafTensor` sheafifies through the
-sealed `Stacks.SheafOfModules.Tensor.sheafification`, so a tensor product sheaf is not
-definitionally Mathlib's sheafification `Stacks.moduleSheafification` of the objectwise tensor
-product.  `sheafTensorFlipObjIso`, the whiskering of
-`Stacks.SheafOfModules.Tensor.sheafificationIso`, passes from one to the other; this file uses
-it in `tensorBaseChangeSheafIso` and in the proof of `isFlat_extendScalars`.
 
 ## References
 
@@ -289,15 +280,7 @@ presheaf-level adjunction supplied as data rather than as an inhabitant of a `No
 That matters for the unit: an adjunction between a fixed pair of functors is not unique as
 data, so nothing can be computed about the unit of one obtained by `Classical.choice`, whereas
 the unit here is `x ↦ 1 ⊗ x` (`…changeOfRingsAdjunction_unit_app_apply`) followed by the unit
-of sheafification.
-
-The two comparison isomorphisms that `CategoryTheory.Adjunction.restrictFullyFaithful` takes have
-identity components (`CategoryTheory.NatIso.ofComponents` of `CategoryTheory.Iso.refl`), since the
-functors they compare agree on objects by definition; naturality is left to `cat_disch`. Each
-component reduces at once, whereas an `eqToIso` of an equation of functors makes the unifier and
-the kernel decide that equation again whenever they compute a component of the unit or the counit.
-Unlike `Iso.refl` of the whole functor, `NatIso.ofComponents` takes the two functors from the
-expected type, so only their values on objects have to agree by definition. -/
+of sheafification. -/
 noncomputable def extendScalarsAdjunction :
     extendScalars f ⊣ SheafOfModules.restrictScalars.{w} (ringSheafMap f) :=
   Adjunction.restrictFullyFaithful
@@ -306,20 +289,7 @@ noncomputable def extendScalarsAdjunction :
         (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf O₂).obj)))
     (SheafOfModules.fullyFaithfulForget (Stacks.SheafOfModules.Tensor.ringSheaf O₁))
     (Functor.FullyFaithful.id _)
-    (NatIso.ofComponents (fun _ ↦ Iso.refl _)) (NatIso.ofComponents (fun _ ↦ Iso.refl _))
-
-/-- The unit of `extendScalarsAdjunction f`, on underlying presheaves of modules, is the unit of
-the presheaf-level change of rings followed by Mathlib's sheafification unit: the unit of the
-composite adjunction that `extendScalarsAdjunction` restricts to sheaves, whose two comparison
-isomorphisms are identities (`CategoryTheory.Iso.refl`). -/
-theorem forget_map_extendScalarsAdjunction_unit_app
-    (G : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf O₁)) :
-    (SheafOfModules.forget _).map ((extendScalarsAdjunction f).unit.app G) =
-      ((Stacks.PresheafOfModules.ChangeOfRings.changeOfRingsAdjunction f.hom).comp
-        (PresheafOfModules.sheafificationAdjunction
-          (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf O₂).obj))).unit.app G.val := by
-  refine Eq.trans (Adjunction.map_restrictFullyFaithful_unit_app _ _ _ _ _ G) ?_
-  rfl
+    (eqToIso (Functor.comp_id (extendScalars f)).symm) (eqToIso (Functor.id_comp _))
 
 variable (G : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf O₁))
 
@@ -363,20 +333,6 @@ noncomputable def tensorRightExtendScalarsIso :
     (tensorRightNatTrans (O := O₂.obj) (toExtendScalarsVal f G)) (moduleSheafification O₂))
   exact e
 
-/-- Tensoring sheaves of modules on the right with `F` is forgetting to presheaves of modules,
-tensoring on the right with `F.val` and sheafifying with Mathlib's sheafification
-`Stacks.moduleSheafification`: the whiskering of `Stacks.SheafOfModules.Tensor.sheafificationIso`,
-which compares Mathlib's sheafification with the sealed one that
-`Stacks.SheafOfModules.Tensor.sheafTensor` ends with. -/
-noncomputable def sheafTensorFlipObjIso (O : Sheaf J CommRingCat.{w})
-    (F : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf O)) :
-    (Stacks.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} O).flip.obj F ≅
-      SheafOfModules.forget (Stacks.SheafOfModules.Tensor.ringSheaf O) ⋙
-        tensorRightOf O F.val ⋙ moduleSheafification O :=
-  Functor.isoWhiskerLeft (SheafOfModules.forget (Stacks.SheafOfModules.Tensor.ringSheaf O))
-    (Functor.isoWhiskerLeft (tensorRightOf O F.val)
-      (Stacks.SheafOfModules.Tensor.sheafificationIso O).symm)
-
 /-- The base-change isomorphism of `baseChangeNatIso`, retyped at the spelling of the
 sheaf-level statements. -/
 noncomputable def baseChangeNatIsoOf :
@@ -396,13 +352,10 @@ noncomputable def tensorBaseChangeSheafIso :
         tensorRightOf O₂ ((presheafExtendScalars f).obj G.val) ⋙
           moduleSheafification O₂ ⋙
             SheafOfModules.toSheaf (Stacks.SheafOfModules.Tensor.ringSheaf O₂) :=
-  Functor.isoWhiskerLeft (SheafOfModules.restrictScalars (ringSheafMap f))
-      (Functor.isoWhiskerRight (sheafTensorFlipObjIso O₁ G)
-        (SheafOfModules.toSheaf (Stacks.SheafOfModules.Tensor.ringSheaf O₁))) ≪≫
-    Functor.isoWhiskerLeft (SheafOfModules.forget (Stacks.SheafOfModules.Tensor.ringSheaf O₂))
-      (Functor.isoWhiskerRight (baseChangeNatIsoOf f G).symm
-        (PresheafOfModules.toPresheaf (Stacks.SheafOfModules.Tensor.ringSheaf O₁).obj ⋙
-          presheafToSheaf J AddCommGrpCat.{w}))
+  Functor.isoWhiskerLeft (SheafOfModules.forget (Stacks.SheafOfModules.Tensor.ringSheaf O₂))
+    (Functor.isoWhiskerRight (baseChangeNatIsoOf f G).symm
+      (PresheafOfModules.toPresheaf (Stacks.SheafOfModules.Tensor.ringSheaf O₁).obj ⋙
+        presheafToSheaf J AddCommGrpCat.{w}))
 
 /-- A functor into sheaves of modules preserves finite limits if it does so after forgetting to
 sheaves of abelian groups. -/
@@ -440,14 +393,13 @@ theorem isFlat_extendScalars (hG : SheafOfModules.IsFlat G) :
           tensorRightOf O₂ ((presheafExtendScalars f).obj G.val) ⋙
             moduleSheafification O₂) ⋙
         SheafOfModules.toSheaf (Stacks.SheafOfModules.Tensor.ringSheaf O₂)) := h₃
-  have h₄ : PreservesFiniteLimits
+  have h₄ := preservesFiniteLimits_of_natIso (Functor.isoWhiskerRight
+    (Functor.isoWhiskerLeft (SheafOfModules.forget (Stacks.SheafOfModules.Tensor.ringSheaf O₂))
+      (tensorRightExtendScalarsIso f G))
+    (SheafOfModules.toSheaf (Stacks.SheafOfModules.Tensor.ringSheaf O₂)))
+  have h₄' : PreservesFiniteLimits
       ((Stacks.SheafOfModules.Tensor.sheafTensor O₂).flip.obj ((extendScalars f).obj G) ⋙
-      SheafOfModules.toSheaf (Stacks.SheafOfModules.Tensor.ringSheaf O₂)) :=
-    preservesFiniteLimits_of_natIso (Functor.isoWhiskerRight
-      (Functor.isoWhiskerLeft (SheafOfModules.forget (Stacks.SheafOfModules.Tensor.ringSheaf O₂))
-          (tensorRightExtendScalarsIso f G) ≪≫
-        (sheafTensorFlipObjIso O₂ ((extendScalars f).obj G)).symm)
-      (SheafOfModules.toSheaf (Stacks.SheafOfModules.Tensor.ringSheaf O₂)))
+      SheafOfModules.toSheaf (Stacks.SheafOfModules.Tensor.ringSheaf O₂)) := h₄
   exact preservesFiniteLimits_of_comp_toSheaf _
 
 end Sheaf

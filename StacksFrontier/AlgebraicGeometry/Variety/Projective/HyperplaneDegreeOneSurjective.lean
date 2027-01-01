@@ -126,7 +126,7 @@ theorem surjective_restriction_of_restrictsOnto {X Y : Scheme.{u}} {j : X ⟶ Y}
   have hx' : θ₀.hom.app ⊤ (pullbackGlobalSections j M x)
       = (θ₀.symm ≪≫ θ).inv.app ⊤ y := hx
   refine ⟨x, ?_⟩
-  change θ.hom.app ⊤ (pullbackGlobalSections j M x) = y
+  show θ.hom.app ⊤ (pullbackGlobalSections j M x) = y
   have hθ : θ.hom = θ₀.hom ≫ (θ₀.symm ≪≫ θ).hom := by
     simp
   calc θ.hom.app ⊤ (pullbackGlobalSections j M x)
@@ -177,7 +177,7 @@ theorem restrictsOnto_comp {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) {M :
       pullbackGlobalSections_eq_unit f N]
     exact Stacks.Divisors.pullbackGlobalSections_naturality f θg.hom
       (pullbackGlobalSections g M x)
-  change θf.hom.app ⊤ (((Scheme.Modules.pullback f).map θg.hom).app ⊤
+  show θf.hom.app ⊤ (((Scheme.Modules.pullback f).map θg.hom).app ⊤
     (((Scheme.Modules.pullbackComp f g).app M).inv.app ⊤
       (pullbackGlobalSections (f ≫ g) M x))) = y
   rw [hcomp, Scheme.Modules.app_inv_app_hom ((Scheme.Modules.pullbackComp f g).app M) ⊤,
@@ -212,9 +212,10 @@ end AlgebraicGeometry
 
 namespace Stacks.ProjectiveSpace
 
-attribute [local implicit_reducible] AlgebraicGeometry.Proj
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
   Stacks.SheafOfModules.TensorSheafification.structureSheaf
 attribute [local instance] ProjectiveSpectrum.isPrime
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {S B σ τ : Type u} [CommRing S] [CommRing B] [SetLike σ S] [AddSubgroupClass σ S]
   [SetLike τ B] [AddSubgroupClass τ B]
@@ -232,11 +233,11 @@ theorem twistMap_pullbackGlobalSections_degreeSection (ψ : 𝒮 →+*ᵍ ℬ) (
         (pullbackGlobalSections (mapHom 𝒮 ℬ ψ) (twistingSheafModule 𝒮 (n : ℤ))
           (degreeSection 𝒮 n a))
       = pullbackGlobalSections (mapDomain 𝒮 ℬ ψ).ι (twistingSheafModule ℬ (n : ℤ))
-          (degreeSection ℬ n ⟨ψ a, ψ.map_mem a.property⟩) := by
+          (degreeSection ℬ n ⟨ψ a, ψ.map_mem a.2⟩) := by
   rw [AlgebraicGeometry.pullbackGlobalSections_apply (mapHom 𝒮 ℬ ψ)
       (twistingSheafModule 𝒮 (n : ℤ)) (degreeSection 𝒮 n a),
     AlgebraicGeometry.pullbackGlobalSections_apply (mapDomain 𝒮 ℬ ψ).ι
-      (twistingSheafModule ℬ (n : ℤ)) (degreeSection ℬ n ⟨ψ a, ψ.map_mem a.property⟩)]
+      (twistingSheafModule ℬ (n : ℤ)) (degreeSection ℬ n ⟨ψ a, ψ.map_mem a.2⟩)]
   exact Stacks.AlgebraicGeometry.ProjTwistTheta.twistMap_degreeSection 𝒮 ℬ ψ n a
 
 /-- **Degree-one global sections restrict onto `Proj ℬ` along `Proj ψ`.** Let `ψ : 𝒮 ⟶ ℬ` be a
@@ -288,7 +289,7 @@ theorem restrictsOnto_projMap (ψ : 𝒮 →+*ᵍ ℬ)
       (mapDomain 𝒮 ℬ ψ).ι (twistingSheafModule ℬ ((1 : ℕ) : ℤ)) t
     obtain ⟨b, hb⟩ := hlift u
     obtain ⟨a, ha⟩ := Proj.gradedAddHom_surjective_of_surjective ψ hsurj 1 b
-    have hab : (⟨ψ a, ψ.map_mem a.property⟩ : ℬ 1) = b :=
+    have hab : (⟨ψ a, ψ.map_mem a.2⟩ : ℬ 1) = b :=
       Subtype.ext ((GradedRingHom.gradedAddHom_apply_coe ψ 1 a).symm.trans
         (congrArg Subtype.val ha))
     refine ⟨degreeSection 𝒮 1 a,
@@ -355,7 +356,9 @@ namespace AlgebraicGeometry
 open Stacks.ProjectiveCohomology (polyGrading projModelIso)
 open Stacks.AlgebraicGeometry.ProjTwistTensorPow (twistOver)
 
-attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+  Stacks.SheafOfModules.TensorSheafification.structureSheaf
+attribute [local instance_reducible] ProjectiveSpectrum.top
 attribute [local instance] MvPolynomial.gradedAlgebra
 
 /-- The transport of `Stacks.ProjectiveSpace.exists_iso_restrictsOnto_hyperplane` across the

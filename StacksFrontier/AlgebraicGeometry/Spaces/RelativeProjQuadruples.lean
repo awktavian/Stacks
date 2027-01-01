@@ -213,7 +213,7 @@ theorem F.exists_quadruple {T : BigFppfOver B S hS} (ξ : r.F T) :
       F.mk r (F.point r ξ) hd P = ξ := by
   obtain ⟨f, q⟩ := ξ
   induction q using Quot.ind with
-  | _ x => exact ⟨x.1.val, x.1.property, x.2, rfl⟩
+  | _ x => exact ⟨x.1.1, x.1.2, x.2, rfl⟩
 
 /-- **The fibre of `F(T)` over a `T`-point of `X`, inside the scheme-level functor of
 quadruples.** The quadruples over `f` are the quadruples of the restricted algebra `f^*𝒜` on the

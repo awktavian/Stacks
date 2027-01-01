@@ -95,6 +95,9 @@ variable stack it is immediate.
 
 open CategoryTheory CategoryTheory.Limits Opposite MonoidalCategory
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 universe u w
 
 namespace AlgebraicGeometry.Stack.AlgebraicStacks
@@ -303,7 +306,7 @@ lemma _root_.PresheafOfModules.nontrivial_tensorObj_obj_of_eval {C : Type*} [Cat
     (hsmul₁ : ∀ (r : O.obj X) m, l₁ (r • m) = χ r * l₁ m)
     (hsmul₂ : ∀ (r : O.obj X) m, l₂ (r • m) = χ r * l₂ m)
     (m₁ : M₁.obj X) (m₂ : M₂.obj X) (h₁ : l₁ m₁ = 1) (h₂ : l₂ m₂ = 1) :
-    Nontrivial ((PresheafOfModulesOfCommRing.Monoidal.tensorObj M₁ M₂).obj X) := by
+    Nontrivial ((PresheafOfModules.Monoidal.tensorObj M₁ M₂).obj X) := by
   let : Algebra (O.obj X) K := χ.toAlgebra
   let L₁ : M₁.obj X →ₗ[O.obj X] K :=
     { toFun := l₁
@@ -337,9 +340,7 @@ theorem not_isZero_tensorObj_of_eval {𝒳 : AlgebraicStacks.{u, w} B S hS}
     (mF : F.obj.val.obj (op x₀)) (mG : G.obj.val.obj (op x₀)) (hF : lF mF = 1)
     (hG : lG mG = 1) : ¬ IsZero (F ⊗ G) := by
   intro hT
-  have hT' := ((quasicoherentInclusion B S hS 𝒳).map_isZero hT).of_iso
-    (Stacks.SheafOfModules.Tensor.sheafTensorObjIso (FibredSite.structureSheaf B S hS
-      𝒳.val.val.p 𝒳.val.isFiberedInGroupoids .fppf) F.obj G.obj).symm
+  have hT' : IsZero (F ⊗ G).obj := (quasicoherentInclusion B S hS 𝒳).map_isZero hT
   have hsub := (isZero_sheafOfModules_iff_forall_subsingleton _).1 hT' (op x₀)
   let E := associatedBigEtaleSite B
   have h : E.cutoff = B.cutoff := rfl
@@ -409,7 +410,7 @@ theorem isEmpty_of_twoCommSq {U U' : (planesScheme k).Opens} (hUU' : U ⊓ U' = 
   let b : U'.toScheme := (BigFppfOver.toScheme B _ hS).map z.hom
     ((BigFppfOver.toScheme B _ hS).map φ.left t)
   have hab : U.ι a = U'.ι b := h1.symm
-  have hmem : U.ι a ∈ U ⊓ U' := ⟨a.property, hab ▸ b.property⟩
+  have hmem : U.ι a ∈ U ⊓ U' := ⟨a.2, hab ▸ b.2⟩
   rw [hUU'] at hmem
   exact hmem
 

@@ -180,7 +180,7 @@ theorem inv_mem_finiteCoeffSubring {f : k⟦X⟧} (hf : f ∈ finiteCoeffSubring
       map_one]
   refine ⟨K, hK, fun n => ?_⟩
   rw [hinv, coeff_map]
-  exact (coeff n g⁻¹).property
+  exact (coeff n g⁻¹).2
 
 /-- Removing the first `m` coefficients of a power series in `finiteCoeffSubring k p` keeps it in
 `finiteCoeffSubring k p`. -/
@@ -192,7 +192,7 @@ theorem mk_coeff_add_mem_finiteCoeffSubring {f : k⟦X⟧} (hf : f ∈ finiteCoe
 /-- An element of `finiteCoeffSubring k p` with nonzero constant coefficient is a unit there. -/
 theorem isUnit_of_constantCoeff_ne_zero {f : finiteCoeffSubring k p}
     (hf : constantCoeff (f : k⟦X⟧) ≠ 0) : IsUnit f :=
-  isUnit_iff_exists_inv.mpr ⟨⟨_, inv_mem_finiteCoeffSubring f.property⟩,
+  isUnit_iff_exists_inv.mpr ⟨⟨_, inv_mem_finiteCoeffSubring f.2⟩,
     Subtype.ext (PowerSeries.mul_inv_cancel _ hf)⟩
 
 /-- Every nonzero element of `finiteCoeffSubring k p` is a power of `X` times a unit. -/
@@ -201,7 +201,7 @@ theorem exists_eq_X_pow_mul_unit {f : finiteCoeffSubring k p} (hf : f ≠ 0) :
       (f : k⟦X⟧) = X ^ n * ((u : finiteCoeffSubring k p) : k⟦X⟧) := by
   have hf' : (f : k⟦X⟧) ≠ 0 := fun h => hf (Subtype.ext h)
   set m := (f : k⟦X⟧).order.toNat
-  let u : finiteCoeffSubring k p := ⟨_, mk_coeff_add_mem_finiteCoeffSubring f.property m⟩
+  let u : finiteCoeffSubring k p := ⟨_, mk_coeff_add_mem_finiteCoeffSubring f.2 m⟩
   have hu : constantCoeff (u : k⟦X⟧) ≠ 0 := by
     rw [← coeff_zero_eq_constantCoeff_apply, coeff_mk, zero_add]
     exact coeff_order hf'
@@ -257,7 +257,7 @@ coefficients vanish. -/
 theorem uniformizer_pow_dvd_iff {n : ℕ} {a : finiteCoeffSubring k p} :
     uniformizer ^ n ∣ a ↔ ∀ m < n, coeff m (a : k⟦X⟧) = 0 := by
   refine ⟨fun ⟨b, hb⟩ => X_pow_dvd_iff.mp ⟨b, by simp [hb]⟩, fun h => ?_⟩
-  refine ⟨⟨_, mk_coeff_add_mem_finiteCoeffSubring a.property n⟩, Subtype.ext (ext fun m => ?_)⟩
+  refine ⟨⟨_, mk_coeff_add_mem_finiteCoeffSubring a.2 n⟩, Subtype.ext (ext fun m => ?_)⟩
   rw [Subring.coe_mul, SubmonoidClass.coe_pow, coe_uniformizer, coeff_X_pow_mul']
   split_ifs with hm
   · rw [coeff_mk, Nat.sub_add_cancel hm]
@@ -393,7 +393,7 @@ theorem pow_ne_algebraMap_pthPower {f : k⟦X⟧} (hf : f ∉ finiteCoeffSubring
   have : f = (c : k⟦X⟧) * (((u⁻¹ : (finiteCoeffSubring k p)ˣ) : finiteCoeffSubring k p) : k⟦X⟧) :=
     by rw [← h3, mul_assoc, hu1, mul_one]
   rw [this]
-  exact mul_mem c.property ((u⁻¹ : (finiteCoeffSubring k p)ˣ) : finiteCoeffSubring k p).property
+  exact mul_mem c.2 ((u⁻¹ : (finiteCoeffSubring k p)ˣ) : finiteCoeffSubring k p).2
 
 /-- The polynomial `T ^ p - f ^ p` over `A`. -/
 noncomputable abbrev pthRootPoly (f : k⟦X⟧) : Polynomial (finiteCoeffSubring k p) :=
@@ -418,7 +418,7 @@ theorem adjoinRootHom_injective {f : k⟦X⟧} (hf : f ∉ finiteCoeffSubring k 
   rw [injective_iff_map_eq_zero]
   intro y hy
   have hker : RingHom.ker (adjoinRootHom (p := p) f).toRingHom = ⊥ := by
-    refine Ideal.eq_bot_of_under_eq_bot (R := finiteCoeffSubring k p) ?_
+    refine Ideal.eq_bot_of_comap_eq_bot (R := finiteCoeffSubring k p) ?_
     rw [eq_bot_iff]
     intro a ha
     rw [Ideal.mem_comap, RingHom.mem_ker, AlgHom.toRingHom_eq_coe, RingHom.coe_coe,
@@ -585,7 +585,7 @@ theorem finrank_adjoin_simple_le (hB : ∀ x : k, ∃ b : B, algebraMap B k b = 
   rw [IntermediateField.adjoin.finrank (isIntegral_of_pow_mem hp hB x)]
   refine (Polynomial.natDegree_le_of_dvd (minpoly.dvd B x ?_)
     (Polynomial.X_pow_sub_C_ne_zero (Nat.pos_of_ne_zero hp) b)).trans
-    (Polynomial.natDegree_X_pow_sub_C b).le
+    Polynomial.natDegree_X_pow_sub_C.le
   simp [hb]
 
 /-- Adjoining to such a field `B` an element not in `B` gives an extension of degree `p`: the
@@ -596,7 +596,7 @@ theorem finrank_adjoin_simple_eq (hB : ∀ x : k, ∃ b : B, algebraMap B k b = 
   have hp : p.Prime := Fact.out
   obtain ⟨b, hb⟩ := hB x
   have hirr : Irreducible (Polynomial.X ^ p - Polynomial.C b) :=
-    irreducible_X_pow_sub_C_of_prime hp fun y hy => hx (IntermediateField.mem_bot.mpr
+    X_pow_sub_C_irreducible_of_prime hp fun y hy => hx (IntermediateField.mem_bot.mpr
       ⟨y, frobenius_inj k p (by rw [frobenius_def, frobenius_def, ← map_pow, hy, hb])⟩)
   rw [IntermediateField.adjoin.finrank (isIntegral_of_pow_mem hp.ne_zero hB x),
     ← minpoly.eq_of_irreducible_of_monic hirr (by simp [hb])
@@ -769,7 +769,7 @@ theorem outsideSeq_not_mem_adjoin_ne (hk : ¬ FiniteDimensional (pthPowerSubfiel
     · exact Or.inr rfl
   have h2 : t n ∉ (⊥ : IntermediateField G k) := fun hb => by
     obtain ⟨y, hy⟩ := IntermediateField.mem_bot.mp hb
-    exact hnQ (show t n ∈ G by rw [← hy]; exact y.property)
+    exact hnQ (show t n ∈ G by rw [← hy]; exact y.2)
   have h3 := mem_adjoin_simple_of_mem_adjoin_simple (exists_algebraMap_eq_pow G) h1 h2
   rw [mem_adjoin_iff_mem_adjoin_union] at h3
   refine outsideSeq_not_mem hk M' (IntermediateField.adjoin_le_iff.mpr ?_ h3)
@@ -838,7 +838,7 @@ def coeffSubfield (E : IntermediateField (pthPowerSubfield k p) k) :
     obtain ⟨z, rfl⟩ := exists_laurentSeriesMap_eq (E ⊔ K) hy
     refine ⟨K, hK, fun n => ?_⟩
     rw [← map_inv₀, coeff_laurentSeriesMap]
-    exact ((z⁻¹).coeff n).property
+    exact ((z⁻¹).coeff n).2
 
 omit [Fact p.Prime] in
 /-- The power series in `A` lie in `coeffSubfield k p E`. -/
@@ -858,7 +858,7 @@ theorem fieldRange_le_coeffSubfield (E : IntermediateField (pthPowerSubfield k p
   rintro _ ⟨q, rfl⟩
   obtain ⟨a, b, -, rfl⟩ := IsFractionRing.div_surjective (A := finiteCoeffSubring k p) q
   rw [map_div₀, fractionRingToLaurentSeries_algebraMap, fractionRingToLaurentSeries_algebraMap]
-  exact div_mem (coe_mem_coeffSubfield E a.property) (coe_mem_coeffSubfield E b.property)
+  exact div_mem (coe_mem_coeffSubfield E a.2) (coe_mem_coeffSubfield E b.2)
 
 variable (k p) in
 /-- The power series `f_j = ∑ₙ t_{⟨j, n⟩} xⁿ`, whose coefficients are disjoint parts of the

@@ -99,11 +99,11 @@ public lemma IsZariskiLocalAtSource.comp_iSup_ι {P : MorphismProperty Scheme.{u
   refine IsZariskiLocalAtSource.of_iSup_eq_top (P := P) (f := W.ι ≫ f)
     (fun i ↦ W.ι ⁻¹ᵁ U i) ?_ fun i ↦ ?_
   · refine le_antisymm le_top fun y _ ↦ ?_
-    obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp y.property
+    obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp y.2
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨i, hi⟩
   · have hrange : Set.range ((W.ι ⁻¹ᵁ U i).ι ≫ W.ι) = Set.range (U i).ι := by
       simp only [Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp, Scheme.Opens.range_ι]
-      change W.ι '' (W.ι ⁻¹' (U i : Set X)) = (U i : Set X)
+      show W.ι '' (W.ι ⁻¹' (U i : Set X)) = (U i : Set X)
       rw [Set.image_preimage_eq_inter_range, Scheme.Opens.range_ι]
       exact Set.inter_eq_left.mpr (le_iSup U i)
     have hfac : (IsOpenImmersion.isoOfRangeEq ((W.ι ⁻¹ᵁ U i).ι ≫ W.ι) (U i).ι hrange).hom ≫
@@ -138,10 +138,10 @@ public theorem exists_etaleNeighborhood_openCopies_cover_fibers
       (V : (Σ i, Fin (m i)) → (pullback f U.toBase).Opens),
       (∀ a, IsIso ((V a).ι ≫ pullback.snd f U.toBase)) ∧
       (∀ a b, a ≠ b → ∀ z : (pullback f U.toBase : Scheme.{u}),
-        z ∈ (V a).carrier → z ∈ (V b).carrier → pullback.snd f U.toBase z ≠ U.point) ∧
+        z ∈ (V a).1 → z ∈ (V b).1 → pullback.snd f U.toBase z ≠ U.point) ∧
       (∀ i (z : (pullback f U.toBase : Scheme.{u})),
         pullback.snd f U.toBase z = U.point → pullback.fst f U.toBase z = x i →
-          ∃ j : Fin (m i), z ∈ (V ⟨i, j⟩).carrier) := by
+          ∃ j : Fin (m i), z ∈ (V ⟨i, j⟩).1) := by
   choose U₀ hxU₀ hU₀et using fun i ↦ exists_open_etale_of_etaleAt f (hetale i)
   let W : X.Opens := ⨆ i, U₀ i
   have : IsZariskiLocalAtSource @Etale :=
@@ -163,7 +163,7 @@ public theorem exists_etaleNeighborhood_openCopies_cover_fibers
     infer_instance
   let I : U.scheme.Opens := ⨅ a, (q a).opensRange
   have hUI : (U.point : U.scheme) ∈ I := by
-    change U.point ∈ ((⨅ a, (q a).opensRange : U.scheme.Opens) : Set U.scheme)
+    show U.point ∈ ((⨅ a, (q a).opensRange : U.scheme.Opens) : Set U.scheme)
     rw [TopologicalSpace.Opens.coe_iInf]
     exact Set.mem_iInter.mpr fun a ↦ let ⟨y, hy, hys⟩ := (hclosed a).2; ⟨⟨y, hy⟩, hys⟩
   let u : I.toScheme := ⟨U.point, hUI⟩
@@ -200,7 +200,7 @@ public theorem exists_etaleNeighborhood_openCopies_cover_fibers
     refine isIso_of_isOpenImmersion_of_opensRange_eq_top _ ?_
     rw [Scheme.Hom.opensRange_pullbackSnd]
     refine TopologicalSpace.Opens.ext (Set.eq_univ_iff_forall.mpr fun y ↦ ?_)
-    exact (iInf_le (fun a ↦ (q a).opensRange) a) y.property
+    exact (iInf_le (fun a ↦ (q a).opensRange) a) y.2
   have hLbase (a : Σ i, Fin (m i)) :
       L a ≫ pullback.snd f (I.ι ≫ U.toBase) =
         (Ecopy a).hom ≫ pullback.snd (q a) I.ι := by
@@ -226,7 +226,7 @@ public theorem exists_etaleNeighborhood_openCopies_cover_fibers
     simp
   have hsep (a b : Σ i, Fin (m i)) (hab : a ≠ b)
       (z : (pullback f (I.ι ≫ U.toBase) : Scheme.{u}))
-      (hza : z ∈ (V' a).carrier) (hzb : z ∈ (V' b).carrier) :
+      (hza : z ∈ (V' a).1) (hzb : z ∈ (V' b).1) :
       pullback.snd f (I.ι ≫ U.toBase) z ≠ u := by
     intro hz
     obtain ⟨ya, hya⟩ := (Scheme.Hom.mem_opensRange (f := L a)).mp (by simpa [V'] using hza)
@@ -256,7 +256,7 @@ public theorem exists_etaleNeighborhood_openCopies_cover_fibers
   have hcov (i : Fin n) (z : (pullback f (I.ι ≫ U.toBase) : Scheme.{u}))
       (hzU : pullback.snd f (I.ι ≫ U.toBase) z = u)
       (hzX : pullback.fst f (I.ι ≫ U.toBase) z = x i) :
-      ∃ j : Fin (m i), z ∈ (V' ⟨i, j⟩).carrier := by
+      ∃ j : Fin (m i), z ∈ (V' ⟨i, j⟩).1 := by
     have hzK : z ∈ Set.range K := by
       dsimp only [K]
       rw [Scheme.Pullback.range_map]
@@ -292,9 +292,9 @@ public theorem exists_etaleNeighborhood_openCopies_cover_fibers
     obtain ⟨j, hyV⟩ := hcover i y hybase hyx
     refine ⟨j, ?_⟩
     obtain ⟨w, hw⟩ := (hrange ⟨i, j⟩ pbase).2 hyV
-    change z ∈ Set.range (L ⟨i, j⟩)
+    show z ∈ Set.range (L ⟨i, j⟩)
     refine ⟨w, ?_⟩
-    change K (Ebase.hom (pullback.snd (V ⟨i, j⟩).ι
+    show K (Ebase.hom (pullback.snd (V ⟨i, j⟩).ι
       (pullback.fst (pullback.snd (W.ι ≫ f) U.toBase) I.ι) w)) = z
     rw [hw, hEb]
     exact hp₁

@@ -74,19 +74,19 @@ theorem exists_isLimit_isProper_isFinitePresentation_of_factorization
     (h0873 : ∃ (X' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (i : X ⟶ X') (f' : X' ⟶ Y),
       IsAlgebraicSpace B S hS X' ∧ IsClosedImmersion B S hS i ∧ IsSeparated B S hS f' ∧
         IsFinitePresentation B S hS f' ∧ i ≫ f' = f)
-    (h0A0U : ∀ (Y : AlgebraicSpaces B S hS), IsQuasiCompactSpace B S hS Y.obj →
-      IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y.obj →
-      ∀ {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}, IsAlgebraicSpace B S hS X → ∀ (f : X ⟶ Y.obj),
+    (h0A0U : ∀ (Y : AlgebraicSpaces B S hS), IsQuasiCompactSpace B S hS Y.1 →
+      IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y.1 →
+      ∀ {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}, IsAlgebraicSpace B S hS X → ∀ (f : X ⟶ Y.1),
       IsClosedImmersion B S hS f →
       ∃ (I : Type u) (_ : Preorder I) (_ : IsDirected I (· ≤ ·)) (_ : Nonempty I)
-        (Z : I → ClosedSubspaces B S hS Y.obj) (hZ : ∀ ⦃i j : I⦄, i ≤ j → (Z j).val ≤ (Z i).val)
-        (hle : ∀ i, Subfunctor.range f ≤ (Z i).val),
+        (Z : I → ClosedSubspaces B S hS Y.1) (hZ : ∀ ⦃i j : I⦄, i ≤ j → (Z j).1 ≤ (Z i).1)
+        (hle : ∀ i, Subfunctor.range f ≤ (Z i).1),
         (∀ ⦃i j : Iᵒᵖ⦄ (g : i ⟶ j), IsClosedImmersion B S hS
-          ((closedSubspaceDiagram B S hS (fun i => (Z i).val) hZ).map g)) ∧
-        (∀ i, IsClosedImmersion B S hS (Z i).val.ι ∧ IsFinitePresentation B S hS (Z i).val.ι) ∧
-        (∀ i, ((closedSubspaceCone B S hS (fun i => (Z i).val) hZ (Subfunctor.range f)
-          hle).extend (Subfunctor.toRange f)).π.app (op i) ≫ (Z i).val.ι = f) ∧
-        Nonempty (IsLimit ((closedSubspaceCone B S hS (fun i => (Z i).val) hZ
+          ((closedSubspaceDiagram B S hS (fun i => (Z i).1) hZ).map g)) ∧
+        (∀ i, IsClosedImmersion B S hS (Z i).1.ι ∧ IsFinitePresentation B S hS (Z i).1.ι) ∧
+        (∀ i, ((closedSubspaceCone B S hS (fun i => (Z i).1) hZ (Subfunctor.range f)
+          hle).extend (Subfunctor.toRange f)).π.app (op i) ≫ (Z i).1.ι = f) ∧
+        Nonempty (IsLimit ((closedSubspaceCone B S hS (fun i => (Z i).1) hZ
           (Subfunctor.range f) hle).extend (Subfunctor.toRange f)))) :
     ∃ (I : Type u) (_ : Preorder I) (_ : IsDirected I (· ≤ ·)) (_ : Nonempty I)
       (D : Iᵒᵖ ⥤ (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (t : D ⟶ (Functor.const Iᵒᵖ).obj Y)
@@ -108,21 +108,21 @@ theorem exists_isLimit_isProper_isFinitePresentation_of_factorization
   -- The closed subspace `X ⊆ X'`.
   let C : ClosedSubspaces B S hS X' :=
     ⟨Subfunctor.range i, isClosedSubspace_range_of_isClosedImmersion B S hS i hX hi⟩
-  have hιC : C.val.ι = inv (Subfunctor.toRange i) ≫ i := by
+  have hιC : C.1.ι = inv (Subfunctor.toRange i) ≫ i := by
     rw [IsIso.eq_inv_comp, Subfunctor.toRange_ι]
   -- The intersection of the stages is `X`.
-  have hinf : (⨅ k, (Zc k).val) ≤ C.val := by
+  have hinf : (⨅ k, (Zc k).1) ≤ C.1 := by
     obtain ⟨k₀⟩ := (inferInstance : Nonempty I)
-    let c := closedSubspaceCone B S hS (fun k => (Zc k).val) hanti (⨅ k, (Zc k).val)
+    let c := closedSubspaceCone B S hS (fun k => (Zc k).1) hanti (⨅ k, (Zc k).1)
       (fun k => iInf_le _ k)
     intro U x hx
-    change x ∈ Set.range (i.app U)
-    let y : (⨅ k, (Zc k).val).toFunctor.obj U := ⟨x, hx⟩
+    show x ∈ Set.range (i.app U)
+    let y : (⨅ k, (Zc k).1).toFunctor.obj U := ⟨x, hx⟩
     refine ⟨(hlim.lift c).app U y, ?_⟩
-    have h := congrArg (fun m => (m ≫ (Zc k₀).val.ι).app U y) (hlim.fac c (op k₀))
+    have h := congrArg (fun m => (m ≫ (Zc k₀).1.ι).app U y) (hlim.fac c (op k₀))
     simp only [Category.assoc, hπ k₀] at h
     exact h
-  have hCp : IsProper B S hS (C.val.ι ≫ f') := by
+  have hCp : IsProper B S hS (C.1.ι ≫ f') := by
     rw [hιC, Category.assoc, hif]
     exact (isProper_isIso_comp_iff B S hS _ _).2 hf
   -- Properness of the late stages.
@@ -131,21 +131,21 @@ theorem exists_isLimit_isProper_isFinitePresentation_of_factorization
   -- The tail of the system beyond `k₀`.
   let J := {k : I // k₀ ≤ k}
   have : IsDirected J (· ≤ ·) := ⟨fun a b => by
-    obtain ⟨c, hac, hbc⟩ := directed_of (· ≤ ·) a.val b.val
-    exact ⟨⟨c, a.property.trans hac⟩, hac, hbc⟩⟩
+    obtain ⟨c, hac, hbc⟩ := directed_of (· ≤ ·) a.1 b.1
+    exact ⟨⟨c, a.2.trans hac⟩, hac, hbc⟩⟩
   have : Nonempty J := ⟨⟨k₀, le_rfl⟩⟩
-  let ZJ : J → Subfunctor X' := fun k => (Zc k.val).val
+  let ZJ : J → Subfunctor X' := fun k => (Zc k.1).1
   have hZJ : ∀ ⦃a b : J⦄, a ≤ b → ZJ b ≤ ZJ a := fun a b h => hanti h
-  have hleJ : ∀ k : J, C.val ≤ ZJ k := fun k => hle k.val
-  have hinfJ : (⨅ k, ZJ k) ≤ C.val := by
+  have hleJ : ∀ k : J, C.1 ≤ ZJ k := fun k => hle k.1
+  have hinfJ : (⨅ k, ZJ k) ≤ C.1 := by
     refine le_trans (le_iInf fun a => ?_) hinf
     obtain ⟨c, hac, hk₀c⟩ := directed_of (· ≤ ·) a k₀
     exact (iInf_le ZJ ⟨c, hk₀c⟩).trans (hanti hac)
   let D := closedSubspaceDiagram B S hS ZJ hZJ
-  let c₀ := closedSubspaceCone B S hS ZJ hZJ C.val hleJ
+  let c₀ := closedSubspaceCone B S hS ZJ hZJ C.1 hleJ
   let c := c₀.extend (Subfunctor.toRange i)
   have hc : IsLimit c :=
-    IsLimit.ofIsoLimit (isLimitClosedSubspaceCone B S hS ⟨k₀, le_rfl⟩ ZJ hZJ C.val hleJ hinfJ)
+    IsLimit.ofIsoLimit (isLimitClosedSubspaceCone B S hS ⟨k₀, le_rfl⟩ ZJ hZJ C.1 hleJ hinfJ)
       (Cone.extendIso c₀ (asIso (Subfunctor.toRange i)).symm)
   let t : D ⟶ (Functor.const Jᵒᵖ).obj Y :=
     { app := fun k => (ZJ k.unop).ι ≫ f'
@@ -155,17 +155,15 @@ theorem exists_isLimit_isProper_isFinitePresentation_of_factorization
     ext k : 2
     simp only [c, c₀, t, closedSubspaceCone, ← hif]
     simp only [NatTrans.comp_app, Cone.extend_π, Functor.const_map_app]
-    change Subfunctor.toRange i ≫ Subfunctor.homOfLe (hleJ k.unop) ≫ (ZJ k.unop).ι ≫ f' =
+    show Subfunctor.toRange i ≫ Subfunctor.homOfLe (hleJ k.unop) ≫ (ZJ k.unop).ι ≫ f' =
       i ≫ f'
     rw [Subfunctor.homOfLe_ι_assoc, ← Category.assoc, Subfunctor.toRange_ι]
-  refine ⟨J, inferInstance, inferInstance, inferInstance, D, t, c.π,
-      fun k => (Zc k.unop.val).property.1,
-    fun k => ⟨hk₀ k.unop.val k.unop.property, ?_⟩,
-    fun a b e => isClosedImmersion_closedSubspaceDiagram_map B S hS (fun k => Zc k.val) hZJ e,
+  refine ⟨J, inferInstance, inferInstance, inferInstance, D, t, c.π, fun k => (Zc k.unop.1).2.1,
+    fun k => ⟨hk₀ k.unop.1 k.unop.2, ?_⟩,
+    fun a b e => isClosedImmersion_closedSubspaceDiagram_map B S hS (fun k => Zc k.1) hZJ e,
     fun k => ?_, hπt, ⟨hc⟩⟩
-  · exact isFinitePresentation_comp B S hS (Zc k.unop.val).property.1 hX' hY _ _ (hfp
-      k.unop.val).2 hf'fp
-  · change IsClosedImmersion B S hS (Subfunctor.toRange i ≫ Subfunctor.homOfLe (hleJ k.unop))
+  · exact isFinitePresentation_comp B S hS (Zc k.unop.1).2.1 hX' hY _ _ (hfp k.unop.1).2 hf'fp
+  · show IsClosedImmersion B S hS (Subfunctor.toRange i ≫ Subfunctor.homOfLe (hleJ k.unop))
     exact isClosedImmersion_comp B S hS _ _ (isClosedImmersion_of_isIso B S hS _)
       (isClosedImmersion_homOfLe B S hS C (hleJ k.unop))
 

@@ -114,12 +114,12 @@ def ProperSummandData (x : X) : Prop :=
       (pullback.fst sX (h ≫ g) ≫ sX)) (n + m - 1)),
     (∀ z, (properPushforward C ((dedekindPointFibre sX g x).subschemeι ≫
       (pullback.fst sX g ≫ sX)) (pullback.fst sX g ≫ sX) (dedekindPointFibre sX g x).subschemeι
-        rfl (n + m - 1) a).val z =
+        rfl (n + m - 1) a).1 z =
         ∑ᶠ y : T, exteriorProductDedekindTerm C sX g n m a₀
           (properPushforward C (h ≫ g) g h rfl m b₀) z (x, y)) ∧
     (∀ z, (properPushforward C ((dedekindPointFibre sX (h ≫ g) x).subschemeι ≫
       (pullback.fst sX (h ≫ g) ≫ sX)) (pullback.fst sX (h ≫ g) ≫ sX)
-        (dedekindPointFibre sX (h ≫ g) x).subschemeι rfl (n + m - 1) a').val z =
+        (dedekindPointFibre sX (h ≫ g) x).subschemeι rfl (n + m - 1) a').1 z =
         ∑ᶠ y : T', exteriorProductDedekindTerm C sX (h ≫ g) n m a₀ b₀ z (x, y)) ∧
     QuotientAddGroup.mk' (rationalEquivalences C _ (n + m - 1)) a =
       properChowPushforward C _ _ (properPointFibreMap sX g h x)
@@ -150,8 +150,8 @@ theorem properSummandData_of_dominates (x : X) (hdom : DominatesBaseComponent C 
   have hbase' :=
     comp_snd_comp_eq_comp_fst_comp sX (h ≫ g) (dedekindPointFibre sX (h ≫ g) x).subschemeι
   refine ⟨hdeg ▸ flatPullback C _ g _ hbase r hr m
-      (a₀.val x • properPushforward C (h ≫ g) g h rfl m b₀),
-    hdeg ▸ flatPullback C _ (h ≫ g) _ hbase' r hr' m (a₀.val x • b₀),
+      (a₀.1 x • properPushforward C (h ≫ g) g h rfl m b₀),
+    hdeg ▸ flatPullback C _ (h ≫ g) _ hbase' r hr' m (a₀.1 x • b₀),
     properPushforward_flatPullback_of_dominates C sX g n m a₀ _ x hdom r hr hdeg _
       (val_cycleGroup_cast C _ hdeg _),
     properPushforward_flatPullback_of_dominates C sX (h ≫ g) n m a₀ b₀ x hdom r hr' hdeg _
@@ -160,11 +160,11 @@ theorem properSummandData_of_dominates (x : X) (hdom : DominatesBaseComponent C 
     ((dedekindPointFibre sX g x).subschemeι ≫ pullback.snd sX g)
     ((dedekindPointFibre sX (h ≫ g) x).subschemeι ≫ pullback.snd sX (h ≫ g))
     (properPointFibreMap sX g h x) (isPullback_properPointFibreMap sX g h x) rfl hbase hbase' r hr
-    m (QuotientAddGroup.mk' (rationalEquivalences C (h ≫ g) m) (a₀.val x • b₀))
+    m (QuotientAddGroup.mk' (rationalEquivalences C (h ≫ g) m) (a₀.1 x • b₀))
   have hpush : properChowPushforward C (h ≫ g) g h rfl m (properPushforwardDescends C _ _ _ _ _)
-      (QuotientAddGroup.mk' (rationalEquivalences C (h ≫ g) m) (a₀.val x • b₀)) =
+      (QuotientAddGroup.mk' (rationalEquivalences C (h ≫ g) m) (a₀.1 x • b₀)) =
       QuotientAddGroup.mk' (rationalEquivalences C g m)
-        (a₀.val x • properPushforward C (h ≫ g) g h rfl m b₀) := by
+        (a₀.1 x • properPushforward C (h ≫ g) g h rfl m b₀) := by
     rw [properChowPushforward_mk, properPushforward_zsmul]
   rw [hpush] at h02RG
   apply eq_of_heq
@@ -179,7 +179,7 @@ theorem properSummandData_of_dominates (x : X) (hdom : DominatesBaseComponent C 
 include hC in
 /-- **The summands at a point over a closed point.** Proper pushforward commutes with the summand
 at a point whose closure lies over a closed point of the base. -/
-theorem properSummandData_of_not_dominates (x : X) (hx : a₀.val x ≠ 0)
+theorem properSummandData_of_not_dominates (x : X) (hx : a₀.1 x ≠ 0)
     (hnd : ¬ DominatesBaseComponent C sX x) :
     ProperSummandData sX g h n m a₀ b₀ x := by
   classical
@@ -231,9 +231,9 @@ theorem properSummandData_of_not_dominates (x : X) (hx : a₀.val x ≠ 0)
   set β' := cycleOfDegreeEq g hm (properPushforward C (h ≫ g) g h rfl m b₀) with hβ'
   set b₀' := cycleOfDegreeEq (h ≫ g) hm b₀ with hb₀'
   refine ⟨cycleOfDegreeEq _ hdeg (flatPullback C _ (DT.subschemeι ≫ g) wT hwTbase r hrT (m - 1)
-      (a₀.val x • gysinCycleMap C g (m - 1) _ _ htrivT β')),
+      (a₀.1 x • gysinCycleMap C g (m - 1) _ _ htrivT β')),
     cycleOfDegreeEq _ hdeg (flatPullback C _ (DT'.subschemeι ≫ (h ≫ g)) wT' hwT'base r hrT'
-      (m - 1) (a₀.val x • gysinCycleMap C (h ≫ g) (m - 1) _ _ htrivT' b₀')),
+      (m - 1) (a₀.1 x • gysinCycleMap C (h ≫ g) (m - 1) _ _ htrivT' b₀')),
     properPushforward_flatPullback_gysin_of_not_dominates C sX g n m hC x hnd L σ hσ a₀ _ _ _
       htrivT hDT wT hwT r hrT hdeg β' rfl _ rfl,
     properPushforward_flatPullback_gysin_of_not_dominates C sX (h ≫ g) n m hC x hnd L σ hσ a₀ b₀
@@ -241,12 +241,12 @@ theorem properSummandData_of_not_dominates (x : X) (hx : a₀.val x ≠ 0)
   have hβ'push : β' = properPushforward C (h ≫ g) g h rfl (m - 1 + 1) b₀' :=
     Subtype.ext (properPushforward_val_cycleOfDegreeEq _ _ _ _ hm b₀).symm
   have hgysT : QuotientAddGroup.mk' (rationalEquivalences C (DT.subschemeι ≫ g) (m - 1))
-      (a₀.val x • gysinCycleMap C g (m - 1) _ _ htrivT β') =
+      (a₀.1 x • gysinCycleMap C g (m - 1) _ _ htrivT β') =
       properChowPushforward C (DT'.subschemeι ≫ (h ≫ g)) (DT.subschemeι ≫ g) hD
         (by rw [← Category.assoc, hDι, Category.assoc]) (m - 1)
         (properPushforwardDescends C _ _ _ _ _)
         (QuotientAddGroup.mk' (rationalEquivalences C (DT'.subschemeι ≫ (h ≫ g)) (m - 1))
-          (a₀.val x • gysinCycleMap C (h ≫ g) (m - 1) _ _ htrivT' b₀')) := by
+          (a₀.1 x • gysinCycleMap C (h ≫ g) (m - 1) _ _ htrivT' b₀')) := by
     have h02TA := gysinSystemOfInvertible_onChow_properChowPushforward C (h ≫ g) g h rfl
       ((Scheme.Modules.pullback g).obj L) (AlgebraicGeometry.pullbackGlobalSections g L σ)
       ((Scheme.Modules.pullback h).obj ((Scheme.Modules.pullback g).obj L))
@@ -269,7 +269,7 @@ theorem properSummandData_of_not_dominates (x : X) (hx : a₀.val x ≠ 0)
     (properPointFibreMap sX g h x) hsqw (by rw [← Category.assoc, hDι, Category.assoc]) hwTbase
     hwT'base r hrT (m - 1)
     (QuotientAddGroup.mk' (rationalEquivalences C (DT'.subschemeι ≫ (h ≫ g)) (m - 1))
-      (a₀.val x • gysinCycleMap C (h ≫ g) (m - 1) _ _ htrivT' b₀'))
+      (a₀.1 x • gysinCycleMap C (h ≫ g) (m - 1) _ _ htrivT' b₀'))
   rw [← hgysT] at h02RG
   apply eq_of_heq
   refine (mk_heq_of_val_eq _ hdeg.symm _ _ rfl).trans ?_
@@ -305,14 +305,14 @@ theorem exteriorProductDedekindCycles_properPushforward (a₀ : CycleGroup C sX 
         (QuotientAddGroup.mk' (rationalEquivalences C (pullback.fst sX (h ≫ g) ≫ sX) (n + m - 1))
           (exteriorProductDedekindCycles C sX (h ≫ g) n m a₀ b₀)) := by
   classical
-  have hsum : ∀ x : a₀.val.support, ProperSummandData sX g h n m a₀ b₀ x := fun x ↦ by
-    by_cases hdom : DominatesBaseComponent C sX x.val
-    · exact properSummandData_of_dominates hC sX g h n m a₀ b₀ x.val hdom
-    · exact properSummandData_of_not_dominates hC sX g h n m a₀ b₀ x.val x.property hdom
+  have hsum : ∀ x : a₀.1.support, ProperSummandData sX g h n m a₀ b₀ x := fun x ↦ by
+    by_cases hdom : DominatesBaseComponent C sX x.1
+    · exact properSummandData_of_dominates hC sX g h n m a₀ b₀ x.1 hdom
+    · exact properSummandData_of_not_dominates hC sX g h n m a₀ b₀ x.1 x.2 hdom
   choose a a' hP1 hP2 hP3 using hsum
-  have hfin_aux : ∀ {Y : Scheme.{u}} (q : Y ⟶ C.S), LocallyFinite fun x : a₀.val.support ↦
-      Set.range (dedekindPointFibre sX q x.val).subschemeι := fun q ↦
-    (locallyFinite_dedekindPointFibre sX q a₀.val).subset fun x ↦ by
+  have hfin_aux : ∀ {Y : Scheme.{u}} (q : Y ⟶ C.S), LocallyFinite fun x : a₀.1.support ↦
+      Set.range (dedekindPointFibre sX q x.1).subschemeι := fun q ↦
+    (locallyFinite_dedekindPointFibre sX q a₀.1).subset fun x ↦ by
       rw [Scheme.IdealSheafData.range_subschemeι]
   have hfin := hfin_aux g
   have hfin' := hfin_aux (h ≫ g)
@@ -320,55 +320,55 @@ theorem exteriorProductDedekindCycles_properPushforward (a₀ : CycleGroup C sX 
   have hB := exteriorProductDedekindCycles_apply_eq_finsum C sX (h ≫ g) n m a₀ b₀ a' hP2
   have hHB : ∀ z, (properPushforward C (pullback.fst sX (h ≫ g) ≫ sX) (pullback.fst sX g ≫ sX)
       (bivariantBaseChangeMap sX g h) (bivariantBaseChangeMap_comp_structureMorphism sX sX g h)
-      (n + m - 1) (exteriorProductDedekindCycles C sX (h ≫ g) n m a₀ b₀)).val z =
-      ∑ᶠ x : a₀.val.support, (properPushforward C
-        ((dedekindPointFibre sX g x.val).subschemeι ≫ (pullback.fst sX g ≫ sX))
-        (pullback.fst sX g ≫ sX) (dedekindPointFibre sX g x.val).subschemeι rfl (n + m - 1)
-        (properPushforward C _ _ (properPointFibreMap sX g h x.val)
-          (properPointFibreMap_comp_structureMorphism sX g h x.val) (n + m - 1) (a' x))).val z := by
+      (n + m - 1) (exteriorProductDedekindCycles C sX (h ≫ g) n m a₀ b₀)).1 z =
+      ∑ᶠ x : a₀.1.support, (properPushforward C
+        ((dedekindPointFibre sX g x.1).subschemeι ≫ (pullback.fst sX g ≫ sX))
+        (pullback.fst sX g ≫ sX) (dedekindPointFibre sX g x.1).subschemeι rfl (n + m - 1)
+        (properPushforward C _ _ (properPointFibreMap sX g h x.1)
+          (properPointFibreMap_comp_structureMorphism sX g h x.1) (n + m - 1) (a' x))).1 z := by
     intro z
     have hmap := algebraicCycle_map_finsum_apply (bivariantBaseChangeMap sX g h)
       (relativeDimension C.dimensionFunction (pullback.fst sX (h ≫ g) ≫ sX))
       (relativeDimension C.dimensionFunction (pullback.fst sX g ≫ sX))
-      (fun x : a₀.val.support ↦ Set.range (dedekindPointFibre sX (h ≫ g) x.val).subschemeι) hfin'
-      (fun x ↦ (properPushforward C _ _ (dedekindPointFibre sX (h ≫ g) x.val).subschemeι rfl
-        (n + m - 1) (a' x)).val)
+      (fun x : a₀.1.support ↦ Set.range (dedekindPointFibre sX (h ≫ g) x.1).subschemeι) hfin'
+      (fun x ↦ (properPushforward C _ _ (dedekindPointFibre sX (h ≫ g) x.1).subschemeι rfl
+        (n + m - 1) (a' x)).1)
       (fun x ↦ support_properPushforward_subset C _ _ _ _ _ _)
-      (exteriorProductDedekindCycles C sX (h ≫ g) n m a₀ b₀).val hB z
+      (exteriorProductDedekindCycles C sX (h ≫ g) n m a₀ b₀).1 hB z
     change (properPushforward C (pullback.fst sX (h ≫ g) ≫ sX) (pullback.fst sX g ≫ sX)
       (bivariantBaseChangeMap sX g h) (bivariantBaseChangeMap_comp_structureMorphism sX sX g h)
-      (n + m - 1) (exteriorProductDedekindCycles C sX (h ≫ g) n m a₀ b₀)).val z = _ at hmap
+      (n + m - 1) (exteriorProductDedekindCycles C sX (h ≫ g) n m a₀ b₀)).1 z = _ at hmap
     rw [hmap]
     refine finsum_congr fun x ↦ ?_
-    change (properPushforward C (pullback.fst sX (h ≫ g) ≫ sX) (pullback.fst sX g ≫ sX)
+    show (properPushforward C (pullback.fst sX (h ≫ g) ≫ sX) (pullback.fst sX g ≫ sX)
       (bivariantBaseChangeMap sX g h) (bivariantBaseChangeMap_comp_structureMorphism sX sX g h)
-      (n + m - 1) (properPushforward C _ _ (dedekindPointFibre sX (h ≫ g) x.val).subschemeι rfl
-        (n + m - 1) (a' x))).val z = _
+      (n + m - 1) (properPushforward C _ _ (dedekindPointFibre sX (h ≫ g) x.1).subschemeι rfl
+        (n + m - 1) (a' x))).1 z = _
     rw [properPushforward_properPushforward, properPushforward_properPushforward,
-      properPushforward_congr C _ _ _ _ (properPointFibreMap_subschemeι sX g h x.val).symm]
+      properPushforward_congr C _ _ _ _ (properPointFibreMap_subschemeι sX g h x.1).symm]
   rw [properChowPushforward_mk, eq_comm, ← sub_eq_zero, ← map_sub]
   refine (QuotientAddGroup.eq_zero_iff _).2 ?_
-  have hfinz : ∀ e : ∀ x : a₀.val.support, CycleGroup C
-      ((dedekindPointFibre sX g x.val).subschemeι ≫ (pullback.fst sX g ≫ sX)) (n + m - 1),
-      ∀ z, (Function.support fun x : a₀.val.support ↦ (properPushforward C _
-        (pullback.fst sX g ≫ sX) (dedekindPointFibre sX g x.val).subschemeι rfl (n + m - 1)
-          (e x)).val z).Finite := fun e z ↦
+  have hfinz : ∀ e : ∀ x : a₀.1.support, CycleGroup C
+      ((dedekindPointFibre sX g x.1).subschemeι ≫ (pullback.fst sX g ≫ sX)) (n + m - 1),
+      ∀ z, (Function.support fun x : a₀.1.support ↦ (properPushforward C _
+        (pullback.fst sX g ≫ sX) (dedekindPointFibre sX g x.1).subschemeι rfl (n + m - 1)
+          (e x)).1 z).Finite := fun e z ↦
     (hfin.point_finite z).subset fun x hx ↦
       support_properPushforward_subset C _ _ _ _ (n + m - 1) (e x) hx
   refine mem_rationalEquivalences_of_finsum_isClosedImmersion (pullback.fst sX g ≫ sX)
-    (n + m - 1) (fun x : a₀.val.support ↦ (dedekindPointFibre sX g x.val).subschemeι) hfin
-    (fun x ↦ (dedekindPointFibre sX g x.val).subschemeι ≫ (pullback.fst sX g ≫ sX))
+    (n + m - 1) (fun x : a₀.1.support ↦ (dedekindPointFibre sX g x.1).subschemeι) hfin
+    (fun x ↦ (dedekindPointFibre sX g x.1).subschemeι ≫ (pullback.fst sX g ≫ sX))
     (fun _ ↦ rfl)
-    (fun x ↦ properPushforward C _ _ (properPointFibreMap sX g h x.val)
-        (properPointFibreMap_comp_structureMorphism sX g h x.val) (n + m - 1) (a' x) - a x)
+    (fun x ↦ properPushforward C _ _ (properPointFibreMap sX g h x.1)
+        (properPointFibreMap_comp_structureMorphism sX g h x.1) (n + m - 1) (a' x) - a x)
     (fun x ↦ ?_) _ (fun z ↦ ?_)
   · refine (QuotientAddGroup.eq_zero_iff (N := rationalEquivalences C _ (n + m - 1)) _).1 ?_
     rw [QuotientAddGroup.mk_sub]
     exact sub_eq_zero.2 (hP3 x).symm
-  · change (properPushforward C (pullback.fst sX (h ≫ g) ≫ sX) (pullback.fst sX g ≫ sX)
+  · show (properPushforward C (pullback.fst sX (h ≫ g) ≫ sX) (pullback.fst sX g ≫ sX)
       (bivariantBaseChangeMap sX g h) (bivariantBaseChangeMap_comp_structureMorphism sX sX g h)
-      (n + m - 1) (exteriorProductDedekindCycles C sX (h ≫ g) n m a₀ b₀)).val z -
-      (exteriorProductDedekindCycles C sX g n m a₀ (properPushforward C (h ≫ g) g h rfl m b₀)).val z
+      (n + m - 1) (exteriorProductDedekindCycles C sX (h ≫ g) n m a₀ b₀)).1 z -
+      (exteriorProductDedekindCycles C sX g n m a₀ (properPushforward C (h ≫ g) g h rfl m b₀)).1 z
         = _
     rw [hHB z, hA z, ← finsum_sub_distrib (hfinz _ z) (hfinz a z)]
     refine finsum_congr fun x ↦ ?_

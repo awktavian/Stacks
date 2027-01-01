@@ -29,6 +29,9 @@ directly.
 
 @[expose] public section
 
+attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf
+
 open AlgebraicGeometry CategoryTheory TopologicalSpace
 
 universe u

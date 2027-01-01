@@ -172,7 +172,7 @@ for what this carries and what it does not. -/
 structure ClosedSubspaceTwistSections (s : RelativeProjSituation.{u, u})
     (P : AlgebraicSpaces s.site s.base s.containsBase) (π : P ⟶ s.space) where
   /-- The degree-`d` twist `𝒪_P(d)` on the relative Proj. -/
-  twist (d : ℕ) : Modules.{u, u} s.site s.base s.containsBase P.obj P.property
+  twist (d : ℕ) : Modules.{u, u} s.site s.base s.containsBase P.1 P.2
   /-- Every twist is quasi-coherent. -/
   isQuasicoherent (d : ℕ) : (twist d).IsQuasicoherentOnSite
   /-- The homogeneous section map `𝒜_d ⟶ π_*(𝒪_P(d))` of Stacks 01MP. -/
@@ -190,7 +190,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The direct image `i_*𝒪_Z` of the structure sheaf of `Z` along a morphism `i : Z ⟶ P` of
 algebraic spaces, as an `𝒪_P`-module. -/
-def closedSubspacePushforwardStructure (i : Z ⟶ P) : Modules.{u, u} B S hS P.obj P.property :=
+def closedSubspacePushforwardStructure (i : Z ⟶ P) : Modules.{u, u} B S hS P.1 P.2 :=
   (modulePushforward B S hS i).obj (SheafOfModules.unit (structureRingSheaf B S hS Z))
 
 /-- The direct image of the structure sheaf is the unit module of the direct-image sheaf of
@@ -208,7 +208,7 @@ morphism of `𝒪_P`-modules out of the tensor unit.
 For a closed immersion this is the surjection whose kernel is the ideal sheaf cutting `Z` out,
 and it is the map the canonical map of Stacks 085L twists. -/
 def closedSubspacePushforwardUnit (i : Z ⟶ P) :
-    (𝟙_ (Modules.{u, u} B S hS P.obj P.property)) ⟶ closedSubspacePushforwardStructure i :=
+    (𝟙_ (Modules.{u, u} B S hS P.1 P.2)) ⟶ closedSubspacePushforwardStructure i :=
   SheafOfModules.unitToRestrictScalarsObjUnit (structureSharp B S hS i)
 
 /-- The twist of the structure map of `i : Z ⟶ P` by an `𝒪_P`-module `L`: the morphism
@@ -216,7 +216,7 @@ def closedSubspacePushforwardUnit (i : Z ⟶ P) :
 
 At `L = 𝒪_P(d)` this is the map `𝒪_P(d) ⟶ (i_*𝒪_Z)(d)` whose direct image along `π` the
 canonical map of Stacks 085L composes with the homogeneous section map. -/
-def twistedClosedSubspaceMap (i : Z ⟶ P) (L : Modules.{u, u} B S hS P.obj P.property) :
+def twistedClosedSubspaceMap (i : Z ⟶ P) (L : Modules.{u, u} B S hS P.1 P.2) :
     L ⟶ closedSubspacePushforwardStructure i ⊗ L :=
   (λ_ L).inv ≫ (closedSubspacePushforwardUnit i ▷ L)
 
@@ -272,7 +272,7 @@ def closedSubspaceGradedIdealObj (T : ClosedSubspaceTwistSections s P π) (i : Z
 /-- The submodule and the categorical kernel have the same sections: a local section of `𝒜_d`
 lies in `ℐ_d` exactly when the canonical map kills it. -/
 theorem mem_closedSubspaceGradedIdeal (T : ClosedSubspaceTwistSections s P π) (i : Z ⟶ P)
-    (d : ℕ) (U : (SmallEtale s.site s.base s.containsBase s.space.obj)ᵒᵖ)
+    (d : ℕ) (U : (SmallEtale s.site s.base s.containsBase s.space.1)ᵒᵖ)
     (x : (s.algebra.piece (d : ℤ)).val.obj U) :
     x ∈ (closedSubspaceGradedIdeal T i d).obj U ↔
       (closedSubspaceSectionMap T i d).val.app U x = 0 :=
@@ -313,15 +313,11 @@ theorem isQuasicoherentOnSite_closedSubspaceGradedIdealObj
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
         (structureRingSheaf s.site s.base s.containsBase s.space)) :=
     AlgebraicGeometry.Space.isClosedUnderKernels_quasicoherentSheaves_smallEtale
-      s.site s.base s.containsBase s.space.obj s.space.property
-  have : (closedSubspacePushforwardStructure i).IsQuasicoherentOnSite :=
-    isQuasicoherentOnSite_structureSheafPushforward s.site s.base s.containsBase i hi
-  CategoryTheory.ObjectProperty.prop_kernel _
-    (closedSubspaceSectionMap T i d) (s.isQuasicoherent (d : ℤ))
-    (isQuasicoherentOnSite_modulePushforward_of_qcqs s.site s.base s.containsBase s.π hπ
-      (isQuasiSeparated_of_isSeparated s.site s.base s.containsBase s.isSeparated_relativeProjπ)
-      _ (isQuasicoherentOnSite_tensorObj s.site s.base s.containsBase s.Proj.obj
-          s.Proj.property _ _))
+      s.site s.base s.containsBase s.space.1 s.space.2
+  CategoryTheory.ObjectProperty.prop_kernel _ (closedSubspaceSectionMap T i d)
+    (s.isQuasicoherent (d : ℤ)) (hpush d)
+
+end Ideal
 
 /-! ### The remaining assertion, as hypothesis data -/
 

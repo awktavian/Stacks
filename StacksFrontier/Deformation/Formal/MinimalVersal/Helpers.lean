@@ -290,7 +290,8 @@ theorem stronglyCocartesian_postcomp_iso
     infer_instance
   let := hφ
   refine { universal_property' := ?_ }
-  intro z g ψ hψ
+  intro z g ψ
+  intro hψ
   let : q.IsHomLift (f ≫ g) ψ := hψ
   obtain ⟨χ, hχ, huniq⟩ :=
     Functor.IsStronglyCocartesian.universal_property q f φ g (f ≫ g) rfl ψ
@@ -320,9 +321,9 @@ theorem identityDescent_isMinimal
     (hp : IsCofiberedInGroupoids p) (x : F)
     (hmax : maximalIdeal (p.obj x) = ⊥) : IsMinimalObject (identityDescent (p := p) x) := by
   intro Y f
-  have hfac : f.hom.left = Y.obj.hom := by simpa [identityDescent] using Over.w f.hom
+  have hfac : f.hom.left = Y.1.hom := by simpa [identityDescent] using Over.w f.hom
   have : IsIso (p.map f.hom.left) := ArtinianLocalAlgCat.isIso_of_bijective_hom _
-    (artinianHom_bijective_of_injective_field_target (p.map f.hom.left) hmax (hfac ▸ Y.property))
+    (artinianHom_bijective_of_injective_field_target (p.map f.hom.left) hmax (hfac ▸ Y.2))
   have : IsIso f.hom.left := isIso_of_isIso_map hp _
   let e : Y ≅ identityDescent (p := p) x := ObjectProperty.isoMk _
     (Over.isoMk (asIso f.hom.left) (by dsimp [identityDescent]; simpa using hfac))

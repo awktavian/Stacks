@@ -98,7 +98,7 @@ isomorphism relation of flat lifts into equality of classes.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedSite RingedToposHom)
+open AlgebraicGeometry (RingedTopos RingedToposHom)
 open Stacks.SheafOfModules.FlatSquareZero (ringMap multiplicationMap reductionTensorMap
   multiplicationMap_tmul reductionTensorMap_tmul reductionTensorMap_epi)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor)
@@ -107,8 +107,8 @@ universe v u w v' u' vS uS wS vS' uS' wS' e
 
 namespace Deformation.ToposThickening
 
-variable {X : RingedSite.{u, v, w}} {X' : RingedSite.{u', v', w}}
-  {S : RingedSite.{uS, vS, wS}} {S' : RingedSite.{uS', vS', wS'}}
+variable {X : RingedTopos.{v, u, w}} {X' : RingedTopos.{v', u', w}}
+  {S : RingedTopos.{vS, uS, wS}} {S' : RingedTopos.{vS', uS', wS'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [X'.J.HasSheafCompose (forget RingCat.{w})]
   [S.J.HasSheafCompose (forget RingCat.{wS})] [S'.J.HasSheafCompose (forget RingCat.{wS'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -130,8 +130,6 @@ section Inclusion
 variable (i : RingedToposHom X X') (hi : FirstOrderThickening i)
   (F : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i)))
 
-omit [X.J.HasSheafCompose (forget AddCommGrpCat)]
-  [X'.J.HasSheafCompose (forget AddCommGrpCat)] in
 /-- **A map of middle terms over `ℱ` between two extensions whose canonical action maps are the
 identity commutes with the two inclusions.** So the inclusion `I ⊗_O ℱ ⟶ ℱ'` of such an
 extension is determined by its middle term and its reduction: it is not extra data.
@@ -145,9 +143,9 @@ theorem yonedaExtension_f_comp_eq_of_fixedActionIdentity
     (E E' : Abelian.YonedaExtension ((structureRestrict i).obj F)
       ((structureRestrict i).obj (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i)).flip.obj
           F).obj hi.I)) 0)
-    (hE : (extensionActionMap hi E).val = 𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing
+    (hE : (extensionActionMap hi E).1 = 𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing
         i)).flip.obj F).obj hi.I))
-    (hE' : (extensionActionMap hi E').val = 𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing
+    (hE' : (extensionActionMap hi E').1 = 𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing
         i)).flip.obj F).obj hi.I))
     (u : E.Z.left ⟶ E'.Z.left) (hu : u ≫ E'.g = E.g) :
     E.f ≫ u = E'.f := by
@@ -162,12 +160,14 @@ theorem yonedaExtension_f_comp_eq_of_fixedActionIdentity
   have hgx : E.g.val.app U x = E'.g.val.app U (u.val.app U x) :=
     (congrArg (fun m ↦ m.val.app U x) hu).symm
   have hact : E'.f.val.app U
-      (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction (baseRing i)).unit.app
+      (((PresheafOfModules.sheafificationAdjunction
+          (R := Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i)) (𝟙
+              (Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i)).obj)).unit.app
           (PresheafOfModules.tensorObj hi.I.val F.val)).app U
         (a ⊗ₜ[(baseRing i).obj.obj U] (E'.g.val.app U (u.val.app U x)))) =
       (show (Stacks.SheafOfModules.Tensor.ringSheaf X'.O).obj.obj U from hi.incl.val.app U a) •
         u.val.app U x := by
-    have h := (extensionActionMap hi E').property U a (u.val.app U x)
+    have h := (extensionActionMap hi E').2 U a (u.val.app U x)
     rw [hE'] at h
     exact h
   refine (comp_val_app (multiplicationMap i.fSharp hi.I E.Z.left hi.incl) u U _).trans ?_
@@ -175,7 +175,9 @@ theorem yonedaExtension_f_comp_eq_of_fixedActionIdentity
   refine (map_smul (ConcreteCategory.hom (u.val.app U)) _ x).trans ?_
   refine hact.symm.trans ?_
   refine (congrArg (fun y ↦ E'.f.val.app U
-    (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction (baseRing i)).unit.app
+    (((PresheafOfModules.sheafificationAdjunction
+          (R := Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i)) (𝟙
+              (Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i)).obj)).unit.app
           (PresheafOfModules.tensorObj hi.I.val F.val)).app U
       (a ⊗ₜ[(baseRing i).obj.obj U] y))) hgx).symm.trans ?_
   refine (congrArg (fun y ↦ E'.f.val.app U y) hr).symm.trans ?_
@@ -183,8 +185,6 @@ theorem yonedaExtension_f_comp_eq_of_fixedActionIdentity
 
 variable [HasExt.{e} (SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X'.O))]
 
-omit [X.J.HasSheafCompose (forget AddCommGrpCat)]
-  [X'.J.HasSheafCompose (forget AddCommGrpCat)] in
 /-- **Two extensions whose canonical action maps are the identity have the same `Ext¹_O` class
 exactly when their middle terms are isomorphic over `ℱ`.**
 
@@ -197,9 +197,9 @@ theorem extensionClass_eq_iff_exists_iso_of_fixedActionIdentity
     (E E' : Abelian.YonedaExtension ((structureRestrict i).obj F)
       ((structureRestrict i).obj (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i)).flip.obj
           F).obj hi.I)) 0)
-    (hE : (extensionActionMap hi E).val = 𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing
+    (hE : (extensionActionMap hi E).1 = 𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing
         i)).flip.obj F).obj hi.I))
-    (hE' : (extensionActionMap hi E').val = 𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing
+    (hE' : (extensionActionMap hi E').1 = 𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing
         i)).flip.obj F).obj hi.I)) :
     extensionClass F (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i)).flip.obj F).obj
         hi.I) E =
@@ -239,7 +239,8 @@ exactly when the first factor of the canonical map of Stacks 08MQ is.**
 The two differ by the identification `f^*𝒥 ≅ t^*𝒥` pulled back to the thickened topos, which is
 an isomorphism, so one is invertible exactly when the other is; that identification is
 `Deformation.ToposThickening.pullbackIdealIso_hom_comp_pullbackBaseIdealMap`. -/
-theorem isIso_idealTensorComparison_iff_isIso_canonicalFirstFactor :
+theorem isIso_idealTensorComparison_iff_isIso_canonicalFirstFactor
+    (hstrict : IsStrictPullbackIdealMap i t f f' hi ht comm) :
     IsIso (idealTensorComparison i t f f' hi ht comm F) ↔
       IsIso (canonicalFirstFactor i t f f' hi ht comm F) := by
   have hfac : idealTensorComparison i t f f' hi ht comm F =
@@ -273,8 +274,6 @@ variable (i : RingedToposHom X X') (t : RingedToposHom S S') (f : RingedToposHom
 
 include comm hstrict hF
 
-omit [X.J.HasSheafCompose (forget AddCommGrpCat)]
-  [S.J.HasSheafCompose (forget AddCommGrpCat)] in
 /-- **The second factor `I ⊗_O ℱ ⟶ I·ℱ'` of the canonical map of Stacks 08MQ is invertible for
 a flat lift `ℱ'` of `ℱ`.** This is the "moreover" clause of Stacks 08MQ,
 `Deformation.ToposThickening.isFlat_iff_isIso_canonicalMap`, applied to the ideal-product
@@ -297,13 +296,11 @@ noncomputable def FlatLift.fixedActionExtension (A : FlatLift i f' hi F) :
     (shortExact_canonicalSecondFactor_comp_ι i hi F A.module' A.π A.idealProduct_comp A.shortExact
       (isIso_canonicalSecondFactor_flatLift i t f f' hi ht comm F hstrict hF A))
 
-omit [X.J.HasSheafCompose (forget AddCommGrpCat)]
-  [S.J.HasSheafCompose (forget AddCommGrpCat)] in
 /-- The canonical action of the square-zero ideal on the extension attached to a flat lift is
 the identity. -/
 theorem FlatLift.extensionActionMap_fixedActionExtension (A : FlatLift i f' hi F) :
     (extensionActionMap hi
-        (A.fixedActionExtension i t f f' hi ht comm F hstrict hF)).val =
+        (A.fixedActionExtension i t f f' hi ht comm F hstrict hF)).1 =
       𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i)).flip.obj F).obj hi.I) :=
   extensionActionMap_shortExactYonedaExtension_canonicalSecondFactor i hi F A.module' A.π
     A.idealProduct_comp A.shortExact
@@ -322,8 +319,6 @@ noncomputable def FlatLift.fixedActionExtensionClass (A : FlatLift i f' hi F) :
     A.fixedActionExtension i t f f' hi ht comm F hstrict hF,
     A.extensionActionMap_fixedActionExtension i t f f' hi ht comm F hstrict hF, rfl⟩
 
-omit [X.J.HasSheafCompose (forget AddCommGrpCat)]
-  [S.J.HasSheafCompose (forget AddCommGrpCat)] in
 /-- **Two flat lifts have the same attached class exactly when they are isomorphic.** The
 extension attached to a flat lift has the lift's own module for its middle term and the lift's
 own map to `i_*ℱ` for its reduction, so this is
@@ -350,7 +345,7 @@ noncomputable def flatLiftOfFixedActionIdentity
     (E : Abelian.YonedaExtension ((structureRestrict i).obj F)
       ((structureRestrict i).obj (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i)).flip.obj
           F).obj hi.I)) 0)
-    (hE : (extensionActionMap hi E).val = 𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing
+    (hE : (extensionActionMap hi E).1 = 𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing
         i)).flip.obj F).obj hi.I)) :
     FlatLift i f' hi F where
   module' := E.Z.left
@@ -360,8 +355,6 @@ noncomputable def flatLiftOfFixedActionIdentity
     isFlat_baseModule_of_fixedActionIdentity i t f f' hi ht comm F hstrict hF hcff E hE
   shortExact := shortExact_idealProduct hi F E hE
 
-omit [X.J.HasSheafCompose (forget AddCommGrpCat)]
-  [S.J.HasSheafCompose (forget AddCommGrpCat)] in
 /-- **The class attached to the flat lift of an extension with action map the identity is the
 class of that extension.** Both have the same middle term and the same reduction, so this is
 `Deformation.ToposThickening.extensionClass_eq_iff_exists_iso_of_fixedActionIdentity` applied to
@@ -371,10 +364,10 @@ theorem fixedActionExtensionClass_flatLiftOfFixedActionIdentity
     (E : Abelian.YonedaExtension ((structureRestrict i).obj F)
       ((structureRestrict i).obj (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i)).flip.obj
           F).obj hi.I)) 0)
-    (hE : (extensionActionMap hi E).val = 𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing
+    (hE : (extensionActionMap hi E).1 = 𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing
         i)).flip.obj F).obj hi.I)) :
     ((flatLiftOfFixedActionIdentity i t f f' hi ht comm F hstrict hF hcff E
-            hE).fixedActionExtensionClass i t f f' hi ht comm F hstrict hF).val =
+            hE).fixedActionExtensionClass i t f f' hi ht comm F hstrict hF).1 =
       extensionClass F (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i)).flip.obj F).obj
           hi.I) E :=
   (extensionClass_eq_iff_exists_iso_of_fixedActionIdentity i hi F _ E
@@ -411,7 +404,7 @@ noncomputable def flatLiftClassEquivFixedActionExtensionClass
           i t f f' hi ht comm F hstrict hF A B).1 hab),
      by
       intro ξ
-      obtain ⟨E, hE, hξ⟩ := ξ.property
+      obtain ⟨E, hE, hξ⟩ := ξ.2
       refine ⟨Quotient.mk (flatLiftSetoid i f' hi F)
         (flatLiftOfFixedActionIdentity i t f f' hi ht comm F hstrict hF hcff E hE), ?_⟩
       refine Subtype.ext ?_
@@ -453,8 +446,8 @@ theorem isFlatLiftClassCorrespondence
   have hF : AlgebraicGeometry.SheafOfModules.IsFlat (reducedBaseModule i t f f' comm F) :=
     isFlat_reducedBaseModule_of_isFlatOverBase i t f f' hi ht comm F hflat
   exact ⟨flatLiftClassEquivFixedActionExtensionClass i t f f' hi ht comm F hstrict hF
-    ((isIso_idealTensorComparison_iff_isIso_canonicalFirstFactor i t f f' hi ht comm
-      F).mp hiso)⟩
+    ((isIso_idealTensorComparison_iff_isIso_canonicalFirstFactor i t f f' hi ht comm F
+      hstrict).mp hiso)⟩
 
 end Statement
 

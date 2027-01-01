@@ -55,6 +55,7 @@ public theorem isIso_natTrans_mapHomotopyCategory_app {ι : Type*} {V W : Type*}
   have : ∀ n, IsIso (((NatTrans.mapHomologicalComplex α c).app Z.as).f n) := hZ
   have : IsIso ((NatTrans.mapHomologicalComplex α c).app Z.as) :=
     HomologicalComplex.Hom.isIso_of_components _
+  rw [NatTrans.mapHomotopyCategory_app]
   exact Functor.map_isIso (HomotopyCategory.quotient W c)
     ((NatTrans.mapHomologicalComplex α c).app Z.as)
 
@@ -70,29 +71,18 @@ variable (f : X ⟶ Y) (g : Y' ⟶ Y) (g' : X' ⟶ X) (f' : X' ⟶ Y') (h : g' �
 shape of the base change comparison, stated for a variable transformation so that the kernel
 only ever instantiates it and never unfolds the base change comparison itself. -/
 private theorem isIso_comp_mapHomotopyCategory_app_of_baseChangeShape
-    (α : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
-      haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
-      etaleAbelianDirectImage.{u, v} f ⋙ etaleAbelianInverseImage.{u, v} g ⟶
+    (α : etaleAbelianDirectImage.{u, v} f ⋙ etaleAbelianInverseImage.{u, v} g ⟶
       etaleAbelianInverseImage.{u, v} g' ⋙ etaleAbelianDirectImage.{u, v} f')
     (Z : HomotopyCategory (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})
       (ComplexShape.up ℤ))
     (hZ : ∀ n : ℤ, IsIso (α.app (Z.as.X n))) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
     IsIso (((Functor.mapHomotopyCategoryCompIso
       (Iso.refl (etaleAbelianDirectImage.{u, v} f ⋙ etaleAbelianInverseImage.{u, v} g))
       (ComplexShape.up ℤ)).hom ≫
     NatTrans.mapHomotopyCategory α (ComplexShape.up ℤ) ≫
     (Functor.mapHomotopyCategoryCompIso
       (Iso.refl (etaleAbelianInverseImage.{u, v} g' ⋙ etaleAbelianDirectImage.{u, v} f'))
-      (ComplexShape.up ℤ)).inv).app Z) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
-  by
+      (ComplexShape.up ℤ)).inv).app Z) := by
   have := Stacks.DerivedFunctor.isIso_natTrans_mapHomotopyCategory_app α Z hZ
   rw [NatTrans.comp_app, NatTrans.comp_app]
   infer_instance

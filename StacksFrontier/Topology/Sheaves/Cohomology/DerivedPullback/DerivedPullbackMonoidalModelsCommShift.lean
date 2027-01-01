@@ -67,8 +67,9 @@ attribute [local instance] abelianModulesSheafTensor monoidalModules symmetricMo
   modulePullback_preservesAntidiagonalCoproducts liftMonoidal CochainComplex.symmetricCategory
   abelianStructureSheafRing
 
-attribute [local implicit_reducible] structureSheafRing StacksDraft.KFlat.modulePullback
-  Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] structureSheafRing
+  StacksDraft.KFlat.modulePullback TopCat.Sheaf CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.Tensor.ringSheaf
 
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 

@@ -83,7 +83,7 @@ theorem exists_geometricFrobeniusFamily_determinantal_weights (ι : K →+* ℂ)
           W' = W) →
         ∃ r : ℝ, ∀ y : closedPoints X,
           ‖ι (detCharacter ρ hW (Stacks.EtaleCohomology.geometricFrobeniusFamily f x y))‖ ^ c =
-            r ^ (Stacks.EtaleCohomology.residueDegree f y.val * Module.finrank K W) := by
+            r ^ (Stacks.EtaleCohomology.residueDegree f y.1 * Module.finrank K W) := by
   have : ∀ Y, Finite ((finiteEtaleFiberFunctor x).obj Y) := finite_finiteEtaleFiber x
   obtain ⟨c, hc, N, B, -, -, hW⟩ := exists_monodromy_weights_frobenius (ℓ := ℓ) ι ρ hρ
     (etaleFundamentalGroupMap f x).toMonoidHom.ker φ
@@ -91,15 +91,15 @@ theorem exists_geometricFrobeniusFamily_determinantal_weights (ι : K →+* ℂ)
   refine ⟨c * ℓ ^ N, Nat.mul_pos hc (pow_pos (Fact.out : ℓ.Prime).pos N), fun W hWΓ hirr => ?_⟩
   obtain ⟨-, r, -, hdet⟩ := hW W hWΓ hirr
   refine ⟨r, fun y => ?_⟩
-  have := Stacks.EtaleCohomology.finite_residueField f y.val y.property
+  have := Stacks.EtaleCohomology.finite_residueField f y.1 y.2
   exact hdet _ _ (inv_pow_mul_geometricFrobeniusFamily_mem_ker p n hq f x y φ hφ)
 
-omit [CharZero K] [IsUltrametricDist K] [CompleteSpace K] [IsAlgClosed K] in
+omit [CharZero K] [CompleteSpace K] [IsAlgClosed K] in
 /-- The determinant character on the whole space is the determinant. -/
 theorem detCharacter_top_apply {Γ : Type*} [Group Γ] (ρ : Γ →* (Matrix m m K)ˣ)
     (hW : ∀ g, (ρ g : Matrix m m K) ∈ stabilizerSubalgebra (⊤ : Submodule K (m → K))) (g : Γ) :
     detCharacter ρ hW g = (ρ g : Matrix m m K).det := by
-  change LinearMap.det (stabRestrict (ρ g : Matrix m m K) (hW g)) = _
+  show LinearMap.det (stabRestrict (ρ g : Matrix m m K) (hW g)) = _
   have h : stabRestrict (ρ g : Matrix m m K) (hW g) =
       (Submodule.topEquiv (R := K) (M := m → K)).symm.toLinearMap ∘ₗ
         Matrix.toLin' (ρ g : Matrix m m K) ∘ₗ
@@ -133,7 +133,7 @@ theorem exists_geometricFrobeniusFamily_determinantal_weight_of_irreducible (ι 
       W = ⊥ ∨ W = ⊤) :
     ∃ c : ℕ, 0 < c ∧ ∃ r : ℝ, ∀ y : closedPoints X,
       ‖ι (ρ (Stacks.EtaleCohomology.geometricFrobeniusFamily f x y) : Matrix m m K).det‖ ^ c =
-        r ^ (Stacks.EtaleCohomology.residueDegree f y.val * Fintype.card m) := by
+        r ^ (Stacks.EtaleCohomology.residueDegree f y.1 * Fintype.card m) := by
   have htop : ∀ g, (ρ g : Matrix m m K) ∈ stabilizerSubalgebra (⊤ : Submodule K (m → K)) :=
     fun g w _ => Submodule.mem_top
   have hbot : ∀ g, (ρ g : Matrix m m K) ∈ stabilizerSubalgebra (⊥ : Submodule K (m → K)) :=

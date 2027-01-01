@@ -45,8 +45,7 @@ The reduction is the specialisation of
 `Stacks.Algebraization.isRightAdjoint_ι_of_idempotentCompletionFunctor` to the object property
 `AlgebraicGeometry.RingedSite.IsDerivedComplete` of [Stacks, Tag 0999]. Its three hypotheses
 are exactly the three conditions the source's proof verifies, the third being the one that the
-two-object counterexample of
-`StacksFrontier/AlgebraicGeometry/FormalGeometry/DerivedCompletion.lean`
+two-object counterexample of `StacksFrontier/AlgebraicGeometry/FormalGeometry/DerivedCompletion.lean`
 shows cannot be dropped. What is not reduced is the construction of `(Φ, η)` itself: that is
 [Stacks, Tag 099E], `AlgebraicGeometry.RingedSite.exists_isGlobalExtendedCech` of
 `FiniteTypeExtendedCech.lean`, and the tag is
@@ -155,7 +154,7 @@ theorem zeroSubmodule_eq_zero_of_mem (U : X.C)
 theorem isZero_zeroSubmodule : IsZero ((zeroSubmodule X).toSheafOfModules) := by
   rw [IsZero.iff_id_eq_zero]
   ext U x
-  have hx : x = 0 := Subtype.ext ((Submodule.mem_bot _).mp x.property)
+  have hx : x = 0 := Subtype.ext ((Submodule.mem_bot _).mp x.2)
   simp [hx, show ((0 : (zeroSubmodule X).toSheafOfModules ⟶
     (zeroSubmodule X).toSheafOfModules)).val = 0 from rfl]
 
@@ -216,7 +215,7 @@ theorem isDerivedComplete_of_forall_eq_zero
   let A := SheafOfModules.{max u v} RV
   let : Linear (CatCenter A) A := Linear.ofRingMorphism (RingHom.id (CatCenter A))
   let : ∀ W : (Over V)ᵒᵖ, IsMulCommutative (RV.obj.obj W) := fun W ↦ by
-    change IsMulCommutative (X.O.obj.obj (op W.unop.left))
+    show IsMulCommutative (X.O.obj.obj (op W.unop.left))
     infer_instance
   have hLim : PreservesFiniteLimits
       (SheafOfModules.overFunctor.{max u v} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)) V) :=
@@ -289,6 +288,11 @@ def chaoticPoint : RingedSite.{u, u, u} where
   J := GrothendieckTopology.trivial (Discrete PUnit.{u + 1})
   O := (sheafBotEquivalence (C := Discrete PUnit.{u + 1}) CommRingCat.{u}).inverse.obj
     ((Functor.const (Discrete PUnit.{u + 1})ᵒᵖ).obj (CommRingCat.of PUnit.{u + 1}))
+
+/-- The hypothesis of [Stacks, Tag 099F] is inhabited at a concrete ringed site. -/
+instance isFiniteType_zeroSubmodule_chaoticPoint :
+    ((zeroSubmodule chaoticPoint.{u}).toSheafOfModules).IsFiniteType :=
+  isFiniteType_zeroSubmodule _
 
 /-- The conclusion of [Stacks, Tag 099F] holds at a concrete ringed site, for a concrete sheaf
 of ideals satisfying its finite type hypothesis. -/

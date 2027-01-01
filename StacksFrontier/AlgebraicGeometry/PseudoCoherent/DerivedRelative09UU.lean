@@ -153,9 +153,9 @@ public def derivedRestrictPushforwardIso {X P : Scheme.{u}} (i : X ⟶ P) [IsClo
     comp_preservesFiniteLimits _ _
   have : PreservesFiniteColimits (restrictFunctor (i ⁻¹ᵁ W).ι ⋙ pushforward (i ∣_ W)) :=
     comp_preservesFiniteColimits _ _
-  exact Functor.mapDerivedCategoryCompIsoOfCompIso
+  exact Functor.mapDerivedCategoryCompIso
       (Stacks.AlgebraicGeometry.AffinePushforward.restrictPushforwardIso i W) ≪≫
-    (Functor.mapDerivedCategoryCompIsoOfCompIso
+    (Functor.mapDerivedCategoryCompIso
       (Iso.refl (restrictFunctor (i ⁻¹ᵁ W).ι ⋙ pushforward (i ∣_ W)))).symm
 
 /-- **The local condition of Stacks 09UI crosses the restriction square.** Let `i : X ⟶ P` be a
@@ -204,31 +204,31 @@ space over `T`, which need not factor through `W` at all. Choose any closed imme
 onto `(i ∣_ W) ≫ e`, and the restriction square carries it back onto `e`. -/
 public theorem isPseudoCoherentFromOnAffinePair_pushforward_iff {X P S : Scheme.{u}} (i : X ⟶ P)
     (p : P ⟶ S) [IsClosedImmersion i] [LocallyOfFiniteType p] (E : DerivedCategory X.Modules)
-    (m : ℤ) (W : P.affineOpens) (T : S.affineOpens) (hWT : W.val ≤ p ⁻¹ᵁ T.val) :
+    (m : ℤ) (W : P.affineOpens) (T : S.affineOpens) (hWT : W.1 ≤ p ⁻¹ᵁ T.1) :
     (i ≫ p).IsPseudoCoherentFromOnAffinePair E m
-        ⟨i ⁻¹ᵁ W.val, isAffineOpen_preimage_of_isClosedImmersion i W.property⟩ T
+        ⟨i ⁻¹ᵁ W.1, isAffineOpen_preimage_of_isClosedImmersion i W.2⟩ T
         (preimage_le_comp_preimage i p hWT) ↔
       p.IsPseudoCoherentFromOnAffinePair
         ((Scheme.Modules.pushforward i).mapDerivedCategory.obj E) m W T hWT := by
-  have hWaff : IsAffine (W.val : Scheme.{u}) := W.property
-  have hTaff : IsAffine (T.val : Scheme.{u}) := T.property
-  have hVaff : IsAffine ((i ⁻¹ᵁ W.val : X.Opens) : Scheme.{u}) :=
-    isAffineOpen_preimage_of_isClosedImmersion i W.property
-  have := locallyOfFiniteType_resLE (i ≫ p) T.val (i ⁻¹ᵁ W.val)
+  have hWaff : IsAffine (W.1 : Scheme.{u}) := W.2
+  have hTaff : IsAffine (T.1 : Scheme.{u}) := T.2
+  have hVaff : IsAffine ((i ⁻¹ᵁ W.1 : X.Opens) : Scheme.{u}) :=
+    isAffineOpen_preimage_of_isClosedImmersion i W.2
+  have := locallyOfFiniteType_resLE (i ≫ p) T.1 (i ⁻¹ᵁ W.1)
     (preimage_le_comp_preimage i p hWT)
   constructor
   · intro hL
     obtain ⟨N, e, hce, hoe⟩ := exists_isClosedImmersion_affineSpace_resLE p T W hWT
     refine ⟨N, e, hce, hoe, ?_⟩
-    rw [Scheme.Modules.isPseudoCoherentFromAfterPushforward_morphismRestrict_iff i W.val e E m]
+    rw [Scheme.Modules.isPseudoCoherentFromAfterPushforward_morphismRestrict_iff i W.1 e E m]
     refine (Scheme.Modules.isPseudoCoherentFrom_some_iff_forall_fin
-      ((i ≫ p).resLE T.val (i ⁻¹ᵁ W.val) (preimage_le_comp_preimage i p hWT)) _ m).mp hL
-      N ((i ∣_ W.val) ≫ e) inferInstance ?_
+      ((i ≫ p).resLE T.1 (i ⁻¹ᵁ W.1) (preimage_le_comp_preimage i p hWT)) _ m).mp hL
+      N ((i ∣_ W.1) ≫ e) inferInstance ?_
     rw [Category.assoc, hoe, morphismRestrict_comp_resLE]
   · rintro ⟨N, e, hce, hoe, hpred⟩
-    exact ⟨N, (i ∣_ W.val) ≫ e, inferInstance,
+    exact ⟨N, (i ∣_ W.1) ≫ e, inferInstance,
       by rw [Category.assoc, hoe, morphismRestrict_comp_resLE],
-      (Scheme.Modules.isPseudoCoherentFromAfterPushforward_morphismRestrict_iff i W.val e E m).mp
+      (Scheme.Modules.isPseudoCoherentFromAfterPushforward_morphismRestrict_iff i W.1 e E m).mp
         hpred⟩
 
 /-! ### Stacks 09UU, the equivalence of clauses (1) and (2) -/
@@ -265,19 +265,17 @@ public theorem Scheme.Hom.isPseudoCoherentFrom_iff_pushforwardMapDerivedCategory
       (Scheme.Hom.isPseudoCoherentFromOnAffinePair_of_isPseudoCoherentFrom (i ≫ p) h _ T _),
     fun h => ?_⟩
   refine ⟨S.affineOpens, id, iSup_affineOpens_eq_top S, fun T => ?_⟩
-  refine ⟨{W : P.affineOpens // W.val ≤ p ⁻¹ᵁ (T : S.Opens)},
-    fun W => ⟨i ⁻¹ᵁ W.val.val, isAffineOpen_preimage_of_isClosedImmersion i W.val.property⟩, ?_,
-        fun W => ?_⟩
-  · calc (⨆ W : {W : P.affineOpens // W.val ≤ p ⁻¹ᵁ (T : S.Opens)}, (i ⁻¹ᵁ W.val.val : X.Opens))
+  refine ⟨{W : P.affineOpens // W.1 ≤ p ⁻¹ᵁ (T : S.Opens)},
+    fun W => ⟨i ⁻¹ᵁ W.1.1, isAffineOpen_preimage_of_isClosedImmersion i W.1.2⟩, ?_, fun W => ?_⟩
+  · calc (⨆ W : {W : P.affineOpens // W.1 ≤ p ⁻¹ᵁ (T : S.Opens)}, (i ⁻¹ᵁ W.1.1 : X.Opens))
           = i ⁻¹ᵁ
-            (⨆ W : {W : P.affineOpens // W.val ≤ p ⁻¹ᵁ (T : S.Opens)}, (W.val.val : P.Opens)) :=
+            (⨆ W : {W : P.affineOpens // W.1 ≤ p ⁻¹ᵁ (T : S.Opens)}, (W.1.1 : P.Opens)) :=
           (i.preimage_iSup _).symm
       _ = i ⁻¹ᵁ (p ⁻¹ᵁ (T : S.Opens)) := by rw [iSup_affineOpens_subtype_eq]
       _ = (i ≫ p) ⁻¹ᵁ (T : S.Opens) := (Scheme.Hom.comp_preimage i p _).symm
-  · exact ⟨preimage_le_comp_preimage i p W.property,
-      (isPseudoCoherentFromOnAffinePair_pushforward_iff i p E m W.val T W.property).mpr
-        (Scheme.Hom.isPseudoCoherentFromOnAffinePair_of_isPseudoCoherentFrom p h W.val T
-            W.property)⟩
+  · exact ⟨preimage_le_comp_preimage i p W.2,
+      (isPseudoCoherentFromOnAffinePair_pushforward_iff i p E m W.1 T W.2).mpr
+        (Scheme.Hom.isPseudoCoherentFromOnAffinePair_of_isPseudoCoherentFrom p h W.1 T W.2)⟩
 
 /-- **Stacks 09UU, the equivalence of clauses (1) and (2).** Let `i : X ⟶ P` be a closed immersion
 of schemes and let `p : P ⟶ S` be locally of finite type. For an object `E` of `D(𝒪_X)` and an

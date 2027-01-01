@@ -87,19 +87,19 @@ derivation of `R`. -/
 private noncomputable def derivationPoint
     {R : CompleteLocalAlgCat.{u, max v w, w} Λ k} (D : ResidueDerivation R) :
     (restrictedCoyoneda R).obj (artinianDualNumbers.{u, w, v} Λ k) :=
-  (derivationPointWithApply.{u, v, w} D).val
+  (derivationPointWithApply.{u, v, w} D).1
 
 /-- The residue component of `Deformation.derivationPoint D` is the residue map of `R`. -/
 private theorem derivationPoint_fst
     {R : CompleteLocalAlgCat.{u, max v w, w} Λ k} (D : ResidueDerivation R) (r : R) :
     ((derivationPoint.{u, v, w} D).hom r).fst = residueHom R r :=
-  (derivationPointWithApply.{u, v, w} D).property.1 r
+  (derivationPointWithApply.{u, v, w} D).2.1 r
 
 /-- The square-zero component of `Deformation.derivationPoint D` is `D`. -/
 private theorem derivationPoint_snd
     {R : CompleteLocalAlgCat.{u, max v w, w} Λ k} (D : ResidueDerivation R) (r : R) :
     ((derivationPoint.{u, v, w} D).hom r).snd.down = D r :=
-  (derivationPointWithApply.{u, v, w} D).property.2 r
+  (derivationPointWithApply.{u, v, w} D).2.2 r
 
 /-- Two derivations restricting to the same derivation along a morphism give the same point
 after precomposition with that morphism. -/
@@ -111,9 +111,9 @@ private theorem derivationPoint_precomp_eq
       (restrictedCoyonedaMap f).app (artinianDualNumbers.{u, w, v} Λ k)
         (derivationPoint E) := by
   refine CompleteLocalAlgCat.Hom.ext (AlgHom.ext fun r ↦ ?_)
-  change (derivationPoint.{u, v, w} D).hom (f.hom r) =
+  show (derivationPoint.{u, v, w} D).hom (f.hom r) =
     (derivationPoint.{u, v, w} E).hom (f.hom r)
-  refine TrivSqZeroExt.ext ?_ (ULift.ext ?_)
+  refine TrivSqZeroExt.ext ?_ (ULift.ext _ _ ?_)
   · rw [derivationPoint_fst, derivationPoint_fst]
   · rw [derivationPoint_snd, derivationPoint_snd]
     simpa only [ResidueDerivation.comap_apply] using
@@ -156,7 +156,7 @@ public theorem isMinimalVersal_of_hasBijectiveDifferentialOnDerivationOrbits
   let X := associatedMorphism hp.cofibered ξ' push
   let Y := associatedMorphism hp.cofibered ξ push
   let y (D' : ResidueDerivation ξ.base) := mapIsomorphismClasses hsrc hp.cofibered
-    Y.toBasedFunctor dual (classOf src hsrc ⟨Functor.elementsMk _ dual (derivationPoint D'), rfl⟩)
+    Y.toBasedFunctor dual (classOf src hsrc ⟨⟨dual, derivationPoint D'⟩, rfl⟩)
   have hGraph (D' : ResidueDerivation ξ.base) : derivationDifferentialGraph.{u, v, w} p hp ξ
       (residueDerivationToDerivations ξ D') (y D') :=
     ⟨push, derivationPoint D', fun r ↦ (derivationPoint_snd D' r).trans
@@ -171,16 +171,16 @@ public theorem isMinimalVersal_of_hasBijectiveDifferentialOnDerivationOrbits
     obtain ⟨τ, _⟩ := associatedMorphism_map hp.cofibered f push
     have hstep (α : (restrictedCoyoneda ξ.base).obj dual) :
         mapIsomorphismClasses hsrc hp.cofibered Y.toBasedFunctor dual
-            (classOf src hsrc ⟨Functor.elementsMk _ dual α, rfl⟩) =
+            (classOf src hsrc ⟨⟨dual, α⟩, rfl⟩) =
           mapIsomorphismClasses hsrc' hp.cofibered X.toBasedFunctor dual
             (classOf src' hsrc'
-              ⟨Functor.elementsMk _ dual ((restrictedCoyonedaMap f.base).app dual α), rfl⟩) := by
+              ⟨⟨dual, (restrictedCoyonedaMap f.base).app dual α⟩, rfl⟩) := by
       have hiso := congrFun (mapIsomorphismClasses_eq_of_iso hsrc hp.cofibered
         (BasedFunctor.comp f' X.toBasedFunctor) Y.toBasedFunctor τ dual)
-        (classOf src hsrc ⟨Functor.elementsMk _ dual α, rfl⟩)
+        (classOf src hsrc ⟨⟨dual, α⟩, rfl⟩)
       rw [← hiso, mapIsomorphismClasses_comp hsrc hsrc' hp.cofibered f' X.toBasedFunctor dual]
       exact congrArg (mapIsomorphismClasses hsrc' hp.cofibered X.toBasedFunctor dual)
-        (mapIsomorphismClasses_classOf hsrc hsrc' f' ⟨Functor.elementsMk _ dual α, rfl⟩)
+        (mapIsomorphismClasses_classOf hsrc hsrc' f' ⟨⟨dual, α⟩, rfl⟩)
     exact (hstep _).trans (hβ ▸ (hstep _).symm)
   obtain ⟨δ, hOrbit⟩ := (hd.2.2.2 (residueDerivationToDerivations ξ D)
     (residueDerivationToDerivations ξ E) (y D) (y E) (hGraph D) (hGraph E)).mp
@@ -198,12 +198,12 @@ public theorem isMinimalVersal_of_hasBijectiveDifferentialOnDerivationOrbits
           simpa only [ResidueDerivation.comap_apply] using
             congrArg (fun q : ResidueDerivation ξ'.base ↦ q s) hDE.symm
     have hq : residueHom ξ.base (f.base.hom s) = a := by
-      change ξ.base.residueEquiv (residue ξ.base (f.base.hom s)) = a
+      show ξ.base.residueEquiv (residue ξ.base (f.base.hom s)) = a
       rw [f.base.residue_comm s, hs, hr]
-    simpa only [hq, zero_apply] using add_eq_left.mp hsum
+    simpa only [hq, Derivation.zero_apply] using add_eq_left.mp hsum
   let : Algebra ξ.base k := (residueAlgHom ξ.base).toRingHom.toAlgebra
   refine Derivation.ext fun r ↦ ?_
-  simpa only [residueDerivationToDerivations_apply, hδ, zero_apply, add_zero] using
+  simpa only [residueDerivationToDerivations_apply, hδ, Derivation.zero_apply, add_zero] using
     (hOrbit r).symm
 
 /-- Any two versal formal objects whose differentials are bijective on derivation orbits are

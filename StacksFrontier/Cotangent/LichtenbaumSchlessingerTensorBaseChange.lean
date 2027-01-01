@@ -57,7 +57,7 @@ under `R[X] → A[X]`. -/
 theorem tensorBaseChange_relation (t : T) :
     (P.tensorBaseChange A).relation (Sum.inl t) =
       MvPolynomial.map (algebraMap R A) (P.relation t) := by
-  change MvPolynomial.rename (Equiv.refl X).symm
+  show MvPolynomial.rename (Equiv.refl X).symm
     (MvPolynomial.map (algebraMap R A) (P.relation t)) = _
   rw [Equiv.refl_symm, Equiv.coe_refl, MvPolynomial.rename_id_apply]
 
@@ -132,7 +132,7 @@ theorem isIso_extendRestrictScalarsAdj_homEquiv_symm_of_basis {R S : Type u} [Co
   have hunit : θ ≫ (ModuleCat.restrictScalars f).map Ψ = adj.unit.app X := by
     ext1
     refine bX.ext fun i => ?_
-    change Ψ (θ (bX i)) = _
+    show Ψ (θ (bX i)) = _
     rw [h, hΨ, Equiv.symm_apply_apply]
   have hθ : ∀ x, (((ModuleCat.extendRestrictScalarsAdj f).homEquiv _ _).symm θ)
       (adj.unit.app X x) = θ x := fun x =>
@@ -143,7 +143,7 @@ theorem isIso_extendRestrictScalarsAdj_homEquiv_symm_of_basis {R S : Type u} [Co
       Equiv.symm_apply_apply]
   · ext1
     refine bY.ext fun j => ?_
-    change (((ModuleCat.extendRestrictScalarsAdj f).homEquiv _ _).symm θ) (Ψ (bY j)) = bY j
+    show (((ModuleCat.extendRestrictScalarsAdj f).homEquiv _ _).symm θ) (Ψ (bY j)) = bY j
     rw [hΨ, hθ, h, Equiv.apply_symm_apply]
 
 end ModuleCat
@@ -169,6 +169,13 @@ theorem lsFreeBasis_apply (t : T') :
     Finsupp.coe_basisSingleOne]
   exact (lichtenbaumSchlessingerComplex Q).freeIso.inv_hom_id_apply _
 
+/-- The basis vector of `Ω_{R[X]/R}` of index `x` is `d x`. -/
+theorem mvPolynomialBasis_apply (x : X') :
+    KaehlerDifferential.mvPolynomialBasis R' X' x =
+      KaehlerDifferential.D R' (MvPolynomial X' R') (MvPolynomial.X x) :=
+  (KaehlerDifferential.mvPolynomialBasis R' X').repr.injective (by
+    rw [Module.Basis.repr_self, KaehlerDifferential.mvPolynomialBasis_repr_D_X])
+
 /-- The basis `1 ⊗ d x` of the term `S ⊗_P Ω_{P/R}` of the Lichtenbaum–Schlessinger complex in
 degree `0`. -/
 def lsDifferentialBasis :
@@ -182,7 +189,7 @@ theorem lsDifferentialBasis_apply (x : X') :
     (lichtenbaumSchlessingerComplex Q).differentialIso.hom (lsDifferentialBasis Q x) =
       (1 : S') ⊗ₜ[Q.Ring] KaehlerDifferential.D R' Q.Ring (MvPolynomial.X x) := by
   rw [lsDifferentialBasis, Module.Basis.map_apply, Algebra.TensorProduct.basis_apply,
-    KaehlerDifferential.mvPolynomialBasis_apply]
+    mvPolynomialBasis_apply]
   exact (lichtenbaumSchlessingerComplex Q).differentialIso.inv_hom_id_apply _
 
 /-- The terms of the Lichtenbaum–Schlessinger complex in degrees `> -2` are projective. -/
@@ -219,7 +226,7 @@ theorem isIso_tensorBaseChangeComplexMap_f_negOne :
   refine ModuleCat.isIso_extendRestrictScalarsAdj_homEquiv_symm_of_basis _ _ (lsFreeBasis P)
     (lsFreeBasis (P.tensorBaseChange A)) (Equiv.sumEmpty T PEmpty).symm fun t => ?_
   apply (lichtenbaumSchlessingerComplex (P.tensorBaseChange A)).freeIso.toLinearEquiv.injective
-  change (lichtenbaumSchlessingerComplex (P.tensorBaseChange A)).freeIso.hom
+  show (lichtenbaumSchlessingerComplex (P.tensorBaseChange A)).freeIso.hom
       ((P.tensorBaseChangeHom A).complexMap.f (-1) (lsFreeBasis P t)) =
     (lichtenbaumSchlessingerComplex (P.tensorBaseChange A)).freeIso.hom
       (lsFreeBasis (P.tensorBaseChange A) (Sum.inl t))
@@ -238,7 +245,7 @@ theorem isIso_tensorBaseChangeComplexMap_f_zero :
     fun x => ?_
   apply (lichtenbaumSchlessingerComplex
     (P.tensorBaseChange A)).differentialIso.toLinearEquiv.injective
-  change (lichtenbaumSchlessingerComplex (P.tensorBaseChange A)).differentialIso.hom
+  show (lichtenbaumSchlessingerComplex (P.tensorBaseChange A)).differentialIso.hom
       ((P.tensorBaseChangeHom A).complexMap.f 0 (lsDifferentialBasis P x)) =
     (lichtenbaumSchlessingerComplex (P.tensorBaseChange A)).differentialIso.hom
       (lsDifferentialBasis (P.tensorBaseChange A) x)

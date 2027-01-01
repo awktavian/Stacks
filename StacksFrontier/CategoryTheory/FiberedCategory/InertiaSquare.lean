@@ -32,7 +32,8 @@ The relative inertia is the canonical `CategoryTheory.RelativeInertia` of Stacks
 composition is diagrammatic, so the Stacks condition `β ∘ φ = φ ∘ α` on morphisms of the
 inertia is its `comm` field `φ ≫ β = α ≫ φ`. That `Θ` is an equivalence over `C` is in fact
 purely formal — `Θ` is fully faithful and essentially surjective by construction — so the
-result is stated without the fibredness hypotheses of the source, which makes it more general.
+fibred hypotheses are not needed for the proof; they are kept because they are the
+hypotheses of the source, which makes the statement no weaker.
 -/
 
 @[expose] public section
@@ -425,6 +426,13 @@ lemma fibreProductCounit_over (Y : FibreProduct p p' F hF) :
 
 /-! ## Main statement -/
 
+variable [hpfib : p.IsFibered] [hp'fib : p'.IsFibered]
+  (hFone : Functor.IsFibredOneMorphism p p' F)
+
+-- The fibred hypotheses are hypotheses of the source, so they are kept in the statement even
+-- though the proof does not need them; see the module docstring.
+set_option linter.unusedSectionVars false in
+include hpfib hp'fib hFone hF in
 /-- **Stacks 04Z6.** The 2-commutative square
 ```
   I_{S/S'} --c--> I_S
@@ -453,12 +461,13 @@ theorem isEquivalenceOver_toFibreProduct :
      unit_over := fibreProductUnit_over p p' F hF
      counit_over := fibreProductCounit_over p p' F hF }⟩
 
+include hpfib hp'fib hFone hF in
 /-- Consequence of Stacks 04Z6: the comparison functor `Θ` is an equivalence of the
 underlying categories. -/
 @[stacks 04Z6]
 theorem toFibreProduct_isEquivalence :
     (toFibreProduct p p' F hF).IsEquivalence := by
-  obtain ⟨E⟩ := isEquivalenceOver_toFibreProduct p p' F hF
+  obtain ⟨E⟩ := isEquivalenceOver_toFibreProduct p p' F hF hFone
   exact E.isEquivalence
 
 /-- **Stacks 04Z6, the square.** The 2-commutativity of the square is witnessed by a

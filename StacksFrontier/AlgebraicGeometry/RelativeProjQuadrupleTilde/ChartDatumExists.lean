@@ -49,7 +49,7 @@ attribute [local instance] Quadruple.isInvertibleModule_situation
 /-- A global section restricted to the whole scheme is itself. -/
 theorem resTop_top {X : Scheme.{u}} (M : X.Modules) (u : Γ(M, ⊤)) :
     Stacks.TensorPowerTrivialize.resTop M u ⊤ = u := by
-  change M.presheaf.map (homOfLE (le_top : (⊤ : X.Opens) ≤ ⊤)).op u = u
+  show M.presheaf.map (homOfLE (le_top : (⊤ : X.Opens) ≤ ⊤)).op u = u
   rw [show (homOfLE (le_top : (⊤ : X.Opens) ≤ ⊤)).op = 𝟙 _ from Subsingleton.elim _ _,
     M.presheaf.map_id]
   rfl
@@ -102,100 +102,99 @@ end Unit
 section Core
 
 variable (s : Stacks.RelativeProj.Situation.{u}) {d : ℕ} (hd : 0 < d) {Y : Scheme.{u}}
-  (U : s.base.affineOpens) (gU : Y ⟶ U.val.toScheme)
-  (P : Quadruple (gU ≫ U.val.ι) s.algebra (d : ℤ))
-  (ψ : VeroneseSections ((sheafGradedAlgebra s).grading U.val) d P.L)
-  (hgen : ⨆ g : (sheafGradedAlgebra s).grading U.val d,
-    nonvanishingOpen Y P.L (psiSection ((sheafGradedAlgebra s).grading U.val) ψ g) = ⊤)
-  (c : s.sectionPieces U.val d)
+  (U : s.base.affineOpens) (gU : Y ⟶ U.1.toScheme)
+  (P : Quadruple (gU ≫ U.1.ι) s.algebra (d : ℤ))
+  (ψ : VeroneseSections ((sheafGradedAlgebra s).grading U.1) d P.L)
+  (hgen : ⨆ g : (sheafGradedAlgebra s).grading U.1 d,
+    nonvanishingOpen Y P.L (psiSection ((sheafGradedAlgebra s).grading U.1) ψ g) = ⊤)
+  (c : s.sectionPieces U.1 d)
 
 /-- The section `c`, read in the graded ring of sections of the bridged algebra. -/
-abbrev cA : (sheafGradedAlgebra s).sectionRing U.val :=
-  sectionGradedInv s ⟨U.val, U.property⟩ (cHom U.val c)
+abbrev cA : (sheafGradedAlgebra s).sectionRing U.1 :=
+  sectionGradedInv s ⟨U.1, U.2⟩ (cHom U.1 c)
 
 /-- The section `cA s U c` is homogeneous of degree `d`. -/
-theorem cA_mem : cA s U c ∈ (sheafGradedAlgebra s).grading U.val d :=
-  (sectionGradedInv s ⟨U.val, U.property⟩).map_mem (cHom_mem U.val c)
+theorem cA_mem : cA s U c ∈ (sheafGradedAlgebra s).grading U.1 d :=
+  (sectionGradedInv s ⟨U.1, U.2⟩).map_mem (cHom_mem U.1 c)
 
 /-- The test scheme lies over `U`. -/
-theorem top_le_preimage : (⊤ : Y.Opens) ≤ (gU ≫
-    U.val.ι) ⁻¹ᵁ U.val := fun y _ => (gU.base y).property
+theorem top_le_preimage : (⊤ : Y.Opens) ≤ (gU ≫ U.1.ι) ⁻¹ᵁ U.1 := fun y _ => (gU.base y).2
 
 /-- **The morphism of [Stacks, Tag 01N8] attached to `ψ`, read into the chart `Proj 𝒜(U)` of the
 situation.** -/
-abbrev chartMor : Y ⟶ AlgebraicGeometry.Proj (s.sectionRingGrading U.val) :=
-  toProj ((sheafGradedAlgebra s).grading U.val)
+abbrev chartMor : Y ⟶ AlgebraicGeometry.Proj (s.sectionRingGrading U.1) :=
+  toProj ((sheafGradedAlgebra s).grading U.1)
       (Stacks.AlgebraicGeometry.ProjTripleClassifying.classifyingHom
-        ((sheafGradedAlgebra s).grading U.val) hd ψ hgen) ≫
-    (situationChartIso s ⟨U.val, U.property⟩).hom
+        ((sheafGradedAlgebra s).grading U.1) hd ψ hgen) ≫
+    (situationChartIso s ⟨U.1, U.2⟩).hom
 
 /-- The inverse image of `D₊(c)` under the chart morphism is the nonvanishing open of `ψ(c)`. -/
 theorem chartMor_preimage :
-    chartMor s hd U gU P ψ hgen ⁻¹ᵁ Proj.basicOpen (s.sectionRingGrading U.val) (cHom U.val c) =
+    chartMor s hd U gU P ψ hgen ⁻¹ᵁ Proj.basicOpen (s.sectionRingGrading U.1) (cHom U.1 c) =
       nonvanishingOpen Y P.L
-        (psiSection ((sheafGradedAlgebra s).grading U.val) ψ ⟨cA s U c, cA_mem s U c⟩) :=
-  preimage_basicOpen_eq ((sheafGradedAlgebra s).grading U.val)
+        (psiSection ((sheafGradedAlgebra s).grading U.1) ψ ⟨cA s U c, cA_mem s U c⟩) :=
+  preimage_basicOpen_eq ((sheafGradedAlgebra s).grading U.1)
     (Stacks.AlgebraicGeometry.ProjTripleClassifying.isCompatible_classifyingPair
-      ((sheafGradedAlgebra s).grading U.val) hd ψ hgen) ⟨cA s U c, cA_mem s U c⟩
+      ((sheafGradedAlgebra s).grading U.1) hd ψ hgen) ⟨cA s U c, cA_mem s U c⟩
 
 /-- The section `a` of `𝒜_{id}` over `U`, read in the graded ring of sections of the bridged
 algebra. -/
-theorem sectionGradedInv_of (i : ℕ) (a : s.sectionPieces U.val (i * d)) :
-    sectionGradedInv s ⟨U.val, U.property⟩ (DirectSum.of (s.sectionPieces U.val) (i * d) a) =
-      DirectSum.of ((sheafGradedAlgebra s).sectionPieces U.val) (i * d) a :=
+theorem sectionGradedInv_of (i : ℕ) (a : s.sectionPieces U.1 (i * d)) :
+    sectionGradedInv s ⟨U.1, U.2⟩ (DirectSum.of (s.sectionPieces U.1) (i * d) a) =
+      DirectSum.of ((sheafGradedAlgebra s).sectionPieces U.1) (i * d) a :=
   situationSectionRingEquiv_symm_of s.algebra s.mul_comm (vanishesInNegativeDegrees s)
-    s.isQuasicoherent U.val (i * d) a
+    s.isQuasicoherent U.1 (i * d) a
 
 /-- A section of degree `i * d` of the bridged algebra lies in the grading piece `i • d`. -/
 private theorem of_mem_grading_smul (s : Stacks.RelativeProj.Situation.{u}) {d : ℕ}
-    (U : s.base.affineOpens) (i : ℕ) (a : s.sectionPieces U.val (i * d)) :
-    DirectSum.of ((sheafGradedAlgebra s).sectionPieces U.val) (i * d) a ∈
-      (sheafGradedAlgebra s).grading U.val (i • d) := by
-  simpa using (sheafGradedAlgebra s).of_mem_grading U.val a
+    (U : s.base.affineOpens) (i : ℕ) (a : s.sectionPieces U.1 (i * d)) :
+    DirectSum.of ((sheafGradedAlgebra s).sectionPieces U.1) (i * d) a ∈
+      (sheafGradedAlgebra s).grading U.1 (i • d) := by
+  simpa using (sheafGradedAlgebra s).of_mem_grading U.1 a
 
 /-- **The function `g^♯(a / c^i)` of the chart datum, computed through the morphism of
 [Stacks, Tag 01N8].** -/
 theorem kappaSec_chartMor
-    (hV : (⊤ : Y.Opens) ≤ toProj ((sheafGradedAlgebra s).grading U.val)
+    (hV : (⊤ : Y.Opens) ≤ toProj ((sheafGradedAlgebra s).grading U.1)
       (Stacks.AlgebraicGeometry.ProjTripleClassifying.classifyingHom
-        ((sheafGradedAlgebra s).grading U.val) hd ψ hgen) ⁻¹ᵁ
-        AlgebraicGeometry.Proj.basicOpen ((sheafGradedAlgebra s).grading U.val) (cA s U c))
+        ((sheafGradedAlgebra s).grading U.1) hd ψ hgen) ⁻¹ᵁ
+        AlgebraicGeometry.Proj.basicOpen ((sheafGradedAlgebra s).grading U.1) (cA s U c))
     (hg : (⊤ : Y.Opens) ≤ chartMor s hd U gU P ψ hgen ⁻¹ᵁ
-      Proj.basicOpen (s.sectionRingGrading U.val) (cHom U.val c))
-    (i : ℕ) (a : s.sectionPieces U.val (i * d)) :
+      Proj.basicOpen (s.sectionRingGrading U.1) (cHom U.1 c))
+    (i : ℕ) (a : s.sectionPieces U.1 (i * d)) :
     kappaSec U c (chartMor s hd U gU P ψ hgen) hg i a =
-      (toProj ((sheafGradedAlgebra s).grading U.val)
+      (toProj ((sheafGradedAlgebra s).grading U.1)
         (Stacks.AlgebraicGeometry.ProjTripleClassifying.classifyingHom
-          ((sheafGradedAlgebra s).grading U.val) hd ψ hgen)).appLE _ ⊤ hV
+          ((sheafGradedAlgebra s).grading U.1) hd ψ hgen)).appLE _ ⊤ hV
         (AlgebraicGeometry.Proj.awayToSection _ (cA s U c)
           (HomogeneousLocalization.Away.mk _ (cA_mem s U c) i
-            (DirectSum.of ((sheafGradedAlgebra s).sectionPieces U.val) (i * d) a)
-            (by simpa using (sheafGradedAlgebra s).of_mem_grading U.val a))) := by
-  have e₁ : AlgebraicGeometry.Proj.basicOpen ((sheafGradedAlgebra s).grading U.val) (cA s U c) ≤
-      (situationChartIso s ⟨U.val, U.property⟩).hom ⁻¹ᵁ
-        Proj.basicOpen (s.sectionRingGrading U.val) (cHom U.val c) := fun x hx => hx
-  let : GradedRing ((sheafGradedAlgebra s).toGradedAlgebra.grading ⟨U.val, U.property⟩) :=
-    (sheafGradedAlgebra s).toGradedAlgebra.gradedRing ⟨U.val, U.property⟩
-  have h2 : AlgebraicGeometry.Proj.awayToSection (s.sectionRingGrading U.val) (cHom U.val c) ≫
-      (situationChartIso s ⟨U.val, U.property⟩).hom.appLE
-        (Proj.basicOpen (s.sectionRingGrading U.val) (cHom U.val c))
-        (AlgebraicGeometry.Proj.basicOpen ((sheafGradedAlgebra s).grading U.val) (cA s U c)) e₁ =
-      CommRingCat.ofHom (HomogeneousLocalization.Away.map (sectionGradedInv s ⟨U.val, U.property⟩)
-        (cHom U.val c)) ≫
-        AlgebraicGeometry.Proj.awayToSection ((sheafGradedAlgebra s).grading U.val) (cA s U c) :=
-    AlgebraicGeometry.Proj.awayToSection_comp_appLE _ _ (cHom_mem U.val c)
-  have hmk : ∀ (x y : (sheafGradedAlgebra s).sectionRing U.val) (_ : x = y)
-      (hx : x ∈ (sheafGradedAlgebra s).grading U.val (i • d))
-      (hy : y ∈ (sheafGradedAlgebra s).grading U.val (i • d)),
-      HomogeneousLocalization.Away.mk ((sheafGradedAlgebra s).grading U.val) (cA_mem s U c) i x hx =
-        HomogeneousLocalization.Away.mk ((sheafGradedAlgebra s).grading U.val) (cA_mem s U c) i y
+            (DirectSum.of ((sheafGradedAlgebra s).sectionPieces U.1) (i * d) a)
+            (by simpa using (sheafGradedAlgebra s).of_mem_grading U.1 a))) := by
+  have e₁ : AlgebraicGeometry.Proj.basicOpen ((sheafGradedAlgebra s).grading U.1) (cA s U c) ≤
+      (situationChartIso s ⟨U.1, U.2⟩).hom ⁻¹ᵁ
+        Proj.basicOpen (s.sectionRingGrading U.1) (cHom U.1 c) := fun x hx => hx
+  let : GradedRing ((sheafGradedAlgebra s).toGradedAlgebra.grading ⟨U.1, U.2⟩) :=
+    (sheafGradedAlgebra s).toGradedAlgebra.gradedRing ⟨U.1, U.2⟩
+  have h2 : AlgebraicGeometry.Proj.awayToSection (s.sectionRingGrading U.1) (cHom U.1 c) ≫
+      (situationChartIso s ⟨U.1, U.2⟩).hom.appLE
+        (Proj.basicOpen (s.sectionRingGrading U.1) (cHom U.1 c))
+        (AlgebraicGeometry.Proj.basicOpen ((sheafGradedAlgebra s).grading U.1) (cA s U c)) e₁ =
+      CommRingCat.ofHom (HomogeneousLocalization.Away.map (sectionGradedInv s ⟨U.1, U.2⟩)
+        (cHom U.1 c)) ≫
+        AlgebraicGeometry.Proj.awayToSection ((sheafGradedAlgebra s).grading U.1) (cA s U c) :=
+    AlgebraicGeometry.Proj.awayToSection_comp_appLE _ _ (cHom_mem U.1 c)
+  have hmk : ∀ (x y : (sheafGradedAlgebra s).sectionRing U.1) (_ : x = y)
+      (hx : x ∈ (sheafGradedAlgebra s).grading U.1 (i • d))
+      (hy : y ∈ (sheafGradedAlgebra s).grading U.1 (i • d)),
+      HomogeneousLocalization.Away.mk ((sheafGradedAlgebra s).grading U.1) (cA_mem s U c) i x hx =
+        HomogeneousLocalization.Away.mk ((sheafGradedAlgebra s).grading U.1) (cA_mem s U c) i y
           hy := by
     rintro x _ rfl _ _
     rfl
-  have h3 := HomogeneousLocalization.Away.map_mk (sectionGradedInv s ⟨U.val, U.property⟩)
-    (cHom U.val c) (cHom_mem U.val c) i (DirectSum.of (s.sectionPieces U.val) (i * d) a) ⟨a, rfl⟩
+  have h3 := HomogeneousLocalization.Away.map_mk (sectionGradedInv s ⟨U.1, U.2⟩) (cHom U.1 c)
+    (cHom_mem U.1 c) i (DirectSum.of (s.sectionPieces U.1) (i * d) a) ⟨a, rfl⟩
   have h4 := hmk _ _ (sectionGradedInv_of s U i a)
-    (Graded.map_mem (sectionGradedInv s ⟨U.val, U.property⟩) ⟨a, rfl⟩)
+    (Graded.map_mem (sectionGradedInv s ⟨U.1, U.2⟩) ⟨a, rfl⟩)
     (of_mem_grading_smul s U i a)
   refine (congrArg (fun F => F (AlgebraicGeometry.Proj.awayToSection _ _ (algFrac U c i a)))
     (Scheme.Hom.appLE_comp_appLE _ _ _ _ _ e₁ hV).symm).trans ?_
@@ -208,34 +207,34 @@ attribute [local instance] LaurentSections.isInvertibleModule_of_isInvertible
 /-- **The chart identity for the morphism of [Stacks, Tag 01N8]**: `ψ(a) = g^♯(a / c^i) · w^i`
 with `w = ψ(c)`. -/
 theorem hCP_chartMor
-    (hψ : HEq (veroneseSections (chartQuadruple s U.val gU P).twisting) ψ)
+    (hψ : HEq (veroneseSections (chartQuadruple s U.1 gU P).twisting) ψ)
     (hg : (⊤ : Y.Opens) ≤ chartMor s hd U gU P ψ hgen ⁻¹ᵁ
-      Proj.basicOpen (s.sectionRingGrading U.val) (cHom U.val c))
+      Proj.basicOpen (s.sectionRingGrading U.1) (cHom U.1 c))
     (w : (LaurentSections.Ring P.L (op ⊤))ˣ)
     (hw1 : (w : LaurentSections.Ring P.L (op ⊤)) =
       DirectSum.of ((laurent P.L).sectionsPiece (op ⊤)) 1
         ((Stacks.AlgebraicGeometry.CoherentMulSections.powCompare P.L 1).hom.app ⊤
           (ψ.pow (cA_mem s U c) 1)))
-    (i : ℕ) (a : s.sectionPieces U.val (i * d)) :
+    (i : ℕ) (a : s.sectionPieces U.1 (i * d)) :
     ((laurent P.L).piece i).val.map (homOfLE (top_le_preimage s U gU)).op
-        (P.twisting.sectionHom i (op U.val) a) =
+        (P.twisting.sectionHom i (op U.1) a) =
       (show (structureRingSheaf Y.toRingedSpace).obj.obj (op ⊤) from
         kappaSec U c (chartMor s hd U gU P ψ hgen) hg i a) • LaurentSections.pw w i := by
-  have hV : (⊤ : Y.Opens) ≤ toProj ((sheafGradedAlgebra s).grading U.val)
+  have hV : (⊤ : Y.Opens) ≤ toProj ((sheafGradedAlgebra s).grading U.1)
       (Stacks.AlgebraicGeometry.ProjTripleClassifying.classifyingHom
-        ((sheafGradedAlgebra s).grading U.val) hd ψ hgen) ⁻¹ᵁ
-        AlgebraicGeometry.Proj.basicOpen ((sheafGradedAlgebra s).grading U.val) (cA s U c) :=
+        ((sheafGradedAlgebra s).grading U.1) hd ψ hgen) ⁻¹ᵁ
+        AlgebraicGeometry.Proj.basicOpen ((sheafGradedAlgebra s).grading U.1) (cA s U c) :=
     fun t ht => hg ht
   have hk := kappaSec_chartMor s hd U gU P ψ hgen c hV hg i a
   have hp := LaurentSections.pw_natCast_eq_powCompare ψ (cA_mem s U c) w hw1 i
   have cl := (Stacks.AlgebraicGeometry.ProjTripleClassifying.isCompatible_classifyingPair
-    ((sheafGradedAlgebra s).grading U.val) hd ψ hgen).2 ⟨cA s U c, cA_mem s U c⟩ ⊤ hV i
-    (DirectSum.of ((sheafGradedAlgebra s).sectionPieces U.val) (i * d) a)
+    ((sheafGradedAlgebra s).grading U.1) hd ψ hgen).2 ⟨cA s U c, cA_mem s U c⟩ ⊤ hV i
+    (DirectSum.of ((sheafGradedAlgebra s).sectionPieces U.1) (i * d) a)
     (of_mem_grading_smul s U i a)
-    ⟨DirectSum.of ((sheafGradedAlgebra s).sectionPieces U.val) (i * d) a,
-      (sheafGradedAlgebra s).of_mem_grading U.val a⟩ rfl
+    ⟨DirectSum.of ((sheafGradedAlgebra s).sectionPieces U.1) (i * d) a,
+      (sheafGradedAlgebra s).of_mem_grading U.1 a⟩ rfl
   rw [resTop_top, resTop_top] at cl
-  have ht := toFun_eq_sectionHom s U.val gU P ψ hψ i a (homOfLE (top_le_preimage s U gU)).op
+  have ht := toFun_eq_sectionHom s U.1 gU P ψ hψ i a (homOfLE (top_le_preimage s U gU)).op
   have e2 := congrArg
     (fun z => (Stacks.AlgebraicGeometry.CoherentMulSections.powCompare P.L i).hom.app ⊤ z)
     (ht.symm.trans cl)
@@ -245,18 +244,17 @@ theorem hCP_chartMor
 
 /-- **A factorization of the classifying morphism through a standard open `D₊(c)` of a chart gives
 a chart datum.** -/
-theorem chartDatum_of_factor (g : Y ⟶ AlgebraicGeometry.Proj (s.sectionRingGrading U.val))
+theorem chartDatum_of_factor (g : Y ⟶ AlgebraicGeometry.Proj (s.sectionRingGrading U.1))
     (hfac : classifyingHom s (by exact_mod_cast hd) P = g ≫ relativeProjChart s U)
-    (hg : (⊤ : Y.Opens) ≤ g ⁻¹ᵁ Proj.basicOpen (s.sectionRingGrading U.val) (cHom U.val c)) :
-    Nonempty (ChartDatum (gU ≫ U.val.ι) P.twisting
-        (classifyingHom s (by exact_mod_cast hd) P)) := by
-  obtain ⟨ψ, hψ, hgen, heq⟩ := exists_classifyingHom_eq s hd U.val U.property gU P
+    (hg : (⊤ : Y.Opens) ≤ g ⁻¹ᵁ Proj.basicOpen (s.sectionRingGrading U.1) (cHom U.1 c)) :
+    Nonempty (ChartDatum (gU ≫ U.1.ι) P.twisting (classifyingHom s (by exact_mod_cast hd) P)) := by
+  obtain ⟨ψ, hψ, hgen, heq⟩ := exists_classifyingHom_eq s hd U.1 U.2 gU P
   have hgm : g = chartMor s hd U gU P ψ hgen :=
     (cancel_mono (relativeProjChart s U)).mp
       (hfac.symm.trans (heq.trans (Category.assoc _ _ _).symm))
   subst hgm
   have hnv : nonvanishingOpen Y P.L
-      (psiSection ((sheafGradedAlgebra s).grading U.val) ψ ⟨cA s U c, cA_mem s U c⟩) = ⊤ :=
+      (psiSection ((sheafGradedAlgebra s).grading U.1) ψ ⟨cA s U c, cA_mem s U c⟩) = ⊤ :=
     (chartMor_preimage s hd U gU P ψ hgen c).symm.trans (top_unique hg)
   obtain ⟨w, hw1, τ, hτ⟩ := exists_unit_of_nonvanishing ψ (cA_mem s U c) hnv
   exact ⟨{
@@ -265,7 +263,7 @@ theorem chartDatum_of_factor (g : Y ⟶ AlgebraicGeometry.Proj (s.sectionRingGra
     hf := top_le_preimage s U gU
     g := chartMor s hd U gU P ψ hgen
     hg := hg
-    hgf := hgf_of_fac U c hd (gU ≫ U.val.ι) (classifyingHom_comp_toBase s _ P) _ hfac _ hg
+    hgf := hgf_of_fac U c hd (gU ≫ U.1.ι) (classifyingHom_comp_toBase s _ P) _ hfac _ hg
     w := w
     hCP := hCP_chartMor s hd U gU P ψ hgen c hψ hg w hw1
     hw := ⟨_, hw1⟩
@@ -279,11 +277,11 @@ section Exists
 variable (s : Stacks.RelativeProj.Situation.{u}) {d : ℕ} (hd : 0 < d)
 
 /-- `chartDatum_of_factor` for a quadruple over any morphism equal to `gU ≫ U.ι`. -/
-theorem chartDatum_of_factor' {Y : Scheme.{u}} (U : s.base.affineOpens) (gU : Y ⟶ U.val.toScheme)
-    {f' : Y ⟶ s.base} (e : gU ≫ U.val.ι = f') (P : Quadruple f' s.algebra (d : ℤ))
-    (c : s.sectionPieces U.val d) (g : Y ⟶ AlgebraicGeometry.Proj (s.sectionRingGrading U.val))
+theorem chartDatum_of_factor' {Y : Scheme.{u}} (U : s.base.affineOpens) (gU : Y ⟶ U.1.toScheme)
+    {f' : Y ⟶ s.base} (e : gU ≫ U.1.ι = f') (P : Quadruple f' s.algebra (d : ℤ))
+    (c : s.sectionPieces U.1 d) (g : Y ⟶ AlgebraicGeometry.Proj (s.sectionRingGrading U.1))
     (hfac : classifyingHom s (by exact_mod_cast hd) P = g ≫ relativeProjChart s U)
-    (hg : (⊤ : Y.Opens) ≤ g ⁻¹ᵁ Proj.basicOpen (s.sectionRingGrading U.val) (cHom U.val c)) :
+    (hg : (⊤ : Y.Opens) ≤ g ⁻¹ᵁ Proj.basicOpen (s.sectionRingGrading U.1) (cHom U.1 c)) :
     Nonempty (ChartDatum f' P.twisting (classifyingHom s (by exact_mod_cast hd) P)) := by
   subst e
   exact chartDatum_of_factor s hd U gU P c g hfac hg
@@ -295,14 +293,14 @@ theorem exists_chartDatum {T : Scheme.{u}} (f : T ⟶ s.base) (P : Quadruple f s
     ∃ V : T.Opens, t ∈ V ∧ Nonempty (ChartDatum (V.ι ≫ f) (P.twisting.pullback V.ι)
       (V.ι ≫ classifyingHom s (by exact_mod_cast hd) P)) := by
   obtain ⟨V, htV, U, c, g, hVU, hfac, hg⟩ := exists_chart_factor s f hd P t
-  have hr : Set.range (V.ι ≫ f).base ⊆ Set.range U.val.ι.base := by
+  have hr : Set.range (V.ι ≫ f).base ⊆ Set.range U.1.ι.base := by
     rintro _ ⟨v, rfl⟩
-    exact ⟨⟨_, hVU v.property⟩, rfl⟩
-  have e := IsOpenImmersion.lift_fac U.val.ι (V.ι ≫ f) hr
+    exact ⟨⟨_, hVU v.2⟩, rfl⟩
+  have e := IsOpenImmersion.lift_fac U.1.ι (V.ι ≫ f) hr
   have hfac' :
       classifyingHom s (by exact_mod_cast hd) (P.pullback V.ι) = g ≫ relativeProjChart s U :=
     (classifyingHom_pullback s _ P V.ι).trans hfac
-  obtain ⟨D⟩ := chartDatum_of_factor' s hd U (IsOpenImmersion.lift U.val.ι (V.ι ≫ f) hr) e
+  obtain ⟨D⟩ := chartDatum_of_factor' s hd U (IsOpenImmersion.lift U.1.ι (V.ι ≫ f) hr) e
     (P.pullback V.ι) c g hfac' hg
   refine ⟨V, htV, ⟨{ D with fac := ?_ }⟩⟩
   exact (classifyingHom_pullback s _ P V.ι).symm.trans D.fac

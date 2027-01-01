@@ -141,17 +141,17 @@ composites send the class of `a ∈ A` modulo `L` to the class of `φ a` modulo 
 theorem ContinuousHom.transition_comp_stageMap (φ : ContinuousHom D E)
     {J L : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }}
     {K M : { I : Ideal C // TopologicalRing.IsWeakIdealOfDefinition I }}
-    (hJL : (J : Ideal A) ≤ L.val) (hKM : (K : Ideal C) ≤ M.val)
-    (hJK : (J : Ideal A) ≤ Ideal.comap φ.toRingHom K.val)
-    (hLM : (L : Ideal A) ≤ Ideal.comap φ.toRingHom M.val) :
+    (hJL : (J : Ideal A) ≤ L.1) (hKM : (K : Ideal C) ≤ M.1)
+    (hJK : (J : Ideal A) ≤ Ideal.comap φ.toRingHom K.1)
+    (hLM : (L : Ideal A) ≤ Ideal.comap φ.toRingHom M.1) :
     E.transition hKM ≫ φ.stageMap J K hJK = φ.stageMap L M hLM ≫ D.transition hJL := by
   dsimp only [ContinuousHom.stageMap, QuotientSystem.transition]
   apply ObjectProperty.hom_ext
   apply Over.OverMorphism.ext
   apply ObjectProperty.hom_ext
-  change Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor hKM)) ≫
-      Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.val φ.toRingHom hJK)) =
-    Spec.map (CommRingCat.ofHom (Ideal.quotientMap M.val φ.toRingHom hLM)) ≫
+  show Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor hKM)) ≫
+      Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1 φ.toRingHom hJK)) =
+    Spec.map (CommRingCat.ofHom (Ideal.quotientMap M.1 φ.toRingHom hLM)) ≫
       Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor hJL))
   rw [← Spec.map_comp, ← Spec.map_comp, Spec.map_inj, ← CommRingCat.ofHom_comp,
     ← CommRingCat.ofHom_comp]

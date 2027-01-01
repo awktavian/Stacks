@@ -67,7 +67,7 @@ def reesGrading (n : ℕ) : Submodule R (reesAlgebra I) where
     simp only [Subalgebra.coe_add, coeff_add, hf i hi, hg i hi, add_zero]
   zero_mem' i _ := by simp
   smul_mem' c f hf i hi := by
-    simp only [SetLike.val_smul, AddMonoidAlgebra.coeff_smul_apply, hf i hi, smul_zero]
+    simp only [SetLike.val_smul, coeff_smul, hf i hi, smul_zero]
 
 /-- An element of the Rees algebra has degree `n` iff all its coefficients other than the `n`-th
 vanish. -/
@@ -79,7 +79,7 @@ theorem mem_reesGrading_iff {n : ℕ} {f : reesAlgebra I} :
 theorem coe_eq_monomial {n : ℕ} {f : reesAlgebra I} (hf : f ∈ reesGrading I n) :
     ((f : R[X])) = monomial n ((f : R[X]).coeff n) := by
   ext i
-  rw [coeff_monomial_apply]
+  rw [coeff_monomial]
   split_ifs with h
   · rw [h]
   · exact hf i fun e => h e.symm
@@ -87,11 +87,11 @@ theorem coe_eq_monomial {n : ℕ} {f : reesAlgebra I} (hf : f ∈ reesGrading I 
 /-- The `R`-linear map sending `r ∈ Iⁿ` to the degree-`n` element `monomial n r` of the Rees
 algebra. It is an isomorphism onto the degree-`n` part; see `reesGradingEquivPow`. -/
 def reesMonomial (n : ℕ) : (I ^ n : Ideal R) →ₗ[R] reesGrading I n where
-  toFun r := ⟨⟨monomial n r, reesAlgebra.monomial_mem.mpr r.property⟩, by
+  toFun r := ⟨⟨monomial n r, reesAlgebra.monomial_mem.mpr r.2⟩, by
     intro i hi
-    simp [Ne.symm hi]⟩
+    simp [coeff_monomial, Ne.symm hi]⟩
   map_add' r s := by ext; simp
-  map_smul' c r := by ext i; simp
+  map_smul' c r := by ext i; simp [coeff_monomial, mul_ite]
 
 /-- The image of `r ∈ Iⁿ` under `reesMonomial I n` is the polynomial `monomial n r`. -/
 @[simp]
@@ -111,15 +111,15 @@ theorem reesMonomial_injective (n : ℕ) : Function.Injective (reesMonomial I n)
 theorem reesGrading_eq_range (n : ℕ) : reesGrading I n = LinearMap.range
     ((reesGrading I n).subtype ∘ₗ reesMonomial I n) := by
   refine le_antisymm (fun f hf => ?_) (fun f hf => ?_)
-  · exact ⟨⟨(f : R[X]).coeff n, f.property n⟩, Subtype.ext (coe_eq_monomial I hf).symm⟩
+  · exact ⟨⟨(f : R[X]).coeff n, f.2 n⟩, Subtype.ext (coe_eq_monomial I hf).symm⟩
   · obtain ⟨r, rfl⟩ := hf
-    exact (reesMonomial I n r).property
+    exact (reesMonomial I n r).2
 
 /-- The degree-`n` part of the Rees algebra is `Iⁿ`, via `r ↦ monomial n r`. -/
 def reesGradingEquivPow (n : ℕ) : (I ^ n : Ideal R) ≃ₗ[R] reesGrading I n :=
   LinearEquiv.ofBijective (reesMonomial I n) ⟨reesMonomial_injective I n, fun f =>
-    ⟨⟨((f : reesAlgebra I) : R[X]).coeff n, (f : reesAlgebra I).property n⟩,
-      Subtype.ext (Subtype.ext (coe_eq_monomial I f.property).symm)⟩⟩
+    ⟨⟨((f : reesAlgebra I) : R[X]).coeff n, (f : reesAlgebra I).2 n⟩,
+      Subtype.ext (Subtype.ext (coe_eq_monomial I f.2).symm)⟩⟩
 
 /-- The image of `r ∈ Iⁿ` under `reesGradingEquivPow I n` is the polynomial `monomial n r`. -/
 @[simp]
@@ -146,16 +146,16 @@ instance instGradedMonoidReesGrading : SetLike.GradedMonoid (reesGrading I) wher
     have h : ((a * b : reesAlgebra I) : R[X]) = monomial (m + n) (ca * cb) := by
       rw [Subalgebra.coe_mul, hca, hcb, monomial_mul_monomial]
     rw [h]
-    simp [Ne.symm hi]
+    simp [coeff_monomial, Ne.symm hi]
 
 /-- The projection of the Rees algebra onto its degree-`n` part, sending `f` to the monomial
 `monomial n (f.coeff n)`. -/
 def reesComponent (n : ℕ) : reesAlgebra I →ₗ[R] reesGrading I n where
-  toFun f := ⟨⟨monomial n ((f : R[X]).coeff n), reesAlgebra.monomial_mem.mpr (f.property n)⟩, by
+  toFun f := ⟨⟨monomial n ((f : R[X]).coeff n), reesAlgebra.monomial_mem.mpr (f.2 n)⟩, by
     intro i hi
-    simp [Ne.symm hi]⟩
+    simp [coeff_monomial, Ne.symm hi]⟩
   map_add' f g := by ext; simp
-  map_smul' c f := by ext i; simp
+  map_smul' c f := by ext i; simp [coeff_monomial, mul_ite]
 
 /-- The degree-`n` component of `f` is the polynomial `monomial n (f.coeff n)`. -/
 @[simp]
@@ -184,7 +184,7 @@ theorem coeff_coeAddMonoidHom (x : ⨁ n, reesGrading I n) (i : ℕ) :
     obtain rfl | h := eq_or_ne j i
     · rw [DirectSum.coeAddMonoidHom_of, DirectSum.of_eq_same]
     · rw [DirectSum.coeAddMonoidHom_of, DirectSum.of_eq_of_ne _ _ _ h.symm]
-      simpa using y.property i (Ne.symm h)
+      simpa using y.2 i (Ne.symm h)
   | add x y hx hy =>
     rw [map_add, Subalgebra.coe_add, coeff_add, hx, hy, DFinsupp.add_apply,
       AddMemClass.coe_add, Subalgebra.coe_add, coeff_add]
@@ -192,7 +192,7 @@ theorem coeff_coeAddMonoidHom (x : ⨁ n, reesGrading I n) (i : ℕ) :
 /-- The homogeneous decomposition of an element of the Rees algebra, as a function. -/
 def reesDecomposeFun (f : reesAlgebra I) : ⨁ n, reesGrading I n :=
   DirectSum.mk (fun n => reesGrading I n) ((f : R[X]).support)
-    fun i => reesComponent I i.val f
+    fun i => reesComponent I i.1 f
 
 /-- The degree-`n` entry of `reesDecomposeFun I f` is the degree-`n` component of `f`. -/
 @[simp]
@@ -221,12 +221,12 @@ theorem reesDecompose_apply (f : reesAlgebra I) (n : ℕ) :
 /-- The Rees algebra is the direct sum of its homogeneous pieces. -/
 instance instDecompositionReesGrading : DirectSum.Decomposition (reesGrading I) :=
   DirectSum.Decomposition.ofAddHom (reesGrading I) (reesDecompose I)
-    (AddMonoidHom.ext fun f => Subtype.ext (AddMonoidAlgebra.ext <| Finsupp.ext fun i => by
+    (AddMonoidHom.ext fun f => Subtype.ext (Polynomial.ext fun i => by
       simp [coeff_coeAddMonoidHom]))
     (AddMonoidHom.ext fun x => DFinsupp.ext fun n => Subtype.ext (Subtype.ext (by
       simp only [AddMonoidHom.coe_comp, Function.comp_apply, AddMonoidHom.id_apply,
         reesDecompose_apply, coe_reesComponent, coeff_coeAddMonoidHom]
-      exact (coe_eq_monomial I (x n).property).symm)))
+      exact (coe_eq_monomial I (x n).2).symm)))
 
 /-- **The Rees algebra is a graded algebra.** The ideal powers `Iⁿ`, placed in degree `n`,
 decompose `R[It]`. -/
@@ -245,7 +245,7 @@ def reesGradingZeroEquiv : R ≃+* reesGrading I 0 :=
     · intro f
       refine ⟨((f : reesAlgebra I) : R[X]).coeff 0, Subtype.ext (Subtype.ext ?_)⟩
       rw [SetLike.GradeZero.coe_algebraMap]
-      simpa [monomial_zero_left] using (coe_eq_monomial I f.property).symm
+      simpa [monomial_zero_left] using (coe_eq_monomial I f.2).symm
 
 /-- The degree-one part of the Rees algebra, as a subset of the Rees algebra, is the set of
 monomials `monomial 1 r` with `r ∈ I`. -/
@@ -257,9 +257,9 @@ theorem coe_image_reesGrading_one :
   constructor
   · rintro ⟨f, hf, rfl⟩
     refine ⟨(f : R[X]).coeff 1, ?_, (coe_eq_monomial I hf).symm⟩
-    simpa using f.property 1
+    simpa using f.2 1
   · rintro ⟨r, hr, rfl⟩
-    refine ⟨reesMonomial I 1 ⟨r, by simpa using hr⟩, (reesMonomial I 1 _).property, rfl⟩
+    refine ⟨reesMonomial I 1 ⟨r, by simpa using hr⟩, (reesMonomial I 1 _).2, rfl⟩
 
 /-- **The Rees algebra is generated in degree one.** Over `R`, the Rees algebra `R[It]` is
 generated by its degree-one part, a copy of `I`. -/

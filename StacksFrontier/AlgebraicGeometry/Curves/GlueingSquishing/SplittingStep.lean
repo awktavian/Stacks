@@ -113,7 +113,7 @@ theorem isIso_of_isAffineHom_of_isIso_app {X Y : Scheme.{u}} (q : X ⟶ Y) [IsAf
     have : IsAffine ((q ⁻¹ᵁ V : X.Opens) : Scheme.{u}) := hV.preimage q
     have happ : IsIso (q.app V) := h V hV hVU
     have hsec : V.topIso.hom ≫ q.app V ≫ (q ⁻¹ᵁ V).topIso.inv = Scheme.Hom.appTop (q ∣_ V) := by
-      change _ = (q ∣_ V).app ⊤
+      show _ = (q ∣_ V).app ⊤
       rw [← Scheme.Hom.resLE_eq_morphismRestrict, Scheme.Hom.resLE_app_top,
         Scheme.Hom.appLE_eq_app]
     have hcomp : IsIso (V.topIso.hom ≫ q.app V ≫ (q ⁻¹ᵁ V).topIso.inv) := inferInstance
@@ -127,7 +127,7 @@ theorem isIso_of_isAffineHom_of_isIso_app {X Y : Scheme.{u}} (q : X ⟶ Y) [IsAf
       (f := q ∣_ U) (fun W : (U : Scheme.{u}).affineOpens => (W : (U : Scheme.{u}).Opens))
       (iSup_affineOpens_eq_top _) fun W => ?_)
   have hV : IsAffineOpen (U.ι ''ᵁ (W : (U : Scheme.{u}).Opens)) :=
-    W.property.image_of_isOpenImmersion U.ι
+    W.2.image_of_isOpenImmersion U.ι
   have hVU : U.ι ''ᵁ (W : (U : Scheme.{u}).Opens) ≤ U :=
     (Scheme.Hom.image_le_opensRange U.ι _).trans (Scheme.Opens.opensRange_ι U).le
   exact (MorphismProperty.arrow_mk_iso_iff (MorphismProperty.isomorphisms Scheme)
@@ -346,9 +346,9 @@ theorem exists_split_of_algebraHom {S : Scheme.{u}} {W' W : Over S} (f : W' ⟶ 
       (relativeSpecToBase A) hfac, hqU, hp,
     mono_hom_pushforwardAlgebra_toIntermediate f.left A ψ hψ, hpU,
     fun V hle s hs => mem_range_appLE_toIntermediate f.left A ψ V hle s hs⟩
-  · change toIntermediate f.left A ψ ≫ relativeSpecToBase A ≫ W.hom = W'.hom
+  · show toIntermediate f.left A ψ ≫ relativeSpecToBase A ≫ W.hom = W'.hom
     rw [← Category.assoc, hfac, Over.w]
-  · change toIntermediate f.left A ψ ≫ relativeSpecToBase A = f.left
+  · show toIntermediate f.left A ψ ≫ relativeSpecToBase A = f.left
     exact hfac
 
 /-- **The splitting step of [Stacks, Tag 0C1L], read against the hypotheses of the lemma.** An

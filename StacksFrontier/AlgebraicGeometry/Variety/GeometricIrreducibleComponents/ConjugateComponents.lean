@@ -110,7 +110,7 @@ public theorem exists_algEquiv_image_eq_of_irreducibleComponentsBaseChangeMap_eq
     (h : irreducibleComponentsBaseChangeMap k K X Z =
       irreducibleComponentsBaseChangeMap k K X W) :
     ∃ σ : K ≃ₐ[k] K,
-      ((galoisActionOnBaseChange k K X).ρ (MulOpposite.op σ)).asHom.base '' Z.val = W.val := by
+      ((galoisActionOnBaseChange k K X).ρ (MulOpposite.op σ)).base '' Z.1 = W.1 := by
   have hmem : W ∈ (irreducibleComponentsBaseChangeMap k K X) ⁻¹'
       {irreducibleComponentsBaseChangeMap k K X Z} := by
     simp only [Set.mem_preimage, Set.mem_singleton_iff]
@@ -183,7 +183,7 @@ public theorem bijOn_image_baseChangeComparison
   exact Set.InvOn.bijOn (f' := (b.base ⁻¹' ·))
     ⟨fun _ hZ => congrArg Subtype.val (e.symm_apply_apply ⟨_, hZ⟩),
       fun _ _ => Set.image_preimage_eq _ b.surjective⟩
-    (fun _ hZ => (e ⟨_, hZ⟩).property) fun _ hT => (e.symm ⟨_, hT⟩).property
+    (fun _ hZ => (e ⟨_, hZ⟩).2) fun _ hT => (e.symm ⟨_, hT⟩).2
 
 /-- **Orbit comparison across an arbitrary extension.** Let `X` be a scheme over a field `k`, let
 `K/k` be an arbitrary extension of fields, and let `E` be the separable closure of `k` in `K`,
@@ -204,21 +204,21 @@ public theorem exists_algEquiv_image_baseChangeComparison_eq
     (X : Over (Spec (.of k)))
     (Z W : irreducibleComponents
       (pullback (C := Scheme.{u}) X.hom (Spec.map (ofHom (algebraMap k K)))))
-    (h : (pullback.fst X.hom (Spec.map (ofHom (algebraMap k K)))).base '' Z.val =
-      (pullback.fst X.hom (Spec.map (ofHom (algebraMap k K)))).base '' W.val) :
+    (h : (pullback.fst X.hom (Spec.map (ofHom (algebraMap k K)))).base '' Z.1 =
+      (pullback.fst X.hom (Spec.map (ofHom (algebraMap k K)))).base '' W.1) :
     ∃ σ : ↥(separableClosure k K) ≃ₐ[k] ↥(separableClosure k K),
-      ((galoisActionOnBaseChange k ↥(separableClosure k K) X).ρ (MulOpposite.op σ)).asHom.base ''
-          ((baseChangeComparison k ↥(separableClosure k K) K X.left X.hom).base '' Z.val) =
-        (baseChangeComparison k ↥(separableClosure k K) K X.left X.hom).base '' W.val := by
+      ((galoisActionOnBaseChange k ↥(separableClosure k K) X).ρ (MulOpposite.op σ)).base ''
+          ((baseChangeComparison k ↥(separableClosure k K) K X.left X.hom).base '' Z.1) =
+        (baseChangeComparison k ↥(separableClosure k K) K X.left X.hom).base '' W.1 := by
   have hbij := bijOn_image_baseChangeComparison k ↥(separableClosure k K) K
     (separableClosure.separableClosure_eq_bot k K) X.left X.hom
   refine exists_algEquiv_image_eq_of_irreducibleComponentsBaseChangeMap_eq
     k ↥(separableClosure k K) X
-    ⟨_, hbij.mapsTo Z.property⟩ ⟨_, hbij.mapsTo W.property⟩ (Subtype.ext ?_)
-  change (pullback.fst X.hom (Spec.map (ofHom (algebraMap k ↥(separableClosure k K))))).base ''
-      ((baseChangeComparison k ↥(separableClosure k K) K X.left X.hom).base '' Z.val) =
+    ⟨_, hbij.mapsTo Z.2⟩ ⟨_, hbij.mapsTo W.2⟩ (Subtype.ext ?_)
+  show (pullback.fst X.hom (Spec.map (ofHom (algebraMap k ↥(separableClosure k K))))).base ''
+      ((baseChangeComparison k ↥(separableClosure k K) K X.left X.hom).base '' Z.1) =
     (pullback.fst X.hom (Spec.map (ofHom (algebraMap k ↥(separableClosure k K))))).base ''
-      ((baseChangeComparison k ↥(separableClosure k K) K X.left X.hom).base '' W.val)
+      ((baseChangeComparison k ↥(separableClosure k K) K X.left X.hom).base '' W.1)
   have hcomp : ∀ V : Set (pullback (C := Scheme.{u}) X.hom
         (Spec.map (ofHom (algebraMap k K)))),
       (pullback.fst X.hom (Spec.map (ofHom (algebraMap k ↥(separableClosure k K))))).base ''

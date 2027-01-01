@@ -83,7 +83,7 @@ omit [IsSeparated sX] [IsSeparated sX'] in
 theorem partProdHomOfEq_comp_partBase {d d' n : ℕ} (h : d + d' = n) :
     partProdHomOfEq k sX sX' h ≫ partBase (prodBase sX sX') n =
       prodBase (partBase sX d) (partBase sX' d') := by
-  change partProdHomOfEq k sX sX' h ≫ (dimPart (prodBase sX sX') n).ι ≫ prodBase sX sX' = _
+  show partProdHomOfEq k sX sX' h ≫ (dimPart (prodBase sX sX') n).ι ≫ prodBase sX sX' = _
   rw [partProdHomOfEq_ι_assoc, partProdMap_comp_prodBase]
 
 /-- For proper `X` and `X'`, the map `X_d × X'_{d'} ⟶ (X × X')_n` is proper. -/
@@ -151,7 +151,7 @@ theorem sum_cycle_partProdHomOfEq_graphMorphism {D D' : Finset ℕ}
     ∑ i ∈ partPairs D D' n,
         cycleAssociatedToClosedSubscheme (fieldChowSituation k)
           (prodBase (partBase (prodBase sX sX') n) (partBase (prodBase sX sX') n))
-          (partProdHomOfEq k sX sX' i.property ≫
+          (partProdHomOfEq k sX sX' i.2 ≫
             graphMorphism (partBase (prodBase sX sX') n) (partBase (prodBase sX sX') n) (𝟙 _)
               (Category.id_comp _)) m =
       cycleAssociatedToClosedSubscheme (fieldChowSituation k)
@@ -160,11 +160,11 @@ theorem sum_cycle_partProdHomOfEq_graphMorphism {D D' : Finset ℕ}
           (Category.id_comp _)) m := by
   refine cycleAssociatedToClosedSubscheme_eq_sum_of_isOpenImmersion
     (ι := {p : ℕ × ℕ // p.1 + p.2 = n})
-    (F := fun i ↦ (Limits.pullback (partBase sX i.val.1) (partBase sX' i.val.2) : Scheme.{u}))
-    _ _ (partPairs D D' n) (fun i ↦ partProdHomOfEq k sX sX' i.property) ?_ ?_ m
+    (F := fun i ↦ (Limits.pullback (partBase sX i.1.1) (partBase sX' i.1.2) : Scheme.{u}))
+    _ _ (partPairs D D' n) (fun i ↦ partProdHomOfEq k sX sX' i.2) ?_ ?_ m
   · intro w
     obtain ⟨d, d', t, hn, ht, hd, hd'⟩ :=
-      exists_partProdMap_eq_of_mem k sX sX' ((dimPart (prodBase sX sX') n).ι w) w.property
+      exists_partProdMap_eq_of_mem k sX sX' ((dimPart (prodBase sX sX') n).ι w) w.2
     refine ⟨⟨(d, d'), hn⟩, ?_, t, ?_⟩
     · exact Finset.mem_subtype.2 (Finset.mem_product.2 ⟨hD _ ⟨_, hd⟩, hD' _ ⟨_, hd'⟩⟩)
     · apply (dimPart (prodBase sX sX') n).ι.isOpenEmbedding.injective
@@ -180,12 +180,12 @@ theorem sum_cycle_partProdHomOfEq_graphMorphism {D D' : Finset ℕ}
         Limits.pullback.fst sX sX' (partProdMap sX sX' e e' t) ∈ dimPart sX e := by
       intro e e' t
       rw [← Scheme.Hom.comp_apply, partProdMap_fst, Scheme.Hom.comp_apply]
-      exact (Limits.pullback.fst (partBase sX e) (partBase sX' e') t).property
+      exact (Limits.pullback.fst (partBase sX e) (partBase sX' e') t).2
     have hsnd : ∀ (e e' : ℕ) (t : (Limits.pullback (partBase sX e) (partBase sX' e') : Scheme.{u})),
         Limits.pullback.snd sX sX' (partProdMap sX sX' e e' t) ∈ dimPart sX' e' := by
       intro e e' t
       rw [← Scheme.Hom.comp_apply, partProdMap_snd, Scheme.Hom.comp_apply]
-      exact (Limits.pullback.snd (partBase sX e) (partBase sX' e') t).property
+      exact (Limits.pullback.snd (partBase sX e) (partBase sX' e') t).2
     have he : d₂ = d₁ := (isClopenDecomposition_dimPart sX).eq_of_mem (hfst d₂ d₂' t₂)
       (hz ▸ hfst d₁ d₁' t₁)
     have he' : d₂' = d₁' := (isClopenDecomposition_dimPart sX').eq_of_mem (hsnd d₂ d₂' t₂)
@@ -320,8 +320,6 @@ theorem tensor_diagonalCorr_eq_sum {D D' : Finset ℕ}
   exact Finset.sum_congr rfl fun d _ ↦ Finset.sum_congr rfl fun d' _ ↦
     tensor_diagonalBlock k sX sX' d d'
 
-set_option synthInstance.maxHeartbeats 200000 in
--- instance search in the sums of correspondences over `prodBase sX sX'` is slow
 /-- `[Δ_{X × X'}]` is the sum of the diagonals of the pieces `X_d × X'_{d'}`. -/
 theorem corrCongr_diagonalCorr_prodBase_eq_sum {D D' : Finset ℕ}
     (hD : ∀ d, (dimPart sX d : Set X).Nonempty → d ∈ D)

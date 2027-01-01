@@ -147,18 +147,18 @@ theorem isSmooth_isSurjective_presentationObjectMorphism_of_selfIntersection
     sp.sourcePresentation.toEquivalence.isEquivalence_functor
   let α : F.hom.hom.toFunctor ≅ sp.sourcePresentation.hom.functor ⋙
       ((quotientStackProjection P.groupoid).toFunctor ⋙ e.hom.functor) :=
-    sp.extends_f.val.symm ≪≫ Functor.isoWhiskerLeft sp.sourcePresentation.hom.functor
+    sp.extends_f.1.symm ≪≫ Functor.isoWhiskerLeft sp.sourcePresentation.hom.functor
       (Functor.isoWhiskerLeft (quotientStackProjection sp.groupoid).toFunctor
         (eqToIso he.symm))
   have hα : ∀ x, 𝒳.val.val.p.IsHomLift
       (𝟙 ((schemeFibredCategory B S hS W).val.p.obj x)) (α.hom.app x) := by
     intro x
     have : 𝒳.val.val.p.IsHomLift (𝟙 ((schemeFibredCategory B S hS W).val.p.obj x))
-        (sp.extends_f.val.app x).hom := sp.extends_f.property x
+        (sp.extends_f.1.app x).hom := sp.extends_f.2 x
     have : 𝒳.val.val.p.IsHomLift (𝟙 ((schemeFibredCategory B S hS W).val.p.obj x))
-        (sp.extends_f.val.app x).inv :=
-      IsHomLift.lift_id_inv _ _ (sp.extends_f.val.app x)
-    change 𝒳.val.val.p.IsHomLift _ ((sp.extends_f.val.app x).inv ≫
+        (sp.extends_f.1.app x).inv :=
+      IsHomLift.lift_id_inv _ _ (sp.extends_f.1.app x)
+    show 𝒳.val.val.p.IsHomLift _ ((sp.extends_f.1.app x).inv ≫
       (eqToHom he.symm).app ((quotientStackProjection sp.groupoid).toFunctor.obj
         (sp.sourcePresentation.hom.functor.obj x)))
     rw [eqToHom_app]
@@ -231,17 +231,17 @@ theorem prop_presentationStabilizer_of_inertiaProjection
     (Q : MorphismProperty (AlgebraicSpaces B S hS)) [Q.IsStableUnderBaseChange]
     [Q.IsLocalAtTarget (Space.Topology.fppf.precoverage.{u, u} B S hS)]
     (hQ : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒳.val.val.obj)
+      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒳.val.val.obj)
       (_hy : y ⋙ 𝒳.val.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
+      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom)
           (inertiaAlgebraicStack B S hS 𝒳).val.val.p 𝒳.val.val.p y
           (CatFiberedInGroupoids.homFunctor (inertiaProjectionAlgebraicStacks B S hS 𝒳).hom))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       Q (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩))) :
+        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩))) :
     Q (GroupoidInAlgebraicSpaces.stabilizerToObjects P.groupoid) := by
   let sq := (inertiaPresentationSquareAlgebraicStacks B S hS P).swap
   have hsq : Bicategory.IsTwoFibreProduct sq :=
@@ -354,7 +354,7 @@ theorem dense_range_pointsMap_algebraicSpaceStackMap_of_isDenseOpenSubspace
   have hnat := spacePointMap_representing_naturality B S hS W.toFunctor U
     (fibredCategory B S hS W.toFunctor) (fibredCategory B S hS U)
     (StacksRepresentableCFG.EquivalenceOver.refl _)
-    (StacksRepresentableCFG.EquivalenceOver.refl _) (associatedMap B S hS W.ι).val x
+    (StacksRepresentableCFG.EquivalenceOver.refl _) (associatedMap B S hS W.ι).1 x
   rw [representingMap_associatedMap] at hnat
   exact hnat.symm
 
@@ -555,8 +555,8 @@ noncomputable def algebraicSpaceStackPullbackSquare
       (algebraicSpaceStackMap.{u, w} B S hS hY hZ b) where
   pt := algebraicSpaceStack.{u, w} B S hS (pullback a b)
     (isAlgebraicSpace_pullback B S hS a b hX hY hZ)
-  fst := Bicategory.InducedBicategory.mkHom (associatedMap B S hS (pullback.fst a b)).val
-  snd := Bicategory.InducedBicategory.mkHom (associatedMap B S hS (pullback.snd a b)).val
+  fst := Bicategory.InducedBicategory.mkHom (associatedMap B S hS (pullback.fst a b)).1
+  snd := Bicategory.InducedBicategory.mkHom (associatedMap B S hS (pullback.snd a b)).1
   iso := Bicategory.InducedBicategory.isoMk (fibredCategorySquare (pullback.condition)).iso
 
 /-- **A fibre product of algebraic spaces is a 2-fibre product of the attached algebraic
@@ -581,7 +581,7 @@ theorem AlgebraicStacks.isFlat_and_isLocallyOfFinitePresentation_of_smoothDiagra
     {U V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hU : IsAlgebraicSpace B S hS U)
     (hV : IsAlgebraicSpace B S hS V)
     (a : (fibredCategory B S hS U) ⟶ 𝒵.val) (b : (fibredCategory B S hS V) ⟶ 𝒴.val)
-    (h : U ⟶ V) (e : (associatedMap B S hS h).val ≫ b ≅ a ≫ c.hom)
+    (h : U ⟶ V) (e : (associatedMap B S hS h).1 ≫ b ≅ a ≫ c.hom)
     (ha : IsRelativelySmooth B S hS a)
     (hasurj : IsSurjectiveOnObjects B S hS (fibredCategory B S hS U).val.p 𝒵.val.val.p
       (CatFiberedInGroupoids.homFunctor a))
@@ -638,7 +638,7 @@ theorem exists_openSubstack_dense_isGerbe (𝒳 : AlgebraicStacks.{u, w} B S hS)
     have hpc : Continuous (AlgebraicStacks.pointsMap B S hS p) :=
       continuous_pointsMap B S hS _ 𝒳.val p.hom.hom
     have hd := hpsurj.denseRange.dense_image hpc hj
-    change Dense (Set.range (AlgebraicStacks.pointsMap B S hS (j ≫ p)))
+    show Dense (Set.range (AlgebraicStacks.pointsMap B S hS (j ≫ p)))
     rw [AlgebraicStacks.pointsMap_comp, Set.range_comp]
     exact hd
   · -- the open substack is a gerbe
@@ -686,7 +686,7 @@ theorem exists_openSubstack_dense_isGerbe (𝒳 : AlgebraicStacks.{u, w} B S hS)
         (isSurjective_of_isTwoFibreProduct B S hS K.swap (Bicategory.isTwoFibreProduct_swap hK)
           hgsurj)
     let e : (associatedMap B S hS
-        (pullback.snd (GroupoidInAlgebraicSpaces.stabilizerToObjects P.groupoid).hom W.ι)).val ≫
+        (pullback.snd (GroupoidInAlgebraicSpaces.stabilizerToObjects P.groupoid).hom W.ι)).1 ≫
           g.hom ≅ (m.hom ≫ K.fst).hom ≫ (inertiaProjectionAlgebraicStacks B S hS 𝒰).hom :=
       Bicategory.InducedBicategory.isoHom
         (Bicategory.whiskerRightIso m.isoSnd g ≪≫ Bicategory.associator _ _ _ ≪≫

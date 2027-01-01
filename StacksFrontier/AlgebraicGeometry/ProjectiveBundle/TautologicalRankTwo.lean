@@ -95,8 +95,8 @@ theorem isZero_of_isIso_biprod_fst {C : Type*} [Category C] [Preadditive C]
 /-- The pullback of a module invertible in the sense of
 `AlgebraicGeometry.SheafOfModules.IsInvertible` is invertible in the same sense. -/
 theorem isInvertible_pullback_obj {X Y : Scheme.{u}} (g : X ⟶ Y) (M : Y.Modules)
-    (hM : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property M) :
-    AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
+    (hM : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 M) :
+    AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
       ((Scheme.Modules.pullback g).obj M) :=
   (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mp
     (@Stacks.Modules.isInvertible_pullback _ _ g M
@@ -107,7 +107,7 @@ theorem isInvertible_pullback_obj {X Y : Scheme.{u}} (g : X ⟶ Y) (M : Y.Module
 section OfQuotient
 
 variable (X : Scheme.{u}) (F : X.Modules) [F.IsQuasicoherent] (L : X.Modules)
-  (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L)
+  (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L)
   (q : F ⟶ L) (hq : Epi q)
 
 /-- The tautological datum attached to an epimorphism `q : F ⟶ L` onto an invertible module on
@@ -141,7 +141,7 @@ end OfQuotient
 is that of `ofInvertible`; the two twists are the same term. -/
 theorem TautologicalDatum.ofInvertibleQuotient_id_univ (X : Scheme.{u}) (F : X.Modules)
     [F.IsQuasicoherent]
-    (hF : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property F) :
+    (hF : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 F) :
     (TautologicalDatum.ofInvertibleQuotient X F F hF (𝟙 F) inferInstance).univ =
       (TautologicalDatum.ofInvertible X F hF).univ :=
   CategoryTheory.Functor.map_id _ _
@@ -227,9 +227,9 @@ section Clause
 variable {X Y : Scheme.{u}} (g : X ⟶ Y) (E : Y.Modules) [E.IsQuasicoherent]
   (E' : X.Modules) [E'.IsQuasicoherent] (hE : E' ≅ (Scheme.Modules.pullback g).obj E)
   (L : Y.Modules)
-  (hL : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L)
+  (hL : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L)
   (L' : X.Modules)
-  (hL' : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L')
+  (hL' : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L')
   (hLL : L' ≅ (Scheme.Modules.pullback g).obj L)
   (q : E ⟶ L) (hq : Epi q) (q' : E' ⟶ L') (hq' : Epi q')
   (hcompat : q' ≫ hLL.hom = hE.hom ≫ (Scheme.Modules.pullback g).map q)
@@ -285,15 +285,14 @@ end Clause
 /-- The statement of `Stacks.RelativeProj.projectiveBundleBaseChange_tautological_ofInvertible`,
 as the case `L = E`, `q = 𝟙`, `L' = E'`, `q' = 𝟙` of
 `projectiveBundleBaseChange_tautological_ofInvertibleQuotient`. -/
-alias projectiveBundleBaseChange_tautological_ofInvertible_of_quotient :=
-  projectiveBundleBaseChange_tautological_ofInvertible
+alias projectiveBundleBaseChange_tautological_ofInvertible_of_quotient := projectiveBundleBaseChange_tautological_ofInvertible
 
 /-! ### A biproduct of two copies of an invertible module -/
 
 section RankTwo
 
 variable {X Y : Scheme.{u}} [IsAffine Y] (g : X ⟶ Y) (M : Y.Modules) [M.IsQuasicoherent]
-  (hM : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property M)
+  (hM : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 M)
 
 /-- The tautological datum on the projective bundle of `M ⊞ M`, for an invertible `M` over an
 affine base, attached to the quotient map `biprod.fst : M ⊞ M ⟶ M`. -/

@@ -103,9 +103,10 @@ theorem nonempty_kunnethIso_of_isAffineHom_diagonal
       (cohomologyOverField k (pullback.fst f g ≫ f) (externalTensorSheaf f g F G) n ≅
         ModuleCat.of k
           (⨁ pq : {pq : ℕ × ℕ // pq.1 + pq.2 = n},
-            TensorProduct k (cohomologyOverField k f F pq.val.1)
-              (cohomologyOverField k g G pq.val.2))) :=
-  ⟨KunnethQcqs.kunnethIso f g F G n⟩
+            TensorProduct k (cohomologyOverField k f F pq.1.1)
+              (cohomologyOverField k g G pq.1.2))) := by
+  obtain ⟨d⟩ := hK k X Y f g ‹_› ‹_› ‹_› ‹_› F G ‹_› ‹_›
+  exact nonempty_kunnethIso k f g F G n d
 
 /-- **The Künneth formula, I, for separated schemes.** The diagonal of a separated scheme is a
 closed immersion and therefore affine, so the Künneth formula holds for quasi-coherent modules
@@ -119,9 +120,9 @@ theorem nonempty_kunnethIso_of_isSeparated
       (cohomologyOverField k (pullback.fst f g ≫ f) (externalTensorSheaf f g F G) n ≅
         ModuleCat.of k
           (⨁ pq : {pq : ℕ × ℕ // pq.1 + pq.2 = n},
-            TensorProduct k (cohomologyOverField k f F pq.val.1)
-              (cohomologyOverField k g G pq.val.2))) :=
-  nonempty_kunnethIso_of_isAffineHom_diagonal k f g F G n
+            TensorProduct k (cohomologyOverField k f F pq.1.1)
+              (cohomologyOverField k g G pq.1.2))) :=
+  nonempty_kunnethIso_of_isAffineHom_diagonal hK k f g F G n
 
 end AlgebraicGeometry
 

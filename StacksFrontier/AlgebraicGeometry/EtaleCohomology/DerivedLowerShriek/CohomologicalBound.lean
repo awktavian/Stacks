@@ -63,10 +63,6 @@ part (2), rest on the vanishing `R^q f̄_* F = 0` for torsion abelian sheaves `F
 * [Stacks Project, Tag 07K7](https://stacks.math.columbia.edu/tag/07K7)
 -/
 
-attribute [local instance high]
-  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
-  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -302,7 +298,7 @@ theorem isLE_derivedLowerShriekUnbounded_obj_of_fibreBound
         ((etaleModuleForgetAb.{u, r} Λ j.space).obj
           ((etaleModuleExtensionByZero.{u, r} Λ j.immersion).obj M)) :=
       Stacks.Torsion.torsionSheafProperty_of_iso _
-        (asIso ((etaleModuleExtensionByZeroForget.{u, r} Λ j.immersion).app M))
+        (asIso ((etaleModuleExtensionByZeroForget.{u, r} Λ j.immersion).natTrans.app M))
         (torsionSheafProperty_extensionByZero.{u, r} j.immersion
           ((etaleModuleForgetAb.{u, r} Λ X).obj M) hM)
     have : ((etaleModuleDerivedDirectImageUnbounded.{u, r} Λ j.toBase).obj
@@ -323,7 +319,7 @@ theorem isLE_derivedLowerShriekUnbounded_obj_of_fibreBound
   have h₁ : E'.IsGE a := (DerivedCategory.Plus.isGE_ι_obj_iff E' a).1 hGE
   have h₂ : E'.IsLE (a + n) := (DerivedCategory.Plus.isLE_ι_obj_iff E' _).1 (by
     rw [hn]
-    change E.IsLE b
+    show E.IsLE b
     infer_instance)
   have h := key a n E' h₁ h₂ (fun q _ _ ↦ hB q)
   rw [hn] at h

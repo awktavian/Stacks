@@ -86,7 +86,7 @@ variable {B S hS} in
 /-- A morphism `a : U ⟶ T` from an object of the site to an algebraic space, as a morphism of
 algebraic spaces. -/
 abbrev objectPointHom {T : AlgebraicSpaces B S hS} {U : BigFppfOver B S hS}
-    (a : yoneda.obj U ⟶ T.obj) :
+    (a : yoneda.obj U ⟶ T.1) :
     (⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩ : AlgebraicSpaces B S hS) ⟶ T :=
   ObjectProperty.homMk a
 
@@ -94,42 +94,42 @@ variable {B S hS} in
 /-- An object `U` of the site with a morphism `a : U ⟶ T` to an algebraic space over `X`, as an
 algebraic space over `X`. -/
 abbrev objectPointOver {X : AlgebraicSpaces B S hS} (T : Over X) {U : BigFppfOver B S hS}
-    (a : yoneda.obj U ⟶ T.left.obj) : Over X :=
+    (a : yoneda.obj U ⟶ T.left.1) : Over X :=
   Over.mk (objectPointHom a ≫ T.hom)
 
 variable {B S hS} in
 /-- The morphism `a : U ⟶ T` over `X`. -/
 abbrev objectPointOverHom {X : AlgebraicSpaces B S hS} (T : Over X) {U : BigFppfOver B S hS}
-    (a : yoneda.obj U ⟶ T.left.obj) : objectPointOver T a ⟶ T :=
+    (a : yoneda.obj U ⟶ T.left.1) : objectPointOver T a ⟶ T :=
   Over.homMk (objectPointHom a)
 
 /-- An object of the site over an algebraic space over `X` is representable over `X`. -/
 theorem relativelyRepresentable_objectPointOver {X : AlgebraicSpaces B S hS} (T : Over X)
-    {U : BigFppfOver B S hS} (a : yoneda.obj U ⟶ T.left.obj) :
+    {U : BigFppfOver B S hS} (a : yoneda.obj U ⟶ T.left.1) :
     yoneda.relativelyRepresentable (objectPointOver T a).hom.hom :=
   relativelyRepresentable_of_isAlgebraicSpace B S hS X.property _
 
 /-- The structure map `𝒪_T ⟶ a_* 𝒪_U` of a surjective étale atlas `a : U ⟶ T` is injective on
 the sections over every étale chart of `T`. -/
 theorem injective_fSharp_app {T : AlgebraicSpaces B S hS} {U : BigFppfOver B S hS}
-    (a : yoneda.obj U ⟶ T.obj)
+    (a : yoneda.obj U ⟶ T.1)
     (hsurj : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf a)
     (hetale : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).presheaf a) (V : SmallEtale B S hS T.obj) :
+      (BigFppfOver.toScheme B S hS)).presheaf a) (V : SmallEtale B S hS T.1) :
     Function.Injective
       ((smallEtaleRingedToposHom B S hS (objectPointHom a)).fSharp.hom.app (op V)) := by
   have hw : yoneda.relativelyRepresentable (Over.mk (objectPointHom a)).hom.hom := hetale.rep
   have key := fSharp_app_comp_pushforwardAlgebraSectionsIso B S hS (Over.mk (objectPointHom a)) hw V
   have : AlgebraicGeometry.Surjective
-      ((BigFppfOver.toScheme B S hS).map (hw.snd V.obj.hom)) :=
-    hsurj.property_snd V.obj.hom
-  have : AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map (hw.snd V.obj.hom)) :=
-    hetale.property_snd V.obj.hom
+      ((BigFppfOver.toScheme B S hS).map (hw.snd V.1.hom)) :=
+    hsurj.property_snd V.1.hom
+  have : AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map (hw.snd V.1.hom)) :=
+    hetale.property_snd V.1.hom
   have hinj := Scheme.Hom.appTop_injective_of_flat_of_surjective
-    ((BigFppfOver.toScheme B S hS).map (hw.snd V.obj.hom))
+    ((BigFppfOver.toScheme B S hS).map (hw.snd V.1.hom))
   refine fun x y hxy ↦ hinj ?_
   rw [← key]
   exact congrArg
@@ -139,7 +139,7 @@ theorem injective_fSharp_app {T : AlgebraicSpaces B S hS} {U : BigFppfOver B S h
 /-- The structure map `𝒪_T ⟶ a_* 𝒪_U` of a surjective étale atlas `a : U ⟶ T` is a
 monomorphism of sheaves of commutative rings on the small étale site of `T`. -/
 theorem mono_fSharp_of_etale_atlas {T : AlgebraicSpaces B S hS} {U : BigFppfOver B S hS}
-    (a : yoneda.obj U ⟶ T.obj)
+    (a : yoneda.obj U ⟶ T.1)
     (hsurj : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf a)
@@ -147,7 +147,7 @@ theorem mono_fSharp_of_etale_atlas {T : AlgebraicSpaces B S hS} {U : BigFppfOver
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf a) :
     Mono (smallEtaleRingedToposHom B S hS (objectPointHom a)).fSharp := by
-  have happ : ∀ V : (SmallEtale B S hS T.obj)ᵒᵖ,
+  have happ : ∀ V : (SmallEtale B S hS T.1)ᵒᵖ,
       Mono ((smallEtaleRingedToposHom B S hS (objectPointHom a)).fSharp.hom.app V) := by
     rintro ⟨V⟩
     exact ConcreteCategory.mono_of_injective _ (injective_fSharp_app B S hS a hsurj hetale V)
@@ -176,7 +176,7 @@ theorem mono_pushforwardAlgMap {A₁ A₂ X : AlgebraicSpaces B S hS} (a : A₁ 
 /-- A surjective étale atlas `a : U ⟶ T` of an algebraic space over `X` induces a monomorphism
 `T_* 𝒪_T ⟶ U_* 𝒪_U` of direct-image algebras. -/
 theorem mono_pushforwardAlgebraMap_objectPointOverHom {X : AlgebraicSpaces B S hS} (T : Over X)
-    {U : BigFppfOver B S hS} (a : yoneda.obj U ⟶ T.left.obj)
+    {U : BigFppfOver B S hS} (a : yoneda.obj U ⟶ T.left.1)
     (hsurj : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf a)
@@ -235,7 +235,7 @@ theorem exists_pushforwardAlgebraMap_eq_of_affineOver {X : AlgebraicSpaces B S h
     let t' : objectPointOver T (yoneda.map s ≫ a) ⟶ objectPointOver T a :=
       Over.homMk (ObjectProperty.homMk (yoneda.map t)) (by
         refine ObjectProperty.hom_ext _ ?_
-        change yoneda.map t ≫ a ≫ T.hom.hom = (yoneda.map s ≫ a) ≫ T.hom.hom
+        show yoneda.map t ≫ a ≫ T.hom.hom = (yoneda.map s ≫ a) ≫ T.hom.hom
         rw [← Category.assoc, hR.w])
     have hst : s' ≫ objectPointOverHom T a = t' ≫ objectPointOverHom T a :=
       Over.OverMorphism.ext (ObjectProperty.hom_ext _ hR.w)

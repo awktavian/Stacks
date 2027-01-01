@@ -174,7 +174,7 @@ theorem exists_etaleCover_constantFiniteProjectiveComplex
   Stacks.ConstantSheaf.exists_cover_constantFiniteProjectiveComplex_of_point'
     (SmallEtale.topology B X.obj X.property) Λ (SmallEtale.final B X.obj X.property)
     (fun U => (siteEtaleImageOpen B X.obj X.property U : Set X.obj))
-    (fun U => (siteEtaleImageOpen B X.obj X.property U).is_open')
+    (fun U => (siteEtaleImageOpen B X.obj X.property U).2)
     (fun U g => SmallEtale.ofArrows_mem_topology_final_iff B X.obj X.property U g)
     (exists_sitePoint_fiber_nonempty.{u + 1, u} B X.obj X.property) K hK
     (fun T V P q z e emodel =>

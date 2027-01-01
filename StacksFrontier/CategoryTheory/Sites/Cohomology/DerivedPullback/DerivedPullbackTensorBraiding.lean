@@ -49,7 +49,7 @@ attribute [local instance] SheafOfModules.monoidalCategorySheafTensor
   SheafOfModules.symmetricCategorySheafTensor SheafOfModules.monoidalPreadditiveSheafTensor
   CochainComplex.symmetricCategory
 
-variable {X : RingedSite.{c, u, u}} {Y : RingedSite.{c', u, u}}
+variable {X : RingedTopos.{u, c, u}} {Y : RingedTopos.{u, c', u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -98,7 +98,6 @@ theorem pullbackTensorμ_braiding
     ((Stacks.SheafOfModules.pullbackTensorIso f.toModulesHom).app (a, b))
     ((Stacks.SheafOfModules.pullbackTensorIso f.toModulesHom).app (b, a))).1 h
 
-omit [HasSheafify X.J (Type u)] [HasSheafify Y.J (Type u)] in
 /-- **The comparison of total tensor complexes commutes with the Koszul braidings**: the
 tensorator `f^*K ⊗ f^*L ≅ f^*(K ⊗ L)` of Stacks 07A4 carries the Koszul symmetry of the total
 tensor products of complexes to each other. -/
@@ -114,7 +113,6 @@ theorem pullbackTensorComplexμ_braiding
     (fun K L ↦ (pullbackTensorComplexμ f K L).hom)
     (fun K L p q n h ↦ ι_pullbackTensorComplexμ_hom f K L p q n h) K L
 
-omit [HasSheafify X.J (Type u)] [HasSheafify Y.J (Type u)] in
 /-- **The comparison of total tensor complexes of Stacks 07A4 commutes with the Koszul
 braidings**, in the spelling of `pullbackTensorTotalComplexIso`. -/
 theorem pullbackTensorTotalComplexIso_braiding
@@ -129,8 +127,8 @@ end Complexes
 
 section Models
 
-variable (TX : Stacks.SheafOfModules.DerivedTensorProduct.{c, u, u} X)
-  (TY : Stacks.SheafOfModules.DerivedTensorProduct.{c', u, u} Y)
+variable (TX : Stacks.SheafOfModules.DerivedTensorProduct.{c, u, u} X.toRingedSite)
+  (TY : Stacks.SheafOfModules.DerivedTensorProduct.{c', u, u} Y.toRingedSite)
 
 /-- Reassembly of the braiding square of Stacks 07A4 on models, in an arbitrary category so that
 every object is a variable. -/

@@ -144,13 +144,13 @@ lemma DiagonalPoint.exists_hom_of_twist_eq (x : 𝒯) (sP sQ : 𝒮) (hxP : pT.o
       hb := inferInstance
       w := by
         refine Hom.ext' ?_ ?_
-        · change (y.map (𝟙 x) ≫ iQ.hom).a = (iP.hom ≫ (diagonal _).map (iP.inv.a ≫ iQ.hom.a)).a
+        · show (y.map (𝟙 x) ≫ iQ.hom).a = (iP.hom ≫ (diagonal _).map (iP.inv.a ≫ iQ.hom.a)).a
           rw [comp_a, comp_a, Functor.map_id, id_a, diagonal_map_a]
-          change 𝟙 _ ≫ iQ.hom.a = iP.hom.a ≫ iP.inv.a ≫ iQ.hom.a
+          show 𝟙 _ ≫ iQ.hom.a = iP.hom.a ≫ iP.inv.a ≫ iQ.hom.a
           simp
-        · change (y.map (𝟙 x) ≫ iQ.hom).b = (iP.hom ≫ (diagonal _).map (iP.inv.a ≫ iQ.hom.a)).b
+        · show (y.map (𝟙 x) ≫ iQ.hom).b = (iP.hom ≫ (diagonal _).map (iP.inv.a ≫ iQ.hom.a)).b
           rw [comp_b, comp_b, Functor.map_id, id_b, diagonal_map_b]
-          change 𝟙 _ ≫ iQ.hom.b = iP.hom.b ≫ iP.inv.a ≫ iQ.hom.a
+          show 𝟙 _ ≫ iQ.hom.b = iP.hom.b ≫ iP.inv.a ≫ iQ.hom.a
           rw [Category.id_comp]
           exact hb }
   exact ⟨φ, rfl, rfl⟩
@@ -166,9 +166,8 @@ lemma DiagonalPoint.fiber_isThin (x : 𝒯) :
 def DiagonalPoint.fiberTwist {x : 𝒯}
     (P : (fst pT p (structureFunctor p p (𝟭 𝒞) p p) y
       (diagonal (Functor.comp_id p))).Fiber x) : (y.obj x).x ⟶ (y.obj x).y :=
-  eqToHom (congrArg (fun t => (y.obj t).x) (show P.val.x = x from P.property).symm) ≫
-    DiagonalPoint.twist P.val ≫ eqToHom (congrArg (fun t => (y.obj t).y)
-        (show P.val.x = x from P.property))
+  eqToHom (congrArg (fun t => (y.obj t).x) (show P.1.x = x from P.2).symm) ≫
+    DiagonalPoint.twist P.1 ≫ eqToHom (congrArg (fun t => (y.obj t).y) (show P.1.x = x from P.2))
 
 /-- Two objects of a fibre of `𝒯 ×_{y, 𝒮 × 𝒮, Δ} 𝒮 ⟶ 𝒯` with the same twist are isomorphic. -/
 lemma DiagonalPoint.nonempty_iso_of_fiberTwist_eq {x : 𝒯}
@@ -227,13 +226,13 @@ universe u
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (𝒳 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS))
   (V : BigFppfOver B S hS)
-  (y : BigFppfOver B V.left.obj V.left.property ⥤ (CatFiberedInGroupoids.product 𝒳 𝒳).val.obj)
+  (y : BigFppfOver B V.left.1 V.left.2 ⥤ (CatFiberedInGroupoids.product 𝒳 𝒳).val.obj)
 
 /-- The 2-fibre product `𝒴 = 𝒳 ×_{Δ, 𝒳 × 𝒳, y} (Sch/V)_{fppf}` of the proof of Stacks 07Y5, as
 a category over `(Sch/V)_{fppf}` through its projection to the second factor. -/
 abbrev diagonalPointFibre :
     TwoFibreProductOver (Over.map V.hom) 𝒳.val.p (CatFiberedInGroupoids.product 𝒳 𝒳).val.p y
-        (diagonalBasedFunctor B S hS 𝒳).toFunctor ⥤ BigFppfOver B V.left.obj V.left.property :=
+        (diagonalBasedFunctor B S hS 𝒳).toFunctor ⥤ BigFppfOver B V.left.1 V.left.2 :=
   TwoFibreProductOver.fst (Over.map V.hom) 𝒳.val.p (CatFiberedInGroupoids.product 𝒳 𝒳).val.p y
     (diagonalBasedFunctor B S hS 𝒳).toFunctor
 
@@ -261,7 +260,7 @@ theorem small_isoClassPresheaf_diagonalPointFibre :
 
 /-- **The functor `Y` of the proof of Stacks 07Y5**: the presheaf of isomorphism classes of
 `𝒴 = 𝒳 ×_{Δ, 𝒳 × 𝒳, y} (Sch/V)_{fppf}` on `(Sch/V)_{fppf}`, in its `Type u` model. -/
-noncomputable def diagonalPointFunctor : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u :=
+noncomputable def diagonalPointFunctor : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u :=
   letI := (diagonalPointFibre_isFiberedInSetoids hy).isFiberedInGroupoids.isFibered
   letI := small_isoClassPresheaf_diagonalPointFibre hy
   Functor.isoClassPresheafModel.{u} (diagonalPointFibre B S hS 𝒳 V y)
@@ -274,7 +273,7 @@ noncomputable def diagonalPointFibreEquivalenceOver :
   letI := diagonalPointFibre_isFiberedInSetoids hy
   letI := (diagonalPointFibre_isFiberedInSetoids hy).isFiberedInGroupoids.isFibered
   letI := small_isoClassPresheaf_diagonalPointFibre hy
-  isoClassEquivalenceOverModel B V.left.obj V.left.property (diagonalPointFibre B S hS 𝒳 V y)
+  isoClassEquivalenceOverModel B V.left.1 V.left.2 (diagonalPointFibre B S hS 𝒳 V y)
 
 end AlgebraicGeometry.Stack
 

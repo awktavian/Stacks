@@ -162,14 +162,14 @@ iterating the sum of closed subspaces of Stacks 083U.  The offset by one is ther
 sum has no neutral element in the development: `succMultipleClosedSubspaces B S hS X D n` is
 `(n + 1) D`, so that the multiples it produces are exactly the positive ones. -/
 noncomputable def succMultipleClosedSubspaces (X : AlgebraicSpaces B S hS)
-    (D : ClosedSubspaces B S hS X.obj) : ℕ → ClosedSubspaces B S hS X.obj
+    (D : ClosedSubspaces B S hS X.1) : ℕ → ClosedSubspaces B S hS X.1
   | 0 => D
   | n + 1 => sumClosedSubspaces B S hS X (succMultipleClosedSubspaces X D n) D
 
 /-- **A positive multiple of an effective Cartier divisor is an effective Cartier divisor.**
 Induction on the multiple, the inductive step being Stacks 083V. -/
 theorem isEffectiveCartierDivisor_succMultipleClosedSubspaces (X : AlgebraicSpaces B S hS)
-    (D : ClosedSubspaces B S hS X.obj) (hD : IsEffectiveCartierDivisor B S hS X D) (n : ℕ) :
+    (D : ClosedSubspaces B S hS X.1) (hD : IsEffectiveCartierDivisor B S hS X D) (n : ℕ) :
     IsEffectiveCartierDivisor B S hS X (succMultipleClosedSubspaces B S hS X D n) := by
   induction n with
   | zero => exact hD
@@ -189,9 +189,9 @@ theorem exists_isEffectiveCartierDivisor_iso_differenceDivisorSheaf_of_mono
     (L : SheafOfModules.{u} (structureRingSheaf B S hS X))
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property L)
-    (E : ClosedSubspaces B S hS X.obj) (hE : IsEffectiveCartierDivisor B S hS X E)
+    (E : ClosedSubspaces B S hS X.1) (hE : IsEffectiveCartierDivisor B S hS X E)
     (φ : idealSheafOfModules B S hS X E ⟶ L) (hφ : Mono φ) :
-    ∃ (D : ClosedSubspaces B S hS X.obj) (hD : IsEffectiveCartierDivisor B S hS X D),
+    ∃ (D : ClosedSubspaces B S hS X.1) (hD : IsEffectiveCartierDivisor B S hS X D),
       Nonempty (L ≅ differenceDivisorSheaf B S hS X D E hD hE) := by
   have hAinv : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property (associatedInvertibleSheaf B S hS X E hE) :=
@@ -227,7 +227,7 @@ theorem exists_isEffectiveCartierDivisor_iso_differenceDivisorSheaf_of_mono
         (structureCommRings B S hS X) (forget₂ CommRingCat RingCat)
         (structureRingSheaf B S hS X).property⟩).obj L).obj
           (associatedInvertibleSheaf B S hS X E hE)
-    change Mono (twist.unitHomEquiv.symm (twist.unitHomEquiv g))
+    show Mono (twist.unitHomEquiv.symm (twist.unitHomEquiv g))
     exact (congrArg (fun morphism => Mono morphism)
       (twist.unitHomEquiv.symm_apply_apply g)).mpr hg
   obtain ⟨D, hD, ⟨e⟩⟩ :=
@@ -255,20 +255,20 @@ ideal sheaf of `D` acting on `𝒪_X`, for `𝓘_D` quasi-coherent.  On an affin
 chart on which sums are formed the ideal of a sum is the product of the ideals (Stacks 083U), and
 on an affine chart the sections of `𝓘_D^{k + 1} 𝒪_X` are `𝓘_D(V)^{k + 1}`. -/
 theorem definingIdealSheaf_succMultipleClosedSubspaces (X : AlgebraicSpaces B S hS)
-    (D : ClosedSubspaces B S hS X.obj)
+    (D : ClosedSubspaces B S hS X.1)
     (hD : (definingIdealSheaf B S hS X D).toSheafOfModules.IsQuasicoherentOnSite) (k : ℕ) :
     definingIdealSheaf B S hS X (succMultipleClosedSubspaces B S hS X D k) =
       idealPowSubmodule (definingIdealSheaf B S hS X D) (k + 1)
         (SheafOfModules.unit (structureRingSheaf B S hS X)) := by
   have hO : (SheafOfModules.unit (structureRingSheaf B S hS X)).IsQuasicoherentOnSite :=
     SheafOfModules.isQuasicoherentOnSite_unit _
-  have hpow : ∀ (n : ℕ) (A : SmallEtale B S hS X.obj),
-      IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj A) →
+  have hpow : ∀ (n : ℕ) (A : SmallEtale B S hS X.1),
+      IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj A) →
       (idealPowSubmodule (definingIdealSheaf B S hS X D) n
         (SheafOfModules.unit (structureRingSheaf B S hS X))).obj (op A) =
         definingIdealAt B S hS X D (op A) ^ n := by
     intro n A hA
-    refine (chartSubmodule_idealPowSubmodule_eq_of_isQuasicoherentOnSite B S hS X.obj X.property
+    refine (chartSubmodule_idealPowSubmodule_eq_of_isQuasicoherentOnSite B S hS X.1 X.2
       (definingIdealSheaf B S hS X D) n _ hO hD A hA).trans ?_
     exact Ideal.mul_top _
   induction k with
@@ -278,10 +278,10 @@ theorem definingIdealSheaf_succMultipleClosedSubspaces (X : AlgebraicSpaces B S 
   | succ k ih =>
     refine structureSubmodule_ext_of_forall_isAffine_hom B S hS X
       ⟨CostructuredArrow.mk (atlasHom B S hS X), atlasHom_etale B S hS X⟩
-      ((presheafSurjective_iff_isSurjective_yoneda B S hS X.obj X.property _ _).1
+      ((presheafSurjective_iff_isSurjective_yoneda B S hS X.1 X.2 _ _).1
         (atlasHom_surjective B S hS X)) _ _ fun A hA m => ?_
     have : IsAffine ((BigFppfOver.toScheme B S hS).obj A.obj.left) := hA
-    change definingIdealAt B S hS X (sumClosedSubspaces B S hS X
+    show definingIdealAt B S hS X (sumClosedSubspaces B S hS X
       (succMultipleClosedSubspaces B S hS X D k) D) (op A) = _
     refine (definingIdealAt_sumClosedSubspaces_of_isAffine B S hS X _ D A m).trans ?_
     refine Eq.trans ?_ (hpow (k + 1 + 1) A hA).symm
@@ -302,31 +302,27 @@ theorem definingIdealSheaf_succMultipleClosedSubspaces (X : AlgebraicSpaces B S 
 Stacks 07UM the two agree on a deeper `ℐ^{n + m + k}`.  There the composite is a monomorphism,
 hence so is `φ`. -/
 theorem exists_mono_idealPowModule_of_iso (hZ : B.Contains (⊤_ Scheme.{u}))
-    (X : AlgebraicSpaces B S hS) (hN : IsNoetherian B S hS hZ X.obj)
-    (I : IdealSheaves B S hS X.obj X.property) (hI : I.toSheafOfModules.IsQuasicoherentOnSite)
-    (L : Modules.{u, u} B S hS X.obj X.property) (hL : IsCoherent B S hS X.obj X.property L)
+    (X : AlgebraicSpaces B S hS) (hN : IsNoetherian B S hS hZ X.1)
+    (I : IdealSheaves B S hS X.1 X.2) (hI : I.toSheafOfModules.IsQuasicoherentOnSite)
+    (L : Modules.{u, u} B S hS X.1 X.2) (hL : IsCoherent B S hS X.1 X.2 L)
     (θ : (restrictToIdealComplement B S hS X I).obj
         (SheafOfModules.unit
-          ((Stacks.SheafOfModules.Tensor.ringSheaf
-              (smallEtaleRingedSite B S hS X.obj X.property).O))) ≅
+          ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))) ≅
       (restrictToIdealComplement B S hS X I).obj L) :
     ∃ (N : ℕ) (φ : idealPowModule I (N + 1)
         (SheafOfModules.unit
-          ((Stacks.SheafOfModules.Tensor.ringSheaf
-              (smallEtaleRingedSite B S hS X.obj X.property).O))) ⟶ L),
+          ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))) ⟶ L),
       Mono φ := by
-  have : Fact (HasEtaleLocalProperty B S hS X.obj
+  have : Fact (HasEtaleLocalProperty B S hS X.1
       (fun V : Scheme.{u} => IsLocallyNoetherian V)) := ⟨hN.2.2⟩
   set O := SheafOfModules.unit
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
-  have hO : IsCoherent B S hS X.obj X.property O :=
-    isCoherent_structureSheaf B S hS X.obj X.property
+    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+  have hO : IsCoherent B S hS X.1 X.2 O := isCoherent_structureSheaf B S hS X.1 X.2
   have : L.IsQuasicoherentOnSite := hL.toIsQuasicoherentOnSite
   have : O.IsQuasicoherentOnSite := hO.toIsQuasicoherentOnSite
   have hforget : PreservesFilteredColimitsOfSize.{0, 0} (forget AddCommGrpCat.{u + 1}) :=
     preservesSmallestFilteredColimits_of_preservesFilteredColimits _
-  have hext : ∀ (G F : Modules.{u, u} B S hS X.obj X.property) (_ : IsCoherent B S hS X.obj
-      X.property G)
+  have hext : ∀ (G F : Modules.{u, u} B S hS X.1 X.2) (_ : IsCoherent B S hS X.1 X.2 G)
       [F.IsQuasicoherentOnSite]
       (τ : (restrictToIdealComplement B S hS X I).obj G ⟶
         (restrictToIdealComplement B S hS X I).obj F),
@@ -338,7 +334,7 @@ theorem exists_mono_idealPowModule_of_iso (hZ : B.Contains (⊤_ Scheme.{u}))
   obtain ⟨n, φ, hφ⟩ := hext O L hO θ.hom
   obtain ⟨m, χ, hχ⟩ := hext L O hL θ.inv
   -- `φ` carries `ℐ^{n + m}` into `ℐᵐ L`.
-  have hmem : ∀ (W : (SmallEtale B S hS X.obj)ᵒᵖ)
+  have hmem : ∀ (W : (SmallEtale B S hS X.1)ᵒᵖ)
       (z : (idealPowModule I (n + m) O).val.obj W),
       ((idealPowModuleHomOfLE I O (Nat.le_add_right n m) ≫ φ).val.app W).hom z ∈
         (idealPowSubmodule I m L).obj W := fun W z =>
@@ -411,36 +407,36 @@ divisor `D` by Stacks 0847, part (2); so `L ≅ 𝒪_X(D - n D₀)`. -/
 @[stacks 0DMM]
 theorem exists_isEffectiveCartierDivisor_iso_differenceDivisorSheaf
     (X : AlgebraicSpaces B S hS)
-    (separated : IsAbsolutelySeparated B S hS hZ X.obj)
-    (noetherian : IsNoetherian B S hS hZ X.obj)
-    (regular : HasEtaleLocalProperty B S hS X.obj
+    (separated : IsAbsolutelySeparated B S hS hZ X.1)
+    (noetherian : IsNoetherian B S hS hZ X.1)
+    (regular : HasEtaleLocalProperty B S hS X.1
       (fun T : Scheme.{u} => _root_.AlgebraicGeometry.IsRegular T))
     (L : SheafOfModules.{u} (structureRingSheaf B S hS X))
     (invertible : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property L) :
-    ∃ (D D' : ClosedSubspaces B S hS X.obj) (cD : IsEffectiveCartierDivisor B S hS X D)
+    ∃ (D D' : ClosedSubspaces B S hS X.1) (cD : IsEffectiveCartierDivisor B S hS X D)
       (cD' : IsEffectiveCartierDivisor B S hS X D'),
       Nonempty (L ≅ differenceDivisorSheaf B S hS X D D' cD cD') := by
-  have : Fact (HasEtaleLocalProperty B S hS X.obj
+  have : Fact (HasEtaleLocalProperty B S hS X.1
       (fun V : Scheme.{u} => IsLocallyNoetherian V)) := ⟨noetherian.2.2⟩
   -- A dense affine open subspace on which `L` is trivial, and its complementary divisor.
   obtain ⟨C, hCaff, hC, hCdense, s, hs⟩ :=
     exists_denseAffineOpenChart_bijective_smul B S hS hZ X noetherian L invertible
   obtain ⟨D₀, hD₀, hpt⟩ := exists_isEffectiveCartierDivisor_compl_denseAffineOpen' B S hS hZ X
-    separated noetherian regular C.obj.left hCaff C.obj.hom hC hCdense
-  set I : IdealSheaves B S hS X.obj X.property := definingIdealSheaf B S hS X D₀ with hIdef
+    separated noetherian regular C.obj.left hCaff C.1.hom hC hCdense
+  set I : IdealSheaves B S hS X.1 X.2 := definingIdealSheaf B S hS X D₀ with hIdef
   have hIq : I.toSheafOfModules.IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_of_isInvertible B S hS X _ hD₀
   have hsub : idealUnitLocus B S hS X I ⊆
-      Set.range (pointsMap B S hS (yoneda.obj C.obj.left) C.obj.hom) := by
+      Set.range (pointsMap B S hS (yoneda.obj C.obj.left) C.1.hom) := by
     have h1 := range_pointsMap_ι_eq_idealZeroLocus B S hS X D₀
     rw [hpt, idealZeroLocus] at h1
     exact (compl_inj_iff.mp h1).symm.le
   -- The trivialization over `U = X ∖ D₀`.
   have hLq := isQuasicoherentOnSite_of_isInvertible B S hS X L invertible
-  have hLc := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property L hLq
+  have hLc := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 L hLq
   have hθ := isIso_unitHomEquiv_symm_pcSection X I C hC hsub hCaff L hLc s hs
-  have hLcoh : IsCoherent B S hS X.obj X.property L :=
+  have hLcoh : IsCoherent B S hS X.1 X.2 L :=
     isCoherent_of_isInvertible L
       (Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry.{u, u + 1, u} _ _ _ invertible)
   -- It extends to a monomorphism out of a power of the ideal of `D₀`.

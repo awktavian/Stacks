@@ -295,7 +295,7 @@ public noncomputable def pullbackFunctor (F : MorphismOfSchemeFamilies.{u}) :
                       ((pulledBackDatum F E).obj i)).hom) (F.sourceFamily.f j) ≫
                       (pulledBackDatumObjIso F E i).hom.left ≫
                       pullback.fst (E.obj (F.familyHom.s₀ i)).hom (F.familyHom.h₀ i) := by
-                  simp [pulledBackDatumSourceMap]
+                  simp [pulledBackDatumSourceMap, pullback.lift_fst]
                 have hSourceDFst : pulledBackDatumSourceMap F D i j ≫
                     pullback.fst ((D.obj (F.familyHom.s₀ i)).hom ≫
                       F.targetFamily.f (F.familyHom.s₀ i))
@@ -304,7 +304,7 @@ public noncomputable def pullbackFunctor (F : MorphismOfSchemeFamilies.{u}) :
                       ((pulledBackDatum F D).obj i)).hom) (F.sourceFamily.f j) ≫
                       (pulledBackDatumObjIso F D i).hom.left ≫
                       pullback.fst (D.obj (F.familyHom.s₀ i)).hom (F.familyHom.h₀ i) := by
-                  simp [pulledBackDatumSourceMap]
+                  simp [pulledBackDatumSourceMap, pullback.lift_fst]
                 have hqSrcFst : qSrc ≫ pullback.fst
                     ((E.obj (F.familyHom.s₀ i)).hom ≫
                       F.targetFamily.f (F.familyHom.s₀ i))
@@ -313,7 +313,7 @@ public noncomputable def pullbackFunctor (F : MorphismOfSchemeFamilies.{u}) :
                       F.targetFamily.f (F.familyHom.s₀ i))
                       (F.targetFamily.f (F.familyHom.s₀ j)) ≫
                       (φ.hom (F.familyHom.s₀ i)).left := by
-                  simp [qSrc, pullback.map]
+                  simp [qSrc, pullback.map, pullback.lift_fst]
                 calc
                   (pSrc ≫ pulledBackDatumSourceMap F E i j) ≫
                       pullback.fst ((E.obj (F.familyHom.s₀ i)).hom ≫
@@ -371,7 +371,7 @@ public noncomputable def pullbackFunctor (F : MorphismOfSchemeFamilies.{u}) :
                   (pTgt ≫ pulledBackDatumTargetMap F E i j) ≫ _ = pTgt ≫ pullback.fst c.hom
                         ((Over.map (F.sourceFamily.f j)).obj
                           ((pulledBackDatum F E).obj j)).hom ≫ F.familyHom.h₀ i := by
-                    simp [pulledBackDatumTargetMap,
+                    simp [pulledBackDatumTargetMap, pullback.lift_fst,
                       Category.assoc, c]
                   _ = pullback.fst c.hom
                         ((Over.map (F.sourceFamily.f j)).obj
@@ -380,6 +380,7 @@ public noncomputable def pullbackFunctor (F : MorphismOfSchemeFamilies.{u}) :
                       congrArg (fun q ↦ q ≫ F.familyHom.h₀ i) hpTgtFst
                   _ = _ := by
                     simp [qTgt, pulledBackDatumTargetMap, pullback.map,
+                      pullback.lift_fst,
                       Category.assoc, c]
               · have hTargetESnd : pulledBackDatumTargetMap F E i j ≫
                     pullback.snd (F.targetFamily.f (F.familyHom.s₀ i))
@@ -390,7 +391,7 @@ public noncomputable def pullbackFunctor (F : MorphismOfSchemeFamilies.{u}) :
                       (pulledBackDatumObjIso F E j).hom.left ≫
                       pullback.fst (E.obj (F.familyHom.s₀ j)).hom
                         (F.familyHom.h₀ j) := by
-                  simp [pulledBackDatumTargetMap]
+                  simp [pulledBackDatumTargetMap, pullback.lift_snd]
                 have hTargetDSnd : pulledBackDatumTargetMap F D i j ≫
                     pullback.snd (F.targetFamily.f (F.familyHom.s₀ i))
                       ((D.obj (F.familyHom.s₀ j)).hom ≫
@@ -400,7 +401,7 @@ public noncomputable def pullbackFunctor (F : MorphismOfSchemeFamilies.{u}) :
                       (pulledBackDatumObjIso F D j).hom.left ≫
                       pullback.fst (D.obj (F.familyHom.s₀ j)).hom
                         (F.familyHom.h₀ j) := by
-                  simp [pulledBackDatumTargetMap]
+                  simp [pulledBackDatumTargetMap, pullback.lift_snd]
                 have hpTgtSnd' : pTgt ≫
                     pullback.snd (F.sourceFamily.f i)
                       (((pulledBackDatum F E).obj j).hom ≫ F.sourceFamily.f j) =
@@ -415,7 +416,7 @@ public noncomputable def pullbackFunctor (F : MorphismOfSchemeFamilies.{u}) :
                       ((D.obj (F.familyHom.s₀ j)).hom ≫
                         F.targetFamily.f (F.familyHom.s₀ j)) ≫
                       (φ.hom (F.familyHom.s₀ j)).left := by
-                  simp [qTgt, pullback.map]
+                  simp [qTgt, pullback.map, pullback.lift_snd]
                 calc
                   (pTgt ≫ pulledBackDatumTargetMap F E i j) ≫
                       pullback.snd (F.targetFamily.f (F.familyHom.s₀ i))

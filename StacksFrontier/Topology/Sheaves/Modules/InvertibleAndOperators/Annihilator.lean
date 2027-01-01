@@ -79,7 +79,14 @@ universe u v
 namespace Stacks.SheafOfModules
 
 attribute [local implicit_reducible] SheafOfModules.unit PresheafOfModules.unit
-  PresheafOfModules.presheaf
+  PresheafOfModules.presheaf TopCat.Sheaf structureSheafRing ModuleCat.restrictScalars
+
+-- `structureSheafRing X` reduces to `X.presheaf ⋙ forget₂ _ _`, while the `SheafHom` interface
+-- and its `SheafOfModules` indices are stated at `structureSheaf X.sheaf`, that is at
+-- `(sheafCompose _ (forget₂ _ _)).obj X.sheaf`; unfolding `sheafCompose` and `SheafedSpace.sheaf`
+-- is what identifies the two.
+attribute [local instance_reducible] CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf
 
 variable (X : RingedSpace.{u, u})
 variable (F : SheafOfModules.{v} (structureSheafRing X))
@@ -201,7 +208,7 @@ theorem annihilatorSheaf_obj_eq_ker_scalarAction (U : (Opens X.carrier)ᵒᵖ) :
   · apply (H.sectionsEquiv U.unop).injective
     rw [map_zero]
     ext W m
-    change (H.sectionsEquiv U.unop ((scalarAction X F H).val.app U r)).val.app
+    show (H.sectionsEquiv U.unop ((scalarAction X F H).val.app U r)).val.app
       (op (Over.mk W.unop.hom)) m = 0
     convert (scalarAction_component X F H U.unop W.unop.left W.unop.hom.le r m).trans
       (hr (op W.unop.left) W.unop.hom.op m) using 1

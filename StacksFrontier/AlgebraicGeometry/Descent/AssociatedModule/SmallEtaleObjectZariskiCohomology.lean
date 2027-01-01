@@ -330,7 +330,7 @@ public theorem objOpensSectionsInv_comp_objOpensSectionsMap (F : S.Modules)
       (homOfLE (Scheme.Opens.top_le_ι_preimage (U := V) (V := V) le_rfl)).op)
     ((((Scheme.Modules.pullbackPushforwardAdjunction V.ι).unit.app M).app V) s)
   have hu' := ConcreteCategory.congr_hom hu s
-  change (M.presheaf.map _) (((Scheme.Modules.restrictFunctorIsoPullback V.ι).inv.app M).app ⊤
+  show (M.presheaf.map _) (((Scheme.Modules.restrictFunctorIsoPullback V.ι).inv.app M).app ⊤
     (((Stacks.Sites.pullbackCompIso F V.ι (objHom B S hS U) _ rfl).inv.app ⊤)
       (((Stacks.Sites.pullbackCompIso F V.ι (objHom B S hS U) _ rfl).hom.app ⊤)
         (((Scheme.Modules.pullback V.ι).obj M).presheaf.map _
@@ -338,7 +338,7 @@ public theorem objOpensSectionsInv_comp_objOpensSectionsMap (F : S.Modules)
   rw [hpc]
   simp only at hn
   refine (congrArg (ConcreteCategory.hom (M.presheaf.map (eqToIso _).op.hom)) hn).trans ?_
-  change (M.presheaf.map _) ((M.presheaf.map _) (((Scheme.Modules.restrictFunctorIsoPullback
+  show (M.presheaf.map _) ((M.presheaf.map _) (((Scheme.Modules.restrictFunctorIsoPullback
     V.ι).inv.app M).app (V.ι ⁻¹ᵁ V)
       ((((Scheme.Modules.pullbackPushforwardAdjunction V.ι).unit.app M).app V) s))) = s
   refine (congrArg (fun z => (ConcreteCategory.hom (M.presheaf.map (eqToIso
@@ -357,8 +357,6 @@ public theorem objOpensSectionsInv_comp_objOpensSectionsMap (F : S.Modules)
 public theorem objOpensSectionsMap_comp_objOpensSectionsInv (F : S.Modules)
     (V : (objScheme B S hS U).Opens) :
     objOpensSectionsMap B S hS U F V ≫ objOpensSectionsInv B S hS U F V = 𝟙 _ := by
-  have : Mono (objOpensSectionsMap B S hS U F V) :=
-    @IsIso.mono_of_iso _ _ _ _ _ (isIso_objOpensSectionsMap B S hS U F V)
   rw [← cancel_mono (objOpensSectionsMap B S hS U F V), Category.assoc,
     objOpensSectionsInv_comp_objOpensSectionsMap, Category.comp_id, Category.id_comp]
 
@@ -442,7 +440,7 @@ public theorem range_objOpensMap_le (V : (objScheme B S hS U₂).Opens) :
       ((objToSmallEtaleOver B S hS U₁).obj
         ((Opens.map (objMap h).base).obj V)))).obj.hom.hom) ⊆ (V : Set _) := by
   rintro x ⟨y, rfl⟩
-  exact (show ↥((Opens.map (objMap h).base).obj V) from y).property
+  exact (show ↥((Opens.map (objMap h).base).obj V) from y).2
 
 /-- The comparison `h⁻¹(V) ⟶ V` over `U₂`, for an open `V` of the scheme of `U₂`, read in the
 localization of the small étale site at `U₂`. -/
@@ -526,7 +524,7 @@ public theorem objOpensPushforwardSectionsIso_hom_comp_map :
             AddCommGrpCat.{u}).obj (op ⊤)) ≫ (Functor.associator _ _ _).hom) ≫
         (objOpensPushforwardSectionsIso B S hS U₁).hom := by
   ext E : 2
-  change E.obj.map _ ≫ E.obj.map _ = E.obj.map _ ≫ E.obj.map _
+  show E.obj.map _ ≫ E.obj.map _ = E.obj.map _ ≫ E.obj.map _
   exact (E.obj.map_comp _ _).symm.trans
     ((congrArg (fun k => E.obj.map k.op) (comp_objOpensFunctorTopIso_inv h)).trans
       (E.obj.map_comp _ _))
@@ -551,7 +549,7 @@ public theorem rightDerivedSectionsObjOpensPushforwardIso_hom_naturality
   have key := objOpensPushforwardSectionsIso_hom_comp_map (B := B) (S := S) (hS := hS) h
   simp only [rightDerivedSectionsObjOpensPushforwardIso, objOpensCohomologyMap, Iso.trans_hom,
     Iso.app_hom, Stacks.Cohomology.RightDerivedEdgeIso.edgeAppIso_hom, Category.assoc]
-  change _ ≫ (NatTrans.rightDerived (objOpensPushforwardSectionsIso B S hS U₂).hom p).app _ ≫ _ =
+  show _ ≫ (NatTrans.rightDerived (objOpensPushforwardSectionsIso B S hS U₂).hom p).app _ ≫ _ =
     _ ≫ _ ≫ _ ≫ (NatTrans.rightDerived (objOpensPushforwardSectionsIso B S hS U₁).hom p).app _
   have step : NatTrans.rightDerived ((objOpensPushforwardSectionsIso B S hS U₂).hom ≫
       (sheafSections (topology B S hS) AddCommGrpCat.{u}).map h.op) p =
@@ -627,7 +625,7 @@ public theorem objOpensSectionsInv_comp_pullbackSectionsMap (F : S.Modules)
   refine (pullbackSectionHom_pullbackCompIso_congr F _ _ _ hk _ _
     ((Category.assoc _ _ _).trans (congrArg (Scheme.Opens.ι ((Opens.map (objMap h).base).obj V) ≫ ·)
       (objMap_comp_objHom h))) V ⊤ _
-    (fun x _ => x.property)).trans ?_
+    (fun x _ => x.2)).trans ?_
   refine Eq.symm ((congrArg (· ≫ objOpensSectionsInv B S hS U₁ F
     ((Opens.map (objMap h).base).obj V)) hm).trans ?_)
   refine (Category.assoc _ _ _).trans ?_
@@ -666,7 +664,7 @@ public theorem objOpensPushforwardMap_app_comp_associatedModuleIso (F : S.Module
     (objOpensPushforwardAssociatedModuleIso B S hS U₂ F).hom ≫
       (SheafOfModules.toSheaf (objScheme B S hS U₂).ringCatSheaf).map (objModuleMap h F) := by
   refine Sheaf.hom_ext (NatTrans.ext (funext fun V => ?_))
-  change ((associatedModule B S hS).obj F).val.presheaf.map
+  show ((associatedModule B S hS).obj F).val.presheaf.map
       ((objOpensMapNatTrans h).app V.unop).op ≫
       (associatedModulePresheafIso B S hS F).hom.app
         (op ((objOpensFunctor B S hS U₁).obj ((Opens.map (objMap h).base).obj V.unop))) ≫
@@ -676,17 +674,6 @@ public theorem objOpensPushforwardMap_app_comp_associatedModuleIso (F : S.Module
   exact comp_comp_eq_of_comp_eq_of_comp_eq
     (associatedModulePresheafIso_hom_naturality B S hS F ((objOpensMapNatTrans h).app V.unop).op)
     (pullbackSectionsMap_comp_objOpensSectionsMap_objMap h F V.unop)
-
-section ZariskiPullbackMap
-
-/- The Zariski cohomology of the schemes underlying objects of the small étale site is taken at
-the universe of their sites of opens: the diagonal pair spells its instances as the files that use
-`objPullbackCohomologyMap` do. Not file-wide: the first declarations of this file take cohomology
-on the small étale site itself, at a coefficient universe below that site's own universe, where
-the diagonal theorems do not apply. -/
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
 
 /-- **The pullback map on Zariski cohomology attached to a morphism of the small étale site**,
 `Hᵖ(Y₂, f₂^*𝓕) ⟶ Hᵖ(Y₁, f₁^*𝓕)`: the map induced by the `h`-map
@@ -736,12 +723,12 @@ public theorem objCohomologyAssociatedModuleIso_hom_naturality (F : S.Modules)
     (objOpensPushforwardAssociatedModuleIso B S hS U₁ F).inv
   set R₂ := ((sheafSections (Opens.grothendieckTopology ↥(objScheme B S hS U₂))
     AddCommGrpCat.{u}).obj (op ⊤)).rightDerived p
-  change (R₂.map (objOpensPushforwardAssociatedModuleIso B S hS U₂ F).inv ≫
+  show (R₂.map (objOpensPushforwardAssociatedModuleIso B S hS U₂ F).inv ≫
       (rightDerivedSectionsObjOpensPushforwardIso B S hS U₂ _ _ p).hom) ≫ _ =
     (R₂.map ((SheafOfModules.toSheaf (objScheme B S hS U₂).ringCatSheaf).map (objModuleMap h F)) ≫
       _) ≫ _ ≫ (rightDerivedSectionsObjOpensPushforwardIso B S hS U₁ _ _ p).hom
   refine (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) hN).trans ?_)
-  change R₂.map _ ≫ (R₂.map _ ≫ _) ≫ _ = _
+  show R₂.map _ ≫ (R₂.map _ ≫ _) ≫ _ = _
   refine ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ _)
     ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ _) (R₂.map_comp _ _).symm)))).trans ?_
   refine (congrArg (fun t => (R₂.map t ≫ _) ≫ _) hG').trans ?_
@@ -751,8 +738,6 @@ public theorem objCohomologyAssociatedModuleIso_hom_naturality (F : S.Modules)
   refine congrArg (R₂.map ((SheafOfModules.toSheaf (objScheme B S hS U₂).ringCatSheaf).map
     (objModuleMap h F)) ≫ ·) ?_
   exact ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ _) hE)).trans (Category.assoc _ _ _)
-
-end ZariskiPullbackMap
 
 end Functoriality
 

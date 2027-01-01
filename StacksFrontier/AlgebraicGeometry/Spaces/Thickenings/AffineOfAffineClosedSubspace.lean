@@ -81,26 +81,24 @@ of Stacks 07VT). Let `Z ⊆ W` be a closed subspace of an algebraic space over `
 inclusion is surjective on points. If `Z` is affine, then so is `W`. -/
 theorem isAffineSpace_of_isClosedSubspace_of_isSurjective_terminal
     (W : AlgebraicSpaces B (⊤_ Scheme.{u}) B.contains_terminal)
-    (Z : ClosedSubspaces B _ B.contains_terminal W.obj)
-    (hsurj : IsSurjective B _ B.contains_terminal Z.val.ι)
-    (haff : IsAffineSpace B _ B.contains_terminal Z.val.toFunctor) :
-    IsAffineSpace B _ B.contains_terminal W.obj := by
+    (Z : ClosedSubspaces B _ B.contains_terminal W.1)
+    (hsurj : IsSurjective B _ B.contains_terminal Z.1.ι)
+    (haff : IsAffineSpace B _ B.contains_terminal Z.1.toFunctor) :
+    IsAffineSpace B _ B.contains_terminal W.1 := by
   have hZ : B.Contains (⊤_ Scheme.{u}) := B.contains_terminal
-  let Zs : AlgebraicSpaces B _ hZ := ⟨Z.val.toFunctor, Z.property.1⟩
+  let Zs : AlgebraicSpaces B _ hZ := ⟨Z.1.toFunctor, Z.2.1⟩
   let V₀ : SpacesEtale B _ hZ Zs := ⟨Over.mk (𝟙 Zs), fun U φ hφ ↦ hφ⟩
-  have hZqcsep : IsQuasiCompactSeparated B _ hZ hZ Z.val.toFunctor :=
+  have hZqcsep : IsQuasiCompactSeparated B _ hZ hZ Z.1.toFunctor :=
     isQuasiCompactSeparated_of_isAffineSpace B _ hZ hZ Zs V₀ haff
-  have hWqc : IsQuasiCompactSpace B _ hZ W.obj :=
-    IsQuasiCompactSpace.of_isSurjective B _ hZ Z.property.1 W.property hsurj hZqcsep.1
-  have hWsep : IsAbsolutelySeparated B _ hZ hZ W.obj :=
-    isAbsolutelySeparated_of_isSurjective_of_universallyClosed B _ hZ hZ Z.property.1 W.property
-      Z.val.ι hsurj
-      (universallyClosed_of_isClosedImmersion B _ hZ Z.property.1 W.property Z.val.ι
-          Z.property.2) hZqcsep.2
-  have hWqs : IsAbsolutelyQuasiSeparated B _ hZ hZ W.obj :=
-    isAbsolutelyQuasiSeparated_of_isAbsolutelySeparated B _ hZ hZ W.obj hWsep
+  have hWqc : IsQuasiCompactSpace B _ hZ W.1 :=
+    IsQuasiCompactSpace.of_isSurjective B _ hZ Z.2.1 W.2 hsurj hZqcsep.1
+  have hWsep : IsAbsolutelySeparated B _ hZ hZ W.1 :=
+    isAbsolutelySeparated_of_isSurjective_of_universallyClosed B _ hZ hZ Z.2.1 W.2 Z.1.ι hsurj
+      (universallyClosed_of_isClosedImmersion B _ hZ Z.2.1 W.2 Z.1.ι Z.2.2) hZqcsep.2
+  have hWqs : IsAbsolutelyQuasiSeparated B _ hZ hZ W.1 :=
+    isAbsolutelyQuasiSeparated_of_isAbsolutelySeparated B _ hZ hZ W.1 hWsep
   obtain ⟨V, φ, hV, hs, hφe⟩ :=
-    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B _ hZ W.obj W.property).1 hWqc
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B _ hZ W.1 W.2).1 hWqc
   have he := presheaf_etale_of_isEtale B _ hZ hφe
   have : IsAffine ((BigFppfOver.toScheme B _ hZ).obj V) := hV
   have : IsAffine ((BigFppfOver.toScheme B _ hZ).obj (atlasRelation B _ hZ hs)) :=
@@ -112,7 +110,7 @@ theorem isAffineSpace_of_isClosedSubspace_of_isSurjective_terminal
     (⟨∅, by simp⟩ : ApproxIndex B _ hZ he Z) (approxStage B _ hZ he Z)
     (approxStage_antitone B _ hZ he Z) (hinf ▸ haff)
   obtain ⟨n, hn⟩ := exists_chartKer_approxStage_pow_eq_bot B _ hZ he Z hWqs hsurj G
-  have hGsurj : IsSurjective B _ hZ (approxStage B _ hZ he Z G).val.ι :=
+  have hGsurj : IsSurjective B _ hZ (approxStage B _ hZ he Z G).1.ι :=
     isSurjective_of_comp_eq B _ hZ
       (Subfunctor.homOfLe_ι (le_approxStage B _ hZ hs he Z hWqs G)) hsurj
   exact isAffineSpace_of_chartKer_pow_eq_bot W _ φ hs he hV hGsurj hn hGaff
@@ -126,15 +124,15 @@ Viewing everything over `Spec ℤ` (Spaces, Definition 65.16.2) changes neither 
 surjectivity (`AlgebraicGeometry.Space.exists_closedSubspace_viewOverIntegers_of_isSurjective`),
 so this is `AlgebraicGeometry.Space.isAffineSpace_of_isClosedSubspace_of_isSurjective_terminal`. -/
 theorem isAffineSpace_of_isClosedSubspace_of_isSurjective
-    (W : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS W.obj)
-    (hsurj : IsSurjective B S hS Z.val.ι) (haff : IsAffineSpace B S hS Z.val.toFunctor) :
-    IsAffineSpace B S hS W.obj := by
+    (W : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS W.1)
+    (hsurj : IsSurjective B S hS Z.1.ι) (haff : IsAffineSpace B S hS Z.1.toFunctor) :
+    IsAffineSpace B S hS W.1 := by
   have hZ : B.Contains (⊤_ Scheme.{u}) := B.contains_terminal
   obtain ⟨Z', hZ'surj, ⟨e⟩⟩ :=
     exists_closedSubspace_viewOverIntegers_of_isSurjective B S hS W Z hsurj
   let W' : AlgebraicSpaces B (⊤_ Scheme.{u}) hZ :=
-    ⟨viewOverIntegers B S hS hZ W.obj,
-      isAlgebraicSpace_relocalize B (B.obj hS) (B.obj hZ) ⟨terminal.from S⟩ _ W.property⟩
+    ⟨viewOverIntegers B S hS hZ W.1,
+      isAlgebraicSpace_relocalize B (B.obj hS) (B.obj hZ) ⟨terminal.from S⟩ _ W.2⟩
   exact (isAffineSpace_viewOverIntegers_iff B S hS hZ).1
     (isAffineSpace_of_isClosedSubspace_of_isSurjective_terminal B W' Z' hZ'surj
       (((isAffineSpace_viewOverIntegers_iff B S hS hZ).2 haff).of_iso e.symm))
@@ -149,7 +147,7 @@ theorem isAffineSpace_of_isClosedImmersion_of_isSurjective
   have : Mono g := mono_of_isClosedImmersion B S hS g hg
   let Z : ClosedSubspaces B S hS Y :=
     ⟨Subfunctor.range g, isClosedSubspace_range_of_isClosedImmersion B S hS g hX hg⟩
-  have hZsurj : IsSurjective B S hS Z.val.ι :=
+  have hZsurj : IsSurjective B S hS Z.1.ι :=
     isSurjective_of_comp_eq B S hS (Subfunctor.toRange_ι g) hsurj
   exact isAffineSpace_of_isClosedSubspace_of_isSurjective B S hS ⟨Y, hY⟩ Z hZsurj
     (haff.of_iso (rangeIsoOfMono B S hS g))

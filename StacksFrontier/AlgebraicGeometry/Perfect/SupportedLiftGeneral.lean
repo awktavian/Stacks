@@ -102,7 +102,7 @@ theorem isCompact_compl_nested (X : Scheme.{u}) (T : Set X)
       Set (X.toRingedSpace.restrict Z.isOpenEmbedding)) :
       Set ((X.toRingedSpace.restrict Z.isOpenEmbedding).restrict
         (nestedOpenOfLE V Z).isOpenEmbedding))ᶜ) := by
-  change IsCompact (((Subtype.val : ↥(nestedOpenOfLE V Z) → ↥Z) ⁻¹'
+  show IsCompact (((Subtype.val : ↥(nestedOpenOfLE V Z) → ↥Z) ⁻¹'
     ((Subtype.val : ↥Z → X.carrier) ⁻¹' T))ᶜ)
   rw [Topology.IsEmbedding.subtypeVal.isCompact_iff]
   have h1 : (Subtype.val : ↥(nestedOpenOfLE V Z) → ↥Z) ''
@@ -112,12 +112,12 @@ theorem isCompact_compl_nested (X : Scheme.{u}) (T : Set X)
     ext y
     refine ⟨?_, fun hy => ⟨⟨y, hy.2⟩, hy.1, rfl⟩⟩
     rintro ⟨z, hz, rfl⟩
-    exact ⟨hz, z.property⟩
+    exact ⟨hz, z.2⟩
   rw [h1]
-  change IsCompact ((Subtype.val : ↥Z → X.carrier) ⁻¹' (Tᶜ ∩ (V : Set X)))
+  show IsCompact ((Subtype.val : ↥Z → X.carrier) ⁻¹' (Tᶜ ∩ (V : Set X)))
   rw [Topology.IsEmbedding.subtypeVal.isCompact_iff,
     Set.image_preimage_eq_of_subset fun x hx => ⟨⟨x, hVZ hx.2⟩, rfl⟩]
-  exact hTc hV V.is_open'
+  exact hTc hV V.2
 
 /-- **The copies of two opens inside a third meet in the copy of their intersection.** Both sides
 are the preimage of the intersection under the subtype inclusion. -/
@@ -426,7 +426,7 @@ theorem cohomologySupportedOn_derivedPullback_restrictTop (X : Scheme.{u}) (T : 
   have hset : Stacks.Cohomology.SupportedComplexes.closedSubsetPreimage
       (restrictTopIso X).inv (Subtype.val ⁻¹' T) = T := by
     ext x
-    change Subtype.val ((restrictTopIso X).inv.hom.base x) ∈ T ↔ x ∈ T
+    show Subtype.val ((restrictTopIso X).inv.hom.base x) ∈ T ↔ x ∈ T
     rw [show Subtype.val ((restrictTopIso X).inv.hom.base x) = x from
       congrArg (fun φ : X.toRingedSpace ⟶ X.toRingedSpace => φ.hom.base x)
         (restrictTopIso X).inv_hom_id]

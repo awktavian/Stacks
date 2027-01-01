@@ -35,11 +35,6 @@ On a single module, `Lι^*(M[0]) ≅ (ι^*M)[0]`, an isomorphism being étale.
 * [Stacks Project, Tag 07A6](https://stacks.math.columbia.edu/tag/07A6)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory
@@ -49,6 +44,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] HasDerivedCategory.standard
+attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 attribute [local instance] isGrothendieckAbelian_modules
 
@@ -84,12 +80,12 @@ modules. -/
 def derivedModulePushforwardCompPullbackIsoOfIso (ι : X ≅ Y) (q : Y ⟶ Z)
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))) :
     (Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS (ι.hom ≫ q)) :
-        DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
-          DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property)).obj
+        DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
+          DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2)).obj
         ((smallEtaleDerivedModulePullback B S hS ι.hom).obj K) ≅
       (Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS q) :
-        DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) ⥤
-          DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property)).obj K :=
+        DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) ⥤
+          DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2)).obj K :=
   (derivedModulePushforwardCompIso B S hS ι.hom q).app _ ≪≫
     (Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS q)).mapIso
       (((smallEtaleDerivedModulePushforwardIso B S hS ι.hom).app _).symm ≪≫

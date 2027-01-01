@@ -12,8 +12,8 @@ assertion has two halves, which are separately statable:
 
 * *directedness*: the category of those submodules is filtered. Proved, unconditionally on the
   scheme, as `AlgebraicGeometry.finiteTypeQuasicoherentSubobject_isFiltered`
-  (`StacksFrontier/AlgebraicGeometry/ResolutionsAndBounds/FiniteTypeSubobjects.lean`), and
-  registered against the tag by `StacksFrontier/AlgebraicGeometry/AffineSubsheaf/Directedness.lean`.
+  (`StacksFrontier/AlgebraicGeometry/ResolutionsAndBounds/FiniteTypeSubobjects.lean`), and registered
+  against the tag by `StacksFrontier/AlgebraicGeometry/AffineSubsheaf/Directedness.lean`.
 * *the colimit*: the canonical cocone out of that category, with vertex `F`, is colimiting. Until
   this file **no `CategoryTheory.Limits.IsColimit` statement about
   `AlgebraicGeometry.finiteTypeQuasicoherentSubobjectCocone` existed in either tree** — the
@@ -128,8 +128,8 @@ This is the single input of `isColimit_of_affineSections`, and it is where the q
 and quasi-separatedness of [Stacks, Tag 01PG] enter: the submodule it asks for is global while the
 section is given only over one affine open. Its route is [Stacks, Tag 01PF]. -/
 def AffineSections (F : X.Modules) : Prop :=
-  ∀ (U : X.affineOpens) (s : Γ(F, U.val)),
-    ∃ G : FiniteTypeQuasicoherentSubobject F, s ∈ Set.range (G.obj.arrow.app U.val)
+  ∀ (U : X.affineOpens) (s : Γ(F, U.1)),
+    ∃ G : FiniteTypeQuasicoherentSubobject F, s ∈ Set.range (G.obj.arrow.app U.1)
 
 /-- **The colimit assertion of [Stacks, Tag 01PG], from the affine sections statement alone.** A
 quasi-coherent `𝒪_X`-module is the colimit of its finite type quasi-coherent submodules, with the

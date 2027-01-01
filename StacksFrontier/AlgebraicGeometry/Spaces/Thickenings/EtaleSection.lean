@@ -94,9 +94,9 @@ theorem existsUnique_section_of_isThickening
   have hle : Subfunctor.range σ' ≤ G.preimage p := by
     intro T x hx
     obtain ⟨y, rfl⟩ := hx
-    change p.app T (σ'.app T y) ∈ G.obj T
+    show p.app T (σ'.app T y) ∈ G.obj T
     rw [hσapp T y]
-    exact y.property
+    exact y.2
   have hsι : Subfunctor.lift σ' hle ≫ (G.preimage p).ι = σ' := Subfunctor.lift_ι _ _
   have hsfp : Subfunctor.lift σ' hle ≫ G.fromPreimage p = 𝟙 G.toFunctor := by
     ext T y
@@ -140,8 +140,6 @@ theorem existsUnique_section_of_isThickening
   have hw : ((Subfunctor.range (Subfunctor.lift σ' hle)).ι ≫ G.fromPreimage p) ≫ G.ι =
       a ≫ Z.ι ≫ p := hpaste.w.symm
   have hrestrict : G.ι ≫ inv (Z.ι ≫ p) ≫ Z.ι = σ' := by
-    have _ : Epi ((Subfunctor.range (Subfunctor.lift σ' hle)).ι ≫ G.fromPreimage p) :=
-      IsIso.epi_of_iso _
     rw [← cancel_epi ((Subfunctor.range (Subfunctor.lift σ' hle)).ι ≫ G.fromPreimage p),
       ← Category.assoc, hw, Category.assoc, IsIso.hom_inv_id_assoc, hsq.w, hπeq,
       ← cancel_epi (Subfunctor.toRange (Subfunctor.lift σ' hle)), IsIso.hom_inv_id_assoc,
@@ -165,7 +163,7 @@ theorem existsUnique_section_of_isThickening
     · rintro ⟨y, hy⟩
       have hyG : y ∈ G.obj T := by
         rw [← hσpapp T y, hy]
-        exact x.property
+        exact x.2
       refine ⟨(⟨y, hyG⟩ : G.toFunctor.obj T), Subtype.ext ?_⟩
       exact (hσapp' T (⟨y, hyG⟩ : G.toFunctor.obj T)).symm.trans hy
     · rintro ⟨g, rfl⟩
@@ -183,7 +181,7 @@ theorem bijective_restrict_section_of_isThickening
     {G : Subfunctor U} (hG : IsThickening B S hS ⟨U, hU⟩ G)
     {p : W ⟶ U} (hp : IsEtale B S hS p) :
     Function.Bijective (fun σ : {σ : U ⟶ W // σ ≫ p = 𝟙 U} ↦
-      (⟨G.ι ≫ σ.val, by rw [Category.assoc, σ.property, Category.comp_id]⟩ :
+      (⟨G.ι ≫ σ.1, by rw [Category.assoc, σ.2, Category.comp_id]⟩ :
         {σ' : G.toFunctor ⟶ W // σ' ≫ p = G.ι})) := by
   constructor
   · rintro ⟨σ₁, h₁⟩ ⟨σ₂, h₂⟩ hres

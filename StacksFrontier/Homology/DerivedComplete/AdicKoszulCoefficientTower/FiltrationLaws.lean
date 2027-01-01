@@ -2,7 +2,6 @@ module
 
 public import StacksFrontier.Homology.DerivedComplete.AdicKoszulCoefficientTower.Formulas
 import all StacksFrontier.Homology.DerivedComplete.AdicKoszulCoefficientTower.Formulas
-import StacksFrontier.Algebra.Homology.Embedding.StupidTruncHomology
 import Mathlib
 import all Mathlib.CategoryTheory.Limits.HasLimits
 
@@ -124,6 +123,7 @@ private theorem hom_f_eqToHom {K L : CochainComplex (ModuleCat.{v} A) ℤ}
   subst j
   simp
 
+set_option backward.isDefEq.respectTransparency false in
 private theorem coefficientKoszulUnitTerm_naturality {r : ℕ}
     {K L : CochainComplex (ModuleCat.{v} A) ℤ} (g : K ⟶ L) (t : ℤ) :
     g.f t ≫ coefficientKoszulUnitTerm (r := r) L t =
@@ -227,10 +227,11 @@ private theorem filtration_exhaustive {r : ℕ} {f : Fin r → A} (h : FormulaLa
     omega
   have hcomp (t : ℤ) :
       IsIso ((((h.inclusion none (some p) trivial).app K).app ⟨n⟩).f t) := by
-    change IsIso (termProjection (r := r) (some p) K t ≫ 𝟙 (coefficientKoszulTerm K t))
+    show IsIso (termProjection (r := r) (some p) K t ≫ 𝟙 (coefficientKoszulTerm K t))
     simpa only [Category.comp_id] using hterm t
   exact HomologicalComplex.Hom.isIso_of_components _
 
+set_option backward.isDefEq.respectTransparency false in
 private theorem coefficientKoszulDifferential_naturality {r : ℕ} (f : Fin r → A)
     (n : ℕ) {K L : CochainComplex (ModuleCat.{v} A) ℤ} (g : K ⟶ L) (t : ℤ) :
     coefficientMapTerm (r := r) g t ≫ coefficientKoszulDifferential f n L t =
@@ -246,10 +247,10 @@ private theorem coefficientKoszulDifferential_naturality {r : ℕ} (f : Fin r �
     intro i _
     congr 1
     exact LinearMap.congr_fun (congrArg ModuleCat.Hom.hom
-      (hom_f_eqToHom g (t + (insert i.val S).card) (t + 1 + S.card) (by
-        rw [Finset.card_insert_of_notMem i.property]
+      (hom_f_eqToHom g (t + (insert i.1 S).card) (t + 1 + S.card) (by
+        rw [Finset.card_insert_of_notMem i.2]
         push_cast
-        omega))) (x (insert i.val S))
+        omega))) (x (insert i.1 S))
 
 private theorem termProjection_apply_eq_zero {r : ℕ} (p : Option ℤ)
     (K : CochainComplex (ModuleCat.{v} A) ℤ) (t : ℤ) (S : Finset (Fin r))
@@ -275,6 +276,7 @@ private theorem cutoffLE_card_mono {r : ℕ} (p : Option ℤ) {S T : Finset (Fin
   dsimp [CutoffLE]
   exact neg_le_neg (Int.ofNat_le.mpr (Finset.card_le_card hST))
 
+set_option backward.isDefEq.respectTransparency false in
 private theorem coefficientKoszulDifferential_projection_eq_zero {r : ℕ} (f : Fin r → A)
     (p : Option ℤ) (n : ℕ) (K : CochainComplex (ModuleCat.{v} A) ℤ) (t : ℤ)
     (S : Finset (Fin r)) (hS : ¬ CutoffLE p (some (-(S.card : ℤ))))
@@ -286,7 +288,7 @@ private theorem coefficientKoszulDifferential_projection_eq_zero {r : ℕ} (f : 
   rw [termProjection_apply_eq_zero p K t S hS x, map_zero, zero_add]
   apply Finset.sum_eq_zero
   intro i _
-  rw [termProjection_apply_eq_zero p K t (insert i.val S)
+  rw [termProjection_apply_eq_zero p K t (insert i.1 S)
     (fun hT ↦ hS (cutoffLE_card_mono p (Finset.subset_insert _ _) hT)) x,
     map_zero, smul_zero]
 
@@ -308,7 +310,7 @@ private theorem filteredDifferential_projection {r : ℕ} (f : Fin r → A) (p :
     simp only [filteredDifferential, eqToHom_refl, Category.comp_id,
       termProjection_none, termSection_none, Category.id_comp]
     refine hom_ext_pi fun x S ↦ ?_
-    change ((termSection p K (i + 1) ≫ termProjection p K (i + 1)).hom
+    show ((termSection p K (i + 1) ≫ termProjection p K (i + 1)).hom
       ((coefficientKoszulDifferential f n K i).hom ((termProjection p K i).hom x))) S = _
     rw [termSection_projection_apply]
     split_ifs with hS
@@ -331,8 +333,9 @@ private theorem coefficientKoszulUnitTerm_apply_of_ne {r : ℕ}
 private theorem coefficientKoszulUnitTerm_apply_insert {r : ℕ}
     (K : CochainComplex (ModuleCat.{v} A) ℤ) (t : ℤ) (S : Finset (Fin r))
     (i : Fin r) (x : K.X t) : (coefficientKoszulUnitTerm K t).hom x (insert i S) = 0 :=
-  coefficientKoszulUnitTerm_apply_of_ne K t (insert i S) (Finset.insert_nonempty _ _).ne_empty x
+  coefficientKoszulUnitTerm_apply_of_ne K t (insert i S) (Finset.insert_ne_empty _ _) x
 
+set_option backward.isDefEq.respectTransparency false in
 private theorem coefficientKoszulUnitTerm_differential {r : ℕ} (f : Fin r → A) (n : ℕ)
     (K : CochainComplex (ModuleCat.{v} A) ℤ) (t : ℤ) :
     coefficientKoszulUnitTerm (r := r) K t ≫ coefficientKoszulDifferential f n K t =
@@ -346,7 +349,7 @@ private theorem coefficientKoszulUnitTerm_differential {r : ℕ} (f : Fin r → 
   · apply add_eq_left.mpr
     apply Finset.sum_eq_zero
     intro i _
-    rw [coefficientKoszulUnitTerm_apply_insert K t S i.val x, map_zero, smul_zero]
+    rw [coefficientKoszulUnitTerm_apply_insert K t S i.1 x, map_zero, smul_zero]
   by_cases hS : S = ∅
   · subst S
     exact LinearMap.congr_fun (congrArg ModuleCat.Hom.hom
@@ -380,12 +383,13 @@ private theorem filtrationInclusionTerm_comm {r : ℕ} (f : Fin r → A) (p q : 
     filtrationInclusionTerm_projection p q hpq]
   simp only [← Category.assoc, filtrationInclusionTerm_projection p q hpq]
 
+set_option backward.isDefEq.respectTransparency false in
 private theorem filteredUnitTerm_projection {r : ℕ} (p : Option ℤ)
     (hp : CutoffLE p (some 0)) (K : CochainComplex (ModuleCat.{v} A) ℤ) (t : ℤ) :
     filteredUnitTerm (r := r) p K t ≫ termProjection p K t = coefficientKoszulUnitTerm K t := by
   classical
   refine hom_ext_pi fun x S ↦ ?_
-  change ((termSection p K t ≫ termProjection p K t).hom
+  show ((termSection p K t ≫ termProjection p K t).hom
     ((coefficientKoszulUnitTerm (r := r) K t).hom x)) S = _
   rw [termSection_projection_apply]
   split_ifs with hS
@@ -422,7 +426,7 @@ private theorem augmentation_factor {r : ℕ} {f : Fin r → A} (h : FormulaLaws
       (((h.augmentation none).app ⟨n⟩).app K) := by
   apply HomologicalComplex.hom_ext
   intro t
-  change filteredUnitTerm (r := r) (some 0) K t ≫
+  show filteredUnitTerm (r := r) (some 0) K t ≫
       (termProjection (some 0) K t ≫ termSection none K t) =
     coefficientKoszulUnitTerm K t ≫ termSection none K t
   rw [← Category.assoc, filteredUnitTerm_projection (some 0) (le_refl 0)]
@@ -438,6 +442,7 @@ private theorem koszulTransition_coefficient {r : ℕ} (f : Fin r → A)
   rw [Finset.prod_insert hi, ← he]
   ring
 
+set_option backward.isDefEq.respectTransparency false in
 private theorem coefficientKoszulTransitionTerm_comm {r : ℕ} (f : Fin r → A)
     (m n : ℕ) (hmn : n ≤ m) (K : CochainComplex (ModuleCat.{v} A) ℤ) (t : ℤ) :
     coefficientKoszulTransitionTerm f m n K t ≫ coefficientKoszulDifferential f n K t =
@@ -449,7 +454,7 @@ private theorem coefficientKoszulTransitionTerm_comm {r : ℕ} (f : Fin r → A)
   congr 1
   apply Finset.sum_congr rfl
   intro i _
-  rw [koszulTransition_coefficient f m n hmn S i.val i.property]
+  rw [koszulTransition_coefficient f m n hmn S i.1 i.2]
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem filteredTransitionTerm_comm {r : ℕ} (f : Fin r → A) (p : Option ℤ)
@@ -476,6 +481,7 @@ private theorem termProjection_proj_eq_zero {r : ℕ} (p : Option ℤ)
   intro x
   exact termProjection_apply_eq_zero p K t S hS x
 
+set_option backward.isDefEq.respectTransparency false in
 private theorem gradedComponentTerm_vanish {r : ℕ} (p : ℤ) (hp : p ≤ 0)
     (K : CochainComplex (ModuleCat.{v} A) ℤ) (S : KoszulBasis r p.natAbs) (t : ℤ) :
     filtrationInclusionTerm (r := r) (some p) (some (p + 1)) K t ≫
@@ -488,6 +494,30 @@ private theorem gradedComponentTerm_vanish {r : ℕ} (p : ℤ) (hp : p ≤ 0)
     filtrationInclusionTerm_projection (some p) (some (p + 1)) hcut,
     termProjection_proj_eq_zero (some (p + 1)) K t S.val hS, zero_comp, smul_zero]
 
+private theorem stupidTrunc_d_eq {ι κ : Type*} {c : ComplexShape ι} {c' : ComplexShape κ}
+    {C : Type*} [Category C] [HasZeroMorphisms C] [HasZeroObject C]
+    (K : HomologicalComplex C c') (e : c.Embedding c') [e.IsRelIff]
+    {i j : ι} {i' j' : κ} (hi : e.f i = i') (hj : e.f j = j') :
+    (K.stupidTrunc e).d i' j' = (K.stupidTruncXIso e hi).hom ≫ K.d i' j' ≫
+      (K.stupidTruncXIso e hj).inv := by
+  subst i'
+  subst j'
+  show ((K.restriction e).extend e).d (e.f i) (e.f j) =
+    (((K.restriction e).extendXIso e rfl).hom ≫ 𝟙 ((K.restriction e).X i)) ≫
+      (K.restriction e).d i j ≫
+        (𝟙 ((K.restriction e).X j) ≫ ((K.restriction e).extendXIso e rfl).inv)
+  rw [Category.comp_id, Category.id_comp]
+  exact HomologicalComplex.extend_d_eq (K.restriction e) e rfl rfl
+
+
+private theorem stupidTrunc_isZero_X (K : CochainComplex (ModuleCat.{v} A) ℤ)
+    (p j : ℤ) (h : j < p) : IsZero ((K.stupidTrunc (ComplexShape.embeddingUpIntGE p)).X j) := by
+  apply HomologicalComplex.isZero_stupidTrunc_X
+  intro i
+  show p + (i : ℤ) ≠ j
+  omega
+
+set_option backward.isDefEq.respectTransparency false in
 private theorem stupidTruncProjection_comm (K : CochainComplex (ModuleCat.{v} A) ℤ)
     (p i j : ℤ) :
     stupidTruncProjection K p i ≫ K.d i j =
@@ -496,23 +526,23 @@ private theorem stupidTruncProjection_comm (K : CochainComplex (ModuleCat.{v} A)
   · by_cases hpi : p ≤ i
     · have hpj : p ≤ j := by omega
       have hi : (ComplexShape.embeddingUpIntGE p).f (i - p).toNat = i := by
-        change p + ((i - p).toNat : ℤ) = i
+        show p + ((i - p).toNat : ℤ) = i
         rw [Int.toNat_of_nonneg (by omega)]
         omega
       have hj : (ComplexShape.embeddingUpIntGE p).f (j - p).toNat = j := by
-        change p + ((j - p).toNat : ℤ) = j
+        show p + ((j - p).toNat : ℤ) = j
         rw [Int.toNat_of_nonneg (by omega)]
         omega
-      rw [K.stupidTrunc_d_eq _ hi hj]
+      rw [stupidTrunc_d_eq K _ hi hj]
       simp [stupidTruncProjection, hpi, hpj, Category.assoc]
-    · exact (K.isZero_X_stupidTrunc_embeddingUpIntGE p i (lt_of_not_ge hpi)).eq_of_src _ _
+    · exact (stupidTrunc_isZero_X K p i (lt_of_not_ge hpi)).eq_of_src _ _
   · rw [K.shape i j hij, (K.stupidTrunc _).shape i j hij, comp_zero, zero_comp]
 
 private theorem stupidTruncProjection_section (K : CochainComplex (ModuleCat.{v} A) ℤ)
     (p j : ℤ) : stupidTruncProjection K p j ≫ stupidTruncSection K p j = 𝟙 _ := by
   by_cases hpj : p ≤ j
   · simp [stupidTruncProjection, stupidTruncSection, hpj]
-  · exact (K.isZero_X_stupidTrunc_embeddingUpIntGE p j (lt_of_not_ge hpj)).eq_of_src _ _
+  · exact (stupidTrunc_isZero_X K p j (lt_of_not_ge hpj)).eq_of_src _ _
 
 private theorem stupidTruncSection_projection_of_le (K : CochainComplex (ModuleCat.{v} A) ℤ)
     (p j : ℤ) (hpj : p ≤ j) :
@@ -531,7 +561,7 @@ private theorem stupidTruncInclusion_projection (K : CochainComplex (ModuleCat.{
       stupidTruncProjection K q j := by
   by_cases hpj : p ≤ j
   · rw [stupidTruncSection_projection_of_le K p j hpj, Category.comp_id]
-  · exact (K.isZero_X_stupidTrunc_embeddingUpIntGE q j (by omega)).eq_of_src _ _
+  · exact (stupidTrunc_isZero_X K q j (by omega)).eq_of_src _ _
 
 private theorem stupidTruncInclusion_comm (K : CochainComplex (ModuleCat.{v} A) ℤ)
     (p q i j : ℤ) (hpq : p ≤ q) :
@@ -557,7 +587,7 @@ private theorem standardKoszulInclusionTerm_comm {r : ℕ} (f : Fin r → A)
     | none => simp [standardKoszulInclusionTerm, standardKoszulProjectionTerm,
         standardKoszulSectionTerm]
     | some q =>
-      change (stupidTruncProjection (standardKoszulStage f none n) q i ≫ 𝟙 _) ≫ _ =
+      show (stupidTruncProjection (standardKoszulStage f none n) q i ≫ 𝟙 _) ≫ _ =
         _ ≫ (stupidTruncProjection (standardKoszulStage f none n) q j ≫ 𝟙 _)
       rw [Category.comp_id, Category.comp_id]
       exact stupidTruncProjection_comm (standardKoszulStage f none n) q i j
@@ -584,6 +614,7 @@ private theorem coefficientKoszulUnitTerm_retraction {r : ℕ}
     (show K.X (t + 0) = K.X t by rw [add_zero]))
   exact LinearMap.congr_fun h x
 
+set_option backward.isDefEq.respectTransparency false in
 private theorem termProjection_unitRetraction_unit {r : ℕ}
     (K : CochainComplex (ModuleCat.{v} A) ℤ) (t : ℤ) :
     termProjection (r := r) (some 0) K t ≫ coefficientKoszulUnitRetractionTerm K t ≫
@@ -596,12 +627,12 @@ private theorem termProjection_unitRetraction_unit {r : ℕ}
       (show K.X (t + 0) = K.X t by rw [add_zero])
       (show K.X t = K.X (t + 0) by rw [add_zero]))
     exact LinearMap.congr_fun h ((termProjection (some 0) K t).hom x ∅)
-  · change (coefficientKoszulUnitTerm K t).hom _ S = _
+  · show (coefficientKoszulUnitTerm K t).hom _ S = _
     rw [coefficientKoszulUnitTerm_apply_of_ne K t S hS]
     symm
     apply termProjection_apply_eq_zero
     dsimp [CutoffLE]
-    have := Finset.card_pos.mpr (Finset.ne_empty_iff_nonempty.mp hS)
+    have := Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hS)
     omega
 
 private theorem filteredUnitTerm_zero_isIso {r : ℕ}
@@ -631,6 +662,7 @@ private theorem coefficientMapTerm_proj {r : ℕ}
     coefficientMapTerm g t ≫ ModuleCat.ofHom (LinearMap.proj S) =
       ModuleCat.ofHom (LinearMap.proj S) ≫ g.f (t + S.card) := rfl
 
+set_option backward.isDefEq.respectTransparency false in
 private theorem gradedComponentTerm_naturality {r : ℕ} (p : ℤ) (hp : p ≤ 0)
     {K L : CochainComplex (ModuleCat.{v} A) ℤ} (g : K ⟶ L)
     (S : KoszulBasis r p.natAbs) (t : ℤ) :
@@ -654,12 +686,12 @@ private theorem graded_naturality {r : ℕ} {f : Fin r → A} (h : FormulaLaws.{
       h.gradedProjection p hp n K ≫ (coefficientKoszulGradedPiece (A := A) r p).map g := by
   apply Limits.Pi.hom_ext
   intro S
-  simp only [Category.assoc, FormulaLaws.gradedProjection, Limits.Pi.lift_comp_π]
-  change _ = h.gradedProjection p hp n K ≫
+  simp only [Category.assoc, FormulaLaws.gradedProjection, Limits.Pi.lift_π]
+  show _ = h.gradedProjection p hp n K ≫
     (Limits.Pi.map (fun _ : KoszulBasis r p.natAbs ↦
       (shiftFunctor (CochainComplex (ModuleCat.{v} A) ℤ) (-p)).map g)) ≫
         Limits.Pi.π (fun _ : KoszulBasis r p.natAbs ↦ L⟦-p⟧) S
-  rw [Limits.Pi.map_π, ← Category.assoc, FormulaLaws.gradedProjection, Limits.Pi.lift_comp_π]
+  rw [Limits.Pi.map_π, ← Category.assoc, FormulaLaws.gradedProjection, Limits.Pi.lift_π]
   exact HomologicalComplex.hom_ext _ _ (gradedComponentTerm_naturality p hp g S)
 
 private theorem coefficientKoszulTransitionTerm_proj {r : ℕ} (f : Fin r → A)
@@ -667,6 +699,7 @@ private theorem coefficientKoszulTransitionTerm_proj {r : ℕ} (f : Fin r → A)
     coefficientKoszulTransitionTerm f m n K t ≫ ModuleCat.ofHom (LinearMap.proj S) =
       ModuleCat.ofHom (LinearMap.proj S) ≫ ((∏ i ∈ S, f i ^ (m - n)) • 𝟙 (K.X (t + S.card))) := rfl
 
+set_option backward.isDefEq.respectTransparency false in
 private theorem gradedComponentTerm_transition {r : ℕ} (f : Fin r → A)
     (p : ℤ) (hp : p ≤ 0) (n : ℕ) (K : CochainComplex (ModuleCat.{v} A) ℤ)
     (S : KoszulBasis r p.natAbs) (t : ℤ) :
@@ -688,8 +721,8 @@ private theorem graded_transition {r : ℕ} {f : Fin r → A} (h : FormulaLaws.{
   apply Limits.Pi.hom_ext
   intro S
   simp only [Category.assoc, coefficientKoszulGradedTransition, Limits.Pi.map_π,
-    FormulaLaws.gradedProjection, Limits.Pi.lift_comp_π]
-  rw [← Category.assoc, Limits.Pi.lift_comp_π]
+    FormulaLaws.gradedProjection, Limits.Pi.lift_π]
+  rw [← Category.assoc, Limits.Pi.lift_π]
   exact HomologicalComplex.hom_ext _ _ (gradedComponentTerm_transition f p hp n K S)
 
 
@@ -712,7 +745,7 @@ private theorem filteredDifferential_proj {r : ℕ} (f : Fin r → A) (p : ℤ) 
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro x
-    change (coefficientKoszulDifferential f n K i).hom
+    show (coefficientKoszulDifferential f n K i).hom
       ((termProjection (some p) K i).hom x) S.val = _
     dsimp only [coefficientKoszulDifferential, ModuleCat.hom_ofHom, LinearMap.coe_mk, AddHom.coe_mk]
     apply add_eq_left.mpr
@@ -725,7 +758,7 @@ private theorem filteredDifferential_proj {r : ℕ} (f : Fin r → A) (p : ℤ) 
     rw [termProjection_apply_eq_zero (some p) K i (insert a.val S.val) hcut x,
       map_zero, smul_zero]
   · rw [K.shape (i + S.val.card) (j + S.val.card) (by
-      change ¬ (i + S.val.card) + 1 = j + S.val.card
+      show ¬ (i + S.val.card) + 1 = j + S.val.card
       omega)]
     simp only [filteredDifferential, dite_eq_right hij, comp_zero, zero_comp]
 
@@ -733,10 +766,11 @@ private theorem shiftFunctorObjXIso_inv_d (K : CochainComplex (ModuleCat.{v} A) 
     (s i j a b : ℤ) (ha : a = i + s) (hb : b = j + s) :
     (CochainComplex.shiftFunctorObjXIso K s i a ha).inv ≫ (K⟦s⟧).d i j =
       s.negOnePow • (K.d a b ≫ (CochainComplex.shiftFunctorObjXIso K s j b hb).inv) := by
-  change eqToHom (congrArg K.X ha) ≫ (s.negOnePow • K.d (i + s) (j + s)) =
+  show eqToHom (congrArg K.X ha) ≫ (s.negOnePow • K.d (i + s) (j + s)) =
     s.negOnePow • (K.d a b ≫ eqToHom (congrArg K.X hb))
   rw [Linear.comp_units_smul, eqToHom_d K a (i + s) b (j + s) ha hb]
 
+set_option backward.isDefEq.respectTransparency false in
 private theorem gradedComponentTerm_comm {r : ℕ} (f : Fin r → A) (p : ℤ) (hp : p ≤ 0)
     (K : CochainComplex (ModuleCat.{v} A) ℤ) (S : KoszulBasis r p.natAbs)
     (n : ℕ) (i j : ℤ) :

@@ -104,11 +104,9 @@ The internal Hom complex of [Stacks, Tag 0A8Z] is produced by `Classical.choice`
 and differential are opaque; everything below goes through the characterising data
 `AlgebraicGeometry.RingedSite.SheafHomComplex.sectionsIso` and the product description
 `AlgebraicGeometry.RingedSite.homDegreeProjection` of
-`HomComplexOfAStrictlyPerfectComplex.lean` in
-`StacksFrontier/CategoryTheory/Sites/Cohomology/StrictlyPerfect/`. The proof of
-`d_comp_homDegreeProjection` is the pattern of `AlgebraicGeometry.RingedSite.homUnitEvaluation_d` of
-`StacksFrontier/CategoryTheory/Sites/Cohomology/StrictlyPerfect/InternalHomUnitSource.lean`: the
-cochain identity `CochainComplex.HomComplex.δ_v` is stated once for an arbitrary cochain and
+`StacksFrontier/CategoryTheory/Sites/Cohomology/StrictlyPerfect/HomComplexOfAStrictlyPerfectComplex.lean`. The proof of `d_comp_homDegreeProjection` is the
+pattern of `AlgebraicGeometry.RingedSite.homUnitEvaluation_d` of `StacksFrontier/CategoryTheory/Sites/Cohomology/StrictlyPerfect/InternalHomUnitSource.lean`:
+the cochain identity `CochainComplex.HomComplex.δ_v` is stated once for an arbitrary cochain and
 then applied with `congrArg`, rather than rewritten in a goal that mentions a section of an
 opaque term — such a goal is not type-correct at `implicit` transparency, so no `rw` can touch
 it.
@@ -131,9 +129,8 @@ inside the proof: `koszulDualTermIso_d` and `koszulDualComplexIsoAt_d` are the t
 The four `.val`-level lemmas `zsmul_val₀`, `units_zsmul_val₀`, `add_val_app_apply₀` and
 `units_zsmul_val_app_apply₀` restate for an arbitrary sheaf of rings what
 `StacksFrontier/CategoryTheory/Sites/Cohomology/InternalHom/HomComplex.lean` and
-`StacksFrontier/CategoryTheory/Sites/Cohomology/InternalHom/EvaluatingSections.lean` prove
-`private`ly or only in the slice spelling; a `private` declaration cannot be named from another
-module, and the cochain components of the internal Hom
+`StacksFrontier/CategoryTheory/Sites/Cohomology/InternalHom/EvaluatingSections.lean` prove `private`ly or only in the slice spelling; a `private`
+declaration cannot be named from another module, and the cochain components of the internal Hom
 complex live over the slice site, so the slice-only versions do not apply.
 
 ## References
@@ -235,7 +232,6 @@ variable (X : RingedSite.{u, u, u})
   [HasSheafify X.J AddCommGrpCat.{u}]
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- A sum of morphisms of sheaves of modules acts on sections by addition. -/
 theorem add_val_app_apply₀ {A B : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)}
     (f g : A ⟶ B)
@@ -243,7 +239,6 @@ theorem add_val_app_apply₀ {A B : SheafOfModules.{u} (Stacks.SheafOfModules.Te
     (f + g).val.app W x = f.val.app W x + g.val.app W x := by
   with_unfolding_all rfl
 
-omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- A unit multiple of a morphism of sheaves of modules acts on sections by scaling. -/
 theorem units_zsmul_val_app_apply₀
     {A B : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)} (f : A ⟶ B) (c : ℤˣ)
@@ -251,7 +246,6 @@ theorem units_zsmul_val_app_apply₀
     (c • f).val.app W x = c • (f.val.app W x) :=
   zsmul_val_app_apply (c : ℤ) f W x
 
-omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- Precomposition on internal Hom sheaves, on a section. -/
 theorem internalHomPre_val_app_apply
     {A B C : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)} (g : A ⟶ B)
@@ -260,7 +254,6 @@ theorem internalHomPre_val_app_apply
       ((SheafOfModules.overFunctor
         (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U).map g).val ≫ a := rfl
 
-omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- Precomposition on internal Hom sheaves, evaluated on a local section. -/
 theorem internalHomPre_val_app_app_apply
     {A B C : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)} (g : A ⟶ B)
@@ -271,7 +264,6 @@ theorem internalHomPre_val_app_app_apply
       (a.app W) ((((SheafOfModules.overFunctor
         (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U).map g).val.app W) y) := rfl
 
-omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- Postcomposition on internal Hom sheaves, on a section. -/
 theorem internalHomPost_val_app_eq_comp
     {A B C : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)} (g : B ⟶ C)
@@ -284,7 +276,7 @@ theorem internalHomPost_val_app_eq_comp
 theorem zsmul_val₀ {C₀ : Type*} [Category C₀] {J : GrothendieckTopology C₀}
     {R : Sheaf J RingCat.{w}} {A B : SheafOfModules.{m} R} (c : ℤ) (f : A ⟶ B) :
     (c • f).val = c • f.val := by
-  change (SheafOfModules.forget R).map (c • f) = _
+  show (SheafOfModules.forget R).map (c • f) = _
   rw [Functor.map_zsmul]
   rfl
 
@@ -301,7 +293,6 @@ theorem Cochain.v_transport {𝒜 : Type*} [Category 𝒜] [Preadditive 𝒜]
   obtain rfl : q = q' := by omega
   rw [eqToHom_refl, Category.comp_id]
 
-omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- **The differential of the internal Hom complex, against the product projections.** -/
 theorem d_comp_homDegreeProjection
     (E F : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
@@ -344,7 +335,6 @@ theorem d_comp_homDegreeProjection
     Functor.mapHomologicalComplex_obj_d, Functor.mapHomologicalComplex_obj_d, eqToHom_map]
   rfl
 
-omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- Postcomposition with a transport of the target is a transport. -/
 theorem internalHomPost_eqToHom
     (A : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
@@ -354,7 +344,6 @@ theorem internalHomPost_eqToHom
   subst h
   rw [eqToHom_refl, internalHomPost_id, eqToHom_refl]
 
-omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- Precomposition on internal Hom sheaves commutes with a transport of the target. -/
 theorem internalHomPre_eqToHom
     {A B : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)} (g : A ⟶ B)
@@ -379,7 +368,6 @@ private theorem homDegreeIsoSingle_hom_eq (X : RingedSite.{u, u, u})
         eqToHom (congrArg (internalHomSheaf X (E.X (-m)))
           (show (singleSheafComplex X N).X (m - m) = N by rw [sub_self]; rfl)) := rfl
 
-omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- **The differential of the internal Hom complex into a sheaf in degree zero**, read through
 the degreewise identification `homDegreeIsoSingle`: it is the dual of the differential of the
 source, up to the sign of the Hom complex. -/
@@ -402,6 +390,7 @@ theorem homDegreeIsoSingle_d
         internalHomPre X (E.d (-(m + 1)) (-m)) := by
     rw [Category.assoc, Category.assoc, internalHomPost_eqToHom, eqToHom_trans,
       internalHomPre_eqToHom, ← Category.assoc]
+    congr 1
     rw [sub_self]
     rfl
   rw [homDegreeIsoSingle_hom_eq, homDegreeIsoSingle_hom_eq, ← Category.assoc,
@@ -410,7 +399,6 @@ theorem homDegreeIsoSingle_d
   simp only [Units.smul_def]
   rw [Preadditive.zsmul_comp, hcore]
 
-omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- **The map of internal Hom complexes induced by a morphism of sources**, read through the
 degreewise identification `homDegreeIsoSingle` for a target concentrated in degree zero: it is
 precomposition with the corresponding component of that morphism. -/
@@ -439,46 +427,44 @@ def termDualIso
     (F : Finset (Fin r) ⥤ SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) (p : ℤ)
     (N : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) :
     internalHomSheaf X (term F p) N ≅
-      ∏ᶜ fun S : Idx r p => internalHomSheaf X (F.obj S.val) N where
+      ∏ᶜ fun S : Idx r p => internalHomSheaf X (F.obj S.1) N where
   hom := Limits.Pi.lift fun S => internalHomPre X (termι F S)
-  inv := ∑ S : Idx r p, Limits.Pi.π (fun T : Idx r p => internalHomSheaf X (F.obj T.val) N) S ≫
-    internalHomPre X (Limits.Pi.π (fun T : Idx r p => F.obj T.val) S)
+  inv := ∑ S : Idx r p, Limits.Pi.π (fun T : Idx r p => internalHomSheaf X (F.obj T.1) N) S ≫
+    internalHomPre X (Limits.Pi.π (fun T : Idx r p => F.obj T.1) S)
   hom_inv_id := by
     have hstep : ∀ S : Idx r p,
         (Limits.Pi.lift fun T : Idx r p => internalHomPre X (C := N) (termι F T)) ≫
-            (Limits.Pi.π (fun T : Idx r p => internalHomSheaf X (F.obj T.val) N) S ≫
-              internalHomPre X (Limits.Pi.π (fun T : Idx r p => F.obj T.val) S)) =
-          internalHomPre X (Limits.Pi.π (fun T : Idx r p => F.obj T.val) S ≫
-              termι F S) := fun S => by
-      rw [← Category.assoc, Limits.Pi.lift_comp_π, internalHomPre_comp]
+            (Limits.Pi.π (fun T : Idx r p => internalHomSheaf X (F.obj T.1) N) S ≫
+              internalHomPre X (Limits.Pi.π (fun T : Idx r p => F.obj T.1) S)) =
+          internalHomPre X (Limits.Pi.π (fun T : Idx r p => F.obj T.1) S ≫ termι F S) := fun S => by
+      rw [← Category.assoc, Limits.Pi.lift_π, internalHomPre_comp]
     rw [Preadditive.comp_sum, Finset.sum_congr rfl fun S _ => hstep S, ← internalHomPre_sum,
       π_comp_termι_sum, internalHomPre_id]
   inv_hom_id := by
     refine Limits.Pi.hom_ext _ _ fun S' => ?_
     have hstep : ∀ S : Idx r p,
-        (Limits.Pi.π (fun T : Idx r p => internalHomSheaf X (F.obj T.val) N) S ≫
-              internalHomPre X (Limits.Pi.π (fun T : Idx r p => F.obj T.val) S)) ≫
+        (Limits.Pi.π (fun T : Idx r p => internalHomSheaf X (F.obj T.1) N) S ≫
+              internalHomPre X (Limits.Pi.π (fun T : Idx r p => F.obj T.1) S)) ≫
             internalHomPre X (C := N) (termι F S') =
-          Limits.Pi.π (fun T : Idx r p => internalHomSheaf X (F.obj T.val) N) S ≫
-            internalHomPre X (termι F S' ≫ Limits.Pi.π (fun T : Idx r p => F.obj T.val) S) :=
+          Limits.Pi.π (fun T : Idx r p => internalHomSheaf X (F.obj T.1) N) S ≫
+            internalHomPre X (termι F S' ≫ Limits.Pi.π (fun T : Idx r p => F.obj T.1) S) :=
         fun S => by rw [Category.assoc, internalHomPre_comp]
-    rw [Category.assoc, Limits.Pi.lift_comp_π, Category.id_comp, Preadditive.sum_comp,
+    rw [Category.assoc, Limits.Pi.lift_π, Category.id_comp, Preadditive.sum_comp,
       Finset.sum_congr rfl fun S _ => hstep S, Finset.sum_eq_single S']
     · rw [termι_comp_π_self, internalHomPre_id, Category.comp_id]
     · intro S _ hS
       rw [termι_comp_π_of_ne F (Ne.symm hS), internalHomPre_zero, comp_zero]
     · exact fun h => absurd (Finset.mem_univ S') h
 
-omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- The projections of `termDualIso`. -/
 @[reassoc]
 theorem termDualIso_hom_π
     (F : Finset (Fin r) ⥤ SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) (p : ℤ)
     (N : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) (S : Idx r p) :
     (termDualIso X F p N).hom ≫
-        Limits.Pi.π (fun T : Idx r p => internalHomSheaf X (F.obj T.val) N) S =
+        Limits.Pi.π (fun T : Idx r p => internalHomSheaf X (F.obj T.1) N) S =
       internalHomPre X (termι F S) :=
-  Limits.Pi.lift_comp_π _ _
+  Limits.Pi.lift_π _ _
 
 end Dual
 
@@ -487,7 +473,6 @@ def internalHomPreAddHom (A B C : SheafOfModules.{u} (Stacks.SheafOfModules.Tens
     (A ⟶ B) →+ (internalHomSheaf X B C ⟶ internalHomSheaf X A C) :=
   AddMonoidHom.mk' (fun g => internalHomPre X g) (fun g g' => internalHomPre_add X g g')
 
-omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- Precomposition on internal Hom sheaves is `ℤ`-linear in the morphism. -/
 theorem internalHomPre_zsmul
     {A B C : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)} (c : ℤ) (g : A ⟶ B) :
@@ -502,7 +487,6 @@ attribute [local instance] hasFiniteBiproducts_sheafOfModules
 
 variable {r : ℕ}
 
-omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- **The `𝒪`-dual of the alternating Čech differential is the contraction.** Read through
 `termDualIso`, the dual of `d` has, at the factor indexed by `S`, the signed sum over the
 elements `i ∉ S` of the transition out of the factor indexed by `S ∪ \{i\}`. -/
@@ -510,17 +494,17 @@ theorem internalHomPre_d_comp_termDualIso
     (F : Finset (Fin r) ⥤ SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
     (N : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) (p : ℤ) (S : Idx r p) :
     internalHomPre X (C := N) (AlternatingCech.d F p) ≫ (termDualIso X F p N).hom ≫
-        Limits.Pi.π (fun T : Idx r p => internalHomSheaf X (F.obj T.val) N) S =
-      (termDualIso X F (p + 1) N).hom ≫ ∑ i : {i : Fin r // i ∉ S.val},
-        Cech.cechSign (insertIdx S i).val i.val •
-          (Limits.Pi.π (fun T : Idx r (p + 1) => internalHomSheaf X (F.obj T.val) N)
+        Limits.Pi.π (fun T : Idx r p => internalHomSheaf X (F.obj T.1) N) S =
+      (termDualIso X F (p + 1) N).hom ≫ ∑ i : {i : Fin r // i ∉ S.1},
+        Cech.cechSign (insertIdx S i).1 i.1 •
+          (Limits.Pi.π (fun T : Idx r (p + 1) => internalHomSheaf X (F.obj T.1) N)
               (insertIdx S i) ≫
             internalHomPre X (F.map (homOfLE (subset_insertIdx S i)))) := by
-  have hstep : ∀ i : {i : Fin r // i ∉ S.val},
-      internalHomPre X (C := N) (Cech.cechSign (insertIdx S i).val i.val •
+  have hstep : ∀ i : {i : Fin r // i ∉ S.1},
+      internalHomPre X (C := N) (Cech.cechSign (insertIdx S i).1 i.1 •
           (F.map (homOfLE (subset_insertIdx S i)) ≫ termι F (insertIdx S i))) =
-        (termDualIso X F (p + 1) N).hom ≫ (Cech.cechSign (insertIdx S i).val i.val •
-          (Limits.Pi.π (fun T : Idx r (p + 1) => internalHomSheaf X (F.obj T.val) N)
+        (termDualIso X F (p + 1) N).hom ≫ (Cech.cechSign (insertIdx S i).1 i.1 •
+          (Limits.Pi.π (fun T : Idx r (p + 1) => internalHomSheaf X (F.obj T.1) N)
               (insertIdx S i) ≫
             internalHomPre X (F.map (homOfLE (subset_insertIdx S i))))) := fun i => by
     rw [internalHomPre_zsmul, ← internalHomPre_comp, Preadditive.comp_zsmul, ← Category.assoc,
@@ -538,11 +522,11 @@ variable {r : ℕ}
 
 /-- **The complement of a subset**, as an index of complementary cardinality. -/
 def Idx.compl {p q : ℤ} (hpq : p + q = (r : ℤ)) (S : Idx r p) : Idx r q :=
-  ⟨S.valᶜ, by
-    have h2 := S.property
-    have hle : S.val.card ≤ r := by
-      simpa using Finset.card_le_univ S.val
-    have hc : (S.valᶜ.card : ℤ) = (r : ℤ) - (S.val.card : ℤ) := by
+  ⟨S.1ᶜ, by
+    have h2 := S.2
+    have hle : S.1.card ≤ r := by
+      simpa using Finset.card_le_univ S.1
+    have hc : (S.1ᶜ.card : ℤ) = (r : ℤ) - (S.1.card : ℤ) := by
       rw [Finset.card_compl]
       simp only [Fintype.card_fin]
       omega
@@ -551,7 +535,7 @@ def Idx.compl {p q : ℤ} (hpq : p + q = (r : ℤ)) (S : Idx r p) : Idx r q :=
 /-- The underlying subset of the complement index is the complement of the subset. -/
 @[simp]
 theorem Idx.val_compl {p q : ℤ} (hpq : p + q = (r : ℤ)) (S : Idx r p) :
-    (Idx.compl hpq S).val = S.valᶜ :=
+    (Idx.compl hpq S).1 = S.1ᶜ :=
   rfl
 
 /-- **Complementation is a bijection between the indices of complementary cardinalities.** -/
@@ -564,7 +548,7 @@ def complEquiv {p q : ℤ} (hpq : p + q = (r : ℤ)) : Idx r p ≃ Idx r q where
 /-- The complementation bijection sends an index to the complement of its subset. -/
 @[simp]
 theorem complEquiv_apply {p q : ℤ} (hpq : p + q = (r : ℤ)) (S : Idx r p) :
-    (complEquiv hpq S).val = S.valᶜ :=
+    (complEquiv hpq S).1 = S.1ᶜ :=
   rfl
 
 end Complement
@@ -577,8 +561,6 @@ open scoped IsMulCommutative
 variable [HasWeakSheafify X.J CommRingCat.{u}] {r : ℕ}
   (f : Fin r → Presheaf.globalSections (X.O.obj ⋙ forget CommRingCat.{u}))
 
-omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [HasWeakSheafify X.J CommRingCat.{u}] in
 /-- **Precomposition with multiplication by a monomial is multiplication by that monomial on the
 internal Hom sheaf out of the structure sheaf.** -/
 theorem internalHomPre_koszulScalar (e : Fin r → ℕ)
@@ -615,11 +597,11 @@ def signedPiIso {ι κ : Type} (e : κ ≃ ι) (sgn : κ → ℤ) (hsgn : ∀ k,
   inv := Pi.lift fun i => sgn (e.symm i) • Pi.π (fun _ : κ => M) (e.symm i)
   hom_inv_id := by
     refine Pi.hom_ext _ _ fun i => ?_
-    rw [Category.assoc, Pi.lift_comp_π, Preadditive.comp_zsmul, Pi.lift_comp_π, smul_smul,
+    rw [Category.assoc, Pi.lift_π, Preadditive.comp_zsmul, Pi.lift_π, smul_smul,
       e.apply_symm_apply, hsgn, one_smul, Category.id_comp]
   inv_hom_id := by
     refine Pi.hom_ext _ _ fun k => ?_
-    rw [Category.assoc, Pi.lift_comp_π, Preadditive.comp_zsmul, Pi.lift_comp_π, smul_smul,
+    rw [Category.assoc, Pi.lift_π, Preadditive.comp_zsmul, Pi.lift_π, smul_smul,
       e.symm_apply_apply, hsgn, one_smul, Category.id_comp]
 
 /-- The `k`-th component of the signed reindexing is `sgn k` times the projection onto the
@@ -630,7 +612,7 @@ theorem signedPiIso_hom_π {ι κ : Type} (e : κ ≃ ι) (sgn : κ → ℤ)
     [HasProduct (fun _ : ι => M)] [HasProduct (fun _ : κ => M)] (k : κ) :
     (signedPiIso e sgn hsgn M).hom ≫ Pi.π (fun _ : κ => M) k =
       sgn k • Pi.π (fun _ : ι => M) (e k) :=
-  Pi.lift_comp_π _ _
+  Pi.lift_π _ _
 
 end SignedReindex
 
@@ -668,11 +650,9 @@ def koszulDualIsoAt (p q : ℤ) (hpq : p + q = (r : ℤ)) :
     internalHomSheaf X (term (koszulPowerFunctor X f n) p) ℱ ≅
       ∏ᶜ fun _ : Idx r q => unitHomSheaf X ℱ :=
   termDualIso X (koszulPowerFunctor X f n) p ℱ ≪≫
-    signedPiIso (complEquiv (show q + p = (r : ℤ) by omega)) (fun T : Idx r q => dualSign T.val)
-      (fun T => dualSign_mul_self T.val) (unitHomSheaf X ℱ)
+    signedPiIso (complEquiv (show q + p = (r : ℤ) by omega)) (fun T : Idx r q => dualSign T.1)
+      (fun T => dualSign_mul_self T.1) (unitHomSheaf X ℱ)
 
-omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [HasWeakSheafify X.J CommRingCat.{u}] in
 /-- **The projections of the dual identification**: at the factor indexed by `T` it is
 precomposition with the inclusion of the factor indexed by the complement of `T`, times
 `dualSign T`. -/
@@ -680,22 +660,22 @@ precomposition with the inclusion of the factor indexed by the complement of `T`
 theorem koszulDualIsoAt_hom_π (p q : ℤ) (hpq : p + q = (r : ℤ)) (T : Idx r q) :
     (koszulDualIsoAt X f ℱ n p q hpq).hom ≫
         Pi.π (fun _ : Idx r q => unitHomSheaf X ℱ) T =
-      dualSign T.val • koszulDualFactor X f ℱ n p
+      dualSign T.1 • koszulDualFactor X f ℱ n p
         (Idx.compl (show q + p = (r : ℤ) by omega) T) := by
   have h : (koszulDualIsoAt X f ℱ n p q hpq).hom ≫
         Pi.π (fun _ : Idx r q => unitHomSheaf X ℱ) T =
       (termDualIso X (koszulPowerFunctor X f n) p ℱ).hom ≫
         ((signedPiIso (complEquiv (show q + p = (r : ℤ) by omega))
-            (fun T : Idx r q => dualSign T.val) (fun T => dualSign_mul_self T.val)
+            (fun T : Idx r q => dualSign T.1) (fun T => dualSign_mul_self T.1)
             (unitHomSheaf X ℱ)).hom ≫
           Pi.π (fun _ : Idx r q => unitHomSheaf X ℱ) T) := rfl
   exact h.trans (Eq.trans (congrArg
     (fun z => (termDualIso X (koszulPowerFunctor X f n) p ℱ).hom ≫ z)
     (signedPiIso_hom_π (complEquiv (show q + p = (r : ℤ) by omega))
-      (fun T : Idx r q => dualSign T.val) (fun T => dualSign_mul_self T.val)
+      (fun T : Idx r q => dualSign T.1) (fun T => dualSign_mul_self T.1)
       (unitHomSheaf X ℱ) T))
     (Eq.trans (Preadditive.comp_zsmul _ _ _)
-      (congrArg (fun z => dualSign T.val • z)
+      (congrArg (fun z => dualSign T.1 • z)
         (termDualIso_hom_π X (koszulPowerFunctor X f n) p ℱ _))))
 
 /-- **The Koszul differential with coefficients in `Hom_𝒪(𝒪, ℱ)`**, read between the products of
@@ -706,21 +686,17 @@ def koszulDualDiff (q : ℤ) :
       ∏ᶜ fun _ : Idx r (q + 1) => unitHomSheaf X ℱ :=
   AlternatingCech.d (koszulPowerFunctorOn X f (unitHomSheaf X ℱ) n) q
 
-omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [HasWeakSheafify X.J CommRingCat.{u}] in
 /-- The components of the Koszul differential with coefficients: into the factor indexed by `B`
 it is the signed sum, over the elements `k` of `B`, of multiplication by `f_k^{n+1}` out of the
 factor indexed by `B ∖ \{k\}`. -/
 @[reassoc]
 theorem koszulDualDiff_π (q : ℤ) (B : Idx r (q + 1)) :
     koszulDualDiff X f ℱ n q ≫ Pi.π (fun _ : Idx r (q + 1) => unitHomSheaf X ℱ) B =
-      ∑ k ∈ B.val.attach, Cech.cechSign B.val k.val •
+      ∑ k ∈ B.1.attach, Cech.cechSign B.1 k.1 •
         (Pi.π (fun _ : Idx r q => unitHomSheaf X ℱ) (Idx.erase B k) ≫
-          koszulScalarOn X f (koszulExp n (Idx.erase B k).val B.val) (unitHomSheaf X ℱ)) :=
+          koszulScalarOn X f (koszulExp n (Idx.erase B k).1 B.1) (unitHomSheaf X ℱ)) :=
   d_comp_pi (koszulPowerFunctorOn X f (unitHomSheaf X ℱ) n) q B
 
-omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [HasWeakSheafify X.J CommRingCat.{u}] in
 /-- **The `𝒪`-dual of the alternating Čech differential of the Koszul system is the
 contraction.** Out of the dual of the factor indexed by `S` it is the signed sum, over the
 elements `i` not in `S`, of multiplication by `f_i^{n+1}` after the dual of the factor indexed
@@ -728,22 +704,20 @@ by `S ∪ \{i\}`. -/
 theorem internalHomPre_d_comp_koszulDualFactor (j : ℤ) (S : Idx r j) :
     internalHomPre X (C := ℱ) (AlternatingCech.d (koszulPowerFunctor X f n) j) ≫
         koszulDualFactor X f ℱ n j S =
-      ∑ i : {i : Fin r // i ∉ S.val}, Cech.cechSign (insertIdx S i).val i.val •
+      ∑ i : {i : Fin r // i ∉ S.1}, Cech.cechSign (insertIdx S i).1 i.1 •
         (koszulDualFactor X f ℱ n (j + 1) (insertIdx S i) ≫
-          koszulScalarOn X f (koszulExp n S.val (insertIdx S i).val) (unitHomSheaf X ℱ)) := by
+          koszulScalarOn X f (koszulExp n S.1 (insertIdx S i).1) (unitHomSheaf X ℱ)) := by
   refine Eq.trans (internalHomPre_comp X (termι (koszulPowerFunctor X f n) S) _) ?_
   refine Eq.trans (congrArg (fun φ => internalHomPre X (C := ℱ) φ)
     (termι_comp_d (F := koszulPowerFunctor X f n) S)) ?_
   refine Eq.trans (internalHomPre_sum X _ _) ?_
   refine Finset.sum_congr rfl fun i _ => ?_
   refine Eq.trans (internalHomPre_zsmul X _ _) ?_
-  refine congrArg (fun z => Cech.cechSign (insertIdx S i).val i.val • z) ?_
+  refine congrArg (fun z => Cech.cechSign (insertIdx S i).1 i.1 • z) ?_
   refine Eq.trans (internalHomPre_comp X _ _).symm ?_
   exact congrArg (fun z => koszulDualFactor X f ℱ n (j + 1) (insertIdx S i) ≫ z)
     (internalHomPre_koszulScalar X f _ ℱ)
 
-omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [HasWeakSheafify X.J CommRingCat.{u}] in
 /-- **The dual identification carries the dual of the Koszul differential to the Koszul
 differential with coefficients**, up to the sign `(-1)^{q+1}`. -/
 theorem koszulDualIsoAt_d (j q : ℤ) (hq : (j + 1) + q = (r : ℤ)) :
@@ -752,9 +726,9 @@ theorem koszulDualIsoAt_d (j q : ℤ) (hq : (j + 1) + q = (r : ℤ)) :
       ((q + 1).negOnePow : ℤ) • ((koszulDualIsoAt X f ℱ n (j + 1) q hq).hom ≫
         koszulDualDiff X f ℱ n q) := by
   refine Pi.hom_ext _ _ fun B => ?_
-  have hB : (B.val.card : ℤ) = q + 1 := B.property
+  have hB : (B.1.card : ℤ) = q + 1 := B.2
   have hc : (q + 1) + j = (r : ℤ) := by omega
-  have hmem : ∀ x : Fin r, x ∉ (Idx.compl hc B).val ↔ x ∈ B.val := fun x => by simp
+  have hmem : ∀ x : Fin r, x ∉ (Idx.compl hc B).1 ↔ x ∈ B.1 := fun x => by simp
   rw [Category.assoc, koszulDualIsoAt_hom_π, Preadditive.comp_zsmul,
     internalHomPre_d_comp_koszulDualFactor, Finset.smul_sum, Preadditive.zsmul_comp,
     Category.assoc, koszulDualDiff_π, Preadditive.comp_sum, Finset.smul_sum,
@@ -762,23 +736,23 @@ theorem koszulDualIsoAt_d (j q : ℤ) (hq : (j + 1) + q = (r : ℤ)) :
   refine Fintype.sum_equiv (Equiv.subtypeEquivRight hmem) _ _ fun i => ?_
   rw [Preadditive.comp_zsmul, ← Category.assoc, koszulDualIsoAt_hom_π, Preadditive.zsmul_comp,
     smul_smul, smul_smul, smul_smul]
-  have hiB : i.val ∈ B.val := (hmem i.val).1 i.property
+  have hiB : i.1 ∈ B.1 := (hmem i.1).1 i.2
   have hidx : insertIdx (Idx.compl hc B) i =
       Idx.compl (show q + (j + 1) = (r : ℤ) by omega)
         (Idx.erase B ((Equiv.subtypeEquivRight hmem) i)) :=
     Subtype.ext (Finset.compl_erase).symm
-  have hsets : (insert i.val (B.valᶜ)) \ (B.valᶜ) = B.val \ (B.val.erase i.val) := by
+  have hsets : (insert i.1 (B.1ᶜ)) \ (B.1ᶜ) = B.1 \ (B.1.erase i.1) := by
     ext x
-    by_cases hx : x = i.val <;> simp [hx, hiB]
-  have hexp : koszulExp n (Idx.compl hc B).val
-        (insertIdx (Idx.compl hc B) i).val =
-      koszulExp n (Idx.erase B ((Equiv.subtypeEquivRight hmem) i)).val B.val := by
+    by_cases hx : x = i.1 <;> simp [hx, hiB]
+  have hexp : koszulExp n (Idx.compl hc B).1
+        (insertIdx (Idx.compl hc B) i).1 =
+      koszulExp n (Idx.erase B ((Equiv.subtypeEquivRight hmem) i)).1 B.1 := by
     funext x
     exact if_congr (Iff.of_eq (congrArg (fun s : Finset (Fin r) => x ∈ s) hsets)) rfl rfl
-  have hsign : dualSign B.val *
-        Cech.cechSign (insertIdx (Idx.compl hc B) i).val i.val =
-      ((q + 1).negOnePow : ℤ) * (Cech.cechSign B.val ((Equiv.subtypeEquivRight hmem) i).val *
-        dualSign (Idx.erase B ((Equiv.subtypeEquivRight hmem) i)).val) :=
+  have hsign : dualSign B.1 *
+        Cech.cechSign (insertIdx (Idx.compl hc B) i).1 i.1 =
+      ((q + 1).negOnePow : ℤ) * (Cech.cechSign B.1 ((Equiv.subtypeEquivRight hmem) i).1 *
+        dualSign (Idx.erase B ((Equiv.subtypeEquivRight hmem) i)).1) :=
     dualSign_mul_cechSign q hB hiB
   rw [hsign, hexp, hidx, mul_assoc]
 
@@ -791,8 +765,6 @@ def koszulDualTermIso (p q : ℤ) (hpq : p + q = (r : ℤ)) :
       (koszulPowerComplexOn X f (unitHomSheaf X ℱ) n).X q :=
   koszulDualIsoAt X f ℱ n p q hpq
 
-omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [HasWeakSheafify X.J CommRingCat.{u}] in
 /-- **The dual identification carries the dual of the Koszul differential to the Koszul
 differential with coefficients**, up to the sign `(-1)^{q'}`, at any spelling of the degrees. -/
 theorem koszulDualTermIso_d (j p q q' : ℤ) (hjp : j + 1 = p) (hq : p + q = (r : ℤ))
@@ -834,7 +806,6 @@ private theorem koszulDualComplexIsoAt_hom (X : RingedSite.{u, u, u})
       (homDegreeIsoSingle X (koszulPowerComplex X f n) ℱ m).hom ≫
         (koszulDualTermIso X f ℱ n (-m) q hq).hom := rfl
 
-omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- **The comparison is compatible with the differentials**, up to the sign `(-1)^r` of the
 `r`-fold shift. -/
 theorem koszulDualComplexIsoAt_d (m m' q q' : ℤ) (hm : m + 1 = m') (hq : -m + q = (r : ℤ))
@@ -886,7 +857,7 @@ def koszulPowerFunctorOnMapIso
     koszulPowerFunctorOn X f M n ≅ koszulPowerFunctorOn X f M' n :=
   NatIso.ofComponents (fun _ => α) fun {S T} _ =>
     ((Stacks.SheafOfModules.globalSectionToEnd ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-      (koszulFamily X f (koszulExp n S T))).asHom.naturality α.hom).symm
+      (koszulFamily X f (koszulExp n S T))).naturality α.hom).symm
 
 /-- **An isomorphism of coefficient sheaves induces one of the Koszul complexes with
 coefficients.** -/
@@ -914,9 +885,8 @@ def koszulDualTransOn (M : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ring
     rw [koszulScalarOn_comp, koszulScalarOn_comp]
     refine koszulScalarOn_congr X f (fun i => ?_) M
     by_cases hiT : i ∈ T
-    · by_cases hiS : i ∈ S
-      · simp [koszulExp, hiT, hiS, Finset.mem_sdiff, Pi.add_apply, Finset.mem_compl]
-      · simp [koszulExp, hiT, hiS, Finset.mem_sdiff, Pi.add_apply, Finset.mem_compl]
+    · by_cases hiS : i ∈ S <;>
+        simp [koszulExp, hiT, hiS, Finset.mem_sdiff, Pi.add_apply, Finset.mem_compl] <;>
         omega
     · simp [koszulExp, hiT, Finset.mem_sdiff, Pi.add_apply, Finset.mem_compl,
         show i ∉ S from fun hiS => hiT (hST hiS)]
@@ -934,8 +904,6 @@ def koszulDualSystemOn (M : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.rin
     ℕᵒᵖ ⥤ CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) ℤ :=
   Functor.ofOpSequence (koszulDualComplexOnMap X f M)
 
-omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [HasWeakSheafify X.J CommRingCat.{u}] in
 /-- The `m`-th term of the dual Koszul tower with coefficients is
 `koszulPowerComplexOn X f M m`. -/
 @[simp]
@@ -944,8 +912,6 @@ theorem koszulDualSystemOn_obj
     (koszulDualSystemOn X f M).obj (op m) = koszulPowerComplexOn X f M m :=
   rfl
 
-omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [HasWeakSheafify X.J CommRingCat.{u}] in
 /-- The transition from level `m + 1` to level `m` of the dual Koszul tower with coefficients is
 `koszulDualComplexOnMap X f M m`. -/
 theorem koszulDualSystemOn_map_succ
@@ -958,15 +924,13 @@ theorem koszulDualSystemOn_map_succ
 
 /-! ### The comparison is compatible with the transitions of the two towers -/
 
-omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [HasWeakSheafify X.J CommRingCat.{u}] in
 /-- **The `𝒪`-dual of the transition of the Koszul tower is multiplication by the monomial
 indexed by the subset.** -/
 theorem internalHomPre_mapX_comp_koszulDualFactor (m : ℕ) (p : ℤ) (S : Idx r p) :
     internalHomPre X (C := ℱ) (AlternatingCech.mapX (koszulPowerTrans X f m) p) ≫
         koszulDualFactor X f ℱ m p S =
       koszulDualFactor X f ℱ (m + 1) p S ≫
-        koszulScalarOn X f (fun i => if i ∈ S.val then 1 else 0) (unitHomSheaf X ℱ) := by
+        koszulScalarOn X f (fun i => if i ∈ S.1 then 1 else 0) (unitHomSheaf X ℱ) := by
   refine Eq.trans (internalHomPre_comp X (termι (koszulPowerFunctor X f m) S) _) ?_
   refine Eq.trans (congrArg (fun φ => internalHomPre X (C := ℱ) φ)
     (termι_comp_mapX (koszulPowerTrans X f m) S)) ?_
@@ -980,19 +944,15 @@ def koszulDualTransX (m : ℕ) (q : ℤ) :
     (∏ᶜ fun _ : Idx r q => unitHomSheaf X ℱ) ⟶ ∏ᶜ fun _ : Idx r q => unitHomSheaf X ℱ :=
   AlternatingCech.mapX (koszulDualTransOn X f (unitHomSheaf X ℱ) m) q
 
-omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [HasWeakSheafify X.J CommRingCat.{u}] in
 /-- The components of that transition: at the factor indexed by `T` it is multiplication by
 `∏_{i ∉ T} f_i`. -/
 @[reassoc]
 theorem koszulDualTransX_π (m : ℕ) (q : ℤ) (T : Idx r q) :
     koszulDualTransX X f ℱ m q ≫ Pi.π (fun _ : Idx r q => unitHomSheaf X ℱ) T =
       Pi.π (fun _ : Idx r q => unitHomSheaf X ℱ) T ≫
-        koszulScalarOn X f (fun i => if i ∈ (T.val)ᶜ then 1 else 0) (unitHomSheaf X ℱ) :=
+        koszulScalarOn X f (fun i => if i ∈ (T.1)ᶜ then 1 else 0) (unitHomSheaf X ℱ) :=
   mapX_comp_pi (koszulDualTransOn X f (unitHomSheaf X ℱ) m) T
 
-omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [HasWeakSheafify X.J CommRingCat.{u}] in
 /-- **The dual identification carries the dual of the transition of the Koszul tower to the
 transition of the dual Koszul tower with coefficients.** No sign and no reindexing enter: both
 transitions multiply the factor indexed by `T` by `∏_{i ∉ T} f_i`. -/
@@ -1006,8 +966,6 @@ theorem koszulDualIsoAt_trans (m : ℕ) (p q : ℤ) (hpq : p + q = (r : ℤ)) :
     ← Category.assoc, koszulDualIsoAt_hom_π, Preadditive.zsmul_comp]
   rfl
 
-omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [HasWeakSheafify X.J CommRingCat.{u}] in
 /-- **The transition square in the spelling of the two towers of complexes.** -/
 theorem koszulDualTermIso_trans (m : ℕ) (p q : ℤ) (hpq : p + q = (r : ℤ)) :
     internalHomPre X (C := ℱ) ((koszulPowerComplexMap X f m).f p) ≫
@@ -1016,7 +974,6 @@ theorem koszulDualTermIso_trans (m : ℕ) (p q : ℤ) (hpq : p + q = (r : ℤ)) 
         (koszulDualComplexOnMap X f (unitHomSheaf X ℱ) m).f q :=
   koszulDualIsoAt_trans X f ℱ m p q hpq
 
-omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- **The comparison of complexes is compatible with the transitions of the two towers.** -/
 theorem koszulDualComplexIsoAt_trans (m : ℕ) (k q : ℤ) (hq : -k + q = (r : ℤ)) :
     (homMap X (koszulPowerComplexMap X f m) (𝟙 (singleSheafComplex X ℱ))).f k ≫
@@ -1035,8 +992,6 @@ theorem koszulDualComplexIsoAt_trans (m : ℕ) (k q : ℤ) (hq : -k + q = (r : �
 def unitHomSheafIso : unitHomSheaf X ℱ ≅ ℱ :=
   Stacks.SheafOfModules.InternalHom.unitSheafInternalHomIso X ℱ
 
-omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [HasWeakSheafify X.J CommRingCat.{u}] in
 /-- **The isomorphism of coefficient sheaves is compatible with the transitions of the dual
 Koszul towers.** Both transitions are multiplications by monomials in the chosen global
 sections, which are natural in the sheaf of modules. -/
@@ -1049,7 +1004,7 @@ theorem koszulPowerComplexOnMapIso_dualTrans
   refine Eq.trans (congrArg AlternatingCech.map ?_) (AlternatingCech.map_comp _ _)
   refine NatTrans.ext (funext fun T => ?_)
   exact (Stacks.SheafOfModules.globalSectionToEnd ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    (koszulFamily X f (fun i => if i ∈ Tᶜ then 1 else 0))).asHom.naturality α.hom |>.symm
+    (koszulFamily X f (fun i => if i ∈ Tᶜ then 1 else 0))).naturality α.hom |>.symm
 
 /-- **The `𝒪`-dual of the Koszul complex is the `r`-fold shift of the Koszul complex with
 coefficients in `ℱ`**: the self-duality of the Koszul complex, with coefficients in a sheaf of
@@ -1070,8 +1025,6 @@ def koszulSheafHomSystemOf :
     ℕᵒᵖ ⥤ CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) ℤ :=
   (koszulPowerSystem X f).op ⋙ (sheafHomComplexBifunctor X).flip.obj (singleSheafComplex X ℱ)
 
-omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [HasWeakSheafify X.J CommRingCat.{u}] in
 /-- The transition from level `m + 1` to level `m` of the tower of internal Hom complexes is
 induced by precomposition with the Koszul transition `koszulPowerComplexMap X f m`. -/
 theorem koszulSheafHomSystemOf_map_succ (m : ℕ) :
@@ -1084,7 +1037,6 @@ theorem koszulSheafHomSystemOf_map_succ (m : ℕ) :
     koszulPowerSystem_map_succ]
   exact sheafHomComplexBifunctor_map_app X _ (singleSheafComplex X ℱ)
 
-omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- **One step of the comparison of towers.** -/
 theorem koszulDualComplexIsoCoeff_trans (m : ℕ) :
     homMap X (koszulPowerComplexMap X f m) (𝟙 (singleSheafComplex X ℱ)) ≫
@@ -1189,8 +1141,8 @@ def koszulDerivedSheafHomSystemComparison :
         (koszulPowerComplexMap X f m) (𝟙 (singleSheafComplex X ℱ))
       simp only [CategoryTheory.Functor.map_id, Category.comp_id] at hcmp
       simp only [derivedSheafHomSystem, Functor.comp_map, koszulSheafHomSystemOf_map_succ,
-        koszulPowerSystem_map_succ, Functor.flip_obj_map, Functor.op_map,
-        Quiver.Hom.unop_op] at hcmp ⊢
+        koszulPowerSystem_map_succ, Functor.flip_obj_map, Functor.op_map, Quiver.Hom.unop_op,
+        derivedInternalHomOfBifunctor_hom] at hcmp ⊢
       exact hcmp)
 
 /-- The comparison `koszulDerivedSheafHomSystemComparison X f ℱ` of the tower of internal Hom

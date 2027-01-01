@@ -78,9 +78,9 @@ private theorem exists_weakIdeal_classifying_stage_baseChange
     (hpb : IsPullback p ((Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map q)
       (formalSpectrumMap hA f) (formalSpectrumInclusion D I)) :
     ∃ J : { J : Ideal C // TopologicalRing.IsWeakIdealOfDefinition J },
-      I.val.map f.toRingHom ≤ J.val ∧
+      I.1.map f.toRingHom ≤ J.1 ∧
         ∀ K : { K : Ideal C // TopologicalRing.IsWeakIdealOfDefinition K },
-          I.val.map f.toRingHom ≤ K.val → J.val ≤ K.val := by
+          I.1.map f.toRingHom ≤ K.1 → J.1 ≤ K.1 := by
   classical
   let F := Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)
   let T := BigAffineFppf.inclusion B S hS
@@ -104,7 +104,7 @@ private theorem exists_weakIdeal_classifying_stage_baseChange
   · exact map_ideal_le_of_formalSpectrum_square B S hS hA D E f I (OrderDual.ofDual J)
       (e.inv ≫ q) (comp_eq_of_map_iso F e _ p _ q _ he hpb.w)
   · intro K hIK
-    have hIK' : I.val ≤ Ideal.comap f.toRingHom K.val := Ideal.map_le_iff_le_comap.mp hIK
+    have hIK' : I.1 ≤ Ideal.comap f.toRingHom K.1 := Ideal.map_le_iff_le_comap.mp hIK
     have hcomm : formalSpectrumInclusion E (OrderDual.toDual K) ≫ formalSpectrumMap hA f =
         F.map (T.map (f.stageMap I K hIK')) ≫ formalSpectrumInclusion D I :=
       formalSpectrumMap_spec hA f I K hIK'
@@ -114,7 +114,7 @@ private theorem exists_weakIdeal_classifying_stage_baseChange
     obtain ⟨s, hs⟩ := F.map_surjective t
     refine ideal_le_of_stage_factorization B S hS hC.1 E K (OrderDual.ofDual J)
       (s ≫ e.hom) ?_
-    change F.map (s ≫ e.hom) ≫ formalSpectrumInclusion E J =
+    show F.map (s ≫ e.hom) ≫ formalSpectrumInclusion E J =
       formalSpectrumInclusion E (OrderDual.toDual K)
     refine Eq.trans (F.map_comp_assoc s e.hom (formalSpectrumInclusion E J)) ?_
     refine Eq.trans (congrArg (fun z ↦ F.map s ≫ z) he) ?_
@@ -132,15 +132,15 @@ theorem isWeakIdealOfDefinition_closure_map_of_isPullback_stage
     (q : V ⟶ (BigAffineFppf.inclusion B S hS).obj (D.stage I))
     (hpb : IsPullback p ((Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map q)
       (formalSpectrumMap hA f) (formalSpectrumInclusion D I)) :
-    TopologicalRing.IsWeakIdealOfDefinition (Ideal.closure (I.val.map f.toRingHom)) := by
+    TopologicalRing.IsWeakIdealOfDefinition (Ideal.closure (I.1.map f.toRingHom)) := by
   obtain ⟨J, hIJ, hmin⟩ :=
     exists_weakIdeal_classifying_stage_baseChange B S hS hA hC D E f I V p q hpb
-  have hnil : Ideal.closure (I.val.map f.toRingHom) ≤ topologicalNilradical C :=
-    TopologicalRing.closure_map_le_topologicalNilradical f.toRingHom f.continuous I.val
-      (fun x hx ↦ IsTopologicallyNilpotent.mem_topologicalNilradical_iff.mpr (I.property.2 x hx))
-  have hle : Ideal.closure (I.val.map f.toRingHom) ≤ J.val :=
-    closure_minimal hIJ (J.val.toAddSubgroup.isClosed_of_isOpen J.property.1)
-  have hge : J.val ≤ Ideal.closure (I.val.map f.toRingHom) := by
+  have hnil : Ideal.closure (I.1.map f.toRingHom) ≤ topologicalNilradical C :=
+    TopologicalRing.closure_map_le_topologicalNilradical f.toRingHom f.continuous I.1
+      (fun x hx ↦ IsTopologicallyNilpotent.mem_topologicalNilradical_iff.mpr (I.2.2 x hx))
+  have hle : Ideal.closure (I.1.map f.toRingHom) ≤ J.1 :=
+    closure_minimal hIJ (J.1.toAddSubgroup.isClosed_of_isOpen J.2.1)
+  have hge : J.1 ≤ Ideal.closure (I.1.map f.toRingHom) := by
     intro x hx
     rw [TopologicalRing.mem_closure_iff_forall_sup_open]
     intro L hL
@@ -148,17 +148,17 @@ theorem isWeakIdealOfDefinition_closure_map_of_isPullback_stage
       (TopologicalRing.hasBasis_nhds_zero_isWeakIdealOfDefinition hC).mem_iff.mp
         (hL.mem_nhds L.zero_mem)
     have hKwid : TopologicalRing.IsWeakIdealOfDefinition
-        (Ideal.closure (I.val.map f.toRingHom) ⊔ K₀) := by
+        (Ideal.closure (I.1.map f.toRingHom) ⊔ K₀) := by
       refine ⟨Ideal.isOpen_of_isOpen_subideal le_sup_right hK₀.1, fun y hy ↦ ?_⟩
       refine IsTopologicallyNilpotent.mem_topologicalNilradical_iff.mp ?_
       exact sup_le hnil
         (fun z hz ↦ IsTopologicallyNilpotent.mem_topologicalNilradical_iff.mpr (hK₀.2 z hz)) hy
-    have hsup : Ideal.closure (I.val.map f.toRingHom) ⊔ K₀ ≤ I.val.map f.toRingHom ⊔ L := by
+    have hsup : Ideal.closure (I.1.map f.toRingHom) ⊔ K₀ ≤ I.1.map f.toRingHom ⊔ L := by
       refine sup_le (fun y hy ↦ ?_) (le_trans (fun y hy ↦ hK₀L hy) le_sup_right)
       exact (TopologicalRing.mem_closure_iff_forall_sup_open _ y).mp hy L hL
     exact hsup (hmin ⟨_, hKwid⟩ (le_trans (fun y hy ↦ subset_closure hy) le_sup_left) hx)
   rw [le_antisymm hle hge]
-  exact J.property
+  exact J.2
 
 /-- A continuous homomorphism of weakly admissible topological rings is taut as soon as the
 closure of the extension of every weak ideal of definition of the source is a weak ideal of
@@ -167,14 +167,14 @@ theorem isTaut_of_isWeakIdealOfDefinition_closure_map
     (hA : TopologicalRing.IsWeaklyAdmissible A) (hC : TopologicalRing.IsWeaklyAdmissible C)
     (φ : A →+* C) (hφ : Continuous φ)
     (hwid : ∀ I : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I },
-      TopologicalRing.IsWeakIdealOfDefinition (Ideal.closure (I.val.map φ))) :
+      TopologicalRing.IsWeakIdealOfDefinition (Ideal.closure (I.1.map φ))) :
     RingHom.IsTaut φ := by
-  rw [RingHom.isTaut_iff_hasBasis_isWeakIdealOfDefinition φ hφ hA]
+  rw [RingHom.isTaut_iff_hasBasis_isWeakIdealOfDefinition φ hφ hA hC]
   refine ⟨fun I hI ↦ hwid ⟨I, hI⟩, ?_⟩
   refine (TopologicalRing.hasBasis_nhds_zero_isWeakIdealOfDefinition hC).to_hasBasis
     (fun K hK ↦ ?_) (fun I hI ↦ ⟨Ideal.closure (I.map φ), hwid ⟨I, hI⟩, subset_rfl⟩)
   obtain ⟨I, hIK⟩ := exists_weakIdeal_below_comap hA φ hφ ⟨K, hK⟩
-  exact ⟨I.val, I.property, closure_minimal (Ideal.map_le_iff_le_comap.mpr hIK)
+  exact ⟨I.1, I.2, closure_minimal (Ideal.map_le_iff_le_comap.mpr hIK)
     (K.toAddSubgroup.isClosed_of_isOpen hK.1)⟩
 
 /-- A continuous homomorphism `φ : A ⟶ C` of weakly admissible topological rings over `S` whose

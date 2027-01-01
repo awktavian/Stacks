@@ -133,17 +133,17 @@ theorem weaklyEtale_tfae {X S : Scheme.{u}} (f : X ⟶ S) :
     (weaklyEtale_iff_appLE f V U e hU hV).mp inferInstance
   tfae_have 2 → 4 := by
     intro h
-    refine ⟨S.affineOpens, (fun j ↦ j.val), iSup_affineOpens_eq_top S,
-      fun j ↦ j.property, fun j ↦ ?_⟩
-    let I := { U : X.affineOpens // (U : X.Opens) ≤ f ⁻¹ᵁ j.val }
-    let U : I → X.Opens := fun i ↦ i.val.val
-    have hcover : (⨆ i, U i) = f ⁻¹ᵁ j.val := by
-      refine le_antisymm (iSup_le fun i ↦ i.property) ?_
+    refine ⟨S.affineOpens, (fun j ↦ j.1), iSup_affineOpens_eq_top S,
+      fun j ↦ j.2, fun j ↦ ?_⟩
+    let I := { U : X.affineOpens // (U : X.Opens) ≤ f ⁻¹ᵁ j.1 }
+    let U : I → X.Opens := fun i ↦ i.1.1
+    have hcover : (⨆ i, U i) = f ⁻¹ᵁ j.1 := by
+      refine le_antisymm (iSup_le fun i ↦ i.2) ?_
       intro x hx
       obtain ⟨_, ⟨W : X.Opens, hW, rfl⟩, hxW, hWV⟩ :=
-        X.isBasis_affineOpens.exists_subset_of_mem_open hx (f ⁻¹ᵁ j.val).is_open'
+        X.isBasis_affineOpens.exists_subset_of_mem_open hx (f ⁻¹ᵁ j.1).2
       exact (le_iSup U (⟨⟨W, hW⟩, hWV⟩ : I)) hxW
-    exact ⟨I, U, hcover, fun i ↦ i.val.property, fun i ↦ h (U i) i.val.property j.val j.property _⟩
+    exact ⟨I, U, hcover, fun i ↦ i.1.2, fun i ↦ h (U i) i.1.2 j.1 j.2 _⟩
   tfae_have 4 → 3 := by
     rintro ⟨J, V, hV, hVaff, h⟩
     refine ⟨J, V, hV, fun j ↦ ?_⟩
@@ -160,7 +160,7 @@ theorem weaklyEtale_tfae {X S : Scheme.{u}} (f : X ⟶ S) :
       apply IsZariskiLocalAtSource.of_openCover (P := @WeaklyEtale)
         (𝒰 := Scheme.Opens.iSupOpenCover U)
       intro i
-      change WeaklyEtale ((X.homOfLE (le_iSup U i)) ≫ g)
+      show WeaklyEtale ((X.homOfLE (le_iSup U i)) ≫ g)
       rw [show X.homOfLE (le_iSup U i) ≫ g =
         f.resLE (V j) (U i) ((le_iSup U i).trans hU.le) by
           rw [← cancel_mono (V j).ι]
@@ -196,7 +196,7 @@ lemma isReduced_of_weaklyEtale
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, _⟩ := Y.isBasis_affineOpens.exists_subset_of_mem_open
       (show f x ∈ (⊤ : Y.Opens) from trivial) isOpen_univ
     obtain ⟨_, ⟨U, hU, rfl⟩, hxU, hUV⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open
-      (show x ∈ f ⁻¹ᵁ V from hxV) (f ⁻¹ᵁ V).is_open'
+      (show x ∈ f ⁻¹ᵁ V from hxV) (f ⁻¹ᵁ V).2
     let : Algebra Γ(Y, V) Γ(X, U) := (f.appLE V U hUV).hom.toAlgebra
     have hwe := ((weaklyEtale_tfae f).out 1 2).mp ‹AlgebraicGeometry.WeaklyEtale f›
     have : Algebra.WeaklyEtale Γ(Y, V) Γ(X, U) := hwe U hU V hV hUV

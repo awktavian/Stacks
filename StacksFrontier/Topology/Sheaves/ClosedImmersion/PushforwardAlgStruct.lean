@@ -81,7 +81,7 @@ namespace Stacks
 private lemma opensMap_surjective (X : TopCat.{u}) (Z : Set X) :
     Function.Surjective (Opens.map (subsetInclusion X Z)).obj := by
   intro V
-  obtain ⟨U, hU, hVU⟩ := isOpen_induced_iff.mp V.is_open'
+  obtain ⟨U, hU, hVU⟩ := isOpen_induced_iff.mp V.2
   exact ⟨⟨U, hU⟩, Opens.ext hVU⟩
 
 private instance instIsCoverDense (X : TopCat.{u}) (Z : Set X) :
@@ -177,15 +177,15 @@ private noncomputable def isTerminalStalkPushforwardOfNotMem (X : TopCat.{u}) (Z
     rw [hpreimage_sub_bot U₀ (le_refl _)]
     exact hFbot_terminal
   have hD_sub_terminal :
-    ∀ (V : OpenNhds x), (V.val : Set X) ⊆ Zᶜ → IsTerminal (D.obj (Opposite.op V)) := by
+    ∀ (V : OpenNhds x), (V.1 : Set X) ⊆ Zᶜ → IsTerminal (D.obj (Opposite.op V)) := by
     intro V hV
     simp only [D, P, Functor.comp_obj, Functor.op_obj, TopCat.Sheaf.pushforward_obj_val,
       TopCat.Presheaf.pushforward_obj_obj]
     rw [hpreimage_sub_bot ((OpenNhds.inclusion x).obj V) hV]
     exact hFbot_terminal
   have hD_inf_terminal :
-    ∀ (V : OpenNhds x), IsTerminal (D.obj (Opposite.op ⟨V.val ⊓ U₀, ⟨V.property, hxU₀⟩⟩)) :=
-    fun V => hD_sub_terminal ⟨V.val ⊓ U₀, ⟨V.property, hxU₀⟩⟩ inf_le_right
+    ∀ (V : OpenNhds x), IsTerminal (D.obj (Opposite.op ⟨V.1 ⊓ U₀, ⟨V.2, hxU₀⟩⟩)) :=
+    fun V => hD_sub_terminal ⟨V.1 ⊓ U₀, ⟨V.2, hxU₀⟩⟩ inf_le_right
   apply IsTerminal.ofIso hPU₀_terminal
   symm
   let term_cocone : Cocone D :=
@@ -201,15 +201,15 @@ private noncomputable def isTerminalStalkPushforwardOfNotMem (X : TopCat.{u}) (Z
       colimit.ι D j ≫ 𝟙 _
   rw [Category.comp_id]
   conv_lhs => rw [← Category.assoc, colimit.ι_desc]
-  let V : OpenNhds x := ⟨j.unop.val ⊓ U₀, ⟨j.unop.property, hxU₀⟩⟩
+  let V : OpenNhds x := ⟨j.unop.1 ⊓ U₀, ⟨j.unop.2, hxU₀⟩⟩
   have hι_j_factor :
     colimit.ι D j =
-      D.map (Quiver.Hom.op (homOfLE (show V.val ≤ j.unop.val from inf_le_left))) ≫
+      D.map (Quiver.Hom.op (homOfLE (show V.1 ≤ j.unop.1 from inf_le_left))) ≫
         colimit.ι D (Opposite.op V) :=
     (colimit.w D _).symm
   have hι_U₀_factor :
     colimit.ι D (Opposite.op ⟨U₀, hxU₀⟩) =
-      D.map (Quiver.Hom.op (homOfLE (show V.val ≤ U₀ from inf_le_right))) ≫
+      D.map (Quiver.Hom.op (homOfLE (show V.1 ≤ U₀ from inf_le_right))) ≫
         colimit.ι D (Opposite.op V) :=
     (colimit.w D _).symm
   rw [hι_U₀_factor, ← Category.assoc, hι_j_factor]

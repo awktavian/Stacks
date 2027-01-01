@@ -126,7 +126,7 @@ theorem exists_reducedChart_isClosedImmersion (T : Set (points B S hS X)) (hT : 
           (atlasReducedSubscheme B S hS φ T hT).arrow from
       (Subobject.underlyingIso_arrow _).symm]
     exact hiso _ _
-  change Set.range ((BigFppfOver.toScheme B S hS).map i).base = _
+  show Set.range ((BigFppfOver.toScheme B S hS).map i).base = _
   rw [← hei, hiso e _, ← h2, Scheme.IdealSheafData.range_subschemeι]
   exact coe_support_atlasVanishingIdeal B S hS φ T hT
 
@@ -170,8 +170,8 @@ theorem false_of_isImmediateSpecialization_of_chain (hX : IsAlgebraicSpace B S h
   have hφet := isEtale_of_presheaf_etale B S hS he
   have hφsep : ∀ {a b}, b ⤳ a → φpt a = φpt b → a = b := fun {a b} h hab ↦
     eq_of_specializes_of_pointsMap_eq_of_isDecentSpace B S hS hX hdec U φ hφet a b hab h
-  have hsober := t0Space_and_quasiSober_points_of_isDecentSpace B S hS hX hdec
-  have : T0Space (points B S hS X) := hsober.1
+  have hsober := stacksSober_points_of_isDecentSpace B S hS hX hdec
+  have : T0Space (points B S hS X) := (stacksSober_iff_t0_and_quasiSober.mp hsober).1
   obtain ⟨hxy, hxy', himm⟩ := hxy
   have hxx' : x' ≠ x := by
     rintro rfl
@@ -252,7 +252,7 @@ theorem false_of_isImmediateSpecialization_of_chain (hX : IsAlgebraicSpace B S h
   have hjet : Pe.presheaf (yoneda.map j) :=
     MorphismProperty.relative_map (show _root_.AlgebraicGeometry.Etale
       ((BigFppfOver.toScheme B S hS).map j) from by
-        change _root_.AlgebraicGeometry.Etale W.ι
+        show _root_.AlgebraicGeometry.Etale W.ι
         infer_instance)
   have hc : Pe.presheaf (yoneda.map j ≫ k) := MorphismProperty.comp_mem Pe.presheaf _ _ hjet hke
   obtain ⟨E, s, t, hE⟩ := exists_kernelPair_of_etale_atlas B S hS (yoneda.map j ≫ k) hc
@@ -297,7 +297,7 @@ theorem false_of_isImmediateSpecialization_of_chain (hX : IsAlgebraicSpace B S h
     refine isLocallyOfFiniteType_comp B S hS (isAlgebraicSpace_yoneda B S hS Wo)
       (isAlgebraicSpace_yoneda B S hS U) hX _ _ ?_ (isLocallyOfFiniteType_of_isEtale' B S hS φ hφet)
     rw [isLocallyOfFiniteType_yoneda_map_iff]
-    change LocallyOfFiniteType (W.ι ≫ ι)
+    show LocallyOfFiniteType (W.ι ≫ ι)
     infer_instance
   /- The point `x` is generic in `W`. -/
   have hallF : ∀ w, φpt (m w) ∈ F := by
@@ -332,7 +332,7 @@ theorem false_of_isImmediateSpecialization_of_chain (hX : IsAlgebraicSpace B S h
   set ιG := OpenSubRelation.subι s t r hrs G with hιG
   have hσqc : QuasiCompact ((BigFppfOver.toScheme B S hS).map (ιG ≫ s)) := by
     rw [Functor.map_comp]
-    change QuasiCompact ((OpenSubRelation.opens s t r hrs G).ι ≫ _)
+    show QuasiCompact ((OpenSubRelation.opens s t r hrs G).ι ≫ _)
     infer_instance
   have hinv : yoneda.map (ιG ≫ s) ≫ ψ = yoneda.map (ιG ≫ t) ≫ ψ := by
     have hw : ∀ (h : (reducedClosedSubspaceOfChart B S hS φ F hFc).toFunctor ⟶ X),

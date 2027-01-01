@@ -130,13 +130,6 @@ namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance (priority := high) hasPullback_presheaf_NoetherianUniversallyClosed
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-! ### Base change of the discrete existence condition -/
 
 /-- The base change of a morphism every valuative square of which over a discrete valuation
@@ -245,7 +238,7 @@ theorem exists_mem_pointsMap_eq_of_discreteValuationSpecialization
   have hk : k ≫ d.genericToValuation = fracHom := by
     apply Over.OverMorphism.ext
     apply B.inclusion.map_injective
-    change B.inclusion.map (𝟙 (B.obj d.generic.contained)) ≫
+    show B.inclusion.map (𝟙 (B.obj d.generic.contained)) ≫
         B.inclusion.map d.genericToValuation.left = _
     rw [B.inclusion.map_id, Category.id_comp]
     exact d.genericToValuation_spec
@@ -255,7 +248,7 @@ theorem exists_mem_pointsMap_eq_of_discreteValuationSpecialization
       generic := yoneda.map k ≫ yonedaEquiv.symm d.generic.value ≫ i
       special := d.toTarget
       comm := by
-        change (yoneda.map k ≫ yonedaEquiv.symm d.generic.value ≫ i) ≫ f =
+        show (yoneda.map k ≫ yonedaEquiv.symm d.generic.value ≫ i) ≫ f =
           yoneda.map fracHom ≫ d.toTarget
         simp only [← hk, Functor.map_comp, Category.assoc, d.commutes] }
   have hgeneric : v.generic = yoneda.map k ≫ yonedaEquiv.symm p.value :=

@@ -107,7 +107,7 @@ private theorem not_add_two_le_add_one {A : WithBot ℕ∞} {n : ℕ}
   have hxne : x ≠ ⊤ := by
     rintro rfl
     rw [← hx] at hn
-    exact (ENat.natCast_ne_top n) (top_le_iff.mp (WithBot.coe_le_coe.mp hn))
+    exact (ENat.coe_ne_top n) (top_le_iff.mp (WithBot.coe_le_coe.mp hn))
   rw [← hx, show ((2 : ℕ) : WithBot ℕ∞) = (((2 : ℕ) : ℕ∞) : WithBot ℕ∞) from rfl,
     show (1 : WithBot ℕ∞) = ((1 : ℕ∞) : WithBot ℕ∞) from rfl,
     ← WithBot.coe_add, ← WithBot.coe_add, WithBot.coe_le_coe] at hle
@@ -268,11 +268,11 @@ private theorem exists_units_smul_eq_rep {p : ClosedPoints k (ParameterModule k 
     ∃ c : kˣ, (c : k) • g = (dualEndClosedPointsEquiv k V p).rep := by
   obtain ⟨hg0, hgeq⟩ := hg
   have hmk : Projectivization.mk k (dualEndClosedPointsEquiv k V p).rep
-        (dualEndClosedPointsEquiv k V p).rep_ne_zero =
+        (dualEndClosedPointsEquiv k V p).rep_nonzero =
       Projectivization.mk k g hg0 := by
     rw [Projectivization.mk_rep, hgeq]
   obtain ⟨c, hc⟩ := (Projectivization.mk_eq_mk_iff k _ g
-    (dualEndClosedPointsEquiv k V p).rep_ne_zero hg0).mp hmk
+    (dualEndClosedPointsEquiv k V p).rep_nonzero hg0).mp hmk
   exact ⟨c, by rw [← hc, Units.smul_def]⟩
 
 /-- **A linear subspace of the parameter space, read on a representative.** A closed point of
@@ -411,7 +411,7 @@ public theorem mem_badParameterLocus_of_mem_linearSubspace_hyperplaneTransportSu
         (linearSubspace k V (Submodule.span k {b})) := by
   have hntV : Nontrivial V := Module.nontrivial_of_finrank_pos (R := k) (by omega)
   set g := (dualEndClosedPointsEquiv k V p).rep with hgdef
-  have hg0 : g ≠ 0 := (dualEndClosedPointsEquiv k V p).rep_ne_zero
+  have hg0 : g ≠ 0 := (dualEndClosedPointsEquiv k V p).rep_nonzero
   have hrep : RepresentsParameterPoint k V p g := ⟨hg0, (Projectivization.mk_rep _).symm⟩
   have hgb : g b ∈ Submodule.span k {a} :=
     (mem_linearSubspace_hyperplaneTransportSubmodule_iff k V hrep a b).mp hp

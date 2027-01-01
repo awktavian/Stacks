@@ -249,7 +249,7 @@ theorem exists_opens_isFiniteTypeLocallyConstant_of_etale [IsNoetherianRing Λ] 
     refine Scheme.ProEt.ofArrows_mem_topology_of_isAffine _ _ 1 (fun _ => PUnit.unit)
       (fun _ => ⊤) (fun _ => isCompact_univ) ?_
     refine Set.eq_univ_of_forall fun o => Set.mem_iUnion.mpr ⟨0, ?_⟩
-    obtain ⟨z, hz⟩ := hOO' o.property
+    obtain ⟨z, hz⟩ := hOO' o.2
     obtain ⟨t, -, ht⟩ := Scheme.Pullback.exists_preimage_pullback (f := Uₐ.hom)
       (g := Scheme.Opens.ι O) z o hz
     refine ⟨t, trivial, ?_⟩
@@ -386,7 +386,7 @@ theorem exists_constructibleStratification_forall_of_graded [IsNoetherianRing Λ
     have := s.isImmersion k₀
     let T : Set (s.piece k₀) := ιk ⁻¹' (V ∩ ((V₁ : Set X) ∩ Z))
     have hT : IsLocallyClosed T :=
-      (hV.isLocallyClosed.inter (V₁.is_open'.isLocallyClosed.inter hZ.isLocallyClosed)).preimage
+      (hV.isLocallyClosed.inter (V₁.2.isLocallyClosed.inter hZ.isLocallyClosed)).preimage
         ιk.continuous
     let ιT := Scheme.locallyClosedSubschemeι hT
     have : IsImmersion ιT := inferInstance
@@ -394,7 +394,7 @@ theorem exists_constructibleStratification_forall_of_graded [IsNoetherianRing Λ
     obtain ⟨q, hq⟩ := hVsub ⟨hpV, hpV₁Z⟩
     have hqT : q ∈ Set.range ιT := by
       rw [Scheme.range_locallyClosedSubschemeι]
-      change ιk q ∈ V ∩ ((V₁ : Set X) ∩ Z)
+      show ιk q ∈ V ∩ ((V₁ : Set X) ∩ Z)
       rw [hq]
       exact ⟨hpV, hpV₁Z⟩
     obtain ⟨y₁, -⟩ := hqT
@@ -419,17 +419,17 @@ theorem exists_constructibleStratification_forall_of_graded [IsNoetherianRing Λ
       rintro x ⟨hxV, hxV₁Z⟩
       exact hVsub ⟨hxV, hxV₁Z⟩
     let O₁ : Set (Scheme.locallyClosedSubscheme hT) := Scheme.Opens.ι Yo '' O
-    have hO₁ : IsOpen O₁ := (Scheme.Opens.ι Yo).isOpenEmbedding.isOpenMap _ O.is_open'
+    have hO₁ : IsOpen O₁ := (Scheme.Opens.ι Yo).isOpenEmbedding.isOpenMap _ O.2
     obtain ⟨V₃, hV₃, hpre⟩ := e.isEmbedding.isInducing.isOpen_iff.mp hO₁
     have hrange : Set.range (O.ι ≫ gY) = V₃ ∩ V ∩ (V₁ : Set X) ∩ Set.univ ∩ Z := by
       have : Set.range (O.ι ≫ gY) = e '' O₁ := by
         rw [Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp, Scheme.Opens.range_ι]
-        change (fun y => e ((Scheme.Opens.ι Yo) y)) '' O = _
+        show (fun y => e ((Scheme.Opens.ι Yo) y)) '' O = _
         rw [← Set.image_image]
       rw [this, ← hpre, Set.image_preimage_eq_inter_range, hre]
       ext x
       simp [and_assoc]
-    refine ⟨V₃ ∩ V ∩ (V₁ : Set X), (hV₃.inter hV).inter V₁.is_open', ?_, O, O.ι ≫ gY, inferInstance,
+    refine ⟨V₃ ∩ V ∩ (V₁ : Set X), (hV₃.inter hV).inter V₁.2, ?_, O, O.ι ≫ gY, inferInstance,
       hrange, hO⟩
     rw [← hrange]
     obtain ⟨o, ho⟩ := hOne

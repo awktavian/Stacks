@@ -25,19 +25,21 @@ open Stacks.DerivedTensor.RingedSite (derivedTensorProductFunctor canonicalDeriv
 
 universe u
 
-attribute [local implicit_reducible] structureSheafRing
-  AlgebraicGeometry.SheafOfModules.baseRingedSpace Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] TopCat.Sheaf CategoryTheory.sheafCompose structureSheafRing
+  AlgebraicGeometry.SheafedSpace.sheaf AlgebraicGeometry.SheafOfModules.baseRingedSpace
+  Stacks.SheafOfModules.Tensor.ringSheaf
 
 namespace Stacks.DeRham.GysinCupHodge
 
 section StandardModel
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+attribute [local instance] Stacks.Topology.RingedSpaceSheafifyOpens.opensHasSheafifyAddCommGrpCat
+  Stacks.Topology.RingedSpaceSheafifyOpens.opensWEqualsLocallyBijectiveAddCommGrpCat
 attribute [local instance] Stacks.DeRham.CohomologicalGysin.moduleSheavesHasDerivedCategory
 attribute [local instance] AlgebraicGeometry.SheafOfModules.abelianModules
+  AlgebraicGeometry.SheafOfModules.hasSheafifyOpens
+  AlgebraicGeometry.SheafOfModules.wEqualsLocallyBijectiveOpens
 
 variable {X : RingedSpace.{u, u}}
 
@@ -146,13 +148,13 @@ theorem ι_complexLeftUnitor_f
       ((sheafTensor.{u, u, u, u, u} X.sheaf).map
           (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 (unitModule X)).hom).app
         (K.X i) := by
-    change HomologicalComplex.singleLeftι _ _ _ i ≫
+    show HomologicalComplex.singleLeftι _ _ _ i ≫
       (HomologicalComplex.singleLeftπ _ _ _ i ≫ _) = _
     rw [← Category.assoc, HomologicalComplex.singleLeftι_π, Category.id_comp]
     rfl
   simp only [complexLeftUnitor, HomologicalComplex.comp_f]
   rw [reassoc_of% h₁, HomologicalComplex.id_f, CategoryTheory.Functor.map_id, Category.id_comp,
-    reassoc_of% h₂, Functor.map_comp, NatTrans.comp_app, Category.assoc]
+    reassoc_of% h₂]
   simp [sheafLeftUnitorNatIso, Functor.mapHomologicalComplexIdIso]
 
 end StandardModel
@@ -194,11 +196,12 @@ private lemma unit_chase {C : Type*} [Category* C] (T : C ⥤ C ⥤ C) {E O₀ U
 section StandardModel
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+attribute [local instance] Stacks.Topology.RingedSpaceSheafifyOpens.opensHasSheafifyAddCommGrpCat
+  Stacks.Topology.RingedSpaceSheafifyOpens.opensWEqualsLocallyBijectiveAddCommGrpCat
 attribute [local instance] Stacks.DeRham.CohomologicalGysin.moduleSheavesHasDerivedCategory
 attribute [local instance] AlgebraicGeometry.SheafOfModules.abelianModules
+  AlgebraicGeometry.SheafOfModules.hasSheafifyOpens
+  AlgebraicGeometry.SheafOfModules.wEqualsLocallyBijectiveOpens
 
 variable {X : RingedSpace.{u, u}}
 

@@ -67,10 +67,6 @@ degree `0` term of `𝖭𝖫(α)`, whose derivation rules are
 * [Stacks Project, Tag 08UC](https://stacks.math.columbia.edu/tag/08UC)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
@@ -106,7 +102,7 @@ def idealIncl (U : (Opens X.carrier)ᵒᵖ) (g : G.val.obj U) : P.sheaf.obj.obj 
 /-- The inclusion of `𝒢` lands in the square-zero ideal. -/
 theorem idealIncl_mem (U : (Opens X.carrier)ᵒᵖ) (g : G.val.obj U) :
     P.idealIncl hP U g ∈ kernelIdeal P.reduction.hom U :=
-  ((Equiv.ofBijective _ (hP U)).symm g).property
+  ((Equiv.ofBijective _ (hP U)).symm g).2
 
 /-- The inclusion of `𝒢` is a section of the identification of the ideal with `𝒢`. -/
 theorem ideal_idealIncl (U : (Opens X.carrier)ᵒᵖ) (g : G.val.obj U) :
@@ -341,25 +337,9 @@ theorem twistFun_mul (U : (Opens X.carrier)ᵒᵖ) (p q : (pairAlgebra P₁ P₂
   have hq : presentationScalar P₂.reduction U (((sndLift P₁ P₂).hom.app U).hom q) =
       presentationScalar (pairPresentation P₁ P₂) U q :=
     reduction_lift_snd P₁ P₂ U q
-  -- The two cross terms of the product, each a module action of a reduction on `𝒢`. The goal
-  -- below is rewritten by `simp only` and these closed equations rather than by a chain of
-  -- `rw`, whose every step traverses the instance terms of the goal.
-  have h₁ : ((sndLift P₁ P₂).hom.app U).hom p *
-        P₂.idealIncl hP U ((θ.val.app U).hom (pairDifferential P₁ P₂ U q)) =
-      P₂.idealIncl hP U (presentationScalar (pairPresentation P₁ P₂) U p •
-        (θ.val.app U).hom (pairDifferential P₁ P₂ U q)) :=
-    (P₂.mul_idealIncl hP U _ _).trans
-      (congrArg (fun s => P₂.idealIncl hP U (s • (θ.val.app U).hom (pairDifferential P₁ P₂ U q)))
-        hp)
-  have h₂ : P₂.idealIncl hP U ((θ.val.app U).hom (pairDifferential P₁ P₂ U p)) *
-        ((sndLift P₁ P₂).hom.app U).hom q =
-      P₂.idealIncl hP U (presentationScalar (pairPresentation P₁ P₂) U q •
-        (θ.val.app U).hom (pairDifferential P₁ P₂ U p)) :=
-    (mul_comm _ _).trans ((P₂.mul_idealIncl hP U _ _).trans
-      (congrArg (fun s => P₂.idealIncl hP U (s • (θ.val.app U).hom (pairDifferential P₁ P₂ U p)))
-        hq))
   unfold twistFun
-  simp only [hl, hθ, idealIncl_add, add_mul, mul_add, idealIncl_mul_idealIncl, add_zero, h₁, h₂]
+  rw [hl, hθ, idealIncl_add, add_mul, mul_add, mul_add, idealIncl_mul_idealIncl, add_zero,
+    mul_idealIncl, mul_comm (P₂.idealIncl hP U _), mul_idealIncl, hp, hq]
   abel
 
 /-- The twisted homomorphism commutes with the restriction maps. -/
@@ -434,9 +414,9 @@ theorem obstruction_conormalClass (U : (Opens X.carrier)ᵒᵖ)
         (freeAlgebraSheafCoefficientMap (Opens.grothendieckTopology X.carrier)
           (inverseImageBaseRing f) (pairRefinementGenerators P₁ P₂))
         (pairPresentation P₁ P₂) U k) =
-      P₁.ideal.app U ⟨((fstLift P₁ P₂).hom.app U).hom k.val,
+      P₁.ideal.app U ⟨((fstLift P₁ P₂).hom.app U).hom k.1,
           (pairRefinementFst P₁ P₂).lift_mem_kernelIdeal U k⟩ -
-        P₂.ideal.app U ⟨((sndLift P₁ P₂).hom.app U).hom k.val,
+        P₂.ideal.app U ⟨((sndLift P₁ P₂).hom.app U).hom k.1,
           (pairRefinementSnd P₁ P₂).lift_mem_kernelIdeal U k⟩ :=
   Stacks.Sites.Conormal.conormalDifference_toAssociatedModule (pairPresentation P₁ P₂) G
     (pairRefinementFst P₁ P₂).idealRestriction (pairRefinementSnd P₁ P₂).idealRestriction U k
@@ -451,10 +431,10 @@ theorem theta_pairDifferential
       PresentedSquareZeroExtension.obstruction (pairRefinementFst P₁ P₂)
         (pairRefinementSnd P₁ P₂))
     (U : (Opens X.carrier)ᵒᵖ) (k : ↥(kernelIdeal (pairPresentation P₁ P₂).hom U)) :
-    (θ.val.app U).hom (pairDifferential P₁ P₂ U k.val) =
-      P₁.ideal.app U ⟨((fstLift P₁ P₂).hom.app U).hom k.val,
+    (θ.val.app U).hom (pairDifferential P₁ P₂ U k.1) =
+      P₁.ideal.app U ⟨((fstLift P₁ P₂).hom.app U).hom k.1,
           (pairRefinementFst P₁ P₂).lift_mem_kernelIdeal U k⟩ -
-        P₂.ideal.app U ⟨((sndLift P₁ P₂).hom.app U).hom k.val,
+        P₂.ideal.app U ⟨((sndLift P₁ P₂).hom.app U).hom k.1,
           (pairRefinementSnd P₁ P₂).lift_mem_kernelIdeal U k⟩ := by
   have hf := Stacks.Sites.Conormal.conormalSequence_f_class.{u, u, u, u}
     (Opens.grothendieckTopology X.carrier)
@@ -477,7 +457,7 @@ private theorem mem_kernelIdeal_pairPresentation (U : (Opens X.carrier)ᵒᵖ)
     (x : (pairAlgebra P₁ P₂).obj.obj U)
     (hx : ((fstLift P₁ P₂).hom.app U).hom x ∈ kernelIdeal P₁.reduction.hom U) :
     x ∈ kernelIdeal (pairPresentation P₁ P₂).hom U := by
-  change ((pairPresentation P₁ P₂).hom.app U).hom x = 0
+  show ((pairPresentation P₁ P₂).hom.app U).hom x = 0
   rw [← reduction_lift_fst P₁ P₂ U x]
   exact hx
 
@@ -530,7 +510,7 @@ theorem exists_hom_of_extClass_eq (P₁ P₂ : AlgebraSquareZeroExtension f G)
       (hred : θ ≫ P₂.reduction = P₁.reduction),
       ∀ (V : (Opens X.carrier)ᵒᵖ) (y : ↥(kernelIdeal P₁.reduction.hom V)),
         P₂.ideal.app V ⟨θ.hom.app V y, kernelIdeal_le_comap P₁.reduction.hom P₂.reduction.hom
-          θ.hom (hom_of_comp_eq hred) V y.property⟩ = P₁.ideal.app V y := by
+          θ.hom (hom_of_comp_eq hred) V y.2⟩ = P₁.ideal.app V y := by
   obtain ⟨θ, hθ⟩ := (NaiveCotangentTwoTerm.conormalExtClass_eq_zero_iff _ G _).1
     ((extClass_eq_extClass_iff_pairRefinement P₁ P₂).1 h)
   let φ : P₁.sheaf ⟶ P₂.sheaf := Stacks.Sites.RingDescent.desc (fstLift P₁ P₂)
@@ -544,7 +524,7 @@ theorem exists_hom_of_extClass_eq (P₁ P₂ : AlgebraSquareZeroExtension f G)
     refine Stacks.Sites.RingDescent.hom_ext_of_isLocallySurjective (fstLift P₁ P₂) ?_
     refine Sheaf.hom_ext (NatTrans.ext (funext fun U => CommRingCat.hom_ext
       (RingHom.ext fun x => ?_)))
-    change (P₂.reduction.hom.app U).hom ((φ.hom.app U).hom (((fstLift P₁ P₂).hom.app U).hom x)) =
+    show (P₂.reduction.hom.app U).hom ((φ.hom.app U).hom (((fstLift P₁ P₂).hom.app U).hom x)) =
       (P₁.reduction.hom.app U).hom (((fstLift P₁ P₂).hom.app U).hom x)
     rw [hφU, twistFun, map_add, reduction_idealIncl, add_zero, reduction_lift_snd,
       reduction_lift_fst]
@@ -567,14 +547,14 @@ theorem exists_hom_of_extClass_eq (P₁ P₂ : AlgebraSquareZeroExtension f G)
     have hx' : ((fstLift P₁ P₂).hom.app (op W)).hom x =
         (P₁.sheaf.obj.map k.op).hom (y : P₁.sheaf.obj.obj V) := hx
     have hk := mem_kernelIdeal_pairPresentation P₁ P₂ (op W) x
-      (hx'.symm ▸ Stacks.Sites.Conormal.map_kernel P₁.reduction.hom k.op y.property)
+      (hx'.symm ▸ Stacks.Sites.Conormal.map_kernel P₁.reduction.hom k.op y.2)
     have hl := P₁.ideal.app_map k.op y
     have hr := P₂.ideal.app_map k.op ⟨φ.hom.app V y, kernelIdeal_le_comap P₁.reduction.hom
-      P₂.reduction.hom φ.hom (hom_of_comp_eq hred) V y.property⟩
-    change G.val.map k.op _ = G.val.map k.op _
+      P₂.reduction.hom φ.hom (hom_of_comp_eq hred) V y.2⟩
+    show G.val.map k.op _ = G.val.map k.op _
     rw [← hl, ← hr]
     have hy : (⟨(P₁.sheaf.obj.map k.op).hom (y : P₁.sheaf.obj.obj V),
-        Stacks.Sites.Conormal.map_kernel P₁.reduction.hom k.op y.property⟩ :
+        Stacks.Sites.Conormal.map_kernel P₁.reduction.hom k.op y.2⟩ :
           ↥(kernelIdeal P₁.reduction.hom (op W))) =
         ⟨((fstLift P₁ P₂).hom.app (op W)).hom x,
           (pairRefinementFst P₁ P₂).lift_mem_kernelIdeal (op W) ⟨x, hk⟩⟩ :=
@@ -588,7 +568,7 @@ theorem exists_hom_of_extClass_eq (P₁ P₂ : AlgebraSquareZeroExtension f G)
     have hsplit : (⟨(P₂.sheaf.obj.map k.op).hom (φ.hom.app V y),
         Stacks.Sites.Conormal.map_kernel P₂.reduction.hom k.op
           (kernelIdeal_le_comap P₁.reduction.hom P₂.reduction.hom φ.hom
-            (hom_of_comp_eq hred) V y.property)⟩ : ↥(kernelIdeal P₂.reduction.hom (op W))) =
+            (hom_of_comp_eq hred) V y.2)⟩ : ↥(kernelIdeal P₂.reduction.hom (op W))) =
         ⟨((sndLift P₁ P₂).hom.app (op W)).hom x,
           (pairRefinementSnd P₁ P₂).lift_mem_kernelIdeal (op W) ⟨x, hk⟩⟩ +
         ⟨P₂.idealIncl hP (op W) ((θ.val.app (op W)).hom (pairDifferential P₁ P₂ (op W) x)),
@@ -609,7 +589,7 @@ theorem extClass_eq_iff_exists_hom (P₁ P₂ : AlgebraSquareZeroExtension f G)
         (hred : θ ≫ P₂.reduction = P₁.reduction),
         ∀ (V : (Opens X.carrier)ᵒᵖ) (y : ↥(kernelIdeal P₁.reduction.hom V)),
           P₂.ideal.app V ⟨θ.hom.app V y, kernelIdeal_le_comap P₁.reduction.hom P₂.reduction.hom
-            θ.hom (hom_of_comp_eq hred) V y.property⟩ = P₁.ideal.app V y :=
+            θ.hom (hom_of_comp_eq hred) V y.2⟩ = P₁.ideal.app V y :=
   ⟨exists_hom_of_extClass_eq P₁ P₂ hP, fun ⟨θ, hbase, hred, hideal⟩ =>
     extClass_eq_extClass_of_hom P₁ P₂ θ hbase hred hideal⟩
 
@@ -625,7 +605,7 @@ variable {P₁ P₂ : AlgebraSquareZeroExtension f G}
   (θ : P₁.sheaf ⟶ P₂.sheaf) (hred : θ ≫ P₂.reduction = P₁.reduction)
   (hideal : ∀ (V : (Opens X.carrier)ᵒᵖ) (y : ↥(kernelIdeal P₁.reduction.hom V)),
     P₂.ideal.app V ⟨θ.hom.app V y, kernelIdeal_le_comap P₁.reduction.hom P₂.reduction.hom
-      θ.hom (hom_of_comp_eq hred) V y.property⟩ = P₁.ideal.app V y)
+      θ.hom (hom_of_comp_eq hred) V y.2⟩ = P₁.ideal.app V y)
 
 include hred in
 omit h₂ in
@@ -652,7 +632,7 @@ theorem injective_hom_app (V : (Opens X.carrier)ᵒᵖ) :
     Function.Injective (θ.hom.app V).hom := by
   refine (injective_iff_map_eq_zero _).2 fun y hy => ?_
   have hk : y ∈ kernelIdeal P₁.reduction.hom V := by
-    change (P₁.reduction.hom.app V).hom y = 0
+    show (P₁.reduction.hom.app V).hom y = 0
     rw [← reduction_hom_app θ hred V y, hy, map_zero]
   have h0 : P₁.ideal.app V ⟨y, hk⟩ = 0 := by
     rw [← hideal V ⟨y, hk⟩]
@@ -670,7 +650,7 @@ theorem isLocallySurjective_hom :
     rintro W k ⟨y, hy⟩
     have hz : (P₂.sheaf.obj.map k.op).hom z - (θ.hom.app (op W)).hom y ∈
         kernelIdeal P₂.reduction.hom (op W) := by
-      change (P₂.reduction.hom.app (op W)).hom ((P₂.sheaf.obj.map k.op).hom z -
+      show (P₂.reduction.hom.app (op W)).hom ((P₂.sheaf.obj.map k.op).hom z -
         (θ.hom.app (op W)).hom y) = 0
       rw [map_sub, reduction_hom_app θ hred, hy, NatTrans.naturality_apply P₂.reduction.hom k.op z,
         sub_self]

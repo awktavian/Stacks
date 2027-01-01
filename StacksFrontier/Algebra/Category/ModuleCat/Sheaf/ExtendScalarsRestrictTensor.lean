@@ -28,15 +28,11 @@ endofunctor of `Mod(𝒪)` that [Stacks, Tag 099H] is stated for.
 
 ## Implementation notes
 
-Both sides are sealed sheafifications `Stacks.SheafOfModules.Tensor.sheafification` of a
-sectionwise tensor product — extension of scalars and `Stacks.SheafOfModules.Tensor.sheafTensor`
-both end with it — so the comparison is built in four steps and then whiskered: the inverse of
-`Stacks.SheafOfModules.Tensor.sheafificationIso` over `O'`, which passes from the sealed
-sheafification to Mathlib's sheafification `shf`, the commutation of restriction of scalars with
-`shf` (`AlgebraicGeometry.SheafOfModules.restrictScalarsSheafificationIso`, whose naturality holds
-by `rfl` because the comparison is the identity on sections), the presheaf-level symmetry of the
-tensor product, and `Stacks.SheafOfModules.Tensor.sheafificationIso` over `O`, which passes back
-to the sealed sheafification.
+Both sides are sheafifications of a sectionwise tensor product, so the comparison is built in
+two steps and then whiskered: the presheaf-level symmetry of the tensor product, and the
+commutation of restriction of scalars with sheafification
+(`AlgebraicGeometry.SheafOfModules.restrictScalarsSheafificationIso`, whose naturality holds by
+`rfl` because the comparison is the identity on sections).
 
 The presheaf step is *not* `rfl` at the level of functors, although it is at the level of
 objects: `Stacks.PresheafOfModules.ChangeOfRings.cofObj` and
@@ -201,11 +197,7 @@ is. -/
 instance additive_extendScalarsSheaf : (extendScalarsSheaf α).Additive :=
   Adjunction.left_adjoint_additive (adjunction α)
 
-/-- Extension of scalars along `α`, read back over `O`, is tensoring with `O'`: the passage
-`Stacks.SheafOfModules.Tensor.sheafificationIso` from the sealed sheafification over `O'`, which
-extension of scalars ends with, to Mathlib's, then the commutation of restriction of scalars with
-sheafification, then the sheafified braiding of the presheaf tensor product, then
-`Stacks.SheafOfModules.Tensor.sheafificationIso` back into the sealed sheafification over `O`. -/
+/-- Extension of scalars along `α`, read back over `O`, is tensoring with `O'`. -/
 def extendRestrictScalarsTensorIso :
     extendScalarsSheaf α ⋙ _root_.SheafOfModules.restrictScalars (ringSheafMap α) ≅
       (Stacks.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} O).flip.obj
@@ -213,13 +205,9 @@ def extendRestrictScalarsTensorIso :
   Functor.isoWhiskerLeft
       (_root_.SheafOfModules.forget (Stacks.SheafOfModules.Tensor.ringSheaf O) ⋙
         Stacks.PresheafOfModules.ChangeOfRings.changeOfRings α.hom)
-      (Functor.isoWhiskerRight (Stacks.SheafOfModules.Tensor.sheafificationIso O').symm
-          (_root_.SheafOfModules.restrictScalars (ringSheafMap α)) ≪≫
-        sheafifyRestrictNatIso α) ≪≫
+      (sheafifyRestrictNatIso α) ≪≫
     Functor.isoWhiskerLeft (_root_.SheafOfModules.forget (Stacks.SheafOfModules.Tensor.ringSheaf O))
-      (Functor.isoWhiskerRight (presheafExtendRestrictTensorIso α) (shf O) ≪≫
-        Functor.isoWhiskerLeft (PresheafOfModules.tensorRight (restrictedRingPresheaf α))
-          (Stacks.SheafOfModules.Tensor.sheafificationIso O))
+      (Functor.isoWhiskerRight (presheafExtendRestrictTensorIso α) (shf O))
 
 /-- `extendRestrictScalarsTensorIso` is compatible with the units: at every sheaf of
 `O`-modules `G` the unit `G ⟶ (G ⊗_O O')_{O}` of the change-of-rings adjunction, read through
@@ -227,14 +215,10 @@ def extendRestrictScalarsTensorIso :
 `Stacks.Sheaves.FlatNeighbourhood.tensorUnitMap` — the map [Stacks, Tag 099H] is stated for.
 
 Both are sections of a sheafification, so the comparison is checked on sections: the unit sends
-`x` to the image of `1 ⊗ x` under the unit of the sealed sheafification
+`x` to the image of `1 ⊗ x`
 (`Stacks.Sheaves.RingedToposModules.extendRestrictScalarsAdjunction_unit_app_val_app_apply`),
-the passage to Mathlib's sheafification carries that to its image under Mathlib's unit
-(`Stacks.SheafOfModules.Tensor.unit_comp_sheafificationIso_inv_app`), the commutation with
-restriction of scalars is the identity on sections, then come the sheafified braiding and the
-passage back to the sealed sheafification
-(`Stacks.SheafOfModules.Tensor.unit_comp_sheafificationIso_hom_app`), and the braiding carries
-`1 ⊗ x` to `x ⊗ 1`. -/
+the comparison is the identity on sections followed by the sheafified braiding, and the
+braiding carries `1 ⊗ x` to `x ⊗ 1`. -/
 theorem adjunction_unit_comp_extendRestrictScalarsTensorIso
     (G : _root_.SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf O)) :
     (adjunction α).unit.app G ≫ (extendRestrictScalarsTensorIso α).hom.app G =
@@ -246,29 +230,46 @@ theorem adjunction_unit_comp_extendRestrictScalarsTensorIso
   refine ModuleCat.hom_ext ?_
   refine LinearMap.ext (fun x => ?_)
   let := (α.hom.app X).hom.toAlgebra
-  refine Eq.trans ?_ ((Stacks.Sheaves.FlatNeighbourhood.tensorUnitMap α G).property X x).symm
-  exact (congrArg (PresheafOfModules.Hom.app
-      ((Stacks.SheafOfModules.Tensor.sheafificationIso O).hom.app
-        ((PresheafOfModules.tensorRight (restrictedRingPresheaf α)).obj G.val)).val X)
-    ((congrArg (PresheafOfModules.Hom.app ((shf O).map
-        ((PresheafOfModules.tensorLeftIsoTensorRight (restrictedRingPresheaf α)).hom.app
-          G.val)).val X)
-      ((congrArg (PresheafOfModules.Hom.app
-          ((Stacks.SheafOfModules.Tensor.sheafificationIso O').inv.app
-            ((Stacks.PresheafOfModules.ChangeOfRings.changeOfRings α.hom).obj G.val)).val X)
-        (Stacks.Sheaves.RingedToposModules.extendRestrictScalarsAdjunction_unit_app_val_app_apply
-          J α.hom (Stacks.SheafOfModules.Tensor.ringSheaf O).property
-          (Stacks.SheafOfModules.Tensor.ringSheaf O').property G X x)).trans
-        (PresheafOfModules.hom_congr_apply'
-          (Stacks.SheafOfModules.Tensor.unit_comp_sheafificationIso_inv_app O'
-            ((Stacks.PresheafOfModules.ChangeOfRings.changeOfRings α.hom).obj G.val)) X _))).trans
-      (PresheafOfModules.unit_naturality_apply
-        (α := 𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf O).obj)
-        ((PresheafOfModules.tensorLeftIsoTensorRight (restrictedRingPresheaf α)).hom.app G.val) X
-        ((1 : O'.obj.obj X) ⊗ₜ x)))).trans
-    ((PresheafOfModules.hom_congr_apply'
-      (Stacks.SheafOfModules.Tensor.unit_comp_sheafificationIso_hom_app O _) X _).trans
-      (Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction_unit_app_app_apply O _ X _).symm)
+  let e : ((PresheafOfModules.tensorLeft (restrictedRingPresheaf α)).obj G.val).obj X :=
+    (1 : O'.obj.obj X) ⊗ₜ x
+  have hnat := (PresheafOfModules.sheafificationAdjunction
+      (R := Stacks.SheafOfModules.Tensor.ringSheaf O)
+      (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf O).obj)).unit.naturality
+      ((PresheafOfModules.tensorLeftIsoTensorRight (restrictedRingPresheaf α)).hom.app G.val)
+  have key1 := congrArg (fun k : _ ⟶ _ => PresheafOfModules.Hom.app k X) hnat
+  have key2 := congrArg (fun m : _ ⟶ _ => (ModuleCat.Hom.hom m) e) key1
+  have key :
+      ((((PresheafOfModules.sheafificationAdjunction
+            (R := Stacks.SheafOfModules.Tensor.ringSheaf O)
+            (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf O).obj)).unit.app
+          ((PresheafOfModules.tensorRight (restrictedRingPresheaf α)).obj G.val)).app X).hom
+        ((((PresheafOfModules.tensorLeftIsoTensorRight
+            (restrictedRingPresheaf α)).hom.app G.val).app X).hom e)) =
+      ((((shf O).map ((PresheafOfModules.tensorLeftIsoTensorRight
+            (restrictedRingPresheaf α)).hom.app G.val)).val.app X).hom
+        ((((PresheafOfModules.sheafificationAdjunction
+            (R := Stacks.SheafOfModules.Tensor.ringSheaf O)
+            (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf O).obj)).unit.app
+          ((PresheafOfModules.tensorLeft (restrictedRingPresheaf α)).obj G.val)).app X).hom e)) :=
+    key2
+  have hbridge :
+      (ConcreteCategory.hom ((CategoryTheory.toSheafify J
+          ((Stacks.PresheafOfModules.ChangeOfRings.changeOfRings α.hom).obj
+            G.val).presheaf).app X)) e =
+      ((((PresheafOfModules.sheafificationAdjunction
+            (R := Stacks.SheafOfModules.Tensor.ringSheaf O)
+            (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf O).obj)).unit.app
+          ((PresheafOfModules.tensorLeft (restrictedRingPresheaf α)).obj G.val)).app X).hom e) :=
+    rfl
+  have hu :=
+    (Stacks.Sheaves.RingedToposModules.extendRestrictScalarsAdjunction_unit_app_val_app_apply
+      J α.hom (Stacks.SheafOfModules.Tensor.ringSheaf O).property
+      (Stacks.SheafOfModules.Tensor.ringSheaf O').property
+      G X x).trans hbridge
+  have hr := (Stacks.Sheaves.FlatNeighbourhood.tensorUnitMap α G).2 X x
+  refine Eq.trans ?_ hr.symm
+  exact (congrArg (fun z => ((((shf O).map ((PresheafOfModules.tensorLeftIsoTensorRight
+      (restrictedRingPresheaf α)).hom.app G.val)).val.app X).hom z)) hu).trans key.symm
 
 end Stacks.SheafOfModules.ExtendScalarsTensor
 

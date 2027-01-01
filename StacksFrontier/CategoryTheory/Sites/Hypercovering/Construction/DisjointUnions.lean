@@ -128,7 +128,7 @@ lemma isHypercovering_whiskerLift (P : ObjectProperty (FormalCoproduct.{w} (Over
     have hV : IsTerminal V := by
       apply IsTerminal.ofUniqueHom
         (fun W ↦ ObjectProperty.homMk (P := P)
-          (terminal.from (C := FormalCoproduct.{w} (Over X)) W.obj))
+          (terminal.from (C := FormalCoproduct.{w} (Over X)) W.1))
       intro W f
       apply ObjectProperty.hom_ext
       exact terminal.hom_ext _ _

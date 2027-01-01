@@ -286,7 +286,7 @@ theorem isOpen_setOf_invertible_localizedModule {B M : Type u} [CommRing B] [Add
       (LocalizedModule q.asIdeal.primeCompl M)} := by
   have hset : {q : PrimeSpectrum B | Module.Invertible (Localization.AtPrime q.asIdeal)
       (LocalizedModule q.asIdeal.primeCompl M)} =
-      Subtype.val '' {x : Module.freeLocus B M | Module.rankAtStalk M x.val = 1} := by
+      Subtype.val '' {x : Module.freeLocus B M | Module.rankAtStalk M x.1 = 1} := by
     ext q
     constructor
     · intro h

@@ -154,8 +154,7 @@ What is **not** proved here:
   above.
 * Nothing here carries a `@[stacks]` attribute.  The assertions of [Stacks, Tag 07IL] about the
   forgetful functor and the morphism of topoi are carried in
-  `StacksFrontier/AlgebraicGeometry/Crystalline/SmallSite/ZariskiToposMorphism.lean`, and this
-  module
+  `StacksFrontier/AlgebraicGeometry/Crystalline/SmallSite/ZariskiToposMorphism.lean`, and this module
   only adds coefficients to that morphism.
 
 ## References
@@ -168,15 +167,6 @@ What is **not** proved here:
 * [Stacks Project, Tag 015M](https://stacks.math.columbia.edu/tag/015M)
 * [Stacks Project, Tag 07LM](https://stacks.math.columbia.edu/tag/07LM)
 -/
-
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
 
 @[expose] public section
 
@@ -360,24 +350,20 @@ theorem moduleZariskiDirectImage_obj (F : SheafOfModules.{u} (structureSheaf S))
 abelian sheaves on the small Zariski site of `X`. -/
 def moduleHigherZariskiDirectImage (j : ℤ)
     [HasDerivedCategory.{w} (Sheaf (smallTopology S) AddCommGrpCat.{u + 1})]
-    [haveI := instHasSheafifyOpensAddCommGrpCat S;
-      HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})] :
+    [HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})] :
     SheafOfModules.{u} (structureSheaf S) ⥤ Sheaf (opensTopology S) AddCommGrpCat.{u + 1} :=
   moduleULift S ⋙ toAbelianSheaf S ⋙ higherZariskiDirectImage S j
 
 section Derived
 
 variable [HasDerivedCategory.{w} (Sheaf (smallTopology S) AddCommGrpCat.{u + 1})]
-  [haveI := instHasSheafifyOpensAddCommGrpCat S;
-    HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
+  [HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
 
 /-- **The derived direct image `Ru_{X/S, *}F ∈ D⁺(Ab(X_Zar))` of a sheaf of `𝒪_{X/S}`-modules**,
 the object the distinguished triangle of [Stacks, Tag 07Q9] is written in terms of. -/
 def moduleDerivedZariskiDirectImage :
-    haveI := instHasSheafifyOpensAddCommGrpCat S
     SheafOfModules.{u} (structureSheaf S) ⥤
       DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1}) :=
-  haveI := instHasSheafifyOpensAddCommGrpCat S
   moduleULift S ⋙ toAbelianSheaf S ⋙ derivedZariskiDirectImage S
 
 /-- **`Ru_{X/S, *}F` is the derived abelian direct image of

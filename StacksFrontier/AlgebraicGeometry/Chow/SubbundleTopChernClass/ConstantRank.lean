@@ -126,34 +126,34 @@ variable (C : ChowSituation.{u}) {X X' : Scheme.{u}} (sX : X ⟶ C.S) [LocallyOf
 locally finite sum `∑ₓ nₓ [Yₓ]` over the points of its support, with `Yₓ` the integral closed
 subscheme with generic point `x`, its flat pullback along `f` is `∑ₓ nₓ [f⁻¹ Yₓ]`. -/
 theorem flatPullback_apply_eq_finsum (k : ℤ) (c : CycleGroup C sX k) (y : X') :
-    (flatPullback C sX' sX f hf d hd k c).val y =
-      ∑ᶠ x : cycleSupportIndex c, c.val x.val *
+    (flatPullback C sX' sX f hf d hd k c).1 y =
+      ∑ᶠ x : cycleSupportIndex c, c.1 x.1 *
         (cycleAssociatedToClosedSubscheme C sX'
-          (pullback.fst f (integralComponentAt x.val).subschemeι) (k + (d : ℤ))).val y := by
+          (pullback.fst f (integralComponentAt x.1).subschemeι) (k + (d : ℤ))).1 y := by
   have hterm : ∀ x : cycleSupportIndex c,
       (cycleAssociatedToClosedSubscheme C sX'
-        (pullback.fst f (integralComponentAt x.val).subschemeι) (k + (d : ℤ))).val y =
-      (cycleAssociatedToClosedSubscheme C sX (integralComponentAt x.val).subschemeι k).val
+        (pullback.fst f (integralComponentAt x.1).subschemeι) (k + (d : ℤ))).1 y =
+      (cycleAssociatedToClosedSubscheme C sX (integralComponentAt x.1).subschemeι k).1
           (f.base y) * flatPullbackWeight C sX' f (k + (d : ℤ)) y := by
     intro x
-    have := isIntegral_integralComponentAt x.val
+    have := isIntegral_integralComponentAt x.1
     rw [← flatPullback_cycleAssociatedToClosedSubscheme C sX' sX f hf d hd k
-      (integralComponentAt x.val).subschemeι (schemeDeltaDimension_cycleSupportIndex c x),
+      (integralComponentAt x.1).subschemeι (schemeDeltaDimension_cycleSupportIndex c x),
       flatPullback_apply]
   rw [flatPullback_apply]
   simp_rw [hterm]
-  by_cases hy : c.val (f.base y) = 0
+  by_cases hy : c.1 (f.base y) = 0
   · rw [hy, zero_mul, eq_comm]
     refine finsum_eq_zero_of_forall_eq_zero fun x ↦ ?_
-    have hne : f.base y ≠ x.val := fun h ↦ x.property (h ▸ hy)
-    rw [cycleAssociatedToClosedSubscheme_integralComponentAt_of_ne C sX k x.val hne]
+    have hne : f.base y ≠ x.1 := fun h ↦ x.2 (h ▸ hy)
+    rw [cycleAssociatedToClosedSubscheme_integralComponentAt_of_ne C sX k x.1 hne]
     ring
   · rw [finsum_eq_single _ (⟨f.base y, hy⟩ : cycleSupportIndex c) fun x hx ↦ ?_]
     · rw [cycleAssociatedToClosedSubscheme_integralComponentAt_self C sX (f.base y)
         (schemeDeltaDimension_cycleSupportIndex c ⟨_, hy⟩)]
       ring
-    · have hne : f.base y ≠ x.val := fun h ↦ hx (Subtype.ext h.symm)
-      rw [cycleAssociatedToClosedSubscheme_integralComponentAt_of_ne C sX k x.val hne]
+    · have hne : f.base y ≠ x.1 := fun h ↦ hx (Subtype.ext h.symm)
+      rw [cycleAssociatedToClosedSubscheme_integralComponentAt_of_ne C sX k x.1 hne]
       ring
 
 end Presentation
@@ -248,10 +248,10 @@ theorem isRegularZeroSchemeSequence_of_zeroScheme_eq {T : Scheme.{u}} (q : T ⟶
     [LocallyOfFiniteType q] (F : T.Modules) (σ : Γ(F, ⊤)) (n : ℕ) (m : ℤ)
     (A : T.IdealSheafData) (h : RegularSectionSequence.zeroScheme T F σ = A)
     (H : ∀ ξ : genericPoints A.subscheme,
-      relativeDimension C.dimensionFunction q (A.subschemeι ξ.val) = m →
-        ∃ rs : List (T.presheaf.stalk (A.subschemeι ξ.val)), rs.length = n ∧
-          RingTheory.Sequence.IsRegular (T.presheaf.stalk (A.subschemeι ξ.val)) rs ∧
-          Ideal.ofList rs = RingHom.ker (A.subschemeι.stalkMap ξ.val).hom) :
+      relativeDimension C.dimensionFunction q (A.subschemeι ξ.1) = m →
+        ∃ rs : List (T.presheaf.stalk (A.subschemeι ξ.1)), rs.length = n ∧
+          RingTheory.Sequence.IsRegular (T.presheaf.stalk (A.subschemeι ξ.1)) rs ∧
+          Ideal.ofList rs = RingHom.ker (A.subschemeι.stalkMap ξ.1).hom) :
     IsRegularSequenceOnZeroScheme C q F σ n m := by
   subst h
   exact H
@@ -353,10 +353,10 @@ theorem chernCap_comap_fundamentalCycle_eq_subbundle (Y : X.IdealSheafData) (k :
     refine isRegularZeroSchemeSequence_of_zeroScheme_eq C _ _ _ e _ _ hZv fun ξ _ ↦ ?_
     have hmem : (Y.comap (dualVectorBundleToBase N)).subschemeι.base
         (((subbundleEmbedding N' N inc).ker.comap
-          (Y.comap (dualVectorBundleToBase N)).subschemeι).subschemeι ξ.val) ∈
+          (Y.comap (dualVectorBundleToBase N)).subschemeι).subschemeι ξ.1) ∈
         (subbundleEmbedding N' N inc).ker.support := by
       have h : ((subbundleEmbedding N' N inc).ker.comap
-          (Y.comap (dualVectorBundleToBase N)).subschemeι).subschemeι ξ.val ∈
+          (Y.comap (dualVectorBundleToBase N)).subschemeι).subschemeι ξ.1 ∈
           ((((subbundleEmbedding N' N inc).ker.comap
             (Y.comap (dualVectorBundleToBase N)).subschemeι).support : Set _)) := by
         rw [← Scheme.IdealSheafData.range_subschemeι]
@@ -380,7 +380,7 @@ def subbundleDualPullbackDualIso :
       (Scheme.Modules.pullback (dualVectorBundleToBase N)).obj E :=
   haveI := toDoubleDual_isIso_of_isFiniteLocallyFree
     ((Scheme.Modules.pullback (dualVectorBundleToBase N)).obj E)
-    (AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree.{u, u, u} _ e)
+    (AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree _ e)
   (dualMapIso (Stacks.FundamentalGroup.pullbackDualSheafIso (dualVectorBundleToBase N) E
     inferInstance)).symm ≪≫
     (asIso (toDoubleDual ((Scheme.Modules.pullback (dualVectorBundleToBase N)).obj E))).symm
@@ -396,8 +396,7 @@ theorem mk_cycleGroupOfEq_heq {T : Scheme.{u}} (q : T ⟶ C.S) [LocallyOfFiniteT
 /-- The cycle of a closed subscheme in two degrees known to be equal. -/
 theorem cycleAssociatedToClosedSubscheme_val_congr_degree {T W : Scheme.{u}} (q : T ⟶ C.S)
     [LocallyOfFiniteType q] (j : W ⟶ T) [IsClosedImmersion j] {d d' : ℤ} (h : d = d') :
-    (cycleAssociatedToClosedSubscheme C q j d).val = (cycleAssociatedToClosedSubscheme C q j
-        d').val :=
+    (cycleAssociatedToClosedSubscheme C q j d).1 = (cycleAssociatedToClosedSubscheme C q j d').1 :=
   by subst h; rfl
 
 /-- **The key identity of [Stacks, Tag 0FAA] before moving the Chern class past `p^*`.** For a
@@ -434,18 +433,18 @@ theorem subbundleEmbedding_pushforward_flatPullback_heq_chernCap (hdeg : (r : �
   induction α using QuotientAddGroup.induction_on with
   | H c =>
   let J := cycleSupportIndex c
-  let Yc : J → X.IdealSheafData := fun t ↦ integralComponentAt t.val
+  let Yc : J → X.IdealSheafData := fun t ↦ integralComponentAt t.1
   let v : ∀ t : J, ((Yc t).comap (dualVectorBundleToBase N)).subscheme ⟶ dualVectorBundle N :=
     fun t ↦ ((Yc t).comap (dualVectorBundleToBase N)).subschemeι
   let wt : ∀ t : J, ((subbundleEmbedding N' N inc).ker.comap (v t)).subscheme ⟶
       ((Yc t).comap (dualVectorBundleToBase N)).subscheme :=
     fun t ↦ ((subbundleEmbedding N' N inc).ker.comap (v t)).subschemeι
   have hlf : LocallyFinite fun t : J ↦ Set.range (v t) := by
-    have h0 : LocallyFinite fun t : J ↦ Set.range (integralComponentAt t.val).subschemeι :=
+    have h0 : LocallyFinite fun t : J ↦ Set.range (integralComponentAt t.1).subschemeι :=
       locallyFinite_range_subschemeι_support C sX k c
     refine (h0.preimage_continuous
       (dualVectorBundleToBase N).continuous).subset fun t ↦ ?_
-    change Set.range ((Yc t).comap (dualVectorBundleToBase N)).subschemeι ⊆ _
+    show Set.range ((Yc t).comap (dualVectorBundleToBase N)).subschemeι ⊆ _
     rw [Scheme.IdealSheafData.range_subschemeι, Scheme.IdealSheafData.support_comap,
       Scheme.IdealSheafData.range_subschemeι]
     exact subset_rfl
@@ -465,10 +464,9 @@ theorem subbundleEmbedding_pushforward_flatPullback_heq_chernCap (hdeg : (r : �
     exact chernCap_comap_fundamentalCycle_eq_subbundle C sX N' N E r' r e inc pr w hseq (Yc t) k
       (schemeDeltaDimension_cycleSupportIndex c t).le hdeg
   have ha : ∀ y, (flatPullback C (dualVectorBundleToBase N ≫ sX) sX (dualVectorBundleToBase N)
-      rfl r (dualVectorBundleToBase_relativeDimension N r) k c).val y =
-      ∑ᶠ t : J, c.val t.val *
-        (cycleAssociatedToClosedSubscheme C (dualVectorBundleToBase N ≫ sX) (v t)
-            (k + r)).val y := by
+      rfl r (dualVectorBundleToBase_relativeDimension N r) k c).1 y =
+      ∑ᶠ t : J, c.1 t.1 *
+        (cycleAssociatedToClosedSubscheme C (dualVectorBundleToBase N ≫ sX) (v t) (k + r)).1 y := by
     intro y
     rw [flatPullback_apply_eq_finsum]
     refine finsum_congr fun t ↦ ?_
@@ -477,27 +475,26 @@ theorem subbundleEmbedding_pushforward_flatPullback_heq_chernCap (hdeg : (r : �
     (subbundleEmbedding N' N inc) (subbundleEmbedding_comp_base N' N sX inc) (k + (r' : ℤ))
     (flatPullback C (dualVectorBundleToBase N' ≫ sX) sX (dualVectorBundleToBase N') rfl r'
       (dualVectorBundleToBase_relativeDimension N' r') k c) with hβ
-  have hb : ∀ y, (cycleGroupOfEq hdeg' β).val y =
-      ∑ᶠ t : J, c.val t.val * (cycleAssociatedToClosedSubscheme C (dualVectorBundleToBase N ≫ sX)
-        (wt t ≫ v t) ((k + r) - e)).val y := by
+  have hb : ∀ y, (cycleGroupOfEq hdeg' β).1 y =
+      ∑ᶠ t : J, c.1 t.1 * (cycleAssociatedToClosedSubscheme C (dualVectorBundleToBase N ≫ sX)
+        (wt t ≫ v t) ((k + r) - e)).1 y := by
     intro y
     rw [coe_cycleGroupOfEq, hβ, properPushforward_apply_finsum_of_isClosedImmersion C _ _ _ _ _
-      _ (fun t : J ↦ c.val t.val •
-        cycleAssociatedToClosedSubscheme C (dualVectorBundleToBase N' ≫ sX)
-          (pullback.fst (dualVectorBundleToBase N') (Yc t).subschemeι) (k + (r' : ℤ)))
+      _ (fun t : J ↦ c.1 t.1 • cycleAssociatedToClosedSubscheme C (dualVectorBundleToBase N' ≫ sX)
+        (pullback.fst (dualVectorBundleToBase N') (Yc t).subschemeι) (k + (r' : ℤ)))
       (fun z ↦ by rw [flatPullback_apply_eq_finsum]; rfl)]
     refine finsum_congr fun t ↦ ?_
     rw [← properPushforwardHom_apply, map_zsmul, properPushforwardHom_apply,
       properPushforward_cycleAssociatedToClosedSubscheme_of_isClosedImmersion_comp,
       cycleAssociatedToClosedSubscheme_eq_of_iso C _ _ _ (subbundleComapIso N' N inc (Yc t))
         (subbundleComapIso_hom_comp N' N inc (Yc t))]
-    calc _ = c.val t.val * (cycleAssociatedToClosedSubscheme C (dualVectorBundleToBase N ≫ sX)
-          (wt t ≫ v t) (k + (r' : ℤ))).val y := rfl
+    calc _ = c.1 t.1 * (cycleAssociatedToClosedSubscheme C (dualVectorBundleToBase N ≫ sX)
+          (wt t ≫ v t) (k + (r' : ℤ))).1 y := rfl
       _ = _ := by rw [cycleAssociatedToClosedSubscheme_val_congr_degree C _ _ hdeg']
   have hL1 := GenuineChern.chernCap_mk_eq_mk_of_locallyFinite C (dualVectorBundleToBase N ≫ sX)
     ((Scheme.Modules.pullback (dualVectorBundleToBase N)).obj E) e (k + r) (Fin.last e)
     (fun t : J ↦ ((Yc t).comap (dualVectorBundleToBase N)).subscheme) v hlf
-    (fun t : J ↦ ((subbundleEmbedding N' N inc).ker.comap (v t)).subscheme) wt (fun t ↦ c.val t.val)
+    (fun t : J ↦ ((subbundleEmbedding N' N inc).ker.comap (v t)).subscheme) wt (fun t ↦ c.1 t.1)
     hcap _ ha _ hb
   have eL : chowPushforwardOfIsClosedImmersion C (dualVectorBundleToBase N' ≫ sX)
       (dualVectorBundleToBase N ≫ sX) (subbundleEmbedding N' N inc)

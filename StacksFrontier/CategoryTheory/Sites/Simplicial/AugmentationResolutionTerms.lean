@@ -521,7 +521,7 @@ theorem map_componentPresheafSummand_comp_compatibility {n m : SimplexCategory} 
           (abelianComponentBarSheafificationIso S F n m).hom =
       componentSheafSummand S F φ := by
   apply (sheafToPresheaf (S.componentTopology m) Ab.{u}).map_injective
-  change toSheafify (S.componentTopology m) ((S.componentFunctor m).op ⋙ F.obj) ≫
+  show toSheafify (S.componentTopology m) ((S.componentFunctor m).op ⋙ F.obj) ≫
       sheafifyMap (S.componentTopology m) (componentPresheafSummand S F φ) ≫
         (((S.componentFunctor m).pushforwardContinuousSheafificationCompatibility
             Ab.{u} (S.componentTopology m) S.totalTopology).hom.app
@@ -558,7 +558,7 @@ theorem sigma_ι_comp_abelianComponentBarIsoCoproduct_inv {n m : SimplexCategory
     rfl
   rw [h]
   simp only [Iso.symm_inv, Category.assoc, Sigma.ι_mapIso_inv_assoc,
-    PreservesCoproduct.iso_inv, ι_comp_sigmaComparison_assoc, ← Functor.map_comp_assoc]
+    PreservesCoproduct.inv_hom, ι_comp_sigmaComparison_assoc, ← Functor.map_comp_assoc]
   rw [← componentPresheafSummand_eq, map_componentPresheafSummand_comp_compatibility]
 
 /-- The `φ`-labelled summand inclusion of the degree-`m` decomposition is the sheafified
@@ -610,7 +610,7 @@ theorem presheafInclusion_comp_map {n m : SimplexCategory} (φ : n ⟶ m)
           (Opposite.op n)).map w.op =
       F.obj.map w.op ≫ (componentPresheafSummand S F φ).app (Opposite.op U) := by
   rw [componentPresheafSummand_app]
-  change Sigma.ι _ (eqToHom (degreeFunctor_leftOp_obj_op_componentFunctor_obj S n V).symm) ≫
+  show Sigma.ι _ (eqToHom (degreeFunctor_leftOp_obj_op_componentFunctor_obj S n V).symm) ≫
       copowerMap (fun α => α ≫ ((degreeFunctor S).leftOp).map w.op) (F.obj.map w.op) = _
   rw [ι_copowerMap, hw]
   rfl

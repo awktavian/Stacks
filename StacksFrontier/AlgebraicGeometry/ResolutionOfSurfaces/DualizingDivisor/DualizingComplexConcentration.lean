@@ -73,9 +73,9 @@ theorem linearMap_eq_zero_of_one_le_depth {M N : Type u} [AddCommGroup M] [Modul
     by_contra hqne
     obtain ⟨c, hcq, hc⟩ := hM q hq.isPrime hqne x
     refine hcq (hq.annihilator_le (Submodule.mem_annihilator.2 fun z _ => ?_))
-    obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.1 z.property
+    obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.1 z.2
     refine Subtype.ext ?_
-    change c • (z : N) = 0
+    show c • (z : N) = 0
     rw [← ha, smul_comm, ← map_smul, hc, map_zero, smul_zero]
   subst hqm
   have hN : IsLocalRing.maximalIdeal A ∈ associatedPrimes A N :=
@@ -207,7 +207,7 @@ theorem isZero_homology_dualizingComplex_of_isGE (ωA : ModuleCat.{u} A) [Module
     IsZero ((DerivedCategory.homologyFunctor X.Modules b).obj (dualizingComplex f ωA).obj) := by
   let W := dualizingComplex f ωA
   let G := (DerivedCategory.homologyFunctor X.Modules b).obj W.obj
-  have : G.IsQuasicoherent := W.property b
+  have : G.IsQuasicoherent := W.2 b
   obtain ⟨ι, hι⟩ := (DerivedCategory.bijective_homologyFromSingle_of_isGE G W.obj b).2 (𝟙 G)
   let ι' : singleQuasiCoherent G b ⟶ W := ObjectProperty.homMk ι
   have h₀ : dualityHomEquiv f _ _ ι' = 0 :=

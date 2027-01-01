@@ -87,7 +87,7 @@ variable {X : Type u} {Y : Type v} {Z : Type w} {f : X → Y} {g : Z → Y}
 point `(z, x)`.  Its image is the fibre of the first projection over `z` (Stacks 0D90). -/
 def fibreInclusion (f : X → Y) (g : Z → Y) (z : Z) (x : (f ⁻¹' {g z} : Set X)) :
     Function.Pullback g f :=
-  ⟨(z, x.val), x.property.symm⟩
+  ⟨(z, x.1), x.2.symm⟩
 
 /-- The first projection of `fibreInclusion f g z x` is `z` (Stacks 0D90). -/
 @[simp]
@@ -97,14 +97,14 @@ lemma fst_fibreInclusion (f : X → Y) (g : Z → Y) (z : Z) (x : (f ⁻¹' {g z
 /-- The second projection of `fibreInclusion f g z x` is `x` (Stacks 0D90). -/
 @[simp]
 lemma snd_fibreInclusion (f : X → Y) (g : Z → Y) (z : Z) (x : (f ⁻¹' {g z} : Set X)) :
-    Function.Pullback.snd (fibreInclusion f g z x) = x.val := rfl
+    Function.Pullback.snd (fibreInclusion f g z x) = x.1 := rfl
 
 /-- A point of the fibre product lying over `z : Z` has its second projection in the fibre
 `f⁻¹(g z)` (Stacks 0D90). -/
 lemma snd_mem_preimage_of_fst_eq {z : Z} {p : Function.Pullback g f}
     (hp : Function.Pullback.fst p = z) : Function.Pullback.snd p ∈ f ⁻¹' {g z} := by
   subst hp
-  exact p.property.symm
+  exact p.2.symm
 
 variable [TopologicalSpace X] [TopologicalSpace Z]
 
@@ -130,11 +130,11 @@ restricts to a homeomorphism from the fibre of `f' : X ×_Y Z → Z` over `z` on
 `f : X → Y` over `g z`.  This is the homeomorphism of fibres used in Stacks 0D90. -/
 def fibreHomeomorph (f : X → Y) (g : Z → Y) (z : Z) :
     ((Function.Pullback.fst : Function.Pullback g f → Z) ⁻¹' {z}) ≃ₜ (f ⁻¹' {g z} : Set X) where
-  toFun p := ⟨Function.Pullback.snd p.val, snd_mem_preimage_of_fst_eq p.property⟩
+  toFun p := ⟨Function.Pullback.snd p.1, snd_mem_preimage_of_fst_eq p.2⟩
   invFun x := ⟨fibreInclusion f g z x, rfl⟩
   left_inv p := by
     refine Subtype.ext (Subtype.ext (Prod.ext ?_ rfl))
-    exact p.property.symm
+    exact p.2.symm
   right_inv _ := rfl
   continuous_toFun :=
     Continuous.subtype_mk (continuous_pullbackSnd.comp continuous_subtype_val) _
@@ -145,13 +145,13 @@ def fibreHomeomorph (f : X → Y) (g : Z → Y) (z : Z) :
 @[simp]
 lemma fibreHomeomorph_apply (f : X → Y) (g : Z → Y) (z : Z)
     (p : ((Function.Pullback.fst : Function.Pullback g f → Z) ⁻¹' {z})) :
-    (fibreHomeomorph f g z p).val = Function.Pullback.snd p.val := rfl
+    (fibreHomeomorph f g z p).1 = Function.Pullback.snd p.1 := rfl
 
 /-- The inverse of `fibreHomeomorph` is the fibre inclusion (Stacks 0D90). -/
 @[simp]
 lemma fibreHomeomorph_symm_apply (f : X → Y) (g : Z → Y) (z : Z)
     (x : (f ⁻¹' {g z} : Set X)) :
-    ((fibreHomeomorph f g z).symm x).val = fibreInclusion f g z x := rfl
+    ((fibreHomeomorph f g z).symm x).1 = fibreInclusion f g z x := rfl
 
 end Topology
 
@@ -183,7 +183,7 @@ def restrictToFibre (F : X.Presheaf (Type u)) (z : ↥Z) {W : Opens (pullbackSpa
     (Z' := TopCat.of (f ⁻¹' {g z} : Set ↥X)) (𝒢 := F)
     (g := Function.Pullback.snd) (g' := subspaceInclusion (f ⁻¹' {g z}))
     (h := fibreInclusion f g z) (W := W) (W' := ⊤)
-    (continuous_fibreInclusion f g z) (fun _ ↦ rfl) (fun w ↦ hW w.val) σ
+    (continuous_fibreInclusion f g z) (fun _ ↦ rfl) (fun w ↦ hW w.1) σ
 
 /-- `restrictToFibre` evaluates a section along the fibre inclusion (Stacks 0D90). -/
 @[simp]
@@ -191,7 +191,7 @@ lemma restrictToFibre_val (F : X.Presheaf (Type u)) (z : ↥Z) {W : Opens (pullb
     (hW : ∀ x : (f ⁻¹' {g z} : Set X), fibreInclusion f g z x ∈ W)
     (σ : (GermPullback.sheaf (Function.Pullback.snd) F).presheaf.obj (op W))
     (w : ↥(⊤ : Opens (TopCat.of (f ⁻¹' {g z} : Set X)))) :
-    (restrictToFibre F z hW σ).val w = σ.val ⟨fibreInclusion f g z w.val, hW w.val⟩ := rfl
+    (restrictToFibre F z hW σ).1 w = σ.1 ⟨fibreInclusion f g z w.1, hW w.1⟩ := rfl
 
 /-- **The inverse image of a sheaf of sets on a fibre of a base change.** The restriction to the
 fibre `f'⁻¹(z)` of the germwise pullback along `g'` of a section `s` of `F` on `U` is the family
@@ -201,14 +201,14 @@ restricted to `f'⁻¹(z)` is `F` restricted to `f⁻¹(g z)` (Stacks 0D90). -/
 lemma restrictToFibre_ofSection (F : X.Presheaf (Type u)) (z : ↥Z)
     {W : Opens (pullbackSpace g f)}
     (hW : ∀ x : (f ⁻¹' {g z} : Set X), fibreInclusion f g z x ∈ W) {U : Opens X}
-    (hU : ∀ p : W, Function.Pullback.snd p.val ∈ U) (s : F.obj (op U))
+    (hU : ∀ p : W, Function.Pullback.snd p.1 ∈ U) (s : F.obj (op U))
     (hZU : (f ⁻¹' {g z} : Set X) ⊆ (U : Set X)) :
     restrictToFibre F z hW (GermPullback.ofSection hU s) = restrictToSubset F hZU s :=
   GermPullback.comap_ofSection (Y := X) (Z := pullbackSpace g f)
     (Z' := TopCat.of (f ⁻¹' {g z} : Set ↥X)) (𝒢 := F)
     (g := Function.Pullback.snd) (g' := subspaceInclusion (f ⁻¹' {g z}))
     (h := fibreInclusion f g z) (W := W) (W' := ⊤)
-    (continuous_fibreInclusion f g z) (fun _ ↦ rfl) (fun w ↦ hW w.val) hU s
+    (continuous_fibreInclusion f g z) (fun _ ↦ rfl) (fun w ↦ hW w.1) hU s
 
 end Sheaves
 

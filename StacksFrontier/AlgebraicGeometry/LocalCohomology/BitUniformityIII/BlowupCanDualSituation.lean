@@ -82,9 +82,9 @@ theorem finite_resModule (n : ℕ) (N : ModuleCat.{u} (A ⧸ I ^ n))
 /-- **An `(A, n, c)`-module is finitely presented over `A`**, for `A` Noetherian: it is finite over
 `A/Iⁿ`, hence over `A`. -/
 theorem finitePresentation_resModule [IsNoetherianRing A] {n c : ℕ} (M : ANCModule I n c) :
-    Module.FinitePresentation A (resModule I n M.val) :=
-  have : Module.Finite (A ⧸ I ^ n) M.val := M.property.1
-  have := finite_resModule I n M.val
+    Module.FinitePresentation A (resModule I n M.1) :=
+  have : Module.Finite (A ⧸ I ^ n) M.1 := M.2.1
+  have := finite_resModule I n M.1
   Module.finitePresentation_of_finite A _
 
 variable [IsNoetherianRing A]
@@ -96,28 +96,28 @@ section Fields
 variable {m c : ℕ} (M : ANCModule I (m + 1) c)
 
 /-- `can : p^*(M^∨) ⟶ (p^*M)^∨` at an `(A, m + 1, c)`-module. -/
-abbrev blowupCanM : (thickeningPullback I (m + 1)).obj M.dual.val ⟶ blowupDual I (m + 1) M.val :=
-  blowupCan I (m + 1) M.val
+abbrev blowupCanM : (thickeningPullback I (m + 1)).obj M.dual.1 ⟶ blowupDual I (m + 1) M.1 :=
+  blowupCan I (m + 1) M.1
 
 /-- **Evaluating `can(t)` against `z ∈ M` is evaluating `t` against `z`** (the field
 `evDual_can`): on the twists, `p^*(M^∨) ⟶ im(can) ⟶ (p^*M)^∨ ⟶ 𝒪_{Yₙ}` is `p^*e_z`, by
 `blowupDualEval_comp_blowupCan`. -/
 theorem blowupEvDual_imgToDual_canToImg {q₀ : ℕ} (h : IsBaseThreshold I q₀) (q : ℕ)
     (hq : q₀ ≤ q)
-    (t : blowupHmod I 0 ((thickeningPullback I (m + 1)).obj M.dual.val ⊗ blowupTwistInt I q)) :
-    blowupEvDual I m h hq M.val
+    (t : blowupHmod I 0 ((thickeningPullback I (m + 1)).obj M.dual.1 ⊗ blowupTwistInt I q)) :
+    blowupEvDual I m h hq M.1
         ((blowupHmodMap I 0 (Abelian.image.ι (blowupCanM I M) ▷ blowupTwistInt I q)).hom
           ((blowupHmodMap I 0
             (Abelian.factorThruImage (blowupCanM I M) ▷ blowupTwistInt I q)).hom t)) =
-      blowupDualEv I m h hq M.val t := by
+      blowupDualEv I m h hq M.1 t := by
   refine LinearMap.ext fun z => ?_
   have key : (Abelian.factorThruImage (blowupCanM I M) ▷ blowupTwistInt I q) ≫
       (Abelian.image.ι (blowupCanM I M) ▷ blowupTwistInt I q) ≫
-        (blowupDualEval I (m + 1) M.val z ▷ blowupTwistInt I q) =
-      ((thickeningPullback I (m + 1)).map (dualEvalAt I M.val z) ≫
+        (blowupDualEval I (m + 1) M.1 z ▷ blowupTwistInt I q) =
+      ((thickeningPullback I (m + 1)).map (dualEvalAt I M.1 z) ≫
         (thickeningPullbackUnitIso I (m + 1)).hom) ▷ blowupTwistInt I q := by
     rw [← comp_whiskerRight, ← comp_whiskerRight, ← Category.assoc, Abelian.image.fac]
-    exact congrArg (· ▷ blowupTwistInt I q) (blowupDualEval_comp_blowupCan I (m + 1) M.val z)
+    exact congrArg (· ▷ blowupTwistInt I q) (blowupDualEval_comp_blowupCan I (m + 1) M.1 z)
   rw [blowupEvDual_apply]
   exact congrArg (LinearEquiv.ofBijective (cdivMod I m q) (bijective_cdivMod_of_le I h hq)).symm
     (((blowupHmodMap_comp_apply I 0 _ _ _).symm.trans
@@ -131,7 +131,7 @@ theorem blowupCan_imgToDual_Himgtr (q q' : ℕ) (hq : q' ≤ q)
     (blowupHmodMap I 0 (Abelian.image.ι (blowupCanM I M) ▷ blowupTwistInt I q')).hom
         ((blowupHmodMap I 0
           (Abelian.image (blowupCanM I M) ◁ blowupTwistLE I (Nat.cast_le.2 hq))).hom t) =
-      (blowupHmodMap I 0 (blowupDual I (m + 1) M.val ◁ blowupTwistLE I (Nat.cast_le.2 hq))).hom
+      (blowupHmodMap I 0 (blowupDual I (m + 1) M.1 ◁ blowupTwistLE I (Nat.cast_le.2 hq))).hom
         ((blowupHmodMap I 0 (Abelian.image.ι (blowupCanM I M) ▷ blowupTwistInt I q)).hom t) :=
   (blowupHmodMap_whiskerRight_whiskerLeft_apply I 0 (Abelian.image.ι (blowupCanM I M))
     (Nat.cast_le.2 hq) t).symm
@@ -139,25 +139,14 @@ theorem blowupCan_imgToDual_Himgtr (q q' : ℕ) (hq : q' ≤ q)
 /-- The projection onto the twisted cokernel of `can` is natural in the twist (the field
 `dualToCoker_Hdualtr`). -/
 theorem blowupCan_dualToCoker_Hdualtr (q q' : ℕ) (hq : q' ≤ q)
-    (σ : blowupHmod I 0 (blowupDual I (m + 1) M.val ⊗ blowupTwistInt I q)) :
+    (σ : blowupHmod I 0 (blowupDual I (m + 1) M.1 ⊗ blowupTwistInt I q)) :
     (blowupHmodMap I 0 (cokernel.π (blowupCanM I M) ▷ blowupTwistInt I q')).hom
         ((blowupHmodMap I 0
-          (blowupDual I (m + 1) M.val ◁ blowupTwistLE I (Nat.cast_le.2 hq))).hom σ) =
+          (blowupDual I (m + 1) M.1 ◁ blowupTwistLE I (Nat.cast_le.2 hq))).hom σ) =
       (blowupHmodMap I 0 (cokernel (blowupCanM I M) ◁ blowupTwistLE I (Nat.cast_le.2 hq))).hom
         ((blowupHmodMap I 0 (cokernel.π (blowupCanM I M) ▷ blowupTwistInt I q)).hom σ) :=
   (blowupHmodMap_whiskerRight_whiskerLeft_apply I 0 (cokernel.π (blowupCanM I M))
     (Nat.cast_le.2 hq) σ).symm
-
-/-- The connecting map of the twisted kernel sequence of `can` is natural in the twist (the field
-`canToImgδ_Himgtr`). -/
-theorem blowupCan_canToImgδ_Himgtr (q q' : ℕ) (hq : q' ≤ q)
-    (t : blowupHmod I 0 (Abelian.image (blowupCanM I M) ⊗ blowupTwistInt I q)) :
-    ((blowupDeltaMod I).δ (shortExact_twist_kernel I (blowupCanM I M) q') 0).hom
-        ((blowupHmodMap I 0
-          (Abelian.image (blowupCanM I M) ◁ blowupTwistLE I (Nat.cast_le.2 hq))).hom t) =
-      (blowupHmodMap I 1 (kernel (blowupCanM I M) ◁ blowupTwistLE I (Nat.cast_le.2 hq))).hom
-        (((blowupDeltaMod I).δ (shortExact_twist_kernel I (blowupCanM I M) q) 0).hom t) :=
-  twist_kernel_δ_naturality I (blowupCanM I M) (Nat.cast_le.2 hq) t
 
 /-- **Tag 0GA9 for the cokernel of `can`** on sections: the cokernel is killed by `I^c`
 (Tag 0GAB), so `coker(can)(q) ⟶ coker(can)(e)` is zero on `H⁰` for `e + c = q`. -/
@@ -165,7 +154,7 @@ theorem blowupHmodMap_cokernel_blowupCan_twistLE_eq_zero (q e : ℕ) (he : e ≤
     (hec : e + c = q) :
     blowupHmodMap I 0 (cokernel (blowupCanM I M) ◁ blowupTwistLE I (Nat.cast_le.2 he)) = 0 :=
   blowupHmodMap_whiskerLeft_blowupTwistLE_eq_zero I 0 (cokernel (blowupCanM I M))
-    (fun _ ha => globalSmulCenter_app_cokernel_blowupCan M.property ha) (Nat.cast_le.2 he)
+    (fun _ ha => globalSmulCenter_app_cokernel_blowupCan M.2 ha) (Nat.cast_le.2 he)
     (by rw [← hec]; push_cast; exact le_refl _)
 
 /-- **Tag 0GA9 for the kernel of `can`** on `H¹`: the kernel is killed by `I^c` (Tag 0GAB), so
@@ -174,7 +163,7 @@ theorem blowupHmodMap_kernel_blowupCan_twistLE_eq_zero (q e : ℕ) (he : e ≤ q
     (hec : e + c = q) :
     blowupHmodMap I 1 (kernel (blowupCanM I M) ◁ blowupTwistLE I (Nat.cast_le.2 he)) = 0 :=
   blowupHmodMap_whiskerLeft_blowupTwistLE_eq_zero I 1 (kernel (blowupCanM I M))
-    (fun _ ha => globalSmulCenter_app_kernel_blowupCan M.property ha) (Nat.cast_le.2 he)
+    (fun _ ha => globalSmulCenter_app_kernel_blowupCan M.2 ha) (Nat.cast_le.2 he)
     (by rw [← hec]; push_cast; exact le_refl _)
 
 /-- `H¹(X, ker(can)(q)) = 0` when the fibres of `p` have dimension `0`: `p^*(M^∨)` and
@@ -182,7 +171,7 @@ theorem blowupHmodMap_kernel_blowupCan_twistLE_eq_zero (q e : ℕ) (he : e ≤ q
 theorem subsingleton_blowupHmod_kernel_blowupCan (q : ℕ) (hd : fibreDim I < 1) :
     Subsingleton (blowupHmod I 1 (kernel (blowupCanM I M) ⊗ blowupTwistInt I q)) := by
   have := finitePresentation_resModule I M
-  have := isQuasicoherent_blowupDual I (m + 1) M.val
+  have := isQuasicoherent_blowupDual I (m + 1) M.1
   exact subsingleton_blowupHmod_twist_kernel I (blowupCanM I M) q hd
 
 end Fields
@@ -196,9 +185,9 @@ attached to a homomorphism and the evaluation `blowupEvDual`. -/
 def blowupCanDualSituation (m c : ℕ) (hcn : c ≤ m + 1) {q₀ : ℕ} (h : IsBaseThreshold I q₀) :
     CanDualSituation A I (m + 1) c where
   toDualSituation := blowupDualSituation I m c hcn h
-  Hdual M q := blowupHmod I 0 (blowupDual I (m + 1) M.val ⊗ blowupTwistInt I q)
+  Hdual M q := blowupHmod I 0 (blowupDual I (m + 1) M.1 ⊗ blowupTwistInt I q)
   Hdualtr M _ _ hq :=
-    (blowupHmodMap I 0 (blowupDual I (m + 1) M.val ◁ blowupTwistLE I (Nat.cast_le.2 hq))).hom
+    (blowupHmodMap I 0 (blowupDual I (m + 1) M.1 ◁ blowupTwistLE I (Nat.cast_le.2 hq))).hom
   Himg M q := blowupHmod I 0 (Abelian.image (blowupCanM I M) ⊗ blowupTwistInt I q)
   Himgtr M _ _ hq :=
     (blowupHmodMap I 0 (Abelian.image (blowupCanM I M) ◁ blowupTwistLE I (Nat.cast_le.2 hq))).hom
@@ -208,11 +197,11 @@ def blowupCanDualSituation (m c : ℕ) (hcn : c ≤ m + 1) {q₀ : ℕ} (h : IsB
   Hker M q := blowupHmod I 1 (kernel (blowupCanM I M) ⊗ blowupTwistInt I q)
   Hkertr M _ _ hq :=
     (blowupHmodMap I 1 (kernel (blowupCanM I M) ◁ blowupTwistLE I (Nat.cast_le.2 hq))).hom
-  secDual M q := blowupSecDual I m q M.val
-  evDual M _ hq := blowupEvDual I m h hq M.val
-  evDual_secDual M q hq φ := blowupEvDual_blowupSecDual I m q M.val h hq φ
+  secDual M q := blowupSecDual I m q M.1
+  evDual M _ hq := blowupEvDual I m h hq M.1
+  evDual_secDual M q hq φ := blowupEvDual_blowupSecDual I m q M.1 h hq φ
   evDual_Hdualtr M _ _ hq hq' hle σ :=
-    blowupEvDual_whiskerLeft I m h hq hq' hle (Nat.cast_le.2 hle) M.val σ
+    blowupEvDual_whiskerLeft I m h hq hq' hle (Nat.cast_le.2 hle) M.1 σ
   canToImg M q :=
     (blowupHmodMap I 0 (Abelian.factorThruImage (blowupCanM I M) ▷ blowupTwistInt I q)).hom
   imgToDual M q :=
@@ -222,7 +211,8 @@ def blowupCanDualSituation (m c : ℕ) (hcn : c ≤ m + 1) {q₀ : ℕ} (h : IsB
   canToImgδ M q := ((blowupDeltaMod I).δ (shortExact_twist_kernel I (blowupCanM I M) q) 0).hom
   imgToDual_Himgtr M q q' hq t := blowupCan_imgToDual_Himgtr I M q q' hq t
   dualToCoker_Hdualtr M q q' hq σ := blowupCan_dualToCoker_Hdualtr I M q q' hq σ
-  canToImgδ_Himgtr M q q' hq t := blowupCan_canToImgδ_Himgtr I M q q' hq t
+  canToImgδ_Himgtr M _ _ hq t :=
+    twist_kernel_δ_naturality I (blowupCanM I M) (Nat.cast_le.2 hq) t
   exact_imgToDual M q := exact_twist_image_cokernel I (blowupCanM I M) q
   exact_canToImg M q := exact_twist_factorThruImage_δ I (blowupCanM I M) q
   evDual_can M q hq t := blowupEvDual_imgToDual_canToImg I M h q hq t

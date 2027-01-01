@@ -89,7 +89,7 @@ theorem unitSectionFun_mulGlobalFunction_app (a : Γ(X, ⊤)) (V : X.Opens)
 open annihilates the structure sheaf of that closed subscheme.  Only affine opens have to be
 checked, because they form a basis of the topology. -/
 theorem mulGlobalFunction_comp_subschemeStructureHom (K : X.IdealSheafData) (a : Γ(X, ⊤))
-    (ha : ∀ U : X.affineOpens, X.presheaf.map (homOfLE (le_top (a := U.val))).op a ∈ K.ideal U) :
+    (ha : ∀ U : X.affineOpens, X.presheaf.map (homOfLE (le_top (a := U.1))).op a ∈ K.ideal U) :
     mulGlobalFunction a ≫ subschemeStructureHom K = 0 := by
   apply SheafOfModules.hom_ext
   apply presheafToSheaf_hom_ext_affine
@@ -98,24 +98,24 @@ theorem mulGlobalFunction_comp_subschemeStructureHom (K : X.IdealSheafData) (a :
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro c
-  have hmem : X.presheaf.map (homOfLE (le_top (a := U.val))).op a ∈
+  have hmem : X.presheaf.map (homOfLE (le_top (a := U.1))).op a ∈
       RingHom.ker (K.subschemeι.app (U : X.Opens)).hom := by
     rw [K.ker_subschemeι_app U]; exact ha U
-  change K.subschemeι.app (U : X.Opens)
+  show K.subschemeι.app (U : X.Opens)
     (unitSectionFun c * X.presheaf.map (homOfLE _).op a) = 0
   rw [map_mul, RingHom.mem_ker.1 hmem, mul_zero]
 
 /-- **A global function lying in the ideal of a closed subscheme is a global section of its
 ideal sheaf.**  More precisely, multiplication by it is a morphism `𝒪_X ⟶ ℐ_K`. -/
 noncomputable def idealSheafHomOfGlobalFunction (K : X.IdealSheafData) (a : Γ(X, ⊤))
-    (ha : ∀ U : X.affineOpens, X.presheaf.map (homOfLE (le_top (a := U.val))).op a ∈ K.ideal U) :
+    (ha : ∀ U : X.affineOpens, X.presheaf.map (homOfLE (le_top (a := U.1))).op a ∈ K.ideal U) :
     SheafOfModules.unit (structureSheafRing X.toRingedSpace) ⟶ idealSheafOfModules K :=
   kernel.lift _ (mulGlobalFunction a) (mulGlobalFunction_comp_subschemeStructureHom K a ha)
 
 /-- On sections over `V`, `Stacks.Divisors.idealSheafHomOfGlobalFunction` is multiplication by
 the restriction of `a`, read inside the structure sheaf. -/
 theorem idealSheafSection_idealSheafHomOfGlobalFunction (K : X.IdealSheafData) (a : Γ(X, ⊤))
-    (ha : ∀ U : X.affineOpens, X.presheaf.map (homOfLE (le_top (a := U.val))).op a ∈ K.ideal U)
+    (ha : ∀ U : X.affineOpens, X.presheaf.map (homOfLE (le_top (a := U.1))).op a ∈ K.ideal U)
     (V : X.Opens) (c : ToType ((structureSheafRing X.toRingedSpace).obj.obj (op V))) :
     idealSheafSection K (((idealSheafHomOfGlobalFunction K a ha).val.app (op V)).hom c) =
       unitSectionFun c * X.presheaf.map (homOfLE (le_top (a := V))).op a := by
@@ -152,25 +152,25 @@ noncomputable def ofIdealTopGeneratingSections (J : Ideal Γ(X, ⊤)) :
     (idealSheafOfModules (Scheme.IdealSheafData.ofIdealTop J)).GeneratingSections where
   I := ↥J
   s a := (idealSheafOfModules (Scheme.IdealSheafData.ofIdealTop J)).unitHomEquiv
-    (idealSheafHomOfGlobalFunction _ a.val (fun U => by
-      rw [Scheme.IdealSheafData.ofIdealTop_ideal]; exact Ideal.mem_map_of_mem _ a.property))
+    (idealSheafHomOfGlobalFunction _ a.1 (fun U => by
+      rw [Scheme.IdealSheafData.ofIdealTop_ideal]; exact Ideal.mem_map_of_mem _ a.2))
   epi := by
     set K := Scheme.IdealSheafData.ofIdealTop J with hK
     set M := idealSheafOfModules K with hM
     refine epi_of_surjective_affine _ (fun U => ?_)
     set φ := M.freeHomEquiv.symm (fun a : ↥J => M.unitHomEquiv
-      (idealSheafHomOfGlobalFunction K a.val (fun U => by
-        rw [hK, Scheme.IdealSheafData.ofIdealTop_ideal]; exact Ideal.mem_map_of_mem _ a.property)))
+      (idealSheafHomOfGlobalFunction K a.1 (fun U => by
+        rw [hK, Scheme.IdealSheafData.ofIdealTop_ideal]; exact Ideal.mem_map_of_mem _ a.2)))
       with hφ
     have hfactor : ∀ a : ↥J, SheafOfModules.ιFree a ≫ φ =
-        idealSheafHomOfGlobalFunction K a.val (fun U => by
+        idealSheafHomOfGlobalFunction K a.1 (fun U => by
           rw [hK, Scheme.IdealSheafData.ofIdealTop_ideal]
-          exact Ideal.mem_map_of_mem _ a.property) := by
+          exact Ideal.mem_map_of_mem _ a.2) := by
       intro a
       rw [← SheafOfModules.unitHomEquiv_symm_freeHomEquiv_apply, hφ,
         Equiv.apply_symm_apply, Equiv.symm_apply_apply]
     let P : Ideal Γ(X, (U : X.Opens)) :=
-      { carrier := {r | ∃ z, idealSheafSection K ((φ.val.app (op U.val)).hom z) = r}
+      { carrier := {r | ∃ z, idealSheafSection K ((φ.val.app (op U.1)).hom z) = r}
         add_mem' := by
           rintro r r' ⟨z, hz⟩ ⟨z', hz'⟩
           exact ⟨z + z', by rw [map_add, idealSheafSection_add, hz, hz']⟩
@@ -178,15 +178,15 @@ noncomputable def ofIdealTopGeneratingSections (J : Ideal Γ(X, ⊤)) :
         smul_mem' := by
           rintro c r ⟨z, hz⟩
           exact ⟨unitSectionOfFun c • z, by
-            rw [(φ.val.app (op U.val)).hom.map_smul, idealSheafSection_smul, hz, smul_eq_mul]⟩ }
+            rw [(φ.val.app (op U.1)).hom.map_smul, idealSheafSection_smul, hz, smul_eq_mul]⟩ }
     have hPJ : K.ideal U ≤ P := by
       rw [hK, Scheme.IdealSheafData.ofIdealTop_ideal]
       refine Ideal.map_le_iff_le_comap.2 (fun a ha => ?_)
-      refine ⟨((SheafOfModules.ιFree (⟨a, ha⟩ : ↥J)).val.app (op U.val)).hom
+      refine ⟨((SheafOfModules.ιFree (⟨a, ha⟩ : ↥J)).val.app (op U.1)).hom
         (unitSectionOfFun (1 : Γ(X, (U : X.Opens)))), ?_⟩
       have h1 := congrArg
         (fun q : SheafOfModules.unit (structureSheafRing X.toRingedSpace) ⟶ M =>
-          idealSheafSection K ((q.val.app (op U.val)).hom
+          idealSheafSection K ((q.val.app (op U.1)).hom
             (unitSectionOfFun (1 : Γ(X, (U : X.Opens))))))
         (hfactor ⟨a, ha⟩)
       rw [idealSheafSection_idealSheafHomOfGlobalFunction] at h1

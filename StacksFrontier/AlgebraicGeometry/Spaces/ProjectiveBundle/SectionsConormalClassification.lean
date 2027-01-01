@@ -70,17 +70,16 @@ theorem projectiveBundle_sectionConormalIso :
         (Q : InvertibleQuotient X E)
         (hQ : projectiveBundleSectionsEquiv X E hE hb ⟨σ, hσ⟩ = Quotient.mk _ Q),
       ∃! φ : sectionConormalSource X E Q ≅ sectionConormalTarget X E hE hb σ hσ,
-        ∀ U : SmallEtale B S hS X.obj, (chartModuleRestriction B S hS X U).map φ.hom =
+        ∀ U : SmallEtale B S hS X.1, (chartModuleRestriction B S hS X U).map φ.hom =
           (sectionConormalChartFamilyOf X E hE Q hb σ hσ
-            (fun (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj) =>
+            (fun (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1) =>
         haveI : IsInvertible (structureCommRings B S hS X) (structureRingSheaf B S hS X).property
             Q.L := Q.invertible.toAlgebraicGeometry
         (CategoryTheory.Functor.compBifunctorMap (𝒞 := ((BigFppfOver.toScheme B S hS).obj
             T).Modules) (iC := Scheme.Modules.instCategory)
         (Stacks.SheafOfModules.Tensor.sheafTensor ⟨((BigFppfOver.toScheme B S hS).obj T).presheaf,
           Presheaf.isSheaf_of_isSheaf_comp _ ((BigFppfOver.toScheme B S hS).obj T).presheaf
-            (forget₂ CommRingCat RingCat)
-            ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.property⟩)
+            (forget₂ CommRingCat RingCat) ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.2⟩)
         ((zariskiReadingFunctor T).map (modulePullbackTensorIso B S hS (pointHom x) (kernel Q.q)
             (Stacks.SheafOfModules.Invertible.tensorPower (structureCommRings B S hS X)
             (structureRingSheaf B S hS X).property Q.L (-1))).hom ≫ ((zariskiReadingTensorObjIso T
@@ -111,18 +110,17 @@ theorem projectiveBundle_sectionConormalIso :
         (comm : σ' ≫ (projectiveBundleBaseChange X E hE hb g hb') = g ≫ σ)
         (Q : InvertibleQuotient X E)
         (hQ : projectiveBundleSectionsEquiv X E hE hb ⟨σ, hσ⟩ = Quotient.mk _ Q)
-        (φ : sectionConormalSource X E Q ≅ sectionConormalTarget X E hE hb σ hσ),
-        (∀ U : SmallEtale B S hS X.obj, (chartModuleRestriction B S hS X U).map φ.hom =
+        (φ : sectionConormalSource X E Q ≅ sectionConormalTarget X E hE hb σ hσ)
+        (hφ : ∀ U : SmallEtale B S hS X.1, (chartModuleRestriction B S hS X U).map φ.hom =
             (sectionConormalChartFamilyOf X E hE Q hb σ hσ
-            (fun (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj) =>
+            (fun (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1) =>
           (haveI : IsInvertible (structureCommRings B S hS X) (structureRingSheaf B S hS X).property
               Q.L := Q.invertible.toAlgebraicGeometry
           (CategoryTheory.Functor.compBifunctorMap (𝒞 := ((BigFppfOver.toScheme B S hS).obj
               T).Modules) (iC := Scheme.Modules.instCategory)
           (Stacks.SheafOfModules.Tensor.sheafTensor ⟨((BigFppfOver.toScheme B S hS).obj T).presheaf,
             Presheaf.isSheaf_of_isSheaf_comp _ ((BigFppfOver.toScheme B S hS).obj T).presheaf
-              (forget₂ CommRingCat RingCat)
-              ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.property⟩)
+              (forget₂ CommRingCat RingCat) ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.2⟩)
           ((zariskiReadingFunctor T).map (modulePullbackTensorIso B S hS (pointHom x) (kernel Q.q)
               (Stacks.SheafOfModules.Invertible.tensorPower (structureCommRings B S hS X)
               (structureRingSheaf B S hS X).property Q.L (-1))).hom ≫ ((zariskiReadingTensorObjIso T
@@ -141,16 +139,15 @@ theorem projectiveBundle_sectionConormalIso :
               (Stacks.SheafOfModules.Invertible.tensorPower (structureCommRings B S hS X)
               (structureRingSheaf B S hS X).property Q.L (-1))))).hom))
           (kernelPointReadingHom X E hE Q T x) (inversePointReadingIso X T x Q.L).hom)))
-            (fun T x hx => isIso_conormalSourcePointReading_of_isEtale X E hE Q T x hx)
-            hQ U).hom) →
-        ∀ (φ' : sectionConormalSource X' ((modulePullback B S hS g).obj E) (Q.baseChange g (Iso.refl
+            (fun T x hx => isIso_conormalSourcePointReading_of_isEtale X E hE Q T x hx) hQ U).hom)
+        (φ' : sectionConormalSource X' ((modulePullback B S hS g).obj E) (Q.baseChange g (Iso.refl
             _)) ≅ sectionConormalTarget X' ((modulePullback B S hS g).obj E)
-            (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) hb' σ' hσ'),
-        (∀ V : SmallEtale B S hS X'.obj, (chartModuleRestriction B S hS X' V).map φ'.hom =
+            (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) hb' σ' hσ')
+        (hφ' : ∀ V : SmallEtale B S hS X'.1, (chartModuleRestriction B S hS X' V).map φ'.hom =
             (sectionConormalChartFamilyOf X' ((modulePullback B S hS g).obj E)
                 (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) (Q.baseChange g
                 (Iso.refl _)) hb' σ' hσ'
-            (fun (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X'.obj) =>
+            (fun (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X'.1) =>
           (haveI : IsInvertible (structureCommRings B S hS X') (structureRingSheaf B S hS
               X').property (Q.baseChange g (Iso.refl _)).L := (Q.baseChange g (Iso.refl
               _)).invertible.toAlgebraicGeometry
@@ -158,8 +155,7 @@ theorem projectiveBundle_sectionConormalIso :
               T).Modules) (iC := Scheme.Modules.instCategory)
           (Stacks.SheafOfModules.Tensor.sheafTensor ⟨((BigFppfOver.toScheme B S hS).obj T).presheaf,
             Presheaf.isSheaf_of_isSheaf_comp _ ((BigFppfOver.toScheme B S hS).obj T).presheaf
-              (forget₂ CommRingCat RingCat)
-              ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.property⟩)
+              (forget₂ CommRingCat RingCat) ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.2⟩)
           ((zariskiReadingFunctor T).map (modulePullbackTensorIso B S hS (pointHom x) (kernel
               (Q.baseChange g (Iso.refl _)).q) (Stacks.SheafOfModules.Invertible.tensorPower
               (structureCommRings B S hS X') (structureRingSheaf B S hS X').property (Q.baseChange g
@@ -188,30 +184,29 @@ theorem projectiveBundle_sectionConormalIso :
             (fun T x hx => isIso_conormalSourcePointReading_of_isEtale X' ((modulePullback B S hS
                 g).obj E) (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g)
                 (Q.baseChange g (Iso.refl _)) T x hx) (projectiveBundleSectionsEquiv_baseChange_mk X
-                E hE hb g hb' σ hσ σ' hσ' comm Q hQ) V).hom) →
+                E hE hb g hb' σ hσ σ' hσ' comm Q hQ) V).hom),
       (@CategoryStruct.comp _ _ ((modulePullback B S hS g).obj
           (haveI : IsInvertible (structureCommRings B S hS X) (structureRingSheaf B S hS X).property
               Q.L := Q.invertible.toAlgebraicGeometry; (MonoidalCategory.tensorObj (C := Modules.{u,
-              u} B S hS X.obj X.property) (kernel Q.q) (Stacks.SheafOfModules.Invertible.tensorPower
+              u} B S hS X.1 X.2) (kernel Q.q) (Stacks.SheafOfModules.Invertible.tensorPower
               (structureCommRings B S hS X) (structureRingSheaf B S hS X).property Q.L (-1)))))
               ((modulePullback B S hS g).obj (conormalModuleOfImmersion B S hS
-              (relativeProjSymmetricAlgebra X E hE hb).property X.property σ.hom
+              (relativeProjSymmetricAlgebra X E hE hb).2 X.2 σ.hom
           (isImmersion_of_isClosedImmersion B S hS
             (isClosedImmersion_of_section_projectiveBundleπ X E hE hb σ hσ))))
                 (conormalModuleOfImmersion B S hS (relativeProjSymmetricAlgebra X' ((modulePullback
                 B S hS g).obj E) (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g)
-                hb').property X'.property σ'.hom
+                hb').2 X'.2 σ'.hom
           (isImmersion_of_isClosedImmersion B S hS
             (isClosedImmersion_of_section_projectiveBundleπ X' ((modulePullback B S hS g).obj E)
                 (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) hb' σ' hσ')))
                 ((modulePullback B S hS g).map (X :=
                 (haveI : IsInvertible (structureCommRings B S hS X) (structureRingSheaf B S hS
                     X).property Q.L := Q.invertible.toAlgebraicGeometry; (MonoidalCategory.tensorObj
-                    (C := Modules.{u, u} B S hS X.obj X.property) (kernel Q.q)
+                    (C := Modules.{u, u} B S hS X.1 X.2) (kernel Q.q)
                     (Stacks.SheafOfModules.Invertible.tensorPower (structureCommRings B S hS X)
                     (structureRingSheaf B S hS X).property Q.L (-1))))) (Y :=
-                    (conormalModuleOfImmersion B S hS
-                        (relativeProjSymmetricAlgebra X E hE hb).property X.property
+                    (conormalModuleOfImmersion B S hS (relativeProjSymmetricAlgebra X E hE hb).2 X.2
                     σ.hom
           (isImmersion_of_isClosedImmersion B S hS
             (isClosedImmersion_of_section_projectiveBundleπ X E hE hb σ hσ)))) φ.hom)
@@ -219,20 +214,18 @@ theorem projectiveBundle_sectionConormalIso :
                 (@CategoryStruct.comp _ _ ((modulePullback B S hS g).obj
                 (haveI : IsInvertible (structureCommRings B S hS X) (structureRingSheaf B S hS
                     X).property Q.L := Q.invertible.toAlgebraicGeometry; (MonoidalCategory.tensorObj
-                    (C := Modules.{u, u} B S hS X.obj X.property) (kernel Q.q)
+                    (C := Modules.{u, u} B S hS X.1 X.2) (kernel Q.q)
                     (Stacks.SheafOfModules.Invertible.tensorPower (structureCommRings B S hS X)
                     (structureRingSheaf B S hS X).property Q.L (-1)))))
                 (haveI : IsInvertible (structureCommRings B S hS X') (structureRingSheaf B S hS
                     X').property (Q.baseChange g (Iso.refl _)).L := (Q.baseChange g (Iso.refl
                     _)).invertible.toAlgebraicGeometry; (MonoidalCategory.tensorObj (C :=
-                    Modules.{u, u} B S hS X'.obj X'.property)
-                    (kernel (Q.baseChange g (Iso.refl _)).q)
+                    Modules.{u, u} B S hS X'.1 X'.2) (kernel (Q.baseChange g (Iso.refl _)).q)
                     (Stacks.SheafOfModules.Invertible.tensorPower (structureCommRings B S hS X')
                     (structureRingSheaf B S hS X').property (Q.baseChange g (Iso.refl _)).L (-1))))
                     (conormalModuleOfImmersion B S hS (relativeProjSymmetricAlgebra X'
                     ((modulePullback B S hS g).obj E)
-                    (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) hb').property
-                        X'.property
+                    (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) hb').2 X'.2
                     σ'.hom
           (isImmersion_of_isClosedImmersion B S hS
             (isClosedImmersion_of_section_projectiveBundleπ X' ((modulePullback B S hS g).obj E)
@@ -241,14 +234,12 @@ theorem projectiveBundle_sectionConormalIso :
                 (haveI : IsInvertible (structureCommRings B S hS X') (structureRingSheaf B S hS
                     X').property (Q.baseChange g (Iso.refl _)).L := (Q.baseChange g (Iso.refl
                     _)).invertible.toAlgebraicGeometry; (MonoidalCategory.tensorObj (C :=
-                    Modules.{u, u} B S hS X'.obj X'.property)
-                    (kernel (Q.baseChange g (Iso.refl _)).q)
+                    Modules.{u, u} B S hS X'.1 X'.2) (kernel (Q.baseChange g (Iso.refl _)).q)
                     (Stacks.SheafOfModules.Invertible.tensorPower (structureCommRings B S hS X')
                     (structureRingSheaf B S hS X').property (Q.baseChange g (Iso.refl _)).L (-1)))))
                     (Y := (conormalModuleOfImmersion B S hS (relativeProjSymmetricAlgebra X'
                     ((modulePullback B S hS g).obj E)
-                    (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) hb').property
-                        X'.property
+                    (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) hb').2 X'.2
                     σ'.hom
           (isImmersion_of_isClosedImmersion B S hS
             (isClosedImmersion_of_section_projectiveBundleπ X' ((modulePullback B S hS g).obj E)

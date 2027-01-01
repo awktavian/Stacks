@@ -43,11 +43,11 @@ theorem exists_sum_mul_eq_of_mem_span_degreeOne {L : Set S} (hL : L ⊆ 𝒮 1) 
   classical
   obtain ⟨m, a, g, hsum⟩ := Submodule.mem_span_set'.1 hmem
   refine ⟨m, fun i => (g i : S), fun i => (DirectSum.decompose 𝒮 (a i) D : S),
-    fun i => (g i).property, fun i => (DirectSum.decompose 𝒮 (a i) D).property, ?_⟩
+    fun i => (g i).2, fun i => (DirectSum.decompose 𝒮 (a i) D).2, ?_⟩
   calc ∑ i, (g i : S) * (DirectSum.decompose 𝒮 (a i) D : S)
       = ∑ i, (DirectSum.decompose 𝒮 (a i * (g i : S)) (D + 1) : S) := by
         refine Finset.sum_congr rfl fun i _ => ?_
-        rw [DirectSum.coe_decompose_mul_add_of_right_mem 𝒮 (hL (g i).property), mul_comm]
+        rw [DirectSum.coe_decompose_mul_add_of_right_mem 𝒮 (hL (g i).2), mul_comm]
     _ = (DirectSum.decompose 𝒮 (∑ i, a i * (g i : S)) (D + 1) : S) := by
         simp [DirectSum.decompose_sum]
     _ = x := by
@@ -68,7 +68,7 @@ theorem sum_awayMk_degreeOne_mul {f : S} (hf : f ∈ 𝒮 1) {k n m : ℕ} (l c 
   simp only [← hval, HomogeneousLocalization.val_mul, Away.val_mk, Localization.mk_mul]
   rw [← Localization.mk_sum, h, Localization.mk_eq_mk_iff]
   refine Localization.r_of_eq ?_
-  change f ^ n * (f ^ (k + 1) * a) = f ^ 1 * f ^ (k + n) * a
+  show f ^ n * (f ^ (k + 1) * a) = f ^ 1 * f ^ (k + n) * a
   ring
 
 /-- **The kernel of `Proj ψ` on a standard chart, for a kernel generated in degree one.** If the
@@ -81,7 +81,7 @@ theorem ker_app_projMap_basicOpen_eq_span (ψ : 𝒮 →+*ᵍ ℬ)
     {f : S} (hf : f ∈ 𝒮 1) :
     RingHom.ker ((Proj.map ψ hψ).app (Proj.basicOpen 𝒮 f)).hom =
       Ideal.span (Set.range fun l : L =>
-        Stacks.ProjectiveSpace.degreeOneChartFraction 𝒮 hf (hL l.property)) := by
+        Stacks.ProjectiveSpace.degreeOneChartFraction 𝒮 hf (hL l.2)) := by
   have hiso : IsIso (Proj.awayToSection 𝒮 f) :=
     Stacks.ProjQuotientChartIdeal.isIso_awayToSection hf Nat.one_pos
   have hchart : ∀ (l : S) (hl : l ∈ 𝒮 1) (hl' : l ∈ 𝒮 (1 • 1)),
@@ -113,7 +113,7 @@ theorem ker_app_projMap_basicOpen_eq_span (ψ : 𝒮 →+*ᵍ ℬ)
     exact Ideal.mul_mem_right _ _ (Ideal.subset_span ⟨⟨l i, hlL i⟩, rfl⟩)
   · rintro _ ⟨⟨l, hl⟩, rfl⟩
     have hl' : l ∈ 𝒮 (1 • 1) := by simpa using hL hl
-    change Stacks.ProjectiveSpace.degreeOneChartFraction 𝒮 hf (hL hl) ∈ _
+    show Stacks.ProjectiveSpace.degreeOneChartFraction 𝒮 hf (hL hl) ∈ _
     rw [hchart l (hL hl) hl']
     refine (Stacks.ProjQuotientChartIdeal.awayToSection_mem_ker_app_projMap_iff
       ψ hψ hf Nat.one_pos _).2 ?_

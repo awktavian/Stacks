@@ -338,8 +338,8 @@ lemma exists_pow_ne_self {K : Type u} [Field K] [Fintype K] {p f : ℕ} (hp : p.
   have hsub := Polynomial.card_le_degree_of_subset_roots (R := K) (p := X ^ p - X)
     (Z := Finset.univ) fun x _ ↦ by
       rw [mem_roots']
-      exact ⟨X_pow_sub_X_ne_zero hp.one_lt, by simp [IsRoot, hcon x]⟩
-  rw [Finset.card_univ, natDegree_X_pow_sub_X (R := K) hp.one_lt, hcard] at hsub
+      exact ⟨FiniteField.X_pow_card_sub_X_ne_zero K hp.one_lt, by simp [IsRoot, hcon x]⟩
+  rw [Finset.card_univ, FiniteField.X_pow_card_sub_X_natDegree_eq K hp.one_lt, hcard] at hsub
   exact absurd hsub (by simpa using Nat.pow_lt_pow_right hp.one_lt hf)
 
 /-- Two iterates of the absolute Frobenius of the spectrum of a ring `K` agree only if the

@@ -59,9 +59,9 @@ namespace AlgebraicGeometry
 /-- Along a flat morphism to an irreducible scheme every generic point of the source is carried
 to the generic point of the target. -/
 private theorem genericPoint_image_of_flat {X Y : Scheme.{u}} [IrreducibleSpace X]
-    (f : Y ⟶ X) [Flat f] (η : genericPoints Y) : f η.val = genericPoint X := by
-  obtain ⟨z, hzy, hfz⟩ := Flat.generalizingMap f (genericPoint_specializes (f η.val))
-  rwa [← Stacks.AlgebraicGeometry.GenericPointGluing.eq_of_specializes_genericPoint η.property hzy]
+    (f : Y ⟶ X) [Flat f] (η : genericPoints Y) : f η.1 = genericPoint X := by
+  obtain ⟨z, hzy, hfz⟩ := Flat.generalizingMap f (genericPoint_specializes (f η.1))
+  rwa [← Stacks.AlgebraicGeometry.GenericPointGluing.eq_of_specializes_genericPoint η.2 hzy]
 
 /-- A flat, locally quasi-finite and quasi-compact morphism to an irreducible scheme has a
 source with finitely many generic points: they all lie in the fibre over the generic point of
@@ -71,10 +71,10 @@ private theorem finite_genericPoints_of_flat_quasiFinite {X Y : Scheme.{u}}
     Finite (genericPoints Y) := by
   let η := genericPoint X
   let toFiber : genericPoints Y → f ⁻¹' ({η} : Set X) := fun y =>
-    ⟨y.val, Set.mem_singleton_iff.mpr (genericPoint_image_of_flat f y)⟩
+    ⟨y.1, Set.mem_singleton_iff.mpr (genericPoint_image_of_flat f y)⟩
   have : Finite (f ⁻¹' ({η} : Set X)) := (f.finite_preimage_singleton η).to_subtype
   exact Finite.of_injective toFiber (fun a b hab =>
-    Subtype.ext (congrArg (fun p : f ⁻¹' ({η} : Set X) => p.val) hab))
+    Subtype.ext (congrArg (fun p : f ⁻¹' ({η} : Set X) => p.1) hab))
 
 /-- An open subspace of a space with finitely many irreducible components again has finitely
 many irreducible components: each one is the trace of the component of the closure of its
@@ -84,25 +84,25 @@ private theorem finite_irreducibleComponents_open_of_finite
     (U : Set X) (hU : IsOpen U) :
     Finite (irreducibleComponents (U : Set X)) := by
   classical
-  let j : U → X := fun x => x.val
-  let closureImage (C : irreducibleComponents (U : Set X)) := closure (j '' C.val)
+  let j : U → X := fun x => x.1
+  let closureImage (C : irreducibleComponents (U : Set X)) := closure (j '' C.1)
   let spec (C : irreducibleComponents (U : Set X)) :
       ∃ D : Set X, D ∈ irreducibleComponents X ∧ closureImage C ⊆ D :=
     exists_mem_irreducibleComponents_subset_of_isIrreducible (closureImage C)
-      (C.property.1.image j continuous_subtype_val.continuousOn).closure
+      (C.2.1.image j continuous_subtype_val.continuousOn).closure
   let toX (C : irreducibleComponents (U : Set X)) : irreducibleComponents X :=
     ⟨Classical.choose (spec C), (Classical.choose_spec (spec C)).1⟩
-  have hsub (C : irreducibleComponents (U : Set X)) : closureImage C ⊆ (toX C).val :=
+  have hsub (C : irreducibleComponents (U : Set X)) : closureImage C ⊆ (toX C).1 :=
     (Classical.choose_spec (spec C)).2
-  have hCsub (C : irreducibleComponents (U : Set X)) : C.val ⊆ j ⁻¹' (toX C).val :=
+  have hCsub (C : irreducibleComponents (U : Set X)) : C.1 ⊆ j ⁻¹' (toX C).1 :=
     fun x hx => hsub C (subset_closure ⟨x, hx, rfl⟩)
   have hmeet (C : irreducibleComponents (U : Set X)) :
-      ((toX C).val ∩ Set.range j).Nonempty := by
-    obtain ⟨x, hx⟩ := C.property.1.nonempty
+      ((toX C).1 ∩ Set.range j).Nonempty := by
+    obtain ⟨x, hx⟩ := C.2.1.nonempty
     exact ⟨j x, hCsub C hx, ⟨x, rfl⟩⟩
-  have hpre_eq (C : irreducibleComponents (U : Set X)) : j ⁻¹' (toX C).val = C.val :=
-    Set.Subset.antisymm (C.property.2
-      (preimage_mem_irreducibleComponents (toX C).property hU.isOpenEmbedding_subtypeVal
+  have hpre_eq (C : irreducibleComponents (U : Set X)) : j ⁻¹' (toX C).1 = C.1 :=
+    Set.Subset.antisymm (C.2.2
+      (preimage_mem_irreducibleComponents (toX C).2 hU.isOpenEmbedding_subtypeVal
         (hmeet C)).1 (hCsub C)) (hCsub C)
   exact Finite.of_injective toX fun C D h =>
     Subtype.ext (by rw [← hpre_eq C, h, hpre_eq D])
@@ -153,7 +153,7 @@ private theorem isDominant_fromSpecStalk_genericPoint_of_irreducibleSpace
   have hηrange : genericPoint Y ∈ Set.range (Y.fromSpecStalk (genericPoint Y)).base :=
     ⟨closedPoint (Y.presheaf.stalk _), Scheme.fromSpecStalk_closedPoint (X := Y) (x := _)⟩
   refine ⟨?_⟩
-  change Dense (Set.range (Y.fromSpecStalk (genericPoint Y)).base)
+  show Dense (Set.range (Y.fromSpecStalk (genericPoint Y)).base)
   rw [dense_iff_closure_eq]
   apply Set.eq_univ_iff_forall.mpr
   intro y
@@ -205,7 +205,7 @@ private theorem normalizationDesc_isIso_of_integral_normal_source
     infer_instance
   let n := g ≫ f
   let k := n.normalizationDesc g f rfl
-  change IsIso k
+  show IsIso k
   have hfactor : n.toNormalization ≫ k = g := n.toNormalization_normalizationDesc g f rfl
   have : IsDominant g := isDominant_fromSpecStalk_genericPoint_of_irreducibleSpace Y
   have : IsDominant (n.toNormalization ≫ k) := by rwa [hfactor]

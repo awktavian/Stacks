@@ -94,8 +94,8 @@ lemma nonempty_Ici (i₀ : I) : Nonempty ↥(Set.Ici i₀) := ⟨⟨i₀, le_rfl
 /-- An upper set of a directed preorder is directed. -/
 lemma isDirected_Ici [IsDirected I (· ≤ ·)] (i₀ : I) : IsDirected ↥(Set.Ici i₀) (· ≤ ·) := by
   refine ⟨fun a b ↦ ?_⟩
-  obtain ⟨c, hac, hbc⟩ := directed_of (· ≤ ·) a.val b.val
-  exact ⟨⟨c, le_trans a.property hac⟩, hac, hbc⟩
+  obtain ⟨c, hac, hbc⟩ := directed_of (· ≤ ·) a.1 b.1
+  exact ⟨⟨c, le_trans a.2 hac⟩, hac, hbc⟩
 
 end Stacks.Order
 
@@ -176,7 +176,7 @@ theorem exists_stage_preimage_eq_inf [Nonempty I] [IsDirected I (· ≤ ·)]
         p.app (OrderDual.toDual i) ⁻¹ᵁ V = U.ι ⁻¹ᵁ W := by
   have hUc : IsCompact (U : Set S) := isCompact_iff_compactSpace.mpr ‹_›
   have hinter : IsCompact ((W : Set S) ∩ (U : Set S)) :=
-    QuasiSeparatedSpace.inter_isCompact _ _ W.is_open' hW U.is_open' hUc
+    QuasiSeparatedSpace.inter_isCompact _ _ W.2 hW U.2 hUc
   have hpre : IsCompact ((U.ι ⁻¹ᵁ W : (U : Scheme.{u}).Opens) : Set (U : Scheme.{u})) := by
     rw [show ((U.ι ⁻¹ᵁ W : (U : Scheme.{u}).Opens) : Set (U : Scheme.{u}))
         = U.ι.base ⁻¹' (W : Set S) from rfl,
@@ -203,7 +203,7 @@ noncomputable abbrev laterDiagram (i₀ : I) : (↥(Set.Ici i₀))ᵒᵈ ⥤ Sch
 /-- The transition morphism from a stage above `i₀` down to `i₀`. -/
 def laterStageHom {i₀ : I} (k : (↥(Set.Ici i₀))ᵒᵈ) :
     (laterStages i₀).monotone.dual.functor.obj k ⟶ OrderDual.toDual i₀ :=
-  homOfLE (OrderDual.toDual_le_toDual.mpr (OrderDual.ofDual k).property)
+  homOfLE (OrderDual.toDual_le_toDual.mpr (OrderDual.ofDual k).2)
 
 /-- The inverse images at the later stages of an open given at the stage `i₀`. -/
 noncomputable def laterPreimage {i₀ : I} (V₀ : (D.obj (OrderDual.toDual i₀)).Opens)
@@ -215,7 +215,7 @@ morphisms. -/
 lemma laterPreimage_compatible {i₀ : I} (V₀ : (D.obj (OrderDual.toDual i₀)).Opens)
     ⦃k l : (↥(Set.Ici i₀))ᵒᵈ⦄ (f : k ⟶ l) :
     (laterDiagram D i₀).map f ⁻¹ᵁ laterPreimage D V₀ l = laterPreimage D V₀ k := by
-  change D.map ((laterStages i₀).monotone.dual.functor.map f) ⁻¹ᵁ
+  show D.map ((laterStages i₀).monotone.dual.functor.map f) ⁻¹ᵁ
     (D.map (laterStageHom l) ⁻¹ᵁ V₀) = D.map (laterStageHom k) ⁻¹ᵁ V₀
   rw [← Scheme.Hom.comp_preimage, ← D.map_comp,
     Subsingleton.elim ((laterStages i₀).monotone.dual.functor.map f ≫ laterStageHom l)
@@ -228,7 +228,7 @@ lemma isCompact_laterPreimage [∀ {i j : Iᵒᵈ} (f : i ⟶ j), IsAffineHom (D
     (k : (↥(Set.Ici i₀))ᵒᵈ) :
     IsCompact ((laterPreimage D V₀ k : ((laterDiagram D i₀).obj k).Opens) :
       Set ((laterDiagram D i₀).obj k)) :=
-  QuasiCompact.isCompact_preimage (f := D.map (laterStageHom k)) _ V₀.is_open' hV₀
+  QuasiCompact.isCompact_preimage (f := D.map (laterStageHom k)) _ V₀.2 hV₀
 
 /-- The legs of the restricted cone all cut out the same open of `U`. -/
 lemma laterPreimage_preimage_eq {S : Scheme.{u}} (U : S.Opens)
@@ -240,7 +240,7 @@ lemma laterPreimage_preimage_eq {S : Scheme.{u}} (U : S.Opens)
   have hn : p.app ((laterStages i₀).monotone.dual.functor.obj k) ≫ D.map (laterStageHom k) =
       p.app (OrderDual.toDual i₀) :=
     ((Category.id_comp _).symm.trans (p.naturality (laterStageHom k))).symm
-  change p.app ((laterStages i₀).monotone.dual.functor.obj k) ⁻¹ᵁ
+  show p.app ((laterStages i₀).monotone.dual.functor.obj k) ⁻¹ᵁ
     (D.map (laterStageHom k) ⁻¹ᵁ V₀) = T
   rw [← Scheme.Hom.comp_preimage, hn, hT]
 

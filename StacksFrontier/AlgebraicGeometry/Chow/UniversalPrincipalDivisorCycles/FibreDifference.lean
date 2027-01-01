@@ -58,9 +58,8 @@ evaluation at `g⁻¹`, which is checked on `C r` and `T n` by `AddMonoidAlgebra
 
 * `Stacks.Chow.appLE_germ_eq` — the germ of a pulled-back section is the image of the germ under
   the stalk map.
-* `Stacks.Chow.ord_inv_eq_neg` — the order of vanishing of the inverse of a rational function
-  is the negative of its order of vanishing (Mathlib's `AlgebraicGeometry.Scheme.ord_inv`, for
-  an inverse given by `a * b = 1`).
+* `Stacks.Chow.ord_inv_eq_neg` — the order of vanishing of the inverse of a nonzero rational
+  function is the negative of its order of vanishing.
 * `Stacks.Chow.sectionToAffineLine_inv_comp_affineYChart` — the morphism `U ⟶ ℙ¹_S` of a unit
   section, read in the second chart, has the inverse section as its coordinate.
 * `Stacks.Chow.lineChartCoordinate` — the coordinate of an affine chart of `ℙ¹_S`, as a section on
@@ -148,11 +147,18 @@ theorem idealStalk_eq_top_of_notMem_support {Y : Scheme.{u}} (I : Y.IdealSheafDa
   exact Ideal.eq_top_of_isUnit_mem _ (Ideal.mem_map_of_mem _ ha)
     ((Y.mem_basicOpen a ξ hξV).mp hmem)
 
-/-- The order of vanishing of the inverse `b` of a rational function `a`, given as `a * b = 1`,
-is the negative of the order of vanishing of `a`. -/
+/-- The order of vanishing of the inverse of a nonzero rational function. -/
 theorem ord_inv_eq_neg {Y : Scheme.{u}} [IsIntegral Y] [IsLocallyNoetherian Y]
-    {a b : Y.functionField} (hab : a * b = 1) (ξ : Y) : Y.ord b ξ = -Y.ord a ξ := by
-  rw [eq_inv_of_mul_eq_one_right hab, Scheme.ord_inv]
+    {a b : Y.functionField} (ha : a ≠ 0) (hb : b ≠ 0) (hab : a * b = 1) (ξ : Y) :
+    Y.ord b ξ = -Y.ord a ξ := by
+  have hone : Y.ord (1 : Y.functionField) ξ = 0 := by
+    have h := Y.ord_mul (x := ξ) (one_ne_zero (α := Y.functionField))
+      (one_ne_zero (α := Y.functionField))
+    rw [one_mul] at h
+    omega
+  have h := Y.ord_mul (x := ξ) ha hb
+  rw [hab, hone] at h
+  omega
 
 /-! ### The second chart of the projective line and the inverse coordinate -/
 
@@ -288,8 +294,8 @@ theorem idealStalk_eq_span_germ_lineChartCoordinate {S : Scheme.{u}}
       Ideal.span {(affineLineOver S).presheaf.map (homOfLE le_top).op (affineCoordinate S)})
     (z : relativeProjectiveLine S) (hz : z ∈ h ''ᵁ ⊤) :
     IdealSheafData.stalk I z =
-      Ideal.span
-        {((relativeProjectiveLine S).presheaf.germ (h ''ᵁ ⊤) z hz) (lineChartCoordinate h)} := by
+      Ideal.span {((relativeProjectiveLine S).presheaf.germ (h ''ᵁ ⊤) z hz)
+        (lineChartCoordinate h)} := by
   have hzr : z ∈ Set.range h.base := by
     simpa [Scheme.Hom.image_top_eq_opensRange] using hz
   obtain ⟨y, rfl⟩ := hzr
@@ -317,7 +323,7 @@ theorem idealStalk_comap_eq_span_germ_lineChartCoordinate {S Y : Scheme.{u}}
     (k : Y ⟶ relativeProjectiveLine S) (ξ : Y) (hξ : ξ ∈ k ⁻¹ᵁ (h ''ᵁ ⊤)) :
     IdealSheafData.stalk (I.comap k) ξ =
       Ideal.span {(Y.presheaf.germ (k ⁻¹ᵁ (h ''ᵁ ⊤)) ξ hξ)
-                    (k.appLE (h ''ᵁ ⊤) (k ⁻¹ᵁ (h ''ᵁ ⊤)) le_rfl (lineChartCoordinate h))} := by
+        (k.appLE (h ''ᵁ ⊤) (k ⁻¹ᵁ (h ''ᵁ ⊤)) le_rfl (lineChartCoordinate h))} := by
   rw [AlgebraicGeometry.IdealSheafData.stalk_comap I k ξ,
     idealStalk_eq_span_germ_lineChartCoordinate h I hI (k ξ) hξ, Ideal.map_span,
     Set.image_singleton, appLE_germ_eq k le_rfl ξ hξ (lineChartCoordinate h)]
@@ -370,7 +376,7 @@ theorem top_le_preimage_graphPreimage :
   intro x _
   change graphProjection sX U ↑g ((graphInclusion sX U ↑g) x) ∈ U
   rw [← Scheme.Hom.comp_apply, graphInclusion_comp_graphProjection]
-  exact x.property
+  exact x.2
 
 /-- Sections on `p⁻¹(U)` are determined by their pullback to `U`. -/
 theorem injective_appLE_graphInclusion :
@@ -480,7 +486,7 @@ theorem ord_eq_cycleAssociatedToClosedSubscheme_apply_of_chart
     (graphClosure sX U ↑g).ord ((graphClosure sX U ↑g).germToFunctionField
         (graphPreimage sX U ↑g) (((graphProjection sX U ↑g).app U) t)) ξ =
       (cycleAssociatedToClosedSubscheme C (graphBaseMorphism sX U ↑g)
-        (I.comap (graphLineProjection sX U ↑g)).subschemeι (n - 1)).val ξ := by
+        (I.comap (graphLineProjection sX U ↑g)).subschemeι (n - 1)).1 ξ := by
   have hξA : ξ ∈ graphLineProjection sX U ↑g ⁻¹ᵁ (h ''ᵁ ⊤) := by
     have hsup : ξ ∈ (((I.comap (graphLineProjection sX U ↑g)).support :
         TopologicalSpace.Closeds (graphClosure sX U ↑g)) : Set (graphClosure sX U ↑g)) := by
@@ -558,7 +564,7 @@ theorem principalDivisorCycle_graphClosure_eq_sub (C : ChowSituation.{u}) {X : S
     letI : LocallyOfFiniteType (graphBaseMorphism sX U ↑g) := hYft
     ∀ hYdim : schemeDeltaDimension C (graphBaseMorphism sX U ↑g) = (n : EInt),
       principalDivisorCycle C (graphBaseMorphism sX U ↑g) hYdim
-          ((rationalFunctionsEquivFunctionField (graphClosure sX U ↑g)).val
+          ((rationalFunctionsEquivFunctionField (graphClosure sX U ↑g)).1
             ↑(graphRationalFunction sX U g hd)) =
         cycleAssociatedToClosedSubscheme C (graphBaseMorphism sX U ↑g)
             (graphZeroFiber sX U ↑g).subschemeι (n - 1) -
@@ -572,7 +578,7 @@ theorem principalDivisorCycle_graphClosure_eq_sub (C : ChowSituation.{u}) {X : S
   have hWne : Nonempty (graphPreimage sX U ↑g) := Set.nonempty_coe_sort.mpr hd.nonempty
   have hηW : genericPoint (graphClosure sX U ↑g) ∈ graphPreimage sX U ↑g :=
     ((genericPoint_spec (graphClosure sX U ↑g)).mem_open_set_iff
-      (graphPreimage sX U ↑g).is_open').mpr (by simpa using hd.nonempty)
+      (graphPreimage sX U ↑g).2).mpr (by simpa using hd.nonempty)
   have hUne : Nonempty U.toScheme := by
     obtain ⟨y, hy⟩ := hd.nonempty
     exact ⟨⟨graphProjection sX U ↑g y, hy⟩⟩
@@ -584,12 +590,12 @@ theorem principalDivisorCycle_graphClosure_eq_sub (C : ChowSituation.{u}) {X : S
     rw [hf0def, hfinfdef, ← map_mul, ← map_mul, g.mul_inv, map_one, map_one]
   have hf0ne : f0 ≠ 0 := left_ne_zero_of_mul_eq_one hmul
   have hfinfne : finf ≠ 0 := right_ne_zero_of_mul_eq_one hmul
-  have hfeq : (rationalFunctionsEquivFunctionField (graphClosure sX U ↑g)).val
+  have hfeq : (rationalFunctionsEquivFunctionField (graphClosure sX U ↑g)).1
       ↑(graphRationalFunction sX U g hd) = f0 := by
     rw [show (↑(graphRationalFunction sX U g hd) : rationalFunctions (graphClosure sX U ↑g)) =
         ofSection (graphClosure sX U ↑g) ⟨graphPreimage sX U ↑g, hd⟩
           (((graphProjection sX U ↑g).app U).hom ↑g) from ofSectionRingHom_apply _ _ _]
-    exact (rationalFunctionsEquivFunctionField (graphClosure sX U ↑g)).property
+    exact (rationalFunctionsEquivFunctionField (graphClosure sX U ↑g)).2
       ⟨graphPreimage sX U ↑g, hd⟩ _ hηW
   have hgen0 : genericPoint (graphClosure sX U ↑g) ∉
       Set.range (graphZeroFiber sX U ↑g).subschemeι.base := by
@@ -603,13 +609,13 @@ theorem principalDivisorCycle_graphClosure_eq_sub (C : ChowSituation.{u}) {X : S
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun ξ => ?_)
   change (graphClosure sX U ↑g).ord f0 ξ =
     (cycleAssociatedToClosedSubscheme C (graphBaseMorphism sX U ↑g)
-        (graphZeroFiber sX U ↑g).subschemeι (n - 1)).val ξ -
+        (graphZeroFiber sX U ↑g).subschemeι (n - 1)).1 ξ -
       (cycleAssociatedToClosedSubscheme C (graphBaseMorphism sX U ↑g)
-        (graphInfinityFiber sX U ↑g).subschemeι (n - 1)).val ξ
+        (graphInfinityFiber sX U ↑g).subschemeι (n - 1)).1 ξ
   have hzero : ∀ Z : (graphClosure sX U ↑g).IdealSheafData,
       ξ ∉ Set.range Z.subschemeι.base →
       (cycleAssociatedToClosedSubscheme C (graphBaseMorphism sX U ↑g) Z.subschemeι
-        (n - 1)).val ξ = 0 :=
+        (n - 1)).1 ξ = 0 :=
     fun Z hZ => cycleAssociatedToClosedSubscheme_apply_eq_zero_of_notMem_range C
       (graphBaseMorphism sX U ↑g) Z.subschemeι (n - 1) hZ
   by_cases hco : coheight ξ = 1
@@ -633,8 +639,8 @@ theorem principalDivisorCycle_graphClosure_eq_sub (C : ChowSituation.{u}) {X : S
           (sectionToAffineLine_inv_comp_affineYChart sX U g) hfinfne hgeninf hco hinf
         have key2 : (graphClosure sX U ↑g).ord finf ξ =
             (cycleAssociatedToClosedSubscheme C (graphBaseMorphism sX U ↑g)
-              (graphInfinityFiber sX U ↑g).subschemeι (n - 1)).val ξ := key
-        rw [← key2, ord_inv_eq_neg hmul ξ, neg_neg]
+              (graphInfinityFiber sX U ↑g).subschemeι (n - 1)).1 ξ := key
+        rw [← key2, ord_inv_eq_neg hf0ne hfinfne hmul ξ, neg_neg]
       · rw [hzero _ h0, hzero _ hinf, sub_zero]
         by_cases hA : graphLineProjection sX U ↑g ξ ∈ (affineChart C.S) ''ᵁ ⊤
         · exact ord_eq_zero_of_notMem_support_of_chart C sX U g hηW (affineChart C.S)
@@ -654,12 +660,12 @@ theorem principalDivisorCycle_graphClosure_eq_sub (C : ChowSituation.{u}) {X : S
             (lineInfinityDivisor C.S) (infinityDivisor_ideal_comap_affineYChart C.S) ↑g⁻¹
             (sectionToAffineLine_inv_comp_affineYChart sX U g) hfinfne hco
             ⟨y, trivial, hy⟩ hinf
-          rw [ord_inv_eq_neg hmul ξ] at key
+          rw [ord_inv_eq_neg hf0ne hfinfne hmul ξ] at key
           omega
   · rw [Scheme.ord_eq_zero_of_coheight_neq_one hco]
     have hzz : ∀ Z : (graphClosure sX U ↑g).IdealSheafData,
         (cycleAssociatedToClosedSubscheme C (graphBaseMorphism sX U ↑g) Z.subschemeι
-          (n - 1)).val ξ = 0 := by
+          (n - 1)).1 ξ = 0 := by
       intro Z
       refine cycleAssociatedToClosedSubscheme_apply_eq_zero C (graphBaseMorphism sX U ↑g)
         Z.subschemeι (n - 1) ξ ?_

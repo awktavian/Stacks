@@ -120,8 +120,7 @@ private theorem exists_span_pow_le_powerSpan {A : Type*} [CommRing A] {ι : Type
 /-- Every point of an open set lies in an affine open contained in it. -/
 private theorem exists_affineOpen_le_of_mem {U : X.Opens} {y : X} (hy : y ∈ U) :
     ∃ W : X.affineOpens, y ∈ (W : X.Opens) ∧ (W : X.Opens) ≤ U := by
-  obtain ⟨_, ⟨W, hW, rfl⟩, hyW, hWU⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hy U.is_open'
+  obtain ⟨_, ⟨W, hW, rfl⟩, hyW, hWU⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open hy U.2
   exact ⟨⟨W, hW⟩, hyW, hWU⟩
 
 /-- A section of a quasi-coherent module over an affine chart whose restriction to every open
@@ -148,7 +147,7 @@ public lemma exists_idealPow_smul_eq_zero_of_vanishing_on_complement
     ht (X.basicOpen (a i)) (X.basicOpen_le (a i))
       (basicOpen_le_idealComplement I U (hamem i))
   choose k hk using fun i =>
-    exists_pow_smul_eq_zero_of_restrict_eq_zero F U.property (a i) t (hzero i)
+    exists_pow_smul_eq_zero_of_restrict_eq_zero F U.2 (a i) t (hzero i)
   set K := max (Finset.univ.sup k) 1 with hKdef
   have hK1 : 1 ≤ K := le_max_right _ 1
   have hKall : ∀ i, a i ^ K • t = 0 := by
@@ -350,18 +349,18 @@ public lemma exists_smulExtends_of_locally {I : X.IdealSheafData} {F : X.Modules
   classical
   choose W hWV hyW t ht using h
   let ι := { y : X // y ∈ V }
-  let W' : ι → X.Opens := fun p => W p.val p.property
-  let t' : ∀ p : ι, Γ(F, W' p) := fun p => t p.val p.property
-  have hW'V : ∀ p : ι, W' p ≤ V := fun p => hWV p.val p.property
+  let W' : ι → X.Opens := fun p => W p.1 p.2
+  let t' : ∀ p : ι, Γ(F, W' p) := fun p => t p.1 p.2
+  have hW'V : ∀ p : ι, W' p ≤ V := fun p => hWV p.1 p.2
   have ht' : ∀ p : ι, SmulExtends I F s (W' p)
-      (X.presheaf.map (homOfLE (hW'V p)).op x) (t' p) := fun p => ht p.val p.property
+      (X.presheaf.map (homOfLE (hW'V p)).op x) (t' p) := fun p => ht p.1 p.2
   have hcov : V ≤ ⨆ p : ι, W' p := fun y hy =>
     TopologicalSpace.Opens.mem_iSup.2 ⟨⟨y, hy⟩, hyW y hy⟩
   have hcpt : TopCat.Presheaf.IsCompatible F.presheaf W' t' := by
     intro p q
     have hlp : W' p ⊓ W' q ≤ W' p := inf_le_left
     have hlq : W' p ⊓ W' q ≤ W' q := inf_le_right
-    change F.presheaf.map (homOfLE hlp).op (t' p) =
+    show F.presheaf.map (homOfLE hlp).op (t' p) =
       F.presheaf.map (homOfLE hlq).op (t' q)
     have hp := (ht' p).restrict hlp
     have hq := (ht' q).restrict hlq
@@ -457,7 +456,7 @@ public theorem exists_idealPowerHom_of_section_of_noIdealTorsion
   obtain ⟨N, hN⟩ := exists_idealPowerMultiple_smulExtends I F hTF s
   have hex : ∀ (V : (Opens X)ᵒᵖ)
       (z : ↥((idealPowerMultiple I N (unitModule X)).toSubmodule.obj V)),
-      ∃ t : Γ(F, V.unop), SmulExtends I F s V.unop z.val t := fun V z => hN V.unop z.val z.property
+      ∃ t : Γ(F, V.unop), SmulExtends I F s V.unop z.1 t := fun V z => hN V.unop z.1 z.2
   choose tf htf using hex
   have huniq : ∀ (V : X.Opens) (x : Γ(X, V)) (t t' : Γ(F, V)),
       SmulExtends I F s V x t → SmulExtends I F s V x t' → t = t' :=
@@ -482,7 +481,7 @@ public theorem exists_idealPowerHom_of_section_of_noIdealTorsion
   have h := htf (op (idealComplement I))
     (complementUnitLift I N (idealComplement I) le_rfl)
     (idealComplement I) le_rfl le_rfl
-  change tf (op (idealComplement I))
+  show tf (op (idealComplement I))
     (complementUnitLift I N (idealComplement I) le_rfl) = s
   simpa [complementUnitLift] using h
 
@@ -497,7 +496,7 @@ public theorem canonicalMapToSections_surjective_of_noIdealTorsion
     (I : X.IdealSheafData) (F : X.Modules) [CompactSpace X] [F.IsQuasicoherent]
     [((idealPowerMultiple I 1 (unitModule X)).toModules).IsFiniteType]
     (hTF : NoIdealTorsion I F) :
-    Function.Surjective (canonicalMapToSections I F).val := by
+    Function.Surjective (canonicalMapToSections I F).1 := by
   rw [canonicalMapToSections_surjective_iff]
   exact exists_idealPowerHom_of_section_of_noIdealTorsion I F hTF
 
@@ -515,7 +514,7 @@ public theorem canonicalMapToSections_bijective_of_noIdealTorsion
     (I : X.IdealSheafData) (F : X.Modules) [CompactSpace X] [F.IsQuasicoherent]
     [((idealPowerMultiple I 1 (unitModule X)).toModules).IsFiniteType]
     (hTF : NoIdealTorsion I F) :
-    Function.Bijective (canonicalMapToSections I F).val :=
+    Function.Bijective (canonicalMapToSections I F).1 :=
   ⟨canonicalMapToSections_injective I F,
     canonicalMapToSections_surjective_of_noIdealTorsion I F hTF⟩
 

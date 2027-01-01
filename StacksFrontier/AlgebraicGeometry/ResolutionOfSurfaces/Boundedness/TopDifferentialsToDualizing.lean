@@ -179,21 +179,21 @@ variable {S₀ S : Scheme.{u}} {p : S ⟶ S₀} {n : ℤ}
 canonical map to the reflexive hull is invertible, and `ω_S` is `Ω^n_{S/S₀}`. -/
 public def baseHom :
     reflexiveHull (Scheme.Hom.relativeDifferentialForms (𝟙 S ≫ p) n) ⟶ ω S (𝟙 S) :=
-  haveI : IsIso (toReflexiveHull (Scheme.Hom.relativeDifferentialForms (𝟙 S ≫ p) n)).val :=
+  haveI : IsIso (toReflexiveHull (Scheme.Hom.relativeDifferentialForms (𝟙 S ≫ p) n)).1 :=
     (isReflexive_iff_isIso_toReflexiveHull
       (Scheme.Hom.relativeDifferentialForms (𝟙 S ≫ p) n)).mp D.isReflexive_base
-  inv (toReflexiveHull (Scheme.Hom.relativeDifferentialForms (𝟙 S ≫ p) n)).val ≫ D.baseIso.inv
+  inv (toReflexiveHull (Scheme.Hom.relativeDifferentialForms (𝟙 S ≫ p) n)).1 ≫ D.baseIso.inv
 
 /-- The canonical map to the reflexive hull of the top forms of `S` is invertible. -/
 private theorem isIso_toReflexiveHull (D : BlowupDualizingData p n ω) :
-    IsIso (toReflexiveHull (Scheme.Hom.relativeDifferentialForms (𝟙 S ≫ p) n)).val :=
+    IsIso (toReflexiveHull (Scheme.Hom.relativeDifferentialForms (𝟙 S ≫ p) n)).1 :=
   (isReflexive_iff_isIso_toReflexiveHull _).mp D.isReflexive_base
 
 /-- The base map is the given identification: precomposing it with the canonical map to the
 reflexive hull recovers `ω_S = Ω^n_{S/S₀}`. In particular the induction is anchored at that
 identification and not at an arbitrary map. -/
 public theorem toReflexiveHull_comp_baseHom :
-    (toReflexiveHull (Scheme.Hom.relativeDifferentialForms (𝟙 S ≫ p) n)).val ≫ D.baseHom =
+    (toReflexiveHull (Scheme.Hom.relativeDifferentialForms (𝟙 S ≫ p) n)).1 ≫ D.baseHom =
       D.baseIso.inv := by
   have := D.isIso_toReflexiveHull
   exact IsIso.hom_inv_id_assoc _ _
@@ -245,7 +245,7 @@ public inductive BlowupDualizingData.ExtendsIdentification {S₀ S : Scheme.{u}}
   /-- At the bottom stage the map restricts to the given identification of `ω_S` with
   `Ω^n_{S/S₀}` along the canonical map to the reflexive hull. -/
   | base {φ : reflexiveHull (Scheme.Hom.relativeDifferentialForms (𝟙 S ≫ p) n) ⟶ ω S (𝟙 S)}
-      (hφ : (toReflexiveHull (Scheme.Hom.relativeDifferentialForms (𝟙 S ≫ p) n)).val ≫ φ =
+      (hφ : (toReflexiveHull (Scheme.Hom.relativeDifferentialForms (𝟙 S ≫ p) n)).1 ≫ φ =
         D.baseIso.inv) :
       D.ExtendsIdentification φ
   /-- At a blowup in a closed point the map corresponds, under the duality isomorphism of that
@@ -268,7 +268,7 @@ public theorem BlowupDualizingData.eq_baseHom_of_toReflexiveHull_comp {S₀ S : 
     {p : S ⟶ S₀} {n : ℤ} {ω : (W : Scheme.{u}) → (W ⟶ S) → W.Modules}
     (D : BlowupDualizingData p n ω)
     {φ : reflexiveHull (Scheme.Hom.relativeDifferentialForms (𝟙 S ≫ p) n) ⟶ ω S (𝟙 S)}
-    (hφ : (toReflexiveHull (Scheme.Hom.relativeDifferentialForms (𝟙 S ≫ p) n)).val ≫ φ =
+    (hφ : (toReflexiveHull (Scheme.Hom.relativeDifferentialForms (𝟙 S ≫ p) n)).1 ≫ φ =
       D.baseIso.inv) :
     φ = D.baseHom := by
   have := D.isIso_toReflexiveHull

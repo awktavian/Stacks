@@ -44,8 +44,8 @@ morphism variable's type written out — the application of a composite to a sec
 composite of the applications by definition, so no step of the composite has to be performed — and
 the determination is `Stacks.Conormal.Locality.idealSheaf_section_injective` applied to it. See
 the implementation notes of
-`StacksFrontier.AlgebraicGeometry.ProjectiveBundleConormal.ChartRatio` for why no `rw` occurs on
-this layer.
+`StacksFrontier.AlgebraicGeometry.ProjectiveBundleConormal.ChartRatio` for why no `rw` occurs on this
+layer.
 
 The formula for `ṽ` is its definition — a whiskering followed by the evaluation pairing — with the
 two factors read on sections by
@@ -88,11 +88,11 @@ theorem kernelTautologicalMapTwisted_tensorSectionsAt (V : (bundle E).scheme.Ope
     (w : (inverseTautologicalTwist E).val.obj (op V)) :
     (kernelTautologicalMapTwisted E Q).val.app (op V)
         (Stacks.SheafOfModules.tensorSectionsAt (bundle E).scheme.presheaf
-          (bundle E).scheme.ringCatSheaf.property (op V)
+          (bundle E).scheme.ringCatSheaf.2 (op V)
           ((Scheme.Modules.pullback (bundle E).toBase).obj (kernel Q.q))
           (inverseTautologicalTwist E) z w) =
       Stacks.SheafOfModules.Invertible.sectionMulNegOne (bundle E).scheme.presheaf
-        (bundle E).scheme.ringCatSheaf.property (tautologicalTwist E (symPieces E)) (op V)
+        (bundle E).scheme.ringCatSheaf.2 (tautologicalTwist E (symPieces E)) (op V)
         ((kernelTautologicalMap E Q).val.app (op V) z) w :=
   (congrArg
       (fun y => (invertibleEvaluation (tautologicalTwist E (symPieces E))).hom.val.app (op V) y)

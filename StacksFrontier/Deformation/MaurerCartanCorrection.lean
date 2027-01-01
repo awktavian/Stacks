@@ -453,6 +453,7 @@ lemma range_baseChange_le_smul {S' : Type u} [CommRing S'] [Algebra R' S']
     LinearMap.range (LinearMap.baseChange S' φ) ≤ Jd • (⊤ : Submodule S' (S' ⊗[R'] N)) := by
   rintro z ⟨w, rfl⟩
   induction w with
+  | zero => simp
   | tmul s y =>
       rw [LinearMap.baseChange_tmul]
       refine Submodule.smul_induction_on (hφ ⟨y, rfl⟩) ?_ ?_
@@ -512,7 +513,8 @@ noncomputable def SquareZeroCorrection.baseChange {S' S : Type u} [CommRing S'] 
         (LinearMap.baseChange S' (L.d i j).hom +
           LinearMap.baseChange S' (c.ε i j).hom)) = 0 := by
       refine LinearMap.ext fun w => ?_
-      induction w using TensorProduct.inductionOn with
+      induction w using TensorProduct.induction_on with
+      | zero => simp
       | tmul s y =>
           simp only [LinearMap.comp_apply, LinearMap.add_apply, LinearMap.baseChange_tmul,
             ← TensorProduct.tmul_add, hcx y, TensorProduct.tmul_zero, LinearMap.zero_apply]

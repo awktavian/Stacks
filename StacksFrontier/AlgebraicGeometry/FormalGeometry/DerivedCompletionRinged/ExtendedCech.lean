@@ -219,37 +219,37 @@ abbrev Idx (r : ℕ) (p : ℤ) := {S : Finset (Fin r) // (S.card : ℤ) = p}
 
 /-- There is no subset of negative cardinality. -/
 theorem isEmpty_idx_of_neg {p : ℤ} (hp : p < 0) : IsEmpty (Idx r p) :=
-  ⟨fun S ↦ by have := S.property; omega⟩
+  ⟨fun S ↦ by have := S.2; omega⟩
 
 /-- There is no subset of `Fin r` of cardinality larger than `r`. -/
 theorem isEmpty_idx_of_lt {p : ℤ} (hp : (r : ℤ) < p) : IsEmpty (Idx r p) :=
   ⟨fun S ↦ by
-    have h1 := S.property
-    have h2 : S.val.card ≤ r := by simpa using Finset.card_le_univ S.val
+    have h1 := S.2
+    have h2 : S.1.card ≤ r := by simpa using Finset.card_le_univ S.1
     omega⟩
 
 /-- The empty set is the unique subset of cardinality zero. -/
 instance uniqueIdxZero : Unique (Idx r 0) where
   default := ⟨∅, by simp⟩
-  uniq S := Subtype.ext (Finset.card_eq_zero.mp (by have := S.property; omega))
+  uniq S := Subtype.ext (Finset.card_eq_zero.mp (by have := S.2; omega))
 
 /-- Removing an element of `T` from a subset of cardinality `p + 1` gives one of cardinality
 `p`. -/
-def Idx.erase {p : ℤ} (T : Idx r (p + 1)) (k : T.val) : Idx r p :=
-  ⟨T.val.erase k, by
-    have h := T.property
-    have h1 : 1 ≤ T.val.card := Finset.card_pos.mpr ⟨k.val, k.property⟩
-    rw [Finset.card_erase_of_mem k.property]
+def Idx.erase {p : ℤ} (T : Idx r (p + 1)) (k : T.1) : Idx r p :=
+  ⟨T.1.erase k, by
+    have h := T.2
+    have h1 : 1 ≤ T.1.card := Finset.card_pos.mpr ⟨k.1, k.2⟩
+    rw [Finset.card_erase_of_mem k.2]
     omega⟩
 
 /-- The underlying finset of `T.erase k` is `T.1.erase k`. -/
 @[simp]
-theorem Idx.val_erase {p : ℤ} (T : Idx r (p + 1)) (k : T.val) :
-    (T.erase k).val = T.val.erase k :=
+theorem Idx.val_erase {p : ℤ} (T : Idx r (p + 1)) (k : T.1) :
+    (T.erase k).1 = T.1.erase k :=
   rfl
 
 /-- The subset `T.erase k` is contained in `T`. -/
-theorem Idx.erase_subset {p : ℤ} (T : Idx r (p + 1)) (k : T.val) : (T.erase k).val ⊆ T.val :=
+theorem Idx.erase_subset {p : ℤ} (T : Idx r (p + 1)) (k : T.1) : (T.erase k).1 ⊆ T.1 :=
   Finset.erase_subset _ _
 
 variable {𝒜 : Type u} [Category.{v} 𝒜] [Preadditive 𝒜] [HasFiniteProducts 𝒜]
@@ -257,24 +257,24 @@ variable {𝒜 : Type u} [Category.{v} 𝒜] [Preadditive 𝒜] [HasFiniteProduc
 /-- The degree-`p` term of the extended alternating Čech complex of a system `F` of objects
 indexed by the subsets of `Fin r`: the product of `F.obj S` over the subsets of cardinality
 `p`. -/
-abbrev term (F : Finset (Fin r) ⥤ 𝒜) (p : ℤ) : 𝒜 := ∏ᶜ fun S : Idx r p => F.obj S.val
+abbrev term (F : Finset (Fin r) ⥤ 𝒜) (p : ℤ) : 𝒜 := ∏ᶜ fun S : Idx r p => F.obj S.1
 
 /-- The projection of the degree-`p` term onto the factor indexed by `A`, followed by the
 transition map into `F.obj W` for `A ⊆ W`. -/
 def proj (F : Finset (Fin r) ⥤ 𝒜) {p : ℤ} (A : Idx r p) {W : Finset (Fin r)}
-    (h : A.val ⊆ W) : term F p ⟶ F.obj W :=
-  Pi.π (fun S : Idx r p => F.obj S.val) A ≫ F.map (homOfLE h)
+    (h : A.1 ⊆ W) : term F p ⟶ F.obj W :=
+  Pi.π (fun S : Idx r p => F.obj S.1) A ≫ F.map (homOfLE h)
 
 omit [Preadditive 𝒜] in
 /-- `proj` depends on the inclusion only through its source. -/
 theorem proj_congr (F : Finset (Fin r) ⥤ 𝒜) {p : ℤ} {W : Finset (Fin r)} {A A' : Idx r p}
-    (hAA' : A = A') {h : A.val ⊆ W} {h' : A'.val ⊆ W} : proj F A h = proj F A' h' := by
+    (hAA' : A = A') {h : A.1 ⊆ W} {h' : A'.1 ⊆ W} : proj F A h = proj F A' h' := by
   subst hAA'; rfl
 
 omit [Preadditive 𝒜] in
 /-- Composing `proj` with a further transition map gives `proj` for the composite inclusion. -/
 theorem proj_comp_map (F : Finset (Fin r) ⥤ 𝒜) {p : ℤ} (A : Idx r p) {W W' : Finset (Fin r)}
-    (h : A.val ⊆ W) (h' : W ⊆ W') (h'' : A.val ⊆ W') :
+    (h : A.1 ⊆ W) (h' : W ⊆ W') (h'' : A.1 ⊆ W') :
     proj F A h ≫ F.map (homOfLE h') = proj F A h'' := by
   rw [proj, proj, Category.assoc, ← F.map_comp, homOfLE_comp]
 
@@ -282,19 +282,19 @@ theorem proj_comp_map (F : Finset (Fin r) ⥤ 𝒜) {p : ℤ} (A : Idx r p) {W W
 cardinality `p + 1` is the alternating sum, over the elements `k` of `T`, of the transition maps
 out of the factors indexed by `T ∖ {k}`. -/
 def d (F : Finset (Fin r) ⥤ 𝒜) (p : ℤ) : term F p ⟶ term F (p + 1) :=
-  Pi.lift fun T ↦ ∑ k ∈ T.val.attach, Cech.cechSign T.val k.val •
+  Pi.lift fun T ↦ ∑ k ∈ T.1.attach, Cech.cechSign T.1 k.1 •
     proj F (T.erase k) (T.erase_subset k)
 
 /-- The component of the differential at a subset of cardinality `p + 1`. -/
 theorem d_comp_pi (F : Finset (Fin r) ⥤ 𝒜) (p : ℤ) (T : Idx r (p + 1)) :
-    d F p ≫ Pi.π (fun S : Idx r (p + 1) => F.obj S.val) T =
-      ∑ k ∈ T.val.attach, Cech.cechSign T.val k.val • proj F (T.erase k) (T.erase_subset k) :=
-  Pi.lift_comp_π _ _
+    d F p ≫ Pi.π (fun S : Idx r (p + 1) => F.obj S.1) T =
+      ∑ k ∈ T.1.attach, Cech.cechSign T.1 k.1 • proj F (T.erase k) (T.erase_subset k) :=
+  Pi.lift_π _ _
 
 /-- The differential followed by a transition map out of the factor indexed by `T`. -/
 theorem d_comp_proj (F : Finset (Fin r) ⥤ 𝒜) {p : ℤ} (T : Idx r (p + 1))
-    {W : Finset (Fin r)} (h : T.val ⊆ W) :
-    d F p ≫ proj F T h = ∑ k ∈ T.val.attach, Cech.cechSign T.val k.val •
+    {W : Finset (Fin r)} (h : T.1 ⊆ W) :
+    d F p ≫ proj F T h = ∑ k ∈ T.1.attach, Cech.cechSign T.1 k.1 •
       proj F (T.erase k) ((T.erase_subset k).trans h) := by
   rw [proj, ← Category.assoc, d_comp_pi, Preadditive.sum_comp]
   exact Finset.sum_congr rfl fun k _ ↦ by
@@ -308,10 +308,10 @@ theorem d_comp_d (F : Finset (Fin r) ⥤ 𝒜) (p : ℤ) : d F p ≫ d F (p + 1)
   apply Pi.hom_ext
   intro V
   rw [zero_comp, Category.assoc, d_comp_pi, Preadditive.comp_sum]
-  have step : ∀ l ∈ V.val.attach,
-      d F p ≫ (Cech.cechSign V.val l.val • proj F (V.erase l) (V.erase_subset l)) =
-        ∑ k ∈ (V.erase l).val.attach,
-          (Cech.cechSign V.val l.val * Cech.cechSign (V.erase l).val k.val) •
+  have step : ∀ l ∈ V.1.attach,
+      d F p ≫ (Cech.cechSign V.1 l.1 • proj F (V.erase l) (V.erase_subset l)) =
+        ∑ k ∈ (V.erase l).1.attach,
+          (Cech.cechSign V.1 l.1 * Cech.cechSign (V.erase l).1 k.1) •
             proj F ((V.erase l).erase k)
               (((V.erase l).erase_subset k).trans (V.erase_subset l)) := by
     intro l _
@@ -319,27 +319,25 @@ theorem d_comp_d (F : Finset (Fin r) ⥤ 𝒜) (p : ℤ) : d F p ≫ d F (p + 1)
     exact Finset.sum_congr rfl fun k _ ↦ smul_smul _ _ _
   rw [Finset.sum_congr rfl step, Finset.sum_sigma']
   refine Finset.sum_involution
-    (g := fun a _ ↦ (⟨⟨a.2.val, Finset.mem_of_mem_erase a.2.property⟩,
-        ⟨a.1.val, Finset.mem_erase.mpr
-          ⟨fun hh ↦ (Finset.ne_of_mem_erase a.2.property) (by simpa using hh.symm),
-              a.1.property⟩⟩⟩ :
-      (l : ↥(V.val)) × ↥((V.erase l).val))) ?_ ?_ ?_ ?_
+    (g := fun a _ ↦ (⟨⟨a.2.1, Finset.mem_of_mem_erase a.2.2⟩,
+        ⟨a.1.1, Finset.mem_erase.mpr
+          ⟨fun hh ↦ (Finset.ne_of_mem_erase a.2.2) (by simpa using hh.symm), a.1.2⟩⟩⟩ :
+      (l : ↥(V.1)) × ↥((V.erase l).1))) ?_ ?_ ?_ ?_
   · rintro ⟨l, k⟩ -
     dsimp only
-    have hkl : k.val ≠ l.val := Finset.ne_of_mem_erase k.property
-    have hkV : k.val ∈ V.val := Finset.mem_of_mem_erase k.property
-    have hlk : l.val ∈ V.val.erase k.val := Finset.mem_erase.mpr ⟨hkl.symm, l.property⟩
-    have hidx : (V.erase l).erase k = (V.erase ⟨k.val, hkV⟩).erase ⟨l.val, hlk⟩ :=
+    have hkl : k.1 ≠ l.1 := Finset.ne_of_mem_erase k.2
+    have hkV : k.1 ∈ V.1 := Finset.mem_of_mem_erase k.2
+    have hlk : l.1 ∈ V.1.erase k.1 := Finset.mem_erase.mpr ⟨hkl.symm, l.2⟩
+    have hidx : (V.erase l).erase k = (V.erase ⟨k.1, hkV⟩).erase ⟨l.1, hlk⟩ :=
       Subtype.ext Finset.erase_right_comm
-    have hsign :=
-      ExtendedAlternatingCech.cechSign_mul_swap V.val l.val k.val l.property hkV hkl.symm
+    have hsign := ExtendedAlternatingCech.cechSign_mul_swap V.1 l.1 k.1 l.2 hkV hkl.symm
     rw [proj_congr F hidx (h := ((V.erase l).erase_subset k).trans (V.erase_subset l))
-      (h' := ((V.erase ⟨k.val, hkV⟩).erase_subset ⟨l.val, hlk⟩).trans
-        (V.erase_subset ⟨k.val, hkV⟩)), ← add_smul]
+      (h' := ((V.erase ⟨k.1, hkV⟩).erase_subset ⟨l.1, hlk⟩).trans
+        (V.erase_subset ⟨k.1, hkV⟩)), ← add_smul]
     simp only [Idx.val_erase]
     rw [hsign, neg_add_cancel, zero_smul]
   · rintro ⟨l, k⟩ - - hfix
-    have hkl : k.val ≠ l.val := Finset.ne_of_mem_erase k.property
+    have hkl : k.1 ≠ l.1 := Finset.ne_of_mem_erase k.2
     simp only [Sigma.mk.injEq] at hfix
     exact hkl (by simpa using Subtype.ext_iff.mp hfix.1)
   · rintro ⟨l, k⟩ -
@@ -534,16 +532,16 @@ its degree-zero term `𝒪_{f_∅}`. -/
 def extendedAlternatingCechAugmentation :
     SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O) ⟶
       (extendedAlternatingCech X f).X 0 :=
-  Pi.lift fun S : AlternatingCech.Idx r 0 => unitToAwayModule X (prodGlobalSection f S.val)
+  Pi.lift fun S : AlternatingCech.Idx r 0 => unitToAwayModule X (prodGlobalSection f S.1)
 
 /-- The augmentation is the canonical map `𝒪 ⟶ 𝒪_{f_S}` in each factor of the degree-zero
 term. -/
 @[simp]
 theorem extendedAlternatingCechAugmentation_comp_pi (S : AlternatingCech.Idx r 0) :
     extendedAlternatingCechAugmentation X f ≫
-        Pi.π (fun S : AlternatingCech.Idx r 0 => awayModule X (prodGlobalSection f S.val)) S =
-      unitToAwayModule X (prodGlobalSection f S.val) :=
-  Pi.lift_comp_π _ _
+        Pi.π (fun S : AlternatingCech.Idx r 0 => awayModule X (prodGlobalSection f S.1)) S =
+      unitToAwayModule X (prodGlobalSection f S.1) :=
+  Pi.lift_π _ _
 
 /-- The degree-zero term of the extended alternating Čech complex is `𝒪`: it is the single
 factor `𝒪_{f_∅}`, and inverting the empty subproduct `f_∅ = 1` changes nothing. -/

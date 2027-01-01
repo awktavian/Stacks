@@ -30,7 +30,7 @@ theorem polynomial_PID_of_field (K : Type*) [Field K] : IsDomain K[X] ∧ IsPrin
 /-- The polynomial `X^2 + 1` is irreducible over `ℝ`. -/
 theorem Real.irreducible_X_sq_add_one : Irreducible (X ^ 2 + 1 : ℝ[X]) := by
   rw [← C_1, ← neg_neg 1, map_neg, ← sub_eq_add_neg,
-    irreducible_X_pow_sub_C_iff_of_prime Nat.prime_two]
+    X_pow_sub_C_irreducible_iff_of_prime Nat.prime_two]
   intro x
   nlinarith
 

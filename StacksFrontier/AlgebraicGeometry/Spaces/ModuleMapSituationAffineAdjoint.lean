@@ -70,17 +70,6 @@ namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
-times out under Lean v4.35.0. -/
-local instance (priority := high) hasPullbacks_presheaf_ModuleMapSituationAffineAdjoint :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-local instance (priority := high) hasPullback_presheaf_ModuleMapSituationAffineAdjoint
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  hasPullbacks_presheaf_ModuleMapSituationAffineAdjoint.has_limit _
-
 section Square
 
 variable {X Y X' Y' : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y' ⟶ Y) (f' : X' ⟶ Y')
@@ -90,8 +79,8 @@ variable {X Y X' Y' : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y' ⟶ Y) (f' :
 `v : f^*F ⟶ H` with adjoint `u : F ⟶ f_*H`, the inverse image `g^*u` followed by the base change
 map `g^*f_*H ⟶ f'_*(g')^*H` is the adjoint, under `(f')^* ⊣ f'_*`, of `(g')^*v` precomposed with
 the comparison `(f')^*g^*F ≅ (g')^*f^*F` of the two composite inverse images. -/
-theorem homEquiv_comp_moduleBaseChangeMap {F : Modules.{u, u} B S hS Y.obj Y.property}
-    {H : Modules.{u, u} B S hS X.obj X.property} (v : (modulePullback B S hS f).obj F ⟶ H) :
+theorem homEquiv_comp_moduleBaseChangeMap {F : Modules.{u, u} B S hS Y.1 Y.2}
+    {H : Modules.{u, u} B S hS X.1 X.2} (v : (modulePullback B S hS f).obj F ⟶ H) :
     (modulePullback B S hS g).map ((modulePullbackAdjunction B S hS f).homEquiv F H v) ≫
         (moduleBaseChangeMap f g f' g' comm).app H =
       (modulePullbackAdjunction B S hS f').homEquiv _ _
@@ -114,8 +103,8 @@ inverse image `g^*u`, read through the base change isomorphism `g^*f_*H ≅ f'_*
 Stacks 07U8, is the adjoint of `(g')^*v`, read through the comparison
 `(f')^*g^*F ≅ (g')^*f^*F` of the two composite inverse images. -/
 theorem exists_iso_comp_eq_homEquiv_of_isAffineHom (sq : IsPullback g' f' f g)
-    (hf : IsAffineHom B S hS f.hom) {F : Modules.{u, u} B S hS Y.obj Y.property}
-    {H : Modules.{u, u} B S hS X.obj X.property} (hH : H.IsQuasicoherentOnSite)
+    (hf : IsAffineHom B S hS f.hom) {F : Modules.{u, u} B S hS Y.1 Y.2}
+    {H : Modules.{u, u} B S hS X.1 X.2} (hH : H.IsQuasicoherentOnSite)
     (v : (modulePullback B S hS f).obj F ⟶ H) :
     ∃ (a : (modulePullback B S hS f').obj ((modulePullback B S hS g).obj F) ≅
         (modulePullback B S hS g').obj ((modulePullback B S hS f).obj F))
@@ -226,9 +215,8 @@ being quasi-compact and quasi-separated). -/
 theorem quasicoherent_modulePushforward (hi : IsAffineHom B S hS A.i.hom) :
     ((modulePushforward B S hS A.i).obj A.H).IsQuasicoherentOnSite :=
   isQuasicoherentOnSite_modulePushforward_of_qcqs B S hS A.i
-    (isQuasiCompact_of_isAffineHom' B S hS A.i.hom A.Z.property A.X.property hi)
-    (isQuasiSeparated_of_isAffineHom B S hS A.i.hom A.Z.property A.X.property
-        hi) A.H A.quasicoherent_H
+    (isQuasiCompact_of_isAffineHom' B S hS A.i.hom A.Z.2 A.X.2 hi)
+    (isQuasiSeparated_of_isAffineHom B S hS A.i.hom A.Z.2 A.X.2 hi) A.H A.quasicoherent_H
 
 /-- **Stacks 0CW7, part (1), unconditionally**: for an affine `i : Z ⟶ X`, a quasi-coherent
 `𝒪_Z`-module `H` and a map `u : F ⟶ i_*H` with adjoint `v : i^*F ⟶ H`,

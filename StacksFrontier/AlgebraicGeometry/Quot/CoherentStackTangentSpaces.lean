@@ -66,31 +66,29 @@ This is Stacks 08W8 at an affine open `Spec Λ ⊆ S` through which `Spec k ⟶ 
 `Λ → k` finite (such an open exists by Stacks 01TA), carried to the given presentation by
 `Deformation.Artin.finiteDimensional_artinianTangentSpace_of_presentation`. -/
 theorem hasFiniteDimensionalTangentSpaces [IsLocallyNoetherian S]
-    (hlfp : IsLocallyOfFinitePresentation B S hS (terminal.from D.Y.obj)) :
+    (hlfp : IsLocallyOfFinitePresentation B S hS (terminal.from D.Y.1)) :
     Stack.HasFiniteDimensionalTangentSpaces B S hS D.coherentCFG := by
   intro k _ i₀ x₀ hx₀ hlft hqc s _ Λ _ _ _ iΛ _ hbase
   dsimp only
   intro hD
   obtain ⟨U, hU, hfin⟩ := ((finiteType_specField_tfae i₀).out 2 3).mp hlft
-  let φ : Γ(S, U.val) ⟶ CommRingCat.of k := i₀.appLE U ⊤ hU ≫ (Scheme.ΓSpecIso (.of k)).hom
-  let : Algebra Γ(S, U.val) k := φ.hom.toAlgebra
-  have : Module.Finite Γ(S, U.val) k := hfin
-  let iU : Spec (.of Γ(S, U.val)) ⟶ S := U.property.fromSpec
-  have hfac : Spec.map (CommRingCat.ofHom (algebraMap Γ(S, U.val) k)) ≫ iU = i₀ := by
-    change Spec.map φ ≫ U.property.fromSpec = i₀
-    rw [Spec.map_comp, Category.assoc, U.property.SpecMap_appLE_fromSpec i₀ (isAffineOpen_top _),
+  let φ : Γ(S, U.1) ⟶ CommRingCat.of k := i₀.appLE U ⊤ hU ≫ (Scheme.ΓSpecIso (.of k)).hom
+  let : Algebra Γ(S, U.1) k := φ.hom.toAlgebra
+  have : Module.Finite Γ(S, U.1) k := hfin
+  let iU : Spec (.of Γ(S, U.1)) ⟶ S := U.2.fromSpec
+  have hfac : Spec.map (CommRingCat.ofHom (algebraMap Γ(S, U.1) k)) ≫ iU = i₀ := by
+    show Spec.map φ ≫ U.2.fromSpec = i₀
+    rw [Spec.map_comp, Category.assoc, U.2.SpecMap_appLE_fromSpec i₀ (isAffineOpen_top _),
       IsAffineOpen.fromSpec_top, Scheme.isoSpec_Spec]
     simp
-  have hU₀ : D.cohQ.obj x₀ =
-      Over.mk (Spec.map (CommRingCat.ofHom (algebraMap Γ(S, U.val) k)) ≫ iU) :=
+  have hU₀ : D.cohQ.obj x₀ = Over.mk (Spec.map (CommRingCat.ofHom (algebraMap Γ(S, U.1) k)) ≫ iU) :=
     hx₀.trans (congrArg Over.mk hfac.symm)
-  have hfinite : LocallyOfFiniteType
-      (Spec.map (CommRingCat.ofHom (algebraMap Γ(S, U.val) k)) ≫ iU) ∧
-      QuasiCompact (Spec.map (CommRingCat.ofHom (algebraMap Γ(S, U.val) k)) ≫ iU) :=
+  have hfinite : LocallyOfFiniteType (Spec.map (CommRingCat.ofHom (algebraMap Γ(S, U.1) k)) ≫ iU) ∧
+      QuasiCompact (Spec.map (CommRingCat.ofHom (algebraMap Γ(S, U.1) k)) ≫ iU) :=
     hfac ▸ ⟨hlft, hqc⟩
   obtain ⟨hp, hT, -⟩ :=
     D.finiteDimensional_tangentSpace_and_infinitesimalAutomorphisms_cohDef iU x₀ hU₀ hlfp
-      (IsAffineOpen.isOpenImmersion_fromSpec U.property) hfinite
+      (IsAffineOpen.isOpenImmersion_fromSpec U.2) hfinite
   exact finiteDimensional_artinianTangentSpace_of_isDeformationCategory_of_presentation
     (D.cohDef iU x₀ hU₀)
     (predeformationCategory iΛ (D.coherentCFG.val.p ⋙ Over.post B.inclusion) x₀

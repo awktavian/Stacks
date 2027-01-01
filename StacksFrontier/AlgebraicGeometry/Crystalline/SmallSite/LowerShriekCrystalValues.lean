@@ -42,15 +42,6 @@ sections (`...SmallSite.bijective_app_of_isLocallyBijective`).
 * [Stacks Project, Tag 07Q9](https://stacks.math.columbia.edu/tag/07Q9)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite TopologicalSpace
@@ -199,7 +190,8 @@ def tauKappaInv (W : B.thickening.target.scheme.Opens) :
 /-- `tauKappaInv` is a left inverse of `tauKappa`. -/
 lemma tauKappaInv_tauKappa (W : B.thickening.target.scheme.Opens)
     (q : (tauPresheaf F τ).obj (op W)) : tauKappaInv F τ W (tauKappa F τ W q) = q := by
-  induction q using TensorProduct.inductionOn with
+  induction q using TensorProduct.induction_on with
+  | zero => exact map_zero ((tauKappaInv F τ W).comp (tauKappa F τ W))
   | tmul t n =>
       exact congrArg (fun z ↦ Stacks.PullbackModel.tmul
           (Stacks.AlgebraicGeometry.BaseChangePresheaf.sectionsRingHom (tauRing τ) W).hom z n)
@@ -212,7 +204,8 @@ lemma tauKappaInv_tauKappa (W : B.thickening.target.scheme.Opens)
 lemma tauKappa_tauKappaInv (W : B.thickening.target.scheme.Opens)
     (y : diagramObj (CrystallineThickening.ι S) (crisCommRing S) (ulModel F)
       (CostructuredArrow.mk (tauIdx τ W))) : tauKappa F τ W (tauKappaInv F τ W y) = y := by
-  induction y using TensorProduct.inductionOn with
+  induction y using TensorProduct.induction_on with
+  | zero => exact map_zero ((tauKappa F τ W).comp (tauKappaInv F τ W))
   | tmul r m =>
       exact congrArg (fun z ↦ tmul ((crisCommRing S).map (tauIdx τ W)).hom z
           (upSection F m.down))
@@ -240,7 +233,8 @@ lemma tauKappa_map {W W' : B.thickening.target.scheme.Opens} (h : W' ≤ W)
       (crisCommRing S) (ulModel F) (CostructuredArrow.mk (tauIdx τ W')) :=
     (tauRestrict F τ h).hom.toAddMonoidHom.comp (tauKappa F τ W)
   change K₁ q = K₂ q
-  induction q using TensorProduct.inductionOn with
+  induction q using TensorProduct.induction_on with
+  | zero => exact (map_zero K₁).trans (map_zero K₂).symm
   | tmul t n =>
       exact congrArg (fun z ↦ tmul ((crisCommRing S).map (tauIdx τ W')).hom z (upSection F n))
         (ambientRingIso_naturality h (show Γ(B.thickening.target.scheme, W) from t))
@@ -404,9 +398,9 @@ theorem bijective_tauToSheaf_app_top [IsAffine B.thickening.target.scheme] :
   refine bijective_app_of_isLocallyBijective hZ₁ hZ₂
     (Functor.whiskerRight (toSheafify (Opens.grothendieckTopology B.thickening.target.scheme)
       (tauPresheaf F τ).presheaf) AddCommGrpCat.uliftFunctor.{u + 1, u}) (tauToSheaf F τ) _ ?_
-  refine ⟨fun x y hxy ↦ ULift.ext (hb.1 (congrArg ULift.down hxy)), fun y ↦ ?_⟩
+  refine ⟨fun x y hxy ↦ ULift.ext _ _ (hb.1 (congrArg ULift.down hxy)), fun y ↦ ?_⟩
   obtain ⟨x, hx⟩ := hb.2 y.down
-  exact ⟨ULift.up x, ULift.ext hx⟩
+  exact ⟨ULift.up x, ULift.ext _ _ hx⟩
 
 end Crystalline.GlobalCrystallineSituation.SmallSite
 

@@ -45,6 +45,8 @@ open Stacks.ProjectiveCohomology (polyGrading)
 universe u
 
 attribute [local instance] MvPolynomial.gradedAlgebra
+attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 namespace Stacks.ProjectiveSpace.Cohomology
 

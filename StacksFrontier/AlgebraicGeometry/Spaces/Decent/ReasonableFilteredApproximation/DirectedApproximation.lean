@@ -81,7 +81,6 @@ theorem isQuasiSeparatedOver_of_retract {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Ty
     (g : F ⟶ G) (p : G ⟶ F) (hgp : g ≫ p = 𝟙 F)
     (hG : IsQuasiSeparatedOver B S hS G) : IsQuasiSeparatedOver B S hS F := by
   have _ : IsSplitMono g := IsSplitMono.mk' ⟨p, hgp⟩
-  have _ : Mono g := IsSplitMono.mono g
   exact isQuasiSeparatedOver_of_mono B S hS g hG
 
 variable (hZ : B.Contains (⊤_ Scheme.{u}))
@@ -229,7 +228,7 @@ theorem presheaf_surjective_id_presheaf
   refine presheaf_id_of_isIso_presheaf B S hS _ ?_ F
   intro V W h hh
   have := hh
-  change Surjective ((BigFppfOver.toScheme B S hS).map h)
+  show Surjective ((BigFppfOver.toScheme B S hS).map h)
   infer_instance
 
 /-- An isomorphism of schemes is a local isomorphism: `AlgebraicGeometry.IsLocalIso` contains
@@ -253,7 +252,7 @@ theorem presheaf_isLocalIso_id_presheaf
   refine presheaf_id_of_isIso_presheaf B S hS _ ?_ F
   intro V W h hh
   have := hh
-  change IsLocalIso ((BigFppfOver.toScheme B S hS).map h)
+  show IsLocalIso ((BigFppfOver.toScheme B S hS).map h)
   exact isLocalIso_of_isIso _
 
 /-- The identity of a presheaf is étale after every represented base change: such a base
@@ -679,10 +678,10 @@ private theorem kernelPair_other_projection_hasUniversallyBoundedFibers
   have hj : IsPullback j (yoneda.map p) (yoneda.map t) ξ := by
     apply hpull.of_iso (Iso.refl (yoneda.obj V)) (yoneda.mapIso eσ)
       (Iso.refl (yoneda.obj T)) (Iso.refl (yoneda.obj U))
-    · change i ≫ yσ = i ≫ yσ
+    · show i ≫ yσ = i ≫ yσ
       rfl
     · simp
-    · change yoneda.map s = yoneda.map σ ≫ yoneda.map t
+    · show yoneda.map s = yoneda.map σ ≫ yoneda.map t
       rw [← Functor.map_comp, hσt]
     · simp
   exact ⟨V, p, j, r, hr, hrank, hj⟩

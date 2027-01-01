@@ -200,7 +200,7 @@ theorem isUnit_nOneToQLift_alpha_add_one : IsUnit (nOneToQLift (alphaRoot + 1)) 
 def nModToQLift : NMod →+* QLift :=
   IsLocalization.lift (M := Submonoid.powers (alphaRoot + 1)) (g := nOneToQLift) (by
     intro y
-    obtain ⟨k, hk⟩ := y.property
+    obtain ⟨k, hk⟩ := y.2
     rw [← hk, map_pow]
     exact IsUnit.pow _ isUnit_nOneToQLift_alpha_add_one)
 
@@ -258,8 +258,8 @@ def qLiftAlgEquivNMod : QLift ≃ₐ[ABase] NMod :=
             invFun := nModToQLift
             left_inv := nModToQLift_qLiftToNMod
             right_inv := qLiftToNMod_nModToQLift
-            map_mul' := qLiftToNMod.map_mul
-            map_add' := qLiftToNMod.map_add })
+            map_mul' := map_mul _
+            map_add' := map_add _ })
     (fun a => qLiftToNMod_algebraMap_ABase a)
 
 /-- **`Module.Flat A' N'`**: the lift `N' = Q' ⧸ (x − t·z)` is flat over `A'`. -/

@@ -40,13 +40,6 @@ condition (o) of Stacks 0E0E for `dim H⁰ ≤ 1` on the fibres of a family of c
 Nothing here is registered: the results are the inputs of Stacks 0E6I and 0E6K.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -72,6 +65,8 @@ theorem StacksDraft.PseudoCoherence.moduleFinite_homology_of_isPseudoCoherent {R
 
 namespace AlgebraicGeometry.Space
 
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -268,7 +263,7 @@ theorem fibreBetti_le_one_of_forall_h0FibreRank_le_one (hf : IsProper B S hS f.h
     isProper_isFlat_isFinitePresentation_pullback_snd f (residueFieldSiteHom B S hS U y) hf hfl hfp
   let E := homologyZeroBaseChangeDerivedSectionsIso f (residueFieldSiteHom B S hS U y)
     hfp'.2.1 hfp'.2.2
-  change Module.finrank _ ((DerivedCategory.homologyFunctor (ModuleCat.{u}
+  show Module.finrank _ ((DerivedCategory.homologyFunctor (ModuleCat.{u}
     Γ((BigFppfOver.toScheme B S hS).obj (residueFieldSiteObj B S hS U y), ⊤)) 0).obj
     (baseChangeDerivedSections f (residueFieldSiteHom B S hS U y) (structureModule X))) ≤ 1
   rw [E.toLinearEquiv.finrank_eq]
@@ -315,13 +310,13 @@ theorem fibreBetti_le_one_of_forall_h0FibreRank_le_one (hf : IsProper B S hS f.h
       have hb := (bijective_h0FibreAlgebraMap_iff B S hS f q').1
         (bijective_of_toENat_rank_le_one _ (h q' hq'))
       have hb2 := bijective_algebraMap_fibreOverFieldValuedPoint_of_bijective B S hS f.hom q'
-        X.property (isAlgebraicSpace_yoneda B S hS U) hb
+        X.2 (isAlgebraicSpace_yoneda B S hS U) hb
       exact (bijective_algebraMap_globalFunctions_congr B
         (isAlgebraicSpace_fibreOverFieldValuedPoint B S hS
           (pullback.snd f (representedSpaceMap B S hS (residueFieldSiteHom B S hS U y))).hom
-          (pullback f (representedSpaceMap B S hS (residueFieldSiteHom B S hS U y))).property
+          (pullback f (representedSpaceMap B S hS (residueFieldSiteHom B S hS U y))).2
           (isAlgebraicSpace_yoneda B S hS (residueFieldSiteObj B S hS U y)) q)
-        (isAlgebraicSpace_fibreOverFieldValuedPoint B S hS f.hom X.property
+        (isAlgebraicSpace_fibreOverFieldValuedPoint B S hS f.hom X.2
           (isAlgebraicSpace_yoneda B S hS U) q')
         (fibreOverFieldValuedPointPullbackSndIso B S hS f (representedSpaceMap B S hS
             (residueFieldSiteHom B S hS U y)) q)).2 hb2
@@ -342,6 +337,8 @@ end AlgebraicGeometry.Space
 
 namespace AlgebraicGeometry
 
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 /-! ### The open locus of `dim H⁰ ≤ 1` on the fibres of a family of curves -/
@@ -353,7 +350,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- The Betti numbers of a family depend on the module only up to isomorphism. -/
 theorem fibreBetti_congr {U : BigFppfOver B S hS} {X : AlgebraicSpaces B S hS}
     (f : X ⟶ schemeSpace U)
-    {F F' : Modules.{u, u} B S hS X.obj X.property} (e : F ≅ F') (i : ℤ) :
+    {F F' : Modules.{u, u} B S hS X.1 X.2} (e : F ≅ F') (i : ℤ) :
     fibreBetti f F i = fibreBetti f F' i :=
   funext fun _ => ((DerivedCategory.homologyFunctor _ i).mapIso
     ((representedAffineDerivedSections B S hS _).mapIso ((derivedModulePushforward B S hS _).mapIso
@@ -380,7 +377,7 @@ theorem h0FibreRank_of_isPullback {U₁ U₂ : BigFppfOver B S hS} {X₁ X₂ : 
   have hmap : h0FibreAlgebraMap B S hS f₁ p =
       (globalFunctionsMapEquiv B S hS e).toRingHom.comp (h0FibreAlgebraMap B S hS f₂ p') := by
     refine RingHom.ext fun c => ?_
-    change globalFunctionsMap B S hS (h0FibreProj B S hS f₁ p) _ =
+    show globalFunctionsMap B S hS (h0FibreProj B S hS f₁ p) _ =
       globalFunctionsMap B S hS e.hom (globalFunctionsMap B S hS (h0FibreProj B S hS f₂ p') _)
     rw [← he]
     exact RingHom.congr_fun (globalFunctionsMap_comp B S hS e.hom _) _
@@ -420,7 +417,7 @@ theorem isOpenCurvesLocus_hasH0RankLeOneOnFieldFibres_of_fibreBetti :
   · rw [Set.range_subset_iff]
     refine ⟨fun hR s => ?_, fun hΩ q => ?_⟩
     · obtain ⟨q, rfl⟩ := Quot.exists_rep s
-      change β (Space.schemePoint B integerBase hZ G.base
+      show β (Space.schemePoint B integerBase hZ G.base
         (q.map B integerBase hZ _ (yoneda.map a.baseMap))) ≤ 1
       rw [show β (Space.schemePoint B integerBase hZ G.base
           (q.map B integerBase hZ _ (yoneda.map a.baseMap))) =

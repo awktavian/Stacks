@@ -54,7 +54,7 @@ noncomputable def globalFunctionsSchemeSpaceIso (W : BigFppfOver B S hS) :
   RingEquiv.toCommRingCatIso
     ((((globalFunctionsChartEquiv B S hS ((schemeSpaceFunctor B S hS).obj W)).val.trans
       (chartFunctionsYonedaEquiv B S hS W) :
-        globalFunctions' B S hS ((schemeSpaceFunctor B S hS).obj W).obj ≃+*
+        globalFunctions' B S hS ((schemeSpaceFunctor B S hS).obj W).1 ≃+*
           (chartPresheaf B S hS (yoneda.obj W)).obj
             (op (CostructuredArrow.mk (𝟙 (yoneda.obj W)))))).trans ULift.ringEquiv.symm)
 
@@ -67,7 +67,7 @@ theorem globalFunctionsSchemeSpaceIso_naturality {V W : BigFppfOver B S hS} (g :
       (globalFunctionsSchemeSpaceIso B S hS W).hom ≫
         CommRingCat.ofHom ((Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map g).op).hom.ulift) := by
   ext s
-  change chartFunctionsYonedaEquiv B S hS V
+  show chartFunctionsYonedaEquiv B S hS V
       ((globalFunctionsChartEquiv B S hS ((schemeSpaceFunctor B S hS).obj V)).val
         (globalFunctionsMap B S hS ((schemeSpaceFunctor B S hS).map g) s)) =
     (chartPresheaf B S hS (yoneda.obj W)).map
@@ -100,7 +100,7 @@ noncomputable abbrev ringPresheaf : (AffineSchemesOver T V)ᵒᵖ ⥤ RingCat.{u
 instance ringPresheaf_commSections :
     Stacks.TerminalBaseChange.CommSections (ringPresheaf (T := T) (V := V)) where
   mul_comm A a b := mul_comm (G := Space.globalFunctions' T.schemeSite S T.scheme_mem
-    ((schemeSpaceFunctor T.schemeSite S T.scheme_mem).obj A.unop.obj.left).obj) a b
+    ((schemeSpaceFunctor T.schemeSite S T.scheme_mem).obj A.unop.obj.left).1) a b
 
 /-- The ring of an affine scheme over `V`, identified with the universe lift of the global
 sections of the scheme. -/
@@ -173,7 +173,7 @@ theorem faithfullyFlat_pi_of_fppf (W : AffineSchemesOver T V) {ι : Type} [Finit
     have : Module.FaithfullyFlat R (ULift.{u + 1} B) :=
       Module.FaithfullyFlat.of_linearEquiv R B ULift.moduleEquiv
     have : IsScalarTower (ULift.{u + 1} R) R (ULift.{u + 1} B) :=
-      ⟨fun x y z => ULift.ext (mul_smul x.down y z.down)⟩
+      ⟨fun x y z => ULift.ext _ _ (mul_smul x.down y z.down)⟩
     exact Module.FaithfullyFlat.trans (ULift.{u + 1} R) R (ULift.{u + 1} B)
   have h2 := (RingHom.faithfullyFlat_algebraMap_iff).2 h1
   let eW : (ringPresheaf (T := T) (V := V)).obj (op W) ≃+* ULift.{u + 1} Γ(G.obj W.obj.left, ⊤) :=

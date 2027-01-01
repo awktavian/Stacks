@@ -288,15 +288,15 @@ truncation maps, is an isomorphism. -/
 theorem isIso_to_isDerivedLimit_truncGETower
     (E : DerivedCategory (SheafOfModules.{wModule} O)) (B : Set C)
     (basisCover : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{max u v} U,
-      𝒰.sieve₀ ∈ J U ∧ ∀ i, 𝒰.X i ∈ B)
-    (degreeBound : ∀ V : C, V ∈ B → ℤ → ℤ)
-    (Cov : ∀ V : C, V ∈ B → Set (PreZeroHypercover.{max u v} V))
-    (Cov_isCover : ∀ (V : C) (hV : V ∈ B) (𝒰 : PreZeroHypercover.{max u v} V),
-      𝒰 ∈ Cov V hV → 𝒰.sieve₀ ∈ J V)
-    (Cov_cofinal : ∀ (V : C) (hV : V ∈ B) (𝒰 : PreZeroHypercover.{max u v} V),
-      𝒰.sieve₀ ∈ J V → ∃ 𝒱 : PreZeroHypercover.{max u v} V, 𝒱 ∈ Cov V hV ∧ Nonempty (𝒱.Hom 𝒰))
-    (vanishing : ∀ (V : C) (hV : V ∈ B) (𝒰 : PreZeroHypercover.{max u v} V),
-      𝒰 ∈ Cov V hV → ∀ (i : 𝒰.I₀) (p : ℕ) (m : ℤ),
+      𝒰.sieve₀ ∈ J U ∧ ∀ i, B (𝒰.X i))
+    (degreeBound : ∀ V : C, B V → ℤ → ℤ)
+    (Cov : ∀ V : C, B V → Set (PreZeroHypercover.{max u v} V))
+    (Cov_isCover : ∀ (V : C) (hV : B V) (𝒰 : PreZeroHypercover.{max u v} V),
+      Cov V hV 𝒰 → 𝒰.sieve₀ ∈ J V)
+    (Cov_cofinal : ∀ (V : C) (hV : B V) (𝒰 : PreZeroHypercover.{max u v} V),
+      𝒰.sieve₀ ∈ J V → ∃ 𝒱 : PreZeroHypercover.{max u v} V, Cov V hV 𝒱 ∧ Nonempty (𝒱.Hom 𝒰))
+    (vanishing : ∀ (V : C) (hV : B V) (𝒰 : PreZeroHypercover.{max u v} V),
+      Cov V hV 𝒰 → ∀ (i : 𝒰.I₀) (p : ℕ) (m : ℤ),
         degreeBound V hV m < (p : ℤ) →
           IsZero (Stacks.Cohomology.moduleCohomology O (𝒰.X i) p
             ((DerivedCategory.homologyFunctor (SheafOfModules.{wModule} O)
@@ -383,10 +383,10 @@ theorem isIso_to_isDerivedLimit_truncGETower
     refine Limits.Pi.hom_ext _ _ (fun n => ?_)
     have e1 : m2 ≫ Pi.π g n = Pi.π g n - Pi.π g (n + 1) ≫
         (@truncGETower (SheafOfModules.{wModule} O) _ _ h₂ (Φ.obj E)).map
-          (homOfLE (Nat.le_succ n)).op := Pi.lift_comp_π _ n
+          (homOfLE (Nat.le_succ n)).op := Pi.lift_π _ n
     have e2 : m1 ≫ Pi.π f n = Pi.π f n - Pi.π f (n + 1) ≫
         (@truncGETower (SheafOfModules.{wModule} O) _ _ hD E).map
-          (homOfLE (Nat.le_succ n)).op := Pi.lift_comp_π _ n
+          (homOfLE (Nat.le_succ n)).op := Pi.lift_π _ n
     rw [Category.assoc, Category.assoc, e1, hpIso n, Preadditive.comp_sub, hpIso n,
       ← Category.assoc, hpIso (n + 1), Category.assoc, hsq n, ← Φ.map_comp_assoc,
       ← Preadditive.sub_comp, ← Φ.map_sub, ← e2, Φ.map_comp_assoc]
@@ -422,8 +422,8 @@ theorem isIso_to_isDerivedLimit_truncGETower
     exact (IsIso.comp_inv_eq
       (Stacks.TStructureTransport.truncGEComparison t1 t2 Φ hGE (-(n : ℤ)) E)).2 hπ.symm
   -- the transported vanishing
-  have hvan' : ∀ (V : C) (hV : V ∈ B) (𝒰 : PreZeroHypercover.{max u v} V),
-      𝒰 ∈ Cov V hV → ∀ (i : 𝒰.I₀) (p : ℕ) (m : ℤ),
+  have hvan' : ∀ (V : C) (hV : B V) (𝒰 : PreZeroHypercover.{max u v} V),
+      Cov V hV 𝒰 → ∀ (i : 𝒰.I₀) (p : ℕ) (m : ℤ),
         degreeBound V hV m < (p : ℤ) →
           IsZero (Stacks.Cohomology.moduleCohomology O (𝒰.X i) p
             ((@DerivedCategory.homologyFunctor (SheafOfModules.{wModule} O) _ _ h₂

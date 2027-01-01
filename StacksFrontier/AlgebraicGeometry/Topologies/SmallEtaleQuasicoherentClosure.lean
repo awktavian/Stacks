@@ -223,11 +223,6 @@ theorem isQuasicoherentOnSite_isClosedUnderColimitsOfShape (K : Type u) [SmallCa
   have := hcok
   have := hobj
   have := harr
-  have : HasCoproducts.{u} (PresheafOfModules.{u} (structureSheaf B S hS).obj) :=
-    ⟨fun _ => PresheafOfModules.hasColimitsOfShape _ _⟩
-  have : HasCoproducts.{u} (SheafOfModules.{u} (structureSheaf B S hS)) :=
-    ⟨fun _ =>
-      SheafOfModules.instHasColimitsOfShapeOfPresheafOfModulesObjFunctorOppositeRingCatIsSheaf _ _⟩
   SheafOfModules.isQuasicoherentOnSite_isClosedUnderColimitsOfShape _ K
 
 /-- The kernel term of a short exact sequence of modules on the small étale site of a scheme is

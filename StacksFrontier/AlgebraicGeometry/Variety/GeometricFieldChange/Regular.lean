@@ -61,13 +61,13 @@ private lemma isRegularRing_sections_of_isRegular {X : Scheme.{u}} (hX : IsRegul
   rw [isRegularRing_iff]
   intro p hp
   let z : PrimeSpectrum Γ(X, U) := ⟨p, hp⟩
-  let x : X := U.property.fromSpec z
+  let x : X := U.2.fromSpec z
   have hx : x ∈ U.val := by
-    have hz : z ∈ U.property.fromSpec ⁻¹ᵁ (U : X.Opens) := by
-      rw [U.property.fromSpec_preimage_self]; trivial
+    have hz : z ∈ U.2.fromSpec ⁻¹ᵁ (U : X.Opens) := by
+      rw [U.2.fromSpec_preimage_self]; trivial
     exact hz
   let _ := X.presheaf.algebra_section_stalk ⟨x, hx⟩
-  have : IsLocalization.AtPrime (X.presheaf.stalk x) p := U.property.isLocalization_stalk' z hx
+  have : IsLocalization.AtPrime (X.presheaf.stalk x) p := U.2.isLocalization_stalk' z hx
   have : IsRegularLocalRing (X.presheaf.stalk x) := hstalk x
   exact IsRegularLocalRing.of_ringEquiv
     ((IsLocalization.algEquiv p.primeCompl (Localization.AtPrime p)
@@ -75,10 +75,10 @@ private lemma isRegularRing_sections_of_isRegular {X : Scheme.{u}} (hX : IsRegul
 
 /-- A scheme covered by affine opens whose rings of sections are regular is regular. -/
 private lemma isRegular_of_affineOpens_cover {X : Scheme.{u}} {I : Type*}
-    (U : I → X.affineOpens) (hU : (⨆ i, (U i).val) = ⊤)
-    (hreg : ∀ i, IsRegularRing Γ(X, (U i).val)) : IsRegular X := by
+    (U : I → X.affineOpens) (hU : (⨆ i, (U i).1) = ⊤)
+    (hreg : ∀ i, IsRegularRing Γ(X, (U i).1)) : IsRegular X := by
   intro x
-  have hx : x ∈ (⨆ i, (U i).val : X.Opens) := by rw [hU]; trivial
+  have hx : x ∈ (⨆ i, (U i).1 : X.Opens) := by rw [hU]; trivial
   obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp hx
   exact ⟨U i, hi, hreg i⟩
 
@@ -88,31 +88,31 @@ private lemma isRegular_of_affineOpens_cover {X : Scheme.{u}} {I : Type*}
 private theorem regularRing_tensorProduct_of_regularBaseChange
     (k K : Type u) [Field k] [Field K] [Algebra k K]
     (X : Scheme.{u}) (f : X ⟶ Spec (.of k)) (U : X.affineOpens)
-    [Algebra k Γ(X, U.val)]
-    (hfi : Spec.map (ofHom (algebraMap k Γ(X, U.val))) = U.property.fromSpec ≫ f)
+    [Algebra k Γ(X, U.1)]
+    (hfi : Spec.map (ofHom (algebraMap k Γ(X, U.1))) = U.2.fromSpec ≫ f)
     (hY : IsRegular
       (pullback f (Spec.map (ofHom (algebraMap k K))))) :
-    IsRegularRing (K ⊗[k] Γ(X, U.val)) := by
-  let A := Γ(X, U.val)
+    IsRegularRing (K ⊗[k] Γ(X, U.1)) := by
+  let A := Γ(X, U.1)
   let g := Spec.map (ofHom (algebraMap k K))
   let fi : Spec (.of A) ⟶ Spec (.of k) :=
     Spec.map (ofHom (algebraMap k A))
-  have hφ : fi = U.property.fromSpec ≫ f := hfi
+  have hφ : fi = U.2.fromSpec ≫ f := hfi
   let Z := pullback fi g
-  let e₁ : fi ≫ 𝟙 (Spec (.of k)) = U.property.fromSpec ≫ f := by
+  let e₁ : fi ≫ 𝟙 (Spec (.of k)) = U.2.fromSpec ≫ f := by
     rw [hφ]
     simp
-  let j := pullback.map fi g f g U.property.fromSpec (𝟙 _) (𝟙 _) e₁ (by simp)
-  let : IsOpenImmersion U.property.fromSpec := U.property.isOpenImmersion_fromSpec
+  let j := pullback.map fi g f g U.2.fromSpec (𝟙 _) (𝟙 _) e₁ (by simp)
+  let : IsOpenImmersion U.2.fromSpec := U.2.isOpenImmersion_fromSpec
   let : Mono (𝟙 (Spec (.of k))) := inferInstance
   let : IsOpenImmersion j := by
     dsimp [j]
     infer_instance
   have hRange : IsAffineOpen j.opensRange := isAffineOpen_opensRange j
   let V : (pullback f g).affineOpens := ⟨j.opensRange, hRange⟩
-  have hΓ : IsRegularRing Γ(pullback f g, V.val) :=
+  have hΓ : IsRegularRing Γ(pullback f g, V.1) :=
     isRegularRing_sections_of_isRegular hY V
-  let : IsRegularRing Γ(pullback f g, V.val) := hΓ
+  let : IsRegularRing Γ(pullback f g, V.1) := hΓ
   have hZ : IsRegularRing Γ(Z, ⊤) :=
     IsRegularRing.of_ringEquiv
       (IsOpenImmersion.ΓIsoTop j).commRingCatIsoToRingEquiv.symm
@@ -145,12 +145,12 @@ private theorem regularRing_sections_openRange_of_regularTensor
 `f` along `U.fromSpec`. -/
 private theorem specMap_algebraMap_sections_eq_fromSpec_comp {k : Type u} [Field k]
     {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) (U : X.affineOpens) :
-    letI : Algebra k Γ(X, U.val) :=
-      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.val (by simp)).hom.toAlgebra
-    Spec.map (ofHom (algebraMap k Γ(X, U.val))) = U.property.fromSpec ≫ f := by
-  have hs := IsAffineOpen.SpecMap_appLE_fromSpec f (isAffineOpen_top _) U.property (by simp)
+    letI : Algebra k Γ(X, U.1) :=
+      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.1 (by simp)).hom.toAlgebra
+    Spec.map (ofHom (algebraMap k Γ(X, U.1))) = U.2.fromSpec ≫ f := by
+  have hs := IsAffineOpen.SpecMap_appLE_fromSpec f (isAffineOpen_top _) U.2 (by simp)
   calc
-    _ = Spec.map (f.appLE ⊤ U.val (by simp)) ≫
+    _ = Spec.map (f.appLE ⊤ U.1 (by simp)) ≫
         (isAffineOpen_top (Spec (.of k))).fromSpec := by
       rw [IsAffineOpen.fromSpec_top, Scheme.isoSpec_Spec_inv, ← Spec.map_comp]
       congr 1
@@ -175,9 +175,9 @@ theorem geometricallyRegular_tfae
           [IsPurelyInseparable k k'],
           IsRegular
             (pullback f (Spec.map (ofHom (algebraMap k k')))),
-        ∀ U : X.affineOpens, geometricallyRegularSections U.val,
+        ∀ U : X.affineOpens, geometricallyRegularSections U.1,
         ∃ (I : Type u) (U : I → X.affineOpens),
-          (⨆ i, (U i).val) = ⊤ ∧ ∀ i, geometricallyRegularSections (U i).val ] := by
+          (⨆ i, (U i).1) = ⊤ ∧ ∀ i, geometricallyRegularSections (U i).1 ] := by
   classical
   tfae_have 1 → 2 := by
     intro h K _ _ _
@@ -185,7 +185,7 @@ theorem geometricallyRegular_tfae
     let Y := pullback f g
     let : IsLocallyNoetherian Y :=
       (isLocallyNoetherian_baseChange_iff k K X f).mp inferInstance
-    change IsRegular Y
+    show IsRegular Y
     apply ((isRegular_tfae Y).out 2 1).mp
     refine ⟨inferInstance, fun z => ?_⟩
     exact h (pullback.fst f g z) K z rfl
@@ -194,13 +194,13 @@ theorem geometricallyRegular_tfae
     exact h K
   tfae_have 3 → 4 := by
     intro h U
-    let : Algebra k Γ(X, U.val) :=
-      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.val (by simp)).hom.toAlgebra
-    change Algebra.IsGeometricallyRegular k Γ(X, U.val)
+    let : Algebra k Γ(X, U.1) :=
+      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.1 (by simp)).hom.toAlgebra
+    show Algebra.IsGeometricallyRegular k Γ(X, U.1)
     refine ⟨?_⟩
     intro K _ _ hess
     apply (Algebra.forall_isRegularRing_tensorProduct_essFiniteType_iff_finite_isPurelyInseparable
-      k Γ(X, U.val)).2 ?_ K
+      k Γ(X, U.1)).2 ?_ K
     intro K' _ _ hfin hpi
     have hfi := specMap_algebraMap_sections_eq_fromSpec_comp f U
     exact regularRing_tensorProduct_of_regularBaseChange k K' X f U hfi (h K')
@@ -213,8 +213,8 @@ theorem geometricallyRegular_tfae
     let g := Spec.map (ofHom (algebraMap k K))
     let Y := pullback f g
     let 𝒜 : X.AffineOpenCover :=
-      Scheme.AffineOpenCover.ofIsOpenCover (X := X) (fun i => (U i).val) hcover
-        (fun i => (U i).property)
+      Scheme.AffineOpenCover.ofIsOpenCover (X := X) (fun i => (U i).1) hcover
+        (fun i => (U i).2)
     let 𝒰 : X.OpenCover := 𝒜.openCover
     let 𝒱 : Y.OpenCover := Scheme.Pullback.openCoverOfLeft 𝒰 f g
     have hAff : ∀ i, IsAffine (𝒱.X i) := by
@@ -222,28 +222,28 @@ theorem geometricallyRegular_tfae
       let : IsAffine (𝒰.X i) := Scheme.isAffine_affineOpenCover X 𝒜 i
       let : IsAffineHom (𝒰.f i ≫ f) := isAffineHom_of_isAffine _
       let : IsAffineHom g := inferInstance
-      change IsAffine (pullback (𝒰.f i ≫ f) g)
+      show IsAffine (pullback (𝒰.f i ≫ f) g)
       exact Scheme.Pullback.isAffine_of_isAffine_isAffine_isAffine _ _
     let V : 𝒱.I₀ → Y.affineOpens := fun i =>
       ⟨(𝒱.f i).opensRange, by
         let : IsAffine (𝒱.X i) := hAff i
         exact isAffineOpen_opensRange (𝒱.f i)⟩
-    have hVcover : (⨆ i, (V i).val) = ⊤ := by
+    have hVcover : (⨆ i, (V i).1) = ⊤ := by
       simpa [V] using 𝒱.iSup_opensRange
     have hVreg : ∀ i, IsRegularRing Γ(Y, V i) := by
       intro i
       let Ui : X.affineOpens := U i
-      let A := Γ(X, Ui.val)
+      let A := Γ(X, Ui.1)
       let : Algebra k A :=
-        ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ Ui.val (by simp)).hom.toAlgebra
+        ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ Ui.1 (by simp)).hom.toAlgebra
       let j : 𝒱.X i ⟶ Y := 𝒱.f i
       let : IsOpenImmersion j := 𝒱.map_prop i
       have hfi := specMap_algebraMap_sections_eq_fromSpec_comp f Ui
       have hfi' : Spec.map (ofHom (algebraMap k A)) = 𝒰.f i ≫ f := by
-        change Spec.map (ofHom (algebraMap k A)) = Ui.property.fromSpec ≫ f
+        show Spec.map (ofHom (algebraMap k A)) = Ui.2.fromSpec ≫ f
         exact hfi
       have e : 𝒱.X i ≅ Spec (.of (A ⊗[k] K)) := by
-        change pullback (𝒰.f i ≫ f) g ≅ _
+        show pullback (𝒰.f i ≫ f) g ≅ _
         exact (pullback.congrHom hfi' rfl).symm ≪≫ pullbackSpecIso k A K
       let : Algebra.IsGeometricallyRegular k A := hgeo i
       have hK : IsRegularRing (K ⊗[k] A) := inferInstance

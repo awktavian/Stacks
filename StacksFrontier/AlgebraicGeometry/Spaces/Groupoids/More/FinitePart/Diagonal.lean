@@ -59,19 +59,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-private instance (priority := high) hasPullbacks_presheaf_finitePartDiagonal
-    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
-    HasPullbacks ((AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-private instance (priority := high) hasPullback_presheaf_finitePartDiagonal
-    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X Y Z : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  (hasPullbacks_presheaf_finitePartDiagonal B S hS).has_limit _
-
 private theorem pointsMap_range_of_isPullback
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {W Z X Y : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
@@ -146,7 +133,7 @@ private theorem finiteOpenDifference_closedImage
   let _ := pointTopology B S hS (yoneda.obj T)
   have hVopen : IsOpen (Set.range (pointsMap B S hS V.toFunctor V.ι)) := by
     rw [← openSubspacesOrderIso_apply B S hS M hM ⟨V, hV⟩]
-    exact (openSubspacesOrderIso B S hS M hM ⟨V, hV⟩).is_open'
+    exact (openSubspacesOrderIso B S hS M hM ⟨V, hV⟩).2
   exact hr _
     (hVopen.preimage ((pointTopologyFamily B S hS).continuous hU.1 hM U.ι)).isClosed_compl
 
@@ -258,8 +245,8 @@ private theorem openSubspaces_eq_of_same_pointImage
   let e := openSubspacesOrderIso B S hS M hM
   have he : e ⟨U, hU⟩ = e ⟨V, hV⟩ := by
     refine SetLike.ext fun x => ?_
-    change x ∈ (openSubspacesOrderIso B S hS M hM ⟨U, hU⟩).carrier ↔
-      x ∈ (openSubspacesOrderIso B S hS M hM ⟨V, hV⟩).carrier
+    show x ∈ (openSubspacesOrderIso B S hS M hM ⟨U, hU⟩).1 ↔
+      x ∈ (openSubspacesOrderIso B S hS M hM ⟨V, hV⟩).1
     rw [openSubspacesOrderIso_apply B S hS M hM ⟨U, hU⟩,
       openSubspacesOrderIso_apply B S hS M hM ⟨V, hV⟩, hpoints]
   exact congrArg Subtype.val (e.injective he)
@@ -285,8 +272,8 @@ private theorem contains_toScheme_opens
     (T : AlgebraicGeometry.BigFppfOver B S hS)
     (V : Scheme.Opens ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj T)) :
     B.Contains V.toScheme := by
-  change V.toScheme.size < B.cutoff
-  exact (Scheme.size_coe_opens_le _ V).trans_lt T.left.property
+  show V.toScheme.size < B.cutoff
+  exact (Scheme.size_coe_opens_le _ V).trans_lt T.left.2
 
 private noncomputable def siteObjectOfSchemeOpen
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -318,14 +305,14 @@ private theorem siteObjectOfSchemeOpen_inclusion_map
       (siteObjectOfSchemeOpen_inclusion B S hS T V) = V.ι := by
   have hV := contains_toScheme_opens B S hS T V
   let vhom : B.inclusion.obj (B.obj hV) ⟶ B.inclusion.obj T.left := V.ι
-  change B.inclusion.map (B.inclusion.preimage vhom) = vhom
+  show B.inclusion.map (B.inclusion.preimage vhom) = vhom
   exact B.inclusion.map_preimage vhom
 
 private theorem exists_siteMap_factor_schemeOpen
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {T T' : AlgebraicGeometry.BigFppfOver B S hS} (h : T' ⟶ T)
     (V : Scheme.Opens ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj T))
-    (hrange : Set.range ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map h) ⊆ V.carrier) :
+    (hrange : Set.range ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map h) ⊆ V.1) :
     ∃ k : T' ⟶ siteObjectOfSchemeOpen B S hS T V,
       k ≫ siteObjectOfSchemeOpen_inclusion B S hS T V = h := by
   let Q := AlgebraicGeometry.BigFppfOver.toScheme B S hS
@@ -342,7 +329,7 @@ private theorem exists_siteMap_factor_schemeOpen
     exact IsOpenImmersion.lift_fac V.ι g hrange'
   let k : T' ⟶ siteObjectOfSchemeOpen B S hS T V :=
     Over.homMk l' (by
-      change l' ≫ (m ≫ T.hom) = T'.hom
+      show l' ≫ (m ≫ T.hom) = T'.hom
       rw [← Category.assoc, hleft]
       exact h.w)
   refine ⟨k, ?_⟩
@@ -371,7 +358,7 @@ private noncomputable def finiteSubspaceBaseChangeMap
     (hbase : q.toBase.hom = (schemeSpaceMap h).hom ≫ p.toBase.hom) :
     pullback q.toBase.hom f.hom ⟶ pullback p.toBase.hom f.hom :=
   pullback.map q.toBase.hom f.hom p.toBase.hom f.hom
-    ((schemeSpaceMap h).hom) (𝟙 X.obj) (𝟙 Y.obj) hbase (by simp)
+    ((schemeSpaceMap h).hom) (𝟙 X.1) (𝟙 Y.1) hbase (by simp)
 
 private theorem ambientBaseChange_isPullback
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -573,7 +560,7 @@ private theorem pointMap_not_in_finite_difference_image
     rw [himage]
     exact hwP
   have hwQ : w ∈ Set.range (pointsMap B S hS q'.subspace.toFunctor q'.subspace.ι) := by
-    change w ∈ Set.range (pointsMap B S hS qSub'.toFunctor qSub'.ι)
+    show w ∈ Set.range (pointsMap B S hS qSub'.toFunctor qSub'.ι)
     exact hsub ▸ hwP'
   rw [himage'', Set.mem_preimage, hw] at hwQ
   exact hv hwQ
@@ -668,7 +655,7 @@ private theorem map_eq_of_range_subset_agreementOpen
     (hQ : fin.sections T η = ⟨pBase, qSub, qOpen, qFinite⟩)
     (hrange : Set.range ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map h) ⊆
       (finiteSubspaceAgreementOpenData B S hS f T ⟨pBase, pSub, pOpen, pFinite⟩
-        ⟨pBase, qSub, qOpen, qFinite⟩ rfl).schemeOpen.carrier) :
+        ⟨pBase, qSub, qOpen, qFinite⟩ rfl).schemeOpen.1) :
     fin.toFunctor.map h.op ξ = fin.toFunctor.map h.op η := by
   let pN : FiniteOpenSubspace B S hS f (schemeSpace T) := ⟨pBase, pSub, pOpen, pFinite⟩
   let qN : FiniteOpenSubspace B S hS f (schemeSpace T) := ⟨pBase, qSub, qOpen, qFinite⟩
@@ -702,7 +689,7 @@ private theorem map_eq_of_range_subset_agreementOpen
     | _ z =>
       let zBase := FieldValuedPoint.map B S hS M' fstM' z
       let z' := FieldValuedPoint.map B S hS (yoneda.obj T') (yoneda.map h) zBase
-      have hx : schemePoint B S hS T z' ∈ data.schemeOpen.carrier := by
+      have hx : schemePoint B S hS T z' ∈ data.schemeOpen.1 := by
         rw [schemePoint_map B S hS h zBase]
         exact hrange ⟨_, rfl⟩
       have hclass : pointsMap B S hS M fstM
@@ -737,7 +724,7 @@ private theorem range_subset_agreementOpen_of_map_eq
     (hsec : fin.toFunctor.map h.op ξ = fin.toFunctor.map h.op η) :
     Set.range ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map h) ⊆
       (finiteSubspaceAgreementOpenData B S hS f T ⟨pBase, pSub, pOpen, pFinite⟩
-        ⟨pBase, qSub, qOpen, qFinite⟩ rfl).schemeOpen.carrier := by
+        ⟨pBase, qSub, qOpen, qFinite⟩ rfl).schemeOpen.1 := by
   let pN : FiniteOpenSubspace B S hS f (schemeSpace T) := ⟨pBase, pSub, pOpen, pFinite⟩
   let qN : FiniteOpenSubspace B S hS f (schemeSpace T) := ⟨pBase, qSub, qOpen, qFinite⟩
   let data := finiteSubspaceAgreementOpenData B S hS f T pN qN rfl
@@ -768,10 +755,10 @@ private theorem range_toScheme_map_siteObjectOfSchemeOpen_inclusion_subset
     (T : AlgebraicGeometry.BigFppfOver B S hS)
     (V : Scheme.Opens ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj T)) :
     Set.range ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map
-      (siteObjectOfSchemeOpen_inclusion B S hS T V)) ⊆ V.carrier := by
+      (siteObjectOfSchemeOpen_inclusion B S hS T V)) ⊆ V.1 := by
   rw [siteObjectOfSchemeOpen_inclusion_map]
   rintro x ⟨y, rfl⟩
-  exact y.property
+  exact y.2
 
 private theorem isOpenImmersion_toScheme_map_siteObjectOfSchemeOpen_inclusion
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -833,19 +820,12 @@ private theorem exists_lift_of_diagonal_app_eq
   have hsecond : (yoneda.map i).app T' x₁ = x₃ := hki
   refine ⟨x₁, ?_, hsecond⟩
   rw [← yonedaEquiv_symm_naturality_left i fin.toFunctor ξ]
-  change (ConcreteCategory.hom ((yonedaEquiv.symm ξ).app T'))
+  show (ConcreteCategory.hom ((yonedaEquiv.symm ξ).app T'))
     ((ConcreteCategory.hom ((yoneda.map i).app T')) x₁) = x₂
   rw [hsecond]
   calc
     _ = fin.toFunctor.map h.op ξ := by simp [h]
     _ = x₂ := hxξ.symm
-
-private instance (priority := high) hasPullback_baseMap_finitePartDiagonal
-    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
-    HasLimit (cospan (finiteOpenSubspacePresheaf B S hS f).baseMap
-      (finiteOpenSubspacePresheaf B S hS f).baseMap) :=
-  hasPullback_presheaf_finitePartDiagonal B S hS _ _
 
 /-- **Stacks 04PK, the relative diagonal.** For a morphism `f : X ⟶ Y` of algebraic spaces
 over `S`, the diagonal `(X/Y)_fin ⟶ (X/Y)_fin ×_Y (X/Y)_fin` is representable by schemes and
@@ -860,7 +840,7 @@ theorem isOpenImmersion_diagonal_finiteOpenSubspacePresheaf
   let a := (finiteOpenSubspacePresheaf B S hS f).baseMap
   let Q : MorphismProperty Scheme.{u} := @AlgebraicGeometry.IsOpenImmersion.{u}
   let P := MorphismProperty.inverseImage Q (AlgebraicGeometry.BigFppfOver.toScheme B S hS)
-  change P.presheaf (pullback.diagonal a)
+  show P.presheaf (pullback.diagonal a)
   apply MorphismProperty.relative.of_exists (P := P) (F := yoneda)
   intro T g
   let fin := finiteOpenSubspacePresheaf B S hS f
@@ -888,10 +868,8 @@ theorem isOpenImmersion_diagonal_finiteOpenSubspacePresheaf
       (yonedaEquiv_symm_naturality_left i fin.toFunctor η).symm
   have hcomm : fst ≫ pullback.diagonal a = yoneda.map i ≫ g := by
     apply pullback.hom_ext
-    · rw [Category.assoc, pullback.diagonal_fst, Category.comp_id, hfst, Category.assoc]
-      exact congrArg (yoneda.map i ≫ ·) (yonedaEquiv.symm_apply_apply _)
-    · rw [Category.assoc, pullback.diagonal_snd, Category.comp_id, hsnd, Category.assoc]
-      exact congrArg (yoneda.map i ≫ ·) (yonedaEquiv.symm_apply_apply _)
+    · simpa [Category.assoc, ξ] using hfst
+    · simpa [Category.assoc, η] using hsnd
   refine ⟨Usite, fst, i, ?_,
     isOpenImmersion_toScheme_map_siteObjectOfSchemeOpen_inclusion B S hS T V⟩
   refine IsPullback.of_forall_isPullback_app fun T' => ?_

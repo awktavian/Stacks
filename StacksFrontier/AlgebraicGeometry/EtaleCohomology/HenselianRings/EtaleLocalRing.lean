@@ -75,24 +75,24 @@ public noncomputable def zariskiNeighborhood
     (x : S) (hx : s.hom (closedPoint s.residueField) = x)
     (U : TopologicalSpace.OpenNhds x) :
     (geometricPointFiber B S hS s).Elements := by
-  let hU : B.Contains (Scheme.Opens.toScheme (X := S) U.val) :=
+  let hU : B.Contains (Scheme.Opens.toScheme (X := S) U.1) :=
     (Scheme.size_le_of_mono_locallyOfFinitePresentation
-      (Scheme.Opens.ι (X := S) U.val)).trans_lt hS
+      (Scheme.Opens.ι (X := S) U.1)).trans_lt hS
   let V : SmallEtale B S hS :=
-    ⟨Over.mk (ObjectProperty.homMk (Scheme.Opens.ι (X := S) U.val) :
-      B.obj (Scheme.Opens.toScheme (X := S) U.val) hU ⟶ B.obj S hS), by
-        change Etale (Scheme.Opens.ι (X := S) U.val)
+    ⟨Over.mk (ObjectProperty.homMk (Scheme.Opens.ι (X := S) U.1) :
+      B.obj (Scheme.Opens.toScheme (X := S) U.1) hU ⟶ B.obj S hS), by
+        change Etale (Scheme.Opens.ι (X := S) U.1)
         infer_instance⟩
-  let p : s.source ⟶ Scheme.Opens.toScheme (X := S) U.val :=
-    IsOpenImmersion.lift (Scheme.Opens.ι (X := S) U.val) s.hom (by
+  let p : s.source ⟶ Scheme.Opens.toScheme (X := S) U.1 :=
+    IsOpenImmersion.lift (Scheme.Opens.ι (X := S) U.1) s.hom (by
     rintro _ ⟨a, rfl⟩
     obtain rfl : a = closedPoint s.residueField := Subsingleton.elim _ _
     change s.hom (closedPoint s.residueField) ∈
-      Set.range (Scheme.Opens.ι (X := S) U.val).base
-    exact ⟨⟨x, U.property⟩, hx.symm⟩)
-  refine (geometricPointFiber B S hS s).elementsMk V ⟨p, ?_⟩
-  change p ≫ Scheme.Opens.ι (X := S) U.val = s.hom
-  exact IsOpenImmersion.lift_fac (Scheme.Opens.ι (X := S) U.val) s.hom _
+      Set.range (Scheme.Opens.ι (X := S) U.1).base
+    exact ⟨⟨x, U.2⟩, hx.symm⟩)
+  refine ⟨V, ⟨p, ?_⟩⟩
+  change p ≫ Scheme.Opens.ι (X := S) U.1 = s.hom
+  exact IsOpenImmersion.lift_fac (Scheme.Opens.ι (X := S) U.1) s.hom _
 
 /-- Shrinking an open neighborhood of the image of a geometric point is a morphism of
 étale neighborhoods. -/
@@ -102,21 +102,21 @@ public noncomputable def zariskiNeighborhoodMap
     (x : S) (hx : s.hom (closedPoint s.residueField) = x)
     {U V : TopologicalSpace.OpenNhds x} (i : U ⟶ V) :
     zariskiNeighborhood B S hS s x hx U ⟶ zariskiNeighborhood B S hS s x hx V := by
-  have hle : U.val ≤ V.val := (TopologicalSpace.OpenNhds.le_def U V).mp i.le
-  let f : Scheme.Opens.toScheme (X := S) U.val ⟶ Scheme.Opens.toScheme (X := S) V.val :=
+  have hle : U.1 ≤ V.1 := (TopologicalSpace.OpenNhds.le_def U V).mp i.le
+  let f : Scheme.Opens.toScheme (X := S) U.1 ⟶ Scheme.Opens.toScheme (X := S) V.1 :=
     S.homOfLE hle
-  have hf : f ≫ Scheme.Opens.ι (X := S) V.val = Scheme.Opens.ι (X := S) U.val :=
+  have hf : f ≫ Scheme.Opens.ι (X := S) V.1 = Scheme.Opens.ι (X := S) U.1 :=
     Scheme.homOfLE_ι S hle
-  let fOver : (zariskiNeighborhood B S hS s x hx U).obj.obj ⟶
-      (zariskiNeighborhood B S hS s x hx V).obj.obj :=
+  let fOver : (zariskiNeighborhood B S hS s x hx U).fst.obj ⟶
+      (zariskiNeighborhood B S hS s x hx V).fst.obj :=
     Over.homMk (ObjectProperty.homMk f) (ObjectProperty.hom_ext _ hf)
   let fSmall := ObjectProperty.homMk fOver
-  refine Functor.Elements.homMk fSmall ?_
+  apply CategoryOfElements.homMk _ _ fSmall
   dsimp [geometricPointFiber, zariskiNeighborhood]
   apply Subtype.ext
-  change (IsOpenImmersion.lift (Scheme.Opens.ι (X := S) U.val) s.hom _ ≫ f) =
-    IsOpenImmersion.lift (Scheme.Opens.ι (X := S) V.val) s.hom _
-  apply (cancel_mono (Scheme.Opens.ι (X := S) V.val)).1
+  change (IsOpenImmersion.lift (Scheme.Opens.ι (X := S) U.1) s.hom _ ≫ f) =
+    IsOpenImmersion.lift (Scheme.Opens.ι (X := S) V.1) s.hom _
+  apply (cancel_mono (Scheme.Opens.ι (X := S) V.1)).1
   rw [Category.assoc, hf, IsOpenImmersion.lift_fac, IsOpenImmersion.lift_fac]
 
 /-- Restriction of sections commutes with the identification of sections over an open
@@ -140,7 +140,7 @@ public noncomputable def zariskiGermCocone
         forget₂ CommRingCat RingCat) := by
   let x := s.hom (closedPoint s.residueField)
   let G := geometricPointFiber B S hS s
-  let F := (Functor.Elements.π G).op ⋙
+  let F := (CategoryOfElements.π G).op ⋙
     (SmallEtale.structureSheaf B S hS).obj
   let Q := forget₂ CommRingCat RingCat
   let D := ((TopologicalSpace.OpenNhds.inclusion x).op ⋙ S.presheaf) ⋙ Q
@@ -151,7 +151,7 @@ public noncomputable def zariskiGermCocone
     zariskiNeighborhoodMap B S hS s x rfl i
   let eStage (V : TopologicalSpace.OpenNhds x) :
       D.obj (Opposite.op V) ≅ F.obj (Opposite.op (stage V)) :=
-    (Q.mapIso (Scheme.Opens.topIso (X := S) V.val)).symm
+    (Q.mapIso (Scheme.Opens.topIso (X := S) V.1)).symm
   exact {
     pt := etaleStalk B S hS s
       (SmallEtale.structureSheaf B S hS).obj
@@ -170,8 +170,8 @@ public noncomputable def zariskiGermCocone
         have hnat : D.map f ≫ (eStage (unop W)).hom =
             (eStage (unop V)).hom ≫ F.map (Opposite.op (stageMap i)) := by
           change Q.map (S.presheaf.map (homOfLE hle).op) ≫
-              Q.map ((Scheme.Opens.topIso (X := S) (unop W).val).inv) =
-            Q.map ((Scheme.Opens.topIso (X := S) (unop V).val).inv) ≫
+              Q.map ((Scheme.Opens.topIso (X := S) (unop W).1).inv) =
+            Q.map ((Scheme.Opens.topIso (X := S) (unop V).1).inv) ≫
               F.map (Opposite.op (stageMap i))
           rw [hFmap]
           exact congrArg Q.map (opens_topIso_homOfLE S hle)
@@ -218,7 +218,7 @@ private theorem structureSheafStalkFromLocalRing_open_germ
     structureSheafStalkFromLocalRing B S hS s
       (S.presheaf.germ U (s.hom (closedPoint s.residueField)) hx a) =
         (colimit.ι
-          ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙
+          ((CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙
             (SmallEtale.structureSheaf B S hS).obj)
           (Opposite.op (zariskiNeighborhood B S hS s
             (s.hom (closedPoint s.residueField)) rfl ⟨U, hx⟩))).hom
@@ -238,26 +238,26 @@ neighborhoods of a geometric point. -/
 public noncomputable def geometricFieldCocone
     (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (s : GeometricPoint S) :
-    Cocone ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙
+    Cocone ((CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙
       (SmallEtale.structureSheaf B S hS).obj) where
   pt := RingCat.of s.residueField
   ι := {
     app := fun U => RingCat.ofHom
-      (((U.unop.val.val).appTop ≫ (Scheme.ΓSpecIso (.of s.residueField)).hom).hom)
+      (((U.unop.2.1).appTop ≫ (Scheme.ΓSpecIso (.of s.residueField)).hom).hom)
     naturality := by
       intro U V f
       dsimp [SmallEtale.structureSheaf_obj,
-        Stacks.Sites.structurePresheaf, Functor.Elements.π]
+        Stacks.Sites.structurePresheaf, CategoryOfElements.π]
       apply RingCat.hom_ext
       ext a
-      let g : (SmallEtale.toScheme B S hS).obj V.unop.obj ⟶
-          (SmallEtale.toScheme B S hS).obj U.unop.obj :=
-        Over.Hom.left ((Over.post B.inclusion).map f.unop.hom.hom)
+      let g : (SmallEtale.toScheme B S hS).obj V.unop.1 ⟶
+          (SmallEtale.toScheme B S hS).obj U.unop.1 :=
+        Over.Hom.left ((Over.post B.inclusion).map f.unop.1.hom)
       change (Scheme.ΓSpecIso (.of s.residueField)).hom.hom
-          ((g.appTop ≫ (V.unop.val.val).appTop) a) =
-        (Scheme.ΓSpecIso (.of s.residueField)).hom.hom ((U.unop.val.val).appTop a)
-      have hp : V.unop.val.val ≫ g = U.unop.val.val := by
-        simpa [geometricPointFiber, g] using congrArg Subtype.val f.unop.map_val
+          ((g.appTop ≫ (V.unop.2.1).appTop) a) =
+        (Scheme.ΓSpecIso (.of s.residueField)).hom.hom ((U.unop.2.1).appTop a)
+      have hp : V.unop.2.1 ≫ g = U.unop.2.1 := by
+        simpa [geometricPointFiber, g] using congrArg Subtype.val f.unop.2
       rw [← Scheme.Hom.comp_appTop, hp] }
 
 /-- Evaluation of a structure-sheaf stalk germ in the geometric residue field. -/
@@ -282,10 +282,10 @@ private def neighborhoodHom
     (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (s : GeometricPoint S)
     (U V : (geometricPointFiber B S hS s).Elements)
-    (f : (SmallEtale.toScheme B S hS).obj U.obj ⟶
-      (SmallEtale.toScheme B S hS).obj V.obj)
-    (hf : f ≫ B.inclusion.map V.obj.obj.hom = B.inclusion.map U.obj.obj.hom)
-    (hp : U.val.val ≫ f = V.val.val) : U ⟶ V :=
+    (f : (SmallEtale.toScheme B S hS).obj U.1 ⟶
+      (SmallEtale.toScheme B S hS).obj V.1)
+    (hf : f ≫ B.inclusion.map V.1.obj.hom = B.inclusion.map U.1.obj.hom)
+    (hp : U.2.1 ≫ f = V.2.1) : U ⟶ V :=
   ⟨ObjectProperty.homMk (Over.homMk (ObjectProperty.homMk f) (ObjectProperty.hom_ext _ hf)),
     Subtype.ext hp⟩
 
@@ -293,9 +293,9 @@ private def neighborhoodHom
 private lemma neighborhoodHom_ext
     {B : BigEtaleSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {s : GeometricPoint S}
     {U V : (geometricPointFiber B S hS s).Elements} {f g : U ⟶ V}
-    (h : (SmallEtale.toScheme B S hS).map f.hom = (SmallEtale.toScheme B S hS).map g.hom) :
+    (h : (SmallEtale.toScheme B S hS).map f.1 = (SmallEtale.toScheme B S hS).map g.1) :
     f = g := by
-  apply Functor.Elements.hom_ext
+  apply Subtype.ext
   apply ObjectProperty.hom_ext
   apply Over.OverMorphism.ext
   apply ObjectProperty.hom_ext
@@ -306,17 +306,17 @@ private lemma colimit_ι_neighborhoodHom
     (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (s : GeometricPoint S)
     (U V : (geometricPointFiber B S hS s).Elements)
-    (f : (SmallEtale.toScheme B S hS).obj U.obj ⟶
-      (SmallEtale.toScheme B S hS).obj V.obj)
-    (hf : f ≫ B.inclusion.map V.obj.obj.hom = B.inclusion.map U.obj.obj.hom)
-    (hp : U.val.val ≫ f = V.val.val)
-    (a : Γ((SmallEtale.toScheme B S hS).obj V.obj, ⊤)) :
-    (colimit.ι ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙
+    (f : (SmallEtale.toScheme B S hS).obj U.1 ⟶
+      (SmallEtale.toScheme B S hS).obj V.1)
+    (hf : f ≫ B.inclusion.map V.1.obj.hom = B.inclusion.map U.1.obj.hom)
+    (hp : U.2.1 ≫ f = V.2.1)
+    (a : Γ((SmallEtale.toScheme B S hS).obj V.1, ⊤)) :
+    (colimit.ι ((CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙
       (SmallEtale.structureSheaf B S hS).obj) (op U)).hom (f.appTop a) =
-    (colimit.ι ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙
+    (colimit.ι ((CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙
       (SmallEtale.structureSheaf B S hS).obj) (op V)).hom a :=
   ConcreteCategory.congr_hom
-    (colimit.w ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙
+    (colimit.w ((CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙
       (SmallEtale.structureSheaf B S hS).obj)
       (neighborhoodHom B S hS s U V f hf hp).op) a
 
@@ -326,34 +326,34 @@ private def openNeighborhood
     (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (s : GeometricPoint S)
     (U : (geometricPointFiber B S hS s).Elements)
-    (W : ((SmallEtale.toScheme B S hS).obj U.obj).Opens)
-    (hx : U.val.val (closedPoint s.residueField) ∈ W) :
+    (W : ((SmallEtale.toScheme B S hS).obj U.1).Opens)
+    (hx : U.2.1 (closedPoint s.residueField) ∈ W) :
     (geometricPointFiber B S hS s).Elements := by
-  let f := B.inclusion.map U.obj.obj.hom
-  have : Etale f := U.obj.property
+  let f := B.inclusion.map U.1.obj.hom
+  have : Etale f := U.1.property
   have hW : B.Contains W.toScheme :=
-    (Scheme.size_le_of_mono_locallyOfFinitePresentation W.ι).trans_lt U.obj.obj.left.property
-  let q := IsOpenImmersion.lift W.ι U.val.val (by
+    (Scheme.size_le_of_mono_locallyOfFinitePresentation W.ι).trans_lt U.1.obj.left.property
+  let q := IsOpenImmersion.lift W.ι U.2.1 (by
     rintro _ ⟨a, rfl⟩
     obtain rfl : a = closedPoint s.residueField := Subsingleton.elim _ _
     exact ⟨⟨_, hx⟩, rfl⟩)
-  exact (geometricPointFiber B S hS s).elementsMk ⟨Over.mk (ObjectProperty.homMk (W.ι ≫ f) :
+  exact ⟨⟨Over.mk (ObjectProperty.homMk (W.ι ≫ f) :
     B.obj W.toScheme hW ⟶ B.obj S hS), by
       change Etale (W.ι ≫ f)
-      infer_instance⟩
+      infer_instance⟩,
     ⟨q, (Category.assoc q W.ι f).symm.trans
-      ((congrArg (fun z => z ≫ f) (IsOpenImmersion.lift_fac W.ι U.val.val _)).trans U.val.property)⟩
+      ((congrArg (fun z => z ≫ f) (IsOpenImmersion.lift_fac W.ι U.2.1 _)).trans U.2.2)⟩⟩
 
 /-- The lift chosen on an open subneighborhood is the given one. -/
 private lemma openNeighborhood_point
     (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (s : GeometricPoint S)
     (U : (geometricPointFiber B S hS s).Elements)
-    (W : ((SmallEtale.toScheme B S hS).obj U.obj).Opens)
-    (hx : U.val.val (closedPoint s.residueField) ∈ W) :
-    (openNeighborhood B S hS s U W hx).val.val ≫ W.ι = U.val.val := by
-  change IsOpenImmersion.lift W.ι U.val.val _ ≫ W.ι = U.val.val
-  exact IsOpenImmersion.lift_fac W.ι U.val.val _
+    (W : ((SmallEtale.toScheme B S hS).obj U.1).Opens)
+    (hx : U.2.1 (closedPoint s.residueField) ∈ W) :
+    (openNeighborhood B S hS s U W hx).2.1 ≫ W.ι = U.2.1 := by
+  change IsOpenImmersion.lift W.ι U.2.1 _ ≫ W.ι = U.2.1
+  exact IsOpenImmersion.lift_fac W.ι U.2.1 _
 
 /-- Sections along an open immersion of an open subscheme are restriction followed by the
 identification of its global sections. -/
@@ -379,11 +379,11 @@ private def augmentedNeighborhood
     exact (RingHom.etale_algebraMap).mpr inferInstance
   have hC : B.Contains (Spec (.of C.left.obj)) :=
     (Scheme.size_le_of_locallyOfFiniteType f).trans_lt hS
-  refine (geometricPointFiber B S hS s).elementsMk ⟨Over.mk (ObjectProperty.homMk f :
+  refine ⟨⟨Over.mk (ObjectProperty.homMk f :
     B.obj (Spec (.of C.left.obj)) hC ⟶ B.obj S hS), by
       change Etale f
-      infer_instance⟩
-    ⟨Spec.map (CommRingCat.ofHom C.hom.hom.toRingHom), ?_⟩
+      infer_instance⟩,
+    ⟨Spec.map (CommRingCat.ofHom C.hom.hom.toRingHom), ?_⟩⟩
   change Spec.map (CommRingCat.ofHom C.hom.hom.toRingHom) ≫
     (Spec.map (CommRingCat.ofHom (algebraMap A C.left.obj)) ≫ j) = s.hom
   rw [← Category.assoc, ← Spec.map_comp]
@@ -437,11 +437,11 @@ private theorem augmentedNeighborhoodFunctor_full
     (augmentedNeighborhoodFunctor B S hS s A j hj).Full where
   map_surjective {C D} f := by
     let ff : Spec (.of C.unop.left.obj) ⟶ Spec (.of D.unop.left.obj) :=
-      (SmallEtale.toScheme B S hS).map f.hom
+      (SmallEtale.toScheme B S hS).map f.1
     have hf : ff ≫ Spec.map (CommRingCat.ofHom (algebraMap A D.unop.left.obj)) =
         Spec.map (CommRingCat.ofHom (algebraMap A C.unop.left.obj)) :=
       (cancel_mono j).1 <| (Category.assoc _ _ j).trans
-        ((B.inclusion.map_comp _ _).symm.trans (congrArg B.inclusion.map (Over.w f.hom.hom)))
+        ((B.inclusion.map_comp _ _).symm.trans (congrArg B.inclusion.map (Over.w f.1.hom)))
     let g : D.unop.left.obj →ₐ[A] C.unop.left.obj :=
       { toRingHom := (Spec.preimage ff).hom
         commutes' := fun a => by
@@ -451,7 +451,7 @@ private theorem augmentedNeighborhoodFunctor_full
     have hg : Spec.map (CommRingCat.ofHom g.toRingHom) = ff := Spec.map_preimage ff
     have hp : Spec.map (CommRingCat.ofHom C.unop.hom.hom.toRingHom) ≫ ff =
         Spec.map (CommRingCat.ofHom D.unop.hom.hom.toRingHom) :=
-      congrArg Subtype.val f.map_val
+      congrArg Subtype.val f.2
     let t : D.unop ⟶ C.unop := CostructuredArrow.homMk
       (ObjectProperty.homMk (CommAlgCat.ofHom g)) (by
         have he : CommRingCat.ofHom g.toRingHom ≫
@@ -473,10 +473,10 @@ private theorem augmentedNeighborhoodFunctor_faithful
     (hj : Spec.map (CommRingCat.ofHom (algebraMap A s.residueField)) ≫ j = s.hom) :
     (augmentedNeighborhoodFunctor B S hS s A j hj).Faithful where
   map_injective {C D} f g h := by
-    have he := congrArg (fun k => (SmallEtale.toScheme B S hS).map k.hom) h
+    have he := congrArg (fun k => (SmallEtale.toScheme B S hS).map k.1) h
     have he' : CommAlgCat.AugmentedEtale.map f.unop =
         CommAlgCat.AugmentedEtale.map g.unop :=
-      AlgHom.toRingHom_injective (CommRingCat.hom_ext_iff.mp (Spec.map_injective he))
+      AlgHom.coe_ringHom_injective (CommRingCat.hom_ext_iff.mp (Spec.map_injective he))
     apply Quiver.Hom.unop_inj
     apply CostructuredArrow.hom_ext
     apply ObjectProperty.hom_ext
@@ -491,10 +491,10 @@ private lemma exists_augmentedNeighborhood_refinement
     (hj : Spec.map (CommRingCat.ofHom (algebraMap A s.residueField)) ≫ j = s.hom)
     (U : (geometricPointFiber B S hS s).Elements) :
     ∃ C, Nonempty ((augmentedNeighborhoodFunctor B S hS s A j hj).obj C ⟶ U) := by
-  let Y := (SmallEtale.toScheme B S hS).obj U.obj
-  let f : Y ⟶ S := B.inclusion.map U.obj.obj.hom
-  have : Etale f := U.obj.property
-  let p : s.source ⟶ Y := U.val.val
+  let Y := (SmallEtale.toScheme B S hS).obj U.1
+  let f : Y ⟶ S := B.inclusion.map U.1.obj.hom
+  have : Etale f := U.1.property
+  let p : s.source ⟶ Y := U.2.1
   let x := p (closedPoint s.residueField)
   have hx : x ∈ f ⁻¹ᵁ j.opensRange := by
     change f x ∈ Set.range j
@@ -502,7 +502,7 @@ private lemma exists_augmentedNeighborhood_refinement
       (closedPoint s.residueField), ?_⟩
     exact (Scheme.Hom.comp_apply _ _ _).symm.trans
       ((congrArg (fun q : s.source ⟶ S => q (closedPoint s.residueField))
-        (hj.trans U.val.property.symm)).trans (Scheme.Hom.comp_apply _ _ _))
+        (hj.trans U.2.2.symm)).trans (Scheme.Hom.comp_apply _ _ _))
   obtain ⟨C, i, hi, hxC, hC⟩ := Scheme.exists_affine_mem_range_and_range_subset hx
   let g : Spec C ⟶ Spec (.of A) := IsOpenImmersion.lift j (i ≫ f) (by
     rintro _ ⟨z, rfl⟩
@@ -524,7 +524,7 @@ private lemma exists_augmentedNeighborhood_refinement
   have hqg : q ≫ g = Spec.map (CommRingCat.ofHom (algebraMap A s.residueField)) := by
     apply (cancel_mono j).1
     rw [Category.assoc, hg, ← Category.assoc, hq]
-    exact U.val.property.trans hj.symm
+    exact U.2.2.trans hj.symm
   let a : C →ₐ[A] s.residueField :=
     { toRingHom := (Spec.preimage q).hom
       commutes' := fun r => by
@@ -560,7 +560,7 @@ private def augmentedNeighborhoodSectionsIso
     (j : Spec (.of A) ⟶ S) [IsOpenImmersion j]
     (hj : Spec.map (CommRingCat.ofHom (algebraMap A s.residueField)) ≫ j = s.hom) :
     (augmentedNeighborhoodFunctor B S hS s A j hj).rightOp ⋙
-      ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙
+      ((CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙
         (SmallEtale.structureSheaf B S hS).obj) ≅
     CommAlgCat.AugmentedEtale.forget A s.residueField ⋙
       forget₂ (CommAlgCat A) CommRingCat ⋙ forget₂ CommRingCat RingCat :=
@@ -587,23 +587,23 @@ public theorem structureSheafStalkFromLocalRing_germ
     (s : GeometricPoint S)
     (U : (geometricPointFiber B S hS s).Elementsᵒᵖ)
     (r : S.presheaf.stalk (s.hom (closedPoint s.residueField)))
-    (a : Γ((SmallEtale.toScheme B S hS).obj U.unop.obj, ⊤)) :
-    let f : ((SmallEtale.toScheme B S hS).obj U.unop.obj) ⟶ S :=
-      B.inclusion.map U.unop.obj.obj.hom
-    let p := U.unop.val.val
+    (a : Γ((SmallEtale.toScheme B S hS).obj U.unop.1, ⊤)) :
+    let f : ((SmallEtale.toScheme B S hS).obj U.unop.1) ⟶ S :=
+      B.inclusion.map U.unop.1.obj.hom
+    let p := U.unop.2.1
     let x := p (closedPoint s.residueField)
     let h : f x = s.hom (closedPoint s.residueField) :=
       (Scheme.Hom.comp_apply p f (closedPoint s.residueField)).symm.trans
-        (congrArg (fun q : s.source ⟶ S => q (closedPoint s.residueField)) U.unop.val.property)
+        (congrArg (fun q : s.source ⟶ S => q (closedPoint s.residueField)) U.unop.2.2)
     (f.stalkMap x).hom (h.symm ▸ r) =
-        ((SmallEtale.toScheme B S hS).obj U.unop.obj).presheaf.germ
+        ((SmallEtale.toScheme B S hS).obj U.unop.1).presheaf.germ
           ⊤ x trivial a →
       structureSheafStalkFromLocalRing B S hS s r = (colimit.ι
-        ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙
+        ((CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙
           (SmallEtale.structureSheaf B S hS).obj) U).hom a := by
   classical
   intro f p x hx ha
-  let Y := (SmallEtale.toScheme B S hS).obj U.unop.obj
+  let Y := (SmallEtale.toScheme B S hS).obj U.unop.1
   obtain ⟨V, hV, b, hb⟩ := S.presheaf.exists_germ_eq r
   have hV' : f x ∈ V := hx.symm ▸ hV
   change (f.stalkMap x).hom (hx.symm ▸ r) = Y.presheaf.germ ⊤ x trivial a at ha
@@ -616,14 +616,14 @@ public theorem structureSheafStalkFromLocalRing_germ
   let N := openNeighborhood B S hS s U.unop W hW
   let Z := zariskiNeighborhood B S hS s (s.hom (closedPoint s.residueField))
     rfl ⟨V, hV⟩
-  have hNU : N.val.val ≫ Scheme.Opens.ι (X := Y) W = p :=
+  have hNU : N.2.1 ≫ Scheme.Opens.ι (X := Y) W = p :=
     openNeighborhood_point B S hS s U.unop W hW
-  have hNZ : N.val.val ≫ f.resLE V W iV.le = Z.val.val := by
+  have hNZ : N.2.1 ≫ f.resLE V W iV.le = Z.2.1 := by
     refine (cancel_mono (Scheme.Opens.ι (X := S) V)).1 ?_
     refine (Category.assoc _ _ _).trans
-      ((congrArg (fun z => N.val.val ≫ z) (Scheme.Hom.resLE_comp_ι f iV.le)).trans
+      ((congrArg (fun z => N.2.1 ≫ z) (Scheme.Hom.resLE_comp_ι f iV.le)).trans
         ((Category.assoc _ _ _).symm.trans
-          ((congrArg (fun z => z ≫ f) hNU).trans (U.unop.val.property.trans Z.val.property.symm))))
+          ((congrArg (fun z => z ≫ f) hNU).trans (U.unop.2.2.trans Z.2.2.symm))))
   have hleft := colimit_ι_neighborhoodHom B S hS s N Z (f.resLE V W iV.le)
     (Scheme.Hom.resLE_comp_ι f iV.le) hNZ ((Scheme.Opens.topIso (X := S) V).inv b)
   have hright :=
@@ -656,13 +656,13 @@ public theorem structureSheafStalkToGeometricField_ι
     (s : GeometricPoint S)
     (U : (geometricPointFiber B S hS s).Elementsᵒᵖ) :
     (structureSheafStalkToGeometricField B S hS s).comp ((colimit.ι
-      ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙
+      ((CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙
         (SmallEtale.structureSheaf B S hS).obj) U).hom) =
-      ((U.unop.val.val).appTop ≫ (Scheme.ΓSpecIso (.of s.residueField)).hom).hom := by
+      ((U.unop.2.1).appTop ≫ (Scheme.ΓSpecIso (.of s.residueField)).hom).hom := by
   change ((colimit.desc _ (geometricFieldCocone B S hS s)).hom.comp (colimit.ι
-    ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙
+    ((CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙
       (SmallEtale.structureSheaf B S hS).obj) U).hom) =
-    (((U.unop.val.val).appTop ≫ (Scheme.ΓSpecIso (.of s.residueField)).hom).hom)
+    (((U.unop.2.1).appTop ≫ (Scheme.ΓSpecIso (.of s.residueField)).hom).hom)
   rw [← RingCat.hom_comp, colimit.ι_desc]
   rfl
 
@@ -815,7 +815,7 @@ private theorem exists_stalk_equiv_of_augmentedEtale
     ∃ e : H ≃+* ↥(etaleStalk B S hS s
         (SmallEtale.structureSheaf B S hS).obj),
       (∀ (C : CommAlgCat.AugmentedEtale A s.residueField) a, e (algebraMap A H a) =
-        (colimit.ι ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙
+        (colimit.ι ((CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙
           (SmallEtale.structureSheaf B S hS).obj)
           (op (augmentedNeighborhood B S hS s A j hj C))).hom
             ((Scheme.ΓSpecIso (.of C.left.obj)).inv (algebraMap A C.left.obj a))) ∧
@@ -824,7 +824,7 @@ private theorem exists_stalk_equiv_of_augmentedEtale
   dsimp only
   obtain ⟨ι, hι, hbase, ⟨hc⟩⟩ :=
     exists_isColimit_augmentedEtale_of_ind_etale π hind hlift
-  let F := (Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙
+  let F := (CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙
     (SmallEtale.structureSheaf B S hS).obj
   let G := augmentedNeighborhoodFunctor B S hS s A j hj
   have : G.Initial := augmentedNeighborhoodFunctor_initial B S hS s A j hj
@@ -928,7 +928,7 @@ private theorem structureSheafStalkFromLocalRing_germ_augmentedNeighborhood
     (a : Γ(S, U)) :
     structureSheafStalkFromLocalRing B S hS s
         (S.presheaf.germ U (s.hom (closedPoint s.residueField)) hx a) =
-      (colimit.ι ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙
+      (colimit.ι ((CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙
         (SmallEtale.structureSheaf B S hS).obj)
         (op (augmentedNeighborhood B S hS s Γ(S, U) hU.fromSpec hj
           (CostructuredArrow.mk (Y := ⟨CommAlgCat.of Γ(S, U) Γ(S, U), inferInstance⟩)
@@ -944,16 +944,16 @@ private theorem structureSheafStalkFromLocalRing_germ_augmentedNeighborhood
   rw [structureSheafStalkFromLocalRing_open_germ]
   let W := zariskiNeighborhood B S hS s x rfl ⟨U, hx⟩
   let N := augmentedNeighborhood B S hS s A j hj C₀
-  have hf : hU.isoSpec.inv ≫ B.inclusion.map W.obj.obj.hom =
-      B.inclusion.map N.obj.obj.hom := by
+  have hf : hU.isoSpec.inv ≫ B.inclusion.map W.1.obj.hom =
+      B.inclusion.map N.1.obj.hom := by
     change hU.isoSpec.inv ≫ U.ι = Spec.map (CommRingCat.ofHom (algebraMap A A)) ≫ j
     rw [show CommRingCat.ofHom (algebraMap A A) = 𝟙 (CommRingCat.of A) from rfl,
       Spec.map_id, Category.id_comp]
     exact hU.isoSpec_inv_ι
-  have hp : N.val.val ≫ hU.isoSpec.inv = W.val.val :=
+  have hp : N.2.1 ≫ hU.isoSpec.inv = W.2.1 :=
     (cancel_mono U.ι).1 <| (Category.assoc _ _ _).trans
-      ((congrArg (fun z => N.val.val ≫ z) hU.isoSpec_inv_ι).trans
-        (hj.trans W.val.property.symm))
+      ((congrArg (fun z => N.2.1 ≫ z) hU.isoSpec_inv_ι).trans
+        (hj.trans W.2.2.symm))
   have hw := colimit_ι_neighborhoodHom B S hS s N W hU.isoSpec.inv hf hp
     (U.topIso.inv a)
   have hv : hU.isoSpec.inv.appTop (U.topIso.inv a) =
@@ -962,7 +962,7 @@ private theorem structureSheafStalkFromLocalRing_germ_augmentedNeighborhood
     change (Scheme.ΓSpecIso (.of A)).inv (U.topIso.hom (U.topIso.inv a)) = _
     rw [Iso.inv_hom_id_apply]
   exact hw.symm.trans (congrArg
-    ((colimit.ι ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙
+    ((colimit.ι ((CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙
       (SmallEtale.structureSheaf B S hS).obj) (op N)).hom) hv)
 
 private theorem Spec_map_germ_stalkClosedPointTo_fromSpec (S : Scheme.{u})

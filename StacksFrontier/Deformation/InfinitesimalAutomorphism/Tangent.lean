@@ -84,45 +84,45 @@ public abbrev infinitesimalAutomorphismKernel
 @[sga "7 VI 1.1(a)"]
 public theorem categoryOfElements_projection_isCofibered
     {C : Type u} [Category.{v} C] (F : C ⥤ Type w) :
-    IsCofiberedInGroupoids (Functor.Elements.π F) := by
-  change Functor.IsFiberedInGroupoids (Functor.Elements.π F).op
+    IsCofiberedInGroupoids (CategoryOfElements.π F) := by
+  show Functor.IsFiberedInGroupoids (CategoryOfElements.π F).op
   constructor
   · intro V U f y hy
     rcases V with ⟨V⟩
     rcases U with ⟨U⟩
     rcases y with ⟨y⟩
-    change Opposite.op ((Functor.Elements.π F).obj y) = Opposite.op U at hy
+    change Opposite.op ((CategoryOfElements.π F).obj y) = Opposite.op U at hy
     cases hy
-    let z := F.elementsMk V (F.map f.unop y.val)
-    let g : y ⟶ z := Functor.Elements.homMk (x := y) (y := z) f.unop rfl
+    let z := F.elementsMk V (F.map f.unop y.2)
+    let g : y ⟶ z := CategoryOfElements.homMk y z f.unop rfl
     refine ⟨Opposite.op z, g.op, ?_⟩
-    have hmap : (Functor.Elements.π F).op.map g.op = f := by
+    have hmap : (CategoryOfElements.π F).op.map g.op = f := by
       apply Quiver.Hom.opEquiv.injective
-      simp [g, Functor.Elements.π]
+      simp [g, CategoryOfElements.π]
     rw [← hmap]
     infer_instance
   · intro a b c φ ψ f hf
     rcases a with ⟨a⟩
     rcases b with ⟨b⟩
     rcases c with ⟨c⟩
-    have hbase : φ.unop.hom ≫ f.unop = ψ.unop.hom := by
+    have hbase : φ.unop.val ≫ f.unop = ψ.unop.val := by
       simpa using congrArg Quiver.Hom.unop hf
-    let g : b ⟶ c := Functor.Elements.homMk (x := b) (y := c) f.unop (by
+    let g : b ⟶ c := CategoryOfElements.homMk b c f.unop (by
       calc
-        F.map f.unop b.val = F.map f.unop (F.map φ.unop.hom a.val) := by
-          rw [Functor.Elements.Hom.map_val]
-        _ = F.map (φ.unop.hom ≫ f.unop) a.val := by rw [Functor.map_comp_apply]
-        _ = F.map ψ.unop.hom a.val := by rw [hbase]
-        _ = c.val := Functor.Elements.Hom.map_val ψ.unop)
+        F.map f.unop b.2 = F.map f.unop (F.map φ.unop.val a.2) := by
+          rw [CategoryOfElements.map_snd]
+        _ = F.map (φ.unop.val ≫ f.unop) a.2 := by rw [Functor.map_comp_apply]
+        _ = F.map ψ.unop.val a.2 := by rw [hbase]
+        _ = c.2 := CategoryOfElements.map_snd ψ.unop)
     refine ⟨g.op, ⟨?_, ?_⟩, ?_⟩
     · apply Quiver.Hom.opEquiv.injective
-      simp [g, Functor.Elements.π]
+      simp [g, CategoryOfElements.π]
     · apply Quiver.Hom.opEquiv.symm.injective
-      apply Functor.Elements.hom_ext
+      apply CategoryOfElements.ext
       exact hbase
     · intro χ hχ
       apply Quiver.Hom.opEquiv.symm.injective
-      apply Functor.Elements.hom_ext
+      apply CategoryOfElements.ext
       exact congrArg Quiver.Hom.unop hχ.1
 
 section OverBase
@@ -204,7 +204,7 @@ public theorem eq_residueMorphism
       (f.hom a - (residueMorphism A).hom a) = 0 := by
     rw [map_sub, hres, sub_self]
   have hmax : maximalIdeal ↑(residueFieldObject.{u, v, w} Λ k) = ⊥ := by
-    change maximalIdeal (ULift.{v} k) = ⊥
+    show maximalIdeal (ULift.{v} k) = ⊥
     exact maximalIdeal_eq_bot
   have hz : f.hom a - (residueMorphism A).hom a = 0 := by
     simpa [hmax] using (residue_eq_zero_iff _).mp hzero
@@ -261,18 +261,15 @@ public noncomputable abbrev automorphismFunctorOverBase :
 /-- The identity point of the automorphism functor over the residue field. -/
 public noncomputable def identityPoint :
     letI := residueAlgebra (p.obj x)
-    (Functor.Elements.π (automorphismFunctorOverBase P)).Fiber
+    (CategoryOfElements.π (automorphismFunctorOverBase P)).Fiber
       (residueFieldObject.{max v w, v, w} (p.obj x) k) :=
-  letI := residueAlgebra (p.obj x)
-  ⟨(automorphismFunctorOverBase P).elementsMk (residueFieldObject.{max v w, v, w} (p.obj x) k)
-    (1 : Aut (P.obj ((algebrasUnder (p.obj x)).obj
-      (residueFieldObject.{max v w, v, w} (p.obj x) k)))), rfl⟩
+  ⟨⟨_, Iso.refl _⟩, rfl⟩
 
 /-- The accepted tangent-space construction, applied directly over `𝒞_A` at the identity. -/
 public noncomputable abbrev localizedAutomorphismFunctorTangent : Type _ :=
   let := residueAlgebra (p.obj x)
   tangentSpaceAtPoint
-    (Functor.Elements.π (automorphismFunctorOverBase P))
+    (CategoryOfElements.π (automorphismFunctorOverBase P))
     (categoryOfElements_projection_isCofibered _) (identityPoint P)
 
 /-- The residue-field object under the base of `x`. -/
@@ -298,12 +295,12 @@ public noncomputable abbrev localizedAutomorphismCategory :
     letI := residueAlgebra (p.obj x)
     BasedCategory (ArtinianLocalAlgCat.{max v w, max v w, w} (p.obj x) k) :=
   BasedCategory.ofFunctor (objectsOverFunctor
-    (Functor.Elements.π (automorphismFunctorOverBase P)) (identityPoint P).val)
+    (CategoryOfElements.π (automorphismFunctorOverBase P)) (identityPoint P).1)
 
 /-- The automorphism attached to the identity point is the identity automorphism. -/
 private theorem identityPoint_snd :
     letI := residueAlgebra (p.obj x)
-    (identityPoint P).val.val =
+    (identityPoint P).1.2 =
       (1 : Aut (P.obj (specialFibreUnder (p := p) (x := x)))) := rfl
 
 /-- The slice category at the identity is a predeformation category. -/
@@ -312,7 +309,7 @@ public theorem isPredeformationCategory_localizedAutomorphismCategory :
     IsPredeformationCategory (localizedAutomorphismCategory P).p := by
   let := residueAlgebra (p.obj x)
   exact isPredeformationCategory_objectsOverFunctor
-    (Functor.Elements.π (automorphismFunctorOverBase P))
+    (CategoryOfElements.π (automorphismFunctorOverBase P))
     (categoryOfElements_projection_isCofibered _) (identityPoint P)
 
 /-- A morphism of representatives of the dual-number fibre is the canonical `eqToHom` on the
@@ -322,12 +319,11 @@ private theorem localizedAutomorphismFiber_hom_left_val
       (localizedAutomorphismCategory P).p.Fiber
         (artinianDualNumbers.{max v w, w, v} (p.obj x) k)) (f : z ⟶ z') :
     letI := residueAlgebra (p.obj x)
-    f.val.left.hom = eqToHom (z.property.trans z'.property.symm) := by
+    f.1.left.val = eqToHom (z.2.trans z'.2.symm) := by
   let := residueAlgebra (p.obj x)
-  let _ := f.property
-  have h : f.val.left.hom =
-      eqToHom z.property ≫ 𝟙 (artinianDualNumbers.{max v w, w, v} (p.obj x) k) ≫
-      eqToHom z'.property.symm :=
+  let _ := f.2
+  have h : f.1.left.val = eqToHom z.2 ≫ 𝟙 (artinianDualNumbers.{max v w, w, v} (p.obj x) k) ≫
+      eqToHom z'.2.symm :=
     IsHomLift.fac' (localizedAutomorphismCategory P).p
       (𝟙 (artinianDualNumbers.{max v w, w, v} (p.obj x) k))
       (Functor.Fiber.fiberInclusion.map f)
@@ -343,7 +339,7 @@ private theorem localizedAutomorphismFiber_hom_ext
   let := residueAlgebra (p.obj x)
   apply Functor.Fiber.hom_ext
   apply Over.OverMorphism.ext
-  apply Functor.Elements.hom_ext
+  apply CategoryOfElements.ext
   exact (localizedAutomorphismFiber_hom_left_val P z z' f).trans
     (localizedAutomorphismFiber_hom_left_val P z z' g).symm
 
@@ -354,29 +350,29 @@ private theorem localizedAutomorphism_mem_ker
       (localizedAutomorphismCategory P).p.Fiber
         (artinianDualNumbers.{max v w, w, v} (p.obj x) k)) :
     letI := residueAlgebra (p.obj x)
-    (automorphismFunctorOverBase P).map (eqToHom y.property) y.val.left.val ∈
+    (automorphismFunctorOverBase P).map (eqToHom y.2) y.1.left.2 ∈
       MonoidHom.ker (P.transportAutHom (tangentReduction (p := p) (x := x))) := by
   let := residueAlgebra (p.obj x)
-  have hhom : y.val.hom.hom = eqToHom y.property ≫
+  have hhom : y.1.hom.val = eqToHom y.2 ≫
       residueMorphism (artinianDualNumbers.{max v w, w, v} (p.obj x) k) :=
     hom_residueFieldObject_ext _ _
   have e1 : (automorphismFunctorOverBase P).map
-        (eqToHom y.property ≫
+        (eqToHom y.2 ≫
           residueMorphism (artinianDualNumbers.{max v w, w, v} (p.obj x) k))
-        y.val.left.val =
-      (automorphismFunctorOverBase P).map y.val.hom.hom y.val.left.val := by
+        y.1.left.2 =
+      (automorphismFunctorOverBase P).map y.1.hom.val y.1.left.2 := by
     rw [hhom]
     rfl
   have e2 : (automorphismFunctorOverBase P).map
-        (eqToHom y.property ≫
+        (eqToHom y.2 ≫
           residueMorphism (artinianDualNumbers.{max v w, w, v} (p.obj x) k))
-        y.val.left.val =
+        y.1.left.2 =
       (automorphismFunctorOverBase P).map
         (residueMorphism (artinianDualNumbers.{max v w, w, v} (p.obj x) k))
-        ((automorphismFunctorOverBase P).map (eqToHom y.property) y.val.left.val) :=
+        ((automorphismFunctorOverBase P).map (eqToHom y.2) y.1.left.2) :=
     Functor.map_comp_apply (automorphismFunctorOverBase P) _ _ _
   exact e2.symm.trans
-    (e1.trans ((Functor.Elements.Hom.map_val y.val.hom).trans (identityPoint_snd P)))
+    (e1.trans ((CategoryOfElements.map_snd y.1.hom).trans (identityPoint_snd P)))
 
 /-- The morphism of representatives built from an agreement of their automorphisms. -/
 private noncomputable def localizedAutomorphismFiberHom
@@ -384,21 +380,19 @@ private noncomputable def localizedAutomorphismFiberHom
       (localizedAutomorphismCategory P).p.Fiber
         (artinianDualNumbers.{max v w, w, v} (p.obj x) k))
     (hzz : letI := residueAlgebra (p.obj x)
-      (automorphismFunctorOverBase P).map (eqToHom z.property) z.val.left.val =
-        (automorphismFunctorOverBase P).map (eqToHom z'.property) z'.val.left.val) :
+      (automorphismFunctorOverBase P).map (eqToHom z.2) z.1.left.2 =
+        (automorphismFunctorOverBase P).map (eqToHom z'.2) z'.1.left.2) :
     z ⟶ z' := by
   let := residueAlgebra (p.obj x)
-  refine ⟨Over.homMk (Functor.Elements.homMk (x := z.val.left) (y := z'.val.left)
-    (eqToHom (z.property.trans z'.property.symm))
-    (map_eqToHom_trans_apply (automorphismFunctorOverBase P) z.property z'.property _ _
-        hzz)) ?_, ?_⟩
-  · apply Functor.Elements.hom_ext
+  refine ⟨Over.homMk (CategoryOfElements.homMk z.1.left z'.1.left
+    (eqToHom (z.2.trans z'.2.symm))
+    (map_eqToHom_trans_apply (automorphismFunctorOverBase P) z.2 z'.2 _ _ hzz)) ?_, ?_⟩
+  · apply CategoryOfElements.ext
     exact hom_residueFieldObject_ext _ _
   · refine IsHomLift.of_fac' (localizedAutomorphismCategory P).p
-      (𝟙 (artinianDualNumbers.{max v w, w, v} (p.obj x) k)) _ z.property z'.property ?_
-    change eqToHom (z.property.trans z'.property.symm) =
-      eqToHom z.property ≫ 𝟙 (artinianDualNumbers.{max v w, w, v} (p.obj x)
-          k) ≫ eqToHom z'.property.symm
+      (𝟙 (artinianDualNumbers.{max v w, w, v} (p.obj x) k)) _ z.2 z'.2 ?_
+    change eqToHom (z.2.trans z'.2.symm) =
+      eqToHom z.2 ≫ 𝟙 (artinianDualNumbers.{max v w, w, v} (p.obj x) k) ≫ eqToHom z'.2.symm
     simp
 
 /-- Representatives carrying the same automorphism are isomorphic. -/
@@ -407,8 +401,8 @@ private theorem localizedAutomorphismFiber_nonempty_iso
       (localizedAutomorphismCategory P).p.Fiber
         (artinianDualNumbers.{max v w, w, v} (p.obj x) k))
     (hzz : letI := residueAlgebra (p.obj x)
-      (automorphismFunctorOverBase P).map (eqToHom z.property) z.val.left.val =
-        (automorphismFunctorOverBase P).map (eqToHom z'.property) z'.val.left.val) :
+      (automorphismFunctorOverBase P).map (eqToHom z.2) z.1.left.2 =
+        (automorphismFunctorOverBase P).map (eqToHom z'.2) z'.1.left.2) :
     Nonempty (z ≅ z') :=
   ⟨⟨localizedAutomorphismFiberHom P z z' hzz,
     localizedAutomorphismFiberHom P z' z hzz.symm,
@@ -421,13 +415,13 @@ private theorem localizedAutomorphism_map_eqToHom_eq_of_iso
       (localizedAutomorphismCategory P).p.Fiber
         (artinianDualNumbers.{max v w, w, v} (p.obj x) k)) (e : z ≅ z') :
     letI := residueAlgebra (p.obj x)
-    (automorphismFunctorOverBase P).map (eqToHom z.property) z.val.left.val =
-      (automorphismFunctorOverBase P).map (eqToHom z'.property) z'.val.left.val := by
+    (automorphismFunctorOverBase P).map (eqToHom z.2) z.1.left.2 =
+      (automorphismFunctorOverBase P).map (eqToHom z'.2) z'.1.left.2 := by
   let := residueAlgebra (p.obj x)
   have hb2 := localizedAutomorphismFiber_hom_left_val P z z' e.hom
-  refine map_eqToHom_apply_eq (automorphismFunctorOverBase P) z.property z'.property _ _ ?_
+  refine map_eqToHom_apply_eq (automorphismFunctorOverBase P) z.2 z'.2 _ _ ?_
   rw [← hb2]
-  exact Functor.Elements.Hom.map_val _
+  exact CategoryOfElements.map_snd _
 
 /-- Every element of the kernel of reduction is read off some representative. -/
 private theorem exists_localizedAutomorphismFiber
@@ -438,19 +432,19 @@ private theorem exists_localizedAutomorphismFiber
     letI := residueAlgebra (p.obj x)
     ∃ z : (localizedAutomorphismCategory P).p.Fiber
       (artinianDualNumbers.{max v w, w, v} (p.obj x) k),
-      (automorphismFunctorOverBase P).map (eqToHom z.property) z.val.left.val = α := by
+      (automorphismFunctorOverBase P).map (eqToHom z.2) z.1.left.2 = α := by
   let := residueAlgebra (p.obj x)
   have hcond : (automorphismFunctorOverBase P).map
       (residueMorphism (artinianDualNumbers.{max v w, w, v} (p.obj x) k)) α =
-      (identityPoint P).val.val := by
+      (identityPoint P).1.2 := by
     rw [identityPoint_snd P]
     exact hα
-  refine ⟨⟨Over.mk (Functor.Elements.homMk
-    (x := (automorphismFunctorOverBase P).elementsMk
+  refine ⟨⟨Over.mk (CategoryOfElements.homMk
+    ((automorphismFunctorOverBase P).elementsMk
       (artinianDualNumbers.{max v w, w, v} (p.obj x) k) α)
-    (y := (identityPoint P).val)
+    (identityPoint P).1
     (residueMorphism (artinianDualNumbers.{max v w, w, v} (p.obj x) k)) hcond), rfl⟩, ?_⟩
-  change (automorphismFunctorOverBase P).map (eqToHom rfl) α = α
+  show (automorphismFunctorOverBase P).map (eqToHom rfl) α = α
   rw [eqToHom_refl]
   exact Functor.map_id_apply _ _ _
 
@@ -462,22 +456,22 @@ public theorem exists_localizedAutomorphismQuotientEquiv :
         ((localizedAutomorphismCategory P).p.Fiber
           (artinianDualNumbers.{max v w, w, v} (p.obj x) k))) ≃
         infinitesimalAutomorphismKernel P (tangentReduction (p := p) (x := x)),
-      ∀ z, (e (Quotient.mk _ z)).val =
-        (automorphismFunctorOverBase P).map (eqToHom z.property) z.val.left.val := by
+      ∀ z, (e (Quotient.mk _ z)).1 =
+        (automorphismFunctorOverBase P).map (eqToHom z.2) z.1.left.2 := by
   let := residueAlgebra (p.obj x)
   refine ⟨{
       toFun := Quotient.lift
-          (fun z => (⟨(automorphismFunctorOverBase P).map (eqToHom z.property) z.val.left.val,
+          (fun z => (⟨(automorphismFunctorOverBase P).map (eqToHom z.2) z.1.left.2,
             localizedAutomorphism_mem_ker P z⟩ :
               infinitesimalAutomorphismKernel P (tangentReduction (p := p) (x := x))))
           (fun z z' h => Subtype.ext
             (localizedAutomorphism_map_eqToHom_eq_of_iso P z z'
               ((Functor.isIsomorphicSetoid_r_iff z z').1 h).some)),
       invFun := fun α => Quotient.mk _
-        (Classical.choose (exists_localizedAutomorphismFiber P α.val α.property)),
+        (Classical.choose (exists_localizedAutomorphismFiber P α.1 α.2)),
       left_inv := ?_,
       right_inv := fun α => Subtype.ext (Classical.choose_spec
-        (exists_localizedAutomorphismFiber P α.val α.property)) }, fun z => rfl⟩
+        (exists_localizedAutomorphismFiber P α.1 α.2)) }, fun z => rfl⟩
   · intro c
     induction c using Quotient.ind with
     | _ z =>
@@ -496,14 +490,14 @@ public noncomputable def localizedTangentEquivKernelData :
         infinitesimalAutomorphismKernel P (tangentReduction (p := p) (x := x)) //
       ∀ y : (localizedAutomorphismCategory P).p.Fiber
           (artinianDualNumbers.{max v w, w, v} (p.obj x) k),
-        (E (classOf (localizedAutomorphismCategory P) hpre.cofibered y)).val =
-          (automorphismFunctorOverBase P).map (eqToHom y.property) y.val.left.val } := by
+        (E (classOf (localizedAutomorphismCategory P) hpre.cofibered y)).1 =
+          (automorphismFunctorOverBase P).map (eqToHom y.2) y.1.left.2 } := by
   let := residueAlgebra (p.obj x)
   have hex := exists_localizedAutomorphismQuotientEquiv P
   refine ⟨(Equiv.cast (isomorphismClasses_obj (localizedAutomorphismCategory P)
     (isPredeformationCategory_localizedAutomorphismCategory P).cofibered
     (artinianDualNumbers.{max v w, w, v} (p.obj x) k))).trans hex.choose, fun y => ?_⟩
-  exact (congrArg (fun t => (hex.choose t).val)
+  exact (congrArg (fun t => (hex.choose t).1)
     (classOf_eq (localizedAutomorphismCategory P)
       (isPredeformationCategory_localizedAutomorphismCategory P).cofibered
       y)).trans (hex.choose_spec y)
@@ -512,7 +506,7 @@ public noncomputable def localizedTangentEquivKernelData :
 public noncomputable abbrev localizedTangentEquivKernel :
     localizedAutomorphismFunctorTangent P ≃
       infinitesimalAutomorphismKernel P (tangentReduction (p := p) (x := x)) :=
-  (localizedTangentEquivKernelData P).val
+  (localizedTangentEquivKernelData P).1
 
 /-- Scaling the infinitesimal coordinate by an element of the fixed residue field. -/
 public noncomputable def tangentScaling (c : k) :

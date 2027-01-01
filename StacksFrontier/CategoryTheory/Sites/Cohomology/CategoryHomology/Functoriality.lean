@@ -3,8 +3,6 @@ module
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.CategoryHomology.HomologyOnACategory
 public import StacksFrontier.CategoryTheory.Abelian.Projective.DerivedTransfer
 import StacksCore.Tactic.StacksAttribute
-import Mathlib.CategoryTheory.Abelian.FunctorCategory
-import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
 
 /-!
 # Functoriality of the homology of a category
@@ -227,13 +225,6 @@ section Aux
 variable {C : Type u} {C' : Type u'} [SmallCategory C] [SmallCategory C']
   [EnoughProjectives (Cᵒᵖ ⥤ AddCommGrpCat.{max u u' v})]
   [EnoughProjectives (C'ᵒᵖ ⥤ AddCommGrpCat.{max u u' v})]
-
-/-- Restricting the chosen projective resolution of `F` along `f` gives a resolution of
-`f.op ⋙ F`, restriction of presheaves being exact. -/
-instance quasiIso_presheafRestriction_mapAugmentation (f : C' ⥤ C)
-    (F : Cᵒᵖ ⥤ AddCommGrpCat.{max u u' v}) :
-    QuasiIso ((presheafRestriction.{u, u', v} f).mapAugmentation (ProjectiveResolution.of F).π) :=
-  inferInstance
 
 /-- The map on homology induced by `f : C' ⥤ C` and `t : F' ⟶ f.op ⋙ F`, with the
 `EnoughProjectives` instances as hypotheses. -/

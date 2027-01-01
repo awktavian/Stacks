@@ -57,6 +57,7 @@ universe r t
 attribute [local implicit_reducible] AlgebraicGeometry.RingedSite.localization
   CategoryTheory.SemiRepresentable.LocalizationSites.localizationFunctor
   CategoryTheory.Sigma.desc CategoryTheory.Functor.sheafPushforwardContinuous
+  CategoryTheory.sheafCompose
 
 attribute [local implicit_reducible] AlgebraicGeometry.RingedSite.localization'
 

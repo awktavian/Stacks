@@ -380,7 +380,7 @@ private lemma associatedModuleSheaf_chart_isLocalized
   have hV : V = (Proj.awayι 𝒮 f hf hd) ⁻¹ᵁ
       AlgebraicGeometry.Proj.basicOpen 𝒮 g := by
     rw [AlgebraicGeometry.Proj.awayι_preimage_basicOpen 𝒮 hf hd hg he]
-    change PrimeSpectrum.basicOpen (HomogeneousLocalization.Away.mk 𝒮 hf n a ha) =
+    show PrimeSpectrum.basicOpen (HomogeneousLocalization.Away.mk 𝒮 hf n a ha) =
       PrimeSpectrum.basicOpen (HomogeneousLocalization.Away.isLocalizationElem hf hg)
     rw [hqpow, PrimeSpectrum.basicOpen_pow _ d hd]
   have himage :
@@ -406,9 +406,9 @@ private lemma associatedModuleSheaf_chart_isLocalized
   have hψ : ψ = EV.symm.toLinearMap ∘ₗ maps.degreeZeroMap ∘ₗ Etop.toLinearMap := by
     ext x
     apply EV.injective
-    change EV (ψ x) = EV (EV.symm (maps.degreeZeroMap (Etop x)))
+    show EV (ψ x) = EV (EV.symm (maps.degreeZeroMap (Etop x)))
     rw [EV.apply_symm_apply]
-    change (ProjectiveSpectrum.Proj.associatedModuleSheafStandardOpenEquiv 𝒮 𝒨 hg he)
+    show (ProjectiveSpectrum.Proj.associatedModuleSheafStandardOpenEquiv 𝒮 𝒨 hg he)
         ((imageSectionsIso i N V (Proj.basicOpen 𝒮 g) himage).hom
           ((N.restrict i).presheaf.map V.leTop.op x)) =
       maps.degreeZeroMap ((ProjectiveSpectrum.Proj.associatedModuleSheafStandardOpenEquiv 𝒮 𝒨 hf hd)
@@ -422,7 +422,7 @@ private lemma associatedModuleSheaf_chart_isLocalized
         ((imageSectionsIso i N ⊤ (Proj.basicOpen 𝒮 f) htop).hom x) at hn
     rw [hn]
     exact standardOpenEquiv_restrict 𝒮 𝒨 hf hd hg he hfg _
-  change IsLocalizedModule.Away (HomogeneousLocalization.Away.mk 𝒮 hf n a ha) ψ
+  show IsLocalizedModule.Away (HomogeneousLocalization.Away.mk 𝒮 hf n a ha) ψ
   rw [hψ]
   let := hloc
   exact IsLocalizedModule.of_linearEquiv _ _ EV.symm
@@ -457,8 +457,8 @@ instance associatedModuleSheaf_isQuasicoherent [Decomposition 𝒨] :
   classical
   let N : (AlgebraicGeometry.Proj 𝒮).Modules := ProjectiveSpectrum.Proj.associatedModuleSheaf 𝒮 𝒨
   have : ∀ j : Σ n : PNat, 𝒮 n,
-      IsOpenImmersion (Proj.awayι 𝒮 (j.2 : S) j.2.property j.1.property) :=
-    fun j => Proj.instIsOpenImmersionAwayι 𝒮 (j.2 : S) j.2.property j.1.property
+      IsOpenImmersion (Proj.awayι 𝒮 (j.2 : S) j.2.2 j.1.2) :=
+    fun j => Proj.instIsOpenImmersionAwayι 𝒮 (j.2 : S) j.2.2 j.1.2
   apply SheafOfModules.QuasicoherentData.isQuasicoherent
   refine { I := Σ n : PNat, 𝒮 n
            X := fun j => Proj.basicOpen 𝒮 (j.2 : S)
@@ -468,18 +468,18 @@ instance associatedModuleSheaf_isQuasicoherent [Decomposition 𝒨] :
     change (⨆ j : Σ n : PNat, 𝒮 n, Proj.basicOpen 𝒮 (j.2 : S)) =
       (⊤ : (AlgebraicGeometry.Proj 𝒮).Opens)
     have h : (⨆ j : Σ n : PNat, 𝒮 n,
-        (Proj.awayι 𝒮 (j.2 : S) j.2.property j.1.property).opensRange) =
+        (Proj.awayι 𝒮 (j.2 : S) j.2.2 j.1.2).opensRange) =
           (⊤ : (AlgebraicGeometry.Proj 𝒮).Opens) :=
       (Proj.affineOpenCover 𝒮).openCover.iSup_opensRange
     exact Eq.trans (iSup_congr fun j =>
-      (Proj.opensRange_awayι 𝒮 (j.2 : S) j.2.property j.1.property).symm) h
+      (Proj.opensRange_awayι 𝒮 (j.2 : S) j.2.2 j.1.2).symm) h
   · intro j
     let U := Proj.basicOpen 𝒮 (j.2 : S)
-    let i := Proj.awayι 𝒮 (j.2 : S) j.2.property j.1.property
-    haveI : IsOpenImmersion i := Proj.instIsOpenImmersionAwayι 𝒮 (j.2 : S) j.2.property j.1.property
-    let e := Proj.basicOpenIsoSpec 𝒮 (j.2 : S) j.2.property j.1.property
+    let i := Proj.awayι 𝒮 (j.2 : S) j.2.2 j.1.2
+    haveI : IsOpenImmersion i := Proj.instIsOpenImmersionAwayι 𝒮 (j.2 : S) j.2.2 j.1.2
+    let e := Proj.basicOpenIsoSpec 𝒮 (j.2 : S) j.2.2 j.1.2
     let P := presentationOfIsLocalizing (N.restrict i)
-      (fun q => associatedModuleSheaf_chart_isLocalized 𝒮 𝒨 j.2.property j.1.property q)
+      (fun q => associatedModuleSheaf_chart_isLocalized 𝒮 𝒨 j.2.2 j.1.2 q)
     let iso : (N.restrict i).restrict e.hom ≅ N.restrict U.ι :=
       ((Scheme.Modules.restrictFunctorComp e.hom i).app N).symm ≪≫
         (Scheme.Modules.restrictFunctorCongr (by simp [i, e, U, Proj.awayι])).app N

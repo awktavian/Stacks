@@ -77,13 +77,13 @@ public theorem colimit_ι_comp_eqToHom (B : BigEtaleSite.{u}) (S : Scheme.{u})
     (P : (SmallEtale B S hS)ᵒᵖ ⥤ AddCommGrpCat.{u + 1}) (V : SmallEtale B S hS)
     (q : (geometricPointFiber B S hS { residueField := r, hom := m }).obj V)
     (q' : (geometricPointFiber B S hS { residueField := r, hom := m' }).obj V)
-    (hq : q'.val = q.val) :
+    (hq : q'.1 = q.1) :
     colimit.ι (SmallEtale.etaleStalkDiagram B S hS { residueField := r, hom := m } P)
-          (op ⟨q⟩) ≫
+          (op ⟨V, q⟩) ≫
         eqToHom (congrArg
           (fun n => etaleStalk B S hS { residueField := r, hom := n } P) h) =
       colimit.ι (SmallEtale.etaleStalkDiagram B S hS { residueField := r, hom := m' } P)
-        (op ⟨q'⟩) := by
+        (op ⟨V, q'⟩) := by
   cases h
   obtain rfl : q' = q := Subtype.ext hq
   exact Category.comp_id _
@@ -103,7 +103,7 @@ composition with `U ⟶ X` and base change along it is restriction along the sit
 public theorem sheafPushforwardAdjunction_unit_hom_app (V : SmallEtale B X hX) :
     (((smallEtalePostcomposeBaseChangeAdjunction_structureMorphism B X hX U
           ).sheafPushforwardAdjunction
-            (J := SmallEtale.topology B U.obj.left.obj U.obj.left.property)
+            (J := SmallEtale.topology B U.obj.left.1 U.obj.left.property)
             (K := SmallEtale.topology B X hX) AddCommGrpCat.{u + 1}).unit.app F).hom.app (op V) =
       F.obj.map ((smallEtalePostcomposeBaseChangeAdjunction_structureMorphism
         B X hX U).counit.app V).op :=
@@ -123,20 +123,20 @@ public theorem pullbackSectionAlongHom_comp_etaleRestrictionIso (V : SmallEtale 
   have h := Adjunction.unit_leftAdjointUniq_hom_app
     ((smallEtaleBaseChange B U.obj.hom).sheafAdjunctionContinuous AddCommGrpCat.{u + 1}
       (SmallEtale.topology B X hX)
-      (SmallEtale.topology B U.obj.left.obj U.obj.left.property))
+      (SmallEtale.topology B U.obj.left.1 U.obj.left.property))
     ((smallEtalePostcomposeBaseChangeAdjunction_structureMorphism B X hX U
       ).sheafPushforwardAdjunction
-        (J := SmallEtale.topology B U.obj.left.obj U.obj.left.property)
+        (J := SmallEtale.topology B U.obj.left.1 U.obj.left.property)
         (K := SmallEtale.topology B X hX) AddCommGrpCat.{u + 1}) F
   have h2 := congrArg (fun k : F ⟶ _ => k.hom.app (op V)) h
   have hpsa : pullbackSectionAlongHom B U.obj.hom AddCommGrpCat.{u + 1} F V
         ((smallEtaleBaseChange B U.obj.hom).obj V) (𝟙 _) =
       (((smallEtaleBaseChange B U.obj.hom).sheafAdjunctionContinuous AddCommGrpCat.{u + 1}
         (SmallEtale.topology B X hX)
-        (SmallEtale.topology B U.obj.left.obj U.obj.left.property)).unit.app F).hom.app (op V) :=
+        (SmallEtale.topology B U.obj.left.1 U.obj.left.property)).unit.app F).hom.app (op V) :=
     (congrArg (fun z => (((smallEtaleBaseChange B U.obj.hom).sheafAdjunctionContinuous
           AddCommGrpCat.{u + 1} (SmallEtale.topology B X hX)
-          (SmallEtale.topology B U.obj.left.obj U.obj.left.property)).unit.app F).hom.app
+          (SmallEtale.topology B U.obj.left.1 U.obj.left.property)).unit.app F).hom.app
         (op V) ≫ z)
       (CategoryTheory.Functor.map_id
         (((SmallEtale.abPullback.{u, u + 1} B U.obj.hom).obj F).obj)
@@ -177,7 +177,7 @@ variable (s : GeometricPoint X) (x : SmallEtale.GeometricFiberPoint B U.obj.hom 
 `x` of the geometric fibre above `s`, given a lift of `s` to an étale neighbourhood `V`. -/
 public def fibreBaseChangeLift (V : SmallEtale B X hX)
     (q : (geometricPointFiber B X hX s).obj V) :
-    (geometricPointFiber B U.obj.left.obj U.obj.left.property
+    (geometricPointFiber B U.obj.left.1 U.obj.left.property
       (x.toGeometricPoint B U.obj.hom s)).obj ((smallEtaleBaseChange B U.obj.hom).obj V) :=
   ⟨SmallEtale.fiberPointLift B U.obj.hom s V q x,
     SmallEtale.fiberPointLift_comp_snd B U.obj.hom s V q x⟩
@@ -188,71 +188,72 @@ the comparison of the two spellings of the inverse image, followed by the elemen
 `AlgebraicGeometry.restrictionStalkMap` which reads an étale neighbourhood of `x` in `U` as an
 étale neighbourhood of `s` in `X`. -/
 public theorem restrictionStalkMap_comp_etaleRestrictionIso :
-    colim.map (Functor.whiskerLeft (Functor.Elements.π (geometricPointFiber B U.obj.left.obj
+    colim.map (Functor.whiskerLeft (CategoryOfElements.π (geometricPointFiber B U.obj.left.1
             U.obj.left.property (x.toGeometricPoint B U.obj.hom s))).op
-          ((etaleRestrictionIso B X hX U).hom.app F).hom) ≫
+          ((etaleRestrictionIso B X hX U).hom.app F).1) ≫
         restrictionStalkMap B X hX U s x F =
       (SmallEtale.fiberPointPullbackStalkIso.{u, u + 1} B U.obj.hom s F x).hom := by
   refine (Iso.inv_comp_eq _).1 ?_
   refine colimit.hom_ext fun N => ?_
-  let hs : (geometricPointFiber B X hX s).obj N.unop.obj :=
-    ⟨N.unop.val.val, N.unop.val.property.trans x.property⟩
-  let W : SmallEtale B U.obj.left.obj U.obj.left.property :=
-    (smallEtaleBaseChange B U.obj.hom).obj N.unop.obj
-  let Wlift : (geometricPointFiber B U.obj.left.obj U.obj.left.property
+  let hs : (geometricPointFiber B X hX s).obj N.unop.1 :=
+    ⟨N.unop.2.1, N.unop.2.2.trans x.2⟩
+  let W : SmallEtale B U.obj.left.1 U.obj.left.property :=
+    (smallEtaleBaseChange B U.obj.hom).obj N.unop.1
+  let Wlift : (geometricPointFiber B U.obj.left.1 U.obj.left.property
       (x.toGeometricPoint B U.obj.hom s)).obj W :=
-    fibreBaseChangeLift B X hX U s x N.unop.obj hs
+    fibreBaseChangeLift B X hX U s x N.unop.1 hs
   let A : (geometricPointFiber B X hX s).Elements :=
-    ⟨pushLift B X hX U s W x Wlift⟩
-  let A' : (geometricPointFiber B X hX s).Elements := ⟨hs⟩
+    ⟨(smallEtalePostcompose B X hX U).obj W, pushLift B X hX U s W x Wlift⟩
+  let A' : (geometricPointFiber B X hX s).Elements := ⟨N.unop.1, hs⟩
   let m : A ⟶ A' :=
     ⟨(smallEtalePostcomposeBaseChangeAdjunction_structureMorphism B X hX U).counit.app
-        N.unop.obj, by
+        N.unop.1, by
       refine Subtype.ext ?_
-      change SmallEtale.fiberPointLift B U.obj.hom s N.unop.obj hs x ≫
+      show SmallEtale.fiberPointLift B U.obj.hom s N.unop.1 hs x ≫
         (SmallEtale.toScheme B X hX).map
           ((smallEtalePostcomposeBaseChangeAdjunction_structureMorphism B X hX U).counit.app
-            N.unop.obj) = N.unop.val.val
-      rw [toScheme_map_structureMorphism_counit B X hX U N.unop.obj]
-      exact SmallEtale.fiberPointLift_comp_fst B U.obj.hom s N.unop.obj hs x⟩
+            N.unop.1) = N.unop.2.1
+      rw [toScheme_map_structureMorphism_counit B X hX U N.unop.1]
+      exact SmallEtale.fiberPointLift_comp_fst B U.obj.hom s N.unop.1 hs x⟩
   have hgerm := etaleStalkSmallEtalePullObjIso_germ B U.obj.hom
-    (x.toGeometricPoint B U.obj.hom s) AddCommGrpCat.{u + 1} F ⟨Wlift⟩ N.unop (𝟙 W) (by
-      change SmallEtale.fiberPointLift B U.obj.hom s N.unop.obj hs x ≫
-          (SmallEtale.toScheme B U.obj.left.obj U.obj.left.property).map (𝟙 W) ≫
-          B.inclusion.map (pullback.fst N.unop.obj.obj.hom U.obj.hom) = N.unop.val.val
+    (x.toGeometricPoint B U.obj.hom s) AddCommGrpCat.{u + 1} F ⟨W, Wlift⟩ N.unop (𝟙 W) (by
+      show SmallEtale.fiberPointLift B U.obj.hom s N.unop.1 hs x ≫
+          (SmallEtale.toScheme B U.obj.left.1 U.obj.left.property).map (𝟙 W) ≫
+          B.inclusion.map (pullback.fst N.unop.1.obj.hom U.obj.hom) = N.unop.2.1
       rw [CategoryTheory.Functor.map_id, Category.id_comp]
-      exact SmallEtale.fiberPointLift_comp_fst B U.obj.hom s N.unop.obj hs x)
+      exact SmallEtale.fiberPointLift_comp_fst B U.obj.hom s N.unop.1 hs x)
   have h1 : colimit.ι (SmallEtale.etaleStalkDiagram B X hX
           ((x.toGeometricPoint B U.obj.hom s).map (B.inclusion.map U.obj.hom)) F.obj)
           (op N.unop) ≫
         (etaleStalkSmallEtalePullObjIso B U.obj.hom (x.toGeometricPoint B U.obj.hom s)
           AddCommGrpCat.{u + 1} F).inv =
-      pullbackSectionAlongHom B U.obj.hom AddCommGrpCat.{u + 1} F N.unop.obj W (𝟙 W) ≫
-        colimit.ι (SmallEtale.etaleStalkDiagram B U.obj.left.obj U.obj.left.property
+      pullbackSectionAlongHom B U.obj.hom AddCommGrpCat.{u + 1} F N.unop.1 W (𝟙 W) ≫
+        colimit.ι (SmallEtale.etaleStalkDiagram B U.obj.left.1 U.obj.left.property
           (x.toGeometricPoint B U.obj.hom s)
-          ((SmallEtale.abPullback.{u, u + 1} B U.obj.hom).obj F).obj) (op ⟨Wlift⟩) :=
+          ((SmallEtale.abPullback.{u, u + 1} B U.obj.hom).obj F).obj) (op ⟨W, Wlift⟩) :=
     (Iso.comp_inv_eq _).2 ((Category.assoc _ _ _).trans hgerm).symm
-  have hmid : colimit.ι (SmallEtale.etaleStalkDiagram B U.obj.left.obj U.obj.left.property
+  have hmid : colimit.ι (SmallEtale.etaleStalkDiagram B U.obj.left.1 U.obj.left.property
           (x.toGeometricPoint B U.obj.hom s)
-          ((SmallEtale.abPullback.{u, u + 1} B U.obj.hom).obj F).obj) (op ⟨Wlift⟩) ≫
-        colim.map (Functor.whiskerLeft (Functor.Elements.π
-            (geometricPointFiber B U.obj.left.obj U.obj.left.property
+          ((SmallEtale.abPullback.{u, u + 1} B U.obj.hom).obj F).obj) (op ⟨W, Wlift⟩) ≫
+        colim.map (Functor.whiskerLeft (CategoryOfElements.π
+            (geometricPointFiber B U.obj.left.1 U.obj.left.property
               (x.toGeometricPoint B U.obj.hom s))).op
-            ((etaleRestrictionIso B X hX U).hom.app F).hom) ≫
+            ((etaleRestrictionIso B X hX U).hom.app F).1) ≫
           restrictionStalkMap B X hX U s x F =
-      ((etaleRestrictionIso B X hX U).hom.app F).hom.app (op W) ≫
+      ((etaleRestrictionIso B X hX U).hom.app F).1.app (op W) ≫
         colimit.ι (SmallEtale.etaleStalkDiagram B X hX s F.obj) (op A) :=
     by
     erw [← Category.assoc, colimit.ι_map, Category.assoc,
       restrictionStalkMap_germ B X hX U s x F W Wlift]
     rfl
-  have h4 : pullbackSectionAlongHom B U.obj.hom AddCommGrpCat.{u + 1} F N.unop.obj W (𝟙 W) ≫
-        ((etaleRestrictionIso B X hX U).hom.app F).hom.app (op W) =
+
+  have h4 : pullbackSectionAlongHom B U.obj.hom AddCommGrpCat.{u + 1} F N.unop.1 W (𝟙 W) ≫
+        ((etaleRestrictionIso B X hX U).hom.app F).1.app (op W) =
       F.obj.map ((smallEtalePostcomposeBaseChangeAdjunction_structureMorphism B X hX U
-        ).counit.app N.unop.obj).op :=
-    pullbackSectionAlongHom_comp_etaleRestrictionIso B X hX U F N.unop.obj
+        ).counit.app N.unop.1).op :=
+    pullbackSectionAlongHom_comp_etaleRestrictionIso B X hX U F N.unop.1
   have h5 : F.obj.map ((smallEtalePostcomposeBaseChangeAdjunction_structureMorphism B X hX U
-            ).counit.app N.unop.obj).op ≫
+            ).counit.app N.unop.1).op ≫
         colimit.ι (SmallEtale.etaleStalkDiagram B X hX s F.obj) (op A) =
       colimit.ι (SmallEtale.etaleStalkDiagram B X hX s F.obj) (op A') :=
     colimit.w (SmallEtale.etaleStalkDiagram B X hX s F.obj) m.op
@@ -262,16 +263,16 @@ public theorem restrictionStalkMap_comp_etaleRestrictionIso :
         eqToHom (congrArg (fun r => etaleStalk B X hX r F.obj)
           (SmallEtale.toGeometricPoint_map B U.obj.hom s x)) =
       colimit.ι (SmallEtale.etaleStalkDiagram B X hX s F.obj) (op A') :=
-    colimit_ι_comp_eqToHom B X hX s.residueField x.property F.obj N.unop.obj N.unop.val hs rfl
-  change colimit.ι (SmallEtale.etaleStalkDiagram B X hX
+    colimit_ι_comp_eqToHom B X hX s.residueField x.2 F.obj N.unop.1 N.unop.2 hs rfl
+  show colimit.ι (SmallEtale.etaleStalkDiagram B X hX
         ((x.toGeometricPoint B U.obj.hom s).map (B.inclusion.map U.obj.hom)) F.obj)
         (op N.unop) ≫
       ((etaleStalkSmallEtalePullObjIso B U.obj.hom (x.toGeometricPoint B U.obj.hom s)
             AddCommGrpCat.{u + 1} F).inv ≫
-        colim.map (Functor.whiskerLeft (Functor.Elements.π
-            (geometricPointFiber B U.obj.left.obj U.obj.left.property
+        colim.map (Functor.whiskerLeft (CategoryOfElements.π
+            (geometricPointFiber B U.obj.left.1 U.obj.left.property
               (x.toGeometricPoint B U.obj.hom s))).op
-            ((etaleRestrictionIso B X hX U).hom.app F).hom) ≫
+            ((etaleRestrictionIso B X hX U).hom.app F).1) ≫
           restrictionStalkMap B X hX U s x F) =
     colimit.ι (SmallEtale.etaleStalkDiagram B X hX
         ((x.toGeometricPoint B U.obj.hom s).map (B.inclusion.map U.obj.hom)) F.obj)

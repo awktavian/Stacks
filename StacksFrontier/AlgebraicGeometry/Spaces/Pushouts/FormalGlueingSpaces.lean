@@ -84,25 +84,6 @@ namespace AlgebraicGeometry.Space.FormalGlueingSituation
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/- Instance search for pullbacks of presheaves on `BigFppfOver B S hS` times out under Lean
-v4.35.0; supply the functor-category instance. -/
-private instance (priority := high) hasPullbacks_presheaf
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  functorCategoryHasLimitsOfShape
-
-private instance (priority := high) hasPullback_presheaf
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  (hasPullbacks_presheaf B S hS).has_limit _
-
-private instance (priority := high) hasPullbacksAlong_presheaf
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-    {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Y) :
-    HasPullbacksAlong f :=
-  fun h ↦ hasPullback_presheaf h f
-
 /-- Algebraic spaces over the ambient space `X`. -/
 abbrev spacesOverX (D : FormalGlueingSituation B S hS) :=
   (show ObjectProperty (Over D.X) from
@@ -120,11 +101,8 @@ noncomputable def restrictionComparison (D : FormalGlueingSituation B S hS) :
     Over.pullback D.U.ι ⋙ Over.pullback (D.U.fromPreimage D.f) ≅
       Over.pullback D.f ⋙ Over.pullback D.V.ι :=
   (Over.pullbackComp (D.U.fromPreimage D.f) D.U.ι).symm ≪≫
-    eqToIso (by
-      have key : ∀ (g g' : D.V.toFunctor ⟶ D.X) [HasPullbacksAlong g] [HasPullbacksAlong g'],
-          g = g' → Over.pullback g = Over.pullback g' := by
-        rintro g _ _ _ rfl; rfl
-      exact key _ _ (Subfunctor.fromPreimage_ι D.U D.f)) ≪≫ Over.pullbackComp D.V.ι D.f
+    eqToIso (congrArg (fun g : D.V.toFunctor ⟶ D.X ↦ Over.pullback g)
+      (Subfunctor.fromPreimage_ι D.U D.f)) ≪≫ Over.pullbackComp D.V.ι D.f
 
 /-- The presheaf-level diagram obtained by restricting a space over `X`
 to `U` and `Y`. -/
@@ -155,12 +133,12 @@ noncomputable def formalGlueingFunctor (D : FormalGlueingSituation B S hS) :
           fun T ↦ IsAlgebraicSpace B S hS T.left).ι ⋙
           restrictionDiagram D :=
   ⟨{
-    obj T := ⟨(restrictionDiagram D).obj T.obj,
-      ⟨(show IsIso ((restrictionComparison D).hom.app T.obj) from inferInstance),
-        isAlgebraicSpace_pullback B S hS T.obj.hom D.U.ι
+    obj T := ⟨(restrictionDiagram D).obj T.1,
+      ⟨(show IsIso ((restrictionComparison D).hom.app T.1) from inferInstance),
+        isAlgebraicSpace_pullback B S hS T.1.hom D.U.ι
           T.property (isOpenSubspace_U D).1
           D.algebraicSpace_X,
-        isAlgebraicSpace_pullback B S hS T.obj.hom D.f
+        isAlgebraicSpace_pullback B S hS T.1.hom D.f
           T.property D.algebraicSpace_Y D.algebraicSpace_X⟩⟩
     map f := ⟨(restrictionDiagram D).map f.hom⟩
     map_id T := by ext <;> simp
@@ -250,8 +228,8 @@ private theorem restrictionDiagram_reflectsIsomorphisms
       ((restrictionDiagram D).map f₀)
   obtain ⟨I, Xi, g, hXi, hcover, hfactor⟩ :=
     exists_fpqcCovering_refining_openComplement_and_source B S hS D
-  let T₁' : AlgebraicSpaces B S hS := ⟨T₁.obj.left, T₁.property⟩
-  let T₂' : AlgebraicSpaces B S hS := ⟨T₂.obj.left, T₂.property⟩
+  let T₁' : AlgebraicSpaces B S hS := ⟨T₁.1.left, T₁.property⟩
+  let T₂' : AlgebraicSpaces B S hS := ⟨T₂.1.left, T₂.property⟩
   let a : T₁' ⟶ T₂' := ⟨f₀.left⟩
   let X' : AlgebraicSpaces B S hS := ⟨D.X, D.algebraicSpace_X⟩
   let Xi' (i : I) : AlgebraicSpaces B S hS := ⟨Xi i, hXi i⟩
@@ -263,7 +241,7 @@ private theorem restrictionDiagram_reflectsIsomorphisms
       exact isIso_pullback_map_of_comp b D.U.ι f₀ hU
     · rw [← hc]
       exact isIso_pullback_map_of_comp c D.f f₀ hY
-  let t₂ : T₂' ⟶ X' := ⟨T₂.obj.hom⟩
+  let t₂ : T₂' ⟶ X' := ⟨T₂.1.hom⟩
   let P (i : I) : AlgebraicSpaces B S hS := AlgebraicSpaces.fiberProduct B S hS (gi i) t₂
   let q (i : I) : P i ⟶ T₂' := ⟨pullback.snd (gi i).hom t₂.hom⟩
   let K := Topology.precoverage.{u, u} .fpqc B S hS

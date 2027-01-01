@@ -35,9 +35,6 @@ triangulated subcategory of `D(O)` closed under direct sums. Let `K` be a K-inje
 * [Stacks Project, Tag 09J1](https://stacks.math.columbia.edu/tag/09J1)
 -/
 
-attribute [local instance] AlgebraicGeometry.RingedSite.tensorWEqualsLocallyBijective
-attribute [local instance] Stacks.Sites.FibredCategory.hasSheafify_addCommGrpCat
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated

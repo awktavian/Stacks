@@ -159,7 +159,7 @@ private theorem exists_etaleChart_of_isDM
       (cc : fibredCategory B S hS U ⟶
         (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} f.hom b.hom).pt)
       (h : U ⟶ V)
-      (_e : (associatedMap B S hS h).val ≅
+      (_e : (associatedMap B S hS h).1 ≅
         cc ≫ (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} f.hom b.hom).snd),
       IsRelativelyEtale B S hS cc ∧
       IsSurjectiveOnObjects B S hS (fibredCategory B S hS U).val.p
@@ -178,7 +178,7 @@ private theorem exists_etaleChart_of_isDM
   let aInv : fibredCategory B S hS (yoneda.obj Wsch) ⟶ schemeFibredCategory B S hS Wsch :=
     equivalenceOverInvMap B S hS (yoneda.obj Wsch) eU
   have haInvEquiv : Functor.IsEquivalence aInv.hom.toFunctor := by
-    change Functor.IsEquivalence eU.inv.functor
+    show Functor.IsEquivalence eU.inv.functor
     exact eU.toEquivalence.symm.isEquivalence_functor
   let cc : fibredCategory B S hS (yoneda.obj Wsch) ⟶ J₀.pt := aInv ≫ pres
   have hccet : IsRelativelyEtale B S hS cc :=
@@ -299,9 +299,9 @@ theorem hasSurjectiveEtaleSmoothDiagramOver_of_isDM_of_forward
   have hccOutet : IsRelativelyEtale B S hS ccOut :=
     isRelativelyEtale_comp B S hS k₂.hom outer.snd hk₂et houtersndet
   -- the top horizontal morphism of the outer rectangle is `h₂ ≫ h₁`
-  let eOut : (associatedMap B S hS (h₂ ≫ h₁)).val ≅ ccOut ≫ Kout.fst :=
+  let eOut : (associatedMap B S hS (h₂ ≫ h₁)).1 ≅ ccOut ≫ Kout.fst :=
     eqToIso (associatedMap_comp B S hS h₂ h₁) ≪≫
-      Bicategory.whiskerLeftIso (associatedMap B S hS h₂).val e₁ ≪≫
+      Bicategory.whiskerLeftIso (associatedMap B S hS h₂).1 e₁ ≪≫
       Bicategory.whiskerRightIso k₂.isoFst (cc₁ ≫ Jg.snd) ≪≫
       Bicategory.whiskerRightIso (Bicategory.whiskerLeftIso k₂.hom outer.iso) Jg.snd
   let aOut : algebraicSpaceStack.{u, w} B S hS U₁ hU₁ ⟶ 𝒳 :=
@@ -322,7 +322,7 @@ theorem hasSurjectiveEtaleSmoothDiagramOver_of_isDM_of_forward
   have hpt : AlgebraicStacks.pointsMap B S hS a₂S = AlgebraicStacks.pointsMap B S hS aOut :=
     AlgebraicStacks.pointsMap_eq_of_hom₂ B S hS
       (Bicategory.InducedBicategory.isoMk (f := a₂S) (g := aOut) k₂.isoSnd).hom
-  change Function.Surjective (AlgebraicStacks.pointsMap B S hS aOut)
+  show Function.Surjective (AlgebraicStacks.pointsMap B S hS aOut)
   rw [← hpt]
   exact pointsMap_surjective_of_isSurjectiveOnObjects B S hS a₂S hsu
 

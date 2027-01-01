@@ -98,7 +98,7 @@ private theorem isUnit_iff_forall_prime_not_mem {R : Type*} [CommRing R] (x : R)
     IsUnit x ↔ ∀ p : PrimeSpectrum R, x ∉ p.asIdeal := by
   constructor
   · intro hx p hxp
-    exact p.isPrime.ne_top (p.asIdeal.eq_top_of_isUnit_mem hxp hx)
+    exact p.2.ne_top (p.asIdeal.eq_top_of_isUnit_mem hxp hx)
   · intro hx
     apply PrimeSpectrum.basicOpen_eq_top_iff_isUnit.mp
     apply SetLike.coe_injective
@@ -111,7 +111,7 @@ private theorem locallyClosedCoordinateMap_comap_mem (I : Ideal A) (f : A)
     PrimeSpectrum.comap (locallyClosedCoordinateMap I f) q ∈ locallyClosedPoints I f := by
   constructor
   · intro x hx
-    change locallyClosedCoordinateMap I f x ∈ q.asIdeal
+    show locallyClosedCoordinateMap I f x ∈ q.asIdeal
     simp [locallyClosedCoordinateMap, Ideal.Quotient.eq_zero_iff_mem.mpr hx]
   · exact (isUnit_iff_forall_prime_not_mem _).mp
       (IsLocalization.Away.algebraMap_isUnit (Ideal.Quotient.mk I f)) q
@@ -132,7 +132,7 @@ theorem locallyClosedCoordinateMap_range (I : Ideal A) (f : A) :
     have hback : PrimeSpectrum.comap (Ideal.Quotient.mk I) q₀ = p :=
       congrArg Subtype.val (e.apply_symm_apply ⟨p, hp'⟩)
     have hq₀ : q₀ ∈ PrimeSpectrum.basicOpen (Ideal.Quotient.mk I f) := by
-      change Ideal.Quotient.mk I f ∉ q₀.asIdeal
+      show Ideal.Quotient.mk I f ∉ q₀.asIdeal
       intro hfq
       have hf' : f ∈ (PrimeSpectrum.comap (Ideal.Quotient.mk I) q₀).asIdeal := hfq
       exact hp.2 (by simpa [hback] using hf')
@@ -145,7 +145,7 @@ theorem locallyClosedCoordinateMap_range (I : Ideal A) (f : A) :
         (locallyClosedCoordinateRing I f) (Ideal.Quotient.mk I f)]
     obtain ⟨q, hq⟩ := hq₀range
     refine ⟨q, ?_⟩
-    change PrimeSpectrum.comap
+    show PrimeSpectrum.comap
       ((algebraMap (A ⧸ I) (locallyClosedCoordinateRing I f)).comp
         (Ideal.Quotient.mk I)) q = p
     rw [PrimeSpectrum.comap_comp_apply, hq, hback]
@@ -155,7 +155,7 @@ theorem locallyClosedCoordinateMap_range (I : Ideal A) (f : A) :
 private theorem localizationSubmonoid_mem_iff (I : Ideal A) (f a : A) :
     a ∈ localizationSubmonoid I f ↔
       ∀ p ∈ locallyClosedPoints I f, a ∉ p.asIdeal := by
-  change IsUnit (locallyClosedCoordinateMap I f a) ↔ _
+  show IsUnit (locallyClosedCoordinateMap I f a) ↔ _
   rw [isUnit_iff_forall_prime_not_mem]
   constructor
   · intro ha p hp
@@ -198,9 +198,9 @@ theorem localization_comap_range (I : Ideal A) (f : A) :
           (M := Submonoid.powers (Ideal.Quotient.mk I f))).mp hone
       obtain ⟨y, hyp, hyx⟩ :=
         (Ideal.mem_map_iff_of_surjective (Ideal.Quotient.mk I)
-          Ideal.Quotient.mk_surjective).mp w.1.property
+          Ideal.Quotient.mk_surjective).mp w.1.2
       have hyS : y ∈ localizationSubmonoid I f := by
-        change IsUnit (algebraMap (A ⧸ I) (locallyClosedCoordinateRing I f)
+        show IsUnit (algebraMap (A ⧸ I) (locallyClosedCoordinateRing I f)
           (Ideal.Quotient.mk I y))
         rw [hyx, ← hs]
         simpa using IsLocalization.map_units (locallyClosedCoordinateRing I f) w.2
@@ -266,7 +266,7 @@ theorem localizationSubmonoid_le_comap
       PrimeSpectrum.comap h q ∈ locallyClosedPoints I f) :
     localizationSubmonoid I f ≤ (localizationSubmonoid J g).comap h := by
   intro a ha
-  change h a ∈ localizationSubmonoid J g
+  show h a ∈ localizationSubmonoid J g
   rw [localizationSubmonoid_mem_iff]
   intro q hq hqa
   exact (localizationSubmonoid_mem_iff I f a).mp ha _ (hZ q hq) hqa

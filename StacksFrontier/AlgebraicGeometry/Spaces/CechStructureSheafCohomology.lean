@@ -59,13 +59,15 @@ section of an `𝒪_X`-module is a compatible family over the étale charts, whi
 * [Stacks Project, Tag 0133](https://stacks.math.columbia.edu/tag/0133)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasBinaryProducts
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Simplicial ComplexShape
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -119,7 +121,7 @@ theorem isAffineChart_cechNerve (hX : HasAffineIntersections B S hS X) {V : Smal
       (extendFanIsLimit (fun _ : Fin (m + 2) => V)
         (limit.isLimit (Discrete.functor fun _ : Fin (m + 1) => V))
         (limit.isLimit (pair V (∏ᶜ fun _ : Fin (m + 1) => V))))) ?_
-    change IsAffineChart B S hS X (V ⨯ ∏ᶜ fun _ : Fin (m + 1) => V)
+    show IsAffineChart B S hS X (V ⨯ ∏ᶜ fun _ : Fin (m + 1) => V)
     refine isAffineChart_of_iso B S hS X (IsLimit.conePointUniqueUpToIso
       (limit.isLimit (pair V (∏ᶜ fun _ : Fin (m + 1) => V)))
       (SmallEtale.prodIsLimit B S hS X V _)) ?_

@@ -91,6 +91,8 @@ section Twist
 variable {A : Type u} {σ : Type w} [CommRing A] [SetLike σ A] [AddSubgroupClass σ A]
   (𝒜 : ℕ → σ) [GradedRing 𝒜]
 
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 /-- The action of `ℕ` on `ℤ` by addition of the cast. -/
 local instance instVAddNatInt : VAdd ℕ ℤ where
@@ -124,7 +126,7 @@ theorem eq_zero_of_mem_twistGrading {t e : ℤ} (h : e + t < 0) {a : A}
 /-- The product of a local fraction of degree `i` and one of degree `j` is a local fraction of
 degree `i + j`. -/
 theorem mul_mem_moduleSections (i j : ℤ) (U : Opens (ProjectiveSpectrum.top 𝒜))
-    (a b : ∀ x : U, ModuleFiber (M := A) 𝒜 x.val)
+    (a b : ∀ x : U, ModuleFiber (M := A) 𝒜 x.1)
     (ha : a ∈ moduleSections 𝒜 (twistGrading (S := A) 𝒜 i) U)
     (hb : b ∈ moduleSections 𝒜 (twistGrading (S := A) 𝒜 j) U) :
     (fun x => a x * b x) ∈ moduleSections 𝒜 (twistGrading (S := A) 𝒜 (i + j)) U := by
@@ -133,8 +135,8 @@ theorem mul_mem_moduleSections (i j : ℤ) (U : Opens (ProjectiveSpectrum.top �
   obtain ⟨W, hxW, iW, k, m', s', hm', hs', hns', hbw⟩ := hb x
   refine ⟨V ⊓ W, ⟨hxV, hxW⟩, Opens.infLELeft _ _ ≫ iV, n + k, m * m', s * s', ?_,
     by simpa using SetLike.mul_mem_graded hs hs',
-    fun y => y.val.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem
-      (hns ⟨y.val, y.property.1⟩) (hns' ⟨y.val, y.property.2⟩), ?_⟩
+    fun y => y.1.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem
+      (hns ⟨y.1, y.2.1⟩) (hns' ⟨y.1, y.2.2⟩), ?_⟩
   · by_cases hni : 0 ≤ (n : ℤ) + i
     · by_cases hkj : 0 ≤ (k : ℤ) + j
       · refine mem_twistGrading_of_mem 𝒜
@@ -146,12 +148,12 @@ theorem mul_mem_moduleSections (i j : ℤ) (U : Opens (ProjectiveSpectrum.top �
     · rw [eq_zero_of_mem_twistGrading 𝒜 (by omega) hm, zero_mul]
       exact zero_mem _
   · intro y
-    refine (congrArg₂ (· * ·) (hav ⟨y.val, y.property.1⟩) (hbw ⟨y.val, y.property.2⟩)).trans ?_
+    refine (congrArg₂ (· * ·) (hav ⟨y.1, y.2.1⟩) (hbw ⟨y.1, y.2.2⟩)).trans ?_
     exact LocalizedModule.mk_mul_mk
 
 /-- Two local sections of a twist agree as soon as they agree in every fibre. -/
 theorem twistSection_ext {n : ℤ} {U : (Opens (ProjectiveSpectrum.top 𝒜))ᵒᵖ}
-    {a b : (twistingSheaf 𝒜 n).val.obj U} (h : ∀ x, a.val x = b.val x) : a = b :=
+    {a b : (twistingSheaf 𝒜 n).val.obj U} (h : ∀ x, a.1 x = b.1 x) : a = b :=
   Subtype.ext (funext h)
 
 /-- The product of a local section of `𝒪(i)` and one of `𝒪(j)`, as a local section of
@@ -159,13 +161,12 @@ theorem twistSection_ext {n : ℤ} {U : (Opens (ProjectiveSpectrum.top 𝒜))ᵒ
 def twistMulSection (i j : ℤ) (U : (Opens (ProjectiveSpectrum.top 𝒜))ᵒᵖ)
     (a : (twistingSheaf 𝒜 i).val.obj U) (b : (twistingSheaf 𝒜 j).val.obj U) :
     (twistingSheaf 𝒜 (i + j)).val.obj U :=
-  ⟨fun x => a.val x * b.val x,
-      mul_mem_moduleSections 𝒜 i j U.unop a.val b.val a.property b.property⟩
+  ⟨fun x => a.1 x * b.1 x, mul_mem_moduleSections 𝒜 i j U.unop a.1 b.1 a.2 b.2⟩
 
 /-- The value of `twistMulSection` at a point is the product of the two values. -/
 @[simp] theorem twistMulSection_val (i j : ℤ) (U : (Opens (ProjectiveSpectrum.top 𝒜))ᵒᵖ)
     (a : (twistingSheaf 𝒜 i).val.obj U) (b : (twistingSheaf 𝒜 j).val.obj U) (x : U.unop) :
-    (twistMulSection 𝒜 i j U a b).val x = a.val x * b.val x := rfl
+    (twistMulSection 𝒜 i j U a b).1 x = a.1 x * b.1 x := rfl
 
 /-- Multiplication of twists `𝒪(i) × 𝒪(j) → 𝒪(i + j)`, as a bilinear map of sheaves of modules. -/
 def twistMul (i j : ℤ) :
@@ -174,18 +175,18 @@ def twistMul (i j : ℤ) :
   app U :=
     AddMonoidHom.mk'
       (fun a => AddMonoidHom.mk' (twistMulSection 𝒜 i j U a)
-        (fun b c => twistSection_ext 𝒜 fun x => mul_add (a.val x) (b.val x) (c.val x)))
+        (fun b c => twistSection_ext 𝒜 fun x => mul_add (a.1 x) (b.1 x) (c.1 x)))
       (fun a a' => AddMonoidHom.ext fun b =>
-        twistSection_ext 𝒜 fun x => add_mul (a.val x) (a'.val x) (b.val x))
+        twistSection_ext 𝒜 fun x => add_mul (a.1 x) (a'.1 x) (b.1 x))
   map_smul_left U r a b := by
     refine twistSection_ext 𝒜 fun x => ?_
-    change (HomogeneousLocalization.val (r.val x) • a.val x) * b.val x =
-      HomogeneousLocalization.val (r.val x) • (a.val x * b.val x)
+    change (HomogeneousLocalization.val (r.1 x) • a.1 x) * b.1 x =
+      HomogeneousLocalization.val (r.1 x) • (a.1 x * b.1 x)
     exact smul_mul_assoc _ _ _
   map_smul_right U r a b := by
     refine twistSection_ext 𝒜 fun x => ?_
-    change a.val x * (HomogeneousLocalization.val (r.val x) • b.val x) =
-      HomogeneousLocalization.val (r.val x) • (a.val x * b.val x)
+    change a.1 x * (HomogeneousLocalization.val (r.1 x) • b.1 x) =
+      HomogeneousLocalization.val (r.1 x) • (a.1 x * b.1 x)
     exact mul_smul_comm _ _ _
   naturality f a b := rfl
 
@@ -195,8 +196,8 @@ def twistMul (i j : ℤ) :
 theorem one_mem_moduleSections (U : Opens (ProjectiveSpectrum.top 𝒜)) :
     (fun _ : U => (1 : ModuleFiber (M := A) 𝒜 _)) ∈
       moduleSections 𝒜 (twistGrading (S := A) 𝒜 0) U := fun x =>
-  ⟨U, x.property, 𝟙 _, 0, 1, 1, mem_twistGrading_of_mem 𝒜 (by simp) (SetLike.one_mem_graded 𝒜),
-    SetLike.one_mem_graded 𝒜, fun y => y.val.isPrime.one_notMem,
+  ⟨U, x.2, 𝟙 _, 0, 1, 1, mem_twistGrading_of_mem 𝒜 (by simp) (SetLike.one_mem_graded 𝒜),
+    SetLike.one_mem_graded 𝒜, fun y => y.1.isPrime.one_notMem,
     fun _ => OreLocalization.one_def⟩
 
 /-- The unit section of the untwisted sheaf. -/
@@ -206,13 +207,13 @@ def twistOne : (twistingSheaf 𝒜 0).sections :=
 
 /-- The unit section of the untwisted sheaf has value `1` at every point. -/
 @[simp] theorem twistOne_val (U : (Opens (ProjectiveSpectrum.top 𝒜))ᵒᵖ) (x : U.unop) :
-    ((twistOne 𝒜).eval U).val x = 1 := rfl
+    ((twistOne 𝒜).eval U).1 x = 1 := rfl
 
 /-- Local sections of two twists of equal index are heterogeneously equal once their values
 agree. -/
 theorem twist_heq {d e : ℤ} (h : d = e) {U : (Opens (ProjectiveSpectrum.top 𝒜))ᵒᵖ}
     {a : (twistingSheaf 𝒜 d).val.obj U} {b : (twistingSheaf 𝒜 e).val.obj U}
-    (hab : ∀ x, a.val x = b.val x) : HEq a b := by
+    (hab : ∀ x, a.1 x = b.1 x) : HEq a b := by
   subst h
   exact heq_of_eq (twistSection_ext 𝒜 hab)
 /-- The product of local sections of the twists is associative, as a heterogeneous equality between
@@ -223,7 +224,7 @@ theorem twistMul_heq_assoc (i j k : ℤ) (U : (Opens (ProjectiveSpectrum.top �
     HEq ((twistMul 𝒜 (i + j) k).app U ((twistMul 𝒜 i j).app U x y) z)
       ((twistMul 𝒜 i (j + k)).app U x ((twistMul 𝒜 j k).app U y z)) := by
   refine twist_heq 𝒜 (add_assoc i j k) fun p => ?_
-  change x.val p * y.val p * z.val p = x.val p * (y.val p * z.val p)
+  show x.1 p * y.1 p * z.1 p = x.1 p * (y.1 p * z.1 p)
   exact mul_assoc _ _ _
 
 /-- The unit section is a left identity for the product of twists. -/
@@ -231,7 +232,7 @@ theorem twistMul_heq_one_mul (i : ℤ) (U : (Opens (ProjectiveSpectrum.top 𝒜)
     (x : (twistingSheaf 𝒜 i).val.obj U) :
     HEq ((twistMul 𝒜 0 i).app U ((twistOne 𝒜).eval U) x) x := by
   refine twist_heq 𝒜 (zero_add i) fun p => ?_
-  change (1 : ModuleFiber (M := A) 𝒜 _) * x.val p = x.val p
+  show (1 : ModuleFiber (M := A) 𝒜 _) * x.1 p = x.1 p
   exact one_mul _
 
 /-- The unit section is a right identity for the product of twists. -/
@@ -239,7 +240,7 @@ theorem twistMul_heq_mul_one (i : ℤ) (U : (Opens (ProjectiveSpectrum.top 𝒜)
     (x : (twistingSheaf 𝒜 i).val.obj U) :
     HEq ((twistMul 𝒜 i 0).app U x ((twistOne 𝒜).eval U)) x := by
   refine twist_heq 𝒜 (add_zero i) fun p => ?_
-  change x.val p * (1 : ModuleFiber (M := A) 𝒜 _) = x.val p
+  show x.1 p * (1 : ModuleFiber (M := A) 𝒜 _) = x.1 p
   exact mul_one _
 
 /-- The graded algebra `⨁_{m ∈ ℤ} 𝒪_P(m)` of all integral twists on `P = Proj A`. -/
@@ -311,7 +312,7 @@ twists. -/
 @[simp] theorem nonnegTwistMul_val (m k : ℕ) (U : (Opens (ProjectiveSpectrum.top 𝒜))ᵒᵖ)
     (a : (nonnegTwistingSheaf 𝒜 (m : ℤ)).val.obj U)
     (b : (nonnegTwistingSheaf 𝒜 (k : ℤ)).val.obj U) (x : U.unop) :
-    ((nonnegTwistMul 𝒜 (m : ℤ) (k : ℤ)).app U a b).val x = a.val x * b.val x := rfl
+    ((nonnegTwistMul 𝒜 (m : ℤ) (k : ℤ)).app U a b).1 x = a.1 x * b.1 x := rfl
 
 /-- In a negative first degree the multiplication of nonnegative twists vanishes. -/
 theorem nonnegTwistMul_eq_zero_of_neg_left {i j : ℤ} (hi : i < 0)
@@ -364,7 +365,7 @@ def nonnegTwistAlgebra :
     obtain ⟨p, rfl⟩ : ∃ p : ℕ, j = (p : ℤ) := ⟨j.toNat, by omega⟩
     obtain ⟨q, rfl⟩ : ∃ q : ℕ, k = (q : ℤ) := ⟨k.toNat, by omega⟩
     refine twist_heq 𝒜 (add_assoc (m : ℤ) (p : ℤ) (q : ℤ)) fun s => ?_
-    change x.val s * y.val s * z.val s = x.val s * (y.val s * z.val s)
+    change x.1 s * y.1 s * z.1 s = x.1 s * (y.1 s * z.1 s)
     exact mul_assoc _ _ _
   one_mul i U x := by
     rcases lt_or_ge i 0 with hi | hi
@@ -373,7 +374,7 @@ def nonnegTwistAlgebra :
       exact heq_of_eq (eq_zero_of_isZero (isZero_nonnegTwistingSheaf 𝒜 hi) x).symm
     obtain ⟨m, rfl⟩ : ∃ m : ℕ, i = (m : ℤ) := ⟨i.toNat, by omega⟩
     refine twist_heq 𝒜 (zero_add (m : ℤ)) fun s => ?_
-    change (1 : ModuleFiber (M := A) 𝒜 _) * x.val s = x.val s
+    change (1 : ModuleFiber (M := A) 𝒜 _) * x.1 s = x.1 s
     exact one_mul _
   mul_one i U x := by
     rcases lt_or_ge i 0 with hi | hi
@@ -382,7 +383,7 @@ def nonnegTwistAlgebra :
       exact heq_of_eq (eq_zero_of_isZero (isZero_nonnegTwistingSheaf 𝒜 hi) x).symm
     obtain ⟨m, rfl⟩ : ∃ m : ℕ, i = (m : ℤ) := ⟨i.toNat, by omega⟩
     refine twist_heq 𝒜 (add_zero (m : ℤ)) fun s => ?_
-    change x.val s * (1 : ModuleFiber (M := A) 𝒜 _) = x.val s
+    change x.1 s * (1 : ModuleFiber (M := A) 𝒜 _) = x.1 s
     exact mul_one _
 
 /-- The `n`-th piece of the algebra of all integral twists is `𝒪(n)`. -/
@@ -489,6 +490,8 @@ section ConeTwist
 variable {A : Type u} {σ : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClass σ A]
   (𝒜 : ℕ → σ) [GradedRing 𝒜]
 
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 /-- The action of `ℕ` on `ℤ` by addition of the cast. -/
 local instance instVAddNatInt₂ : VAdd ℕ ℤ where
@@ -542,6 +545,8 @@ section TwistZero
 variable {A : Type u} {σ : Type w} [CommRing A] [SetLike σ A] [AddSubgroupClass σ A]
   (𝒜 : ℕ → σ) [GradedRing 𝒜]
 
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 /-- The action of `ℕ` on `ℤ` by addition of the cast. -/
 local instance instVAddNatInt₃ : VAdd ℕ ℤ where
@@ -553,10 +558,10 @@ local instance instVAddNatInt₃ : VAdd ℕ ℤ where
 fraction of degree zero. -/
 theorem val_mem_moduleSections (U : Opens (ProjectiveSpectrum.top 𝒜))
     (r : (ProjectiveSpectrum.Proj.structureSheaf 𝒜).obj.obj (op U)) :
-    (fun x : U => HomogeneousLocalization.val (r.val x)) ∈
+    (fun x : U => HomogeneousLocalization.val (r.1 x)) ∈
       moduleSections 𝒜 (twistGrading (S := A) 𝒜 0) U := by
   intro x
-  obtain ⟨V, hxV, iV, n, ⟨num, hnum⟩, ⟨den, hden⟩, hnin, hr⟩ := r.property x
+  obtain ⟨V, hxV, iV, n, ⟨num, hnum⟩, ⟨den, hden⟩, hnin, hr⟩ := r.2 x
   exact ⟨V, hxV, iV, n, num, den, mem_twistGrading_of_mem 𝒜 (by simp) hnum, hden, hnin,
     fun y => (congrArg HomogeneousLocalization.val (hr y)).trans
       (HomogeneousLocalization.val_mk _)⟩
@@ -567,13 +572,13 @@ untwisted sheaf. -/
 def structureSheafToTwistZero (U : Opens (ProjectiveSpectrum.top 𝒜))
     (r : (ProjectiveSpectrum.Proj.structureSheaf 𝒜).obj.obj (op U)) :
     (twistingSheaf 𝒜 0).val.obj (op U) :=
-  ⟨fun x => HomogeneousLocalization.val (r.val x), val_mem_moduleSections 𝒜 U r⟩
+  ⟨fun x => HomogeneousLocalization.val (r.1 x), val_mem_moduleSections 𝒜 U r⟩
 
 /-- The value of `structureSheafToTwistZero 𝒜 U r` at a point is the value of `r` there, read in
 the localization of `A`. -/
 @[simp] theorem structureSheafToTwistZero_val (U : Opens (ProjectiveSpectrum.top 𝒜))
     (r : (ProjectiveSpectrum.Proj.structureSheaf 𝒜).obj.obj (op U)) (x : U) :
-    (structureSheafToTwistZero 𝒜 U r).val x = HomogeneousLocalization.val (r.val x) := rfl
+    (structureSheafToTwistZero 𝒜 U r).1 x = HomogeneousLocalization.val (r.1 x) := rfl
 
 /-- The comparison carries the unit section of the structure sheaf to the unit section of the
 untwisted sheaf. -/
@@ -616,15 +621,15 @@ theorem structureSheafToTwistZero_surjective (U : Opens (ProjectiveSpectrum.top 
   have hmem : ∀ {n : ℕ} {m : A}, m ∈ twistGrading (S := A) 𝒜 0 (n : ℤ) → m ∈ 𝒜 n := fun h => by
     simpa using mem_of_mem_twistGrading 𝒜 (by omega) h
   have key : ∀ x : U, ∃ h : HomogeneousLocalization.AtPrime 𝒜
-      x.val.asHomogeneousIdeal.toIdeal, HomogeneousLocalization.val h = a.val x := by
+      x.1.asHomogeneousIdeal.toIdeal, HomogeneousLocalization.val h = a.1 x := by
     intro x
-    obtain ⟨V, hxV, iV, n, m, s, hm, hs, hns, hav⟩ := a.property x
-    exact ⟨HomogeneousLocalization.mk ⟨n, ⟨m, hmem hm⟩, ⟨s, hs⟩, hns ⟨x.val, hxV⟩⟩,
-      (HomogeneousLocalization.val_mk _).trans (hav ⟨x.val, hxV⟩).symm⟩
+    obtain ⟨V, hxV, iV, n, m, s, hm, hs, hns, hav⟩ := a.2 x
+    exact ⟨HomogeneousLocalization.mk ⟨n, ⟨m, hmem hm⟩, ⟨s, hs⟩, hns ⟨x.1, hxV⟩⟩,
+      (HomogeneousLocalization.val_mk _).trans (hav ⟨x.1, hxV⟩).symm⟩
   choose r hr using key
   have hrmem : r ∈ ProjectiveSpectrum.StructureSheaf.sectionsSubring (op U) := by
     intro x
-    obtain ⟨V, hxV, iV, n, m, s, hm, hs, hns, hav⟩ := a.property x
+    obtain ⟨V, hxV, iV, n, m, s, hm, hs, hns, hav⟩ := a.2 x
     refine ⟨V, hxV, iV, n, ⟨m, hmem hm⟩, ⟨s, hs⟩, hns, fun y => ?_⟩
     refine HomogeneousLocalization.val_injective _ ?_
     rw [HomogeneousLocalization.val_mk]

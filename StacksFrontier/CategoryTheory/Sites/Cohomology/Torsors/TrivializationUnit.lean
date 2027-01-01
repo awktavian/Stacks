@@ -106,7 +106,7 @@ theorem isUnit_generatorSections_unit (U : X.C)
   have he :
       (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O)).val.restrictₛₗ (𝟙 U).op
         s.val = s.val := by
-    change ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.map (𝟙 (op U))) (unitVal X U s.val) =
+    show ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.map (𝟙 (op U))) (unitVal X U s.val) =
       unitVal X U s.val
     rw [(Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.map_id]
     rfl
@@ -118,7 +118,7 @@ theorem isUnit_generatorSections_unit (U : X.C)
 /-- The unit of the structure sheaf comparing a trivialization of the `n`-th tensor power of an
 invertible module with the `n`-th tensor power of a local generator. -/
 noncomputable def trivUnit (L : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L] (n : ℕ)
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L] (n : ℕ)
     (al : tpow X L n ≅ SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) (U : X.C)
     (s : GeneratorSections' X L U) :
     ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op U) : Type w)ˣ :=
@@ -128,7 +128,7 @@ noncomputable def trivUnit (L : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor
 /-- The trivialization unit is the value of the trivialization on the tensor power of the
 generator. -/
 theorem trivUnit_val (L : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L] (n : ℕ)
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L] (n : ℕ)
     (al : tpow X L n ≅ SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) (U : X.C)
     (s : GeneratorSections' X L U) :
     (trivUnit X L n al U s).val =
@@ -138,7 +138,7 @@ theorem trivUnit_val (L : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringS
 
 /-- Scaling a local generator by a unit scales the trivialization unit by its `n`-th power. -/
 theorem trivUnit_smul (L : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L] (n : ℕ)
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L] (n : ℕ)
     (al : tpow X L n ≅ SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) (U : X.C)
     (a : ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op U) : Type w)ˣ)
     (s : GeneratorSections' X L U) :
@@ -154,7 +154,7 @@ theorem trivUnit_smul (L : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ring
 
 /-- The trivialization unit commutes with restriction. -/
 theorem trivUnit_restrict (L : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L] (n : ℕ)
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L] (n : ℕ)
     (al : tpow X L n ≅ SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
     {U V : X.C} (f : V ⟶ U)
     (s : GeneratorSections' X L U) :
@@ -169,8 +169,8 @@ theorem trivUnit_restrict (L : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.
 /-- An isomorphism of invertible modules compatible with two trivializations of the `n`-th
 tensor powers matches their trivialization units. -/
 theorem trivUnit_map {L M : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)}
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L]
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property M] (n : ℕ)
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L]
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 M] (n : ℕ)
     (al : tpow X L n ≅ SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
     (be : tpow X M n ≅ SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) (e : L ≅ M)
     (hc : powerMap X e n ≪≫ be = al) (U : X.C) (s : GeneratorSections' X L U) :
@@ -186,7 +186,7 @@ theorem trivUnit_map {L M : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.rin
 
 /-- A unit scaling the trivialization unit to one normalises the generator. -/
 theorem trivUnit_smul_eq_one (L : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L] (n : ℕ)
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L] (n : ℕ)
     (al : tpow X L n ≅ SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) (U : X.C)
     (b : ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op U) : Type w)ˣ)
     (s : GeneratorSections' X L U)
@@ -198,7 +198,7 @@ theorem trivUnit_smul_eq_one (L : SheafOfModules.{w} (Stacks.SheafOfModules.Tens
 unity. -/
 theorem existsUnique_rootOfUnity_smul_of_trivUnit_eq
     (L : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L] (n : ℕ)
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L] (n : ℕ)
     (al : tpow X L n ≅ SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) (U : X.C)
     (s t : GeneratorSections' X L U)
     (h : trivUnit X L n al U s = trivUnit X L n al U t) :

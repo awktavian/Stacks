@@ -160,16 +160,16 @@ theorem smoothAt_of_isVersalAt_of_agreementLocus (hp : p.IsFiberedInGroupoids)
     rw [Scheme.residueFieldMap_comp]
     exact IsIso.comp_isIso' (hπres _ hclosed) hres
   have hclosedU : (α ≫ π).base cp = u₀ := by
-    change π.base (α.base cp) = u₀
+    show π.base (α.base cp) = u₀
     rw [hclosed, ← Scheme.Hom.comp_apply, hi]
     rfl
   have hcB : B.Contains (Spec B₀) := contains_spec_of_isIso_residueFieldMap B
-    (p.obj x).left.property (α ≫ π) hresU
+    (p.obj x).left.2 (α ≫ π) hresU
   -- `Spec B'` has residue field that of `Spec B₀`, through the surjection
   have hcB' : B.Contains (Spec B') := by
     have e₁ := AlgebraicGeometry.Space.residueFieldEquivOfSurjective Φ hsurj
     exact AlgebraicGeometry.Space.contains_spec_of_isArtinianRing_of_residueFieldEquiv (R := B') B
-      (AlgebraicGeometry.BigFppfSite.residueField_spec_contains B (p.obj x).left.property _)
+      (AlgebraicGeometry.BigFppfSite.residueField_spec_contains B (p.obj x).left.2 _)
       (e₁.trans (residueFieldEquivOfIsIso (α ≫ π) hresU))
   -- the site objects over `Spec B₀` and `Spec B'`
   let TB : AlgebraicGeometry.BigFppfOver B S hS :=
@@ -203,16 +203,16 @@ theorem smoothAt_of_isVersalAt_of_agreementLocus (hp : p.IsFiberedInGroupoids)
     rw [Functor.map_comp, Functor.map_comp, Functor.map_comp, hczV, hd'V, eqToHom_map,
       eqToHom_map]
     simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-    change eqToHom _ ≫ Spec.map Φ ≫ β = eqToHom _ ≫ α ≫ π'
+    show eqToHom _ ≫ Spec.map Φ ≫ β = eqToHom _ ≫ α ≫ π'
     rw [hcomm]
   obtain ⟨iyz, ⟨hiyz, -⟩, -⟩ := hp.unique_lift cz d' _ hfac
   -- the two arrows as lifts of morphisms of schemes over `S`
   have hyq : q.obj y = Over.mk ((α ≫ π) ≫ ((Over.post B.inclusion).obj (p.obj x)).hom) := by
-    change (Over.post B.inclusion).obj (p.obj y) = _
+    show (Over.post B.inclusion).obj (p.obj y) = _
     rw [hy]
     rfl
   have hzq : q.obj z = Over.mk (β ≫ B.inclusion.map Uξ) := by
-    change (Over.post B.inclusion).obj (p.obj z) = _
+    show (Over.post B.inclusion).obj (p.obj z) = _
     rw [hz]
     rfl
   have hiLift : q.IsHomLift (Over.homMk
@@ -221,7 +221,7 @@ theorem smoothAt_of_isVersalAt_of_agreementLocus (hp : p.IsFiberedInGroupoids)
     refine IsHomLift.of_fac' q _ iyz hyq hzq ?_
     apply Over.OverMorphism.ext
     rw [Over.comp_left, Over.comp_left, Over.eqToHom_left, Over.eqToHom_left]
-    change V.map (p.map iyz) = _
+    show V.map (p.map iyz) = _
     rw [hiyz, Functor.map_comp, Functor.map_comp, eqToHom_map, eqToHom_map]
     rfl
   have hdLift : q.IsHomLift (Over.homMk
@@ -231,7 +231,7 @@ theorem smoothAt_of_isVersalAt_of_agreementLocus (hp : p.IsFiberedInGroupoids)
     apply Over.OverMorphism.ext
     rw [Over.comp_left, Over.comp_left, Over.eqToHom_left, Over.eqToHom_left, eqToHom_refl,
       Category.comp_id]
-    change V.map (p.map d) = _
+    show V.map (p.map d) = _
     rw [hdV]
     rfl
   obtain ⟨b, hb⟩ := IsVersalAt.exists_lift_of_isSmallExtension_of_isHomLift q
@@ -326,12 +326,12 @@ theorem exists_localRetraction_of_isVersalAt (hp : p.IsFiberedInGroupoids) [p.Fa
   obtain ⟨W₀, j₀, hj₀, w₀, hw₀, s, hs, hcompat⟩ :=
     AlgebraicGeometry.exists_openImmersion_section_of_smoothAt π' hr i hi' u₀ hsmooth
   have hW : B.Contains W₀ :=
-    lt_of_le_of_lt (Scheme.size_le_of_isOpenImmersion j₀) (p.obj ξ').left.property
+    lt_of_le_of_lt (Scheme.size_le_of_isOpenImmersion j₀) (p.obj ξ').left.2
   let W : AlgebraicGeometry.BigFppfOver B S hS :=
     Over.mk (ObjectProperty.homMk (X := B.obj hW) (Y := B.obj hS)
       (j₀ ≫ B.inclusion.map (p.obj ξ').hom))
   have hsW : s ≫ π ≫ B.inclusion.map (p.obj x).hom = B.inclusion.map W.hom := by
-    change s ≫ π ≫ _ = j₀ ≫ _
+    show s ≫ π ≫ _ = j₀ ≫ _
     rw [hZS, ← Category.assoc, hs]
   obtain ⟨w, β, cw, hw, hβ, hcw⟩ := hcover W s hsW
   have hcwV : V.map (p.map cw) = eqToHom (congrArg V.obj hw) ≫ j₀ :=

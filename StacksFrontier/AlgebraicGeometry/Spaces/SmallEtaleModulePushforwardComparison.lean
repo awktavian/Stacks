@@ -77,8 +77,6 @@ open Stacks.Sheaves.ToposPullback Stacks.Sheaves.RingedToposModules
 universe u
 
 attribute [local instance] AlgebraicGeometry.Space.isContinuous_smallBaseChange
-attribute [local instance]
-  AlgebraicGeometry.Space.preservesFiniteProducts_smallBaseChange_sheafPushforwardContinuous
 
 namespace Stacks.Sheaves.ToposPullback
 
@@ -148,11 +146,11 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 scheme charts is the restriction, along that base change, of the sheaf of sets underlying the
 module: over an étale chart `V` of `Y` both are the sections of the module over `V ×_Y X`. -/
 theorem moduleSheaf_smallBaseChangeModulePushforward (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (M : Modules.{u, u} B S hS X.obj X.property) :
+    (hf : yoneda.relativelyRepresentable f.hom) (M : Modules.{u, u} B S hS X.1 X.2) :
     Sheaf.moduleSheaf.{u, u, u + 1} (structureRingSheaf B S hS Y)
         ((smallBaseChangeModulePushforward.{u, u} B S hS f hf).obj M) =
       ((smallBaseChange B S hS f hf).sheafPushforwardContinuous (Type u)
-          (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj)).obj
+          (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1)).obj
         (Sheaf.moduleSheaf.{u, u, u + 1} (structureRingSheaf B S hS X) M) :=
   rfl
 
@@ -161,30 +159,28 @@ written out at a module: the transport along the comparison of the direct images
 sets, the identification of the inverse image along base change of charts with restriction, and
 the collapse of the three restrictions of scalars into one. -/
 private theorem modulePushforwardChartIso_hom_app_eq (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (M : Modules.{u, u} B S hS X.obj X.property) :
+    (hf : yoneda.relativelyRepresentable f.hom) (M : Modules.{u, u} B S hS X.1 X.2) :
     (modulePushforwardChartIso B S hS f hf).hom.app M =
       (SheafOfModules.restrictScalars (structureSharp B S hS f)).map
-          (pullbackModuleMapOfNatTrans (SmallEtale.topology B S hS Y.obj)
+          (pullbackModuleMapOfNatTrans (SmallEtale.topology B S hS Y.1)
               (structureRingSheaf B S hS X)
               (smallEtaleDirectImageRanIso B S hS f ≪≫ chartRanIso B S hS f hf).hom
               (chartRingSheafMap B S hS f hf)
-              (ringSheafMap_pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Y.obj)
+              (ringSheafMap_pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Y.1)
                 (structureRingSheaf B S hS X)
                 (smallEtaleDirectImageRanIso B S hS f ≪≫ chartRanIso B S hS f hf).hom) M ≫
             (SheafOfModules.restrictScalars (chartRingSheafMap B S hS f hf)).map
-              ((restrictionModuleIso (SmallEtale.topology B S hS Y.obj)
-                  (SmallEtale.topology B S hS X.obj) (smallBaseChange B S hS f hf)
+              ((restrictionModuleIso (SmallEtale.topology B S hS Y.1)
+                  (SmallEtale.topology B S hS X.1) (smallBaseChange B S hS f hf)
                   (structureRingSheaf B S hS X)).hom.app M)) ≫
         (eqToHom (smallBaseChangeModulePushforward_eq B S hS f hf)).app M :=
   rfl
 
-set_option maxHeartbeats 800000 in
--- the closing `rfl` is a definitional check through the three restrictions of scalars
 /-- The identification of functors which collapses the three restrictions of scalars is the
 identity on underlying sheaves of sets: the scalars being forgotten, the two functors agree on
 the nose, so the `CategoryTheory.eqToHom` it induces is an identity. -/
 private theorem moduleSheafFunctor_map_eqToHom_smallBaseChangeModulePushforward (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (M : Modules.{u, u} B S hS X.obj X.property) :
+    (hf : yoneda.relativelyRepresentable f.hom) (M : Modules.{u, u} B S hS X.1 X.2) :
     (Sheaf.moduleSheafFunctor.{u, u, u + 1} (structureRingSheaf B S hS Y)).map
         ((eqToHom (smallBaseChangeModulePushforward_eq B S hS f hf)).app M) = 𝟙 _ :=
   ((congrArg (Sheaf.moduleSheafFunctor.{u, u, u + 1} (structureRingSheaf B S hS Y)).map
@@ -206,23 +202,23 @@ their own heartbeat budget rather than under the one that the conversions of
 `AlgebraicGeometry.Space.moduleSheafFunctor_map_modulePushforwardChartIso_hom_app` have already
 spent. -/
 private theorem moduleSheafFunctor_map_pullbackModuleMapOfNatTrans_comp_chart (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (M : Modules.{u, u} B S hS X.obj X.property) :
+    (hf : yoneda.relativelyRepresentable f.hom) (M : Modules.{u, u} B S hS X.1 X.2) :
     (Sheaf.moduleSheafFunctor.{u, u, u + 1} (structureRingSheafDirectImage B S hS f)).map
-        (pullbackModuleMapOfNatTrans (SmallEtale.topology B S hS Y.obj)
+        (pullbackModuleMapOfNatTrans (SmallEtale.topology B S hS Y.1)
             (structureRingSheaf B S hS X)
             (smallEtaleDirectImageRanIso B S hS f ≪≫ chartRanIso B S hS f hf).hom
             (chartRingSheafMap B S hS f hf)
-            (ringSheafMap_pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Y.obj)
+            (ringSheafMap_pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Y.1)
               (structureRingSheaf B S hS X)
               (smallEtaleDirectImageRanIso B S hS f ≪≫ chartRanIso B S hS f hf).hom) M ≫
           (SheafOfModules.restrictScalars (chartRingSheafMap B S hS f hf)).map
-            ((restrictionModuleIso (SmallEtale.topology B S hS Y.obj)
-                (SmallEtale.topology B S hS X.obj) (smallBaseChange B S hS f hf)
+            ((restrictionModuleIso (SmallEtale.topology B S hS Y.1)
+                (SmallEtale.topology B S hS X.1) (smallBaseChange B S hS f hf)
                 (structureRingSheaf B S hS X)).hom.app M)) =
       (chartComparison B S hS f hf).hom.app
         (Sheaf.moduleSheaf.{u, u, u + 1} (structureRingSheaf B S hS X) M) :=
   moduleSheafFunctor_map_pullbackModuleMapOfNatTrans_comp
-    (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj)
+    (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1)
     (smallBaseChange B S hS f hf) (structureRingSheaf B S hS X)
     (smallEtaleDirectImageRanIso B S hS f ≪≫ chartRanIso B S hS f hf).hom
     (chartRingSheafMap B S hS f hf) _ M
@@ -234,7 +230,7 @@ the comparison of the direct images of sheaves of sets.**  On underlying sheaves
 direct image along base change of étale scheme charts have the same sections, and the comparison
 only carries the module structure across them. -/
 theorem moduleSheafFunctor_map_modulePushforwardChartIso_hom_app (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (M : Modules.{u, u} B S hS X.obj X.property) :
+    (hf : yoneda.relativelyRepresentable f.hom) (M : Modules.{u, u} B S hS X.1 X.2) :
     (Sheaf.moduleSheafFunctor.{u, u, u + 1} (structureRingSheaf B S hS Y)).map
         ((modulePushforwardChartIso B S hS f hf).hom.app M) =
       (chartComparison B S hS f hf).hom.app
@@ -253,8 +249,8 @@ the sections of the module over the étale scheme charts of `X` above the algebr
 `X ×_Y V`, and the comparison is the projection of that limit to its initial index, the
 base-changed chart `V ×_Y X`. -/
 theorem modulePushforwardChartIso_hom_app_val_app_apply (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (M : Modules.{u, u} B S hS X.obj X.property)
-    (V : SmallEtale B S hS Y.obj)
+    (hf : yoneda.relativelyRepresentable f.hom) (M : Modules.{u, u} B S hS X.1 X.2)
+    (V : SmallEtale B S hS Y.1)
     (m : ((modulePushforward B S hS f).obj M).val.obj (op V)) :
     (((modulePushforwardChartIso B S hS f hf).hom.app M).val.app (op V)).hom m =
       chartRanApp B S hS f hf

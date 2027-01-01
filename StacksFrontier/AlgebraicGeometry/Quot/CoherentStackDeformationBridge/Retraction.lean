@@ -45,6 +45,7 @@ open CategoryTheory CategoryTheory.Limits
 
 attribute [local instance 2000] CategoryTheory.instHasWeakSheafifyOfHasSheafify
 attribute [local instance 6000] IsIso.epi_of_iso IsIso.mono_of_iso
+attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] Abelian.has_kernels Abelian.has_cokernels
 
 universe u
@@ -187,7 +188,7 @@ variable {X₀ X₁ X₂ : AlgebraicSpaces B S hS}
 /-- `y_*x_*M ≅ M` for `x ≫ y = 𝟙` (the comparison of Stacks 03LU and the unit law), in the
 spelling of the morphisms of small étale ringed topoi. -/
 def pushforwardModulesRetractionIsoApp (x : X₀ ⟶ X₁) (y : X₁ ⟶ X₀) (hxy : x ≫ y = 𝟙 X₀)
-    (M : Modules.{u, u} B S hS X₀.obj X₀.property) :
+    (M : Modules.{u, u} B S hS X₀.1 X₀.2) :
     (smallEtaleRingedToposHom B S hS y).pushforwardModules.obj
         ((smallEtaleRingedToposHom B S hS x).pushforwardModules.obj M) ≅ M :=
   (pushforwardModulesCompAt B S hS x y).app M ≪≫
@@ -228,9 +229,7 @@ theorem pushforwardModulesCompAt_assoc_of_eq (a : X₀ ⟶ X₂) (b : X₂ ⟶ X
           (smallEtaleRingedToposHom B S hS x).pushforwardModules.obj M)
           (by rw [← e₁, ← e₂, Category.assoc])) := by
   subst e₁ e₂
-  have h := pushforwardModulesCompAt_assoc B S hS a b c M
-  simp only [eqToHom_refl, Category.comp_id]
-  exact h
+  simpa using pushforwardModulesCompAt_assoc B S hS a b c M
 
 /-- **The comparisons `c_* k_* M ⟶ (𝟙)_* M` and `c₂_* a_* M ⟶ (𝟙)_* M` along a morphism of
 thickenings are compatible** (the associativity coherence of Stacks 03LU): for `a ≫ b = k`,

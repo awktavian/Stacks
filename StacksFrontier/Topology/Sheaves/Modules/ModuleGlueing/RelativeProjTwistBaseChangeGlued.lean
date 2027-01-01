@@ -60,8 +60,6 @@ is one, by `AlgebraicGeometry.Scheme.Modules.isIso_of_isIso_restrictFunctor_map`
   `twistSheafBaseChangePullbackHom_source_le`: the two halves of the nested case.
 * `Stacks.RelativeProj.Situation.localApp_twistSheafBaseChangeRestrictHom_eq_of_nested`: the
   glueing compatibility over a nested pair of indices.
-* `Stacks.RelativeProj.Situation.localApp_twistSheafBaseChangeRestrictHom_eq`: the glueing
-  compatibility over an arbitrary pair of indices.
 * `Stacks.RelativeProj.Situation.existsUnique_twistSheafBaseChangeHom`: **the comparison exists and
   is unique** with the given restriction to every chart.
 * `Stacks.RelativeProj.Situation.isIso_twistSheafBaseChangeHom`: **it is an isomorphism.**
@@ -76,8 +74,8 @@ half already carries in
 Multiplicativity of `θ` — its compatibility with the maps `𝒪(n) ⊗ 𝒪(m) ⟶ 𝒪(n + m)` and with the
 unit, which is what makes the family of `θ n` a homomorphism of `ℤ`-graded algebras rather than a
 family of isomorphisms of modules — is **not** proved, exactly as it is not for clause (3) of Tag
-01N2 in `StacksFrontier/AlgebraicGeometry/Blowup/ProjBaseChangeTwist.lean`. The attribute's note
-says so.
+01N2 in `StacksFrontier/AlgebraicGeometry/Blowup/ProjBaseChangeTwist.lean`. The attribute's note says
+so.
 
 ## References
 
@@ -93,6 +91,8 @@ open Stacks.SheafOfModules Stacks.ProjTwistComparison
 
 universe u
 
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 namespace Stacks.RelativeProj.Situation
 
@@ -108,14 +108,14 @@ two spellings are the same term. -/
 public theorem pullbackIsoOfRestrictIso_comp_twistMap (t : Situation.{u}) (n : ℤ)
     {W W' : t.base.affineOpens} (h : W ≤ W') :
     (Scheme.Modules.pullbackIsoOfRestrictIso (relativeProjChart t W') (twistSheafChartIso t n W')
-          (projInclusionMap t W.val W'.val h W.property W'.property)
+          (projInclusionMap t W.1 W'.1 h W.2 W'.2)
           (relativeProjChart_transition t h).symm).hom
-        ≫ twistMap (gradedSectionRestriction t W.val W'.val h)
-            (irrelevant_le_map_gradedSectionRestriction t W.val W'.val h W.property W'.property) n
+        ≫ twistMap (gradedSectionRestriction t W.1 W'.1 h)
+            (irrelevant_le_map_gradedSectionRestriction t W.1 W'.1 h W.2 W'.2) n
       = (((Scheme.Modules.restrictFunctorIsoPullback (relativeProjChart t W)).app
             (twistSheaf t n)).symm ≪≫ twistSheafChartIso t n W).hom :=
   ((eq_whisker (Scheme.Modules.pullbackIsoOfRestrictIso_hom (relativeProjChart t W')
-        (twistSheafChartIso t n W') (projInclusionMap t W.val W'.val h W.property W'.property)
+        (twistSheafChartIso t n W') (projInclusionMap t W.1 W'.1 h W.2 W'.2)
         (relativeProjChart_transition t h).symm) _).trans
       (((Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _))).trans
         (eq_whisker (Scheme.Modules.pullbackCongr_symm_hom_app
@@ -127,11 +127,11 @@ which is the one the base-change chart members are written with. -/
 public theorem pullbackIsoOfRestrictIso_comp_twistMap_projMap (t : Situation.{u}) (n : ℤ)
     {W W' : t.base.affineOpens} (h : W ≤ W') :
     (Scheme.Modules.pullbackIsoOfRestrictIso (relativeProjChart t W') (twistSheafChartIso t n W')
-          (AlgebraicGeometry.Proj.map (gradedSectionRestriction t W.val W'.val h)
-            (irrelevant_le_map_gradedSectionRestriction t W.val W'.val h W.property W'.property))
+          (AlgebraicGeometry.Proj.map (gradedSectionRestriction t W.1 W'.1 h)
+            (irrelevant_le_map_gradedSectionRestriction t W.1 W'.1 h W.2 W'.2))
           (projMap_comp_relativeProjChart h).symm).hom
-        ≫ twistMap (gradedSectionRestriction t W.val W'.val h)
-            (irrelevant_le_map_gradedSectionRestriction t W.val W'.val h W.property W'.property) n
+        ≫ twistMap (gradedSectionRestriction t W.1 W'.1 h)
+            (irrelevant_le_map_gradedSectionRestriction t W.1 W'.1 h W.2 W'.2) n
       = (((Scheme.Modules.restrictFunctorIsoPullback (relativeProjChart t W)).app
             (twistSheaf t n)).symm ≪≫ twistSheafChartIso t n W).hom :=
   pullbackIsoOfRestrictIso_comp_twistMap t n h
@@ -144,7 +144,7 @@ variable {s s' : Situation.{u}} (g : s'.base ⟶ s.base)
 /-- `Stacks.RelativeProj.Situation.twistSheafPullbackChartIso` is the chart description of the
 inverse image of `𝒪(n)` along the chart. True by unfolding the two definitions. -/
 public theorem twistSheafPullbackChartIso_eq {T : Scheme.{u}} (W : s.base.affineOpens)
-    (b : T ⟶ AlgebraicGeometry.Proj (s.sectionRingGrading W.val)) {hm : T ⟶ relativeProj s}
+    (b : T ⟶ AlgebraicGeometry.Proj (s.sectionRingGrading W.1)) {hm : T ⟶ relativeProj s}
     (hfac : hm = b ≫ relativeProjChart s W) :
     twistSheafPullbackChartIso s n W b hfac
       = Scheme.Modules.pullbackIsoOfRestrictIso (relativeProjChart s W)
@@ -156,7 +156,7 @@ public theorem twistSheafPullbackChartIso_eq {T : Scheme.{u}} (W : s.base.affine
 section TargetLe
 
 variable {W₁ W₂ : s.base.affineOpens} (h₁₂ : W₁ ≤ W₂) (W' : s'.base.affineOpens)
-  (h₁ : W'.val ≤ g ⁻¹ᵁ W₁.val) (h₂ : W'.val ≤ g ⁻¹ᵁ W₂.val)
+  (h₁ : W'.1 ≤ g ⁻¹ᵁ W₁.1) (h₂ : W'.1 ≤ g ⁻¹ᵁ W₂.1)
 
 include h₁₂ in
 /-- **The chart component of `θ n` does not change when the affine open of `S` is shrunk.** For a
@@ -166,32 +166,32 @@ chart over `W₁` and comparing.
 
 This is `Stacks.ProjTwistComparison.twistMap_comp_pullbackChartDesc` for the two charts of `S`
 over `W₁ ≤ W₂`: the chart-refinement law of the glueing of `𝒪(n)` is
-`Stacks.RelativeProj.Situation.pullbackIsoOfRestrictIso_comp_twistMap_projMap`, the spelling the
-generic lemma is stated at, and the factorization of the graded base change is
+`Stacks.RelativeProj.Situation.pullbackIsoOfRestrictIso_comp_twistMap`, and the factorization of
+the graded base change is
 `Stacks.RelativeProj.Situation.gradedBaseChange_comp_gradedRestrict`.
 
 The chart of `Proj_{S'}(𝒜')` does not enter: both sides are morphisms out of the inverse image of
 `𝒪(n)` along the one morphism `hm`. -/
 public theorem twistChartBaseChangeHom_comp_eq_of_target_le
-    {hm : AlgebraicGeometry.Proj (s'.sectionRingGrading W'.val) ⟶ relativeProj s}
+    {hm : AlgebraicGeometry.Proj (s'.sectionRingGrading W'.1) ⟶ relativeProj s}
     (hfac₁ : hm = baseChangeChart g Φ hΦ W₁ W' h₁ ≫ relativeProjChart s W₁)
     (hfac₂ : hm = baseChangeChart g Φ hΦ W₂ W' h₂ ≫ relativeProjChart s W₂) :
     (Scheme.Modules.pullbackIsoOfRestrictIso (relativeProjChart s W₂)
           (twistSheafChartIso s n W₂) (baseChangeChart g Φ hΦ W₂ W' h₂) hfac₂).hom
-        ≫ twistMap (gradedBaseChange g Φ W₂.val W'.val h₂)
+        ≫ twistMap (gradedBaseChange g Φ W₂.1 W'.1 h₂)
             (irrelevant_le_gradedBaseChange g Φ W₂ W' h₂ hΦ) n
       = (Scheme.Modules.pullbackIsoOfRestrictIso (relativeProjChart s W₁)
             (twistSheafChartIso s n W₁) (baseChangeChart g Φ hΦ W₁ W' h₁) hfac₁).hom
-        ≫ twistMap (gradedBaseChange g Φ W₁.val W'.val h₁)
+        ≫ twistMap (gradedBaseChange g Φ W₁.1 W'.1 h₁)
             (irrelevant_le_gradedBaseChange g Φ W₁ W' h₁ hΦ) n :=
-  twistMap_comp_pullbackChartDesc (gradedSectionRestriction s W₁.val W₂.val h₁₂)
-    (irrelevant_le_map_gradedSectionRestriction s W₁.val W₂.val h₁₂ W₁.property W₂.property)
-    (gradedBaseChange g Φ W₁.val W'.val h₁) (irrelevant_le_gradedBaseChange g Φ W₁ W' h₁ hΦ)
+  twistMap_comp_pullbackChartDesc (gradedSectionRestriction s W₁.1 W₂.1 h₁₂)
+    (irrelevant_le_map_gradedSectionRestriction s W₁.1 W₂.1 h₁₂ W₁.2 W₂.2)
+    (gradedBaseChange g Φ W₁.1 W'.1 h₁) (irrelevant_le_gradedBaseChange g Φ W₁ W' h₁ hΦ)
     (irrelevant_le_gradedBaseChange g Φ W₂ W' h₂ hΦ) n
     (relativeProjChart s W₂) (twistSheafChartIso s n W₂)
-    (projMap_comp_relativeProjChart h₁₂).symm (twistSheafChartIso s n W₁)
-    (pullbackIsoOfRestrictIso_comp_twistMap_projMap s n h₁₂) hfac₂ hfac₁
-    (gradedBaseChange_comp_gradedRestrict g Φ h₁₂ W'.val h₁ h₂).symm
+    (relativeProjChart_transition s h₁₂).symm (twistSheafChartIso s n W₁)
+    (pullbackIsoOfRestrictIso_comp_twistMap s n h₁₂) hfac₂ hfac₁
+    (gradedBaseChange_comp_gradedRestrict g Φ h₁₂ W'.1 h₁ h₂).symm
 
 include h₁₂ in
 /-- **The chart component of `θ n` does not change when the affine open of `S` is shrunk**, in the
@@ -204,7 +204,7 @@ public theorem baseChangeTwistMember_target_le :
         ≫ (Scheme.Modules.pullbackIsoOfRestrictIso (relativeProjChart s W₂)
               (twistSheafChartIso s n W₂) (baseChangeChart g Φ hΦ W₂ W' h₂)
               (relativeProjChart_comp_projMap g Φ hΦ W₂ W' h₂)).hom
-        ≫ twistMap (gradedBaseChange g Φ W₂.val W'.val h₂)
+        ≫ twistMap (gradedBaseChange g Φ W₂.1 W'.1 h₂)
             (irrelevant_le_gradedBaseChange g Φ W₂ W' h₂ hΦ) n
         ≫ (((Scheme.Modules.restrictFunctorIsoPullback
               (relativeProjChart s' W')).app (twistSheaf s' n)).symm
@@ -214,7 +214,7 @@ public theorem baseChangeTwistMember_target_le :
         ≫ (Scheme.Modules.pullbackIsoOfRestrictIso (relativeProjChart s W₁)
               (twistSheafChartIso s n W₁) (baseChangeChart g Φ hΦ W₁ W' h₁)
               (relativeProjChart_comp_projMap g Φ hΦ W₁ W' h₁)).hom
-        ≫ twistMap (gradedBaseChange g Φ W₁.val W'.val h₁)
+        ≫ twistMap (gradedBaseChange g Φ W₁.1 W'.1 h₁)
             (irrelevant_le_gradedBaseChange g Φ W₁ W' h₁ hΦ) n
         ≫ (((Scheme.Modules.restrictFunctorIsoPullback
               (relativeProjChart s' W')).app (twistSheaf s' n)).symm
@@ -232,77 +232,52 @@ end TargetLe
 
 /-- **The chart component of `θ n` as a morphism of inverse images** along the chart, rather than
 of the restrictions. This is the `ofPullback` preimage of
-`Stacks.RelativeProj.Situation.twistSheafBaseChangeRestrictHom`.
-
-It is written through `Stacks.AlgebraicGeometry.ModuleHomGlue.comp₃ToPullback`, as
-`Stacks.RelativeProj.Situation.moduleSheafBaseChangePullbackHom` is: the kernel then compares it
-with `twistSheafBaseChangeRestrictHom` factor by factor rather than by evaluating the two
-composites. -/
+`Stacks.RelativeProj.Situation.twistSheafBaseChangeRestrictHom`. -/
 public def twistSheafBaseChangePullbackHom (p : (baseChangeCover g).I₀) :
-    (Scheme.Modules.pullback (relativeProjChart s' p.val.1)).obj
+    (Scheme.Modules.pullback (relativeProjChart s' p.1.1)).obj
         ((Scheme.Modules.pullback (relativeProjBaseChange g Φ hΦ)).obj (twistSheaf s n))
-      ⟶ (Scheme.Modules.pullback (relativeProjChart s' p.val.1)).obj (twistSheaf s' n) :=
-  comp₃ToPullback (relativeProjChart s' p.val.1)
-    ((Scheme.Modules.pullbackComp (relativeProjChart s' p.val.1)
+      ⟶ (Scheme.Modules.pullback (relativeProjChart s' p.1.1)).obj (twistSheaf s' n) :=
+  ((Scheme.Modules.pullbackComp (relativeProjChart s' p.1.1)
         (relativeProjBaseChange g Φ hΦ)).app (twistSheaf s n)).hom
-    (twistSheafBaseChangeChartHom g Φ hΦ n p) (twistSheafChartIso s' n p.val.1).inv
+    ≫ twistSheafBaseChangeChartHom g Φ hΦ n p
+    ≫ (twistSheafChartIso s' n p.1.1).inv
+    ≫ (Scheme.Modules.restrictFunctorIsoPullback
+        (relativeProjChart s' p.1.1)).hom.app (twistSheaf s' n)
 
-/-- The chart component on the restrictions is the `ofPullback` of the one on inverse images: the
-two appearances of `AlgebraicGeometry.Scheme.Modules.restrictFunctorIsoPullback` at `𝒪(n)` on `S'`
-cancel, by
-`Stacks.AlgebraicGeometry.ModuleHomGlue.restrictFunctorIsoPullback_app_hom_comp_eq_ofPullback`. -/
+/-- The chart component on the restrictions is the `ofPullback` of the one on inverse images. -/
 public theorem twistSheafBaseChangeRestrictHom_eq_ofPullback (p : (baseChangeCover g).I₀) :
     twistSheafBaseChangeRestrictHom g Φ hΦ n p
-      = ofPullback (relativeProjChart s' p.val.1)
-          (twistSheafBaseChangePullbackHom g Φ hΦ n p) :=
-  restrictFunctorIsoPullback_app_hom_comp_eq_ofPullback _ _ _ _
-
-/-- **The chart component of `θ n` at the spelling the generic nested lemma is stated at**, with
-`AlgebraicGeometry.Scheme.Modules.pullbackIsoOfRestrictIso` for the identification of the inverse
-image with the chart sheaf, which is the value of its first factor. The factors are read off the
-defining equation of `Stacks.RelativeProj.Situation.twistSheafBaseChangeChartHom`. -/
-public theorem twistSheafBaseChangeChartHom_eq (p : (baseChangeCover g).I₀) :
-    twistSheafBaseChangeChartHom g Φ hΦ n p
-      = (Scheme.Modules.pullbackIsoOfRestrictIso (relativeProjChart s p.val.2)
-              (twistSheafChartIso s n p.val.2) (baseChangeChart g Φ hΦ p.val.2 p.val.1 p.property)
-              (relativeProjChart_comp_projMap g Φ hΦ p.val.2 p.val.1 p.property)).hom
-        ≫ twistMap (gradedBaseChange g Φ p.val.2.val p.val.1.val p.property)
-            (irrelevant_le_gradedBaseChange g Φ p.val.2 p.val.1 p.property hΦ) n :=
-  eq_hom_comp_of_eq (twistSheafBaseChangeChartHom.eq_1 g Φ hΦ n p) rfl rfl
+      = ofPullback (relativeProjChart s' p.1.1)
+          (twistSheafBaseChangePullbackHom g Φ hΦ n p) := by
+  simp only [ofPullback, twistSheafBaseChangePullbackHom, twistSheafBaseChangeRestrictHom,
+    Category.assoc, Iso.hom_inv_id_app, Category.comp_id, Iso.app_hom]
 
 /-- **The chart component on inverse images, in the shape the generic nested lemma is stated
-at.** The chart component is `Stacks.AlgebraicGeometry.ModuleHomGlue.comp₃ToPullback` of three
-factors; the first is the component of `AlgebraicGeometry.Scheme.Modules.pullbackComp` read
-through `CategoryTheory.Iso.app_hom`, and the second splits into two by
-`twistSheafBaseChangeChartHom_eq`.
+at.** The two differ by the bracketing of the middle factors, so one associativity step is the
+whole proof.
 
 The index of the chart cover is a *variable* here, and the pair of affine opens appears only
 through its projections; against a variable the projections are inert. -/
 public theorem twistSheafBaseChangePullbackHom_eq (p : (baseChangeCover g).I₀) :
     twistSheafBaseChangePullbackHom g Φ hΦ n p
-      = (Scheme.Modules.pullbackComp (relativeProjChart s' p.val.1)
+      = (Scheme.Modules.pullbackComp (relativeProjChart s' p.1.1)
             (relativeProjBaseChange g Φ hΦ)).hom.app (twistSheaf s n)
-        ≫ (Scheme.Modules.pullbackIsoOfRestrictIso (relativeProjChart s p.val.2)
-              (twistSheafChartIso s n p.val.2) (baseChangeChart g Φ hΦ p.val.2 p.val.1 p.property)
-              (relativeProjChart_comp_projMap g Φ hΦ p.val.2 p.val.1 p.property)).hom
-        ≫ twistMap (gradedBaseChange g Φ p.val.2.val p.val.1.val p.property)
-            (irrelevant_le_gradedBaseChange g Φ p.val.2 p.val.1 p.property hΦ) n
+        ≫ (Scheme.Modules.pullbackIsoOfRestrictIso (relativeProjChart s p.1.2)
+              (twistSheafChartIso s n p.1.2) (baseChangeChart g Φ hΦ p.1.2 p.1.1 p.2)
+              (relativeProjChart_comp_projMap g Φ hΦ p.1.2 p.1.1 p.2)).hom
+        ≫ twistMap (gradedBaseChange g Φ p.1.2.1 p.1.1.1 p.2)
+            (irrelevant_le_gradedBaseChange g Φ p.1.2 p.1.1 p.2 hΦ) n
         ≫ (((Scheme.Modules.restrictFunctorIsoPullback
-              (relativeProjChart s' p.val.1)).app (twistSheaf s' n)).symm
-            ≪≫ twistSheafChartIso s' n p.val.1).inv :=
-  -- The chart, the chart identification and the first factor are given explicitly, so that the
-  -- implicit arguments are read off this statement rather than off the definition's value.
-  comp₃ToPullback_inv_eq (relativeProjChart s' p.val.1) (twistSheafChartIso s' n p.val.1)
-    (Iso.app_hom (Scheme.Modules.pullbackComp (relativeProjChart s' p.val.1)
-      (relativeProjBaseChange g Φ hΦ)) (twistSheaf s n))
-    (twistSheafBaseChangeChartHom_eq g Φ hΦ n p)
+              (relativeProjChart s' p.1.1)).app (twistSheaf s' n)).symm
+            ≪≫ twistSheafChartIso s' n p.1.1).inv :=
+  whisker_eq _ (Category.assoc _ _ _)
 
 /-! ### Shrinking the affine open of `S'` -/
 
 section SourceLe
 
 variable (W : s.base.affineOpens) {W₁' W₂' : s'.base.affineOpens} (h' : W₁' ≤ W₂')
-  (h₂ : W₂'.val ≤ g ⁻¹ᵁ W.val) (h₁ : W₁'.val ≤ g ⁻¹ᵁ W.val)
+  (h₂ : W₂'.1 ≤ g ⁻¹ᵁ W.1) (h₁ : W₁'.1 ≤ g ⁻¹ᵁ W.1)
 
 /-- **The chart component of `θ n` over `(W, W₁')` is the inverse image of the one over
 `(W, W₂')`** along the comparison morphism of the charts of `s'` attached to `W₁' ≤ W₂'`, for two
@@ -322,29 +297,26 @@ public theorem twistSheafBaseChangePullbackHom_source_le :
     (Scheme.Modules.pullbackCongr (projMap_comp_relativeProjChart h')).inv.app
           ((Scheme.Modules.pullback (relativeProjBaseChange g Φ hΦ)).obj (twistSheaf s n))
         ≫ (Scheme.Modules.pullbackComp
-              (AlgebraicGeometry.Proj.map (gradedSectionRestriction s' W₁'.val W₂'.val h')
-                (irrelevant_le_map_gradedSectionRestriction s' W₁'.val W₂'.val h' W₁'.property
-                    W₂'.property))
+              (AlgebraicGeometry.Proj.map (gradedSectionRestriction s' W₁'.1 W₂'.1 h')
+                (irrelevant_le_map_gradedSectionRestriction s' W₁'.1 W₂'.1 h' W₁'.2 W₂'.2))
               (relativeProjChart s' W₂')).inv.app
             ((Scheme.Modules.pullback (relativeProjBaseChange g Φ hΦ)).obj (twistSheaf s n))
         ≫ (Scheme.Modules.pullback
-              (AlgebraicGeometry.Proj.map (gradedSectionRestriction s' W₁'.val W₂'.val h')
-                (irrelevant_le_map_gradedSectionRestriction s' W₁'.val W₂'.val h' W₁'.property
-                    W₂'.property))).map
+              (AlgebraicGeometry.Proj.map (gradedSectionRestriction s' W₁'.1 W₂'.1 h')
+                (irrelevant_le_map_gradedSectionRestriction s' W₁'.1 W₂'.1 h' W₁'.2 W₂'.2))).map
             ((Scheme.Modules.pullbackComp (relativeProjChart s' W₂')
                   (relativeProjBaseChange g Φ hΦ)).hom.app (twistSheaf s n)
               ≫ (Scheme.Modules.pullbackIsoOfRestrictIso (relativeProjChart s W)
                     (twistSheafChartIso s n W) (baseChangeChart g Φ hΦ W W₂' h₂)
                     (relativeProjChart_comp_projMap g Φ hΦ W W₂' h₂)).hom
-              ≫ twistMap (gradedBaseChange g Φ W.val W₂'.val h₂)
+              ≫ twistMap (gradedBaseChange g Φ W.1 W₂'.1 h₂)
                   (irrelevant_le_gradedBaseChange g Φ W W₂' h₂ hΦ) n
               ≫ (((Scheme.Modules.restrictFunctorIsoPullback
                     (relativeProjChart s' W₂')).app (twistSheaf s' n)).symm
                   ≪≫ twistSheafChartIso s' n W₂').inv)
         ≫ (Scheme.Modules.pullbackComp
-              (AlgebraicGeometry.Proj.map (gradedSectionRestriction s' W₁'.val W₂'.val h')
-                (irrelevant_le_map_gradedSectionRestriction s' W₁'.val W₂'.val h' W₁'.property
-                    W₂'.property))
+              (AlgebraicGeometry.Proj.map (gradedSectionRestriction s' W₁'.1 W₂'.1 h')
+                (irrelevant_le_map_gradedSectionRestriction s' W₁'.1 W₂'.1 h' W₁'.2 W₂'.2))
               (relativeProjChart s' W₂')).hom.app (twistSheaf s' n)
         ≫ (Scheme.Modules.pullbackCongr
               (projMap_comp_relativeProjChart h')).hom.app (twistSheaf s' n)
@@ -353,15 +325,15 @@ public theorem twistSheafBaseChangePullbackHom_source_le :
         ≫ (Scheme.Modules.pullbackIsoOfRestrictIso (relativeProjChart s W)
               (twistSheafChartIso s n W) (baseChangeChart g Φ hΦ W W₁' h₁)
               (relativeProjChart_comp_projMap g Φ hΦ W W₁' h₁)).hom
-        ≫ twistMap (gradedBaseChange g Φ W.val W₁'.val h₁)
+        ≫ twistMap (gradedBaseChange g Φ W.1 W₁'.1 h₁)
             (irrelevant_le_gradedBaseChange g Φ W W₁' h₁ hΦ) n
         ≫ (((Scheme.Modules.restrictFunctorIsoPullback
               (relativeProjChart s' W₁')).app (twistSheaf s' n)).symm
             ≪≫ twistSheafChartIso s' n W₁').inv :=
   twistMap_chartMember_pullback_eq
-    (gradedBaseChange g Φ W.val W₂'.val h₂) (irrelevant_le_gradedBaseChange g Φ W W₂' h₂ hΦ)
-    (gradedSectionRestriction s' W₁'.val W₂'.val h')
-    (irrelevant_le_map_gradedSectionRestriction s' W₁'.val W₂'.val h' W₁'.property W₂'.property)
+    (gradedBaseChange g Φ W.1 W₂'.1 h₂) (irrelevant_le_gradedBaseChange g Φ W W₂' h₂ hΦ)
+    (gradedSectionRestriction s' W₁'.1 W₂'.1 h')
+    (irrelevant_le_map_gradedSectionRestriction s' W₁'.1 W₂'.1 h' W₁'.2 W₂'.2)
     (irrelevant_le_gradedBaseChange g Φ W W₁' h₁ hΦ) n
     (relativeProjBaseChange g Φ hΦ) (relativeProjChart s W) (twistSheafChartIso s n W)
     (relativeProjChart s' W₂') (twistSheafChartIso s' n W₂')
@@ -369,7 +341,7 @@ public theorem twistSheafBaseChangePullbackHom_source_le :
     (relativeProjChart_comp_projMap g Φ hΦ W W₂' h₂)
     (relativeProjChart_comp_projMap g Φ hΦ W W₁' h₁)
     (pullbackIsoOfRestrictIso_comp_twistMap_projMap s' n h')
-    (gradedRestrict_comp_gradedBaseChange g Φ W.val h' h₂ h₁).symm
+    (gradedRestrict_comp_gradedBaseChange g Φ W.1 h' h₂ h₁).symm
 
 end SourceLe
 
@@ -386,83 +358,64 @@ of `S` of `p`: `twistSheafBaseChangePullbackHom_source_le` shrinks the open of `
 public theorem localApp_twistSheafBaseChangeRestrictHom_eq_of_nested
     {p q : (baseChangeCover g).I₀} (hpq : q ≤ p)
     {V : (relativeProj s').Opens}
-    {U₁ : (AlgebraicGeometry.Proj (s'.sectionRingGrading p.val.1.val)).Opens}
-    {U₂ : (AlgebraicGeometry.Proj (s'.sectionRingGrading q.val.1.val)).Opens}
-    (e₁ : relativeProjChart s' p.val.1 ''ᵁ U₁ = V)
-    (e₂ : relativeProjChart s' q.val.1 ''ᵁ U₂ = V) :
-    localApp (relativeProjChart s' p.val.1)
+    {U₁ : (AlgebraicGeometry.Proj (s'.sectionRingGrading p.1.1.1)).Opens}
+    {U₂ : (AlgebraicGeometry.Proj (s'.sectionRingGrading q.1.1.1)).Opens}
+    (e₁ : relativeProjChart s' p.1.1 ''ᵁ U₁ = V)
+    (e₂ : relativeProjChart s' q.1.1 ''ᵁ U₂ = V) :
+    localApp (relativeProjChart s' p.1.1)
         (twistSheafBaseChangeRestrictHom g Φ hΦ n p) e₁
-      = localApp (relativeProjChart s' q.val.1)
+      = localApp (relativeProjChart s' q.1.1)
         (twistSheafBaseChangeRestrictHom g Φ hΦ n q) e₂ := by
-  have hle : q.val.1.val ≤ g ⁻¹ᵁ p.val.2.val := le_trans hpq.1 p.property
+  have hle : q.1.1.1 ≤ g ⁻¹ᵁ p.1.2.1 := le_trans hpq.1 p.2
   have : IsOpenImmersion (AlgebraicGeometry.Proj.map
-      (gradedSectionRestriction s' q.val.1.val p.val.1.val hpq.1)
-      (irrelevant_le_map_gradedSectionRestriction s' q.val.1.val p.val.1.val hpq.1
-        q.val.1.property p.val.1.property)) :=
+      (gradedSectionRestriction s' q.1.1.1 p.1.1.1 hpq.1)
+      (irrelevant_le_map_gradedSectionRestriction s' q.1.1.1 p.1.1.1 hpq.1 q.1.1.2 p.1.1.2)) :=
     projInclusionMap_eq_projMap (t := s') hpq.1 ▸
-      isOpenImmersion_projInclusionMap s' hpq.1 q.val.1.property p.val.1.property
+      isOpenImmersion_projInclusionMap s' hpq.1 q.1.1.2 p.1.1.2
   rw [twistSheafBaseChangeRestrictHom_eq_ofPullback,
     twistSheafBaseChangeRestrictHom_eq_ofPullback,
     twistSheafBaseChangePullbackHom_eq, twistSheafBaseChangePullbackHom_eq,
-    ← baseChangeTwistMember_target_le g Φ hΦ n hpq.2 q.val.1 q.property hle]
+    ← baseChangeTwistMember_target_le g Φ hΦ n hpq.2 q.1.1 q.2 hle]
   exact localApp_ofPullback_eq _ _ (projMap_comp_relativeProjChart hpq.1) _ _
-    (twistSheafBaseChangePullbackHom_source_le g Φ hΦ n p.val.2 hpq.1 p.property hle) e₁ e₂
-
-/-- **The glueing compatibility of the chart components of `θ n` over an arbitrary pair of
-indices**: the nested case `localApp_twistSheafBaseChangeRestrictHom_eq_of_nested`, through
-`localApp_baseChangeCover_eq_of_nested`. -/
-public theorem localApp_twistSheafBaseChangeRestrictHom_eq (p q : (baseChangeCover g).I₀)
-    (U₁ : (AlgebraicGeometry.Proj (s'.sectionRingGrading p.val.1.val)).Opens)
-    (U₂ : (AlgebraicGeometry.Proj (s'.sectionRingGrading q.val.1.val)).Opens)
-    (V : (relativeProj s').Opens) (e₁ : relativeProjChart s' p.val.1 ''ᵁ U₁ = V)
-    (e₂ : relativeProjChart s' q.val.1 ''ᵁ U₂ = V) :
-    localApp (relativeProjChart s' p.val.1) (twistSheafBaseChangeRestrictHom g Φ hΦ n p) e₁
-      = localApp (relativeProjChart s' q.val.1) (twistSheafBaseChangeRestrictHom g Φ hΦ n q) e₂ :=
-  localApp_baseChangeCover_eq_of_nested g (twistSheafBaseChangeRestrictHom g Φ hΦ n)
-    (fun _ _ hab _ _ _ f₁ f₂ =>
-      localApp_twistSheafBaseChangeRestrictHom_eq_of_nested g Φ hΦ n hab f₁ f₂)
-    p q U₁ U₂ V e₁ e₂
+    (twistSheafBaseChangePullbackHom_source_le g Φ hΦ n p.1.2 hpq.1 p.2 hle) e₁ e₂
 
 /-- **The degree-`n` part of Tag 01O3's `θ` exists and is unique** with the given restriction to
 every chart of the base-change cover.
 
 This is `Stacks.AlgebraicGeometry.ModuleHomGlue.existsUnique_hom_of_restrict_cover` for the chart
 cover `Stacks.RelativeProj.Situation.baseChangeCover`: the charts cover by
-`iSup_image_top_baseChangeCover`, and two components agree over an arbitrary pair of indices by
-`localApp_twistSheafBaseChangeRestrictHom_eq`. -/
+`iSup_image_top_baseChangeCover`, and the compatibility of two components over an arbitrary pair
+of indices is `localApp_baseChangeCover_eq_of_nested` applied to the nested case. -/
 public theorem existsUnique_twistSheafBaseChangeHom :
     ∃! α : (Scheme.Modules.pullback (relativeProjBaseChange g Φ hΦ)).obj (twistSheaf s n) ⟶
         twistSheaf s' n,
       ∀ p : (baseChangeCover g).I₀,
-        (Scheme.Modules.restrictFunctor (relativeProjChart s' p.val.1)).map α
+        (Scheme.Modules.restrictFunctor (relativeProjChart s' p.1.1)).map α
           = twistSheafBaseChangeRestrictHom g Φ hΦ n p :=
   existsUnique_hom_of_restrict_cover
-    (fun p : (baseChangeCover g).I₀ => relativeProjChart s' p.val.1)
+    (fun p : (baseChangeCover g).I₀ => relativeProjChart s' p.1.1)
     (iSup_image_top_baseChangeCover g) (twistSheafBaseChangeRestrictHom g Φ hΦ n)
-    (localApp_twistSheafBaseChangeRestrictHom_eq g Φ hΦ n)
+    (fun p q U₁ U₂ V e₁ e₂ =>
+      localApp_baseChangeCover_eq_of_nested g (twistSheafBaseChangeRestrictHom g Φ hΦ n)
+        (fun _ _ hab _ _ _ f₁ f₂ =>
+          localApp_twistSheafBaseChangeRestrictHom_eq_of_nested g Φ hΦ n hab f₁ f₂)
+        p q U₁ U₂ V e₁ e₂)
 
 /-- **The degree-`n` comparison of Tag 01O3's `θ`**, `r^* 𝒪_{Proj_S(𝒜)}(n) ⟶
-𝒪_{Proj_{S'}(𝒜')}(n)`, glued from the chart components by
-`Stacks.AlgebraicGeometry.ModuleHomGlue.homOfRestrictCover`. Its defining property is
+𝒪_{Proj_{S'}(𝒜')}(n)`, glued from the chart components. Its defining property is
 `Stacks.RelativeProj.Situation.restrictFunctor_map_twistSheafBaseChangeHom`. -/
 public def twistSheafBaseChangeHom :
     (Scheme.Modules.pullback (relativeProjBaseChange g Φ hΦ)).obj (twistSheaf s n) ⟶
       twistSheaf s' n :=
-  -- The compatibility is the named lemma rather than a proof term: written out here, it makes the
-  -- definition take more than three times as long to check.
-  homOfRestrictCover (fun p : (baseChangeCover g).I₀ => relativeProjChart s' p.val.1)
-    (iSup_image_top_baseChangeCover g) (twistSheafBaseChangeRestrictHom g Φ hΦ n)
-    (localApp_twistSheafBaseChangeRestrictHom_eq g Φ hΦ n)
+  (existsUnique_twistSheafBaseChangeHom g Φ hΦ n).exists.choose
 
 /-- The comparison restricts on the chart over an index of the base-change cover to the chart
 component built there. -/
 public theorem restrictFunctor_map_twistSheafBaseChangeHom (p : (baseChangeCover g).I₀) :
-    (Scheme.Modules.restrictFunctor (relativeProjChart s' p.val.1)).map
+    (Scheme.Modules.restrictFunctor (relativeProjChart s' p.1.1)).map
         (twistSheafBaseChangeHom g Φ hΦ n)
       = twistSheafBaseChangeRestrictHom g Φ hΦ n p :=
-  restrictFunctor_map_homOfRestrictCover
-    (fun p : (baseChangeCover g).I₀ => relativeProjChart s' p.val.1) _
-    (twistSheafBaseChangeRestrictHom g Φ hΦ n) _ p
+  (existsUnique_twistSheafBaseChangeHom g Φ hΦ n).exists.choose_spec p
 
 /-! ### The comparison is an isomorphism -/
 
@@ -473,7 +426,7 @@ comparison is the chart component, an isomorphism by
 public instance isIso_twistSheafBaseChangeHom :
     IsIso (twistSheafBaseChangeHom g Φ hΦ n) := by
   refine Scheme.Modules.isIso_of_isIso_restrictFunctor_map _
-    (fun p : (baseChangeCover g).I₀ => relativeProjChart s' p.val.1)
+    (fun p : (baseChangeCover g).I₀ => relativeProjChart s' p.1.1)
     (fun x => ⟨(baseChangeCover g).idx x, (baseChangeCover g).covers x⟩) fun p => ?_
   rw [restrictFunctor_map_twistSheafBaseChangeHom]
   infer_instance

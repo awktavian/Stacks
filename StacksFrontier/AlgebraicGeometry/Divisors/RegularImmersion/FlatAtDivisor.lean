@@ -86,7 +86,7 @@ theorem stalkMap_ker_localized
   let q := hV.primeIdealOf ⟨x, hx⟩
   let g := (f.appLE U V hVU).hom
   have hcomap : p.asIdeal = Ideal.comap g q.asIdeal :=
-    congr($(IsAffineOpen.comap_primeIdealOf_appLE U hU V hV hVU hx).asIdeal).symm
+    congr($(IsAffineOpen.comap_primeIdealOf_appLE U hU V hV hVU hx).1).symm
   let loc := Localization.localRingHom p.asIdeal q.asIdeal g hcomap
   let hArrow := IsAffineOpen.arrowStalkMapIso f U hU V hV hVU hx
   let e₁ := (asIso hArrow.hom.left).commRingCatIsoToRingEquiv
@@ -106,7 +106,7 @@ theorem stalkMap_ker_localized
     constructor
     · rintro ⟨a, ha, rfl⟩
       rw [RingHom.mem_ker] at ha ⊢
-      change loc (e₁ a) = 0
+      show loc (e₁ a) = 0
       rw [hcomm a, ha, map_zero]
     · intro hz
       obtain ⟨a, rfl⟩ := e₁.surjective z
@@ -139,7 +139,7 @@ theorem stalk_ker_eq_of_affine_target
     simpa [g, V, hVU, Scheme.Hom.appLE] using f.app_surjective U hU
   have hcomap : (hU.primeIdealOf ⟨f x, hx⟩).asIdeal =
       Ideal.comap g (hV.primeIdealOf ⟨x, hxV⟩).asIdeal :=
-    congr($(IsAffineOpen.comap_primeIdealOf_appLE U hU V hV hVU hxV).asIdeal).symm
+    congr($(IsAffineOpen.comap_primeIdealOf_appLE U hU V hV hVU hxV).1).symm
   let p := hU.primeIdealOf ⟨f x, hx⟩
   let _ : Algebra Γ(Y, U) (Y.presheaf.stalk (f x)) :=
     Y.presheaf.algebra_section_stalk ⟨f x, hx⟩
@@ -150,10 +150,10 @@ theorem stalk_ker_eq_of_affine_target
   have hring : e₁.toRingHom.comp (Y.presheaf.germ U (f x) hx).hom =
       algebraMap Γ(Y, U) (Localization.AtPrime p.asIdeal) := by
     ext s
-    change (IsLocalization.algEquiv p.asIdeal.primeCompl
+    show (IsLocalization.algEquiv p.asIdeal.primeCompl
       (Y.presheaf.stalk (f x)) (Localization.AtPrime p.asIdeal)).toRingEquiv
         ((Y.presheaf.germ U (f x) hx).hom s) = _
-    change (IsLocalization.algEquiv p.asIdeal.primeCompl
+    show (IsLocalization.algEquiv p.asIdeal.primeCompl
       (Y.presheaf.stalk (f x)) (Localization.AtPrime p.asIdeal)).toRingEquiv
         (algebraMap Γ(Y, U) (Y.presheaf.stalk (f x)) s) = _
     exact (IsLocalization.algEquiv p.asIdeal.primeCompl
@@ -198,7 +198,7 @@ theorem isFlatAt_of_relativeEffectiveCartierDivisor
     ideal_eq_quotient_of_chart I U hU (Ideal.span {t}) e he
   let i := I.subschemeι
   have hxRange : x ∈ Set.range i := by
-    change x ∈ Set.range I.subschemeι
+    show x ∈ Set.range I.subschemeι
     rw [I.range_subschemeι]
     exact hxSupport
   obtain ⟨y, hy⟩ := hxRange
@@ -206,7 +206,7 @@ theorem isFlatAt_of_relativeEffectiveCartierDivisor
   let B := X.presheaf.stalk (i y)
   let A := S.presheaf.stalk (f (i y))
   let C := I.subscheme.presheaf.stalk y
-  let germ := (X.presheaf.germ Ua.val (i y) hyU).hom
+  let germ := (X.presheaf.germ Ua.1 (i y) hyU).hom
   let h := germ t
   let ψ : B →+* C := (i.stalkMap y).hom
   let φ : A →+* B := (f.stalkMap (i y)).hom
@@ -242,7 +242,7 @@ theorem isFlatAt_of_relativeEffectiveCartierDivisor
     rfl
   algebraize [φ, ψ, α]
   have _ : IsLocalHom (algebraMap A B) := by
-    change IsLocalHom (f.stalkMap (i y)).hom
+    show IsLocalHom (f.stalkMap (i y)).hom
     infer_instance
   have _ : IsScalarTower A B C := IsScalarTower.of_algebraMap_eq' (by
     ext a
@@ -250,7 +250,7 @@ theorem isFlatAt_of_relativeEffectiveCartierDivisor
   have hflatC : Module.Flat A C := (Flat.iff_flat_stalkMap (i ≫ f)).mp hI.2 y
   let e : B ⧸ RingHom.ker ψ ≃+* C := RingHom.quotientKerEquivOfSurjective hsurj
   have heComm (a : A) : e (algebraMap A (B ⧸ RingHom.ker ψ) a) = algebraMap A C a := by
-    change e (Ideal.Quotient.mk (RingHom.ker ψ) (φ a)) = α a
+    show e (Ideal.Quotient.mk (RingHom.ker ψ) (φ a)) = α a
     rw [RingHom.quotientKerEquivOfSurjective_apply_mk, hα]
     rfl
   let eL : (B ⧸ RingHom.ker ψ) ≃ₗ[A] C :=
@@ -261,7 +261,7 @@ theorem isFlatAt_of_relativeEffectiveCartierDivisor
       map_add' := e.map_add
       map_smul' := by
         intro a b
-        change e (algebraMap A (B ⧸ RingHom.ker ψ) a * b) =
+        show e (algebraMap A (B ⧸ RingHom.ker ψ) a * b) =
           algebraMap A C a * e b
         rw [map_mul, heComm] }
   have hflatQuotient : Module.Flat A (B ⧸ Ideal.span {h}) := by
@@ -274,9 +274,9 @@ theorem isFlatAt_of_relativeEffectiveCartierDivisor
     flat_of_regular_quotient_flat h
       (isRegular_iff_mem_nonZeroDivisors.mp hRegular) hhmax hflatQuotient
   have hflatAt : RingHom.Flat (f.stalkMap (i y)).hom := by
-    change Module.Flat A B
+    show Module.Flat A B
     exact hflatB
-  change RingHom.Flat (f.stalkMap x).hom
+  show RingHom.Flat (f.stalkMap x).hom
   cases hy
   exact hflatAt
 

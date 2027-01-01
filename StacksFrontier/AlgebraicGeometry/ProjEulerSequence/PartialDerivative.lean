@@ -84,6 +84,8 @@ universe u
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 attribute [local instance] ProjectiveSpectrum.isPrime
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable (R : Type u) [CommRing R] (n : ℕ)
 
@@ -173,21 +175,21 @@ theorem pderivSection_mem (j : Fin (n + 1))
     (U : Opens (ProjectiveSpectrum.top (ProjPolyChart.polyGrading R n)))
     (a : (ProjectiveSpectrum.Proj.structureSheaf
       (ProjPolyChart.polyGrading R n)).obj.obj (op U)) :
-    (fun x : U => pderivFiber R n j x.val (HomogeneousLocalization.val (a.val x))) ∈
+    (fun x : U => pderivFiber R n j x.1 (HomogeneousLocalization.val (a.1 x))) ∈
       moduleSections (ProjPolyChart.polyGrading R n)
         (twistGrading (ProjPolyChart.polyGrading R n) (-1)) U := by
   intro x
-  obtain ⟨V, hxV, i, k, m, s, hnin, hval⟩ := a.property x
+  obtain ⟨V, hxV, i, k, m, s, hnin, hval⟩ := a.2 x
   refine ⟨V, hxV, i, 2 * k,
     (s : MvPolynomial (Fin (n + 1)) R) *
         MvPolynomial.pderiv j (m : MvPolynomial (Fin (n + 1)) R) -
       (m : MvPolynomial (Fin (n + 1)) R) *
         MvPolynomial.pderiv j (s : MvPolynomial (Fin (n + 1)) R),
     (s : MvPolynomial (Fin (n + 1)) R) * (s : MvPolynomial (Fin (n + 1)) R),
-    quotient_num_mem R n j m.property s.property, ?_,
-    fun y => y.val.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem (hnin y) (hnin y), ?_⟩
+    quotient_num_mem R n j m.2 s.2, ?_,
+    fun y => y.1.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem (hnin y) (hnin y), ?_⟩
   · have h2 : k + k = 2 * k := by omega
-    exact h2 ▸ SetLike.mul_mem_graded s.property s.property
+    exact h2 ▸ SetLike.mul_mem_graded s.2 s.2
   · intro y
     simp only [hval y, HomogeneousLocalization.val_mk, pderivFiber_mk]
     rfl
@@ -200,7 +202,7 @@ def pderivApp (j : Fin (n + 1))
         (ProjPolyChart.polyGrading R n)).obj.obj (op U) →+
       moduleSections (ProjPolyChart.polyGrading R n)
         (twistGrading (ProjPolyChart.polyGrading R n) (-1)) U where
-  toFun a := ⟨fun x => pderivFiber R n j x.val (HomogeneousLocalization.val (a.val x)),
+  toFun a := ⟨fun x => pderivFiber R n j x.1 (HomogeneousLocalization.val (a.1 x)),
     pderivSection_mem R n j U a⟩
   map_zero' := by
     refine Subtype.ext (funext fun x => ?_)
@@ -215,8 +217,8 @@ def pderivApp (j : Fin (n + 1))
     (U : Opens (ProjectiveSpectrum.top (ProjPolyChart.polyGrading R n)))
     (a : (ProjectiveSpectrum.Proj.structureSheaf
       (ProjPolyChart.polyGrading R n)).obj.obj (op U)) (x : U) :
-    (pderivApp R n j U a).val x =
-      pderivFiber R n j x.val (HomogeneousLocalization.val (a.val x)) := rfl
+    (pderivApp R n j U a).1 x =
+      pderivFiber R n j x.1 (HomogeneousLocalization.val (a.1 x)) := rfl
 
 /-- **`pderivApp` is natural in `U`.** Restricting the coordinate derivative of a section is the
 coordinate derivative of its restriction, so the maps `pderivApp` constitute a morphism of sheaves
@@ -246,7 +248,7 @@ theorem add_sections_apply (d : ℤ)
     (U : Opens (ProjectiveSpectrum.top (ProjPolyChart.polyGrading R n)))
     (σ τ : moduleSections (ProjPolyChart.polyGrading R n)
       (twistGrading (ProjPolyChart.polyGrading R n) d) U) (x : U) :
-    (σ + τ).val x = σ.val x + τ.val x := rfl
+    (σ + τ).1 x = σ.1 x + τ.1 x := rfl
 
 /-- The fibre of a twist at `x` is the localization of `R[T]` at `x`, and the action of that
 localization on the fibre is its own multiplication. -/
@@ -264,7 +266,7 @@ theorem smul_sections_apply' (d : ℤ)
       (ProjPolyChart.polyGrading R n)).obj.obj (op U))
     (σ : moduleSections (ProjPolyChart.polyGrading R n)
       (twistGrading (ProjPolyChart.polyGrading R n) d) U) (x : U) :
-    (r • σ).val x = HomogeneousLocalization.val (r.val x) • σ.val x := rfl
+    (r • σ).1 x = HomogeneousLocalization.val (r.1 x) • σ.1 x := rfl
 
 /-- `smul_sections_apply'` with the action rewritten as multiplication in the localization at
 the point. This is the form the Leibniz rule is stated in. -/
@@ -274,8 +276,8 @@ theorem smul_sections_apply (d : ℤ)
       (ProjPolyChart.polyGrading R n)).obj.obj (op U))
     (σ : moduleSections (ProjPolyChart.polyGrading R n)
       (twistGrading (ProjPolyChart.polyGrading R n) d) U) (x : U) :
-    (r • σ).val x = HomogeneousLocalization.val (r.val x) * σ.val x :=
-  (smul_sections_apply' R n d U r σ x).trans (fiber_smul_eq_mul R n x.val _ _)
+    (r • σ).1 x = HomogeneousLocalization.val (r.1 x) * σ.1 x :=
+  (smul_sections_apply' R n d U r σ x).trans (fiber_smul_eq_mul R n x.1 _ _)
 
 /-- **The Leibniz rule.** `∂ⱼ(a b) = a ∂ⱼb + b ∂ⱼa`, where a section of `𝒪_X` acts on sections
 of `𝒪_X(-1)` through its value in each fibre. -/
@@ -285,22 +287,22 @@ theorem pderivApp_mul (j : Fin (n + 1))
       (ProjPolyChart.polyGrading R n)).obj.obj (op U)) :
     pderivApp R n j U (a * b) = a • pderivApp R n j U b + b • pderivApp R n j U a := by
   refine Subtype.ext (funext fun x => ?_)
-  have hval : HomogeneousLocalization.val ((a * b).val x) =
-      HomogeneousLocalization.val (a.val x) * HomogeneousLocalization.val (b.val x) :=
+  have hval : HomogeneousLocalization.val ((a * b).1 x) =
+      HomogeneousLocalization.val (a.1 x) * HomogeneousLocalization.val (b.1 x) :=
     HomogeneousLocalization.val_mul _ _
-  have hleib : pderivFiber R n j x.val (HomogeneousLocalization.val ((a * b).val x)) =
-      HomogeneousLocalization.val (a.val x) *
-          pderivFiber R n j x.val (HomogeneousLocalization.val (b.val x)) +
-        HomogeneousLocalization.val (b.val x) *
-          pderivFiber R n j x.val (HomogeneousLocalization.val (a.val x)) := by
+  have hleib : pderivFiber R n j x.1 (HomogeneousLocalization.val ((a * b).1 x)) =
+      HomogeneousLocalization.val (a.1 x) *
+          pderivFiber R n j x.1 (HomogeneousLocalization.val (b.1 x)) +
+        HomogeneousLocalization.val (b.1 x) *
+          pderivFiber R n j x.1 (HomogeneousLocalization.val (a.1 x)) := by
     rw [hval, Derivation.leibniz, smul_eq_mul, smul_eq_mul]
   have hadd := add_sections_apply R n (-1) U
     (a • pderivApp R n j U b) (b • pderivApp R n j U a) x
-  have hsmul₁ : (a • pderivApp R n j U b).val x = HomogeneousLocalization.val (a.val x) *
-      pderivFiber R n j x.val (HomogeneousLocalization.val (b.val x)) :=
+  have hsmul₁ : (a • pderivApp R n j U b).1 x = HomogeneousLocalization.val (a.1 x) *
+      pderivFiber R n j x.1 (HomogeneousLocalization.val (b.1 x)) :=
     smul_sections_apply R n (-1) U a (pderivApp R n j U b) x
-  have hsmul₂ : (b • pderivApp R n j U a).val x = HomogeneousLocalization.val (b.val x) *
-      pderivFiber R n j x.val (HomogeneousLocalization.val (a.val x)) :=
+  have hsmul₂ : (b • pderivApp R n j U a).1 x = HomogeneousLocalization.val (b.1 x) *
+      pderivFiber R n j x.1 (HomogeneousLocalization.val (a.1 x)) :=
     smul_sections_apply R n (-1) U b (pderivApp R n j U a) x
   exact hleib.trans ((congrArg₂ (· + ·) hsmul₁.symm hsmul₂.symm).trans hadd.symm)
 
@@ -312,11 +314,11 @@ theorem pderivApp_apply_of_val_eq_mk (j : Fin (n + 1))
     (a : (ProjectiveSpectrum.Proj.structureSheaf
       (ProjPolyChart.polyGrading R n)).obj.obj (op U)) (x : U)
     {m s : MvPolynomial (Fin (n + 1)) R}
-    (hs : s ∈ x.val.asHomogeneousIdeal.toIdeal.primeCompl)
-    (ha : HomogeneousLocalization.val (a.val x) = Localization.mk m ⟨s, hs⟩) :
-    (pderivApp R n j U a).val x =
+    (hs : s ∈ x.1.asHomogeneousIdeal.toIdeal.primeCompl)
+    (ha : HomogeneousLocalization.val (a.1 x) = Localization.mk m ⟨s, hs⟩) :
+    (pderivApp R n j U a).1 x =
       Localization.mk (s * MvPolynomial.pderiv j m - m * MvPolynomial.pderiv j s)
-        ⟨s * s, x.val.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem hs hs⟩ := by
+        ⟨s * s, x.1.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem hs hs⟩ := by
   rw [pderivApp_apply, ha, pderivFiber_mk]
   rfl
 
@@ -351,7 +353,7 @@ theorem pderivApp_eq_zero_iff (j : Fin (n + 1))
     (a : (ProjectiveSpectrum.Proj.structureSheaf
       (ProjPolyChart.polyGrading R n)).obj.obj (op U)) :
     pderivApp R n j U a = 0 ↔
-      ∀ x : U, pderivFiber R n j x.val (HomogeneousLocalization.val (a.val x)) = 0 := by
+      ∀ x : U, pderivFiber R n j x.1 (HomogeneousLocalization.val (a.1 x)) = 0 := by
   refine ⟨fun h x => ?_, fun h => Subtype.ext (funext fun x => ?_)⟩
   · simpa using congrFun (Subtype.ext_iff.mp h) x
   · simpa using h x
@@ -400,7 +402,7 @@ def twistMinusOne : (projSpace R n).Modules :=
 presheaf of rings `ℤ`. Its three constituents are the additive maps on sections, the Leibniz
 rule, and naturality in the open set; the relative condition is vacuous beyond `∂ⱼ 1 = 0`. -/
 def pderivDerivation (j : Fin (n + 1)) :
-    PresheafOfModulesOfCommRing.Derivation' (twistMinusOne R n).val
+    (twistMinusOne R n).val.Derivation'
       (AlgebraicGeometry.SheafOfModules.constIntMap (projSpace R n).presheaf) where
   d {W} := pderivApp R n j W.unop
   d_mul {_} a b := pderivApp_mul R n j _ a b

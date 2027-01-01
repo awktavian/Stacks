@@ -124,8 +124,7 @@ theorem exists_affine_refinement {P V : BigFppfOver B S hS} (p : P ⟶ V)
     obtain ⟨W, hW, hxW, -⟩ := exists_isAffineOpen_mem_and_subset (U := ⊤) (x := α (y v)) trivial
     exact ⟨W, hW, hxW⟩
   choose O hOa hOm using hO
-  have hO' : ∀ v, ∃ W : ((𝒯).obj P).Opens, IsAffineOpen W ∧ y v ∈ W ∧ W.carrier ⊆ (α ⁻¹ᵁ O
-      v).carrier :=
+  have hO' : ∀ v, ∃ W : ((𝒯).obj P).Opens, IsAffineOpen W ∧ y v ∈ W ∧ W.1 ⊆ (α ⁻¹ᵁ O v).1 :=
     fun v => exists_isAffineOpen_mem_and_subset (show y v ∈ α ⁻¹ᵁ O v from hOm v)
   choose O' hO'a hO'm hO'sub using hO'
   refine ⟨ULift.{u + 1} ((𝒯).obj V), fun v => O' v.down, fun v => O v.down, fun v => hO'a _,
@@ -214,7 +213,7 @@ theorem IsEtaleLimitTower.algebraicSpace_ext (hW : IsEtaleLimitTower W κ ℓ)
   · rw [← yonedaEquiv_symm_naturality_left, Functor.map_comp, Category.assoc,
       (hrep.isPullback' xa).w, ← Category.assoc, ← Functor.map_comp]
   · rintro _ ⟨v, rfl⟩
-    exact hsub i v.property
+    exact hsub i v.2
   · simp only [← Functor.map_comp_apply, ← op_comp]
     rw [pullback.condition]
     simp only [op_comp, Functor.map_comp_apply, h n]
@@ -350,7 +349,7 @@ theorem IsEtaleLimitTower.algebraicSpace_existsUnique [IsAffine S] (hW : IsEtale
       exact (hpb i).isoPullback_inv_snd
     · rintro _ ⟨v, rfl⟩
       simp only [Functor.map_comp, Scheme.Hom.comp_apply]
-      exact hsub i ((𝒯).map (e₀.inv) v).property
+      exact hsub i ((𝒯).map (e₀.inv) v).2
   choose t ht using hloc
   have hrestr : ∀ i n {Z : BigFppfOver B S hS} (g : Z ⟶ Vi i) (ψ : Z ⟶ W n),
       g ≫ q i = ψ ≫ κ n → F.map g.op (t i) = F.map ψ.op (s n) := by
@@ -366,7 +365,7 @@ theorem IsEtaleLimitTower.algebraicSpace_existsUnique [IsAffine S] (hW : IsEtale
     obtain ⟨w, rfl⟩ := hW.isThickening_zero.2 v
     obtain ⟨i, a, ha⟩ := hcov w
     refine ⟨i, (𝒯).map (b i) a, ?_⟩
-    change ((𝒯).map (b i) ≫ (𝒯).map (q i)) a = _
+    show ((𝒯).map (b i) ≫ (𝒯).map (q i)) a = _
     rw [← Functor.map_comp, (hpb i).w, Functor.map_comp]
     exact congrArg (fun x => (𝒯).map (κ 0) x) ha
   have hsheaf := ((isSheaf_iff_isSheaf_of_type _ _).1 hF.isSheaf) _

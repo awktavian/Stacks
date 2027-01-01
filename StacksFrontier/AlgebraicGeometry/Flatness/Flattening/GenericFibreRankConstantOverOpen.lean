@@ -91,7 +91,7 @@ attribute [local instance] RingHomInvPair.of_ringEquiv RingHomInvPair.of_ringEqu
 `Scheme.Modules.pullback` spelling of the restriction; the two spellings are identified by
 `Scheme.Modules.restrictFunctorIsoPullback`, and the fibre rank is an isomorphism invariant. -/
 theorem fiberRank_pullback_ι {X : Scheme.{u}} (U : X.Opens) (F : X.Modules) (x : U.toScheme) :
-    ((Scheme.Modules.pullback U.ι).obj F).fiberRank x = F.fiberRank x.val := by
+    ((Scheme.Modules.pullback U.ι).obj F).fiberRank x = F.fiberRank x.1 := by
   rw [← Scheme.Modules.fiberRank_eq_of_iso
     ((Scheme.Modules.restrictFunctorIsoPullback U.ι).app F) x]
   exact fiberRank_restrict U.ι F x
@@ -104,7 +104,7 @@ namespace AlgebraicGeometry
 under `g`. -/
 private theorem morphismRestrict_base_eq_iff {X S : Scheme.{u}} (g : X ⟶ S) (U : S.Opens)
     (c d : (g ⁻¹ᵁ U).toScheme) :
-    (g ∣_ U).base c = (g ∣_ U).base d ↔ g.base c.val = g.base d.val := by
+    (g ∣_ U).base c = (g ∣_ U).base d ↔ g.base c.1 = g.base d.1 := by
   refine ⟨fun h => ?_, fun h => Subtype.ext ?_⟩
   · simpa only [morphismRestrict_base_coe] using congrArg Subtype.val h
   · simpa only [morphismRestrict_base_coe] using h
@@ -116,14 +116,14 @@ the open subspace `g⁻¹(U)` is the trace of the closure of `{c}` in `X`. -/
 theorem fibre_dense_morphismRestrict_iff {X S : Scheme.{u}} (g : X ⟶ S) (U : S.Opens)
     (c : (g ⁻¹ᵁ U).toScheme) :
     ((g ∣_ U).base ⁻¹' {(g ∣_ U).base c} ⊆ closure {c}) ↔
-      (g.base ⁻¹' {g.base c.val} ⊆ closure {c.val}) := by
+      (g.base ⁻¹' {g.base c.1} ⊆ closure {c.1}) := by
   have hclosure : closure ({c} : Set (g ⁻¹ᵁ U).toScheme) =
-      (g ⁻¹ᵁ U).ι.base ⁻¹' closure ({c.val} : Set X) := by
+      (g ⁻¹ᵁ U).ι.base ⁻¹' closure ({c.1} : Set X) := by
     rw [((g ⁻¹ᵁ U).ι.isOpenEmbedding).isInducing.closure_eq_preimage_closure_image,
       Set.image_singleton]
     rfl
   refine ⟨fun h x hx => ?_, fun h d hd => ?_⟩
-  · have hxU : x ∈ g ⁻¹ᵁ U := show g.base x ∈ U from hx ▸ c.property
+  · have hxU : x ∈ g ⁻¹ᵁ U := show g.base x ∈ U from hx ▸ c.2
     rw [hclosure] at h
     exact h ((morphismRestrict_base_eq_iff g U ⟨x, hxU⟩ c).mpr hx)
   · rw [hclosure]
@@ -137,12 +137,12 @@ of the target. -/
 theorem isFlatOverAt_morphismRestrict_iff {X S : Scheme.{u}} (g : X ⟶ S) (U : S.Opens)
     (F : X.Modules) [F.IsQuasicoherent] (c : (g ⁻¹ᵁ U).toScheme) :
     IsFlatOverAt (g ∣_ U).toLRSHom.toShHom ((Scheme.Modules.pullback (g ⁻¹ᵁ U).ι).obj F) c ↔
-      IsFlatOverAt g.toLRSHom.toShHom F c.val := by
+      IsFlatOverAt g.toLRSHom.toShHom F c.1 := by
   have : ((Scheme.Modules.pullback (g ⁻¹ᵁ U).ι).obj F).IsQuasicoherent :=
     Stacks.Modules.isQuasicoherent_pullback (g ⁻¹ᵁ U).ι F ‹_›
   have hcomp : IsFlatOverAt ((g ∣_ U) ≫ U.ι).toLRSHom.toShHom
       ((Scheme.Modules.pullback (g ⁻¹ᵁ U).ι).obj F) c ↔
-      IsFlatOverAt g.toLRSHom.toShHom F c.val := by
+      IsFlatOverAt g.toLRSHom.toShHom F c.1 := by
     rw [morphismRestrict_ι]
     exact isFlatOverAt_pullback_ι_iff g (g ⁻¹ᵁ U) F c
   exact (isFlatOverAt_comp_iff_of_etale (g ∣_ U) U.ι
@@ -152,7 +152,7 @@ theorem isFlatOverAt_morphismRestrict_iff {X S : Scheme.{u}} (g : X ⟶ S) (U : 
 `U.ι` is injective, so the only point of `U` above `g(c)` is the image of `c` under `g ∣_ U`. -/
 theorem mem_image_morphismRestrict_iff {X S : Scheme.{u}} (g : X ⟶ S) (U : S.Opens)
     (A : U.toScheme.Opens) (c : (g ⁻¹ᵁ U).toScheme) :
-    g.base c.val ∈ U.ι ''ᵁ A ↔ (g ∣_ U).base c ∈ A := by
+    g.base c.1 ∈ U.ι ''ᵁ A ↔ (g ∣_ U).base c ∈ A := by
   refine ⟨?_, fun h => ⟨(g ∣_ U).base c, h, morphismRestrict_base_coe g U c⟩⟩
   rintro ⟨w, hw, hwc⟩
   have hval : w = (g ∣_ U).base c :=
@@ -197,9 +197,9 @@ theorem exists_finite_opens_constant_fiberRank_of_finitePresentation_preimage
       ((Scheme.Modules.pullback (g ⁻¹ᵁ U).ι).obj F) ⊤
       (by simpa using isCompact_univ (X := U.toScheme))
       fun c _ hc => (isFlatOverAt_morphismRestrict_iff g U F c).mpr
-        (hflat c.val c.property ((fibre_dense_morphismRestrict_iff g U c).mp hc))
+        (hflat c.1 c.2 ((fibre_dense_morphismRestrict_iff g U c).mp hc))
   refine ⟨κ, hκ, fun i => U.ι ''ᵁ W i, n, fun i j hij => ?_, ?_, fun i => ?_, fun i b hb hbcl => ?_⟩
-  · change Disjoint (U.ι ''ᵁ W i) (U.ι ''ᵁ W j)
+  · show Disjoint (U.ι ''ᵁ W i) (U.ι ''ᵁ W j)
     rw [← Opens.coe_disjoint]
     exact (Set.disjoint_image_iff U.ι.isOpenEmbedding.injective).mpr
       (Opens.coe_disjoint.mpr (hdisj hij))

@@ -85,7 +85,7 @@ theorem sections_bijective_of_disjoint_cover
   · intro s t h
     apply Y.sheaf.eq_of_locally_eq' U V (fun i ↦ homOfLE (hUV i)) hsup
     intro i
-    change Y.presheaf.map (homOfLE (hUV i)).op s =
+    show Y.presheaf.map (homOfLE (hUV i)).op s =
       Y.presheaf.map (homOfLE (hUV i)).op t
     rw [← happ, ← happ]
     exact congrArg (fun a ↦ (e i).inv a) (congrFun h i)
@@ -103,7 +103,7 @@ theorem sections_bijective_of_disjoint_cover
       (fun i ↦ homOfLE (hUV i)) hsup sf hc
     refine ⟨s, funext fun i ↦ ?_⟩
     apply (e i).symm.commRingCatIsoToRingEquiv.injective
-    change (e i).inv ((f i).app V s) = sf i
+    show (e i).inv ((f i).app V s) = sf i
     exact (happ i s).trans (hs i)
 
 /-- **The structure sheaf of a finite disjoint union is the product of the structure sheaves of
@@ -143,7 +143,7 @@ noncomputable def structureSheafDisjointCoverIso
         have hmor (i : ι) : E.map q ≫ E.map (Pi.π A i) =
             E.map (SheafOfModules.unitToPushforwardObjUnit (f i).toRingCatSheafHom) :=
           (E.map_comp q (Pi.π A i)).symm.trans (congrArg E.map
-            (Pi.lift_comp_π (fun j ↦ SheafOfModules.unitToPushforwardObjUnit
+            (Pi.lift_π (fun j ↦ SheafOfModules.unitToPushforwardObjUnit
               (f j).toRingCatSheafHom) i))
         funext x i
         refine (he ((E.map q) x) i).trans ?_
@@ -162,7 +162,7 @@ theorem isClosedImmersion_sigmaι {ι : Type u} (X : ι → Scheme.{u}) (i : ι)
   classical
   apply IsClosedImmersion.of_isPreimmersion
   have he : (Set.range (Limits.Sigma.ι X i).base)ᶜ = ⋃ j : {j : ι // j ≠ i},
-      Set.range (Limits.Sigma.ι X j.val).base := by
+      Set.range (Limits.Sigma.ι X j.1).base := by
     ext y
     obtain ⟨⟨j, x⟩, rfl⟩ := (sigmaMk X).surjective y
     simp only [sigmaMk_mk]
@@ -175,7 +175,7 @@ theorem isClosedImmersion_sigmaι {ι : Type u} (X : ι → Scheme.{u}) (i : ι)
       have := (sigmaι_eq_iff X l i w z).mp (hw.trans hz.symm)
       exact hli (congrArg Sigma.fst this)
   rw [← isOpen_compl_iff, he]
-  exact isOpen_iUnion fun j ↦ (Limits.Sigma.ι X j.val).isOpenEmbedding.isOpen_range
+  exact isOpen_iUnion fun j ↦ (Limits.Sigma.ι X j.1).isOpenEmbedding.isOpen_range
 
 /-! ### Cohomology of a finite disjoint union -/
 

@@ -53,10 +53,6 @@ the higher direct images of a quasi-coherent module, and Stacks 08FA has no pres
 * [Stacks Project, Tag 013K](https://stacks.math.columbia.edu/tag/013K)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -64,6 +60,8 @@ open CategoryTheory CategoryTheory.Limits
 universe u
 
 namespace AlgebraicGeometry.Space
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 
@@ -78,7 +76,7 @@ variable {X Y : AlgebraicSpaces B S hS}
 cohomology below degree `n`, then `Rf_*E` has no cohomology below degree `n`, for every morphism
 `f : X ⟶ Y` of algebraic spaces and with no further hypothesis. -/
 theorem isGE_derivedModulePushforward_obj (f : X ⟶ Y)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (n : ℤ) (hE : E.IsGE n) :
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (n : ℤ) (hE : E.IsGE n) :
     ((Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).obj E).IsGE n :=
   have := hE
   Stacks.DerivedFunctor.isGE_totalRightDerived_obj (modulePushforward B S hS f) E n
@@ -86,9 +84,9 @@ theorem isGE_derivedModulePushforward_obj (f : X ⟶ Y)
 /-- The cohomology sheaves of `Rf_*E` vanish in every degree below a degree below which the
 cohomology sheaves of `E` vanish. -/
 theorem isZero_homology_derivedModulePushforward_obj (f : X ⟶ Y)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (n : ℤ) (hE : E.IsGE n)
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (n : ℤ) (hE : E.IsGE n)
     (q : ℤ) (hq : q < n) :
-    IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.obj Y.property) q).obj
+    IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) q).obj
       ((Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).obj E)) :=
   have := hE
   Stacks.DerivedFunctor.isZero_homology_totalRightDerived_obj
@@ -97,10 +95,10 @@ theorem isZero_homology_derivedModulePushforward_obj (f : X ⟶ Y)
 /-- The cohomology sheaves of the derived direct image of an `𝒪_X`-module placed in degree zero
 vanish in every negative degree. -/
 theorem isZero_homology_derivedModulePushforward_single (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.obj X.property) (q : ℤ) (hq : q < 0) :
-    IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.obj Y.property) q).obj
+    (F : Modules.{u, u} B S hS X.1 X.2) (q : ℤ) (hq : q < 0) :
+    IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) q).obj
       ((Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).obj
-        ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).obj F))) :=
+        ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).obj F))) :=
   isZero_homology_derivedModulePushforward_obj B S hS f _ 0 inferInstance q hq
 
 end AlgebraicGeometry.Space

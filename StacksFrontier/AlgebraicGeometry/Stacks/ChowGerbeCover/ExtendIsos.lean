@@ -78,7 +78,7 @@ theorem isQuasiCompactSpace_inf_of_isAbsolutelyQuasiSeparated
   have hopen : ∀ {G : Subfunctor X} (hG : IsOpenSubspace B S hS G),
       IsOpen (Set.range (pointsMap B S hS G.toFunctor G.ι)) := fun {G} hG => by
     rw [← openSubspacesOrderIso_apply B S hS X hX ⟨G, hG⟩]
-    exact (openSubspacesOrderIso B S hS X hX ⟨G, hG⟩).is_open'
+    exact (openSubspacesOrderIso B S hS X hX ⟨G, hG⟩).2
   refine isQuasiCompactSpace_of_isCompact_range B S hS hX
     (isOpenSubspace_inf B S hS hX _ _ hG₁ hG₂) ?_
   have e := subspacePointSet_inf B S hS G₁ G₂
@@ -107,26 +107,26 @@ variable {B S hS}
 `U`.** The centre is disjoint from `U`, so `U` lies in the open complement of the centre, over
 which the blowup is an isomorphism (Stacks 085T, part (1)). -/
 theorem IsAdmissibleBlowup.range_subset_image_range_preimage {X X' : AlgebraicSpaces B S hS}
-    {U : OpenSubspaces B S hS X.obj} {b : X' ⟶ X} (hb : IsAdmissibleBlowup B S hS U b) :
-    Set.range (pointsMap B S hS U.val.toFunctor U.val.ι) ⊆
-      pointsMap B S hS X'.obj b.hom ''
-        Set.range (pointsMap B S hS (U.val.preimage b.hom).toFunctor (U.val.preimage b.hom).ι) := by
+    {U : OpenSubspaces B S hS X.1} {b : X' ⟶ X} (hb : IsAdmissibleBlowup B S hS U b) :
+    Set.range (pointsMap B S hS U.1.toFunctor U.1.ι) ⊆
+      pointsMap B S hS X'.1 b.hom ''
+        Set.range (pointsMap B S hS (U.1.preimage b.hom).toFunctor (U.1.preimage b.hom).ι) := by
   obtain ⟨Z, -, hdisj, hbl⟩ := hb
   set C := openComplementOfClosedSubspace B S hS X Z with hC
   have hUC : U ≤ C := by
-    rw [← (openSubspacesOrderIso B S hS X.obj X.property).le_iff_le]
+    rw [← (openSubspacesOrderIso B S hS X.1 X.2).le_iff_le]
     intro x hx
-    change x ∈ (openSubspacesOrderIso B S hS X.obj X.property C).carrier
+    show x ∈ (openSubspacesOrderIso B S hS X.1 X.2 C).1
     rw [openSubspacesOrderIso_apply]
-    change x ∈ subspacePointSet B S hS X.obj C.val
+    show x ∈ subspacePointSet B S hS X.1 C.1
     rw [hC, subspacePointSet_openComplement]
     exact hdisj.subset_compl_right hx
   have := isIso_fromPreimage_openComplement hbl
   intro x hx
-  obtain ⟨y, hy⟩ := range_pointsMap_ι_le B S hS (show U.val ≤ C.val from hUC) hx
-  obtain ⟨y', rfl⟩ := surjective_pointsMap_of_isIso B S hS (asIso (C.val.fromPreimage b.hom)) y
-  have hxy : pointsMap B S hS X'.obj b.hom
-      (pointsMap B S hS _ (C.val.preimage b.hom).ι y') = x := by
+  obtain ⟨y, hy⟩ := range_pointsMap_ι_le B S hS (show U.1 ≤ C.1 from hUC) hx
+  obtain ⟨y', rfl⟩ := surjective_pointsMap_of_isIso B S hS (asIso (C.1.fromPreimage b.hom)) y
+  have hxy : pointsMap B S hS X'.1 b.hom
+      (pointsMap B S hS _ (C.1.preimage b.hom).ι y') = x := by
     rw [← pointsMap_comp_apply, ← Subfunctor.fromPreimage_ι, pointsMap_comp_apply]
     exact hy
   refine ⟨_, ?_, hxy⟩
@@ -149,17 +149,17 @@ noncomputable def toSectionOver (g : Z' ⟶ Z) {x₁ x₂ : algebraicSpaceStack.
     (φ : IsomFamily B S hS Z' hZ' (algebraicSpaceStackMap.{u, w} B S hS hZ' hZ g ≫ x₁)
       (algebraicSpaceStackMap.{u, w} B S hS hZ' hZ g ≫ x₂)) :
     Z' ⟶ isomSpaceOverSpace B S hS Z hZ x₁ x₂ where
-  app T := ↾fun z => ⟨g.app T z, ⟨φ.val T z, isIso_fiberHom B S hS 𝒳 _⟩⟩
+  app T := ↾fun z => ⟨g.app T z, ⟨φ.1 T z, isIso_fiberHom B S hS 𝒳 _⟩⟩
   naturality T₁ T₂ h := by
     refine ConcreteCategory.hom_ext _ _ fun z => ?_
     have hg : g.app T₂ (Z'.map h z) = Z.map h (g.app T₁ z) :=
       ConcreteCategory.congr_hom (g.naturality h) z
-    change (⟨g.app T₂ (Z'.map h z), ⟨φ.val T₂ (Z'.map h z), _⟩⟩ :
+    change (⟨g.app T₂ (Z'.map h z), ⟨φ.1 T₂ (Z'.map h z), _⟩⟩ :
         isomSection B S hS Z hZ x₁ x₂ T₂) =
       ⟨Z.map h (g.app T₁ z), ⟨pointRestrict B S hS Z hZ x₁ x₂ h (g.app T₁ z)
-        (Z.map h (g.app T₁ z)) rfl (φ.val T₁ z), _⟩⟩
+        (Z.map h (g.app T₁ z)) rfl (φ.1 T₁ z), _⟩⟩
     refine isomSection_eq_of_pointHomCongr B S hS Z hZ x₁ x₂ _ _ _ rfl hg.symm ?_
-    exact (pointHomCongr_eq B S hS Z hZ x₁ x₂ rfl _).trans ((φ.property h z).symm.trans
+    exact (pointHomCongr_eq B S hS Z hZ x₁ x₂ rfl _).trans ((φ.2 h z).symm.trans
       (pointHomCongr_pointRestrict B S hS Z hZ x₁ x₂ h (g.app T₁ z) rfl hg hg.symm _).symm)
 
 /-- `AlgebraicGeometry.Stack.IsomFamily.toSectionOver` is a section over `g`. -/
@@ -184,7 +184,7 @@ noncomputable def ofSectionOver {g : Z' ⟶ Z} {x₁ x₂ : algebraicSpaceStack.
     (hs : s ≫ isomSpaceOverSpaceProj B S hS Z hZ x₁ x₂ = g) :
     IsomFamily B S hS Z' hZ' (algebraicSpaceStackMap.{u, w} B S hS hZ' hZ g ≫ x₁)
       (algebraicSpaceStackMap.{u, w} B S hS hZ' hZ g ≫ x₂) :=
-  ⟨fun T z => pointHomCongr B S hS Z hZ x₁ x₂ (sectionOver_app_fst hs T z) (s.app T z).2.val,
+  ⟨fun T z => pointHomCongr B S hS Z hZ x₁ x₂ (sectionOver_app_fst hs T z) (s.app T z).2.1,
     fun {T₁ T₂} h z => by
       have hg : g.app T₂ (Z'.map h z) = Z.map h (g.app T₁ z) :=
         ConcreteCategory.congr_hom (g.naturality h) z
@@ -202,7 +202,7 @@ theorem ofSectionOver_apply {g : Z' ⟶ Z} {x₁ x₂ : algebraicSpaceStack.{u, 
     (hs : s ≫ isomSpaceOverSpaceProj B S hS Z hZ x₁ x₂ = g) {T : (BigFppfOver B S hS)ᵒᵖ}
     (z : Z'.obj T) (t : isomSection B S hS Z hZ x₁ x₂ T) (ht : s.app T z = t)
     (h : t.1 = g.app T z) :
-    (ofSectionOver (hZ' := hZ') s hs).val T z = pointHomCongr B S hS Z hZ x₁ x₂ h t.2.val := by
+    (ofSectionOver (hZ' := hZ') s hs).1 T z = pointHomCongr B S hS Z hZ x₁ x₂ h t.2.1 := by
   subst ht
   rfl
 
@@ -214,50 +214,44 @@ family of isomorphisms between the pullbacks of `x₁` and `x₂` to `b⁻¹(W)`
 `Isom(x₁, x₂)` named by `ψ` over `U` extends (`h0CPI`, Stacks 0CPI). -/
 theorem exists_isAdmissibleBlowup_extension
     (h0CPI : ∀ {X Y : AlgebraicSpaces B S hS}
-      (_hYqc : Space.IsQuasiCompactSpace B S hS Y.obj)
-      (_hYqs : Space.IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y.obj)
-      (U W : Space.OpenSubspaces B S hS Y.obj) (hUW : U.val ≤ W.val)
-      (_hUqc : Space.IsQuasiCompactSpace B S hS U.val.toFunctor)
-      (_hWqc : Space.IsQuasiCompactSpace B S hS W.val.toFunctor)
+      (_hYqc : Space.IsQuasiCompactSpace B S hS Y.1)
+      (_hYqs : Space.IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y.1)
+      (U W : Space.OpenSubspaces B S hS Y.1) (hUW : U.1 ≤ W.1)
+      (_hUqc : Space.IsQuasiCompactSpace B S hS U.1.toFunctor)
+      (_hWqc : Space.IsQuasiCompactSpace B S hS W.1.toFunctor)
       (f : X ⟶ Space.openSubspace B S hS Y W) (_hf : Space.IsProper B S hS f.hom)
-      (s : U.val.toFunctor ⟶ X.obj) (_hs : s ≫ f.hom = Subfunctor.homOfLe hUW),
+      (s : U.1.toFunctor ⟶ X.1) (_hs : s ≫ f.hom = Subfunctor.homOfLe hUW),
       ∃ (Y' : AlgebraicSpaces B S hS) (b : Y' ⟶ Y), Space.IsAdmissibleBlowup B S hS U b ∧
-        ∃ s' : (W.val.preimage b.hom).toFunctor ⟶ X.obj, s' ≫ f.hom = W.val.fromPreimage b.hom ∧
+        ∃ s' : (W.1.preimage b.hom).toFunctor ⟶ X.1, s' ≫ f.hom = W.1.fromPreimage b.hom ∧
           Subfunctor.homOfLe (fun T _ hx => hUW T hx :
-            U.val.preimage b.hom ≤ W.val.preimage b.hom) ≫ s' = U.val.fromPreimage b.hom ≫ s)
+            U.1.preimage b.hom ≤ W.1.preimage b.hom) ≫ s' = U.1.fromPreimage b.hom ≫ s)
     {Y₁ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hY₁ : IsAlgebraicSpace B S hS Y₁)
     (hY₁qc : Space.IsQuasiCompactSpace B S hS Y₁)
     (hY₁qs : Space.IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y₁)
-    (Uo Wo : Space.OpenSubspaces B S hS Y₁) (hUW : Uo.val ≤ Wo.val)
-    (hUqc : Space.IsQuasiCompactSpace B S hS Uo.val.toFunctor)
-    (hWqc : Space.IsQuasiCompactSpace B S hS Wo.val.toFunctor)
-    (x₁ x₂ : algebraicSpaceStack.{u, w} B S hS Wo.val.toFunctor Wo.property.1 ⟶ 𝒳)
-    (hprop : Space.IsProper B S hS
-        (isomSpaceOverSpaceProj B S hS Wo.val.toFunctor Wo.property.1 x₁ x₂))
-    (ψ : IsomFamily B S hS Uo.val.toFunctor Uo.property.1
-      (algebraicSpaceStackMap.{u, w} B S hS Uo.property.1 Wo.property.1
-          (Subfunctor.homOfLe hUW) ≫ x₁)
-      (algebraicSpaceStackMap.{u, w} B S hS Uo.property.1 Wo.property.1
-          (Subfunctor.homOfLe hUW) ≫ x₂)) :
+    (Uo Wo : Space.OpenSubspaces B S hS Y₁) (hUW : Uo.1 ≤ Wo.1)
+    (hUqc : Space.IsQuasiCompactSpace B S hS Uo.1.toFunctor)
+    (hWqc : Space.IsQuasiCompactSpace B S hS Wo.1.toFunctor)
+    (x₁ x₂ : algebraicSpaceStack.{u, w} B S hS Wo.1.toFunctor Wo.2.1 ⟶ 𝒳)
+    (hprop : Space.IsProper B S hS (isomSpaceOverSpaceProj B S hS Wo.1.toFunctor Wo.2.1 x₁ x₂))
+    (ψ : IsomFamily B S hS Uo.1.toFunctor Uo.2.1
+      (algebraicSpaceStackMap.{u, w} B S hS Uo.2.1 Wo.2.1 (Subfunctor.homOfLe hUW) ≫ x₁)
+      (algebraicSpaceStackMap.{u, w} B S hS Uo.2.1 Wo.2.1 (Subfunctor.homOfLe hUW) ≫ x₂)) :
     ∃ (Y₂ : AlgebraicSpaces B S hS) (b : Y₂ ⟶ ⟨Y₁, hY₁⟩), Space.IsAdmissibleBlowup B S hS Uo b ∧
-      ∃ φ : IsomFamily B S hS (Wo.val.preimage b.hom).toFunctor
-          (Space.isOpenSubspace_preimage B S hS b.hom Wo.val hY₁ Y₂.property Wo.property).1
+      ∃ φ : IsomFamily B S hS (Wo.1.preimage b.hom).toFunctor
+          (Space.isOpenSubspace_preimage B S hS b.hom Wo.1 hY₁ Y₂.2 Wo.2).1
           (algebraicSpaceStackMap.{u, w} B S hS
-            (Space.isOpenSubspace_preimage B S hS b.hom Wo.val hY₁ Y₂.property Wo.property).1
-                Wo.property.1
-            (Wo.val.fromPreimage b.hom) ≫ x₁)
+            (Space.isOpenSubspace_preimage B S hS b.hom Wo.1 hY₁ Y₂.2 Wo.2).1 Wo.2.1
+            (Wo.1.fromPreimage b.hom) ≫ x₁)
           (algebraicSpaceStackMap.{u, w} B S hS
-            (Space.isOpenSubspace_preimage B S hS b.hom Wo.val hY₁ Y₂.property Wo.property).1
-                Wo.property.1
-            (Wo.val.fromPreimage b.hom) ≫ x₂),
-        ∀ (T : (BigFppfOver B S hS)ᵒᵖ) (v : Y₂.obj.obj T) (hv : v ∈ (Uo.val.preimage b.hom).obj T),
-          φ.val T ⟨v, hUW T hv⟩ = ψ.val T ⟨b.hom.app T v, hv⟩ := by
+            (Space.isOpenSubspace_preimage B S hS b.hom Wo.1 hY₁ Y₂.2 Wo.2).1 Wo.2.1
+            (Wo.1.fromPreimage b.hom) ≫ x₂),
+        ∀ (T : (BigFppfOver B S hS)ᵒᵖ) (v : Y₂.1.obj T) (hv : v ∈ (Uo.1.preimage b.hom).obj T),
+          φ.1 T ⟨v, hUW T hv⟩ = ψ.1 T ⟨b.hom.app T v, hv⟩ := by
   obtain ⟨Y₂, b, hb, s', hs', hres⟩ := h0CPI (Y := ⟨Y₁, hY₁⟩)
-    (X := ⟨isomSpaceOverSpace B S hS Wo.val.toFunctor Wo.property.1 x₁ x₂,
-      isAlgebraicSpace_isomSpaceOverSpace.{u, w} B S hS _ Wo.property.1 x₁ x₂⟩)
+    (X := ⟨isomSpaceOverSpace B S hS Wo.1.toFunctor Wo.2.1 x₁ x₂,
+      isAlgebraicSpace_isomSpaceOverSpace.{u, w} B S hS _ Wo.2.1 x₁ x₂⟩)
     hY₁qc hY₁qs Uo Wo hUW hUqc hWqc
-    (ObjectProperty.homMk
-        (isomSpaceOverSpaceProj B S hS Wo.val.toFunctor Wo.property.1 x₁ x₂)) hprop
+    (ObjectProperty.homMk (isomSpaceOverSpaceProj B S hS Wo.1.toFunctor Wo.2.1 x₁ x₂)) hprop
     (toSectionOver (Subfunctor.homOfLe hUW) ψ) (toSectionOver_proj _ ψ)
   refine ⟨Y₂, b, hb, ofSectionOver s' hs', fun T v hv => ?_⟩
   have ht : s'.app T ⟨v, hUW T hv⟩ =
@@ -299,7 +293,7 @@ def HasIsoExtension (F : SectionFamily hY f W hY₀ q₀ ι) {V₀ : Subfunctor 
         (Space.isOpenSubspace_preimage B S hS r _ hY₀ hY₁ (F.isOpen_inf i j)).1
         (F.isOpen_inf i j).1 ((F.U i ⊓ F.U j).fromPreimage r) ≫ F.right i j),
     ∀ (T : (BigFppfOver B S hS)ᵒᵖ) (v : Y₁.obj T) (hv : v ∈ (V₀.preimage r).obj T),
-      φ.val T ⟨v, hVU i T hv, hVU j T hv⟩ = ψ.val T ⟨r.app T v, hv⟩
+      φ.1 T ⟨v, hVU i T hv, hVU j T hv⟩ = ψ.1 T ⟨r.app T v, hv⟩
 
 /-- **Extensions restrict.** An extension along `r` gives one along `b ≫ r`, by restricting the
 family along `b`. -/
@@ -354,7 +348,7 @@ theorem isosPreimage_apply (F : SectionFamily hY f W hY₀ q₀ ι) {V₀ : Subf
     (hW : IsAlgebraicSpace B S hS ((F.U i ⊓ F.U j).preimage r).toFunctor)
     (hUW : V₀.preimage r ≤ (F.U i ⊓ F.U j).preimage r) (T : (BigFppfOver B S hS)ᵒᵖ)
     (v : Y₁.obj T) (hv : v ∈ (V₀.preimage r).obj T) :
-    (F.isosPreimage hV₀ hVU ψ r hU hW hUW).val T ⟨v, hv⟩ = ψ.val T ⟨r.app T v, hv⟩ :=
+    (F.isosPreimage hV₀ hVU ψ r hU hW hUW).1 T ⟨v, hv⟩ = ψ.1 T ⟨r.app T v, hv⟩ :=
   rfl
 
 /-- **One pair at a time** (the step `(f) → (g)` of the proof of Stacks 0CQ7, for one pair).
@@ -363,17 +357,17 @@ Over a quasi-compact quasi-separated `Y₁` proper over `Y₀`, the section of t
 `r⁻¹(V₀)`-admissible blowup `b`, to `b⁻¹ r⁻¹(U i ∩ U j)` (Stacks 0CPI). -/
 theorem exists_hasIsoExtension_step
     (h0CPI : ∀ {X Y : AlgebraicSpaces B S hS}
-      (_hYqc : Space.IsQuasiCompactSpace B S hS Y.obj)
-      (_hYqs : Space.IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y.obj)
-      (U W : Space.OpenSubspaces B S hS Y.obj) (hUW : U.val ≤ W.val)
-      (_hUqc : Space.IsQuasiCompactSpace B S hS U.val.toFunctor)
-      (_hWqc : Space.IsQuasiCompactSpace B S hS W.val.toFunctor)
+      (_hYqc : Space.IsQuasiCompactSpace B S hS Y.1)
+      (_hYqs : Space.IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y.1)
+      (U W : Space.OpenSubspaces B S hS Y.1) (hUW : U.1 ≤ W.1)
+      (_hUqc : Space.IsQuasiCompactSpace B S hS U.1.toFunctor)
+      (_hWqc : Space.IsQuasiCompactSpace B S hS W.1.toFunctor)
       (f : X ⟶ Space.openSubspace B S hS Y W) (_hf : Space.IsProper B S hS f.hom)
-      (s : U.val.toFunctor ⟶ X.obj) (_hs : s ≫ f.hom = Subfunctor.homOfLe hUW),
+      (s : U.1.toFunctor ⟶ X.1) (_hs : s ≫ f.hom = Subfunctor.homOfLe hUW),
       ∃ (Y' : AlgebraicSpaces B S hS) (b : Y' ⟶ Y), Space.IsAdmissibleBlowup B S hS U b ∧
-        ∃ s' : (W.val.preimage b.hom).toFunctor ⟶ X.obj, s' ≫ f.hom = W.val.fromPreimage b.hom ∧
+        ∃ s' : (W.1.preimage b.hom).toFunctor ⟶ X.1, s' ≫ f.hom = W.1.fromPreimage b.hom ∧
           Subfunctor.homOfLe (fun T _ hx => hUW T hx :
-            U.val.preimage b.hom ≤ W.val.preimage b.hom) ≫ s' = U.val.fromPreimage b.hom ≫ s)
+            U.1.preimage b.hom ≤ W.1.preimage b.hom) ≫ s' = U.1.fromPreimage b.hom ≫ s)
     (hproper : ∀ (Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hZ : IsAlgebraicSpace B S hS Z)
       (x₁ x₂ : algebraicSpaceStack.{u, w} B S hS Z hZ ⟶ 𝒳), x₁ ≫ f = x₂ ≫ f →
       Space.IsProper B S hS (isomSpaceOverSpaceProj B S hS Z hZ x₁ x₂))
@@ -417,8 +411,8 @@ theorem exists_hasIsoExtension_step
     hY₁qs ⟨_, hUo⟩ ⟨_, hWo⟩ hUW hUqc hWqc _ _ hprop (F.isosPreimage hV₀ hVU ψ r hUo.1 hWo.1 hUW)
   have hbp : Space.IsProper B S hS b.hom := hb.isProper
   obtain ⟨hqc₂, hqs₂⟩ := Space.isQuasiCompactSpace_and_isAbsolutelyQuasiSeparated_of_isProper
-    B S hS Y₂.property hY₁ b.hom hbp hY₁qc hY₁qs
-  exact ⟨Y₂.obj, Y₂.property, b.hom, hbp, hqc₂, hqs₂,
+    B S hS Y₂.2 hY₁ b.hom hbp hY₁qc hY₁qs
+  exact ⟨Y₂.1, Y₂.2, b.hom, hbp, hqc₂, hqs₂,
     Space.IsAdmissibleBlowup.range_subset_image_range_preimage hb, φ, fun T v hv =>
       (hφ T v hv).trans (F.isosPreimage_apply hV₀ hVU ψ r hUo.1 hWo.1 hUW T _ hv)⟩
 
@@ -439,17 +433,17 @@ and the already extended isomorphisms are restricted. Over `r⁻¹(V₀)` every 
 pullback of `ψ i j`, so the cocycle condition is that of `ψ`. -/
 theorem SectionFamily.exists_isos_of_isosOn
     (h0CPI : ∀ {X Y : AlgebraicSpaces B S hS}
-      (_hYqc : Space.IsQuasiCompactSpace B S hS Y.obj)
-      (_hYqs : Space.IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y.obj)
-      (U W : Space.OpenSubspaces B S hS Y.obj) (hUW : U.val ≤ W.val)
-      (_hUqc : Space.IsQuasiCompactSpace B S hS U.val.toFunctor)
-      (_hWqc : Space.IsQuasiCompactSpace B S hS W.val.toFunctor)
+      (_hYqc : Space.IsQuasiCompactSpace B S hS Y.1)
+      (_hYqs : Space.IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y.1)
+      (U W : Space.OpenSubspaces B S hS Y.1) (hUW : U.1 ≤ W.1)
+      (_hUqc : Space.IsQuasiCompactSpace B S hS U.1.toFunctor)
+      (_hWqc : Space.IsQuasiCompactSpace B S hS W.1.toFunctor)
       (f : X ⟶ Space.openSubspace B S hS Y W) (_hf : Space.IsProper B S hS f.hom)
-      (s : U.val.toFunctor ⟶ X.obj) (_hs : s ≫ f.hom = Subfunctor.homOfLe hUW),
+      (s : U.1.toFunctor ⟶ X.1) (_hs : s ≫ f.hom = Subfunctor.homOfLe hUW),
       ∃ (Y' : AlgebraicSpaces B S hS) (b : Y' ⟶ Y), Space.IsAdmissibleBlowup B S hS U b ∧
-        ∃ s' : (W.val.preimage b.hom).toFunctor ⟶ X.obj, s' ≫ f.hom = W.val.fromPreimage b.hom ∧
+        ∃ s' : (W.1.preimage b.hom).toFunctor ⟶ X.1, s' ≫ f.hom = W.1.fromPreimage b.hom ∧
           Subfunctor.homOfLe (fun T _ hx => hUW T hx :
-            U.val.preimage b.hom ≤ W.val.preimage b.hom) ≫ s' = U.val.fromPreimage b.hom ≫ s)
+            U.1.preimage b.hom ≤ W.1.preimage b.hom) ≫ s' = U.1.fromPreimage b.hom ≫ s)
     {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {hY : IsAlgebraicSpace B S hS Y}
     {𝒳 : AlgebraicStacks.{u, w} B S hS} {f : 𝒳 ⟶ algebraicSpaceStack.{u, w} B S hS Y hY}
     (hproper : ∀ (Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hZ : IsAlgebraicSpace B S hS Z)
@@ -466,7 +460,7 @@ theorem SectionFamily.exists_isos_of_isosOn
         F.x i)
       (algebraicSpaceStackMap.{u, w} B S hS hV₀.1 (F.isOpen j).1 (Subfunctor.homOfLe (hVU j)) ≫
         F.x j))
-    (hcoc : ∀ i j k T v, (ψ i j).val T v ≫ (ψ j k).val T v = (ψ i k).val T v) :
+    (hcoc : ∀ i j k T v, (ψ i j).1 T v ≫ (ψ j k).1 T v = (ψ i k).1 T v) :
     ∃ (Y₁ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hY₁ : IsAlgebraicSpace B S hS Y₁) (r : Y₁ ⟶ Y₀)
       (hr : Space.IsProper B S hS r),
       Space.IsQuasiCompactSpace B S hS Y₁ ∧
@@ -477,9 +471,8 @@ theorem SectionFamily.exists_isos_of_isosOn
       ∃ (hVU' : ∀ i, V₀.preimage r ≤ (F.restrict hY₁ r hr.2.1.2).U i)
         (φ : ∀ i j, (F.restrict hY₁ r hr.2.1.2).Isos i j),
         ∀ i j k (T : (BigFppfOver B S hS)ᵒᵖ) (v : Y₁.obj T) (hv : v ∈ (V₀.preimage r).obj T),
-          (φ i j).val T ⟨v, hVU' i T hv, hVU' j T hv⟩ ≫ (φ j k).val T ⟨v, hVU' j T hv,
-              hVU' k T hv⟩ =
-            (φ i k).val T ⟨v, hVU' i T hv, hVU' k T hv⟩ := by
+          (φ i j).1 T ⟨v, hVU' i T hv, hVU' j T hv⟩ ≫ (φ j k).1 T ⟨v, hVU' j T hv, hVU' k T hv⟩ =
+            (φ i k).1 T ⟨v, hVU' i T hv, hVU' k T hv⟩ := by
   classical
   have := Fintype.ofFinite ι
   have key : ∀ L : List (ι × ι), ∃ (Y₁ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)

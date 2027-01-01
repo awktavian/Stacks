@@ -65,8 +65,8 @@ tensor power of the pullback, for every isomorphism of the pullback with an inve
 def pullbackTensorPowerIso {Y : Scheme.{u}} (h : Y ⟶ X) (L : X.Modules)
     [Stacks.Ample.IsInvertibleModule X L] (M : Y.Modules) [Stacks.Ample.IsInvertibleModule Y M]
     (e : (Scheme.Modules.pullback h).obj L ≅ M) (n : ℤ) :
-    (Scheme.Modules.pullback h).obj (tensorPower X.presheaf X.ringCatSheaf.property L n) ≅
-      tensorPower Y.presheaf Y.ringCatSheaf.property M n :=
+    (Scheme.Modules.pullback h).obj (tensorPower X.presheaf X.ringCatSheaf.2 L n) ≅
+      tensorPower Y.presheaf Y.ringCatSheaf.2 M n :=
   haveI : Stacks.Ample.IsInvertibleModule Y ((Scheme.Modules.pullback h).obj L) :=
     AlgebraicGeometry.SheafOfModules.isInvertible_pullback h L
   Stacks.Algebraization.pullbackTensorPowSchemeIso h L n ≪≫
@@ -85,7 +85,7 @@ variable {K : Type u} [Field K] {W : Scheme.{u}} [W.Over (Spec (.of K))]
   (hgW : genus (W ↘ Spec (.of K)) = g) (M : W.Modules)
   (e : haveI := connectedSpace_of_isIso_globalSections K (W ↘ Spec (.of K))
     letI := isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities K W hdim hnodal
-    M ≅ tensorPower W.presheaf W.ringCatSheaf.property
+    M ≅ tensorPower W.presheaf W.ringCatSheaf.2
       (Stacks.Duality.dualizingSheafOverField (W ↘ Spec (.of K))) (semistablePower g))
 
 include hdim hnodal hgW e
@@ -149,7 +149,7 @@ theorem ker_residueRingHom (u : Spec (.of A)) :
   refine Eq.trans ?_ (h.trans (congrArg (fun x : Spec (.of A) =>
     (show PrimeSpectrum A from x).asIdeal)
       (Scheme.fromSpecResidueField_apply u (IsLocalRing.closedPoint _))))
-  change RingHom.ker (residueRingHom u) =
+  show RingHom.ker (residueRingHom u) =
     Ideal.comap (residueRingHom u) (IsLocalRing.maximalIdeal _)
   rw [IsLocalRing.maximalIdeal_eq_bot, ← RingHom.ker_eq_comap_bot]
 
@@ -189,11 +189,11 @@ theorem exists_isOpen_noRationalTail_of_isReduced (hω : HasNodalRelativeDualizi
     ∃ N : (Spec (.of A)).Opens, u₀ ∈ N ∧ ∀ u ∈ N, HasNoRationalTailFiber f u := by
   classical
   obtain ⟨ω, hωinv, hωfib⟩ := hω f hnod
-  have : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property ω := hωinv
-  have hLinv : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
-      (tensorPower X.presheaf X.ringCatSheaf.property ω (semistablePower g)) :=
-    tensorPower_isInvertible X.presheaf X.ringCatSheaf.property ω (semistablePower g)
-  set L := tensorPower X.presheaf X.ringCatSheaf.property ω (semistablePower g) with hL
+  have : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 ω := hωinv
+  have hLinv : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
+      (tensorPower X.presheaf X.ringCatSheaf.2 ω (semistablePower g)) :=
+    tensorPower_isInvertible X.presheaf X.ringCatSheaf.2 ω (semistablePower g)
+  set L := tensorPower X.presheaf X.ringCatSheaf.2 ω (semistablePower g) with hL
   have key : ∀ u : Spec (.of A),
       (let : Module ((Spec (.of A)).residueField u)
           Γ((Scheme.Modules.pullback (f.fiberι u)).obj L, ⊤) :=
@@ -220,7 +220,7 @@ theorem exists_isOpen_noRationalTail_of_isReduced (hω : HasNodalRelativeDualizi
       isProper_fiberToSpecResidueField f u
     have := connectedSpace_of_isIso_globalSections ((Spec (.of A)).residueField u)
       (f.fiber u ↘ Spec (.of ((Spec (.of A)).residueField u)))
-    have hωu : SheafOfModules.IsInvertible (f.fiber u).presheaf (f.fiber u).ringCatSheaf.property
+    have hωu : SheafOfModules.IsInvertible (f.fiber u).presheaf (f.fiber u).ringCatSheaf.2
         (Stacks.Duality.dualizingSheafOverField
           (f.fiber u ↘ Spec (.of ((Spec (.of A)).residueField u)))) :=
       isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities
@@ -393,7 +393,7 @@ theorem exists_isOpen_noRationalTail_of_isAffine (hω : HasNodalRelativeDualizin
   obtain ⟨u₀', rfl⟩ := hιs u₀
   obtain ⟨N', hu₀', hN'⟩ := exists_isOpen_noRationalTail_of_isReduced q' hω hnod'
     (fun u' => (hfib' u').1) hg (fun u' => (hfib' u').2.1) u₀' ((hfib' u₀').2.2.2 h₀).2
-  refine ⟨⟨ι '' N', hιo _ N'.is_open'⟩, ⟨u₀', hu₀', rfl⟩, ?_⟩
+  refine ⟨⟨ι '' N', hιo _ N'.2⟩, ⟨u₀', hu₀', rfl⟩, ?_⟩
   rintro _ ⟨u', hu', rfl⟩
   exact (hfib' u').2.2.1 ⟨hg.trans_eq (hfib' u').2.1.symm, hN' u' hu'⟩
 

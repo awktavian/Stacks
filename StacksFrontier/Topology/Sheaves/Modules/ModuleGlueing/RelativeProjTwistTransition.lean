@@ -78,6 +78,8 @@ open Stacks.ProjTwistComparison Stacks.SheafOfModules
 
 universe u
 
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 namespace Stacks.ProjTwistComparison
 
@@ -94,7 +96,7 @@ points of `Proj 𝒜` lying below the points of `Proj 𝒞`. -/
 theorem fibreMap_comp_of_eq (φ : 𝒜 →+*ᵍ ℬ) (hφ : ℬ₊ ≤ 𝒜₊.map φ) (ψ : ℬ →+*ᵍ 𝒞)
     (hψ : 𝒞₊ ≤ ℬ₊.map ψ) (χ : 𝒜 →+*ᵍ 𝒞) (hχ : 𝒞₊ ≤ 𝒜₊.map χ) (hc : χ = ψ.comp φ)
     (x : ProjectiveSpectrum 𝒞) {P : ProjectiveSpectrum 𝒜 → Prop}
-    (f : ∀ q : Subtype P, ModuleFiber (M := A) 𝒜 q.val)
+    (f : ∀ q : Subtype P, ModuleFiber (M := A) 𝒜 q.1)
     (h₁ : P (ProjectiveSpectrum.comapFun χ hχ x))
     (h₂ : P (ProjectiveSpectrum.comapFun φ hφ (ProjectiveSpectrum.comapFun ψ hψ x))) :
     fibreMap χ hχ x (f ⟨_, h₁⟩)
@@ -121,13 +123,13 @@ over `V`. -/
 theorem preimage_relativeProjChart_eq {W W' : s.base.affineOpens} (h : W ≤ W')
     (V : (relativeProj s).Opens) :
     relativeProjChart s W ⁻¹ᵁ V =
-      projInclusionMap s W.val W'.val h W.property W'.property ⁻¹ᵁ (relativeProjChart s W' ⁻¹ᵁ V) :=
+      projInclusionMap s W.1 W'.1 h W.2 W'.2 ⁻¹ᵁ (relativeProjChart s W' ⁻¹ᵁ V) :=
   congrArg (fun f => f ⁻¹ᵁ V) (relativeProjChart_transition s h).symm
 
 /-- The comparison morphism of charts commutes with the two charts on points. -/
 private theorem relativeProjChart_projInclusionMap_apply {W W' : s.base.affineOpens} (h : W ≤ W')
-    (z : AlgebraicGeometry.Proj (s.sectionRingGrading W.val)) :
-    relativeProjChart s W' (projInclusionMap s W.val W'.val h W.property W'.property z)
+    (z : AlgebraicGeometry.Proj (s.sectionRingGrading W.1)) :
+    relativeProjChart s W' (projInclusionMap s W.1 W'.1 h W.2 W'.2 z)
       = relativeProjChart s W z := by
   rw [← Scheme.Hom.comp_apply, relativeProjChart_transition s h]
 
@@ -135,12 +137,12 @@ private theorem relativeProjChart_projInclusionMap_apply {W W' : s.base.affineOp
 `V` of the relative projective spectrum to a point of the chart over `W'` lying over `V`. -/
 theorem comapFun_gradedSectionRestriction_mem {W W' : s.base.affineOpens} (h : W ≤ W')
     {V : (relativeProj s).Opens} (x : relativeProjChart s W ⁻¹ᵁ V) :
-    ProjectiveSpectrum.comapFun (gradedSectionRestriction s W.val W'.val h)
-        (irrelevant_le_map_gradedSectionRestriction s W.val W'.val h W.property W'.property) x.val
+    ProjectiveSpectrum.comapFun (gradedSectionRestriction s W.1 W'.1 h)
+        (irrelevant_le_map_gradedSectionRestriction s W.1 W'.1 h W.2 W'.2) x.1
       ∈ relativeProjChart s W' ⁻¹ᵁ V := by
-  change relativeProjChart s W' (projInclusionMap s W.val W'.val h W.property W'.property x.val) ∈ V
+  show relativeProjChart s W' (projInclusionMap s W.1 W'.1 h W.2 W'.2 x.1) ∈ V
   rw [relativeProjChart_projInclusionMap_apply]
-  exact x.property
+  exact x.2
 
 /-- **The comparison of the pushed-forward chart twists attached to an inclusion `W ≤ W'` of
 affine opens of the base**: the adjoint transpose of the canonical twist comparison across the
@@ -149,11 +151,10 @@ def twistPushforwardMap {W W' : s.base.affineOpens} (h : W ≤ W') :
     (Scheme.Modules.pushforward (relativeProjChart s W')).obj (twistChart s n W') ⟶
       (Scheme.Modules.pushforward (relativeProjChart s W)).obj (twistChart s n W) :=
   (Scheme.Modules.pushforward (relativeProjChart s W')).map
-      (pushforwardTwistMap (gradedSectionRestriction s W.val W'.val h)
-        (irrelevant_le_map_gradedSectionRestriction s W.val W'.val h W.property W'.property) n) ≫
+      (pushforwardTwistMap (gradedSectionRestriction s W.1 W'.1 h)
+        (irrelevant_le_map_gradedSectionRestriction s W.1 W'.1 h W.2 W'.2) n) ≫
     (Scheme.Modules.pushforwardComp
-        (projInclusionMap s W.val W'.val h W.property W'.property)
-            (relativeProjChart s W')).hom.app _ ≫
+        (projInclusionMap s W.1 W'.1 h W.2 W'.2) (relativeProjChart s W')).hom.app _ ≫
     (Scheme.Modules.pushforwardCongr (relativeProjChart_transition s h)).hom.app _
 
 /-- On sections over an open `V` of the relative projective spectrum, the comparison is the twist
@@ -164,8 +165,8 @@ theorem twistPushforwardMap_apply {W W' : s.base.affineOpens} (h : W ≤ W')
     (y : ToType (openSections (relativeProjChart s W') (twistChart s n W') V)) :
     ((twistPushforwardMap s n h).val.app (op V)).hom y =
       (twistChart s n W).presheaf.map (eqToHom (preimage_relativeProjChart_eq s h V)).op
-        (sectionsMap (gradedSectionRestriction s W.val W'.val h)
-          (irrelevant_le_map_gradedSectionRestriction s W.val W'.val h W.property W'.property) n
+        (sectionsMap (gradedSectionRestriction s W.1 W'.1 h)
+          (irrelevant_le_map_gradedSectionRestriction s W.1 W'.1 h W.2 W'.2) n
           (relativeProjChart s W' ⁻¹ᵁ V) y) := rfl
 
 /-- The value of the comparison at a point of the chart over `W`: the fibre comparison of the
@@ -174,10 +175,10 @@ theorem twistPushforwardMap_val {W W' : s.base.affineOpens} (h : W ≤ W')
     {V : (relativeProj s).Opens}
     (y : ToType (openSections (relativeProjChart s W') (twistChart s n W') V))
     (x : relativeProjChart s W ⁻¹ᵁ V) :
-    (((twistPushforwardMap s n h).val.app (op V)).hom y).val x
-      = fibreMap (gradedSectionRestriction s W.val W'.val h)
-          (irrelevant_le_map_gradedSectionRestriction s W.val W'.val h W.property W'.property) x.val
-          (y.val ⟨_, comapFun_gradedSectionRestriction_mem s h x⟩) := rfl
+    (((twistPushforwardMap s n h).val.app (op V)).hom y).1 x
+      = fibreMap (gradedSectionRestriction s W.1 W'.1 h)
+          (irrelevant_le_map_gradedSectionRestriction s W.1 W'.1 h W.2 W'.2) x.1
+          (y.1 ⟨_, comapFun_gradedSectionRestriction_mem s h x⟩) := rfl
 
 /-- **The comparison is bijective on sections over an open of the relative projective spectrum
 lying in the chart over `W`**, because over such an open the twist comparison attached to the
@@ -188,14 +189,14 @@ theorem bijective_twistPushforwardMap_app {W W' : s.base.affineOpens} (h : W ≤
   have hfun : ⇑((twistPushforwardMap s n h).val.app (op V)).hom =
       (fun z => (twistChart s n W).presheaf.map
           (eqToHom (preimage_relativeProjChart_eq s h V)).op z) ∘
-        sectionsMap (gradedSectionRestriction s W.val W'.val h)
-          (irrelevant_le_map_gradedSectionRestriction s W.val W'.val h W.property W'.property) n
+        sectionsMap (gradedSectionRestriction s W.1 W'.1 h)
+          (irrelevant_le_map_gradedSectionRestriction s W.1 W'.1 h W.2 W'.2) n
           (relativeProjChart s W' ⁻¹ᵁ V) :=
     funext (twistPushforwardMap_apply s n h)
   rw [hfun]
   refine Function.Bijective.comp (bijective_presheaf_map_eqToHom _ _) ?_
-  refine bijective_sectionsMap_gradedSectionRestriction s h W.property W'.property n _ fun x => ?_
-  obtain ⟨z, hz⟩ := hV x.property
+  refine bijective_sectionsMap_gradedSectionRestriction s h W.2 W'.2 n _ fun x => ?_
+  obtain ⟨z, hz⟩ := hV x.2
   refine ⟨z, (relativeProjChart s W').isOpenEmbedding.injective ?_⟩
   exact (relativeProjChart_projInclusionMap_apply s h z).trans hz
 
@@ -208,14 +209,13 @@ theorem twistPushforwardMap_comp_apply {W W' W'' : s.base.affineOpens} (h : W �
       = ((twistPushforwardMap s n h).val.app (op V)).hom
           (((twistPushforwardMap s n h').val.app (op V)).hom y) := by
   refine Subtype.ext (funext fun x => ?_)
-  exact fibreMap_comp_of_eq (gradedSectionRestriction s W'.val W''.val h')
-    (irrelevant_le_map_gradedSectionRestriction s W'.val W''.val h' W'.property W''.property)
-    (gradedSectionRestriction s W.val W'.val h)
-    (irrelevant_le_map_gradedSectionRestriction s W.val W'.val h W.property W'.property)
-    (gradedSectionRestriction s W.val W''.val (h.trans h'))
-    (irrelevant_le_map_gradedSectionRestriction s W.val W''.val (h.trans h') W.property
-        W''.property)
-    (gradedSectionRestriction_comp s W.val W'.val W''.val h h') x.val y.val
+  exact fibreMap_comp_of_eq (gradedSectionRestriction s W'.1 W''.1 h')
+    (irrelevant_le_map_gradedSectionRestriction s W'.1 W''.1 h' W'.2 W''.2)
+    (gradedSectionRestriction s W.1 W'.1 h)
+    (irrelevant_le_map_gradedSectionRestriction s W.1 W'.1 h W.2 W'.2)
+    (gradedSectionRestriction s W.1 W''.1 (h.trans h'))
+    (irrelevant_le_map_gradedSectionRestriction s W.1 W''.1 (h.trans h') W.2 W''.2)
+    (gradedSectionRestriction_comp s W.1 W'.1 W''.1 h h') x.1 y.1
     (comapFun_gradedSectionRestriction_mem s (h.trans h') x)
     (comapFun_gradedSectionRestriction_mem s h' ⟨_, comapFun_gradedSectionRestriction_mem s h x⟩)
 

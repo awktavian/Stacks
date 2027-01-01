@@ -215,10 +215,10 @@ lemma exists_basis_refinement
     exact ⟨k, E, hEmem, hxE, hEle⟩
   choose kfun Efun hEmem hxE hEle using key
   refine ⟨{ ι := {x : X // x ∈ W}
-            obj := fun p => Efun p.val p.property
-            mem_basis := fun p => hEmem p.val p.property
-            isCovering := ?_ }, fun p => kfun p.val p.property,
-          fun p => (hEle p.val p.property).trans inf_le_right⟩
+            obj := fun p => Efun p.1 p.2
+            mem_basis := fun p => hEmem p.1 p.2
+            isCovering := ?_ }, fun p => kfun p.1 p.2,
+          fun p => (hEle p.1 p.2).trans inf_le_right⟩
   apply le_antisymm
   · refine iSup_le ?_
     rintro ⟨x, hx⟩

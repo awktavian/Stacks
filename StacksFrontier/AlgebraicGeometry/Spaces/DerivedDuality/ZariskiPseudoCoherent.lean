@@ -33,6 +33,8 @@ open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
 
 universe u
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+
 namespace AlgebraicGeometry.Scheme
 
 variable (T : Scheme.{u})

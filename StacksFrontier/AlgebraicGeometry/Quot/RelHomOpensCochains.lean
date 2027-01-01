@@ -158,7 +158,7 @@ theorem cochainRes_δ (n m : ℤ) (hnm : n + 1 = m) {U V : Opens X₀} (h : V �
   rw [cochainRes_v, δ_v n m hnm _ p q hpq (q - 1) (p + 1) rfl rfl,
     δ_v n m hnm _ p q hpq (q - 1) (p + 1) rfl rfl, relHomMap_add, relHomMap_units_smul,
     cochainRes_v, cochainRes_v]
-  change P.relHomMap κ _ _ _ (z.v p (q - 1) _ ≫ (P.pull (κ.leg U)).map (L.d (q - 1) q)) +
+  show P.relHomMap κ _ _ _ (z.v p (q - 1) _ ≫ (P.pull (κ.leg U)).map (L.d (q - 1) q)) +
       m.negOnePow • P.relHomMap κ _ _ _ ((P.pull (κ.leg U)).map (K.d p (p + 1)) ≫
         z.v (p + 1) q _) = _
   rw [relHomMap_comp_pullMap, relHomMap_pullMap_comp]
@@ -181,20 +181,20 @@ def cocycleOpens : OpensPresheafData.{v₀, v₂} X₀ where
   obj W := Cocycle (P.legComplex κ K W) (P.legComplex κ L W) 0
   addCommGroup _ := inferInstance
   res {U V} h :=
-    { toFun := fun z => Cocycle.mk (P.cochainRes κ K L 0 h z.val) 1 (zero_add 1) (by
+    { toFun := fun z => Cocycle.mk (P.cochainRes κ K L 0 h z.1) 1 (zero_add 1) (by
         rw [← cochainRes_δ _ _ _ _ 0 1 (zero_add 1), Cocycle.δ_eq_zero, map_zero])
       map_zero' := Cocycle.ext (map_zero _)
-      map_add' z z' := Cocycle.ext (map_add (P.cochainRes κ K L 0 h) z.val z'.val) }
-  res_self h z := Cocycle.ext ((P.cochainOpens hP κ K L 0).res_self h z.val)
-  res_res h h' z := Cocycle.ext ((P.cochainOpens hP κ K L 0).res_res h h' z.val)
+      map_add' z z' := Cocycle.ext (map_add (P.cochainRes κ K L 0 h) z.1 z'.1) }
+  res_self h z := Cocycle.ext ((P.cochainOpens hP κ K L 0).res_self h z.1)
+  res_res h h' z := Cocycle.ext ((P.cochainOpens hP κ K L 0).res_res h h' z.1)
 
 /-- The underlying cochain of a restricted cocycle is the restriction of its underlying
 cochain. -/
 theorem cocycleOpens_res_coe {U V : Opens X₀} (h : V ≤ U)
     (z : Cocycle (P.legComplex κ K U) (P.legComplex κ L U) 0) :
     (((P.cocycleOpens hP κ K L).res h z :
-      Cocycle (P.legComplex κ K V) (P.legComplex κ L V) 0).val) =
-      P.cochainRes κ K L 0 h z.val :=
+      Cocycle (P.legComplex κ K V) (P.legComplex κ L V) 0).1) =
+      P.cochainRes κ K L 0 h z.1 :=
   rfl
 
 /-! ### Sheaf and flasque properties -/
@@ -209,7 +209,7 @@ theorem cochainOpens_isSheaf (hsh : ∀ N N' : M a₀, (P.relHomOpens hP κ N N'
   choose x hx hu using key
   refine ⟨Cochain.mk x, fun i => Cochain.ext _ _ fun p q hpq => ?_, fun y hy =>
     Cochain.ext _ _ fun p q hpq => ?_⟩
-  · change (P.cochainRes κ K L n (hV i) (Cochain.mk x)).v p q hpq = _
+  · show (P.cochainRes κ K L n (hV i) (Cochain.mk x)).v p q hpq = _
     exact hx p q hpq i
   · exact hu p q hpq _ fun i => Cochain.congr_v (hy i) p q hpq
 
@@ -220,17 +220,17 @@ theorem cocycleOpens_isSheaf (hsh : ∀ N N' : M a₀, (P.relHomOpens hP κ N N'
   have h0 := P.cochainOpens_isSheaf hP κ K L hsh 0
   have h1 := P.cochainOpens_isSheaf hP κ K L hsh 1
   obtain ⟨x, hx, hxu⟩ := h0 U V hV hsup
-    (fun i => (show Cocycle (P.legComplex κ K (V i)) (P.legComplex κ L (V i)) 0 from s i).val)
+    (fun i => (show Cocycle (P.legComplex κ K (V i)) (P.legComplex κ L (V i)) 0 from s i).1)
     fun i k => congrArg Subtype.val (hs i k)
   have hδ : δ 0 1 x = 0 := by
     refine (h1 U V hV hsup (fun i => 0) fun i k => by simp).unique (fun i => ?_) fun i => ?_
     · refine (P.cochainRes_δ κ K L 0 1 (zero_add 1) (hV i) x).trans ?_
-      change δ 0 1 ((P.cochainOpens hP κ K L 0).res (hV i) x) = 0
+      show δ 0 1 ((P.cochainOpens hP κ K L 0).res (hV i) x) = 0
       rw [hx i]
       exact Cocycle.δ_eq_zero _ 1
     · exact map_zero _
   refine ⟨Cocycle.mk x 1 (zero_add 1) hδ, fun i => Cocycle.ext (hx i), fun y hy =>
-    Cocycle.ext (hxu (show Cocycle (P.legComplex κ K U) (P.legComplex κ L U) 0 from y).val fun i =>
+    Cocycle.ext (hxu (show Cocycle (P.legComplex κ K U) (P.legComplex κ L U) 0 from y).1 fun i =>
       congrArg Subtype.val (hy i))⟩
 
 /-- If the relative Hom presheaves into injective objects are flasque and the terms of `L` are

@@ -93,7 +93,7 @@ theorem IsReductionIdeal.map {T V : BigFppfOver B S hS} {t : W.obj.obj (op T)}
     IsReductionIdeal i (W.obj.map h.op t)
       (Ideal.map ((BigFppfOver.toScheme B S hS).map h).appTop.hom K) := by
   intro T' g
-  rw [← Functor.map_comp_apply, ← op_comp, hK T' (g ≫ h), Ideal.map_le_iff_le_comap,
+  rw [← FunctorToTypes.map_comp_apply, ← op_comp, hK T' (g ≫ h), Ideal.map_le_iff_le_comap,
     Functor.map_comp, Scheme.Hom.comp_appTop, CommRingCat.hom_comp, ← RingHom.comap_ker]
 
 variable {A : Type u} [CommRing A] [TopologicalSpace A] [IsTopologicalRing A]
@@ -131,7 +131,7 @@ theorem mem_range_stageIncl_iff (hA : IsWeaklyAdmissible A) (D : QuotientSystem 
       (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map g ≫ stageIncl D J) :
     y ∈ (Subfunctor.range (stageIncl D L).hom).obj (op T) ↔
       Ideal.map ((BigFppfOver.toScheme B S hS).map g ≫ stageQuotientSpecMap D J).appTop.hom
-        (Ideal.comap (Scheme.ΓSpecIso (.of A)).hom.hom L.val) = ⊥ := by
+        (Ideal.comap (Scheme.ΓSpecIso (.of A)).hom.hom L.1) = ⊥ := by
   rw [eq_bot_iff, Ideal.map_le_iff_le_comap]
   constructor
   · intro hy
@@ -185,7 +185,7 @@ theorem map_comap_pow_eq (D : QuotientSystem B S hS A)
   let e := (Scheme.ΓSpecIso (.of A)).commRingCatIsoToRingEquiv
   have h1 : Ideal.comap (Scheme.ΓSpecIso (.of A)).hom.hom (topologicalNilradical A ^ (k + 1)) =
       (Ideal.comap (Scheme.ΓSpecIso (.of A)).hom.hom (topologicalNilradical A)) ^ (k + 1) := by
-    change Ideal.comap e _ = (Ideal.comap e _) ^ (k + 1)
+    show Ideal.comap e _ = (Ideal.comap e _) ^ (k + 1)
     rw [← Ideal.map_symm, ← Ideal.map_symm, Ideal.map_pow]
   rw [h1, Ideal.map_pow]
 

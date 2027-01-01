@@ -44,16 +44,16 @@ variable {X : Scheme.{u}} (I : X.IdealSheafData)
 
 /-- An affine open carrying a nonzero section of `I` is nonempty. -/
 theorem nonempty_of_ne_zero_ideal_section (U : X.affineOpens) (a : I.ideal U)
-    (ha : (a : X.presheaf.obj (.op U.val)) ≠ 0) : Nonempty U.val := by
+    (ha : (a : X.presheaf.obj (.op U.1)) ≠ 0) : Nonempty U.1 := by
   by_contra hU
-  have hbot : U.val = ⊥ := (Opens.not_nonempty_iff_eq_bot U.val).mp (by simpa using hU)
-  have : Subsingleton (X.presheaf.obj (.op U.val)) := by rw [hbot]; infer_instance
+  have hbot : U.1 = ⊥ := (Opens.not_nonempty_iff_eq_bot U.1).mp (by simpa using hU)
+  have : Subsingleton (X.presheaf.obj (.op U.1)) := by rw [hbot]; infer_instance
   exact ha (congrArg Subtype.val (Subsingleton.elim a 0))
 
 /-- Every point of the blowup lies on a standard affine chart attached to a nonzero section of
 the centre: the chart at a zero section is empty. -/
 theorem exists_ne_zero_mem_range_blowUpAffineChart (x : blowUp I) :
-    ∃ (U : X.affineOpens) (a : I.ideal U), (a : X.presheaf.obj (.op U.val)) ≠ 0 ∧
+    ∃ (U : X.affineOpens) (a : I.ideal U), (a : X.presheaf.obj (.op U.1)) ≠ 0 ∧
       x ∈ Set.range (blowUpAffineChart I U a) := by
   obtain ⟨U, a, hmem⟩ := exists_mem_range_blowUpAffineChart I x
   obtain ⟨z, hz⟩ := hmem
@@ -66,17 +66,17 @@ variable [IsIntegral X]
 the section is a nonzerodivisor, so the localization at it is a domain, and the blowup algebra
 is a subring of that localization. -/
 theorem isDomain_blowUpAffineChartRing (U : X.affineOpens) (a : I.ideal U)
-    (ha : (a : X.presheaf.obj (.op U.val)) ≠ 0) :
+    (ha : (a : X.presheaf.obj (.op U.1)) ≠ 0) :
     IsDomain (blowUpAffineChartRing I U a) := by
-  have : Nonempty U.val := nonempty_of_ne_zero_ideal_section I U a ha
-  have : IsDomain (X.presheaf.obj (.op U.val)) := IsIntegral.component_integral U.val
-  have : IsDomain (Localization.Away (a : X.presheaf.obj (.op U.val))) :=
+  have : Nonempty U.1 := nonempty_of_ne_zero_ideal_section I U a ha
+  have : IsDomain (X.presheaf.obj (.op U.1)) := IsIntegral.component_integral U.1
+  have : IsDomain (Localization.Away (a : X.presheaf.obj (.op U.1))) :=
     Localization.Away.isDomain ha
   infer_instance
 
 /-- A standard affine chart at a nonzero section of the centre is integral. -/
 theorem isIntegral_spec_blowUpAffineChartRing (U : X.affineOpens) (a : I.ideal U)
-    (ha : (a : X.presheaf.obj (.op U.val)) ≠ 0) :
+    (ha : (a : X.presheaf.obj (.op U.1)) ≠ 0) :
     IsIntegral (Spec (.of (blowUpAffineChartRing I U a))) :=
   have := nonempty_of_ne_zero_ideal_section I U a ha
   have := isDomain_blowUpAffineChartRing I U a ha
@@ -86,33 +86,33 @@ theorem isIntegral_spec_blowUpAffineChartRing (U : X.affineOpens) (a : I.ideal U
 generic point of `X`: the canonical map `Γ(X, U) → Γ(X, U)[I(U)/a]` is injective, so it pulls
 the zero ideal back to the zero ideal. -/
 theorem blowUpToBase_genericPoint_blowUpAffineChart (U : X.affineOpens) (a : I.ideal U)
-    (ha : (a : X.presheaf.obj (.op U.val)) ≠ 0) :
+    (ha : (a : X.presheaf.obj (.op U.1)) ≠ 0) :
     haveI := isIntegral_spec_blowUpAffineChartRing I U a ha
     blowUpToBase I (blowUpAffineChart I U a
       (genericPoint (Spec (.of (blowUpAffineChartRing I U a))))) = genericPoint X := by
   have := isIntegral_spec_blowUpAffineChartRing I U a ha
-  have : Nonempty U.val := nonempty_of_ne_zero_ideal_section I U a ha
-  have hR : IsDomain (X.presheaf.obj (.op U.val)) := IsIntegral.component_integral U.val
+  have : Nonempty U.1 := nonempty_of_ne_zero_ideal_section I U a ha
+  have hR : IsDomain (X.presheaf.obj (.op U.1)) := IsIntegral.component_integral U.1
   have hB : IsDomain (blowUpAffineChartRing I U a) := isDomain_blowUpAffineChartRing I U a ha
   have hmap : Function.Injective
-      (algebraMap (X.presheaf.obj (.op U.val)) (blowUpAffineChartRing I U a)) := fun p q hpq ↦
-    IsLocalization.injective (Localization.Away (a : X.presheaf.obj (.op U.val)))
+      (algebraMap (X.presheaf.obj (.op U.1)) (blowUpAffineChartRing I U a)) := fun p q hpq ↦
+    IsLocalization.injective (Localization.Away (a : X.presheaf.obj (.op U.1)))
       (Submonoid.powers_le.mpr (mem_nonZeroDivisors_of_ne_zero ha)) (congrArg Subtype.val hpq)
   have hspec : Spec.map (CommRingCat.ofHom
-      (algebraMap (X.presheaf.obj (.op U.val)) (blowUpAffineChartRing I U a)))
+      (algebraMap (X.presheaf.obj (.op U.1)) (blowUpAffineChartRing I U a)))
       (genericPoint (Spec (.of (blowUpAffineChartRing I U a)))) =
-      genericPoint (Spec (.of (X.presheaf.obj (.op U.val)))) := by
-    change PrimeSpectrum.comap _ _ = _
+      genericPoint (Spec (.of (X.presheaf.obj (.op U.1)))) := by
+    show PrimeSpectrum.comap _ _ = _
     rw [genericPoint_eq_bot_of_affine (CommRingCat.of (blowUpAffineChartRing I U a)),
-      genericPoint_eq_bot_of_affine (CommRingCat.of (X.presheaf.obj (.op U.val)))]
+      genericPoint_eq_bot_of_affine (CommRingCat.of (X.presheaf.obj (.op U.1)))]
     refine PrimeSpectrum.ext (Ideal.ext fun p ↦ ?_)
-    change (algebraMap (X.presheaf.obj (.op U.val)) (blowUpAffineChartRing I U a) p = 0) ↔ p = 0
+    show (algebraMap (X.presheaf.obj (.op U.1)) (blowUpAffineChartRing I U a) p = 0) ↔ p = 0
     exact ⟨fun hp ↦ hmap (hp.trans (map_zero _).symm), fun hp ↦ hp ▸ map_zero _⟩
   have hcomp := congrArg (fun f ↦ f (genericPoint
     (Spec (.of (blowUpAffineChartRing I U a))))) (blowUpAffineChart_comp_blowUpToBase I U a)
   simp only [Scheme.Hom.comp_apply] at hcomp
   rw [hcomp, hspec]
-  exact genericPoint_eq_of_isOpenImmersion (U.property.isoSpec.inv ≫ U.val.ι)
+  exact genericPoint_eq_of_isOpenImmersion (U.2.isoSpec.inv ≫ U.1.ι)
 
 /-- The generic point of `X` lies outside the centre, as soon as the centre is nonzero. -/
 theorem genericPoint_notMem_supportSet (hI : I ≠ ⊥) : genericPoint X ∉ I.supportSet := by
@@ -153,7 +153,7 @@ theorem isIntegral_blowUp (hI : I ≠ ⊥) : IsIntegral (blowUp I) := by
     have hRV : (Set.range (blowUpAffineChart I W a) ∩ (V : Set (blowUp I))).Nonempty := by
       refine ⟨blowUpAffineChart I W a
         (genericPoint (Spec (.of (blowUpAffineChartRing I W a)))), ⟨_, rfl⟩, ?_⟩
-      change blowUpToBase I (blowUpAffineChart I W a _) ∈ U
+      show blowUpToBase I (blowUpAffineChart I W a _) ∈ U
       rw [blowUpToBase_genericPoint_blowUpAffineChart I W a ha]
       exact hηU
     obtain ⟨w, -, hw⟩ := hRirr (V : Set (blowUp I)) O V.isOpen hO

@@ -72,6 +72,7 @@ open Stacks.SheafOfModules.TensorStalkRingedSpace
 namespace Stacks.AlgebraicGeometry.ModuleBaseChange
 
 attribute [local instance_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
+  AlgebraicGeometry.SheafedSpace.sheaf
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
@@ -173,7 +174,7 @@ theorem underivedComparison_pasteBaseChange (w₁ : g' ≫ f = f' ≫ g) (w₂ :
   rw [Functor.map_comp, Functor.map_comp, Functor.map_comp]
   simp only [Category.assoc]
   rw [hnat]
-  simp only [Functor.comp_obj]
+  simp only [Category.assoc, Functor.comp_obj]
   exact congrArg (fun arrow =>
       ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
           S''.toRingedSpace.sheaf).flip.obj M).map

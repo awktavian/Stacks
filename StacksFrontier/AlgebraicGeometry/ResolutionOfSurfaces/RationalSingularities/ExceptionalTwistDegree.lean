@@ -147,7 +147,7 @@ theorem finrank_cohomologyOverField_curveTwistSheaf_zero (n : ℕ)
       (exceptionalDivisorToCentre (Stacks.Blowup.residuePoint S.A)).appLE ⊤ ⊤ (by simp)).hom
   let : IsScalarTower S.A (ResidueField S.A) Γ(curveTwistSheaf S.A (n : ℤ), ⊤) :=
     IsScalarTower.of_algebraMap_smul fun a x => by
-      change ((Scheme.ΓSpecIso (.of (ResidueField S.A))).inv ≫
+      show ((Scheme.ΓSpecIso (.of (ResidueField S.A))).inv ≫
           (exceptionalDivisorToCentre (Stacks.Blowup.residuePoint S.A)).appLE ⊤ ⊤
             (by simp)).hom (residue S.A a) • x =
         ((Scheme.ΓSpecIso (.of S.A)).inv ≫
@@ -176,7 +176,7 @@ private theorem finrank_restrictScalars_eq_one {k R : Type u} [Field k] [CommRin
       { toFun := fun c => g c
         map_add' := fun c c' => map_add g c c'
         map_smul' := fun c x => map_mul g c x } hg
-  change Module.finrank k R = 1
+  show Module.finrank k R = 1
   rw [← e.finrank_eq, Module.finrank_self]
 
 /-! ### Instances for the exceptional curve over the residue field -/
@@ -192,7 +192,7 @@ the twisting sheaf of the blowup is invertible, and invertibility passes to tens
 inverse images. -/
 local instance isInvertible_curveTwistSheaf (A : Type u) [CommRing A] [IsLocalRing A] (n : ℤ) :
     SheafOfModules.IsInvertible (exceptionalCurve A).presheaf
-      (exceptionalCurve A).ringCatSheaf.property (curveTwistSheaf A n) :=
+      (exceptionalCurve A).ringCatSheaf.2 (curveTwistSheaf A n) :=
   (inferInstance : IsInvertibleModule (exceptionalCurve A) (curveTwistSheaf A n))
 
 /-! ### `H⁰(E, 𝒪_E) = κ` and `H¹(E, 𝒪_E) = 0` -/
@@ -333,7 +333,7 @@ theorem one_le_invertibleCurveDegree_and_isRegularLocalRing_of_eq_one :
 instance isInvertible_curveTwistSheaf_situation (n : ℤ) :
     SheafOfModules.IsInvertible
       (cohenMacaulayCurveSituationExceptionalDivisor S).X.presheaf
-      (cohenMacaulayCurveSituationExceptionalDivisor S).X.ringCatSheaf.property
+      (cohenMacaulayCurveSituationExceptionalDivisor S).X.ringCatSheaf.2
       (curveTwistSheaf S.A n) :=
   (inferInstance : IsInvertibleModule (exceptionalCurve S.A) (curveTwistSheaf S.A n))
 

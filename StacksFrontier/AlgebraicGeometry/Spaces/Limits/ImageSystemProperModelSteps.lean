@@ -28,8 +28,7 @@ finite type over `B = lim B_i`, and let `GX` and `GY` be diagrams for `X` and `Y
 first steps of the source's proof of Stacks 0CPE (a model with a closed immersion into a proper
 model gives a proper morphism of image systems). It is part of a copy of a proof of
 Stacks 0CQ1 used by Chow's lemma for algebraic stacks (the library's own proof of Stacks 0CPE
-is in `StacksFrontier/AlgebraicGeometry/Spaces/Limits/DescendingFiniteTypeProper.lean`); the
-statement of 0CPE itself is not copied.
+is in `StacksFrontier/AlgebraicGeometry/Spaces/Limits/DescendingFiniteTypeProper.lean`); the statement of 0CPE itself is not copied.
 
 ## References
 
@@ -189,7 +188,7 @@ private theorem isClosedImmersion_lift_stage_pullback (G : GoodDiagram B S hS hZ
 /-- The stages at or above `i`, as a functor to the slice of `Iᵒᵖ` over `i`. -/
 noncomputable def tailFunctor {I : Type u} [Preorder I] (i : I) :
     {j : I // i ≤ j}ᵒᵖ ⥤ Over (op i) where
-  obj j := Over.mk (homOfLE j.unop.property).op
+  obj j := Over.mk (homOfLE j.unop.2).op
   map g := Over.homMk (homOfLE (leOfHom g.unop)).op (Subsingleton.elim _ _)
   map_id _ := Over.OverMorphism.ext (Subsingleton.elim _ _)
   map_comp _ _ := Over.OverMorphism.ext (Subsingleton.elim _ _)
@@ -198,8 +197,8 @@ noncomputable def tailFunctor {I : Type u} [Preorder I] (i : I) :
 theorem isDirected_tail {I : Type u} [Preorder I] [IsDirectedOrder I] (i : I) :
     IsDirected {j : I // i ≤ j} (· ≤ ·) :=
   ⟨fun a b => by
-    obtain ⟨c, hac, hbc⟩ := exists_ge_ge a.val b.val
-    exact ⟨⟨c, a.property.trans hac⟩, hac, hbc⟩⟩
+    obtain ⟨c, hac, hbc⟩ := exists_ge_ge a.1 b.1
+    exact ⟨⟨c, a.2.trans hac⟩, hac, hbc⟩⟩
 
 /-- The tail functor is initial, so a limit over `Over (op i)` may be computed on the stages at
 or above `i`. -/

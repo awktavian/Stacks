@@ -40,36 +40,36 @@ theorem exists_torsionBy_addEquiv_pi_zmod {k : Type u} [Field k] [IsAlgClosed k]
   obtain ⟨eJ⟩ := Stacks.Groupoids.nonempty_torsionBy_addEquiv_of_isUnit k J n hn
   let M := Stacks.GluePicard.picardModelAddEquiv X.toRingedSpace
   have hdeg : ∀ x : Submodule.torsionBy ℤ (ofScheme X) (n : ℤ),
-      M x.val ∈ picardDegreeZero k g hdim := fun x =>
+      M x.1 ∈ picardDegreeZero k g hdim := fun x =>
     mem_picardDegreeZero_of_nsmul_eq_zero k g hdim hn0 _ (by
-      rw [← map_nsmul, ← natCast_zsmul, (Submodule.mem_torsionBy_iff _ _).1 x.property, map_zero])
+      rw [← map_nsmul, ← natCast_zsmul, (Submodule.mem_torsionBy_iff _ _).1 x.2, map_zero])
   let F : Submodule.torsionBy ℤ (ofScheme X) (n : ℤ) ≃+
       AddSubgroup.torsionBy (Additive (𝟙_ (Over (Spec (.of k))) ⟶ J)) n :=
-    { toFun := fun x => ⟨E.symm ⟨M x.val, hdeg x⟩, by
-        change _ ∈ Submodule.torsionBy ℤ _ _
+    { toFun := fun x => ⟨E.symm ⟨M x.1, hdeg x⟩, by
+        show _ ∈ Submodule.torsionBy ℤ _ _
         rw [Submodule.mem_torsionBy_iff, ← map_zsmul, AddEquiv.map_eq_zero_iff]
         apply Subtype.ext
-        change (n : ℤ) • M x.val = 0
-        rw [← map_zsmul, (Submodule.mem_torsionBy_iff _ _).1 x.property, map_zero]⟩
-      invFun := fun y => ⟨M.symm (E y.val).val, by
+        show (n : ℤ) • M x.1 = 0
+        rw [← map_zsmul, (Submodule.mem_torsionBy_iff _ _).1 x.2, map_zero]⟩
+      invFun := fun y => ⟨M.symm (E y.1).1, by
         rw [Submodule.mem_torsionBy_iff, ← map_zsmul, AddEquiv.map_eq_zero_iff]
-        change ((n : ℤ) • E y.val).val = 0
-        rw [← map_zsmul, (Submodule.mem_torsionBy_iff _ _).1 y.property, map_zero]
+        show ((n : ℤ) • E y.1).1 = 0
+        rw [← map_zsmul, (Submodule.mem_torsionBy_iff _ _).1 y.2, map_zero]
         rfl⟩
       left_inv := fun x => by
         apply Subtype.ext
-        change M.symm (E (E.symm _)).val = x.val
+        show M.symm (E (E.symm _)).1 = x.1
         rw [AddEquiv.apply_symm_apply, AddEquiv.symm_apply_apply]
       right_inv := fun y => by
         apply Subtype.ext
-        change E.symm ⟨M (M.symm (E y.val).val), _⟩ = y.val
+        show E.symm ⟨M (M.symm (E y.1).1), _⟩ = y.1
         simp only [AddEquiv.apply_symm_apply, Subtype.coe_eta, AddEquiv.symm_apply_apply]
       map_add' := fun x y => by
         apply Subtype.ext
-        change E.symm ⟨M (x.val + y.val), _⟩ = E.symm ⟨M x.val, _⟩ + E.symm ⟨M y.val, _⟩
+        show E.symm ⟨M (x.1 + y.1), _⟩ = E.symm ⟨M x.1, _⟩ + E.symm ⟨M y.1, _⟩
         rw [← map_add]
         congr 1
-        exact Subtype.ext (map_add M x.val y.val) }
+        exact Subtype.ext (map_add M x.1 y.1) }
   exact ⟨_, ⟨F.trans eJ⟩⟩
 
 end Stacks.Picard

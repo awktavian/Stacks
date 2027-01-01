@@ -126,8 +126,7 @@ private theorem finitePresentation_atPrime_of_finite_spectrum
     Algebra.FinitePresentation R (Localization.AtPrime p) := by
   classical
   let T := {q : PrimeSpectrum R // ¬ q.asIdeal ≤ p}
-  have hex (q : T) : ∃ x : R, x ∈ q.val.asIdeal ∧ x ∉ p :=
-    IsConcreteLE.not_le_iff_exists.mp q.property
+  have hex (q : T) : ∃ x : R, x ∈ q.1.asIdeal ∧ x ∉ p := IsConcreteLE.not_le_iff_exists.mp q.2
   choose x hx hxp using hex
   let := Fintype.ofFinite T
   let f := ∏ q : T, x q
@@ -303,8 +302,7 @@ theorem inertia_fixedSubalgebra_isIntegralClosure_and_etale_localization
   have : IsDedekindDomain B' := IsIntegralClosure.isDedekindDomain A K L' B'
   have : Module.Finite B' B := Module.Finite.right A B' B
   have : Module.IsTorsionFree B' B := inferInstance
-  have : Module.Flat B' B :=
-    IsDedekindDomain.flat_iff_torsion_eq_bot.mpr (Submodule.isTorsionFree_iff_torsion_eq_bot.mp ‹_›)
+  have : Module.Flat B' B := inferInstance
   have : IsFractionRing B L := IsIntegralClosure.isFractionRing_of_finite_extension A K L B
   have : Module.IsTorsionFree A L := .trans_faithfulSMul A K L
   have : Module.IsTorsionFree A B := Module.IsTorsionFree.of_faithfulSMul B A L

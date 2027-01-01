@@ -177,7 +177,7 @@ private theorem length_eq_height_last {R : Type u} [CommRing R] [IsNoetherianRin
         (CovBy.of_image (OrderEmbedding.subtype (· ∈ Set.Iic q)) (s.step i))⟩
   have h := hCM.length_eq_ringKrullDim_of_support_eq_univ hsupp' s'
     ((OrderIso.isMin_apply e.symm).mpr fun c hc => hmin hc)
-    ((OrderIso.isMax_apply e.symm).mpr fun c _ => c.property)
+    ((OrderIso.isMax_apply e.symm).mpr fun c _ => c.2)
   rw [IsLocalization.AtPrime.ringKrullDim_eq_height q.asIdeal Rq] at h
   exact_mod_cast h
 

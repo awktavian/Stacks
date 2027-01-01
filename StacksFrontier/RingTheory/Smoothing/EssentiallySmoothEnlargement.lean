@@ -91,8 +91,7 @@ only sense available.
 `RingHom.IsEssentiallySmooth` of `StacksFrontier.RingTheory.Smoothing.EssentiallySmooth`, imported
 rather than restated, so the chapter has a single notion of it. The target ring is written out as
 `Λ_𝔮 ⧸ 𝔮ⁿΛ_𝔮` rather than through an abbreviation: `Stacks.Smoothing.primePowerQuotient` of
-`StacksFrontier.RingTheory.Smoothing.InseparableResidueField` is a reducible abbreviation for
-exactly
+`StacksFrontier.RingTheory.Smoothing.InseparableResidueField` is a reducible abbreviation for exactly
 this type, and spelling the type out keeps that abbreviation the library's only one while avoiding
 an import of the whole of 07FG and 07FH, none of whose machinery this file's proof uses. A
 consumer holding `Λ_𝔮/𝔮ⁿΛ_𝔮` in the abbreviated spelling can apply the theorem below unchanged,
@@ -288,7 +287,7 @@ private lemma isLocalHom_includeLeft_tensorProduct_right
     IsLocalHom (Algebra.TensorProduct.includeLeftRingHom :
       D →+* TensorProduct (ResidueField D) D L) :=
   have := isLocalRing_tensorProduct_right D L hsec
-  ((IsLocalRing.local_hom_tfae _).out 3 1).mp
+  ((IsLocalRing.local_hom_TFAE _).out 3 1).mp
     (IsLocalRing.le_maximalIdeal (isMaximal_map_maximalIdeal_includeLeft D L hsec).ne_top)
 
 end BaseChange
@@ -483,7 +482,7 @@ private lemma exists_tensorProduct_enlargement
   have hmax : ((maximalIdeal D).map c).IsMaximal := isMaximal_map_maximalIdeal_includeLeft D L hσ
   have hm : (maximalIdeal D).map c = maximalIdeal U := IsLocalRing.eq_maximalIdeal hmax
   let : IsLocalHom (bU.comp c) := hbc ▸ ‹IsLocalHom b›
-  let : IsLocalHom bU := (IsLocalRing.local_hom_tfae bU).out 3 1 |>.mp <| by
+  let : IsLocalHom bU := (IsLocalRing.local_hom_TFAE bU).out 3 1 |>.mp <| by
     rw [← hm, Ideal.map_map]
     exact IsLocalRing.map_maximalIdeal_le (bU.comp c)
   have hcsmooth : RingHom.IsEssentiallySmooth c := by
@@ -620,8 +619,7 @@ theorem exists_essentiallySmooth_enlargement_residueField
   rw [hτ' z]
   exact congrArg (fun f : L →+* ResidueField T => f z) hτTres
 
-/-- **The ring-theoretic content of Stacks 07FI.** Let `k` be a field of characteristic `p > 0`, let
-`Λ` be a `k`-algebra, let
+/-- **Stacks 07FI.** Let `k` be a field of characteristic `p > 0`, let `Λ` be a `k`-algebra, let
 `𝔮 ⊆ Λ` be a prime and `n : ℕ`, and suppose `Λ_𝔮/𝔮ⁿΛ_𝔮` is Artinian local — as it is in the
 situation of Lemma 07FH. Let `D` be an Artinian local ring with a flat local map
 `b : D → Λ_𝔮/𝔮ⁿΛ_𝔮`, the right-hand half of the factorization produced by that lemma. Then for

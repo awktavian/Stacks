@@ -170,7 +170,7 @@ theorem fiber_ext {f g : Module.End (ZMod 2) (Fiber T)}
 /-- Contractions commute. -/
 theorem contract_comm (i j : ℕ) : contract T i * contract T j = contract T j * contract T i := by
   refine fiber_ext T fun p => ?_
-  simp only [mul_apply_eq_comp, contract_basisVec]
+  simp only [Module.End.mul_apply, contract_basisVec]
   by_cases hij : i = j
   · subst hij
     rfl
@@ -180,7 +180,7 @@ theorem contract_comm (i j : ℕ) : contract T i * contract T j = contract T j *
 /-- Each contraction squares to zero. -/
 theorem contract_mul_self (i : ℕ) : contract T i * contract T i = 0 := by
   refine fiber_ext T fun p => ?_
-  simp only [mul_apply_eq_comp, contract_basisVec]
+  simp only [Module.End.mul_apply, contract_basisVec]
   by_cases hi : i ∈ p.1 <;> simp [hi, contract_basisVec]
 
 /-- For `i ∉ S`, the basis vector at `(S, t)` is the contraction by `i` of the one at
@@ -246,7 +246,7 @@ abbrev actionAlg (α : ι) : Subalgebra (ZMod 2) (Module.End (ZMod 2) (Fiber T))
 /-- The subalgebra `actionAlg T α` is commutative. -/
 instance (α : ι) : IsMulCommutative (actionAlg T α) :=
   Algebra.isMulCommutative_adjoin (ZMod 2) (by
-    rintro _ ⟨g, rfl⟩ _ ⟨h, rfl⟩ -
+    rintro _ ⟨g, rfl⟩ _ ⟨h, rfl⟩
     exact genAction_comm T α g h)
 
 open scoped IsMulCommutative in
@@ -445,7 +445,7 @@ theorem card_quotient_le (γ : ι) :
     Function.surjInv_eq (hπ γ)
   let F : Stage ι γ × Sm → Ext V π ⧸ extIdeal V π γ := fun x =>
     Ideal.Quotient.mk _ (TrivSqZeroExt.inl (Function.surjInv (hπ γ) x.1) +
-      TrivSqZeroExt.inr x.2.val)
+      TrivSqZeroExt.inr x.2.1)
   have hF : Function.Surjective F := by
     intro z
     obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective z
@@ -470,12 +470,12 @@ theorem card_quotient_le (γ : ι) :
       refine eq_neg_of_add_eq_zero_left ?_
       rw [sub_add_eq_add_sub, DFinsupp.filter_add_filter_not, sub_self]
   have hinj : Function.Injective fun m : Sm =>
-      (m.val.subtypeDomain (· ≤ γ) : Π₀ α : {α : ι // α ≤ γ}, Fib V π α) := by
+      (m.1.subtypeDomain (· ≤ γ) : Π₀ α : {α : ι // α ≤ γ}, Fib V π α) := by
     intro m m' h
     refine Subtype.ext (DFinsupp.ext fun α => ?_)
     by_cases hα : α ≤ γ
     · exact DFunLike.congr_fun h ⟨α, hα⟩
-    · rw [m.property α hα, m'.property α hα]
+    · rw [m.2 α hα, m'.2 α hα]
   calc #(Ext V π ⧸ extIdeal V π γ) ≤ #(Stage ι γ × Sm) := Cardinal.mk_le_of_surjective hF
     _ = #(Stage ι γ) * #Sm := by rw [Cardinal.mk_prod, Cardinal.lift_id, Cardinal.lift_id]
     _ ≤ _ := by

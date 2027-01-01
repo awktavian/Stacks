@@ -97,17 +97,17 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 the target: the presheaf fibre product of `f` with the morphism `p` presents, which is an
 algebraic space by Stacks 02X2. -/
 noncomputable abbrev fibreAtFieldValuedPoint {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (p : FieldValuedPoint B S hS Y.obj) : AlgebraicSpaces B S hS :=
-  ⟨Limits.pullback f.hom (fieldMorphism B S hS Y.obj p),
-    isAlgebraicSpace_pullback B S hS f.hom (fieldMorphism B S hS Y.obj p) X.property
-      (isAlgebraicSpace_yoneda B S hS p.siteObject) Y.property⟩
+    (p : FieldValuedPoint B S hS Y.1) : AlgebraicSpaces B S hS :=
+  ⟨Limits.pullback f.hom (fieldMorphism B S hS Y.1 p),
+    isAlgebraicSpace_pullback B S hS f.hom (fieldMorphism B S hS Y.1 p) X.2
+      (isAlgebraicSpace_yoneda B S hS p.siteObject) Y.2⟩
 
 /-- The projection to the source of `f` from the fibre of `f` over a field-valued point of the
 target. -/
 noncomputable abbrev fibreAtFieldValuedPointProjection {X Y : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (p : FieldValuedPoint B S hS Y.obj) :
+    (f : X ⟶ Y) (p : FieldValuedPoint B S hS Y.1) :
     fibreAtFieldValuedPoint B S hS f p ⟶ X :=
-  ObjectProperty.homMk (Limits.pullback.fst f.hom (fieldMorphism B S hS Y.obj p))
+  ObjectProperty.homMk (Limits.pullback.fst f.hom (fieldMorphism B S hS Y.1 p))
 
 /-! ### The relative weak assassin -/
 
@@ -122,11 +122,11 @@ also written `Ass_{X/Y}(F)`. -/
 @[stacks 0CV0 "the membership predicate, via condition (5) of 0CUZ; stated for every module,
 not only a quasi-coherent one"]
 noncomputable def IsRelativeWeaklyAssociatedPoint {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.obj X.property) (x : points B S hS X.obj) : Prop :=
-  ∃ p : FieldValuedPoint B S hS Y.obj,
-    p.class B S hS Y.obj = pointsMap B S hS X.obj f.hom x ∧
-      ∃ θ : points B S hS (fibreAtFieldValuedPoint B S hS f p).obj,
-        pointsMap B S hS (fibreAtFieldValuedPoint B S hS f p).obj
+    (F : Modules.{u, u} B S hS X.1 X.2) (x : points B S hS X.1) : Prop :=
+  ∃ p : FieldValuedPoint B S hS Y.1,
+    p.class B S hS Y.1 = pointsMap B S hS X.1 f.hom x ∧
+      ∃ θ : points B S hS (fibreAtFieldValuedPoint B S hS f p).1,
+        pointsMap B S hS (fibreAtFieldValuedPoint B S hS f p).1
             (fibreAtFieldValuedPointProjection B S hS f p).hom θ = x ∧
           IsWeaklyAssociatedPoint B S hS (fibreAtFieldValuedPoint B S hS f p)
             ((modulePullback B S hS (fibreAtFieldValuedPointProjection B S hS f p)).obj F) θ
@@ -136,13 +136,13 @@ algebraic spaces. When the fibres of `f` are locally Noetherian this is the set 
 `Ass_{X/Y}(F)`. -/
 @[stacks 0CV0 "the set WeakAss_{X/Y}(F), which under locally Noetherian fibres is Ass_{X/Y}(F)"]
 noncomputable abbrev relativeWeaklyAssociatedPoints {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.obj X.property) : Set (points B S hS X.obj) :=
+    (F : Modules.{u, u} B S hS X.1 X.2) : Set (points B S hS X.1) :=
   {x | IsRelativeWeaklyAssociatedPoint B S hS f F x}
 
 /-- Membership in the relative weak assassin is the relative weak association predicate. -/
 @[simp]
 theorem mem_relativeWeaklyAssociatedPoints_iff {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.obj X.property) (x : points B S hS X.obj) :
+    (F : Modules.{u, u} B S hS X.1 X.2) (x : points B S hS X.1) :
     x ∈ relativeWeaklyAssociatedPoints B S hS f F ↔
       IsRelativeWeaklyAssociatedPoint B S hS f F x :=
   Iff.rfl
@@ -150,10 +150,10 @@ theorem mem_relativeWeaklyAssociatedPoints_iff {X Y : AlgebraicSpaces B S hS} (f
 /-- A relative weakly associated point is carried by `f` to the class of the field-valued point
 witnessing its membership. -/
 theorem pointsMap_eq_class_of_isRelativeWeaklyAssociatedPoint {X Y : AlgebraicSpaces B S hS}
-    {f : X ⟶ Y} {F : Modules.{u, u} B S hS X.obj X.property} {x : points B S hS X.obj}
+    {f : X ⟶ Y} {F : Modules.{u, u} B S hS X.1 X.2} {x : points B S hS X.1}
     (hx : IsRelativeWeaklyAssociatedPoint B S hS f F x) :
-    ∃ p : FieldValuedPoint B S hS Y.obj,
-      pointsMap B S hS X.obj f.hom x = p.class B S hS Y.obj :=
+    ∃ p : FieldValuedPoint B S hS Y.1,
+      pointsMap B S hS X.1 f.hom x = p.class B S hS Y.1 :=
   ⟨hx.choose, hx.choose_spec.1.symm⟩
 
 /-! ### Specializing into the fibre -/

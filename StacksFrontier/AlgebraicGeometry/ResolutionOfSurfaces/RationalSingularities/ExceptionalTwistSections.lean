@@ -257,7 +257,7 @@ theorem exceptionalIdealPowSections_square (n : ℕ) :
           (exceptionalTwistedSequence S.A n).f ≫ exceptionalIdealPowSections S n =
       (exceptionalTwistedSequenceSectionsIsoOne S n).hom ≫
         exceptionalIdealMulPowSections S n := by
-  change (Stacks.Cohomology.AffineBase.moduleGlobalSections (blowUpScheme S.A)).map
+  show (Stacks.Cohomology.AffineBase.moduleGlobalSections (blowUpScheme S.A)).map
         (exceptionalTwistedSequence S.A n).f ≫
       (Stacks.Cohomology.AffineBase.moduleGlobalSections (blowUpScheme S.A)).map
         (Stacks.Divisors.idealInclusion (exceptionalIdeal (centre S.A) ^ n)) =
@@ -382,13 +382,13 @@ variable {A R : Type u} [CommRing A] [CommRing R] (f : A →+* R) (J K : Ideal A
 
 /-- `J ⟶ f(J)`, the map `f` induces on an ideal. -/
 private def toMapIdeal (x : (J : Ideal A)) : (Ideal.map f J : Ideal R) :=
-  ⟨f (x : A), Ideal.mem_map_of_mem f x.property⟩
+  ⟨f (x : A), Ideal.mem_map_of_mem f x.2⟩
 
 /-- `J ⟶ f(J)` is surjective when `f` is bijective. -/
 private theorem surjective_toMapIdeal (hf : Function.Bijective f) :
     Function.Surjective (toMapIdeal f J) := fun z => by
   obtain ⟨a, ha⟩ := hf.2 (z : R)
-  exact ⟨⟨a, (mem_map_iff_of_bijective f hf J a).1 (ha ▸ z.property)⟩, Subtype.ext ha⟩
+  exact ⟨⟨a, (mem_map_iff_of_bijective f hf J a).1 (ha ▸ z.2)⟩, Subtype.ext ha⟩
 
 /-- **`J ⟶ f(J)/f(K)`**, the map `f` induces on graded pieces, read `A`-linearly: the scalars on
 the target are restricted along `f`. -/
@@ -412,7 +412,7 @@ private theorem surjective_gradedPieceMap (hf : Function.Bijective f) :
 /-- `J ⟶ f(J)/f(K)` kills exactly the elements of `J` lying in `K`, when `f` is bijective. -/
 private theorem gradedPieceMap_eq_zero_iff (hf : Function.Bijective f) (x : (J : Ideal A)) :
     gradedPieceMap f J K x = 0 ↔ (x : A) ∈ K := by
-  change (Submodule.Quotient.mk (p := Submodule.comap
+  show (Submodule.Quotient.mk (p := Submodule.comap
     (Ideal.map f J : Ideal R).subtype (Ideal.map f K)) (toMapIdeal f J x) : _) = 0 ↔ _
   rw [Submodule.Quotient.mk_eq_zero, Submodule.mem_comap]
   exact mem_map_iff_of_bijective f hf K _

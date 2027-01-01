@@ -139,8 +139,8 @@ presentation `V ⟶ 𝒴`, a surjective étale presentation `U ⟶ 𝒳 ×_𝒴 
 `V' ⟶ 𝒵 ×_𝒴 V`, and its top horizontal morphism is the base change of `U ⟶ V` along
 `V' ⟶ V`. -/
 @[stacks 0CII "for the canonical 2-fibre product square of Stacks 003Q, which is the shape the
-  library version of Stacks 050F is stated at, and with the substantial direction of Stacks 06N3 as
-  the explicit hypothesis hForward (the structure theorem behind it, Stacks 06MD, 06N0, 06N2, 06G2,
+  library version of Stacks 050F is stated at, and with the substantial direction of Stacks 06N3 as the
+  explicit hypothesis hForward (the structure theorem behind it, Stacks 06MD, 06N0, 06N2, 06G2,
   06G3, is absent from the library); it enters only through Stacks 0CIA, which supplies the
   surjective etale presentation the source's argument chooses"]
 theorem hasEtaleSmoothLocalProperty_baseChange
@@ -202,7 +202,7 @@ theorem hasEtaleSmoothLocalProperty_baseChange
     (StacksRepresentableCFG.EquivalenceOver.refl _)
     (StacksRepresentableCFG.EquivalenceOver.refl _)
     (representingMap_associatedMap B S hS (yoneda.obj W) V hTop)
-  set e : (associatedMap B S hS hTop).val ≅ cc ≫ Jf₀.snd :=
+  set e : (associatedMap B S hS hTop).1 ≅ cc ≫ Jf₀.snd :=
     Bicategory.InducedBicategory.isoMk (BasedNatIso.mkNatIso e₀ he₀) with hedef
   -- `U ⟶ V` has `P`, by condition (1) of Stacks 0CIF for `f`
   have hPtop : P (ObjectProperty.homMk hTop :
@@ -291,33 +291,33 @@ theorem hasEtaleSmoothLocalProperty_baseChange
         ((isSurjectiveOnObjects_iff_isRelativelySurjective.{u, u, u + 1, u + 1} B S hS cc
           hccet.1).1 hccsu))
   -- the presheaf fibre product `V' ×_V U`, as the apex of two 2-fibre products of one cospan
-  set N : Bicategory.TwoCommSq (pG ≫ Gq.fst) (associatedMap B S hS hTop).val :=
+  set N : Bicategory.TwoCommSq (pG ≫ Gq.fst) (associatedMap B S hS hTop).1 :=
     CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} (pG ≫ Gq.fst)
-      (associatedMap B S hS hTop).val with hN
+      (associatedMap B S hS hTop).1 with hN
   have hNFP : Bicategory.IsTwoFibreProduct N :=
     CatFiberedInGroupoids.isTwoFibreProduct_twoFibreProductSquare.{u, u, u + 1, u + 1}
-      (pG ≫ Gq.fst) (associatedMap B S hS hTop).val
-  set Csq : Bicategory.TwoCommSq (pG ≫ Gq.fst) (associatedMap B S hS hTop).val :=
+      (pG ≫ Gq.fst) (associatedMap B S hS hTop).1
+  set Csq : Bicategory.TwoCommSq (pG ≫ Gq.fst) (associatedMap B S hS hTop).1 :=
     CatFiberedInGroupoids.cancelFstSquare.{u, u, u + 1, u + 1} Jf₀.snd (pG ≫ Gq.fst) cc
-      (associatedMap B S hS hTop).val e.symm with hCsq
+      (associatedMap B S hS hTop).1 e.symm with hCsq
   have hCsqFP : Bicategory.IsTwoFibreProduct Csq :=
     CatFiberedInGroupoids.isTwoFibreProduct_cancelFstSquare.{u, u, u + 1, u + 1} Jf₀.snd
-      (pG ≫ Gq.fst) cc (associatedMap B S hS hTop).val e.symm
+      (pG ≫ Gq.fst) cc (associatedMap B S hS hTop).1 e.symm
   have dcmp : Bicategory.TwoCommSq.PreHom N Csq := Quotient.out (hCsqFP.from N)
   have hdEq : Functor.IsEquivalence dcmp.hom.hom.toFunctor :=
     Bicategory.isEquivalence_of_isTwoFibreProduct hNFP hCsqFP dcmp
   obtain ⟨W₂, hW₂, ⟨eW₂⟩⟩ := isRepresentableByAlgebraicSpace_twoFibreProduct B S hS
     (fibredCategory B S hS V) (fibredCategory B S hS V')
     (fibredCategory B S hS (yoneda.obj W)) (pG ≫ Gq.fst).hom
-    (associatedMap B S hS hTop).val.hom
+    (associatedMap B S hS hTop).1.hom
     (isRepresentableByAlgebraicSpaces_of_isRepresentableByAlgebraicSpace B S hS
-      (associatedMap B S hS hTop).val
+      (associatedMap B S hS hTop).1
       (isRepresentableByAlgebraicSpace_fibredCategory B S hS (yoneda.obj W) hU)
       (isRepresentableByAlgebraicSpace_fibredCategory B S hS V hV))
     (isRepresentableByAlgebraicSpace_fibredCategory B S hS V' hV')
   have hNFib : (twoFibreProductStructureFunctor B S hS (fibredCategory B S hS V')
       (fibredCategory B S hS (yoneda.obj W)) (fibredCategory B S hS V) (pG ≫ Gq.fst)
-      (associatedMap B S hS hTop).val).IsFibered :=
+      (associatedMap B S hS hTop).1).IsFibered :=
     N.pt.isFiberedInGroupoids.isFibered
   -- the top horizontal morphism `V' ×_V U ⟶ V'` of the new diagram, which has `P`
   have hleft : representingMap B S hS (fibredCategory B S hS W₂)
@@ -341,7 +341,7 @@ theorem hasEtaleSmoothLocalProperty_baseChange
       hV' hU hV hW₂ (StacksRepresentableCFG.EquivalenceOver.refl _)
       (StacksRepresentableCFG.EquivalenceOver.refl _)
       (StacksRepresentableCFG.EquivalenceOver.refl _) (pG ≫ Gq.fst)
-      (associatedMap B S hS hTop).val eW₂
+      (associatedMap B S hS hTop).1 eW₂
       (by rw [representingMap_associatedMap B S hS (yoneda.obj W) V hTop]; exact hPtop)
   obtain ⟨ι₀, hι₀, -⟩ := existsUnique_twoIso_of_representingMap_eq B S hS
     (fibredCategory B S hS W₂) (fibredCategory B S hS V') W₂ V'
@@ -378,7 +378,7 @@ theorem hasEtaleSmoothLocalProperty_baseChange
             (CatFiberedInGroupoids.homFunctor T.fst)
             (CatFiberedInGroupoids.homFunctor_comp_p T.fst)
             (isSurjectiveOnObjects_of_isEquivalence B S hS mcmp.hom hmEq) hTfstSu)))
-  have eChart : (associatedMap B S hS hTopB).val ≅ chart ≫ T.swap.fst :=
+  have eChart : (associatedMap B S hS hTopB).1 ≅ chart ≫ T.swap.fst :=
     Bicategory.InducedBicategory.isoMk (BasedNatIso.mkNatIso ι₀ hι₀) ≪≫
       Bicategory.whiskerLeftIso (equivalenceOverInvMap B S hS (𝒳 := N.pt) W₂ eW₂)
         (dcmp.isoFst ≪≫ Bicategory.whiskerLeftIso dcmp.hom

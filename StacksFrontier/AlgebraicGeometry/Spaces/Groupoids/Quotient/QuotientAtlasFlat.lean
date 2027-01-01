@@ -53,8 +53,7 @@ it as data.
 terminality in the 2-category of *categories* fibred in groupoids, and the first does not formally
 give the second. `AlgebraicGeometry.Stack.QuotientAtlas.presentation`, in
 `StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/Quotient/QuotientAtlasPresentation.lean`, builds
-a `Presentation` from that Stacks 04M9 and the representability of `π` alone. The statements
-below take a `Presentation` as an argument, so
+a `Presentation` from that Stacks 04M9 and the representability of `π` alone. The statements below take a `Presentation` as an argument, so
 that what they assert is that **Stacks 04M9 together with the hypotheses of Stacks 06FH on `s` is
 sufficient**, every other input being discharged.
 
@@ -144,10 +143,10 @@ theorem isSurjective_of_sectionwise_lift {X Y : (BigFppfOver C S hS)ᵒᵖ ⥤ T
       toBase := p.toBase
       value := a }
   refine ⟨q.class C S hS X, ?_⟩
-  change (Space.FieldValuedPoint.map C S hS X f q).class C S hS Y = p.class C S hS Y
+  show (Space.FieldValuedPoint.map C S hS X f q).class C S hS Y = p.class C S hS Y
   apply Quot.sound
   refine ⟨p, ⟨𝟙 p.siteObject, ?_⟩, Space.FieldValuedPoint.dominates_refl C S hS Y p⟩
-  change Y.map (𝟙 p.siteObject).op (f.app (op p.siteObject) a) = p.value
+  show Y.map (𝟙 p.siteObject).op (f.app (op p.siteObject) a) = p.value
   simpa only [op_id, Functor.map_id_apply] using ha
 
 variable {B : AlgebraicSpaces C S hS}
@@ -161,9 +160,9 @@ private theorem exists_identity_arrow (G : GroupoidInAlgebraicSpaces C S hS B)
   let F := G.toGroupoidInFunctors
   let : Groupoid (F.Evaluation (op p.siteObject)) := F.evaluationGroupoid (op p.siteObject)
   let x₀ : F.Evaluation (op p.siteObject) := p.value
-  exact ⟨(F.evaluationArrowEquiv (op p.siteObject) x₀ x₀ (𝟙 x₀)).val,
-    (F.evaluationArrowEquiv (op p.siteObject) x₀ x₀ (𝟙 x₀)).property.1,
-    (F.evaluationArrowEquiv (op p.siteObject) x₀ x₀ (𝟙 x₀)).property.2⟩
+  exact ⟨(F.evaluationArrowEquiv (op p.siteObject) x₀ x₀ (𝟙 x₀)).1,
+    (F.evaluationArrowEquiv (op p.siteObject) x₀ x₀ (𝟙 x₀)).2.1,
+    (F.evaluationArrowEquiv (op p.siteObject) x₀ x₀ (𝟙 x₀)).2.2⟩
 
 /-- **The source map of a groupoid in algebraic spaces is surjective** (Stacks 03ME at `s`):
 every point of the object space is the source of the identity arrow at it. This is the formal

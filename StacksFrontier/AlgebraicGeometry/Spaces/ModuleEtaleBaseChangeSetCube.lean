@@ -126,8 +126,7 @@ composites argument by argument.  The route that works is to leave the sheaf cat
 altogether and compute on local sections, where there is no composition to reduce.
 
 So `IsIso (AlgebraicGeometry.Space.moduleEtaleBaseChangeComparison …)` — the ordinary clause of
-Stacks 03LX for the canonical map — is **not** proved here; what it is short of is not the h-face
-but
+Stacks 03LX for the canonical map — is **not** proved here; what it is short of is not the h-face but
 one definitional identification in the application of the cube; see the
 section "What is not done" of
 `StacksFrontier/AlgebraicGeometry/Spaces/ModuleEtaleBaseChangeHFace.lean`, which records the
@@ -229,7 +228,7 @@ small étale ringed topoi to the transpose of its change-of-rings half.**  This 
 `Stacks.Sheaves.GradedAlgebraEssentiallySmall.moduleSheafFunctor_map_modulesPullbackUnit`, with
 the transpose written out by the triangle description of a hom-set bijection. -/
 theorem moduleSheafFunctor_map_pullbackAdjPushforwardModules_unit_app
-    (M : Modules.{u, u} B S hS V.obj V.property) :
+    (M : Modules.{u, u} B S hS V.1 V.2) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS V)).map
         ((pullbackAdjPushforwardModules
           (smallEtaleRingedToposModulesHom B S hS h)).unit.app M) =
@@ -245,7 +244,7 @@ theorem moduleSheafFunctor_map_pullbackAdjPushforwardModules_unit_app
 restriction has the comparison of Stacks 03LQ as its underlying morphism of sheaves of sets: the
 transport is induced by that comparison and by nothing else. -/
 theorem etaleModuleInverseImageIsoRestrictionTransport_hom_app_val_app
-    (M : Modules.{u, u} B S hS V.obj V.property) (W : (SmallEtale B S hS U.obj)ᵒᵖ)
+    (M : Modules.{u, u} B S hS V.1 V.2) (W : (SmallEtale B S hS U.1)ᵒᵖ)
     (x : ((inverseImageModules.{u, u, u, u + 1, u, u + 1}
       (smallEtaleRingedToposHom B S hS h).toToposHom
       (structureRingSheaf B S hS V)).obj M).val.obj W) :
@@ -259,7 +258,7 @@ comparison of Stacks 03LQ — on sections.  This is
 `AlgebraicGeometry.Space.modulePullbackIsoEtaleModulePullback_unit_app` read through the previous
 lemma. -/
 theorem extendScalarsFSharpAdjunction_unit_comp_val_app
-    (M : Modules.{u, u} B S hS V.obj V.property) (W : (SmallEtale B S hS U.obj)ᵒᵖ)
+    (M : Modules.{u, u} B S hS V.1 V.2) (W : (SmallEtale B S hS U.1)ᵒᵖ)
     (x : ((inverseImageModules.{u, u, u, u + 1, u, u + 1}
       (smallEtaleRingedToposHom B S hS h).toToposHom
       (structureRingSheaf B S hS V)).obj M).val.obj W) :
@@ -281,7 +280,7 @@ morphisms `h⁻¹F ⟶ F|_{U_étale}` of sheaves of sets on the small étale sit
 composite is the one `AlgebraicGeometry.Space.modulePullbackIsoEtaleModulePullback_unit_app`
 computes. -/
 theorem pullbackScalarUnit_comp_moduleSheafFunctor_map_modulePullbackIso
-    (M : Modules.{u, u} B S hS V.obj V.property) :
+    (M : Modules.{u, u} B S hS V.1 V.2) :
     pullbackScalarUnit (smallEtaleRingedToposHom B S hS h) M ≫
         (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS U)).map
           ((modulePullbackIsoEtaleModulePullback B S hS h hh).hom.app M) =
@@ -303,7 +302,7 @@ Stacks 03LW, is the unit of the small étale set-restriction adjunction — with
 at the direct image of sheaves of sets rather than at the direct image of modules.  The type
 ascription is what keeps the two spellings apart; see this file's implementation notes. -/
 private theorem moduleSheafFunctor_map_etaleUnit_tailSet
-    (M : Modules.{u, u} B S hS V.obj V.property) :
+    (M : Modules.{u, u} B S hS V.1 V.2) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS V)).map
           ((modulePullbackAdjunction B S hS h).unit.app M) ≫
         (smallEtaleDirectImage B S hS h).map
@@ -331,7 +330,7 @@ private theorem moduleSheafFunctor_map_etaleUnit_tailSet
 /-- The comparison of Stacks 03LW and its inverse, taken through the forgetful functor and then
 the direct image of sheaves of sets, cancel. -/
 private theorem smallEtaleDirectImage_map_moduleSheafFunctor_map_hom_inv_id
-    (M : Modules.{u, u} B S hS V.obj V.property) :
+    (M : Modules.{u, u} B S hS V.1 V.2) :
     (smallEtaleDirectImage B S hS h).map
           ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS U)).map
             ((modulePullbackIsoEtaleModulePullback B S hS h hh).hom.app M)) ≫
@@ -357,7 +356,7 @@ of the comparison of Stacks 03LW, is the forgetful image of the unit of Stacks 0
 
 This is `AlgebraicGeometry.Space.moduleSheafFunctor_map_etaleUnit_tailSet` with the comparison
 moved to the other side. -/
-theorem moduleSheafFunctor_unitSquare (M : Modules.{u, u} B S hS V.obj V.property) :
+theorem moduleSheafFunctor_unitSquare (M : Modules.{u, u} B S hS V.1 V.2) :
     (smallEtaleSetRestrictionAdjunction B S hS h hh).unit.app
           (moduleSetSheaf B S hS V M) ≫
         (smallEtaleDirectImage B S hS h).map
@@ -419,7 +418,7 @@ geometric comparison of Stacks 03G2, part (3), backwards, on underlying sheaves 
 `AlgebraicGeometry.Space.moduleSheafFunctor_map_pushforwardModulesCompTransport_hom_app` for the
 inverse. -/
 theorem moduleSheafFunctor_map_pushforwardModulesCompTransport_inv_app (a : X ⟶ Y) (b : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.obj X.property) :
+    (F : Modules.{u, u} B S hS X.1 X.2) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Z)).map
         ((pushforwardModulesCompTransport B S hS a b).inv.app F) =
       (smallToposMorphismTypeU_comp B S hS a b).inv.app
@@ -431,7 +430,7 @@ of the morphisms of ringed topoi is the identity on underlying sheaves of sets. 
 `AlgebraicGeometry.Space.moduleSheafFunctor_map_pushforwardModulesCompIso_inv_app` for the
 forward direction. -/
 theorem moduleSheafFunctor_map_smallEtaleCompIso_hom_app (a : X ⟶ Y) (b : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.obj X.property) :
+    (F : Modules.{u, u} B S hS X.1 X.2) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Z)).map
         ((RingedToposHom.pushforwardModulesCompIso (smallEtaleRingedToposHom B S hS a)
           (smallEtaleRingedToposHom B S hS b)).hom.app F) =
@@ -448,7 +447,7 @@ inverse: `AlgebraicGeometry.Space.pushforwardModulesCompAt` is a two-fold compos
 coming from the honest composite of morphisms of ringed topoi is the identity on underlying
 sheaves of sets, and the transport is the geometric comparison. -/
 theorem moduleSheafFunctor_map_pushforwardModulesCompAt_inv_app (a : X ⟶ Y) (b : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.obj X.property) :
+    (F : Modules.{u, u} B S hS X.1 X.2) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Z)).map
         ((pushforwardModulesCompAt B S hS a b).inv.app F) =
       (smallToposMorphismTypeU_comp B S hS a b).inv.app
@@ -468,7 +467,7 @@ theorem moduleSheafFunctor_map_pushforwardModulesCompAt_inv_app (a : X ⟶ Y) (b
 image of modules taken through the morphisms of ringed topoi of Stacks 03G8: the underlying sheaf
 of sets is the iterated direct image, so this is reflexivity. -/
 theorem heq_smallToposMorphismTypeU_comp_inv_app_pushforwardModules (a : X ⟶ Y) (b : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.obj X.property) :
+    (F : Modules.{u, u} B S hS X.1 X.2) :
     HEq (show (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Z)).obj
             ((smallEtaleRingedToposHom B S hS (a ≫ b)).pushforwardModules.obj F) ⟶
           (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Z)).obj
@@ -489,7 +488,7 @@ theorem heq_smallToposMorphismTypeU_comp_inv_app_pushforwardModules (a : X ⟶ Y
 image of `𝒪`-modules: the underlying sheaf of sets is the iterated direct image, so this is
 reflexivity. -/
 theorem heq_smallToposMorphismTypeU_comp_inv_app_modulePushforward (a : X ⟶ Y) (b : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.obj X.property) :
+    (F : Modules.{u, u} B S hS X.1 X.2) :
     HEq (show (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Z)).obj
             ((modulePushforward B S hS (a ≫ b)).obj F) ⟶
           (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Z)).obj
@@ -510,7 +509,7 @@ functor carries the inverse of the transported comparison of direct images of mo
 inverse of the geometric comparison of Stacks 03G2, part (3).  This is
 `AlgebraicGeometry.Space.moduleSheafFunctor_map_compIsoCongr_hom_app` for the inverse. -/
 theorem moduleSheafFunctor_map_compIsoCongr_inv_app (a : X ⟶ Y) (b : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.obj X.property) :
+    (F : Modules.{u, u} B S hS X.1 X.2) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Z)).map
         ((CategoryTheory.Functor.compIsoCongr
           (pushforwardModules_eq_modulePushforward B S hS a)
@@ -537,7 +536,7 @@ theorem moduleSheafFunctor_map_compIsoCongr_inv_app (a : X ⟶ Y) (b : Y ⟶ Z)
 `AlgebraicGeometry.Space.smallEtaleDirectImageCompIso_def`, applied at the level of the
 isomorphism. -/
 theorem moduleSheafFunctor_map_compIsoCongr_hom_app_smallEtale (a : X ⟶ Y) (b : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.obj X.property) :
+    (F : Modules.{u, u} B S hS X.1 X.2) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Z)).map
         ((CategoryTheory.Functor.compIsoCongr
           (pushforwardModules_eq_modulePushforward B S hS a)
@@ -551,7 +550,7 @@ theorem moduleSheafFunctor_map_compIsoCongr_hom_app_smallEtale (a : X ⟶ Y) (b 
 /-- `AlgebraicGeometry.Space.moduleSheafFunctor_map_compIsoCongr_inv_app` in the
 `AlgebraicGeometry.Space.smallEtaleDirectImageCompIso` spelling. -/
 theorem moduleSheafFunctor_map_compIsoCongr_inv_app_smallEtale (a : X ⟶ Y) (b : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.obj X.property) :
+    (F : Modules.{u, u} B S hS X.1 X.2) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Z)).map
         ((CategoryTheory.Functor.compIsoCongr
           (pushforwardModules_eq_modulePushforward B S hS a)
@@ -566,7 +565,7 @@ theorem moduleSheafFunctor_map_compIsoCongr_inv_app_smallEtale (a : X ⟶ Y) (b 
 equality of morphisms to the transport of the direct image of sheaves of sets.**  Stated at a
 variable equality of morphisms, so that `subst` makes both transports identities. -/
 theorem moduleSheafFunctor_map_eqToHom_modulePushforward_app {k k' : X ⟶ Z} (w : k = k')
-    (F : Modules.{u, u} B S hS X.obj X.property) :
+    (F : Modules.{u, u} B S hS X.1 X.2) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Z)).map
         ((eqToHom (congrArg (fun m : X ⟶ Z ↦ modulePushforward B S hS m) w)).app F) =
       (eqToHom (congrArg (fun m : X ⟶ Z ↦ smallEtaleDirectImage B S hS m) w)).app

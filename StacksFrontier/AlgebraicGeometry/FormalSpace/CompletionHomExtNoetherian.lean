@@ -57,9 +57,9 @@ theorem Scheme.exists_factor_isLocallyNoetherian_of_range_subset {U V : Scheme.{
   have hnil : I.map φ.hom ≤ _root_.nilradical (U.presheaf.obj (op O)) := by
     rw [Ideal.map_le_iff_le_comap]
     intro f hf
-    change IsNilpotent (φ f)
+    show IsNilpotent (φ f)
     have hempty : U.basicOpen (φ f) = ⊥ := by
-      change U.basicOpen (x.appLE A O hOA f) = ⊥
+      show U.basicOpen (x.appLE A O hOA f) = ⊥
       rw [Scheme.basicOpen_appLE]
       ext o
       simp only [TopologicalSpace.Opens.coe_inf, Set.mem_inter_iff, SetLike.mem_coe,
@@ -69,10 +69,10 @@ theorem Scheme.exists_factor_isLocallyNoetherian_of_range_subset {U V : Scheme.{
       obtain ⟨p, hp⟩ : x.base o ∈ Set.range hA'.fromSpec.base := by
         rw [hA'.range_fromSpec]; exact V.basicOpen_le f hmem
       have hpW : p ∈ W' := by
-        change hA'.fromSpec.base p ∈ Ws
+        show hA'.fromSpec.base p ∈ Ws
         rw [hp]; exact hx ⟨o, rfl⟩
       have hpb : p ∈ hA'.fromSpec ⁻¹ᵁ V.basicOpen f := by
-        change hA'.fromSpec.base p ∈ V.basicOpen f
+        show hA'.fromSpec.base p ∈ V.basicOpen f
         rw [hp]; exact hmem
       rw [hA'.fromSpec_preimage_basicOpen] at hpb
       exact hpb ((PrimeSpectrum.mem_vanishingIdeal W' f).mp hf p hpW)
@@ -95,7 +95,7 @@ theorem Scheme.exists_factor_isLocallyNoetherian_of_range_subset {U V : Scheme.{
   refine ⟨O, _, n, hO'.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom lift), huO, inferInstance,
     inferInstance, ?_, ?_⟩
   · rintro _ ⟨q, rfl⟩
-    change PrimeSpectrum.comap (Ideal.Quotient.mk (I ^ m)) q ∈ W'
+    show PrimeSpectrum.comap (Ideal.Quotient.mk (I ^ m)) q ∈ W'
     rw [← hW'.closure_eq, ← PrimeSpectrum.zeroLocus_vanishingIdeal_eq_closure]
     intro f hf
     exact (PrimeSpectrum.comap (Ideal.Quotient.mk (I ^ m)) q).isPrime.mem_of_pow_mem m
@@ -156,30 +156,30 @@ theorem completionSheaf_yoneda_hom_ext_of_isLocallyNoetherian {V : BigFppfOver B
   apply Sheaf.hom_ext
   apply (BigFppfOver.topology B S hS).sheafify_hom_ext _ _ G.property
   ext W ⟨⟨x⟩, hx⟩
-  change φ.hom.app W (presheafSection B S hS x hx) = ψ.hom.app W (presheafSection B S hS x hx)
+  show φ.hom.app W (presheafSection B S hS x hx) = ψ.hom.app W (presheafSection B S hS x hx)
   have hrange := (hasImageIn_yoneda_iff_range_subset B S hS Z x).mp hx
   choose O N n y huO hmono hN hn hyn using fun w : (BigFppfOver.toScheme B S hS).obj W.unop =>
     Scheme.exists_factor_isLocallyNoetherian_of_range_subset
       ((BigFppfOver.toScheme B S hS).map x) hWs hrange w
   let Ow : (BigFppfOver.toScheme B S hS).obj W.unop → BigFppfOver B S hS := fun w =>
-    BigFppfOver.mk B S hS (B.contains_of_mono (O w).ι W.unop.left.property)
+    BigFppfOver.mk B S hS (B.contains_of_mono (O w).ι W.unop.left.2)
       ((O w).ι ≫ B.inclusion.map W.unop.hom)
   let k : ∀ w, Ow w ⟶ W.unop := fun w =>
     Over.homMk (ObjectProperty.homMk (O w).ι) (by apply ObjectProperty.hom_ext; rfl)
   let Nw : (BigFppfOver.toScheme B S hS).obj W.unop → BigFppfOver B S hS := fun w =>
     have := hmono w
-    BigFppfOver.mk B S hS (B.contains_of_mono (n w) V.left.property) (n w ≫ B.inclusion.map V.hom)
+    BigFppfOver.mk B S hS (B.contains_of_mono (n w) V.left.2) (n w ≫ B.inclusion.map V.hom)
   let nw : ∀ w, Nw w ⟶ V := fun w =>
     Over.homMk (ObjectProperty.homMk (n w)) (by apply ObjectProperty.hom_ext; rfl)
   have hxw : ∀ w, (O w).ι ≫ (BigFppfOver.toScheme B S hS).map x ≫ B.inclusion.map V.hom =
       (O w).ι ≫ B.inclusion.map W.unop.hom := fun w => by
-    change (O w).ι ≫ B.inclusion.map x.left ≫ B.inclusion.map V.hom = _
+    show (O w).ι ≫ B.inclusion.map x.left ≫ B.inclusion.map V.hom = _
     rw [← B.inclusion.map_comp]
     exact congrArg (fun t => (O w).ι ≫ B.inclusion.map t) (Over.w x)
   let yw : ∀ w, Ow w ⟶ Nw w := fun w =>
     Over.homMk (ObjectProperty.homMk (y w)) (by
       apply ObjectProperty.hom_ext
-      change y w ≫ n w ≫ B.inclusion.map V.hom = (O w).ι ≫ B.inclusion.map W.unop.hom
+      show y w ≫ n w ≫ B.inclusion.map V.hom = (O w).ι ≫ B.inclusion.map W.unop.hom
       rw [← Category.assoc, hyn w, Category.assoc, hxw w])
   have hfac : ∀ w, k w ≫ x = yw w ≫ nw w := fun w =>
     Over.OverMorphism.ext (B.inclusion.map_injective (hyn w).symm)
@@ -192,7 +192,7 @@ theorem completionSheaf_yoneda_hom_ext_of_isLocallyNoetherian {V : BigFppfOver B
     (y := (↾fun _ : PUnit.{u + 2} => ψ.hom.app W (presheafSection B S hS x hx))) ?_) PUnit.unit
   intro w
   ext _
-  change G.obj.map (k w).op (φ.hom.app W (presheafSection B S hS x hx)) =
+  show G.obj.map (k w).op (φ.hom.app W (presheafSection B S hS x hx)) =
     G.obj.map (k w).op (ψ.hom.app W (presheafSection B S hS x hx))
   have hmap : ∀ {M} (f : Ow w ⟶ M) a,
       Space.HasImageIn B S hS (yoneda.obj V) Z M a →

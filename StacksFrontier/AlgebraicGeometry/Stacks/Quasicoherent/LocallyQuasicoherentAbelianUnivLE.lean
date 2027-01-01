@@ -168,7 +168,7 @@ instance preservesLimitsOfShape_restrictModuleToSmallEtaleFunctor_univLE (x : �
     fun Y => (Types.hasLimit_iff_small_sections _).mp inferInstance
   refine ⟨PresheafOfModules.evaluationJointlyReflectsLimits _ _ fun X => ?_⟩
   have := isEquivalence_overPost B S hS p hp x
-  let q := smallEtaleInclusion B E h (p.obj x).left.obj (contains_base B E h S hS p x) ⋙
+  let q := smallEtaleInclusion B E h (p.obj x).left.1 (contains_base B E h S hS p x) ⋙
     (Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).inv ⋙ Over.forget x
   exact isLimitOfPreserves (ModuleCat.restrictScalars.{m}
     ((localStructurePresheafIso B E h S hS p hp x τ hτ).hom.app X).hom)
@@ -216,18 +216,18 @@ noncomputable abbrev etaleSheafificationAdjunctionUnivLE :
 
 /-- Sheafification of presheaves of modules on the small étale site of the scheme below `x`. -/
 noncomputable abbrev smallEtaleSheafificationUnivLE (x : 𝒳) :
-    PresheafOfModules.{m} (SmallEtale.structureSheaf E (p.obj x).left.obj
+    PresheafOfModules.{m} (SmallEtale.structureSheaf E (p.obj x).left.1
       (contains_base B E h S hS p x)).obj ⥤
-      SheafOfModules.{m} (SmallEtale.structureSheaf E (p.obj x).left.obj
+      SheafOfModules.{m} (SmallEtale.structureSheaf E (p.obj x).left.1
         (contains_base B E h S hS p x)) :=
   PresheafOfModules.sheafification.{m}
-    (𝟙 (SmallEtale.structureSheaf E (p.obj x).left.obj (contains_base B E h S hS p x)).obj)
+    (𝟙 (SmallEtale.structureSheaf E (p.obj x).left.1 (contains_base B E h S hS p x)).obj)
 
 /-- The sheafification adjunction of the small étale site of the scheme below `x`. -/
 noncomputable abbrev smallEtaleSheafificationAdjunctionUnivLE (x : 𝒳) :
     smallEtaleSheafificationUnivLE B E h S hS p x ⊣ SheafOfModules.forget _ :=
   PresheafOfModules.sheafificationAdjunction.{m}
-    (𝟙 (SmallEtale.structureSheaf E (p.obj x).left.obj (contains_base B E h S hS p x)).obj)
+    (𝟙 (SmallEtale.structureSheaf E (p.obj x).left.1 (contains_base B E h S hS p x)).obj)
 
 /-- The unit of the sheafification adjunction of the associated étale site of `𝒳`, with its
 target written as the underlying presheaf of the sheafification. -/
@@ -237,7 +237,6 @@ noncomputable def etaleSheafificationUnitUnivLE
     M ⟶ ((etaleSheafificationUnivLE B S hS p hp).obj M).val :=
   (etaleSheafificationAdjunctionUnivLE B S hS p hp).unit.app M
 
-omit [UnivLE.{u, m}] in
 /-- The unit of the sheafification adjunction of the associated étale site is natural. -/
 theorem etaleSheafificationUnit_naturality_univLE
     {M N : PresheafOfModules.{m} (ringStructureSheafCore B S hS p hp (etaleTopology B)
@@ -271,14 +270,14 @@ theorem isIso_restrictSheafificationComparisonApp_univLE (x : 𝒳)
     IsIso (restrictSheafificationComparisonAppUnivLE B E h S hS p hp x M) := by
   let hx := isEquivalence_overPost B S hS p hp x
   let K := associatedTopology B S hS p (etaleTopology B)
-  let J := SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x)
-  let q := smallEtaleInclusion B E h (p.obj x).left.obj (contains_base B E h S hS p x) ⋙
+  let J := SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x)
+  let q := smallEtaleInclusion B E h (p.obj x).left.1 (contains_base B E h S hS p x) ⋙
     (Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).inv ⋙ Over.forget x
   obtain ⟨hqc, hqcc⟩ : q.IsContinuous J K ∧ q.IsCocontinuous J K :=
     isContinuous_and_isCocontinuous_restrictToSmallEtale B E h S hS p hp x
   have e : restrictSheafificationComparisonAppUnivLE B E h S hS p hp x M =
       (Stacks.SheafOfModules.sheafificationRestrictScalarsPushforwardIso J K q
-        (SmallEtale.structureSheaf E (p.obj x).left.obj (contains_base B E h S hS p x))
+        (SmallEtale.structureSheaf E (p.obj x).left.1 (contains_base B E h S hS p x))
         (ringStructureSheafCore B S hS p hp (etaleTopology B) (etaleTopology_le_topology B))
         (localStructurePresheafIso B E h S hS p hp x (etaleTopology B)
           (etaleTopology_le_topology B)).hom M).hom :=

@@ -93,7 +93,7 @@ private theorem image_support_comap_inv_restrict {X V : Scheme.{u}} (π : X ⟶ 
         Set.mem_preimage, Scheme.IdealSheafData.support_comap,
         TopologicalSpace.Closeds.coe_preimage, Set.mem_preimage] at hy
     · have h₂ := morphismRestrict_base_coe π U ((asIso (π ∣_ U)).inv y)
-      change ((π ∣_ U) ((asIso (π ∣_ U)).inv y)).val = _ at h₂
+      change ((π ∣_ U) ((asIso (π ∣_ U)).inv y)).1 = _ at h₂
       rw [show (π ∣_ U) ((asIso (π ∣_ U)).inv y) = y from
         (Scheme.homeoOfIso (asIso (π ∣_ U))).apply_symm_apply _] at h₂
       exact h₂.symm
@@ -453,7 +453,7 @@ theorem eq_of_comp_eq_of_genericFiber {C X Y : Scheme.{u}} [Nonempty C] (p : X �
     genericFiberSpec_isOpenImmersion
   set j := pullback.fst p (Spec.map (CommRingCat.ofHom (algebraMap R K)))
   have : IsDominant j :=
-    ⟨j.opensRange.is_open'.dense ⟨j (eX.hom (Classical.arbitrary C)), _, rfl⟩⟩
+    ⟨j.opensRange.2.dense ⟨j (eX.hom (Classical.arbitrary C)), _, rfl⟩⟩
   refine ext_of_isDominant_of_isSeparated q (h₁.trans h₂.symm) j ?_
   rw [← cancel_epi eX.hom, c₁, c₂]
 
@@ -498,10 +498,10 @@ def modelPartialIso {C X Y : Scheme.{u}} [Nonempty C] [IsIntegral X] [IsIntegral
     (eY : C ≅ pullback q ιRK) : X.PartialIso Y :=
   haveI : IsOpenImmersion ιRK := genericFiberSpec_isOpenImmersion
   { source := (pullback.fst p ιRK).opensRange
-    dense_source := (pullback.fst p ιRK).opensRange.is_open'.dense
+    dense_source := (pullback.fst p ιRK).opensRange.2.dense
       ⟨pullback.fst p ιRK (eX.hom (Classical.arbitrary C)), _, rfl⟩
     target := (pullback.fst q ιRK).opensRange
-    dense_target := (pullback.fst q ιRK).opensRange.is_open'.dense
+    dense_target := (pullback.fst q ιRK).opensRange.2.dense
       ⟨pullback.fst q ιRK (eY.hom (Classical.arbitrary C)), _, rfl⟩
     iso := (pullback.fst p ιRK).isoOpensRange.symm ≪≫ eX.symm ≪≫ eY ≪≫
       (pullback.fst q ιRK).isoOpensRange }
@@ -540,7 +540,7 @@ theorem modelPartialIsoToDomain_hom {C X Y : Scheme.{u}} [Nonempty C] [IsIntegra
     modelPartialIsoToDomain p q eX eY ≫ (modelPartialIso p q eX eY).toPartialMap.hom =
       eX.inv ≫ eY.hom ≫ pullback.fst q ιRK := by
   have : IsOpenImmersion ιRK := genericFiberSpec_isOpenImmersion
-  change (pullback.fst p ιRK).isoOpensRange.hom ≫ ((pullback.fst p ιRK).isoOpensRange.symm ≪≫
+  show (pullback.fst p ιRK).isoOpensRange.hom ≫ ((pullback.fst p ιRK).isoOpensRange.symm ≪≫
     eX.symm ≪≫ eY ≪≫ (pullback.fst q ιRK).isoOpensRange).hom ≫
       (pullback.fst q ιRK).opensRange.ι = _
   simp [Scheme.Hom.isoOpensRange_hom_ι]
@@ -634,8 +634,7 @@ theorem existsUnique_iso_of_isMinimalModel_of_const {C X Y : Scheme.{u}}
   let : X.Over (Spec (.of R)) := ⟨p⟩
   let : Y.Over (Spec (.of R)) := ⟨q⟩
   have : IsProper (Y ↘ Spec (.of R)) := (inferInstance : IsProper q)
-  have hover : (modelPartialIso p q eX eY).toPartialMap.IsOver (X ↘ Spec (.of R))
-      (Y ↘ Spec (.of R)) :=
+  have hover : (modelPartialIso p q eX eY).toPartialMap.IsOver (Spec (.of R)) :=
     Scheme.PartialMap.isOver_iff.mpr (modelPartialIso_hom_comp c p q eX eY hX.isModel hY.isModel)
   obtain ⟨T, Z, pZ, h, -, -, -, hchain, hS, hagree⟩ :=
     exists_pointBlowupChain_resolving_partialMap_of_isNoetherian (S := Spec (.of R))

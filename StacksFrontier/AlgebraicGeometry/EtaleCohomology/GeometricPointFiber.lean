@@ -81,20 +81,20 @@ sending `U` to the morphisms `s̄ ⟶ U` over `S`. -/
 public def geometricPointFiber : SmallEtale B S hS ⥤ Type u where
   obj U := {p : s.source ⟶ (SmallEtale.toScheme B S hS).obj U //
     p ≫ B.inclusion.map U.obj.hom = s.hom}
-  map {U V} f := ↾ (fun p => ⟨p.val ≫ (SmallEtale.toScheme B S hS).map f, by
-    rw [Category.assoc, SmallEtale.toScheme_map_comp, p.property]⟩)
+  map {U V} f := ↾ (fun p => ⟨p.1 ≫ (SmallEtale.toScheme B S hS).map f, by
+    rw [Category.assoc, SmallEtale.toScheme_map_comp, p.2]⟩)
   map_id U := by ext; simp
   map_comp f g := by ext; simp
 
 /-- Forget the size cutoff on an étale neighborhood. -/
 private def neighborhoodInclusion : (geometricPointFiber B S hS s).Elements ⥤
     (Scheme.pointSmallEtale s.hom).fiber.Elements where
-  obj U := .mk (obj := MorphismProperty.Over.mk _ (B.inclusion.map U.obj.obj.hom) U.obj.property)
-    (Over.homMk U.val.val U.val.property)
-  map {U V} f := Functor.Elements.homMk
-    (MorphismProperty.Over.homMk ((SmallEtale.toScheme B S hS).map f.hom)
-      (SmallEtale.toScheme_map_comp B S hS f.hom) (by trivial))
-    (Over.OverMorphism.ext (congrArg Subtype.val f.map_val))
+  obj U := (Scheme.pointSmallEtale s.hom).fiber.elementsMk
+    (MorphismProperty.Over.mk _ (B.inclusion.map U.obj.obj.hom) U.obj.property)
+    (Over.homMk U.val.1 U.val.2)
+  map {U V} f := ⟨MorphismProperty.Over.homMk ((SmallEtale.toScheme B S hS).map f.hom)
+    (SmallEtale.toScheme_map_comp B S hS f.hom) (by trivial),
+    Over.OverMorphism.ext (congrArg Subtype.val f.map_val)⟩
 
 private instance : (neighborhoodInclusion B S hS s).Faithful where
   map_injective h := Functor.Elements.Hom.ext <| ObjectProperty.hom_ext _ <|
@@ -157,7 +157,7 @@ public instance geometricPointFiber_initiallySmall :
   let G := neighborhoodInclusion B S hS s
   obtain ⟨T, hT, h⟩ := InitiallySmall.exists_small_weakly_initial_set.{u}
     (Scheme.pointSmallEtale s.hom).fiber.Elements
-  choose V _hVaff hV using fun t : T => exists_neighborhood_refinement B S hS s t.val
+  choose V _hVaff hV using fun t : T => exists_neighborhood_refinement B S hS s t.1
   have : Small.{u} T := hT
   apply initiallySmall_of_small_weakly_initial_set (Set.range V)
   intro U

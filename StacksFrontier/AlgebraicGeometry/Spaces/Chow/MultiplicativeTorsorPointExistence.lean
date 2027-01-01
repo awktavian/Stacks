@@ -33,18 +33,18 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The étale chart `W` of an algebraic space `Z`, as a morphism of algebraic spaces from the
 space represented by its source. -/
-def chartInclusionHom {Z : AlgebraicSpaces B S hS} (W : SmallEtale B S hS Z.obj) :
+def chartInclusionHom {Z : AlgebraicSpaces B S hS} (W : SmallEtale B S hS Z.1) :
     representedAlgebraicSpace B S hS W.obj.left ⟶ Z :=
   ObjectProperty.homMk W.obj.hom
 
 /-- The inclusion of an étale chart `W` of `Z` is étale. -/
-theorem isEtale_chartInclusionHom {Z : AlgebraicSpaces B S hS} (W : SmallEtale B S hS Z.obj) :
+theorem isEtale_chartInclusionHom {Z : AlgebraicSpaces B S hS} (W : SmallEtale B S hS Z.1) :
     IsEtale B S hS (chartInclusionHom B S hS W).hom :=
   (isEtale_iff_presheaf_of_yoneda B S hS _).2 W.property
 
 /-- The chart of `Z` obtained by reading the identity chart of the source of a chart `W` as a
 chart of `Z`, and its map to `W`. -/
-def selfChartPostcompHom {Z : AlgebraicSpaces B S hS} (W : SmallEtale B S hS Z.obj) :
+def selfChartPostcompHom {Z : AlgebraicSpaces B S hS} (W : SmallEtale B S hS Z.1) :
     (smallEtalePostcomp B S hS (chartInclusionHom B S hS W)
       (isEtale_chartInclusionHom B S hS W)).obj (selfChart B S hS W.obj.left) ⟶ W :=
   ObjectProperty.homMk (CostructuredArrow.homMk (𝟙 _) (by
@@ -54,10 +54,10 @@ def selfChartPostcompHom {Z : AlgebraicSpaces B S hS} (W : SmallEtale B S hS Z.o
 /-- **Two morphisms of modules on an algebraic space agree as soon as, around every point of
 every chart, they agree after pullback to a chart.** -/
 theorem modules_hom_ext_of_etaleRestriction {Z : AlgebraicSpaces B S hS}
-    {M N : Modules.{u, u} B S hS Z.obj Z.property} (φ ψ : M ⟶ N)
-    (h : ∀ (W : SmallEtale B S hS Z.obj) (z : chartScheme W),
-      ∃ (W' : SmallEtale B S hS Z.obj) (a : W' ⟶ W),
-        z ∈ Set.range ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS Z.obj).map a)) ∧
+    {M N : Modules.{u, u} B S hS Z.1 Z.2} (φ ψ : M ⟶ N)
+    (h : ∀ (W : SmallEtale B S hS Z.1) (z : chartScheme W),
+      ∃ (W' : SmallEtale B S hS Z.1) (a : W' ⟶ W),
+        z ∈ Set.range ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS Z.1).map a)) ∧
           (modulePullback B S hS (chartInclusionHom B S hS W')).map φ =
             (modulePullback B S hS (chartInclusionHom B S hS W')).map ψ) :
     φ = ψ := by
@@ -103,27 +103,27 @@ theorem representedAlgebraicSpaceMap_comp {Y' Y U : BigFppfOver B S hS} (g : Y' 
 
 /-- The morphism from a scheme to an algebraic space given by a point. -/
 def representedHomOfPoint {Z : AlgebraicSpaces B S hS} {U : BigFppfOver B S hS}
-    (z : Z.obj.obj (op U)) :
+    (z : Z.1.obj (op U)) :
     representedAlgebraicSpace B S hS U ⟶ Z :=
   ObjectProperty.homMk (yonedaEquiv.symm z)
 
 /-- The underlying morphism of presheaves of the morphism given by a point `z` is the Yoneda
 morphism of `z`. -/
-theorem pointHom_hom {Z : AlgebraicSpaces B S hS} {U : BigFppfOver B S hS} (z : Z.obj.obj (op U)) :
+theorem pointHom_hom {Z : AlgebraicSpaces B S hS} {U : BigFppfOver B S hS} (z : Z.1.obj (op U)) :
     (representedHomOfPoint B S hS z).hom = yonedaEquiv.symm z :=
   rfl
 
 /-- The morphism given by the restriction of a point `z` along `g` is the morphism induced by `g`
 followed by the morphism given by `z`. -/
 theorem pointHom_map {Z : AlgebraicSpaces B S hS} {U U' : BigFppfOver B S hS} (g : U' ⟶ U)
-    (z : Z.obj.obj (op U)) :
-    representedHomOfPoint B S hS (Z.obj.map g.op z) =
+    (z : Z.1.obj (op U)) :
+    representedHomOfPoint B S hS (Z.1.map g.op z) =
       representedAlgebraicSpaceMap B S hS g ≫ representedHomOfPoint B S hS z :=
   ObjectProperty.hom_ext _ (yonedaEquiv_symm_map g.op z)
 
 /-- Two morphisms of algebraic spaces agreeing after precomposition with every point agree. -/
 private theorem hom_ext_of_forall_point {Z Y : AlgebraicSpaces B S hS} (a b : Z ⟶ Y)
-    (h : ∀ (U : BigFppfOver B S hS) (z : Z.obj.obj (op U)),
+    (h : ∀ (U : BigFppfOver B S hS) (z : Z.1.obj (op U)),
       representedHomOfPoint B S hS z ≫ a = representedHomOfPoint B S hS z ≫ b) : a = b := by
   apply ObjectProperty.hom_ext
   ext ⟨U⟩ z
@@ -171,7 +171,7 @@ theorem torsorLift_comp {Z Z' : AlgebraicSpaces D.site D.base D.base_mem}
     {x : Z ⟶ (⟨X, hp.1⟩ : AlgebraicSpaces D.site D.base D.base_mem)}
     (β : (modulePullback D.site D.base D.base_mem x).obj L ⟶ SheafOfModules.unit
       (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite D.site D.base D.base_mem
-        Z.obj Z.property).O))
+        Z.1 Z.2).O))
     {t : Z ⟶ torsorOfInvertibleSpace D p hp L hL}
     (h : t ≫ torsorOfInvertibleProjection D p hp L hL = x) (hβ : 𝔱[t, h] = β)
     (g : Z' ⟶ Z) {x' : Z' ⟶ (⟨X, hp.1⟩ : AlgebraicSpaces D.site D.base D.base_mem)}
@@ -192,7 +192,7 @@ theorem restrict_restrict {Z Z' Z'' : AlgebraicSpaces D.site D.base D.base_mem}
     {x : Z ⟶ (⟨X, hp.1⟩ : AlgebraicSpaces D.site D.base D.base_mem)}
     (β : (modulePullback D.site D.base D.base_mem x).obj L ⟶ SheafOfModules.unit
       (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite D.site D.base D.base_mem
-        Z.obj Z.property).O))
+        Z.1 Z.2).O))
     (g : Z' ⟶ Z) {x' : Z' ⟶ (⟨X, hp.1⟩ : AlgebraicSpaces D.site D.base D.base_mem)}
     (h : g ≫ x = x') (g' : Z'' ⟶ Z')
     {x'' : Z'' ⟶ (⟨X, hp.1⟩ : AlgebraicSpaces D.site D.base D.base_mem)}
@@ -206,7 +206,7 @@ theorem modulePullback_map_eq_of_torsorLift_comp {Z Z' : AlgebraicSpaces D.site 
     {x : Z ⟶ (⟨X, hp.1⟩ : AlgebraicSpaces D.site D.base D.base_mem)}
     (β : (modulePullback D.site D.base D.base_mem x).obj L ⟶ SheafOfModules.unit
       (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite D.site D.base D.base_mem
-        Z.obj Z.property).O))
+        Z.1 Z.2).O))
     (t : Z ⟶ torsorOfInvertibleSpace D p hp L hL)
     (h : t ≫ torsorOfInvertibleProjection D p hp L hL = x) (g : Z' ⟶ Z)
     (hh : (g ≫ t) ≫ torsorOfInvertibleProjection D p hp L hL = g ≫ x)
@@ -225,7 +225,7 @@ theorem restrict_congr {Z Z' : AlgebraicSpaces D.site D.base D.base_mem}
     {x : Z ⟶ (⟨X, hp.1⟩ : AlgebraicSpaces D.site D.base D.base_mem)}
     (β : (modulePullback D.site D.base D.base_mem x).obj L ⟶ SheafOfModules.unit
       (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite D.site D.base D.base_mem
-        Z.obj Z.property).O))
+        Z.1 Z.2).O))
     {g₁ g₂ : Z' ⟶ Z} (hg : g₁ = g₂)
     {x' : Z' ⟶ (⟨X, hp.1⟩ : AlgebraicSpaces D.site D.base D.base_mem)}
     (h₁ : g₁ ≫ x = x') (h₂ : g₂ ≫ x = x') : 𝔯[g₁, h₁, β] = 𝔯[g₂, h₂, β] := by
@@ -255,10 +255,10 @@ theorem exists_torsorLift_chartDiagram {U : BigFppfOver D.site D.base D.base_mem
       (⟨X, hp.1⟩ : AlgebraicSpaces D.site D.base D.base_mem))
     (β : (modulePullback D.site D.base D.base_mem x).obj L ≅ SheafOfModules.unit
       (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite D.site D.base D.base_mem
-        (representedAlgebraicSpace D.site D.base D.base_mem U).obj
-        (representedAlgebraicSpace D.site D.base D.base_mem U).property).O))
+        (representedAlgebraicSpace D.site D.base D.base_mem U).1
+        (representedAlgebraicSpace D.site D.base D.base_mem U).2).O))
     (d : ChartDiagram D.site D.base D.base_mem
-      (representedAlgebraicSpace D.site D.base D.base_mem U).obj X x.hom)
+      (representedAlgebraicSpace D.site D.base D.base_mem U).1 X x.hom)
     [IsAffine (chartScheme d.V)]
     (e : L.over d.V ≅ SheafOfModules.unit ((tensorStructureSheaf D p hp).over d.V))
     (k : representedAlgebraicSpace D.site D.base D.base_mem d.U.obj.left ⟶
@@ -284,8 +284,8 @@ theorem torsorLift_repMap_comp {U Y Y' : BigFppfOver D.site D.base D.base_mem}
       (⟨X, hp.1⟩ : AlgebraicSpaces D.site D.base D.base_mem))
     (β : (modulePullback D.site D.base D.base_mem x).obj L ⟶ SheafOfModules.unit
       (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite D.site D.base D.base_mem
-        (representedAlgebraicSpace D.site D.base D.base_mem U).obj
-        (representedAlgebraicSpace D.site D.base D.base_mem U).property).O))
+        (representedAlgebraicSpace D.site D.base D.base_mem U).1
+        (representedAlgebraicSpace D.site D.base D.base_mem U).2).O))
     (f : Y ⟶ U) (t : representedAlgebraicSpace D.site D.base D.base_mem Y ⟶
       torsorOfInvertibleSpace D p hp L hL)
     (h : t ≫ torsorOfInvertibleProjection D p hp L hL = ρ[f] ≫ x)
@@ -310,17 +310,17 @@ theorem exists_hom_of_sieve {Tsp : AlgebraicSpaces D.site D.base D.base_mem}
       tf (g ≫ f) (S.downward_closed hf g) = ρ[g] ≫ tf f hf) :
     ∃ t : representedAlgebraicSpace D.site D.base D.base_mem U ⟶ Tsp,
       ∀ ⦃Y : BigFppfOver D.site D.base D.base_mem⦄ (f : Y ⟶ U) (hf : S f), ρ[f] ≫ t = tf f hf := by
-  let fam : Presieve.FamilyOfElements Tsp.obj S.arrows := fun Y f hf => yonedaEquiv (tf f hf).hom
+  let fam : Presieve.FamilyOfElements Tsp.1 S.arrows := fun Y f hf => yonedaEquiv (tf f hf).hom
   have hfam : fam.Compatible := by
     rw [Presieve.compatible_iff_sieveCompatible]
     intro Y Y' f g hf
-    change yonedaEquiv (tf (g ≫ f) _).hom = Tsp.obj.map g.op (yonedaEquiv (tf f hf).hom)
+    show yonedaEquiv (tf (g ≫ f) _).hom = Tsp.1.map g.op (yonedaEquiv (tf f hf).hom)
     rw [yonedaEquiv_naturality, hc f hf g]
     rfl
   obtain ⟨s, hs, -⟩ := (isSheaf_iff_isSheaf_of_type _ _).1 Tsp.property.isSheaf S hS fam hfam
   refine ⟨ObjectProperty.homMk (yonedaEquiv.symm s), fun Y f hf => ?_⟩
   refine ObjectProperty.hom_ext _ (yonedaEquiv.injective ?_)
-  change yonedaEquiv (yoneda.map f ≫ yonedaEquiv.symm s) = yonedaEquiv (tf f hf).hom
+  show yonedaEquiv (yoneda.map f ≫ yonedaEquiv.symm s) = yonedaEquiv (tf f hf).hom
   rw [← yonedaEquiv_naturality, Equiv.apply_symm_apply]
   exact hs f hf
 
@@ -343,7 +343,7 @@ theorem mem_topology_of_chartDiagrams {U : BigFppfOver D.site D.base D.base_mem}
     (x : representedAlgebraicSpace D.site D.base D.base_mem U ⟶
       (⟨X, hp.1⟩ : AlgebraicSpaces D.site D.base D.base_mem)) (S : Sieve U)
     (hS : ∀ (d : ChartDiagram D.site D.base D.base_mem
-      (representedAlgebraicSpace D.site D.base D.base_mem U).obj X x.hom),
+      (representedAlgebraicSpace D.site D.base D.base_mem U).1 X x.hom),
       IsAffine (chartScheme d.V) →
       Nonempty (L.over d.V ≅ SheafOfModules.unit ((tensorStructureSheaf D p hp).over d.V)) →
         ∀ f : d.U.obj.left ⟶ U, yoneda.map f = d.U.obj.hom → S f) :
@@ -374,13 +374,13 @@ theorem torsorTrivialization_eq_of_chartDiagrams {U : BigFppfOver D.site D.base 
       (⟨X, hp.1⟩ : AlgebraicSpaces D.site D.base D.base_mem))
     (β : (modulePullback D.site D.base D.base_mem x).obj L ⟶ SheafOfModules.unit
       (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite D.site D.base D.base_mem
-        (representedAlgebraicSpace D.site D.base D.base_mem U).obj
-        (representedAlgebraicSpace D.site D.base D.base_mem U).property).O))
+        (representedAlgebraicSpace D.site D.base D.base_mem U).1
+        (representedAlgebraicSpace D.site D.base D.base_mem U).2).O))
     (t : representedAlgebraicSpace D.site D.base D.base_mem U ⟶
       torsorOfInvertibleSpace D p hp L hL)
     (ha : t ≫ torsorOfInvertibleProjection D p hp L hL = x)
     (hloc : ∀ (d : ChartDiagram D.site D.base D.base_mem
-        (representedAlgebraicSpace D.site D.base D.base_mem U).obj X x.hom),
+        (representedAlgebraicSpace D.site D.base D.base_mem U).1 X x.hom),
       IsAffine (chartScheme d.V) →
       Nonempty (L.over d.V ≅ SheafOfModules.unit ((tensorStructureSheaf D p hp).over d.V)) →
         ∀ (f : d.U.obj.left ⟶ U) (hh : (ρ[f] ≫ t) ≫ torsorOfInvertibleProjection D p hp L hL =
@@ -410,8 +410,8 @@ theorem exists_torsorLift_of_represented {U : BigFppfOver D.site D.base D.base_m
       (⟨X, hp.1⟩ : AlgebraicSpaces D.site D.base D.base_mem))
     (β : (modulePullback D.site D.base D.base_mem x).obj L ≅ SheafOfModules.unit
       (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite D.site D.base D.base_mem
-        (representedAlgebraicSpace D.site D.base D.base_mem U).obj
-        (representedAlgebraicSpace D.site D.base D.base_mem U).property).O)) :
+        (representedAlgebraicSpace D.site D.base D.base_mem U).1
+        (representedAlgebraicSpace D.site D.base D.base_mem U).2).O)) :
     ∃ (t : representedAlgebraicSpace D.site D.base D.base_mem U ⟶
         torsorOfInvertibleSpace D p hp L hL)
       (h : t ≫ torsorOfInvertibleProjection D p hp L hL = x), 𝔱[t, h] = β.hom := by
@@ -453,7 +453,7 @@ theorem torsorLift_restrict {Z Z₁ Z₂ : AlgebraicSpaces D.site D.base D.base_
     (x : Z ⟶ (⟨X, hp.1⟩ : AlgebraicSpaces D.site D.base D.base_mem))
     (β : (modulePullback D.site D.base D.base_mem x).obj L ⟶ SheafOfModules.unit
       (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite D.site D.base D.base_mem
-        Z.obj Z.property).O))
+        Z.1 Z.2).O))
     (k : Z₁ ⟶ Z) (t : Z₁ ⟶ torsorOfInvertibleSpace D p hp L hL)
     (h : t ≫ torsorOfInvertibleProjection D p hp L hL = k ≫ x)
     (ht : 𝔱[t, h] = 𝔯[k, (rfl : k ≫ x = k ≫ x), β]) (g : Z₂ ⟶ Z₁) (k' : Z₂ ⟶ Z)
@@ -486,10 +486,10 @@ theorem exists_torsorLift {Z : AlgebraicSpaces D.site D.base D.base_mem}
     (x : Z ⟶ (⟨X, hp.1⟩ : AlgebraicSpaces D.site D.base D.base_mem))
     (β : (modulePullback D.site D.base D.base_mem x).obj L ≅ SheafOfModules.unit
       (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite D.site D.base D.base_mem
-        Z.obj Z.property).O)) :
+        Z.1 Z.2).O)) :
     ∃ (t : Z ⟶ torsorOfInvertibleSpace D p hp L hL)
       (h : t ≫ torsorOfInvertibleProjection D p hp L hL = x), 𝔱[t, h] = β.hom := by
-  have hpt : ∀ (U : BigFppfOver D.site D.base D.base_mem) (z : Z.obj.obj (op U)),
+  have hpt : ∀ (U : BigFppfOver D.site D.base D.base_mem) (z : Z.1.obj (op U)),
       ∃ (tz : representedAlgebraicSpace D.site D.base D.base_mem U ⟶
           torsorOfInvertibleSpace D p hp L hL)
         (h : tz ≫ torsorOfInvertibleProjection D p hp L hL =
@@ -506,25 +506,25 @@ theorem exists_torsorLift {Z : AlgebraicSpaces D.site D.base D.base_mem}
     refine ⟨tz, h, e.trans ?_⟩
     rw [modulePullbackRestrictIso_hom, modulePullbackTriangle_rfl, Iso.symm_hom]
   obtain ⟨tz, hspec⟩ := Classical.skolem.mp (fun U => Classical.skolem.mp (hpt U))
-  have hnat : ∀ (U U' : BigFppfOver D.site D.base D.base_mem) (g : U' ⟶ U) (z : Z.obj.obj (op U)),
-      tz U' (Z.obj.map g.op z) = ρ[g] ≫ tz U z := by
+  have hnat : ∀ (U U' : BigFppfOver D.site D.base D.base_mem) (g : U' ⟶ U) (z : Z.1.obj (op U)),
+      tz U' (Z.1.map g.op z) = ρ[g] ≫ tz U z := by
     intro U U' g z
     obtain ⟨h₁, e₁⟩ := hspec U z
-    obtain ⟨h₂, e₂⟩ := hspec U' (Z.obj.map g.op z)
+    obtain ⟨h₂, e₂⟩ := hspec U' (Z.1.map g.op z)
     obtain ⟨hh, e⟩ := torsorLift_restrict D p hp L hL x β.hom
       (representedHomOfPoint D.site D.base D.base_mem z) (tz U z) h₁ e₁ ρ[g]
-      (representedHomOfPoint D.site D.base D.base_mem (Z.obj.map g.op z))
+      (representedHomOfPoint D.site D.base D.base_mem (Z.1.map g.op z))
       (pointHom_map D.site D.base D.base_mem g z).symm
     exact torsorHom_eq_of_trivialization D p hp L hL _ _ h₂ hh (e₂.trans e.symm)
   obtain ⟨t, htpt⟩ : ∃ t : Z ⟶ torsorOfInvertibleSpace D p hp L hL,
-      ∀ (U : BigFppfOver D.site D.base D.base_mem) (z : Z.obj.obj (op U)),
+      ∀ (U : BigFppfOver D.site D.base D.base_mem) (z : Z.1.obj (op U)),
         representedHomOfPoint D.site D.base D.base_mem z ≫ t = tz U z := by
     refine ⟨ObjectProperty.homMk
       { app := fun U => TypeCat.ofHom fun z => yonedaEquiv (tz U.unop z).hom
         naturality := fun U U' g => by
           ext z
-          change yonedaEquiv (tz U'.unop (Z.obj.map g.unop.op z)).hom =
-            (torsorOfInvertibleSpace D p hp L hL).obj.map g.unop.op (yonedaEquiv (tz U.unop z).hom)
+          show yonedaEquiv (tz U'.unop (Z.1.map g.unop.op z)).hom =
+            (torsorOfInvertibleSpace D p hp L hL).1.map g.unop.op (yonedaEquiv (tz U.unop z).hom)
           rw [hnat U.unop U'.unop g.unop z, yonedaEquiv_naturality]
           rfl }, fun U z => ?_⟩
     refine ObjectProperty.hom_ext _ (yonedaEquiv.injective ?_)

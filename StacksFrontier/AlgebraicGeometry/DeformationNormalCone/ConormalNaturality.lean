@@ -53,20 +53,20 @@ variable {Z X : Scheme.{u}} (i : Z ⟶ X) [IsImmersion i]
 class in `ℐⁿ/ℐⁿ⁺¹`**, i.e. the local presentation `localMap` of the conormal algebra. -/
 theorem restrict_pullbackSection_eq_localMap (n : ℕ) (W : i.coborderRange.toScheme.Opens)
     (x : (reesPiece (coborderIdeal i) (n : ℤ)).val.obj (op W)) (U : X.affineOpens)
-    (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl))
-    (hUW : i.coborderRange.ι ⁻¹ᵁ U.val ≤ W)
-    (hle : i ⁻¹ᵁ U.val ≤ i.liftCoborder ⁻¹ᵁ W)
+    (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl))
+    (hUW : i.coborderRange.ι ⁻¹ᵁ U.1 ≤ W)
+    (hle : i ⁻¹ᵁ U.1 ≤ i.liftCoborder ⁻¹ᵁ W)
     (a : ↥(chartIdeal i U ^ n))
-    (ha : (i.coborderRange.ι.app U.val).hom a = reesPieceAmbient (coborderIdeal i) (n : ℤ)
-      (i.coborderRange.ι ⁻¹ᵁ U.val)
+    (ha : (i.coborderRange.ι.app U.1).hom a = reesPieceAmbient (coborderIdeal i) (n : ℤ)
+      (i.coborderRange.ι ⁻¹ᵁ U.1)
       ((reesPiece (coborderIdeal i) (n : ℤ)).val.map (homOfLE hUW).op x)) :
     ((conormalAlgebra i).algebra.piece (n : ℤ)).val.map (homOfLE hle).op
         (Scheme.Modules.pullbackSection i.liftCoborder (reesPiece (coborderIdeal i) (n : ℤ)) W
           (i.liftCoborder ⁻¹ᵁ W) le_rfl x) =
       (conormalAlgebra i).localMap U hU n a := by
-  have hUW' : (coborderAffineChart i U hU).val ≤ W := by
+  have hUW' : (coborderAffineChart i U hU).1 ≤ W := by
     rwa [coborderAffineChart_coe]
-  have hZ : i.liftCoborder ⁻¹ᵁ (coborderAffineChart i U hU).val ≤ i.liftCoborder ⁻¹ᵁ W :=
+  have hZ : i.liftCoborder ⁻¹ᵁ (coborderAffineChart i U hU).1 ≤ i.liftCoborder ⁻¹ᵁ W :=
     Scheme.Hom.preimage_mono _ hUW'
   have hcast := map_homOfLE_eq_cast ((conormalAlgebra i).algebra.piece (n : ℤ))
     (coborderAffineChart_preimage i U hU) hZ hle
@@ -82,12 +82,12 @@ theorem restrict_pullbackSection_eq_localMap (n : ℕ) (W : i.coborderRange.toSc
       (coborderAffineChart i U hU)).injective (Subtype.ext ?_)
     refine (reesPieceAffineEquiv_coe _ _ _ _ _).trans ?_
     have ha' : coborderSectionEquiv i U hU a = reesPieceAmbient (coborderIdeal i) (n : ℤ)
-        (coborderAffineChart i U hU).val
+        (coborderAffineChart i U hU).1
         ((reesPiece (coborderIdeal i) (n : ℤ)).val.map (homOfLE hUW').op x) := ha
     refine ha'.symm.trans ?_
     exact (reesSection_coe (coborderIdeal i) n (coborderAffineChart i U hU)
       (coborderPowerEquiv i U hU n a)).symm
-  change _ = AddEquiv.cast (M := fun W : Z.Opens =>
+  show _ = AddEquiv.cast (M := fun W : Z.Opens =>
       ((conormalGradedAlgebra i).piece (n : ℤ)).val.obj (op W))
     (coborderAffineChart_preimage i U hU)
     (reesPullbackMap (coborderIdeal i) i.liftCoborder n (coborderAffineChart i U hU)
@@ -100,12 +100,12 @@ theorem restrict_pullbackSection_eq_localMap (n : ℕ) (W : i.coborderRange.toSc
 ideal of the chart. -/
 private theorem exists_chartIdeal_pow_app_eq (n : ℕ) (W : i.coborderRange.toScheme.Opens)
     (x : (reesPiece (coborderIdeal i) (n : ℤ)).val.obj (op W)) (U : X.affineOpens)
-    (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl))
-    (hUW : i.coborderRange.ι ⁻¹ᵁ U.val ≤ W) :
-    ∃ a : ↥(chartIdeal i U ^ n), (i.coborderRange.ι.app U.val).hom a =
-      reesPieceAmbient (coborderIdeal i) (n : ℤ) (i.coborderRange.ι ⁻¹ᵁ U.val)
+    (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl))
+    (hUW : i.coborderRange.ι ⁻¹ᵁ U.1 ≤ W) :
+    ∃ a : ↥(chartIdeal i U ^ n), (i.coborderRange.ι.app U.1).hom a =
+      reesPieceAmbient (coborderIdeal i) (n : ℤ) (i.coborderRange.ι ⁻¹ᵁ U.1)
         ((reesPiece (coborderIdeal i) (n : ℤ)).val.map (homOfLE hUW).op x) := by
-  have hmem : reesPieceAmbient (coborderIdeal i) (n : ℤ) (i.coborderRange.ι ⁻¹ᵁ U.val)
+  have hmem : reesPieceAmbient (coborderIdeal i) (n : ℤ) (i.coborderRange.ι ⁻¹ᵁ U.1)
       ((reesPiece (coborderIdeal i) (n : ℤ)).val.map (homOfLE hUW).op x) ∈
       (coborderIdeal i).ideal (coborderAffineChart i U hU) ^ n :=
     reesPieceAmbient_mem_affine (coborderIdeal i) (n : ℤ) (Int.natCast_nonneg n)
@@ -119,7 +119,7 @@ private theorem preimage_le_preimage_liftCoborder {U : X.Opens}
     i ⁻¹ᵁ U ≤ i.liftCoborder ⁻¹ᵁ W := by
   intro y hy
   apply h
-  change i.coborderRange.ι (i.liftCoborder y) ∈ U
+  show i.coborderRange.ι (i.liftCoborder y) ∈ U
   have h2 := congrArg (fun q : Z ⟶ X => q y) i.liftCoborder_ι
   simp only [Scheme.Hom.comp_apply] at h2
   rw [h2]
@@ -139,7 +139,7 @@ variable {Z X Z' X' : Scheme.{u}} (i : Z ⟶ X) (i' : Z' ⟶ X')
 /-- An open of a closed subscheme is cut out by an open of the ambient scheme. -/
 theorem exists_opens_preimage_eq {Z X : Scheme.{u}} (i : Z ⟶ X) [IsClosedImmersion i]
     (V : Z.Opens) : ∃ O : X.Opens, i ⁻¹ᵁ O = V := by
-  obtain ⟨T, hT, hTV⟩ := i.isClosedEmbedding.isInducing.isOpen_iff.mp V.is_open'
+  obtain ⟨T, hT, hTV⟩ := i.isClosedEmbedding.isInducing.isOpen_iff.mp V.2
   exact ⟨⟨T, hT⟩, Opens.ext hTV⟩
 
 include comm hgU in
@@ -156,23 +156,23 @@ affine chart `U' ⊆ X'` whose inverse image in the coborder of `i'` is inside `
 private theorem exists_affineOpens_chart (W' : i'.coborderRange.toScheme.Opens) (V : Z.Opens)
     (hV : V ≤ f ⁻¹ᵁ (i'.liftCoborder ⁻¹ᵁ W')) (z : V) :
     ∃ (U : X.affineOpens) (U' : X'.affineOpens),
-      i z.val ∈ U.val ∧ i ⁻¹ᵁ U.val ≤ V ∧ U.val ≤ g ⁻¹ᵁ U'.val ∧
-        i'.coborderRange.ι ⁻¹ᵁ U'.val ≤ W' := by
-  have hz' : i'.liftCoborder (f z.val) ∈ W' := hV z.property
-  have hx' : g (i z.val) ∈ i'.coborderRange.ι ''ᵁ W' := by
-    refine ⟨i'.liftCoborder (f z.val), hz', ?_⟩
-    have h1 := congrArg (fun q : Z ⟶ X' => q z.val) comm
-    have h2 := congrArg (fun q : Z' ⟶ X' => q (f z.val)) i'.liftCoborder_ι
+      i z.1 ∈ U.1 ∧ i ⁻¹ᵁ U.1 ≤ V ∧ U.1 ≤ g ⁻¹ᵁ U'.1 ∧
+        i'.coborderRange.ι ⁻¹ᵁ U'.1 ≤ W' := by
+  have hz' : i'.liftCoborder (f z.1) ∈ W' := hV z.2
+  have hx' : g (i z.1) ∈ i'.coborderRange.ι ''ᵁ W' := by
+    refine ⟨i'.liftCoborder (f z.1), hz', ?_⟩
+    have h1 := congrArg (fun q : Z ⟶ X' => q z.1) comm
+    have h2 := congrArg (fun q : Z' ⟶ X' => q (f z.1)) i'.liftCoborder_ι
     simp only [Scheme.Hom.comp_apply] at h1 h2
     exact h2.trans (h1.trans rfl)
   obtain ⟨_, ⟨U', hU', rfl⟩, hxU', hU'le⟩ := X'.isBasis_affineOpens.exists_subset_of_mem_open
     hx' (i'.coborderRange.ι ''ᵁ W').isOpen
   obtain ⟨O, hO⟩ := exists_opens_preimage_eq i V
-  have hxO : i z.val ∈ O ⊓ g ⁻¹ᵁ U' := by
+  have hxO : i z.1 ∈ O ⊓ g ⁻¹ᵁ U' := by
     refine ⟨?_, hxU'⟩
-    change z.val ∈ i ⁻¹ᵁ O
+    show z.1 ∈ i ⁻¹ᵁ O
     rw [hO]
-    exact z.property
+    exact z.2
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, hUle⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open
     hxO (O ⊓ g ⁻¹ᵁ U').isOpen
   refine ⟨⟨U, hU⟩, ⟨U', hU'⟩, hxU, ?_, fun y hy => (hUle hy).2, ?_⟩
@@ -191,47 +191,47 @@ of `i`. -/
 private theorem app_coborderRange_extReesPullback (n : ℕ)
     (W' : i'.coborderRange.toScheme.Opens)
     (x : (reesPiece (coborderIdeal i') (n : ℤ)).val.obj (op W'))
-    (U : X.affineOpens) (U' : X'.affineOpens) (hUU' : U.val ≤ g ⁻¹ᵁ U'.val)
-    (hU'W' : i'.coborderRange.ι ⁻¹ᵁ U'.val ≤ W')
-    (hchart : i.coborderRange.ι ⁻¹ᵁ U.val ≤ gU ⁻¹ᵁ W')
-    (hchart2 : i.coborderRange.ι ⁻¹ᵁ U.val ≤ gU ⁻¹ᵁ (i'.coborderRange.ι ⁻¹ᵁ U'.val))
+    (U : X.affineOpens) (U' : X'.affineOpens) (hUU' : U.1 ≤ g ⁻¹ᵁ U'.1)
+    (hU'W' : i'.coborderRange.ι ⁻¹ᵁ U'.1 ≤ W')
+    (hchart : i.coborderRange.ι ⁻¹ᵁ U.1 ≤ gU ⁻¹ᵁ W')
+    (hchart2 : i.coborderRange.ι ⁻¹ᵁ U.1 ≤ gU ⁻¹ᵁ (i'.coborderRange.ι ⁻¹ᵁ U'.1))
     (a' : ↥(chartIdeal i' U' ^ n))
-    (ha'eq : (i'.coborderRange.ι.app U'.val).hom a' = reesPieceAmbient (coborderIdeal i') (n : ℤ)
-      (i'.coborderRange.ι ⁻¹ᵁ U'.val)
+    (ha'eq : (i'.coborderRange.ι.app U'.1).hom a' = reesPieceAmbient (coborderIdeal i') (n : ℤ)
+      (i'.coborderRange.ι ⁻¹ᵁ U'.1)
       ((reesPiece (coborderIdeal i') (n : ℤ)).val.map (homOfLE hU'W').op x))
     (b : ↥(chartIdeal i U ^ n))
-    (hb : (b : Γ(X, U.val)) =
-      X.presheaf.map (homOfLE hUU').op ((g.app U'.val).hom (a' : Γ(X', U'.val)))) :
-    (i.coborderRange.ι.app U.val).hom b = reesPieceAmbient (coborderIdeal i) (n : ℤ)
-      (i.coborderRange.ι ⁻¹ᵁ U.val)
+    (hb : (b : Γ(X, U.1)) =
+      X.presheaf.map (homOfLE hUU').op ((g.app U'.1).hom (a' : Γ(X', U'.1)))) :
+    (i.coborderRange.ι.app U.1).hom b = reesPieceAmbient (coborderIdeal i) (n : ℤ)
+      (i.coborderRange.ι ⁻¹ᵁ U.1)
       ((reesPiece (coborderIdeal i) (n : ℤ)).val.map (homOfLE hchart).op
         (extReesPullback gU (coborderIdeal i') (coborderIdeal i) hJ (n : ℤ) W' x)) := by
-  have hring : g.appLE U'.val U.val hUU' ≫
-      i.coborderRange.ι.appLE U.val (i.coborderRange.ι ⁻¹ᵁ U.val) le_rfl =
-      i'.coborderRange.ι.appLE U'.val (i'.coborderRange.ι ⁻¹ᵁ U'.val) le_rfl ≫
-        gU.appLE (i'.coborderRange.ι ⁻¹ᵁ U'.val) (i.coborderRange.ι ⁻¹ᵁ U.val) hchart2 := by
+  have hring : g.appLE U'.1 U.1 hUU' ≫
+      i.coborderRange.ι.appLE U.1 (i.coborderRange.ι ⁻¹ᵁ U.1) le_rfl =
+      i'.coborderRange.ι.appLE U'.1 (i'.coborderRange.ι ⁻¹ᵁ U'.1) le_rfl ≫
+        gU.appLE (i'.coborderRange.ι ⁻¹ᵁ U'.1) (i.coborderRange.ι ⁻¹ᵁ U.1) hchart2 := by
     rw [Scheme.Hom.appLE_comp_appLE, Scheme.Hom.appLE_comp_appLE]
     have key : ∀ (φ ψ : i.coborderRange.toScheme ⟶ X') (_ : φ = ψ) (e e'),
-        φ.appLE U'.val (i.coborderRange.ι ⁻¹ᵁ U.val) e =
-          ψ.appLE U'.val (i.coborderRange.ι ⁻¹ᵁ U.val) e' := by
+        φ.appLE U'.1 (i.coborderRange.ι ⁻¹ᵁ U.1) e =
+          ψ.appLE U'.1 (i.coborderRange.ι ⁻¹ᵁ U.1) e' := by
       rintro φ _ rfl e e'
       rfl
     exact key _ _ hgU.symm _ _
   refine Eq.trans ?_ (reesPieceAmbient_restrict _ _ _ _ hchart _).symm
   refine Eq.trans ?_ (congrArg _ (extReesAmbient_extReesPullback gU (coborderIdeal i')
     (coborderIdeal i) hJ (n : ℤ) W' x).symm)
-  have hnat : (gU.appLE W' (i.coborderRange.ι ⁻¹ᵁ U.val) hchart).hom
+  have hnat : (gU.appLE W' (i.coborderRange.ι ⁻¹ᵁ U.1) hchart).hom
       (extReesAmbient (coborderIdeal i') (n : ℤ) W' x) =
-      (gU.appLE (i'.coborderRange.ι ⁻¹ᵁ U'.val) (i.coborderRange.ι ⁻¹ᵁ U.val)
-        hchart2).hom ((i'.coborderRange.ι.app U'.val).hom a') := by
+      (gU.appLE (i'.coborderRange.ι ⁻¹ᵁ U'.1) (i.coborderRange.ι ⁻¹ᵁ U.1)
+        hchart2).hom ((i'.coborderRange.ι.app U'.1).hom a') := by
     rw [ha'eq, reesPieceAmbient_restrict]
     exact (congrArg (fun q => q.hom (extReesAmbient (coborderIdeal i') (n : ℤ) W' x))
       (Scheme.Hom.map_appLE gU hchart2 (homOfLE hU'W').op)).symm
   refine Eq.trans ?_ hnat.symm
   rw [Scheme.Hom.app_eq_appLE (f := i'.coborderRange.ι)]
-  refine Eq.trans ?_ (congrArg (fun q => q.hom (a' : Γ(X', U'.val))) hring)
-  exact (congrArg (fun q : Γ(X, U.val) ⟶ Γ(i.coborderRange.toScheme,
-      i.coborderRange.ι ⁻¹ᵁ U.val) => q.hom (b : Γ(X, U.val)))
+  refine Eq.trans ?_ (congrArg (fun q => q.hom (a' : Γ(X', U'.1))) hring)
+  exact (congrArg (fun q : Γ(X, U.1) ⟶ Γ(i.coborderRange.toScheme,
+      i.coborderRange.ι ⁻¹ᵁ U.1) => q.hom (b : Γ(X, U.1)))
     (Scheme.Hom.app_eq_appLE i.coborderRange.ι)).trans (by rw [hb]; rfl)
 
 include comm hgU in
@@ -252,20 +252,20 @@ theorem conormalAlgebraHom_map_pullbackSection (n : ℕ) (W' : i'.coborderRange.
   set H := conormalAlgebraHom i i' f g comm
   set M := (conormalAlgebra i).algebra.piece (n : ℤ)
   choose U U' hzU hUV hUU' hU'W' using exists_affineOpens_chart i i' f g comm W' V hV
-  refine (TopCat.Sheaf.eq_of_locally_eq' ⟨M.val.presheaf, M.isSheaf⟩ (fun z : V => i ⁻¹ᵁ (U z).val)
+  refine (TopCat.Sheaf.eq_of_locally_eq' ⟨M.val.presheaf, M.isSheaf⟩ (fun z : V => i ⁻¹ᵁ (U z).1)
     V (fun z => homOfLE (hUV z)) (fun z hz => Opens.mem_iSup.2 ⟨⟨z, hz⟩, hzU ⟨z, hz⟩⟩) _ _
     fun z => ?_)
-  have hZU := isClosedImmersion_resLE_of_le_coborderRange i (U z).val
+  have hZU := isClosedImmersion_resLE_of_le_coborderRange i (U z).1
     (by rw [Stacks.Divisors.coborderRange_eq_top]; exact le_top)
-  have hZ'U' := isClosedImmersion_resLE_of_le_coborderRange i' (U' z).val
+  have hZ'U' := isClosedImmersion_resLE_of_le_coborderRange i' (U' z).1
     (by rw [Stacks.Divisors.coborderRange_eq_top]; exact le_top)
-  have hFU : i ⁻¹ᵁ (U z).val ≤ f ⁻¹ᵁ (i' ⁻¹ᵁ (U' z).val) := by
+  have hFU : i ⁻¹ᵁ (U z).1 ≤ f ⁻¹ᵁ (i' ⁻¹ᵁ (U' z).1) := by
     rw [← Scheme.Hom.comp_preimage, comm, Scheme.Hom.comp_preimage]
     exact Scheme.Hom.preimage_mono _ (hUU' z)
-  have hchart2 : i.coborderRange.ι ⁻¹ᵁ (U z).val ≤ gU ⁻¹ᵁ (i'.coborderRange.ι ⁻¹ᵁ (U' z).val) := by
+  have hchart2 : i.coborderRange.ι ⁻¹ᵁ (U z).1 ≤ gU ⁻¹ᵁ (i'.coborderRange.ι ⁻¹ᵁ (U' z).1) := by
     rw [← Scheme.Hom.comp_preimage, hgU, Scheme.Hom.comp_preimage]
     exact Scheme.Hom.preimage_mono _ (hUU' z)
-  have hchart : i.coborderRange.ι ⁻¹ᵁ (U z).val ≤ gU ⁻¹ᵁ W' :=
+  have hchart : i.coborderRange.ι ⁻¹ᵁ (U z).1 ≤ gU ⁻¹ᵁ W' :=
     hchart2.trans (Scheme.Hom.preimage_mono _ (hU'W' z))
   obtain ⟨a', ha'eq⟩ := exists_chartIdeal_pow_app_eq i' n W' x (U' z) hZ'U' (hU'W' z)
   have hbmem := H.map_ideal_pow (U z) (U' z) (hUU' z) hZU hZ'U' n a'
@@ -276,8 +276,8 @@ theorem conormalAlgebraHom_map_pullbackSection (n : ℕ) (W' : i'.coborderRange.
   have hlhs : M.val.map (homOfLE (hUV z)).op (H.hom.map (n : ℤ) V (i'.liftCoborder ⁻¹ᵁ W') hV
       (Scheme.Modules.pullbackSection i'.liftCoborder (reesPiece (coborderIdeal i') (n : ℤ))
         W' (i'.liftCoborder ⁻¹ᵁ W') le_rfl x)) = (conormalAlgebra i).localMap (U z) hZU n b := by
-    refine (H.hom.map_restrict_target (n : ℤ) V (i ⁻¹ᵁ (U z).val) (hUV z) _ hV _).trans ?_
-    refine (H.hom.map_restrict_source (n : ℤ) (i ⁻¹ᵁ (U z).val) _ (i' ⁻¹ᵁ (U' z).val) hle' hFU _
+    refine (H.hom.map_restrict_target (n : ℤ) V (i ⁻¹ᵁ (U z).1) (hUV z) _ hV _).trans ?_
+    refine (H.hom.map_restrict_source (n : ℤ) (i ⁻¹ᵁ (U z).1) _ (i' ⁻¹ᵁ (U' z).1) hle' hFU _
       _).symm.trans ?_
     exact (congrArg _ hL).trans hcan
   have hbeq := app_coborderRange_extReesPullback i i' g gU hgU hJ n W' x (U z) (U' z)
@@ -313,32 +313,32 @@ private theorem normalConeToDeformation_comp_deformationMap_toBase :
 produces is the restriction of the one computed on the chart `g_U⁻¹(W')` of `D(Z ⊆ X)`. -/
 private theorem appLE_chartIncl_comp_deformationMap
     (W' : i'.coborderRange.toScheme.affineOpens) (k : ℤ)
-    (x : ((extReesGradedAlgebra (coborderIdeal i')).piece k).val.obj (op W'.val))
+    (x : ((extReesGradedAlgebra (coborderIdeal i')).piece k).val.obj (op W'.1))
     (T : (normalCone i).Opens)
-    (hT0 : T ≤ (normalConeToBase i ≫ i.liftCoborder) ⁻¹ᵁ (gU ⁻¹ᵁ W'.val))
+    (hT0 : T ≤ (normalConeToBase i ≫ i.liftCoborder) ⁻¹ᵁ (gU ⁻¹ᵁ W'.1))
     (h₁ : T ≤ (normalConeToDeformation i ≫
       deformationMap gU (coborderIdeal i') (coborderIdeal i) hJ) ⁻¹ᵁ
-        (deformationSpaceToBase (coborderIdeal i') ⁻¹ᵁ W'.val))
-    (hκ : (normalConeToBase i ≫ i.liftCoborder) ⁻¹ᵁ (gU ⁻¹ᵁ W'.val) ≤
+        (deformationSpaceToBase (coborderIdeal i') ⁻¹ᵁ W'.1))
+    (hκ : (normalConeToBase i ≫ i.liftCoborder) ⁻¹ᵁ (gU ⁻¹ᵁ W'.1) ≤
       normalConeToDeformation i ⁻¹ᵁ
-        (deformationSpaceToBase (coborderIdeal i) ⁻¹ᵁ (gU ⁻¹ᵁ W'.val))) :
+        (deformationSpaceToBase (coborderIdeal i) ⁻¹ᵁ (gU ⁻¹ᵁ W'.1))) :
     ((normalConeToDeformation i ≫ deformationMap gU (coborderIdeal i') (coborderIdeal i)
-        hJ).appLE _ _ h₁).hom (chartIncl (coborderIdeal i') k W'.val x) =
+        hJ).appLE _ _ h₁).hom (chartIncl (coborderIdeal i') k W'.1 x) =
       (normalCone i).presheaf.map (homOfLE hT0).op
         (((normalConeToDeformation i).appLE _ _ hκ).hom
-          (chartIncl (coborderIdeal i) k (gU ⁻¹ᵁ W'.val)
-            (extReesPullback gU (coborderIdeal i') (coborderIdeal i) hJ k W'.val x))) := by
-  have hΦ : (deformationSpaceToBase (coborderIdeal i) ≫ gU) ⁻¹ᵁ W'.val ≤
+          (chartIncl (coborderIdeal i) k (gU ⁻¹ᵁ W'.1)
+            (extReesPullback gU (coborderIdeal i') (coborderIdeal i) hJ k W'.1 x))) := by
+  have hΦ : (deformationSpaceToBase (coborderIdeal i) ≫ gU) ⁻¹ᵁ W'.1 ≤
       deformationMap gU (coborderIdeal i') (coborderIdeal i) hJ ⁻¹ᵁ
-        (deformationSpaceToBase (coborderIdeal i') ⁻¹ᵁ W'.val) := by
+        (deformationSpaceToBase (coborderIdeal i') ⁻¹ᵁ W'.1) := by
     rw [← Scheme.Hom.comp_preimage (deformationMap gU (coborderIdeal i') (coborderIdeal i) hJ),
       deformationMap_toBase]
   rw [← Scheme.Hom.appLE_comp_appLE _ _ _ _ _ hΦ (hT0.trans hκ)]
   refine (congrArg (fun q => ((normalConeToDeformation i).appLE _ _ (hT0.trans hκ)).hom q)
     (deformationMap_appLE_chartIncl gU (coborderIdeal i') (coborderIdeal i) hJ W' k x
       hΦ)).trans ?_
-  exact (congrArg (fun q => q.hom (chartIncl (coborderIdeal i) k (gU ⁻¹ᵁ W'.val)
-    (extReesPullback gU (coborderIdeal i') (coborderIdeal i) hJ k W'.val x)))
+  exact (congrArg (fun q => q.hom (chartIncl (coborderIdeal i) k (gU ⁻¹ᵁ W'.1)
+    (extReesPullback gU (coborderIdeal i') (coborderIdeal i) hJ k W'.1 x)))
     (Scheme.Hom.appLE_map (normalConeToDeformation i) hκ (homOfLE hT0).op)).symm
 
 end Square
@@ -385,23 +385,23 @@ variable {X : Scheme.{u}} (I : X.IdealSheafData)
 /-- Every function on an affine chart `π⁻¹(W)` of the deformation space is a finite sum of images
 of homogeneous sections. -/
 theorem chartIncl_induction (W : X.affineOpens)
-    {P : Γ(deformationSpace I, deformationSpaceToBase I ⁻¹ᵁ W.val) → Prop}
+    {P : Γ(deformationSpace I, deformationSpaceToBase I ⁻¹ᵁ W.1) → Prop}
     (h0 : P 0) (hadd : ∀ a b, P a → P b → P (a + b))
-    (hincl : ∀ k x, P (chartIncl I k W.val x)) (y) : P y := by
+    (hincl : ∀ k x, P (chartIncl I k W.1 x)) (y) : P y := by
   have := isIso_universalAlgebraMap_app (extReesSituation I) W
-  let F : (extReesGradedAlgebra I).toPresheafGradedAlgebra.Total (op W.val) →+*
-      Γ(deformationSpace I, deformationSpaceToBase I ⁻¹ᵁ W.val) :=
-    ((universalAlgebraMap (extReesSituation I)).right.app (op W.val)).hom.comp
+  let F : (extReesGradedAlgebra I).toPresheafGradedAlgebra.Total (op W.1) →+*
+      Γ(deformationSpace I, deformationSpaceToBase I ⁻¹ᵁ W.1) :=
+    ((universalAlgebraMap (extReesSituation I)).right.app (op W.1)).hom.comp
       ((((ungradedAlgebraSheafIsoGradedAlgebraSheaf X (extReesGradedAlgebra I)
-        (extReesGradedAlgebra_mul_comm I)).hom.right.hom.app (op W.val)).hom).comp
-        (ungradedCommUnit X (extReesGradedAlgebra I) (extReesGradedAlgebra_mul_comm I) W.val).hom)
+        (extReesGradedAlgebra_mul_comm I)).hom.right.hom.app (op W.1)).hom).comp
+        (ungradedCommUnit X (extReesGradedAlgebra I) (extReesGradedAlgebra_mul_comm I) W.1).hom)
   have hF : Function.Surjective F :=
     (ConcreteCategory.bijective_of_isIso
-      ((universalAlgebraMap (extReesSituation I)).right.app (op W.val))).2.comp
+      ((universalAlgebraMap (extReesSituation I)).right.app (op W.1))).2.comp
       ((bijective_algebraSheafIso_app (ungradedAlgebraSheafIsoGradedAlgebraSheaf X
-        (extReesGradedAlgebra I) (extReesGradedAlgebra_mul_comm I)) W.val).2.comp
+        (extReesGradedAlgebra I) (extReesGradedAlgebra_mul_comm I)) W.1).2.comp
         (bijective_ungradedCommUnit_of_isAffineOpen X (extReesGradedAlgebra I)
-          (extReesGradedAlgebra_mul_comm I) W.property).2)
+          (extReesGradedAlgebra_mul_comm I) W.2).2)
   obtain ⟨t, rfl⟩ := hF y
   induction t using Stacks.GradedAlgebra.incl_induction with
   | zero => rwa [map_zero]
@@ -414,18 +414,17 @@ theorem chartIncl_induction (W : X.affineOpens)
 to the base and agree on the images of homogeneous sections over the affine opens.** -/
 theorem hom_ext_deformationSpace {T : Scheme.{u}} (m m' : T ⟶ deformationSpace I)
     (hb : m ≫ deformationSpaceToBase I = m' ≫ deformationSpaceToBase I)
-    (h : ∀ (W : X.affineOpens) (k : ℤ) (x : ((extReesGradedAlgebra I).piece k).val.obj (op W.val))
-      (h₁ : (m ≫ deformationSpaceToBase I) ⁻¹ᵁ W.val ≤ m ⁻¹ᵁ (deformationSpaceToBase I ⁻¹ᵁ W.val))
-      (h₂ : (m ≫ deformationSpaceToBase I) ⁻¹ᵁ W.val ≤ m' ⁻¹ᵁ (deformationSpaceToBase I ⁻¹ᵁ W.val)),
-      (m.appLE _ _ h₁).hom (chartIncl I k W.val x) =
-          (m'.appLE _ _ h₂).hom (chartIncl I k W.val x)) :
+    (h : ∀ (W : X.affineOpens) (k : ℤ) (x : ((extReesGradedAlgebra I).piece k).val.obj (op W.1))
+      (h₁ : (m ≫ deformationSpaceToBase I) ⁻¹ᵁ W.1 ≤ m ⁻¹ᵁ (deformationSpaceToBase I ⁻¹ᵁ W.1))
+      (h₂ : (m ≫ deformationSpaceToBase I) ⁻¹ᵁ W.1 ≤ m' ⁻¹ᵁ (deformationSpaceToBase I ⁻¹ᵁ W.1)),
+      (m.appLE _ _ h₁).hom (chartIncl I k W.1 x) = (m'.appLE _ _ h₂).hom (chartIncl I k W.1 x)) :
     m = m' := by
   refine Scheme.hom_ext_of_affinePreimages (m ≫ deformationSpaceToBase I) fun W => ?_
   have hV := Stacks.RelativeSpec.isAffineOpen_toBase_preimage (extReesSituation I) W
-  have h₁ : (m ≫ deformationSpaceToBase I) ⁻¹ᵁ W.val ≤
-      m ⁻¹ᵁ (deformationSpaceToBase I ⁻¹ᵁ W.val) := (Scheme.Hom.comp_preimage _ _ _).le
-  have h₂ : (m ≫ deformationSpaceToBase I) ⁻¹ᵁ W.val ≤
-      m' ⁻¹ᵁ (deformationSpaceToBase I ⁻¹ᵁ W.val) := by
+  have h₁ : (m ≫ deformationSpaceToBase I) ⁻¹ᵁ W.1 ≤
+      m ⁻¹ᵁ (deformationSpaceToBase I ⁻¹ᵁ W.1) := (Scheme.Hom.comp_preimage _ _ _).le
+  have h₂ : (m ≫ deformationSpaceToBase I) ⁻¹ᵁ W.1 ≤
+      m' ⁻¹ᵁ (deformationSpaceToBase I ⁻¹ᵁ W.1) := by
     rw [hb]
     exact (Scheme.Hom.comp_preimage _ _ _).le
   have happ : m.appLE _ _ h₁ = m'.appLE _ _ h₂ := by
@@ -435,7 +434,7 @@ theorem hom_ext_deformationSpace {T : Scheme.{u}} (m m' : T ⟶ deformationSpace
     | hadd a b ha hb' => exact (map_add _ _ _).trans ((congrArg₂ (· + ·) ha hb').trans
         (map_add _ _ _).symm)
     | hincl k x => exact h W k x h₁ h₂
-  have : IsAffine (deformationSpaceToBase I ⁻¹ᵁ W.val).toScheme := hV
+  have : IsAffine (deformationSpaceToBase I ⁻¹ᵁ W.1).toScheme := hV
   have hres : m.resLE _ _ h₁ = m'.resLE _ _ h₂ := ext_of_isAffine (by
     simp only [Scheme.Hom.appTop, Scheme.Hom.resLE_app_top, happ])
   rw [← Scheme.Hom.resLE_comp_ι m h₁, ← Scheme.Hom.resLE_comp_ι m' h₂, hres]
@@ -520,7 +519,7 @@ private theorem appLE_chartIncl_of_opens_aux (W : i.coborderRange.toScheme.Opens
             (extReesGradedAlgebra (coborderIdeal i)) (extReesGradedAlgebra_mul_comm _) k W x))
       (ungradedAlgebraSheafIsoGradedAlgebraSheaf i.coborderRange.toScheme
         (extReesGradedAlgebra (coborderIdeal i)) (extReesGradedAlgebra_mul_comm _)).hom_inv_id
-  change ((universalAlgebraMap (normalConeSituation i)).right.app
+  show ((universalAlgebraMap (normalConeSituation i)).right.app
         (op (i.liftCoborder ⁻¹ᵁ W))).hom
         (((ungradedAlgebraSheafIsoGradedAlgebraSheaf Z (conormalAlgebra i).algebra
           (conormalAlgebra i).mul_comm_int).hom.right.hom.app (op (i.liftCoborder ⁻¹ᵁ W))).hom
@@ -541,16 +540,16 @@ private theorem appLE_chartIncl_of_opens_aux (W : i.coborderRange.toScheme.Opens
 /-- **`κ` on a homogeneous section**: the section `x t^k` of the deformation space restricts on
 `C_ZX` to the image of `Ψ(x)`. -/
 theorem normalConeToDeformation_appLE_chartIncl (W : i.coborderRange.toScheme.affineOpens) (k : ℤ)
-    (x : ((extReesGradedAlgebra (coborderIdeal i)).piece k).val.obj (op W.val))
-    (hle : (normalConeToBase i ≫ i.liftCoborder) ⁻¹ᵁ W.val ≤
-      normalConeToDeformation i ⁻¹ᵁ (deformationSpaceToBase (coborderIdeal i) ⁻¹ᵁ W.val)) :
-    ((normalConeToDeformation i).appLE _ _ hle).hom (chartIncl (coborderIdeal i) k W.val x) =
+    (x : ((extReesGradedAlgebra (coborderIdeal i)).piece k).val.obj (op W.1))
+    (hle : (normalConeToBase i ≫ i.liftCoborder) ⁻¹ᵁ W.1 ≤
+      normalConeToDeformation i ⁻¹ᵁ (deformationSpaceToBase (coborderIdeal i) ⁻¹ᵁ W.1)) :
+    ((normalConeToDeformation i).appLE _ _ hle).hom (chartIncl (coborderIdeal i) k W.1 x) =
       ((universalAlgebraMap (normalConeSituation i)).right.app
-        (op (i.liftCoborder ⁻¹ᵁ W.val))).hom
+        (op (i.liftCoborder ⁻¹ᵁ W.1))).hom
         (((ungradedAlgebraSheafIsoGradedAlgebraSheaf Z (conormalAlgebra i).algebra
-          (conormalAlgebra i).mul_comm_int).hom.right.hom.app (op (i.liftCoborder ⁻¹ᵁ W.val))).hom
-          (toConormalExtAdd i k (op W.val) x)) :=
-  appLE_chartIncl_of_opens_aux i W.val k x hle
+          (conormalAlgebra i).mul_comm_int).hom.right.hom.app (op (i.liftCoborder ⁻¹ᵁ W.1))).hom
+          (toConormalExtAdd i k (op W.1) x)) :=
+  appLE_chartIncl_of_opens_aux i W.1 k x hle
 
 /-- **`κ` on a homogeneous section over any open**: the section `x t^k` of the deformation space
 restricts on `C_ZX` to the image of `Ψ(x)`. Over an affine open this is
@@ -591,17 +590,17 @@ theorem coneIncl_eq (n : ℤ) (V : Z.Opens)
 include comm in
 /-- **The canonical morphism of normal cones on a homogeneous section.** -/
 theorem normalConeMapOfSquare_appLE_coneIncl (V : Z'.affineOpens) (n : ℤ)
-    (y : ((conormalAlgebra i').algebra.piece n).val.obj (op V.val))
-    (hle : (normalConeToBase i ≫ f) ⁻¹ᵁ V.val ≤
-      normalConeMapOfSquare i i' f g comm ⁻¹ᵁ (normalConeToBase i' ⁻¹ᵁ V.val)) :
-    ((normalConeMapOfSquare i i' f g comm).appLE _ _ hle).hom (coneIncl i' n V.val y) =
-      coneIncl i n (f ⁻¹ᵁ V.val)
-        ((conormalAlgebraHom i i' f g comm).hom.map n (f ⁻¹ᵁ V.val) V.val le_rfl y) := by
+    (y : ((conormalAlgebra i').algebra.piece n).val.obj (op V.1))
+    (hle : (normalConeToBase i ≫ f) ⁻¹ᵁ V.1 ≤
+      normalConeMapOfSquare i i' f g comm ⁻¹ᵁ (normalConeToBase i' ⁻¹ᵁ V.1)) :
+    ((normalConeMapOfSquare i i' f g comm).appLE _ _ hle).hom (coneIncl i' n V.1 y) =
+      coneIncl i n (f ⁻¹ᵁ V.1)
+        ((conormalAlgebraHom i i' f g comm).hom.map n (f ⁻¹ᵁ V.1) V.1 le_rfl y) := by
   rw [coneIncl_eq, coneIncl_eq]
   have happLE := pairToHom_appLE (normalConeMapPair i i' f
     (conormalAlgebraHom i i' f g comm).hom) V hle
   exact (congrArg (fun φ => φ.hom ((conormalAlgebra i').algebra.ungradedIncl n y)) happLE).trans
-    (normalConeMapPair_snd_right_app_ungradedIncl i i' f _ n V.val y)
+    (normalConeMapPair_snd_right_app_ungradedIncl i i' f _ n V.1 y)
 
 /-- **The two sections of the naturality square agree on a chart.** The section of `κ` computed
 over the chart `g_U⁻¹(W')` of `D(Z ⊆ X)` and the section of `C(g)` followed by `κ'` computed over
@@ -614,66 +613,66 @@ private theorem map_appLE_chartIncl_eq_map_normalConeMapOfSquare {Z X Z' X' : Sc
     (hgU : gU ≫ i'.coborderRange.ι = i.coborderRange.ι ≫ g)
     (hJ : (coborderIdeal i').comap gU ≤ coborderIdeal i)
     (W' : i'.coborderRange.toScheme.affineOpens) (k : ℤ)
-    (x : ((extReesGradedAlgebra (coborderIdeal i')).piece k).val.obj (op W'.val))
+    (x : ((extReesGradedAlgebra (coborderIdeal i')).piece k).val.obj (op W'.1))
     (T : (normalCone i).Opens)
-    (hT0 : T ≤ (normalConeToBase i ≫ i.liftCoborder) ⁻¹ᵁ (gU ⁻¹ᵁ W'.val))
-    (hT1 : T ≤ (normalConeToBase i ≫ f) ⁻¹ᵁ (i'.liftCoborder ⁻¹ᵁ W'.val))
-    (hκ : (normalConeToBase i ≫ i.liftCoborder) ⁻¹ᵁ (gU ⁻¹ᵁ W'.val) ≤
+    (hT0 : T ≤ (normalConeToBase i ≫ i.liftCoborder) ⁻¹ᵁ (gU ⁻¹ᵁ W'.1))
+    (hT1 : T ≤ (normalConeToBase i ≫ f) ⁻¹ᵁ (i'.liftCoborder ⁻¹ᵁ W'.1))
+    (hκ : (normalConeToBase i ≫ i.liftCoborder) ⁻¹ᵁ (gU ⁻¹ᵁ W'.1) ≤
       normalConeToDeformation i ⁻¹ᵁ
-        (deformationSpaceToBase (coborderIdeal i) ⁻¹ᵁ (gU ⁻¹ᵁ W'.val)))
-    (hκ' : (normalConeToBase i' ≫ i'.liftCoborder) ⁻¹ᵁ W'.val ≤
-      normalConeToDeformation i' ⁻¹ᵁ (deformationSpaceToBase (coborderIdeal i') ⁻¹ᵁ W'.val))
-    (hC : (normalConeToBase i ≫ f) ⁻¹ᵁ (i'.liftCoborder ⁻¹ᵁ W'.val) ≤
+        (deformationSpaceToBase (coborderIdeal i) ⁻¹ᵁ (gU ⁻¹ᵁ W'.1)))
+    (hκ' : (normalConeToBase i' ≫ i'.liftCoborder) ⁻¹ᵁ W'.1 ≤
+      normalConeToDeformation i' ⁻¹ᵁ (deformationSpaceToBase (coborderIdeal i') ⁻¹ᵁ W'.1))
+    (hC : (normalConeToBase i ≫ f) ⁻¹ᵁ (i'.liftCoborder ⁻¹ᵁ W'.1) ≤
       normalConeMapOfSquare i i' f g comm ⁻¹ᵁ
-        (normalConeToBase i' ⁻¹ᵁ (i'.liftCoborder ⁻¹ᵁ W'.val))) :
+        (normalConeToBase i' ⁻¹ᵁ (i'.liftCoborder ⁻¹ᵁ W'.1))) :
     (normalCone i).presheaf.map (homOfLE hT0).op
         (((normalConeToDeformation i).appLE _ _ hκ).hom
-          (chartIncl (coborderIdeal i) k (gU ⁻¹ᵁ W'.val)
-            (extReesPullback gU (coborderIdeal i') (coborderIdeal i) hJ k W'.val x))) =
+          (chartIncl (coborderIdeal i) k (gU ⁻¹ᵁ W'.1)
+            (extReesPullback gU (coborderIdeal i') (coborderIdeal i) hJ k W'.1 x))) =
       (normalCone i).presheaf.map (homOfLE hT1).op
         (((normalConeMapOfSquare i i' f g comm).appLE _ _ hC).hom
           (((normalConeToDeformation i').appLE _ _ hκ').hom
-            (chartIncl (coborderIdeal i') k W'.val x))) := by
-  have e1 := normalConeToDeformation_appLE_chartIncl_of_opens i (gU ⁻¹ᵁ W'.val) k
-    (extReesPullback gU (coborderIdeal i') (coborderIdeal i) hJ k W'.val x) hκ
+            (chartIncl (coborderIdeal i') k W'.1 x))) := by
+  have e1 := normalConeToDeformation_appLE_chartIncl_of_opens i (gU ⁻¹ᵁ W'.1) k
+    (extReesPullback gU (coborderIdeal i') (coborderIdeal i) hJ k W'.1 x) hκ
   have e2 := normalConeToDeformation_appLE_chartIncl i' W' k x hκ'
   refine (congrArg ((normalCone i).presheaf.map (homOfLE hT0).op).hom e1).trans ?_
   refine Eq.trans ?_ (congrArg (fun q => ((normalCone i).presheaf.map (homOfLE hT1).op).hom
     (((normalConeMapOfSquare i i' f g comm).appLE _ _ hC).hom q)) e2).symm
   rcases lt_or_ge k 0 with hk | hk
   · rw [toConormalExtAdd_of_neg i hk, toConormalExtAdd_of_neg i' hk]
-    have z1 : (0 : ((extReesPiece (coborderIdeal i) k).val.obj (op (gU ⁻¹ᵁ W'.val)) : Type u) →+
-        algSections (conormalPushforwardAlgebra i i.liftCoborder) (op (gU ⁻¹ᵁ W'.val)))
-        (extReesPullback gU (coborderIdeal i') (coborderIdeal i) hJ k W'.val x) = 0 := rfl
-    have z2 : (0 : ((extReesPiece (coborderIdeal i') k).val.obj (op W'.val) : Type u) →+
-        algSections (conormalPushforwardAlgebra i' i'.liftCoborder) (op W'.val)) x = 0 := rfl
+    have z1 : (0 : ((extReesPiece (coborderIdeal i) k).val.obj (op (gU ⁻¹ᵁ W'.1)) : Type u) →+
+        algSections (conormalPushforwardAlgebra i i.liftCoborder) (op (gU ⁻¹ᵁ W'.1)))
+        (extReesPullback gU (coborderIdeal i') (coborderIdeal i) hJ k W'.1 x) = 0 := rfl
+    have z2 : (0 : ((extReesPiece (coborderIdeal i') k).val.obj (op W'.1) : Type u) →+
+        algSections (conormalPushforwardAlgebra i' i'.liftCoborder) (op W'.1)) x = 0 := rfl
     rw [z1, z2]
     exact ((congrArg _ ((congrArg _ (map_zero _)).trans (map_zero _))).trans (map_zero _)).trans
       ((congrArg _ ((congrArg _ ((congrArg _ (map_zero _)).trans (map_zero _))).trans
         (map_zero _))).trans (map_zero _)).symm
   obtain ⟨n, rfl⟩ := Int.eq_ofNat_of_zero_le hk
   rw [toConormalExtAdd_of_nonneg i hk, toConormalExtAdd_of_nonneg i' hk]
-  change (normalCone i).presheaf.map (homOfLE hT0).op
-      (coneIncl i (n : ℤ) (i.liftCoborder ⁻¹ᵁ (gU ⁻¹ᵁ W'.val)) _) =
+  show (normalCone i).presheaf.map (homOfLE hT0).op
+      (coneIncl i (n : ℤ) (i.liftCoborder ⁻¹ᵁ (gU ⁻¹ᵁ W'.1)) _) =
     (normalCone i).presheaf.map (homOfLE hT1).op
       (((normalConeMapOfSquare i i' f g comm).appLE _ _ hC).hom
-        (coneIncl i' (n : ℤ) (i'.liftCoborder ⁻¹ᵁ W'.val) _))
-  have hV2 : f ⁻¹ᵁ (i'.liftCoborder ⁻¹ᵁ W'.val) ≤ i.liftCoborder ⁻¹ᵁ (gU ⁻¹ᵁ W'.val) :=
+        (coneIncl i' (n : ℤ) (i'.liftCoborder ⁻¹ᵁ W'.1) _))
+  have hV2 : f ⁻¹ᵁ (i'.liftCoborder ⁻¹ᵁ W'.1) ≤ i.liftCoborder ⁻¹ᵁ (gU ⁻¹ᵁ W'.1) :=
     le_of_eq (by rw [← Scheme.Hom.comp_preimage, ← Scheme.Hom.comp_preimage,
       liftCoborder_comp_gU i i' f g comm gU hgU])
   have hR' := normalConeMapOfSquare_appLE_coneIncl i i' f g comm
-    ⟨i'.liftCoborder ⁻¹ᵁ W'.val, W'.property.preimage i'.liftCoborder⟩ (n : ℤ)
-    (Scheme.Modules.pullbackSection i'.liftCoborder (reesPiece (coborderIdeal i') (n : ℤ)) W'.val
-      (i'.liftCoborder ⁻¹ᵁ W'.val) le_rfl x) hC
-  have hM := conormalAlgebraHom_map_pullbackSection i i' f g comm gU hgU hJ n W'.val x
-    (f ⁻¹ᵁ (i'.liftCoborder ⁻¹ᵁ W'.val)) le_rfl hV2
+    ⟨i'.liftCoborder ⁻¹ᵁ W'.1, W'.2.preimage i'.liftCoborder⟩ (n : ℤ)
+    (Scheme.Modules.pullbackSection i'.liftCoborder (reesPiece (coborderIdeal i') (n : ℤ)) W'.1
+      (i'.liftCoborder ⁻¹ᵁ W'.1) le_rfl x) hC
+  have hM := conormalAlgebraHom_map_pullbackSection i i' f g comm gU hgU hJ n W'.1 x
+    (f ⁻¹ᵁ (i'.liftCoborder ⁻¹ᵁ W'.1)) le_rfl hV2
   have hres := coneIncl_restrict i (n : ℤ) hV2
     (Scheme.Modules.pullbackSection i.liftCoborder (reesPiece (coborderIdeal i) (n : ℤ))
-      (gU ⁻¹ᵁ W'.val) (i.liftCoborder ⁻¹ᵁ (gU ⁻¹ᵁ W'.val)) le_rfl
-      (extReesPullback gU (coborderIdeal i') (coborderIdeal i) hJ (n : ℤ) W'.val x))
+      (gU ⁻¹ᵁ W'.1) (i.liftCoborder ⁻¹ᵁ (gU ⁻¹ᵁ W'.1)) le_rfl
+      (extReesPullback gU (coborderIdeal i') (coborderIdeal i) hJ (n : ℤ) W'.1 x))
   refine Eq.trans ?_ (congrArg ((normalCone i).presheaf.map (homOfLE hT1).op).hom hR').symm
   refine Eq.trans ?_ (congrArg (fun q => ((normalCone i).presheaf.map (homOfLE hT1).op).hom
-    (coneIncl i (n : ℤ) (f ⁻¹ᵁ (i'.liftCoborder ⁻¹ᵁ W'.val)) q)) hM).symm
+    (coneIncl i (n : ℤ) (f ⁻¹ᵁ (i'.liftCoborder ⁻¹ᵁ W'.1)) q)) hM).symm
   refine Eq.trans ?_ (congrArg ((normalCone i).presheaf.map (homOfLE hT1).op).hom hres)
   exact ConcreteCategory.congr_hom ((normalCone i).presheaf.map_comp _ _) _
 
@@ -688,20 +687,20 @@ theorem normalConeToDeformation_comp_deformationMap :
   refine hom_ext_deformationSpace (coborderIdeal i') _ _
     (normalConeToDeformation_comp_deformationMap_toBase i i' f g comm gU hgU hJ)
     fun W' k x h₁ h₂ => ?_
-  set W : i.coborderRange.toScheme.Opens := gU ⁻¹ᵁ W'.val
-  set V' : Z'.affineOpens := ⟨i'.liftCoborder ⁻¹ᵁ W'.val, W'.property.preimage i'.liftCoborder⟩
+  set W : i.coborderRange.toScheme.Opens := gU ⁻¹ᵁ W'.1
+  set V' : Z'.affineOpens := ⟨i'.liftCoborder ⁻¹ᵁ W'.1, W'.2.preimage i'.liftCoborder⟩
   set T := ((normalConeToDeformation i ≫ deformationMap gU (coborderIdeal i') (coborderIdeal i) hJ)
-    ≫ deformationSpaceToBase (coborderIdeal i')) ⁻¹ᵁ W'.val
+    ≫ deformationSpaceToBase (coborderIdeal i')) ⁻¹ᵁ W'.1
   have hT0 : T ≤ (normalConeToBase i ≫ i.liftCoborder) ⁻¹ᵁ W := by
     intro y hy
     change ((normalConeToDeformation i ≫ deformationMap gU (coborderIdeal i')
-      (coborderIdeal i) hJ) ≫ deformationSpaceToBase (coborderIdeal i')) y ∈ W'.val at hy
+      (coborderIdeal i) hJ) ≫ deformationSpaceToBase (coborderIdeal i')) y ∈ W'.1 at hy
     rwa [Category.assoc, deformationMap_toBase, ← Category.assoc,
       normalConeToDeformation_toBase] at hy
-  have hT1 : T ≤ (normalConeToBase i ≫ f) ⁻¹ᵁ V'.val := by
+  have hT1 : T ≤ (normalConeToBase i ≫ f) ⁻¹ᵁ V'.1 := by
     intro y hy
     change ((normalConeToDeformation i ≫ deformationMap gU (coborderIdeal i')
-      (coborderIdeal i) hJ) ≫ deformationSpaceToBase (coborderIdeal i')) y ∈ W'.val at hy
+      (coborderIdeal i) hJ) ≫ deformationSpaceToBase (coborderIdeal i')) y ∈ W'.1 at hy
     rwa [Category.assoc, deformationMap_toBase, ← Category.assoc,
       normalConeToDeformation_toBase, Category.assoc,
       liftCoborder_comp_gU i i' f g comm gU hgU] at hy
@@ -709,22 +708,22 @@ theorem normalConeToDeformation_comp_deformationMap :
       normalConeToDeformation i ⁻¹ᵁ (deformationSpaceToBase (coborderIdeal i) ⁻¹ᵁ W) := by
     rw [← Scheme.Hom.comp_preimage (normalConeToDeformation i), normalConeToDeformation_toBase]
   have hL := appLE_chartIncl_comp_deformationMap i i' gU hJ W' k x T hT0 h₁ hκ
-  have hκ' : (normalConeToBase i' ≫ i'.liftCoborder) ⁻¹ᵁ W'.val ≤
-      normalConeToDeformation i' ⁻¹ᵁ (deformationSpaceToBase (coborderIdeal i') ⁻¹ᵁ W'.val) := by
+  have hκ' : (normalConeToBase i' ≫ i'.liftCoborder) ⁻¹ᵁ W'.1 ≤
+      normalConeToDeformation i' ⁻¹ᵁ (deformationSpaceToBase (coborderIdeal i') ⁻¹ᵁ W'.1) := by
     rw [← Scheme.Hom.comp_preimage (normalConeToDeformation i'), normalConeToDeformation_toBase]
-  have hC : (normalConeToBase i ≫ f) ⁻¹ᵁ V'.val ≤
-      normalConeMapOfSquare i i' f g comm ⁻¹ᵁ (normalConeToBase i' ⁻¹ᵁ V'.val) := by
+  have hC : (normalConeToBase i ≫ f) ⁻¹ᵁ V'.1 ≤
+      normalConeMapOfSquare i i' f g comm ⁻¹ᵁ (normalConeToBase i' ⁻¹ᵁ V'.1) := by
     rw [← Scheme.Hom.comp_preimage (normalConeMapOfSquare i i' f g comm),
       normalConeMapOfSquare_toBase]
   have hR : ((normalConeMapOfSquare i i' f g comm ≫ normalConeToDeformation i').appLE _ _
-      h₂).hom (chartIncl (coborderIdeal i') k W'.val x) =
+      h₂).hom (chartIncl (coborderIdeal i') k W'.1 x) =
       (normalCone i).presheaf.map (homOfLE hT1).op
         (((normalConeMapOfSquare i i' f g comm).appLE _ _ hC).hom
           (((normalConeToDeformation i').appLE _ _ hκ').hom
-            (chartIncl (coborderIdeal i') k W'.val x))) := by
+            (chartIncl (coborderIdeal i') k W'.1 x))) := by
     rw [← Scheme.Hom.appLE_comp_appLE _ _ _ _ _ hκ' (hT1.trans hC)]
     exact (congrArg (fun q => q.hom (((normalConeToDeformation i').appLE _ _ hκ').hom
-      (chartIncl (coborderIdeal i') k W'.val x)))
+      (chartIncl (coborderIdeal i') k W'.1 x)))
       (Scheme.Hom.appLE_map (normalConeMapOfSquare i i' f g comm) hC (homOfLE hT1).op)).symm
   exact hL.trans ((map_appLE_chartIncl_eq_map_normalConeMapOfSquare i i' f g comm gU hgU hJ
     W' k x T hT0 hT1 hκ hκ' hC).trans hR.symm)

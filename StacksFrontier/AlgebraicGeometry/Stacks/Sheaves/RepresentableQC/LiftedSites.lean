@@ -216,27 +216,23 @@ noncomputable def liftedAffineEtaleInclusion :
     affineEtaleInclusion B S hS F p e ⋙ AsSmall.equiv.functor
 
 /-- The functor of the lifted sites is full. -/
-theorem liftedAffineEtaleInclusion_full :
+instance liftedAffineEtaleInclusion_full :
     (liftedAffineEtaleInclusion B S hS p hp F hF e).Full := by
   unfold liftedAffineEtaleInclusion
   infer_instance
 
-attribute [local instance] AlgebraicGeometry.Stack.liftedAffineEtaleInclusion_full
-
 /-- The functor of the lifted sites is faithful. -/
-theorem liftedAffineEtaleInclusion_faithful :
+instance liftedAffineEtaleInclusion_faithful :
     (liftedAffineEtaleInclusion B S hS p hp F hF e).Faithful := by
   unfold liftedAffineEtaleInclusion
   infer_instance
-
-attribute [local instance] AlgebraicGeometry.Stack.liftedAffineEtaleInclusion_faithful
 
 /-- The functor of the lifted sites is continuous. -/
 instance liftedAffineEtaleInclusion_isContinuous :
     (liftedAffineEtaleInclusion B S hS p hp F hF e).IsContinuous
       (affineEtaleLiftedSite.{u, max v w t} B S hS F hF).J
       (affineLiftedSite.{u, v, w, t} B S hS p hp).J := by
-  have := essentiallySmall_lift.{max v w t, u} (AffineEtale B S hS F)
+  haveI := essentiallySmall_lift.{max v w t, u} (AffineEtale B S hS F)
   let : (affineEtaleInclusion B S hS F p e).IsContinuous (AffineEtale.topology B S hS F)
       (associatedAffineTopology B S hS p (BigAffineFppf.siteKindTopology B S hS .etale)) :=
     affineEtaleInclusion_isContinuous B S hS F p e hF hp
@@ -252,7 +248,7 @@ instance liftedAffineEtaleInclusion_isCocontinuous :
     (liftedAffineEtaleInclusion B S hS p hp F hF e).IsCocontinuous
       (affineEtaleLiftedSite.{u, max v w t} B S hS F hF).J
       (affineLiftedSite.{u, v, w, t} B S hS p hp).J := by
-  have := essentiallySmall_lift.{max v w t, u} (AffineEtale B S hS F)
+  haveI := essentiallySmall_lift.{max v w t, u} (AffineEtale B S hS F)
   let : (affineEtaleInclusion B S hS F p e).IsCocontinuous (AffineEtale.topology B S hS F)
       (associatedAffineTopology B S hS p (BigAffineFppf.siteKindTopology B S hS .etale)) :=
     affineEtaleInclusion_isCocontinuous B S hS F p e hF hp
@@ -321,11 +317,9 @@ theorem liftedAffineEtaleHom_u :
   rfl
 
 /-- The structure map of the morphism of lifted ringed sites is an isomorphism. -/
-theorem liftedAffineEtaleHom_fsharp_isIso :
+instance liftedAffineEtaleHom_fsharp_isIso :
     IsIso (liftedAffineEtaleHom B S hS p hp F hF e).fsharp :=
   inferInstanceAs (IsIso (liftedAffineEtaleStructureIso B S hS p hp F hF e).hom)
-
-attribute [local instance] AlgebraicGeometry.Stack.liftedAffineEtaleHom_fsharp_isIso
 
 /-- **Every object of the lifted `𝒳_{affine, étale}` is covered by finitely many objects mapping
 to the image of the functor of the lifted sites.** For every object `x` there is a finite family

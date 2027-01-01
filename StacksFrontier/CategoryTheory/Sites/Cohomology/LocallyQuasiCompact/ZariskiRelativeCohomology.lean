@@ -13,7 +13,6 @@ public import StacksFrontier.CategoryTheory.Sites.Localization.RelocalizeReprese
 public import StacksFrontier.Topology.Sheaves.Cohomology.HigherDirectImage.DerivedSectionsOfAPushforward
 public import StacksFrontier.Topology.Sheaves.Cohomology.HigherDirectImage.SheafifiedCohomologyPresheaf
 import StacksCore.Tactic.StacksAttribute
-import all Mathlib.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlus
 
 /-!
 # Relative cohomology across the Zariski comparison morphism
@@ -110,13 +109,10 @@ in which a sections functor is transported across an adjunction. They specialize
 `Stacks.Cohomology.DerivedPushforwardSections.compIso` and so are placed in its namespace.
 
 `CategoryTheory.sheafSections_obj_additive` and `CategoryTheory.sheafPullback_additive` are two
-additivity statements about an arbitrary site which right derivation needs and which Mathlib does
+additivity instances about an arbitrary site which right derivation needs and which Mathlib does
 not have: sections over an object, and the pullback along a continuous functor, are additive. The
 first holds because addition of morphisms of sheaves is computed componentwise; the second
-because a left adjoint preserves zero morphisms and binary coproducts, hence biproducts. The
-first is an instance. The second is the case of abelian sheaves of the instance
-`CategoryTheory.Functor.additive_sheafPullback`, so it is a theorem, made a local instance where
-it is used.
+because a left adjoint preserves zero morphisms and binary coproducts, hence biproducts.
 
 ## References
 
@@ -143,7 +139,7 @@ instance sheafSections_obj_additive {C : Type*} [Category* C] (J : GrothendieckT
 
 /-- The pullback of abelian sheaves along a continuous functor of sites is additive: being a
 left adjoint it preserves zero morphisms and binary coproducts, hence binary biproducts. -/
-theorem sheafPullback_additive {C : Type*} [Category* C] {D : Type*} [Category* D]
+instance sheafPullback_additive {C : Type*} [Category* C] {D : Type*} [Category* D]
     (u : C ⥤ D) (J : GrothendieckTopology C) (K : GrothendieckTopology D) [u.IsContinuous J K]
     [(u.sheafPushforwardContinuous AddCommGrpCat.{t} J K).IsRightAdjoint]
     [HasSheafify J AddCommGrpCat.{t}] [HasSheafify K AddCommGrpCat.{t}] :
@@ -159,8 +155,6 @@ theorem sheafPullback_additive {C : Type*} [Category* C] {D : Type*} [Category* 
   exact Functor.additive_of_preservesBinaryBiproducts _
 
 end CategoryTheory
-
-attribute [local instance] CategoryTheory.sheafPullback_additive
 
 /-! ### Right derivation of a composite -/
 
@@ -203,19 +197,19 @@ def compIsoOfExact [EnoughInjectives A] [EnoughInjectives B]
     [PreservesFiniteLimits G] [PreservesFiniteColimits G] :
     (F ⋙ G).rightDerivedFunctorPlus ≅
       F.rightDerivedFunctorPlus ⋙ G.rightDerivedFunctorPlus :=
-  have _ : IsIso G.rightDerivedFunctorPlusUnith :=
+  have _ : IsIso G.rightDerivedFunctorPlusUnit :=
     Functor.isIso_rightDerivedFunctorPlusUnit_of_preservesHomology G
   Stacks.Cohomology.DerivedPushforwardSections.compIso F G (by
     intro I _
-    change IsIso (G.rightDerivedFunctorPlusUnith.app
+    change IsIso (G.rightDerivedFunctorPlusUnit.app
       ((HomotopyCategory.Plus.singleFunctor B 0).obj (F.obj I)))
-    exact NatIso.isIso_app_of_isIso G.rightDerivedFunctorPlusUnith _)
+    exact NatIso.isIso_app_of_isIso G.rightDerivedFunctorPlusUnit _)
 
 /-- Right derivation does nothing to an identity functor. -/
 def rightDerivedFunctorPlusIdIso (A : Type*) [Category* A] [Abelian A]
     [HasDerivedCategory A] [EnoughInjectives A] :
     (𝟭 A).rightDerivedFunctorPlus ≅ 𝟭 (DerivedCategory.Plus A) := by
-  have _ : IsIso (𝟭 A).rightDerivedFunctorPlusUnith :=
+  have _ : IsIso (𝟭 A).rightDerivedFunctorPlusUnit :=
     Functor.isIso_rightDerivedFunctorPlusUnit_of_preservesHomology (𝟭 A)
   let eCx : (𝟭 A).mapHomotopyCategory (ComplexShape.up ℤ) ≅
       𝟭 (HomotopyCategory A (ComplexShape.up ℤ)) :=
@@ -227,7 +221,7 @@ def rightDerivedFunctorPlusIdIso (A : Type*) [Category* A] [Abelian A]
       (by intro K K' g; ext; exact eCx.hom.naturality g.hom)
   exact (Localization.fullyFaithfulWhiskeringLeft DerivedCategory.Plus.Qh
       (HomotopyCategory.Plus.quasiIso A) _).preimageIso
-    ((asIso (𝟭 A).rightDerivedFunctorPlusUnith).symm ≪≫ Functor.isoWhiskerRight eh _)
+    ((asIso (𝟭 A).rightDerivedFunctorPlusUnit).symm ≪≫ Functor.isoWhiskerRight eh _)
 
 /-- Transport of a sections functor across a right adjoint which preserves injectives: if
 `R ⋙ Γ ≅ Δ` then `RR ⋙ RΓ ≅ RΔ`. -/
@@ -275,12 +269,12 @@ variable {S₀ : Set LocallyQuasiCompactHausdorff.{u}} {Bound : Cardinal.{u} →
 both structure morphisms are open embeddings with image everything. -/
 def opensToSliceTopIso (S : LocallyQuasiCompactZariskiSituation.{u, w} S₀ Bound)
     (X : S.category) :
-    (S.opensToSlice X).val.obj (⊤ : Opens X.obj) ≅ Over.mk (𝟙 X) := by
-  have ha := (S.opensToSlice X).property (⊤ : Opens X.obj)
+    (S.opensToSlice X).1.obj (⊤ : Opens X.obj) ≅ Over.mk (𝟙 X) := by
+  have ha := (S.opensToSlice X).2 (⊤ : Opens X.obj)
   have hb : Topology.IsOpenEmbedding ((Over.mk (𝟙 X)).hom : X.obj → X.obj) := by
     change Topology.IsOpenEmbedding (𝟙 X : X ⟶ X)
     exact Topology.IsOpenEmbedding.id
-  have hrange : Set.range (((S.opensToSlice X).val.obj (⊤ : Opens X.obj)).hom :
+  have hrange : Set.range (((S.opensToSlice X).1.obj (⊤ : Opens X.obj)).hom :
         _ → X.obj) =
       Set.range ((Over.mk (𝟙 X)).hom : X.obj → X.obj) := by
     rw [ha.2]
@@ -355,8 +349,8 @@ def abelianComparisonSquareIsoOfSize (S : LocallyQuasiCompactZariskiSituation.{u
   let JY := Opens.grothendieckTopology Y.obj
   let KX := S.zariskiTopology.over X
   let KY := S.zariskiTopology.over Y
-  let uX := (S.opensToSlice X).val
-  let uY := (S.opensToSlice Y).val
+  let uX := (S.opensToSlice X).1
+  let uY := (S.opensToSlice Y).1
   let vOpen := Opens.map (I.map f)
   let pOver := Over.pullback f
   let _ : uX.IsContinuous JX KX := S.opensToSlice_isContinuous X

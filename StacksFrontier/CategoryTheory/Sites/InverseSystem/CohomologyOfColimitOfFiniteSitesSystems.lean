@@ -477,7 +477,8 @@ end CategoryTheory.Sites.InverseSystem
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-attribute [local instance_reducible] CategoryTheory.Functor.sheafPushforwardContinuous
+attribute [local instance_reducible] HomologicalComplex.single HomologicalComplex.homologyFunctor
+  CategoryTheory.Functor.sheafPushforwardContinuous
 
 universe v u w t s
 
@@ -579,6 +580,13 @@ variable (D : InverseSystemOfFiniteSites.{v, u, w}) {C : Type w} [SmallCategory 
         S ∈ (D.J i).toPrecoverage Z ∧ S ∈ Precoverage.finite (D.C i) Z ∧
           R = h ▸ S.map (uC i))
 
+section SectionsFac
+
+attribute [local implicit_reducible] sectionsDiagram sectionsCocone
+
+
+end SectionsFac
+
 end SystemColimits
 
 section CanonicalDiagram
@@ -587,6 +595,13 @@ variable (D : InverseSystemOfFiniteSites.{v, u, w})
   (F : InverseSystemOfFiniteSites.AbelianSheafSystem.{v, u, w, t} D)
   [htrans : ∀ {j k : D.I} (a : j ⟶ k),
     (InverseSystemOfFiniteSites.abelianSheafPushforward.{v, u, w, t} D a).PreservesInjectiveObjects]
+
+section
+
+attribute [local instance_reducible] sectionsDiagram canonicalCohomologyDiagram
+
+
+end
 
 variable {C : Type w} [SmallCategory C]
   (uC : ∀ i, D.C i ⥤ C)
@@ -627,7 +642,7 @@ end ColimitPullbacks
 
 section CoveringProducts
 
-attribute [local implicit_reducible] CategoryTheory.extendFan
+attribute [local implicit_reducible] CategoryTheory.Over.post CategoryTheory.extendFan
 
 end CoveringProducts
 
@@ -643,7 +658,7 @@ variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
     PreservesLimit (Discrete.functor (fun a ↦ Over.mk (E.f (i a)))) (Over.post F)]
 
 attribute [local instance_reducible] CategoryTheory.PreZeroHypercover.map
-attribute [local implicit_reducible] Stacks.CechSite.cechFormalCoproduct
+attribute [local implicit_reducible] CategoryTheory.Over.post Stacks.CechSite.cechFormalCoproduct
   Stacks.CechSite.cechFormalCoproductMap
 
 variable {A : Type a} [Category.{b} A] [HasProducts.{w} A] (P : Dᵒᵖ ⥤ A)

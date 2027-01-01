@@ -75,14 +75,14 @@ value is continuous for the topology of `Stacks.FundamentalGroup.functorAutomorp
 the value carrying the discrete topology. -/
 theorem continuous_componentEmbedding_apply (F : C ⥤ Type w) (Z : C) (a : F.obj Z) :
     @Continuous (Aut F) (F.obj Z) (functorAutomorphismTopology F) ⊥
-      (fun σ ↦ (σ.asIso.app Z).hom a) := by
+      (fun σ ↦ (σ.app Z).hom a) := by
   let _tF (W : C) : TopologicalSpace (F.obj W) := ⊥
   let _dF (W : C) : DiscreteTopology (F.obj W) := ⟨rfl⟩
   let _tP (W : C) : TopologicalSpace (Equiv.Perm (F.obj W)) := autTopology
   let _tA : TopologicalSpace (Aut F) :=
     TopologicalSpace.induced (componentEmbedding F) inferInstance
   have hcomp : Continuous (componentEmbedding F) := continuous_induced_dom
-  have heval : Continuous (fun σ : Aut F ↦ (σ.asIso.app Z).toEquiv) :=
+  have heval : Continuous (fun σ : Aut F ↦ (σ.app Z).toEquiv) :=
     (continuous_apply Z).comp hcomp
   have hfun : Continuous (fun e : Equiv.Perm (F.obj Z) ↦ (e : F.obj Z → F.obj Z)) :=
     continuous_induced_dom
@@ -96,14 +96,14 @@ the topology of `Stacks.FundamentalGroup.functorAutomorphismTopology`. -/
 theorem continuous_of_continuous_component (F : C ⥤ Type w) (G : D ⥤ Type w)
     (φ : Aut F → Aut G)
     (h : ∀ (Z : D) (b : G.obj Z), @Continuous (Aut F) (G.obj Z)
-      (functorAutomorphismTopology F) ⊥ (fun σ ↦ ((φ σ).asIso.app Z).hom b)) :
+      (functorAutomorphismTopology F) ⊥ (fun σ ↦ ((φ σ).app Z).hom b)) :
     @Continuous (Aut F) (Aut G) (functorAutomorphismTopology F)
       (functorAutomorphismTopology G) φ := by
   let _tA : TopologicalSpace (Aut F) := functorAutomorphismTopology F
   let _tG (W : D) : TopologicalSpace (G.obj W) := ⊥
   let _dG (W : D) : DiscreteTopology (G.obj W) := ⟨rfl⟩
   let _tP (W : D) : TopologicalSpace (Equiv.Perm (G.obj W)) := autTopology
-  change @Continuous (Aut F) (Aut G) _
+  show @Continuous (Aut F) (Aut G) _
     (TopologicalSpace.induced (componentEmbedding G) inferInstance) φ
   refine continuous_induced_rng.mpr (continuous_pi fun Z ↦ ?_)
   exact continuous_induced_rng.mpr (continuous_pi fun b ↦ h Z b)
@@ -117,13 +117,13 @@ namespace AlgebraicGeometry
 def finiteEtaleFiberProjection {X Y : Scheme.{u}} (f : X ⟶ Y) (x : GeometricPoint X)
     (V : FiniteEtaleOver Y) :
     finiteEtaleFiber x ((finiteEtaleBaseChange f).obj V) → finiteEtaleFiber (x.map f) V :=
-  fun p ↦ ⟨p.val ≫ pullback.fst V.hom f, by
-    have hp : p.val ≫ pullback.snd V.hom f = x.hom := p.property
-    calc (p.val ≫ pullback.fst V.hom f) ≫ V.hom
-        = p.val ≫ pullback.fst V.hom f ≫ V.hom := Category.assoc _ _ _
-      _ = p.val ≫ pullback.snd V.hom f ≫ f :=
-          congrArg (p.val ≫ ·) (pullback.condition (f := V.hom) (g := f))
-      _ = (p.val ≫ pullback.snd V.hom f) ≫ f := (Category.assoc _ _ _).symm
+  fun p ↦ ⟨p.1 ≫ pullback.fst V.hom f, by
+    have hp : p.1 ≫ pullback.snd V.hom f = x.hom := p.2
+    calc (p.1 ≫ pullback.fst V.hom f) ≫ V.hom
+        = p.1 ≫ pullback.fst V.hom f ≫ V.hom := Category.assoc _ _ _
+      _ = p.1 ≫ pullback.snd V.hom f ≫ f :=
+          congrArg (p.1 ≫ ·) (pullback.condition (f := V.hom) (g := f))
+      _ = (p.1 ≫ pullback.snd V.hom f) ≫ f := (Category.assoc _ _ _).symm
       _ = x.hom ≫ f := congrArg (· ≫ f) hp⟩
 
 /-- The fibre projection of a base-changed finite étale cover is a bijection: a lift of `x.map f`
@@ -132,10 +132,10 @@ def finiteEtaleFiberProjectionEquiv {X Y : Scheme.{u}} (f : X ⟶ Y) (x : Geomet
     (V : FiniteEtaleOver Y) :
     finiteEtaleFiber x ((finiteEtaleBaseChange f).obj V) ≃ finiteEtaleFiber (x.map f) V where
   toFun := finiteEtaleFiberProjection f x V
-  invFun q := ⟨pullback.lift q.val x.hom q.property, pullback.lift_snd _ _ _⟩
+  invFun q := ⟨pullback.lift q.1 x.hom q.2, pullback.lift_snd _ _ _⟩
   left_inv p := by
     refine Subtype.ext (pullback.hom_ext (pullback.lift_fst _ _ _) ?_)
-    have hp : p.val ≫ pullback.snd V.hom f = x.hom := p.property
+    have hp : p.1 ≫ pullback.snd V.hom f = x.hom := p.2
     exact (pullback.lift_snd _ _ _).trans hp.symm
   right_inv q := Subtype.ext (pullback.lift_fst _ _ _)
 
@@ -147,14 +147,14 @@ def finiteEtaleFiberProjectionIso {X Y : Scheme.{u}} (f : X ⟶ Y) (x : Geometri
     (fun {V W} g ↦ by
       ext p
       refine Subtype.ext ?_
-      change (p.val ≫ ((finiteEtaleBaseChange f).map g).left) ≫ pullback.fst W.hom f
-          = (p.val ≫ pullback.fst V.hom f) ≫ g.left
-      calc (p.val ≫ ((finiteEtaleBaseChange f).map g).left) ≫ pullback.fst W.hom f
-          = p.val ≫ ((finiteEtaleBaseChange f).map g).left ≫ pullback.fst W.hom f :=
+      change (p.1 ≫ ((finiteEtaleBaseChange f).map g).left) ≫ pullback.fst W.hom f
+          = (p.1 ≫ pullback.fst V.hom f) ≫ g.left
+      calc (p.1 ≫ ((finiteEtaleBaseChange f).map g).left) ≫ pullback.fst W.hom f
+          = p.1 ≫ ((finiteEtaleBaseChange f).map g).left ≫ pullback.fst W.hom f :=
             Category.assoc _ _ _
-        _ = p.val ≫ pullback.fst V.hom f ≫ g.left :=
-            congrArg (p.val ≫ ·) (finiteEtaleBaseChange_map_left_fst f g)
-        _ = (p.val ≫ pullback.fst V.hom f) ≫ g.left := (Category.assoc _ _ _).symm)
+        _ = p.1 ≫ pullback.fst V.hom f ≫ g.left :=
+            congrArg (p.1 ≫ ·) (finiteEtaleBaseChange_map_left_fst f g)
+        _ = (p.1 ≫ pullback.fst V.hom f) ≫ g.left := (Category.assoc _ _ _).symm)
 
 /-- The forward component of the fibre-functor isomorphism is the fibre projection. -/
 theorem finiteEtaleFiberProjectionIso_hom_app_apply {X Y : Scheme.{u}} (f : X ⟶ Y)
@@ -178,9 +178,9 @@ def etaleFundamentalGroupMonoidHom {X Y : Scheme.{u}} [ConnectedSpace X] [Connec
 theorem etaleFundamentalGroupMonoidHom_app_apply {X Y : Scheme.{u}} [ConnectedSpace X]
     [ConnectedSpace Y] (f : X ⟶ Y) (x : GeometricPoint X) (V : FiniteEtaleOver Y)
     (σ : EtaleFundamentalGroup X x) (q : finiteEtaleFiber (x.map f) V) :
-    ((etaleFundamentalGroupMonoidHom f x σ).asIso.app V).hom q =
+    ((etaleFundamentalGroupMonoidHom f x σ).app V).hom q =
       finiteEtaleFiberProjection f x V
-        ((σ.asIso.app ((finiteEtaleBaseChange f).obj V)).hom
+        ((σ.app ((finiteEtaleBaseChange f).obj V)).hom
           ((finiteEtaleFiberProjectionEquiv f x V).symm q)) :=
   rfl
 
@@ -223,12 +223,12 @@ theorem etaleFundamentalGroupMap_finiteEtaleFiberProjection {X Y : Scheme.{u}}
     [ConnectedSpace X] [ConnectedSpace Y] (f : X ⟶ Y) (x : GeometricPoint X)
     (V : FiniteEtaleOver Y) (σ : EtaleFundamentalGroup X x)
     (p : finiteEtaleFiber x ((finiteEtaleBaseChange f).obj V)) :
-    finiteEtaleFiberProjection f x V ((σ.asIso.app _).hom p) =
-      ((etaleFundamentalGroupMap f x σ).asIso.app V).hom
+    finiteEtaleFiberProjection f x V ((σ.app _).hom p) =
+      ((etaleFundamentalGroupMap f x σ).app V).hom
         (finiteEtaleFiberProjection f x V p) :=
   congrArg
     (fun r ↦ finiteEtaleFiberProjection f x V
-      ((σ.asIso.app ((finiteEtaleBaseChange f).obj V)).hom r))
+      ((σ.app ((finiteEtaleBaseChange f).obj V)).hom r))
     ((finiteEtaleFiberProjectionEquiv f x V).symm_apply_apply p).symm
 
 end AlgebraicGeometry

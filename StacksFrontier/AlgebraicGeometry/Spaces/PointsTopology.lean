@@ -60,7 +60,7 @@ theorem schemePoint_map_yoneda {U V : BigFppfOver B S hS} (h : U ⟶ V)
     schemePoint B S hS V
         (FieldValuedPoint.map B S hS (yoneda.obj U) (yoneda.map h) p) =
       (BigFppfOver.toScheme B S hS).map h (schemePoint B S hS U p) := by
-  change (BigFppfOver.toScheme B S hS).map (p.value ≫ h) _ = _
+  show (BigFppfOver.toScheme B S hS).map (p.value ≫ h) _ = _
   rw [Functor.map_comp]
   rfl
 
@@ -90,14 +90,14 @@ def pointTopology (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :
     exact and_congr (hmem₁ p) (hmem₂ p)
   isOpen_sUnion := by
     intro s hs U a
-    choose V hVopen hVmem using fun W : s ↦ hs W.val W.property U a
+    choose V hVopen hVmem using fun W : s ↦ hs W.1 W.2 U a
     refine ⟨⋃ W : s, V W, isOpen_iUnion hVopen, fun p ↦ ?_⟩
     simp only [Set.mem_preimage, Set.mem_sUnion, Set.mem_iUnion] at hVmem ⊢
     constructor
     · rintro ⟨W, hW, hpW⟩
       exact ⟨⟨W, hW⟩, (hVmem ⟨W, hW⟩ p).mp hpW⟩
     · rintro ⟨W, hpW⟩
-      exact ⟨W.val, W.property, (hVmem W p).mpr hpW⟩
+      exact ⟨W.1, W.2, (hVmem W p).mpr hpW⟩
 
 /-- The open sets of `AlgebraicGeometry.Space.pointTopology` are exactly those whose
 preimage under every scheme-valued point is scheme open. -/

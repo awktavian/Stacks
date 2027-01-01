@@ -24,8 +24,7 @@ a pointwise colimit over a costructured-arrow category, that category is pseudof
 abelian groups is exact, and sheafification is exact.
 
 In particular the set-valued exactness is not the only input available: the abelian version
-gives that `f_{cris, *}` preserves injective abelian sheaves.  The abelian version needs neither
-`coversTop_ι` nor any new
+gives that `f_{cris, *}` preserves injective abelian sheaves.  The abelian version needs neither `coversTop_ι` nor any new
 geometry, only the hypotheses of [Stacks, Tag 00X6] on `Cris(X/S)`, which instance search
 supplies from the closure instance
 `Crystalline.GlobalCrystallineSituation.Thickening.isClosedUnderFiniteLimits_isCrystalline`; see
@@ -60,15 +59,6 @@ also what makes `i_!` preserve the final *set-valued* sheaf, hence what makes th
 * [Stacks Project, Tag 00X4](https://stacks.math.columbia.edu/tag/00X4)
 * [Stacks Project, Tag 00X6](https://stacks.math.columbia.edu/tag/00X6)
 -/
-
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
 
 @[expose] public section
 

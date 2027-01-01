@@ -24,10 +24,9 @@ cochain complexes (`AlgebraicGeometry.Space.isLeftDerivedFunctor_derivedPullComp
 * [Stacks Project, Tag 0DLL](https://stacks.math.columbia.edu/tag/0DLL)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePullbackDataTopos_additive
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-
 @[expose] public noncomputable section
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 open CategoryTheory CategoryTheory.Limits Opposite Deformation.Artin Deformation.ComplexLift
   Stacks.TensorByBaseModule
@@ -46,7 +45,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- Degreewise pullback of modules along `f` read on the homotopy category and localized,
 precomposed with the homotopy quotient, is degreewise pullback followed by the localization. -/
 def quotientCompModulePullbackIso :
-    HomotopyCategory.quotient (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ) ⋙
+    HomotopyCategory.quotient (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ) ⋙
         (((modulePullbackDataTopos B S hS).pull f).mapHomotopyCategory
           (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh) ≅
       ((modulePullbackDataTopos B S hS).pull f).mapHomologicalComplex
@@ -55,8 +54,7 @@ def quotientCompModulePullbackIso :
       (((modulePullbackDataTopos B S hS).pull f).mapHomotopyCategoryFactors
         (ComplexShape.up ℤ)).symm DerivedCategory.Qh ≪≫
     Functor.associator _ _ _ ≪≫
-    Functor.isoWhiskerLeft _ (DerivedCategory.quotientCompQhIso
-        (Modules.{u, u} B S hS X.obj X.property))
+    Functor.isoWhiskerLeft _ (DerivedCategory.quotientCompQhIso (Modules.{u, u} B S hS X.1 X.2))
 
 /-- The comparison of the derived pullback along `f` with degreewise pullback, on the homotopy
 category: that of `AlgebraicGeometry.Space.derivedModulePullbackLeftDerived`. -/
@@ -69,14 +67,11 @@ def derivedPullComparisonHomotopy :
 /-- The derived pullback along `f` is a left derived functor of degreewise pullback on the homotopy
 category, along its localization at the quasi-isomorphisms, with the comparison
 `AlgebraicGeometry.Space.derivedPullComparisonHomotopy`. -/
-theorem isLeftDerivedFunctor_derivedPullComparisonHomotopy :
+instance isLeftDerivedFunctor_derivedPullComparisonHomotopy :
     (derivedPull B S hS (hasDerivedModulePullbacks B S hS) f).IsLeftDerivedFunctor
       (derivedPullComparisonHomotopy B S hS f)
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ)) :=
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ)) :=
   (derivedModulePullbackLeftDerived B S hS).isLeftDerivedFunctor f
-
-attribute [local instance]
-  AlgebraicGeometry.Space.isLeftDerivedFunctor_derivedPullComparisonHomotopy
 
 /-- **The comparison of the derived pullback along `f` with degreewise pullback**, on cochain
 complexes: the comparison of `AlgebraicGeometry.Space.derivedModulePullbackLeftDerived` on the
@@ -85,20 +80,19 @@ def derivedPullComparison :
     DerivedCategory.Q ⋙ derivedPull B S hS (hasDerivedModulePullbacks B S hS) f ⟶
       ((modulePullbackDataTopos B S hS).pull f).mapHomologicalComplex
           (ComplexShape.up ℤ) ⋙ DerivedCategory.Q :=
-  Functor.whiskerRight (DerivedCategory.quotientCompQhIso
-      (Modules.{u, u} B S hS Y.obj Y.property)).inv
+  Functor.whiskerRight (DerivedCategory.quotientCompQhIso (Modules.{u, u} B S hS Y.1 Y.2)).inv
       (derivedPull B S hS (hasDerivedModulePullbacks B S hS) f) ≫
-    Functor.whiskerLeft (HomotopyCategory.quotient (Modules.{u, u} B S hS Y.obj Y.property)
+    Functor.whiskerLeft (HomotopyCategory.quotient (Modules.{u, u} B S hS Y.1 Y.2)
       (ComplexShape.up ℤ)) (derivedPullComparisonHomotopy B S hS f) ≫
     (quotientCompModulePullbackIso B S hS f).hom
 
 /-- **The derived pullback along `f` is a left derived functor of degreewise pullback** along the
 localization of cochain complexes at the quasi-isomorphisms, with the comparison
 `AlgebraicGeometry.Space.derivedPullComparison`. -/
-theorem isLeftDerivedFunctor_derivedPullComparison :
+instance isLeftDerivedFunctor_derivedPullComparison :
     (derivedPull B S hS (hasDerivedModulePullbacks B S hS) f).IsLeftDerivedFunctor
       (derivedPullComparison B S hS f)
-      (HomologicalComplex.quasiIso (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ)) :=
+      (HomologicalComplex.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ)) :=
   StacksDraft.TorAmplitude.isLeftDerivedFunctor_of_homotopyCategory _ _
     (quotientCompModulePullbackIso B S hS f) _ (derivedPullComparisonHomotopy B S hS f)
     (derivedPullComparison B S hS f) (by
@@ -109,11 +103,6 @@ theorem isLeftDerivedFunctor_derivedPullComparison :
 
 end DerivedPull
 
-attribute [local instance] AlgebraicGeometry.Space.isLeftDerivedFunctor_derivedPullComparison
-
-attribute [local instance]
-  AlgebraicGeometry.Space.isLeftDerivedFunctor_derivedPullComparisonHomotopy
-
 section Retraction
 
 attribute [local instance 10000] HasDerivedCategory.standard
@@ -122,8 +111,8 @@ variable {k : Type u} [CommRing k] {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : 
   {toS : Spec (.of k) ⟶ S} {hk : B.Contains (Spec (.of k))} {V : SiteModule k B}
   {X X' : AlgebraicSpaces B S hS} {i : X ⟶ X'} (hi : IsThickeningHom B S hS i)
   {q : X' ⟶ X} (h : i ≫ q = 𝟙 X) {hq : yoneda.relativelyRepresentable q.hom}
-  {p : X.obj ⟶ yoneda.obj (algebraOver k B S hS toS hk)}
-  {p' : X'.obj ⟶ yoneda.obj (squareZeroOver k B S hS toS V)}
+  {p : X.1 ⟶ yoneda.obj (algebraOver k B S hS toS hk)}
+  {p' : X'.1 ⟶ yoneda.obj (squareZeroOver k B S hS toS V)}
   {τ : squareZeroOver k B S hS toS V ⟶ algebraOver k B S hS toS hk}
   (hip : i.hom ≫ p' = p ≫ yoneda.map (squareZeroArrow k B S hS toS hk V))
   (hpb : IsPullback q.hom p' p (yoneda.map τ))
@@ -136,9 +125,9 @@ instance squareZeroModuleEquivalence_functor_additive :
   infer_instance
 
 variable [HasDerivedCategory.{d} (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
-    (sqZeroExtSheafAnySite (structureSheaf B S hS X.obj X.property)
-      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
-          (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
+    (sqZeroExtSheafAnySite (structureSheaf B S hS X.1 X.2)
+      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
+          (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
           (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj))))]
 
 /-- **The derived equivalence `D(𝒪_X[𝒪_X ⊗_k V]) ≌ D(𝒪_{X'})`**:
@@ -146,9 +135,9 @@ variable [HasDerivedCategory.{d} (SheafOfModules.{u} (Stacks.SheafOfModules.Tens
 model, the target is `AlgebraicGeometry.Space.derivedModules`. -/
 def squareZeroDerivedEquivalence :
     DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
-        (sqZeroExtSheafAnySite (structureSheaf B S hS X.obj X.property)
-          ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
-          (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
+        (sqZeroExtSheafAnySite (structureSheaf B S hS X.1 X.2)
+          ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
+          (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
           (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj)))) ≌
       derivedModules B S hS X' :=
   @Stacks.DerivedQCoh.Equivalence.mapDerivedCategory _ _ _ _ _ _ _ _
@@ -159,9 +148,9 @@ def squareZeroDerivedEquivalence :
 complexes followed by degreewise pullback along `i`, localized: the underived comparison
 `AlgebraicGeometry.Space.squareZeroPullbackIso` applied degreewise. -/
 def squareZeroComplexPullbackIso :
-    extensionOfScalarsCochainComplex (SmallEtale.topology B S hS X.obj)
-        (sqZeroExtSheafAnySiteProj ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
-          (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
+    extensionOfScalarsCochainComplex (SmallEtale.topology B S hS X.1)
+        (sqZeroExtSheafAnySiteProj ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
+          (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
           (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj)) ⋙ DerivedCategory.Q ≅
       (squareZeroModuleEquivalence (hq := hq) hi h hip hpb hβτ).functor.mapHomologicalComplex
           (ComplexShape.up ℤ) ⋙
@@ -169,12 +158,8 @@ def squareZeroComplexPullbackIso :
           DerivedCategory.Q) :=
   Functor.isoWhiskerRight (@Functor.mapHomologicalComplexCompIso ℤ _ _ _ _ _ _ _ _ _ _ _ _
     (squareZeroPullbackIso (hq := hq) hi h hip hpb hβτ)
-    (@Functor.preservesZeroMorphisms_of_additive _ _ _ _ _ _ _
-      (squareZeroModuleEquivalence_functor_additive (hq := hq) hi h hip hpb hβτ))
-    (@Functor.preservesZeroMorphisms_of_additive _ _ _ _ _ _ _
-      (modulePullbackDataTopos_additive B S hS i))
-    (@Functor.preservesZeroMorphisms_of_additive _ _ _ _ _ _ _
-      (additive_extensionOfScalars _))
+    (squareZeroModuleEquivalence_functor_additive (hq := hq) hi h hip hpb hβτ)
+    (modulePullbackDataTopos_additive B S hS i) (additive_extensionOfScalars _)
     (ComplexShape.up ℤ)).symm
     DerivedCategory.Q ≪≫
     Functor.associator _ _ _
@@ -184,9 +169,9 @@ with degreewise extension of scalars along the projection. -/
 def squareZeroDerivedComparison :
     DerivedCategory.Q ⋙ ((squareZeroDerivedEquivalence (hq := hq) hi h hip hpb hβτ).functor ⋙
         derivedPull B S hS (hasDerivedModulePullbacks B S hS) i) ⟶
-      extensionOfScalarsCochainComplex (SmallEtale.topology B S hS X.obj)
-        (sqZeroExtSheafAnySiteProj ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
-          (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
+      extensionOfScalarsCochainComplex (SmallEtale.topology B S hS X.1)
+        (sqZeroExtSheafAnySiteProj ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
+          (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
           (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj)) ⋙ DerivedCategory.Q :=
   Functor.whiskerLeft DerivedCategory.Q
       (Iso.refl ((squareZeroDerivedEquivalence (hq := hq) hi h hip hpb hβτ).functor ⋙
@@ -211,15 +196,15 @@ degreewise pullback precomposed with the equivalence of complexes is degreewise 
 scalars (`AlgebraicGeometry.Space.squareZeroPullbackIso`). -/
 def squareZeroDerivedExtensionOfScalars :
     DerivedExtensionOfScalars.{d, u + 1} (sqZeroExtSheafAnySiteProj
-      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
-          (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
+      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
+          (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
           (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj)) where
   baseChange := (squareZeroDerivedEquivalence (hq := hq) hi h hip hpb hβτ).functor ⋙
     derivedPull B S hS (hasDerivedModulePullbacks B S hS) i
   comparison := squareZeroDerivedComparison (hq := hq) hi h hip hpb hβτ
   isLeftDerived := by
     have := Functor.IsLeftDerivedFunctor.isRightKanExtension _ (derivedPullComparison B S hS i)
-      (HomologicalComplex.quasiIso (Modules.{u, u} B S hS X'.obj X'.property) (ComplexShape.up ℤ))
+      (HomologicalComplex.quasiIso (Modules.{u, u} B S hS X'.1 X'.2) (ComplexShape.up ℤ))
     exact ⟨(@Functor.isRightKanExtension_iff_precomp_equivalence _ _ _ _ _ _ _ _ _ _ _ _ _
       (squareZeroDerivedComparison (hq := hq) hi h hip hpb hβτ) _ _ _
       (derivedPullComparison B S hS i) _ _
@@ -241,8 +226,8 @@ equivalence `AlgebraicGeometry.Space.squareZeroDerivedEquivalence`, by uniquenes
 functors. -/
 def squareZeroDerivedPullbackIso
     (T : DerivedExtensionOfScalars.{d, u + 1} (sqZeroExtSheafAnySiteProj
-      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
-          (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
+      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
+          (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
           (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj))) :
     T.baseChange ≅ (squareZeroDerivedEquivalence (hq := hq) hi h hip hpb hβτ).functor ⋙
       derivedPull B S hS (hasDerivedModulePullbacks B S hS) i :=
@@ -266,9 +251,9 @@ variable (D : CoherentSituation B S hS) {T₀ T : SchemesOver D.Y}
   (hT₀ : T₀.left = algebraOver k B S hS toS hk) (hT : T.left = squareZeroOver k B S hS toS V)
   (hβ : eqToHom hT₀.symm ≫ b.left ≫ eqToHom hT = squareZeroArrow k B S hS toS hk V)
   [hDer : HasDerivedCategory.{d} (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
-    (sqZeroExtSheafAnySite (structureSheaf B S hS (D.space T₀).obj (D.space T₀).property)
-      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS (D.space T₀).obj)
-        (structureSheaf B S hS (D.space T₀).obj (D.space T₀).property) (SheafOfModules.unit _)
+    (sqZeroExtSheafAnySite (structureSheaf B S hS (D.space T₀).1 (D.space T₀).2)
+      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS (D.space T₀).1)
+        (structureSheaf B S hS (D.space T₀).1 (D.space T₀).2) (SheafOfModules.unit _)
         (squareZeroCoefficientMap k B S hS toS hk
           ((D.projection T₀).hom ≫ yoneda.map (eqToHom hT₀)))).obj V.obj))))]
 
@@ -278,8 +263,8 @@ projection** `𝒪_{X_{T₀}}[𝒪_{X_{T₀}} ⊗_k V] ⟶ 𝒪_{X_{T₀}}`, for
 `AlgebraicGeometry.Space.squareZeroDerivedExtensionOfScalars` for `X_b`, `X_t`. -/
 def testSchemeDerivedExtensionOfScalars :
     DerivedExtensionOfScalars.{d, u + 1} (sqZeroExtSheafAnySiteProj
-      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS (D.space T₀).obj)
-        (structureSheaf B S hS (D.space T₀).obj (D.space T₀).property) (SheafOfModules.unit _)
+      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS (D.space T₀).1)
+        (structureSheaf B S hS (D.space T₀).1 (D.space T₀).2) (SheafOfModules.unit _)
         (squareZeroCoefficientMap k B S hS toS hk
           ((D.projection T₀).hom ≫ yoneda.map (eqToHom hT₀)))).obj V.obj)) :=
   squareZeroDerivedExtensionOfScalars (hq := relativelyRepresentable_baseChangeMap B S hS D.f t)

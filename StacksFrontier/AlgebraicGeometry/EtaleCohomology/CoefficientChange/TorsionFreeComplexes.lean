@@ -53,10 +53,7 @@ torsion-free.**  Needed for the terms of a mapping cone. -/
 theorem isTorsionFree_biprod (F G : EtaleAbelianSheaves.{u, r} X)
     (hF : ∀ V, Module.IsTorsionFree ℤ (F.obj.obj V))
     (hG : ∀ V, Module.IsTorsionFree ℤ (G.obj.obj V)) (V : X.Etaleᵒᵖ) :
-    haveI := etaleAbelianSheaves_hasSheafify.{u, r} X
-    Module.IsTorsionFree ℤ ((F ⊞ G).obj.obj V) :=
-  haveI := etaleAbelianSheaves_hasSheafify.{u, r} X
-  by
+    Module.IsTorsionFree ℤ ((F ⊞ G).obj.obj V) := by
   apply Module.IsTorsionFree.of_smul_eq_zero
   intro n x hx
   by_cases hn : n = 0
@@ -68,7 +65,7 @@ theorem isTorsionFree_biprod (F G : EtaleAbelianSheaves.{u, r} X)
     have (W : X.Etaleᵒᵖ) : Mono (((sheafToPresheaf _ _).map (n • 𝟙 H)).app W) := by
       have := hH W
       rw [AddCommGrpCat.mono_iff_injective]
-      change Function.Injective (fun y : H.obj.obj W => n • y)
+      show Function.Injective (fun y : H.obj.obj W => n • y)
       exact IsSMulRegular.of_ne_zero hn
     exact NatTrans.mono_of_mono_app _
   have := mono_smul F hF
@@ -84,12 +81,9 @@ theorem isTorsionFree_biprod (F G : EtaleAbelianSheaves.{u, r} X)
 /-- **Extension of coefficients carries an acyclic complex of sectionwise torsion-free abelian
 sheaves to an acyclic complex.** -/
 theorem acyclic_map_etaleAbelianSheafExtend_of_isTorsionFree
-    (K : CochainComplex (EtaleAbelianSheaves.{u, r} X) ℤ)
-    (hK : haveI := etaleAbelianSheaves_hasSheafify.{u, r} X; K.Acyclic)
+    (K : CochainComplex (EtaleAbelianSheaves.{u, r} X) ℤ) (hK : K.Acyclic)
     (hP : ∀ i V, Module.IsTorsionFree ℤ ((K.X i).obj.obj V)) :
-    (((etaleAbelianSheafExtend.{u, r} Λ X).mapHomologicalComplex (.up ℤ)).obj K).Acyclic :=
-  haveI := etaleAbelianSheaves_hasSheafify.{u, r} X
-  by
+    (((etaleAbelianSheafExtend.{u, r} Λ X).mapHomologicalComplex (.up ℤ)).obj K).Acyclic := by
   set T := etaleAbelianSheafExtend.{u, r} Λ X with hT
   let S (i : ℤ) := ShortComplex.mk (K.iCycles i) (K.toCycles i (i + 1)) (by
     rw [← cancel_mono (K.iCycles (i + 1))]
@@ -115,7 +109,7 @@ theorem acyclic_map_etaleAbelianSheafExtend_of_isTorsionFree
   let f' : (((T.mapHomologicalComplex (.up ℤ)).obj K).sc' i (i + 1) (i + 1 + 1)) ⟶ S' :=
     { τ₁ := T.map (K.toCycles i (i + 1)), τ₂ := 𝟙 _, τ₃ := 𝟙 _
       comm₁₂ := by
-        change T.map (K.toCycles i (i + 1)) ≫ T.map (K.iCycles (i + 1)) =
+        show T.map (K.toCycles i (i + 1)) ≫ T.map (K.iCycles (i + 1)) =
           T.map (K.d i (i + 1)) ≫ 𝟙 _
         rw [← T.map_comp, K.toCycles_i, Category.comp_id] }
   have : Epi f'.τ₁ := he
@@ -128,13 +122,10 @@ theorem acyclic_map_etaleAbelianSheafExtend_of_isTorsionFree
 /-- **Extension of coefficients carries a quasi-isomorphism of complexes of sectionwise
 torsion-free abelian sheaves to a quasi-isomorphism.** -/
 theorem quasiIso_map_etaleAbelianSheafExtend_of_isTorsionFree
-    {K L : CochainComplex (EtaleAbelianSheaves.{u, r} X) ℤ} (q : K ⟶ L)
-    [haveI := etaleAbelianSheaves_hasSheafify.{u, r} X; QuasiIso q]
+    {K L : CochainComplex (EtaleAbelianSheaves.{u, r} X) ℤ} (q : K ⟶ L) [QuasiIso q]
     (hK : ∀ i V, Module.IsTorsionFree ℤ ((K.X i).obj.obj V))
     (hL : ∀ i V, Module.IsTorsionFree ℤ ((L.X i).obj.obj V)) :
-    QuasiIso (((etaleAbelianSheafExtend.{u, r} Λ X).mapHomologicalComplex (.up ℤ)).map q) :=
-  haveI := etaleAbelianSheaves_hasSheafify.{u, r} X
-  by
+    QuasiIso (((etaleAbelianSheafExtend.{u, r} Λ X).mapHomologicalComplex (.up ℤ)).map q) := by
   apply Functor.quasiIso_of_acyclic_mappingCone
   -- The terms of the mapping cone are sectionwise torsion-free, being biproducts of terms of `K`
   -- and `L`.  The comparison isomorphism is named, with its source spelled as a term of

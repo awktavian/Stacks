@@ -16,8 +16,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiFiniteBaseChange
 # Local finite type of a morphism of algebraic spaces is étale local
 
 Tag 040Y is a nine-way equivalence for a morphism `f : X ⟶ Y` of algebraic spaces over a
-scheme `S`. Six of the nine conditions are compared here with the first: `f` is locally of finite
-type (1);
+scheme `S`. Five of the nine conditions are reached here: `f` is locally of finite type (1);
 the base change of `f` to every scheme over `Y` is locally of finite type (3); the base
 change of `f` to *one* surjective étale scheme over `Y` is locally of finite type (5); the
 composite of `f` with *one* surjective étale chart of `X` is locally of finite type (6); the
@@ -108,13 +107,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-
-/-- Pullbacks of presheaves on the big fppf site over `S`, supplied directly: instance search
-for them now times out. -/
-local instance (priority := high) hasLimit_cospan_presheaf_FiniteTypeTfae
-    {Z₁ Z₂ Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (g : Z₁ ⟶ Z) (f : Z₂ ⟶ Z) :
-    HasLimit (cospan g f) :=
-  @HasLimitsOfShape.has_limit _ _ _ _ functorCategoryHasLimitsOfShape _
 
 /-! ### Two consequences of étale locality of local finite type -/
 

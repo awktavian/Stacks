@@ -136,11 +136,11 @@ theorem exists_isCompact_isOpen_cover_points
   let X : Scheme.{u} := (BigFppfOver.toScheme B S hS).obj U
   let e := schemePointsHomeomorph B S hS U
   refine ⟨X.affineOpens,
-    fun i => pointsMap B S hS (yoneda.obj U) f '' (e ⁻¹' (i.val : Set X)),
-    (Scheme.mk_affineOpens_le_size X).trans_lt U.left.property,
+    fun i => pointsMap B S hS (yoneda.obj U) f '' (e ⁻¹' (i.1 : Set X)),
+    (Scheme.mk_affineOpens_le_size X).trans_lt U.left.2,
     fun i => isOpenMap_pointsMap_of_presheafEtale B S hS f hetale _
-      (i.val.is_open'.preimage e.continuous),
-    fun i => (e.isCompact_preimage.mpr i.property.isCompact).image (continuous_pointsMap B S hS f),
+      (i.1.2.preimage e.continuous),
+    fun i => (e.isCompact_preimage.mpr i.2.isCompact).image (continuous_pointsMap B S hS f),
     Set.eq_univ_of_univ_subset fun y _ => ?_⟩
   obtain ⟨w, rfl⟩ := (presheafSurjective_iff_isSurjective_yoneda B S hS F hF U f).1 hsurj y
   refine Set.mem_iUnion.2 ⟨⟨(X.affineCover.f (X.affineCover.idx (e w))).opensRange,
@@ -161,10 +161,10 @@ theorem exists_mem_basicOpen_forall_notMem_basicOpen_X {I K : Type*} [CommRing K
     (MvPolynomial.aeval fun i : I => if i ∈ g.vars then MvPolynomial.X i else 0).toRingHom
   refine ⟨_root_.PrimeSpectrum.comap φ t, ?_, fun i hi => ?_⟩
   · rw [_root_.PrimeSpectrum.mem_basicOpen]
-    change φ g ∉ t.asIdeal
+    show φ g ∉ t.asIdeal
     rwa [show φ g = g from MvPolynomial.aeval_ite_mem_eq_self g subset_rfl]
   · rw [_root_.PrimeSpectrum.mem_basicOpen, not_not]
-    change φ (MvPolynomial.X i) ∈ t.asIdeal
+    show φ (MvPolynomial.X i) ∈ t.asIdeal
     simp [φ, hi]
 
 /-- **A universally closed morphism of algebraic spaces over a one-point base has
@@ -214,7 +214,7 @@ theorem compactSpace_points_of_universallyClosed_of_subsingleton_base
       (pointsMap B S hS P pr ⁻¹' O i))ᶜ with hZsdef
   have hZs : _root_.IsClosed Zs :=
     isClosed_compl_iff.2 <| isOpen_iUnion fun i =>
-      (((Ti i).is_open'.preimage e.continuous).preimage (continuous_pointsMap B S hS fT)).inter
+      (((Ti i).2.preimage e.continuous).preimage (continuous_pointsMap B S hS fT)).inter
         ((hOopen i).preimage (continuous_pointsMap B S hS pr))
   set Zimg : Set ((BigFppfOver.toScheme B S hS).obj T) := e '' (pointsMap B S hS P fT '' Zs)
   let Zc : ((BigFppfOver.toScheme B S hS).obj T).Opens :=

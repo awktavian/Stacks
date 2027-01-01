@@ -46,16 +46,14 @@ commute with colimits in `M`, so it is invertible everywhere
 (`Stacks.EilenbergWatts.isIso_app_of_isIso_app_unit`).
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.additive_representedAffineSections
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
 
 universe u
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -90,16 +88,12 @@ abbrev representedAffineLeftUnitor
   Stacks.SheafOfModules.Tensor.sheafTensorUnitIsoLeft _ M
 
 /-- The associated-module functor is full. -/
-theorem full_representedAffineAssociated : (representedAffineAssociated B S hS U).Full :=
+instance : (representedAffineAssociated B S hS U).Full :=
   (representedAffineAssociatedFullyFaithful B S hS U).full
 
-attribute [local instance] AlgebraicGeometry.Space.full_representedAffineAssociated
-
 /-- The associated-module functor is faithful. -/
-theorem faithful_representedAffineAssociated : (representedAffineAssociated B S hS U).Faithful :=
+instance : (representedAffineAssociated B S hS U).Faithful :=
   (representedAffineAssociatedFullyFaithful B S hS U).faithful
-
-attribute [local instance] AlgebraicGeometry.Space.faithful_representedAffineAssociated
 
 /-- The counit `Γ(𝓜)^~ ⟶ 𝓜` is invertible at a quasi-coherent `𝓜`. -/
 theorem isIso_representedAffineAssociatedAdjunction_counit_app_tensor
@@ -184,7 +178,7 @@ theorem representedAffine_map_smul_tensor (r : Γ((BigFppfOver.toScheme B S hS).
       representedAffineUnitTensorNatTrans B S hS U ≫ representedAffineAssociatedSmul B S hS U r from
     congrArg (fun φ => φ.app N) h
   refine Stacks.EilenbergWatts.natTrans_ext_of_app_unit ?_
-  change ((representedAffineTensor B S hS U).map ((representedAffineAssociated B S hS U).map
+  show ((representedAffineTensor B S hS U).map ((representedAffineAssociated B S hS U).map
         (r • 𝟙 _))).app _ ≫ (representedAffineUnitTensorIso B S hS U _).hom =
     (representedAffineUnitTensorIso B S hS U _).hom ≫
       (representedAffineAssociated B S hS U).map (r • 𝟙 _)
@@ -245,6 +239,13 @@ def representedAffineTensorSectionsUnitIso :
         Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) :=
   asIso ((representedAffineAssociatedAdjunction B S hS U).unit.app N) ≪≫
     (representedAffineSections B S hS U).mapIso (representedAffineUnitTensorIso B S hS U _).symm
+
+/-- Tensoring on the right with a fixed `𝒪`-module is an additive functor. -/
+instance additive_representedAffineTensor_flip_obj
+    (X : Modules.{u, u} B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U)) :
+    ((representedAffineTensor B S hS U).flip.obj X).Additive where
+  map_add {_ _ f g} := by
+    simp only [Functor.flip_obj_map, Functor.map_add, NatTrans.app_add]
 
 /-- The `R`-bilinear map `(a, n) ↦ H(a)(n)`, for `H(M) = Γ(M^~ ⊗ N^~)` and `a` read as the map
 `R ⟶ M` it spans, through `N ≅ H(R)`. -/
@@ -324,7 +325,7 @@ theorem representedAffineTensorSectionsNatTrans_app_unit :
         Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) := by
     ext
     simp [mul_comm]
-  change (representedAffineTensorSectionsMap B S hS U N _).hom (a ⊗ₜ n) = _
+  show (representedAffineTensorSectionsMap B S hS U N _).hom (a ⊗ₜ n) = _
   rw [representedAffineTensorSectionsMap_tmul, ModuleCat.hom_comp, LinearMap.comp_apply,
     ModuleCat.MonoidalCategory.leftUnitor_hom_apply, h, representedAffineTensorSections_map_smul,
     map_smul]

@@ -33,8 +33,7 @@ The four ingredients are:
   `StacksFrontier.RingTheory.Henselian.FixedPoints`;
 * `(B_q) ^ I` is the localization `C_p` of `C = B ^ I` at the prime `p = q ∩ C`, by the
   commutation of invariants with localization proved in
-  `StacksFrontier.RingTheory.Invariant.InertiaLocalization`, so Stacks 0BSU exhibits it as a
-  filtered
+  `StacksFrontier.RingTheory.Invariant.InertiaLocalization`, so Stacks 0BSU exhibits it as a filtered
   colimit of étale `A`-algebras;
 * a filtered colimit of étale algebras is weakly étale (Stacks 097N), whence the residue field
   extension is separable (Stacks 092R).
@@ -176,10 +175,10 @@ instance isLocalization_localizedSubring :
   rw [isLocalization_iff]
   refine ⟨fun s => ?_, fun z => ?_, fun {x y} h => ⟨1, ?_⟩⟩
   · refine isUnit_iff_exists_inv.mpr ⟨⟨((s : integralClosure A L) : L)⁻¹,
-      inv_coe_mem_localizedSubring q s.property⟩, Subtype.ext ?_⟩
+      inv_coe_mem_localizedSubring q s.2⟩, Subtype.ext ?_⟩
     change ((s : integralClosure A L) : L) * (((s : integralClosure A L) : L))⁻¹ = 1
-    exact mul_inv_cancel₀ (coe_ne_zero_of_notMem q s.property)
-  · obtain ⟨b, s, hs, hbs⟩ := z.property
+    exact mul_inv_cancel₀ (coe_ne_zero_of_notMem q s.2)
+  · obtain ⟨b, s, hs, hbs⟩ := z.2
     exact ⟨⟨b, ⟨s, hs⟩⟩, Subtype.ext hbs⟩
   · refine congrArg (fun z : integralClosure A L => ((1 : q.primeCompl) : _) * z) ?_
     exact Subtype.val_injective (congrArg (fun z : localizedSubring q => (z : L)) h)
@@ -244,7 +243,9 @@ theorem isFractionRing_localizedSubring (q : Ideal (integralClosure A L)) [q.IsP
   IsFractionRing.isFractionRing_of_isDomain_of_isLocalization q.primeCompl
     (localizedSubring q) L
 
-omit [IsDomain A] [IsIntegrallyClosed A] in
+include K in
+omit [IsDomain A] [IsIntegrallyClosed A] [Field K] [Algebra A K] [Algebra K L]
+  [IsScalarTower A K L] [IsFractionRing A K] [IsGalois K L] in
 /-- `B_q` is a normal domain: it is a localization of the integrally closed domain `B`. -/
 theorem isIntegrallyClosed_localizedSubring (q : Ideal (integralClosure A L)) [q.IsPrime] :
     IsIntegrallyClosed (localizedSubring q) :=
@@ -262,13 +263,12 @@ theorem henselianLocalRing_and_isSepClosed_localizedSubring [IsSepClosed L]
     HenselianLocalRing (localizedSubring q) ∧
       IsSepClosed (ResidueField (localizedSubring q)) :=
   let := isFractionRing_localizedSubring A K L q
-  let := isIntegrallyClosed_localizedSubring A L q
+  let := isIntegrallyClosed_localizedSubring A K L q
   _root_.normal_local_domain_sepClosed_fractionField_isStrictlyHenselian
     (localizedSubring q) L
 
 /-! ### The inertia action on `B_q` -/
 
-omit [IsDomain A] [IsIntegrallyClosed A] in
 /-- **`B_q` is stable under an automorphism stabilizing `q`**, since `σ (b / s) = σ b / σ s`. -/
 theorem smul_mem_localizedSubring (q : Ideal (integralClosure A L)) [q.IsPrime]
     {σ : Gal(L/K)} (hσ : σ • q = q) {x : L} (hx : x ∈ localizedSubring q) :
@@ -281,7 +281,7 @@ omit [IsDomain A] [IsIntegrallyClosed A] in
 /-- The inertia subgroup at `q` stabilizes `q`. -/
 theorem inertia_smul_eq (q : Ideal (integralClosure A L)) [q.IsPrime]
     (σ : q.inertia Gal(L/K)) : (σ : Gal(L/K)) • q = q :=
-  MulAction.mem_stabilizer_iff.mp (q.inertia_le_stabilizer σ.property)
+  MulAction.mem_stabilizer_iff.mp (q.inertia_le_stabilizer σ.2)
 
 /-- **The inertia group acts on `B_q`**, by restriction of its action on `L`. -/
 noncomputable instance mulSemiringActionLocalizedSubring
@@ -290,7 +290,6 @@ noncomputable instance mulSemiringActionLocalizedSubring
   Subring.mulSemiringActionOfStable (M := (q.inertia Gal(L/K))) (localizedSubring q)
     fun σ _ hx => smul_mem_localizedSubring A K L q (inertia_smul_eq A K L q σ) hx
 
-omit [IsDomain A] [IsIntegrallyClosed A] in
 /-- The action of the inertia group on `B_q` is the restriction of its action on `L`. -/
 theorem coe_smul_localizedSubring (q : Ideal (integralClosure A L)) [q.IsPrime]
     (σ : q.inertia Gal(L/K)) (x : localizedSubring q) :
@@ -302,17 +301,16 @@ noncomputable abbrev inertiaInvariants (q : Ideal (integralClosure A L)) [q.IsPr
     Subring (localizedSubring q) :=
   FixedPoints.subring (localizedSubring q) (q.inertia Gal(L/K))
 
-omit [IsDomain A] [IsIntegrallyClosed A] in
 /-- **The inertia group acts trivially on the residue field of `B_q`.** For `σ` in the inertia
 group, `σ (b / s) - b / s = ((σ b - b) s + b (s - σ s)) / (s · σ s)`, whose numerator lies in `q`
 and whose denominator lies outside `q`. -/
 theorem smul_sub_mem_maximalIdeal_localizedSubring (q : Ideal (integralClosure A L)) [q.IsPrime]
     (σ : q.inertia Gal(L/K)) (x : localizedSubring q) :
     σ • x - x ∈ maximalIdeal (localizedSubring q) := by
-  obtain ⟨b, s, hs, hbs⟩ := x.property
-  have hb : (σ : Gal(L/K)) • b - b ∈ q := Ideal.mem_inertia.mp σ.property b
+  obtain ⟨b, s, hs, hbs⟩ := x.2
+  have hb : (σ : Gal(L/K)) • b - b ∈ q := Ideal.mem_inertia.mp σ.2 b
   have hs' : s - (σ : Gal(L/K)) • s ∈ q := by
-    simpa using q.neg_mem (Ideal.mem_inertia.mp σ.property s)
+    simpa using q.neg_mem (Ideal.mem_inertia.mp σ.2 s)
   have hσbs : (σ : Gal(L/K)) (x : L) * (σ : Gal(L/K)) (s : L)
       = (σ : Gal(L/K)) (b : L) := by rw [← map_mul, hbs]
   refine mem_maximalIdeal_localizedSubring q
@@ -329,7 +327,6 @@ instance isLocalRing_inertiaInvariants (q : Ideal (integralClosure A L)) [q.IsPr
   Stacks.FixedPoints.isLocalRing _ _
 
 include K in
-omit [IsIntegrallyClosed A] in
 /-- **`R = (B_q)^I` is henselian**, by Stacks 06RR applied inside the strictly henselian ring
 `B_q` on which `I` acts trivially modulo the maximal ideal. -/
 theorem henselianLocalRing_inertiaInvariants [IsSepClosed L]
@@ -340,7 +337,6 @@ theorem henselianLocalRing_inertiaInvariants [IsSepClosed L]
     (smul_sub_mem_maximalIdeal_localizedSubring A K L q)
 
 include K in
-omit [IsIntegrallyClosed A] in
 /-- **The residue field of `R = (B_q)^I` is separably closed.** -/
 theorem isSepClosed_residueField_inertiaInvariants [IsSepClosed L]
     (q : Ideal (integralClosure A L)) [q.IsPrime] :
@@ -384,7 +380,7 @@ theorem isUnit_fixedToLocalized (q : Ideal (integralClosure A L)) [q.IsPrime]
     (t : (q.comap (inertiaFixedSubalgebra A K L q).val).primeCompl) :
     IsUnit (fixedToLocalized A K L q t) :=
   IsLocalization.map_units (M := q.primeCompl) (localizedSubring q)
-    ⟨((t : inertiaFixedSubalgebra A K L q) : integralClosure A L), t.property⟩
+    ⟨((t : inertiaFixedSubalgebra A K L q) : integralClosure A L), t.2⟩
 
 /-- **The canonical map `C_p → B_q`**, obtained from the inclusion `C → B_q` by inverting the
 elements outside `p = q ∩ C`. -/
@@ -412,15 +408,13 @@ theorem localizationToLocalizedSubring_injective (q : Ideal (integralClosure A L
   refine fun x y => ⟨fun h => ?_, fun h => congrArg _ (fixedToLocalized_injective A K L q h)⟩
   simpa using congrArg (IsLocalization.lift (isUnit_fixedToLocalized A K L q)) h
 
-omit [IsDomain A] [IsIntegrallyClosed A] in
 /-- Membership in `(B_q)^I` is being fixed by the inertia group inside `L`. -/
 theorem mem_inertiaInvariants_iff (q : Ideal (integralClosure A L)) [q.IsPrime]
     (x : localizedSubring q) :
     x ∈ inertiaInvariants A K L q ↔ ∀ σ ∈ q.inertia Gal(L/K), σ (x : L) = (x : L) :=
   ⟨fun hx σ hσ => congrArg (fun z : localizedSubring q => (z : L)) (hx ⟨σ, hσ⟩),
-    fun hx σ => Subtype.ext (hx σ σ.property)⟩
+    fun hx σ => Subtype.ext (hx σ σ.2)⟩
 
-omit [IsDomain A] [IsIntegrallyClosed A] in
 /-- **The image of `C_p` in `B_q` is exactly `(B_q)^I`.** The inclusion `⊆` is that `C` and its
 denominators are inertia-invariant; the inclusion `⊇` is the commutation of invariants with
 localization, `IsIntegralClosure.exists_inertia_invariant_num_den`. -/
@@ -428,7 +422,7 @@ theorem mem_range_localizationToLocalizedSubring (q : Ideal (integralClosure A L
     [q.IsPrime] (x : localizedSubring q) :
     x ∈ Set.range (localizationToLocalizedSubring A K L q)
       ↔ x ∈ inertiaInvariants A K L q := by
-  have hnum : ∃ b s : integralClosure A L, s ∉ q ∧ (x : L) * (s : L) = (b : L) := x.property
+  have hnum : ∃ b s : integralClosure A L, s ∉ q ∧ (x : L) * (s : L) = (b : L) := x.2
   have hcomm := exists_inertia_invariant_num_den A K L q (x : L)
   rw [mem_inertiaInvariants_iff]
   constructor
@@ -437,7 +431,7 @@ theorem mem_range_localizationToLocalizedSubring (q : Ideal (integralClosure A L
       IsLocalization.exists_mk'_eq (q.comap (inertiaFixedSubalgebra A K L q).val).primeCompl z
     rw [← hzt] at hz
     have hspec := (localizationToLocalizedSubring_mk'_spec A K L q c x t).mp hz
-    refine (hcomm.mpr ⟨c, (t : inertiaFixedSubalgebra A K L q), t.property, ?_⟩).2
+    refine (hcomm.mpr ⟨c, (t : inertiaFixedSubalgebra A K L q), t.2, ?_⟩).2
     have hval := congrArg (fun y : localizedSubring q => (y : L)) hspec
     push_cast [coe_fixedToLocalized] at hval
     linear_combination -hval
@@ -448,14 +442,13 @@ theorem mem_range_localizationToLocalizedSubring (q : Ideal (integralClosure A L
     push_cast [coe_fixedToLocalized]
     linear_combination -hct
 
-omit [IsDomain A] [IsIntegrallyClosed A] in
 /-- The inclusion `C → B_q` lands in `(B_q)^I`, because `C` is inertia-invariant. -/
 theorem fixedToLocalized_mem_inertiaInvariants (q : Ideal (integralClosure A L)) [q.IsPrime]
     (c : inertiaFixedSubalgebra A K L q) :
     fixedToLocalized A K L q c ∈ inertiaInvariants A K L q := by
   rw [mem_inertiaInvariants_iff]
   intro σ hσ
-  have hc := c.property ⟨σ, hσ⟩
+  have hc := c.2 ⟨σ, hσ⟩
   rw [coe_fixedToLocalized, ← coe_smul A K L σ]
   exact congrArg (fun z : integralClosure A L => (z : L)) hc
 
@@ -466,7 +459,6 @@ noncomputable instance algebraInertiaInvariants (q : Ideal (integralClosure A L)
       (fixedToLocalized_mem_inertiaInvariants A K L q)).comp
     (algebraMap A (inertiaFixedSubalgebra A K L q))).toAlgebra
 
-omit [IsDomain A] [IsIntegrallyClosed A] in
 /-- The structure map `A → (B_q)^I` is the structure map `A → L`, read inside `L`. -/
 theorem coe_algebraMap_inertiaInvariants (q : Ideal (integralClosure A L)) [q.IsPrime] (a : A) :
     (((algebraMap A (inertiaInvariants A K L q) a : inertiaInvariants A K L q) :
@@ -485,10 +477,9 @@ noncomputable def localizationEquivInertiaInvariants (q : Ideal (integralClosure
     ⟨fun _ _ h => localizationToLocalizedSubring_injective A K L q
         (congrArg (fun z : inertiaInvariants A K L q => (z : localizedSubring q)) h),
       fun y => by
-        obtain ⟨z, hz⟩ := (mem_range_localizationToLocalizedSubring A K L q _).mpr y.property
+        obtain ⟨z, hz⟩ := (mem_range_localizationToLocalizedSubring A K L q _).mpr y.2
         exact ⟨z, Subtype.ext hz⟩⟩
 
-omit [IsDomain A] [IsIntegrallyClosed A] in
 /-- The identification `C_p ≃ (B_q)^I` is an identification of `A`-algebras. -/
 theorem localizationEquivInertiaInvariants_algebraMap (q : Ideal (integralClosure A L))
     [q.IsPrime] (a : A) :
@@ -498,7 +489,7 @@ theorem localizationEquivInertiaInvariants_algebraMap (q : Ideal (integralClosur
           (algebraMap A (inertiaFixedSubalgebra A K L q))) a)
       = algebraMap A (inertiaInvariants A K L q) a := by
   refine Subtype.ext ?_
-  change localizationToLocalizedSubring A K L q
+  show localizationToLocalizedSubring A K L q
       (algebraMap (inertiaFixedSubalgebra A K L q) _
         (algebraMap A (inertiaFixedSubalgebra A K L q) a)) = _
   rw [localizationToLocalizedSubring, IsLocalization.lift_eq]
@@ -571,7 +562,7 @@ theorem isSeparable_residueField_inertiaInvariants (q : Ideal (integralClosure A
             (maximalIdeal (inertiaInvariants A K L q)).ResidueField (eA w) := by
     intro w
     obtain ⟨a, rfl⟩ := IsLocalRing.residue_surjective (R := A) w
-    change algebraMap (inertiaInvariants A K L q)
+    show algebraMap (inertiaInvariants A K L q)
         (maximalIdeal (inertiaInvariants A K L q)).ResidueField
         (algebraMap A (inertiaInvariants A K L q) a)
       = Ideal.ResidueField.map (maximalIdeal A)
@@ -581,7 +572,7 @@ theorem isSeparable_residueField_inertiaInvariants (q : Ideal (integralClosure A
     rw [Ideal.ResidueField.map_algebraMap]
   refine Algebra.IsSeparable.of_equiv_equiv eA.symm eR.symm (RingHom.ext fun z => ?_)
   obtain ⟨w, rfl⟩ := eA.surjective z
-  change algebraMap (ResidueField A) (ResidueField (inertiaInvariants A K L q))
+  show algebraMap (ResidueField A) (ResidueField (inertiaInvariants A K L q))
       (eA.symm (eA w))
     = eR.symm (algebraMap (maximalIdeal A).ResidueField
         (maximalIdeal (inertiaInvariants A K L q)).ResidueField (eA w))

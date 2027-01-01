@@ -22,6 +22,7 @@ open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 attribute [local implicit_reducible] CategoryTheory.Functor.Fiber
   CategoryTheory.Functor.Fiber.fiberInclusion
   CategoryTheory.Functor.ChoiceOfPullbacks.pullbackFunctor
+  CategoryTheory.Under.post
 
 namespace Deformation.Artin
 
@@ -65,8 +66,8 @@ deformation of `x` are both pullbacks of `F x` along the retraction `Spec A[M] �
 is the arrow from the first to the second supplied by the universal property of the second. -/
 public def trivialComparisonData (M : SiteModule A B) :
     { c : (trivialDeformation A B S hS toS hA q (F.obj x)
-            (oneMorphism_obj_eq A B S hS toS hA p q F hF x hx) hq M).val.right ⟶
-          F.obj ((trivialDeformation A B S hS toS hA p x hx hp M).val.right) //
+            (oneMorphism_obj_eq A B S hS toS hA p q F hF x hx) hq M).1.right ⟶
+          F.obj ((trivialDeformation A B S hS toS hA p x hx hp M).1.right) //
       q.IsHomLift (𝟙 (squareZeroOver A B S hS toS M)) c ∧
         c ≫ F.map (trivialRetract A B S hS toS hA p x hx hp M) =
           trivialRetract A B S hS toS hA q (F.obj x)
@@ -93,30 +94,30 @@ public def trivialComparisonData (M : SiteModule A B) :
 /-- The comparison arrow of the two trivial deformations. -/
 public def trivialComparison (M : SiteModule A B) :
     (trivialDeformation A B S hS toS hA q (F.obj x)
-        (oneMorphism_obj_eq A B S hS toS hA p q F hF x hx) hq M).val.right ⟶
-      F.obj ((trivialDeformation A B S hS toS hA p x hx hp M).val.right) :=
-  (trivialComparisonData A B S hS toS hA p q F hF x hx hp hq M).val
+        (oneMorphism_obj_eq A B S hS toS hA p q F hF x hx) hq M).1.right ⟶
+      F.obj ((trivialDeformation A B S hS toS hA p x hx hp M).1.right) :=
+  (trivialComparisonData A B S hS toS hA p q F hF x hx hp hq M).1
 
 public theorem trivialComparison_isHomLift (M : SiteModule A B) :
     q.IsHomLift (𝟙 (squareZeroOver A B S hS toS M))
       (trivialComparison A B S hS toS hA p q F hF x hx hp hq M) :=
-  (trivialComparisonData A B S hS toS hA p q F hF x hx hp hq M).property.1
+  (trivialComparisonData A B S hS toS hA p q F hF x hx hp hq M).2.1
 
 public theorem trivialComparison_fac (M : SiteModule A B) :
     trivialComparison A B S hS toS hA p q F hF x hx hp hq M ≫
         F.map (trivialRetract A B S hS toS hA p x hx hp M) =
       trivialRetract A B S hS toS hA q (F.obj x)
         (oneMorphism_obj_eq A B S hS toS hA p q F hF x hx) hq M :=
-  (trivialComparisonData A B S hS toS hA p q F hF x hx hp hq M).property.2
+  (trivialComparisonData A B S hS toS hA p q F hF x hx hp hq M).2.2
 
 /-- The comparison arrow is compatible with the structure arrows, so it is a morphism of
 lifts. -/
 public theorem trivialComparison_comp (M : SiteModule A B) :
     (trivialDeformation A B S hS toS hA q (F.obj x)
-          (oneMorphism_obj_eq A B S hS toS hA p q F hF x hx) hq M).val.hom ≫
+          (oneMorphism_obj_eq A B S hS toS hA p q F hF x hx) hq M).1.hom ≫
         trivialComparison A B S hS toS hA p q F hF x hx hp hq M =
       ((squareZeroLiftPost A B S hS toS hA p q F hF x hx M).obj
-        (trivialDeformation A B S hS toS hA p x hx hp M)).val.hom := by
+        (trivialDeformation A B S hS toS hA p x hx hp M)).1.hom := by
   have h1 := map_trivialRetract_isStronglyCartesian A B S hS toS hA p q F hF x hx hp hq M
   have hcm := trivialComparison_isHomLift A B S hS toS hA p q F hF x hx hp hq M
   have hyh := underFiber_isHomLift q (oneMorphism_obj_eq A B S hS toS hA p q F hF x hx)
@@ -125,22 +126,22 @@ public theorem trivialComparison_comp (M : SiteModule A B) :
       (oneMorphism_obj_eq A B S hS toS hA p q F hF x hx) hq M)
   have hlhs : q.IsHomLift (squareZeroArrow A B S hS toS hA M)
       ((trivialDeformation A B S hS toS hA q (F.obj x)
-          (oneMorphism_obj_eq A B S hS toS hA p q F hF x hx) hq M).val.hom ≫
+          (oneMorphism_obj_eq A B S hS toS hA p q F hF x hx) hq M).1.hom ≫
         trivialComparison A B S hS toS hA p q F hF x hx hp hq M) :=
     IsHomLift.comp_lift_id_right' q (squareZeroArrow A B S hS toS hA M) _
       (squareZeroOver A B S hS toS M) _
   have hrhs : q.IsHomLift (squareZeroArrow A B S hS toS hA M)
-      (F.map (trivialDeformation A B S hS toS hA p x hx hp M).val.hom) :=
+      (F.map (trivialDeformation A B S hS toS hA p x hx hp M).1.hom) :=
     lift_map_isHomLift p q F hF (squareZeroArrow A B S hS toS hA M) hx
       (underFiber_right_obj p hx (squareZeroArrow A B S hS toS hA M)
         (trivialDeformation A B S hS toS hA p x hx hp M))
-      (trivialDeformation A B S hS toS hA p x hx hp M).val.hom
+      (trivialDeformation A B S hS toS hA p x hx hp M).1.hom
       (underFiber_isHomLift p hx (squareZeroArrow A B S hS toS hA M)
         (trivialDeformation A B S hS toS hA p x hx hp M))
-  change (trivialDeformation A B S hS toS hA q (F.obj x)
-        (oneMorphism_obj_eq A B S hS toS hA p q F hF x hx) hq M).val.hom ≫
+  show (trivialDeformation A B S hS toS hA q (F.obj x)
+        (oneMorphism_obj_eq A B S hS toS hA p q F hF x hx) hq M).1.hom ≫
       trivialComparison A B S hS toS hA p q F hF x hx hp hq M =
-    F.map (trivialDeformation A B S hS toS hA p x hx hp M).val.hom
+    F.map (trivialDeformation A B S hS toS hA p x hx hp M).1.hom
   refine IsStronglyCartesian.ext q (squareZeroRetraction A B S hS toS hA M)
     (F.map (trivialRetract A B S hS toS hA p x hx hp M))
     (squareZeroArrow A B S hS toS hA M) ?_
@@ -167,7 +168,7 @@ public def trivialComparisonHom (M : SiteModule A B) :
 
 @[simp]
 public theorem trivialComparisonHom_right (M : SiteModule A B) :
-    (trivialComparisonHom A B S hS toS hA p q F hF x hx hp hq M).val.right =
+    (trivialComparisonHom A B S hS toS hA p q F hF x hx hp hq M).1.right =
       trivialComparison A B S hS toS hA p q F hF x hx hp hq M := rfl
 
 /-- **The map on infinitesimal automorphisms induced by a `1`-morphism**: the image under `F`
@@ -181,8 +182,8 @@ public def infMapOfOneMorphism (M : SiteModule A B)
       trivialDeformation A B S hS toS hA q (F.obj x)
         (oneMorphism_obj_eq A B S hS toS hA p q F hF x hx) hq M :=
   fiberEndRestrict (Under.post q) (underPost_isFiberedInGroupoids q hq (F.obj x))
-    (trivialComparisonHom A B S hS toS hA p q F hF x hx hp hq M).val
-    (trivialComparisonHom A B S hS toS hA p q F hF x hx hp hq M).property
+    (trivialComparisonHom A B S hS toS hA p q F hF x hx hp hq M).1
+    (trivialComparisonHom A B S hS toS hA p q F hF x hx hp hq M).2
     ((squareZeroLiftPost A B S hS toS hA p q F hF x hx M).map θ)
 
 /-- The image under `F` of the transition arrow of the trivial deformations lies over the
@@ -205,18 +206,18 @@ public theorem map_trivialTransitionUnder_isHomLift {M N : SiteModule A B} (f : 
 public theorem infMapOfOneMorphism_fac (M : SiteModule A B)
     (θ : trivialDeformation A B S hS toS hA p x hx hp M ⟶
       trivialDeformation A B S hS toS hA p x hx hp M) :
-    (infMapOfOneMorphism A B S hS toS hA p q F hF x hx hp hq M θ).val ≫
-        (trivialComparisonHom A B S hS toS hA p q F hF x hx hp hq M).val =
-      (trivialComparisonHom A B S hS toS hA p q F hF x hx hp hq M).val ≫
-        (Under.post F).map θ.val :=
+    (infMapOfOneMorphism A B S hS toS hA p q F hF x hx hp hq M θ).1 ≫
+        (trivialComparisonHom A B S hS toS hA p q F hF x hx hp hq M).1 =
+      (trivialComparisonHom A B S hS toS hA p q F hF x hx hp hq M).1 ≫
+        (Under.post F).map θ.1 :=
   fiberEndRestrict_fac (Under.post q) (underPost_isFiberedInGroupoids q hq (F.obj x))
     (a := (squareZeroLiftPost A B S hS toS hA p q F hF x hx M).obj
       (trivialDeformation A B S hS toS hA p x hx hp M))
     (b := trivialDeformation A B S hS toS hA q (F.obj x)
       (oneMorphism_obj_eq A B S hS toS hA p q F hF x hx) hq M)
     (g := 𝟙 _)
-    (trivialComparisonHom A B S hS toS hA p q F hF x hx hp hq M).val
-    (trivialComparisonHom A B S hS toS hA p q F hF x hx hp hq M).property
+    (trivialComparisonHom A B S hS toS hA p q F hF x hx hp hq M).1
+    (trivialComparisonHom A B S hS toS hA p q F hF x hx hp hq M).2
     ((squareZeroLiftPost A B S hS toS hA p q F hF x hx M).map θ)
 
 /-- The comparison arrows are compatible with the transition arrows, read in `𝒴`. -/
@@ -265,8 +266,8 @@ public theorem trivialComparison_naturality {M N : SiteModule A B} (f : M ⟶ N)
 public theorem trivialComparisonHom_naturality {M N : SiteModule A B} (f : M ⟶ N) :
     (trivialTransitionUnder A B S hS toS hA q (F.obj x)
           (oneMorphism_obj_eq A B S hS toS hA p q F hF x hx) hq f) ≫
-        (trivialComparisonHom A B S hS toS hA p q F hF x hx hp hq M).val =
-      (trivialComparisonHom A B S hS toS hA p q F hF x hx hp hq N).val ≫
+        (trivialComparisonHom A B S hS toS hA p q F hF x hx hp hq M).1 =
+      (trivialComparisonHom A B S hS toS hA p q F hF x hx hp hq N).1 ≫
         (Under.post F).map (trivialTransitionUnder A B S hS toS hA p x hx hp f) :=
   Under.UnderMorphism.ext (trivialComparison_naturality A B S hS toS hA p q F hF x hx hp hq f)
 
@@ -295,9 +296,9 @@ public def squareZeroLiftPostArrow {M N : SiteModule A B}
       (Under.mk (eqToHom hx ≫ squareZeroArrow A B S hS toS hA M) : Under (p.obj x))}
     {t : (Under.post p).Fiber
       (Under.mk (eqToHom hx ≫ squareZeroArrow A B S hS toS hA N) : Under (p.obj x))}
-    (ρ : t.val ⟶ s.val) :
-    ((squareZeroLiftPost A B S hS toS hA p q F hF x hx N).obj t).val ⟶
-      ((squareZeroLiftPost A B S hS toS hA p q F hF x hx M).obj s).val :=
+    (ρ : t.1 ⟶ s.1) :
+    ((squareZeroLiftPost A B S hS toS hA p q F hF x hx N).obj t).1 ⟶
+      ((squareZeroLiftPost A B S hS toS hA p q F hF x hx M).obj s).1 :=
   (Under.post F).map ρ
 
 @[simp]
@@ -306,7 +307,7 @@ public theorem squareZeroLiftPostArrow_eq {M N : SiteModule A B}
       (Under.mk (eqToHom hx ≫ squareZeroArrow A B S hS toS hA M) : Under (p.obj x))}
     {t : (Under.post p).Fiber
       (Under.mk (eqToHom hx ≫ squareZeroArrow A B S hS toS hA N) : Under (p.obj x))}
-    (ρ : t.val ⟶ s.val) :
+    (ρ : t.1 ⟶ s.1) :
     squareZeroLiftPostArrow A B S hS toS hA p q F hF x hx (M := M) (N := N) ρ =
       (Under.post F).map ρ := rfl
 
@@ -321,7 +322,7 @@ public theorem squareZeroLiftPost_map_fiberEndRestrict {M N : SiteModule A B}
       (Under.mk (eqToHom hx ≫ squareZeroArrow A B S hS toS hA N) : Under (p.obj x))}
     {gb : (Under.mk (eqToHom hx ≫ squareZeroArrow A B S hS toS hA N) : Under (p.obj x)) ⟶
       Under.mk (eqToHom hx ≫ squareZeroArrow A B S hS toS hA M)}
-    (ρ : t.val ⟶ s.val) (hρ : (Under.post p).IsHomLift gb ρ)
+    (ρ : t.1 ⟶ s.1) (hρ : (Under.post p).IsHomLift gb ρ)
     {gb' : (Under.mk (eqToHom (oneMorphism_obj_eq A B S hS toS hA p q F hF x hx) ≫
           squareZeroArrow A B S hS toS hA N) : Under (q.obj (F.obj x))) ⟶
         Under.mk (eqToHom (oneMorphism_obj_eq A B S hS toS hA p q F hF x hx) ≫
@@ -375,11 +376,11 @@ public theorem infMapOfOneMorphism_natural {M N : SiteModule A B} (f : M ⟶ N)
     x hx hp f
   have hσ := trivialTransitionUnder_isHomLift A B S hS toS hA q (F.obj x)
     (oneMorphism_obj_eq A B S hS toS hA p q F hF x hx) hq f
-  have h1 := (trivialComparisonHom A B S hS toS hA p q F hF x hx hp hq N).property
-  have h2 := (trivialComparisonHom A B S hS toS hA p q F hF x hx hp hq M).property
+  have h1 := (trivialComparisonHom A B S hS toS hA p q F hF x hx hp hq N).2
+  have h2 := (trivialComparisonHom A B S hS toS hA p q F hF x hx hp hq M).2
   have hc1 : (Under.post q).IsHomLift (𝟙 _ ≫ liftBaseThickeningMap A B S hS toS hA q (F.obj x)
       (oneMorphism_obj_eq A B S hS toS hA p q F hF x hx) f)
-      ((trivialComparisonHom A B S hS toS hA p q F hF x hx hp hq N).val ≫
+      ((trivialComparisonHom A B S hS toS hA p q F hF x hx hp hq N).1 ≫
         squareZeroLiftPostArrow A B S hS toS hA p q F hF x hx
           (trivialTransitionUnder A B S hS toS hA p x hx hp f)) := by
     rw [Category.id_comp]
@@ -388,7 +389,7 @@ public theorem infMapOfOneMorphism_natural {M N : SiteModule A B} (f : M ⟶ N)
       (oneMorphism_obj_eq A B S hS toS hA p q F hF x hx) f ≫ 𝟙 _)
       ((trivialTransitionUnder A B S hS toS hA q (F.obj x)
           (oneMorphism_obj_eq A B S hS toS hA p q F hF x hx) hq f) ≫
-        (trivialComparisonHom A B S hS toS hA p q F hF x hx hp hq M).val) := by
+        (trivialComparisonHom A B S hS toS hA p q F hF x hx hp hq M).1) := by
     rw [Category.comp_id]
     infer_instance
   rw [infAutSetFunctor_map_eq, infAutSetFunctor_map_eq, infMapOfOneMorphism, infMapOfOneMorphism,

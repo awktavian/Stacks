@@ -59,9 +59,8 @@ restriction of the inverse image to the chart space
 monoidal (`AlgebraicGeometry.Space.modulePullbackTensorIso`), and the identity-chart restriction
 is monoidal on quasi-coherent modules
 (`AlgebraicGeometry.Space.restrictToChartSchemeIdEtaleChartTensorIso`). -/
-noncomputable def restrictToChartTensorIso (A : SmallEtale B S hS X.obj)
-    (F G : Modules.{u, u} B S hS X.obj
-        X.property) [F.IsQuasicoherentOnSite] [G.IsQuasicoherentOnSite] :
+noncomputable def restrictToChartTensorIso (A : SmallEtale B S hS X.1)
+    (F G : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite] [G.IsQuasicoherentOnSite] :
     chartRestrictionSchemeModule B S hS X (F ⊗ G) A ≅
       ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
         ⟨(chartScheme A).toRingedSpace.presheaf, (chartScheme A).toRingedSpace.IsSheaf⟩).obj
@@ -73,15 +72,14 @@ noncomputable def restrictToChartTensorIso (A : SmallEtale B S hS X.obj)
   have hPG : ((modulePullback B S hS (chartToSpace B S hS X A)).obj G).IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS
       (chartToSpace B S hS X A) G inferInstance
-  have hFG : (F ⊗
-      G).IsQuasicoherentOnSite := isQuasicoherentOnSite_tensorObj B S hS X.obj X.property F G
+  have hFG : (F ⊗ G).IsQuasicoherentOnSite := isQuasicoherentOnSite_tensorObj B S hS X.1 X.2 F G
   let e₁ := restrictToChartIsoChartSpaceIdEtaleChart B S hS X A (F ⊗ G) hFG
-  let e₂ := (restrictToChartSchemeFunctor B S hS (chartSpace B S hS X A).obj
-      (chartSpace B S hS X A).property
-      (idEtaleChart B S hS ((SmallEtale.toOver B S hS X.obj).obj A))).mapIso
+  let e₂ := (restrictToChartSchemeFunctor B S hS (chartSpace B S hS X A).1
+      (chartSpace B S hS X A).2
+      (idEtaleChart B S hS ((SmallEtale.toOver B S hS X.1).obj A))).mapIso
         (modulePullbackTensorIso B S hS (chartToSpace B S hS X A) F G)
   let e₃ := restrictToChartSchemeIdEtaleChartTensorIso B S hS
-    ((SmallEtale.toOver B S hS X.obj).obj A) _ _ hPF hPG
+    ((SmallEtale.toOver B S hS X.1).obj A) _ _ hPF hPG
   let e₄ := (Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
       ⟨(chartScheme A).toRingedSpace.presheaf, (chartScheme A).toRingedSpace.IsSheaf⟩)).mapIso
       (Iso.prod (restrictToChartIsoChartSpaceIdEtaleChart B S hS X A F inferInstance).symm
@@ -89,26 +87,26 @@ noncomputable def restrictToChartTensorIso (A : SmallEtale B S hS X.obj)
   exact e₁ ≪≫ e₂ ≪≫ e₃ ≪≫ e₄
 
 /-- **The tensor powers of a quasi-coherent module are quasi-coherent.** -/
-theorem isQuasicoherentOnSite_natTensorPow (L : Modules.{u, u} B S hS X.obj X.property)
+theorem isQuasicoherentOnSite_natTensorPow (L : Modules.{u, u} B S hS X.1 X.2)
     [L.IsQuasicoherentOnSite] :
     ∀ n : ℕ, (Stacks.TensorPowers.natTensorPow L n).IsQuasicoherentOnSite
   | 0 => SheafOfModules.isQuasicoherentOnSite_unit _
   | n + 1 =>
     have := isQuasicoherentOnSite_natTensorPow L n
-    isQuasicoherentOnSite_tensorObj B S hS X.obj X.property _ L
+    isQuasicoherentOnSite_tensorObj B S hS X.1 X.2 _ L
 
 /-- **The restriction of the `n`-th tensor power of a quasi-coherent module to an étale chart is
 the `n`-th tensor power of the restriction**, for the tensor powers
 `Stacks.Ample.tensorPowModule` of the invertible module `L|_V` of the chart's scheme. -/
-noncomputable def chartRestrictionSchemeModuleNatTensorPowIso (A : SmallEtale B S hS X.obj)
-    (L : Modules.{u, u} B S hS X.obj X.property) [L.IsQuasicoherentOnSite]
+noncomputable def chartRestrictionSchemeModuleNatTensorPowIso (A : SmallEtale B S hS X.1)
+    (L : Modules.{u, u} B S hS X.1 X.2) [L.IsQuasicoherentOnSite]
     [Stacks.Ample.IsInvertibleModule (chartScheme A) (chartRestrictionSchemeModule B S hS X L A)] :
     ∀ n : ℕ, chartRestrictionSchemeModule B S hS X (Stacks.TensorPowers.natTensorPow L n) A ≅
       Stacks.Ample.tensorPowModule (chartScheme A) (chartRestrictionSchemeModule B S hS X L A)
         (n : ℤ)
   | 0 =>
-    eqToIso (restrictToChart_eq_restrictToChartScheme B S hS X.property _ A) ≪≫
-      restrictToChartSchemeUnitIso B S hS X.obj X.property A ≪≫
+    eqToIso (restrictToChart_eq_restrictToChartScheme B S hS X.2 _ A) ≪≫
+      restrictToChartSchemeUnitIso B S hS X.1 X.2 A ≪≫
       (Stacks.Ample.tensorPowModuleZeroIso (chartScheme A)
         (chartRestrictionSchemeModule B S hS X L A)).symm
   | n + 1 => by

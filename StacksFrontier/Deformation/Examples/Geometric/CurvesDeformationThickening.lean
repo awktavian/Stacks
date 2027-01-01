@@ -245,7 +245,7 @@ theorem exists_iso_schemeSpace_total
   have : IsAffine ((BigFppfOver.toScheme B integerBase hZ).obj (integerSiteObject B hZ hA)) :=
     inferInstanceAs (IsAffine (Spec (.of A)))
   have := hi.mono
-  have hrep : total.obj.IsRepresentable :=
+  have hrep : total.1.IsRepresentable :=
     Space.isRepresentable_of_isPullback_isFiniteOrderThickening B integerBase hZ
       (T₀ := integerSiteObject B hZ hk) (T := integerSiteObject B hZ hA)
       (curveFamilyOfScheme X B hZ hk hdim).total.property total.property arrow.baseMap hthick
@@ -253,8 +253,8 @@ theorem exists_iso_schemeSpace_total
       (AlgebraicSpaces.isPullback_hom B integerBase hZ arrow.cartesian) hi.isClosedImmersion
       ⟨Space.pointsMap_injective_of_mono B integerBase hZ _, hi.surjective_pointsMap⟩
       (inferInstanceAs (yoneda.obj _).IsRepresentable)
-  exact ⟨total.obj.reprX,
-    ⟨(ObjectProperty.fullyFaithfulι _).preimageIso total.obj.reprW.symm⟩⟩
+  exact ⟨total.1.reprX,
+    ⟨(ObjectProperty.fullyFaithfulι _).preimageIso total.1.reprW.symm⟩⟩
 
 /-- **Every deformation of `x₀` comes from a deformation of `X`**: every object of
 `𝓕_{Curves, k, x₀}` receives an isomorphism over `𝒞_Λ` from the image of a deformation of `X`,
@@ -304,6 +304,8 @@ theorem isSmooth_baseProjection_schemeDeformation_iff_curves :
     isSmooth_comp _ _ (isSmooth_schemeDeformationToCurvesBased B hZ X hk hdim iΛ)⟩
   have : (schemeDeformationToCurvesBased B hZ X hk hdim iΛ).toFunctor.EssSurj :=
     inferInstanceAs (schemeDeformationToCurves B hZ X hk hdim iΛ).EssSurj
-  exact isSmooth_of_essSurj_comp (schemeDeformationToCurvesBased B hZ X hk hdim iΛ) _ h
+  exact isSmooth_of_essSurj_comp
+    (isDeformationCategory_schemeDeformationCategoryProjection X).predeformation.cofibered
+    (schemeDeformationToCurvesBased B hZ X hk hdim iΛ) _ h
 
 end Deformation.Examples

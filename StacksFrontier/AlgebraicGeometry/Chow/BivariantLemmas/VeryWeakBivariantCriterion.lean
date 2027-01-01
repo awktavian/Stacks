@@ -403,11 +403,11 @@ theorem sub_gysinCycleMapAlong_sections_eq_of_familyFibreDifference (C : ChowSit
     (hni : ∀ j, ¬ Set.range (W j).subschemeι ⊆ Set.range (infinitySection q))
     (hLoc : LocallyFinite fun j ↦ ((W j).support : Set (projectiveLineProduct q)))
     (β : CycleGroup C (familyStructureMorphism q) (k + 1))
-    (hβ : ∀ x : projectiveLineProduct q, β.val x = ∑ᶠ j : J, (1 : ℤ) *
+    (hβ : ∀ x : projectiveLineProduct q, β.1 x = ∑ᶠ j : J, (1 : ℤ) *
       (cycleAssociatedToClosedSubscheme C (familyStructureMorphism q) (W j).subschemeι
-        (k + 1)).val x)
+        (k + 1)).1 x)
     (α : CycleGroup C q k)
-    (hα : ∀ x : Z, α.val x = familyFibreDifferenceCoefficient C q k W x) :
+    (hα : ∀ x : Z, α.1 x = familyFibreDifferenceCoefficient C q k W x) :
     gysinCycleMapAlong C (familyStructureMorphism q) q k
         (Stacks.Divisors.divisorSheaf (zeroSection q).ker)
         (Stacks.Divisors.divisorSheafGlobalSection (zeroSection q).ker) (zeroSection q)
@@ -430,7 +430,7 @@ theorem sub_gysinCycleMapAlong_sections_eq_of_familyFibreDifference (C : ChowSit
           cycleAssociatedToClosedSubscheme C q ((W j).comap σ).subschemeι k) ∧
       ∀ y : Z, (Function.support fun j : J ↦ (1 : ℤ) *
         (gysinCycleMapComponentAlong C (familyStructureMorphism q) q k L s σ
-          (W j) (hInt j) (hDim j)).val y).Finite := by
+          (W j) (hInt j) (hDim j)).1 y).Finite := by
     intro σ _ L _ s hker hn
     refine ⟨fun j ↦ gysinCycleMapComponentAlong_of_not_le C (familyStructureMorphism q) q k _ _ σ
       (W j) (hInt j) (hDim j) fun hle ↦ hn j ?_, fun y ↦ ?_⟩
@@ -441,19 +441,19 @@ theorem sub_gysinCycleMapAlong_sections_eq_of_familyFibreDifference (C : ChowSit
         (fun j ↦ σ.base ⁻¹' ((W j).support : Set (projectiveLineProduct q)))
         (hLoc.preimage_continuous σ.continuous)
         (fun j y' ↦ (1 : ℤ) * (gysinCycleMapComponentAlong C (familyStructureMorphism q) q k L s σ
-          (W j) (hInt j) (hDim j)).val y') (fun j y' hy' ↦ ?_) y
+          (W j) (hInt j) (hDim j)).1 y') (fun j y' hy' ↦ ?_) y
       exact support_gysinCycleMapComponentAlong_subset C (familyStructureMorphism q) q k _ _
         σ (W j) (hInt j) (hDim j) (right_ne_zero_of_mul hy')
   obtain ⟨hcomp0, hfin0⟩ := key (zeroSection q) _ _ (ker_zeroSection_eq_zeroScheme q) hn0
   obtain ⟨hcompi, hfini⟩ := key (infinitySection q) _ _ (ker_infinitySection_eq_zeroScheme q) hni
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun x ↦ ?_)
-  change (gysinCycleMapAlong C (familyStructureMorphism q) q k _ _ (zeroSection q)
+  show (gysinCycleMapAlong C (familyStructureMorphism q) q k _ _ (zeroSection q)
         (isTrivial_zeroScheme_ker_zeroSection q)
-        (zeroSection_comp_familyStructureMorphism q) (ker_zeroSection_eq_zeroScheme q) β).val x -
+        (zeroSection_comp_familyStructureMorphism q) (ker_zeroSection_eq_zeroScheme q) β).1 x -
       (gysinCycleMapAlong C (familyStructureMorphism q) q k _ _ (infinitySection q)
         (isTrivial_zeroScheme_ker_infinitySection q)
         (infinitySection_comp_familyStructureMorphism q)
-        (ker_infinitySection_eq_zeroScheme q) β).val x = α.val x
+        (ker_infinitySection_eq_zeroScheme q) β).1 x = α.1 x
   rw [gysinCycleMapAlong_apply_of_presentation C (familyStructureMorphism q) q k _ _
       (zeroSection q) (isTrivial_zeroScheme_ker_zeroSection q)
       (zeroSection_comp_familyStructureMorphism q) (ker_zeroSection_eq_zeroScheme q)

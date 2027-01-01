@@ -38,6 +38,7 @@ namespace Deformation.Artin
 universe u v w
 
 attribute [local implicit_reducible] Functor.Fiber Functor.Fiber.fiberInclusion
+attribute [local instance_reducible] CategoryTheory.Over.post
 attribute [local instance] Deformation.Artin.residueFieldAlgebra
 attribute [local instance_reducible] AlgebraicGeometry.Scheme.residueField
 attribute [local implicit_reducible] pullbackStages
@@ -74,7 +75,7 @@ private theorem preimage_open_of_subsingleton
   · rw [ite_eq_left hx]
     apply top_unique
     intro y _
-    change f y ∈ W
+    show f y ∈ W
     simpa only [Subsingleton.elim y x] using hx
   · rw [ite_eq_right hx]
     apply bot_unique
@@ -126,7 +127,7 @@ private theorem no_localRetraction_of_failed_lift
   let gSite : Z ⟶ W :=
     Over.homMk (ObjectProperty.homMk gS) (by
       apply ObjectProperty.hom_ext
-      change gS ≫ W.hom.hom = Z.hom.hom
+      show gS ≫ W.hom.hom = Z.hom.hom
       have hw : V.map jW ≫ T.hom.hom = W.hom.hom :=
         congrArg (fun f => f.hom) (Over.w jW)
       have hj : V.map jT ≫ T.hom.hom = Z.hom.hom :=
@@ -171,7 +172,7 @@ private theorem exists_smallExtension_failed_lift
     let V := AlgebraicGeometry.BigFppfOver.toScheme B S hS
     let S₀ := B.inclusion.obj (B.obj hS)
     let Λ : Type u := S₀.presheaf.stalk (Deformation.Artin.basePoint U' u₀)
-    let k : Type u := IsLocalRing.ResidueField (U'.left.toLocallyRingedSpace.presheaf.stalk u₀)
+    let k : Type u := IsLocalRing.ResidueField (U'.left.1.presheaf.stalk u₀)
     letI : Field k := inferInstance
     letI : Algebra Λ k := Deformation.Artin.residueFieldAlgebra U' u₀
     let sMap := S₀.fromSpecStalk (Deformation.Artin.basePoint U' u₀)
@@ -200,7 +201,7 @@ private theorem exists_smallExtension_failed_lift
   intro U' V S₀ Λ k sMap
   let : Field k := inferInstance
   let : Algebra Λ k := Deformation.Artin.residueFieldAlgebra U' u₀
-  have hUcontains : B.Contains (V.obj U) := U.left.property
+  have hUcontains : B.Contains (V.obj U) := U.left.2
   have hk : Cardinal.mk k ≤ (V.obj U).size :=
     AlgebraicGeometry.Space.residueField_size_le (V.obj U) u₀
   let q : F ⥤ Over S := p ⋙ Over.post B.inclusion
@@ -307,7 +308,7 @@ private theorem exists_smallExtension_failed_lift
     exact h.symm
   have hdesc (j : ℕ) (hj : j ≤ n) :
       p.map (stagesDesc j hj) =
-        eqToHom (stages n le_rfl).property ≫ gstage j hj ≫ eqToHom (stages j hj).property.symm :=
+        eqToHom (stages n le_rfl).2 ≫ gstage j hj ≫ eqToHom (stages j hj).2.symm :=
     pullbackStagesDesc_map p stage stageMap ⟨z0, hz0⟩ gstage hgn hgs j hj
   let fSite := @artinianLocalAlgOverMap.{u} B S hS Λ inferInstance sMap k
     inferInstance (Deformation.Artin.residueFieldAlgebra U' u₀) A₁ A hA₁site hAsite f
@@ -340,13 +341,13 @@ private theorem exists_smallExtension_failed_lift
   have hm0map : p.map m0 = eqToHom hz0 ≫ stage0Iso.hom ≫ eqToHom hzB.symm := by
     let : p.IsHomLift stage0Iso.hom m0 := hm0
     exact IsHomLift.fac' p stage0Iso.hom m0
-  let gn : p.obj (stages n le_rfl).val ⟶ p.obj y :=
-    eqToHom (stages n le_rfl).property ≫ stageNIso.hom ≫ eqToHom hyA.symm
+  let gn : p.obj (stages n le_rfl).1 ⟶ p.obj y :=
+    eqToHom (stages n le_rfl).2 ≫ stageNIso.hom ≫ eqToHom hyA.symm
   have hnbase : gn ≫ p.map i = p.map (stagesDesc 0 (Nat.zero_le n) ≫ m0) := by
     rw [p.map_comp, hdesc, hm0map, hiSite]
     dsimp only [gn]
     simpa [Category.assoc] using congrArg
-      (fun t => eqToHom (stages n le_rfl).property ≫ t ≫ eqToHom hzB.symm) htotal
+      (fun t => eqToHom (stages n le_rfl).2 ≫ t ≫ eqToHom hzB.symm) htotal
   obtain ⟨mN, ⟨hmNmap, hmNcomp⟩, _⟩ := hp.unique_lift i
     (stagesDesc 0 (Nat.zero_le n) ≫ m0) gn hnbase
   have : IsIso (p.map mN) := by rw [hmNmap]; dsimp only [gn]; infer_instance
@@ -355,7 +356,7 @@ private theorem exists_smallExtension_failed_lift
   have : IsIso mN := Functor.IsStronglyCartesian.isIso_of_base_isIso p (p.map mN) mN
   have : IsIso m0 := hIso0
   let aN := mN ≫ a
-  have hbad0 : ¬ ∃ b : (stages 0 (Nat.zero_le n)).val ⟶ x,
+  have hbad0 : ¬ ∃ b : (stages 0 (Nat.zero_le n)).1 ⟶ x,
       stagesDesc 0 (Nat.zero_le n) ≫ b = aN := by
     rintro ⟨b, hb⟩
     apply hnoLift (inv m0 ≫ b)
@@ -373,21 +374,21 @@ private theorem exists_smallExtension_failed_lift
   let smallF : smallB ⟶ smallA := chain.map' j (j + 1)
   have hsmallF : InfinitesimalLifting.IsSmallExtension
       (CommRingCat.ofHom smallF.hom.toRingHom) := hsmall j hj
-  let smallY := (stages (j + 1) (Nat.succ_le_of_lt hj)).val
-  let smallZ := (stages j (Nat.le_of_lt hj)).val
+  let smallY := (stages (j + 1) (Nat.succ_le_of_lt hj)).1
+  let smallZ := (stages j (Nat.le_of_lt hj)).1
   let smallI : smallY ⟶ smallZ := pullbackStageArrow p stage stageMap ⟨z0, hz0⟩ j hj
   have hsmallI : p.IsHomLift (stageMap j hj) smallI :=
     pullbackStageArrow_isHomLift p stage stageMap ⟨z0, hz0⟩ j hj
   let smallASite := stage (j + 1) (Nat.succ_le_of_lt hj)
   let smallBSite := stage j (Nat.le_of_lt hj)
   let aSite : smallASite ⟶ U :=
-    eqToHom (stages (j + 1) (Nat.succ_le_of_lt hj)).property.symm ≫ p.map aSmall ≫ eqToHom hx
+    eqToHom (stages (j + 1) (Nat.succ_le_of_lt hj)).2.symm ≫ p.map aSmall ≫ eqToHom hx
   let φ : Spec (.of smallA.carrier) ⟶ V.obj U := V.map aSite
   let ψ : Spec (.of A.carrier) ⟶ V.obj U :=
     V.map (eqToHom hyA.symm ≫ p.map a ≫ eqToHom hx)
   have hnorm : gstage (j + 1) (Nat.succ_le_of_lt hj) ≫ aSite =
       stageNIso.hom ≫ eqToHom hyA.symm ≫ p.map a ≫ eqToHom hx := by
-    have hh := congrArg (fun t => eqToHom (stages n le_rfl).property.symm ≫
+    have hh := congrArg (fun t => eqToHom (stages n le_rfl).2.symm ≫
       p.map t ≫ eqToHom hx) haSmall
     dsimp only [aN] at hh
     rw [p.map_comp, hdesc, p.map_comp, hmNmap] at hh
@@ -417,7 +418,7 @@ private theorem exists_smallExtension_failed_lift
     exact hh.trans hψ
   exact ⟨smallA, smallB, smallF, hsmallF, hchainSite (j + 1) (Nat.succ_le_of_lt hj),
     hchainSite j (Nat.le_of_lt hj), smallY, smallZ,
-    (stages (j + 1) (Nat.succ_le_of_lt hj)).property, (stages j (Nat.le_of_lt hj)).property,
+    (stages (j + 1) (Nat.succ_le_of_lt hj)).2, (stages j (Nat.le_of_lt hj)).2,
     smallI, hsmallI, aSmall, hbadSmall, hresidueA⟩
 
 /-- The map `W ⟶ Spec (Γ(W, ⊤) ×_A B')` induced by a small extension `B' ⟶ A` is a first order
@@ -478,7 +479,7 @@ private theorem nonversalThickeningKernel
       obtain ⟨b, hb⟩ := IsLocalRing.residue_surjective z
       obtain ⟨a, ha⟩ := iS.stalkMap_surjective u₀ b
       refine ⟨IsLocalRing.residue _ a, ?_⟩
-      change IsLocalRing.ResidueField.map (iS.stalkMap u₀).hom
+      show IsLocalRing.ResidueField.map (iS.stalkMap u₀).hom
         (IsLocalRing.residue _ a) = _
       rw [IsLocalRing.ResidueField.map_residue, ha, hb]
   let residueP : P.pt ⟶ CommRingCat.of k :=
@@ -510,7 +511,7 @@ private theorem nonversalThickeningKernel
   have hηker (a : P.pt) :
       (G.map η).hom (eP.hom.hom a) = 0 ↔ P.fst.hom a = 0 := by
     rw [hη]
-    change ((Spec.map P.fst).appTop ≫ W.isoSpec.hom.appTop).hom
+    show ((Spec.map P.fst).appTop ≫ W.isoSpec.hom.appTop).hom
       ((Scheme.ΓSpecIso P.pt).inv.hom a) = 0 ↔ _
     rw [CommRingCat.comp_apply]
     have : IsIso W.isoSpec.hom.appTop :=
@@ -521,7 +522,7 @@ private theorem nonversalThickeningKernel
         P.fst.hom a = 0 := by
       rw [← CommRingCat.comp_apply, ← Scheme.ΓSpecIso_inv_naturality]
       rw [CommRingCat.comp_apply]
-      change (ConcreteCategory.hom (Scheme.ΓSpecIso Γ(W, ⊤)).inv
+      show (ConcreteCategory.hom (Scheme.ΓSpecIso Γ(W, ⊤)).inv
         (P.fst.hom a) = 0) ↔ P.fst.hom a = 0
       constructor
       · intro h
@@ -538,17 +539,17 @@ private theorem nonversalThickeningKernel
       rw [hfirst.mpr h, map_zero]
   let eJ : (G.map η).hom.ker ≃ₗ[P.pt] RingHom.ker P.fst.hom := by
     let fJ : (G.map η).hom.ker →ₗ[P.pt] RingHom.ker P.fst.hom := {
-      toFun := fun z => ⟨eP.inv.hom z.val, by
-        apply (hηker (eP.inv.hom z.val)).mp
+      toFun := fun z => ⟨eP.inv.hom z.1, by
+        apply (hηker (eP.inv.hom z.1)).mp
         simp⟩
       map_add' := by
         intro z z'
         apply Subtype.ext
-        exact map_add eP.inv.hom z.val z'.val
+        exact map_add eP.inv.hom z.1 z'.1
       map_smul' := by
         intro c z
         apply Subtype.ext
-        exact map_smul eP.inv.hom c z.val }
+        exact map_smul eP.inv.hom c z.1 }
     apply LinearEquiv.ofBijective fJ
     constructor
     · intro z z' h
@@ -556,10 +557,10 @@ private theorem nonversalThickeningKernel
       apply (ConcreteCategory.bijective_of_isIso eP.inv).1
       exact congrArg Subtype.val h
     · intro z
-      refine ⟨⟨eP.hom.hom z.val, ?_⟩, ?_⟩
-      · exact (hηker z.val).mpr z.property
+      refine ⟨⟨eP.hom.hom z.1, ?_⟩, ?_⟩
+      · exact (hηker z.1).mpr z.2
       · apply Subtype.ext
-        exact eP.hom_inv_id_apply z.val
+        exact eP.hom_inv_id_apply z.1
   let eK : G.obj (kernel η) ≅
       ModuleCat.of P.pt (RingHom.ker P.fst.hom) :=
     eΓ ≪≫ ModuleCat.kernelIsoKer (G.map η) ≪≫ eJ.toModuleIso
@@ -661,11 +662,11 @@ public theorem exists_firstOrderThickening_without_localRetraction
   let V := AlgebraicGeometry.BigFppfOver.toScheme B S hS
   let S₀ := B.inclusion.obj (B.obj hS)
   let Λ : Type u := S₀.presheaf.stalk (Deformation.Artin.basePoint U' u₀)
-  let k : Type u := IsLocalRing.ResidueField (U'.left.toLocallyRingedSpace.presheaf.stalk u₀)
+  let k : Type u := IsLocalRing.ResidueField (U'.left.1.presheaf.stalk u₀)
   let : Field k := inferInstance
   let : Algebra Λ k := Deformation.Artin.residueFieldAlgebra U' u₀
   let sMap := S₀.fromSpecStalk (Deformation.Artin.basePoint U' u₀)
-  have hUcontains : B.Contains (V.obj U) := U.left.property
+  have hUcontains : B.Contains (V.obj U) := U.left.2
   let : p.IsFibered := hp.isFibered
   obtain ⟨smallA, smallB, smallF, hsmallF, hAs, hBs, smallY, smallZ, hY, hZ,
     smallI, hsmallI, aSmall, hbadSmall, hresidueA⟩ :=
@@ -700,9 +701,9 @@ public theorem exists_firstOrderThickening_without_localRetraction
   have hpush : IsPushout (Spec.map fRing) φ jS iS :=
     affineSpec_pullbackCone_isPushout φRing fRing hsmallF.2.2.2.2.1 φ hφ
   have hcommBase : φ ≫ U.hom.hom = Spec.map fRing ≫ smallBSite.hom.hom := by
-    change (aSite.left.hom ≫ U.hom.hom) =
+    show (aSite.left.hom ≫ U.hom.hom) =
       fArrow.left.hom ≫ smallBSite.hom.hom
-    change (aSite.left ≫ U.hom).hom = (fArrow.left ≫ smallBSite.hom).hom
+    show (aSite.left ≫ U.hom).hom = (fArrow.left ≫ smallBSite.hom).hom
     rw [Over.w aSite, Over.w fArrow]
   let tS : TS ⟶ S := hpush.desc smallBSite.hom.hom U.hom.hom hcommBase.symm
   have hjS : jS ≫ tS = smallBSite.hom.hom :=
@@ -772,18 +773,18 @@ public theorem exists_firstOrderThickening_without_localRetraction
     simpa only [Scheme.Hom.comp_apply, hpointA] using hh
   have : p.IsHomLift iT rT := hrT
   have : p.IsHomLift jT sT := hsT
-  have hrTmap : p.map rT = eqToHom hx ≫ iT ≫ eqToHom yT.property.symm :=
+  have hrTmap : p.map rT = eqToHom hx ≫ iT ≫ eqToHom yT.2.symm :=
     IsHomLift.fac' p iT rT
   have hsTmap : p.map sT = eqToHom hZ ≫
-      jT ≫ eqToHom yT.property.symm := IsHomLift.fac' p jT sT
+      jT ≫ eqToHom yT.2.symm := IsHomLift.fac' p jT sT
   have hnoRet := no_localRetraction_of_failed_lift B S hS p hp iT jT hx
-    hZ yT.property smallI aSmall hbadSmall rT sT hglue
+    hZ yT.2 smallI aSmall hbadSmall rT sT hglue
     hrTmap hsTmap u₀ hjPoint
   have hEpi : Epi (SheafOfModules.unitToPushforwardObjUnit (V.map iT).toRingCatSheafHom) := by
     have hc := ((Stacks.AlgebraicGeometry.ClosedImmersionTFAE.closedImmersion_tfae
       (V.map iT)).out 1 4).mp hthick.1
     exact hc.2
-  refine ⟨T, iT, yT.val, yT.property, rT, hrTmap, hthick, hEpi, ?_, hnoRet⟩
+  refine ⟨T, iT, yT.1, yT.2, rT, hrTmap, hthick, hEpi, ?_, hnoRet⟩
   exact @nonversalThickeningKernel.{u} (V.obj U) inferInstance u₀ Λ inferInstance
     (Deformation.Artin.residueFieldAlgebra U' u₀) smallB smallA smallF hsmallF φRing
     (by rw [hφ]; exact hresidueA)

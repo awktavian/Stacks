@@ -309,7 +309,7 @@ private lemma exists_hasMap_forall_exists_mul_aeval_eq (R : Type u) [CommRing R]
     (algebraMap T (Localization.Away f₀) y)
   refine ⟨p₁ * P.P.g ^ m, p₂ * P.P.g ^ k, ?_, ?_⟩
   · rw [map_mul, map_pow, ← himg hp₁]
-    exact (((IsLocalization.AtPrime.isUnit_to_map_iff S q (s : T)).mpr s.property).mul
+    exact (((IsLocalization.AtPrime.isUnit_to_map_iff S q (s : T)).mpr s.2).mul
       (hmap.2.pow k)).mul (hmap.2.pow m)
   · rw [map_mul, map_mul, map_pow, map_pow, ← himg hp₁, ← himg hp₂, ← hy]
     ring

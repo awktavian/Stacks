@@ -64,7 +64,8 @@ open Stacks.AlgebraicGeometry.RelativeProjTwists
 
 namespace Stacks.AlgebraicGeometry.ChartCocycleRigidity
 
-attribute [local implicit_reducible] AlgebraicGeometry.Proj
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 universe u
 
@@ -100,16 +101,16 @@ public def IsLegDegreeSection (W U : S.Opens) (h : W ≤ U) (hW : IsAffineOpen W
     (restrictTwistIso A W U h hW hU (k : ℤ)).hom.val.app (op ⊤)
         ((twistingSheaf (A.grading U) (k : ℤ)).val.map (homOfLE le_top).op
           (degreeSection (A.grading U) k c)) =
-      degreeSection (A.grading W) k ⟨A.res h c, (A.res h).map_mem c.property⟩
+      degreeSection (A.grading W) k ⟨A.res h c, (A.res h).map_mem c.2⟩
 
 /-- Restriction of homogeneous elements of degree `k` along a chain `W ≤ W' ≤ U` of opens
 composes: restricting from `U` to `W'` and then to `W` agrees with restricting from `U` to `W`. -/
 public theorem res_res_subtype (W W' U : S.Opens) (hWW' : W ≤ W') (hW'U : W' ≤ U)
     (hWU : W ≤ U) (k : ℕ) (c : (A.grading U) k) :
-    (⟨A.res hWW' (A.res hW'U c), (A.res hWW').map_mem ((A.res hW'U).map_mem c.property)⟩ :
-        (A.grading W) k) = ⟨A.res hWU c, (A.res hWU).map_mem c.property⟩ := by
+    (⟨A.res hWW' (A.res hW'U c), (A.res hWW').map_mem ((A.res hW'U).map_mem c.2)⟩ :
+        (A.grading W) k) = ⟨A.res hWU c, (A.res hWU).map_mem c.2⟩ := by
   apply Subtype.ext
-  change (A.resRingHom hWW') ((A.resRingHom hW'U) (c : A.sectionRing U)) =
+  show (A.resRingHom hWW') ((A.resRingHom hW'U) (c : A.sectionRing U)) =
     (A.resRingHom (hWW'.trans hW'U)) (c : A.sectionRing U)
   rw [A.resRingHom_comp hWW' hW'U]
   rfl

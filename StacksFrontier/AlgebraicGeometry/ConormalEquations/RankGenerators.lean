@@ -93,8 +93,9 @@ theorem Ideal.eq_span_of_span_range_toCotangent_eq_top {R : Type u} [CommRing R]
     rw [pow_two, Ideal.smul_eq_mul]
     exact Ideal.mul_mono hIm le_rfl
   refine le_antisymm ?_ (Ideal.span_le.mpr ?_)
-  · refine Submodule.le_of_le_smul_of_le_jacobson
-      (I := IsLocalRing.maximalIdeal R) hfg (IsLocalRing.ringJacobson_eq_maximalIdeal R).ge
+  · refine Submodule.le_of_le_smul_of_le_jacobson_bot
+      (I := IsLocalRing.maximalIdeal R) hfg
+      (le_of_eq (IsLocalRing.jacobson_eq_maximalIdeal (⊥ : Ideal R) bot_ne_top).symm)
       fun a ha => ?_
     have hmem : I.toCotangent ⟨a, ha⟩ ∈ Submodule.span R
         (Set.range fun b => I.toCotangent (f b)) := by
@@ -116,7 +117,7 @@ theorem Ideal.eq_span_of_span_range_toCotangent_eq_top {R : Type u} [CommRing R]
     exact Submodule.sum_mem _ fun b _ =>
       Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨b, rfl⟩)
   · rintro _ ⟨b, rfl⟩
-    exact (f b).property
+    exact (f b).2
 
 namespace Stacks.AlgebraicGeometry.ConormalEquations
 
@@ -232,7 +233,7 @@ theorem cotangentStalk_smul_eq
     (r : ToType (i.coborderRange.toScheme.presheaf.stalk (i.liftCoborder.base z)))
     (m : (RingHom.ker (i.liftCoborder.stalkMap z).hom).Cotangent) :
     (i.liftCoborder.stalkMap z).hom r • m = r • m := by
-  change (RingHom.quotientKerEquivOfSurjective
+  show (RingHom.quotientKerEquivOfSurjective
     (i.liftCoborder.stalkMap_surjective z)).symm
       ((i.liftCoborder.stalkMap z).hom r) • m = r • m
   rw [RingHom.quotientKerEquivOfSurjective_symm_apply, ← Ideal.Quotient.algebraMap_eq,

@@ -228,7 +228,7 @@ private theorem nonempty_ringEquiv_localization_quotient {R : Type*} [CommRing R
   have hloc : IsLocalization (Algebra.algebraMapSubmonoid (R ⧸ I) p.primeCompl) (A ⧸ J) :=
     IsLocalization.of_surjective p.primeCompl A π Ideal.Quotient.mk_surjective
       (Ideal.Quotient.mk J) Ideal.Quotient.mk_surjective rfl (fun a ha => by
-        change a ∈ (RingHom.ker π).map (algebraMap R A)
+        show a ∈ (RingHom.ker π).map (algebraMap R A)
         rw [show RingHom.ker π = I from Ideal.mk_ker]
         exact Ideal.Quotient.eq_zero_iff_mem.mp ha)
   have hsub : Algebra.algebraMapSubmonoid (R ⧸ I) p.primeCompl = q.primeCompl := by
@@ -258,7 +258,7 @@ public theorem isRegularRing_quotient_span_singleton_of_isUnit_derivation
   have : p.IsPrime := Ideal.IsPrime.comap π
   let x : A := algebraMap R A f
   have hf : f ∈ p := by
-    change π f ∈ q
+    show π f ∈ q
     rw [Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_span_singleton_self f)]
     exact q.zero_mem
   have hx : x ∈ maximalIdeal A := by
@@ -306,12 +306,12 @@ private noncomputable def derivationCotangent
         change Ideal.Quotient.mk _ (D (a * (x : R))) =
           Ideal.Quotient.mk _ a * Ideal.Quotient.mk _ (D x)
         rw [D.leibniz, smul_eq_mul, smul_eq_mul, map_add, map_mul, map_mul,
-          Ideal.Quotient.eq_zero_iff_mem.mpr x.property, zero_mul, add_zero] }
+          Ideal.Quotient.eq_zero_iff_mem.mpr x.2, zero_mul, add_zero] }
   let g' : CotangentSpace R →ₗ[R] R ⧸ maximalIdeal R := Ideal.Cotangent.lift g fun x y => by
     change Ideal.Quotient.mk _ (D ((x : R) * y)) = 0
     rw [D.leibniz, smul_eq_mul, smul_eq_mul, map_add, map_mul, map_mul,
-      Ideal.Quotient.eq_zero_iff_mem.mpr x.property,
-      Ideal.Quotient.eq_zero_iff_mem.mpr y.property]
+      Ideal.Quotient.eq_zero_iff_mem.mpr x.2,
+      Ideal.Quotient.eq_zero_iff_mem.mpr y.2]
     simp
   exact g'.extendScalarsOfSurjective Ideal.Quotient.mk_surjective
 
@@ -368,7 +368,7 @@ public theorem isRegularLocalRing_quotient_span_range_and_isRegular_of_isUnit_de
     have h3 := congrArg (Submodule.map (maximalIdeal R).subtype) hS
     rw [Submodule.map_span, Submodule.map_top, Submodule.range_subtype, Set.image_union,
       ← Set.range_comp, ← Set.range_comp, Ideal.submodule_span_eq] at h3
-    change Ideal.span {r : R | r ∈ xs} = maximalIdeal R
+    show Ideal.span {r : R | r ∈ xs} = maximalIdeal R
     rw [show {r : R | r ∈ xs} = Set.range ((maximalIdeal R).subtype ∘ fm) ∪
         Set.range ((maximalIdeal R).subtype ∘ y) by
       ext r
@@ -414,7 +414,7 @@ public theorem isRegularRing_quotient_polynomial_sub_C_of_isUnit_derivation
     (p.map (algebraMap ℤ R) - Polynomial.C f) (mapCoeffsDerivation D)
   have hp : mapCoeffsDerivation D (p.map (algebraMap ℤ R)) = 0 := by
     ext n
-    change D ((p.map (algebraMap ℤ R)).coeff n) = 0
+    show D ((p.map (algebraMap ℤ R)).coeff n) = 0
     simp
   have hf : mapCoeffsDerivation D (Polynomial.C f) = Polynomial.C (D f) := by
     ext n
@@ -475,10 +475,10 @@ private theorem exists_derivation_of_range
     map_add' := fun x y => hi (by simp only [map_add, hd])
     map_smul' := fun n x => hi (by simp only [map_zsmul, hd, RingHom.id_apply, D.map_smul])
     map_one_eq_zero' := hi (by
-      change algebraMap B K (d 1) = algebraMap B K 0
+      show algebraMap B K (d 1) = algebraMap B K 0
       rw [hd, D.map_one_eq_zero, map_zero])
     leibniz' := fun x y => hi (by
-      change algebraMap B K (d (x * y)) = algebraMap B K (x * d y + y * d x)
+      show algebraMap B K (d (x * y)) = algebraMap B K (x * d y + y * d x)
       simp only [map_add, map_mul, hd, D.leibniz, Algebra.smul_def])
     }, hd⟩
 
@@ -495,7 +495,7 @@ private theorem exists_derivation_apply_ne_zero_of_finiteType
   obtain ⟨d, hd⟩ := exists_derivation_of_range (g • D.restrictScalars ℤ) h'
   refine ⟨d, fun hz => ?_⟩
   have hgf := hd f
-  simp only [hz, map_zero, smul_apply, Derivation.restrictScalars_apply,
+  simp only [hz, map_zero, Derivation.smul_apply, Derivation.restrictScalars_apply,
     Algebra.smul_def] at hgf
   exact (mul_ne_zero
     ((map_ne_zero_iff (algebraMap B K) (IsFractionRing.injective B K)).2 hg) hf) hgf.symm
@@ -576,12 +576,12 @@ private theorem exists_derivation_apply_ne_zero_of_finite_extension
     intro i j
     obtain ⟨k, hk⟩ := hdir i j
     refine ⟨k, le_inf ?_ ?_⟩
-    · change S k ≤ S i
+    · show S k ≤ S i
       refine sup_le le_sup_left ?_
       rintro _ ⟨x, hx, rfl⟩
       exact (show (F i).toSubfield.map (algebraMap K L) ≤ S i from le_sup_right)
         ⟨x, (hk hx).1, rfl⟩
-    · change S k ≤ S j
+    · show S k ≤ S j
       refine sup_le le_sup_left ?_
       rintro _ ⟨x, hx, rfl⟩
       exact (show (F j).toSubfield.map (algebraMap K L) ≤ S j from le_sup_right)
@@ -619,7 +619,7 @@ private theorem exists_derivation_apply_ne_zero_of_subring_family
     .trans (inferInstance : Algebra.FiniteType (S i) A) inferInstance
   refine exists_derivation_apply_ne_zero_of_vanishes (A := S i) D ?_ f hDf
   intro a
-  change D (algebraMap B L (algebraMap A B (a : A))) = 0
+  show D (algebraMap B L (algebraMap A B (a : A))) = 0
   rw [← IsScalarTower.algebraMap_apply A B L, IsScalarTower.algebraMap_apply A K L]
   exact hD _ (hmem i a a.property)
 
@@ -730,7 +730,7 @@ private theorem exists_derivation_apply_ne_zero_of_finiteType_powerSeries
   have : IsScalarTower A B L := .of_algebraMap_eq fun _ => rfl
   have : IsScalarTower A S L := .of_algebraMap_eq fun _ => rfl
   have : IsScalarTower R A B := .of_algebraMap_eq fun r => by
-    change algebraMap R B r = S.val (MvPolynomial.aeval y (MvPolynomial.C r))
+    show algebraMap R B r = S.val (MvPolynomial.aeval y (MvPolynomial.C r))
     simp
   have : Algebra.FiniteType A B := .of_restrictScalars_finiteType R A B
   have : Module.Finite A S := hfin
@@ -876,7 +876,7 @@ private theorem isJ0_of_finite_of_isSeparable_fractionRing
   let := hsep
   have : Algebra.FormallyEtale (FractionRing A) (FractionRing B) :=
     Algebra.FormallyEtale.of_isSeparable _ _
-  exact (Algebra.FormallySmooth.iff_isTranscendentalSeparable _ _).mp inferInstance
+  exact (Algebra.FormallySmooth.iff_isSeparableExtension _ _).mp inferInstance
 
 /-- In characteristic zero the finite regular subring has separable fraction field extension. -/
 private theorem isJ0_of_isPrecomplete_maximalIdeal_of_charZero
@@ -1083,7 +1083,7 @@ private theorem isJ0_of_adjoin_eq_top
   let : Algebra Bf Sf :=
     (IsLocalization.Away.map Bf Sf (algebraMap B S) f).toAlgebra
   have : IsScalarTower B Bf Sf := IsScalarTower.of_algebraMap_eq' (by
-    change (algebraMap S Sf).comp (algebraMap B S) =
+    show (algebraMap S Sf).comp (algebraMap B S) =
       (IsLocalization.Away.map Bf Sf (algebraMap B S) f).comp (algebraMap B Bf)
     exact (IsLocalization.map_comp _).symm)
   have : FaithfulSMul B Sf :=
@@ -1204,7 +1204,7 @@ private lemma isJ0_of_finite_primeSpectrum (R : Type*) [CommRing R] [IsDomain R]
     exact Set.mem_singleton_iff.mpr (PrimeSpectrum.ext (le_bot_iff.mp hxp))
   refine ⟨{p}, hp, Set.singleton_nonempty p, ?_⟩
   rintro _ rfl
-  change IsRegularLocalRing (Localization.AtPrime (⊥ : Ideal R))
+  show IsRegularLocalRing (Localization.AtPrime (⊥ : Ideal R))
   have : IsFractionRing R (Localization.AtPrime (⊥ : Ideal R)) := by
     simpa [Ideal.primeCompl_bot] using
       (inferInstance : IsLocalization (⊥ : Ideal R).primeCompl
@@ -1246,7 +1246,7 @@ the form a scheme of dimension one needs: the section ring of an affine open of 
 one-dimensional scheme has Krull dimension *at most* one, and may well have dimension zero. -/
 public lemma isJ2_of_isNagataRing_of_krullDimLE_one (R : Type u) [CommRing R]
     (hR : IsNagataRing R) [Ring.KrullDimLE 1 R] : IsJ2 R := by
-  have : IsNoetherianRing R := hR.isNoetherianRing
+  have : IsNoetherianRing R := hR.1
   apply ((isJ2_tfae R).out 4 1).mp
   intro p L _ _ _ _
   let : Algebra R L := ((algebraMap p.asIdeal.ResidueField L).comp
@@ -1258,12 +1258,12 @@ public lemma isJ2_of_isNagataRing_of_krullDimLE_one (R : Type u) [CommRing R]
   have : IsScalarTower R A L := by
     apply IsScalarTower.of_algebraMap_eq
     intro r
-    change (algebraMap K L) ((algebraMap R K) r) =
+    show (algebraMap K L) ((algebraMap R K) r) =
       (algebraMap K L) ((algebraMap A K) ((algebraMap R A) r))
     rw [IsScalarTower.algebraMap_apply R A K]
   let B := integralClosure A L
   have : Module.Finite A B :=
-    module_finite_integralClosure_of_isJapaneseRing (hR.isJapaneseRing_quotient p.asIdeal) K L
+    module_finite_integralClosure_of_isJapaneseRing (hR.2 p.asIdeal) K L
   have : IsNoetherianRing B := IsNoetherianRing.of_finite A B
   have : Ring.KrullDimLE 1 A := Ring.krullDimLE_iff.mpr
     ((ringKrullDim_quotient_le p.asIdeal).trans (Ring.krullDimLE_iff.mp ‹Ring.KrullDimLE 1 R›))
@@ -1273,11 +1273,11 @@ public lemma isJ2_of_isNagataRing_of_krullDimLE_one (R : Type u) [CommRing R]
   have : IsDedekindDomain B := {}
   let C : Subalgebra R L := B.restrictScalars R
   refine ⟨C, ?_, ?_, ?_⟩
-  · change Module.Finite R B
+  · show Module.Finite R B
     exact Module.Finite.trans A B
-  · change IsJ0 B
+  · show IsJ0 B
     exact isJ0_of_isRegularRing_07pj B
-  · change IsFractionRing B L
+  · show IsFractionRing B L
     exact integralClosure.isFractionRing_of_finite_extension K L
 
 @[ega "IV 6.12.6" "clause (i), affine case",
@@ -1309,7 +1309,7 @@ private lemma isJ2_of_isDedekindDomain_of_charZero (R : Type u) [CommRing R]
     apply IsFractionRing.of_ringEquiv_left f.toRingEquiv
     intro x
     obtain ⟨r, rfl⟩ := f.symm.surjective x
-    change (algebraMap C L) (f.symm r) = (algebraMap R L) (f (f.symm r))
+    show (algebraMap C L) (f.symm r) = (algebraMap R L) (f (f.symm r))
     rw [f.apply_symm_apply]
     rfl
   · have : p.asIdeal.IsMaximal := p.isPrime.isMaximal hp
@@ -1378,13 +1378,13 @@ private lemma isJ2_of_isPrecomplete_maximalIdeal (R : Type u) [CommRing R]
 public lemma isJ1_of_ringEquiv {R S : Type*} [CommRing R] [CommRing S]
     (e : R ≃+* S) (h : IsJ1 R) : IsJ1 S := by
   have hopen := h.preimage (PrimeSpectrum.continuous_comap e.toRingHom)
-  change IsOpen {p : PrimeSpectrum S | IsRegularLocalRing (Localization.AtPrime p.asIdeal)}
+  show IsOpen {p : PrimeSpectrum S | IsRegularLocalRing (Localization.AtPrime p.asIdeal)}
   convert hopen using 1
   ext p
   let f := IsLocalization.ringEquivOfRingEquiv
     (Localization.AtPrime (p.asIdeal.comap e)) (Localization.AtPrime p.asIdeal)
     e (e.map_primeCompl_comap_eq p.asIdeal)
-  change IsRegularLocalRing (Localization.AtPrime p.asIdeal) ↔
+  show IsRegularLocalRing (Localization.AtPrime p.asIdeal) ↔
     IsRegularLocalRing (Localization.AtPrime (p.asIdeal.comap e))
   exact ⟨fun _ => IsRegularLocalRing.of_ringEquiv f.symm,
     fun _ => IsRegularLocalRing.of_ringEquiv f⟩

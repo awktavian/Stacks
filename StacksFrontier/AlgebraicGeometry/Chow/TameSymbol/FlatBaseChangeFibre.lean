@@ -72,11 +72,12 @@ theorem tensorQuotientEquiv_comp_baseChange (π x : C) :
     (Ideal.span {π})
   set e := Algebra.TensorProduct.tensorQuotientEquiv (R := A) A' C A' (Ideal.span {π})
   refine LinearMap.ext fun t ↦ ?_
-  induction t using TensorProduct.inductionOn with
+  induction t using TensorProduct.induction_on with
+  | zero => simp
   | add a b ha hb => simpa only [map_add] using congrArg₂ (· + ·) ha hb
   | tmul s y =>
     obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective y
-    change e (s ⊗ₜ[A] (Ideal.Quotient.mk (Ideal.span {π}) x *
+    show e (s ⊗ₜ[A] (Ideal.Quotient.mk (Ideal.span {π}) x *
         Ideal.Quotient.mk (Ideal.span {π}) b)) =
       Ideal.Quotient.mk I (Algebra.TensorProduct.includeRight x) *
         e (s ⊗ₜ[A] Ideal.Quotient.mk (Ideal.span {π}) b)
@@ -147,10 +148,7 @@ omit [IsLocalRing A'] [IsLocalHom (algebraMap A A')] in
 /-- The map `A' ⊗_A B → V` is compatible with the structure maps from `A'`. -/
 theorem fibreMap_algebraMap (x : A') :
     fibreMap A' P q (algebraMap A' (A' ⊗[A] B) x) = algebraMap A' (FibreRing A' P q) x := by
-  change Ideal.Quotient.mk _ (toTensorLocalization (A := A) A' q (algebraMap A' (A' ⊗[A] B) x)) =
-    Ideal.Quotient.mk _ (algebraMap A' (A' ⊗[A] Localization.AtPrime q) x)
-  rw [Algebra.TensorProduct.algebraMap_apply, Algebra.TensorProduct.algebraMap_apply,
-    toTensorLocalization, Algebra.TensorProduct.map_tmul, map_one]
+  simp [fibreMap, toTensorLocalization, Algebra.TensorProduct.algebraMap_apply]
   rfl
 
 omit [IsLocalRing A'] [IsLocalHom (algebraMap A A')] in
@@ -171,12 +169,13 @@ theorem comap_fibreMap_isMaximal (hV : IsFiniteLength A' (FibreRing A' P q))
   let := P.finite
   have : IsNoetherian A' (FibreRing A' P q) :=
     (isFiniteLength_iff_isNoetherian_isArtinian.mp hV).1
-  apply Ideal.isMaximal_of_isIntegral_of_isMaximal_under (R := A')
-  have heq : (p.comap (fibreMap A' P q)).under A' = p.under A' := by
+  apply Ideal.isMaximal_of_isIntegral_of_isMaximal_comap (R := A')
+  have heq : (p.comap (fibreMap A' P q)).comap (algebraMap A' (A' ⊗[A] B)) =
+      p.comap (algebraMap A' (FibreRing A' P q)) := by
     ext x
-    simp only [Ideal.under, Ideal.mem_comap, fibreMap_algebraMap]
+    simp only [Ideal.mem_comap, fibreMap_algebraMap]
   rw [heq]
-  exact Ideal.isMaximal_under_of_isIntegral_of_isMaximal p
+  exact Ideal.isMaximal_comap_of_isIntegral_of_isMaximal p
 
 /-- The maximal ideal of `A' ⊗_A B` under a maximal ideal of `V` lies over `𝔮`. -/
 theorem underIdeal_comap_fibreMap (hV : IsFiniteLength A' (FibreRing A' P q))
@@ -247,7 +246,7 @@ theorem fibrePoint_injective (hV : IsFiniteLength A' (FibreRing A' P q)) :
   have : IsLocalization N L := isLocalization_tensorLocalization
   intro p p' hp
   have hT : p.asIdeal.comap (fibreMap A' P q) = p'.asIdeal.comap (fibreMap A' P q) :=
-    congrArg (fun t ↦ t.val.asIdeal) hp
+    congrArg (fun t ↦ t.1.asIdeal) hp
   have hL : p.asIdeal.comap (Ideal.Quotient.mk I) = p'.asIdeal.comap (Ideal.Quotient.mk I) := by
     rw [← IsLocalization.map_under N L (p.asIdeal.comap (Ideal.Quotient.mk I)),
       ← IsLocalization.map_under N L (p'.asIdeal.comap (Ideal.Quotient.mk I))]
@@ -278,15 +277,15 @@ theorem fibrePoint_surjective (hV : IsFiniteLength A' (FibreRing A' P q))
     (Algebra.TensorProduct.includeRight (R := A) (A := A') (B := Localization.AtPrime q))
   have hJunder : J.comap (algebraMap B (Localization.AtPrime q)) = q := by
     ext b
-    change algebraMap (A' ⊗[A] B) L (Algebra.TensorProduct.includeRight b) ∈ QL ↔ _
+    show algebraMap (A' ⊗[A] B) L (Algebra.TensorProduct.includeRight b) ∈ QL ↔ _
     rw [← Ideal.mem_comap, hQLunder]
     exact Iff.of_eq (congrArg (b ∈ ·) hQTq)
   have hJ : J = maximalIdeal (Localization.AtPrime q) :=
     (Localization.AtPrime.eq_maximalIdeal_iff_under_eq).mp hJunder
   have hIQL : I ≤ QL := by
-    change Ideal.map _ _ ≤ QL
+    show Ideal.map _ _ ≤ QL
     rw [Ideal.map_le_iff_le_comap, Ideal.span_le, Set.singleton_subset_iff]
-    change P.parameter q ∈ J
+    show P.parameter q ∈ J
     rw [hJ]
     exact P.parameter_mem_maximal hnot q
   set PV : Ideal (FibreRing A' P q) := QL.map (Ideal.Quotient.mk I)
@@ -296,7 +295,7 @@ theorem fibrePoint_surjective (hV : IsFiniteLength A' (FibreRing A' P q))
   have hPV : PV.comap (Ideal.Quotient.mk I) = QL := by
     rw [Ideal.comap_map_of_surjective _ Ideal.Quotient.mk_surjective,
       ← RingHom.ker_eq_comap_bot, Ideal.mk_ker, sup_eq_left.mpr hIQL]
-  change (PV.comap (Ideal.Quotient.mk I)).comap (algebraMap (A' ⊗[A] B) L) = QT
+  show (PV.comap (Ideal.Quotient.mk I)).comap (algebraMap (A' ⊗[A] B) L) = QT
   rw [hPV, hQLunder]
 
 /-- **The maximal ideals of `V` correspond to the maximal ideals of `A' ⊗_A B` over `𝔮`**, as
@@ -350,14 +349,14 @@ theorem exists_algEquiv_localization_tensorLocalization
       algebraMap L (Localization.AtPrime QL) (algebraMap (A' ⊗[A] B) L t) := eT.commutes t
   have hA' (x : A') : eT.toRingEquiv (algebraMap A' (Localization.AtPrime Q.asIdeal) x) =
       algebraMap A' (Localization.AtPrime QL) x := by
-    change eT _ = _
+    show eT _ = _
     rw [IsScalarTower.algebraMap_apply A' (A' ⊗[A] B) (Localization.AtPrime Q.asIdeal), heT,
       IsScalarTower.algebraMap_apply A' L (Localization.AtPrime QL)]
     congr 1
-    change toTensorLocalization (A := A) A' q (x ⊗ₜ 1) = x ⊗ₜ 1
+    show toTensorLocalization (A := A) A' q (x ⊗ₜ 1) = x ⊗ₜ 1
     simp [toTensorLocalization]
   refine ⟨AlgEquiv.ofRingEquiv (f := eT.toRingEquiv) hA', fun b ↦ ?_⟩
-  change eT (P.localMap Q.asIdeal (algebraMap B _ b)) = _
+  show eT (P.localMap Q.asIdeal (algebraMap B _ b)) = _
   rw [localMap_algebraMap, heT]
   rfl
 
@@ -380,12 +379,12 @@ theorem exists_algEquiv_localization_fibreRing (p : MaximalSpectrum (FibreRing A
     IsLocalization.algEquiv p.asIdeal.primeCompl _ _
   have hA' (x : A') : e₀.toRingEquiv (algebraMap A' (Localization.AtPrime p.asIdeal) x) =
       algebraMap A' _ x := by
-    change e₀ _ = _
+    show e₀ _ = _
     rw [IsScalarTower.algebraMap_apply A' (FibreRing A' P q) (Localization.AtPrime p.asIdeal),
       e₀.commutes]
     rfl
   refine ⟨AlgEquiv.ofRingEquiv (f := e₀.toRingEquiv) hA', fun x ↦ ?_⟩
-  change e₀ _ = _
+  show e₀ _ = _
   rw [e₀.commutes]
   rfl
 

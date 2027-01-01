@@ -5,7 +5,6 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionQC
 public import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.Retrofit
 public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiSeparatedAbsolute
 import StacksCore.Tactic.EgaSgaAttribute
-import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Quasi-compactness and quasi-separatedness from a presentation

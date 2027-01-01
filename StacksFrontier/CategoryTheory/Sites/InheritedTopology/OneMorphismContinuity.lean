@@ -328,7 +328,7 @@ theorem IsFibredOneMorphism.isContinuous_inheritedTopology (J : GrothendieckTopo
   rw [hgoal]
   refine isSheafFor_functorPullback_of_isFibredOneMorphism p u hu B G.obj ?_
   rw [hBp]
-  exact G.property.isSheafFor _ hcovpb
+  exact G.2.isSheafFor _ hcovpb
 
 /-- **Stacks 06NW, cocontinuity half, for a 1-morphism of fibred categories, over any base.** A
 1-morphism `u` of fibred categories over a site `(𝒞, J)` is a cocontinuous functor from the

@@ -22,7 +22,7 @@ Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S`.  Stacks 0
 
 **The tag is proved here, unconditionally and under the source's own hypothesis**, by the
 source's own route, as
-`Space.isFinitePresentationOnSite_sheafOfDifferentials_of_isLocallyOfFinitePresentation`:
+`AlgebraicGeometry.Space.isFinitePresentationOnSite_sheafOfDifferentials_of_isLocallyOfFinitePresentation`:
 the source reduces to the scheme case, Morphisms, Lemma 01V3 — which this repository proves, as
 `AlgebraicGeometry.Scheme.Hom.isFinitePresentation_relativeDifferentials` — by the étale
 localization of Stacks 04CU.  Both halves of that route are available.  The identification
@@ -97,7 +97,7 @@ datum is an input to the sectionwise route only.
 The tag is registered twice, as it is on the base: the two `@[stacks 05ZF]` suffixes sit on
 `AlgebraicGeometry.Space.isFinitePresentationOnSite_sheafOfDifferentials_of_chartData`, the
 sectionwise route from the chart datum, and on
-`isFinitePresentationOnSite_sheafOfDifferentials_of_isLocallyOfFinitePresentation_unconditional`,
+`AlgebraicGeometry.Space.isFinitePresentationOnSite_sheafOfDifferentials_of_isLocallyOfFinitePresentation_unconditional`,
 the source's statement with nothing assumed.
 
 ## Main definitions
@@ -122,7 +122,7 @@ the source's statement with nothing assumed.
 * `AlgebraicGeometry.Space.generates_universalDerivation_of_adjoin`,
   `AlgebraicGeometry.Space.hasFiniteGlobalPresentation_sheafOfDifferentials_over`,
   `AlgebraicGeometry.Space.isFinitePresentationOnSite_sheafOfDifferentials` and
-  `Space.isFinitePresentationOnSite_sheafOfDifferentials_of_isLocallyOfFinitePresentation`:
+  `AlgebraicGeometry.Space.isFinitePresentationOnSite_sheafOfDifferentials_of_isLocallyOfFinitePresentation`:
   the sectionwise route carrying `HasUnramifiedChartTransitions` as `hunram`, as it is carried on
   the base — the generators half, the presentation on one chart, the conclusion of Stacks 05ZF
   from the chart datum, and that conclusion at the source's hypothesis.
@@ -135,10 +135,10 @@ the source's statement with nothing assumed.
   the sense of Stacks 03DE(7).
 * `AlgebraicGeometry.Space.isFinitePresentationOnSite_sheafOfDifferentials_of_chartData`: the
   conclusion of Stacks 05ZF from the chart datum of the sectionwise route alone.
-* `isFinitePresentationOnSite_sheafOfDifferentials_of_isLocallyOfFinitePresentation_unconditional`:
+* `AlgebraicGeometry.Space.isFinitePresentationOnSite_sheafOfDifferentials_of_isLocallyOfFinitePresentation_unconditional`:
   **Stacks 05ZF**, under exactly the source's hypothesis and with nothing else assumed — if `f`
   is locally of finite presentation then `Ω_{X/Y}` is an `𝒪_X`-module of finite presentation.
-* `Space.isQuasicoherentOnSite_sheafOfDifferentials_of_finitePresentationChartData`
+* `AlgebraicGeometry.Space.isQuasicoherentOnSite_sheafOfDifferentials_of_finitePresentationChartData`
   and
   `AlgebraicGeometry.Space.isFiniteTypeOnSite_sheafOfDifferentials_of_finitePresentationChartData`:
   the two consequences the source draws from 05ZF, quasi-coherence of `Ω_{X/Y}` (the statement of
@@ -201,9 +201,9 @@ quasi-coherent route uses, and they are proved for this purpose:
 `AlgebraicGeometry.Space.isFinitePresentationOnSite_representedAssociatedModule` in
 `StacksFrontier/AlgebraicGeometry/Spaces/FinitePresentationAssociatedModule.lean` and
 `AlgebraicGeometry.Space.isFinitePresentationOnSite_iff_exists_etale_surjective` in
-`StacksFrontier/AlgebraicGeometry/Spaces/FinitePresentationEtaleMorphism.lean`, the latter resting
-on `SheafOfModules.isFinitePresentationOnSite_of_coversTop_hasFiniteGlobalPresentation`, which is
-the locality of `SheafOfModules.IsFinitePresentationOnSite` on a covering family — Stacks 03DN for
+`StacksFrontier/AlgebraicGeometry/Spaces/FinitePresentationEtaleMorphism.lean`, the latter resting on
+`SheafOfModules.isFinitePresentationOnSite_of_coversTop_hasFiniteGlobalPresentation`, which is the
+locality of `SheafOfModules.IsFinitePresentationOnSite` on a covering family — Stacks 03DN for
 clause (7).
 
 `PresheafOfModules.Generates` is the sectionwise form of generation by finitely many sections
@@ -288,7 +288,7 @@ theorem SmallEtale.ofArrows_affineMember_mem_topology
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {U : SmallEtale B S hS F} (T : Sieve U)
     (hT : T ∈ SmallEtale.topology B S hS F U) :
     Sieve.ofArrows (fun i : SmallEtale.AffineMember B S hS T => i.1)
-        (fun i => i.2.val) ∈ SmallEtale.topology B S hS F U := by
+        (fun i => i.2.1) ∈ SmallEtale.topology B S hS F U := by
   refine (SmallEtale.topology B S hS F).transitive hT _ fun V h hh => ?_
   obtain ⟨I, Z, a, haff, hcov, -⟩ := SmallEtale.exists_affine_etale_ofArrows B S hS F V
   refine (SmallEtale.topology B S hS F).superset_covering ?_ hcov
@@ -306,17 +306,17 @@ morphism of schemes is an étale map on global sections.
 Both affineness hypotheses are genuinely needed: `AlgebraicGeometry.HasRingHomProperty.appTop`
 asks for them, and `AlgebraicGeometry.Etale.etale_appLE` only ever speaks about affine opens.
 This is the étale analogue of `AlgebraicGeometry.Space.smooth_chartRestrict`. -/
-theorem etale_chartRestrict {U V : SmallEtale B S hS X.obj} (f : V ⟶ U)
-    (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj U))
-    (hV : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj V)) :
-    (chartRestrict (hF := X.property) f).Etale := by
+theorem etale_chartRestrict {U V : SmallEtale B S hS X.1} (f : V ⟶ U)
+    (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj U))
+    (hV : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj V)) :
+    (chartRestrict (hF := X.2) f).Etale := by
   have _ := hU
   have _ := hV
   have _ : AlgebraicGeometry.Etale
-      ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).map f) :=
+      ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).map f) :=
     etale_of_comp_etale_chart B S hS V.property U.property (CostructuredArrow.w f.hom)
   exact HasRingHomProperty.appTop (P := @AlgebraicGeometry.Etale)
-    ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).map f) inferInstance
+    ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).map f) inferInstance
 
 /-- **Algebra, Lemma 00UU for the small étale site, at affine charts.**  For a morphism
 `f : V ⟶ U` of étale charts of `X` whose two underlying schemes are affine, the module of
@@ -329,12 +329,12 @@ This is the content that `AlgebraicGeometry.Space.HasUnramifiedChartTransitions`
 *restricted to affine charts*.  It does **not** discharge that hypothesis, which quantifies over
 all arrows of the small étale site; see the implementation notes for why the unrestricted
 statement is false. -/
-theorem subsingleton_kaehlerDifferential_chartRing {U V : SmallEtale B S hS X.obj} (f : V ⟶ U)
-    (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj U))
-    (hV : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj V)) :
-    letI := chartAlgebra (hF := X.property) f
-    Subsingleton (KaehlerDifferential (chartRing B S hS X.obj X.property U)
-      (chartRing B S hS X.obj X.property V)) :=
+theorem subsingleton_kaehlerDifferential_chartRing {U V : SmallEtale B S hS X.1} (f : V ⟶ U)
+    (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj U))
+    (hV : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj V)) :
+    letI := chartAlgebra (hF := X.2) f
+    Subsingleton (KaehlerDifferential (chartRing B S hS X.1 X.2 U)
+      (chartRing B S hS X.1 X.2 V)) :=
   (etale_chartRestrict B S hS f hU hV).formallyUnramified.subsingleton_kaehlerDifferential
 
 /-- **`HasUnramifiedChartTransitions` holds whenever every étale chart of `X` is affine.**  On
@@ -347,8 +347,8 @@ cannot be dropped: see the implementation notes for a chart of `P¹` on which th
 statement fails.  Nothing below needs this: the statements of this file quantify over no
 transition map that is not an arrow between affine charts. -/
 theorem hasUnramifiedChartTransitions_of_forall_isAffine
-    (haff : ∀ U : SmallEtale B S hS X.obj,
-      IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj U)) :
+    (haff : ∀ U : SmallEtale B S hS X.1,
+      IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj U)) :
     HasUnramifiedChartTransitions B S hS X := by
   intro V W g
   exact subsingleton_kaehlerDifferential_chartRing B S hS g (haff V) (haff W)
@@ -372,25 +372,25 @@ the finiteness of the generating family of relations.
 
 This datum is an input to the sectionwise route only.  Stacks 05ZF itself is proved without it,
 by the source's route, in
-`Space.isFinitePresentationOnSite_sheafOfDifferentials_of_isLocallyOfFinitePresentation`. -/
+`AlgebraicGeometry.Space.isFinitePresentationOnSite_sheafOfDifferentials_of_isLocallyOfFinitePresentation`. -/
 def HasFinitePresentationChartData (f : X ⟶ Y) : Prop :=
-  ∀ U : SmallEtale B S hS X.obj, ∃ T : Sieve U, T ∈ (SmallEtale.topology B S hS X.obj) U ∧
-    ∀ ⦃V : SmallEtale B S hS X.obj⦄ (g : V ⟶ U), T.arrows g →
-      ∃ (n k : ℕ) (y : Fin n → chartRing B S hS X.obj X.property V)
-        (r : Fin k → Fin n → chartRing B S hS X.obj X.property V),
+  ∀ U : SmallEtale B S hS X.1, ∃ T : Sieve U, T ∈ (SmallEtale.topology B S hS X.1) U ∧
+    ∀ ⦃V : SmallEtale B S hS X.1⦄ (g : V ⟶ U), T.arrows g →
+      ∃ (n k : ℕ) (y : Fin n → chartRing B S hS X.1 X.2 V)
+        (r : Fin k → Fin n → chartRing B S hS X.1 X.2 V),
         (letI := sharpAlgebra B S hS f V
-          ∀ z : chartRing B S hS X.obj X.property V,
+          ∀ z : chartRing B S hS X.1 X.2 V,
             z ∈ Algebra.adjoin (inverseImageStructureRing B S hS f V) (Set.range y)) ∧
         (∀ j : Fin k, ∑ i, r j i • (universalDerivation B S hS f).d (y i) = 0) ∧
-        (∀ (W : SmallEtale B S hS X.obj) (h : W ⟶ V)
-          (τ : Fin n → chartRing B S hS X.obj X.property W),
+        (∀ (W : SmallEtale B S hS X.1) (h : W ⟶ V)
+          (τ : Fin n → chartRing B S hS X.1 X.2 W),
           (∑ i, τ i • (universalDerivation B S hS f).d
-              (chartRestrict (hF := X.property) h (y i)) = 0) →
-          ∃ T' : Sieve W, T' ∈ (SmallEtale.topology B S hS X.obj) W ∧
-            ∀ ⦃Wo : SmallEtale B S hS X.obj⦄ (p : Wo ⟶ W), T'.arrows p →
-              ∃ c : Fin k → chartRing B S hS X.obj X.property Wo, ∀ i,
-                ∑ j, c j * chartRestrict (hF := X.property) (p ≫ h) (r j i) =
-                  chartRestrict (hF := X.property) p (τ i))
+              (chartRestrict (hF := X.2) h (y i)) = 0) →
+          ∃ T' : Sieve W, T' ∈ (SmallEtale.topology B S hS X.1) W ∧
+            ∀ ⦃Wo : SmallEtale B S hS X.1⦄ (p : Wo ⟶ W), T'.arrows p →
+              ∃ c : Fin k → chartRing B S hS X.1 X.2 Wo, ∀ i,
+                ∑ j, c j * chartRestrict (hF := X.2) (p ≫ h) (r j i) =
+                  chartRestrict (hF := X.2) p (τ i))
 
 /-! ### The generators half, sectionwise -/
 
@@ -410,25 +410,25 @@ the `d_{X/Y}(yᵢ|_·)` by the `Algebra.adjoin` induction
 (`AlgebraicGeometry.Space.universalDerivation_restrict_mem_span_of_adjoin`). -/
 theorem generates_universalDerivation_of_adjoin (f : X ⟶ Y)
     (hunram : HasUnramifiedChartTransitions B S hS X)
-    {V : SmallEtale B S hS X.obj} {n : ℕ}
-    (y : Fin n → chartRing B S hS X.obj X.property V)
+    {V : SmallEtale B S hS X.1} {n : ℕ}
+    (y : Fin n → chartRing B S hS X.1 X.2 V)
     (hy : letI := sharpAlgebra B S hS f V
-      ∀ z : chartRing B S hS X.obj X.property V,
+      ∀ z : chartRing B S hS X.1 X.2 V,
         z ∈ Algebra.adjoin (inverseImageStructureRing B S hS f V) (Set.range y)) :
-    PresheafOfModules.Generates (smallEtaleRingedSite B S hS X.obj X.property).J
+    PresheafOfModules.Generates (smallEtaleRingedSite B S hS X.1 X.2).J
       (sheafOfDifferentials B S hS f).val
       (fun i => (universalDerivation B S hS f).d (y i)) := by
   intro V' g t
   obtain ⟨T, hT, hTspec⟩ := exists_sieve_mem_span_universalDerivation B S hS f V' t
   refine ⟨T, hT, fun W h hh => ?_⟩
-  have hle : (Submodule.span (chartRing B S hS X.obj X.property W)
-        (Set.range fun c : chartRing B S hS X.obj X.property W =>
+  have hle : (Submodule.span (chartRing B S hS X.1 X.2 W)
+        (Set.range fun c : chartRing B S hS X.1 X.2 W =>
           (universalDerivation B S hS f).d c) :
-        Submodule (chartRing B S hS X.obj X.property W)
+        Submodule (chartRing B S hS X.1 X.2 W)
           ((sheafOfDifferentials B S hS f).val.obj (op W))) ≤
-      Submodule.span (chartRing B S hS X.obj X.property W)
+      Submodule.span (chartRing B S hS X.1 X.2 W)
         (Set.range fun i : Fin n => (universalDerivation B S hS f).d
-          (chartRestrict (hF := X.property) (h ≫ g) (y i))) := by
+          (chartRestrict (hF := X.2) (h ≫ g) (y i))) := by
     refine Submodule.span_le.2 ?_
     rintro _ ⟨c, rfl⟩
     exact universalDerivation_mem_span_restrict B S hS f hunram (h ≫ g) _
@@ -443,22 +443,22 @@ theorem generates_universalDerivation_of_adjoin (f : X ⟶ Y)
 /-- A finite global presentation of `Ω_{X/Y}` on the slice at `V` from generators `d(yᵢ)` that
 generate sectionwise and relations `r` that generate all relations étale-locally. -/
 private theorem hasFiniteGlobalPresentation_over_of_generates_d (f : X ⟶ Y)
-    (V : (smallEtaleRingedSite B S hS X.obj X.property).C) {n k : ℕ}
-    (y : Fin n → chartRing B S hS X.obj X.property V)
-    (r : Fin k → Fin n → chartRing B S hS X.obj X.property V)
+    (V : (smallEtaleRingedSite B S hS X.1 X.2).C) {n k : ℕ}
+    (y : Fin n → chartRing B S hS X.1 X.2 V)
+    (r : Fin k → Fin n → chartRing B S hS X.1 X.2 V)
     (hr : ∀ j : Fin k, ∑ i, r j i • (universalDerivation B S hS f).d (y i) = 0)
-    (hgen : PresheafOfModules.Generates (smallEtaleRingedSite B S hS X.obj X.property).J
+    (hgen : PresheafOfModules.Generates (smallEtaleRingedSite B S hS X.1 X.2).J
       (sheafOfDifferentials B S hS f).val
       (fun i => (universalDerivation B S hS f).d (y i)))
-    (hrel : ∀ (W : SmallEtale B S hS X.obj) (h : W ⟶ V)
-      (τ : Fin n → chartRing B S hS X.obj X.property W),
+    (hrel : ∀ (W : SmallEtale B S hS X.1) (h : W ⟶ V)
+      (τ : Fin n → chartRing B S hS X.1 X.2 W),
       (∑ i, τ i • (universalDerivation B S hS f).d
-          (chartRestrict (hF := X.property) h (y i)) = 0) →
-      ∃ T' : Sieve W, T' ∈ (SmallEtale.topology B S hS X.obj) W ∧
-        ∀ ⦃Wo : SmallEtale B S hS X.obj⦄ (p : Wo ⟶ W), T'.arrows p →
-          ∃ c : Fin k → chartRing B S hS X.obj X.property Wo, ∀ i,
-            ∑ j, c j * chartRestrict (hF := X.property) (p ≫ h) (r j i) =
-              chartRestrict (hF := X.property) p (τ i)) :
+          (chartRestrict (hF := X.2) h (y i)) = 0) →
+      ∃ T' : Sieve W, T' ∈ (SmallEtale.topology B S hS X.1) W ∧
+        ∀ ⦃Wo : SmallEtale B S hS X.1⦄ (p : Wo ⟶ W), T'.arrows p →
+          ∃ c : Fin k → chartRing B S hS X.1 X.2 Wo, ∀ i,
+            ∑ j, c j * chartRestrict (hF := X.2) (p ≫ h) (r j i) =
+              chartRestrict (hF := X.2) p (τ i)) :
     ((sheafOfDifferentials B S hS f).over V).HasFiniteGlobalPresentation :=
   SheafOfModules.hasFiniteGlobalPresentation_over_of_generates
     (sheafOfDifferentials B S hS f) V
@@ -478,22 +478,22 @@ The generators are `AlgebraicGeometry.Space.generates_universalDerivation_of_adj
 assembly is `SheafOfModules.hasFiniteGlobalPresentation_over_of_generates`. -/
 theorem hasFiniteGlobalPresentation_sheafOfDifferentials_over (f : X ⟶ Y)
     (hunram : HasUnramifiedChartTransitions B S hS X)
-    (V : (smallEtaleRingedSite B S hS X.obj X.property).C) {n k : ℕ}
-    (y : Fin n → chartRing B S hS X.obj X.property V)
-    (r : Fin k → Fin n → chartRing B S hS X.obj X.property V)
+    (V : (smallEtaleRingedSite B S hS X.1 X.2).C) {n k : ℕ}
+    (y : Fin n → chartRing B S hS X.1 X.2 V)
+    (r : Fin k → Fin n → chartRing B S hS X.1 X.2 V)
     (hy : letI := sharpAlgebra B S hS f V
-      ∀ z : chartRing B S hS X.obj X.property V,
+      ∀ z : chartRing B S hS X.1 X.2 V,
         z ∈ Algebra.adjoin (inverseImageStructureRing B S hS f V) (Set.range y))
     (hr : ∀ j : Fin k, ∑ i, r j i • (universalDerivation B S hS f).d (y i) = 0)
-    (hrel : ∀ (W : SmallEtale B S hS X.obj) (h : W ⟶ V)
-      (τ : Fin n → chartRing B S hS X.obj X.property W),
+    (hrel : ∀ (W : SmallEtale B S hS X.1) (h : W ⟶ V)
+      (τ : Fin n → chartRing B S hS X.1 X.2 W),
       (∑ i, τ i • (universalDerivation B S hS f).d
-          (chartRestrict (hF := X.property) h (y i)) = 0) →
-      ∃ T' : Sieve W, T' ∈ (SmallEtale.topology B S hS X.obj) W ∧
-        ∀ ⦃Wo : SmallEtale B S hS X.obj⦄ (p : Wo ⟶ W), T'.arrows p →
-          ∃ c : Fin k → chartRing B S hS X.obj X.property Wo, ∀ i,
-            ∑ j, c j * chartRestrict (hF := X.property) (p ≫ h) (r j i) =
-              chartRestrict (hF := X.property) p (τ i)) :
+          (chartRestrict (hF := X.2) h (y i)) = 0) →
+      ∃ T' : Sieve W, T' ∈ (SmallEtale.topology B S hS X.1) W ∧
+        ∀ ⦃Wo : SmallEtale B S hS X.1⦄ (p : Wo ⟶ W), T'.arrows p →
+          ∃ c : Fin k → chartRing B S hS X.1 X.2 Wo, ∀ i,
+            ∑ j, c j * chartRestrict (hF := X.2) (p ≫ h) (r j i) =
+              chartRestrict (hF := X.2) p (τ i)) :
     ((sheafOfDifferentials B S hS f).over V).HasFiniteGlobalPresentation :=
   hasFiniteGlobalPresentation_over_of_generates_d B S hS f V y r hr
     (generates_universalDerivation_of_adjoin B S hS f hunram y hy) hrel
@@ -522,11 +522,11 @@ theorem isFinitePresentationOnSite_sheafOfDifferentials (f : X ⟶ Y)
     (sheafOfDifferentials B S hS f).IsFinitePresentationOnSite := by
   refine ⟨fun U => ?_⟩
   obtain ⟨T, hT, hTspec⟩ := hfp U
-  refine ⟨Σ V : (smallEtaleRingedSite B S hS X.obj X.property).C, {g : V ⟶ U // T.arrows g},
-    fun i => i.1, fun i => i.2.val, ?_, fun i => ?_⟩
-  · refine (smallEtaleRingedSite B S hS X.obj X.property).J.superset_covering (fun Z g hg => ?_) hT
+  refine ⟨Σ V : (smallEtaleRingedSite B S hS X.1 X.2).C, {g : V ⟶ U // T.arrows g},
+    fun i => i.1, fun i => i.2.1, ?_, fun i => ?_⟩
+  · refine (smallEtaleRingedSite B S hS X.1 X.2).J.superset_covering (fun Z g hg => ?_) hT
     exact (Sieve.mem_ofArrows_iff _ _ _).2 ⟨⟨Z, g, hg⟩, 𝟙 Z, (Category.id_comp g).symm⟩
-  · obtain ⟨n, k, y, r, hy, hr, hrel⟩ := hTspec i.2.val i.2.property
+  · obtain ⟨n, k, y, r, hy, hr, hrel⟩ := hTspec i.2.1 i.2.2
     exact hasFiniteGlobalPresentation_sheafOfDifferentials_over B S hS f hunram i.1 y r hy hr
       hrel
 
@@ -588,22 +588,22 @@ differentials of the generators restricted there.**  This is
 `p ≫ g`, whose vanishing differentials are Algebra, Lemma 00UU for an arrow between affine
 charts, together with the `Algebra.adjoin` induction. -/
 theorem span_universalDerivation_le_of_isAffine (f : X ⟶ Y)
-    {V : SmallEtale B S hS X.obj} {n : ℕ}
-    (hV : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj V))
-    (y : Fin n → chartRing B S hS X.obj X.property V)
+    {V : SmallEtale B S hS X.1} {n : ℕ}
+    (hV : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj V))
+    (y : Fin n → chartRing B S hS X.1 X.2 V)
     (hy : letI := sharpAlgebra B S hS f V
-      ∀ z : chartRing B S hS X.obj X.property V,
+      ∀ z : chartRing B S hS X.1 X.2 V,
         z ∈ Algebra.adjoin (inverseImageStructureRing B S hS f V) (Set.range y))
-    {V' A : SmallEtale B S hS X.obj} (g : V' ⟶ V) (p : A ⟶ V')
-    (hA : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj A)) :
-    (Submodule.span (chartRing B S hS X.obj X.property A)
-        (Set.range fun c : chartRing B S hS X.obj X.property A =>
+    {V' A : SmallEtale B S hS X.1} (g : V' ⟶ V) (p : A ⟶ V')
+    (hA : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj A)) :
+    (Submodule.span (chartRing B S hS X.1 X.2 A)
+        (Set.range fun c : chartRing B S hS X.1 X.2 A =>
           (universalDerivation B S hS f).d c) :
-        Submodule (chartRing B S hS X.obj X.property A)
+        Submodule (chartRing B S hS X.1 X.2 A)
           ((sheafOfDifferentials B S hS f).val.obj (op A))) ≤
-      Submodule.span (chartRing B S hS X.obj X.property A)
+      Submodule.span (chartRing B S hS X.1 X.2 A)
         (Set.range fun i : Fin n => (universalDerivation B S hS f).d
-          (chartRestrict (hF := X.property) (p ≫ g) (y i))) := by
+          (chartRestrict (hF := X.2) (p ≫ g) (y i))) := by
   refine Submodule.span_le.2 ?_
   rintro _ ⟨c, rfl⟩
   exact universalDerivation_mem_span_restrict_of_subsingleton B S hS f (p ≫ g)
@@ -627,54 +627,54 @@ be generated by its affine members
 propagating from a member to anything over it because restriction carries a linear combination of
 restrictions to a linear combination of restrictions. -/
 theorem generates_universalDerivation_of_adjoin_of_isAffine (f : X ⟶ Y)
-    {V : SmallEtale B S hS X.obj} {n : ℕ}
-    (hV : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj V))
-    (y : Fin n → chartRing B S hS X.obj X.property V)
+    {V : SmallEtale B S hS X.1} {n : ℕ}
+    (hV : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj V))
+    (y : Fin n → chartRing B S hS X.1 X.2 V)
     (hy : letI := sharpAlgebra B S hS f V
-      ∀ z : chartRing B S hS X.obj X.property V,
+      ∀ z : chartRing B S hS X.1 X.2 V,
         z ∈ Algebra.adjoin (inverseImageStructureRing B S hS f V) (Set.range y)) :
-    PresheafOfModules.Generates (smallEtaleRingedSite B S hS X.obj X.property).J
+    PresheafOfModules.Generates (smallEtaleRingedSite B S hS X.1 X.2).J
       (sheafOfDifferentials B S hS f).val
       (fun i => (universalDerivation B S hS f).d (y i)) := by
   intro V' g t
   obtain ⟨T, hT, hTspec⟩ := exists_sieve_mem_span_universalDerivation B S hS f V' t
-  refine ⟨Sieve.ofArrows (fun i : SmallEtale.AffineMember B S hS T => i.1) (fun i => i.2.val),
+  refine ⟨Sieve.ofArrows (fun i : SmallEtale.AffineMember B S hS T => i.1) (fun i => i.2.1),
     SmallEtale.ofArrows_affineMember_mem_topology B S hS T hT, fun W h hh => ?_⟩
   obtain ⟨A, q, p, ⟨i⟩, rfl⟩ := hh
   -- the coefficients over the affine member `i`, where Algebra, Lemma 00UU is available
   obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun _).1
-    (span_universalDerivation_le_of_isAffine B S hS f hV y hy g i.2.val i.2.property.2
-      (hTspec i.2.val i.2.property.1))
+    (span_universalDerivation_le_of_isAffine B S hS f hV y hy g i.2.1 i.2.2.2
+      (hTspec i.2.1 i.2.2.1))
   -- restrict them along `q`; restriction is semilinear, so the combination restricts too
-  refine ⟨fun j => chartRestrict (hF := X.property) q (c j), ?_⟩
+  refine ⟨fun j => chartRestrict (hF := X.2) q (c j), ?_⟩
   have key : ∀ j : Fin n,
-      chartRestrict (hF := X.property) q (c j) •
-          (sheafOfDifferentials B S hS f).val.restrictₛₗ ((q ≫ i.2.val) ≫ g).op
+      chartRestrict (hF := X.2) q (c j) •
+          (sheafOfDifferentials B S hS f).val.restrictₛₗ ((q ≫ i.2.1) ≫ g).op
             ((universalDerivation B S hS f).d (y j)) =
         (sheafOfDifferentials B S hS f).val.restrictₛₗ q.op
           (c j • (universalDerivation B S hS f).d
-            (chartRestrict (hF := X.property) (i.2.val ≫ g) (y j))) := by
+            (chartRestrict (hF := X.2) (i.2.1 ≫ g) (y j))) := by
     intro j
     refine Eq.trans ?_
       (map_smulₛₗ ((sheafOfDifferentials B S hS f).val.restrictₛₗ q.op) (c j) _).symm
     refine congrArg
       (fun w : (sheafOfDifferentials B S hS f).val.obj (op W) =>
-        chartRestrict (hF := X.property) q (c j) • w) ?_
+        chartRestrict (hF := X.2) q (c j) • w) ?_
     refine Eq.trans ((sheafOfDifferentials B S hS f).val.congr_map_apply
-      (show ((q ≫ i.2.val) ≫ g).op = (i.2.val ≫ g).op ≫ q.op from
-        congrArg Quiver.Hom.op (Category.assoc q i.2.val g)) _) ?_
+      (show ((q ≫ i.2.1) ≫ g).op = (i.2.1 ≫ g).op ≫ q.op from
+        congrArg Quiver.Hom.op (Category.assoc q i.2.1 g)) _) ?_
     exact Eq.trans
-      ((sheafOfDifferentials B S hS f).val.map_comp_apply (i.2.val ≫ g).op q.op _)
+      ((sheafOfDifferentials B S hS f).val.map_comp_apply (i.2.1 ≫ g).op q.op _)
       (congrArg
         (fun w : (sheafOfDifferentials B S hS f).val.obj (op i.1) =>
           (sheafOfDifferentials B S hS f).val.restrictₛₗ q.op w)
-        ((universalDerivation B S hS f).d_map (i.2.val ≫ g).op (y j)).symm)
+        ((universalDerivation B S hS f).d_map (i.2.1 ≫ g).op (y j)).symm)
   refine Eq.trans (Finset.sum_congr rfl fun j _ => key j) ?_
   refine Eq.trans (map_sum ((sheafOfDifferentials B S hS f).val.restrictₛₗ q.op) _ _).symm ?_
   exact Eq.trans
     (congrArg (fun w : (sheafOfDifferentials B S hS f).val.obj (op i.1) =>
       (sheafOfDifferentials B S hS f).val.restrictₛₗ q.op w) hc)
-    ((sheafOfDifferentials B S hS f).val.map_comp_apply i.2.val.op q.op t).symm
+    ((sheafOfDifferentials B S hS f).val.map_comp_apply i.2.1.op q.op t).symm
 
 /-! ### The presentation on one affine chart -/
 
@@ -687,24 +687,24 @@ the sense of Stacks 03DE(7).
 The generators are `AlgebraicGeometry.Space.generates_universalDerivation_of_adjoin` and the
 assembly is `SheafOfModules.hasFiniteGlobalPresentation_over_of_generates`. -/
 theorem hasFiniteGlobalPresentation_sheafOfDifferentials_over_of_isAffine (f : X ⟶ Y)
-    (V : (smallEtaleRingedSite B S hS X.obj X.property).C)
-    (hV : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj V))
+    (V : (smallEtaleRingedSite B S hS X.1 X.2).C)
+    (hV : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj V))
     {n k : ℕ}
-    (y : Fin n → chartRing B S hS X.obj X.property V)
-    (r : Fin k → Fin n → chartRing B S hS X.obj X.property V)
+    (y : Fin n → chartRing B S hS X.1 X.2 V)
+    (r : Fin k → Fin n → chartRing B S hS X.1 X.2 V)
     (hy : letI := sharpAlgebra B S hS f V
-      ∀ z : chartRing B S hS X.obj X.property V,
+      ∀ z : chartRing B S hS X.1 X.2 V,
         z ∈ Algebra.adjoin (inverseImageStructureRing B S hS f V) (Set.range y))
     (hr : ∀ j : Fin k, ∑ i, r j i • (universalDerivation B S hS f).d (y i) = 0)
-    (hrel : ∀ (W : SmallEtale B S hS X.obj) (h : W ⟶ V)
-      (τ : Fin n → chartRing B S hS X.obj X.property W),
+    (hrel : ∀ (W : SmallEtale B S hS X.1) (h : W ⟶ V)
+      (τ : Fin n → chartRing B S hS X.1 X.2 W),
       (∑ i, τ i • (universalDerivation B S hS f).d
-          (chartRestrict (hF := X.property) h (y i)) = 0) →
-      ∃ T' : Sieve W, T' ∈ (SmallEtale.topology B S hS X.obj) W ∧
-        ∀ ⦃Wo : SmallEtale B S hS X.obj⦄ (p : Wo ⟶ W), T'.arrows p →
-          ∃ c : Fin k → chartRing B S hS X.obj X.property Wo, ∀ i,
-            ∑ j, c j * chartRestrict (hF := X.property) (p ≫ h) (r j i) =
-              chartRestrict (hF := X.property) p (τ i)) :
+          (chartRestrict (hF := X.2) h (y i)) = 0) →
+      ∃ T' : Sieve W, T' ∈ (SmallEtale.topology B S hS X.1) W ∧
+        ∀ ⦃Wo : SmallEtale B S hS X.1⦄ (p : Wo ⟶ W), T'.arrows p →
+          ∃ c : Fin k → chartRing B S hS X.1 X.2 Wo, ∀ i,
+            ∑ j, c j * chartRestrict (hF := X.2) (p ≫ h) (r j i) =
+              chartRestrict (hF := X.2) p (τ i)) :
     ((sheafOfDifferentials B S hS f).over V).HasFiniteGlobalPresentation :=
   hasFiniteGlobalPresentation_over_of_generates_d B S hS f V y r hr
     (generates_universalDerivation_of_adjoin_of_isAffine B S hS f hV y hy) hrel
@@ -725,7 +725,7 @@ affine members is what makes Algebra, Lemma 00UU applicable: the only transition
 differentiates are arrows between affine charts.
 
 The tag itself is
-`Space.isFinitePresentationOnSite_sheafOfDifferentials_of_isLocallyOfFinitePresentation`
+`AlgebraicGeometry.Space.isFinitePresentationOnSite_sheafOfDifferentials_of_isLocallyOfFinitePresentation`
 below, which takes the source's hypothesis on `f`; this is the sectionwise route to the same
 conclusion, kept because it reads the presentation off the construction of `Ω_{X/Y}` as a
 sheafification rather than off the scheme case. -/
@@ -738,11 +738,10 @@ theorem isFinitePresentationOnSite_sheafOfDifferentials_of_chartData (f : X ⟶ 
     (sheafOfDifferentials B S hS f).IsFinitePresentationOnSite := by
   refine ⟨fun U => ?_⟩
   obtain ⟨T, hT, hTspec⟩ := hfp U
-  refine ⟨SmallEtale.AffineMember B S hS T, fun i => i.1, fun i => i.2.val,
+  refine ⟨SmallEtale.AffineMember B S hS T, fun i => i.1, fun i => i.2.1,
     SmallEtale.ofArrows_affineMember_mem_topology B S hS T hT, fun i => ?_⟩
-  obtain ⟨n, k, y, r, hy, hr, hrel⟩ := hTspec i.2.val i.2.property.1
-  exact hasFiniteGlobalPresentation_sheafOfDifferentials_over_of_isAffine B S hS f i.1
-    i.2.property.2 y
+  obtain ⟨n, k, y, r, hy, hr, hrel⟩ := hTspec i.2.1 i.2.2.1
+  exact hasFiniteGlobalPresentation_sheafOfDifferentials_over_of_isAffine B S hS f i.1 i.2.2.2 y
     r hy hr hrel
 
 /-- **Stacks 05ZF.**  If `f : X ⟶ Y` is a morphism of algebraic spaces over `S` which is locally
@@ -766,8 +765,7 @@ finite presentation descends from a surjective étale chart by
 modules and étale restriction being matched by Equation 03LW. -/
 @[stacks 05ZF "finite presentation of Ω_{X/Y} for a morphism of algebraic spaces locally of
   finite presentation", sga "3 III 0.14" "more general", sga "7 VI 5.1" "partial"]
-theorem
-  isFinitePresentationOnSite_sheafOfDifferentials_of_isLocallyOfFinitePresentation_unconditional
+theorem isFinitePresentationOnSite_sheafOfDifferentials_of_isLocallyOfFinitePresentation_unconditional
     (f : X ⟶ Y) (hf : IsLocallyOfFinitePresentation B S hS f.hom) :
     (sheafOfDifferentials B S hS f).IsFinitePresentationOnSite := by
   obtain ⟨V, q, hqS, hqE⟩ := Y.property.exists_atlas
@@ -784,7 +782,7 @@ theorem
     exact hdiag
   have iso1 := sheafOfDifferentialsEtaleLocalizationIso B S hS f a ψ bb haE hbE hcomm
   obtain ⟨echart⟩ := sheafOfDifferentialsSchemeComparison B S hS U V α
-  let hα : LocallyOfFinitePresentation ((BigFppfOver.toScheme B S hS).map α) :=
+  letI hα : LocallyOfFinitePresentation ((BigFppfOver.toScheme B S hS).map α) :=
     hf U V p q α hpE hqE hdiag.symm
   have hfp : (sheafOfDifferentials B S hS ψ).IsFinitePresentationOnSite :=
     SheafOfModules.IsFinitePresentationOnSite.of_iso echart.symm

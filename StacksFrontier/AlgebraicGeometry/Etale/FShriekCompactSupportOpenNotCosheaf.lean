@@ -103,9 +103,9 @@ public theorem eq_zero_of_mem_zeroOpen_additiveStructureSheaf (S : Scheme.{u})
   have hmem : φ.base y ∈ (⊤ : T.Opens) := Set.mem_univ _
   have key : φ.stalkMap y (T.presheaf.germ ⊤ (φ.base y) hmem a') = 0 := by
     refine (Scheme.Hom.germ_stalkMap_apply φ ⊤ y hmem a').trans ?_
-    change ((SmallEtale.toScheme B S hS).obj V).presheaf.germ _ y _ (φ.appTop a') = 0
+    show ((SmallEtale.toScheme B S hS).obj V).presheaf.germ _ y _ (φ.appTop a') = 0
     rw [show φ.appTop a' = 0 from hzero, map_zero]
-  change a' = 0
+  show a' = 0
   apply germ_injective_of_isIntegral T (φ.base y) hmem
   apply (ConcreteCategory.bijective_of_isIso (φ.stalkMap y)).1
   rw [key, map_zero, map_zero]
@@ -139,20 +139,20 @@ public theorem not_surjective_compactlySupportedSections_openInclusion_coprod
     (h₂ : Set.range (B.inclusion.map j₂).base ≠ Set.univ) :
     ¬ Function.Surjective
       ((compactlySupportedSections_openInclusion k B j₁ f
-          (additiveStructureSheaf B X.obj X.property)).val.coprod
+          (additiveStructureSheaf B X.obj X.property)).1.coprod
         (compactlySupportedSections_openInclusion k B j₂ f
-          (additiveStructureSheaf B X.obj X.property)).val) := by
+          (additiveStructureSheaf B X.obj X.property)).1) := by
   let G := additiveStructureSheaf B X.obj X.property
   let T := (SmallEtale.toScheme B X.obj X.property).obj (SmallEtale.final B X.obj X.property)
   have : IsIntegral T := inferInstanceAs (IsIntegral X.obj)
   let one : G.obj.obj (op (SmallEtale.final B X.obj X.property)) := (1 : Γ(T, ⊤))
   have hone : one ∈ compactlySupportedSections k X.obj f B X.property G := by
     rw [mem_compactlySupportedSections]
-    change IsProper ((Scheme.IdealSheafData.vanishingIdeal _).subschemeι ≫ f)
+    show IsProper ((Scheme.IdealSheafData.vanishingIdeal _).subschemeι ≫ f)
     infer_instance
   have hzero (Y : B.Scheme) (j : Y ⟶ X) [IsOpenImmersion (B.inclusion.map j)]
       (hj : Set.range (B.inclusion.map j).base ≠ Set.univ) (s) :
-      ((compactlySupportedSections_openInclusion k B j f G).val s).val = 0 := by
+      ((compactlySupportedSections_openInclusion k B j f G).1 s).1 = 0 := by
     apply eq_zero_of_supportSection_ne_univ_additiveStructureSheaf B X.obj X.property
     rw [((compactlySupportedSections_openInclusion k B j f G).property.2 s).2]
     intro h
@@ -183,8 +183,8 @@ public theorem exists_zariskiCovering_not_surjective_compactlySupportedSections
       Set.range (B.inclusion.map j₁).base ∪ Set.range (B.inclusion.map j₂).base = Set.univ ∧
       ∃ F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u},
         ¬ Function.Surjective
-          ((compactlySupportedSections_openInclusion k B j₁ f F).val.coprod
-            (compactlySupportedSections_openInclusion k B j₂ f F).val) := by
+          ((compactlySupportedSections_openInclusion k B j₁ f F).1.coprod
+            (compactlySupportedSections_openInclusion k B j₂ f F).1) := by
   let S : Scheme.{u} := Spec (.of k)
   let P := Stacks.Chow.relativeProjectiveLine S
   let R₀ : Set P := Set.range (Stacks.Chow.lineZeroSection S)

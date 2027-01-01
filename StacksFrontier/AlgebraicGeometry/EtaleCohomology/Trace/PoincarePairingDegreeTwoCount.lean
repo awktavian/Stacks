@@ -95,7 +95,7 @@ def homologyZeroIsoGaloisGlobalSectionsOfDerivedIso (E : CochainComplex (GaloisM
 
 end Generic
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k))
   [IsCurve k f] [Smooth f] [GeometricallyConnected f] (kbar : Type u) [Field kbar]
   [Algebra k kbar] [IsAlgClosed kbar] [Algebra.IsAlgebraic k kbar] [Algebra.IsSeparable k kbar]
   [CompactSpace (kbar ≃ₐ[k] kbar)]
@@ -109,11 +109,11 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj
             (cyclotomicContinuousModule B X f kbar y (Fintype.card Λ))))))
   [K₀.cocomplex.IsStrictlyGE 0]
 
-omit [Smooth f] [CompactSpace (kbar ≃ₐ[k] kbar)] in
+omit [CompactSpace (kbar ≃ₐ[k] kbar)] in
 /-- `Γ(X_k̄, ℋom_ℤ(ℱ_M, ℱ_μ)|)` has as many elements as `Hom_{π₁(X_k̄)}(M, μ_n)`. -/
 theorem natCard_globalSections_homOpSheaf_cyclotomic
     (M : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) :
     letI := connectedSpace_of_isCurve B X f

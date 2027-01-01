@@ -47,11 +47,11 @@ public theorem exists_algebraMap_smul_eq_one_tmul_padic {St : Type*} [AddCommGro
       (TensorProduct.isBaseChange ℤ_[ℓ] St ℚ_[ℓ])
   obtain ⟨⟨v, σ⟩, h⟩ := IsLocalizedModule.surj (nonZeroDivisors ℤ_[ℓ])
     (TensorProduct.mk ℤ_[ℓ] ℚ_[ℓ] St 1) x
-  exact ⟨σ, v, nonZeroDivisors.ne_zero σ.property, by rwa [algebraMap_smul]⟩
+  exact ⟨σ, v, nonZeroDivisors.ne_zero σ.2, by rwa [algebraMap_smul]⟩
 
 section Main
 
-variable {E : Type*} [Field E] [Algebra ℚ_[ℓ] E] {O : Type*} [CommRing O]
+variable {E : Type*} [Field E] [Algebra ℚ_[ℓ] E] {O : Type*} [CommRing O] [Algebra ℤ_[ℓ] O]
   [Algebra O E] [IsLocalization (Submonoid.powers (ℓ : O)) E]
   {d m r : ℕ} (b : Module.Basis (Fin d) ℚ_[ℓ] E)
   {St : Type*} [AddCommGroup St] [Module ℤ_[ℓ] St]
@@ -71,6 +71,7 @@ theorem rationalIntegralMap_tmul (s : St →ₗ[ℤ_[ℓ]] (Fin r → ℤ_[ℓ])
 
 /-- **An integral specialization map gives an `E`-linear injection into the invariants.** -/
 public theorem exists_linearMap_invariants_of_integral
+    (hOE : ∀ c : ℤ_[ℓ], algebraMap O E (algebraMap ℤ_[ℓ] O c) = algebraMap ℚ_[ℓ] E c)
     (act : O → St →ₗ[ℤ_[ℓ]] St)
     (hact : ∀ (o : O) (v : St), algebraMap O E o • ((1 : ℚ_[ℓ]) ⊗ₜ[ℤ_[ℓ]] v) =
       (1 : ℚ_[ℓ]) ⊗ₜ[ℤ_[ℓ]] act o v)
@@ -137,7 +138,7 @@ public theorem exists_linearMap_invariants_of_integral
     intro f g hf hg h z
     obtain ⟨σ, v, hσ0, hz⟩ := hσ z
     refine smul_right_injective _ (hσne σ hσ0) ?_
-    change algebraMap ℤ_[ℓ] ℚ_[ℓ] σ • f z = algebraMap ℤ_[ℓ] ℚ_[ℓ] σ • g z
+    show algebraMap ℤ_[ℓ] ℚ_[ℓ] σ • f z = algebraMap ℤ_[ℓ] ℚ_[ℓ] σ • g z
     rw [← hf, ← hg, hz, h]
   -- the action of `o ∈ O`
   have hΦO : ∀ (o : O) z, Φ₀ (algebraMap O E o • z) = algebraMap O E o • Φ₀ z := by
@@ -155,12 +156,12 @@ public theorem exists_linearMap_invariants_of_integral
     intro e z
     obtain ⟨⟨o, ⟨_, k, rfl⟩⟩, he⟩ := IsLocalization.mk'_surjective (Submonoid.powers (ℓ : O)) e
     have hℓk : algebraMap O E ((ℓ : O) ^ k) = algebraMap ℚ_[ℓ] E ((ℓ : ℚ_[ℓ]) ^ k) := by
-      simp only [map_pow, map_natCast]
+      simpa only [map_pow, map_natCast] using hOE ((ℓ : ℤ_[ℓ]) ^ k)
     have hmul : algebraMap ℚ_[ℓ] E ((ℓ : ℚ_[ℓ]) ^ k) * e = algebraMap O E o := by
       rw [← he, ← hℓk]
       exact IsLocalization.mk'_spec' (M := Submonoid.powers (ℓ : O)) E o ⟨(ℓ : O) ^ k, k, rfl⟩
     refine smul_right_injective _ (hℓne k) ?_
-    change ((ℓ : ℚ_[ℓ]) ^ k) • Φ₀ (e • z) = ((ℓ : ℚ_[ℓ]) ^ k) • (e • Φ₀ z)
+    show ((ℓ : ℚ_[ℓ]) ^ k) • Φ₀ (e • z) = ((ℓ : ℚ_[ℓ]) ^ k) • (e • Φ₀ z)
     rw [← Φ₀.map_smul, ← algebraMap_smul E ((ℓ : ℚ_[ℓ]) ^ k) (e • z), smul_smul, hmul, hΦO,
       ← algebraMap_smul E ((ℓ : ℚ_[ℓ]) ^ k) (e • Φ₀ z), smul_smul, hmul]
   -- invariance
@@ -196,7 +197,7 @@ public theorem exists_linearMap_invariants_of_integral
   have hmem : ∀ z, Φ z ∈ Representation.invariants ((matrixRepresentation τ).comp I.subtype) :=
     fun z h => by
       simp only [MonoidHom.comp_apply, Subgroup.coe_subtype, matrixRepresentation_apply]
-      exact hΦI h.val h.property z
+      exact hΦI h.1 h.2 z
   refine ⟨Φ.codRestrict _ hmem, fun z z' h => hΦinj (congrArg Subtype.val h), ?_⟩
   exact LinearMap.ext fun z => Subtype.ext <| (hΦF z).trans (Matrix.toLin'_apply _ _).symm
 

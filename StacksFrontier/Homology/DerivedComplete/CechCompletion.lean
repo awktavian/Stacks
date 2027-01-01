@@ -184,7 +184,7 @@ private theorem bijective_precomp_unit
       (fun k ↦ η.app (F.obj X) ≫ k) hm
   · intro a
     refine ⟨F.map a ≫ inv (η.app E), ?_⟩
-    change η.app X ≫ F.map a ≫ inv (η.app E) = a
+    show η.app X ≫ F.map a ≫ inv (η.app E) = a
     rw [← Category.assoc, ← η.naturality]
     simp
 
@@ -486,11 +486,9 @@ private theorem subsingleton_single_away_hom_of_isDerivedComplete
 private theorem subsingleton_map_directSum_hom
     {R : Type u} [Ring R] {C : Type v} [Category C] [Preadditive C]
     [HasFiniteBiproducts C] (F : ModuleCat.{max u w} R ⥤ C) [F.Additive]
-    {ι : Type w} [Finite ι] (M : ι → ModuleCat.{max u w} R) (E : C)
+    {ι : Type w} [Fintype ι] [DecidableEq ι] (M : ι → ModuleCat.{max u w} R) (E : C)
     (h : ∀ i, Subsingleton (F.obj (M i) ⟶ E)) :
     Subsingleton (F.obj (ModuleCat.of R (DirectSum ι (fun i => (M i : Type (max u w))))) ⟶ E) := by
-  classical
-  have := Fintype.ofFinite ι
   constructor
   intro a b
   apply (cancel_epi (F.mapIso (ModuleCat.coprodIsoDirectSum M)).hom).mp
@@ -507,21 +505,21 @@ private theorem subsingleton_single_cechTerm_hom_of_isDerivedComplete
     Subsingleton ((DerivedCategory.singleFunctor (ModuleCat A) n).obj
       ((Cech.cechComplex f A).X p) ⟶ E) := by
   classical
-  change Subsingleton ((DerivedCategory.singleFunctor (ModuleCat A) n).obj
+  show Subsingleton ((DerivedCategory.singleFunctor (ModuleCat A) n).obj
     (ModuleCat.of A (Cech.cechTerm f A p)) ⟶ E)
   refine subsingleton_map_directSum_hom (DerivedCategory.singleFunctor (ModuleCat A) n)
     (fun s : { s : Finset (Fin r) // s.card = p } =>
-      ModuleCat.of A (Cech.cechMod f A s.val)) E ?_
+      ModuleCat.of A (Cech.cechMod f A s.1)) E ?_
   intro s
-  have hs : s.val.Nonempty := Finset.card_pos.mp (by omega)
-  have hg : (∏ i ∈ s.val, f i) ∈ Ideal.span (Set.range f) := by
+  have hs : s.1.Nonempty := Finset.card_pos.mp (by omega)
+  have hg : (∏ i ∈ s.1, f i) ∈ Ideal.span (Set.range f) := by
     obtain ⟨i, hi⟩ := hs
     exact (Ideal.span (Set.range f)).mem_of_dvd
       (Finset.dvd_prod_of_mem f hi) (Ideal.subset_span (Set.mem_range_self i))
   have := subsingleton_single_away_hom_of_isDerivedComplete A _ E hE
-    (∏ i ∈ s.val, f i) hg n
+    (∏ i ∈ s.1, f i) hg n
   exact subsingleton_hom_of_iso ((DerivedCategory.singleFunctor (ModuleCat A) n).mapIso
-    (ExtendedAlternatingCech.mlocREquiv f s.val).toModuleIso)
+    (ExtendedAlternatingCech.mlocREquiv f s.1).toModuleIso)
 
 section
 variable {C : Type u} [Category.{v} C] [Abelian C] [HasDerivedCategory C]
@@ -584,7 +582,7 @@ private theorem bijective_precomp_to_single
   constructor
   · intro f g hfg
     have hfg' : T.mor₂ ≫ (f - g) = 0 := by
-      change DerivedCategory.Q.map π ≫ (f - g) = 0
+      show DerivedCategory.Q.map π ≫ (f - g) = 0
       simpa only [Preadditive.comp_sub, sub_eq_zero] using hfg
     obtain ⟨b, hb⟩ := T.yoneda_exact₃ hT (f - g) hfg'
     apply sub_eq_zero.mp
@@ -593,7 +591,7 @@ private theorem bijective_precomp_to_single
     rw [hb, hbzero, comp_zero]
   · intro f
     have hfzero : T.mor₁ ≫ f = 0 := by
-      change DerivedCategory.Q.map (kernel.ι π) ≫ f = 0
+      show DerivedCategory.Q.map (kernel.ι π) ≫ f = 0
       exact Subsingleton.elim _ _
     obtain ⟨g, hg⟩ := T.yoneda_exact₂ hT f hfzero
     exact ⟨g, hg.symm⟩
@@ -623,21 +621,21 @@ private theorem isIso_ιTensorObj_single
   let L := (CochainComplex.singleFunctor (ModuleCat R) n).obj M
   let Z := ((GradedObject.mapBifunctor (curriedTensor (ModuleCat R)) ℤ ℤ).obj K.X).obj L.X
   let p : ℤ × ℤ → ℤ := fun x => x.1 + x.2
-  change IsIso ((Z.cofanMapObj p i).inj ⟨(i-n,n), sub_add_cancel i n⟩)
+  show IsIso ((Z.cofanMapObj p i).inj ⟨(i-n,n), sub_add_cancel i n⟩)
   apply isIso_cofan_inj_of_isZero _ (Z.isColimitCofanMapObj p i)
   intro b hb
-  have hbn : b.val.2 ≠ n := by
+  have hbn : b.1.2 ≠ n := by
     intro h
     apply hb
     apply Subtype.ext
     apply Prod.ext
-    · have hh := b.property
-      change b.val.1 + b.val.2 = i at hh
-      change b.val.1 = i - n
+    · have hh := b.2
+      change b.1.1 + b.1.2 = i at hh
+      show b.1.1 = i - n
       omega
     · exact h
-  exact (tensorLeft (K.X b.val.1)).map_isZero
-    (HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) n M b.val.2 hbn)
+  exact (tensorLeft (K.X b.1.1)).map_isZero
+    (HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) n M b.1.2 hbn)
 
 private noncomputable def tensorSingleRingXIso
     {R : Type u} [CommRing R] (K : CochainComplex (ModuleCat.{u} R) ℤ)
@@ -663,7 +661,7 @@ private theorem extendedCechComplex_isZero_X
       apply DirectSum.ext
       intro t
       exact False.elim (by
-        have ht := Finset.card_le_univ t.val
+        have ht := Finset.card_le_univ t.1
         simp only [Fintype.card_fin] at ht
         omega)
     exact (ModuleCat.isZero_iff_subsingleton.mpr hs).of_iso
@@ -860,6 +858,7 @@ public theorem singleObjHomologySelfIso_inv_comp_homologyMap_mkHomFromSingle
   homologyMap_mkHomFromSingle_cycles K P n u
 
 open HomologicalComplex in
+set_option backward.isDefEq.respectTransparency false in
 /-- Shifted copies of the ring detect zero objects in the unbounded derived category. -/
 private theorem isZero_of_single_hom_eq_zero
     (A : Type u) [Ring A] (E : DerivedCategory (ModuleCat.{u} A))
@@ -908,6 +907,7 @@ private theorem isZero_of_single_hom_eq_zero
       (IsIso.hom_inv_id (0 : DerivedCategory.Q.obj K ⟶ DerivedCategory.Q.obj K)).symm
   exact ((IsZero.iff_id_eq_zero _).mpr hi).of_iso e.symm
 
+set_option backward.isDefEq.respectTransparency false in
 /-- A morphism is invertible if all shifted-ring Hom tests are bijections. -/
 private theorem isIso_of_bijective_single_tests
     (A : Type u) [Ring A]
@@ -926,9 +926,9 @@ private theorem isIso_of_bijective_single_tests
       (by omega)).app (ModuleCat.of A A)
     have hh : e.inv ≫ (adj.homEquiv S X).symm a = 0 := by
       apply (h (n + 1)).injective
-      change (e.inv ≫ (adj.homEquiv S X).symm a) ≫ f = 0 ≫ f
+      show (e.inv ≫ (adj.homEquiv S X).symm a) ≫ f = 0 ≫ f
       rw [Category.assoc, ← adj.homEquiv_naturality_right_symm]
-      change e.inv ≫ (adj.homEquiv S Y).symm (a ≫ f⟦(1 : ℤ)⟧') = 0 ≫ f
+      show e.inv ≫ (adj.homEquiv S Y).symm (a ≫ f⟦(1 : ℤ)⟧') = 0 ≫ f
       rw [ha]
       simp only [adj.homAddEquiv_symm_zero, comp_zero, zero_comp]
     have hh' : (adj.homEquiv S X).symm a = 0 := by

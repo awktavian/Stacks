@@ -113,7 +113,7 @@ theorem irrelevant_toIdeal_eq_span_classOfPow_one :
     · induction z n using Quotient.inductionOn with
       | _ y =>
         exact classOfPow_mem_span_degree_one I n hn
-          ⟨(y : A), by simpa only [ring_power_eq] using y.property⟩
+          ⟨(y : A), by simpa only [ring_power_eq] using y.2⟩
   · rintro _ ⟨a, rfl⟩
     exact Stacks.ExternalGrading.of_mem_irrelevant one_ne_zero _
 
@@ -165,7 +165,7 @@ theorem exists_sub_gradeZero_mem_map_irrelevant (r : R) :
   refine ⟨a, ?_⟩
   rw [← map_sub]
   refine Ideal.mem_map_of_mem _ ?_
-  change _ ∈ HomogeneousIdeal.irrelevant (grading I)
+  show _ ∈ HomogeneousIdeal.irrelevant (grading I)
   rw [Stacks.ExternalGrading.mem_irrelevant_iff_degree_zero_eq_zero, DFinsupp.sub_apply,
     DirectSum.of_eq_same, ha, sub_self]
 
@@ -195,14 +195,14 @@ residual ideal of the blowup at infinity on the chart `D₊(S)`
 (`Stacks.Chow.ideal_comap_residualIdealAtInfinity_blowupAtInfinityChartS`). -/
 def infinityChartResidualIdeal (I I' : Ideal A) (h : I' ≤ I) : Ideal (infinityChartAlgebra I) :=
   Ideal.span (Set.range fun a : I' =>
-    infinityChartMk I 1 (C (a : A)) (C_mem_infinityChartIdeal_pow_one (h a.property)))
+    infinityChartMk I 1 (C (a : A)) (C_mem_infinityChartIdeal_pow_one (h a.2)))
 
 /-- A polynomial, on the chart, is the fraction with denominator `s⁰`. -/
 theorem algebraMap_eq_infinityChartMk (I : Ideal A) (p : A[X]) :
     algebraMap A[X] (infinityChartAlgebra I) p = infinityChartMk I 0 p (by simp) := by
   apply Subtype.ext
   rw [infinityChartMk_val]
-  change Localization.mk p 1 = _
+  show Localization.mk p 1 = _
   congr 1
 
 /-- On the chart, `a = s · (a/s)` for `a ∈ I`. -/
@@ -222,17 +222,17 @@ theorem map_algebraMap_comp_C_eq_infinityChartFibreIdeal_mul (h : I' ≤ I) :
   · rw [Ideal.mem_comap, RingHom.comp_apply, algebraMap_C_eq_X_mul_infinityChartMk (h ha)]
     exact Ideal.mul_mem_mul (Ideal.mem_span_singleton_self _)
       (Ideal.subset_span ⟨⟨a, ha⟩, rfl⟩)
-  · rw [infinityChartFibreIdeal, infinityChartResidualIdeal, Ideal.span_mul_span, Ideal.span_le]
+  · rw [infinityChartFibreIdeal, infinityChartResidualIdeal, Ideal.span_mul_span', Ideal.span_le]
     rintro _ ⟨_, rfl, _, ⟨a, rfl⟩, rfl⟩
     dsimp only
-    rw [← algebraMap_C_eq_X_mul_infinityChartMk (h a.property)]
-    exact Ideal.mem_map_of_mem _ a.property
+    rw [← algebraMap_C_eq_X_mul_infinityChartMk (h a.2)]
+    exact Ideal.mem_map_of_mem _ a.2
 
 /-- The class of `a ∈ Iⁿ` in `Gr_I(A)` corresponds to the class of `a/sⁿ` in
 `A[s][J/s] ⧸ (s)`. -/
 theorem conormalEquivInfinityChartFibre_classOfPow (n : ℕ) (a : ↥(I ^ n)) :
     conormalEquivInfinityChartFibre I (AssociatedGraded.classOfPow I n a) =
-      infinityChartClass I n a a.property := by
+      infinityChartClass I n a a.2 := by
   rw [conormalEquivInfinityChartFibre_apply']
   exact (conormalToInfinityChartFibre_of I n _).trans
     (conormalPieceToInfinityChartFibre_mk I n _)
@@ -247,11 +247,11 @@ theorem map_infinityChartResidualIdeal_self (I : Ideal A) :
     Ideal.map_span, Ideal.map_span]
   refine congrArg Ideal.span (Set.ext fun z => ⟨?_, ?_⟩)
   · rintro ⟨_, ⟨a, rfl⟩, rfl⟩
-    refine ⟨_, ⟨⟨a, by rw [pow_one]; exact a.property⟩, rfl⟩, ?_⟩
+    refine ⟨_, ⟨⟨a, by rw [pow_one]; exact a.2⟩, rfl⟩, ?_⟩
     rw [conormalEquivInfinityChartFibre_classOfPow]
     rfl
   · rintro ⟨_, ⟨a, rfl⟩, rfl⟩
-    refine ⟨_, ⟨⟨a, by simpa using a.property⟩, rfl⟩, ?_⟩
+    refine ⟨_, ⟨⟨a, by simpa using a.2⟩, rfl⟩, ?_⟩
     rw [conormalEquivInfinityChartFibre_classOfPow]
     rfl
 
@@ -261,7 +261,7 @@ theorem _root_.Ideal.mem_span_singleton_pow_of_mul_mem {g : A} (hg : IsRegular g
   rw [Ideal.span_singleton_pow, Ideal.mem_span_singleton'] at hc ⊢
   obtain ⟨d, hd⟩ := hc
   refine ⟨d, hg.right ?_⟩
-  change d * g ^ k * g = c * g
+  show d * g ^ k * g = c * g
   rw [← hd, pow_succ]
   ring
 
@@ -275,7 +275,7 @@ theorem isRegular_infinityChartClass_one {g : A} (hg : IsRegular g) :
   obtain ⟨w, rfl⟩ := Ideal.Quotient.mk_surjective z
   obtain ⟨N, p, hp, hwp⟩ :=
     (affineBlowup_mem_iff (infinityChartIdeal (Ideal.span {g})) (X : A[X])
-      (X_mem_infinityChartIdeal _) w.val).mp w.property
+      (X_mem_infinityChartIdeal _) w.1).mp w.2
   have hw : w = infinityChartMk _ N p hp := Subtype.ext hwp
   rw [hw, infinityChartClass, ← map_mul, infinityChartMk_mul, Ideal.Quotient.eq_zero_iff_mem,
     infinityChartMk_mem_fibreIdeal_iff, mem_pow_infinityChartIdeal_iff] at hz
@@ -314,8 +314,8 @@ variable {X : Scheme.{u}}
 identification of `U`. -/
 theorem blowupAtInfinityChartS_comp_toBase (ℐ : X.IdealSheafData) (U : X.affineOpens) :
     blowupAtInfinityChartS ℐ U ≫ blowupAtInfinityToBase ℐ =
-      Spec.map (CommRingCat.ofHom ((algebraMap (Polynomial Γ(X, U.val))
-        (infinityChartAlgebra (ℐ.ideal U))).comp Polynomial.C)) ≫ U.property.fromSpec := by
+      Spec.map (CommRingCat.ofHom ((algebraMap (Polynomial Γ(X, U.1))
+        (infinityChartAlgebra (ℐ.ideal U))).comp Polynomial.C)) ≫ U.2.fromSpec := by
   rw [blowupAtInfinityToBase, blowupAtInfinityChartS, blowupAtInfinityPolyChart_comp_assoc,
     infinityChartOver_comp, ← Spec.map_comp_assoc]
   rfl
@@ -345,7 +345,7 @@ theorem ideal_comap_residualIdealAtInfinity_blowupAtInfinityChartS (h : ℐY ≤
   refine ideal_top_eq_of_mul_eq_mul_ofIdealTop
     (isEffectiveCartierDivisor_comap_blowupAtInfinityChartS ℐZ U) _ ?_
   have hbase := ideal_comap_SpecMap_fromSpec_top ℐY U (CommRingCat.ofHom
-    ((algebraMap (Polynomial Γ(X, U.val)) (infinityChartAlgebra (ℐZ.ideal U))).comp Polynomial.C))
+    ((algebraMap (Polynomial Γ(X, U.1)) (infinityChartAlgebra (ℐZ.ideal U))).comp Polynomial.C))
   have hE := ideal_comap_exceptionalIdealAtInfinity_polyChart ℐZ U Polynomial.X
     (X_mem_infinityChartIdeal _)
   calc (exceptionalIdealAtInfinity ℐZ).comap (blowupAtInfinityChartS ℐZ U) *
@@ -358,14 +358,14 @@ theorem ideal_comap_residualIdealAtInfinity_blowupAtInfinityChartS (h : ℐY ≤
           (comap_blowupAtInfinityToBase_eq_mul_residualIdealAtInfinity h).symm
     _ = ℐY.comap (blowupAtInfinityChartS ℐZ U ≫ blowupAtInfinityToBase ℐZ) :=
         (Scheme.IdealSheafData.comap_comp _ _ _).symm
-    _ = ℐY.comap (Spec.map (CommRingCat.ofHom ((algebraMap (Polynomial Γ(X, U.val))
-          (infinityChartAlgebra (ℐZ.ideal U))).comp Polynomial.C)) ≫ U.property.fromSpec) :=
+    _ = ℐY.comap (Spec.map (CommRingCat.ofHom ((algebraMap (Polynomial Γ(X, U.1))
+          (infinityChartAlgebra (ℐZ.ideal U))).comp Polynomial.C)) ≫ U.2.fromSpec) :=
         congrArg ℐY.comap (blowupAtInfinityChartS_comp_toBase ℐZ U)
     _ = _ := by
       refine Scheme.IdealSheafData.ext_of_isAffine (hbase.trans ?_)
       refine Eq.trans ?_ (congrArg₂ (· * ·) hE
         (Scheme.IdealSheafData.equivOfIsAffine.apply_symm_apply _)).symm
-      change ((ℐY.ideal U).map ((algebraMap (Polynomial Γ(X, U.val))
+      show ((ℐY.ideal U).map ((algebraMap (Polynomial Γ(X, U.1))
         (infinityChartAlgebra (ℐZ.ideal U))).comp Polynomial.C)).map _ = _
       refine (congrArg (Ideal.map _)
         (map_algebraMap_comp_C_eq_infinityChartFibreIdeal_mul (h U))).trans ?_
@@ -399,13 +399,13 @@ theorem normalConeChart_comp_exceptionalDivisor (U : X.affineOpens) :
 Stacks 0FBH. -/
 def conormalGradedSectionsEquiv (U : X.affineOpens) :
     AssociatedGraded.gradedRing (iY.ker.ideal U) ≃+*
-      (conormalSituation iY).algebra.sections (subschemeAffineOpen iY U).val :=
+      (conormalSituation iY).algebra.sections (subschemeAffineOpen iY U).1 :=
   (conormalEquivInfinityChartFibre (iY.ker.ideal U)).trans (exceptionalChartSectionsEquiv iY U)
 
 /-- **The positive-degree ideal of the chart ring of `C_YX` over `U`**: the irrelevant ideal
 `Gr_I(A)₊ = ⨁_{n ≥ 1} Iⁿ/Iⁿ⁺¹`, transported along `Stacks.Chow.conormalGradedSectionsEquiv`. -/
 def normalConeChartZeroSectionIdeal (U : X.affineOpens) :
-    Ideal ((conormalSituation iY).algebra.sections (subschemeAffineOpen iY U).val) :=
+    Ideal ((conormalSituation iY).algebra.sections (subschemeAffineOpen iY U).1) :=
   (HomogeneousIdeal.irrelevant (AssociatedGraded.grading (iY.ker.ideal U))).toIdeal.map
     (conormalGradedSectionsEquiv iY U)
 
@@ -428,7 +428,7 @@ theorem ideal_comap_normalConeZeroSectionIdeal_normalConeChart (U : X.affineOpen
         ⟨⊤, isAffineOpen_top _⟩ =
       (normalConeChartZeroSectionIdeal iY U).map
         (Scheme.ΓSpecIso ((conormalSituation iY).algebra.sections
-          (subschemeAffineOpen iY U).val)).inv.hom := by
+          (subschemeAffineOpen iY U).1)).inv.hom := by
   have e1 : (normalConeZeroSectionIdeal iY).comap (normalConeChart iY U) =
       ((residualIdealAtInfinity iY.ker iY.ker).comap (blowupAtInfinityChartS iY.ker U)).comap
         (Spec.map (exceptionalChartQuotient iY.ker U ≫ (exceptionalChartSectionsIso iY U).hom)) :=
@@ -467,12 +467,12 @@ variable {X Y : Scheme.{u}} (iY : Y ⟶ X) [IsClosedImmersion iY]
 
 /-- Under `Gr_I(A) ≅ Γ(Y ∩ U, 𝒞_{Y/X,*})` the class of `r ∈ A` in degree zero is the image of `r`
 under `Γ(X, U) ⟶ Γ(Y, Y ∩ U) ⟶ Γ(Y ∩ U, 𝒞_{Y/X,*})`. -/
-theorem conormalGradedSectionsEquiv_gradeZeroMk (U : X.affineOpens) (r : Γ(X, U.val)) :
+theorem conormalGradedSectionsEquiv_gradeZeroMk (U : X.affineOpens) (r : Γ(X, U.1)) :
     conormalGradedSectionsEquiv iY U
-        (DirectSum.of (fun n => AssociatedGraded.piece (M := Γ(X, U.val)) (iY.ker.ideal U) n) 0
+        (DirectSum.of (fun n => AssociatedGraded.piece (M := Γ(X, U.1)) (iY.ker.ideal U) n) 0
           (AssociatedGraded.gradeZeroMk (iY.ker.ideal U) r)) =
-      ((conormalSituation iY).algebra.hom.hom.app (op (subschemeAffineOpen iY U).val)).hom
-        ((iY.app U.val).hom r) :=
+      ((conormalSituation iY).algebra.hom.hom.app (op (subschemeAffineOpen iY U).1)).hom
+        ((iY.app U.1).hom r) :=
   (exceptionalChartSectionsEquiv_conormalEquiv iY U _).trans
     ((congrArg (Stacks.Conormal.conormalAlgebraSheafSectionsEquiv iY U inferInstance)
       (AssociatedGraded.gradedRingMapOfRingHom_of _ _ 0 _)).trans
@@ -483,13 +483,13 @@ theorem conormalGradedSectionsEquiv_gradeZeroMk (U : X.affineOpens) (r : Γ(X, U
 positive-degree ideal, is bijective. -/
 theorem bijective_normalConeChartZeroSectionIdeal (U : X.affineOpens) :
     Function.Bijective ((Ideal.Quotient.mk (normalConeChartZeroSectionIdeal iY U)).comp
-      ((conormalSituation iY).algebra.hom.hom.app (op (subschemeAffineOpen iY U).val)).hom) := by
-  have hπ : Function.Surjective (iY.app U.val).hom := iY.app_surjective U.val U.property
-  have key : ∀ r : Γ(X, U.val), ((Ideal.Quotient.mk (normalConeChartZeroSectionIdeal iY U)).comp
-      ((conormalSituation iY).algebra.hom.hom.app (op (subschemeAffineOpen iY U).val)).hom)
-          ((iY.app U.val).hom r) =
+      ((conormalSituation iY).algebra.hom.hom.app (op (subschemeAffineOpen iY U).1)).hom) := by
+  have hπ : Function.Surjective (iY.app U.1).hom := iY.app_surjective U.1 U.2
+  have key : ∀ r : Γ(X, U.1), ((Ideal.Quotient.mk (normalConeChartZeroSectionIdeal iY U)).comp
+      ((conormalSituation iY).algebra.hom.hom.app (op (subschemeAffineOpen iY U).1)).hom)
+          ((iY.app U.1).hom r) =
         Ideal.Quotient.mk (normalConeChartZeroSectionIdeal iY U) (conormalGradedSectionsEquiv iY U
-          (DirectSum.of (fun n => AssociatedGraded.piece (M := Γ(X, U.val)) (iY.ker.ideal U) n) 0
+          (DirectSum.of (fun n => AssociatedGraded.piece (M := Γ(X, U.1)) (iY.ker.ideal U) n) 0
             (AssociatedGraded.gradeZeroMk (iY.ker.ideal U) r))) := by
     intro r
     exact congrArg (Ideal.Quotient.mk (normalConeChartZeroSectionIdeal iY U))
@@ -506,12 +506,12 @@ theorem bijective_normalConeChartZeroSectionIdeal (U : X.affineOpens) :
     obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective q
     obtain ⟨a, ha⟩ := AssociatedGraded.exists_sub_gradeZero_mem_map_irrelevant _
       (conormalGradedSectionsEquiv iY U) x
-    exact ⟨(iY.app U.val).hom a, by rw [key]; exact (Ideal.Quotient.eq.2 ha).symm⟩
+    exact ⟨(iY.app U.1).hom a, by rw [key]; exact (Ideal.Quotient.eq.2 ha).symm⟩
 
 /-- **`Γ(Y, Y ∩ U) ≅ Gr_I(A)/Gr_I(A)₊`**: the ring of the closed subscheme `D₀` of the chart of
 `C_YX` over `U` is the ring of `Y ∩ U`, through the structure map of the conormal algebra. -/
 def normalConeChartZeroSectionQuotientEquiv (U : X.affineOpens) :
-    Γ(Y, iY ⁻¹ᵁ U.val) ≃+* ((conormalSituation iY).algebra.sections (subschemeAffineOpen iY U).val ⧸
+    Γ(Y, iY ⁻¹ᵁ U.1) ≃+* ((conormalSituation iY).algebra.sections (subschemeAffineOpen iY U).1 ⧸
       normalConeChartZeroSectionIdeal iY U) :=
   RingEquiv.ofBijective _ (bijective_normalConeChartZeroSectionIdeal iY U)
 
@@ -537,7 +537,7 @@ theorem isPullback_normalConeChart_normalConeZeroSectionIdeal (U : X.affineOpens
 /-- **The zero section is a section**: the projection `V(D₀) ⟶ C_YX ⟶ Y` is an isomorphism. -/
 instance isIso_normalConeZeroSectionIdeal_subschemeι_toBase :
     IsIso ((normalConeZeroSectionIdeal iY).subschemeι ≫ Stacks.Conormal.normalConeToBase iY) := by
-  have hcov : (⨆ U : X.affineOpens, iY ⁻¹ᵁ U.val) = ⊤ := by
+  have hcov : (⨆ U : X.affineOpens, iY ⁻¹ᵁ U.1) = ⊤ := by
     refine eq_top_iff.2 fun y _ => ?_
     obtain ⟨U, hU⟩ := Stacks.Divisors.exists_affineOpens_mem (iY y)
     exact TopologicalSpace.Opens.mem_iSup.2 ⟨U, hU⟩
@@ -550,7 +550,7 @@ instance isIso_normalConeZeroSectionIdeal_subschemeι_toBase :
       (subschemeAffineOpen iY U))).flip
   have he := h3.isoIsPullback_hom_fst _ _ (isPullback_morphismRestrict
     ((normalConeZeroSectionIdeal iY).subschemeι ≫ Stacks.Conormal.normalConeToBase iY)
-      (iY ⁻¹ᵁ U.val))
+      (iY ⁻¹ᵁ U.1))
   have hiso : IsIso (Spec.map (CommRingCat.ofHom
       (Ideal.Quotient.mk (normalConeChartZeroSectionIdeal iY U))) ≫
         Stacks.RelativeSpec.specSectionsToOpen (conormalSituation iY)
@@ -558,11 +558,11 @@ instance isIso_normalConeZeroSectionIdeal_subschemeι_toBase :
     have h4 : IsIso (Spec.map (CommRingCat.ofHom
         (Ideal.Quotient.mk (normalConeChartZeroSectionIdeal iY U))) ≫
           Spec.map ((conormalSituation iY).algebra.hom.hom.app
-            (op (subschemeAffineOpen iY U).val))) := by
+            (op (subschemeAffineOpen iY U).1))) := by
       rw [← Spec.map_comp]
       exact isIso_SpecMap_iff.2 (bijective_normalConeChartZeroSectionIdeal iY U)
     have h5 := IsIso.comp_isIso' h4
-      (inferInstance : IsIso (subschemeAffineOpen iY U).property.isoSpec.inv)
+      (inferInstance : IsIso (subschemeAffineOpen iY U).2.isoSpec.inv)
     have h6 : Spec.map (CommRingCat.ofHom
         (Ideal.Quotient.mk (normalConeChartZeroSectionIdeal iY U))) ≫
           Stacks.RelativeSpec.specSectionsToOpen (conormalSituation iY)
@@ -570,8 +570,7 @@ instance isIso_normalConeZeroSectionIdeal_subschemeι_toBase :
         (Spec.map (CommRingCat.ofHom
           (Ideal.Quotient.mk (normalConeChartZeroSectionIdeal iY U))) ≫
           Spec.map ((conormalSituation iY).algebra.hom.hom.app
-            (op (subschemeAffineOpen iY U).val))) ≫ (subschemeAffineOpen iY
-                U).property.isoSpec.inv :=
+            (op (subschemeAffineOpen iY U).1))) ≫ (subschemeAffineOpen iY U).2.isoSpec.inv :=
       (Category.assoc _ _ _).symm
     rw [h6]
     exact h5
@@ -618,7 +617,7 @@ variable {X Y : Scheme.{u}} (iY : Y ⟶ X) [IsClosedImmersion iY]
 /-- On the chart of `C_YX` over an affine open `U` on which `ℐ_Y` is generated by a nonzerodivisor
 `g`, the zero-section ideal is an effective Cartier divisor. -/
 theorem isEffectiveCartierDivisor_comap_normalConeZeroSectionIdeal_normalConeChart
-    (U : X.affineOpens) {g : Γ(X, U.val)} (hg : IsRegular g)
+    (U : X.affineOpens) {g : Γ(X, U.1)} (hg : IsRegular g)
     (hU : iY.ker.ideal U = Ideal.span {g}) :
     Stacks.Divisors.IsEffectiveCartierDivisor
       ((normalConeZeroSectionIdeal iY).comap (normalConeChart iY U)) := by
@@ -636,21 +635,20 @@ divisor.** If `ℐ_Y` is an effective Cartier divisor of `X`, then `D₀` is one
 theorem isEffectiveCartierDivisor_normalConeZeroSectionIdeal
     (hY : Stacks.Divisors.IsEffectiveCartierDivisor iY.ker) :
     Stacks.Divisors.IsEffectiveCartierDivisor (normalConeZeroSectionIdeal iY) := by
-  let ι := {U : X.affineOpens // ∃ g : Γ(X, U.val), IsRegular g ∧ iY.ker.ideal U = Ideal.span {g}}
+  let ι := {U : X.affineOpens // ∃ g : Γ(X, U.1), IsRegular g ∧ iY.ker.ideal U = Ideal.span {g}}
   refine Stacks.Chow.GenuineChern.isEffectiveCartierDivisor_of_comap
-    (fun U : ι => normalConeChart iY U.val) ?_ _ fun U => ?_
+    (fun U : ι => normalConeChart iY U.1) ?_ _ fun U => ?_
   · refine eq_top_iff.2 fun c _ => ?_
     obtain ⟨V, hV, hcV, g, hg, hgen⟩ :=
       Stacks.Divisors.exists_affineOpen_ideal_eq_span_of_isEffectiveCartierDivisor _ hY
         (normalConeToX iY c)
     refine TopologicalSpace.Opens.mem_iSup.2 ⟨⟨⟨V, hV⟩, g, hg, hgen⟩, ?_⟩
-    change c ∈ (normalConeChart iY ⟨V, hV⟩).opensRange
+    show c ∈ (normalConeChart iY ⟨V, hV⟩).opensRange
     rw [AlgebraicGeometry.Proj.opensRange_eq_preimage_of_isPullback
       (isPullback_normalConeChart iY ⟨V, hV⟩), Scheme.Opens.opensRange_ι]
     exact hcV
-  · obtain ⟨g, hg, hgen⟩ := U.property
-    exact isEffectiveCartierDivisor_comap_normalConeZeroSectionIdeal_normalConeChart iY U.val
-      hg hgen
+  · obtain ⟨g, hg, hgen⟩ := U.2
+    exact isEffectiveCartierDivisor_comap_normalConeZeroSectionIdeal_normalConeChart iY U.1 hg hgen
 
 /-- The zero-section ideal of the normal cone of an effective Cartier divisor is an effective
 Cartier divisor. -/

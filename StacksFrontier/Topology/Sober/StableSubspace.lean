@@ -43,7 +43,7 @@ theorem StableUnderGeneralization.quasiSober [QuasiSober X] {W : Set X}
   have hE'irr : IsIrreducible (Subtype.val '' E) :=
     hEirr.image _ continuous_subtype_val.continuousOn
   obtain ⟨η, hη⟩ := QuasiSober.sober hE'irr.closure isClosed_closure
-  have hηW : η ∈ W := hW (hη.specializes (subset_closure ⟨y, hy, rfl⟩)) y.property
+  have hηW : η ∈ W := hW (hη.specializes (subset_closure ⟨y, hy, rfl⟩)) y.2
   have hE'T : Subtype.val '' E ⊆ T := by
     rintro z ⟨zW, hzW, rfl⟩
     rw [← hTE] at hzW

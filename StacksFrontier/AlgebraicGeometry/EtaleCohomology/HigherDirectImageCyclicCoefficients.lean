@@ -49,21 +49,20 @@ abbrev FGAddSubgroup : Type (u + 1) := {S : AddSubgroup M // S.FG}
 /-- The finitely generated subgroups of an abelian group are directed: two of them are contained
 in their join. -/
 instance : IsDirected (FGAddSubgroup M) (· ≤ ·) where
-  directed S T := ⟨⟨S.val ⊔ T.val, S.property.sup T.property⟩, le_sup_left (a := S.val),
-      le_sup_right (a := S.val)⟩
+  directed S T := ⟨⟨S.1 ⊔ T.1, S.2.sup T.2⟩, le_sup_left (a := S.1), le_sup_right (a := S.1)⟩
 
 /-- The trivial subgroup is finitely generated. -/
-instance : Nonempty (FGAddSubgroup M) := ⟨⟨⊥, AddSubgroup.FG.bot⟩⟩
+instance : Nonempty (FGAddSubgroup M) := ⟨⟨⊥, ⟨∅, by simp⟩⟩⟩
 
 /-- The diagram of finitely generated subgroups of an abelian group and their inclusions. -/
 def fgAddSubgroupDiagram : FGAddSubgroup M ⥤ AddCommGrpCat.{u + 1} where
-  obj S := AddCommGrpCat.of S.val
+  obj S := AddCommGrpCat.of S.1
   map f := AddCommGrpCat.ofHom (AddSubgroup.inclusion (leOfHom f))
 
 /-- The cocone of inclusions of the finitely generated subgroups into the group. -/
 def fgAddSubgroupCocone : Cocone (fgAddSubgroupDiagram M) where
   pt := M
-  ι := { app S := AddCommGrpCat.ofHom S.val.subtype }
+  ι := { app S := AddCommGrpCat.ofHom S.1.subtype }
 
 /-- An abelian group is the filtered colimit of its finitely generated subgroups. -/
 def isColimitFGAddSubgroupCocone : IsColimit (fgAddSubgroupCocone M) := by
@@ -72,12 +71,12 @@ def isColimitFGAddSubgroupCocone : IsColimit (fgAddSubgroupCocone M) := by
   refine isColimitOfReflects (forget AddCommGrpCat.{u + 1})
     (Types.FilteredColimit.isColimitOf _ _ (fun x ↦ ?_) (fun i j xi xj hij ↦ ?_))
   · let y : M := x
-    refine ⟨⟨AddSubgroup.zmultiples y, (AddSubgroup.fg_iff _).2
-      ⟨{y}, (AddSubgroup.zmultiples_eq_closure y).symm, Set.finite_singleton y⟩⟩,
+    refine ⟨⟨AddSubgroup.zmultiples y, ⟨({y} : Finset M), by
+      rw [Finset.coe_singleton, AddSubgroup.zmultiples_eq_closure]⟩⟩,
       ⟨y, AddSubgroup.mem_zmultiples y⟩, rfl⟩
-  · refine ⟨⟨i.val ⊔ j.val, i.property.sup j.property⟩,
-      homOfLE (show i.val ≤ i.val ⊔ j.val from le_sup_left),
-      homOfLE (show j.val ≤ i.val ⊔ j.val from le_sup_right), ?_⟩
+  · refine ⟨⟨i.1 ⊔ j.1, i.2.sup j.2⟩,
+      homOfLE (show i.1 ≤ i.1 ⊔ j.1 from le_sup_left),
+      homOfLE (show j.1 ≤ i.1 ⊔ j.1 from le_sup_right), ?_⟩
     exact Subtype.ext hij
 
 end Subgroups
@@ -110,9 +109,9 @@ theorem isZero_rightDerived_pullback_constantSheaf_of_forall_zmod {X Y T : Schem
     isColimitOfPreserves L (isColimitFGAddSubgroupCocone M)
   let G := fgAddSubgroupDiagram M ⋙ L
   have hG (S) : IsZero (((smallEtalePushforwardAb h).rightDerived r).obj (G.obj S)) := by
-    have : AddGroup.FG S.val := (AddGroup.fg_iff_addSubgroup_fg S.val).2 S.property
+    have : AddGroup.FG S.1 := (AddGroup.fg_iff_addSubgroup_fg S.1).2 S.2
     exact AddCommGrpCat.isZero_obj_of_fg_of_zsmul_eq_zero
-      (L ⋙ (smallEtalePushforwardAb h).rightDerived r) n hd (AddCommGrpCat.of S.val)
+      (L ⋙ (smallEtalePushforwardAb h).rightDerived r) n hd (AddCommGrpCat.of S.1)
       fun x ↦ Subtype.ext (hM x)
   exact (isZero_rightDerived_smallEtalePushforwardAb_colimit h r G hG).of_iso
     (((smallEtalePushforwardAb h).rightDerived r).mapIso

@@ -85,7 +85,7 @@ variable {R : CommRingCat.{u}} {B : Type u} [CommRing B] [Algebra R B]
 /-- **The graded multiplication of `B`**, as an `A`-bilinear map of graded pieces. -/
 def mulₗ (i j : ℤ) : ↥(𝒞 i) →ₗ[R] ↥(𝒞 j) →ₗ[R] ↥(𝒞 (i + j)) :=
   LinearMap.mk₂ R
-    (fun x y => ⟨(x : B) * (y : B), hmul i j x.property y.property⟩)
+    (fun x y => ⟨(x : B) * (y : B), hmul i j x.2 y.2⟩)
     (fun _ _ _ => Subtype.ext (add_mul _ _ _))
     (fun c x y => Subtype.ext (smul_mul_assoc c (x : B) (y : B)))
     (fun _ _ _ => Subtype.ext (mul_add _ _ _))
@@ -150,9 +150,11 @@ theorem mulSec_naturality {U V : ((Spec R).Opens)ᵒᵖ} (f : U ⟶ V) (i j : �
     (x : Γ(Spec R, U.unop) ⊗[R] ↥(𝒞 i)) (y : Γ(Spec R, U.unop) ⊗[R] ↥(𝒞 j)) :
     pieceRestrict 𝒞 f (i + j) (mulSec 𝒞 hmul U i j x y) =
       mulSec 𝒞 hmul V i j (pieceRestrict 𝒞 f i x) (pieceRestrict 𝒞 f j y) := by
-  induction x using TensorProduct.inductionOn with
+  induction x using TensorProduct.induction_on with
+  | zero => simp
   | tmul a x =>
-      induction y using TensorProduct.inductionOn with
+      induction y using TensorProduct.induction_on with
+      | zero => simp
       | tmul b y =>
           rw [mulSec_tmul, pieceRestrict_tmul, pieceRestrict_tmul, pieceRestrict_tmul,
             mulSec_tmul]
@@ -216,11 +218,14 @@ theorem mulSec_assoc (U : ((Spec R).Opens)ᵒᵖ) (i j k : ℤ)
     SymGraded.tensorCongr (A := Γ(Spec R, U.unop)) (congrArg 𝒞 (add_assoc i j k))
         (mulSec 𝒞 hmul U (i + j) k (mulSec 𝒞 hmul U i j x y) z) =
       mulSec 𝒞 hmul U i (j + k) x (mulSec 𝒞 hmul U j k y z) := by
-  induction x using TensorProduct.inductionOn with
+  induction x using TensorProduct.induction_on with
+  | zero => simp
   | tmul a x =>
-      induction y using TensorProduct.inductionOn with
+      induction y using TensorProduct.induction_on with
+      | zero => simp
       | tmul b y =>
-          induction z using TensorProduct.inductionOn with
+          induction z using TensorProduct.induction_on with
+          | zero => simp
           | tmul c z =>
               rw [mulSec_tmul, mulSec_tmul, mulSec_tmul, mulSec_tmul]
               exact tensorCongr_tmul_eq _ (_root_.mul_assoc a b c)
@@ -237,7 +242,8 @@ theorem mulSec_one_mul (U : ((Spec R).Opens)ᵒᵖ) (i : ℤ)
     (x : Γ(Spec R, U.unop) ⊗[R] ↥(𝒞 i)) :
     SymGraded.tensorCongr (A := Γ(Spec R, U.unop)) (congrArg 𝒞 (zero_add i))
         (mulSec 𝒞 hmul U 0 i ((1 : Γ(Spec R, U.unop)) ⊗ₜ[R] oneEl 𝒞 hone) x) = x := by
-  induction x using TensorProduct.inductionOn with
+  induction x using TensorProduct.induction_on with
+  | zero => simp
   | tmul a x =>
       rw [mulSec_tmul]
       exact tensorCongr_tmul_eq _ (_root_.one_mul a) (_root_.one_mul (x : B))
@@ -249,7 +255,8 @@ theorem mulSec_mul_one (U : ((Spec R).Opens)ᵒᵖ) (i : ℤ)
     (x : Γ(Spec R, U.unop) ⊗[R] ↥(𝒞 i)) :
     SymGraded.tensorCongr (A := Γ(Spec R, U.unop)) (congrArg 𝒞 (add_zero i))
         (mulSec 𝒞 hmul U i 0 x ((1 : Γ(Spec R, U.unop)) ⊗ₜ[R] oneEl 𝒞 hone)) = x := by
-  induction x using TensorProduct.inductionOn with
+  induction x using TensorProduct.induction_on with
+  | zero => simp
   | tmul a x =>
       rw [mulSec_tmul]
       exact tensorCongr_tmul_eq _ (_root_.mul_one a) (_root_.mul_one (x : B))
@@ -261,9 +268,11 @@ theorem mulSec_comm (U : ((Spec R).Opens)ᵒᵖ) (i j : ℤ)
     (x : Γ(Spec R, U.unop) ⊗[R] ↥(𝒞 i)) (y : Γ(Spec R, U.unop) ⊗[R] ↥(𝒞 j)) :
     SymGraded.tensorCongr (A := Γ(Spec R, U.unop)) (congrArg 𝒞 (add_comm i j))
         (mulSec 𝒞 hmul U i j x y) = mulSec 𝒞 hmul U j i y x := by
-  induction x using TensorProduct.inductionOn with
+  induction x using TensorProduct.induction_on with
+  | zero => simp
   | tmul a x =>
-      induction y using TensorProduct.inductionOn with
+      induction y using TensorProduct.induction_on with
+      | zero => simp
       | tmul b y =>
           rw [mulSec_tmul, mulSec_tmul]
           exact tensorCongr_tmul_eq _ (mul_comm a b) (mul_comm (x : B) (y : B))
@@ -394,7 +403,7 @@ theorem mul_mem_intPiece (i j : ℤ) ⦃x y : B⦄ (hx : x ∈ intPiece 𝒜 i)
     (hy : y ∈ intPiece 𝒜 j) : x * y ∈ intPiece 𝒜 (i + j) := by
   match i, j with
   | .ofNat a, .ofNat b =>
-      change x * y ∈ 𝒜 (a + b)
+      show x * y ∈ 𝒜 (a + b)
       exact SetLike.mul_mem_graded hx hy
   | .ofNat _, .negSucc _ =>
       rw [show y = 0 from hy, mul_zero]

@@ -119,9 +119,9 @@ def baseChangeHomEquiv :
         toScheme_map_comp_structure B a]⟩
   invFun m :=
     (homEquivOver B X.obj X.property U ((smallEtaleBaseChange B f).obj V)).symm
-      ⟨(isPullback_baseChangeStructureHom B f V).lift m.val
-          (schemeStructureHom B X.obj X.property U) m.property,
-        (isPullback_baseChangeStructureHom B f V).lift_snd _ _ m.property⟩
+      ⟨(isPullback_baseChangeStructureHom B f V).lift m.1
+          (schemeStructureHom B X.obj X.property U) m.2,
+        (isPullback_baseChangeStructureHom B f V).lift_snd _ _ m.2⟩
   left_inv a := by
     refine (homEquivOver B X.obj X.property U
       ((smallEtaleBaseChange B f).obj V)).injective (Subtype.ext ?_)
@@ -131,13 +131,13 @@ def baseChangeHomEquiv :
         (toScheme_map_comp_structure B a).symm)
   right_inv m := by
     refine Subtype.ext ?_
-    exact (isPullback_baseChangeStructureHom B f V).lift_fst _ _ m.property
+    exact (isPullback_baseChangeStructureHom B f V).lift_fst _ _ m.2
 
 /-- The underlying morphism of `baseChangeHomEquiv B f V U a` is the composite of `a`, viewed
 as a morphism of schemes, with the projection `baseChangeProj B f V`. -/
 @[simp]
 theorem baseChangeHomEquiv_apply_coe (a : U ⟶ (smallEtaleBaseChange B f).obj V) :
-    (baseChangeHomEquiv B f V U a).val =
+    (baseChangeHomEquiv B f V U a).1 =
       (SmallEtale.toScheme B X.obj X.property).map a ≫ baseChangeProj B f V :=
   rfl
 

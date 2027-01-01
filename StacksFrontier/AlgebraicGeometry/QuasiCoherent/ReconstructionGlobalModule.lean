@@ -132,8 +132,9 @@ universe u
 instance search, which works at `reducible` transparency, sees through neither.  The same list
 is declared in `StacksFrontier/AlgebraicGeometry/QuasiCoherent/AffineReconstruction.lean`. -/
 attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
-  AlgebraicGeometry.Scheme.Modules AlgebraicGeometry.Scheme.Modules.Hom
-  AlgebraicGeometry.Scheme.Modules.instCategory
+  AlgebraicGeometry.SheafedSpace.sheaf AlgebraicGeometry.Scheme.Modules
+  AlgebraicGeometry.Scheme.Modules.Hom AlgebraicGeometry.Scheme.Modules.instCategory
+  CategoryTheory.sheafCompose TopCat.Sheaf
 
 /-! ### The structure sheaf as a quasi-coherent module -/
 
@@ -150,12 +151,12 @@ with the structure sheaf in the *argument* slot of the tensor functor.  The unit
 def tensorLeftFunctorObjUnitSchemeIso {Y : Scheme.{u}} (L : Y.Modules) :
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
           ⟨Y.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ Y.presheaf
-            (forget₂ CommRingCat RingCat) Y.ringCatSheaf.property⟩).obj L).obj
+            (forget₂ CommRingCat RingCat) Y.ringCatSheaf.2⟩).obj L).obj
         (SheafOfModules.unit Y.ringCatSheaf) ≅ L :=
-  Stacks.SheafOfModules.Invertible.tensorLeftFunctorSwap Y.presheaf Y.ringCatSheaf.property
+  Stacks.SheafOfModules.Invertible.tensorLeftFunctorSwap Y.presheaf Y.ringCatSheaf.2
       (SheafOfModules.unit Y.ringCatSheaf) L ≪≫
     (Stacks.SheafOfModules.Invertible.tensorLeftFunctorUnitIso Y.presheaf
-      Y.ringCatSheaf.property).app L
+      Y.ringCatSheaf.2).app L
 
 /-! ### One reconstruction chart, read at the structure sheaf -/
 
@@ -191,7 +192,7 @@ def restrictMapUnitIsoOfChartIso {X Y : Scheme.{u}}
     β.app ((quasicoherentRestriction U.ι).obj (quasicoherentUnit X)) ≪≫
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
         ⟨V.toScheme.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ V.toScheme.presheaf
-          (forget₂ CommRingCat RingCat) V.toScheme.ringCatSheaf.property⟩).obj L).mapIso
+          (forget₂ CommRingCat RingCat) V.toScheme.ringCatSheaf.2⟩).obj L).mapIso
       ((Scheme.Modules.pullback f.hom).mapIso (Scheme.Modules.restrictUnitIso U.ι) ≪≫
         AlgebraicGeometry.Scheme.Modules.pullbackUnitIso f.hom) ≪≫
     tensorLeftFunctorObjUnitSchemeIso L
@@ -237,16 +238,16 @@ equal by the rigidity `natIso_eq_of_app_unit_eq_of_iso` \
 (`ReconstructionChartRigidity.lean`) once they are normalised at `𝒪_X` \
 (`chartComparisonIso_hom_app_quasicoherentUnit`).  Nothing below assumes any of it"]
 theorem isInvertible_map_quasicoherentUnit_of_quasicoherentEquivalence :
-    Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property
+    Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2
       (e.functor.obj (quasicoherentUnit X)).obj := by
   obtain ⟨V, hVcover, hVrest⟩ :=
     exists_isOpenCover_schemeIso_invertibleSheaf_of_isAffineOpenCover e
-      (fun i : X.affineOpens => (i : X.Opens)) (fun i => i.property) (iSup_affineOpens_eq_top X)
+      (fun i : X.affineOpens => (i : X.Opens)) (fun i => i.2) (iSup_affineOpens_eq_top X)
   choose hVaff hVc F f L hFequiv hLinv hα hβ using hVrest
   refine Stacks.Modules.isInvertible_of_isInvertible_restrict_isOpenCover _ V hVcover fun i => ?_
   have := hLinv i
   exact Stacks.SheafOfModules.isInvertible_of_iso (V i).toScheme.presheaf
-    (V i).toScheme.ringCatSheaf.property
+    (V i).toScheme.ringCatSheaf.2
     (restrictMapUnitIsoOfChartIso e.functor (f i) (L i) (hα i).some (hβ i).some).symm
 
 /-- **The global form of [Stacks, Tag 0GPJ] with the per-chart invertible sheaves glued into one
@@ -293,13 +294,13 @@ theorem exists_isOpenCover_invertibleModule_restrictIso_of_isAffineOpenCover {κ
       (L : ∀ i, SheafOfModules.{u} (V i).toScheme.ringCatSheaf) (M : Y.Modules),
       IsOpenCover V ∧ (∀ i, IsAffineOpen (V i)) ∧ (∀ i, (F i).IsEquivalence) ∧
         (∀ i, Stacks.SheafOfModules.IsInvertible (V i).toScheme.presheaf
-          (V i).toScheme.ringCatSheaf.property (L i)) ∧
+          (V i).toScheme.ringCatSheaf.2 (L i)) ∧
         (∀ i, Nonempty (e.functor ⋙ quasicoherentRestriction (V i).ι ≅
           quasicoherentRestriction (U i).ι ⋙ F i)) ∧
         (∀ i, Nonempty (F i ⋙ ObjectProperty.ι
             (SheafOfModules.isQuasicoherent (V i).toScheme.ringCatSheaf) ≅
           pullbackTensorFunctor (f i).hom (L i))) ∧
-        Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property M ∧
+        Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 M ∧
         ∀ i, Nonempty (Scheme.Modules.restrict M (V i).ι ≅ L i) := by
   obtain ⟨V, hVcover, hVrest⟩ :=
     exists_isOpenCover_schemeIso_invertibleSheaf_of_isAffineOpenCover e U hUaff hUcover

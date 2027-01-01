@@ -197,11 +197,11 @@ theorem formallySmooth_appLE_of_formallySmooth_stalkMap [FormallyUnramified f]
     refine Set.eq_univ_of_forall fun p => ?_
     obtain ⟨x, hxp⟩ := (Scheme.homeoOfIso hU.isoSpec).surjective p
     have hp : hU.primeIdealOf x = p := hxp
-    have h := (formallySmooth_stalkMap_iff V hV U hU hUV x.property).mp (hstalk x.val)
-    rwa [show (⟨x.val, x.property⟩ : U) = x from rfl, hp] at h
+    have h := (formallySmooth_stalkMap_iff V hV U hU hUV x.2).mp (hstalk x.1)
+    rwa [show (⟨x.1, x.2⟩ : U) = x from rfl, hp] at h
   have hetale : Algebra.FormallyEtale Γ(S, V) Γ(X, U) := by
     refine Algebra.etaleLocus_eq_univ_iff.mp ?_
-    rw [Algebra.etaleLocus_eq_unramifiedLocus_inter_smoothLocus, hsmooth,
+    rw [Algebra.etaleLocus_eq_unramfiedLocus_inter_smoothLocus, hsmooth,
       Algebra.unramifiedLocus_eq_univ_iff.mpr hunram, Set.univ_inter]
   exact (Algebra.FormallyEtale.iff_formallyUnramified_and_formallySmooth.mp hetale).2
 

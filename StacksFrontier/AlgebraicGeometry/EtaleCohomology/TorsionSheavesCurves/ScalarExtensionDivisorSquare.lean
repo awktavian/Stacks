@@ -33,7 +33,7 @@ universe u v
 namespace Stacks.EtaleCohomology
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {X : Scheme.{u}} (g : X ⟶ Spec (.of k))
-  [IsCurve k g] [Smooth g] (k' : Type u) [Field k'] [Algebra k k']
+  [IsCurve k g] [Smooth g] (k' : Type u) [Field k'] [Algebra k k'] [IsAlgClosed k']
 
 /-! ### Instances on the scalar extension -/
 
@@ -70,7 +70,6 @@ local instance isLocallyNoetherian_etale_left' {Y : Scheme.{u}} [IsLocallyNoethe
     (U : Y.Etale) : IsLocallyNoetherian U.left :=
   isLocallyNoetherian_etale_left Y U
 
-omit [IsAlgClosed k] [Smooth g] in
 include g in
 /-- The generic point of a curve is not closed. -/
 theorem genericPoint_ne_of_isClosed {x : X} (hx : IsClosed ({x} : Set X)) :
@@ -86,7 +85,7 @@ theorem genericPoint_ne_of_isClosed {x : X} (hx : IsClosed ({x} : Set X)) :
       (Subsingleton.elim z (A.isIrreducible.nonempty.some)) ▸ A.isIrreducible.nonempty.some_mem
     have hB : B.carrier = Set.univ := Set.eq_univ_of_forall fun z =>
       (Subsingleton.elim z (B.isIrreducible.nonempty.some)) ▸ B.isIrreducible.nonempty.some_mem
-    change y ∈ A.carrier ↔ y ∈ B.carrier
+    show y ∈ A.carrier ↔ y ∈ B.carrier
     rw [hA, hB]⟩
   have : Unique (TopologicalSpace.IrreducibleCloseds X) :=
     { default := ⟨Set.univ, IrreducibleSpace.isIrreducible_univ _, isClosed_univ⟩,
@@ -99,7 +98,6 @@ theorem genericPoint_ne_of_isClosed {x : X} (hx : IsClosed ({x} : Set X)) :
 
 variable [IsNormal X] [IsLocallyNoetherian X]
 
-omit [Smooth g] [IsNormal X] [IsLocallyNoetherian X] in
 /-- The generic point square of the projection `X_{k'} ⟶ X`. -/
 theorem genericPointSquare_scalarExtension :
     genericPointInclusion (scalarExtension k k' g) ≫ scalarExtensionFst k k' g =
@@ -114,7 +112,6 @@ abbrev genericFibreScalarExtensionMap (U : X.Etale) :
       pullback U.hom (genericPointInclusion X) :=
   smallEtaleBaseChangeSquareLeft (genericPointSquare_scalarExtension g k') U ≫ pullback.fst _ _
 
-omit [Smooth g] [IsNormal X] [IsLocallyNoetherian X] in
 /-- The restriction map of generic fibres, followed by the projection to `U`, is the projection
 `(U ×_X X') ×_{X'} η' ⟶ U ×_X X'` followed by the projection to `U`. -/
 theorem genericFibreScalarExtensionMap_fst (U : X.Etale) :
@@ -294,7 +291,7 @@ def closedPointDivisorDirectImageSummandMap (U : X.Etale) (x : closedPoints X) :
           (op ((smallEtaleBaseChange (scalarExtensionFst k k' g)).obj U)) :=
   ((eqToHom (by rw [closedPointSkyscraper, scalarExtensionFst_scalarExtensionClosedPoint]) ≫
     integerSkyscraperDirectImageMap.{u, v} (scalarExtensionFst k k' g)
-      (scalarExtensionClosedPoint g k' x).val).hom.app (op U)).hom
+      (scalarExtensionClosedPoint g k' x).1).hom.app (op U)).hom
 
 /-- The third component of the comparison on families of sections of the summands. -/
 def closedPointDivisorDirectImageDirectSum (U : X.Etale) :
@@ -309,7 +306,6 @@ def closedPointDivisorDirectImageDirectSum (U : X.Etale) :
     (DirectSum.of _ (scalarExtensionClosedPoint g k' x)).comp
       (closedPointDivisorDirectImageSummandMap g k' U x)
 
-omit [IsCurve k g] [IsNormal X] [IsLocallyNoetherian X] in
 /-- **The third component on sections is the summandwise map.** -/
 theorem closedPointDivisorDirectImageMap_app_sheafSectionOfDirectSum (U : X.Etale)
     (f : DirectSum ↥(closedPoints X)
@@ -400,18 +396,18 @@ theorem closedPointDivisorDirectImageDirectSum_closedPointDivisorSections (U : X
     rw [Finset.sum_eq_single x₀]
     · refine (DirectSum.of_eq_same _ _).trans ?_
       have hf : closedPointDivisorSections.{u, v} U (Additive.ofMul a) x₀ =
-          integerSkyscraperDivisorOfPoint.{u, v} U x₀.val (Additive.ofMul a) :=
+          integerSkyscraperDivisorOfPoint.{u, v} U x₀.1 (Additive.ofMul a) :=
         closedPointDivisorSections_apply _ _ x₀
       refine (congrArg (closedPointDivisorDirectImageSummandMap g k' U x₀) hf).trans ?_
       refine Eq.trans ?_ (integerSkyscraperDirectImageMap_integerSkyscraperDivisorOfPoint g k' U
-        (scalarExtensionClosedPoint g k' x₀).val ?_ a)
+        (scalarExtensionClosedPoint g k' x₀).1 ?_ a)
       · refine congrArg (fun t => ((integerSkyscraperDirectImageMap.{u, v}
           (scalarExtensionFst k k' g)
-          (scalarExtensionClosedPoint g k' x₀).val).hom.app (op U)).hom t) ?_
+          (scalarExtensionClosedPoint g k' x₀).1).hom.app (op U)).hom t) ?_
         exact eqToHom_app_integerSkyscraperDivisorOfPoint (U := U)
           (h := (scalarExtensionFst_scalarExtensionClosedPoint g k' x₀).symm) (E := _) (a := _)
       · rw [scalarExtensionFst_scalarExtensionClosedPoint]
-        exact x₀.property
+        exact x₀.2
     · intro x _ hx
       exact DirectSum.of_eq_of_ne _ _ _
         (fun h => hx (injective_scalarExtensionClosedPoint g k' h).symm)
@@ -431,8 +427,8 @@ theorem closedPointDivisorDirectImageDirectSum_closedPointDivisorSections (U : X
   · unfold DFinsupp.sum
     rw [Finset.sum_eq_zero fun x _ => by
       beta_reduce
-      exact DirectSum.of_eq_of_ne _ _ _ (fun h => hx' ⟨x, by first | exact h.symm⟩)]
-    refine (integerSkyscraperDivisorOfPoint_scalarExtension_eq_zero g k' U x'.val ?_ a).symm
+      exact DirectSum.of_eq_of_ne _ _ _ (fun h => hx' ⟨x, by first | exact h | exact h.symm⟩)]
+    refine (integerSkyscraperDivisorOfPoint_scalarExtension_eq_zero g k' U x'.1 ?_ a).symm
     by_contra hne
     have hcl := Stacks.AlgebraicGeometry.AmpleDimensionOne.isClosed_singleton_of_ne_genericPoint X
       (IsCurve.topologicalKrullDim_eq_one g) hne
@@ -456,7 +452,7 @@ theorem divisorSequenceSecondMap_app_of_noetherianSpace {Y : Scheme.{u}} [IsInte
     isLocallyNoetherian_etale_left Y _
   have : NoetherianSpace ((Scheme.AffineEtale.Spec Y).obj W).left :=
     noetherianSpace_affineEtale_left Y W
-  change ((closedPointDivisorSheaf.{u, v} Y).obj.map f.op).hom _ =
+  show ((closedPointDivisorSheaf.{u, v} Y).obj.map f.op).hom _ =
     ((closedPointDivisorSheaf.{u, v} Y).obj.map f.op).hom _
   rw [← ConcreteCategory.comp_apply, ← (divisorSequenceSecondMap.{u, v} Y).hom.naturality,
     ConcreteCategory.comp_apply]
@@ -467,7 +463,7 @@ theorem divisorSequenceSecondMap_app_of_noetherianSpace {Y : Scheme.{u}} [IsInte
     (genericPointDirectImage_multiplicativeSheaf_map_down.{u, v} Y f z)).trans ?_
   exact (closedPointDivisorSheafSection_map.{u, v} f (Additive.toMul z.down)).symm
 
-omit [IsNormal X] [IsLocallyNoetherian X] [Smooth g] in
+omit [IsNormal X] [IsLocallyNoetherian X] in
 /-- **The base change to `X_{k'}` of a quasi-compact étale `X`-scheme has a Noetherian space.** -/
 theorem noetherianSpace_smallEtaleBaseChange_scalarExtension (U : X.Etale) [CompactSpace U.left] :
     NoetherianSpace ((smallEtaleBaseChange (scalarExtensionFst k k' g)).obj U).left := by

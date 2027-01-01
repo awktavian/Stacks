@@ -164,17 +164,6 @@ private theorem coherentMul_tensorTrivialIso_inv_app {V : S.Opens} (a b : ℤ)
   congrArg ((TensorPower.coherentMulIso S.sheaf.obj S.ringCatSheaf.property L a b).hom.val.app
     (op V)) (tensorTrivialIso_inv_app S.sheaf.obj S.ringCatSheaf.property V (tp L a) (tp L b) eb t)
 
-/-- A trivialization sends its generator to `1`. -/
-private theorem hom_app_generator {V : S.Opens} (n : ℤ)
-    (e : (tp L n).over V ≅ SheafOfModules.unit
-      (Stacks.SheafOfModules.SliceRestriction.sliceStructureSheaf
-        S.sheaf.obj S.ringCatSheaf.property V)) :
-    e.hom.val.app (op (Over.mk (𝟙 V)))
-        (generator S.sheaf.obj S.ringCatSheaf.property V (tp L n) e) =
-      (1 : (Stacks.SheafOfModules.SliceRestriction.sliceRingPresheaf S.sheaf.obj V).obj
-        (op (Over.mk (𝟙 V)))) :=
-  TwistRigidity.iso_hom_app_inv_app e _ _
-
 /-- The product of `invSec` and `x` in the graded monoid is `1`. -/
 theorem mk_invSec_mul :
     (GradedMonoid.mk (-1) (invSec L hx) * GradedMonoid.mk 1 x : GradedMonoid (LaurentSec L V)) =
@@ -182,7 +171,7 @@ theorem mk_invSec_mul :
   have hg : (negOneTriv L hx).hom.val.app (op (Over.mk (𝟙 V)))
       (invSec L hx) = (1 : (Stacks.SheafOfModules.SliceRestriction.sliceRingPresheaf
         S.sheaf.obj V).obj (op (Over.mk (𝟙 V)))) :=
-    hom_app_generator L (-1) (negOneTriv L hx)
+    TwistRigidity.iso_hom_app_inv_app (negOneTriv L hx) (op (Over.mk (𝟙 V))) _
   have he : generator S.sheaf.obj S.ringCatSheaf.property V (tp L ((1 : ℕ) : ℤ)) hx.choose = x :=
     hx.choose_spec.trans (powSecAt_one_eq L (op V) x)
   have h1 : (negOneTriv L hx).hom.val.app (op (Over.mk (𝟙 V))) (invSec L hx) =
@@ -192,7 +181,7 @@ theorem mk_invSec_mul :
     rw [he] at h2
     exact congrArg ((reix L (show (-1 : ℤ) + 1 = 0 by norm_num)).hom.val.app (op V)) h2
   refine Sigma.ext (show (-1 : ℤ) + 1 = 0 by norm_num) ?_
-  change HEq ((lmul L (-1) 1).app (op V) (invSec L hx) x) _
+  show HEq ((lmul L (-1) 1).app (op V) (invSec L hx) x) _
   refine (heq_reix L (show (-1 : ℤ) + 1 = 0 by norm_num) (op V) _).symm.trans ?_
   rw [← h1, hg]
   rfl
@@ -214,7 +203,7 @@ theorem fst_zpow_unitSec (n : ℤ) : ((unitSec L hx ^ n : (GradedMonoid (Laurent
       rfl
   | pred k ih =>
       rw [zpow_sub_one, Units.val_mul, GradedMonoid.fst_mul, ih]
-      change -(k : ℤ) + -1 = -(k : ℤ) - 1
+      show -(k : ℤ) + -1 = -(k : ℤ) - 1
       ring
 
 /-- **The `n`-th integer power of a trivializing section**, for `n : ℤ`. -/

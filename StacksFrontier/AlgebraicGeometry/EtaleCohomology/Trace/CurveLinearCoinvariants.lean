@@ -58,16 +58,17 @@ variable {ℓ : ℕ} [Fact ℓ.Prime] {B : BigEtaleSite.{u}} {X : B.Scheme}
   [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [IsNoetherian X.obj]
+  [IsNoetherian X.1]
   {O : Type} [CommRing O] [Algebra ℤ_[ℓ] O] (F : LAdicSheaf.CoefficientSheaf B X ℓ O)
-  {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
+  {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k))
+  [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
   (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [Algebra k kbar] (i : ℤ)
   (E : Type) [Field E] [Algebra ℚ_[ℓ] E] [Algebra O E]
   [IsLocalization (Submonoid.powers (ℓ : O)) E]
@@ -81,7 +82,7 @@ theorem map_rationalRingHom_of_integral {W : Type*} [AddCommGroup W] [Module E W
     (v : LAdicSheaf.rationalGeometricCompactlySupportedCohomology B X ℓ f j kbar F.toLAdicSheaf i) :
     T (F.rationalRingHom f j kbar i E c v) = c • T v := by
   obtain ⟨⟨s, t⟩, hst⟩ := IsLocalization.surj (Submonoid.powers (ℓ : O)) c
-  obtain ⟨N, hN⟩ := t.property
+  obtain ⟨N, hN⟩ := t.2
   have hℓ : ((ℓ ^ N : ℕ) : E) ≠ 0 := by
     rw [← map_natCast (algebraMap ℚ_[ℓ] E)]
     exact (map_ne_zero _).2 (Nat.cast_ne_zero.2 (pow_ne_zero _ (Fact.out : ℓ.Prime).ne_zero))
@@ -95,7 +96,7 @@ theorem map_rationalRingHom_of_integral {W : Type*} [AddCommGroup W] [Module E W
     rw [ht, map_natCast]
   have h1 : T (F.rationalIntegralRingHom f j kbar i s v) =
       (ℓ ^ N) • T (F.rationalRingHom f j kbar i E c v) := by
-    rw [← key, mul_apply_eq_comp, htN, natCast_apply_eq_smul, map_nsmul, map_nsmul]
+    rw [← key, Module.End.mul_apply, htN, Module.End.natCast_apply, map_nsmul, map_nsmul]
   have h2 : T (F.rationalIntegralRingHom f j kbar i s v) = (ℓ ^ N) • (c • T v) := by
     rw [hT, ← hst, mul_comm, mul_smul, ht, Nat.cast_smul_eq_nsmul]
   have h3 : ((ℓ ^ N : ℕ) : E) • T (F.rationalRingHom f j kbar i E c v) =
@@ -114,7 +115,7 @@ Frobenius, an `E`-linear isomorphism with the coinvariants of `σ` under `π₁(
 to `q · σ(φ)`. -/
 theorem curveLinearCoinvariantsInput : CurveLinearCoinvariantsInput.{u} := by
   intro B U ℓ _ _ _ _ _ _ k _ _ f _ _ _ _ j kbar _ _ _ _ p n _ _ hcard hℓ x E _ _ _ d b m σ hσ φ hφ
-  have := compactSpace_etaleFundamentalGroup U.obj x
+  have := compactSpace_etaleFundamentalGroup U.1 x
   have : IsCurve k f := isCurve_of_smoothOfRelativeDimension_one_of_connectedSpace f
   have : IsAlgClosed kbar := IsAlgClosure.isAlgClosed k
   let τ := restrictScalarsRep b σ
@@ -129,7 +130,7 @@ theorem curveLinearCoinvariantsInput : CurveLinearCoinvariantsInput.{u} := by
       (A o).map (PadicInt.Coe.ringHom (p := ℓ)) =
         α (o : E) * ((exists_conj_integral τ hσ).choose).val := fun o => by
     have h : (PadicInt.Coe.ringHom (p := ℓ)).mapMatrix (A o) = _ := mapMatrix_conjIntegralLift P α o
-    change P.val * (PadicInt.Coe.ringHom (p := ℓ)).mapMatrix (A o) = α (o : E) * P.val
+    show P.val * (PadicInt.Coe.ringHom (p := ℓ)).mapMatrix (A o) = α (o : E) * P.val
     rw [h, ← Matrix.mul_assoc, ← Matrix.mul_assoc, ← Units.val_mul, mul_inv_cancel, Units.val_one,
       Matrix.one_mul]
   obtain ⟨e, he, hen⟩ := LAdicSheaf.exists_linearEquiv_coinvariants_of_levels_natural B U ℓ f j kbar

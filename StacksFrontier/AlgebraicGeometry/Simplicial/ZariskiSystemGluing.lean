@@ -215,22 +215,19 @@ theorem systemPresheaf_isSheaf :
       (Scheme.Modules.isSheaf (N.obj n.unop))
 
 /-- The sections of the glued presheaf are modules over the sections of the structure sheaf. -/
-@[instance_reducible]
-noncomputable def systemPresheaf_module (U : (ZariskiOpen X)ᵒᵖ) :
+noncomputable instance systemPresheaf_module (U : (ZariskiOpen X)ᵒᵖ) :
     Module ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (zariskiRingedTopos X).O).obj.obj U) ((systemPresheaf N).obj U) :=
+      (zariskiRingedTopos X).O).val.obj U) ((systemPresheaf N).obj U) :=
   inferInstanceAs (Module Γ(X.obj (op U.unop.degree.unop), U.unop.toOpens)
     Γ(N.obj U.unop.degree.unop, U.unop.toOpens))
-
-attribute [local instance] AlgebraicGeometry.SimplicialScheme.systemPresheaf_module
 
 /-- The restriction maps of the glued presheaf are semilinear over the restriction maps of the
 structure sheaf. -/
 theorem systemPresheaf_map_smul ⦃U V : (ZariskiOpen X)ᵒᵖ⦄ (f : U ⟶ V)
-    (r : (Stacks.SheafOfModules.Tensor.ringSheaf (zariskiRingedTopos X).O).obj.obj U)
+    (r : (Stacks.SheafOfModules.Tensor.ringSheaf (zariskiRingedTopos X).O).val.obj U)
     (x : (systemPresheaf N).obj U) :
     (systemPresheaf N).map f (r • x) =
-      (Stacks.SheafOfModules.Tensor.ringSheaf (zariskiRingedTopos X).O).obj.map f r •
+      (Stacks.SheafOfModules.Tensor.ringSheaf (zariskiRingedTopos X).O).val.map f r •
         (systemPresheaf N).map f x := by
   have h1 := Scheme.Modules.Hom.app_smul (systemDirectTransition N f.unop.base.unop)
     (U := U.unop.toOpens) r x
@@ -287,7 +284,7 @@ theorem componentModuleDirectTransition_systemModule {m n : SimplexCategory} (φ
         (Scheme.Modules.pushforward (X.map φ.op)).map (systemModuleComponentIso N n).inv := by
   refine Scheme.Modules.hom_ext _ _ fun W => ?_
   ext x
-  change systemPresheafMap N (SimplicialSheafSystem.transitionHom φ.op W) x =
+  show systemPresheafMap N (SimplicialSheafSystem.transitionHom φ.op W) x =
     systemDirectApp N φ W x
   unfold systemPresheafMap
   have key : systemDirectApp N φ W ≫ (N.obj n).presheaf.map
@@ -308,7 +305,7 @@ theorem componentModuleTransition_systemModule {m n : SimplexCategory} (φ : m �
 /-- **The glued module is cartesian.** -/
 theorem isCartesianModule_systemModule : IsCartesianModule X (systemModule N) := by
   intro a b ψ
-  change IsIso (componentModuleTransition X ψ.unop.op (systemModule N))
+  show IsIso (componentModuleTransition X ψ.unop.op (systemModule N))
   rw [componentModuleTransition_systemModule]
   infer_instance
 

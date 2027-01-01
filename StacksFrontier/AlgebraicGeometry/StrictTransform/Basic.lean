@@ -71,8 +71,7 @@ statement is written.  Tag 053P remains absent.
 **The blowup morphism is available.** The cartesian chart condition
 `Stacks.RelativeProj.Situation.ChartsCartesian` (tag 01NO) taken by
 `Stacks.RelativeProj.Situation.data` is discharged by
-`Stacks.RelativeProj.Situation.chartsCartesian`, an unconditional theorem, so
-`AlgebraicGeometry.blowUpToBase` and `AlgebraicGeometry.exceptionalIdeal` are
+`Stacks.RelativeProj.Situation.chartsCartesian`, an unconditional theorem, so `AlgebraicGeometry.blowUpToBase` and `AlgebraicGeometry.exceptionalIdeal` are
 unconditional, and quasi-coherence at the blowup instance of these definitions is found by
 instance search, through `Stacks.StrictTransform.isQuasicoherent_sheaf` and
 `Stacks.StrictTransform.quasiCompact_ι_compl_support_exceptionalIdeal`
@@ -298,7 +297,7 @@ public lemma exists_iso (F : X.Modules) {Q : (baseChange f b).Modules}
 public def ideal : (baseChange f b).IdealSheafData :=
   Scheme.IdealSheafData.ofIdeals fun U ↦
     (supportedSectionsSubmodule (exceptionalPreimage f b E)
-      (SheafOfModules.unit (baseChange f b).ringCatSheaf)).toSubmodule.obj (op U.val)
+      (SheafOfModules.unit (baseChange f b).ringCatSheaf)).toSubmodule.obj (op U.1)
 
 /-- **Stacks Project, Tag 080D (2).** The strict transform of `X`: the closed subscheme of
 `X ×_S S'` cut out by the ideal of sections supported on `pr_{S'}^{-1}(Supp E)`. -/
@@ -322,7 +321,7 @@ that open. -/
 public lemma ideal_eq_ker_ι : ideal f b E = (exceptionalComplement f b E).ι.ker := by
   dsimp only [ideal, Scheme.Hom.ker]
   exact congrArg Scheme.IdealSheafData.ofIdeals
-    (funext fun U ↦ supportedSections_unit_eq_ker f b E U.val)
+    (funext fun U ↦ supportedSections_unit_eq_ker f b E U.1)
 
 /-- On an affine open the defining ideal of the strict transform of `X` consists precisely of the
 sections supported on `pr_{S'}^{-1}(Supp E)`: nothing is lost in assembling the ideal from its
@@ -333,9 +332,9 @@ public theorem ideal_eq [QuasiCompact (exceptionalComplement f b E).ι]
     (U : (baseChange f b).affineOpens) :
     (ideal f b E).ideal U =
       (supportedSectionsSubmodule (exceptionalPreimage f b E)
-        (SheafOfModules.unit (baseChange f b).ringCatSheaf)).toSubmodule.obj (op U.val) := by
+        (SheafOfModules.unit (baseChange f b).ringCatSheaf)).toSubmodule.obj (op U.1) := by
   rw [ideal_eq_ker_ι, Scheme.Hom.ker_apply]
-  exact (supportedSections_unit_eq_ker f b E U.val).symm
+  exact (supportedSections_unit_eq_ker f b E U.1).symm
 
 end Stacks.StrictTransform
 

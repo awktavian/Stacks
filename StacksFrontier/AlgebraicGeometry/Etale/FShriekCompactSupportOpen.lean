@@ -153,7 +153,7 @@ private theorem properSupportSections_compactSection {X' X : B.Scheme} (j : X' �
       (((((smallEtaleBaseChange B j).sheafPullback AddCommGrpCat.{v}
         (SmallEtale.topology B X.obj X.property)
         (SmallEtale.topology B X'.obj X'.property)).obj F).obj.mapIso
-        (baseChangeFinalIso B (j ≫ 𝟙 X)).symm.op).inv s.val) := by
+        (baseChangeFinalIso B (j ≫ 𝟙 X)).symm.op).inv s.1) := by
   let F' := ((smallEtaleBaseChange B j).sheafPullback AddCommGrpCat.{v}
     (SmallEtale.topology B X.obj X.property)
     (SmallEtale.topology B X'.obj X'.property)).obj F
@@ -163,19 +163,18 @@ private theorem properSupportSections_compactSection {X' X : B.Scheme} (j : X' �
   let e := baseChangeFinalIso B (j ≫ 𝟙 X)
   let qIso := (SmallEtale.toScheme B X'.obj X'.property).mapIso e
   let q := qIso.hom
-  let ZV : Closeds X'.obj := (zeroOpen B X'.obj X'.property F' V s.val).compl
+  let ZV : Closeds X'.obj := (zeroOpen B X'.obj X'.property F' V s.1).compl
   let ZA : Closeds ((SmallEtale.toScheme B X'.obj X'.property).obj A) :=
-    (zeroOpen B X'.obj X'.property F' A ((F'.obj.mapIso e.symm.op).inv s.val)).compl
+    (zeroOpen B X'.obj X'.property F' A ((F'.obj.mapIso e.symm.op).inv s.1)).compl
   have hs : IsProperOver (B.inclusion.map j ≫ f) ZV :=
-    (mem_compactlySupportedSections k X'.obj (B.inclusion.map j ≫ f) B X'.property F'
-        s.val).mp s.property
-  have htransport : supportSection B X'.obj X'.property F' V s.val =
+    (mem_compactlySupportedSections k X'.obj (B.inclusion.map j ≫ f) B X'.property F' s.1).mp s.2
+  have htransport : supportSection B X'.obj X'.property F' V s.1 =
       q.base '' supportSection B X'.obj X'.property F' A
-        ((F'.obj.mapIso e.symm.op).inv s.val) := by
+        ((F'.obj.mapIso e.symm.op).inv s.1) := by
     have ht := supportSection_map_inv B X'.obj X'.property F' e
-      ((F'.obj.mapIso e.symm.op).inv s.val)
-    rwa [show F'.obj.map e.inv.op ((F'.obj.mapIso e.symm.op).inv s.val) = s.val from
-      (F'.obj.mapIso e.symm.op).inv_hom_id_apply s.val] at ht
+      ((F'.obj.mapIso e.symm.op).inv s.1)
+    rwa [show F'.obj.map e.inv.op ((F'.obj.mapIso e.symm.op).inv s.1) = s.1 from
+      (F'.obj.mapIso e.symm.op).inv_hom_id_apply s.1] at ht
   have hbij : Function.Bijective q.base := by
     refine ⟨fun x y h => ?_, fun y => ⟨qIso.inv.base y, ?_⟩⟩
     · calc x = qIso.inv.base (q.base x) := (congrArg (fun g => g.base x) qIso.hom_inv_id).symm
@@ -191,8 +190,8 @@ private theorem properSupportSections_compactSection {X' X : B.Scheme} (j : X' �
     @locallyOfFiniteType_comp _ _ _ q (B.inclusion.map j ≫ f) hqType hJ
   have hpreimage : ZA = ZV.preimage q.continuous := by
     apply SetLike.coe_injective
-    change supportSection B X'.obj X'.property F' A ((F'.obj.mapIso e.symm.op).inv s.val) =
-      q.base ⁻¹' supportSection B X'.obj X'.property F' V s.val
+    change supportSection B X'.obj X'.property F' A ((F'.obj.mapIso e.symm.op).inv s.1) =
+      q.base ⁻¹' supportSection B X'.obj X'.property F' V s.1
     rw [htransport, Set.preimage_image_eq _ hbij.1]
   have hproperA : IsProperOver (q ≫ (B.inclusion.map j ≫ f)) ZA := by
     rw [hpreimage]
@@ -244,15 +243,15 @@ private noncomputable def compactlySupportedSectionsOpenInclusionData {X' X : B.
         compactlySupportedSections k X.obj f B X.property F //
       Function.Injective φ ∧
       ∀ s, (F'.obj.map ((SmallEtale.finalIsTerminal B X'.obj X'.property).from
-            ((smallEtaleBaseChange B j).obj (SmallEtale.final B X.obj X.property))).op s.val =
+            ((smallEtaleBaseChange B j).obj (SmallEtale.final B X.obj X.property))).op s.1 =
           (((smallEtaleBaseChange B j).sheafAdjunctionContinuous AddCommGrpCat.{v}
             (SmallEtale.topology B X.obj X.property)
             (SmallEtale.topology B X'.obj X'.property)).unit.app F).hom.app
-              (op (SmallEtale.final B X.obj X.property)) (φ s).val) ∧
-        (supportSection B X.obj X.property F (SmallEtale.final B X.obj X.property) (φ s).val =
+              (op (SmallEtale.final B X.obj X.property)) (φ s).1) ∧
+        (supportSection B X.obj X.property F (SmallEtale.final B X.obj X.property) (φ s).1 =
           (B.inclusion.map j).base ''
             supportSection B X'.obj X'.property F'
-              (SmallEtale.final B X'.obj X'.property) s.val)} := by
+              (SmallEtale.final B X'.obj X'.property) s.1)} := by
   classical
   letI : LocallyOfFiniteType (B.inclusion.map j) :=
     locallyOfFiniteType_of_comp (B.inclusion.map j) f
@@ -274,18 +273,18 @@ private noncomputable def compactlySupportedSectionsOpenInclusionData {X' X : B.
   let pushIso := pushforwardFinalSectionsIso B (𝟙 X) F
   let sourceAmbientIso := pushforwardFinalSectionsIso B (j ≫ 𝟙 X) F'
   have hproper (s : compactlySupportedSections k X'.obj (B.inclusion.map j ≫ f) B X'.property
-      F') : properSupportSections B (j ≫ 𝟙 X) F' U (srcIso.inv s.val) :=
+      F') : properSupportSections B (j ≫ 𝟙 X) F' U (srcIso.inv s.1) :=
     properSupportSections_compactSection k B j f F s
   have hsourceAmbient (s : compactlySupportedSections k X'.obj (B.inclusion.map j ≫ f) B
-      X'.property F') : sourceAmbientIso.hom s.val = F'.obj.map e.hom.op s.val := rfl
+      X'.property F') : sourceAmbientIso.hom s.1 = F'.obj.map e.hom.op s.1 := rfl
   have hpre (s : compactlySupportedSections k X'.obj (B.inclusion.map j ≫ f) B X'.property F') :
       ∃ a : source.obj.left.obj.obj (op U),
-        source.arrow.hom.app (op U) a = sourceAmbientIso.hom s.val :=
-    (sourcePackage.property U (sourceAmbientIso.hom s.val)).2 (hproper s)
+        source.arrow.hom.app (op U) a = sourceAmbientIso.hom s.1 :=
+    (sourcePackage.property U (sourceAmbientIso.hom s.1)).2 (hproper s)
   let lift (s : compactlySupportedSections k X'.obj (B.inclusion.map j ≫ f) B X'.property F') :
       source.obj.left.obj.obj (op U) := Classical.choose (hpre s)
   have lift_spec (s : compactlySupportedSections k X'.obj (B.inclusion.map j ≫ f) B X'.property
-      F') : source.arrow.hom.app (op U) (lift s) = sourceAmbientIso.hom s.val :=
+      F') : source.arrow.hom.app (op U) (lift s) = sourceAmbientIso.hom s.1 :=
     Classical.choose_spec (hpre s)
   have hinjSource : Function.Injective (source.arrow.hom.app (op U)) :=
     mono_app_injective source.arrow (op U)
@@ -303,7 +302,7 @@ private noncomputable def compactlySupportedSectionsOpenInclusionData {X' X : B.
         rw [lift_spec (s + t),
           map_add (ConcreteCategory.hom (source.arrow.hom.app (op U))) (lift s) (lift t),
           lift_spec s, lift_spec t]
-        exact map_add (ConcreteCategory.hom sourceAmbientIso.hom) s.val t.val }
+        exact map_add (ConcreteCategory.hom sourceAmbientIso.hom) s.1 t.1 }
   let raw : compactlySupportedSections k X'.obj (B.inclusion.map j ≫ f) B X'.property F' →+
       F.obj.obj (op U) :=
     { toFun := fun s => pushIso.inv.hom
@@ -313,7 +312,7 @@ private noncomputable def compactlySupportedSectionsOpenInclusionData {X' X : B.
   have hsupport (s : compactlySupportedSections k X'.obj (B.inclusion.map j ≫ f) B X'.property
       F') : supportSection B X.obj X.property F U (raw s) =
         (B.inclusion.map j).base ''
-          supportSection B X'.obj X'.property F' (SmallEtale.final B X'.obj X'.property) s.val := by
+          supportSection B X'.obj X'.property F' (SmallEtale.final B X'.obj X'.property) s.1 := by
     let eId := baseChangeFinalIso B (𝟙 X)
     let eComp := smallEtaleBaseChange_compIso B X' X X j (𝟙 X)
     let eA := asIso (eComp.val.hom.app U) ≪≫ e
@@ -323,7 +322,7 @@ private noncomputable def compactlySupportedSectionsOpenInclusionData {X' X : B.
       change _ = pushIso.hom (pushIso.inv _)
       exact (pushIso.inv_hom_id_apply _).symm
     have hSourceSec : F'.obj.map (eComp.val.hom.app U).op
-          ((source.arrow.hom.app (op U)) (lift s)) = F'.obj.map eA.hom.op s.val := by
+          ((source.arrow.hom.app (op U)) (lift s)) = F'.obj.map eA.hom.op s.1 := by
       rw [lift_spec, hsourceAmbient]
       simp [eA]
     have hTargetSupport' : supportSection B X.obj X.property F
@@ -335,15 +334,15 @@ private noncomputable def compactlySupportedSectionsOpenInclusionData {X' X : B.
     have hSourceSupport := supportSection_map_inv B X'.obj X'.property F' eA sW
     rw [hTargetSec, hTargetSupport'] at hSupp
     have hSourceSupport' : supportSection B X'.obj X'.property F'
-          (SmallEtale.final B X'.obj X'.property) s.val =
+          (SmallEtale.final B X'.obj X'.property) s.1 =
         ((SmallEtale.toScheme B X'.obj X'.property).map eA.hom).base ''
           supportSection B X'.obj X'.property F'
             ((smallEtaleBaseChange B j).obj ((smallEtaleBaseChange B (𝟙 X)).obj U)) sW := by
-      have hback : F'.obj.map eA.inv.op sW = s.val := by
+      have hback : F'.obj.map eA.inv.op sW = s.1 := by
         change F'.obj.map eA.inv.op (F'.obj.map (eComp.val.hom.app U).op
-          ((source.arrow.hom.app (op U)) (lift s))) = s.val
+          ((source.arrow.hom.app (op U)) (lift s))) = s.1
         rw [hSourceSec]
-        exact (F'.obj.mapIso eA.symm.op).inv_hom_id_apply s.val
+        exact (F'.obj.mapIso eA.symm.op).inv_hom_id_apply s.1
       rwa [hback] at hSourceSupport
     have hgeom : B.inclusion.map (pullback.fst
           (Over.hom ((smallEtaleBaseChange B (𝟙 X)).obj U).obj) j) ≫
@@ -404,12 +403,12 @@ private noncomputable def compactlySupportedSectionsOpenInclusionData {X' X : B.
     { toFun := fun s => ⟨raw s, by
         have hs : IsProperOver (B.inclusion.map j ≫ f)
             (zeroOpen B X'.obj X'.property F'
-              (SmallEtale.final B X'.obj X'.property) s.val).compl :=
+              (SmallEtale.final B X'.obj X'.property) s.1).compl :=
           (mem_compactlySupportedSections k X'.obj (B.inclusion.map j ≫ f) B X'.property
-            F' s.val).mp s.property
+            F' s.1).mp s.2
         have hi := isProperOver_image (B.inclusion.map j ≫ f) f (B.inclusion.map j) rfl
           (zeroOpen B X'.obj X'.property F'
-            (SmallEtale.final B X'.obj X'.property) s.val).compl hs
+            (SmallEtale.final B X'.obj X'.property) s.1).compl hs
         rw [mem_compactlySupportedSections]
         refine isProperOver_of_le f (le_of_eq ?_) hi
         exact Closeds.ext (hsupport s)⟩
@@ -432,7 +431,7 @@ private noncomputable def compactlySupportedSectionsOpenInclusionData {X' X : B.
     have hinjSrcIso : Function.Injective srcIso.inv := fun x y h => by
       simpa using congrArg srcIso.hom h
     refine hinjSrcIso ?_
-    have hAmb : sourceAmbientIso.hom s.val = sourceAmbientIso.hom t.val := by
+    have hAmb : sourceAmbientIso.hom s.1 = sourceAmbientIso.hom t.1 := by
       rw [← lift_spec s, ← lift_spec t, hext (htarget htargetEq)]
     rwa [hsourceAmbient s, hsourceAmbient t] at hAmb
   · intro s
@@ -460,11 +459,11 @@ private noncomputable def compactlySupportedSectionsOpenInclusionData {X' X : B.
       F'.obj.map ((smallEtaleBaseChange B j).map eId.hom).op
         (η.hom.app (op U) (raw s)) at hn
     rw [hn] at hrest
-    have hscomp : F'.obj.map (c.hom.app U).op (F'.obj.map e.hom.op s.val) =
-        F'.obj.map ((smallEtaleBaseChange B j).map eId.hom).op (F'.obj.map r.op s.val) := by
+    have hscomp : F'.obj.map (c.hom.app U).op (F'.obj.map e.hom.op s.1) =
+        F'.obj.map ((smallEtaleBaseChange B j).map eId.hom).op (F'.obj.map r.op s.1) := by
       have hh := congrArg (fun a => F'.obj.map a.op) hm
       simpa only [op_comp, Functor.map_comp, AddCommGrpCat.comp_apply] using
-        congrArg (fun a => a s.val) hh
+        congrArg (fun a => a s.1) hh
     rw [hscomp] at hrest
     exact (AddCommGrpCat.mono_iff_injective _).mp inferInstance hrest
 
@@ -484,15 +483,15 @@ public noncomputable def compactlySupportedSections_openInclusion {X' X : B.Sche
         compactlySupportedSections k X.obj f B X.property F //
       Function.Injective φ ∧
       ∀ s, (F'.obj.map ((SmallEtale.finalIsTerminal B X'.obj X'.property).from
-            ((smallEtaleBaseChange B j).obj (SmallEtale.final B X.obj X.property))).op s.val =
+            ((smallEtaleBaseChange B j).obj (SmallEtale.final B X.obj X.property))).op s.1 =
           (((smallEtaleBaseChange B j).sheafAdjunctionContinuous AddCommGrpCat.{v}
             (SmallEtale.topology B X.obj X.property)
             (SmallEtale.topology B X'.obj X'.property)).unit.app F).hom.app
-              (op (SmallEtale.final B X.obj X.property)) (φ s).val) ∧
-        (supportSection B X.obj X.property F (SmallEtale.final B X.obj X.property) (φ s).val =
+              (op (SmallEtale.final B X.obj X.property)) (φ s).1) ∧
+        (supportSection B X.obj X.property F (SmallEtale.final B X.obj X.property) (φ s).1 =
           (B.inclusion.map j).base ''
             supportSection B X'.obj X'.property F'
-              (SmallEtale.final B X'.obj X'.property) s.val)} :=
+              (SmallEtale.final B X'.obj X'.property) s.1)} :=
   Classical.choice (by exact ⟨compactlySupportedSectionsOpenInclusionData k B j f F⟩)
 
 end ProperSupport
@@ -509,7 +508,7 @@ injection with it. -/
 public theorem compactlySupportedSections_openInclusion_id (X : B.Scheme)
     (f : X.obj ⟶ Spec (.of k)) [IsSeparated f] [LocallyOfFiniteType f]
     (F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{v}) :
-    Function.Surjective (compactlySupportedSections_openInclusion k B (𝟙 X) f F).val := by
+    Function.Surjective (compactlySupportedSections_openInclusion k B (𝟙 X) f F).1 := by
   let J := SmallEtale.topology B X.obj X.property
   let Q := smallEtaleBaseChange B (𝟙 X)
   let L := Q.sheafPullback AddCommGrpCat.{v} J J
@@ -521,15 +520,15 @@ public theorem compactlySupportedSections_openInclusion_id (X : B.Scheme)
   let eF : F ≅ L.obj F := asIso (adj.unit.app F) ≪≫ er.app (L.obj F)
   let U := SmallEtale.final B X.obj X.property
   intro s
-  let tval := eF.hom.hom.app (op U) s.val
+  let tval := eF.hom.hom.app (op U) s.1
   have ht : tval ∈ compactlySupportedSections k X.obj (B.inclusion.map (𝟙 X) ≫ f) B X.property
       (L.obj F) := by
     rw [mem_compactlySupportedSections]
-    have he := supportSection_sheafIso B X.obj X.property eF U s.val
+    have he := supportSection_sheafIso B X.obj X.property eF U s.1
     have hz : (zeroOpen B X.obj X.property (L.obj F) U tval).compl =
-        (zeroOpen B X.obj X.property F U s.val).compl := SetLike.coe_injective he
+        (zeroOpen B X.obj X.property F U s.1).compl := SetLike.coe_injective he
     rw [hz]
-    simpa using (mem_compactlySupportedSections k X.obj f B X.property F s.val).mp s.property
+    simpa using (mem_compactlySupportedSections k X.obj f B X.property F s.1).mp s.2
   refine ⟨⟨tval, ht⟩, ?_⟩
   apply Subtype.ext
   have h := ((compactlySupportedSections_openInclusion k B (𝟙 X) f F).property.2
@@ -539,9 +538,9 @@ public theorem compactlySupportedSections_openInclusion_id (X : B.Scheme)
     (SmallEtale.finalIsTerminal B X.obj X.property).hom_ext _ _
   conv at h => lhs; rw [he]
   have hh : (L.obj F).obj.map ((smallEtaleBaseChange_idIso B X).hom.app U).op tval =
-      (adj.unit.app F).hom.app (op U) s.val := by
+      (adj.unit.app F).hom.app (op U) s.1 := by
     change (L.obj F).obj.map ((smallEtaleBaseChange_idIso B X).hom.app U).op
-      ((er.hom.app (L.obj F)).hom.app (op U) ((adj.unit.app F).hom.app (op U) s.val)) = _
+      ((er.hom.app (L.obj F)).hom.app (op U) ((adj.unit.app F).hom.app (op U) s.1)) = _
     rw [Functor.sheafPushforwardContinuousId'_hom_app_hom_app]
     exact ((L.obj F).obj.mapIso ((smallEtaleBaseChange_idIso B X).app U).op).inv_hom_id_apply _
   rw [hh] at h
@@ -659,10 +658,10 @@ public theorem compactlySupportedSections_openInclusion_comp {X'' X' X : B.Schem
       ∃ (t : compactlySupportedSections k X''.obj (B.inclusion.map (i ≫ j) ≫ f) B X''.property
         Fd),
         (((smallEtaleSheafPullbackCompIso B X'' X' X i j AddCommGrpCat.{v}).app F).hom.hom.app
-            (op (SmallEtale.final B X''.obj X''.property)) s.val = t.val) ∧
-        ((compactlySupportedSections_openInclusion k B j f F).val
-          ((compactlySupportedSections_openInclusion k B i (B.inclusion.map j ≫ f) F').val s) =
-          (compactlySupportedSections_openInclusion k B (i ≫ j) f F).val t) := by
+            (op (SmallEtale.final B X''.obj X''.property)) s.1 = t.1) ∧
+        ((compactlySupportedSections_openInclusion k B j f F).1
+          ((compactlySupportedSections_openInclusion k B i (B.inclusion.map j ≫ f) F').1 s) =
+          (compactlySupportedSections_openInclusion k B (i ≫ j) f F).1 t) := by
   have : IsOpenImmersion (B.inclusion.map (i ≫ j)) := by
     change IsOpenImmersion (B.inclusion.map i ≫ B.inclusion.map j)
     infer_instance
@@ -684,17 +683,17 @@ public theorem compactlySupportedSections_openInclusion_comp {X'' X' X : B.Schem
   let U := SmallEtale.final B X.obj X.property
   let V := SmallEtale.final B X'.obj X'.property
   let W := SmallEtale.final B X''.obj X''.property
-  let tval := e.hom.hom.app (op W) s.val
+  let tval := e.hom.hom.app (op W) s.1
   have ht : tval ∈ compactlySupportedSections k X''.obj (B.inclusion.map (i ≫ j) ≫ f) B
       X''.property Fd := by
     rw [mem_compactlySupportedSections]
-    have he := supportSection_sheafIso B X''.obj X''.property e W s.val
+    have he := supportSection_sheafIso B X''.obj X''.property e W s.1
     have hz : (zeroOpen B X''.obj X''.property Fd W tval).compl =
-        (zeroOpen B X''.obj X''.property F'' W s.val).compl := SetLike.coe_injective he
+        (zeroOpen B X''.obj X''.property F'' W s.1).compl := SetLike.coe_injective he
     rw [hz]
     simpa only [Functor.map_comp, Category.assoc] using
       (mem_compactlySupportedSections k X''.obj
-        (B.inclusion.map i ≫ (B.inclusion.map j ≫ f)) B X''.property F'' s.val).mp s.property
+        (B.inclusion.map i ≫ (B.inclusion.map j ≫ f)) B X''.property F'' s.1).mp s.2
   let t : compactlySupportedSections k X''.obj (B.inclusion.map (i ≫ j) ≫ f) B X''.property Fd :=
     ⟨tval, ht⟩
   refine ⟨t, rfl, ?_⟩
@@ -702,13 +701,13 @@ public theorem compactlySupportedSections_openInclusion_comp {X'' X' X : B.Schem
   let a := (compactlySupportedSections_openInclusion k B j f F).val sj
   let b := (compactlySupportedSections_openInclusion k B (i ≫ j) f F).val t
   apply Subtype.ext
-  change a.val = b.val
+  change a.1 = b.1
   have hi := (compactlySupportedSections_openInclusion k B i
     (B.inclusion.map j ≫ f) F').property.2 s
   have hj := (compactlySupportedSections_openInclusion k B j f F).property.2 sj
   have hd := (compactlySupportedSections_openInclusion k B (i ≫ j) f F).property.2 t
-  refine eq_of_unit_eq_of_supportSection_subset B (i ≫ j) F a.val b.val ?_ ?_ ?_
-  · change supportSection B X.obj X.property F U a.val ⊆ _
+  refine eq_of_unit_eq_of_supportSection_subset B (i ≫ j) F a.1 b.1 ?_ ?_ ?_
+  · change supportSection B X.obj X.property F U a.1 ⊆ _
     rw [hj.2, hi.2]
     rintro x ⟨y, ⟨z, _, rfl⟩, rfl⟩
     exact ⟨z, rfl⟩
@@ -721,24 +720,24 @@ public theorem compactlySupportedSections_openInclusion_comp {X'' X' X : B.Schem
     let er := Functor.sheafPushforwardContinuousComp' c AddCommGrpCat.{v} J J' J''
     have hu := congrArg (fun m => m.hom.app (op U))
       (CategoryTheory.unit_conjugateEquiv_symm ad (aj.comp ai) er.inv F)
-    have hu' : Fd.obj.map (c.hom.app U).op ((ad.unit.app F).hom.app (op U) a.val) =
+    have hu' : Fd.obj.map (c.hom.app U).op ((ad.unit.app F).hom.app (op U) a.1) =
         e.hom.hom.app (op (Qi.obj (Qj.obj U)))
           ((ai.unit.app F').hom.app (op (Qj.obj U))
-            ((aj.unit.app F).hom.app (op U) a.val)) := congrArg (fun m => m a.val) hu
-    have hjr : (aj.unit.app F).hom.app (op U) a.val = F'.obj.map rj.op sj.val := hj.1.symm
-    have hir : (ai.unit.app F').hom.app (op V) sj.val = F''.obj.map ri.op s.val := hi.1.symm
-    have hn := congrArg (fun m => m sj.val) ((ai.unit.app F').hom.naturality rj.op)
-    change (ai.unit.app F').hom.app (op (Qj.obj U)) (F'.obj.map rj.op sj.val) =
-      F''.obj.map (Qi.map rj).op ((ai.unit.app F').hom.app (op V) sj.val) at hn
+            ((aj.unit.app F).hom.app (op U) a.1)) := congrArg (fun m => m a.1) hu
+    have hjr : (aj.unit.app F).hom.app (op U) a.1 = F'.obj.map rj.op sj.1 := hj.1.symm
+    have hir : (ai.unit.app F').hom.app (op V) sj.1 = F''.obj.map ri.op s.1 := hi.1.symm
+    have hn := congrArg (fun m => m sj.1) ((ai.unit.app F').hom.naturality rj.op)
+    change (ai.unit.app F').hom.app (op (Qj.obj U)) (F'.obj.map rj.op sj.1) =
+      F''.obj.map (Qi.map rj).op ((ai.unit.app F').hom.app (op V) sj.1) at hn
     rw [hjr, hn, hir] at hu'
     have hmaps : c.hom.app U ≫ rd = Qi.map rj ≫ ri :=
       (SmallEtale.finalIsTerminal B X''.obj X''.property).hom_ext _ _
     have heval : e.hom.hom.app (op (Qi.obj (Qj.obj U)))
-        (F''.obj.map (Qi.map rj).op (F''.obj.map ri.op s.val)) =
-        Fd.obj.map (c.hom.app U).op (Fd.obj.map rd.op t.val) := by
-      have hh := congrArg (fun m => m s.val) (e.hom.hom.naturality (Qi.map rj ≫ ri).op)
-      change e.hom.hom.app _ (F''.obj.map (Qi.map rj ≫ ri).op s.val) =
-        Fd.obj.map (Qi.map rj ≫ ri).op t.val at hh
+        (F''.obj.map (Qi.map rj).op (F''.obj.map ri.op s.1)) =
+        Fd.obj.map (c.hom.app U).op (Fd.obj.map rd.op t.1) := by
+      have hh := congrArg (fun m => m s.1) (e.hom.hom.naturality (Qi.map rj ≫ ri).op)
+      change e.hom.hom.app _ (F''.obj.map (Qi.map rj ≫ ri).op s.1) =
+        Fd.obj.map (Qi.map rj ≫ ri).op t.1 at hh
       conv at hh => rhs; rw [← hmaps]
       simpa only [op_comp, Functor.map_comp, AddCommGrpCat.comp_apply] using hh
     rw [heval] at hu'
@@ -914,8 +913,8 @@ public theorem exists_compactlySupportedSections_openInclusion_eq {X' X : B.Sche
       (SmallEtale.topology B X.obj X.property)
       (SmallEtale.topology B X'.obj X'.property)).obj F
     (∃ s : compactlySupportedSections k X'.obj (B.inclusion.map j ≫ f) B X'.property F',
-        (compactlySupportedSections_openInclusion k B j f F).val s = t) ↔
-      supportSection B X.obj X.property F (SmallEtale.final B X.obj X.property) t.val ⊆
+        (compactlySupportedSections_openInclusion k B j f F).1 s = t) ↔
+      supportSection B X.obj X.property F (SmallEtale.final B X.obj X.property) t.1 ⊆
         Set.range (B.inclusion.map j).base := by
   have : LocallyOfFiniteType (B.inclusion.map j ≫ f) := inferInstance
   dsimp only
@@ -924,11 +923,10 @@ public theorem exists_compactlySupportedSections_openInclusion_eq {X' X : B.Sche
     rw [((compactlySupportedSections_openInclusion k B j f F).property.2 s).2]
     exact Set.image_subset_range _ _
   · intro hsub
-    have hsupp := supportSection_restrictGlobalSection B j F t.val
+    have hsupp := supportSection_restrictGlobalSection B j F t.1
     have hpre := isProperOver_preimage_of_subset_range (B.inclusion.map j) f
-      (zeroOpen B X.obj X.property F (SmallEtale.final B X.obj X.property)
-          t.val).compl t.property hsub
-    have hmem : restrictGlobalSection B j F t.val ∈
+      (zeroOpen B X.obj X.property F (SmallEtale.final B X.obj X.property) t.1).compl t.2 hsub
+    have hmem : restrictGlobalSection B j F t.1 ∈
         compactlySupportedSections k X'.obj (B.inclusion.map j ≫ f) B X'.property
           (((smallEtaleBaseChange B j).sheafPullback AddCommGrpCat.{v}
             (SmallEtale.topology B X.obj X.property)
@@ -937,7 +935,7 @@ public theorem exists_compactlySupportedSections_openInclusion_eq {X' X : B.Sche
       exact isProperOver_of_le (B.inclusion.map j ≫ f) (fun x hx => hsupp hx) hpre
     refine ⟨⟨_, hmem⟩, ?_⟩
     apply Subtype.ext
-    refine eq_of_unit_eq_of_supportSection_subset B j F _ t.val ?_ hsub ?_
+    refine eq_of_unit_eq_of_supportSection_subset B j F _ t.1 ?_ hsub ?_
     · rw [((compactlySupportedSections_openInclusion k B j f F).property.2 ⟨_, hmem⟩).2]
       exact Set.image_subset_range _ _
     · have hr : (SmallEtale.finalIsTerminal B X'.obj X'.property).from
@@ -952,7 +950,7 @@ public theorem exists_compactlySupportedSections_openInclusion_eq {X' X : B.Sche
       exact congrArg (fun m => (((smallEtaleBaseChange B j).sheafPullback AddCommGrpCat.{v}
         (SmallEtale.topology B X.obj X.property)
         (SmallEtale.topology B X'.obj X'.property)).obj F).obj.map m.op
-          (restrictGlobalSection B j F t.val)) hr
+          (restrictGlobalSection B j F t.1)) hr
 
 /-- The image of the fibre product of two open subschemes of `X` is the intersection of their
 images: the fibre product is their intersection as an open subscheme of `X`. -/
@@ -1001,22 +999,22 @@ public theorem exists_compactlySupportedSections_openInclusion_inter {X₀ X₁ 
         (((smallEtaleBaseChange B j₂).sheafPullback AddCommGrpCat.{v}
           (SmallEtale.topology B X.obj X.property)
           (SmallEtale.topology B X₂.obj X₂.property)).obj F)),
-      (compactlySupportedSections_openInclusion k B j₁ f F).val s₁ =
-          (compactlySupportedSections_openInclusion k B j₂ f F).val s₂ →
+      (compactlySupportedSections_openInclusion k B j₁ f F).1 s₁ =
+          (compactlySupportedSections_openInclusion k B j₂ f F).1 s₂ →
         ∃ s₀ : compactlySupportedSections k X₀.obj (B.inclusion.map j₀ ≫ f) B X₀.property
             (((smallEtaleBaseChange B j₀).sheafPullback AddCommGrpCat.{v}
               (SmallEtale.topology B X.obj X.property)
               (SmallEtale.topology B X₀.obj X₀.property)).obj F),
-          (compactlySupportedSections_openInclusion k B j₀ f F).val s₀ =
-            (compactlySupportedSections_openInclusion k B j₁ f F).val s₁ := by
+          (compactlySupportedSections_openInclusion k B j₀ f F).1 s₀ =
+            (compactlySupportedSections_openInclusion k B j₁ f F).1 s₁ := by
   intro s₁ s₂ hs
   have h1 := ((compactlySupportedSections_openInclusion k B j₁ f F).property.2 s₁).2
   have h2 := ((compactlySupportedSections_openInclusion k B j₂ f F).property.2 s₂).2
   have hcomb := h1.symm.trans ((congrArg
     (fun z : compactlySupportedSections k X.obj f B X.property F =>
-      supportSection B X.obj X.property F (SmallEtale.final B X.obj X.property) z.val) hs).trans h2)
+      supportSection B X.obj X.property F (SmallEtale.final B X.obj X.property) z.1) hs).trans h2)
   have hsupp : supportSection B X.obj X.property F (SmallEtale.final B X.obj X.property)
-      ((compactlySupportedSections_openInclusion k B j₁ f F).val s₁).val ⊆
+      ((compactlySupportedSections_openInclusion k B j₁ f F).1 s₁).1 ⊆
         Set.range (B.inclusion.map j₀).base := by
     rw [h1]
     exact Set.Subset.trans (Set.subset_inter (Set.image_subset_range _ _)
@@ -1124,7 +1122,7 @@ public theorem exists_compactlySupportedSections_openInclusion_add {X₁ X₂ X 
     (Z₁ Z₂ : Set ((SmallEtale.toScheme B X.obj X.property).obj
       (SmallEtale.final B X.obj X.property)))
     (hZ₁ : IsClosed Z₁) (hZ₂ : IsClosed Z₂) (hdisj : Disjoint Z₁ Z₂)
-    (hsupp : supportSection B X.obj X.property F (SmallEtale.final B X.obj X.property) t.val =
+    (hsupp : supportSection B X.obj X.property F (SmallEtale.final B X.obj X.property) t.1 =
       Z₁ ∪ Z₂)
     (h₁ : Z₁ ⊆ Set.range (B.inclusion.map j₁).base)
     (h₂ : Z₂ ⊆ Set.range (B.inclusion.map j₂).base) :
@@ -1136,13 +1134,13 @@ public theorem exists_compactlySupportedSections_openInclusion_add {X₁ X₂ X 
         (((smallEtaleBaseChange B j₂).sheafPullback AddCommGrpCat.{v}
           (SmallEtale.topology B X.obj X.property)
           (SmallEtale.topology B X₂.obj X₂.property)).obj F)),
-      (compactlySupportedSections_openInclusion k B j₁ f F).val s₁ +
-        (compactlySupportedSections_openInclusion k B j₂ f F).val s₂ = t := by
+      (compactlySupportedSections_openInclusion k B j₁ f F).1 s₁ +
+        (compactlySupportedSections_openInclusion k B j₂ f F).1 s₂ = t := by
   have hZ₁proper : IsProperOver f (⟨Z₁, hZ₁⟩ : Closeds
       ((SmallEtale.toScheme B X.obj X.property).obj
         (SmallEtale.final B X.obj X.property))) := by
-    refine isProperOver_of_le f (fun x hx => ?_) t.property
-    change x ∈ supportSection B X.obj X.property F (SmallEtale.final B X.obj X.property) t.val
+    refine isProperOver_of_le f (fun x hx => ?_) t.2
+    change x ∈ supportSection B X.obj X.property F (SmallEtale.final B X.obj X.property) t.1
     rw [hsupp]
     exact Or.inl hx
   have hlft : @LocallyOfFiniteType ((SmallEtale.toScheme B X.obj X.property).obj
@@ -1179,7 +1177,7 @@ public theorem exists_compactlySupportedSections_openInclusion_add {X₁ X₂ X 
       ⟨Z₂ᶜ, hZ₂.isOpen_compl⟩)
     (openObjectι B X.obj X.property (SmallEtale.final B X.obj X.property)
       ⟨Z₂ᶜ, hZ₂.isOpen_compl⟩)
-    (Scheme.IdealSheafData.vanishingIdeal (⟨_, hC₁closed⟩ : Closeds _)).subschemeι t.val Z₁ Z₂
+    (Scheme.IdealSheafData.vanishingIdeal (⟨_, hC₁closed⟩ : Closeds _)).subschemeι t.1 Z₁ Z₂
     hZ₁ hdisj (openObjectι_range B X.obj X.property (SmallEtale.final B X.obj X.property)
       ⟨Z₂ᶜ, hZ₂.isOpen_compl⟩)
     (by rw [Scheme.IdealSheafData.range_subschemeι]
@@ -1190,11 +1188,11 @@ public theorem exists_compactlySupportedSections_openInclusion_add {X₁ X₂ X 
   obtain ⟨s₁, hs₁⟩ := (exists_compactlySupportedSections_openInclusion_eq k B j₁ f F
     ⟨u, hu₁mem⟩).mpr (fun x hx => h₁ (hu₁ hx))
   obtain ⟨s₂, hs₂⟩ := (exists_compactlySupportedSections_openInclusion_eq k B j₂ f F
-    ⟨t.val - u, sub_mem t.property hu₁mem⟩).mpr (fun x hx => h₂ (hu₂ hx))
+    ⟨t.1 - u, sub_mem t.2 hu₁mem⟩).mpr (fun x hx => h₂ (hu₂ hx))
   refine ⟨s₁, s₂, ?_⟩
   rw [hs₁, hs₂]
   apply Subtype.ext
-  change u + (t.val - u) = t.val
+  change u + (t.1 - u) = t.1
   abel
 
 end Cosheaf

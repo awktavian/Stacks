@@ -149,12 +149,12 @@ def fiberCycleAddEquiv
       FiberCycleGroup f (g t) r := {
     toFun := fun c => ⟨
       AlgebraicCycle.map j (fun _ : f'.fiber t => 0)
-        (fun _ : f.fiber (g t) => 0) c.val,
+        (fun _ : f.fiber (g t) => 0) c.1,
       by
         rw [mem_cyclesOfDimension]
         intro Z hZ
         let z := Z.isIrreducible.genericPoint
-        have hc : c.val (inv j z) ≠ 0 := by
+        have hc : c.1 (inv j z) ≠ 0 := by
           simpa [algebraicCycle_map_iso_apply] using hZ
         let Z' : IrreducibleCloseds (f'.fiber t) :=
           ⟨closure ({inv j z} : Set (f'.fiber t)),
@@ -164,11 +164,11 @@ def fiberCycleAddEquiv
           rfl
         have hpoint : Z'.isIrreducible.genericPoint = inv j z :=
           (Z'.isIrreducible.isGenericPoint_genericPoint Z'.isClosed).eq hgp
-        have hc' : c.val Z'.isIrreducible.genericPoint ≠ 0 := by
+        have hc' : c.1 Z'.isIrreducible.genericPoint ≠ 0 := by
           simpa [hpoint] using hc
         have hdimold : relativeDimension Cx.dimensionFunction sX (inv j z) = r := by
           rw [← deltaDimension_eq_of_isGenericPoint Cx sX Z' (inv j z) hgp]
-          exact (mem_cyclesOfDimension Cx sX r c.val).mp c.property Z' hc'
+          exact (mem_cyclesOfDimension Cx sX r c.1).mp c.2 Z' hc'
         rw [deltaDimension_eq_of_isGenericPoint Cy sY Z z
           (Z.isIrreducible.isGenericPoint_genericPoint Z.isClosed)]
         simpa [hright] using (hdim (inv j z)).symm.trans hdimold
@@ -185,12 +185,12 @@ def fiberCycleAddEquiv
         (pullback.snd f g) t r := {
     toFun := fun c => ⟨
       AlgebraicCycle.map (asIso j).inv (fun _ : f.fiber (g t) => 0)
-        (fun _ : f'.fiber t => 0) c.val,
+        (fun _ : f'.fiber t => 0) c.1,
       by
         rw [mem_cyclesOfDimension]
         intro Z hZ
         let z := Z.isIrreducible.genericPoint
-        have hc : c.val (j z) ≠ 0 := by
+        have hc : c.1 (j z) ≠ 0 := by
           simpa [algebraicCycle_map_iso_apply] using hZ
         let Z' : IrreducibleCloseds (f.fiber (g t)) :=
           ⟨closure ({j z} : Set (f.fiber (g t))),
@@ -200,11 +200,11 @@ def fiberCycleAddEquiv
           rfl
         have hpoint : Z'.isIrreducible.genericPoint = j z :=
           (Z'.isIrreducible.isGenericPoint_genericPoint Z'.isClosed).eq hgp
-        have hc' : c.val Z'.isIrreducible.genericPoint ≠ 0 := by
+        have hc' : c.1 Z'.isIrreducible.genericPoint ≠ 0 := by
           simpa [hpoint] using hc
         have hdimold : relativeDimension Cy.dimensionFunction sY (j z) = r := by
           rw [← deltaDimension_eq_of_isGenericPoint Cy sY Z' (j z) hgp]
-          exact (mem_cyclesOfDimension Cy sY r c.val).mp c.property Z' hc'
+          exact (mem_cyclesOfDimension Cy sY r c.1).mp c.2 Z' hc'
         rw [deltaDimension_eq_of_isGenericPoint Cx sX Z z
           (Z.isIrreducible.isGenericPoint_genericPoint Z.isClosed)]
         exact (hdim z).trans hdimold
@@ -251,8 +251,8 @@ theorem fiberCycleAddEquiv_apply
   let j := restrictedFiberMap f
     (pullback.snd f g) (pullback.fst f g) g pullback.condition t
   have : IsIso j := @AlgebraicGeometry.isIso_baseChangeFiberMap _ _ _ f g t hres
-  change (AlgebraicCycle.map (asIso j).inv (fun _ => 0) (fun _ => 0) c.val) x =
-    c.val (j x)
+  change (AlgebraicCycle.map (asIso j).inv (fun _ => 0) (fun _ => 0) c.1) x =
+    c.1 (j x)
   simp [algebraicCycle_map_iso_apply]
 
 /-- Reindexing a family of fibrewise cycles along a bijection of base points: a family indexed
@@ -428,7 +428,7 @@ theorem baseChangeFamily_apply (f : X ⟶ S) [LocallyOfFiniteType f] (g : S' ⟶
           ((pullback.snd f g).fiberToSpecResidueField t)
           (((Scheme.IdealSheafData.vanishingIdeal (Closeds.closure
             ({restrictedFiberMap f (pullback.snd f g) (pullback.fst f g) g
-                pullback.condition t x} : Set (f.fiber (g t))))).comap
+              pullback.condition t x} : Set (f.fiber (g t))))).comap
             (restrictedFiberMap f (pullback.snd f g) (pullback.fst f g) g
               pullback.condition t)).subschemeι) (r : ℤ) x :=
   rfl
@@ -440,7 +440,7 @@ def HasSeparableResidueFieldPoints (g : S' ⟶ S) : Prop :=
   ∀ s : S, ∃ s' : S', g s' = s ∧
     letI : Algebra (S.residueField (g s')) (S'.residueField s') :=
       (g.residueFieldMap s').hom.toAlgebra
-    Algebra.IsTranscendentalSeparable (S.residueField (g s')) (S'.residueField s')
+    Algebra.IsSeparableExtension (S.residueField (g s')) (S'.residueField s')
 
 /-- A morphism `g` satisfying `Stacks.Chow.HasSeparableResidueFieldPoints` is surjective. -/
 theorem surjective_of_hasSeparableResidueFieldPoints {g : S' ⟶ S}
@@ -456,13 +456,13 @@ dimension `r`. -/
 lemma relativeDimension_of_cycle_coeff_ne_zero
     (C : ChowSituation.{u}) {Y : Scheme.{u}}
     (q : Y ⟶ C.S) [LocallyOfFiniteType q] (r : ℤ)
-    (c : Stacks.Chow.CycleGroup C q r) (y : Y) (hy : c.val y ≠ 0) :
+    (c : Stacks.Chow.CycleGroup C q r) (y : Y) (hy : c.1 y ≠ 0) :
     relativeDimension C.dimensionFunction q y = r := by
   let Z : TopologicalSpace.IrreducibleCloseds Y :=
     ⟨closure ({y} : Set Y), isIrreducible_singleton.closure, isClosed_closure⟩
   have he : Z.isIrreducible.genericPoint = y :=
     (Z.isIrreducible.isGenericPoint_genericPoint Z.isClosed).eq (isGenericPoint_closure)
-  have hd := c.property Z (by simpa only [he] using hy)
+  have hd := c.2 Z (by simpa only [he] using hy)
   simpa only [Stacks.Chow.deltaDimension, he] using hd
 
 /-- Over a field, a point of relative dimension `r` has residue field of transcendence degree
@@ -494,7 +494,7 @@ lemma trdeg_eq_of_cycle_coeff_ne_zero
     (q : Y ⟶ Spec (.of k)) (hq : LocallyOfFiniteType q) (r : ℕ) (y : Y)
     (c : Stacks.Chow.CycleGroup
       (fieldChowSituation k) q (r : ℤ))
-    (hy : c.val y ≠ 0) :
+    (hy : c.1 y ≠ 0) :
     (letI := (q.residueFieldMap y).hom.toAlgebra
      Algebra.trdeg ((Spec (.of k)).residueField (q y)) (Y.residueField y) = r) := by
   let := hq
@@ -538,14 +538,14 @@ lemma closedSubschemeCycleCoeff_ne_zero_of_genericPoint
     (C : ChowSituation.{u}) {Y Z : Scheme.{u}}
     (q : Y ⟶ C.S) [LocallyOfFiniteType q]
     (i : Z ⟶ Y) [IsClosedImmersion i] (r : ℤ) (ξ : genericPoints Z)
-    (hξ : relativeDimension C.dimensionFunction q (i ξ.val) = r) :
-    closedSubschemeCycleCoeff C q i r (i ξ.val) ≠ 0 := by
+    (hξ : relativeDimension C.dimensionFunction q (i ξ.1) = r) :
+    closedSubschemeCycleCoeff C q i r (i ξ.1) ≠ 0 := by
   let : IsLocallyNoetherian Y := LocallyOfFiniteType.isLocallyNoetherian q
   let : IsLocallyNoetherian Z := LocallyOfFiniteType.isLocallyNoetherian (i ≫ q)
   have hm := Stacks.Chow.componentMultiplicity_ne_zero i ξ
   unfold closedSubschemeCycleCoeff
   let h : ∃ η : genericPoints Z,
-      i η.val = i ξ.val ∧ relativeDimension C.dimensionFunction q (i ξ.val) = r :=
+      i η.1 = i ξ.1 ∧ relativeDimension C.dimensionFunction q (i ξ.1) = r :=
     ⟨ξ, rfl, hξ⟩
   rw [dite_eq_left h]
   have hchoose : Classical.choose h = ξ :=
@@ -558,13 +558,13 @@ private lemma mem_genericPoints_iff_no_strict_generalization
     {Y : Type*} [TopologicalSpace Y] [T0Space Y] [QuasiSober Y] (y : Y) :
     y ∈ genericPoints Y ↔ ∀ y' : Y, Specializes y' y → y' = y := by
   refine ⟨fun hy y' hy'y ↦ (hy'y.antisymm (specializes_iff_closure_subset.mpr
-    ((genericPoints.component ⟨y, hy⟩).property.2 isIrreducible_singleton.closure
+    ((genericPoints.component ⟨y, hy⟩).2.2 isIrreducible_singleton.closure
       hy'y.closure_subset))).eq, fun h ↦ ?_⟩
   let Z : irreducibleComponents Y :=
     ⟨irreducibleComponent y, irreducibleComponent_mem_irreducibleComponents y⟩
   let ξ := genericPoints.ofComponent Z
-  exact h ξ.val ((genericPoints.isGenericPoint_ofComponent Z).specializes
-    mem_irreducibleComponent) ▸ ξ.property
+  exact h ξ.1 ((genericPoints.isGenericPoint_ofComponent Z).specializes
+    mem_irreducibleComponent) ▸ ξ.2
 
 /-- Let `Y' = Y ×_k K` be the base change of a scheme locally of finite type over a field `k`
 along a field extension `K/k`. A point `y` of `Y'` whose residue field has the same
@@ -584,7 +584,7 @@ lemma pullbackPoint_generic_in_pointClosure
     ∃ ξ : genericPoints (((Scheme.IdealSheafData.vanishingIdeal
       (TopologicalSpace.Closeds.closure ({x} : Set Y))).comap m).subscheme),
       ((Scheme.IdealSheafData.vanishingIdeal
-        (TopologicalSpace.Closeds.closure ({x} : Set Y))).comap m).subschemeι ξ.val = y := by
+        (TopologicalSpace.Closeds.closure ({x} : Set Y))).comap m).subschemeι ξ.1 = y := by
   classical
   subst x
   let J := (Scheme.IdealSheafData.vanishingIdeal
@@ -740,11 +740,11 @@ theorem baseChangeFamily_injective (f : X ⟶ S) [LocallyOfFiniteType f] (g : S'
   by_cases hx : relativeDimension (fieldChowSituation ↥(S.residueField (g t))).dimensionFunction
       (f.fiberToSpecResidueField (g t)) x = (r : ℤ)
   · obtain ⟨y, hy, hcoeff⟩ := exists_fiber_point_coeff_ne_zero_aux f g r t x hx
-    have hpoint : ((baseChangeFamily f g r α₁) t).val y = ((baseChangeFamily f g r α₂) t).val y :=
-      congrArg (fun c : FiberCycleGroup (pullback.snd f g) t r ↦ c.val y) (congrFun h t)
+    have hpoint : ((baseChangeFamily f g r α₁) t).1 y = ((baseChangeFamily f g r α₂) t).1 y :=
+      congrArg (fun c : FiberCycleGroup (pullback.snd f g) t r ↦ c.1 y) (congrFun h t)
     rw [baseChangeFamily_apply f g r α₁ t y, baseChangeFamily_apply f g r α₂ t y, hy] at hpoint
     exact mul_right_cancel₀ hcoeff hpoint
-  · have hzero (c : FiberCycleGroup f (g t) r) : c.val x = 0 :=
+  · have hzero (c : FiberCycleGroup f (g t) r) : c.1 x = 0 :=
       of_not_not fun hne ↦ hx (relativeDimension_of_cycle_coeff_ne_zero _ _ _ c x hne)
     rw [hzero (α₁ (g t)), hzero (α₂ (g t))]
 

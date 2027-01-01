@@ -46,6 +46,7 @@ namespace Deformation.Artin
 universe u v w
 
 attribute [local implicit_reducible] CategoryTheory.BasedCategory.ofFunctor
+attribute [local implicit_reducible] CategoryTheory.Functor.Elements
 attribute [local implicit_reducible] Deformation.Artin.baseOver
 attribute [local implicit_reducible] Deformation.Artin.truncationOver
 
@@ -87,7 +88,7 @@ public theorem liftsAtResiduePoint_iff_isVersal
           (AlgebraicGeometry.Scheme.completedLocalRing U.left u₀))) ≫
       U.left.fromSpecStalk u₀)
     (hbase : ξ.base.toS = g ≫ U.hom)
-    (r : xR.obj.obj ⟶ x)
+    (r : xR.obj.1 ⟶ x)
     (_hr : p.IsCartesian (p.map r) r)
     (hrbase : HEq
       ((eqToHom (Deformation.Artin.chosenBase_eq B S hS p xR.obj).symm ≫
@@ -114,7 +115,7 @@ public theorem liftsAtResiduePoint_iff_isVersal
   let hpC :=
     (Deformation.Artin.predeformationCategory_isPredeformationCategory
       B hS iΛ p (ξ.level 0) hx₀ hp).cofibered
-  change LiftsAtResiduePoint iΛ q U x hx
+  show LiftsAtResiduePoint iΛ q U x hx
       (Spec.map (CommRingCat.ofHom (residue ξ.base.R)) ≫ g) ↔ Deformation.IsVersal hpC η
   have g_closedPoint : g (closedPoint ξ.base.R) = u₀ := by
     rw [hg]
@@ -122,7 +123,7 @@ public theorem liftsAtResiduePoint_iff_isVersal
   have complete_points (A : Type u) [CommRing A] [IsArtinianRing A] [IsLocalRing A]
       (f : Spec (.of A) ⟶ U.left) (hf : f (closedPoint A) = u₀) :
       ∃! φ : { φ : ξ.base.R →+* A // IsLocalHom φ },
-        Spec.map (CommRingCat.ofHom φ.val) ≫ g = f := by
+        Spec.map (CommRingCat.ofHom φ.1) ≫ g = f := by
     simpa only [hg] using exists_unique_completionPresentation_lift U.left u₀ e f hf
   have pointMaps_injective (A : Type u) [CommRing A] [IsArtinianRing A] [IsLocalRing A]
       (φ ψ : ξ.base.R →+* A) [IsLocalHom φ] [IsLocalHom ψ]
@@ -152,7 +153,7 @@ public theorem liftsAtResiduePoint_iff_isVersal
   let r₀ := approximationLevelToOriginal B S hS p hp xR ξ hξ r 0
   have restriction_closedPoint (n : ℕ) :
       (C.objects (η.level n)).arrow ≫ restriction n = r₀ := by
-    change (C.objects (η.level n)).arrow ≫
+    show (C.objects (η.level n)).arrow ≫
       (eqToHom (hη.2.1 n) ≫ approximationLevelToOriginal B S hS p hp xR ξ hξ r n) = _
     rw [← Category.assoc]
     have he : (C.objects (η.level n)).arrow ≫ eqToHom (hη.2.1 n) =
@@ -219,10 +220,10 @@ public theorem liftsAtResiduePoint_iff_isVersal
       (α : (Deformation.restrictedCoyoneda η.base).Elements) :
       schemeMap q (deformationPointBase C
         ((Deformation.associatedMorphism
-          hpC η P).toBasedFunctor.obj α) α.obj
+          hpC η P).toBasedFunctor.obj α) α.1
         ((Deformation.associatedMorphism
           hpC η P).toBasedFunctor.w_obj α)) hx ((toOriginal P).app (.op α)) =
-        Spec.map (CommRingCat.ofHom α.val.hom.toRingHom) ≫ gη :=
+        Spec.map (CommRingCat.ofHom α.2.hom.toRingHom) ≫ gη :=
     associatedMorphismRestriction_base C η _ restriction restriction_transition U hx gη
       restriction_level_base α
   have pointMapsη_injective
@@ -233,7 +234,7 @@ public theorem liftsAtResiduePoint_iff_isVersal
     apply completeLocalAlg_points_injective_of_eq hη.1 g _ A α β he
     intro A α β hab
     apply Deformation.CompleteLocalAlgCat.Hom.ext
-    apply AlgHom.toRingHom_injective
+    apply AlgHom.coe_ringHom_injective
     exact @pointMaps_injective A _ _ _ α.hom.toRingHom β.hom.toRingHom
       α.isLocal β.isLocal hab
   have completeLocal_points (hiMono : Mono iΛ)
@@ -311,7 +312,7 @@ public theorem isVersalAt_iff_isVersal
           (AlgebraicGeometry.Scheme.completedLocalRing U.left u₀))) ≫
       U.left.fromSpecStalk u₀)
     (hbase : ξ.base.toS = g ≫ U.hom)
-    (r : xR.obj.obj ⟶ x)
+    (r : xR.obj.1 ⟶ x)
     (_hr : p.IsCartesian (p.map r) r)
     (hrbase : HEq
       ((eqToHom (Deformation.Artin.chosenBase_eq B S hS p xR.obj).symm ≫
@@ -407,10 +408,10 @@ public theorem liftsAtResiduePoint_iff_isVersal_of_restrictions
   have toOriginal_base (P : Deformation.ChosenPushforwards C.projection)
       (α : (Deformation.restrictedCoyoneda η.base).Elements) :
       schemeMap (p ⋙ Over.post B.inclusion) (deformationPointBase C
-        ((Deformation.associatedMorphism hpC η P).toBasedFunctor.obj α) α.obj
+        ((Deformation.associatedMorphism hpC η P).toBasedFunctor.obj α) α.1
         ((Deformation.associatedMorphism hpC η P).toBasedFunctor.w_obj α)) hx
           ((toOriginal P).app (.op α)) =
-        Spec.map (CommRingCat.ofHom α.val.hom.toRingHom) ≫ g :=
+        Spec.map (CommRingCat.ofHom α.2.hom.toRingHom) ≫ g :=
     associatedMorphismRestriction_base C η _ r hr U hx g hbase α
   constructor
   · intro hl P

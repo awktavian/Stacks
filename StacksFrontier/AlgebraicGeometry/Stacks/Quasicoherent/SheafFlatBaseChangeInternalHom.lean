@@ -43,8 +43,6 @@ global section of `SheafHom(𝒪[p], 𝒪[p])`.
 * [Stacks Project, Tag 0764](https://stacks.math.columbia.edu/tag/0764)
 -/
 
-attribute [local instance] AlgebraicGeometry.Stack.AlgebraicStacks.essentiallySmall_ringedSite
-
 @[expose] public section
 
 open CategoryTheory
@@ -88,7 +86,7 @@ theorem lqcohSheafFbcFppfModules_fppfInternalHom (F G : fppfModules B S hS 𝒳)
         have : Etale ((BigFppfOver.toScheme B S hS).map (𝒳.val.val.p.map φ)) := hφ
         infer_instance)
   exact ⟨hL, hasSheafFlatBaseChangeProperty_of_isIso_restrictionBaseChange B E h S hS _ _ _
-    fun φ hz hx hφ => hT φ hz hx hφ⟩
+    hL fun φ hz hx hφ => hT φ hz hx hφ⟩
 
 namespace AlgebraicStacks
 

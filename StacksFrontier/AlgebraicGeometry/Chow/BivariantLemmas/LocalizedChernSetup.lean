@@ -100,7 +100,7 @@ private theorem isZero_of_restrictModules_cover (X : RingedSpace.{u, u})
     (hM : ∀ i, IsZero ((restrictModules X (U i)).obj M)) : IsZero M := by
   apply (IsZero.iff_id_eq_zero M).2
   ext V s
-  change s = 0
+  show s = 0
   apply (show TopCat.Presheaf.IsSheaf M.val.presheaf from M.isSheaf).section_ext
     (U := V) (s := s) (t := 0)
   intro x hx
@@ -138,13 +138,12 @@ theorem exists_bounds_of_isLocallyBoundedFiniteLocallyFree {X : RingedSpace.{u, 
   obtain ⟨L, hL⟩ := (t.image fun x => -lo x).exists_le
   obtain ⟨H, hH⟩ := (t.image hi).exists_le
   refine ⟨-L, H, fun n hn => ?_⟩
-  refine isZero_of_restrictModules_cover X _ (fun x : {x // x ∈ t} => U x.val) (fun x => ?_)
+  refine isZero_of_restrictModules_cover X _ (fun x : {x // x ∈ t} => U x.1) (fun x => ?_)
     fun x => ?_
   · obtain ⟨y, hy, hxy⟩ := Set.mem_iUnion₂.1 (ht (Set.mem_univ x))
     exact ⟨⟨y, hy⟩, hxy⟩
-  · have hlo : -L ≤ lo x.val := neg_le.2 (hL _ (Finset.mem_image_of_mem _ x.property))
-    exact hvan x.val n
-        (hn.imp (·.trans_le hlo) ((hH _ (Finset.mem_image_of_mem _ x.property)).trans_lt))
+  · have hlo : -L ≤ lo x.1 := neg_le.2 (hL _ (Finset.mem_image_of_mem _ x.2))
+    exact hvan x.1 n (hn.imp (·.trans_le hlo) ((hH _ (Finset.mem_image_of_mem _ x.2)).trans_lt))
 
 /-- The standing situation for the localized Chern classes and localized Chern character
 components of chapter 42 of the Stacks Project: a scheme locally of finite type over the base, a

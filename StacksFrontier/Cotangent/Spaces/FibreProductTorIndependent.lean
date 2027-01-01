@@ -35,9 +35,6 @@ vanishes for Tor independent `A` and `B` by Stacks 09DA.
 * [Stacks Project, Tag 09DA](https://stacks.math.columbia.edu/tag/09DA)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.hasSheafify_smallEtaleRingedTopos
-attribute [local instance] AlgebraicGeometry.Space.wEqualsLocallyBijective_smallEtaleRingedTopos
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -152,7 +149,8 @@ theorem isZero_cone_fundamentalMor_of_ringEquiv_of_torIndependent (φ : A ⊗[R]
   have hτ : ∀ t, ρC (algebraMap (A' ⊗[R'] B') C' t) =
       φ (TorChangeOfRings.equivTensorProductRingEquiv ρR ρA ρB hA hB t) := by
     intro t
-    induction t using TensorProduct.inductionOn with
+    induction t using TensorProduct.induction_on with
+    | zero => simp
     | tmul a b =>
       change ρC (ψ (a ⊗ₜ[R'] b)) =
         φ (TorChangeOfRings.equivTensorProductMap ρR ρA ρB hA hB (a ⊗ₜ[R'] b))
@@ -177,30 +175,31 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 attribute [local instance] HasDerivedCategory.standard
 
+attribute [-instance] CategoryTheory.Sheaf.hasSheafifyAddCommGrpCat
+  CategoryTheory.Sheaf.wEqualsLocallyBijectiveAddCommGrpCat
+
 attribute [local instance high] hasSheafify_smallEtaleRingedToposULift
   wEqualsLocallyBijective_smallEtaleRingedToposULift
 
 attribute [local instance] Algebra.TensorProduct.rightAlgebra
 
-attribute [local instance high] hasPullback_presheaf_fibreProductCornerCohomology
-
 /-- **Stacks 09DL at a geometric point.** For a cartesian square of algebraic spaces with `X` and
 `Y` Tor independent over `Z`, the derived stalk at every geometric point of `W` of an object `E`
 fitting into the upper right corner of the diagram of Stacks 09DK is zero. -/
 theorem isZero_derivedStalk_upperRightCorner_of_torIndependent (hpb : IsPullback p q f g)
-    (hTor : TorIndependent X.property Y.property Z.property f.hom g.hom)
+    (hTor : TorIndependent X.2 Y.2 Z.2 f.hom g.hom)
     (E : Triangulated.UpperRightCorner (transitivityUnit p f) (transitivityCounit p f)
       (fibreProductColumnUnit hpb.w) (fibreProductColumnCounit hpb.w))
-    (w : GeometricPoint B S hS W.obj) :
+    (w : GeometricPoint B S hS W.1) :
     IsZero ((derivedStalk B S hS W w).obj E.obj) := by
   obtain ⟨φ₀, ψ₀, hφ₀, hψ₀, hT₀⟩ := hTor (geometricPointMap p.hom w) (geometricPointMap q.hom w)
     (congrArg (fun k : W ⟶ Z => geometricPointMap k.hom w) hpb.w)
-  obtain rfl := eq_etaleLocalRingMap X.property f.hom _ hφ₀
-  obtain rfl := eq_etaleLocalRingMap Y.property g.hom _ hψ₀
+  obtain rfl := eq_etaleLocalRingMap X.2 f.hom _ hφ₀
+  obtain rfl := eq_etaleLocalRingMap Y.2 g.hom _ hψ₀
   have hT := E.right_distinguished
   rw [fibreProductColumnUnit_comp_transitivityCounit_eq hpb.w] at hT
   obtain ⟨b', e', hC⟩ := Sheaf.exists_distTriang_derivedModuleFiber_fundamental
-    (SmallEtale.topology B S hS W.obj) (geometricSitePoint B S hS W w)
+    (SmallEtale.topology B S hS W.1) (geometricSitePoint B S hS W w)
     (RingedToposHom.towerBaseMap.{u, u + 1, u, u, u + 1, u, u, u + 1, u + 1}
       (smallEtaleRingedToposHomULift g) (smallEtaleRingedToposHomULift q))
           (smallEtaleRingedToposHomULift q).fSharpInverseImage (columnBaseMap hpb.w)
@@ -245,7 +244,7 @@ theorem isZero_derivedStalk_upperRightCorner_of_torIndependent (hpb : IsPullback
         (smallToposMorphism B S hS q)).obj (smallEtaleStructureSheafULift B S hS Y)).obj)
             (((geometricSitePoint B S hS W w).presheafFiber (A := CommRingCat.{u + 1})).obj
                 (smallEtaleStructureSheafULift B S hS W).obj) :=
-    Sheaf.isScalarTower_pointStalk.{u + 1, u, u} (SmallEtale.topology B S hS W.obj)
+    Sheaf.isScalarTower_pointStalk.{u + 1, u, u} (SmallEtale.topology B S hS W.1)
       (geometricSitePoint B S hS W w) (RingedToposHom.towerBaseMap.{u, u + 1, u, u, u + 1, u, u, u
           + 1, u + 1}
       (smallEtaleRingedToposHomULift g) (smallEtaleRingedToposHomULift q))
@@ -273,22 +272,21 @@ theorem isZero_derivedStalk_upperRightCorner_of_torIndependent (hpb : IsPullback
                   (liftedBaseRing (B := B) (S := S) (hS := hS) p).obj) (((geometricSitePoint B S hS
                       W w).presheafFiber (A := CommRingCat.{u + 1})).obj
                           (smallEtaleStructureSheafULift B S hS W).obj) :=
-    Sheaf.isScalarTower_pointStalk_base.{u + 1, u, u} (SmallEtale.topology B S hS W.obj)
+    Sheaf.isScalarTower_pointStalk_base.{u + 1, u, u} (SmallEtale.topology B S hS W.1)
       (geometricSitePoint B S hS W w) (RingedToposHom.towerBaseMap.{u, u + 1, u, u, u + 1, u, u, u
           + 1, u + 1}
       (smallEtaleRingedToposHomULift g) (smallEtaleRingedToposHomULift q))
           (smallEtaleRingedToposHomULift q).fSharpInverseImage (columnBaseMap hpb.w)
               (sq_columnBaseMap hpb.w)
   obtain ⟨φ, hφA, hφB, hW⟩ := cartesian_etaleStalk_tensor_weaklyEtale B S hS p q f g hpb w
-  let : Algebra (etaleLocalRing B S hS Z.obj (geometricPointMap f.hom (geometricPointMap p.hom w)))
-      (etaleLocalRing B S hS X.obj (geometricPointMap p.hom w)) :=
-    (etaleLocalRingMap X.property f.hom (geometricPointMap p.hom w)).toAlgebra
-  let : Algebra (etaleLocalRing B S hS Z.obj (geometricPointMap f.hom (geometricPointMap p.hom w)))
-      (etaleLocalRing B S hS Y.obj (geometricPointMap q.hom w)) :=
-    ((eqToHom (congrArg (etaleLocalRing B S hS Z.obj)
+  let : Algebra (etaleLocalRing B S hS Z.1 (geometricPointMap f.hom (geometricPointMap p.hom w)))
+      (etaleLocalRing B S hS X.1 (geometricPointMap p.hom w)) :=
+    (etaleLocalRingMap X.2 f.hom (geometricPointMap p.hom w)).toAlgebra
+  let : Algebra (etaleLocalRing B S hS Z.1 (geometricPointMap f.hom (geometricPointMap p.hom w)))
+      (etaleLocalRing B S hS Y.1 (geometricPointMap q.hom w)) :=
+    ((eqToHom (congrArg (etaleLocalRing B S hS Z.1)
         (congrArg (fun k : W ⟶ Z => geometricPointMap k.hom w) hpb.w)) ≫
-      CommRingCat.ofHom
-          (etaleLocalRingMap Y.property g.hom (geometricPointMap q.hom w))).hom).toAlgebra
+      CommRingCat.ofHom (etaleLocalRingMap Y.2 g.hom (geometricPointMap q.hom w))).hom).toAlgebra
   exact CommAlgCat.isZero_cone_fundamentalMor_of_ringEquiv_of_torIndependent φ hW
     (towerBaseStalkEquiv B S hS hpb.w w) (liftedBaseRingStalkEquiv B S hS p w)
     (inverseImageStalkEquiv B S hS q w) (smallEtaleStructureSheafULiftStalkEquiv B S hS W w)
@@ -302,7 +300,7 @@ theorem isZero_derivedStalk_upperRightCorner_of_torIndependent (hpb : IsPullback
 over `Z`, every object `E` fitting into the upper right corner of the diagram of Stacks 09DK is
 zero. -/
 theorem isZero_upperRightCorner_of_torIndependent (hpb : IsPullback p q f g)
-    (hTor : TorIndependent X.property Y.property Z.property f.hom g.hom)
+    (hTor : TorIndependent X.2 Y.2 Z.2 f.hom g.hom)
     (E : Triangulated.UpperRightCorner (transitivityUnit p f) (transitivityCounit p f)
       (fibreProductColumnUnit hpb.w) (fibreProductColumnCounit hpb.w)) :
     IsZero E.obj := by
@@ -315,7 +313,7 @@ theorem isZero_upperRightCorner_of_torIndependent (hpb : IsPullback p q f g)
 over `Z`, the canonical map `Lp^*L_{X/Z} ⊕ Lq^*L_{Y/Z} ⟶ L_{W/Z}` is an isomorphism: its cone is
 an object fitting into the upper right corner of the diagram of Stacks 09DK, hence zero. -/
 theorem isIso_fibreProductBiprodMap_of_torIndependent (hpb : IsPullback p q f g)
-    (hTor : TorIndependent X.property Y.property Z.property f.hom g.hom) :
+    (hTor : TorIndependent X.2 Y.2 Z.2 f.hom g.hom) :
     IsIso (fibreProductBiprodMap hpb.w) := by
   obtain ⟨_, h₁⟩ := exists_distTriang_transitivity p f
   obtain ⟨_, h₂⟩ := exists_distTriang_fibreProductColumn hpb.w
@@ -330,7 +328,7 @@ zero, and the canonical map `Lp^*L_{X/Z} ⊕ Lq^*L_{Y/Z} ⟶ L_{W/Z}` is an isom
 `L_{X ×_Z Y/Z} ≅ Lp^*L_{X/Z} ⊕ Lq^*L_{Y/Z}`. -/
 @[stacks 09DL]
 theorem fiberProduct_cotangentComplex_of_torIndependent (f : X ⟶ Z) (g : Y ⟶ Z)
-    (hTor : TorIndependent X.property Y.property Z.property f.hom g.hom) :
+    (hTor : TorIndependent X.2 Y.2 Z.2 f.hom g.hom) :
     (∀ E : Triangulated.UpperRightCorner (transitivityUnit (ObjectProperty.homMk (pullback.fst
         f.hom g.hom) : (AlgebraicSpaces.fiberProduct B S hS f g) ⟶ X) f) (transitivityCounit
             (ObjectProperty.homMk (pullback.fst f.hom g.hom) : (AlgebraicSpaces.fiberProduct B S hS

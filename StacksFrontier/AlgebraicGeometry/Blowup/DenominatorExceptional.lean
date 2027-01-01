@@ -271,7 +271,7 @@ for an invertible `L`, so they glue to a section of `L` over `U`, whose image in
 with `s` locally and hence everywhere. -/
 theorem isSectionOver_sectionOpens : IsSectionOver L s (sectionOpens L s) := by
   have hcover : ∀ x : {x : X // x ∈ sectionOpens L s}, ∃ V : Opens X,
-      x.val ∈ V ∧ V ≤ sectionOpens L s ∧ IsSectionOver L s V := by
+      x.1 ∈ V ∧ V ≤ sectionOpens L s ∧ IsSectionOver L s V := by
     rintro ⟨x, hx⟩
     rw [sectionOpens_eq_compl_support L s hL] at hx
     obtain ⟨V, hxV, hV⟩ := exists_isSectionOver_of_notMem_support L s hL hx
@@ -282,7 +282,7 @@ theorem isSectionOver_sectionOpens : IsSectionOver L s (sectionOpens L s) := by
     (fun W => CategoryTheory.SheafOfModules.app_injective_of_mono
       (Stacks.DenominatorIdealInvertible.mono_toK X L hL) (op W))
     V hVU (fun y hy => TopologicalSpace.Opens.mem_iSup.2 ⟨⟨y, hy⟩, hxV ⟨y, hy⟩⟩) _ t
-    fun k => (ht k).trans (s.property (homOfLE (hVU k)).op).symm
+    fun k => (ht k).trans (s.2 (homOfLE (hVU k)).op).symm
 
 end Denominators
 
@@ -311,7 +311,7 @@ theorem app_mem_denominators (V : Opens Y) {c : Γ(Y, V)} (hc : c ∈ denominato
     ⟨AlgebraicGeometry.modulePullbackUnitApp f.toLRSHom N V a, ?_⟩
   have hpb : AlgebraicGeometry.pullbackSectionOver f.toLRSHom
       ((Opens.map f.base).obj V) V le_rfl c = f.app V c := by
-    change X.presheaf.map (homOfLE le_rfl).op (f.app V c) = _
+    show X.presheaf.map (homOfLE le_rfl).op (f.app V c) = _
     rw [show (homOfLE (le_rfl : (Opens.map f.base).obj V ≤ (Opens.map f.base).obj V)) = 𝟙 _ from
       Subsingleton.elim _ _, op_id, X.presheaf.map_id]
     rfl
@@ -386,7 +386,7 @@ theorem mem_denominators_of_subschemeι_app_eq_zero {W : Opens (blow L s)}
     {r : Γ(blow L s, W)} (hr : (exceptional L s).subschemeι.app W r = 0) :
     r ∈ denominators (blow L s) (pullL L s) (pullS L s) W := by
   classical
-  have hchart : ∀ x : W, ∃ U : Opens (blow L s), ∃ hU : IsAffineOpen U, x.val ∈ U ∧ U ≤ W ∧
+  have hchart : ∀ x : W, ∃ U : Opens (blow L s), ∃ hU : IsAffineOpen U, x.1 ∈ U ∧ U ≤ W ∧
       ∃ V : X.affineOpens, U ≤ blowHom L s ⁻¹ᵁ (V : X.Opens) := by
     rintro ⟨x, hx⟩
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, -⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open

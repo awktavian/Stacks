@@ -43,18 +43,6 @@ to `D_QCoh(𝒪_X)` is invertible.  On an affine algebraic space that counit is 
 * [Stacks Project, Tag 014A](https://stacks.math.columbia.edu/tag/014A)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.abelian_quasicoherentSheaves_algebraicSpace
-attribute [local instance]
-  AlgebraicGeometry.Space.isClosedUnderCokernels_quasicoherentSheaves_algebraicSpace
-attribute [local instance]
-  AlgebraicGeometry.Space.isClosedUnderKernels_quasicoherentSheaves_algebraicSpace
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteColimits_ι_quasicoherentSheaves
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_ι_quasicoherentSheaves
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -133,20 +121,20 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **On an affine algebraic space the counit of `i_X ⋙ J ⊣ RQ_X` is invertible at every object
 of `D(𝒪_X)` with quasi-coherent cohomology.** -/
 theorem isIso_comparisonCompιDerivedCoheratorCounit_of_isAffineSpace
-    (Z : AlgebraicSpaces B S hS) (hZ : IsAffineSpace B S hS Z.obj)
-    (E : QuasicoherentDerivedCategory.{u, u} B S hS Z.obj Z.property) :
+    (Z : AlgebraicSpaces B S hS) (hZ : IsAffineSpace B S hS Z.1)
+    (E : QuasicoherentDerivedCategory.{u, u} B S hS Z.1 Z.2) :
     IsIso ((comparisonCompιDerivedCoheratorAdjunction B S hS Z).counit.app
       ((DerivedCategoryB.derivedCategoryB
         (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS Z.obj Z.property).O)))).ι.obj E)) := by
-  have := isEquivalence_quasicoherentDerivedComparison_of_isAffineSpace B S hS Z.obj Z.property hZ
+            (smallEtaleRingedSite B S hS Z.1 Z.2).O)))).ι.obj E)) := by
+  have := isEquivalence_quasicoherentDerivedComparison_of_isAffineSpace B S hS Z.1 Z.2 hZ
   exact Stacks.DerivedQCoh.isIso_counit_app_of_restrictFullyFaithful
     (comparisonCompιDerivedCoheratorAdjunction B S hS Z)
-    (F' := quasicoherentDerivedComparison B S hS Z.obj Z.property)
-    (G' := derivedQcι B S hS Z.obj Z.property ⋙ derivedCoherator B S hS Z.obj Z.property)
+    (F' := quasicoherentDerivedComparison B S hS Z.1 Z.2)
+    (G' := derivedQcι B S hS Z.1 Z.2 ⋙ derivedCoherator B S hS Z.1 Z.2)
     (Functor.FullyFaithful.id _)
-    (Functor.FullyFaithful.ofFullyFaithful (derivedQcι B S hS Z.obj Z.property))
+    (Functor.FullyFaithful.ofFullyFaithful (derivedQcι B S hS Z.1 Z.2))
     (Functor.leftUnitor _) (Functor.rightUnitor _).symm E
 
 end Affine
@@ -161,64 +149,56 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (Z : Algebra
 `D_QCoh(𝒪_Z)`, transported from the functor of derived categories induced by the exact inclusion
 `ι : QCoh(𝒪_Z) ⥤ Mod(𝒪_Z)`. -/
 @[instance_reducible]
-def quasicoherentDerivedComparisonCompι_commShift :
-    (quasicoherentDerivedComparison B S hS Z.obj Z.property ⋙
+instance quasicoherentDerivedComparisonCompι_commShift :
+    (quasicoherentDerivedComparison B S hS Z.1 Z.2 ⋙
       (DerivedCategoryB.derivedCategoryB
         (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS Z.obj Z.property).O)))).ι).CommShift ℤ :=
-  Functor.CommShift.ofIso (quasicoherentDerivedComparisonCompιIso B S hS Z.obj Z.property).symm ℤ
-
-attribute [local instance] AlgebraicGeometry.Space.quasicoherentDerivedComparisonCompι_commShift
+            (smallEtaleRingedSite B S hS Z.1 Z.2).O)))).ι).CommShift ℤ :=
+  Functor.CommShift.ofIso (quasicoherentDerivedComparisonCompιIso B S hS Z.1 Z.2).symm ℤ
 
 /-- **The comparison functor of Stacks 08F1 followed by the inclusion of `D_QCoh(𝒪_Z)` is an
 exact functor of triangulated categories.** -/
-theorem quasicoherentDerivedComparisonCompι_isTriangulated :
-    (quasicoherentDerivedComparison B S hS Z.obj Z.property ⋙
+instance quasicoherentDerivedComparisonCompι_isTriangulated :
+    (quasicoherentDerivedComparison B S hS Z.1 Z.2 ⋙
       (DerivedCategoryB.derivedCategoryB
         (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS Z.obj Z.property).O)))).ι).IsTriangulated :=
+            (smallEtaleRingedSite B S hS Z.1 Z.2).O)))).ι).IsTriangulated :=
   haveI : NatTrans.CommShift
-      (quasicoherentDerivedComparisonCompιIso B S hS Z.obj Z.property).symm.hom ℤ :=
+      (quasicoherentDerivedComparisonCompιIso B S hS Z.1 Z.2).symm.hom ℤ :=
     Functor.CommShift.ofIso_compatibility
-      (quasicoherentDerivedComparisonCompιIso B S hS Z.obj Z.property).symm ℤ
-  Functor.isTriangulated_of_iso (quasicoherentDerivedComparisonCompιIso B S hS Z.obj
-      Z.property).symm
-
-attribute [local instance]
-  AlgebraicGeometry.Space.quasicoherentDerivedComparisonCompι_isTriangulated
+      (quasicoherentDerivedComparisonCompιIso B S hS Z.1 Z.2).symm ℤ
+  Functor.isTriangulated_of_iso (quasicoherentDerivedComparisonCompιIso B S hS Z.1 Z.2).symm
 
 /-- The counit of `i_Z ⋙ J ⊣ RQ_Z` is invertible at a zero object. -/
 theorem isIso_comparisonCompιDerivedCoheratorCounit_app_of_isZero
-    (E : DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property)) (hE : IsZero E) :
+    (E : DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2)) (hE : IsZero E) :
     IsIso ((comparisonCompιDerivedCoheratorAdjunction B S hS Z).counit.app E) :=
-  let : (derivedCoherator B S hS Z.obj Z.property).Additive :=
+  let : (derivedCoherator B S hS Z.1 Z.2).Additive :=
     (comparisonCompιDerivedCoheratorAdjunction B S hS Z).right_adjoint_additive
-  ((derivedCoherator B S hS Z.obj Z.property ⋙
-      (quasicoherentDerivedComparison B S hS Z.obj Z.property ⋙
-    derivedQcι B S hS Z.obj Z.property)).map_isZero hE).isIso hE _
+  ((derivedCoherator B S hS Z.1 Z.2 ⋙ (quasicoherentDerivedComparison B S hS Z.1 Z.2 ⋙
+    derivedQcι B S hS Z.1 Z.2)).map_isZero hE).isIso hE _
 
 /-- **The counit of `i_Z ⋙ J ⊣ RQ_Z` is invertible at the first vertex of a distinguished
 triangle as soon as it is invertible at the other two.** -/
 theorem isIso_comparisonCompιDerivedCoheratorCounit_app₁_of_app₂₃
-    (T : Triangle (DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property)))
-    (hT : T ∈ distTriang (DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property)))
+    (T : Triangle (DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2)))
+    (hT : T ∈ distTriang (DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2)))
     (h₂ : IsIso ((comparisonCompιDerivedCoheratorAdjunction B S hS Z).counit.app T.obj₂))
     (h₃ : IsIso ((comparisonCompιDerivedCoheratorAdjunction B S hS Z).counit.app T.obj₃)) :
     IsIso ((comparisonCompιDerivedCoheratorAdjunction B S hS Z).counit.app T.obj₁) := by
-  let : (derivedCoherator B S hS Z.obj Z.property).CommShift ℤ :=
+  let : (derivedCoherator B S hS Z.1 Z.2).CommShift ℤ :=
     (comparisonCompιDerivedCoheratorAdjunction B S hS Z).rightAdjointCommShift ℤ
   let : (comparisonCompιDerivedCoheratorAdjunction B S hS Z).CommShift ℤ :=
     (comparisonCompιDerivedCoheratorAdjunction B S hS Z).commShift_of_leftAdjoint ℤ
-  let : (derivedCoherator B S hS Z.obj Z.property).IsTriangulated :=
+  let : (derivedCoherator B S hS Z.1 Z.2).IsTriangulated :=
     (comparisonCompιDerivedCoheratorAdjunction B S hS Z).isTriangulated_rightAdjoint
-  let : (derivedCoherator B S hS Z.obj Z.property).Additive :=
+  let : (derivedCoherator B S hS Z.1 Z.2).Additive :=
     (comparisonCompιDerivedCoheratorAdjunction B S hS Z).right_adjoint_additive
   exact Stacks.DerivedQCoh.isIso_app₁_of_isIso_app₂₃
-    (derivedCoherator B S hS Z.obj Z.property ⋙
-        (quasicoherentDerivedComparison B S hS Z.obj Z.property ⋙
-      derivedQcι B S hS Z.obj Z.property)) (𝟭 _)
+    (derivedCoherator B S hS Z.1 Z.2 ⋙ (quasicoherentDerivedComparison B S hS Z.1 Z.2 ⋙
+      derivedQcι B S hS Z.1 Z.2)) (𝟭 _)
     (comparisonCompιDerivedCoheratorAdjunction B S hS Z).counit T hT h₂ h₃
 
 end Triangulated

@@ -129,9 +129,9 @@ localization isomorphism `overlapAlgEquivLaurent`. -/
 theorem overlapAlgEquivLaurent_overlapRestrict (x : chartRing R (0 : Fin 2)) :
     overlapAlgEquivLaurent R (overlapRestrict R x) =
       Polynomial.toLaurent (chartRingAlgEquivPolynomial R x) := by
-  change overlapRingEquivLaurent R (algebraMap (chartRing R (0 : Fin 2)) (overlapRing R) x) = _
+  show overlapRingEquivLaurent R (algebraMap (chartRing R (0 : Fin 2)) (overlapRing R) x) = _
   rw [overlapRingEquivLaurent, IsLocalization.ringEquivOfRingEquiv_eq,
-    LaurentPolynomial.algebraMap_eq_toLaurent, AlgEquiv.coe_toRingEquiv]
+    LaurentPolynomial.algebraMap_eq_toLaurent, AlgEquiv.coe_ringEquiv]
 
 /-- The restriction of a degree-`d` Laurent section from the chart `D₊(X₀)` of the projective line
 to the overlap `D₊(X₀X₁)`: a monomial regular away from `X₀` is in particular a monomial. -/
@@ -167,7 +167,7 @@ def twistChartSingletonFinsuppEquiv (R : Type u) [CommRing R] (d : ℤ) (i : Fin
 theorem twistChartSingletonFinsuppEquiv_symm_single (d : ℤ) (i : Fin 2)
     (a : laurentMonomials 1 d ({i} : Set (Fin 2))) (r : R) :
     (twistChartSingletonFinsuppEquiv R d i).symm (Finsupp.single a r)
-      = ⟨Finsupp.single a.val r, single_mem_twistChart a.property r⟩ :=
+      = ⟨Finsupp.single a.1 r, single_mem_twistChart a.2 r⟩ :=
   Subtype.ext (Finsupp.supportedEquivFinsupp_symm_single _ a r)
 
 /-- **The restriction-map compatibility for the standard chart `D₊(X₀)` of the projective line, on
@@ -202,7 +202,7 @@ theorem twistChartUnivEquivLaurent_twistChartInclusion (d : ℤ)
   | add f g hf hg => simp only [map_add, hf, hg]
   | single a r =>
       rw [twistChartSingletonFinsuppEquiv_symm_single]
-      exact twistChartUnivEquivLaurent_twistChartInclusion_single d a.property r
+      exact twistChartUnivEquivLaurent_twistChartInclusion_single d a.2 r
 
 end Stacks.ProjectiveSpace.CechComparison
 

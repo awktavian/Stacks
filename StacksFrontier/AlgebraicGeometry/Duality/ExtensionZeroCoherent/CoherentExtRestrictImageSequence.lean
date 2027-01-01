@@ -314,7 +314,7 @@ def restrictKerToKer : (Scheme.Modules.restrictFunctor U.ι).obj (kerMod (toImag
     kerMod φ :=
   (KernelFork.IsLimit.lift' (kerIsLimit φ)
     ((Scheme.Modules.restrictFunctor U.ι).map (kerInclusion (toImageMod ψ)) ≫ e.hom)
-    (restrict_kerInclusion_comp_hom_comp U ψ φ e he)).val
+    (restrict_kerInclusion_comp_hom_comp U ψ φ e he)).1
 
 include he in
 /-- The comparison `ker(ψ|_U) ⟶ ker φ` is compatible with the two kernel inclusions. -/
@@ -323,7 +323,7 @@ theorem restrictKerToKer_comp :
       (Scheme.Modules.restrictFunctor U.ι).map (kerInclusion (toImageMod ψ)) ≫ e.hom :=
   (KernelFork.IsLimit.lift' (kerIsLimit φ)
     ((Scheme.Modules.restrictFunctor U.ι).map (kerInclusion (toImageMod ψ)) ≫ e.hom)
-    (restrict_kerInclusion_comp_hom_comp U ψ φ e he)).property
+    (restrict_kerInclusion_comp_hom_comp U ψ φ e he)).2
 
 /-- **The comparison, on `U`, of the restricted sequence of `ψ` with the sequence of `φ`.** Its
 second and third components are isomorphisms — the comparison `𝓔|_U ≅ 𝓗` and, when `ψ|_U` is an
@@ -394,20 +394,20 @@ are `𝓘(U)^n • P(U)`, and `𝓘(U)^m • 𝓖(U)` is contained in `P(U)` by 
 It is what turns the third term `𝓘^n (Im ψ)` of the ideal-power sequence of the surjectivity
 chase back into a member `𝓘^{n+m} 𝓖` of the ideal-power filtration of `𝓖`. -/
 theorem idealPowerMultiple_le_idealPowerSub (I : X.IdealSheafData) (n m : ℕ) {G : X.Modules}
-    (P : G.Submodule) (hP : (subMod P).IsQuasicoherent)
+    (hG : G.IsQuasicoherent) (P : G.Submodule) (hP : (subMod P).IsQuasicoherent)
     (h : Stacks.Algebraization.idealPowerMultiple I m G ≤ P) :
     Stacks.Algebraization.idealPowerMultiple I (n + m) G ≤
       _root_.AlgebraicGeometry.idealPowerSub I n P := by
   rw [Stacks.Algebraization.idealPowerMultiple_le_iff]
   intro U
-  have h2 : _root_.AlgebraicGeometry.secs (_root_.AlgebraicGeometry.idealPowerSub I n P) U.val =
-      I.ideal U ^ n • _root_.AlgebraicGeometry.secs P U.val :=
+  have h2 : _root_.AlgebraicGeometry.secs (_root_.AlgebraicGeometry.idealPowerSub I n P) U.1 =
+      I.ideal U ^ n • _root_.AlgebraicGeometry.secs P U.1 :=
     _root_.AlgebraicGeometry.idealPowerSub_obj_affine I n P hP U
-  have h3 : I.ideal U ^ m • (⊤ : Submodule Γ(X, U.val) Γ(G, U.val)) ≤
-      _root_.AlgebraicGeometry.secs P U.val :=
+  have h3 : I.ideal U ^ m • (⊤ : Submodule Γ(X, U.1) Γ(G, U.1)) ≤
+      _root_.AlgebraicGeometry.secs P U.1 :=
     (Stacks.Algebraization.idealPowerMultiple_le_iff I m G P).1 h U
-  have key : I.ideal U ^ (n + m) • (⊤ : Submodule Γ(X, U.val) Γ(G, U.val)) ≤
-      _root_.AlgebraicGeometry.secs (_root_.AlgebraicGeometry.idealPowerSub I n P) U.val := by
+  have key : I.ideal U ^ (n + m) • (⊤ : Submodule Γ(X, U.1) Γ(G, U.1)) ≤
+      _root_.AlgebraicGeometry.secs (_root_.AlgebraicGeometry.idealPowerSub I n P) U.1 := by
     rw [h2, pow_add, Submodule.mul_smul]
     exact Submodule.smul_mono le_rfl h3
   exact key
@@ -580,7 +580,7 @@ theorem exists_extIdealPowRestrict_eq_of_succ [IsNoetherian X] [HasExt.{w} X.Mod
       (kerMod (toImageMod ψ))) (extRestrict.{w, w'} U ξ₁) η' hξ₁
   have hle : Stacks.Algebraization.idealPowerMultiple I (N + m) G ≤
       _root_.AlgebraicGeometry.idealPowerSub I N (_root_.AlgebraicGeometry.imageSubmodule ψ) :=
-    idealPowerMultiple_le_idealPowerSub I N m _ hAq hm
+    idealPowerMultiple_le_idealPowerSub I N m hGq _ hAq hm
   have hv : (kerIdealPowerEpiLift I N hEq hAq (toImageMod ψ) hα ≫ w) ≫
       submoduleι (Stacks.Algebraization.idealPowerMultiple I n (kerMod (toImageMod ψ))) =
       kerIdealPowerEpiToKer I N hEq hAq (toImageMod ψ) hα :=

@@ -99,17 +99,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
-times out under Lean v4.35.0. -/
-local instance (priority := high) hasPullbacks_presheaf_torIndep :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-local instance (priority := high) hasPullback_presheaf_torIndep
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  (hasPullbacks_presheaf_torIndep B S hS).has_limit _
-
 /-- The geometric evaluation of the étale local ring of a representable space is compatible with
 the map on étale local rings induced by a morphism of the site. -/
 private theorem geometricEval_etaleLocalRingMap_yoneda {U₀ W₀ : BigFppfOver B S hS}
@@ -526,7 +515,7 @@ theorem torIndependent_scheme_of_torIndependent_yoneda
     (((BigFppfOver.toScheme B S hS).map uw).appLE W' U' hUW).hom.toAlgebra
   let : Algebra ↥Γ(siteScheme B S hS W₀, W') ↥Γ(siteScheme B S hS V₀, V') :=
     (((BigFppfOver.toScheme B S hS).map vw).appLE W' V' hVW).hom.toAlgebra
-  change Algebra.TorIndependent ↥Γ(siteScheme B S hS W₀, W')
+  show Algebra.TorIndependent ↥Γ(siteScheme B S hS W₀, W')
     ↥Γ(siteScheme B S hS U₀, U') ↥Γ(siteScheme B S hS V₀, V')
   refine (RingTheory.TorIndependence.torIndependent_iff_isZero_tor _ _ _).mp ?_
   refine ((RingTheory.TorIndependence.torIndependent_localizations_tfae
@@ -566,11 +555,11 @@ private theorem exists_atlas_isEtale_isSurjective {F : (BigFppfOver B S hS)ᵒ�
 /-- The first projection of the fibre product of an algebraic space with an étale atlas of the
 base is étale. -/
 private theorem isEtale_pullback_fst {X Bs : AlgebraicSpaces B S hS} (fX : X ⟶ Bs)
-    {W₀ : BigFppfOver B S hS} (c : yoneda.obj W₀ ⟶ Bs.obj) (hc : IsEtale B S hS c) :
+    {W₀ : BigFppfOver B S hS} (c : yoneda.obj W₀ ⟶ Bs.1) (hc : IsEtale B S hS c) :
     IsEtale B S hS (pullback.fst fX.hom c) := by
   set PXsp : AlgebraicSpaces B S hS := ⟨pullback fX.hom c,
-    AlgebraicGeometry.isAlgebraicSpace_pullback B S hS fX.hom c X.property
-      (isAlgebraicSpace_yoneda B S hS W₀) Bs.property⟩
+    AlgebraicGeometry.isAlgebraicSpace_pullback B S hS fX.hom c X.2
+      (isAlgebraicSpace_yoneda B S hS W₀) Bs.2⟩
   set Wsp : AlgebraicSpaces B S hS := ⟨yoneda.obj W₀, isAlgebraicSpace_yoneda B S hS W₀⟩
   have hsq : IsPullback (ObjectProperty.homMk (pullback.snd fX.hom c) : PXsp ⟶ Wsp)
       (ObjectProperty.homMk (pullback.fst fX.hom c) : PXsp ⟶ X)
@@ -600,12 +589,12 @@ independence of the ordinary local rings.  The converse implication is
 @[stacks 08IQ "(1) => (4)"]
 theorem exists_torIndependent_scheme_diagram_of_torIndependent
     {Bs X Y : AlgebraicSpaces B S hS} (fX : X ⟶ Bs) (gY : Y ⟶ Bs)
-    (h : TorIndependent X.property Y.property Bs.property fX.hom gY.hom) :
+    (h : TorIndependent X.2 Y.2 Bs.2 fX.hom gY.hom) :
     ∃ (U₀ V₀ W₀ : BigFppfOver B S hS) (PX PY : AlgebraicSpaces B S hS)
-      (c : yoneda.obj W₀ ⟶ Bs.obj) (a : yoneda.obj U₀ ⟶ X.obj) (uw : U₀ ⟶ W₀)
-      (b : yoneda.obj V₀ ⟶ Y.obj) (vw : V₀ ⟶ W₀)
-      (pX : PX ⟶ X) (pW : PX.obj ⟶ yoneda.obj W₀) (qY : PY ⟶ Y) (qW : PY.obj ⟶ yoneda.obj W₀)
-      (u' : yoneda.obj U₀ ⟶ PX.obj) (v' : yoneda.obj V₀ ⟶ PY.obj),
+      (c : yoneda.obj W₀ ⟶ Bs.1) (a : yoneda.obj U₀ ⟶ X.1) (uw : U₀ ⟶ W₀)
+      (b : yoneda.obj V₀ ⟶ Y.1) (vw : V₀ ⟶ W₀)
+      (pX : PX ⟶ X) (pW : PX.1 ⟶ yoneda.obj W₀) (qY : PY ⟶ Y) (qW : PY.1 ⟶ yoneda.obj W₀)
+      (u' : yoneda.obj U₀ ⟶ PX.1) (v' : yoneda.obj V₀ ⟶ PY.1),
       IsPullback pX.hom pW fX.hom c ∧ IsPullback qY.hom qW gY.hom c ∧
         u' ≫ pX.hom = a ∧ u' ≫ pW = yoneda.map uw ∧ v' ≫ qY.hom = b ∧
         v' ≫ qW = yoneda.map vw ∧
@@ -615,13 +604,13 @@ theorem exists_torIndependent_scheme_diagram_of_torIndependent
         IsEtale B S hS v' ∧ IsSurjective B S hS v' ∧
         AlgebraicGeometry.TorIndependent ((BigFppfOver.toScheme B S hS).map uw)
           ((BigFppfOver.toScheme B S hS).map vw) := by
-  obtain ⟨W₀, c, hcEtale, hcSurj⟩ := exists_atlas_isEtale_isSurjective B S hS Bs.property
+  obtain ⟨W₀, c, hcEtale, hcSurj⟩ := exists_atlas_isEtale_isSurjective B S hS Bs.2
   have hPX : IsAlgebraicSpace B S hS (pullback fX.hom c) :=
-    AlgebraicGeometry.isAlgebraicSpace_pullback B S hS fX.hom c X.property
-      (isAlgebraicSpace_yoneda B S hS W₀) Bs.property
+    AlgebraicGeometry.isAlgebraicSpace_pullback B S hS fX.hom c X.2
+      (isAlgebraicSpace_yoneda B S hS W₀) Bs.2
   have hPY : IsAlgebraicSpace B S hS (pullback gY.hom c) :=
-    AlgebraicGeometry.isAlgebraicSpace_pullback B S hS gY.hom c Y.property
-      (isAlgebraicSpace_yoneda B S hS W₀) Bs.property
+    AlgebraicGeometry.isAlgebraicSpace_pullback B S hS gY.hom c Y.2
+      (isAlgebraicSpace_yoneda B S hS W₀) Bs.2
   have sqX : IsPullback (pullback.fst fX.hom c) (pullback.snd fX.hom c) fX.hom c :=
     IsPullback.of_hasPullback _ _
   have sqY : IsPullback (pullback.fst gY.hom c) (pullback.snd gY.hom c) gY.hom c :=

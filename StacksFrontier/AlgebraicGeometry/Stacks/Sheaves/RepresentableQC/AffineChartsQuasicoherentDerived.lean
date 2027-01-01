@@ -29,11 +29,15 @@ cartesian.
   `AlgebraicGeometry.Space.sectionsBaseChange` is bijective.
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public section
+
+-- The ambient-universe instances on sheaves of modules state their module universe as a `max`
+-- of the universes of the site and of the rings, which the module universe `max u m` of the
+-- `𝒪_F`-modules does not match; instance search against them leaves a stuck universe
+-- constraint. The instances that apply are Mathlib's, to which they unfold.
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
 
 open CategoryTheory CategoryTheory.Limits Opposite
 open Stacks.ModulesOnACategory.ChaoticComparison (IsCartesianPresheaf cartesianSheaves)
@@ -47,12 +51,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- Presheaves of abelian groups with sections in any universe `m` containing `u` on the small
 étale ringed site of an algebraic space admit sheafification: the site is essentially small at
-`u`, hence at `m`.
-
-Not an instance: its coefficient universe is not determined by the goal and includes the universe of
-the site, where instance search uses Mathlib's plus construction; use it explicitly, with its
-universes written, at a coefficient universe the plus construction does not reach. -/
-theorem smallEtaleRingedSite_hasSheafify_of_univLE [UnivLE.{u, m}] :
+`u`, hence at `m`. -/
+instance smallEtaleRingedSite_hasSheafify_of_univLE [UnivLE.{u, m}] :
     HasSheafify (smallEtaleRingedSite B S hS F hF).J AddCommGrpCat.{m} := by
   have : EssentiallySmall.{u} (smallEtaleRingedSite B S hS F hF).C :=
     inferInstanceAs (EssentiallySmall.{u} (SmallEtale B S hS F))
@@ -62,26 +62,19 @@ theorem smallEtaleRingedSite_hasSheafify_of_univLE [UnivLE.{u, m}] :
 
 /-- On the small étale ringed site of an algebraic space, the morphisms of presheaves of abelian
 groups with sections in any universe `m` containing `u` inverted by sheafification are the
-locally bijective ones: the site is essentially small at `u`, hence at `m`.
-
-Not an instance, for the same reason as
-`AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_of_univLE`: the files that need it
-install it with `attribute [local instance]` or name it with its universes. -/
-theorem smallEtaleRingedSite_wEqualsLocallyBijective_of_univLE [UnivLE.{u, m}] :
+locally bijective ones: the site is essentially small at `u`, hence at `m`. -/
+instance smallEtaleRingedSite_wEqualsLocallyBijective_of_univLE [UnivLE.{u, m}] :
     (smallEtaleRingedSite B S hS F hF).J.WEqualsLocallyBijective AddCommGrpCat.{m} := by
   have : EssentiallySmall.{u} (smallEtaleRingedSite B S hS F hF).C :=
     inferInstanceAs (EssentiallySmall.{u} (SmallEtale B S hS F))
   have : EssentiallySmall.{m} (smallEtaleRingedSite B S hS F hF).C :=
     essentiallySmall_trans_univLE.{u, u, u + 1, m} this
-  have (X : (smallEtaleRingedSite B S hS F hF).Cᵒᵖ) : HasLimitsOfShape
+  haveI (X : (smallEtaleRingedSite B S hS F hF).Cᵒᵖ) : HasLimitsOfShape
       (StructuredArrow X (equivSmallModel.{m} (smallEtaleRingedSite B S hS F hF).C).inverse.op)
       AddCommGrpCat.{m} :=
     hasLimitsOfShape_of_essentiallySmall.{m} _ _
   exact GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall
     (smallEtaleRingedSite B S hS F hF).J
-
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_of_univLE
 
 /-- **A restriction map of an `𝒪_F`-module is a base change exactly when the base change
 comparison is bijective.** Over a morphism `f : V ⟶ U` of étale charts, the restriction map
@@ -203,8 +196,8 @@ theorem isCartesianPresheaf_affineEtaleLiftedModulesEquivalence_iff
 /-- The functor of `AlgebraicGeometry.Space.affineEtaleLiftedModulesEquivalence` is additive. -/
 instance affineEtaleLiftedModulesEquivalence_functor_additive :
     (affineEtaleLiftedModulesEquivalence.{u, m} B S hS F hF).functor.Additive := by
-  have := essentiallySmall_lift.{m, u} (AffineEtale B S hS F)
-  have : (affineEtaleRestrictionEquivalence.{u, m} B S hS F hF).functor.Additive :=
+  haveI := essentiallySmall_lift.{m, u} (AffineEtale B S hS F)
+  haveI : (affineEtaleRestrictionEquivalence.{u, m} B S hS F hF).functor.Additive :=
     @Stacks.UniverseLift.moduleRestrictionEquivalenceULift_functor_additive.{m}
       (smallEtaleRingedSite B S hS F hF) _ _ (AffineEtale.topology B S hS F)
       (AffineEtale.inclusion B S hS F)
@@ -227,12 +220,10 @@ On the left the derived category is the standard model, as in
 `Stacks.ModulesOnACategory.ChaoticComparison.sheafOfModules_hasDerivedCategory` in which the
 subcategory of Stacks 0GZS is stated. -/
 noncomputable def quasicoherentDerivedCategoryEquivalenceCartesian :
-    haveI := smallEtaleRingedSite_hasSheafify_of_univLE.{u, max u m} B S hS F hF
     QuasicoherentDerivedCategory.{u, max u m} B S hS F hF ≌
       (DerivedCategoryB.derivedCategoryB (cartesianSheaves.{max u m}
         (Stacks.SheafOfModules.Tensor.ringSheaf
           (affineEtaleLiftedSite.{u, m} B S hS F hF).O))).FullSubcategory :=
-  haveI := smallEtaleRingedSite_hasSheafify_of_univLE.{u, max u m} B S hS F hF
   letI : HasDerivedCategory (Modules.{u, max u m} B S hS F hF) := HasDerivedCategory.standard _
   Stacks.UniverseLift.derivedCategoryBEquivalence
     (affineEtaleLiftedModulesEquivalence.{u, m} B S hS F hF)

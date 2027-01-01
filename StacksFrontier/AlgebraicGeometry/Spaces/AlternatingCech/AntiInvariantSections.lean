@@ -192,6 +192,17 @@ theorem span_range_of (α : Type*) :
   | neg y hy => exact Submodule.neg_mem _ hy
   | add y z hy hz => exact Submodule.add_mem _ hy hz
 
+/-- A generator has multiplicity one in itself. -/
+@[simp]
+theorem coeff_of_self {α : Type*} (a : α) : coeff a (of a) = 1 := by
+  change (toFinsupp (of a)) a = 1
+  rw [toFinsupp_of, Finsupp.single_eq_same]
+
+/-- A generator has multiplicity zero in a different generator. -/
+theorem coeff_of_of_ne {α : Type*} {a b : α} (h : b ≠ a) : coeff a (of b) = 0 := by
+  change (toFinsupp (of b)) a = 0
+  rw [toFinsupp_of, Finsupp.single_eq_of_ne' h]
+
 /-- An additive map out of a free abelian group is the sum, over the support, of the
 coefficients acting on the values at the generators. -/
 theorem map_eq_sum_support {α M : Type*} [AddCommGroup M] (f : FreeAbelianGroup α →+ M)
@@ -279,7 +290,7 @@ theorem eq_zero_of_wedge_eq_zero {α A : Type*} {n : ℕ} (cmp : α → Fin n �
     rw [congrFun (hsg a ha) i, Function.comp_apply]
     by_cases hij : sg a i = j
     · rw [hij, coeff_of_self, Matrix.one_apply_eq]
-    · rw [coeff_of_of_ne fun hc => hij (hinj a₀ hc).symm, Matrix.one_apply_ne hij]
+    · rw [coeff_of_of_ne fun hc => hij (hinj a₀ hc), Matrix.one_apply_ne hij]
   have hdet0 : ∀ a : α, Set.range (cmp a) ≠ Set.range (cmp a₀) →
       exteriorPower.detFunctional n
         (fun j => (coeff (cmp a₀ j)).toIntLinearMap) (w (of a)) = 0 := by
@@ -295,7 +306,7 @@ theorem eq_zero_of_wedge_eq_zero {α A : Type*} {n : ℕ} (cmp : α → Fin n �
     rw [hw, exteriorPower.detFunctional_ιMulti]
     refine Matrix.det_eq_zero_of_column_eq_zero j₀ fun i => ?_
     change coeff (cmp a₀ j₀) (of (cmp a i)) = 0
-    exact coeff_of_of_ne fun hc => hj₀ ⟨i, hc.symm⟩
+    exact coeff_of_of_ne fun hc => hj₀ ⟨i, hc⟩
   have hzerosum : ∑ a ∈ z.support.filter (fun a => Set.range (cmp a) = Set.range (cmp a₀)),
       coeff a z * (Equiv.Perm.sign (sg a) : ℤ) = 0 := by
     have h1 : ∑ a ∈ z.support, coeff a z * exteriorPower.detFunctional n
@@ -387,10 +398,10 @@ theorem comp_projPair_eq_pairMk (U : SpacesEtale B S hS X) (n : ℕ)
 /-- The set of points of `V` at which two morphisms `V ⟶ U` agree: the preimage, under the
 pair they form, of the point set of the diagonal of `U ×_X U`. -/
 def collisionSet (U : SpacesEtale B S hS X) {V : SpacesEtale B S hS X} (a b : V ⟶ U) :
-    Set (points B S hS (underlying B S hS X V).obj) :=
-  pointsMap B S hS (underlying B S hS X V).obj
+    Set (points B S hS (underlying B S hS X V).1) :=
+  pointsMap B S hS (underlying B S hS X V).1
       ((toSpaces B S hS X).map (pairMk B S hS X U a b)).hom ⁻¹'
-    Set.range (pointsMap B S hS (underlying B S hS X U).obj
+    Set.range (pointsMap B S hS (underlying B S hS X U).1
       ((toSpaces B S hS X).map (diagTwo B S hS X U)).hom)
 
 /-- The locus where two morphisms into `U` agree is open: the point set of the diagonal of
@@ -402,7 +413,7 @@ theorem isOpen_collisionSet (U : SpacesEtale B S hS X) {V : SpacesEtale B S hS X
 /-- The locus where two morphisms into `U` agree is closed when the structure morphism of `U`
 is separated. -/
 theorem isClosed_collisionSet (U : SpacesEtale B S hS X)
-    (hsep : IsSeparated B S hS U.obj.hom.hom) {V : SpacesEtale B S hS X} (a b : V ⟶ U) :
+    (hsep : IsSeparated B S hS U.1.hom.hom) {V : SpacesEtale B S hS X} (a b : V ⟶ U) :
     IsClosed (collisionSet B S hS X U a b) :=
   (isClosed_range_pointsMap_diagTwo B S hS X U hsep).preimage (continuous_pointsMap B S hS _)
 
@@ -410,9 +421,9 @@ theorem isClosed_collisionSet (U : SpacesEtale B S hS X)
 image in `V` lies in the locus where the two morphisms agree. -/
 theorem mem_collisionSet_comp_iff (U : SpacesEtale B S hS X)
     {V V' : SpacesEtale B S hS X} (g : V' ⟶ V) (a b : V ⟶ U)
-    (y : points B S hS (underlying B S hS X V').obj) :
+    (y : points B S hS (underlying B S hS X V').1) :
     y ∈ collisionSet B S hS X U (g ≫ a) (g ≫ b) ↔
-      pointsMap B S hS (underlying B S hS X V').obj
+      pointsMap B S hS (underlying B S hS X V').1
           ((toSpaces B S hS X).map g).hom y ∈ collisionSet B S hS X U a b := by
   rw [collisionSet, collisionSet, Set.mem_preimage, Set.mem_preimage,
     ← comp_pairMk B S hS X U g a b, pointsMap_toSpaces_map_comp]
@@ -432,13 +443,13 @@ presheaves, is an open immersion: it is the relative diagonal of the structure m
 squares. -/
 theorem isOpenImmersion_hom_toSpaces_map_diagTwo (U : SpacesEtale B S hS X) :
     IsOpenImmersion B S hS ((toSpaces B S hS X).map (diagTwo B S hS X U)).hom := by
-  have hdiag : IsOpenImmersion B S hS (pullback.diagonal U.obj.hom.hom) :=
-    isOpenImmersion_diagonal_of_isUnramified B S hS (underlying B S hS X U).property X.property _
+  have hdiag : IsOpenImmersion B S hS (pullback.diagonal U.1.hom.hom) :=
+    isOpenImmersion_diagonal_of_isUnramified B S hS (underlying B S hS X U).2 X.2 _
       (isUnramified_of_isEtale B S hS U.property)
   have hiso : IsIso (fibreSquareIso B S hS X U).hom.hom :=
     (ObjectProperty.isIso_hom_iff (fibreSquareIso B S hS X U).hom).2 inferInstance
   have hcomp : ((toSpaces B S hS X).map (diagTwo B S hS X U)).hom =
-      pullback.diagonal U.obj.hom.hom ≫ (fibreSquareIso B S hS X U).hom.hom :=
+      pullback.diagonal U.1.hom.hom ≫ (fibreSquareIso B S hS X U).hom.hom :=
     congrArg (fun k => k.hom) (toSpaces_map_diagTwo B S hS X U)
   rw [hcomp]
   exact MorphismProperty.RespectsIso.postcomp
@@ -472,10 +483,10 @@ theorem eq_of_collisionSet_eq_univ (U : SpacesEtale B S hS X) {V : SpacesEtale B
     isOpenImmersion_of_isPullback B S hS sq.flip
       (isOpenImmersion_hom_toSpaces_map_diagTwo B S hS X U)
   have hsurj : Function.Surjective
-      (pointsMap B S hS (AlgebraicSpaces.fiberProduct B S hS f i).obj p.hom) := by
+      (pointsMap B S hS (AlgebraicSpaces.fiberProduct B S hS f i).1 p.hom) := by
     intro y
-    obtain ⟨x, hx⟩ : pointsMap B S hS (underlying B S hS X V).obj f.hom y ∈
-        Set.range (pointsMap B S hS (underlying B S hS X U).obj i.hom) :=
+    obtain ⟨x, hx⟩ : pointsMap B S hS (underlying B S hS X V).1 f.hom y ∈
+        Set.range (pointsMap B S hS (underlying B S hS X U).1 i.hom) :=
       (h ▸ Set.mem_univ y : y ∈ collisionSet B S hS X U a b)
     obtain ⟨w, hw, -⟩ := exists_point_of_isPullback B S hS sq y x hx.symm
     exact ⟨w, hw⟩
@@ -502,10 +513,10 @@ theorem eq_of_collisionSet_eq_univ (U : SpacesEtale B S hS X) {V : SpacesEtale B
 /-- The point set of an open subspace of an object of the spaces-étale site of `X`, read as the
 image of the points of that subspace read as an object of the site. -/
 theorem range_pointsMap_openSubspaceInclusion (V : SpacesEtale B S hS X)
-    (T : Set (points B S hS (underlying B S hS X V).obj))
-    (hT : IsOpenSubspace B S hS (openSubspaceOfPoints B S hS (underlying B S hS X V).obj T)) :
+    (T : Set (points B S hS (underlying B S hS X V).1))
+    (hT : IsOpenSubspace B S hS (openSubspaceOfPoints B S hS (underlying B S hS X V).1 T)) :
     Set.range (pointsMap B S hS
-        (underlying B S hS X (openSubspaceObject B S hS X V ⟨_, hT⟩)).obj
+        (underlying B S hS X (openSubspaceObject B S hS X V ⟨_, hT⟩)).1
         ((toSpaces B S hS X).map (openSubspaceInclusion B S hS X V ⟨_, hT⟩)).hom) = T :=
   range_pointsMap_ι_openSubspaceOfPoints B S hS T
 
@@ -515,27 +526,27 @@ members of the family either agree or have no point in common: the complementary
 they agree are open and closed, so the finitely many conditions cut `V` into open and closed
 pieces that cover it. -/
 theorem exists_mem_topology_collisionSet_dichotomy (U : SpacesEtale B S hS X)
-    (hsep : IsSeparated B S hS U.obj.hom.hom) {V : SpacesEtale B S hS X} {ι : Type}
+    (hsep : IsSeparated B S hS U.1.hom.hom) {V : SpacesEtale B S hS X} {ι : Type}
     [Finite ι] (a : ι → (V ⟶ U)) :
     ∃ R : Sieve V, R ∈ topology B S hS X V ∧
       ∀ ⦃V' : SpacesEtale B S hS X⦄ (g : V' ⟶ V), R g → ∀ p q : ι,
         g ≫ a p = g ≫ a q ∨ collisionSet B S hS X U (g ≫ a p) (g ≫ a q) = ∅ := by
   classical
-  set C : ι × ι → Set (points B S hS (underlying B S hS X V).obj) :=
+  set C : ι × ι → Set (points B S hS (underlying B S hS X V).1) :=
     fun pq => collisionSet B S hS X U (a pq.1) (a pq.2) with hC
-  set T : Set (ι × ι) → Set (points B S hS (underlying B S hS X V).obj) :=
+  set T : Set (ι × ι) → Set (points B S hS (underlying B S hS X V).1) :=
     fun ε => (⋂ pq ∈ ε, C pq) ∩ ⋂ pq ∈ εᶜ, (C pq)ᶜ with hT
   have hopen : ∀ ε, IsOpen (T ε) := fun ε =>
     ((Set.toFinite ε).isOpen_biInter fun pq _ => isOpen_collisionSet B S hS X U _ _).inter
       ((Set.toFinite εᶜ).isOpen_biInter fun pq _ =>
         (isClosed_collisionSet B S hS X U hsep _ _).isOpen_compl)
   have hsub : ∀ ε, IsOpenSubspace B S hS
-      (openSubspaceOfPoints B S hS (underlying B S hS X V).obj (T ε)) := fun ε =>
-    isOpenSubspace_openSubspaceOfPoints B S hS (underlying B S hS X V).property _ (hopen ε)
+      (openSubspaceOfPoints B S hS (underlying B S hS X V).1 (T ε)) := fun ε =>
+    isOpenSubspace_openSubspaceOfPoints B S hS (underlying B S hS X V).2 _ (hopen ε)
   set W : Set (ι × ι) → SpacesEtale B S hS X := fun ε =>
     openSubspaceObject B S hS X V ⟨_, hsub ε⟩ with hW
   set incl : ∀ ε, W ε ⟶ V := fun ε => openSubspaceInclusion B S hS X V ⟨_, hsub ε⟩ with hincl
-  have hrange : ∀ ε, Set.range (pointsMap B S hS (underlying B S hS X (W ε)).obj
+  have hrange : ∀ ε, Set.range (pointsMap B S hS (underlying B S hS X (W ε)).1
       ((toSpaces B S hS X).map (incl ε)).hom) = T ε := fun ε =>
     range_pointsMap_openSubspaceInclusion B S hS X V (T ε) (hsub ε)
   set E : PreZeroHypercover.{u + 1} V :=
@@ -552,8 +563,8 @@ theorem exists_mem_topology_collisionSet_dichotomy (U : SpacesEtale B S hS X)
     exact Precoverage.Saturate.of V E.presieve₀ ((mem_precoverage_iff B S hS X).2 ⟨E, rfl, hcov⟩)
   · rintro V' g ⟨Z, h, b, hb, rfl⟩ p q
     obtain ⟨e⟩ := hb
-    have hpt : ∀ y : points B S hS (underlying B S hS X V').obj,
-        pointsMap B S hS (underlying B S hS X V').obj
+    have hpt : ∀ y : points B S hS (underlying B S hS X V').1,
+        pointsMap B S hS (underlying B S hS X V').1
           ((toSpaces B S hS X).map (h ≫ E.f e)).hom y ∈ T e.down := by
       intro y
       rw [pointsMap_toSpaces_map_comp]
@@ -585,7 +596,7 @@ theorem presheafExteriorPower_map_ιMulti_of (U : SpacesEtale B S hS X) (n : ℕ
 /-- The map from the sign-twisted presheaf to the exterior power sends the class of a morphism
 `V ⟶ W` to the wedge of the generators at its components. -/
 theorem signTwistToExteriorPower_app_twistedGenerator (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom) {V : SpacesEtale B S hS X}
+    (hsep : IsSeparated B S hS U.1.hom.hom) {V : SpacesEtale B S hS X}
     (ψ : V ⟶ diagonalComplement B S hS X U n hsep) :
     (signTwistToExteriorPower B S hS X U n hsep).app (op V)
         (twistedGenerator (diagonalComplement B S hS X U n hsep)
@@ -598,8 +609,8 @@ theorem signTwistToExteriorPower_app_twistedGenerator (U : SpacesEtale B S hS X)
 corresponding components of the morphism agree at it. -/
 private theorem pointsMap_mem_collisionPoints_iff (U : SpacesEtale B S hS X) (n : ℕ)
     {V : SpacesEtale B S hS X} (ψ : V ⟶ selfProd B S hS X U n) (i j : Fin n)
-    (y : points B S hS (underlying B S hS X V).obj) :
-    pointsMap B S hS (underlying B S hS X V).obj ((toSpaces B S hS X).map ψ).hom y ∈
+    (y : points B S hS (underlying B S hS X V).1) :
+    pointsMap B S hS (underlying B S hS X V).1 ((toSpaces B S hS X).map ψ).hom y ∈
         collisionPoints B S hS X U n i j ↔
       y ∈ collisionSet B S hS X U (ψ ≫ Pi.π (fun _ : Fin n => U) i)
         (ψ ≫ Pi.π (fun _ : Fin n => U) j) := by
@@ -611,13 +622,13 @@ factors through the complement of the diagonals; these are the points of its fac
 theorem mem_diagonalComplementPoints_pointsMap_lift (U : SpacesEtale B S hS X) (n : ℕ)
     {V : SpacesEtale B S hS X} (a : Fin n → (V ⟶ U))
     (hempty : ∀ i j : Fin n, i ≠ j → collisionSet B S hS X U (a i) (a j) = ∅)
-    (y : points B S hS (underlying B S hS X V).obj) :
-    pointsMap B S hS (underlying B S hS X V).obj
+    (y : points B S hS (underlying B S hS X V).1) :
+    pointsMap B S hS (underlying B S hS X V).1
         ((toSpaces B S hS X).map (Pi.lift a)).hom y ∈
       diagonalComplementPoints B S hS X U n := by
   rw [mem_diagonalComplementPoints_iff]
   intro i j hij hmem
-  rw [pointsMap_mem_collisionPoints_iff, Pi.lift_comp_π, Pi.lift_comp_π] at hmem
+  rw [pointsMap_mem_collisionPoints_iff, Pi.lift_π, Pi.lift_π] at hmem
   exact Set.eq_empty_iff_forall_notMem.1 (hempty i j hij) y hmem
 
 /-- **Stacks 0726, local surjectivity.** Every section of the `n`-th exterior power of the free
@@ -626,7 +637,7 @@ the diagonals: a covering separates the finitely many morphisms involved, and on
 either two of them agree, so that the wedge vanishes, or the tuple avoids all the diagonals and
 hence factors through that complement. -/
 theorem isLocallySurjective_signTwistToExteriorPower (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom) :
+    (hsep : IsSeparated B S hS U.1.hom.hom) :
     Presheaf.IsLocallySurjective (topology B S hS X)
       (signTwistToExteriorPower B S hS X U n hsep) := by
   classical
@@ -664,7 +675,7 @@ theorem isLocallySurjective_signTwistToExteriorPower (U : SpacesEtale B S hS X) 
             diagonalComplementι B S hS X U n hsep ≫ Pi.π (fun _ : Fin n => U) i =
           g ≫ a i := by
         intro i
-        rw [← Category.assoc, diagonalComplementLift_ι, Pi.lift_comp_π]
+        rw [← Category.assoc, diagonalComplementLift_ι, Pi.lift_π]
       rw [signTwistToExteriorPower_app_twistedGenerator,
         presheafExteriorPower_map_ιMulti_of]
       exact congrArg (fun k => exteriorPower.ιMulti ℤ n k)
@@ -707,13 +718,13 @@ theorem isLocallySurjective_signTwistToExteriorPower (U : SpacesEtale B S hS X) 
 /-- The `n` components `V ⟶ U` of a morphism from `V` into the complement of the diagonals in
 the `n`-fold self-product of `U`. -/
 def diagonalComplementComponents (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom) {V : SpacesEtale B S hS X}
+    (hsep : IsSeparated B S hS U.1.hom.hom) {V : SpacesEtale B S hS X}
     (ψ : V ⟶ diagonalComplement B S hS X U n hsep) (i : Fin n) : V ⟶ U :=
   ψ ≫ diagonalComplementι B S hS X U n hsep ≫ Pi.π (fun _ : Fin n => U) i
 
 /-- A morphism into the complement of the diagonals is determined by its components. -/
 theorem eq_of_diagonalComplementComponents_eq (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom) {V : SpacesEtale B S hS X}
+    (hsep : IsSeparated B S hS U.1.hom.hom) {V : SpacesEtale B S hS X}
     {ψ ψ' : V ⟶ diagonalComplement B S hS X U n hsep}
     (h : diagonalComplementComponents B S hS X U n hsep ψ =
       diagonalComplementComponents B S hS X U n hsep ψ') : ψ = ψ' := by
@@ -724,10 +735,10 @@ theorem eq_of_diagonalComplementComponents_eq (U : SpacesEtale B S hS X) (n : �
 /-- Translating a morphism into the complement of the diagonals by a permutation permutes its
 components. -/
 theorem diagonalComplementComponents_comp_aut (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom) {V : SpacesEtale B S hS X}
+    (hsep : IsSeparated B S hS U.1.hom.hom) {V : SpacesEtale B S hS X}
     (ψ : V ⟶ diagonalComplement B S hS X U n hsep) (σ : Equiv.Perm (Fin n)) (i : Fin n) :
     diagonalComplementComponents B S hS X U n hsep
-        (ψ ≫ (diagonalComplementAut B S hS X U n hsep σ).asIso.hom) i =
+        (ψ ≫ (diagonalComplementAut B S hS X U n hsep σ).hom) i =
       diagonalComplementComponents B S hS X U n hsep ψ (σ⁻¹ i) :=
   comp_diagonalComplementAut_comp_π B S hS X U n hsep ψ σ i
 
@@ -735,15 +746,15 @@ theorem diagonalComplementComponents_comp_aut (U : SpacesEtale B S hS X) (n : �
 source has a point, no two components can agree, since at such a point the image would lie on
 a diagonal of `U^n`. -/
 theorem injective_diagonalComplementComponents (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom) {V : SpacesEtale B S hS X}
-    (y : points B S hS (underlying B S hS X V).obj)
+    (hsep : IsSeparated B S hS U.1.hom.hom) {V : SpacesEtale B S hS X}
+    (y : points B S hS (underlying B S hS X V).1)
     (ψ : V ⟶ diagonalComplement B S hS X U n hsep) :
     Function.Injective (diagonalComplementComponents B S hS X U n hsep ψ) := by
   intro i j hij
   by_contra hne
   have hij2 : ψ ≫ diagonalComplementι B S hS X U n hsep ≫ Pi.π (fun _ : Fin n => U) i =
       ψ ≫ diagonalComplementι B S hS X U n hsep ≫ Pi.π (fun _ : Fin n => U) j := hij
-  have hmem : pointsMap B S hS (underlying B S hS X V).obj
+  have hmem : pointsMap B S hS (underlying B S hS X V).1
       ((toSpaces B S hS X).map (ψ ≫ diagonalComplementι B S hS X U n hsep)).hom y ∈
       diagonalComplementPoints B S hS X U n := by
     rw [pointsMap_toSpaces_map_comp]
@@ -761,8 +772,8 @@ injective tuples, applied to the components of the morphisms into the complement
 diagonals: those components are injective because the source has a point, a morphism into that
 complement is determined by its components, and translating by a permutation permutes them. -/
 theorem quotient_mk_eq_zero_of_signTwistToExteriorPower_app_eq_zero (U : SpacesEtale B S hS X)
-    (n : ℕ) (hsep : IsSeparated B S hS U.obj.hom.hom) (V : (SpacesEtale B S hS X)ᵒᵖ)
-    (y : points B S hS (underlying B S hS X V.unop).obj)
+    (n : ℕ) (hsep : IsSeparated B S hS U.1.hom.hom) (V : (SpacesEtale B S hS X)ᵒᵖ)
+    (y : points B S hS (underlying B S hS X V.unop).1)
     (z : FreeAbelianGroup (V.unop ⟶ diagonalComplement B S hS X U n hsep))
     (hz : (signTwistToExteriorPower B S hS X U n hsep).app V (QuotientAddGroup.mk z) = 0) :
     (QuotientAddGroup.mk z : (signTwistPresheaf B S hS X U n hsep).obj V) = 0 := by
@@ -775,7 +786,7 @@ theorem quotient_mk_eq_zero_of_signTwistToExteriorPower_app_eq_zero (U : SpacesE
       (QuotientAddGroup.mk' (characterRelations (diagonalComplement B S hS X U n hsep)
         (diagonalComplementAut B S hS X U n hsep) Equiv.Perm.sign V.unop))) ?_ z hz
   · intro a b σ hab
-    have hcomp : a = b ≫ (diagonalComplementAut B S hS X U n hsep σ⁻¹).asIso.hom := by
+    have hcomp : a = b ≫ (diagonalComplementAut B S hS X U n hsep σ⁻¹).hom := by
       refine eq_of_diagonalComplementComponents_eq B S hS X U n hsep (funext fun i => ?_)
       rw [diagonalComplementComponents_comp_aut, inv_inv]
       exact congrFun hab i
@@ -791,12 +802,12 @@ complement of the diagonals to the exterior power of the free abelian presheaf o
 locally injective: over an object with a point it is injective, and an object with no points is
 covered by the empty sieve. -/
 theorem isLocallyInjective_signTwistToExteriorPower (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom) :
+    (hsep : IsSeparated B S hS U.1.hom.hom) :
     Presheaf.IsLocallyInjective (topology B S hS X)
       (signTwistToExteriorPower B S hS X U n hsep) := by
   constructor
   intro V x₁ x₂ hx
-  by_cases hpt : Nonempty (points B S hS (underlying B S hS X V.unop).obj)
+  by_cases hpt : Nonempty (points B S hS (underlying B S hS X V.unop).1)
   · obtain ⟨y⟩ := hpt
     obtain ⟨z₁, rfl⟩ := QuotientAddGroup.mk_surjective x₁
     obtain ⟨z₂, rfl⟩ := QuotientAddGroup.mk_surjective x₂
@@ -834,7 +845,7 @@ sheafification of a map of presheaves which is both locally injective and locall
 surjective. -/
 @[stacks 0726 "the canonical map ℤ(sign) ⟶ K^p is an isomorphism"]
 theorem isIso_signTwistToKoszul (U : SpacesEtale B S hS X) (p : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom) :
+    (hsep : IsSeparated B S hS U.1.hom.hom) :
     IsIso (signTwistToKoszul B S hS X U p hsep) := by
   have hi : Sheaf.IsLocallyInjective (signTwistToKoszul B S hS X U p hsep) :=
     (Presheaf.isLocallyInjective_presheafToSheaf_map_iff (topology B S hS X)
@@ -852,7 +863,7 @@ sections of `ℱ` over `W_p` is bijective: it is precomposition with the isomorp
 sections. -/
 @[stacks 0726 "bijectivity of the map Hom(K^p, F) ⟶ anti-invariant sections"]
 theorem bijective_koszulHomToSignSections (U : SpacesEtale B S hS X) (p : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom)
+    (hsep : IsSeparated B S hS U.1.hom.hom)
     (F : Sheaf (topology B S hS X) AddCommGrpCat.{u + 1}) :
     Function.Bijective (koszulHomToSignSections B S hS X U p hsep F).hom := by
   have _ := isIso_signTwistToKoszul B S hS X U p hsep
@@ -870,7 +881,7 @@ theorem bijective_koszulHomToSignSections (U : SpacesEtale B S hS X) (p : ℕ)
 `S_{p+1}`-anti-invariant sections of `ℱ` over `W_p`, as an isomorphism of abelian groups. -/
 @[stacks 0726 "the map Hom(K^p, F) ⟶ anti-invariant sections is an isomorphism of groups"]
 def koszulHomSignSectionsEquiv (U : SpacesEtale B S hS X) (p : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom)
+    (hsep : IsSeparated B S hS U.1.hom.hom)
     (F : Sheaf (topology B S hS X) AddCommGrpCat.{u + 1}) :
     ((koszulComplex B S hS X U).X p ⟶ F) ≃+
       characterSections (diagonalComplement B S hS X U (p + 1) hsep)
@@ -889,19 +900,19 @@ Freeness is stated in the shape a site asks for: a morphism `φ : V ⟶ W_p` fix
 assumes, is not used: it is what makes the Koszul complex a resolution. -/
 @[stacks 0726]
 theorem freeAction_and_bijective_koszulHomToSignSections (U : SpacesEtale B S hS X) (p : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom) :
+    (hsep : IsSeparated B S hS U.1.hom.hom) :
     (∀ (V : SpacesEtale B S hS X) (φ : V ⟶ diagonalComplement B S hS X U (p + 1) hsep)
         (σ : Equiv.Perm (Fin (p + 1))),
-        φ ≫ (diagonalComplementAut B S hS X U (p + 1) hsep σ).asIso.hom = φ →
+        φ ≫ (diagonalComplementAut B S hS X U (p + 1) hsep σ).hom = φ →
           (⊥ : Sieve V) ∈ topology B S hS X V ∨ σ = 1) ∧
       (∀ F : Sheaf (topology B S hS X) AddCommGrpCat.{u + 1},
         Function.Bijective (koszulHomToSignSections B S hS X U p hsep F).hom) ∧
       (∀ (F F' : Sheaf (topology B S hS X) AddCommGrpCat.{u + 1}) (k : F ⟶ F')
         (g : (koszulComplex B S hS X U).X p ⟶ F),
-        (((koszulHomToSignSections B S hS X U p hsep F').hom (g ≫ k)).val :
+        (((koszulHomToSignSections B S hS X U p hsep F').hom (g ≫ k)).1 :
             F'.obj.obj (op (diagonalComplement B S hS X U (p + 1) hsep))) =
           k.hom.app (op (diagonalComplement B S hS X U (p + 1) hsep))
-            (((koszulHomToSignSections B S hS X U p hsep F).hom g).val)) :=
+            (((koszulHomToSignSections B S hS X U p hsep F).hom g).1)) :=
   ⟨fun _ φ σ h => eq_one_of_comp_diagonalComplementAut B S hS X U (p + 1) hsep φ σ h,
     fun F => bijective_koszulHomToSignSections B S hS X U p hsep F,
     fun _ _ k g => koszulHomToSignSections_naturality B S hS X U p hsep k g⟩

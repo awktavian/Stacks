@@ -151,9 +151,9 @@ theorem diffOpEquivGlobalDiffOpPullback_coe_apply (M M' : W.Modules) (k : ℕ)
     (D : {D : DiffOp.RawOp M M' j.opensRange //
       DiffOp.IsDiffOpOfOrder p.relativeStructureSheafMap k D}) (V : Z.Opens)
     (x : Γ((Scheme.Modules.pullback j).obj M, V)) :
-    (diffOpEquivGlobalDiffOpPullback j p M M' k D).val (op V) x =
+    (diffOpEquivGlobalDiffOpPullback j p M M' k D).1 (op V) x =
       (((Scheme.Modules.restrictFunctorIsoPullback j).app M').hom.app V).hom
-        (D.val (imageOver j V)
+        (D.1 (imageOver j V)
           ((((Scheme.Modules.restrictFunctorIsoPullback j).app M).inv.app V).hom x)) := rfl
 
 end OpenImmersion

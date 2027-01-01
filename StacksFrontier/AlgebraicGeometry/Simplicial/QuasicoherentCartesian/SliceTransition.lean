@@ -222,7 +222,7 @@ global presentation cover the final object. -/
 theorem coversTop_component_hasGlobalPresentation (F : SheafOfModules.{u} O)
     (hF : F.IsQuasicoherentOnSite) (k : SimplexCategory) :
     (S.componentTopology k).CoversTop fun i : {Q : S.component k //
-      (F.over ((componentFunctor S k).obj Q)).HasGlobalPresentation} => i.val := by
+      (F.over ((componentFunctor S k).obj Q)).HasGlobalPresentation} => i.1 := by
   intro Y
   have h := (componentFunctor S k).cover_lift (S.componentTopology k) S.totalTopology
     (SheafOfModules.coversTop_hasGlobalPresentation F hF ((componentFunctor S k).obj Y))
@@ -235,9 +235,9 @@ theorem hasGlobalPresentation_sliceRestriction {n : SimplexCategory} (Q : S.comp
     {G : SheafOfModules.{u} (O.over ((componentFunctor S n).obj Q))}
     (hG : G.HasGlobalPresentation) : ((sliceRestriction S O Q).obj G).HasGlobalPresentation := by
   obtain ⟨P⟩ := nonempty_presentation_of_isTerminal Over.mkIdTerminal hG
-  have := (Stacks.SheafOfModules.RestrictRan.sheafAdjunction (sliceInclusion S Q)
+  haveI := (Stacks.SheafOfModules.RestrictRan.sheafAdjunction (sliceInclusion S Q)
     ((S.componentTopology n).over Q) (S.totalTopology.over _)
-      (O.over _)).leftAdjoint_preservesColimits.{u, u}
+      (O.over _)).leftAdjoint_preservesColimits
   exact SheafOfModules.Presentation.hasGlobalPresentation
     (P.map (sliceRestriction S O Q) (asIso (sliceRestrictionUnitHom S O Q)))
 
@@ -247,7 +247,7 @@ theorem isQuasicoherentOnSite_componentModuleRestriction (F : SheafOfModules.{u}
     ((S.componentModuleRestriction O n).obj F).IsQuasicoherentOnSite :=
   Stacks.SheafOfModules.isQuasicoherentOnSite_of_coversTop_hasGlobalPresentation _
     (coversTop_component_hasGlobalPresentation S O F hF n)
-    fun i => hasGlobalPresentation_sliceRestriction S O i.val i.property
+    fun i => hasGlobalPresentation_sliceRestriction S O i.1 i.2
 
 /-- **A module on the total site is quasi-coherent** as soon as its components are and it has a
 global presentation over the image of every object over which one of its components has one. -/
@@ -263,7 +263,7 @@ theorem isQuasicoherentOnSite_of_components (F : SheafOfModules.{u} O)
   refine Stacks.SheafOfModules.isQuasicoherentOnSite_of_coversTop_hasGlobalPresentation F
     (W := fun i : (Σ n : SimplexCategory, {Q : S.component n //
       (((S.componentModuleRestriction O n).obj F).over Q).HasGlobalPresentation}) =>
-      (componentFunctor S i.1).obj i.2.val) ?_ fun i => hloc i.1 i.2.val i.2.property
+      (componentFunctor S i.1).obj i.2.1) ?_ fun i => hloc i.1 i.2.1 i.2.2
   intro X
   obtain ⟨k, x, rfl⟩ := hobj X
   have h := (CoverPreserving.of_isContinuous (componentFunctor S k) (S.componentTopology k)

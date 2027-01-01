@@ -148,7 +148,7 @@ documentation explains; it is the instance
 `AlgebraicGeometry.Space.hasFiniteLimits_overChart` of
 `StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleChartSheafCohomologyVanishing`, which is local
 there too. -/
-local instance hasFiniteLimits_overSmallEtaleChart (W : SmallEtale B S hS Y.obj) :
+local instance hasFiniteLimits_overSmallEtaleChart (W : SmallEtale B S hS Y.1) :
     HasFiniteLimits (Over W) :=
   hasFiniteLimits_of_hasTerminal_and_pullbacks
 
@@ -167,7 +167,7 @@ space**: the objects isomorphic to the image, under the comparison of [Stacks, T
 Closure under isomorphism is not a convenience but what the criterion needs, and the module
 documentation explains why the images on the nose will not do. -/
 def affineChartImages : Set (SpacesEtale B S hS Y) :=
-  {U | ∃ W : SmallEtale B S hS Y.obj, IsAffine (chartScheme W) ∧
+  {U | ∃ W : SmallEtale B S hS Y.1, IsAffine (chartScheme W) ∧
     Nonempty (U ≅ (comparisonFunctor B S hS Y).obj W)}
 
 /-- The comparison of [Stacks, Tag 03G1] read on the slices: the slice of the small étale site
@@ -177,7 +177,7 @@ structure morphism with `e`.
 
 For `e` an isomorphism this is the functor along which a covering family of `W` is transported
 to a covering family of `U`; see the module documentation. -/
-def comparisonOver {U : SpacesEtale B S hS Y} {W : SmallEtale B S hS Y.obj}
+def comparisonOver {U : SpacesEtale B S hS Y} {W : SmallEtale B S hS Y.1}
     (e : (comparisonFunctor B S hS Y).obj W ⟶ U) : Over W ⥤ Over U :=
   Over.post (comparisonFunctor B S hS Y) ⋙ Over.map e
 
@@ -185,7 +185,7 @@ def comparisonOver {U : SpacesEtale B S hS Y} {W : SmallEtale B S hS Y.obj}
 is the comparison functor applied after forgetting it.  This holds by definition, and it is what
 makes the Čech comparison on the slice land on the restriction of the coefficients along the
 comparison functor rather than on some transport of it. -/
-theorem comparisonOver_comp_forget {U : SpacesEtale B S hS Y} {W : SmallEtale B S hS Y.obj}
+theorem comparisonOver_comp_forget {U : SpacesEtale B S hS Y} {W : SmallEtale B S hS Y.1}
     (e : (comparisonFunctor B S hS Y).obj W ⟶ U) :
     comparisonOver B S hS Y e ⋙ Over.forget U =
       Over.forget W ⋙ comparisonFunctor B S hS Y :=
@@ -196,7 +196,7 @@ iterated fibre products of a covering family: the comparison functor preserves f
 by `AlgebraicGeometry.Space.preservesPullbacks_comparisonFunctor`, so `CategoryTheory.Over.post`
 of it preserves those products of the slice, and transport along an isomorphism is an
 equivalence. -/
-theorem preservesLimit_comparisonOver {U : SpacesEtale B S hS Y} {W : SmallEtale B S hS Y.obj}
+theorem preservesLimit_comparisonOver {U : SpacesEtale B S hS Y} {W : SmallEtale B S hS Y.1}
     (e : (comparisonFunctor B S hS Y).obj W ⟶ U) [IsIso e]
     (D : PreZeroHypercover.{u + 1} W) (n : ℕ) (i : Fin (n + 1) → D.I₀) :
     PreservesLimit (Discrete.functor (fun a ↦ Over.mk (D.f (i a))))
@@ -206,7 +206,7 @@ theorem preservesLimit_comparisonOver {U : SpacesEtale B S hS Y} {W : SmallEtale
       (Over.post (comparisonFunctor B S hS Y)) :=
     Stacks.Sites.preservesLimit_fibreProducts_overPost (comparisonFunctor B S hS Y) D
       (fun _ _ _ ↦ inferInstance) (fun _ _ _ ↦ inferInstance) n i
-  change PreservesLimit _ (Over.post (comparisonFunctor B S hS Y) ⋙ Over.map e)
+  show PreservesLimit _ (Over.post (comparisonFunctor B S hS Y) ⋙ Over.map e)
   infer_instance
 
 /-- **The collection `Cov` of [Stacks, Tag 03F9] on the spaces-étale site of an algebraic
@@ -222,10 +222,10 @@ def imageAffineCov (F : Sheaf (SpacesEtale.topology B S hS Y) AddCommGrpCat.{u +
     (U : SpacesEtale B S hS Y) :
     Set { E : PreZeroHypercover.{u + 1} U // E.sieve₀ ∈ SpacesEtale.topology B S hS Y U } :=
   {E | U ∈ affineChartImages B S hS Y ∧
-    (∀ i, E.val.X i ∈ affineChartImages B S hS Y) ∧
-    (∀ (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
-      (∏ᶜ (fun a ↦ Over.mk (E.val.f (i a)))).left ∈ affineChartImages B S hS Y) ∧
-    ∀ p : ℕ, 0 < p → IsZero (Stacks.CechSite.cechCohomology E.val F.obj p)}
+    (∀ i, E.1.X i ∈ affineChartImages B S hS Y) ∧
+    (∀ (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
+      (∏ᶜ (fun a ↦ Over.mk (E.1.f (i a)))).left ∈ affineChartImages B S hS Y) ∧
+    ∀ p : ℕ, 0 < p → IsZero (Stacks.CechSite.cechCohomology E.1 F.obj p)}
 
 /-- **The hypothesis `hCovObjects` of [Stacks, Tag 03F9]**, verbatim: the target of a selected
 covering family, each of its members and each of its iterated fibre products is an object
@@ -237,11 +237,11 @@ theorem imageAffineCov_covObjects
     (E : { E : PreZeroHypercover.{u + 1} U // E.sieve₀ ∈ SpacesEtale.topology B S hS Y U })
     (hE : E ∈ imageAffineCov B S hS Y F U) :
     U ∈ affineChartImages B S hS Y ∧
-      (∀ i, E.val.X i ∈ affineChartImages B S hS Y) ∧
-        ∀ (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
-          letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.val.I₀),
-            HasProduct (fun a ↦ Over.mk (E.val.f (j a))) := fun _ _ ↦ inferInstance
-          (∏ᶜ (fun a ↦ Over.mk (E.val.f (i a)))).left ∈ affineChartImages B S hS Y :=
+      (∀ i, E.1.X i ∈ affineChartImages B S hS Y) ∧
+        ∀ (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
+          letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.1.I₀),
+            HasProduct (fun a ↦ Over.mk (E.1.f (j a))) := fun _ _ ↦ inferInstance
+          (∏ᶜ (fun a ↦ Over.mk (E.1.f (i a)))).left ∈ affineChartImages B S hS Y :=
   ⟨hE.1, hE.2.1, hE.2.2.1⟩
 
 /-- **The hypothesis `hCovCofinal` of [Stacks, Tag 03F9]**, verbatim, and with it the content of
@@ -262,26 +262,26 @@ coefficients restricted along the comparison, by
 `Stacks.CechSite.sliceCechCohomologyIsoOfSliceFunctor`. -/
 theorem imageAffineCov_cofinal
     (F : Sheaf (SpacesEtale.topology B S hS Y) AddCommGrpCat.{u + 1})
-    (hCech : ∀ {W : SmallEtale B S hS Y.obj}, IsAffine (chartScheme W) →
+    (hCech : ∀ {W : SmallEtale B S hS Y.1}, IsAffine (chartScheme W) →
       ∀ E : PreZeroHypercover.{u + 1} W, Finite E.I₀ →
         (∀ i, IsAffine (chartScheme (E.X i))) →
-        E.sieve₀ ∈ SmallEtale.topology B S hS Y.obj W →
+        E.sieve₀ ∈ SmallEtale.topology B S hS Y.1 W →
         ∀ p : ℕ, 0 < p →
           IsZero (Stacks.CechSite.cechCohomology E
             ((comparisonFunctor B S hS Y).op ⋙ F.obj) p))
     (U : SpacesEtale B S hS Y) (hU : U ∈ affineChartImages B S hS Y)
     (R : Sieve U) (hR : R ∈ SpacesEtale.topology B S hS Y U) :
     ∃ E : { E : PreZeroHypercover.{u + 1} U // E.sieve₀ ∈ SpacesEtale.topology B S hS Y U },
-      E ∈ imageAffineCov B S hS Y F U ∧ E.val.sieve₀ ≤ R := by
+      E ∈ imageAffineCov B S hS Y F U ∧ E.1.sieve₀ ≤ R := by
   obtain ⟨W, hW, ⟨e⟩⟩ := hU
   have := (comparisonFunctor_specialCocontinuous B S hS Y).1
   -- The covering sieve `R`, transported to the image chart and pulled back into the small site.
   have hR₂ : Sieve.functorPullback (comparisonFunctor B S hS Y) (Sieve.pullback e.inv R) ∈
-      SmallEtale.topology B S hS Y.obj W :=
-    (comparisonFunctor B S hS Y).cover_lift (SmallEtale.topology B S hS Y.obj)
+      SmallEtale.topology B S hS Y.1 W :=
+    (comparisonFunctor B S hS Y).cover_lift (SmallEtale.topology B S hS Y.1)
       (SpacesEtale.topology B S hS Y) ((SpacesEtale.topology B S hS Y).pullback_stable e.inv hR)
   obtain ⟨ι, hfin, V, g, hVaff, hle, hcov⟩ :=
-    SmallEtale.exists_finite_affine_refinement B S hS Y.obj W hW _ hR₂
+    SmallEtale.exists_finite_affine_refinement B S hS Y.1 W hW _ hR₂
   set D : PreZeroHypercover.{u + 1} W :=
     { I₀ := ULift.{u + 1} ι, X := fun j ↦ V j.down, f := fun j ↦ g j.down }
   have hpre : Presieve.ofArrows (fun j : ULift.{u + 1} ι ↦ V j.down) (fun j ↦ g j.down) =
@@ -290,9 +290,9 @@ theorem imageAffineCov_cofinal
     · rintro Z k ⟨j⟩; exact ⟨j.down⟩
     · rintro Z k ⟨j⟩; exact ⟨ULift.up j⟩
   have hDsieve : D.sieve₀ = Sieve.ofArrows V g := by
-    change Sieve.generate (Presieve.ofArrows _ _) = _
+    show Sieve.generate (Presieve.ofArrows _ _) = _
     rw [Sieve.ofArrows, hpre]
-  have hDcov : D.sieve₀ ∈ SmallEtale.topology B S hS Y.obj W := hDsieve ▸ hcov
+  have hDcov : D.sieve₀ ∈ SmallEtale.topology B S hS Y.1 W := hDsieve ▸ hcov
   have hDaff : ∀ j, IsAffine (chartScheme (D.X j)) := fun j ↦ hVaff j.down
   have hDfin : Finite D.I₀ := inferInstance
   -- The same family at the index universe of the schemes, where the affineness of the iterated
@@ -301,7 +301,7 @@ theorem imageAffineCov_cofinal
     { I₀ := ULift.{u} ι, X := fun j ↦ V j.down, f := fun j ↦ g j.down }
   have hpi : ∀ (p : ℕ) (i : Fin (p + 1) → D.I₀),
       IsAffine (chartScheme (∏ᶜ (fun a ↦ Over.mk (D.f (i a)))).left) := fun p i ↦
-    SmallEtale.isAffine_chartScheme_piObj B S hS Y.obj hW D' (fun j ↦ hVaff j.down) p
+    SmallEtale.isAffine_chartScheme_piObj B S hS Y.1 hW D' (fun j ↦ hVaff j.down) p
       (fun a ↦ ULift.up (i a).down)
   set v := comparisonOver B S hS Y e.inv
   have hpres : ∀ (n : ℕ) (i : Fin (n + 1) → D.I₀),
@@ -328,7 +328,7 @@ theorem imageAffineCov_cofinal
     have h₂ : Sieve.ofArrows (fun j : D.I₀ ↦ (comparisonFunctor B S hS Y).obj (D.X j))
         (fun j ↦ (comparisonFunctor B S hS Y).map (D.f j)) ∈
         SpacesEtale.topology B S hS Y ((comparisonFunctor B S hS Y).obj W) := by
-      have h₃ := (Functor.IsDenseSubsite.coverPreserving (SmallEtale.topology B S hS Y.obj)
+      have h₃ := (Functor.IsDenseSubsite.coverPreserving (SmallEtale.topology B S hS Y.1)
         (SpacesEtale.topology B S hS Y) (comparisonFunctor B S hS Y)).cover_preserve hDcov
       rw [← PreZeroHypercover.sieve₀_map] at h₃
       exact h₃
@@ -365,17 +365,16 @@ Cohomology is Mathlib's `CategoryTheory.Sheaf.H'`, the `Ext`-group out of the fr
 on the object, at the morphism universe `u + 1` of the category of abelian sheaves. -/
 theorem isZero_sheafH'_of_isZero_cechCohomology
     (F : Sheaf (SpacesEtale.topology B S hS Y) AddCommGrpCat.{u + 1})
-    (hCech : ∀ {W : SmallEtale B S hS Y.obj}, IsAffine (chartScheme W) →
+    (hCech : ∀ {W : SmallEtale B S hS Y.1}, IsAffine (chartScheme W) →
       ∀ E : PreZeroHypercover.{u + 1} W, Finite E.I₀ →
         (∀ i, IsAffine (chartScheme (E.X i))) →
-        E.sieve₀ ∈ SmallEtale.topology B S hS Y.obj W →
+        E.sieve₀ ∈ SmallEtale.topology B S hS Y.1 W →
         ∀ p : ℕ, 0 < p →
           IsZero (Stacks.CechSite.cechCohomology E
             ((comparisonFunctor B S hS Y).op ⋙ F.obj) p))
     (U : SpacesEtale B S hS Y) (hU : U ∈ affineChartImages B S hS Y) (p : ℕ) (hp : 0 < p) :
     IsZero (Sheaf.H'.{u + 1} F p U) :=
-  letI : Small.{u + 1} (SpacesEtale B S hS Y) := small_self _
-  Stacks.CechSite.sheafCohomology_isZero_of_cechCohomology_isZero.{u + 1, u + 1, u + 1, u + 1}
+  Stacks.CechSite.sheafCohomology_isZero_of_cechCohomology_isZero.{u + 1, u + 1, u + 1}
     (SpacesEtale.topology B S hS Y) (affineChartImages B S hS Y)
     (imageAffineCov B S hS Y F)
     (fun _ _ _ _ ↦ inferInstance)
@@ -405,12 +404,12 @@ spaces-étale site.
 This is `AlgebraicGeometry.Space.SpacesEtale.isZero_sheafH'_of_isZero_cechCohomology` at the
 image of the chart presented by the representing isomorphism, which is affine and terminal. -/
 theorem subsingleton_sheafH_spacesEtale_of_isZero_cechCohomology
-    (hY : IsAffineSpace B S hS Y.obj)
+    (hY : IsAffineSpace B S hS Y.1)
     (F : Sheaf (SpacesEtale.topology B S hS Y) AddCommGrpCat.{u + 1})
-    (hCech : ∀ {W : SmallEtale B S hS Y.obj}, IsAffine (chartScheme W) →
+    (hCech : ∀ {W : SmallEtale B S hS Y.1}, IsAffine (chartScheme W) →
       ∀ E : PreZeroHypercover.{u + 1} W, Finite E.I₀ →
         (∀ i, IsAffine (chartScheme (E.X i))) →
-        E.sieve₀ ∈ SmallEtale.topology B S hS Y.obj W →
+        E.sieve₀ ∈ SmallEtale.topology B S hS Y.1 W →
         ∀ p : ℕ, 0 < p →
           IsZero (Stacks.CechSite.cechCohomology E
             ((comparisonFunctor B S hS Y).op ⋙ F.obj) p))

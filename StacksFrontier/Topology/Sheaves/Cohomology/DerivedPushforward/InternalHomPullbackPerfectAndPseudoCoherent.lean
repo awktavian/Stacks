@@ -42,7 +42,8 @@ universe u
 
 attribute [local instance] HasDerivedCategory.standard
 
-attribute [local implicit_reducible] structureSheafRing
+attribute [local implicit_reducible] structureSheafRing CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf
 
 variable {X Y : AlgebraicGeometry.RingedSpace.{u, u}} (h : X ⟶ Y)
 

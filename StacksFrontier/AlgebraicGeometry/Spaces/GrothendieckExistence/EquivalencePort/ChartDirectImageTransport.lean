@@ -75,29 +75,28 @@ variable (X : AlgebraicSpaces B S hS)
 /-- **The restriction of `𝒪_X`-modules to the Zariski site of the scheme of an étale chart**, as
 a functor: the direct image along the comparison functor of the chart, whose sections over a
 Zariski open `W` are the sections over the étale chart `W` cuts out. -/
-abbrev C1573.chartZariskiModule (A : SmallEtale B S hS X.obj) :
+abbrev C1573.chartZariskiModule (A : SmallEtale B S hS X.1) :
     SheafOfModules.{u} (structureRingSheaf B S hS X) ⥤ (chartScheme A).Modules :=
   SheafOfModules.pushforward.{u} (chartComparisonRingMap B S hS X A)
 
 /-- The morphism of étale charts from the chart cut out by a Zariski open of a chart scheme to the
 chart; its underlying morphism of schemes is the open immersion. -/
-abbrev C1573.openChartOfComparisonToChart (A : SmallEtale B S hS
-    X.obj) (W : (chartScheme A).Opens) :
+abbrev C1573.openChartOfComparisonToChart (A : SmallEtale B S hS X.1) (W : (chartScheme A).Opens) :
     openChartOfComparison B S hS X A W ⟶ A :=
-  ((SmallEtale.chartLocalizationEquivalence B S hS X.obj A).functor.obj
+  ((SmallEtale.chartLocalizationEquivalence B S hS X.1 A).functor.obj
     ((representedSmallEtaleEquivalence B S hS (chartFppfObject B S hS X A)).inverse.obj
       (_root_.AlgebraicGeometry.SmallEtale.opensObj (associatedBigEtaleSite B)
         (chartScheme A) (chartFppfObject B S hS X A).left.property W))).hom
 
 /-- The morphism of schemes underlying `openChartOfComparisonToChart` is the open immersion
 `W.ι`. -/
-theorem C1573.toScheme_map_openChartOfComparisonToChart (A : SmallEtale B S hS X.obj)
+theorem C1573.toScheme_map_openChartOfComparisonToChart (A : SmallEtale B S hS X.1)
     (W : (chartScheme A).Opens) :
-    (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map
+    (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map
       (openChartOfComparisonToChart B S hS X A W)) = W.ι := rfl
 
 /-- The chart cut out by `⊤` maps isomorphically onto the chart. -/
-instance C1573.isIso_openChartOfComparisonToChart_top (A : SmallEtale B S hS X.obj) :
+instance C1573.isIso_openChartOfComparisonToChart_top (A : SmallEtale B S hS X.1) :
     IsIso (openChartOfComparisonToChart B S hS X A ⊤) := by
   have h : (openChartOfComparisonTopIso B S hS X A).hom =
       openChartOfComparisonToChart B S hS X A ⊤ :=
@@ -110,7 +109,7 @@ end Chart
 section BaseChange
 
 variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : yoneda.relativelyRepresentable f.hom)
-  (V : SmallEtale B S hS Y.obj)
+  (V : SmallEtale B S hS Y.1)
 
 /-- **The morphism of chart schemes `f_V : V ×_Y X ⟶ V`** underlying the cartesian projection of
 the base change of an étale chart `V` of `Y` along a representable morphism `f`. -/
@@ -123,19 +122,19 @@ scheme of `V ×_Y X` cuts out, the chart `V`, and the composite of the open imme
 `f_V`. -/
 def C1573.baseChangeOpenChartDiagram
     (W : (chartScheme ((smallBaseChange B S hS f hf).obj V)).Opens) :
-    ChartDiagram B S hS X.obj Y.obj f.hom where
+    ChartDiagram B S hS X.1 Y.1 f.hom where
   U := openChartOfComparison B S hS X ((smallBaseChange B S hS f hf).obj V) W
   V := V
-  g := (SmallEtale.toOver B S hS X.obj).map (openChartOfComparisonToChart B S hS X _ W) ≫
+  g := (SmallEtale.toOver B S hS X.1).map (openChartOfComparisonToChart B S hS X _ W) ≫
     (smallBaseChangeProjection B S hS f hf).app V
   comm := by
     have h1 := CostructuredArrow.w (openChartOfComparisonToChart B S hS X _ W).hom
-    have h2 : ((smallBaseChange B S hS f hf).obj V).obj.hom ≫ f.hom =
-        yoneda.map ((smallBaseChangeProjection B S hS f hf).app V) ≫ V.obj.hom := hf.w V.obj.hom
+    have h2 : ((smallBaseChange B S hS f hf).obj V).1.hom ≫ f.hom =
+        yoneda.map ((smallBaseChangeProjection B S hS f hf).app V) ≫ V.1.hom := hf.w V.1.hom
     calc _ = (yoneda.map (openChartOfComparisonToChart B S hS X _ W).hom.left ≫
-          ((smallBaseChange B S hS f hf).obj V).obj.hom) ≫ f.hom := by rw [h1]
+          ((smallBaseChange B S hS f hf).obj V).1.hom) ≫ f.hom := by rw [h1]
       _ = yoneda.map (openChartOfComparisonToChart B S hS X _ W).hom.left ≫
-          (yoneda.map ((smallBaseChangeProjection B S hS f hf).app V) ≫ V.obj.hom) := by
+          (yoneda.map ((smallBaseChangeProjection B S hS f hf).app V) ≫ V.1.hom) := by
         rw [Category.assoc, h2]
       _ = _ := by rw [← Category.assoc, ← Functor.map_comp]; rfl
 
@@ -156,12 +155,12 @@ theorem C1573.chartSectionsRingHom_appLE
       chartDiagramPullback B S hS f (baseChangeOpenChartDiagram B S hS f hf V W) r := by
   have e1 : chartDiagramPullback B S hS f (baseChangeOpenChartDiagram B S hS f hf V W) r =
       (W.ι ≫ chartBaseChangeSchemeHom B S hS f hf V).appTop r := by
-    change (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
+    show (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
       (baseChangeOpenChartDiagram B S hS f hf V W).g).op) r = _
     rw [toScheme_map_openChartDiagram_g]
     rfl
   rw [e1, Scheme.Hom.comp_appTop, CommRingCat.comp_apply, Scheme.Opens.ι_appTop]
-  change (Scheme.Opens.topIso W).inv
+  show (Scheme.Opens.topIso W).inv
     ((chartBaseChangeSchemeHom B S hS f hf V).appLE ⊤ W le_top r) = _
   rw [Scheme.Opens.topIso_inv]
   exact ConcreteCategory.congr_hom (Stacks.Scheme.C1573.appLE_top_comp_map _ W _ _) r
@@ -169,20 +168,20 @@ theorem C1573.chartSectionsRingHom_appLE
 /-- The canonical map of sections `(f_*N)(V) ⟶ N(V ×_Y X)` is bijective, the base-changed chart
 representing `V ×_Y X`. -/
 theorem C1573.bijective_modulePushforwardCounitApp_baseChangeChartDiagram
-    (N : Modules.{u, u} B S hS X.obj X.property) :
+    (N : Modules.{u, u} B S hS X.1 X.2) :
     Function.Bijective
       (modulePushforwardCounitApp B S hS f N (baseChangeChartDiagram B S hS f hf V)) :=
-  bijective_modulePushforwardCounitApp_of_isPullback B S hS f N _ (hf.isPullback V.obj.hom)
+  bijective_modulePushforwardCounitApp_of_isPullback B S hS f N _ (hf.isPullback V.1.hom)
 
 /-- The map of sections `(f_*N)(V) ⟶ Γ(V ×_Y X, N|_{V ×_Y X})`. -/
-def C1573.chartBaseChangeSectionsMap (N : Modules.{u, u} B S hS X.obj X.property)
+def C1573.chartBaseChangeSectionsMap (N : Modules.{u, u} B S hS X.1 X.2)
     (x : ((modulePushforward B S hS f).obj N).val.obj (op V)) :
     Γ((chartZariskiModule B S hS X ((smallBaseChange B S hS f hf).obj V)).obj N, ⊤) :=
   N.val.map (openChartOfComparisonToChart B S hS X _ ⊤).op
     (modulePushforwardCounitApp B S hS f N (baseChangeChartDiagram B S hS f hf V) x)
 
 /-- The map of sections `(f_*N)(V) ⟶ Γ(V ×_Y X, N|_{V ×_Y X})` is bijective. -/
-theorem C1573.bijective_chartBaseChangeSectionsMap (N : Modules.{u, u} B S hS X.obj X.property) :
+theorem C1573.bijective_chartBaseChangeSectionsMap (N : Modules.{u, u} B S hS X.1 X.2) :
     Function.Bijective (chartBaseChangeSectionsMap B S hS f hf V N) :=
   (ConcreteCategory.bijective_of_isIso
     (N.val.presheaf.mapIso (asIso (openChartOfComparisonToChart B S hS X
@@ -191,7 +190,7 @@ theorem C1573.bijective_chartBaseChangeSectionsMap (N : Modules.{u, u} B S hS X.
 
 /-- The canonical map of sections into the global sections of the chart restriction is natural in
 the module. -/
-theorem C1573.chartBaseChangeSectionsMap_naturality {N N' : Modules.{u, u} B S hS X.obj X.property}
+theorem C1573.chartBaseChangeSectionsMap_naturality {N N' : Modules.{u, u} B S hS X.1 X.2}
     (φ : N ⟶ N')
     (x : ((modulePushforward B S hS f).obj N).val.obj (op V)) :
     chartBaseChangeSectionsMap B S hS f hf V N'
@@ -207,7 +206,7 @@ theorem C1573.chartBaseChangeSectionsMap_naturality {N N' : Modules.{u, u} B S h
 
 /-- The canonical map of sections into the global sections of the chart restriction is
 additive. -/
-theorem C1573.chartBaseChangeSectionsMap_add (N : Modules.{u, u} B S hS X.obj X.property)
+theorem C1573.chartBaseChangeSectionsMap_add (N : Modules.{u, u} B S hS X.1 X.2)
     (x y : ((modulePushforward B S hS f).obj N).val.obj (op V)) :
     chartBaseChangeSectionsMap B S hS f hf V N (x + y) =
       chartBaseChangeSectionsMap B S hS f hf V N x +
@@ -220,8 +219,8 @@ theorem C1573.chartBaseChangeSectionsMap_add (N : Modules.{u, u} B S hS X.obj X.
 /-- The pullback of a function on `V` to the chart cut out by `⊤` along the chart diagram of the
 base change is its pullback along `f_V`, read through `Γ(⊤, ⊤) ≅ Γ(V ×_Y X, ⊤)`. -/
 theorem C1573.chartRestrict_chartDiagramPullback_baseChangeChartDiagram
-    (r : chartRing B S hS Y.obj Y.property V) :
-    chartRestrict (hF := X.property) (openChartOfComparisonToChart B S hS X
+    (r : chartRing B S hS Y.1 Y.2 V) :
+    chartRestrict (hF := X.2) (openChartOfComparisonToChart B S hS X
         ((smallBaseChange B S hS f hf).obj V) ⊤)
       (chartDiagramPullback B S hS f (baseChangeChartDiagram B S hS f hf V) r) =
     chartSectionsRingHom B S hS X ((smallBaseChange B S hS f hf).obj V) ⊤
@@ -235,8 +234,8 @@ theorem C1573.chartRestrict_chartDiagramPullback_baseChangeChartDiagram
 
 /-- The canonical map of sections into the global sections of the chart restriction is
 semilinear along pullback of functions by `f_V`. -/
-theorem C1573.chartBaseChangeSectionsMap_smul (N : Modules.{u, u} B S hS X.obj X.property)
-    (r : chartRing B S hS Y.obj Y.property V)
+theorem C1573.chartBaseChangeSectionsMap_smul (N : Modules.{u, u} B S hS X.1 X.2)
+    (r : chartRing B S hS Y.1 Y.2 V)
     (x : ((modulePushforward B S hS f).obj N).val.obj (op V)) :
     chartBaseChangeSectionsMap B S hS f hf V N (r • x) =
       (chartBaseChangeSchemeHom B S hS f hf V).appTop r •
@@ -250,19 +249,19 @@ theorem C1573.chartBaseChangeSectionsMap_smul (N : Modules.{u, u} B S hS X.obj X
 
 /-- The ring of functions on an étale chart, read as the ring of global functions on its scheme;
 this is the identity. -/
-abbrev C1573.chartRingOfTop {Z : AlgebraicSpaces B S hS} (A : SmallEtale B S hS Z.obj) :
-    Γ(chartScheme A, ⊤) →+* chartRing B S hS Z.obj Z.property A :=
+abbrev C1573.chartRingOfTop {Z : AlgebraicSpaces B S hS} (A : SmallEtale B S hS Z.1) :
+    Γ(chartScheme A, ⊤) →+* chartRing B S hS Z.1 Z.2 A :=
   RingHom.id _
 
 /-- The sections of an `𝒪_Z`-module over an étale chart, as a module over the global functions
 of the chart scheme. -/
-abbrev C1573.chartSectionsTop {Z : AlgebraicSpaces B S hS} (A : SmallEtale B S hS Z.obj) :
-    Modules.{u, u} B S hS Z.obj Z.property ⥤ ModuleCat.{u} Γ(chartScheme A, ⊤) :=
+abbrev C1573.chartSectionsTop {Z : AlgebraicSpaces B S hS} (A : SmallEtale B S hS Z.1) :
+    Modules.{u, u} B S hS Z.1 Z.2 ⥤ ModuleCat.{u} Γ(chartScheme A, ⊤) :=
   SheafOfModules.evaluation _ (op A) ⋙ ModuleCat.restrictScalars (chartRingOfTop B S hS A)
 
 /-- **The sections of `f_*N` over `V` are the global sections of the direct image along `f_V` of
 the chart restriction of `N` to `V ×_Y X`**, linearly over `Γ(V, 𝒪_V)`. -/
-def C1573.chartBaseChangeSectionsEquiv (N : Modules.{u, u} B S hS X.obj X.property) :
+def C1573.chartBaseChangeSectionsEquiv (N : Modules.{u, u} B S hS X.1 X.2) :
     (chartSectionsTop B S hS V).obj ((modulePushforward B S hS f).obj N) ≃ₗ[Γ(chartScheme V, ⊤)]
       Γ((Scheme.Modules.pushforward (chartBaseChangeSchemeHom B S hS f hf V)).obj
           ((chartZariskiModule B S hS X ((smallBaseChange B S hS f hf).obj V)).obj N), ⊤) :=
@@ -277,7 +276,7 @@ def C1573.chartBaseChangeSectionsEquiv (N : Modules.{u, u} B S hS X.obj X.proper
 
 /-- The identification `chartBaseChangeSectionsEquiv` is given by
 `chartBaseChangeSectionsMap`. -/
-theorem C1573.chartBaseChangeSectionsEquiv_apply (N : Modules.{u, u} B S hS X.obj X.property)
+theorem C1573.chartBaseChangeSectionsEquiv_apply (N : Modules.{u, u} B S hS X.1 X.2)
     (x : ((modulePushforward B S hS f).obj N).val.obj (op V)) :
     chartBaseChangeSectionsEquiv B S hS f hf V N x =
       chartBaseChangeSectionsMap B S hS f hf V N x :=
@@ -286,8 +285,7 @@ theorem C1573.chartBaseChangeSectionsEquiv_apply (N : Modules.{u, u} B S hS X.ob
 section Ideal
 
 variable (J : (SheafOfModules.unit
-    ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y.obj Y.property).O))).Submodule)
+    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))).Submodule)
 
 /-- The ideal of global functions on the chart scheme of `V` given by the sections of `J` over
 `V`. -/
@@ -298,7 +296,7 @@ abbrev C1573.chartTopIdeal : Ideal Γ(chartScheme V, ⊤) :=
 pullback of functions along the morphism of charts of the chart diagram of `W`. -/
 theorem C1573.chartSectionsRestrict_comp_chartIdealPullbackHom
     (W : (chartScheme ((smallBaseChange B S hS f hf).obj V)).Opens)
-    (r : chartRing B S hS Y.obj Y.property V) :
+    (r : chartRing B S hS Y.1 Y.2 V) :
     chartSectionsRestrict B S hS X (openChartOfComparisonToChart B S hS X _ W)
         (chartIdealPullbackHom B S hS f hf V r) =
       (W.ι ≫ chartBaseChangeSchemeHom B S hS f hf V).appTop r := by
@@ -322,7 +320,7 @@ theorem C1573.map_chartSectionsRingHom_ideal_comap [IsAffine (chartScheme V)]
       (chartBaseChangeSchemeHom B S hS f hf V)) hW (isAffineOpen_top W.toScheme)
   rw [← Scheme.IdealSheafData.comap_comp,
     Stacks.IdealSheaf.ideal_comap_top_of_isAffine, Stacks.Coherent.ofIdealTop_ideal_top] at h1
-  change Ideal.map W.topIso.inv.hom _ = _
+  show Ideal.map W.topIso.inv.hom _ = _
   rw [← h1]
   refine Eq.trans ?_ (pullbackIdealSubsheaf_obj_of_isAffine B S hS f hf J hJ V ‹_›
     (openChartOfComparison B S hS X ((smallBaseChange B S hS f hf).obj V) W)

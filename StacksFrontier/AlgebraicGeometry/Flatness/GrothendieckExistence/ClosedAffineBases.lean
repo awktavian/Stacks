@@ -59,11 +59,11 @@ theorem exists_cone_lift_of_compatible {J : Type u'} [SmallCategory J] {F : J �
     { app := fun j ↦ ofHom (FreeCommRing.lift (fun _ ↦ a j))
       naturality := fun i j f ↦ by
         ext1
-        change FreeCommRing.lift (fun _ ↦ a j) = _
+        show FreeCommRing.lift (fun _ ↦ a j) = _
         ext x
         simpa using (ha f).symm }
   refine ⟨(hc.lift s).hom (FreeCommRing.of PUnit.unit), fun j ↦ ?_⟩
-  change (hc.lift s ≫ c.π.app j).hom (FreeCommRing.of PUnit.unit) = a j
+  show (hc.lift s ≫ c.π.app j).hom (FreeCommRing.of PUnit.unit) = a j
   rw [hc.fac s j]
   exact FreeCommRing.lift_of ..
 

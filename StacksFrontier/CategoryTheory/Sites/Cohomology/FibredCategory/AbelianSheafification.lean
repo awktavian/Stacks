@@ -6,15 +6,14 @@ public import StacksFrontier.CategoryTheory.Sites.AbelianSheafificationExistence
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.FibredCategory.RingedToposOfAFibredCategory
 
 /-!
-# Abelian sheaves on a site, in a large enough universe, form a Grothendieck abelian category
+# Sheafification of abelian groups on a site, in a large enough universe
 
 Presheaves of `AddCommGrpCat.{t}` on a site whose objects and morphisms both inject into `Type t`
-admit sheafification (`Stacks.Sites.FibredCategory.hasSheafify_addCommGrpCat`, in
-`StacksFrontier/CategoryTheory/Sites/AbelianSheafificationExistence.lean`), and the resulting
-category of abelian sheaves is Grothendieck abelian.
+admit sheafification, and the resulting category of abelian sheaves is Grothendieck abelian.
 
 ## Main results
 
+* `Stacks.Sites.FibredCategory.hasSheafify_addCommGrpCat`: sheafification exists.
 * `Stacks.Sites.FibredCategory.isGrothendieckAbelian_sheaf_addCommGrpCat`: the sheaf category is
   Grothendieck abelian.
 -/
@@ -24,6 +23,13 @@ category of abelian sheaves is Grothendieck abelian.
 open CategoryTheory CategoryTheory.Limits
 
 namespace Stacks.Sites.FibredCategory
+
+/-- Abelian groups valued in a universe containing both the objects and the morphisms of a site
+admit sheafification on it. -/
+theorem hasSheafify_addCommGrpCat.{u, v, t} {E : Type u} [Category.{v} E]
+    (K : GrothendieckTopology E) [UnivLE.{u, t}] [UnivLE.{v, t}] :
+    HasSheafify K AddCommGrpCat.{t} :=
+  GrothendieckTopology.hasSheafify_addCommGrpCat_of_essentiallySmall K
 
 /-- Abelian sheaves on a site, with sections in a universe containing both the objects and the
 morphisms of the site, form a Grothendieck abelian category. -/

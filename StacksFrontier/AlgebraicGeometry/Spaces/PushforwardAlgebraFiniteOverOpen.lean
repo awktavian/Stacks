@@ -61,11 +61,11 @@ finite presentation over `U`, whose map on global sections is therefore finite a
 presentation; the structure-algebra map is that map followed by a ring isomorphism. -/
 theorem finite_and_finitePresentation_pushforwardAlgebra_algebraMap_of_range_le
     (f : X ⟶ Y) (hf : yoneda.relativelyRepresentable f.hom)
-    {V : Subfunctor Y.obj} (hV : IsOpenImmersion B S hS V.ι)
+    {V : Subfunctor Y.1} (hV : IsOpenImmersion B S hS V.ι)
     (hfin : IsFinite B S hS (pullback.snd f.hom V.ι))
     (hfp : IsFinitePresentation B S hS (pullback.snd f.hom V.ι))
-    (U : SmallEtale B S hS Y.obj)
-    (hU : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj U))
+    (U : SmallEtale B S hS Y.1)
+    (hU : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj U))
     (hUV : Subfunctor.range U.obj.hom ≤ V) :
     RingHom.Finite ((pushforwardAlgebra B S hS (Over.mk f)).algebraMap (op U)) ∧
       RingHom.FinitePresentation
@@ -110,7 +110,7 @@ theorem finite_and_finitePresentation_pushforwardAlgebra_algebraMap_of_range_le
     HasRingHomProperty.appTop @AlgebraicGeometry.LocallyOfFinitePresentation _ inferInstance
   have hbij := ConcreteCategory.bijective_of_isIso
     (pushforwardAlgebraSectionsIso B S hS (Over.mk f) hf U).inv
-  change ((smallEtaleRingedToposHom B S hS (Over.mk f).hom).fSharp.hom.app (op U)).hom.Finite ∧
+  show ((smallEtaleRingedToposHom B S hS (Over.mk f).hom).fSharp.hom.app (op U)).hom.Finite ∧
     ((smallEtaleRingedToposHom B S hS (Over.mk f).hom).fSharp.hom.app (op U)).hom.FinitePresentation
   rw [pushforwardAlgebra_algebraMap_eq_comp B S hS f hf U]
   exact ⟨RingHom.Finite.comp (RingHom.Finite.of_surjective _ hbij.2)

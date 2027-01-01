@@ -31,7 +31,7 @@ maps `g⁻¹𝒪_{𝒞'} ⟶ 𝒪'₁` and `𝒪'₂ ⟶ 𝒪_{𝒟'}`.
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedSite RingedToposHom)
+open AlgebraicGeometry (RingedTopos RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (inverseImageCommRingFunctor)
 open Deformation.ToposThickening.InverseImageExtension
 open Deformation.ToposThickening.RingedToposExtensionProblem (ofTrivialBase)
@@ -47,7 +47,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 namespace Deformation.ToposThickening.LiftingMorphismDerived
 
-variable {Y X : RingedSite.{u, u, u}} {B : RingedSite.{u', v', w'}}
+variable {Y X : RingedTopos.{u, u, u}} {B : RingedTopos.{v', u', w'}}
   [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget RingCat.{u})]
   [B.J.HasSheafCompose (forget RingCat.{w'})]
@@ -74,14 +74,12 @@ section Pullback
 abbrev pullbackFst : (pullbackSolution g QC QD c).extension ⟶ QD.extension :=
   fibreFst QD.reduction g.fSharpInverseImage
 
-omit [HasWeakSheafify Y.J CommRingCat] [Y.J.WEqualsLocallyBijective CommRingCat] in
 /-- The square `𝒪'₂ ⟶ 𝒪_{𝒟'}` over `g^♯ : g⁻¹𝒪_𝒞 ⟶ 𝒪_𝒟`. -/
 theorem pullbackFst_comp_reduction :
     (pullbackSolution g QC QD c).reduction ≫ g.fSharpInverseImage =
       pullbackFst g QC QD c ≫ QD.reduction :=
   (Stacks.Sites.SqZeroPullback.fibreFst_comp_eq QD.reduction g.fSharpInverseImage).symm
 
-omit [HasWeakSheafify Y.J CommRingCat] [Y.J.WEqualsLocallyBijective CommRingCat] in
 /-- The structure map of `𝒪'₂` followed by the first projection is that of `𝒪_{𝒟'}`. -/
 theorem baseMap_comp_pullbackFst :
     (pullbackSolution g QC QD c).baseMap ≫ pullbackFst g QC QD c = QD.baseMap :=
@@ -90,21 +88,16 @@ theorem baseMap_comp_pullbackFst :
       ((baseIso f g).hom ≫ QD.baseMap) _ (Data.ofSolutions g QC QD c).toData.base_comm)).trans
     (Iso.inv_hom_id_assoc (baseIso f g) QD.baseMap))
 
-omit [HasWeakSheafify Y.J CommRingCat.{u}] [Y.J.WEqualsLocallyBijective CommRingCat.{u}] in
 /-- The reduction map `𝒪'₂ ⟶ g⁻¹𝒪_𝒞` of the pullback solution is locally surjective. -/
-theorem isLocallySurjective_pullbackSolution_reduction :
+instance isLocallySurjective_pullbackSolution_reduction :
     Presheaf.IsLocallySurjective Y.J (pullbackSolution g QC QD c).reduction.hom :=
   (pullbackSolution g QC QD c).locallySurjective
-
-attribute [local instance]
-  Deformation.ToposThickening.LiftingMorphismDerived.isLocallySurjective_pullbackSolution_reduction
 
 /-- The reduction map `𝒪_{𝒟'} ⟶ 𝒪_𝒟` is locally surjective. -/
 instance isLocallySurjective_QD_reduction :
     Presheaf.IsLocallySurjective Y.J QD.reduction.hom :=
   QD.locallySurjective
 
-omit [HasWeakSheafify Y.J CommRingCat] [Y.J.WEqualsLocallyBijective CommRingCat] in
 /-- The first projection of `𝒪'₂` carries its square-zero ideal `𝒢` identically onto the
 square-zero ideal `𝒢` of `𝒪_{𝒟'}`. -/
 theorem pullbackFst_incl {U : Y.Cᵒᵖ} (n : G.val.obj U) :
@@ -113,7 +106,7 @@ theorem pullbackFst_incl {U : Y.Cᵒᵖ} (n : G.val.obj U) :
 
 /-- The map of conormal sheaves along a square over `Q.reduction`, followed by the identification
 `Ker/Ker² ⟶ 𝒢` of `Q`, sends a conormal class to the preimage under `Q.incl` of its image. -/
-private theorem incl_kernelConormalToModule_conormalMap {S : RingedSite.{u, u, u}}
+private theorem incl_kernelConormalToModule_conormalMap {S : RingedTopos.{u, u, u}}
     [S.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
     {f' : RingedToposHom S B}
     {G' : SheafOfModules.{u} ((sheafCompose S.J (forget₂ CommRingCat.{u} RingCat.{u})).obj S.O)}
@@ -122,17 +115,16 @@ private theorem incl_kernelConormalToModule_conormalMap {S : RingedSite.{u, u, u
     (hsq : ψ ≫ Q.reduction = φ ≫ β) (U : S.Cᵒᵖ) (x : kernelIdeal φ.hom U) :
     Q.incl (Q.kernelConormalToModule.val.app U
       ((conormalSheafMapOfSquare.{u, u, u, u} S.J _ _ _ _ φ Q.reduction ψ β hsq).val.app U
-        (Stacks.Sites.Conormal.conormalClass S.J _ _ _ (𝟙 _) φ U x))) = ψ.hom.app U x.val := by
+        (Stacks.Sites.Conormal.conormalClass S.J _ _ _ (𝟙 _) φ U x))) = ψ.hom.app U x.1 := by
   have e₁ := Stacks.Sites.Conormal.conormalSheafMapOfSquare_conormalClass.{u, u, u, u} S.J _ _
     _ _ _ _ (𝟙 _) (𝟙 _) φ Q.reduction ψ β hsq U x
   have e₂ := Stacks.Sites.Conormal.conormalDesc_toAssociatedModule Q.reduction
     (ofTrivialBase f' G').G Q.kernelIdentification U
-    ⟨ψ.hom.app U x.val, Stacks.Sites.Conormal.kernelIdeal_le_comap_square _ _ _ _
-      (Stacks.Sites.Conormal.hom_of_square hsq) U x.property⟩
+    ⟨ψ.hom.app U x.1, Stacks.Sites.Conormal.kernelIdeal_le_comap_square _ _ _ _
+      (Stacks.Sites.Conormal.hom_of_square hsq) U x.2⟩
   exact (congrArg Q.incl ((congrArg (fun t ↦ Q.kernelConormalToModule.val.app U t) e₁).trans
     e₂)).trans (Q.incl_kernelPreimage _)
 
-omit [HasWeakSheafify Y.J CommRingCat] [Y.J.WEqualsLocallyBijective CommRingCat] in
 /-- **The identification of the conormal sheaf of `𝒪'₂ ⟶ g⁻¹𝒪_𝒞` with `𝒢` factors through that
 of `𝒪_{𝒟'} ⟶ 𝒪_𝒟`**: the map of conormal sheaves induced by the first projection, followed by
 the identification for `𝒪_{𝒟'}`. -/
@@ -152,9 +144,7 @@ theorem conormalMap_comp_kernelConormalToModule :
   exact congrArg ((pullbackFst g QC QD c).hom.app U)
     (((pullbackSolution g QC QD c).incl_kernelPreimage x).symm.trans (congrArg _ e₃.symm))
 
-omit [Y.J.HasSheafCompose (forget AddCommGrpCat)] [X.J.HasSheafCompose (forget AddCommGrpCat)]
-  [HasWeakSheafify Y.J AddCommGrpCat] [Y.J.WEqualsLocallyBijective AddCommGrpCat]
-  [HasWeakSheafify Y.J CommRingCat] [Y.J.WEqualsLocallyBijective CommRingCat] in
+omit [HasWeakSheafify Y.J CommRingCat] [Y.J.WEqualsLocallyBijective CommRingCat] in
 /-- The structure maps of `(Sh(𝒟), g⁻¹𝒪_𝒞)` and `(Sh(𝒟), 𝒪_𝒟)` over `(Sh(ℬ), 𝒪_ℬ)` form a
 square over `g^♯`. -/
 theorem fSharp_comp_fSharp_eq :
@@ -179,7 +169,6 @@ abbrev structureSquareMap :
     (f.comp (toInverseImage g)).fSharpInverseImage _ Y.O (f.comp g).fSharpInverseImage (𝟙 _)
     g.fSharpInverseImage (fSharp_comp_fSharp_eq g)
 
-omit [Y.J.WEqualsLocallyBijective CommRingCat] in
 /-- The base change of `𝒪'₂` followed by the map along `𝒪'₂ ⟶ 𝒪_{𝒟'}` over `g^♯` is the map along
 `g^♯` followed by the base change of `𝒪_{𝒟'}` (the rectangle of Stacks 08TX maps). -/
 theorem pullbackSolution_baseChange_rectangle :
@@ -216,7 +205,6 @@ abbrev pullbackConormalMap :
     QD.reduction (pullbackFst g QC QD c) g.fSharpInverseImage
     (pullbackFst_comp_reduction g QC QD c).symm
 
-omit [Y.J.WEqualsLocallyBijective CommRingCat] in
 /-- `η` along `𝒪'₂ ⟶ 𝒪_{𝒟'}`, in the derived category. -/
 theorem inv_Q_map_eta_comp_pullbackConormalMap :
     haveI := Functor.isIso_Q_map_mapHomologicalComplex_map
@@ -288,7 +276,6 @@ theorem mapExtOne_canonical :
     ((Functor.mapExtOne_inv_Q_map_comp _ _ _).trans (congrArg (_ ≫ ·)
       (Functor.mapExtOne_Q_map_shiftIso _ _))))
 
-omit [Y.J.WEqualsLocallyBijective CommRingCat] in
 /-- The composite of the base change of `𝒪'₂`, the inverse of its conormal comparison and the map
 of conormal sheaves to `𝒢` equals the structure square map followed by the restriction of
 scalars along `g^♯` of the corresponding composite for `𝒪_{𝒟'}`, in the derived category. -/
@@ -349,7 +336,6 @@ private theorem comp_eq_of_assoc {𝒞 : Type*} [Category 𝒞] {V W X Y Z X' Y'
   rw [← Category.assoc, ← Category.assoc, h]
   simp only [Category.assoc]
 
-omit [Y.J.WEqualsLocallyBijective CommRingCat] in
 /-- **The class of `𝒪'₂` is the image of the class of `𝒪_{𝒟'}`** under restriction of scalars
 along `g^♯`, precomposed with the map `NL_{g⁻¹𝒪_𝒞/(f ∘ g)⁻¹𝒪_ℬ} ⟶ NL_{𝒪_𝒟/(f ∘ g)⁻¹𝒪_ℬ}` of
 Stacks 08TX attached to `g^♯`. -/
@@ -373,9 +359,6 @@ theorem pullbackSolution_class :
 
 end Pullback
 
-attribute [local instance]
-  Deformation.ToposThickening.LiftingMorphismDerived.isLocallySurjective_pullbackSolution_reduction
-
 /-! ### The pushout `𝒪'₁` of `g⁻¹𝒪_{𝒞'}` along `c` -/
 
 section Pushout
@@ -395,12 +378,9 @@ instance isLocallySurjective_invImage_reduction :
   isLocallySurjective_invImage_map g QC.reduction QC.locallySurjective
 
 /-- The reduction map `𝒪'₁ ⟶ g⁻¹𝒪_𝒞` of the pushout solution is locally surjective. -/
-theorem isLocallySurjective_pushoutSolution_reduction :
+instance isLocallySurjective_pushoutSolution_reduction :
     Presheaf.IsLocallySurjective Y.J (pushoutSolution g QC QD c).reduction.hom :=
   (pushoutSolution g QC QD c).locallySurjective
-
-attribute [local instance]
-  Deformation.ToposThickening.LiftingMorphismDerived.isLocallySurjective_pushoutSolution_reduction
 
 /-- The map `Ker/Ker² ⟶ 𝒢` of the pushout datum: a local section of the kernel of
 `g⁻¹`(reduction) is a section of `g⁻¹ℱ`, to which the adjoint of `c` is applied. -/
@@ -433,18 +413,13 @@ theorem conormalMapOfFac_comp_kernelConormalToModule :
 
 end Pushout
 
-attribute [local instance]
-  Deformation.ToposThickening.LiftingMorphismDerived.isLocallySurjective_pushoutSolution_reduction
-
 /-- `g⁻¹` of the structure map `f⁻¹𝒪_ℬ ⟶ 𝒪_{𝒞'}` of the extension `𝒪_{𝒞'}`. -/
 abbrev invBaseMap :
     (invImage g).obj ((inverseImageCommRingFunctor f.toToposHom).obj B.O) ⟶
       (invImage g).obj QC.extension :=
   (invImage g).map QC.baseMap
 
-omit [Y.J.HasSheafCompose (forget AddCommGrpCat)] [X.J.HasSheafCompose (forget AddCommGrpCat)]
-  [HasWeakSheafify Y.J AddCommGrpCat] [Y.J.WEqualsLocallyBijective AddCommGrpCat]
-  [HasWeakSheafify Y.J CommRingCat] [Y.J.WEqualsLocallyBijective CommRingCat] in
+omit [HasWeakSheafify Y.J CommRingCat] [Y.J.WEqualsLocallyBijective CommRingCat] in
 /-- The structure map `(f ∘ g)⁻¹𝒪_ℬ ⟶ g⁻¹f⁻¹𝒪_ℬ ⟶ g⁻¹𝒪_𝒞` of `(Sh(𝒟), g⁻¹𝒪_𝒞)`. -/
 theorem fSharpInverseImage_toInverseImage_eq :
     (f.comp (toInverseImage g)).fSharpInverseImage =
@@ -506,9 +481,6 @@ abbrev pushoutBaseChange :
     ((invImage g).map QC.reduction) _ (pushoutSolution g QC QD c).reduction
     (pushoutIncl g QC QD c) (invImage_reduction_eq g QC QD c)
 
-omit [Y.J.HasSheafCompose (forget AddCommGrpCat)] [X.J.HasSheafCompose (forget AddCommGrpCat)]
-  [HasWeakSheafify Y.J AddCommGrpCat] [Y.J.WEqualsLocallyBijective AddCommGrpCat]
-  [HasWeakSheafify Y.J CommRingCat] [Y.J.WEqualsLocallyBijective CommRingCat] in
 /-- The map `(f ∘ g)^♯` factors as `(f ∘ g)⁻¹𝒪_ℬ ≅ g⁻¹f⁻¹𝒪_ℬ ⟶ g⁻¹𝒪_{𝒞'} ⟶ g⁻¹𝒪_𝒞`. -/
 theorem fSharp_eq_comp_invBaseMap :
     (f.comp (toInverseImage g)).fSharpInverseImage =

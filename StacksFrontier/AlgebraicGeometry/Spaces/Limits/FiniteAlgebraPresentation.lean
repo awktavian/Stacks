@@ -65,24 +65,24 @@ section when the chart is affine, by the extension property, and the zero submod
 def genSub (x : Gen K) : ChartSubmodule K (𝟙 X) := by
   classical
   exact if h : IsAffine (chartScheme (chartOf x.1)) then
-    Classical.choose (hP (chartOf x.1) (chartOf x.1).obj.hom (Category.comp_id _) h x.2)
+    Classical.choose (hP (chartOf x.1) (chartOf x.1).1.hom (Category.comp_id _) h x.2)
   else ChartSubmodule.bot hK (𝟙 X)
 
 /-- The section of a generator over an affine chart lies in its chosen submodule. -/
 theorem mem_genSub (x : Gen K) (h : IsAffine (chartScheme (chartOf x.1))) :
-    x.2 ∈ (genSub hK hP x).obj (chartOf x.1) (chartOf x.1).obj.hom (Category.comp_id _) := by
+    x.2 ∈ (genSub hK hP x).obj (chartOf x.1) (chartOf x.1).1.hom (Category.comp_id _) := by
   classical
   unfold genSub
-  rw [dite_eq_left h]
-  exact Classical.choose_spec (hP (chartOf x.1) (chartOf x.1).obj.hom (Category.comp_id _) h x.2)
+  rw [dif_pos h]
+  exact Classical.choose_spec (hP (chartOf x.1) (chartOf x.1).1.hom (Category.comp_id _) h x.2)
 
 /-- The module underlying the chosen submodule of a generator. -/
 abbrev genModule (x : Gen K) : Modules.{u, u} B S hS X hX :=
   ((genSub hK hP x).toSubmodule K).toSheafOfModules
 
 /-- The family of morphisms into `ℬ` attached to a finite set of generators. -/
-def fam (s : Finset (Gen K)) : ∀ x : s, genModule hK hP x.val ⟶ AlgebraSheaf.underlyingModule ℬ :=
-  fun x => ((genSub hK hP x.val).toSubmodule K).ι ≫ κ
+def fam (s : Finset (Gen K)) : ∀ x : s, genModule hK hP x.1 ⟶ AlgebraSheaf.underlyingModule ℬ :=
+  fun x => ((genSub hK hP x.1).toSubmodule K).ι ≫ κ
 
 /-- **The sheaf of ideals of `ℬ` attached to a finite set of generators.** -/
 def ideal (s : Finset (Gen K)) : ℬ.IdealSheaf :=
@@ -91,7 +91,7 @@ def ideal (s : Finset (Gen K)) : ℬ.IdealSheaf :=
 /-- **The ideals grow with the set of generators.** -/
 theorem ideal_mono {s s' : Finset (Gen K)} (h : s ⊆ s') :
     ideal ℬ κ hK hP s ≤ ideal ℬ κ hK hP s' :=
-  AlgebraSheaf.idealOfMaps_mono ℬ _ _ fun _ x m => ⟨⟨x.val, h x.property⟩, m, rfl⟩
+  AlgebraSheaf.idealOfMaps_mono ℬ _ _ fun _ x m => ⟨⟨x.1, h x.2⟩, m, rfl⟩
 
 /-- **A section of `ℬ` over an affine chart coming from `𝒦` lies in the ideal of one generator.** -/
 theorem exists_mem_ideal {W : SmallEtale B S hS X} (hW : IsAffine (chartScheme W))
@@ -130,15 +130,15 @@ over affine charts. -/
 theorem moduleFinite_genModule (x : Gen K) (W : SmallEtale B S hS X)
     (hW : IsAffine ((SmallEtale.toOver B S hS X ⋙ BigFppfOver.toScheme B S hS).obj W)) :
     Module.Finite (chartRing B S hS X hX W) ((genModule hK hP x).val.obj (op W)) :=
-  Module.Finite.iff_fg.2 ((genSub hK hP x).fg_obj hK hW W.obj.hom (Category.comp_id _))
+  Module.Finite.iff_fg.2 ((genSub hK hP x).fg_obj hK hW W.1.hom (Category.comp_id _))
 
 /-- **The ideals of the system are quasi-coherent.** -/
 theorem isQuasicoherentOnSite_idealModule_ideal
     (hℬ : IsCartesianOnAffineCharts (AlgebraSheaf.underlyingModule ℬ)) (s : Finset (Gen K)) :
     (AlgebraSheaf.idealModule ℬ (ideal ℬ κ hK hP s)).IsQuasicoherentOnSite :=
   AlgebraSheaf.isQuasicoherentOnSite_idealModule_idealOfMaps ℬ (fam ℬ κ hK hP s) hℬ
-    (fun x => isCartesianOnAffineCharts_genModule hK hP x.val)
-    (fun x W hW => moduleFinite_genModule hK hP x.val W hW)
+    (fun x => isCartesianOnAffineCharts_genModule hK hP x.1)
+    (fun x W hW => moduleFinite_genModule hK hP x.1 W hW)
 
 /-- **The ideals of the system have finitely generated sections over affine charts.** -/
 theorem fg_sectionIdeal_ideal
@@ -147,15 +147,15 @@ theorem fg_sectionIdeal_ideal
     (hU : IsAffine ((SmallEtale.toOver B S hS X ⋙ BigFppfOver.toScheme B S hS).obj U)) :
     (Stacks.Sites.sectionIdeal (ideal ℬ κ hK hP s) (op U)).FG :=
   AlgebraSheaf.fg_sectionIdeal_idealOfMaps ℬ (fam ℬ κ hK hP s) hℬ
-    (fun x => isCartesianOnAffineCharts_genModule hK hP x.val)
-    (fun x W hW => moduleFinite_genModule hK hP x.val W hW) U hU
+    (fun x => isCartesianOnAffineCharts_genModule hK hP x.1)
+    (fun x W hW => moduleFinite_genModule hK hP x.1 W hW) U hU
 
 /-- **The ideals of the system are killed by a morphism killing `𝒦`.** -/
 theorem ideal_le_kerIdeal {C : AlgebraSheaf.{u, u} B S hS X hX} (f : ℬ ⟶ C)
     (hκ : κ ≫ AlgebraSheaf.underlyingModuleMap f = 0) (s : Finset (Gen K)) :
     ideal ℬ κ hK hP s ≤ AlgebraSheaf.kerIdeal f :=
   AlgebraSheaf.idealOfMaps_le_kerIdeal ℬ (fam ℬ κ hK hP s) f fun U x m =>
-    congrArg (fun t => t.val.app U ((((genSub hK hP x.val).toSubmodule K).ι).val.app U m)) hκ
+    congrArg (fun t => t.val.app U ((((genSub hK hP x.1).toSubmodule K).ι).val.app U m)) hκ
 
 
 end AlgebraicGeometry.Space.KernelIdealSystem

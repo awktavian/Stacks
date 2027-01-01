@@ -505,13 +505,13 @@ lemma isLocalHom_of_isIntegral_tower
     IsLocalHom (algebraMap S T) := by
   let q := (IsLocalRing.maximalIdeal T).under S
   have hq : q.IsMaximal := by
-    apply Ideal.isMaximal_of_isIntegral_of_isMaximal_under (R := R)
+    apply Ideal.isMaximal_of_isIntegral_of_isMaximal_comap (R := R)
     change ((IsLocalRing.maximalIdeal T).comap
       ((algebraMap S T).comp (algebraMap R S))).IsMaximal
     rw [← IsScalarTower.algebraMap_eq, IsLocalRing.maximalIdeal_comap]
     infer_instance
   have heq : q = IsLocalRing.maximalIdeal S := IsLocalRing.eq_maximalIdeal hq
-  exact ((IsLocalRing.local_hom_tfae (algebraMap S T)).out 1 5).mpr heq
+  exact ((IsLocalRing.local_hom_TFAE (algebraMap S T)).out 1 5).mpr heq
 
 
 /-- **The integral closure of a complete discrete valuation ring in a finite extension of its

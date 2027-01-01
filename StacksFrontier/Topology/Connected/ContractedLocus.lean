@@ -72,7 +72,7 @@ theorem IsPreconnected.subsingleton_of_subset_finite {S T : Set Y} (hS : S.Finit
   by_contra hab
   have hB : IsClosed (S \ {a}) := by
     rw [← biUnion_of_singleton (S \ {a})]
-    exact hS.sdiff.isClosed_biUnion fun y hy ↦ hcl y hy.1
+    exact hS.diff.isClosed_biUnion fun y hy ↦ hcl y hy.1
   exact (hT.mem_of_subset_singleton_union (hcl a (hTS ha)) hB
     (fun z hz ↦ (em (z = a)).imp id fun h ↦ ⟨hTS hz, h⟩) ha hb fun h ↦ hab h.symm).2 rfl
 
@@ -163,7 +163,7 @@ private theorem IsPreconnected.subset_contractedLocus
   have hzc : IsClosed ({z} : Set X) := hzS T₀ hT₀ hzT₀ ▸ hSc T₀ hT₀
   set B := ⋃₀ {T | T ∈ S ∧ z ∉ T}
   have hBc : IsClosed B :=
-    (hSfin.subset (sep_subset S (z ∉ ·))).isClosed_sUnion fun T hT ↦ hSc T hT.1
+    (hSfin.subset fun _ h ↦ h.1).isClosed_sUnion fun T hT ↦ hSc T hT.1
   have hcover : F ⊆ {z} ∪ B := by
     intro w hw
     rw [hFS] at hw

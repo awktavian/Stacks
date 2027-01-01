@@ -150,9 +150,8 @@ theorem comp_heq_comp {R R' T T' : 𝒟} (hT : T = T') (k : R' ⟶ R) {f : R ⟶
 def classesCongr {x : 𝒞} {u v : Under (p.obj x)} (h : u = v) :
     Quotient (isIsomorphicSetoid ((Under.post p).Fiber u)) ≃
       Quotient (isIsomorphicSetoid ((Under.post p).Fiber v)) where
-  toFun := Quotient.map (fun t ↦ ⟨t.val, t.property.trans h⟩) (by subst h; exact fun _ _ hst ↦ hst)
-  invFun := Quotient.map (fun t ↦
-      ⟨t.val, t.property.trans h.symm⟩) (by subst h; exact fun _ _ hst ↦ hst)
+  toFun := Quotient.map (fun t ↦ ⟨t.1, t.2.trans h⟩) (by subst h; exact fun _ _ hst ↦ hst)
+  invFun := Quotient.map (fun t ↦ ⟨t.1, t.2.trans h.symm⟩) (by subst h; exact fun _ _ hst ↦ hst)
   left_inv := fun c ↦ by induction c using Quotient.ind; rfl
   right_inv := fun c ↦ by induction c using Quotient.ind; rfl
 
@@ -263,7 +262,7 @@ theorem exists_sum_siteModuleProd {A : Type u} [CommRing A] {B : BigFppfSite.{u}
     simp [hcomp, siteModuleInl_comp_snd, siteModuleInr_comp_snd]
   refine ⟨_, h₁, h₂, ?_⟩
   rw [Fu.map_add]
-  change Fu.map (siteModuleFst A B hA M M) _ + Fu.map (siteModuleSnd A B hA M M) _ = _
+  show Fu.map (siteModuleFst A B hA M M) _ + Fu.map (siteModuleSnd A B hA M M) _ = _
   rw [h₁, h₂]
 
 /-! ### Lift classes of the tangent functor at a chart point -/
@@ -375,7 +374,7 @@ theorem tangentToMod_of_liftEquiv {z : (F.functor.obj M : Type _)}
       mkMod (ℓ.toLinearMap - (ℓ₀ w M).toLinearMap) (sub_mem_Der (ℓ₀_reduce w M) hℓ) := by
   rw [tangentToMod, Equiv.trans_apply, Equiv.trans_apply, h]
   refine (Equiv.symm_apply_eq _).mpr ?_
-  change Quotient.mk _ (lift (a := a) (ι := ι) ℓ hℓ) =
+  show Quotient.mk _ (lift (a := a) (ι := ι) ℓ hℓ) =
     modToLiftClasses (ℓ₀ w M) (ℓ₀_reduce w M) (hrel M) (mkMod _ _)
   rw [modToLiftClasses_mk]
   congr 2

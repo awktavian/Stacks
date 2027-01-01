@@ -2,7 +2,6 @@ module
 
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Quot.HilbertFunctor
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # The points of the Hilbert functor with values in an algebraic space (Stacks 0D3W)
@@ -377,13 +376,13 @@ def SpaceHilbertFamily.chartFamily {f : X ⟶ Y} {T : AlgebraicSpaces B S hS}
     (x : SpaceHilbertFamily f T) {V : BigFppfOver B S hS} (k : yoneda.obj V ⟶ T.obj) :
     HilbertFamily f (CostructuredArrow.mk (k ≫ x.hom.hom)) := by
   have hXT : IsAlgebraicSpace B S hS (pullback f.hom x.hom.hom) :=
-    isAlgebraicSpace_pullback B S hS f.hom x.hom.hom X.property T.property Y.property
+    isAlgebraicSpace_pullback B S hS f.hom x.hom.hom X.2 T.2 Y.2
   have hXV : IsAlgebraicSpace B S hS (pullback f.hom (k ≫ x.hom.hom)) :=
-    isAlgebraicSpace_pullback B S hS f.hom (k ≫ x.hom.hom) X.property
-      (isAlgebraicSpace_yoneda B S hS V) Y.property
+    isAlgebraicSpace_pullback B S hS f.hom (k ≫ x.hom.hom) X.2
+      (isAlgebraicSpace_yoneda B S hS V) Y.2
   have hpre : IsClosedSubspace B S hS (x.Z.preimage (x.chartMap k)) :=
     isClosedSubspace_preimage B S hS (x.chartMap k) x.Z hXT hXV x.closed
-  have hpb := isPullback_preimage_chart f T.property (isAlgebraicSpace_yoneda B S hS V) k rfl x.Z
+  have hpb := isPullback_preimage_chart f T.2 (isAlgebraicSpace_yoneda B S hS V) k rfl x.Z
     x.closed hXT hXV hpre
   have := Space.isFinitePresentation_isStableUnderBaseChange B S hS
   have := Space.isFlat_isStableUnderBaseChange B S hS
@@ -553,7 +552,7 @@ theorem hilbertMorMem_iff {V : BigFppfOver B S hS} (t : T.obj.obj (op V))
     · rw [hilbertChartMap_app_fst, presheafPullbackSection_fst, hq₁]
     · rw [hilbertChartMap_app_snd, presheafPullbackSection_snd, hq₂]
       simp
-  change presheafPullbackSection f.hom (α.app W (ULift.up (T.obj.map s.op t))).toBase x
+  show presheafPullbackSection f.hom (α.app W (ULift.up (T.obj.map s.op t))).toBase x
       (𝟙 W.unop) h ∈ (α.app W (ULift.up (T.obj.map s.op t))).family.Z.obj W ↔ _
   rw [hilbertMor_family_Z_map α t s]
   simp only [Subfunctor.preimage_obj, Set.mem_preimage, hpt]
@@ -711,7 +710,7 @@ theorem hilbertMorBase_toMor (x : SpaceHilbertFamily f T) : hilbertMorBase x.toM
   refine hom_ext_yoneda fun V p ↦ ?_
   apply yonedaEquiv.injective
   rw [yonedaEquiv_comp, yonedaEquiv_comp, hilbertMorBase_hom_app]
-  change yonedaEquiv (yonedaEquiv.symm (yonedaEquiv p) ≫ x.hom.hom) = _
+  show yonedaEquiv (yonedaEquiv.symm (yonedaEquiv p) ≫ x.hom.hom) = _
   rw [yonedaEquiv_comp, Equiv.apply_symm_apply]
 
 /-- **The pair recovered from the transformation of a pair is that pair.** The morphisms to `Y`

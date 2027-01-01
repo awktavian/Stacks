@@ -150,7 +150,7 @@ public theorem gradedZeroRingHom_gradeZeroLinearEquiv {U V : s.base.Opens} (h : 
     (s.gradedRestrict h).gradedZeroRingHom (s.gradeZeroLinearEquiv V b)
       = s.gradeZeroLinearEquiv U ((s.pieceNat 0).presheaf.map (homOfLE h).op b) := by
   refine Subtype.ext ?_
-  change s.gradedRestrict h ((s.gradeZeroLinearEquiv V b : ↥(s.sectionRingGrading V 0)) :
+  show s.gradedRestrict h ((s.gradeZeroLinearEquiv V b : ↥(s.sectionRingGrading V 0)) :
       s.sectionRing V) = _
   rw [coe_gradeZeroLinearEquiv, gradedRestrict_of, coe_gradeZeroLinearEquiv]
 
@@ -215,34 +215,36 @@ public theorem irrelevant_le_map {U V : s.base.affineOpens} (h : U ≤ V) :
     (s.chartGrading U)₊ ≤ ((s.chartGrading V)₊).map (s.gradedRestrict h) := by
   rw [HomogeneousIdeal.irrelevant_le]
   intro i hi x hx
-  obtain ⟨a, rfl⟩ : ∃ a, DirectSum.of (s.sectionPieces U.val) i a = x := hx
-  let aUV : Algebra ↥Γ(s.base, V.val) ↥Γ(s.base, U.val) :=
-    (s.base.presheaf.map (homOfLE (show U.val ≤ V.val from h)).op).hom.toAlgebra
-  let mUV : Module ↥Γ(s.base, V.val) ↥Γ(s.pieceNat i, U.val) :=
-    Module.compHom _ (s.base.presheaf.map (homOfLE (show U.val ≤ V.val from h)).op).hom
-  let tUV : IsScalarTower ↥Γ(s.base, V.val) ↥Γ(s.base, U.val) ↥Γ(s.pieceNat i, U.val) :=
+  obtain ⟨a, rfl⟩ : ∃ a, DirectSum.of (s.sectionPieces U.1) i a = x := hx
+  let aUV : Algebra ↥Γ(s.base, V.1) ↥Γ(s.base, U.1) :=
+    (s.base.presheaf.map (homOfLE (show U.1 ≤ V.1 from h)).op).hom.toAlgebra
+  let mUV : Module ↥Γ(s.base, V.1) ↥Γ(s.pieceNat i, U.1) :=
+    Module.compHom _ (s.base.presheaf.map (homOfLE (show U.1 ≤ V.1 from h)).op).hom
+  let tUV : IsScalarTower ↥Γ(s.base, V.1) ↥Γ(s.base, U.1) ↥Γ(s.pieceNat i, U.1) :=
     ⟨fun x y z => mul_smul
-      ((s.base.presheaf.map (homOfLE (show U.val ≤ V.val from h)).op).hom x) y z⟩
-  let rho : ↥Γ(s.pieceNat i, V.val) →ₗ[↥Γ(s.base, V.val)] ↥Γ(s.pieceNat i, U.val) :=
-    { toFun := fun b => (s.pieceNat i).presheaf.map (homOfLE (show U.val ≤ V.val from h)).op b
+      ((s.base.presheaf.map (homOfLE (show U.1 ≤ V.1 from h)).op).hom x) y z⟩
+  let rho : ↥Γ(s.pieceNat i, V.1) →ₗ[↥Γ(s.base, V.1)] ↥Γ(s.pieceNat i, U.1) :=
+    { toFun := fun b => (s.pieceNat i).presheaf.map (homOfLE (show U.1 ≤ V.1 from h)).op b
       map_add' := fun b c => map_add _ _ _
       map_smul' := fun r b =>
-        Scheme.Modules.map_smul (s.pieceNat i) (homOfLE (show U.val ≤ V.val from h)) r b }
-  have hbc : IsBaseChange ↥Γ(s.base, U.val) rho :=
+        Scheme.Modules.map_smul (s.pieceNat i) (homOfLE (show U.1 ≤ V.1 from h)) r b }
+  have hbc : IsBaseChange ↥Γ(s.base, U.1) rho :=
     isBaseChange_restrict_of_isAffineOpen (s.pieceNat i) (isAffineOpen V) (isAffineOpen U)
       h (fun _ => rfl) rho (fun _ => rfl)
-  refine hbc.inductionOn (motive := fun b => DirectSum.of (s.sectionPieces U.val) i b ∈
-      (((s.chartGrading V)₊).map (s.gradedRestrict h)).toAddSubmonoid) a ?_ ?_ ?_
+  refine hbc.inductionOn a
+    (fun b => DirectSum.of (s.sectionPieces U.1) i b ∈
+      (((s.chartGrading V)₊).map (s.gradedRestrict h)).toAddSubmonoid) ?_ ?_ ?_ ?_
+  · exact map_zero (DirectSum.of (s.sectionPieces U.1) i) ▸ zero_mem _
   · intro m
-    change DirectSum.of (s.sectionPieces U.val) i
-        ((s.pieceNat i).presheaf.map (homOfLE (show U.val ≤ V.val from h)).op m) ∈ _
+    show DirectSum.of (s.sectionPieces U.1) i
+        ((s.pieceNat i).presheaf.map (homOfLE (show U.1 ≤ V.1 from h)).op m) ∈ _
     rw [← s.gradedRestrict_of h i m]
     exact Ideal.mem_map_of_mem _ (HomogeneousIdeal.mem_irrelevant_of_mem _ hi ⟨m, rfl⟩)
   · intro r n ih
-    rw [s.of_smul U.val i r n]
+    rw [s.of_smul U.1 i r n]
     exact Ideal.mul_mem_right _ _ ih
   · intro n₁ n₂ h₁ h₂
-    exact map_add (DirectSum.of (s.sectionPieces U.val) i) n₁ n₂ ▸ add_mem h₁ h₂
+    exact map_add (DirectSum.of (s.sectionPieces U.1) i) n₁ n₂ ▸ add_mem h₁ h₂
 
 /-! ### Tag 01NO from the chart hypothesis alone -/
 

@@ -90,8 +90,8 @@ public theorem geometricGenus_image_irreducibleComponentIdeal {k : Type u} [Fiel
     geometricGenus k ((irreducibleComponentIdeal D).subschemeι ≫ f ≫ p) =
       geometricGenus k ((irreducibleComponentIdeal E).subschemeι ≫ p) := by
   obtain ⟨e, he⟩ := exists_vanishingIdeal_subschemeIso_of_image_eq f
-    ⟨D.val, isClosed_of_mem_irreducibleComponents _ D.property⟩
-    ⟨E.val, isClosed_of_mem_irreducibleComponents _ E.property⟩ hE
+    ⟨D.1, isClosed_of_mem_irreducibleComponents _ D.2⟩
+    ⟨E.1, isClosed_of_mem_irreducibleComponents _ E.2⟩ hE
   simp only [← reassoc_of% he]
   exact geometricGenus_eq_of_surjective_isClosedImmersion _ e.hom
 
@@ -136,15 +136,15 @@ public theorem geometricGenus_eq_sum_of_isClopen_cover {k : Type u} [Field k] {X
   let j : (Σ i, irreducibleComponents (A i)) → irreducibleComponents X := fun iD ↦
     ⟨(f iD.1).base '' (iD.2 : Set (A iD.1)),
       image_mem_irreducibleComponents_of_isClopen_range
-        (f iD.1).isClosedEmbedding.isEmbedding (hclopen iD.1) iD.2.property⟩
+        (f iD.1).isClosedEmbedding.isEmbedding (hclopen iD.1) iD.2.2⟩
   have hj : Function.Bijective j := by
     constructor
     · rintro ⟨i, D⟩ ⟨i', D'⟩ h
       have hii : i = i' := by
         by_contra hne
-        obtain ⟨x, hx⟩ := D.property.1.1
+        obtain ⟨x, hx⟩ := D.2.1.1
         have hx' : (f i).base x ∈ (f i').base '' (D' : Set (A i')) := by
-          change (f i).base x ∈ (j ⟨i', D'⟩ : Set X)
+          show (f i).base x ∈ (j ⟨i', D'⟩ : Set X)
           rw [← h]
           exact ⟨x, hx, rfl⟩
         exact Set.disjoint_left.mp (hdisj hne) ⟨x, rfl⟩ (Set.image_subset_range _ _ hx')
@@ -152,11 +152,11 @@ public theorem geometricGenus_eq_sum_of_isClopen_cover {k : Type u} [Field k] {X
       exact congrArg (Sigma.mk i) (Subtype.ext ((Set.image_injective.mpr
         (f i).isClosedEmbedding.injective) (congrArg Subtype.val h)))
     · intro E
-      obtain ⟨y, hy⟩ := E.property.1.1
+      obtain ⟨y, hy⟩ := E.2.1.1
       obtain ⟨i, hi⟩ := hcover y
       have hEr : (E : Set X) ⊆ Set.range (f i).base :=
-        E.property.1.2.subset_of_isClopen (hclopen i) ⟨y, hy, hi⟩
-      exact ⟨⟨i, ⟨(f i).base ⁻¹' (E : Set X), preimage_mem_irreducibleComponents E.property
+        E.2.1.2.subset_of_isClopen (hclopen i) ⟨y, hy, hi⟩
+      exact ⟨⟨i, ⟨(f i).base ⁻¹' (E : Set X), preimage_mem_irreducibleComponents E.2
         ⟨(f i).isClosedEmbedding.isEmbedding, hopen i⟩ ⟨y, hy, hi⟩⟩⟩,
         Subtype.ext (Set.image_preimage_eq_of_subset hEr)⟩
   have hR : ∑ i, geometricGenus k (f i ≫ g) =

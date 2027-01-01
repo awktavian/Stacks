@@ -198,7 +198,7 @@ theorem isZero_derivedRestrict_derivedSheafHom {U : Scheme.{u}} (j : U ⟶ X) [I
   refine isZero_stalk_standardSheafHom W
     ((StacksDraft.DerivedModel.schemeModulesComparison X).inverse.obj P)
     ((StacksDraft.DerivedModel.schemeModulesComparison X).inverse.obj E) (fun k v => ?_) i w
-  obtain ⟨u', hu'⟩ := v.property
+  obtain ⟨u', hu'⟩ := v.2
   have h := Stacks.Duality.OpenImmersion.isZero_stalk_of_isZero_derivedRestrict j E hE k u'
   rw [show j u' = W.ι v from hu'] at h
   exact (isZero_stalk_homology_standard_iff E k _).2 h
@@ -313,7 +313,7 @@ theorem derivedCategoryB_derivedSheafHom_of_isPerfect (Y : Scheme.{u})
     (R := Y.ringCatSheaf) (U : Y.Opens)
   let _ := Stacks.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits
     (R := Y.ringCatSheaf) (U : Y.Opens)
-  let _ : IsAffine (U : Y.Opens).toScheme := U.property
+  let _ : IsAffine (U : Y.Opens).toScheme := U.2
   have hres := derivedCategoryB_derivedSheafHom_of_isPerfect_of_isAffine
     (U : Y.Opens).toScheme
     ((Scheme.Modules.restrictFunctor (U : Y.Opens).ι).mapDerivedCategory.obj E)

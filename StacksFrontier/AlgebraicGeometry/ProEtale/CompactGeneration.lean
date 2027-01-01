@@ -76,7 +76,7 @@ theorem isQuasiCompactObject_of_finite_refinements {C : Type u} [Category.{v} C]
         (fun i ↦ f i.down) = Sieve.ofArrows V f := Sieve.ext fun W g ↦ by
       rw [Sieve.mem_ofArrows_iff, Sieve.mem_ofArrows_iff]
       exact ⟨fun ⟨i, b, hb⟩ ↦ ⟨i.down, b, hb⟩, fun ⟨i, b, hb⟩ ↦ ⟨ULift.up i, b, hb⟩⟩
-    change Sieve.ofArrows (fun i : ULift.{max u v} (Fin n) ↦ V i.down) (fun i ↦ f i.down) ∈ J U
+    show Sieve.ofArrows (fun i : ULift.{max u v} (Fin n) ↦ V i.down) (fun i ↦ f i.down) ∈ J U
     rwa [heq]
   · exact Set.finite_range _
 
@@ -228,7 +228,7 @@ theorem exists_clopenRefinement_of_isWContractible (U : SmallProetale B S hS)
   let F : PreZeroHypercover.{u + 1} U :=
     ⟨ULift.{u + 1} (Fin n), fun i ↦ X i.down, fun i ↦ f i.down⟩
   have hF : B.IsProetaleCovering ⟨Q.obj U, F.map Q⟩ := by
-    change ((F.map Q).map B.inclusion).presieve₀ ∈ _
+    show ((F.map Q).map B.inclusion).presieve₀ ∈ _
     apply Scheme.zariskiPrecoverage_le_propQCPrecoverage
     rw [Scheme.zariskiPrecoverage, Scheme.presieve₀_mem_precoverage_iff]
     refine ⟨fun x ↦ ?_, fun i ↦ ?_⟩
@@ -236,9 +236,9 @@ theorem exists_clopenRefinement_of_isWContractible (U : SmallProetale B S hS)
         (Set.ext_iff.mp hdec.cover x).mpr (Set.mem_univ x)
       obtain ⟨i, y, hy⟩ := Set.mem_iUnion.mp hx
       refine ⟨ULift.up i, y, ?_⟩
-      change (B.inclusion.map (Q.map (f i))).base y = x
+      show (B.inclusion.map (Q.map (f i))).base y = x
       rwa [hQf]
-    · change IsOpenImmersion (B.inclusion.map (Q.map (f i.down)))
+    · show IsOpenImmersion (B.inclusion.map (Q.map (f i.down)))
       rw [hQf]; exact hdec.openImmersion i.down
   have hFQfin : Finite (F.map Q).I₀ := inferInstanceAs (Finite (ULift.{u + 1} (Fin n)))
   obtain ⟨ι, hfin, a, ha, -⟩ := B.exists_finite_restrictIndex_covering (F.map Q) hF
@@ -251,17 +251,17 @@ theorem exists_clopenRefinement_of_isWContractible (U : SmallProetale B S hS)
     obtain ⟨i, c, hc⟩ := (Sieve.mem_ofArrows_iff _ _ _).mp hb
     exact (Sieve.mem_ofArrows_iff _ _ _).mpr ⟨i.down, c, hc⟩
   refine ⟨n, X, f, ?_, hcover, fun i ↦ ?_⟩
-  · change IsClopenDecompositionCover (fun i ↦ (V i).obj)
+  · show IsClopenDecompositionCover (fun i ↦ (V i).obj)
       (fun i ↦ B.inclusion.map (Q.map (f i)))
     simpa only [hQf] using hdec
   · obtain ⟨Z, c₁, c₂, hc₁, hc₂⟩ := href i
     let c : X i ⟶ Z := I.preimage (Over.homMk c₂ (by
       have hw : Q.map c₁ ≫ U.obj.hom = Z.obj.hom := Over.w (I.map c₁)
-      change c₂ ≫ Z.obj.hom = g i ≫ U.obj.hom
+      show c₂ ≫ Z.obj.hom = g i ≫ U.obj.hom
       rw [← hw, ← Category.assoc, ← hc₂]))
     have hc : c ≫ c₁ = f i := by
       refine I.map_injective (q.map_injective ?_)
-      change Q.map c ≫ Q.map c₁ = Q.map (f i)
+      show Q.map c ≫ Q.map c₁ = Q.map (f i)
       rw [hQf, hQp]
       exact hc₂.symm
     exact hc ▸ Sv.downward_closed hc₁ c
@@ -286,48 +286,28 @@ theorem isWeaklyContractible_of_isWContractible (U : SmallProetale B S hS)
   exact surjective_sections_of_isWContractible B S hS U hW F G φ hφ
 
 /-- Abelian sheaves on the small pro-étale site of `S`, with sections in the universe of its
-objects, admit sheafification.
-
-Not an instance: instance search finds this through Mathlib's plus construction
-(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
-the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
-elaborated form; use it by name only where a term is wanted. -/
-theorem hasSheafify_smallProetale :
+objects, admit sheafification. -/
+instance hasSheafify_smallProetale :
     HasSheafify (topology B S hS) AddCommGrpCat.{u + 1} :=
   smallProetale_hasSheafify B ⟨S, hS⟩
 
 /-- Sheafification of abelian sheaves on the small pro-étale site of `S`, with sections in the
-universe of its objects, inverts exactly the locally bijective morphisms.
-
-Not an instance: instance search finds this through Mathlib's plus construction
-(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
-the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
-elaborated form; use it by name only where a term is wanted. -/
-theorem wEqualsLocallyBijective_smallProetale :
+universe of its objects, inverts exactly the locally bijective morphisms. -/
+instance wEqualsLocallyBijective_smallProetale :
     (topology B S hS).WEqualsLocallyBijective AddCommGrpCat.{u + 1} :=
   Stacks.Cohomology.SiteModules.site_wEqualsLocallyBijective_addCommGrp.{u + 1, u, 0}
 
 end SmallProetale
 
 /-- Abelian sheaves on the big pro-étale site of `S`, with sections in the universe of its
-objects, admit sheafification.
-
-Not an instance: instance search finds this through Mathlib's plus construction
-(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
-the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
-elaborated form; use it by name only where a term is wanted. -/
-theorem hasSheafify_bigProetaleOver :
+objects, admit sheafification. -/
+instance hasSheafify_bigProetaleOver :
     HasSheafify (BigProetaleOver.topology B S hS) AddCommGrpCat.{u + 1} :=
   bigProetaleOver_hasSheafify B ⟨S, hS⟩
 
 /-- Sheafification of abelian sheaves on the big pro-étale site of `S`, with sections in the
-universe of its objects, inverts exactly the locally bijective morphisms.
-
-Not an instance: instance search finds this through Mathlib's plus construction
-(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
-the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
-elaborated form; use it by name only where a term is wanted. -/
-theorem wEqualsLocallyBijective_bigProetaleOver :
+universe of its objects, inverts exactly the locally bijective morphisms. -/
+instance wEqualsLocallyBijective_bigProetaleOver :
     (BigProetaleOver.topology B S hS).WEqualsLocallyBijective AddCommGrpCat.{u + 1} :=
   Stacks.Cohomology.SiteModules.site_wEqualsLocallyBijective_addCommGrp.{u + 1, u, 0}
 

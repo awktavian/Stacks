@@ -173,6 +173,7 @@ property descends to `Functor.mapDerivedCategory`. -/
 theorem preservesColimitsOfShape_discrete_restrictionMapDerivedCategory (J : Type u) :
     PreservesColimitsOfShape (Discrete J)
       ((Functor.whiskeringLeft C'ᵒᵖ Cᵒᵖ D).obj f.op).mapDerivedCategory := by
+  let : HasCoproducts.{u} D := fun K ↦ inferInstance
   have hQ' : PreservesColimitsOfShape (Discrete J)
       (DerivedCategory.Q (C := C'ᵒᵖ ⥤ D)) :=
     _root_.derivedCategory_Q_preservesCoproductsOfShape_of_enoughInjectives
@@ -180,7 +181,8 @@ theorem preservesColimitsOfShape_discrete_restrictionMapDerivedCategory (J : Typ
   have hQ : PreservesColimitsOfShape (Discrete J) (DerivedCategory.Q (C := Cᵒᵖ ⥤ D)) :=
     _root_.derivedCategory_Q_preservesCoproductsOfShape_of_enoughInjectives
       (Cᵒᵖ ⥤ D) J
-  have := Stacks.Injectives.hasCoproducts_derivedCategory_diagrams C D
+  have : HasColimitsOfShape (Discrete J) (DerivedCategory (Cᵒᵖ ⥤ D)) :=
+    Stacks.Injectives.hasCoproducts_derivedCategory_diagrams C D J
   have : PreservesColimitsOfShape (Discrete J)
       (DerivedCategory.Q (C := Cᵒᵖ ⥤ D) ⋙
         ((Functor.whiskeringLeft C'ᵒᵖ Cᵒᵖ D).obj f.op).mapDerivedCategory) :=

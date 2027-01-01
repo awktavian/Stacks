@@ -166,7 +166,7 @@ theorem bundleChartEquiv_symm_ι (t : Γ(F, V)) :
     (bundleChartEquiv F hV).symm (SymmetricAlgebra.ι _ _ t) =
       ((bundleAlgebraIso F).inv.right.hom.app (op V)).hom
         (Scheme.Modules.Hom.app (symGen F) V t) := by
-  change (algebraSheafIsoRingEquiv (bundleAlgebraIso F) V).symm
+  show (algebraSheafIsoRingEquiv (bundleAlgebraIso F) V).symm
     (Stacks.SymAlgSections.symSectionsRingEquiv F hV (SymmetricAlgebra.ι _ _ t)) = _
   rw [symSectionsRingEquiv_ι]
   rfl
@@ -231,7 +231,7 @@ theorem mem_ker_subbundleEmbedding_iff (inc : N' ⟶ N) [Epi (dualMap inc)]
   · intro h0
     rw [← bundleMapOver_left N' N inc]
     refine app_apply_eq_zero_of_appLE _ hW y (h1.trans ?_)
-    change (algebraSheafIsoRingEquiv (bundleAlgebraIso (dualSheaf N')) V).symm
+    show (algebraSheafIsoRingEquiv (bundleAlgebraIso (dualSheaf N')) V).symm
       (Stacks.SymAlgSections.symSectionsRingEquiv (dualSheaf N') hV _) = 0
     have h0' : (SymmetricAlgebra.lift (SymmetricAlgebra.ι Γ(X, V) Γ(dualSheaf N', V) ∘ₗ
         Scheme.Modules.sectionsLinearMap (dualMap inc) V)) (bundleChartEquiv (dualSheaf N) hV y)
@@ -251,7 +251,7 @@ noncomputable def basisOfExact {A K M P : Type*} [CommRing A] [AddCommGroup K] [
   let l := (Module.projective_lifting_property g LinearMap.id hg).choose
   have hl : g ∘ₗ l = LinearMap.id :=
     (Module.projective_lifting_property g LinearMap.id hg).choose_spec
-  (bK.prod bP).map (hfg.splitSurjectiveEquiv hf ⟨l, hl⟩).val.symm
+  (bK.prod bP).map (hfg.splitSurjectiveEquiv hf ⟨l, hl⟩).1.symm
 
 /-- The basis `basisOfExact` sends `Sum.inl j` to the image `f (bK j)` of the `j`-th basis
 vector of the kernel. -/
@@ -264,7 +264,7 @@ theorem basisOfExact_inl {A K M P : Type*} [CommRing A] [AddCommGroup K] [Module
   let l := (Module.projective_lifting_property g LinearMap.id hg).choose
   have hl : g ∘ₗ l = LinearMap.id :=
     (Module.projective_lifting_property g LinearMap.id hg).choose_spec
-  have h := ((hfg.splitSurjectiveEquiv hf ⟨l, hl⟩).property).1
+  have h := ((hfg.splitSurjectiveEquiv hf ⟨l, hl⟩).2).1
   have h2 := LinearMap.congr_fun h (bK j)
   simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
     LinearMap.inl_apply] at h2
@@ -313,7 +313,7 @@ theorem span_image_range_eq_span_range_basis {A M T : Type*} [CommRing A] [AddCo
       Ideal.span (Set.range fun j => ι (f (bK j))) := by
   refine le_antisymm (Ideal.span_le.mpr ?_) (Ideal.span_mono ?_)
   · rintro _ ⟨_, ⟨x, rfl⟩, rfl⟩
-    change ι (f x) ∈ Ideal.span _
+    show ι (f x) ∈ Ideal.span _
     have hx : x ∈ Submodule.span A (Set.range bK) := bK.mem_span x
     induction hx using Submodule.span_induction with
     | mem y hy =>
@@ -377,7 +377,7 @@ theorem dualBundleChartEquiv_app (a : Γ(X, V)) :
     dualBundleChartEquiv hV N ((dualVectorBundleToBase N).app V a) =
       algebraMap Γ(X, V) (SymmetricAlgebra Γ(X, V) Γ(dualSheaf N, V)) a := by
   rw [← RingEquiv.eq_symm_apply]
-  change _ = ((bundleAlgebraIso (dualSheaf N)).inv.right.hom.app (op V)).hom
+  show _ = ((bundleAlgebraIso (dualSheaf N)).inv.right.hom.app (op V)).hom
     (Stacks.SymAlgSections.symSectionsRingEquiv (dualSheaf N) hV _)
   rw [Stacks.SymAlgSections.symSectionsRingEquiv_algebraMap]
   have h := congrArg (fun φ => (φ.hom.app (op V)).hom a)
@@ -426,7 +426,7 @@ theorem exists_polyEquiv {e r' : ℕ} (bK : Module.Basis (Fin e) Γ(X, V) Γ(dua
       ← basisOfExact_inl _ _ hf hg (exact_sections_dual N' N E inc pr w hS) bK bP j]
     exact SymmetricAlgebra.equivMvPolynomial_ι_apply b _
   · rw [RingEquiv.trans_apply, dualBundleChartEquiv_app]
-    change (SymmetricAlgebra.equivMvPolynomial b) (algebraMap _ _ a) = _
+    show (SymmetricAlgebra.equivMvPolynomial b) (algebraMap _ _ a) = _
     rw [AlgEquiv.commutes, MvPolynomial.algebraMap_eq]
 
 omit [F.IsQuasicoherent] in
@@ -460,7 +460,7 @@ theorem exists_isRegular_stalk_comap_subbundle (e r' : ℕ)
   obtain ⟨bP⟩ := hb₂ V hV fun y hy => (hVU hy).2
   obtain ⟨χ, hχX, hχC⟩ := exists_polyEquiv hV N' N E inc pr w hS bK bP
   have hxV' : x ∈ p ⁻¹ᵁ V := hxV
-  have hVaff : IsAffineOpen (p ⁻¹ᵁ V) := (bundlePreimage hV N).property
+  have hVaff : IsAffineOpen (p ⁻¹ᵁ V) := (bundlePreimage hV N).2
   let : Algebra Γ(dualVectorBundle N, p ⁻¹ᵁ V) ((dualVectorBundle N).presheaf.stalk x) :=
     ((dualVectorBundle N).presheaf.germ (p ⁻¹ᵁ V) x hxV').hom.toAlgebra
   have hloc := hVaff.isLocalization_stalk ⟨x, hxV'⟩
@@ -495,7 +495,7 @@ theorem exists_isRegular_stalk_comap_subbundle (e r' : ℕ)
       (IdealSheafData.stalk (subbundleEmbedding N' N inc).ker x).map
         (T.subschemeι.stalkMap t).hom := by
     rw [hstalk, Ideal.map_span, ← Set.range_comp]
-    change Ideal.span {r | r ∈ List.ofFn gs} = _
+    show Ideal.span {r | r ∈ List.ofFn gs} = _
     congr 1
     ext r
     simp [List.mem_ofFn, hgs]

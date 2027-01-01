@@ -109,36 +109,36 @@ variable {S : ComplexAndDivisorSituation.{u, d}}
 /-- The pullback of the divisor along `Spec Γ(X, U) ⟶ X` is defined: an open immersion is
 flat. -/
 theorem isPullbackDefined_fromSpec (C : AffineChart S) :
-    Stacks.Divisors.IsPullbackDefined C.U.property.fromSpec S.D :=
-  have := IsAffineOpen.isOpenImmersion_fromSpec C.U.property
+    Stacks.Divisors.IsPullbackDefined C.U.2.fromSpec S.D :=
+  have := IsAffineOpen.isOpenImmersion_fromSpec C.U.2
   Stacks.Divisors.isPullbackDefined_of_flat _ _ S.isEffectiveCartierDivisor
 
 /-- The pullback of the divisor to the spectrum of an affine chart is an effective Cartier
 divisor. -/
 instance isEffectiveCartierDivisor_comap_fromSpec (C : AffineChart S) :
-    Stacks.Divisors.IsEffectiveCartierDivisor (S.D.comap C.U.property.fromSpec) :=
+    Stacks.Divisors.IsEffectiveCartierDivisor (S.D.comap C.U.2.fromSpec) :=
   C.isPullbackDefined_fromSpec
 
 /-- The whole of `Spec Γ(X, U)` lies in the preimage of `U` under `Spec Γ(X, U) ⟶ X`. -/
 theorem top_le_fromSpec_preimage (C : AffineChart S) :
     ((⟨⊤, isAffineOpen_top _⟩ : (Spec Γ(S.X, C.U)).affineOpens) : (Spec Γ(S.X, C.U)).Opens) ≤
-      C.U.property.fromSpec ⁻¹ᵁ (C.U : S.X.Opens) :=
-  (IsAffineOpen.fromSpec_preimage_self C.U.property).ge
+      C.U.2.fromSpec ⁻¹ᵁ (C.U : S.X.Opens) :=
+  (IsAffineOpen.fromSpec_preimage_self C.U.2).ge
 
 /-- The equation of an affine chart, carried to the global sections of `Spec Γ(X, U)`, comes from
 a section of the ideal sheaf of the pulled-back divisor which generates it on all of
 `Spec Γ(X, U)`. -/
 theorem exists_generatesIdealOn_fromSpec (C : AffineChart S) :
-    ∃ g : (idealSheaf (S.D.comap C.U.property.fromSpec)).val.obj (op ⊤),
+    ∃ g : (idealSheaf (S.D.comap C.U.2.fromSpec)).val.obj (op ⊤),
       Stacks.IdealTorsion.GeneratesIdealOn (Spec Γ(S.X, C.U)).toRingedSpace ⊤ g ∧
         Stacks.IdealTorsion.Eta.generatorSection (Spec Γ(S.X, C.U)).toRingedSpace
-          (idealSheafι (S.D.comap C.U.property.fromSpec)) ⊤ g =
+          (idealSheafι (S.D.comap C.U.2.fromSpec)) ⊤ g =
             (Scheme.ΓSpecIso Γ(S.X, C.U)).inv.hom C.f := by
-  have hspan := C.comap_ideal_eq_span C.U.property.fromSpec ⟨⊤, isAffineOpen_top _⟩
+  have hspan := C.comap_ideal_eq_span C.U.2.fromSpec ⟨⊤, isAffineOpen_top _⟩
     C.top_le_fromSpec_preimage
-  have hreg := C.isRegular_pullbackRingHom_f C.U.property.fromSpec C.isPullbackDefined_fromSpec
+  have hreg := C.isRegular_pullbackRingHom_f C.U.2.fromSpec C.isPullbackDefined_fromSpec
     ⟨⊤, isAffineOpen_top _⟩ C.top_le_fromSpec_preimage
-  rw [pullbackRingHom, AlgebraicGeometry.fromSpec_appLE_top C.U.property] at hspan hreg
+  rw [pullbackRingHom, AlgebraicGeometry.fromSpec_appLE_top C.U.2] at hspan hreg
   exact Stacks.Divisors.Eta.exists_generatesIdealOn_of_ideal_eq_span _ ⟨⊤, isAffineOpen_top _⟩
     hspan hreg.mem_nonZeroDivisors
 
@@ -152,7 +152,7 @@ abbrev specTildeComplex (C : AffineChart S) : CochainComplex (Spec Γ(S.X, C.U))
 divisor: they are finite free. -/
 theorem isIdealTorsionFree_specTildeComplex (C : AffineChart S) (n : ℤ) :
     Stacks.IdealTorsion.IsIdealTorsionFree (Spec Γ(S.X, C.U)).toRingedSpace
-      (idealSheafι (S.D.comap C.U.property.fromSpec)) (C.specTildeComplex.X n) :=
+      (idealSheafι (S.D.comap C.U.2.fromSpec)) (C.specTildeComplex.X n) :=
   Stacks.BlowUpComplexes.isIdealTorsionFree_of_isFiniteLocallyFree _
     C.isPullbackDefined_fromSpec _
     ((Scheme.Modules.isFiniteLocallyFree_iff _).mpr
@@ -177,15 +177,13 @@ divisor is `(η_f M^•)^~`.  This is Stacks tag 0F8M in the form
 `EtaComplex.etaObjectRestrictScalarsIso`. -/
 def etaObjSpecTildeComplexIso (C : AffineChart S) :
     Stacks.IdealTorsion.Eta.etaObj (Spec Γ(S.X, C.U)).toRingedSpace
-        (idealSheaf (S.D.comap C.U.property.fromSpec)) (idealSheafι
-            (S.D.comap C.U.property.fromSpec))
+        (idealSheaf (S.D.comap C.U.2.fromSpec)) (idealSheafι (S.D.comap C.U.2.fromSpec))
         C.specTildeComplex C.isIdealTorsionFree_specTildeComplex ≅
       ((tilde.functor Γ(S.X, C.U)).mapHomologicalComplex (ComplexShape.up ℤ)).obj
         C.etaComplex :=
   let g := C.exists_generatesIdealOn_fromSpec.choose
   have hg := C.exists_generatesIdealOn_fromSpec.choose_spec
-  Stacks.Divisors.Eta.etaObjTildeIso Γ(S.X,
-      C.U) (S.D.comap C.U.property.fromSpec) C.specTildeComplex
+  Stacks.Divisors.Eta.etaObjTildeIso Γ(S.X, C.U) (S.D.comap C.U.2.fromSpec) C.specTildeComplex
       (fun n => (inferInstance : ((tilde.functor Γ(S.X, C.U)).obj
         (C.complex.toCochainComplex.X n)).IsQuasicoherent))
       C.isIdealTorsionFree_specTildeComplex g hg.1 ≪≫
@@ -204,16 +202,16 @@ def etaObjSpecTildeComplexIso (C : AffineChart S) :
 /-- The open immersion `Spec Γ(X, U) ⟶ X` of an affine chart is flat, at the level of the
 underlying morphism of ringed spaces. -/
 theorem isFlat_fromSpec (C : AffineChart S) :
-    AlgebraicGeometry.IsFlat C.U.property.fromSpec.toLRSHom.toShHom :=
-  have := IsAffineOpen.isOpenImmersion_fromSpec C.U.property
-  fun x => AlgebraicGeometry.Flat.stalkMap C.U.property.fromSpec x
+    AlgebraicGeometry.IsFlat C.U.2.fromSpec.toLRSHom.toShHom :=
+  have := IsAffineOpen.isOpenImmersion_fromSpec C.U.2
+  fun x => AlgebraicGeometry.Flat.stalkMap C.U.2.fromSpec x
 
 /-- Pulling back the ideal-sheaf inclusion of `D` along the flat map `Spec Γ(X, U) ⟶ X` keeps it
 a monomorphism. -/
 theorem mono_pullbackIdealIncl_fromSpec (C : AffineChart S) :
     Mono (Stacks.IdealTorsion.Eta.pullbackIdealIncl
-      C.U.property.fromSpec.toLRSHom.toShHom (idealSheaf S.D) (idealSheafι S.D)) :=
-  @Stacks.IdealTorsion.Eta.mono_pullbackIdealIncl _ _ C.U.property.fromSpec.toLRSHom.toShHom
+      C.U.2.fromSpec.toLRSHom.toShHom (idealSheaf S.D) (idealSheafι S.D)) :=
+  @Stacks.IdealTorsion.Eta.mono_pullbackIdealIncl _ _ C.U.2.fromSpec.toLRSHom.toShHom
     C.isFlat_fromSpec (idealSheaf S.D) (idealSheafι S.D)
     (Stacks.Divisors.Eta.mono_idealSheafι S.D)
 
@@ -224,17 +222,16 @@ theorem isIdealTorsionFree_pullbackComplex_fromSpec (C : AffineChart S)
     (htf : ∀ n : ℤ, Stacks.IdealTorsion.IsIdealTorsionFree S.X.toRingedSpace
       (idealSheafι S.D) (F.X n)) (n : ℤ) :
     Stacks.IdealTorsion.IsIdealTorsionFree (Spec Γ(S.X, C.U)).toRingedSpace
-      (idealSheafι (S.D.comap C.U.property.fromSpec))
-      ((Stacks.IdealTorsion.Eta.pullbackComplex C.U.property.fromSpec.toLRSHom.toShHom F).X n) :=
+      (idealSheafι (S.D.comap C.U.2.fromSpec))
+      ((Stacks.IdealTorsion.Eta.pullbackComplex C.U.2.fromSpec.toLRSHom.toShHom F).X n) :=
   Stacks.IdealTorsion.Eta.isIdealTorsionFree_of_pullbackIdealIncl
-    C.U.property.fromSpec.toLRSHom.toShHom (idealSheaf S.D) (idealSheafι S.D)
-    (idealSheaf (S.D.comap C.U.property.fromSpec)) (idealSheafι (S.D.comap C.U.property.fromSpec))
-    (Stacks.Divisors.pullbackIdealSheafComapIso C.U.property.fromSpec S.D
-        C.isPullbackDefined_fromSpec)
-    (Stacks.Divisors.pullbackIdealSheafComapIso_hom_comp_idealSheafι C.U.property.fromSpec S.D
+    C.U.2.fromSpec.toLRSHom.toShHom (idealSheaf S.D) (idealSheafι S.D)
+    (idealSheaf (S.D.comap C.U.2.fromSpec)) (idealSheafι (S.D.comap C.U.2.fromSpec))
+    (Stacks.Divisors.pullbackIdealSheafComapIso C.U.2.fromSpec S.D C.isPullbackDefined_fromSpec)
+    (Stacks.Divisors.pullbackIdealSheafComapIso_hom_comp_idealSheafι C.U.2.fromSpec S.D
       C.isPullbackDefined_fromSpec) _
     (@Stacks.IdealTorsion.Eta.isIdealTorsionFree_pullbackComplex_of_isFlat _ _
-      C.U.property.fromSpec.toLRSHom.toShHom (idealSheaf S.D) (idealSheafι S.D)
+      C.U.2.fromSpec.toLRSHom.toShHom (idealSheaf S.D) (idealSheafι S.D)
       (Stacks.Divisors.Eta.mono_idealSheafι S.D) C.isFlat_fromSpec
       (Stacks.Divisors.Eta.isInvertible_idealSheaf S.D) C.mono_pullbackIdealIncl_fromSpec _ _ F
       htf n)
@@ -246,48 +243,45 @@ pulled-back divisor. -/
 def pullbackEtaObjFromSpecIso (C : AffineChart S) (F : CochainComplex S.X.Modules ℤ)
     (htf : ∀ n : ℤ, Stacks.IdealTorsion.IsIdealTorsionFree S.X.toRingedSpace
       (idealSheafι S.D) (F.X n)) :
-    Stacks.IdealTorsion.Eta.pullbackComplex C.U.property.fromSpec.toLRSHom.toShHom
+    Stacks.IdealTorsion.Eta.pullbackComplex C.U.2.fromSpec.toLRSHom.toShHom
         (Stacks.IdealTorsion.Eta.etaObj S.X.toRingedSpace (idealSheaf S.D) (idealSheafι S.D)
           F htf) ≅
       Stacks.IdealTorsion.Eta.etaObj (Spec Γ(S.X, C.U)).toRingedSpace
-        (idealSheaf (S.D.comap C.U.property.fromSpec)) (idealSheafι
-            (S.D.comap C.U.property.fromSpec))
-        (Stacks.IdealTorsion.Eta.pullbackComplex C.U.property.fromSpec.toLRSHom.toShHom F)
+        (idealSheaf (S.D.comap C.U.2.fromSpec)) (idealSheafι (S.D.comap C.U.2.fromSpec))
+        (Stacks.IdealTorsion.Eta.pullbackComplex C.U.2.fromSpec.toLRSHom.toShHom F)
         (C.isIdealTorsionFree_pullbackComplex_fromSpec F htf) :=
   have hmono := C.mono_pullbackIdealIncl_fromSpec
   have hF' := @Stacks.IdealTorsion.Eta.isIdealTorsionFree_pullbackComplex_of_isFlat _ _
-    C.U.property.fromSpec.toLRSHom.toShHom (idealSheaf S.D) (idealSheafι S.D)
+    C.U.2.fromSpec.toLRSHom.toShHom (idealSheaf S.D) (idealSheafι S.D)
     (Stacks.Divisors.Eta.mono_idealSheafι S.D) C.isFlat_fromSpec
     (Stacks.Divisors.Eta.isInvertible_idealSheaf S.D) hmono _ _ F htf
-  haveI := @Stacks.IdealTorsion.Eta.isIso_pullbackEtaMap _ _ C.U.property.fromSpec.toLRSHom.toShHom
+  haveI := @Stacks.IdealTorsion.Eta.isIso_pullbackEtaMap _ _ C.U.2.fromSpec.toLRSHom.toShHom
     (idealSheaf S.D) (idealSheafι S.D) (Stacks.Divisors.Eta.mono_idealSheafι S.D)
     (Stacks.Divisors.Eta.isInvertible_idealSheaf S.D) hmono F htf hF' C.isFlat_fromSpec
-  asIso (@Stacks.IdealTorsion.Eta.pullbackEtaMap _ _ C.U.property.fromSpec.toLRSHom.toShHom
+  asIso (@Stacks.IdealTorsion.Eta.pullbackEtaMap _ _ C.U.2.fromSpec.toLRSHom.toShHom
       (idealSheaf S.D) (idealSheafι S.D) (Stacks.Divisors.Eta.mono_idealSheafι S.D)
       (Stacks.Divisors.Eta.isInvertible_idealSheaf S.D) hmono F htf hF') ≪≫
     @Stacks.IdealTorsion.Eta.IdealCongr.etaIso (Spec Γ(S.X, C.U)).toRingedSpace _
-      (idealSheaf (S.D.comap C.U.property.fromSpec))
-      (Stacks.IdealTorsion.Eta.isInvertible_pullbackIdeal C.U.property.fromSpec.toLRSHom.toShHom
-        (idealSheaf S.D)) _ _ (idealSheafι (S.D.comap C.U.property.fromSpec))
-      (Stacks.Divisors.pullbackIdealSheafComapIso C.U.property.fromSpec S.D
-          C.isPullbackDefined_fromSpec)
-      (Stacks.Divisors.pullbackIdealSheafComapIso_hom_comp_idealSheafι C.U.property.fromSpec S.D
+      (idealSheaf (S.D.comap C.U.2.fromSpec))
+      (Stacks.IdealTorsion.Eta.isInvertible_pullbackIdeal C.U.2.fromSpec.toLRSHom.toShHom
+        (idealSheaf S.D)) _ _ (idealSheafι (S.D.comap C.U.2.fromSpec))
+      (Stacks.Divisors.pullbackIdealSheafComapIso C.U.2.fromSpec S.D C.isPullbackDefined_fromSpec)
+      (Stacks.Divisors.pullbackIdealSheafComapIso_hom_comp_idealSheafι C.U.2.fromSpec S.D
         C.isPullbackDefined_fromSpec) _ hmono _ hF'
       (C.isIdealTorsionFree_pullbackComplex_fromSpec F htf)
 
 /-- Restriction to the domain of an affine chart is pullback along `Spec Γ(X, U) ⟶ X` followed by
 the direct image along `Spec Γ(X, U) ≅ U`. -/
 def restrictModulesIsoPullbackFromSpec (C : AffineChart S) :
-    RingedSpace.PseudoCoherence.restrictModules S.X.toRingedSpace C.U.val ≅
-      Stacks.RingedSpace.pullbackFunctor C.U.property.fromSpec.toLRSHom.toShHom ⋙
+    RingedSpace.PseudoCoherence.restrictModules S.X.toRingedSpace C.U.1 ≅
+      Stacks.RingedSpace.pullbackFunctor C.U.2.fromSpec.toLRSHom.toShHom ⋙
         (RingedSpace.PseudoCoherence.moduleEquivOfIso C.specIso).functor :=
-  haveI := IsAffineOpen.isOpenImmersion_fromSpec C.U.property
-  RingedSpace.restrictModulesIsoRestrictFunctor S.X C.U.val ≪≫
-    Scheme.Modules.restrictFunctorCongr (IsAffineOpen.isoSpec_hom_fromSpec C.U.property).symm ≪≫
-    Scheme.Modules.restrictFunctorComp C.U.property.isoSpec.hom C.U.property.fromSpec ≪≫
-    Functor.isoWhiskerRight (Scheme.Modules.restrictFunctorIsoPullback C.U.property.fromSpec) _ ≪≫
-    Functor.isoWhiskerLeft _ (Stacks.Morphisms.pushforwardIsoRestrictInv
-        C.U.property.isoSpec.symm).symm
+  haveI := IsAffineOpen.isOpenImmersion_fromSpec C.U.2
+  RingedSpace.restrictModulesIsoRestrictFunctor S.X C.U.1 ≪≫
+    Scheme.Modules.restrictFunctorCongr (IsAffineOpen.isoSpec_hom_fromSpec C.U.2).symm ≪≫
+    Scheme.Modules.restrictFunctorComp C.U.2.isoSpec.hom C.U.2.fromSpec ≪≫
+    Functor.isoWhiskerRight (Scheme.Modules.restrictFunctorIsoPullback C.U.2.fromSpec) _ ≪≫
+    Functor.isoWhiskerLeft _ (Stacks.Morphisms.pushforwardIsoRestrictInv C.U.2.isoSpec.symm).symm
 
 /-! ### The comparison in the derived category -/
 
@@ -306,29 +300,26 @@ derived category, to the complex of sheaves `M̃^•` of the chart. -/
 theorem nonempty_restrictFromSpec_iso_specTildeComplex (C : AffineChart S)
     (F : CochainComplex S.X.Modules ℤ)
     (eF : (@DerivedCategory.Q _ _ _ S.hasDerivedCategory).obj F ≅ S.M) :
-    haveI := IsAffineOpen.isOpenImmersion_fromSpec C.U.property
+    haveI := IsAffineOpen.isOpenImmersion_fromSpec C.U.2
     Nonempty (DerivedCategory.Q.obj
-      (((Scheme.Modules.restrictFunctor C.U.property.fromSpec).mapHomologicalComplex
+      (((Scheme.Modules.restrictFunctor C.U.2.fromSpec).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj F) ≅ DerivedCategory.Q.obj C.specTildeComplex) := by
-  have := IsAffineOpen.isOpenImmersion_fromSpec C.U.property
+  have := IsAffineOpen.isOpenImmersion_fromSpec C.U.2
   obtain ⟨E₀, ⟨e₀⟩, ⟨r⟩⟩ := C.represents
-  let ρ := Scheme.Modules.restrictFunctor C.U.property.isoSpec.inv
-  refine ⟨((Scheme.Modules.restrictFunctor C.U.property.fromSpec).mapDerivedCategoryFactors.app
-      F).symm ≪≫
-    (Scheme.Modules.restrictFunctor C.U.property.fromSpec).mapDerivedCategory.mapIso
-        (eF ≪≫ e₀.symm) ≪≫
-    (Scheme.Modules.restrictFunctor C.U.property.fromSpec).mapDerivedCategoryFactors.app E₀ ≪≫
+  let ρ := Scheme.Modules.restrictFunctor C.U.2.isoSpec.inv
+  refine ⟨((Scheme.Modules.restrictFunctor C.U.2.fromSpec).mapDerivedCategoryFactors.app F).symm ≪≫
+    (Scheme.Modules.restrictFunctor C.U.2.fromSpec).mapDerivedCategory.mapIso (eF ≪≫ e₀.symm) ≪≫
+    (Scheme.Modules.restrictFunctor C.U.2.fromSpec).mapDerivedCategoryFactors.app E₀ ≪≫
     DerivedCategory.Q.mapIso
-      ((NatIso.mapHomologicalComplex C.U.property.restrictCompIso.symm
-          (ComplexShape.up ℤ)).app E₀) ≪≫
+      ((NatIso.mapHomologicalComplex C.U.2.restrictCompIso.symm (ComplexShape.up ℤ)).app E₀) ≪≫
     (ρ.mapDerivedCategoryFactors.app (((Scheme.Modules.restrictFunctor
       (C.U : S.X.Opens).ι).mapHomologicalComplex (ComplexShape.up ℤ)).obj E₀)).symm ≪≫
     ρ.mapDerivedCategory.mapIso r ≪≫
     ρ.mapDerivedCategoryFactors.app (((tilde.functor Γ(S.X, C.U) ⋙
-      Scheme.Modules.restrictFunctor C.U.property.isoSpec.hom).mapHomologicalComplex
+      Scheme.Modules.restrictFunctor C.U.2.isoSpec.hom).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj C.complex.toCochainComplex) ≪≫
     DerivedCategory.Q.mapIso ((NatIso.mapHomologicalComplex
-      (Functor.associator _ _ _ ≪≫ Functor.isoWhiskerLeft _ C.U.property.restrictIsoSpecCompIso ≪≫
+      (Functor.associator _ _ _ ≪≫ Functor.isoWhiskerLeft _ C.U.2.restrictIsoSpecCompIso ≪≫
         Functor.rightUnitor _) (ComplexShape.up ℤ)).app C.complex.toCochainComplex)⟩
 
 /-- **The derived décalage on an affine chart.**  Let `(U, A, f, M^•)` be an affine chart for
@@ -346,19 +337,19 @@ torsion-free, so their décalages agree in the derived category; and the décala
 theorem nonempty_restrictModules_derivedEta_iso (E : Stacks.Divisors.Eta.DerivedEta S.D)
     (C : AffineChart S) :
     Nonempty ((RingedSpace.PseudoCoherence.restrictModules S.X.toRingedSpace
-        C.U.val).mapDerivedCategory.obj (E.functor.obj S.M) ≅
+        C.U.1).mapDerivedCategory.obj (E.functor.obj S.M) ≅
       DerivedCategory.Q.obj C.specEtaComplex) := by
   obtain ⟨F, htf, ⟨eF⟩⟩ := E.exists_isIdealTorsionFree_rep S.M
   obtain ⟨eA⟩ := C.nonempty_restrictFromSpec_iso_specTildeComplex F eF
-  have := IsAffineOpen.isOpenImmersion_fromSpec C.U.property
-  let R := RingedSpace.PseudoCoherence.restrictModules S.X.toRingedSpace C.U.val
+  have := IsAffineOpen.isOpenImmersion_fromSpec C.U.2
+  let R := RingedSpace.PseudoCoherence.restrictModules S.X.toRingedSpace C.U.1
   let ψ := (RingedSpace.PseudoCoherence.moduleEquivOfIso C.specIso).functor
-  let EA := Stacks.Divisors.Eta.derivedEtaData (S.D.comap C.U.property.fromSpec)
+  let EA := Stacks.Divisors.Eta.derivedEtaData (S.D.comap C.U.2.fromSpec)
   have e₂ : (DerivedCategory.Q (C := (Spec Γ(S.X, C.U)).Modules)).obj
-      (Stacks.IdealTorsion.Eta.pullbackComplex C.U.property.fromSpec.toLRSHom.toShHom F) ≅
+      (Stacks.IdealTorsion.Eta.pullbackComplex C.U.2.fromSpec.toLRSHom.toShHom F) ≅
         DerivedCategory.Q.obj C.specTildeComplex :=
     DerivedCategory.Q.mapIso ((NatIso.mapHomologicalComplex
-      (Scheme.Modules.restrictFunctorIsoPullback C.U.property.fromSpec)
+      (Scheme.Modules.restrictFunctorIsoPullback C.U.2.fromSpec)
         (ComplexShape.up ℤ)).app F).symm ≪≫ eA
   exact ⟨R.mapDerivedCategory.mapIso (E.functor.mapIso eF.symm ≪≫ E.objIso F htf) ≪≫
     R.mapDerivedCategoryFactors.app _ ≪≫
@@ -369,7 +360,7 @@ theorem nonempty_restrictModules_derivedEta_iso (E : Stacks.Divisors.Eta.Derived
         (R.mapHomologicalComplex (ComplexShape.up ℤ)).obj (Stacks.IdealTorsion.Eta.etaObj
           S.X.toRingedSpace (idealSheaf S.D) (idealSheafι S.D) F htf) ≅
         (ψ.mapHomologicalComplex (ComplexShape.up ℤ)).obj
-          (Stacks.IdealTorsion.Eta.pullbackComplex C.U.property.fromSpec.toLRSHom.toShHom
+          (Stacks.IdealTorsion.Eta.pullbackComplex C.U.2.fromSpec.toLRSHom.toShHom
             (Stacks.IdealTorsion.Eta.etaObj S.X.toRingedSpace (idealSheaf S.D) (idealSheafι S.D)
               F htf))) ≪≫
     DerivedCategory.Q.mapIso ((ψ.mapHomologicalComplex (ComplexShape.up ℤ)).mapIso

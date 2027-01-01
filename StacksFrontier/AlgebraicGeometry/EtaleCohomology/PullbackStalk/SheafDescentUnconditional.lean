@@ -22,8 +22,7 @@ adjunction pseudofunctor without coherence hypotheses, and the functor sending a
 sheaf to its canonical descent datum along a morphism.
 
 These are stronger forms of declarations of
-`StacksFrontier.AlgebraicGeometry.EtaleCohomology.PullbackStalk.SheafDescent`, stated beside the
-ones
+`StacksFrontier.AlgebraicGeometry.EtaleCohomology.PullbackStalk.SheafDescent`, stated beside the ones
 there: over more general coefficient universes, or with inputs carried there as hypotheses
 discharged.
 
@@ -55,7 +54,7 @@ public noncomputable def smallEtaleSheafPullbackSystemGeneral
 /-- The functor sending a small étale sheaf to its canonical descent datum. -/
 public noncomputable def smallEtaleSheafDescentFunctorGeneral
     (B : BigEtaleSite.{u}) {X Y : B.Scheme} (f : X ⟶ Y) :
-    Sheaf (SmallEtale.topology B Y.obj Y.property) (Type (u + 1)) ⥤
+    Sheaf (SmallEtale.topology B Y.1 Y.property) (Type (u + 1)) ⥤
       (smallEtaleSheafPullbackSystemGeneral B).pseudofunctor.DescentData
         (fun _ : Unit ↦ f) :=
   (eqToHom ((smallEtaleSheafPullbackSystemGeneral B).fiber Y).symm).toFunctor ⋙

@@ -180,32 +180,32 @@ public theorem carriedOverTopology_eq_baseOverTopology (τ : CoveringTopology) :
   · exact B.bigZariskiOver_topology_toBigZariskiSite S hS
 
 /-- Abelian presheaves on the carried localized big `τ`-site have a sheafification. -/
-public theorem hasWeakSheafify_carriedOverRingedSite (τ : CoveringTopology) :
+public instance hasWeakSheafify_carriedOverRingedSite (τ : CoveringTopology) :
     HasWeakSheafify (B.carriedOverRingedSite S hS τ).J AddCommGrpCat.{u} := by
   change HasWeakSheafify (B.carriedOverTopology S hS τ) AddCommGrpCat.{u}
   rw [carriedOverTopology_eq_baseOverTopology]
   infer_instance
 
-attribute [local instance] AlgebraicGeometry.BigFppfSite.hasWeakSheafify_carriedOverRingedSite
-
 /-- The weak equivalences of abelian presheaves on the carried localized big `τ`-site are the
 locally bijective maps. -/
-public theorem wEqualsLocallyBijective_carriedOverRingedSite (τ : CoveringTopology) :
+public instance wEqualsLocallyBijective_carriedOverRingedSite (τ : CoveringTopology) :
     (B.carriedOverRingedSite S hS τ).J.WEqualsLocallyBijective AddCommGrpCat.{u} := by
   change (B.carriedOverTopology S hS τ).WEqualsLocallyBijective AddCommGrpCat.{u}
   rw [carriedOverTopology_eq_baseOverTopology]
   infer_instance
 
-attribute [local instance]
-  AlgebraicGeometry.BigFppfSite.wEqualsLocallyBijective_carriedOverRingedSite
-
 /-- The carried localized big `τ`-site is essentially small at the universe of its structure
 rings. -/
-public theorem essentiallySmall_carriedOverRingedSite (τ : CoveringTopology) :
+public instance essentiallySmall_carriedOverRingedSite (τ : CoveringTopology) :
     EssentiallySmall.{u} (B.carriedOverRingedSite S hS τ).C :=
   inferInstanceAs (EssentiallySmall.{u} (Over (B.obj hS)))
 
-attribute [local instance] AlgebraicGeometry.BigFppfSite.essentiallySmall_carriedOverRingedSite
+/-- `AlgebraicGeometry.essentiallySmall_smallZariski` at the spelling of the small Zariski
+ringed site of the big Zariski site carried by `B`, with the containment taken in `B`; instance
+search does not identify the two containment predicates. -/
+public instance essentiallySmall_smallZariskiRingedSite_toBigZariskiSite :
+    EssentiallySmall.{u} (smallZariskiRingedSite B.toBigZariskiSite S hS).C :=
+  essentiallySmall_smallZariski B.toBigZariskiSite (S := ⟨S, hS⟩)
 
 /-- The inclusion of the small Zariski site of `S` into the carried localized big `τ`-site
 defines a morphism of sites at the universe of the structure rings:
@@ -379,7 +379,8 @@ public def smallEtalePiRingedSiteHomPullbackIso :
       (B.carriedOverToZariskiRingedSiteHom S hS .etale)
       (Iso.refl _) (by
         ext U : 3
-        simp [Functor.sheafPushforwardContinuousNatTrans]
+        simp [RingedSite.HomGeneral.comp_fsharp,
+          Functor.sheafPushforwardContinuousComp, Functor.sheafPushforwardContinuousNatTrans]
         rfl)
 
 /-- **Stacks 03FH, part (2), for the morphisms of ringed sites
@@ -476,13 +477,6 @@ public def associatedModuleBigToSmallZariskiRingedSiteHomPullbackIso {τ : Cover
         (smallZariskiPiRingedSiteHom B.toBigZariskiSite (S := ⟨S, hS⟩))).symm
 
 end AlgebraicGeometry.BigFppfSite
-
-attribute [local instance] AlgebraicGeometry.BigFppfSite.essentiallySmall_carriedOverRingedSite
-
-attribute [local instance] AlgebraicGeometry.BigFppfSite.hasWeakSheafify_carriedOverRingedSite
-
-attribute [local instance]
-  AlgebraicGeometry.BigFppfSite.wEqualsLocallyBijective_carriedOverRingedSite
 
 /-! ### Entries (25) and (27): the small sites
 

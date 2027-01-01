@@ -124,6 +124,8 @@ variable {S : Type u} [CommRing S] {σ : Type w} [SetLike σ S] [AddSubgroupClas
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
 
 attribute [local instance] ProjectiveSpectrum.isPrime
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable (F : SheafOfModules.{u} (projRingSheaf 𝒮))
 
@@ -184,7 +186,7 @@ private theorem exists_pow_cover [CompactSpace (_root_.AlgebraicGeometry.Proj �
       (isCompact_univ.of_isClosed_subset isClosed_univ (by simp))
   refine ⟨d, hd, {x : S // x ∈ s}, inferInstance, fun i => (i : S) ^ e, ?_, fun i => ?_, ?_⟩
   · simpa using SetLike.pow_mem_graded d hf
-  · simpa [mul_comm] using SetLike.pow_mem_graded e (hsmem (i : S) i.property)
+  · simpa [mul_comm] using SetLike.pow_mem_graded e (hsmem (i : S) i.2)
   · refine le_antisymm le_top (hscov.le.trans ?_)
     refine iSup₂_le fun g hg => ?_
     refine le_trans inf_le_left ?_
@@ -270,7 +272,7 @@ omitted injectivity and surjectivity arguments serve both. -/
 private theorem bijective_integerChartLift_of_cover (D : TwistedGlobalSectionsModule 𝒮 F)
     (hqc : SheafOfModules.IsQuasicoherent
       (R := (_root_.AlgebraicGeometry.Proj 𝒮).ringCatSheaf) F)
-    {ι : Type u} [Finite ι] {g : ι → S}
+    {ι : Type u} [Fintype ι] {g : ι → S}
     (hf : f ∈ 𝒮 d) (hd : 0 < d) (hg : ∀ i, g i ∈ 𝒮 d)
     (hsup : (⨆ i, ProjectiveSpectrum.basicOpen 𝒮 (g i)) =
       (⊤ : Opens (ProjectiveSpectrum.top 𝒮))) :
@@ -393,8 +395,8 @@ public theorem isIso_integerComparison_of_compactSpace
     (twistedGlobalSectionsAssociatedSheaf 𝒮 F D) F (positiveBasicOpen 𝒮)
     (isBasis_positiveBasicOpen 𝒮) _ fun p => ?_
   rw [ProjTwistIntegerComparison.integerComparison_app]
-  exact bijective_integerChartHom_of_compactSpace 𝒮 F D hqc p.property.choose_spec.2
-    p.property.choose_spec.1
+  exact bijective_integerChartHom_of_compactSpace 𝒮 F D hqc p.2.choose_spec.2
+    p.2.choose_spec.1
 
 /-- **[Stacks, Tag 0AG5].** Let `S` be a graded ring such that `X = Proj S` is quasi-compact and
 let `ℱ` be a quasi-coherent `𝒪_X`-module.  Set `M = ⨁_{n ∈ ℤ} Γ(X, ℱ(n))`, the graded
@@ -463,11 +465,11 @@ private theorem twistScalarSheafMap_trivializingSection_int {ee : ℕ} (hg : g �
         (trivializingSection 𝒮 hg n hW) = trivializingSection 𝒮 hg (a : ℤ) hW := by
   apply Subtype.ext
   funext x
-  change LocalizedModule.map x.val.asHomogeneousIdeal.toIdeal.primeCompl
+  show LocalizedModule.map x.1.asHomogeneousIdeal.toIdeal.primeCompl
       (LinearMap.mul S S (g ^ b)) (trivializingFun 𝒮 n hW x) =
     trivializingFun 𝒮 (a : ℤ) hW x
   rw [trivializingFun, trivializingFun]
-  change LocalizedModule.map x.val.asHomogeneousIdeal.toIdeal.primeCompl
+  show LocalizedModule.map x.1.asHomogeneousIdeal.toIdeal.primeCompl
       (LinearMap.mul S S (g ^ b)) (LocalizedModule.mk _ _) = _
   rw [LocalizedModule.map_mk]
   refine LocalizedModule.mk_eq.mpr ⟨1, ?_⟩
@@ -551,8 +553,8 @@ private theorem mulTrivSection_degreeZeroFraction (D : TwistedGlobalSectionsModu
     (hu : letI := D.moduleInst; letI := D.gradedSMul
       ∀ y : (⊤ : Opens (ProjectiveSpectrum.top 𝒮)),
         (((moduleTwistMap 𝒮 (twistedGlobalSectionsGrading 𝒮 F)
-            (n * ((1 : ℕ) : ℤ))).val.app (op ⊤)).hom u).val y =
-          LocalizedModule.mk m (1 : y.val.asHomogeneousIdeal.toIdeal.primeCompl)) :
+            (n * ((1 : ℕ) : ℤ))).val.app (op ⊤)).hom u).1 y =
+          LocalizedModule.mk m (1 : y.1.asHomogeneousIdeal.toIdeal.primeCompl)) :
     letI := D.moduleInst
     letI := D.gradedSMul
     mulTrivSection 𝒮 hg n (twistedGlobalSectionsAssociatedSheaf 𝒮 F D)
@@ -571,16 +573,16 @@ private theorem mulTrivSection_degreeZeroFraction (D : TwistedGlobalSectionsModu
   refine Eq.trans (moduleTwistMap_tmul 𝒮 (twistedGlobalSectionsGrading 𝒮 F)
     (n * ((1 : ℕ) : ℤ)) (ProjectiveSpectrum.basicOpen 𝒮 g) _
     (trivializingSection 𝒮 hg n (le_refl (ProjectiveSpectrum.basicOpen 𝒮 g))) y) ?_
-  refine Eq.trans ?_ (congrArg (fun w => w.val y) (PresheafOfModules.naturality_apply
+  refine Eq.trans ?_ (congrArg (fun w => w.1 y) (PresheafOfModules.naturality_apply
     (moduleTwistMap 𝒮 (twistedGlobalSectionsGrading 𝒮 F) (n * ((1 : ℕ) : ℤ))).val
     (homOfLE hle).op u)).symm
-  refine Eq.trans ?_ (hu ⟨y.val, trivial⟩).symm
+  refine Eq.trans ?_ (hu ⟨y.1, trivial⟩).symm
   have htriv : (trivializingSection 𝒮 hg n
-        (le_refl (ProjectiveSpectrum.basicOpen 𝒮 g))).val y =
+        (le_refl (ProjectiveSpectrum.basicOpen 𝒮 g))).1 y =
       Localization.mk (g ^ n.toNat)
         ⟨g ^ (-n).toNat,
-          y.val.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem
-            (le_refl (ProjectiveSpectrum.basicOpen 𝒮 g) y.property) _⟩ := rfl
+          y.1.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem
+            (le_refl (ProjectiveSpectrum.basicOpen 𝒮 g) y.2) _⟩ := rfl
   rw [degreeZeroToSection_fraction 𝒮 (twistedGlobalSectionsGrading 𝒮 F) hg n.toNat
     (g ^ (-n).toNat • m) hx' y, htriv]
   exact mk_smul_mk_pow _ g n.toNat (-n).toNat m _ _
@@ -608,8 +610,8 @@ private theorem localIdentity_of_pointwise (D : TwistedGlobalSectionsModule 𝒮
     (u : (twistSheafOfModules 𝒮 (twistedGlobalSectionsAssociatedSheaf 𝒮 F D) c).val.obj (op ⊤))
     (hu : letI := D.moduleInst; letI := D.gradedSMul
       ∀ y : (⊤ : Opens (ProjectiveSpectrum.top 𝒮)),
-        (((moduleTwistMap 𝒮 (twistedGlobalSectionsGrading 𝒮 F) c).val.app (op ⊤)).hom u).val y =
-          LocalizedModule.mk m (1 : y.val.asHomogeneousIdeal.toIdeal.primeCompl))
+        (((moduleTwistMap 𝒮 (twistedGlobalSectionsGrading 𝒮 F) c).val.app (op ⊤)).hom u).1 y =
+          LocalizedModule.mk m (1 : y.1.asHomogeneousIdeal.toIdeal.primeCompl))
     (s : twistedSectionsComponent 𝒮 F c)
     (hx : letI := D.moduleInst; letI := D.gradedSMul
       g ^ (-n).toNat • m ∈ twistedGlobalSectionsGrading 𝒮 F ((n.toNat * 1 : ℕ) : ℤ))
@@ -740,17 +742,17 @@ public theorem twistSheafMap_integerComparison_degreeNToTwistedGlobalSections_of
   have hu : ∀ y : (⊤ : Opens (ProjectiveSpectrum.top 𝒮)),
       (((moduleTwistMap 𝒮 (twistedGlobalSectionsGrading 𝒮 F) n).val.app (op ⊤)).hom
           (degreeNToTwistedGlobalSections 𝒮 (twistedGlobalSectionsGrading 𝒮 F) hcover n
-            (ofTwistedSection 𝒮 F n s))).val y =
+            (ofTwistedSection 𝒮 F n s))).1 y =
         LocalizedModule.mk (ofTwistedSection 𝒮 F n s : twistedGlobalSections 𝒮 F)
-          (1 : y.val.asHomogeneousIdeal.toIdeal.primeCompl) := by
+          (1 : y.1.asHomogeneousIdeal.toIdeal.primeCompl) := by
     intro y
-    refine Eq.trans (congrArg (fun w => w.val y)
+    refine Eq.trans (congrArg (fun w => w.1 y)
       (Stacks.SheafOfModules.hom_val_app_inv_val_app
         (moduleTwistIso 𝒮 (twistedGlobalSectionsGrading 𝒮 F) hcover n) (op ⊤)
         (degreeNToGlobalSections 𝒮 (twistedGlobalSectionsGrading 𝒮 F) n
           (ofTwistedSection 𝒮 F n s)))) ?_
     exact degreeNToGlobalSections_apply 𝒮 (twistedGlobalSectionsGrading 𝒮 F) n
-      (ofTwistedSection 𝒮 F n s) y.val
+      (ofTwistedSection 𝒮 F n s) y.1
   -- the identity is local on the cover by the standard opens of the degree-one elements
   refine Stacks.BasisRestriction.moduleSheafSection_ext_of_cover (twistSheafOfModules 𝒮 F n)
     (fun h : 𝒮 1 => ProjectiveSpectrum.basicOpen 𝒮 (h : S)) (fun _ => le_top)
@@ -759,9 +761,9 @@ public theorem twistSheafMap_integerComparison_degreeNToTwistedGlobalSections_of
       rw [hcover]
       trivial
     exact Opens.mem_iSup.mp hy
-  · exact localIdentity_of_pointwise 𝒮 F D hcover h.property n (by push_cast; ring) hdeg le_top
-      (ofTwistedSection 𝒮 F n s : twistedGlobalSections 𝒮 F) _ hu s (hx (h : S) h.property)
-      (hs (h : S) h.property)
+  · exact localIdentity_of_pointwise 𝒮 F D hcover h.2 n (by push_cast; ring) hdeg le_top
+      (ofTwistedSection 𝒮 F n s : twistedGlobalSections 𝒮 F) _ hu s (hx (h : S) h.2)
+      (hs (h : S) h.2)
 
 /-- **[Stacks, Tag 0AG5], second assertion**, for the canonical graded module structure of
 Tag 03GK: if `Proj S` is covered by the standard opens of the degree-one elements then the

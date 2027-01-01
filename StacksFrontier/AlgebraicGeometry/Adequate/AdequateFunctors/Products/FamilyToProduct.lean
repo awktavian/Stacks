@@ -49,14 +49,15 @@ noncomputable def factorAlgPiIso (n : ℕ) (A : Fin n → Type u)
         change t ((1 : ∀ j, B j) ⊗ₜ[R] a) = algebraMap (A i) (B i) a
         simp [t] }
   let e := (TensorProduct.comm R (∀ j, (B j : Type (max u v))) (A i)).toAddEquiv.trans
-    (piModuleFamilyFactorEquiv.{v, u} n A
+    (piModuleFamilyFactorEquiv.{0, v, u} n A
       (fun j => ModuleCat.of (A j) (B j)) i).toAddEquiv
   have he : (f : factorAlg n A (piAlgFamily n A B) i → B i) = e := by
     funext x
-    induction x using TensorProduct.inductionOn with
+    induction x using TensorProduct.induction_on with
+    | zero => exact (map_zero f).trans (map_zero e).symm
     | tmul b a =>
       change t (b ⊗ₜ[R] a) =
-        piModuleFamilyFactorEquiv.{v, u} n A (fun j => ModuleCat.of (A j) (B j)) i
+        piModuleFamilyFactorEquiv.{0, v, u} n A (fun j => ModuleCat.of (A j) (B j)) i
           (a ⊗ₜ[R] b)
       rw [piModuleFamilyFactorEquiv_tmul]
       simp only [t, Algebra.TensorProduct.lift_tmul, IsScalarTower.toAlgHom_apply]
@@ -88,9 +89,10 @@ private lemma factorAlgPiIso_natural (n : ℕ) (A : Fin n → Type u)
   apply CommAlgCat.hom_ext
   apply AlgHom.ext
   intro x
-  induction x using TensorProduct.inductionOn with
+  induction x using TensorProduct.induction_on with
+  | zero => simp
   | tmul b a =>
-    change (factorAlgPiIso n A C i).hom ((fun j => (f j).hom (b j)) ⊗ₜ[∀ j, A j] a) =
+    show (factorAlgPiIso n A C i).hom ((fun j => (f j).hom (b j)) ⊗ₜ[∀ j, A j] a) =
       (f i).hom ((factorAlgPiIso n A B i).hom (b ⊗ₜ[∀ j, A j] a))
     calc
       _ = (f i).hom (b i) * algebraMap (A i) (C i) a :=
@@ -181,7 +183,8 @@ lemma factorAlgMap_id (n : ℕ) (A : Fin n → Type u)
   apply CommAlgCat.hom_ext
   apply AlgHom.ext
   intro x
-  induction x using TensorProduct.inductionOn with
+  induction x using TensorProduct.induction_on with
+  | zero => simp [factorAlgMap]
   | tmul b a => simp [factorAlgMap]
   | add x y hx hy => simp [factorAlgMap]
 
@@ -197,8 +200,8 @@ lemma factorAlgMap_id_opop (n : ℕ) (A : Fin n → Type u)
 functor over the product ring. -/
 noncomputable def familyToProductFunctor (n : ℕ) (A : Fin n → Type u)
     [∀ i, CommRing (A i)] :
-    (∀ i, PresheafOfModules.{w} (algebraRingDiagram.{v} (A i))) ⥤
-      PresheafOfModules.{w} (algebraRingDiagram.{v} (∀ i, A i)) where
+    (∀ i, ModuleValuedFunctor.{w, v} (A i)) ⥤
+      ModuleValuedFunctor.{w, v} (∀ i, A i) where
   obj G := {
     obj X :=
       let B := X.unop.unop
@@ -289,7 +292,7 @@ noncomputable def familyToProductFunctor (n : ℕ) (A : Fin n → Type u)
 
 /-- The assembled functor commutes with the universe lift. -/
 private noncomputable def familyToProductUliftIso (n : ℕ) (A : Fin n → Type u)
-    [∀ i, CommRing (A i)] (G : ∀ i, PresheafOfModules.{w} (algebraRingDiagram.{v} (A i))) :
+    [∀ i, CommRing (A i)] (G : ∀ i, ModuleValuedFunctor.{w, v} (A i)) :
     (presheafOfModulesUliftFunctor.{max u v}
       (algebraRingDiagram.{v} (∀ i, A i))).obj
         ((familyToProductFunctor n A).obj G) ≅
@@ -318,7 +321,7 @@ private noncomputable def familyToProductUliftIso (n : ℕ) (A : Fin n → Type 
 
 /-- The assembled functor commutes with kernels. -/
 private noncomputable def familyToProductKernelIso (n : ℕ) (A : Fin n → Type u)
-    [∀ i, CommRing (A i)] (G H : ∀ i, PresheafOfModules.{w} (algebraRingDiagram.{v} (A i)))
+    [∀ i, CommRing (A i)] (G H : ∀ i, ModuleValuedFunctor.{w, v} (A i))
     (f : G ⟶ H) :
     (familyToProductFunctor n A).obj (fun i => CategoryTheory.Limits.kernel (f i)) ≅
       CategoryTheory.Limits.kernel ((familyToProductFunctor n A).map f) := by
@@ -356,7 +359,7 @@ private noncomputable def familyToProductKernelIso (n : ℕ) (A : Fin n → Type
 
 /-- The comparison map from the value of the assembled functor to the product of the values. -/
 noncomputable def familyToProductPiHom (n : ℕ) (A : Fin n → Type u)
-    [∀ i, CommRing (A i)] (G : ∀ i, PresheafOfModules.{w} (algebraRingDiagram.{v} (A i)))
+    [∀ i, CommRing (A i)] (G : ∀ i, ModuleValuedFunctor.{w, v} (A i))
     (B : ∀ i, CommAlgCat.{max u v} (A i)) :
     ((familyToProductFunctor n A).obj G).obj (Opposite.op (Opposite.op (piAlgFamily n A B))) ⟶
       ModuleCat.of (∀ i, (B i : Type (max u v)))
@@ -379,7 +382,7 @@ noncomputable def familyToProductPiHom (n : ℕ) (A : Fin n → Type u)
 /-- The value of the assembled functor at a product of factor algebras is the product of the
 values. -/
 noncomputable def familyToProductPiIso (n : ℕ) (A : Fin n → Type u)
-    [∀ i, CommRing (A i)] (G : ∀ i, PresheafOfModules.{w} (algebraRingDiagram.{v} (A i)))
+    [∀ i, CommRing (A i)] (G : ∀ i, ModuleValuedFunctor.{w, v} (A i))
     (B : ∀ i, CommAlgCat.{max u v} (A i)) :
     ((familyToProductFunctor n A).obj G).obj (Opposite.op (Opposite.op (piAlgFamily n A B))) ≅
       ModuleCat.of (∀ i, (B i : Type (max u v)))
@@ -399,7 +402,7 @@ noncomputable def familyToProductPiIso (n : ℕ) (A : Fin n → Type u)
 
 /-- The value identification of the assembled functor is computed coordinatewise. -/
 private lemma familyToProductPiIso_hom_apply (n : ℕ) (A : Fin n → Type u)
-    [∀ i, CommRing (A i)] (G : ∀ i, PresheafOfModules.{w} (algebraRingDiagram.{v} (A i)))
+    [∀ i, CommRing (A i)] (G : ∀ i, ModuleValuedFunctor.{w, v} (A i))
     (B : ∀ i, CommAlgCat.{max u v} (A i))
     (x : ((familyToProductFunctor n A).obj G).obj
       (Opposite.op (Opposite.op (piAlgFamily n A B)))) (i : Fin n) :
@@ -408,14 +411,14 @@ private lemma familyToProductPiIso_hom_apply (n : ℕ) (A : Fin n → Type u)
 
 /-- The value identification of the assembled functor is natural in the algebra. -/
 lemma familyToProductPiIso_natural_algebra (n : ℕ) (A : Fin n → Type u)
-    [∀ i, CommRing (A i)] (G : ∀ i, PresheafOfModules.{w} (algebraRingDiagram.{v} (A i)))
+    [∀ i, CommRing (A i)] (G : ∀ i, ModuleValuedFunctor.{w, v} (A i))
     (B C : ∀ i, CommAlgCat.{max u v} (A i)) (f : ∀ i, B i ⟶ C i)
     (x : ((familyToProductFunctor n A).obj G).obj
       (Opposite.op (Opposite.op (piAlgFamily n A B)))) (i : Fin n) :
     (familyToProductPiIso n A G C).hom
       (((familyToProductFunctor n A).obj G).map (piAlgFamilyMap n A B C f).op.op x) i =
         (G i).map (f i).op.op ((familyToProductPiIso n A G B).hom x i) := by
-  change (G i).map (factorAlgPiIso n A C i).hom.op.op
+  show (G i).map (factorAlgPiIso n A C i).hom.op.op
     ((G i).map (factorAlgMap n A _ _ (piAlgFamilyMap n A B C f) i).op.op (x i)) =
       (G i).map (f i).op.op ((G i).map (factorAlgPiIso n A B i).hom.op.op (x i))
   rw [← (G i).map_comp_apply, ← (G i).map_comp_apply]
@@ -424,7 +427,7 @@ lemma familyToProductPiIso_natural_algebra (n : ℕ) (A : Fin n → Type u)
 
 /-- The value identification of the assembled functor is natural in the family. -/
 lemma familyToProductPiIso_natural_family (n : ℕ) (A : Fin n → Type u)
-    [∀ i, CommRing (A i)] (G H : ∀ i, PresheafOfModules.{w} (algebraRingDiagram.{v} (A i)))
+    [∀ i, CommRing (A i)] (G H : ∀ i, ModuleValuedFunctor.{w, v} (A i))
     (η : G ⟶ H) (B : ∀ i, CommAlgCat.{max u v} (A i))
     (x : ((familyToProductFunctor n A).obj G).obj
       (Opposite.op (Opposite.op (piAlgFamily n A B)))) (i : Fin n) :
@@ -441,7 +444,7 @@ private noncomputable def productExtensionEquiv (n : ℕ) (A : Fin n → Type u)
     [∀ i, CommRing (A i)] (M : ∀ i, ModuleCat.{max u v w} (A i))
     (B : CommAlgCat.{max u v} (∀ i, A i)) :
     ((moduleExtension.{max u v w, v} (∀ i, A i)
-      (piModuleFamily.{max v w, u} n A M)).obj (Opposite.op (Opposite.op B))) ≃ₗ[B]
+      (piModuleFamily.{w, v, u} n A M)).obj (Opposite.op (Opposite.op B))) ≃ₗ[B]
     (((familyToProductFunctor n A).obj
       (fun i => moduleExtension.{max u v w, v} (A i) (M i))).obj
         (Opposite.op (Opposite.op B))) := by
@@ -466,7 +469,7 @@ private lemma productExtensionEquiv_tmul (n : ℕ) (A : Fin n → Type u)
       (b ⊗ₜ[∀ i, A i] (1 : A i)) ⊗ₜ[A i] m i := by
   let : Module (∀ j, A j) (M i) := Module.compHom _ (Pi.evalRingHom A i)
   let : IsScalarTower (∀ j, A j) (A i) (M i) := IsScalarTower.of_compHom _ _ _
-  change (Algebra.IsPushout.cancelBaseChange (∀ i, A i) B (A i)
+  show (Algebra.IsPushout.cancelBaseChange (∀ i, A i) B (A i)
     (factorAlg n A B i) (M i)).symm (b ⊗ₜ[∀ i, A i] m i) = _
   rw [Algebra.IsPushout.cancelBaseChange_symm_tmul]
   rfl
@@ -475,7 +478,7 @@ private lemma productExtensionEquiv_tmul (n : ℕ) (A : Fin n → Type u)
 product module. -/
 private noncomputable def productExtensionIso (n : ℕ) (A : Fin n → Type u)
     [∀ i, CommRing (A i)] (M : ∀ i, ModuleCat.{max u v w} (A i)) :
-    moduleExtension.{max u v w, v} (∀ i, A i) (piModuleFamily.{max v w, u} n A M) ≅
+    moduleExtension.{max u v w, v} (∀ i, A i) (piModuleFamily.{w, v, u} n A M) ≅
       (familyToProductFunctor n A).obj
         (fun i => moduleExtension.{max u v w, v} (A i) (M i)) := by
   refine PresheafOfModules.isoMk
@@ -484,7 +487,8 @@ private noncomputable def productExtensionIso (n : ℕ) (A : Fin n → Type u)
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro x
-  induction x using TensorProduct.inductionOn with
+  induction x using TensorProduct.induction_on with
+  | zero => exact (map_zero _).trans (map_zero _).symm
   | tmul b m =>
     funext i
     change productExtensionEquiv.{w, v, u} n A M Y.unop.unop
@@ -503,26 +507,25 @@ private noncomputable def productExtensionIso (n : ℕ) (A : Fin n → Type u)
 /-- Assembling a family of adequate functors gives an adequate functor over the product
 ring. -/
 lemma isAdequate_familyToProduct (n : ℕ) (A : Fin n → Type u)
-    [∀ i, CommRing (A i)] (G : ∀ i, PresheafOfModules.{w} (algebraRingDiagram.{v} (A i)))
+    [∀ i, CommRing (A i)] (G : ∀ i, ModuleValuedFunctor.{w, v} (A i))
     (hG : ∀ i, IsAdequate (𝟭 _) (G i)) :
     IsAdequate (𝟭 _) ((familyToProductFunctor n A).obj G) := by
   choose M N f hf using hG
   classical
   let e := fun i => (hf i).some
-  let : HasKernels (PresheafOfModules.{max u v w} (algebraRingDiagram.{v} (∀ i, A i))) :=
-    inferInstance
+  let : HasKernels (ModuleValuedFunctor.{max u v w, v} (∀ i, A i)) := inferInstance
   let P := familyToProductFunctor.{max u v w, v, u} n A
   let g : (fun i => moduleExtension (A i) (M i)) ⟶
       (fun i => moduleExtension (A i) (N i)) :=
     fun i => (moduleExtensionFunctor (A i)).map (f i)
   let t : moduleExtension.{max u v w, v} (∀ i, A i)
-      (piModuleFamily.{max v w, u} n A M) ⟶
+      (piModuleFamily.{w, v, u} n A M) ⟶
       moduleExtension.{max u v w, v} (∀ i, A i)
-        (piModuleFamily.{max v w, u} n A N) :=
+        (piModuleFamily.{w, v, u} n A N) :=
     (productExtensionIso.{w, v, u} n A M).hom ≫ P.map g ≫
       (productExtensionIso.{w, v, u} n A N).inv
   have ht : IsAdequate (𝟭 _) (kernel t) := (isAdequate_iff _).2
-    ⟨piModuleFamily.{max v w, u} n A M, piModuleFamily.{max v w, u} n A N, t, ⟨Iso.refl _⟩⟩
+    ⟨piModuleFamily.{w, v, u} n A M, piModuleFamily.{w, v, u} n A N, t, ⟨Iso.refl _⟩⟩
   have ee : (presheafOfModulesUliftFunctor.{max u v}
       (algebraRingDiagram.{v} (∀ i, A i))).obj
         ((familyToProductFunctor n A).obj G) ≅ kernel t :=

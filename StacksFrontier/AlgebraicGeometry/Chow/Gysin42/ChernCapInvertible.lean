@@ -143,11 +143,11 @@ theorem locallyFinite_preimage {Z W : Type*} [TopologicalSpace Z] [TopologicalSp
 `X` is sent to a cycle supported over `A`: only the points of the support of the input
 contribute, and the cycle the rule attaches to such a point lies over its closure. -/
 theorem support_extendCycleGroup_subset (R : IntegralComponentRule C p q g m) {A : Set X}
-    (hA : IsClosed A) (β : CycleGroup C p (m + 1)) (hβ : Function.support β.val ⊆ A) :
-    Function.support (R.extendCycleGroup β).val ⊆ g.base ⁻¹' A := by
+    (hA : IsClosed A) (β : CycleGroup C p (m + 1)) (hβ : Function.support β.1 ⊆ A) :
+    Function.support (R.extendCycleGroup β).1 ⊆ g.base ⁻¹' A := by
   intro y hy
-  have hy' : R.toComponentRule.extend g.continuous β.val y ≠ 0 := hy
-  by_cases hall : ∀ x : X, β.val x * R.toComponentRule.cycle x y = 0
+  have hy' : R.toComponentRule.extend g.continuous β.1 y ≠ 0 := hy
+  by_cases hall : ∀ x : X, β.1 x * R.toComponentRule.cycle x y = 0
   · exact absurd (finsum_eq_zero_of_forall_eq_zero hall) hy'
   · obtain ⟨x, hx⟩ := not_forall.1 hall
     have hxA : x ∈ A := hβ (left_ne_zero_of_mul hx)
@@ -160,11 +160,11 @@ over that subscheme. -/
 theorem support_zsmul_cycle_subset (R : IntegralComponentRule C p q g m)
     (W : X.IdealSheafData) (hW : IsIntegral W.subscheme)
     (hDim : schemeDeltaDimension C (W.subschemeι ≫ p) = ((m + 1 : ℤ) : EInt)) (n : ℤ) :
-    Function.support (n • R.cycle W hW hDim).val ⊆ g.base ⁻¹' (W.support : Set X) := by
+    Function.support (n • R.cycle W hW hDim).1 ⊆ g.base ⁻¹' (W.support : Set X) := by
   refine Set.Subset.trans ?_ (R.support_subset W hW hDim)
   intro y hy
-  have hy' : (n • R.cycle W hW hDim).val y ≠ 0 := hy
-  change (R.cycle W hW hDim).val y ≠ 0
+  have hy' : (n • R.cycle W hW hDim).1 y ≠ 0 := hy
+  show (R.cycle W hW hDim).1 y ≠ 0
   intro h
   exact hy' (by simp [h])
 
@@ -173,25 +173,25 @@ components is, coefficientwise, the locally finite sum over the points of the su
 cycle of the multiples of the cycles the rule attaches to the corresponding components. -/
 theorem extendCycleGroup_eq_finsum_cycle (R : IntegralComponentRule C p q g m)
     (β : CycleGroup C p (m + 1)) (y : Y) :
-    (R.extendCycleGroup β).val y = ∑ᶠ i : cycleSupportIndex β,
-      (β.val i.val • R.cycle (integralComponentAt i.val) (isIntegral_integralComponentAt i.val)
-        (schemeDeltaDimension_cycleSupportIndex β i)).val y := by
-  have hpres : ∀ x : X, β.val x = ∑ᶠ i : cycleSupportIndex β,
-      (β.val i.val • cycleAssociatedToClosedSubscheme C p
-        (integralComponentAt i.val).subschemeι (m + 1)).val x := by
+    (R.extendCycleGroup β).1 y = ∑ᶠ i : cycleSupportIndex β,
+      (β.1 i.1 • R.cycle (integralComponentAt i.1) (isIntegral_integralComponentAt i.1)
+        (schemeDeltaDimension_cycleSupportIndex β i)).1 y := by
+  have hpres : ∀ x : X, β.1 x = ∑ᶠ i : cycleSupportIndex β,
+      (β.1 i.1 • cycleAssociatedToClosedSubscheme C p
+        (integralComponentAt i.1).subschemeι (m + 1)).1 x := by
     intro x
     rw [cycle_eq_finsum_primeCycles β x]
     exact finsum_congr fun i ↦ by simp
   rw [R.extendCycleGroup_finsum
-    (fun i : cycleSupportIndex β ↦ β.val i.val • cycleAssociatedToClosedSubscheme C p
-      (integralComponentAt i.val).subschemeι (m + 1))
-    (fun i : cycleSupportIndex β ↦ ((integralComponentAt i.val).support : Set X))
+    (fun i : cycleSupportIndex β ↦ β.1 i.1 • cycleAssociatedToClosedSubscheme C p
+      (integralComponentAt i.1).subschemeι (m + 1))
+    (fun i : cycleSupportIndex β ↦ ((integralComponentAt i.1).support : Set X))
     (locallyFinite_support_integralComponentAt β)
     (support_zsmul_primeCycle_subset C p β) β hpres y]
   refine finsum_congr fun i ↦ ?_
-  have hstep : R.extendCycleGroup (β.val i.val • cycleAssociatedToClosedSubscheme C p
-      (integralComponentAt i.val).subschemeι (m + 1)) =
-      β.val i.val • R.cycle (integralComponentAt i.val) (isIntegral_integralComponentAt i.val)
+  have hstep : R.extendCycleGroup (β.1 i.1 • cycleAssociatedToClosedSubscheme C p
+      (integralComponentAt i.1).subschemeι (m + 1)) =
+      β.1 i.1 • R.cycle (integralComponentAt i.1) (isIntegral_integralComponentAt i.1)
         (schemeDeltaDimension_cycleSupportIndex β i) := by
     rw [map_zsmul, R.extendCycleGroup_cycleAssociatedToClosedSubscheme]
   rw [hstep]
@@ -215,13 +215,13 @@ The carriers downstairs are the preimages under `g` of the carriers upstairs, an
 form a locally finite family. -/
 theorem extendCycleGroup_comp_eq_finsum (Rin : IntegralComponentRule C p q g (m + 1))
     (Rout : IntegralComponentRule C q r h m) (β : CycleGroup C p (m + 1 + 1)) (z : Z) :
-    (Rout.extendCycleGroup (Rin.extendCycleGroup β)).val z =
+    (Rout.extendCycleGroup (Rin.extendCycleGroup β)).1 z =
       ∑ᶠ i : cycleSupportIndex β,
-        (Rout.extendCycleGroup (β.val i.val • Rin.cycle (integralComponentAt i.val)
-          (isIntegral_integralComponentAt i.val)
-          (schemeDeltaDimension_cycleSupportIndex β i))).val z :=
+        (Rout.extendCycleGroup (β.1 i.1 • Rin.cycle (integralComponentAt i.1)
+          (isIntegral_integralComponentAt i.1)
+          (schemeDeltaDimension_cycleSupportIndex β i))).1 z :=
   Rout.extendCycleGroup_finsum _
-    (fun i : cycleSupportIndex β ↦ g.base ⁻¹' ((integralComponentAt i.val).support : Set X))
+    (fun i : cycleSupportIndex β ↦ g.base ⁻¹' ((integralComponentAt i.1).support : Set X))
     (locallyFinite_preimage (locallyFinite_support_integralComponentAt β) g.continuous)
     (fun _i ↦ support_zsmul_cycle_subset C p q g Rin _ _ _ _)
     (Rin.extendCycleGroup β)
@@ -247,10 +247,10 @@ carrier, so the two sums may be subtracted termwise; the conclusion is then
 theorem isRationallyEquivalentToZero_sub_of_finsum {J : Type u} (W : J → Y.IdealSheafData)
     (hLocal : LocallyFinite fun j ↦ ((W j).support : Set Y)) (A B : CycleGroup C q k)
     (u v : J → CycleGroup C q k)
-    (hu : ∀ j, Function.support (u j).val ⊆ ((W j).support : Set Y))
-    (hv : ∀ j, Function.support (v j).val ⊆ ((W j).support : Set Y))
-    (hA : ∀ y : Y, A.val y = ∑ᶠ j : J, (u j).val y)
-    (hB : ∀ y : Y, B.val y = ∑ᶠ j : J, (v j).val y)
+    (hu : ∀ j, Function.support (u j).1 ⊆ ((W j).support : Set Y))
+    (hv : ∀ j, Function.support (v j).1 ⊆ ((W j).support : Set Y))
+    (hA : ∀ y : Y, A.1 y = ∑ᶠ j : J, (u j).1 y)
+    (hB : ∀ y : Y, B.1 y = ∑ᶠ j : J, (v j).1 y)
     (a : ∀ j, CycleGroup C ((W j).subschemeι ≫ q) k)
     (ha : ∀ j, IsRationallyEquivalentToZero C ((W j).subschemeι ≫ q) k (a j))
     (hpush : ∀ j, properPushforward C ((W j).subschemeι ≫ q) q (W j).subschemeι rfl k (a j) =
@@ -262,10 +262,10 @@ theorem isRationallyEquivalentToZero_sub_of_finsum {J : Type u} (W : J → Y.Ide
   refine rationallyEquivalentToZero_finsum_of_isClosedImmersion C q k
     (fun j ↦ (W j).subschemeι) hfinite a ha _ fun y ↦ ?_
   have hfin : ∀ w : J → CycleGroup C q k,
-      (∀ j, Function.support (w j).val ⊆ ((W j).support : Set Y)) →
-      Function.HasFiniteSupport fun j : J ↦ (w j).val y := fun w hw ↦
+      (∀ j, Function.support (w j).1 ⊆ ((W j).support : Set Y)) →
+      Function.HasFiniteSupport fun j : J ↦ (w j).1 y := fun w hw ↦
     (hLocal.point_finite y).subset fun j hj ↦ hw j (by exact hj)
-  have hpt : (A - B).val y = A.val y - B.val y := by simp
+  have hpt : (A - B).1 y = A.1 y - B.1 y := by simp
   rw [hpt, hA y, hB y, ← finsum_sub_distrib (hfin u hu) (hfin v hv)]
   exact finsum_congr fun j ↦ by rw [hpush j]; simp
 
@@ -358,51 +358,51 @@ theorem isRationallyEquivalentToZero_gysinChernCap_sub
     (firstChernComponentCycleRule C (D.subschemeι ≫ p) k
       ((Scheme.Modules.pullback D.subschemeι).obj N)) with hRCapD
   choose a ha hapush using fun i : cycleSupportIndex β ↦
-    hcomp (integralComponentAt i.val) (isIntegral_integralComponentAt i.val)
+    hcomp (integralComponentAt i.1) (isIntegral_integralComponentAt i.1)
       (schemeDeltaDimension_cycleSupportIndex β i)
   -- the carriers on `D` are the intersections `D ∩ W`, and they are a locally finite family
   have hcar : ∀ i : cycleSupportIndex β,
-      (((integralComponentAt i.val).comap D.subschemeι).support : Set D.subscheme) =
-        D.subschemeι.base ⁻¹' ((integralComponentAt i.val).support : Set X) := by
+      (((integralComponentAt i.1).comap D.subschemeι).support : Set D.subscheme) =
+        D.subschemeι.base ⁻¹' ((integralComponentAt i.1).support : Set X) := by
     intro i
     rw [Scheme.IdealSheafData.support_comap]
     rfl
   have hLocal : LocallyFinite fun i : cycleSupportIndex β ↦
-      (((integralComponentAt i.val).comap D.subschemeι).support : Set D.subscheme) := by
+      (((integralComponentAt i.1).comap D.subschemeι).support : Set D.subscheme) := by
     simp only [hcar]
     exact GysinChernCap.locallyFinite_preimage
       (locallyFinite_support_integralComponentAt β) D.subschemeι.continuous
   refine GysinChernCap.isRationallyEquivalentToZero_sub_of_finsum C (D.subschemeι ≫ p) k
-    (fun i : cycleSupportIndex β ↦ (integralComponentAt i.val).comap D.subschemeι) hLocal _ _
-    (fun i ↦ RG.extendCycleGroup (β.val i.val • RCapX.cycle (integralComponentAt i.val)
-      (isIntegral_integralComponentAt i.val) (schemeDeltaDimension_cycleSupportIndex β i)))
-    (fun i ↦ RCapD.extendCycleGroup (β.val i.val • RGup.cycle (integralComponentAt i.val)
-      (isIntegral_integralComponentAt i.val) (schemeDeltaDimension_cycleSupportIndex β i)))
+    (fun i : cycleSupportIndex β ↦ (integralComponentAt i.1).comap D.subschemeι) hLocal _ _
+    (fun i ↦ RG.extendCycleGroup (β.1 i.1 • RCapX.cycle (integralComponentAt i.1)
+      (isIntegral_integralComponentAt i.1) (schemeDeltaDimension_cycleSupportIndex β i)))
+    (fun i ↦ RCapD.extendCycleGroup (β.1 i.1 • RGup.cycle (integralComponentAt i.1)
+      (isIntegral_integralComponentAt i.1) (schemeDeltaDimension_cycleSupportIndex β i)))
     (fun i ↦ ?_) (fun i ↦ ?_)
     (GysinChernCap.extendCycleGroup_comp_eq_finsum C p p (D.subschemeι ≫ p) (𝟙 X)
       D.subschemeι RCapX RG β)
     (GysinChernCap.extendCycleGroup_comp_eq_finsum C p (D.subschemeι ≫ p) (D.subschemeι ≫ p)
       D.subschemeι (𝟙 D.subscheme) RGup RCapD β)
-    (fun i ↦ β.val i.val • a i)
+    (fun i ↦ β.1 i.1 • a i)
     (fun i ↦ (rationalEquivalences C
-      (((integralComponentAt i.val).comap D.subschemeι).subschemeι ≫ D.subschemeι ≫ p) k).zsmul_mem
+      (((integralComponentAt i.1).comap D.subschemeι).subschemeι ≫ D.subschemeι ≫ p) k).zsmul_mem
       (ha i) _) fun i ↦ ?_
   · -- the left summand is carried by `D ∩ W`
     rw [hcar i]
     exact GysinChernCap.support_extendCycleGroup_subset C p (D.subschemeι ≫ p) D.subschemeι RG
-      (integralComponentAt i.val).support.isClosed' _
+      (integralComponentAt i.1).support.isClosed' _
       (GysinChernCap.support_zsmul_cycle_subset C p p (𝟙 X) RCapX _ _ _ _)
   · -- the right summand is carried by `D ∩ W`
     rw [hcar i]
     exact GysinChernCap.support_extendCycleGroup_subset C (D.subschemeι ≫ p)
       (D.subschemeι ≫ p) (𝟙 D.subscheme) RCapD
-      ((integralComponentAt i.val).support.isClosed'.preimage D.subschemeι.continuous) _
+      ((integralComponentAt i.1).support.isClosed'.preimage D.subschemeι.continuous) _
       (GysinChernCap.support_zsmul_cycle_subset C p (D.subschemeι ≫ p) D.subschemeι RGup
         _ _ _ _)
   · -- the pushforward of the rational equivalence is the difference, by Stacks 02TM on `W`
     rw [← properPushforwardHom_apply, map_zsmul, properPushforwardHom_apply, map_zsmul,
       map_zsmul, ← smul_sub]
-    exact congrArg (fun z : CycleGroup C (D.subschemeι ≫ p) k ↦ β.val i.val • z) (hapush i).symm
+    exact congrArg (fun z : CycleGroup C (D.subschemeι ≫ p) k ↦ β.1 i.1 • z) (hapush i).symm
 
 end Stacks.Chow
 

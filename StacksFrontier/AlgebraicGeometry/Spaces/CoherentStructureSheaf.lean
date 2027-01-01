@@ -180,7 +180,7 @@ theorem exists_generators_relations_unit (X : RingedSite.{u, v, w}) (Good : X.C 
   let A' : Over U := Over.mk (m ≫ W.hom)
   let mA : A' ⟶ W := Over.homMk m
   let lA : Z ⟶ A' := Over.homMk l (by
-    change l ≫ m ≫ W.hom = Z.hom
+    show l ≫ m ≫ W.hom = Z.hom
     rw [← Category.assoc, ← hleft]
     exact Over.w q)
   have hA' : Good A'.left := hA
@@ -193,7 +193,7 @@ theorem exists_generators_relations_unit (X : RingedSite.{u, v, w}) (Good : X.C 
     have ht := (SheafOfModules.mem_relations_unit_iff (ringSheaf X.O) s (V := A')
       (fun i => (ringSheaf X.O).obj.map mA.left.op (t.val i))).1
         (((PresheafOfModules.relations (SheafOfModules.unit (ringSheaf X.O)).val s).restrictₛₗ
-          mA.op) t).property
+          mA.op) t).2
     refine Eq.trans (Finset.sum_congr rfl fun i _ => ?_) ht
     refine congrArg (fun z => (ringSheaf X.O).obj.map mA.left.op (t.val i) * z) ?_
     exact (presheaf_ringCat_map_comp_apply (ringSheaf X.O).obj (mA ≫ f).left V.hom
@@ -257,7 +257,7 @@ theorem isFiniteType_relations_unit (X : RingedSite.{u, v, w}) (Good : X.C → P
     PresheafOfModules.IsFiniteType (X.J.over U)
       (PresheafOfModules.relations (SheafOfModules.unit (ringSheaf X.O)).val s) :=
   ⟨{V : Over U // Good V.left}, Subtype.val, X.J.coversTop_over_subtype Good U hcov,
-    fun Vs => exists_generators_relations_unit X Good hcov hnoeth hflat s Vs.val Vs.property⟩
+    fun Vs => exists_generators_relations_unit X Good hcov hnoeth hflat s Vs.1 Vs.2⟩
 
 end RingedSite
 
@@ -388,7 +388,7 @@ clause is `AlgebraicGeometry.RingedSite.isFiniteType_relations_unit`, applied to
 by Noetherian affine charts of
 `AlgebraicGeometry.Space.exists_covering_through_noetherianAffine`. -/
 @[stacks 07UB "structure sheaf"]
-theorem isCoherent_structureSheaf
+instance isCoherent_structureSheaf
     [Fact (HasEtaleLocalProperty B S hS F (fun V : Scheme.{u} => IsLocallyNoetherian V))] :
     IsCoherent B S hS F hF
       (SheafOfModules.unit (ringSheaf (smallEtaleRingedSite B S hS F hF).O)) :=

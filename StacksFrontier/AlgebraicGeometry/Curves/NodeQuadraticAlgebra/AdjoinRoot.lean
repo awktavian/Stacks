@@ -55,7 +55,7 @@ theorem maximalIdeal_eq_span_of_cotangent_basis
     (e : Module.Basis (BinaryIndex (ResidueField R)) (ResidueField R) (CotangentSpace R))
     (hx : e ⟨0⟩ = (maximalIdeal R).toCotangent x)
     (hy : e ⟨1⟩ = (maximalIdeal R).toCotangent y) :
-    maximalIdeal R = Ideal.span {x.val, y.val} := by
+    maximalIdeal R = Ideal.span {x.1, y.1} := by
   have he : Set.range e = (maximalIdeal R).toCotangent '' {x, y} := by
     ext z
     simp only [Set.mem_range, Set.image_pair, Set.mem_insert_iff, Set.mem_singleton_iff]
@@ -75,38 +75,38 @@ theorem maximalIdeal_eq_span_of_cotangent_basis
 `𝔪² = (y) 𝔪`. -/
 theorem maximalIdeal_sq_eq_span_mul_of_quadratic_relation
     {R : Type*} [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
-    (x y : maximalIdeal R) (hxy : maximalIdeal R = Ideal.span {x.val, y.val})
+    (x y : maximalIdeal R) (hxy : maximalIdeal R = Ideal.span {x.1, y.1})
     (a b c : R) (ha : IsUnit a)
-    (hq : a * x.val ^ 2 + b * x.val * y.val + c * y.val ^ 2 ∈ (maximalIdeal R) ^ 3) :
-    (maximalIdeal R) ^ 2 = Ideal.span {y.val} * maximalIdeal R := by
+    (hq : a * x.1 ^ 2 + b * x.1 * y.1 + c * y.1 ^ 2 ∈ (maximalIdeal R) ^ 3) :
+    (maximalIdeal R) ^ 2 = Ideal.span {y.1} * maximalIdeal R := by
   let m := maximalIdeal R
-  let J := Ideal.span {y.val} * m
+  let J := Ideal.span {y.1} * m
   have hJ : J ≤ m ^ 2 := by
     rw [pow_two]
-    exact Ideal.mul_mono ((Ideal.span_singleton_le_iff_mem _).mpr y.property) le_rfl
+    exact Ideal.mul_mono ((Ideal.span_singleton_le_iff_mem _).mpr y.2) le_rfl
   refine le_antisymm ?_ hJ
-  apply Submodule.le_of_le_smul_of_le_jacobson (m ^ 2).fg_of_isNoetherianRing
-    (IsLocalRing.ringJacobson_eq_maximalIdeal _).ge
+  apply Submodule.le_of_le_smul_of_le_jacobson_bot (m ^ 2).fg_of_isNoetherianRing
+    (IsLocalRing.jacobson_eq_maximalIdeal _ bot_ne_top).ge
   rw [smul_eq_mul]
-  change m ^ 2 ≤ J ⊔ m * m ^ 2
+  show m ^ 2 ≤ J ⊔ m * m ^ 2
   rw [← pow_succ']
   have hle : J ≤ J ⊔ m ^ 3 := le_sup_left
-  have hyJ : ∀ z ∈ m, y.val * z ∈ J := fun z hz =>
-    Ideal.mul_mem_mul (Ideal.subset_span (Set.mem_singleton y.val)) hz
-  have hxyJ : x.val * y.val ∈ J := by
+  have hyJ : ∀ z ∈ m, y.1 * z ∈ J := fun z hz =>
+    Ideal.mul_mem_mul (Ideal.subset_span (Set.mem_singleton y.1)) hz
+  have hxyJ : x.1 * y.1 ∈ J := by
     rw [mul_comm]
-    exact hyJ _ x.property
-  have hyyJ : y.val ^ 2 ∈ J := by
+    exact hyJ _ x.2
+  have hyyJ : y.1 ^ 2 ∈ J := by
     rw [pow_two]
-    exact hyJ _ y.property
-  have hxx : x.val ^ 2 ∈ J ⊔ m ^ 3 := by
+    exact hyJ _ y.2
+  have hxx : x.1 ^ 2 ∈ J ⊔ m ^ 3 := by
     apply (Ideal.unit_mul_mem_iff_mem _ ha).mp
-    have ht : b * x.val * y.val + c * y.val ^ 2 ∈ J :=
+    have ht : b * x.1 * y.1 + c * y.1 ^ 2 ∈ J :=
       J.add_mem (by simpa only [mul_assoc] using J.mul_mem_left b hxyJ) (J.mul_mem_left c hyyJ)
-    have hq' : a * x.val ^ 2 + (b * x.val * y.val + c * y.val ^ 2) ∈ J ⊔ m ^ 3 :=
+    have hq' : a * x.1 ^ 2 + (b * x.1 * y.1 + c * y.1 ^ 2) ∈ J ⊔ m ^ 3 :=
       (show m ^ 3 ≤ J ⊔ m ^ 3 from le_sup_right) (by simpa only [add_assoc] using hq)
     exact (Ideal.add_mem_iff_left _ (hle ht)).mp hq'
-  conv_lhs => rw [pow_two, show m = Ideal.span {x.val, y.val} from hxy,
+  conv_lhs => rw [pow_two, show m = Ideal.span {x.1, y.1} from hxy,
     Ideal.span_pair_mul_span_pair]
   apply Ideal.span_le.mpr
   intro z hz
@@ -114,8 +114,8 @@ theorem maximalIdeal_sq_eq_span_mul_of_quadratic_relation
   rcases hz with rfl | rfl | rfl | rfl
   · rwa [← pow_two]
   · exact hle hxyJ
-  · exact hle (hyJ _ x.property)
-  · exact hle (hyJ _ y.property)
+  · exact hle (hyJ _ x.2)
+  · exact hle (hyJ _ y.2)
 
 /-- In a reduced local ring with `𝔪² = (y) 𝔪`, a nonzero `y` is a nonzerodivisor. -/
 theorem mem_nonZeroDivisors_of_maximalIdeal_sq_eq_span_mul
@@ -149,13 +149,13 @@ theorem divideLinearMap_apply {R Q : Type*} [CommRing R] [CommRing Q] [Algebra R
 /-- The affine blow-up chart `R[I/y]`: for an ideal with `I² = y I` and an `R`-algebra `Q` in
 which `y` is invertible, the subalgebra of `Q` of the quotients `i / y` with `i ∈ I`. -/
 def stableIdealQuotient {R Q : Type*} [CommRing R] [CommRing Q] [Algebra R Q]
-    (I : Ideal R) (y : I) (u : Qˣ) (hu : (u : Q) = algebraMap R Q y.val)
-    (hI : I * I = Ideal.span {y.val} * I) : Subalgebra R Q :=
+    (I : Ideal R) (y : I) (u : Qˣ) (hu : (u : Q) = algebraMap R Q y.1)
+    (hI : I * I = Ideal.span {y.1} * I) : Subalgebra R Q :=
   (Submodule.map (divideLinearMap u) I).toSubalgebra (by
-    refine ⟨y.val, y.property, ?_⟩
+    refine ⟨y.1, y.2, ?_⟩
     simp [divideLinearMap_apply, ← hu]) (by
     rintro z w ⟨a, ha, rfl⟩ ⟨b, hb, rfl⟩
-    have hab : a * b ∈ Ideal.span {y.val} * I :=
+    have hab : a * b ∈ Ideal.span {y.1} * I :=
       hI ▸ Ideal.mul_mem_mul ha hb
     obtain ⟨c, hc, he⟩ := Ideal.mem_span_singleton_mul.mp hab
     refine ⟨c, hc, ?_⟩
@@ -172,21 +172,21 @@ def stableIdealQuotient {R Q : Type*} [CommRing R] [CommRing Q] [Algebra R Q]
 /-- The chart `R[I/y]` of a finitely generated ideal is a finite `R`-module. -/
 theorem stableIdealQuotient_finite {R Q : Type*} [CommRing R] [CommRing Q]
     [Algebra R Q] (I : Ideal R) (y : I) (u : Qˣ)
-    (hu : (u : Q) = algebraMap R Q y.val)
-    (hI : I * I = Ideal.span {y.val} * I) (hfg : I.FG) :
+    (hu : (u : Q) = algebraMap R Q y.1)
+    (hI : I * I = Ideal.span {y.1} * I) (hfg : I.FG) :
     Module.Finite R (stableIdealQuotient I y u hu hI) :=
   Module.Finite.of_fg (Submodule.FG.map (divideLinearMap u) hfg)
 
 /-- Division by `y` is an `R`-linear isomorphism from `I` onto the chart. -/
 def stableIdealQuotientLinearEquiv {R Q : Type*} [CommRing R] [CommRing Q]
     [Algebra R Q] (I : Ideal R) (y : I) (u : Qˣ)
-    (hu : (u : Q) = algebraMap R Q y.val)
-    (hI : I * I = Ideal.span {y.val} * I)
+    (hu : (u : Q) = algebraMap R Q y.1)
+    (hI : I * I = Ideal.span {y.1} * I)
     (hinj : Function.Injective (algebraMap R Q)) :
     I ≃ₗ[R] stableIdealQuotient I y u hu hI :=
   LinearEquiv.ofBijective
     (((divideLinearMap u).comp I.subtype).codRestrict
-      (stableIdealQuotient I y u hu hI).toSubmodule (fun z => ⟨z.val, z.property, rfl⟩)) (by
+      (stableIdealQuotient I y u hu hI).toSubmodule (fun z => ⟨z.1, z.2, rfl⟩)) (by
     refine ⟨fun z w h => Subtype.ext (hinj ((u⁻¹).isUnit.mul_left_cancel (congrArg Subtype.val h))),
       ?_⟩
     rintro ⟨z, a, ha, rfl⟩
@@ -195,18 +195,18 @@ def stableIdealQuotientLinearEquiv {R Q : Type*} [CommRing R] [CommRing Q]
 /-- `stableIdealQuotientLinearEquiv` sends `x` to `x / y`. -/
 theorem stableIdealQuotientLinearEquiv_apply {R Q : Type*}
     [CommRing R] [CommRing Q] [Algebra R Q]
-    (I : Ideal R) (y : I) (u : Qˣ) (hu : (u : Q) = algebraMap R Q y.val)
-    (hI : I * I = Ideal.span {y.val} * I)
+    (I : Ideal R) (y : I) (u : Qˣ) (hu : (u : Q) = algebraMap R Q y.1)
+    (hI : I * I = Ideal.span {y.1} * I)
     (hinj : Function.Injective (algebraMap R Q)) (x : I) :
     (stableIdealQuotientLinearEquiv I y u hu hI hinj x : Q) =
-      ↑(u⁻¹) * algebraMap R Q x.val := rfl
+      ↑(u⁻¹) * algebraMap R Q x.1 := rfl
 
 /-- Dividing an ideal with `I² = y I` identifies its cotangent module with the fibre of the
 resulting finite algebra. -/
 def stableIdealQuotientCotangentEquiv {R Q : Type*} [CommRing R] [CommRing Q]
     [Algebra R Q] (I : Ideal R) (y : I) (u : Qˣ)
-    (hu : (u : Q) = algebraMap R Q y.val)
-    (hI : I * I = Ideal.span {y.val} * I)
+    (hu : (u : Q) = algebraMap R Q y.1)
+    (hI : I * I = Ideal.span {y.1} * I)
     (hinj : Function.Injective (algebraMap R Q)) :
     I.Cotangent ≃ₗ[R ⧸ I]
       (stableIdealQuotient I y u hu hI ⧸
@@ -225,8 +225,8 @@ def stableIdealQuotientCotangentEquiv {R Q : Type*} [CommRing R] [CommRing Q]
 /-- `stableIdealQuotientCotangentEquiv` sends the class of `x` to the class of `x / y`. -/
 theorem stableIdealQuotientCotangentEquiv_toCotangent {R Q : Type*}
     [CommRing R] [CommRing Q] [Algebra R Q]
-    (I : Ideal R) (y : I) (u : Qˣ) (hu : (u : Q) = algebraMap R Q y.val)
-    (hI : I * I = Ideal.span {y.val} * I)
+    (I : Ideal R) (y : I) (u : Qˣ) (hu : (u : Q) = algebraMap R Q y.1)
+    (hI : I * I = Ideal.span {y.1} * I)
     (hinj : Function.Injective (algebraMap R Q)) (x : I) :
     stableIdealQuotientCotangentEquiv I y u hu hI hinj (I.toCotangent x) =
       Ideal.Quotient.mk _ (stableIdealQuotientLinearEquiv I y u hu hI hinj x) := rfl
@@ -243,24 +243,24 @@ theorem cube_eq_span_sq_mul_of_sq_eq_span_mul
 chart `B = R[I/y]`. -/
 theorem stableIdealQuotient_quadratic_mem
     {R Q : Type*} [CommRing R] [CommRing Q] [Algebra R Q]
-    (I : Ideal R) (x y : I) (u : Qˣ) (hu : (u : Q) = algebraMap R Q y.val)
-    (hI : I * I = Ideal.span {y.val} * I)
+    (I : Ideal R) (x y : I) (u : Qˣ) (hu : (u : Q) = algebraMap R Q y.1)
+    (hI : I * I = Ideal.span {y.1} * I)
     (hinj : Function.Injective (algebraMap R Q))
-    (a b c : R) (hq : a * x.val ^ 2 + b * x.val * y.val + c * y.val ^ 2 ∈ I ^ 3) :
+    (a b c : R) (hq : a * x.1 ^ 2 + b * x.1 * y.1 + c * y.1 ^ 2 ∈ I ^ 3) :
     let B := stableIdealQuotient I y u hu hI
     let t := stableIdealQuotientLinearEquiv I y u hu hI hinj x
     algebraMap R B a * t ^ 2 + algebraMap R B b * t + algebraMap R B c ∈
       I.map (algebraMap R B) := by
   let B := stableIdealQuotient I y u hu hI
   let t := stableIdealQuotientLinearEquiv I y u hu hI hinj x
-  change algebraMap R B a * t ^ 2 + algebraMap R B b * t + algebraMap R B c ∈ _
-  rw [cube_eq_span_sq_mul_of_sq_eq_span_mul I y.val hI] at hq
+  show algebraMap R B a * t ^ 2 + algebraMap R B b * t + algebraMap R B c ∈ _
+  rw [cube_eq_span_sq_mul_of_sq_eq_span_mul I y.1 hI] at hq
   obtain ⟨d, hd, he⟩ := Ideal.mem_span_singleton_mul.mp hq
   have ht : algebraMap R B a * t ^ 2 + algebraMap R B b * t + algebraMap R B c =
       algebraMap R B d := by
     apply Subtype.ext
-    change algebraMap R Q a * (↑(u⁻¹) * algebraMap R Q x.val) ^ 2 +
-      algebraMap R Q b * (↑(u⁻¹) * algebraMap R Q x.val) + algebraMap R Q c =
+    show algebraMap R Q a * (↑(u⁻¹) * algebraMap R Q x.1) ^ 2 +
+      algebraMap R Q b * (↑(u⁻¹) * algebraMap R Q x.1) + algebraMap R Q c =
         algebraMap R Q d
     apply (u ^ 2).isUnit.mul_left_cancel
     have huv : (u : Q) * ↑(u⁻¹) = 1 := Units.mul_inv u
@@ -268,10 +268,10 @@ theorem stableIdealQuotient_quadratic_mem
     simp only [map_mul, map_pow, map_add, ← hu] at hev
     simp only [Units.val_pow_eq_pow_val]
     calc
-      (↑u : Q) ^ 2 * (algebraMap R Q a * (↑(u⁻¹) * algebraMap R Q x.val) ^ 2 +
-          algebraMap R Q b * (↑(u⁻¹) * algebraMap R Q x.val) + algebraMap R Q c) =
-          algebraMap R Q a * (↑u * ↑(u⁻¹)) ^ 2 * algebraMap R Q x.val ^ 2 +
-          algebraMap R Q b * algebraMap R Q x.val * ↑u * (↑u * ↑(u⁻¹)) +
+      (↑u : Q) ^ 2 * (algebraMap R Q a * (↑(u⁻¹) * algebraMap R Q x.1) ^ 2 +
+          algebraMap R Q b * (↑(u⁻¹) * algebraMap R Q x.1) + algebraMap R Q c) =
+          algebraMap R Q a * (↑u * ↑(u⁻¹)) ^ 2 * algebraMap R Q x.1 ^ 2 +
+          algebraMap R Q b * algebraMap R Q x.1 * ↑u * (↑u * ↑(u⁻¹)) +
           algebraMap R Q c * (↑u : Q) ^ 2 := by ring
       _ = (↑u : Q) ^ 2 * algebraMap R Q d := by rw [huv]; simpa using hev.symm
   rw [ht]
@@ -314,7 +314,7 @@ theorem adjoinRoot_equiv_of_basis
       e (algebraMap K (AdjoinRoot f) (b.repr y 0) +
           AdjoinRoot.root f * b.repr y 1) =
           algebraMap K L (b.repr y 0) + r * algebraMap K L (b.repr y 1) := by
-        change AdjoinRoot.liftAlgHom f (Algebra.ofId K L) r hr
+        show AdjoinRoot.liftAlgHom f (Algebra.ofId K L) r hr
           (AdjoinRoot.of f (b.repr y 0) + AdjoinRoot.root f *
             AdjoinRoot.of f (b.repr y 1)) = _
         rw [map_add, map_mul,
@@ -324,7 +324,7 @@ theorem adjoinRoot_equiv_of_basis
         simp
       _ = y := by simpa [Algebra.smul_def, mul_comm] using hb
   have hsrc : Module.finrank K (AdjoinRoot f) = 2 := by
-    change Module.finrank K (Polynomial K ⧸ Ideal.span {f}) = 2
+    show Module.finrank K (Polynomial K ⧸ Ideal.span {f}) = 2
     rw [finrank_quotient_span_eq_natDegree, hdeg]
   have hinj : Function.Injective e.toLinearMap :=
     (LinearMap.injective_iff_surjective_of_finrank_eq_finrank (hsrc.trans hL.symm)).mpr hsurj
@@ -346,14 +346,14 @@ attribute [local instance] residueFieldAlgebraQuotient
 /-- The closed fibre of the blow-up chart `R[𝔪/y]` is `κ[X]/(a X² + b X + c)`. -/
 theorem stableIdealQuotient_fibre_equiv_adjoinRoot
     {R Q : Type*} [CommRing R] [IsLocalRing R] [CommRing Q] [Algebra R Q]
-    (x y : maximalIdeal R) (u : Qˣ) (hu : (u : Q) = algebraMap R Q y.val)
-    (hI : maximalIdeal R * maximalIdeal R = Ideal.span {y.val} * maximalIdeal R)
+    (x y : maximalIdeal R) (u : Qˣ) (hu : (u : Q) = algebraMap R Q y.1)
+    (hI : maximalIdeal R * maximalIdeal R = Ideal.span {y.1} * maximalIdeal R)
     (hinj : Function.Injective (algebraMap R Q))
     (e : Module.Basis (BinaryIndex (ResidueField R)) (ResidueField R) (CotangentSpace R))
     (hx : e ⟨0⟩ = (maximalIdeal R).toCotangent x)
     (hy : e ⟨1⟩ = (maximalIdeal R).toCotangent y)
     (a b c : R) (ha : residue R a ≠ 0)
-    (hq : a * x.val ^ 2 + b * x.val * y.val + c * y.val ^ 2 ∈ (maximalIdeal R) ^ 3) :
+    (hq : a * x.1 ^ 2 + b * x.1 * y.1 + c * y.1 ^ 2 ∈ (maximalIdeal R) ^ 3) :
     let B := stableIdealQuotient (maximalIdeal R) y u hu hI
     Nonempty ((B ⧸ (maximalIdeal R).map (algebraMap R B)) ≃ₐ[ResidueField R]
       AdjoinRoot (Polynomial.C (residue R a) * Polynomial.X ^ 2 +
@@ -370,18 +370,18 @@ theorem stableIdealQuotient_fibre_equiv_adjoinRoot
   have hβ0 : β 0 = r := by
     dsimp only [β]
     rw [Module.Basis.map_apply, Module.Basis.reindex_apply]
-    change E (e ⟨0⟩) = r
+    show E (e ⟨0⟩) = r
     rw [hx]
     rfl
   have hβ1 : β 1 = 1 := by
     dsimp only [β]
     rw [Module.Basis.map_apply, Module.Basis.reindex_apply]
-    change E (e ⟨1⟩) = 1
+    show E (e ⟨1⟩) = 1
     rw [hy]
-    change Ideal.Quotient.mk J (stableIdealQuotientLinearEquiv I y u hu hI hinj y) = 1
+    show Ideal.Quotient.mk J (stableIdealQuotientLinearEquiv I y u hu hI hinj y) = 1
     have h : stableIdealQuotientLinearEquiv I y u hu hI hinj y = 1 := by
       apply Subtype.ext
-      change ↑(u⁻¹) * algebraMap R Q y.val = 1
+      show ↑(u⁻¹) * algebraMap R Q y.1 = 1
       rw [← hu]
       simp
     rw [h, map_one]
@@ -414,24 +414,24 @@ end
 /-- In the chart `B = R[I/y]`, the extension of `I` is the principal ideal generated by `y`. -/
 theorem stableIdealQuotient_map_eq_span
     {R Q : Type*} [CommRing R] [CommRing Q] [Algebra R Q]
-    (I : Ideal R) (y : I) (u : Qˣ) (hu : (u : Q) = algebraMap R Q y.val)
-    (hI : I * I = Ideal.span {y.val} * I)
+    (I : Ideal R) (y : I) (u : Qˣ) (hu : (u : Q) = algebraMap R Q y.1)
+    (hI : I * I = Ideal.span {y.1} * I)
     (hinj : Function.Injective (algebraMap R Q)) :
     let B := stableIdealQuotient I y u hu hI
-    I.map (algebraMap R B) = Ideal.span {algebraMap R B y.val} := by
+    I.map (algebraMap R B) = Ideal.span {algebraMap R B y.1} := by
   let B := stableIdealQuotient I y u hu hI
   apply le_antisymm
   · rw [Ideal.map_le_iff_le_comap]
     intro a ha
-    change algebraMap R B a ∈ Ideal.span {algebraMap R B y.val}
+    show algebraMap R B a ∈ Ideal.span {algebraMap R B y.1}
     apply Ideal.mem_span_singleton.mpr
     refine ⟨stableIdealQuotientLinearEquiv I y u hu hI hinj ⟨a, ha⟩, ?_⟩
     apply Subtype.ext
-    change algebraMap R Q a = algebraMap R Q y.val * (↑(u⁻¹) * algebraMap R Q a)
+    show algebraMap R Q a = algebraMap R Q y.1 * (↑(u⁻¹) * algebraMap R Q a)
     rw [← hu]
     simp
   · exact Ideal.span_le.mpr (Set.singleton_subset_iff.mpr
-      (Ideal.mem_map_of_mem (algebraMap R B) y.property))
+      (Ideal.mem_map_of_mem (algebraMap R B) y.2))
 
 /-- For an integral extension with injective structure map, the contraction of the extension of
 a radical ideal `I` is contained in `I`. -/
@@ -468,17 +468,17 @@ theorem mem_of_mul_mem_of_isIntegral_of_isRadical
   have hb' := comap_map_le_of_isIntegral_of_isRadical hinj (Ideal.span {y}) hrad hb
   obtain ⟨c, hc⟩ := Ideal.mem_span_singleton.mp hb'
   have hz' : z = (c : Q) := hy.mul_left_cancel (congrArg Subtype.val hc)
-  exact hz' ▸ c.property
+  exact hz' ▸ c.2
 
 open IsLocalRing
 
 /-- A Noetherian local ring with `𝔪² ⊆ (y)` for some `y ∈ 𝔪` has dimension at most one. -/
 theorem krullDimLE_one_of_maximalIdeal_sq_le_span
     {R : Type*} [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
-    (y : maximalIdeal R) (h : (maximalIdeal R) ^ 2 ≤ Ideal.span {y.val}) :
+    (y : maximalIdeal R) (h : (maximalIdeal R) ^ 2 ≤ Ideal.span {y.1}) :
     Ring.KrullDimLE 1 R := by
-  have hmin : maximalIdeal R ∈ (Ideal.span {y.val}).minimalPrimes := by
-    refine ⟨⟨inferInstance, Ideal.span_le.mpr (Set.singleton_subset_iff.mpr y.property)⟩, ?_⟩
+  have hmin : maximalIdeal R ∈ (Ideal.span {y.1}).minimalPrimes := by
+    refine ⟨⟨inferInstance, Ideal.span_le.mpr (Set.singleton_subset_iff.mpr y.2)⟩, ?_⟩
     intro p hp hpm z hz
     exact hp.1.mem_of_pow_mem 2 (hp.2 (h (Ideal.pow_mem_pow hz 2)))
   rw [Ring.krullDimLE_iff, ← maximalIdeal_height_eq_ringKrullDim]
@@ -489,13 +489,13 @@ ideal lies in the ideal generated by a given nonzerodivisor. -/
 theorem exists_pow_mem_span_of_nonZeroDivisor
     {R : Type*} [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
     [Ring.KrullDimLE 1 R] (y : maximalIdeal R) (s : R) (hs : s ∈ nonZeroDivisors R) :
-    ∃ n : ℕ, y.val ^ n ∈ Ideal.span {s} := by
+    ∃ n : ℕ, y.1 ^ n ∈ Ideal.span {s} := by
   have hfin : IsFiniteLength R (R ⧸ Ideal.span {s}) :=
     isFiniteLength_quotient_span_singleton R hs
   have : IsArtinianRing (R ⧸ Ideal.span {s}) :=
     isArtinian_of_tower R (isFiniteLength_iff_isNoetherian_isArtinian.mp hfin).2
   obtain ⟨n, hn⟩ := exists_maximalIdeal_pow_le_of_isArtinianRing_quotient (Ideal.span {s})
-  exact ⟨n, hn (Ideal.pow_mem_pow y.property n)⟩
+  exact ⟨n, hn (Ideal.pow_mem_pow y.2 n)⟩
 
 /-- A finite subalgebra `B` of the fraction ring of a Noetherian local ring of dimension at most
 one is the integral closure if the ideal of `B` generated by a nonzerodivisor `y ∈ 𝔪` is
@@ -504,24 +504,24 @@ theorem eq_integralClosure_of_finite_of_radical_span
     {R Q : Type*} [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
     [Ring.KrullDimLE 1 R] [CommRing Q] [Algebra R Q] [IsFractionRing R Q]
     (B : Subalgebra R Q) [Module.Finite R B]
-    (y : maximalIdeal R) (hy : y.val ∈ nonZeroDivisors R)
-    (hrad : (Ideal.span {algebraMap R B y.val}).IsRadical) :
+    (y : maximalIdeal R) (hy : y.1 ∈ nonZeroDivisors R)
+    (hrad : (Ideal.span {algebraMap R B y.1}).IsRadical) :
     B = integralClosure R Q := by
   apply le_antisymm
   · exact fun z hz => (IsIntegral.of_finite R (⟨z, hz⟩ : B)).map B.val
   · intro z hz
     have hzB : IsIntegral B z := (show IsIntegral R z from hz).tower_top
-    have hu : IsUnit (algebraMap R Q y.val) :=
-      IsLocalization.map_units Q (⟨y.val, hy⟩ : nonZeroDivisors R)
+    have hu : IsUnit (algebraMap R Q y.1) :=
+      IsLocalization.map_units Q (⟨y.1, hy⟩ : nonZeroDivisors R)
     obtain ⟨⟨a, s⟩, he⟩ := IsLocalization.mk'_surjective (nonZeroDivisors R) z
-    obtain ⟨n, hn⟩ := exists_pow_mem_span_of_nonZeroDivisor y s.val s.property
+    obtain ⟨n, hn⟩ := exists_pow_mem_span_of_nonZeroDivisor y s.1 s.2
     obtain ⟨d, hd⟩ := Ideal.mem_span_singleton.mp hn
-    have hpow : algebraMap R Q y.val ^ n * z ∈ B := by
-      have hval : algebraMap R Q y.val ^ n * z = algebraMap R Q (d * a) := by
+    have hpow : algebraMap R Q y.1 ^ n * z ∈ B := by
+      have hval : algebraMap R Q y.1 ^ n * z = algebraMap R Q (d * a) := by
         rw [← map_pow, hd, map_mul, ← he]
         calc
-          algebraMap R Q s.val * algebraMap R Q d * IsLocalization.mk' Q a s =
-              algebraMap R Q d * (algebraMap R Q s.val * IsLocalization.mk' Q a s) := by ring
+          algebraMap R Q s.1 * algebraMap R Q d * IsLocalization.mk' Q a s =
+              algebraMap R Q d * (algebraMap R Q s.1 * IsLocalization.mk' Q a s) := by ring
           _ = algebraMap R Q (d * a) := by rw [IsLocalization.mk'_spec', map_mul]
       exact hval ▸ B.algebraMap_mem _
     clear he hd hn a d s
@@ -529,8 +529,8 @@ theorem eq_integralClosure_of_finite_of_radical_span
     | zero => simpa using hpow
     | succ n ih =>
       apply ih
-      apply mem_of_mul_mem_of_isIntegral_of_isRadical B (algebraMap R B y.val) hu hrad
-        (algebraMap R Q y.val ^ n * z)
+      apply mem_of_mul_mem_of_isIntegral_of_isRadical B (algebraMap R B y.1) hu hrad
+        (algebraMap R Q y.1 ^ n * z)
       · exact ((isIntegral_algebraMap (R := R) (A := Q)).pow n).tower_top.mul hzB
       · simpa only [Subalgebra.coe_algebraMap, pow_succ', mul_assoc] using hpow
 
@@ -576,23 +576,23 @@ public theorem quadraticAlgebra_equiv_adjoinRoot (k : Type u) (A : Type v) [Fiel
     (hy : e ⟨1⟩ = (maximalIdeal A).toCotangent y)
     (a b c : A) (ha : residue A a ≠ 0)
     (hdisc : residue A (4 * a * c - b ^ 2) ≠ 0)
-    (hrelation : a * x.val ^ 2 + b * x.val * y.val + c * y.val ^ 2 ∈ (maximalIdeal A) ^ 3) :
+    (hrelation : a * x.1 ^ 2 + b * x.1 * y.1 + c * y.1 ^ 2 ∈ (maximalIdeal A) ^ 3) :
     Nonempty (quadraticAlgebra A ≃ₐ[ResidueField A]
       AdjoinRoot (Polynomial.C (residue A a) * Polynomial.X ^ 2 +
         Polynomial.C (residue A b) * Polynomial.X + Polynomial.C (residue A c))) := by
   have hxy := maximalIdeal_eq_span_of_cotangent_basis x y e hx hy
   have hm := maximalIdeal_sq_eq_span_mul_of_quadratic_relation x y hxy a b c
     ((residue_ne_zero_iff_isUnit a).mp ha) hrelation
-  have hy0 : y.val ≠ 0 := by
+  have hy0 : y.1 ≠ 0 := by
     intro hz
     apply e.ne_zero ⟨1⟩
     rw [hy, show y = 0 from Subtype.ext hz, map_zero]
   have : IsReduced A := hA.2.1
-  have hyr := mem_nonZeroDivisors_of_maximalIdeal_sq_eq_span_mul y.val hy0 hm
+  have hyr := mem_nonZeroDivisors_of_maximalIdeal_sq_eq_span_mul y.1 hy0 hm
   let Q := FractionRing A
-  let u : Qˣ := (IsLocalization.map_units Q (⟨y.val, hyr⟩ : nonZeroDivisors A)).unit
-  have hu : (u : Q) = algebraMap A Q y.val := IsUnit.unit_spec _
-  have hm' : maximalIdeal A * maximalIdeal A = Ideal.span {y.val} * maximalIdeal A := by
+  let u : Qˣ := (IsLocalization.map_units Q (⟨y.1, hyr⟩ : nonZeroDivisors A)).unit
+  have hu : (u : Q) = algebraMap A Q y.1 := IsUnit.unit_spec _
+  have hm' : maximalIdeal A * maximalIdeal A = Ideal.span {y.1} * maximalIdeal A := by
     simpa only [pow_two] using hm
   have hinj : Function.Injective (algebraMap A Q) := IsFractionRing.injective A Q
   let B := stableIdealQuotient (maximalIdeal A) y u hu hm'
@@ -607,7 +607,7 @@ public theorem quadraticAlgebra_equiv_adjoinRoot (k : Type u) (A : Type v) [Fiel
     isReduced_adjoinRoot_quadratic _ _ _ hd
   have hred : IsReduced (B ⧸ J) :=
     ⟨fun z hz => eB.injective ((hz.map eB.toRingHom).eq_zero.trans (map_zero eB).symm)⟩
-  have hrad : (Ideal.span {algebraMap A B y.val}).IsRadical := by
+  have hrad : (Ideal.span {algebraMap A B y.1}).IsRadical := by
     rw [← stableIdealQuotient_map_eq_span (maximalIdeal A) y u hu hm' hinj]
     exact (Ideal.isRadical_iff_quotient_reduced J).mpr hred
   have : Module.Finite A B := stableIdealQuotient_finite _ _ _ _ _
@@ -626,7 +626,7 @@ public theorem quadraticAlgebra_equiv_adjoinRoot (k : Type u) (A : Type v) [Fiel
     { __ := eF.toRingEquiv
       commutes' r := by
         obtain ⟨a, rfl⟩ := residue_surjective r
-        change eF (algebraMap A (B ⧸ J) a) = algebraMap A _ a
+        show eF (algebraMap A (B ⧸ J) a) = algebraMap A _ a
         exact eF.commutes a }
   exact ⟨eκ.symm.trans eB⟩
 

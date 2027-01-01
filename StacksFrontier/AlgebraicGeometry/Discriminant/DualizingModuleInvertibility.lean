@@ -139,7 +139,7 @@ private theorem module_rankAtStalk_eq_one_of_fiberwise_invertible
   let qf : PrimeSpectrum (p.asIdeal.Fiber B) :=
     PrimeSpectrum.preimageEquivFiber A B p ⟨q, rfl⟩
   have hqf : qf.comap (algebraMap B (p.asIdeal.Fiber B)) = q := by
-    change qf.comap Algebra.TensorProduct.includeRight.toRingHom = q
+    show qf.comap Algebra.TensorProduct.includeRight.toRingHom = q
     have h := congrArg Subtype.val
       ((PrimeSpectrum.preimageEquivFiber A B p).left_inv ⟨q, rfl⟩)
     simpa [qf, PrimeSpectrum.preimageEquivFiber] using h
@@ -156,7 +156,7 @@ private theorem module_rankAtStalk_eq_one_of_fiberwise_invertible
       Module.rankAtStalk (R := p.asIdeal.Fiber B)
           ((p.asIdeal.Fiber B) ⊗[B] M) qf = 1 := by
     simpa only [Function.const_apply] using congrFun hrank.2.2 qf
-  change Module.rankAtStalk (R := B) M q = 1
+  show Module.rankAtStalk (R := B) M q = 1
   exact hbase.symm.trans hfiberRank
 
 /-- Invertibility of a base change is inherited by any further base change along a tower. -/
@@ -219,7 +219,7 @@ private theorem free_localized_of_flat_of_fiberwise_invertible
     IsScalarTower.of_algebraMap_smul fun _ _ => rfl
   have : IsScalarTower A (Localization.AtPrime p) N :=
     IsScalarTower.of_algebraMap_smul fun a n => by
-      change algebraMap (Localization.AtPrime p) S
+      show algebraMap (Localization.AtPrime p) S
         (algebraMap A (Localization.AtPrime p) a) • n = a • n
       rw [← IsScalarTower.algebraMap_apply, IsScalarTower.algebraMap_smul]
   have : Module.Flat A N := Module.Flat.of_isLocalizedModule_of_tower q.primeCompl
@@ -229,12 +229,12 @@ private theorem free_localized_of_flat_of_fiberwise_invertible
       inferInstance
   have hker : p ≤ RingHom.ker (algebraMap A T) := by
     intro a ha
-    change algebraMap A T a = 0
+    show algebraMap A T a = 0
     rw [← Ideal.Quotient.mk_algebraMap A J, Ideal.Quotient.eq_zero_iff_mem]
     exact Ideal.mem_map_of_mem _ ha
   have hunits : p.primeCompl ≤ Submonoid.comap (algebraMap A T) (IsUnit.submonoid T) := by
     intro a ha
-    change IsUnit (algebraMap A T a)
+    show IsUnit (algebraMap A T a)
     rw [IsScalarTower.algebraMap_apply A S T, IsScalarTower.algebraMap_apply A B S]
     exact (IsLocalization.map_units (M := q.primeCompl) S ⟨algebraMap A B a, ha⟩).map _
   let φ := Ideal.ResidueField.lift p (algebraMap A T) hker hunits
@@ -248,7 +248,7 @@ private theorem free_localized_of_flat_of_fiberwise_invertible
   let : Algebra (p.Fiber B) T := ψ.toRingHom.toAlgebra
   have : IsScalarTower B (p.Fiber B) T :=
     IsScalarTower.of_algebraMap_eq fun b => by
-      change algebraMap B T b = ψ (1 ⊗ₜ[A] b)
+      show algebraMap B T b = ψ (1 ⊗ₜ[A] b)
       simp [ψ]
   have : Module.Invertible (p.Fiber B) ((p.Fiber B) ⊗[B] M) := hfiber ⟨p, inferInstance⟩
   have : Module.Invertible T (T ⊗[B] M) := invertible_tensor_tower (S := p.Fiber B)
@@ -390,7 +390,8 @@ private def tensorSemilinearEquivOfAlgEquiv
   let eT := TensorProduct.congr e.toLinearEquiv (LinearEquiv.refl R M)
   refine { eT.toAddEquiv with map_smul' := ?_ }
   intro s m
-  induction m using TensorProduct.inductionOn with
+  induction m using TensorProduct.induction_on with
+  | zero => simp
   | tmul t m => simp [eT, TensorProduct.smul_tmul', map_mul]
   | add x y hx hy =>
       change eT (s • (x + y)) = e s • eT (x + y)
@@ -421,7 +422,7 @@ private theorem awayMap_bijective_of_ringEquiv
     apply IsLocalization.ringHom_ext (Submonoid.powers g)
     apply RingHom.ext
     intro x
-    change eL (Localization.awayMap φ g (algebraMap C (Localization.Away g) x)) =
+    show eL (Localization.awayMap φ g (algebraMap C (Localization.Away g) x)) =
       Localization.awayMap (e.toRingHom.comp φ) g (algebraMap C (Localization.Away g) x)
     rw [h1, h2]
     simp only [eL, IsLocalization.ringEquivOfRingEquiv_eq]
@@ -485,6 +486,9 @@ private def dualizingModuleMapTargetEquiv
   refine { eD with map_smul' := ?_ }
   intro b m
   induction m using dualizingModule.induction_on with
+  | zero =>
+      change eD (b • (0 : dualizingModule F)) = e b • eD (0 : dualizingModule F)
+      rw [smul_zero, map_zero, smul_zero]
   | tmul d x =>
       change eD (b • dualizingModule.tmul F d x) = e b • eD (dualizingModule.tmul F d x)
       rw [dualizingModule.smul_tmul, hmap, hmap]
@@ -517,7 +521,7 @@ private theorem dualizingModule_invertible_iff_baseChange_of_isPushout
   let eB : K ⊗[A] B ≃ₐ[B] T :=
     { e.toRingEquiv with
       commutes' := fun b => by
-        change e (1 ⊗ₜ[A] b) = _
+        show e (1 ⊗ₜ[A] b) = _
         simp [e, Algebra.IsPushout.equiv_tmul] }
   let H := FiniteOpenFactorization.baseChange F K
   let J := factorizationMapTarget H e
@@ -582,15 +586,15 @@ private theorem top_le_preimage_fromSpecResidueField {X : Scheme.{u}} {U : X.Ope
   rwa [Scheme.fromSpecResidueField_apply]
 
 omit [AlgebraicGeometry.IsNoetherian X] [AlgebraicGeometry.IsNoetherian Y] [LocallyOfFiniteType f]
-  [QuasiCompact f] [LocallyQuasiFinite f] [Flat f] in
+  [LocallyQuasiFinite f] [Flat f] in
 /-- The chart of the fibre over `x` cut out by an affine chart `V` of the source is affine. -/
 theorem isAffineOpen_fiber_preimage
-    (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val)
-    (x : X) (hx : x ∈ U.val) : IsAffineOpen (f.fiberι x ⁻¹ᵁ V.val) := by
-  have hWeq : f.fiberι x ⁻¹ᵁ V.val = f.fiberι x ⁻¹ᵁ V.val ⊓
+    (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1)
+    (x : X) (hx : x ∈ U.1) : IsAffineOpen (f.fiberι x ⁻¹ᵁ V.1) := by
+  have hWeq : f.fiberι x ⁻¹ᵁ V.1 = f.fiberι x ⁻¹ᵁ V.1 ⊓
       f.fiberToSpecResidueField x ⁻¹ᵁ (⊤ : (Spec (X.residueField x)).Opens) := by simp
   exact IsAffineOpen.inf_preimage_of_isPullback
-    (IsPullback.of_hasPullback f (X.fromSpecResidueField x)) U.property V.property hVU
+    (IsPullback.of_hasPullback f (X.fromSpecResidueField x)) U.2 V.2 hVU
     (isAffineOpen_top _) (top_le_preimage_fromSpecResidueField hx) hWeq
 
 /-- **Every fibre of a morphism with invertible relative dualizing module has invertible
@@ -606,7 +610,7 @@ private theorem fiber_isInvertible_of_isInvertible
   obtain ⟨-, ⟨U, hU, rfl⟩, hxU, -⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open
     (show x ∈ (⊤ : X.Opens) from trivial) (⊤ : X.Opens).isOpen
   have hzU : f.fiberι x z ∈ f ⁻¹ᵁ U := by
-    change f (f.fiberι x z) ∈ U
+    show f (f.fiberι x z) ∈ U
     have hz := (f.fiberHomeo x z).property
     change f (f.fiberι x z) = x at hz
     rwa [hz]
@@ -619,30 +623,30 @@ private theorem fiber_isInvertible_of_isInvertible
   let K : (Spec (X.residueField x)).affineOpens := ⟨⊤, isAffineOpen_top _⟩
   let W : (f.fiber x).affineOpens :=
     ⟨f.fiberι x ⁻¹ᵁ V, isAffineOpen_fiber_preimage f Ua Va hVU x hxU⟩
-  have hKU : K.val ≤ X.fromSpecResidueField x ⁻¹ᵁ U := top_le_preimage_fromSpecResidueField hxU
-  have hWK : W.val ≤ f.fiberToSpecResidueField x ⁻¹ᵁ K.val := by simp [K]
-  have hWV : W.val ≤ f.fiberι x ⁻¹ᵁ V := le_rfl
+  have hKU : K.1 ≤ X.fromSpecResidueField x ⁻¹ᵁ U := top_le_preimage_fromSpecResidueField hxU
+  have hWK : W.1 ≤ f.fiberToSpecResidueField x ⁻¹ᵁ K.1 := by simp [K]
+  have hWV : W.1 ≤ f.fiberι x ⁻¹ᵁ V := le_rfl
   refine ⟨K, W, hWK, hzV, fun G => ?_⟩
   let a := f.appLE U V hVU
   let b := (X.fromSpecResidueField x).appLE U K hKU
   let c := (f.fiberι x).appLE V W hWV
   let d := (f.fiberToSpecResidueField x).appLE K W hWK
-  have hWeq : W.val = f.fiberι x ⁻¹ᵁ V ⊓ f.fiberToSpecResidueField x ⁻¹ᵁ K.val := by
+  have hWeq : W.1 = f.fiberι x ⁻¹ᵁ V ⊓ f.fiberToSpecResidueField x ⁻¹ᵁ K.1 := by
     simp [W, K]
   have hpush : IsPushout a b c d := isPushout_appLE_of_isPullback
     (IsPullback.of_hasPullback f (X.fromSpecResidueField x)) hU hV hVU
     (isAffineOpen_top _) hKU hWeq
   let : Algebra Γ(X, U) Γ(Y, V) := a.hom.toAlgebra
-  let : Algebra Γ(X, U) Γ(Spec (X.residueField x), K.val) := b.hom.toAlgebra
-  let : Algebra Γ(Y, V) Γ(f.fiber x, W.val) := c.hom.toAlgebra
-  let : Algebra Γ(Spec (X.residueField x), K.val) Γ(f.fiber x, W.val) := d.hom.toAlgebra
-  let : Algebra Γ(X, U) Γ(f.fiber x, W.val) := (c.hom.comp a.hom).toAlgebra
-  have : IsScalarTower Γ(X, U) Γ(Y, V) Γ(f.fiber x, W.val) :=
+  let : Algebra Γ(X, U) Γ(Spec (X.residueField x), K.1) := b.hom.toAlgebra
+  let : Algebra Γ(Y, V) Γ(f.fiber x, W.1) := c.hom.toAlgebra
+  let : Algebra Γ(Spec (X.residueField x), K.1) Γ(f.fiber x, W.1) := d.hom.toAlgebra
+  let : Algebra Γ(X, U) Γ(f.fiber x, W.1) := (c.hom.comp a.hom).toAlgebra
+  have : IsScalarTower Γ(X, U) Γ(Y, V) Γ(f.fiber x, W.1) :=
     IsScalarTower.of_algebraMap_eq' rfl
-  have : IsScalarTower Γ(X, U) Γ(Spec (X.residueField x), K.val) Γ(f.fiber x, W.val) :=
+  have : IsScalarTower Γ(X, U) Γ(Spec (X.residueField x), K.1) Γ(f.fiber x, W.1) :=
     IsScalarTower.of_algebraMap_eq' (congrArg CommRingCat.Hom.hom hpush.w)
-  have : Algebra.IsPushout Γ(X, U) Γ(Spec (X.residueField x), K.val) Γ(Y, V)
-      Γ(f.fiber x, W.val) := CommRingCat.isPushout_iff_isPushout.mp hpush.flip
+  have : Algebra.IsPushout Γ(X, U) Γ(Spec (X.residueField x), K.1) Γ(Y, V)
+      Γ(f.fiber x, W.1) := CommRingCat.isPushout_iff_isPushout.mp hpush.flip
   have := IsLocallyNoetherian.component_noetherian Ua
   have := IsLocallyNoetherian.component_noetherian Va
   have := IsLocallyNoetherian.component_noetherian K
@@ -659,59 +663,59 @@ the fibre ring `κ(p) ⊗_A B` is the ring of sections of the scheme-theoretic f
 affine open `f.fiberι x ⁻¹ᵁ V`. -/
 @[ega "IV 2.2.1" "special case"]
 noncomputable def algEquivFiberSections (U : X.affineOpens) (V : Y.affineOpens)
-    (hVU : V.val ≤ f ⁻¹ᵁ U.val) (p : PrimeSpectrum Γ(X, U.val)) :
-    letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
-    letI : Algebra Γ(Y, V.val) (p.asIdeal.Fiber Γ(Y, V.val)) := Algebra.TensorProduct.rightAlgebra
-    letI : Algebra Γ(Y, V.val)
-        Γ(f.fiber (U.property.fromSpec p), f.fiberι (U.property.fromSpec p) ⁻¹ᵁ V.val) :=
-      ((f.fiberι (U.property.fromSpec p)).appLE V.val
-        (f.fiberι (U.property.fromSpec p) ⁻¹ᵁ V.val) le_rfl).hom.toAlgebra
-    p.asIdeal.Fiber Γ(Y, V.val) ≃ₐ[Γ(Y, V.val)]
-      Γ(f.fiber (U.property.fromSpec p), f.fiberι (U.property.fromSpec p) ⁻¹ᵁ V.val) := by
-  let : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
-  set x := U.property.fromSpec p
-  have hxU : x ∈ U.val := U.property.range_fromSpec.le ⟨p, rfl⟩
+    (hVU : V.1 ≤ f ⁻¹ᵁ U.1) (p : PrimeSpectrum Γ(X, U.1)) :
+    letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
+    letI : Algebra Γ(Y, V.1) (p.asIdeal.Fiber Γ(Y, V.1)) := Algebra.TensorProduct.rightAlgebra
+    letI : Algebra Γ(Y, V.1)
+        Γ(f.fiber (U.2.fromSpec p), f.fiberι (U.2.fromSpec p) ⁻¹ᵁ V.1) :=
+      ((f.fiberι (U.2.fromSpec p)).appLE V.1
+        (f.fiberι (U.2.fromSpec p) ⁻¹ᵁ V.1) le_rfl).hom.toAlgebra
+    p.asIdeal.Fiber Γ(Y, V.1) ≃ₐ[Γ(Y, V.1)]
+      Γ(f.fiber (U.2.fromSpec p), f.fiberι (U.2.fromSpec p) ⁻¹ᵁ V.1) := by
+  let : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
+  set x := U.2.fromSpec p
+  have hxU : x ∈ U.1 := U.2.range_fromSpec.le ⟨p, rfl⟩
   let K : (Spec (X.residueField x)).affineOpens := ⟨⊤, isAffineOpen_top _⟩
   let W : (f.fiber x).affineOpens :=
-    ⟨f.fiberι x ⁻¹ᵁ V.val, isAffineOpen_fiber_preimage f U V hVU x hxU⟩
-  have hKU : K.val ≤ X.fromSpecResidueField x ⁻¹ᵁ U.val := by
+    ⟨f.fiberι x ⁻¹ᵁ V.1, isAffineOpen_fiber_preimage f U V hVU x hxU⟩
+  have hKU : K.1 ≤ X.fromSpecResidueField x ⁻¹ᵁ U.1 := by
     intro q _
-    change X.fromSpecResidueField x q ∈ U.val
+    change X.fromSpecResidueField x q ∈ U.1
     rwa [Scheme.fromSpecResidueField_apply]
-  have hWK : W.val ≤ f.fiberToSpecResidueField x ⁻¹ᵁ K.val := by simp [K]
-  have hWV : W.val ≤ f.fiberι x ⁻¹ᵁ V.val := le_rfl
-  let a := f.appLE U.val V.val hVU
-  let b := (X.fromSpecResidueField x).appLE U.val K.val hKU
-  let c := (f.fiberι x).appLE V.val W.val hWV
-  let d := (f.fiberToSpecResidueField x).appLE K.val W.val hWK
-  have hWeq : W.val = f.fiberι x ⁻¹ᵁ V.val ⊓ f.fiberToSpecResidueField x ⁻¹ᵁ K.val := by
+  have hWK : W.1 ≤ f.fiberToSpecResidueField x ⁻¹ᵁ K.1 := by simp [K]
+  have hWV : W.1 ≤ f.fiberι x ⁻¹ᵁ V.1 := le_rfl
+  let a := f.appLE U.1 V.1 hVU
+  let b := (X.fromSpecResidueField x).appLE U.1 K.1 hKU
+  let c := (f.fiberι x).appLE V.1 W.1 hWV
+  let d := (f.fiberToSpecResidueField x).appLE K.1 W.1 hWK
+  have hWeq : W.1 = f.fiberι x ⁻¹ᵁ V.1 ⊓ f.fiberToSpecResidueField x ⁻¹ᵁ K.1 := by
     simp [W, K]
   have hpush : IsPushout a b c d := isPushout_appLE_of_isPullback
-    (IsPullback.of_hasPullback f (X.fromSpecResidueField x)) U.property V.property hVU
+    (IsPullback.of_hasPullback f (X.fromSpecResidueField x)) U.2 V.2 hVU
     (isAffineOpen_top _) hKU hWeq
-  let : Algebra Γ(X, U.val) Γ(Spec (X.residueField x), K.val) := b.hom.toAlgebra
-  let : Algebra Γ(Y, V.val) Γ(f.fiber x, W.val) := c.hom.toAlgebra
-  let : Algebra Γ(Spec (X.residueField x), K.val) Γ(f.fiber x, W.val) := d.hom.toAlgebra
-  let : Algebra Γ(X, U.val) Γ(f.fiber x, W.val) := (c.hom.comp a.hom).toAlgebra
-  have : IsScalarTower Γ(X, U.val) Γ(Y, V.val) Γ(f.fiber x, W.val) :=
+  let : Algebra Γ(X, U.1) Γ(Spec (X.residueField x), K.1) := b.hom.toAlgebra
+  let : Algebra Γ(Y, V.1) Γ(f.fiber x, W.1) := c.hom.toAlgebra
+  let : Algebra Γ(Spec (X.residueField x), K.1) Γ(f.fiber x, W.1) := d.hom.toAlgebra
+  let : Algebra Γ(X, U.1) Γ(f.fiber x, W.1) := (c.hom.comp a.hom).toAlgebra
+  have : IsScalarTower Γ(X, U.1) Γ(Y, V.1) Γ(f.fiber x, W.1) :=
     IsScalarTower.of_algebraMap_eq' rfl
-  have : IsScalarTower Γ(X, U.val) Γ(Spec (X.residueField x), K.val) Γ(f.fiber x, W.val) :=
+  have : IsScalarTower Γ(X, U.1) Γ(Spec (X.residueField x), K.1) Γ(f.fiber x, W.1) :=
     IsScalarTower.of_algebraMap_eq' (congrArg CommRingCat.Hom.hom hpush.w)
-  have : Algebra.IsPushout Γ(X, U.val) Γ(Spec (X.residueField x), K.val) Γ(Y, V.val)
-      Γ(f.fiber x, W.val) := CommRingCat.isPushout_iff_isPushout.mp hpush.flip
-  let eK : p.asIdeal.ResidueField ≃ₐ[Γ(X, U.val)] Γ(Spec (X.residueField x), K.val) :=
-    { (affineResidueFieldIso U.property p).commRingCatIsoToRingEquiv with
-      commutes' := fun r => congrArg (fun φ : Γ(X, U.val) ⟶
-        Γ(Spec (X.residueField x), K.val) => φ r) (affineResidueFieldIso_comp U.property p hKU) }
+  have : Algebra.IsPushout Γ(X, U.1) Γ(Spec (X.residueField x), K.1) Γ(Y, V.1)
+      Γ(f.fiber x, W.1) := CommRingCat.isPushout_iff_isPushout.mp hpush.flip
+  let eK : p.asIdeal.ResidueField ≃ₐ[Γ(X, U.1)] Γ(Spec (X.residueField x), K.1) :=
+    { (affineResidueFieldIso U.2 p).commRingCatIsoToRingEquiv with
+      commutes' := fun r => congrArg (fun φ : Γ(X, U.1) ⟶
+        Γ(Spec (X.residueField x), K.1) => φ r) (affineResidueFieldIso_comp U.2 p hKU) }
   let eT := (Algebra.TensorProduct.congr eK
-    (AlgEquiv.refl (R := Γ(X, U.val)) (A₁ := Γ(Y, V.val)))).trans
-    ((Algebra.IsPushout.equiv Γ(X, U.val) Γ(Spec (X.residueField x), K.val)
-      Γ(Y, V.val) Γ(f.fiber x, W.val)).restrictScalars Γ(X, U.val))
-  let : Algebra Γ(Y, V.val) (p.asIdeal.Fiber Γ(Y, V.val)) := Algebra.TensorProduct.rightAlgebra
+    (AlgEquiv.refl (R := Γ(X, U.1)) (A₁ := Γ(Y, V.1)))).trans
+    ((Algebra.IsPushout.equiv Γ(X, U.1) Γ(Spec (X.residueField x), K.1)
+      Γ(Y, V.1) Γ(f.fiber x, W.1)).restrictScalars Γ(X, U.1))
+  let : Algebra Γ(Y, V.1) (p.asIdeal.Fiber Γ(Y, V.1)) := Algebra.TensorProduct.rightAlgebra
   exact
     { eT.toRingEquiv with
       commutes' := fun r => by
-        change eT (1 ⊗ₜ[Γ(X, U.val)] r) = _
+        change eT (1 ⊗ₜ[Γ(X, U.1)] r) = _
         simp [eT, Algebra.TensorProduct.congr_apply, Algebra.IsPushout.equiv_tmul]
         rfl }
 
@@ -753,37 +757,37 @@ private theorem isInvertible_of_fiber_isInvertible
   let K : (Spec (X.residueField x)).affineOpens := ⟨⊤, isAffineOpen_top _⟩
   let W : (f.fiber x).affineOpens :=
     ⟨f.fiberι x ⁻¹ᵁ V, isAffineOpen_fiber_preimage f Ua Va hVU x hxU⟩
-  have hKU : K.val ≤ X.fromSpecResidueField x ⁻¹ᵁ U := top_le_preimage_fromSpecResidueField hxU
-  have hWK : W.val ≤ f.fiberToSpecResidueField x ⁻¹ᵁ K.val := by simp [K]
-  have hWV : W.val ≤ f.fiberι x ⁻¹ᵁ V := le_rfl
+  have hKU : K.1 ≤ X.fromSpecResidueField x ⁻¹ᵁ U := top_le_preimage_fromSpecResidueField hxU
+  have hWK : W.1 ≤ f.fiberToSpecResidueField x ⁻¹ᵁ K.1 := by simp [K]
+  have hWV : W.1 ≤ f.fiberι x ⁻¹ᵁ V := le_rfl
   let a := f.appLE U V hVU
   let b := (X.fromSpecResidueField x).appLE U K hKU
   let c := (f.fiberι x).appLE V W hWV
   let d := (f.fiberToSpecResidueField x).appLE K W hWK
-  have hWeq : W.val = f.fiberι x ⁻¹ᵁ V ⊓ f.fiberToSpecResidueField x ⁻¹ᵁ K.val := by
+  have hWeq : W.1 = f.fiberι x ⁻¹ᵁ V ⊓ f.fiberToSpecResidueField x ⁻¹ᵁ K.1 := by
     simp [W, K]
   have hpush : IsPushout a b c d := isPushout_appLE_of_isPullback
     (IsPullback.of_hasPullback f (X.fromSpecResidueField x)) hU hV hVU
     (isAffineOpen_top _) hKU hWeq
-  let : Algebra Γ(X, U) Γ(Spec (X.residueField x), K.val) := b.hom.toAlgebra
-  let : Algebra Γ(Y, V) Γ(f.fiber x, W.val) := c.hom.toAlgebra
-  let : Algebra Γ(Spec (X.residueField x), K.val) Γ(f.fiber x, W.val) := d.hom.toAlgebra
-  let : Algebra Γ(X, U) Γ(f.fiber x, W.val) := (c.hom.comp a.hom).toAlgebra
-  have : IsScalarTower Γ(X, U) Γ(Y, V) Γ(f.fiber x, W.val) :=
+  let : Algebra Γ(X, U) Γ(Spec (X.residueField x), K.1) := b.hom.toAlgebra
+  let : Algebra Γ(Y, V) Γ(f.fiber x, W.1) := c.hom.toAlgebra
+  let : Algebra Γ(Spec (X.residueField x), K.1) Γ(f.fiber x, W.1) := d.hom.toAlgebra
+  let : Algebra Γ(X, U) Γ(f.fiber x, W.1) := (c.hom.comp a.hom).toAlgebra
+  have : IsScalarTower Γ(X, U) Γ(Y, V) Γ(f.fiber x, W.1) :=
     IsScalarTower.of_algebraMap_eq' rfl
-  have : IsScalarTower Γ(X, U) Γ(Spec (X.residueField x), K.val) Γ(f.fiber x, W.val) :=
+  have : IsScalarTower Γ(X, U) Γ(Spec (X.residueField x), K.1) Γ(f.fiber x, W.1) :=
     IsScalarTower.of_algebraMap_eq' (congrArg CommRingCat.Hom.hom hpush.w)
-  have : Algebra.IsPushout Γ(X, U) Γ(Spec (X.residueField x), K.val) Γ(Y, V)
-      Γ(f.fiber x, W.val) := CommRingCat.isPushout_iff_isPushout.mp hpush.flip
+  have : Algebra.IsPushout Γ(X, U) Γ(Spec (X.residueField x), K.1) Γ(Y, V)
+      Γ(f.fiber x, W.1) := CommRingCat.isPushout_iff_isPushout.mp hpush.flip
   have := IsLocallyNoetherian.component_noetherian K
   have := IsLocallyNoetherian.component_noetherian W
   have := hE x
   obtain ⟨G⟩ := nonempty_relativeDualizingChartFactorization
     (f.fiberToSpecResidueField x) K W hWK
-  have : Module.Invertible Γ(f.fiber x, W.val) (dualizingModule G) :=
+  have : Module.Invertible Γ(f.fiber x, W.1) (dualizingModule G) :=
     module_invertible_dualizingModule (E x) K W hWK G
-  have : Module.Invertible Γ(f.fiber x, W.val)
-      (Γ(f.fiber x, W.val) ⊗[Γ(Y, V)] dualizingModule F) :=
+  have : Module.Invertible Γ(f.fiber x, W.1)
+      (Γ(f.fiber x, W.1) ⊗[Γ(Y, V)] dualizingModule F) :=
     (dualizingModule_invertible_iff_baseChange_of_isPushout F G).mp inferInstance
   let : Algebra Γ(Y, V) (p.asIdeal.Fiber Γ(Y, V)) := Algebra.TensorProduct.rightAlgebra
   let eB := algEquivFiberSections f Ua Va hVU p

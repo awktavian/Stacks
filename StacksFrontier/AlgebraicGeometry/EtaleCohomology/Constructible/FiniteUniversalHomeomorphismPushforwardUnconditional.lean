@@ -6,11 +6,15 @@ public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.Sweep.EtaleStalkF
 public import StacksFrontier.AlgebraicGeometry.FiniteLocallyFreeRank.LocalAtTarget
 public import StacksFrontier.AlgebraicGeometry.Topologies.BigEtale.SmallEtaleFunctoriality
 public import StacksFrontier.AlgebraicGeometry.Topologies.Etale
-public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.Constructible.FiniteUniversalHomeomorphismPushforward
-import all StacksFrontier.AlgebraicGeometry.EtaleCohomology.Constructible.FiniteUniversalHomeomorphismPushforward
+public import
+  StacksFrontier.AlgebraicGeometry.EtaleCohomology.Constructible.FiniteUniversalHomeomorphismPushforward
+import all
+  StacksFrontier.AlgebraicGeometry.EtaleCohomology.Constructible.FiniteUniversalHomeomorphismPushforward
 
-public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.Constructible.FiniteEtalePushforwardConstructible
-public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.Constructible.FiniteEtalePushforwardConstructibleUnconditional
+public import
+  StacksFrontier.AlgebraicGeometry.EtaleCohomology.Constructible.FiniteEtalePushforwardConstructible
+public import
+  StacksFrontier.AlgebraicGeometry.EtaleCohomology.Constructible.FiniteEtalePushforwardConstructibleUnconditional
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.FinitePushforwardBaseChange
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.FinitePushforwardBaseChangeUnconditional
 public import StacksFrontier.AlgebraicGeometry.Topologies.EtaleUniversalHomeomorphism
@@ -48,15 +52,15 @@ variable (B : BigEtaleSite.{u}) {T S : B.Scheme} (p : T ⟶ S)
 of sets on `Y_étale`. If `f⁻¹α` is an isomorphism then so is `α`. -/
 public theorem isIso_of_isIso_smallInverseImage_of_surjective {X Y : B.Scheme} (f : X ⟶ Y)
     (hf : Function.Surjective (B.inclusion.map f).base)
-    {F G : Sheaf (SmallEtale.topology B Y.obj Y.property) (Type (u + 1))} (α : F ⟶ G)
+    {F G : Sheaf (SmallEtale.topology B Y.1 Y.property) (Type (u + 1))} (α : F ⟶ G)
     [IsIso ((B.smallInverseImage f (Type (u + 1))).map α)] : IsIso α := by
-  refine isIso_of_bijective_etaleStalkMap_univ.{u, 0} B Y.obj Y.property α fun s => ?_
+  refine isIso_of_bijective_etaleStalkMap_univ.{u, 0} B Y.1 Y.property α fun s => ?_
   obtain ⟨x, hx⟩ := exists_geometricPoint_map_hom_base_eq_of_surjective (B.inclusion.map f) hf s
   rw [← isIso_iff_bijective]
   refine (NatIso.isIso_map_iff (Functor.isoWhiskerLeft (sheafToPresheaf _ _)
-    (etaleStalkPresheafFunctorIsoOfEqBase B Y.obj Y.property hx (Type (u + 1)))) α).1 ?_
+    (etaleStalkPresheafFunctorIsoOfEqBase B Y.1 Y.property hx (Type (u + 1)))) α).1 ?_
   refine (NatIso.isIso_map_iff (smallEtalePullbackStalkIsoUniv.{u, 0} B f x) α).1 ?_
-  change IsIso ((etaleStalkFunctor.{u, u + 1} B X.obj X.property x).map
+  show IsIso ((etaleStalkFunctor.{u, u + 1} B X.1 X.property x).map
     ((B.smallInverseImage f (Type (u + 1))).map α))
   infer_instance
 
@@ -65,7 +69,7 @@ public theorem isIso_of_isIso_smallInverseImage_of_surjective {X Y : B.Scheme} (
 `𝒢` be a sheaf of sets on the small étale site of `S`. Then `𝒢 ⟶ p_*p⁻¹𝒢` is an isomorphism. -/
 public theorem isIso_unit_smallPullbackAdjunction_of_universalHomeomorphism
     [IsFinite (B.inclusion.map p)] [UniversalHomeomorphism (B.inclusion.map p)]
-    (G : Sheaf (SmallEtale.topology B S.obj S.property) (Type (u + 1))) :
+    (G : Sheaf (SmallEtale.topology B S.1 S.property) (Type (u + 1))) :
     IsIso ((B.smallPullbackAdjunction p (Type (u + 1))).unit.app G) := by
   have := isIso_counit_smallPullbackAdjunction_of_universalHomeomorphism B p
     ((B.smallInverseImage p (Type (u + 1))).obj G)

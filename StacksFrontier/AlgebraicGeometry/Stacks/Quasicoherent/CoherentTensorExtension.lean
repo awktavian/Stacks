@@ -66,6 +66,9 @@ categories whose functor is braided monoidal.
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory Functor.LaxMonoidal
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 universe u w w'
 
 namespace CategoryTheory.ObjectProperty
@@ -131,9 +134,9 @@ identity on underlying modules. -/
 def coherentQuasicoherentEquivalence :
     Coh.{u, u, w} B S hS 𝒳 ≌ (coherentQuasicoherent B S hS 𝒳).FullSubcategory where
   functor := (coherentQuasicoherent B S hS 𝒳).lift (coherentLocalizedInclusion B S hS 𝒳)
-    fun M ↦ M.property
+    fun M ↦ M.2
   inverse :=
-    { obj M := ⟨M.obj.obj, M.property⟩
+    { obj M := ⟨M.obj.obj, M.2⟩
       map f := ObjectProperty.homMk f.hom.hom }
   unitIso := Iso.refl _
   counitIso := Iso.refl _
@@ -151,7 +154,7 @@ modules induced by the localized structure (I): it is the lift of the braided mo
 @[instance_reducible]
 def coherentQuasicoherentEquivalenceBraided [(coherentQuasicoherent B S hS 𝒳).IsMonoidal] :
     (coherentQuasicoherentEquivalence B S hS 𝒳).functor.Braided :=
-  { ObjectProperty.liftMonoidal _ (coherentLocalizedInclusion B S hS 𝒳) (fun M ↦ M.property),
+  { ObjectProperty.liftMonoidal _ (coherentLocalizedInclusion B S hS 𝒳) (fun M ↦ M.2),
     ObjectProperty.liftLaxBraided _ _ _ with }
 
 /-- The functor of `AlgebraicGeometry.Stack.AlgebraicStacks.coherentQuasicoherentEquivalence` is

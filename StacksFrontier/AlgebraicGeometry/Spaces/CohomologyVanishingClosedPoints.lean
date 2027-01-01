@@ -159,7 +159,7 @@ variable (T' : CohomologyVanishingSituation.{u, u}) (hterminal : IsTerminal T'.b
     [IsAffine ((BigFppfOver.toScheme T'.site T'.base T'.containsBase).obj V)]
     (e : Γ((BigFppfOver.toScheme T'.site T'.base T'.containsBase).obj V, ⊤) ≃+*
       _root_.AlgebraicGeometry.Space.globalFunctions T'.site T'.base T'.containsBase
-        T'.space.obj)
+        T'.space.1)
 
 /-- **The canonical morphism to `Spec A` separates the closed points of `|X|`.** In the
 situation of Stacks 07UY, two distinct closed points of `|X|` have distinct images in `Spec A`
@@ -188,25 +188,25 @@ field-valued point of X is left implicit there. IsTerminal T'.base, the affine o
 the isomorphism e are inherited from the signature of toSpecGlobalFunctions, as for \
 the neighbouring Stacks 07V5"]
 theorem pointsToScheme_pointsMap_toSpecGlobalFunctions_ne_of_isClosed_of_ne
-    {x y : points T'.site T'.base T'.containsBase T'.space.obj}
-    (hx : IsClosed ({x} : Set (points T'.site T'.base T'.containsBase T'.space.obj)))
-    (hy : IsClosed ({y} : Set (points T'.site T'.base T'.containsBase T'.space.obj)))
+    {x y : points T'.site T'.base T'.containsBase T'.space.1}
+    (hx : IsClosed ({x} : Set (points T'.site T'.base T'.containsBase T'.space.1)))
+    (hy : IsClosed ({y} : Set (points T'.site T'.base T'.containsBase T'.space.1)))
     (hxy : x ≠ y) :
     pointsToScheme T'.site T'.base T'.containsBase V
-        (pointsMap T'.site T'.base T'.containsBase T'.space.obj
+        (pointsMap T'.site T'.base T'.containsBase T'.space.1
           (toSpecGlobalFunctions T' hterminal V e).hom x) ≠
       pointsToScheme T'.site T'.base T'.containsBase V
-        (pointsMap T'.site T'.base T'.containsBase T'.space.obj
+        (pointsMap T'.site T'.base T'.containsBase T'.space.1
           (toSpecGlobalFunctions T' hterminal V e).hom y) := by
   intro heq
   obtain ⟨a, ha₀, ha₁⟩ :=
     exists_subset_compl_sectionSupport_of_disjoint T' hx hy (Set.disjoint_singleton.2 hxy)
-  have hdict : ∀ (z : points T'.site T'.base T'.containsBase T'.space.obj)
+  have hdict : ∀ (z : points T'.site T'.base T'.containsBase T'.space.1)
       (σ : Γ((BigFppfOver.toScheme T'.site T'.base T'.containsBase).obj V, ⊤)),
       (z ∈ _root_.AlgebraicGeometry.Space.sectionSupport T'.site T'.base T'.containsBase
-          T'.space.obj (e σ) ↔
+          T'.space.1 (e σ) ↔
         pointsToScheme T'.site T'.base T'.containsBase V
-            (pointsMap T'.site T'.base T'.containsBase T'.space.obj
+            (pointsMap T'.site T'.base T'.containsBase T'.space.1
               (toSpecGlobalFunctions T' hterminal V e).hom z) ∈
           ((BigFppfOver.toScheme T'.site T'.base T'.containsBase).obj V).basicOpen σ) := by
     intro z σ
@@ -215,25 +215,25 @@ theorem pointsToScheme_pointsMap_toSpecGlobalFunctions_ne_of_isClosed_of_ne
       congrArg
         (fun φ : Γ((BigFppfOver.toScheme T'.site T'.base T'.containsBase).obj V, ⊤) →+*
             _root_.AlgebraicGeometry.Space.globalFunctions T'.site T'.base T'.containsBase
-              T'.space.obj => φ σ)
+              T'.space.1 => φ σ)
         (pullbackToGlobalFunctions_toSpecGlobalFunctions T' hterminal V e)
     exact (Iff.of_eq (congrArg (fun c => z ∈ _root_.AlgebraicGeometry.Space.sectionSupport
-          T'.site T'.base T'.containsBase T'.space.obj c) hfun)).symm.trans
+          T'.site T'.base T'.containsBase T'.space.1 c) hfun)).symm.trans
       (mem_sectionSupport_pullbackToGlobalFunctions_iff T'.site T'.base T'.containsBase
         T'.space V (toSpecGlobalFunctions T' hterminal V e) σ z)
-  have hnot : ∀ (z : points T'.site T'.base T'.containsBase T'.space.obj)
+  have hnot : ∀ (z : points T'.site T'.base T'.containsBase T'.space.1)
       (σ : Γ((BigFppfOver.toScheme T'.site T'.base T'.containsBase).obj V, ⊤)) (b),
       e σ = b → z ∉ _root_.AlgebraicGeometry.Space.sectionSupport T'.site T'.base
-          T'.containsBase T'.space.obj b →
+          T'.containsBase T'.space.1 b →
         pointsToScheme T'.site T'.base T'.containsBase V
-            (pointsMap T'.site T'.base T'.containsBase T'.space.obj
+            (pointsMap T'.site T'.base T'.containsBase T'.space.1
               (toSpecGlobalFunctions T' hterminal V e).hom z) ∉
           ((BigFppfOver.toScheme T'.site T'.base T'.containsBase).obj V).basicOpen σ :=
     fun z σ b hb hz hmem => hz (hb ▸ (hdict z σ).2 hmem)
   rcases Scheme.mem_basicOpen_or_mem_basicOpen_sub_one
       ((BigFppfOver.toScheme T'.site T'.base T'.containsBase).obj V) (e.symm a)
       (pointsToScheme T'.site T'.base T'.containsBase V
-        (pointsMap T'.site T'.base T'.containsBase T'.space.obj
+        (pointsMap T'.site T'.base T'.containsBase T'.space.1
           (toSpecGlobalFunctions T' hterminal V e).hom x)) with h | h
   · exact hnot x _ _ (e.apply_symm_apply a) (ha₀ rfl) h
   · exact hnot y _ _ (by rw [map_sub, map_one, e.apply_symm_apply]) (ha₁ rfl) (heq ▸ h)

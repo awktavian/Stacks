@@ -129,7 +129,7 @@ theorem isThickening_specMap_of_surjective {R T : Type u} [CommRing R] [CommRing
     (hker : ∀ x ∈ RingHom.ker f, IsNilpotent x) :
     Stacks.Thickenings.IsThickening (Spec.map (CommRingCat.ofHom f)) := by
   refine ⟨IsClosedImmersion.spec_of_surjective _ hf, ?_⟩
-  change Function.Surjective (PrimeSpectrum.comap f)
+  show Function.Surjective (PrimeSpectrum.comap f)
   have h₁ := PrimeSpectrum.isClosedEmbedding_comap_of_surjective _ _ hf
   have h₂ : DenseRange (PrimeSpectrum.comap f) :=
     (PrimeSpectrum.denseRange_comap_iff_ker_le_nilRadical f).mpr
@@ -196,7 +196,7 @@ def kernelShortComplex (t : DeformationSituation B S hS a) :
         (ModuleCat.restrictScalars t.hom.ringMap).obj (ModuleCat.of a.carrier a.carrier)) <| by
     ext z
     change t.hom.ringMap (t.kernelVal z) = 0
-    exact RingHom.mem_ker.mp z.property
+    exact RingHom.mem_ker.mp z.2
 
 /-- The first term of `kernelShortComplex` is the kernel, with scalars restricted along
 `A' → A`. -/
@@ -222,9 +222,9 @@ theorem kernelShortComplex_shortExact (t : DeformationSituation B S hS a) :
     (kernelShortComplex t).ShortExact :=
   ModuleCat.shortComplex_shortExact _
     (fun y => by
-      change t.hom.ringMap y = 0 ↔ y ∈ Set.range t.kernelVal
+      show t.hom.ringMap y = 0 ↔ y ∈ Set.range t.kernelVal
       exact ⟨fun hy => ⟨⟨y, RingHom.mem_ker.mpr hy⟩, rfl⟩,
-        fun ⟨z, hz⟩ => hz ▸ RingHom.mem_ker.mp z.property⟩)
+        fun ⟨z, hz⟩ => hz ▸ RingHom.mem_ker.mp z.2⟩)
     (fun _ _ h => Subtype.val_injective h) t.surjective
 
 end Thickening
@@ -305,11 +305,9 @@ while the projection formula and the unitors are stated for its uncurried bifunc
 `Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor ⟨_, _⟩)`. The two are
 definitionally equal, but the kernel pays tens of seconds for the comparison, and pays it again
 at every place where a term in one spelling is checked against a type in the other. The
-comparison is therefore made once, in `tensorSheafFunctor_eq_comp`; the unitor is read in the
-bifunctor spelling in `eqToHom_comp_tensorSheafFunctorObjSelf_hom` through
-`tensorSheafFunctorObjSelf_hom` (not by `rfl`: the unitor takes its counit from the sealed
-sheafification). Everything after them is stated with explicit `eqToHom` transports, so that
-every later check is syntactic. -/
+comparison is therefore made exactly twice, in `tensorSheafFunctor_eq_comp` and
+`eqToHom_comp_tensorSheafFunctorObjSelf_hom`; everything after them is stated with explicit
+`eqToHom` transports, so that every later check is syntactic. -/
 
 section Spelling
 
@@ -357,8 +355,7 @@ theorem eqToHom_comp_tensorSheafFunctorObjSelf_hom :
             ⟨(X.toRingedSpace).presheaf, (X.toRingedSpace).IsSheaf⟩)).map
           ((modulePullbackObjUnitIso π.toLRSHom.toShHom).hom ×ₘ 𝟙 F) ≫
         (tensorSheafUnitLeftIso X.toRingedSpace F).hom :=
-  (congrArg (· ≫ _) (eqToHom_tensorSheafFunctor_obj_eq_symm π F _)).trans
-    ((Category.id_comp _).trans (tensorSheafFunctorObjSelf_hom π F))
+  rfl
 
 end Spelling
 
@@ -456,9 +453,9 @@ theorem pushforwardTensorSheafIsoGen_hom_naturality [IsClosedImmersion i]
       (pushforwardTensorSheafIsoGen φ π' π i hsq F' F e M).hom ≫
         (Scheme.Modules.pushforward i).map ((tensorSheafFunctor π F).map f) := by
   exact tensorChain_naturality
-    (Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
+    (Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor
       ⟨X'.toRingedSpace.presheaf, X'.toRingedSpace.IsSheaf⟩))
-    (Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
+    (Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor
       ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩))
     (Scheme.Modules.pushforward i)
     ((Scheme.Modules.pullback π').map
@@ -783,7 +780,7 @@ theorem tensorSheafFunctorObjSelf_inv_eq {R : CommRingCat.{u}} {Y : Scheme.{u}}
           ((modulePullbackObjUnitIso ρ.toLRSHom.toShHom).inv ×ₘ 𝟙 G) ≫
         eqToHom (tensorSheafFunctor_obj_eq ρ G (ModuleCat.of R R)).symm :=
   iso_inv_eq_of_eqToHom_comp
-    (Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
+    (Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor
       ⟨(Y.toRingedSpace).presheaf, (Y.toRingedSpace).IsSheaf⟩))
     (tensorSheafFunctorObjSelf ρ G)
     (modulePullbackObjUnitIso ρ.toLRSHom.toShHom) (tensorSheafUnitLeftIso Y.toRingedSpace G)
@@ -804,9 +801,9 @@ theorem thirdMap_eq [IsClosedImmersion i] :
       (Scheme.Modules.pullbackPushforwardAdjunction i).unit.app F' ≫
         (Scheme.Modules.pushforward i).map e.hom :=
   (comp_eq_of_thirdMap_factors
-      (Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
+      (Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor
         ⟨(X'.toRingedSpace).presheaf, (X'.toRingedSpace).IsSheaf⟩))
-      (Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
+      (Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor
         ⟨(X.toRingedSpace).presheaf, (X.toRingedSpace).IsSheaf⟩))
       (Scheme.Modules.pushforward i) _ _ _ _ _ _ _ _ _ e.hom _ _ _ _ _ _ _
       ((eqToHom_trans _ _).trans (eqToHom_refl _ _))

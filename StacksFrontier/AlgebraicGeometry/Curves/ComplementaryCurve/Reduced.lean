@@ -3,7 +3,6 @@ module
 public import Mathlib.AlgebraicGeometry.Morphisms.Integral
 public import Mathlib.RingTheory.AdicCompletion.Noetherian
 public import Mathlib.RingTheory.LocalProperties.Reduced
-public import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
 public import StacksFrontier.AlgebraicGeometry.Curves.IsNode
 public import StacksFrontier.AlgebraicGeometry.Properties.Normal
 public import StacksFrontier.AlgebraicGeometry.Properties.Regular
@@ -171,7 +170,7 @@ theorem isReduced_of_isReduced_stalk_closedPoints (X : Scheme.{u}) [JacobsonSpac
       change Y.isoSpec.hom z = (⟨J, hJ.isPrime⟩ : PrimeSpectrum R) at hz
       exact Y.isoSpec.hom.homeomorph.injective (hz.trans hback.symm)
     have hfy : IsClosed ({f.base y} : Set X) := by
-      change y ∈ f.base ⁻¹' closedPoints X
+      show y ∈ f.base ⁻¹' closedPoints X
       rwa [f.isOpenEmbedding.preimage_closedPoints]
     have : IsReduced (X.presheaf.stalk (f.base y)) := h (f.base y) hfy
     have : IsReduced (Y.presheaf.stalk y) :=

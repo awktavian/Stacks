@@ -53,8 +53,7 @@ result above is its instantiation; the morphism of subspaces occurs in the type 
 `AlgebraicGeometry.Space.conormalModuleEtaleRestrictionCanonicalIso_hom_eq_of_eq`.
 
 **The second of those two, and the composition law it feeds, are not here, and the reason is
-elaboration cost.**  Each of the three instantiations — the congruence, the transported equation,
-and the
+elaboration cost.**  Each of the three instantiations — the congruence, the transported equation, and the
 composition law — elaborates in about 3 s when its type is *inferred*, and the three of them in
 one declaration exhaust the 200 000-heartbeat budget, failing inside the third.  Splitting them
 into declarations of their own does not help as long as the declaration's statement is an
@@ -101,18 +100,18 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 variable {X' : AlgebraicSpaces B S hS}
-variable (Z : ClosedSubspaces B S hS X'.obj) (U' V' : SmallEtale B S hS X'.obj) (m : V' ⟶ U')
+variable (Z : ClosedSubspaces B S hS X'.1) (U' V' : SmallEtale B S hS X'.1) (m : V' ⟶ U')
     {T T₂ : BigFppfOver B S hS}
-    (incl : T ⟶ (SmallEtale.toOver B S hS X'.obj).obj U')
+    (incl : T ⟶ (SmallEtale.toOver B S hS X'.1).obj U')
     (hincl : AlgebraicGeometry.IsClosedImmersion ((BigFppfOver.toScheme B S hS).map incl))
-    (c : yoneda.obj T ⟶ Z.val.toFunctor)
-    (hpb : IsPullback (yoneda.map incl) c U'.obj.hom Z.val.ι)
-    (incl₂ : T₂ ⟶ (SmallEtale.toOver B S hS X'.obj).obj V')
+    (c : yoneda.obj T ⟶ Z.1.toFunctor)
+    (hpb : IsPullback (yoneda.map incl) c U'.1.hom Z.1.ι)
+    (incl₂ : T₂ ⟶ (SmallEtale.toOver B S hS X'.1).obj V')
     (hincl₂ : AlgebraicGeometry.IsClosedImmersion ((BigFppfOver.toScheme B S hS).map incl₂))
-    (c₂ : yoneda.obj T₂ ⟶ Z.val.toFunctor)
-    (hpb₂ : IsPullback (yoneda.map incl₂) c₂ V'.obj.hom Z.val.ι)
+    (c₂ : yoneda.obj T₂ ⟶ Z.1.toFunctor)
+    (hpb₂ : IsPullback (yoneda.map incl₂) c₂ V'.1.hom Z.1.ι)
     (σ : T₂ ⟶ T)
-    (hσ : σ ≫ incl = incl₂ ≫ (SmallEtale.toOver B S hS X'.obj).map m)
+    (hσ : σ ≫ incl = incl₂ ≫ (SmallEtale.toOver B S hS X'.1).map m)
     (hσc : yoneda.map σ ≫ c = c₂)
 
 include hpb₂ in
@@ -132,9 +131,9 @@ include hpb₂ in
 /-- The cartesian square of the smaller presented chart, read over the **composite** étale
 morphism `chartMap ≫ chartToSpace`. -/
 theorem isPullback_presentedSubspaceRangeMap_comp :
-    IsPullback (closedSubspaceRange B S hS incl₂ hincl₂).val.ι
+    IsPullback (closedSubspaceRange B S hS incl₂ hincl₂).1.ι
       (presentedSubspaceRangeMap B S hS Z V' incl₂ hincl₂ c₂).hom
-      (chartMap B S hS X' m ≫ chartToSpace B S hS X' U').hom Z.val.ι := by
+      (chartMap B S hS X' m ≫ chartToSpace B S hS X' U').hom Z.1.ι := by
   rw [chartMap_comp_chartToSpace]
   exact isPullback_presentedSubspaceRangeMap B S hS Z V' incl₂ hincl₂ c₂ hpb₂
 
@@ -172,10 +171,10 @@ stages' cartesian squares horizontally obliges the elaborator to identify
 `(f ≫ f').hom` with `f.hom ≫ f'.hom` underneath the pasted square's implicit objects — a `whnf`
 timeout at 200 000 heartbeats. -/
 theorem isPullback_presentedRangeMap_comp :
-    IsPullback (closedSubspaceRange B S hS incl₂ hincl₂).val.ι
+    IsPullback (closedSubspaceRange B S hS incl₂ hincl₂).1.ι
       (presentedRangeMap B S hS U' V' incl hincl incl₂ hincl₂ σ ≫
         presentedSubspaceRangeMap B S hS Z U' incl hincl c).hom
-      (chartMap B S hS X' m ≫ chartToSpace B S hS X' U').hom Z.val.ι := by
+      (chartMap B S hS X' m ≫ chartToSpace B S hS X' U').hom Z.1.ι := by
   rw [← congrArg (fun t => t.hom)
     (presentedSubspaceRangeMap_comp B S hS Z U' V' incl hincl c incl₂ hincl₂ c₂ σ hσc)]
   exact isPullback_presentedSubspaceRangeMap_comp B S hS Z U' V' m incl₂ hincl₂ c₂ hpb₂
@@ -214,8 +213,17 @@ theorem conormalModuleEtaleRestrictionCanonicalIso_chartMap_comp_chartToSpace :
         (isPullback_presentedSubspaceRangeMap_comp B S hS Z U' V' m incl₂ hincl₂ c₂ hpb₂)
         (isEtale_comp B S hS (isEtale_chartMap B S hS X' m)
           (isEtale_chartToSpace B S hS X' U')) :=
-  conormalModuleEtaleRestrictionCanonicalIso_congr B S hS _ _ _
-    (chartMap_comp_chartToSpace B S hS X' m).symm _ _ _ _ _ _
+  conormalModuleEtaleRestrictionCanonicalIso_congr B S hS
+    (closedSubspaceRange B S hS incl₂ hincl₂) Z
+    (presentedSubspaceRangeMap B S hS Z V' incl₂ hincl₂ c₂)
+    (chartMap_comp_chartToSpace B S hS X' m).symm
+    (presentedSubspaceRangeMap_square B S hS Z V' incl₂ hincl₂ c₂ hpb₂)
+    (isPullback_presentedSubspaceRangeMap B S hS Z V' incl₂ hincl₂ c₂ hpb₂)
+    (isEtale_chartToSpace B S hS X' V')
+    (presentedSubspaceRangeMap_square_comp B S hS Z U' V' m incl₂ hincl₂ c₂ hpb₂)
+    (isPullback_presentedSubspaceRangeMap_comp B S hS Z U' V' m incl₂ hincl₂ c₂ hpb₂)
+    (isEtale_comp B S hS (isEtale_chartMap B S hS X' m)
+      (isEtale_chartToSpace B S hS X' U'))
 
 end Law
 

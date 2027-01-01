@@ -120,7 +120,7 @@ namespace Stacks.Algebraization
 being a subspace of the spectrum of a Noetherian ring. -/
 public theorem noetherianSpace_puncturedSpectrum (A : Type u) [CommRing A] [IsLocalRing A]
     [IsNoetherianRing A] : NoetherianSpace (Stacks.Divisors.puncturedSpectrum A).toScheme :=
-  NoetherianSpace.set ((Stacks.Divisors.puncturedSpectrum A).carrier : Set (PrimeSpectrum A))
+  NoetherianSpace.set ((Stacks.Divisors.puncturedSpectrum A).1 : Set (PrimeSpectrum A))
 
 /-! ### The dimension drop for the supports of two coherent triples -/
 

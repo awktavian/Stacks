@@ -90,12 +90,6 @@ tree states it, and nothing below assumes it: no result here carries a hypothesi
 * [Stacks Project, Tag 08HB](https://stacks.math.columbia.edu/tag/08HB)
 -/
 
-attribute [local instance]
-  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_smallEtaleRingedToposHomComp
-attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtale_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -139,7 +133,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 algebraic spaces: the underived functor whose total left derived functor is
 `AlgebraicGeometry.Space.smallEtaleDerivedModulePullback`. -/
 abbrev toposPullbackModules (a : X ⟶ Y) :
-    Modules.{u, u} B S hS Y.obj Y.property ⥤ Modules.{u, u} B S hS X.obj X.property :=
+    Modules.{u, u} B S hS Y.1 Y.2 ⥤ Modules.{u, u} B S hS X.1 X.2 :=
   Stacks.Sheaves.RingedToposModules.RingedToposHom.pullbackModules
     (X := smallEtaleRingedTopos B S hS X) (Y := smallEtaleRingedTopos B S hS Y)
     (smallEtaleRingedToposHom B S hS a).toModulesHom
@@ -148,11 +142,9 @@ abbrev toposPullbackModules (a : X ⟶ Y) :
 `AlgebraicGeometry.RingedToposHom.pullbackModules_additive`, restated at the spelling of
 `AlgebraicGeometry.Space.toposPullbackModules`: instance resolution matches up to reducible
 transparency and does not cross the two spellings of the category of `𝒪`-modules on its own. -/
-theorem additive_toposPullbackModules (a : X ⟶ Y) :
+instance additive_toposPullbackModules (a : X ⟶ Y) :
     (toposPullbackModules B S hS a).Additive :=
   RingedToposHom.pullbackModules_additive (smallEtaleRingedToposHom B S hS a)
-
-attribute [local instance] AlgebraicGeometry.Space.additive_toposPullbackModules
 
 /-- **The comparison of Stacks 03LW in the spelling the derived pullback is derived from**: the
 pullback of modules of the morphism of small étale ringed topoi of an étale morphism is étale
@@ -173,7 +165,7 @@ isomorphism, since a morphism into a left derived functor is determined by its r
 `DerivedCategory.Qh`. -/
 theorem smallEtaleDerivedModulePullbackIsoEtale_hom_app_Qh (a : X ⟶ Y)
     (ha : IsEtale B S hS a.hom)
-    (K : HomotopyCategory (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ)) :
+    (K : HomotopyCategory (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ)) :
     (smallEtaleDerivedModulePullbackIsoEtale B S hS a ha).hom.app
           (DerivedCategory.Qh.obj K) ≫
         (Stacks.Homology.mapDerivedCategoryComparisonOfIso
@@ -202,11 +194,9 @@ variable {Z : AlgebraicSpaces B S hS}
 /-- The pullback of modules along the composite of the two morphisms of small étale ringed topoi
 is additive, at the spelling `AlgebraicGeometry.Space.pullbackModulesCompTransport` is stated
 at. -/
-theorem additive_toposPullbackModulesComp (h : X ⟶ Y) (g : Y ⟶ Z) :
+instance additive_toposPullbackModulesComp (h : X ⟶ Y) (g : Y ⟶ Z) :
     ((smallEtaleRingedToposHomComp B S hS h g).toModulesHom.pullbackModules).Additive :=
   RingedToposHom.pullbackModules_additive (smallEtaleRingedToposHomComp B S hS h g)
-
-attribute [local instance] AlgebraicGeometry.Space.additive_toposPullbackModulesComp
 
 /-- **The universal property of the composition law of Stacks 0D6D for algebraic spaces, at a
 complex.**  The comparison `Lg^* ⋙ Lh^* ≅ L(h ≫ g)^*` of
@@ -223,7 +213,7 @@ own characterization
 namespace `Stacks.Cohomology.DerivedPullbackCompositionOfToposHom`) read at the morphisms of
 small étale ringed topoi of Stacks 03G8. -/
 theorem smallEtaleDerivedModulePullbackCompIso_hom_app_Qh (h : X ⟶ Y) (g : Y ⟶ Z)
-    (K : HomotopyCategory (Modules.{u, u} B S hS Z.obj Z.property) (ComplexShape.up ℤ)) :
+    (K : HomotopyCategory (Modules.{u, u} B S hS Z.1 Z.2) (ComplexShape.up ℤ)) :
     (smallEtaleDerivedModulePullbackCompIso B S hS h g).hom.app (DerivedCategory.Qh.obj K) ≫
         (smallEtaleDerivedModulePullbackComparison B S hS (h ≫ g)).app K =
       (smallEtaleDerivedModulePullback B S hS h).map
@@ -244,13 +234,11 @@ theorem smallEtaleDerivedModulePullbackCompIso_hom_app_Qh (h : X ⟶ Y) (g : Y �
 
 end Comp
 
-attribute [local instance] AlgebraicGeometry.Space.additive_toposPullbackModulesComp
-
 section Square
 
 variable {W : AlgebraicSpaces B S hS} {Ve : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.obj} {fV : Ve ⟶ W.obj}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
+  {Uo : Subfunctor W.1} {fV : Ve ⟶ W.1}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
 
 /-- **The comparison Stacks 08HB is stated with, through the open subspace, is the canonical
 degreewise descent of the underived comparison of Stacks 03LU.**  So its value at a complex is
@@ -258,12 +246,12 @@ computed by `CategoryTheory.Functor.mapDerivedCategoryCompIso_hom_app_Qh`, which
 comparison with the derived-pullback pseudofunctor needs. -/
 theorem edsDerivedRestrictCompOpen_eq_mapDerivedCategoryCompIso :
     edsDerivedRestrictCompOpen B S hS hsq =
-      Functor.mapDerivedCategoryCompIsoOfCompIso (edsFactorIsoOpen B S hS hsq) := by
+      Functor.mapDerivedCategoryCompIso (edsFactorIsoOpen B S hS hsq) := by
   rw [← edsDerivedRestrictCompOpen_eq]
   refine Iso.ext ?_
-  change (Functor.mapDerivedCategoryComp (edsRestrictOpen B S hS hsq)
+  show (Functor.mapDerivedCategoryComp (edsRestrictOpen B S hS hsq)
       (edsRestrictFst B S hS hsq)).inv ≫ _ = _
-  rw [Functor.mapDerivedCategoryComp_eq, Functor.mapDerivedCategoryCompIsoOfCompIso, Iso.trans_hom,
+  rw [Functor.mapDerivedCategoryComp_eq, Functor.mapDerivedCategoryCompIso, Iso.trans_hom,
     Iso.symm_hom, Stacks.DerivedCategoryComparisons.mapDerivedCategoryIsoOfNatIso_hom]
   rfl
 
@@ -271,12 +259,12 @@ theorem edsDerivedRestrictCompOpen_eq_mapDerivedCategoryCompIso :
 canonical degreewise descent of the underived comparison of Stacks 03LU.** -/
 theorem edsDerivedRestrictCompEtale_eq_mapDerivedCategoryCompIso :
     edsDerivedRestrictCompEtale B S hS hsq =
-      Functor.mapDerivedCategoryCompIsoOfCompIso (edsFactorIsoEtale B S hS hsq) := by
+      Functor.mapDerivedCategoryCompIso (edsFactorIsoEtale B S hS hsq) := by
   rw [← edsDerivedRestrictCompEtale_eq]
   refine Iso.ext ?_
-  change (Functor.mapDerivedCategoryComp (edsRestrictEtale B S hS hsq)
+  show (Functor.mapDerivedCategoryComp (edsRestrictEtale B S hS hsq)
       (edsRestrictSnd B S hS hsq)).inv ≫ _ = _
-  rw [Functor.mapDerivedCategoryComp_eq, Functor.mapDerivedCategoryCompIsoOfCompIso, Iso.trans_hom,
+  rw [Functor.mapDerivedCategoryComp_eq, Functor.mapDerivedCategoryCompIso, Iso.trans_hom,
     Iso.symm_hom, Stacks.DerivedCategoryComparisons.mapDerivedCategoryIsoOfNatIso_hom]
   rfl
 

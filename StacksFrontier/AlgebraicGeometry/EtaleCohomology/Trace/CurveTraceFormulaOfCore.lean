@@ -110,9 +110,6 @@ theorem cohomologicalTraceFormula_of_isZero_off_finite (W : Over (Spec (.of k)))
     rw [← hrange] at this
     exact Finite.of_injective_finite_range ι0.isClosedEmbedding.injective
   have : IsFinite (ι0 ≫ W.hom) := by
-    have : LocallyOfFiniteType ι0 := AlgebraicGeometry.instLocallyOfFiniteTypeOfIsClosedImmersion ι0
-    have : LocallyOfFiniteType W.hom := IsProper.toLocallyOfFiniteType
-    have : LocallyOfFiniteType (ι0 ≫ W.hom) := locallyOfFiniteType_comp ι0 W.hom
     have : LocallyQuasiFinite (ι0 ≫ W.hom) :=
       (locallyQuasiFinite_iff_finite_preimage_singleton).2 fun _ => Set.toFinite _
     exact IsFinite.of_isProper_of_locallyQuasiFinite _
@@ -123,7 +120,7 @@ theorem cohomologicalTraceFormula_of_isZero_off_finite (W : Over (Spec (.of k)))
   let O : W.left.Opens := ⟨Tᶜ, hTcl.isOpen_compl⟩
   have hij : Set.range O.ι = (Set.range i.left)ᶜ := by
     rw [Scheme.Opens.range_ι]
-    change Tᶜ = (Set.range ι0)ᶜ
+    show Tᶜ = (Set.range ι0)ᶜ
     rw [hrange]
   refine cohomologicalTraceFormula_of_isZero_restriction Λ kbar p q hcard i O.ι hij G hG
     (hz _ O.ι ?_)
@@ -219,21 +216,21 @@ theorem cohomologicalTraceFormula_extensionByZero_of_curveTraceCore_of_bounded
     let iO : Wo ⟶ Y := Over.homMk iW rfl
     have : IsClosedImmersion iO.left := inferInstanceAs (IsClosedImmersion iW)
     have hij : Set.range jU = (Set.range iO.left)ᶜ := by
-      change Set.range jU = (Set.range iW)ᶜ
+      show Set.range jU = (Set.range iW)ᶜ
       rw [hiW, compl_compl]
     refine cohomologicalTraceFormula_of_openClosed Λ kbar p q hcard iO jU hij D hD ?_ ?_
     · -- the open part: the core on the pieces, and no rational points on `U`
       have hK' := hasPerfectStalks_restriction Λ U.ι K hFs
       have hUrat : IsEmpty (rationalPoints (jU ≫ Y.hom)) := by
         refine ⟨fun x => ?_⟩
-        have hx2 : x.val ≫ U.ι ≫ J.immersion ≫ J.toBase = 𝟙 _ := by
-          simpa [jU, Y, Category.assoc] using x.property
-        have hy : (x.val ≫ U.ι).base default ∈ Set.range U.ι := ⟨_, rfl⟩
+        have hx2 : x.1 ≫ U.ι ≫ J.immersion ≫ J.toBase = 𝟙 _ := by
+          simpa [jU, Y, Category.assoc] using x.2
+        have hy : (x.1 ≫ U.ι).base default ∈ Set.range U.ι := ⟨_, rfl⟩
         rw [Scheme.Opens.range_ι] at hy
         obtain ⟨i, hi⟩ := Set.mem_iUnion.1 hy
         rw [← Scheme.Opens.range_ι] at hi
         obtain ⟨z, hz⟩ := hi
-        obtain ⟨g, hg⟩ := exists_lift_of_isPreimmersion (Z i).ι (x.val ≫ U.ι) z hz
+        obtain ⟨g, hg⟩ := exists_lift_of_isPreimmersion (Z i).ι (x.1 ≫ U.ι) z hz
         exact (hrat i).false ⟨g, by rw [← hJf, ← Category.assoc, hg, Category.assoc]; exact hx2⟩
       have hV : CompactSupportTraceVanishes Λ kbar p q hcard (U.ι ≫ f) (J.restrictOpen U.ι)
           ((etaleModuleRestriction.{u, 0} Λ U.ι).mapCochainComplexPlus.obj K) :=
@@ -322,9 +319,8 @@ theorem perfectDerivedTrace_canonicalCompactSupportFrobenius_eq_sum_of_cohomolog
         (compactSupportFrobeniusCohomology.{u, 0} Λ f J kbar K)),
       perfectDerivedTrace Λ ⟨_, hperf⟩ (DerivedCategory.Plus.ι.map
           (canonicalCompactSupportFrobenius.{u, 0} Λ f J kbar p q hcard K)) =
-        ∑ x : rationalPoints f, perfectDerivedTrace Λ ⟨_, hK (rationalGeometricPoint kbar x.val)⟩
-          (DerivedCategory.Q.map
-              (rationalPointStalkFrobenius.{u, 0} Λ kbar p q hcard x.val K)) := by
+        ∑ x : rationalPoints f, perfectDerivedTrace Λ ⟨_, hK (rationalGeometricPoint kbar x.1)⟩
+          (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, 0} Λ kbar p q hcard x.1 K)) := by
   obtain ⟨hp, ht⟩ := h
   have := finite_rationalPoints J.toBase
   have : Fintype (rationalPoints (Over.mk J.toBase).hom) :=
@@ -357,8 +353,8 @@ theorem perfectDerivedTrace_canonicalCompactSupportFrobenius_eq_sum_of_curveTrac
       perfectDerivedTrace Λ ⟨_, hperf⟩ (DerivedCategory.Plus.ι.map
           (canonicalCompactSupportFrobenius.{u, 0} Λ f J kbar p q hcard
             ⟨(CochainComplex.singleFunctor _ 0).obj F, CochainComplex.plus_singleFunctor_obj F⟩)) =
-        ∑ x : rationalPoints f, perfectDerivedTrace Λ ⟨_, hFs (rationalGeometricPoint kbar x.val)⟩
-          (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, 0} Λ kbar p q hcard x.val
+        ∑ x : rationalPoints f, perfectDerivedTrace Λ ⟨_, hFs (rationalGeometricPoint kbar x.1)⟩
+          (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, 0} Λ kbar p q hcard x.1
             ⟨(CochainComplex.singleFunctor _ 0).obj F, CochainComplex.plus_singleFunctor_obj F⟩)) :=
   perfectDerivedTrace_canonicalCompactSupportFrobenius_eq_sum_of_cohomologicalTraceFormula Λ kbar
     p q hcard f J _ hFs (cohomologicalTraceFormula_extensionByZero_of_curveTraceCore Λ kbar p q

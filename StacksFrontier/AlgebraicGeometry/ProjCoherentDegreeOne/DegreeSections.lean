@@ -72,6 +72,8 @@ universe u
 namespace Stacks.ProjCoherentDegreeOne
 
 attribute [local instance] MvPolynomial.gradedAlgebra
+attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable {A : Type u} {σ : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClass σ A]
   (𝒜 : ℕ → σ) [GradedRing 𝒜] [IsNoetherianRing (𝒜 0)] {m : ℕ} (x : Fin (m + 1 + 1) → A)
@@ -83,7 +85,7 @@ abbrev polyGrading (k : ℕ) : ℕ → Submodule (𝒜 0) (MvPolynomial (Fin (k 
 
 /-- The evaluation map `A₀[T₀, …, Tₙ] → A`, `Tⱼ ↦ xⱼ`, as a homomorphism of graded rings. -/
 abbrev evalHom : polyGrading 𝒜 (m + 1) →+*ᵍ 𝒜 :=
-  polyGradedHom 𝒜 (R := (𝒜 0)) (fun r => r.property) x hx
+  polyGradedHom 𝒜 (R := (𝒜 0)) (fun r => r.2) x hx
 
 include hgen
 
@@ -124,11 +126,10 @@ theorem epi_quotientMap : Epi (quotientMap 𝒜 x hx hgen) :=
   Stacks.AlgebraicGeometry.ClosedImmersionTFAE.epi_unitToPushforwardObjUnit_of_isClosedImmersion
     (projMap 𝒜 x hx hgen)
 
-omit hx in
 /-- **`Proj A` is locally Noetherian.** -/
 theorem isLocallyNoetherian_proj : IsLocallyNoetherian (AlgebraicGeometry.Proj 𝒜) :=
-  have := isNoetherianRing 𝒜 x hgen
-  have := isNoetherian_proj 𝒜 x hgen
+  have := isNoetherianRing 𝒜 x hx hgen
+  have := isNoetherian_proj 𝒜 x hx hgen
   inferInstance
 
 /-- **The direct image of the structure sheaf of `Proj A` is coherent on `ℙⁿ_{A₀}`**, by
@@ -137,7 +138,7 @@ theorem isCoherent_pushforward_unit :
     _root_.SheafOfModules.IsCoherent
       ((Scheme.Modules.pushforward (projMap 𝒜 x hx hgen)).obj
         (SheafOfModules.unit (AlgebraicGeometry.Proj 𝒜).ringCatSheaf)) :=
-  have := isLocallyNoetherian_proj 𝒜 x hgen
+  have := isLocallyNoetherian_proj 𝒜 x hx hgen
   have : _root_.SheafOfModules.IsCoherent
       (SheafOfModules.unit (AlgebraicGeometry.Proj 𝒜).ringCatSheaf) :=
     Stacks.AlgebraicGeometry.CoherentTFAE.isCoherent_unit (AlgebraicGeometry.Proj 𝒜)

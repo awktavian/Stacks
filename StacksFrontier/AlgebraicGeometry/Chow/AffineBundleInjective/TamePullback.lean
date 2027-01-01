@@ -169,7 +169,7 @@ theorem tameSymbol_map_eq_of_map_maximalIdeal [IsLocalHom φ]
           (ordInt D' ((Units.map (σ : K →* K') y : K'ˣ) : K') (Units.ne_zero _)) /
         ((Units.map (σ : K →* K') y : K'ˣ) : K') ^
           (ordInt D' ((Units.map (σ : K →* K') x : K'ˣ) : K') (Units.ne_zero _)) := by
-    change algebraMap D' K' (φ w) = σ x ^ ordInt D' (σ y) ((map_ne_zero σ).mpr y.ne_zero) /
+    show algebraMap D' K' (φ w) = σ x ^ ordInt D' (σ y) ((map_ne_zero σ).mpr y.ne_zero) /
       σ y ^ ordInt D' (σ x) ((map_ne_zero σ).mpr x.ne_zero)
     rw [hx, hy, ← hσ, hw, map_div₀, map_zpow₀, map_zpow₀]
   have h1 := tameSymbol_eq_negOnePow_mul_residue (A := D') (Units.map (σ : K →* K') x)
@@ -177,14 +177,14 @@ theorem tameSymbol_map_eq_of_map_maximalIdeal [IsLocalHom φ]
   have h2 := tameSymbol_eq_negOnePow_mul_residue (A := D) x y w hw
   apply Units.ext
   refine h1.trans ?_
-  change _ = ResidueField.map φ ((tameSymbol (K := K) hdim x y : (ResidueField D)ˣ) :
+  show _ = ResidueField.map φ ((tameSymbol (K := K) hdim x y : (ResidueField D)ˣ) :
     ResidueField D)
   rw [h2, map_mul, ResidueField.map_residue]
   congr 1
   have e : ordInt D' ((Units.map (σ : K →* K') x : K'ˣ) : K') (Units.ne_zero _) *
       ordInt D' ((Units.map (σ : K →* K') y : K'ˣ) : K') (Units.ne_zero _) =
       ordInt D (x : K) x.ne_zero * ordInt D (y : K) y.ne_zero := by
-    change ordInt D' (σ x) ((map_ne_zero σ).mpr x.ne_zero) *
+    show ordInt D' (σ x) ((map_ne_zero σ).mpr x.ne_zero) *
       ordInt D' (σ y) ((map_ne_zero σ).mpr y.ne_zero) = _
     rw [hx, hy]
   rw [e, Units.val_zpow_eq_zpow_val, Units.val_zpow_eq_zpow_val, map_zpow₀, Units.val_neg,
@@ -221,6 +221,7 @@ theorem milnorKTwoTameSymbol_milnorKTransport_of_map_maximalIdeal [IsDiscreteVal
     milnorKTwoTameSymbol (K := K') hdim' (milnorKTransport σ 2 α) =
       milnorKTransport (ResidueField.map φ) 1 (milnorKTwoTameSymbol (K := K) hdim α) := by
   induction α using milnorKTwo_induction with
+  | h0 => rw [map_zero, map_zero, map_zero, map_zero]
   | hsymb f g =>
       rw [milnorKTransport_milnorKTwoPureSymbol, milnorKTwoTameSymbol_pureSymbol,
         milnorKTwoTameSymbol_pureSymbol, milnorKTransport_symm_milnorKTheoryOneAddEquiv,
@@ -235,6 +236,7 @@ theorem milnorKTwoTameSymbol_milnorKTransport_eq_zero (σ : K →+* K')
     (α : MilnorKTheory K 2) :
     milnorKTwoTameSymbol (K := K') hdim' (milnorKTransport σ 2 α) = 0 := by
   induction α using milnorKTwo_induction with
+  | h0 => rw [map_zero, map_zero]
   | hsymb f g =>
       obtain ⟨u, hu⟩ := hσ f
       obtain ⟨v, hv⟩ := hσ g
@@ -521,7 +523,7 @@ theorem pointClosureMilnorBoundary_milnorKTransport
       (q.residueFieldMap x').hom.comp (pointClosureResidueFieldEquiv (q.base x)
         (specializes_iff_mem_closure.mp (hx.map q.continuous))).toRingHom :=
     RingHom.ext fun r ↦ pointClosureResidueFieldEquiv_map_pointClosureStalkHom q hx r
-  change milnorKOneTransport (pointClosureResidueFieldEquiv x (specializes_iff_mem_closure.mp hx))
+  show milnorKOneTransport (pointClosureResidueFieldEquiv x (specializes_iff_mem_closure.mp hx))
       (milnorKTwoTameSymbol hdimE (milnorKTransport (q.residueFieldMap x).hom 2 α)) =
     milnorKTransport (q.residueFieldMap x').hom 1 (milnorKOneTransport
       (pointClosureResidueFieldEquiv (q.base x)
@@ -596,51 +598,49 @@ include hbase hb in
 fibre over `q x'`** is the pullback of the contribution of `β` at `q x'`. -/
 theorem pointwiseMilnorBoundaryTerm_bundleChainPullback_of_mem (k : ℤ) (T : Set B)
     (θ : PointwiseKTwoGroup C sB k)
-    (hdvr : ∀ β : pointsOfDimension C sB (k + 2), θ.val β ≠ 0 → ∀ w ∈ T,
+    (hdvr : ∀ β : pointsOfDimension C sB (k + 2), θ.1 β ≠ 0 → ∀ w ∈ T,
       ∀ hw : (β : B) ⤳ w, relativeDimension C.dimensionFunction sB w = k + 1 →
-        IsDiscreteValuationRing ((integralComponentAt β.val).subscheme.presheaf.stalk
-          (pointClosurePoint β.val (specializes_iff_mem_closure.mp hw))))
+        IsDiscreteValuationRing ((integralComponentAt β.1).subscheme.presheaf.stalk
+          (pointClosurePoint β.1 (specializes_iff_mem_closure.mp hw))))
     (x : pointsOfDimension C sE (k + m + 2)) (β : pointsOfDimension C sB (k + 2))
-    (hxβ : q.base x.val = β.val) (x' : pointsOfDimension C sE (k + m + 1)) (hT : q.base x'.val ∈ T)
-    (hw : q.base x'.val ∈ pointsOfDimension C sB (k + 1)) :
+    (hxβ : q.base x.1 = β.1) (x' : pointsOfDimension C sE (k + m + 1)) (hT : q.base x'.1 ∈ T)
+    (hw : q.base x'.1 ∈ pointsOfDimension C sB (k + 1)) :
     pointwiseMilnorBoundaryTerm C sE (k + m)
         (bundleChainPullback C sE sB q hbase hb (k + 2) (k + m + 2) (by ring) 2 θ) x x' =
-      milnorKTransport (q.residueFieldMap x'.val).hom 1
-        (pointwiseMilnorBoundaryTerm C sB k θ β ⟨q.base x'.val, hw⟩) := by
+      milnorKTransport (q.residueFieldMap x'.1).hom 1
+        (pointwiseMilnorBoundaryTerm C sB k θ β ⟨q.base x'.1, hw⟩) := by
   obtain ⟨b, hbm⟩ := β
-  change q.base x.val = b at hxβ
+  change q.base x.1 = b at hxβ
   subst hxβ
-  have hxE := (mem_pointsOfDimension C sE).mp x.property
-  have hx'E := (mem_pointsOfDimension C sE).mp x'.property
+  have hxE := (mem_pointsOfDimension C sE).mp x.2
+  have hx'E := (mem_pointsOfDimension C sE).mp x'.2
   have hxB := (mem_pointsOfDimension C sB).mp hbm
   have hx'B := (mem_pointsOfDimension C sB).mp hw
-  have hxdim : relativeDimension C.dimensionFunction sE x.val =
-      relativeDimension C.dimensionFunction sB (q.base x.val) + m := by
+  have hxdim : relativeDimension C.dimensionFunction sE x.1 =
+      relativeDimension C.dimensionFunction sB (q.base x.1) + m := by
     rw [hxE, hxB]
     ring
-  have hx'dim : relativeDimension C.dimensionFunction sE x'.val =
-      relativeDimension C.dimensionFunction sB (q.base x'.val) + m := by
+  have hx'dim : relativeDimension C.dimensionFunction sE x'.1 =
+      relativeDimension C.dimensionFunction sB (q.base x'.1) + m := by
     rw [hx'E, hx'B]
     ring
-  by_cases hs : x.val ⤳ x'.val
-  · have hsB : q.base x.val ⤳ q.base x'.val := hs.map q.continuous
+  by_cases hs : x.1 ⤳ x'.1
+  · have hsB : q.base x.1 ⤳ q.base x'.1 := hs.map q.continuous
     have hdimE := ringKrullDim_pointClosureStalk_eq_one_of_relativeDimension_sub_eq_one C sE hs
       (by rw [hxE, hx'E]; ring)
     have hdimB := ringKrullDim_pointClosureStalk_eq_one_of_relativeDimension_sub_eq_one C sB hsB
       (by rw [hxB, hx'B]; ring)
     rw [pointwiseMilnorBoundaryTerm_of_specializes C sE (k + m) _ x x' hs hdimE,
-      pointwiseMilnorBoundaryTerm_of_specializes C sB k θ ⟨q.base x.val, hbm⟩
-          ⟨q.base x'.val, hw⟩ hsB
+      pointwiseMilnorBoundaryTerm_of_specializes C sB k θ ⟨q.base x.1, hbm⟩ ⟨q.base x'.1, hw⟩ hsB
         hdimB,
       bundleChainPullback_apply_of_mem C sE sB q hbase hb _ θ x hbm]
-    by_cases hθ : θ.val ⟨q.base x.val, hbm⟩ = 0
+    by_cases hθ : θ.1 ⟨q.base x.1, hbm⟩ = 0
     · rw [hθ, map_zero, map_zero, map_zero, map_zero]
     · exact pointClosureMilnorBoundary_milnorKTransport q hs C sE sB hdimE hdimB
-        (hdvr ⟨q.base x.val, hbm⟩ hθ _ hT hsB hx'B)
+        (hdvr ⟨q.base x.1, hbm⟩ hθ _ hT hsB hx'B)
         (map_maximalIdeal_stalkMap_of_isAffineSpaceBundle C sE sB q hbase hb hx'dim) _
   · rw [pointwiseMilnorBoundaryTerm_of_not_specializes C sE (k + m) _ x x' hs,
-      pointwiseMilnorBoundaryTerm_of_not_specializes C sB k θ ⟨q.base x.val, hbm⟩
-          ⟨q.base x'.val, hw⟩
+      pointwiseMilnorBoundaryTerm_of_not_specializes C sB k θ ⟨q.base x.1, hbm⟩ ⟨q.base x'.1, hw⟩
         (fun h ↦ hs (specializes_of_specializes_base_of_isAffineSpaceBundle C sE sB q hbase hb
           hxdim h)),
       map_zero]
@@ -652,23 +652,23 @@ the same point, and horizontal contributions vanish. -/
 theorem pointwiseMilnorBoundaryTerm_bundleChainPullback_eq_zero (k : ℤ)
     (θ : PointwiseKTwoGroup C sB k) (x : pointsOfDimension C sE (k + m + 2))
     (x' : pointsOfDimension C sE (k + m + 1))
-    (hw : q.base x'.val ∉ pointsOfDimension C sB (k + 1)) :
+    (hw : q.base x'.1 ∉ pointsOfDimension C sB (k + 1)) :
     pointwiseMilnorBoundaryTerm C sE (k + m)
         (bundleChainPullback C sE sB q hbase hb (k + 2) (k + m + 2) (by ring) 2 θ) x x' = 0 := by
-  by_cases hΘ : (bundleChainPullback C sE sB q hbase hb (k + 2) (k + m + 2) (by ring) 2 θ).val x = 0
+  by_cases hΘ : (bundleChainPullback C sE sB q hbase hb (k + 2) (k + m + 2) (by ring) 2 θ).1 x = 0
   · exact pointwiseMilnorBoundaryTerm_of_eq_zero C sE (k + m) _ hΘ x'
   obtain ⟨hmem, -⟩ :=
     relativeDimension_eq_add_of_bundleChainPullback_ne_zero C sE sB q hbase hb _ θ hΘ
-  by_cases hs : x.val ⤳ x'.val
-  · have hsB : q.base x.val ⤳ q.base x'.val := hs.map q.continuous
-    have hxE := (mem_pointsOfDimension C sE).mp x.property
-    have hx'E := (mem_pointsOfDimension C sE).mp x'.property
+  by_cases hs : x.1 ⤳ x'.1
+  · have hsB : q.base x.1 ⤳ q.base x'.1 := hs.map q.continuous
+    have hxE := (mem_pointsOfDimension C sE).mp x.2
+    have hx'E := (mem_pointsOfDimension C sE).mp x'.2
     have hxB := (mem_pointsOfDimension C sB).mp hmem
     have h1 := relativeDimension_le_of_specializes C sB hsB
-    have h2 := relativeDimension_le_add_of_isAffineSpaceBundle C sE sB q hbase hb x'.val
-    have h4 : relativeDimension C.dimensionFunction sB (q.base x'.val) ≠ k + 1 :=
+    have h2 := relativeDimension_le_add_of_isAffineSpaceBundle C sE sB q hbase hb x'.1
+    have h4 : relativeDimension C.dimensionFunction sB (q.base x'.1) ≠ k + 1 :=
       fun h ↦ hw ((mem_pointsOfDimension C sB).mpr h)
-    have heq : q.base x'.val = q.base x.val := by
+    have heq : q.base x'.1 = q.base x.1 := by
       by_contra hne
       have := relativeDimension_lt_of_specializes C sB hsB (Ne.symm hne)
       omega
@@ -690,58 +690,58 @@ valuation ring with the same uniformizer; every other point of `q⁻¹ T` receiv
 contributions, which vanish. -/
 theorem milnorChainRestrict_pointwiseMilnorBoundary_bundleChainPullback (k : ℤ) (T : Set B)
     (θ : PointwiseKTwoGroup C sB k)
-    (hdvr : ∀ β : pointsOfDimension C sB (k + 2), θ.val β ≠ 0 → ∀ w ∈ T,
+    (hdvr : ∀ β : pointsOfDimension C sB (k + 2), θ.1 β ≠ 0 → ∀ w ∈ T,
       ∀ hw : (β : B) ⤳ w, relativeDimension C.dimensionFunction sB w = k + 1 →
-        IsDiscreteValuationRing ((integralComponentAt β.val).subscheme.presheaf.stalk
-          (pointClosurePoint β.val (specializes_iff_mem_closure.mp hw)))) :
+        IsDiscreteValuationRing ((integralComponentAt β.1).subscheme.presheaf.stalk
+          (pointClosurePoint β.1 (specializes_iff_mem_closure.mp hw)))) :
     milnorChainRestrict C sE (q.base ⁻¹' T) (k + m + 1) 1
         (pointwiseMilnorBoundary C sE (k + m)
           (bundleChainPullback C sE sB q hbase hb (k + 2) (k + m + 2) (by ring) 2 θ)) =
       bundleChainPullback C sE sB q hbase hb (k + 1) (k + m + 1) (by ring) 1
         (milnorChainRestrict C sB T (k + 1) 1 (pointwiseMilnorBoundary C sB k θ)) := by
   refine Subtype.ext (funext fun x' ↦ ?_)
-  by_cases hT : x'.val ∈ q.base ⁻¹' T
+  by_cases hT : x'.1 ∈ q.base ⁻¹' T
   · rw [milnorChainRestrict_apply_of_mem _ hT, pointwiseMilnorBoundary_apply,
       pointwiseMilnorBoundaryCoeff]
-    by_cases hw : q.base x'.val ∈ pointsOfDimension C sB (k + 1)
+    by_cases hw : q.base x'.1 ∈ pointsOfDimension C sB (k + 1)
     · rw [bundleChainPullback_apply_of_mem C sE sB q hbase hb _ _ x' hw,
-        milnorChainRestrict_apply_of_mem (T := T) (x := ⟨q.base x'.val, hw⟩) _
-          (show q.base x'.val ∈ T from hT),
+        milnorChainRestrict_apply_of_mem (T := T) (x := ⟨q.base x'.1, hw⟩) _
+          (show q.base x'.1 ∈ T from hT),
         pointwiseMilnorBoundary_apply, pointwiseMilnorBoundaryCoeff,
-        AddMonoidHom.map_finsum (milnorKTransport (q.residueFieldMap x'.val).hom 1)
-          (finite_support_pointwiseMilnorBoundaryTerm C sB k θ ⟨q.base x'.val, hw⟩)]
+        AddMonoidHom.map_finsum (milnorKTransport (q.residueFieldMap x'.1).hom 1)
+          (finite_support_pointwiseMilnorBoundaryTerm C sB k θ ⟨q.base x'.1, hw⟩)]
       choose g hg using fun β : pointsOfDimension C sB (k + 2) ↦
-        exists_relativeDimension_eq_add_of_isAffineSpaceBundle C sE sB q hbase hb β.val
+        exists_relativeDimension_eq_add_of_isAffineSpaceBundle C sE sB q hbase hb β.1
       let G : pointsOfDimension C sB (k + 2) → pointsOfDimension C sE (k + m + 2) := fun β ↦
         ⟨g β, by
-          rw [mem_pointsOfDimension, (hg β).2.1, (mem_pointsOfDimension C sB).mp β.property]
+          rw [mem_pointsOfDimension, (hg β).2.1, (mem_pointsOfDimension C sB).mp β.2]
           ring⟩
       have hGinj : Function.Injective G := fun β β' h ↦ Subtype.ext (by
         rw [← (hg β).1, ← (hg β').1]
-        exact congrArg (fun z : pointsOfDimension C sE (k + m + 2) ↦ q.base z.val) h)
+        exact congrArg (fun z : pointsOfDimension C sE (k + m + 2) ↦ q.base z.1) h)
       rw [finsum_eq_finsum_of_injective G hGinj _ ?_]
       · exact finsum_congr fun β ↦ pointwiseMilnorBoundaryTerm_bundleChainPullback_of_mem C sE sB
           q hbase hb k T θ hdvr (G β) β (hg β).1 x' hT hw
       · intro x hx
         by_contra hne
-        have hΘ : (bundleChainPullback C sE sB q hbase hb (k + 2) (k + m + 2) (by ring) 2 θ).val x
+        have hΘ : (bundleChainPullback C sE sB q hbase hb (k + 2) (k + m + 2) (by ring) 2 θ).1 x
             ≠ 0 := fun h0 ↦ hne (pointwiseMilnorBoundaryTerm_of_eq_zero C sE (k + m) _ h0 x')
         obtain ⟨hmem, -⟩ :=
           relativeDimension_eq_add_of_bundleChainPullback_ne_zero C sE sB q hbase hb _ θ hΘ
-        refine hx ⟨⟨q.base x.val, hmem⟩, Subtype.ext ?_⟩
+        refine hx ⟨⟨q.base x.1, hmem⟩, Subtype.ext ?_⟩
         refine eq_of_relativeDimension_eq_add_of_isAffineSpaceBundle C sE sB q hbase hb
           (hg _).1 ?_ ?_
         · rw [(hg _).2.1, (hg _).1]
-        · rw [(mem_pointsOfDimension C sE).mp x.property, (mem_pointsOfDimension C sB).mp hmem]
+        · rw [(mem_pointsOfDimension C sE).mp x.2, (mem_pointsOfDimension C sB).mp hmem]
           ring
     · rw [bundleChainPullback_apply_of_notMem C sE sB q hbase hb _ _ x' hw]
       exact (finsum_congr fun x ↦ pointwiseMilnorBoundaryTerm_bundleChainPullback_eq_zero C sE sB
         q hbase hb k θ x x' hw).trans finsum_zero
   · rw [milnorChainRestrict_apply_of_notMem _ hT]
-    by_cases hw : q.base x'.val ∈ pointsOfDimension C sB (k + 1)
+    by_cases hw : q.base x'.1 ∈ pointsOfDimension C sB (k + 1)
     · rw [bundleChainPullback_apply_of_mem C sE sB q hbase hb _ _ x' hw,
-        milnorChainRestrict_apply_of_notMem (T := T) (x := ⟨q.base x'.val, hw⟩) _
-          (show q.base x'.val ∉ T from hT), map_zero]
+        milnorChainRestrict_apply_of_notMem (T := T) (x := ⟨q.base x'.1, hw⟩) _
+          (show q.base x'.1 ∉ T from hT), map_zero]
     · rw [bundleChainPullback_apply_of_notMem C sE sB q hbase hb _ _ x' hw]
 
 end Bundle

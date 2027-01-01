@@ -57,6 +57,7 @@ variable {X : RingedSite.{uX, vX, w}} {Y : RingedSite.{uY, vY, w}} (f : HomGener
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
+  [X.J.HasSheafCompose (forget CommRingCat.{w})] [Y.J.HasSheafCompose (forget CommRingCat.{w})]
   [X.J.HasSheafCompose (forget AddCommGrpCat.{w})] [Y.J.HasSheafCompose (forget AddCommGrpCat.{w})]
   [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
@@ -72,14 +73,17 @@ theorem HomGeneral.unit_comp_pushforward_pullbackTensorIso_hom_val_app_tmul (V :
           (((Functor.uncurry.obj (Tensor.sheafTensor (toRingedTopos Y).O))).obj (F, G)) ≫
         (pushforwardModules f.toRingedToposHom.toRingedToposModulesHom).map
           ((pullbackTensorIso f.toRingedToposHom.toRingedToposModulesHom).hom.app (F, G))).val.app V
-        (((Tensor.sheafificationForgetAdjunction (toRingedTopos Y).O).unit.app
+        (((PresheafOfModules.sheafificationAdjunction
+            (R := Stacks.Sheaves.RingedToposModules.commRingSheaf Y.J (toRingedTopos Y).O.obj
+              (Tensor.ringSheaf (toRingedTopos Y).O).property) (𝟙 _)).unit.app
           (F.val ⊗ G.val)).app V
           (x ⊗ₜ[(ringPresheaf (toRingedTopos Y).O.obj).obj V] y)) =
-      _root_.PresheafOfModules.Hom.app
-        ((Tensor.sheafificationForgetAdjunction (toRingedTopos X).O).unit.app
-          (PresheafOfModules.tensorObj (O := (toRingedTopos X).O.obj)
-            ((f.toRingedToposHom.toRingedToposModulesHom.pullbackModules).obj F).val
-            ((f.toRingedToposHom.toRingedToposModulesHom.pullbackModules).obj G).val))
+      _root_.PresheafOfModules.Hom.app ((PresheafOfModules.sheafificationAdjunction
+          (R := Tensor.ringSheaf (toRingedTopos X).O)
+          (𝟙 (Tensor.ringSheaf (toRingedTopos X).O).obj)).unit.app
+        (PresheafOfModules.tensorObj (O := (toRingedTopos X).O.obj)
+          ((f.toRingedToposHom.toRingedToposModulesHom.pullbackModules).obj F).val
+          ((f.toRingedToposHom.toRingedToposModulesHom.pullbackModules).obj G).val))
         (f.u.op.obj V)
         (((pullbackAdjPushforwardModules f.toRingedToposHom.toRingedToposModulesHom).unit.app
             F).val.app V x ⊗ₜ[((toRingedTopos X).O.obj ⋙ forget₂ CommRingCat RingCat).obj
@@ -94,10 +98,10 @@ theorem HomGeneral.unit_comp_pushforward_pullbackTensorIso_hom_val_app_tmul (V :
         ((f.toRingedToposHom.toRingedToposModulesHom.pullbackModules).obj F)).obj
         ((f.toRingedToposHom.toRingedToposModulesHom.pullbackModules).obj G))) q V x y) h
   exact (pairingApp_pairingOfTensorHom _ V x y).symm.trans
-    ((h2.trans (f.pairingApp_prodMap_comp_pushforward_tensorSectionPairing _ _ V x y)).trans
-      (Tensor.sheafificationForgetAdjunction_unit_app_app_apply _ _ _ _).symm)
+    (h2.trans (f.pairingApp_prodMap_comp_pushforward_tensorSectionPairing _ _ V x y))
 
-omit [HasWeakSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}] in
+omit [X.J.HasSheafCompose (forget CommRingCat.{w})] [Y.J.HasSheafCompose (forget CommRingCat.{w})]
+  [HasWeakSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}] in
 /-- **The units of the two presentations of `f^* ⊣ f_*` agree on sections.** The unit of the
 adjunction presented by the functor of sites, carried back by the comparison
 `HomGeneral.pullbackModulesToposIsoGeneral` of the two pullbacks, is the unit of the adjunction of
@@ -130,7 +134,8 @@ theorem HomGeneral.pullbackModulesToposIsoGeneral_inv_app_val_app_unit
   exact e2.symm.trans ((congrArg (fun k => k.val.app V x) h).symm.trans
     (e1.trans (f.pushforwardModulesToposIsoGeneral_hom_app_val_app _ V _)))
 
-omit [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
+omit [X.J.HasSheafCompose (forget CommRingCat.{w})] [Y.J.HasSheafCompose (forget CommRingCat.{w})]
+  [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}] in
 /-- The direct image of a morphism of sheaves of modules along the morphism of ringed topoi of a
 morphism of ringed sites is, on sections over `V`, the morphism over `u(V)`. -/
@@ -164,14 +169,17 @@ theorem HomGeneral.pullbackTensorIso_hom_val_app_unit_tmul (V : Y.Cᵒᵖ)
         (f.u.op.obj V)
       (((pullbackAdjPushforwardModules f.toRingedToposHom.toRingedToposModulesHom).unit.app
           (((Functor.uncurry.obj (Tensor.sheafTensor (toRingedTopos Y).O))).obj (F, G))).val.app V
-        (((Tensor.sheafificationForgetAdjunction (toRingedTopos Y).O).unit.app
+        (((PresheafOfModules.sheafificationAdjunction
+            (R := Stacks.Sheaves.RingedToposModules.commRingSheaf Y.J (toRingedTopos Y).O.obj
+              (Tensor.ringSheaf (toRingedTopos Y).O).property) (𝟙 _)).unit.app
           (F.val ⊗ G.val)).app V
           (x ⊗ₜ[(ringPresheaf (toRingedTopos Y).O.obj).obj V] y))) =
-      _root_.PresheafOfModules.Hom.app
-        ((Tensor.sheafificationForgetAdjunction (toRingedTopos X).O).unit.app
-          (PresheafOfModules.tensorObj (O := (toRingedTopos X).O.obj)
-            ((f.toRingedToposHom.toRingedToposModulesHom.pullbackModules).obj F).val
-            ((f.toRingedToposHom.toRingedToposModulesHom.pullbackModules).obj G).val))
+      _root_.PresheafOfModules.Hom.app ((PresheafOfModules.sheafificationAdjunction
+          (R := Tensor.ringSheaf (toRingedTopos X).O)
+          (𝟙 (Tensor.ringSheaf (toRingedTopos X).O).obj)).unit.app
+        (PresheafOfModules.tensorObj (O := (toRingedTopos X).O.obj)
+          ((f.toRingedToposHom.toRingedToposModulesHom.pullbackModules).obj F).val
+          ((f.toRingedToposHom.toRingedToposModulesHom.pullbackModules).obj G).val))
         (f.u.op.obj V)
         (((pullbackAdjPushforwardModules f.toRingedToposHom.toRingedToposModulesHom).unit.app
             F).val.app V x ⊗ₜ[((toRingedTopos X).O.obj ⋙ forget₂ CommRingCat RingCat).obj

@@ -43,10 +43,10 @@ the universe of `Stacks.EtaleCohomology.lisseSheaf` (the universe-polymorphic in
 leaves a universe constraint unsolved). -/
 local instance hasSheafify_smallEtale_moduleCat_scalarSplitting (B : BigEtaleSite.{u})
     (X : B.Scheme) (Λ : Type) [CommRing Λ] :
-    HasSheafify (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} Λ) :=
+    HasSheafify (SmallEtale.topology B X.1 X.2) (ModuleCat.{u + 1} Λ) :=
   Stacks.ConstantSheaf.hasSheafify_moduleCat.{u + 1, u, 0, u + 1} _ Λ
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (x : GeometricPoint X.1)
 
 /-- **The lisse sheaf functor is additive**: it is the inverse of an equivalence followed by the
 inclusion of a full subcategory and an equivalence. -/
@@ -54,8 +54,7 @@ theorem additive_lisseEtaleSheaf (Λ : Type) [CommRing Λ] [Finite Λ] :
     (lisseEtaleSheaf B X x Λ).Additive := by
   have : (finiteTypeLocallyConstantModuleSheafEquivalence B X x Λ).inverse.Additive :=
     Equivalence.additive_functor' (finiteTypeLocallyConstantModuleSheafEquivalence B X x Λ).symm
-  have := Equivalence.additive_functor'
-    (SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} Λ))
+  have := Equivalence.additive_functor' (SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{u + 1} Λ))
   dsimp only [lisseEtaleSheaf, lisseSheaf]
   infer_instance
 
@@ -63,10 +62,10 @@ variable {Λ Λ'' : Type} [CommRing Λ] [CommRing Λ''] [Finite Λ] [Finite Λ''
   {e : ℕ} (β : Fin e → Λ'') (π : Fin e → Λ'' →+ Λ)
   (h₁ : ∀ i (c : Λ) (x : Λ''), π i (ρ c * x) = c * π i x)
   (h₂ : ∀ i j, π j (β i) = if i = j then 1 else 0) (h₃ : ∀ x : Λ'', ∑ i, ρ (π i x) * β i = x)
-  {m : ℕ} {σ : EtaleFundamentalGroup X.obj x →* GL (Fin m) Λ}
-  (hσ : IsOpen (σ.ker : Set (EtaleFundamentalGroup X.obj x)))
+  {m : ℕ} {σ : EtaleFundamentalGroup X.1 x →* GL (Fin m) Λ}
+  (hσ : IsOpen (σ.ker : Set (EtaleFundamentalGroup X.1 x)))
   (hσ'' : IsOpen (((Matrix.GeneralLinearGroup.map ρ).comp σ).ker :
-    Set (EtaleFundamentalGroup X.obj x)))
+    Set (EtaleFundamentalGroup X.1 x)))
 
 include h₂ h₃ in
 /-- **The scalar splitting of the lisse sheaf of `ρ ∘ σ` over that of `σ`**, with matrices
@@ -104,8 +103,8 @@ theorem etaleModuleScalarSplitting_lisseEtaleSheaf :
         ((Matrix.GeneralLinearGroup.map ρ).comp σ) hσ'') o)
       (matrixContinuousModuleRestrictScalarsMulHom ρ hσ'' o) (Iso.refl _) (fun _ => rfl)
       (Iso.refl _) (fun _ => rfl) rfl
-    have hinv : i₀.inv ≫ (etaleModuleRestrictScalars ρ X.obj).map
-        ((etaleModuleSMul X.obj o).app ((lisseEtaleSheaf B X x Λ'').obj
+    have hinv : i₀.inv ≫ (etaleModuleRestrictScalars ρ X.1).map
+        ((etaleModuleSMul X.1 o).app ((lisseEtaleSheaf B X x Λ'').obj
           (matrixContinuousModule.{u + 1, u + 1} Λ''
             ((Matrix.GeneralLinearGroup.map ρ).comp σ) hσ''))) =
         L.map (matrixContinuousModuleRestrictScalarsMulHom ρ hσ'' o) ≫ i₀.inv := by
@@ -113,7 +112,7 @@ theorem etaleModuleScalarSplitting_lisseEtaleSheaf :
         Iso.eq_comp_inv]
       exact hnat
     rw [Category.assoc, hinv, ← Category.assoc, ← L.map_comp,
-      matrixContinuousModuleBasisHom_comp_mulHom ρ β π hσ hσ'' h₃ o i, L.map_sum,
+      matrixContinuousModuleBasisHom_comp_mulHom ρ β π h₁ hσ hσ'' h₃ o i, L.map_sum,
       Preadditive.sum_comp]
     refine Finset.sum_congr rfl fun k _ => ?_
     rw [L.map_comp, etaleModuleSMul_app_lisseEtaleSheaf, Category.assoc]

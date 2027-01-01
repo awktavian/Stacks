@@ -155,7 +155,7 @@ theorem isQuasicoherent_stupidTruncLE {X : Scheme.{u}} (K : CochainComplex X.Mod
     ((K.stupidTrunc (ComplexShape.embeddingUpIntLE a)).X i).IsQuasicoherent := by
   by_cases hi : i ≤ a
   · have heq : (ComplexShape.embeddingUpIntLE a).f (a - i).toNat = i := by
-      change a - ((a - i).toNat : ℤ) = i
+      show a - ((a - i).toNat : ℤ) = i
       omega
     exact (SheafOfModules.isQuasicoherent X.ringCatSheaf).prop_of_iso
       (K.stupidTruncXIso (ComplexShape.embeddingUpIntLE a) heq).symm (hqc i)
@@ -418,7 +418,7 @@ theorem isIso_homologyFunctor_map_pullback_app
       (Φ.map ((F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh).map v) ≫
         Φ.map (α.app ((HomotopyCategory.quotient _ _).obj K))) := by
     rw [← Functor.map_comp, α.naturality v, Functor.map_comp]
-    change IsIso (Φ.map (α.app ((HomotopyCategory.quotient _ _).obj
+    show IsIso (Φ.map (α.app ((HomotopyCategory.quotient _ _).obj
       (K.stupidTrunc (ComplexShape.embeddingUpIntGE a)))) ≫
       Φ.map (Rf.map (DerivedCategory.Qh.map v)))
     infer_instance
@@ -447,7 +447,7 @@ theorem isIso_to_rightDerived_of_termwise_acyclic
     (fun V : S.affineOpens => (V : S.Opens)) (IsOpenCover.mk (iSup_affineOpens_eq_top S))
     fun V => ?_
   let j : (V : S.Opens).toScheme ⟶ S := (V : S.Opens).ι
-  have : IsAffine (V : S.Opens).toScheme := V.property
+  have : IsAffine (V : S.Opens).toScheme := V.2
   have : CompactSpace (V : S.Opens).toScheme :=
     Scheme.compactSpace_of_isAffine (V : S.Opens).toScheme
   have : PreservesFiniteLimits (Scheme.Modules.pullback j) :=

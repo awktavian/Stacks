@@ -55,9 +55,9 @@ theorem exists_shortExact_pushout
       let d := CokernelCofork.IsColimit.desc' h.gIsCokernel (j ≫ f) (by
         rw [← Category.assoc, show i ≫ j = a ≫ i' from pushout.condition]
         simp [hf])
-      refine ⟨d.val, pushout.hom_ext ?_ ?_⟩
+      refine ⟨d.1, pushout.hom_ext ?_ ?_⟩
       · rw [← Category.assoc, hjq]
-        exact d.property
+        exact d.2
       · rw [← Category.assoc, hi'q, zero_comp, hf])
   have := h.mono_f
   exact ⟨E, j, i', q, hi'q, IsPushout.of_hasPushout i a, hjq,

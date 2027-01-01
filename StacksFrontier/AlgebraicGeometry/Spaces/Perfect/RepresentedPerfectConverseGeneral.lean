@@ -26,15 +26,6 @@ restriction of `ε^*E` to `h_{Spec A}` is perfect and is `ε^*(E|_{Spec A})`, an
 * [Stacks Project, Tag 08HG](https://stacks.math.columbia.edu/tag/08HG)
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(R)` for `R`-modules.
@@ -54,6 +45,8 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance]
   _root_.AlgebraicGeometry.SmallEtale.preservesFiniteLimits_associatedModule
@@ -91,33 +84,33 @@ theorem isPerfect_of_isPerfect_representedDerivedAssociatedModule_of_scheme
   let E₀ := DerivedCategory.Q.objPreimage E
   let eE : DerivedCategory.Q.obj E₀ ≅ E := DerivedCategory.Q.objObjPreimageIso E
   have hj : ∀ U : X.affineOpens, _root_.AlgebraicGeometry.IsOpenImmersion
-      ((BigFppfOver.toScheme B S hS).map (openSubHom T U.val)) := fun U => by
+      ((BigFppfOver.toScheme B S hS).map (openSubHom T U.1)) := fun U => by
     rw [toScheme_map_openSubHom]
-    exact inferInstanceAs (_root_.AlgebraicGeometry.IsOpenImmersion U.val.ι)
+    exact inferInstanceAs (_root_.AlgebraicGeometry.IsOpenImmersion U.1.ι)
   have hcov : ∀ x : X, ∃ (U : X.affineOpens)
-      (y : (BigFppfOver.toScheme B S hS).obj (openSub T U.val)),
-      (BigFppfOver.toScheme B S hS).map (openSubHom T U.val) y = x := fun x => by
+      (y : (BigFppfOver.toScheme B S hS).obj (openSub T U.1)),
+      (BigFppfOver.toScheme B S hS).map (openSubHom T U.1) y = x := fun x => by
     obtain ⟨U, hU, hxU, -⟩ := (TopologicalSpace.Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens)
       (show x ∈ (⊤ : X.Opens) from trivial)
     refine ⟨⟨U, hU⟩, ⟨x, hxU⟩, ?_⟩
     rw [toScheme_map_openSubHom]
     rfl
   suffices key : ∀ U : X.affineOpens, RingedSpace.IsPerfectComplex
-      (X := ((BigFppfOver.toScheme B S hS).obj (openSub T U.val)).toRingedSpace)
+      (X := ((BigFppfOver.toScheme B S hS).obj (openSub T U.1)).toRingedSpace)
       (((Scheme.Modules.restrictFunctor ((BigFppfOver.toScheme B S hS).map
-        (openSubHom T U.val))).mapHomologicalComplex (ComplexShape.up ℤ)).obj E₀) by
+        (openSubHom T U.1))).mapHomologicalComplex (ComplexShape.up ℤ)).obj E₀) by
     exact Stacks.Cohomology.PerfectComplexTriangles.isPerfect_of_iso (X := X.toRingedSpace) eE
       (RingedSpace.IsPerfectComplex.isPerfect.{u, u + 1}
         (isPerfectComplex_of_forall_restrictFunctor E₀
-          (fun U : X.affineOpens => (BigFppfOver.toScheme B S hS).map (openSubHom T U.val))
+          (fun U : X.affineOpens => (BigFppfOver.toScheme B S hS).map (openSubHom T U.1))
           hcov key))
   intro U
   -- The affine open `U`, as an object of the big fppf site isomorphic to some `Spec A`.
-  obtain ⟨A, _, hA, p, ⟨eU⟩⟩ := exists_iso_mk_spec B S hS (openSub T U.val) U.property
-  let g' : BigFppfOver.mk B S hS hA p ⟶ T := eU.inv ≫ openSubHom T U.val
+  obtain ⟨A, _, hA, p, ⟨eU⟩⟩ := exists_iso_mk_spec B S hS (openSub T U.1) U.2
+  let g' : BigFppfOver.mk B S hS hA p ⟶ T := eU.inv ≫ openSubHom T U.1
   have : _root_.AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map g') := by
-    change _root_.AlgebraicGeometry.IsOpenImmersion
-      ((BigFppfOver.toScheme B S hS).map (eU.inv ≫ openSubHom T U.val))
+    show _root_.AlgebraicGeometry.IsOpenImmersion
+      ((BigFppfOver.toScheme B S hS).map (eU.inv ≫ openSubHom T U.1))
     rw [Functor.map_comp]
     infer_instance
   have hφ : IsEtale B S hS (representedSpaceMap B S hS g').hom :=
@@ -157,12 +150,12 @@ theorem isPerfect_of_isPerfect_representedDerivedAssociatedModule_of_scheme
           (Scheme.Modules.derivedPullbackIsoMapDerivedCategory f).app _ ≪≫
           ((Scheme.Modules.pullback f).mapDerivedCategoryFactors.app E₀)) hperf))
   have hc₂ := Stacks.Duality.SupportedGeneration.isPerfectComplex_restrictFunctor_of_isIso ψ _ hc₁
-  have hψ : ψ ≫ f = (BigFppfOver.toScheme B S hS).map (openSubHom T U.val) := by
-    change (BigFppfOver.toScheme B S hS).map eU.hom ≫
-      (BigFppfOver.toScheme B S hS).map (eU.inv ≫ openSubHom T U.val) = _
+  have hψ : ψ ≫ f = (BigFppfOver.toScheme B S hS).map (openSubHom T U.1) := by
+    show (BigFppfOver.toScheme B S hS).map eU.hom ≫
+      (BigFppfOver.toScheme B S hS).map (eU.inv ≫ openSubHom T U.1) = _
     rw [← Functor.map_comp, Iso.hom_inv_id_assoc]
   let Φ : Scheme.Modules.pullback f ⋙ Scheme.Modules.restrictFunctor ψ ≅
-      Scheme.Modules.restrictFunctor ((BigFppfOver.toScheme B S hS).map (openSubHom T U.val)) :=
+      Scheme.Modules.restrictFunctor ((BigFppfOver.toScheme B S hS).map (openSubHom T U.1)) :=
     Functor.isoWhiskerLeft _ (Scheme.Modules.restrictFunctorIsoPullback ψ) ≪≫
       Scheme.Modules.pullbackComp ψ f ≪≫ Scheme.Modules.pullbackCongr hψ ≪≫
       (Scheme.Modules.restrictFunctorIsoPullback _).symm

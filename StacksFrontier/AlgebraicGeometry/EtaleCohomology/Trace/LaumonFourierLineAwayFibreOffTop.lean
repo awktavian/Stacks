@@ -125,7 +125,7 @@ the base change of `𝔸¹_{k'} ⟶ Spec k'` along the `t`-line. -/
 theorem exists_laumonFamilyFibre_affineSpace_iso
     (hU : IsPullback (B.inclusion.map jU) (B.inclusion.map g')
       (B.inclusion.map (laumonFamilyProjection k' B hS hL)) (B.inclusion.map jV'))
-    {T : Scheme.{u}} (s : T ⟶ V'.obj) :
+    {T : Scheme.{u}} (s : T ⟶ V'.1) :
     ∃ e : pullback (B.inclusion.map g') s ≅ AffineSpace (ULift.{u} (Fin 1)) T,
       e.hom ≫ (AffineSpace (ULift.{u} (Fin 1)) T ↘ T) = pullback.snd (B.inclusion.map g') s := by
   have P := isPullback_SpecMap_of_isPushout _ _ _ _ (isPushout_C_mapRingHom_C k')
@@ -138,7 +138,7 @@ they are affine lines. -/
 theorem laumonFamilyFibre_connectedSpace_not_isProper_dim
     (hU : IsPullback (B.inclusion.map jU) (B.inclusion.map g')
       (B.inclusion.map (laumonFamilyProjection k' B hS hL)) (B.inclusion.map jV'))
-    (Ω : Type u) [Field Ω] (s : Spec (.of Ω) ⟶ V'.obj) :
+    (Ω : Type u) [Field Ω] (s : Spec (.of Ω) ⟶ V'.1) :
     ConnectedSpace ↥(pullback (B.inclusion.map g') s) ∧
       ¬ IsProper (pullback.snd (B.inclusion.map g') s) ∧
       topologicalKrullDim ↥(pullback (B.inclusion.map g') s) ≤ ((1 : ℕ) : WithBot ℕ∞) := by
@@ -160,7 +160,7 @@ theorem laumonFamilyFibre_connectedSpace_not_isProper_dim
       _ = ringKrullDim (MvPolynomial (ULift.{u} (Fin 1)) Ω) :=
           PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim _
       _ = ringKrullDim Ω + Nat.card (ULift.{u} (Fin 1)) :=
-          MvPolynomial.ringKrullDim_of_isNoetherianRing_of_finite
+          MvPolynomial.ringKrullDim_of_isNoetherianRing
       _ ≤ ((1 : ℕ) : WithBot ℕ∞) := by simp
 
 end Geometry
@@ -185,14 +185,14 @@ variable {B : BigEtaleSite.{u}} {ℓ : ℕ} [Fact ℓ.Prime]
 site, are locally constant of finite type**: restriction of scalars along the surjection
 `ℤ_ℓ ⟶ ℤ/ℓⁿ⁺¹` keeps a level locally constant of finite type, and the comparison of the two
 small étale sites preserves the condition. -/
-theorem LAdicSheaf.isFiniteTypeLocallyConstant_padicTower_obj {X : B.Scheme} [IsNoetherian X.obj]
+theorem LAdicSheaf.isFiniteTypeLocallyConstant_padicTower_obj {X : B.Scheme} [IsNoetherian X.1]
     (G : LAdicSheaf.{u, u + 1} B X ℓ) (hG : G.IsLisse) (n : ℕ) :
-    Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant.{u + 1} ℤ_[ℓ] X.obj.smallEtaleTopology
+    Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant.{u + 1} ℤ_[ℓ] X.1.smallEtaleTopology
       (towerObj (LAdicSheaf.padicTower B X ℓ G) n) := by
   let f : ℤ_[ℓ] →+* ZMod (ℓ ^ (n + 1)) := PadicInt.toZModPow (n + 1)
   have hf : Function.Surjective f := ZMod.ringHom_surjective f
   have h2 := isFiniteTypeLocallyConstant_restrictScalarsSheafNoncomm.{u + 1} f
-    (SmallEtale.topology B X.obj X.property) (fun E hE => by
+    (SmallEtale.topology B X.1 X.property) (fun E hE => by
       rw [ModuleCat.isFG_iff] at hE ⊢
       let _ : Algebra ℤ_[ℓ] (ZMod (ℓ ^ (n + 1))) := f.toAlgebra
       let _ : Module ℤ_[ℓ] E := ((ModuleCat.restrictScalars.{u + 1} f).obj E).isModule
@@ -217,12 +217,12 @@ theorem isLisse_laumonFourierFamilySheaf (k' : Type u) [Field k'] [Fintype k']
     [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
       ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
         (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-        (SmallEtale.topology B S.obj S.property)
-        (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-    [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-      HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+        (SmallEtale.topology B S.1 S.property)
+        (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+    [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+      HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
         (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-    [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
+    [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
     (σ₁ : EtaleFundamentalGroup (Spec (.of (Polynomial k'))) (z.map (laumonFamilyPr₁ k')) →*
       GL (Fin m) E) (hσ₁ : Continuous (restrictScalarsRep b σ₁)) :
@@ -242,15 +242,15 @@ variable (B : BigEtaleSite.{u}) (U : B.Scheme) (ℓ : ℕ)
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [Fact ℓ.Prime] [ConnectedSpace U.obj]
-  (k : Type u) [Field k] [Fintype k] (e : U.obj ⟶ Spec (.of (Polynomial k))) [IsIso e]
-  (x : GeometricPoint U.obj) (E : Type) [Field E] [Algebra ℚ_[ℓ] E] {d : ℕ}
-  (b : Module.Basis (Fin d) ℚ_[ℓ] E) {m : ℕ} (σ : EtaleFundamentalGroup U.obj x →* GL (Fin m) E)
+  [Fact ℓ.Prime] [ConnectedSpace U.1]
+  (k : Type u) [Field k] [Fintype k] (e : U.1 ⟶ Spec (.of (Polynomial k))) [IsIso e]
+  (x : GeometricPoint U.1) (E : Type) [Field E] [Algebra ℚ_[ℓ] E] {d : ℕ}
+  (b : Module.Basis (Fin d) ℚ_[ℓ] E) {m : ℕ} (σ : EtaleFundamentalGroup U.1 x →* GL (Fin m) E)
   (ψ : AddChar k E) (n : ℕ)
 
 /-- **The top degree of the fibres of the level zero of the Fourier family, for `a ≠ 0`**: with
@@ -269,7 +269,7 @@ public def LaumonFourierLineAwayFibreTopVanishing : Prop :=
     (hσ₁ : Continuous (restrictScalarsRep b (σ.comp (hz ▸ (etaleFundamentalGroupMap
       (Spec.map (CommRingCat.ofHom (Polynomial.mapRingHom (algebraMap k k'))) ≫ inv e)
         (z.map (laumonFamilyPr₁ k'))).toMonoidHom))))
-    (V' U' : B.Scheme) [IsNoetherian V'.obj] [IsNoetherian U'.obj]
+    (V' U' : B.Scheme) [IsNoetherian V'.1] [IsNoetherian U'.1]
     (jV' : V' ⟶ Stacks.ArtinSchreier.specObject (Polynomial k') B hL)
     (jU : U' ⟶ Stacks.ArtinSchreier.specObject (Polynomial (Polynomial k')) B hS) (g' : U' ⟶ V')
     [LocallyOfFiniteType (B.inclusion.map g')] [QuasiCompact (B.inclusion.map g')]
@@ -277,15 +277,15 @@ public def LaumonFourierLineAwayFibreTopVanishing : Prop :=
     IsOpenImmersion (B.inclusion.map jV') →
     IsPullback (B.inclusion.map jU) (B.inclusion.map g')
       (B.inclusion.map (laumonFamilyProjection k' B hS hL)) (B.inclusion.map jV') →
-    haveI : IsNoetherian (Stacks.ArtinSchreier.specObject (Polynomial (Polynomial k')) B hS).obj :=
+    haveI : IsNoetherian (Stacks.ArtinSchreier.specObject (Polynomial (Polynomial k')) B hS).1 :=
       inferInstanceAs (IsNoetherian (Spec (.of (Polynomial (Polynomial k')))))
-    ∀ (y : V'.obj), IsZero ((DerivedCategory.Plus.homologyFunctor _ 2).obj
+    ∀ (y : V'.1), IsZero ((DerivedCategory.Plus.homologyFunctor _ 2).obj
       ((derivedLowerShriek.{u, 0}
-        (pullback.snd (B.inclusion.map g') (GeometricPoint.ofPoint V'.obj y).hom)
+        (pullback.snd (B.inclusion.map g') (GeometricPoint.ofPoint V'.1 y).hom)
         (jg'.baseChange (IsPullback.of_hasPullback (B.inclusion.map g')
-          (GeometricPoint.ofPoint V'.obj y).hom)) ℤ_[ℓ]).obj
+          (GeometricPoint.ofPoint V'.1 y).hom)) ℤ_[ℓ]).obj
         ((etaleModuleDerivedInverseImagePlus.{u, 0} ℤ_[ℓ]
-          (pullback.fst (B.inclusion.map g') (GeometricPoint.ofPoint V'.obj y).hom)).obj
+          (pullback.fst (B.inclusion.map g') (GeometricPoint.ofPoint V'.1 y).hom)).obj
           ((DerivedCategory.Plus.singleFunctor _ 0).obj
             ((etaleModuleInverseImage.{u, 0} ℤ_[ℓ] (B.inclusion.map jU)).obj
               (towerObj (LAdicSheaf.padicTower B _ ℓ (LAdicSheaf.flatModel B ℓ
@@ -302,13 +302,13 @@ theorem laumonFourierLineAwayFibreVanishing_of_top
     (H : LaumonFourierLineAwayFibreTopVanishing B U ℓ k e x E b σ ψ n) :
     LaumonFourierLineAwayFibreVanishing B U ℓ k e x E b σ ψ n := by
   intro k' _ _ _ a ha hS hL z hz pz hσ₁ V' U' _ _ jV' jU g' _ _ _ jg' hopen hpb
-  have : IsNoetherian (Stacks.ArtinSchreier.specObject (Polynomial (Polynomial k')) B hS).obj :=
+  have : IsNoetherian (Stacks.ArtinSchreier.specObject (Polynomial (Polynomial k')) B hS).1 :=
     inferInstanceAs (IsNoetherian (Spec (.of (Polynomial (Polynomial k')))))
   intro y q hq
   obtain rfl | h2 := eq_or_ne q 2
   · exact H k' a ha hS hL z hz pz hσ₁ V' U' jV' jU g' jg' hopen hpb y
-  let s := (GeometricPoint.ofPoint V'.obj y).hom
-  let Ω := (GeometricPoint.ofPoint V'.obj y).residueField
+  let s := (GeometricPoint.ofPoint V'.1 y).hom
+  let Ω := (GeometricPoint.ofPoint V'.1 y).residueField
   let G' := B.inclusion.map g'
   let f' := pullback.snd G' s
   let u' := pullback.fst G' s
@@ -327,7 +327,7 @@ theorem laumonFourierLineAwayFibreVanishing_of_top
       (isLocallyConstantWith_inverseImage ℤ_[ℓ] _ (B.inclusion.map jU) hK₀)
   have hF1 : ℓ ^ 1 • 𝟙 F = 0 := by
     have hK : ℓ ^ (0 + 1) • 𝟙 K₀ = 0 := LAdicSheaf.pow_nsmul_id_padicTower_obj B ℓ _ 0
-    change ℓ ^ 1 • 𝟙 ((etaleModuleInverseImage.{u, 0} ℤ_[ℓ] u').obj
+    show ℓ ^ 1 • 𝟙 ((etaleModuleInverseImage.{u, 0} ℤ_[ℓ] u').obj
       ((etaleModuleInverseImage.{u, 0} ℤ_[ℓ] (B.inclusion.map jU)).obj K₀)) = 0
     rw [← CategoryTheory.Functor.map_id, ← CategoryTheory.Functor.map_nsmul,
       ← CategoryTheory.Functor.map_id, ← CategoryTheory.Functor.map_nsmul, hK,
@@ -336,7 +336,7 @@ theorem laumonFourierLineAwayFibreVanishing_of_top
     (etaleModuleInverseImage.{u, 0} ℤ_[ℓ] u') 0).app A
   refine IsZero.of_iso ?_ ((DerivedCategory.Plus.homologyFunctor _ q).mapIso
     ((derivedLowerShriek.{u, 0} f' j' ℤ_[ℓ]).mapIso eS))
-  change IsZero ((DerivedCategory.Plus.homologyFunctor _ q).obj
+  show IsZero ((DerivedCategory.Plus.homologyFunctor _ q).obj
     ((derivedLowerShriek.{u, 0} f' j' ℤ_[ℓ]).obj ((DerivedCategory.Plus.singleFunctor _ 0).obj F)))
   obtain ⟨hconn, hnp, hdim⟩ := laumonFamilyFibre_connectedSpace_not_isProper_dim hpb Ω s
   rcases lt_trichotomy q 0 with hq0 | rfl | hq0

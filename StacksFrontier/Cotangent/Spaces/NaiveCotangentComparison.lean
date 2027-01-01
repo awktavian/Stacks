@@ -39,9 +39,6 @@ universe of the structure rings it poses a universe constraint instance search c
 * [Stacks Project, Tag 08US](https://stacks.math.columbia.edu/tag/08US)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.hasSheafify_smallEtaleRingedTopos
-attribute [local instance] AlgebraicGeometry.Space.wEqualsLocallyBijective_smallEtaleRingedTopos
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits

@@ -46,27 +46,27 @@ theorem isProperOver_of_isFpqcCovering_of_isPullback {I : Type v} {X Y : Algebra
     (f : X ⟶ Y) (hf : IsLocallyOfFiniteType B S hS f.hom) {Yi Xi : I → AlgebraicSpaces B S hS}
     (g : ∀ i, Yi i ⟶ Y) (hg : IsFpqcCovering B S hS fun i => (g i).hom)
     (g' : ∀ i, Xi i ⟶ X) (f' : ∀ i, Xi i ⟶ Yi i) (sq : ∀ i, IsPullback (g' i) (f' i) f (g i))
-    (T : Set (points B S hS X.obj)) (hT : IsClosed T)
-    (h : ∀ i, IsProperOver B S hS (Xi i).property (Yi i).property (f' i).hom
+    (T : Set (points B S hS X.1)) (hT : IsClosed T)
+    (h : ∀ i, IsProperOver B S hS (Xi i).2 (Yi i).2 (f' i).hom
       ((isLocallyOfFiniteType_isStableUnderBaseChange B S hS).of_isPullback (sq i) hf)
-      (pointsMap B S hS (Xi i).obj (g' i).hom ⁻¹' T)
-      (isClosed_preimage_pointsMap B S hS (Xi i).property X.property (g' i).hom hT)) :
-    IsProperOver B S hS X.property Y.property f.hom hf T hT := by
-  set Z := reducedClosedSubspace B S hS X.obj X.property T hT with hZdef
+      (pointsMap B S hS (Xi i).1 (g' i).hom ⁻¹' T)
+      (isClosed_preimage_pointsMap B S hS (Xi i).2 X.2 (g' i).hom hT)) :
+    IsProperOver B S hS X.2 Y.2 f.hom hf T hT := by
+  set Z := reducedClosedSubspace B S hS X.1 X.property T hT with hZdef
   have hZc : IsClosedSubspace B S hS Z :=
-    isClosedSubspace_reducedClosedSubspace_of_closedImmersionDescent B S hS X.obj X.property T hT
+    isClosedSubspace_reducedClosedSubspace_of_closedImmersionDescent B S hS X.1 X.2 T hT
       (isEffectiveDescentAlongSurjectiveEtale_isClosedImmersion B S hS)
   let Zs : AlgebraicSpaces B S hS := ⟨Z.toFunctor, hZc.1⟩
   let zf : Zs ⟶ Y := ObjectProperty.homMk (Z.ι ≫ f.hom)
-  change properProperty B S hS zf
+  show properProperty B S hS zf
   have hloc := proper_isLocalAtTarget_fpqc.{u, v} B S hS
   refine hloc.of_forall_pullbackSnd (R := Presieve.ofArrows Yi g)
-    ⟨I, Yi, g, rfl, Y.property, fun i => (Yi i).property, hg⟩ ?_
+    ⟨I, Yi, g, rfl, Y.2, fun i => (Yi i).2, hg⟩ ?_
   rintro U k _ ⟨i⟩
   -- the inverse image of `Z` in `X i`
   set Q := Z.preimage (g' i).hom with hQdef
   have hQc : IsClosedSubspace B S hS Q :=
-    isClosedSubspace_preimage B S hS (g' i).hom Z X.property (Xi i).property hZc
+    isClosedSubspace_preimage B S hS (g' i).hom Z X.2 (Xi i).2 hZc
   let Qs : AlgebraicSpaces B S hS := ⟨Q.toFunctor, hQc.1⟩
   have hsqQ : IsPullback (Z.fromPreimage (g' i).hom) Q.ι Z.ι (g' i).hom :=
     Subfunctor.isPullback_preimage (g' i).hom Z
@@ -81,16 +81,15 @@ theorem isProperOver_of_isFpqcCovering_of_isPullback {I : Type v} {X Y : Algebra
     hpullQ.paste_vert (sq i)
   -- `Q ⟶ Y i` is proper
   have hQT : Set.range (pointsMap B S hS Q.toFunctor Q.ι) =
-      pointsMap B S hS (Xi i).obj (g' i).hom ⁻¹' T := by
-    rw [hQdef, range_pointsMap_ι_preimage B S hS (Xi i).property X.property (g' i).hom Z hZc.1,
+      pointsMap B S hS (Xi i).1 (g' i).hom ⁻¹' T := by
+    rw [hQdef, range_pointsMap_ι_preimage B S hS (Xi i).2 X.2 (g' i).hom Z hZc.1,
       range_pointsMap_ι_reducedClosedSubspace]
-  obtain ⟨W, hW, hWT, hWproper⟩ := (isProper_reducedClosedSubspace_iff_exists B S hS (Xi i).property
-    (Yi i).property (f' i).hom _ _ _).1 (h i)
+  obtain ⟨W, hW, hWT, hWproper⟩ := (isProper_reducedClosedSubspace_iff_exists B S hS (Xi i).2
+    (Yi i).2 (f' i).hom _ _ _).1 (h i)
   have hQproper : IsProper B S hS (Q.ι ≫ (f' i).hom) :=
-    isProper_ι_comp_of_isProper_ι_comp B S hS (Xi i).property (Yi i).property _
+    isProper_ι_comp_of_isProper_ι_comp B S hS (Xi i).2 (Yi i).2 _
       ((isLocallyOfFiniteType_isStableUnderBaseChange B S hS).of_isPullback (sq i) hf) _
-      (isClosed_preimage_pointsMap B S hS (Xi i).property X.property (g' i).hom
-          hT) W hW hWT hWproper Q hQc hQT
+      (isClosed_preimage_pointsMap B S hS (Xi i).2 X.2 (g' i).hom hT) W hW hWT hWproper Q hQc hQT
   have hP : properProperty B S hS ((ObjectProperty.homMk Q.ι : Qs ⟶ Xi i) ≫ f' i) := hQproper
   have : HasPullback zf (g i) := hbig.hasPullback
   have e : pullback.snd zf (g i) =

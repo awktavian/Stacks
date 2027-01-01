@@ -141,7 +141,7 @@ theorem finite_relativeWeaklyAssociatedPoints_inter_preimage_singleton
   rw [relativeWeaklyAssociatedPoints_eq_relativeAssassin]
   have : IsLocallyNoetherian (q.fiber v) := by
     have hft : LocallyOfFiniteType (q.fiberToSpecResidueField v) := by
-      change LocallyOfFiniteType (Limits.pullback.snd q (V.fromSpecResidueField v))
+      show LocallyOfFiniteType (Limits.pullback.snd q (V.fromSpecResidueField v))
       infer_instance
     exact LocallyOfFiniteType.isLocallyNoetherian (q.fiberToSpecResidueField v)
   have : ((Scheme.Modules.pullback (q.fiberι v)).obj N).IsQuasicoherent := inferInstance
@@ -187,35 +187,35 @@ chart `V` have finitely many points above `t` (Stacks 03JV, (4) ⇒ (1)), and ab
 (`AlgebraicGeometry.finite_relativeWeaklyAssociatedPoints_inter_preimage_singleton`). -/
 theorem finite_chartFibre_of_isRelativeWeaklyAssociatedPoint {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (hf : IsLocallyOfFiniteType B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite)
-    (hFft : SheafOfModules.IsFiniteTypeOnSite F) (hYdec : IsDecentSpace B S hS Y.obj)
-    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite)
+    (hFft : SheafOfModules.IsFiniteTypeOnSite F) (hYdec : IsDecentSpace B S hS Y.1)
+    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
     (hU : IsAffine (chartScheme d.U)) (hV : IsAffine (chartScheme d.V))
-    {x' : points B S hS X.obj} (hx' : IsRelativeWeaklyAssociatedPoint B S hS f F x') :
-    {w : chartScheme d.U | chartSchemeToPoints B S hS X.obj d.U w = x'}.Finite := by
+    {x' : points B S hS X.1} (hx' : IsRelativeWeaklyAssociatedPoint B S hS f F x') :
+    {w : chartScheme d.U | chartSchemeToPoints B S hS X.1 d.U w = x'}.Finite := by
   have := locallyOfFiniteType_chartDiagramSchemeMap B S hS f hf d
   have : SheafOfModules.IsQuasicoherent (chartDiagramRestrictSource B S hS f F d) :=
     isQuasicoherent_restrictToChart B S hS X F hF d.U
   have : SheafOfModules.IsFiniteType (chartDiagramRestrictSource B S hS f F d) :=
     isFiniteType_restrictToChart B S hS X F hF hFft d.U
-  set t := pointsMap B S hS X.obj f.hom x' with ht
-  have hVt : {v : chartScheme d.V | chartSchemeToPoints B S hS Y.obj d.V v = t}.Finite := by
-    have h := ((hYdec t).hasFiniteFibresOnEveryAffineEtaleChart B S hS Y.obj Y.property
-      ((SmallEtale.toOver B S hS Y.obj).obj d.V) hV d.V.obj.hom
+  set t := pointsMap B S hS X.1 f.hom x' with ht
+  have hVt : {v : chartScheme d.V | chartSchemeToPoints B S hS Y.1 d.V v = t}.Finite := by
+    have h := ((hYdec t).hasFiniteFibresOnEveryAffineEtaleChart B S hS Y.1 Y.2
+      ((SmallEtale.toOver B S hS Y.1).obj d.V) hV d.V.obj.hom
       (isEtale_of_presheaf_etale B S hS d.V.property)).1
-    refine (h.image (pointsEquivScheme B S hS ((SmallEtale.toOver B S hS Y.obj).obj d.V))).subset ?_
+    refine (h.image (pointsEquivScheme B S hS ((SmallEtale.toOver B S hS Y.1).obj d.V))).subset ?_
     intro v hv
     refine ⟨(pointsEquivScheme B S hS _).symm v, ?_, Equiv.apply_symm_apply _ v⟩
-    have hv' : chartSchemeToPoints B S hS Y.obj d.V v = t := hv
+    have hv' : chartSchemeToPoints B S hS Y.1 d.V v = t := hv
     rw [chartSchemeToPoints_eq_pointsMap_pointsEquivScheme_symm] at hv'
     exact hv'
   refine (hVt.biUnion fun v _ =>
     finite_relativeWeaklyAssociatedPoints_inter_preimage_singleton
       (chartDiagramSchemeMap B S hS f d) (chartDiagramRestrictSource B S hS f F d) v).subset ?_
   intro w hw
-  have hw' : chartSchemeToPoints B S hS X.obj d.U w = x' := hw
+  have hw' : chartSchemeToPoints B S hS X.1 d.U w = x' := hw
   refine Set.mem_biUnion (x := chartDiagramSchemeMap B S hS f d w) ?_ ⟨?_, rfl⟩
-  · change chartSchemeToPoints B S hS Y.obj d.V ((BigFppfOver.toScheme B S hS).map d.g w) = t
+  · show chartSchemeToPoints B S hS Y.1 d.V ((BigFppfOver.toScheme B S hS).map d.g w) = t
     rw [chartSchemeToPoints_chartDiagram, hw']
   · exact mem_relativeWeaklyAssociatedPoints_chartDiagram B S hS f F hF d w (hw' ▸ hx')
 
@@ -235,40 +235,40 @@ the chart the scheme case `AlgebraicGeometry.isFlatOverAt_of_specializes_acrossF
 applies. -/
 theorem isFlatOverAtPoint_of_specializes_of_isRelativeWeaklyAssociatedPoint
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsLocallyOfFiniteType B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite)
-    (hFft : SheafOfModules.IsFiniteTypeOnSite F) (hYdec : IsDecentSpace B S hS Y.obj)
-    {θ x' : points B S hS X.obj} (hx' : IsRelativeWeaklyAssociatedPoint B S hS f F x')
-    (hflat : IsFlatOverAtPoint B S hS X.property f.hom F θ) (hspec : x' ⤳ θ) :
-    IsFlatOverAtPoint B S hS X.property f.hom F x' := by
-  have e : ∀ (U : SmallEtale B S hS X.obj) (w : chartScheme U),
-      pointOfEtaleChart B S hS U w = chartSchemeToPoints B S hS X.obj U w := fun U w =>
-    (chartSchemeToPoints_eq_pointsMap_pointsEquivScheme_symm B S hS X.obj U w).symm
-  obtain ⟨d₀, u₀, hu₀⟩ := exists_chartDiagram_pointOfEtaleChart B S hS X.property Y.property f.hom θ
+    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite)
+    (hFft : SheafOfModules.IsFiniteTypeOnSite F) (hYdec : IsDecentSpace B S hS Y.1)
+    {θ x' : points B S hS X.1} (hx' : IsRelativeWeaklyAssociatedPoint B S hS f F x')
+    (hflat : IsFlatOverAtPoint B S hS X.2 f.hom F θ) (hspec : x' ⤳ θ) :
+    IsFlatOverAtPoint B S hS X.2 f.hom F x' := by
+  have e : ∀ (U : SmallEtale B S hS X.1) (w : chartScheme U),
+      pointOfEtaleChart B S hS U w = chartSchemeToPoints B S hS X.1 U w := fun U w =>
+    (chartSchemeToPoints_eq_pointsMap_pointsEquivScheme_symm B S hS X.1 U w).symm
+  obtain ⟨d₀, u₀, hu₀⟩ := exists_chartDiagram_pointOfEtaleChart B S hS X.2 Y.2 f.hom θ
   obtain ⟨W, a, ⟨hWaff, V, q, hq, hVaff⟩, u, hu⟩ :=
     exists_hasAffineChartDiagram B S hS f d₀.U u₀
-  let d : ChartDiagram B S hS X.obj Y.obj f.hom := { U := W, V := V, g := q, comm := hq.symm }
+  let d : ChartDiagram B S hS X.1 Y.1 f.hom := { U := W, V := V, g := q, comm := hq.symm }
   have hθ : pointOfEtaleChart B S hS d.U u = θ := by
-    calc pointOfEtaleChart B S hS d.U u = chartSchemeToPoints B S hS X.obj W u := e _ _
-      _ = chartSchemeToPoints B S hS X.obj d₀.U
-          ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map a) u) :=
-        (chartSchemeToPoints_map B S hS X.obj a u).symm
-      _ = chartSchemeToPoints B S hS X.obj d₀.U u₀ := by rw [hu]
+    calc pointOfEtaleChart B S hS d.U u = chartSchemeToPoints B S hS X.1 W u := e _ _
+      _ = chartSchemeToPoints B S hS X.1 d₀.U
+          ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map a) u) :=
+        (chartSchemeToPoints_map B S hS X.1 a u).symm
+      _ = chartSchemeToPoints B S hS X.1 d₀.U u₀ := by rw [hu]
       _ = θ := (e _ _).symm.trans hu₀
   have hNqc : SheafOfModules.IsQuasicoherent (chartDiagramRestrictSource B S hS f F d) :=
     isQuasicoherent_restrictToChart B S hS X F hF d.U
-  have hflatu : IsFlatOverAtOnChartDiagram B S hS X.property F d u :=
+  have hflatu : IsFlatOverAtOnChartDiagram B S hS X.2 F d u :=
     (isFlatOverAtPoint_iff_isFlatOverAtOnChartDiagram B S hS f F hF d u).1
       (by rw [hθ]; exact hflat)
   have hfin := finite_chartFibre_of_isRelativeWeaklyAssociatedPoint f hf F hF hFft hYdec d
     hWaff hVaff hx'
-  have hfin' : (chartFibre B S hS X.obj d.U.obj.hom x').Finite := by
+  have hfin' : (chartFibre B S hS X.1 d.U.obj.hom x').Finite := by
     refine (hfin.image (pointsEquivScheme B S hS d.U.obj.left).symm).subset ?_
     intro p hp
     refine ⟨pointsEquivScheme B S hS d.U.obj.left p, ?_, Equiv.symm_apply_apply _ p⟩
-    change chartSchemeToPoints B S hS X.obj d.U _ = x'
+    show chartSchemeToPoints B S hS X.1 d.U _ = x'
     rw [chartSchemeToPoints_eq_pointsMap_pointsEquivScheme_symm]
     exact ((pointsEquivScheme B S hS d.U.obj.left).symm_apply_apply p).symm ▸ hp
-  obtain ⟨p', hp'spec, hp'img⟩ := exists_specializes_of_finite_chartFibre B S hS X.obj hspec
+  obtain ⟨p', hp'spec, hp'img⟩ := exists_specializes_of_finite_chartFibre B S hS X.1 hspec
     d.U.obj.hom d.U.property hfin' (p := (pointsEquivScheme B S hS d.U.obj.left).symm u) hθ
   obtain ⟨u', hu'eq⟩ : ∃ u' : etaleChartScheme B S hS d.U,
       (pointsEquivScheme B S hS d.U.obj.left).symm u' = p' :=
@@ -307,14 +307,14 @@ point of the relative assassin specializing to it
 (`AlgebraicGeometry.Space.isFlatOverAtPoint_of_specializes_of_isRelativeWeaklyAssociatedPoint`);
 `X` need not be decent. -/
 theorem isFlatOver_of_forall_specializes_fibre {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.obj X.property) (y : points B S hS Y.obj)
+    (F : Modules.{u, u} B S hS X.1 X.2) (y : points B S hS Y.1)
     (hlft : IsLocallyOfFiniteType B S hS f.hom) (hqc : F.IsQuasicoherentOnSite)
-    (hft : SheafOfModules.IsFiniteTypeOnSite F) (hYdec : IsDecentSpace B S hS Y.obj)
+    (hft : SheafOfModules.IsFiniteTypeOnSite F) (hYdec : IsDecentSpace B S hS Y.1)
     (hass : ∀ x' ∈ relativeWeaklyAssociatedPoints B S hS f F,
-      ∃ θ : points B S hS X.obj, x' ⤳ θ ∧ pointsMap B S hS X.obj f.hom θ = y)
-    (hflat : ∀ θ : points B S hS X.obj, pointsMap B S hS X.obj f.hom θ = y →
-      IsFlatOverAtPoint B S hS X.property f.hom F θ) :
-    IsFlatOver B S hS X.property f.hom F := by
+      ∃ θ : points B S hS X.1, x' ⤳ θ ∧ pointsMap B S hS X.1 f.hom θ = y)
+    (hflat : ∀ θ : points B S hS X.1, pointsMap B S hS X.1 f.hom θ = y →
+      IsFlatOverAtPoint B S hS X.2 f.hom F θ) :
+    IsFlatOver B S hS X.2 f.hom F := by
   refine isFlatOver_of_forall_isFlatOverAtPoint B S hS f F hqc fun x => ?_
   refine isFlatOverAtPoint_of_forall_isRelativeWeaklyAssociatedPoint B S hS f hlft F hqc hft x
     fun x' _ hx' _ => ?_
@@ -347,17 +347,17 @@ to it is proved here as isFlatOverAtPoint_of_specializes_of_isRelativeWeaklyAsso
 using only that the local base is a decent space. The closedness of s is a hypothesis of the \
 statement that the implication does not use"]
 theorem isFlatOver_of_forall_specializes_closedFibre {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.obj X.property) (s : points B S hS Y.obj)
+    (F : Modules.{u, u} B S hS X.1 X.2) (s : points B S hS Y.1)
     (hlocal : ∃ (T : BigFppfOver B S hS) (A : CommRingCat.{u}), IsLocalRing A ∧
-      Nonempty (Spec A ≅ (BigFppfOver.toScheme B S hS).obj T) ∧ Nonempty (yoneda.obj T ≅ Y.obj))
-    (_hs : IsClosed ({s} : Set (points B S hS Y.obj)))
+      Nonempty (Spec A ≅ (BigFppfOver.toScheme B S hS).obj T) ∧ Nonempty (yoneda.obj T ≅ Y.1))
+    (_hs : IsClosed ({s} : Set (points B S hS Y.1)))
     (hlft : IsLocallyOfFiniteType B S hS f.hom) (hqc : F.IsQuasicoherentOnSite)
     (hft : SheafOfModules.IsFiniteTypeOnSite F)
     (hass : ∀ x' ∈ relativeWeaklyAssociatedPoints B S hS f F,
-      ∃ θ : points B S hS X.obj, x' ⤳ θ ∧ pointsMap B S hS X.obj f.hom θ = s)
-    (hflat : ∀ θ : points B S hS X.obj, pointsMap B S hS X.obj f.hom θ = s →
-      IsFlatOverAtPoint B S hS X.property f.hom F θ) :
-    IsFlatOver B S hS X.property f.hom F := by
+      ∃ θ : points B S hS X.1, x' ⤳ θ ∧ pointsMap B S hS X.1 f.hom θ = s)
+    (hflat : ∀ θ : points B S hS X.1, pointsMap B S hS X.1 f.hom θ = s →
+      IsFlatOverAtPoint B S hS X.2 f.hom F θ) :
+    IsFlatOver B S hS X.2 f.hom F := by
   obtain ⟨T, -, -, -, ⟨e⟩⟩ := hlocal
   exact isFlatOver_of_forall_specializes_fibre f F s hlft hqc hft
     (isDecentSpace_of_iso B S hS e (isDecentSpace_yoneda B S hS T)) hass hflat

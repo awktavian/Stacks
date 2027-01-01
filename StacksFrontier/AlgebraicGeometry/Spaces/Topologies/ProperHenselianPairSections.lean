@@ -61,13 +61,13 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 and a sheaf of sets `ℱ` on `Y_étale`, the map `Γ(Y, ℱ) ⟶ Γ(Y, i_* i⁻¹ ℱ) = Γ(X, i⁻¹ ℱ)` induced
 by the unit of the adjunction `i⁻¹ ⊣ i_*`, natural in `ℱ`. -/
 def globalSectionsRestriction {X Y : AlgebraicSpaces B S hS} (i : X ⟶ Y) :
-    Sheaf.Γ (SmallEtale.topology B S hS Y.obj) (Type (u + 1)) ⟶
+    Sheaf.Γ (SmallEtale.topology B S hS Y.1) (Type (u + 1)) ⟶
       (smallToposMorphism B S hS i).inverseImage ⋙
-        Sheaf.Γ (SmallEtale.topology B S hS X.obj) (Type (u + 1)) :=
+        Sheaf.Γ (SmallEtale.topology B S hS X.1) (Type (u + 1)) :=
   letI := (smallToposMorphism B S hS i).preservesFiniteLimits
   (Functor.leftUnitor _).inv ≫
     Functor.whiskerRight (smallToposMorphism B S hS i).adj.unit
-      (Sheaf.Γ (SmallEtale.topology B S hS Y.obj) (Type (u + 1))) ≫
+      (Sheaf.Γ (SmallEtale.topology B S hS Y.1) (Type (u + 1))) ≫
     (Functor.associator _ _ _).hom ≫
     Functor.whiskerLeft (smallToposMorphism B S hS i).inverseImage
       (Stacks.Sites.globalSectionsIsoOfAdjunctionOfPreservesTerminal.{u, u + 1}
@@ -77,17 +77,17 @@ def globalSectionsRestriction {X Y : AlgebraicSpaces B S hS} (i : X ⟶ Y) :
 inverse image carries the final sheaf to a final sheaf, whose global sections are a single
 point, and global sections are corepresented by the final sheaf. -/
 theorem eq_globalSectionsRestriction {X Y : AlgebraicSpaces B S hS} (i : X ⟶ Y)
-    (α : Sheaf.Γ (SmallEtale.topology B S hS Y.obj) (Type (u + 1)) ⟶
+    (α : Sheaf.Γ (SmallEtale.topology B S hS Y.1) (Type (u + 1)) ⟶
       (smallToposMorphism B S hS i).inverseImage ⋙
-        Sheaf.Γ (SmallEtale.topology B S hS X.obj) (Type (u + 1))) :
+        Sheaf.Γ (SmallEtale.topology B S hS X.1) (Type (u + 1))) :
     α = globalSectionsRestriction B S hS i := by
   let := (smallToposMorphism B S hS i).preservesFiniteLimits
-  refine Stacks.EtaleCohomology.natTrans_Γ_ext.{u + 1} (SmallEtale.topology B S hS Y.obj)
-    (SmallEtale.topology B S hS X.obj) (smallToposMorphism B S hS i).inverseImage ?_ _ _
+  refine Stacks.EtaleCohomology.natTrans_Γ_ext.{u + 1} (SmallEtale.topology B S hS Y.1)
+    (SmallEtale.topology B S hS X.1) (smallToposMorphism B S hS i).inverseImage ?_ _ _
   have hT := (Stacks.Sites.isTerminalConstantSheafPUnit.{u, u + 1}
-    (SmallEtale.topology B S hS Y.obj)).isTerminalObj (smallToposMorphism B S hS i).inverseImage
+    (SmallEtale.topology B S hS Y.1)).isTerminalObj (smallToposMorphism B S hS i).inverseImage
   refine ⟨fun x y ↦
-    (Sheaf.ΓObjEquivHom (SmallEtale.topology B S hS X.obj) _ PUnit.{u + 2}).injective ?_⟩
+    (Sheaf.ΓObjEquivHom (SmallEtale.topology B S hS X.1) _ PUnit.{u + 2}).injective ?_⟩
   exact hT.hom_ext _ _
 
 end Restriction
@@ -123,9 +123,9 @@ fibre**, as an isomorphism of functors `Γ(X, -) ≅ Γ(X₀, i⁻¹ -)` on shea
 `f₀,* i⁻¹ ℱ` with those of `i⁻¹ ℱ`. -/
 def globalSectionsClosedFibreIso (hI : HenselianPair A I)
     (hf : IsProper B (Spec (.of A)) hA f.hom) :
-    Sheaf.Γ (SmallEtale.topology B (Spec (.of A)) hA X.obj) (Type (u + 1)) ≅
+    Sheaf.Γ (SmallEtale.topology B (Spec (.of A)) hA X.1) (Type (u + 1)) ≅
       (smallToposMorphism B (Spec (.of A)) hA (closedFibreInclusion A I hA X f)).inverseImage ⋙
-        Sheaf.Γ (SmallEtale.topology B (Spec (.of A)) hA (closedFibre A I hA X f).obj)
+        Sheaf.Γ (SmallEtale.topology B (Spec (.of A)) hA (closedFibre A I hA X f).1)
           (Type (u + 1)) :=
   letI := (smallToposMorphism B (Spec (.of A)) hA f).preservesFiniteLimits
   letI := (smallToposMorphism B (Spec (.of A)) hA

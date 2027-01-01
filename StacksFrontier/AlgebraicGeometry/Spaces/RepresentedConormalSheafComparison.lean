@@ -18,7 +18,7 @@ on the small étale site of `V` as soon as the conormal sheaf of Stacks 04F4 of 
 morphism of *schemes* is finite locally free in the sense of Stacks 01C6 (2).
 
 That implication is the comparison which clause (2) of Stacks 06CB was granted as a hypothesis;
-the file `Conormal.lean` under
+the file `StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/PseudoCoherent/LocalCompleteIntersection/Conormal.lean` under
 `StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/PseudoCoherent/LocalCompleteIntersection/`
 discharges that hypothesis with the main result below.
 
@@ -263,8 +263,8 @@ This is the underlying morphism of presheaves of
 faithfulness of `CategoryTheory.yoneda` can be used on it. -/
 theorem yoneda_map_representingHom (T : BigFppfOver B S hS)
     (Z : ClosedSubspaces B S hS (yoneda.obj T)) :
-    yoneda.map (representingHom B S hS T Z) = (representingIso B S hS T Z).hom ≫ Z.val.ι :=
-  ((Z.property.2.rep.w (𝟙 (yoneda.obj T))).trans (Category.comp_id _)).symm
+    yoneda.map (representingHom B S hS T Z) = (representingIso B S hS T Z).hom ≫ Z.1.ι :=
+  ((Z.2.2.rep.w (𝟙 (yoneda.obj T))).trans (Category.comp_id _)).symm
 
 /-- **The source of a closed immersion of the site represents the closed subspace its Yoneda
 image cuts out.**  For `i : V₀ ⟶ W` whose underlying morphism of schemes is a closed immersion,

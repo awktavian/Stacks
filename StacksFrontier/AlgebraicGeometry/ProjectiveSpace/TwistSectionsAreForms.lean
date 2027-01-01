@@ -67,6 +67,8 @@ attribute [local instance] HasDerivedCategory.standard
 
 namespace Stacks.ProjectiveSpace.Cohomology
 
+attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable (R : Type u) [CommRing R] (n : ℕ)
 
@@ -95,10 +97,10 @@ def homogeneousIsoTwistSections (d : ℕ) :
 fraction `C r / 1`. -/
 theorem coeffScalar_val (r : R)
     (x : (⊤ : Opens (ProjectiveSpectrum.top (polyGrading R n)))) :
-    HomogeneousLocalization.val ((coeffScalar R n r).val x)
+    HomogeneousLocalization.val ((coeffScalar R n r).1 x)
       = algebraMap (MvPolynomial (Fin (n + 1)) R)
-          (Localization x.val.asHomogeneousIdeal.toIdeal.primeCompl) (MvPolynomial.C r) :=
-  Stacks.AlgebraicGeometry.ProjEulerSequence.projToSpecCoeff_appTop_val R n r x.val
+          (Localization x.1.asHomogeneousIdeal.toIdeal.primeCompl) (MvPolynomial.C r) :=
+  Stacks.AlgebraicGeometry.ProjEulerSequence.projToSpecCoeff_appTop_val R n r x.1
 
 /-- The global section of `𝒪(d)` attached to a degree-`d` form, read in the `R`-module
 `Stacks.ProjectiveSpace.Cohomology.twistSectionsModule`. -/
@@ -112,17 +114,17 @@ theorem degreeSection_smul (d : ℕ) (r : R)
     (a : MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R d) :
     r • degreeSectionCoeff R n d a = degreeSectionCoeff R n d (r • a) := by
   refine Subtype.ext (funext fun x => ?_)
-  change HomogeneousLocalization.val ((coeffScalar R n r).val x) •
+  show HomogeneousLocalization.val ((coeffScalar R n r).1 x) •
       LocalizedModule.mk (a : MvPolynomial (Fin (n + 1)) R)
-        (1 : x.val.asHomogeneousIdeal.toIdeal.primeCompl)
+        (1 : x.1.asHomogeneousIdeal.toIdeal.primeCompl)
     = LocalizedModule.mk
         ((r • a : MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R d) :
           MvPolynomial (Fin (n + 1)) R)
-        (1 : x.val.asHomogeneousIdeal.toIdeal.primeCompl)
-  have hval : HomogeneousLocalization.val ((coeffScalar R n r).val x)
+        (1 : x.1.asHomogeneousIdeal.toIdeal.primeCompl)
+  have hval : HomogeneousLocalization.val ((coeffScalar R n r).1 x)
       = Localization.mk (MvPolynomial.C r)
-          (1 : x.val.asHomogeneousIdeal.toIdeal.primeCompl) :=
-    (coeffScalar_val R n r ⟨x.val, trivial⟩).trans
+          (1 : x.1.asHomogeneousIdeal.toIdeal.primeCompl) :=
+    (coeffScalar_val R n r ⟨x.1, trivial⟩).trans
       (Localization.mk_one_eq_algebraMap (MvPolynomial.C r)).symm
   rw [hval, LocalizedModule.mk_smul_mk, one_mul, Submodule.coe_smul,
     MvPolynomial.smul_eq_C_mul, smul_eq_mul]
@@ -133,14 +135,14 @@ theorem degreeSection_add (d : ℕ)
     degreeSectionCoeff R n d (a + b)
       = degreeSectionCoeff R n d a + degreeSectionCoeff R n d b := by
   refine Subtype.ext (funext fun x => ?_)
-  change LocalizedModule.mk
+  show LocalizedModule.mk
         ((a + b : MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R d) :
           MvPolynomial (Fin (n + 1)) R)
-        (1 : x.val.asHomogeneousIdeal.toIdeal.primeCompl)
+        (1 : x.1.asHomogeneousIdeal.toIdeal.primeCompl)
       = LocalizedModule.mk (a : MvPolynomial (Fin (n + 1)) R)
-          (1 : x.val.asHomogeneousIdeal.toIdeal.primeCompl)
+          (1 : x.1.asHomogeneousIdeal.toIdeal.primeCompl)
         + LocalizedModule.mk (b : MvPolynomial (Fin (n + 1)) R)
-          (1 : x.val.asHomogeneousIdeal.toIdeal.primeCompl)
+          (1 : x.1.asHomogeneousIdeal.toIdeal.primeCompl)
   rw [LocalizedModule.mk_add_mk, one_smul, one_smul, one_mul, Submodule.coe_add]
 
 /-- **The degree-`d` section map as a map of `R`-modules.** It sends a homogeneous polynomial

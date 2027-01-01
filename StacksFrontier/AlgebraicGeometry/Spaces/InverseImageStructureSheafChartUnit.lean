@@ -54,7 +54,7 @@ abbrev inverseImageUnit :
 /-- **The unit on charts.**  The unit `𝒪_Y ⟶ f_*f⁻¹𝒪_Y` read through the chart correspondence of
 Stacks 03G3 as a map of sections over every diagram of étale scheme charts over `f`. -/
 abbrev inverseImageUnitFMap :
-    FMap B S hS X.obj Y.obj f.hom
+    FMap B S hS X.1 Y.1 f.hom
       ((smallEtaleRingedTopos B S hS X).forgetRing.obj (inverseImageStructureSheaf B S hS f)).obj
       ((smallEtaleRingedTopos B S hS Y).forgetRing.obj (smallEtaleRingedTopos B S hS Y).O).obj :=
   (fMapEquivPushforwardHom_ringUniverse B S hS f
@@ -74,8 +74,8 @@ theorem inverseImageUnit_postcomp_chart
     (H : Sheaf (SpacesEtale.topology B S hS X) CommRingCat.{u})
     (α : inverseImageStructureSheaf B S hS f ⟶
       ((comparisonFunctor B S hS X).sheafPushforwardContinuous CommRingCat.{u}
-        (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)).obj H)
-    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+        (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)).obj H)
+    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
     (h : (comparisonFunctor B S hS X).obj d.U ⟶ chartBaseChange B S hS f d.V)
     (hh : HEq (((SpacesEtale.toSpaces B S hS X).map h) ≫
         (spacesBaseChange B S hS f).projection.app
@@ -103,7 +103,7 @@ theorem inverseImageUnit_postcomp_chart
       (smallEtaleRingedTopos B S hS Y).forgetRing.map (inverseImageUnit B S hS f) :=
     Equiv.apply_symm_apply _ _
   rw [he] at hc
-  have h1 : (sheafCompose (SmallEtale.topology B S hS Y.obj) (forget CommRingCat.{u})).map
+  have h1 : (sheafCompose (SmallEtale.topology B S hS Y.1) (forget CommRingCat.{u})).map
         ((smallEtaleRingedToposHom B S hS f).toToposHom.pushforwardRing.map α) =
       (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.map
         ((smallEtaleRingedTopos B S hS X).forgetRing.map α) :=
@@ -118,26 +118,25 @@ theorem inverseImageUnit_postcomp_chart
     (congrArg (fun k => k.hom.app (op d.V)
       ((inverseImageUnit B S hS f).hom.app (op d.V) s)) h1)
 
-variable (x : GeometricPoint B S hS X.obj)
+variable (x : GeometricPoint B S hS X.1)
 
 /-- The fibre of `f⁻¹𝒪_Y` at a geometric point. -/
 abbrev inverseImageStalkRing : CommRingCat.{u} :=
-  ((etaleSitePoint B S hS X.obj x X.property).sheafFiber (A := CommRingCat.{u})).obj
+  ((etaleSitePoint B S hS X.1 x X.2).sheafFiber (A := CommRingCat.{u})).obj
     (inverseImageStructureSheaf B S hS f)
 
 /-- Germ formation at `x` on `f⁻¹𝒪_Y`, as a homomorphism into the skyscraper with value the
 fibre. -/
 abbrev inverseImageSkyscraperUnit :
     inverseImageStructureSheaf B S hS f ⟶
-      (etaleSitePoint B S hS X.obj x X.property).skyscraperSheafFunctor.obj
+      (etaleSitePoint B S hS X.1 x X.2).skyscraperSheafFunctor.obj
         (inverseImageStalkRing B S hS f x) :=
-  ((etaleSitePoint B S hS X.obj x X.property).skyscraperSheafAdjunction
-      (A := CommRingCat.{u})).homEquiv
+  ((etaleSitePoint B S hS X.1 x X.2).skyscraperSheafAdjunction (A := CommRingCat.{u})).homEquiv
     (inverseImageStructureSheaf B S hS f) (inverseImageStalkRing B S hS f x) (𝟙 _)
 
 /-- The fibre comparison `(𝒪_Y)_{f ∘ x} ⟶ (f⁻¹𝒪_Y)_x` of Stacks 04K2 (4). -/
 abbrev inverseImageFiberComparison :
-    ((etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property).sheafFiber
+    ((etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2).sheafFiber
         (A := CommRingCat.{u})).obj (smallEtaleRingedTopos B S hS Y).O ⟶
       inverseImageStalkRing B S hS f x :=
   (smallEtaleInverseImageFiberRingIso B S hS f x).hom.app (smallEtaleRingedTopos B S hS Y).O
@@ -147,8 +146,7 @@ of the unit followed by the direct image of germ formation at `x` and the skyscr
 of Stacks 03G8. -/
 theorem inverseImageFiberComparison_eq :
     inverseImageFiberComparison B S hS f x =
-      (((etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x)
-          Y.property).skyscraperSheafAdjunction
+      (((etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2).skyscraperSheafAdjunction
             (A := CommRingCat.{u})).homEquiv (smallEtaleRingedTopos B S hS Y).O
           (inverseImageStalkRing B S hS f x)).symm
         (inverseImageUnit B S hS f ≫
@@ -162,14 +160,14 @@ theorem inverseImageFiberComparison_eq :
     exact (smallEtaleRingedToposHom B S hS f).toToposHom.ringAdjunction.left_triangle_components _
   have h := Adjunction.conjugate_comp
     (smallEtaleRingedToposHom B S hS f).toToposHom.ringAdjunction
-    ((etaleSitePoint B S hS X.obj x X.property).skyscraperSheafAdjunction (A := CommRingCat.{u}))
-    ((etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property).skyscraperSheafAdjunction
+    ((etaleSitePoint B S hS X.1 x X.2).skyscraperSheafAdjunction (A := CommRingCat.{u}))
+    ((etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2).skyscraperSheafAdjunction
       (A := CommRingCat.{u}))
     (smallEtaleSkyscraperRingIso B S hS f x) (inverseImageUnit B S hS f) (𝟙 _) _
     (Equiv.apply_symm_apply _ _).symm
   rw [hk] at h
   refine Eq.trans ?_ h
-  change _ = _ ≫ (etaleSitePoint B S hS X.obj x X.property).sheafFiber.map (𝟙 _) ≫ 𝟙 _
+  show _ = _ ≫ (etaleSitePoint B S hS X.1 x X.2).sheafFiber.map (𝟙 _) ≫ 𝟙 _
   rw [CategoryTheory.Functor.map_id]
   exact (Category.comp_id _).symm.trans (Category.comp_id _).symm
 
@@ -177,29 +175,28 @@ theorem inverseImageFiberComparison_eq :
 charts over `f` and compatible lifts of `x` and of its image into its two charts, the germ of the
 value of the unit on charts at a regular function `s` of the lower chart is the fibre comparison
 of Stacks 04K2 (4) applied to the germ of `s`. -/
-theorem inverseImageUnitFMap_toPresheafFiber (d : ChartDiagram B S hS X.obj Y.obj f.hom)
-    (p : GeometricFiber B S hS X.obj x d.U)
-    (q : GeometricFiber B S hS Y.obj (geometricPointMap f.hom x) d.V) (hpq : p.val ≫ d.g = q.val)
-    (s : (structurePresheaf B S hS Y.obj).obj (op d.V)) :
+theorem inverseImageUnitFMap_toPresheafFiber (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+    (p : GeometricFiber B S hS X.1 x d.U)
+    (q : GeometricFiber B S hS Y.1 (geometricPointMap f.hom x) d.V) (hpq : p.1 ≫ d.g = q.1)
+    (s : (structurePresheaf B S hS Y.1).obj (op d.V)) :
     inverseImageFiberComparison B S hS f x
-        ((etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property).toPresheafFiber d.V q
+        ((etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2).toPresheafFiber d.V q
           (smallEtaleRingedTopos B S hS Y).O.obj s) =
-      (etaleSitePoint B S hS X.obj x X.property).toPresheafFiber d.U p
+      (etaleSitePoint B S hS X.1 x X.2).toPresheafFiber d.U p
         (inverseImageStructureSheaf B S hS f).obj ((inverseImageUnitFMap B S hS f).app d s) := by
   have := (spacesBaseChange_isMorphismOfSites B S hS f).isContinuous
-  have hgerm : (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x)
-      Y.property).toPresheafFiber d.V q
+  have hgerm : (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2).toPresheafFiber d.V q
         (smallEtaleRingedTopos B S hS Y).O.obj ≫ inverseImageFiberComparison B S hS f x =
       (inverseImageUnit B S hS f ≫
           (smallEtaleRingedToposHom B S hS f).toToposHom.pushforwardRing.map
             (inverseImageSkyscraperUnit B S hS f x) ≫
           (smallEtaleSkyscraperRingIso B S hS f x).hom.app
             (inverseImageStalkRing B S hS f x)).hom.app (op d.V) ≫
-        Pi.π (fun _ : GeometricFiber B S hS Y.obj (geometricPointMap f.hom x) d.V =>
+        Pi.π (fun _ : GeometricFiber B S hS Y.1 (geometricPointMap f.hom x) d.V =>
           inverseImageStalkRing B S hS f x) q := by
     rw [inverseImageFiberComparison_eq]
     exact Point.toPresheafFiber_comp_skyscraperSheafAdjunction_homEquiv_symm
-      (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property)
+      (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2)
       (smallEtaleRingedTopos B S hS Y).O (inverseImageStalkRing B S hS f x) _ d.V q
   refine Eq.trans (ConcreteCategory.congr_hom hgerm s) ?_
   refine Eq.trans (ConcreteCategory.congr_hom
@@ -212,13 +209,13 @@ theorem inverseImageUnitFMap_toPresheafFiber (d : ChartDiagram B S hS X.obj Y.ob
     (spacesEtaleSitePoint x) (baseChangeArrowOfChartDiagram B S hS f d)
     (inverseImageStalkRing B S hS f x) p) _).symm ?_
   refine Eq.trans (congrArg (fun z =>
-    Pi.π (fun _ : GeometricFiber B S hS X.obj x d.U => inverseImageStalkRing B S hS f x) p z)
+    Pi.π (fun _ : GeometricFiber B S hS X.1 x d.U => inverseImageStalkRing B S hS f x) p z)
     (inverseImageUnit_postcomp_chart B S hS f
       ((spacesEtaleSitePoint x).skyscraperSheafFunctor.obj (inverseImageStalkRing B S hS f x))
       (inverseImageSkyscraperUnit B S hS f x) d (baseChangeArrowOfChartDiagram B S hS f d)
       (heq_of_eq (yoneda_map_baseChangeArrowOfChartDiagram B S hS f d)) s)) ?_
   exact ConcreteCategory.congr_hom (Point.skyscraperSheafAdjunction_unit_π
-    (etaleSitePoint B S hS X.obj x X.property) (inverseImageStructureSheaf B S hS f) d.U p)
+    (etaleSitePoint B S hS X.1 x X.2) (inverseImageStructureSheaf B S hS f) d.U p)
     ((inverseImageUnitFMap B S hS f).app d s)
 
 end AlgebraicGeometry.Space

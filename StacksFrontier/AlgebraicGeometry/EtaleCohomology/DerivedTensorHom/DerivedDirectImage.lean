@@ -33,8 +33,6 @@ direct image, is invertible at every K-injective complex
 (`Stacks.Injectives.KInjectiveResolution.isRightDerivedFunctor_iff_isIso_app_of_isKInjective`).
 -/
 
-attribute [local instance] Stacks.EtaleCohomology.additive_etaleModulesEquivalence
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
@@ -153,7 +151,7 @@ theorem isIso_etaleDerivedPushforwardComparisonUnit_app
   infer_instance
 
 /-- `Φ_X ⋙ Rf_* ⋙ Φ_Y⁻¹` is a right derived functor of the étale direct image `f_*`. -/
-theorem etaleDerivedPushforwardComparison_isRightDerivedFunctor :
+instance etaleDerivedPushforwardComparison_isRightDerivedFunctor :
     ((etaleDerivedEquivalence.{u, r} Λ X).functor ⋙ etaleRingedDerivedPushforward.{u, r} Λ f ⋙
         (etaleDerivedEquivalence.{u, r} Λ Y).inverse).IsRightDerivedFunctor
       (etaleDerivedPushforwardComparisonUnit.{u, r} Λ f)
@@ -162,9 +160,6 @@ theorem etaleDerivedPushforwardComparison_isRightDerivedFunctor :
     DerivedCategory.Q _ _
     (invertsQuasiIso_mapHomologicalComplex_comp_Q (etaleModuleDirectImage.{u, r} Λ f))).2
     (isIso_etaleDerivedPushforwardComparisonUnit_app.{u, r} Λ f)
-
-attribute [local instance]
-  Stacks.EtaleCohomology.etaleDerivedPushforwardComparison_isRightDerivedFunctor
 
 /-- **The étale unbounded derived direct image is the ringed-topos one**:
 `Rf_* ≅ Φ_X ⋙ Rf_* ⋙ Φ_Y⁻¹`, both being right derived functors of `f_*`. -/

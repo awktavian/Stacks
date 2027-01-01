@@ -109,7 +109,7 @@ private noncomputable def idealBaseChangeMap {R : Type*} [CommRing R] (I : Ideal
     (A : Type*) [CommRing A] [Algebra R A] :
     TensorProduct R A ↥I →ₗ[A] ↥(I.map (algebraMap R A)) :=
   LinearMap.liftBaseChange A
-    { toFun := fun y => ⟨algebraMap R A y.val, Ideal.mem_map_of_mem _ y.property⟩
+    { toFun := fun y => ⟨algebraMap R A y.1, Ideal.mem_map_of_mem _ y.2⟩
       map_add' := fun x y => by ext; simp
       map_smul' := fun r x => by ext; simp [Algebra.smul_def] }
 
@@ -126,7 +126,7 @@ private theorem idealBaseChangeMap_surjective {R : Type*} [CommRing R] (I : Idea
   simp only [Set.mem_image, SetLike.mem_coe, LinearMap.mem_range, Submodule.coe_subtype]
   constructor
   · rintro ⟨w, ⟨y, rfl⟩, rfl⟩
-    exact ⟨y.val, y.property, rfl⟩
+    exact ⟨y.1, y.2, rfl⟩
   · rintro ⟨y, hy, rfl⟩
     exact ⟨⟨algebraMap R A y, Ideal.mem_map_of_mem _ hy⟩, ⟨⟨y, hy⟩, rfl⟩, rfl⟩
 

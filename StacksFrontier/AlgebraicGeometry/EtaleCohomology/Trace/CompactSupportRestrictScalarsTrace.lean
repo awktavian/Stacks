@@ -47,7 +47,7 @@ theorem mapDerivedNatTrans_id : mapDerivedNatTrans (𝟙 T) = 𝟙 _ := by
 theorem mapDerivedCategoryPlusNatTrans_id_app (K : DerivedCategory.Plus A) :
     (mapDerivedCategoryPlusNatTrans (𝟙 T)).app K = 𝟙 _ := by
   ext
-  change (mapDerivedNatTrans (𝟙 T)).app K.obj = 𝟙 _
+  show (mapDerivedNatTrans (𝟙 T)).app K.obj = 𝟙 _
   rw [mapDerivedNatTrans_id]
   rfl
 
@@ -84,7 +84,7 @@ theorem preservesFiniteProjective_cornerRestrict {Λ : Type} [Ring Λ] {e : Λ}
         obtain ⟨a, rfl⟩ := cornerRingHom_surjective he hc c
         exact Submodule.smul_mem _ a hz
     exact ⟨⟨S, eq_top_iff.2 fun x _ => key x (hS ▸ Submodule.mem_top)⟩⟩
-  · have : Small.{u + 1} he.Corner := small_of_injective (f := fun s : he.Corner => s.val)
+  · have : Small.{u + 1} he.Corner := small_of_injective (f := fun s : he.Corner => s.1)
       Subtype.val_injective
     have := Functor.preservesEpimorphisms_of_adjunction (cornerAdj.{u + 1} he hc)
     exact (IsProjective.iff_projective _).2 ((cornerRestrictAdj.{u + 1} he hc).map_projective P

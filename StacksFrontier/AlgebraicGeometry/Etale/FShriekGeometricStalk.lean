@@ -77,19 +77,19 @@ abbrev geometricFibreStruct : geometricFibreObj B f y hy ⟶ B.obj y.source hy :
 
 /-- The lift of the geometric point to an étale neighbourhood, as a morphism of the site. -/
 abbrev neighborhoodPointHom (N : (geometricPointFiber B Y.obj Y.property y).Elements) :
-    B.obj y.source hy ⟶ N.obj.obj.left :=
-  ObjectProperty.homMk N.val.val
+    B.obj y.source hy ⟶ N.1.obj.left :=
+  ObjectProperty.homMk N.2.1
 
 /-- The lift of the geometric point to an étale neighbourhood `(V, v̄)`, composed with `V ⟶ Y`,
 is the geometric point. -/
 theorem neighborhoodPointHom_comp (N : (geometricPointFiber B Y.obj Y.property y).Elements) :
-    neighborhoodPointHom B y hy N ≫ N.obj.obj.hom = geometricPointHom B y hy :=
-  ObjectProperty.hom_ext _ N.val.property
+    neighborhoodPointHom B y hy N ≫ N.1.obj.hom = geometricPointHom B y hy :=
+  ObjectProperty.hom_ext _ N.2.2
 
 /-- The canonical morphism `X_ȳ ⟶ X_V = V ×_Y X` for an étale neighbourhood `(V, v̄)` of `ȳ`:
 its components are `X_ȳ ⟶ Spec k ⟶ V` and `p`. -/
 def geometricFibreToNeighborhood (N : (geometricPointFiber B Y.obj Y.property y).Elements) :
-    geometricFibreObj B f y hy ⟶ ((smallEtaleBaseChange B f).obj N.obj).obj.left :=
+    geometricFibreObj B f y hy ⟶ ((smallEtaleBaseChange B f).obj N.1).obj.left :=
   pullback.lift (geometricFibreStruct B f y hy ≫ neighborhoodPointHom B y hy N)
     (geometricFibreProj B f y hy)
     ((Category.assoc _ _ _).trans
@@ -100,7 +100,7 @@ def geometricFibreToNeighborhood (N : (geometricPointFiber B Y.obj Y.property y)
 @[reassoc (attr := simp)]
 theorem geometricFibreToNeighborhood_snd
     (N : (geometricPointFiber B Y.obj Y.property y).Elements) :
-    geometricFibreToNeighborhood B f y hy N ≫ pullback.snd N.obj.obj.hom f =
+    geometricFibreToNeighborhood B f y hy N ≫ pullback.snd N.1.obj.hom f =
       geometricFibreProj B f y hy :=
   pullback.lift_snd _ _ _
 
@@ -108,7 +108,7 @@ theorem geometricFibreToNeighborhood_snd
 @[reassoc (attr := simp)]
 theorem geometricFibreToNeighborhood_fst
     (N : (geometricPointFiber B Y.obj Y.property y).Elements) :
-    geometricFibreToNeighborhood B f y hy N ≫ pullback.fst N.obj.obj.hom f =
+    geometricFibreToNeighborhood B f y hy N ≫ pullback.fst N.1.obj.hom f =
       geometricFibreStruct B f y hy ≫ neighborhoodPointHom B y hy N :=
   pullback.lift_fst _ _ _
 
@@ -117,7 +117,7 @@ theorem geometricFibreToNeighborhood_fst
 def geometricFibreLift (N : (geometricPointFiber B Y.obj Y.property y).Elements) :
     final B (geometricFibreObj B f y hy).obj (geometricFibreObj B f y hy).property ⟶
       (smallEtaleBaseChange B (geometricFibreProj B f y hy)).obj
-        ((smallEtaleBaseChange B f).obj N.obj) :=
+        ((smallEtaleBaseChange B f).obj N.1) :=
   baseChangeObjLift B (geometricFibreProj B f y hy) _ _
     (geometricFibreToNeighborhood B f y hy N)
     ((geometricFibreToNeighborhood_snd B f y hy N).trans (Category.id_comp _).symm)
@@ -127,7 +127,7 @@ morphism `X_ȳ ⟶ X_V`. -/
 theorem geometricFibreLift_proj (N : (geometricPointFiber B Y.obj Y.property y).Elements) :
     (geometricFibreLift B f y hy N).hom.left ≫
         baseChangeObjProjection B (geometricFibreProj B f y hy)
-          ((smallEtaleBaseChange B f).obj N.obj) =
+          ((smallEtaleBaseChange B f).obj N.1) =
       geometricFibreToNeighborhood B f y hy N :=
   baseChangeObjLift_proj _ _ _ _ _ _
 
@@ -136,28 +136,27 @@ theorem geometricFibreLift_naturality
     {N M : (geometricPointFiber B Y.obj Y.property y).Elements} (α : N ⟶ M) :
     geometricFibreLift B f y hy N ≫
         (smallEtaleBaseChange B (geometricFibreProj B f y hy)).map
-          ((smallEtaleBaseChange B f).map α.hom) =
+          ((smallEtaleBaseChange B f).map α.1) =
       geometricFibreLift B f y hy M := by
-  have hpt : neighborhoodPointHom B y hy N ≫ α.hom.hom.left = neighborhoodPointHom B y hy M :=
-    ObjectProperty.hom_ext _ (congrArg Subtype.val α.map_val)
+  have hpt : neighborhoodPointHom B y hy N ≫ α.1.hom.left = neighborhoodPointHom B y hy M :=
+    ObjectProperty.hom_ext _ (congrArg Subtype.val α.2)
   have hnat : geometricFibreToNeighborhood B f y hy N ≫
-      ((smallEtaleBaseChange B f).map
-          α.hom).hom.left = geometricFibreToNeighborhood B f y hy M := by
-    have hfst := baseChangeObjProjection_naturality B f α.hom
+      ((smallEtaleBaseChange B f).map α.1).hom.left = geometricFibreToNeighborhood B f y hy M := by
+    have hfst := baseChangeObjProjection_naturality B f α.1
     apply pullback.hom_ext
     · exact (Category.assoc _ _ _).trans ((congrArg (geometricFibreToNeighborhood B f y hy N ≫ ·)
-        hfst).trans (((Category.assoc _ _ _).symm.trans (congrArg (· ≫ α.hom.hom.left)
+        hfst).trans (((Category.assoc _ _ _).symm.trans (congrArg (· ≫ α.1.hom.left)
           (geometricFibreToNeighborhood_fst B f y hy N))).trans ((Category.assoc _ _ _).trans
             ((congrArg (geometricFibreStruct B f y hy ≫ ·) hpt).trans
               (geometricFibreToNeighborhood_fst B f y hy M).symm))))
     · exact (Category.assoc _ _ _).trans ((congrArg (geometricFibreToNeighborhood B f y hy N ≫ ·)
-        (Over.w ((smallEtaleBaseChange B f).map α.hom).hom)).trans
+        (Over.w ((smallEtaleBaseChange B f).map α.1).hom)).trans
           ((geometricFibreToNeighborhood_snd B f y hy N).trans
             (geometricFibreToNeighborhood_snd B f y hy M).symm))
   apply baseChangeObj_hom_ext
-  change (geometricFibreLift B f y hy N).hom.left ≫
+  show (geometricFibreLift B f y hy N).hom.left ≫
       ((smallEtaleBaseChange B (geometricFibreProj B f y hy)).map
-        ((smallEtaleBaseChange B f).map α.hom)).hom.left ≫ baseChangeObjProjection B _ _ = _
+        ((smallEtaleBaseChange B f).map α.1)).hom.left ≫ baseChangeObjProjection B _ _ = _
   rwa [baseChangeObjProjection_naturality, ← Category.assoc, geometricFibreLift_proj,
     geometricFibreLift_proj]
 
@@ -169,8 +168,6 @@ variable (F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{max 
 abbrev geometricFibreSheaf :
     Sheaf (SmallEtale.topology B (geometricFibreObj B f y hy).obj
       (geometricFibreObj B f y hy).property) AddCommGrpCat.{max (u + 1) v} :=
-  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B
-    (geometricFibreObj B f y hy).obj (geometricFibreObj B f y hy).property
   ((smallEtaleBaseChange B (geometricFibreProj B f y hy)).sheafPullback
     AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B X.obj X.property)
     (SmallEtale.topology B (geometricFibreObj B f y hy).obj
@@ -185,25 +182,21 @@ abbrev geometricFibreSections : AddCommGrpCat.{max (u + 1) v} :=
 /-- The pullback of a section of `F` over `X_V`, for an étale neighbourhood `(V, v̄)` of `ȳ`, to
 a global section of `p⁻¹F` over the geometric fibre `X_ȳ = (X_V)_{v̄}`. -/
 def geometricFibreRestriction (N : (geometricPointFiber B Y.obj Y.property y).Elements) :
-    F.obj.obj (op ((smallEtaleBaseChange B f).obj N.obj)) ⟶ geometricFibreSections B f y hy F :=
-  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B
-    (geometricFibreObj B f y hy).obj (geometricFibreObj B f y hy).property
+    F.obj.obj (op ((smallEtaleBaseChange B f).obj N.1)) ⟶ geometricFibreSections B f y hy F :=
   pullbackSectionAlongHom B (geometricFibreProj B f y hy) AddCommGrpCat.{max (u + 1) v} F
-    ((smallEtaleBaseChange B f).obj N.obj) _ (geometricFibreLift B f y hy N)
+    ((smallEtaleBaseChange B f).obj N.1) _ (geometricFibreLift B f y hy N)
 
 /-- Pulling back to the geometric fibre is compatible with restriction between étale
 neighbourhoods. -/
 theorem geometricFibreRestriction_naturality
     {N M : (geometricPointFiber B Y.obj Y.property y).Elements} (α : N ⟶ M) :
-    F.obj.map ((smallEtaleBaseChange B f).map α.hom).op ≫ geometricFibreRestriction B f y hy F N =
+    F.obj.map ((smallEtaleBaseChange B f).map α.1).op ≫ geometricFibreRestriction B f y hy F N =
       geometricFibreRestriction B f y hy F M := by
-  have := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B
-    (geometricFibreObj B f y hy).obj (geometricFibreObj B f y hy).property
   ext s
   exact (pullbackSectionAlongHom_map B (geometricFibreProj B f y hy) F
-      ((smallEtaleBaseChange B f).map α.hom) _ (geometricFibreLift B f y hy N) s).trans
+      ((smallEtaleBaseChange B f).map α.1) _ (geometricFibreLift B f y hy N) s).trans
     (congrArg (fun a => pullbackSectionAlongHom B (geometricFibreProj B f y hy)
-      AddCommGrpCat.{max (u + 1) v} F ((smallEtaleBaseChange B f).obj M.obj) _ a s)
+      AddCommGrpCat.{max (u + 1) v} F ((smallEtaleBaseChange B f).obj M.1) _ a s)
       (geometricFibreLift_naturality B f y hy α))
 
 /-- The presheaf `f_*F` on the small étale site of `Y`. -/
@@ -240,51 +233,49 @@ maximal zero open of the pullback of a section `s` of `F` over `X_V` exactly whe
 pullback at a geometric point over `z` is the germ of `s` at its image. -/
 theorem mem_zeroOpen_geometricFibreRestriction_iff
     (N : (geometricPointFiber B Y.obj Y.property y).Elements)
-    (s : F.obj.obj (op ((smallEtaleBaseChange B f).obj N.obj)))
+    (s : F.obj.obj (op ((smallEtaleBaseChange B f).obj N.1)))
     (z : (geometricFibreObj B f y hy).obj) :
     z ∈ (↑(zeroOpen B (geometricFibreObj B f y hy).obj (geometricFibreObj B f y hy).property
         (geometricFibreSheaf B f y hy F) _ (geometricFibreRestriction B f y hy F N s)) :
           Set ((SmallEtale.toScheme B (geometricFibreObj B f y hy).obj
             (geometricFibreObj B f y hy).property).obj (final B _ _))) ↔
       (B.inclusion.map (geometricFibreToNeighborhood B f y hy N)).base z ∈
-        (↑(zeroOpen B X.obj X.property F ((smallEtaleBaseChange B f).obj N.obj) s) :
+        (↑(zeroOpen B X.obj X.property F ((smallEtaleBaseChange B f).obj N.1) s) :
           Set ((SmallEtale.toScheme B X.obj X.property).obj
-            ((smallEtaleBaseChange B f).obj N.obj))) := by
-  have := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B
-    (geometricFibreObj B f y hy).obj (geometricFibreObj B f y hy).property
+            ((smallEtaleBaseChange B f).obj N.1))) := by
   let t := GeometricPoint.ofPoint (geometricFibreObj B f y hy).obj z
   have ht : t.hom.base default = z :=
     GeometricPoint.ofPoint_liesOver (geometricFibreObj B f y hy).obj z
   let w : (geometricPointFiber B X.obj X.property
       (t.map (B.inclusion.map (geometricFibreProj B f y hy)))).obj
-        ((smallEtaleBaseChange B f).obj N.obj) :=
+        ((smallEtaleBaseChange B f).obj N.1) :=
     ⟨t.hom ≫ B.inclusion.map (geometricFibreToNeighborhood B f y hy N),
       (Category.assoc _ _ _).trans (comp_map_comp_eq B.inclusion t.hom
         (geometricFibreToNeighborhood_snd B f y hy N))⟩
   have hgerm := etaleGerm_pullbackSectionAlongHom B (geometricFibreProj B f y hy) t F
     (final B _ _) (finalLift B (geometricFibreObj B f y hy).obj _ t)
-    ((smallEtaleBaseChange B f).obj N.obj) w (geometricFibreLift B f y hy N)
+    ((smallEtaleBaseChange B f).obj N.1) w (geometricFibreLift B f y hy N)
     (comp_map_comp_eq B.inclusion t.hom (geometricFibreLift_proj B f y hy N)) s
   have h1 := etaleGerm_final_eq_zero_iff B (geometricFibreObj B f y hy).obj
     (geometricFibreObj B f y hy).property (geometricFibreSheaf B f y hy F) t
     (geometricFibreRestriction B f y hy F N s)
   have h2 := etaleGerm_eq_zero_iff_mem_zeroOpen B X.obj X.property
     (t.map (B.inclusion.map (geometricFibreProj B f y hy))) F
-    ((smallEtaleBaseChange B f).obj N.obj) w s
+    ((smallEtaleBaseChange B f).obj N.1) w s
   have hinj : Function.Injective (etaleStalkSmallEtalePullObjIso B
       (geometricFibreProj B f y hy) t AddCommGrpCat.{max (u + 1) v} F).hom :=
     ((ConcreteCategory.isIso_iff_bijective _).mp inferInstance).1
   have hfin : (finalLift B (geometricFibreObj B f y hy).obj
-      (geometricFibreObj B f y hy).property t).val.base default = z := ht
-  have hw : w.val.base default =
+      (geometricFibreObj B f y hy).property t).1.base default = z := ht
+  have hw : w.1.base default =
       (B.inclusion.map (geometricFibreToNeighborhood B f y hy N)).base z := by
-    change (t.hom ≫ B.inclusion.map (geometricFibreToNeighborhood B f y hy N)).base default = _
+    show (t.hom ≫ B.inclusion.map (geometricFibreToNeighborhood B f y hy N)).base default = _
     rw [Scheme.Hom.comp_base, TopCat.comp_app, ht]
   have key : etaleGerm B (geometricFibreObj B f y hy).obj (geometricFibreObj B f y hy).property t
         (geometricFibreSheaf B f y hy F).obj _ (finalLift B _ _ t)
         (geometricFibreRestriction B f y hy F N s) = 0 ↔
       etaleGerm B X.obj X.property (t.map (B.inclusion.map (geometricFibreProj B f y hy))) F.obj
-        ((smallEtaleBaseChange B f).obj N.obj) w s = 0 :=
+        ((smallEtaleBaseChange B f).obj N.1) w s = 0 :=
     ⟨fun h => hgerm.symm.trans ((congrArg _ h).trans (map_zero _)),
       fun h => hinj ((hgerm.trans h).trans (map_zero _).symm)⟩
   have hall := h1.symm.trans (key.trans h2)
@@ -298,9 +289,9 @@ end Restriction
 theorem isPullback_geometricFibreToNeighborhood
     (N : (geometricPointFiber B Y.obj Y.property y).Elements) :
     IsPullback (geometricFibreToNeighborhood B f y hy N) (geometricFibreStruct B f y hy)
-      (pullback.fst N.obj.obj.hom f) (neighborhoodPointHom B y hy N) := by
+      (pullback.fst N.1.obj.hom f) (neighborhoodPointHom B y hy N) := by
   refine IsPullback.of_right ?_ (geometricFibreToNeighborhood_fst B f y hy N)
-    (IsPullback.of_hasPullback N.obj.obj.hom f).flip
+    (IsPullback.of_hasPullback N.1.obj.hom f).flip
   rw [geometricFibreToNeighborhood_snd, neighborhoodPointHom_comp]
   exact IsPullback.of_hasPullback f (geometricPointHom B y hy)
 
@@ -331,15 +322,15 @@ closed subset (Stacks 0CYP) along the cartesian square
 `AlgebraicGeometry.SmallEtale.isPullback_geometricFibreToNeighborhood`. -/
 theorem isProperOver_geometricFibreRestriction
     (N : (geometricPointFiber B Y.obj Y.property y).Elements)
-    (s : F.obj.obj (op ((smallEtaleBaseChange B f).obj N.obj)))
-    (hs : properSupportSections B f F N.obj s) :
+    (s : F.obj.obj (op ((smallEtaleBaseChange B f).obj N.1)))
+    (hs : properSupportSections B f F N.1 s) :
     IsProperOver (B.inclusion.map (geometricFibreStruct B f y hy))
       (zeroOpen B (geometricFibreObj B f y hy).obj (geometricFibreObj B f y hy).property
         (geometricFibreSheaf B f y hy F) _ (geometricFibreRestriction B f y hy F N s)).compl := by
   have sq := (isPullback_geometricFibreToNeighborhood B f y hy N).map B.inclusion
-  have hlft := locallyOfFiniteType_fst B f N.obj.obj.hom
-  have hZ : IsProperOver (B.inclusion.map (pullback.fst N.obj.obj.hom f))
-      (zeroOpen B X.obj X.property F ((smallEtaleBaseChange B f).obj N.obj) s).compl := hs
+  have hlft := locallyOfFiniteType_fst B f N.1.obj.hom
+  have hZ : IsProperOver (B.inclusion.map (pullback.fst N.1.obj.hom f))
+      (zeroOpen B X.obj X.property F ((smallEtaleBaseChange B f).obj N.1) s).compl := hs
   have hbc := @isProperOver_preimage_baseChange _ _ _ _ _ _ _ _ sq hlft _ hZ
   refine isProperOver_of_le _ (fun z hz => ?_) hbc
   intro hz'
@@ -350,7 +341,7 @@ def fShriekStalkToPushforwardStalk :
     etaleStalk B Y.obj Y.property y (properSupportSheaf B f F).obj ⟶
       etaleStalk B Y.obj Y.property y (pushforwardPresheaf B f F) :=
   colim.map (Functor.whiskerLeft
-    (Functor.Elements.π (geometricPointFiber B Y.obj Y.property y)).op
+    (CategoryOfElements.π (geometricPointFiber B Y.obj Y.property y)).op
     (properSupportSheafInclusion B f F).hom)
 
 /-- On the colimit injection at an étale neighbourhood `(V, v̄)`, the stalk of `f_!F ⟶ f_*F` is
@@ -360,7 +351,7 @@ theorem colimit_ι_fShriekStalkToPushforwardStalk
     (N : (geometricPointFiber B Y.obj Y.property y).Elements) :
     colimit.ι (etaleStalkDiagram B Y.obj Y.property y (properSupportSheaf B f F).obj)
         (op N) ≫ fShriekStalkToPushforwardStalk B f y F =
-      (properSupportSheafInclusion B f F).hom.app (op N.obj) ≫
+      (properSupportSheafInclusion B f F).hom.app (op N.1) ≫
         colimit.ι (etaleStalkDiagram B Y.obj Y.property y (pushforwardPresheaf B f F)) (op N) :=
   ι_colimMap _ _
 
@@ -374,23 +365,24 @@ abbrev geometricFibreCompactSections : AddSubgroup (geometricFibreSections B f y
 /-- `c_ȳ` composed with the stalk of the inclusion `f_!F ⟶ f_*F`, on a germ. -/
 theorem fShriekStalk_comp_pushforwardStalkToFibreSections_germ
     (N : (geometricPointFiber B Y.obj Y.property y).Elements)
-    (a : (properSupportSheaf B f F).obj.obj (op N.obj)) :
+    (a : (properSupportSheaf B f F).obj.obj (op N.1)) :
     (fShriekStalkToPushforwardStalk B f y F ≫ pushforwardStalkToFibreSections B f y hy F)
-        (etaleGerm B Y.obj Y.property y _ N.obj N.val a) =
+        (etaleGerm B Y.obj Y.property y _ N.1 N.2 a) =
       geometricFibreRestriction B f y hy F N
-        ((properSupportSheafInclusion B f F).hom.app (op N.obj) a) := by
+        ((properSupportSheafInclusion B f F).hom.app (op N.1) a) := by
   have hm : colimit.ι (etaleStalkDiagram B Y.obj Y.property y
         (properSupportSheaf B f F).obj) (op N) ≫
         (fShriekStalkToPushforwardStalk B f y F ≫ pushforwardStalkToFibreSections B f y hy F) =
-      (properSupportSheafInclusion B f F).hom.app (op N.obj) ≫
+      (properSupportSheafInclusion B f F).hom.app (op N.1) ≫
         geometricFibreRestriction B f y hy F N :=
     (Category.assoc _ _ _).symm.trans
       ((congrArg (· ≫ pushforwardStalkToFibreSections B f y hy F)
         (colimit_ι_fShriekStalkToPushforwardStalk B f y F N)).trans
         ((Category.assoc _ _ _).trans
-          (congrArg ((properSupportSheafInclusion B f F).hom.app (op N.obj) ≫ ·)
+          (congrArg ((properSupportSheafInclusion B f F).hom.app (op N.1) ≫ ·)
             (colimit_ι_pushforwardStalkToFibreSections B f y hy F N))))
   have h := ConcreteCategory.congr_hom hm a
+  simp only [ConcreteCategory.comp_apply] at h
   exact h
 
 /-- `c_ȳ` carries the image of the stalk of `f_!F` into the compactly supported sections. -/
@@ -400,10 +392,10 @@ theorem fShriekStalk_mem_geometricFibreCompactSections
       geometricFibreCompactSections B f y hy F := by
   obtain ⟨W, q, a, rfl⟩ := exists_etaleGerm_eq B Y.obj Y.property y _ g
   have hp : properSupportSections B f F W ((properSupportSheafInclusion B f F).hom.app (op W) a) :=
-    a.property
+    a.2
   exact (congrArg (· ∈ geometricFibreCompactSections B f y hy F)
-    (fShriekStalk_comp_pushforwardStalkToFibreSections_germ B f y hy F ⟨q⟩ a)).mpr
-    (isProperOver_geometricFibreRestriction B f y hy F ⟨q⟩ _ hp)
+    (fShriekStalk_comp_pushforwardStalkToFibreSections_germ B f y hy F ⟨W, q⟩ a)).mpr
+    (isProperOver_geometricFibreRestriction B f y hy F ⟨W, q⟩ _ hp)
 
 /-- **The map `(f_!F)_ȳ ⟶ H⁰_c(X_ȳ, F|_{X_ȳ})` of Stacks 0F76**: the restriction of
 `c_ȳ : (f_*F)_ȳ ⟶ H⁰(X_ȳ, F|_{X_ȳ})` to the stalk of the subsheaf `f_!F`, which lands in the
@@ -420,11 +412,11 @@ neighbourhood `(V, v̄)`, which is a section of `F` over `X_V` with support prop
 sent to its pullback to the geometric fibre `X_ȳ = (X_V)_{v̄}`. -/
 theorem fShriekStalkToCompactSections_germ
     (N : (geometricPointFiber B Y.obj Y.property y).Elements)
-    (a : (properSupportSheaf B f F).obj.obj (op N.obj)) :
+    (a : (properSupportSheaf B f F).obj.obj (op N.1)) :
     (fShriekStalkToCompactSections B f y hy F
-        (etaleGerm B Y.obj Y.property y _ N.obj N.val a) : geometricFibreSections B f y hy F) =
+        (etaleGerm B Y.obj Y.property y _ N.1 N.2 a) : geometricFibreSections B f y hy F) =
       geometricFibreRestriction B f y hy F N
-        ((properSupportSheafInclusion B f F).hom.app (op N.obj) a) :=
+        ((properSupportSheafInclusion B f F).hom.app (op N.1) a) :=
   fShriekStalk_comp_pushforwardStalkToFibreSections_germ B f y hy F N a
 
 /-- The image of a closed subset proper over the base is closed. -/
@@ -448,7 +440,7 @@ theorem fShriekStalkToCompactSections_injective :
   rw [injective_iff_map_eq_zero]
   intro g hg
   obtain ⟨W, q, a, rfl⟩ := exists_etaleGerm_eq B Y.obj Y.property y _ g
-  let N : (geometricPointFiber B Y.obj Y.property y).Elements := ⟨q⟩
+  let N : (geometricPointFiber B Y.obj Y.property y).Elements := ⟨W, q⟩
   let s : F.obj.obj (op ((smallEtaleBaseChange B f).obj W)) :=
     (properSupportSheafInclusion B f F).hom.app (op W) a
   have h0 : geometricFibreRestriction B f y hy F N s = 0 := by
@@ -463,11 +455,11 @@ theorem fShriekStalkToCompactSections_injective :
     trivial
   have hlft := locallyOfFiniteType_fst B f W.obj.hom
   let Z := (zeroOpen B X.obj X.property F ((smallEtaleBaseChange B f).obj W) s).compl
-  have hZ : IsProperOver (B.inclusion.map (pullback.fst W.obj.hom f)) Z := a.property
+  have hZ : IsProperOver (B.inclusion.map (pullback.fst W.obj.hom f)) Z := a.2
   let C := (B.inclusion.map (pullback.fst W.obj.hom f)).base ''
     (↑Z : Set ((SmallEtale.toScheme B X.obj X.property).obj ((smallEtaleBaseChange B f).obj W)))
   have hC : IsClosed C := @isClosed_image_of_isProperOver _ _ _ hlft Z hZ
-  have hv : q.val.base default ∉ C := by
+  have hv : q.1.base default ∉ C := by
     rintro ⟨x, hxZ, hx⟩
     have sq := (isPullback_geometricFibreToNeighborhood B f y hy N).map B.inclusion
     obtain ⟨z₀, hz₀, -⟩ := Scheme.Pullback.exists_preimage_pullback x (default : y.source) hx
@@ -480,7 +472,7 @@ theorem fShriekStalkToCompactSections_injective :
   rw [← etaleGerm_openObjectLift B Y.obj Y.property y _ W q U hv]
   have hres : (properSupportSheaf B f F).obj.map (openObjectι B Y.obj Y.property W U).op a = 0 := by
     apply Subtype.ext
-    change F.obj.map ((smallEtaleBaseChange B f).map (openObjectι B Y.obj Y.property W U)).op s = 0
+    show F.obj.map ((smallEtaleBaseChange B f).map (openObjectι B Y.obj Y.property W U)).op s = 0
     rw [map_eq_zero_iff_range_subset_zeroOpen, range_baseChangeObjMap, openObjectι_range]
     intro x hx
     by_contra hxZ

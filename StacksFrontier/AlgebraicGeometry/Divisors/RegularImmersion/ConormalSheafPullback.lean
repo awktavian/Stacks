@@ -75,45 +75,45 @@ variable {Z X : Scheme.{u}}
 
 section Chart
 
-variable (U : X.Opens) (V : X.affineOpens) (hVU : V.val ≤ U)
+variable (U : X.Opens) (V : X.affineOpens) (hVU : V.1 ≤ U)
 
 /-- An affine open of `X` inside `U`, read as an affine open of `U`. -/
 def openChart : (U.toScheme).affineOpens := (affineOpensRestrict U).symm ⟨V, hVU⟩
 
 /-- The chart of `U` attached to `V` is the preimage of `V` under the inclusion of `U`. -/
-lemma openChart_coe : (openChart U V hVU).val = U.ι ⁻¹ᵁ V.val := rfl
+lemma openChart_coe : (openChart U V hVU).1 = U.ι ⁻¹ᵁ V.1 := rfl
 
 /-- The image in `X` of the chart of `U` attached to `V` is `V`. -/
-lemma openChart_image : (U.ι ''ᵁ (openChart U V hVU).val) = V.val := by
+lemma openChart_image : (U.ι ''ᵁ (openChart U V hVU).1) = V.1 := by
   have h := affineOpensRestrict_apply_coe_coe U (openChart U V hVU)
   simpa [openChart] using h.symm
 
 /-- The functions on a chart of `U` are the functions on the affine open of `X`. -/
-def openSectionEquiv : Γ(X, V) ≃+* Γ(U.toScheme, (openChart U V hVU).val) := by
-  haveI : IsIso (U.ι.app V.val) := by
+def openSectionEquiv : Γ(X, V) ≃+* Γ(U.toScheme, (openChart U V hVU).1) := by
+  haveI : IsIso (U.ι.app V.1) := by
     rw [← openChart_image U V hVU]
     infer_instance
-  change Γ(X, V) ≃+* Γ(U.toScheme, U.ι ⁻¹ᵁ V.val)
-  exact (asIso (U.ι.app V.val)).commRingCatIsoToRingEquiv
+  change Γ(X, V) ≃+* Γ(U.toScheme, U.ι ⁻¹ᵁ V.1)
+  exact (asIso (U.ι.app V.1)).commRingCatIsoToRingEquiv
 
 /-- The identification of functions on the chart is the map on sections of the inclusion of `U`. -/
 lemma openSectionEquiv_apply (a : Γ(X, V)) :
-    openSectionEquiv U V hVU a = (U.ι.app V.val).hom a := rfl
+    openSectionEquiv U V hVU a = (U.ι.app V.1).hom a := rfl
 
 /-- Passing to charts of `U` is monotone in the affine open of `X`. -/
-lemma openChart_mono (W : X.affineOpens) (hWU : W.val ≤ U) (hWV : W.val ≤ V.val) :
-    (openChart U W hWU).val ≤ (openChart U V hVU).val := by
+lemma openChart_mono (W : X.affineOpens) (hWU : W.1 ≤ U) (hWV : W.1 ≤ V.1) :
+    (openChart U W hWU).1 ≤ (openChart U V hVU).1 := by
   rw [openChart_coe, openChart_coe]
   exact fun x hx => hWV hx
 
 /-- The identification of functions on charts commutes with restriction from `V` to an affine
 open `W ⊆ V`. -/
-lemma openSectionEquiv_naturality (W : X.affineOpens) (hWU : W.val ≤ U) (hWV : W.val ≤ V.val)
+lemma openSectionEquiv_naturality (W : X.affineOpens) (hWU : W.1 ≤ U) (hWV : W.1 ≤ V.1)
     (a : Γ(X, V)) :
     openSectionEquiv U W hWU (X.presheaf.map (homOfLE hWV).op a) =
       (U.toScheme).presheaf.map (homOfLE (openChart_mono U V hVU W hWU hWV)).op
         (openSectionEquiv U V hVU a) :=
-  congrArg (fun f : Γ(X, V) ⟶ Γ(U.toScheme, (openChart U W hWU).val) => f.hom a)
+  congrArg (fun f : Γ(X, V) ⟶ Γ(U.toScheme, (openChart U W hWU).1) => f.hom a)
     (Scheme.Hom.naturality U.ι (homOfLE hWV).op)
 
 end Chart
@@ -133,35 +133,35 @@ structure ChartPresentation (B : SheafOfModules.GradedAlgebra.{u, u} Z.ringCatSh
   /-- The algebra is concentrated in nonnegative degrees. -/
   negative_isZero (n : ℤ) (hn : n < 0) : Limits.IsZero (B.piece n)
   /-- An element of `I(V)ⁿ` gives a degree-`n` section over `i⁻¹V`. -/
-  map (V : X.affineOpens) (hVU : V.val ≤ U) (n : ℕ) :
-    ↥(chartIdeal i V ^ n) →+ (B.piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ V.val))
+  map (V : X.affineOpens) (hVU : V.1 ≤ U) (n : ℕ) :
+    ↥(chartIdeal i V ^ n) →+ (B.piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ V.1))
   /-- Exactly `I(V)ⁿ⁺¹` dies in degree `n`. -/
-  map_eq_zero_iff (V : X.affineOpens) (hVU : V.val ≤ U) (n : ℕ) (a : ↥(chartIdeal i V ^ n)) :
+  map_eq_zero_iff (V : X.affineOpens) (hVU : V.1 ≤ U) (n : ℕ) (a : ↥(chartIdeal i V ^ n)) :
     map V hVU n a = 0 ↔ (a : Γ(X, V)) ∈ chartIdeal i V ^ (n + 1)
   /-- Every degree-`n` section over `i⁻¹V` has a representative. -/
-  map_surjective (V : X.affineOpens) (hVU : V.val ≤ U) (n : ℕ) :
+  map_surjective (V : X.affineOpens) (hVU : V.1 ≤ U) (n : ℕ) :
     Function.Surjective (map V hVU n)
   /-- Over each chart the map on functions is surjective. -/
-  app_surjective (V : X.affineOpens) (hVU : V.val ≤ U) :
+  app_surjective (V : X.affineOpens) (hVU : V.1 ≤ U) :
     Function.Surjective ((i.app V).hom)
   /-- The presentation is linear over the map on functions of `i`. -/
-  map_smul (V : X.affineOpens) (hVU : V.val ≤ U) (n : ℕ) (r : Γ(X, V))
+  map_smul (V : X.affineOpens) (hVU : V.1 ≤ U) (n : ℕ) (r : Γ(X, V))
       (a b : ↥(chartIdeal i V ^ n)) (hb : (b : Γ(X, V)) = r * (a : Γ(X, V))) :
     map V hVU n b =
-      (show Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ V.val)) from (i.app V).hom r) • map V hVU n a
+      (show Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ V.1)) from (i.app V).hom r) • map V hVU n a
   /-- The presentation is multiplicative. -/
-  map_mul (V : X.affineOpens) (hVU : V.val ≤ U) (n m : ℕ) (a : ↥(chartIdeal i V ^ n))
+  map_mul (V : X.affineOpens) (hVU : V.1 ≤ U) (n m : ℕ) (a : ↥(chartIdeal i V ^ n))
       (b : ↥(chartIdeal i V ^ m)) (c : ↥(chartIdeal i V ^ (n + m)))
       (hc : (c : Γ(X, V)) = (a : Γ(X, V)) * (b : Γ(X, V))) :
     map V hVU (n + m) c =
-      (B.mul (n : ℤ) (m : ℤ)).app (op (i ⁻¹ᵁ V.val)) (map V hVU n a) (map V hVU m b)
+      (B.mul (n : ℤ) (m : ℤ)).app (op (i ⁻¹ᵁ V.1)) (map V hVU n a) (map V hVU m b)
   /-- The class of `1` is the graded unit. -/
-  map_one (V : X.affineOpens) (hVU : V.val ≤ U) (a : ↥(chartIdeal i V ^ 0))
+  map_one (V : X.affineOpens) (hVU : V.1 ≤ U) (a : ↥(chartIdeal i V ^ 0))
       (ha : (a : Γ(X, V)) = 1) :
-    map V hVU 0 a = B.one.eval (op (i ⁻¹ᵁ V.val))
+    map V hVU 0 a = B.one.eval (op (i ⁻¹ᵁ V.1))
   /-- The presentations commute with restriction between charts. -/
-  map_naturality (V W : X.affineOpens) (hVU : V.val ≤ U) (hWU : W.val ≤ U) (hWV : W.val ≤ V.val)
-      (hZ : i ⁻¹ᵁ W.val ≤ i ⁻¹ᵁ V.val) (n : ℕ) (a : ↥(chartIdeal i V ^ n))
+  map_naturality (V W : X.affineOpens) (hVU : V.1 ≤ U) (hWU : W.1 ≤ U) (hWV : W.1 ≤ V.1)
+      (hZ : i ⁻¹ᵁ W.1 ≤ i ⁻¹ᵁ V.1) (n : ℕ) (a : ↥(chartIdeal i V ^ n))
       (b : ↥(chartIdeal i W ^ n))
       (hb : (b : Γ(X, W)) = X.presheaf.map (homOfLE hWV).op (a : Γ(X, V))) :
     (B.piece (n : ℤ)).val.map (homOfLE hZ).op (map V hVU n a) = map W hWU n b
@@ -221,8 +221,8 @@ abbrev openReesPullback : SheafOfModules.GradedAlgebra.{u, u} Z.ringCatSheaf :=
 omit [IsImmersion i] in
 /-- The preimage under the lift of the chart attached to `V` is the preimage of `V` under the
 immersion. -/
-lemma openChart_preimage (V : X.affineOpens) (hVU : V.val ≤ U) :
-    openLift i U hsub ⁻¹ᵁ (openChart U V hVU).val = i ⁻¹ᵁ V.val := by
+lemma openChart_preimage (V : X.affineOpens) (hVU : V.1 ≤ U) :
+    openLift i U hsub ⁻¹ᵁ (openChart U V hVU).1 = i ⁻¹ᵁ V.1 := by
   rw [openChart_coe, ← Scheme.Hom.comp_preimage, openLift_ι]
 
 /-! ### The closed subscheme `i(Z) ⊂ U` -/
@@ -242,20 +242,20 @@ lemma le_coborderRange_of_closed : U ≤ i.coborderRange := by
   intro x hx
   have hcl' : IsClosed (U.ι.base ⁻¹' Set.range i.base) := by
     rw [← range_openLift i U hsub]; exact hcl
-  change x ∈ coborder (Set.range i.base)
+  show x ∈ coborder (Set.range i.base)
   simp only [coborder, Set.mem_compl_iff, Set.mem_sdiff, not_and, not_not]
   intro hxcl
   have hy : (⟨x, hx⟩ : U.toScheme) ∈ U.ι.base ⁻¹' closure (Set.range i.base) := hxcl
   have hmem := U.ι.isOpenEmbedding.isOpenMap.preimage_closure_subset_closure_preimage hy
   rwa [hcl'.closure_eq] at hmem
 
-variable (V : X.affineOpens) (hVU : V.val ≤ U)
+variable (V : X.affineOpens) (hVU : V.1 ≤ U)
 
 include hVU
 
 /-- Over every affine open inside `U` the immersion restricts to a closed immersion. -/
-lemma closedImmersion_chart : IsClosedImmersion (i.resLE V.val (i ⁻¹ᵁ V.val) le_rfl) :=
-  isClosedImmersion_resLE_of_le_coborderRange i V.val
+lemma closedImmersion_chart : IsClosedImmersion (i.resLE V.1 (i ⁻¹ᵁ V.1) le_rfl) :=
+  isClosedImmersion_resLE_of_le_coborderRange i V.1
     (le_trans hVU (le_coborderRange_of_closed i U hsub hcl))
 
 /-- The kernel ideal of `i` over an affine chart corresponds to the ideal sheaf of
@@ -265,9 +265,9 @@ lemma openSectionEquiv_mem_ideal (a : Γ(X, V)) :
       openSectionEquiv U V hVU a ∈ (openIdeal i U hsub).ideal (openChart U V hVU) := by
   have := isClosedImmersion_openLift i U hsub hcl
   rw [chartIdeal, openIdeal, Scheme.Hom.ker_apply]
-  have hker : RingHom.ker (i.app V.val).hom =
-      RingHom.ker ((openLift i U hsub ≫ U.ι).app V.val).hom :=
-    congrArg (fun f : Z ⟶ X => RingHom.ker (f.app V.val).hom) (openLift_ι i U hsub).symm
+  have hker : RingHom.ker (i.app V.1).hom =
+      RingHom.ker ((openLift i U hsub ≫ U.ι).app V.1).hom :=
+    congrArg (fun f : Z ⟶ X => RingHom.ker (f.app V.1).hom) (openLift_ι i U hsub).symm
   rw [hker, Scheme.Hom.comp_app, openSectionEquiv_apply]
   rfl
 
@@ -311,26 +311,26 @@ def openPowerEquiv (n : ℕ) :
 @[simp] lemma openPowerEquiv_coe (n : ℕ) (a : ↥(chartIdeal i V ^ n)) :
     ((openPowerEquiv i U hsub hcl V hVU n a :
         ↥((openIdeal i U hsub).ideal (openChart U V hVU) ^ n)) :
-      Γ(U.toScheme, (openChart U V hVU).val)) = openSectionEquiv U V hVU a := rfl
+      Γ(U.toScheme, (openChart U V hVU).1)) = openSectionEquiv U V hVU a := rfl
 
 /-- Over a chart, the ideal of `i(Z) ⊂ U` is the kernel of the map on functions of the lift. -/
 lemma openIdeal_ideal :
     (openIdeal i U hsub).ideal (openChart U V hVU) =
-      RingHom.ker ((openLift i U hsub).app (openChart U V hVU).val).hom := by
+      RingHom.ker ((openLift i U hsub).app (openChart U V hVU).1).hom := by
   have := isClosedImmersion_openLift i U hsub hcl
   exact (openLift i U hsub).ker_apply (openChart U V hVU)
 
 /-- The preimage under the lift of a chart of `U` is affine. -/
 lemma isAffineOpen_openChart_preimage :
-    IsAffineOpen (openLift i U hsub ⁻¹ᵁ (openChart U V hVU).val) := by
+    IsAffineOpen (openLift i U hsub ⁻¹ᵁ (openChart U V hVU).1) := by
   have := isClosedImmersion_openLift i U hsub hcl
-  exact (openChart U V hVU).property.preimage (openLift i U hsub)
+  exact (openChart U V hVU).2.preimage (openLift i U hsub)
 
 /-- Over a chart of `U`, the map on functions of the lift is surjective. -/
 lemma app_openChart_surjective :
-    Function.Surjective ((openLift i U hsub).app (openChart U V hVU).val).hom := by
+    Function.Surjective ((openLift i U hsub).app (openChart U V hVU).1).hom := by
   have := isClosedImmersion_openLift i U hsub hcl
-  exact (openLift i U hsub).app_surjective (openChart U V hVU).val (openChart U V hVU).property
+  exact (openLift i U hsub).app_surjective (openChart U V hVU).1 (openChart U V hVU).2
 
 /-! ### The local presentation of the pulled-back Rees algebra on a chart -/
 
@@ -339,7 +339,7 @@ is the kernel of `Γ(X, V) ⟶ Γ(Z, i⁻¹V)`, as a degree-`n` section of the p
 algebra over `i⁻¹V`. -/
 def openChartMap (n : ℕ) :
     ↥(chartIdeal i V ^ n) →+
-      ((openReesPullback i U hsub).piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ V.val)) :=
+      ((openReesPullback i U hsub).piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ V.1)) :=
   (AddEquiv.cast (M := fun W : Z.Opens =>
       ((openReesPullback i U hsub).piece (n : ℤ)).val.obj (op W))
     (openChart_preimage i U hsub V hVU)).toAddMonoidHom.comp
@@ -383,14 +383,14 @@ omit [IsImmersion i] hcl in
 of the scalar under the map on functions of `i`. -/
 lemma openChart_scalar_eq (r : Γ(X, V)) :
     (AddEquiv.cast (M := fun W : Z.Opens => Γ(Z, W)) (openChart_preimage i U hsub V hVU))
-        ((((openLift i U hsub).app (openChart U V hVU).val)).hom
-          (openSectionEquiv U V hVU r)) = (i.app V.val).hom r := by
+        ((((openLift i U hsub).app (openChart U V hVU).1)).hom
+          (openSectionEquiv U V hVU r)) = (i.app V.1).hom r := by
   rw [openSectionEquiv_apply]
   have key : ∀ (j : Z ⟶ X) (hj : openLift i U hsub ≫ U.ι = j)
-      (h : openLift i U hsub ⁻¹ᵁ (U.ι ⁻¹ᵁ V.val) = j ⁻¹ᵁ V.val),
+      (h : openLift i U hsub ⁻¹ᵁ (U.ι ⁻¹ᵁ V.1) = j ⁻¹ᵁ V.1),
       AddEquiv.cast (M := fun W : Z.Opens => Γ(Z, W)) h
-          (((openLift i U hsub).app (U.ι ⁻¹ᵁ V.val)).hom ((U.ι.app V.val).hom r)) =
-        (j.app V.val).hom r := by
+          (((openLift i U hsub).app (U.ι ⁻¹ᵁ V.1)).hom ((U.ι.app V.1).hom r)) =
+        (j.app V.1).hom r := by
     intro j hj h
     subst hj
     simp only [Scheme.Hom.comp_app, AddEquiv.cast_apply]
@@ -401,18 +401,18 @@ lemma openChart_scalar_eq (r : Γ(X, V)) :
 theorem openChartMap_smul (n : ℕ) (r : Γ(X, V)) (a b : ↥(chartIdeal i V ^ n))
     (hb : (b : Γ(X, V)) = r * (a : Γ(X, V))) :
     openChartMap i U hsub hcl V hVU n b =
-      (show Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ V.val)) from (i.app V).hom r) •
+      (show Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ V.1)) from (i.app V).hom r) •
         openChartMap i U hsub hcl V hVU n a := by
   have hba : b = r • a := by
     apply Subtype.ext
     rw [SetLike.val_smul, smul_eq_mul, hb]
   subst hba
   have hp : openPowerEquiv i U hsub hcl V hVU n (r • a) =
-      (show (U.toScheme).presheaf.obj (op (openChart U V hVU).val) from
+      (show (U.toScheme).presheaf.obj (op (openChart U V hVU).1) from
           openSectionEquiv U V hVU r) •
         openPowerEquiv i U hsub hcl V hVU n a := by
     refine Subtype.ext ?_
-    change openSectionEquiv U V hVU ((r • a : ↥(chartIdeal i V ^ n)) : Γ(X, V)) =
+    show openSectionEquiv U V hVU ((r • a : ↥(chartIdeal i V ^ n)) : Γ(X, V)) =
       openSectionEquiv U V hVU r * openSectionEquiv U V hVU (a : Γ(X, V))
     rw [SetLike.val_smul, smul_eq_mul, map_mul]
   rw [openChartMap_apply, openChartMap_apply, hp,
@@ -420,14 +420,14 @@ theorem openChartMap_smul (n : ℕ) (r : Γ(X, V)) (a b : ↥(chartIdeal i V ^ n
       (openSectionEquiv U V hVU r) (openPowerEquiv i U hsub hcl V hVU n a),
     sectionSmul_cast ((openReesPullback i U hsub).piece (n : ℤ))
       (openChart_preimage i U hsub V hVU)
-      (((openLift i U hsub).app (openChart U V hVU).val).hom (openSectionEquiv U V hVU r)),
+      (((openLift i U hsub).app (openChart U V hVU).1).hom (openSectionEquiv U V hVU r)),
     openChart_scalar_eq]
 
 /-- The local presentation is multiplicative. -/
 theorem openChartMap_mul (n m : ℕ) (a : ↥(chartIdeal i V ^ n)) (b : ↥(chartIdeal i V ^ m))
     (c : ↥(chartIdeal i V ^ (n + m))) (hc : (c : Γ(X, V)) = a * b) :
     openChartMap i U hsub hcl V hVU (n + m) c =
-      ((openReesPullback i U hsub).mul (n : ℤ) (m : ℤ)).app (op (i ⁻¹ᵁ V.val))
+      ((openReesPullback i U hsub).mul (n : ℤ) (m : ℤ)).app (op (i ⁻¹ᵁ V.1))
         (openChartMap i U hsub hcl V hVU n a) (openChartMap i U hsub hcl V hVU m b) := by
   rw [openChartMap_apply, openChartMap_apply, openChartMap_apply,
     reesPullbackMap_mul (openIdeal i U hsub) (openLift i U hsub) n m (openChart U V hVU)
@@ -440,7 +440,7 @@ theorem openChartMap_mul (n m : ℕ) (a : ↥(chartIdeal i V ^ n)) (b : ↥(char
 /-- The class of `1` is the graded unit. -/
 theorem openChartMap_one (a : ↥(chartIdeal i V ^ 0)) (ha : (a : Γ(X, V)) = 1) :
     openChartMap i U hsub hcl V hVU 0 a =
-      (openReesPullback i U hsub).one.eval (op (i ⁻¹ᵁ V.val)) := by
+      (openReesPullback i U hsub).one.eval (op (i ⁻¹ᵁ V.1)) := by
   rw [openChartMap_apply,
     reesPullbackMap_one (openIdeal i U hsub) (openLift i U hsub) (openChart U V hVU)
       (openPowerEquiv i U hsub hcl V hVU 0 a)
@@ -448,15 +448,15 @@ theorem openChartMap_one (a : ↥(chartIdeal i V ^ 0)) (ha : (a : Γ(X, V)) = 1)
   exact gradedOne_cast (openReesPullback i U hsub) (openChart_preimage i U hsub V hVU)
 
 /-- The local presentations commute with restriction between charts. -/
-theorem openChartMap_naturality (W : X.affineOpens) (hWU : W.val ≤ U) (hWV : W.val ≤ V.val)
-    (hZ : i ⁻¹ᵁ W.val ≤ i ⁻¹ᵁ V.val) (n : ℕ)
+theorem openChartMap_naturality (W : X.affineOpens) (hWU : W.1 ≤ U) (hWV : W.1 ≤ V.1)
+    (hZ : i ⁻¹ᵁ W.1 ≤ i ⁻¹ᵁ V.1) (n : ℕ)
     (a : ↥(chartIdeal i V ^ n)) (b : ↥(chartIdeal i W ^ n))
     (hb : (b : Γ(X, W)) = X.presheaf.map (homOfLE hWV).op (a : Γ(X, V))) :
     ((openReesPullback i U hsub).piece (n : ℤ)).val.map (homOfLE hZ).op
         (openChartMap i U hsub hcl V hVU n a) =
       openChartMap i U hsub hcl W hWU n b := by
-  have hZW : openLift i U hsub ⁻¹ᵁ (openChart U W hWU).val ≤
-      openLift i U hsub ⁻¹ᵁ (openChart U V hVU).val :=
+  have hZW : openLift i U hsub ⁻¹ᵁ (openChart U W hWU).1 ≤
+      openLift i U hsub ⁻¹ᵁ (openChart U V hVU).1 :=
     fun x hx => openChart_mono U V hVU W hWU hWV hx
   rw [openChartMap_apply, openChartMap_apply,
     ← moduleSectionMap_cast ((openReesPullback i U hsub).piece (n : ℤ))
@@ -473,10 +473,10 @@ end Closed
 /-! ### The basis of charts inside `U` -/
 
 /-- The affine opens of `X` inside `U`. -/
-abbrev InnerChart : Type u := { V : X.affineOpens // V.val ≤ U }
+abbrev InnerChart : Type u := { V : X.affineOpens // V.1 ≤ U }
 
 /-- The preimage in `Z` of an affine open of `X` inside `U`. -/
-abbrev innerChartOpens (V : InnerChart U) : Z.Opens := i ⁻¹ᵁ V.val.val
+abbrev innerChartOpens (V : InnerChart U) : Z.Opens := i ⁻¹ᵁ V.1.1
 
 /-- If the image of `i` is contained in `U`, the preimages of the affine opens inside `U` form a
 basis of the topology of `Z`. -/
@@ -484,12 +484,12 @@ theorem innerChart_isBasis :
     Opens.IsBasis (Set.range (innerChartOpens i U)) := by
   rw [Opens.isBasis_iff_nbhd]
   intro W x hx
-  obtain ⟨O, hO, hpre⟩ := i.isEmbedding.isInducing.isOpen_iff.mp W.is_open'
+  obtain ⟨O, hO, hpre⟩ := i.isEmbedding.isInducing.isOpen_iff.mp W.2
   have hxO : i x ∈ O := show x ∈ i ⁻¹' O by rw [hpre]; exact hx
   have hxU : i x ∈ (U : Set X) := hsub ⟨x, rfl⟩
   obtain ⟨T, ⟨A, hA, rfl⟩, hxA, hAT⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open
-      (show i x ∈ O ∩ (U : Set X) from ⟨hxO, hxU⟩) (hO.inter U.is_open')
+      (show i x ∈ O ∩ (U : Set X) from ⟨hxO, hxU⟩) (hO.inter U.2)
   refine ⟨i ⁻¹ᵁ A, ⟨⟨⟨A, hA⟩, fun y hy => (hAT hy).2⟩, rfl⟩, hxA, ?_⟩
   intro y hy
   simpa [hpre] using (show y ∈ i ⁻¹' O from (hAT hy).1)
@@ -551,103 +551,103 @@ variable {A B : SheafOfModules.GradedAlgebra.{u, u} Z.ringCatSheaf}
 /-- The comparison of the degree-`n` sections of two presented algebras over the preimage of a
 chart, for `n : ℕ`: both are the quotient `I(V)ⁿ/I(V)ⁿ⁺¹` of the kernel ideal of the
 chart. -/
-def chartCompare (V : X.affineOpens) (hVU : V.val ≤ U) (n : ℕ) :
-    (A.piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ V.val)) ≃+
-      (B.piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ V.val)) :=
+def chartCompare (V : X.affineOpens) (hVU : V.1 ≤ U) (n : ℕ) :
+    (A.piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ V.1)) ≃+
+      (B.piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ V.1)) :=
   Stacks.addEquivOfSurjectiveKerEq (P.map V hVU n) (Q.map V hVU n)
     (P.map_surjective V hVU n) (Q.map_surjective V hVU n)
     (fun a => (P.map_eq_zero_iff V hVU n a).trans (Q.map_eq_zero_iff V hVU n a).symm)
 
-omit [IsImmersion i] hsub in
+omit [IsImmersion i] in
 /-- The comparison carries the section of a representative to the section of the same
 representative. -/
-theorem chartCompare_map (V : X.affineOpens) (hVU : V.val ≤ U) (n : ℕ)
+theorem chartCompare_map (V : X.affineOpens) (hVU : V.1 ≤ U) (n : ℕ)
     (a : ↥(chartIdeal i V ^ n)) :
     chartCompare i U P Q V hVU n (P.map V hVU n a) = Q.map V hVU n a :=
   Stacks.addEquivOfSurjectiveKerEq_apply _ _ _ _ _ a
 
-omit [IsImmersion i] hsub in
+omit [IsImmersion i] in
 /-- The comparison is linear over the functions on the chart. -/
-theorem chartCompare_smul (V : X.affineOpens) (hVU : V.val ≤ U) (n : ℕ)
-    (s : Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ V.val)))
-    (x : (A.piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ V.val))) :
+theorem chartCompare_smul (V : X.affineOpens) (hVU : V.1 ≤ U) (n : ℕ)
+    (s : Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ V.1)))
+    (x : (A.piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ V.1))) :
     chartCompare i U P Q V hVU n (s • x) =
       s • chartCompare i U P Q V hVU n x := by
   obtain ⟨a, rfl⟩ := P.map_surjective V hVU n x
-  obtain ⟨r, hr⟩ := P.app_surjective V hVU (show Γ(Z, i ⁻¹ᵁ V.val) from s)
+  obtain ⟨r, hr⟩ := P.app_surjective V hVU (show Γ(Z, i ⁻¹ᵁ V.1) from s)
   have hmem : r * (a : Γ(X, V)) ∈ chartIdeal i V ^ n :=
-    (chartIdeal i V ^ n).mul_mem_left r a.property
+    (chartIdeal i V ^ n).mul_mem_left r a.2
   rw [← hr, ← P.map_smul V hVU n r a ⟨r * (a : Γ(X, V)), hmem⟩ rfl,
-    chartCompare_map i U _ _, chartCompare_map i U _ _]
+    chartCompare_map i U hsub _ _, chartCompare_map i U hsub _ _]
   exact Q.map_smul V hVU n r a ⟨r * (a : Γ(X, V)), hmem⟩ rfl
 
-omit [IsImmersion i] hsub in
+omit [IsImmersion i] in
 /-- The comparison is multiplicative. -/
-theorem chartCompare_mul (V : X.affineOpens) (hVU : V.val ≤ U) (n m : ℕ)
-    (x : (A.piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ V.val)))
-    (y : (A.piece (m : ℤ)).val.obj (op (i ⁻¹ᵁ V.val))) :
+theorem chartCompare_mul (V : X.affineOpens) (hVU : V.1 ≤ U) (n m : ℕ)
+    (x : (A.piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ V.1)))
+    (y : (A.piece (m : ℤ)).val.obj (op (i ⁻¹ᵁ V.1))) :
     chartCompare i U P Q V hVU (n + m)
-        ((A.mul (n : ℤ) (m : ℤ)).app (op (i ⁻¹ᵁ V.val)) x y) =
-      (B.mul (n : ℤ) (m : ℤ)).app (op (i ⁻¹ᵁ V.val))
+        ((A.mul (n : ℤ) (m : ℤ)).app (op (i ⁻¹ᵁ V.1)) x y) =
+      (B.mul (n : ℤ) (m : ℤ)).app (op (i ⁻¹ᵁ V.1))
         (chartCompare i U P Q V hVU n x) (chartCompare i U P Q V hVU m y) := by
   obtain ⟨a, rfl⟩ := P.map_surjective V hVU n x
   obtain ⟨b, rfl⟩ := P.map_surjective V hVU m y
   have hmem : (a : Γ(X, V)) * (b : Γ(X, V)) ∈ chartIdeal i V ^ (n + m) := by
     rw [pow_add]
-    exact Ideal.mul_mem_mul a.property b.property
+    exact Ideal.mul_mem_mul a.2 b.2
   rw [← P.map_mul V hVU n m a b ⟨(a : Γ(X, V)) * (b : Γ(X, V)), hmem⟩ rfl,
-    chartCompare_map i U _ _, chartCompare_map i U _ _, chartCompare_map i U _ _]
+    chartCompare_map i U hsub _ _, chartCompare_map i U hsub _ _, chartCompare_map i U hsub _ _]
   exact Q.map_mul V hVU n m a b ⟨(a : Γ(X, V)) * (b : Γ(X, V)), hmem⟩ rfl
 
-omit [IsImmersion i] hsub in
+omit [IsImmersion i] in
 /-- The comparison carries the unit to the unit. -/
-theorem chartCompare_one (V : X.affineOpens) (hVU : V.val ≤ U) :
-    chartCompare i U P Q V hVU 0 (A.one.eval (op (i ⁻¹ᵁ V.val))) =
-      B.one.eval (op (i ⁻¹ᵁ V.val)) := by
-  rw [← P.map_one V hVU ⟨1, by simp⟩ rfl, chartCompare_map i U _ _]
+theorem chartCompare_one (V : X.affineOpens) (hVU : V.1 ≤ U) :
+    chartCompare i U P Q V hVU 0 (A.one.eval (op (i ⁻¹ᵁ V.1))) =
+      B.one.eval (op (i ⁻¹ᵁ V.1)) := by
+  rw [← P.map_one V hVU ⟨1, by simp⟩ rfl, chartCompare_map i U hsub _ _]
   exact Q.map_one V hVU ⟨1, by simp⟩ rfl
 
-omit [IsImmersion i] hsub in
+omit [IsImmersion i] in
 /-- The comparison commutes with restriction to a smaller chart of the same ambient open. -/
-theorem chartCompare_restrict_le (V W : X.affineOpens) (hVU : V.val ≤ U) (hWU : W.val ≤ U)
-    (hWV : W.val ≤ V.val) (hZ : i ⁻¹ᵁ W.val ≤ i ⁻¹ᵁ V.val) (n : ℕ)
-    (x : (A.piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ V.val))) :
+theorem chartCompare_restrict_le (V W : X.affineOpens) (hVU : V.1 ≤ U) (hWU : W.1 ≤ U)
+    (hWV : W.1 ≤ V.1) (hZ : i ⁻¹ᵁ W.1 ≤ i ⁻¹ᵁ V.1) (n : ℕ)
+    (x : (A.piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ V.1))) :
     (B.piece (n : ℤ)).val.map (homOfLE hZ).op (chartCompare i U P Q V hVU n x) =
       chartCompare i U P Q W hWU n
         ((A.piece (n : ℤ)).val.map (homOfLE hZ).op x) := by
   obtain ⟨a, rfl⟩ := P.map_surjective V hVU n x
   have hmem : X.presheaf.map (homOfLE hWV).op (a : Γ(X, V)) ∈ chartIdeal i W ^ n :=
-    map_mem_chartIdeal_pow i hWV n a.property
-  rw [chartCompare_map i U _ _,
+    map_mem_chartIdeal_pow i hWV n a.2
+  rw [chartCompare_map i U hsub _ _,
     P.map_naturality V W hVU hWU hWV hZ n a
       ⟨X.presheaf.map (homOfLE hWV).op (a : Γ(X, V)), hmem⟩ rfl,
-    chartCompare_map i U _ _]
+    chartCompare_map i U hsub _ _]
   exact Q.map_naturality V W hVU hWU hWV hZ n a
     ⟨X.presheaf.map (homOfLE hWV).op (a : Γ(X, V)), hmem⟩ rfl
 
-omit [IsImmersion i] hsub in
+omit [IsImmersion i] in
 /-- The comparison commutes with every restriction between the preimages of two charts of `U`,
 even when neither chart contains the other. -/
-theorem chartCompare_restrict (V W : X.affineOpens) (hVU : V.val ≤ U) (hWU : W.val ≤ U)
-    (hZ : i ⁻¹ᵁ W.val ≤ i ⁻¹ᵁ V.val) (n : ℕ)
-    (x : (A.piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ V.val))) :
+theorem chartCompare_restrict (V W : X.affineOpens) (hVU : V.1 ≤ U) (hWU : W.1 ≤ U)
+    (hZ : i ⁻¹ᵁ W.1 ≤ i ⁻¹ᵁ V.1) (n : ℕ)
+    (x : (A.piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ V.1))) :
     (B.piece (n : ℤ)).val.map (homOfLE hZ).op (chartCompare i U P Q V hVU n x) =
       chartCompare i U P Q W hWU n
         ((A.piece (n : ℤ)).val.map (homOfLE hZ).op x) := by
-  have hle : ∀ T : { T : X.affineOpens // T.val ≤ W.val ⊓ V.val },
-      i ⁻¹ᵁ T.val.val ≤ i ⁻¹ᵁ W.val := fun T z hz => le_trans T.property inf_le_left hz
+  have hle : ∀ T : { T : X.affineOpens // T.1 ≤ W.1 ⊓ V.1 },
+      i ⁻¹ᵁ T.1.1 ≤ i ⁻¹ᵁ W.1 := fun T z hz => le_trans T.2 inf_le_left hz
   refine Stacks.BasisRestriction.moduleSheafSection_ext_of_cover
     (B.piece (n : ℤ)) _ hle ?_ _ _ ?_
   · intro z hz
-    have hzV : z ∈ i ⁻¹ᵁ V.val := hZ hz
+    have hzV : z ∈ i ⁻¹ᵁ V.1 := hZ hz
     obtain ⟨T, ⟨A', hA, rfl⟩, hzA, hAT⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open
-        (show i z ∈ (W.val : Set X) ∩ (V.val : Set X) from ⟨hz, hzV⟩)
-        (W.val.is_open'.inter V.val.is_open')
+        (show i z ∈ (W.1 : Set X) ∩ (V.1 : Set X) from ⟨hz, hzV⟩)
+        (W.1.2.inter V.1.2)
     exact ⟨⟨⟨A', hA⟩, fun y hy => hAT hy⟩, hzA⟩
   · intro T
-    have hTV : i ⁻¹ᵁ T.val.val ≤ i ⁻¹ᵁ V.val := fun z hz => le_trans T.property inf_le_right hz
-    have hTU : T.val.val ≤ U := le_trans (le_trans T.property inf_le_right) hVU
+    have hTV : i ⁻¹ᵁ T.1.1 ≤ i ⁻¹ᵁ V.1 := fun z hz => le_trans T.2 inf_le_right hz
+    have hTU : T.1.1 ≤ U := le_trans (le_trans T.2 inf_le_right) hVU
     have hcomp : ∀ (C : SheafOfModules.GradedAlgebra.{u, u} Z.ringCatSheaf) z,
         (C.piece (n : ℤ)).val.map (homOfLE (hle T)).op
           ((C.piece (n : ℤ)).val.map (homOfLE hZ).op z) =
@@ -655,58 +655,58 @@ theorem chartCompare_restrict (V W : X.affineOpens) (hVU : V.val ≤ U) (hWU : W
       ((C.piece (n : ℤ)).val.map_comp_apply (homOfLE hZ).op (homOfLE (hle T)).op z).symm.trans
         ((C.piece (n : ℤ)).val.congr_map_apply (Subsingleton.elim _ _) z)
     rw [hcomp B,
-      chartCompare_restrict_le i U P Q V T.val hVU hTU (le_trans T.property inf_le_right) hTV n x,
+      chartCompare_restrict_le i U hsub P Q V T.1 hVU hTU (le_trans T.2 inf_le_right) hTV n x,
       ← hcomp A x]
-    exact (chartCompare_restrict_le i U P Q W T.val hWU hTU (le_trans T.property inf_le_left)
+    exact (chartCompare_restrict_le i U hsub P Q W T.1 hWU hTU (le_trans T.2 inf_le_left)
       (hle T) n ((A.piece (n : ℤ)).val.map (homOfLE hZ).op x)).symm
 
 /-! ### The comparison in every integer degree -/
 
 /-- The chartwise comparison as an isomorphism of modules over the functions on the chart. -/
-def chartCompareIso (V : X.affineOpens) (hVU : V.val ≤ U) (n : ℕ) :
-    (A.piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ V.val)) ≅ (B.piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ V.val)) :=
+def chartCompareIso (V : X.affineOpens) (hVU : V.1 ≤ U) (n : ℕ) :
+    (A.piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ V.1)) ≅ (B.piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ V.1)) :=
   (AddEquiv.toLinearEquiv (chartCompare i U P Q V hVU n)
-    (chartCompare_smul i U P Q V hVU n)).toModuleIso
+    (chartCompare_smul i U hsub P Q V hVU n)).toModuleIso
 
-omit [IsImmersion i] hsub in
+omit [IsImmersion i] in
 /-- The isomorphism `chartCompareIso` acts as the chartwise comparison. -/
 @[simp]
-theorem chartCompareIso_hom_apply (V : X.affineOpens) (hVU : V.val ≤ U) (n : ℕ)
-    (x : (A.piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ V.val))) :
-    (chartCompareIso i U P Q V hVU n).hom x =
+theorem chartCompareIso_hom_apply (V : X.affineOpens) (hVU : V.1 ≤ U) (n : ℕ)
+    (x : (A.piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ V.1))) :
+    (chartCompareIso i U hsub P Q V hVU n).hom x =
       chartCompare i U P Q V hVU n x :=
   rfl
 
 /-- The chartwise comparison in every integer degree; in a negative degree both sides vanish. -/
-def chartCompareIsoInt (V : X.affineOpens) (hVU : V.val ≤ U) : ∀ n : ℤ,
-    (A.piece n).val.obj (op (i ⁻¹ᵁ V.val)) ≅ (B.piece n).val.obj (op (i ⁻¹ᵁ V.val))
-  | (n : ℕ) => chartCompareIso i U P Q V hVU n
+def chartCompareIsoInt (V : X.affineOpens) (hVU : V.1 ≤ U) : ∀ n : ℤ,
+    (A.piece n).val.obj (op (i ⁻¹ᵁ V.1)) ≅ (B.piece n).val.obj (op (i ⁻¹ᵁ V.1))
+  | (n : ℕ) => chartCompareIso i U hsub P Q V hVU n
   | Int.negSucc n =>
       haveI hneg : (Int.negSucc n) < 0 := Int.negSucc_lt_zero n
-      have hz : ∀ z : (A.piece (Int.negSucc n)).val.obj (op (i ⁻¹ᵁ V.val)), z = 0 := fun z =>
+      have hz : ∀ z : (A.piece (Int.negSucc n)).val.obj (op (i ⁻¹ᵁ V.1)), z = 0 := fun z =>
         Stacks.SheafOfModules.section_eq_zero_of_isZero (P.negative_isZero _ hneg) _ z
-      have hz' : ∀ z : (B.piece (Int.negSucc n)).val.obj (op (i ⁻¹ᵁ V.val)), z = 0 := fun z =>
+      have hz' : ∀ z : (B.piece (Int.negSucc n)).val.obj (op (i ⁻¹ᵁ V.1)), z = 0 := fun z =>
         Stacks.SheafOfModules.section_eq_zero_of_isZero (Q.negative_isZero _ hneg) _ z
-      (LinearEquiv.ofLinearMap 0 0 (LinearMap.ext fun z => (hz' z).symm)
+      (LinearEquiv.ofLinear 0 0 (LinearMap.ext fun z => (hz' z).symm)
         (LinearMap.ext fun z => (hz z).symm)).toModuleIso
 
-omit [IsImmersion i] hsub in
+omit [IsImmersion i] in
 /-- In a nonnegative degree, `chartCompareIsoInt` is `chartCompareIso`. -/
-theorem chartCompareIsoInt_natCast (V : X.affineOpens) (hVU : V.val ≤ U) (n : ℕ) :
-    chartCompareIsoInt i U P Q V hVU (n : ℤ) =
-      chartCompareIso i U P Q V hVU n :=
+theorem chartCompareIsoInt_natCast (V : X.affineOpens) (hVU : V.1 ≤ U) (n : ℕ) :
+    chartCompareIsoInt i U hsub P Q V hVU (n : ℤ) =
+      chartCompareIso i U hsub P Q V hVU n :=
   rfl
 
-omit [IsImmersion i] hsub in
+omit [IsImmersion i] in
 /-- The comparison is multiplicative in every pair of integer degrees. -/
-theorem chartCompareIsoInt_mul (V : X.affineOpens) (hVU : V.val ≤ U) : ∀ (p q : ℤ)
-    (x : (A.piece p).val.obj (op (i ⁻¹ᵁ V.val))) (y : (A.piece q).val.obj (op (i ⁻¹ᵁ V.val))),
-    (chartCompareIsoInt i U P Q V hVU (p + q)).hom
-        ((A.mul p q).app (op (i ⁻¹ᵁ V.val)) x y) =
-      (B.mul p q).app (op (i ⁻¹ᵁ V.val))
-        ((chartCompareIsoInt i U P Q V hVU p).hom x)
-        ((chartCompareIsoInt i U P Q V hVU q).hom y)
-  | (n : ℕ), (m : ℕ), x, y => chartCompare_mul i U P Q V hVU n m x y
+theorem chartCompareIsoInt_mul (V : X.affineOpens) (hVU : V.1 ≤ U) : ∀ (p q : ℤ)
+    (x : (A.piece p).val.obj (op (i ⁻¹ᵁ V.1))) (y : (A.piece q).val.obj (op (i ⁻¹ᵁ V.1))),
+    (chartCompareIsoInt i U hsub P Q V hVU (p + q)).hom
+        ((A.mul p q).app (op (i ⁻¹ᵁ V.1)) x y) =
+      (B.mul p q).app (op (i ⁻¹ᵁ V.1))
+        ((chartCompareIsoInt i U hsub P Q V hVU p).hom x)
+        ((chartCompareIsoInt i U hsub P Q V hVU q).hom y)
+  | (n : ℕ), (m : ℕ), x, y => chartCompare_mul i U hsub P Q V hVU n m x y
   | Int.negSucc n, q, x, y => by
       have hx : x = 0 :=
         Stacks.SheafOfModules.section_eq_zero_of_isZero
@@ -720,17 +720,17 @@ theorem chartCompareIsoInt_mul (V : X.affineOpens) (hVU : V.val ≤ U) : ∀ (p 
       subst hy
       simp only [map_zero]
 
-omit [IsImmersion i] hsub in
+omit [IsImmersion i] in
 /-- The comparison commutes with restriction, in every integer degree. -/
-theorem chartCompareIsoInt_restrict (V W : X.affineOpens) (hVU : V.val ≤ U) (hWU : W.val ≤ U)
-    (hZ : i ⁻¹ᵁ W.val ≤ i ⁻¹ᵁ V.val) : ∀ (n : ℤ) (x : (A.piece n).val.obj (op (i ⁻¹ᵁ V.val))),
-    (chartCompareIsoInt i U P Q W hWU n).hom
+theorem chartCompareIsoInt_restrict (V W : X.affineOpens) (hVU : V.1 ≤ U) (hWU : W.1 ≤ U)
+    (hZ : i ⁻¹ᵁ W.1 ≤ i ⁻¹ᵁ V.1) : ∀ (n : ℤ) (x : (A.piece n).val.obj (op (i ⁻¹ᵁ V.1))),
+    (chartCompareIsoInt i U hsub P Q W hWU n).hom
         ((A.piece n).val.map (homOfLE hZ).op x) =
       (B.piece n).val.map (homOfLE hZ).op
-        ((chartCompareIsoInt i U P Q V hVU n).hom x)
-  | (n : ℕ), x => (chartCompare_restrict i U P Q V W hVU hWU hZ n x).symm
+        ((chartCompareIsoInt i U hsub P Q V hVU n).hom x)
+  | (n : ℕ), x => (chartCompare_restrict i U hsub P Q V W hVU hWU hZ n x).symm
   | Int.negSucc n, x => by
-      have hz' : ∀ z : (B.piece (Int.negSucc n)).val.obj (op (i ⁻¹ᵁ W.val)), z = 0 := fun z =>
+      have hz' : ∀ z : (B.piece (Int.negSucc n)).val.obj (op (i ⁻¹ᵁ W.1)), z = 0 := fun z =>
         Stacks.SheafOfModules.section_eq_zero_of_isZero
           (Q.negative_isZero _ (Int.negSucc_lt_zero n)) _ z
       exact (hz' _).trans (hz' _).symm
@@ -741,16 +741,16 @@ theorem chartCompareIsoInt_restrict (V W : X.affineOpens) (hVU : V.val ≤ U) (h
 associated-graded presentation over the same open. -/
 def gradedAlgebraIsoOfChartPresentations : A ≅ B :=
   Stacks.BasisRestriction.gradedAlgebraIsoOfSectionIsoOnBasis A B (innerChartOpens i U)
-    (fun n V => chartCompareIsoInt i U P Q V.val V.property n)
+    (fun n V => chartCompareIsoInt i U hsub P Q V.1 V.2 n)
     (innerChart_isBasis i U hsub)
-    (fun n V W h x => chartCompareIsoInt_restrict i U P Q V.val W.val V.property W.property h n x)
-    (fun p q V x y => chartCompareIsoInt_mul i U P Q V.val V.property p q x y)
+    (fun n V W h x => chartCompareIsoInt_restrict i U hsub P Q V.1 W.1 V.2 W.2 h n x)
+    (fun p q V x y => chartCompareIsoInt_mul i U hsub P Q V.1 V.2 p q x y)
 
 /-- The degree-`n` component of the identification over the preimage of a chart is the
 chartwise comparison. -/
 theorem gradedAlgebraIsoOfChartPresentations_hom_app_app (n : ℤ) (V : InnerChart U) :
     ((gradedAlgebraIsoOfChartPresentations i U hsub P Q).hom.app n).val.app
-        (op (i ⁻¹ᵁ V.val.val)) = (chartCompareIsoInt i U P Q V.val V.property n).hom :=
+        (op (i ⁻¹ᵁ V.1.1)) = (chartCompareIsoInt i U hsub P Q V.1 V.2 n).hom :=
   Stacks.BasisRestriction.gradedAlgebraIsoOfSectionIsoOnBasis_hom_app_app _ _ _ _ _ _ _ n V
 
 /-- The identification `Stacks.Conormal.gradedAlgebraIsoOfChartPresentations` carries the graded
@@ -765,7 +765,7 @@ theorem gradedAlgebraIsoOfChartPresentations_one (W : Z.Opens) :
     PresheafOfModules.sections_property A.one (homOfLE hle).op,
     PresheafOfModules.sections_property B.one (homOfLE hle).op,
     gradedAlgebraIsoOfChartPresentations_hom_app_app]
-  exact chartCompare_one i U P Q V.val V.property
+  exact chartCompare_one i U hsub P Q V.1 V.2
 
 end Compare
 
@@ -795,25 +795,25 @@ theorem conormalIsoReesPullback_one (W : Z.Opens) :
 
 /-- The degree-`n` component of the identification over the preimage of a chart. -/
 theorem conormalIsoReesPullback_hom_app_app (n : ℤ) (V : InnerChart U) :
-    ((conormalIsoReesPullback i U hsub hcl).hom.app n).val.app (op (i ⁻¹ᵁ V.val.val)) =
-      (chartCompareIsoInt i U (conormalChartPresentation i U hsub hcl)
-        (openReesChartPresentation i U hsub hcl) V.val V.property n).hom :=
+    ((conormalIsoReesPullback i U hsub hcl).hom.app n).val.app (op (i ⁻¹ᵁ V.1.1)) =
+      (chartCompareIsoInt i U hsub (conormalChartPresentation i U hsub hcl)
+        (openReesChartPresentation i U hsub hcl) V.1 V.2 n).hom :=
   gradedAlgebraIsoOfChartPresentations_hom_app_app i U hsub _ _ n V
 
 /-! ### The associated-graded reading of the pulled-back Rees algebra -/
 
 /-- The degree-`n` sections of `i^*(⨁_{n ≥ 0} ℐⁿ)` over the preimage of a chart `V ⊆ U` are
 `I(V)ⁿ/I(V)ⁿ⁺¹`, where `I(V) ⊆ Γ(X, V)` is the kernel ideal of the chart. -/
-def openChartAssociatedGradedEquiv (V : X.affineOpens) (hVU : V.val ≤ U) (n : ℕ) :
+def openChartAssociatedGradedEquiv (V : X.affineOpens) (hVU : V.1 ≤ U) (n : ℕ) :
     AssociatedGraded.piece (M := Γ(X, V)) (chartIdeal i V) n ≃+
-      ((openReesPullback i U hsub).piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ V.val)) :=
+      ((openReesPullback i U hsub).piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ V.1)) :=
   ((affineSectionsEquiv i V (closedImmersion_chart i U hsub hcl V hVU)).equiv n).trans
     (chartCompare i U (conormalChartPresentation i U hsub hcl)
       (openReesChartPresentation i U hsub hcl) V hVU n)
 
 /-- The identification is the comparison of the two presentations after the isomorphism with
 the associated graded of the conormal algebra. -/
-private theorem openChartAssociatedGradedEquiv_eq (V : X.affineOpens) (hVU : V.val ≤ U) (n : ℕ)
+private theorem openChartAssociatedGradedEquiv_eq (V : X.affineOpens) (hVU : V.1 ≤ U) (n : ℕ)
     (x : AssociatedGraded.piece (M := Γ(X, V)) (chartIdeal i V) n) :
     openChartAssociatedGradedEquiv i U hsub hcl V hVU n x =
       chartCompare i U (conormalChartPresentation i U hsub hcl)
@@ -822,54 +822,54 @@ private theorem openChartAssociatedGradedEquiv_eq (V : X.affineOpens) (hVU : V.v
   rfl
 
 /-- The class of an element of `I(V)ⁿ` maps to its image under `openChartMap`. -/
-theorem openChartAssociatedGradedEquiv_mk (V : X.affineOpens) (hVU : V.val ≤ U) (n : ℕ)
+theorem openChartAssociatedGradedEquiv_mk (V : X.affineOpens) (hVU : V.1 ≤ U) (n : ℕ)
     (a : AssociatedGraded.power (M := Γ(X, V)) (chartIdeal i V) n) :
     openChartAssociatedGradedEquiv i U hsub hcl V hVU n
         (AssociatedGraded.mk (chartIdeal i V) n a) =
       openChartMap i U hsub hcl V hVU n ⟨(a : Γ(X, V)), by simpa using a.property⟩ := by
   rw [openChartAssociatedGradedEquiv_eq,
     (affineSectionsEquiv i V (closedImmersion_chart i U hsub hcl V hVU)).map_mk]
-  exact chartCompare_map i U _ _ V hVU n _
+  exact chartCompare_map i U hsub _ _ V hVU n _
 
 /-- Products of homogeneous classes correspond to products of sections. -/
-theorem openChartAssociatedGradedEquiv_mul (V : X.affineOpens) (hVU : V.val ≤ U) (n m : ℕ)
+theorem openChartAssociatedGradedEquiv_mul (V : X.affineOpens) (hVU : V.1 ≤ U) (n m : ℕ)
     (x : AssociatedGraded.piece (M := Γ(X, V)) (chartIdeal i V) n)
     (y : AssociatedGraded.piece (M := Γ(X, V)) (chartIdeal i V) m) :
     openChartAssociatedGradedEquiv i U hsub hcl V hVU (n + m)
         (AssociatedGraded.homogeneousSMul (chartIdeal i V) x y) =
-      ((openReesPullback i U hsub).mul (n : ℤ) (m : ℤ)).app (op (i ⁻¹ᵁ V.val))
+      ((openReesPullback i U hsub).mul (n : ℤ) (m : ℤ)).app (op (i ⁻¹ᵁ V.1))
         (openChartAssociatedGradedEquiv i U hsub hcl V hVU n x)
         (openChartAssociatedGradedEquiv i U hsub hcl V hVU m y) := by
   rw [openChartAssociatedGradedEquiv_eq,
     (affineSectionsEquiv i V (closedImmersion_chart i U hsub hcl V hVU)).map_mul n m x y,
-    chartCompare_mul i U _ _]
+    chartCompare_mul i U hsub _ _]
   rfl
 
 /-- The degree-zero unit is respected. -/
-theorem openChartAssociatedGradedEquiv_one (V : X.affineOpens) (hVU : V.val ≤ U) :
+theorem openChartAssociatedGradedEquiv_one (V : X.affineOpens) (hVU : V.1 ≤ U) :
     openChartAssociatedGradedEquiv i U hsub hcl V hVU 0
         (AssociatedGraded.mk (chartIdeal i V) 0
           (⟨1, by simp [AssociatedGraded.power]⟩ :
             AssociatedGraded.power (M := Γ(X, V)) (chartIdeal i V) 0)) =
-      (openReesPullback i U hsub).one.eval (op (i ⁻¹ᵁ V.val)) := by
+      (openReesPullback i U hsub).one.eval (op (i ⁻¹ᵁ V.1)) := by
   rw [openChartAssociatedGradedEquiv_eq,
     (affineSectionsEquiv i V (closedImmersion_chart i U hsub hcl V hVU)).map_one]
-  exact chartCompare_one i U _ _ V hVU
+  exact chartCompare_one i U hsub _ _ V hVU
 
 /-- The identification is linear over the quotient map on chart sections. -/
-theorem openChartAssociatedGradedEquiv_smul (V : X.affineOpens) (hVU : V.val ≤ U) (n : ℕ)
+theorem openChartAssociatedGradedEquiv_smul (V : X.affineOpens) (hVU : V.1 ≤ U) (n : ℕ)
     (r : Γ(X, V)) (x : AssociatedGraded.piece (M := Γ(X, V)) (chartIdeal i V) n) :
     openChartAssociatedGradedEquiv i U hsub hcl V hVU n (r • x) =
-      (show Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ V.val)) from (i.app V).hom r) •
+      (show Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ V.1)) from (i.app V).hom r) •
         openChartAssociatedGradedEquiv i U hsub hcl V hVU n x := by
   rw [openChartAssociatedGradedEquiv_eq,
     (affineSectionsEquiv i V (closedImmersion_chart i U hsub hcl V hVU)).map_smul n r x,
-    chartCompare_smul i U _ _]
+    chartCompare_smul i U hsub _ _]
   rfl
 
 /-- The identification commutes with restriction between charts. -/
-theorem openChartAssociatedGradedEquiv_restrict (V W : X.affineOpens) (hVU : V.val ≤ U)
-    (hWU : W.val ≤ U) (hWV : W.val ≤ V.val) (hZ : i ⁻¹ᵁ W.val ≤ i ⁻¹ᵁ V.val) (n : ℕ)
+theorem openChartAssociatedGradedEquiv_restrict (V W : X.affineOpens) (hVU : V.1 ≤ U)
+    (hWU : W.1 ≤ U) (hWV : W.1 ≤ V.1) (hZ : i ⁻¹ᵁ W.1 ≤ i ⁻¹ᵁ V.1) (n : ℕ)
     (a : AssociatedGraded.power (M := Γ(X, V)) (chartIdeal i V) n)
     (b : AssociatedGraded.power (M := Γ(X, W)) (chartIdeal i W) n)
     (hab : (b : Γ(X, W)) = X.presheaf.map (homOfLE hWV).op (a : Γ(X, V))) :

@@ -59,7 +59,7 @@ def trivialGModule (A : Type w) [AddCommGroup A] : ContinuousGModule.{v, w} G :=
 /-- Every element of `G` acts as the identity on `trivialGModule G A`. -/
 @[simp]
 lemma trivialGModule_ρ (A : Type w) [AddCommGroup A] (g : G) (a : A) :
-    ((trivialGModule G A).obj.obj.ρ g).asHom.hom a = a := rfl
+    ((trivialGModule G A).obj.obj.ρ g).hom a = a := rfl
 
 variable {G} {G' : Type v'} [Group G'] [TopologicalSpace G']
 
@@ -89,10 +89,10 @@ def trivialFunctorAdjunction : trivialFunctor.{v, w} G ⊣ continuousGModuleInva
               map_zero' := Subtype.ext (map_zero φ.hom.hom.hom.hom)
               map_add' a b := Subtype.ext (map_add φ.hom.hom.hom.hom a b) }
           invFun ψ := (gModuleHomEquiv G _ _).symm
-            ⟨{ toFun a := (ψ.hom a).val
+            ⟨{ toFun a := (ψ.hom a).1
                map_zero' := congrArg Subtype.val (map_zero ψ.hom)
                map_add' a b := congrArg Subtype.val (map_add ψ.hom a b) },
-              fun g a ↦ ((ψ.hom a).property g).symm⟩
+              fun g a ↦ ((ψ.hom a).2 g).symm⟩
           left_inv _ := hom_ext fun _ ↦ rfl
           right_inv _ := rfl }
       homEquiv_naturality_left_symm _ _ := hom_ext fun _ ↦ rfl

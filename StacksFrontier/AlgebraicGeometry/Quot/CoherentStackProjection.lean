@@ -108,7 +108,7 @@ schemes together with the commutation with the two morphisms to `Y`, so it is de
 morphism of schemes; this is the shape in which the fibres of `𝒮_Y` being sets is used. -/
 theorem baseBasedCategory_faithful (Y : AlgebraicSpaces B S hS) :
     (baseBasedCategory Y).p.Faithful where
-  map_injective {_ _} m n h := ULift.ext (CostructuredArrow.hom_ext m.down n.down h)
+  map_injective {_ _} m n h := ULift.ext m n (CostructuredArrow.hom_ext m.down n.down h)
 
 /-- The 1-morphism `𝒮_{Y'} ⟶ 𝒮_Y` attached to a morphism `g : Y' ⟶ Y` of algebraic spaces: it
 sends a test scheme `(T, h)` over `Y'` to the test scheme `(T, h ≫ g)` over `Y`, and is the
@@ -136,7 +136,7 @@ def coherentSiteProjection (cd : CoherentCategoryData hc D) :
     CoherentObject D ⥤ BigFppfOver B S hS :=
   letI : Category.{u + 1} (CoherentObject D) := cd.category
   { obj := fun A => A.T.left
-    map := fun {A A'} m => (cd.homEquiv m).base.left
+    map := fun {A A'} m => ((Equiv.cast (cd.hom_type A A')) m).base.left
     map_id := fun A => by rw [cd.identity]; rfl
     map_comp := fun {A A' A''} m n => by rw [cd.composition]; rfl }
 
@@ -175,7 +175,7 @@ def coherentToBaseFunctor (cd : CoherentCategoryData hc D) :
     CoherentObject D ⥤ BaseObjects D.Y :=
   letI : Category.{u + 1} (CoherentObject D) := cd.category
   { obj := fun A => ULiftHom.objUp A.T
-    map := fun {A A'} m => ULift.up (cd.homEquiv m).base
+    map := fun {A A'} m => ULift.up ((Equiv.cast (cd.hom_type A A')) m).base
     map_id := fun A => by rw [cd.identity]; rfl
     map_comp := fun {A A' A''} m n => by rw [cd.composition]; rfl }
 
@@ -199,7 +199,7 @@ theorem coherentToBase_obj (cd : CoherentCategoryData hc D) (A : CoherentObject 
 @[simp]
 theorem coherentToBase_map (cd : CoherentCategoryData hc D) {A A' : CoherentObject D}
     (m : letI : Category.{u + 1} (CoherentObject D) := cd.category; A ⟶ A') :
-    (coherentToBase cd).map m = ULift.up (cd.homEquiv m).base :=
+    (coherentToBase cd).map m = ULift.up ((Equiv.cast (cd.hom_type A A')) m).base :=
   rfl
 
 /-- **The projection to the base is the projection of Stacks 08KB.**  Composing it with the

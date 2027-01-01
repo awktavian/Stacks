@@ -379,8 +379,8 @@ theorem gradedCohomologyModule_smul_of {k : ℕ} (b : ↥(𝒜 k)) (n : ℤ)
     (b : B) • (DirectSum.of (fun m : ℤ => ↥(cohomologyOf X p (pieceModule F m))) n x) =
       DirectSum.of (fun m : ℤ => ↥(cohomologyOf X p (pieceModule F m))) (n + (k : ℤ))
         (cohoMap p (actHom σ F b n rfl) x) := by
-  change actRingHom σ F p (b : B) _ = _
-  change actAddHom σ F p (DirectSum.decomposeRingEquiv 𝒜 (b : B)) _ = _
+  show actRingHom σ F p (b : B) _ = _
+  show actAddHom σ F p (DirectSum.decomposeRingEquiv 𝒜 (b : B)) _ = _
   rw [show DirectSum.decomposeRingEquiv 𝒜 (b : B)
       = DirectSum.of (fun j : ℕ => ↥(𝒜 j)) k b from DirectSum.decompose_coe 𝒜 b,
     actAddHom_of]
@@ -410,11 +410,11 @@ theorem reesElt_of_coe_mul {k l m : ℕ} (b : ↥(reesGrading I k)) (b' : ↥(re
       Polynomial.monomial (k + l)
         ((((b : ↥(reesAlgebra I)) : Polynomial A).coeff k) *
           (((b' : ↥(reesAlgebra I)) : Polynomial A).coeff l)) := by
-    rw [hc, Subalgebra.coe_mul, coe_eq_monomial I b.property, coe_eq_monomial I b'.property,
+    rw [hc, Subalgebra.coe_mul, coe_eq_monomial I b.2, coe_eq_monomial I b'.2,
       Polynomial.monomial_mul_monomial]
     simp
   rw [reesElt, reesElt, reesElt, coe_reesGradingEquivPow_symm, coe_reesGradingEquivPow_symm,
-    coe_reesGradingEquivPow_symm, hprod, hm, Polynomial.coeff_monomial_same]
+    coe_reesGradingEquivPow_symm, hprod, hm, Polynomial.coeff_monomial, ite_eq_left rfl]
 
 /-- **The global homogeneous sections of `𝓑 = ⨁ₙ ℐⁿ` attached to the homogeneous elements of
 the Rees algebra `B = ⨁ₙ Iⁿ`**, as a `HomogeneousSectionAssignment`. -/

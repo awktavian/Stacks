@@ -13,8 +13,8 @@ import StacksCore.Tactic.EgaSgaAttribute
 Let `X` be a Noetherian scheme. Every ascending chain `F₁ ⊂ F₂ ⊂ F₃ ⊂ ⋯ ⊂ F` of subsheaves of a
 constructible sheaf of sets, or of a constructible sheaf of abelian groups, on the small étale
 site of `X` stabilizes: for some `n` one has `Fₙ = Fₙ₊₁ = Fₙ₊₂ = ⋯`. As in
-`StacksFrontier.AlgebraicGeometry.EtaleCohomology.Constructible.ConstructibleAscendingChain`,
-this is stated as `F` being a Noetherian object of the ambient sheaf category, which by
+`StacksFrontier.AlgebraicGeometry.EtaleCohomology.Constructible.ConstructibleAscendingChain`, this is
+stated as `F` being a Noetherian object of the ambient sheaf category, which by
 `CategoryTheory.isNoetherianObject_iff_monotone_chain_condition` is the ascending chain condition
 on the subobjects of `F`.
 
@@ -56,10 +56,6 @@ Noetherian.
 * [Stacks Project, Tag 09BH](https://stacks.math.columbia.edu/tag/09BH)
 * [Stacks Project, Tag 095P](https://stacks.math.columbia.edu/tag/095P)
 -/
-
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
 
 @[expose] public noncomputable section
 
@@ -107,10 +103,8 @@ stabilizes", sga "4 IX 2.9" "(ii), special case"]
 public theorem isNoetherianObject_of_isConstructibleAbelianSheaf'
     (B : BigEtaleSite.{u}) (X : B.Scheme) [IsNoetherian X.obj]
     (F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1})
-    (hF : haveI := SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, 0} B
-      IsConstructibleAbelianSheaf B X F) :
+    (hF : IsConstructibleAbelianSheaf B X F) :
     IsNoetherianObject F := by
-  have := SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, 0} B
   refine isNoetherianObject_of_isConstructibleAbelianSheaf B X (fun {_ _} i hi hH => ?_)
     (fun M c hc hM hc' =>
       exists_isEssentiallyConstantWith_of_isConstructibleAbelianSheaf_colimit B X M c hc hM hc')

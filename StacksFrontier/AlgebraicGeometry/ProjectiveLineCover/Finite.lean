@@ -11,8 +11,7 @@ public import StacksFrontier.AlgebraicGeometry.ProjectiveLineCover.Glue
 The morphism `ℙ¹ × ℙⁿ ⟶ ℙⁿ⁺¹` of `Stacks.ProjectiveLineCover.multiplication` is proper, its
 source being proper over the integers and its target separated, and it is locally quasi-finite:
 on each piece of `ℙ¹ × ℙⁿ` it is `Proj` of a graded substitution whose maps of degree-zero
-localizations are quasi-finite by
-`StacksFrontier.AlgebraicGeometry.ProjectiveLineCover.ChartAlgebra`.
+localizations are quasi-finite by `StacksFrontier.AlgebraicGeometry.ProjectiveLineCover.ChartAlgebra`.
 A proper locally quasi-finite morphism is finite (Mathlib's
 `AlgebraicGeometry.IsFinite.of_isProper_of_locallyQuasiFinite`).
 
@@ -60,7 +59,7 @@ theorem locallyQuasiFinite_projMap_of_awayMap {B : Type u} [CommRing B] (m : ℕ
   have hsq := Stacks.AlgebraicGeometry.ProjBaseChange.isPullback_awayι_projMap
     (Stacks.ProjectiveCohomology.polyGrading (ULift.{u} ℤ) m)
     (Stacks.ProjectiveCohomology.polyGrading B n) ψ hψ Nat.one_pos
-    (X_mem_one (ULift.{u} ℤ) m k) (ψ.map_mem (X_mem_one (ULift.{u} ℤ) m k)) rfl (Away.map ψ (X k))
+    (X_mem_one (ULift.{u} ℤ) m k) (ψ.2 (X_mem_one (ULift.{u} ℤ) m k)) rfl (Away.map ψ (X k))
     (fun k a ha ha' => Away.map_mk _ _ _ _ _ _)
   have hSpec : LocallyQuasiFinite (Spec.map (CommRingCat.ofHom (Away.map ψ (X k)))) :=
     HasRingHomProperty.Spec_iff.mpr (h k)
@@ -123,8 +122,8 @@ theorem locallyQuasiFinite_multiplication : LocallyQuasiFinite (multiplication.{
     intro i
     rw [pieceι_multiplication]
     fin_cases i
-    · change LocallyQuasiFinite (_ ≫ _ ≫ mulMapX.{u} n coordT); infer_instance
-    · change LocallyQuasiFinite (_ ≫ _ ≫ mulMapY.{u} n coordS); infer_instance
+    · show LocallyQuasiFinite (_ ≫ _ ≫ mulMapX.{u} n coordT); infer_instance
+    · show LocallyQuasiFinite (_ ≫ _ ≫ mulMapY.{u} n coordS); infer_instance
   exact key i
 
 /-- `ℙ¹ × ℙⁿ` is proper over `Spec ℤ`. -/

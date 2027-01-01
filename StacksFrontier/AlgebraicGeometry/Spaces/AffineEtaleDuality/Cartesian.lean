@@ -56,7 +56,8 @@ lemma isIso_homEquiv_symm_of_bijective {R S : Type u} [CommRing R] [CommRing S] 
   have hφ1 : ∀ n : N, φ ((1 : S) ⊗ₜ[R, f] n) = g n := homEquiv_symm_apply_one_tmul f g
   have hone : ∀ x : ((extendScalars f).obj N : Type u), ∃ n : N, x = (1 : S) ⊗ₜ[R, f] n := by
     intro x
-    induction x using TensorProduct.inductionOn with
+    induction x using TensorProduct.induction_on with
+    | zero => exact ⟨0, (tmul_zero _ _).symm⟩
     | tmul s n =>
       obtain ⟨r, rfl⟩ := hf.2 s
       refine ⟨r • n, ?_⟩
@@ -152,10 +153,8 @@ def unitTop (M : ModuleCat.{u} A) :
 
 /-- The unit `M ⟶ Γ(ε^* M̃)`, read as an `A`-linear map into the sections over `⊤`, is an
 isomorphism. -/
-theorem isIso_unitTop (M : ModuleCat.{u} A) : IsIso (unitTop A B hX M) :=
+instance isIso_unitTop (M : ModuleCat.{u} A) : IsIso (unitTop A B hX M) :=
   isIso_epsTAdj_unit_app A B hX M
-
-attribute [local instance] AlgebraicGeometry.AffineEtaleDuality.isIso_unitTop
 
 /-- **The cartesian map is an isomorphism over an affine object.** For `V` with affine
 underlying scheme, `𝒪(V) ⊗_A M ⟶ (ε^* M̃)(V)` is bijective. -/

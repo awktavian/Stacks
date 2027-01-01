@@ -104,6 +104,9 @@ term is the same one instance search would have produced.
 
 @[expose] public noncomputable section
 
+attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.TensorSheafification.structureSheaf
+
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 
 open Stacks.RingedSpace (pullbackFunctor)
@@ -115,6 +118,15 @@ attribute [local instance 10000] HasDerivedCategory.standard
 universe u
 
 namespace Stacks.Divisors.Eta
+
+/-- Sheaves of modules on a ringed space form an abelian category, restated at the
+`structureSheafRing` spelling of the structure sheaf that the left derived
+pullback is written in.  Instance search does not find `SheafOfModules.instAbelian` at this
+spelling once the décalage files are in scope, exactly as in
+`StacksFrontier.Algebra.Category.ModuleCat.Sheaf.EtaSheafPullbackDerived`. -/
+instance abelianSheafOfModulesRingSheaf (W : RingedSpace.{u}) :
+    Abelian (SheafOfModules.{u} (structureSheafRing W)) :=
+  SheafOfModules.instAbelian _
 
 /-- Left exactness of the module pullback, carried from the `Stacks.IdealTorsion.Eta` spelling of
 the functor to the `RingedSpaceModuleAdjunction` one.  The two functors are equal by definition,
@@ -269,8 +281,7 @@ hence isomorphisms; the remaining one is an isomorphism by
 `Stacks.IdealTorsion.Eta.isIso_transportedPullbackDerivedEtaMap`, which is where flatness is
 used. -/
 @[stacks 0F9X "the case of a flat h, which neither implies nor is implied by the source's \
-statement: flatness replaces goodness of the triple, and no goodness is used. the general case, \
-for an arbitrary h and a good \
+statement: flatness replaces goodness of the triple, and no goodness is used. the general case, for an arbitrary h and a good \
 triple, is AlgebraicGeometry.ComplexAndDivisorSituation.nonempty_derivedPullback_derivedEta_iso"]
 theorem isIso_derivedEtaPullbackComparison
     (hflat : AlgebraicGeometry.IsFlat h.toLRSHom.toShHom)

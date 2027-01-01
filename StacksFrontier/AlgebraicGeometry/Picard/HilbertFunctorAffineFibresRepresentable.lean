@@ -79,15 +79,14 @@ mapping into an affine open `V` are open, cover the field-valued points, and are
 the Hilbert schemes of the `X ×_S V`. -/
 theorem exists_representsHilbertFunctorOfRank_of_forall_affineOpens (X : Over S) (d : ℕ)
     (h : ∀ V : S.affineOpens,
-      Nonempty
-          (Σ H : Over V.val.toScheme, RepresentsHilbertFunctorOfRank (baseRestrict X V.val) H d)) :
+      Nonempty (Σ H : Over V.1.toScheme, RepresentsHilbertFunctorOfRank (baseRestrict X V.1) H d)) :
     Nonempty (Σ H : Over S, RepresentsHilbertFunctorOfRank X H d) := by
   refine exists_representsHilbertFunctorOfRank_of_isOpenHilbertSubfunctor X d
-    (fun V : S.affineOpens => overOpen X d V.val)
-    (fun V => isOpenHilbertSubfunctor_overOpen X d V.val) (fun V => ?_) (fun k _ g Z => ?_)
+    (fun V : S.affineOpens => overOpen X d V.1)
+    (fun V => isOpenHilbertSubfunctor_overOpen X d V.1) (fun V => ?_) (fun k _ g Z => ?_)
   · obtain ⟨⟨H, hH⟩⟩ := h V
-    exact ⟨(Over.map V.val.ι).obj H, ⟨overOpenRepresentableBy hH.representableBy⟩⟩
-  · refine exists_mem_overOpen_of_specField X d (fun V : S.affineOpens => V.val) (fun s => ?_) k g Z
+    exact ⟨(Over.map V.1.ι).obj H, ⟨overOpenRepresentableBy hH.representableBy⟩⟩
+  · refine exists_mem_overOpen_of_specField X d (fun V : S.affineOpens => V.1) (fun s => ?_) k g Z
     obtain ⟨_, ⟨V, hV, rfl⟩, hsV, -⟩ :=
       S.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ s) isOpen_univ
     exact ⟨⟨V, hV⟩, hsV⟩
@@ -104,12 +103,12 @@ theorem exists_representsHilbertFunctorOfRank_of_affineFibres_of_closedInAmbient
       ∃ U : X.left.Opens, IsAffineOpen U ∧ ∀ i, x i ∈ U) :
     Nonempty (Σ H : Over S, RepresentsHilbertFunctorOfRank X H d) := by
   refine exists_representsHilbertFunctorOfRank_of_isOpenHilbertSubfunctor X d
-    (fun U : X.left.affineOpens => supportedIn X d U.val)
-    (fun U => isOpenHilbertSubfunctor_supportedIn X d U.val) (fun U => ?_) (fun k _ g Z => ?_)
-  · have : IsAffine (restrictOver X U.val).left := U.property
-    have := hc U.val
+    (fun U : X.left.affineOpens => supportedIn X d U.1)
+    (fun U => isOpenHilbertSubfunctor_supportedIn X d U.1) (fun U => ?_) (fun k _ g Z => ?_)
+  · have : IsAffine (restrictOver X U.1).left := U.2
+    have := hc U.1
     obtain ⟨⟨H, h⟩⟩ := exists_representsHilbertFunctorOfRank_of_isAffine_of_isAffine
-      (restrictOver X U.val) d
+      (restrictOver X U.1) d
     exact ⟨H, ⟨supportedInRepresentableBy h.representableBy⟩⟩
   · obtain ⟨U, hU, hZ⟩ := exists_isAffineOpen_mem_supportedIn_of_specField X d hX k g Z
     exact ⟨⟨U, hU⟩, hZ⟩
@@ -152,11 +151,11 @@ theorem exists_representsHilbertFunctorOfRank_of_affineFibres (X : Over S) [IsSe
       ∃ U : X.left.Opens, IsAffineOpen U ∧ ∀ i, x i ∈ U) :
     Nonempty (Σ H : Over S, RepresentsHilbertFunctorOfRank X H d) := by
   refine exists_representsHilbertFunctorOfRank_of_forall_affineOpens X d fun V => ?_
-  have : IsAffine V.val.toScheme := V.property
-  have : IsSeparated (baseRestrict X V.val).hom :=
-    inferInstanceAs (IsSeparated (pullback.snd X.hom V.val.ι))
+  have : IsAffine V.1.toScheme := V.2
+  have : IsSeparated (baseRestrict X V.1).hom :=
+    inferInstanceAs (IsSeparated (pullback.snd X.hom V.1.ι))
   exact exists_representsHilbertFunctorOfRank_of_affineFibres_of_isAffine
-    (baseRestrict X V.val) d (baseRestrict_affineFibres X d hX V.val)
+    (baseRestrict X V.1) d (baseRestrict_affineFibres X d hX V.1)
 
 /-- **Stacks Project, Tag 0B9A, in the form of the footnote to its proof.** Let `X ⟶ S` be a
 morphism of schemes and let `d` be a natural number such that for every `s ∈ S` and all points
@@ -177,10 +176,10 @@ theorem exists_representsHilbertFunctorOfRank_of_affineFibres_succ (X : Over S) 
       ∃ U : X.left.Opens, IsAffineOpen U ∧ ∀ i, x i ∈ U) :
     Nonempty (Σ H : Over S, RepresentsHilbertFunctorOfRank X H d) := by
   refine exists_representsHilbertFunctorOfRank_of_forall_affineOpens X d fun V => ?_
-  have : IsAffine V.val.toScheme := V.property
-  have hV := baseRestrict_affineFibres X (d + 1) hX V.val
+  have : IsAffine V.1.toScheme := V.2
+  have hV := baseRestrict_affineFibres X (d + 1) hX V.1
   exact exists_representsHilbertFunctorOfRank_of_affineFibres_of_closedInAmbient
-    (baseRestrict X V.val) d (closedInAmbient_of_affineFibres_succ _ d hV)
+    (baseRestrict X V.1) d (closedInAmbient_of_affineFibres_succ _ d hV)
     (affineFibres_of_affineFibres_succ _ d hV)
 
 /-- **The Hilbert scheme of points of a projective scheme over an affine base exists**, in

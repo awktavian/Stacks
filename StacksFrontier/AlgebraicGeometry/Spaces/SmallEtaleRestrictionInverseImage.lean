@@ -127,7 +127,7 @@ noncomputable def beckChevalleyIso (sq : IsPullback i f' f g) [HasPullbacksAlong
     intro W W' a
     ext
     apply pullback.hom_ext <;>
-      simp [beckChevalleyObjIso])
+      simp [beckChevalleyObjIso, pullback.lift_fst, pullback.lift_snd, pullback.lift_snd_assoc])
 
 end CategoryTheory.Over
 
@@ -199,7 +199,7 @@ noncomputable def smallEtaleToposEquiv_comp_postcomp_restriction (h : U ⟶ V)
       (smallEtaleToposEquiv B S hS U).functor ≅
     (smallEtaleToposEquiv B S hS V).functor ⋙
       (smallEtalePostcomp B S hS h hh).sheafPushforwardContinuous (Type (u + 1))
-        (SmallEtale.topology B S hS U.obj) (SmallEtale.topology B S hS V.obj) :=
+        (SmallEtale.topology B S hS U.1) (SmallEtale.topology B S hS V.1) :=
   Iso.refl _
 
 /-- **Stacks 03LQ**, and the remaining assertion of **Stacks 03LP**: for an étale morphism
@@ -215,19 +215,19 @@ equivalences, the comparison with small étale postcomposition being the identit
 noncomputable def smallToposMorphism_inverseImageIso (h : U ⟶ V) (hh : IsEtale B S hS h.hom) :
     (smallToposMorphism B S hS h).inverseImage ≅
       (smallEtalePostcomp B S hS h hh).sheafPushforwardContinuous (Type (u + 1))
-        (SmallEtale.topology B S hS U.obj) (SmallEtale.topology B S hS V.obj) :=
+        (SmallEtale.topology B S hS U.1) (SmallEtale.topology B S hS V.1) :=
   let Iu : Sheaf (SpacesEtale.topology B S hS U) (Type (u + 1)) ≌
-      Sheaf (SmallEtale.topology B S hS U.obj) (Type (u + 1)) := smallEtaleToposEquiv B S hS U
+      Sheaf (SmallEtale.topology B S hS U.1) (Type (u + 1)) := smallEtaleToposEquiv B S hS U
   let Iv : Sheaf (SpacesEtale.topology B S hS V) (Type (u + 1)) ≌
-      Sheaf (SmallEtale.topology B S hS V.obj) (Type (u + 1)) := smallEtaleToposEquiv B S hS V
+      Sheaf (SmallEtale.topology B S hS V.1) (Type (u + 1)) := smallEtaleToposEquiv B S hS V
   let P : Sheaf (SpacesEtale.topology B S hS V) (Type (u + 1)) ⥤
       Sheaf (SpacesEtale.topology B S hS U) (Type (u + 1)) :=
     (spacesEtalePostcomp B S hS h hh).sheafPushforwardContinuous (Type (u + 1))
       (SpacesEtale.topology B S hS U) (SpacesEtale.topology B S hS V)
-  let Q : Sheaf (SmallEtale.topology B S hS V.obj) (Type (u + 1)) ⥤
-      Sheaf (SmallEtale.topology B S hS U.obj) (Type (u + 1)) :=
+  let Q : Sheaf (SmallEtale.topology B S hS V.1) (Type (u + 1)) ⥤
+      Sheaf (SmallEtale.topology B S hS U.1) (Type (u + 1)) :=
     (smallEtalePostcomp B S hS h hh).sheafPushforwardContinuous (Type (u + 1))
-      (SmallEtale.topology B S hS U.obj) (SmallEtale.topology B S hS V.obj)
+      (SmallEtale.topology B S hS U.1) (SmallEtale.topology B S hS V.1)
   let N : Sheaf (SpacesEtale.topology B S hS V) (Type (u + 1)) ⥤
       Sheaf (SpacesEtale.topology B S hS U) (Type (u + 1)) :=
     ((spacesBaseChange_isMorphismOfSites B S hS h).morphismOfTopoi).inverseImage
@@ -252,12 +252,12 @@ This is `AlgebraicGeometry.Space.smallToposMorphism_inverseImageIso` evaluated a
 @[stacks 03LP "the displayed formula for the inverse image"]
 noncomputable def smallToposMorphism_inverseImage_obj_obj (h : U ⟶ V)
     (hh : IsEtale B S hS h.hom)
-    (G : Sheaf (SmallEtale.topology B S hS V.obj) (Type (u + 1)))
-    (W : SmallEtale B S hS U.obj) :
+    (G : Sheaf (SmallEtale.topology B S hS V.1) (Type (u + 1)))
+    (W : SmallEtale B S hS U.1) :
     (((smallToposMorphism B S hS h).inverseImage.obj G).obj.obj (.op W)) ≅
       G.obj.obj (.op ((smallEtalePostcomp B S hS h hh).obj W)) :=
-  (sheafToPresheaf (SmallEtale.topology B S hS U.obj) (Type (u + 1)) ⋙
-      (evaluation (SmallEtale B S hS U.obj)ᵒᵖ (Type (u + 1))).obj (.op W)).mapIso
+  (sheafToPresheaf (SmallEtale.topology B S hS U.1) (Type (u + 1)) ⋙
+      (evaluation (SmallEtale B S hS U.1)ᵒᵖ (Type (u + 1))).obj (.op W)).mapIso
     ((smallToposMorphism_inverseImageIso B S hS h hh).app G)
 
 end AlgebraicGeometry.Space

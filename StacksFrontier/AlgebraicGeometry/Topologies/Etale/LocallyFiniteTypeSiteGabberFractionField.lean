@@ -35,6 +35,8 @@ open Stacks.Cohomology.CohomologicalDescent
 
 universe u
 
+attribute [local instance 5000] SheafOfModules.instAbelian
+
 namespace AlgebraicGeometry.Scheme.LocallyFiniteTypeEtale
 
 /-- **The vanishing above `d_V` of Stacks 0DC6 from Corollary 1.2 of Gabber's theorem.** For
@@ -66,7 +68,7 @@ theorem localSerre_of_fractionFieldVanishingBound (Λ : Type u) [CommRing Λ] [F
         (∀ V hV, ∃ d : ℕ, b.degreeBound V hV = d ∧
           ((liftedEquiv S).inverse.obj V).obj.hom.etaleCohomologyBound = d) ∧
         ∀ V hV (𝒰 : PreZeroHypercover.{u + 1} V),
-          𝒰 ∈ (b.coverings V hV).cov ↔ IsQuasiCompactEtaleCovering 𝒰 :=
+          (b.coverings V hV).cov 𝒰 ↔ IsQuasiCompactEtaleCovering 𝒰 :=
   localSerre_of_gabberVanishing Λ hS (gabberVanishing_of_fractionFieldVanishingBound hS hn h)
 
 end AlgebraicGeometry.Scheme.LocallyFiniteTypeEtale

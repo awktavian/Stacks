@@ -136,11 +136,11 @@ factor `det(1 - π_x^* T ^ (deg x))` of the geometric Frobenius on the stalk the
 public theorem charPowerSeries_frobeniusStalkEnd_eq_localFactor (x : closedPoints X.obj) :
     (frobeniusMatricesOfConstructibleFlat B X Λ F f hF).localFactor x =
       PowerSeries.invOfUnit
-        (charPowerSeries (frobeniusStalkEnd B X Λ F f x) (residueDegree f x.val)) 1 := by
+        (charPowerSeries (frobeniusStalkEnd B X Λ F f x) (residueDegree f x.1)) 1 := by
   have h := charPowerSeries_frobeniusStalkEnd B X Λ F f
     (finite_etaleModuleStalk_of_isConstructibleFlatModuleSheaf B X Λ F hF)
     (projective_etaleModuleStalk_of_isConstructibleFlatModuleSheaf B X Λ F hF) x
-    (residueDegree f x.val)
+    (residueDegree f x.1)
   rw [FrobeniusMatrices.localFactor, localEulerFactor]
   exact congrArg (fun p => PowerSeries.invOfUnit p 1) h.symm
 
@@ -152,7 +152,7 @@ public theorem coeff_lFunctionOfConstructibleFlat_eq [QuasiCompact f] {j : ℕ}
     (ht : (frobeniusMatricesOfConstructibleFlat B X Λ F f hF).eulerSystem.support j ⊆ t) :
     PowerSeries.coeff j (lFunctionOfConstructibleFlat B X Λ F f hF) =
       PowerSeries.coeff j (∏ x ∈ t, PowerSeries.invOfUnit
-        (charPowerSeries (frobeniusStalkEnd B X Λ F f x) (residueDegree f x.val)) 1) :=
+        (charPowerSeries (frobeniusStalkEnd B X Λ F f x) (residueDegree f x.1)) 1) :=
   ((frobeniusMatricesOfConstructibleFlat B X Λ F f hF).coeff_lFunction_eq ht).trans
     (congrArg _ (Finset.prod_congr rfl fun x _ =>
       charPowerSeries_frobeniusStalkEnd_eq_localFactor B X Λ F f hF x))
@@ -162,8 +162,8 @@ of Frobenius matrices whose local factors at the closed points are the local fac
 geometric Frobenius on the stalks of `ℱ` has the L-function of `ℱ` as its Euler product. -/
 public theorem lFunction_eq_lFunctionOfConstructibleFlat [QuasiCompact f]
     (D : FrobeniusMatrices f Λ)
-    (hD : ∀ x : closedPoints X.obj, localCharSeries (D.matrix x) (residueDegree f x.val) =
-      charPowerSeries (frobeniusStalkEnd B X Λ F f x) (residueDegree f x.val)) :
+    (hD : ∀ x : closedPoints X.obj, localCharSeries (D.matrix x) (residueDegree f x.1) =
+      charPowerSeries (frobeniusStalkEnd B X Λ F f x) (residueDegree f x.1)) :
     D.lFunction = lFunctionOfConstructibleFlat B X Λ F f hF :=
   D.lFunction_congr fun x => by
     rw [charPowerSeries_frobeniusStalkEnd_eq_localFactor B X Λ F f hF x,

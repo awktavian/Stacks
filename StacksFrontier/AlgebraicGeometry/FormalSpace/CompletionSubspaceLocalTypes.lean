@@ -228,8 +228,7 @@ Definition 0AIM all of whose members have a given property is a formal algebraic
 `AlgebraicGeometry.FormalSpace.isFormalAlgebraicSpace_of_affineEtaleAtlasWithProperty` of
 `StacksFrontier.AlgebraicGeometry.FormalSpace.FibreProductTypes`, to which it forwards, under the
 name used here. -/
-alias isFormalAlgebraicSpace_of_hasAffineEtaleAtlasWithProperty :=
-  isFormalAlgebraicSpace_of_affineEtaleAtlasWithProperty
+alias isFormalAlgebraicSpace_of_hasAffineEtaleAtlasWithProperty := isFormalAlgebraicSpace_of_affineEtaleAtlasWithProperty
 
 /-- **The atlas of the completion.** An étale covering `{X_i ⟶ X}` of an algebraic space `X`
 over `S`, read in the value universe of the formal algebraic spaces, induces an atlas of the
@@ -247,7 +246,7 @@ set-theoretic condition of Stacks 0AIS by
 `AlgebraicGeometry.FormalSpace.satisfiesSetTheoreticCondition_completionSubspace`, so that the
 three clauses of Stacks 0GXY share this one construction. -/
 private theorem isFormalAtlas_completionSubspace
-    {X : AlgebraicSpaces B S hS} (Z : Subfunctor X.obj)
+    {X : AlgebraicSpaces B S hS} (Z : Subfunctor X.1)
     {Ix : Type (u + 1)} (Xi : Ix → AlgebraicSpaces B S hS) (f : ∀ i, Xi i ⟶ X)
     (hf : ∀ i, ∃ hfi : Space.IsRepresentableByAlgebraicSpacesULift.{u + 1} B S hS
         (Space.sheafifiedULiftMap B S hS (f i).hom).hom,
@@ -287,7 +286,7 @@ private theorem isFormalAtlas_completionSubspace
         t ≫ Sigma.desc fun i ↦ pullback.snd (ψ i) φ := by
       apply Sigma.hom_ext
       intro i
-      simp only [t, Sigma.ι_comp_desc_assoc, Sigma.ι_comp_desc, Category.assoc]
+      simp only [t, Sigma.ι_desc_assoc, Sigma.ι_desc, Category.assoc]
       exact ((Space.isPullback_completionSubspaceMap B S hS (f i) Z).isoPullback_hom_snd).symm
     rw [hfac, Sheaf.isLocallySurjective_iff_epi]
     let : Epi t := hts.epi
@@ -299,7 +298,7 @@ private theorem isFormalAtlas_completionSubspace
 /-- The atlas of the completion, with the type of its members read off, and the completion a
 formal algebraic space. -/
 private theorem isFormalAndHasAffineEtaleAtlasWithProperty_completionSubspace
-    {X : AlgebraicSpaces B S hS} (Z : Subfunctor X.obj) (P : FppfSheaf B S hS → Prop)
+    {X : AlgebraicSpaces B S hS} (Z : Subfunctor X.1) (P : FppfSheaf B S hS → Prop)
     {Ix : Type (u + 1)} (Xi : Ix → AlgebraicSpaces B S hS) (f : ∀ i, Xi i ⟶ X)
     (hf : ∀ i, ∃ hfi : Space.IsRepresentableByAlgebraicSpacesULift.{u + 1} B S hS
         (Space.sheafifiedULiftMap B S hS (f i).hom).hom,
@@ -334,7 +333,7 @@ schemes along ideals are carried as hypotheses, as is the set-theoretic conditio
 0AIS; see the section "What is assumed" of this file. -/
 @[stacks 0GXY "part (1): locally weakly adic; charts and 0AIS condition assumed"]
 theorem isLocallyWeaklyAdic_completionSubspace
-    {X : AlgebraicSpaces B S hS} (Z : Subfunctor X.obj)
+    {X : AlgebraicSpaces B S hS} (Z : Subfunctor X.1)
     {Ix : Type (u + 1)} (Xi : Ix → AlgebraicSpaces B S hS) (f : ∀ i, Xi i ⟶ X)
     (hf : ∀ i, ∃ hfi : Space.IsRepresentableByAlgebraicSpacesULift.{u + 1} B S hS
         (Space.sheafifiedULiftMap B S hS (f i).hom).hom,
@@ -371,7 +370,7 @@ schemes along finitely generated ideals are carried as hypotheses, as is the set
 condition of Stacks 0AIS; see the section "What is assumed" of this file. -/
 @[stacks 0GXY "part (2): locally adic star; charts and 0AIS condition assumed"]
 theorem isLocallyAdicStar_completionSubspace
-    {X : AlgebraicSpaces B S hS} (Z : Subfunctor X.obj)
+    {X : AlgebraicSpaces B S hS} (Z : Subfunctor X.1)
     {Ix : Type (u + 1)} (Xi : Ix → AlgebraicSpaces B S hS) (f : ∀ i, Xi i ⟶ X)
     (hf : ∀ i, ∃ hfi : Space.IsRepresentableByAlgebraicSpacesULift.{u + 1} B S hS
         (Space.sheafifiedULiftMap B S hS (f i).hom).hom,
@@ -434,7 +433,7 @@ affine schemes along ideals are carried as hypotheses, as is the set-theoretic c
 Stacks 0AIS; see the section "What is assumed" of this file. -/
 @[stacks 0GXY "part (3): locally Noetherian; charts and 0AIS condition assumed"]
 theorem isLocallyNoetherian_completionSubspace
-    {X : AlgebraicSpaces B S hS} (Z : Subfunctor X.obj)
+    {X : AlgebraicSpaces B S hS} (Z : Subfunctor X.1)
     {Ix : Type (u + 1)} (Xi : Ix → AlgebraicSpaces B S hS) (f : ∀ i, Xi i ⟶ X)
     (hf : ∀ i, ∃ hfi : Space.IsRepresentableByAlgebraicSpacesULift.{u + 1} B S hS
         (Space.sheafifiedULiftMap B S hS (f i).hom).hom,

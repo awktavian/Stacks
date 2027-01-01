@@ -32,8 +32,12 @@ open CategoryTheory CategoryTheory.Limits
 
 universe u
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 namespace AlgebraicGeometry.BigEtaleSpaceSite
 
+attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] Space.SmallEtale.instHasSheafify
   Space.SmallEtale.instWEqualsLocallyBijective
 
@@ -144,7 +148,7 @@ theorem etaleModulePullbackCompToSpacesEtaleModulesIso_comp
     (hf : Space.IsEtale T.fppfSite S T.fppf_mem f.hom)
     (hg : Space.IsEtale T.fppfSite S T.fppf_mem g.hom)
     (hgf : Space.IsEtale T.fppfSite S T.fppf_mem (g ≫ f).hom)
-    (M : Space.Modules.{u, u} T.fppfSite S T.fppf_mem X.obj X.property) :
+    (M : Space.Modules.{u, u} T.fppfSite S T.fppf_mem X.1 X.2) :
     (Space.toSpacesEtaleModules T.fppfSite S T.fppf_mem Z).map
         ((Space.etaleModulePullbackComp T.fppfSite S T.fppf_mem g f hg hf hgf).hom.app M) ≫
       (etaleModulePullbackCompToSpacesEtaleModulesIso T (g ≫ f) hgf).hom.app M =

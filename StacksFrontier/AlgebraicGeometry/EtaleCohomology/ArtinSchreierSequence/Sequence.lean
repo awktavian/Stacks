@@ -3,7 +3,6 @@ module
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.ArtinSchreierSequence.AdditiveSheaf
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.ArtinSchreierSequence.RootExtraction
 import StacksCore.Tactic.EgaSgaAttribute
-public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
 
 /-!
 # Surjectivity of the Artin–Schreier map on the small étale site
@@ -170,14 +169,12 @@ the second map being `x ↦ x ^ p - x` and the first the inclusion of its kernel
 def artinSchreierKernelSequence (X : Scheme.{u}) {p : ℕ} (hp : p.Prime)
     (hX : (p : Γ(X, ⊤)) = 0) :
     ShortComplex (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
   ShortComplex.kernelSequence (artinSchreierMap.{u, v} X hp hX)
 
 /-- The first map of the Artin–Schreier sequence, the inclusion of the kernel of the
 Artin–Schreier map into `𝐆_a`, is a monomorphism. -/
 instance mono_artinSchreierKernelSequence_f (X : Scheme.{u}) {p : ℕ} (hp : p.Prime)
     (hX : (p : Γ(X, ⊤)) = 0) : Mono (artinSchreierKernelSequence.{u, v} X hp hX).f :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
   inferInstanceAs (Mono (ShortComplex.kernelSequence (artinSchreierMap.{u, v} X hp hX)).f)
 
 /-- **The Artin–Schreier sequence is a short exact sequence of abelian sheaves on the small étale
@@ -192,7 +189,6 @@ Artin–Schreier equations. -/
   sga "4½ Fonctions_L 3.1" "surjectivity of Φ − 1"]
 theorem artinSchreierKernelSequence_shortExact (X : Scheme.{u}) {p : ℕ} (hp : p.Prime)
     (hX : (p : Γ(X, ⊤)) = 0) : (artinSchreierKernelSequence.{u, v} X hp hX).ShortExact :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
   .mk' (ShortComplex.kernelSequence_exact _) inferInstance
     (epi_artinSchreierMap.{u, v} X hp hX)
 

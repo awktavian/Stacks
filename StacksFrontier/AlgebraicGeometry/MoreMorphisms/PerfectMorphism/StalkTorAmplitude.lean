@@ -87,8 +87,7 @@ What is proved here is the implication from perfectness to finite Tor dimension 
 rings, read on a chart. Stacks 069C itself is `AlgebraicGeometry.perfect_tfae` of
 `StacksFrontier.AlgebraicGeometry.MoreMorphisms.PerfectMorphism.RelativeTorDimensionClause`; its
 implication (1) ⟹ (3) is `AlgebraicGeometry.Perfect.hasFiniteTorDimensionCanonical_stalk` of
-`StacksFrontier.AlgebraicGeometry.MoreMorphisms.PerfectMorphism.PerfectIffStalkTorDimension`,
-which is
+`StacksFrontier.AlgebraicGeometry.MoreMorphisms.PerfectMorphism.PerfectIffStalkTorDimension`, which is
 `AlgebraicGeometry.Perfect.hasTorAmplitudeAt_of_perfect` below transported from the chart to the
 stalk.
 
@@ -128,7 +127,7 @@ theorem under_primeIdealOf_eq {X S : Scheme.{u}} (f : X ⟶ S) {x : X}
     Ideal.under Γ(S, V) (hU.primeIdealOf ⟨x, hxU⟩).asIdeal =
       (hV.primeIdealOf ⟨f.base x, hUV hxU⟩).asIdeal := by
   let _ : Algebra Γ(S, V) Γ(X, U) := (f.appLE V U hUV).hom.toAlgebra
-  change Ideal.comap (algebraMap Γ(S, V) Γ(X, U)) _ = _
+  show Ideal.comap (algebraMap Γ(S, V) Γ(X, U)) _ = _
   rw [RingHom.algebraMap_toAlgebra]
   exact congrArg PrimeSpectrum.asIdeal
     (IsAffineOpen.comap_primeIdealOf_appLE V hV U hU hUV hxU)
@@ -204,7 +203,7 @@ theorem hasProjectiveDimensionLE_restrictScalars_ringEquiv {R S : Type u} [CommR
       rw [← projective_iff_hasProjectiveDimensionLT_one] at hle ⊢
       exact (ModuleCat.restrictScalars.{u} (e : R →+* S)).projective_obj_of_projective hle
   | succ n ih =>
-      rcases ModuleCat.enoughProjectives.presentation M with ⟨⟨P, f⟩⟩
+      rcases ModuleCat.enoughProjectives.1 M with ⟨⟨P, f⟩⟩
       let T := ShortComplex.mk (kernel.ι f) f (kernel.condition f)
       have T_exact : T.ShortExact := { exact := ShortComplex.exact_kernel f }
       let TS := T.map (ModuleCat.restrictScalars.{u} (e : R →+* S))
@@ -229,7 +228,7 @@ private theorem hasTorAmplitudeCanonical_single_of_0DJF
       (DerivedCategory.Q.obj ((CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj M)) a b := by
   let P := FaithfullyFlat.projResComplex M
   have hPle : P.IsStrictlyLE 0 := by
-    change CochainComplex.IsStrictlyLE
+    show CochainComplex.IsStrictlyLE
       ((CategoryTheory.ProjectiveResolution.of M).complex.extend
         ComplexShape.embeddingDownNat) 0
     infer_instance
@@ -240,7 +239,7 @@ private theorem hasTorAmplitudeCanonical_single_of_0DJF
     (CategoryTheory.ProjectiveResolution.of M).π'
   have hq : QuasiIso q := by
     dsimp [q]
-    change QuasiIso
+    show QuasiIso
       (HomologicalComplex.extendMap (CategoryTheory.ProjectiveResolution.of M).π
         ComplexShape.embeddingDownNat ≫ _)
     have hπ' : QuasiIso (HomologicalComplex.extendMap
@@ -305,7 +304,7 @@ private theorem hasTorAmplitude0DJF_single_localization_of_hasTorAmplitudeAt
           (ModuleCat.of B B))
         (TensorProduct.AlgebraTensorModule.rid B (Localization.AtPrime q)
           (Localization.AtPrime q))).toModuleIso
-    change restr.obj (ext.obj (ModuleCat.of B B)) ≅
+    show restr.obj (ext.obj (ModuleCat.of B B)) ≅
       restr.obj (ModuleCat.of (Localization.AtPrime q) (Localization.AtPrime q))
     exact restr.mapIso eExt
   exact hasTorAmplitude0DJF_of_isoComplex
@@ -495,7 +494,7 @@ theorem exists_hasProjectiveDimensionLE_stalk_of_perfect {Z Y : Scheme.{u}} (i :
   obtain ⟨_, ⟨W, hW, rfl⟩, hzW, -⟩ := Y.isBasis_affineOpens.exists_subset_of_mem_open
     (Set.mem_univ (i.base z)) isOpen_univ
   obtain ⟨_, ⟨U, hU, rfl⟩, hzU, hUW⟩ := Z.isBasis_affineOpens.exists_subset_of_mem_open
-    hzW (i ⁻¹ᵁ W).is_open'
+    hzW (i ⁻¹ᵁ W).2
   let _ : Algebra Γ(Y, W) Γ(Z, U) := (i.appLE W U hUW).hom.toAlgebra
   let _ := Y.presheaf.algebra_section_stalk (⟨i.base z, hzW⟩ : W)
   let _ := Z.presheaf.algebra_section_stalk (⟨z, hzU⟩ : U)

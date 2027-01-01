@@ -58,9 +58,9 @@ theorem isPullback_appTop_of_isPushout (hpo : IsPushout i f g h) (hi : IsThicken
   let := hpo.hasPushout
   refine (pushout_structureSheaf_isPullback' i f hi ⊤).of_iso (Scheme.Γ.mapIso hpo.isoPushout.op)
     (Iso.refl _) (Iso.refl _) (Iso.refl _) ?_ ?_ ?_ ?_
-  · change (pushout.inr i f).appTop ≫ 𝟙 _ = hpo.isoPushout.hom.appTop ≫ h.appTop
+  · show (pushout.inr i f).appTop ≫ 𝟙 _ = hpo.isoPushout.hom.appTop ≫ h.appTop
     rw [Category.comp_id, ← Scheme.Hom.comp_appTop, hpo.inr_isoPushout_hom]
-  · change (pushout.inl i f).appTop ≫ 𝟙 _ = hpo.isoPushout.hom.appTop ≫ g.appTop
+  · show (pushout.inl i f).appTop ≫ 𝟙 _ = hpo.isoPushout.hom.appTop ≫ g.appTop
     rw [Category.comp_id, ← Scheme.Hom.comp_appTop, hpo.inl_isoPushout_hom]
   · rfl
   · simp only [Iso.refl_hom]
@@ -73,9 +73,9 @@ theorem isFibreSquare_of_isPullback {R P Q W : CommRingCat.{u}} {σ : R ⟶ P} {
     MilnorPatching.IsFibreSquare σ.hom σ'.hom τ.hom π.hom := by
   have hcan := IsPullback.of_isLimit (CommRingCat.pullbackConeIsLimit τ π)
   let e := H.isoIsPullback _ _ hcan
-  have h₁ : ∀ x : R, ((e.hom x).val : P × Q).1 = σ x := fun x =>
+  have h₁ : ∀ x : R, ((e.hom x).1 : P × Q).1 = σ x := fun x =>
     congrArg (fun k : R ⟶ P => k x) (H.isoIsPullback_hom_fst _ _ hcan)
-  have h₂ : ∀ x : R, ((e.hom x).val : P × Q).2 = σ' x := fun x =>
+  have h₂ : ∀ x : R, ((e.hom x).1 : P × Q).2 = σ' x := fun x =>
     congrArg (fun k : R ⟶ Q => k x) (H.isoIsPullback_hom_snd _ _ hcan)
   refine ⟨congrArg CommRingCat.Hom.hom H.w, fun x y hσ hσ' => ?_, fun b a hba => ?_, hπ⟩
   · apply (ConcreteCategory.bijective_of_isIso e.hom).1

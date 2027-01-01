@@ -57,7 +57,7 @@ namespace AlgebraicGeometry
 transformation from `AlgebraicGeometry.affineOpenNhdsDiagram` to the constant diagram `X`. -/
 private noncomputable def affineOpenNhdsDiagramToSelf (X : Scheme.{u}) (x : X) :
     affineOpenNhdsDiagram X x ⟶ (Functor.const (AffineOpenNhds X x)).obj X where
-  app W := Scheme.Opens.ι (X := X) W.obj.val
+  app W := Scheme.Opens.ι (X := X) W.obj.1
   naturality _ _ _ := by simp
 
 private lemma exists_local_extension
@@ -71,13 +71,13 @@ private lemma exists_local_extension
   have hbase : (specStalkCone X x).π ≫ (δ ≫ (Functor.const (AffineOpenNhds X x)).map fX) =
       (Functor.const _).map (b ≫ fY) := by
     ext W
-    change Scheme.Opens.fromSpecStalkOfMem (X := X) W.obj.val x W.obj.property ≫
-      Scheme.Opens.ι (X := X) W.obj.val ≫ fX = b ≫ fY
+    show Scheme.Opens.fromSpecStalkOfMem (X := X) W.obj.1 x W.obj.2 ≫
+      Scheme.Opens.ι (X := X) W.obj.1 ≫ fX = b ≫ fY
     rw [← Category.assoc, Scheme.Opens.fromSpecStalkOfMem_ι, hb]
   obtain ⟨W, g, hg, hgf⟩ := Scheme.exists_π_app_comp_eq_of_locallyOfFinitePresentation
     (affineOpenNhdsDiagram X x) (δ ≫ (Functor.const (AffineOpenNhds X x)).map fX) fY
     (specStalkCone X x) (isLimitSpecStalkCone X x) b hbase
-  exact ⟨W.obj.val, W.obj.property, g, hgf, hg⟩
+  exact ⟨W.obj.1, W.obj.2, g, hgf, hg⟩
 
 private lemma exists_hom_of_covering_opens
     {X Y : Scheme.{u}} (U V : X.Opens) (hcover : U ⊔ V = ⊤)
@@ -86,7 +86,7 @@ private lemma exists_hom_of_covering_opens
     ∃ f : X ⟶ Y, U.ι ≫ f = a ∧ V.ι ≫ f = b := by
   let opens : Bool → X.Opens := fun i => if i then V else U
   have hopen : TopologicalSpace.IsOpenCover opens := by
-    change (⨆ i, opens i) = ⊤
+    show (⨆ i, opens i) = ⊤
     simpa [opens, iSup_bool_eq, sup_comm] using hcover
   let cover := X.openCoverOfIsOpenCover opens hopen
   let maps : ∀ i : Bool, (opens i).toScheme ⟶ Y := fun i =>
@@ -101,7 +101,7 @@ private lemma exists_hom_of_covering_opens
         (cancel_mono U.ι).mp pullback.condition
       exact congrArg (fun g => g ≫ a) h
     · exact hab
-    · change pullback.fst V.ι U.ι ≫ b = pullback.snd V.ι U.ι ≫ a
+    · show pullback.fst V.ι U.ι ≫ b = pullback.snd V.ι U.ι ≫ a
       have h := congrArg (fun g => (pullbackSymmetry V.ι U.ι).hom ≫ g) hab.symm
       rw [← Category.assoc, ← Category.assoc,
         pullbackSymmetry_hom_comp_snd, pullbackSymmetry_hom_comp_fst] at h
@@ -144,7 +144,7 @@ theorem existsUnique_hom_of_punctured_and_stalk
   let πA : Spec (X.presheaf.stalk x) ⟶ D.obj initial := cD.π.app initial
   let cA : D.obj initial ⟶ Y := X.homOfLE hAW ≫ cW
   have hcA : cA ≫ fY = ιA ≫ fX := by
-    change (X.homOfLE hAW ≫ cW) ≫ fY = Scheme.Opens.ι (X := X) A ≫ fX
+    show (X.homOfLE hAW ≫ cW) ≫ fY = Scheme.Opens.ι (X := X) A ≫ fX
     rw [Category.assoc, hcW, ← Category.assoc]
     congr 1
     exact Scheme.homOfLE_ι X hAW
@@ -157,7 +157,7 @@ theorem existsUnique_hom_of_punctured_and_stalk
     congr 1
     exact Scheme.homOfLE_ι X hAW
   have hcbA : πA ≫ cA = b := by
-    change A.fromSpecStalkOfMem x hxA ≫ (X.homOfLE hAW ≫ cW) = b
+    show A.fromSpecStalkOfMem x hxA ≫ (X.homOfLE hAW ≫ cW) = b
     rw [← Category.assoc, hmapA, hcbW]
   have hlimX : πA ≫ ιA = X.fromSpecStalk x :=
     Scheme.Opens.fromSpecStalkOfMem_ι A x hxA
@@ -179,8 +179,8 @@ theorem existsUnique_hom_of_punctured_and_stalk
   have hqU : Set.range (q ≫ ιA) ⊆ Set.range U.ι := by
     rintro _ ⟨z, rfl⟩
     refine ⟨⟨(q ≫ ιA) z, ?_⟩, rfl⟩
-    change ιA z.val ∈ U
-    have hz : q z ∈ D.map (𝟙 initial) ⁻¹ᵁ V := z.property
+    show ιA z.val ∈ U
+    have hz : q z ∈ D.map (𝟙 initial) ⁻¹ᵁ V := z.2
     rw [CategoryTheory.Functor.map_id, Scheme.Hom.id_preimage] at hz
     exact hz
   let aFirst : E.obj first ⟶ U.toScheme := IsOpenImmersion.lift U.ι (q ≫ ιA) hqU
@@ -188,10 +188,10 @@ theorem existsUnique_hom_of_punctured_and_stalk
   let localA : E.obj first ⟶ Y := aFirst ≫ a
   let localB : E.obj first ⟶ Y := q ≫ cA
   have haBase : t.app first = localA ≫ fY := by
-    change q ≫ ιA ≫ fX = (aFirst ≫ a) ≫ fY
+    show q ≫ ιA ≫ fX = (aFirst ≫ a) ≫ fY
     rw [Category.assoc, ha, ← Category.assoc aFirst, haFirst, Category.assoc]
   have hbBase : t.app first = localB ≫ fY := by
-    change q ≫ ιA ≫ fX = (q ≫ cA) ≫ fY
+    show q ≫ ιA ≫ fX = (q ≫ cA) ≫ fY
     rw [Category.assoc, hcA]
   let L : (Spec (X.presheaf.stalk x)).Opens := πA ⁻¹ᵁ V
   have hL : L = X.fromSpecStalk x ⁻¹ᵁ U := specStalkCone_π_preimage X x initial U
@@ -200,8 +200,8 @@ theorem existsUnique_hom_of_punctured_and_stalk
   have hrange : Set.range (L.ι ≫ X.fromSpecStalk x) ⊆ Set.range U.ι := by
     rintro _ ⟨z, rfl⟩
     refine ⟨⟨(L.ι ≫ X.fromSpecStalk x) z, ?_⟩, rfl⟩
-    change (X.fromSpecStalk x) (L.ι z) ∈ U
-    exact (show L ≤ X.fromSpecStalk x ⁻¹ᵁ U from hL.le) z.property
+    show (X.fromSpecStalk x) (L.ι z) ∈ U
+    exact (show L ≤ X.fromSpecStalk x ⁻¹ᵁ U from hL.le) z.2
   let toU : L.toScheme ⟶ U.toScheme :=
     IsOpenImmersion.lift U.ι (L.ι ≫ X.fromSpecStalk x) hrange
   have htoU : toU ≫ U.ι = L.ι ≫ X.fromSpecStalk x :=
@@ -213,7 +213,7 @@ theorem existsUnique_hom_of_punctured_and_stalk
     rw [Category.assoc, haFirst, ← Category.assoc, hprojection, Category.assoc, hlimX]
     exact htoU.symm
   have hlimitB : πE ≫ localB = L.ι ≫ b := by
-    change πE ≫ (q ≫ cA) = L.ι ≫ b
+    show πE ≫ (q ≫ cA) = L.ι ≫ b
     rw [← Category.assoc, hprojection, Category.assoc]
     exact congrArg (fun g => L.ι ≫ g) hcbA
   have hlimit : πE ≫ localA = πE ≫ localB := by
@@ -228,7 +228,7 @@ theorem existsUnique_hom_of_punctured_and_stalk
       _ = πE ≫ localB := hlimitB.symm
   obtain ⟨index, transition, heq⟩ := Scheme.exists_hom_comp_eq_comp_of_locallyOfFiniteType
     E t fY cE hcE localA localB haBase hbBase hlimit
-  let B : X.Opens := index.left.obj.val
+  let B : X.Opens := index.left.obj.1
   let ιB : D.obj index.left ⟶ X := Scheme.Opens.ι (X := X) B
   let πB : Spec (X.presheaf.stalk x) ⟶ D.obj index.left := cD.π.app index.left
   let cB : D.obj index.left ⟶ Y := D.map index.hom ≫ cA
@@ -245,28 +245,28 @@ theorem existsUnique_hom_of_punctured_and_stalk
   have hBι : D.map index.hom ≫ ιA = ιB :=
     (δ.naturality index.hom).trans (Category.comp_id _)
   have hcB : cB ≫ fY = ιB ≫ fX := by
-    change (D.map index.hom ≫ cA) ≫ fY = ιB ≫ fX
+    show (D.map index.hom ≫ cA) ≫ fY = ιB ≫ fX
     rw [Category.assoc, hcA, ← Category.assoc, hBι]
   have hcbB : πB ≫ cB = b := by
-    change πB ≫ (D.map index.hom ≫ cA) = b
+    show πB ≫ (D.map index.hom ≫ cA) = b
     rw [← Category.assoc, show πB ≫ D.map index.hom = πA from cD.w index.hom]
     exact hcbA
   have hπB : πB ≫ ιB = X.fromSpecStalk x :=
-    Scheme.Opens.fromSpecStalkOfMem_ι B x index.left.obj.property
+    Scheme.Opens.fromSpecStalkOfMem_ι B x index.left.obj.2
   have hoverlap : (D.map index.hom ⁻¹ᵁ V) = ιB ⁻¹ᵁ U := by
-    change D.map index.hom ⁻¹ᵁ (ιA ⁻¹ᵁ U) = ιB ⁻¹ᵁ U
+    show D.map index.hom ⁻¹ᵁ (ιA ⁻¹ᵁ U) = ιB ⁻¹ᵁ U
     rw [← Scheme.Hom.comp_preimage, hBι]
   let projection : pullback U.ι ιB ⟶ D.obj index.left := pullback.snd U.ι ιB
   have hprojectionRange : Set.range projection ⊆ Set.range inclusion := by
     rintro _ ⟨z, rfl⟩
     refine ⟨⟨projection z, ?_⟩, rfl⟩
-    change projection z ∈ D.map index.hom ⁻¹ᵁ V
+    show projection z ∈ D.map index.hom ⁻¹ᵁ V
     rw [hoverlap]
-    change ιB (projection z) ∈ U
+    show ιB (projection z) ∈ U
     have hpoint := congrArg (fun g => g z) (pullback.condition (f := U.ι) (g := ιB))
     change U.ι ((pullback.fst U.ι ιB) z) = ιB (projection z) at hpoint
     rw [← hpoint]
-    exact ((pullback.fst U.ι ιB) z).property
+    exact ((pullback.fst U.ι ιB) z).2
   let toIndex : pullback U.ι ιB ⟶ E.obj index :=
     IsOpenImmersion.lift inclusion projection hprojectionRange
   have htoIndex : toIndex ≫ inclusion = projection := IsOpenImmersion.lift_fac _ _ _
@@ -277,23 +277,23 @@ theorem existsUnique_hom_of_punctured_and_stalk
       ← Category.assoc, htoIndex]
     exact pullback.condition.symm
   have hright : toIndex ≫ E.map transition ≫ localB = projection ≫ cB := by
-    change toIndex ≫ E.map transition ≫ (q ≫ cA) = projection ≫ cB
+    show toIndex ≫ E.map transition ≫ (q ≫ cA) = projection ≫ cB
     rw [← Category.assoc (E.map transition), htransition]
     simp only [Category.assoc]
     rw [← Category.assoc toIndex inclusion, htoIndex]
   have hcompat : pullback.fst U.ι ιB ≫ a = pullback.snd U.ι ιB ≫ cB := by
     calc
       pullback.fst U.ι ιB ≫ a = toIndex ≫ E.map transition ≫ localA := by
-        change pullback.fst U.ι ιB ≫ a = toIndex ≫ E.map transition ≫ aFirst ≫ a
+        show pullback.fst U.ι ιB ≫ a = toIndex ≫ E.map transition ≫ aFirst ≫ a
         rw [← Category.assoc (E.map transition), ← Category.assoc toIndex, hleft]
       _ = toIndex ≫ E.map transition ≫ localB := congrArg (fun g => toIndex ≫ g) heq
       _ = pullback.snd U.ι ιB ≫ cB := hright
   have hcover : U ⊔ B = ⊤ := by
     apply top_unique
     intro z _
-    change z ∈ U ∨ z ∈ B
+    show z ∈ U ∨ z ∈ B
     by_cases hzx : z = x
-    · exact Or.inr (hzx ▸ index.left.obj.property)
+    · exact Or.inr (hzx ▸ index.left.obj.2)
     · exact Or.inl hzx
   obtain ⟨f, hfU, hfB⟩ := exists_hom_of_covering_opens U B hcover a cB hcompat
   have hfB' : ιB ≫ f = cB := hfB
@@ -301,8 +301,8 @@ theorem existsUnique_hom_of_punctured_and_stalk
     apply Scheme.hom_ext_of_forall
     intro z
     by_cases hzx : z = x
-    · refine ⟨B, hzx ▸ index.left.obj.property, ?_⟩
-      change ιB ≫ f ≫ fY = ιB ≫ fX
+    · refine ⟨B, hzx ▸ index.left.obj.2, ?_⟩
+      show ιB ≫ f ≫ fY = ιB ≫ fX
       rw [← Category.assoc, hfB', hcB]
     · refine ⟨U, hzx, ?_⟩
       rw [← Category.assoc, hfU, ha]
@@ -314,12 +314,12 @@ theorem existsUnique_hom_of_punctured_and_stalk
     Scheme.exists_hom_comp_eq_comp_of_locallyOfFiniteType D
       (δ ≫ (Functor.const (AffineOpenNhds X x)).map fX) fY cD
       (isLimitSpecStalkCone X x) (i := initial) (ιA ≫ g) (ιA ≫ f)
-      (by change ιA ≫ fX = (ιA ≫ g) ≫ fY; rw [Category.assoc, hg.1])
-      (by change ιA ≫ fX = (ιA ≫ f) ≫ fY; rw [Category.assoc, hfS])
+      (by show ιA ≫ fX = (ιA ≫ g) ≫ fY; rw [Category.assoc, hg.1])
+      (by show ιA ≫ fX = (ιA ≫ f) ≫ fY; rw [Category.assoc, hfS])
       (by
-        change πA ≫ ιA ≫ g = πA ≫ ιA ≫ f
+        show πA ≫ ιA ≫ g = πA ≫ ιA ≫ f
         rw [← Category.assoc, ← Category.assoc, hlimX, hg.2.2, hfb])
-  let ιS : D.obj smaller ⟶ X := Scheme.Opens.ι (X := X) smaller.obj.val
+  let ιS : D.obj smaller ⟶ X := Scheme.Opens.ι (X := X) smaller.obj.1
   have hι : D.map restriction ≫ ιA = ιS :=
     (δ.naturality restriction).trans (Category.comp_id _)
   have hsmall : ιS ≫ g = ιS ≫ f := by
@@ -327,7 +327,7 @@ theorem existsUnique_hom_of_punctured_and_stalk
   apply Scheme.hom_ext_of_forall
   intro z
   by_cases hzx : z = x
-  · exact ⟨smaller.obj.val, hzx ▸ smaller.obj.property, hsmall⟩
+  · exact ⟨smaller.obj.1, hzx ▸ smaller.obj.2, hsmall⟩
   · exact ⟨U, hzx, hg.2.1.trans hfU.symm⟩
 
 end AlgebraicGeometry

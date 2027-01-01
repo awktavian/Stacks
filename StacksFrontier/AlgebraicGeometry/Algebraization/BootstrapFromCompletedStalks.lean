@@ -162,7 +162,7 @@ variable [IsLocallyNoetherian X] (q : PrimeSpectrum (AdicCompletion (I.ideal ⟨
   (hqI : (I.ideal ⟨U, hU⟩).map
     (algebraMap Γ(X, U) (AdicCompletion (I.ideal ⟨U, hU⟩) Γ(X, U))) ≤ q.asIdeal)
 
-omit [IsNoetherianRing Γ(X, U)] [IsLocallyNoetherian X] in
+omit [IsLocallyNoetherian X] in
 /-- The extension of `I₀` to `A_𝔮`, mapped along the identity of `A_𝔮`, is the extension of `IA`
 along `A → A_𝔮`. -/
 theorem map_refl_map_map_completedAffine :
@@ -181,7 +181,7 @@ theorem map_refl_map_map_completedAffine :
 /-- **The completed local ring at the point under `𝔮` is the completed localization `(A_𝔮)^∧`**,
 the completion being along `IA·A_𝔮` as in the bootstrap situation. -/
 def completedAffineRingEquiv :
-    completedLocalRing I (completedAffinePoint hU q).val ≃+*
+    completedLocalRing I (completedAffinePoint hU q).1 ≃+*
       AdicCompletion (((I.ideal ⟨U, hU⟩).map
           (algebraMap Γ(X, U) (AdicCompletion (I.ideal ⟨U, hU⟩) Γ(X, U)))).map
         (algebraMap (AdicCompletion (I.ideal ⟨U, hU⟩) Γ(X, U)) (Localization.AtPrime q.asIdeal)))
@@ -196,7 +196,7 @@ omit [IsLocallyNoetherian X] in
 /-- `completedAffineRingEquiv` on the image of an element of `Γ(X, U)`. -/
 theorem completedAffineRingEquiv_algebraMap (a : Γ(X, U)) :
     completedAffineRingEquiv hU q hqI
-        (algebraMap Γ(X, U) (completedLocalRing I (completedAffinePoint hU q).val) a) =
+        (algebraMap Γ(X, U) (completedLocalRing I (completedAffinePoint hU q).1) a) =
       algebraMap (Localization.AtPrime q.asIdeal) (AdicCompletion (((I.ideal ⟨U, hU⟩).map
           (algebraMap Γ(X, U) (AdicCompletion (I.ideal ⟨U, hU⟩) Γ(X, U)))).map
         (algebraMap (AdicCompletion (I.ideal ⟨U, hU⟩) Γ(X, U)) (Localization.AtPrime q.asIdeal)))
@@ -215,12 +215,12 @@ theorem completedAffineRingEquiv_algebraMap (a : Γ(X, U)) :
     (RingEquiv.refl (Localization.AtPrime q.asIdeal)) (map_refl_map_map_completedAffine hU q))
       (h1.trans h2)).trans h3
 
-omit [IsNoetherianRing Γ(X, U)] [IsLocallyNoetherian X] in
+omit [IsLocallyNoetherian X] in
 include hqI in
 /-- The stalk of `ℐ` at the point under `𝔮` lies in the maximal ideal. -/
 theorem stalk_le_maximalIdeal_completedAffinePoint :
-    IdealSheafData.stalk I (completedAffinePoint hU q).val ≤
-      maximalIdeal (X.presheaf.stalk (completedAffinePoint hU q).val) := by
+    IdealSheafData.stalk I (completedAffinePoint hU q).1 ≤
+      maximalIdeal (X.presheaf.stalk (completedAffinePoint hU q).1) := by
   have := hU.isLocalization_stalk (completedAffinePoint hU q)
   rw [stalk_eq_map_algebraMap_stalk I hU (completedAffinePoint hU q), Ideal.map_le_iff_le_comap]
   intro a ha
@@ -230,7 +230,7 @@ theorem stalk_le_maximalIdeal_completedAffinePoint :
 omit [IsLocallyNoetherian X] in
 /-- **The ideal `ℐ𝒪_{X,y}^∧` corresponds to `IA·(A_𝔮)^∧`.** -/
 theorem map_completedLocalIdeal_completedAffineRingEquiv :
-    (completedLocalIdeal I (completedAffinePoint hU q).val).map
+    (completedLocalIdeal I (completedAffinePoint hU q).1).map
         (completedAffineRingEquiv hU q hqI) =
       (((I.ideal ⟨U, hU⟩).map
           (algebraMap Γ(X, U) (AdicCompletion (I.ideal ⟨U, hU⟩) Γ(X, U)))).map
@@ -240,21 +240,21 @@ theorem map_completedLocalIdeal_completedAffineRingEquiv :
           (algebraMap Γ(X, U) (AdicCompletion (I.ideal ⟨U, hU⟩) Γ(X, U)))).map
         (algebraMap (AdicCompletion (I.ideal ⟨U, hU⟩) Γ(X, U)) (Localization.AtPrime q.asIdeal)))
           (Localization.AtPrime q.asIdeal))) := by
-  have e1 : completedLocalIdeal I (completedAffinePoint hU q).val =
+  have e1 : completedLocalIdeal I (completedAffinePoint hU q).1 =
       (I.ideal ⟨U, hU⟩).map
-        (algebraMap Γ(X, U) (completedLocalRing I (completedAffinePoint hU q).val)) := by
-    have h := congrArg (Ideal.map (algebraMap (X.presheaf.stalk (completedAffinePoint hU q).val)
-      (completedLocalRing I (completedAffinePoint hU q).val)))
+        (algebraMap Γ(X, U) (completedLocalRing I (completedAffinePoint hU q).1)) := by
+    have h := congrArg (Ideal.map (algebraMap (X.presheaf.stalk (completedAffinePoint hU q).1)
+      (completedLocalRing I (completedAffinePoint hU q).1)))
       (stalk_eq_map_algebraMap_stalk I hU (completedAffinePoint hU q))
     refine h.trans ?_
     rw [Ideal.map_map, ← IsScalarTower.algebraMap_eq]
   have e2 : (completedAffineRingEquiv hU q hqI :
-        completedLocalRing I (completedAffinePoint hU q).val →+*
+        completedLocalRing I (completedAffinePoint hU q).1 →+*
           AdicCompletion (((I.ideal ⟨U, hU⟩).map
             (algebraMap Γ(X, U) (AdicCompletion (I.ideal ⟨U, hU⟩) Γ(X, U)))).map
           (algebraMap (AdicCompletion (I.ideal ⟨U, hU⟩) Γ(X, U)) (Localization.AtPrime q.asIdeal)))
             (Localization.AtPrime q.asIdeal)).comp
-        (algebraMap Γ(X, U) (completedLocalRing I (completedAffinePoint hU q).val)) =
+        (algebraMap Γ(X, U) (completedLocalRing I (completedAffinePoint hU q).1)) =
       (algebraMap (Localization.AtPrime q.asIdeal) (AdicCompletion (((I.ideal ⟨U, hU⟩).map
           (algebraMap Γ(X, U) (AdicCompletion (I.ideal ⟨U, hU⟩) Γ(X, U)))).map
         (algebraMap (AdicCompletion (I.ideal ⟨U, hU⟩) Γ(X, U)) (Localization.AtPrime q.asIdeal)))
@@ -269,7 +269,7 @@ theorem map_completedLocalIdeal_completedAffineRingEquiv :
 
 /-- **The maximal ideal of `𝒪_{X,y}^∧` corresponds to that of `(A_𝔮)^∧`.** -/
 theorem map_completedMaximalIdeal_completedAffineRingEquiv :
-    (completedMaximalIdeal I (completedAffinePoint hU q).val).map
+    (completedMaximalIdeal I (completedAffinePoint hU q).1).map
         (completedAffineRingEquiv hU q hqI) =
       (maximalIdeal (Localization.AtPrime q.asIdeal)).map
         (algebraMap (Localization.AtPrime q.asIdeal) (AdicCompletion (((I.ideal ⟨U, hU⟩).map
@@ -280,8 +280,8 @@ theorem map_completedMaximalIdeal_completedAffineRingEquiv :
   have hle' := map_le_maximalIdeal_localization_atPrime hqI
   have := Stacks.AdicCompletionDimension.isLocalRing_adicCompletion_of_le_maximalIdeal _ hle
   have := Stacks.AdicCompletionDimension.isLocalRing_adicCompletion_of_le_maximalIdeal _ hle'
-  have h1 : completedMaximalIdeal I (completedAffinePoint hU q).val =
-      maximalIdeal (completedLocalRing I (completedAffinePoint hU q).val) :=
+  have h1 : completedMaximalIdeal I (completedAffinePoint hU q).1 =
+      maximalIdeal (completedLocalRing I (completedAffinePoint hU q).1) :=
     IsLocalRing.eq_maximalIdeal (AdicCompletion.isMaximal_map_of_le _ _ hle
       (Ideal.fg_of_isNoetherianRing _))
   have h2 : (maximalIdeal (Localization.AtPrime q.asIdeal)).map
@@ -296,7 +296,7 @@ theorem map_completedMaximalIdeal_completedAffineRingEquiv :
 
 /-- The maximal ideal of `𝒪_{X,y}^∧` is the contraction of that of `(A_𝔮)^∧`. -/
 private theorem completedMaximalIdeal_eq_comap_completedAffineRingEquiv :
-    completedMaximalIdeal I (completedAffinePoint hU q).val =
+    completedMaximalIdeal I (completedAffinePoint hU q).1 =
       ((maximalIdeal (Localization.AtPrime q.asIdeal)).map
         (algebraMap (Localization.AtPrime q.asIdeal) (AdicCompletion (((I.ideal ⟨U, hU⟩).map
           (algebraMap Γ(X, U) (AdicCompletion (I.ideal ⟨U, hU⟩) Γ(X, U)))).map
@@ -316,21 +316,21 @@ variable (F : Stacks.Coherent.CoherentAdicSystems I)
 
 /-- The `Γ(X, U)`-module structure on the formal stalk through the germ map. -/
 @[instance_reducible]
-def formalStalkSectionsModule (x : U) : Module Γ(X, U) (formalStalk F x.val) :=
-  Module.compHom _ (algebraMap Γ(X, U) (X.presheaf.stalk x.val))
+def formalStalkSectionsModule (x : U) : Module Γ(X, U) (formalStalk F x.1) :=
+  Module.compHom _ (algebraMap Γ(X, U) (X.presheaf.stalk x.1))
 
 include hε in
 /-- **The completed stalk at the point under `𝔮` is the completion `(M_𝔮)^∧`**, the completion
 being along `IA·A_𝔮` as in the bootstrap situation. -/
 def completedAffineAddEquiv :
-    completedStalk I F (completedAffinePoint hU q).val ≃+
+    completedStalk I F (completedAffinePoint hU q).1 ≃+
       AdicCompletion (((I.ideal ⟨U, hU⟩).map
           (algebraMap Γ(X, U) (AdicCompletion (I.ideal ⟨U, hU⟩) Γ(X, U)))).map
         (algebraMap (AdicCompletion (I.ideal ⟨U, hU⟩) Γ(X, U)) (Localization.AtPrime q.asIdeal)))
         (LocalizedModule q.asIdeal.primeCompl (AdicCompletion (I.ideal ⟨U, hU⟩) L)) :=
   letI := formalStalkSectionsModule F (completedAffinePoint hU q)
-  haveI : IsScalarTower Γ(X, U) (X.presheaf.stalk (completedAffinePoint hU q).val)
-      (formalStalk F (completedAffinePoint hU q).val) :=
+  haveI : IsScalarTower Γ(X, U) (X.presheaf.stalk (completedAffinePoint hU q).1)
+      (formalStalk F (completedAffinePoint hU q).1) :=
     IsScalarTower.of_algebraMap_smul fun _ _ => rfl
   (completedStalkAffineOpenAddEquiv hU F ε (completedAffinePoint hU q)
       (le_primeIdealOf_completedAffinePoint hU q hqI) q
@@ -340,13 +340,13 @@ def completedAffineAddEquiv :
 
 include hε in
 /-- The module comparison lies over the ring comparison. -/
-theorem completedAffineAddEquiv_smul (r : completedLocalRing I (completedAffinePoint hU q).val)
-    (z : completedStalk I F (completedAffinePoint hU q).val) :
+theorem completedAffineAddEquiv_smul (r : completedLocalRing I (completedAffinePoint hU q).1)
+    (z : completedStalk I F (completedAffinePoint hU q).1) :
     completedAffineAddEquiv hU q hqI F ε hε (r • z) =
       completedAffineRingEquiv hU q hqI r • completedAffineAddEquiv hU q hqI F ε hε z := by
   let := formalStalkSectionsModule F (completedAffinePoint hU q)
-  have : IsScalarTower Γ(X, U) (X.presheaf.stalk (completedAffinePoint hU q).val)
-      (formalStalk F (completedAffinePoint hU q).val) :=
+  have : IsScalarTower Γ(X, U) (X.presheaf.stalk (completedAffinePoint hU q).1)
+      (formalStalk F (completedAffinePoint hU q).1) :=
     IsScalarTower.of_algebraMap_smul fun _ _ => rfl
   have h1 := completedStalkAffineOpenAddEquiv_smul hU F ε (completedAffinePoint hU q)
     (le_primeIdealOf_completedAffinePoint hU q hqI) q (eq_affineOpenCompletedPrime hU q hqI) hε r z
@@ -367,7 +367,7 @@ theorem completedStalkDepth_comap_completedAffineRingEquiv
           (algebraMap Γ(X, U) (AdicCompletion (I.ideal ⟨U, hU⟩) Γ(X, U)))).map
         (algebraMap (AdicCompletion (I.ideal ⟨U, hU⟩) Γ(X, U)) (Localization.AtPrime q.asIdeal)))
         (Localization.AtPrime q.asIdeal))) :
-    completedStalkDepth I F (completedAffinePoint hU q).val
+    completedStalkDepth I F (completedAffinePoint hU q).1
         (PrimeSpectrum.comap (completedAffineRingEquiv hU q hqI : _ →+* _) p') =
       Module.depth (Localization.AtPrime p'.asIdeal)
         (maximalIdeal (Localization.AtPrime p'.asIdeal))
@@ -473,7 +473,7 @@ theorem enatToEInt_gt_of_natCast_lt {s : ℕ} {d : ℕ∞} (h : (s : ℕ∞) < d
   cases d using ENat.recTopCoe with
   | top => exact Stacks.LocalCohomology.eint_natCast_lt_top s
   | coe n =>
-    change ((s : ℤ) : EInt) < ((n : ℤ) : EInt)
+    show ((s : ℤ) : EInt) < ((n : ℤ) : EInt)
     exact WithBotTop.coe_lt_coe.mpr (by exact_mod_cast h)
 
 include hε hπ he in
@@ -483,10 +483,10 @@ include hε hπ he in
 `𝔮 ∈ T_A` and every prime `𝔭'` of `(A_𝔮)^∧` outside `V(IA)` with only the closed point in common
 with `V(IA)`, the depth of `((M'_𝔮)^∧)_{𝔭'}` exceeds `s`. -/
 theorem completedLocalDepth_of_completedStalkDepth (T : Set X) (s : ℕ)
-    (h : ∀ x : U, x.val ∈ T → ∀ p : PrimeSpectrum (completedLocalRing I x.val),
-      p.asIdeal ≠ completedMaximalIdeal I x.val →
-      adicClosedFibreThrough I x.val p = {completedMaximalIdeal I x.val} →
-      (s : ℕ∞) < completedStalkDepth I F x.val p) :
+    (h : ∀ x : U, x.1 ∈ T → ∀ p : PrimeSpectrum (completedLocalRing I x.1),
+      p.asIdeal ≠ completedMaximalIdeal I x.1 →
+      adicClosedFibreThrough I x.1 p = {completedMaximalIdeal I x.1} →
+      (s : ℕ∞) < completedStalkDepth I F x.1 p) :
     ∀ q : PrimeSpectrum (AdicCompletion (I.ideal ⟨U, hU⟩) Γ(X, U)),
       q ∈ completedAffineLocus hU T →
       let Aq := Localization.AtPrime q.asIdeal
@@ -510,16 +510,16 @@ theorem completedLocalDepth_of_completedStalkDepth (T : Set X) (s : ℕ)
   intro p' hp'I hfib
   have hqI := hq.1
   have hI' := map_completedLocalIdeal_completedAffineRingEquiv hU q hqI
-  have hPI : ¬ completedLocalIdeal I (completedAffinePoint hU q).val ≤
+  have hPI : ¬ completedLocalIdeal I (completedAffinePoint hU q).1 ≤
       p'.asIdeal.comap (completedAffineRingEquiv hU q hqI) := fun hle =>
     hp'I (hI' ▸ Ideal.map_le_iff_le_comap.mpr hle)
-  have hfibP : adicClosedFibreThrough I (completedAffinePoint hU q).val
+  have hfibP : adicClosedFibreThrough I (completedAffinePoint hU q).1
       (PrimeSpectrum.comap (completedAffineRingEquiv hU q hqI : _ →+* _) p') =
-      {completedMaximalIdeal I (completedAffinePoint hU q).val} :=
+      {completedMaximalIdeal I (completedAffinePoint hU q).1} :=
     (setOf_prime_comap_eq_singleton_iff_of_eq _ _ _ _ _ _ hI'
       (completedMaximalIdeal_eq_comap_completedAffineRingEquiv hU q hqI)).mpr hfib
   have hPm : (PrimeSpectrum.comap (completedAffineRingEquiv hU q hqI : _ →+* _) p').asIdeal ≠
-      completedMaximalIdeal I (completedAffinePoint hU q).val := by
+      completedMaximalIdeal I (completedAffinePoint hU q).1 := by
     intro hPm
     exact hPI (le_of_le_of_eq (Ideal.map_mono (stalk_le_maximalIdeal_completedAffinePoint hU q hqI))
       hPm.symm)
@@ -549,12 +549,12 @@ include hε hπ he in
 theorem depth_or_depth_add_dimension_of_completedStalkDepth
     (hdual : ∃ K : DerivedCategory (ModuleCat.{u} Γ(X, U)), Dualizing.IsDualizingComplex K)
     (T' : Set X) (d : ℤ)
-    (hc : ∀ x : U, x.val ∈ T' → ∀ p : PrimeSpectrum (completedLocalRing I x.val),
-      ¬ completedLocalIdeal I x.val ≤ p.asIdeal →
-      adicClosedFibreThrough I x.val p ≠ {completedMaximalIdeal I x.val} →
-      1 ≤ completedStalkDepth I F x.val p ∨
-        enatToEInt (completedStalkDepth I F x.val p) +
-            krullDimToEInt (ringKrullDim (completedLocalRing I x.val ⧸ p.asIdeal)) >
+    (hc : ∀ x : U, x.1 ∈ T' → ∀ p : PrimeSpectrum (completedLocalRing I x.1),
+      ¬ completedLocalIdeal I x.1 ≤ p.asIdeal →
+      adicClosedFibreThrough I x.1 p ≠ {completedMaximalIdeal I x.1} →
+      1 ≤ completedStalkDepth I F x.1 p ∨
+        enatToEInt (completedStalkDepth I F x.1 p) +
+            krullDimToEInt (ringKrullDim (completedLocalRing I x.1 ⧸ p.asIdeal)) >
           ((1 + d : ℤ) : EInt)) :
     ∀ p r q : PrimeSpectrum (AdicCompletion (I.ideal ⟨U, hU⟩) Γ(X, U)),
       p.asIdeal ≤ r.asIdeal → r.asIdeal ≤ q.asIdeal →
@@ -651,12 +651,12 @@ theorem depth_or_depth_add_dimension_of_completedStalkDepth
         (algebraMap (AdicCompletion (I.ideal ⟨U, hU⟩) Γ(X, U)) (Localization.AtPrime q.asIdeal)))
             (Localization.AtPrime q.asIdeal) ⧸ P''.asIdeal)) > ((1 + d : ℤ) : EInt) := by
     intro P'' hP''I hfib
-    have hPI : ¬ completedLocalIdeal I (completedAffinePoint hU q).val ≤
+    have hPI : ¬ completedLocalIdeal I (completedAffinePoint hU q).1 ≤
         P''.asIdeal.comap (completedAffineRingEquiv hU q hqI) := fun hle =>
       hP''I (hI'.symm.trans_le (Ideal.map_le_iff_le_comap.mpr hle))
-    have hfibP : adicClosedFibreThrough I (completedAffinePoint hU q).val
+    have hfibP : adicClosedFibreThrough I (completedAffinePoint hU q).1
         (PrimeSpectrum.comap (completedAffineRingEquiv hU q hqI : _ →+* _) P'') ≠
-        {completedMaximalIdeal I (completedAffinePoint hU q).val} :=
+        {completedMaximalIdeal I (completedAffinePoint hU q).1} :=
       mt (setOf_prime_comap_eq_singleton_iff_of_eq _ _ _ _ _ _ hI'
         (completedMaximalIdeal_eq_comap_completedAffineRingEquiv hU q hqI)).mp hfib
     have hdep := hc (completedAffinePoint hU q) hq.2 _ hPI hfibP

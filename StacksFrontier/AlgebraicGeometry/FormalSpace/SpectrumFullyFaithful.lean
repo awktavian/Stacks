@@ -112,26 +112,26 @@ private theorem nonempty_weakIdeals (hC : TopologicalRing.IsWeaklyAdmissible C) 
 omit [IsTopologicalRing C] [IsLinearTopology C C] in
 /-- The weak ideals of definition are directed under reverse inclusion. -/
 private theorem isDirected_weakIdeals : IsDirected (WeakIdeals C) (· ≤ ·) := by
-  refine ⟨fun J K ↦ ⟨OrderDual.toDual ⟨J.val ⊓ K.val,
-    TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right J.property K.property.1⟩, ?_, ?_⟩⟩
-  · change J.val ⊓ K.val ≤ J.val
+  refine ⟨fun J K ↦ ⟨OrderDual.toDual ⟨J.1 ⊓ K.1,
+    TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right J.2 K.2.1⟩, ?_, ?_⟩⟩
+  · show J.1 ⊓ K.1 ≤ J.1
     exact inf_le_left
-  · change J.val ⊓ K.val ≤ K.val
+  · show J.1 ⊓ K.1 ≤ K.1
     exact inf_le_right
 
 /-- The weak ideals of definition of a weakly admissible ring, indexed by reverse inclusion,
 form a neighbourhood basis of zero. -/
 private theorem hasBasis_nhds_zero_weakIdeals (hC : TopologicalRing.IsWeaklyAdmissible C) :
-    (nhds (0 : C)).HasBasis (fun _ : WeakIdeals C ↦ True) (fun K ↦ (K.val : Set C)) := by
+    (nhds (0 : C)).HasBasis (fun _ : WeakIdeals C ↦ True) (fun K ↦ (K.1 : Set C)) := by
   apply (TopologicalRing.hasBasis_nhds_zero_isWeakIdealOfDefinition hC).to_hasBasis
   · exact fun I hI ↦ ⟨OrderDual.toDual ⟨I, hI⟩, trivial, subset_rfl⟩
-  · exact fun K _ ↦ ⟨K.val, K.property, subset_rfl⟩
+  · exact fun K _ ↦ ⟨K.1, K.2, subset_rfl⟩
 
 /-- In a complete weakly admissible ring a family of elements whose differences are eventually
 in every weak ideal of definition converges. -/
 private theorem exists_tendsto_of_sub_mem (hC : TopologicalRing.IsWeaklyAdmissible C)
     [Nonempty (WeakIdeals C)] [IsDirected (WeakIdeals C) (· ≤ ·)] (r : WeakIdeals C → C)
-    (hr : ∀ K k l : WeakIdeals C, K ≤ k → K ≤ l → r k - r l ∈ K.val) :
+    (hr : ∀ K k l : WeakIdeals C, K ≤ k → K ≤ l → r k - r l ∈ K.1) :
     ∃ b : C, Filter.Tendsto r Filter.atTop (nhds b) := by
   have hbasis := hasBasis_nhds_zero_weakIdeals hC
   let _ : UniformSpace C := IsTopologicalAddGroup.rightUniformSpace C
@@ -148,42 +148,42 @@ private theorem exists_tendsto_of_sub_mem (hC : TopologicalRing.IsWeaklyAdmissib
 definition.** A compatible family of classes modulo the weak ideals of definition is the family
 of classes of a unique element. -/
 private theorem existsUnique_mem_weakQuotients (hC : TopologicalRing.IsWeaklyAdmissible C)
-    (x : ∀ K : WeakIdeals C, C ⧸ K.val)
-    (hx : ∀ (K L : WeakIdeals C) (h : K.val ≤ L.val), Ideal.Quotient.factor h (x K) = x L) :
-    ∃! c : C, ∀ K : WeakIdeals C, Ideal.Quotient.mk K.val c = x K := by
+    (x : ∀ K : WeakIdeals C, C ⧸ K.1)
+    (hx : ∀ (K L : WeakIdeals C) (h : K.1 ≤ L.1), Ideal.Quotient.factor h (x K) = x L) :
+    ∃! c : C, ∀ K : WeakIdeals C, Ideal.Quotient.mk K.1 c = x K := by
   classical
   let _ : Nonempty (WeakIdeals C) := TopologicalRing.nonempty_weakIdealOfDefinitionIndex hC.1
   let _ : IsDirected (WeakIdeals C) (· ≤ ·) :=
     TopologicalRing.isDirected_weakIdealOfDefinitionIndex C
   have huniq : ∀ c d : C,
-      (∀ K : WeakIdeals C, Ideal.Quotient.mk K.val c = Ideal.Quotient.mk K.val d) → c = d := by
+      (∀ K : WeakIdeals C, Ideal.Quotient.mk K.1 c = Ideal.Quotient.mk K.1 d) → c = d := by
     intro c d h
     refine sub_eq_zero.mp (eq_zero_of_mem_weakIdealsOfDefinition hC fun I hI ↦ ?_)
     exact (Ideal.Quotient.mk_eq_mk_iff_sub_mem c d).mp (h (OrderDual.toDual ⟨I, hI⟩))
-  have hrep : ∀ K : WeakIdeals C, ∃ a : C, Ideal.Quotient.mk K.val a = x K := fun K ↦
+  have hrep : ∀ K : WeakIdeals C, ∃ a : C, Ideal.Quotient.mk K.1 a = x K := fun K ↦
     Ideal.Quotient.mk_surjective (x K)
   choose r hr using hrep
-  have hstage : ∀ K L : WeakIdeals C, K ≤ L → Ideal.Quotient.mk K.val (r L) = x K := by
+  have hstage : ∀ K L : WeakIdeals C, K ≤ L → Ideal.Quotient.mk K.1 (r L) = x K := by
     intro K L hKL
-    have h : L.val ≤ K.val := hKL
-    calc Ideal.Quotient.mk K.val (r L)
-        = Ideal.Quotient.factor h (Ideal.Quotient.mk L.val (r L)) :=
+    have h : L.1 ≤ K.1 := hKL
+    calc Ideal.Quotient.mk K.1 (r L)
+        = Ideal.Quotient.factor h (Ideal.Quotient.mk L.1 (r L)) :=
           (Ideal.Quotient.factor_mk h (r L)).symm
       _ = Ideal.Quotient.factor h (x L) := by rw [hr]
       _ = x K := hx L K h
   obtain ⟨b, hb⟩ := exists_tendsto_of_sub_mem hC r fun K k l hk hl ↦
     (Ideal.Quotient.mk_eq_mk_iff_sub_mem _ _).mp ((hstage K k hk).trans (hstage K l hl).symm)
-  have hb' : ∀ K : WeakIdeals C, Ideal.Quotient.mk K.val b = x K := by
+  have hb' : ∀ K : WeakIdeals C, Ideal.Quotient.mk K.1 b = x K := by
     intro K
-    have hset : {c : C | Ideal.Quotient.mk K.val c = x K} =
-        (fun c : C ↦ c - r K) ⁻¹' (K.val : Set C) := by
+    have hset : {c : C | Ideal.Quotient.mk K.1 c = x K} =
+        (fun c : C ↦ c - r K) ⁻¹' (K.1 : Set C) := by
       ext c
       refine ⟨fun hc ↦ ?_, fun hc ↦ ?_⟩
       · exact (Ideal.Quotient.mk_eq_mk_iff_sub_mem c (r K)).mp (hc.trans (hr K).symm)
       · exact ((Ideal.Quotient.mk_eq_mk_iff_sub_mem c (r K)).mpr hc).trans (hr K)
-    have hclosed : IsClosed {c : C | Ideal.Quotient.mk K.val c = x K} := by
+    have hclosed : IsClosed {c : C | Ideal.Quotient.mk K.1 c = x K} := by
       rw [hset]
-      exact (K.val.toAddSubgroup.isClosed_of_isOpen K.property.1).preimage
+      exact (K.1.toAddSubgroup.isClosed_of_isOpen K.2.1).preimage
         (continuous_id.sub continuous_const)
     refine hclosed.mem_of_tendsto hb ?_
     filter_upwards [Filter.eventually_ge_atTop K] with l hl
@@ -195,14 +195,14 @@ from a unique ring map.** This is the inverse-limit property of a complete separ
 topologized ring, read on homomorphisms out of a fixed ring. -/
 @[ega "0 7.2.1" "partial"]
 private theorem existsUnique_ringHom_comp_weakQuotient_mk
-    (hC : TopologicalRing.IsWeaklyAdmissible C) (ψ : ∀ K : WeakIdeals C, A →+* C ⧸ K.val)
-    (hψ : ∀ (K L : WeakIdeals C) (h : K.val ≤ L.val),
+    (hC : TopologicalRing.IsWeaklyAdmissible C) (ψ : ∀ K : WeakIdeals C, A →+* C ⧸ K.1)
+    (hψ : ∀ (K L : WeakIdeals C) (h : K.1 ≤ L.1),
       (Ideal.Quotient.factor h).comp (ψ K) = ψ L) :
-    ∃! φ : A →+* C, ∀ K : WeakIdeals C, (Ideal.Quotient.mk K.val).comp φ = ψ K := by
+    ∃! φ : A →+* C, ∀ K : WeakIdeals C, (Ideal.Quotient.mk K.1).comp φ = ψ K := by
   classical
-  have key : ∀ a : A, ∃! c : C, ∀ K : WeakIdeals C, Ideal.Quotient.mk K.val c = ψ K a := fun a ↦
+  have key : ∀ a : A, ∃! c : C, ∀ K : WeakIdeals C, Ideal.Quotient.mk K.1 c = ψ K a := fun a ↦
     existsUnique_mem_weakQuotients hC (fun K ↦ ψ K a)
-      (fun K L h ↦ congrArg (fun q : A →+* C ⧸ L.val ↦ q a) (hψ K L h))
+      (fun K L h ↦ congrArg (fun q : A →+* C ⧸ L.1 ↦ q a) (hψ K L h))
   choose! g hg hgu using fun a ↦ key a
   have h1 : g 1 = 1 := (hgu 1 1 fun K ↦ by rw [map_one, map_one]).symm
   have h0 : g 0 = 0 := (hgu 0 0 fun K ↦ by rw [map_zero, map_zero]).symm
@@ -214,17 +214,17 @@ private theorem existsUnique_ringHom_comp_weakQuotient_mk
   · ext a
     exact hg a K
   · ext a
-    exact hgu a (φ a) fun K ↦ congrArg (fun q : A →+* C ⧸ K.val ↦ q a) (hφ K)
+    exact hgu a (φ a) fun K ↦ congrArg (fun q : A →+* C ⧸ K.1 ↦ q a) (hφ K)
 
 /-- A ring map into a weakly admissible ring is continuous as soon as the preimage of every weak
 ideal of definition contains an open ideal. -/
 private theorem continuous_of_isOpen_le_comap [TopologicalSpace A] [IsTopologicalRing A]
     (hC : TopologicalRing.IsWeaklyAdmissible C) (φ : A →+* C)
-    (h : ∀ K : WeakIdeals C, ∃ J : Ideal A, IsOpen (J : Set A) ∧ J ≤ Ideal.comap φ K.val) :
+    (h : ∀ K : WeakIdeals C, ∃ J : Ideal A, IsOpen (J : Set A) ∧ J ≤ Ideal.comap φ K.1) :
     Continuous φ := by
   have hbasis := hasBasis_nhds_zero_weakIdeals hC
   refine continuous_of_continuousAt_zero φ ?_
-  change Filter.Tendsto (fun a : A ↦ φ a) (nhds 0) (nhds (φ 0))
+  show Filter.Tendsto (fun a : A ↦ φ a) (nhds 0) (nhds (φ 0))
   rw [map_zero]
   refine hbasis.tendsto_right_iff.mpr fun K _ ↦ ?_
   obtain ⟨J, hJ, hJK⟩ := h K
@@ -250,10 +250,10 @@ private theorem mono_formalSpectrumDiagram_map (D : QuotientSystem B S hS A)
     {J K : WeakIdeals A} (f : J ⟶ K) : Mono ((formalSpectrumDiagram D).map f) := by
   have hclosed : IsClosedImmersion ((BigFppfOver.toScheme B S hS).map
       ((BigAffineFppf.inclusion B S hS).map (D.diagram.map f))) := by
-    change IsClosedImmersion (Spec.map (CommRingCat.ofHom
-      (Ideal.Quotient.factor (show K.val ≤ J.val from leOfHom f))))
+    show IsClosedImmersion (Spec.map (CommRingCat.ofHom
+      (Ideal.Quotient.factor (show K.1 ≤ J.1 from leOfHom f))))
     exact IsClosedImmersion.spec_of_surjective _
-      (Ideal.Quotient.factor_surjective (show K.val ≤ J.val from leOfHom f))
+      (Ideal.Quotient.factor_surjective (show K.1 ≤ J.1 from leOfHom f))
   have hm : Mono ((BigFppfOver.toScheme B S hS).map
       ((BigAffineFppf.inclusion B S hS).map (D.diagram.map f))) := by
     let _ := hclosed
@@ -272,7 +272,7 @@ private theorem mono_formalSpectrumDiagram_map (D : QuotientSystem B S hS A)
         ((BigAffineFppf.inclusion B S hS).map (D.diagram.map f))) :=
     Presheaf.isLocallyInjective_of_injective _ _ hinj
   have hloc' : Sheaf.IsLocallyInjective ((formalSpectrumDiagram D).map f) := by
-    change Sheaf.IsLocallyInjective
+    show Sheaf.IsLocallyInjective
       ((presheafToSheaf (BigFppfOver.topology B S hS) (Type (u + 1))).map
         (uliftYoneda.{u + 1, u}.map
           ((BigAffineFppf.inclusion B S hS).map (D.diagram.map f))))
@@ -338,19 +338,19 @@ private theorem stage_comp_quotient_mk_eq [IsTopologicalRing A] [IsLinearTopolog
       (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map k ≫
         formalSpectrumInclusion D L) :
     (BigFppfOver.toScheme B S hS).map g ≫
-        Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) =
+        Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) =
       (BigFppfOver.toScheme B S hS).map k ≫
-        Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk L.val)) := by
+        Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk L.1)) := by
   obtain ⟨M, hJM, hLM⟩ := exists_ge_weakIdeals J L
   have hmk : ∀ (N : WeakIdeals A) (hn : N ≤ M),
       (BigFppfOver.toScheme B S hS).map ((BigAffineFppf.inclusion B S hS).map
-        (D.diagram.map (homOfLE hn))) ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk M.val)) =
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk N.val)) := fun N hn ↦ by
-    change Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor (show M.val ≤ N.val from hn))) ≫
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk M.val)) = _
+        (D.diagram.map (homOfLE hn))) ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk M.1)) =
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk N.1)) := fun N hn ↦ by
+    change Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor (show M.1 ≤ N.1 from hn))) ≫
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk M.1)) = _
     rw [specMap_comp_ofHom, Ideal.Quotient.factor_comp_mk]
   have ht := congrArg (fun q ↦ (BigFppfOver.toScheme B S hS).map q ≫
-    Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk M.val)))
+    Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk M.1)))
     (stage_hom_eq_of_colimit_eq hA (homOfLE hJM) (homOfLE hLM) h)
   simp only [Functor.map_comp] at ht
   erw [Category.assoc, Category.assoc, hmk, hmk] at ht
@@ -382,14 +382,14 @@ private theorem exists_stage_factorization [IsTopologicalRing A] [IsLinearTopolo
   have hYqc : Space.IsQuasiCompactSpace B S hS
       (yoneda.obj ((BigAffineFppf.inclusion B S hS).obj (E.stage K))) := by
     refine ⟨(BigAffineFppf.inclusion B S hS).obj (E.stage K), 𝟙 _, ?_, ?_, ?_⟩
-    · change CompactSpace (Spec (.of (C ⧸ K.val)))
+    · show CompactSpace (Spec (.of (C ⧸ K.1)))
       infer_instance
     · refine ⟨Functor.relativelyRepresentable.of_isIso yoneda _, ?_⟩
       intro X Y q p₁ p₂ hp
       have : IsIso (yoneda.map p₂) := hp.isIso_snd_of_isIso
       have : IsIso p₂ := Yoneda.fullyFaithful.isIso_of_isIso_map p₂
       have : IsIso ((BigFppfOver.toScheme B S hS).map p₂) := Functor.map_isIso _ p₂
-      change Surjective ((BigFppfOver.toScheme B S hS).map p₂)
+      show Surjective ((BigFppfOver.toScheme B S hS).map p₂)
       exact ⟨(((BigFppfOver.toScheme B S hS).map p₂).homeomorph).surjective⟩
     · intro V ψ hψ
       simpa using hψ
@@ -448,7 +448,7 @@ private def stageRingHom {D : QuotientSystem B S hS A} {E : QuotientSystem B S h
     (K : WeakIdeals C) (J : WeakIdeals A)
     [(Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).Full]
     (g : (formalSpectrumDiagram E).obj K ⟶ (formalSpectrumDiagram D).obj J) :
-    A ⧸ J.val →+* C ⧸ K.val :=
+    A ⧸ J.1 →+* C ⧸ K.1 :=
   (Spec.preimage ((BigFppfOver.toScheme B S hS).map
     ((Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).preimage g))).hom
 
@@ -481,18 +481,18 @@ private theorem stageRingHom_overS {D : QuotientSystem B S hS A} {E : QuotientSy
 the base is itself a map over the base at every stage. -/
 private theorem quotientMap_overS {D : QuotientSystem B S hS A} {E : QuotientSystem B S hS C}
     (φ : A →+* C)
-    (hφ : ∀ K : WeakIdeals C, ∃ (L : WeakIdeals A) (ψ : A ⧸ L.val →+* C ⧸ K.val),
-      (Ideal.Quotient.mk K.val).comp φ = ψ.comp (Ideal.Quotient.mk L.val) ∧
+    (hφ : ∀ K : WeakIdeals C, ∃ (L : WeakIdeals A) (ψ : A ⧸ L.1 →+* C ⧸ K.1),
+      (Ideal.Quotient.mk K.1).comp φ = ψ.comp (Ideal.Quotient.mk L.1) ∧
       Spec.map (CommRingCat.ofHom ψ) ≫ D.overS L = E.overS K)
-    (J : WeakIdeals A) (K : WeakIdeals C) (h : J.val ≤ Ideal.comap φ K.val) :
-    Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.val φ h)) ≫ D.overS J = E.overS K := by
+    (J : WeakIdeals A) (K : WeakIdeals C) (h : J.1 ≤ Ideal.comap φ K.1) :
+    Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1 φ h)) ≫ D.overS J = E.overS K := by
   obtain ⟨L, ψ, hψ, hSψ⟩ := hφ K
   obtain ⟨M, hJM, hLM⟩ := exists_ge_weakIdeals J L
-  have he : (Ideal.quotientMap K.val φ h).comp (Ideal.Quotient.factor hJM) =
+  have he : (Ideal.quotientMap K.1 φ h).comp (Ideal.Quotient.factor hJM) =
       ψ.comp (Ideal.Quotient.factor hLM) := by
     refine Ideal.Quotient.ringHom_ext ?_
     ext a
-    exact congrArg (fun q : A →+* C ⧸ K.val ↦ q a) hψ
+    exact congrArg (fun q : A →+* C ⧸ K.1 ↦ q a) hψ
   rw [← D.compatible M J hJM, ← Category.assoc, specMap_comp_ofHom, he, ← specMap_comp_ofHom,
     Category.assoc, D.compatible M L hLM, hSψ]
 
@@ -511,10 +511,10 @@ private theorem le_comap_of_quotient_factor {R T : Type*} [CommRing R] [CommRing
 containing a weak ideal of definition of its source. -/
 private theorem exists_weakIdeal_le_comap [IsTopologicalRing A] [IsLinearTopology A A]
     (hA : TopologicalRing.IsWeaklyAdmissible A) (φ : A →+* C) (hφ : Continuous φ)
-    (K : WeakIdeals C) : ∃ J : WeakIdeals A, J.val ≤ Ideal.comap φ K.val := by
+    (K : WeakIdeals C) : ∃ J : WeakIdeals A, J.1 ≤ Ideal.comap φ K.1 := by
   obtain ⟨J, hJ, hJK⟩ :=
     (TopologicalRing.hasBasis_nhds_zero_isWeakIdealOfDefinition hA).mem_iff.mp
-      (hφ.continuousAt.preimage_mem_nhds (K.property.1.mem_nhds (by simp)))
+      (hφ.continuousAt.preimage_mem_nhds (K.2.1.mem_nhds (by simp)))
   exact ⟨OrderDual.toDual ⟨J, hJ⟩, hJK⟩
 
 /-- A continuous ring map pulls every weak ideal of definition of its target back to an ideal
@@ -556,10 +556,10 @@ theorem existsUnique_continuousHom_formalSpectrumMap_eq
   let _ : (BigFppfOver.topology B S hS).Subcanonical := inferInstance
   choose qi qm qcomm using fun K : WeakIdeals C ↦ exists_stage_factorization hA K f
   -- the stagewise ring maps are compatible, so they come from a single ring map
-  have hcompat : ∀ (K L : WeakIdeals C) (h : K.val ≤ L.val),
+  have hcompat : ∀ (K L : WeakIdeals C) (h : K.1 ≤ L.1),
       (Ideal.Quotient.factor h).comp
-          ((stageRingHom K (qi K) (qm K)).comp (Ideal.Quotient.mk (qi K).val)) =
-        (stageRingHom L (qi L) (qm L)).comp (Ideal.Quotient.mk (qi L).val) := by
+          ((stageRingHom K (qi K) (qm K)).comp (Ideal.Quotient.mk (qi K).1)) =
+        (stageRingHom L (qi L) (qm L)).comp (Ideal.Quotient.mk (qi L).1) := by
     intro K L h
     obtain ⟨M, hKM, hLM⟩ := exists_ge_weakIdeals (qi K) (qi L)
     -- the two factorisations agree after restricting to `Spec (C/L)`
@@ -583,31 +583,31 @@ theorem existsUnique_continuousHom_formalSpectrumMap_eq
       simp only [← specMap_comp_ofHom, specMap_stageRingHom]
       exact hscheme
     have hmk := congrArg
-      (fun ρ : A ⧸ M.val →+* C ⧸ L.val ↦ ρ.comp (Ideal.Quotient.mk M.val)) hring
+      (fun ρ : A ⧸ M.1 →+* C ⧸ L.1 ↦ ρ.comp (Ideal.Quotient.mk M.1)) hring
     simp only [RingHom.comp_assoc, Ideal.Quotient.factor_comp_mk] at hmk
     exact hmk
   obtain ⟨φ, hφ, hφuniq⟩ := existsUnique_ringHom_comp_weakQuotient_mk hC
-    (fun K ↦ (stageRingHom K (qi K) (qm K)).comp (Ideal.Quotient.mk (qi K).val)) hcompat
-  have hK : ∀ K : WeakIdeals C, (qi K).val ≤ Ideal.comap φ K.val := fun K ↦
+    (fun K ↦ (stageRingHom K (qi K) (qm K)).comp (Ideal.Quotient.mk (qi K).1)) hcompat
+  have hK : ∀ K : WeakIdeals C, (qi K).1 ≤ Ideal.comap φ K.1 := fun K ↦
     le_comap_of_quotient_factor φ (stageRingHom K (qi K) (qm K)) (hφ K)
   have hcont : Continuous φ :=
-    continuous_of_isOpen_le_comap hC φ fun K ↦ ⟨(qi K).val, (qi K).property.1, hK K⟩
+    continuous_of_isOpen_le_comap hC φ fun K ↦ ⟨(qi K).1, (qi K).2.1, hK K⟩
   have hoverS : ∀ (J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I })
       (K : { I : Ideal C // TopologicalRing.IsWeakIdealOfDefinition I })
-      (hJK : J.val ≤ Ideal.comap φ K.val),
-      Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.val φ hJK)) ≫ D.overS J = E.overS K :=
+      (hJK : J.1 ≤ Ideal.comap φ K.1),
+      Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1 φ hJK)) ≫ D.overS J = E.overS K :=
     quotientMap_overS φ fun K ↦ ⟨qi K, stageRingHom K (qi K) (qm K), hφ K,
       stageRingHom_overS K (qi K) (qm K)⟩
   let g : ContinuousHom D E := { toRingHom := φ, continuous := hcont, overS := hoverS }
   refine ⟨g, ?_, ?_⟩
   · -- `Spf φ = f`, checked on every quotient stage of the source
     refine colimit.hom_ext fun K ↦ ?_
-    have hq : Ideal.quotientMap K.val φ (hK K) = stageRingHom K (qi K) (qm K) :=
+    have hq : Ideal.quotientMap K.1 φ (hK K) = stageRingHom K (qi K) (qm K) :=
       Ideal.Quotient.ringHom_ext ((Ideal.quotientMap_comp_mk (hK K)).trans (hφ K))
     have hsite : (BigAffineFppf.inclusion B S hS).map (g.stageMap (qi K) K (hK K)) =
         (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).preimage (qm K) := by
       apply (BigFppfOver.toScheme B S hS).map_injective
-      change Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.val φ (hK K))) = _
+      show Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1 φ (hK K))) = _
       rw [hq]
       exact specMap_stageRingHom K (qi K) (qm K)
     have hstage : (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map

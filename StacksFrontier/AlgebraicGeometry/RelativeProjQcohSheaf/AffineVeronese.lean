@@ -99,7 +99,7 @@ variable {T S : Scheme.{u}} {f : T ⟶ S} {B : SheafGradedAlgebra S} {d : ℕ}
 part of the section ring returns that element. -/
 theorem of_component {n : ℕ} (a : B.grading (⊤ : S.Opens) n) :
     DirectSum.of (B.sectionPieces ⊤) n ((a : B.sectionRing ⊤) n) = (a : B.sectionRing ⊤) := by
-  obtain ⟨y, hy⟩ := a.property
+  obtain ⟨y, hy⟩ := a.2
   rw [← hy, DirectSum.of_eq_same]
 
 /-- Reindexing a summand inclusion along an equality of degrees: the degree-`i` inclusion of a
@@ -226,7 +226,7 @@ map**, read across the comparison `L ^⊗ 1 ≅ L^{⊗ 1}` of [Stacks, Tag 01CU]
 theorem pow_veroneseSections_one (ψ : Twisting f (situationAlgebra B) (d : ℤ) L)
     {a : B.grading (⊤ : S.Opens) d} (b : B.sectionPieces ⊤ d)
     (hab : (a : B.sectionRing ⊤) = DirectSum.of (B.sectionPieces ⊤) d b) :
-    (veroneseSections ψ).pow a.property 1
+    (veroneseSections ψ).pow a.2 1
       = (powCompare L 1).inv.app ⊤ (degreeOneLaurentSection ψ b) := by
   have hq : DirectSum.of (B.sectionPieces ⊤) d b (1 * d)
       = (eqToHom (congrArg (situationAlgebra B).piece
@@ -234,7 +234,7 @@ theorem pow_veroneseSections_one (ψ : Twisting f (situationAlgebra B) (d : ℤ)
             (op (⊤ : Opens S.toRingedSpace.carrier)) b :=
     (eqToHom_piece_app_eq ((one_mul d).symm) _ b _
       (of_eq_of_apply ((one_mul d).symm) b)).symm
-  change veroneseRaw ψ 1 (((a : B.sectionRing ⊤) ^ 1) (1 * d))
+  show veroneseRaw ψ 1 (((a : B.sectionRing ⊤) ^ 1) (1 * d))
       = veroneseRaw ψ 1 ((eqToHom (congrArg (situationAlgebra B).piece
           (one_mul ((d : ℕ) : ℤ)).symm)).val.app
             (op (⊤ : Opens S.toRingedSpace.carrier)) b)

@@ -49,19 +49,23 @@ preadditive category.
 
 ## What this file assumes
 
-The source's reduction rests on Stacks 08JJ: `Hom_{D(O)}(K, M) = H⁰(C, M ⊗^L_O K^∨)` naturally in
-`M`, with `K^∨ ⊗^L_O -` commuting with direct sums. The two results below take it as a datum: a
-functor `T` and a natural additive bijection `(K ⟶ -) ≃+ (j_{X!}O_X ⟶ T(-))` with `T` preserving
-the relevant coproducts. Stated this way they also serve Stacks 09J7 on a ringed space, where
-`T` is the identity
-(`StacksFrontier.Topology.Sheaves.Cohomology.CompactObjects.PerfectObjectsOnARingedSpace`).
-The datum for `T = - ⊗^L_O K^∨` is constructed in
-`StacksFrontier.Topology.Sheaves.Cohomology.CompactObjects.PerfectDualReduction` from the
-bijectivity
-of the canonical map of Stacks 08JD for a perfect source
-(`AlgebraicGeometry.RingedSite.bijective_derivedTensorDualGlobalSectionsMap_of_isPerfect`,
-Stacks 08JJ) and the commutation of the derived tensor product with direct sums
-(`AlgebraicGeometry.RingedSite.preservesColimitsOfShape_derivedTensorFlip`).
+The source's reduction rests on Stacks 08JJ. All four of that tag's assertions are in the
+library: `AlgebraicGeometry.RingedSite.isPerfect_derivedDual` (the dual of a perfect object is
+perfect), `AlgebraicGeometry.RingedSite.isIso_derivedBidual_of_isPerfect` (`(K^∨)^∨ ≅ K`),
+`AlgebraicGeometry.RingedSite.derivedDualTensorSheafHomIso` and
+`AlgebraicGeometry.RingedSite.derivedDualTensorGlobalSectionsEquiv`. What is *absent* is the
+identification `H⁰(C, M ⊗^L_O K^∨) = Hom_{D(O)}(K, M)` read off the **canonical** map, which is
+what this file would need: that map is
+`AlgebraicGeometry.RingedSite.derivedTensorDualGlobalSectionsMap` (Stacks 08JD), the equivalence
+just named is built instead from the diagonal of Stacks 0BYS, and, as
+`StacksFrontier.CategoryTheory.Sites.Cohomology.Perfect.Duals` records, the two are nowhere compared,
+so no declaration in the library asserts that the canonical map is bijective. Neither is the
+commutation of `K^∨ ⊗^L_O -` with direct sums. Both tagged results below therefore carry, as
+explicit hypotheses, a functor `T` and a natural additive bijection `(K ⟶ -) ≃+ (j_{X!}O_X ⟶ T(-))`
+with `T` preserving the relevant coproducts; this is the reduction "after reformulation as above"
+of the source's proof, and nothing else of Stacks 08JJ is used. Perfectness of `K` is retained as a
+hypothesis because it is what the source's Stacks 08JJ provides this datum for; it is not otherwise
+consumed.
 
 Part (a) needs in addition that `T` sends the bounded-below coproduct to a bounded-below object,
 which for the intended `T = K^∨ ⊗^L_O -` follows from the finite tor-amplitude of a perfect
@@ -219,11 +223,11 @@ This is the step the source performs with `T = K^∨ ⊗^L_O -`, after which the
 Stacks 0G22 at `U = X₀`. -/
 theorem hom_coproduct_bijective_of_reduction
     (B : Set X.C) (Cov : ∀ U : X.C, Set (PreZeroHypercover.{c} U))
-    (hCov : ∀ (U : X.C) (F : PreZeroHypercover.{c} U), F ∈ Cov U → F.sieve₀ ∈ X.J U)
-    (hfinite : ∀ (U : X.C) (F : PreZeroHypercover.{c} U), F ∈ Cov U → HasIntersectionsIn B F)
-    (hcofinal : ∀ (U : X.C), U ∈ B → ∀ S ∈ X.J U,
-      ∃ F : PreZeroHypercover.{c} U, F ∈ Cov U ∧ F.sieve₀ ≤ S)
-    (X₀ : X.C) (hX₀ : X₀ ∈ B)
+    (hCov : ∀ (U : X.C) (F : PreZeroHypercover.{c} U), Cov U F → F.sieve₀ ∈ X.J U)
+    (hfinite : ∀ (U : X.C) (F : PreZeroHypercover.{c} U), Cov U F → HasIntersectionsIn B F)
+    (hcofinal : ∀ (U : X.C), B U → ∀ S ∈ X.J U,
+      ∃ F : PreZeroHypercover.{c} U, Cov U F ∧ F.sieve₀ ≤ S)
+    (X₀ : X.C) (hX₀ : B X₀)
     (K : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
     (T : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) ⥤
       DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
@@ -312,11 +316,11 @@ documentation — so the reduction is assumed; granted it, this is Stacks 0G22 a
 @[stacks 09JC "(a) bounded-below compactness; assumes the 08JJ reduction, not formalized"]
 theorem hom_coproduct_bijective_of_isPerfect
     (B : Set X.C) (Cov : ∀ U : X.C, Set (PreZeroHypercover.{c} U))
-    (hCov : ∀ (U : X.C) (F : PreZeroHypercover.{c} U), F ∈ Cov U → F.sieve₀ ∈ X.J U)
-    (hfinite : ∀ (U : X.C) (F : PreZeroHypercover.{c} U), F ∈ Cov U → HasIntersectionsIn B F)
-    (hcofinal : ∀ (U : X.C), U ∈ B → ∀ S ∈ X.J U,
-      ∃ F : PreZeroHypercover.{c} U, F ∈ Cov U ∧ F.sieve₀ ≤ S)
-    (X₀ : X.C) (hX₀ : X₀ ∈ B)
+    (hCov : ∀ (U : X.C) (F : PreZeroHypercover.{c} U), Cov U F → F.sieve₀ ∈ X.J U)
+    (hfinite : ∀ (U : X.C) (F : PreZeroHypercover.{c} U), Cov U F → HasIntersectionsIn B F)
+    (hcofinal : ∀ (U : X.C), B U → ∀ S ∈ X.J U,
+      ∃ F : PreZeroHypercover.{c} U, Cov U F ∧ F.sieve₀ ≤ S)
+    (X₀ : X.C) (hX₀ : B X₀)
     (K : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
     (hK : X.IsPerfect K)
     {I : Type i} [DecidableEq I]

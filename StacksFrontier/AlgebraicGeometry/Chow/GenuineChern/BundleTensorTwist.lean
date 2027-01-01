@@ -51,10 +51,6 @@ agree locally are isomorphic (`Stacks.Chow.GenuineChern.existsUnique_iso_of_pull
 * [Stacks Project, Tag 01CD](https://stacks.math.columbia.edu/tag/01CD)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory Opposite
@@ -63,6 +59,7 @@ universe u
 
 namespace Stacks.Chow.GenuineChern
 
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 -- `Tensor.ringSheaf` is the remaining definition in the bridge between the two namings of the
 -- structure sheaf, and it is seated one level lower than the two above, at
@@ -118,8 +115,7 @@ def rightTensorSection : M ⟶ Scheme.Modules.tensorObj M K :=
 /-- Tensoring with a global section, on global sections. -/
 theorem rightTensorSection_app (a : Γ(M, ⊤)) :
     (rightTensorSection M K s₀).val.app (op ⊤) a =
-      Stacks.SheafOfModules.tensorSectionsAt Q.sheaf.obj Q.ringCatSheaf.property
-        (op ⊤) M K a s₀ := by
+      Stacks.SheafOfModules.tensorSectionsAt Q.sheaf.obj Q.ringCatSheaf.property (op ⊤) M K a s₀ := by
   change (Stacks.AlgebraicGeometry.GradedAlgebraTwist.tensorMap Q.sheaf.obj Q.ringCatSheaf.property
       (𝟙 M) _).val.app (op ⊤)
     ((Stacks.SheafOfModules.Invertible.tensorProductRightUnitor Q.sheaf.obj Q.ringCatSheaf.property
@@ -204,8 +200,7 @@ instance epi_tensorTwistQuotient : Epi (tensorTwistQuotient (L := L) hqc) := by
   have h2 : Epi (((Stacks.SheafOfModules.Tensor.sheafTensor
       (relativeProj (schemeSheafGradedAlgebra E hqc)).scheme.toRingedSpace.sheaf).map
         (Stacks.ProjectiveBundleSplitting.tautologicalMap E hqc)).app
-      ((Scheme.Modules.pullback (relativeProj (schemeSheafGradedAlgebra E hqc)).toBase).obj
-        L)) := by
+      ((Scheme.Modules.pullback (relativeProj (schemeSheafGradedAlgebra E hqc)).toBase).obj L)) := by
     have h := @Stacks.SheafOfModules.TensorPresentations.tensorSheafMap_epi_of_epi_of_epi
       (relativeProj (schemeSheafGradedAlgebra E hqc)).scheme.toRingedSpace _ _ _ _
       (Stacks.ProjectiveBundleSplitting.tautologicalMap E hqc)
@@ -243,15 +238,11 @@ instance epi_tensorTwistQuotient : Epi (tensorTwistQuotient (L := L) hqc) := by
   have h3 : Epi (Stacks.Tag01VSPullbackTensor.schemePullbackTensorIso
       (relativeProj (schemeSheafGradedAlgebra E hqc)).toBase E L).hom :=
     ⟨fun _ _ w ↦ (Iso.cancel_iso_hom_left _ _ _).1 w⟩
-  have h4 : Epi
-      ((Scheme.Modules.pullback (relativeProj (schemeSheafGradedAlgebra E hqc)).toBase).map
-        ((Scheme.Modules.pullbackId X).hom.app (Stacks.SymTwistChart.tensorObj E L))) :=
-    (((Scheme.Modules.pullback (relativeProj (schemeSheafGradedAlgebra E hqc)).toBase).mapIso
-      ((Scheme.Modules.pullbackId X).app
-        (Stacks.SymTwistChart.tensorObj E L))).isIso_hom).epi_of_iso
+  have h4 : Epi ((Scheme.Modules.pullback (relativeProj (schemeSheafGradedAlgebra E hqc)).toBase).map
+      ((Scheme.Modules.pullbackId X).hom.app (Stacks.SymTwistChart.tensorObj E L))) :=
+    inferInstance
   exact epi_comp' h4 (epi_comp' h3 h2)
 
-omit [E.IsQuasicoherent] in
 /-- **Morphisms out of a module pulled back to a chart are determined by pulled-back
 sections.** On the chart of `𝐏(ℰ)` over an affine open `U`, two morphisms out of the pullback of
 a quasi-coherent `ℱ` on `X` agree as soon as they agree on the pullbacks of the sections of `ℱ`
@@ -259,8 +250,7 @@ over `U`. -/
 theorem chart_pullback_hom_ext {F : X.Modules} [F.IsQuasicoherent] {U : X.Opens}
     (hU : IsAffineOpen U) {N : (AlgebraicGeometry.Proj
       ((schemeSheafGradedAlgebra E hqc).grading U)).Modules}
-    (f g :
-      (Scheme.Modules.pullback ((relativeProj (schemeSheafGradedAlgebra E hqc)).chart U hU)).obj
+    (f g : (Scheme.Modules.pullback ((relativeProj (schemeSheafGradedAlgebra E hqc)).chart U hU)).obj
         ((Scheme.Modules.pullback (relativeProj (schemeSheafGradedAlgebra E hqc)).toBase).obj
           ((Scheme.Modules.pullback (𝟙 X)).obj F)) ⟶ N)
     (hfg : ∀ y : Γ(F, U),
@@ -290,13 +280,8 @@ theorem chart_pullback_hom_ext {F : X.Modules} [F.IsQuasicoherent] {U : X.Opens}
       (Scheme.Modules.pullback ((relativeProj (schemeSheafGradedAlgebra E hqc)).chart U hU)).map
         ((Scheme.Modules.pullbackComp (relativeProj (schemeSheafGradedAlgebra E hqc)).toBase
           (𝟙 X)).inv.app F)
-  have : IsIso κ :=
-    (((Scheme.Modules.pullbackComp ((relativeProj (schemeSheafGradedAlgebra E hqc)).chart U hU)
-        ((relativeProj (schemeSheafGradedAlgebra E hqc)).toBase ≫ 𝟙 X)).app F).symm ≪≫
-      (Scheme.Modules.pullback ((relativeProj (schemeSheafGradedAlgebra E hqc)).chart U hU)).mapIso
-        ((Scheme.Modules.pullbackComp (relativeProj (schemeSheafGradedAlgebra E hqc)).toBase
-          (𝟙 X)).app F).symm).isIso_hom
-  refine (IsIso.epi_of_iso κ).left_cancellation _ _ ?_
+  haveI : IsIso κ := by dsimp only [κ]; infer_instance
+  refine (cancel_epi κ).1 ?_
   refine pullback_hom_ext_of_isAffineOpen _ hU hFU F fun y => ?_
   have hk : κ.val.app (op (((relativeProj (schemeSheafGradedAlgebra E hqc)).chart U hU ≫
       (relativeProj (schemeSheafGradedAlgebra E hqc)).toBase ≫ 𝟙 X) ⁻¹ᵁ U))
@@ -305,9 +290,8 @@ theorem chart_pullback_hom_ext {F : X.Modules} [F.IsQuasicoherent] {U : X.Opens}
         (unitSection (relativeProj (schemeSheafGradedAlgebra E hqc)).toBase _ _
           (unitSection (𝟙 X) F U y)) :=
     (congrArg (((Scheme.Modules.pullback ((relativeProj (schemeSheafGradedAlgebra E hqc)).chart U
-        hU)).map
-          ((Scheme.Modules.pullbackComp (relativeProj (schemeSheafGradedAlgebra E hqc)).toBase
-            (𝟙 X)).inv.app F)).val.app _)
+        hU)).map ((Scheme.Modules.pullbackComp (relativeProj (schemeSheafGradedAlgebra E hqc)).toBase
+          (𝟙 X)).inv.app F)).val.app _)
       (pullbackComp_inv_unitSection _ _ F U y)).trans
       ((unitSection_pullback_map _ _ _ _).trans
         (congrArg _ (pullbackComp_inv_unitSection _ (𝟙 X) F U y)))
@@ -315,7 +299,6 @@ theorem chart_pullback_hom_ext {F : X.Modules} [F.IsQuasicoherent] {U : X.Opens}
     (Eq.trans ?_ ((comp_app_apply κ _ _ _).trans (congrArg _ hk)).symm)
   exact resTop_injective _ (top_le_chart_preimage _ hqc U hU) (hfg y)
 
-omit [E.IsQuasicoherent] in
 /-- **The twisted quotient at a pulled-back pure tensor.** -/
 theorem tensorTwistQuotient_unitSection {U : X.Opens} (m : Γ(E, U)) (ℓ : Γ(L, U)) :
     (tensorTwistQuotient (L := L) hqc).val.app
@@ -343,7 +326,6 @@ theorem tensorTwistQuotient_unitSection {U : X.Opens} (m : Γ(E, U)) (ℓ : Γ(L
   exact congrArg (fun z ↦ Stacks.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection _ _ _
     _ (z ⊗ₜ _)) (tautologicalMap_unitSection E hqc U m)
 
-omit [E.IsQuasicoherent] in
 /-- **The twisted quotient on a chart, at a pulled-back pure tensor.** On the chart of `𝐏(ℰ)`
 over an affine open `U`, the twisted tautological quotient carries the pullback of `m ⊗ ℓ` to the
 pullback of the homogeneous-section value of `m` tensored with the pullback of `ℓ`. -/
@@ -366,8 +348,7 @@ theorem tensorTwistQuotient_chart_apply {U : X.Opens} (hU : IsAffineOpen U) (m :
             L)).inv.val.app (op ⊤)
         (Stacks.SheafOfModules.tensorSectionsAt
           (AlgebraicGeometry.Proj ((schemeSheafGradedAlgebra E hqc).grading U)).sheaf.obj
-          (AlgebraicGeometry.Proj
-            ((schemeSheafGradedAlgebra E hqc).grading U)).ringCatSheaf.property
+          (AlgebraicGeometry.Proj ((schemeSheafGradedAlgebra E hqc).grading U)).ringCatSheaf.property
           (op ⊤) _ _
           (resTop _ (top_le_chart_preimage _ hqc U hU)
             (unitSection ((relativeProj (schemeSheafGradedAlgebra E hqc)).chart U hU)
@@ -430,7 +411,6 @@ variable [(Stacks.SymTwistChart.tensorObj E L).IsQuasicoherent]
       DirectSum.of ((schemeSheafGradedAlgebra E hqc).sectionPieces U) 1
         ((Scheme.Modules.symmetricAlgebraGen X E).val.app (op U) m))
 
-omit [E.IsQuasicoherent] in
 include hc hsurj hdeg in
 /-- **The local factorization of the twisted quotient.** On the chart of `𝐏(ℰ)` over an affine
 open `U` on which `ℓ` generates `ℒ`, and over which `h : 𝐏(ℰ) ⟶ 𝐏(ℰ ⊗ ℒ)` is `Proj` of a graded
@@ -534,39 +514,35 @@ open Stacks.AlgebraicGeometry.RelativeProj Stacks.SymGraded
 inverse of `Stacks.Chow.GenuineChern.bundleTensorHom` is `Proj` of the inverse comparison of the
 graded rings of sections of `Sym(ℰ)` and `Sym(ℰ ⊗ ℒ)` over `W`. -/
 theorem chart_inv_bundleTensorHom (W : Site L) :
-    (relativeProj (schemeSheafGradedAlgebra E (bundlePieces E))).chart W.val.val W.val.property ≫
+    (relativeProj (schemeSheafGradedAlgebra E (bundlePieces E))).chart W.1.1 W.1.2 ≫
         (asIso (bundleTensorHom E L)).inv =
       AlgebraicGeometry.Proj.map
           (chartGradedInv E L (bundlePieces E)
             (bundlePieces (((Stacks.SheafOfModules.Tensor.sheafTensor X.sheaf).obj E).obj L))
-            W.property.some W.val.property)
+            W.2.some W.1.2)
           (Stacks.AlgebraicGeometry.ProjPolynomialSections.irrelevant_le_map_of_graded_section _ _
             (chartGradedInv E L (bundlePieces E)
               (bundlePieces (((Stacks.SheafOfModules.Tensor.sheafTensor X.sheaf).obj E).obj L))
-              W.property.some W.val.property)
+              W.2.some W.1.2)
             (chartGradedHom E L (bundlePieces E)
               (bundlePieces (((Stacks.SheafOfModules.Tensor.sheafTensor X.sheaf).obj E).obj L))
-              W.property.some W.val.property)
+              W.2.some W.1.2)
             (chartGradedInv_hom E L (bundlePieces E)
               (bundlePieces (((Stacks.SheafOfModules.Tensor.sheafTensor X.sheaf).obj E).obj L))
-              W.property.some W.val.property)) ≫
+              W.2.some W.1.2)) ≫
         (relativeProj (schemeSheafGradedAlgebra
           (((Stacks.SheafOfModules.Tensor.sheafTensor X.sheaf).obj E).obj L)
-            (bundlePieces _))).chart W.val.val W.val.property := by
+            (bundlePieces _))).chart W.1.1 W.1.2 := by
   have h1 := Stacks.AlgebraicGeometry.RelativeProjDescent.chart_desc L
     (Stacks.SymProjectiveBundleTwist.chartIso E L)
     (fun h ↦ Stacks.SymProjectiveBundleTwist.chartIso_naturality E L h) W
   have key := chartProjIso_inv_eq_map (bundlePieces E)
-    (bundlePieces
-        (((Stacks.SheafOfModules.Tensor.sheafTensor X.sheaf).obj E).obj
-        L)) W.property.some W.val.property
-  have h2 : (relativeProj (schemeSheafGradedAlgebra E (bundlePieces E))).chart W.val.val
-        W.val.property =
+    (bundlePieces (((Stacks.SheafOfModules.Tensor.sheafTensor X.sheaf).obj E).obj L)) W.2.some W.1.2
+  have h2 : (relativeProj (schemeSheafGradedAlgebra E (bundlePieces E))).chart W.1.1 W.1.2 =
       ((Stacks.SymProjectiveBundleTwist.chartIso E L W).inv ≫
         (relativeProj (schemeSheafGradedAlgebra
           (((Stacks.SheafOfModules.Tensor.sheafTensor X.sheaf).obj E).obj L)
-            (bundlePieces _))).chart W.val.val W.val.property) ≫ (asIso
-                (bundleTensorHom E L)).hom :=
+            (bundlePieces _))).chart W.1.1 W.1.2) ≫ (asIso (bundleTensorHom E L)).hom :=
     ((congrArg (fun k ↦ (Stacks.SymProjectiveBundleTwist.chartIso E L W).inv ≫ k) h1).trans
       (Iso.inv_hom_id_assoc _ _)).symm.trans (Category.assoc _ _ _).symm
   exact ((Iso.comp_inv_eq _).mpr h2).trans (congrArg (fun k ↦ k ≫ _) key)
@@ -623,17 +599,17 @@ theorem nonempty_pullback_inv_bundleTensorHom_iso :
     ((Iso.inv_comp_eq _).mpr (bundleTensorHom_bundleProj E L).symm).trans
       (Category.comp_id _).symm
   have hj : ⨆ W : Site L, ((relativeProj (schemeSheafGradedAlgebra E (bundlePieces E))).chart
-      W.val.val W.val.property).opensRange = ⊤ := by
+      W.1.1 W.1.2).opensRange = ⊤ := by
     simp_rw [Stacks.AlgebraicGeometry.RelativeProjTwistQcoh.opensRange_chart]
     exact Stacks.AlgebraicGeometry.RelativeProjDescent.iSup_preimage_toOpens_eq_top L
-  have : (Stacks.SymTwistChart.tensorObj E L).IsQuasicoherent :=
+  haveI : (Stacks.SymTwistChart.tensorObj E L).IsQuasicoherent :=
     Stacks.SymProjectiveBundleTwist.isQuasicoherent_tensorObj E L
-  have : AlgebraicGeometry.SheafOfModules.IsInvertible
+  haveI : AlgebraicGeometry.SheafOfModules.IsInvertible
       (relativeProj (schemeSheafGradedAlgebra E (bundlePieces E))).scheme.sheaf.obj
       (relativeProj (schemeSheafGradedAlgebra E (bundlePieces E))).scheme.ringCatSheaf.property
       (Stacks.ProjectiveBundleSplitting.tautologicalTwist E (bundlePieces E)) :=
     Stacks.ProjectiveBundleSplitting.isInvertible_tautologicalTwist _ _
-  have : AlgebraicGeometry.SheafOfModules.IsInvertible
+  haveI : AlgebraicGeometry.SheafOfModules.IsInvertible
       (relativeProj (schemeSheafGradedAlgebra E (bundlePieces E))).scheme.sheaf.obj
       (relativeProj (schemeSheafGradedAlgebra E (bundlePieces E))).scheme.ringCatSheaf.property
       ((Scheme.Modules.pullback (relativeProj (schemeSheafGradedAlgebra E
@@ -641,7 +617,7 @@ theorem nonempty_pullback_inv_bundleTensorHom_iso :
     isInvertible_pullback _ L
   obtain ⟨φ, -, -⟩ := @existsUnique_iso_of_pullback _ _ _ _ _ _
     (fun W : Site L ↦ (relativeProj (schemeSheafGradedAlgebra E (bundlePieces E))).chart
-      W.val.val W.val.property) _ hj
+      W.1.1 W.1.2) _ hj
     (twistQuotientPullback (𝟙 X) (isQuasicoherentPieces_of_isQuasicoherent _) (bundlePieces E)
       (asIso (bundleTensorHom E L)).inv hh)
     (epi_twistQuotientPullback (𝟙 X) (isQuasicoherentPieces_of_isQuasicoherent _)
@@ -655,15 +631,12 @@ theorem nonempty_pullback_inv_bundleTensorHom_iso :
       ((Scheme.Modules.pullback (relativeProj (schemeSheafGradedAlgebra E
         (bundlePieces E))).toBase).obj L)))
     (fun W ↦ exists_chart_tensorFactorization (bundlePieces E)
-      (isQuasicoherentPieces_of_isQuasicoherent _) (asIso (bundleTensorHom E L)).inv hh
-      W.val.property
+      (isQuasicoherentPieces_of_isQuasicoherent _) (asIso (bundleTensorHom E L)).inv hh W.1.2
       (chartGradedInv E L (bundlePieces E) (isQuasicoherentPieces_of_isQuasicoherent _)
-        W.property.some W.val.property) _ (chart_inv_bundleTensorHom E L W)
-      (generator L W.property.some)
-      (fun y ↦ ⟨(sectionsEquiv E L W.property.some).symm y,
-        ((LinearEquiv.apply_symm_apply _ y).symm.trans
-          (sectionsEquiv_apply E L W.property.some _))⟩)
-      (fun m ↦ chartGradedInv_symmetricAlgebraGen _ _ W.property.some W.val.property m))
+        W.2.some W.1.2) _ (chart_inv_bundleTensorHom E L W) (generator L W.2.some)
+      (fun y ↦ ⟨(sectionsEquiv E L W.2.some).symm y,
+        ((LinearEquiv.apply_symm_apply _ y).symm.trans (sectionsEquiv_apply E L W.2.some _))⟩)
+      (fun m ↦ chartGradedInv_symmetricAlgebraGen _ _ W.2.some W.1.2 m))
   exact ⟨φ⟩
 
 /-- **Stacks 02NC for projective bundles, with the twists.** There is an isomorphism

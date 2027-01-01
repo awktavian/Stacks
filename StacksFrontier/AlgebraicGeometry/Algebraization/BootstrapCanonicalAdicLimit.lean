@@ -87,7 +87,7 @@ public theorem ne_top_of_eq_closedPoint [IsLocalRing S.A] (hT : S.T = {closedPoi
     S.subset_adicLocus (by rw [hT]; exact rfl)
   intro htop
   rw [PrimeSpectrum.mem_zeroLocus, htop] at hmem
-  exact (closedPoint S.A).asIdeal.ne_top_iff_one.mp (closedPoint S.A).isPrime.ne_top
+  exact (closedPoint S.A).asIdeal.ne_top_iff_one.mp (closedPoint S.A).2.ne_top
     (hmem (Submodule.mem_top (x := (1 : S.A))))
 
 /-- **The first display of the proof of [Stacks, Tag 0EFR], at the completion unit, over an

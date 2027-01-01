@@ -503,7 +503,7 @@ characteristic `p`, the category `CRIS(C/A)` has arbitrary products. -/
 public instance hasProducts_of_charP (S : AffineCrystallineSituation.{u, v}) [CharP S.A S.p] :
     HasProducts.{w} (DividedPowerThickening.{u, v, w} S) := by
   classical
-  refine ⟨fun ι ↦ ⟨fun F ↦ ?_⟩⟩
+  refine fun ι ↦ ⟨fun F ↦ ?_⟩
   let X : ι → DividedPowerThickening.{u, v, w} S := fun i => F.obj (Discrete.mk i)
   have hone (i : ι) : (S.p : (X i).ring) ^ 1 = 0 := by
     rw [pow_one, ← map_natCast (X i).fromBase.toRingHom, CharP.cast_eq_zero S.A S.p, map_zero]

@@ -101,7 +101,7 @@ theorem exists_isIso_homology_of_isDerivedLimitWithProjections
   congr 1
   have h₁ : Pi.lift p ≫ 𝟙 _ = α ≫ a := hα₁
   rw [Category.comp_id] at h₁
-  rw [← Category.assoc, ← h₁, Pi.lift_comp_π]
+  rw [← Category.assoc, ← h₁, Pi.lift_π]
 
 end DerivedCategory
 
@@ -172,7 +172,7 @@ theorem nonempty_isLimit_mapCone_localCohomologyDerived [IsLocalRing A] (I : Ide
   have hun : IsIso (H.map un) := hunit
   let e : idealPowerQuotientTower.{u, u} I M ⋙ Φ ≅ F :=
     Functor.isoWhiskerRight (idealPowerQuotientTowerIso I M) Φ
-  let c := (Cone.postcompose e.hom).obj (Φ.mapCone (idealPowerQuotientCone.{u, u} I M))
+  let c := (Cones.postcompose e.hom).obj (Φ.mapCone (idealPowerQuotientCone.{u, u} I M))
   let ℓ : c.pt ⟶ limit F := H.map un ≫ q
   have hℓ : IsIso ℓ := @IsIso.comp_isIso _ _ _ _ _ _ _ hun hq
   have hlift : limit.lift F c = ℓ := by
@@ -188,13 +188,13 @@ theorem nonempty_isLimit_mapCone_localCohomologyDerived [IsLocalRing A] (I : Ide
     have h2 : c.π.app (op n) = H.map ((localCohomologyDerived A (maximalIdeal A) hm).map
         ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).map
           (ModuleCat.ofHom (I ^ n • ⊤ : Submodule A M).mkQ))) := by
-      change Φ.map ((idealPowerQuotientCone.{u, u} I M).π.app (op n)) ≫ Φ.map (𝟙 _) = _
+      show Φ.map ((idealPowerQuotientCone.{u, u} I M).π.app (op n)) ≫ Φ.map (𝟙 _) = _
       rw [Φ.map_id, Category.comp_id]
       rfl
     exact h2.trans (h3.symm.trans h1.symm)
   have : IsIso (limit.lift F c) := hlift ▸ hℓ
   have : IsIso ((limit.isLimit F).lift c) := this
-  exact ⟨(IsLimit.postcomposeHomEquiv e _).toFun (IsLimit.ofPointIso (t := c) (limit.isLimit F))⟩
+  exact ⟨(IsLimit.postcomposeHomEquiv e _).1 (IsLimit.ofPointIso (t := c) (limit.isLimit F))⟩
 
 /-- **Stacks Tag 0EFR, the limit identification, in the form of a limit cone.** In the bootstrap
 situation of Stacks 0EFU with `A` local, `I`-adically complete and `T = {𝔪}`, for every `i ≤ s`

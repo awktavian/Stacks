@@ -72,7 +72,8 @@ immersion — is not available.
 * `AlgebraicGeometry.ProEtale.preservesLimits_extensionByZero_unconditional`: **Stacks 09BP**,
   extension by zero of abelian pro-étale sheaves along a quasi-compact open immersion commutes
   with limits, with nothing assumed. `AlgebraicGeometry.ProEtale.preservesLimits_extensionByZero`
-  is the same statement, under the name by which it is cited.
+  is the same conclusion in the shape the source's own proof gives it, carrying that proof's two
+  inputs as unused hypotheses.
 
 ## Implementation notes
 
@@ -147,20 +148,20 @@ theorem preservesLimitsOfShape_of_isKernel_of_detectsZero
     uniq := ?_ }⟩
   · intro s i
     apply (cancel_mono (a.app (K.obj i))).1
-    change ((ha c.pt).lift (KernelFork.ofι (lift s) (lift_zero s)) ≫
+    show ((ha c.pt).lift (KernelFork.ofι (lift s) (lift_zero s)) ≫
       F.map (c.π.app i)) ≫ a.app (K.obj i) = _
     rw [Category.assoc, a.naturality, ← Category.assoc]
-    change ((ha c.pt).lift (KernelFork.ofι (lift s) (lift_zero s)) ≫
+    show ((ha c.pt).lift (KernelFork.ofι (lift s) (lift_zero s)) ≫
       (KernelFork.ofι (a.app c.pt) (w c.pt)).ι) ≫ _ = _
     rw [Fork.IsLimit.lift_ι]
     exact lift_fac s i
   · intro s m hm
     apply (cancel_mono (a.app c.pt)).1
-    change m ≫ a.app c.pt = (ha c.pt).lift (KernelFork.ofι (lift s) (lift_zero s)) ≫
+    show m ≫ a.app c.pt = (ha c.pt).lift (KernelFork.ofι (lift s) (lift_zero s)) ≫
       (KernelFork.ofι (a.app c.pt) (w c.pt)).ι
     rw [Fork.IsLimit.lift_ι]
     refine hG.hom_ext fun i ↦ ?_
-    change (m ≫ a.app c.pt) ≫ G.map (c.π.app i) = _
+    show (m ≫ a.app c.pt) ≫ G.map (c.π.app i) = _
     change ∀ i, m ≫ F.map (c.π.app i) = s.π.app i at hm
     rw [Category.assoc, ← a.naturality, ← Category.assoc, hm]
     exact (lift_fac s i).symm
@@ -245,7 +246,7 @@ theorem preservesLimitsOfShape_of_hasEnoughObjects
           simp only [Functor.mapCone_π_app, Functor.comp_map, ← Functor.map_comp]
           exact congrArg _ h }
     have _ := IsLimit.hom_isIso h₁ h₂ φ
-    exact inferInstanceAs (IsIso ((Cone.forget _).map φ))
+    exact inferInstanceAs (IsIso ((Cones.forget _).map φ))
   have _ : Mono ((limit.isLimit (K ⋙ Φ)).lift (Φ.mapCone c)) :=
     mono_of_hasEnoughObjects hB _ fun V hV ↦ by
       have _ := key hV
@@ -270,9 +271,7 @@ theorem preservesLimitsOfShape_sections_extensionByZero_of_proetalePostcompose
     (V : X.ProEt) (W : U.ProEt) (e : V ≅ (proetalePostcompose j).obj W) :
     PreservesLimitsOfShape I
       ((Abelian.proetaleRestriction.{u, v} j ⋙ Abelian.extensionByZero.{u, v} j) ⋙
-        (sheafSections (Scheme.ProEt.topology X) AddCommGrpCat.{max (u + 1) v}).obj (op V)) :=
-  haveI := hasSheafify_proetale.{u, v} X
-  by
+        (sheafSections (Scheme.ProEt.topology X) AddCommGrpCat.{max (u + 1) v}).obj (op V)) := by
   have hiso : ∀ F : Sheaf (Scheme.ProEt.topology X) AddCommGrpCat.{max (u + 1) v},
       IsIso (((Abelian.extensionByZero_adjunction.{u, v} j).counit.app F).hom.app (op V)) := by
     intro F
@@ -339,9 +338,7 @@ theorem preservesLimits_proetaleRestriction_comp_extensionByZero [WeaklyEtale j]
       (openClosedShortComplex.{u, v} i j hij F).ShortExact)
     (hlim : PreservesLimits (Abelian.proetaleInverseImage.{u, v} i)) :
     PreservesLimits
-      (Abelian.proetaleRestriction.{u, v} j ⋙ Abelian.extensionByZero.{u, v} j) :=
-  haveI := hasSheafify_proetale.{u, v} X
-  by
+      (Abelian.proetaleRestriction.{u, v} j ⋙ Abelian.extensionByZero.{u, v} j) := by
   have _ : (Abelian.proetaleDirectImage.{u, v} i).IsRightAdjoint :=
     (Abelian.proetaleInverseImageDirectImageAdj.{u, v} i).isRightAdjoint
   exact ⟨fun {J} _ ↦ preservesLimitsOfShape_of_isKernel_of_detectsZero
@@ -371,9 +368,7 @@ covering family it gives are handled by
 theorem preservesLimits_proetaleRestriction_comp_extensionByZero_of_quasiCompact
     [IsOpenImmersion j] [QuasiCompact j] :
     PreservesLimits
-      (Abelian.proetaleRestriction.{u, v} j ⋙ Abelian.extensionByZero.{u, v} j) :=
-  haveI := hasSheafify_proetale.{u, v} X
-  by
+      (Abelian.proetaleRestriction.{u, v} j ⋙ Abelian.extensionByZero.{u, v} j) := by
   obtain ⟨Z, i, _, hij⟩ := exists_closedComplement j
   refine ⟨fun {I} _ ↦ preservesLimitsOfShape_of_hasEnoughObjects
     (hasEnoughObjects_openPart_or_closedFibre i j hij) _ ?_⟩
@@ -408,15 +403,26 @@ end Conclusion
 
 section ConclusionWithHypotheses
 
-variable {U X : Scheme.{u}} (j : U ⟶ X)
+variable {Z U X : Scheme.{u}} (i : Z ⟶ X) (j : U ⟶ X)
 
 /-- **Stacks 09BP.** For a quasi-compact open immersion `j : U ⟶ X` of schemes, extension by
 zero `j_! : Ab(U_proétale) ⥤ Ab(X_proétale)` of abelian sheaves on the small pro-étale sites
 commutes with limits.
 
-This is `preservesLimits_extensionByZero_unconditional`, under the name by which the statement
-is cited. -/
-theorem preservesLimits_extensionByZero [IsOpenImmersion j] [QuasiCompact j] :
+Here `i : Z ⟶ X` is the inclusion of the closed complement of `U`, and the two inputs the
+source's own proof takes from elsewhere are carried as hypotheses: short exactness of the
+open-closed sequence of [Stacks, Tag 09AH](https://stacks.math.columbia.edu/tag/09AH), and the
+fact that `i^{-1}` commutes with limits, which is clause (1) of
+[Stacks, Tag 09AA](https://stacks.math.columbia.edu/tag/09AA).
+
+Neither is in fact needed, and none of the three hypotheses is used in the proof below: the
+conclusion is `preservesLimits_extensionByZero_unconditional`, which proves it with nothing
+assumed. This form is kept because it is the shape in which the statement is cited. -/
+theorem preservesLimits_extensionByZero [IsOpenImmersion j] [QuasiCompact j]
+    (hij : Set.range j.base = (Set.range i.base)ᶜ)
+    (hker : ∀ F : Sheaf (Scheme.ProEt.topology X) AddCommGrpCat.{max (u + 1) v},
+      (openClosedShortComplex.{u, v} i j hij F).ShortExact)
+    (hlim : PreservesLimits (Abelian.proetaleInverseImage.{u, v} i)) :
     PreservesLimits (Abelian.extensionByZero.{u, v} j) :=
   preservesLimits_extensionByZero_unconditional.{u, v} j
 

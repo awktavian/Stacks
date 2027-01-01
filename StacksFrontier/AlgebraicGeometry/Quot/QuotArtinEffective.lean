@@ -33,10 +33,9 @@ open Deformation.Artin
 theorem exists_pointsMap_truncation_mem (A : FormalBase S)
     (contains : ∀ n, B.Contains (A.truncation n))
     (hA : B.Contains (Spec (.of A.R)))
-    (W : Set (points B S hS ((schemeSpaceFunctor B S hS).obj (baseOver B S hS A hA)).obj))
+    (W : Set (points B S hS ((schemeSpaceFunctor B S hS).obj (baseOver B S hS A hA)).1))
     (hW : IsClosed W) (hne : W.Nonempty) :
-    ∃ y₀, pointsMap B S hS ((schemeSpaceFunctor B S hS).obj
-        (truncationOver B S hS A contains 0)).obj
+    ∃ y₀, pointsMap B S hS ((schemeSpaceFunctor B S hS).obj (truncationOver B S hS A contains 0)).1
       ((schemeSpaceFunctor B S hS).map (restrictionToBase B S hS A hA contains 0)).hom y₀ ∈ W := by
   have : IsLocalRing A.R := A.localRing
   let I := maximalIdeal A.R
@@ -60,15 +59,15 @@ theorem exists_pointsMap_truncation_mem (A : FormalBase S)
         (yoneda.map (restrictionToBase B S hS A hA contains 0)) y₀) =
       (closedPoint A.R : Spec (.of A.R)) := by
     rw [pointsToScheme_pointsMap_yoneda, restrictionToBase_toScheme, hy₀]
-    change PrimeSpectrum.comap (Ideal.Quotient.mk (I ^ (0 + 1))) q = closedPoint A.R
+    show PrimeSpectrum.comap (Ideal.Quotient.mk (I ^ (0 + 1))) q = closedPoint A.R
     ext1
     refine le_antisymm (IsLocalRing.le_maximalIdeal (PrimeSpectrum.comap _ q).isPrime.ne_top) ?_
     intro x hx
-    change Ideal.Quotient.mk (I ^ (0 + 1)) x ∈ q.asIdeal
+    show Ideal.Quotient.mk (I ^ (0 + 1)) x ∈ q.asIdeal
     rw [Ideal.Quotient.eq_zero_iff_mem.mpr (by rwa [zero_add, pow_one])]
     exact q.asIdeal.zero_mem
   have := injective_pointsToScheme B S hS (baseOver B S hS A hA) (himg.trans hw'.symm)
-  change pointsMap B S hS (yoneda.obj (truncationOver B S hS A contains 0))
+  show pointsMap B S hS (yoneda.obj (truncationOver B S hS A contains 0))
     (yoneda.map (restrictionToBase B S hS A hA contains 0)) y₀ ∈ W
   rwa [this]
 
@@ -91,23 +90,23 @@ theorem exists_quotient_of_formal (hsep : IsSeparated B S hS D.f.hom)
     (hA : B.Contains (Spec (.of A.R)))
     (K : ∀ n, D.properlySupportedQuotients (D.testOver ι (truncationOver B S hS A contains n)))
     (hK : ∀ n, D.quotientPullback (D.testHom ι (truncationOverSucc B S hS A contains n))
-      (K (n + 1)).val = (K n).val) :
+      (K (n + 1)).1 = (K n).1) :
     ∃ Kl : D.properlySupportedQuotients (D.testOver ι (baseOver B S hS A hA)),
-      ∀ n, D.quotientPullback (D.testHom ι (restrictionToBase B S hS A hA contains n)) Kl.val =
-        (K n).val := by
+      ∀ n, D.quotientPullback (D.testHom ι (restrictionToBase B S hS A hA contains n)) Kl.1 =
+        (K n).1 := by
   let T := truncationDiagram B S hS A contains
   let c := truncationCocone B S hS A hA contains
   have hT : ∀ n, T.map (homOfLE (n.le_add_right 1)) = truncationOverSucc B S hS A contains n :=
     fun n => Functor.ofSequence_map_homOfLE_succ _ n
   have hK' : ∀ n, D.quotientPullback (D.testHom ι (T.map (homOfLE (n.le_add_right 1))))
-      (K (n + 1)).val = (K n).val := fun n => by rw [hT]; exact hK n
+      (K (n + 1)).1 = (K n).1 := fun n => by rw [hT]; exact hK n
   let D' := D.toCoherentSituation
   let : Category.{u + 1} (CoherentObject D') := D'.categoryData.category
-  let L : ℕ → CoherentObject D' := fun n => D.cohObject _ (K n).val (K n).property
+  let L : ℕ → CoherentObject D' := fun n => D.cohObject _ (K n).1 (K n).2
   let t : ∀ n, CoherentHom (L n) (L (n + 1)) := fun n => D.towerCoherentStep ι (T := T) K hK' n
   let a : ∀ n, (L n).T ⟶ D.testOver ι c.pt := fun n => D.legHom ι c n
   have hta : ∀ n, (t n).base ≫ a (n + 1) = a n := fun n => by
-    change D.testHom ι _ ≫ D.testHom ι _ = D.testHom ι _
+    show D.testHom ι _ ≫ D.testHom ι _ = D.testHom ι _
     rw [← testHom_comp, c.w]
   obtain ⟨x, hx, r, hr, hrb⟩ := D'.exists_realization A contains hA L (fun _ => rfl) t
     (D.testOver ι c.pt) rfl a (fun n => (Category.comp_id _).trans (Category.id_comp _).symm)
@@ -116,7 +115,7 @@ theorem exists_quotient_of_formal (hsep : IsSeparated B S hS D.f.hom)
   change T' = D.testOver ι c.pt at hx
   subst hx
   have hψ' : ∀ n, ∃ ψ : (modulePullback B S hS (D'.relativeMap (D.legHom ι c n))).obj G ≅
-      D.quotientModule _ (K n).val, r n = ⟨D.legHom ι c n, ψ.hom, Iso.isIso_hom _⟩ := by
+      D.quotientModule _ (K n).1, r n = ⟨D.legHom ι c n, ψ.hom, Iso.isIso_hom _⟩ := by
     intro n
     have hb : (r n).base = D.legHom ι c n := (hrb n).trans (Category.comp_id _)
     generalize r n = rn at hb ⊢
@@ -128,7 +127,7 @@ theorem exists_quotient_of_formal (hsep : IsSeparated B S hS D.f.hom)
   obtain ⟨hp, hcl, hpr⟩ := hps
   have hψ : ∀ n, (D.towerCoherentStep ι (T := T) K hK' n).comp
       (⟨D.legHom ι c (n + 1), (ψ (n + 1)).hom, Iso.isIso_hom _⟩ :
-        CoherentHom (D.cohObject _ (K (n + 1)).val (K (n + 1)).property)
+        CoherentHom (D.cohObject _ (K (n + 1)).1 (K (n + 1)).2)
           (D.toCoherentSituation.objectOf _ G hq hfp hfl
             ⟨D.isLocallyOfFiniteType_projection _, hcl, hpr⟩)) =
       ⟨D.legHom ι c n, (ψ n).hom, Iso.isIso_hom _⟩ := fun n => by
@@ -160,7 +159,7 @@ end QuotSituation
 section OverBase
 
 variable (X : AlgebraicSpaces B S hS) (f : X ⟶ schemeSpace (BigFppfOver.terminalObj B S hS))
-  (hf : IsFinitePresentation B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
+  (hf : IsFinitePresentation B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
   (hF : F.IsQuasicoherentOnSite)
 
 /-- **Stacks 0CZW, axiom [4]: formal objects of `Quot_{F/X/S}` are effective.** For `f`

@@ -191,7 +191,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The ring-level composition law in inverse-image form is, on underlying sheaves of sets, the
 geometric one, at every sheaf of commutative rings. -/
 theorem forgetRing_map_compInverseImageRingIso_hom (a : W ⟶ Y) (b : Y ⟶ Z)
-    (G : Sheaf (SmallEtale.topology B S hS Z.obj) CommRingCat.{u}) :
+    (G : Sheaf (SmallEtale.topology B S hS Z.1) CommRingCat.{u}) :
     (smallEtaleRingedTopos B S hS W).forgetRing.map
         ((smallEtaleRingedToposHom_compInverseImageRingIso B S hS a b).hom.app G) =
       (smallEtaleRingedToposHom_compInverseImageIso B S hS a b).hom.app
@@ -225,7 +225,7 @@ theorem spacesBaseChange_comp_inv_projection (a : W ⟶ Y) (b : Y ⟶ Z) (U : Sp
 into the base change along `a ≫ b` that the cartesian square of Stacks 03G2, part (1) assigns to
 a lift `q` of the image point, carried along the composition isomorphism of Stacks 03G2,
 part (2), is the lift obtained in two steps: first along `b`, then along `a`. -/
-theorem spacesBaseChangeFiberIso_inv_comp (a : W ⟶ Y) (b : Y ⟶ Z) (w : GeometricPoint B S hS W.obj)
+theorem spacesBaseChangeFiberIso_inv_comp (a : W ⟶ Y) (b : Y ⟶ Z) (w : GeometricPoint B S hS W.1)
     (U : SpacesEtale B S hS Z)
     (q : (spacesEtaleSitePoint (geometricPointMap (a ≫ b).hom w)).fiber.obj U) :
     (spacesEtaleSitePoint w).fiber.map ((spacesBaseChange_comp B S hS a b).inv.app U)
@@ -241,7 +241,7 @@ theorem spacesBaseChangeFiberIso_inv_comp (a : W ⟶ Y) (b : Y ⟶ Z) (w : Geome
     have hrq : (spacesBaseChangeFiberIso B S hS (a ≫ b) w).hom.app U r = q :=
       ((spacesBaseChangeFiberIso B S hS (a ≫ b) w).app U).inv_hom_id_apply q
     refine Eq.trans (Subtype.ext ?_) hrq
-    exact congrArg (fun k => k.hom.app (Opposite.op w.val.siteObject) r.val)
+    exact congrArg (fun k => k.hom.app (Opposite.op w.val.siteObject) r.1)
       (spacesBaseChange_comp_inv_projection B S hS a b U)
   rw [← hq, Iso.hom_inv_id_app_apply]
   exact (((spacesBaseChangeFiberIso B S hS a w).app _).hom_inv_id_apply t).symm
@@ -256,20 +256,20 @@ theorem pushforwardRing_comp_of_forgetRing (a : W ⟶ Y) (b : Y ⟶ Z)
     (γ : (smallEtaleRingedToposHom B S hS (a ≫ b)).toToposHom.pushforwardRing ⟶
       (smallEtaleRingedToposHom B S hS a).toToposHom.pushforwardRing ⋙
         (smallEtaleRingedToposHom B S hS b).toToposHom.pushforwardRing)
-    (hγ : ∀ G : Sheaf (SmallEtale.topology B S hS W.obj) CommRingCat.{u},
+    (hγ : ∀ G : Sheaf (SmallEtale.topology B S hS W.1) CommRingCat.{u},
       (smallEtaleRingedTopos B S hS Z).forgetRing.map (γ.app G) =
         (smallToposMorphismTypeU_comp B S hS a b).inv.app
           ((smallEtaleRingedTopos B S hS W).forgetRing.obj G))
     (H : Sheaf (SpacesEtale.topology B S hS W) CommRingCat.{u}) :
     γ.app (((comparisonFunctor B S hS W).sheafPushforwardContinuous CommRingCat.{u}
-          (SmallEtale.topology B S hS W.obj) (SpacesEtale.topology B S hS W)).obj H) ≫
+          (SmallEtale.topology B S hS W.1) (SpacesEtale.topology B S hS W)).obj H) ≫
         (smallEtaleRingedToposHom B S hS b).toToposHom.pushforwardRing.map
           ((smallEtaleRingedToposHom_pushforwardRing B S hS a).hom.app H) ≫
         (smallEtaleRingedToposHom_pushforwardRing B S hS b).hom.app
           (((spacesBaseChange B S hS a).functor.sheafPushforwardContinuous CommRingCat.{u}
             (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS W)).obj H) ≫
         ((comparisonFunctor B S hS Z).sheafPushforwardContinuous CommRingCat.{u}
-            (SmallEtale.topology B S hS Z.obj) (SpacesEtale.topology B S hS Z)).map
+            (SmallEtale.topology B S hS Z.1) (SpacesEtale.topology B S hS Z)).map
           ((Functor.sheafPushforwardContinuousComp' (spacesBaseChange_comp B S hS a b)
             CommRingCat.{u} (SpacesEtale.topology B S hS Z) (SpacesEtale.topology B S hS Y)
             (SpacesEtale.topology B S hS W)).hom.app H) =
@@ -296,7 +296,7 @@ comparison of `a` at `w`, followed by the comparison of `b` at `a ∘ w`, across
 isomorphism of base changes of Stacks 03G2, part (2).  On projections this is
 `AlgebraicGeometry.Space.spacesBaseChangeFiberIso_inv_comp`. -/
 theorem spacesBaseChangeSkyscraperRingIso_comp (a : W ⟶ Y) (b : Y ⟶ Z)
-    (w : GeometricPoint B S hS W.obj) (M : CommRingCat.{u}) :
+    (w : GeometricPoint B S hS W.1) (M : CommRingCat.{u}) :
     ((spacesBaseChange B S hS b).functor.sheafPushforwardContinuous CommRingCat.{u}
           (SpacesEtale.topology B S hS Z) (SpacesEtale.topology B S hS Y)).map
         ((spacesBaseChangeSkyscraperRingIso B S hS a w).hom.app M) ≫
@@ -332,24 +332,24 @@ theorem spacesBaseChangeSkyscraperRingIso_comp (a : W ⟶ Y) (b : Y ⟶ Z)
 /-- The small étale skyscraper comparison of Stacks 03G8 is the ring-level direct-image comparison
 at the spaces-étale skyscraper followed by the restriction of the base-change skyscraper
 comparison: four of its six factors are identities. -/
-theorem smallEtaleSkyscraperRingIso_hom_app_eq (a : W ⟶ Y) (w : GeometricPoint B S hS W.obj)
+theorem smallEtaleSkyscraperRingIso_hom_app_eq (a : W ⟶ Y) (w : GeometricPoint B S hS W.1)
     (M : CommRingCat.{u}) :
     (smallEtaleSkyscraperRingIso B S hS a w).hom.app M =
       (smallEtaleRingedToposHom_pushforwardRing B S hS a).hom.app
           ((spacesEtaleSitePoint w).skyscraperSheafFunctor.obj M) ≫
         ((comparisonFunctor B S hS Y).sheafPushforwardContinuous CommRingCat.{u}
-            (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y)).map
+            (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y)).map
           ((spacesBaseChangeSkyscraperRingIso B S hS a w).hom.app M) := by
   have h0 : (smallEtaleSkyscraperRingIso B S hS a w).hom.app M =
       (smallEtaleRingedToposHom B S hS a).toToposHom.pushforwardRing.map
-            (𝟙 (((etaleSitePoint B S hS W.obj w W.property).skyscraperSheafFunctor
+            (𝟙 (((etaleSitePoint B S hS W.1 w W.2).skyscraperSheafFunctor
               (A := CommRingCat.{u})).obj M)) ≫
           𝟙 _ ≫
           (smallEtaleRingedToposHom_pushforwardRing B S hS a).hom.app
             ((spacesEtaleSitePoint w).skyscraperSheafFunctor.obj M) ≫
           𝟙 _ ≫
           ((comparisonFunctor B S hS Y).sheafPushforwardContinuous CommRingCat.{u}
-              (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y)).map
+              (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y)).map
             ((spacesBaseChangeSkyscraperRingIso B S hS a w).hom.app M) ≫ 𝟙 _ := rfl
   rw [h0, CategoryTheory.Functor.map_id, Category.id_comp, Category.id_comp,
     Category.id_comp, Category.comp_id]
@@ -361,16 +361,16 @@ the comparison `γ : (a ≫ b)_* ⟶ a_* ⋙ b_*` (any one that is the inverse o
 composition law on underlying sheaves of sets), followed by the direct image along `b` of the
 comparison of `a` at `w` and the comparison of `b` at `a ∘ w`. -/
 theorem smallEtaleSkyscraperRingIso_comp_of_forgetRing (a : W ⟶ Y) (b : Y ⟶ Z)
-    (w : GeometricPoint B S hS W.obj)
+    (w : GeometricPoint B S hS W.1)
     (γ : (smallEtaleRingedToposHom B S hS (a ≫ b)).toToposHom.pushforwardRing ⟶
       (smallEtaleRingedToposHom B S hS a).toToposHom.pushforwardRing ⋙
         (smallEtaleRingedToposHom B S hS b).toToposHom.pushforwardRing)
-    (hγ : ∀ G : Sheaf (SmallEtale.topology B S hS W.obj) CommRingCat.{u},
+    (hγ : ∀ G : Sheaf (SmallEtale.topology B S hS W.1) CommRingCat.{u},
       (smallEtaleRingedTopos B S hS Z).forgetRing.map (γ.app G) =
         (smallToposMorphismTypeU_comp B S hS a b).inv.app
           ((smallEtaleRingedTopos B S hS W).forgetRing.obj G))
     (M : CommRingCat.{u}) :
-    γ.app ((etaleSitePoint B S hS W.obj w W.property).skyscraperSheafFunctor.obj M) ≫
+    γ.app ((etaleSitePoint B S hS W.1 w W.2).skyscraperSheafFunctor.obj M) ≫
         (smallEtaleRingedToposHom B S hS b).toToposHom.pushforwardRing.map
           ((smallEtaleSkyscraperRingIso B S hS a w).hom.app M) ≫
         (smallEtaleSkyscraperRingIso B S hS b (geometricPointMap a.hom w)).hom.app M =
@@ -394,11 +394,11 @@ theorem smallEtaleSkyscraperRingIso_comp_of_forgetRing (a : W ⟶ Y) (b : Y ⟶ 
   refine Eq.trans ?_ (Category.assoc _ _ _).symm
   refine congrArg (_ ≫ ·) ?_
   refine (((comparisonFunctor B S hS Z).sheafPushforwardContinuous CommRingCat.{u}
-    (SmallEtale.topology B S hS Z.obj) (SpacesEtale.topology B S hS Z)).map_comp _ _).symm.trans ?_
+    (SmallEtale.topology B S hS Z.1) (SpacesEtale.topology B S hS Z)).map_comp _ _).symm.trans ?_
   exact (congrArg ((comparisonFunctor B S hS Z).sheafPushforwardContinuous CommRingCat.{u}
-    (SmallEtale.topology B S hS Z.obj) (SpacesEtale.topology B S hS Z)).map hE).trans
+    (SmallEtale.topology B S hS Z.1) (SpacesEtale.topology B S hS Z)).map hE).trans
       (((comparisonFunctor B S hS Z).sheafPushforwardContinuous CommRingCat.{u}
-        (SmallEtale.topology B S hS Z.obj) (SpacesEtale.topology B S hS Z)).map_comp _ _)
+        (SmallEtale.topology B S hS Z.1) (SpacesEtale.topology B S hS Z)).map_comp _ _)
 
 /-- **The conjugate of the ring-level composition law in inverse-image form.**  Conjugating
 `AlgebraicGeometry.Space.smallEtaleRingedToposHom_compInverseImageRingIso` across the ring-level
@@ -406,7 +406,7 @@ adjunctions gives a comparison `(a ≫ b)_* ⟶ a_* ⋙ b_*` of direct images of
 commutative rings which, on underlying sheaves of sets, is the inverse of the geometric
 composition law `AlgebraicGeometry.Space.smallToposMorphismTypeU_comp`. -/
 theorem forgetRing_map_conjugateEquiv_compInverseImageRingIso (a : W ⟶ Y) (b : Y ⟶ Z)
-    (G : Sheaf (SmallEtale.topology B S hS W.obj) CommRingCat.{u}) :
+    (G : Sheaf (SmallEtale.topology B S hS W.1) CommRingCat.{u}) :
     (smallEtaleRingedTopos B S hS Z).forgetRing.map
         ((conjugateEquiv (smallEtaleRingedToposHom B S hS (a ≫ b)).toToposHom.ringAdjunction
           ((smallEtaleRingedToposHom B S hS b).toToposHom.ringAdjunction.comp
@@ -428,22 +428,20 @@ is the fibre comparison of `a ≫ b` at `w`.
 
 The image point `b ∘ (a ∘ w)` is `(a ≫ b) ∘ w` by definition, so no transport is needed. -/
 theorem smallEtaleInverseImageFiberRingIso_comp (a : W ⟶ Y) (b : Y ⟶ Z)
-    (w : GeometricPoint B S hS W.obj) (F : Sheaf (SmallEtale.topology B S hS Z.obj)
-        CommRingCat.{u}) :
+    (w : GeometricPoint B S hS W.1) (F : Sheaf (SmallEtale.topology B S hS Z.1) CommRingCat.{u}) :
     (smallEtaleInverseImageFiberRingIso B S hS b (geometricPointMap a.hom w)).hom.app F ≫
         (smallEtaleInverseImageFiberRingIso B S hS a w).hom.app
           ((smallEtaleInverseImageRing B S hS b).obj F) ≫
-        ((etaleSitePoint B S hS W.obj w W.property).sheafFiber (A := CommRingCat.{u})).map
+        ((etaleSitePoint B S hS W.1 w W.2).sheafFiber (A := CommRingCat.{u})).map
           ((smallEtaleRingedToposHom_compInverseImageRingIso B S hS a b).hom.app F) =
       (smallEtaleInverseImageFiberRingIso B S hS (a ≫ b) w).hom.app F :=
   conjugateIsoEquiv_symm_comp_of_rightAdjoint
     (smallEtaleRingedToposHom B S hS a).toToposHom.ringAdjunction
     (smallEtaleRingedToposHom B S hS b).toToposHom.ringAdjunction
     (smallEtaleRingedToposHom B S hS (a ≫ b)).toToposHom.ringAdjunction
-    (etaleSitePoint B S hS W.obj w W.property).skyscraperSheafAdjunction
-    (etaleSitePoint B S hS Y.obj (geometricPointMap a.hom w) Y.property).skyscraperSheafAdjunction
-    (etaleSitePoint B S hS Z.obj (geometricPointMap (a ≫ b).hom w)
-        Z.property).skyscraperSheafAdjunction
+    (etaleSitePoint B S hS W.1 w W.2).skyscraperSheafAdjunction
+    (etaleSitePoint B S hS Y.1 (geometricPointMap a.hom w) Y.2).skyscraperSheafAdjunction
+    (etaleSitePoint B S hS Z.1 (geometricPointMap (a ≫ b).hom w) Z.2).skyscraperSheafAdjunction
     (smallEtaleSkyscraperRingIso B S hS a w)
     (smallEtaleSkyscraperRingIso B S hS b (geometricPointMap a.hom w))
     (smallEtaleSkyscraperRingIso B S hS (a ≫ b) w)

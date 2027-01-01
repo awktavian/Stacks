@@ -145,7 +145,7 @@ theorem top_le_sheafSubmoduleComap_homOfLE :
         (subComap A A') := by
   refine SheafOfModules.Submodule.le_iff.mpr ?_
   intro U x _
-  exact x.property
+  exact x.2
 
 /-- `A` maps to the preimage of `A` along the inclusion of `A'`. -/
 def subComapInv :
@@ -248,7 +248,7 @@ theorem cokernelIsoOfEq_inv_comp_cokernel_map :
         cokernel.map (C := X.Modules)
           (layerIncl J M n ≫ subIota (idealPowerMultiple J n M))
           (subIota (idealPowerMultiple J n M)) (layerIncl J M n) (𝟙 M)
-          (Category.comp_id (obj := X.Modules) _).symm =
+          (Category.comp_id (obj := X.Modules) _) =
       idealPowerQuotientDrop J (Nat.le_succ n) M := by
   have : Epi (cokernel.π (C := X.Modules) (idealPowerMultiple J (n + 1) M).ι) :=
     epi_cokernel_π_submodule_ι _
@@ -311,8 +311,9 @@ def idealPowerLayerPushforwardIso :
     epi_subComapHom
       (Stacks.AlgebraicGeometry.IdealPower.idealPowerMultiple_antitone J M (Nat.le_succ n))
   (idealPowerLayerKernelIso J M n).symm ≪≫
-    (cokernelEpiComp (C := X.Modules) (layerIncl J M n)
-      (subComapHom (idealPowerMultiple J (n + 1) M) (idealPowerMultiple J n M))).symm ≪≫
+    (cokernelEpiComp (C := X.Modules)
+      (subComapHom (idealPowerMultiple J (n + 1) M) (idealPowerMultiple J n M))
+      (layerIncl J M n)).symm ≪≫
     cokernelIsoOfEq (C := X.Modules) (subComapHom_comp_homOfLE
       (Stacks.AlgebraicGeometry.IdealPower.idealPowerMultiple_antitone J M (Nat.le_succ n))) ≪≫
     eqToIso (idealPowerQuotient_one_eq J M n).symm ≪≫

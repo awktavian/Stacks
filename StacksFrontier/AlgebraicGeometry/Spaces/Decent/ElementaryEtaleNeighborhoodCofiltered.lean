@@ -108,18 +108,18 @@ section ResidueFieldLift
 /-- The point of `P` determined by a lift to `P` of the residue-field point of `V`. -/
 def liftedPoint (V : ElementaryEtaleNeighborhood B S hS X hX x) (P : BigFppfOver B S hS)
     (m : residueFieldObject B S hS V.scheme V.point V.residueField_contained ⟶ P) :
-    P.left.obj :=
-  m.left.hom (IsLocalRing.closedPoint (V.scheme.left.obj.residueField V.point))
+    P.left.1 :=
+  m.left.1 (IsLocalRing.closedPoint (V.scheme.left.1.residueField V.point))
 
 /-- The lifted point lies above the distinguished point of `V`. -/
 theorem map_liftedPoint (V : ElementaryEtaleNeighborhood B S hS X hX x)
     (P : BigFppfOver B S hS) (q : P ⟶ V.scheme)
     (m : residueFieldObject B S hS V.scheme V.point V.residueField_contained ⟶ P)
     (hm : m ≫ q = residueFieldMap B S hS V.scheme V.point V.residueField_contained) :
-    q.left.hom (liftedPoint B S hS X hX x V P m) = V.point := by
+    q.left.1 (liftedPoint B S hS X hX x V P m) = V.point := by
   have h := congrArg
     (fun k : residueFieldObject B S hS V.scheme V.point V.residueField_contained ⟶ V.scheme ↦
-      k.left.hom (IsLocalRing.closedPoint (V.scheme.left.obj.residueField V.point))) hm
+      k.left.1 (IsLocalRing.closedPoint (V.scheme.left.1.residueField V.point))) hm
   exact h.trans (Scheme.fromSpecResidueField_apply _ _)
 
 /-- The homomorphism of residue fields which the étale morphism induces at the lifted point. -/
@@ -127,11 +127,11 @@ def liftedResidueFieldHom (V : ElementaryEtaleNeighborhood B S hS X hX x)
     (P : BigFppfOver B S hS) (q : P ⟶ V.scheme)
     (m : residueFieldObject B S hS V.scheme V.point V.residueField_contained ⟶ P)
     (hm : m ≫ q = residueFieldMap B S hS V.scheme V.point V.residueField_contained) :
-    CommRingCat.of (V.scheme.left.obj.residueField V.point) ⟶
-      CommRingCat.of (P.left.obj.residueField (liftedPoint B S hS X hX x V P m)) :=
-  (V.scheme.left.obj.residueFieldCongr
+    CommRingCat.of (V.scheme.left.1.residueField V.point) ⟶
+      CommRingCat.of (P.left.1.residueField (liftedPoint B S hS X hX x V P m)) :=
+  (V.scheme.left.1.residueFieldCongr
       (map_liftedPoint B S hS X hX x V P q m hm)).inv ≫
-    q.left.hom.residueFieldMap (liftedPoint B S hS X hX x V P m)
+    q.left.1.residueFieldMap (liftedPoint B S hS X hX x V P m)
 
 /-- The residue-field homomorphism at the lifted point fits in the square of field spectra over
 the scheme of `V`. -/
@@ -140,32 +140,32 @@ theorem specMap_liftedResidueFieldHom (V : ElementaryEtaleNeighborhood B S hS X 
     (m : residueFieldObject B S hS V.scheme V.point V.residueField_contained ⟶ P)
     (hm : m ≫ q = residueFieldMap B S hS V.scheme V.point V.residueField_contained) :
     Spec.map (liftedResidueFieldHom B S hS X hX x V P q m hm) ≫
-        V.scheme.left.obj.fromSpecResidueField V.point =
-      P.left.obj.fromSpecResidueField (liftedPoint B S hS X hX x V P m) ≫ q.left.hom := by
+        V.scheme.left.1.fromSpecResidueField V.point =
+      P.left.1.fromSpecResidueField (liftedPoint B S hS X hX x V P m) ≫ q.left.1 := by
   have hqu := map_liftedPoint B S hS X hX x V P q m hm
-  have hCongr : Spec.map (V.scheme.left.obj.residueFieldCongr hqu).inv ≫
-      V.scheme.left.obj.fromSpecResidueField V.point =
-      V.scheme.left.obj.fromSpecResidueField (q.left.hom (liftedPoint B S hS X hX x V P m)) := by
+  have hCongr : Spec.map (V.scheme.left.1.residueFieldCongr hqu).inv ≫
+      V.scheme.left.1.fromSpecResidueField V.point =
+      V.scheme.left.1.fromSpecResidueField (q.left.1 (liftedPoint B S hS X hX x V P m)) := by
     have h := Scheme.residueFieldCongr_fromSpecResidueField hqu
     calc
-      Spec.map (V.scheme.left.obj.residueFieldCongr hqu).inv ≫
-          V.scheme.left.obj.fromSpecResidueField V.point =
-          Spec.map (V.scheme.left.obj.residueFieldCongr hqu).inv ≫
-            (Spec.map (V.scheme.left.obj.residueFieldCongr hqu).hom ≫
-              V.scheme.left.obj.fromSpecResidueField
-                (q.left.hom (liftedPoint B S hS X hX x V P m))) := by rw [← h]
-      _ = (Spec.map (V.scheme.left.obj.residueFieldCongr hqu).inv ≫
-            Spec.map (V.scheme.left.obj.residueFieldCongr hqu).hom) ≫
-            V.scheme.left.obj.fromSpecResidueField
-              (q.left.hom (liftedPoint B S hS X hX x V P m)) := by rw [Category.assoc]
-      _ = V.scheme.left.obj.fromSpecResidueField
-            (q.left.hom (liftedPoint B S hS X hX x V P m)) := by simp
+      Spec.map (V.scheme.left.1.residueFieldCongr hqu).inv ≫
+          V.scheme.left.1.fromSpecResidueField V.point =
+          Spec.map (V.scheme.left.1.residueFieldCongr hqu).inv ≫
+            (Spec.map (V.scheme.left.1.residueFieldCongr hqu).hom ≫
+              V.scheme.left.1.fromSpecResidueField
+                (q.left.1 (liftedPoint B S hS X hX x V P m))) := by rw [← h]
+      _ = (Spec.map (V.scheme.left.1.residueFieldCongr hqu).inv ≫
+            Spec.map (V.scheme.left.1.residueFieldCongr hqu).hom) ≫
+            V.scheme.left.1.fromSpecResidueField
+              (q.left.1 (liftedPoint B S hS X hX x V P m)) := by rw [Category.assoc]
+      _ = V.scheme.left.1.fromSpecResidueField
+            (q.left.1 (liftedPoint B S hS X hX x V P m)) := by simp
   have hmap : Spec.map (liftedResidueFieldHom B S hS X hX x V P q m hm) =
-      Spec.map (q.left.hom.residueFieldMap (liftedPoint B S hS X hX x V P m)) ≫
-        Spec.map (V.scheme.left.obj.residueFieldCongr hqu).inv := by
+      Spec.map (q.left.1.residueFieldMap (liftedPoint B S hS X hX x V P m)) ≫
+        Spec.map (V.scheme.left.1.residueFieldCongr hqu).inv := by
     rw [liftedResidueFieldHom, ← Spec.map_comp]
   rw [hmap, Category.assoc, hCongr]
-  exact Scheme.Hom.SpecMap_residueFieldMap_fromSpecResidueField (f := q.left.hom)
+  exact Scheme.Hom.SpecMap_residueFieldMap_fromSpecResidueField (f := q.left.1)
     (liftedPoint B S hS X hX x V P m)
 
 /-- The morphism of schemes underlying a lift of the residue-field point factors the canonical
@@ -174,10 +174,10 @@ theorem left_comp_liftedPoint (V : ElementaryEtaleNeighborhood B S hS X hX x)
     (P : BigFppfOver B S hS) (q : P ⟶ V.scheme)
     (m : residueFieldObject B S hS V.scheme V.point V.residueField_contained ⟶ P)
     (hm : m ≫ q = residueFieldMap B S hS V.scheme V.point V.residueField_contained) :
-    m.left.hom ≫ q.left.hom = V.scheme.left.obj.fromSpecResidueField V.point :=
+    m.left.1 ≫ q.left.1 = V.scheme.left.1.fromSpecResidueField V.point :=
   congrArg
     (fun k : residueFieldObject B S hS V.scheme V.point V.residueField_contained ⟶ V.scheme ↦
-      k.left.hom) hm
+      k.left.1) hm
 
 /-- **The residue field is unchanged.** The homomorphism of residue fields at the lifted point is
 an isomorphism: the lift splits it, and a homomorphism of fields is injective. -/
@@ -186,22 +186,22 @@ theorem isIso_liftedResidueFieldHom (V : ElementaryEtaleNeighborhood B S hS X hX
     (m : residueFieldObject B S hS V.scheme V.point V.residueField_contained ⟶ P)
     (hm : m ≫ q = residueFieldMap B S hS V.scheme V.point V.residueField_contained) :
     IsIso (liftedResidueFieldHom B S hS X hX x V P q m hm) := by
-  obtain ⟨φ, hφ⟩ : ∃ φ : Spec (.of (V.scheme.left.obj.residueField V.point)) ⟶
-      Spec (.of (P.left.obj.residueField (liftedPoint B S hS X hX x V P m))),
-      φ ≫ P.left.obj.fromSpecResidueField (liftedPoint B S hS X hX x V P m) = m.left.hom := by
+  obtain ⟨φ, hφ⟩ : ∃ φ : Spec (.of (V.scheme.left.1.residueField V.point)) ⟶
+      Spec (.of (P.left.1.residueField (liftedPoint B S hS X hX x V P m))),
+      φ ≫ P.left.1.fromSpecResidueField (liftedPoint B S hS X hX x V P m) = m.left.1 := by
     obtain ⟨φ, hφ, -⟩ := _root_.AlgebraicGeometry.FieldValuedPoint.canonical_isSmallest
-      (X := P.left.obj) (liftedPoint B S hS X hX x V P m)
-      ⟨V.scheme.left.obj.residueField V.point, m.left.hom⟩
+      (X := P.left.1) (liftedPoint B S hS X hX x V P m)
+      ⟨V.scheme.left.1.residueField V.point, m.left.1⟩
       (Scheme.fromSpecResidueField_apply _ _).symm
     exact ⟨φ, hφ⟩
   have hsmall := _root_.AlgebraicGeometry.FieldValuedPoint.canonical_isSmallest
-    (X := V.scheme.left.obj) V.point
-    (_root_.AlgebraicGeometry.FieldValuedPoint.canonical V.scheme.left.obj V.point) rfl
+    (X := V.scheme.left.1) V.point
+    (_root_.AlgebraicGeometry.FieldValuedPoint.canonical V.scheme.left.1 V.point) rfl
   have hone : φ ≫ Spec.map (liftedResidueFieldHom B S hS X hX x V P q m hm) = 𝟙 _ := by
     refine hsmall.unique ?_ (Category.id_comp _)
-    change (φ ≫ Spec.map (liftedResidueFieldHom B S hS X hX x V P q m hm)) ≫
-      V.scheme.left.obj.fromSpecResidueField V.point =
-      V.scheme.left.obj.fromSpecResidueField V.point
+    show (φ ≫ Spec.map (liftedResidueFieldHom B S hS X hX x V P q m hm)) ≫
+      V.scheme.left.1.fromSpecResidueField V.point =
+      V.scheme.left.1.fromSpecResidueField V.point
     rw [Category.assoc, specMap_liftedResidueFieldHom B S hS X hX x V P q m hm,
       ← Category.assoc, hφ]
     exact left_comp_liftedPoint B S hS X hX x V P q m hm
@@ -213,8 +213,8 @@ theorem isIso_liftedResidueFieldHom (V : ElementaryEtaleNeighborhood B S hS X hX
   have hαψ : Spec.preimage φ ≫ liftedResidueFieldHom B S hS X hX x V P q m hm = 𝟙 _ := by
     ext z
     apply hinj
-    exact congrArg (fun k : CommRingCat.of (V.scheme.left.obj.residueField V.point) ⟶
-      CommRingCat.of (V.scheme.left.obj.residueField V.point) ↦
+    exact congrArg (fun k : CommRingCat.of (V.scheme.left.1.residueField V.point) ⟶
+      CommRingCat.of (V.scheme.left.1.residueField V.point) ↦
         k.hom ((Spec.preimage φ).hom z)) hψα
   exact ⟨Spec.preimage φ, hψα, hαψ⟩
 
@@ -223,10 +223,10 @@ theorem contains_liftedResidueField (V : ElementaryEtaleNeighborhood B S hS X hX
     (P : BigFppfOver B S hS) (q : P ⟶ V.scheme)
     (m : residueFieldObject B S hS V.scheme V.point V.residueField_contained ⟶ P)
     (hm : m ≫ q = residueFieldMap B S hS V.scheme V.point V.residueField_contained) :
-    B.Contains (Spec (.of (P.left.obj.residueField (liftedPoint B S hS X hX x V P m)))) := by
+    B.Contains (Spec (.of (P.left.1.residueField (liftedPoint B S hS X hX x V P m)))) := by
   have := isIso_liftedResidueFieldHom B S hS X hX x V P q m hm
   have : IsIso (Spec.map (liftedResidueFieldHom B S hS X hX x V P q m hm)) := inferInstance
-  change (Spec (.of (P.left.obj.residueField (liftedPoint B S hS X hX x V P m)))).size < B.cutoff
+  show (Spec (.of (P.left.1.residueField (liftedPoint B S hS X hX x V P m)))).size < B.cutoff
   rw [Scheme.size_congr (asIso (Spec.map (liftedResidueFieldHom B S hS X hX x V P q m hm)))]
   exact V.residueField_contained
 
@@ -252,7 +252,7 @@ theorem isIso_liftedResidueFieldObjectMap (V : ElementaryEtaleNeighborhood B S h
   have := isIso_liftedResidueFieldHom B S hS X hX x V P q m hm
   have : IsIso ((BigFppfOver.toScheme B S hS).map
       (liftedResidueFieldObjectMap B S hS X hX x V P q m hm)) := by
-    change IsIso (Spec.map (liftedResidueFieldHom B S hS X hX x V P q m hm))
+    show IsIso (Spec.map (liftedResidueFieldHom B S hS X hX x V P q m hm))
     infer_instance
   exact isIso_of_reflects_iso _ (BigFppfOver.toScheme B S hS)
 
@@ -345,13 +345,13 @@ theorem map_liftedPoint_comp (V W : ElementaryEtaleNeighborhood B S hS X hX x)
     (g : residueFieldObject B S hS V.scheme V.point V.residueField_contained ⟶
       residueFieldObject B S hS W.scheme W.point W.residueField_contained)
     (h : m ≫ r = g ≫ residueFieldMap B S hS W.scheme W.point W.residueField_contained) :
-    r.left.hom (liftedPoint B S hS X hX x V P m) = W.point := by
+    r.left.1 (liftedPoint B S hS X hX x V P m) = W.point := by
   have h' := congrArg
     (fun k : residueFieldObject B S hS V.scheme V.point V.residueField_contained ⟶ W.scheme ↦
-      k.left.hom (IsLocalRing.closedPoint (V.scheme.left.obj.residueField V.point))) h
+      k.left.1 (IsLocalRing.closedPoint (V.scheme.left.1.residueField V.point))) h
   refine h'.trans ?_
   exact Scheme.fromSpecResidueField_apply W.point
-    (g.left.hom (IsLocalRing.closedPoint (V.scheme.left.obj.residueField V.point)))
+    (g.left.1 (IsLocalRing.closedPoint (V.scheme.left.1.residueField V.point)))
 
 end ResidueFieldLift
 
@@ -416,7 +416,7 @@ theorem exists_cone_data (V W : ElementaryEtaleNeighborhood B S hS X hX x) :
       (m : residueFieldObject B S hS V.scheme V.point V.residueField_contained ⟶ P),
       m ≫ qV = residueFieldMap B S hS V.scheme V.point V.residueField_contained ∧
         yoneda.map qW ≫ W.toSpace = yoneda.map qV ≫ V.toSpace ∧
-        qW.left.hom (liftedPoint B S hS X hX x V P m) = W.point := by
+        qW.left.1 (liftedPoint B S hS X hX x V P m) = W.point := by
   obtain ⟨g, hsq⟩ := exists_residueFieldObject_hom B S hS X hX x V W
   have hWp := presheaf_toSpace B S hS X hX x W
   refine ⟨hWp.1.pullback V.toSpace, hWp.1.snd V.toSpace, hWp.1.fst' V.toSpace,

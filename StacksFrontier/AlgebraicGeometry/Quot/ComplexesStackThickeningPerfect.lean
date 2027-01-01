@@ -58,19 +58,12 @@ schemes of the source.
 * [Stacks Project, Tag 0DJJ](https://stacks.math.columbia.edu/tag/0DJJ)
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtaleRingedToposHom_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 open StacksDraft.TorAmplitude
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -105,22 +98,22 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The Tor amplitude of the derived stalk, read over the base, is invariant under isomorphism. -/
 private theorem hasTorAmplitudeCanonical_derivedModuleFiber_of_iso
-    {A C : AlgebraicSpaces B S hS} (g : A ⟶ C) (x : GeometricPoint B S hS A.obj)
+    {A C : AlgebraicSpaces B S hS} (g : A ⟶ C) (x : GeometricPoint B S hS A.1)
     {E F : derivedModules B S hS A} (e : E ≅ F) (a b : ℤ)
     (h : HasTorAmplitudeCanonical
-      (((etaleSitePoint B S hS A.obj x A.property).presheafFiber (A := CommRingCat.{u})).obj
+      (((etaleSitePoint B S hS A.1 x A.2).presheafFiber (A := CommRingCat.{u})).obj
         (inverseImageRingedSite B S hS g).O.obj)
-      ((Stacks.derivedModuleFiber (etaleSitePoint B S hS A.obj x A.property)
+      ((Stacks.derivedModuleFiber (etaleSitePoint B S hS A.1 x A.2)
         (inverseImageRingedSite B S hS g).O).obj ((derivedScalarRestriction B S hS g).obj E))
       a b) :
     HasTorAmplitudeCanonical
-      (((etaleSitePoint B S hS A.obj x A.property).presheafFiber (A := CommRingCat.{u})).obj
+      (((etaleSitePoint B S hS A.1 x A.2).presheafFiber (A := CommRingCat.{u})).obj
         (inverseImageRingedSite B S hS g).O.obj)
-      ((Stacks.derivedModuleFiber (etaleSitePoint B S hS A.obj x A.property)
+      ((Stacks.derivedModuleFiber (etaleSitePoint B S hS A.1 x A.2)
         (inverseImageRingedSite B S hS g).O).obj ((derivedScalarRestriction B S hS g).obj F))
       a b :=
   AlgebraicGeometry.BaseChangeTorAmplitude.hasTorAmplitudeCanonical_of_iso
-    ((Stacks.derivedModuleFiber (etaleSitePoint B S hS A.obj x A.property)
+    ((Stacks.derivedModuleFiber (etaleSitePoint B S hS A.1 x A.2)
       (inverseImageRingedSite B S hS g).O).mapIso ((derivedScalarRestriction B S hS g).mapIso e))
     a b h
 
@@ -133,33 +126,32 @@ theorem hasTorAmplitudeCanonical_derivedModuleFiber_of_pull_of_kFlat
     {Z W V U : AlgebraicSpaces B S hS}
     {φ : Z ⟶ W} {p : Z ⟶ V} {q : W ⟶ U} {h : V ⟶ U} (hpb : IsPullback φ p q h)
     (hφ : IsClosedImmersion B S hS φ.hom) (hq : IsFlat B S hS q.hom)
-    (K : CochainComplex (Modules.{u, u} B S hS W.obj W.property) ℤ)
+    (K : CochainComplex (Modules.{u, u} B S hS W.1 W.2) ℤ)
     (hKflat : Stacks.Cohomology.DerivedPullbackPushforwardAdjunction.IsKFlat
       (Y := smallEtaleRingedTopos B S hS W)
       ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj K))
-    (x : GeometricPoint B S hS Z.obj)
+    (x : GeometricPoint B S hS Z.1)
     (hstalk : CochainComplex.KFlat.{u, u}
       (((Stacks.sheafModuleFiberOfCommRing
-        (etaleSitePoint B S hS W.obj (geometricPointMap φ.hom x) W.property)
+        (etaleSitePoint B S hS W.1 (geometricPointMap φ.hom x) W.2)
         (smallEtaleRingedTopos B S hS W).O).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj K))
     (hsurj : Function.Surjective (stalkStructureMap B S hS h (geometricPointMap p.hom x)).hom)
     (hnil : IsNilpotent (RingHom.ker (stalkStructureMap B S hS h (geometricPointMap p.hom x)).hom))
     (a b : ℤ)
     (hE : HasTorAmplitudeCanonical
-      (((etaleSitePoint B S hS Z.obj x Z.property).presheafFiber (A := CommRingCat.{u})).obj
+      (((etaleSitePoint B S hS Z.1 x Z.2).presheafFiber (A := CommRingCat.{u})).obj
         (inverseImageRingedSite B S hS p).O.obj)
-      ((Stacks.derivedModuleFiber (etaleSitePoint B S hS Z.obj x Z.property)
+      ((Stacks.derivedModuleFiber (etaleSitePoint B S hS Z.1 x Z.2)
         (inverseImageRingedSite B S hS p).O).obj ((derivedScalarRestriction B S hS p).obj
           (((smallEtaleDerivedPullbackData B S hS).pull φ).obj (DerivedCategory.Q.obj K)))) a b) :
     HasTorAmplitudeCanonical
-      (((etaleSitePoint B S hS W.obj (geometricPointMap φ.hom x) W.property).presheafFiber
+      (((etaleSitePoint B S hS W.1 (geometricPointMap φ.hom x) W.2).presheafFiber
         (A := CommRingCat.{u})).obj (inverseImageRingedSite B S hS q).O.obj)
-      ((Stacks.derivedModuleFiber
-          (etaleSitePoint B S hS W.obj (geometricPointMap φ.hom x) W.property)
+      ((Stacks.derivedModuleFiber (etaleSitePoint B S hS W.1 (geometricPointMap φ.hom x) W.2)
         (inverseImageRingedSite B S hS q).O).obj
           ((derivedScalarRestriction B S hS q).obj (DerivedCategory.Q.obj K))) a b := by
-  let K' : CochainComplex (Modules.{u, u} B S hS Z.obj Z.property) ℤ :=
+  let K' : CochainComplex (Modules.{u, u} B S hS Z.1 Z.2) ℤ :=
     ((smallEtaleRingedToposHom B S hS φ).toModulesHom.pullbackModules.mapHomologicalComplex
       (ComplexShape.up ℤ)).obj K
   have h₁ := hasTorAmplitudeCanonical_derivedModuleFiber_of_iso p x
@@ -168,8 +160,8 @@ theorem hasTorAmplitudeCanonical_derivedModuleFiber_of_pull_of_kFlat
     a b).1 h₁
   have hβ : Stacks.Sheaves.StalkPullback.stalkRingMap
       (smallEtaleRingedToposHom B S hS φ).toModulesHom
-      (etaleSitePoint B S hS Z.obj x Z.property)
-      (etaleSitePoint B S hS W.obj (geometricPointMap φ.hom x) W.property)
+      (etaleSitePoint B S hS Z.1 x Z.2)
+      (etaleSitePoint B S hS W.1 (geometricPointMap φ.hom x) W.2)
       (smallEtaleInverseImageFiberIso B S hS φ x) = (stalkStructureMap B S hS φ x).hom :=
     (stalkRingMap_toModulesHom_eq B S hS φ x).trans
       (stalkStructureMap_hom_eq_smallEtaleStalkPullbackRingMap B S hS φ x).symm
@@ -197,25 +189,24 @@ theorem hasTorAmplitudeCanonical_derivedModuleFiber_of_pull_of_isNilpotent
     {Z W V U : AlgebraicSpaces B S hS}
     {φ : Z ⟶ W} {p : Z ⟶ V} {q : W ⟶ U} {h : V ⟶ U} (hpb : IsPullback φ p q h)
     (hφ : IsClosedImmersion B S hS φ.hom) (hq : IsFlat B S hS q.hom)
-    (E : derivedModules B S hS W) (x : GeometricPoint B S hS Z.obj)
+    (E : derivedModules B S hS W) (x : GeometricPoint B S hS Z.1)
     (hsurj : Function.Surjective (stalkStructureMap B S hS h (geometricPointMap p.hom x)).hom)
     (hnil : IsNilpotent (RingHom.ker (stalkStructureMap B S hS h (geometricPointMap p.hom x)).hom))
     (a b : ℤ)
     (hE : HasTorAmplitudeCanonical
-      (((etaleSitePoint B S hS Z.obj x Z.property).presheafFiber (A := CommRingCat.{u})).obj
+      (((etaleSitePoint B S hS Z.1 x Z.2).presheafFiber (A := CommRingCat.{u})).obj
         (inverseImageRingedSite B S hS p).O.obj)
-      ((Stacks.derivedModuleFiber (etaleSitePoint B S hS Z.obj x Z.property)
+      ((Stacks.derivedModuleFiber (etaleSitePoint B S hS Z.1 x Z.2)
         (inverseImageRingedSite B S hS p).O).obj ((derivedScalarRestriction B S hS p).obj
           (((smallEtaleDerivedPullbackData B S hS).pull φ).obj E))) a b) :
     HasTorAmplitudeCanonical
-      (((etaleSitePoint B S hS W.obj (geometricPointMap φ.hom x) W.property).presheafFiber
+      (((etaleSitePoint B S hS W.1 (geometricPointMap φ.hom x) W.2).presheafFiber
         (A := CommRingCat.{u})).obj (inverseImageRingedSite B S hS q).O.obj)
-      ((Stacks.derivedModuleFiber
-          (etaleSitePoint B S hS W.obj (geometricPointMap φ.hom x) W.property)
+      ((Stacks.derivedModuleFiber (etaleSitePoint B S hS W.1 (geometricPointMap φ.hom x) W.2)
         (inverseImageRingedSite B S hS q).O).obj ((derivedScalarRestriction B S hS q).obj E))
       a b := by
   -- a K-flat representative of `E` which is a sequential colimit of bounded above flat complexes
-  let K₀ : CochainComplex (Modules.{u, u} B S hS W.obj W.property) ℤ :=
+  let K₀ : CochainComplex (Modules.{u, u} B S hS W.1 W.2) ℤ :=
     DerivedCategory.Q.objPreimage E
   have := Stacks.SheafOfModules.KFlatResolution.hasColimitsOfShape_nat_ofSize
     (smallEtaleRingedTopos B S hS W).O
@@ -223,7 +214,7 @@ theorem hasTorAmplitudeCanonical_derivedModuleFiber_of_pull_of_isNilpotent
     Stacks.SheafOfModules.KFlatResolution.exists_resolution_colimit_ofSize
       (smallEtaleRingedTopos B S hS W).O K₀
   have hDn : HasColimit Dn := inferInstance
-  let K : CochainComplex (Modules.{u, u} B S hS W.obj W.property) ℤ := (Arrow.mk α).left
+  let K : CochainComplex (Modules.{u, u} B S hS W.1 W.2) ℤ := (Arrow.mk α).left
   let α' : K ⟶ K₀ := α
   have hQα : IsIso (DerivedCategory.Q.map α') := by
     rwa [DerivedCategory.isIso_Q_map_iff_quasiIso]
@@ -242,11 +233,11 @@ theorem hasTorAmplitudeCanonical_derivedModuleFiber_of_pull_of_isNilpotent
         (smallEtaleRingedTopos B S hS W).O)) ℤ from Dn) := hDn
   have hstalk : CochainComplex.KFlat.{u, u}
       (((Stacks.sheafModuleFiberOfCommRing
-        (etaleSitePoint B S hS W.obj (geometricPointMap φ.hom x) W.property)
+        (etaleSitePoint B S hS W.1 (geometricPointMap φ.hom x) W.2)
         (smallEtaleRingedTopos B S hS W).O).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj K) :=
     Stacks.kFlat_mapHomologicalComplex_sheafModuleFiber_colimit
-      (etaleSitePoint B S hS W.obj (geometricPointMap φ.hom x) W.property)
+      (etaleSitePoint B S hS W.1 (geometricPointMap φ.hom x) W.2)
       (smallEtaleRingedTopos B S hS W).O _ hLE hflat
   have hE' := hasTorAmplitudeCanonical_derivedModuleFiber_of_iso p x
     (((smallEtaleDerivedPullbackData B S hS).pull φ).mapIso eK.symm) a b hE
@@ -273,7 +264,7 @@ theorem exists_hasTorAmplitude_derivedRestriction_of_pull_of_isAffine
     (hφs : (MorphismProperty.inverseImage (@AlgebraicGeometry.Surjective.{u})
       (BigFppfOver.toScheme B S hS)).presheaf φ.hom)
     (hq : IsFlat B S hS q.hom)
-    (hstalk : ∀ y : GeometricPoint B S hS V.obj,
+    (hstalk : ∀ y : GeometricPoint B S hS V.1,
       Function.Surjective (stalkStructureMap B S hS h y).hom ∧
         IsNilpotent (RingHom.ker (stalkStructureMap B S hS h y).hom))
     (E : derivedModules B S hS W)
@@ -302,25 +293,25 @@ theorem exists_hasTorAmplitude_derivedRestriction_of_pull_of_isAffine
   have hsurjsn : Function.Surjective ((BigFppfOver.toScheme B S hS).map sn).base :=
     (hφs.property_snd U'.obj.hom).surj
   refine ⟨a, b, ?_⟩
-  let ψ : (Σ x : GeometricPoint B S hS Z.obj,
+  let ψ : (Σ x : GeometricPoint B S hS Z.1,
       {ξ : x.val.siteObject ⟶ T // β.app (Opposite.op x.val.siteObject) ξ = x.val.value ∧
         HasTorAmplitudeCanonical
-          (((etaleSitePoint B S hS Z.obj x Z.property).presheafFiber (A := CommRingCat.{u})).obj
+          (((etaleSitePoint B S hS Z.1 x Z.2).presheafFiber (A := CommRingCat.{u})).obj
             (inverseImageRingedSite B S hS p).O.obj)
-          ((Stacks.derivedModuleFiber (etaleSitePoint B S hS Z.obj x Z.property)
+          ((Stacks.derivedModuleFiber (etaleSitePoint B S hS Z.1 x Z.2)
             (inverseImageRingedSite B S hS p).O).obj ((derivedScalarRestriction B S hS p).obj
               (((smallEtaleDerivedPullbackData B S hS).pull φ).obj E))) a b}) →
-      Σ x : GeometricPoint B S hS W.obj, (etaleSitePoint B S hS W.obj x W.property).fiber.obj U' :=
+      Σ x : GeometricPoint B S hS W.1, (etaleSitePoint B S hS W.1 x W.2).fiber.obj U' :=
     fun k => ⟨geometricPointMap φ.hom k.1,
-      ⟨k.2.val ≫ sn,
+      ⟨k.2.1 ≫ sn,
         (congrFun (congrArg (fun η => η.app (Opposite.op k.1.val.siteObject))
-          (hr.w U'.obj.hom)) k.2.val).symm.trans (congrArg (φ.hom.app _) k.2.property.1)⟩⟩
+          (hr.w U'.obj.hom)) k.2.1).symm.trans (congrArg (φ.hom.app _) k.2.2.1)⟩⟩
   refine hasTorAmplitude_derivedRestriction_of_derivedModuleFiber_family B S hS q E U' a b ψ ?_ ?_
   · intro v
     obtain ⟨t, ht⟩ := hsurjsn v
     obtain ⟨x, ξ, hξ, ⟨ζ, hζ⟩, hP⟩ := hgood t
     refine ⟨⟨x, ξ, hξ, hP⟩, ζ, ?_⟩
-    change (BigFppfOver.toScheme B S hS).map (ξ ≫ sn) ζ = v
+    show (BigFppfOver.toScheme B S hS).map (ξ ≫ sn) ζ = v
     rwa [Functor.map_comp, Scheme.Hom.comp_apply, hζ]
   · rintro ⟨x, ξ, hξ, hP⟩
     exact hasTorAmplitudeCanonical_derivedModuleFiber_of_pull_of_isNilpotent hpb hφ hq E x
@@ -342,7 +333,7 @@ theorem locallyHasFiniteTorDimension_of_pull_of_isNilpotent
     (hφs : (MorphismProperty.inverseImage (@AlgebraicGeometry.Surjective.{u})
       (BigFppfOver.toScheme B S hS)).presheaf φ.hom)
     (hq : IsFlat B S hS q.hom)
-    (hstalk : ∀ y : GeometricPoint B S hS V.obj,
+    (hstalk : ∀ y : GeometricPoint B S hS V.1,
       Function.Surjective (stalkStructureMap B S hS h y).hom ∧
         IsNilpotent (RingHom.ker (stalkStructureMap B S hS h y).hom))
     (E : derivedModules B S hS W)
@@ -352,7 +343,7 @@ theorem locallyHasFiniteTorDimension_of_pull_of_isNilpotent
     LocallyHasFiniteTorDimension (canonicalSliceDerivedTensorProduct B S hS q)
       ((derivedScalarRestriction B S hS q).obj E) := by
   intro U'
-  obtain ⟨J, Yj, aj, haff, hcov, -⟩ := SmallEtale.exists_affine_etale_ofArrows B S hS W.obj U'
+  obtain ⟨J, Yj, aj, haff, hcov, -⟩ := SmallEtale.exists_affine_etale_ofArrows B S hS W.1 U'
   refine ⟨Presieve.ofArrows Yj aj, hcov, ?_⟩
   rintro V' _ ⟨j⟩
   exact exists_hasTorAmplitude_derivedRestriction_of_pull_of_isAffine hpb hφ hφs hq hstalk E hE
@@ -381,9 +372,9 @@ theorem isPerfectRelativeToCanonical_of_pull_of_isFiniteOrderThickening
       (MorphismProperty.inverseImage (thickOrder.{u} n)
         (BigFppfOver.toScheme B S hS)).presheaf i.hom →
       ∀ K' : derivedModules B S hS X',
-        (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent
+        (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent
           (((smallEtaleDerivedPullbackData B S hS).pull i).obj K') →
-        (smallEtaleRingedSite B S hS X'.obj X'.property).IsPseudoCoherent K')
+        (smallEtaleRingedSite B S hS X'.1 X'.2).IsPseudoCoherent K')
     {X X' Y Y' : AlgebraicSpaces B S hS} {i : X ⟶ X'} {f : X ⟶ Y} {f' : X' ⟶ Y'} {j : Y ⟶ Y'}
     (hpb : IsPullback i f f' j) {n : ℕ}
     (hj : (MorphismProperty.inverseImage (thickOrder.{u} n)
@@ -418,13 +409,13 @@ shape of its statement.  A morphism all of whose base changes to schemes are
 inclusion
 (`AlgebraicGeometry.Space.presheaf_thickOrder_iff_isThickeningHom_and_isNthOrderThickening`). -/
 theorem isPerfectRelativeToCanonical_of_pull_of_isFiniteOrderThickening_subfunctor
-    (h0DL3 : ∀ (X' : AlgebraicSpaces B S hS) (G : Subfunctor X'.obj),
+    (h0DL3 : ∀ (X' : AlgebraicSpaces B S hS) (G : Subfunctor X'.1),
       IsFiniteOrderThickening B S hS X' G →
-      ∀ (X : AlgebraicSpaces B S hS) (e : X.obj ≅ G.toFunctor) (i : X ⟶ X'), e.hom ≫ G.ι = i.hom →
+      ∀ (X : AlgebraicSpaces B S hS) (e : X.1 ≅ G.toFunctor) (i : X ⟶ X'), e.hom ≫ G.ι = i.hom →
       ∀ K' : derivedModules B S hS X',
-        (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent
+        (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent
           (((smallEtaleDerivedPullbackData B S hS).pull i).obj K') →
-        (smallEtaleRingedSite B S hS X'.obj X'.property).IsPseudoCoherent K')
+        (smallEtaleRingedSite B S hS X'.1 X'.2).IsPseudoCoherent K')
     {X X' Y Y' : AlgebraicSpaces B S hS} {i : X ⟶ X'} {f : X ⟶ Y} {f' : X' ⟶ Y'} {j : Y ⟶ Y'}
     (hpb : IsPullback i f f' j) {n : ℕ}
     (hj : (MorphismProperty.inverseImage (thickOrder.{u} n)
@@ -464,9 +455,9 @@ theorem isRelativelyPerfect_of_isFiniteOrderThickening
       (MorphismProperty.inverseImage (thickOrder.{u} n)
         (BigFppfOver.toScheme B S hS)).presheaf i.hom →
       ∀ K' : derivedModules B S hS X',
-        (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent
+        (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent
           (((smallEtaleDerivedPullbackData B S hS).pull i).obj K') →
-        (smallEtaleRingedSite B S hS X'.obj X'.property).IsPseudoCoherent K')
+        (smallEtaleRingedSite B S hS X'.1 X'.2).IsPseudoCoherent K')
     {T T' : SchemesOver D.Y} (h : T ⟶ T')
     (hfin : Stacks.Thickenings.IsFiniteOrderThickening ((BigFppfOver.toScheme B S hS).map h.left))
     (E' : derivedModules B S hS (D.space T')) (E : derivedModules B S hS (D.space T))

@@ -33,10 +33,6 @@ inverse images, then the identification of the localization functors again.
 * [Stacks Project, Tag 06YY](https://stacks.math.columbia.edu/tag/06YY)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.additive_smallEtaleModulePullbackModules
-attribute [local instance] AlgebraicGeometry.Space.modulePullbackDataTopos_additive
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -45,6 +41,8 @@ open Stacks.Cohomology.DerivedPullbackPushforwardAdjunction
 universe u
 
 namespace AlgebraicGeometry.Space
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance] RingedSite.hasSheafCompose_forget₂_ringCat
 
